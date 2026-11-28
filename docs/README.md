@@ -67,6 +67,7 @@ docs/
 | `specs/SPEC-NPC.md` | 人事與生成規格（資料層）v0.1 | 待定（第一輪已驗；N2／N3 待驗算） |
 | `specs/SPEC-ROUTE.md` | 身分與階級框架 v0.1：身分總表（35 種＋6 條派內的路）、三階、兩種身分槽、差事格式 | 待定（草案；8 題等 mumi，數字未驗算） |
 | `specs/SPEC-FAC.md` | 勢力路線內容 v0.1：第一批三條生計行會（懸壺社、窯幫＋洪爐會、山獵盟＋皮匠行）與新系統「打造」 | 待定（草案；5 題等 mumi，數字未驗算） |
+| `specs/SPEC-CAMP.md` | 製藥與露營 v0.1：藥爐投料合成、試方、柴與營火、沒火露宿 | 待定（方向已定 2026-11-29；數字未驗算，5 題待定） |
 | `specs/CHANGELOG.md` | 第一批規格變更紀錄（SPEC-TIME／01／02／03，v0.2 → v0.4） | 定案（紀錄；v0.5 起的變動看各 SPEC 檔內修訂紀錄） |
 | `specs/handoff/ATB-loc-handoff.md` | ATB 先交件：給本地化的回合語意對照表與名詞定義 | 待定（隨 SPEC-ATB 暫停） |
 | `specs/handoff/ATB-uiux-handoff.md` | ATB 先交件：給 UIUX 的跑道、意圖小標、狀態記號 | 待定（隨 SPEC-ATB 暫停） |
