@@ -195,7 +195,7 @@ window.SHL_LAW = (function () {
     const wd = wdayOf(); if (s.law.pick[s.loc] === wd) return 0;
     s.law.pick[s.loc] = wd;
     if (K.rnd() >= L.PICKPOCKET.p) return 0;
-    const n = Math.min(K.ri(L.PICKPOCKET.lo, L.PICKPOCKET.hi), Math.floor(s.silver * L.PICKPOCKET.maxPct));
+    const P = L.PICKPOCKET, n = Math.min(P.lo + Math.floor(K.rnd() * (P.hi - P.lo + 1)), Math.floor(s.silver * P.maxPct));
     if (n <= 0) return 0;
     s.silver -= n; K.log(tx(STR.pickpocket, { n }), 'bad');
     TM.emit('pickpocket_victim', { n, town: s.loc });
@@ -389,7 +389,7 @@ window.SHL_LAW = (function () {
   G.on(() => ensure(S()));
 
   // ================= 盤查、城門、潛入、遭遇（第 6、7 節、5.5、4.3） =================
-  const pct = (p) => Math.round(p * 100);
+  const pct = (p) => Math.round(p * 100 + 1e-9); // 0.145 → 15（避免浮點 14.4999…）
   function opt(k, label, note) { return { k, label, note: note || '' }; }
   function openEvent(kind, dest, title, text, opts, extra) {
     const s = st();
@@ -869,7 +869,7 @@ window.SHL_LAW = (function () {
   // 牢內／前線的等待：一次一小時，遇到預告、送飯、訪客、天黑或到期就停（快轉不能跳過預告，10.1）
   function wait(mode) {
     const s = st(); if (!(s.case || s.front) || s.combat || s.dead) return;
-    const opts = s.front ? { exposure: 'town', fatMult: L.FRONT.fatMult, hpFloor: 1 } : { exposure: 'indoor', hpFloor: 1 };
+    const base = s.front ? { exposure: 'town', fatMult: L.FRONT.fatMult, hpFloor: 1 } : { exposure: 'indoor', hpFloor: 1 };
     const max = mode === 'hour' ? 1 : 24;
     for (let i = 0; i < max; i++) {
       s.law.ping = false;
@@ -877,7 +877,10 @@ window.SHL_LAW = (function () {
       let mins = 60;
       const tgt = s.front ? (s.front.next < s.front.waves.length ? s.front.waves[s.front.next] : s.front.end) : s.case.pendEnd;
       if (tgt > s.t) mins = Math.min(60, tgt - s.t);
-      K.passTime(mins / 60, opts);
+      // 取值：規格說牢飯兩餐「SPEC-TIME 不進警示」、牢內不餓死，但沒寫牢裡怎麼睡。黑夜的鐘點當作睡覺：
+      // 飽食照 SPEC-TIME 6.2 睡眠 1.25／小時，疲累照露宿 8 小時 −50 的速率回復；白天照一般消耗（前線勞役疲累 ×1.25）
+      const night = TM.phaseOf(s.t) === 'night', h = mins / 60;
+      K.passTime(h, night ? Object.assign({}, base, { food: L.JAIL.sleepFood * h, fat: -L.JAIL.sleepRest * h, noRegen: false }) : base);
       if (s.dead) return;
       if (s.front ? frontTickDue() : s.t >= s.case.pendEnd) break;
       if (s.law.ping) break;

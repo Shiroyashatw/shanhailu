@@ -34,7 +34,8 @@
     FRONT: { days: 10, waves: [3, 6, 9], daysDawn: 7, wavesDawn: [2, 4, 6], waveMin: 17 * 60, potions: 4, gear: ['blade_short', 'buckler', 'leather'], meals: [8, 18], meal: 35, fatMult: 1.25,
       // 三波（v0.3 定案、平民補跑已驗）
       wave: [['corpse', 'corpse'], ['soldier_dead', 'corpse'], ['wraith', 'soldier_dead']] },
-    JAIL: { meals: [8, 18], meal: 35, visitHour: 8, notice: [24, 6, 1], parole: { days: 7, w: 5 }, releaseW: 5, labourDays: 5 },
+    // sleepFood／sleepRest：取值（牢內、前線的黑夜鐘點當睡覺；SPEC-TIME 6.2 睡眠飽食 1.25／小時、露宿 8 小時疲累 −50）
+    JAIL: { meals: [8, 18], meal: 35, visitHour: 8, notice: [24, 6, 1], parole: { days: 7, w: 5 }, releaseW: 5, labourDays: 5, sleepFood: 1.25, sleepRest: 50 / 8 },
     JUDGE_J_DEATH: 5,
     PAROLE: { mult: 1.75, add: 40 },          // PAROLE_COST = round(1.75 × (BOUNTY(Wcase) + 40))
     HUNTER: { div: 800, lo: 0.10, hi: 0.60, wildMult: 0.5, badMult: 1.2, n3: 3, n4: 4, elite4: 1, awayDays: 7, refillWday: 15,
@@ -253,7 +254,7 @@
     death: { exec: '伏法', front: '死於前線', resist: '死於拒捕', sink: '沉江', hunt: '遭獵' },
     countdown: '{what}倒數 {h} 小時',
     panel: { title: '善惡與通緝', karma: '善惡', wanted: '通緝', bounty: '賞金', none: '清白', log: '最近的事', book: '功過簿（近 30 天善行）', hostility: '黑水', btn: '善惡・通緝', here: '此地可辦', lawBtn: '官府・善惡' },
-    strip: { karma: '善惡', wanted: '通緝', up: '升{to}・{h}時' },
+    strip: { karma: '善惡', wanted: '通緝', up: '升{to}{h}時' },
   };
   D.LAW = LAW;
   D.LAW_STR = STR;
