@@ -880,6 +880,8 @@ h4 { margin-top: 0; }
 .wleg .wlegh { display: flex; align-items: center; gap: 6px; height: 16px; cursor: pointer; color: var(--ink); }
 .wleg .wlegh:hover, .wleg.wleg-c:hover { color: var(--gold); }
 .wleg .wlegt { font-size: 10px; color: var(--ink-3); }
+.wleg.r { left: auto; right: 8px; }
+.wmap .wlbl { text-align: center; overflow: hidden; }
 .wleg.wleg-c { display: flex; align-items: center; gap: 6px; height: 20px; padding: 0 8px; cursor: pointer; color: var(--ink); }
 .wleg .wlegs { display: flex; align-items: center; gap: 9px; height: 18px; }
 .wleg .wlegs span { display: flex; align-items: center; gap: 4px; }

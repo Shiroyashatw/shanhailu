@@ -77,12 +77,13 @@
     return (TITLES[pid] = out.slice(0, 4));
   }
   // 圖例（可收合；記在瀏覽器，存不了也沒關係）
-  let LEG = true;
+  let LEG = true, LEGF = null;
   try { LEG = localStorage.getItem('shl-wm-legend') !== '0'; } catch (e) { /* 私密視窗等：預設展開 */ }
-  function legendHtml(lv) {
-    if (!LEG) return '<div class="wleg wleg-c" data-a="wlegend" data-testid="map-legend" title="展開圖例"><b>圖例</b><span class="wlegt">▸</span></div>';
+  function legendHtml(lv, open, side) {
+    const rc = side === 'r' ? ' r' : '';
+    if (!open) return '<div class="wleg wleg-c' + rc + '" data-a="wlegend" data-testid="map-legend" title="' + (LEG ? '這頁左下右下都有地點，圖例先收起；點一下展開' : '展開圖例') + '"><b>圖例</b><span class="wlegt">▸</span></div>';
     const sp = (id, nm) => '<span><img src="' + (WM ? WM.spriteUrl(id) : '') + '" style="width:' + (WM ? WM.spriteSize(id)[0] * 2 : 14) + 'px" alt="">' + nm + '</span>';
-    let h = '<div class="wleg" data-testid="map-legend"><div class="wlegh" data-a="wlegend" title="收合圖例"><b>圖例</b><span class="wlegt">▾</span></div>';
+    let h = '<div class="wleg' + rc + '" data-testid="map-legend"><div class="wlegh" data-a="wlegend" title="收合圖例"><b>圖例</b><span class="wlegt">▾</span></div>';
     h += '<div class="wlegs"><span><i class="lk go"></i>可前往</span><span><i class="lk cur"></i>此地</span><span><i class="lk dest"></i>目的地</span><span><i class="lk off"></i>尚未開放</span></div>';
     if (lv === 1) h += '<div class="wlegs">' + sp('city11', '城') + sp('town9', '鎮') + sp('gate7', '關口') + sp('station7', '驛站') + sp('village5', '村') + sp('fort7', '據點') + sp('rift7', '裂口') + '</div>';
     else if (lv >= 2) h += '<div class="wlegs">' + sp('town16', '鎮') + sp('gate11', '關口') + sp('fort16', '據點') + sp('village12', '村') + sp('shrine11', '廟壇') + sp('dungeon11', '地城') + sp('wild9', '野外') + '</div>';
@@ -121,7 +122,6 @@
     h += '<div class="wtools">' + rb + '</div>'; occ.push([MW - 210, 0, 210, 34]);
     occ.push([MW - 48, 38, 40, 36]);              // 右上角羅盤
     // ---- 圖例（區域、全圖、地方頁） ----
-    if (lv > 0) { h += legendHtml(lv); occ.push(LEG ? (lv === 1.5 ? [0, MH - 76, 246, 76] : lv === 1 ? [0, MH - 94, 344, 94] : [0, MH - 94, 420, 94]) : [0, MH - 34, 80, 34]); }   // 實測圖例大小＋邊距
 
     // ---- 往下鑽：本頁內的下一層分頁框 ----
     if (lv === 0) {
@@ -171,6 +171,18 @@
         o.cx = o.bx + box / 2; o.cy = o.by + box / 2;
         occ.push([o.bx, o.by, box, box]);
       });
+    }
+
+    // ---- 圖例：左下；左下有可前往的地點就改放右下；兩邊都擋到就收成一顆小鈕（實測大小＋邊距）----
+    if (lv > 0) {
+      const sz = lv === 1.5 ? [246, 76] : lv === 1 ? [344, 94] : [420, 94];
+      const blocked = (r) => nodes.some((o) => hit(r, [o.bx - 4, o.by - 4, o.box + 8, o.box + 8])) || (SEL && occ.length && hit(r, occ[0]));
+      const L0 = [0, MH - sz[1], sz[0], sz[1]], R0 = [MW - sz[0], MH - sz[1], sz[0], sz[1]];
+      let side = !blocked(L0) ? 'l' : !blocked(R0) ? 'r' : null, open = LEG && (!!side || LEGF === pid);
+      if (!side) side = blocked([0, MH - 34, 80, 34]) ? 'r' : 'l';
+      h += legendHtml(lv, open, side);
+      const w = open ? sz[0] : 80, hh = open ? sz[1] : 34;
+      occ.push([side === 'l' ? 0 : MW - w, MH - hh, w, hh]);
     }
 
     // ---- 已知的野徑與路線（SVG；野徑用美術 trails_v1，官道用 roads_v1） ----
@@ -246,7 +258,7 @@
         let r = null;
         if (shown < cap) {
           r = place(lw, lh, [[x + w + 3, y + hh / 2 - 7], [x - lw - 3, y + hh / 2 - 7], [x + w / 2 - lw / 2, y + hh + 2], [x + w / 2 - lw / 2, y - lh - 2]]);
-          if (r) { shown++; labels.push('<div class="wlbl' + (o.own ? '' : ' nb') + '" data-a="wpt" data-v="' + o.id + '" style="left:' + r[0] + 'px;top:' + r[1] + 'px">' + esc(o.p.name) + '</div>'); }
+          if (r) { shown++; labels.push('<div class="wlbl' + (o.own ? '' : ' nb') + '" data-a="wpt" data-v="' + o.id + '" style="left:' + r[0] + 'px;top:' + r[1] + 'px;width:' + lw + 'px">' + esc(o.p.name) + '</div>'); }
         }
         // 沒有常駐名字的點：滑過才出名字（在點的哪一側看位置決定）
         const tip = r || SEL === o.id ? '' : '<span class="wtip' + (x > MW - 160 ? ' l' : '') + '">' + esc(o.p.name) + '</span>';
@@ -339,7 +351,10 @@
   // 回傳 true＝已處理，ui.js 會整頁重繪
   function act(a, v, S, G) {
     if (a === 'wpt') { SEL = v && SEL !== v ? v : null; return true; }
-    if (a === 'wlegend') { LEG = !LEG; try { localStorage.setItem('shl-wm-legend', LEG ? '1' : '0'); } catch (e) { /* 存不了就只在這次有效 */ } return true; }
+    if (a === 'wlegend') {
+      // 被地點擋住而自動收起的圖例：點一下只在這頁展開（不改記住的偏好）
+      if (LEG && LEGF !== SELPAGE && document.querySelector('.wleg-c[data-a=wlegend]')) { LEGF = SELPAGE; return true; }
+      LEG = !LEG; LEGF = null; try { localStorage.setItem('shl-wm-legend', LEG ? '1' : '0'); } catch (e) { /* 存不了就只在這次有效 */ } return true; }
     if (a === 'ftab') { FTAB = v; return true; }
     if (a === 'fsel') {
       if (!v) return false;
