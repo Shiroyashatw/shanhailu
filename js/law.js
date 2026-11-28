@@ -561,7 +561,7 @@ window.SHL_LAW = (function () {
     const s = st();
     if (ev.after === 'enter') { s.law.gatePass = null; K.enterNode(ev.dest); }
     else if (ev.after === 'arrive') { if (!gate(ev.dest)) K.enterNode(ev.dest); }
-    else { s.scene = 'map'; s.loc = ev.dest || s.loc; }
+    else { s.scene = 'map'; s.loc = ev.dest || s.loc; s.law.sneak = null; } // 離開城裡＝不再潛伏
   }
   function payTo(n, tid) {
     const s = st(); if (s.silver < n) return false;
@@ -634,7 +634,7 @@ window.SHL_LAW = (function () {
     if (ctx.kind === 'wave') return waveEnd(ctx, how);
     if (ctx.kind === 'resist' || ctx.kind === 'check') {
       if (how === 'retreat') retreatGuards(c); // 打傷沒打倒的守衛記傷官（第 6 節選項 5：依實際傷害）
-      s.scene = 'map'; s.loc = ctx.node; return;
+      s.scene = 'map'; s.loc = ctx.node; s.law.sneak = null; return;
     }
     if (ctx.kind === 'hunter' || ctx.kind === 'assassin') { if (!gate(ctx.then)) K.enterNode(ctx.then); return; }
     K.enterNode(ctx.node);
