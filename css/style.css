@@ -849,3 +849,48 @@ h4 { margin-top: 0; }
 .fdet .k { flex: none; width: 64px; color: var(--ink-3); }
 .fdet .v { color: var(--ink); white-space: normal; }
 .wcard.left { right: auto; left: 8px; }
+
+/* ---- DEV-10b 世界地圖精修：地名底板、四種狀態、區塊標題、圖例、滑過出名字 ---- */
+/* 地名一律放在底板上（半深色底＋細框），任何地形上都讀得清 */
+.wmap .wlbl { height: 15px; line-height: 13px; padding: 0 4px; font-size: 11px; color: var(--ink); background: rgba(12, 11, 9, .82); border: 1px solid rgba(143, 134, 114, .45); text-shadow: none; box-sizing: border-box; }
+.wmap .wlbl.nb { color: #9a917c; background: rgba(12, 11, 9, .66); border-color: rgba(110, 102, 86, .35); }
+.wmap .wlbl:hover { color: var(--gold); border-color: var(--gold-d); }
+/* 可前往的地點：亮框、深底；此地：金框發光；目的地：骨白框＋右上朱紅小旗；尚未開放：底圖上的小圖示、沒有框 */
+.wmap .mnode { border: 1px solid #a0967f; background: rgba(20, 18, 15, .94); box-shadow: 0 2px 0 rgba(0, 0, 0, .55); }
+.wmap .mnode:hover { border-color: var(--gold); }
+.wmap .mnode.cur { border: 2px solid var(--gold); box-shadow: 0 0 0 2px rgba(10, 9, 7, .8), 0 0 12px rgba(201, 162, 74, .6); }
+.wmap .mnode.dest { border: 2px solid #f3ecdb; background: #3a3327; box-shadow: 0 0 0 2px rgba(10, 9, 7, .8); }
+.wmap .mnode.dest::after { content: ''; position: absolute; right: -7px; top: -9px; width: 0; height: 0; border-left: 9px solid #c8463a; border-top: 5px solid transparent; border-bottom: 5px solid transparent; filter: drop-shadow(1px 1px 0 #0b0a08); }
+.wmap .mnode.dest::before { content: ''; position: absolute; right: -8px; top: -10px; width: 2px; height: 16px; background: #d8cfbd; }
+.wmap .mlabel { height: 18px; background: rgba(12, 11, 9, .9); border: 1px solid #6e6656; color: #efe6d2; font-weight: 700; }
+.wmap .mlabel.curl { border-color: var(--gold); color: var(--gold); }
+.wmap .here.destl { background: #efe6d2; color: #171512; }
+/* 區塊標題：大一號、較淡，像印在圖上的地名 */
+.wtitle { position: absolute; z-index: 1; height: 24px; line-height: 24px; text-align: center; font-family: var(--serif); font-size: 19px; letter-spacing: 5px; color: rgba(232, 222, 200, .42); text-shadow: 0 0 3px #000, 1px 1px 0 #000, -1px -1px 0 rgba(0, 0, 0, .6); pointer-events: none; white-space: nowrap; }
+/* 全圖上的「尚未開放」點：小而淡；滑過才出名字 */
+.wpt.dim:hover { border-color: rgba(160, 150, 127, .6); }
+.wpt .wtip { visibility: hidden; position: absolute; left: calc(100% + 4px); top: 50%; margin-top: -8px; height: 15px; line-height: 13px; padding: 0 4px; font-size: 11px; color: var(--ink); background: rgba(12, 11, 9, .92); border: 1px solid var(--gold-d); white-space: nowrap; pointer-events: none; box-sizing: border-box; z-index: 6; }
+.wpt .wtip.l { left: auto; right: calc(100% + 4px); }
+.wpt:hover .wtip { visibility: visible; }
+.wpt:hover { z-index: 6; }
+/* 全圖上的地方頁框：滑過才看到範圍與名字 */
+.wfr.mid:hover { background: rgba(201, 162, 74, .04); }
+/* 圖例（左下，可收合） */
+.wleg { position: absolute; left: 8px; bottom: 8px; z-index: 5; padding: 4px 8px 5px; background: rgba(11, 10, 8, .9); border: 1px solid var(--line); font-size: 11px; color: var(--ink-2); white-space: nowrap; }
+.wleg .wlegh { display: flex; align-items: center; gap: 6px; height: 16px; cursor: pointer; color: var(--ink); }
+.wleg .wlegh:hover, .wleg.wleg-c:hover { color: var(--gold); }
+.wleg .wlegt { font-size: 10px; color: var(--ink-3); }
+.wleg.wleg-c { display: flex; align-items: center; gap: 6px; height: 20px; padding: 0 8px; cursor: pointer; color: var(--ink); }
+.wleg .wlegs { display: flex; align-items: center; gap: 9px; height: 18px; }
+.wleg .wlegs span { display: flex; align-items: center; gap: 4px; }
+.wleg img { image-rendering: pixelated; height: auto; max-height: 16px; }
+.wleg i.lk { display: inline-block; width: 10px; height: 10px; box-sizing: border-box; }
+.wleg i.lk.go { border: 1px solid #a0967f; background: #14120f; }
+.wleg i.lk.cur { border: 2px solid var(--gold); background: #14120f; }
+.wleg i.lk.dest { border: 2px solid #f3ecdb; background: #3a3327; }
+.wleg i.lk.off { width: 6px; height: 6px; background: #736d64; outline: 1px solid #0d0c0a; }
+.wleg i.ln { display: inline-block; width: 16px; height: 0; }
+.wleg i.ln.road { border-top: 2px solid #a59c88; box-shadow: 0 1px 0 #0d0c0a; }
+.wleg i.ln.post { border-top: 1px dotted #8f8672; }
+.wleg i.ln.trail { border-top: 2px dashed #a8946c; }
+.wleg i.ln.terr { border-top: 2px dashed #d8cfbd; }

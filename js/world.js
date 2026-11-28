@@ -155,7 +155,18 @@
   if (WD) {
     WD.z1.forEach((s) => (PAGES[s.id] = { id: s.id, lv: 1, name: s.name, short: Z1_SHORT[s.id] || s.name, s: s.s, b: s.b, c: s.c }));
     WD.z2.forEach((s) => (PAGES[s.id] = { id: s.id, lv: 2, name: s.name, short: s.name.replace(/（.*）$/, ''), s: s.s, b: s.b, c: s.c, up: s.z1 }));
+    // DEV-10b：灰窯原全圖（趕路預設頁）＝地方頁 A1–A4 的聯集，介於區域與地方之間（lv 1.5）。
+    // 範圍等於舊版遊戲那張灰窯原圖；倍率取能塞進 398×280 的最大值（7.5×）。A1–A4 改掛在這頁底下。
+    const A = ['Z2-A1', 'Z2-A2', 'Z2-A3', 'Z2-A4'].filter((k) => PAGES[k]);
+    if (A.length === 4) {
+      const bx = [Math.min(...A.map((k) => PAGES[k].b[0])), Math.min(...A.map((k) => PAGES[k].b[1])), Math.max(...A.map((k) => PAGES[k].b[2])), Math.max(...A.map((k) => PAGES[k].b[3]))];
+      const c = [(bx[0] + bx[2]) / 2, (bx[1] + bx[3]) / 2], s = 7.5;
+      PAGES.HY = { id: 'HY', lv: 1.5, name: '灰窯原全圖', short: '灰窯原', s, c, b: [c[0] - 199 / s, c[1] - 140 / s, c[0] + 199 / s, c[1] + 140 / s], up: 'Z1-2' };
+      A.forEach((k) => (PAGES[k].up = 'HY'));
+    }
   }
+  // 頁的上層鏈（麵包屑）：Z2-A2 → HY → Z1-2 → Z0
+  function chain(pid) { const out = []; let k = pid; while (k && PAGES[k]) { out.unshift(k); k = PAGES[k].lv === 0 ? null : (PAGES[k].up || 'Z0'); } return out; }
   // 頁框：中心＋倍率決定（WORLD-MAP-SPEC §9：x0＝cx − 199/s）；Z1/Z2 換算與美術一致
   function frame(pid) {
     const P = PAGES[pid]; if (!P) return null;
@@ -176,7 +187,7 @@
 
   window.SHL_WORLD = {
     FACTIONS, ORDER, BY_NAME, TERRITORY, factionOf,
-    data: WD, W, H, grid, POINTS, PLIST, PAGES, frame, toView, inPage,
+    data: WD, W, H, grid, POINTS, PLIST, PAGES, chain, frame, toView, inPage,
     GAME_NODE_OF, pageOpen, regionLabel, visiblePoint,
   };
 })();
