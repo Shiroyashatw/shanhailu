@@ -18,6 +18,7 @@
 | 城鎮 | 平面圖上直接點建築。6 個聚落、20 棟建築、26 個 NPC（老闆與路人） |
 | 探查 | 每個地點都能探查：見聞、藏物、新採集點、新地點、遭遇，共 41 樣 |
 | 見聞錄 | 25 條世界觀碎片，只能用撿的 |
+| 身分 | 三階（外圍、正式、核心）、正式身分槽 1 個＋行會可兼任；窯幫（老礦工入會、礦料差事、探脈找新礦脈）；懸壺社第一層（供料差事、價錢好處） |
 | 勢力 | 破曉軍團、天星商會、鴉衛的聲望與門檻好處；勢力總覽 65 個（立場、據點、營生、關係），大陸圖畫 6 個領土型勢力的地盤與總壇印 |
 | 戰鬥 | 一條行動列（武器、招式、技能、防禦、道具）；12 個招式、5 個技能；流血、中毒、破甲、失衡、侵蝕、會心；逐步演出 |
 | 成長 | 7 素質、24 熟練度、6 出身。沒有等級 |
@@ -41,6 +42,8 @@
 - `js/time.js`：時間骨幹的純函式（時段、曆法、天候 `weatherAt`、營業時段）與事件 `Time.on`／修正器 `Time.mod`（SPEC-TIME；切片結算 `passTime` 在 game.js）
 - `js/game.js`：規則（狀態、存檔、時間、成長、城鎮服務、探查、委託、傳聞、世界事件、戰鬥）
 - `js/law_data.js`、`js/law.js`、`css/law.css`：善惡、通緝、盤查與城門、逮捕判決、待決與前線（SPEC-02；統一入口 `SHL_LAW.act(行為id, ctx)`）
+- `js/route_data.js`、`js/route.js`、`css/route.css`：身分與階級框架（SPEC-ROUTE；三階、正式身分槽與行會槽、入會、差事、升階、退會、好處、延伸接口）；資料 `D.ROUTES`（窯幫、懸壺社第一層）
+- `js/route_kiln.js`：窯幫的專屬玩法「探脈」與礦脈壽命（SPEC-FAC 3.1b；只用 route.js 的公開接口）
 - `js/ui.js`：三欄渲染、戰鬥演出、拖拉、縮放
 - `js/ui_world.js`：世界地圖三層的介面（麵包屑、往下鑽、資訊卡）與勢力總覽
 - `tests/e2e.js`：Playwright 自動化互動驗證
@@ -60,6 +63,8 @@ node tests/e2e.js --shots  # 並另存 1280×720 截圖到 docs/evidence/shots-v
 node tests/e2e-worldmap.js --shots  # 世界地圖三層與勢力（截圖到 docs/evidence/shots-worldmap-1129/）
 node tests/e2e-devcamp.js  # DEV-CAMP 製藥與露營（SPEC-CAMP 第 6 節 13 條）；--shots 存到 docs/evidence/shots-devcamp-1129/
 node tests/e2e-devlaw.js --shots    # 善惡、通緝、判決（SPEC-02 第 15 節；截圖到 docs/evidence/shots-devlaw-1129/）
+node tests/e2e-devroute.js --shots  # 身分框架＋窯幫（SPEC-ROUTE 第 7 節、SPEC-FAC 3.1／3.1b；截圖到 docs/evidence/shots-devroute-1129/）
+node tools/sim_route.js             # 行會節奏模擬：入會到核心的天數、差事對委託板的每小時銀兩（R-1、R-2、F-1）
 ```
 需要 Node 與 `playwright`（Chromium）。
 
