@@ -173,8 +173,8 @@
       out.push({ t: CRA.modeText(it.m.sk, it.m) + (it.m.tier ? '・' + (T.props[it.m.main] ? T.props[it.m.main].name + '為主（' + it.m.tier + '）' : '雜') : '') });
       const fx = CRA.fxLines(it.m.sk, it.m);
       if (fx.length) out.push({ t: fx.join('、') });
-      (it.m.aff || []).forEach((a) => out.push({ t: '■ ' + T.affixes[a].name + '：' + T.affixes[a].desc, c: 'jade' }));
-      if (it.m.uq) out.push({ t: '◆ ' + T.unique[it.m.uq].name + '：' + T.unique[it.m.uq].desc, c: 'gold' });
+      (it.m.aff || []).forEach((a) => out.push({ t: T.affixes[a].name + '：' + T.affixes[a].desc, c: 'jade' }));
+      if (it.m.uq) out.push({ t: '傳奇・' + T.unique[it.m.uq].name + '：' + T.unique[it.m.uq].desc, c: 'gold' });
       if (it.m.side) out.push({ t: '副作用：服用侵蝕 +' + it.m.side, c: 'red' });
       if (!it.m.named) out.push({ t: '無名藥：照算出來的效果，只值七成', c: 'sub' });
       if (it.m.spike) out.push({ t: '可以下在別人的酒食裡（暗路之後開放）', c: 'sub' });
@@ -751,7 +751,8 @@
     const can = st.ok && P.mode !== 'empty' && F.lead;
     h += '<button class="btn' + (can ? ' dark' : ' dis') + '" ' + (can ? '' : 'disabled') + ' data-a="furnBrew" data-testid="btn-brew" style="' + pos(8, 82, 64, 30) + '">煉</button>';
     h += '<button class="btn' + (F.total ? '' : ' dis') + '" ' + (F.total ? '' : 'disabled') + ' data-a="furnClear" data-testid="btn-fclear" style="' + pos(78, 82, 46, 30) + '">清空</button>';
-    h += '<button class="btn gold' + (st.ok ? '' : ' dis') + '" ' + (st.ok ? '' : 'disabled') + ' data-a="openFurnace" data-testid="btn-open-furnace" style="' + pos(130, 82, 96, 30) + '">打開藥爐</button>';
+    const canOpen = st.ok || st.broken;
+    h += '<button class="btn gold' + (canOpen ? '' : ' dis') + '" ' + (canOpen ? '' : 'disabled') + ' data-a="openFurnace" data-testid="btn-open-furnace" style="' + pos(130, 82, 96, 30) + '">打開藥爐</button>';
     h += '<div class="fline sub" style="left:232px;top:89px;width:102px">放料・嚐一口</div>';
     h += '<div class="ttl" style="left:340px;top:3px">已會的圖譜（點一下填料）</div>';
     const kr = G.knownRecipes().filter((r) => r.kind === 'med');
@@ -1320,6 +1321,7 @@
       case 'crLead': return G.furnaceLead(v.split(':')[1]);
       case 'crMethod': return G.furnaceMethod(v.split(':')[1]);
       case 'crTaste': { const p = v.split(':'); return G.furnaceTaste(p[1], p[2]); }
+      case 'crTeach': return G.furnaceTeach();
       case 'crRepair': return G.furnaceRepair(v.split(':').slice(1).join(':'));
       case 'lightFire': return G.lightFire();
       case 'addWood': return G.addWood(1);

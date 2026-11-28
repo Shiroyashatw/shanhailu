@@ -92,7 +92,7 @@ window.SHL_CRAFT = (function () {
       matProps(sk, x.k, x.q).forEach(([p, v], i) => {
         const legendX = x.q === 'legend' && i >= (T.mats[x.k] || []).length;
         if (kn && !kn.includes(p) && !legendX) return;
-        raw[p] = (raw[p] || 0) + v * x.n * GM(x.q);
+        raw[p] = (raw[p] || 0) + v * x.n * (legendX ? 1 : GM(x.q)); // 傳奇多出的那一種性不再乘品級倍率
         (from[p] = from[p] || []).push(x.k);
       });
     });
@@ -137,9 +137,9 @@ window.SHL_CRAFT = (function () {
     return T.recipes.filter((R) => !misses(sk, R, res, input).length).sort((a, b) => spec(b) - spec(a) || gi(b.grade) - gi(a.grade));
   }
   function recipe(sk, rid) { return K(sk).recipes.find((r) => r.id === rid) || null; }
-  // 圖譜的基準：照建議配方、凡品材料，這張圖譜要求的工法（不拘的話用 method）算出來的主性點數
+  // 圖譜的基準：照建議配方、材料的基本品級（大多是凡品），這張圖譜要求的工法（不拘的話用 method）算出來的主性點數
   function refPts(sk, R, method) {
-    const res = compute(sk, Object.keys(R.mats).map((k) => ({ k, q: 'white', n: R.mats[k] })), leadsOf(R) ? leadsOf(R)[0] : null, R.method || method);
+    const res = compute(sk, Object.keys(R.mats).map((k) => ({ k, q: (D.ITEMS[k] && D.ITEMS[k].grade) || 'white', n: R.mats[k] })), leadsOf(R) ? leadsOf(R)[0] : null, R.method || method);
     return res.pts[R.main] || R.min;
   }
 
@@ -505,6 +505,19 @@ window.SHL_CRAFT = (function () {
     if (C.sleepH && C.sleepH[p]) { H.log('一陣昏沉，你打了個盹。', 'bad'); H.passTime(C.sleepH[p], { fat: 0 }); }
     H.commit(); return true;
   }
+  // 2.4 行會、說書人、古書「直接告訴你」：目前先做成在有設施藥爐的地方「請教」（付錢，說出行囊裡一樣材料的一種沒發現的性）
+  function teach(sk) {
+    const T = K(sk), S = H.S(); if (S.dead || S.combat) return false;
+    const st = station(sk);
+    if (st.src !== 'bld' || !st.ok) { H.log('要在有' + T.station + '的店裡才能請教。', 'bad'); H.emit(); return false; }
+    const m = H.mats(sk).find((x) => unknownCount(sk, x.k) > 0);
+    if (!m) { H.log('身上的材料，你都認得了。'); H.emit(); return false; }
+    if (!H.pay(T.N.teachCost)) return false;
+    const p = (T.mats[m.k] || []).map((x) => x[0]).find((x) => !knownProps(sk, m.k).includes(x));
+    learnProp(sk, m.k, p);
+    H.log(st.name + '的人看了看你的' + D.ITEMS[m.k].name + '：「這東西還帶' + T.props[p].name + '。」（已記進' + T.dexName + '，' + T.N.teachCost + ' 兩）', 'good');
+    H.commit(); return true;
+  }
   // 修爐（最簡做法：停用到付一筆修理費）
   function repairInfo(sk) {
     const T = K(sk), r = rec(sk), f = H.facts(), st = station(sk), out = [];
@@ -614,6 +627,7 @@ window.SHL_CRAFT = (function () {
       h += '<button class="btn ctaste' + (unk ? '' : ' dis') + '" ' + (unk ? '' : 'disabled') + ' data-a="crTaste" data-v="' + sk + ':' + x.k + ':' + x.q + '" data-testid="taste-' + x.k + (x.q === 'white' ? '' : '-' + x.q) + '" title="' + (unk ? '嚐一口：馬上知道一種沒發現的' + T.propWord + '（耗 1 件；毒、迷、煞要付代價）' : '已經全認出來了') + '" style="' + pos(xx, yy + 42, 40, 16) + '">' + (unk ? '嚐' : '—') + '</button>';
     });
     if (!mats.length) h += '<div class="sub" style="position:absolute;left:0;top:226px">行囊裡沒有能用的材料。</div>';
+    if (st.src === 'bld') h += '<button class="btn" data-a="crTeach" data-v="' + sk + '" data-testid="btn-teach" title="付 ' + T.N.teachCost + ' 兩，請店裡的人說出你身上一樣材料的一種沒發現的' + T.propWord + '" style="' + pos(560, 346, 116, 22) + '">請教' + T.propWord + ' ' + T.N.teachCost + '兩</button>';
     // 第五塊：已會的圖譜（點一下填料；缺料的反灰寫缺什麼）
     h += '<div class="cttl" style="left:0;top:352px">已會的圖譜（點一下填料）</div>';
     const kl = knownList(sk);
@@ -629,7 +643,7 @@ window.SHL_CRAFT = (function () {
   return {
     bind, register, unregister, skills, K, isMat, matProps, knownProps, unknownCount, learnProp, rec, sess, fields, knownList,
     compute, matches, misses, recipe, refPts, product, rollGrade, affixesFor, modeOf, freeFx, valueOf, nameOf, tierOf,
-    station, leadInfo, add, take, clear, setLead, setMethod, fill, lack, info, brew, hint, taste, repair, repairInfo, dex, condText, fxLines, modeText, panel,
+    station, leadInfo, add, take, clear, setLead, setMethod, fill, lack, info, brew, hint, taste, teach, repair, repairInfo, dex, condText, fxLines, modeText, panel,
     gName, GM,
   };
 })();

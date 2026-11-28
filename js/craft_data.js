@@ -200,7 +200,7 @@ window.SHL_CRAFT_DATA = (function () {
       ling: {},
       sha: { self: { corrupt: 0.5 } },
     },
-    hitCap: { poison: 0.9, stag: 0.8, sleep: 0.7 },
+    hitCap: { poison: 0.9, stag: 0.5, sleep: 0.45 }, // 初值；列舉腳本（tools/craft_enum.js）看到麻沸花油每下 80% 失衡兩回合、等於把敵人鎖死，改低（K-1）
     hitTurns: { poison: 3, stag: 1, sleep: 2 },
     // ---- 4.2 與 5.2 的倍率
     N: {
@@ -216,8 +216,9 @@ window.SHL_CRAFT_DATA = (function () {
       xp: { brew: 6, learn: 20, taste: 1, blast: 2 }, // 熟練：煉一爐 6（現況）、悟出大加 20
       hintLv: [20, 50],   // 4.5 方向提示：熟練 20 起說差在哪一類、50 起直接說名字與差什麼
       jianCount: 20,      // 2.4 鑑物熟練 20 起看得出「還有幾種」
+      teachCost: 3,       // 2.4 請教（藥鋪、藥攤、傷兵帳）說出一種沒發現的性
       taste: { hp: { du: 5 }, sleepH: { mi: 1 }, corrupt: { sha: 2 } }, // 嚐一口的代價
-      priceCoef: { hp: 0.16, fat: 0.2, food: 0.1, cold: 0.2, cure: 5, unbleed: 2, ward: 1 / 60, maxhp: 0.3, rest: 0.1, corrupt: -1, sleep: 0, poison: 12, stag: 12, sleepHit: 16 },
+      priceCoef: { hp: 0.16, fat: 0.2, food: 0.1, cold: 0.2, cure: 5, unbleed: 2, ward: 1 / 60, maxhp: 0.3, rest: 0.1, corrupt: -1, sleep: 1.5, poison: 12, stag: 12, sleepHit: 16 },
       perks: { save: { lv: 25, p: 0.3 }, dbl: { lv: 50, p: 0.25 } }, // 煉藥 25 省料、50 雙產（現況）
     },
     // ---- 5.1 成品稀有度：基礎看強度；mut 來自器具（6.1）
@@ -261,13 +262,13 @@ window.SHL_CRAFT_DATA = (function () {
       { id: 'r_zx', grade: 'liang', name: '止血散', g: '散', out: 'pot_zx', main: 'zhixue', min: 3, subs: ['huadu'], lead: 'salt', method: null, mats: { herb_zx: 2, leech_gland: 1 }, use: { hp: 10, unbleed: 1 }, eff: '止血・命 +10', src: { learn: true, guild: 'xuanhu' } },
       { id: 'r_zhang', grade: 'liang', name: '祛瘴丸', g: '瘴', out: 'pill_zhang', main: 'tishen', min: 3, subs: ['du'], lead: 'honey', method: 'wu', mats: { vine_du: 1, leaf_qx: 2 }, use: { cure: 1, ward: 240 }, eff: '解毒・防沼毒', src: { learn: true, guild: 'xuanhu' } },
       { id: 'r_qh', grade: 'liang', name: '驅寒湯', g: '寒', out: 'soup_qh', main: 'nuan', min: 3, lead: 'water', method: 'wen', mats: { ginger: 2, meat: 1 }, use: { cold: -25, food: 10 }, eff: '寒 −25・食 +10', src: { learn: true, guild: 'xuanhu' } },
-      { id: 'r_ruanjin', grade: 'liang', name: '軟筋散', g: '軟', main: 'ma', min: 4, lead: 'veg_oil', method: null, mats: { mafei: 2 }, use: {}, hit: { stag: 0.6, stagTurns: 2 }, eff: '塗刃・失衡', dark: true, src: { learn: true, black: true } },
+      { id: 'r_ruanjin', grade: 'liang', name: '軟筋散', g: '軟', main: 'ma', min: 4, lead: 'veg_oil', method: null, mats: { mafei: 2 }, use: {}, hit: { stag: 0.4, stagTurns: 2 }, eff: '塗刃・失衡', dark: true, src: { learn: true, black: true } },
       // 秘方保底良品（4.2）：回春丹 use 寫 48，良品 ×1.25 後正好是現值 60
       { id: 'r_hc', grade: 'mi', name: '回春丹', g: '春', out: 'dan_hc', main: 'shengji', min: 6, subs: ['zhixue'], lead: 'water', method: 'wen', mats: { blood_moss: 2, herb_zx: 3 }, use: { hp: 48 }, keep: true, eff: '命 +60', src: { learn: true, guild: 'xuanhu', black: true } },
       { id: 'r_mh', grade: 'mi', name: '蒙汗藥', g: '蒙', main: 'mi', min: 6, lead: 'wine', method: 'wu', mats: { ghost_mush: 2 }, use: { sleep: 4 }, spike: { sleep: 4 }, eff: '下在酒食：昏睡 4 小時', dark: true, src: { learn: true, black: true } },
       { id: 'r_dc', grade: 'mi', name: '斷腸散', g: '腸', main: 'du', min: 8, lead: ['salt', 'wine'], method: 'wu', mats: { vine_du: 4 }, use: {}, hit: { poison: 0.8, poisonTurns: 5 }, spike: { poison: 1 }, eff: '撒出或下在酒食：劇毒', dark: true, src: { learn: true, black: true } },
       // 古方（不能悟出，只有殘頁；殘頁的掉落地點還沒有，資料先放）
-      { id: 'r_gu_hun', grade: 'gu', name: '還魂湯', g: '魂', main: 'shengji', min: 12, subs: ['ling'], lead: 'water', method: 'wen', jun: 'red_zhi', mats: { red_zhi: 2, blood_moss: 2, beast_core: 1 }, use: { hp: 120 }, unique: 'tongling', eff: '命 +120・侵蝕全清', src: { pages: 3 } },
+      { id: 'r_gu_hun', grade: 'gu', name: '還魂湯', g: '魂', main: 'bu', min: 12, subs: ['shengji'], lead: 'water', method: 'wen', jun: 'red_zhi', mats: { red_zhi: 2, blood_moss: 2, beast_core: 1 }, use: { hp: 120 }, unique: 'tongling', eff: '命 +120・侵蝕全清', src: { pages: 3 } },
       { id: 'r_gu_zhen', grade: 'gu', name: '鎮煞丹', g: '鎮', main: 'anshen', min: 8, subs: ['sha'], lead: 'honey', method: 'wen', jun: 'mist_orchid', mats: { mist_orchid: 2, ye_vine: 2 }, use: { rest: 40, corrupt: -10 }, unique: 'tongling', eff: '侵蝕 −10・安眠', src: { pages: 3 } },
     ],
     recipeGrades: { fan: { name: '凡方', floor: 'white' }, liang: { name: '良方', floor: 'white' }, mi: { name: '秘方', floor: 'blue' }, gu: { name: '古方', floor: 'rare' } },

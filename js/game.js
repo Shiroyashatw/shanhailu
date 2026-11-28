@@ -2132,7 +2132,10 @@ window.SHL = (function () {
   function furnaceMethod(id) { return CR.setMethod(YAO, id); }
   function furnaceTaste(k, q) { return CR.taste(YAO, k, q); }
   function furnaceRepair(key) { return CR.repair(YAO, key); }
-  function openFurnace() { const st = stoveInfo(); if (!st.ok) { log(st.why + '。', 'bad'); return emit(); } S.overlay = 'furnace'; emit(); }
+  function furnaceTeach() { return CR.teach(YAO); }
+  // 藥爐浮層能不能開：能用，或炸壞了（打開才看得到「修」）
+  function furnaceOpenable() { const st = stoveInfo(); return st.ok || st.broken; }
+  function openFurnace() { const st = stoveInfo(); if (!furnaceOpenable()) { log(st.why + '。', 'bad'); return emit(); } S.overlay = 'furnace'; emit(); }
   function medRecipes() { return CR.K(YAO).recipes; }
   // 已會的方子：烹食（一律會）＋已學的藥方（藥方標 kind: 'med'，給舊介面）
   function knownRecipes() { return D.RECIPES.filter((r) => r.kind === 'cook').concat(medRecipes().filter((r) => S.recipes.includes(r.id)).map((r) => Object.assign({ kind: 'med' }, r))); }
@@ -2189,6 +2192,10 @@ window.SHL = (function () {
   function medHit(e, h, sure) {
     if (!h || e.hp <= 0) return;
     if (h.poison && (sure || rnd() < h.poison)) { e.poison = Math.max(e.poison, h.poisonTurns || 3); log(e.name + '中毒了。', 'good'); fx({ t: 'e_text', i: e.idx, text: '中毒' }); }
+    // 失衡、昏睡不疊加（敵人還沒站穩時不再上）；首領有一半機會穩住（同招式的失衡）
+    const boss = D.ENEMIES[e.id].boss;
+    if ((h.stag || h.sleep) && e.stag > 0) return;
+    if ((h.stag || h.sleep) && boss && !sure && rnd() < 0.5) { log(e.name + '穩住了。'); return; }
     if (h.stag && (sure || rnd() < h.stag)) { e.stag = Math.max(e.stag, h.stagTurns || 1); e.charged = false; log(e.name + '腿一軟，失去平衡。', 'good'); fx({ t: 'e_text', i: e.idx, text: '失衡' }); }
     if (h.sleep && (sure || rnd() < h.sleep)) { e.stag = Math.max(e.stag, h.sleepTurns || 2); e.charged = false; log(e.name + '昏昏沉沉。', 'good'); fx({ t: 'e_text', i: e.idx, text: '昏睡' }); }
   }
@@ -2883,7 +2890,7 @@ window.SHL = (function () {
   // ================= 更新通知 =================
   function commit() { save(); emit(); }
   function emit() {
-    if (S && S.overlay === 'furnace' && !CR.station(YAO).ok) S.overlay = null; // DEV-CRAFT：離開有藥爐的地方，藥爐面板跟著關
+    if (S && S.overlay === 'furnace' && !furnaceOpenable()) S.overlay = null; // DEV-CRAFT：離開有藥爐的地方，藥爐面板跟著關
     listeners.forEach((f) => f(S));
   }
   function on(f) { listeners.push(f); }
@@ -2917,12 +2924,12 @@ window.SHL = (function () {
     // DEV-CAMP（SPEC-CAMP）
     stoveInfo, furnaceInfo, furnaceAdd, furnaceTake, furnaceClear, furnaceFill, furnaceBrew, knownRecipes, recipeLack, herbsInPack, isHerb,
     // DEV-CRAFT（SPEC-CRAFT）
-    furnaceLead, furnaceMethod, furnaceTaste, furnaceRepair, openFurnace, useOf, skey, gradeOf, countMat, hasWater, spawnPoints, medBuffSum, Craft: CR,
+    furnaceLead, furnaceMethod, furnaceTaste, furnaceRepair, furnaceTeach, openFurnace, useOf, skey, gradeOf, countMat, hasWater, spawnPoints, medBuffSum, Craft: CR,
     lightFire, addWood, campSleep, gatherWood, fireInfo, lightInfo, sleepInfo, burnHours,
     combatAction, combatActions, combatOrder, takeFx, toggleRetreat, toggleDrop, retreatChance, selWt, setTarget, playerSpeed, lootDone,
     eventChoose, eventDone, setOverlay, setProfTab, setJournalTab, sysCamp,
     _debug: { passTime, sleepFoodCost, addItem, die, startCombat, newEq, gainProf, addRumor, worldTick, lootEq, addRep, addCodex, addCorrupt,
-      townTick, newDay, wrnd, tradeTax, HOOKS, craftForce: (f) => { crForce = f || null; }, gatherGrade, skinDrops, rainedYesterday, setNoise: (on) => { NOISE = !!on; }, rnd,
+      townTick, newDay, wrnd, tradeTax, HOOKS, craftForce: (f) => { crForce = f || null; }, strike, gatherGrade, skinDrops, rainedYesterday, setNoise: (on) => { NOISE = !!on; }, rnd,
       regionTick, banditKilled, tideDelta, tideTarget, truthW, liveTruth, genQuests, killEnemy, victory,
       forceWeather: (wx) => { FORCE_WX = wx || null; }, coldRate, exposureOf,
       // 測試用：在副本上連續結算多段（不取整、不改 S），驗「一次結算＝分段結算」（AC 6）
