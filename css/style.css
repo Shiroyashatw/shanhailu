@@ -927,3 +927,24 @@ h4 { margin-top: 0; }
 .wleg i.ln.post { border-top: 1px dotted #8f8672; }
 .wleg i.ln.trail { border-top: 2px dashed #a8946c; }
 .wleg i.ln.terr { border-top: 2px dashed #d8cfbd; }
+
+/* ===== DEV-WX（SPEC-WX 第 4 節）：右欄的風牌與天象牌、時間列天況小圖、野外看天色與天候警示 ===== */
+.pill.clock .ckw.wx-overcast { color: #b9b3a6; }
+.pill.clock .ckw.wx-downpour { color: #7f9fd0; font-weight: 700; }
+.pill.clock .ckw.wx-heavyfog { color: #c4d4e4; font-weight: 700; }
+.pill.clock .ckw.wx-blizzard { color: #d8e8f8; font-weight: 700; }
+/* 兩個字的天況（大雨、大霧、大雪）：時間列收緊一點，第 100 日以後的黑夜也放得下 */
+.pill.clock.w2 .ckm { margin-left: 1px; }
+.pill.clock.w2 .ckd { letter-spacing: -0.6px; }
+.pill.clock.w2 .ckw { font-size: 10px; padding-left: 0; letter-spacing: -0.5px; }
+.wndc { display: inline-flex; align-items: center; gap: 2px; height: 20px; padding: 0 4px 0 2px; border: 1px solid var(--line); background: #100f0c; font-size: 11px; color: var(--ink-2); white-space: nowrap; flex: none; }
+.wndc b { font-weight: 700; }
+.wndc small { font-size: 10px; color: var(--ink-3); }
+.wndc.lv2 b { color: #d8b84a; }
+.wndc.lv3 b { color: #d98a3a; }
+.wndc.tight { padding: 0 1px; }
+.stc.wxev { color: #8fb8d8; }
+.stc.wxev.ev-typhoon, .stc.wxev.ev-redmist { color: var(--red); }
+.btn.skyb { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; z-index: 3; }
+.wxwarn { position: absolute; left: 180px; top: 40px; height: 22px; padding: 0 10px; border: 1px solid var(--red); background: rgba(16, 15, 12, .92); color: var(--red); font-size: 12px; font-weight: 700; display: flex; align-items: center; white-space: nowrap; z-index: 3; }
+.cwarn.wxw { color: #d8b84a; border-color: #d8b84a; }

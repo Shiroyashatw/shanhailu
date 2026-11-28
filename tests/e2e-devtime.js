@@ -86,8 +86,9 @@ async function shot(page, name) {
   console.log('SHOT  ' + path.relative(ROOT, path.join(SHOTS, name)));
 }
 // 每段從乾淨狀態開始：關獸潮排程、關雜訊、R 固定為 1、天候不固定
+// DEV-WX：SPEC-TIME 的手算對照值（T3、E 系列、露宿風險）要在「無風、無連日天象」下完全相同（SPEC-WX 7.3），所以固定 calmWx
 const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); const S = G.state, W = S.world;
-  S.world.tide = null; S.world.next = 1e9; G._debug.setNoise(false); G._debug.forceWeather(null);
+  S.world.tide = null; S.world.next = 1e9; G._debug.setNoise(false); G._debug.forceWeather(null); G._debug.calmWx(true);
   W.region.B = 30; W.towns.huiyao.O = 57.5; W.towns.duyin.O = 57.5; return true; })()`;
 // 第 d 日 hh:mm 的分鐘數
 const at = (d, hh, mm) => (d - 1) * 1440 + hh * 60 + (mm || 0);
@@ -160,18 +161,23 @@ const at = (d, hh, mm) => (d - 1) * 1440 + hh * 60 + (mm || 0);
   check('AC 4：霧只在 05:00–10:00，10:00 起回傳晴（找到的霧日 wday=' + ac4.fogDay + '）', ac4.fogDay > 0 && JSON.stringify(ac4.fog) === JSON.stringify(['fog', 'fog', 'clear', 'clear', 'clear']), ac4.fog);
 
   // ===== AC 5／E12：季節與天候 =====
+  // DEV-WX 改寫（SPEC-WX 第 1 節取代 SPEC-TIME 3.2 的四種權重與「逐日獨立」）：天況 8 種、陰天隔天降水較多，
+  // 但每季各天況的期望天數仍等於權重表；新四種是從原四種分出來的，合起來仍是 SPEC-TIME 的原權重。
   const ac5 = await run(() => {
     const D = window.SHL_DATA, TM = window.SHL.Time;
-    const cnt = [0, 1, 2, 3].map(() => ({ clear: 0, rain: 0, fog: 0, snow: 0 }));
+    const cnt = [0, 1, 2, 3].map(() => Object.fromEntries(D.TIME.WX_ORDER.map((k) => [k, 0])));
     for (let seed = 1; seed <= 1000; seed++) for (let w = 1; w <= 120; w++) cnt[Math.floor(w / 30) % 4][TM.weatherBase(seed * 7919 + 13, w)]++;
     const sums = D.TIME.WX_WEIGHT.map((r) => r.reduce((a, b) => a + b, 0));
-    // 期望日數（每季 30 天 × 1000 種子；春季少第 0 日，按實際樣本數算）
-    const dev = cnt.map((c, s) => { const n = Object.values(c).reduce((a, b) => a + b, 0); return D.TIME.WX_ORDER.map((k, i) => { const e = (D.TIME.WX_WEIGHT[s][i] / 100) * n; return e ? Math.abs(c[k] - e) / e : c[k]; }); });
-    return { cnt, sums, maxDev: Math.max.apply(null, dev.flat()) };
+    // 期望日數（每季 30 天 × 1000 種子；春季少第 0 日，按實際樣本數算）；權重 < 4 的格子樣本少，放寬到 ±25%
+    const dev = cnt.map((c, s) => { const n = Object.values(c).reduce((a, b) => a + b, 0); return D.TIME.WX_ORDER.map((k, i) => { const wt = D.TIME.WX_WEIGHT[s][i], e = (wt / 100) * n; return e ? Math.abs(c[k] - e) / e / (wt < 4 ? 25 / 15 : 1) : c[k]; }); });
+    const W = D.TIME.WX_WEIGHT, O = D.TIME.WX_ORDER, g = (s, a, b) => W[s][O.indexOf(a)] + W[s][O.indexOf(b)];
+    const four = [0, 1, 2, 3].map((s) => [g(s, 'clear', 'overcast'), g(s, 'rain', 'downpour'), g(s, 'fog', 'heavyfog'), g(s, 'snow', 'blizzard')]);
+    return { cnt, sums, four, maxDev: Math.max.apply(null, dev.flat()) };
   });
-  check('AC 5：春夏秋 1000 種子×30 天沒有雪；冬季沒有雨', ac5.cnt[0].snow === 0 && ac5.cnt[1].snow === 0 && ac5.cnt[2].snow === 0 && ac5.cnt[3].rain === 0, ac5.cnt);
+  check('AC 5（SPEC-WX 1）：春夏秋 1000 種子×30 天沒有雪與大雪；冬季沒有雨與大雨', [0, 1, 2].every((s) => ac5.cnt[s].snow === 0 && ac5.cnt[s].blizzard === 0) && ac5.cnt[3].rain === 0 && ac5.cnt[3].downpour === 0, ac5.cnt);
   check('E12：天候權重每列和 = 100', ac5.sums.every((x) => x === 100), ac5.sums);
-  check('15 節「天候頻率」：1000 種子×120 天，各季各天候天數落在期望 ±15% 內（最大偏差 ' + (ac5.maxDev * 100).toFixed(2) + '%）', ac5.maxDev <= 0.15, ac5.maxDev);
+  check('SPEC-WX 1：8 種權重照規格表；晴＋陰／雨＋大雨／霧＋大霧／雪＋大雪＝SPEC-TIME 原權重 50/35/15/0、65/30/5/0、55/20/25/0、45/0/15/40', JSON.stringify(ac5.four) === JSON.stringify([[50, 35, 15, 0], [65, 30, 5, 0], [55, 20, 25, 0], [45, 0, 15, 40]]), ac5.four);
+  check('15 節「天候頻率」（SPEC-WX 改寫為 8 種）：1000 種子×120 天，各季各天況天數落在期望 ±15% 內（權重 <4 的格子 ±25%；最大偏差／容許 ' + (ac5.maxDev * 100).toFixed(2) + '%）', ac5.maxDev <= 0.15, ac5.maxDev);
 
   // ===== AC 6：切片＝逐小時呼叫；B3、B10 =====
   const ac6 = await run(() => {

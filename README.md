@@ -60,6 +60,8 @@ node tests/e2e.js --shots  # 並另存 1280×720 截圖到 docs/evidence/shots-v
 node tests/e2e-worldmap.js --shots  # 世界地圖三層與勢力（截圖到 docs/evidence/shots-worldmap-1129/）
 node tests/e2e-devcamp.js  # DEV-CAMP 製藥與露營（SPEC-CAMP 第 6 節 13 條）；--shots 存到 docs/evidence/shots-devcamp-1129/
 node tests/e2e-devlaw.js --shots    # 善惡、通緝、判決（SPEC-02 第 15 節；截圖到 docs/evidence/shots-devlaw-1129/）
+node tests/e2e-devwx.js    # DEV-WX 天候加深（SPEC-WX 第 1–7 節）；--shots 存到 docs/evidence/shots-devwx-1129/
+node tools/wx_stats.js 300 2  # 多種子兩年的天況、風級、連日天象次數統計（不開瀏覽器）
 ```
 需要 Node 與 `playwright`（Chromium）。
 

@@ -230,7 +230,7 @@
     h += '<div class="silver">' + ico('ui_coin', '銀', 16) + '<span data-testid="silver">' + S.silver + '</span></div>';
     // SPEC-TIME 2.3 fmtStamp／AC 16：時段名為主（粗體）、日數與鐘點為次級；年號與季在上方日期框。全程不用「時辰」
     const TS = D.TIME_STR, wx = G.weatherAt(S.t), stamp = G.fmtStamp(S.t);
-    h += '<div class="pill clock" style="left:76px;top:57px;width:136px" data-testid="clock" title="' + TS.clockTip.replace('{stamp}', stamp).replace('{weather}', TS.weather[wx]) + '"><span class="ckd">第 ' + G.dayOf(S.t) + ' 日・</span><b class="ckp" data-testid="phase">' + G.fmtPhase(S.t) + '</b><span class="ckm"> ' + G.fmtClock(S.t) + '</span><span class="ckw wx-' + wx + '" data-testid="weather"> ' + TS.weather[wx] + '</span></div>';
+    h += '<div class="pill clock' + (TS.weather[wx].length > 1 ? ' w2' : '') + '" style="left:76px;top:57px;width:136px" data-testid="clock" title="' + TS.clockTip.replace('{stamp}', stamp).replace('{weather}', TS.weather[wx]) + '"><span class="ckd">第 ' + G.dayOf(S.t) + ' 日・</span><b class="ckp" data-testid="phase">' + G.fmtPhase(S.t) + '</b><span class="ckm"> ' + G.fmtClock(S.t) + '</span><span class="ckw wx-' + wx + '" data-testid="weather"> ' + TS.weather[wx] + '</span></div>';
     const vit = (ic, gl, v, max, y, crit, tid, cls, marks, tip) => '<div class="vit ' + cls + (crit ? ' crit' : '') + '" style="top:' + y + 'px" data-testid="' + tid + '"' + (tip ? ' title="' + tip + '"' : '') + '>' + ico(ic, gl, 16) + '<div class="bar"><i style="width:' + Math.max(0, Math.min(100, (v / max) * 100)).toFixed(1) + '%"></i>' + (marks || '') + '</div><span class="num">' + Math.max(0, Math.round(v)) + '/' + max + '</span></div>';
     // 寒意條（Q2 甲）：只在寒意 > 0 或秋冬顯示；顯示時四條改 17px 間距，狀態列下移 5px，仍在分隔線之上
     const cold = S.cold || 0, showCold = cold > 0 || G.seasonOf(S.t) >= 2, gap = showCold ? 17 : 20;
@@ -245,7 +245,14 @@
       ['', '重', band.id === 'heavy' || band.id === 'over', '超載'], ['st_corrupt', '蝕', S.corrupt > 0, '侵蝕 ' + S.corrupt + '：生命上限 −' + S.corrupt],
       ['', '寒', cold >= 30, TS.stat.cold + '：' + cst.name, ' wc-' + cst.color + (cst.blink ? ' blink' : '')],
     ].filter((x) => x[2]);
-    h += '<div class="strow" style="top:' + (showCold ? 146 : 141) + 'px;height:' + (showCold ? 20 : 22) + 'px" data-testid="statuses">' + sts.map((x) => '<span class="stc' + (x[4] || '') + '" title="' + x[3] + '"' + (x[1] === '寒' ? ' data-testid="st-cold"' : '') + '>' + ico(x[0], x[1], 16) + '</span>').join('') + '<span class="stt">護甲 ' + G.armor() + '・傷 ' + G.weaponDmg().join('–') + '</span></div>';
+    // DEV-WX（SPEC-WX 第 4 節「右欄：現在的天況與風，一定看得到」）：天況在時間列、風在狀態列最前面（圖示＋風級＋風向）；
+    // 連日天象來襲或過後時再加一張天象牌。狀態多的時候風牌只留圖示，不擠掉護甲與傷害
+    const WS = G.wxStatus(), wv = WS.wind, WX = D.WX, WXS = D.WX_STR;
+    const wtip = tx(WXS.windTip, { name: WX.WIND.NAMES[wv.level], dir: wv.level ? '・' + tx(WXS.windDir, { dir: WX.WIND.DIR_NAMES[wv.dir] }) : '', cold: WX.WIND.COLD[wv.level], burn: WX.WIND.BURN[wv.level], bow: wv.level ? Math.round(WX.WIND.BOW[wv.level] * 100) + '%' : '±0' });
+    const crowd = sts.length + (WS.evName ? 1 : 0) >= 3;
+    const wchip = '<span class="wndc lv' + wv.level + (crowd ? ' tight' : '') + '" data-testid="wind" title="' + wtip + '">' + ico('wd_' + wv.level, '風', 16) + (crowd ? '' : '<b>' + WX.WIND.NAMES[wv.level] + '</b>' + (wv.level ? '<small>' + WX.WIND.DIR_NAMES[wv.dir] + '</small>' : '')) + '</span>';
+    const echip = WS.evName ? '<span class="stc wxev ev-' + WS.event.kind + '" data-testid="wx-event" title="' + WS.evName + '">' + ico('wx_' + WS.event.kind, WXS.kinds[WS.event.kind].slice(0, 1), 16) + '</span>' : '';
+    h += '<div class="strow" style="top:' + (showCold ? 146 : 141) + 'px;height:' + (showCold ? 20 : 22) + 'px" data-testid="statuses">' + wchip + echip + sts.map((x) => '<span class="stc' + (x[4] || '') + '" title="' + x[3] + '"' + (x[1] === '寒' ? ' data-testid="st-cold"' : '') + '>' + ico(x[0], x[1], 16) + '</span>').join('') + '<span class="stt">護甲 ' + G.armor() + '・傷 ' + G.weaponDmg().join('–') + '</span></div>';
     h += '<div class="sep" style="top:168px"></div>';
     // 7 素質
     h += '<div class="attrs" data-testid="attrs">';
@@ -376,7 +383,9 @@
     h += '<div class="departbar" data-testid="departbar">';
     if (p) {
       const n = D.NODES[dest];
-      h += '<div class="dic">' + ico(n.ic, n.g, 32) + '</div><div class="dname"><b>' + n.name + '</b><span class="sub">經 ' + p.via + '</span></div>';
+      // DEV-WX：颶風來襲野徑不通、斷路沒得繞時寫「路不通」；大霧走野徑寫「大霧可能迷路」
+      const wsub = p.blocked ? '<em class="red" data-testid="route-blocked">路不通（' + D.WX_STR.kinds.typhoon + '）</em>' : '經 ' + p.via + (p.lostP ? '<em class="red" data-testid="route-lost">・大霧可能迷路</em>' : '');
+      h += '<div class="dic">' + ico(n.ic, n.g, 32) + '</div><div class="dname"><b>' + n.name + '</b><span class="sub">' + wsub + '</span></div>';
       // 底列五格：完整用詞＋懸浮說明（UI-02-05、wording-map §1）；險級走共用四檔色表 riskCls（SPEC-TIME 7.1b／AC 21）
       const vp = (k, val, cls, tid) => '<div class="vpill' + (cls || '') + '" data-hint="' + k + '" data-testid="' + (tid || 'vp-' + k) + '"><span class="vl">' + TX.map[k] + '</span><b>' + val + '</b></div>';
       h += vp('hours', tx(TX.map.hoursVal, p)) + vp('food', tx(TX.map.foodVal, p)) + vp('fat', tx(TX.map.fatVal, p)) + vp('risk', p.riskName, riskCls(p.riskName), 'route-risk') + vp('speed', paceTxt(p.mult));
@@ -482,6 +491,7 @@
     h += '<div class="pname2">' + N.name + '</div>';
     h += '<button class="btn leave" data-a="toMap" data-testid="btn-leave">離開・地圖</button>';
     if (hurt || td) h += '<div class="cwarn" data-testid="city-warn">' + (hurt ? TX.city.hurt : TX.city.tide) + '</div>';
+    else { const ww = townWxWarn(); if (ww) h += '<div class="cwarn wxw" data-testid="city-wxwarn">' + ww + '</div>'; } // DEV-WX
     P.buildings.forEach((bid) => {
       const B = D.BUILDINGS[bid]; const b = boxes[bid];
       const mark = B.type === 'board' && G.questsHere().some((q) => G.questReady(q)) ? '<i class="bmark">!</i>' : '';
@@ -507,6 +517,16 @@
     h += '<div class="logbox" style="top:588px;height:114px" data-testid="log">' + logLines(S, 6) + '</div>';
     return h;
   }
+  // DEV-WX：城鎮的天候警示（颶風來襲、大雪、寒流、紅霧潮；紅霧潮只在西側地點顯示）
+  function townWxWarn() {
+    const ev = G.wxEventAt(), XS = D.WX_STR, k = { kind: XS.kinds.typhoon };
+    if (ev && ev.phase === 'strike' && ev.kind === 'typhoon') return tx(XS.townWarn.typhoon, k);
+    if (ev && ev.phase === 'strike' && ev.kind === 'redmist' && D.WX.REDMIST.WEST.includes(S0().loc)) return XS.townWarn.redmist;
+    if (ev && ev.phase === 'strike' && ev.kind === 'cold') return XS.townWarn.cold;
+    if (G.weatherAt() === 'blizzard') return XS.townWarn.blizzard;
+    return '';
+  }
+  function S0() { return G.state; }
   // ---------- 城況簡報（DEV-05；UI-02-01 收合／02 展開／03 受創求援；SPEC-01 §7） ----------
   // 只讀 G.cityView()（brief＋日結後的 P、O、B 對檔名），不重算任何數字。展開與否只是畫面狀態，不存檔。
   let cityOpen = false;
@@ -604,7 +624,8 @@
       case 'drill': h += tabDrill(S, c); break;
       case 'crow': {
         const fresh = S.codex.filter((x) => !S.reported.includes(x)).length;
-        h += '<div class="irow" style="left:0;top:8px">' + svc('report', '報', '回報見聞', fresh ? fresh + ' 條新的・共 ' + fresh * c.report + ' 兩' : '沒有新的見聞') + svc('yaying', '影', '學〈鴉影〉', S.skills.includes('yaying') ? '已習得' : c.yaying + ' 兩・鴉衛聲望 14', null, S.skills.includes('yaying')) + '</div>';
+        const CW = D.WX.CROW; // DEV-WX（SPEC-WX 第 4 節）：鴉衛聲望夠可以問未來 3 日
+        h += '<div class="irow" style="left:0;top:8px">' + svc('report', '報', '回報見聞', fresh ? fresh + ' 條新的・共 ' + fresh * c.report + ' 兩' : '沒有新的見聞') + svc('yaying', '影', '學〈鴉影〉', S.skills.includes('yaying') ? '已習得' : c.yaying + ' 兩・鴉衛聲望 14', null, S.skills.includes('yaying')) + svc('wxask', ico('wx_overcast', '天', 28), D.WX_STR.crowSvc, tx(D.WX_STR.crowSub, CW), 'svc-wxask', !G.repOk('crow', CW.rep)) + '</div>';
         h += '<div class="ttl" style="left:0;top:84px">請鴉首辨傳聞（' + c.judge + ' 兩一則・鴉衛聲望 6）</div>';
         if (!S.rumors.length) h += '<div class="note" style="top:102px">你身上沒有記著的傳聞。</div>';
         S.rumors.forEach((r, i) => (h += '<div class="rrow" style="top:' + (102 + i * 34) + 'px"><span class="rtx">【' + D.RUMOR.kinds[r.kind].name + '・' + D.NODES[r.node].name + '】' + (r.judged ? '<span class="hint">' + D.RUMOR.trace[r.truth] + '</span>' : esc(cut(r.text, 30))) + '</span><button class="btn ' + (r.judged ? 'dis' : 'gold') + '" ' + (r.judged ? 'disabled' : '') + ' data-a="svc" data-v="judge:' + r.id + '" data-testid="btn-judge-' + i + '">' + (r.judged ? '已辨' : '辨') + '</button></div>'));
@@ -804,6 +825,13 @@
     let h = '<div class="wildscene' + scn('wild_' + S.loc) + '" data-testid="wild">';
     h += '<div class="stagehead"><span class="pill">' + D.NODES[S.loc].name + '</span><span class="pill' + riskCls(W.risk) + '" data-testid="head-risk">' + tx(TX.siteRisk, { tier: W.risk }) + '</span>' + (G.tideInfo() ? '<span class="pill hot">獸潮</span>' : '') + '</div>';
     h += '<button class="btn" style="position:absolute;right:6px;top:6px;font-weight:700" data-a="toMap" data-testid="btn-leave">離開・地圖</button>';
+    // DEV-WX（SPEC-WX 第 4 節）：看天色（不花時間）；颶風過後的斷路在這一端時可以清路
+    const XS = D.WX_STR, WS = G.wxStatus();
+    h += '<button class="btn skyb" style="position:absolute;right:92px;top:6px" data-a="lookSky" data-testid="btn-sky" title="' + XS.skyTip + '">' + ico('wx_' + WS.weather, '天', 16) + XS.sky + '</button>';
+    const bk = WS.blocked;
+    if (bk && (bk.a === S.loc || bk.b === S.loc)) { const C = D.WX.TYPHOON; h += '<button class="btn gold" style="position:absolute;right:6px;top:36px" data-a="clearRoad" data-testid="btn-clear" title="' + tx(XS.blocked, { a: D.NODES[bk.a].name, b: D.NODES[bk.b].name, n: bk.left }) + '">' + XS.clear + '（往' + D.NODES[bk.a === S.loc ? bk.b : bk.a].name + '）' + tx(XS.clearSub, { h: C.CLEAR_H, fat: C.CLEAR_FAT }) + '</button>'; }
+    const wev = WS.event, wwarn = wev && wev.phase === 'strike' && (wev.kind === 'typhoon' || (wev.kind === 'redmist' && D.WX.REDMIST.WEST.includes(S.loc))) ? tx(XS.wildWarn[wev.kind], { kind: XS.kinds.typhoon }) : '';
+    if (wwarn) h += '<div class="wxwarn" data-testid="wild-wxwarn">' + wwarn + '</div>';
     h += rumorChips(S);
     G.wildPoints(S.loc).forEach((p) => {
       const n = ns.pts[p.id] || 0; const done = n <= 0;
@@ -816,12 +844,14 @@
     h += '<div class="gpt fire' + (S.fire ? ' lit' : '') + '" data-a="camp" style="left:' + (W.fire.x - 22) + 'px;top:' + (W.fire.y - 22) + 'px">' + ico('ui_fire', '', 32) + '</div><div class="gptl" data-testid="fire-left" style="left:' + (W.fire.x - 70) + 'px;top:' + (W.fire.y + 26) + 'px;width:140px;justify-content:center">' + fireTxt + '</div>';
     // SPEC-TIME 10.2：野外說明改為「時段・天候」，夜暗度或天候讓遇險倍率 > 1 時加「遇險上升」（字串在 TIME_STR）
     const TS = D.TIME_STR, wx = G.weatherAt(S.t);
-    h += '<div class="scap" data-testid="wild-cap">' + W.scene + '　' + tx(TS.wildCap, { phase: G.fmtPhase(S.t), weather: TS.weather[wx] }) + (G.dangerMult(S.t) > 1 ? TS.dangerUp : '。') + '</div>';
+    // DEV-WX：說明列在「時段・天況」前面加上風、連日天象、遮蔽（天然遮蔽／油布棚）、積雪（句尾格式不變）
+    const wxBits = [WS.windName].concat(WS.evName ? [WS.evName] : [], WS.snowpack ? [XS.snowpack] : [], W.shelter ? [W.shelter + '可擋風雨'] : WS.tarp ? ['油布棚已搭'] : []);
+    h += '<div class="scap" data-testid="wild-cap">' + W.scene + '　<span data-testid="wild-wind">' + wxBits.join('・') + '</span>　' + tx(TS.wildCap, { phase: G.fmtPhase(S.t), weather: TS.weather[wx] }) + (G.dangerMult(S.t) > 1 ? TS.dangerUp : '。') + '</div>';
     h += '</div>';
     // 行動列（SPEC-CAMP 5.1）：採藥、挖礦、追蹤、探查、撿柴，加上依營火狀態的「生火」或「添柴」，與「露宿」
     const herbF = Math.round(G.gatherFat('herb')), oreF = Math.round(G.gatherFat('ore'));
     const gb = (a, v, tid, ic, gl, name, l1, l2, cls, title) => '<button class="gbtn' + (cls || '') + '" data-a="' + a + '"' + (v ? ' data-v="' + v + '"' : '') + ' data-testid="' + tid + '"' + (title ? ' title="' + title + '"' : '') + '><span class="ic">' + ico(ic, gl, 24) + '</span><span><b>' + name + '</b><span>' + l1 + '</span><span>' + l2 + '</span></span></button>';
-    const LI = G.lightInfo(), SI = G.sleepInfo(), nWood = G.countItem('wood');
+    const LI = G.lightInfo(), SI = G.sleepInfo(), nWood = G.countItem('wood') + G.countItem('wood_wet');
     h += '<div class="gbtns g7" data-testid="wild-acts">';
     h += gb('gather', 'herb', 'act-herb', 'p_herb', '草', '採藥', '1 小時', '疲 +' + herbF);
     h += gb('gather', 'ore', 'act-ore', 'p_ore', '礦', '挖礦', '2 小時', '疲 +' + oreF);
@@ -829,15 +859,16 @@
     h += gb('explore', '', 'btn-explore', 'ui_explore', '探', '探查', '1 小時', '四處翻找');
     h += gb('gatherWood', '', 'act-wood', 'wood', '柴', '撿柴', '1 小時', '此地柴' + (W.wood || '中'), '', '花 1 小時撿柴（疲累 +' + D.CAMP.GATHER.fat + '）；林地多、礦坑沼地少');
     if (!S.fire) {
-      const l1 = LI.ok ? LI.hours + ' 小時' : '<em class="red">缺' + LI.lack[0] + '</em>';
-      const l2 = LI.ok ? (LI.drill ? '鑽木・柴 2' : '柴 2・火折子') : LI.lack[1] ? '<em class="red">缺' + LI.lack[1] + '</em>' : '柴 2・火折子';
-      h += gb('lightFire', '', 'act-light', 'ui_fire', '火', '生火', l1, l2, ' hot' + (LI.ok ? '' : ' off'), '柴 ×2＋火折子 ×1，1 小時；野營 ' + D.CAMP.LIGHT.drillLv + ' 以上沒有火折子可鑽木取火（多 0.5 小時）');
+      // DEV-WX：天候生不起火時，第一行寫原因（大雨／狂風／颶風），懸浮寫完整說明；要搭油布棚、用濕柴時寫在第二行
+      const l1 = LI.block ? '<em class="red" data-testid="light-block">' + G.fireBlockText(LI.block, true) + '</em>' : LI.ok ? LI.hours + (LI.pitch ? '+' + D.WX.CAMP.TARP_H : '') + ' 小時' : '<em class="red">缺' + LI.lack[0] + '</em>';
+      const l2 = LI.block ? (LI.lack[0] ? '<em class="red">缺' + LI.lack[0] + '</em>' : '要有遮蔽') : LI.ok ? (LI.pitch ? '先搭油布棚' : LI.useWet ? '濕柴 ' + LI.useWet + '・多半時' : LI.drill ? '鑽木・柴 2' : '柴 2・火折子') : LI.lack[1] ? '<em class="red">缺' + LI.lack[1] + '</em>' : '柴 2・火折子';
+      h += gb('lightFire', '', 'act-light', 'ui_fire', '火', '生火', l1, l2, ' hot' + (LI.ok ? '' : ' off'), (LI.block ? LI.blockText + '　' : '') + '柴 ×2＋火折子 ×1，1 小時；野營 ' + D.CAMP.LIGHT.drillLv + ' 以上沒有火折子可鑽木取火（多 0.5 小時）；大風以上多 0.5 小時，濕柴多 0.5 小時');
     } else {
       const full = FI.full;
-      h += gb('addWood', '', 'act-addwood', 'wood', '柴', '添柴', '柴 ×' + nWood, full ? '已蓄滿' : '每根 +' + FI.perWood + ' 時', ' hot' + (nWood && !full ? '' : ' off'), '不花時間；晴霧一根 2 小時、雨雪 1 小時，最多蓄 ' + D.CAMP.CAP_H + ' 小時');
+      h += gb('addWood', '', 'act-addwood', 'wood', '柴', '添柴', '柴 ×' + nWood, full ? '已蓄滿' : '每根 +' + FI.perWood + ' 時', ' hot' + (nWood && !full ? '' : ' off'), '不花時間；晴霧一根 2 小時、雨雪 1 小時，大風 ×0.75、狂風 ×0.5；濕柴只燒一半；最多蓄 ' + D.CAMP.CAP_H + ' 小時');
     }
     const sl1 = SI.lit ? (SI.short ? '<em class="red">撐不到天亮</em>' : '8 小時') : '沒有火';
-    const sl2 = SI.lit ? (SI.short ? '<em class="red">差 ' + SI.short + ' 根柴</em>' : '夜警') : '回復減半';
+    const sl2 = SI.harsh ? '<em class="red">回復大減</em>' : SI.lit ? (SI.short ? '<em class="red">差 ' + SI.short + ' 根柴</em>' : '夜警') : '回復減半';
     h += gb('campSleep', '', 'act-sleep', 'ui_fire', '宿', '露宿', sl1, sl2, SI.short ? ' warn' : '', SI.short ? tx(CX.shortWood, { n: SI.short }) : SI.lit ? '睡 8 小時，疲累回復，有夜警' : '沒有火也能睡：疲累回復減半，寒意整晚照野外算');
     h += '</div>';
     // 下方：有藥爐可用（行腳藥爐＋營火）＝藥爐面板；否則不列藥方，只寫「煉藥要藥爐」，烹食照舊（SPEC-CAMP 5.2）
@@ -1265,6 +1296,8 @@
       case 'addWood': return G.addWood(1);
       case 'campSleep': return G.campSleep();
       case 'gatherWood': return G.gatherWood();
+      case 'lookSky': return G.lookSky(); // DEV-WX
+      case 'clearRoad': return G.clearRoad(); // DEV-WX
       case 'gather': return G.gather(v);
       case 'gpt': { const p = G.wildPoints(S.loc).find((x) => x.id === v); return G.gather(p.kind, v); }
       case 'camp': return G.camp();
