@@ -452,7 +452,9 @@ const at = (d, hh, mm) => (d - 1) * 1440 + hh * 60 + (mm || 0);
     const G = window.SHL, S = G.state; const out = {};
     const night = (wx, season) => { G.restart(4242, 'drifter'); const S = G.state; S.world.tide = null; S.world.next = 1e9; G._debug.forceWeather(wx);
       S.t = (season - 1) * 1440 + 20 * 60; S.loc = 'qingwu'; G.enterHere(); S.cold = 0; S.food = 90; S.fat = 10; S.hp = 80;
-      G.camp(); const fu = S.fireUntil - S.t; const c1 = S.cold; G._debug.passTime(8, { food: 16, fat: -50 }); return { fireH: fu / 60, afterLight: c1, wake: S.cold, fire: S.fire, out: S.log.some((l) => l.text === '營火熄了。'), clock: G.fmtClock(S.t) }; };
+      // DEV-CAMP（SPEC-CAMP 4.2）：火的時數改由柴數決定。原「點火即 8／4 小時」改寫為：柴 ×2＋火折子生火（晴 4／雪 2 小時）再添 2 根（晴 +4／雪 +2），
+      // 得到與 SPEC-TIME E8 相同的 8／4 小時，其餘斷言不變
+      G._debug.addItem({ k: 'wood', n: 4 }); G._debug.addItem({ k: 'tinder', n: 1 }); G.lightFire(); G.addWood(2); const fu = S.fireUntil - S.t; const c1 = S.cold; G._debug.passTime(8, { food: 16, fat: -50 }); return { fireH: fu / 60, afterLight: c1, wake: S.cold, fire: S.fire, out: S.log.some((l) => l.text === '營火熄了。'), clock: G.fmtClock(S.t) }; };
     out.clear = night('clear', 100); out.snow = night('snow', 100);
     return out;
   });
@@ -460,7 +462,8 @@ const at = (d, hh, mm) => (d - 1) * 1440 + hh * 60 + (mm || 0);
   check('E8：冬雪 20:00 點火（+7）、火 4 小時到 01:00 熄（日誌「營火熄了」）、01:00–05:00 +28：起床寒意 28', e8.snow.fireH === 4 && e8.snow.afterLight === 7 && e8.snow.wake === 28 && !e8.snow.fire && e8.snow.out, e8.snow);
   const b4 = await run(() => {
     const G = window.SHL, S = G.state; G._debug.forceWeather('snow');
-    S.t = (100 - 1) * 1440 + 20 * 60 + 30; S.loc = 'qingwu'; G.enterHere(); S.cold = 0; S.food = 90; G.camp(); // 21:30 點好，火到 01:30
+    S.t = (100 - 1) * 1440 + 20 * 60 + 30; S.loc = 'qingwu'; G.enterHere(); S.cold = 0; S.food = 90;
+    G._debug.addItem({ k: 'wood', n: 4 }); G._debug.addItem({ k: 'tinder', n: 1 }); G.lightFire(); G.addWood(2); // 21:30 點好（雪 2 小時）＋添 2 根（各 1 小時），火到 01:30（DEV-CAMP：原為 G.camp() 點火即 4 小時）
     const cuts = []; const f = G.Time.on('time.slice', (e) => cuts.push(G.fmtClock(e.t1))); G._debug.passTime(5, { food: 0, fat: 0 }); G.Time.off('time.slice', f);
     return { until: G.fmtClock(S.fireUntil), cuts, cold: S.cold };
   });

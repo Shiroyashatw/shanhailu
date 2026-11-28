@@ -470,11 +470,11 @@ async function fresh(page, base, q) {
     for (const id of ids.wilds.concat(ids.dgs)) {
       await page.evaluate((id) => { const G = window.SHL; const S = G.state; S.known[id] = true; S.combat = null; S.event = null; S.dead = null; S.overlay = null; S.loc = id; G.enterHere(); }, id);
       await page.waitForSelector(ids.wilds.includes(id) ? '[data-testid=wild]' : '[data-testid=dungeon]');
-      seen[id] = await page.evaluate(() => ({ body: document.body.innerText, pill: [...document.querySelectorAll('.stagehead .pill')].map((e) => e.textContent).find((t) => t.startsWith('險 ')) }));
+      seen[id] = await page.evaluate(() => ({ body: document.body.innerText, pill: [...document.querySelectorAll('.stagehead .pill')].map((e) => e.textContent).find((t) => t.startsWith('風險 ')) }));
     }
     const bad = Object.keys(seen).filter((k) => seen[k].body.includes('中高'));
     check('[AC 21] 逐一進入全部荒野 ' + ids.wilds.length + ' 處、地城 ' + ids.dgs.length + ' 處，畫面不出現「中高」', bad.length === 0 && Object.keys(seen).length === ids.wilds.length + ids.dgs.length, { bad, pills: Object.fromEntries(Object.keys(seen).map((k) => [k, seen[k].pill])) });
-    check('[AC 21] 原「中高」的腐骨沼（荒野）、沉淵祭窟（地城）現顯示「險 高」', seen.fuzhao.pill === '險 高' && seen.jiku.pill === '險 高', { fuzhao: seen.fuzhao.pill, jiku: seen.jiku.pill });
+    check('[AC 21] 原「中高」的腐骨沼（荒野）、沉淵祭窟（地城）現顯示「風險 高」（DEV-CAMP：標籤「險」改「風險」）', seen.fuzhao.pill === '風險 高' && seen.jiku.pill === '風險 高', { fuzhao: seen.fuzhao.pill, jiku: seen.jiku.pill });
     if (WANT_SHOTS) {
       await page.evaluate(() => { const G = window.SHL; const S = G.state; S.loc = 'jiku'; G.enterHere(); });
       await page.waitForSelector('[data-testid=dungeon]');
@@ -584,7 +584,7 @@ async function fresh(page, base, q) {
     const hotBad = Object.keys(head).filter((k) => head[k].hot !== (head[k].tier === '高' || head[k].tier === '極高'));
     check('hot 只在「高」「極高」：荒野、地城標頭 ' + Object.keys(head).length + ' 處', !hotBad.length, Object.fromEntries(Object.keys(head).map((k) => [k, head[k].tier + (head[k].hot ? '・hot' : '')])));
     check('hot 只在「高」「極高」：travelPreview 四檔', TIERS.every((t) => route[t] && route[t].hot === (t === '高' || t === '極高')), Object.fromEntries(TIERS.map((t) => [t, route[t] && route[t].hot])));
-    check('腐骨沼（荒野）、沉淵祭窟（地城）標頭為「高」色且 hot', ['fuzhao', 'jiku'].every((k) => head[k].text === '險 高' && head[k].color === colors[2] && head[k].hot), { fuzhao: head.fuzhao, jiku: head.jiku });
+    check('腐骨沼（荒野）、沉淵祭窟（地城）標頭為「高」色且 hot', ['fuzhao', 'jiku'].every((k) => head[k].text === '風險 高' && head[k].color === colors[2] && head[k].hot), { fuzhao: head.fuzhao, jiku: head.jiku });
   }
 
   // ===== 截圖（1280×720；本包無對應 UI 草稿） =====

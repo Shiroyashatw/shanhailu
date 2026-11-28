@@ -57,6 +57,7 @@ node .claude/skills/shanhai-pixel-art/scripts/sheet.js --out /tmp/s.png np_   # 
 node tests/e2e.js          # 只跑驗證
 node tests/e2e.js --shots  # 並另存 1280×720 截圖到 docs/evidence/shots-v03/
 node tests/e2e-worldmap.js --shots  # 世界地圖三層與勢力（截圖到 docs/evidence/shots-worldmap-1129/）
+node tests/e2e-devcamp.js  # DEV-CAMP 製藥與露營（SPEC-CAMP 第 6 節 13 條）；--shots 存到 docs/evidence/shots-devcamp-1129/
 ```
 需要 Node 與 `playwright`（Chromium）。
 

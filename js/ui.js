@@ -154,7 +154,7 @@
     return h;
   }
   function sign(v) { return (v >= 0 ? '+' : '−') + Math.abs(v); }
-  const TYPE_NAMES = { mat: '素材', use: '消耗', goods: '貨物', scroll: '殘卷', quest: '委託' };
+  const TYPE_NAMES = { mat: '素材', use: '消耗', goods: '貨物', scroll: '殘卷', quest: '委託', tool: '器具' };
   function itemTipHtml(it, priceLine, hint) {
     const I = D.ITEMS[it.k];
     let h = '<div class="tip-h"><span class="tip-name">' + I.name + '</span><span class="tag">' + TYPE_NAMES[I.type] + '</span></div>';
@@ -565,11 +565,14 @@
     const svc = (k, g, name, sub, tid, dis) => '<div class="ibox' + (dis ? ' dis' : '') + '" data-a="svc" data-v="' + k + '" data-testid="' + (tid || 'svc-' + k.split(':')[0]) + '"><span class="ic">' + g + '</span><span><b>' + name + '</b>' + sub + '</span></div>';
     switch (B.type) {
       case 'market': case 'smith': case 'bone': h += tabShop(S, B, 0); break;
-      case 'apoth': h += tabShop(S, B, 0) + '<div class="ttl" style="left:0;top:280px">藥爐（煉藥 ' + G.profLv('yao') + '）</div>' + recipeCards(S, 0, 298); break;
+      // DEV-CAMP：設施藥爐（SPEC-CAMP 2.1；營業中可用、不收錢），與野外同一個藥爐面板
+      case 'apoth': h += tabShop(S, B, 0) + furnacePanel(S, 0, 280, false); break;
       case 'inn': {
         const free = S.freeRumor[S.loc] !== G.dayOf(S.t);
         h += '<div class="irow" style="left:0;top:8px">' + svc('rest', '宿', '歇一夜', c.rest + ' 兩・' + sleepTxt() + '・侵蝕 −10', 'inn-rest') + svc('soup', '食', '熱湯', tx(D.TIME_STR.soupSub, { cost: c.soup, food: D.TIME.SOUP.food, cold: '\u2212' + -D.TIME.SOUP.cold }), 'inn-soup') + '<div class="ibox" data-a="hearRumor" data-testid="inn-rumor"><span class="ic">聞</span><span><b>打聽傳聞</b>' + (free ? '今日第一則免費' : '請酒 ' + c.rumor + ' 兩') + '</span></div></div>';
         h += rumorList(S, 84);
+        // DEV-CAMP（SPEC-CAMP 3）：客棧賣柴，1 兩 1 根
+        h += '<div class="irow" style="left:0;top:300px">' + svc('wood', ico('wood', '柴', 28), '買柴', D.CAMP.INN_WOOD + ' 兩一根・持有 ' + G.countItem('wood'), 'inn-wood') + '</div>';
         break;
       }
       case 'tea': {
@@ -590,6 +593,7 @@
       case 'medic':
         h += '<div class="irow" style="left:0;top:8px">' + svc('heal', '治', '治傷', c.heal + ' 兩・生命回滿') + svc('cleanse', '清', '清除侵蝕', c.cleanse + ' 兩・目前侵蝕 ' + S.corrupt) + svc('bunk', '鋪', '睡通鋪', (c.bunk ? c.bunk + ' 兩' : '免費') + '・' + sleepTxt()) + '</div>';
         h += '<div class="note" style="top:84px">被紅霧侵蝕的人，生命上限會一點一點掉。客棧歇一夜能退一些，這裡能清乾淨。</div>';
+        h += furnacePanel(S, 0, 120, false); // DEV-CAMP：傷兵帳的藥爐（SPEC-CAMP 2.1）
         break;
       case 'drill': h += tabDrill(S, c); break;
       case 'crow': {
@@ -690,17 +694,52 @@
     } else h += '<div class="tbtns sub">點選後可買，或直接拖進行囊</div>';
     return h;
   }
-  // 配方卡（精簡版，一列五張）
-  function recipeCards(S, left0, top) {
-    let h = '';
-    D.RECIPES.forEach((R, i) => {
-      const have = G.countItem(R.mat); const ok = have >= R.n && G.canCraftHere(R);
-      const x = left0 + i * 156;
-      h += '<div class="rcard' + (ok ? '' : ' dim') + '" style="left:' + x + 'px;top:' + top + 'px" data-testid="recipe-' + R.id + '" title="' + R.name + '：' + D.ITEMS[R.out].desc + '（' + R.where + '）">';
-      h += '<div class="ric">' + ico(R.out, R.g, 32) + '</div><div class="rnm">' + R.name + '</div><div class="ref">' + R.eff + '</div>';
-      h += '<div class="cell rmat' + (have >= R.n ? '' : ' lack') + '">' + ico(R.mat, D.ITEMS[R.mat].g, 24) + '<span class="n">' + have + '/' + R.n + '</span></div><div class="rarr">→</div>';
-      h += '<button class="btn rmk' + (ok ? ' dark' : ' dis') + '" ' + (ok ? '' : 'disabled') + ' data-a="craft" data-v="' + R.id + '" data-testid="craft-' + R.id + '">' + (R.fireOnly && !(S.scene === 'wild') ? '需營火' : '製') + '</button></div>';
+  // ---------- 藥爐面板（SPEC-CAMP 2.2、5.3）：3 個投料格＋成品格、已會的方子、行囊裡的藥材 ----------
+  // 野外（行腳藥爐＋營火）與城鎮的藥鋪、藥攤、傷兵帳都用這一個面板；寬 784、高 118
+  function furnacePanel(S, left, top, withCook) {
+    const F = G.furnaceInfo(), st = F.stove, X = D.CAMP_STR, R = F.recipe;
+    let h = '<div class="furn" style="left:' + left + 'px;top:' + top + 'px" data-testid="furnace" data-mode="' + F.mode + '">';
+    h += '<div class="ttl" style="left:8px;top:3px">藥爐・' + esc(st.name || '') + (st.ok ? '' : '<span class="red">（' + st.why + '）</span>') + '　煉藥 ' + G.profLv('yao') + '　<span class="sub">' + F.total + '/' + F.max + ' 件</span></div>';
+    F.slots.forEach((x, i) => {
+      const css = pos(8 + i * 46, 20, 40, 40);
+      h += x ? '<div class="cell click" data-a="furnTake" data-v="' + i + '" data-drop="furnace:' + i + '" data-testid="fslot-' + i + '" title="點一下拿回一件" style="' + css + '">' + ico(x.k, D.ITEMS[x.k].g, 32) + '<span class="n">' + x.n + '</span></div>'
+        : '<div class="cell empty" data-drop="furnace:' + i + '" data-testid="fslot-' + i + '" style="' + css + '">投</div>';
     });
+    h += '<div class="farr" style="left:146px;top:30px">→</div>';
+    const outCss = pos(164, 20, 40, 40);
+    if (R) h += '<div class="cell fout" data-testid="fout" title="' + R.name + '：' + D.ITEMS[R.out].desc + '" style="' + outCss + '">' + ico(R.out, R.g, 32) + '</div>';
+    else h += '<div class="cell empty fout' + (F.mode === 'trial' ? ' q' : '') + '" data-testid="fout" style="' + outCss + '">' + (F.mode === 'trial' ? '？' : '成') + '</div>';
+    const can = st.ok && F.mode !== 'empty';
+    h += '<button class="btn fbrew' + (can ? (F.mode === 'trial' ? ' gold' : ' dark') : ' dis') + '" ' + (can ? '' : 'disabled') + ' data-a="furnBrew" data-testid="btn-brew" style="' + pos(210, 20, 64, 40) + '">' + (F.mode === 'trial' ? '試方' : '煉') + '</button>';
+    h += '<button class="btn fclr' + (F.total ? '' : ' dis') + '" ' + (F.total ? '' : 'disabled') + ' data-a="furnClear" data-testid="btn-fclear" style="' + pos(280, 20, 46, 40) + '">清空</button>';
+    const line = R ? '成品：' + R.name + '・' + R.eff + '（1 小時）' : F.mode === 'trial' ? X.unknownOut + '・' + X.trialNote + '（1 小時）' : '點右邊的方子自動填料，或點下面的藥材放進去';
+    h += '<div class="fline' + (F.mode === 'trial' ? ' gold' : R ? ' jade' : '') + '" data-testid="fpreview">' + line + '</div>';
+    // 行囊裡的藥材：點一下放一件（也可以直接把行囊格拖到投料格）
+    h += '<div class="fherbs" data-testid="fherbs">';
+    G.herbsInPack().slice(0, 10).forEach((x, j) => {
+      const left2 = x.n - x.used;
+      h += '<div class="cell click' + (left2 > 0 ? '' : ' fused') + '" data-a="furnAdd" data-v="' + x.k + '" data-testid="fherb-' + x.k + '" title="' + D.ITEMS[x.k].name + '：點一下放一件進藥爐" style="' + pos(j * 32, 0, 28, 28) + '">' + ico(x.k, D.ITEMS[x.k].g, 24) + '<span class="n">' + left2 + '</span></div>';
+    });
+    h += '</div>';
+    // 已會的方子：點一下自動填料；材料不夠反灰並寫缺什麼
+    h += '<div class="ttl" style="left:340px;top:3px">已會的方子（點一下填料）</div>';
+    G.knownRecipes().filter((r) => r.kind === 'med').forEach((r, j) => {
+      const lack = G.recipeLack(r);
+      const mats = Object.keys(r.mats).map((k) => D.ITEMS[k].name + r.mats[k]).join(' ');
+      const x = 340 + (j % 2) * 148, y = 20 + Math.floor(j / 2) * 24;
+      h += '<div class="frec' + (lack.length ? ' dim' : '') + (R && R.id === r.id ? ' on' : '') + '" data-a="furnFill" data-v="' + r.id + '" data-testid="frec-' + r.id + '" title="' + r.name + '：' + r.eff + (lack.length ? '。缺：' + lack.join('、') : '') + '" style="' + pos(x, y, 144, 22) + '"><b>' + r.name + '</b><span>' + (lack.length ? '缺' + lack.map((l) => l.split(' ')[0]).join('、') : mats) + '</span></div>';
+    });
+    if (withCook) h += cookCard(S, 638, 20);
+    return h + '</div>';
+  }
+  // 烹食卡（SPEC-CAMP 4.4：烤肉乾糧只要營火，不用藥爐）
+  function cookCard(S, x, y) {
+    const R = D.RECIPES.find((r) => r.kind === 'cook');
+    const have = G.countItem(R.mat); const ok = have >= R.n && G.canCraftHere(R);
+    let h = '<div class="rcard' + (ok ? '' : ' dim') + '" style="left:' + x + 'px;top:' + y + 'px;width:140px" data-testid="recipe-' + R.id + '" title="' + R.name + '：' + D.ITEMS[R.out].desc + '（只要營火）">';
+    h += '<div class="ric">' + ico(R.out, R.g, 32) + '</div><div class="rnm">' + R.name + '</div><div class="ref">' + R.eff + '</div>';
+    h += '<div class="cell rmat' + (have >= R.n ? '' : ' lack') + '">' + ico(R.mat, D.ITEMS[R.mat].g, 24) + '<span class="n">' + have + '/' + R.n + '</span></div><div class="rarr">→</div>';
+    h += '<button class="btn rmk' + (ok ? ' dark' : ' dis') + '" style="width:68px" ' + (ok ? '' : 'disabled') + ' data-a="craft" data-v="' + R.id + '" data-testid="craft-' + R.id + '">' + (S.fire ? '烤' : '需營火') + '</button></div>';
     return h;
   }
   // 鎮衙委託單（UI-02-06、wording-map §2）：目標／地點／報酬／時限／風險寫在單上，不另開確認窗
@@ -757,7 +796,7 @@
   function sceneWild(S) {
     const W = D.WILDS[S.loc]; const ns = G.nodeState(S.loc);
     let h = '<div class="wildscene' + scn('wild_' + S.loc) + '" data-testid="wild">';
-    h += '<div class="stagehead"><span class="pill">' + D.NODES[S.loc].name + '</span><span class="pill' + riskCls(W.risk) + '" data-testid="head-risk">險 ' + W.risk + '</span>' + (G.tideInfo() ? '<span class="pill hot">獸潮</span>' : '') + '</div>';
+    h += '<div class="stagehead"><span class="pill">' + D.NODES[S.loc].name + '</span><span class="pill' + riskCls(W.risk) + '" data-testid="head-risk">' + tx(TX.siteRisk, { tier: W.risk }) + '</span>' + (G.tideInfo() ? '<span class="pill hot">獸潮</span>' : '') + '</div>';
     h += '<button class="btn" style="position:absolute;right:6px;top:6px;font-weight:700" data-a="toMap" data-testid="btn-leave">離開・地圖</button>';
     h += rumorChips(S);
     G.wildPoints(S.loc).forEach((p) => {
@@ -765,20 +804,46 @@
       h += '<div class="gpt' + (done ? ' done' : '') + '" data-a="gpt" data-v="' + p.id + '" data-testid="gpt-' + p.id + '" style="left:' + (p.x - 22) + 'px;top:' + (p.y - 22) + 'px">' + ico(PT_IC[p.kind], '', 32) + '</div>';
       h += '<div class="gptl' + (done ? ' done' : '') + '" style="left:' + (p.x - 34) + 'px;top:' + (p.y + 26) + 'px;width:68px;justify-content:center">' + p.label + ' ' + n + '</div>';
     });
-    h += '<div class="gpt fire' + (S.fire ? ' lit' : '') + '" data-a="camp" style="left:' + (W.fire.x - 22) + 'px;top:' + (W.fire.y - 22) + 'px">' + ico('ui_fire', '', 32) + '</div><div class="gptl" style="left:' + (W.fire.x - 34) + 'px;top:' + (W.fire.y + 26) + 'px;width:68px;justify-content:center">' + (S.fire ? '營火・燃' : '營火位') + '</div>';
+    // SPEC-CAMP 5.4：營火位顯示還能燒多久
+    const FI = G.fireInfo(), CX = D.CAMP_STR;
+    const fireTxt = FI.lit ? (FI.hours > 0 ? tx(CX.fireLeft, { h: FI.hours }) : CX.fireLow) : CX.fireNone;
+    h += '<div class="gpt fire' + (S.fire ? ' lit' : '') + '" data-a="camp" style="left:' + (W.fire.x - 22) + 'px;top:' + (W.fire.y - 22) + 'px">' + ico('ui_fire', '', 32) + '</div><div class="gptl" data-testid="fire-left" style="left:' + (W.fire.x - 70) + 'px;top:' + (W.fire.y + 26) + 'px;width:140px;justify-content:center">' + fireTxt + '</div>';
     // SPEC-TIME 10.2：野外說明改為「時段・天候」，夜暗度或天候讓遇險倍率 > 1 時加「遇險上升」（字串在 TIME_STR）
     const TS = D.TIME_STR, wx = G.weatherAt(S.t);
     h += '<div class="scap" data-testid="wild-cap">' + W.scene + '　' + tx(TS.wildCap, { phase: G.fmtPhase(S.t), weather: TS.weather[wx] }) + (G.dangerMult(S.t) > 1 ? TS.dangerUp : '。') + '</div>';
     h += '</div>';
+    // 行動列（SPEC-CAMP 5.1）：採藥、挖礦、追蹤、探查、撿柴，加上依營火狀態的「生火」或「添柴」，與「露宿」
     const herbF = Math.round(G.gatherFat('herb')), oreF = Math.round(G.gatherFat('ore'));
-    h += '<div class="gbtns">';
-    h += '<button class="gbtn" data-a="gather" data-v="herb" data-testid="act-herb"><span class="ic">' + ico('p_herb', '草', 28) + '</span><span><b>採藥</b><span>1 小時・疲 +' + herbF + '</span></span></button>';
-    h += '<button class="gbtn" data-a="gather" data-v="ore" data-testid="act-ore"><span class="ic">' + ico('p_ore', '礦', 28) + '</span><span><b>挖礦</b><span>2 小時・疲 +' + oreF + '</span></span></button>';
-    h += '<button class="gbtn" data-a="gather" data-v="track" data-testid="act-track"><span class="ic">' + ico('p_track', '獸', 28) + '</span><span><b>追蹤</b><span>1 小時・入戰</span></span></button>';
-    h += '<button class="gbtn" data-a="explore" data-testid="btn-explore"><span class="ic">' + ico('ui_explore', '探', 28) + '</span><span><b>探查</b><span>1 小時・四處翻找</span></span></button>';
-    h += '<button class="gbtn hot" data-a="camp" data-testid="act-camp"><span class="ic">' + ico('ui_fire', '火', 28) + '</span><span><b>' + (S.fire ? '露宿' : '紮營') + '</b><span>' + (S.fire ? '8 小時・夜警' : '生火・1 小時') + '</span></span></button>';
+    const gb = (a, v, tid, ic, gl, name, l1, l2, cls, title) => '<button class="gbtn' + (cls || '') + '" data-a="' + a + '"' + (v ? ' data-v="' + v + '"' : '') + ' data-testid="' + tid + '"' + (title ? ' title="' + title + '"' : '') + '><span class="ic">' + ico(ic, gl, 24) + '</span><span><b>' + name + '</b><span>' + l1 + '</span><span>' + l2 + '</span></span></button>';
+    const LI = G.lightInfo(), SI = G.sleepInfo(), nWood = G.countItem('wood');
+    h += '<div class="gbtns g7" data-testid="wild-acts">';
+    h += gb('gather', 'herb', 'act-herb', 'p_herb', '草', '採藥', '1 小時', '疲 +' + herbF);
+    h += gb('gather', 'ore', 'act-ore', 'p_ore', '礦', '挖礦', '2 小時', '疲 +' + oreF);
+    h += gb('gather', 'track', 'act-track', 'p_track', '獸', '追蹤', '1 小時', '入戰');
+    h += gb('explore', '', 'btn-explore', 'ui_explore', '探', '探查', '1 小時', '四處翻找');
+    h += gb('gatherWood', '', 'act-wood', 'wood', '柴', '撿柴', '1 小時', '此地柴' + (W.wood || '中'), '', '花 1 小時撿柴（疲累 +' + D.CAMP.GATHER.fat + '）；林地多、礦坑沼地少');
+    if (!S.fire) {
+      const l1 = LI.ok ? LI.hours + ' 小時' : '<em class="red">缺' + LI.lack[0] + '</em>';
+      const l2 = LI.ok ? (LI.drill ? '鑽木・柴 2' : '柴 2・火折子') : LI.lack[1] ? '<em class="red">缺' + LI.lack[1] + '</em>' : '柴 2・火折子';
+      h += gb('lightFire', '', 'act-light', 'ui_fire', '火', '生火', l1, l2, ' hot' + (LI.ok ? '' : ' off'), '柴 ×2＋火折子 ×1，1 小時；野營 ' + D.CAMP.LIGHT.drillLv + ' 以上沒有火折子可鑽木取火（多 0.5 小時）');
+    } else {
+      const full = FI.full;
+      h += gb('addWood', '', 'act-addwood', 'wood', '柴', '添柴', '柴 ×' + nWood, full ? '已蓄滿' : '每根 +' + FI.perWood + ' 時', ' hot' + (nWood && !full ? '' : ' off'), '不花時間；晴霧一根 2 小時、雨雪 1 小時，最多蓄 ' + D.CAMP.CAP_H + ' 小時');
+    }
+    const sl1 = SI.lit ? (SI.short ? '<em class="red">撐不到天亮</em>' : '8 小時') : '沒有火';
+    const sl2 = SI.lit ? (SI.short ? '<em class="red">差 ' + SI.short + ' 根柴</em>' : '夜警') : '回復減半';
+    h += gb('campSleep', '', 'act-sleep', 'ui_fire', '宿', '露宿', sl1, sl2, SI.short ? ' warn' : '', SI.short ? tx(CX.shortWood, { n: SI.short }) : SI.lit ? '睡 8 小時，疲累回復，有夜警' : '沒有火也能睡：疲累回復減半，寒意整晚照野外算');
     h += '</div>';
-    h += '<div class="recipes" data-testid="recipes"><div class="ttl" style="left:8px;top:4px">營火' + (S.fire ? '' : '（未生火：先紮營）') + '　煉藥 ' + G.profLv('yao') + '・烹食 ' + G.profLv('peng') + '</div>' + recipeCards(S, 4, 24) + '</div>';
+    // 下方：有藥爐可用（行腳藥爐＋營火）＝藥爐面板；否則不列藥方，只寫「煉藥要藥爐」，烹食照舊（SPEC-CAMP 5.2）
+    const ST = G.stoveInfo();
+    h += '<div class="recipes" data-testid="recipes">';
+    if (ST.ok) h += furnacePanel(S, -1, -1, true);
+    else {
+      h += '<div class="ttl" style="left:8px;top:4px">' + (FI.lit ? fireTxt : '未生火') + '　烹食 ' + G.profLv('peng') + '</div>';
+      h += '<div class="nostove" data-testid="no-stove"><b>' + CX.needStove + '</b><span>' + (ST.src === 'pack' ? CX.needFire + '。' : CX.noStoveHint + '。') + '</span></div>';
+      h += cookCard(S, 638, 20);
+    }
+    h += '</div>';
     h += '<div class="logbox" style="top:592px;height:110px" data-testid="log">' + logLines(S, 6) + '</div>';
     return h;
   }
@@ -788,7 +853,7 @@
     const DG = D.DUNGEONS[S.loc]; const st = S.dungeon;
     const cleared = st.clearedDay === G.dayOf(S.t);
     let h = '<div class="dgscene' + scn('dg_' + S.loc) + '" data-testid="dungeon">';
-    h += '<div class="stagehead"><span class="pill">' + D.NODES[S.loc].name + '</span><span class="pill' + riskCls(DG.risk) + '" data-testid="head-risk">險 ' + DG.risk + '</span>' + (DG.mist ? '<span class="pill hot">紅霧：每層侵蝕 +' + DG.mist + '</span>' : '') + '</div>';
+    h += '<div class="stagehead"><span class="pill">' + D.NODES[S.loc].name + '</span><span class="pill' + riskCls(DG.risk) + '" data-testid="head-risk">' + tx(TX.siteRisk, { tier: DG.risk }) + '</span>' + (DG.mist ? '<span class="pill hot">紅霧：每層侵蝕 +' + DG.mist + '</span>' : '') + '</div>';
     h += rumorChips(S);
     h += '<div class="dgdesc">' + DG.scene + '</div>';
     h += '<div class="floors">';
@@ -1182,6 +1247,16 @@
       case 'trace': return G.traceRumor(v);
       case 'investigate': return G.investigate(v);
       case 'craft': return G.craft(v);
+      // DEV-CAMP：藥爐與營火
+      case 'furnAdd': return G.furnaceAdd(v, 1);
+      case 'furnTake': return G.furnaceTake(+v);
+      case 'furnClear': return G.furnaceClear();
+      case 'furnFill': return G.furnaceFill(v);
+      case 'furnBrew': return G.furnaceBrew();
+      case 'lightFire': return G.lightFire();
+      case 'addWood': return G.addWood(1);
+      case 'campSleep': return G.campSleep();
+      case 'gatherWood': return G.gatherWood();
       case 'gather': return G.gather(v);
       case 'gpt': { const p = G.wildPoints(S.loc).find((x) => x.id === v); return G.gather(p.kind, v); }
       case 'camp': return G.camp();
