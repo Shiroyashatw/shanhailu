@@ -5,6 +5,7 @@
   const D = window.SHL_DATA;
   const G = window.SHL;
   const IC = window.SHL_ICONS || { has: () => false };
+  const LAWX = window.SHL_LAW || null; // DEV-LAW 的畫面（js/law.js）
   const SC = window.SHL_SCENES || { has: () => false, buildings: {} };
   const Q = new URLSearchParams(location.search);
   // 戰鬥演出：?fx=0 關閉（自動化測試用）
@@ -73,6 +74,7 @@
       }
     });
     h += '</div>';
+    if (LAWX && S.karma) h += LAWX.stripHtml(S); // SPEC-02：善惡段與通緝檔（點開看「善惡與通緝」）
     const cap = G.bagCap(); const used = S.pack.filter(Boolean).length;
     h += '<div class="lhead" style="top:200px"><span class="lbl"><b>行囊 ' + used + '/' + cap + '</b></span><span class="sub">可拖拉</span></div>';
     const retreat = S.combat && S.combat.retreatOpen;
@@ -305,6 +307,7 @@
       case 'loot': h = sceneLoot(S); break;
       case 'event': h = sceneEvent(S); break;
       case 'dead': h = sceneDead(S); break;
+      case 'law': h = LAWX ? LAWX.sceneHtml(S, { logLines, scn }) : ''; break; // 判決書、待決、坐牢、前線
     }
     if (S.overlay) h += overlay(S);
     $C.innerHTML = h;
@@ -454,7 +457,8 @@
     };
     // 巡邏走大街（從第 0 條線起），步子穩；路人錯開路線與速度
     for (let k = 0; k < C.patrol; k++) h += one('patrol', k, k * 2, 'fig_soldier', 22);
-    for (let k = 0; k < C.anon; k++) h += one('anon', k, k + 1, ANON_FIGS[k % ANON_FIGS.length], 16 + (k * 7) % 12);
+    const avoid = LAWX && LAWX.avoid();
+    for (let k = 0; k < C.anon; k++) { if (avoid && ANON_FIGS[k % ANON_FIGS.length] === 'fig_child') continue; h += one('anon', k, k + 1, ANON_FIGS[k % ANON_FIGS.length], 16 + (k * 7) % 12); }
     return h + '</div>';
   }
   // 單一 rAF 迴圈：只更新畫面上現有的 .walker（≤ 10 個）的 transform
@@ -488,8 +492,10 @@
     const g = boxes.gate;
     h += '<div class="bld gate" data-a="toMap" data-testid="bld-gate" style="' + pos(g[0], g[1], g[2], g[3]) + '"><span>' + (N.hidden ? '小徑' : S.loc === 'duyin' ? '關門' : '出口') + '</span></div>';
     // 街上的路人
+    const avoid = LAWX && LAWX.avoid(); // SPEC-02 3.6：兇名者進城，乞兒避開、孩子躲屋
     P.street.forEach((npc, i) => {
       const sp = spots[i]; const NP = D.NPCS[npc];
+      if (avoid && NP.fig === 'fig_child') return;
       const q = S.quests.find((x) => x.giver === npc);
       const mark = q && (q.status === 'hidden' || G.questReady(q)) ? '<i class="bmark">!</i>' : '';
       h += '<div class="fig' + (S.street === npc ? ' on' : '') + '" data-a="street" data-v="' + npc + '" data-testid="npc-' + npc + '" style="left:' + (sp[0] - 16) + 'px;top:' + (sp[1] - 32) + 'px">' + ico(NP.fig || 'fig_man', NP.name.slice(0, 1), 32) + '<span>' + NP.name + mark + '</span></div>';
@@ -557,7 +563,7 @@
     let h = '<div class="bhead" data-testid="town"><div class="bface">' + npcFace(B.npc, 96) + '</div>';
     // SPEC-TIME 8.1／B7：打烊只停用服務、不踢人；標頭顯示「打烊・HH:MM 開門」，對話與回到街上照常
     const shut = !G.isOpen(S.townTab, S.t);
-    h += '<div class="btitle"><b data-testid="bld-name">' + B.name + '</b><span>' + NP.name + (NP.title ? '・' + NP.title : '') + '</span>' + (F ? '<span class="bfac">' + ico(F.ic, F.g, 16) + F.name + ' ' + Math.floor(G.repOf(B.faction)) + '</span>' : '') + (shut ? '<span class="bshut" data-testid="shop-shut">' + G.closedTag(S.townTab) + '</span>' : '') + '</div>';
+    h += '<div class="btitle"><b data-testid="bld-name">' + B.name + '</b><span>' + NP.name + (NP.title ? '・' + NP.title : '') + '</span>' + (F ? '<span class="bfac">' + ico(F.ic, F.g, 16) + F.name + ' ' + Math.floor(G.repOf(B.faction)) + '</span>' : '') + (shut ? '<span class="bshut" data-testid="shop-shut">' + G.closedTag(S.townTab) + '</span>' : '') + (LAWX ? LAWX.bldBtn(S, B) : '') + '</div>';
     h += '<div class="bsay" data-testid="say">' + esc((S.say && S.say.text) || '……') + '</div>';
     h += '<div class="bbtns"><button class="btn" data-a="talk" data-v="' + B.npc + '" data-testid="btn-talk">閒談</button><button class="btn dark" data-a="tab" data-v="" data-testid="btn-street">回到街上</button></div></div>';
     h += '<div class="tpanel' + (shut ? ' shut' : '') + '">';
@@ -874,7 +880,7 @@
       const key = i < 9 ? String(i + 1) : '';
       h += '<button class="act k-' + a.kind + (a.locked ? ' locked' : '') + '" data-a="cdo" data-v="' + a.id + '" data-desc="' + esc(a.name + '：' + a.desc) + '" data-testid="act-' + a.id.replace(':', '-') + '" ' + (a.disabled ? 'disabled' : '') + '><span class="k">' + key + '</span>' + ico(a.ic, a.g, 30) + '<span class="an">' + (a.locked ? a.lockText : a.name) + '</span>' + (a.cd > 0 ? '<span class="cd">' + a.cd + '</span>' : '') + (a.n ? '<span class="c">×' + a.n + '</span>' : a.cost ? '<span class="c ft">+' + a.cost + '</span>' : '') + '</button>';
     });
-    h += '<button class="act retreat" data-a="retreatOpen" data-desc="棄物撤退：勾選要丟下的東西，丟得越重越容易脫身。目前撤退率 ' + Math.round(G.retreatChance(0) * 100) + '%。" data-testid="act-retreat"><span class="k">R</span>' + ico('a_retreat', '撤', 30) + '<span class="an">撤退</span></button>';
+    h += '<button class="act retreat" data-a="retreatOpen" data-desc="棄物撤退：勾選要丟下的東西，丟得越重越容易脫身。目前撤退率 ' + Math.round(G.retreatChance(0) * 100) + '%。" data-testid="act-retreat"' + (c.ctx.noRetreat ? ' disabled' : '') + '><span class="k">R</span>' + ico('a_retreat', '撤', 30) + '<span class="an">撤退</span></button>';
     h += '</div>';
     h += '<div class="logbox" style="top:588px;height:114px" data-testid="log">' + logLines(S, 6) + '</div>';
     return h;
@@ -971,6 +977,8 @@
         h += '</div>';
       });
       h += '</div></div>';
+    } else if (S.overlay === 'law' && LAWX) {
+      h += LAWX.overlayHtml(S);
     } else if (S.overlay === 'help') {
       h += '<h2>說明（灰盒 v0.3）</h2><div class="jbody">';
       ['沒有主線，沒有等級。成長分三層：素質（很慢）、熟練度（做什麼長什麼）、裝備。做太簡單的事不會再成長。',
@@ -1196,6 +1204,7 @@
       case 'evopt': return G.eventChoose(v);
       case 'evdone': return G.eventDone();
       case 'overlay': if (v === 'faction' && WUI) WUI.resetTab(); return G.setOverlay(v);
+      case 'law': return LAWX && LAWX.uiAct(v);
       case 'restart': return G.restart();
       case 'restartAsk': if (window.confirm('確定放棄此生？存檔將刪除。')) G.restart(); return;
       default: if (WUI && WUI.act(a, v, S, G)) return renderAll(G.state);   // 世界地圖資訊卡、勢力總覽
