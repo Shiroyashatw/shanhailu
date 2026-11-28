@@ -37,6 +37,15 @@ window.SHL_DATA = (function () {
     incense: { name: '線香', g: '香', wt: 0, stack: 5, type: 'quest', desc: '三炷線香。可以拿去窯神廟。' },
     parcel: { name: '委託包裹', g: '包', wt: 3, stack: 1, type: 'quest', desc: '送貨委託的包裹。送到指定城鎮的委託板交付。' },
     scroll_beng: { name: '崩岩擊殘卷', g: '卷', ic: 'scroll', wt: 1, stack: 1, type: 'scroll', skill: 'beng', desc: '點擊研讀：習得主動技「崩岩擊」。' },
+    // ===== DEV-CAMP（SPEC-CAMP 2–4 節；名稱都是暫名，數值照規格初值） =====
+    stove: { name: '行腳藥爐', g: '爐', wt: 5, stack: 1, type: 'tool', desc: '隨身的小藥爐，不會壞。在野外要有一堆燒著的營火才能煉藥。' },
+    wood: { name: '柴', g: '柴', wt: 1, stack: 10, type: 'mat', desc: '生火要 2 根。晴、霧一根燒 2 小時，雨、雪 1 小時。' },
+    tinder: { name: '火折子', g: '折', wt: 0, stack: 5, type: 'mat', desc: '生火用，一次用掉 1 個。野營 10 以上沒有也能鑽木取火。' },
+    dregs: { name: '藥渣', g: '渣', wt: 0, stack: 10, type: 'mat', desc: '試方失敗剩下的廢渣，賣不了錢。' },
+    pot_zx: { name: '止血散', g: '散', wt: 1, stack: 5, type: 'use', use: { hp: 10, unbleed: 1 }, desc: '解除流血，生命 +10。戰鬥中可用。' },
+    pill_zhang: { name: '祛瘴丸', g: '瘴', wt: 1, stack: 5, type: 'use', use: { cure: 1, ward: 240 }, desc: '解毒；之後 4 小時不中沼毒。' },
+    dan_hc: { name: '回春丹', g: '春', wt: 1, stack: 5, type: 'use', use: { hp: 60 }, desc: '回復 60 生命。' },
+    soup_qh: { name: '驅寒湯', g: '寒', wt: 1, stack: 5, type: 'use', use: { cold: -25, food: 10 }, desc: '寒意 −25、飽食 +10。' },
     scroll_xi: { name: '調息殘卷', g: '卷', ic: 'scroll', wt: 1, stack: 1, type: 'scroll', skill: 'xi', desc: '點擊研讀：習得被動技「調息」。' },
   };
 
@@ -210,7 +219,7 @@ window.SHL_DATA = (function () {
   // ---------- 3 類荒野採集區 ----------
   const WILDS = {
     qingwu: {
-      risk: '低', scene: '青霧瀰漫的藥林，藥叢遍地。',
+      risk: '低', wood: '多', scene: '青霧瀰漫的藥林，藥叢遍地。',
       points: [
         { id: 'h1', kind: 'herb', item: 'herb_zx', max: 3, x: 120, y: 250, label: '藥叢' },
         { id: 'h2', kind: 'herb', item: 'leaf_qx', max: 3, x: 270, y: 290, label: '清心叢' },
@@ -220,7 +229,7 @@ window.SHL_DATA = (function () {
       fire: { x: 366, y: 320 }, ambush: { on: 'herb', enemy: 'bug', p: 0.12 },
     },
     chishi: {
-      risk: '中', scene: '赤紅岩壁的廢棄礦坑，坑道隨時可能崩塌。',
+      risk: '中', wood: '少', scene: '赤紅岩壁的廢棄礦坑，坑道隨時可能崩塌。',
       points: [
         { id: 'm1', kind: 'ore', item: 'ore_fe', max: 3, x: 130, y: 200, label: '鐵脈' },
         { id: 'm2', kind: 'ore', item: 'ore_cu', max: 2, x: 330, y: 150, label: '銅脈' },
@@ -230,7 +239,7 @@ window.SHL_DATA = (function () {
       fire: { x: 366, y: 320 }, ambush: { on: 'ore', enemy: null, p: 0.10 },
     },
     kugu: {
-      risk: '中', scene: '白骨散落的獸徑，獸跡新鮮。',
+      risk: '中', wood: '多', scene: '白骨散落的獸徑，獸跡新鮮。',
       points: [
         { id: 't1', kind: 'track', enemy: 'wolf', max: 2, x: 150, y: 200, label: '狼跡' },
         { id: 't2', kind: 'track', enemy: 'boar', max: 1, x: 420, y: 160, label: '豬跡' },
@@ -242,7 +251,7 @@ window.SHL_DATA = (function () {
   };
 
   WILDS.fuzhao = {
-    risk: '高', scene: '退水的沼地，黑水底下全是骨頭。',
+    risk: '高', wood: '少', scene: '退水的沼地，黑水底下全是骨頭。',
     points: [
       { id: 'h1', kind: 'herb', item: 'vine_du', max: 2, x: 150, y: 230, label: '毒藤' },
       { id: 'm1', kind: 'ore', item: 'bog_iron', max: 2, x: 330, y: 270, label: '沼鐵' },
@@ -252,7 +261,7 @@ window.SHL_DATA = (function () {
     fire: { x: 366, y: 320 }, ambush: { on: 'herb', enemy: 'leech', p: 0.2 },
   };
   WILDS.chakou = {
-    risk: '低', scene: '野徑在這裡分成三條，路牌上的字早就磨平了。',
+    risk: '低', wood: '多', scene: '野徑在這裡分成三條，路牌上的字早就磨平了。',
     points: [
       { id: 'h1', kind: 'herb', item: 'herb_zx', max: 2, x: 160, y: 260, label: '藥叢' },
       { id: 't1', kind: 'track', enemy: 'deserter', max: 1, x: 600, y: 240, label: '人跡' },
@@ -315,21 +324,21 @@ window.SHL_DATA = (function () {
   // stock 每列：[基底或物品, 價格, 稀有度或庫存量]；rep＝需要的聲望才上架
   const BUILDINGS = {
     hy_market: { place: 'huiyao', type: 'market', name: '天星分號', npc: 'np_qian', faction: 'star', buys: 'all', identify: true,
-      stock: [['bag_travel', 48], ['bag_trade', 96], ['cap', 9], ['hat', 7], ['gloves', 8], ['boots', 14], ['belt', 12], ['ring', 26, 'blue'], ['bread', 3, 10], ['salt', 4, 8], ['pig_iron', 5, 6], ['incense', 1, 5]] },
+      stock: [['bag_travel', 48], ['bag_trade', 96], ['cap', 9], ['hat', 7], ['gloves', 8], ['boots', 14], ['belt', 12], ['ring', 26, 'blue'], ['bread', 3, 10], ['salt', 4, 8], ['pig_iron', 5, 6], ['incense', 1, 5], ['wood', 1, 10], ['tinder', 2, 5]] },
     hy_inn: { place: 'huiyao', type: 'inn', name: '老窯客棧', npc: 'np_liu' },
     hy_apoth: { place: 'huiyao', type: 'apoth', name: '回春藥鋪', npc: 'np_baizhu', buys: ['herb', 'potion'],
-      stock: [['pot_hp', 9, 6], ['antidote', 8, 4], ['herb_zx', 5, 6]] },
+      stock: [['pot_hp', 9, 6], ['antidote', 8, 4], ['herb_zx', 5, 6], ['stove', 45, 1]] },
     hy_smith: { place: 'huiyao', type: 'smith', name: '石記鐵鋪', npc: 'np_shigan', buys: ['ore', 'eq'],
       stock: [['blade_short', 30], ['hammer', 34], ['spear', 40], ['buckler', 18], ['leather', 34]] },
     hy_board: { place: 'huiyao', type: 'board', name: '鎮衙', npc: 'np_zhou', faction: 'dawn' },
     hy_shrine: { place: 'huiyao', type: 'shrine', name: '窯神廟', npc: 'np_yabo' },
     dy_market: { place: 'duyin', type: 'market', name: '天星關市', npc: 'np_jia', faction: 'star', buys: 'all', identify: true,
-      stock: [['bag_travel', 48], ['bag_trade', 96], ['bag_fine', 180, null, { star: 25 }], ['belt_wide', 28], ['amulet', 44, 'blue'], ['ring_jade', 40, 'blue'], ['jade', 46], ['bread', 3, 10], ['yam', 5, 8], ['smoked', 6, 6], ['tea', 2, 6]] },
+      stock: [['bag_travel', 48], ['bag_trade', 96], ['bag_fine', 180, null, { star: 25 }], ['belt_wide', 28], ['amulet', 44, 'blue'], ['ring_jade', 40, 'blue'], ['jade', 46], ['bread', 3, 10], ['yam', 5, 8], ['smoked', 6, 6], ['tea', 2, 6], ['wood', 1, 10], ['tinder', 2, 5]] },
     dy_inn: { place: 'duyin', type: 'inn', name: '關下酒肆', npc: 'np_ge' },
     dy_smith: { place: 'duyin', type: 'smith', name: '軍械坊', npc: 'np_yan', buys: ['ore', 'eq'],
       stock: [['saber', 48], ['spear', 42], ['bow', 32], ['axe2h', 60], ['helm', 30], ['mail', 64], ['ironshield', 38], ['gauntlet', 26], ['ironboots', 28]] },
     dy_apoth: { place: 'duyin', type: 'apoth', name: '藥攤', npc: 'np_kushen', buys: ['herb', 'potion'],
-      stock: [['pot_hp', 10, 6], ['pot_ft', 12, 4], ['antidote', 8, 4], ['poison_oil', 12, 3]] },
+      stock: [['pot_hp', 10, 6], ['pot_ft', 12, 4], ['antidote', 8, 4], ['poison_oil', 12, 3], ['stove', 45, 1]] },
     dy_board: { place: 'duyin', type: 'board', name: '破曉募兵處', npc: 'np_han', faction: 'dawn' },
     dy_tower: { place: 'duyin', type: 'tower', name: '關樓', npc: 'np_ding' },
     px_drill: { place: 'poxiao', type: 'drill', name: '校場', npc: 'np_huo', faction: 'dawn' },
@@ -339,7 +348,9 @@ window.SHL_DATA = (function () {
     px_board: { place: 'poxiao', type: 'board', name: '軍令牌', npc: 'np_xiaoman', faction: 'dawn' },
     yz_tea: { place: 'yizhan', type: 'tea', name: '茶攤', npc: 'np_zhang' },
     yz_peddler: { place: 'yizhan', type: 'market', name: '天星行商', npc: 'np_ma', faction: 'star', buys: 'all', buyMult: 0.9, rotate: 5,
-      pool: [['pot_hp', 11, 3], ['pot_ft', 13, 2], ['antidote', 9, 2], ['poison_oil', 13, 2], ['tea', 2, 4], ['bread', 3, 6], ['salt', 5, 4], ['yam', 7, 4], ['incense', 1, 3], ['bag_travel', 52], ['boots', 15], ['offblade', 24], ['ring', 30, 'blue'], ['amulet', 50, 'blue'], ['belt_wide', 30]] },
+      pool: [['pot_hp', 11, 3], ['pot_ft', 13, 2], ['antidote', 9, 2], ['poison_oil', 13, 2], ['tea', 2, 4], ['bread', 3, 6], ['salt', 5, 4], ['yam', 7, 4], ['incense', 1, 3], ['bag_travel', 52], ['boots', 15], ['offblade', 24], ['ring', 30, 'blue'], ['amulet', 50, 'blue'], ['belt_wide', 30]],
+      // DEV-CAMP：柴與火折子是行商的常備貨，不進輪換池（不吃 S.rng，不改輪換抽籤）
+      fixed: [['wood', 1, 10], ['tinder', 2, 5]] },
     sg_tent: { place: 'shigu', type: 'bone', name: '撿骨師的棚子', npc: 'np_bone', buys: ['tag', 'relic'], gamble: 3 },
     yc_nest: { place: 'yachao', type: 'crow', name: '鴉巢', npc: 'np_chiya', faction: 'crow' },
   };
@@ -480,8 +491,7 @@ window.SHL_DATA = (function () {
     // 6.4 寒意：時段 P、天候 W、緩解（每小時）；禦寒點數上限 4（裝備數值歸 SPEC-SEASON）
     COLD: { PHASE: { dawn: 1, day: -1, dusk: 0, night: 2 }, WX: { clear: 0, rain: 1, fog: 0, snow: 2 },
       RELIEF: { town: -3, indoor: -6, camp: { clear: -4, fog: -4, rain: -2, snow: -2 } }, WARM_MAX: 4 },
-    // 6.4 營火燃燒時數（以點火時天候為準）
-    FIRE_DUR: { clear: 8, fog: 8, rain: 4, snow: 4 },
+    // 6.4 營火燃燒時數：DEV-CAMP 起改由柴數計算（SPEC-CAMP 4.2，見 CAMP.BURN），原固定 8／4 小時的 FIRE_DUR 已移除
     // 6.5 生命結算：自然回復、三項扣血（每小時）與合計上限
     REGEN: 1, DRAIN: { food: 3, fat: 2, cold90: 1, cold100: 3, cap: 6 },
     // 7.1 露宿遇險：0.12 + (0.25 − 0.12) × mean(w)
@@ -595,6 +605,8 @@ window.SHL_DATA = (function () {
   //       quest.* ＝ wording-map §2；腳程懸浮＝mumi 原句（16:29 拍板、16:46 裁決第 1 項）。駐軍四檔名在 WORLD.GARRISON_NAMES（DEV-02），不在此重複。
   // {名稱} 為代入欄位，名稱對齊 brief 欄位（SPEC-01 §7.6）。
   const TEXT = {
+    // 荒野、地城標頭的地點險級標籤：單獨當標籤用的「險」改寫成「風險」（製作人 11-29；檔位字不變）
+    siteRisk: '風險 {tier}',
     city: {
       title: '城況', collapse: '收合',
       label: { prosperity: '繁榮', order: '治安', treasury: '財庫', garrison: '駐軍', bandit: '匪勢' },
@@ -659,14 +671,49 @@ window.SHL_DATA = (function () {
     },
   };
 
-  // ---------- 營火／藥爐配方 ----------
+  // ---------- 方子（SPEC-CAMP 2.3：多材料格式 mats＝{物品: 件數}） ----------
+  // kind：med＝藥方（要藥爐）、cook＝烹食（只要營火，SPEC-CAMP 4.4）；start＝開局就會
+  // mat／n 只留給舊介面相容（單一材料的方子）；新程式一律讀 mats
   const RECIPES = [
-    { id: 'r_hp', out: 'pot_hp', g: '創', name: '金創藥水', eff: '命 +30', mat: 'herb_zx', n: 2, where: '營火／藥爐', fireOnly: false, h: 1 },
-    { id: 'r_ft', out: 'pot_ft', g: '神', name: '提神湯藥', eff: '疲 −25', mat: 'leaf_qx', n: 2, where: '營火／藥爐', fireOnly: false, h: 1 },
-    { id: 'r_ra', out: 'ration', g: '乾', name: '烤肉乾糧', eff: '食 +35', mat: 'meat', n: 1, where: '需營火', fireOnly: true, h: 1 },
-    { id: 'r_oil', out: 'poison_oil', g: '毒', name: '淬毒油', eff: '戰鬥塗刃', mat: 'vine_du', n: 2, where: '營火／藥爐', fireOnly: false, h: 1 },
-    { id: 'r_anti', out: 'antidote', g: '解', name: '解毒丸', eff: '解毒', mat: 'leech_gland', n: 1, where: '營火／藥爐', fireOnly: false, h: 1 },
+    { id: 'r_hp', kind: 'med', out: 'pot_hp', g: '創', name: '金創藥水', eff: '命 +30', mats: { herb_zx: 2 }, mat: 'herb_zx', n: 2, start: true, h: 1 },
+    { id: 'r_ft', kind: 'med', out: 'pot_ft', g: '神', name: '提神湯藥', eff: '疲 −25', mats: { leaf_qx: 2 }, mat: 'leaf_qx', n: 2, start: true, h: 1 },
+    { id: 'r_ra', kind: 'cook', out: 'ration', g: '乾', name: '烤肉乾糧', eff: '食 +35', mats: { meat: 1 }, mat: 'meat', n: 1, fireOnly: true, h: 1 },
+    { id: 'r_oil', kind: 'med', out: 'poison_oil', g: '毒', name: '淬毒油', eff: '戰鬥塗刃', mats: { vine_du: 2 }, mat: 'vine_du', n: 2, start: true, h: 1 },
+    { id: 'r_anti', kind: 'med', out: 'antidote', g: '解', name: '解毒丸', eff: '解毒', mats: { leech_gland: 1 }, mat: 'leech_gland', n: 1, start: true, h: 1 },
+    // SPEC-FAC 2.4 的新方：要學（試方、行會、買方子）
+    { id: 'r_zx', kind: 'med', out: 'pot_zx', g: '散', name: '止血散', eff: '止血・命 +10', mats: { herb_zx: 2, leech_gland: 1 }, h: 1 },
+    { id: 'r_zhang', kind: 'med', out: 'pill_zhang', g: '瘴', name: '祛瘴丸', eff: '解毒・防沼毒', mats: { vine_du: 1, leaf_qx: 2 }, h: 1 },
+    { id: 'r_hc', kind: 'med', out: 'dan_hc', g: '春', name: '回春丹', eff: '命 +60', mats: { blood_moss: 2, herb_zx: 3 }, h: 1 },
+    { id: 'r_qh', kind: 'med', out: 'soup_qh', g: '寒', name: '驅寒湯', eff: '寒 −25・食 +10', mats: { leaf_qx: 2, meat: 1 }, h: 1 },
   ];
+  // SPEC-CAMP 第 2–4 節數值（全部是規格初值，本包不調）
+  const CAMP = {
+    // 2.1 設施藥爐：這幾種建築（回春藥鋪、渡陰關藥攤＝apoth；破曉營傷兵帳＝medic），營業中可用、不收錢
+    STOVE_BLD: ['apoth', 'medic'],
+    // 2.2 投料：3 格、合計最多 6 件
+    SLOTS: 3, MAX_IN: 6,
+    // 2.4 試方：成功率 50% ＋ 煉藥熟練 × 1%（上限 100%）
+    TRIAL: { base: 0.5, perLv: 0.01 },
+    // 3 撿柴：1 小時、疲累 +3；數量依地點 wood 欄（多＝林地 3–5、中＝一般野地 2–3、少＝礦坑沼地 0–1，均勻抽）
+    GATHER: { h: 1, fat: 3, yield: { 多: [3, 5], 中: [2, 3], 少: [0, 1] } },
+    // 4.1 生火：柴 ×2＋火折子 ×1、1 小時；野營 10 以上可鑽木取火（不耗火折子、多 0.5 小時）
+    LIGHT: { wood: 2, tinder: 1, h: 1, drillLv: 10, drillH: 0.5 },
+    // 4.2 每根柴燒多久（以放進去當下的天候算）、一堆火最多蓄 12 小時
+    BURN: { clear: 2, fog: 2, rain: 1, snow: 1 }, CAP_H: 12,
+    // 4.3 露宿：睡 8 小時；沒火疲累回復減半
+    SLEEP_H: 8, NOFIRE_REC: 0.5,
+    // 3 城鎮的客棧賣柴（1 兩 1 根；貨架店另見 BUILDINGS stock）
+    INN_WOOD: 1,
+  };
+  // SPEC-CAMP 的顯示字串（暫名，待 LOC）
+  const CAMP_STR = {
+    needStove: '煉藥要藥爐', needFire: '行腳藥爐要有燒著的營火才能用', stoveShut: '藥爐跟著店打烊了',
+    noStoveHint: '沒帶行腳藥爐就回城鎮用藥鋪、藥攤或傷兵帳的藥爐',
+    unknownOut: '不知道會煉出什麼', trialNote: '試方會把投料全部耗掉',
+    fireLeft: '營火・還能燒 {h} 小時', fireLow: '營火・快熄了', fireNone: '營火位',
+    shortWood: '火撐不到天亮（還差 {n} 根柴）', shortAgain: '再按一次照睡。',
+    trialFail: '方向是對的，火候不對。', trialHint: '有{n}味是對的。', trialNone: '一味都不對。',
+  };
 
   // ---------- 旅途事件（野徑） ----------
   const EVENTS = [
@@ -758,6 +805,6 @@ window.SHL_DATA = (function () {
   const SLOT_NAMES = { main: '主手', off: '副手', head: '頭盔', chest: '胸甲', gloves: '手套', boots: '靴子', amulet: '護身符', ring1: '左戒', ring2: '右戒', belt: '腰帶', bag: '背包', cart: '馬車' };
   const SLOT_GLYPH = { main: '刃', off: '盾', head: '冠', chest: '甲', gloves: '手', boots: '靴', amulet: '符', ring1: '戒', ring2: '戒', belt: '帶', bag: '囊', cart: '車' };
 
-  return { ITEMS, SKILLS, TECHS, BASES, AFFIXES, UNIQUES, LEGENDS, RARITY, ENEMIES, NODES, EDGES, REGION_LABELS, WILDS, DUNGEONS, PRICES, PLACES, BUILDINGS, ITEM_CLASS, NPCS, FACTIONS, EXPLORE, CODEX_CATS, BOUNTIES, QUEST_GEN, RUMOR, TIDE, SLEEP, TIME, WORLD, TEXT, RECIPES, EVENTS, ATTRS, PROFS, PROF_GROUPS, WTYPE_NAMES, ORIGINS, NAME_DEFAULT, NAME_TAKEN, NAME_POOL, SEASONS, YEAR_NAMES, EQ_SLOTS, SLOT_NAMES, SLOT_GLYPH,
+  return { ITEMS, SKILLS, TECHS, BASES, AFFIXES, UNIQUES, LEGENDS, RARITY, ENEMIES, NODES, EDGES, REGION_LABELS, WILDS, DUNGEONS, PRICES, PLACES, BUILDINGS, ITEM_CLASS, NPCS, FACTIONS, EXPLORE, CODEX_CATS, BOUNTIES, QUEST_GEN, RUMOR, TIDE, SLEEP, TIME, WORLD, TEXT, RECIPES, CAMP, CAMP_STR, EVENTS, ATTRS, PROFS, PROF_GROUPS, WTYPE_NAMES, ORIGINS, NAME_DEFAULT, NAME_TAKEN, NAME_POOL, SEASONS, YEAR_NAMES, EQ_SLOTS, SLOT_NAMES, SLOT_GLYPH,
     SURVIVAL_STAGES, CAL_EVENTS, TIME_STR };
 })();

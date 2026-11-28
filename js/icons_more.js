@@ -1603,6 +1603,171 @@
     '................'
   ]);
 
+
+  /* ─────────────── DEV-CAMP 製藥與露營（16 × 16） ─────────────── */
+
+  /* 行腳藥爐 */
+  def('stove', [
+    '................',
+    '.......nn.......',
+    '......nBBn......',
+    '....nnnnnnnn....',
+    '...nCCCcccccn...',
+    '...nnnnnnnnnn...',
+    '..ecCCcccccceee.',
+    '.ecCCccccccceeee',
+    '..eCccc000ccee..',
+    '..eCcc0fFf0cee..',
+    '..ecc0fFFf0eee..',
+    '...ecc0000eee...',
+    '....eeeeeeee....',
+    '....e.e..e.e....',
+    '...e..e..e..e...',
+    '................'
+  ]);
+
+  /* 柴 */
+  def('wood', [
+    '................',
+    '................',
+    '..........nnn...',
+    '.........nBtBn..',
+    '......nnnntYtn..',
+    '....nnbbBnBtBn..',
+    '..nnbbBBnnnnn...',
+    '.nBtBnnbbbbbbn..',
+    'nBtYtBnnnnnnn...',
+    'ntYtBn.nnnnnnnn.',
+    '.nBtBnybbbBBnBtn',
+    '..nnnnnnnnnnBtYt',
+    '.nnbbBBbbbbnntBn',
+    'nBtBnnnnnnnn.nn.',
+    'ntYtn...........',
+    '.nnn............'
+  ]);
+
+  /* 火折子 */
+  def('tinder', [
+    '..........F.....',
+    '.........fFf....',
+    '.........fFf....',
+    '.........EfE....',
+    '........nnnn....',
+    '.......nBtnn....',
+    '.......nkLln....',
+    '......nkLlkn....',
+    '......nkllkn....',
+    '.....nkLlkn.....',
+    '.....nyyyyn.....',
+    '....nkLlkn......',
+    '....nkllkn......',
+    '...nkLlkn.......',
+    '...nnnnn........',
+    '................'
+  ]);
+
+  /* 藥渣 */
+  def('dregs', [
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    '......k..l......',
+    '.....qkqqkq.....',
+    '....qkaqkqqaq...',
+    '...qqaAqqlkqaq..',
+    '..nqkqqaqqqkqqn.',
+    '.nBnnnnnnnnnnnbn',
+    '.nBtBBbbbbbbbbbn',
+    '..nBBbbbbbbbben.',
+    '...nnbbbbbbenn..',
+    '.....nnnnnnn....',
+    '................'
+  ]);
+
+  /* 止血散 */
+  def('pot_zx', [
+    '................',
+    '......d..d......',
+    '.......dd.......',
+    '......5ww5......',
+    '.......55.......',
+    '.....5wWWw5.....',
+    '....5wWWWWw5....',
+    '...5wWWWWWWw5...',
+    '..5wWWwrRwWWw5..',
+    '..5wWwrRRrwWw5..',
+    '..5wWWwrrwWww5..',
+    '..5wWWWwwWwww5..',
+    '..5wwWWwwwww45..',
+    '...55wwwww445...',
+    '.....555555.....',
+    '................'
+  ]);
+
+  /* 祛瘴丸 */
+  def('pill_zhang', [
+    '................',
+    '................',
+    '.........lL.....',
+    '........lLlk....',
+    '.......lLlk.....',
+    '....ooolkk......',
+    '...oYYyyo.......',
+    '..oYWYyyyo......',
+    '..oYYyyyyo.ooo..',
+    '..oyyyyyoooYYyo.',
+    '...oyyyoooYWYyyo',
+    '....oooo.oYYyyyo',
+    '.........oyyyyyo',
+    '..........oyyyo.',
+    '...........ooo..',
+    '................'
+  ]);
+
+  /* 回春丹 */
+  def('dan_hc', [
+    '.......Y........',
+    '....Y..Y..Y.....',
+    '.....Y...Y......',
+    '......dddd......',
+    '....ddRRrrdd....',
+    '...dRWRRrrrrd...',
+    '...dRRRrrrrrd...',
+    '..dRRrrrrrrrdd..',
+    '..drrrrrrrrrrd..',
+    '..drrrrrrrrdmd..',
+    '...drrrrrrddmd..',
+    '...ddrrrrdddm...',
+    '....ddddddmm....',
+    '...oyyyyyyyyo...',
+    '..oYYYyyyyyyyo..',
+    '...oooooooooo...'
+  ]);
+
+  /* 驅寒湯 */
+  def('soup_qh', [
+    '....S....S......',
+    '...S....S...S...',
+    '....S....S.S....',
+    '...S....S...S...',
+    '....S.......S...',
+    '................',
+    '..uuuuuuuuuuuu..',
+    '.uSCCfFFffCcczu.',
+    '.uSsCcfffcccszu.',
+    '.usSsccccccsszu.',
+    '..uSsssssssszu..',
+    '..usSssssssszu..',
+    '...usssssszzu...',
+    '....uuzzzzuu....',
+    '.....uzzzzu.....',
+    '......uuuu......'
+  ]);
+
+  /* ─────────────── /DEV-CAMP ─────────────── */
+
   /* ───────────────────────── runtime ───────────────────────── */
 
   var hasOwn = Object.prototype.hasOwnProperty;

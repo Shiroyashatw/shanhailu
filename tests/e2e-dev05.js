@@ -467,7 +467,7 @@ function sameCity(dom, want) {
   check('[AC-E11] 送貨 灰窯→渡陰：一般路線被 1 小時野徑搶走，但送貨 routeTier 仍按官道（4 小時全官道）→「低」', qt.plainWild && qt.plainH === 1 && qt.roadAll && qt.roadH === 4 && qt.before === '低' && qt.withShort === '低' && qt.withShortHighB === '低', qt);
   check('地城清理（祭窟，地點高）：questTier ≥ 高', qt.jiku === '高' || qt.jiku === '極高', qt.jiku);
   const fz = await page.evaluate(() => { const G = window.SHL; const S = G.state; S.loc = 'fuzhao'; G.enterHere(); return document.querySelector('[data-testid=head-risk]').textContent; });
-  check('荒野標頭（腐骨沼）四檔：「險 高」（不顯示「中高」）', fz === '險 高', fz);
+  check('荒野標頭（腐骨沼）四檔：「風險 高」（不顯示「中高」；DEV-CAMP：標籤「險」改「風險」）', fz === '風險 高', fz);
   // 接單後險級固定
   const fixed = await page.evaluate(() => {
     const G = window.SHL, S = G.state, W = S.world; S.scene = 'town'; S.loc = 'huiyao'; G.enterHere(); G.setTab('hy_board');
