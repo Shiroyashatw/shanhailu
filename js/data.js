@@ -164,24 +164,26 @@ window.SHL_DATA = (function () {
     xiao: { name: '山魈', g: '魈', lv: 70, hp: 120, dmg: [10, 14], heavy: [24, 30], spd: 11, armor: 6, boss: true, pat: ['atk', 'charge', 'atk', 'bleed', 'guard'] },
   };
 
-  // ---------- 世界節點：西山東麓・灰窯原（座標為中欄 796×560 區域圖內） ----------
+  // ---------- 世界節點：西山東麓・灰窯原 ----------
   // kind: town 城鎮／驛站（平面圖＋建築）、wild 荒野、dungeon 地城；hidden＝要探查才會出現
+  // pt＝世界地圖點位清單編號（別名，見 js/world_data.js）；x、y＝points_v1 的 Z0 原生座標（398×280），
+  // 顯示時換算到所在頁再 ×2（js/ui_world.js）。第 4 期取消區域圖的水平鏡像，座標直接對美術點位。
   const NODES = {
-    huiyao: { name: '灰窯鎮', g: '鎮', ic: 'n_town', kind: 'town', x: 678, y: 330 },
-    yizhan: { name: '官道驛站', g: '驛', ic: 'n_station', kind: 'town', x: 496, y: 205 },
-    duyin: { name: '渡陰關', g: '關', ic: 'n_gate', kind: 'town', x: 316, y: 92 },
-    poxiao: { name: '破曉營', g: '營', ic: 'n_camp', kind: 'town', x: 106, y: 100 },
-    chakou: { name: '野徑岔口', g: '岔', ic: 'n_cross', kind: 'wild', x: 478, y: 350 },
-    qingwu: { name: '青霧藥林', g: '林', ic: 'n_forest', kind: 'wild', x: 291, y: 300 },
-    guyao: { name: '亂葬古窯', g: '窯', ic: 'n_kiln', kind: 'dungeon', x: 106, y: 228 },
-    kugu: { name: '枯骨獸徑', g: '獸', ic: 'n_bones', kind: 'wild', x: 186, y: 400 },
-    chishi: { name: '赤石廢礦', g: '礦', ic: 'n_mine', kind: 'wild', x: 396, y: 480 },
-    fuzhao: { name: '腐骨沼', g: '沼', ic: 'n_swamp', kind: 'wild', x: 581, y: 470 },
-    jiku: { name: '沉淵祭窟', g: '窟', ic: 'n_cave', kind: 'dungeon', x: 726, y: 455 },
-    shigu: { name: '撿骨師營地', g: '骨', ic: 'n_bonecamp', kind: 'town', x: 176, y: 500 },
-    liekou: { name: '酉神裂口', g: '裂', ic: 'n_rift', kind: 'dungeon', x: 61, y: 470 },
-    yachao: { name: '鴉巢', g: '鴉', ic: 'n_crow', kind: 'town', x: 581, y: 245, hidden: true },
-    guzhong: { name: '無名古塚', g: '塚', ic: 'n_tomb', kind: 'dungeon', x: 496, y: 512, hidden: true },
+    huiyao: { name: '灰窯鎮', g: '鎮', ic: 'n_town', kind: 'town', pt: 'GD-01', x: 181, y: 136 },
+    yizhan: { name: '官道驛站', g: '驛', ic: 'n_station', kind: 'town', pt: 'GD-13', x: 166, y: 137 },
+    duyin: { name: '渡陰關', g: '關', ic: 'n_gate', kind: 'town', pt: 'GD-24', x: 152, y: 136 },
+    poxiao: { name: '破曉營', g: '營', ic: 'n_camp', kind: 'town', pt: 'GD-42', x: 142, y: 137 },
+    chakou: { name: '野徑岔口', g: '岔', ic: 'n_cross', kind: 'wild', pt: 'YJ-01', x: 173, y: 142 },
+    qingwu: { name: '青霧藥林', g: '林', ic: 'n_forest', kind: 'wild', pt: 'YJ-10', x: 160, y: 144 },
+    guyao: { name: '亂葬古窯', g: '窯', ic: 'n_kiln', kind: 'dungeon', pt: 'YK-01', x: 144, y: 146 },
+    kugu: { name: '枯骨獸徑', g: '獸', ic: 'n_bones', kind: 'wild', pt: 'SJ-01', x: 146, y: 153 },
+    chishi: { name: '赤石廢礦', g: '礦', ic: 'n_mine', kind: 'wild', pt: 'YK-04', x: 157, y: 151 },
+    fuzhao: { name: '腐骨沼', g: '沼', ic: 'n_swamp', kind: 'wild', pt: 'FZ-01', x: 181, y: 149 },
+    jiku: { name: '沉淵祭窟', g: '窟', ic: 'n_cave', kind: 'dungeon', pt: 'FZ-13', x: 182, y: 144 },
+    shigu: { name: '撿骨師營地', g: '骨', ic: 'n_bonecamp', kind: 'town', pt: 'SJ-08', x: 141, y: 156 },
+    liekou: { name: '酉神裂口', g: '裂', ic: 'n_rift', kind: 'dungeon', pt: 'SJ-11', x: 137, y: 157 },
+    yachao: { name: '鴉巢', g: '鴉', ic: 'n_crow', kind: 'town', pt: 'YJ-08', x: 175, y: 142, hidden: true },
+    guzhong: { name: '無名古塚', g: '塚', ic: 'n_tomb', kind: 'dungeon', pt: 'FZ-09', x: 178, y: 154, hidden: true },
   };
   // h＝基礎時數；road＝官道（低遇險）
   const EDGES = [
@@ -204,8 +206,6 @@ window.SHL_DATA = (function () {
     { a: 'chakou', b: 'yachao', h: 1 },
     { a: 'fuzhao', b: 'guzhong', h: 1 },
   ];
-  // 區域圖上的淡色地名
-  const REGION_LABELS = [['灰窯原', 640, 250], ['青霧山', 250, 372], ['腐骨沼', 610, 512], ['紅霧', 40, 420]];
 
   // ---------- 3 類荒野採集區 ----------
   const WILDS = {
@@ -758,6 +758,6 @@ window.SHL_DATA = (function () {
   const SLOT_NAMES = { main: '主手', off: '副手', head: '頭盔', chest: '胸甲', gloves: '手套', boots: '靴子', amulet: '護身符', ring1: '左戒', ring2: '右戒', belt: '腰帶', bag: '背包', cart: '馬車' };
   const SLOT_GLYPH = { main: '刃', off: '盾', head: '冠', chest: '甲', gloves: '手', boots: '靴', amulet: '符', ring1: '戒', ring2: '戒', belt: '帶', bag: '囊', cart: '車' };
 
-  return { ITEMS, SKILLS, TECHS, BASES, AFFIXES, UNIQUES, LEGENDS, RARITY, ENEMIES, NODES, EDGES, REGION_LABELS, WILDS, DUNGEONS, PRICES, PLACES, BUILDINGS, ITEM_CLASS, NPCS, FACTIONS, EXPLORE, CODEX_CATS, BOUNTIES, QUEST_GEN, RUMOR, TIDE, SLEEP, TIME, WORLD, TEXT, RECIPES, EVENTS, ATTRS, PROFS, PROF_GROUPS, WTYPE_NAMES, ORIGINS, NAME_DEFAULT, NAME_TAKEN, NAME_POOL, SEASONS, YEAR_NAMES, EQ_SLOTS, SLOT_NAMES, SLOT_GLYPH,
+  return { ITEMS, SKILLS, TECHS, BASES, AFFIXES, UNIQUES, LEGENDS, RARITY, ENEMIES, NODES, EDGES, WILDS, DUNGEONS, PRICES, PLACES, BUILDINGS, ITEM_CLASS, NPCS, FACTIONS, EXPLORE, CODEX_CATS, BOUNTIES, QUEST_GEN, RUMOR, TIDE, SLEEP, TIME, WORLD, TEXT, RECIPES, EVENTS, ATTRS, PROFS, PROF_GROUPS, WTYPE_NAMES, ORIGINS, NAME_DEFAULT, NAME_TAKEN, NAME_POOL, SEASONS, YEAR_NAMES, EQ_SLOTS, SLOT_NAMES, SLOT_GLYPH,
     SURVIVAL_STAGES, CAL_EVENTS, TIME_STR };
 })();

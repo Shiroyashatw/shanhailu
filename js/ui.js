@@ -363,58 +363,12 @@
     const pn = document.querySelector('[data-testid=pname]'); if (pn) pn.textContent = full;
   }
 
-  // ---------- 世界地圖：區域圖／大陸圖 ----------
-  const CONT = [['zhong', '中山', '地層與冥門所在'], ['nan', '南山', '火與岩漿'], ['bei', '北山', '冰雪洞窟'], ['xi', '西山', '毒沼古墓'], ['dong', '東山', '廢棄廟宇'], ['haiwai', '海外', '異國異人'], ['dahuang', '大荒', '禁地']];
-  function sceneContinent(S) {
-    const R = SC.regions || {};
-    let h = '<div class="map cont" data-testid="continent"><div class="contmap' + scn('map_continent') + '">';
-    CONT.forEach(([k, n, d]) => { const p = R[k]; if (!p) return; h += '<div class="cchip' + (k === 'xi' ? ' on' : '') + '" style="left:' + (p[0] - 36) + 'px;top:' + (p[1] - 10) + 'px" title="' + d + '">' + n + '</div>'; });
-    if (R.here) h += '<div class="chere" style="left:' + (R.here[0] + R.here[2] / 2 - 40) + 'px;top:' + (R.here[1] + R.here[3] + 4) + 'px">灰窯原（此地）</div>';
-    h += '</div><button class="btn mapsw" data-a="mapView" data-v="region" data-testid="btn-region">回區域圖</button>';
-    h += '<div class="ccap">十二神墜落之處散在四山之間。目前只走得到西山東麓的灰窯原，其餘尚未開放。</div></div>';
-    return h;
-  }
+  // ---------- 世界地圖：大陸 Z0 › 區域 Z1 › 地方 Z2（js/ui_world.js、js/scenes_world.js） ----------
+  const WUI = window.SHL_WORLDUI || null;
   function sceneMap(S) {
     const dest = S.dest; const p = dest ? G.travelPreview(dest) : null;
-    const routeEdges = p ? p.edges : [];
     const td = G.tideInfo();
-    let h;
-    if (S.mapView === 'continent') h = sceneContinent(S);
-    else {
-      h = '<div class="map' + scn('map_region') + '" data-testid="worldmap">';
-      h += '<div class="legend"><span>━ 官道</span><span>╍ 野徑</span><span class="red">■ 有傳聞</span></div>';
-      h += '<button class="btn mapsw" data-a="mapView" data-v="continent" data-testid="btn-continent">大陸圖</button>';
-      D.REGION_LABELS.forEach(([n, x, y]) => (h += '<div class="region" style="left:' + x + 'px;top:' + y + 'px">' + n + '</div>'));
-      let svg = '<svg width="796" height="560">';
-      D.EDGES.forEach((e) => {
-        if (!G.known(e.a) || !G.known(e.b)) return;
-        const a = D.NODES[e.a], b = D.NODES[e.b];
-        const on = routeEdges.includes(e);
-        svg += '<line x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" stroke="#0b0a08" stroke-width="' + (on ? 8 : e.road ? 5.5 : 4) + '" stroke-opacity=".55"/>';
-        svg += '<line x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" stroke="' + (on ? '#e3bb5c' : e.road ? '#b9ae96' : '#958a74') + '" stroke-width="' + (on ? 4.5 : e.road ? 2.5 : 1.6) + '" ' + (e.road || on ? '' : 'stroke-dasharray="6 5"') + '/>';
-      });
-      svg += '</svg>';
-      h += svg;
-      Object.keys(D.NODES).forEach((id) => {
-        if (!G.known(id)) return;
-        const n = D.NODES[id];
-        const rum = S.rumors.some((r) => r.node === id); const tide = td && td.town === id;
-        const cls = (id === S.loc ? ' cur' : '') + (id === dest ? ' dest' : '') + (rum ? ' rum' : '') + (tide ? ' tide' : '') + (n.hidden ? ' secret' : '');
-        h += '<div class="mnode' + cls + '" data-a="dest" data-v="' + id + '" data-testid="node-' + id + '" style="left:' + (n.x - 19) + 'px;top:' + (n.y - 19) + 'px">' + ico(n.ic, n.g, 32) + '</div>';
-        h += '<div class="mlabel" data-a="dest" data-v="' + id + '" style="left:' + (n.x - 34) + 'px;top:' + (n.y + 23) + 'px;width:68px;justify-content:center;cursor:pointer">' + n.name + '</div>';
-        if (id === S.loc) h += '<div class="here" style="left:' + (n.x - 22) + 'px;top:' + (n.y - 44) + 'px">此地</div>';
-        else if (tide) h += '<div class="here tidel" style="left:' + (n.x - 22) + 'px;top:' + (n.y - 44) + 'px">獸潮</div>';
-        else if (rum && id !== dest) h += '<div class="here ruml" style="left:' + (n.x - 22) + 'px;top:' + (n.y - 44) + 'px">傳聞</div>';
-      });
-      if (p) {
-        const n = D.NODES[dest];
-        const txt = tx(TX.map.bubble1, p) + '<br>' + tx(TX.map.bubble2, p);
-        const w = 196; let x = n.x - w / 2; x = Math.max(6, Math.min(796 - w - 6, x));
-        h += '<div class="tipbubble two" style="left:' + x + 'px;top:' + Math.max(4, n.y - 68) + 'px;width:' + w + 'px" data-testid="route-tip">' + txt + '</div>';
-      }
-      h += '<div class="hintbox" id="hintbox" data-testid="hintbox" style="display:none"></div>';
-      h += '</div>';
-    }
+    let h = WUI ? WUI.mapHtml(S, { G, D, ico, tx, TX, dest, p, td }) : '<div class="map" data-testid="worldmap"></div>';
     // 出發條
     h += '<div class="departbar" data-testid="departbar">';
     if (p) {
@@ -987,7 +941,10 @@
       h += '</div>';
     } else if (S.overlay === 'faction') {
       const fs = G.knownFactions(); const all = Object.keys(D.FACTIONS);
-      h += '<h2>勢力</h2><div class="jbody">';
+      h += '<h2>勢力</h2>' + (WUI ? WUI.factionTabs(S, fs.length) : '');
+      if (WUI && WUI.tab() === 'all') h += WUI.factionList(S, { G, D, ico });
+      else {
+      h += '<div class="jbody">';
       fs.sort((a, b) => G.repOf(b) - G.repOf(a)).forEach((f) => {
         const F = D.FACTIONS[f]; const v = G.repOf(f);
         h += '<div class="fcard" data-testid="fcard-' + f + '"><div class="fic">' + ico(F.ic, F.g, 32) + '</div><div class="fbd"><b>' + F.name + '</b>　<span class="gold">聲望 ' + Math.floor(v) + '</span><p>' + F.desc + '</p><p class="sub">怎麼漲：' + F.how + '</p>';
@@ -996,6 +953,7 @@
       });
       if (all.length > fs.length) h += '<p class="sub">還有 ' + (all.length - fs.length) + ' 個勢力你還不知道。多聽、多看、多探查。</p>';
       h += '</div>';
+      }
     } else if (S.overlay === 'char') {
       h += '<h2 data-testid="char-title">人物・' + esc(G.fullName()) + '（' + G.identity() + '・' + G.ageOf(S.t) + ' 歲）</h2><div class="jbody">';
       h += '<div class="cattrs">' + D.ATTRS.map((a) => '<div class="cattr"><b>' + a.name + ' ' + G.attrVal(a.id) + '</b><div class="pb"><i style="width:' + (G.attrProgress(a.id) * 100).toFixed(0) + '%"></i></div><span>' + a.desc + '</span></div>').join('') + '</div>';
@@ -1237,9 +1195,10 @@
       case 'lootDone': return G.lootDone();
       case 'evopt': return G.eventChoose(v);
       case 'evdone': return G.eventDone();
-      case 'overlay': return G.setOverlay(v);
+      case 'overlay': if (v === 'faction' && WUI) WUI.resetTab(); return G.setOverlay(v);
       case 'restart': return G.restart();
       case 'restartAsk': if (window.confirm('確定放棄此生？存檔將刪除。')) G.restart(); return;
+      default: if (WUI && WUI.act(a, v, S, G)) return renderAll(G.state);   // 世界地圖資訊卡、勢力總覽
     }
   });
   document.addEventListener('input', (ev) => { if (ev.target.closest && ev.target.closest('.nm-in')) syncNaming(); });
