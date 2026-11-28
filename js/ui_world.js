@@ -63,6 +63,9 @@
     const tid = lv === 0 ? 'continent' : 'worldmap';
     let h = '<div class="map wmap ' + cls + (lv === 0 ? ' z0' : '') + '" data-testid="' + tid + '" data-page="' + pid + '">';
     const occ = [];                               // 已佔用的矩形（給字避讓）
+    // 資訊卡：放在選取點的另一側（點在右半邊就放左下），不蓋住點本身
+    let cardLeft = false;
+    if (SEL && WO.POINTS[SEL]) { const sp = WO.POINTS[SEL], sv = lv === 0 ? [sp.x * 2, sp.y * 2] : WO.toView(pid, sp.x, sp.y); cardLeft = sv[0] > MW / 2 && sv[1] > MH - 200; occ.push([cardLeft ? 0 : MW - 280, MH - 160, 280, 160]); }
     // ---- 麵包屑＋返回 ----
     const cr = crumbs(pid);
     let bc = '<div class="wcrumb" data-testid="map-crumb">';
@@ -87,7 +90,8 @@
         h += '<div class="wfr" data-a="mapView" data-v="' + Q.id + '" data-testid="wfr-' + Q.id + '" style="left:' + x0 + 'px;top:' + y0 + 'px;width:' + (x1 - x0) + 'px;height:' + (y1 - y0) + 'px"><span>' + esc(Q.short) + '</span></div>';
       });
     } else if (lv === 1) {
-      Object.keys(WO.PAGES).filter((k) => WO.PAGES[k].up === pid).forEach((k) => {
+      // 小的頁框疊在上面（倍率高＝框小），重疊處點到的是比較細的那頁
+      Object.keys(WO.PAGES).filter((k) => WO.PAGES[k].up === pid).sort((x, y) => WO.PAGES[x].s - WO.PAGES[y].s).forEach((k) => {
         const Q = WO.PAGES[k]; const a = WO.toView(pid, Q.b[0], Q.b[1]), b = WO.toView(pid, Q.b[2], Q.b[3]);
         const x0 = Math.max(0, a[0]), y0 = Math.max(0, a[1]), x1 = Math.min(MW, b[0]), y1 = Math.min(MH, b[1]);
         if (x1 - x0 < 8 || y1 - y0 < 8) return;
@@ -107,12 +111,12 @@
         if (x < -4 || y < -4 || x > MW + 4 || y > MH + 4) return;
         nodes.push({ id, n, x, y, box, bx: x - box / 2, by: y - box / 2 });
       });
-      // 擠在一起的點（例：野徑岔口與鴉巢）沿螺旋推開，最多 18px
+      // 擠在一起的點（例：野徑岔口與鴉巢）沿螺旋推開，最多 36px；推開的點用細線連回原位
       nodes.forEach((o, k) => {
-        for (let r = 0; r <= 18; r += 2) {
+        for (let r = 0; r <= 36; r += 2) {
           let ok = false;
-          for (let a = 0; a < 8 && !ok; a++) {
-            const bx = o.x - box / 2 + (r ? Math.round(Math.cos(a * Math.PI / 4) * r) : 0), by = o.y - box / 2 + (r ? Math.round(Math.sin(a * Math.PI / 4) * r) : 0);
+          for (let a = 0; a < 16 && !ok; a++) {
+            const bx = o.x - box / 2 + (r ? Math.round(Math.cos(a * Math.PI / 8) * r) : 0), by = o.y - box / 2 + (r ? Math.round(Math.sin(a * Math.PI / 8) * r) : 0);
             ok = nodes.slice(0, k).every((q) => !hit([bx - 2, by - 2, box + 4, box + 4], [q.bx, q.by, box, box]));
             if (ok) { o.bx = bx; o.by = by; }
             if (!r) break;
@@ -137,6 +141,7 @@
         svg += '<polyline points="' + pts + '" fill="none" stroke="#0b0a08" stroke-opacity=".6" stroke-width="' + (on ? 7 : 3.5) + '"/>';
         svg += '<polyline points="' + pts + '" fill="none" stroke="' + (on ? '#e3bb5c' : '#958a74') + '" stroke-width="' + (on ? 3.5 : 1.5) + '"' + (on ? '' : ' stroke-dasharray="5 4"') + '/>';
       });
+      nodes.forEach((o) => { if (Math.hypot(o.cx - o.x, o.cy - o.y) > 5) svg += '<line x1="' + o.x.toFixed(1) + '" y1="' + o.y.toFixed(1) + '" x2="' + o.cx + '" y2="' + o.cy + '" stroke="#d8cfbd" stroke-width="1"/><rect x="' + (o.x - 2).toFixed(1) + '" y="' + (o.y - 2).toFixed(1) + '" width="4" height="4" fill="#d8cfbd" stroke="#0b0a08"/>'; });
       svg += '</svg>';
       h += svg;
     }
@@ -207,15 +212,15 @@
     h += labels.join('');
 
     // ---- 資訊卡 ----
-    if (SEL && WO.POINTS[SEL]) h += card(WO.POINTS[SEL], pid, G);
+    if (SEL && WO.POINTS[SEL]) h += card(WO.POINTS[SEL], pid, G, cardLeft);
     h += '<div class="hintbox" id="hintbox" data-testid="hintbox" style="display:none"></div>';
     return h + '</div>';
   }
 
-  function card(p, pid, G) {
+  function card(p, pid, G, left) {
     const F = p.fid ? WO.FACTIONS[p.fid] : null;
     const fac = p.faction === '無' ? '無人掌控' : F ? '<span class="flink" data-a="fsel" data-v="' + F.id + '">' + esc(p.faction) + '</span>' : esc(p.faction);
-    let h = '<div class="wcard" data-testid="wcard"><button class="btn wclose" data-a="wpt" data-v="">✕</button>';
+    let h = '<div class="wcard' + (left ? ' left' : '') + '" data-testid="wcard"><button class="btn wclose" data-a="wpt" data-v="">✕</button>';
     h += '<b data-testid="wcard-name">' + esc(p.name) + '</b><div class="wct">' + esc(p.type) + '・' + esc(p.block) + '</div>';
     h += '<div class="wcf">控制：' + fac + '</div>';
     if (p.hint) h += '<div class="wch">' + esc(p.hint) + '</div>';
@@ -276,6 +281,8 @@
     if (a === 'fsel') {
       if (!v) return false;
       FTAB = 'all'; FSEL = FSEL === v && S.overlay === 'faction' ? null : v;
+      // 整頁重繪會把清單捲回頂端：重繪後捲到展開的那一列
+      setTimeout(() => { const L = document.querySelector('.flist'), r = FSEL && document.querySelector('[data-testid=frow-' + FSEL + ']'); if (L && r) L.scrollTop = Math.max(0, r.offsetTop - L.offsetTop - 30); }, 0);
       if (S.overlay !== 'faction') { G.setOverlay('faction'); return false; }
       return true;
     }

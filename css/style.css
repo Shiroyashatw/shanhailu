@@ -828,3 +828,4 @@ h4 { margin-top: 0; }
 .fdet > div { display: flex; gap: 8px; }
 .fdet .k { flex: none; width: 64px; color: var(--ink-3); }
 .fdet .v { color: var(--ink); white-space: normal; }
+.wcard.left { right: auto; left: 8px; }

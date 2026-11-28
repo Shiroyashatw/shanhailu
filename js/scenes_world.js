@@ -36,6 +36,34 @@ function vn(x, y, sd) {
 // 週期 per（Z0 px）起算，oct 個八度
 function fbm(x, y, per, oct, sd) { var s = 0, a = 0.5, t = 0, f = 1 / per; for (var o = 0; o < oct; o++) { s += a * vn(x * f, y * f, sd + o * 31); t += a; a *= 0.5; f *= 2.03; } return s / t; }
 function ridge(x, y, per, sd) { return 1 - abs(2 * vn(x / per, y / per, sd) - 1); }
+// 山峰：抖動格點上的錐體取最大值（相鄰錐體之間自然成鞍部與稜線），打光後是一座座左亮右暗的山
+function peaks(x, y, per, sd) {
+  var gx = x / per, gy = y / per, ix = fl(gx), iy = fl(gy), best = 0;
+  for (var j = -1; j <= 1; j++) for (var i = -1; i <= 1; i++) {
+    var cx = ix + i, cy = iy + j, px = cx + 0.15 + hh(cx, cy, sd) * 0.7, py = cy + 0.15 + hh(cx, cy, sd + 1) * 0.7;
+    var hgt = 0.45 + hh(cx, cy, sd + 2) * 0.55, dx = gx - px, dy = (gy - py) * 1.15, d = (0.55 * sqrt(dx * dx + dy * dy) + 0.45 * (abs(dx) + abs(dy)) * 0.8) / (0.62 + hgt * 0.45);
+    var v = hgt * max(0, 1 - d); if (v > best) best = v;
+  }
+  return best;
+}
+// 裂紋：Worley 的 F2−F1 很小處＝多邊形龜裂（熔岩殼）
+function cracks(x, y, per, sd) {
+  var gx = x / per, gy = y / per, ix = fl(gx), iy = fl(gy), f1 = 9, f2 = 9;
+  for (var j = -1; j <= 1; j++) for (var i = -1; i <= 1; i++) {
+    var cx = ix + i, cy = iy + j, dx = gx - (cx + hh(cx, cy, sd)), dy = gy - (cy + hh(cx, cy, sd + 1)), d = sqrt(dx * dx + dy * dy);
+    if (d < f1) { f2 = f1; f1 = d; } else if (d < f2) f2 = d;
+  }
+  return f2 - f1;
+}
+// 脊狀多重分形：每層取 (1−|2n−1|)²，上一層高的地方下一層權重大 → 山稜成網、不成迷宮紋
+function rmf(x, y, per, oct, sd) {
+  var sum = 0, amp = 0.5, f = 1 / per, w = 1, tot = 0;
+  for (var o = 0; o < oct; o++) {
+    var n = 1 - abs(2 * vn(x * f + o * 5.3, y * f - o * 3.1, sd + o * 17) - 1); n *= n; n *= w;
+    sum += n * amp; tot += amp; w = min(1, n * 1.6); amp *= 0.5; f *= 2.1;
+  }
+  return sum / tot;
+}
 
 /* ---------- Z0 欄位（第一次畫圖時才算） ---------- */
 var CL = { water: 0, void: 1, plain: 2, forest: 3, swamp: 4, desert: 5, rock: 6, snow_ice: 7, lava: 8, ash_waste: 9 };
@@ -77,7 +105,11 @@ function fields() {
   // 地盤：每個勢力一張平滑遮罩（Z1／Z2 取樣用）
   var ter = WO.grid('territory'), terB = [];
   for (c = 1; c <= 6; c++) { var m = new Float32Array(N); for (i = 0; i < N; i++) m[i] = ter[i] === c ? 1 : 0; terB[c] = boxBlur(boxBlur(m, 1), 1); }
-  F = { cls: cls, blur: blur, landB: landB, voidB: voidB, mtnB: mtnB, mtnS: mtnS, lavaB: lavaB, land: land, ter: ter, terB: terB, reg: WO.grid('regions'), hz: WO.grid('huiyao'), ms: now() - t0 };
+  // 區域風味（平滑遮罩，放大後邊緣不成方塊）：中山、崑崙丘；灰窯原分區：野徑藥林、窯礦坡、腐沼塚地
+  var soft = function (grid, val) { var m = new Float32Array(N); for (var q = 0; q < N; q++) m[q] = grid[q] === val ? 1 : 0; return boxBlur(boxBlur(m, 1), 1); };
+  var hz0 = WO.grid('huiyao');
+  var flav = { zs: soft(reg0, 1), kl: soft(reg0, 2), bs: soft(reg0, 5), yj: soft(hz0, 2), yk: soft(hz0, 3), fz: soft(hz0, 4) };
+  F = { flav: flav, cls: cls, blur: blur, landB: landB, voidB: voidB, mtnB: mtnB, mtnS: mtnS, lavaB: lavaB, land: land, ter: ter, terB: terB, reg: WO.grid('regions'), hz: WO.grid('huiyao'), ms: now() - t0 };
   return F;
 }
 // 雙線性取樣（Z0 座標；像素中心在 +0.5）
@@ -98,9 +130,12 @@ RAMP[CL.void] = ['#060507', '#060507', '#0a0908', '#100f13', '#15120f'];
 RAMP[CL.plain] = ['#1a1814', '#1f1610', '#2b1f16', '#3b2a1c', '#4d3724', '#634a30', '#7d6040'];
 RAMP[CL.forest] = ['#0d1813', '#0e160e', '#121c12', '#162a20', '#1a2e26', '#2a4a3c', '#3f6d57'];
 RAMP[CL.swamp] = ['#0b1118', '#14181c', '#222930', '#2a333b', '#323b44', '#38434c'];
-RAMP[CL.desert] = ['#4a3d22', '#5c4a22', '#6b5a30', '#7a5a24', '#8a6c2e', '#93803f', '#c9a24a'];
+RAMP[CL.desert] = ['#2b1f16', '#4a3d22', '#5c4a22', '#6b5a30', '#7a5a24', '#8a6c2e', '#93803f'];
 RAMP[CL.rock] = ['#0a0908', '#0f0e0c', '#15120f', '#2e2c29', '#3d3a36', '#4f4b45', '#66615a', '#857f75'];
-RAMP[CL.snow_ice] = ['#222930', '#2a333b', '#38434c', '#48545e', '#66747e', '#7d8b94', '#aea48f'];
+RAMP[CL.snow_ice] = ['#14181c', '#222930', '#2a333b', '#38434c', '#48545e', '#66747e', '#7d8b94', '#aea48f'];
+var VOLC = ['#0a0908', '#0f0e0c', '#170d0b', '#2a1410', '#2e2c29', '#3d1512', '#5e1f19', '#857f75'];   // 崑崙丘：紅黑火山岩
+var DARK = ['#0a0908', '#100f13', '#15120f', '#1b1820', '#2e2c29', '#3d3a36', '#4f4b45'];   // 中山：紫黑
+var REDE = ['#1a1814', '#1f1610', '#2b1f16', '#2a1410', '#311913', '#3d1512', '#4d3724'];   // 窯礦坡：赤石土
 RAMP[CL.lava] = ['#0f0e0c', '#170d0b', '#2a1410', '#3d1512', '#5e1f19', '#8c2c22'];
 RAMP[CL.ash_waste] = ['#1a1814', '#201b15', '#2a2720', '#312d25', '#39332a', '#4e493d', '#6f6858'];
 var BROWN = ['#1a1814', '#1f1610', '#2b1f16', '#3b2a1c', '#4d3724', '#634a30', '#7d6040'];   // 灰燼地裡的褐土塊
@@ -222,7 +257,7 @@ function render(pid, season) {
   var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   var ctx = cv.getContext('2d'), img = ctx.createImageData(W, H); D = img.data;
   for (var q = 3; q < D.length; q += 4) D[q] = 255;
-  var N = W * H, CLS = new Uint8Array(N), EL = new Float32Array(N), AUX = new Float32Array(N), u, v, i, X, Y;
+  var N = W * H, FLV = new Uint8Array(N), CLS = new Uint8Array(N), EL = new Float32Array(N), AUX = new Float32Array(N), u, v, i, X, Y;
   var oct = 2 + max(0, Math.ceil(Math.log(s) / Math.LN2));            // 倍率越高，八度越多
   var warpA = s === 1 ? 0 : 0.55 + 0.25 / s;
   var rockBoost = 1.7, BL = Fd.blur;
@@ -244,13 +279,21 @@ function render(pid, season) {
         var best = -1, bv = -1;
         for (var k = 2; k < 10; k++) { var wv = smp(BL[k]) * (k === CL.rock ? rockBoost : k === CL.snow_ice ? 1.6 : k === CL.lava ? 1.4 : 1); if (wv > bv) { bv = wv; best = k; } }
         c = best;
+        var Fl = Fd.flav;
+        if (c === CL.ash_waste || c === CL.plain) {                    // 灰窯原分區的地貌（對上遊戲：腐骨沼＝沼、青霧藥林＝林）
+          var zf = smp(Fl.fz), zy = smp(Fl.yj), zn = fbm(X, Y, 2.4, oct, 19);
+          if (zf > 0.35 && zn + zf * 0.3 > 0.62) c = CL.swamp;
+          else if (zy > 0.35 && zn + zy * 0.3 > 0.58) c = CL.forest;
+        }
+        FLV[i] = smp(Fl.zs) > 0.5 ? 1 : smp(Fl.kl) > 0.5 ? 2 : s >= 8 && smp(Fl.yk) > 0.4 + (fbm(X, Y, 3, 2, 27) - 0.5) * 0.4 ? 3 : 0;
       }
       AUX[i] = lnd;
       mt = smp(Fd.mtnB); ms = smp(Fd.mtnS);
       e = mt * 0.7 + ms * 0.25;
       mm = min(1, mt * 1.5 + ms * 0.4);
       // 山稜：脊線雜訊乘上山體包絡，倍率越高加越細的一層
-      if (mm > 0.04) e += mm * mm * (0.55 * ridge(X, Y, 3.4, 21) + 0.28 * ridge(X + 13, Y, 1.4, 23) + (s >= 5 ? 0.14 * ridge(X, Y + 7, 0.55, 29) : 0) + (s >= 10 ? 0.06 * ridge(X - 5, Y, 0.22, 33) : 0));
+      // 細的一層只在顯示夠大（週期 ≥ 7 原生 px）時才加，避免皺紙感
+      if (mm > 0.04) e += mm * (0.85 * peaks(X, Y, 3.2, 21) + (1.3 * s >= 8 ? 0.35 * peaks(X, Y, 1.3, 25) : 0) + (0.5 * s >= 8 ? 0.12 * peaks(X, Y, 0.5, 27) : 0) + 0.15 * (fbm(X, Y, 1.2, 2, 23) - 0.5));
       e += (fbm(X, Y, 2.6, oct, 31) - 0.5) * 0.16;                     // 平地起伏
       if (s >= 5) e += (fbm(X, Y, 1.1, oct - 1, 35) - 0.5) * 0.2 + ridge(X + 3, Y - 9, 2.2, 37) * 0.1;   // 地方層：小丘與乾溝
       var lv0 = smp(Fd.lavaB); e += lv0 * lv0 * 3;                    // 火山錐（平方：只在熔岩密處隆起，邊緣連續）
@@ -280,15 +323,24 @@ function render(pid, season) {
       if (pool > 0.53) { idx = max(0, min(5, rd(1.6 + (pool - 0.6) * 6 + bj + lit * 2))); col = RAMP[CL.swamp][idx]; }
       else { idx = max(0, min(SWAMP_LAND.length - 1, rd(1.6 + lit * 5 + nz * 2 + bj))); col = SWAMP_LAND[idx]; }
     } else {
-      var base = c2 === CL.rock ? 3.0 : c2 === CL.snow_ice ? 3.2 : c2 === CL.lava ? 1.6 : c2 === CL.desert ? 2.0 : c2 === CL.forest ? 2.0 : c2 === CL.ash_waste ? 2.6 : 2.4;
+      var fv = FLV[i];
+      if ((c2 === CL.rock || c2 === CL.lava) && fv === 2) { rp = VOLC; n = rp.length; }
+      else if (c2 === CL.rock && fv === 1) { rp = DARK; n = rp.length; }
+      else if ((c2 === CL.ash_waste || c2 === CL.plain) && fv === 3) { rp = REDE; n = rp.length; }
+      var base = (fv === 2 && c2 !== CL.lava) ? 2.4 : c2 === CL.rock ? 3.0 : c2 === CL.snow_ice ? 2.0 : c2 === CL.lava ? 1.6 : c2 === CL.desert ? 2.0 : c2 === CL.forest ? 2.0 : c2 === CL.ash_waste ? 2.6 : 2.4;
       if (c2 === CL.plain && regA[min(GH - 1, max(0, fl(Y))) * GW + min(GW - 1, max(0, fl(X)))] === 2) base = 1.8;   // 崑崙丘的平地偏暗
-      var gain = c2 === CL.rock || c2 === CL.snow_ice ? 9 : c2 === CL.lava ? 6 : 7;
+      var gain = c2 === CL.rock ? 9 : c2 === CL.snow_ice ? 12 : c2 === CL.lava ? 6 : 7;
       idx = base + lit * gain + nz * (c2 === CL.rock ? 0.6 : 1.3) + bj * 0.9;
       idx = max(0, min(n - 1, rd(idx)));
       col = rp[idx];
-      if (c2 === CL.ash_waste && fbm(X, Y, 7, 3, 45) < 0.47) col = BROWN[idx];   // 灰與褐土成片交錯
+      if (c2 === CL.ash_waste && fv !== 3 && fbm(X, Y, 7, 3, 45) < 0.47) col = BROWN[idx];   // 灰與褐土成片交錯
+      if (c2 === CL.snow_ice && lit > 0.24) col = lit > 0.32 ? '#d8cfbd' : '#aea48f';   // 向光雪坡
+      if (fv === 2 && (c2 === CL.rock || c2 === CL.lava) && s > 1) {     // 崑崙丘熔岩脈
+        var vr = cracks(X, Y, s >= 6 ? 1.1 : 1.8, 63), vm = fbm(X, Y, 3, 2, 65);
+        if (vm > 0.56 && EL[i] > 0.55) { var tk = 0.04 * (vm - 0.5) * 5 / max(1, s / 5); if (vr < tk * 0.45) col = '#e0863a'; else if (vr < tk) col = '#b5382c'; else if (vr < tk * 1.6) col = '#5e1f19'; }
+      }
       if (c2 === CL.lava) {                                             // 熔岩縫：細的亮線
-        var cr = ridge(X, Y, s >= 5 ? 1.4 : 2.6, 61);
+        var cr = ridge(X, Y, s >= 5 ? 1.4 : 2.6, 61);                    // 熔岩河：沿脊線的亮線
         if (cr > 0.93) col = cr > 0.975 ? '#e0863a' : '#b5382c';
       }
       if (c2 === CL.desert && s > 1) {                                  // 沙丘紋
@@ -309,6 +361,7 @@ function render(pid, season) {
   /* 4. 地貌細節：樹、峰、沼草、雪光、大荒碎石、灰燼 */
   if (!DBG.details) details(pid, f, s, lv, CLS, EL);
   /* 5. 霧：崑崙丘紅霧、北山雲（Bayer 網點覆蓋，不用透明） */
+  if (lv >= 1) rifts(f, s, CLS);
   if (!DBG.mist) mist(f, s, CLS);
   /* 6. 河 */
   if (!DBG.rivers) rivers(f, s, lv);
@@ -370,25 +423,46 @@ function details(pid, f, s, lv, CLS, EL) {
   for (v = 0; v < H; v += 2) for (u = 0; u < W; u += 2) { i = v * W + u; if (CLS[i] === CL.void && hh(u + fl(f.x0 * s), v + fl(f.y0 * s), 107) > 0.985) { P(u, v, '#2e2c29'); P(u + 1, v + 1, '#0a0908'); } }
 }
 function canopy(x, y, r, kind) {           // kind 0 林、1 高處林（偏暗）、2 沼林
-  var pal = kind === 2 ? ['#0e160e', '#1c2415', '#3f443a'] : kind === 1 ? ['#0d1813', '#162a20', '#2a4a3c'] : ['#0d1813', '#1a2e26', '#3f6d57'];
+  var pal = kind === 2 ? ['#0e160e', '#1c2415', '#3f443a'] : kind === 1 ? ['#0d1813', '#121c12', '#162a20'] : ['#0d1813', '#162013', '#2a4a3c'];
   for (var j = -r; j <= r; j++) for (var i = -r; i <= r; i++) { if (i * i + j * j > r * r + r * 0.6) continue; P(x + i + 1, y + j + 1, '#0a0908'); }
   for (j = -r; j <= r; j++) for (i = -r; i <= r; i++) { var d = i * i + j * j; if (d > r * r + r * 0.6) continue; P(x + i, y + j, (i + j < -r * 0.6) ? pal[2] : (i + j > r * 0.5) ? pal[0] : pal[1]); }
 }
 function snag(x, y, h) { for (var k = 0; k < h; k++) P(x, y - k, '#1a1814'); P(x - 1, y - h + 1, '#1a1814'); P(x + 1, y - h + 2, '#1a1814'); P(x + 2, y - h + 1, '#1a1814'); P(x + 1, y + 1, '#0a0908'); }
 
+function rifts(f, s, CLS) {
+  // 裂口：點位四周一圈紅橙裂紋（全頁最亮、最戲劇化的地方），越近越密；只在陸地上
+  WO.PLIST.forEach(function (p) {
+    if (p.type !== '裂口' || !WO.visiblePoint(p)) return;
+    var cu = (p.x - f.x0) * s, cv = (p.y - f.y0) * s, Rr = min(46, max(7, 1.6 * s));
+    if (cu < -Rr || cv < -Rr || cu > W + Rr || cv > H + Rr) return;
+    for (var v = fl(cv - Rr); v <= cv + Rr; v++) for (var u = fl(cu - Rr); u <= cu + Rr; u++) {
+      if (u < 0 || v < 0 || u >= W || v >= H) continue;
+      var d = sqrt((u - cu) * (u - cu) + (v - cv) * (v - cv)) / Rr; if (d >= 1) continue;
+      var k = CLS[v * W + u]; if (k === CL.water || k === CL.void) continue;
+      var X = f.x0 + (u + 0.5) / s, Y = f.y0 + (v + 0.5) / s, c = cracks(X, Y, 0.55, 171), t = 0.16 * (1 - d) * (1 - d) * min(1, 6 / s + 0.4);
+      if (c < t * 0.3) P(u, v, d < 0.3 ? '#f2c46a' : '#e0863a');
+      else if (c < t * 0.7) P(u, v, '#b5382c');
+      else if (c < t * 1.3) P(u, v, '#5e1f19');
+      else if (bay(u, v) < (1 - d) * 0.35) P(u, v, '#2a1410');
+    }
+  });
+}
 function mist(f, s, CLS) {
-  var reg = F.reg;
-  // 區號：geo.regions 的順序＋1（崑崙丘＝2、北山＝5、中山＝1）
+  // 雲：崑崙丘（紅霧最濃處的雲團）與北山。實心雲塊＋左上受光、右下陰影，邊緣一圈 50% 網點（不用透明）
+  var kl = F.flav.kl, bs = F.flav.bs, oc = 3 + (s > 3 ? 1 : 0) + (s > 8 ? 1 : 0), d = 0.9;
   for (var v = 0; v < H; v++) for (var u = 0; u < W; u++) {
-    var X = f.x0 + (u + 0.5) / s, Y = f.y0 + (v + 0.5) / s, r = reg[min(GH - 1, max(0, fl(Y))) * GW + min(GW - 1, max(0, fl(X)))];
-    if (r !== 2 && r !== 5) continue;
-    var m = fbm(X * 1.0 + 40, Y * 1.6, 9, 3 + (s > 3 ? 2 : 0), 121) + (r === 2 ? 0.04 : -0.03);
-    if (m < 0.6) continue;
-    var lvl = m > 0.7 ? 3 : m > 0.65 ? 2 : 1, b = bay(u, v);
-    if (lvl === 3 ? b < 0.75 : lvl === 2 ? b < 0.5 : b < 0.25) P(u, v, r === 2 ? (b < 0.2 ? '#66747e' : '#46515a') : (b < 0.2 ? '#7d8b94' : '#48545e'));
+    var X = f.x0 + (u + 0.5) / s, Y = f.y0 + (v + 0.5) / s; bw(X, Y);
+    var wk = smp(kl), wb = smp(bs); if (wk < 0.25 && wb < 0.25) continue;
+    var bias = wk * 0.05 - (wb > wk ? 0.04 : 0);
+    var m = fbm(X + 40, Y * 1.5, 8, oc, 121) + bias, T = 0.655;
+    if (m < T - 0.025) continue;
+    if (m < T && bay(u, v) < 0.5) continue;
+    var mu = fbm(X + 40 - d, (Y - d) * 1.5, 8, oc, 121) + bias;
+    var col = mu < m - 0.012 ? (m > T + 0.05 ? '#7d8b94' : '#66747e') : mu > m + 0.012 ? '#2a333b' : '#46515a';
+    if (m < T) col = '#38434c';
+    P(u, v, col);
   }
 }
-
 function rivers(f, s, lv) {
   WD.rivers.forEach(function (rv) {
     if (rv.z === 'Z1' && lv === 0) return;
