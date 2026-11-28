@@ -2470,7 +2470,7 @@ window.SHL = (function () {
   function droughtDay(c) { return c.phase === 'day' && c.exposure !== 'indoor' && c.exposure !== 'dungeon' && !!S && (() => { const e = TM.wxEventAt(c.t); return !!(e && e.kind === 'drought' && e.phase === 'strike'); })(); }
   TM.mod('fatMult', (c) => (droughtDay(c) ? D.WX.DROUGHT.FAT : 1));
   TM.mod('foodMult', (c) => (droughtDay(c) ? D.WX.DROUGHT.FOOD : 1));
-  // 露宿風險：颶風來襲沒天然遮蔽 ×3；大雨、大雪、狂風沒遮蔽 ×1.5（previewTarp＝把身上的油布棚算成會搭）
+  // 露宿風險：颶風來襲沒天然遮蔽 ×5；大雨、大雪、狂風沒遮蔽 ×1.5（previewTarp＝把身上的油布棚算成會搭）
   function wxCampRiskMul(t, previewTarp) {
     if (!S) return 1;
     const ev = TM.wxEventAt(t), C = D.WX.CAMP;

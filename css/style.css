@@ -887,7 +887,10 @@ h4 { margin-top: 0; }
 .pill.clock .ckw.wx-downpour { color: #7f9fd0; font-weight: 700; }
 .pill.clock .ckw.wx-heavyfog { color: #c4d4e4; font-weight: 700; }
 .pill.clock .ckw.wx-blizzard { color: #d8e8f8; font-weight: 700; }
-.pill.clock .px { flex: none; margin-left: 2px; }
+/* 兩個字的天況（大雨、大霧、大雪）：時間列收緊一點，第 100 日以後的黑夜也放得下 */
+.pill.clock.w2 .ckm { margin-left: 1px; }
+.pill.clock.w2 .ckd { letter-spacing: -0.6px; }
+.pill.clock.w2 .ckw { font-size: 10px; padding-left: 0; letter-spacing: -0.5px; }
 .wndc { display: inline-flex; align-items: center; gap: 2px; height: 20px; padding: 0 4px 0 2px; border: 1px solid var(--line); background: #100f0c; font-size: 11px; color: var(--ink-2); white-space: nowrap; flex: none; }
 .wndc b { font-weight: 700; }
 .wndc small { font-size: 10px; color: var(--ink-3); }

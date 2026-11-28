@@ -608,8 +608,8 @@ window.SHL_DATA = (function () {
     HEAVYFOG: { BOW: -0.15, LOST_P: 0.3, LOST_H: [1, 2] }, // 〔初值〕
     // 戰鬥：雨天（雨、大雨）淬毒油與火攻類效果打折〔初值 ×0.5〕；火攻目前沒有招式，倍率先留給之後的包（G.wxFxMult('fire')）
     RAIN_FX: { oil: 0.5, fire: 0.5 }, RAIN_KINDS: ['rain', 'downpour'],
-    // 露宿：大雨、大雪、狂風且沒有遮蔽 → 回復 ×0.5、風險 ×1.5；颶風來襲沒有遮蔽 → 風險 ×3（封頂 0.85，「幾乎一定出事」）；鋪蓋回復 ×1.25〔初值〕
-    CAMP: { HARSH_REC: 0.5, HARSH_RISK: 1.5, TYPHOON_RISK: 3, BEDROLL_REC: 1.25, TARP_H: 0.5 },
+    // 露宿：大雨、大雪、狂風且沒有遮蔽 → 回復 ×0.5、風險 ×1.5；颶風來襲沒有天然遮蔽 → 風險 ×5（封頂 0.85，「幾乎一定出事」）；鋪蓋回復 ×1.25〔初值〕
+    CAMP: { HARSH_REC: 0.5, HARSH_RISK: 1.5, TYPHOON_RISK: 5, BEDROLL_REC: 1.25, TARP_H: 0.5 },
     // 濕柴〔初值〕：拿濕柴生火多 0.5 小時；添進火裡只燒一半；在燒著的營火邊每待 1 小時烤乾 2 根
     WET_WOOD: { LIGHT_H: 0.5, BURN: 0.5, DRY_PER_H: 2 },
     // 店鋪：颶風來襲 14:00、大雪 17:00 提早關門〔初值〕；24 小時的客棧、傷兵帳、神廟、關樓不受影響
