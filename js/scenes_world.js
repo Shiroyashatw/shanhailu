@@ -5,7 +5,8 @@
  *   細節：Z1／Z2 是同一塊大陸的局部放大，所有雜訊都在「世界座標」上取樣，倍率越高加的八度越多，所以相鄰頁海岸、河、山稜一致，
  *         而且不是把 Z0 放大成馬賽克。光從左上來（高程算坡度做明暗）。
  *   色票：地形只用美術 MAP_PAL 裡的顏色（season_remap_v1 的 palette_class_table），季節換色＝同一張表的索引重映射（WORLD-MAP-SPEC §10）。
- * 效能：37 頁都不在載入時畫。第一次看到某頁（某季）才畫並快取成 CSS class；載入時只排一個閒置工作預熱行旅頁 Z1-2。
+ * 效能：37 頁都不在載入時畫。第一次看到某頁（某季）才畫並快取成 CSS class（每頁約 100–200ms）；
+ *       載入後只在閒置時一小步一小步預算 Z0 欄位（每步幾毫秒），不造成長幀。
  * 對外：window.SHL_WORLDMAP = { ensure(頁, 季) → CSS class, layout(頁) → 圖示位置, ... }；並擴充 window.SHL_SCENES。 */
 (function () {
 'use strict';
@@ -74,42 +75,58 @@ function boxBlur(src, r) {
   for (y = 0; y < GH; y++) for (x = 0; x < GW; x++) { s = 0; n = 0; for (k = -r; k <= r; k++) { var yy = y + k; if (yy >= 0 && yy < GH) { s += tmp[yy * GW + x]; n++; } } out[y * GW + x] = s / n; }
   return out;
 }
-function fields() {
-  if (F) return F;
-  var t0 = now(), src = WO.grid('terrain'), N = GW * GH, i, c;
-  var sea = WD.masks && WD.masks.sea ? WO.grid('m_sea') : null, vd = WD.masks && WD.masks.void ? WO.grid('m_void') : null;
-  var reg0 = WO.grid('regions');
-  // 分類圖是依調色盤色分的：山脈的暗藍灰陰影（北山冰脈、崑崙丘、東山長脊、中山）被分成 water。
-  // 海陸以美術的海／大荒遮罩為準；陸地上的 water 當成高山（北山＝冰雪，其餘＝岩），也給最高的高程。
-  var cls = new Uint8Array(N), peak = new Float32Array(N);
-  for (i = 0; i < N; i++) {
-    c = src[i];
-    if (sea || vd) {
-      if (vd && vd[i]) c = CL.void; else if (sea && sea[i]) c = CL.water;
-      else if (c === CL.water || c === CL.void) { c = reg0[i] === 5 ? CL.snow_ice : CL.rock; peak[i] = 1; }
+// 拆成小步（每步幾毫秒）：閒置時一步一步預算，不擋畫面；真的要畫圖時把剩下的一次算完
+var FS = null, FT = 0;
+function fieldSteps() {
+  var N = GW * GH, o = {}, steps = [];
+  steps.push(function () {
+    var src = WO.grid('terrain'), i, c;
+    var sea = WD.masks && WD.masks.sea ? WO.grid('m_sea') : null, vd = WD.masks && WD.masks.void ? WO.grid('m_void') : null;
+    var reg0 = WO.grid('regions');
+    // 分類圖是依調色盤色分的：山脈的暗藍灰陰影（北山冰脈、崑崙丘、東山長脊、中山）被分成 water。
+    // 海陸以美術的海／大荒遮罩為準；陸地上的 water 當成高山（北山＝冰雪，其餘＝岩），也給最高的高程。
+    var cls = new Uint8Array(N), peak = new Float32Array(N);
+    for (i = 0; i < N; i++) {
+      c = src[i];
+      if (sea || vd) {
+        if (vd && vd[i]) c = CL.void; else if (sea && sea[i]) c = CL.water;
+        else if (c === CL.water || c === CL.void) { c = reg0[i] === 5 ? CL.snow_ice : CL.rock; peak[i] = 1; }
+      }
+      cls[i] = c;
     }
-    cls[i] = c;
-  }
-  var one = [], blur = [];
-  for (c = 0; c < 10; c++) { one[c] = new Float32Array(N); }
-  for (i = 0; i < N; i++) one[cls[i]][i] = 1;
-  for (c = 0; c < 10; c++) blur[c] = boxBlur(boxBlur(one[c], 1), 1);
-  var land = new Float32Array(N), voidf = new Float32Array(N), seaf = new Float32Array(N), mtn = new Float32Array(N);
-  for (i = 0; i < N; i++) {
-    land[i] = (cls[i] === CL.water || cls[i] === CL.void) ? 0 : 1;
-    voidf[i] = cls[i] === CL.void ? 1 : 0; seaf[i] = cls[i] === CL.water ? 1 : 0;
-    mtn[i] = (cls[i] === CL.rock ? 0.8 : 0) + (cls[i] === CL.snow_ice ? 0.9 : 0) + (cls[i] === CL.lava ? 0.7 : 0) + peak[i] * 0.6;
-  }
-  var landB = boxBlur(boxBlur(land, 1), 1), voidB = boxBlur(boxBlur(voidf, 2), 1);
-  var mtnB = boxBlur(boxBlur(mtn, 2), 2), mtnS = boxBlur(mtn, 1), lavaB = boxBlur(boxBlur(one[CL.lava], 3), 2);
+    o.cls = cls; o.peak = peak; o.reg0 = reg0; o.blur = [];
+  });
+  var oneHot = function (k) { var m = new Float32Array(N); for (var q = 0; q < N; q++) m[q] = o.cls[q] === k ? 1 : 0; return m; };
+  for (var c = 0; c < 10; c++) (function (k) { steps.push(function () { o.blur[k] = boxBlur(boxBlur(oneHot(k), 1), 1); }); })(c);
+  steps.push(function () {
+    var N2 = N, land = new Float32Array(N2), voidf = new Float32Array(N2), mtn = new Float32Array(N2), cls = o.cls;
+    for (var i = 0; i < N2; i++) {
+      land[i] = (cls[i] === CL.water || cls[i] === CL.void) ? 0 : 1;
+      voidf[i] = cls[i] === CL.void ? 1 : 0;
+      mtn[i] = (cls[i] === CL.rock ? 0.8 : 0) + (cls[i] === CL.snow_ice ? 0.9 : 0) + (cls[i] === CL.lava ? 0.7 : 0) + o.peak[i] * 0.6;
+    }
+    o.land = land; o.voidf = voidf; o.mtn = mtn;
+  });
+  steps.push(function () { o.landB = boxBlur(boxBlur(o.land, 1), 1); o.voidB = boxBlur(boxBlur(o.voidf, 2), 1); });
+  steps.push(function () { o.mtnB = boxBlur(boxBlur(o.mtn, 2), 2); o.mtnS = boxBlur(o.mtn, 1); });
+  steps.push(function () { o.lavaB = boxBlur(boxBlur(oneHot(CL.lava), 3), 2); o.ter = WO.grid('territory'); o.terB = []; });
   // 地盤：每個勢力一張平滑遮罩（Z1／Z2 取樣用）
-  var ter = WO.grid('territory'), terB = [];
-  for (c = 1; c <= 6; c++) { var m = new Float32Array(N); for (i = 0; i < N; i++) m[i] = ter[i] === c ? 1 : 0; terB[c] = boxBlur(boxBlur(m, 1), 1); }
-  // 區域風味（平滑遮罩，放大後邊緣不成方塊）：中山、崑崙丘；灰窯原分區：野徑藥林、窯礦坡、腐沼塚地
+  for (var t = 1; t <= 6; t++) (function (k) { steps.push(function () { var m = new Float32Array(N); for (var q = 0; q < N; q++) m[q] = o.ter[q] === k ? 1 : 0; o.terB[k] = boxBlur(boxBlur(m, 1), 1); }); })(t);
+  // 區域風味（平滑遮罩，放大後邊緣不成方塊）：中山、崑崙丘、北山；灰窯原分區：野徑藥林、窯礦坡、腐沼塚地
   var soft = function (grid, val) { var m = new Float32Array(N); for (var q = 0; q < N; q++) m[q] = grid[q] === val ? 1 : 0; return boxBlur(boxBlur(m, 1), 1); };
-  var hz0 = WO.grid('huiyao');
-  var flav = { zs: soft(reg0, 1), kl: soft(reg0, 2), bs: soft(reg0, 5), yj: soft(hz0, 2), yk: soft(hz0, 3), fz: soft(hz0, 4) };
-  F = { flav: flav, cls: cls, blur: blur, landB: landB, voidB: voidB, mtnB: mtnB, mtnS: mtnS, lavaB: lavaB, land: land, ter: ter, terB: terB, reg: WO.grid('regions'), hz: WO.grid('huiyao'), ms: now() - t0 };
+  [['zs', 'regions', 1], ['kl', 'regions', 2], ['bs', 'regions', 5], ['yj', 'huiyao', 2], ['yk', 'huiyao', 3], ['fz', 'huiyao', 4]].forEach(function (a) { steps.push(function () { (o.flav = o.flav || {})[a[0]] = soft(WO.grid(a[1]), a[2]); }); });
+  steps.push(function () { o.reg = WO.grid('regions'); o.hz = WO.grid('huiyao'); });
+  return { o: o, steps: steps, k: 0 };
+}
+function fieldStep() {                       // 算一步；回傳是否還有下一步
+  if (F) return false;
+  if (!FS) FS = fieldSteps();
+  var t0 = now(); FS.steps[FS.k++](); FT += now() - t0;
+  if (FS.k >= FS.steps.length) { F = FS.o; F.ms = FT; FS = null; return false; }
+  return true;
+}
+function fields() {
+  while (fieldStep()) { /* 剩下的一次算完 */ }
   return F;
 }
 // 雙線性取樣（Z0 座標；像素中心在 +0.5）
@@ -336,8 +353,8 @@ function render(pid, season) {
       if (c2 === CL.ash_waste && fv !== 3 && fbm(X, Y, 7, 3, 45) < 0.47) col = BROWN[idx];   // 灰與褐土成片交錯
       if (c2 === CL.snow_ice && lit > 0.24) col = lit > 0.32 ? '#d8cfbd' : '#aea48f';   // 向光雪坡
       if (fv === 2 && (c2 === CL.rock || c2 === CL.lava) && s > 1) {     // 崑崙丘熔岩脈
-        var vr = cracks(X, Y, s >= 6 ? 1.1 : 1.8, 63), vm = fbm(X, Y, 3, 2, 65);
-        if (vm > 0.56 && EL[i] > 0.55) { var tk = 0.04 * (vm - 0.5) * 5 / max(1, s / 5); if (vr < tk * 0.45) col = '#e0863a'; else if (vr < tk) col = '#b5382c'; else if (vr < tk * 1.6) col = '#5e1f19'; }
+        var vr = cracks(X, Y, s >= 6 ? 1.1 : 1.8, 63), vm = fbm(X, Y, 3, 2, 65);   // 區域層的脈少一點，不成雜點
+        if (vm > (s < 6 ? 0.6 : 0.56) && EL[i] > 0.55) { var tk = 0.04 * (vm - 0.5) * 5 / max(1, s / 5) * (s < 6 ? 0.6 : 1); if (vr < tk * 0.45) col = '#e0863a'; else if (vr < tk) col = '#b5382c'; else if (vr < tk * 1.6) col = '#5e1f19'; }
       }
       if (c2 === CL.lava) {                                             // 熔岩縫：細的亮線
         var cr = ridge(X, Y, s >= 5 ? 1.4 : 2.6, 61);                    // 熔岩河：沿脊線的亮線
@@ -561,9 +578,10 @@ function ensure(pid, season) {
   CACHE[id] = true; STATS[id] = rd(r.ms);
   return 'sc-' + id;
 }
-// 載入後閒置時預熱行旅頁（不擋載入）
-var idle = window.requestIdleCallback || function (fn) { return setTimeout(fn, 200); };
-idle(function () { try { ensure('Z1-2', 0); } catch (e) { /* 預熱失敗不影響遊戲 */ } });
+// 只預算 Z0 欄位、一步一個閒置回呼（每步幾毫秒，不造成長幀）；頁面本身等第一次看到才畫
+var idle = window.requestIdleCallback || function (fn) { return setTimeout(function () { fn({ timeRemaining: function () { return 8; } }); }, 50); };
+function warm(dl) { try { while (fieldStep()) { if (!dl || dl.timeRemaining() < 12) { idle(warm); return; } } } catch (e) { /* 預算失敗不影響遊戲，畫圖時會再算 */ } }
+idle(warm);
 
 window.SHL_WORLDMAP = { ensure: ensure, layout: layout, spriteSize: spriteSize, stats: function () { var o = {}; for (var k in STATS) o[k] = STATS[k]; if (F) o.fields = rd(F.ms); return o; }, cached: function () { return Object.keys(CACHE); } };
 

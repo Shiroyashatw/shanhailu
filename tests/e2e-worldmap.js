@@ -116,7 +116,7 @@ const TRAVEL_IDS = ['huiyao', 'yizhan', 'duyin', 'poxiao', 'chakou', 'qingwu', '
   await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0');
   await page.waitForSelector('[data-testid=town]');
   const lazy0 = await page.evaluate(() => window.SHL_WORLDMAP.cached());
-  check('效能：載入時不畫地圖頁（至多閒置預熱行旅頁 Z1-2）', lazy0.length <= 1 && lazy0.every((k) => k === 'wm_Z1_2_0'), lazy0);
+  check('效能：載入時不畫任何地圖頁（第一次看到才畫）', lazy0.length === 0, lazy0);
   const data = await page.evaluate(() => {
     const WD = window.SHL_WORLD_DATA, WO = window.SHL_WORLD, D = window.SHL_DATA;
     const pages = Object.keys(WO.PAGES);
@@ -138,6 +138,8 @@ const TRAVEL_IDS = ['huiyao', 'yizhan', 'duyin', 'poxiao', 'chakou', 'qingwu', '
   // ===== 1. 行旅頁＝區域 Z1-2：13 個已知地點（2 個隱藏） =====
   await page.evaluate(() => window.SHL.toMap());
   await page.waitForSelector('[data-testid=worldmap]');
+  const lazy1 = await page.evaluate(() => window.SHL_WORLDMAP.cached());
+  check('效能：開地圖時只畫看到的那一頁（行旅頁 Z1-2）', lazy1.join() === 'wm_Z1_2_0', lazy1);
   check('離鎮到地圖：行旅頁是區域 Z1-2（瘴澤・灰窯原），底圖是程式畫的', (await pageId(page)) === 'Z1-2' && await page.evaluate(() => getComputedStyle(document.querySelector('.map')).backgroundImage.includes('data:image/png')));
   check('行旅頁：13 個已知地點可點、2 個隱藏地點不在圖上', (await page.$$('.mnode')).length === 13 && !(await has(page, 'node-yachao')) && !(await has(page, 'node-guzhong')));
   const crumb0 = await page.textContent('[data-testid=map-crumb]');
