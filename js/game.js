@@ -3,6 +3,7 @@
 
 window.SHL = (function () {
   const D = window.SHL_DATA;
+  const CR = window.SHL_CRAFT, CD = window.SHL_CRAFT_DATA; // DEV-CRAFT：生活系統引擎與資料表（js/craft.js、js/craft_data.js）
   const SAVE_KEY = 'shanhailu.save';
   const SCHEMA = 3;
   const DAY_START = 8 * 60; // 第 1 日 08:00
@@ -130,9 +131,25 @@ window.SHL = (function () {
     if (it.k === 'eq') return eqBase(it.eq).wt;
     return D.ITEMS[it.k].wt * it.n;
   }
-  function itemName(it) { return it.k === 'eq' ? (it.eq.unid ? '未鑑定的' + eqBase(it.eq).name : it.eq.name) : D.ITEMS[it.k].name; }
-  function itemIcon(it) { return it.k === 'eq' ? eqBase(it.eq).ic : (D.ITEMS[it.k].ic || it.k); }
-  function itemGlyph(it) { return it.k === 'eq' ? eqBase(it.eq).g : D.ITEMS[it.k].g; }
+  // DEV-CRAFT：堆疊物品多了三個選填欄位（舊存檔沒有＝凡品、無詞綴、不會壞）：
+  //   q＝品級（white／blue／rare／legend；材料與成品共用，省略＝凡品）
+  //   m＝合成成品的實例資料（名字、效果、詞綴…；見 js/craft.js product()）；x＝第幾日之後會壞（湯劑）
+  // 只有 k、q、m、x 都相同才疊在一起（skey）；不同品級、詞綴、到期日分開堆疊
+  function itemName(it) {
+    if (it.k === 'eq') return it.eq.unid ? '未鑑定的' + eqBase(it.eq).name : it.eq.name;
+    const nm = it.m ? it.m.name : D.ITEMS[it.k].name, q = gradeOf(it);
+    return q !== 'white' ? nm + '（' + D.RARITY[q].name + '）' : nm;
+  }
+  function itemIcon(it) { return it.k === 'eq' ? eqBase(it.eq).ic : it.m ? it.m.ic : (D.ITEMS[it.k].ic || it.k); }
+  function itemGlyph(it) { return it.k === 'eq' ? eqBase(it.eq).g : it.m ? it.m.g : D.ITEMS[it.k].g; }
+  function gradeOf(it) { return !it || it.k === 'eq' ? (it && it.eq ? it.eq.rarity : 'white') : (it.m ? it.m.grade : it.q) || 'white'; }
+  function skey(it) {
+    if (!it || it.k === 'eq') return null;
+    return [it.k, it.q && it.q !== 'white' ? it.q : '', it.m ? 'm' + it.m.id : '', it.x ? 'x' + it.x : ''].filter(Boolean).join('-');
+  }
+  function sameStack(a, b) { return !!a && !!b && a.k !== 'eq' && skey(a) === skey(b); }
+  // 新物品實例：只帶有值的欄位（凡品不寫 q）
+  function stackOf(it, n) { const o = { k: it.k, n }; if (it.q && it.q !== 'white') o.q = it.q; if (it.m) o.m = it.m; if (it.x) o.x = it.x; return o; }
 
   // ================= 衍生數值 =================
   function allEquipped() {
@@ -180,7 +197,7 @@ window.SHL = (function () {
   }
   function attrName(id) { return D.ATTRS.find((a) => a.id === id).name; }
 
-  function maxHp() { return Math.max(10, 50 + attrVal('ti') * 3 + affixSum('hp') - (S.corrupt || 0)); }
+  function maxHp() { return Math.max(10, 50 + attrVal('ti') * 3 + affixSum('hp') - (S.corrupt || 0) + medBuffSum('maxhp')); } // DEV-CRAFT：補藥的暫時生命上限
   // ---------- 地點、建築、世界觀文本 ----------
   function LORE() { return window.SHL_LORE || { CODEX: {}, NPC: {}, EXPLORE: {}, VISIT: {}, MISS: ['一無所獲。'] }; }
   function place() { return D.PLACES[S.loc] || null; }
@@ -205,6 +222,7 @@ window.SHL = (function () {
     return true;
   }
   function addCorrupt(n) {
+    if (n > 0 && medBuffSum('calm')) n = Math.max(1, Math.round(n * CR.K('yao').affixN.calmMul)); // DEV-CRAFT 定心：侵蝕減半
     const before = S.corrupt; S.corrupt = clamp(S.corrupt + n, 0, 30);
     if (S.corrupt > before) { log('紅霧侵蝕 +' + (S.corrupt - before) + '（生命上限 −' + S.corrupt + '）', 'bad'); S.hp = Math.min(S.hp, maxHp()); }
   }
@@ -415,6 +433,7 @@ window.SHL = (function () {
       } else if (B.gamble) {
         S.shops[bid] = [];
         for (let i = 0; i < B.gamble; i++) { const it = lootEq(pickW({ blue: 60, rare: 35, legend: 5 })); S.shops[bid].push({ it, price: Math.round(eqBase(it.eq).val * 0.9 + 12), stock: 1, rep: null }); }
+        (B.fixed || []).forEach((row) => S.shops[bid].push(stockRow(row))); // DEV-CRAFT：撿骨師常備骨粉（SPEC-CRAFT 2.3）
       }
     });
     S.shopDay = dayOf(S.t);
@@ -468,10 +487,12 @@ window.SHL = (function () {
     }
   }
   function countItem(k) { let n = 0; S.pack.forEach((it) => { if (it && it.k === k) n += it.n; }); return n; }
+  // 只數某一品級的「材料」（不含成品實例）
+  function countMat(k, q) { let n = 0; S.pack.forEach((it) => { if (it && it.k === k && !it.m && (it.q || 'white') === (q || 'white')) n += it.n; }); return n; }
   function canAdd(it) {
     if (it.k === 'eq') return S.pack.some((x) => !x);
     let left = it.n; const st = D.ITEMS[it.k].stack;
-    S.pack.forEach((x) => { if (!x) left -= st; else if (x.k === it.k) left -= st - x.n; });
+    S.pack.forEach((x) => { if (!x) left -= st; else if (sameStack(x, it)) left -= st - x.n; });
     return left <= 0;
   }
   // 加入行囊；放不下的部分落到地面，回傳落地數量
@@ -483,24 +504,34 @@ window.SHL = (function () {
     }
     const st = D.ITEMS[it.k].stack;
     let left = it.n;
-    S.pack.forEach((x) => { if (left > 0 && x && x.k === it.k && x.n < st) { const m = Math.min(st - x.n, left); x.n += m; left -= m; } });
+    S.pack.forEach((x) => { if (left > 0 && sameStack(x, it) && x.n < st) { const m = Math.min(st - x.n, left); x.n += m; left -= m; } });
     for (let i = 0; i < S.pack.length && left > 0; i++) {
-      if (!S.pack[i]) { const m = Math.min(st, left); S.pack[i] = { k: it.k, n: m }; left -= m; }
+      if (!S.pack[i]) { const m = Math.min(st, left); S.pack[i] = stackOf(it, m); left -= m; }
     }
-    if (left > 0) dropToGround({ k: it.k, n: left });
+    if (left > 0) dropToGround(stackOf(it, left));
     return left;
   }
+  // 扣掉某種物品 n 件（不分品級；先扣凡品與沒有實例資料的，再扣好的，避免用掉玩家的好東西）
   function removeItem(k, n) {
+    for (let pass = 0; pass < 2 && n > 0; pass++) {
+      for (let i = S.pack.length - 1; i >= 0 && n > 0; i--) {
+        const x = S.pack[i];
+        if (x && x.k === k && (pass === 1 || (!x.m && !x.q))) { const m = Math.min(x.n, n); x.n -= m; n -= m; if (x.n <= 0) S.pack[i] = null; }
+      }
+    }
+  }
+  // 只扣某一品級的材料（藥爐投料用）
+  function removeMat(k, q, n) {
     for (let i = S.pack.length - 1; i >= 0 && n > 0; i--) {
       const x = S.pack[i];
-      if (x && x.k === k) { const m = Math.min(x.n, n); x.n -= m; n -= m; if (x.n <= 0) S.pack[i] = null; }
+      if (x && x.k === k && !x.m && (x.q || 'white') === (q || 'white')) { const m = Math.min(x.n, n); x.n -= m; n -= m; if (x.n <= 0) S.pack[i] = null; }
     }
   }
   function ensureGround() { if (S.ground.node !== S.loc) { S.ground = { node: S.loc, items: [] }; } }
   function dropToGround(it) {
     ensureGround();
     if (it.k !== 'eq') {
-      const same = S.ground.items.find((x) => x.k === it.k);
+      const same = S.ground.items.find((x) => sameStack(x, it));
       if (same) { same.n += it.n; return true; }
     }
     if (S.ground.items.length >= 10) { log(itemName(it) + ' 散落遺失（地面已滿）', 'bad'); return false; }
@@ -518,10 +549,10 @@ window.SHL = (function () {
     } else {
       // 盡量撿：能放多少放多少
       const st = D.ITEMS[it.k].stack; let room = 0;
-      S.pack.forEach((x) => { if (!x) room += st; else if (x.k === it.k) room += st - x.n; });
+      S.pack.forEach((x) => { if (!x) room += st; else if (sameStack(x, it)) room += st - x.n; });
       const m = Math.min(room, it.n);
       if (m <= 0) { log('行囊已滿，撿不起來。', 'bad'); return emit(); }
-      addItem({ k: it.k, n: m }); it.n -= m;
+      addItem(stackOf(it, m)); it.n -= m;
       if (it.n <= 0) S.ground.items.splice(i, 1);
     }
     log('撿起 ' + itemName(it));
@@ -838,29 +869,71 @@ window.SHL = (function () {
       return true;
     }
     if (I.type !== 'use') { log(I.name + '：' + I.desc); return false; }
-    const u = I.use; const c = S.combat;
-    if (u.oil) {
-      if (!inCombat || !c) { log('淬毒油要在戰鬥中塗上武器。'); return false; }
+    const U = useOf(it), u = U.use, c = S.combat, nm = itemName(it), A = (id) => U.aff.includes(id);
+    // DEV-CRAFT 塗刃（3.3 油）：舊淬毒油照舊 c.oil = true；合成的油帶藥效機率、透骨、無味
+    if (U.mode === 'coat') {
+      if (!inCombat || !c) { log(nm + '要在戰鬥中塗上武器。'); return false; }
       if (c.oil) { log('刀上已經有毒了。'); return false; }
-      c.oil = true; log('你把毒油抹上兵刃。', 'good'); fx({ t: 'p_text', text: '淬毒' });
+      if (!it.m) { c.oil = true; log('你把毒油抹上兵刃。', 'good'); fx({ t: 'p_text', text: '淬毒' }); }
+      else { c.oil = Object.assign({}, U.hit, { name: nm, pierce: A('tougu'), first: A('wuwei') || !!U.uq, sure: !!U.uq }); log('你把' + nm + '抹上兵刃。', 'good'); fx({ t: 'p_text', text: '塗刃' }); }
+      return spendUse(i, it, U);
     }
-    if (u.cure && !u.ward) {
+    // 撒向敵人（3.3 散：麻、迷、毒）
+    if (U.mode === 'throw') {
+      if (!inCombat || !c) { log(nm + '要在戰鬥中撒向敵人。'); return false; }
+      const e = c.enemies[c.target] && c.enemies[c.target].hp > 0 ? c.enemies[c.target] : c.enemies.find((x) => x.hp > 0);
+      if (!e) return false;
+      const land = A('wuwei') || !!U.uq || rnd() < CD.USE.throwHit;
+      if (!land) { log('你撒出' + nm + '，' + e.name + '躲開了。'); fx({ t: 'e_text', i: e.idx, text: '落空' }); }
+      else { log('你把' + nm + '撒向' + e.name + '。'); medHit(e, U.hit, true); }
+      return spendUse(i, it, U);
+    }
+    const onlyCure = Object.keys(u).every((k) => k === 'cure');
+    if (u.cure && !u.ward && onlyCure) {
       if (!c || !c.poison) { log('你沒有中毒。'); return false; }
-      c.poison = 0; log('吞下解毒丸，毒解了。', 'good'); fx({ t: 'p_text', text: '解毒' });
-    }
+      c.poison = 0; log('吞下' + (it.k === 'antidote' ? '解毒丸' : nm) + '，毒解了。', 'good'); fx({ t: 'p_text', text: '解毒' });
+    } else if (u.cure && c && c.poison) { c.poison = 0; fx({ t: 'p_text', text: '解毒' }); log('毒解了。', 'good'); }
     // DEV-CAMP 祛瘴丸（SPEC-CAMP 2.3）：解毒（中毒時），並在之後 N 分鐘內不中沼毒；沒中毒也能先吃
     if (u.ward) {
       if (c && c.poison) { c.poison = 0; fx({ t: 'p_text', text: '解毒' }); }
-      S.wardUntil = S.t + u.ward; log('服下' + I.name + '，之後 ' + u.ward / 60 + ' 小時不中沼毒。', 'good');
+      S.wardUntil = Math.max(S.wardUntil || 0, S.t + u.ward); log('服下' + nm + '，之後 ' + Math.round(u.ward / 6) / 10 + ' 小時不中沼毒。', 'good');
     }
     // DEV-CAMP 止血散：解除流血（戰鬥中）
-    if (u.unbleed && c && c.bleed > 0) { c.bleed = 0; log('敷上' + I.name + '，血止住了。', 'good'); if (inCombat) fx({ t: 'p_text', text: '止血' }); }
+    if (u.unbleed && c && c.bleed > 0) { c.bleed = 0; log('敷上' + nm + '，血止住了。', 'good'); if (inCombat) fx({ t: 'p_text', text: '止血' }); }
     // 煉藥熟練加成只給金創藥水（現況唯一回血藥；新藥照規格固定值，假設）
-    if (u.hp) { const heal = u.hp + (it.k === 'pot_hp' ? Math.round(profLv('yao') * 0.3) : 0); S.hp = Math.min(maxHp(), S.hp + heal); log('飲下' + I.name + '，生命 +' + heal); if (inCombat) fx({ t: 'p_heal', d: heal, php: S.hp }); }
-    if (u.fat) { S.fat = clamp(S.fat + u.fat, 0, 100); log('服下' + I.name + '，疲累 ' + u.fat); if (inCombat && !u.hp) fx({ t: 'p_text', text: '疲累 ' + u.fat }); }
-    if (u.food) { const f = u.food + (it.k === 'ration' ? Math.round(profLv('peng') * 0.2) : 0); S.food = clamp(S.food + f, 0, 100); log('吃下' + I.name + '，飽食 +' + f); if (inCombat && !u.fat) fx({ t: 'p_text', text: '飽食 +' + f }); }
-    // SPEC-TIME 10.1：物品 use.cold（暖身，負值＝降寒意）；數值歸 SPEC-SEASON，目前沒有物品填這個欄位
-    if (u.cold) { S.cold = clamp((S.cold || 0) + u.cold, 0, 100); log(I.name + '下肚，' + D.TIME_STR.stat.cold + ' ' + u.cold); }
+    if (u.hp > 0) {
+      let heal = u.hp + (it.k === 'pot_hp' ? Math.round(profLv('yao') * 0.3) : 0);
+      // 綿長：總量多三成，先發四成，其餘分三回（戰鬥中每回合、平時每小時）
+      if (A('mianchang')) { const tot = Math.round(heal * U.AN.mianTotal), now = Math.round(tot * U.AN.mianNow); medBuff(inCombat && c ? 'regenR' : 'regenH', Math.ceil((tot - now) / U.AN.mianTicks), U.AN.mianTicks); heal = now; log(nm + '的藥力慢慢化開（綿長）。', 'good'); }
+      S.hp = Math.min(maxHp(), S.hp + heal); log('飲下' + nm + '，生命 +' + heal); if (inCombat) fx({ t: 'p_heal', d: heal, php: S.hp });
+    }
+    if (u.hp < 0) { // 內服的毒（3.4：主性是毒＝毒藥，自己喝了會中毒）
+      if (c) { c.poison = Math.max(c.poison, 3); log('你喝下' + nm + '，中毒了。', 'bad'); }
+      else { S.hp += u.hp; log('你喝下' + nm + '，腹中絞痛，生命 ' + u.hp + '。', 'bad'); S.stats.cause = '誤服' + nm; checkDeath('誤服' + nm); }
+    }
+    if (u.fat) { S.fat = clamp(S.fat + u.fat, 0, 100); log('服下' + nm + '，疲累 ' + (u.fat > 0 ? '+' : '') + u.fat); if (inCombat && !u.hp) fx({ t: 'p_text', text: '疲累 ' + u.fat }); }
+    if (u.food) { let f = u.food + (it.k === 'ration' ? Math.round(profLv('peng') * 0.2) : 0); if (A('mianchang') && !(u.hp > 0)) { const tot = Math.round(f * U.AN.mianTotal); f = tot; } S.food = clamp(S.food + f, 0, 100); log('吃下' + nm + '，飽食 +' + f); if (inCombat && !u.fat) fx({ t: 'p_text', text: '飽食 +' + f }); }
+    // SPEC-TIME 10.1：物品 use.cold（暖身，負值＝降寒意）
+    if (u.cold) { S.cold = clamp((S.cold || 0) + u.cold, 0, 100); log(nm + '下肚，' + D.TIME_STR.stat.cold + ' ' + u.cold); }
+    // DEV-CRAFT 新效果：生命上限、安神、侵蝕、昏睡
+    if (u.maxhp) { medBuff('maxhp', u.maxhp, 0, (u.maxhpMins || 480)); log('一股暖流，生命上限暫時 +' + u.maxhp + '。', 'good'); }
+    if (u.rest) { medBuff('rest', u.rest, 0, CD.USE.restMins); log('心神安定下來，之後一段時間不容易累。', 'good'); }
+    if (u.corrupt < 0) { S.corrupt = clamp((S.corrupt || 0) + u.corrupt, 0, 30); log('侵蝕 ' + u.corrupt + '。', 'good'); }
+    if (u.corrupt > 0) addCorrupt(u.corrupt);
+    if (A('huigan')) { S.fat = clamp(S.fat + U.AN.huigan, 0, 100); log('回甘，疲累 ' + U.AN.huigan + '。', 'good'); }
+    if (A('dingxin')) { medBuff('calm', 1, 0, U.AN.calmMins); log('心神定了（' + U.AN.calmMins / 60 + ' 小時內侵蝕減半、不會被迷倒）。', 'good'); }
+    if (A('shaqi')) addCorrupt(U.AN.shaCorrupt);
+    if (U.uq === 'tongling' && S.corrupt > 0) { S.corrupt = 0; log('通靈：侵蝕全清。', 'good'); }
+    if (u.sleep && !c) {
+      if (medBuffSum('calm')) log('一陣睏意湧上來，你定住了心神（定心）。', 'good');
+      else { log('你喝下' + nm + '，眼前一黑，昏睡了 ' + u.sleep + ' 小時。', 'bad'); spendUse(i, it, U); passTime(u.sleep, { fat: -u.sleep * 4 }); return true; }
+    }
+    return spendUse(i, it, U);
+  }
+  // DEV-CRAFT：一份用掉（靈潤＝一份可以用兩次）
+  function spendUse(i, it, U) {
+    if (U && U.aff.includes('lingrun') && !it.half) { it.half = true; return true; }
+    if (it.half) delete it.half;
     it.n -= 1; if (it.n <= 0) S.pack[i] = null;
     return true;
   }
@@ -938,14 +1011,14 @@ window.SHL = (function () {
       if (tz === 'pack') {
         const j = +tv; if (j >= S.pack.length) return false;
         const o = S.pack[j];
-        if (o && o.k !== 'eq' && o.k === it.k && o.n < D.ITEMS[o.k].stack) {
+        if (o && o.k !== 'eq' && sameStack(o, it) && o.n < D.ITEMS[o.k].stack) {
           const m = Math.min(D.ITEMS[o.k].stack - o.n, it.n); o.n += m; it.n -= m; if (it.n <= 0) S.pack[i] = null;
         } else { S.pack[i] = o; S.pack[j] = it; }
         S.trade = null; S.retreatSel = [];
         commit(); return true;
       }
       if (S.combat) { log('戰鬥中只能整理行囊。', 'bad'); emit(); return false; }
-      if (tz === 'furnace') return furnaceAdd(it.k, it.k === 'eq' ? 0 : it.n, +tv); // DEV-CAMP：拖進藥爐投料格
+      if (tz === 'furnace') return it.m ? false : furnaceAdd(it.k, it.k === 'eq' ? 0 : it.n, +tv, it.q || 'white'); // DEV-CAMP：拖進藥爐投料格（DEV-CRAFT：帶品級）
       if (tz === 'slot') return it.k === 'eq' ? equipTo(i, slotFits(it.eq, tv) ? tv : slotFor(it.eq)) : false;
       if (tz === 'ground') { S.pack[i] = null; S.trade = null; dropToGround(it); log('放下' + itemName(it) + '。'); commit(); return true; }
       if (tz === 'sell' && inMarket) { sell(i, it.k === 'eq' ? 1 : it.n); return true; }
@@ -1184,7 +1257,10 @@ window.SHL = (function () {
     const m = inShop ? buysHere(it) : 1; if (!m) return 0;
     const bonus = priceBonus();
     if (it.k === 'eq') return Math.max(1, Math.floor(eqValue(it.eq) * 0.6 * bonus * m));
-    const p = priceTable()[it.k];
+    let p = priceTable()[it.k];
+    // DEV-CRAFT（第 9 節物價）：材料與成品乘品級倍率 RARITY.mult；無名成品（自由配）以效果估價、只值七成
+    if (it.m) { const N = CR.K(it.m.sk).N; p = (it.m.named && p ? p : it.m.val) * D.RARITY[gradeOf(it)].mult * (it.m.named ? 1 : N.freePrice); }
+    else if (it.q && it.q !== 'white' && p) p *= D.RARITY[it.q].mult;
     return p ? Math.max(1, Math.floor(p * bonus * m * (isPotion(it.k) && tideOn() ? D.TIDE.potMult : 1))) : 0;
   }
   // 買價：議價與口才打折；天星聲望 10 再九五折；獸潮期間藥水漲價
@@ -1242,6 +1318,7 @@ window.SHL = (function () {
       rows.splice(tr.idx, 1); S.trade = null;
     } else {
       const it = { k: row.it.k, n: qty };
+      if (D.ITEMS[it.k].grade) it.q = D.ITEMS[it.k].grade; // DEV-CRAFT：基本品級不是凡品的材料（骨粉）買來就是那個品級
       if (!canAdd(it)) { log('行囊放不下。', 'bad'); return emit(); }
       addItem(it); S.silver -= cost; row.stock -= qty;
       log('買下' + D.ITEMS[it.k].name + ' ×' + qty + '，' + cost + ' 兩');
@@ -1948,7 +2025,12 @@ window.SHL = (function () {
   // ================= 探查：每個地點固定幾樣發現，依序找到 =================
   function exploreInfo(id) { id = id || S.loc; return { found: S.found[id] || 0, total: (D.EXPLORE[id] || []).length }; }
   function extraPoints(id) { return (D.EXPLORE[id] || []).slice(0, S.found[id] || 0).filter((e) => e.kind === 'point').map((e) => e.point); }
-  function wildPoints(id) { return D.WILDS[id].points.concat(extraPoints(id)); }
+  // DEV-CRAFT：加上只在特定季節、天候、時段才有的採集點（SPEC-CRAFT 2.3）；可採次數存在當日的 nodeState
+  function wildPoints(id) {
+    const base = D.WILDS[id].points.concat(extraPoints(id)), sp = S ? spawnPoints(id) : [];
+    if (sp.length) { const ns = nodeState(id); sp.forEach((p) => { if (ns.pts[p.id] === undefined) ns.pts[p.id] = p.max; }); }
+    return base.concat(sp);
+  }
   function localBeast(id) {
     if (D.DUNGEONS[id]) return D.DUNGEONS[id].floors[0][0];
     const W = D.WILDS[id]; const t = W && W.points.filter((x) => x.kind === 'track' && D.ENEMIES[x.enemy].beast);
@@ -2003,162 +2085,182 @@ window.SHL = (function () {
     commit();
   }
 
-  // ================= 製藥（SPEC-CAMP 第 2 節：藥爐＋投料合成） =================
+  // ================= 製藥（SPEC-CAMP 第 2 節的藥爐；DEV-CRAFT 起改由 js/craft.js 的合成引擎算） =================
   // 存檔欄位（缺欄位的舊存檔讀檔時以預設補，不升 SCHEMA）：
-  //   S.recipes   已會的藥方 id（開局＝RECIPES 裡 start 的 4 個；烹食不在這裡，一律會）
-  //   S.furnace   { slots: [ {k, n} | null ×3 ] }：投料只是「預定」，東西仍在行囊裡，煉下去才扣
-  //   S.wardUntil 祛瘴丸藥力到這個時刻（分鐘）為止
+  //   S.recipes   已會的藥方 id（開局＝凡方 4 張；資料在 SHL_CRAFT_DATA.SKILLS.yao.recipes）
+  //   S.furnace   { slots: [ {k, q?, n} | null ×5 ], lead, method }：投料只是「預定」，東西仍在行囊裡，煉下去才扣
+  //   S.crafts    { yao: { know 發現的性, made 做過的成品, learned 悟出的圖譜, broken 炸壞的爐, blasts, tastes, n } }
+  //   S.wardUntil 祛瘴丸（與化毒的藥）藥力到這個時刻（分鐘）為止
+  //   S.medfx     藥的持續效果 [{ k: maxhp／rest／calm／regenH／regenR, v, left?, until? }]
+  const YAO = 'yao';
   function campFields(st) {
-    if (!Array.isArray(st.recipes)) st.recipes = D.RECIPES.filter((r) => r.start).map((r) => r.id);
-    if (!st.furnace || !Array.isArray(st.furnace.slots)) st.furnace = { slots: [] };
-    while (st.furnace.slots.length < D.CAMP.SLOTS) st.furnace.slots.push(null);
     if (typeof st.wardUntil !== 'number') st.wardUntil = 0;
+    if (!Array.isArray(st.medfx)) st.medfx = [];
+    const keep = S; S = st; CR.skills().forEach((sk) => CR.fields(sk)); S = keep;
   }
-  const CN_NUM = ['零', '一', '兩', '三', '四', '五', '六'];
-  function medRecipes() { return D.RECIPES.filter((r) => r.kind === 'med'); }
-  // 已會的方子：已學的藥方＋烹食（烹食不必學）
-  function knownRecipes() { return D.RECIPES.filter((r) => r.kind === 'cook' || S.recipes.includes(r.id)); }
-  // 能放進藥爐的「藥材」：藥草類（ITEM_CLASS herb）＋任何藥方用得到的材料（例：驅寒湯的生肉）
-  function isHerb(k) { return !!k && k !== 'eq' && !!D.ITEMS[k] && (D.ITEM_CLASS[k] === 'herb' || medRecipes().some((r) => r.mats[k])); }
+  // 引擎的 host 介面：引擎只透過這裡碰遊戲狀態（js/craft.js 不直接用 SHL）
+  let crForce = null; // 測試用：強制合成的擲骰（_debug.craftForce）；不存檔
+  CR.bind({
+    S: () => S, rnd, log, emit, commit, passTime, gainProf, profLv, perk, fx: (o) => fx(o),
+    count: countItem, countMat, removeMat, remove: removeItem, addItem, day: () => dayOf(S.t),
+    crnd: (tag, i) => { const r = CR.rec(YAO); return wrnd('craft:' + tag, r.n, i + 17 * (S.stats.crafts || 0)); },
+    force: () => crForce,
+    hurt: (n, cause) => { S.hp -= n; if (S.hp <= 0) { S.stats.cause = cause; checkDeath(cause); } },
+    corrupt: (n) => addCorrupt(n),
+    pay: (n) => pay(n),
+    shopShut: () => shopShut(),
+    open: () => { if (S.overlay !== 'furnace') S.overlay = 'furnace'; },
+    freeLead: (kind) => kind === 'water' && hasWater(),
+    facts: () => { const B = bld(); return { scene: S.scene, bld: B && B.place === S.loc ? B : null, bid: S.townTab, open: !!(B && isOpen(S.townTab)), fire: !!S.fire }; },
+    mats: (sk) => { const out = []; S.pack.forEach((it) => { if (it && it.k !== 'eq' && !it.m && CR.isMat(sk, it.k)) { const q = it.q || 'white'; const o = out.find((x) => x.k === it.k && x.q === q); if (o) o.n += it.n; else out.push({ k: it.k, q, n: it.n }); } }); return out; },
+  });
+  // 水（3.3）：城鎮設施一律有；野外看地點的 water 欄（沒標的當作沒有），或身上帶水囊
+  function hasWater() {
+    if (S.scene === 'town') return true;
+    const W = D.WILDS[S.loc];
+    return !!(W && W.water) || countItem('waterskin') > 0;
+  }
+  // 舊介面（DEV-CAMP）全部轉給引擎；行為照 SPEC-CRAFT
+  function stoveInfo() { const st = CR.station(YAO); return { ok: st.ok, src: st.src, name: st.src === 'pack' ? st.sname : st.name, sname: st.sname || st.name, why: st.why, slots: st.slots, cap: st.cap, grade: st.grade, broken: !!st.broken }; }
+  function furnaceInfo() { const f = CR.info(YAO); f.stove = stoveInfo(); return f; }
+  function furnaceAdd(k, n, slot, q) { return CR.add(YAO, k, n, slot, q); }
+  function furnaceTake(i) { return CR.take(YAO, i); }
+  function furnaceClear() { return CR.clear(YAO); }
+  function furnaceFill(rid) { return CR.fill(YAO, rid); }
+  function furnaceBrew() { return CR.brew(YAO); }
+  function furnaceLead(id) { return CR.setLead(YAO, id); }
+  function furnaceMethod(id) { return CR.setMethod(YAO, id); }
+  function furnaceTaste(k, q) { return CR.taste(YAO, k, q); }
+  function furnaceRepair(key) { return CR.repair(YAO, key); }
+  function openFurnace() { const st = stoveInfo(); if (!st.ok) { log(st.why + '。', 'bad'); return emit(); } S.overlay = 'furnace'; emit(); }
+  function medRecipes() { return CR.K(YAO).recipes; }
+  // 已會的方子：烹食（一律會）＋已學的藥方（藥方標 kind: 'med'，給舊介面）
+  function knownRecipes() { return D.RECIPES.filter((r) => r.kind === 'cook').concat(medRecipes().filter((r) => S.recipes.includes(r.id)).map((r) => Object.assign({ kind: 'med' }, r))); }
+  function isHerb(k) { return CR.isMat(YAO, k); }
   function herbsInPack() {
-    const ks = [];
-    S.pack.forEach((it) => { if (it && it.k !== 'eq' && isHerb(it.k) && !ks.includes(it.k)) ks.push(it.k); });
-    return ks.map((k) => ({ k, n: countItem(k), used: furnaceCount(k) }));
+    const out = [], sl = CR.sess(YAO).slots;
+    S.pack.forEach((it) => { if (it && it.k !== 'eq' && !it.m && isHerb(it.k)) { const q = it.q || 'white'; const o = out.find((x) => x.k === it.k && x.q === q); if (o) o.n += it.n; else out.push({ k: it.k, q, n: it.n }); } });
+    out.forEach((x) => { x.used = sl.reduce((a, y) => a + (y && y.k === x.k && (y.q || 'white') === x.q ? y.n : 0), 0); });
+    return out;
   }
-  // 這裡有沒有藥爐可用（2.1）：設施藥爐（營業中）或行腳藥爐（野外＋燒著的營火）
-  function stoveInfo() {
-    const C = D.CAMP, X = D.CAMP_STR;
-    if (S.scene === 'town') {
-      const B = bld();
-      if (B && B.place === S.loc && C.STOVE_BLD.includes(B.type)) {
-        const open = isOpen(S.townTab);
-        return { ok: open, src: 'bld', name: B.name, why: open ? '' : X.stoveShut };
-      }
-      return { ok: false, src: null, why: X.needStove };
-    }
-    if (S.scene === 'wild') {
-      if (countItem('stove') < 1) return { ok: false, src: null, why: X.needStove };
-      if (!S.fire) return { ok: false, src: 'pack', name: D.ITEMS.stove.name, why: X.needFire };
-      return { ok: true, src: 'pack', name: D.ITEMS.stove.name, why: '' };
-    }
-    // 假設：城鎮街上、地城、地圖都不能用行腳藥爐（規格只寫野外配營火）
-    return { ok: false, src: null, why: X.needStove };
-  }
-  function furnaceCount(k) { return S.furnace.slots.reduce((a, x) => a + (x && x.k === k ? x.n : 0), 0); }
-  function furnaceTotal() { return S.furnace.slots.reduce((a, x) => a + (x ? x.n : 0), 0); }
-  // 行囊裡的東西變少（賣掉、用掉）時，把投料夾回行囊實有的數量
-  function furnaceSync() {
-    S.furnace.slots.forEach((x, i) => { if (!x) return; const have = countItem(x.k); if (have <= 0) S.furnace.slots[i] = null; else if (x.n > have) x.n = have; });
-  }
-  // 放進投料格（2.2）：同一種藥材疊在同一格；三格合計最多 6 件
-  function furnaceAdd(k, n, slot) {
-    if (S.dead || S.combat) return false;
-    n = n === undefined ? 1 : n;
-    if (!isHerb(k)) { log((k && D.ITEMS[k] ? D.ITEMS[k].name : '這樣東西') + '不是藥材，不能放進藥爐。', 'bad'); emit(); return false; }
-    furnaceSync();
-    const sl = S.furnace.slots, C = D.CAMP;
-    let i = sl.findIndex((x) => x && x.k === k);
-    if (i < 0) i = slot !== undefined && slot >= 0 && slot < C.SLOTS && !sl[slot] ? slot : sl.findIndex((x) => !x);
-    if (i < 0) { log('三個投料格都滿了。', 'bad'); emit(); return false; }
-    const room = Math.min(C.MAX_IN - furnaceTotal(), countItem(k) - furnaceCount(k));
-    const m = Math.min(n, room);
-    if (m <= 0) { log(furnaceTotal() >= C.MAX_IN ? '藥爐最多放 ' + C.MAX_IN + ' 件。' : '行囊裡的' + D.ITEMS[k].name + '都放進去了。', 'bad'); emit(); return false; }
-    if (sl[i]) sl[i].n += m; else sl[i] = { k, n: m };
-    commit(); return true;
-  }
-  // 點投料格：拿回一件
-  function furnaceTake(i) { const x = S.furnace.slots[i]; if (!x) return; x.n -= 1; if (x.n <= 0) S.furnace.slots[i] = null; commit(); }
-  function furnaceClear() { S.furnace.slots = S.furnace.slots.map(() => null); commit(); }
-  function recipeLack(R) { return Object.keys(R.mats).filter((k) => countItem(k) < R.mats[k]).map((k) => D.ITEMS[k].name + ' ' + countItem(k) + '/' + R.mats[k]); }
-  // 點已會的方子：自動填料（材料不夠的不填，2.2 第 5 條）
-  function furnaceFill(rid) {
-    const R = D.RECIPES.find((r) => r.id === rid);
-    if (!R || R.kind !== 'med' || !S.recipes.includes(rid)) return false;
-    const lack = recipeLack(R);
-    if (lack.length) { log('材料不足：' + lack.join('、'), 'bad'); emit(); return false; }
-    S.furnace.slots = S.furnace.slots.map(() => null);
-    Object.keys(R.mats).forEach((k, i) => { S.furnace.slots[i] = { k, n: R.mats[k] }; });
-    commit(); return true;
-  }
-  // 投料（多重集合）對方子：完全相同才算對上；只回報「已會的」方子，沒學的不洩漏
-  function furnaceMatch() {
-    const inp = {};
-    S.furnace.slots.forEach((x) => { if (x) inp[x.k] = (inp[x.k] || 0) + x.n; });
-    const ks = Object.keys(inp);
-    if (!ks.length) return { empty: true, inp, R: null, known: false };
-    const R = medRecipes().find((r) => { const m = Object.keys(r.mats); return m.length === ks.length && m.every((k) => inp[k] === r.mats[k]); }) || null;
-    return { empty: false, inp, R, known: !!R && S.recipes.includes(R.id) };
-  }
-  // 給介面：藥爐狀態、投料、成品預覽（只有已會的方子才預覽成品，2.2 第 3、4 條）
-  function furnaceInfo() {
-    furnaceSync();
-    const m = furnaceMatch();
-    return { stove: stoveInfo(), slots: S.furnace.slots.map((x) => (x ? { k: x.k, n: x.n } : null)), total: furnaceTotal(), max: D.CAMP.MAX_IN,
-      mode: m.empty ? 'empty' : m.known ? 'brew' : 'trial', recipe: m.known ? m.R : null };
-  }
-  function furnaceBrew() {
-    if (S.dead || S.combat) return;
-    const st = stoveInfo();
-    if (!st.ok) { if (st.src === 'bld' && shopShut()) return; log(st.why + '。', 'bad'); return emit(); }
-    furnaceSync();
-    const m = furnaceMatch();
-    if (m.empty) { log('藥爐裡還沒放藥材。', 'bad'); return emit(); }
-    return m.known ? brew(m.R) : trial(m);
-  }
-  // 煉（2.2 第 6 條）：1 小時得 1 份；煉藥 25 省料、50 雙產照舊。
-  // 假設：多材料方子的「省一份材料」省在第一個件數 >1 的材料（單一材料的舊方子與現況完全相同；亂數消耗順序也不變）
-  function brew(R) {
-    const ks = Object.keys(R.mats);
-    const sv = ks.find((k) => R.mats[k] > 1);
-    const saved = perk('yao', 25) && !!sv && rnd() < 0.3;
-    const dbl = perk('yao', 50) && rnd() < 0.25;
-    ks.forEach((k) => removeItem(k, R.mats[k] - (saved && k === sv ? 1 : 0)));
-    passTime(R.h, { fat: 1 });
-    if (S.dead) return commit();
-    addItem({ k: R.out, n: dbl ? 2 : 1 });
-    gainProf('yao', 6); S.stats.crafts++;
-    log('製成' + R.name + (dbl ? ' ×2' : '') + (saved ? '（省下 1 份材料）' : ''), 'good');
-    // 剩下的材料還夠再煉一爐就留著投料，不夠就清空
-    if (S.furnace.slots.some((x) => x && countItem(x.k) < x.n)) S.furnace.slots = S.furnace.slots.map(() => null);
-    commit();
-  }
-  // 試方（2.4）：1 小時、投料全耗；正好是沒學的方子 → 50% ＋ 煉藥 ×1% 學會並得 1 份，失敗得藥渣；
-  // 不是任何方子 → 藥渣，提示「有幾味是對的」（對照還沒學的方子裡共用材料種類最多的那個；全學會了就對照全部藥方）。
-  // 假設（規格只寫「成功給得多」）：試方成功給煉藥熟練 6（與煉一爐相同），沒成給 3
-  function trial(m) {
-    const ks = Object.keys(m.inp), X = D.CAMP_STR;
-    ks.forEach((k) => removeItem(k, m.inp[k]));
-    S.furnace.slots = S.furnace.slots.map(() => null);
-    passTime(1, { fat: 1 });
-    if (S.dead) return commit();
-    if (m.R) {
-      const p = Math.min(1, D.CAMP.TRIAL.base + profLv('yao') * D.CAMP.TRIAL.perLv);
-      if (rnd() < p) {
-        S.recipes.push(m.R.id); addItem({ k: m.R.out, n: 1 }); gainProf('yao', 6); S.stats.crafts++;
-        log('試方成功！學會「' + m.R.name + '」，煉成 1 份。', 'good');
-      } else { addItem({ k: 'dregs', n: 1 }); gainProf('yao', 3); log('試方沒成，只剩一撮藥渣。' + X.trialFail, 'bad'); }
-    } else {
-      addItem({ k: 'dregs', n: 1 }); gainProf('yao', 3);
-      const pool = medRecipes().filter((r) => !S.recipes.includes(r.id));
-      const best = Math.max(0, ...(pool.length ? pool : medRecipes()).map((r) => ks.filter((k) => r.mats[k]).length));
-      log('試方沒成，只剩一撮藥渣。' + (best ? X.trialHint.replace('{n}', CN_NUM[best] || best) : X.trialNone), 'bad');
-    }
-    commit();
-  }
+  function recipeLack(R) { return CR.lack(YAO, R); }
   function canCraftHere(R) {
     if (R.kind === 'cook') return S.scene === 'wild' && !!S.fire;
     return stoveInfo().ok && S.recipes.includes(R.id);
   }
   // 舊介面：craft(rid)。藥方＝點方子自動填料再煉；烹食＝只要營火（SPEC-CAMP 4.4，現況不變）
   function craft(rid) {
-    const R = D.RECIPES.find((r) => r.id === rid);
-    if (!R || S.dead) return;
-    if (R.kind === 'cook') return cook(R);
+    const C = D.RECIPES.find((r) => r.id === rid && r.kind === 'cook');
+    if (S.dead) return;
+    if (C) return cook(C);
+    const R = CR.recipe(YAO, rid);
+    if (!R) return;
     if (!S.recipes.includes(rid)) { log('還不會「' + R.name + '」這個方子。', 'bad'); return emit(); }
     const st = stoveInfo();
-    if (!st.ok) { if (st.src === 'bld' && shopShut()) return; log(st.why + '。', 'bad'); return emit(); }
+    if (!st.ok) { if (st.src === 'bld' && !st.broken && shopShut()) return; log(st.why + '。', 'bad'); return emit(); }
     if (!furnaceFill(rid)) return;
     furnaceBrew();
+  }
+
+  // ---------- 成品的效果（useItem、戰鬥行動列共用） ----------
+  // 舊物品（沒有 m）照 ITEMS 的 use；油＝塗刃
+  function useOf(it) {
+    const I = D.ITEMS[it.k];
+    if (it.m) {
+      const T = CR.K(it.m.sk), F = T.forms[it.m.form] || {};
+      return { use: it.m.use || {}, hit: it.m.hit || {}, mode: it.m.mode, aff: it.m.aff || [], uq: it.m.uq, combat: !!F.combat, AN: T.affixN, sk: it.m.sk };
+    }
+    const u = I.use || {};
+    return { use: u, hit: u.oil ? { poison: 0.5, poisonTurns: 3 } : {}, mode: u.oil ? 'coat' : 'drink', aff: [], uq: null, combat: !!(u.hp || u.fat || u.oil || u.cure || u.unbleed), AN: CR.K(YAO).affixN, sk: null };
+  }
+  // 戰鬥中能不能用、要不要停用（給行動列）
+  function combatUsable(it) {
+    if (!it || it.k === 'eq' || D.ITEMS[it.k].type !== 'use') return false;
+    const U = useOf(it), u = U.use;
+    if (!U.combat || u.sleep || u.hp < 0) return false;
+    if (U.mode === 'coat' || U.mode === 'throw') return true;
+    return !!(u.hp || u.fat || u.cure || u.unbleed || u.cold || u.ward);
+  }
+  function combatDisabled(it) {
+    const c = S.combat, U = useOf(it), u = U.use;
+    return !!((U.mode === 'coat' && c.oil) || (u.cure && !u.ward && Object.keys(u).every((k) => k === 'cure') && !c.poison));
+  }
+  // 藥效打在敵人身上（塗刃命中、撒出去）：毒、失衡、昏睡（昏睡＝失衡多回合）
+  function medHit(e, h, sure) {
+    if (!h || e.hp <= 0) return;
+    if (h.poison && (sure || rnd() < h.poison)) { e.poison = Math.max(e.poison, h.poisonTurns || 3); log(e.name + '中毒了。', 'good'); fx({ t: 'e_text', i: e.idx, text: '中毒' }); }
+    if (h.stag && (sure || rnd() < h.stag)) { e.stag = Math.max(e.stag, h.stagTurns || 1); e.charged = false; log(e.name + '腿一軟，失去平衡。', 'good'); fx({ t: 'e_text', i: e.idx, text: '失衡' }); }
+    if (h.sleep && (sure || rnd() < h.sleep)) { e.stag = Math.max(e.stag, h.sleepTurns || 2); e.charged = false; log(e.name + '昏昏沉沉。', 'good'); fx({ t: 'e_text', i: e.idx, text: '昏睡' }); }
+  }
+  // 塗刃命中時：舊淬毒油（c.oil === true）照舊 50% 中毒 3 回合；合成的油照藥效，無味的第一下必定發作，通靈每下必定發作
+  function oilHit(e) {
+    const c = S.combat;
+    if (c.oil === true) { if (rnd() < 0.5) { e.poison = 3; log(e.name + '中毒了。', 'good'); fx({ t: 'e_text', i: e.idx, text: '中毒' }); } return; }
+    const sure = c.oil.sure || (c.oil.first && !c.oil.used);
+    c.oil.used = true;
+    medHit(e, c.oil, sure);
+  }
+  // 藥的持續效果
+  function medBuff(k, v, left, mins) { S.medfx = (S.medfx || []).filter((x) => x.k !== k || k === 'regenH' || k === 'regenR'); S.medfx.push(mins ? { k, v, until: S.t + mins } : { k, v, left }); }
+  function medBuffSum(k) { return ((S && S.medfx) || []).filter((x) => x.k === k && (x.until === undefined || x.until > S.t) && (x.left === undefined || x.left > 0)).reduce((a, x) => a + x.v, 0); }
+  // 綿長：每回合（戰鬥）回一次
+  function medTickCombat() {
+    (S.medfx || []).forEach((x) => { if (x.k === 'regenR' && x.left > 0 && S.hp > 0) { S.hp = Math.min(maxHp(), S.hp + x.v); x.left--; log('藥力化開，生命 +' + x.v, 'good'); fx({ t: 'p_heal', d: x.v, php: S.hp }); } });
+    S.medfx = (S.medfx || []).filter((x) => x.left === undefined || x.left > 0);
+  }
+  // 每個時間切片：綿長（平時每小時回一次；戰鬥裡沒用完的也在戰後照小時發完）、到期的清掉
+  TM.on('time.slice', (e) => {
+    if (!S || !S.medfx || !S.medfx.length) return;
+    S.medfx.forEach((x) => { if ((x.k === 'regenH' || x.k === 'regenR') && x.left > 0 && e.t1 - e.t0 >= 30) { S.hp = Math.min(maxHp(), S.hp + x.v); x.left--; } });
+    S.medfx = S.medfx.filter((x) => (x.left === undefined || x.left > 0) && (x.until === undefined || x.until > S.t));
+  });
+  // 安神：藥力內疲累累積變少（Time.mod fatMult；見回報：規格寫「睡眠回復加成」，切片結算沒有睡眠的接口，先做成這樣）
+  TM.mod('fatMult', () => { const v = medBuffSum('rest'); return v ? Math.max(1 - CD.USE.restCap, 1 - v / 100) : 1; });
+  // 湯劑會壞（10 題 6 ★）：過了到期日的湯，在換日時變成藥渣
+  TM.on('time.newDay', (e) => {
+    if (!S) return;
+    let n = 0;
+    const rot = (arr) => arr.forEach((it, i) => { if (it && it.x && it.x < e.day) { n += it.n; arr[i] = { k: 'dregs', n: it.n }; } });
+    rot(S.pack); if (S.ground && S.ground.items) rot(S.ground.items);
+    if (n) log(n + ' 份湯藥放壞了，只剩藥渣。', 'bad');
+  });
+
+  // ---------- 採集：條件採集點與材料品級（SPEC-CRAFT 2.2、2.3） ----------
+  function rainedYesterday() { return FORCE_WX ? FORCE_WX === 'rain' : TM.weatherBase(S.seed, TM.wdayOf(S.t) - 1) === 'rain'; }
+  // 天候加深的接口：window.SHL_TIME.wxSince(kind, t) 回傳距離上次該天象結束過了幾天（沒發生過＝Infinity）；沒有這個函式就當作沒發生過
+  function wxSince(kind) { const f = window.SHL_TIME && window.SHL_TIME.wxSince; try { return typeof f === 'function' ? f(kind, S.t) : Infinity; } catch (e) { return Infinity; } }
+  function spawnOn(sp) {
+    const w = sp.when || {}, day = dayOf(S.t);
+    if (w.season && !w.season.includes(seasonOf(S.t))) return false;
+    if (w.phase && !w.phase.includes(phaseOf(S.t))) return false;
+    if (w.wx && !w.wx.includes(weatherAt(S.t))) return false;
+    if (w.rainYesterday && !rainedYesterday()) return false;
+    if (w.chance !== undefined && !(wrnd('spawn:' + sp.id, day, 0) < w.chance)) return false;
+    if (w.after && !(wxSince(w.after.kind) <= w.after.days) && !(w.orChance !== undefined && wrnd('spawn:' + sp.id, day, 1) < w.orChance)) return false;
+    return true;
+  }
+  function spawnPoints(id) {
+    const all = CD.SPAWNS.filter((sp) => sp.at.includes(id)), pos = CD.SPAWN_POS[id] || [];
+    const wx = weatherAt(S.t);
+    return all.map((sp, i) => ({ sp, i })).filter((x) => pos[x.i] && spawnOn(x.sp)).map(({ sp, i }) => ({ id: sp.id, kind: 'herb', item: sp.item, max: (sp.wxMax && sp.wxMax[wx]) || sp.max, x: pos[i][0], y: pos[i][1], label: D.ITEMS[sp.item].name, one: true, spawn: true }));
+  }
+  // 採到的品級：材料的基本品級往上擲（世界擲骰，不吃 S.rng，舊的採集亂數不變）
+  function gatherGrade(k, salt) {
+    const G = CD.GATHER_GRADE, base = D.ITEMS[k].grade || 'white';
+    const pBlue = (G.blue + profLv('cai') * G.perLv) * (rainedYesterday() ? G.rainMul : 1);
+    let pRare = G.rare;
+    const sp = G.special[k]; if (sp && wxSince(sp.after) <= sp.days) pRare = sp.rare;
+    const u = wrnd('grade:' + k, dayOf(S.t), (S.stats.gathers || 0) * 31 + (salt || 0));
+    if (base === 'white') return u < pRare ? 'rare' : u < pRare + pBlue ? 'blue' : 'white';
+    if (base === 'blue') return u < pBlue / G.highDiv ? 'rare' : 'blue';
+    return base;
+  }
+  function gradeItem(k, n, salt) { const q = gatherGrade(k, salt); return q === 'white' ? { k, n } : { k, n, q }; }
+  // 剝皮時低機率（獸膽）
+  function skinDrops() {
+    const out = [];
+    CD.SKIN_DROPS.forEach((d, j) => { if (wrnd('skin:' + d.item, dayOf(S.t), (S.stats.kills || 0) * 7 + j) < d.p) out.push(gradeItem(d.item, 1, j)); });
+    return out;
   }
   function cook(R) {
     if (!(S.scene === 'wild' && S.fire)) { log('需要先生起營火。', 'bad'); return emit(); }
@@ -2189,13 +2291,15 @@ window.SHL = (function () {
     passTime(hours, { fat });
     if (S.dead) return commit();
     ns.pts[p.id] -= 1;
-    let n = herb ? ri(1, 2) : 1;
+    let n = herb ? (p.one ? 1 : ri(1, 2)) : 1; // DEV-CRAFT：條件採集點一次採 1 份
     const notes = [];
     if (herb && perk('cai', 50) && rnd() < 0.4) { n *= 2; notes.push('雙份'); }
     if (!herb && perk('kuang', 50) && rnd() < 0.35) { n += 1; notes.push('多挖一塊'); }
     if (rnd() < (attrVal('ling') - 10) * 0.02) { n += 1; notes.push('靈覺'); }
     if (rnd() < affixSum('gather') / 100) n += 1;
-    let lost = addItem({ k: p.item, n });
+    const got = herb ? gradeItem(p.item, n) : { k: p.item, n }; // DEV-CRAFT 2.2：藥材有品級（不同品級分開堆疊）
+    if (got.q) notes.push(D.RARITY[got.q].name);
+    let lost = addItem(got);
     if (herb && perk('cai', 25) && rnd() < 0.25) { lost += addItem({ k: 'vine_du', n: 1 }); notes.push('辨出毒藤 ×1'); }
     gainProf(sk, herb ? 6 : 7, D.ITEMS[p.item].dl); S.stats.gathers++;
     log((herb ? '採得' : '挖得') + D.ITEMS[p.item].name + ' ×' + n + (notes.length ? '（' + notes.join('、') + '）' : '') + (lost ? '，行囊滿，' + lost + ' 份落在地面' : ''));
@@ -2428,12 +2532,14 @@ window.SHL = (function () {
       A.push({ id: k, kind: 'skill', name: K.name, ic: K.ic, g: K.g, cd, cost: K.cost, disabled: cd > 0, desc: K.desc + '（疲累 +' + K.cost + '、冷卻 ' + K.cd + '）' });
     });
     A.push({ id: 'defend', kind: 'defend', name: '防禦', ic: hasShield() ? eqBase(S.equip.off).ic : 'a_defend', g: '防', desc: hasShield() ? '舉盾：本回合受傷大減，不會流血、中毒。' : '架開：本回合受傷減半以上，不會流血、中毒。' });
+    // DEV-CRAFT：同一種東西的不同品級、詞綴、到期日分開列（行動 id＝item:<skey>）
     const seen = {};
     S.pack.forEach((it) => {
-      if (!it || it.k === 'eq' || seen[it.k]) return; const I = D.ITEMS[it.k];
-      if (I.type !== 'use' || !(I.use.hp || I.use.fat || I.use.oil || I.use.cure || I.use.unbleed)) return;
-      seen[it.k] = 1;
-      A.push({ id: 'item:' + it.k, kind: 'item', item: it.k, name: I.name, ic: I.ic || it.k, g: I.g, n: countItem(it.k), disabled: !!((I.use.oil && c.oil) || (I.use.cure && !I.use.ward && !c.poison)), desc: I.desc });
+      if (!it || it.k === 'eq') return; const key = skey(it);
+      if (seen[key] || !combatUsable(it)) return;
+      seen[key] = 1; const I = D.ITEMS[it.k];
+      const n = S.pack.reduce((a, x) => a + (x && skey(x) === key ? x.n : 0), 0);
+      A.push({ id: 'item:' + key, kind: 'item', item: it.k, key, name: itemName(it), ic: itemIcon(it), g: itemGlyph(it), n, disabled: combatDisabled(it), desc: it.m ? CR.fxLines(it.m.sk, it.m).concat((it.m.aff || []).map((a) => CR.K(it.m.sk).affixes[a].name)).join('、') : I.desc });
     });
     A.push({ id: 'wait', kind: 'wait', name: '待機', ic: 'a_wait', g: '等', desc: '調勻呼吸，疲累 −4。' });
     return A;
@@ -2461,7 +2567,7 @@ window.SHL = (function () {
     if (hasUnique('crit_heavy') && e.intent && e.intent.k === 'heavy' && !e.hitOnce) { crit = true; log('鎮淵古刃：重擊破綻！', 'good'); }
     if (crit) d *= 1.6;
     e.hitOnce = true;
-    if (!(o.noArmor || e.brk > 0 || (wt === 'fu' && perk('fu', 25)))) d -= e.armor / 2;
+    if (!(o.noArmor || e.brk > 0 || (wt === 'fu' && perk('fu', 25)))) d -= (e.armor / 2) * (c.oil && c.oil.pierce ? CR.K('yao').affixN.pierce : 1); // DEV-CRAFT 透骨
     if (e.guard && !o.pierce) d *= 0.5;
     d = Math.max(1, Math.round(d));
     e.hp -= d;
@@ -2469,7 +2575,7 @@ window.SHL = (function () {
     gainProf(wt, 3, lv);
     fx({ t: 'p_hit', i: e.idx, d, crit, hp: Math.max(0, e.hp), kind: wt });
     if (e.hp > 0 && wt === 'dao' && perk('dao', 25) && rnd() < 0.2) { e.bleed = 3; log(e.name + '被劃開一道口子，開始流血。', 'good'); fx({ t: 'e_text', i: e.idx, text: '流血' }); }
-    if (e.hp > 0 && c.oil && rnd() < 0.5) { e.poison = 3; log(e.name + '中毒了。', 'good'); fx({ t: 'e_text', i: e.idx, text: '中毒' }); }
+    if (e.hp > 0 && c.oil) oilHit(e); // DEV-CAMP 淬毒油照舊；DEV-CRAFT 合成的油照藥效
     if (e.hp <= 0) { gainProf(wt, 4, lv); killEnemy(e); }
     return d;
   }
@@ -2558,7 +2664,7 @@ window.SHL = (function () {
     if (!c.enemies[c.target] || c.enemies[c.target].hp <= 0) c.target = alive[0].idx;
     if (kind === 'do') {
       const a = combatActions().find((x) => x.id === arg); if (!a || a.disabled) return;
-      kind = a.kind; arg = a.kind === 'item' ? S.pack.findIndex((x) => x && x.k === a.item) : a.id;
+      kind = a.kind; arg = a.kind === 'item' ? S.pack.findIndex((x) => x && skey(x) === a.key) : a.id;
     }
     if (kind === 'potion') { const i = S.pack.findIndex((x) => x && x.k === 'pot_hp'); if (i < 0) { log('身上沒有金創藥水。', 'bad'); return emit(); } arg = i; kind = 'item'; }
     let T = null;
@@ -2566,7 +2672,9 @@ window.SHL = (function () {
     if (kind === 'skill') { arg = arg || 'beng'; const K = D.SKILLS[arg]; if (!K || !K.active || !S.skills.includes(arg) || (c.cds[arg] || 0) > 0) return; }
     if (kind === 'item') {
       const it = S.pack[arg]; if (!it || it.k === 'eq' || D.ITEMS[it.k].type !== 'use') return;
-      const u = D.ITEMS[it.k].use; if ((u.oil && c.oil) || (u.cure && !u.ward && !c.poison)) { useItem(arg, true); return emit(); }
+      if (combatDisabled(it)) { useItem(arg, true); return emit(); }
+      // DEV-CRAFT 速效：戰鬥中使用不耗這一手
+      if (useOf(it).aff.includes('suxiao')) { FX = []; if (useItem(arg, true)) log('（速效：不耗這一手）', 'good'); return commit(); }
     }
     FX = [];
     if (kind === 'retreat') {
@@ -2623,6 +2731,7 @@ window.SHL = (function () {
       if (d) { e.hp -= d; fx({ t: 'e_dot', i: e.idx, d, hp: Math.max(0, e.hp) }); if (e.hp <= 0) killEnemy(e); }
     });
     if (S.skills.includes('xi') && S.hp > 0) S.hp = Math.min(maxHp(), S.hp + 2);
+    medTickCombat(); // DEV-CRAFT 綿長
     Object.keys(c.cds).forEach((k) => { if (c.cds[k] > 0) c.cds[k]--; });
     if (c.stun > 0) c.stun--;
     if (checkDeath()) return commit();
@@ -2655,6 +2764,7 @@ window.SHL = (function () {
         if (fine) gains.push({ k: 'hide_fine', n: fine });
         if (mt) gains.push({ k: 'meat', n: mt });
         if (E.extra) gains.push({ k: E.extra, n: 1 });
+        if (sk || fine) skinDrops().forEach((g) => gains.push(g)); // DEV-CRAFT 2.3：剝皮時低機率得獸膽（世界擲骰，不吃 S.rng）
         if (perk('bo', 75) && (E.rare || rnd() < 0.15)) gains.push({ k: 'beast_core', n: 1 });
         if (sk || fine || mt || E.extra) gainProf('bo', 6, E.lv);
       }
@@ -2772,7 +2882,10 @@ window.SHL = (function () {
 
   // ================= 更新通知 =================
   function commit() { save(); emit(); }
-  function emit() { listeners.forEach((f) => f(S)); }
+  function emit() {
+    if (S && S.overlay === 'furnace' && !CR.station(YAO).ok) S.overlay = null; // DEV-CRAFT：離開有藥爐的地方，藥爐面板跟著關
+    listeners.forEach((f) => f(S));
+  }
   function on(f) { listeners.push(f); }
   function restart(seed, origin) { wipeSave(); newGame(seed === undefined ? (Date.now() & 0xffffffff) : seed, origin); }
   function init(opts) {
@@ -2803,11 +2916,13 @@ window.SHL = (function () {
     craft, canCraftHere, gather, gatherFat, camp, nodeState, dungeonDelve,
     // DEV-CAMP（SPEC-CAMP）
     stoveInfo, furnaceInfo, furnaceAdd, furnaceTake, furnaceClear, furnaceFill, furnaceBrew, knownRecipes, recipeLack, herbsInPack, isHerb,
+    // DEV-CRAFT（SPEC-CRAFT）
+    furnaceLead, furnaceMethod, furnaceTaste, furnaceRepair, openFurnace, useOf, skey, gradeOf, countMat, hasWater, spawnPoints, medBuffSum, Craft: CR,
     lightFire, addWood, campSleep, gatherWood, fireInfo, lightInfo, sleepInfo, burnHours,
     combatAction, combatActions, combatOrder, takeFx, toggleRetreat, toggleDrop, retreatChance, selWt, setTarget, playerSpeed, lootDone,
     eventChoose, eventDone, setOverlay, setProfTab, setJournalTab, sysCamp,
     _debug: { passTime, sleepFoodCost, addItem, die, startCombat, newEq, gainProf, addRumor, worldTick, lootEq, addRep, addCodex, addCorrupt,
-      townTick, newDay, wrnd, tradeTax, HOOKS, setNoise: (on) => { NOISE = !!on; }, rnd,
+      townTick, newDay, wrnd, tradeTax, HOOKS, craftForce: (f) => { crForce = f || null; }, gatherGrade, skinDrops, rainedYesterday, setNoise: (on) => { NOISE = !!on; }, rnd,
       regionTick, banditKilled, tideDelta, tideTarget, truthW, liveTruth, genQuests, killEnemy, victory,
       forceWeather: (wx) => { FORCE_WX = wx || null; }, coldRate, exposureOf,
       // 測試用：在副本上連續結算多段（不取整、不改 S），驗「一次結算＝分段結算」（AC 6）

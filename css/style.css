@@ -881,3 +881,51 @@ h4 { margin-top: 0; }
 .nostove { position: absolute; left: 8px; top: 30px; width: 600px; }
 .nostove b { display: block; font-size: 14px; color: var(--gold); }
 .nostove span { display: block; font-size: 12px; color: var(--ink-2); margin-top: 4px; }
+
+/* ===== DEV-CRAFT 合成面板（藥爐浮層；js/craft.js panel()）＋藥典 ===== */
+.overlay h2 .h2sub { margin-left: 10px; font-family: inherit; font-size: 12px; font-weight: 400; color: var(--ink-3); }
+.cwrap { position: relative; width: 676px; height: 560px; }
+.cpan { position: absolute; left: 0; top: 0; width: 676px; height: 560px; }
+.cpan .cttl { position: absolute; font-size: 11px; color: var(--ink-3); white-space: nowrap; }
+.cpan .cell { position: absolute; font-size: 12px; }
+.cpan .cell.empty { color: #4a4338; }
+.cpan .cell.fused .px { opacity: .35; }
+.cpan .cell.clead { border-color: var(--jade); }
+.cpan .cell.clead.empty { border-color: var(--line-soft); }
+.cpan .cell .cw { font-family: var(--serif); font-size: 18px; color: #8fb0bc; }
+.cpan .carr { position: absolute; font-weight: 700; color: var(--ink-3); }
+.cpan .fout.q { color: var(--gold); font-size: 18px; border-style: dashed; border-color: var(--gold); }
+.cpan .btn { position: absolute; padding: 0; }
+.cpan .cchip { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 11px; font-size: 12px; }
+.cpan .cchip span { font-size: 10px; color: var(--ink-3); }
+.cpan .cchip.on { border-color: var(--jade); background: #1a2a22; color: var(--jade); font-weight: 700; }
+.cpan .cchip.off { border-style: dashed; color: var(--ink-3); }
+.cpan .cprev { position: absolute; border: 1px solid var(--line-soft); background: #15130f; padding: 6px 10px; box-sizing: border-box; font-size: 12px; line-height: 19px; color: var(--ink-2); }
+.cpan .cprev > div { white-space: nowrap; overflow: hidden; }
+.cpan .cprev .fline { color: var(--ink-2); }
+.cpan .cprev .fline.jade { color: var(--jade); }
+.cpan .cprev .fline.gold { color: var(--gold); }
+.cpan .cprev .sub { font-size: 11px; }
+.cpan .ctaste { font-size: 10px; line-height: 14px; }
+.cpan .frec { position: absolute; border: 1px solid var(--line); background: var(--cell); display: block; padding: 2px 6px; cursor: pointer; white-space: nowrap; overflow: hidden; font-size: 11px; line-height: 15px; box-sizing: border-box; }
+.cpan .frec:hover { border-color: var(--gold); background: var(--cell-2); }
+.cpan .frec.on { border-color: var(--jade); }
+.cpan .frec.dim { border-style: dashed; border-color: var(--line-soft); color: var(--ink-3); }
+.cpan .frec b { display: block; font-size: 11px; }
+.cpan .frec span { display: inline-block; max-width: 206px; overflow: hidden; color: var(--ink-2); font-size: 10px; vertical-align: top; }
+.cpan .frec em { display: none; }
+.cpan .frec.dim span { color: var(--red); }
+.rg { font-style: normal; font-size: 10px; font-weight: 400; margin-left: 6px; padding: 0 3px; border: 1px solid var(--line); color: var(--ink-3); }
+.rg-liang { border-color: var(--r-blue); color: var(--r-blue); }
+.rg-mi { border-color: var(--r-rare); color: var(--r-rare); }
+.rg-gu { border-color: var(--r-legend); color: var(--r-legend); }
+.rg-learn { border-color: var(--jade); color: var(--jade); }
+.dexg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; margin-bottom: 8px; }
+.dexm, .dexr { display: flex; align-items: center; gap: 6px; font-size: 12px; min-height: 24px; border-bottom: 1px solid #221f1a; }
+.dexm b, .dexr b { font-weight: 700; white-space: nowrap; }
+.dexm span, .dexr span { color: var(--ink-2); font-size: 11px; }
+.dexr { display: block; padding: 2px 0; }
+.dexr span { display: block; }
+.dexr.unk b { color: var(--ink-3); }
+.g-blue { color: var(--r-blue); } .g-rare { color: var(--r-rare); } .g-legend { color: var(--r-legend); }
+#tip .tip-aff.jade { color: var(--jade); } #tip .tip-aff.red { color: var(--red); } #tip .tip-aff.gold { color: var(--gold); } #tip .tip-aff.sub { color: var(--ink-3); }

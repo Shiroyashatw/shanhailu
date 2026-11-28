@@ -110,15 +110,17 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
   const data = await page.evaluate(() => {
     const D = window.SHL_DATA;
     return {
-      med: D.RECIPES.filter((r) => r.kind === 'med').map((r) => [r.id, r.out, JSON.stringify(r.mats), !!r.start]),
+      // DEV-CRAFT 改寫：藥方改成條件式圖譜，搬到 SHL_CRAFT_DATA.SKILLS.yao.recipes（SPEC-CRAFT 4.1）
+      med: window.SHL_CRAFT_DATA.SKILLS.yao.recipes.filter((r) => ['r_hp', 'r_ft', 'r_oil', 'r_anti', 'r_zx', 'r_zhang', 'r_hc', 'r_qh'].includes(r.id)).map((r) => [r.id, r.out, !!(r.src && r.src.start)]),
+      cook: D.RECIPES.map((r) => r.id + ':' + r.kind),
       wood: Object.fromEntries(Object.keys(D.WILDS).map((k) => [k, D.WILDS[k].wood])),
       items: ['stove', 'wood', 'tinder', 'dregs', 'pot_zx', 'pill_zhang', 'dan_hc', 'soup_qh'].map((k) => [k, D.ITEMS[k] && D.ITEMS[k].name, D.ITEMS[k] && D.ITEMS[k].wt, D.ITEMS[k] && D.ITEMS[k].stack]),
       icons: ['stove', 'wood', 'tinder', 'dregs', 'pot_zx', 'pill_zhang', 'dan_hc', 'soup_qh'].filter((k) => !(window.SHL_ICONS && window.SHL_ICONS.has(k))),
     };
   });
-  const expMed = [['r_hp', 'pot_hp', '{"herb_zx":2}', true], ['r_ft', 'pot_ft', '{"leaf_qx":2}', true], ['r_oil', 'poison_oil', '{"vine_du":2}', true], ['r_anti', 'antidote', '{"leech_gland":1}', true],
-    ['r_zx', 'pot_zx', '{"herb_zx":2,"leech_gland":1}', false], ['r_zhang', 'pill_zhang', '{"vine_du":1,"leaf_qx":2}', false], ['r_hc', 'dan_hc', '{"blood_moss":2,"herb_zx":3}', false], ['r_qh', 'soup_qh', '{"leaf_qx":2,"meat":1}', false]];
-  check('2.3：藥方改成多材料格式；既有 4 個內容不變且開局已會，新增 4 個要學', JSON.stringify(data.med) === JSON.stringify(expMed), data.med);
+  const expMed = [['r_hp', 'pot_hp', true], ['r_ft', 'pot_ft', true], ['r_oil', 'poison_oil', true], ['r_anti', 'antidote', true],
+    ['r_zx', 'pot_zx', false], ['r_zhang', 'pill_zhang', false], ['r_qh', 'soup_qh', false], ['r_hc', 'dan_hc', false]];
+  check('2.3（DEV-CRAFT 改寫）：藥方成為圖譜；既有 4 個開局已會、成品物品不變，DEV-CAMP 新增 4 個要學；D.RECIPES 只剩烹食', JSON.stringify(data.med) === JSON.stringify(expMed) && data.cook.join() === 'r_ra:cook', data);
   check('3：每個野外地點都有 wood 欄（林地多、礦坑沼地少）', JSON.stringify(data.wood) === JSON.stringify({ qingwu: '多', chishi: '少', kugu: '多', fuzhao: '少', chakou: '多' }), data.wood);
   check('2.1／3／4.1：行腳藥爐 重 5 不可堆疊、柴 重 1 堆 10、火折子 重 0 堆 5、藥渣 重 0', JSON.stringify(data.items.slice(0, 4).map((x) => x.slice(2))) === JSON.stringify([[5, 1], [1, 10], [0, 5], [0, 10]]), data.items);
   check('新物品 8 樣都有像素圖示', data.icons.length === 0, data.icons);
@@ -174,20 +176,22 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
     return { mode: f.mode, rid: f.recipe && f.recipe.id, total: f.total, dan: G.countItem('dan_hc') - a.dan, herb: G.countItem('herb_zx') - a.herb, moss: G.countItem('blood_moss') - a.moss }; });
   check('[AC 4] 多材料方子（已學的回春丹：血苔 ×2＋止血草 ×3）：預覽對上、煉完血苔 −2、止血草 −3、回春丹 +1', ac4c.mode === 'brew' && ac4c.rid === 'r_hc' && ac4c.total === 5 && ac4c.dan === 1 && ac4c.herb === -3 && ac4c.moss === -2, ac4c);
   const cap = await run(() => { const G = window.SHL, S = G.state; S.loc = 'huiyao'; G.enterHere(); G.setTab('hy_apoth'); G._debug.addItem({ k: 'herb_zx', n: 9 }); G._debug.addItem({ k: 'leaf_qx', n: 3 }); G._debug.addItem({ k: 'vine_du', n: 3 }); G._debug.addItem({ k: 'meat', n: 1 });
-    G.furnaceAdd('herb_zx', 9); const a = G.furnaceInfo().total; G.furnaceAdd('leaf_qx'); const b = G.furnaceInfo().slots.filter(Boolean).length; G.furnaceClear(); G.furnaceAdd('herb_zx'); G.furnaceAdd('leaf_qx'); G.furnaceAdd('vine_du'); const four = G.furnaceAdd('meat'); G.furnaceAdd('ore_fe');
-    return { a, b, four, slots: G.furnaceInfo().slots.filter(Boolean).length, ore: S.log.slice(-1)[0].text }; });
-  check('2.2：三格合計最多 6 件；同種疊同一格；第 4 種放不進去；礦石不是藥材', cap.a === 6 && cap.b === 1 && cap.four === false && cap.slots === 3 && /不是藥材/.test(cap.ore), cap);
+    G._debug.addItem({ k: 'yam', n: 1 });
+    G.furnaceAdd('herb_zx', 9); const a = G.furnaceInfo().total; G.furnaceAdd('leaf_qx'); const b = G.furnaceInfo().slots.filter(Boolean).length; G.furnaceClear(); G.furnaceAdd('herb_zx'); G.furnaceAdd('leaf_qx'); G.furnaceAdd('vine_du'); const four = G.furnaceAdd('meat'); const five = G.furnaceAdd('yam'); G.furnaceAdd('ore_fe');
+    return { a, b, four, five, slots: G.furnaceInfo().slots.filter(Boolean).length, ore: S.log.slice(-1)[0].text }; });
+  check('2.2（DEV-CRAFT 改寫：藥鋪的藥爐是良品 4 格、合計 8 件）：同種疊同一格；第 5 種放不進去；礦石不是材料', cap.a === 8 && cap.b === 1 && cap.four === true && cap.five === false && cap.slots === 4 && /不是煉藥的材料/.test(cap.ore), cap);
 
   // ===== [AC 5] 點已會的方子自動填料；材料不夠的反灰寫缺什麼 =====
   await ui(() => { const G = window.SHL, S = G.state; S.loc = 'huiyao'; G.enterHere(); G.setTab('hy_apoth'); G._debug.addItem({ k: 'leaf_qx', n: 3 }); G._debug.addItem({ k: 'vine_du', n: 1 }); });
   await page.click('[data-testid=frec-r_ft]');
   const ac5 = await page.evaluate(() => { const G = window.SHL; const f = G.furnaceInfo(); const oil = document.querySelector('[data-testid=frec-r_oil]');
     return { slots: f.slots, mode: f.mode, rid: f.recipe && f.recipe.id, oilDim: oil.classList.contains('dim'), oilTxt: oil.textContent, oilTitle: oil.title }; });
-  check('[AC 5] 點「提神湯藥」：投料格自動填清心葉 ×2，成品預覽對上', JSON.stringify(ac5.slots) === JSON.stringify([{ k: 'leaf_qx', n: 2 }, null, null]) && ac5.mode === 'brew' && ac5.rid === 'r_ft', ac5);
+  check('[AC 5] 點「提神湯藥」：投料格自動填清心葉 ×2（DEV-CRAFT：藥鋪 4 格），成品預覽對上', JSON.stringify(ac5.slots) === JSON.stringify([{ k: 'leaf_qx', n: 2 }, null, null, null]) && ac5.mode === 'brew' && ac5.rid === 'r_ft', ac5);
   check('[AC 5] 材料不夠的方子（淬毒油，毒藤 1/2）反灰並寫缺什麼', ac5.oilDim && /缺毒藤/.test(ac5.oilTxt) && /毒藤 1\/2/.test(ac5.oilTitle), ac5);
   await page.click('[data-testid=frec-r_oil]');
-  check('[AC 5] 點材料不夠的方子不會填料', JSON.stringify((await page.evaluate(() => window.SHL.furnaceInfo().slots))) === JSON.stringify([{ k: 'leaf_qx', n: 2 }, null, null]));
-  // 也能從面板下方的藥材點一下放進去、點投料格拿回一件、拖拉行囊格進投料格
+  check('[AC 5] 點材料不夠的方子不會填料', JSON.stringify((await page.evaluate(() => window.SHL.furnaceInfo().slots))) === JSON.stringify([{ k: 'leaf_qx', n: 2 }, null, null, null]));
+  // 也能從藥爐浮層的材料清單點一下放進去、點投料格拿回一件、拖拉行囊格進投料格（DEV-CRAFT：材料清單在「打開藥爐」的浮層）
+  await page.click('[data-testid=btn-open-furnace]');
   await page.click('[data-testid=btn-fclear]');
   await page.click('[data-testid=fherb-vine_du]');
   await page.click('[data-testid=fherb-leaf_qx]');
@@ -195,41 +199,30 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
   const clk = await page.evaluate(() => window.SHL.furnaceInfo());
   await page.click('[data-testid=fslot-1]');
   const take = await page.evaluate(() => window.SHL.furnaceInfo().slots);
-  check('2.2：點藥材放一件（毒藤 1＋清心葉 2）；點投料格拿回一件', JSON.stringify(clk.slots) === JSON.stringify([{ k: 'vine_du', n: 1 }, { k: 'leaf_qx', n: 2 }, null]) && clk.mode === 'trial' && JSON.stringify(take) === JSON.stringify([{ k: 'vine_du', n: 1 }, { k: 'leaf_qx', n: 1 }, null]), { clk, take });
+  check('2.2：點藥材放一件（毒藤 1＋清心葉 2）；點投料格拿回一件（DEV-CRAFT：條件式圖譜，多一味毒藤照樣是提神湯藥）', JSON.stringify(clk.slots) === JSON.stringify([{ k: 'vine_du', n: 1 }, { k: 'leaf_qx', n: 2 }, null, null]) && clk.mode === 'brew' && clk.recipe.id === 'r_ft' && JSON.stringify(take) === JSON.stringify([{ k: 'vine_du', n: 1 }, { k: 'leaf_qx', n: 1 }, null, null]), { clk: clk.slots, take });
   await page.click('[data-testid=btn-fclear]');
   const pk = await page.evaluate(() => window.SHL.state.pack.findIndex((x) => x && x.k === 'leaf_qx'));
   await page.dragAndDrop('[data-testid=pack-' + pk + ']', '[data-testid=fslot-2]');
-  check('2.2：把行囊格拖進投料格（清心葉 3 件全放進第 3 格）', JSON.stringify(await page.evaluate(() => window.SHL.furnaceInfo().slots)) === JSON.stringify([null, null, { k: 'leaf_qx', n: 3 }]));
+  check('2.2：把行囊格拖進投料格（清心葉 3 件全放進第 3 格）', JSON.stringify(await page.evaluate(() => window.SHL.furnaceInfo().slots)) === JSON.stringify([null, null, { k: 'leaf_qx', n: 3 }, null]));
 
-  // ===== [AC 6] 試方 =====
-  // 試方畫面（野外：行腳藥爐＋營火），投料＝止血草 ×2＋蛭腺 ×1（正好是還沒學的止血散）
-  await ui(() => { const G = window.SHL, S = G.state; S.loc = 'qingwu'; G.enterHere(); ['stove', 'tinder'].forEach((k) => G._debug.addItem({ k, n: 1 })); G._debug.addItem({ k: 'wood', n: 6 }); G._debug.addItem({ k: 'herb_zx', n: 2 }); G._debug.addItem({ k: 'leech_gland', n: 1 }); G._debug.addItem({ k: 'meat', n: 1 }); G.lightFire(); G.furnaceAdd('herb_zx', 2); G.furnaceAdd('leech_gland'); });
+  // ===== [AC 6] 試方（DEV-CRAFT 改寫：SPEC-CRAFT 蓋過 SPEC-CAMP 2.4——對不上方子不再得藥渣，改成藥性合成；正好滿足沒學的圖譜＝當場悟出） =====
+  // 自由配畫面（野外：行腳藥爐＋營火），投料＝止血草 ×1＋毒藤 ×1（已知性：止血 2、毒 2，沒有一種達到 3 點）
+  await ui(() => { const G = window.SHL, S = G.state; S.loc = 'qingwu'; G.enterHere(); ['stove', 'tinder'].forEach((k) => G._debug.addItem({ k, n: 1 })); G._debug.addItem({ k: 'wood', n: 6 }); G._debug.addItem({ k: 'herb_zx', n: 2 }); G._debug.addItem({ k: 'vine_du', n: 1 }); G._debug.addItem({ k: 'meat', n: 1 }); G.lightFire(); G.furnaceAdd('herb_zx', 1); G.furnaceAdd('vine_du'); });
   const ac6v = await page.evaluate(() => ({ mode: window.SHL.furnaceInfo().mode, recipe: window.SHL.furnaceInfo().recipe, prev: document.querySelector('[data-testid=fpreview]').textContent, btn: document.querySelector('[data-testid=btn-brew]').textContent, out: document.querySelector('[data-testid=fout]').textContent }));
-  check('2.2 第 4 條：對不上已會的方子 → 成品格「？」、寫「不知道會煉出什麼」、按鈕變「試方」（不洩漏是哪個方子）', ac6v.mode === 'trial' && ac6v.recipe === null && /^不知道會煉出什麼/.test(ac6v.prev) && ac6v.btn === '試方' && ac6v.out === '？', ac6v);
+  check('2.2 第 4 條（DEV-CRAFT 改寫）：對不上已會的方子 → 成品格「？」、寫「自由配：無名…」、按鈕照樣「煉」（不洩漏是哪個方子）', ac6v.mode === 'free' && ac6v.recipe === null && /^自由配/.test(ac6v.prev) && ac6v.btn === '煉' && ac6v.out === '？', ac6v);
   await shot(page, 'devcamp-03-furnace-trial-wild.png');
-  // 機率：同一組投料、yao 0 與 yao 30 各試 300 次（每次重給材料、亂數狀態各異）
-  const ac6p = await run(() => {
-    const G = window.SHL, S = G.state; S.loc = 'huiyao'; G.enterHere(); G.setTab('hy_apoth');
-    const go = (lv, n) => { let ok = 0; for (let i = 0; i < n; i++) { S.t = (40 - 1) * 1440 + 12 * 60; S.food = 90; S.fat = 10; S.hp = G.maxHp(); S.prof.yao.lv = lv; S.recipes = S.recipes.filter((x) => x !== 'r_zx'); S.rng = (i * 2654435761 + lv * 97) >>> 0; G._debug.addItem({ k: 'herb_zx', n: 2 }); G._debug.addItem({ k: 'leech_gland', n: 1 }); G.furnaceClear(); G.furnaceAdd('herb_zx', 2); G.furnaceAdd('leech_gland'); G.furnaceBrew(); if (S.recipes.includes('r_zx')) ok++; S.pack = S.pack.map((x) => (x && ['pot_zx', 'dregs'].includes(x.k) ? null : x)); } return ok / n; };
-    return { p0: go(0, 300), p30: go(30, 300), p50: go(50, 60) };
-  });
-  check('[AC 6] 正好投中沒學的方子：成功率＝50% ＋ 煉藥 ×1%（實測 yao 0 ≈ 0.5、yao 30 ≈ 0.8、yao 50 ＝ 1）', Math.abs(ac6p.p0 - 0.5) < 0.08 && Math.abs(ac6p.p30 - 0.8) < 0.07 && ac6p.p50 === 1, ac6p);
   const ac6 = await run(() => {
-    const G = window.SHL, S = G.state; S.loc = 'huiyao'; G.enterHere(); G.setTab('hy_apoth');
-    const one = (rng, lv, mats) => { S.t = (40 - 1) * 1440 + 12 * 60; S.food = 90; S.fat = 10; S.prof.yao.lv = lv; S.recipes = S.recipes.filter((x) => x !== 'r_zx'); S.rng = rng; mats.forEach(([k, n]) => G._debug.addItem({ k, n })); G.furnaceClear(); mats.forEach(([k, n]) => G.furnaceAdd(k, n));
-      const a = { zx: G.countItem('pot_zx'), dregs: G.countItem('dregs'), t: S.t, left: mats.map(([k]) => G.countItem(k)) }; G.furnaceBrew();
-      const r = { learned: S.recipes.includes('r_zx'), zx: G.countItem('pot_zx') - a.zx, dregs: G.countItem('dregs') - a.dregs, dt: S.t - a.t, matsLeft: mats.map(([k]) => G.countItem(k)), log: S.log.slice(-1)[0].text, slots: G.furnaceInfo().total };
-      S.pack = S.pack.map((x) => (x && ['pot_zx', 'dregs'].includes(x.k) ? null : x)); mats.forEach(([k]) => { S.pack = S.pack.map((x) => (x && x.k === k ? null : x)); }); return r; };
-    // 找一個第一個亂數 < 0.5 的亂數狀態（成功）與 ≥ 0.5 的（失敗）
-    const firstR = (rng) => { const o = S.rng; S.rng = rng; const v = G._debug.rnd(); S.rng = o; return v; };
-    let okR = null, badR = null; for (let r = 1; r < 400 && (okR === null || badR === null); r++) { const v = firstR(r); if (v < 0.5 && okR === null) okR = r; if (v >= 0.5 && badR === null) badR = r; }
-    const zx = [['herb_zx', 2], ['leech_gland', 1]];
-    return { win: one(okR, 0, zx), lose: one(badR, 0, zx), two: one(1, 0, [['herb_zx', 1], ['leech_gland', 2]]), oneW: one(1, 0, [['herb_zx', 1], ['vine_du', 1]]) };
+    const G = window.SHL, S = G.state; S.loc = 'huiyao'; G.enterHere(); G.setTab('hy_apoth'); G._debug.craftForce({ all: 0.99 });
+    const one = (mats, lead) => { S.t = (40 - 1) * 1440 + 12 * 60; S.food = 90; S.fat = 10; mats.forEach(([k, n]) => G._debug.addItem({ k, n })); G._debug.addItem({ k: 'salt', n: 1 }); G.furnaceClear(); mats.forEach(([k, n]) => G.furnaceAdd(k, n)); G.furnaceLead(lead);
+      const a = { zx: G.countItem('pot_zx'), dregs: G.countItem('dregs'), tang: G.countItem('yao_tang'), t: S.t };
+      G.furnaceBrew();
+      const r = { learned: S.recipes.includes('r_zx'), zx: G.countItem('pot_zx') - a.zx, dregs: G.countItem('dregs') - a.dregs, tang: G.countItem('yao_tang') - a.tang, dt: S.t - a.t, matsLeft: mats.map(([k]) => G.countItem(k)), log: S.log.slice(-6).map((l) => l.text).join('｜') };
+      S.pack = S.pack.map((x) => (x && ['pot_zx', 'dregs', 'yao_tang', 'salt'].includes(x.k) ? null : x)); mats.forEach(([k]) => { S.pack = S.pack.map((x) => (x && x.k === k ? null : x)); }); return r; };
+    const out = { mix: one([['herb_zx', 1], ['vine_du', 1]], 'water'), win: one([['herb_zx', 2], ['leech_gland', 1]], 'salt') };
+    G._debug.craftForce(null); return out;
   });
-  check('[AC 6] 試方成功：學會止血散、得 1 份、材料全耗、花 1 小時', ac6.win.learned && ac6.win.zx === 1 && ac6.win.dregs === 0 && ac6.win.dt === 60 && ac6.win.matsLeft.every((n) => n === 0) && /學會「止血散」/.test(ac6.win.log), ac6.win);
-  check('[AC 6] 試方失敗：沒學會、得藥渣、日誌「方向是對的，火候不對」', !ac6.lose.learned && ac6.lose.zx === 0 && ac6.lose.dregs === 1 && /方向是對的，火候不對/.test(ac6.lose.log) && ac6.lose.matsLeft.every((n) => n === 0), ac6.lose);
-  check('[AC 6] 投錯（止血草 1＋蛭腺 2）：得藥渣、提示「有兩味是對的」、材料全耗、投料格清空', !ac6.two.learned && ac6.two.dregs === 1 && /有兩味是對的/.test(ac6.two.log) && ac6.two.matsLeft.every((n) => n === 0) && ac6.two.slots === 0 && ac6.two.dt === 60, ac6.two);
-  check('[AC 6] 投錯（止血草 1＋毒藤 1）：提示「有一味是對的」（不說是哪幾味）', ac6.oneW.dregs === 1 && /有一味是對的。$/.test(ac6.oneW.log) && !/止血草|毒藤/.test(ac6.oneW.log.replace(/^.*藥渣。/, '')), ac6.oneW);
+  check('[AC 6]（DEV-CRAFT 改寫）亂配也做得出東西：止血草 1＋毒藤 1＋水 → 一碗「雜湯」（不是藥渣），材料全耗、花 1 小時', ac6.mix.tang === 1 && ac6.mix.dregs === 0 && /製成雜湯/.test(ac6.mix.log) && ac6.mix.dt === 60 && ac6.mix.matsLeft.every((n) => n === 0), ac6.mix);
+  check('[AC 6]（DEV-CRAFT 改寫）正好滿足沒學的圖譜（止血草 2＋蛭腺 1＋鹽）：當場悟出止血散、得 1 份、日誌「你悟出了一張方子」', ac6.win.learned && ac6.win.zx === 1 && ac6.win.dregs === 0 && /你悟出了一張方子：「止血散」/.test(ac6.win.log) && ac6.win.dt === 60, ac6.win);
   const dregs = await run(() => { const G = window.SHL, S = G.state; S.loc = 'huiyao'; G.enterHere(); G.setTab('hy_market'); G._debug.addItem({ k: 'dregs', n: 1 }); return { price: G.sellPrice({ k: 'dregs', n: 1 }), wt: window.SHL_DATA.ITEMS.dregs.wt }; });
   check('2.4：藥渣重量 0、賣不了錢', dregs.price === 0 && dregs.wt === 0, dregs);
 
@@ -340,7 +333,7 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
   await page.waitForSelector('[data-testid=wild]');
   const ac13 = await page.evaluate(() => { const G = window.SHL, S = G.state; const r = { scene: S.scene, fire: S.fire, left: S.fireUntil - S.t, recipes: S.recipes.slice(), slots: S.furnace.slots.length, ward: S.wardUntil, label: document.querySelector('[data-testid=fire-left]').textContent };
     G._debug.passTime(2.5, { food: 0, fat: 0 }); r.after = S.fire; G._debug.passTime(1, { food: 0, fat: 0 }); r.out = !S.fire && S.log.some((l) => l.text === '營火熄了。'); return r; });
-  check('[AC 13] 缺 recipes／furnace／wardUntil 的舊存檔讀得進來（開局 4 方、3 個空投料格、藥力 0）', ac13.scene === 'wild' && JSON.stringify(ac13.recipes) === JSON.stringify(['r_hp', 'r_ft', 'r_oil', 'r_anti']) && ac13.slots === 3 && ac13.ward === 0, ac13);
+  check('[AC 13] 缺 recipes／furnace／wardUntil 的舊存檔讀得進來（開局 4 方、空投料格（DEV-CRAFT：存 5 格，依藥爐品級用前 3–5 格）、藥力 0）', ac13.scene === 'wild' && JSON.stringify(ac13.recipes) === JSON.stringify(['r_hp', 'r_ft', 'r_oil', 'r_anti']) && ac13.slots === 5 && ac13.ward === 0, ac13);
   check('[AC 13] 舊檔裡燒著的營火（剩 3 小時）照剩餘時間繼續燒：2.5 小時後還在、3 小時到就熄', ac13.fire && ac13.left === 180 && ac13.label === '營火・還能燒 3 小時' && ac13.after && ac13.out, ac13);
   await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0');
   await page.waitForSelector('[data-testid=town]');
