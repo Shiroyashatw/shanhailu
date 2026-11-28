@@ -1,12 +1,10 @@
 /* 山海錄 v0.3 — 世界地圖與新增場景背景（須於 js/scenes.js 之後載入；本檔自足，不相依其內部）。
  * 作法同 scenes.js：載入時以程式繪成低解析度像素畫（整數矩形填色、種子亂數、色階網點，無漸層、無外部圖檔），
  * 轉成 data URL 後注入一張 <style id="shl-scenes-map">：.sc-<id>{background-image:…}，以 2× pixelated 顯示。
- *   map_region    398×280  區域行旅圖「西山東麓・灰窯原」
- *   map_continent 340×270  山海大陸全圖
  *   wild_fuzhao / wild_chakou  398×202  荒野背景
  *   dg_liekou / dg_guzhong     398×250  戰鬥背景
- * 並擴充 window.SHL_SCENES：保留既有全部屬性，has()/list()/size() 涵蓋新舊場景，
- * 另加 regions（大陸全圖的標籤錨點與「此處」金框，顯示像素 680×540）。 */
+ * 並擴充 window.SHL_SCENES：保留既有全部屬性，has()/list()/size() 涵蓋新舊場景。
+ * （區域圖與大陸圖已移到 js/scenes_world.js 的三層世界地圖。） */
 (function () {
 'use strict';
 if (typeof document === 'undefined') return;          // 非瀏覽器環境直接略過
@@ -237,336 +235,8 @@ function crack(pts, cols) {                      // 折線（裂隙），cols=[�
   }
 }
 
-/* ================= 區域行旅圖：西山東麓・灰窯原 ================= */
-function mapRegion() {
-  var r = rng(1101), x, y, i, k, b, n, t;
-  var PL = 0, GR = 1, RG = 2, AS = 3, FO = 4, MA = 5, WA = 6, RR = 7, DE = 8, SC = 9, SK = 10, PT = 11, RA = 12, BU = 13, BG = 14, PS = 15;
-  var PAL = pals([
-    ['#15130e', '#191610', '#1d1a13'],   // 荒原
-    ['#141910', '#181e12', '#1c2415'],   // 草原
-    ['#0f1113', '#131619', '#181b1f'],   // 山體
-    ['#181716', '#1e1d1c', '#262523'],   // 窯灰
-    ['#0b1410', '#0e1914', '#111f19'],   // 林地
-    ['#0a100b', '#0e160e', '#121c12'],   // 沼澤
-    ['#06090c', '#080d12', '#0b1218'],   // 水
-    ['#1e110e', '#271410', '#311913'],   // 赤石
-    ['#1a1814', '#201d18', '#26231d'],   // 枯骨地
-    ['#18160f', '#1d1a12', '#232015'],   // 灌叢丘陵
-    ['#040405', '#040405', '#060607'],   // 沉淵
-    ['#24211b', '#2a2720', '#312d25'],   // 臺地
-    ['#191312', '#201716', '#281b19'],   // 霧緣焦土
-    ['#191918', '#1f1f1e', '#272726'],   // 亂葬崗
-    ['#1c1a14', '#211e17', '#27231b'],   // 裸地
-    ['#1b1914', '#201e17', '#26231b']    // 關道
-  ]);
-  var foot = [[0, 56], [60, 53], [120, 47], [200, 45], [226, 47], [254, 46], [290, 37], [397, 35]];
-  var B = new Uint8Array(W * H); M = new Uint8Array(W * H);
-  /*@r0*//* 地貌遮罩（後塗者蓋前） */
-  mLn([[59, 165], [104, 134], [150, 102], [196, 76], [240, 52]], 12, GR);
-  mE(150, 102, 34, 17, GR); mE(198, 86, 26, 13, GR); mE(66, 116, 26, 20, GR); mE(120, 76, 30, 12, GR); mE(330, 82, 40, 10, GR);
-  mE(159, 176, 30, 17, SC); mE(186, 191, 18, 10, SC); mE(138, 190, 15, 8, SC); mE(386, 158, 20, 44, SC); mE(182, 122, 12, 7, SC);
-  mE(59, 165, 32, 21, AS); mE(80, 180, 17, 10, AS); mE(44, 149, 16, 10, AS);
-  mE(107, 121, 13, 9, BG);
-  mE(252, 150, 44, 29, FO); mE(226, 139, 22, 16, FO); mE(283, 160, 23, 19, FO); mE(256, 174, 30, 11, FO); mE(272, 128, 26, 12, FO);
-  mE(345, 114, 32, 19, BU); mE(321, 122, 13, 9, BU); mE(367, 104, 16, 10, BU);
-  mE(305, 200, 34, 19, DE); mE(279, 212, 18, 10, DE); mE(333, 189, 18, 12, DE);
-  mE(203, 240, 36, 19, RR); mE(236, 254, 22, 11, RR); mE(184, 226, 15, 9, RR); mE(208, 263, 30, 10, RR);
-  mE(107, 235, 44, 23, MA); mE(80, 224, 26, 15, MA); mE(126, 250, 26, 14, MA); mE(64, 247, 22, 14, MA); mE(38, 229, 22, 16, MA);
-  var pools = [[88, 231, 7, 3], [125, 228, 8, 3], [100, 251, 9, 3], [133, 246, 6, 2], [70, 242, 6, 3], [111, 219, 5, 2], [60, 258, 7, 2], [140, 232, 4, 2], [92, 216, 4, 2]];
-  for (i = 0; i < pools.length; i++) mE(pools[i][0], pools[i][1], pools[i][2], pools[i][3], WA);
-  mE(150, 256, 10, 6, GR);
-  mE(310, 252, 27, 14, RA); mE(386, 252, 60, 54, RA);
-  for (x = 0; x < W; x++) { t = lerpP(foot, x); for (y = 0; y < t; y++) M[y * W + x] = RG; }
-  mLn([[36, 34], [26, 62], [24, 84], [31, 106], [22, 130], [27, 158], [38, 186], [55, 203], [72, 216], [86, 226]], 1.7, WA);
-  mE(34, 228, 14, 10, SK);
-  mE(345, 50, 27, 11, PT); mE(329, 53, 15, 8, PT); mE(362, 47, 17, 9, PT);
-  /*@r1*//* 上色：雜訊扭曲取樣 → 三階色帶 → 赤霧染色 */
-  var MC = rgb('#5e1611');
-  for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
-    var n1 = fbm(x + 300, y, 22), n2 = fbm(x, y + 500, 22), hq = hsh(x, y);
-    var wx = min(W - 1, max(0, x + rd((n1 - 0.5) * 16 + (fbm(x + 77, y + 140, 6) - 0.5) * 9 + (hq - 0.5) * 1.5))), wy = min(H - 1, max(0, y + rd((n2 - 0.5) * 13 + (fbm(x + 190, y + 33, 6) - 0.5) * 8 + (hsh(y, x) - 0.5) * 1.5)));
-    b = M[wy * W + wx];
-    if (y < 58 && b !== PT && abs(x - 240 - sin(y / 7) * 1.5) < 5.5 + (y > 40 ? (y - 40) * 0.35 : 0) + (hq - 0.5)) b = PS;
-    B[y * W + x] = b;
-    n = fbm(x, y, 15); var p = PAL[b][min(2, max(0, fl(n * 3.6 - 0.3 + (bay(x, y) - 0.5) * 0.28)))], q = (y * W + x) * 4;
-    var f = ((x - 268) / 130 + (y - 168) / 112 - 0.88) * 1.9 + (n1 - 0.5) * 0.7, lv = f <= 0 ? 0 : min(5, fl(f * 5 + bay(x, y) * 0.95)), a = lv * 0.135;
-    D[q] = p[0] + (MC[0] - p[0]) * a; D[q + 1] = p[1] + (MC[1] - p[1]) * a; D[q + 2] = p[2] + (MC[2] - p[2]) * a;
-  }
-  function at(px, py) { px = rd(px); py = rd(py); return (px < 0 || py < 0 || px >= W || py >= H) ? -1 : B[py * W + px]; }
-  /*@r2*//* 墨線：水岸、臺地崖、沉淵緣 */
-  for (y = 1; y < H - 1; y++) for (x = 1; x < W - 1; x++) {
-    b = B[y * W + x]; var up = B[(y - 1) * W + x], lf = B[y * W + x - 1];
-    if (b === WA && up !== WA && up !== SK) P(x, y, '#030405');
-    else if (b !== WA && b !== SK && up === WA) P(x, y, '#1c221c', 0.7);
-    else if (b === WA && hsh(x >> 1, y) > 0.9) P(x, y, '#16222a');
-    if (b === PT && up !== PT) P(x, y, '#3d382e');
-    if (b === PT && lf !== PT) P(x, y, '#38342a');
-    if (b !== PT && up === PT) { R(x, y, 1, 3, '#0d0c0a'); if (x % 3 === 0) R(x, y + 3, 1, 2, '#0d0c0a', 0.7); }
-    if (b !== PT && lf === PT) R(x, y, 2, 1, '#100f0c');
-    if (b === SK && (up !== SK || lf !== SK)) P(x, y, '#000000');
-    if (b !== SK && (up === SK || lf === SK)) P(x, y, '#1a211a');
-  }
-  /*@r3*//* 山脊：由遠而近疊山形 */
-  var MP = ['#0c0e10', '#1b1f23', '#272c31', '#363d42'], MPb = ['#0b0c0e', '#13161a', '#1a1e22', '#20252a'], MPd = ['#0b0c0e', '#0f1113', '#121416', '#14171a'];
-  function nearPass(px, hw) { return at(px - hw, 30) === PS || at(px + hw, 30) === PS || at(px, 30) === PS || at(px - hw, 12) === PS || at(px + hw, 12) === PS; }
-  scatter(r, -4, 2, W + 4, 60, 5, function (px, py, q) {           // 嶺後遠峰與嶺前小丘
-    if (at(px, py) !== RG || nearPass(px, 4)) return;
-    var cr = lerpP(foot, px) - 17, dim = (px < 146 && py < 23) || py < 9;
-    if (py < cr - 3) { if (q < 0.62) mtn(px, py, 4 + q * 6, dim ? MPd : MPb, fl(q * 97)); }
-    else if (py > cr + 5 && q < 0.5) mtn(px, py, 3 + q * 7, MP, fl(q * 97));
-  });
-  for (x = -3; x < W + 6; x += 6 + fl(r() * 5)) {                  // 主嶺大峰
-    y = rd(lerpP(foot, x) - 13 + (r() - 0.5) * 7); var hh = 10 + r() * 7;
-    if (nearPass(x, 7)) continue;
-    peak(r, x, y, hh, MP); if (hh > 14) { P(x - 1, y - rd(hh), '#4a5257'); P(x - 1, y - rd(hh) + 1, '#4a5257'); }
-  }
-  peak(r, 227, 50, 17, MP); peak(r, 255, 49, 16, MP); mtn(221, 45, 9, MP, 1); mtn(262, 44, 9, MP, 4); mtn(229, 27, 8, MPb, 3); mtn(252, 25, 8, MPb, 6);
-  scatter(r, -4, 30, W + 4, 62, 6, function (px, py, q) {           // 山腳碎丘
-    var ft = lerpP(foot, px); if (py < ft - 7 || py > ft + 3 || q > 0.55 || nearPass(px, 5)) return;
-    var bb = at(px, py); if (bb === PT || bb === WA || bb === PS) return;
-    mtn(px, py, 3 + q * 5, MP, fl(q * 97));
-  });
-  for (i = 0; i < 26; i++) { x = fl(r() * W); y = rd(lerpP(foot, x)) + 1 + fl(r() * 4); if (at(x, y) !== PS && at(x, y) !== PT && at(x, y) !== WA) tree(x, y, ['#0a0f0d', '#111a16', '#182620', '#0a0908']); }
-  /*@r4*//* 草原：稀疏草點 */
-  for (i = 0; i < 900; i++) { x = fl(r() * W); y = fl(r() * H); b = at(x, y); if (b === GR) P(x, y, r() < 0.5 ? '#232c19' : '#11150d'); else if (b === PL) { if (r() < 0.4) P(x, y, r() < 0.5 ? '#221f16' : '#110f0b'); } else if (b === PS) P(x, y, '#2c2920'); }
-  /* 灌叢丘陵與散石 */
-  var HP = ['#100e0a', '#242015', '#3a3522'], RP = ['#0f0e0c', '#24221d', '#35322a'];
-  scatter(r, 0, 60, W, H, 9, function (px, py, q) {
-    if (at(px, py) !== SC || at(px - 4, py) !== SC) return;
-    if (q < 0.5) hillock(px, py, 3 + fl(q * 8), HP);
-    else if (q < 0.72) rock(px, py, 3 + q * 3, 2 + fl(q * 2), RP);
-    else { P(px, py, '#1c2415'); P(px + 1, py, '#141a0f'); P(px, py - 1, '#26301b'); }
-  });
-  /* 灰窯原：煤煙、渣堆、煙縷 */
-  var SLG = ['#0f0e0d', '#2a2927', '#3b3936'];
-  for (i = 0; i < 16; i++) { x = 59 + (r() - 0.5) * 62; y = 165 + (r() - 0.5) * 40; if (at(x, y) === AS) E(x, y, 2 + r() * 4, 1 + r() * 1.5, '#0c0b0a', 0.55); }
-  var sm = [[40, 152], [78, 158], [70, 181], [45, 176], [84, 172], [36, 165], [62, 148], [90, 186], [52, 185]];
-  for (i = 0; i < sm.length; i++) { mound(sm[i][0], sm[i][1], 5 + (i % 3), 2 + (i % 2), SLG); if (i % 3 === 0) P(sm[i][0], sm[i][1] - 1, RD2); }
-  var wk = [[41, 148], [79, 154], [63, 144], [85, 168]];
-  for (i = 0; i < wk.length; i++) for (k = 0; k < 9; k++) { x = wk[i][0] + k * 0.9 + sin(k * 0.9 + i) * 1.2; y = wk[i][1] - k * 1.6; R(x, y, k > 5 ? 2 : 1, 1, A3, 0.42 - k * 0.035); if (k > 6) P(x + 1, y - 1, A3, 0.12); }
-  /* 枯樹孤立（隱地） */
-  E(108, 127, 7, 2, KK, 0.45);
-  S(101, 114, ['....a...a....', '.a..a..a...a.', '..a.a.a...a..', '..a.aaa..a...', 'a..a.ba.a..a.', '.a..abaa..a..', '..aaabaaaa...', '.....ba......', '.....ba......', '.....bba.....', '....bbaa.....', '...b.ba.a....'], { a: '#4d4638', b: '#2b271f' });
-  P(118, 124, '#2e2a22'); P(97, 126, '#2e2a22'); P(113, 129, '#141210'); P(100, 120, '#141210');
-  /* 青霧藥林 */
-  var FP = ['#070d0a', '#10201a', '#1b3528', '#0a0908'], FP2 = ['#070d0a', '#132720', '#234534', '#0a0908'];
-  scatter(r, 196, 108, 312, 192, 4, function (px, py, q) {
-    if (at(px, py) !== FO) return;
-    var edge = at(px - 5, py) !== FO || at(px + 5, py) !== FO || at(px, py + 4) !== FO;
-    if (edge && q < 0.35) return;
-    tree(px, py, q > 0.82 ? FP2 : FP, q > 0.55 && !edge);
-  });
-  for (k = 0; k < 4; k++) { y = [132, 146, 159, 171][k]; for (var j = 0; j < 3; j++) { x = 204; while (x < 304) { var len = 8 + fl(r() * 26); if (at(x, y + j) === FO && at(x + len, y + j) === FO) R(x, y + j, len, 1, '#6fa58a', j === 1 ? 0.2 : 0.1); x += len + 3 + fl(r() * 14); } } }
-  /* 亂葬古窯：墳丘、殘窯 */
-  var GP = ['#111110', '#2b2a28', '#403e3a'];
-  scatter(r, 306, 92, 384, 136, 9, function (px, py, q) {
-    if (at(px, py) !== BU) return;
-    if (q < 0.6) { mound(px, py, 5 + fl(q * 5), 3, GP); if (q < 0.25) P(px, py - 4, '#55524b'); }
-    else if (q < 0.82) { R(px - 3, py - 3, 7, 4, '#2a2420'); R(px - 3, py - 3, 3, 1, '#40362e'); R(px - 1, py - 2, 3, 3, '#070605'); P(px + 3, py - 3, '#111110'); P(px + 2, py - 4, '#2a2420'); P(px - 3, py - 4, '#2a2420'); R(px - 3, py + 1, 8, 1, KK, 0.5); }
-    else { P(px, py, '#494640'); P(px, py - 1, '#494640'); P(px + 1, py, '#111110'); }
-  });
-  /* 枯骨獸徑：枯林漸疏、碎骨 */
-  scatter(r, 262, 174, 352, 228, 5, function (px, py, q) {
-    if (at(px, py) !== DE) return;
-    var d = sqrt(Math.pow((px - 303) / 40, 2) + Math.pow((py - 199) / 24, 2));
-    if (q > 1.05 - d * 0.75) { if (q > 0.93) { P(px, py, BN1); P(px + 1, py, BN0); } return; }
-    snag(r, px, py, 4 + fl(q * 9) % 4, '#3b362b', '#15130f');
-  });
-  var bs = [[292, 214], [318, 208], [300, 190], [326, 221], [283, 201], [338, 200], [311, 226], [296, 232], [330, 236], [288, 244]];
-  for (i = 0; i < bs.length; i++) { P(bs[i][0], bs[i][1], BN2); P(bs[i][0] + 1, bs[i][1] + (i % 2), BN1); if (i % 3 === 0) P(bs[i][0] - 1, bs[i][1] - 1, BN0); }
-  /* 赤石廢礦：臺地與層理 */
-  var RKP = ['#170d0b', '#3a1f17', '#4b281c', '#5f3422'];
-  scatter(r, 160, 214, 262, 276, 10, function (px, py, q) {
-    if (at(px, py) !== RR || at(px + 6, py) !== RR) return;
-    if (q < 0.62) mesa(px - 2, py, 5 + fl(q * 12), 3 + fl(q * 5) % 3, RKP);
-    else { R(px, py, 4 + fl(q * 5), 1, '#3a1f17'); R(px + 2, py + 2, 3, 1, '#170d0b'); }
-  });
-  /* 腐骨沼：蘆葦、水窪亮線 */
-  scatter(r, 14, 204, 160, 270, 6, function (px, py, q) {
-    if (at(px, py) !== MA) return;
-    if (q < 0.55) reed(px, py, '#2b3620', q < 0.2 ? '#5d5a36' : '#3f4a2b'); else if (q > 0.9) { P(px, py, '#1d2a1c'); P(px + 1, py, '#1d2a1c'); }
-  });
-  for (i = 0; i < pools.length; i++) R(pools[i][0] - 2, pools[i][1], 3, 1, '#18242a');
-  /* 沉淵祭窟：黑潭與一線紅光 */
-  E(34, 228, 4, 2, RD2, 0.3); R(32, 228, 4, 1, RD2); P(33, 228, RD1); P(22, 229, RD2, 0.6); P(23, 229, RD2, 0.8); P(41, 222, '#2a1512');
-  /* 沼東草塚（隱地） */
-  mound(150, 258, 11, 4, ['#0f140c', '#1c2515', '#2a361d']); P(148, 253, '#32401f'); P(151, 254, '#32401f'); P(153, 255, '#26301b'); P(150, 252, '#4a4636');
-  /* 破曉營臺地：伐盡的樹樁 */
-  for (i = 0; i < 9; i++) { x = 322 + fl(r() * 50); y = 43 + fl(r() * 14); if (at(x, y) === PT) { P(x, y, '#17150f'); P(x, y - 1, '#3d382e'); } }
-  /* 撿骨師營地：灰地 */
-  for (i = 0; i < 60; i++) { x = 286 + fl(r() * 50); y = 240 + fl(r() * 26); if (at(x, y) === RA) P(x, y, r() < 0.5 ? '#36292a' : '#120d0c'); }
-  /* 酉神裂口：赤霧與發光地裂 */
-  for (y = 176; y < H; y += 1) { var st = 300 + (H - y) * 0.35; x = st + r() * 30; while (x < W) { var ln = 10 + fl(r() * 40); if (r() < 0.45) R(x, y, ln, 1, RD1, 0.1 + 0.12 * min(1, (x - 300) / 90)); x += ln + fl(r() * 26); } }
-  for (i = 0; i < 14; i++) E(350 + r() * 50, 215 + r() * 60, 8 + r() * 14, 3 + r() * 5, RD2, 0.22, 2);
-  var fz = jag(r, [[330, 271], [343, 258], [352, 246], [362, 240], [368, 231], [379, 224], [384, 212], [397, 203]], 4, 2.6);
-  var fbs = [jag(r, [[362, 240], [372, 249], [384, 252], [392, 260]], 4, 2), jag(r, [[368, 231], [362, 221], [356, 208], [347, 203]], 4, 2), jag(r, [[343, 258], [345, 268], [351, 279]], 4, 1.6), jag(r, [[379, 224], [388, 228], [397, 226]], 3, 1.5), jag(r, [[352, 246], [343, 243], [337, 236]], 3, 1.5)];
-  for (i = 0; i < fz.length; i += 2) E(fz[i][0], fz[i][1], 16, 11, RD1, 0.07);
-  for (i = 0; i < fz.length; i += 2) E(fz[i][0], fz[i][1], 8, 5, RED, 0.09);
-  for (i = 0; i < fbs.length; i++) crack(fbs[i], [['#160605', 0.8, 3], [i < 2 ? RED : RD1, 1, 1]]);
-  crack(fz, [['#120403', 0.85, 5], [RD1, 1, 3], [RED, 1, 1]]);
-  k = fz.length; crack(fz.slice(fl(k * 0.18), fl(k * 0.86)), [[RED, 1, 2], [EMB, 1, 1]]);
-  for (i = fl(k * 0.3); i < fl(k * 0.74); i++) { P(fz[i][0], fz[i][1], EMH); if (i % 3 === 0) P(fz[i][0] + 1, fz[i][1], EMH); }
-  P(fbs[0][2][0], fbs[0][2][1], EMB); P(fbs[1][2][0], fbs[1][2][1], EMB);
-  for (i = 0; i < 40; i++) { x = 330 + r() * 66; y = 200 + r() * 78; P(x, y, r() < 0.3 ? RED : RD1, 0.7); }
-  /*@r5*//* 圖框 */
-  vignette(12, 0.62);/*@r6*/
-  R(3, 3, W - 6, 1, '#2a2416', 0.5); R(3, H - 4, W - 6, 1, '#2a2416', 0.5); R(3, 3, 1, H - 6, '#2a2416', 0.5); R(W - 4, 3, 1, H - 6, '#2a2416', 0.5);
-}
-
-/* ================= 山海大陸全圖 ================= */
-var REG = {};
-function mapContinent() {
-  var r = rng(1202), x, y, i, k, b, cx = 170, cy = 135;
-  var SEA = 0, DH = 1, RI = 2, ZH = 3, NA = 4, BE = 5, XI = 6, DO = 7, IS = 8;
-  var PAL = pals([
-    ['#070a0f', '#090d13', '#0b1118'],   // 海
-    ['#060507', '#08070a', '#0a090c'],   // 大荒
-    ['#15120f', '#1a1612', '#201b15'],   // 裂隙環帶
-    ['#100f13', '#151319', '#1b1820'],   // 中山
-    ['#170d0b', '#1f100d', '#2a1410'],   // 南山
-    ['#2a333b', '#38434c', '#48545e'],   // 北山
-    ['#0c120d', '#101810', '#162013'],   // 西山
-    ['#0d1813', '#112019', '#162a20'],   // 東山
-    ['#1a1814', '#221f19', '#2b271f']    // 海外諸島
-  ]);
-  /* 標籤錨點（原生座標）：其下保持平靜 */
-  var CH = { zhong: [170, 160], nan: [170, 206], bei: [170, 66], xi: [88, 108], dong: [252, 112], haiwai: [64, 208], dahuang: [50, 20] }, HERE = [102, 124, 26, 20];
-  var chips = Object.keys(CH).map(function (q) { return CH[q]; });
-  function calm(px, py, pad) { for (var q = 0; q < chips.length; q++) if (abs(px - chips[q][0]) < 18 + pad && abs(py - chips[q][1]) < 6 + pad) return true; return false; }
-  for (k in CH) REG[k] = [CH[k][0] * 2, CH[k][1] * 2];
-  REG.here = [HERE[0] * 2, HERE[1] * 2, HERE[2] * 2, HERE[3] * 2];
-  /*@c0*//* 海外諸島遮罩 */
-  var isl = [[48, 96, 6, 4], [38, 150, 5, 4], [60, 58, 7, 4], [112, 36, 6, 3], [170, 33, 4, 2], [183, 38, 2, 1], [232, 38, 7, 4], [285, 70, 6, 4], [305, 128, 4, 6], [297, 181, 8, 5], [262, 226, 6, 3], [200, 238, 5, 3], [120, 232, 7, 4],
-             [30, 122, 2, 1], [78, 44, 2, 1], [140, 28, 2, 1], [262, 50, 3, 2], [300, 98, 2, 2], [312, 158, 2, 1], [282, 206, 3, 2], [232, 240, 2, 1], [160, 242, 3, 1], [92, 226, 2, 2], [44, 178, 3, 2], [208, 28, 2, 1], [298, 150, 2, 1]];
-  M = new Uint8Array(W * H); var B = new Uint8Array(W * H);
-  for (i = 0; i < isl.length; i++) mE(isl[i][0], isl[i][1], isl[i][2], isl[i][3], 1);
-  mE(38, 150, 2, 1, 0);                                               // 環礁中空
-  var LV = rgb(RD2), LV1 = rgb(RD1), LV2 = rgb(EMB), PO = rgb('#06090a'), SN = rgb('#66747e');
-  for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
-    var n1 = fbm(x + 90, y, 26), n2 = fbm(x, y + 70, 26), nn = fbm(x, y, 11);
-    var X = x + (n1 - 0.5) * 24, Y = y + (n2 - 0.5) * 24, dx = (X - cx) / 112, dy = (Y - cy) / 84, rr = sqrt(dx * dx + dy * dy), coast = 0.95 + (nn - 0.5) * 0.22;
-    if (rr > 0.7 && rr < 1.25) { var an = Math.atan2(dy, dx); coast += 0.06 * sin(3 * an + 0.7) + 0.05 * sin(5 * an + 2.1); }
-    if (abs(x - CH.haiwai[0]) < 21 && abs(y - CH.haiwai[1]) < 9) coast -= 0.2;
-    if (rr < coast) b = rr < 0.21 ? ZH : rr < 0.5 + (nn - 0.5) * 0.14 ? RI : abs(dy) > abs(dx) ? (dy < 0 ? BE : NA) : (dx < 0 ? XI : DO);
-    else {
-      var sx = (x - cx) / 168, sy = (y - cy) / 133, se = sx * sx * sx * sx + sy * sy * sy * sy + (n1 - 0.5) * 0.22;
-      b = se > 0.5 ? DH : M[min(H - 1, max(0, rd(y + (n2 - 0.5) * 6))) * W + min(W - 1, max(0, rd(x + (n1 - 0.5) * 6)))] ? IS : SEA;
-    }
-    B[y * W + x] = b;
-    var p = PAL[b][min(2, max(0, fl(nn * 3.6 - 0.3 + (bay(x, y) - 0.5) * 0.3)))], q = (y * W + x) * 4;
-    if (b === NA && rr > 0.56) { var lv = abs(fbm(x + 33, y + 71, 9) - 0.5); if (lv < 0.008) p = LV2; else if (lv < 0.02) p = LV1; else if (lv < 0.035) p = LV; }
-    else if (b === XI && vn(x / 4 + 3, y / 3 + 50) < 0.27) p = PO;
-    else if (b === BE && hsh(x, y) > 0.93) p = SN;
-    D[q] = p[0]; D[q + 1] = p[1]; D[q + 2] = p[2];
-  }
-  /*@c1*/function at(px, py) { px = rd(px); py = rd(py); return (px < 0 || py < 0 || px >= W || py >= H) ? -1 : B[py * W + px]; }
-  function land(v) { return v >= 2; }
-  /* 海岸線、淺灘、波紋 */
-  for (y = 2; y < H - 2; y++) for (x = 2; x < W - 2; x++) {
-    b = B[y * W + x]; var lu = B[(y - 1) * W + x], ll = B[y * W + x - 1], ld = B[(y + 1) * W + x], lr = B[y * W + x + 1];
-    if (land(b)) { if (!land(lu) || !land(ll)) P(x, y, b === BE ? '#7d8b94' : '#3b392f'); else if (!land(ld) || !land(lr)) P(x, y, '#050505'); }
-    else if (b === SEA) {
-      if (land(lu) || land(ll) || land(ld) || land(lr)) P(x, y, '#18252f');
-      else if (land(B[(y - 2) * W + x]) || land(B[y * W + x - 2]) || land(B[(y + 2) * W + x]) || land(B[y * W + x + 2])) { if ((x + y) & 1) P(x, y, '#111b24'); }
-      else if ((y % 3) === 0 && hsh(x >> 2, y) > 0.72) P(x, y, '#111a23');
-    }
-  }
-  /*@c2*//* 北山：冰峰雪原 */
-  var IP = ['#1c242c', '#55626c', '#78868f', '#a9b5b9'];
-  scatter(r, 90, 46, 254, 100, 8, function (px, py, q) { if (at(px, py) !== BE || at(px, py - 3) !== BE || calm(px, py, 4)) return; if (q < 0.3) peak(r, px, py, 7 + q * 16, IP); else if (q < 0.55) mtn(px, py, 3 + q * 5, IP, fl(q * 97)); else if (q > 0.8) { R(px, py, 3, 1, '#66747e'); P(px + 1, py - 1, '#8997a0'); } });
-  /* 南山：火山與熔流 */
-  var VP = ['#0c0706', '#2c1510', '#3d1d14', '#4d2618'], vol = [[150, 196, 10], [193, 197, 11], [171, 191, 9], [130, 187, 7], [211, 188, 8], [158, 182, 6], [186, 183, 6]];
-  scatter(r, 100, 170, 242, 226, 8, function (px, py, q) { if (at(px, py) !== NA || calm(px, py, 3)) return; if (q < 0.35) mtn(px, py, 3 + q * 8, VP, fl(q * 97)); else if (q > 0.85) { P(px, py, RD1); P(px + 1, py, RD2); } });
-  for (i = 0; i < vol.length; i++) {
-    var v = vol[i], ty = v[1] - v[2]; mtn(v[0], v[1], v[2], VP, i);
-    E(v[0], ty, 5, 4, RD1, 0.16); R(v[0] - 1, ty, 3, 1, RED); P(v[0], ty, EMH); P(v[0] - 1, ty + 1, EMB); P(v[0] - 2, ty + 2, RD1); P(v[0] - 2, ty + 3, RD1); P(v[0] - 3, ty + 4, RD2);
-    for (k = 0; k < 5; k++) P(v[0] + 1 + k, ty - 2 - k - (k > 2 ? 1 : 0), '#3a302c', 0.7 - k * 0.1);
-  }
-  /* 西山：毒沼與塚 */
-  var TP = ['#0a0b09', '#33322b', '#58564a'];
-  scatter(r, 52, 76, 130, 198, 8, function (px, py, q) {
-    if (at(px, py) !== XI || at(px + 3, py) !== XI || calm(px, py, 4)) return;
-    if (px > HERE[0] - 4 && px < HERE[0] + HERE[2] + 4 && py > HERE[1] - 2 && py < HERE[1] + HERE[3] + 4 && q > 0.25) return;
-    if (q < 0.5) { mound(px, py, 4 + fl(q * 6), 2 + fl(q * 4) % 2, TP); if (q < 0.2) P(px, py - 3, '#5e5b4e'); }
-    else if (q < 0.8) reed(px, py, '#2b3a1f', '#4f5e2c'); else { P(px, py, '#3d5a2c'); P(px + 2, py + 1, '#2b3a1f'); }
-  });
-  /* 東山：林丘與殘寺 */
-  var FP = ['#070d0a', '#12241c', '#1f3b2c', '#0a0908'], HP = ['#0a120e', '#1a2c22', '#27402f'];
-  scatter(r, 210, 76, 296, 198, 4, function (px, py, q) { if (at(px, py) !== DO || calm(px, py, 3)) return; if (q < 0.5) tree(px, py, FP, q < 0.16); else if (q > 0.93) hillock(px, py, 4, HP); });
-  function temple(tx, ty, broken) {
-    R(tx - 4, ty, 9, 1, '#2e2c29'); R(tx - 3, ty - 3, 7, 3, '#0a0908');
-    P(tx - 3, ty - 1, RD2); P(tx - 3, ty - 2, RD2); P(tx, ty - 1, RD2); P(tx, ty - 2, RD2); if (!broken) { P(tx + 3, ty - 1, RD2); P(tx + 3, ty - 2, RD2); }
-    var w = broken ? 6 : 11; R(tx - 5, ty - 4, w, 1, SL[2]); R(tx - 4, ty - 5, w - 2, 1, SL[2]); R(tx - 3, ty - 6, max(2, w - 5), 1, SL[3]); P(tx - 6, ty - 5, SL[2]); if (!broken) P(tx + 6, ty - 5, SL[1]); else { P(tx + 2, ty - 3, SL[1]); P(tx + 4, ty - 1, SL[1]); P(tx + 5, ty, RD2); }
-    P(tx - 4, ty - 4, SL[3]); P(tx - 3, ty - 5, SL[3]);
-  }
-  var tps = [[238, 131, 0], [263, 145, 1], [247, 166, 0], [270, 127, 1], [234, 153, 1], [256, 98, 0], [262, 176, 0]];
-  for (i = 0; i < tps.length; i++) if (at(tps[i][0], tps[i][1]) === DO) temple(tps[i][0], tps[i][1], tps[i][2]);
-  /* 裂隙環帶：焦痕 */
-  for (i = 0; i < 160; i++) { x = cx + (r() - 0.5) * 140; y = cy + (r() - 0.5) * 106; if (at(x, y) === RI && !calm(x, y, 1)) { if (r() < 0.3) R(x, y, 2 + fl(r() * 3), 1, '#0c0a08'); else P(x, y, r() < 0.5 ? '#2a241b' : '#0c0a08'); } }
-  /* 中山：群峰、天裂、山腳幽光 */
-  var ZP = ['#08070a', '#1a1720', '#28242f', '#3a3442'];
-  var zm = [[149, 143, 9], [192, 144, 10], [159, 141, 14], [182, 142, 15], [170, 139, 17], [154, 149, 11], [187, 149, 12], [170, 150, 21], [161, 151, 8], [180, 151, 7]];
-  for (i = 0; i < zm.length; i++) peak(r, zm[i][0], zm[i][1], zm[i][2], ZP);
-  P(169, 130, '#4a4354'); P(169, 131, '#4a4354');
-  E(170, 152, 9, 2, RD1, 0.22); R(166, 152, 9, 1, '#6e231c', 0.8); P(170, 152, RD1); P(169, 151, RD2); P(171, 151, RD2);
-  var sc = jag(r, [[149, 116], [160, 111], [167, 104], [176, 103], [183, 96], [193, 93]], 3, 1.8);
-  for (i = 0; i < sc.length; i += 2) E(sc[i][0], sc[i][1], 9, 6, RD2, 0.16);
-  for (i = 0; i < sc.length; i += 2) E(sc[i][0], sc[i][1], 4, 3, RD1, 0.16);
-  crack(sc, [['#1a0605', 0.7, 3], [RED, 1, 1]]); crack(sc.slice(2, sc.length - 2), [[EMB, 1, 1]]);
-  for (i = 4; i < sc.length - 4; i++) P(sc[i][0], sc[i][1], EMH);
-  crack(jag(r, [[167, 104], [164, 98], [166, 92]], 3, 1), [[RD1, 1, 1]]); crack(jag(r, [[176, 103], [181, 108], [180, 113]], 3, 1), [[RD1, 1, 1]]); crack(jag(r, [[183, 96], [181, 90]], 3, 1), [[RD1, 1, 1]]);
-  for (i = 2; i < sc.length - 1; i += 2) { x = sc[i][0] + fl(r() * 2); k = 4 + fl(r() * 9); for (y = sc[i][1] + 3; y < sc[i][1] + 3 + k; y += 2) P(x, y, RD1, 0.5 - (y - sc[i][1]) * 0.03); }   // 落下的血雨
-  /* 十二神裂口 */
-  for (k = 0; k < 12; k++) {
-    var a = (174 + k * 30 + (k ? (r() - 0.5) * 9 : 0)) * PI / 180, jr = k ? 1 + (r() - 0.5) * 0.14 : 1, rx = rd(cx + cos(a) * 47 * jr), ry = rd(cy + sin(a) * 38 * jr), d = r() < 0.5 ? 1 : -1;
-    E(rx, ry, 5, 4, RD2, 0.3); E(rx, ry, 3, 2, RD1, 0.3);
-    var rp = [[rx - 2 * d, ry + 3], [rx - d, ry + 1], [rx + d, ry], [rx, ry - 2], [rx + 2 * d, ry - 3]];
-    crack(rp, [['#140504', 0.8, 3], [RED, 1, 1]]); P(rx - d, ry + 1, EMB); P(rx + d, ry, EMH); P(rx, ry - 2, EMB);
-  }
-  /* 海外異島的特徵 */
-  var IR = ['#0c0b09', '#26231e', '#34302a', '#4b463c'];
-  R(48, 88, 1, 7, '#34302a'); P(47, 91, '#4b463c'); P(47, 93, '#4b463c'); R(49, 91, 1, 4, '#0c0b09');                 // 孤柱
-  dtree(r, 60, 56, 4, -PI / 2, 1, '#2c3a24', 1); P(60, 51, '#3f5230'); P(59, 52, '#3f5230'); P(61, 52, '#2c3a24');       // 巨木
-  mtn(110, 36, 5, IR, 1); mtn(115, 37, 4, IR, 2);                                                                      // 雙峰
-  R(230, 35, 5, 4, BN1); R(231, 34, 3, 1, BN2); P(231, 36, '#0c0b09'); P(233, 36, '#0c0b09'); P(231, 39, BN0); P(233, 39, BN0);   // 顱岩
-  mtn(285, 70, 6, VP, 2); P(285, 64, EMB); P(286, 62, '#3a302c'); P(287, 61, '#3a302c', 0.6);                         // 火島
-  R(304, 124, 1, 5, '#34302a'); R(306, 126, 1, 4, '#34302a'); R(303, 129, 1, 3, '#4b463c');                            // 石林
-  E(297, 181, 5, 3, '#1c2a22'); R(294, 180, 6, 1, '#2a4033'); P(303, 181, '#2b271f'); P(304, 180, '#2b271f'); P(291, 181, '#2b271f'); P(293, 185, '#2b271f'); P(300, 185, '#2b271f'); P(293, 177, '#2b271f'); P(300, 177, '#2b271f');   // 鼇背
-  E(120, 232, 2, 1, '#06090a'); P(120, 232, '#2a4a3c');                                                                // 眼湖
-  R(200, 233, 1, 5, '#34302a'); P(199, 235, '#4b463c');
-  /*@c3*//* 大荒：半隱的巨影 */
-  var DC = '#15121b', DC2 = '#1d1925', DE = '#2b2534', s, px, py, rad;
-  for (i = 0; i <= 300; i++) {                                         // 盤龍（右上）
-    s = i / 300;
-    if (s < 0.55) { var u = s / 0.55; px = 196 + u * 101; py = 12 + sin(u * 9.4) * 5 * (0.4 + u * 0.6) + u * 4; }
-    else { var w2 = (s - 0.55) / 0.45, a2 = -PI * 0.75 + w2 * PI * 2.6; rad = 19 - w2 * 11; px = 313 + cos(a2) * rad * 1.15; py = 30 + sin(a2) * rad; }
-    rad = s < 0.6 ? 0.6 + s * 4.4 : 3.2 - (s - 0.6) * 1.6;
-    E(px, py, rad, rad, DC); if (i % 7 === 0 && s > 0.12) P(px, py - rad - 1, DC2); if (i % 5 === 0 && s > 0.3) P(px, py, DC2);
-  }
-  E(px - 2, py + 1, 4, 3, DC); R(px - 9, py + 1, 6, 2, DC); R(px - 9, py + 4, 5, 1, DC); L(px + 1, py - 2, px + 6, py - 6, DC); L(px - 1, py - 2, px + 2, py - 7, DC); L(px - 8, py + 1, px - 13, py - 2, DC); L(px - 8, py + 3, px - 14, py + 5, DC); P(px - 3, py, DE);
-  L(260, 22, 256, 30, DC, 2); L(256, 30, 252, 32, DC); L(256, 30, 255, 34, DC); L(256, 30, 259, 33, DC); L(300, 46, 296, 52, DC, 2); L(296, 52, 292, 53, DC); L(296, 52, 296, 56, DC);
-  E(21, 253, 15, 12, DC);                                              // 百足之物（左下）
-  for (k = 0; k < 11; k++) {
-    var la = -PI * 0.97 + k * PI * 1.06 / 10, ll2 = 60 - 24 * Math.pow(cos(la + PI / 4), 2) + (k % 3) * 4, ph = k * 1.7;
-    for (i = 0; i <= 40; i++) { var t = i / 40, bd = sin(t * PI * 1.4 + ph) * 7 * t; px = 21 + cos(la) * t * ll2 - sin(la) * bd; py = 253 + sin(la) * t * ll2 + cos(la) * bd; rad = 2.6 * (1 - t) + 0.5; E(px, py, rad, rad, DC); if (i % 6 === 3 && t < 0.8) P(px, py, DC2); }
-    P(px + 1, py - 1, DC); P(px + 2, py - 1, DC);
-  }
-  P(17, 248, DE); P(22, 246, DE); P(26, 250, DE); P(20, 252, DE); P(14, 253, DE); P(24, 255, DE);
-  E(284, 281, 46, 24, DC); T(244, 258, 286, 287, 274, 290, DC); E(322, 266, 12, 5, DC);        // 巨鯤（右下）
-  for (i = 0; i <= 30; i++) { var tt = i / 30; E(326 + tt * 8, 262 - tt * 24 + sin(tt * 3) * 2, 3.5 - tt * 2.4, 3.5 - tt * 2.4, DC); }
-  T(232, 240, 327, 329, 322, 336, DC); T(230, 238, 337, 338, 334, 339, DC); L(334, 238, 326, 231, DC, 2); L(335, 238, 339, 230, DC, 2);
-  for (i = 0; i < 9; i++) { x = 252 + i * 8; y = 262 + abs(i - 4) * 1.5; P(x, y, DC2); P(x + 1, y + 1, DC2); P(x + 2, y, DC2); } P(250, 266, DE);
-  for (i = 0; i < 120; i++) {                                           // 海與大荒之界：金點虛線
-    var ta = i / 120 * PI * 2, ct = cos(ta), sn = sin(ta); x = cx + 168 * 0.841 * (ct < 0 ? -1 : 1) * sqrt(abs(ct)); y = cy + 133 * 0.841 * (sn < 0 ? -1 : 1) * sqrt(abs(sn));
-    if (!calm(x, y, 2)) P(x, y, GD2, 0.4);
-  }
-  /* 「此處」金框 */
-  x = HERE[0]; y = HERE[1]; var fw = HERE[2], fh = HERE[3];
-  R(x - 1, y - 1, fw + 2, 1, KK, 0.6); R(x - 1, y + fh, fw + 2, 1, KK, 0.6); R(x - 1, y, 1, fh, KK, 0.6); R(x + fw, y, 1, fh, KK, 0.6);
-  R(x, y, fw, 1, GOLD); R(x, y + fh - 1, fw, 1, GD1); R(x, y, 1, fh, GOLD); R(x + fw - 1, y, 1, fh, GD1);
-  R(x, y, 3, 1, EMH); R(x, y, 1, 3, EMH); P(x + fw - 1, y, GOLD); P(x, y + fh - 1, GOLD); R(x + fw - 3, y + fh - 1, 3, 1, GOLD); R(x + fw - 1, y + fh - 3, 1, 3, GOLD);
-  /*@c4*/vignette(10, 0.6);/*@c5*/
-}
+/* 區域行旅圖 map_region 與大陸全圖 map_continent 已於第 4 期（DEV-10）由 js/scenes_world.js 的三層世界地圖取代：
+ * 地形改以美術定稿的分類圖為骨架，取消區域圖的水平鏡像（地點座標直接對 points_v1）。 */
 
 /* ================= 荒野：腐骨沼 ================= */
 function mangrove(r, x, yb, h, lean, c, hl, nroot, spr, moss) {     // 扭幹枯樹：支柱根、垂蘚
@@ -928,28 +598,16 @@ function dgGuzhong() {
 }
 
 /* ---------- 產出 ---------- */
-// 區域圖左右翻轉：世界觀裡裂口與紅霧在西邊（獸群往東逃），地點座標見 data.js（x 已換成 796 − x）
-function mirrorX(w, h) {
-  for (var y = 0; y < h; y++) for (var x = 0; x < (w >> 1); x++) {
-    var a = (y * w + x) * 4, b = (y * w + (w - 1 - x)) * 4;
-    for (var c = 0; c < 4; c++) { var t = D[a + c]; D[a + c] = D[b + c]; D[b + c] = t; }
-  }
-  // 翻轉後左上角圖例區要保持暗、安靜
-  for (var yy = 0; yy < 17; yy++) for (var xx = 0; xx < 135; xx++) { var q = (yy * w + xx) * 4; D[q] = D[q] * 0.45 | 0; D[q + 1] = D[q + 1] * 0.45 | 0; D[q + 2] = D[q + 2] * 0.45 | 0; }
-}
 function scene(id, w, h, fn) {
   var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
   var ctx = cv.getContext('2d'), img = ctx.createImageData(w, h);
   W = w; H = h; D = img.data;
   for (var i = 3; i < D.length; i += 4) D[i] = 255;
   R(0, 0, w, h, K0); fn();
-  if (id === 'map_region') mirrorX(w, h);
   ctx.putImageData(img, 0, 0);
   URLS[id] = cv.toDataURL('image/png'); SIZES[id] = [w * 2, h * 2];
   D = null; M = null;
 }
-scene('map_region', 398, 280, mapRegion);
-scene('map_continent', 340, 270, mapContinent);
 scene('wild_fuzhao', 398, 202, wildFuzhao);
 scene('wild_chakou', 398, 202, wildChakou);
 scene('dg_liekou', 398, 250, dgLiekou);
@@ -967,7 +625,6 @@ if (!out.buildings) out.buildings = {};
 out.has = function (id) { return own.call(URLS, id) || (typeof base.has === 'function' ? !!base.has(id) : false); };
 out.list = function () { var a = (typeof base.list === 'function') ? base.list().slice() : []; for (var i = 0; i < ids.length; i++) if (a.indexOf(ids[i]) < 0) a.push(ids[i]); return a; };
 out.size = function (id) { return SIZES[id] ? SIZES[id].slice() : (typeof base.size === 'function' ? base.size(id) : null); };   // 顯示尺寸 [w, h]
-out.regions = REG;
 out.mapRenderMs = now() - T0;
 window.SHL_SCENES = out;
 })();

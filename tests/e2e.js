@@ -341,7 +341,8 @@ async function exploreUntil(page, pred, max) {
   s = await st(page);
   check('點平面圖上的出口＝離鎮到地圖', s.scene === 'map');
   check('地圖：13 個地點可見、2 個隱藏地點不在圖上', (await page.$$('.mnode')).length === 13 && !(await has(page, 'node-yachao')) && !(await has(page, 'node-guzhong')));
-  check('地圖底圖已載入', await page.evaluate(() => window.SHL_SCENES.has('map_region') && getComputedStyle(document.querySelector('.map')).backgroundImage.startsWith('url')));
+  // DEV-10：舊區域圖 map_region（程式水平鏡像）由三層世界地圖取代，行旅頁＝區域 Z1-2（場景 id wm_Z1_2）
+  check('地圖底圖已載入', await page.evaluate(() => window.SHL_SCENES.has('wm_Z1_2') && document.querySelector('.map').getAttribute('data-page') === 'Z1-2' && getComputedStyle(document.querySelector('.map')).backgroundImage.startsWith('url')));
   check('地圖上不再標探查次數，探查鈕也不顯示次數', (await page.$$('.exd')).length === 0 && !/\d+\/\d+/.test(await page.textContent('[data-testid=btn-explore]')));
   await click(page, 'btn-continent');
   check('大陸圖：中山、四山、海外、大荒與此地', (await has(page, 'continent')) && (await page.$$('.cchip')).length === 7 && !!(await page.$('.chere')));
