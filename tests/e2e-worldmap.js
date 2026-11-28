@@ -6,6 +6,8 @@
  * 涵蓋：三層切換與返回、15 個既有點都在且可設目的地並趕路、未開放點不能設目的地、未開放區可瀏覽、中山只能遠望、
  *       勢力清單 65 個且原 5 個聲望行為不變、大陸圖地盤與總壇印、舊存檔（schema 3）讀得進來、頁面延遲繪製、季節換色、
  *       地名用詞（紅霧、無中高、無設計代號人名）、地圖頁文字不重疊、console 0 error。
+ * DEV-10b：趕路預設頁由區域 Z1-2 改為「灰窯原全圖」HY（地方頁 A1–A4 的聯集、7.5×）；相關斷言照新行為改寫（見各處註解），
+ *       並新增第 1b 節：全圖 15 點、設目的地與趕路、往上往下切頁、地名取捨與不重疊、未開放點滑過才出名字、圖例收合。
  */
 'use strict';
 const http = require('http');
@@ -78,6 +80,15 @@ const st = (page) => page.evaluate(() => JSON.parse(JSON.stringify(window.SHL.st
 const click = (page, tid) => page.click('[data-testid="' + tid + '"]');
 const has = async (page, tid) => !!(await page.$('[data-testid="' + tid + '"]'));
 const pageId = (page) => page.evaluate(() => { const m = document.querySelector('.map'); return m && m.getAttribute('data-page'); });
+// DEV-10b：頁框上常蓋著地點或別的頁框，找一個「最上層就是這個頁框」的位置再點（像玩家會點空地一樣）
+async function clickFrame(page, k) {
+  const pos = await page.evaluate((k) => {
+    const f = document.querySelector('[data-testid=wfr-' + k + ']'); if (!f) return null; const r = f.getBoundingClientRect();
+    for (let y = 8; y < r.height - 4; y += 9) for (let x = 8; x < r.width - 4; x += 9) { const e = document.elementFromPoint(r.left + x, r.top + y); if (e && e.closest('.wfr') === f) return { x, y }; }
+    return null;
+  }, k);
+  await page.click('[data-testid=wfr-' + k + ']', pos ? { position: pos } : undefined);
+}
 // 趕路途中的事件、遭遇：事件選離開類選項，戰鬥直接用除錯擊倒（本檔不驗戰鬥）
 async function settle(page) {
   for (let i = 0; i < 12; i++) {
@@ -135,17 +146,17 @@ const TRAVEL_IDS = ['huiyao', 'yizhan', 'duyin', 'poxiao', 'chakou', 'qingwu', '
   const leaked = DESIGN_NAMES.filter((n) => data.text.includes(n));
   check('藍圖設計代號人名不進遊戲資料（抽查 ' + DESIGN_NAMES.length + ' 個）', leaked.length === 0, leaked);
 
-  // ===== 1. 行旅頁＝區域 Z1-2：13 個已知地點（2 個隱藏） =====
+  // ===== 1. 行旅頁＝灰窯原全圖 HY：13 個已知地點（2 個隱藏）（DEV-10b：原為區域 Z1-2） =====
   await page.evaluate(() => window.SHL.toMap());
   await page.waitForSelector('[data-testid=worldmap]');
   const lazy1 = await page.evaluate(() => window.SHL_WORLDMAP.cached());
-  check('效能：開地圖時只畫看到的那一頁（行旅頁 Z1-2）', lazy1.join() === 'wm_Z1_2_0', lazy1);
-  check('離鎮到地圖：行旅頁是區域 Z1-2（瘴澤・灰窯原），底圖是程式畫的', (await pageId(page)) === 'Z1-2' && await page.evaluate(() => getComputedStyle(document.querySelector('.map')).backgroundImage.includes('data:image/png')));
+  check('效能：開地圖時只畫看到的那一頁（行旅頁＝灰窯原全圖 HY）', lazy1.join() === 'wm_HY_0', lazy1);
+  check('離鎮到地圖：行旅頁是灰窯原全圖（地方頁 A1–A4 的範圍），底圖是程式畫的', (await pageId(page)) === 'HY' && await page.evaluate(() => getComputedStyle(document.querySelector('.map')).backgroundImage.includes('data:image/png')));
   check('行旅頁：13 個已知地點可點、2 個隱藏地點不在圖上', (await page.$$('.mnode')).length === 13 && !(await has(page, 'node-yachao')) && !(await has(page, 'node-guzhong')));
   const crumb0 = await page.textContent('[data-testid=map-crumb]');
-  check('麵包屑：大陸 › 瘴澤・灰窯原', crumb0.replace(/\s/g, '') === '大陸›瘴澤・灰窯原', crumb0);
-  await audit(page, '行旅頁 Z1-2');
-  await shot(page, 'wm-02-z1-2-travel.png');
+  check('麵包屑：大陸 › 瘴澤・灰窯原 › 灰窯原', crumb0.replace(/\s/g, '') === '大陸›瘴澤・灰窯原›灰窯原', crumb0);
+  await audit(page, '行旅頁 HY');
+  await shot(page, 'wm-18-hy-travel.png');
 
   // ===== 2. 三層切換與返回 =====
   await click(page, 'btn-continent');
@@ -169,14 +180,22 @@ const TRAVEL_IDS = ['huiyao', 'yizhan', 'duyin', 'poxiao', 'chakou', 'qingwu', '
   await click(page, 'btn-up');
   check('返回上一層：Z1-3 → Z0', (await pageId(page)) === 'Z0');
   await click(page, 'btn-region');
-  check('回行旅圖：Z0 → Z1-2', (await pageId(page)) === 'Z1-2');
-  await click(page, 'wfr-Z2-A2');
-  check('行旅頁往下鑽到地方 Z2-A2：旅行點變大（38px）、照常可點', (await pageId(page)) === 'Z2-A2' && await page.evaluate(() => { const n = document.querySelector('[data-testid=node-huiyao]'); return !!n && n.getBoundingClientRect().width === 38; }));
+  check('回行旅圖：Z0 → 灰窯原全圖 HY（DEV-10b：原為 Z1-2）', (await pageId(page)) === 'HY');
+  // DEV-10b：全圖上滿是地點，頁框中央常被地點蓋住，所以找頁框露出來的空地點下去（clickFrame）
+  await clickFrame(page, 'Z2-A2');
+  check('行旅頁往下鑽到地方 Z2-A2：旅行點 38px、照常可點；麵包屑 大陸 › 瘴澤・灰窯原 › 灰窯原 › 灰窯原・官道東', (await pageId(page)) === 'Z2-A2' && await page.evaluate(() => { const n = document.querySelector('[data-testid=node-huiyao]'); return !!n && n.getBoundingClientRect().width === 38; }) && (await page.textContent('[data-testid=map-crumb]')).replace(/\s/g, '') === '大陸›瘴澤・灰窯原›灰窯原›灰窯原・官道東');
+  await click(page, 'btn-up');
+  check('地方頁 A2 返回上一層＝灰窯原全圖 HY', (await pageId(page)) === 'HY');
+  await clickFrame(page, 'Z2-A2');
   await click(page, 'crumb-Z1-2');
   check('麵包屑中段可點：Z2-A2 → Z1-2', (await pageId(page)) === 'Z1-2');
+  check('區域 Z1-2 上有灰窯原全圖的頁框可往下點', await has(page, 'wfr-HY'));
+  await audit(page, '區域 Z1-2');
+  await shot(page, 'wm-02-z1-2-travel.png');
   // 每一頁都畫得出來（季節 0）、Z1／Z2 互相對得上
-  const allPages = await page.evaluate(() => { const WO = window.SHL_WORLD, out = []; Object.keys(WO.PAGES).forEach((p) => { const c = window.SHL_WORLDMAP.ensure(p, 0); out.push([p, !!c]); }); return { ok: out.every((x) => x[1]), n: out.length, z2up: Object.keys(WO.PAGES).filter((k) => WO.PAGES[k].lv === 2).every((k) => WO.PAGES[WO.PAGES[k].up] && WO.PAGES[WO.PAGES[k].up].lv === 1) }; });
-  check('37 頁都畫得出來；每張 Z2 都掛在一張 Z1 底下', allPages.ok && allPages.n === 37 && allPages.z2up, allPages);
+  const allPages = await page.evaluate(() => { const WO = window.SHL_WORLD, out = []; Object.keys(WO.PAGES).forEach((p) => { const c = window.SHL_WORLDMAP.ensure(p, 0); out.push([p, !!c]); }); return { ok: out.every((x) => x[1]), n: out.length, z2up: Object.keys(WO.PAGES).filter((k) => WO.PAGES[k].lv === 2).every((k) => WO.chain(k).some((q) => WO.PAGES[q].lv === 1) && WO.PAGES[WO.PAGES[k].up] && WO.PAGES[WO.PAGES[k].up].lv < 2) }; });
+  // DEV-10b：多了灰窯原全圖 HY（lv 1.5，掛在 Z1-2 底下；A1–A4 改掛在 HY 底下），共 38 頁
+  check('38 頁（37＋灰窯原全圖）都畫得出來；每張 Z2 都經由上層鏈接回一張 Z1', allPages.ok && allPages.n === 38 && allPages.z2up, allPages);
   const season = await page.evaluate(() => { const a = window.SHL_WORLDMAP.ensure('Z1-2', 0), b = window.SHL_WORLDMAP.ensure('Z1-2', 3); return { a, b, G: window.SHL.seasonOf(window.SHL.state.t) }; });
   check('季節換色接上 seasonOf：冬季（3）是另一張快取', season.a !== season.b && season.G === 0, season);
 
@@ -203,6 +222,67 @@ const TRAVEL_IDS = ['huiyao', 'yizhan', 'duyin', 'poxiao', 'chakou', 'qingwu', '
   check('地方頁 Z2-A1 上點渡陰關：設為目的地、路線提示出現', (await st(page)).dest === 'duyin' && (await has(page, 'route-tip')));
   await audit(page, '地方 Z2-A1＋路線');
   await shot(page, 'wm-04-z2-a1.png');
+
+  // ===== 3b. 灰窯原全圖 HY（DEV-10b 新增）：15 點大圖示、未開放點小而淡、地名取捨與不重疊、趕路、上下切頁、圖例 =====
+  await page.evaluate(() => { const S = window.SHL.state; S.dest = null; S.food = 95; S.fat = 0; window.SHL.toMap(); });
+  await page.mouse.move(1270, 715);
+  const hy = await page.evaluate((ids) => {
+    const box = (e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; };
+    const nodes = ids.map((id) => { const e = document.querySelector('[data-testid=node-' + id + ']'); return [id, !!e && e.getBoundingClientRect().width === 38]; });
+    const wpts = Array.from(document.querySelectorAll('.wpt')).map(box);
+    const tipsHidden = Array.from(document.querySelectorAll('.wpt .wtip')).every((t) => getComputedStyle(t).visibility === 'hidden');
+    return { page: document.querySelector('.map').getAttribute('data-page'), nodes, nWpt: wpts.length, maxWpt: Math.max(...wpts.map((r) => Math.max(r[2], r[3]))), wlbl: document.querySelectorAll('.wlbl').length, tipsHidden, titles: Array.from(document.querySelectorAll('.wtitle')).map((e) => e.textContent) };
+  }, TRAVEL_IDS);
+  check('全圖 HY：15 個既有點都在、都是大圖示（38px）', hy.page === 'HY' && hy.nodes.every((x) => x[1]), hy.nodes.filter((x) => !x[1]));
+  check('全圖 HY：「尚未開放」點是小記號（點擊區 ≤ 14px）、預設不顯示名字（滑過才出）', hy.nWpt > 40 && hy.maxWpt <= 14 && hy.wlbl === 0 && hy.tipsHidden, { n: hy.nWpt, max: hy.maxWpt, wlbl: hy.wlbl });
+  check('全圖 HY：底圖標題是灰窯原分區名（大一號、較淡）', hy.titles.length >= 3 && hy.titles.every((t) => ['官道帶', '野徑藥林', '窯礦坡', '腐沼塚地', '獸徑裂口'].includes(t)), hy.titles);
+  // 版面檢查：所有地名（地點名、此地／目的地標籤、區塊標題、路線提示）兩兩不重疊，也不蓋住可前往地點的圖示
+  const layoutCheck = () => page.evaluate(() => {
+    const R = (e) => { const r = e.getBoundingClientRect(); return { t: e.textContent.trim().slice(0, 8), l: r.left, r: r.right, u: r.top, d: r.bottom }; };
+    const labels = Array.from(document.querySelectorAll('.map .mlabel, .map .here, .map .wlbl, .map .wtitle, .map .tipbubble')).map(R);
+    const icons = Array.from(document.querySelectorAll('.map .mnode')).map(R);
+    const ov = (a, b) => Math.min(a.r, b.r) - Math.max(a.l, b.l) > 1 && Math.min(a.d, b.d) - Math.max(a.u, b.u) > 1;
+    const bad = [];
+    for (let i = 0; i < labels.length; i++) { for (let j = i + 1; j < labels.length; j++) if (ov(labels[i], labels[j])) bad.push([labels[i].t, labels[j].t]); icons.forEach((c) => { if (ov(labels[i], c)) bad.push([labels[i].t, '圖示:' + c.t]); }); }
+    return { n: labels.length, bad };
+  });
+  const lay0 = await layoutCheck();
+  check('全圖 HY：地名兩兩不重疊、不蓋住可前往地點的圖示（' + lay0.n + ' 個字框）', lay0.n >= 15 && lay0.bad.length === 0, lay0.bad.slice(0, 4));
+  await audit(page, '灰窯原全圖 HY');
+  await page.hover('[data-testid=wpt-GD-11]');
+  const hov = await page.evaluate(() => { const t = document.querySelector('[data-testid=wpt-GD-11] .wtip'); return t ? [getComputedStyle(t).visibility, t.textContent] : null; });
+  check('全圖 HY：滑過未開放點（灰礦坡稅卡）才出名字', !!hov && hov[0] === 'visible' && hov[1] === '灰礦坡稅卡', hov);
+  await page.mouse.move(1270, 715);
+  await click(page, 'wpt-GD-11');
+  check('全圖 HY：點未開放點出資訊卡（尚未開放、不能設目的地）', /尚未開放/.test(await page.textContent('[data-testid=wcard-status]')) && (await st(page)).dest === null);
+  await click(page, 'wpt-GD-11');
+  await click(page, 'node-chishi');
+  check('全圖 HY：點赤石廢礦設為目的地，路線提示與前往鈕出現', (await st(page)).dest === 'chishi' && (await has(page, 'route-tip')) && (await has(page, 'btn-travel')));
+  const lay1 = await layoutCheck();
+  check('全圖 HY＋路線：地名與路線提示不重疊、不蓋圖示', lay1.bad.length === 0, lay1.bad.slice(0, 4));
+  await audit(page, '灰窯原全圖 HY＋路線');
+  await shot(page, 'wm-19-hy-route.png');
+  const from = (await st(page)).loc;
+  await click(page, 'btn-travel');
+  await settle(page);
+  check('全圖 HY：趕路抵達赤石廢礦（從 ' + from + '）', (await st(page)).loc === 'chishi');
+  await page.evaluate(() => window.SHL.toMap());
+  check('抵達後再開地圖仍是灰窯原全圖，「此地」在赤石廢礦', (await pageId(page)) === 'HY' && await page.evaluate(() => document.querySelector('[data-testid=node-chishi]').classList.contains('cur')));
+  await click(page, 'btn-up');
+  check('全圖 HY 返回上一層＝區域 Z1-2', (await pageId(page)) === 'Z1-2');
+  await clickFrame(page, 'HY');
+  check('區域 Z1-2 點灰窯原頁框往下＝全圖 HY', (await pageId(page)) === 'HY');
+  for (const k of ['Z2-A1', 'Z2-A3', 'Z2-A4']) {
+    await clickFrame(page, k);
+    const ok = (await pageId(page)) === k && (await page.textContent('[data-testid=map-crumb]')).includes('灰窯原');
+    await click(page, 'btn-up');
+    check('全圖 HY 往下點進 ' + k + ' 再返回', ok && (await pageId(page)) === 'HY');
+  }
+  await page.click('[data-testid=map-legend] .wlegh');
+  const legC = await page.evaluate(() => document.querySelector('[data-testid=map-legend]').classList.contains('wleg-c'));
+  await click(page, 'map-legend');
+  const legO = await page.evaluate(() => !document.querySelector('[data-testid=map-legend]').classList.contains('wleg-c') && /官道/.test(document.querySelector('[data-testid=map-legend]').textContent));
+  check('圖例可收合、再展開（官道、驛路、野徑、地盤、四種狀態）', legC && legO);
 
   // ===== 4. 未開放點：資訊卡，不能設目的地 =====
   await page.evaluate(() => { window.SHL.state.dest = null; window.SHL.setMapView('Z2-A2'); });
@@ -308,11 +388,15 @@ const TRAVEL_IDS = ['huiyao', 'yizhan', 'duyin', 'poxiao', 'chakou', 'qingwu', '
   await page.evaluate(() => { const G = window.SHL; const w = G.readRaw(); w.state.mapView = 'region'; w.state.dest = null; localStorage.setItem(G.SAVE_KEY, JSON.stringify(w)); });
   await page.goto(base + 'index.html?seed=' + SEED + '&fx=0');
   await page.waitForSelector('.map');
-  check('舊存檔 mapView「region」＝行旅頁 Z1-2', (await pageId(page)) === 'Z1-2');
+  check('舊存檔 mapView「region」＝行旅頁（DEV-10b：灰窯原全圖 HY）', (await pageId(page)) === 'HY');
+  await page.evaluate(() => { const G = window.SHL; const w = G.readRaw(); w.state.mapView = 'Z1-2'; localStorage.setItem(G.SAVE_KEY, JSON.stringify(w)); });
+  await page.goto(base + 'index.html?seed=' + SEED + '&fx=0');
+  await page.waitForSelector('.map');
+  check('舊存檔 mapView「Z1-2」（上一包的頁 id）照舊讀回區域 Z1-2', (await pageId(page)) === 'Z1-2');
   await page.evaluate(() => { const G = window.SHL; const w = G.readRaw(); w.state.mapView = 'Z9-x'; localStorage.setItem(G.SAVE_KEY, JSON.stringify(w)); });
   await page.goto(base + 'index.html?seed=' + SEED + '&fx=0');
   await page.waitForSelector('.map');
-  check('不認得的 mapView 退回行旅頁，不會壞', (await pageId(page)) === 'Z1-2');
+  check('不認得的 mapView 退回行旅頁（HY），不會壞', (await pageId(page)) === 'HY');
   check('存檔 schema 仍是 3（id 沒改，不需要升版）', await page.evaluate(() => window.SHL.readRaw().schema === 3));
 
   check('console 0 error', consoleErrors.length === 0, consoleErrors.slice(0, 5));
