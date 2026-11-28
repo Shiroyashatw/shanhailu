@@ -10,6 +10,9 @@ window.SHL = (function () {
 
   let S = null; // 目前狀態
   let listeners = [];
+  // DEV-LAW（SPEC-02）：善惡、通緝、判決的規則在 js/law.js，載入時呼叫 _attachLaw 掛進來；沒載入時一切照舊
+  let LAW = null;
+  function perkOk(f, th) { return repOk(f, th) && (!LAW || LAW.accessOpen(f)); } // 3.6 perkActive：聲望門檻＋善惡段
 
   // ================= 亂數（可指定種子，方便自動化驗證） =================
   function rnd() {
@@ -408,7 +411,7 @@ window.SHL = (function () {
         const hurt = townHurt(B.place);
         S.shops[bid] = B.stock.filter((row, i) => !hurt || i % 2 === 0).map(stockRow);
       } else if (B.pool) {
-        const pool = B.pool.slice(); const out = []; const n = B.rotate + (repOk('star', 10) ? 2 : 0);
+        const pool = B.pool.slice(); const out = []; const n = B.rotate + (perkOk('star', 10) ? 2 : 0);
         while (out.length < n && pool.length) out.push(stockRow(pool.splice(Math.floor(rnd() * pool.length), 1)[0]));
         (B.fixed || []).forEach((row) => out.push(stockRow(row))); // DEV-CAMP：常備貨（柴、火折子）排在輪換貨後面
         S.shops[bid] = out;
@@ -799,6 +802,7 @@ window.SHL = (function () {
   // B6：行走途中死亡時，死亡地點顯示為「甲往乙的途中」（travel() 設定，passTime 結束即清掉）
   let enRoute = null;
   function die(cause) {
+    if (LAW) cause = LAW.deathCause(cause); // 伏法／死於前線／死於拒捕／沉江（SPEC-02 12.2）
     const N = D.NODES[S.loc];
     const where = enRoute ? D.TIME_STR.enRoute.replace('{from}', D.NODES[enRoute.from].name).replace('{to}', D.NODES[enRoute.to].name) : N.name;
     S.dead = {
@@ -806,7 +810,7 @@ window.SHL = (function () {
       days: dayOf(S.t), hours: Math.round(S.stats.hours),
       name: fullName(), origin: identity(), age: ageOf(S.t), date: fmtDate(S.t),
       // SPEC-02 §12.2 墓誌銘接口：本包只寫 name（玩家自取名字）；善惡、所屬、終局等欄位屬之後的包
-      epitaph: { name: fullName(), cause },
+      epitaph: Object.assign({ name: fullName(), cause }, LAW ? LAW.epitaph(cause) : {}),
       attrs: D.ATTRS.map((a) => a.name + ' ' + S.attr[a.id]).join('・'),
       profs: D.PROFS.filter((p) => profLv(p.id) > 0).sort((a, b) => profLv(b.id) - profLv(a.id)).slice(0, 5).map((p) => p.name + ' ' + profLv(p.id)).join('・') || '一事無成',
       rumors: S.stats.rumors, finds: S.stats.finds, codex: S.codex.length,
@@ -867,7 +871,7 @@ window.SHL = (function () {
   // ---------- 鑑定：鑑物夠高自己來，否則城鎮付費 ----------
   const ID_NEED = { blue: 0, rare: 25, legend: 50 };
   const ID_FEE = { blue: 4, rare: 12, legend: 30 };
-  function identifyFee(eq) { return Math.ceil((ID_FEE[eq.rarity] || 0) * (repOk('star', 25) ? 0.5 : 1)); }
+  function identifyFee(eq) { return Math.ceil((ID_FEE[eq.rarity] || 0) * (perkOk('star', 25) ? 0.5 : 1)); }
   function identify(i, pay) {
     const it = S.pack[i]; if (!it || it.k !== 'eq' || !it.eq.unid) return false;
     const eq = it.eq; const need = ID_NEED[eq.rarity] || 0;
@@ -932,6 +936,7 @@ window.SHL = (function () {
   function drag(from, to) {
     if (S.dead || S.scene === 'origin' || S.scene === 'naming' || from === to) return false;
     const [fz, fv] = from.split(':'); const [tz, tv] = to.split(':');
+    if (LAW && tz === 'ground' && LAW.noDrop(from)) { log(D.LAW_STR.front.noDrop, 'bad'); emit(); return false; } // SPEC-03 2.1 第 10 條
     const inShop = S.scene === 'town' && !!S.shops[S.townTab]; const inMarket = S.scene === 'town' && !!(bld() && bld().buys);
     if (fz === 'pack') {
       const i = +fv; const it = S.pack[i]; if (!it) return false;
@@ -1146,10 +1151,14 @@ window.SHL = (function () {
     if (bandId !== 'light') gainProf('fuz', (bandId === 'normal' ? 4 : 6) * p.hours);
     log('自' + fromName + '出發，經' + p.via + '，' + p.hours + ' 小時後抵達' + D.NODES[to].name + '。');
     HOOKS.lastEncRisk = p.risk; // 只給測試讀：本趟遇襲判定實際用的 risk
+    // SPEC-02 5.5／4.3：重犯以上先判賞金獵人、黑夜出城判黑水殺手（沒案時不擲骰、不動 S.rng）
+    if (LAW && LAW.travelHook(from, to, p)) return commit();
     if (rnd() < p.risk) { startEvent(to); return commit(); }
-    enterNode(to);
+    arrive(to);
     commit();
   }
+  // 抵達一個地點：城鎮先過城門（SPEC-02 第 7 節）；城門接手時回 true
+  function arrive(id) { if (LAW && LAW.gate(id)) return; enterNode(id); }
   function enterNode(id) {
     S.loc = id;
     const N = D.NODES[id];
@@ -1163,7 +1172,7 @@ window.SHL = (function () {
     }
   }
   function toMap() { if (S.combat || S.dead) return; S.scene = 'map'; S.mapView = 'region'; S.event = null; S.loot = null; S.townTab = null; S.say = null; S.street = null; emit(); }
-  function enterHere() { if (S.combat || S.dead) return; enterNode(S.loc); commit(); }
+  function enterHere() { if (S.combat || S.dead) return; if (S.scene === 'map') arrive(S.loc); else enterNode(S.loc); commit(); }
   function setMapView(v) { S.mapView = v; emit(); }
 
   // ================= 城鎮：點建築進去，每棟各有老闆與服務 =================
@@ -1191,7 +1200,8 @@ window.SHL = (function () {
   function buyPrice(row) {
     const B = bld();
     let p = row.price / priceBonus();
-    if (B && B.faction === 'star' && repOk('star', 10)) p *= 0.95;
+    if (B && B.faction === 'star' && perkOk('star', 10)) p *= 0.95;
+    if (LAW && B) p *= LAW.priceMult(B); // SPEC-02 3.6、5.3：善惡段與通緝加價（加法疊加，上限 ×1.5）
     if (row.it.k !== 'eq' && isPotion(row.it.k) && tideOn()) p *= D.TIDE.potMult;
     return Math.max(1, Math.round(p));
   }
@@ -1203,6 +1213,8 @@ window.SHL = (function () {
   function setTab(t) {
     if (S.scene !== 'town' || S.combat) return;
     if (t && (!D.BUILDINGS[t] || D.BUILDINGS[t].place !== S.loc)) return;
+    // SPEC-02 3.6／5.3：兇名、通緝檔拒絕的店不讓進；5.7 城內扒手在進店前判定
+    if (t && LAW) { const why = LAW.refuse(t); if (why) { log(why, 'bad'); return emit(); } LAW.pickpocket(); }
     S.townTab = t || null; S.trade = null; S.street = null;
     S.say = t ? { npc: D.BUILDINGS[t].npc, text: npcLine(D.BUILDINGS[t].npc, 'greet') } : null;
     emit();
@@ -1299,7 +1311,10 @@ window.SHL = (function () {
   }
   function innCost() {
     const m = townHurt(S.loc) ? 2 : 1;
-    return { rest: 8 * m, soup: 3 * m, rumor: perk('tan', 50) ? Math.ceil(D.RUMOR.cost / 2) : D.RUMOR.cost, tea: 2, nap: 2, heal: 6, cleanse: 15, bunk: repOk('dawn', 5) ? 0 : 4, drill: 15, pozhen: 30, judge: 8, yaying: 40, report: 8 };
+    // SPEC-02 3.6：客棧、茶攤的價格依善惡段與通緝加價；鴉衛（偏正）對惡名要價 ×1.5、見聞換錢 ×0.8。沒案時倍率皆 1
+    const mi = LAW ? LAW.priceMult({ type: 'inn' }) : 1, mt = LAW ? LAW.priceMult({ type: 'tea' }) : 1, mc = LAW ? LAW.crowMult() : { price: 1, report: 1 };
+    const r = (x) => Math.round(x);
+    return { rest: r(8 * m * mi), soup: r(3 * m * mi), rumor: perk('tan', 50) ? Math.ceil(D.RUMOR.cost / 2) : D.RUMOR.cost, tea: r(2 * mt), nap: r(2 * mt), heal: 6, cleanse: 15, bunk: repOk('dawn', 5) ? 0 : 4, drill: 15, pozhen: 30, judge: r(8 * mc.price), yaying: r(40 * mc.price), report: 8 * mc.report };
   }
   // 建築服務：一律先檢查人在不在那種建築裡
   function service(k, arg) {
@@ -1332,7 +1347,7 @@ window.SHL = (function () {
         gainProf(arg, 30); addRep('dawn', 0.5); log('在校場操練' + P.name + ' 4 小時。', 'good'); break;
       }
       case 'pozhen': if (!inBld('drill') || S.skills.includes('pozhen')) return;
-        if (!repOk('dawn', 10)) { log('霍青：「先替軍團辦幾件事再說。」（破曉軍團聲望 10）', 'bad'); return emit(); } if (!pay(c.pozhen)) return;
+        if (!perkOk('dawn', 10)) { log('霍青：「先替軍團辦幾件事再說。」（破曉軍團聲望 10）', 'bad'); return emit(); } if (!pay(c.pozhen)) return;
         passTime(4, { fat: 15 }); S.skills.push('pozhen'); log('霍青傳你〈破陣〉。', 'good'); break;
       case 'offer': if (!inBld('shrine')) return;
         if (countItem('incense') < 1) { log('身上沒有線香。天星分號有賣。', 'bad'); return emit(); }
@@ -1349,19 +1364,19 @@ window.SHL = (function () {
         const fresh = S.codex.filter((x) => !S.reported.includes(x));
         if (!fresh.length) { log('鴉首：「沒有新的，就別佔我的火。」'); return emit(); }
         fresh.forEach((x) => S.reported.push(x));
-        const got = fresh.length * c.report; S.silver += got; S.stats.maxSilver = Math.max(S.stats.maxSilver, S.silver);
+        const got = Math.round(fresh.length * c.report); S.silver += got; S.stats.maxSilver = Math.max(S.stats.maxSilver, S.silver);
         addRep('crow', fresh.length * 2); log('向鴉首回報 ' + fresh.length + ' 條見聞，得銀 ' + got + ' 兩。', 'good'); break;
       }
       case 'judge': {
         const r = S.rumors.find((x) => x.id === arg); if (!inBld('crow') || !r) return;
-        if (!repOk('crow', 6)) { log('鴉首：「我不替生人看路。」（鴉衛聲望 6）', 'bad'); return emit(); } if (!pay(c.judge)) return;
+        if (!perkOk('crow', 6)) { log('鴉首：「我不替生人看路。」（鴉衛聲望 6）', 'bad'); return emit(); } if (!pay(c.judge)) return;
         r.hint = D.RUMOR.hint[r.truth]; r.traced = true; r.judged = true;
         log('鴉首看了一眼：「' + D.RUMOR.trace[r.truth] + '」', 'good'); break;
       }
       case 'yaying': if (!inBld('crow') || S.skills.includes('yaying')) return;
-        if (!repOk('crow', 14)) { log('鴉首沒有回答。（鴉衛聲望 14）', 'bad'); return emit(); } if (!pay(c.yaying)) return;
+        if (!perkOk('crow', 14)) { log('鴉首沒有回答。（鴉衛聲望 14）', 'bad'); return emit(); } if (!pay(c.yaying)) return;
         passTime(3, { fat: 10 }); S.skills.push('yaying'); log('鴉首教了你怎麼把自己藏進影子裡。習得〈鴉影〉。', 'good'); break;
-      default: return;
+      default: if (LAW && LAW.service(k, arg)) break; return; // SPEC-02：銷過、繳罰金、自首、疏通
     }
     commit();
   }
@@ -1385,7 +1400,7 @@ window.SHL = (function () {
   function streetClose() { S.street = null; S.say = null; emit(); }
 
   // ================= 委託（任務板） =================
-  function questReward(q) { return Math.round(q.reward * (perk('yi', 25) ? 1.1 : 1) * (repOk('dawn', 20) ? 1.15 : 1)); }
+  function questReward(q) { return Math.round(q.reward * (perk('yi', 25) ? 1.1 : 1) * (perkOk('dawn', 20) ? 1.15 : 1)); }
   function boardTowns() { return Object.keys(D.PLACES).filter((p) => D.PLACES[p].board); }
   // DEV-04（SPEC-01 §4.9）：委託板種類權重。deliver ×clamp(P/50, 0.4, 1.6)；P 用該鎮最近一次日結後的值（假設：questTick 在 townTick 之後）
   function questKinds(town) {
@@ -1484,6 +1499,7 @@ window.SHL = (function () {
     gainProf('yi', 4);
     if (!q.giver) addRep('dawn', q.kind === 'clear' ? 4 : q.kind === 'tide' ? 5 : 2);
     if (q.kind === 'deliver') addRep('star', 2);
+    if (LAW && q.id === 'b_refugee') LAW.act('return_tag_kin', { seen: true }); // SPEC-02 3.2：替遺屬找回軍牌（重善）
     log('交付委託「' + q.title + '」，得銀 ' + r + ' 兩' + (q.deposit ? '（含退還押金）' : ''), 'good');
     commit();
   }
@@ -1673,10 +1689,12 @@ window.SHL = (function () {
       if (td.kills >= td.need) {
         if (q) { q.status = 'done'; q.due = null; }
         repelToday = td.town;
+        if (LAW && td.kills > 0) LAW.act('hold_tide', { seen: true }); // SPEC-02 3.2：擊退獸潮並在場出力（重善）
         log('獸潮退了。' + D.NODES[td.town].name + '守住了，委託板可領「擊退獸潮」的賞。', 'good');
       } else if (tw && wrnd('tide', day, 0) < D.WORLD.P_DEF[clamp(gY, 0, 3)]) {
         S.quests = S.quests.filter((x) => x.kind !== 'tide'); // 玩家沒殺滿不領賞，賞金委託照〔既有〕撕榜
         repelToday = td.town;
+        if (LAW && td.kills > 0) LAW.act('hold_tide', { seen: true }); // 守軍擋下、玩家期間有出力：一樣算擋下獸潮
         log('守軍擋下了獸潮。', 'good');
       } else {
         S.quests = S.quests.filter((x) => x.kind !== 'tide');
@@ -1881,6 +1899,7 @@ window.SHL = (function () {
     if (before > 0 && R.crew <= 0 && !R.crewWiped) {
       R.crewWiped = true; addRep('dawn', Wd.WIPE_REP);
       log('斷路幫的據點被端了。破曉軍團聲望 +' + Wd.WIPE_REP + '。', 'good');
+      if (LAW) LAW.act('clear_camp', { seen: true }); // SPEC-02 3.2：剿匪（清空匪巢）＝中善
     }
   }
   // §4.6／§5.7 資助巡邏：在委託板建築（灰窯鎮衙、渡陰破曉募兵處）捐 N 兩進 F（Fcap 500，超過只收到上限）；
@@ -2399,7 +2418,7 @@ window.SHL = (function () {
     return clamp(p, 0.02, 0.95);
   }
   function selWt() { let w = 0; S.retreatSel.forEach((i) => (w += itemWt(S.pack[i]))); return w; }
-  function toggleRetreat(open) { if (!S.combat) return; S.combat.retreatOpen = open; if (!open) S.retreatSel = []; emit(); }
+  function toggleRetreat(open) { if (!S.combat || (open && S.combat.ctx.noRetreat)) return; S.combat.retreatOpen = open; if (!open) S.retreatSel = []; emit(); }
   function toggleDrop(i) {
     if (!S.combat || !S.pack[i]) return;
     const j = S.retreatSel.indexOf(i);
@@ -2447,6 +2466,7 @@ window.SHL = (function () {
     fx({ t: 'kill', i: e.idx });
     questProgress('kill', e.id);
     if (e.id === 'bandit') banditKilled();
+    if (LAW && E.law) LAW.killed(e, S.combat.ctx); // 守衛、賞金獵人、黑水殺手（SPEC-02 第 6、5.5、4.3 節）
     if (E.beast) { questProgress('beast'); if (S.world.tide && tideOn()) S.world.tide.kills++; }
     if (E.drop && rnd() < E.drop[1]) S.combat.drops.push({ k: E.drop[0], n: 1 });
     if (hasUnique('kill_heal')) S.hp = Math.min(maxHp(), S.hp + 8);
@@ -2570,6 +2590,7 @@ window.SHL = (function () {
     }
     FX = [];
     if (kind === 'retreat') {
+      if (c.ctx.noRetreat) { log(D.LAW_STR.front.noRetreat, 'bad'); return emit(); } // SPEC-02 10.5：前線不可撤退
       const dropWt = selWt();
       const p = retreatChance(dropWt);
       // 丟下勾選物品（落在地面）
@@ -2701,14 +2722,16 @@ window.SHL = (function () {
     return newEq(base, rarity, true);
   }
   function endCombat(how) {
-    const ctx = S.combat.ctx;
+    const c = S.combat, ctx = c.ctx;
     S.combat = null; S.retreatSel = [];
-    if (ctx.type === 'event' && ctx.then) return enterNode(ctx.then);
+    if (ctx.type === 'law' && LAW) return LAW.combatEnd(ctx, how, c);
+    if (ctx.type === 'event' && ctx.then) return arrive(ctx.then);
     enterNode(ctx.node);
   }
   function lootDone() {
     const ctx = S.loot && S.loot.ctx; S.loot = null;
-    if (ctx && ctx.type === 'event' && ctx.then) enterNode(ctx.then); else enterNode(S.loc);
+    if (ctx && ctx.type === 'law' && LAW) LAW.combatEnd(ctx, 'win');
+    else if (ctx && ctx.type === 'event' && ctx.then) arrive(ctx.then); else enterNode(S.loc);
     commit();
   }
 
@@ -2721,6 +2744,7 @@ window.SHL = (function () {
   function eventChoose(k) {
     const ev = S.event; if (!ev || ev.result) return;
     if (ev.id === 'rumor') return rumorChoose(k);
+    if (ev.law && LAW) { LAW.choose(k); return commit(); }
     const payFee = perk('shuo', 25) ? 8 : 15;
     const res = (t, cls) => { ev.result = t; log(t, cls); };
     switch (k) {
@@ -2759,7 +2783,12 @@ window.SHL = (function () {
     }
     commit();
   }
-  function eventDone() { const d = S.event && S.event.dest; S.event = null; enterNode(d || S.loc); commit(); }
+  function eventDone() {
+    const ev = S.event; const d = ev && ev.dest; S.event = null;
+    if (ev && ev.law && LAW) { LAW.eventDone(ev); return commit(); }
+    if (ev && !ev.dyn && d) arrive(d); else enterNode(d || S.loc); // 旅途事件結束後抵達城鎮也要過城門
+    commit();
+  }
 
   // ================= 介面雜項 =================
   function setOverlay(o) { S.overlay = S.overlay === o ? null : o; emit(); }
@@ -2771,7 +2800,7 @@ window.SHL = (function () {
   }
 
   // ================= 更新通知 =================
-  function commit() { save(); emit(); }
+  function commit() { if (LAW) LAW.afterAction(); save(); emit(); }
   function emit() { listeners.forEach((f) => f(S)); }
   function on(f) { listeners.push(f); }
   function restart(seed, origin) { wipeSave(); newGame(seed === undefined ? (Date.now() & 0xffffffff) : seed, origin); }
@@ -2806,6 +2835,10 @@ window.SHL = (function () {
     lightFire, addWood, campSleep, gatherWood, fireInfo, lightInfo, sleepInfo, burnHours,
     combatAction, combatActions, combatOrder, takeFx, toggleRetreat, toggleDrop, retreatChance, selWt, setTarget, playerSpeed, lootDone,
     eventChoose, eventDone, setOverlay, setProfTab, setJournalTab, sysCamp,
+    // DEV-LAW：js/law.js 用的內部介面（不給 UI 用）
+    _attachLaw: (L) => { LAW = L; },
+    _k: { get S() { return S; }, log, rnd, ri, pick, clamp, r2, wrnd, passTime, emit, commit, save, startCombat, die, checkDeath, addItem, removeItem, countItem, padPack, newEq, eqBase,
+      maxHp, attrVal, profLv, gainProf, repOf, repOk, addRep, townOf, enterNode, retreatChance, fullName, fmtTime, fmtClock, dayOf, phaseOf, bld, inBld, place, known, HOOKS },
     _debug: { passTime, sleepFoodCost, addItem, die, startCombat, newEq, gainProf, addRumor, worldTick, lootEq, addRep, addCodex, addCorrupt,
       townTick, newDay, wrnd, tradeTax, HOOKS, setNoise: (on) => { NOISE = !!on; }, rnd,
       regionTick, banditKilled, tideDelta, tideTarget, truthW, liveTruth, genQuests, killEnemy, victory,
