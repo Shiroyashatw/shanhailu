@@ -641,9 +641,9 @@ window.SHL_DATA = (function () {
     },
     // 地圖趕路（底列與圖上氣泡同一套詞；wording-map §1）
     map: {
-      hours: '路程', food: '飽食', fat: '疲累', risk: '危險', speed: '腳程',
+      hours: '路程', food: '飽食', fat: '疲累', risk: '風險', speed: '腳程',
       hoursVal: '{hours} 小時', foodVal: '−{food}', fatVal: '+{fat}', speedVal: '{pace} ×{mult}',
-      bubble1: '路程 {hours} 小時・飽食 −{food}', bubble2: '疲累 +{fat}・危險 {riskName}',
+      bubble1: '路程 {hours} 小時・飽食 −{food}', bubble2: '疲累 +{fat}・風險 {riskName}',
       // 懸浮說明：腳程為 mumi 原句；其餘四句為 wording-map §1 擬案（路程一句把「時辰」改「時數」，見 PR 說明）
       hint: {
         hours: '這次出發會耗掉的時間，依路線與目前腳程算出',
@@ -658,7 +658,7 @@ window.SHL_DATA = (function () {
       target: '目標', reward: '報酬', whereHere: '送到此地交付', whereBring: '帶回此地交付', due: '時限', risk: '風險',
       rewardVal: '{reward} 兩', depositVal: '・押金 {deposit} 兩',
       dueLong: '長期', dueToday: '今日截止', dueLeft: '剩 {n} 天',
-      riskVal: '危險 {level}', riskNone: '危險 未定',
+      riskVal: '{level}', riskNone: '未定',
       failDeadline: '逾期則撕榜', failDeposit: '逾期押金沒收', failNone: '失敗罰則未定',
       take: '揭榜', deliver: '交付', claimed: '已交付', delivering: '送達', progress: '進度 {a}/{b}',
       dueLongLeft: '長期・剩 {n} 天', failLong: '逾期撕榜，破曉聲望 −1',
