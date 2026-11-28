@@ -86,8 +86,9 @@ async function shot(page, name) {
   console.log('SHOT  ' + path.relative(ROOT, path.join(SHOTS, name)));
 }
 // 每段從乾淨狀態開始：關獸潮、關雜訊、天候固定晴、夏季第 40 日 12:00（不冷、不跨午夜）
+// DEV-WX：SPEC-CAMP 的柴與營火數值是在「無風、無連日天象」下定的（SPEC-WX 7.3），所以這裡固定 calmWx
 const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); const S = G.state;
-  S.world.tide = null; S.world.next = 1e9; G._debug.setNoise(false); G._debug.forceWeather('clear');
+  S.world.tide = null; S.world.next = 1e9; G._debug.setNoise(false); G._debug.forceWeather('clear'); G._debug.calmWx(true);
   S.t = (40 - 1) * 1440 + 12 * 60; S.hp = G.maxHp(); S.food = 90; S.fat = 10; S.cold = 0; S.silver = 500;
   S.equip.bag = G._debug.newEq('bag_fine').eq; while (S.pack.length < G.bagCap()) S.pack.push(null); return true; })()`; // 大背包：情境裡東西多，避免落地
 

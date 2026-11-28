@@ -62,9 +62,18 @@ window.SHL = (function () {
   // 相容：isNight ≡ phaseOf(t) === 'night'（即 h ≥ 20 || h < 5，行為與舊判定相同）
   function isNight(t) { return phaseOf(t) === 'night'; }
   // SPEC-TIME 3.2：天候是純函式，只看 S.seed 與時刻，不吃 S.rng、不存檔。
-  // FORCE_WX 只給測試固定天候（_debug.forceWeather），不存檔；正常遊戲永遠是 null。
-  let FORCE_WX = null;
-  function weatherAt(t) { if (t === undefined) t = S.t; return FORCE_WX || TM.weatherAt(S.seed, t); }
+  // DEV-WX：天況、風、連日天象一律呼叫 js/time.js 的接口（目前存檔種子由這裡註冊）；人在哪裡就看哪裡的「當地」天況
+  // （SPEC-WX 7.5 地點的 wxOverride）。測試要固定天候用 _debug.forceWeather／forceWind／forceWxEvent／calmWx（只在 time.js、不存檔）。
+  TM.setSeedSource(() => (S ? S.seed : 0));
+  function weatherAt(t) { if (t === undefined) t = S.t; return TM.weatherHere(t, S ? S.loc : null); }
+  function windAt(t) { return TM.windAt(t === undefined ? S.t : t); }
+  function wxEvent(t) { return TM.wxEventAt(t === undefined ? S.t : t); }
+  // wxSince 也照測試強制走（強制「沒有天象」時回 Infinity；強制某天象的過後第 n 天時回 n）
+  function wxSince(kind, t) {
+    if (t === undefined) t = S.t;
+    const f = TM._forced(); if ('ev' in f) return f.ev && f.ev.kind === kind && f.ev.phase === 'after' ? f.ev.day || 1 : Infinity;
+    return TM.wxSince(kind, t);
+  }
   function fmtPhase(t) { return D.TIME_STR.phase[phaseOf(t)]; }
   // 右欄時間：元年春・第 12 日・白天 14:30（時段名為主、鐘點為次級）
   function fmtStamp(t) { return D.TIME_STR.stamp.replace('{date}', fmtDate(t)).replace('{day}', dayOf(t)).replace('{phase}', fmtPhase(t)).replace('{clock}', fmtClock(t)); }
@@ -104,7 +113,7 @@ window.SHL = (function () {
     const b = D.BASES[baseId];
     rarity = rarity || 'white';
     const eq = { uid: ++S.uid, base: baseId, rarity, name: b.name, affixes: [], unique: null, unid: !!unid && rarity !== 'white' };
-    if (b.slot !== 'bag') {
+    if (b.slot !== 'bag' && !(b.plain && rarity === 'white')) {
       const [lo, hi] = D.RARITY[rarity].affix;
       const n = ri(lo, hi);
       const pool = Object.keys(D.AFFIXES).filter((k) => !(k === 'dmg' && !b.dmg && b.slot !== 'ring' && b.slot !== 'amulet' && b.slot !== 'gloves'));
@@ -245,9 +254,13 @@ window.SHL = (function () {
   function paceMult() { return Math.floor(speedMult() * 100 + 0.5 + 1e-9) / 100; }
   // 單一邊的有效腳程 M_i：雪天野徑 ×0.85、官道 ×0.925 與左欄 M 相乘後再 half-up 取兩位（3.1、7.2）
   // 假設：雪的倍率取「出發當下」的天候（行走途中跨 05:00 換天候日不重算）。
+  // DEV-WX：大雨、大霧、大雪的速度（D.TIME.WX_SPEED）；大雪隔天積雪仍比照雪慢一日；颶風來襲官道再 ×0.7
   function edgeMult(e, t) {
-    const sp = D.TIME.WX_SPEED[weatherAt(t === undefined ? S.t : t)];
-    const f = sp ? (e.road ? sp.road : sp.wild) : 1;
+    if (t === undefined) t = S.t;
+    const sp = D.TIME.WX_SPEED[weatherAt(t)];
+    let f = sp ? (e.road ? sp.road : sp.wild) : 1;
+    if (snowpack(t)) f = Math.min(f, e.road ? D.WX.SNOWPACK.road : D.WX.SNOWPACK.wild);
+    if (e.road && evStrike('typhoon', t)) f *= D.WX.TYPHOON.ROAD_SPEED;
     return Math.floor(speedMult() * f * 100 + 0.5 + 1e-9) / 100;
   }
   function paceName(m) {
@@ -281,6 +294,7 @@ window.SHL = (function () {
     if (S.fat >= 80) h -= 0.15;
     if (S.food < 20) h -= 0.05;
     const cf = coldFx(); if (cf.hit) h += cf.hit; // 寒顫 −10%、凍僵 −15%（6.1；命中相加後夾 0.3–0.98）
+    h += wxHitAdd(); // DEV-WX：弓弩受風與大霧影響（地城不看天候）
     return clamp(h, 0.3, 0.98);
   }
   function dodgeChance() { return clamp(0.1 + profLv('shan') * 0.002 + (attrVal('shen') - 10) * 0.01, 0.02, 0.45); }
@@ -322,6 +336,7 @@ window.SHL = (function () {
       shops: {}, dead: null,
     };
     campFields(S); // DEV-CAMP：已會的方子、藥爐投料、祛瘴藥力（缺欄位的舊存檔讀檔時一樣以預設補）
+    wxFields(S); // DEV-WX：油布棚、紅霧與烤柴累積、看天色、已清的斷路（缺欄位讀檔時以預設補）
     initTownWorld(S);
     // 獸潮首次日程改用世界擲骰（SPEC-01 E4；對齊 sim/lib/world.js 的 'tide-first'）
     S.world.next = wri('tide-first', 0, 0, D.TIDE.first[0], D.TIDE.first[1]);
@@ -454,6 +469,7 @@ window.SHL = (function () {
     if (!hasNameStruct(S.name)) { S.name = fallbackName(); save(); }
     // DEV-CAMP：缺欄位以預設補（不升 SCHEMA）；舊檔裡燒著的營火 S.fire／fireUntil 原樣保留，照剩餘時間繼續燒（AC 13）
     campFields(S);
+    wxFields(S); // DEV-WX：缺欄位以預設補（不升 SCHEMA）
     return true;
   }
 
@@ -605,7 +621,10 @@ window.SHL = (function () {
       const t0 = st.t, t1 = nextCut(st, t0, tEnd), dm = t1 - t0, f = dm / 60;
       // 1. 時段、季節、天候、exposure 一律取切片起點
       const phase = phaseOf(t0), season = seasonOf(t0), wx = weatherAt(t0);
+      // DEV-WX：雷陣雨（沒遮蔽）、颶風來襲（沒天然遮蔽）把營火澆熄；熄火後這一片就算 outdoor
+      if (st.fire && st.fireUntil > t0 && fireDoused(t0)) { st.fire = false; if (live) log(D.WX_STR.doused, 'bad'); }
       const exposure = base === 'camp' && !st.fire ? 'outdoor' : base;
+      if (live) wxSlice(t0, dm, exposure);
       const ctx = { t: t0, loc: S.loc, exposure, phase, season, weather: wx };
       // 2. 營火：到時熄滅（B4：熄火時刻是切片邊界，之後的切片視為 outdoor）
       if (st.fire && t1 >= st.fireUntil) { st.fire = false; if (live) log(D.TIME_STR.fireOut); }
@@ -659,6 +678,7 @@ window.SHL = (function () {
     if (t1 % 60 === 0) E('time.hour', { t: t1, hour: minOfDay(t1) / 60 });
     const p0 = phaseOf(t0), p1 = phaseOf(t1); if (p0 !== p1) E('time.phase', { from: p0, to: p1, t: t1 });
     const w0 = weatherAt(t0), w1 = weatherAt(t1); if (w0 !== w1) E('time.weather', { from: w0, to: w1, t: t1 });
+    wxBoundary(t1); // DEV-WX：05:00 換天候日時發 wx.day／wx.phase／wx.aftermath
     if (minOfDay(t1) === 0) {
       E('time.newDay', { day: dayOf(t1) });
       const s0 = seasonOf(t1 - 1), s1 = seasonOf(t1);
@@ -690,12 +710,15 @@ window.SHL = (function () {
     const mins = Math.round(hours * 60); if (mins <= 0) return;
     timeFields(S);
     const t0 = S.t;
+    WXACC = { camp: 0, storm: 0, mist: 0 };
     settle(S, mins, opts, true);
+    const acc = WXACC; WXACC = null;
     S.stats.hours += (S.t - t0) / 60;
     // 內部數值切片中保留小數，passTime 結束才四捨五入存回（6.2 裁定：飽食整數儲存，P-01 低優先不處理）
     S.food = Math.round(S.food); S.fat = Math.round(S.fat); S.cold = Math.round(S.cold); S.hp = Math.round(S.hp);
     if (S.cause) { S.stats.cause = S.cause; delete S.cause; }
     delete S.deadAt;
+    wxAfterPass(acc); // DEV-WX：烤乾濕柴、紅霧潮侵蝕、雷擊（只在那種天候裡才擲 S.rng）
     checkDeath();
   }
   // 6.5 預覽：純函式，不改 S、不用 S.rng；回傳預測的食、疲、寒、hp 與是否致死（deathIn＝距今幾小時）
@@ -779,14 +802,17 @@ window.SHL = (function () {
     if (!S.nodes[id]) {
       const W = D.WILDS[id]; const pts = {};
       const se = seasonOf(S.t); const tide = tideOn();
-      if (W) W.points.concat(extraPoints(id)).forEach((p) => {
+      if (W) W.points.concat(extraPoints(id), wxPoints(id)).forEach((p) => {
         let m = p.max;
         if (p.kind === 'herb') m += se === 0 ? 1 : se === 3 ? -1 : 0; // 春多冬少
+        if (p.kind === 'herb' && !p.wx) m = wxHerbMax(m); // DEV-WX：雨後、熱旱、颶風（SPEC-WX 第 5 節；集中在 wxHerbMax）
         if (p.kind === 'track') m += (se === 2 ? 1 : 0) + (tide ? 1 : 0); // 秋與獸潮獸跡多
         pts[p.id] = Math.max(0, m);
       });
       S.nodes[id] = { pts };
     }
+    // DEV-WX：當天才冒出來的天象採集點（紅霧潮過後的血苔叢）補進今天的狀態
+    wxPoints(id).forEach((p) => { if (!(p.id in S.nodes[id].pts)) S.nodes[id].pts[p.id] = p.max; });
     return S.nodes[id];
   }
 
@@ -978,15 +1004,17 @@ window.SHL = (function () {
   }
 
   // ================= 地圖與移動：每個地點都能走、都能探查 =================
-  function neighbors(id) {
+  // ok：邊可不可以走（DEV-WX：颶風來襲野徑不能走、颶風過後被擋的那條野徑；route() 傳入，自動繞路）
+  function neighbors(id, ok) {
     const out = [];
-    D.EDGES.forEach((e) => { if (!known(e.a) || !known(e.b)) return; if (e.a === id) out.push([e.b, e]); else if (e.b === id) out.push([e.a, e]); });
+    D.EDGES.forEach((e) => { if (!known(e.a) || !known(e.b) || (ok && !ok(e))) return; if (e.a === id) out.push([e.b, e]); else if (e.b === id) out.push([e.a, e]); });
     return out;
   }
   function route(from, to, roadOnly) {
     // Dijkstra 先求（總時數, 野徑段數）字典序最短，只走已知的地點；再在所有並列最短路線中依序比
     // (3) 路線險值 risk3(routeRisk)（以呼叫當下出發的整段路程、負重、獸潮、R 計）較低者，(4) 節點 id 序列字典序較小者。
     // SPEC-TIME 7.1b／AC 20、數值 18:14 裁定：結果不隨 NODES／EDGES 的排列順序或邊的端點寫法改變。
+    const ok = edgeOpenFn(S.t);
     const dist = {}, wild = {}, Q = Object.keys(D.NODES).filter(known);
     Q.forEach((k) => { dist[k] = Infinity; wild[k] = Infinity; }); dist[from] = 0; wild[from] = 0;
     const better = (h1, w1, h2, w2) => h1 < h2 || (h1 === h2 && w1 < w2);
@@ -994,7 +1022,7 @@ window.SHL = (function () {
     while (left.size) {
       let u = null; left.forEach((k) => { if (u === null || better(dist[k], wild[k], dist[u], wild[u])) u = k; });
       left.delete(u);
-      neighbors(u).forEach(([v, e]) => {
+      neighbors(u, ok).forEach(([v, e]) => {
         if (roadOnly && !e.road) return;
         const h = dist[u] + e.h, w = wild[u] + (e.road ? 0 : 1);
         if (better(h, w, dist[v], wild[v])) { dist[v] = h; wild[v] = w; }
@@ -1004,7 +1032,7 @@ window.SHL = (function () {
     const paths = [];
     const walk = (c, edges, nodes) => {
       if (c === from) { paths.push({ edges, nodes: [from].concat(nodes) }); return; }
-      neighbors(c).forEach(([u, e]) => {
+      neighbors(c, ok).forEach(([u, e]) => {
         if ((roadOnly && !e.road) || nodes.includes(u) || dist[u] + e.h !== dist[c] || wild[u] + (e.road ? 0 : 1) !== wild[c]) return;
         walk(u, [e].concat(edges), [c].concat(nodes));
       });
@@ -1038,6 +1066,7 @@ window.SHL = (function () {
     if (band.id === 'heavy' || band.id === 'over') risk *= 1.4;
     if (wild && perk('jiao', 25)) risk *= 0.8;
     if (wild && tideOn()) risk *= 1.5;
+    risk *= wxWalkRisk(edges, t0); // DEV-WX：颶風來襲 ×1.6、狂風含野徑 ×1.15（封頂仍在所有乘項之後只做一次）
     return Math.min(D.WORLD.RISK_CAP, risk * riskR(wild));
   }
   // SPEC-TIME 7.1b：先封頂 RISK_CAP，再 half-up 取三位，回傳千分位整數（防浮點：0.1495 → 150）
@@ -1065,7 +1094,9 @@ window.SHL = (function () {
     // 6.5：行走前預覽生存（travel() 用同一組參數真的走）；passOpts.fat 先扣回 fatred，因為 passTime 會再乘一次
     const passOpts = { fat: fat / ((1 - affixSum('fatred') / 100) || 1), food, exposure: 'outdoor' };
     const surv = previewSurvival(hours, passOpts);
-    return { edges, hours, fat, food, risk, riskName, mult: sm, pace: paceName(sm), via, wild, R, weather: weatherAt(), passOpts, surv };
+    // DEV-WX：路不通（颶風來襲野徑不能走、斷路且沒得繞）時 edges 為空；大霧走野徑可能迷路
+    const blocked = !edges.length && to !== S.loc, lostP = wild && weatherAt() === 'heavyfog' ? D.WX.HEAVYFOG.LOST_P : 0;
+    return { edges, hours, fat, food, risk, riskName, mult: sm, pace: paceName(sm), via, wild, R, weather: weatherAt(), wind: windAt(), passOpts, surv, blocked, lostP };
   }
   // SPEC-TIME 7.1b briefDanger「出城路險」：本鎮到每個已知目的地照 route() 的路線各算一次，取最高。
   // risk_base × R × (1 + w_now) × wxRisk × 獸潮 1.5（只乘含野徑的路線）；不含超載、詞綴；封頂後取三位分檔。
@@ -1132,12 +1163,14 @@ window.SHL = (function () {
     if (!deathConfirm('travel:' + to + ':' + S.t, p.surv)) return; // 預測會死：二次確認（6.5）
     const from = S.loc, fromName = D.NODES[from].name;
     if (S.ground.items.length && S.ground.node === S.loc) log('留在' + fromName + '地面的東西沒帶走。');
-    S.fire = false;
+    S.fire = false; S.tarpAt = null; // DEV-WX：離開就收棚
     S.dest = null;
     const bandId = loadBand().id;
     // B6：先 passTime（exposure 明確為 outdoor），走完才改 S.loc；途中死亡時死亡地點記為「途中」
     enRoute = { from, to };
     passTime(p.hours, p.passOpts);
+    // DEV-WX：大霧裡走野徑可能迷路，多走 1–2 小時（只在大霧時擲 S.rng）
+    if (!S.dead && p.lostP && rnd() < p.lostP) { const h = ri(D.WX.HEAVYFOG.LOST_H[0], D.WX.HEAVYFOG.LOST_H[1]); passTime(h, { exposure: 'outdoor' }); log(wxTx(D.WX_STR.lost, { h }), 'bad'); }
     enRoute = null;
     if (S.dead) return commit();
     S.loc = to; S.ground = { node: to, items: [] };
@@ -1205,6 +1238,7 @@ window.SHL = (function () {
     if (t && (!D.BUILDINGS[t] || D.BUILDINGS[t].place !== S.loc)) return;
     S.townTab = t || null; S.trade = null; S.street = null;
     S.say = t ? { npc: D.BUILDINGS[t].npc, text: npcLine(D.BUILDINGS[t].npc, 'greet') } : null;
+    if (t) omenSay(D.BUILDINGS[t].npc); // DEV-WX：前兆日茶攤、客棧主動講
     emit();
   }
   function shopRows() { return S.shops[S.townTab] || []; }
@@ -1358,6 +1392,16 @@ window.SHL = (function () {
         r.hint = D.RUMOR.hint[r.truth]; r.traced = true; r.judged = true;
         log('鴉首看了一眼：「' + D.RUMOR.trace[r.truth] + '」', 'good'); break;
       }
+      // DEV-WX（SPEC-WX 第 4 節）：鴉衛聲望夠的人可以問未來 3 日（一定準）
+      case 'wxask': {
+        if (!inBld('crow')) return;
+        const C = D.WX.CROW, X = D.WX_STR;
+        if (!repOk('crow', C.rep)) { log(wxTx(X.crowNeed, C), 'bad'); return emit(); }
+        if (!pay(C.cost)) return;
+        log(X.crowHead);
+        TM.forecast(S.t, C.days).forEach((f) => log(wxTx(X.crowDay, { d: '第 ' + f.day + ' 日', weather: wxDayName(f), wind: windName(f.wind), ev: f.event ? '・' + evName(f.event) : '' })));
+        break;
+      }
       case 'yaying': if (!inBld('crow') || S.skills.includes('yaying')) return;
         if (!repOk('crow', 14)) { log('鴉首沒有回答。（鴉衛聲望 14）', 'bad'); return emit(); } if (!pay(c.yaying)) return;
         passTime(3, { fat: 10 }); S.skills.push('yaying'); log('鴉首教了你怎麼把自己藏進影子裡。習得〈鴉影〉。', 'good'); break;
@@ -1380,6 +1424,7 @@ window.SHL = (function () {
   function streetTalk(npc) {
     const N = D.NPCS[npc]; const P = place(); if (!N || !P || !P.street.includes(npc) || S.townTab) return;
     S.street = npc; S.say = { npc, text: npcLine(npc, 'greet') };
+    omenSay(npc); // DEV-WX：老礦工
     emit();
   }
   function streetClose() { S.street = null; S.say = null; emit(); }
@@ -1733,7 +1778,8 @@ window.SHL = (function () {
     if (!t || !PL) return null;
     const named = PL.street.length;
     const patrol = clamp(t.Geff | 0, 0, 3);
-    const anon = Math.max(0, Math.min(Math.round(t.P / 10), CROWD_MAX - named - patrol));
+    // DEV-WX：壞天氣路人變少（颶風來襲全躲起來；D.WX.CROWD）
+    const anon = Math.max(0, Math.round(Math.min(Math.round(t.P / 10), CROWD_MAX - named - patrol) * wxCrowdMult()));
     return { P: t.P, Geff: t.Geff, named, patrol, anon, total: named + patrol + anon };
   }
   function garrisonName(g) { return D.WORLD.GARRISON_NAMES[clamp(g | 0, 0, 3)]; }
@@ -1775,7 +1821,8 @@ window.SHL = (function () {
       const t = W.towns[tid], y = snap[tid], bs = Wd.BASE[tid];
       const prevBrief = t.brief || {};
       // 5.1 稅（用目前 taxCut 算 Inc，之後才遞減計數器）
-      const mult = HOOKS.taxMult[tid] === undefined ? 1 : HOOKS.taxMult[tid];
+      const wxT = wxTownAdj(tid, day); // DEV-WX：颶風來襲與過後、大雨大雪天（SPEC-WX 3.1、第 5 節；幅度保守）
+      const mult = (HOOKS.taxMult[tid] === undefined ? 1 : HOOKS.taxMult[tid]) * wxT.taxMult;
       const incFull = Wd.K_TAX[tid] * y.P * (Wd.TAX_O0 + Wd.TAX_O1 * y.O) * mult;
       const cut = t.taxCut > 0;
       const Inc = incFull * (cut ? Wd.TAX_CUT_MULT : 1);
@@ -1798,7 +1845,7 @@ window.SHL = (function () {
       }
       // 5.3 繁榮與治安（獸潮項 tideDelta 待 DEV-04；販人回饋 −0.2×soldToday 屬 §5.10，無人認領，恆 0）
       const Pcap = Wd.P_CAP;
-      const Pstar = bs.P_base + Wd.P_OF_O * (y.O - bs.O_base) + (HOOKS.pTargetOffset[tid] || 0);
+      const Pstar = bs.P_base + Wd.P_OF_O * (y.O - bs.O_base) + (HOOKS.pTargetOffset[tid] || 0) + wxT.pOff;
       const Ostar = bs.O_base + Wd.O_OF_P * (y.P - bs.P_base) - Wd.O_OF_B * (B - Wd.B_REF) + Wd.O_PER_G * (t.Geff - bs.G0) + Wd.PATROL[t.Lpat];
       const td = tideDelta(tid, day);
       let eps = 0;
@@ -1948,8 +1995,10 @@ window.SHL = (function () {
   // ================= 探查：每個地點固定幾樣發現，依序找到 =================
   function exploreInfo(id) { id = id || S.loc; return { found: S.found[id] || 0, total: (D.EXPLORE[id] || []).length }; }
   function extraPoints(id) { return (D.EXPLORE[id] || []).slice(0, S.found[id] || 0).filter((e) => e.kind === 'point').map((e) => e.point); }
-  function wildPoints(id) { return D.WILDS[id].points.concat(extraPoints(id)); }
+  function wildPoints(id) { return D.WILDS[id].points.concat(extraPoints(id), wxPoints(id)); }
   function localBeast(id) {
+    // DEV-WX 3.5：紅霧潮來襲時，西側地點的夜警與遇險有機率換成紅霧妖（只在那時候擲 S.rng）
+    if (D.WX.REDMIST.WEST.includes(id) && evStrike('redmist') && rnd() < D.WX.REDMIST.WRAITH_P) return 'wraith';
     if (D.DUNGEONS[id]) return D.DUNGEONS[id].floors[0][0];
     const W = D.WILDS[id]; const t = W && W.points.filter((x) => x.kind === 'track' && D.ENEMIES[x.enemy].beast);
     return t && t.length ? pick(t).enemy : 'wolf';
@@ -2219,33 +2268,40 @@ window.SHL = (function () {
     commit();
   }
   // ================= 柴、營火、露宿（SPEC-CAMP 第 3、4 節；寒意速率與露宿風險公式照 SPEC-TIME，不改） =================
-  function burnHours(wx) { return D.CAMP.BURN[wx || weatherAt(S.t)]; }
+  // DEV-WX：每根柴燒多久再乘風的倍率（大風 ×0.75、狂風 ×0.5；SPEC-WX 第 2 節）
+  function burnHours(wx, t) { if (t === undefined) t = S.t; return D.CAMP.BURN[wx || weatherAt(t)] * D.WX.WIND.BURN[windAt(t).level]; }
   function fireLeftMin() { return S.fire ? Math.max(0, (S.fireUntil || 0) - S.t) : 0; }
   // 營火剩幾小時（顯示用，往下取到半小時）
   function fireInfo() { const m = fireLeftMin(); return { lit: !!S.fire, mins: m, hours: Math.floor(m / 30) / 2, perWood: burnHours(), cap: D.CAMP.CAP_H, full: S.fire && m >= D.CAMP.CAP_H * 60 }; }
   // 生火條件（4.1）：柴 ×2＋火折子 ×1；沒有火折子時野營 ≥10 可鑽木取火（不耗火折子、多 0.5 小時）
+  // DEV-WX：濕柴也能生火（乾柴不夠時才用，多花 0.5 小時）；大風以上多花 0.5 小時；大雨、狂風沒遮蔽、颶風來襲沒天然遮蔽生不起火（block）
   function lightInfo() {
-    const L = D.CAMP.LIGHT, wood = countItem('wood'), tinder = countItem('tinder'), useTinder = tinder >= L.tinder, drill = !useTinder && profLv('ying') >= L.drillLv;
+    const L = D.CAMP.LIGHT, dry = countItem('wood'), wet = countItem('wood_wet'), wood = dry + wet, tinder = countItem('tinder'), useTinder = tinder >= L.tinder, drill = !useTinder && profLv('ying') >= L.drillLv;
     const lack = [];
     if (wood < L.wood) lack.push('柴 ' + wood + '/' + L.wood);
     if (!useTinder && !drill) lack.push('火折子');
-    return { ok: !lack.length, lack, useTinder, drill, hours: L.h + (drill ? L.drillH : 0) };
+    const useDry = Math.min(dry, L.wood), useWet = Math.min(wet, L.wood - useDry), block = fireBlock();
+    const hours = L.h + (drill ? L.drillH : 0) + D.WX.WIND.LIGHT_H[windAt().level] + (useWet ? D.WX.WET_WOOD.LIGHT_H : 0);
+    return { ok: !lack.length && !block, lack, block, blockText: block ? fireBlockText(block) : '', useTinder, drill, hours, useDry, useWet, pitch: !block && tarpNeeded(S.t) };
   }
   function lightFire() {
     if (S.scene !== 'wild' || S.dead) return;
     timeFields(S);
     if (S.fire) { log('營火已經燒著了。'); return emit(); }
     const li = lightInfo(), L = D.CAMP.LIGHT;
+    if (li.block) { log(li.blockText, 'bad'); return emit(); } // DEV-WX：天候生不起火（說明原因）
     if (!li.ok) { log('生不了火：缺' + li.lack.join('、') + '。', 'bad'); return emit(); }
-    removeItem('wood', L.wood);
+    if (li.pitch && !pitchTarp()) return commit(); // DEV-WX：先搭油布棚（0.5 小時）
+    removeItem('wood', li.useDry); if (li.useWet) removeItem('wood_wet', li.useWet);
     if (li.useTinder) removeItem('tinder', L.tinder);
     passTime(li.hours, { fat: 1 }); // 生火這段時間仍是 outdoor（SPEC-TIME 6.4）
     if (S.dead) return commit();
-    // 4.2：生火用的 2 根柴算在內，每根依「放進去當下」的天候燒 2／1 小時（＝晴霧 4、雨雪 2 小時）
-    const h = Math.min(D.CAMP.CAP_H, L.wood * burnHours(weatherAt(S.t)));
-    S.fire = true; S.fireUntil = S.t + h * 60;
+    // 4.2：生火用的 2 根柴算在內，每根依「放進去當下」的天候燒 2／1 小時（＝晴霧 4、雨雪 2 小時）；DEV-WX：再乘風，濕柴只燒一半
+    const h = Math.min(D.CAMP.CAP_H, (li.useDry + li.useWet * D.WX.WET_WOOD.BURN) * burnHours(weatherAt(S.t)));
+    S.fire = true; S.fireUntil = S.t + Math.round(h * 60);
     gainProf('ying', 4);
-    log((li.drill ? '鑽木取火，' : '') + '生起營火，能燒 ' + h + ' 小時。可以烤乾糧；帶著行腳藥爐也能煉藥。');
+    log((li.drill ? '鑽木取火，' : '') + (li.useWet ? '拿濕柴硬生，' : '') + '生起營火，能燒 ' + Math.round(h * 10) / 10 + ' 小時。可以烤乾糧；帶著行腳藥爐也能煉藥。');
+    wildfireCheck();
     commit();
   }
   // 添柴（4.2）：有火時隨時添、不花時間；每根照當下天候延長；一堆火最多蓄到 12 小時（超出的部分燒不進去）
@@ -2253,22 +2309,30 @@ window.SHL = (function () {
     if (S.scene !== 'wild' || S.dead) return;
     n = Math.max(1, (n | 0) || 1);
     if (!S.fire) { log('還沒生火。', 'bad'); return emit(); }
-    const have = countItem('wood');
-    if (have < 1) { log('身上沒有柴。', 'bad'); return emit(); }
+    const dry = countItem('wood'), wet = countItem('wood_wet');
+    if (dry + wet < 1) { log('身上沒有柴。', 'bad'); return emit(); }
     const cap = S.t + D.CAMP.CAP_H * 60;
     if (S.fireUntil >= cap) { log('火已經蓄滿 ' + D.CAMP.CAP_H + ' 小時，不用再添。'); return emit(); }
-    const per = burnHours() * 60; let used = 0;
-    while (used < Math.min(n, have) && S.fireUntil < cap) { S.fireUntil = Math.min(cap, S.fireUntil + per); used++; }
-    removeItem('wood', used);
-    log('添了 ' + used + ' 根柴，營火還能燒 ' + fireInfo().hours + ' 小時' + (S.fireUntil >= cap ? '（已蓄滿）' : '') + '。');
+    // DEV-WX：先添乾柴，乾柴用完才添濕柴（只燒一半時間）；每根照當下天候與風
+    const per = burnHours() * 60; let used = 0, usedWet = 0;
+    while (used + usedWet < n && S.fireUntil < cap) {
+      if (used < dry) { S.fireUntil = Math.min(cap, S.fireUntil + Math.round(per)); used++; }
+      else if (usedWet < wet) { S.fireUntil = Math.min(cap, S.fireUntil + Math.round(per * D.WX.WET_WOOD.BURN)); usedWet++; }
+      else break;
+    }
+    if (used) removeItem('wood', used);
+    if (usedWet) removeItem('wood_wet', usedWet);
+    log('添了 ' + (used + usedWet) + ' 根柴' + (usedWet ? '（濕柴 ' + usedWet + '）' : '') + '，營火還能燒 ' + fireInfo().hours + ' 小時' + (S.fireUntil >= cap ? '（已蓄滿）' : '') + '。');
     commit();
   }
   // 露宿前的檢查（4.3）：有火時看柴夠不夠燒 8 小時，不夠算出還差幾根（以當下天候計）；沒火疲累回復減半
   function sleepInfo() {
     const C = D.CAMP, need = C.SLEEP_H * 60, lit = !!S.fire, left = fireLeftMin();
     const short = lit && left < need ? Math.ceil((need - left) / (burnHours() * 60)) : 0;
-    const rec = 50 * (S.skills.includes('xi') ? 1.25 : 1) * (perk('ying', 50) ? 1.25 : 1) * (lit ? 1 : C.NOFIRE_REC);
-    return { lit, short, rec, hours: C.SLEEP_H, opts: { food: 16, fat: -rec } };
+    // DEV-WX：大雨、大雪、狂風且沒有遮蔽（含身上的油布棚）回復 ×0.5；有鋪蓋回復 ×1.25（SPEC-WX 第 5、6 節）
+    const harsh = harshWx(S.t) && !(sheltered() || hasTarp()), bedroll = countItem('bedroll') > 0;
+    const rec = 50 * (S.skills.includes('xi') ? 1.25 : 1) * (perk('ying', 50) ? 1.25 : 1) * (lit ? 1 : C.NOFIRE_REC) * (harsh ? D.WX.CAMP.HARSH_REC : 1) * (bedroll ? D.WX.CAMP.BEDROLL_REC : 1);
+    return { lit, short, rec, hours: C.SLEEP_H, opts: { food: 16, fat: -rec }, harsh, bedroll, pitch: tarpNeeded(S.t), riskMul: wxCampRiskMul(S.t, true) };
   }
   // 露宿：柴不夠或預測會死（SPEC-TIME B15）時，第一次按只提示，同一時刻再按一次才睡（可以照睡）
   let campAck = null;
@@ -2284,7 +2348,8 @@ window.SHL = (function () {
       return emit();
     }
     campAck = null;
-    // 夜警風險照 SPEC-TIME 7.1（有火沒火一樣）
+    if (si.pitch && !pitchTarp()) return commit(); // DEV-WX：下雨下雪或大風，有油布棚就先搭（0.5 小時）
+    // 夜警風險照 SPEC-TIME 7.1（有火沒火一樣）；DEV-WX 的遮蔽與颶風倍率經 Time.mod('riskMul') 進來
     const risk = campRisk(S.t);
     passTime(si.hours, si.opts);
     if (S.dead) return commit();
@@ -2308,11 +2373,348 @@ window.SHL = (function () {
     const W = D.WILDS[S.loc] || {}, GW = D.CAMP.GATHER, rg = GW.yield[W.wood] || GW.yield['中'];
     passTime(GW.h, { fat: GW.fat });
     if (S.dead) return commit();
-    const n = ri(rg[0], rg[1]);
+    // DEV-WX：颶風過後 3 日林地倒木，數量加倍；雨雪天撿到的是濕柴（以撿完時的天況算）
+    const n = ri(rg[0], rg[1]) * woodMult(), wet = D.WX.PRECIP.includes(weatherAt()), k = wet ? 'wood_wet' : 'wood';
     gainProf('ying', 4);
-    const lost = n ? addItem({ k: 'wood', n }) : 0;
-    log(n ? '撿了 ' + n + ' 根柴' + (lost ? '，行囊滿，' + lost + ' 根落在地面' : '') + '。' : '附近找不到能燒的柴。', n ? '' : 'bad');
+    const lost = n ? addItem({ k, n }) : 0;
+    log(n ? '撿了 ' + n + ' 根' + (wet ? '濕柴' : '柴') + (lost ? '，行囊滿，' + lost + ' 根落在地面' : '') + '。' + (wet ? D.WX_STR.wetWood : '') : '附近找不到能燒的柴。', n ? '' : 'bad');
     commit();
+  }
+
+  // ================= DEV-WX 天候加深（SPEC-WX v0.1）：把風、新天況、連日天象接到各系統 =================
+  // 純函式（天況、風、天象、預報、遮蔽、潛行倍率）都在 js/time.js；這裡只放要讀寫 S 的規則與修正器。
+  // 數值全在 D.WX（〔規格〕／〔初值〕標在 data.js）。
+  // 存檔欄位（缺欄位的舊存檔讀檔時以預設補，不升 SCHEMA）：
+  //   S.tarpAt    油布棚搭在哪個地點（離開就收）
+  //   S.wxMist    紅霧潮時在西側地點累積的分鐘（滿 4 小時侵蝕 +1）
+  //   S.wxDry     守著營火烤濕柴累積的分鐘
+  //   S.skyDay    上次看天色拿到野營熟練的曆日（一天一次）
+  //   S.wxCleared 已清開的斷路 { 邊鍵: 那次颶風的 strikeEnd }
+  function wxFields(st) {
+    if (st.tarpAt === undefined) st.tarpAt = null;
+    if (typeof st.wxMist !== 'number') st.wxMist = 0;
+    if (typeof st.wxDry !== 'number') st.wxDry = 0;
+    if (typeof st.skyDay !== 'number') st.skyDay = 0;
+    if (!st.wxCleared || typeof st.wxCleared !== 'object') st.wxCleared = {};
+  }
+  function setForce(k, v) { const f = TM._forced(); if (v === undefined) delete f[k]; else f[k] = v; TM._force(f); }
+  function wxTx(str, o) { return String(str).replace(/\{(\w+)\}/g, (m, k) => (o && o[k] !== undefined ? o[k] : m)); }
+  function kindName(k) { return D.WX_STR.kinds[k] || k; }
+  function evName(e) { return e ? wxTx(D.WX_STR.evTag, { kind: kindName(e.kind), phase: D.WX_STR.phase[e.phase] }) : ''; }
+  function windName(w) { w = w || windAt(); return D.WX.WIND.NAMES[w.level] + (w.level ? '・' + wxTx(D.WX_STR.windDir, { dir: D.WX.WIND.DIR_NAMES[w.dir] }) : ''); }
+  function wxDayName(f) { return D.TIME_STR.weather[f.weather] + (f.storm ? '・午後' + D.WX_STR.storm : ''); }
+  function evStrike(kind, t) { const e = wxEvent(t); return !!(e && e.phase === 'strike' && (!kind || e.kind === kind)); }
+  function outdoorWx() { const N = D.NODES[S.loc]; return !(N && N.kind === 'dungeon'); } // 地城不看天候（SPEC-TIME B14）
+  function sheltered() { return TM.sheltered(S); }
+  function hasTarp() { return countItem('tarp') > 0; }
+  // 狠天氣：大雨、大雪、狂風（沒遮蔽時露宿回復大減、風險大增；SPEC-WX 第 5 節）
+  function harshWx(t) { if (t === undefined) t = S.t; const wx = weatherAt(t); return wx === 'downpour' || wx === 'blizzard' || windAt(t).level >= D.WX.WIND.NO_FIRE; }
+  // 要不要搭油布棚：在荒野、下雨下雪或大風以上、此地沒有天然遮蔽、還沒搭、身上有棚
+  function tarpNeeded(t) {
+    if (!hasTarp() || sheltered() || !D.WILDS[S.loc]) return false;
+    return D.WX.PRECIP.includes(weatherAt(t)) || windAt(t).level >= 2;
+  }
+  function pitchTarp() {
+    passTime(D.WX.CAMP.TARP_H, { fat: 1 });
+    if (S.dead) return false;
+    S.tarpAt = S.loc;
+    log(wxTx(D.WX_STR.tarpUp, { h: D.WX.CAMP.TARP_H }));
+    return true;
+  }
+  // 蓑衣斗笠：雨與大雨的寒意加成乘這個倍率（0.5＝減半）；沒穿回 0
+  function rainCoat() { let c = 0; allEquipped().forEach((eq) => { const b = eqBase(eq); if (b.rainCoat) c = b.rainCoat; }); return c; }
+
+  // ---- 生火：生不起火的原因（null＝可以）。油布棚在身上就算有遮蔽（生火前會先搭）；颶風來襲只有天然遮蔽處才行
+  function fireBlock(t) {
+    if (t === undefined) t = S.t;
+    const ev = wxEvent(t), nat = TM.naturalShelter(S.loc), sh = nat || sheltered() || hasTarp();
+    if (ev && ev.kind === 'typhoon' && ev.phase === 'strike') return nat ? null : 'typhoon';
+    if (weatherAt(t) === 'downpour' && !sh) return 'rain';
+    if (windAt(t).level >= D.WX.WIND.NO_FIRE && !sh) return 'wind';
+    return null;
+  }
+  function fireBlockText(k, short) {
+    const X = D.WX_STR, o = { kind: kindName('typhoon') };
+    return wxTx(short ? X.noFireShort[k] : { wind: X.noFireWind, rain: X.noFireRain, typhoon: X.noFireTyphoon }[k], o);
+  }
+  // 營火被澆熄：雷陣雨時沒遮蔽、颶風來襲時沒天然遮蔽（SPEC-WX 3.1、3.4）。純判斷，settle 的預覽也用
+  function fireDoused(t) {
+    const ev = wxEvent(t); if (!ev || ev.phase !== 'strike') return false;
+    if (ev.kind === 'typhoon') return !TM.naturalShelter(S.loc);
+    return ev.kind === 'thunder' && weatherAt(t) === 'downpour' && !sheltered();
+  }
+  // 熱旱：在林地（柴多）生火有小機率燒起來，要逃（只在熱旱來襲時擲 S.rng）
+  function wildfireCheck() {
+    const W = D.WILDS[S.loc] || {}, C = D.WX.DROUGHT;
+    if (!evStrike('drought') || W.wood !== '多' || TM.naturalShelter(S.loc) || rnd() >= C.FIRE_P) return;
+    const d = ri(C.FIRE_DMG[0], C.FIRE_DMG[1]);
+    S.fire = false; S.fireUntil = 0; S.hp -= d;
+    log(wxTx(D.WX_STR.wildfire, { d }), 'bad');
+    checkDeath('野火');
+  }
+  // 撿柴數量倍率：颶風過後 3 日，林地（柴多）倒木加倍
+  function woodMult() { const W = D.WILDS[S.loc] || {}, C = D.WX.TYPHOON; return W.wood === '多' && wxSince('typhoon') <= C.WOOD_DAYS ? C.WOOD_MULT : 1; }
+
+  // ---- 修正器（SPEC-TIME 9.2；純函式、不改狀態） ----
+  // 寒意：風（＋高處）、寒流、夏季陰天白天 −1、蓑衣斗笠讓雨與大雨的加成減半。只加在 coldGainAdd，不改寒意速率公式本身
+  TM.mod('coldGainAdd', (c) => {
+    if (c.exposure !== 'outdoor' || !S) return 0;
+    const X = D.WX, w = TM.windAt(c.t), L = D.WILDS[c.loc] || {}, ev = TM.wxEventAt(c.t);
+    let a = X.WIND.COLD[w.level] + (L.high && w.level >= X.WIND.HIGH_FROM ? X.WIND.HIGH_COLD : 0);
+    if (ev && ev.kind === 'cold' && ev.phase === 'strike') a += X.COLDWAVE.ADD + (phaseOf(c.t) === 'night' ? X.COLDWAVE.NIGHT : 0);
+    if (c.weather === 'overcast' && seasonOf(c.t) === 1 && phaseOf(c.t) === 'day') a += X.OVERCAST_SUMMER_DAY;
+    const coat = rainCoat(); if (coat && X.RAIN_KINDS.includes(c.weather)) a -= (D.TIME.COLD.WX[c.weather] || 0) * (1 - coat);
+    return a;
+  });
+  // 熱旱來襲的白天：在外面疲累累積、飽食消耗加快
+  function droughtDay(c) { return c.phase === 'day' && c.exposure !== 'indoor' && c.exposure !== 'dungeon' && !!S && (() => { const e = TM.wxEventAt(c.t); return !!(e && e.kind === 'drought' && e.phase === 'strike'); })(); }
+  TM.mod('fatMult', (c) => (droughtDay(c) ? D.WX.DROUGHT.FAT : 1));
+  TM.mod('foodMult', (c) => (droughtDay(c) ? D.WX.DROUGHT.FOOD : 1));
+  // 露宿風險：颶風來襲沒天然遮蔽 ×3；大雨、大雪、狂風沒遮蔽 ×1.5（previewTarp＝把身上的油布棚算成會搭）
+  function wxCampRiskMul(t, previewTarp) {
+    if (!S) return 1;
+    const ev = TM.wxEventAt(t), C = D.WX.CAMP;
+    if (ev && ev.kind === 'typhoon' && ev.phase === 'strike' && !TM.naturalShelter(S.loc)) return C.TYPHOON_RISK;
+    return harshWx(t) && !(sheltered() || (previewTarp && hasTarp())) ? C.HARSH_RISK : 1;
+  }
+  TM.mod('riskMul', (c) => (c.kind === 'camp' ? wxCampRiskMul(c.t) : 1));
+  // 店鋪提早關門：颶風來襲 14:00、大雪 17:00（只對有營業時間的店；24 小時的不受影響）
+  function earlyClose(t) {
+    const ev = TM.wxEventAt(t);
+    if (ev && ev.kind === 'typhoon' && ev.phase === 'strike') return D.WX.EARLY_CLOSE.typhoon;
+    return TM.weatherAt(t) === 'blizzard' ? D.WX.EARLY_CLOSE.blizzard : null;
+  }
+  TM.mod('shopHours', (c) => {
+    if (!c.open || !S) return undefined;
+    const h = TM.hoursOf(D.BUILDINGS[c.bid]); if (!h) return undefined;
+    const e = earlyClose(c.t); if (e === null) return undefined;
+    const m = minOfDay(c.t); return m >= e && m < h[1] ? false : undefined;
+  });
+  TM.on('time.hour', (e) => {
+    if (!S || S.scene !== 'town') return;
+    const m = minOfDay(e.t), ev = TM.wxEventAt(e.t);
+    if (ev && ev.kind === 'typhoon' && ev.phase === 'strike' && m === D.WX.EARLY_CLOSE.typhoon) log(wxTx(D.WX_STR.shopsEarly, { kind: kindName('typhoon') }), 'bad');
+    else if (m === D.WX.EARLY_CLOSE.blizzard && TM.weatherAt(e.t) === 'blizzard') log(D.WX_STR.blizzardEarly, 'bad');
+  });
+  // 城況（townTick 用）：前一晚 23:59 的天候。颶風來襲與過後：P* −10、稅收 ×0.85（修繕支出）；大雨、大雪：P* −3
+  function wxTownAdj(tid, day) {
+    const t = (day - 1) * 1440 - 1, T0 = D.WX.TOWN; if (t < 0) return { pOff: 0, taxMult: 1 };
+    const ev = TM.wxEventAt(t);
+    if (ev && ev.kind === 'typhoon' && (ev.phase === 'strike' || ev.phase === 'after')) return { pOff: T0.TYPHOON_P, taxMult: T0.TYPHOON_TAX, why: 'typhoon' };
+    return T0.BAD.includes(TM.weatherAt(t)) ? { pOff: T0.BAD_P, taxMult: 1, why: 'bad' } : { pOff: 0, taxMult: 1 };
+  }
+  // 路人倍率（crowd 用）：颶風來襲 0、大雨大雪 0.5、大霧 0.6、雨雪 0.8
+  function wxCrowdMult(t) {
+    if (!S) return 1; if (t === undefined) t = S.t;
+    if (evStrike('typhoon', t)) return D.WX.CROWD.typhoon;
+    const m = D.WX.CROWD[TM.weatherAt(t)]; return m === undefined ? 1 : m;
+  }
+
+  // ---- 趕路 ----
+  function edgeKey(e) { return [e.a, e.b].sort().join('-'); }
+  // 颶風過後被擋住的那條野徑（以種子＋颶風最後一天決定；過後 2 日內、還沒清開）；沒有就 null
+  function blockedEdge(t) {
+    if (t === undefined) t = S.t;
+    const ev = wxEvent(t), C = D.WX.TYPHOON;
+    if (!ev || ev.kind !== 'typhoon' || ev.phase !== 'after' || ev.day > C.BLOCK_DAYS) return null;
+    const L = D.WX.BLOCK_EDGES, pair = L[Math.floor(TM.hashK(S.seed, ev.strikeEnd, 8) * L.length)], key = pair.slice().sort().join('-');
+    if (S.wxCleared && S.wxCleared[key] === ev.strikeEnd) return null;
+    return { key, a: pair[0], b: pair[1], strikeEnd: ev.strikeEnd, left: C.BLOCK_DAYS - ev.day + 1 };
+  }
+  // 這一刻每條邊能不能走（route() 一次算好傳給 neighbors）
+  function edgeOpenFn(t) {
+    const strike = evStrike('typhoon', t), b = blockedEdge(t);
+    if (!strike && !b) return null;
+    return (e) => !(strike && !e.road) && !(b && b.key === edgeKey(e));
+  }
+  function edgeOpen(e, t) { const f = edgeOpenFn(t === undefined ? S.t : t); return !f || f(e); }
+  // 大雪隔天積雪（以「昨天同一個天候日起點」的天況判斷；測試強制天況時跟著強制）
+  function snowpack(t) { const wd = TM.wdayOf(t); return wd >= 2 && weatherAt((wd - 1) * 1440 + D.TIME.WX_DAY_START) === 'blizzard'; }
+  function wxWalkRisk(edges, t) {
+    let m = 1;
+    if (evStrike('typhoon', t)) m *= D.WX.TYPHOON.WALK_RISK;
+    if (edges.some((e) => !e.road) && windAt(t).level >= D.WX.WIND.NO_FIRE) m *= D.WX.WIND.GALE_WILD_RISK;
+    return m;
+  }
+  // 清路：站在被擋那條野徑的一端，花 3 小時把它清開
+  function clearRoad() {
+    if (S.scene !== 'wild' || S.dead) return;
+    const b = blockedEdge(); if (!b || (b.a !== S.loc && b.b !== S.loc)) return;
+    const C = D.WX.TYPHOON;
+    passTime(C.CLEAR_H, { fat: C.CLEAR_FAT });
+    if (S.dead) return commit();
+    S.wxCleared[b.key] = b.strikeEnd;
+    gainProf('ying', 4);
+    log(wxTx(D.WX_STR.cleared, { h: C.CLEAR_H, b: D.NODES[b.a === S.loc ? b.b : b.a].name }), 'good');
+    commit();
+  }
+
+  // ---- 戰鬥：命中與效果的倍率（不改戰鬥公式的結構） ----
+  function wxHitAdd() {
+    if (!S || weaponType() !== 'gong' || !outdoorWx()) return 0;
+    return D.WX.WIND.BOW[windAt().level] + (weatherAt() === 'heavyfog' ? D.WX.HEAVYFOG.BOW : 0);
+  }
+  // 雨天（雨、大雨）淬毒油與火攻打折：wxFxMult('oil'|'fire')
+  function wxFxMult(k) { return S && outdoorWx() && D.WX.RAIN_KINDS.includes(weatherAt()) ? D.WX.RAIN_FX[k] || 1 : 1; }
+
+  // ---- 採集 ----
+  function wdNoon(wd) { return wd * 1440 + D.TIME.WX_DAY_START + 420; }
+  function rainedYesterday(t) { const wd = TM.wdayOf(t === undefined ? S.t : t) - 1; return wd >= 1 && D.WX.RAIN_KINDS.includes(weatherAt(wdNoon(wd))); }
+  // 熱旱過後的第一場雨，隔日藥叢加倍
+  function droughtRainBoom(t) {
+    if (t === undefined) t = S.t;
+    const wd = TM.wdayOf(t) - 1; if (wd < 1 || !rainedYesterday(t)) return false;
+    const s = wxSince('drought', wdNoon(wd)); if (!(s <= D.WX.DROUGHT.RAIN_WITHIN)) return false;
+    for (let d = wd - s + 1; d < wd; d++) if (D.WX.RAIN_KINDS.includes(weatherAt(wdNoon(d)))) return false;
+    return true;
+  }
+  // 藥叢上限（nodeState 用）：熱旱過後第一場雨隔日 ×2；否則 雨後隔日 +1、熱旱來襲 −1、颶風過後 −1
+  function wxHerbMax(m) {
+    if (droughtRainBoom()) return m * 2;
+    const ev = wxEvent(), X = D.WX;
+    if (ev && ev.kind === 'drought' && ev.phase === 'strike') m += X.DROUGHT.HERB;
+    if (ev && ev.kind === 'typhoon' && ev.phase === 'after') m += X.TYPHOON.HERB;
+    if (rainedYesterday()) m += X.RAIN_HERB;
+    return Math.max(0, m);
+  }
+  // 天象帶來的採集點：紅霧潮過後，枯骨獸徑多出血苔叢
+  function wxPoints(id) {
+    const M = D.WX.REDMIST.MOSS, ev = S ? wxEvent() : null;
+    if (id !== M.at || !ev || ev.kind !== 'redmist' || ev.phase !== 'after') return [];
+    return [{ id: 'wxmoss', kind: 'herb', item: 'blood_moss', max: M.max, x: M.x, y: M.y, label: '血苔', wx: true }];
+  }
+
+  // ---- passTime 的切片累積（只在真的推進時）與結算後的效果 ----
+  let WXACC = null;
+  function wxSlice(t0, dm, exposure) {
+    if (!WXACC) return;
+    if (exposure === 'camp') WXACC.camp += dm;
+    const L = D.WILDS[S.loc];
+    if (L && L.exposed && (exposure === 'outdoor' || exposure === 'camp') && evStrike('thunder', t0) && weatherAt(t0) === 'downpour') WXACC.storm += dm;
+    if (D.WX.REDMIST.WEST.includes(S.loc) && evStrike('redmist', t0)) WXACC.mist += dm;
+  }
+  function wxAfterPass(acc) {
+    if (!acc || S.dead || S.hp <= 0) return;
+    wxFields(S);
+    const X = D.WX;
+    // 守著營火：每 30 分鐘烤乾 1 根濕柴（每小時 2 根）
+    const wet = countItem('wood_wet');
+    if (!wet) S.wxDry = 0;
+    else if (acc.camp > 0) {
+      S.wxDry += acc.camp;
+      const per = 60 / X.WET_WOOD.DRY_PER_H, n = Math.min(wet, Math.floor(S.wxDry / per));
+      if (n > 0) { S.wxDry -= n * per; removeItem('wood_wet', n); addItem({ k: 'wood', n }); log(wxTx(D.WX_STR.dried, { n })); }
+    }
+    // 紅霧潮：西側地點每待 4 小時侵蝕 +1
+    if (acc.mist > 0) {
+      S.wxMist += acc.mist;
+      const per = X.REDMIST.CORRUPT_H * 60, n = Math.floor(S.wxMist / per);
+      if (n > 0) { S.wxMist -= n * per; addCorrupt(n); }
+    }
+    // 雷雨：在空曠處淋到雷陣雨，每小時 3% 被雷打到
+    if (acc.storm > 0 && rnd() < 1 - Math.pow(1 - X.THUNDER.STRIKE_P, acc.storm / 60)) {
+      const d = ri(X.THUNDER.DMG[0], X.THUNDER.DMG[1]);
+      S.hp -= d; S.stats.cause = '遭雷擊';
+      log(wxTx(D.WX_STR.lightning, { d }), 'bad');
+    }
+  }
+  // ---- 事件（Time.on）：05:00 換天候日時發 ----
+  //   wx.day       { t, weather, wind, event }：每個天候日開始
+  //   wx.phase     { kind, from, to: 'omen'|'strike'|'after'|'end', t, ev }：連日天象換段
+  //   wx.aftermath { kind, t, strikeEnd, … }：進入「過後」的第一天（內容見 aftermathInfo）
+  function aftermathInfo(ev) {
+    const h = (k) => TM.hashK(S.seed, ev.strikeEnd, 20 + k), out = { kind: ev.kind, strikeEnd: ev.strikeEnd };
+    if (ev.kind === 'typhoon') {
+      const C = D.WX.TYPHOON, L = D.WX.BLOCK_EDGES, pair = L[Math.floor(TM.hashK(S.seed, ev.strikeEnd, 8) * L.length)];
+      Object.assign(out, {
+        blocked: pair.slice().sort().join('-'), blockDays: C.BLOCK_DAYS, // 斷路（可繞路或清路）
+        bridge: h(1) < C.BRIDGE_P, // 官道河橋沖壞：鎮上該出修橋委託（委託系統接不上，只發事件）
+        ruin: h(2) < C.RUIN_P, // 動態地點「災後廢墟」（SPEC-DYN，系統未做）
+        vein: h(3) < C.VEIN_P, // 礦坑沖出新礦脈（接窯幫探脈，系統未做）
+        patients: C.PATIENTS[0] + Math.floor(h(4) * (C.PATIENTS[1] - C.PATIENTS[0] + 1)), // 懸壺社行醫的病患增加（系統未做）
+        woodDays: C.WOOD_DAYS, herb: C.HERB, demand: ['pot_hp', 'pig_iron'], // 行會需求：傷藥與修繕鐵件
+      });
+    } else if (ev.kind === 'redmist') Object.assign(out, { rift: h(5) < D.WX.REDMIST.RIFT_P, moss: D.WX.REDMIST.MOSS.at });
+    else if (ev.kind === 'cold') Object.assign(out, { frostbite: true, pricier: ['wood', 'soup_qh'] }); // 柴與驅寒湯漲價、難民棚凍傷
+    else if (ev.kind === 'drought') Object.assign(out, { rainBoom: true });
+    return out;
+  }
+  function wxBoundary(t1) {
+    if (minOfDay(t1) !== D.TIME.WX_DAY_START) return;
+    const a = wxEvent(t1 - 1), b = wxEvent(t1), X = D.WX_STR;
+    TM.emit('wx.day', { t: t1, weather: weatherAt(t1), wind: windAt(t1), event: b });
+    const key = (e) => (e ? e.kind + ':' + e.phase + ':' + e.strikeStart : '');
+    if (key(a) === key(b)) return;
+    if (a && (!b || b.kind !== a.kind || b.strikeStart !== a.strikeStart)) TM.emit('wx.phase', { kind: a.kind, from: a.phase, to: 'end', t: t1, ev: a });
+    if (!b) return;
+    const same = a && a.kind === b.kind && a.strikeStart === b.strikeStart;
+    TM.emit('wx.phase', { kind: b.kind, from: same ? a.phase : null, to: b.phase, t: t1, ev: b,
+      // 紅霧潮來襲：破曉營收的軍需變多、拜裂教與飲霧宗的人往西走（那些系統還沒做，只放在事件裡）
+      extra: b.kind === 'redmist' && b.phase === 'strike' ? { supplyDemand: true, pilgrimsWest: true } : null });
+    if (b.phase !== 'omen') log(wxTx(X.phaseLog[b.phase], { kind: kindName(b.kind) }), b.phase === 'strike' ? 'bad' : '');
+    if (b.phase === 'after') {
+      const out = Object.assign({ t: t1 }, aftermathInfo(b));
+      const be = b.kind === 'typhoon' ? blockedEdge(t1) : null;
+      if (be) log(wxTx(X.blocked, { a: D.NODES[be.a].name, b: D.NODES[be.b].name, n: be.left }), 'bad');
+      TM.emit('wx.aftermath', out);
+    }
+  }
+
+  // ---- 預先知道（SPEC-WX 第 4 節） ----
+  // 看天色：野營 0 只知道現在；25 起傍晚（17:00 後）看得出明天的天況大類；50 起再看得出明天的風級與連日天象的前兆。一定準
+  function skyInfo(t) {
+    if (t === undefined) t = S.t;
+    const X = D.WX, lv = profLv('ying'), m = minOfDay(t);
+    const out = { lv, now: { weather: weatherAt(t), wind: windAt(t), event: wxEvent(t) }, early: false, tomorrow: null, wind: null, omen: null, strike: null };
+    if (lv < X.SKY.TOMORROW) return out;
+    const f = TM.forecast(t, 1)[0], dusk = m >= X.SKY.DUSK || m < D.TIME.WX_DAY_START;
+    if (!dusk) out.early = true;
+    else out.tomorrow = f.storm || X.RAIN_KINDS.includes(f.weather) ? 'rain' : f.weather === 'snow' || f.weather === 'blizzard' ? 'snow' : 'dry';
+    if (lv >= X.SKY.OMEN) {
+      if (dusk) out.wind = f.wind;
+      const e = out.now.event;
+      if (e && e.phase === 'omen') out.omen = e.kind;
+      else if (e && e.phase === 'strike') out.strike = e.kind;
+      else if (dusk && f.event && f.event.phase === 'omen') out.omen = f.event.kind; // 傍晚看得出明天就是前兆
+    }
+    return out;
+  }
+  function lookSky() {
+    if (S.scene !== 'wild' || S.dead) return;
+    const X = D.WX_STR, I = skyInfo();
+    log(wxTx(X.skyNow, { weather: D.TIME_STR.weather[I.now.weather], wind: windName(I.now.wind) }));
+    if (I.lv < D.WX.SKY.TOMORROW) log(wxTx(X.skyLow, { lv: I.lv }));
+    else {
+      if (I.early) log(X.skyEarly); else log(wxTx(X.skyTomorrow, { cat: X.skyCat[I.tomorrow] }));
+      if (I.wind) log(wxTx(X.skyWind, { wind: windName(I.wind) }));
+      if (I.lv >= D.WX.SKY.OMEN) log(I.omen ? wxTx(X.skyOmen[I.omen], { kind: kindName(I.omen) }) : I.strike ? wxTx(X.skyStrike, { kind: kindName(I.strike) }) : X.skyNone, I.omen ? 'bad' : '');
+    }
+    if (S.skyDay !== dayOf(S.t)) { S.skyDay = dayOf(S.t); gainProf('ying', D.WX.SKY.XP); }
+    commit();
+  }
+  // 茶攤、客棧、老礦工：前兆日主動講（偶爾漏講）；平常日子偶爾亂講（老人的話不保證準；第 8 節題 5 甲）。
+  // 以種子＋天候日＋人決定，不吃 S.rng。回傳 { text, real } 或 null
+  function omenLine(npc, t) {
+    const C = D.WX.OMEN_TALK, i = C.npcs.indexOf(npc); if (i < 0) return null;
+    if (t === undefined) t = S.t;
+    const wd = TM.wdayOf(t), u = TM.hashK(S.seed, wd * 8 + i, 7), ev = wxEvent(t);
+    if (ev && ev.phase === 'omen') return u < C.miss ? null : { text: wxTx(D.WX_STR.omenTalk[ev.kind], { kind: kindName(ev.kind) }), real: true, kind: ev.kind };
+    if (!ev && u < C.falseAlarm) {
+      const s = seasonOf(t), k = s === 1 ? 'thunder' : s === 2 ? 'typhoon' : s === 3 ? 'cold' : 'redmist';
+      return { text: wxTx(D.WX_STR.omenTalk[k], { kind: kindName(k) }), real: false, kind: k };
+    }
+    return null;
+  }
+  function omenSay(npc) {
+    const o = omenLine(npc); if (!o) return;
+    S.say = { npc, text: o.text };
+    log(D.NPCS[npc].name + '：「' + o.text + '」');
+  }
+  // 右欄、野外說明用的狀態摘要
+  function wxStatus(t) {
+    if (t === undefined) t = S.t;
+    const w = windAt(t), ev = wxEvent(t);
+    return { weather: weatherAt(t), wind: w, windName: windName(w), event: ev, evName: ev && ev.phase !== 'omen' ? evName(ev) : '', sheltered: sheltered(), tarp: S.tarpAt === S.loc, snowpack: snowpack(t), blocked: blockedEdge(t) };
   }
 
   // ================= 地城 =================
@@ -2324,7 +2726,7 @@ window.SHL = (function () {
     if (S.dead) return commit();
     const f = st.floor;
     log('深入' + D.NODES[S.loc].name + '・' + DG.floorNames[f] + '。');
-    if (DG.mist) addCorrupt(DG.mist);
+    if (DG.mist) addCorrupt(DG.mist + (D.WX.REDMIST.WEST.includes(S.loc) && evStrike('redmist') ? D.WX.REDMIST.DELVE_EXTRA : 0)); // DEV-WX：紅霧潮時裂口每層再 +1
     startCombat(DG.floors[f], { type: 'dungeon', node: S.loc, floor: f });
     commit();
   }
@@ -2361,6 +2763,8 @@ window.SHL = (function () {
     S.stats.cause = '';
     FX = [];
     const c = S.combat;
+    // DEV-WX：大霧時雙方先手各半（第 1 回合；只在大霧時擲 S.rng）
+    if (ctx.type !== 'dungeon' && outdoorWx() && weatherAt() === 'heavyfog') { c.fogFirst = rnd() < 0.5 ? 'you' : 'foe'; log(c.fogFirst === 'you' ? '大霧裡你先看見了對方。' : '大霧裡對方先撲了上來。', c.fogFirst === 'you' ? 'good' : 'bad'); }
     if (c.stun) log('你搶得先機，對方措手不及。', 'good');
     // 弓弩 25：開戰前免費射一箭
     if (weaponType() === 'gong' && perk('gong', 25)) { log('先射！'); strike(enemies[0], { mult: 1, label: '先射' }); }
@@ -2380,7 +2784,8 @@ window.SHL = (function () {
   function combatOrder() {
     const c = S.combat; if (!c) return [];
     const first = c.round === 1 && weaponType() === 'qiang' && perk('qiang', 25); // 長兵 25：先制
-    const list = [{ who: 'you', spd: first ? 999 : playerSpeed() }];
+    const fog = !first && c.round === 1 && c.fogFirst ? (c.fogFirst === 'you' ? 999 : -999) : null;
+    const list = [{ who: 'you', spd: first ? 999 : fog !== null ? fog : playerSpeed() }];
     c.enemies.forEach((e, i) => { if (e.hp > 0) list.push({ who: i, spd: e.spd }); });
     list.sort((a, b) => b.spd - a.spd || (a.who === 'you' ? -1 : 1));
     return list;
@@ -2469,7 +2874,7 @@ window.SHL = (function () {
     gainProf(wt, 3, lv);
     fx({ t: 'p_hit', i: e.idx, d, crit, hp: Math.max(0, e.hp), kind: wt });
     if (e.hp > 0 && wt === 'dao' && perk('dao', 25) && rnd() < 0.2) { e.bleed = 3; log(e.name + '被劃開一道口子，開始流血。', 'good'); fx({ t: 'e_text', i: e.idx, text: '流血' }); }
-    if (e.hp > 0 && c.oil && rnd() < 0.5) { e.poison = 3; log(e.name + '中毒了。', 'good'); fx({ t: 'e_text', i: e.idx, text: '中毒' }); }
+    if (e.hp > 0 && c.oil && rnd() < 0.5 * wxFxMult('oil')) { e.poison = 3; log(e.name + '中毒了。', 'good'); fx({ t: 'e_text', i: e.idx, text: '中毒' }); }
     if (e.hp <= 0) { gainProf(wt, 4, lv); killEnemy(e); }
     return d;
   }
@@ -2804,12 +3209,21 @@ window.SHL = (function () {
     // DEV-CAMP（SPEC-CAMP）
     stoveInfo, furnaceInfo, furnaceAdd, furnaceTake, furnaceClear, furnaceFill, furnaceBrew, knownRecipes, recipeLack, herbsInPack, isHerb,
     lightFire, addWood, campSleep, gatherWood, fireInfo, lightInfo, sleepInfo, burnHours,
+    // DEV-WX（SPEC-WX；純函式本體在 SHL_TIME）
+    windAt, wxEventAt: wxEvent, wxSince, forecast: (t, n) => TM.forecast(t === undefined ? S.t : t, n), sheltered, stealthMult: (t) => TM.stealthMult(t === undefined ? S.t : t),
+    skyInfo, lookSky, clearRoad, blockedEdge, fireBlock, wxFxMult, wxHitAdd, omenLine, wxTownAdj, wxCampRiskMul, harshWx, aftermathInfo, edgeOpen, windName, evName, wxDayName, wxPoints, wxHerbMax, woodMult, snowpack, rainCoat, wxStatus,
     combatAction, combatActions, combatOrder, takeFx, toggleRetreat, toggleDrop, retreatChance, selWt, setTarget, playerSpeed, lootDone,
     eventChoose, eventDone, setOverlay, setProfTab, setJournalTab, sysCamp,
     _debug: { passTime, sleepFoodCost, addItem, die, startCombat, newEq, gainProf, addRumor, worldTick, lootEq, addRep, addCodex, addCorrupt,
       townTick, newDay, wrnd, tradeTax, HOOKS, setNoise: (on) => { NOISE = !!on; }, rnd,
       regionTick, banditKilled, tideDelta, tideTarget, truthW, liveTruth, genQuests, killEnemy, victory,
-      forceWeather: (wx) => { FORCE_WX = wx || null; }, coldRate, exposureOf,
+      forceWeather: (wx) => setForce('wx', wx || undefined), coldRate, exposureOf,
+      // DEV-WX 測試強制（不存檔）：forceWind(級, 向)、forceWxEvent({kind, phase, day} | null＝沒有天象 | undefined＝取消)、
+      // calmWx(true)＝無風、無天象（SPEC-WX 7.3：舊的手算對照值在這個條件下要完全相同）；calmWx(false) 取消
+      forceWind: (lv, dir) => { setForce('wind', lv == null ? undefined : lv); setForce('dir', dir || undefined); },
+      forceWxEvent: (ev) => setForce('ev', ev),
+      calmWx: (on) => { setForce('wind', on === false ? undefined : 0); setForce('ev', on === false ? undefined : null); },
+      wxReset: () => TM._force({}), wxAfterPass, wxBoundary,
       // 測試用：在副本上連續結算多段（不取整、不改 S），驗「一次結算＝分段結算」（AC 6）
       simulate: (pieces, opts) => { const st = { t: S.t, food: S.food, fat: S.fat, cold: S.cold || 0, hp: S.hp, fire: S.fire, fireUntil: S.fireUntil || 0 }; pieces.forEach((h) => settle(st, Math.round(h * 60), opts || {}, false)); return st; } },
   };
