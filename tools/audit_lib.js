@@ -17,7 +17,7 @@ const JS = path.join(__dirname, '../js');
 const SITES = process.env.AUDIT_NOSITES ? [] : ['sites_data.js', 'sites_hunt.js'].concat(process.env.AUDIT_NOBLACK ? [] : ['black_data.js', 'grave_data.js'], ['sites.js']); // DEV-HUNT：sites_hunt.js（獵棚、皮匠鋪別名）
 const BLACK = process.env.AUDIT_NOBLACK || process.env.AUDIT_NOSITES ? [] : ['black.js', 'grave.js']; // DEV-GRAVE：盜墓（grave_data.js、grave.js）跟著黑市一起載
 const FILES = process.env.AUDIT_FULL
-  ? ['data.js', 'law_data.js', 'route_data.js', 'dyn_data.js', 'world_data.js', 'dyn_slots.js', 'world.js', 'lore.js', 'time.js', 'craft_data.js', 'craft_cook.js', 'craft_forge.js', 'craft_leather.js', 'craft.js', 'sick_data.js', ...SITES, 'game.js', 'law.js', 'sick.js', 'route.js', 'route_kiln.js', 'route_heal.js', 'route_forge.js', 'route_hunt.js', 'route_leather.js', 'dyn.js', 'dyn_events.js', 'dyn_town.js', ...BLACK, 'peddler.js']
+  ? ['data.js', 'law_data.js', 'route_data.js', 'dyn_data.js', 'evt_data.js', 'world_data.js', 'dyn_slots.js', 'world.js', 'lore.js', 'time.js', 'craft_data.js', 'craft_cook.js', 'craft_forge.js', 'craft_leather.js', 'craft.js', 'sick_data.js', ...SITES, 'game.js', 'law.js', 'sick.js', 'route.js', 'route_kiln.js', 'route_heal.js', 'route_forge.js', 'route_hunt.js', 'route_leather.js', 'dyn.js', 'dyn_events.js', 'dyn_town.js', 'evt.js', ...BLACK, 'peddler.js']
   : ['data.js', 'law_data.js', 'route_data.js', 'world_data.js', 'world.js', 'lore.js', 'time.js', 'craft_data.js', 'craft_cook.js', 'craft_forge.js', 'craft_leather.js', 'craft.js', 'sick_data.js', ...SITES, 'game.js', 'law.js', 'sick.js', 'route.js', 'route_kiln.js', 'route_heal.js', 'route_forge.js', 'route_hunt.js', 'route_leather.js', ...BLACK, 'peddler.js'];
 function load() {
   global.window = {};

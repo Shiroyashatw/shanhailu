@@ -112,7 +112,7 @@ window.SHL_LAW = (function () {
     if (cid === 'assault' && [].concat(ctx.victim || []).includes('guard')) cid = 'hurt_officer';
     if (cid === 'kill_innocent' && [].concat(ctx.victim || []).includes('guard')) cid = 'kill_officer';
     if (cid && (!Dd.caughtOnly || ctx.caught)) Object.assign(out, crime(cid, Object.assign({}, ctx, { seen, T, t })));
-    { const { loc = s.loc, bld, road, victim } = ctx; TM.emit('law.deed', { id, seen, dk, loc, bld, road, victim }); } // SPEC-FAVOR 3.1／SPEC-EVT：一件事的結果（地方好感只看 seen）
+    TM.emit('law.deed', { id, seen, dk, loc: ctx.loc || s.loc, bld: ctx.bld || null, road: ctx.road || null, victim: ctx.victim || null }); // SPEC-FAVOR 3.1／SPEC-EVT：一件事的結果（地方好感只看 seen）
     if (id === 'kill_innocent') massacreCheck(s, ctx, t, seen);
     return out;
   }

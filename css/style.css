@@ -1094,6 +1094,7 @@ h4 { margin-top: 0; }
 .wseal2 { display: block; width: 8px; height: 8px; margin: 3px; transform: rotate(45deg); border: 1px solid #0d0c0a; }
 .wsd { display: block; width: 4px; height: 4px; margin: 2px; background: #a59c88; border: 1px solid #0d0c0a; }
 .wmap .wpt.src .wsd { width: 8px; height: 8px; margin: 4px; background: #d8cfbd; }
+.wmap .wpt.src.evt { opacity: 1; filter: none; z-index: 5; border-color: var(--gold); background: rgba(12, 11, 9, .8); } /* DEV-EVT：大事件的地圖角標 */
 .wmap .wlbl { z-index: 3; }
 .wmap .wtitle { z-index: 2; pointer-events: none !important; }
 .wmap .wtitle.zone { font-size: 17px; }
