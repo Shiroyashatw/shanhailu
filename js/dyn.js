@@ -311,7 +311,7 @@ window.SHL_DYN = (function () {
     sites().forEach((s) => {
       if (s.kind !== 'camp' || s.state !== 'active' || d - s.born < C.postAfter || raidOf(s)) return;
       const n = s.men >= 4 ? 4 : 2;
-      S().quests.push({ id: 'raid-' + s.id, town: s.town, kind: 'raid', siteId: s.id, g: '匪', ic: 'bandit', extra: true, fixed: false,
+      S().quests.push({ id: 'raid-' + s.id, town: s.town, kind: 'raid', siteId: s.id, near: s.near, g: '匪', ic: 'bandit', extra: true, fixed: false,
         title: tx(STR.raidTitle, { near: nodeName(s.near), n: s.men }), where: tx(STR.raidWhere, { near: nodeName(s.near) }),
         need: s.men, reward: C.reward[n], rep: C.rep, due: null, prog: 0, status: 'open' });
       markKnown(s, 1, 'board');
@@ -325,7 +325,7 @@ window.SHL_DYN = (function () {
   }
   function postRuin(s) {
     const Q = KD.ruin.quest;
-    S().quests.push({ id: 'ruin-' + s.id, town: s.town, kind: 'ruin', siteId: s.id, g: '墟', ic: 'n_dyn_ruin', extra: true, fixed: false,
+    S().quests.push({ id: 'ruin-' + s.id, town: s.town, kind: 'ruin', siteId: s.id, near: s.near, g: '墟', ic: 'n_dyn_ruin', extra: true, fixed: false,
       title: tx(STR.ruinTitle, { near: nodeName(s.near) }), where: tx(STR.ruinWhere, { near: nodeName(s.near) }), need: 1, reward: Q.reward, rep: Q.rep, due: null, prog: 0, status: 'open' });
     markKnown(s, 1, 'board');
   }
@@ -544,7 +544,8 @@ window.SHL_DYN = (function () {
     else if (s.kind === 'fair') { b('trade', fairOpen(st.t), STR.fairShut); b('rob', true); }
     else if (s.kind === 'relic') { b('probe', s.state === 'active' && !s.probed, s.state === 'held' ? STR.owner.cult + '佔著' : '已探查過'); }
     else if (s.kind === 'ruin') { b('scav', !s.scav, '已翻過'); b('bury', !s.buried, '已收過'); b('clean', true); }
-    else if (s.kind === 'altar') { b('help', K.countItem('incense') >= C.helpIncense && s.help !== today(), s.help === today() ? '今天已幫過' : '要線香 ×' + C.helpIncense); b('offer', K.countItem('incense') >= C.offerIncense && s.offer !== today(), s.offer === today() ? '今天已上過' : '要線香 ×' + C.offerIncense); }
+    if (API.siteEvActs) API.siteEvActs(s).forEach((a) => out.push(a)); // 掛在點上的勢力事件（F4 合獸門搶獵場）
+    if (s.kind === 'altar') { b('help', K.countItem('incense') >= C.helpIncense && s.help !== today(), s.help === today() ? '今天已幫過' : '要線香 ×' + C.helpIncense); b('offer', K.countItem('incense') >= C.offerIncense && s.offer !== today(), s.offer === today() ? '今天已上過' : '要線香 ×' + C.offerIncense); }
     return out;
   }
   function act(k, arg) {
@@ -588,7 +589,7 @@ window.SHL_DYN = (function () {
       case 'clean': { K.log('廢墟裡有東西在啃屍首。', 'bad'); K.startCombat(C.cleanFoe.slice(), ctxOf(s, { act: 'clean' })); break; }
       case 'help': { if (s.help === today() || K.countItem('incense') < C.helpIncense) return; K.removeItem('incense', C.helpIncense); if (!pass(C.helpH)) break; s.help = today(); law('alms', { seen: true }); X().x.shisi = (X().x.shisi || 0) + 2; K.log('你幫祭社把野壇的祭禮辦完了。', 'good'); break; }
       case 'offer': { if (s.offer === today() || K.countItem('incense') < C.offerIncense) return; K.removeItem('incense', C.offerIncense); if (!pass(C.offerH)) break; s.offer = today(); law('alms', { seen: true }); K.log('你在野壇上了一炷香。', 'good'); break; }
-      default: return;
+      default: if (API.siteEvAct && API.siteEvAct(s, k)) break; return;
     }
     K.commit();
   }
@@ -718,6 +719,8 @@ window.SHL_DYN = (function () {
     roadPool: (edges, dest) => (ON && EV.roadPool ? EV.roadPool(edges, dest) : null), startRoad: (pool, dest, edges) => EV.startRoad(pool, dest, edges),
     roadRoll: () => { const x = X(); x.x.roadN = (x.x.roadN || 0) + 1; return K.wrnd('ev-road', today(), x.x.roadN) < Y.ROAD_DYN_P; },
     bought: (bid, row) => { if (EV.bought) EV.bought(bid, row); },
+    sellMult: (bid, k) => (ON && EV.sellMult ? EV.sellMult(bid, k) : 1), defBonus: (tid) => (ON && EV.defBonus ? EV.defBonus(tid) : 0),
+    edgeRule: (t) => (ON && EV.edgeRule ? EV.edgeRule(t) : null), roadCleared: (b) => { if (ON && EV.roadCleared) EV.roadCleared(b); },
     evWeights: (edges) => evWeights(edges), killed, combatEnd, choose, eventDone,
     afterRestock: () => { if (EV.afterRestock) EV.afterRestock(); }, priceMult: (bid, k) => (EV.priceMult ? EV.priceMult(bid, k) : 1),
     // 給 js/ui_dyn.js

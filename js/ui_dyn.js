@@ -69,7 +69,7 @@
   }
   function departSub(S) {
     const id = DYN.X().goal, s = id && DYN.find(id); if (!s || S.dest !== s.near) return '';
-    return '<em class="dynsub" data-testid="dyn-via">・再往' + esc(DYN.kindName(s)) + ' ' + DYN.SLOTS[s.slot].h + ' 小時</em>';
+    return '<em class="dynsub" data-testid="dyn-via" title="' + esc('到了' + D.NODES[s.near].name + '再往' + DYN.kindName(s) + ' ' + DYN.SLOTS[s.slot].h + ' 小時') + '">→' + esc(DYN.kindName(s)) + '</em>';
   }
 
   // ================= 近點的「前往」鈕 =================
@@ -151,7 +151,13 @@
     }
   }
 
-  window.SHL_DYNUI = { mapMarks, departHtml, departSub, nearHtml, bldBtn, sceneHtml, uiAct };
+  // 街上的告示：這個鎮進行中的城內、天象、勢力事件（一行；點建築的「動靜」看細節）
+  function townNote(S) {
+    const L = DYN.townEvents ? DYN.townEvents(S.loc) : []; if (!L.length) return '';
+    const t = '告示：' + L.map((e) => e.name + (e.bld ? '（' + e.bld + '）' : '')).join('、');
+    return '<div class="dynnote" data-testid="dyn-note" title="' + esc(t) + '">' + esc(t) + '</div>';
+  }
+  window.SHL_DYNUI = { mapMarks, departHtml, departSub, nearHtml, bldBtn, sceneHtml, uiAct, townNote };
   // 新的連續縮放地圖（另一包重寫中）：存在就把動態地點註冊成一個「地點來源」，舊分頁地圖上的暫時掛點（js/ui_world.js 一行）就不再用
   function registerWmap() {
     const WM2 = window.SHL_WMAP;

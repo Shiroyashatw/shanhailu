@@ -35,7 +35,9 @@ async function audit(page, label) {
       if (cs.visibility === 'hidden' || cs.display === 'none' || el.closest('svg') || el.closest('#tip, #shoptip, .wtip, .hintbox')) continue;
       const rg = document.createRange(); rg.selectNodeContents(n);
       const col = el.closest('.col'); const C = col ? col.getBoundingClientRect() : null;
-      Array.from(rg.getClientRects()).filter((x) => x.width > 0.5 && x.height > 0.5).forEach((x) => {
+      // 捲動容器（例：委託板的 qgrid）裡捲到外面的字看不到，不算出欄或重疊
+      let clip = null; for (let a = el.parentElement; a && a !== col; a = a.parentElement) { const s2 = getComputedStyle(a); if (/(auto|scroll|hidden)/.test(s2.overflowY + s2.overflowX)) { const r = a.getBoundingClientRect(); clip = clip ? { top: Math.max(clip.top, r.top), bottom: Math.min(clip.bottom, r.bottom), left: Math.max(clip.left, r.left), right: Math.min(clip.right, r.right) } : { top: r.top, bottom: r.bottom, left: r.left, right: r.right }; } }
+      Array.from(rg.getClientRects()).filter((x) => x.width > 0.5 && x.height > 0.5).filter((x) => !clip || (x.top >= clip.top - 1 && x.bottom <= clip.bottom + 1 && x.left >= clip.left - 1 && x.right <= clip.right + 1)).forEach((x) => {
         if (C && (x.left < C.left - 0.5 || x.right > C.right + 0.5 || x.top < C.top - 0.5 || x.bottom > C.bottom + 0.5)) out.escapes.push(n.nodeValue.trim().slice(0, 16));
         texts.push({ el, t: n.nodeValue.trim().slice(0, 12), x });
       });
@@ -368,6 +370,89 @@ async function shot(page, name) {
   });
   check('AC-DYN-48 DYN_EVENTS 沒有任何一件掛九尾樓或其他青樓設施；選項裡沒有迷藥、綁人、販人', a48.brothel === 0 && !a48.bad, a48);
 
+  // ================= DEV-DYN-b：城內、天象、勢力事件 =================
+  // AC-DYN-41 熱區：城內事件只出現在 10.3 所列的既有建築；平面圖熱區（建築）數量不變
+  const a41 = await run(() => {
+    const D = window.SHL_DATA, DEF = window.SHL_DYN.EVDEF;
+    const LIST = ['dy_board', 'hy_market', 'dy_market', 'hy_apoth', 'dy_apoth', 'hy_board', 'dy_tower', 'hy_inn', 'dy_inn'];
+    const town = Object.keys(DEF).filter((k) => DEF[k].src === 'town'), bad = [];
+    town.forEach((k) => Object.values(DEF[k].where).forEach((b) => { if (!LIST.includes(b) || !D.BUILDINGS[b]) bad.push(k + ':' + b); }));
+    const all = []; Object.keys(DEF).forEach((k) => Object.values(DEF[k].where || {}).forEach((b) => all.push(b)));
+    return { n: town.length, bad, allExist: all.every((b) => !!D.BUILDINGS[b]), counts: Object.keys(D.PLACES).map((p) => D.PLACES[p].buildings.length).join(','), nb: Object.keys(D.BUILDINGS).length };
+  });
+  check('AC-DYN-41 城內 5 件只掛在 10.3 所列的既有建築；所有事件的地點都是既有建築；平面圖建築數不變（6,6,4,2,1,1；共 20 棟）', a41.n === 5 && !a41.bad.length && a41.allExist && a41.counts === '6,6,4,2,1,1' && a41.nb === 20, a41);
+  // 失竊：在天星分號開「動靜」→ 查案（檢定固定成功）→ 照線索追 → 打贏逃兵 → 15 兩、天星 +2、事件結束
+  await reset();
+  const t2 = await run(() => {
+    const G = window.SHL, S = G.state, DY = window.SHL_DYN, out = {};
+    const e = DY.startEv('ev_theft', 'huiyao', G.dayOf(S.t));
+    S.t = Math.floor(S.t / 1440) * 1440 + 9 * 60; S.loc = 'huiyao'; G.enterHere();
+    out.note = (document.querySelector('[data-testid=dyn-note]') || {}).textContent;
+    G.setTab('hy_market'); out.btn = !!document.querySelector('[data-testid=dyn-bld]');
+    const keep = G._k.rnd; G._k.rnd = () => 0;
+    DY.openBld(); G.eventChoose(e.id + ':investigate'); out.r1 = S.event.result; G.eventDone(); G.setTab('hy_market');
+    DY.openBld(); out.opts2 = S.event.dyn.opts.map((o) => o.k); const sv = S.silver, star = S.rep.star; G.eventChoose(e.id + ':chase');
+    G._k.rnd = keep;
+    out.combat = S.scene; S.combat.enemies.forEach((x) => G._debug.killEnemy(x)); G._debug.victory(); G.lootDone();
+    out.after = { scene: S.scene, res: S.event && S.event.result, star: S.rep.star - star, open: S.dyn.ev.some((x) => x.id === e.id) };
+    G.eventDone(); out.back = S.scene + '/' + S.townTab;
+    return out;
+  });
+  check('10.3 失竊：街上有告示、天星分號有「動靜」；查案→照線索追→打贏逃兵：天星 +2、事件結束、回到店裡', /失竊/.test(t2.note || '') && t2.btn && t2.opts2.some((k) => /:chase$/.test(k)) && t2.combat === 'combat' && t2.after.star === 2 && !t2.after.open && /追回/.test(t2.after.res || '') && t2.back === 'town/hy_market', t2);
+  // AC-DYN-40 節流（另見下方模擬的違反次數）、10.2 數字
+  const c40 = await run(() => window.SHL_DYN.EVC);
+  check('10.2 節流常數：每鎮每日封頂 0.30、每鎮 2 件、同建築 1 件、勢力 1 件且隔 3 日、城內＋勢力 4 件、冷卻 10 日', c40.townDayCap === 0.3 && c40.perTown === 2 && c40.perBld === 1 && c40.facMax === 1 && c40.facGap === 3 && c40.totalMax === 4 && c40.cd === 10, c40);
+  // AC-DYN-44 pulse：每鎮每日合計 ±2、匪勢 ±3（量 townTick／regionTick 實際拿到的值）
+  await reset();
+  const a44 = await run(() => {
+    const G = window.SHL, S = G.state, DY = window.SHL_DYN; const seen = []; const orig = DY.takePulse;
+    DY.takePulse = (tid) => { const v = orig(tid); seen.push(tid === 'B' ? Math.abs(v) : Math.max(Math.abs(v.P), Math.abs(v.O))); return v; };
+    G._debug.setNoise(true);
+    for (let d = 2; d <= 121; d++) { if (d % 7 === 0) { DY.addPulse('huiyao', { P: 5, O: -4 }); DY.addPulseB(-7); } S.t = (d - 1) * 1440; G._debug.newDay(d); }
+    DY.takePulse = orig;
+    return { n: seen.length, max: Math.max(...seen), town: Math.max(...seen.filter((_, i) => i % 3 !== 2)), B: Math.max(...seen.filter((_, i) => i % 3 === 2)) };
+  });
+  check('AC-DYN-44 pulse：每鎮每日 ±2 內、匪勢 ±3 內（灌超量也封頂）', a44.n > 300 && a44.town <= 2 && a44.B <= 3 && a44.town === 2 && a44.B === 3, a44);
+  // AC-DYN-45 F2 無人介入的巡邏勝率：Geff 1 → 50%、Geff 2 → 65%
+  await reset();
+  const a45b = await run(() => {
+    const G = window.SHL, S = G.state, DY = window.SHL_DYN, T = S.world.towns.huiyao; const rate = (g) => { let w = 0; for (let d = 1000; d < 3000; d++) { T.Geff = g; S.world.region.crew = 4; DY.X().queue = []; if (DY.patrolOutcome(d) === 'patrolWin') w++; } return +(w / 2000).toFixed(3); };
+    return { g1: rate(1), g2: rate(2) };
+  });
+  check('AC-DYN-45 F2 斷路幫與巡邏衝突無人介入：巡邏勝率 Geff 1 時 50%、Geff 2 時 65%（各 2000 次，±3 個百分點）', Math.abs(a45b.g1 - 0.5) <= 0.03 && Math.abs(a45b.g2 - 0.65) <= 0.03, a45b);
+  // AC-DYN-46 天象依賴：沒有連日天象時 W1–W4、R5 的紅霧潮條件 120 日內觸發 0 次
+  await reset();
+  const a46 = await run(() => {
+    const G = window.SHL, S = G.state, DY = window.SHL_DYN; let wx = 0, r5 = 0;
+    G._debug.forceWxEvent(null); G._debug.setNoise(true);
+    const f = (id, x) => { if (id === 'dyn.ev.start' && /^wx_/.test(x.key)) wx++; }; G.onEvent(f);
+    for (let d = 2; d <= 121; d++) { S.t = (d - 1) * 1440; G._debug.newDay(d); DY.X().sites = DY.X().sites.filter((s) => !(s.kind === 'den' && s.block === 'sj')); DY.recompute(); if (DY.ROAD.ev_bonepicker.weight({ blocks: new Set(['sj']), edges: [], B: 30 }) > 0) r5++; }
+    G._debug.wxReset();
+    return { wx, r5 };
+  });
+  check('AC-DYN-46 沒有連日天象時：W1–W4 觸發 0 次；R5 撿骨人的紅霧潮條件 0 次', a46.wx === 0 && a46.r5 === 0, a46);
+  // 10.6 天象：種子 20261127 第 46 天候日颶風前兆 → 兩鎮委託板出「颶風前搶修」；加固（粗鐵 ×2、3 小時）得 15 兩；來襲首日該鎮衝擊減半（pulse）
+  await reset({ seed: 20261127 });
+  const w1 = await run(() => {
+    const G = window.SHL, S = G.state, DY = window.SHL_DYN, out = {};
+    G._debug.setNoise(true); for (let d = 2; d <= 47; d++) { S.t = (d - 1) * 1440; G._debug.newDay(d); }
+    out.open = S.dyn.ev.filter((e) => e.key === 'wx_typhoon_prep').map((e) => e.town + ':' + e.bld);
+    S.t += 9 * 60; S.loc = 'huiyao'; G.enterHere(); G._debug.addItem({ k: 'ore_fe', n: 2 }); G.setTab('hy_board'); DY.openBld();
+    const e = S.dyn.ev.find((x) => x.key === 'wx_typhoon_prep' && x.town === 'huiyao'); const sv = S.silver; G.eventChoose(e.id + ':fix'); out.res = S.event.result; out.silver = S.silver - sv;
+    G.eventDone();
+    const p0 = DY.X().pulse.huiyao.P; S.t = (48 - 1) * 1440; G._debug.newDay(48); out.pulse = DY.X().pulse.huiyao.P - p0; out.closed = !S.dyn.ev.some((x) => x.key === 'wx_typhoon_prep' && x.state === 'open' && x.until < 48);
+    return out;
+  });
+  check('10.6 W1 颶風前搶修：前兆日兩鎮委託板都有；加固得 15 兩；來襲首日加固過的鎮衝擊減半（pulse P +1）', w1.open.includes('huiyao:hy_board') && w1.open.includes('duyin:dy_board') && w1.silver === 15 && w1.pulse === 1, w1);
+  if (WANT_SHOTS) {
+    await ui(() => { const G = window.SHL, DY = window.SHL_DYN; G.restart(20261127, 'drifter'); const S = G.state; G._debug.setNoise(true); for (let d = 2; d <= 47; d++) { S.t = (d - 1) * 1440; G._debug.newDay(d); } const s = G.state; s.t += 10 * 60; s.loc = 'duyin'; G.enterHere(); G._debug.addItem({ k: 'ore_fe', n: 2 }); G.setTab('dy_board'); DY.openBld(); });
+    await shot(page, 'devdyn-08-wx-typhoon-prep.png'); await audit(page, '天象事件：颶風前搶修');
+    await ui(() => { const G = window.SHL, DY = window.SHL_DYN; G.restart(20261129, 'drifter'); const S = G.state; DY.clearAll(); DY.startEv('ev_theft', 'huiyao', G.dayOf(S.t)); DY.startEv('ev_brawl', 'huiyao', G.dayOf(S.t)); S.t = Math.floor(S.t / 1440) * 1440 + 9 * 60; S.loc = 'huiyao'; G.enterHere(); }, 0);
+    await shot(page, 'devdyn-07a-town-note.png'); await audit(page, '街上的事件告示');
+    await ui(() => { const G = window.SHL, DY = window.SHL_DYN; G.setTab('hy_market'); DY.openBld(); });
+    await shot(page, 'devdyn-07-town-theft.png'); await audit(page, '城內事件：失竊');
+  }
+
   // ================= 模擬（AC-DYN-4、20–25、30–32；完整統計見 tools/sim_dyn.js） =================
   const sim = require('../tools/sim_dyn.js');
   const SIM = {};
@@ -375,6 +460,9 @@ async function shot(page, name) {
   const N = SIM.none;
   check('AC-DYN-4 ' + NSEED + ' seed × 120 日（四種情境）：每區塊同時 ≤ 上限、灰窯原 ≤ 8、各類 ≤ 類上限、同區塊同類 ≤ 1、一格 ≤ 1 點：違反 0 次', ['none', 'raid', 'b60', 'tide'].every((m) => SIM[m].capViol === 0), ['none', 'raid', 'b60', 'tide'].map((m) => SIM[m].capViol));
   check('AC-DYN-5 點消失後該格 5 日內（被清剿 10 日內）不再生成：違反 0 次', ['none', 'raid', 'b60', 'tide'].every((m) => SIM[m].cdViol === 0), ['none', 'raid', 'b60', 'tide'].map((m) => SIM[m].cdViol));
+  check('AC-DYN-40 事件節流 ' + NSEED + ' seed × 120 日：每鎮城內 ≤ 2、同一建築 ≤ 1、城內＋勢力 ≤ 4、勢力 ≤ 1、同事件同地點 10 日冷卻：違反 0 次', ['none', 'raid', 'b60', 'tide'].every((m) => SIM[m].evViol === 0), ['none', 'raid', 'b60', 'tide'].map((m) => SIM[m].evViol + '/' + SIM[m].evOpenMax));
+  const WK = await page.evaluate(sim.pageWalker, { seeds: Math.max(4, Math.round(NSEED / 20)), days: 60 });
+  check('AC-DYN-47 腳本玩家（每日 3 趟、一半時間在鎮上）每日遇到新事 0.4–0.8 件', WK.perDay >= 0.4 && WK.perDay <= 0.8, WK);
   check('AC-DYN-21 平均同時點數（祭壇外）1.5–3.5', N.liveMean >= 1.5 && N.liveMean <= 3.5, N.liveMean);
   check('AC-DYN-22 流寇營平均座數 0.6–1.5', N.kindMean.camp >= 0.6 && N.kindMean.camp <= 1.5, N.kindMean);
   check('AC-DYN-23 灰窯原一個點都沒有的日子 ≤ 30%', N.zeroShare <= 0.3, N.zeroShare);
@@ -400,12 +488,13 @@ async function shot(page, name) {
     await ui(() => window.SHL.setMapView('Z2-A2'));
     await shot(page, 'devdyn-02-map-a2.png'); await audit(page, '地方頁 A2 的動態點');
     await ui(() => { const G = window.SHL, S = G.state, DY = window.SHL_DYN; const s = DY.sites().find((x) => x.kind === 'camp' && x.state === 'active'); DY.setGoal(s.id); });
-    await shot(page, 'devdyn-03-map-goal.png');
+    await shot(page, 'devdyn-03-map-goal.png'); await audit(page, '地圖選動態點為目的地');
     await ui(() => { const G = window.SHL, S = G.state, DY = window.SHL_DYN; const s = DY.sites().find((x) => x.kind === 'camp' && x.state === 'active'); S.loc = 'chakou'; G.enterHere(); S.t = Math.floor(S.t / 1440) * 1440 + 22 * 60; DY.go(s.id); if (S.scene === 'combat') { S.combat.enemies.forEach((e) => G._debug.killEnemy(e)); G._debug.victory(); G.lootDone(); } DY.act('scout'); });
     await shot(page, 'devdyn-04-camp.png'); await audit(page, '匪窩現場');
     await ui(() => { const G = window.SHL, S = G.state, DY = window.SHL_DYN; DY.leave(); const s = DY.sites().find((x) => x.kind === 'camp' && x.state === 'active'); s.born -= 3; const d = G.dayOf(S.t) + 1; S.t = (d - 1) * 1440; G._debug.newDay(d); S.t += 9 * 60; S.loc = 'huiyao'; G.enterHere(); G.setTab('hy_board'); });
+    await page.evaluate(() => { const g = document.querySelector('[data-testid=quest-grid]'); if (g) g.scrollTop = g.scrollHeight; });
     await shot(page, 'devdyn-05-raid-board.png'); await audit(page, '鎮衙剿匪單');
-    await ui(() => { const G = window.SHL, S = G.state, DY = window.SHL_DYN; const f = DY.sites().find((x) => x.kind === 'fair'); f.until = 999; S.loc = 'huiyao'; G.enterHere(); S.t = Math.floor(S.t / 1440) * 1440 + 10 * 60; DY.go(f.id); if (S.scene === 'combat') { S.combat.enemies.forEach((e) => G._debug.killEnemy(e)); G._debug.victory(); G.lootDone(); } G._debug.addItem({ k: 'herb_zx', n: 3 }); G._debug.addItem({ k: 'hide', n: 2 }); window.SHL._k.emit(); });
+    await ui(() => { const G = window.SHL, S = G.state, DY = window.SHL_DYN; const f = DY.sites().find((x) => x.kind === 'fair'); f.until = G.dayOf(S.t) + 2; S.loc = 'huiyao'; G.enterHere(); S.t = Math.floor(S.t / 1440) * 1440 + 10 * 60; DY.go(f.id); if (S.scene === 'combat') { S.combat.enemies.forEach((e) => G._debug.killEnemy(e)); G._debug.victory(); G.lootDone(); } G._debug.addItem({ k: 'herb_zx', n: 3 }); G._debug.addItem({ k: 'hide', n: 2 }); window.SHL._k.emit(); });
     await shot(page, 'devdyn-06-fair.png'); await audit(page, '遊方市集');
   }
 

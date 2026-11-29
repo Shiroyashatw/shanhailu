@@ -36,7 +36,7 @@ function pageSim(o) {
     if (o.mode === 'b60') W.region.B = 60;
     S.hp = 9999; S.loc = 'huiyao'; S.scene = 'town';
     events = [];
-    const born = {}, lastGone = {}, campDays = []; let campNone = 0, campNoneMax = 0;
+    const born = {}, lastGone = {}, campDays = [], evLast = {}; let campNone = 0, campNoneMax = 0;
     let reached50 = o.mode !== 'b60';
     let lowRun = 0, lowHit = false, prevP = { huiyao: W.towns.huiyao.P, duyin: W.towns.duyin.P };
     for (let d = 2; d <= o.days + 1; d++) {
@@ -72,6 +72,13 @@ function pageSim(o) {
       KINDS.forEach((k) => { const n = live.filter((s) => s.kind === k && s.state === 'active').length; if (D.DYN.KINDS[k].cap && n > D.DYN.KINDS[k].cap) acc.capViol++; });
       const seenBK = {}; live.forEach((s) => { if (s.state !== 'active') return; const key = s.block + s.kind; if (seenBK[key]) acc.capViol++; seenBK[key] = 1; });
       const slots = {}; DY.sites().forEach((s) => { if (slots[s.slot]) acc.capViol++; slots[s.slot] = 1; });
+      // 事件節流（AC-DYN-40）：每鎮城內 ≤ 2、同一建築 ≤ 1、城內＋勢力 ≤ 4、勢力 ≤ 1、同事件同地點 10 日冷卻
+      const evs = (S.dyn.ev || []).filter((e) => e.state === 'open' && (e.src === 'town' || e.src === 'fac'));
+      ['huiyao', 'duyin'].forEach((t) => { if (evs.filter((e) => e.src === 'town' && e.town === t).length > 2) acc.evViol = (acc.evViol || 0) + 1; });
+      const bl = {}; evs.forEach((e) => { if (e.src === 'town' && e.bld) { if (bl[e.bld]) acc.evViol = (acc.evViol || 0) + 1; bl[e.bld] = 1; } });
+      if (evs.length > 4 || evs.filter((e) => e.src === 'fac').length > 1) acc.evViol = (acc.evViol || 0) + 1;
+      (S.dyn.ev || []).forEach((e) => { if (e.born === d && (e.src === 'town' || e.src === 'fac')) { const k = e.key + '@' + (e.place || e.town); if (evLast[k] !== undefined && d - evLast[k] < 10) acc.evViol = (acc.evViol || 0) + 1; evLast[k] = d; } });
+      acc.evOpen = (acc.evOpen || 0) + evs.length; acc.evMax = Math.max(acc.evMax || 0, evs.length);
       acc.ruinMax = Math.max(acc.ruinMax, live.filter((s) => s.kind === 'ruin').length);
       const B = W.region.B; acc.B.push(B); acc.Bmax = Math.max(acc.Bmax, B); if (B <= 50) reached50 = true;
       ['huiyao', 'duyin'].forEach((t) => { acc.P[t].push(W.towns[t].P); acc.O[t].push(W.towns[t].O); acc.dPmax = Math.max(acc.dPmax, Math.abs(W.towns[t].P - prevP[t])); prevP[t] = W.towns[t].P; });
@@ -95,7 +102,7 @@ function pageSim(o) {
   const out = { mode: o.mode, seeds: o.seeds, days: o.days, liveMean: +(acc.live / acc.days).toFixed(2), zeroShare: +(acc.zero / acc.days).toFixed(3), kindMean: {}, spawnPer120: {}, lifeMean: {},
     B: dist(acc.B), P: { huiyao: dist(acc.P.huiyao), duyin: dist(acc.P.duyin) }, O: { huiyao: dist(acc.O.huiyao), duyin: dist(acc.O.duyin) }, Bmax: acc.Bmax,
     campNoLock30: +(acc.seedsOkLock / o.seeds).toFixed(3), campAlive30: +((acc.seedsCampAlive30 || 0) / o.seeds).toFixed(3), b60back50: +(acc.b50back / o.seeds).toFixed(3), ruinMax: acc.ruinMax, pLow30seeds: acc.pLow30,
-    capViol: acc.capViol, typeViol: acc.typeViol, cdViol: acc.cdViol, hideoutLair: acc.hideout, tidesPerSeed: +(acc.tides / o.seeds).toFixed(2), hurtsPerSeed: +(acc.hurts / o.seeds).toFixed(2),
+    capViol: acc.capViol, evViol: acc.evViol || 0, evOpenMean: +((acc.evOpen || 0) / acc.days).toFixed(2), evOpenMax: acc.evMax || 0, typeViol: acc.typeViol, cdViol: acc.cdViol, hideoutLair: acc.hideout, tidesPerSeed: +(acc.tides / o.seeds).toFixed(2), hurtsPerSeed: +(acc.hurts / o.seeds).toFixed(2),
     offPhuiyao: dist(acc.offP), offB: dist(acc.offB), dPmax: +acc.dPmax.toFixed(2) };
   KINDS.forEach((k) => { out.kindMean[k] = +(acc.kind[k] / acc.days).toFixed(3); out.spawnPer120[k] = +((acc.spawn[k] || 0) / o.seeds * (120 / o.days)).toFixed(2); out.lifeMean[k] = +mean(acc.life[k]).toFixed(2); });
   return out;

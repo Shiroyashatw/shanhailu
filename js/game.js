@@ -1228,7 +1228,7 @@ window.SHL = (function () {
   // questTier = max(routeTier, siteTier)（SPEC-01 4.9）；多個來源取最低者；送貨只走官道（即使野徑更短）
   function questTier(q) {
     if (q.kind === 'deliver') { const e = route(q.town, q.to, true); return e.length ? baseRouteTier(e) : null; }
-    const nodes = q.kind === 'clear' ? [q.dungeon] : q.kind === 'collect' || q.kind === 'kill' ? questSources(q) : [];
+    const nodes = q.near ? [q.near] : q.kind === 'clear' ? [q.dungeon] : q.kind === 'collect' || q.kind === 'kill' ? questSources(q) : [];
     const T = D.TIME.RISK_TIERS; let best = null;
     nodes.forEach((id) => {
       const e = route(q.town, id); if (!e.length) return;
@@ -1315,7 +1315,7 @@ window.SHL = (function () {
     // DEV-CRAFT（第 9 節物價）：材料與成品乘品級倍率 RARITY.mult；無名成品（自由配）以效果估價、只值七成
     if (it.m) { const N = CR.K(it.m.sk).N; p = (it.m.named && p ? p : it.m.val) * D.RARITY[gradeOf(it)].mult * (it.m.named ? 1 : N.freePrice); }
     else if (it.q && it.q !== 'white' && p) p *= D.RARITY[it.q].mult;
-    const rm = inShop && ROUTE ? ROUTE.sellMult(it, B) : 1; // DEV-ROUTE：行會的收購價加成（只在自家店）
+    const rm = (inShop && ROUTE ? ROUTE.sellMult(it, B) : 1) * (inShop && DYN ? DYN.sellMult(S.townTab, it.k) : 1); // DEV-ROUTE：行會的收購價加成（只在自家店）；DEV-DYN：事件的收購加價
     return p ? Math.max(1, Math.floor(p * bonus * m * rm * (isPotion(it.k) && tideOn() ? D.TIDE.potMult : 1))) : 0;
   }
   // 買價：議價與口才打折；天星聲望 10 再九五折；獸潮期間藥水漲價
@@ -1834,7 +1834,7 @@ window.SHL = (function () {
         repelToday = td.town;
         if (LAW && td.kills > 0) LAW.act('hold_tide', { seen: true }); // SPEC-02 3.2：擊退獸潮並在場出力（重善）
         log('獸潮退了。' + D.NODES[td.town].name + '守住了，委託板可領「擊退獸潮」的賞。', 'good');
-      } else if (tw && wrnd('tide', day, 0) < D.WORLD.P_DEF[clamp(gY, 0, 3)]) {
+      } else if (tw && wrnd('tide', day, 0) < Math.min(0.95, D.WORLD.P_DEF[clamp(gY, 0, 3)] + (DYN ? DYN.defBonus(td.town) : 0))) { // DEV-DYN F3：軍械急單有交的鎮 +0.15（封頂 0.95，一次有效）
         S.quests = S.quests.filter((x) => x.kind !== 'tide'); // 玩家沒殺滿不領賞，賞金委託照〔既有〕撕榜
         repelToday = td.town;
         if (LAW && td.kills > 0) LAW.act('hold_tide', { seen: true }); // 守軍擋下、玩家期間有出力：一樣算擋下獸潮
@@ -2689,9 +2689,9 @@ window.SHL = (function () {
   }
   // 這一刻每條邊能不能走（route() 一次算好傳給 neighbors）
   function edgeOpenFn(t) {
-    const strike = evStrike('typhoon', t), b = blockedEdge(t);
-    if (!strike && !b) return null;
-    return (e) => !(strike && !e.road) && !(b && b.key === edgeKey(e));
+    const strike = evStrike('typhoon', t), b = blockedEdge(t), dy = DYN ? DYN.edgeRule(t) : null; // DEV-DYN W3：紅霧潮戒嚴的封路
+    if (!strike && !b && !dy) return null;
+    return (e) => !(strike && !e.road) && !(b && b.key === edgeKey(e)) && (!dy || dy(e));
   }
   function edgeOpen(e, t) { const f = edgeOpenFn(t === undefined ? S.t : t); return !f || f(e); }
   // 大雪隔天積雪（以「昨天同一個天候日起點」的天況判斷；測試強制天況時跟著強制）
@@ -2710,6 +2710,7 @@ window.SHL = (function () {
     passTime(C.CLEAR_H, { fat: C.CLEAR_FAT });
     if (S.dead) return commit();
     S.wxCleared[b.key] = b.strikeEnd;
+    if (DYN) DYN.roadCleared(b); // DEV-DYN W4：清路，所屬鎮財庫付 15 兩、pulse O +0.5
     gainProf('ying', 4);
     log(wxTx(D.WX_STR.cleared, { h: C.CLEAR_H, b: D.NODES[b.a === S.loc ? b.b : b.a].name }), 'good');
     commit();
