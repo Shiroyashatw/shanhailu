@@ -112,6 +112,7 @@ window.SHL_LAW = (function () {
     if (cid === 'assault' && [].concat(ctx.victim || []).includes('guard')) cid = 'hurt_officer';
     if (cid === 'kill_innocent' && [].concat(ctx.victim || []).includes('guard')) cid = 'kill_officer';
     if (cid && (!Dd.caughtOnly || ctx.caught)) Object.assign(out, crime(cid, Object.assign({}, ctx, { seen, T, t })));
+    { const { loc = s.loc, bld, road, victim } = ctx; TM.emit('law.deed', { id, seen, dk, loc, bld, road, victim }); } // SPEC-FAVOR 3.1／SPEC-EVT：一件事的結果（地方好感只看 seen）
     if (id === 'kill_innocent') massacreCheck(s, ctx, t, seen);
     return out;
   }
@@ -157,12 +158,13 @@ window.SHL_LAW = (function () {
   function perkActive(f, th) { return G.repOk(f, th) && accessOpen(f); }
   function priceGroup(B) { return B.faction === 'star' ? 'star' : B.type === 'inn' ? 'inn' : ['apoth', 'smith', 'tea'].includes(B.type) ? 'shop' : null; }
   function priceMult(B) {
-    const s = st(); const g = priceGroup(B); if (!g) return 1;
-    const km = L.PRICE[g][s.karma.tier];
+    const s = st(); const g = priceGroup(B); const fa = window.SHL_FAVOR ? window.SHL_FAVOR.priceAdd(B) : 0; // DEV-FAVOR 4.2：地方好感併進加法、下限 ×0.90
+    if (!g && !fa) return 1;
+    const km = g ? L.PRICE[g][s.karma.tier] : null;
     let add = km === null || km === undefined ? 0 : km - 1;
-    const jt = jurTierHere(s);
+    const jt = g ? jurTierHere(s) : 0;
     if (jt === 2) add += L.WANTED_ADD;
-    return Math.min(L.PRICE_CAP, 1 + add);
+    return clamp(1 + add + fa, D.FAVOR ? D.FAVOR.PRICE_FLOOR : 0, L.PRICE_CAP);
   }
   function crowMult() { return st().karma.tier === 'bad' ? L.CROW_BAD : { price: 1, report: 1 }; }
   function jurTierHere(s, bid) {
@@ -230,6 +232,7 @@ window.SHL_LAW = (function () {
     p *= lawWeak();
     if (o.explicit) p *= L.EXPLICIT_MULT;
     if (o.coverGuan) p *= 0.5;
+    if (window.SHL_FAVOR) p *= window.SHL_FAVOR.cover(loc); // DEV-FAVOR 4.4：恩人的地方有人掩護，發現率 ×0.5
     if (o.stealOk) p *= L.STEAL_OK_MULT;
     if (o.silenced) p *= L.SILENCE_MULT;
     return clamp(p, P.lo, P.hi);

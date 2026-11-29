@@ -30,6 +30,8 @@ window.SHL = (function () {
   let NPC = null;
   // DEV-BLACK（SPEC-BLACK）：黑市、記號、偷竊、劫道、暗藥在 js/black.js，載入時呼叫 _attachBlack 掛進來；沒載入時一切照舊
   let BLACK = null;
+  // DEV-FAVOR（SPEC-FAVOR）：地方好感在 js/favor.js（window.SHL_FAVOR）；沒載入時一切照舊
+  const FAVOR = () => window.SHL_FAVOR;
 
   // ================= 亂數（可指定種子，方便自動化驗證） =================
   function rnd() {
@@ -1359,6 +1361,7 @@ window.SHL = (function () {
       S.scene = 'dungeon';
       if (!S.dungeon || S.dungeon.id !== id) S.dungeon = { id, floor: 0, clearedDay: null };
     }
+    if (N.kind === 'town' && FAVOR()) FAVOR().entered(id); // DEV-FAVOR 4.4：冷淡、仇視的地方有人告發（只在有通緝時擲）
   }
   function toMap() { if (S.combat || S.dead) return; if (BLACK) BLACK.toMap(); if (window.SHL_GRAVE) window.SHL_GRAVE.toMap(); // DEV-GRAVE：墳場、渡口回母節點
     S.scene = 'map'; S.mapView = 'region'; S.event = null; S.loot = null; S.townTab = null; S.say = null; S.street = null; emit(); }
@@ -1547,7 +1550,8 @@ window.SHL = (function () {
     // SPEC-02 3.6：客棧、茶攤的價格依善惡段與通緝加價；鴉衛（偏正）對惡名要價 ×1.5、見聞換錢 ×0.8。沒案時倍率皆 1
     const mi = LAW ? LAW.priceMult({ type: 'inn' }) : 1, mt = LAW ? LAW.priceMult({ type: 'tea' }) : 1, mc = LAW ? LAW.crowMult() : { price: 1, report: 1 };
     const r = (x) => Math.round(x), B = bld(); // DEV-NODE：借宿價、茶價讀目前所在建築（聚落 5–6 兩、難民營一碗 1 兩）
-    return { rest: r(8 * m * mi), soup: r(3 * m * mi), rumor: perk('tan', 50) ? Math.ceil(D.RUMOR.cost / 2) : D.RUMOR.cost, tea: r((B && B.tea !== undefined ? B.tea : 2) * mt), nap: r(2 * mt), heal: ROUTE ? Math.ceil(6 * ROUTE.svcMult('heal')) : 6, cleanse: 15, bunk: repOk('dawn', 5) ? 0 : 4, lodge: B && B.lodge ? B.lodge : D.BUILDINGS.sg_tent.lodge, drill: 15, pozhen: 30, judge: r(8 * mc.price), yaying: r(40 * mc.price), report: 8 * mc.report };
+    const FV = FAVOR(), lg = (n) => (FV ? FV.lodge(n) : n); // DEV-FAVOR 4.1：借宿依地方好感（仇視 ×1.5、熟面以上 −1 兩）
+    return { rest: lg(r(8 * m * mi)), soup: r(3 * m * mi), rumor: FV ? FV.rumor(perk('tan', 50) ? Math.ceil(D.RUMOR.cost / 2) : D.RUMOR.cost).cost : perk('tan', 50) ? Math.ceil(D.RUMOR.cost / 2) : D.RUMOR.cost, tea: r((B && B.tea !== undefined ? B.tea : 2) * mt), nap: r(2 * mt), heal: ROUTE ? Math.ceil(6 * ROUTE.svcMult('heal')) : 6, cleanse: 15, bunk: repOk('dawn', 5) ? 0 : 4, lodge: lg(B && B.lodge ? B.lodge : D.BUILDINGS.sg_tent.lodge), drill: 15, pozhen: 30, judge: r(8 * mc.price), yaying: r(40 * mc.price), report: 8 * mc.report };
   }
   // 建築服務：一律先檢查人在不在那種建築裡
   function service(k, arg) {
@@ -1657,7 +1661,7 @@ window.SHL = (function () {
   function streetClose() { S.street = null; S.say = null; emit(); }
 
   // ================= 委託（任務板） =================
-  function questReward(q) { return Math.round(q.reward * (perk('yi', 25) ? 1.1 : 1) * (perkOk('dawn', 20) ? 1.15 : 1)); }
+  function questReward(q) { return Math.round(q.reward * (perk('yi', 25) ? 1.1 : 1) * (perkOk('dawn', 20) ? 1.15 : 1) * (FAVOR() ? FAVOR().questMult(q) : 1)); } // DEV-FAVOR：當地委託板的賞金依好感（承接時定價）
   function boardTowns() { return Object.keys(D.PLACES).filter((p) => D.PLACES[p].board); }
   // DEV-04（SPEC-01 §4.9）：委託板種類權重。deliver ×clamp(P/50, 0.4, 1.6)；P 用該鎮最近一次日結後的值（假設：questTick 在 townTick 之後）
   function questKinds(town) {
@@ -1670,7 +1674,8 @@ window.SHL = (function () {
     boardTowns().forEach((town) => {
       let n = S.quests.filter((q) => q.town === town && !q.fixed && !q.extra && q.status === 'open').length; // DEV-DYN：剿匪單、收拾廢墟單另列，不佔每日 3 張
       let guard = 0;
-      while (n < G.perTown && guard++ < 16) {
+      const max = FAVOR() ? FAVOR().questMax(town, G.perTown) : G.perTown; // DEV-FAVOR Q8：熟面以上每日多 1 張（上限 4），仇視只給 1 張
+      while (n < max && guard++ < 16) {
         const kind = pickW(questKinds(town));
         const q = { id: 'q' + (++S.uid), town, kind, fixed: false, prog: 0, status: 'open' };
         if (kind === 'collect') {
@@ -1746,6 +1751,7 @@ window.SHL = (function () {
         S.silver -= q.deposit; addItem({ k: 'parcel', n: 1 });
       }
       q.status = 'active'; q.taken = dayOf(S.t); q.tier = questTier(q);
+      if (FAVOR()) FAVOR().questTaken(q); // DEV-FAVOR：承接當下定下好感的賞金倍率
       log('接下委託：' + q.title + (q.due ? '（第 ' + q.due + ' 日前）' : '') + (q.kind === 'deliver' ? '，押金 ' + q.deposit + ' 兩' : ''));
       return commit();
     }
@@ -1760,6 +1766,7 @@ window.SHL = (function () {
     if (q.kind === 'deliver') addRep('star', 2);
     if (LAW && q.id === 'b_refugee') LAW.act('return_tag_kin', { seen: true }); // SPEC-02 3.2：替遺屬找回軍牌（重善）
     log('交付委託「' + q.title + '」，得銀 ' + r + ' 兩' + (q.deposit ? '（含退還押金）' : ''), 'good');
+    TM.emit('quest.claimed', { id: q.id, kind: q.kind, town: q.town, loc: S.loc, giver: q.giver || null, reward: r });
     commit();
   }
   function questProgress(kind, key) {
@@ -1811,7 +1818,9 @@ window.SHL = (function () {
   function hearRumor() {
     if (!inBld('inn') && !inBld('tea')) return;
     if (shopShut()) return;
-    const day = dayOf(S.t); const free = S.freeRumor[S.loc] !== day; const drink = S.fDrink && S.fDrink.loc === S.loc && S.fDrink.day === day; // DEV-CRAFT2 下酒：當天半價
+    const fr = FAVOR() ? FAVOR().rumor(0) : null; // DEV-FAVOR 4.1：仇視不賣傳聞、冷淡取消每日免費那則
+    if (fr && fr.none) { log(D.FAVOR_STR.noRumor.replace('{name}', D.NPCS[bld().npc].name), 'bad'); return emit(); }
+    const day = dayOf(S.t); const free = S.freeRumor[S.loc] !== day && (!fr || fr.free); const drink = S.fDrink && S.fDrink.loc === S.loc && S.fDrink.day === day; // DEV-CRAFT2 下酒：當天半價
     const cost = free ? 0 : drink ? Math.ceil(innCost().rumor / 2) : innCost().rumor;
     if (S.rumors.length >= D.RUMOR.max) { log('傳聞記得太多了，先去查證幾則再說。', 'bad'); return emit(); }
     if (S.silver < cost) { log('銀兩不足，請不起酒。', 'bad'); return emit(); }

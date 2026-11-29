@@ -93,7 +93,7 @@ async function shot(page, name) {
 
 // 在頁面裡跑一段程式；提供 G、L（SHL_LAW）、D、S、K、TM 與 reset()／stub(值或函式)／unstub()
 const PRE = 'const G = window.SHL, L = window.SHL_LAW, D = window.SHL_DATA, K = G._k, TM = G.Time; let S = G.state;'
-  + 'const reset = () => { S = G.state; S.karma = null; S.wanted = {}; S.hostility = {}; S.case = null; S.front = null; S.hunt = { on: false }; S.law = null; S.black = undefined; S.renlu = undefined; L.ensure(S); };'
+  + 'const reset = () => { S = G.state; S.karma = null; S.wanted = {}; S.hostility = {}; S.case = null; S.front = null; S.hunt = { on: false }; S.law = null; S.black = undefined; S.renlu = undefined; S.favor = undefined; L.ensure(S); };' // DEV-FAVOR：地方好感也是「別人怎麼看你」，一起清（被看見的惡事會讓灰窯冷淡、店價另加）
   + 'window.__rnd0 = window.__rnd0 || K.rnd; const stub = (v) => { K.rnd = typeof v === "function" ? v : () => v; }; const unstub = () => { K.rnd = window.__rnd0; };'
   + 'const at = (wd, hh) => 300 + wd * 1440 + (hh === undefined ? 60 : hh * 60 - 300);';
 const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');

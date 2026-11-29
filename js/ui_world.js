@@ -303,7 +303,8 @@
       p.edges.forEach((e) => { const path = edgePath(ctx.D, e); for (let t = 0; t <= 1.0001; t += 0.05) { const a = along(path, Math.min(1, t)); routeR.push([sx(a[0]) - 5, sy(a[1]) - 5, 10, 10]); } });
       const free0 = free; const freeR = (r) => free0(r) && routeR.every((q) => !hit(r, q));
       const dm = L.allMarks.find((m) => (m.one ? m.one.id === dest && !m.one.src : m.grp.some((o) => o.id === dest && !o.src)));
-      const w = 196, h = 44, cx = dm ? dm.x : HX, top = dm ? dm.by : 60, bot = dm ? dm.by + dm.h : 60;
+      const FV = window.SHL_FAVOR, fl = FV && ctx.D.FAVOR.PLACES[dest] && FV.tier(dest) !== 'plain' ? ctx.tx(ctx.D.FAVOR_STR.card, { call: FV.callOf(dest) }) : ''; // DEV-FAVOR 2.4：目的地的好感（生面不顯示）
+      const w = 196, h = fl ? 62 : 44, cx = dm ? dm.x : HX, top = dm ? dm.by : 60, bot = dm ? dm.by + dm.h : 60;
       const cand = [];
       for (const d of [8, 30, 60, 90, 130]) cand.push([cx - w / 2, top - h - d], [cx - w / 2, bot + d], [dm ? dm.bx - w - d : 0, dm ? dm.y - h / 2 : 0], [dm ? dm.bx + dm.w + d : 0, dm ? dm.y - h / 2 : 0]);
       let r = null;
@@ -313,7 +314,7 @@
         if (r) break;
       }
       if (!r) r = [6, 44, w, h];
-      occ.push(r); L.tip = { r, txt: ctx.tx(ctx.TX.map.bubble1, p) + '<br>' + ctx.tx(ctx.TX.map.bubble2, p) };
+      occ.push(r); L.tip = { r, txt: ctx.tx(ctx.TX.map.bubble1, p) + '<br>' + ctx.tx(ctx.TX.map.bubble2, p) + (fl ? '<br><span data-testid="route-favor">' + fl + '</span>' : '') };
     }
     // ---- 此地／目的地／獸潮／傳聞的小牌 ----
     const td = ctx.td;
@@ -431,7 +432,7 @@
       const o = m.one, id = o.id, n = o.n, src = !!o.src;
       const rum = S.rumors.some((r) => r.node === id), tide = td && td.town === id;
       const cl = (!src && id === S.loc ? ' cur' : '') + (!src && id === dest ? ' dest' : '') + (rum ? ' rum' : '') + (tide ? ' tide' : '') + (n.hidden ? ' secret' : '') + (m.w < 36 ? ' sm' : '') + (src ? ' src' : '');
-      h += '<div class="mnode' + cl + '" data-a="dest" data-v="' + (o.alias || id) + '" data-testid="' + (src ? 'snode-' + esc(o.src.id) : 'node-' + id) + '" title="' + esc(o.name) + (src && o.src.tip ? '：' + esc(o.src.tip) : '') + '"' + anch(o.x, o.y, m.bx, m.by) + ';width:' + m.w + 'px;height:' + m.h + 'px">' + (src && o.src.icon ? ico(o.src.icon, '', icoFor(V.z)) : ico(n.ic, n.g, icoFor(V.z))) + '</div>';
+      h += '<div class="mnode' + cl + '" data-a="dest" data-v="' + (o.alias || id) + '" data-testid="' + (src ? 'snode-' + esc(o.src.id) : 'node-' + id) + '" title="' + esc(o.name) + (!src && window.SHL_FAVOR && D.FAVOR.PLACES[id] ? '・' + window.SHL_FAVOR.callOf(id) : '') + (src && o.src.tip ? '：' + esc(o.src.tip) : '') + '"' + anch(o.x, o.y, m.bx, m.by) + ';width:' + m.w + 'px;height:' + m.h + 'px">' + (src && o.src.icon ? ico(o.src.icon, '', icoFor(V.z)) : ico(n.ic, n.g, icoFor(V.z))) + '</div>';
     });
     L.tags.forEach((t) => { const m = t.m, ax = m.one ? m.one.x : m.grp[0].x, ay = m.one ? m.one.y : m.grp[0].y; h += '<div class="here' + t.cls + '"' + anch(ax, ay, t.r[0], t.r[1]) + '">' + t.txt + '</div>'; });
     L.labels.forEach((l) => { const o = l.m.one; h += '<div class="mlabel' + l.cls + '" data-a="dest" data-v="' + (o.alias || o.id) + '"' + anch(o.x, o.y, l.r[0], l.r[1]) + ';width:' + l.r[2] + 'px">' + esc(l.txt) + '</div>'; });
