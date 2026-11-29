@@ -83,19 +83,21 @@
       rep: 1, repBoth: 1, repSevere: 3,                     // 初值：對症 +1；兩個症狀都治好另加 +1；重症治好 +3（取代那一症的 +1）
       freeRep: 0.7,                                         // 取值：自由配的無名藥對症，聲望打七成（診金因為收購價本來就是七成，跟著打折）
       pTwo: 0.25,                                           // 取值：一位病患有兩個症狀的機率
-      pSevere: 0.3,                                         // 取值：單一「失血虛弱」的病患是重症的機率
+      pSevere: 0.3,                                         // 取值：單一症狀、而且是病（五種之一）的病患是重症的機率（DEV-SICK：原本只有失血虛弱）
       tide: { mul: 2, after: 2, at: ['px_medic'] },         // 初值：獸潮期間與結束後 2 日，傷兵帳名額 ×2
-      // 症狀的基本權重（取值：「平常外傷與疲病為主」）與世界狀態的偏移（都經過 Time.mod 'heal.symptomW'）
-      symW: { wound: 3, weak: 2, poison: 1, tired: 3, cold: 1 },
+      // 症狀的基本權重（取值；DEV-SICK 改表）與世界狀態的偏移（都經過 Time.mod 'heal.symptomW'）
+      // DEV-SICK（SPEC-SICK 第 3 節）：病患改用玩家自己會得的五種病（風寒、腹疾、瘴病、創口化膿、熱症），保留外傷流血、中毒兩種戰鬥類症狀
+      symW: { wound: 3, poison: 1, fenghan: 2, fuji: 2, zhang: 1, nong: 2, re: 1 },  // 取值：平常外傷、風寒、腹疾、化膿為主
       bias: [
         { when: 'tide', at: ['px_medic'], sym: 'wound', mul: 3 },   // 取值：獸潮期間與結束後 2 日，傷兵帳外傷 ×3
-        { when: 'winter', sym: 'cold', mul: 6 },                      // 取值：冬季寒傷 ×6（冬天約四成是寒傷，是最多的一種）
+        { when: 'winter', sym: 'fenghan', mul: 6 },                   // 取值：冬季風寒 ×6（原「寒傷」改成風寒；冬天約四成是風寒，是最多的一種）
         { at: ['dy_apoth'], sym: 'poison', mul: 3 },                  // 取值：渡陰關藥攤（靠腐骨沼）中毒 ×3
+        { at: ['dy_apoth'], sym: 'zhang', mul: 3 },                   // 取值：渡陰關藥攤瘴病 ×3（靠腐骨沼）
       ],
       // 天候事件帶來的病患（接 DEV-WX 的 wx.aftermath；經過 Time.mod 'heal.patientsAdd'）
       surge: {
-        typhoon: { days: 2, at: ['hy_apoth', 'px_medic'], sym: ['wound', 'weak'] },  // 人數用事件的 patients（2–4），依序分到兩處；取值：持續 2 日
-        cold: { n: 2, days: 2, at: ['px_medic', 'hy_apoth'], sym: ['cold'] },       // 寒流過後（frostbite）；取值：2 位、持續 2 日
+        typhoon: { days: 2, at: ['hy_apoth', 'px_medic'], sym: ['wound', 'nong'] },  // 人數用事件的 patients（2–4），依序分到兩處；取值：持續 2 日（DEV-SICK：失血虛弱改成創口化膿）
+        cold: { n: 2, days: 2, at: ['px_medic', 'hy_apoth'], sym: ['fenghan'] },    // 寒流過後（frostbite）；取值：2 位、持續 2 日（DEV-SICK：寒傷改成風寒）
       },
       // 藥師：藥鋪每日留一份稀有藥材（取值：照當日世界擲骰從這幾樣抽一樣；價錢＝當地行情 × 品級倍率 × 1.8（店裡買賣差）× 藥師八折）
       reserve: { pool: [['blood_moss', 'white'], ['red_zhi', 'rare'], ['snow_herb', 'rare'], ['mist_orchid', 'rare']], mark: 1.8, at: ['hy_apoth', 'dy_apoth'] },
@@ -107,17 +109,21 @@
       },
     },
   };
-  // 症狀表（SPEC-FAC 2.5）：對症看藥的「主性」（main）；fx＝成品的實際效果也算對（照圖譜的名藥有的主性跟用途不一樣，見回報）
+  // 症狀表（SPEC-FAC 2.5；DEV-SICK 改表，SPEC-SICK 第 3 節）：
+  //   戰鬥類（外傷流血、中毒）照舊看藥的「主性」（main）；fx＝成品的實際效果也算對。
+  //   sick＝病（js/sick_data.js 的五種病）：病名、對症的藥性與強度、重症都照玩家自己生病的同一套判斷（SHL_SICK.treat）。
   //   之後加蠱傷、屍毒，只要在這裡加一列
   ROUTE.SYMPTOMS = {
     wound: { name: '外傷流血', main: ['zhixue'], fx: { unbleed: 1 }, look: '傷口還在滲血' },
-    weak: { name: '失血虛弱', main: ['shengji'], fx: { hp: 30 }, look: '嘴唇發白、站不穩' },
     poison: { name: '中毒', main: ['huadu'], fx: { cure: 1 }, look: '吐了兩回、手腳發黑' },
-    tired: { name: '疲病', main: ['tishen'], fx: null, look: '幾天沒睡、眼皮直墜' },
-    cold: { name: '寒傷', main: ['nuan'], fx: null, look: '手腳凍得發紫' },
+    fenghan: { sick: 'fenghan', name: '風寒', look: '鼻塞發燒、直打哆嗦' },
+    fuji: { sick: 'fuji', name: '腹疾', look: '上吐下瀉、按著肚子' },
+    zhang: { sick: 'zhang', name: '瘴病', look: '臉色發青、喘不上氣' },
+    nong: { sick: 'nong', name: '創口化膿', look: '傷口紅腫流膿' },
+    re: { sick: 're', name: '熱症', look: '渾身發燙、汗出不來' },
   };
-  // 重症（藥師才看得出）：要強度夠高的生肌藥——主性生肌且至少 6 點（＝回春丹的門檻），或一份回復 50 以上的藥
-  ROUTE.SEVERE = { name: '重症', of: 'weak', main: ['shengji'], min: 6, fx: { hp: 50 }, look: '氣若游絲' };
+  // 重症（藥師才看得出）：只有「病」會有重症；對症的藥要強以上一份治好，中只降回輕症（照 SPEC-SICK 1.4）
+  ROUTE.SEVERE = { name: '重症', look: '氣若游絲' };
 
   // ================= 身分資料（D.ROUTES） =================
   const ROUTES = {
@@ -336,7 +342,7 @@
       intro: '今日病患 {n} 位（每日 00:00 補滿）。點一位病患看症狀，從行囊選一份藥給他；一份藥 {h} 小時。',
       watch: '你是採藥人，只能在旁邊看症狀；升社徒才能下藥。',
       can: '對症看藥的主性。照方子做的名藥效果足；自由配的無名藥主性對了也算對症，但診金與聲望打七成。',
-      world: { tide: '獸潮{when}，傷兵帳的人多了一倍，多是外傷。', winter: '入冬了，寒傷的人多。', dy: '這裡靠腐骨沼，中毒的人多。', typhoon: '颶風過後，送來 {n} 位被壓傷、砸傷的人。', cold: '寒流過後，送來 {n} 位凍傷的人。' },
+      world: { tide: '獸潮{when}，傷兵帳的人多了一倍，多是外傷。', winter: '入冬了，染風寒的人多。', dy: '這裡靠腐骨沼，中毒、得瘴病的人多。', typhoon: '颶風過後，送來 {n} 位被壓傷、砸傷的人。', cold: '寒流過後，送來 {n} 位凍出風寒的人。' },
       tideWhen: { on: '正在鬧', after: '剛過' },
       none: '今天這裡沒有病患。',
       st: { wait: '待診', half: '還差一味', cured: '治好了', fail: '沒起色（今天別再試）' },
@@ -349,6 +355,8 @@
         right: '{who}的{sym}對症了（{med}）。', half: '還有{sym}沒治。',
         cured: '治好了{who}：診金 {fee} 兩、懸壺社聲望 +{rep}。', curedFree: '（無名藥，診金與聲望打七成）',
         wrong: '{med}對{who}的{sym}沒有效，藥白費了；{who}今天不想再試。',
+        weak: '{med}對症，可是藥力太弱，{who}的{sym}沒有起色；{who}今天不想再試。',   // DEV-SICK：對症但強度不夠
+        lighter: '{med}對症，{who}的{sym}減輕了，還要再一份。',                     // DEV-SICK：重症給了中的對症藥
       },
     },
     reserve: { btn: '買留貨', note: '{item} {price} 兩', tip: '藥師的門路：藥鋪每日替你留一份稀有藥材。', bought: '今天的留貨已經買了。', here: '要在藥鋪。', full: '行囊放不下。', silver: '銀兩不足（要 {price} 兩）。', log: '買下藥鋪替你留的{item}，{price} 兩。' },

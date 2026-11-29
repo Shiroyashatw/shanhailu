@@ -24,6 +24,7 @@
   const K = G._k, F = 'xuanhu', H = D.ROUTE.HEAL, SYM = D.ROUTE.SYMPTOMS, SEV = D.ROUTE.SEVERE;
   const STR = D.ROUTE_STR.heal, RS = D.ROUTE_STR.reserve, SK = 'yao';
   const IC = window.SHL_ICONS || { has: () => false };
+  const SICK = window.SHL_SICK || null; // DEV-SICK：病患的病與玩家自己的病用同一套對症判斷（js/sick.js）
   const tx = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (v && v[k] !== undefined ? v[k] : m));
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -112,16 +113,18 @@
         const a = drawSym(e, d, u(0), []); syms = a ? [a] : [];
         if (a && u(1) < H.pTwo) { const b = drawSym(e, d, u(2), [a]); if (b) syms.push(b); }
       }
-      const severe = !surge && syms.length === 1 && syms[0] === SEV.of && u(3) < H.pSevere;
+      const severe = !surge && syms.length === 1 && !!SYM[syms[0]].sick && u(3) < H.pSevere; // DEV-SICK：五種病都可能是重症
       out.push({ id: e + ':' + d + ':' + i, entry: e, day: d, i, who: pool[Math.floor(u(4) * pool.length)], syms, severe, surge });
     }
     return out;
   }
-  function stateOf(pid) { return X().pt[pid] || { got: [], fee: 0, rep: 0, free: false, fail: false, done: false }; }
+  function stateOf(pid) { return X().pt[pid] || { got: [], fee: 0, rep: 0, free: false, fail: false, done: false, lit: false }; }
 
   // ================= 藥：主性、強度、名字、效果（只讀成品實例；不認物品 id） =================
   const refCache = {};
-  function medOf(it) {
+  // DEV-SICK：一份藥的主性、副性與強度改由 js/sick.js 的 medOf 讀（玩家治自己與治病患同一個函式）；沒載入時用原本的
+  function medOf(it) { return SICK ? SICK.medOf(it) : medOfLocal(it); }
+  function medOfLocal(it) {
     if (!it || it.k === 'eq') return null;
     if (it.m) {
       if (it.m.sk !== SK) return null;
@@ -135,12 +138,14 @@
   function fxOk(fx, use) { return !!fx && Object.keys(fx).some((k) => { const v = use[k] || 0, w = fx[k]; return w > 0 ? v >= w : v <= w; }); }
   // 對不對症：主性在症狀表裡（照規格與工作包：外傷流血→止血、失血虛弱→生肌、中毒→化毒、疲病→提神、寒傷→暖），
   // 或成品的實際效果有症狀表的 fx（例：祛瘴丸主性是提神、但會解毒；金創藥水主性是止血、但回 30 命——規格寫它治失血虛弱）
-  function cures(sym, med, severe) {
-    if (!med) return false;
-    if (severe) return (!!med.main && SEV.main.includes(med.main) && med.pts >= SEV.min) || fxOk(SEV.fx, med.use);
-    const S0 = SYM[sym]; if (!S0) return false;
-    return (!!med.main && S0.main.includes(med.main)) || fxOk(S0.fx, med.use);
+  // DEV-SICK：病（五種）照 SHL_SICK.treat：'cure' 治好、'light' 重症降回輕症、'weak' 對症但藥力不夠、'no' 不對症
+  function outcome(sym, med, severe) {
+    if (!med) return 'no';
+    const S0 = SYM[sym]; if (!S0) return 'no';
+    if (S0.sick) return SICK ? SICK.treat(S0.sick, severe ? 'severe' : 'light', med) : 'no';
+    return (!!med.main && S0.main.includes(med.main)) || fxOk(S0.fx, med.use) ? 'cure' : 'no';
   }
+  function cures(sym, med, severe) { return outcome(sym, med, severe) === 'cure'; }
   // 收購價的基底（照 game.js sellPrice：當地行情；成品乘品級倍率、無名藥七成；不含議價、行會加成、獸潮漲價）
   function basePrice(it, e) {
     const P = D.PLACES[RT.placeOf(e)], T = D.PRICES[P ? P.price : 'huiyao'] || {};
@@ -179,7 +184,8 @@
     if (it !== undefined && !medOf(it)) return { ok: false, why: STR.why.notMed };
     return { ok: true };
   }
-  function symName(p, s) { return p.severe && s === SEV.of ? SEV.name + '・' + SYM[s].name : SYM[s].name; }
+  function sevOf(p, s, st) { return p.severe && s === p.syms[0] && !(st && st.lit); }
+  function symName(p, s, st) { return sevOf(p, s, st) ? SEV.name + '・' + SYM[s].name : SYM[s].name; }
   function give(pid, idx) {
     const pe = String(pid).split(':')[0], p = patients(pe).find((x) => x.id === pid);
     if (!p) return RT.say(STR.why.done, 'bad');
@@ -191,16 +197,24 @@
     K.passTime(H.hours);
     if (K.S.dead) return RT.done();
     const pending = p.syms.filter((x) => !s.got.includes(x));
-    const hit = pending.find((x) => cures(x, med, p.severe && x === SEV.of));
+    const hit = pending.find((x) => cures(x, med, sevOf(p, x, s)));
+    // DEV-SICK：重症給了「中」的對症藥：降回輕症（還要再一份），不算失敗、不給診金
+    const half = !hit && pending.find((x) => sevOf(p, x, s) && outcome(x, med, true) === 'light');
+    if (half) {
+      s.lit = true;
+      RT.say(tx(STR.log.lighter, { med: medName, who: p.who, sym: SYM[half].name }), 'good');
+      return RT.done();
+    }
     if (!hit) {
       s.fail = true;
-      RT.say(tx(STR.log.wrong, { med: medName, who: p.who, sym: symName(p, pending[0]) }), 'bad');
+      const weak = pending.find((x) => outcome(x, med, sevOf(p, x, s)) === 'weak');
+      RT.say(tx(weak ? STR.log.weak : STR.log.wrong, { med: medName, who: p.who, sym: symName(p, weak || pending[0], s) }), 'bad');
       TM.emit('heal.fail', { f: F, patient: p, it: copy });
       return RT.done();
     }
     s.got.push(hit);
     const mult = med.named ? 1 : H.freeRep;
-    s.fee += fee; s.rep = r2(s.rep + (p.severe && hit === SEV.of ? H.repSevere : H.rep) * mult);
+    s.fee += fee; s.rep = r2(s.rep + (p.severe && hit === p.syms[0] ? H.repSevere : H.rep) * mult);
     if (!med.named) s.free = true;
     if (med.named) creditBrew(copy.m ? copy.m.name : D.ITEMS[copy.k].name, 1); // 行醫用掉的名藥也算「親手煉的藥交給社裡」
     if (s.got.length < p.syms.length) {
@@ -312,7 +326,7 @@
     h += '<div class="hlhd"><b>' + esc(p.who) + '</b><span class="hlst" data-testid="heal-st-' + p.i + '">' + stTxt + '</span></div>';
     h += '<div class="hlsym" data-testid="heal-sym-' + p.i + '">';
     if (hidden) h += '<span class="sev unk">' + esc(STR.severeHide) + '</span>';
-    else p.syms.forEach((x) => { const sv = p.severe && x === SEV.of; h += '<span class="' + (s.got.includes(x) ? 'got' : '') + (sv ? ' sev' : '') + '"><em>' + esc(symName(p, x)) + '</em>' + esc(sv ? SEV.look : SYM[x].look) + '</span>'; });
+    else p.syms.forEach((x) => { const sv = sevOf(p, x, s); h += '<span class="' + (s.got.includes(x) ? 'got' : '') + (sv ? ' sev' : '') + '"><em>' + esc(symName(p, x, s)) + '</em>' + esc(sv ? SEV.look : SYM[x].look) + '</span>'; });
     h += '</div>';
     const c = canGive(p);
     if (rk >= H.treatRank && !hidden && !s.done && !s.fail) h += '<button class="btn' + (c.ok ? ' gold' : ' dis') + '" ' + (c.ok ? '' : 'disabled title="' + esc(c.why) + '"') + ' data-a="route" data-v="vx:sel:' + p.id + '" data-testid="heal-sel-' + p.i + '">' + (sel ? STR.pickClose : '看診') + '</button>';
@@ -353,5 +367,5 @@
     },
   });
 
-  RT.heal = { patients, count, stateOf, medOf, cures, feeOf, basePrice, give, teach, tideState, winter, surgeFor, addSurge, reserveOf, reserveCheck, creditBrew, X };
+  RT.heal = { patients, count, stateOf, medOf, cures, outcome, feeOf, basePrice, give, teach, tideState, winter, surgeFor, addSurge, reserveOf, reserveCheck, creditBrew, X };
 })();

@@ -47,6 +47,8 @@
 - `js/route_data.js`、`js/route.js`、`css/route.css`：身分與階級框架（SPEC-ROUTE；三階、正式身分槽與行會槽、入會、差事、升階、退會、好處、延伸接口）；資料 `D.ROUTES`（窯幫、懸壺社第一層）
 - `js/route_kiln.js`：窯幫的專屬玩法「探脈」與礦脈壽命（SPEC-FAC 3.1b；只用 route.js 的公開接口）
 - `js/route_heal.js`：懸壺社的專屬玩法「行醫」（病患、症狀看藥的主性、診金）、升階教圖譜、藥鋪藥爐煉壞減半、藥師留貨（SPEC-FAC 2.3、2.5；只用 route.js 的公開接口）
+- `js/sick_data.js`、`js/sick.js`、`css/sick.css`：生病與生吃（SPEC-SICK 第 1 節；五種病、抵抗、病程、對症看藥性與強度、看診、生吃；持續影響掛在 `Time.mod`，擲骰一律世界擲骰）
+- `js/peddler.js`：流浪商人（SPEC-SICK 第 2 節；野外每日由種子決定、不存檔）
 - `js/ui.js`：三欄渲染、戰鬥演出、拖拉、縮放
 - `js/dyn_data.js`、`js/dyn_slots.js`（產生檔，`node tools/build_dyn_slots.js`）、`js/dyn.js`、`js/dyn_events.js`、`js/dyn_town.js`、`js/ui_dyn.js`、`css/dyn.css`：動態地點與動態事件（SPEC-DYN；灰窯原 38 格空位、流寇營／獸巢／遊方市集／遺跡／廢墟／野壇、剿匪單、路上、曆法、城內、天象、勢力事件；地圖點來源 `SHL_DYN.mapPoints()`）
 - `js/ui_world.js`：世界地圖三層的介面（麵包屑、往下鑽、資訊卡）與勢力總覽
@@ -77,6 +79,8 @@ node tests/e2e-devheal.js --shots   # DEV-HEAL 懸壺社做完整（SPEC-FAC 2.1
 node tools/sim_route.js             # 行會節奏模擬：入會到核心的天數、差事對委託板的每小時銀兩（R-1、R-2、F-1）
 node tests/e2e-devdyn.js --shots    # DEV-DYN 動態地點與事件（SPEC-DYN 第 13 節；截圖到 docs/evidence/shots-devdyn-1129/）
 node tools/sim_dyn.js 200 120 off none raid b60 tide walker  # 動態地點多種子模擬（同時點數、匪勢、城況、事件頻率）
+node tests/e2e-devsick.js --shots   # DEV-SICK 生病、生吃與流浪商人（SPEC-SICK 第 4 節 10 條；截圖到 docs/evidence/shots-devsick-1129/）
+node tools/sim_sick.js all 200      # SPEC-SICK 第 5 節 S-1～S-5、兇名 120 天存活、驗收 8 的比例（另有 s1 s2 s3 s4 s5 xiong ac8 子指令）
 ```
 需要 Node 與 `playwright`（Chromium）。
 

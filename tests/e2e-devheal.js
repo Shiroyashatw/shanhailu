@@ -271,44 +271,54 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   check('[行醫・品級] 良品止血散的診金較高：12 × 1.6（良品）× 1.5 = 29 兩（凡品 18 兩；DEV-BAL1 行情 5 → 12）', h4.blue.fee === 29 && h4.blue.fee === h4.blue.want && h4.blue.fee > 18, h4.blue);
 
   // 兩個症狀：要兩份對的藥；診金與聲望各算兩次，另加 +1
-  const h5 = await ev(page, `window.__un(); window.__un = only('wound', 'tired'); HC.pTwo = 1; adv(24); daytime(); town('huiyao', 'hy_apoth'); clearPt(); give('pot_ft', 2); mk([['herb_zx', 2], ['leech_gland', 1]], 'salt', null, 'white', 'r_zx', 2);
+  // DEV-SICK 改表：「疲病」不在新症狀表（SPEC-SICK 第 3 節），第二個症狀改用風寒（驅寒湯：主性暖、強度中；收購價 5，診金同樣 8 兩）
+  const h5 = await ev(page, `window.__un(); window.__un = only('wound', 'fenghan'); HC.pTwo = 1; adv(24); daytime(); town('huiyao', 'hy_apoth'); clearPt(); give('soup_qh', 2); mk([['herb_zx', 2], ['leech_gland', 1]], 'salt', null, 'white', 'r_zx', 2);
     const p = HL.patients('hy_apoth')[0]; const s0 = S.silver, r0 = S.rep.xuanhu;
     HL.give(p.id, idx((x) => x.k === 'pot_zx' && !x.m)); const mid = { st: JSON.parse(JSON.stringify(HL.stateOf(p.id))), fee: S.silver - s0, msg: lastLog() };
-    HL.give(p.id, idx((x) => x.k === 'pot_ft')); return { syms: p.syms, mid, fee: S.silver - s0, rep: Math.round((S.rep.xuanhu - r0) * 100) / 100, st: HL.stateOf(p.id), want: Math.round(12 * 1.5) + Math.round(5 * 1.5) };`); // DEV-BAL1：止血散 12、提神湯藥 5
-  check('[行醫・兩症] 外傷流血＋疲病：第一份對了還沒好（不給診金）、兩份都對才治好；診金兩份相加（止血散 18＋提神湯藥 8）、聲望 1+1+1=3', h5.syms.length === 2 && !h5.mid.st.done && h5.mid.fee === 0 && /還有/.test(h5.mid.msg) && h5.st.done && h5.fee === h5.want && h5.rep === 3, h5);
+    HL.give(p.id, idx((x) => x.k === 'soup_qh')); return { syms: p.syms, mid, fee: S.silver - s0, rep: Math.round((S.rep.xuanhu - r0) * 100) / 100, st: HL.stateOf(p.id), want: Math.round(12 * 1.5) + Math.round(5 * 1.5) };`); // DEV-BAL1：止血散 12；驅寒湯 5
+  check('[行醫・兩症] 外傷流血＋風寒：第一份對了還沒好（不給診金）、兩份都對才治好；診金兩份相加（止血散 18＋驅寒湯 8）、聲望 1+1+1=3', h5.syms.length === 2 && !h5.mid.st.done && h5.mid.fee === 0 && /還有/.test(h5.mid.msg) && h5.st.done && h5.fee === h5.want && h5.rep === 3, h5);
   await ui(page, `R.open('xuanhu'); R.uiAct('act:heal')`);
   await shot(page, 'devheal-08-two-symptoms.png');
   const h5b = await ev(page, `clearPt(); const p = HL.patients('hy_apoth')[1]; HL.give(p.id, idx((x) => x.k === 'pot_zx' && !x.m)); HL.give(p.id, idx((x) => x.k === 'antidote')); return { st: HL.stateOf(p.id), syms: p.syms };`);
   check('[行醫・兩症] 第二份不對：整位沒治好（藥白費），當天不能再試', !h5b.st.done && h5b.st.fail && h5b.st.got.length === 1, h5b);
 
   // 重症：藥師才看得出；要強度夠高的生肌藥（回春丹）
-  const h6 = await ev(page, `window.__un(); window.__un = only('weak'); HC.pTwo = 0; HC.pSevere = 1; adv(24); daytime(); town('huiyao', 'hy_apoth'); clearPt(); give('pot_hp', 2); mk([['blood_moss', 2], ['herb_zx', 3]], 'water', 'wen', 'blue', 'r_hc', 1);
+  // DEV-SICK 改表：重症改成「病」的重症（這裡用創口化膿；原本是失血虛弱）。照 SPEC-SICK 1.4：中的對症藥（金創藥水）一份把重症降回輕症、再一份才治好；強以上（良品回春丹）一份治好
+  const h6 = await ev(page, `window.__un(); window.__un = only('nong'); HC.pTwo = 0; HC.pSevere = 1; adv(24); daytime(); town('huiyao', 'hy_apoth'); clearPt(); give('pot_hp', 2); mk([['blood_moss', 2], ['herb_zx', 3]], 'water', 'wen', 'blue', 'r_hc', 1);
     const L = HL.patients('hy_apoth'); const p = L[0];
     const s1 = { severe: p.severe, can: HL.give(p.id, idx((x) => x.k === 'pot_hp')), why: lastLog(), n: G.countItem('pot_hp') };
-    R.mem('xuanhu').rank = 2; const r0 = S.rep.xuanhu, s0 = S.silver;
-    HL.give(p.id, idx((x) => x.k === 'pot_hp')); const weak = { st: HL.stateOf(p.id), msg: lastLog() };
+    R.mem('xuanhu').rank = 2; give('pot_hp', 1);
+    HL.give(p.id, idx((x) => x.k === 'pot_hp')); const weak = { st: JSON.parse(JSON.stringify(HL.stateOf(p.id))), msg: lastLog() };
+    HL.give(p.id, idx((x) => x.k === 'pot_hp')); weak.after = HL.stateOf(p.id);
+    const r0 = S.rep.xuanhu, s0 = S.silver;
     const q = L[1]; HL.give(q.id, idx((x) => x.k === 'dan_hc')); const dan = idx((x) => x.k === 'dan_hc');
     const hc = { st: HL.stateOf(q.id), rep: Math.round((S.rep.xuanhu - r0) * 100) / 100, fee: S.silver - s0 };
     R.mem('xuanhu').rank = 1; HC.pSevere = 0;
     return { s1, weak, hc, want: Math.round(D.PRICES.huiyao.dan_hc * 1.6 * 1.5) };`);
   check('[行醫・重症] 社徒看不出重症（不能下藥、藥沒用掉）', h6.s1.severe && h6.s1.can === false && /看不出/.test(h6.s1.why) && h6.s1.n === 2, h6.s1);
-  check('[行醫・重症] 藥師：金創藥水（命 +30）治不了重症；回春丹（生肌 ≥6）治好，聲望 +3、診金 12×1.6×1.5', h6.weak.st.fail && h6.hc.st.done && h6.hc.rep === 3 && h6.hc.fee === h6.want, h6);
-  const h6v = await ev(page, `window.__un(); window.__un = only('weak'); HC.pSevere = 1; clearPt(); const html = [1, 2].map((rk) => { R.mem('xuanhu').rank = rk; R.open('xuanhu'); R.uiAct('act:heal'); return document.querySelector('[data-testid=heal-sym-0]').textContent; }); R.mem('xuanhu').rank = 1; HC.pSevere = 0; return html;`);
-  check('[行醫・重症・畫面] 社徒：「看不出病因（要藥師）」；藥師：「重症・失血虛弱」', /看不出病因/.test(h6v[0]) && /重症・失血虛弱/.test(h6v[1]), h6v);
-  // 失血虛弱（一般）：金創藥水（主性止血，但回 30 命）也算對；寒傷：驅寒湯；中毒：解毒丸、祛瘴丸
+  check('[行醫・重症] 藥師：金創藥水（強度中）只把重症化膿降回輕症、再一份才治好；良品回春丹（強）一份治好，聲望 +3、診金 12×1.6×1.5', !h6.weak.st.fail && !h6.weak.st.done && h6.weak.st.lit && /減輕/.test(h6.weak.msg) && h6.weak.after.done && h6.hc.st.done && h6.hc.rep === 3 && h6.hc.fee === h6.want, h6);
+  const h6v = await ev(page, `window.__un(); window.__un = only('nong'); HC.pSevere = 1; clearPt(); const html = [1, 2].map((rk) => { R.mem('xuanhu').rank = rk; R.open('xuanhu'); R.uiAct('act:heal'); return document.querySelector('[data-testid=heal-sym-0]').textContent; }); R.mem('xuanhu').rank = 1; HC.pSevere = 0; return html;`);
+  check('[行醫・重症・畫面] 社徒：「看不出病因（要藥師）」；藥師：「重症・創口化膿」', /看不出病因/.test(h6v[0]) && /重症・創口化膿/.test(h6v[1]), h6v);
+  // DEV-SICK 改表（SPEC-SICK 1.4 對照表）：化膿←金創藥水、回春丹；風寒←驅寒湯、無名「暖」藥；腹疾←解毒丸、祛瘴丸；瘴病←祛瘴丸（解毒丸沒有「涼」不算）；
+  // 熱症←無名「涼」藥（薄荷）；中毒←解毒丸、祛瘴丸（戰鬥類症狀照舊）；風寒給金創藥水不對
   const h7 = await ev(page, `window.__un(); const res = {};
     const test = (sym, give0, pick) => { const un = only(sym); clearPt(); give0(); const p = HL.patients('hy_apoth')[0]; HL.give(p.id, idx(pick)); un(); return HL.stateOf(p.id).done; };
     daytime(); town('huiyao', 'hy_apoth');
-    res.weakHp = test('weak', () => give('pot_hp', 1), (x) => x.k === 'pot_hp');
-    res.coldQh = test('cold', () => give('soup_qh', 1), (x) => x.k === 'soup_qh');
+    res.nongHp = test('nong', () => give('pot_hp', 1), (x) => x.k === 'pot_hp');
+    res.nongHc = test('nong', () => give('dan_hc', 1), (x) => x.k === 'dan_hc');
+    res.coldQh = test('fenghan', () => give('soup_qh', 1), (x) => x.k === 'soup_qh');
     res.poisonAnti = test('poison', () => give('antidote', 1), (x) => x.k === 'antidote');
     res.poisonZhang = test('poison', () => give('pill_zhang', 1), (x) => x.k === 'pill_zhang');
-    res.tiredZhang = test('tired', () => give('pill_zhang', 1), (x) => x.k === 'pill_zhang');
-    res.coldWrong = test('cold', () => give('pot_hp', 1), (x) => x.k === 'pot_hp');
-    res.freeNuan = test('cold', () => mk([['ginger', 3]], 'wine', null, 'white', null, 1), (x) => x.m && !x.m.named && x.m.main === 'nuan');
+    res.fujiAnti = test('fuji', () => give('antidote', 1), (x) => x.k === 'antidote');
+    res.fujiZhang = test('fuji', () => give('pill_zhang', 1), (x) => x.k === 'pill_zhang');
+    res.zhangZhang = test('zhang', () => give('pill_zhang', 1), (x) => x.k === 'pill_zhang');
+    res.zhangAnti = test('zhang', () => give('antidote', 1), (x) => x.k === 'antidote');
+    res.coldWrong = test('fenghan', () => give('pot_hp', 1), (x) => x.k === 'pot_hp');
+    res.freeNuan = test('fenghan', () => mk([['ginger', 3]], 'wine', null, 'white', null, 1), (x) => x.m && !x.m.named && x.m.main === 'nuan');
+    res.freeLiang = test('re', () => mk([['mint', 3]], 'water', null, 'white', null, 1), (x) => x.m && !x.m.named && x.m.main === 'liang');
     res.main = ['pot_hp', 'pill_zhang', 'antidote', 'soup_qh', 'pot_ft', 'dan_hc'].map((k) => k + ':' + HL.medOf({ k, n: 1, q: k === 'dan_hc' ? 'blue' : undefined }).main).join();
     return res;`);
-  check('[行醫・症狀表] 失血虛弱←金創藥水；寒傷←驅寒湯、無名「暖」藥；中毒←解毒丸、祛瘴丸；疲病←祛瘴丸（主性提神）；寒傷給金創藥水不對', h7.weakHp && h7.coldQh && h7.poisonAnti && h7.poisonZhang && h7.tiredZhang && !h7.coldWrong && h7.freeNuan, h7);
+  check('[行醫・症狀表] 化膿←金創藥水、回春丹；風寒←驅寒湯、無名「暖」藥；腹疾←解毒丸、祛瘴丸；瘴病←祛瘴丸（解毒丸不算）；熱症←無名「涼」藥；中毒←解毒丸、祛瘴丸；風寒給金創藥水不對', h7.nongHp && h7.nongHc && h7.coldQh && h7.poisonAnti && h7.poisonZhang && h7.fujiAnti && h7.fujiZhang && h7.zhangZhang && !h7.zhangAnti && !h7.coldWrong && h7.freeNuan && h7.freeLiang, h7);
 
   // ================= 病患隨世界狀態變化 =================
   const w1 = await ev(page, `const d = day(); const W = S.world; const keepTide = W.tide; const frac = (e, sym, d0, n) => { let a = 0, b = 0; for (let x = d0; x < d0 + n; x++) HL.patients(e, x).forEach((p) => { b++; if (p.syms.includes(sym)) a++; }); return Math.round(a / b * 100) / 100; };
@@ -317,13 +327,13 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
     W.tide = { town: 'huiyao', start: 1, end: 9999, kills: 0, need: 99 };
     const on = { px: HL.count('px_medic', d), hy: HL.count('hy_apoth', d), wound: frac('px_medic', 'wound', 200, 60), st: HL.tideState(d) };
     W.tide = keepTide; HL.X(true).tide = keepRec;
-    // 冬季（每季 30 日、第 4 季）寒傷居多；藥攤中毒較多
-    const spring = frac('hy_apoth', 'cold', 1, 30), winter = frac('hy_apoth', 'cold', 91, 30), dyP = frac('dy_apoth', 'poison', 1, 600), hyP = frac('hy_apoth', 'poison', 1, 600);
+    // 冬季（每季 30 日、第 4 季）風寒居多（DEV-SICK：原「寒傷」改成風寒）；藥攤中毒較多
+    const spring = frac('hy_apoth', 'fenghan', 1, 30), winter = frac('hy_apoth', 'fenghan', 91, 30), dyP = frac('dy_apoth', 'poison', 1, 600), hyP = frac('hy_apoth', 'poison', 1, 600);
     const top = Object.keys(D.ROUTE.SYMPTOMS).map((s) => [s, frac('hy_apoth', s, 91, 30)]).sort((a, b) => b[1] - a[1])[0][0];
     const fn = TM.mod('heal.patients', (c) => (c.entry === 'hy_apoth' ? 0.5 : 1)); const modded = HL.count('hy_apoth', d); TM.unmod('heal.patients', fn);
     return { base, on, spring, winter, top, dyP, hyP, modded, w91: HL.winter(91), w1: HL.winter(1) };`);
   check('[世界・獸潮] 獸潮期間：傷兵帳名額 ×2（3 → 6），回春藥鋪不變；傷兵帳外傷變多', w1.base.px === 3 && w1.on.px === 6 && w1.on.hy === w1.base.hy && w1.on.st === 'on' && w1.on.wound > w1.base.wound + 0.15, w1);
-  check('[世界・季節／地點] 冬季寒傷居多（春 ' + w1.spring + ' → 冬 ' + w1.winter + '）；渡陰關藥攤中毒較多（' + w1.dyP + ' 對 ' + w1.hyP + '）', w1.w91 && !w1.w1 && w1.top === 'cold' && w1.winter > w1.spring * 2 && w1.dyP > w1.hyP * 1.8, w1);
+  check('[世界・季節／地點] 冬季風寒居多（春 ' + w1.spring + ' → 冬 ' + w1.winter + '）；渡陰關藥攤中毒較多（' + w1.dyP + ' 對 ' + w1.hyP + '）', w1.w91 && !w1.w1 && w1.top === 'fenghan' && w1.winter > w1.spring * 2 && w1.dyP > w1.hyP * 1.8, w1);
   check('[世界・修正器] 病患數量經過 Time.mod heal.patients（掛一個 ×0.5 → 回春藥鋪 1 位）', w1.modded === 1, w1);
   // 獸潮結束後 2 日：真的走過 00:00（newDay 記下獸潮；worldTick 清掉 W.tide 之後仍算）
   const w2 = await ev(page, `const W = S.world; const d = day(); W.next = d + 99; W.tide = { town: 'huiyao', start: d, end: d + 1, kills: 0, need: 99 }; toDayHour(d + 1, 1);
@@ -337,8 +347,8 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
     const run = (ev) => { const t1 = (ev.strikeEnd + 1) * 1440 + 300; if (S.t < t1 - 120) { S.t = t1 - 120; } const d0 = G.dayOf(t1); const before = { hy: HL.count('hy_apoth', d0), px: HL.count('px_medic', d0) }; adv(3); const after = { hy: HL.count('hy_apoth', d0), px: HL.count('px_medic', d0), syms: HL.patients('px_medic', d0).filter((p) => p.surge).map((p) => p.syms[0] + ':' + p.surge) }; const last = { hy: HL.count('hy_apoth', d0 + 2), px: HL.count('px_medic', d0 + 2) }; return { d0, before, after, last }; };
     const a = run(ty); const tev = evs.find((e) => e.kind === 'typhoon'); const b = run(co); const cev = evs.find((e) => e.kind === 'cold'); TM.off('wx.aftermath', fn);
     return { a, b, tev: tev && tev.patients, cev: cev && cev.frostbite, world: (() => { S.t = (a.d0 - 1) * 1440 + 600; return null; })() };`);
-  check('[世界・颶風] 颶風過後（wx.aftermath、patients 人）：回春藥鋪＋傷兵帳共多 patients 位，外傷與失血居多；持續 2 日', w3.tev >= 2 && (w3.a.after.hy - w3.a.before.hy) + (w3.a.after.px - w3.a.before.px) === w3.tev && w3.a.after.syms.every((s) => /^(wound|weak):typhoon$/.test(s)) && w3.a.last.hy === 2, w3.a);
-  check('[世界・寒流] 寒流過後（frostbite）：傷兵帳、回春藥鋪各多 1 位寒傷', w3.cev === true && w3.b.after.px - w3.b.before.px === 1 && w3.b.after.hy - w3.b.before.hy === 1 && w3.b.after.syms.every((s) => s === 'cold:cold'), w3.b);
+  check('[世界・颶風] 颶風過後（wx.aftermath、patients 人）：回春藥鋪＋傷兵帳共多 patients 位，外傷與化膿居多（DEV-SICK：失血虛弱改成創口化膿）；持續 2 日', w3.tev >= 2 && (w3.a.after.hy - w3.a.before.hy) + (w3.a.after.px - w3.a.before.px) === w3.tev && w3.a.after.syms.every((s) => /^(wound|nong):typhoon$/.test(s)) && w3.a.last.hy === 2, w3.a);
+  check('[世界・寒流] 寒流過後（frostbite）：傷兵帳、回春藥鋪各多 1 位風寒（DEV-SICK：原「寒傷」改成風寒）', w3.cev === true && w3.b.after.px - w3.b.before.px === 1 && w3.b.after.hy - w3.b.before.hy === 1 && w3.b.after.syms.every((s) => s === 'fenghan:cold'), w3.b);
 
   // ================= 升藥師：聲望 36、在會 30 日、送藥到傷兵帳＋血苔；教回春丹、驅寒湯 =================
   const c1 = await ev(page, `if (window.__un) window.__un(); roomy(); S.t = Math.floor(S.t / 1440) * 1440 + 600; town('poxiao', 'px_medic'); S.rep.xuanhu = 36; R.mem('xuanhu').since = day() - 30; give('pot_hp', 5); give('blood_moss', 3);
