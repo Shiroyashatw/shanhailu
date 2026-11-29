@@ -462,7 +462,7 @@ function prepJob(J) {
   var f = J.f, s = J.s;
   J.oct = 2 + max(0, Math.ceil(Math.log(s) / Math.LN2));
   J.warpA = s === 1 ? 0 : 0.55 + 0.25 / s;
-  J.IDN = s >= 4 ? IDENT.map(function (a) { var p = WO.POINTS[a[0]]; return p ? [p.x, p.y, a[1], a[2]] : null; }).filter(function (a) { return a && (a[0] - f.x0) * s > -40 && (a[1] - f.y0) * s > -40 && (a[0] - f.x0) * s < W + 40 && (a[1] - f.y0) * s < H + 40; }) : [];
+  J.IDN = s >= 4 ? IDENT.map(function (a) { var p = WO.POINTS[a[0]]; return p ? [p.x, p.y, a[1], a[2]] : null; }).filter(function (a) { var mg = a ? a[3] * 1.3 * s + 8 : 0; return a && (a[0] - f.x0) * s > -mg && (a[1] - f.y0) * s > -mg && (a[0] - f.x0) * s < W + mg && (a[1] - f.y0) * s < H + mg; }) : [];   // 範圍＝地貌半徑（瓦片外的地點，地貌伸進來也要畫）
 }
 /* 1. 每格：世界座標 → 類別、高程 */
 function pass1(J, v0, v1) {
@@ -828,7 +828,7 @@ function features(f, s, FLV) {
     var ang = hh(fl(p.x), fl(p.y), 301) * PI, ca = Math.cos(ang), sa = Math.sin(ang), cell = max(4, rd(s * 0.45));
     for (v = fl(cv - R1); v <= cv + R1; v++) for (u = fl(cu - R1); u <= cu + R1; u++) {
       if (u < 1 || v < 1 || u >= W - 1 || v >= H - 1) continue;
-      var dx = u - cu, dy = v - cv, d = sqrt(dx * dx + dy * dy); if (d < R0 || d > R1 * (0.75 + 0.35 * hh(fl(u / 9), fl(v / 9), 303))) continue;
+      var dx = u - cu, dy = v - cv, d = sqrt(dx * dx + dy * dy); if (d < R0 || d > R1 * (0.75 + 0.35 * hh(fl((u + OX) / 9), fl((v + OY) / 9), 303))) continue;
       i = v * W + u; var k = CLS[i]; if (!land(k) || k === CL.swamp || FLV[i] === 1 || FLV[i] === 2) continue;
       var a = dx * ca + dy * sa, b = -dx * sa + dy * ca, pa = fl(a / (cell * 1.6)), pb = fl(b / cell), hv = hh(pa + fl(p.x) * 13, pb + fl(p.y) * 7, 305);
       if (hv < 0.28) continue;                                                  // 空的地塊
@@ -1347,6 +1347,8 @@ window.SHL_WORLDMAP = {
   TILE: TILE, TIERS: TIERS, TMAX: TMAX, tilesAcross: tilesAcross, tileGet: tileGet, tileWant: tileWant, tileBusy: tileBusy, tilePrewarm: tilePrewarm,
   tileStats: function () { return { cached: TC.size, max: TMAX, rendered: TST.rendered, evicted: TST.evicted, maxStep: rd(TST.maxStep * 10) / 10, maxSlice: rd(TST.maxSlice * 10) / 10, maxAt: TST.maxAt, avgMs: TST.rendered ? rd(TST.ms / TST.rendered) : 0, queue: TQ.length, fields: !!F }; },
   tileKeys: function () { return Array.from(TC.keys()); },
+  // 除錯：畫任意一塊（左上角＝該倍率的世界像素 gx, gy），回傳 RGBA；用來檢查瓦片接縫
+  _rect: function (s, gx, gy, w, h, se) { var J = makeJob({ x0: gx / s, y0: gy / s, s: s }, tierLv(s), se, w, h, { tile: true }); J.OX = gx; J.OY = gy; while (!stepJob(J)) { /* 一次畫完 */ } return J.D; },
   // 舊的整頁 API（介面不再用）
   ensure: ensure, layout: layout, spriteSize: spriteSize, spriteUrl: spriteUrl, KIND: KIND, stats: function () { var o = {}; for (var k in STATS) o[k] = STATS[k]; if (F) o.fields = rd(F.ms); return o; }, cached: function () { return Object.keys(CACHE); } };
 

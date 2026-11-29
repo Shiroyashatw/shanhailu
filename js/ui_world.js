@@ -199,6 +199,8 @@
     const occ = L.occ;
     // 介面固定佔用的位置：右上工具列、左下圖例鈕、右下資訊卡
     occ.push([MW - 352, 0, 352, 40]);                       // 右上：回到我這裡、看全大陸、勢力範圍、＋、－
+    const blk0 = typeof G.blockedEdge === 'function' ? G.blockedEdge() : null;
+    if (typeof G.edgeOpen === 'function' && D.EDGES.some((e) => !G.edgeOpen(e) && !(blk0 && blk0.key === [e.a, e.b].sort().join('-')))) occ.push([0, 0, 300, 34]);   // 左上：颶風說明
     occ.push([0, MH - 32, LEGO ? 236 : 70, LEGO ? 32 : 32]);
     if (LEGO) occ.push([0, MH - 172, 236, 172]);
     // ---- 可前往的點：聚合 ----
@@ -403,7 +405,7 @@
     const { G, D } = ctx, p = ctx.p, routeEdges = p && p.edges ? p.edges : [];
     const ok = (e) => (typeof G.edgeOpen === 'function' ? G.edgeOpen(e) : true);
     const blk = typeof G.blockedEdge === 'function' ? G.blockedEdge() : null;
-    let base = '', top = '', marks = '';
+    let base = '', top = '', marks = '', storm = false;
     const line = (pts, cls) => '<polyline class="' + cls + '" points="' + pts2(pts) + '" vector-effect="non-scaling-stroke"/>';
     const on = routeEdges.length > 0;
     D.EDGES.forEach((e) => {
@@ -413,6 +415,7 @@
         const a = cut(path, 0, 0.4), b = cut(path, 0.6, 1);
         base += line(a, 'wr-cas ' + kind + ' brk') + line(b, 'wr-cas ' + kind + ' brk') + line(a, 'wr ' + kind + ' brk') + line(b, 'wr ' + kind + ' brk');
         const m = along(path, 0.5), key = [e.a, e.b].sort().join('-');
+        if (!(blk && blk.key === key)) { storm = true; return; }   // 颶風來襲時所有野徑都斷：線畫斷開，不逐條標字（左上一行說明）
         if (sx(m[0]) < 12 || sy(m[1]) < 12 || sx(m[0]) > MW - 12 || sy(m[1]) > MH - 12) return;
         marks += '<div class="wbrk" data-testid="road-broken-' + key + '" title="' + (blk && blk.key === key ? '颶風過後斷路，暫時不能走' : '颶風來襲，野徑不能走') + '" data-wx="' + R1(m[0]) + '" data-wy="' + R1(m[1]) + '" data-ox="-10" data-oy="-10" style="left:' + Math.round(sx(m[0]) - 10) + 'px;top:' + Math.round(sy(m[1]) - 10) + 'px">斷</div>';
         return;
@@ -433,6 +436,7 @@
       });
     }
     const svg = '<svg class="wsvg' + (on ? ' route-on' : '') + '" width="' + MW + '" height="' + MH + '"><g class="wsvg-g" transform="' + gT() + '">' + base + top + '</g></svg>';
+    if (storm) marks += '<div class="wnote" data-testid="map-storm">颶風來襲：野徑都斷了，只剩官道能走</div>';
     return { svg, marks };
   }
   const gT = () => 'matrix(' + V.z + ' 0 0 ' + V.z + ' ' + R1(HX - V.cx * V.z) + ' ' + R1(HY - V.cy * V.z) + ')';

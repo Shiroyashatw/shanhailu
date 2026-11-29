@@ -486,6 +486,26 @@ const frameStop = (page) => page.evaluate(() => { window.__fr.on = false; const 
   perf.tiles = await page.evaluate(() => window.SHL_WORLDMAP.tileStats());
   check('縮放、拖曳、飛行、補畫瓦片的全程：沒有超過 50ms 的長幀（最長 ' + fr.max + 'ms，' + fr.n + ' 幀）', fr.n > 60 && fr.long === 0, { fr, tiles: perf.tiles });
   check('瓦片快取不超過上限（' + perf.tiles.cached + '／' + perf.tiles.max + '），畫一塊瓦片的單一步不超過 30ms（最長 ' + perf.tiles.maxStep + 'ms）', perf.tiles.cached <= perf.tiles.max && perf.tiles.maxStep < 30, perf.tiles);
+  // 瓦片接縫：在 9 個倍率、3 個位置，把「跨在兩塊瓦片接縫上」的一塊重畫一次，跟兩塊瓦片逐像素比對（地形、樹、田、霧都要接得起來）
+  const seam = await page.evaluate(() => {
+    const WM = window.SHL_WORLDMAP, T = WM.TILE, A = 12, B = T + 2 * A, out = [];
+    for (const s of WM.TIERS) for (const [wx, wy] of [[150, 145], [200, 60], [300, 170]]) {
+      const tx = Math.floor(wx * s / T), ty = Math.floor(wy * s / T);
+      const t00 = WM._rect(s, tx * T - A, ty * T - A, B, B, 0), t10 = WM._rect(s, (tx + 1) * T - A, ty * T - A, B, B, 0), t01 = WM._rect(s, tx * T - A, (ty + 1) * T - A, B, B, 0);
+      const mh = WM._rect(s, tx * T + 84 - A, ty * T - A, B, B, 0), mv = WM._rect(s, tx * T - A, ty * T + 84 - A, B, B, 0);
+      let d = 0;
+      for (let v = A; v < A + T; v++) for (let u = A; u < A + T; u++) {
+        const mi = (v * B + u) * 4, gx = tx * T + 84 - A + u, gy = ty * T + 84 - A + v;
+        let src = gx < (tx + 1) * T ? t00 : t10, si = (v * B + gx - (gx < (tx + 1) * T ? tx * T : (tx + 1) * T) + A) * 4;
+        if (src[si] !== mh[mi] || src[si + 1] !== mh[mi + 1] || src[si + 2] !== mh[mi + 2]) d++;
+        src = gy < (ty + 1) * T ? t00 : t01; si = ((gy - (gy < (ty + 1) * T ? ty * T : (ty + 1) * T) + A) * B + u) * 4;
+        if (src[si] !== mv[mi] || src[si + 1] !== mv[mi + 1] || src[si + 2] !== mv[mi + 2]) d++;
+      }
+      out.push([s, wx, wy, d]);
+    }
+    return out;
+  });
+  check('瓦片接縫：9 個倍率 × 3 處，跨接縫重畫的一塊與相鄰兩塊瓦片逐像素相同（容許 ≤0.2% 像素）', seam.every((x) => x[3] <= 112), seam.filter((x) => x[3]));
   // 季節：冬天是另一組瓦片
   const se = await page.evaluate(() => { const G = window.SHL, S = G.state; const k0 = window.SHL_WORLDMAP.tileKeys().filter((k) => k.endsWith('/3')).length; window.__t0 = S.t; let d = 0; while (G.seasonOf(S.t + d * 1440) !== 3 && d < 400) d++; S.t += d * 1440; G.toMap(); return { k0, season: G.seasonOf(S.t), d }; });
   await idle(page);

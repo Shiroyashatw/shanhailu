@@ -1109,3 +1109,4 @@ h4 { margin-top: 0; }
 .wfac:hover { background: #2a251d; }
 .wmap .wcard { z-index: 8; }
 .wmap.moving .mlabel, .wmap.moving .wlbl, .wmap.moving .wtitle, .wmap.moving .here, .wmap.moving .tipbubble, .wmap.moving .wfac, .wmap.moving .cchip, .wmap.moving .wclu span, .wmap.moving .wbrk { visibility: hidden; }
+.wnote { position: absolute; left: 8px; top: 8px; height: 22px; padding: 0 10px; z-index: 6; display: flex; align-items: center; border: 1px solid #c8463a; background: rgba(42, 15, 12, .92); color: #f3b9a8; font-size: 12px; white-space: nowrap; pointer-events: none !important; }
