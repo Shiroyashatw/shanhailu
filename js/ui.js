@@ -10,6 +10,7 @@
   const DYNX = window.SHL_DYNUI || null; // DEV-DYN 動態地點與事件的畫面（js/ui_dyn.js）
   const SKX = window.SHL_SICK || null, PDX = window.SHL_PEDDLER || null; // DEV-SICK 生病、生吃（js/sick.js）與流浪商人（js/peddler.js）
   const SC = window.SHL_SCENES || { has: () => false, buildings: {} };
+  const BKX = window.SHL_BLACK || null; // DEV-BLACK 黑市與壞事（js/black.js）：後巷、偷竊、埋伏、鬼市的按鈕與面板
   const STX = window.SHL_SITES || null; // DEV-NODE 地點模板（js/sites.js）：野外畫面的建築列與「看」的按鈕
   // DEV-NODE：沒有手畫 wild_<id> 的新地點用組出來的 site_<id>
   const wildBg = (id) => (SC.has('wild_' + id) ? 'wild_' + id : SC.has('site_' + id) ? 'site_' + id : null);
@@ -43,7 +44,7 @@
     if (id && IC.has(id)) return '<i class="px ic-' + id + '"' + (size ? ' style="width:' + size + 'px;height:' + size + 'px"' : '') + '></i>';
     return '<span class="gl">' + (glyph || '') + '</span>';
   }
-  function itIco(it, size) { return it.k === 'eq' && it.eq.unid ? ico(G.itemIcon(it), G.itemGlyph(it), size) + '<span class="unid">?</span>' : ico(G.itemIcon(it), G.itemGlyph(it), size); }
+  function itIco(it, size) { return (it.k === 'eq' && it.eq.unid ? ico(G.itemIcon(it), G.itemGlyph(it), size) + '<span class="unid">?</span>' : ico(G.itemIcon(it), G.itemGlyph(it), size)) + (G.markOf && G.markOf(it) ? '<span class="tl mk" data-testid="mk" style="top:auto;bottom:1px;color:#e0584a">贓</span>' : ''); } // DEV-BLACK：贓物角標
   function rcls(it) { const c = RAR_CLS[G.gradeOf(it)]; return c ? ' ' + c : ''; } // DEV-CRAFT：材料與成品也有品級框
   function scn(id) { return SC.has(id) ? ' sc-' + id : ''; }
   // 題材文字表代入：{名稱} → vars[名稱]（DEV-05；句子都在 D.TEXT，不在這裡寫死）
@@ -581,6 +582,7 @@
       const mark = q && (q.status === 'hidden' || G.questReady(q)) ? '<i class="bmark">!</i>' : '';
       h += '<div class="fig' + (S.street === npc ? ' on' : '') + '" data-a="street" data-v="' + npc + '" data-testid="npc-' + npc + '" style="left:' + (sp[0] - 16) + 'px;top:' + (sp[1] - 32) + 'px">' + ico(NP.fig || 'fig_man', NP.name.slice(0, 1), 32) + '<span>' + NP.name + mark + '</span></div>';
     });
+    if (BKX) h += BKX.townHtml(S); // DEV-BLACK：後巷、扒錢袋
     h += walkersHtml(S, P.plan);
     if (S.street) h += streetDialog(S);
     h += '</div>';
@@ -657,7 +659,7 @@
     const shut = !G.isOpen(S.townTab, S.t);
     h += '<div class="btitle"><b data-testid="bld-name">' + B.name + '</b><span>' + NP.name + (NP.title ? '・' + NP.title : '') + '</span>' + (F ? '<span class="bfac">' + ico(F.ic, F.g, 16) + F.name + ' ' + Math.floor(G.repOf(B.faction)) + '</span>' : '') + (shut ? '<span class="bshut" data-testid="shop-shut">' + G.closedTag(S.townTab) + '</span>' : '') + (LAWX ? LAWX.bldBtn(S, B) : '') + (RTX ? RTX.bldBtn(S, B) : '') + (DYNX ? DYNX.bldBtn(S, B) : '') + '</div>';
     h += '<div class="bsay" data-testid="say">' + esc((S.say && S.say.text) || '……') + '</div>';
-    h += '<div class="bbtns"><button class="btn" data-a="talk" data-v="' + B.npc + '" data-testid="btn-talk">閒談</button><button class="btn dark" data-a="tab" data-v="" data-testid="btn-street">' + (D.PLACES[S.loc] ? '回到街上' : '出來') + '</button>' + (SKX ? SKX.bldBtn(S, B) : '') + '</div></div>'; // DEV-SICK：藥鋪、藥攤、傷兵帳的「看診」
+    h += '<div class="bbtns"><button class="btn" data-a="talk" data-v="' + B.npc + '" data-testid="btn-talk">閒談</button><button class="btn dark" data-a="tab" data-v="" data-testid="btn-street">' + (D.PLACES[S.loc] ? '回到街上' : '出來') + '</button>' + (SKX ? SKX.bldBtn(S, B) : '') + (BKX ? BKX.bldBtn(S, B) : '') + '</div></div>'; // DEV-BLACK：偷東西、黑水帳、偵察…；DEV-SICK：藥鋪、藥攤、傷兵帳的「看診」
     h += '<div class="tpanel' + (shut ? ' shut' : '') + '">';
     const c = G.innCost();
     const svc = (k, g, name, sub, tid, dis) => '<div class="ibox' + (dis ? ' dis' : '') + '" data-a="svc" data-v="' + k + '" data-testid="' + (tid || 'svc-' + k.split(':')[0]) + '"><span class="ic">' + g + '</span><span><b>' + name + '</b>' + sub + '</span></div>';
@@ -948,6 +950,7 @@
     if (SKX) h += SKX.wildHtml(S); // DEV-SICK：餓到警示階段時提醒可以生吃
     if (PDX) h += PDX.wildHtml(S); // DEV-SICK：流浪商人（到了才看得到）
     if (STX) h += STX.wildHtml(S); // DEV-NODE：新地點的建築與「看」的動作
+    if (BKX) h += BKX.wildHtml(S); // DEV-BLACK：埋伏、回到街上
     G.wildPoints(S.loc).forEach((p) => {
       const n = ns.pts[p.id] || 0; const done = n <= 0;
       h += '<div class="gpt' + (done ? ' done' : '') + '" data-a="gpt" data-v="' + p.id + '" data-testid="gpt-' + p.id + '" style="left:' + (p.x - 22) + 'px;top:' + (p.y - 22) + 'px">' + ico(PT_IC[p.kind], '', 32) + '</div>';
@@ -1229,6 +1232,8 @@
       h += PDX.overlayHtml(S); // DEV-SICK：流浪商人的貨架
     } else if (S.overlay === 'law' && LAWX) {
       h += LAWX.overlayHtml(S);
+    } else if (S.overlay === 'black' && BKX) {
+      h += BKX.overlayHtml(S); // DEV-BLACK：黑水帳、偷東西
     } else if (S.overlay === 'route' && RTX) {
       h += RTX.overlayHtml(S); // DEV-ROUTE：入會、差事、升階、退會
     } else if (S.overlay === 'help') {
@@ -1492,6 +1497,7 @@
       case 'dyn': return DYNX && DYNX.uiAct(v); // DEV-DYN
       case 'sick': return SKX && SKX.uiAct(v); // DEV-SICK
       case 'ped': return PDX && PDX.uiAct(v); // DEV-SICK 流浪商人
+      case 'black': return BKX && BKX.uiAct(v); // DEV-BLACK
       case 'restart': return G.restart();
       case 'restartAsk': if (window.confirm('確定放棄此生？存檔將刪除。')) G.restart(); return;
       default: if (WUI && WUI.act(a, v, S, G)) return renderAll(G.state);   // 世界地圖資訊卡、勢力總覽

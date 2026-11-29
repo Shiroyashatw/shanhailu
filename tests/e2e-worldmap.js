@@ -465,8 +465,9 @@ const frameStop = (page) => page.evaluate(() => { window.__fr.on = false; const 
   const bt = await page.evaluate(() => { const G = window.SHL; for (let d = 1; d < 200; d++) { const t = d * 1440 + 9 * 60; const b = G.blockedEdge(t); if (b) return { t, b }; } return null; });
   if (bt) await page.evaluate((bt) => { const G = window.SHL, S = G.state; S.t = bt.t; S.loc = bt.b.a; S.dest = null; G.toMap(); }, bt);
   await idle(page);
-  const brk = bt ? await page.evaluate((bt) => { const G = window.SHL; const e = document.querySelector('[data-testid=road-broken-' + bt.b.key + ']'); G.selectDest(bt.b.b); const p = G.travelPreview(bt.b.b); return { mark: !!e && e.textContent === '斷', brkLines: document.querySelectorAll('.wsvg .wr.brk').length, n: document.querySelectorAll('.wbrk').length, via: p.edges.length, direct: p.edges.some((x) => [x.a, x.b].sort().join('-') === bt.b.key) }; }, bt) : null;
-  check('斷路：被擋的野徑畫成斷開、中間標「斷」；路線自動繞開', !!brk && brk.mark && brk.brkLines === 2 && brk.n === 1 && brk.via >= 2 && !brk.direct, { bt, brk });
+  const brk = bt ? await page.evaluate((bt) => { const G = window.SHL; const e = document.querySelector('[data-testid=road-broken-' + bt.b.key + ']'); G.selectDest(bt.b.b); const p = G.travelPreview(bt.b.b); return { mark: !!e && e.textContent === '斷', brkLines: document.querySelectorAll('.wsvg .wr.brk').length, segs: window.SHL_DATA.EDGES.filter((x) => (x.orig || [x.a, x.b].sort().join('-')) === bt.b.key).length, n: document.querySelectorAll('.wbrk').length, via: p.edges.length, direct: p.edges.some((x) => [x.a, x.b].sort().join('-') === bt.b.key) }; }, bt) : null;
+  // DEV-BLACK：被擋的路若被新地點拆成幾段（岔口路障把岔口—赤石廢礦拆成兩段），每段都畫斷開（2 條線 × 段數），「斷」只標一個
+  check('斷路：被擋的野徑畫成斷開、中間標「斷」；路線自動繞開', !!brk && brk.mark && brk.brkLines === 2 * brk.segs && brk.n === 1 && brk.via >= 2 && !brk.direct, { bt, brk });
   await audit(page, '斷路');
   await shot(page, 'wm2-10-broken.png');
   await page.evaluate(() => { const S = window.SHL.state; S.t = 8 * 60; S.dest = null; S.loc = 'huiyao'; window.SHL.toMap(); });

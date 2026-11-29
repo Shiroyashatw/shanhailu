@@ -66,7 +66,8 @@ window.SHL_SITES = (function () {
     // 3.3 連路
     const A = s.attach;
     let at = null;
-    if (A && A.to) at = { to: A.to };
+    if (A && A.none) at = { none: true }; // DEV-BLACK：不接 EDGES（後巷從街上用按鈕進；暗路上的點由 js/black.js 接邊）
+    else if (A && A.to) at = { to: A.to };
     else if (A && A.via) { const e = BASE_EDGES.find((x) => ekey(x.a, x.b) === ekey(A.via[0], A.via[1])); if (e) at = { edge: e, t: Math.min(0.95, Math.max(0.05, proj(p, e).t)) }; }
     if (!at) {
       let best = null;
@@ -75,10 +76,10 @@ window.SHL_SITES = (function () {
     }
     if (!at) at = { to: BASE_NODES.filter((n) => !D.NODES[n].hidden).sort((a, b) => dist(p, D.NODES[a]) - dist(p, D.NODES[b]))[0] };
     if (at.to) { at.d = dist(p, D.NODES[at.to]); at.h = stubHours(at.d); }
-    else (inserts[ekey(at.edge.a, at.edge.b)] = inserts[ekey(at.edge.a, at.edge.b)] || []).push({ id, t: at.t });
+    else if (at.edge) (inserts[ekey(at.edge.a, at.edge.b)] = inserts[ekey(at.edge.a, at.edge.b)] || []).push({ id, t: at.t });
     I.attach = at;
     // 風險：末端取錨點；插在邊中間的取投影比較近的那一端
-    I.anchor = at.to || (at.t < 0.5 ? at.edge.a : at.edge.b);
+    I.anchor = at.to || (at.edge ? (at.t < 0.5 ? at.edge.a : at.edge.b) : null);
     // WILDS（同野外欄位；採集點依序放進採集格）
     D.WILDS[id] = {
       risk: s.risk || riskOf(I.anchor), wood: s.wood || '中', water: s.water || false, scene: p.hint,
@@ -140,6 +141,7 @@ window.SHL_SITES = (function () {
   function tollFee(id) {
     const N = D.NODES[id], s = N && N.site && D.SITES[N.site], T = s && s.toll; if (!T || !T.fee) return 0;
     if (T.free && Object.keys(T.free).some((f) => K().repOf(f) >= T.free[f])) return 0;
+    if (T.gang && S().world && S().world.region && S().world.region.crew < 1) return 0; // DEV-BLACK：斷路幫的據點被端了，路障沒人守
     return T.fee;
   }
   // 路線上（不含出發點）的關口：[{ id, fee, check }]
@@ -155,8 +157,9 @@ window.SHL_SITES = (function () {
     if (S().silver >= fee) return fee || stop ? { pay: fee, ts, stop } : null;
     const first = ts.find((t) => t.fee);
     const nm = D.NODES[first.id].name;
-    S().event = { id: 'site', dest: first.id, to, result: null, dyn: { title: nm + '・過路費', text: tx('橫木放下來了。稅兵伸手：「過卡 {fee} 兩。」你身上只有 {have} 兩。', { fee, have: S().silver }),
-      opts: [{ k: 'force', label: '硬闖', note: '不給錢衝過去：算逃稅，稅兵會攔下盤查' }, { k: 'back', label: '回頭', note: '不過卡，留在原地' }] } };
+    const T0 = D.SITES[D.NODES[first.id].site].toll, BS = D.BLACK_STR; // DEV-BLACK：斷路幫的路障，硬闖＝打一場
+    S().event = { id: 'site', dest: first.id, to, result: null, dyn: { title: nm + '・' + (T0.gang ? '買路錢' : '過路費'), text: tx(T0.ask || '橫木放下來了。稅兵伸手：「過卡 {fee} 兩。」你身上只有 {have} 兩。', { fee, have: S().silver }),
+      opts: [T0.gang && BS ? { k: 'force', label: BS.gang.force, note: BS.gang.forceNote } : { k: 'force', label: '硬闖', note: '不給錢衝過去：算逃稅，稅兵會攔下盤查' }, { k: 'back', label: '回頭', note: '不過卡，留在原地' }] } };
     S().scene = 'event';
     return { event: true };
   }
@@ -170,6 +173,8 @@ window.SHL_SITES = (function () {
       s.fire = false; s.tarpAt = null;
       K().passTime(G().travelPreview(ev.dest).hours, { exposure: 'outdoor' }); if (s.dead) return;
       s.loc = ev.dest; s.ground = { node: ev.dest, items: [] };
+      const T0 = D.SITES[D.NODES[ev.dest].site].toll;
+      if (T0.gang) { K().startCombat(['bandit', 'bandit'], { type: 'event', node: ev.dest, then: ev.dest }); return; } // DEV-BLACK：硬闖斷路幫的路障
       if (LAW) { LAW.act('evade_tax', { seen: true, jur: 'wang', loc: ev.dest }); LAW.openCheck(ev.dest, 'wang', [{ id: 'evade_tax' }], { title: D.NODES[ev.dest].name + '・硬闖', then: 'enter' }); }
       else K().enterNode(ev.dest);
     }
@@ -204,14 +209,14 @@ window.SHL_SITES = (function () {
     let h = '';
     Object.keys(D.BUILDINGS).forEach((bid) => {
       const B = D.BUILDINGS[bid]; if (B.place !== id) return;
-      const b = BSLOT[B.slot % BSLOT.length], shut = !G().isOpen(bid, st.t);
+      const b = B.box || BSLOT[B.slot % BSLOT.length], shut = !G().isOpen(bid, st.t);
       h += '<div class="bld" data-a="tab" data-v="' + bid + '" data-testid="bld-' + bid + '" style="left:' + b[0] + 'px;top:' + b[1] + 'px;width:' + b[2] + 'px;height:' + b[3] + 'px" title="' + B.name + '"><span>' + B.name + (shut ? '<em class="shut">' + D.TIME_STR.closed + '</em>' : '') + '</span></div>';
     });
     const A = acts(id), T = D.SITES[D.NODES[id].site].toll, F = PT[D.NODES[id].pt].faction;
     if (A.length || T || /^爭/.test(F)) {
       h += '<div style="position:absolute;left:6px;top:40px;display:flex;flex-direction:column;gap:4px;z-index:4" data-testid="site-acts">';
       if (/^爭/.test(F)) h += '<span class="pill" style="position:static;align-self:flex-start" data-testid="site-faction">勢力相爭：' + F.replace(/^爭：/, '').replace('/', '／') + '</span>';
-      if (T) { const fee = tollFee(id); h += '<span class="pill" style="position:static;align-self:flex-start" data-testid="site-toll">' + T.owner + '稅卡・過卡 ' + (fee ? fee + ' 兩' : '免收') + '</span>'; }
+      if (T) { const fee = tollFee(id); h += '<span class="pill" style="position:static;align-self:flex-start" data-testid="site-toll">' + T.owner + (T.gang ? '路障・買路錢 ' : '稅卡・過卡 ') + (fee ? fee + ' 兩' : '免收') + '</span>'; }
       A.forEach((a) => (h += '<button class="btn gold" style="align-self:flex-start;height:26px" data-a="siteAct" data-v="' + a.k + '" data-testid="site-' + a.k + '" title="' + a.note + '">' + a.label + '<small style="margin-left:6px;font-weight:400">' + a.note + '</small></button>'));
       h += '</div>';
     }
