@@ -367,7 +367,8 @@ const at = (d, hh, mm) => (d - 1) * 1440 + hh * 60 + (mm || 0);
     const G = window.SHL, D = window.SHL_DATA, S = G.state; const out = {};
     const all = (bid) => { for (let m = 0; m < 1440; m++) if (!G.isOpen(bid, m)) return false; return true; };
     out.h24 = ['hy_inn', 'dy_inn', 'px_medic', 'hy_shrine', 'dy_tower'].map((b) => [b, all(b)]);
-    out.shops = Object.keys(D.BUILDINGS).filter((b) => ['market', 'apoth', 'smith'].includes(D.BUILDINGS[b].type)).map((b) => { let bad = 0; for (let m = 0; m < 1440; m++) { const o = G.isOpen(b, m); if (o !== (m >= 420 && m < 1200)) bad++; } return [b, bad]; });
+    out.shops = Object.keys(D.BUILDINGS).filter((b) => ['market', 'apoth', 'smith'].includes(D.BUILDINGS[b].type) && !D.BUILDINGS[b].black).map( // DEV-BLACK：黑攤、鹽驢棚、收牌攤是地攤（全天）、鬼市黑夜開（SPEC-03 3.2），不在商店營業表內
+      (b) => { let bad = 0; for (let m = 0; m < 1440; m++) { const o = G.isOpen(b, m); if (o !== (m >= 420 && m < 1200)) bad++; } return [b, bad]; });
     out.edge = ['hy_market', 'yz_tea', 'hy_board', 'px_drill'].map((b) => [b, [299, 300, 419, 420, 479, 480, 1019, 1020, 1199, 1200].map((m) => (G.isOpen(b, m) ? 1 : 0)).join('')]);
     // 打烊時買不到、開門時買得到；做到一半不中斷；不踢人
     S.t = (2 - 1) * 1440 + 20 * 60; S.loc = 'huiyao'; G.enterHere(); G.setTab('hy_market'); S.silver = 500;

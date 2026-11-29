@@ -48,7 +48,7 @@
       if (k === 'fight') return fight(ev, R.foes[ev.foe].slice());
       if (k === 'leave' && ev.stage === 'won') return res(ev, '你拱拱手，各走各的。');
       if (k === 'leave') { robbed(ev); return res(ev, T.fled, 'bad'); }
-      if (k === 'steal') { DYN.law('rob', { mark: 'star' }); K.addItem({ k: 'star_goods', n: 1 }); robbed(ev); return res(ev, T.stole, 'bad'); }
+      if (k === 'steal') { DYN.law('rob', { mark: 'star' }); window.SHL_BLACK.loot('star', 1, 'rob').forEach((g) => K.addItem(g)); robbed(ev); return res(ev, T.stole, 'bad'); } // DEV-BLACK：帶 star 記號的實際貨物
       if (k === 'escort') { K.passTime(R.reward.escortH, { exposure: 'outdoor' }); if (S().dead) return; S().silver += R.reward.escortSilver; DYN.law('escort_done', { seen: true }); return res(ev, T.escorted, 'good'); }
 
     },
@@ -62,13 +62,13 @@
   }
   ROAD.ev_escort_raid = {
     weight(c) { if (!c.edges.some((e) => e.road)) return 0; const big = DYN.sites().some((s) => s.kind === 'camp' && s.state === 'active' && s.big); return c.B >= E.ev_escort_raid.B || big ? E.ev_escort_raid.w.hot : 0; },
-    start(ev, c) { ev.block = c.blocks.has('gd') ? 'gd' : Array.from(c.blocks)[0]; },
+    start(ev, c) { ev.block = c.blocks.has('gd') ? 'gd' : Array.from(c.blocks)[0]; const e = c.edges.find((x) => x.road) || c.edges[0]; ev.edge = [e.a, e.b]; }, // DEV-BLACK 7.2：記下事件發生的那條邊
     opts: () => ['fight', 'leave', 'rob'],
     choose(ev, k) {
       const T = STR.road.ev_escort_raid, R = E.ev_escort_raid;
       if (k === 'fight') return fight(ev, R.foes.slice());
       if (k === 'leave') { escortLost(ev); return res(ev, T.watched, 'bad'); }
-      if (k === 'rob') { DYN.law('rob', { mark: 'escort', road: true }); S().silver += R.reward.silver; escortLost(ev); return res(ev, T.robbed, 'bad'); }
+      if (k === 'rob') { DYN.law('rob', { mark: 'escort', road: ev.edge }); S().silver += R.reward.silver; escortLost(ev); return res(ev, T.robbed, 'bad'); }
     },
     win(ev) { const R = E.ev_escort_raid; S().silver += R.reward.silver; DYN.law('escort_done', { seen: true }); res(ev, tx(STR.road.ev_escort_raid.win, { silver: R.reward.silver }), 'good'); },
   };

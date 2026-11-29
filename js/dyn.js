@@ -576,7 +576,7 @@ window.SHL_DYN = (function () {
       case 'loot': {
         if (s.state !== 'cleared' || s.looted) return; if (!pass(C.lootH)) break; s.looted = true;
         const L = C.loot, sv = K.ri(L.silver[0], L.silver[1]); st.silver += sv; st.stats.maxSilver = Math.max(st.stats.maxSilver, st.silver);
-        let t = '搜出窩藏：銀兩 +' + sv; if (K.rnd() < L.goodsP) { K.addItem({ k: 'star_goods', n: 1 }); t += '、' + STR.goodsTag + ' ×1（天星的貨）'; }
+        let t = '搜出窩藏：銀兩 +' + sv; if (K.rnd() < L.goodsP) { const g = window.SHL_BLACK.loot('star', 1, 'rob')[0]; K.addItem(g); t += '、' + K.itemName(g) + ' ×1'; } // DEV-BLACK：帶 star 記號的實際貨物
         K.log(t, 'good'); break;
       }
       case 'talk': {
@@ -665,9 +665,9 @@ window.SHL_DYN = (function () {
       } });
     }
     if (B && B.type === 'market' && B.faction === 'star') {
-      const n = K.countItem('star_goods');
+      const BK = window.SHL_BLACK, n = BK.countMark('star'); // DEV-BLACK：還給天星改查 mark.o === 'star'
       if (n) out.push({ k: 'goods', label: STR.returnGoods, note: tx(STR.returnSub, { n }), run: () => {
-        K.removeItem('star_goods', n); K.addRep('star', n); for (let i = 0; i < n; i++) law('return_item', { seen: true }); const t = '掌櫃認出了封條，連聲道謝。天星聲望 +' + n + '。'; K.log(t, 'good'); return t;
+        BK.takeMark('star'); K.addRep('star', n); for (let i = 0; i < n; i++) law('return_item', { seen: true }); const t = '掌櫃認出了封條，連聲道謝。天星聲望 +' + n + '。'; K.log(t, 'good'); return t;
       } });
     }
     return out;

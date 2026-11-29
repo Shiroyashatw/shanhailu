@@ -28,6 +28,8 @@ window.SHL = (function () {
   const SITES = window.SHL_SITES || null;
   // DEV-NPC（SPEC-NPC）：職位與人事在 js/npc.js，載入時呼叫 _attachNpc 掛進來；沒載入時一切照舊
   let NPC = null;
+  // DEV-BLACK（SPEC-BLACK）：黑市、記號、偷竊、劫道、暗藥在 js/black.js，載入時呼叫 _attachBlack 掛進來；沒載入時一切照舊
+  let BLACK = null;
 
   // ================= 亂數（可指定種子，方便自動化驗證） =================
   function rnd() {
@@ -167,20 +169,23 @@ window.SHL = (function () {
   //   m＝合成成品的實例資料（名字、效果、詞綴…；見 js/craft.js product()）；x＝第幾日之後會壞（湯劑）
   // 只有 k、q、m、x 都相同才疊在一起（skey）；不同品級、詞綴、到期日分開堆疊
   function itemName(it) {
-    if (it.k === 'eq') return it.eq.unid ? '未鑑定的' + eqBase(it.eq).name : it.eq.name;
+    if (it.k === 'eq') return (it.eq.unid ? '未鑑定的' + eqBase(it.eq).name : it.eq.name) + markTag(it);
     const nm = it.m ? it.m.name : D.ITEMS[it.k].name, q = gradeOf(it);
-    return q !== 'white' ? nm + '（' + D.RARITY[q].name + '）' : nm;
+    return (q !== 'white' ? nm + '（' + D.RARITY[q].name + '）' : nm) + markTag(it);
   }
   function itemIcon(it) { return it.k === 'eq' ? eqBase(it.eq).ic : it.m ? it.m.ic : (D.ITEMS[it.k].ic || it.k); }
   function itemGlyph(it) { return it.k === 'eq' ? eqBase(it.eq).g : it.m ? it.m.g : D.ITEMS[it.k].g; }
   function gradeOf(it) { return !it || it.k === 'eq' ? (it && it.eq ? it.eq.rarity : 'white') : (it.m ? it.m.grade : it.q) || 'white'; }
   function skey(it) {
     if (!it || it.k === 'eq') return null;
-    return [it.k, it.q && it.q !== 'white' ? it.q : '', it.m ? 'm' + it.m.id : '', it.x ? 'x' + it.x : ''].filter(Boolean).join('-');
+    return [it.k, it.q && it.q !== 'white' ? it.q : '', it.m ? 'm' + it.m.id : '', it.x ? 'x' + it.x : '', it.mark ? 'k' + it.mark.o + it.mark.day : '', it.washed ? 'w' : ''].filter(Boolean).join('-'); // DEV-BLACK：記號物各自成格
   }
   function sameStack(a, b) { return !!a && !!b && a.k !== 'eq' && skey(a) === skey(b); }
   // 新物品實例：只帶有值的欄位（凡品不寫 q）
-  function stackOf(it, n) { const o = { k: it.k, n }; if (it.q && it.q !== 'white') o.q = it.q; if (it.m) o.m = it.m; if (it.x) o.x = it.x; return o; }
+  function stackOf(it, n) { const o = { k: it.k, n }; if (it.q && it.q !== 'white') o.q = it.q; if (it.m) o.m = it.m; if (it.x) o.x = it.x; if (it.mark) o.mark = it.mark; if (it.washed) o.washed = true; return o; }
+  // DEV-BLACK：贓物（SPEC-03 2.1 mark＝{o, day}；洗過 washed）的名字後綴
+  function markOf(it) { return (it && (it.k === 'eq' ? it.eq && it.eq.mark : it.mark)) || null; }
+  function markTag(it) { const mk = markOf(it), T = D.LAW && D.LAW.MARK_TYPES; return mk ? '（贓・' + (T && T[mk.o] ? T[mk.o].name : mk.o) + '）' : it && (it.washed || (it.eq && it.eq.washed)) ? '（洗過）' : ''; }
 
   // ================= 衍生數值 =================
   function allEquipped() {
@@ -577,7 +582,7 @@ window.SHL = (function () {
     for (let pass = 0; pass < 2 && n > 0; pass++) {
       for (let i = S.pack.length - 1; i >= 0 && n > 0; i--) {
         const x = S.pack[i];
-        if (x && x.k === k && (pass === 1 || (!x.m && !x.q))) { const m = Math.min(x.n, n); x.n -= m; n -= m; if (x.n <= 0) S.pack[i] = null; }
+        if (x && x.k === k && (pass === 1 || (!x.m && !x.q && !x.mark))) { const m = Math.min(x.n, n); x.n -= m; n -= m; if (x.n <= 0) S.pack[i] = null; }
       }
     }
   }
@@ -1311,6 +1316,7 @@ window.SHL = (function () {
     if (toll && toll.event) { S.dest = null; return commit(); }
     if (toll && toll.stop && toll.stop !== to) { to = toll.stop; p = travelPreview(to); }
     if (!deathConfirm('travel:' + to + ':' + S.t, p.surv, p.stormWild ? wxTx(D.WX_STR.stormWild, { kind: kindName('typhoon'), spd: D.WX.TYPHOON.WILD_SPEED, risk: D.WX.TYPHOON.WALK_RISK }) : null)) return; // 預測會死、或颶風來襲走野徑：二次確認（6.5；DEV-BAL1）
+    if (BLACK) { const st = BLACK.depart(to, p); if (st) { to = st; p = travelPreview(to); } } // DEV-BLACK：暗路過路費、稅卡查記號物（查到就停在稅卡）
     const from = S.loc, fromName = D.NODES[from].name;
     if (S.ground.items.length && S.ground.node === S.loc) log('留在' + fromName + '地面的東西沒帶走。');
     S.fire = false; S.tarpAt = null; // DEV-WX：離開就收棚
@@ -1340,7 +1346,7 @@ window.SHL = (function () {
     commit();
   }
   // 抵達一個地點：城鎮先過城門（SPEC-02 第 7 節）；城門接手時回 true
-  function arrive(id) { if (LAW && LAW.gate(id)) return; enterNode(id); if (DYN) DYN.arrived(id); }
+  function arrive(id) { if (BLACK && BLACK.arrive(id)) return; if (LAW && LAW.gate(id)) return; enterNode(id); if (DYN) DYN.arrived(id); }
   function enterNode(id) {
     S.loc = id;
     const N = D.NODES[id];
@@ -1354,7 +1360,7 @@ window.SHL = (function () {
       if (!S.dungeon || S.dungeon.id !== id) S.dungeon = { id, floor: 0, clearedDay: null };
     }
   }
-  function toMap() { if (S.combat || S.dead) return; S.scene = 'map'; S.mapView = 'region'; S.event = null; S.loot = null; S.townTab = null; S.say = null; S.street = null; emit(); }
+  function toMap() { if (S.combat || S.dead) return; if (BLACK) BLACK.toMap(); S.scene = 'map'; S.mapView = 'region'; S.event = null; S.loot = null; S.townTab = null; S.say = null; S.street = null; emit(); }
   function enterHere() { if (S.combat || S.dead) return; if (S.scene === 'map') arrive(S.loc); else enterNode(S.loc); commit(); }
   function setMapView(v) { S.mapView = v; emit(); }
 
@@ -1367,6 +1373,7 @@ window.SHL = (function () {
     const B = bld(); if (!B || !B.buys || S.scene !== 'town') return 0;
     if (it.k !== 'eq' && D.ITEMS[it.k].type === 'quest') return 0;
     if (boundIt(it)) return 0; // DEV-MIL：制式裝備不能賣
+    if (BLACK) { const bm = BLACK.buysHere(B, it); if (bm !== null) return bm; } // DEV-BLACK：黑市渠道倍率；一般店拒收記號物與暗藥
     if (B.buys === 'all') return B.buyMult || 1;
     if (it.k === 'eq') return B.buys.includes('eq') ? 1 : 0;
     if (B.buyOnly && !B.buyOnly.includes(it.k)) return 0; // DEV-NODE：只收指定物品（沼民水寨只收沼鐵）
@@ -1430,6 +1437,7 @@ window.SHL = (function () {
     if ((S.scene !== 'town' && !fromWild) || S.combat) return;
     if (t && (!D.BUILDINGS[t] || D.BUILDINGS[t].place !== S.loc)) return;
     // SPEC-02 3.6／5.3：兇名、通緝檔拒絕的店不讓進；5.7 城內扒手在進店前判定
+    if (t && BLACK && BLACK.enterBld(t)) return commit(); // DEV-BLACK：鬼市沒引薦進不去、突查；懸壺社除名後拒賣
     if (t && LAW) { const why = LAW.refuse(t); if (why) { log(why, 'bad'); return emit(); } LAW.pickpocket(); }
     if (fromWild) S.scene = 'town';
     S.townTab = t || null; S.trade = null; S.street = null;
@@ -1453,6 +1461,7 @@ window.SHL = (function () {
     const tr = S.trade; if (!tr || tr.mode !== 'buy') return;
     const rows = shopRows(); const row = rows[tr.idx]; if (!row || row.stock <= 0) return;
     if (shopShut()) return;
+    if (BLACK && BLACK.noSale()) return emit(); // DEV-BLACK：懸壺社除名，三處入口 30 日不賣
     if (rowLocked(row)) { log('這件貨不賣生客：' + Object.keys(row.rep).map((f) => D.FACTIONS[f].name + '聲望 ' + row.rep[f]).join('、') + '。', 'bad'); return emit(); }
     const qty = row.it.k === 'eq' ? 1 : Math.min(tr.qty, row.stock);
     const cost = buyPrice(row) * qty;
@@ -1489,18 +1498,20 @@ window.SHL = (function () {
     const B = bld();
     if (!B || !B.buys || S.scene !== 'town') { log('要進店裡才能賣。', 'bad'); return emit(); }
     if (shopShut()) return;
+    if (BLACK) { const r = BLACK.beforeSell(it, B); if (r) return r === 'emit' ? emit() : commit(); } // DEV-BLACK：認出贓物、眼線、暗藥拒收
     const p = sellPrice(it); let got = p;
     if (!p) { log(B.name + '不收' + itemName(it) + '。', 'bad'); return emit(); }
     // 交易稅 5%（SPEC-01 §5.7）：在 sell() 內扣，日誌附「（交易稅 X 兩）」；熟練與聲望仍以行情所得計（沿用現況）
     const taxNote = (x) => (x > 0 ? '（交易稅 ' + x + ' 兩）' : '');
-    if (it.k === 'eq') { S.pack[slot] = null; const x = tradeTax(p); S.silver += p - x; log('賣出' + itemName(it) + '，得銀 ' + (p - x) + ' 兩' + taxNote(x)); }
+    if (it.k === 'eq') { S.pack[slot] = null; const x = tradeTax(p); S.silver += p - x; log('賣出' + itemName(it) + '，得銀 ' + (p - x) + ' 兩' + taxNote(x)); if (BLACK) BLACK.afterSell(it, 1, p, B); }
     else {
-      const n = Math.min(qty || it.n, it.n);
+      const n = BLACK ? BLACK.capQty(it, Math.min(qty || it.n, it.n)) : Math.min(qty || it.n, it.n); // DEV-BLACK：黑市只收超量的那幾件違禁品
       it.n -= n; if (it.n <= 0) S.pack[slot] = null;
       got = p * n;
       const x = tradeTax(got);
       S.silver += got - x; log('賣出' + D.ITEMS[it.k].name + ' ×' + n + '，得銀 ' + (got - x) + ' 兩' + taxNote(x));
       if (it.k === 'dogtag' && B.faction === 'dawn') addRep('dawn', n);
+      if (BLACK) BLACK.afterSell(it, n, got, B);
     }
     gainProf('yi', clamp(1 + got / 12, 1, 6)); tradeRep(got);
     S.stats.maxSilver = Math.max(S.stats.maxSilver, S.silver);
@@ -3440,6 +3451,7 @@ window.SHL = (function () {
     c.drops.forEach((g) => gains.push(g));
     (ctx.bonus || []).forEach(([k, n]) => gains.push({ k, n }));
     TM.emit('combat.win', { ctx, enemies: c.enemies, gains }); // DEV-HUNT：獵殺計數、獸跡、異獸皮與內丹（處理器可往 gains 加東西）
+    (ctx.bonusIt || []).forEach((g) => gains.push(g)); silver += ctx.bonusSilver || 0; // DEV-BLACK：劫道的貨（帶記號的實例）與銀兩
     if (ctx.type === 'dungeon') {
       const DG = D.DUNGEONS[ctx.node]; const last = ctx.floor === DG.floors.length - 1;
       if (last) {
@@ -3627,9 +3639,10 @@ window.SHL = (function () {
     _attachSick: (X) => { SICK = X; }, // DEV-SICK：js/sick.js
     _attachDyn: (X) => { DYN = X; }, // DEV-DYN：js/dyn.js
     _attachNpc: (X) => { NPC = X; }, // DEV-NPC：js/npc.js
+    _attachBlack: (X) => { BLACK = X; }, markOf, // DEV-BLACK：js/black.js
     _k: { get S() { return S; }, log, rnd, ri, pick, clamp, r2, wrnd, passTime, emit, commit, save, startCombat, die, checkDeath, addItem, removeItem, countItem, padPack, newEq, eqBase,
       maxHp, attrVal, profLv, gainProf, repOf, repOk, addRep, townOf, enterNode, retreatChance, fullName, fmtTime, fmtClock, dayOf, phaseOf, bld, inBld, place, known, HOOKS,
-      canAdd, nodeState, gatherFat, perk, // DEV-ROUTE 用
+      canAdd, nodeState, gatherFat, perk, stackOf, // DEV-ROUTE 用；stackOf：DEV-BLACK
       ext: (id, h) => { EXT[id] = h; }, boundIt, // DEV-MIL 用
       // DEV-DYN 用
       arrive, wri, pickW, gameEvent, itemName, lootEq, questProgress, riskR, walkMult, tideOn, inTide, townHurt, seasonOf, weatherAt, routeRisk, priceTable, avgPrice, localBeast, removeMat, newDay, worldTick, loadBand, buysHere, priceBonus }, // priceBonus：DEV-SICK 流浪商人

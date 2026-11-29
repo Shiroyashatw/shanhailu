@@ -60,6 +60,7 @@
 - `js/ui_world.js`：世界地圖三層的介面（麵包屑、往下鑽、資訊卡）與勢力總覽
 - `js/sites_data.js`、`js/sites.js`、`js/scenes_site.js`：地點模板（SPEC-NODE；DEV-NODE）。`D.SITES[點位編號]` 一筆開一個地點（灰窯原第一批 29 個）、`D.SITE_ALIAS` 21 個鎮內點別名；載入時產生 NODES／WILDS／BUILDINGS／EDGES（插進邊中間的拆段、時數守恆）、把新地點補進各系統的分區預設，並做過路費與看碑、看石等小動作；場景由 5 張分區底圖＋14 組擺件組成 `.sc-site_<id>`
 - `js/npc_data.js`、`js/npc_names.js`（產生檔，`node tools/build_npc_names.js` 從 `docs/loc/loc-npc-naming-v0.2-*.csv` 轉出）、`js/npc.js`：NPC 職位與人事（SPEC-NPC；DEV-NPC）。`D.SEATS` 33 個職位（26 個既有 NPC 用 `npc` 欄指回 np_* 編號＋義莊守墓人＋6 個隱藏副手位）、`S.world.people` 人（名字、臉、特徵、年齡、氣味、綽號，世界擲骰按種子重現）、各鎮人口上限與 latent、換人與補位（死亡、遷徙、被殺、升遷、被取代；代理、出缺打烊）、玩家所在鎮每日結／其他鎮每 30 日結、世間誌與封存、`npc.death` 與 NPC 墳接口；存檔拆 `shanhailu.save.people`／`.chron` 兩鍵
+- `js/black_data.js`、`js/black.js`：黑市與壞事（SPEC-BLACK；DEV-BLACK；規則本體 SPEC-03 DEV-09、SPEC-02 偷竊與劫道、SPEC-FAC 2.6）。物品記號 `mark`／`washed`、違禁與 `cargo()`、收贓渠道倍率、洗貨、黑水聲望、渡陰關關稅與稅卡查記號、鬼市突查、引薦、兩條暗路（`dark` 邊）與後巷（第 6 張底圖「巷弄」）、黑攤、鹽驢棚、收牌攤、岔口路障；偷竊、埋伏劫道、蒙汗藥、暗買主、懸壺社社規、黑水追殺值的按鈕、揭發鬼市、贓軍牌歸還。新地點資料放在 `black_data.js`（補進 `D.SITES`），game.js 只有幾個掛點（`_attachBlack`）
 - `tests/e2e.js`：Playwright 自動化互動驗證
 
 ## 繪圖
@@ -99,6 +100,8 @@ node tests/e2e-devhunt.js --shots   # DEV-HUNT 山獵盟＋皮匠行＋皮件（
 node tools/audit_hunt.js            # DEV-HUNT 驗算：同店買料做皮件賣回、獵棚與皮匠鋪買下賣回、打獵→硝皮→皮件→賣與差事的每小時收入
 node tests/e2e-devnpc.js --shots   # DEV-NPC 職位與人事（SPEC-NPC 第 10 節；截圖到 docs/evidence/shots-devnpc-1129/）
 node tools/sim_npc.js 200 1200      # SPEC-NPC 9.4 第二輪對照：換人率、人口、年齡、每日死亡與進墳場、撞名、氣味、綽號、存檔大小、日結耗時
+node tests/e2e-devblack.js --shots  # DEV-BLACK 黑市與壞事（SPEC-BLACK 第 11 節 15 條；截圖到 docs/evidence/shots-devblack-1129/）
+node tools/sim_black.js 200         # SPEC-BLACK 第 13 節：偷竊、埋伏的每小時收入與風險，暗藥賣鬼市，告發後突查（第 3 項用 AUDIT_NOBLACK=1 node tools/audit_surv.js 當對照組）
 ```
 需要 Node 與 `playwright`（Chromium）。
 

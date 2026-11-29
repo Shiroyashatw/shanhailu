@@ -210,6 +210,7 @@ window.SHL_LAW = (function () {
     if (bid && L.JUR_BLACK.includes(bid)) return 'black';
     if (loc && L.JUR_BLACK.includes(loc)) return 'black';
     if (bid && L.JUR_BLD[bid]) return L.JUR_BLD[bid];
+    if (road && L.JUR_BLACK.includes([road[0], road[1]].sort().join('-'))) return 'black'; // DEV-BLACK：暗路的邊
     if (road) return L.JUR_ROAD.some(([a, b]) => (a === road[0] && b === road[1]) || (a === road[1] && b === road[0])) ? 'wang' : 'none';
     return L.JUR_NODE[loc] || 'none';
   }
@@ -398,7 +399,7 @@ window.SHL_LAW = (function () {
     s.scene = 'event'; s.townTab = null; s.say = null; s.street = null; s.trade = null;
   }
   function illicit() { return st().pack.filter((it) => it && it.k !== 'eq' && it.mark && !it.washed).concat(st().pack.filter((it) => it && it.k === 'eq' && it.eq.mark && !it.eq.washed)); }
-  function confiscate() { const s = st(); let n = 0; s.pack.forEach((it, i) => { if (it && ((it.mark && !it.washed) || (it.k === 'eq' && it.eq.mark && !it.eq.washed))) { s.pack[i] = null; n++; } }); return n; }
+  function confiscate() { const s = st(); let n = 0; s.pack.forEach((it, i) => { if (it && ((it.mark && !it.washed) || (it.k === 'eq' && it.eq.mark && !it.eq.washed))) { s.pack[i] = null; n++; } }); const BK = window.SHL_BLACK; if (BK) n += BK.seizeContra(); return n; } // DEV-BLACK：超量時違禁品一併沒收
   function townName(id) { return D.NODES[id] ? D.NODES[id].name : id; }
   function guardsN(id, max) { const t = K.townOf(id); return Math.min(max, (t ? t.Geff : L.JUN_OG.Geff) + 1); }
   function sneakP(tier) {
@@ -1093,6 +1094,7 @@ window.SHL_LAW = (function () {
       h += b('waitNext', STR.front.wait, '') + b('desert', STR.front.desert, STR.front.desertNote);
     } else if (C) {
       h += b('wait', J.wait, '') + b('waitNext', J.waitNext, '');
+      if (window.SHL_BLACK) h += window.SHL_BLACK.jailBtn(C); // DEV-BLACK：押解途中下蒙汗藥脫身
       if (C.stage === 'pend' && !C.noExit) {
         h += b('escape', J.escape, tx(J.escapeNote, { p: pct(escapeP()) }), TM.phaseOf(s.t) !== 'night' || C.escWday === wdayOf());
         h += b('bribe', J.bribe, tx(J.bribeNote, { n: guardBribeCost(C), p: pct(L.BRIBE_GUARD.p) }), C.bribed);
