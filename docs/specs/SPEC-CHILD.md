@@ -174,8 +174,10 @@ SHL_NPC.ageTier(who) → tier
 | 夜裡上門、告發、送禮、舉薦、花人情 | `kill`、`expose`、`bribe`、`recommend`、`rel_spend` | normal | 禁 | 可 | SPEC-NPC-B 4、3.4／B1、B2 |
 | 收為同伴、招募入伍 | `recruit` | normal | 禁 | 可 | 同伴與從軍的後續包 |
 | 襲擊、搶、殺、迷昏（對人下手） | `assault`、`rob`、`kill`、`knockout` | normal | 禁 | 可 | SPEC-EVIL（修訂中）／EVIL-a |
-| 水票借戶與交給打手、殺手單目標 | `loan`、`enforce`、`hit_order` | normal | 禁 | 可（SPEC-EVIL 現寫 16 歲以上） | SPEC-EVIL 5.2.2／EVIL-HS；5.3.1／DEV-14 |
-| 比武、武鬥場參賽者 | `fest_entry`、`arena` | normal | 禁 | 可 | SPEC-EVT 5.2–5.3／EVT-c |
+| 水票借戶與交給打手 | `loan`、`enforce` | normal | 禁 | 可 | SPEC-EVIL 5.2.2／EVIL-HS |
+| 殺手單目標、勒贖對象 | `hit_order`、`extort` | adult | 禁 | **禁** | SPEC-EVIL 第 3 節第 6 條（v0.2 定為 18 歲以上）／DEV-14、DEV-HAND |
+| 大會的比武參賽者（不致死） | `fest_entry` | normal | 禁 | 可 | SPEC-EVT 5.2–5.3、SPEC-ARENA／DEV-FEST |
+| 鬥坑死鬥的鬥士 | `arena` | adult | 禁 | **禁** | SPEC-ARENA／DEV-ARENA-b（2026-11-29 合併時修正：死鬥只收 18 歲以上） |
 | 綁架、麻布袋 | `kidnap` | adult | 禁 | **禁** | SPEC-EVIL（修訂中）／EVIL-a |
 | 販人名單（玩家與世界人路） | `traffic` | adult | 禁 | **禁** | SPEC-EVIL 6.3、7.1／RENLU-W、DEV-14 |
 | 獻祭、換骨改造 | `sacrifice`、`reshape` | adult | 禁 | **禁** | SPEC-EVIL 6.5／DEV-14 |
@@ -198,7 +200,7 @@ SHELTER: { huiyao: 'jiuku', yizhan: 'jiuku', poxiao: 'jiuku', other: 'jiuku', du
 ACT: {   // 沒列的＝'normal'
   talk: 'care', give_food: 'care', give_coin: 'care', heal: 'care', escort_home: 'care', to_shelter: 'care',
   quest_find: 'care', quest_letter: 'care', teach: 'care', rescue: 'care',
-  kidnap: 'adult', traffic: 'adult', sacrifice: 'adult', reshape: 'adult', press_gang: 'adult', wager_person: 'adult', qiuwei: 'adult',
+  kidnap: 'adult', traffic: 'adult', sacrifice: 'adult', reshape: 'adult', press_gang: 'adult', wager_person: 'adult', qiuwei: 'adult', hit_order: 'adult', extort: 'adult', arena: 'adult',
 },
 NEVER_CARE: ['assault', 'rob', 'steal', 'pickpocket', 'drug', 'knockout', 'kill', 'kidnap', 'traffic', 'hit_order', 'loan', 'enforce',
   'press_gang', 'sacrifice', 'reshape', 'arena', 'fest_entry', 'wager_person', 'qiuwei', 'recruit', 'bribe', 'world_death', 'world_raid'],
