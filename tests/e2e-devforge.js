@@ -137,7 +137,8 @@ const MISS = '{ grade: 0, up: 0.99, ruin: 0.99, blast: 0.99, all: 0.5 }'; // 稀
   await ui(page, `roomy(); town('huiyao', 'hy_smith')`);
   const z0 = await ev(page, `const st = CR.station('duan'); const r = fg('p_blade_short', [['ore_fe', 2]]); const log = lastLog(); roomy(); return { ok: st.ok, why: st.why, made: r.made.length, paid: r.paid, log, ident: S.ident, btn: !!document.querySelector('[data-testid=route-open-honglu]'), open: document.querySelector('[data-testid=btn-open-forge]').disabled, strip: document.querySelector('[data-testid=forge-strip]').textContent, buy: G.shopRows().map((x) => G.buyPrice(x)).join() };`);
   check('[沒入會] 鍛爐不能用：「要洪爐會匠徒以上才能用爐」；硬打被拒，不收爐火費、不做出東西', !z0.ok && /匠徒以上才能用爐/.test(z0.why) && z0.made === 0 && z0.paid === 0 && /匠徒以上/.test(z0.log), z0);
-  check('[沒入會] 不寫 S.ident；石記鐵鋪標頭多一個「洪爐會」；「打開鍛爐」停用並寫出原因；架上買價照舊', z0.ident === undefined && z0.btn && z0.open && /匠徒以上/.test(z0.strip) && z0.buy === '30,34,40,18,34', z0);
+  // DEV-GRAVE：石記鐵鋪架尾多了鐵鏟 20 兩（SPEC-GRAVE 2.5、驗收 20），以下四條買價字串各補最後一格（鐵鏟照同一個折扣）
+  check('[沒入會] 不寫 S.ident；石記鐵鋪標頭多一個「洪爐會」；「打開鍛爐」停用並寫出原因；架上買價照舊', z0.ident === undefined && z0.btn && z0.open && /匠徒以上/.test(z0.strip) && z0.buy === '30,34,40,18,34,20', z0);
   await shot(page, 'devforge-01-locked.png');
 
   // ================= 入會：入門考驗 =================
@@ -154,7 +155,7 @@ const MISS = '{ grade: 0, up: 0.99, ruin: 0.99, blast: 0.99, all: 0.5 }'; // 稀
   // ================= 爐丁：折扣、還不能用爐、差事 =================
   const r0 = await ev(page, `town('huiyao', 'hy_smith'); const hy = G.shopRows().map((x) => G.buyPrice(x)).join(); const st = CR.station('duan'); town('duyin', 'dy_smith'); const dy = G.shopRows().slice(0, 3).map((x) => G.buyPrice(x)).join(); town('poxiao', 'px_quarter'); const px = G.shopRows().map((x) => G.buyPrice(x) === x.price).every(Boolean);
     town('huiyao', 'hy_smith'); return { hy, dy, px, ok: st.ok, why: st.why };`);
-  check('[爐丁] 鐵鋪、軍械坊買價九折（石記 30→27、34→31…；軍械坊 48→43…）；破曉營軍需帳不打折', r0.hy === '27,31,36,16,31' && r0.dy === '43,38,29' && r0.px, r0);
+  check('[爐丁] 鐵鋪、軍械坊買價九折（石記 30→27、34→31…；軍械坊 48→43…）；破曉營軍需帳不打折', r0.hy === '27,31,36,16,31,18' && r0.dy === '43,38,29' && r0.px, r0);
   check('[爐丁] 還不能用爐：「要洪爐會匠徒以上才能用爐」', !r0.ok && r0.why === '要洪爐會匠徒以上才能用爐', r0);
   const w1 = await ev(page, `const j = takeJob('hy_smith', (o) => o.kind === 'work'); if (!j) return { none: true }; const before = R.jobReady(j); R.jobAct(j.id); const s0 = S.silver, r0 = S.rep.honglu || 0, t0 = R.tallyOf('hl:work'); R.turnIn(j.id); return { pay: j.pay, before: before.ok, got: S.silver - s0, rep: (S.rep.honglu || 0) - r0, work: R.tallyOf('hl:work') - t0 };`);
   check('[差事・幫工] 接下 → 做工 4 小時 → 交差：銀 8、聲望 +1；幫工時數 +4', !w1.none && !w1.before && w1.got === 8 && w1.rep === 1 && w1.work === 4, w1);
@@ -167,7 +168,7 @@ const MISS = '{ grade: 0, up: 0.99, ruin: 0.99, blast: 0.99, all: 0.5 }'; // 稀
   const u1 = await ev(page, `S.rep.honglu = 12; town('huiyao', 'hy_smith'); const a = R.canRankUp('honglu'); R.tally('hl:work', 20 - R.tallyOf('hl:work')); const b = R.canRankUp('honglu'); R.rankUp('honglu'); const st = CR.station('duan');
     return { a: a.why, b: b.ok, rank: R.rankOf('honglu'), batch: CR.knownList('duan').includes('p_batch'), ok: st.ok, fee: st.fee, mut: st.mut, buy: G.shopRows().map((x) => G.buyPrice(x)).join(), log: lastLog(3) };`);
   check('[升匠徒] 聲望 12 但幫工不到 20 小時：不能升（功績：累計幫工 20 小時）；滿了才升', /累計幫工 20 小時/.test(u1.a) && u1.b && u1.rank === 1, u1);
-  check('[匠徒] 鍛爐能用、爐火費 3 兩、升級機率不加；會裡教「制式刀槍」；買價八五折（30→26）', u1.ok && u1.fee === 3 && u1.mut === 0 && u1.batch && /制式刀槍/.test(u1.log) && u1.buy === '26,29,34,15,29', u1);
+  check('[匠徒] 鍛爐能用、爐火費 3 兩、升級機率不加；會裡教「制式刀槍」；買價八五折（30→26）', u1.ok && u1.fee === 3 && u1.mut === 0 && u1.batch && /制式刀槍/.test(u1.log) && u1.buy === '26,29,34,15,29,17', u1);
   await ui(page, `town('huiyao', 'hy_smith')`);
   const s1 = await ev(page, `const b = document.querySelector('[data-testid=btn-forge-sign]'); return { sign: b && b.textContent, open: document.querySelector('[data-testid=btn-open-forge]').disabled, strip: document.querySelector('[data-testid=forge-strip]').textContent };`);
   check('[匠徒・畫面] 鍛爐列能打開，多一個「落款：打匠印」開關', s1.sign === '落款：打匠印' && !s1.open && !/匠徒以上/.test(s1.strip), s1);
@@ -213,7 +214,7 @@ const MISS = '{ grade: 0, up: 0.99, ruin: 0.99, blast: 0.99, all: 0.5 }'; // 稀
     R.runAction('hl_blue'); const gone = eqIdx((e) => e.rarity === 'blue'); const a = R.canRankUp('honglu'); S.ident.guilds.honglu.since = day() - 30; const c = R.canRankUp('honglu'); R.rankUp('honglu'); const st = CR.station('duan');
     return { a: a.why, b: b.why, acts0, c0: c0.why, gone, c: c.ok, rank: R.rankOf('honglu'), fee: st.fee, mut: st.mut, buy: G.shopRows().map((x) => G.buyPrice(x)).join() };`);
   check('[升爐匠] 聲望 36：先要交一件自己打的良品（凡品不算）；交了但在會不滿 30 日仍不能升', /在會天數不足/.test(u2.a) && /親手打一件良品/.test(u2.b) && u2.acts0.includes('hl_blue') && /沒有自己打的良品/.test(u2.c0), u2);
-  check('[升爐匠] 交出良品木盾記功績 → 升爐匠；爐火費免、升級機率 +15%、買價八折（30→24）', u2.gone === -1 && u2.c && u2.rank === 2 && u2.fee === 0 && u2.mut === 0.15 && u2.buy === '24,27,32,14,27', u2);
+  check('[升爐匠] 交出良品木盾記功績 → 升爐匠；爐火費免、升級機率 +15%、買價八折（30→24）', u2.gone === -1 && u2.c && u2.rank === 2 && u2.fee === 0 && u2.mut === 0.15 && u2.buy === '24,27,32,14,27,16', u2);
   const q1 = await ev(page, `roomy(); town('huiyao', 'hy_smith'); G._debug.craftForce({ grade: 0, up: 0.14, ruin: 0.99, blast: 0.99, all: 0.5 }); const a = fg('p_blade_short', [['ore_fe', 2]]); G._debug.craftForce({ grade: 0, up: 0.16, ruin: 0.99, blast: 0.99, all: 0.5 }); const b = fg('p_blade_short', [['ore_fe', 2]]); G._debug.craftForce(${MISS}); return { a: a.it.eq.rarity, b: b.it.eq.rarity, paid: a.paid };`);
   check('[爐匠・品質] 凡品粗鐵（弱）：升級擲骰 0.14 < 0.15 出良品、0.16 出凡品；不收爐火費', q1.a === 'blue' && q1.b === 'white' && q1.paid === 0, q1);
 
