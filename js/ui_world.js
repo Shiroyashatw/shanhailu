@@ -45,7 +45,8 @@
   function tierFor(z) { let s = TIERS[0]; TIERS.forEach((t) => { if (2 * t <= z + 1e-6) s = t; }); return s; }
 
   // ======================= 外部加點：window.SHL_WMAP.addPointSource(fn) =======================
-  // fn() 回傳 [{ id, x, y, name, kind, icon, state, travel, tip }]：x、y 是原生座標（398×280）；travel＝可設為目的地時的節點 id，否則 null。
+  // fn() 回傳 [{ id, x, y, name, kind, icon, state, travel, tip, area }]：x、y 是原生座標（398×280）；travel＝可設為目的地時的節點 id，否則 null。
+  //   area（選填，原生單位的半徑）：另在路的底下畫一圈模糊的範圍（FIX-DYN：傳聞中的大概位置）。
   // 這些點照同一套分級、聚合、點擊規則顯示（travel 有值＝跟可前往的地點一起聚合；沒有＝只能看的點，彼此聚合成「N 處」）。
   const SRC = [];
   function srcPoints() {
@@ -439,7 +440,10 @@
         from = to;
       });
     }
-    const svg = '<svg class="wsvg' + (on ? ' route-on' : '') + '" width="' + MW + '" height="' + MH + '"><g class="wsvg-g" transform="' + gT() + '">' + base + top + '</g></svg>';
+    // 外部來源的模糊範圍（area）：畫在路底下、隨縮放一起放大；四層半透明同心圓疊成中間濃、邊緣淡，外圈一道淡虛線
+    const ring = (q, k, edge) => '<circle cx="' + R1(q.x) + '" cy="' + R1(q.y) + '" r="' + R1(q.area * k) + '" fill="#f0b850" fill-opacity=".14"' + (edge ? ' stroke="#ffd27a" stroke-opacity=".85" stroke-width="1.5" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"' : '') + '/>';
+    const areas = srcPoints().filter((q) => q.area > 0).map((q) => '<g class="warea" data-testid="warea-' + esc(q.id) + '" data-x="' + R1(q.x) + '" data-y="' + R1(q.y) + '" data-r="' + R1(q.area) + '"><title>' + esc(q.tip || q.name || '') + '</title>' + [1, 0.8, 0.6, 0.4].map((k) => ring(q, k, k === 1)).join('') + '</g>').join('');
+    const svg = '<svg class="wsvg' + (on ? ' route-on' : '') + '" width="' + MW + '" height="' + MH + '"><g class="wsvg-g" transform="' + gT() + '">' + areas + base + top + '</g></svg>';
     if (storm) marks += '<div class="wnote" data-testid="map-storm">颶風來襲：野徑都斷了，只剩官道能走</div>';
     return { svg, marks };
   }

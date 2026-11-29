@@ -129,7 +129,8 @@ function pageWalker(o) {
     const S = G.state; S.silver = 5000; ev = [];
     const born = {};
     let pick = seed;
-    const next = (arr) => { pick = (pick * 1103515245 + 12345) & 0x7fffffff; return arr[pick % arr.length]; };
+    // FIX-DYN：原本 pick * 1103515245 超出浮點精度、低位全是偶數，只走得到一半的野外點、鎮永遠是灰窯；改用 Math.imul 並取高位
+    const next = (arr) => { pick = (Math.imul(pick, 1103515245) + 12345) & 0x7fffffff; return arr[(pick >>> 16) % arr.length]; };
     for (let day = 1; day <= o.days; day++) {
       const d0 = G.dayOf(S.t);
       const n0 = ev.length; const roadBefore = res.roadDyn;

@@ -163,7 +163,7 @@
     const WM2 = window.SHL_WMAP;
     if (!WM2 || typeof WM2.addPointSource !== 'function' || registerWmap.done) return;
     registerWmap.done = true;
-    WM2.addPointSource(() => DYN.mapPoints().map((p) => ({ id: p.id, x: p.x, y: p.y, name: p.name, kind: p.kind, icon: p.icon, state: p.state, travel: p.travel, tip: p.tip })));
+    WM2.addPointSource(() => DYN.mapPoints().map((p) => ({ id: p.id, x: p.x, y: p.y, name: p.name, kind: p.kind, icon: p.icon, state: p.state, travel: p.travel, tip: p.tip, area: p.area })));
   }
   registerWmap();
   if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', registerWmap);
