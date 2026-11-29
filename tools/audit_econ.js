@@ -1,0 +1,94 @@
+/* 《山海錄》數值抽查 1129：問題 8（經濟）
+ * 用法：node tools/audit_econ.js [每張方子煉幾爐=200]
+ * 第 1 部分：在灰窯回春藥鋪的藥爐（藍品爐）用凡品材料照方子真的煉（furnaceFill＋furnaceBrew），
+ *   成品照藥鋪收購價（含品級）估值，跟「材料直接賣給藥鋪的錢＋藥引的買價」比。也比「自己用」時跟藥鋪售價比。
+ * 第 2 部分：買低賣高的套利掃描：所有店的售價 vs. 所有店的收購價（扣 5% 交易稅），議價加成 1.0／1.15／1.4、
+ *   懸壺社核心的藥鋪買價 ×0.8、收購 ×1.20（目前升不上，先量）。
+ * 第 3 部分：雨後採集（藥叢上限 +1）、熱旱過後第一場雨（×2）在青霧藥林＋野徑岔口一天能多採多少。
+ */
+'use strict';
+const A = require('./audit_lib');
+const NB = +(process.argv[2] || 200);
+const f2 = (x) => (x === null || x === undefined || !isFinite(x) ? '—' : Math.round(x * 100) / 100);
+
+// ---------- 第 1 部分 ----------
+{
+  const { G } = A.fresh(1129); const S = G.state, D = window.SHL_DATA, CD = window.SHL_CRAFT_DATA;
+  const Y = CD.SKILLS.yao;
+  const recipes = Y.recipes.filter((r) => r.out && (r.grade === 'fan' || r.grade === 'liang' || r.grade === 'mi'));
+  const lead = (R) => { const L = Array.isArray(R.lead) ? R.lead[0] : R.lead; return Y.leads[L]; };
+  console.log('# 問題 8：煉藥還值不值得（' + NB + ' 爐／方，灰窯回春藥鋪的藥爐，凡品材料，煉藥熟練 0）\n');
+  console.log('| 方子 | 材料直接賣 | 藥引買價 | 投入合計 | 成品收購價（平均，含品級） | 成品／投入 | 藥鋪售價 | 自用省下（售價 − 投入） | 一爐 1 小時 |');
+  console.log('| --- | --- | --- | --- | --- | --- | --- | --- | --- |');
+  recipes.forEach((R) => {
+    if (!S.recipes.includes(R.id)) S.recipes.push(R.id);
+    let outVal = 0, outN = 0, matVal = 0, leadCost = 0, fails = 0;
+    for (let i = 0; i < NB; i++) {
+      S.t = Math.floor(S.t / 1440) * 1440 + 600; S.scene = 'town'; S.loc = 'huiyao'; S.dead = null; S.hp = G.maxHp(); S.food = 80; S.fat = 0;
+      S.pack = new Array(G.bagCap()).fill(null);
+      Object.entries(R.mats).forEach(([k, n]) => G._debug.addItem({ k, n }));
+      const L = lead(R); if (L.item) G._debug.addItem({ k: L.item, n: 1 });
+      G.setTab('hy_apoth');
+      // 投入估值：材料賣給藥鋪（藥材類 ×1.15）或天星分號
+      if (i === 0) {
+        Object.entries(R.mats).forEach(([k, n]) => { const it = { k, n: 1 }; G.setTab(D.ITEM_CLASS[k] === 'herb' ? 'hy_apoth' : 'hy_market'); matVal += (G.sellPrice(it) || (D.PRICES.huiyao[k] || (CD.PRICES && CD.PRICES.huiyao[k]) || 0)) * n; });
+        if (L.item) { G.setTab('hy_market'); const row = (G.shopRows() || []).find((r) => r.it.k === L.item); leadCost = row ? G.buyPrice(row) : 0; }
+        G.setTab('hy_apoth');
+      }
+      const before = S.pack.filter(Boolean).map((x) => x.k + ':' + x.n).join(',');
+      G.furnaceClear(); if (!G.furnaceFill(R.id)) { fails++; continue; }
+      G.furnaceBrew();
+      const outs = S.pack.filter((x) => x && (x.k === R.out || (x.m && x.m.named)));
+      outs.forEach((it) => { outVal += G.sellPrice(it) * it.n; outN += it.n; });
+      if (!outs.length) fails++;
+    }
+    const inTot = matVal + leadCost, avg = outN ? outVal / NB : 0;
+    const sellRow = ['hy_apoth', 'dy_apoth', 'yz_peddler', 'px_quarter'].map((b) => (D.BUILDINGS[b].stock || D.BUILDINGS[b].pool || []).find((r) => r[0] === R.out)).find(Boolean);
+    const shop = sellRow ? sellRow[1] : null;
+    console.log('| ' + R.name + ' | ' + matVal + ' | ' + leadCost + (lead(R).free ? '（水）' : '') + ' | ' + inTot + ' | ' + f2(avg) + (fails ? '（失敗 ' + fails + '）' : '') + ' | ' + f2(avg / inTot) + ' | ' + (shop || '—') + ' | ' + (shop ? f2(shop - inTot) : '—') + ' | |');
+  });
+}
+
+// ---------- 第 2 部分：套利 ----------
+{
+  const W = A.load(); const D = W.SHL_DATA, CD = W.SHL_CRAFT_DATA;
+  const P = (town, k) => (D.PRICES[town] && D.PRICES[town][k]) || (CD.PRICES && CD.PRICES[town] && CD.PRICES[town][k]) || 0;
+  const offers = [];
+  Object.entries(D.BUILDINGS).forEach(([bid, B]) => {
+    const rows = (B.stock || []).concat(B.pool || [], B.fixed || [], (CD.SHOP && CD.SHOP[bid]) || []);
+    rows.forEach((r) => { if (D.BASES[r[0]]) return; offers.push({ bid, B, k: r[0], price: r[1] }); });
+  });
+  const buyers = Object.entries(D.BUILDINGS).filter(([, B]) => B.buys);
+  console.log('\n## 8-2 買低賣高掃描（售價 vs. 收購價，扣 5% 交易稅；只列賣得掉的）\n');
+  console.log('| 情境 | 物品 | 在哪買（價） | 在哪賣（實拿） | 一件賺 |'); console.log('| --- | --- | --- | --- | --- |');
+  const scen = [['議價 0、口才 10（priceBonus 1.00）', 1, 1, 1], ['議價高（priceBonus 1.15）', 1.15, 1, 1], ['priceBonus 上限 1.40', 1.4, 1, 1], ['懸壺社核心（藥鋪買 ×0.8、藥材成藥收 ×1.2）＋priceBonus 1.15', 1.15, 0.8, 1.2]];
+  let any = false; const goods = {};
+  scen.forEach(([nm, pb, gb, gs]) => {
+    offers.forEach((o) => {
+      const buy = Math.max(1, Math.round((o.price / pb) * (o.B.type === 'apoth' ? gb : 1) * (o.B.faction === 'star' && false ? 0.95 : 1)));
+      buyers.forEach(([sbid, SB]) => {
+        const cls = D.ITEM_CLASS[o.k];
+        const m = SB.buys === 'all' ? SB.buyMult || 1 : SB.buys.includes(cls) ? 1.15 : 0; if (!m) return;
+        if (D.ITEMS[o.k] && D.ITEMS[o.k].type === 'quest') return;
+        const town = D.PLACES[SB.place].price, p = P(town, o.k); if (!p) return;
+        const g = SB.type === 'apoth' && ['herb', 'potion'].includes(cls) ? gs : 1;
+        const got = Math.max(1, Math.floor(p * pb * m * g)); const net = got - (['huiyao', 'duyin'].includes(SB.place) ? Math.floor(got * 0.05) : 0);
+        if (net > buy && D.ITEMS[o.k] && D.ITEMS[o.k].type === 'goods' && ['salt', 'pig_iron', 'yam', 'smoked'].includes(o.k)) { goods[nm] = Math.max(goods[nm] || 0, net - buy); return; }
+        if (net > buy) { any = true; console.log('| ' + nm + ' | ' + ((D.ITEMS[o.k] || {}).name || o.k) + ' | ' + o.B.name + '（' + buy + '） | ' + SB.name + '（' + net + '） | ' + (net - buy) + ' |'); }
+      });
+    });
+  });
+  if (!any) console.log('| 全部情境 | — | — | — | 沒有任何一件買來轉賣會賺 |');
+  console.log('\n（不列：原本就設計成跑商的四種貨——粗鹽、生鐵、山藥、燻皮——兩鎮價差一件最多賺：' + Object.entries(goods).map(([a, b]) => a + ' ' + b + ' 兩').join('；') + '）');
+  console.log('\n柴、火折子、油布棚、鋪蓋、行腳藥爐：' + ['wood', 'tinder', 'tarp', 'bedroll', 'stove'].map((k) => (D.ITEMS[k].name) + (P('huiyao', k) ? ' 有收購價 ' + P('huiyao', k) : ' 沒有收購價（賣不掉）')).join('、'));
+}
+
+// ---------- 第 3 部分：雨後採集 ----------
+{
+  const W = A.load(); const D = W.SHL_DATA, TM = W.SHL_TIME;
+  let n = 0, rainy = 0, boom = 0;
+  A.seeds(200).forEach((sd) => { for (let wd = 2; wd < 120; wd++) { n++; const y = TM.weatherAt(sd, (wd - 1) * 1440 + 720); if (D.WX.RAIN_KINDS.includes(y)) rainy++; } });
+  const pts = ['qingwu', 'chakou'].map((id) => D.WILDS[id].points.filter((p) => p.kind === 'herb').length).reduce((a, b) => a + b, 0);
+  console.log('\n## 8-3 雨後採集\n');
+  console.log('「昨天下雨（雨、大雨）」的日子佔 ' + A.pct(rainy, n) + '%（200 種子 × 118 天）。青霧藥林＋野徑岔口共 ' + pts + ' 個藥叢點，每點上限 +1 → 一天多 ' + pts + ' 次採集（每次 1–2 份，止血草收購 3.45 兩）≈ 多 ' + Math.round(pts * 1.5 * 3.45) + ' 兩，但也要多花 ' + pts + ' 小時。熱旱過後第一場雨隔天 ×2（一年最多一次）。');
+}
