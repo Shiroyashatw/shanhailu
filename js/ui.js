@@ -12,6 +12,7 @@
   const NPX = window.SHL_NPC || null; // DEV-NPC 職位與人事（js/npc.js）：名牌「職位名　全名」、臉、出缺、世間誌
   const SC = window.SHL_SCENES || { has: () => false, buildings: {} };
   const BKX = window.SHL_BLACK || null; // DEV-BLACK 黑市與壞事（js/black.js）：後巷、偷竊、埋伏、鬼市的按鈕與面板
+  const GVX = window.SHL_GRAVE || null; // DEV-GRAVE 盜墓（js/grave.js）：墳場、渡口、古塚的按鈕
   const STX = window.SHL_SITES || null; // DEV-NODE 地點模板（js/sites.js）：野外畫面的建築列與「看」的按鈕
   // DEV-NODE：沒有手畫 wild_<id> 的新地點用組出來的 site_<id>
   const wildBg = (id) => (SC.has('wild_' + id) ? 'wild_' + id : SC.has('site_' + id) ? 'site_' + id : null);
@@ -968,6 +969,7 @@
     if (PDX) h += PDX.wildHtml(S); // DEV-SICK：流浪商人（到了才看得到）
     if (STX) h += STX.wildHtml(S); // DEV-NODE：新地點的建築與「看」的動作
     if (BKX) h += BKX.wildHtml(S); // DEV-BLACK：埋伏、回到街上
+    if (GVX) h += GVX.wildHtml(S); // DEV-GRAVE：墳場、渡口
     G.wildPoints(S.loc).forEach((p) => {
       const n = ns.pts[p.id] || 0; const done = n <= 0;
       h += '<div class="gpt' + (done ? ' done' : '') + '" data-a="gpt" data-v="' + p.id + '" data-testid="gpt-' + p.id + '" style="left:' + (p.x - 22) + 'px;top:' + (p.y - 22) + 'px">' + ico(PT_IC[p.kind], '', 32) + '</div>';
@@ -1036,6 +1038,7 @@
     });
     h += '</div>';
     h += '<div class="dgdesc" style="top:318px">掉落：' + DG.drops + '（良品以上未鑑定）</div>';
+    if (GVX) h += GVX.dungeonHtml(S); // DEV-GRAVE：古窯→窯外墳場、古塚的盜洞與古物槽
     h += '</div><div class="dgact">';
     if (cleared) h += '<button class="btn dis" disabled>今日已清空</button>';
     else h += '<button class="btn dark" data-a="delve" data-testid="btn-delve">深入' + DG.floorNames[st.floor] + '（1 小時）</button>';
@@ -1143,6 +1146,7 @@
     // UI-01 §4：墓題「{全名}之墓」；副標「平民出身」四字固定（善惡段、所屬、終局三種寫法不在本包）
     let h = '<div class="epitaph" data-testid="epitaph"><div class="sub">墓誌銘</div><h1 data-testid="epitaph-title">' + esc(d.name) + '之墓</h1><div class="ep-sub" data-testid="epitaph-sub">' + (d.ident ? [d.ident.main, d.ident.guild].filter(Boolean).map((x) => esc(x) + '・').join('') : '') + '平民出身・享年 ' + d.age + '・卒於' + d.when + '・' + d.where + '</div>';
     h += '<div class="ep-line">死因：<b>' + esc(d.cause) + '</b></div>';
+    if (d.epitaph && d.epitaph.graveReason === 'yz_grudge') h += '<div class="ep-line" data-testid="epitaph-yz">' + D.GRAVE_STR.noGrave + '</div>'; // DEV-GRAVE
     h += '<div class="ep-line">行走 ' + d.hours + ' 小時，歷 ' + d.days + ' 日（' + d.date + '）</div>';
     h += '<div class="ep-line">擊殺 ' + d.kills + '・採集 ' + d.gathers + '・製作 ' + d.crafts + '・委託 ' + d.bounties + '・傳聞 ' + d.rumors + '</div>';
     h += '<div class="ep-line">探得 ' + d.finds + ' 處・見聞 ' + d.codex + '/' + Object.keys(G.LORE().CODEX).length + (d.rep ? '・' + d.rep : '') + '</div>';
@@ -1517,6 +1521,7 @@
       case 'sick': return SKX && SKX.uiAct(v); // DEV-SICK
       case 'ped': return PDX && PDX.uiAct(v); // DEV-SICK 流浪商人
       case 'black': return BKX && BKX.uiAct(v); // DEV-BLACK
+      case 'grave': return GVX && GVX.uiAct(v); // DEV-GRAVE
       case 'restart': return G.restart();
       case 'restartAsk': if (window.confirm('確定放棄此生？存檔將刪除。')) G.restart(); return;
       default: if (WUI && WUI.act(a, v, S, G)) return renderAll(G.state);   // 世界地圖資訊卡、勢力總覽
