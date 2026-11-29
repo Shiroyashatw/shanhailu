@@ -138,7 +138,12 @@ window.SHL = (function () {
     }
     return { k: 'eq', eq };
   }
-  function eqBase(eq) { return D.BASES[eq.base]; }
+  // DEV-CRAFT2：自己打的裝備（eq.fx）把數值疊在基底上（同一件裝備只合一次）；店裡、撿到的裝備沒有 fx，照舊直接回基底
+  const EQFX = new WeakMap();
+  function eqBase(eq) {
+    const B = D.BASES[eq.base]; if (!eq.fx) return B;
+    let m = EQFX.get(eq); if (!m) { m = Object.assign({}, B, eq.fx); EQFX.set(eq, m); } return m;
+  }
   function eqValue(eq) { return Math.round(eqBase(eq).val * D.RARITY[eq.rarity].mult * (eq.unid ? 0.4 : 1)); }
   function itemWt(it) {
     if (!it) return 0;
@@ -2292,6 +2297,15 @@ window.SHL = (function () {
     S.overlay = T.overlay; emit();
   }
 
+  // ================= DEV-CRAFT2 打造的異效（SPEC-CRAFT-2 2.6） =================
+  // 煞達到 4 的兵甲多一條異效：吸血（命中回復傷害的 v%）、震懾（命中 v% 使敵失衡）；穿著時每日侵蝕 +1
+  function oddSum(id) { return allEquipped().reduce((a, eq) => a + (eq.odd && eq.odd.id === id ? eq.odd.v : 0), 0); }
+  function oddHit(e, d) {
+    const xx = oddSum('x_xixue'); if (xx && S.hp > 0) { const h = Math.max(1, Math.round((d * xx) / 100)); S.hp = Math.min(maxHp(), S.hp + h); log('煞氣回流，生命 +' + h + '。', 'good'); }
+    const zh = oddSum('x_zhen'); if (zh && !(e.stag > 0) && rnd() < zh / 100) { e.stag = 1; e.charged = false; log(e.name + '被震住了。', 'good'); fx({ t: 'e_text', i: e.idx, text: '震懾' }); }
+  }
+  TM.on('time.newDay', () => { if (!S || S.dead) return; const n = allEquipped().filter((eq) => eq.sha).length; if (n) { log('身上帶煞的兵甲又吸了一夜的氣。', 'bad'); addCorrupt(n); } });
+
   // ---------- 成品的效果（useItem、戰鬥行動列共用） ----------
   // 舊物品（沒有 m）照 ITEMS 的 use；油＝塗刃
   function useOf(it) {
@@ -2394,9 +2408,10 @@ window.SHL = (function () {
   }
   function gradeItem(k, n, salt) { const q = gatherGrade(k, salt); return q === 'white' ? { k, n } : { k, n, q }; }
   // 剝皮時低機率（獸膽）
-  function skinDrops() {
+  // list 省略＝煉藥的剝皮副產（獸膽）；DEV-CRAFT2 打造的獸筋、獸血另一張表（CD.FORGE_SKIN），各擲各的
+  function skinDrops(list, salt) {
     const out = [];
-    CD.SKIN_DROPS.forEach((d, j) => { if (wrnd('skin:' + d.item, dayOf(S.t), (S.stats.kills || 0) * 7 + j) < d.p) out.push(gradeItem(d.item, 1, j)); });
+    (list || CD.SKIN_DROPS).forEach((d, j) => { j += salt || 0; if (wrnd('skin:' + d.item, dayOf(S.t), (S.stats.kills || 0) * 7 + j) < d.p) out.push(gradeItem(d.item, 1, j)); });
     return out;
   }
   // DEV-CRAFT2：烹食改由合成引擎做（js/craft_cook.js 的 SKILLS.peng）；舊介面 craft('r_ra') 照舊只認營火：
@@ -2434,6 +2449,7 @@ window.SHL = (function () {
     if (rnd() < (attrVal('ling') - 10) * 0.02) { n += 1; notes.push('靈覺'); }
     if (rnd() < affixSum('gather') / 100) n += 1;
     const got = herb ? gradeItem(p.item, n) : { k: p.item, n }; // DEV-CRAFT 2.2：藥材有品級（不同品級分開堆疊）
+    if (D.ITEMS[p.item].melt) { delete got.q; got.x = dayOf(S.t) + D.TIME.SEASON_DAYS - TM.dayOfSeason(S.t); } // DEV-CRAFT2：雪水放不過季
     if (got.q) notes.push(D.RARITY[got.q].name);
     let lost = addItem(got);
     if (herb && perk('cai', 25) && rnd() < 0.25) { lost += addItem({ k: 'vine_du', n: 1 }); notes.push('辨出毒藤 ×1'); }
@@ -2449,7 +2465,7 @@ window.SHL = (function () {
     }
     commit();
   }
-  function gatherFat(kind) { return (kind === 'herb' ? 4 * (1 - profLv('cai') * 0.004) : 10 * (1 - profLv('kuang') * 0.004)) * (ROUTE ? ROUTE.fatMult(kind) : 1); } // DEV-ROUTE：窯頭挖礦疲累 −20%
+  function gatherFat(kind) { return (kind === 'herb' ? 4 * (1 - profLv('cai') * 0.004) : 10 * (1 - profLv('kuang') * 0.004) * (countItem('pickaxe') > 0 ? CD.FORGE_N.pickaxeFat : 1)) * (ROUTE ? ROUTE.fatMult(kind) : 1); } // DEV-CRAFT2：帶礦鎬挖礦疲累 −15% // DEV-ROUTE：窯頭挖礦疲累 −20%
   function track(p) {
     const ns = nodeState(S.loc);
     passTime(1, { fat: 3 });
@@ -2457,7 +2473,10 @@ window.SHL = (function () {
     ns.pts[p.id] -= 1;
     gainProf('zong', 5, D.ENEMIES[p.enemy].lv);
     log('循著' + p.label + '追蹤，找到了' + D.ENEMIES[p.enemy].name + '。');
-    startCombat([p.enemy], { type: 'hunt', node: S.loc }, { stun: perk('zong', 50) ? 1 : 0 });
+    // DEV-CRAFT2：帶捕獸夾就先下夾子（耗 1 個）：野獸第一回合動不了（同伏擊）
+    const trapped = D.ENEMIES[p.enemy].beast && countItem('trap') > 0;
+    if (trapped) { removeItem('trap', 1); log('你先在獸徑上下了捕獸夾。', 'good'); }
+    startCombat([p.enemy], { type: 'hunt', node: S.loc }, { stun: perk('zong', 50) || trapped ? 1 : 0 });
     commit();
   }
   // ================= 柴、營火、露宿（SPEC-CAMP 第 3、4 節；寒意速率與露宿風險公式照 SPEC-TIME，不改） =================
@@ -2571,6 +2590,8 @@ window.SHL = (function () {
     const n = ri(rg[0], rg[1]) * woodMult(), wet = D.WX.PRECIP.includes(weatherAt()), k = wet ? 'wood_wet' : 'wood';
     gainProf('ying', 4);
     const lost = n ? addItem({ k, n }) : 0;
+    // DEV-CRAFT2 2.3：林地撿柴時低機率撿到硬木（世界擲骰，不吃 S.rng）
+    if (n && W.wood === '多' && wrnd('hardwood:' + S.loc, dayOf(S.t), S.t) < CD.FORGE_N.hardwoodP) { addItem({ k: 'wood_hard', n: 1 }); log('撿到一截硬木。', 'good'); }
     log(n ? '撿了 ' + n + ' 根' + (wet ? '濕柴' : '柴') + (lost ? '，行囊滿，' + lost + ' 根落在地面' : '') + '。' + (wet ? D.WX_STR.wetWood : '') : '附近找不到能燒的柴。', n ? '' : 'bad');
     commit();
   }
@@ -3071,6 +3092,7 @@ window.SHL = (function () {
     gainProf(wt, 3, lv);
     fx({ t: 'p_hit', i: e.idx, d, crit, hp: Math.max(0, e.hp), kind: wt });
     if (e.hp > 0 && wt === 'dao' && perk('dao', 25) && rnd() < 0.2) { e.bleed = 3; log(e.name + '被劃開一道口子，開始流血。', 'good'); fx({ t: 'e_text', i: e.idx, text: '流血' }); }
+    if (e.hp > 0) oddHit(e, d); // DEV-CRAFT2：自己打的兵甲帶的煞異效（吸血、震懾）
     if (e.hp > 0 && c.oil) oilHit(e); // DEV-CAMP 淬毒油照舊；DEV-CRAFT 合成的油照藥效；雨天打折在 oilHit 裡（DEV-WX）
     if (e.hp <= 0) { gainProf(wt, 4, lv); killEnemy(e); }
     return d;
@@ -3263,6 +3285,7 @@ window.SHL = (function () {
         if (mt && E.rare && D.ITEMS.beast_meat) gains.push({ k: 'beast_meat', n: 1, q: 'blue' }); // DEV-CRAFT2 1.3：異獸肉（異獸掉落，良品起；不擲骰）
         if (E.extra) gains.push({ k: E.extra, n: 1 });
         if (sk || fine) skinDrops().forEach((g) => gains.push(g)); // DEV-CRAFT 2.3：剝皮時低機率得獸膽（世界擲骰，不吃 S.rng）
+        if ((sk || fine) && CD.FORGE_SKIN) skinDrops(CD.FORGE_SKIN, 3).forEach((g) => gains.push(g)); // DEV-CRAFT2 2.3、2.4：獸筋、獸血
         if (perk('bo', 75) && (E.rare || rnd() < 0.15)) gains.push({ k: 'beast_core', n: 1 });
         if (sk || fine || mt || E.extra) gainProf('bo', 6, E.lv);
       }
@@ -3424,7 +3447,7 @@ window.SHL = (function () {
     // DEV-CAMP（SPEC-CAMP）
     stoveInfo, furnaceInfo, furnaceAdd, furnaceTake, furnaceClear, furnaceFill, furnaceBrew, knownRecipes, recipeLack, herbsInPack, isHerb,
     // DEV-CRAFT（SPEC-CRAFT）
-    openCraft, craftSkOf, fAt, fBuff, foodBuffs,
+    openCraft, craftSkOf, fAt, fBuff, foodBuffs, oddSum,
     furnaceLead, furnaceMethod, furnaceTaste, furnaceRepair, furnaceTeach, openFurnace, useOf, skey, gradeOf, countMat, hasWater, spawnPoints, medBuffSum, Craft: CR,
     lightFire, addWood, campSleep, gatherWood, fireInfo, lightInfo, sleepInfo, burnHours,
     // DEV-WX（SPEC-WX；純函式本體在 SHL_TIME）

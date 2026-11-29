@@ -97,9 +97,10 @@ window.SHL_CRAFT = (function () {
     const T = K(sk); opts = opts || {};
     const raw = {}, from = {};
     let count = 0, rareMats = 0, legendMat = false;
+    const nOf = {}; // DEV-CRAFT2：每樣材料放了幾件（資料表的處理器要用，例如打造扣輔料的基準）
     input.forEach((x) => {
       if (!x || !x.n) return;
-      count += x.n;
+      count += x.n; nOf[x.k] = (nOf[x.k] || 0) + x.n;
       if (gIdx(x.q) >= 2) rareMats += x.n;
       if (x.q === 'legend') legendMat = true;
       const kn = opts.known ? knownProps(sk, x.k) : null;
@@ -134,7 +135,7 @@ window.SHL_CRAFT = (function () {
     const L2 = leadsOf({ lead }) || [];
     // 形態：引子決定（煉藥）；工法有 form 時由工法決定（烹食：煮＝湯）
     const form = M && M.form ? M.form : lead && T.leads[lead] ? T.leads[lead].form || null : null;
-    const res = { sk, raw, pts, main, subs, tier: main ? tierOf(T, pts[main]) : null, mixed: !main && count > 0, form, lead: L2[0] || null, method: method || null, count, rareMats, legendMat, from, core: coreCount(T, input) };
+    const res = { sk, raw, pts, main, subs, tier: main ? tierOf(T, pts[main]) : null, mixed: !main && count > 0, form, lead: L2[0] || null, method: method || null, count, rareMats, legendMat, from, core: coreCount(T, input), n: nOf };
     const th = HK(T, 'tier'); if (th) res.tier = th(res); // DEV-CRAFT2：強度另有算法的技能（打造看超過基準的點數）
     return res;
   }
@@ -776,7 +777,7 @@ window.SHL_CRAFT = (function () {
     const pk = !!T.pickRecipe;
     if (st.src === 'bld' && !T.noTeach) h += '<button class="btn" data-a="crTeach" data-v="' + sk + '" data-testid="btn-teach" title="付 ' + T.N.teachCost + ' 兩，請店裡的人說出你身上一樣材料的一種沒發現的' + T.propWord + '" style="' + pos(pk ? 438 : 560, 346, 116, 22) + '">請教' + T.propWord + ' ' + T.N.teachCost + '兩</button>';
     // 第五塊：已會的圖譜（點一下填料；缺料的反灰寫缺什麼）；先選圖樣的技能：點一下＝選圖樣，另有「自由製作」；這裡能學的圖譜列在後面
-    const cols = T.recCols || 3, cw = Math.floor(676 / cols) - 6, rh = cols > 3 ? 36 : 40;
+    const cols = T.recCols || 3, cw = Math.floor(676 / cols) - 6, rh = 40;
     h += '<div class="cttl" style="left:0;top:352px">' + (pk ? SX(T, 'recTitle', '已會的圖樣（點一下選用；不選＝自由製作）') : '已會的圖譜（點一下填料）') + '</div>';
     if (pk) h += '<button class="btn cchip' + (F.pick ? '' : ' on') + '" data-a="crPick" data-v="' + sk + ':" data-testid="fpick-free" title="' + esc(SX(T, 'freeTip', '不照圖樣，自由製作')) + '" style="' + pos(560, 346, 116, 22) + '">' + SX(T, 'freeBtn', '自由製作') + '</button>';
     const kl = knownList(sk);
@@ -786,8 +787,8 @@ window.SHL_CRAFT = (function () {
       const mats2 = Object.keys(Rx.mats).map((k) => D.ITEMS[k].name + Rx.mats[k]).join(' ');
       const on = pk ? F.pick === Rx.id : R && R.id === Rx.id;
       const act = teach ? 'crLearn' : pk ? 'crPick' : 'crFill', tid = (teach ? 'flearn-' : 'frec-') + Rx.id;
-      const sub = teach ? '學 ' + teach.cost + ' 兩・' + condText(sk, Rx) : lk.length ? '缺' + lk.map((l) => l.split(' ')[0]).join('、') : condText(sk, Rx);
-      h += '<div class="frec' + (lk.length || teach ? ' dim' : '') + (on ? ' on' : '') + '" data-a="' + act + '" data-v="' + sk + ':' + Rx.id + '" data-testid="' + tid + '" title="' + esc(Rx.name + '（' + T.recipeGrades[Rx.grade].name + '）：' + Rx.eff + '。條件：' + condText(sk, Rx) + (Rx.note ? '。' + Rx.note : '') + (lk.length ? '。缺：' + lk.join('、') : '') + (teach ? '。點一下付 ' + teach.cost + ' 兩學' : '')) + '" style="' + pos(x, y, cw, rh - 4) + '"><b>' + Rx.name + '<i class="rg rg-' + Rx.grade + '">' + T.recipeGrades[Rx.grade].name + '</i></b><span>' + esc(sub) + '</span>' + (cols > 3 ? '' : '<em>' + esc(mats2) + '</em>') + '</div>';
+      const sub = teach ? '學 ' + teach.cost + ' 兩' + (cols > 3 ? '' : '・' + condText(sk, Rx)) : lk.length ? '缺' + lk.map((l) => l.split(' ')[0]).join('、') : condText(sk, Rx);
+      h += '<div class="frec' + (lk.length || teach ? ' dim' : '') + (on ? ' on' : '') + '" data-a="' + act + '" data-v="' + sk + ':' + Rx.id + '" data-testid="' + tid + '" title="' + esc(Rx.name + '（' + T.recipeGrades[Rx.grade].name + '）：' + Rx.eff + '。條件：' + condText(sk, Rx) + (Rx.note ? '。' + Rx.note : '') + (lk.length ? '。缺：' + lk.join('、') : '') + (teach ? '。點一下付 ' + teach.cost + ' 兩學' : '')) + '" style="' + pos(x, y, cw, rh - 4) + '"><b>' + Rx.name + '<i class="rg rg-' + Rx.grade + '">' + T.recipeGrades[Rx.grade].name + '</i></b><span' + (cols > 3 ? ' style="max-width:' + (cw - 14) + 'px"' : '') + '>' + esc(sub) + '</span>' + (cols > 3 ? '' : '<em>' + esc(mats2) + '</em>') + '</div>';
     });
     return h + '</div>';
   }

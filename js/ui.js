@@ -118,6 +118,33 @@
     $L.innerHTML = h;
   }
 
+  // DEV-CRAFT2：自己打的兵甲（礦性、比照基底多了什麼、異效、煞）
+  function forgeLines(eq) {
+    const out = [], F = eq.forged; if (!F && !eq.odd) return out;
+    const T = G.Craft.K('duan'), B0 = D.BASES[eq.base], B = G.eqBase(eq), d = [];
+    if (F) {
+      const ps = Object.keys(F.pts || {}).map((k) => T.props[k].name + ' ' + F.pts[k]).join('・');
+      out.push({ t: '自己打的' + (F.rid ? '（' + T.recipes.find((r) => r.id === F.rid).name + '圖樣）' : '（自由打）') + (ps ? '・超出基準的礦性 ' + ps : ''), c: 'jade' });
+    }
+    if (B.dmg && B0.dmg && (B.dmg[0] !== B0.dmg[0] || B.dmg[1] !== B0.dmg[1])) d.push('傷害 ' + B0.dmg[0] + '–' + B0.dmg[1] + '→' + B.dmg[0] + '–' + B.dmg[1]);
+    if (B.armor !== B0.armor && B0.armor) d.push('護甲 ' + B0.armor + '→' + B.armor);
+    if (B.wt !== B0.wt) d.push('重 ' + B0.wt + '→' + B.wt);
+    if (d.length) out.push({ t: '比店裡的' + B0.name + '：' + d.join('、'), c: 'sub' });
+    if (eq.odd) out.push({ t: '◆ 異效・' + T.odd[eq.odd.id].name + '：' + T.odd[eq.odd.id].t.replace('{v}', eq.odd.v), c: 'gold' });
+    if (eq.sha) out.push({ t: '帶煞：穿著時每日侵蝕 +' + eq.sha, c: 'red' });
+    return out;
+  }
+  // DEV-CRAFT2：鐵鋪的鍛爐列（打開打造面板；兵譜在記事）
+  function forgeStrip(S) {
+    const CRA = G.Craft; if (!CRA.stationsHere('duan').length) return '';
+    const st = CRA.station('duan'), T = CRA.K('duan'), X = CRA.dex('duan');
+    let h = '<div class="furn" style="left:0;top:280px" data-testid="forge-strip">';
+    h += '<div class="ttl" style="left:8px;top:3px">鍛爐（' + D.RARITY[st.grade].name + '・' + st.slots + ' 格）・爐火費 ' + st.fee + ' 兩　打造 ' + G.profLv('duan') + (st.ok ? '' : '<span class="red">（' + esc(st.why) + '）</span>') + '</div>';
+    h += '<div class="fline sub" style="top:26px;width:760px">照圖樣打（凡樣、良樣），或不選圖樣自由打。礦性決定比店裡的好在哪；自己打的不用鑑定。</div>';
+    h += '<div class="fline sub" style="top:46px;width:760px">' + esc(X.name + '：會的圖樣 ' + X.recKnown + '/' + X.recAll + '・認出的礦性 ' + X.found + '/' + X.all + '・百鍛先對所有人開放（之後歸洪爐會爐匠）') + '</div>';
+    h += '<button class="btn gold' + (st.ok ? '' : ' dis') + '" ' + (st.ok ? '' : 'disabled') + ' data-a="openCraft" data-v="duan" data-testid="btn-open-forge" style="' + pos(8, 76, 120, 32) + '">打開鍛爐</button>';
+    return h + '</div>';
+  }
   // ---------- 提示卡內容 ----------
   function eqKindLine(B) {
     let t = (B.slot === 'ring' ? '戒指' : D.SLOT_NAMES[B.slot]);
@@ -140,6 +167,7 @@
     else if (B.bag) h += '<div class="tip-base">背包 ' + B.bag + ' 格</div>';
     else if (B.cap) h += '<div class="tip-base">負重上限 +' + B.cap + '</div>';
     h += reqLine(eq);
+    forgeLines(eq).forEach((l) => (h += '<div class="tip-aff' + (l.c ? ' ' + l.c : '') + '" style="white-space:normal">' + esc(l.t) + '</div>'));
     if (eq.unid) h += '<div class="tip-aff unk">？？？　詞綴未明</div><div class="sub">鑑物夠高可點擊鑑定，或到市集付 ' + G.identifyFee(eq) + ' 兩</div>';
     else {
       if (!eq.affixes.length && !eq.unique) h += '<div class="sub">（無詞綴）</div>';
@@ -622,7 +650,8 @@
     const c = G.innCost();
     const svc = (k, g, name, sub, tid, dis) => '<div class="ibox' + (dis ? ' dis' : '') + '" data-a="svc" data-v="' + k + '" data-testid="' + (tid || 'svc-' + k.split(':')[0]) + '"><span class="ic">' + g + '</span><span><b>' + name + '</b>' + sub + '</span></div>';
     switch (B.type) {
-      case 'market': case 'smith': case 'bone': h += tabShop(S, B, 0); break;
+      case 'market': case 'bone': h += tabShop(S, B, 0); break;
+      case 'smith': h += tabShop(S, B, 0) + forgeStrip(S); break; // DEV-CRAFT2：石記鐵鋪、軍械坊的鍛爐
       // DEV-CAMP：設施藥爐（SPEC-CAMP 2.1；營業中可用、不收錢），與野外同一個藥爐面板
       case 'apoth': h += tabShop(S, B, 0) + furnacePanel(S, 0, 280, false); break;
       case 'inn': {
@@ -731,6 +760,7 @@
       if (B.req) lines.push('需要 ' + Object.keys(B.req).map((k) => D.ATTRS.find((a) => a.id === k).name + ' ' + B.req[k]).join('、') + (G.reqUnmet(it.eq) ? '（不足）' : ''));
       if (it.eq.unid) lines.push('？？？　未鑑定');
       else { it.eq.affixes.forEach((a) => lines.push('■ ' + D.AFFIXES[a.id].t.replace('{v}', a.v))); if (it.eq.unique) lines.push('◆ ' + D.UNIQUES[it.eq.unique]); }
+      forgeLines(it.eq).forEach((l) => lines.push(l.t));
       return { head, lines };
     }
     const I = D.ITEMS[it.k], q = G.gradeOf(it);
@@ -1087,7 +1117,7 @@
   function dexBody(S, sk) {
     sk = sk || 'yao';
     const CRA = G.Craft, X = CRA.dex(sk), T = CRA.K(sk);
-    let h = '<p class="sub" data-testid="dex-sum">認出的' + T.propWord + ' ' + X.found + '/' + X.all + '・會的圖譜 ' + X.recKnown + '/' + X.recAll + '（悟出 ' + X.learned + '）・嚐過 ' + X.tastes + ' 口・炸爐 ' + X.blasts + ' 次。煉過、嚐一口都會記進來。</p>';
+    let h = '<p class="sub" data-testid="dex-sum">認出的' + T.propWord + ' ' + X.found + '/' + X.all + '・會的圖譜 ' + X.recKnown + '/' + X.recAll + '（悟出 ' + X.learned + '）' + (T.noTaste ? '。' + T.verb + '過就會記進來。' : '・嚐過 ' + X.tastes + ' 口' + (T.volatile ? '・炸爐 ' + X.blasts + ' 次' : '') + '。' + T.verb + '過、嚐一口都會記進來。') + '</p>'; // DEV-CRAFT2：沒有嚐、沒有炸爐的技能不寫
     h += '<h3>材料</h3><div class="dexg" data-testid="dex-mats">';
     X.mats.forEach((m) => { h += '<div class="dexm" data-testid="dex-mat-' + m.k + '">' + ico(m.k, (D.ITEMS[m.k] || {}).g, 24) + '<b>' + esc(m.name) + '</b><span>' + m.props.map((p) => (p.known ? p.name + ' ' + p.v : '？')).join('・') + '</span></div>'; });
     h += '</div><h3>圖譜</h3><div class="dexg" data-testid="dex-recs">';
