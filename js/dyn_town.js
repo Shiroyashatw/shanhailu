@@ -5,6 +5,7 @@
  *   影響（pulse、偏移、修正器）、串連、告知。擲骰：觸發與無人介入的結局用 wrnd（ev-<id>-<town>、ev-pick-<town>…），玩家的檢定與戰鬥用 S.rng。
  * 節流（10.2）：每鎮每日新生 ≤ 1（機率合計封頂 0.30）、每鎮同時 ≤ 2、同一建築 ≤ 1、勢力同時 ≤ 1 且結束後 3 日內不生、
  *   城內＋勢力同時 ≤ 4、同事件同地點冷卻 10 日；天象與曆法不受總數限制。
+ *   DEV-EVT（SPEC-EVT 3.2、4.4）：每件加 tier（s 小／m 中）；中事件另有分級節流（見 C），總數改成小＋中 ≤ 5；大事件在 js/evt.js。
  * 存檔：S.dyn.ev[{ id, key, src, town, bld, born, until, state: 'open', d: {…} }]、S.dyn.evCd{ 'key@town': 日 }、S.dyn.lastFac。
  * 本檔所有事件都不掛九尾樓或任何青樓設施；選項裡沒有迷藥、綁人、販人（AC-DYN-48）。
  */
@@ -24,9 +25,11 @@
   const nm = (id) => (D.NODES[id] ? D.NODES[id].name : id);
   const talkP = () => clamp(0.25 + K.profLv('shuo') * 0.007 + (K.attrVal('kou') - 10) * 0.05, 0.05, 0.92); // 沿用 r_talk 公式
   const TOWNS = ['huiyao', 'duyin'];
-  const C = { // 節流（10.2；初值）
-    townDayCap: 0.30, perTown: 2, perBld: 1, facMax: 1, facGap: 3, totalMax: 4, cd: 10,
+  const C = { // 節流（10.2；初值）。DEV-EVT（SPEC-EVT 4.4）：分級節流——小照舊；中：灰窯原同時 2、每鎮 1、每日 ≤ 1 件、機率合計封頂 0.15、同事件同鎮冷卻 15 日；小＋中 ≤ 5
+    townDayCap: 0.30, perTown: 2, perBld: 1, facMax: 1, facGap: 3, totalMax: 5, cd: 10,
+    mMax: 2, mPerTown: 1, mDayCap: 0.15, mCd: 15, bigSmall: 0.5,
   };
+  const bigIn = (tid) => !!(window.SHL_EVT && window.SHL_EVT.affects(tid)); // 大事件期間：該鎮小事件機率 ×0.5、不生新的中事件
   const pass = (h, o) => { K.passTime(h, Object.assign({ exposure: 'town' }, o || {})); return !S().dead; };
   function evStart(key, tid) { K.gameEvent('dyn.ev.start', { key, town: tid || null }); }
   function evEnd(key, result) { K.gameEvent('dyn.ev.end', { key, result }); }
@@ -39,7 +42,7 @@
   const DEF = {};
   // ---- T1 難民湧入 ----
   DEF.ev_refugee_surge = {
-    src: 'town', name: '難民湧入', where: { duyin: 'dy_board' }, days: 3,
+    tier: 'm', src: 'town', name: '難民湧入', where: { duyin: 'dy_board' }, days: 3,
     // 假設：SPEC-01 §5.10 沒有 refugee.arrive，改用「有鎮受創的那天」或難民棚 ≥ 75（DEV-DYN 取值，見回報）
     forced: (tid, d) => tid === 'duyin' && (TOWNS.some((t) => hurtStart(t, d)) || ((S().world.refugee || {}).camp || 0) >= 75),
     text: '關下擠滿了逃難的人，破曉募兵處的人手不夠，正在找人幫忙安置。',
@@ -56,7 +59,7 @@
   };
   // ---- T2 失竊 ----
   DEF.ev_theft = {
-    src: 'town', name: '失竊', where: { huiyao: 'hy_market', duyin: 'dy_market' }, days: 2,
+    tier: 's', src: 'town', name: '失竊', where: { huiyao: 'hy_market', duyin: 'dy_market' }, days: 2,
     check(tid, d) {
       const t = town(tid); if (!t || t.O >= 60) return 0;
       let p = clamp(0.05 * (1 + (55 - t.O) / 15), 0, 0.15);
@@ -83,7 +86,7 @@
   };
   // ---- T3 藥鋪缺藥 ----
   DEF.ev_med_short = {
-    src: 'town', name: '藥鋪缺藥', where: { huiyao: 'hy_apoth', duyin: 'dy_apoth' }, days: 3,
+    tier: 'm', src: 'town', name: '藥鋪缺藥', where: { huiyao: 'hy_apoth', duyin: 'dy_apoth' }, days: 3,
     forced: (tid, d) => (hurtStart(tid, d) && K.wrnd('ev-ev_med_short-hurt-' + tid, d, 0) < 0.6) || ((X().x.medShort || {})[tid] === d),
     check(tid, d) {
       let p = TM.seasonOf(tOfDay(d)) === 3 ? 0.04 : 0;
@@ -104,7 +107,7 @@
   };
   // ---- T4 稅卡加徵 ----
   DEF.ev_levy = {
-    src: 'town', name: '稅卡加徵', where: { huiyao: 'hy_board', duyin: 'dy_tower' }, days: 5,
+    tier: 'm', src: 'town', name: '稅卡加徵', where: { huiyao: 'hy_board', duyin: 'dy_tower' }, days: 5,
     forced: (tid, d) => TM.dayOfYear(tOfDay(d)) === 116 && !(X().x.levyYear || {})[tid + ':' + TM.yearOf(tOfDay(d))],
     check(tid) { const t = town(tid); return t && (t.debt >= 1 || t.T < 3 * D.WORLD.UPKEEP[t.Gnom]) ? 0.3 : 0; },
     start(e) { (X().x.levyYear = X().x.levyYear || {})[e.town + ':' + TM.yearOf(S().t)] = true; },
@@ -118,7 +121,7 @@
   };
   // ---- T5 鬥毆 ----
   DEF.ev_brawl = {
-    src: 'town', name: '鬥毆', where: { huiyao: 'hy_inn', duyin: 'dy_inn' }, days: 1, from: 17 * 60,
+    tier: 's', src: 'town', name: '鬥毆', where: { huiyao: 'hy_inn', duyin: 'dy_inn' }, days: 1, from: 17 * 60,
     check(tid) { const t = town(tid); return t && t.O < 65 ? clamp(0.04 * (1 + (60 - t.O) / 20), 0, 0.10) : 0; },
     text: '酒過三巡，兩桌人掀了桌子，眼看要動刀。',
     usable: () => { const m = TM.minOfDay(S().t); return m >= 17 * 60 || m < 5 * 60; }, // 17:00 起到隔日 05:00
@@ -133,7 +136,7 @@
   };
   // ---- W1 颶風前搶修（天象：沒有連日天象時不觸發） ----
   DEF.wx_typhoon_prep = {
-    src: 'wx', name: '颶風前搶修', where: { huiyao: 'hy_board', duyin: 'dy_board' },
+    tier: 's', src: 'wx', name: '颶風前搶修', where: { huiyao: 'hy_board', duyin: 'dy_board' },
     text: '烏雲壓得很低。委託板上貼了急單：找人加固屋頂和柵欄。',
     opts: (e) => [['fix', '加固', '粗鐵 ×2・3 小時・15 兩', K.countItem('ore_fe') < 2 || !!e.d.fixed]],
     choose(e, k) {
@@ -145,7 +148,7 @@
   };
   // ---- W2 寒流後凍傷 ----
   DEF.wx_frostbite = {
-    src: 'wx', name: '寒流後凍傷', where: { poxiao: 'px_medic' }, days: 3,
+    tier: 'm', src: 'wx', name: '寒流後凍傷', where: { poxiao: 'px_medic' }, days: 3,
     text: '傷兵帳裡擠滿凍傷的人，渡陰關外的難民棚更糟。',
     opts: () => [['soup', '送驅寒湯 ×3', '輕善', K.countItem('soup_qh') < 3], ['coin', '捐 15 兩熱湯', '輕善', S().silver < 15]],
     choose(e, k) {
@@ -158,7 +161,7 @@
   };
   // ---- W3 紅霧潮戒嚴 ----
   DEF.wx_redfog_lockdown = {
-    src: 'wx', name: '紅霧潮戒嚴', where: { duyin: 'dy_tower', poxiao: 'px_drill' },
+    tier: 'm', src: 'wx', name: '紅霧潮戒嚴', where: { duyin: 'dy_tower', poxiao: 'px_drill' },
     text: '紅霧壓到關外。獸徑那一帶封了，破曉營在找人守夜。',
     opts: (e) => [['guard', '協防', '守夜 4 小時・破曉聲望 +2・12 兩', e.d.guard === today()]],
     choose(e) {
@@ -169,11 +172,11 @@
   };
   // ---- W4 颶風後斷路（斷的那條邊沿用 SPEC-WX 3.1 的 blockedEdge；這裡接清路的報酬與廢墟、倒木） ----
   DEF.wx_road_block = {
-    src: 'wx', name: '颶風後斷路', where: {}, text: '颶風過後一條野徑被倒木堵死了。', opts: () => [], choose: () => null, expire: () => 'done',
+    tier: 's', src: 'wx', name: '颶風後斷路', where: {}, text: '颶風過後一條野徑被倒木堵死了。', opts: () => [], choose: () => null, expire: () => 'done',
   };
   // ---- F1 窯稅之爭 ----
   DEF.fac_kiln_tax = {
-    src: 'fac', name: '窯稅之爭', where: { huiyao: 'hy_board' }, days: 5,
+    tier: 'm', src: 'fac', name: '窯稅之爭', where: { huiyao: 'hy_board' }, days: 5,
     check(tid, d) { if (tid !== 'huiyao' || TM.dayOfSeason(tOfDay(d)) !== 1) return 0; return openEv('ev_levy', 'huiyao') ? 0.6 : 0.4; },
     text: '鎮衙說窯幫私開礦坑、瞞了稅；窯幫說鎮衙收得比礦出得還多。兩邊在鎮衙門口吵起來了。',
     opts: () => [['audit', '幫鎮衙查私礦', '赤石廢礦 2 小時・窯幫翻臉'], ['hide', '替窯幫瞞報', '輕惡・可能被查到'], ['mediate', '調停', '說服檢定']],
@@ -189,7 +192,7 @@
   };
   // ---- F2 斷路幫與巡邏衝突 ----
   DEF.fac_patrol_clash = {
-    src: 'fac', name: '斷路幫與巡邏衝突', where: { huiyao: 'hy_board' }, days: 2,
+    tier: 'm', src: 'fac', name: '斷路幫與巡邏衝突', where: { huiyao: 'hy_board' }, days: 2,
     check(tid) {
       if (tid !== 'huiyao') return 0; const t = town('huiyao'), R = S().world.region;
       if ((t.Geff > t.Gnom || t.Lpat >= 1) && R.crew >= 3) return 0.15;
@@ -216,7 +219,7 @@
   }
   // ---- F3 獸潮前軍械急單 ----
   DEF.fac_arms_rush = {
-    src: 'fac', name: '獸潮前軍械急單', where: { huiyao: 'hy_smith', duyin: 'dy_smith' }, days: 2,
+    tier: 's', src: 'fac', name: '獸潮前軍械急單', where: { huiyao: 'hy_smith', duyin: 'dy_smith' }, days: 2,
     check(tid, d) { const W = S().world; return !W.tide && W.next - 2 === d ? 0.5 : 0; },
     text: '山裡的獸群躁動不安。鐵鋪接了破曉的急單，兵器和粗鐵都高價收。',
     opts: () => [['iron', '交粗鐵 ×6', '收購價 ×1.4', K.countItem('ore_fe') < 6], ['arms', '交兵器 ×2', '行囊裡的兩件兵器・收購價 ×1.4', armsInPack().length < 2]],
@@ -232,7 +235,7 @@
   function armsInPack() { const out = []; S().pack.forEach((it, i) => { if (it && it.k === 'eq' && K.eqBase(it.eq).slot === 'main') out.push(i); }); return out; }
   // ---- F4 合獸門搶獵場（掛在獸巢） ----
   DEF.fac_beast_claim = {
-    src: 'fac', name: '合獸門搶獵場', where: {}, days: 3, site: true,
+    tier: 's', src: 'fac', name: '合獸門搶獵場', where: {}, days: 3, site: true,
     check(tid, d) {
       if (tid !== 'site') return 0;
       return DYN.sites().some((s) => s.kind === 'den' && s.state === 'active' && !s.source && (s.block === 'sj' || s.block === 'yj') && (TM.seasonOf(tOfDay(d)) === 2 || d - s.born >= 3)) ? 0.2 : 0;
@@ -246,7 +249,7 @@
   };
   // ---- F5 拜裂教擾祭 ----
   DEF.fac_rite_disrupt = {
-    src: 'fac', name: '拜裂教擾祭', where: { huiyao: 'hy_shrine' },
+    tier: 'm', src: 'fac', name: '拜裂教擾祭', where: { huiyao: 'hy_shrine' },
     check(tid, d) {
       if (tid !== 'huiyao') return 0; const F = DYN.festState(d); if (!F.on || F.cancel) return 0;
       let p = 0.15; if (DYN.sites().some((s) => s.kind === 'relic' && DYN.live(s) && (s.block === 'sj' || s.block === 'fz'))) p += 0.15; if (F.season === 2) p += 0.1; return p;
@@ -279,7 +282,7 @@
   function startEv(key, tid, d, extra) {
     const Dd = DEF[key], x = X(), e = Object.assign({ id: 'e' + (++x.seq), key, src: Dd.src, town: tid, place: tid, bld: (Dd.where || {})[tid] || null, born: d, until: d + (Dd.days || 1) - 1, state: 'open', d: {} }, extra || {});
     if (Dd.start) Dd.start(e);
-    x.ev.push(e); x.evCd[key + '@' + tid] = d + C.cd; // 冷卻記在觸發的地點（F4 是「獸巢」這個地點）
+    x.ev.push(e); x.evCd[key + '@' + tid] = d + (Dd.tier === 'm' ? C.mCd : C.cd); // 冷卻記在觸發的地點（F4 是「獸巢」這個地點）
     evStart(key, e.town);
     if (DYN.inTownNow() && S().loc === e.town && Dd.text) K.log('【' + Dd.name + '】' + Dd.text);
     return e;
@@ -291,10 +294,11 @@
   }
   function busy() { return evList().filter((e) => e.state === 'open' && (e.src === 'town' || e.src === 'fac')); }
   function cdOk(key, tid, d) { return (X().evCd[key + '@' + tid] || 0) <= d; }
-  function canTown(key, tid, d) {
+  function canTown(key, tid, d, mDone) {
     const Dd = DEF[key], b = (Dd.where || {})[tid]; if (!b && Dd.src === 'town') return false;
     if (!cdOk(key, tid, d) || openEv(key, tid)) return false;
     const B = busy(); if (B.length >= C.totalMax) return false;
+    if (Dd.tier === 'm') { const M = B.filter((e) => DEF[e.key].tier === 'm'); if (mDone || M.length >= C.mMax || M.some((e) => e.town === tid) || bigIn(tid)) return false; }
     if (Dd.src === 'town') { if (B.filter((e) => e.src === 'town' && e.town === tid).length >= C.perTown) return false; if (B.some((e) => e.bld === b)) return false; }
     if (Dd.src === 'fac') { if (B.some((e) => e.src === 'fac') || d - X().lastFac < C.facGap) return false; }
     return true;
@@ -304,19 +308,23 @@
     // ① 到期：無人介入的結局
     evList().slice().forEach((e) => { if (e.state === 'open' && e.until < d) endEv(e, (DEF[e.key].expire ? DEF[e.key].expire(e) : null) || 'expire'); });
     // ② 城內：每鎮每日最多 1 件；強制（p = 1）的先，其餘合計封頂 0.30，擲一次再依累加區間選
+    let mDone = false; // 中事件：灰窯原每日 ≤ 1 件
+    const go = (k, tid) => { startEv(k, tid, d); if (DEF[k].tier === 'm') mDone = true; };
     TOWNS.forEach((tid) => {
       const keys = Object.keys(DEF).filter((k) => DEF[k].src === 'town');
-      const f = keys.find((k) => DEF[k].forced && DEF[k].forced(tid, d) && canTown(k, tid, d));
-      if (f) { startEv(f, tid, d); return; }
-      const cand = keys.map((k) => [k, DEF[k].check && canTown(k, tid, d) ? DEF[k].check(tid, d) : 0]).filter((x) => x[1] > 0);
+      const f = keys.find((k) => DEF[k].forced && DEF[k].forced(tid, d) && canTown(k, tid, d, mDone));
+      if (f) { go(f, tid); return; }
+      const cand = keys.map((k) => [k, DEF[k].check && canTown(k, tid, d, mDone) ? DEF[k].check(tid, d) * (DEF[k].tier === 's' && bigIn(tid) ? C.bigSmall : 1) : 0]).filter((x) => x[1] > 0);
+      const mSum = cand.reduce((a, x) => a + (DEF[x[0]].tier === 'm' ? x[1] : 0), 0);
+      if (mSum > C.mDayCap) cand.forEach((x) => { if (DEF[x[0]].tier === 'm') x[1] *= C.mDayCap / mSum; });
       let sum = cand.reduce((a, x) => a + x[1], 0); if (!sum) return;
       const sc = sum > C.townDayCap ? C.townDayCap / sum : 1; sum = Math.min(sum, C.townDayCap);
       const u = K.wrnd('ev-pick-' + tid, d, 0); if (u >= sum) return;
-      let acc = 0; for (const [k, p] of cand) { acc += p * sc; if (u < acc) { startEv(k, tid, d); return; } }
+      let acc = 0; for (const [k, p] of cand) { acc += p * sc; if (u < acc) { go(k, tid); return; } }
     });
     // ③ 勢力：灰窯原同時 1 件、結束後 3 日內不生
     const fk = Object.keys(DEF).filter((k) => DEF[k].src === 'fac');
-    const fc = []; fk.forEach((k) => { ['huiyao', 'site'].forEach((tid) => { const p = DEF[k].check(tid, d); if (p > 0 && canTown(k, tid, d)) fc.push([k, tid, p]); }); });
+    const fc = []; fk.forEach((k) => { ['huiyao', 'site'].forEach((tid) => { const p = DEF[k].check(tid, d) * (DEF[k].tier === 's' && bigIn(tid) ? C.bigSmall : 1); if (p > 0 && canTown(k, tid, d, mDone)) fc.push([k, tid, p]); }); });
     if (fc.length) {
       const sum = Math.min(1, fc.reduce((a, x) => a + x[2], 0)), sc = sum / fc.reduce((a, x) => a + x[2], 0), u = K.wrnd('ev-fac', d, 0);
       if (u < sum) { let acc = 0; for (const [k, tid, p] of fc) { acc += p * sc; if (u < acc) { startEv(k, tid, d); break; } } }

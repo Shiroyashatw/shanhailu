@@ -243,7 +243,7 @@
       const have = C6.foods.reduce((a, k) => a + K.countItem(k), 0);
       out.push({ k: 'stock', label: STR.cal.cal_winter_stock.sell[0], note: used >= C6.perDay ? STR.cal.cal_winter_stock.full : have ? STR.cal.cal_winter_stock.sell[1] + '（已交 ' + used + '）' : STR.cal.cal_winter_stock.none, off: used >= C6.perDay || !have, run: () => {
         let n = 0, sv = 0; const P = K.priceTable();
-        for (const k of C6.foods) { while (used + n < C6.perDay && K.countItem(k) > 0) { K.removeItem(k, 1); n++; sv += Math.floor((P[k] || 1) * C6.mult); } }
+        for (const k of C6.foods) { while (used + n < C6.perDay && K.countItem(k) > 0) { K.removeItem(k, 1); n++; sv += Math.floor((P[k] || 1) * C6.mult * (window.SHL_SEASON ? window.SHL_SEASON.priceMult(k, st.loc, st.t) : 1)); } } // DEV-SEASON：交糧價乘季節倍率（秋 26–30 日糧 1.05）
         ss.day[key] = used + n; ss.got[st.loc] = (ss.got[st.loc] || 0) + n; st.silver += sv;
         return tx(STR.cal.cal_winter_stock.sold, { n, silver: sv });
       } });

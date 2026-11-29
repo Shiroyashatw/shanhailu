@@ -128,7 +128,7 @@ async function fresh(page, base) {
   await fresh(page, base);
 
   // ================= 驗收 1：沒入會時，遊戲行為與現況完全相同 =================
-  const a1 = await ev(page, `
+  const a1 = await ev(page, `window.SHL._debug.season(false); /* DEV-SEASON：本條驗的是不分季的價，季節市價關掉（SPEC-SEASON 第 9 節的測試開關） */ 
     const r0 = { ident: S.ident, jobs: S.jobs };
     // 挖礦、賣礦、過一天：不寫任何新欄位
     roomy(); wild('chishi'); G.gather('ore', 'm1'); adv(20); S.prof.kuang = { lv: 0, xp: 0 };

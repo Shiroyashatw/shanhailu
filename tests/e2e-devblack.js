@@ -265,7 +265,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
     return o;`);
   check('[11-12] 蒙汗藥：偷竊檢定 +0.35；遇到行商下藥免戰、直接拿貨（用掉一份）', b12.drug && b12.p === 0.35 && b12.opt && !b12.combat && /昏睡|打呼/.test(b12.res) && b12.goods >= 1 && b12.left === 1, b12);
 
-  const b13 = await ev(page, `reset(); noon(); const o = {}; K.addItem(BK.drug('r_mh', 1)); const i = idx((x) => x.m && x.m.rid === 'r_mh'), it = S.pack[i];
+  const b13 = await ev(page, `window.SHL._debug.season(false); /* DEV-SEASON：本條驗的是不分季的價，季節市價關掉（SPEC-SEASON 第 9 節的測試開關） */ reset(); noon(); const o = {}; K.addItem(BK.drug('r_mh', 1)); const i = idx((x) => x.m && x.m.rid === 'r_mh'), it = S.pack[i];
     inB('huiyao', 'hy_apoth'); o.apoth = G.sellPrice(it); G.sell(i); o.msg = lastLog(); o.still = !!S.pack[i];
     inB('duyin', 'dy_market'); o.star = G.sellPrice(it);
     night(); guishi(); o.guishi = G.sellPrice(it); const p = it.m.val * D.RARITY[G.gradeOf(it)].mult; o.want = Math.max(1, Math.floor(p * 1.15 * 1.5));

@@ -83,7 +83,7 @@ window.SHL_SITES = (function () {
     // WILDS（同野外欄位；採集點依序放進採集格）
     D.WILDS[id] = {
       risk: s.risk || riskOf(I.anchor), wood: s.wood || '中', water: s.water || false, scene: p.hint,
-      points: pts.map((q, i) => { const E = q[0] === 'track' ? D.ENEMIES[q[1]] : null; const g = GSLOT[i % GSLOT.length]; return { id: 's' + (i + 1), kind: q[0], [E ? 'enemy' : 'item']: q[1], max: q[2], every: q[3] || 0, x: g[0], y: g[1], label: E ? E.name.slice(-1) + '跡' : D.ITEMS[q[1]].name }; }),
+      points: pts.map((q, i) => { const E = q[0] === 'track' ? D.ENEMIES[q[1]] : null; const g = GSLOT[i % GSLOT.length]; return { id: 's' + (i + 1), kind: q[0], [E ? 'enemy' : 'item']: q[1], max: q[2], every: q[3] || 0, s: q[4] && q[4].s, x: g[0], y: g[1], label: E ? E.name.slice(-1) + '跡' : D.ITEMS[q[1]].name }; }),
       fire: FIRE, ambush: s.ambush || null, shelter: s.shelter || null, exposed: !!s.exposed, site: pt,
     };
     // 建築（每個 svc 一棟，place＝這個地點；NPC 只有名字，沒有頭像就顯示名字第一個字）

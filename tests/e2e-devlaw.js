@@ -93,7 +93,7 @@ async function shot(page, name) {
 
 // 在頁面裡跑一段程式；提供 G、L（SHL_LAW）、D、S、K、TM 與 reset()／stub(值或函式)／unstub()
 const PRE = 'const G = window.SHL, L = window.SHL_LAW, D = window.SHL_DATA, K = G._k, TM = G.Time; let S = G.state;'
-  + 'const reset = () => { S = G.state; S.karma = null; S.wanted = {}; S.hostility = {}; S.case = null; S.front = null; S.hunt = { on: false }; S.law = null; S.black = undefined; S.renlu = undefined; L.ensure(S); };'
+  + 'const reset = () => { S = G.state; S.karma = null; S.wanted = {}; S.hostility = {}; S.case = null; S.front = null; S.hunt = { on: false }; S.law = null; S.black = undefined; S.renlu = undefined; S.favor = undefined; L.ensure(S); };' // DEV-FAVOR：地方好感也是「別人怎麼看你」，一起清（被看見的惡事會讓灰窯冷淡、店價另加）
   + 'window.__rnd0 = window.__rnd0 || K.rnd; const stub = (v) => { K.rnd = typeof v === "function" ? v : () => v; }; const unstub = () => { K.rnd = window.__rnd0; };'
   + 'const at = (wd, hh) => 300 + wd * 1440 + (hh === undefined ? 60 : hh * 60 - 300);';
 const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
@@ -179,7 +179,7 @@ async function fresh(page, base) {
   check('[驗收 6] 窯神廟銷過：30 兩＋3；每季最多 2 次', a6.k1 === -17 && a6.silver1 === 170 && a6.k3 === -14 && /兩次/.test(a6.last), a6);
 
   // 驗收 7：價格與服務
-  const a7 = await ev(page, `const r = {};
+  const a7 = await ev(page, `window.SHL._debug.season(false); /* DEV-SEASON：本條驗的是不分季的價，季節市價關掉（SPEC-SEASON 第 9 節的測試開關） */ const r = {};
     reset(); S.world.tide = null; S.karma.k = -50; S.karma.tier = 'bad'; S.loc = 'huiyao'; G.enterHere();
     r.bad = { apoth: L.priceMult(D.BUILDINGS.hy_apoth), inn: L.priceMult(D.BUILDINGS.hy_inn), star: L.priceMult(D.BUILDINGS.hy_market) };
     G.setTab('hy_apoth'); const row = G.shopRows().find((x) => x.it.k === 'pot_hp'); r.potBad = G.buyPrice(row); r.innRest = G.innCost().rest;

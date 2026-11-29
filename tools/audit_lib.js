@@ -13,16 +13,18 @@ const JS = path.join(__dirname, '../js');
 // FIX-SURV：DEV-SICK 之後 index.html 多了 sick_data、sick、route_heal、peddler，預設清單補上（不補的話抽查量不到生病與流浪商人，數字偏樂觀）。
 // 環境變數 AUDIT_FULL=1 時改成照 index.html 全部載入（含 dyn*、route_heal）。只改載入清單，不動策略與統計。
 // DEV-NODE：地點模板（sites_data.js、sites.js）照 index.html 排在 sick_data.js 之後；環境變數 AUDIT_NOSITES=1 時不載（＝沒有第一批新地點，SPEC-NODE 第 8 節第 1 項的對照組）。
+// DEV-SEASON：季節表（season_data.js、season.js）排在 game.js 之前；環境變數 AUDIT_SEASON=0 時表回到只有既有三條規則（_debug.season(false) 同一個開關）
 // DEV-BLACK：黑市的資料（black_data.js）排在 sites_data.js 與 sites.js 之間、規則（black.js）排在最後；環境變數 AUDIT_NOBLACK=1 時不載（對照組）
 const SITES = process.env.AUDIT_NOSITES ? [] : ['sites_data.js', 'sites_hunt.js'].concat(process.env.AUDIT_NOBLACK ? [] : ['black_data.js', 'grave_data.js'], ['sites.js']); // DEV-HUNT：sites_hunt.js（獵棚、皮匠鋪別名）
 const BLACK = process.env.AUDIT_NOBLACK || process.env.AUDIT_NOSITES ? [] : ['black.js', 'grave.js']; // DEV-GRAVE：盜墓（grave_data.js、grave.js）跟著黑市一起載
 const FILES = process.env.AUDIT_FULL
-  ? ['data.js', 'law_data.js', 'route_data.js', 'dyn_data.js', 'world_data.js', 'dyn_slots.js', 'world.js', 'lore.js', 'time.js', 'craft_data.js', 'craft_cook.js', 'craft_forge.js', 'craft_leather.js', 'craft.js', 'sick_data.js', ...SITES, 'game.js', 'law.js', 'sick.js', 'route.js', 'route_kiln.js', 'route_heal.js', 'route_forge.js', 'route_hunt.js', 'route_leather.js', 'dyn.js', 'dyn_events.js', 'dyn_town.js', ...BLACK, 'peddler.js']
-  : ['data.js', 'law_data.js', 'route_data.js', 'world_data.js', 'world.js', 'lore.js', 'time.js', 'craft_data.js', 'craft_cook.js', 'craft_forge.js', 'craft_leather.js', 'craft.js', 'sick_data.js', ...SITES, 'game.js', 'law.js', 'sick.js', 'route.js', 'route_kiln.js', 'route_heal.js', 'route_forge.js', 'route_hunt.js', 'route_leather.js', ...BLACK, 'peddler.js'];
+  ? ['data.js', 'law_data.js', 'route_data.js', 'dyn_data.js', 'evt_data.js', 'world_data.js', 'dyn_slots.js', 'world.js', 'lore.js', 'time.js', 'craft_data.js', 'craft_cook.js', 'craft_forge.js', 'craft_leather.js', 'craft.js', 'sick_data.js', ...SITES, 'season_data.js', 'season.js', 'game.js', 'law.js', 'sick.js', 'route.js', 'route_kiln.js', 'route_heal.js', 'route_forge.js', 'route_hunt.js', 'route_leather.js', 'dyn.js', 'dyn_events.js', 'dyn_town.js', 'evt.js', ...BLACK, 'peddler.js']
+  : ['data.js', 'law_data.js', 'route_data.js', 'world_data.js', 'world.js', 'lore.js', 'time.js', 'craft_data.js', 'craft_cook.js', 'craft_forge.js', 'craft_leather.js', 'craft.js', 'sick_data.js', ...SITES, 'season_data.js', 'season.js', 'game.js', 'law.js', 'sick.js', 'route.js', 'route_kiln.js', 'route_heal.js', 'route_forge.js', 'route_hunt.js', 'route_leather.js', ...BLACK, 'peddler.js'];
 function load() {
   global.window = {};
   global.location = { search: '' };
   FILES.forEach((f) => { const p = path.join(JS, f); delete require.cache[require.resolve(p)]; require(p); });
+  if (process.env.AUDIT_SEASON === '0') global.window.SHL_SEASON.set(false); // DEV-SEASON：對照組＝只有既有三條季節規則（SPEC-SEASON 12 第 1 項）
   return global.window;
 }
 // 開一局：平民、指定種子

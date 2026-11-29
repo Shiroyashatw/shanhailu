@@ -153,7 +153,7 @@ const MISS = '{ grade: 0, up: 0.99, ruin: 0.99, blast: 0.99, all: 0.5 }'; // 稀
   check('[入會] 確認框寫出要交的料與幫工；過了成為爐丁：料交掉、當場幫工 4 小時（疲累照挖礦）、幫工時數記 4', /粗鐵 ×4、赤銅 ×2/.test(j1a) && j1.rank === 0 && j1.dt === 240 && j1.fe === 0 && j1.cu === 0 && j1.work === 4 && Math.abs(j1.fat - j1.want) <= 1, { j1a, j1 });
 
   // ================= 爐丁：折扣、還不能用爐、差事 =================
-  const r0 = await ev(page, `town('huiyao', 'hy_smith'); const hy = G.shopRows().map((x) => G.buyPrice(x)).join(); const st = CR.station('duan'); town('duyin', 'dy_smith'); const dy = G.shopRows().slice(0, 3).map((x) => G.buyPrice(x)).join(); town('poxiao', 'px_quarter'); const px = G.shopRows().map((x) => G.buyPrice(x) === x.price).every(Boolean);
+  const r0 = await ev(page, `window.SHL._debug.season(false); /* DEV-SEASON：本條驗的是不分季的價，季節市價關掉（SPEC-SEASON 第 9 節的測試開關） */ town('huiyao', 'hy_smith'); const hy = G.shopRows().map((x) => G.buyPrice(x)).join(); const st = CR.station('duan'); town('duyin', 'dy_smith'); const dy = G.shopRows().slice(0, 3).map((x) => G.buyPrice(x)).join(); town('poxiao', 'px_quarter'); const px = G.shopRows().map((x) => G.buyPrice(x) === x.price).every(Boolean);
     town('huiyao', 'hy_smith'); return { hy, dy, px, ok: st.ok, why: st.why };`);
   check('[爐丁] 鐵鋪、軍械坊買價九折（石記 30→27、34→31…；軍械坊 48→43…）；破曉營軍需帳不打折', r0.hy === '27,31,36,16,31,18' && r0.dy === '43,38,29' && r0.px, r0);
   check('[爐丁] 還不能用爐：「要洪爐會匠徒以上才能用爐」', !r0.ok && r0.why === '要洪爐會匠徒以上才能用爐', r0);

@@ -3,6 +3,7 @@
  * 用法：node tools/audit_node.js
  *   2 採集收入：每日上限（藥草＋礦，兩鎮平均行情）；一日行程（≤16 小時、從灰窯鎮來回、90 日逐日挑最好的行程）的每小時收入，有無新地點對比（門檻 +20%）。
  *     （tools/craft2_enum.js 的 M-2 每小時是「挖一塊礦 2 小時」的單價算法，不看採集點數量，有無新地點數字相同，所以另算行程。）
+ *   2b（DEV-SEASON-1，SPEC-SEASON 第 12 節第 3 項）：同一個一日行程四季各算 30 日，上限用季節表（yieldAdd）、行情乘季節市價；門檻 最好的一季 ≤ 現在 ×1.2、冬天 ≥ 現在 ×0.7。
  *   3 過路費：灰窯鎮↔破曉營往返多花幾兩，佔同時段差事／委託收入的比例。
  *   4 末端點時數：每個末端點的時數，跟同分區既有邊的「時數÷距離」比。
  * 載入照 tools/audit_lib.js；不開瀏覽器、不改存檔。
@@ -17,14 +18,16 @@ S.t = 3 * 1440 + 480; G._debug.forceWeather('clear'); G._debug.calmWx(true);
 // ---------- 2 ----------
 const hrs = {}; const H = (a, b) => { const k = a + '>' + b; if (hrs[k] === undefined) { S.loc = a; hrs[k] = G.walkHours(G.route(a, b)); } return hrs[k]; };
 // 一個地點某天能採的：一次採藥 1–2 份（期望 1.5）、1 小時；挖礦 1 份、2 小時；every＝隔幾日才補
-function nodeDay(id, d) { let v = 0, h = 0; D.WILDS[id].points.forEach((p) => { if (p.kind === 'track' || (p.every && d % p.every)) return; v += p.max * (p.kind === 'herb' ? 1.5 : 1) * val(p.item); h += p.max * (p.kind === 'herb' ? 1 : 2); }); return h ? { id, v, h } : null; }
+// DEV-SEASON：給了 t 就照那天的季節：上限＝季節表的 capOf、行情乘季節市價（灰窯鎮那天的倍率）
+const SE = window.SHL_SEASON;
+function nodeDay(id, d, t) { let v = 0, h = 0; D.WILDS[id].points.forEach((p) => { if (p.kind === 'track' || (p.every && d % p.every)) return; const mx = t === undefined ? p.max : Math.max(0, SE.capOf(p, id, t)), pm = t === undefined ? 1 : SE.priceMult(p.item, 'huiyao', t); v += mx * (p.kind === 'herb' ? 1.5 : 1) * val(p.item) * pm; h += mx * (p.kind === 'herb' ? 1 : 2); }); return h ? { id, v, h } : null; }
 function tourTime(list) { let cur = 'huiyao', left = list.slice(), t = 0; while (left.length) { left.sort((x, y) => H(cur, x.id) - H(cur, y.id)); const n = left.shift(); t += H(cur, n.id) + n.h; cur = n.id; } return t + H(cur, 'huiyao'); }
 function bestTour(pool) { // 貪心加點：每次挑讓「每小時」最高的那個，總工時 ≤ 16
   let pick = [], rate = 0;
   for (;;) { let bR = rate, bN = null; pool.forEach((r) => { if (pick.includes(r)) return; const L = pick.concat([r]), t = tourTime(L); if (t > 16) return; const v = L.reduce((s, x) => s + x.v, 0); if (v / t > bR) { bR = v / t; bN = r; } }); if (!bN) break; pick.push(bN); rate = bR; }
   const t = tourTime(pick); return { v: rate * t, t, names: pick.map((r) => D.NODES[r.id].name).join('、') };
 }
-function cycle(ids, days) { let V = 0, T = 0; const seen = {}; for (let d = 0; d < days; d++) { const b = bestTour(ids.map((id) => nodeDay(id, d)).filter(Boolean)); V += b.v; T += b.t; seen[b.names] = (seen[b.names] || 0) + 1; } return { rate: V / T, seen }; }
+function cycle(ids, days, s) { let V = 0, T = 0; const seen = {}; for (let d = 0; d < days; d++) { const b = bestTour(ids.map((id) => nodeDay(id, d, s === undefined ? undefined : (s * 30 + (d % 30)) * 1440 + 600)).filter(Boolean)); V += b.v; T += b.t; seen[b.names] = (seen[b.names] || 0) + 1; } return { rate: V / T, seen }; }
 const all = Object.keys(D.WILDS), base = all.filter((id) => !D.WILDS[id].site), sites = all.filter((id) => D.WILDS[id].site);
 const cap = (ids) => ids.reduce((s, id) => s + D.WILDS[id].points.reduce((a, p) => a + (p.kind === 'track' ? 0 : (p.every ? p.max / p.every : p.max) * (p.kind === 'herb' ? 1.5 : 1) * val(p.item)), 0), 0);
 console.log('## 2 採集收入\n');
@@ -33,6 +36,10 @@ console.log('每日上限（藥草＋礦，兩鎮平均行情，平均每日）�
 const cb = cycle(base, 90), ca = cycle(all, 90);
 console.log('一日行程每小時（≤16 小時、灰窯鎮來回、90 日）：原本 ' + f2(cb.rate) + ' 兩，含新地點 ' + f2(ca.rate) + ' 兩 → ' + (ca.rate / cb.rate * 100 - 100).toFixed(1) + '%（門檻 +20%）');
 console.log('  含新地點時選到的行程（日數）：' + Object.entries(ca.seen).map(([k, n]) => k + ' ' + n).join('；'));
+console.log('\n## 2b 四季採集收入（DEV-SEASON-1；季節表的上限＋季節市價，每季 30 日；「現在」＝上一行不分季的 ' + f2(ca.rate) + ' 兩）\n');
+console.log('| 季 | 每小時 | ÷現在 | 門檻 | 最常選的行程 |'); console.log('| --- | --- | --- | --- | --- |');
+['春', '夏', '秋', '冬'].forEach((nm, s) => { const c = cycle(all, 30, s), top = Object.entries(c.seen).sort((a, b) => b[1] - a[1])[0]; console.log('| ' + nm + ' | ' + f2(c.rate) + ' | ' + f2(c.rate / ca.rate) + ' | ' + (s === 3 ? '≥ 0.7' : '≤ 1.2') + ' | ' + top[0] + '（' + top[1] + ' 日） |'); });
+{ const off = SE.set(false); const r = ['春', '夏', '秋', '冬'].map((nm, s) => nm + ' ' + f2(cycle(all, 30, s).rate)); SE.set(true); console.log('\n對照：季節表關掉（只有既有三條規則、不乘市價）：' + r.join('、') + '（' + off + '）'); }
 
 // ---------- 3 ----------
 console.log('\n## 3 過路費\n');

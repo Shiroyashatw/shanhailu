@@ -29,7 +29,7 @@
     SEEK: { base: 0.35, zong: 0.006, ling: 0.03, lo: 0.10, hi: 0.90 },
     RUMOR_W: 40, CROW_REP: 14,
     RUMOR_AREA_PAD: 2,         // FIX-DYN：地圖上傳聞範圍的半徑＝近點到最遠空位的距離＋2（Z0 原生單位）
-    SEASON: { den: [1.0, 0.8, 2.0, 0.5], fair: [1.0, 1.0, 1.5, 0.5], relic: [1, 1, 1.5, 1] },
+    // SEASON（獸巢、市集、遺跡的季節倍率）搬到 js/season_data.js 的 D.SEASON.REGION.default.DYN，載入時引用回這裡
     WILD_SEG: 0.22,            // 6.3：前往動態點算一段野徑單段
     ROAD_DYN_P: 0.4,           // 10.2：遇襲中了以後，有合格的路上動態事件時從動態池抽的比例
     FEST_DAY: 15,              // 7.3：十二神祭各季第 15 日（Q2 甲，暫填）
@@ -131,18 +131,18 @@
   // src：town 城內／road 路上／cal 曆法季節／wx 天象／fac 勢力糾葛。where：城內＝既有建築 id（熱區），不新開格。
   const DYN_EVENTS = [
     // ---- 10.4 路上（併入旅途事件抽籤；權重是動態池內的相對權重） ----
-    { id: 'ev_caravan', src: 'road', name: '商隊求援', blocks: ['gd', 'yj'], w: { site: 3, B35: 1 }, reward: { silver: 20, rep: { star: 2 }, escortSilver: 5, escortH: 1 }, foes: { bandit: ['bandit', 'bandit'], beast: ['wolf', 'wolf'] },
+    { id: 'ev_caravan', tier: 's', src: 'road', name: '商隊求援', blocks: ['gd', 'yj'], w: { site: 3, B35: 1 }, reward: { silver: 20, rep: { star: 2 }, escortSilver: 5, escortH: 1 }, foes: { bandit: ['bandit', 'bandit'], beast: ['wolf', 'wolf'] },
       lose: { pulse: { P: -0.5 }, fairMult: 0.5, days: 10, ruinP: 0.3 } },
-    { id: 'ev_escort_raid', src: 'road', name: '鏢車遇劫', roadOnly: true, w: { hot: 2 }, B: 40, foes: ['bandit', 'bandit', 'bandit'], reward: { silver: 25 },
+    { id: 'ev_escort_raid', tier: 's', src: 'road', name: '鏢車遇劫', roadOnly: true, w: { hot: 2 }, B: 40, foes: ['bandit', 'bandit', 'bandit'], reward: { silver: 25 },
       lose: { menAdd: 1, campP: 0.5, ruinP: 0.3 } },
-    { id: 'ev_deserter', src: 'road', name: '逃兵', w: { hot: 2, base: 0.5 }, escortH: 2, escortPay: 10, foes: ['deserter'], joinB: 40, joinP: 0.5 },
-    { id: 'ev_lost_herbalist', src: 'road', name: '迷路的藥農', blocks: ['yj'], w: { base: 1, fog: 2, autumn: 1.5 }, escortH: 1, gift: [['herb_zx', 2], ['leaf_qx', 1]], zong: 25, ignoreP: 0.3, priceMult: 1.2, days: 3 },
-    { id: 'ev_bonepicker', src: 'road', name: '撿骨人遇困', blocks: ['sj'], w: { base: 1 }, foes: { redmist: ['wraith'], other: ['wolf'] } },
+    { id: 'ev_deserter', tier: 's', src: 'road', name: '逃兵', w: { hot: 2, base: 0.5 }, escortH: 2, escortPay: 10, foes: ['deserter'], joinB: 40, joinP: 0.5 },
+    { id: 'ev_lost_herbalist', tier: 's', src: 'road', name: '迷路的藥農', blocks: ['yj'], w: { base: 1, fog: 2, autumn: 1.5 }, escortH: 1, gift: [['herb_zx', 2], ['leaf_qx', 1]], zong: 25, ignoreP: 0.3, priceMult: 1.2, days: 3 },
+    { id: 'ev_bonepicker', tier: 's', src: 'road', name: '撿骨人遇困', blocks: ['sj'], w: { base: 1 }, foes: { redmist: ['wraith'], other: ['wolf'] } },
     // ---- 10.5 曆法與季節（C2–C5 的祭壇日程在 js/dyn.js，這裡只登錄介入與影響） ----
-    { id: 'rit_kiln', src: 'cal', name: '窯神祭', where: { huiyao: 'hy_shrine' }, offerH: 0.5, offerIncense: 1, helpH: 2, P: 1, days: 3, fairMult: 2 },
-    { id: 'fest_12', src: 'cal', name: '十二神祭', where: { huiyao: 'hy_shrine' }, helpH: 2, helpIncense: 2, offerH: 0.5, offerIncense: 1, rep: 2, fairMult: 2 },
-    { id: 'cal_winter_stock', src: 'cal', name: '入冬囤糧', where: { huiyao: 'hy_board', duyin: 'dy_board' }, days: 5, foods: ['meat', 'ration', 'smoked', 'bread', 'yam'], mult: 1.3, perDay: 5, goal: 10, breadMult: 1.2, winterDays: 10, P: 1, theftMult: 1.5 },
-    { id: 'cal_spring_hands', src: 'cal', name: '春耕缺人', where: { huiyao: 'hy_board' }, days: 10, h: 4, silver: 12, gift: [['herb_zx', 2]], need: 2, priceMult: 1.15 },
+    { id: 'rit_kiln', tier: 'm', src: 'cal', name: '窯神祭', where: { huiyao: 'hy_shrine' }, offerH: 0.5, offerIncense: 1, helpH: 2, P: 1, days: 3, fairMult: 2 },
+    { id: 'fest_12', tier: 'm', src: 'cal', name: '十二神祭', where: { huiyao: 'hy_shrine' }, helpH: 2, helpIncense: 2, offerH: 0.5, offerIncense: 1, rep: 2, fairMult: 2 },
+    { id: 'cal_winter_stock', tier: 'm', src: 'cal', name: '入冬囤糧', where: { huiyao: 'hy_board', duyin: 'dy_board' }, days: 5, foods: ['meat', 'ration', 'smoked', 'bread', 'yam'], mult: 1.3, perDay: 5, goal: 10, breadMult: 1.2, winterDays: 10, P: 1, theftMult: 1.5 },
+    { id: 'cal_spring_hands', tier: 's', src: 'cal', name: '春耕缺人', where: { huiyao: 'hy_board' }, days: 10, h: 4, silver: 12, gift: [['herb_zx', 2]], need: 2, priceMult: 1.15 },
   ];
   // 曆法事件字串
   const DYN_EV_STR = {
