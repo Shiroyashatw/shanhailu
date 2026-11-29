@@ -122,6 +122,7 @@ docs/
 | `plan/decisions-producer-1128-1726.md` | 遊戲製作人裁決 17:04／17:26 | 定案（記錄） |
 | `plan/decisions-producer-1128-1727.md` | 遊戲製作人裁決 17:30（mumi 17:27 六項） | 定案（記錄） |
 | `plan/overnight-1129.md` | 11-28 夜間到 11-29 早上的變更說明：已合併的十個包、沒做完的、已知缺口、替製作人先做的決定、等決定的事 | 記錄 |
+| `plan/balance-audit-1129.md` | 新系統數值抽查：平民與兇名的存活率、柴火負擔、最冷組合、颶風、紅霧潮、經濟與套利；每項附模擬數字與建議值 | 記錄（建議值待採用） |
 | `plan/polish-list.md` | 打磨清單底稿；正式位置是 GitHub issue #23 | 待定（底稿） |
 | `plan/handoff-batch1/` | 第一批交辦單（ART-01/02、LOC-01、SPEC-01/02/03/TIME、UI-01/02/FX） | 已結案（歷史交辦，僅供查） |
 
