@@ -132,11 +132,13 @@ DEV-DROP 可以塞進任一波的空檔（它主要改左欄畫面，和其他�
 | 一 | FIX-DYN、FIX-SURV、FIX-MAP | 已在 `main` |
 | 二 | DEV-NODE、DEV-MIL、DEV-FORGE | 已在 `main`（PR #35） |
 | 三 | DEV-HUNT、DEV-NPC、DEV-BLACK | 已在 `main`（PR #36） |
-| 四 | DEV-GRAVE | 在開發分支，尚未進 `main` |
+| 四 | DEV-GRAVE | 已在 `main`（PR #37） |
 
 測試現在是二十四套 e2e。
 
 ### 5.2 規格
+
+四份已寫好的規格共 32 題待定，整理在 `docs/plan/decisions-pending-1129.md`。
 
 | 規格 | 內容 | 狀態 |
 | --- | --- | --- |
@@ -169,7 +171,7 @@ DEV-DROP 可以塞進任一波的空檔（它主要改左欄畫面，和其他�
 | DEV-FAVOR-a 地方好感核心 | `SPEC-FAVOR` 待定題 | |
 | DEV-SEASON-1、-2 | `SPEC-SEASON` 待定題 | 會改動野外存活率，合併前要重驗 |
 | DEV-REGION2-A、-B | `SPEC-REGION2` 待定題；DEV-GRAVE 已合併 | 先改 14 處讓模板認得新分區 |
-| DEV-DROP | 製作人確認 | 拿掉左欄「地面」10 格；拖出行囊即丟棄、不能撿回 |
+| DEV-DROP | — | **製作人決定（2026-11-29）：先保留原樣，不做。** 左欄「地面」10 格維持現狀 |
 | 戰鬥行動條、地城改版 | `SPEC-DUN` 與 `SPEC-ATB` 重啟對照 | |
 
 ### 5.5 留到精修再看
