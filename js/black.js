@@ -173,7 +173,7 @@ window.SHL_BLACK = (function () {
         return 'commit';
       }
       K.log(tx(STR.refuse, { name: NP }), 'bad');
-      if (B.place === 'huiyao' && L && K.rnd() < C.INFORMER) { K.log(STR.informer, 'bad'); L.addW('wang', 'stolen', { orig: mk.c, mark: mk.o }); }
+      if (B.place === 'huiyao' && L && K.rnd() < C.INFORMER * (window.SHL_FAVOR ? window.SHL_FAVOR.informerMult('huiyao') : 1)) { K.log(STR.informer, 'bad'); L.addW('wang', 'stolen', { orig: mk.c, mark: mk.o }); } // DEV-FAVOR 4.4：灰窯的眼線看灰窯好感
       return 'commit';
     }
     if (isDark(it)) { K.log(STR.noDark, 'bad'); return 'emit'; }

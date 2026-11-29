@@ -12,6 +12,7 @@
   const NPX = window.SHL_NPC || null; // DEV-NPC 職位與人事（js/npc.js）：名牌「職位名　全名」、臉、出缺、世間誌
   const SC = window.SHL_SCENES || { has: () => false, buildings: {} };
   const BKX = window.SHL_BLACK || null; // DEV-BLACK 黑市與壞事（js/black.js）：後巷、偷竊、埋伏、鬼市的按鈕與面板
+  const FVX = window.SHL_FAVOR || null; // DEV-FAVOR 地方好感（js/favor.js）：記事「地方」頁、進鎮那一句、委託卡的賞金倍率
   const GVX = window.SHL_GRAVE || null; // DEV-GRAVE 盜墓（js/grave.js）：墳場、渡口、古塚的按鈕
   const STX = window.SHL_SITES || null; // DEV-NODE 地點模板（js/sites.js）：野外畫面的建築列與「看」的按鈕
   // DEV-NODE：沒有手畫 wild_<id> 的新地點用組出來的 site_<id>
@@ -574,7 +575,7 @@
     const boxes = planBoxes(S); const spots = planSpots(S);
     const hurt = G.townHurt(S.loc); const td = G.tideInfo();
     let h = '<div class="plan' + scn(P.plan) + (S.street ? ' mute' : '') + '" data-testid="town">';
-    h += '<div class="pname2">' + N.name + '</div>';
+    h += '<div class="pname2">' + N.name + (FVX && D.FAVOR.PLACES[S.loc] ? '<span style="font-size:12px;letter-spacing:0;margin-left:8px;font-weight:400" data-testid="favor-note" title="' + FVX.noteText(S.loc) + '">當你是' + FVX.callOf(S.loc) + '</span>' : '') + '</div>';
     h += '<button class="btn leave" data-a="toMap" data-testid="btn-leave">離開・地圖</button>';
     if (hurt || td) h += '<div class="cwarn" data-testid="city-warn">' + (hurt ? TX.city.hurt : TX.city.tide) + '</div>';
     else { const ww = townWxWarn(); if (ww) h += '<div class="cwarn wxw" data-testid="city-wxwarn">' + ww + '</div>'; } // DEV-WX
@@ -922,7 +923,7 @@
       h += '<div class="qsheet' + (ready ? ' ready' : '') + '" data-testid="qsheet-' + q.id + '">';
       h += '<div class="qtar"><span class="ql">' + Q.target + '</span><b>' + q.title + '</b></div>';
       h += '<div class="qwhere">' + where + '</div>';
-      h += '<div class="qrow"><span class="ql">' + Q.reward + '</span><b class="gold">' + tx(Q.rewardVal, { reward: G.questReward(q) }) + '</b>' + (q.deposit ? '<span>' + tx(Q.depositVal, q) + '</span>' : '') + '</div>';
+      h += '<div class="qrow"><span class="ql">' + Q.reward + '</span><b class="gold">' + tx(Q.rewardVal, { reward: G.questReward(q) }) + '</b>' + (q.deposit ? '<span>' + tx(Q.depositVal, q) + '</span>' : '') + (FVX && FVX.questMult(q) !== 1 ? '<span data-testid="qfav-' + q.id + '">・' + tx(D.FAVOR_STR.pay, { m: FVX.questMult(q) }) + '</span>' : '') + '</div>';
       h += '<div class="qrow' + (urgent ? ' urgent' : '') + '" data-testid="qdue-' + q.id + '"><span class="ql">' + Q.due + '</span><b>' + due + '</b></div>';
       h += '<div class="qrisk' + (rk.high ? ' high' : rk.level ? '' : ' none') + '" data-testid="qrisk-' + q.id + '"><div><span class="ql">' + Q.risk + '</span><b class="' + (rk.level ? riskCls(rk.level) : '') + '">' + (rk.level ? tx(Q.riskVal, { level: rk.level }) : Q.riskNone) + '</b></div><div class="qfail">' + fail + '</div></div>';
       h += btn + '</div>';
@@ -952,7 +953,7 @@
   function sceneWild(S) {
     const W = D.WILDS[S.loc]; const ns = G.nodeState(S.loc);
     let h = '<div class="wildscene' + scn(wildBg(S.loc) || 'wild_' + S.loc) + '" data-testid="wild">';
-    h += '<div class="stagehead"><span class="pill">' + D.NODES[S.loc].name + '</span><span class="pill' + riskCls(W.risk) + '" data-testid="head-risk">' + tx(TX.siteRisk, { tier: W.risk }) + '</span>' + (G.tideInfo() ? '<span class="pill hot">獸潮</span>' : '') + '</div>';
+    h += '<div class="stagehead"><span class="pill">' + D.NODES[S.loc].name + '</span><span class="pill' + riskCls(W.risk) + '" data-testid="head-risk">' + tx(TX.siteRisk, { tier: W.risk }) + '</span>' + (FVX && D.FAVOR.PLACES[S.loc] ? '<span class="pill" data-testid="favor-note" title="' + FVX.noteText(S.loc) + '">當你是' + FVX.callOf(S.loc) + '</span>' : '') + (G.tideInfo() ? '<span class="pill hot">獸潮</span>' : '') + '</div>';
     h += '<button class="btn" style="position:absolute;right:6px;top:6px;font-weight:700" data-a="toMap" data-testid="btn-leave">離開・地圖</button>';
     // DEV-WX（SPEC-WX 第 4 節）：看天色（不花時間）；颶風過後的斷路在這一端時可以清路
     const XS = D.WX_STR, WS = G.wxStatus();
@@ -1194,7 +1195,7 @@
       h += '<h2>日誌</h2><div class="olog">' + S.log.slice().reverse().map((l) => '<div class="' + l.cls + '">' + G.fmtClock(l.t) + '・第 ' + G.dayOf(l.t) + ' 日　' + esc(l.text) + '</div>').join('') + '</div>';
     } else if (S.overlay === 'journal') {
       const tab = S.journalTab || 'quest'; const day = G.dayOf(S.t); const L = G.LORE();
-      h += '<h2>記事</h2><div class="jtabs">' + [['quest', '委託 ' + G.activeQuests().length], ['rumor', '傳聞 ' + S.rumors.length], ['codex', '見聞錄 ' + S.codex.length + '/' + Object.keys(L.CODEX).length], ['dex', dexTabName()]].concat(G.Craft.skills().filter((k) => k !== 'yao').map((k) => ['dex_' + k, dexTabName(k)])).concat(SKX ? [['sick', SKX.tabName()]] : []).concat(NPX ? [['npc', NPX.tabName()]] : []).map(([k, n]) => '<button class="' + (tab === k ? 'on' : '') + '" data-a="journal" data-v="' + k + '" data-testid="jtab-' + k + '">' + n + '</button>').join('') + '</div><div class="jbody">';
+      h += '<h2>記事</h2><div class="jtabs">' + [['quest', '委託 ' + G.activeQuests().length], ['rumor', '傳聞 ' + S.rumors.length], ['codex', '見聞錄 ' + S.codex.length + '/' + Object.keys(L.CODEX).length], ['dex', dexTabName()]].concat(G.Craft.skills().filter((k) => k !== 'yao').map((k) => ['dex_' + k, dexTabName(k)])).concat(SKX ? [['sick', SKX.tabName()]] : []).concat(NPX ? [['npc', NPX.tabName()]] : []).concat(FVX ? [['favor', FVX.tabName()]] : []).map(([k, n]) => '<button class="' + (tab === k ? 'on' : '') + '" data-a="journal" data-v="' + k + '" data-testid="jtab-' + k + '">' + n + '</button>').join('') + '</div><div class="jbody">';
       if (tab === 'quest') {
         const list = G.activeQuests();
         if (!list.length) h += '<p class="sub">手上沒有委託。到城鎮的委託板接榜，或和街上的人聊聊。</p>';
@@ -1211,6 +1212,8 @@
         h += SKX.journalHtml(S); // DEV-SICK：記事的「病」頁
       } else if (tab === 'npc' && NPX) {
         h += NPX.journalHtml(S); // DEV-NPC：世間誌
+      } else if (tab === 'favor' && FVX) {
+        h += FVX.journalHtml(S); // DEV-FAVOR：記事「地方」頁
       } else {
         D.CODEX_CATS.forEach((cat) => {
           const ids = Object.keys(L.CODEX).filter((k) => L.CODEX[k].cat === cat);

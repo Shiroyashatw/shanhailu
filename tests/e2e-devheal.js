@@ -264,7 +264,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   // 無名藥打折、品級加成（換一天的病患）
   const h4 = await ev(page, `adv(24); daytime(); town('huiyao', 'hy_apoth'); clearPt(); const L = HL.patients('hy_apoth');
     const fi = idx((x) => x.m && !x.m.named), it = S.pack[fi], want = Math.round(it.m.val * 1 * 0.7 * 1.5);
-    const s0 = S.silver, r0 = S.rep.xuanhu; HL.give(L[0].id, fi); const free = { fee: S.silver - s0, rep: Math.round((S.rep.xuanhu - r0) * 100) / 100, want, msg: lastLog(3) };
+    const s0 = S.silver, r0 = S.rep.xuanhu; HL.give(L[0].id, fi); const free = { fee: S.silver - s0, rep: Math.round((S.rep.xuanhu - r0) * 100) / 100, want, msg: lastLog(4) }; // DEV-FAVOR：治好之後多一行「灰窯鎮好感 +1」
     const bi = idx((x) => x.k === 'pot_zx' && x.m && x.m.grade === 'blue'); const s1 = S.silver; HL.give(L[1].id, bi); const blue = { fee: S.silver - s1, want: Math.round(12 * 1.6 * 1.5) };
     return { free, blue };`);
   check('[行醫・無名藥] 自由配的「止血」無名藥主性對也算對症；診金＝無名藥收購價（七成）× 1.5、聲望 ×0.7', h4.free.fee === h4.free.want && h4.free.rep === 0.7 && /無名藥，診金與聲望打七成/.test(h4.free.msg), h4.free);
