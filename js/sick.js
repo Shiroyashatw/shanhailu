@@ -51,7 +51,9 @@ window.SHL_SICK = (function () {
   TM.mod('fatMult', () => { let m = 1; if (K.S) eachFx((f) => { if (f.fatMult) m *= f.fatMult; }); return m; });
   TM.mod('foodMult', () => { let m = 1; if (K.S) eachFx((f) => { if (f.foodMult) m *= f.foodMult; }); return m; });
   TM.mod('coldGainAdd', (c) => { let a = 0; if (K.S && c.exposure === 'outdoor') eachFx((f) => { if (f.coldAdd) a += f.coldAdd; }); return a; });
-  TM.mod('hpDrainAdd', () => { let a = 0; if (K.S) eachFx((f) => { if (f.drain) a += f.drain; }); return a; });
+  // 重症掉血：整數部分走修正器（預覽看得到）；不足 1 點的部分（化膿 0.75）在 time.slice 累積、滿 1 點才扣（見下方）
+  TM.mod('hpDrainAdd', () => { let a = 0; if (K.S) eachFx((f) => { if (f.drain) a += Math.floor(f.drain); }); return a; });
+  function fracDrain() { let a = 0; eachFx((f) => { if (f.drain) a += f.drain - Math.floor(f.drain); }); return a; }
   TM.mod('regenMult', () => { let m = 1; if (K.S) eachFx((f) => { if (f.noRegen) m = 0; }); return m; });
   TM.mod('fatCapAdd', () => { let a = 0; if (K.S) eachFx((f) => { if (f.fatCap) a -= f.fatCap; }); return a; });
   // game.js 直接問的
@@ -124,13 +126,23 @@ window.SHL_SICK = (function () {
   let WALK = false;
   function evNow(t, kind) { const e = TM.wxEventAt(t); return !!(e && e.phase === 'strike' && e.kind === kind); }
   TM.on('time.slice', (e) => {
-    const s = K.S; if (!s || s.dead || OFF) return;
+    const s = K.S; if (!s || s.dead) return;
+    // 重症掉血的小數部分：逐片累積，滿 1 點扣 1（在客棧、營房睡覺時最低留 1，同睡眠保護）
+    const fd = s.sick ? fracDrain() : 0;
+    if (fd > 0) {
+      const x = X(true); x.hpAcc = (x.hpAcc || 0) + fd * (e.t1 - e.t0) / 60;
+      while (x.hpAcc >= 1) { x.hpAcc -= 1; s.hp = x.sleeping === 'bed' ? Math.max(Math.min(s.hp, 1), s.hp - 1) : s.hp - 1; }
+      if (s.hp <= 0) s.stats.cause = D.TIME_STR.cause.sick;
+    }
+    if (OFF) return;
     const dt = (e.t1 - e.t0) / 60, out = e.exposure === 'outdoor' || e.exposure === 'camp';
     // 風寒：寒意在「發冷」以上持續 4 小時（寒流來襲時機率加倍）
     const cw = evNow(e.t0, 'cold') ? C.coldWaveMul : 1;
     if ((s.cold || 0) >= C.coldStage) accAdd('cold', dt, C.coldH, 'fenghan', 'cold', L.fenghan.base * cw); else accReset('cold');
     // 風寒：沒有蓑衣淋雨、淋雪 3 小時（有天然遮蔽或搭了油布棚不算淋）
-    if (out && C.wetWx.includes(e.weather) && !G.rainCoat() && !TM.sheltered(s)) accAdd('wet', dt, C.wetH, 'fenghan', 'wet', L.fenghan.base * cw); else accReset('wet');
+    // （淋雨這條每個天候日最多擲一次、機率 C.wetP，見 sick_data.js 的說明）
+    const wd = TM.wdayOf(e.t0), wetDone = C.wetOncePerDay && s.sick && s.sick.wetDay === wd;
+    if (out && !wetDone && C.wetWx.includes(e.weather) && !G.rainCoat() && !TM.sheltered(s)) { const before = s.sick && s.sick.acc.wet || 0; accAdd('wet', dt, C.wetH, 'fenghan', 'wet', C.wetP * cw); if (before + dt >= C.wetH) X(true).wetDay = wd; } else accReset('wet');
     // 瘴病：在沼地停留超過 6 小時
     if (C.swampLocs.includes(s.loc) && e.exposure !== 'indoor' && e.exposure !== 'town' && !X().sleeping) accAdd('swamp', dt, C.swampH, 'zhang', 'swamp', L.zhang.base); else if (!C.swampLocs.includes(s.loc)) accReset('swamp');
     // 熱症：熱旱期間白天在野外活動超過 6 小時（當天累計）；夏季穿重甲趕路

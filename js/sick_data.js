@@ -38,7 +38,7 @@ window.SHL_SICK_DATA = (function () {
       name: '創口化膿', short: '化膿', g: '膿', base: 0.40, cure: { main: 'shengji', min: '中' },
       fx: [{ fx: { hp: 30 }, tier: '中' }, { fx: { hp: 45 }, tier: '強' }],
       // 重症掉血：規格初值每小時 1；S-3 驗算（tools/sim_sick.js s3）滿血 80 → 上限 60、不回血，1／小時只撐 2.5 日，
-      // 不到「至少 3 日」的目標，調成 0.75（約 3.3 日）
+      // 不到「至少 3 日」的目標，調成 0.75（約 3.3 日）。不足 1 點的部分在 sick.js 逐片累積、滿 1 點才扣（生命以整數存，直接放進修正器會被四捨五入吃掉）
       light: { noRegen: true }, severe: { drain: 0.75, maxHp: -0.25 },
       lightTxt: '生命不會自然回復', severeTxt: '每小時掉 0.75 點生命、生命上限 −25%',
       omen: '傷口發燙，邊上紅了一圈。', cureTxt: '生肌（中以上）：金創藥水、回春丹',
@@ -57,6 +57,9 @@ window.SHL_SICK_DATA = (function () {
   const COND = {
     coldStage: 30, coldH: 4,          // 寒意在「發冷」（30）以上持續 4 小時
     wetH: 3,                          // 沒有蓑衣淋雨、淋雪 3 小時
+    // 淋雨的機率與次數（調整）：規格只寫風寒 30%。S-1 驗算（tools/sim_sick.js s1）住鎮的人一季平均得病 2.4 次（春），九成是淋雨；
+    // 白天在外面 7 小時、下雨天就擲兩次。改成：淋雨這條每個天候日最多擲一次、機率 10%（凍那條照 30%）
+    wetP: 0.10, wetOncePerDay: true,
     wetWx: ['rain', 'downpour', 'snow', 'blizzard'],
     coldWaveMul: 2,                   // 寒流期間（前兆到過後都算？取值：只算來襲）機率加倍
     swampLocs: ['fuzhao'],            // 沼地（腐骨沼）；瘴澤一帶之後加進來

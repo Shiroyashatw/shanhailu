@@ -47,6 +47,8 @@
 - `js/route_data.js`、`js/route.js`、`css/route.css`：身分與階級框架（SPEC-ROUTE；三階、正式身分槽與行會槽、入會、差事、升階、退會、好處、延伸接口）；資料 `D.ROUTES`（窯幫、懸壺社第一層）
 - `js/route_kiln.js`：窯幫的專屬玩法「探脈」與礦脈壽命（SPEC-FAC 3.1b；只用 route.js 的公開接口）
 - `js/route_heal.js`：懸壺社的專屬玩法「行醫」（病患、症狀看藥的主性、診金）、升階教圖譜、藥鋪藥爐煉壞減半、藥師留貨（SPEC-FAC 2.3、2.5；只用 route.js 的公開接口）
+- `js/sick_data.js`、`js/sick.js`、`css/sick.css`：生病與生吃（SPEC-SICK 第 1 節；五種病、抵抗、病程、對症看藥性與強度、看診、生吃；持續影響掛在 `Time.mod`，擲骰一律世界擲骰）
+- `js/peddler.js`：流浪商人（SPEC-SICK 第 2 節；野外每日由種子決定、不存檔）
 - `js/ui.js`：三欄渲染、戰鬥演出、拖拉、縮放
 - `js/ui_world.js`：世界地圖三層的介面（麵包屑、往下鑽、資訊卡）與勢力總覽
 - `tests/e2e.js`：Playwright 自動化互動驗證
@@ -73,6 +75,8 @@ node tools/wx_stats.js 300 2  # 多種子兩年的天況、風級、連日天象
 node tests/e2e-devroute.js --shots  # 身分框架＋窯幫（SPEC-ROUTE 第 7 節、SPEC-FAC 3.1／3.1b；截圖到 docs/evidence/shots-devroute-1129/）
 node tools/sim_route.js             # 行會節奏模擬：入會到核心的天數、差事對委託板的每小時銀兩（R-1、R-2、F-1）；懸壺社訂製＋行醫的節奏與診金（F-6）
 node tests/e2e-devheal.js --shots   # DEV-HEAL 懸壺社做完整（SPEC-FAC 2.1–2.6；截圖到 docs/evidence/shots-devheal-1129/）
+node tests/e2e-devsick.js --shots   # DEV-SICK 生病、生吃與流浪商人（SPEC-SICK 第 4 節 10 條；截圖到 docs/evidence/shots-devsick-1129/）
+node tools/sim_sick.js all 200      # SPEC-SICK 第 5 節 S-1～S-5、兇名 120 天存活、驗收 8 的比例（另有 s1 s2 s3 s4 s5 xiong ac8 子指令）
 ```
 需要 Node 與 `playwright`（Chromium）。
 

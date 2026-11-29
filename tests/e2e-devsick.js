@@ -137,7 +137,8 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
     // 風寒（凍）：寒意 ≥30 在野外 4 小時（春季白天，寒意不升不降）
     trial('fenghanCold', (d) => { at('chakou', d, 9); S.cold = 45; }, () => G._debug.passTime(4, { fat: 0 }), 'fenghan', 0.30);
     // 風寒（淋雨）：沒有蓑衣淋雨 3 小時
-    trial('fenghanWet', (d) => { at('chakou', d, 9); G._debug.forceWeather('rain'); }, () => { G._debug.passTime(3, { fat: 0 }); G._debug.forceWeather('clear'); }, 'fenghan', 0.30);
+    // 淋雨這條每個天候日最多擲一次、機率 10%（sick_data.js COND.wetP；S-1 驗算後調低，見回報）
+    trial('fenghanWet', (d) => { at('chakou', d, 9); G._debug.forceWeather('rain'); }, () => { G._debug.passTime(3, { fat: 0 }); G._debug.forceWeather('clear'); }, 'fenghan', SD.COND.wetP);
     // 風寒：寒流來襲時機率加倍
     trial('fenghanWave', (d) => { at('chakou', d, 9); S.cold = 45; G._debug.forceWxEvent({ kind: 'cold', phase: 'strike', day: 1 }); }, () => { G._debug.passTime(4, { fat: 0 }); G._debug.forceWxEvent(null); }, 'fenghan', 0.60);
     // 腹疾：生吃生肉（35%）
@@ -192,6 +193,8 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
     S.sick = undefined; sick('zhang'); at('chakou', 20, 9); S.fat = 80; S.hp = 60; G._debug.passTime(6, { fat: 36 }); out.zhFat = { fat: S.fat, hp: S.hp };
     // 化膿：不會自然回復
     S.sick = undefined; sick('nong'); S.hp = 30; S.fat = 10; S.food = 80; G._debug.passTime(4, { fat: 0 }); out.ngRegen = S.hp;
+    // 化膿重症：每小時 0.75（不足 1 點的部分累積），4 小時掉 3
+    S.sick = undefined; sick('nong', 'severe'); S.hp = 40; S.fat = 10; S.food = 80; for (let i = 0; i < 4; i++) G._debug.passTime(1, { fat: 0 }); out.ngDrain = 40 - S.hp;
     // 瘴病重症：每日侵蝕 +1（跨過 00:00）
     S.sick = undefined; sick('zhang', 'severe'); S.corrupt = 0; S.food = 80; at('chakou', 20, 22); G._debug.passTime(3, { fat: 0 }); out.zhCorrupt = S.corrupt; S.corrupt = 0;
     // 熱症重症：會昏倒（行動後時間多過 2 小時）
@@ -204,7 +207,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   check('[驗收 2] 風寒輕症：疲累累積 ×1.25、寒意累積 +1／小時；重症再加生命上限 −20%、腳程降一檔（×0.75）', a2.fhL.fat === 1.25 && a2.fhL.cold === 1 && a2.fhS.mh === Math.round(b.mh * 0.8) && near(a2.fhS.pace, b.pace * 0.75, 0.011), { b, L: a2.fhL, S: a2.fhS });
   check('[驗收 2] 腹疾輕症：飽食消耗 ×1.5、吃東西只補七成（乾餅 +20 → +14）；重症每小時掉 1、不能趕路超過 4 小時', a2.fjL.food === 1.5 && a2.eat === 14 && a2.fjS.drain === 1 && a2.travel.hrs > 4 && !a2.travel.moved && /不了/.test(a2.travel.why), { L: a2.fjL, S: a2.fjS, eat: a2.eat, travel: a2.travel });
   check('[驗收 2] 瘴病輕症：疲累上限 −15（到 85 就力竭掉血）、命中 −5%；重症每日侵蝕 +1、生命上限 −20%', a2.zhL.cap === -15 && near(b.hit - a2.zhL.hit, 0.05, 0.001) && a2.zhFat.fat === 85 && a2.zhFat.hp < 60 && a2.zhCorrupt === 1 && a2.zhS.mh === Math.round(b.mh * 0.8), { L: a2.zhL, fat: a2.zhFat, corrupt: a2.zhCorrupt, S: a2.zhS.mh });
-  check('[驗收 2] 創口化膿輕症：生命不會自然回復（4 小時仍是 30）；重症每小時掉血、生命上限 −25%', a2.ngL.regen === 0 && a2.ngRegen === 30 && a2.ngS.drain > 0 && a2.ngS.mh === Math.round(b.mh * 0.75), { L: a2.ngL, regen: a2.ngRegen, S: a2.ngS });
+  check('[驗收 2] 創口化膿輕症：生命不會自然回復（4 小時仍是 30）；重症每小時掉 0.75（4 小時 −3）、生命上限 −25%', a2.ngL.regen === 0 && a2.ngRegen === 30 && a2.ngDrain === 3 && a2.ngS.mh === Math.round(b.mh * 0.75), { L: a2.ngL, regen: a2.ngRegen, drain4h: a2.ngDrain, S: a2.ngS });
   check('[驗收 2] 熱症輕症：疲累累積 ×1.25、飽食消耗 ×1.25；重症會昏倒（時間多過 2 小時）', a2.reL.fat === 1.25 && a2.reL.food === 1.25 && a2.faint && a2.faint.extra === 120 && /昏倒/.test(a2.faint.log), { L: a2.reL, faint: a2.faint });
   check('[驗收 2] 病好了影響全部消失（修正器、生命上限、腳程、命中回到原值）', JSON.stringify(a2.after) === JSON.stringify(b), { b, after: a2.after });
 
