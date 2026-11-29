@@ -55,3 +55,34 @@
 .rtident b { font-size: 14px; color: var(--gold); flex: none; }
 .rtident span { flex: 1; font-size: 12px; color: var(--ink-2); }
 .rtident .btn { flex: none; height: 24px; }
+/* DEV-HEAL：專屬畫面（行醫）。返回鈕、病患卡（三欄）、選藥清單（兩欄） */
+.rtvback { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; margin-bottom: 4px; }
+.rtvback .evopt { height: 30px; margin-top: 0; font-size: 13px; }
+.hlintro, .hlnote, .hlworld { margin: 2px 0; font-size: 12px; line-height: 18px; color: var(--ink-2); }
+.hlnote.gold { color: var(--gold); }
+.hlworld { color: var(--red); }
+.hlpts { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 6px; }
+.hlpt { display: flex; flex-direction: column; border: 1px solid var(--line-soft); background: var(--cell); padding: 6px 8px; min-height: 104px; }
+.hlpt.on { border-color: var(--gold); }
+.hlpt.done { border-color: var(--jade); }
+.hlpt.fail { border-style: dashed; }
+.hlhd { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.hlhd b { font-size: 14px; white-space: nowrap; }
+.hlst { font-size: 11px; color: var(--ink-3); white-space: nowrap; }
+.hlpt.done .hlst { color: var(--jade); }
+.hlpt.fail .hlst { color: var(--red); }
+.hlsym { flex: 1; margin: 4px 0; }
+.hlsym span { display: block; font-size: 11px; line-height: 16px; color: var(--ink-2); }
+.hlsym em { font-style: normal; font-weight: 700; font-size: 12px; color: var(--ink); margin-right: 6px; }
+.hlsym span.got em { color: var(--jade); }
+.hlsym span.sev em { color: var(--red); }
+.hlsym span.unk { color: var(--ink-3); }
+.hlpt .btn { align-self: flex-end; height: 24px; }
+.hlpt .btn.dis { border-style: dashed; color: var(--ink-3); }
+.hlpick { margin-top: 4px; }
+.hlmeds { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; }
+.hlmed { display: flex; align-items: center; gap: 8px; height: 38px; border: 1px solid var(--line-soft); background: var(--cell); padding: 0 8px; }
+.hlmed .hlmn { flex: 1; min-width: 0; line-height: 15px; }
+.hlmed .hlmn b { display: block; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hlmed .hlmn span { display: block; font-size: 11px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hlmed .btn { flex: none; height: 26px; }

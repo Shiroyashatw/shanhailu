@@ -1068,13 +1068,23 @@
   }
   // DEV-CRAFT：藥典（見聞錄新分類；圖鑑資料由引擎整理）
   function dexTabName() { const X = G.Craft.dex('yao'); return X.name + ' ' + (X.found + X.recKnown) + '/' + (X.all + X.recAll); }
+  // DEV-HEAL：圖譜的來源（craft_data 的 src 欄；行會教的寫「懸壺社社徒」）
+  function dexSrc(R) {
+    const s = R.src || {}, out = [];
+    if (s.start) out.push('開局會');
+    if (s.guild) { const RR = D.ROUTES && D.ROUTES[s.guild]; out.push(RR ? (RR.short || s.guild) + (RR.ranks[s.rank || 0] || '') + '教' : s.guild); }
+    if (s.learn && R.grade !== 'gu') out.push('自己悟出');
+    if (s.black) out.push('鬼市');
+    if (s.pages) out.push('殘頁 ' + s.pages + ' 頁');
+    return out.join('、');
+  }
   function dexBody(S) {
     const CRA = G.Craft, X = CRA.dex('yao'), T = CRA.K('yao');
     let h = '<p class="sub" data-testid="dex-sum">認出的' + T.propWord + ' ' + X.found + '/' + X.all + '・會的圖譜 ' + X.recKnown + '/' + X.recAll + '（悟出 ' + X.learned + '）・嚐過 ' + X.tastes + ' 口・炸爐 ' + X.blasts + ' 次。煉過、嚐一口都會記進來。</p>';
     h += '<h3>材料</h3><div class="dexg" data-testid="dex-mats">';
     X.mats.forEach((m) => { h += '<div class="dexm" data-testid="dex-mat-' + m.k + '">' + ico(m.k, (D.ITEMS[m.k] || {}).g, 24) + '<b>' + esc(m.name) + '</b><span>' + m.props.map((p) => (p.known ? p.name + ' ' + p.v : '？')).join('・') + '</span></div>'; });
     h += '</div><h3>圖譜</h3><div class="dexg" data-testid="dex-recs">';
-    X.recs.forEach((r) => { h += '<div class="dexr' + (r.known ? '' : ' unk') + '" data-testid="dex-rec-' + r.R.id + '"><b>' + (r.known ? esc(r.R.name) : '？？？') + '<i class="rg rg-' + r.R.grade + '">' + r.grade + '</i>' + (r.learned ? '<i class="rg rg-learn">悟出</i>' : '') + '</b><span>' + (r.known ? esc(CRA.condText('yao', r.R) + '・' + r.R.eff) : r.R.grade === 'gu' ? '只有殘頁拼得出來' : '還沒悟出') + '</span></div>'; });
+    X.recs.forEach((r) => { h += '<div class="dexr' + (r.known ? '' : ' unk') + '" data-testid="dex-rec-' + r.R.id + '"><b>' + (r.known ? esc(r.R.name) : '？？？') + '<i class="rg rg-' + r.R.grade + '">' + r.grade + '</i>' + (r.learned ? '<i class="rg rg-learn">悟出</i>' : '') + '</b><span>' + (r.known ? esc(CRA.condText('yao', r.R) + '・' + r.R.eff) : r.R.grade === 'gu' ? '只有殘頁拼得出來' : '還沒悟出') + '</span>' + (dexSrc(r.R) ? '<span class="dexsrc" data-testid="dex-src-' + r.R.id + '">來源：' + esc(dexSrc(r.R)) + '</span>' : '') + '</div>'; });
     h += '</div><h3>做過的成品</h3><div class="dexg" data-testid="dex-made">';
     if (!X.made.length) h += '<p class="sub">還沒煉過東西。</p>';
     X.made.forEach((m) => { h += '<div class="dexm"><b class="g-' + m.best + '">' + esc(m.name) + '</b><span>×' + m.n + '・最好 ' + D.RARITY[m.best].name + (m.named ? '' : '・無名') + '</span></div>'; });
