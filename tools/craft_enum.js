@@ -19,7 +19,7 @@ const TOP = +opt('top', 15);
 // 在 Node 裡載入資料與引擎（它們是瀏覽器腳本，掛在 window 上）
 global.window = global;
 global.document = undefined;
-['js/data.js', 'js/craft_data.js', 'js/craft.js'].forEach((f) => { eval(fs.readFileSync(path.join(ROOT, f), 'utf8')); }); // eslint-disable-line no-eval
+['js/data.js', 'js/craft_data.js', 'js/craft_cook.js', 'js/craft_forge.js', 'js/craft.js'] /* DEV-CRAFT2：烹食、打造的表也載入；打造另見 tools/craft2_enum.js */.forEach((f) => { eval(fs.readFileSync(path.join(ROOT, f), 'utf8')); }); // eslint-disable-line no-eval
 const D = window.SHL_DATA, CD = window.SHL_CRAFT_DATA, CR = window.SHL_CRAFT;
 const T = CR.K(SK);
 
