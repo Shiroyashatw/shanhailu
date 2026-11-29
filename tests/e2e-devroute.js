@@ -279,7 +279,9 @@ async function fresh(page, base) {
     const o = R.offers('xuanhu', 'hy_apoth'); o.forEach((x) => R.take(x.oid));
     return { rank: R.rankOf('xuanhu'), kiln: R.rankOf('yaobang'), offers: o.map((x) => x.kind + ':' + x.item), mineK: R.myJobs('yaobang').length, mineX: R.myJobs('xuanhu').length, all: S.jobs.length, kinds: Object.keys(D.ROUTES.xuanhu.jobs.filter((j) => !j.off).reduce((a, j) => (a[j.kind] = 1, a), {})) };`);
   check('[驗收 4] 窯幫窯頭＋懸壺社採藥人同時在會；差事清單各自獨立（各自上限 2）', x1.rank === 0 && x1.kiln === 2 && x1.mineX === Math.min(2, x1.offers.length) && x1.all === x1.mineK + x1.mineX, x1);
-  check('[C 懸壺社] 只開供料（訂製差事待煉藥引擎，off）；外勤要社徒', x1.kinds.join() === 'supply,field' && x1.offers.every((o) => o.startsWith('supply:')), x1);
+  // DEV-HEAL 改寫：原本是「只開供料（訂製差事待煉藥引擎，off）」；訂製差事已打開（詳細驗收在 tests/e2e-devheal.js）
+  const x1b = await ev(page, `return D.ROUTES.xuanhu.jobs.map((j) => j.kind + ':' + j.item + ':' + (j.min || 0) + (j.off ? ':off' : ''));`);
+  check('[C 懸壺社] 供料、訂製、外勤都開（DEV-HEAL 打開訂製）；外勤與新方要社徒、高階訂製要藥師', x1.kinds.join() === 'supply,order,field' && !x1b.some((s) => /:off$/.test(s)) && x1b.includes('field:route_pack:1') && x1b.includes('order:pot_zx:1') && x1b.includes('order:dan_hc:2') && x1b.includes('order:pot_hp:0'), { x1, x1b });
   const x2 = await ev(page, `roomy(); town('huiyao', 'hy_apoth'); give('herb_zx', 1); const it = S.pack.find((x) => x && x.k === 'herb_zx'); const p0 = G.sellPrice(it); const xs = (() => { give('ore_xs', 1); return G.sellPrice(S.pack.find((x) => x && x.k === 'ore_xs')); })();
     return { herb: p0, want: Math.floor(3 * 1.15 * 1.1), xs };`);
   check('[C 懸壺社] 採藥人：藥鋪收購藥材 +10%（窯幫的礦料加成不帶到藥鋪）', x2.herb === x2.want && x2.xs === 0, x2);

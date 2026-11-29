@@ -2177,7 +2177,8 @@ window.SHL = (function () {
   CR.bind({
     S: () => S, rnd, log, emit, commit, passTime, gainProf, profLv, perk, fx: (o) => fx(o),
     count: countItem, countMat, removeMat, remove: removeItem, addItem, day: () => dayOf(S.t),
-    crnd: (tag, i) => { const r = CR.rec(YAO); return wrnd('craft:' + tag, r.n, i + 17 * (S.stats.crafts || 0)); },
+    // DEV-HEAL：煉壞的擲骰經過修正器 craft.ruinMul（懸壺社社徒在藥鋪的藥爐煉壞機率減半）：u ÷ m < p 等於 u < p × m；沒掛修正器時與現況相同
+    crnd: (tag, i) => { const r = CR.rec(YAO); const u = wrnd('craft:' + tag, r.n, i + 17 * (S.stats.crafts || 0)); if (tag !== 'ruin' || !TM.hasMods('craft.ruinMul')) return u; const m = TM.modMul('craft.ruinMul', { sk: YAO, scene: S.scene, bid: S.townTab, B: bld() }); return m > 0 ? u / m : u; },
     force: () => crForce,
     hurt: (n, cause) => { S.hp -= n; if (S.hp <= 0) { S.stats.cause = cause; checkDeath(cause); } },
     corrupt: (n) => addCorrupt(n),
