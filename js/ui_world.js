@@ -4,7 +4,7 @@
  *   ・倍率是一條階梯（ZL，螢幕像素／原生像素 2–32），每一階對應一組清晰瓦片（js/scenes_world.js）；階與階之間用 CSS 補間、有過渡動畫。
  *   ・可前往的地點在目前倍率下會互相重疊就合併成「聚合標記」（區名＋數量），點了平順地拉近到散開為止。
  *   ・資訊分級跟著倍率：最遠只有大區名、可前往的區域與此地；中間出現城、鎮、關口；最近才出現村、地標、野外小點。名字有上限、不重疊。
- *   ・路只畫可前往地點之間實際能走的路（data.js 的 EDGES）：官道＝實線、野徑＝點線；選了目的地那條路亮起、其他退到背景；斷路畫斷開並標「斷」。
+ *   ・路只畫可前往地點之間實際能走的路（data.js 的 EDGES）：官道與野徑都是實線（官道粗而亮、野徑細而暗；風險高的路段偏紅）；選了目的地那條路依風險上色（低青綠、中金、高橙、極高紅）、其他退到背景；斷路畫斷開並標「斷」。
  *   ・勢力範圍是一個圖層開關，打開時淡淡的色塊＋勢力名（取代舊的地盤虛線）。
  *   ・別的系統可以加點：window.SHL_WMAP.addPointSource(fn)。
  * 畫面結構：ui.js 每次整頁重繪都會呼叫 mapHtml() 拿到地圖的 HTML，接著呼叫 mount() 把快取的瓦片接回去、綁滾輪與拖曳。
@@ -408,6 +408,10 @@
     let base = '', top = '', marks = '', storm = false;
     const line = (pts, cls) => '<polyline class="' + cls + '" points="' + pts2(pts) + '" vector-effect="non-scaling-stroke"/>';
     const on = routeEdges.length > 0;
+    // 製作人 11-29：路一律實線；要走的路線依風險變色，危險的路偏紅。檔位用趕路列同一套（低／中／高／極高）
+    const TIERS = (D.TIME && D.TIME.RISK_TIERS) || ['低', '中', '高', '極高'];
+    const tierOfEdge = (e) => { try { return Math.max(0, TIERS.indexOf(G.riskTier(G.routeRisk([e], S.t)))); } catch (err) { return 0; } };
+    const routeTier = on ? Math.max(0, TIERS.indexOf(p.riskName)) : 0;
     D.EDGES.forEach((e) => {
       if (!G.known(e.a) || !G.known(e.b)) return;
       const path = edgePath(D, e), kind = e.road ? 'rd' : 'tr', inRoute = routeEdges.includes(e);
@@ -421,7 +425,7 @@
         return;
       }
       if (inRoute) return;
-      base += line(path, 'wr-cas ' + kind) + line(path, 'wr ' + kind);
+      base += line(path, 'wr-cas ' + kind) + line(path, 'wr ' + kind + ' r' + tierOfEdge(e));
     });
     // 選了目的地：路線亮起（金色），每一段中間一個方向箭頭
     if (on) {
@@ -430,7 +434,7 @@
         const to = routeEdges.stops && routeEdges.stops[k] ? routeEdges.stops[k] : (e.a === from ? e.b : e.a);
         let path = edgePath(D, e); if (e.a !== from) path = path.slice().reverse();
         const kind = e.road ? 'rd' : 'tr';
-        top += line(path, 'wr-glow') + line(path, 'wr-cas on ' + kind) + line(path, 'wr on ' + kind);
+        top += line(path, 'wr-glow t' + routeTier) + line(path, 'wr-cas on ' + kind) + line(path, 'wr on ' + kind + ' t' + routeTier);
         [0.5].forEach((t) => { const a = along(path, t); marks += '<i class="warr" data-wx="' + R1(a[0]) + '" data-wy="' + R1(a[1]) + '" data-ox="-7" data-oy="-7" style="left:' + Math.round(sx(a[0]) - 7) + 'px;top:' + Math.round(sy(a[1]) - 7) + 'px;transform:rotate(' + Math.round(a[2] * 180 / Math.PI) + 'deg)"></i>'; });
         from = to;
       });
@@ -463,7 +467,8 @@
     if (LAST && LAST.ctx.dest) rows.push('<span><i class="lk dest"></i>目的地</span>');
     if (L.clus.some((m) => !m.srcOnly)) rows.push('<span><i class="lk clu">3</i>聚合（點了拉近）</span>');
     rows.push('<span><i class="ln rd"></i>官道</span>', '<span><i class="ln tr"></i>野徑</span>');
-    if (LAST && LAST.ctx.dest) rows.push('<span><i class="ln on"></i>路線</span>');
+    rows.push('<span><i class="ln k3"></i>風險高的路</span>');
+    if (LAST && LAST.ctx.dest) rows.push('<span>路線風險 <i class="ln k0"></i>低 <i class="ln k1"></i>中 <i class="ln k2"></i>高 <i class="ln k3"></i>極高</span>');
     if (document.querySelector && EL && EL.querySelector('.wbrk')) rows.push('<span><i class="lk brk">斷</i>斷路</span>');
     rows.push('<span><i class="lk off"></i>尚未開放（暗）</span>');
     const types = {}; L.pts.forEach((o) => { if (o.pt && o.sp && !types[o.pt.type]) types[o.pt.type] = o.sp; });

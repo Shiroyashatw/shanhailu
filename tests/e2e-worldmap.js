@@ -4,7 +4,7 @@
  * 製作人原話（驗收標準）：「我不用一直點其他區域、一層一層點進去才能前往。比較像是拉遠收攏，我拉近放大，點了可以過去。」
  * 涵蓋：沒有分頁／麵包屑／頁框；滾輪以游標為中心縮放、拖曳平移、＋／－／回到我這裡／看全大陸、鍵盤；
  *       打開地圖的預設視野（對準此地、15 點都點得到）；聚合與散開；任何看得到的倍率都能直接設目的地並趕路；
- *       開放亮、未開放暗（取樣瓦片像素）；路只畫能走的路（官道實線、野徑點線、線寬一致）、路線亮起；
+ *       開放亮、未開放暗（取樣瓦片像素）；路只畫能走的路（官道與野徑都是實線、官道較粗）、路線依風險上色；
  *       勢力範圍圖層開關；資訊分級與名字不重疊（9 個倍率 × 4 個位置的版面檢查）；addPointSource；斷路；
  *       縮放過程沒有超過 50ms 的長幀；瓦片快取上限；季節換色；勢力總覽 65 個照舊；舊存檔的 mapView 讀得回來；console 0 error。
  * DEV-10／10b 的分頁斷言（三層切換、麵包屑、頁框、38 頁）隨分頁一起移除，改成上面的連續地圖斷言。
@@ -382,10 +382,11 @@ const frameStop = (page) => page.evaluate(() => { window.__fr.on = false; const 
       dash: getComputedStyle(document.querySelector('.wsvg .wr.tr')).strokeDasharray, solid: getComputedStyle(document.querySelector('.wsvg .wr.rd')).strokeDasharray,
       w: [getComputedStyle(document.querySelector('.wsvg .wr.rd')).strokeWidth, getComputedStyle(document.querySelector('.wsvg .wr.tr')).strokeWidth], nse: document.querySelector('.wsvg .wr').getAttribute('vector-effect') };
   });
-  check('路只畫可前往地點之間實際能走的路（EDGES，已知 ' + rd.known + ' 條）：官道 ' + rd.rd + ' 條實線、野徑 ' + rd.tr + ' 條點線', rd.cores === rd.known && rd.rd === rd.road && rd.tr === rd.known - rd.road && rd.solid === 'none' && rd.dash !== 'none', rd);
-  check('線寬一致、不隨縮放變粗（non-scaling-stroke）', rd.nse === 'non-scaling-stroke' && Math.abs(parseFloat(rd.w[0]) - parseFloat(rd.w[1])) <= 0.5, rd.w);
+  check('路只畫可前往地點之間實際能走的路（EDGES，已知 ' + rd.known + ' 條）：官道 ' + rd.rd + ' 條、野徑 ' + rd.tr + ' 條，都是實線（製作人 11-29：不用虛線）', rd.cores === rd.known && rd.rd === rd.road && rd.tr === rd.known - rd.road && rd.solid === 'none' && rd.dash === 'none', rd);
+  check('官道比野徑粗、線寬不隨縮放變（non-scaling-stroke）', rd.nse === 'non-scaling-stroke' && parseFloat(rd.w[0]) > parseFloat(rd.w[1]), rd.w);
   await click(page, 'node-chishi');
-  const rt = await page.evaluate(() => { const p = window.SHL.travelPreview('chishi'); return { edges: p.edges.length, on: document.querySelectorAll('.wsvg .wr.on').length, arr: document.querySelectorAll('.warr').length, routeOn: document.querySelector('.wsvg').classList.contains('route-on'), dim: getComputedStyle(document.querySelector('.wsvg .wr:not(.on)')).opacity, tip: (document.querySelector('[data-testid=route-tip]') || {}).textContent || '' }; });
+  const rt = await page.evaluate(() => { const p = window.SHL.travelPreview('chishi'); return { edges: p.edges.length, on: document.querySelectorAll('.wsvg .wr.on').length, arr: document.querySelectorAll('.warr').length, routeOn: document.querySelector('.wsvg').classList.contains('route-on'), dim: getComputedStyle(document.querySelector('.wsvg .wr:not(.on)')).opacity, tip: (document.querySelector('[data-testid=route-tip]') || {}).textContent || '', tier: window.SHL_DATA.TIME.RISK_TIERS.indexOf(p.riskName), cls: Array.from(document.querySelectorAll('.wsvg .wr.on')).map((e) => (e.getAttribute('class').match(/\bt(\d)\b/) || [])[1]), stroke: getComputedStyle(document.querySelector('.wsvg .wr.on')).stroke }; });
+  check('路線依風險上色：每段都帶這條路線的風險檔（低 0／中 1／高 2／極高 3），顏色與檔位對應', rt.tier >= 0 && rt.cls.every((c) => +c === rt.tier) && rt.stroke === ['rgb(134, 214, 166)', 'rgb(244, 197, 82)', 'rgb(243, 154, 69)', 'rgb(240, 88, 74)'][rt.tier], { tier: rt.tier, cls: rt.cls, stroke: rt.stroke });
   check('選了目的地：那條路線亮起（每段一個方向箭頭）、其他路退到背景、提示寫路程時數', rt.edges >= 1 && rt.on === rt.edges && rt.arr === rt.edges && rt.routeOn && +rt.dim < 0.6 && /路程 [\d.]+ 小時/.test(rt.tip), rt);
   const layr = await layoutCheck(page);
   check('選了目的地：字框與路線提示不重疊、不蓋圖示', !layr.bad.length && !layr.out.length, layr.bad.slice(0, 4));
