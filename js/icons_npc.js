@@ -796,6 +796,34 @@
     'uzszzzzzzzzzzzzzzzunBnzu'
   ]);
 
+  // 挑擔的貨郎（DEV-SICK 流浪商人）— wide conical straw hat, shoulder pole with two hanging baskets, leaf-green jacket
+  def('np_peddler', [
+    '...........nn...........',
+    '.........nbBBbn.........',
+    '.......nbBttttbbn.......',
+    '.....nbBtttttttbbn......',
+    '..nnbBBttttttttttbbbnn..',
+    '.nbbbbbbbbbbbbbbbbbbbbn.',
+    '......nxxxxxxxxxxn......',
+    '......nHHhhhhhhhxn......',
+    '......nH00hhhh00xn......',
+    '......nHW0hhhhW0xn......',
+    '......nHhhhxxhhhxn......',
+    '......nHhhhhhhhhxn......',
+    '......nhhhdrrdhhxn......',
+    '.......nhhhhhhhxn.......',
+    '........nnxxxxnn........',
+    'tBBBBBBBnkxhhxknbbbbbbbo',
+    'nnnnnnnnklLlllkknnnnnnnn',
+    '.y....nkLLllllllkkn...y.',
+    '.y...nkLLlllttlllkkn..y.',
+    'nbBbnnkLlllltllllkknnbbn',
+    'nBbbnkLllllllllllkknbbbn',
+    'nBtbnkLllllllllllkknbtbn',
+    'nBbbnkLllllllllllkknbbbn',
+    '.nnn.kllllllllllllk.nnn.'
+  ]);
+
   /* ───────────── player faces — 沈衡 in six origins ───────────── */
 
   // 獵戶 — topknot, fur collar, bow tip over the shoulder

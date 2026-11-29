@@ -1414,6 +1414,26 @@
     '....00000000....'
   ]);
 
+  // 挑擔的貨郎（DEV-SICK 流浪商人）— straw hat, shoulder pole, two baskets
+  def('fig_peddler', [
+    '................',
+    '......0000......',
+    '....0tttttt0....',
+    '...0bttttttb0...',
+    '..0bbbbbbbbbb0..',
+    '....0H0HH0h0....',
+    '.....0HHhh0.....',
+    '0BBBB0kllk0BBBB0',
+    '.y..0kLLllk0..y.',
+    '.y..0kLLllk0..y.',
+    '.y..0HttttH0..y.',
+    '0bb0.0kllk0.0bb0',
+    '0Btb.0kllk0.btB0',
+    '0bbb0nn00nn0bbb0',
+    '.000.110011.000.',
+    '.....00..00.....'
+  ]);
+
   /* ─────────────────── hit effects (24 × 24) ─────────────────── */
 
   def('fx_slash', [
