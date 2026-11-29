@@ -38,15 +38,12 @@
 | --- | --- | --- |
 | 最小年齡 | `npc_data.js:95–96` `AGE_START`、`AGE_IN` | 開局、移入、難民都從 16 歲起。**系統裡沒有孩童** |
 | 年齡怎麼長 | `npc.js:38` `ageOf` | `floor((今天 − born) ÷ 120)`；一年 120 日，沒有每年的處理，年齡是算出來的 |
-| 人口組成 | `npc_data.js:73` `CAP`；`npc.js:185–207` `build` | 五鎮上限 300／250／150／60／40＝800；職位的人之外全是 latent 計數，依出生年分組（`lat[cohort]`，難民另記 `'r'+cohort`） |
-| 補人 | `npc.js:391–397`、`408–416` | 鎮人口 < 上限時：外來 Poisson(0.05×上限/120)；難民全域每日 `floor(camp/20)` |
+| 人口組成與補人 | `npc_data.js:73` `CAP`；`npc.js:185–207` `build`、`391–397`、`408–416` | 五鎮上限 300／250／150／60／40＝800；職位的人之外全是 latent 計數，依出生年分組（`lat[cohort]`，難民另記 `'r'+cohort`）。缺額時補外來 Poisson(0.05×上限/120)；難民全域每日 `floor(camp/20)` |
 | 實體化 | `npc.js:162–175` `materialize`；`442–451` `enter` | 進鎮時把要放上街的匿名路人寫進存檔，存在 `np.scene.pids`；**目前沒有任何畫面讀它** |
 | 路人怎麼畫 | `game.js:2020–2027` `crowd`；`ui.js:543–558` `walkersHtml` | 匿名路人只是裝飾、不可點；圖輪流用 `ANON_FIGS`（`ui.js:524`），其中 1/6 是 `fig_child` |
 | 可點的街頭人 | `data.js:333–336` `PLACES.*.street`；`ui.js:592–600`、`658–671` | 只有職位綁定的街頭人（灰窯 3、渡陰 1、破曉 2）；對話框按鈕：閒談、給一文錢、入口、委託 |
 | 兇名時躲起來 | `ui.js:556`、`592–595`；`law.js:1123` `avoid` | 兇名者在城裡時，`fig_child` 的路人與街頭人都不畫（SPEC-02 3.6「孩子躲屋」） |
-| 乞兒 | `data.js:400` 畫成 `fig_child`；`npc_data.js:39` 街頭位，沒有 `ageBand` | **生成的人是 16 歲以上，圖卻是孩童**（對不上） |
-| 臉 | `npc.js:471–474` `faceId` | 只會回 `fig_elder`／`fig_woman`／`fig_soldier`／`fig_man` |
-| 稱呼 | `npc.js:483–491` `callName` | ≤25 單姓叫「小＋姓」；流民味或 `ref` 叫「阿＋名末字」 |
+| 乞兒、臉、稱呼 | `data.js:400`；`npc_data.js:39`；`npc.js:471–474` `faceId`、`483–491` `callName` | 乞兒畫成 `fig_child`，但街頭位沒有 `ageBand`，**生成的人是 16 歲以上**（對不上）；`faceId` 只回 `fig_elder`／`fig_woman`／`fig_soldier`／`fig_man`；稱呼：≤25 單姓「小＋姓」，流民味或 `ref`「阿＋名末字」 |
 | 對人的接口 | `npc.js:494–504` `kill`／`expose`／`bribe`／`recommend`；`grave.js:308` 殺守墓人 | 都沒有年齡檢查 |
 | 存檔 | `npc.js:531–557` `encP`／`decP`；SPEC-NPC 9.4 N7 | 短鍵；8,000 人半輕半完整 854,170 字元，保守上限 991,468，判準 ≤150 萬 |
 | 墳 | `grave_data.js:18`、`28` | 窯外墳場開局已有 2 座「孩童墓」（T 2.0）；NPC 死亡不會長孩童墓 |
@@ -169,21 +166,15 @@ SHL_NPC.ageTier(who) → tier
 | 動作 | act id〔暫〕 | 類 | 對孩童 | 對 16–17 | 接（規格／包） |
 | --- | --- | --- | --- | --- | --- |
 | 閒談 | `talk` | care | 可 | 可 | 現有；DEV-CHILD |
-| 給吃的、給錢（含給乞兒一文錢） | `give_food`、`give_coin` | care | 可 | 可 | DEV-CHILD |
+| 給吃的、給錢（含給乞兒一文錢）、送回家、交給收留者、他給的尋人與送信委託、指點 | `give_food`、`give_coin`、`escort_home`、`to_shelter`、`quest_find`、`quest_letter`、`teach` | care | 可 | 可 | DEV-CHILD；尋人帖另見 SPEC-EVIL／RENLU-W |
 | 治病（行醫、時疫照護） | `heal` | care | 可 | 可 | SPEC-NPC-B 3.2／B1；SPEC-EVT 5.1／EVT-b |
-| 送回家、交給收留者 | `escort_home`、`to_shelter` | care | 可 | 可 | DEV-CHILD |
-| 他給的尋人、送信委託 | `quest_find`、`quest_letter` | care | 可 | 可 | DEV-CHILD；SPEC-EVIL 尋人帖／RENLU-W |
-| 指點、教 | `teach` | care | 可 | 可 | DEV-CHILD（K3） |
 | 救人（路倒、被賣、被縛） | `rescue` | care | 可 | 可 | SPEC-EVT S2／EVT-d；SPEC-EVIL 7.3–7.4／RENLU-W |
-| 偷店、扒錢袋、下藥再扒 | `steal`、`pickpocket`、`drug` | normal | 禁 | 可 | SPEC-BLACK 6、8／DEV-BLACK（已上線，DEV-CHILD 補登記）；SPEC-DARK 4.6／DARK-b |
-| 埋伏劫道（行人、行商） | `rob` | normal | 禁 | 可 | SPEC-BLACK 7／已上線（抽象對象）；SPEC-DARK 4.6／DARK-b |
-| 傷人、殺良 | `assault`、`kill` | normal | 禁 | 可 | SPEC-02／DEV-LAW；`npc.kill`（DEV-CHILD 補） |
-| 殺守墓人 | `kill` | normal | 禁 | 可 | SPEC-GRAVE 7.3／已上線（`grave.js:308`，DEV-CHILD 補） |
+| 偷店、扒錢袋、下藥再扒、埋伏劫道（行人、行商；抽象對象） | `steal`、`pickpocket`、`drug`、`rob` | normal | 禁 | 可 | SPEC-BLACK 6–8／已上線，DEV-CHILD 補登記；SPEC-DARK 4.6／DARK-b |
+| 傷人、殺良、殺守墓人 | `assault`、`kill` | normal | 禁 | 可 | SPEC-02／DEV-LAW；`npc.kill` 與 `grave.js:308`（SPEC-GRAVE 7.3）由 DEV-CHILD 補 |
 | 夜裡上門、告發、送禮、舉薦、花人情 | `kill`、`expose`、`bribe`、`recommend`、`rel_spend` | normal | 禁 | 可 | SPEC-NPC-B 4、3.4／B1、B2 |
 | 收為同伴、招募入伍 | `recruit` | normal | 禁 | 可 | 同伴與從軍的後續包 |
 | 襲擊、搶、殺、迷昏（對人下手） | `assault`、`rob`、`kill`、`knockout` | normal | 禁 | 可 | SPEC-EVIL（修訂中）／EVIL-a |
-| 水票借戶、交給打手 | `loan`、`enforce` | normal | 禁 | 可 | SPEC-EVIL 5.2.2／EVIL-HS |
-| 殺手單目標 | `hit_order` | normal | 禁 | 可（SPEC-EVIL 現寫 16 歲以上） | SPEC-EVIL 5.3.1／DEV-14 |
+| 水票借戶與交給打手、殺手單目標 | `loan`、`enforce`、`hit_order` | normal | 禁 | 可（SPEC-EVIL 現寫 16 歲以上） | SPEC-EVIL 5.2.2／EVIL-HS；5.3.1／DEV-14 |
 | 比武、武鬥場參賽者 | `fest_entry`、`arena` | normal | 禁 | 可 | SPEC-EVT 5.2–5.3／EVT-c |
 | 綁架、麻布袋 | `kidnap` | adult | 禁 | **禁** | SPEC-EVIL（修訂中）／EVIL-a |
 | 販人名單（玩家與世界人路） | `traffic` | adult | 禁 | **禁** | SPEC-EVIL 6.3、7.1／RENLU-W、DEV-14 |
@@ -277,34 +268,16 @@ S.world.np.pop[鎮].kid = { cohort: 人數 }, S.world.np.pop[鎮].kk = 序號;  
 
 ---
 
-## 9. 待定題
+## 9. 待定題（★＝建議）
 
-**Q1 孩童會不會死**
-- 甲★ 不會。會病、能治好；沒人救的時候是「全家搬走」。理由：守住「孩童一樣不動」，也不必寫過程；「去救」的意義落在病好了、家裡大人記得、鎮上留住一家人。
-- 乙 latent 有背景死亡（年 1%），長孩童墓、不寫世間誌。跟墳場既有的孩童墓一致，但世界裡就有孩童死亡。
-- 丙 時疫也會死。最有份量，但違反紅線的精神。
-
-**Q2 出生做不做**
-- 甲★ 不做，隨家遷入補到上限。理由：出生要家戶與配對，量大，玩家幾乎看不到差別。
-- 乙 做：每鎮依居民數擲出生，6 歲前不上街。要重驗人口。
-
-**Q3 賣傳聞的乞兒要不要改成孩童**
-- 甲★ 改：乞兒位 `ageBand [10, 15]`；滿 16 「離開街頭」變成居民（不算換人的死亡），位子由該鎮的孩童補。圖已經是孩童。
-- 乙 維持 16 歲以上，圖改成少年（要新畫）。
-- 丙 不動（16 歲以上但畫成孩童）：不建議，對不上。
-
-**Q4 長到 16 歲以後去哪**
-- 甲★ 有缺額就留下（頂一個外來名額），沒有就出外；玩家認識的一定留下。
-- 乙 一律留下（滿了就擠掉一個 latent 成人）：更多人「看著長大」，人口帳變動較大。
-- 丙 一律出外（玩家認識的除外）：成人帳完全不動，但長大的人大多看不到。
-
-**Q5 被擋的動作怎麼呈現**
-- 甲★ 對話框裡不出現、名單裡篩掉；只有非顯示不可時才停用加一句。理由：不讓「能不能對孩子下手」變成畫面上的選項。
-- 乙 一律顯示但停用，加一句「他還小。」：玩家看得到規則，但等於一直提醒。
-
-**Q6 16–17 歲要不要在畫面上看得出來**
-- 甲★ 不標示，照成人畫；只在名單裡篩掉 `adult` 類。
-- 乙 名牌加小字「少年」〔暫〕，讓玩家知道為什麼某些名單沒有他。
+| # | 題 | 甲★ | 乙 | 丙 |
+| --- | --- | --- | --- | --- |
+| Q1 | 孩童會不會死 | **不會**。會病、能治好；沒人救是「全家搬走」。守住「孩童一樣不動」，不必寫過程；「去救」的意義落在病好、大人記得、鎮上留住一家人 | latent 有背景死亡（年 1%），長孩童墓、不寫世間誌；跟墳場既有的孩童墓一致 | 時疫也會死：最有份量，但違反紅線的精神 |
+| Q2 | 出生做不做 | **不做**，隨家遷入補到上限；出生要家戶與配對，量大，玩家看不出差別 | 做：每鎮依居民數擲出生，6 歲前不上街；要重驗人口 | — |
+| Q3 | 賣傳聞的乞兒要不要改成孩童 | **改**：乞兒位 `ageBand [10, 15]`；滿 16「離開街頭」成居民（不算死亡），位子由該鎮孩童補；圖已經是孩童 | 維持 16 歲以上，圖改成少年（要新畫） | 不動：不建議，人與圖對不上 |
+| Q4 | 滿 16 歲以後去哪 | **有缺額就留下**（頂外來名額），沒有就出外；玩家認識的一定留下 | 一律留下（擠掉一個 latent 成人）；人口帳變動較大 | 一律出外（認識的除外）；成人帳完全不動，但長大的人大多看不到 |
+| Q5 | 被擋的動作怎麼呈現 | **不出現、名單篩掉**；非顯示不可時才停用加一句。不讓「能不能對孩子下手」變成畫面上的選項 | 一律顯示但停用，加「他還小。」；看得到規則，但一直提醒 | — |
+| Q6 | 16–17 歲畫面上看不看得出來 | **不標示**，照成人畫；只在名單篩掉 `adult` 類 | 名牌加小字「少年」〔暫〕 | — |
 
 ---
 
