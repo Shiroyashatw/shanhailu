@@ -517,12 +517,14 @@ function pass1(J, v0, v1) {
       var amp = 0.75 + 0.6 * fbm(X, Y, 16, 2, 201);
       var core = amp * 2.3 * sqrt(dIn); SNC[i] = core;
       // 支稜與沖溝：兩層仿侵蝕（第二層的坡向含第一層的起伏 → 分岔）。寬度以畫面上看得出來為準，倍率低時拉寬
-      var cell = 2.2 + 8 / s, spurA = min(1, dIn / 1.2) * min(1, gl * 1.8) * (0.8 + sqrt(dIn) * 0.45);
+      // FIX-MAP：北山（6）的支稜減半、加寬——雪坡上一明一暗的細條會像虎斑；東山（10）的支稜加寬、細的第二層減弱——原本太密
+      var fv0 = FLV[i], cellK = fv0 === 10 ? 1.9 : fv0 === 6 ? 1.6 : 1, spurK = fv0 === 6 ? 0.65 : 1, sub = fv0 === 10 ? 0.4 : fv0 === 6 ? 0.3 : 1;
+      var cell = (2.2 + 8 / s) * cellK, spurA = min(1, dIn / 1.2) * min(1, gl * 1.8) * (0.8 + sqrt(dIn) * 0.45) * spurK;
       var g1 = gully(X, Y, nx, ny, cell, 207), h1 = g1[0], d1 = g1[1];
       e = core + h1 * spurA * 0.9;
       if (s >= 2) {
         var mx = nx * 1 - ny * d1 * spurA * 0.9 * 0.5, my = ny * 1 + nx * d1 * spurA * 0.9 * 0.5, ml = sqrt(mx * mx + my * my) + 1e-6;
-        var g2 = gully(X, Y, mx / ml, my / ml, cell * 0.45, 211); e += g2[0] * spurA * 0.32;
+        var g2 = gully(X, Y, mx / ml, my / ml, cell * 0.45, 211); e += g2[0] * spurA * 0.32 * sub;
       }
       if (s >= 10) e += (fbm(X, Y, 0.5, 2, 213) - 0.5) * 0.2;
       m = min(1, dIn / 1.2);
@@ -531,6 +533,8 @@ function pass1(J, v0, v1) {
     e += (fbm(X, Y, 9, 3, 31) - 0.5) * 2.2 * (1 - 0.8 * m);                                        // 大尺度起伏：平地成片明暗
     if (s >= 4) e += (fbm(X, Y, 3.4, 2, 33) - 0.5) * 1.6 * (1 - m);                                   // DEV-10c：平地的緩丘（成片明暗）
     if (s >= 5) { var rr = 1 - abs(2 * vn(X / 2.6 + fbm(X, Y, 3, 2, 37), Y / 1.7, 39) - 1); e += (fbm(X, Y, 1.4, 2, 35) - 0.5) * 0.45 + rr * rr * 0.45 * (1 - m) * smoothstep(0.35, 0.7, fbm(X, Y, 5, 2, 41)); }   // 地方層：起伏的土稜與乾溝
+    // FIX-MAP：窯礦坡（3）原本幾乎是平的——加一層赤石台地（一階一階的平台，階緣短而陡，打光後有明暗）
+    if (FLV[i] === 3 && m < 0.2 && s >= 2) { var tq = fbm(X, Y, 4.5, 2, 251) * 5, tf = tq - fl(tq); e += (fl(tq) + smoothstep(0.78, 1, tf)) * 0.9; }
     var lv0 = smp(Fd.lavaB); e += lv0 * lv0 * 10; LVB[i] = lv0;
     if (c === CL.desert && s > 1) { var dph = (X * 0.9 + Y * 0.35) / (2 + 10 / s) + fbm(X, Y, 5, 2, 71) * 2.2 + fbm(X, Y, 1.6, 2, 73) * 0.5, dfr = dph - fl(dph); e += (dfr < 0.75 ? dfr / 0.75 : (1 - dfr) / 0.25) * (0.7 + 3 / s) * (0.55 + 0.6 * fbm(X, Y, 3, 2, 75)); }   // 沙丘：迎風緩坡、背風陡坡（打光後自然成弧；DEV-10c 拉長間距、高低不一）
     EL[i] = e; MTN[i] = m;
@@ -661,7 +665,7 @@ function groundColor(i, u, v, X, Y, s, c, fv, lit, el, mtn, aux, Fd) {
   // DEV-10c：雪原成片——雪線用平滑的山體量（不含支稜）判斷，邊緣乾淨；陰面冷藍、陽面白
   if ((fv === 6 && (c === CL.rock || c === CL.snow_ice || (c === CL.forest && SNC[i] > 2.4))) || c === CL.snow_ice) {
     var snl = SNC[i] + (fbm(X, Y, 3.5, 2, 55) - 0.5) * 2.2;
-    if (c === CL.snow_ice || snl > 3.1) { rp = SNOW; MAT = CL.snow_ice; q = qz2(4.8 + lit * (s >= 5 ? 8 : 11) + tone * 0.3, u, v, rp.length); q = max(s >= 5 ? 3 : 2, min(rp.length - (s < 3 ? 2 : 1), q)); col2 = rp[q]; n = rp.length; }
+    if (c === CL.snow_ice || snl > 3.1) { rp = SNOW; MAT = CL.snow_ice; q = qz2(5 + lit * (s >= 5 ? 6.5 : 8) + tone * 0.3, u, v, rp.length); q = max(3, min(rp.length - (s < 3 ? 2 : 1), q)); col2 = rp[q]; n = rp.length; }
   }
   // DEV-10c：田地與休耕地（官道帶、灰窯原其他平地、東山與南山的低地）：成片出現，一塊一塊的色塊，有田埂、壟溝
   if (s >= 2 && mtn < 0.12 && (c === CL.plain || c === CL.ash_waste) && FARM[fv] !== undefined) {
