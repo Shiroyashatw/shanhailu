@@ -655,7 +655,11 @@
     const c = G.innCost();
     const svc = (k, g, name, sub, tid, dis) => '<div class="ibox' + (dis ? ' dis' : '') + '" data-a="svc" data-v="' + k + '" data-testid="' + (tid || 'svc-' + k.split(':')[0]) + '"><span class="ic">' + g + '</span><span><b>' + name + '</b>' + sub + '</span></div>';
     switch (B.type) {
-      case 'market': case 'bone': h += tabShop(S, B, 0); break;
+      case 'market': h += tabShop(S, B, 0); break;
+      case 'bone': h += tabShop(S, B, 0);
+        // DEV-BAL2：撿骨師營地借宿（睡法照通鋪；誰都收）
+        if (B.lodge) h += '<div class="irow" style="left:0;top:280px">' + svc('lodge', '宿', '借宿', c.lodge + ' 兩・' + sleepTxt(), 'svc-lodge') + '</div><div class="note" style="top:356px" data-testid="lodge-note">睡一夜：疲累清零、寒意歸 0、生命 +30。帳子角落有幾張草蓆，撿骨師不問你是誰，也不問你從哪來。</div>';
+        break;
       case 'smith': h += tabShop(S, B, 0) + forgeStrip(S); break; // DEV-CRAFT2：石記鐵鋪、軍械坊的鍛爐
       // DEV-CAMP：設施藥爐（SPEC-CAMP 2.1；營業中可用、不收錢），與野外同一個藥爐面板
       case 'apoth': h += tabShop(S, B, 0) + furnacePanel(S, 0, 280, false); break;

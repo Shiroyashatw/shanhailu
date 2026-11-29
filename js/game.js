@@ -472,6 +472,9 @@ window.SHL = (function () {
       }
     });
     if (DYN) DYN.afterRestock(); // DEV-DYN：事件的少上架（失竊沒追回）
+    // DEV-BAL2：記下今天每家店上架過哪些貨（只記非裝備的 k、品級、標價），賣光之後收購價上限仍照算（見 resaleCap）
+    S.listed = {};
+    Object.keys(S.shops).forEach((bid) => { S.listed[bid] = (S.shops[bid] || []).filter((r) => r.it.k !== 'eq').map((r) => ({ it: { k: r.it.k, q: r.it.q }, price: r.price, rep: r.rep })); });
     S.shopDay = dayOf(S.t);
   }
   function townHurt(tid) { return (S.world.hurt[tid] || 0) >= dayOf(S.t); }
@@ -618,12 +621,13 @@ window.SHL = (function () {
   function coldOffsetOf(id) { const N = D.NODES[id] || {}, X = D.WILDS[id] || D.DUNGEONS[id] || {}; return N.coldOffset || X.coldOffset || 0; }
   // 禦寒點數 S.warm = min(4, Σ裝備.warm)（裝備數值歸 SPEC-SEASON，目前全為 0）
   function warmPts() { let w = 0; allEquipped().forEach((eq) => (w += eqBase(eq).warm || 0)); return Math.min(D.TIME.COLD.WARM_MAX, w); }
-  // 6.4 寒意每小時變化。outdoor：g = max(0, S_eff + P + W + coldOffset − warm)；其餘為緩解或地城的 coldOffset
+  // 6.4 寒意每小時變化。outdoor：g = max(OUT_FLOOR, S_eff + P + W + coldOffset − warm)；其餘為緩解或地城的 coldOffset
+  // DEV-BAL2（數值抽查 1129 問題 3）：野外下限 0 → −2，g 為負（春夏秋晴天的白天）時照負值退寒、每小時最多退 2；冬季 g 恆正，數字不變
   function coldRate(exposure, t, wx, loc) {
     const C = D.TIME.COLD;
     if (exposure === 'outdoor') {
       const add = TM.modAdd('coldGainAdd', { t, loc, exposure, weather: wx });
-      return Math.max(0, TM.sEff(t) + C.PHASE[phaseOf(t)] + C.WX[wx] + coldOffsetOf(loc) - warmPts() + add);
+      return Math.max(C.OUT_FLOOR, TM.sEff(t) + C.PHASE[phaseOf(t)] + C.WX[wx] + coldOffsetOf(loc) - warmPts() + add);
     }
     if (exposure === 'dungeon') return Math.max(0, coldOffsetOf(loc));
     if (exposure === 'camp') return C.RELIEF.camp[wx];
@@ -1334,7 +1338,28 @@ window.SHL = (function () {
     if (it.m) { const N = CR.K(it.m.sk).N; p = (it.m.named && p ? p : it.m.val) * D.RARITY[gradeOf(it)].mult * (it.m.named ? 1 : N.freePrice); }
     else if (it.q && it.q !== 'white' && p) p *= D.RARITY[it.q].mult;
     const rm = (inShop && ROUTE ? ROUTE.sellMult(it, B) : 1) * (inShop && DYN ? DYN.sellMult(S.townTab, it.k) : 1); // DEV-ROUTE：行會的收購價加成（只在自家店）；DEV-DYN：事件的收購加價
-    return p ? Math.max(1, Math.floor(p * bonus * m * rm * (isPotion(it.k) && tideOn() ? D.TIDE.potMult : 1))) : 0;
+    if (!p) return 0;
+    let v = Math.floor(p * bonus * m * rm * (isPotion(it.k) && tideOn() ? D.TIDE.potMult : 1));
+    if (inShop) { const cap = resaleCap(it); if (cap !== null) v = Math.min(v, cap); }
+    return Math.max(1, v);
+  }
+  // DEV-BAL2（數值抽查 1129 問題 8）：同一家店若自己也上架這件貨，收購價不得高於它的售價 × 0.8
+  // （售價＝玩家當下實際的買價 buyPrice，含議價、聲望、善惡、行會、事件、獸潮之後的價）。封掉「同店買進立刻賣回」。
+  // 「這件貨」＝同一種東西（同 k），且賣的這件品級不高於架上那件（架上是凡品時，良品以上的自煉成品不受限）；
+  // 今天上架過但已賣光的也算（S.listed，restockShops 記下），否則買光最後一件就能原價賣回。沒上架的貨不受影響。
+  const RESALE_CAP = 0.8;
+  function shelfGrade(row) { return row.it.q || D.ITEMS[row.it.k].grade || 'white'; }
+  function resaleCap(it) {
+    if (it.k === 'eq' || !S.townTab) return null;
+    const listed = (S.listed && S.listed[S.townTab]) || [], rows = shopRows().concat(listed);
+    const g = D.RARITY[gradeOf(it)].mult;
+    let cap = null;
+    rows.forEach((row) => {
+      if (!row || !row.it || row.it.k !== it.k || D.RARITY[shelfGrade(row)].mult < g) return;
+      const c = Math.floor(buyPrice(row) * RESALE_CAP);
+      cap = cap === null ? c : Math.min(cap, c);
+    });
+    return cap;
   }
   // 買價：議價與口才打折；天星聲望 10 再九五折；獸潮期間藥水漲價
   function buyPrice(row) {
@@ -1459,7 +1484,7 @@ window.SHL = (function () {
     // SPEC-02 3.6：客棧、茶攤的價格依善惡段與通緝加價；鴉衛（偏正）對惡名要價 ×1.5、見聞換錢 ×0.8。沒案時倍率皆 1
     const mi = LAW ? LAW.priceMult({ type: 'inn' }) : 1, mt = LAW ? LAW.priceMult({ type: 'tea' }) : 1, mc = LAW ? LAW.crowMult() : { price: 1, report: 1 };
     const r = (x) => Math.round(x);
-    return { rest: r(8 * m * mi), soup: r(3 * m * mi), rumor: perk('tan', 50) ? Math.ceil(D.RUMOR.cost / 2) : D.RUMOR.cost, tea: r(2 * mt), nap: r(2 * mt), heal: ROUTE ? Math.ceil(6 * ROUTE.svcMult('heal')) : 6, cleanse: 15, bunk: repOk('dawn', 5) ? 0 : 4, drill: 15, pozhen: 30, judge: r(8 * mc.price), yaying: r(40 * mc.price), report: 8 * mc.report };
+    return { rest: r(8 * m * mi), soup: r(3 * m * mi), rumor: perk('tan', 50) ? Math.ceil(D.RUMOR.cost / 2) : D.RUMOR.cost, tea: r(2 * mt), nap: r(2 * mt), heal: ROUTE ? Math.ceil(6 * ROUTE.svcMult('heal')) : 6, cleanse: 15, bunk: repOk('dawn', 5) ? 0 : 4, lodge: D.BUILDINGS.sg_tent.lodge, drill: 15, pozhen: 30, judge: r(8 * mc.price), yaying: r(40 * mc.price), report: 8 * mc.report };
   }
   // 建築服務：一律先檢查人在不在那種建築裡
   function service(k, arg) {
@@ -1487,6 +1512,11 @@ window.SHL = (function () {
         passTime(2, { fat: 5 }); S.corrupt = 0; log('放血、敷藥、灌湯。侵蝕退了。', 'good'); break;
       case 'bunk': if (!inBld('medic') || !pay(c.bunk)) return;
         sleepToMorning({ hpFloor: 1 }); S.fat = 0; S.cold = 0; S.hp = Math.min(maxHp(), S.hp + 30); log('在營帳的通鋪睡了一夜，疲累清零、生命 +30。', 'good'); break;
+      // DEV-BAL2（數值抽查 1129 問題 4）：撿骨師營地借宿，6 兩一夜，睡法照通鋪（疲累清零、寒意歸 0、生命 +30）。
+      // 撿骨師不屬於任何勢力，不看善惡段、不看通緝；LAW.refuse 本來就不擋 bone 型的店，這裡也不另加門檻
+      case 'lodge': { const B = bld(); if (!inBld('bone') || !B.lodge || !pay(c.lodge)) return;
+        sleepToMorning({ hpFloor: 1 }); S.fat = 0; S.cold = 0; S.hp = Math.min(maxHp(), S.hp + 30);
+        log('撿骨師朝帳子角落的草蓆抬了抬下巴，沒問你是誰。睡了一夜，疲累清零、寒意退盡、生命 +30。', 'good'); break; }
       case 'drill': {
         const P = PROF[arg]; if (!inBld('drill') || !P || P.grp !== 'wu') return; if (!pay(c.drill)) return;
         passTime(4, { fat: 20 }); if (S.dead) return commit();

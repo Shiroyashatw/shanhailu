@@ -207,10 +207,16 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
 
   // ================= 好處：價錢 =================
   const b1 = await ev(page, `roomy(); town('huiyao', 'hy_apoth'); give('herb_zx', 1); give('pot_hp', 1); const h = S.pack.find((x) => x && x.k === 'herb_zx'), p = S.pack.find((x) => x && x.k === 'pot_hp');
-    const r = R.rankOf('xuanhu'); const at = (rk) => { R.mem('xuanhu').rank = rk; const B = D.BUILDINGS.hy_apoth; return [Math.round(R.sellMult(h, B) * 100) / 100, Math.round(R.sellMult(p, B) * 100) / 100, Math.round(R.buyMult(null, B) * 100) / 100, G.sellPrice(p)]; };
+    // DEV-BAL2：藥鋪自己也賣金創藥水，收購價另受「不高於這家店售價 ×0.8」限制；raw＝暫時把架上的金創藥水拿掉量到的未受限收購價
+    const raw = () => { const keep = S.shops.hy_apoth, kl = S.listed; S.shops.hy_apoth = keep.filter((x) => x.it.k !== 'pot_hp'); S.listed = {}; const v = G.sellPrice(p); S.shops.hy_apoth = keep; S.listed = kl; return v; };
+    const shelf = () => G.buyPrice(G.shopRows().find((x) => x.it.k === 'pot_hp'));
+    const r = R.rankOf('xuanhu'); const at = (rk) => { R.mem('xuanhu').rank = rk; const B = D.BUILDINGS.hy_apoth; return [Math.round(R.sellMult(h, B) * 100) / 100, Math.round(R.sellMult(p, B) * 100) / 100, Math.round(R.buyMult(null, B) * 100) / 100, G.sellPrice(p), raw(), shelf()]; };
     const out = { r0: at(0), r1: at(1), r2: at(2) }; R.mem('xuanhu').rank = r;
     return out;`);
-  check('[好處・價錢] 藥鋪收購：採藥人藥材 +10%（成藥不加）；社徒藥材與成藥 +15%、買價九折；藥師 +20%、八折', b1.r0.slice(0, 3).join() === '1.1,1,1' && b1.r1.slice(0, 3).join() === '1.15,1.15,0.9' && b1.r2.slice(0, 3).join() === '1.2,1.2,0.8' && b1.r0[3] <= b1.r1[3] && b1.r1[3] <= b1.r2[3], b1);
+  // DEV-BAL2 改寫：原斷言要求成藥收購價隨階遞增（r0 ≤ r1 ≤ r2）。收購價上限加上後，藥師的八折買價讓同店上限跟著降，
+  // 所以遞增改看未受限的收購價（raw），實際收購價＝min(raw, ⌊這家店的金創藥水買價 ×0.8⌋)
+  check('[好處・價錢] 藥鋪收購：採藥人藥材 +10%（成藥不加）；社徒藥材與成藥 +15%、買價九折；藥師 +20%、八折（未受限收購價隨階遞增）', b1.r0.slice(0, 3).join() === '1.1,1,1' && b1.r1.slice(0, 3).join() === '1.15,1.15,0.9' && b1.r2.slice(0, 3).join() === '1.2,1.2,0.8' && b1.r0[4] <= b1.r1[4] && b1.r1[4] <= b1.r2[4], b1);
+  check('[DEV-BAL2] 同店收購價上限：各階實際收購價＝min(未受限, ⌊藥鋪金創藥水買價 ×0.8⌋)，且一定低於買價（買進賣回不賺）', ['r0', 'r1', 'r2'].every((k) => b1[k][3] === Math.min(b1[k][4], Math.floor(b1[k][5] * 0.8)) && b1[k][3] < b1[k][5]), b1);
 
   // ================= 好處：社徒在藥鋪的藥爐煉，煉壞機率減半 =================
   const ru = await ev(page, `const m = (B) => TM.modMul('craft.ruinMul', { sk: 'yao', scene: 'town', B });
