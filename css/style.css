@@ -1,5 +1,10 @@
 /* 《山海錄》灰盒 v0.25 — 中式暗黑配色（設計基準 1280×720，左 240／中 796／右 220，依視窗等比縮放）
  * 深褐底、羊皮紙色字；朱紅＝危險與撤退；舊金＝銀兩與強調；稀有度：凡品灰、良品藍、稀有金、傳奇橙。 */
+/* Windows 的 Noto Sans／Serif TC（可變字型）文字框高 1.45em（上 1.16＋下 0.288），比 Linux 的後備字（約 1.16em）高，
+ * 13px 字的框會超出 14px 行高、和上下行的框疊在一起。這裡收到 1.16em，上下差（0.872em）不變，所以字畫在同一個位置、像素不變；
+ * 沒裝這兩套字的電腦（Linux、Mac）local() 找不到，這兩個名字直接跳過，照舊用後面的字型。 */
+@font-face { font-family: "SHL Sans"; src: local("Noto Sans TC"); font-weight: 100 900; ascent-override: 101.6%; descent-override: 14.4%; }
+@font-face { font-family: "SHL Serif"; src: local("Noto Serif TC"); font-weight: 100 900; ascent-override: 101.6%; descent-override: 14.4%; }
 :root {
   --page: #0b0a08;
   --bg: #171512;
@@ -24,12 +29,12 @@
   --food: #c9a24a;
   --fat: #6b7fa8;
   --hatch: repeating-linear-gradient(135deg, #191714 0 4px, #14120f 4px 6px);
-  --serif: "Noto Serif TC", "Songti TC", "PMingLiU", "Noto Sans TC", serif;
+  --serif: "SHL Serif", "Noto Serif TC", "Songti TC", "PMingLiU", "Noto Sans TC", serif;
   --scale: 1;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: var(--page); }
-body { font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "WenQuanYi Zen Hei", sans-serif; font-size: 12px; color: var(--ink); line-height: 1.35; }
+body { font-family: "SHL Sans", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "WenQuanYi Zen Hei", sans-serif; font-size: 12px; color: var(--ink); line-height: 1.35; }
 button { font: inherit; color: inherit; cursor: pointer; }
 /* 整個畫面固定 1280×720，由 ui.js 的 fit() 依視窗等比縮放置中 */
 #app { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; background: var(--page); overflow: hidden; transform-origin: 0 0; }
