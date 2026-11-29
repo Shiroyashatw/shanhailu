@@ -16,6 +16,8 @@ window.SHL = (function () {
   function perkOk(f, th) { return repOk(f, th) && (!LAW || LAW.accessOpen(f)); } // 3.6 perkActive：聲望門檻＋善惡段
   // DEV-ROUTE（SPEC-ROUTE）：身分與行會的規則在 js/route.js，載入時呼叫 _attachRoute 掛進來；沒入會時一切照舊
   let ROUTE = null;
+  // DEV-SICK（SPEC-SICK）：生病與生吃的規則在 js/sick.js，載入時呼叫 _attachSick 掛進來；沒載入或沒生病時一切照舊
+  let SICK = null;
 
   // ================= 亂數（可指定種子，方便自動化驗證） =================
   function rnd() {
@@ -216,7 +218,11 @@ window.SHL = (function () {
   }
   function attrName(id) { return D.ATTRS.find((a) => a.id === id).name; }
 
-  function maxHp() { return Math.max(10, 50 + attrVal('ti') * 3 + affixSum('hp') - (S.corrupt || 0) + medBuffSum('maxhp')); } // DEV-CRAFT：補藥的暫時生命上限
+  function maxHp() {
+    const v = Math.max(10, 50 + attrVal('ti') * 3 + affixSum('hp') - (S.corrupt || 0) + medBuffSum('maxhp')); // DEV-CRAFT：補藥的暫時生命上限
+    const m = SICK && S ? SICK.hpMult() : 1; // DEV-SICK：重症的生命上限下降（沒病時不動原值）
+    return m === 1 ? v : Math.max(10, Math.round(v * m));
+  }
   // ---------- 地點、建築、世界觀文本 ----------
   function LORE() { return window.SHL_LORE || { CODEX: {}, NPC: {}, EXPLORE: {}, VISIT: {}, MISS: ['一無所獲。'] }; }
   function place() { return D.PLACES[S.loc] || null; }
@@ -282,6 +288,7 @@ window.SHL = (function () {
     if (S.fat >= 80) m *= 0.85;
     const cf = coldFx(); if (cf.speed) m *= cf.speed; // 寒顫 ×0.9、凍僵 ×0.8（6.1）
     const gr = fAt('f_greasy', S.t); if (gr) m *= 1 - gr / 100; // DEV-CRAFT2 膩：一段時間內腳程略降
+    if (SICK) m *= SICK.speedMult(); // DEV-SICK：風寒重症腳程降一檔
     return m;
   }
   // SPEC-TIME 7.2 腳程：M 以整數百分點 half-up 取兩位，判檔與算時間都用這個值（倍率公式本身不變）
@@ -329,6 +336,7 @@ window.SHL = (function () {
     if (S.food < 20) h -= 0.05;
     const cf = coldFx(); if (cf.hit) h += cf.hit; // 寒顫 −10%、凍僵 −15%（6.1；命中相加後夾 0.3–0.98）
     h += wxHitAdd(); // DEV-WX：弓弩受風與大霧影響（地城不看天候）
+    if (SICK) h += SICK.hitAdd(); // DEV-SICK：瘴病命中 −5%
     return clamp(h, 0.3, 0.98);
   }
   function dodgeChance() { return clamp(0.1 + profLv('shan') * 0.002 + (attrVal('shen') - 10) * 0.01, 0.02, 0.45); }
@@ -684,28 +692,30 @@ window.SHL = (function () {
       // 4. 疲累：沒給就 2／小時；只乘正值（恢復量不乘）；寒意 ≥30（切片起點）再 ×1.2
       const df = opts.fat !== undefined ? (opts.fat * dm) / mins : 2 * f;
       const fm = fatBase * (coldFx(pre.cold).fatMult || 1) * TM.modMul('fatMult', ctx);
+      const fCap = 100 + TM.modAdd('fatCapAdd', ctx); // DEV-SICK：瘴病疲累上限 −15（沒有修正器時就是 100）
       const rawFat = st.fat + (df > 0 ? df * fm : df);
-      st.fat = clamp(rawFat, 0, 100);
+      st.fat = clamp(rawFat, 0, fCap);
       // 5. 寒意
       const rawCold = st.cold + coldRate(exposure, t0, wx, S.loc) * f;
       st.cold = clamp(rawCold, 0, 100);
       // 6. 生命：切片內食、疲、寒都是線性變化，扣血與回復只算「條件成立的那一段」的時間
       //    （AC 23：飽食 5、每小時 1.25，第 4.0 小時歸零，其後 9 小時才扣 3×9＝27；不論就寢是否在整點都一樣）
       const len = (a, b) => Math.max(0, Math.min(a[1], b[1]) - Math.max(a[0], b[0]));
-      const zFood = span(-pre.food, -rawFood, 0, true), fat100 = span(pre.fat, rawFat, 100, true);
+      const zFood = span(-pre.food, -rawFood, 0, true), fat100 = span(pre.fat, rawFat, fCap, true);
       const c90 = span(pre.cold, rawCold, 90, true), c100 = span(pre.cold, rawCold, 100, true), cLt100 = span(pre.cold, rawCold, 100, false);
       const dr = { cold: (DR.cold90 * len(c90, cLt100) + DR.cold100 * len(c100, [0, 1])) * f, food: DR.food * len(zFood, [0, 1]) * f, fat: DR.fat * len(fat100, [0, 1]) * f };
-      const drain = Math.min(dr.cold + dr.food + dr.fat, (DR.cap + TM.modAdd('hpDrainCap', ctx)) * f);
+      dr.sick = TM.modAdd('hpDrainAdd', ctx) * f; // DEV-SICK：重症每小時掉血（腹疾、化膿）；和三項生存扣血一起受上限 6／小時
+      const drain = Math.min(dr.cold + dr.food + dr.fat + dr.sick, (DR.cap + TM.modAdd('hpDrainCap', ctx)) * f);
       const hp0 = st.hp;
       // 自然回復：飽食 ≥30 且 寒意 <60（6.5）
       const rg = len(span(pre.food, rawFood, 30, true), span(pre.cold, rawCold, 60, false));
-      if (!opts.noRegen && rg > 0) st.hp = Math.min(mh, st.hp + D.TIME.REGEN * f * rg);
+      if (!opts.noRegen && rg > 0) st.hp = Math.min(mh, st.hp + D.TIME.REGEN * f * rg * TM.modMul('regenMult', ctx)); // DEV-SICK：化膿時不自然回復
       st.hp -= drain;
       // 睡眠保護（6.5、Q7）：hpFloor 只由客棧 rest／營帳 bunk 傳入，生存扣血最低留到此值；露宿與一般行動不傳
       if (opts.hpFloor !== undefined && st.hp < opts.hpFloor) st.hp = opts.hpFloor;
       if (drain > 0) {
         // 死因：本切片扣血最大的一項，同值時 凍 > 餓 > 力竭
-        const k = ['cold', 'food', 'fat'].reduce((a, b) => (dr[b] > dr[a] ? b : a), 'cold');
+        const k = ['cold', 'food', 'fat', 'sick'].reduce((a, b) => (dr[b] > dr[a] ? b : a), 'cold'); // DEV-SICK：病的扣血最大時死因「病重不起」
         st.cause = D.TIME_STR.cause[k];
       }
       st.t = t1;
@@ -767,6 +777,7 @@ window.SHL = (function () {
     delete S.deadAt;
     wxAfterPass(acc); // DEV-WX：烤乾濕柴、紅霧潮侵蝕、雷擊（只在那種天候裡才擲 S.rng）
     checkDeath();
+    if (SICK) SICK.afterPass(t0); // DEV-SICK：早上的病程、熱症重症昏倒（世界擲骰）
   }
   // 6.5 預覽：純函式，不改 S、不用 S.rng；回傳預測的食、疲、寒、hp 與是否致死（deathIn＝距今幾小時）
   function previewSurvival(hours, opts) {
@@ -912,7 +923,7 @@ window.SHL = (function () {
       log('研讀殘卷，習得「' + D.SKILLS[I.skill].name + '」', 'good');
       return true;
     }
-    if (I.type !== 'use') { log(I.name + '：' + I.desc); return false; }
+    if (I.type !== 'use') { if (SICK) { const r = SICK.useOther(i, inCombat); if (r !== undefined) return r; } log(I.name + '：' + I.desc); return false; } // DEV-SICK：生吃、方子抄本
     const U = useOf(it), u = U.use, c = S.combat, nm = itemName(it), A = (id) => U.aff.includes(id);
     // DEV-CRAFT 塗刃（3.3 油）：舊淬毒油照舊 c.oil = true；合成的油帶藥效機率、透骨、無味
     if (U.mode === 'coat') {
@@ -934,8 +945,9 @@ window.SHL = (function () {
     }
     const onlyCure = Object.keys(u).every((k) => k === 'cure');
     if (u.cure && !u.ward && onlyCure) {
-      if (!c || !c.poison) { log('你沒有中毒。'); return false; }
-      c.poison = 0; log('吞下' + (it.k === 'antidote' ? '解毒丸' : nm) + '，毒解了。', 'good'); fx({ t: 'p_text', text: '解毒' });
+      // DEV-SICK：沒中毒但有對症的病（腹疾）時照樣吃得下去
+      if ((!c || !c.poison) && !(SICK && !c && SICK.wouldTreat(it))) { log('你沒有中毒。'); return false; }
+      if (c && c.poison) { c.poison = 0; log('吞下' + (it.k === 'antidote' ? '解毒丸' : nm) + '，毒解了。', 'good'); fx({ t: 'p_text', text: '解毒' }); }
     } else if (u.cure && c && c.poison) { c.poison = 0; fx({ t: 'p_text', text: '解毒' }); log('毒解了。', 'good'); }
     // DEV-CAMP 祛瘴丸（SPEC-CAMP 2.3）：解毒（中毒時），並在之後 N 分鐘內不中沼毒；沒中毒也能先吃
     if (u.ward) {
@@ -956,7 +968,7 @@ window.SHL = (function () {
       else { S.hp += u.hp; log('你喝下' + nm + '，腹中絞痛，生命 ' + u.hp + '。', 'bad'); S.stats.cause = '誤服' + nm; checkDeath('誤服' + nm); }
     }
     if (u.fat) { S.fat = clamp(S.fat + u.fat, 0, 100); log('服下' + nm + '，疲累 ' + (u.fat > 0 ? '+' : '') + u.fat); if (inCombat && !u.hp) fx({ t: 'p_text', text: '疲累 ' + u.fat }); }
-    if (u.food) { let f = u.food + (it.k === 'ration' ? Math.round(profLv('peng') * 0.2) : 0); if (A('mianchang') && !(u.hp > 0)) { const tot = Math.round(f * U.AN.mianTotal); f = tot; } S.food = clamp(S.food + f, 0, 100); log('吃下' + nm + '，飽食 +' + f); if (inCombat && !u.fat) fx({ t: 'p_text', text: '飽食 +' + f }); }
+    if (u.food) { let f = u.food + (it.k === 'ration' ? Math.round(profLv('peng') * 0.2) : 0); if (A('mianchang') && !(u.hp > 0)) { const tot = Math.round(f * U.AN.mianTotal); f = tot; } if (SICK && SICK.eatMult() < 1) f = Math.round(f * SICK.eatMult()); /* DEV-SICK：腹疾只補七成 */ S.food = clamp(S.food + f, 0, 100); log('吃下' + nm + '，飽食 +' + f); if (inCombat && !u.fat) fx({ t: 'p_text', text: '飽食 +' + f }); }
     // SPEC-TIME 10.1：物品 use.cold（暖身，負值＝降寒意）
     if (u.cold) { S.cold = clamp((S.cold || 0) + u.cold, 0, 100); log(nm + '下肚，' + D.TIME_STR.stat.cold + ' ' + u.cold); }
     // DEV-CRAFT 新效果：生命上限、安神、侵蝕、昏睡
@@ -971,8 +983,9 @@ window.SHL = (function () {
     if (U.uq === 'tongling' && S.corrupt > 0) { S.corrupt = 0; log('通靈：侵蝕全清。', 'good'); }
     if (u.sleep && !c) {
       if (medBuffSum('calm')) log('一陣睏意湧上來，你定住了心神（定心）。', 'good');
-      else { log('你喝下' + nm + '，眼前一黑，昏睡了 ' + u.sleep + ' 小時。', 'bad'); spendUse(i, it, U); passTime(u.sleep, { fat: -u.sleep * 4 }); return true; }
+      else { log('你喝下' + nm + '，眼前一黑，昏睡了 ' + u.sleep + ' 小時。', 'bad'); const cp = Object.assign({}, it, { n: 1 }); spendUse(i, it, U); if (SICK) SICK.medUsed(cp); passTime(u.sleep, { fat: -u.sleep * 4 }); return true; }
     }
+    if (SICK && !c) SICK.medUsed(Object.assign({}, it, { n: 1 })); // DEV-SICK：對症的藥看藥性與強度治病（戰鬥中不看）
     return spendUse(i, it, U);
   }
   // DEV-CRAFT：一份用掉（靈潤＝一份可以用兩次）
@@ -1254,6 +1267,7 @@ window.SHL = (function () {
     if (totalWt() > carryCap() * 1.25) { log('背得太重寸步難行，先丟掉些東西。', 'bad'); return emit(); }
     const p = travelPreview(to);
     if (!p.edges.length) return;
+    if (SICK) { const why = SICK.travelBlock(p.hours); if (why) { log(why, 'bad'); return emit(); } } // DEV-SICK：腹疾重症不能趕路超過 4 小時
     if (!deathConfirm('travel:' + to + ':' + S.t, p.surv)) return; // 預測會死：二次確認（6.5）
     const from = S.loc, fromName = D.NODES[from].name;
     if (S.ground.items.length && S.ground.node === S.loc) log('留在' + fromName + '地面的東西沒帶走。');
@@ -1262,7 +1276,9 @@ window.SHL = (function () {
     const bandId = loadBand().id;
     // B6：先 passTime（exposure 明確為 outdoor），走完才改 S.loc；途中死亡時死亡地點記為「途中」
     enRoute = { from, to };
+    if (SICK) SICK.walk(true); // DEV-SICK：夏季穿重甲趕路（熱症）
     passTime(p.hours, p.passOpts);
+    if (SICK) SICK.walk(false);
     // DEV-WX：大霧裡走野徑可能迷路，多走 1–2 小時（只在大霧時擲 S.rng）
     if (!S.dead && p.lostP && rnd() < p.lostP) { const h = ri(D.WX.HEAVYFOG.LOST_H[0], D.WX.HEAVYFOG.LOST_H[1]); passTime(h, { exposure: 'outdoor' }); log(wxTx(D.WX_STR.lost, { h }), 'bad'); }
     enRoute = null;
@@ -1345,6 +1361,7 @@ window.SHL = (function () {
     S.townTab = t || null; S.trade = null; S.street = null;
     S.say = t ? { npc: D.BUILDINGS[t].npc, text: npcLine(D.BUILDINGS[t].npc, 'greet') } : null;
     if (t) omenSay(D.BUILDINGS[t].npc); // DEV-WX：前兆日茶攤、客棧主動講
+    if (t) TM.emit('bld.enter', { bid: t }); // DEV-SICK：進店的掛點（流浪商人的傳聞）；處理器只記日誌
     emit();
   }
   function shopRows() { return S.shops[S.townTab] || []; }
@@ -1453,7 +1470,9 @@ window.SHL = (function () {
     switch (k) {
       case 'rest': if (!inBld('inn') || !pay(c.rest)) return;
         // 6.4：客棧睡一夜寒意歸 0（與疲累同步）；侵蝕 −10（v0.3 既有；DEV-TIME 合併時這段被接到註解後面而失效，1129 數值抽查發現後修回）
+        if (SICK) SICK.beginSleep('bed'); // DEV-SICK：在客棧、營房睡過一晚，輕症比較容易自己好
         sleepToMorning({ hpFloor: 1 }); S.fat = 0; S.cold = 0; if (S.corrupt) S.corrupt = Math.max(0, S.corrupt - 10); S.hp = maxHp();
+        if (SICK) SICK.endSleep();
         log('歇了一夜，疲累清零、生命回滿。', 'good'); break;
       // DEV-CAMP（SPEC-CAMP 3）：兩間客棧賣柴，1 兩 1 根
       case 'wood': if (!inBld('inn')) return; if (!canAdd({ k: 'wood', n: 1 })) { log('行囊放不下。', 'bad'); return emit(); } if (!pay(D.CAMP.INN_WOOD)) return;
@@ -1466,11 +1485,13 @@ window.SHL = (function () {
       case 'nap': if (!inBld('tea') || !pay(c.nap)) return;
         passTime(2, { fat: -20 }); log('在茶攤的長凳上歇了兩個小時，疲累 −20'); break;
       case 'heal': if (!inBld('medic')) return; if (S.hp >= maxHp()) { log('破曉醫官看了你一眼：「沒傷。」'); return emit(); } if (!pay(c.heal)) return;
-        passTime(1, { fat: 0 }); S.hp = maxHp(); log('傷口重新包過，生命回滿。', 'good'); break;
+        passTime(1, { fat: 0 }); S.hp = maxHp(); log('傷口重新包過，生命回滿。', 'good'); if (SICK) SICK.patched(); break; // DEV-SICK：包過傷口＝看過診，不會化膿
       case 'cleanse': if (!inBld('medic')) return; if (!S.corrupt) { log('你身上沒有侵蝕。'); return emit(); } if (!pay(c.cleanse)) return;
         passTime(2, { fat: 5 }); S.corrupt = 0; log('放血、敷藥、灌湯。侵蝕退了。', 'good'); break;
       case 'bunk': if (!inBld('medic') || !pay(c.bunk)) return;
-        sleepToMorning({ hpFloor: 1 }); S.fat = 0; S.cold = 0; S.hp = Math.min(maxHp(), S.hp + 30); log('在營帳的通鋪睡了一夜，疲累清零、生命 +30。', 'good'); break;
+        if (SICK) SICK.beginSleep('bed');
+        sleepToMorning({ hpFloor: 1 }); S.fat = 0; S.cold = 0; S.hp = Math.min(maxHp(), S.hp + 30); log('在營帳的通鋪睡了一夜，疲累清零、生命 +30。', 'good');
+        if (SICK) SICK.endSleep(); break;
       case 'drill': {
         const P = PROF[arg]; if (!inBld('drill') || !P || P.grp !== 'wu') return; if (!pay(c.drill)) return;
         passTime(4, { fat: 20 }); if (S.dead) return commit();
@@ -1516,7 +1537,7 @@ window.SHL = (function () {
       case 'yaying': if (!inBld('crow') || S.skills.includes('yaying')) return;
         if (!perkOk('crow', 14)) { log('鴉首沒有回答。（鴉衛聲望 14）', 'bad'); return emit(); } if (!pay(c.yaying)) return;
         passTime(3, { fat: 10 }); S.skills.push('yaying'); log('鴉首教了你怎麼把自己藏進影子裡。習得〈鴉影〉。', 'good'); break;
-      default: if (LAW && LAW.service(k, arg)) break; return; // SPEC-02：銷過、繳罰金、自首、疏通
+      default: if (SICK && SICK.service(k, arg)) break; if (LAW && LAW.service(k, arg)) break; return; // DEV-SICK：看診；SPEC-02：銷過、繳罰金、自首、疏通
     }
     commit();
   }
@@ -2565,7 +2586,9 @@ window.SHL = (function () {
     if (si.pitch && !pitchTarp()) return commit(); // DEV-WX：下雨下雪或大風，有油布棚就先搭（0.5 小時）
     // 夜警風險照 SPEC-TIME 7.1（有火沒火一樣）；DEV-WX 的遮蔽與颶風倍率經 Time.mod('riskMul') 進來
     const risk = campRisk(S.t);
+    if (SICK) SICK.beginSleep('camp'); // DEV-SICK：露宿（輕症自己好的機率較低；沼地過夜有瘴病）
     passTime(si.hours, si.opts);
+    if (SICK) SICK.endSleep();
     S.medfx = (S.medfx || []).filter((x) => x.k !== 'f_fresh'); // 鮮用掉了
     if (S.dead) return commit();
     gainProf('ying', 8);
@@ -3325,6 +3348,7 @@ window.SHL = (function () {
     log('戰鬥勝利' + (silver ? '，得銀 ' + silver + ' 兩' : '') + (names.length ? '；' + names.join('、') : ''), 'good');
     S.combat = null; S.retreatSel = [];
     S.scene = 'loot';
+    if (SICK) SICK.combatEnd(); // DEV-SICK：戰後生命低於四成，12 小時內沒處理會化膿
   }
   // 掉寶：良品以上未鑑定
   function lootEq(rarity) {
@@ -3336,6 +3360,7 @@ window.SHL = (function () {
   function endCombat(how) {
     const c = S.combat, ctx = c.ctx;
     S.combat = null; S.retreatSel = [];
+    if (SICK && !S.dead) SICK.combatEnd();
     if (ctx.type === 'law' && LAW) return LAW.combatEnd(ctx, how, c);
     if (ctx.type === 'event' && ctx.then) return arrive(ctx.then);
     enterNode(ctx.node);
@@ -3460,9 +3485,10 @@ window.SHL = (function () {
     // DEV-LAW：js/law.js 用的內部介面（不給 UI 用）
     _attachLaw: (L) => { LAW = L; },
     _attachRoute: (R) => { ROUTE = R; }, // DEV-ROUTE：js/route.js
+    _attachSick: (X) => { SICK = X; }, // DEV-SICK：js/sick.js
     _k: { get S() { return S; }, log, rnd, ri, pick, clamp, r2, wrnd, passTime, emit, commit, save, startCombat, die, checkDeath, addItem, removeItem, countItem, padPack, newEq, eqBase,
       maxHp, attrVal, profLv, gainProf, repOf, repOk, addRep, townOf, enterNode, retreatChance, fullName, fmtTime, fmtClock, dayOf, phaseOf, bld, inBld, place, known, HOOKS,
-      canAdd, nodeState, gatherFat, perk }, // DEV-ROUTE 用
+      canAdd, nodeState, gatherFat, perk, priceBonus, priceTable: () => priceTable() }, // DEV-ROUTE 用（priceBonus、priceTable：DEV-SICK 流浪商人）
     _debug: { passTime, sleepFoodCost, addItem, die, startCombat, newEq, gainProf, addRumor, worldTick, lootEq, addRep, addCodex, addCorrupt,
       townTick, newDay, wrnd, tradeTax, HOOKS, craftForce: (f) => { crForce = f || null; }, strike, gatherGrade, skinDrops, rainedYesterday, setNoise: (on) => { NOISE = !!on; }, rnd,
       regionTick, banditKilled, tideDelta, tideTarget, truthW, liveTruth, genQuests, killEnemy, victory,

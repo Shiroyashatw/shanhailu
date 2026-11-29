@@ -1,0 +1,34 @@
+/* DEV-SICK 生病、生吃與流浪商人（js/sick.js、js/peddler.js） */
+/* 右欄病牌：病名＋輕／重（輕＝黃框、重＝紅框）；擠的時候只留一個字 */
+.stc.skc { width: auto; padding: 0 3px; gap: 1px; color: #d8b84a; border-color: #8a7330; }
+.stc.skc b { font-size: 11px; font-weight: 700; }
+.stc.skc i { font-style: normal; font-size: 9px; color: var(--ink-2); margin-left: 1px; }
+.stc.skc.sk-severe { color: var(--red); border-color: var(--red); }
+.stc.skc.sk-severe i { color: var(--red); }
+.stc.skc.tight { padding: 0 2px; }
+/* 建築標頭的看診鈕（排在「閒談」「回到街上」下面） */
+.bbtns .btn.skdiag { height: 28px; font-size: 12px; padding: 0 4px; }
+/* 野外：生吃提醒、喝生水 */
+.skraw { position: absolute; left: 6px; bottom: 32px; padding: 2px 8px; white-space: nowrap; border: 1px solid #d8b84a; background: rgba(16, 15, 12, .92); color: #d8b84a; font-size: 12px; line-height: 17px; z-index: 3; }
+.btn.skdrink { position: absolute; right: 168px; top: 6px; height: 28px; padding: 0 8px; }
+/* 記事「病」頁 */
+.jrow.skrow .stc { flex: none; width: 28px; height: 28px; }
+.skhist { display: flex; gap: 12px; align-items: center; border-bottom: 1px solid var(--line-soft); padding: 4px 6px; font-size: 12px; }
+.skhist b { width: 72px; flex: none; }
+.skhist span { color: var(--ink-2); }
+.skhist span:last-child { margin-left: auto; }
+/* 流浪商人 */
+.fig.pdfig > span { border-color: var(--gold-d); color: var(--gold); }
+.pdhead { display: flex; gap: 12px; align-items: flex-start; margin: 4px 0 10px; }
+.pdface { width: 80px; height: 80px; flex: none; border: 1px solid var(--gold-d); background: #100f0c; display: flex; align-items: center; justify-content: center; }
+.pdsay { flex: 1; min-height: 60px; border: 1px solid var(--line); background: #100f0c; padding: 8px 12px; font-size: 13px; line-height: 21px; display: flex; flex-direction: column; }
+.pdsay .sub { font-size: 12px; margin-top: 4px; }
+.ttl.pdttl { position: static; margin: 6px 0 4px; }
+.pdgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.pdgrid.sell { max-height: 190px; overflow-y: auto; }
+.pdrow { display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 6px; border: 1px solid var(--line-soft); background: var(--cell); }
+.pdrow.rare { border-color: var(--gold-d); }
+.pdrow .pdn { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 15px; }
+.pdrow .pdn b { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pdrow .pdn span { font-size: 11px; color: var(--ink-2); white-space: nowrap; }
+.pdrow .btn { height: 26px; padding: 0 10px; flex: none; }

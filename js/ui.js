@@ -7,6 +7,7 @@
   const IC = window.SHL_ICONS || { has: () => false };
   const LAWX = window.SHL_LAW || null; // DEV-LAW 的畫面（js/law.js）
   const RTX = window.SHL_ROUTE || null; // DEV-ROUTE 身分與行會的畫面（js/route.js）
+  const SKX = window.SHL_SICK || null, PDX = window.SHL_PEDDLER || null; // DEV-SICK 生病、生吃（js/sick.js）與流浪商人（js/peddler.js）
   const SC = window.SHL_SCENES || { has: () => false, buildings: {} };
   const Q = new URLSearchParams(location.search);
   // 戰鬥演出：?fx=0 關閉（自動化測試用）
@@ -250,7 +251,7 @@
       if (it.k === 'eq') { html = eqTipHtml(it.eq, cmpFor(it.eq), priceLineFor(it)); rc = RAR_CLS[it.eq.rarity]; if (kind === 'ground') html = html.replace(/點＝(裝備|鑑定)/, '點＝撿起'); }
       else {
         const I = D.ITEMS[it.k];
-        let hint = I.type === 'use' ? '點＝使用' : I.type === 'scroll' ? '點＝研讀' : '';
+        let hint = I.type === 'use' ? '點＝使用' : I.type === 'scroll' ? '點＝研讀' : (SKX && SKX.tipHint(it)) || ''; // DEV-SICK：生吃、讀抄本
         if (kind === 'ground') hint = '點＝撿起';
         if (kind === 'pack' && S.scene === 'town' && G.bld() && G.bld().buys) hint = '點＝選取・右鍵＝賣';
         if (kind === 'pack' && S.combat) hint = I.type === 'use' ? '點＝使用（耗一回合）' : '';
@@ -304,10 +305,11 @@
     // 連日天象來襲或過後時再加一張天象牌。狀態多的時候風牌只留圖示，不擠掉護甲與傷害
     const WS = G.wxStatus(), wv = WS.wind, WX = D.WX, WXS = D.WX_STR;
     const wtip = tx(WXS.windTip, { name: WX.WIND.NAMES[wv.level], dir: wv.level ? '・' + tx(WXS.windDir, { dir: WX.WIND.DIR_NAMES[wv.dir] }) : '', cold: WX.WIND.COLD[wv.level], burn: WX.WIND.BURN[wv.level], bow: wv.level ? Math.round(WX.WIND.BOW[wv.level] * 100) + '%' : '±0' });
-    const crowd = sts.length + (WS.evName ? 1 : 0) >= 3;
+    const nSick = SKX ? SKX.list().length : 0; // DEV-SICK 右欄病牌：病名＋輕／重；擠的時候只留一個字
+    const crowd = sts.length + (WS.evName ? 1 : 0) + nSick >= 3, sickTight = nSick && (nSick >= 2 || sts.length + (WS.evName ? 1 : 0) + nSick * 2 >= 4);
     const wchip = '<span class="wndc lv' + wv.level + (crowd ? ' tight' : '') + '" data-testid="wind" title="' + wtip + '">' + ico('wd_' + wv.level, '風', 16) + (crowd ? '' : '<b>' + WX.WIND.NAMES[wv.level] + '</b>' + (wv.level ? '<small>' + WX.WIND.DIR_NAMES[wv.dir] + '</small>' : '')) + '</span>';
     const echip = WS.evName ? '<span class="stc wxev ev-' + WS.event.kind + '" data-testid="wx-event" title="' + WS.evName + '">' + ico('wx_' + WS.event.kind, WXS.kinds[WS.event.kind].slice(0, 1), 16) + '</span>' : '';
-    h += '<div class="strow" style="top:' + (showCold ? 146 : 141) + 'px;height:' + (showCold ? 20 : 22) + 'px" data-testid="statuses">' + wchip + echip + sts.map((x) => '<span class="stc' + (x[4] || '') + '" title="' + x[3] + '"' + (x[1] === '寒' ? ' data-testid="st-cold"' : '') + '>' + ico(x[0], x[1], 16) + '</span>').join('') + '<span class="stt">護甲 ' + G.armor() + '・傷 ' + G.weaponDmg().join('–') + '</span></div>';
+    h += '<div class="strow" style="top:' + (showCold ? 146 : 141) + 'px;height:' + (showCold ? 20 : 22) + 'px" data-testid="statuses">' + wchip + echip + (nSick ? SKX.chips(sickTight) : '') + sts.map((x) => '<span class="stc' + (x[4] || '') + '" title="' + x[3] + '"' + (x[1] === '寒' ? ' data-testid="st-cold"' : '') + '>' + ico(x[0], x[1], 16) + '</span>').join('') + '<span class="stt">護甲 ' + G.armor() + '・傷 ' + G.weaponDmg().join('–') + '</span></div>';
     h += '<div class="sep" style="top:168px"></div>';
     // 7 素質
     h += '<div class="attrs" data-testid="attrs">';
@@ -645,7 +647,7 @@
     const shut = !G.isOpen(S.townTab, S.t);
     h += '<div class="btitle"><b data-testid="bld-name">' + B.name + '</b><span>' + NP.name + (NP.title ? '・' + NP.title : '') + '</span>' + (F ? '<span class="bfac">' + ico(F.ic, F.g, 16) + F.name + ' ' + Math.floor(G.repOf(B.faction)) + '</span>' : '') + (shut ? '<span class="bshut" data-testid="shop-shut">' + G.closedTag(S.townTab) + '</span>' : '') + (LAWX ? LAWX.bldBtn(S, B) : '') + (RTX ? RTX.bldBtn(S, B) : '') + '</div>';
     h += '<div class="bsay" data-testid="say">' + esc((S.say && S.say.text) || '……') + '</div>';
-    h += '<div class="bbtns"><button class="btn" data-a="talk" data-v="' + B.npc + '" data-testid="btn-talk">閒談</button><button class="btn dark" data-a="tab" data-v="" data-testid="btn-street">回到街上</button></div></div>';
+    h += '<div class="bbtns"><button class="btn" data-a="talk" data-v="' + B.npc + '" data-testid="btn-talk">閒談</button><button class="btn dark" data-a="tab" data-v="" data-testid="btn-street">回到街上</button>' + (SKX ? SKX.bldBtn(S, B) : '') + '</div></div>'; // DEV-SICK：藥鋪、藥攤、傷兵帳的「看診」
     h += '<div class="tpanel' + (shut ? ' shut' : '') + '">';
     const c = G.innCost();
     const svc = (k, g, name, sub, tid, dis) => '<div class="ibox' + (dis ? ' dis' : '') + '" data-a="svc" data-v="' + k + '" data-testid="' + (tid || 'svc-' + k.split(':')[0]) + '"><span class="ic">' + g + '</span><span><b>' + name + '</b>' + sub + '</span></div>';
@@ -920,12 +922,15 @@
     // DEV-WX（SPEC-WX 第 4 節）：看天色（不花時間）；颶風過後的斷路在這一端時可以清路
     const XS = D.WX_STR, WS = G.wxStatus();
     h += '<button class="btn skyb" style="position:absolute;right:92px;top:6px" data-a="lookSky" data-testid="btn-sky" title="' + XS.skyTip + '">' + ico('wx_' + WS.weather, '天', 16) + XS.sky + '</button>';
+    if (SKX) h += SKX.drinkBtn(); // DEV-SICK：有水的野地可以喝生水
     const bk = WS.blocked;
     if (bk && (bk.a === S.loc || bk.b === S.loc)) { const C = D.WX.TYPHOON; h += '<button class="btn gold" style="position:absolute;right:6px;top:36px" data-a="clearRoad" data-testid="btn-clear" title="' + tx(XS.blocked, { a: D.NODES[bk.a].name, b: D.NODES[bk.b].name, n: bk.left }) + '">' + XS.clear + '（往' + D.NODES[bk.a === S.loc ? bk.b : bk.a].name + '）' + tx(XS.clearSub, { h: C.CLEAR_H, fat: C.CLEAR_FAT }) + '</button>'; }
     const wev = WS.event, wwarn = wev && wev.phase === 'strike' && (wev.kind === 'typhoon' || (wev.kind === 'redmist' && D.WX.REDMIST.WEST.includes(S.loc))) ? tx(XS.wildWarn[wev.kind], { kind: XS.kinds.typhoon }) : '';
     if (wwarn) h += '<div class="wxwarn" data-testid="wild-wxwarn">' + wwarn + '</div>';
     h += rumorChips(S);
     if (RTX) h += RTX.wildHtml(S); // DEV-ROUTE：身分的專屬動作（窯幫探脈）
+    if (SKX) h += SKX.wildHtml(S); // DEV-SICK：餓到警示階段時提醒可以生吃
+    if (PDX) h += PDX.wildHtml(S); // DEV-SICK：流浪商人（到了才看得到）
     G.wildPoints(S.loc).forEach((p) => {
       const n = ns.pts[p.id] || 0; const done = n <= 0;
       h += '<div class="gpt' + (done ? ' done' : '') + '" data-a="gpt" data-v="' + p.id + '" data-testid="gpt-' + p.id + '" style="left:' + (p.x - 22) + 'px;top:' + (p.y - 22) + 'px">' + ico(PT_IC[p.kind], '', 32) + '</div>';
@@ -1147,7 +1152,7 @@
       h += '<h2>日誌</h2><div class="olog">' + S.log.slice().reverse().map((l) => '<div class="' + l.cls + '">' + G.fmtClock(l.t) + '・第 ' + G.dayOf(l.t) + ' 日　' + esc(l.text) + '</div>').join('') + '</div>';
     } else if (S.overlay === 'journal') {
       const tab = S.journalTab || 'quest'; const day = G.dayOf(S.t); const L = G.LORE();
-      h += '<h2>記事</h2><div class="jtabs">' + [['quest', '委託 ' + G.activeQuests().length], ['rumor', '傳聞 ' + S.rumors.length], ['codex', '見聞錄 ' + S.codex.length + '/' + Object.keys(L.CODEX).length], ['dex', dexTabName()]].concat(G.Craft.skills().filter((k) => k !== 'yao').map((k) => ['dex_' + k, dexTabName(k)])).map(([k, n]) => '<button class="' + (tab === k ? 'on' : '') + '" data-a="journal" data-v="' + k + '" data-testid="jtab-' + k + '">' + n + '</button>').join('') + '</div><div class="jbody">';
+      h += '<h2>記事</h2><div class="jtabs">' + [['quest', '委託 ' + G.activeQuests().length], ['rumor', '傳聞 ' + S.rumors.length], ['codex', '見聞錄 ' + S.codex.length + '/' + Object.keys(L.CODEX).length], ['dex', dexTabName()]].concat(G.Craft.skills().filter((k) => k !== 'yao').map((k) => ['dex_' + k, dexTabName(k)])).concat(SKX ? [['sick', SKX.tabName()]] : []).map(([k, n]) => '<button class="' + (tab === k ? 'on' : '') + '" data-a="journal" data-v="' + k + '" data-testid="jtab-' + k + '">' + n + '</button>').join('') + '</div><div class="jbody">';
       if (tab === 'quest') {
         const list = G.activeQuests();
         if (!list.length) h += '<p class="sub">手上沒有委託。到城鎮的委託板接榜，或和街上的人聊聊。</p>';
@@ -1160,6 +1165,8 @@
         h += dexBody(S);
       } else if (/^dex_/.test(tab)) {
         h += dexBody(S, tab.slice(4));
+      } else if (tab === 'sick' && SKX) {
+        h += SKX.journalHtml(S); // DEV-SICK：記事的「病」頁
       } else {
         D.CODEX_CATS.forEach((cat) => {
           const ids = Object.keys(L.CODEX).filter((k) => L.CODEX[k].cat === cat);
@@ -1200,6 +1207,8 @@
         h += '</div>';
       });
       h += '</div></div>';
+    } else if (S.overlay === 'peddler' && PDX) {
+      h += PDX.overlayHtml(S); // DEV-SICK：流浪商人的貨架
     } else if (S.overlay === 'law' && LAWX) {
       h += LAWX.overlayHtml(S);
     } else if (S.overlay === 'route' && RTX) {
@@ -1461,6 +1470,8 @@
       case 'overlay': if (v === 'faction' && WUI) WUI.resetTab(); return G.setOverlay(v);
       case 'law': return LAWX && LAWX.uiAct(v);
       case 'route': return RTX && RTX.uiAct(v);
+      case 'sick': return SKX && SKX.uiAct(v); // DEV-SICK
+      case 'ped': return PDX && PDX.uiAct(v); // DEV-SICK 流浪商人
       case 'restart': return G.restart();
       case 'restartAsk': if (window.confirm('確定放棄此生？存檔將刪除。')) G.restart(); return;
       default: if (WUI && WUI.act(a, v, S, G)) return renderAll(G.state);   // 世界地圖資訊卡、勢力總覽
