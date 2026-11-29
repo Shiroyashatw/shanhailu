@@ -124,7 +124,7 @@
     Object.keys(ring).forEach((t) => {
       const n = D.NODES[t], L = ring[t], p = WO.POINTS[n.pt];
       L.forEach((pt, i) => {
-        const a = Math.PI + (L.length > 1 ? (i * Math.PI) / (L.length - 1) : Math.PI / 2), nm = WO.POINTS[pt].name, b = AL[pt][1] && D.BUILDINGS[AL[pt][1]];
+        const sp = Math.PI * Math.max(1, (L.length - 1) / 6), a = Math.PI - (sp - Math.PI) / 2 + (L.length > 1 ? (i * sp) / (L.length - 1) : Math.PI / 2), nm /* DEV-HUNT：鎮內點超過 7 個時弧往兩側延長，點距不變 */ = WO.POINTS[pt].name, b = AL[pt][1] && D.BUILDINGS[AL[pt][1]];
         out.push({ key: 'a:' + pt, id: t, alias: pt, x: n.x + Math.cos(a) * 1.9, y: n.y + Math.sin(a) * 1.9, n, name: nm, block: p ? p.block : '', region: regionAt(n.x, n.y), src: { id: pt, kind: '鎮內', tip: '前往' + n.name + (b ? '，直接進' + b.name : '') } });
       });
     });
@@ -228,7 +228,7 @@
     // 介面固定佔用的位置：右上工具列、左下圖例鈕、右下資訊卡
     occ.push([MW - 352, 0, 352, 40]);                       // 右上：回到我這裡、看全大陸、勢力範圍、＋、－
     const blk0 = typeof G.blockedEdge === 'function' ? G.blockedEdge() : null;
-    const storm0 = typeof G.edgeOpen === 'function' && D.EDGES.some((e) => !G.edgeOpen(e) && !(blk0 && blk0.key === [e.a, e.b].sort().join('-')));
+    const storm0 = typeof G.edgeOpen === 'function' && D.EDGES.some((e) => !G.edgeOpen(e) && !(blk0 && blk0.key === (e.orig || [e.a, e.b].sort().join('-'))));
     if (storm0) occ.push([0, 0, 300, 34]);   // 左上：颶風說明
     if (!LEGO) occ.push([0, MH - 32, 70, 32]);   // 左下：圖例鈕（打開的圖例等標記排好再挑角落，見下）
     // ---- 可前往的點：聚合 ----
@@ -463,8 +463,9 @@
       if (!ok(e)) {                           // 斷路：中間斷開一截
         const a = cut(path, 0, 0.4), b = cut(path, 0.6, 1);
         base += line(a, 'wr-cas ' + kind + ' brk') + line(b, 'wr-cas ' + kind + ' brk') + line(a, 'wr ' + kind + ' brk') + line(b, 'wr ' + kind + ' brk');
-        const m = along(path, 0.5), key = [e.a, e.b].sort().join('-');
-        if (!(blk && blk.key === key)) { storm = true; return; }   // 颶風來襲時所有野徑都斷：線畫斷開，不逐條標字（左上一行說明）
+        const m = along(path, 0.5), key = e.orig || [e.a, e.b].sort().join('-'); // 拆開的邊照原本那一條認（DEV-BLACK：岔口路障把岔口—赤石廢礦拆成兩段）
+        if (!(blk && blk.key === key)) { storm = true; return; }
+        if (marks.includes('road-broken-' + key + '"')) return; // 拆成幾段也只標一個「斷」   // 颶風來襲時所有野徑都斷：線畫斷開，不逐條標字（左上一行說明）
         if (sx(m[0]) < 12 || sy(m[1]) < 12 || sx(m[0]) > MW - 12 || sy(m[1]) > MH - 12) return;
         marks += '<div class="wbrk" data-testid="road-broken-' + key + '" title="' + (blk && blk.key === key ? '颶風過後斷路，暫時不能走' : '颶風來襲，野徑不能走') + '" data-wx="' + R1(m[0]) + '" data-wy="' + R1(m[1]) + '" data-ox="-10" data-oy="-10" style="left:' + Math.round(sx(m[0]) - 10) + 'px;top:' + Math.round(sy(m[1]) - 10) + 'px">斷</div>';
         return;

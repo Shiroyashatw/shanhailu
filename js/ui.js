@@ -9,7 +9,9 @@
   const RTX = window.SHL_ROUTE || null; // DEV-ROUTE 身分與行會的畫面（js/route.js）
   const DYNX = window.SHL_DYNUI || null; // DEV-DYN 動態地點與事件的畫面（js/ui_dyn.js）
   const SKX = window.SHL_SICK || null, PDX = window.SHL_PEDDLER || null; // DEV-SICK 生病、生吃（js/sick.js）與流浪商人（js/peddler.js）
+  const NPX = window.SHL_NPC || null; // DEV-NPC 職位與人事（js/npc.js）：名牌「職位名　全名」、臉、出缺、世間誌
   const SC = window.SHL_SCENES || { has: () => false, buildings: {} };
+  const BKX = window.SHL_BLACK || null; // DEV-BLACK 黑市與壞事（js/black.js）：後巷、偷竊、埋伏、鬼市的按鈕與面板
   const STX = window.SHL_SITES || null; // DEV-NODE 地點模板（js/sites.js）：野外畫面的建築列與「看」的按鈕
   // DEV-NODE：沒有手畫 wild_<id> 的新地點用組出來的 site_<id>
   const wildBg = (id) => (SC.has('wild_' + id) ? 'wild_' + id : SC.has('site_' + id) ? 'site_' + id : null);
@@ -43,7 +45,7 @@
     if (id && IC.has(id)) return '<i class="px ic-' + id + '"' + (size ? ' style="width:' + size + 'px;height:' + size + 'px"' : '') + '></i>';
     return '<span class="gl">' + (glyph || '') + '</span>';
   }
-  function itIco(it, size) { return it.k === 'eq' && it.eq.unid ? ico(G.itemIcon(it), G.itemGlyph(it), size) + '<span class="unid">?</span>' : ico(G.itemIcon(it), G.itemGlyph(it), size); }
+  function itIco(it, size) { return (it.k === 'eq' && it.eq.unid ? ico(G.itemIcon(it), G.itemGlyph(it), size) + '<span class="unid">?</span>' : ico(G.itemIcon(it), G.itemGlyph(it), size)) + (G.markOf && G.markOf(it) ? '<span class="tl mk" data-testid="mk" style="top:auto;bottom:1px;color:#e0584a">贓</span>' : ''); } // DEV-BLACK：贓物角標
   function rcls(it) { const c = RAR_CLS[G.gradeOf(it)]; return c ? ' ' + c : ''; } // DEV-CRAFT：材料與成品也有品級框
   function scn(id) { return SC.has(id) ? ' sc-' + id : ''; }
   // 題材文字表代入：{名稱} → vars[名稱]（DEV-05；句子都在 D.TEXT，不在這裡寫死）
@@ -126,14 +128,15 @@
   // DEV-CRAFT2：自己打的兵甲（礦性、比照基底多了什麼、異效、煞）
   function forgeLines(eq) {
     const out = [], F = eq.forged; if (!F && !eq.odd) return out;
-    const T = G.Craft.K('duan'), B0 = D.BASES[eq.base], B = G.eqBase(eq), d = [];
+    const T = G.Craft.K((F && F.sk) || 'duan'), B0 = D.BASES[eq.base], B = G.eqBase(eq), d = [], PW = (T.S && T.S.patWord) || '圖樣'; // DEV-HUNT：皮件（F.sk＝'pi'）
     if (F) {
       const ps = Object.keys(F.pts || {}).map((k) => T.props[k].name + ' ' + F.pts[k]).join('・');
-      out.push({ t: '自己打的' + (F.rid ? '（' + T.recipes.find((r) => r.id === F.rid).name + '圖樣）' : '（自由打）') + (ps ? '・超出基準的礦性 ' + ps : ''), c: 'jade' });
+      out.push({ t: '自己' + T.verb + '的' + (F.rid ? '（' + T.recipes.find((r) => r.id === F.rid).name + PW + '）' : '（自由打）') + (ps ? '・超出基準的' + T.propWord + ' ' + ps : ''), c: 'jade' });
     }
     if (B.dmg && B0.dmg && (B.dmg[0] !== B0.dmg[0] || B.dmg[1] !== B0.dmg[1])) d.push('傷害 ' + B0.dmg[0] + '–' + B0.dmg[1] + '→' + B.dmg[0] + '–' + B.dmg[1]);
     if (B.armor !== B0.armor && B0.armor) d.push('護甲 ' + B0.armor + '→' + B.armor);
     if (B.wt !== B0.wt) d.push('重 ' + B0.wt + '→' + B.wt);
+    if ((B.warm || 0) !== (B0.warm || 0)) d.push('禦寒 ' + (B0.warm || 0) + '→' + B.warm); // DEV-HUNT：皮件的暖
     if (d.length) out.push({ t: '比店裡的' + B0.name + '：' + d.join('、'), c: 'sub' });
     if (eq.odd) out.push({ t: '◆ 異效・' + T.odd[eq.odd.id].name + '：' + T.odd[eq.odd.id].t.replace('{v}', eq.odd.v), c: 'gold' });
     if (eq.sha) out.push({ t: '帶煞：穿著時每日侵蝕 +' + eq.sha, c: 'red' });
@@ -149,6 +152,18 @@
     h += '<div class="fline sub" style="top:46px;width:760px">' + esc(X.name + '：會的圖樣 ' + X.recKnown + '/' + X.recAll + '・認出的礦性 ' + X.found + '/' + X.all + '・百鍛先對所有人開放（之後歸洪爐會爐匠）') + '</div>';
     h += '<button class="btn gold' + (st.ok ? '' : ' dis') + '" ' + (st.ok ? '' : 'disabled') + ' data-a="openCraft" data-v="duan" data-testid="btn-open-forge" style="' + pos(8, 76, 120, 32) + '">打開鍛爐</button>';
     if (RTX && RTX.forge) h += RTX.forge.stripHtml(); // DEV-FORGE：落款開關
+    return h + '</div>';
+  }
+  // DEV-HUNT：皮匠鋪的皮架列（打開皮件面板；硝皮在皮匠行的專屬動作，這裡也放一個鈕）
+  function leatherStrip(S) {
+    const CRA = G.Craft; if (!CRA.stationsHere('pi').length) return '';
+    const st = CRA.station('pi'), X = CRA.dex('pi');
+    let h = '<div class="furn" style="left:0;top:280px" data-testid="leather-strip">';
+    h += '<div class="ttl" style="left:8px;top:3px">皮架（' + D.RARITY[st.grade].name + '・' + st.slots + ' 格）・每次 ' + st.fee + ' 兩　製皮 ' + G.profLv('zhipi') + (st.ok ? '' : '<span class="red">（' + esc(st.why) + '）</span>') + '</div>';
+    h += '<div class="fline sub" style="top:26px;width:760px">照版型做（皮料＝熟皮、燻皮、完整獸皮、異獸皮）。熟鞣隔日才能取，生鞣當場拿但不出良品。</div>';
+    h += '<div class="fline sub" style="top:46px;width:760px">' + esc(X.name + '：會的版型 ' + X.recKnown + '/' + X.recAll + '・認出的皮性 ' + X.found + '/' + X.all) + '</div>';
+    h += '<button class="btn gold' + (st.ok ? '' : ' dis') + '" ' + (st.ok ? '' : 'disabled') + ' data-a="openCraft" data-v="pi" data-testid="btn-open-leather" style="' + pos(8, 76, 120, 32) + '">打開皮架</button>';
+    if (RTX && RTX.leather) h += RTX.leather.stripHtml(); // 硝皮
     return h + '</div>';
   }
   // ---------- 提示卡內容 ----------
@@ -471,7 +486,7 @@
   }
 
   // ---------- 城鎮：平面圖（街上）與建築內部 ----------
-  const TYPE_HINT = { market: '買賣', smith: '兵甲', apoth: '藥', inn: '歇腳・傳聞', board: '委託', shrine: '祭祀', tower: '遠望', drill: '操練', medic: '治傷', tea: '茶', bone: '撿來的', crow: '見聞' };
+  const TYPE_HINT = { market: '買賣', smith: '兵甲', apoth: '藥', inn: '歇腳・傳聞', board: '委託', shrine: '祭祀', tower: '遠望', drill: '操練', medic: '治傷', tea: '茶', bone: '撿來的', crow: '見聞', leather: '皮件' };
   function planBoxes(S) {
     const P = G.place(); const real = SC.buildings && SC.buildings[P.plan];
     const out = {};
@@ -549,7 +564,7 @@
     };
     if (WALKON && typeof requestAnimationFrame === 'function') requestAnimationFrame(step);
   })();
-  function npcFace(npc, size) { return IC.has(npc) ? ico(npc, '', size) : '<span class="gl nofc">' + D.NPCS[npc].name.slice(0, 1) + '</span>'; }
+  function npcFace(npc, size) { const f = NPX ? NPX.faceId(npc) : npc; return IC.has(f) ? ico(f, '', size) : '<span class="gl nofc">' + D.NPCS[npc].name.slice(0, 1) + '</span>'; }
   function sceneTown(S) {
     return S.townTab ? sceneBuilding(S) : sceneStreet(S);
   }
@@ -577,10 +592,12 @@
     P.street.forEach((npc, i) => {
       const sp = spots[i]; const NP = D.NPCS[npc];
       if (avoid && NP.fig === 'fig_child') return;
+      if (NPX && NPX.vacant(npc)) return; // DEV-NPC：出缺的街頭位不上街
       const q = S.quests.find((x) => x.giver === npc);
       const mark = q && (q.status === 'hidden' || G.questReady(q)) ? '<i class="bmark">!</i>' : '';
       h += '<div class="fig' + (S.street === npc ? ' on' : '') + '" data-a="street" data-v="' + npc + '" data-testid="npc-' + npc + '" style="left:' + (sp[0] - 16) + 'px;top:' + (sp[1] - 32) + 'px">' + ico(NP.fig || 'fig_man', NP.name.slice(0, 1), 32) + '<span>' + NP.name + mark + '</span></div>';
     });
+    if (BKX) h += BKX.townHtml(S); // DEV-BLACK：後巷、扒錢袋
     h += walkersHtml(S, P.plan);
     if (S.street) h += streetDialog(S);
     h += '</div>';
@@ -640,7 +657,8 @@
   function streetDialog(S) {
     const npc = S.street; const NP = D.NPCS[npc];
     const q = S.quests.find((x) => x.giver === npc);
-    let h = '<div class="sdlg" data-testid="street-dialog"><div class="sface">' + npcFace(npc, 72) + '</div><div class="sname"><b>' + NP.name + '</b><span class="sub">' + NP.title + '</span></div>';
+    const NL = NPX && NPX.label(npc); // DEV-NPC（Q-N1 甲）：職位名在前、全名在後
+    let h = '<div class="sdlg" data-testid="street-dialog"><div class="sface">' + npcFace(npc, 72) + '</div><div class="sname"><b>' + (NL ? NL.role : NP.name) + '</b><span class="sub">' + (NL ? NL.full || NP.title : NP.title) + '</span></div>';
     h += '<div class="stext" data-testid="say">' + esc((S.say && S.say.npc === npc && S.say.text) || '……') + '</div><div class="sbtns">';
     h += '<button class="btn" data-a="talk" data-v="' + npc + '" data-testid="btn-talk">閒談</button>';
     if (NP.act === 'rumor') h += '<button class="btn gold" data-a="cheapRumor" data-testid="btn-cheap-rumor">給一文錢</button>';
@@ -655,9 +673,9 @@
     let h = '<div class="bhead" data-testid="town"><div class="bface">' + npcFace(B.npc, 96) + '</div>';
     // SPEC-TIME 8.1／B7：打烊只停用服務、不踢人；標頭顯示「打烊・HH:MM 開門」，對話與回到街上照常
     const shut = !G.isOpen(S.townTab, S.t);
-    h += '<div class="btitle"><b data-testid="bld-name">' + B.name + '</b><span>' + NP.name + (NP.title ? '・' + NP.title : '') + '</span>' + (F ? '<span class="bfac">' + ico(F.ic, F.g, 16) + F.name + ' ' + Math.floor(G.repOf(B.faction)) + '</span>' : '') + (shut ? '<span class="bshut" data-testid="shop-shut">' + G.closedTag(S.townTab) + '</span>' : '') + (LAWX ? LAWX.bldBtn(S, B) : '') + (RTX ? RTX.bldBtn(S, B) : '') + (DYNX ? DYNX.bldBtn(S, B) : '') + '</div>';
+    h += '<div class="btitle"><b data-testid="bld-name">' + B.name + '</b><span data-testid="bld-who">' + (NPX && NPX.labelText(B.npc) || NP.name + (NP.title ? '・' + NP.title : '')) + '</span>' + (F ? '<span class="bfac">' + ico(F.ic, F.g, 16) + F.name + ' ' + Math.floor(G.repOf(B.faction)) + '</span>' : '') + (shut ? '<span class="bshut" data-testid="shop-shut">' + G.closedTag(S.townTab) + '</span>' : '') + (LAWX ? LAWX.bldBtn(S, B) : '') + (RTX ? RTX.bldBtn(S, B) : '') + (DYNX ? DYNX.bldBtn(S, B) : '') + '</div>';
     h += '<div class="bsay" data-testid="say">' + esc((S.say && S.say.text) || '……') + '</div>';
-    h += '<div class="bbtns"><button class="btn" data-a="talk" data-v="' + B.npc + '" data-testid="btn-talk">閒談</button><button class="btn dark" data-a="tab" data-v="" data-testid="btn-street">' + (D.PLACES[S.loc] ? '回到街上' : '出來') + '</button>' + (SKX ? SKX.bldBtn(S, B) : '') + '</div></div>'; // DEV-SICK：藥鋪、藥攤、傷兵帳的「看診」
+    h += '<div class="bbtns"><button class="btn" data-a="talk" data-v="' + B.npc + '" data-testid="btn-talk">閒談</button><button class="btn dark" data-a="tab" data-v="" data-testid="btn-street">' + (D.PLACES[S.loc] ? '回到街上' : '出來') + '</button>' + (SKX ? SKX.bldBtn(S, B) : '') + (BKX ? BKX.bldBtn(S, B) : '') + '</div></div>'; // DEV-BLACK：偷東西、黑水帳、偵察…；DEV-SICK：藥鋪、藥攤、傷兵帳的「看診」
     h += '<div class="tpanel' + (shut ? ' shut' : '') + '">';
     const c = G.innCost();
     const svc = (k, g, name, sub, tid, dis) => '<div class="ibox' + (dis ? ' dis' : '') + '" data-a="svc" data-v="' + k + '" data-testid="' + (tid || 'svc-' + k.split(':')[0]) + '"><span class="ic">' + g + '</span><span><b>' + name + '</b>' + sub + '</span></div>';
@@ -668,6 +686,7 @@
         if (B.lodge) h += '<div class="irow" style="left:0;top:280px">' + svc('lodge', '宿', '借宿', c.lodge + ' 兩・' + sleepTxt(), 'svc-lodge') + '</div><div class="note" style="top:356px" data-testid="lodge-note">睡一夜：疲累清零、寒意歸 0、生命 +30。帳子角落有幾張草蓆，撿骨師不問你是誰，也不問你從哪來。</div>';
         break;
       case 'smith': h += tabShop(S, B, 0) + forgeStrip(S); break; // DEV-CRAFT2：石記鐵鋪、軍械坊的鍛爐
+      case 'leather': h += tabShop(S, B, 0) + leatherStrip(S); break; // DEV-HUNT：皮匠鋪的皮架
       // DEV-CAMP：設施藥爐（SPEC-CAMP 2.1；營業中可用、不收錢），與野外同一個藥爐面板
       case 'apoth': h += tabShop(S, B, 0) + furnacePanel(S, 0, 280, false); break;
       case 'inn': {
@@ -948,6 +967,7 @@
     if (SKX) h += SKX.wildHtml(S); // DEV-SICK：餓到警示階段時提醒可以生吃
     if (PDX) h += PDX.wildHtml(S); // DEV-SICK：流浪商人（到了才看得到）
     if (STX) h += STX.wildHtml(S); // DEV-NODE：新地點的建築與「看」的動作
+    if (BKX) h += BKX.wildHtml(S); // DEV-BLACK：埋伏、回到街上
     G.wildPoints(S.loc).forEach((p) => {
       const n = ns.pts[p.id] || 0; const done = n <= 0;
       h += '<div class="gpt' + (done ? ' done' : '') + '" data-a="gpt" data-v="' + p.id + '" data-testid="gpt-' + p.id + '" style="left:' + (p.x - 22) + 'px;top:' + (p.y - 22) + 'px">' + ico(PT_IC[p.kind], '', 32) + '</div>';
@@ -1170,7 +1190,7 @@
       h += '<h2>日誌</h2><div class="olog">' + S.log.slice().reverse().map((l) => '<div class="' + l.cls + '">' + G.fmtClock(l.t) + '・第 ' + G.dayOf(l.t) + ' 日　' + esc(l.text) + '</div>').join('') + '</div>';
     } else if (S.overlay === 'journal') {
       const tab = S.journalTab || 'quest'; const day = G.dayOf(S.t); const L = G.LORE();
-      h += '<h2>記事</h2><div class="jtabs">' + [['quest', '委託 ' + G.activeQuests().length], ['rumor', '傳聞 ' + S.rumors.length], ['codex', '見聞錄 ' + S.codex.length + '/' + Object.keys(L.CODEX).length], ['dex', dexTabName()]].concat(G.Craft.skills().filter((k) => k !== 'yao').map((k) => ['dex_' + k, dexTabName(k)])).concat(SKX ? [['sick', SKX.tabName()]] : []).map(([k, n]) => '<button class="' + (tab === k ? 'on' : '') + '" data-a="journal" data-v="' + k + '" data-testid="jtab-' + k + '">' + n + '</button>').join('') + '</div><div class="jbody">';
+      h += '<h2>記事</h2><div class="jtabs">' + [['quest', '委託 ' + G.activeQuests().length], ['rumor', '傳聞 ' + S.rumors.length], ['codex', '見聞錄 ' + S.codex.length + '/' + Object.keys(L.CODEX).length], ['dex', dexTabName()]].concat(G.Craft.skills().filter((k) => k !== 'yao').map((k) => ['dex_' + k, dexTabName(k)])).concat(SKX ? [['sick', SKX.tabName()]] : []).concat(NPX ? [['npc', NPX.tabName()]] : []).map(([k, n]) => '<button class="' + (tab === k ? 'on' : '') + '" data-a="journal" data-v="' + k + '" data-testid="jtab-' + k + '">' + n + '</button>').join('') + '</div><div class="jbody">';
       if (tab === 'quest') {
         const list = G.activeQuests();
         if (!list.length) h += '<p class="sub">手上沒有委託。到城鎮的委託板接榜，或和街上的人聊聊。</p>';
@@ -1185,6 +1205,8 @@
         h += dexBody(S, tab.slice(4));
       } else if (tab === 'sick' && SKX) {
         h += SKX.journalHtml(S); // DEV-SICK：記事的「病」頁
+      } else if (tab === 'npc' && NPX) {
+        h += NPX.journalHtml(S); // DEV-NPC：世間誌
       } else {
         D.CODEX_CATS.forEach((cat) => {
           const ids = Object.keys(L.CODEX).filter((k) => L.CODEX[k].cat === cat);
@@ -1229,6 +1251,8 @@
       h += PDX.overlayHtml(S); // DEV-SICK：流浪商人的貨架
     } else if (S.overlay === 'law' && LAWX) {
       h += LAWX.overlayHtml(S);
+    } else if (S.overlay === 'black' && BKX) {
+      h += BKX.overlayHtml(S); // DEV-BLACK：黑水帳、偷東西
     } else if (S.overlay === 'route' && RTX) {
       h += RTX.overlayHtml(S); // DEV-ROUTE：入會、差事、升階、退會
     } else if (S.overlay === 'help') {
@@ -1492,6 +1516,7 @@
       case 'dyn': return DYNX && DYNX.uiAct(v); // DEV-DYN
       case 'sick': return SKX && SKX.uiAct(v); // DEV-SICK
       case 'ped': return PDX && PDX.uiAct(v); // DEV-SICK 流浪商人
+      case 'black': return BKX && BKX.uiAct(v); // DEV-BLACK
       case 'restart': return G.restart();
       case 'restartAsk': if (window.confirm('確定放棄此生？存檔將刪除。')) G.restart(); return;
       default: if (WUI && WUI.act(a, v, S, G)) return renderAll(G.state);   // 世界地圖資訊卡、勢力總覽

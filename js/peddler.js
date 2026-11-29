@@ -80,14 +80,14 @@ window.SHL_PEDDLER = (function () {
   // 取值：規格寫「店裡收購價的七成」，貨郎在野外沒有「當地」；取兩鎮較低的行情，免得渡陰便宜的山藥、燻肉買來轉賣給他（S-4 套利掃描）
   function sellPrice(it) {
     if (!it) return 0;
-    const bonus = K.priceBonus();
-    if (it.k === 'eq') return Math.max(1, Math.floor(G.eqValue(it.eq) * 0.6 * bonus * P.buyMul));
+    const bonus = K.priceBonus(), BK = window.SHL_BLACK, mul = BK && BK.dirty(it) ? BK.C.CH.peddler : P.buyMul; // DEV-BLACK（Q6 甲）：贓物與暗藥照黑攤 0.50 收
+    if (it.k === 'eq') return Math.max(1, Math.floor(G.eqValue(it.eq) * 0.6 * bonus * mul));
     const I = D.ITEMS[it.k]; if (!I || I.type === 'quest') return 0;
     const ph = D.PRICES.huiyao[it.k], pd = D.PRICES.duyin[it.k];
     let p = ph && pd ? Math.min(ph, pd) : ph || pd;
     if (it.m) { const N = G.Craft.K(it.m.sk).N; p = (it.m.named && p ? p : it.m.val) * D.RARITY[G.gradeOf(it)].mult * (it.m.named ? 1 : N.freePrice); }
     else if (it.q && it.q !== 'white' && p) p *= D.RARITY[it.q].mult;
-    return p ? Math.max(1, Math.floor(p * bonus * P.buyMul)) : 0;
+    return p ? Math.max(1, Math.floor(p * bonus * mul)) : 0;
   }
   function capLeft() { return Math.max(0, P.buyCap - X().paid); }
 
@@ -120,6 +120,7 @@ window.SHL_PEDDLER = (function () {
     X(true).paid += got;
     K.gainProf('yi', clamp(1 + got / 12, 1, 6));
     K.log(tx(STR.sell, { item: name, n, got }));
+    if (window.SHL_BLACK) window.SHL_BLACK.peddlerSold(it); // DEV-BLACK：賣贓（沒人看見）
     TM.emit('peddler.sell', { k: it.k, n, got, loc: s.loc });
     K.commit(); return true;
   }

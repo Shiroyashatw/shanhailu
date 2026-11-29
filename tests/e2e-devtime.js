@@ -367,7 +367,8 @@ const at = (d, hh, mm) => (d - 1) * 1440 + hh * 60 + (mm || 0);
     const G = window.SHL, D = window.SHL_DATA, S = G.state; const out = {};
     const all = (bid) => { for (let m = 0; m < 1440; m++) if (!G.isOpen(bid, m)) return false; return true; };
     out.h24 = ['hy_inn', 'dy_inn', 'px_medic', 'hy_shrine', 'dy_tower'].map((b) => [b, all(b)]);
-    out.shops = Object.keys(D.BUILDINGS).filter((b) => ['market', 'apoth', 'smith'].includes(D.BUILDINGS[b].type)).map((b) => { let bad = 0; for (let m = 0; m < 1440; m++) { const o = G.isOpen(b, m); if (o !== (m >= 420 && m < 1200)) bad++; } return [b, bad]; });
+    out.shops = Object.keys(D.BUILDINGS).filter((b) => ['market', 'apoth', 'smith'].includes(D.BUILDINGS[b].type) && !D.BUILDINGS[b].black).map( // DEV-BLACK：黑攤、鹽驢棚、收牌攤是地攤（全天）、鬼市黑夜開（SPEC-03 3.2），不在商店營業表內
+      (b) => { let bad = 0; for (let m = 0; m < 1440; m++) { const o = G.isOpen(b, m); if (o !== (m >= 420 && m < 1200)) bad++; } return [b, bad]; });
     out.edge = ['hy_market', 'yz_tea', 'hy_board', 'px_drill'].map((b) => [b, [299, 300, 419, 420, 479, 480, 1019, 1020, 1199, 1200].map((m) => (G.isOpen(b, m) ? 1 : 0)).join('')]);
     // 打烊時買不到、開門時買得到；做到一半不中斷；不踢人
     S.t = (2 - 1) * 1440 + 20 * 60; S.loc = 'huiyao'; G.enterHere(); G.setTab('hy_market'); S.silver = 500;
@@ -399,7 +400,8 @@ const at = (d, hh, mm) => (d - 1) * 1440 + hh * 60 + (mm || 0);
     return { ev, log: S.log.filter((l) => /快打烊了/.test(l.text)).map((l) => G.fmtClock(l.t) + ' ' + l.text) };
   });
   check('8.1／9.1：shop.close 在 19:30（soon）與 20:00 各一次、shop.open 在 07:00，處理器看到的 S.t 就是該時刻', JSON.stringify(shopEv.ev) === JSON.stringify([['19:30', true], ['20:00', false], ['07:00', 'open']]), shopEv.ev);
-  check('8.1：關前 30 分日誌一行「天星分號、回春藥鋪、石記鐵鋪快打烊了。」', shopEv.log.length === 1 && shopEv.log[0] === '19:30 天星分號、回春藥鋪、石記鐵鋪快打烊了。', shopEv.log);
+  // DEV-HUNT：灰窯鎮多了皮匠鋪（營業時段同市集）
+  check('8.1：關前 30 分日誌一行「天星分號、回春藥鋪、石記鐵鋪、皮匠鋪快打烊了。」', shopEv.log.length === 1 && shopEv.log[0] === '19:30 天星分號、回春藥鋪、石記鐵鋪、皮匠鋪快打烊了。', shopEv.log);
 
   // ===== AC 14／E9：行走遇險 =====
   const ac14 = await run(() => {
@@ -588,7 +590,7 @@ const at = (d, hh, mm) => (d - 1) * 1440 + hh * 60 + (mm || 0);
 
   await ui(() => { const G = window.SHL, S = G.state; S.t = (4 - 1) * 1440 + 21 * 60; S.loc = 'huiyao'; G.enterHere(); });
   const r3 = await page.evaluate(() => Array.from(document.querySelectorAll('[data-testid^=shut-]')).map((e) => e.getAttribute('data-testid').slice(5)).sort());
-  check('8.1：21:00 灰窯街上，天星分號、回春藥鋪、石記鐵鋪、鎮衙標「打烊」；客棧、窯神廟不標', JSON.stringify(r3) === JSON.stringify(['hy_apoth', 'hy_board', 'hy_market', 'hy_smith']), r3);
+  check('8.1：21:00 灰窯街上，天星分號、回春藥鋪、石記鐵鋪、皮匠鋪（DEV-HUNT）、鎮衙標「打烊」；客棧、窯神廟不標', JSON.stringify(r3) === JSON.stringify(['hy_apoth', 'hy_board', 'hy_leather', 'hy_market', 'hy_smith']), r3);
   await shot(page, 'devtime-03-town-closed-night.png');
   await ui(() => { const G = window.SHL, S = G.state; S.t = (4 - 1) * 1440 + 21 * 60; S.loc = 'huiyao'; G.enterHere(); G.setTab('hy_market'); });
   const r4 = await page.evaluate(() => ({ tag: (document.querySelector('[data-testid=shop-shut]') || {}).textContent, shut: !!document.querySelector('.tpanel.shut'), talk: !!document.querySelector('[data-testid=btn-talk]') }));

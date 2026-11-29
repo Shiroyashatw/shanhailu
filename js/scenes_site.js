@@ -148,7 +148,15 @@ function baseSj(r) {          // 獸徑裂口：碎石與紅霧
   for (var i = 0; i < 60; i++) { var sx = fl(r() * W), sy = 82 + fl(r() * 114); if (clear(sx, sy)) rock(sx, sy, 2 + r() * 5, 1 + r() * 3, ['#120d0c', '#2a201c', '#45372f']); }
   mist(r, 120, 6, '#8c2230', 0.06);
 }
-var BASES = { gd: [baseGd, 1701], yj: [baseYj, 1702], yk: [baseYk, 1703], fz: [baseFz, 1704], sj: [baseSj, 1705] };
+function baseAlley(r) {       // DEV-BLACK 第 6 張：巷弄（渡陰關後巷）：兩側高牆、窄天、石板地
+  bands(0, 0, W, 40, ['#08080a', '#0b0b0e', '#0e0e12']);
+  R(0, 0, 110, 150, '#17140f'); R(288, 0, 110, 150, '#15120e');
+  for (var y = 6; y < 150; y += 9) { for (var x = 0; x < 110; x += 18) R(x + (y % 2) * 9, y, 16, 1, '#0d0b08'); for (var x2 = 288; x2 < W; x2 += 18) R(x2 + (y % 2) * 9, y, 16, 1, '#0c0a07'); }
+  T(40, 150, 110, 288, 60, 338, '#1a1712');
+  ground(r, ['#23201a', '#1f1c17', '#1b1914', '#181611', '#14120e', '#100f0b'], ['#2c2820', '#0d0c09', '#34302a'], 150);
+  for (var j = 0; j < 9; j++) R(0, 152 + j * 6, W, 1, '#15130f');
+}
+var BASES = { gd: [baseGd, 1701], yj: [baseYj, 1702], yk: [baseYk, 1703], fz: [baseFz, 1704], sj: [baseSj, 1705], alley: [baseAlley, 1706] };
 
 /* ================= 14 組擺件 ================= */
 function herbClump(x, y, s, hi) {   // 藥叢：一團葉子帶亮葉
@@ -293,7 +301,13 @@ function lookGate(r) {
   for (var y = 0; y < 16; y++) R(b[0] + 2, b[1] - 62 + y, 22 + rd(sin(y / 3) * 2), 1, y < 2 ? RED : RD1);
   R(b[0] + 8, b[1] - 57, 8, 6, '#d8cfbd'); R(b[0] + 10, b[1] - 55, 4, 2, RD2);   // 白虎軍的旗號
 }
-var LOOKS = { herb: lookHerb, ore: lookOre, bone: lookBone, water: lookWater, hut: lookHut, pavilion: lookPavilion, stone: lookStone, bridge: lookBridge, beacon: lookBeacon, pole: lookPole, trail: lookTrail, mistwall: lookMistwall, shrine: lookShrine, gate: lookGate };
+function lantern(x, y) { R(x, y - 18, 1, 8, WD2); E(x, y - 6, 4, 6, '#8c2c22'); E(x, y - 6, 2, 4, '#e0863a'); P(x, y - 7, '#f2c46a'); }
+function lookAlley(r) {        // DEV-BLACK：暗燈與幾扇門（鬼市的門沒有招牌）
+  [[150, 96], [205, 100], [260, 96]].forEach(function (d, i) { R(d[0] - 14, d[1] - 40, 28, 40, '#0a0908'); R(d[0] - 15, d[1] - 41, 30, 1, WD3); if (i !== 1) R(d[0] - 10, d[1] - 52, 20, 8, WD2); });
+  lantern(120, 70); lantern(238, 64); lantern(300, 76);
+  for (var i = 0; i < 5; i++) { var x = 40 + fl(r() * 320); R(x, 150, 6, 4, WD1); P(x + 1, 150, WD3); }   // 貨箱
+}
+var LOOKS = { alley: lookAlley, herb: lookHerb, ore: lookOre, bone: lookBone, water: lookWater, hut: lookHut, pavilion: lookPavilion, stone: lookStone, bridge: lookBridge, beacon: lookBeacon, pole: lookPole, trail: lookTrail, mistwall: lookMistwall, shrine: lookShrine, gate: lookGate };
 
 /* ---------- 產出 ---------- */
 function make(fn, seed, opaque) {
@@ -310,11 +324,12 @@ var css = '', ids = [];
 if (SITES && DATA) {
   var used = {}, bases = {}, looks = {};
   SITES.LIST.forEach(function (pt) { var id = SITES.siteId(pt), I = SITES.INFO[id]; if (I && I.block && LOOKS[I.look] && BASES[I.block]) used[id] = I; });
+  var baseOf = function (I) { return BASES[I.look] ? I.look : I.block; }; // DEV-BLACK：巷弄自帶底圖
   Object.keys(used).forEach(function (id) {
     var I = used[id];
-    if (!bases[I.block]) bases[I.block] = make(BASES[I.block][0], BASES[I.block][1], true);
+    var bk = baseOf(I); if (!bases[bk]) bases[bk] = make(BASES[bk][0], BASES[bk][1], true);
     if (!looks[I.look]) looks[I.look] = make(LOOKS[I.look], 1800 + Object.keys(LOOKS).indexOf(I.look), false);
-    css += '.sc-site_' + id + '{background-image:url(' + looks[I.look] + '),url(' + bases[I.block] + ');background-size:100% 100%;image-rendering:pixelated}\n';
+    css += '.sc-site_' + id + '{background-image:url(' + looks[I.look] + '),url(' + bases[bk] + ');background-size:100% 100%;image-rendering:pixelated}\n';
     ids.push('site_' + id);
   });
 }

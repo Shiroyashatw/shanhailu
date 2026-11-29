@@ -106,15 +106,13 @@
     men: '人手 {n}', menUnknown: '人手不明（先摸營）', left: '還有約 {n} 天',
     noEnter: '入口還封著，進不去（第 6 期）。',
     fairShut: '還沒開攤（07:00–17:00）。',
-    goodsTag: '天星貨包',
     crowSvc: '問動靜', crowSub: '鴉衛聲望 {rep}・每日一次', crowNone: '鴉首搖頭：近來沒什麼新動靜。', crowGot: '鴉首說：{near}一帶有{kind}。',
     reportRelic: '回報遺跡', reportSub: '{n} 處・每處 {pay} 兩',
-    returnGoods: '歸還天星貨', returnSub: '持有 {n} 包・天星聲望 +1／包',
+    returnGoods: '歸還天星貨', returnSub: '持有天星貨 {n} 件・天星聲望 +1／件',
     q: '？',
   };
 
-  // ================= 新物品：天星貨包（搜營得的雜貨，帶 star 記號；9.2） =================
-  if (D.ITEMS && !D.ITEMS.star_goods) D.ITEMS.star_goods = { name: '天星貨包', g: '貨', ic: 'parcel', wt: 1, type: 'goods', desc: '封條上印著天星商會的記號。還給天星分號換聲望；店家不收（持贓）。', stack: 5 };
+  // DEV-BLACK（SPEC-BLACK 第 3 節 Q3 甲）：天星貨包不再是獨立物品，改成帶 star 記號的實際貨物（js/black.js loot）
 
   // ================= 傳聞第 4 題材 site（6.2；nodes 空：不參加既有題材的抽點） =================
   if (D.RUMOR && !D.RUMOR.kinds.site) D.RUMOR.kinds.site = { name: '動靜', nodes: [], text: ['聽說{n}一帶有動靜。'] };
