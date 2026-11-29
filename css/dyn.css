@@ -1,0 +1,42 @@
+/* 《山海錄》DEV-DYN 動態地點與事件（灰盒樣式；UI-DYN 出圖前） */
+/* 地圖：已標記的動態點（空位上）、易手、已散；近點旁的「？」 */
+.dynmk { position: absolute; z-index: 3; display: flex; align-items: center; justify-content: center; border: 1px solid #c9a24a; background: rgba(23, 21, 18, .9); cursor: pointer; box-shadow: 0 0 0 1px #0b0a08; }
+.dynmk:hover { background: #3a3327; }
+.dynmk.k-camp { border-color: #dc6350; }
+.dynmk.k-den { border-color: #e07a2a; }
+.dynmk.k-fair { border-color: #ecd684; }
+.dynmk.k-relic { border-color: #a384bc; }
+.dynmk.k-ruin { border-color: #a3a894; }
+.dynmk.k-altar { border-color: #93c9a8; }
+.dynmk.held { border-style: dashed; }
+.dynmk.gone { opacity: .5; filter: grayscale(1); border-style: dotted; }
+.dynmk.goal { outline: 2px solid #f3ecdb; outline-offset: 1px; }
+.dynmk .gl { font-size: 11px; font-weight: 700; color: #f3ecdb; }
+.dynlbl { position: absolute; z-index: 3; height: 15px; padding: 0 4px; font-size: 11px; line-height: 15px; white-space: nowrap; text-align: center; color: #f3ecdb; background: rgba(11, 10, 8, .78); pointer-events: none; }
+.dynlbl.gone { color: #9c958a; }
+.dynq { position: absolute; z-index: 5; width: 16px; height: 16px; border: 1px solid #0b0a08; background: #c9a24a; color: #171512; font-size: 11px; font-weight: 700; line-height: 14px; text-align: center; cursor: help; }
+.departbar .dname.wide { width: 230px; }
+.departbar .dynsub { font-style: normal; color: var(--gold); }
+/* 近點：「前往〔點名〕」 */
+.dynnear { position: absolute; z-index: 4; display: flex; flex-direction: column; gap: 4px; }
+.dynnear.wild { right: 6px; top: 66px; }
+.dynnear.town { left: 6px; top: 38px; }
+.dynnear.dg { right: 6px; top: 40px; }
+.dynnear .btn { display: flex; align-items: center; gap: 4px; height: 26px; padding: 0 8px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.dynnear .btn small { font-size: 10px; font-weight: 400; color: var(--ink-2); margin-left: 4px; }
+.dynnear .btn.goal { box-shadow: 0 0 0 2px #f3ecdb; }
+.btitle .dynbtn { display: block; height: 22px; margin-top: 6px; padding: 0 8px; font-size: 12px; }
+/* 動態點現場 */
+.dynscene .dynpanel { position: absolute; left: 150px; top: 64px; width: 496px; border: 1px solid var(--gold); background: rgba(23, 21, 18, .94); padding: 12px 16px; z-index: 3; box-shadow: 0 8px 24px rgba(0, 0, 0, .6); }
+.dynpanel h2 { margin: 0; font-family: var(--serif); font-size: 18px; color: var(--gold); letter-spacing: 2px; }
+.dynpanel .dph { display: flex; gap: 12px; align-items: center; margin-bottom: 6px; }
+.dynpanel .dph > .px, .dynpanel .dph > .gl { flex: none; width: 48px; height: 48px; border: 1px solid var(--line); background-color: #100f0c; }
+.dynpanel .pl { margin: 4px 0; font-size: 13px; line-height: 20px; }
+.dynpanel .dpl { color: var(--ink-2); }
+.gbtns .gbtn.off { opacity: .5; }
+.dynfair .dfg { position: absolute; width: 122px; height: 42px; border: 1px solid var(--line); background: var(--cell); display: flex; align-items: center; gap: 6px; padding: 0 6px; text-align: left; font-size: 11px; line-height: 14px; cursor: pointer; }
+.dynfair .dfg b { display: block; font-size: 12px; white-space: nowrap; }
+.dynfair .dfg:hover { border-color: var(--gold); }
+.dynfair .dfg.off, .dynfair .dfg[disabled] { opacity: .45; cursor: default; }
+/* 城內事件的告示（街上） */
+.dynnote { position: absolute; left: 200px; top: 36px; width: 396px; min-height: 22px; padding: 2px 8px; border: 1px solid #d8b84a; background: rgba(16, 15, 12, .92); color: #d8b84a; font-size: 12px; z-index: 4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
