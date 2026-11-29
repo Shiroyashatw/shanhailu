@@ -979,8 +979,8 @@ window.SHL_LAW = (function () {
     if (on) { if (s.case) { s.case = null; } s.front = null; s.law.sneak = null; if (s.scene === 'law') s.scene = 'map'; }
   }
   function epitaph(cause) {
-    const s = st(), kr = s.karma;
-    return { karmaTier: kr.tier, cause, affiliation: [], repented: kr.minK <= -100 && kr.k >= -29, grave: !(s.hunt && s.hunt.on) && !(s.renlu && s.renlu.tier >= 1) };
+    const s = st(), kr = s.karma, yzNo = !!(D.GRAVE && s.yzGrudge >= D.GRAVE.GRUDGE_NOGRAVE);
+    return { karmaTier: kr.tier, cause, affiliation: [], repented: kr.minK <= -100 && kr.k >= -29, grave: !(s.hunt && s.hunt.on) && !(s.renlu && s.renlu.tier >= 1) && !yzNo, graveReason: yzNo ? 'yz_grudge' : null }; // DEV-GRAVE：義莊嫌隙 ≥3 不收屍
   }
   function deathCause(cause) {
     const s = S(); if (!s) return cause;

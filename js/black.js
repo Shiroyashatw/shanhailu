@@ -15,7 +15,7 @@ window.SHL_BLACK = (function () {
   const G = window.SHL, D = window.SHL_DATA, TM = window.SHL_TIME, SITES = window.SHL_SITES;
   if (!G || !D.BLACK || !SITES || !D.NODES.houxiang) return null;
   const K = G._k, C = D.BLACK, STR = D.BLACK_STR, LD = D.LAW;
-  const LAW = () => window.SHL_LAW, CR = window.SHL_CRAFT;
+  const LAW = () => window.SHL_LAW, CR = window.SHL_CRAFT, GV = () => window.SHL_GRAVE; // GV：DEV-GRAVE 沼地渡口
   const tx = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (v && v[k] !== undefined ? v[k] : m));
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -145,6 +145,7 @@ window.SHL_BLACK = (function () {
           return 0;
         }
         case 'yanlu': return it.k === 'salt' && !mk && ex ? C.CH.yanlu : 0;
+        case 'ferry': return GV() ? GV().ferryMult(it) : 0; // DEV-GRAVE：沼地渡口
         case 'shoupai': if (it.k !== 'dogtag') return 0; if (!mk) return D.BUILDINGS.sg_tent.buyMult || 1.15; return mk.o === 'family' ? C.CH.family : 0;
       }
       return 0;
@@ -154,11 +155,12 @@ window.SHL_BLACK = (function () {
     return null;
   }
   // 黑市只收「超量」的那幾件違禁品
-  function capQty(it, n) { const B = K.bld(); if (B && B.black && isContra(it)) return Math.max(1, Math.min(n, cargo().q_excess)); return n; }
+  function capQty(it, n) { const B = K.bld(); if (B && B.black === 'ferry' && GV()) return GV().ferryQty(it, n); if (B && B.black && isContra(it)) return Math.max(1, Math.min(n, cargo().q_excess)); return n; }
   // 賣之前：認出贓物（嫌疑）、灰窯的眼線、暗藥拒收；回傳 'emit'／'commit'＝已處理，null＝照舊
   function beforeSell(it, B) {
     const s = S(), mk = markOf(it), bid = s.townTab, NP = (D.NPCS[B.npc] || { name: B.name }).name;
     if (B.black === 'guishi' && H() > 0) { K.log(STR.hostile, 'bad'); return 'emit'; }
+    if (B.black === 'ferry' && GV()) { const r = GV().ferryBefore(it); if (r) return r; } // DEV-GRAVE：只收墓中物、每日上限
     if (B.black) return null;
     if (mk) {
       if (G.buysHere(it) > 0) return null;
@@ -188,6 +190,7 @@ window.SHL_BLACK = (function () {
       else if (B.black === 'stall' && C.DRUG.stallItems.includes(it.k)) { L.act('aid_bandit', { seen: false }); x.aidDay = day(); rule('xh_evil'); }
     }
     if (B.black === 'stall' || B.black === 'yanlu') { x.stats.deals++; if (B.black === 'stall') { x.stats.stall++; x.known.stall = true; } checkUnlock(); }
+    if (B.black === 'ferry' && GV()) GV().ferryAfter(it, n);
     if (B.black === 'guishi') fenceAdd(baseVal(Object.assign({}, it, { n: 1 })) * n);
   }
   function peddlerSold(it) { const L = LAW(), mk = markOf(it); if (L && mk) L.act('fence_sell', { seen: false, mark: mk.o }); }
