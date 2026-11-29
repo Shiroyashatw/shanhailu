@@ -1036,6 +1036,10 @@ h4 { margin-top: 0; }
 .wr.r3 { stroke: #c9604f; }
 .wr.brk { stroke: #9a6a5c; }
 .wr-cas.brk { stroke-opacity: .6; }
+/* FIX-MAP：全大陸視野（倍率 ≤3）灰窯原只剩一小塊，路照原粗細會糊成一團 → 減細（選了的路線不變） */
+.wsvg.far .wr-cas:not(.on) { stroke-width: 2.6; }
+.wsvg.far .wr.rd:not(.on) { stroke-width: 1.4; }
+.wsvg.far .wr.tr:not(.on) { stroke-width: 0.9; }
 .wr-glow { stroke: #f4c552; stroke-opacity: .22; stroke-width: 13; }
 .wr-glow.t0 { stroke: #7fd0a0; }
 .wr-glow.t2 { stroke: #f08f3e; }
@@ -1049,9 +1053,10 @@ h4 { margin-top: 0; }
 .wr.on.t2 { stroke: #f39a45; }
 .wr.on.t3 { stroke: #f0584a; }
 .wsvg.route-on .wr:not(.on), .wsvg.route-on .wr-cas:not(.on) { opacity: .4; }
-.warr { position: absolute; width: 14px; height: 14px; z-index: 4; pointer-events: none !important; }
-.warr::before { content: ''; position: absolute; left: 3px; top: 1px; width: 0; height: 0; border-left: 10px solid #0b0a08; border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
-.warr::after { content: ''; position: absolute; left: 4px; top: 3px; width: 0; height: 0; border-left: 7px solid #fbe3a0; border-top: 4px solid transparent; border-bottom: 4px solid transparent; }
+/* FIX-MAP：方向箭頭加大（22px 框；黑邊 16×18、亮芯 11×12） */
+.warr { position: absolute; width: 22px; height: 22px; z-index: 4; pointer-events: none !important; }
+.warr::before { content: ''; position: absolute; left: 4px; top: 2px; width: 0; height: 0; border-left: 16px solid #0b0a08; border-top: 9px solid transparent; border-bottom: 9px solid transparent; }
+.warr::after { content: ''; position: absolute; left: 6px; top: 5px; width: 0; height: 0; border-left: 11px solid #fbe3a0; border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
 .wbrk { position: absolute; width: 20px; height: 20px; z-index: 4; box-sizing: border-box; border: 1px solid #c8463a; background: #2a0f0c; color: #f3b9a8; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; cursor: help; box-shadow: 0 0 0 1px #0b0a08; }
 /* 可前往的地點：亮框大圖示；此地＝金框光圈；目的地＝白框紅旗 */
 .wmap .mnode { position: absolute; box-sizing: border-box; z-index: 5; border: 2px solid #e8dcb8; background: rgba(16, 14, 11, .96); box-shadow: 0 0 0 1px #0b0a08, 0 2px 0 1px rgba(0, 0, 0, .65); cursor: pointer; display: flex; align-items: center; justify-content: center; }
@@ -1069,6 +1074,10 @@ h4 { margin-top: 0; }
 .wclu:hover { border-color: var(--gold); color: var(--gold); }
 .wclu .wclu-n { flex: none; width: 20px; height: 20px; border-radius: 50%; background: #d9b65e; color: #171512; font-style: normal; font-size: 12px; display: flex; align-items: center; justify-content: center; box-shadow: inset -1px -1px 0 #8a6a28; }
 .wclu.cur { border-color: var(--gold); box-shadow: 0 0 0 2px #0b0a08, 0 0 0 4px rgba(244, 197, 82, .85), 0 0 14px 4px rgba(244, 197, 82, .4); }
+/* FIX-MAP：整個灰窯原收成一顆時放在亮區旁邊，小三角指回亮區 */
+.wclu.side-r::before, .wclu.side-l::after { content: ''; position: absolute; top: 50%; margin-top: -6px; width: 0; height: 0; border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
+.wclu.side-r::before { left: -9px; border-right: 7px solid #e8dcb8; }
+.wclu.side-l::after { right: -9px; border-left: 7px solid #e8dcb8; }
 .wclu.dim { height: 18px; padding: 0 6px; border-width: 1px; border-color: #6e6656; font-size: 11px; color: #c6bfb1; background: rgba(12, 11, 9, .85); }
 /* 只能看的點：小而淡，滑過才亮、才出名字 */
 .wmap .wpt { position: absolute; z-index: 3; box-sizing: border-box; border: 1px solid transparent; cursor: pointer; opacity: .6; filter: saturate(.45) brightness(.9); }

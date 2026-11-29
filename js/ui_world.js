@@ -134,6 +134,14 @@
   const CHIP = [['中山', '只能遠望', 196, 104], ['南山', '尚未開放', 150, 214], ['北山', '尚未開放', 212, 26], ['西山', '東麓灰窯原可去', 74, 150], ['東山', '尚未開放', 318, 170], ['海外', '尚未開放', 40, 232], ['大荒', '禁地', 362, 268]];
   const ZONE_SHORT = (nm) => nm.replace(/^灰窯原・/, '');
   function blockShort(b) { return b ? ZONE_SHORT(b) : ''; }
+  // 可前往大區（灰窯原）的外框 [x0, y0, x1, y1]（原生座標；第一次用到才算）
+  let OBOX = null;
+  function openBox() {
+    if (OBOX) return OBOX;
+    const g = WO.grid('regions'); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    if (g) for (let y = 0; y < WO.H; y++) for (let x = 0; x < WO.W; x++) if (g[y * WO.W + x] === WO.OPEN_REGION) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + 1); y1 = Math.max(y1, y + 1); }
+    return (OBOX = x0 < x1 ? [x0, y0, x1, y1] : [160, 146, 160, 146]);
+  }
 
   // ======================= 預設視野 =======================
   // 對準此地；倍率取「已知的可前往地點全都放得進畫面、彼此不重疊」的最大一階（最多 16）
@@ -200,9 +208,9 @@
     // 介面固定佔用的位置：右上工具列、左下圖例鈕、右下資訊卡
     occ.push([MW - 352, 0, 352, 40]);                       // 右上：回到我這裡、看全大陸、勢力範圍、＋、－
     const blk0 = typeof G.blockedEdge === 'function' ? G.blockedEdge() : null;
-    if (typeof G.edgeOpen === 'function' && D.EDGES.some((e) => !G.edgeOpen(e) && !(blk0 && blk0.key === [e.a, e.b].sort().join('-')))) occ.push([0, 0, 300, 34]);   // 左上：颶風說明
-    occ.push([0, MH - 32, LEGO ? 236 : 70, LEGO ? 32 : 32]);
-    if (LEGO) occ.push([0, MH - 172, 236, 172]);
+    const storm0 = typeof G.edgeOpen === 'function' && D.EDGES.some((e) => !G.edgeOpen(e) && !(blk0 && blk0.key === [e.a, e.b].sort().join('-')));
+    if (storm0) occ.push([0, 0, 300, 34]);   // 左上：颶風說明
+    if (!LEGO) occ.push([0, MH - 32, 70, 32]);   // 左下：圖例鈕（打開的圖例等標記排好再挑角落，見下）
     // ---- 可前往的點：聚合 ----
     const items = travelItems(S, ctx);
     const mk = (g) => {
@@ -211,8 +219,16 @@
       const blocks = Array.from(new Set(g.map((o) => o.block))), regs = Array.from(new Set(g.map((o) => o.region)));
       // 群名：幾乎全部都在這一群＝灰窯原；同一分區＝分區名；否則用群裡最重要的地點（城鎮優先）＋「一帶」
       const top = g.slice().sort((p, q) => nodeRank(p) - nodeRank(q) || p.x - q.x)[0];
-      const nm = g.length >= items.length * 0.8 && regs.length === 1 && regs[0] ? regs[0] : blocks.length === 1 && blocks[0] ? blockShort(blocks[0]) : top.name + '一帶';
+      // FIX-MAP：「灰窯鎮一帶」不直覺 → 「灰窯鎮附近」（數字在前面的圓點裡）
+      const whole = g.length >= items.length * 0.8 && regs.length === 1 && regs[0];
+      const nm = whole ? regs[0] : blocks.length === 1 && blocks[0] ? blockShort(blocks[0]) : top.name + '附近';
       const txt = nm + ' ' + g.length, w = tw(nm, 13) + 38;
+      // 整個可前往的大區收成一顆時（全大陸視野）：放在亮區旁邊、箭頭指回去，不蓋住亮區
+      if (whole) {
+        const ob = openBox(), r = sx(ob[2]) + 14, l = sx(ob[0]) - 14;
+        const side = r + w <= MW - 4 ? 'r' : 'l', bx = side === 'r' ? r + w / 2 : l - w / 2;
+        return { grp: g, name: nm, txt, x: bx, y, x0: bx, y0: y, w, h: 28, side };
+      }
       return { grp: g, name: nm, txt, x, y, x0: x, y0: y, w, h: 28 };
     };
     // 聚合標記有字：整個留在框內，也不壓在工具列與圖例鈕上（推到旁邊）
@@ -248,6 +264,14 @@
       if (inMap([m.bx, m.by, m.w, m.h], -4)) occ.push([m.bx, m.by, m.w, m.h]);
     });
     L.allMarks = L.marks.concat(L.clus);
+    // 打開的圖例：挑左下、右下、左上裡蓋到最少可前往地點的角落（有資訊卡時先試左上）
+    if (LEGO) {
+      const t0 = storm0 ? 36 : 0, LC = { bl: [0, MH - 172, 236, 172], br: [MW - 236, MH - 172, 236, 172], tl: [0, t0, 236, 172] };
+      const cost = (k) => L.allMarks.filter((m) => hit(LC[k], [m.bx - 2, m.by - 2, m.w + 4, m.h + 4])).length;
+      L.leg = (SEL ? ['tl', 'bl', 'br'] : ['bl', 'br', 'tl']).reduce((a, k) => (cost(k) < cost(a) ? k : a));
+      L.legTop = t0 + 8;
+      occ.push(LC[L.leg]);
+    }
     const markRects = L.allMarks.map((m) => [m.bx - 2, m.by - 2, m.w + 4, m.h + 4]);
     const free = (r, soft) => inMap(r) && occ.every((q) => !hit(r, q)) && (soft || markRects.every((q) => !hit(r, q)));
     const place = (w, h, cands) => { for (const c of cands.concat(cands.map((q) => [clamp(q[0], 4, MW - w - 4), clamp(q[1], 4, MH - h - 4)]).filter((q, i) => Math.abs(q[0] - cands[i][0]) + Math.abs(q[1] - cands[i][1]) <= 40))) { const r = [Math.round(c[0]), Math.round(c[1]), w, h]; if (free(r)) { occ.push(r); return r; } } return null; };
@@ -380,7 +404,7 @@
       if (m.srcOnly) { h += '<div class="wclu dim" data-a="wclu" data-v="' + cluTarget(m.grp, 20) + '" data-testid="wclu-src-' + i + '"' + anch(m.grp[0].x, m.grp[0].y, m.bx, m.by) + ';width:' + m.w + 'px">' + esc(m.txt) + '</div>'; return; }
       const cur = m.grp.some((o) => o.id === S.loc && !o.src), ds = m.grp.some((o) => o.id === dest && !o.src);
       const ax = m.grp.reduce((a, o) => a + o.x, 0) / m.grp.length, ay = m.grp.reduce((a, o) => a + o.y, 0) / m.grp.length;
-      h += '<div class="wclu' + (cur ? ' cur' : '') + (ds ? ' dest' : '') + '" data-a="wclu" data-v="' + cluTarget(m.grp, null) + '" data-testid="wclu-' + i + '" title="' + esc(m.grp.map((o) => o.name).join('、')) + '（點一下拉近）"' + anch(ax, ay, m.bx, m.by) + ';width:' + m.w + 'px"><i class="wclu-n">' + m.grp.length + '</i><span>' + esc(m.name) + '</span></div>';
+      h += '<div class="wclu' + (cur ? ' cur' : '') + (ds ? ' dest' : '') + (m.side ? ' side-' + m.side : '') + '" data-a="wclu" data-v="' + cluTarget(m.grp, null) + '" data-testid="wclu-' + i + '" title="' + esc(m.grp.map((o) => o.name).join('、')) + '（點一下拉近）"' + anch(ax, ay, m.bx, m.by) + ';width:' + m.w + 'px"><i class="wclu-n">' + m.grp.length + '</i><span>' + esc(m.name) + '</span></div>';
     });
     // 可前往的地點
     L.marks.forEach((m) => {
@@ -435,11 +459,11 @@
         let path = edgePath(D, e); if (e.a !== from) path = path.slice().reverse();
         const kind = e.road ? 'rd' : 'tr';
         top += line(path, 'wr-glow t' + routeTier) + line(path, 'wr-cas on ' + kind) + line(path, 'wr on ' + kind + ' t' + routeTier);
-        [0.5].forEach((t) => { const a = along(path, t); marks += '<i class="warr" data-wx="' + R1(a[0]) + '" data-wy="' + R1(a[1]) + '" data-ox="-7" data-oy="-7" style="left:' + Math.round(sx(a[0]) - 7) + 'px;top:' + Math.round(sy(a[1]) - 7) + 'px;transform:rotate(' + Math.round(a[2] * 180 / Math.PI) + 'deg)"></i>'; });
+        [0.5].forEach((t) => { const a = along(path, t); marks += '<i class="warr" data-wx="' + R1(a[0]) + '" data-wy="' + R1(a[1]) + '" data-ox="-11" data-oy="-11" style="left:' + Math.round(sx(a[0]) - 11) + 'px;top:' + Math.round(sy(a[1]) - 11) + 'px;transform:rotate(' + Math.round(a[2] * 180 / Math.PI) + 'deg)"></i>'; });
         from = to;
       });
     }
-    const svg = '<svg class="wsvg' + (on ? ' route-on' : '') + '" width="' + MW + '" height="' + MH + '"><g class="wsvg-g" transform="' + gT() + '">' + base + top + '</g></svg>';
+    const svg = '<svg class="wsvg' + (on ? ' route-on' : '') + (V.z <= 3 ? ' far' : '') + '" width="' + MW + '" height="' + MH + '"><g class="wsvg-g" transform="' + gT() + '">' + base + top + '</g></svg>';
     if (storm) marks += '<div class="wnote" data-testid="map-storm">颶風來襲：野徑都斷了，只剩官道能走</div>';
     return { svg, marks };
   }
@@ -475,7 +499,8 @@
     const tlist = Object.keys(types).slice(0, 6).map((t) => '<span><img src="' + WM.spriteUrl(types[t]) + '" alt="">' + t + '</span>');
     if (L.pts.some((o) => o.seal)) tlist.push('<span><i class="wseal2" style="background:#c9a24a"></i>總壇</span>');
     if (FL) rows.push('<span><i class="lk fac"></i>勢力範圍</span>');
-    return '<div class="wleg" data-testid="map-legend"><div class="wlegh" data-a="wlegend" title="收合圖例"><b>圖例</b><span class="wlegt">▾</span></div><div class="wlegs">' + rows.join('') + '</div>' + (tlist.length ? '<div class="wlegs wlegp"><em>只能看：</em>' + tlist.join('') + '</div>' : '') + '</div>';
+    const pos = L.leg === 'br' ? ' style="left:auto;right:8px"' : L.leg === 'tl' ? ' style="bottom:auto;top:' + L.legTop + 'px"' : '';
+    return '<div class="wleg"' + pos + ' data-testid="map-legend"><div class="wlegh" data-a="wlegend" title="收合圖例"><b>圖例</b><span class="wlegt">▾</span></div><div class="wlegs">' + rows.join('') + '</div>' + (tlist.length ? '<div class="wlegs wlegp"><em>只能看：</em>' + tlist.join('') + '</div>' : '') + '</div>';
   }
   function factionNames(L) {
     return (L.facs || []).map((f) => '<div class="wfac" data-a="fsel" data-v="' + f.fid + '" data-testid="fac-' + f.fid + '"' + anch(f.x, f.y, f.r[0], f.r[1]) + ';width:' + f.r[2] + 'px;border-color:' + WO.TERRITORY[f.fid] + ';color:' + WO.TERRITORY[f.fid] + '">' + esc(f.name) + '</div>').join('');
