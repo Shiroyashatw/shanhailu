@@ -224,6 +224,37 @@ const at = (d, hh, mm) => (d - 1) * 1440 + hh * 60 + (mm || 0);
   check('2：狂風沒有遮蔽生不起火（青霧藥林 block＝wind）；有天然遮蔽的赤石廢礦生得起來、多 0.5 小時', s2.light[3] === null && s2.block[3] === 'wind' && s2.lightChishi[0] === true && s2.lightChishi[1] === 1.5, { light: s2.light, block: s2.block, chishi: s2.lightChishi });
   check('2：狂風時含野徑的路線遇險 ×1.15（落枝落石）；全程官道不變', near(s2.wild.b / s2.wild.a, 1.15, 1e-6) && near(s2.wild.d, s2.wild.c), s2.wild);
 
+  // DEV-BAL1（數值抽查 1129 問題 5）：擋風處（天然遮蔽、已搭好的油布棚）不吃風——柴燒的時數與寒意都照無風算；
+  // 颶風來襲時油布棚撐不住（照算風）；趕路不算（人不在棚裡）
+  const sh = await run(() => {
+    const G = window.SHL, S = G.state, out = {};
+    G._debug.forceWxEvent(null); G._debug.forceWeather('clear');
+    S.t = (10 - 1) * 1440 + 22 * 60;
+    const cr = (loc) => G._debug.coldRate('outdoor', S.t, 'clear', loc);
+    const at = (loc, tarp) => { S.loc = loc; G.enterHere(); S.tarpAt = tarp ? loc : null; };
+    out.burn = {}; out.cold = {};
+    [['open', 'qingwu', false], ['mine', 'chishi', false], ['tarp', 'qingwu', true], ['tarpHigh', 'kugu', true], ['high', 'kugu', false]].forEach(([k, loc, tarp]) => {
+      out.burn[k] = []; out.cold[k] = [];
+      for (let lv = 0; lv <= 3; lv++) { G._debug.forceWind(lv, 'E'); at(loc, tarp); out.burn[k].push(G.burnHours('clear')); out.cold[k].push(cr(loc)); }
+    });
+    G._debug.forceWxEvent({ kind: 'typhoon', phase: 'strike', day: 1 }); G._debug.forceWind(3, 'E');
+    at('qingwu', true); out.tyTarp = { burn: G.burnHours('downpour'), cold: cr('qingwu') };
+    at('chishi', false); out.tyMine = { burn: G.burnHours('downpour'), cold: cr('chishi') };
+    G._debug.forceWxEvent(null); G._debug.forceWind(0, 'E'); at('qingwu', true); out.tyTarp0 = cr('qingwu'); at('chishi', false); out.tyMine0 = cr('chishi');
+    // 從礦坑口出發的趕路預覽：狂風照算（比無風冷）
+    G._debug.forceWeather('clear'); at('chishi', false); S.cold = 0;
+    G._debug.forceWind(3, 'E'); const w3 = G.travelPreview('huiyao').surv.cold; G._debug.forceWind(0, 'E'); const w0 = G.travelPreview('huiyao').surv.cold;
+    out.walk = { w3, w0, here: G._debug.coldRate('outdoor', S.t, 'clear', 'chishi') };
+    S.tarpAt = null; G._debug.wxReset();
+    return out;
+  });
+  const flat = (a) => a.every((x) => x === a[0]);
+  check('2（DEV-BAL1）：沒遮蔽照舊吃風——每根柴 2／2／1.5／1 小時、寒意 +0／+1／+2／+3', JSON.stringify(sh.burn.open) === '[2,2,1.5,1]' && JSON.stringify(sh.cold.open.map((x) => x - sh.cold.open[0])) === '[0,1,2,3]', sh);
+  check('2（DEV-BAL1）：天然遮蔽（赤石廢礦礦坑口）不吃風——四級風每根柴都燒 2 小時、寒意都同無風', JSON.stringify(sh.burn.mine) === '[2,2,2,2]' && flat(sh.cold.mine) && sh.cold.mine[0] === sh.cold.open[0], sh);
+  check('2（DEV-BAL1）：搭好油布棚的地方不吃風（青霧藥林；高處枯骨獸徑連大風 +1 也不算）；沒搭棚的高處照算', JSON.stringify(sh.burn.tarp) === '[2,2,2,2]' && flat(sh.cold.tarp) && JSON.stringify(sh.burn.tarpHigh) === '[2,2,2,2]' && flat(sh.cold.tarpHigh) && JSON.stringify(sh.cold.high.map((x) => x - sh.cold.high[0])) === '[0,1,3,4]', sh);
+  check('2（DEV-BAL1）：颶風來襲時油布棚撐不住，照吃狂風（每根柴 ×0.5、寒意 +3）；礦坑口照樣不吃風', near(sh.tyTarp.burn, 0.5) && sh.tyTarp.cold - sh.tyTarp0 === 3 && near(sh.tyMine.burn, 1) && sh.tyMine.cold === sh.tyMine0, sh);
+  check('2（DEV-BAL1）：從擋風處出發趕路，路上照算風（礦坑口狂風時趕路預覽比無風冷）', sh.walk.w3 > sh.walk.w0, sh.walk);
+
   // ===== 第 3 節：連日天象（三段、蓋過當天的天況與風） =====
   const s3 = await run(() => {
     const G = window.SHL, S = G.state, TM = window.SHL_TIME, seed = S.seed;
@@ -272,25 +303,60 @@ const at = (d, hh, mm) => (d - 1) * 1440 + hh * 60 + (mm || 0);
   }, cold.seed);
   check('3.2：寒流來襲寒意全面 +2、夜裡再 +1（同風級比較）', coldfx.a[0] - coldfx.b[0] === 2 && coldfx.a[1] - coldfx.b[1] === 3, coldfx);
 
-  // 紅霧潮 ⇔ 連續西風（60 個種子 × 2 年逐日核對）
+  // 紅霧潮 ⇔ 連續西風（60 個種子 × 2 年逐日核對）。DEV-BAL1（數值抽查 1129 問題 6）加上頻率上限：
+  // 一年最多 4 次（以來襲第 1 天所在的年算）、每次來襲最多 3 天（之後還在吹的西風日算過後）。這裡照規則另寫一份核對
   const rmx = await page.evaluate(() => {
-    const TM = window.SHL_TIME; let n = 0, bad = [], strikes = 0;
+    const TM = window.SHL_TIME, C = window.SHL_DATA.WX.EVENTS.redmist, YD = 120; let n = 0, bad = [], strikes = 0, capped = 0, dropped = 0, maxYear = 0, maxLen = 0;
     for (let i = 0; i < 60; i++) {
       const seed = (i * 40503 + 11) >>> 0;
-      const sea = (w) => !!TM.yearSchedule(seed, Math.floor(w / 120)).find((e) => w >= e.omenStart && w <= e.afterEnd);
+      const sea = (w) => !!TM.yearSchedule(seed, Math.floor(w / YD)).find((e) => w >= e.omenStart && w <= e.afterEnd);
       const W = (w) => { if (w < 5 || sea(w)) return false; const d = TM.windDraw(seed, w); return d.dir === 'W' && d.level >= 1; };
+      // 預期：找出每段連續西風 [a, b]（b > a），依來襲第 1 天（a+1）所在的年編號，每年前 4 段才算
+      const want = {}, perYear = {};
+      for (let a = 1; a < 245; a++) {
+        if (!W(a) || W(a - 1)) continue;
+        let b = a; while (W(b + 1)) b++;
+        if (b === a) continue;
+        const y = Math.floor((a + 1) / YD); perYear[y] = (perYear[y] || 0) + 1;
+        if (perYear[y] > 4) { dropped++; continue; }
+        const e0 = Math.min(b, a + 3); if (e0 < b) capped++;
+        want[a] = 'omen'; for (let w = a + 1; w <= e0; w++) want[w] = 'strike';
+        for (let w = e0 + 1; w <= e0 + 2; w++) { if (w > b && W(w)) break; want[w] = 'after'; }
+      }
+      let streak = 0; const cnt = {};
       for (let w = 6; w < 238; w++) {
-        if (sea(w)) continue;
+        if (sea(w)) { streak = 0; continue; }
         const e = TM.wxEventAt(seed, w * 1440 + 300 + 420), rm = e && e.kind === 'redmist' ? e.phase : null;
-        const wantStrike = W(w) && W(w - 1), wantOmen = W(w) && !W(w - 1) && W(w + 1);
         n++;
-        if ((rm === 'strike') !== wantStrike || (rm === 'omen') !== wantOmen) bad.push([seed, w, rm, wantStrike, wantOmen]);
-        if (rm === 'strike') { strikes++; const wd = TM.windAt(seed, w * 1440 + 300 + 420); if (wd.dir !== 'W') bad.push(['dir', seed, w]); }
+        if (rm !== (want[w] || null)) bad.push([seed, w, rm, want[w] || null]);
+        if (rm === 'strike') {
+          strikes++; streak++; maxLen = Math.max(maxLen, streak);
+          if (e.day === 1) { const y = Math.floor(w / YD); cnt[y] = (cnt[y] || 0) + 1; maxYear = Math.max(maxYear, cnt[y]); }
+          const wd = TM.windAt(seed, w * 1440 + 300 + 420); if (wd.dir !== 'W') bad.push(['dir', seed, w]);
+        } else streak = 0;
       }
     }
-    return { n, strikes, bad: bad.slice(0, 5), nbad: bad.length };
+    return { n, strikes, capped, dropped, maxYear, maxLen, cfg: [C.maxPerYear, C.maxStrike], bad: bad.slice(0, 5), nbad: bad.length };
   });
-  check('3.5：紅霧潮由種子的風決定：灰窯原連續 2 日以上西風（有風以上）⇔ 來襲、第 1 個西風日 ⇔ 前兆（' + rmx.n + ' 天、來襲 ' + rmx.strikes + ' 天）', rmx.nbad === 0 && rmx.strikes > 0, rmx);
+  check('3.5：紅霧潮由種子的風決定：灰窯原連續 2 日以上西風（有風以上）、第 1 個西風日＝前兆、之後西風日來襲（DEV-BAL1：照上限另算的預期逐日相同；' + rmx.n + ' 天、來襲 ' + rmx.strikes + ' 天）', rmx.nbad === 0 && rmx.strikes > 0, rmx);
+  check('3.5（DEV-BAL1）：紅霧潮一年最多 4 次、每次來襲最多 3 天（60 種子 × 2 年：單年最多 ' + rmx.maxYear + ' 次、最長 ' + rmx.maxLen + ' 天；被截短 ' + rmx.capped + ' 次、超額不起 ' + rmx.dropped + ' 段）', JSON.stringify(rmx.cfg) === '[4,3]' && rmx.maxYear <= 4 && rmx.maxLen <= 3 && rmx.capped > 0 && rmx.dropped > 0, rmx);
+  // 上限之後：截短那次的過後從第 3 天之後算、wxSince 從截短的最後一天算；同種子再算一次相同、不吃 S.rng
+  const rmCap = await run(() => {
+    const G = window.SHL, S = G.state, TM = window.SHL_TIME; const rng0 = S.rng;
+    for (let i = 0; i < 400; i++) {
+      const seed = (i * 40503 + 11) >>> 0;
+      for (let y = 0; y < 3; y++) {
+        const W = (w) => { if (TM.yearSchedule(seed, Math.floor(w / 120)).some((k) => w >= k.omenStart && w <= k.afterEnd)) return false; const d = TM.windDraw(seed, w); return d.dir === 'W' && d.level >= 1; };
+        const e = TM.redmistYear(seed, y).find((x) => x.strikeEnd - x.strikeStart === 2 && W(x.strikeEnd + 1)); // 第 4 個西風日還在吹
+        if (!e) continue;
+        const t = (w) => w * 1440 + 300 + 420, ph = (w) => { const v = TM.wxEventAt(seed, t(w)); return v ? v.phase + ':' + v.day : '-'; };
+        const again = JSON.stringify(TM.redmistYear(seed, y)) === JSON.stringify(TM.redmistYear(seed, y));
+        return { seed, e, seq: [e.strikeStart, e.strikeStart + 1, e.strikeEnd, e.strikeEnd + 1].map(ph), since: TM.wxSince(seed, 'redmist', t(e.strikeEnd + 1)), again, rng: S.rng === rng0 };
+      }
+    }
+    return null;
+  });
+  check('3.5（DEV-BAL1）：西風吹了 4 天以上也只來襲 3 天，第 4 個西風日就是過後第 1 天；wxSince 從截短的最後一天算（種子 ' + (rmCap && rmCap.seed) + '）', !!rmCap && JSON.stringify(rmCap.seq) === JSON.stringify(['strike:1', 'strike:2', 'strike:3', 'after:1']) && rmCap.since === 1 && rmCap.again && rmCap.rng, rmCap);
 
   // ===== 第 3 節：來襲與過後接到各系統 =====
   const ty = await run(() => {
@@ -298,6 +364,15 @@ const at = (d, hh, mm) => (d - 1) * 1440 + hh * 60 + (mm || 0);
     const noon = (w) => w * 1440 + 300 + 420, out = {};
     S.t = noon(47); S.loc = 'qingwu'; G.enterHere();
     out.blockQ = G.travelPreview('huiyao').blocked; out.edgesQ = G.route('qingwu', 'huiyao').length;
+    { const X = window.SHL_DATA.WX; out.K = { ws: X.TYPHOON.WILD_SPEED, wr: X.TYPHOON.WALK_RISK, tr: X.CAMP.TYPHOON_RISK }; }
+    // DEV-BAL1：來襲時野徑可走——腳程（大雨野徑 ×0.85）再 ×0.6、遇險 ×1.6（同官道）；趕路要按第二次
+    { const r = G.route('qingwu', 'huiyao'), pv = G.travelPreview('huiyao'); out.wildEdge = r.filter((e) => !e.road).map((e) => G.edgeMult(e)); out.wildAll = r.every((e) => !e.road);
+      out.wildRiskT = G.routeRisk(r, S.t); out.stormWild = pv.stormWild;
+      G._debug.forceWxEvent(null); G._debug.forceWeather('downpour'); G._debug.forceWind(3); out.wildRiskN = G.routeRisk(r, S.t); out.wildEdgeN = r.filter((e) => !e.road).map((e) => G.edgeMult(e)); out.stormWildN = G.travelPreview('huiyao').stormWild; G._debug.wxReset(); }
+    { const S0 = JSON.stringify({ t: S.t, loc: S.loc, rng: S.rng }); S.hp = G.maxHp(); S.food = 90; S.fat = 0; S.cold = 0; S.dest = 'huiyao'; const n0 = S.log.length; G.travel();
+      out.go1 = { stay: S.loc === 'qingwu' && S.dest === 'huiyao', same: JSON.stringify({ t: S.t, loc: S.loc, rng: S.rng }) === S0, warn: S.log.slice(n0).map((l) => l.text).join('｜') };
+      G.travel(); out.go2 = { loc: S.loc, scene: S.scene, dt: (S.t - noon(47)) / 60, hours: null };
+      S.hp = G.maxHp(); S.combat = null; S.event = null; S.loc = 'qingwu'; S.t = noon(47); G.enterHere(); }
     G._debug.addItem({ k: 'wood', n: 4 }); G._debug.addItem({ k: 'tinder', n: 2 }); G._debug.addItem({ k: 'tarp', n: 1 });
     out.light = G.lightInfo().block; out.campMul = G.wxCampRiskMul(S.t); out.campRisk = G.campRisk(S.t);
     S.loc = 'chishi'; G.enterHere(); out.lightChishi = G.lightInfo().block; out.campMulChishi = G.wxCampRiskMul(S.t);
@@ -309,10 +384,14 @@ const at = (d, hh, mm) => (d - 1) * 1440 + hh * 60 + (mm || 0);
     out.crowd = G.crowd('huiyao').anon; out.adj = G.wxTownAdj('huiyao', 49);
     return out;
   });
-  check('3.1 來襲：野徑不能走——青霧藥林四周都是野徑，往灰窯「路不通」', ty.blockQ === true && ty.edgesQ === 0, ty);
+  // DEV-BAL1（數值抽查 1129 問題 5）：來襲時野徑由「不能走」改成可冒險走
+  check('3.1 來襲（DEV-BAL1）：野徑可以走——青霧藥林四周都是野徑，往灰窯不再「路不通」（' + ty.edgesQ + ' 段，全是野徑）', ty.blockQ === false && ty.edgesQ > 0 && ty.wildAll, ty);
+  check('3.1 來襲（DEV-BAL1）：野徑腳程再 ×0.6（大雨野徑 ×0.85 → ×0.85×0.6；同天候沒有颶風時只有 ×0.85）', ty.wildEdge.length > 0 && ty.wildEdge.every((m) => near(m, Math.floor(ty.m0 * 0.85 * 0.6 * 100 + 0.5 + 1e-9) / 100)) && ty.wildEdgeN.every((m) => near(m, Math.floor(ty.m0 * 0.85 * 100 + 0.5 + 1e-9) / 100)) && ty.K.ws === 0.6, ty);
+  check('3.1 來襲（DEV-BAL1）：野徑遇險 ×1.6，跟官道同一個倍率（同大雨狂風、沒颶風時比）', near(ty.wildRiskT / ty.wildRiskN, 1.6, 1e-6) && ty.K.wr === 1.6, ty);
+  check('3.1 來襲（DEV-BAL1）：走野徑第一次按只提醒「這是在冒險」、不動身也不動時間與亂數；再按一次才走（沒颶風時不提醒）', ty.stormWild === true && ty.stormWildN === false && ty.go1.stay && ty.go1.same && /冒險/.test(ty.go1.warn) && /×0\.6/.test(ty.go1.warn) && ty.go2.loc !== 'qingwu' && ty.go2.dt > 0, ty);
   check('3.1 來襲：官道可以走但很慢很險（大雨官道 ×0.925 再 ×0.7；遇險 ×1.6）', ty.road.every(Boolean) && near(ty.roadMult, Math.floor(ty.m0 * 0.925 * 0.7 * 100 + 0.5 + 1e-9) / 100) && near(ty.riskT / ty.riskN, 1.6, 1e-6), ty);
   check('3.1 來襲：野外生不起火（青霧藥林有油布棚也不行）；赤石廢礦有礦坑口可以', ty.light === 'typhoon' && ty.lightChishi === null, ty);
-  check('3.1 來襲：露宿風險 ×5（封頂 0.85）；天然遮蔽處不加', ty.campMul === 5 && ty.campRisk <= 0.85 && ty.campMulChishi === 1, ty);
+  check('3.1 來襲（DEV-BAL1：×5 → ×3）：露宿風險 ×3（封頂 0.85）；天然遮蔽處不加', ty.campMul === 3 && ty.K.tr === 3 && ty.campRisk <= 0.85 && ty.campMulChishi === 1, ty);
   check('3.1 來襲：店鋪 14:00 提早關門（13:00 開、14:00 關；客棧 24 小時；前一天 15:00 照常）', JSON.stringify(ty.shop) === JSON.stringify([true, false, true, true]), ty.shop);
   check('3.1 來襲：路人都躲起來（無名路人 0）；城況 P* −10、稅收 ×0.85', ty.crowd === 0 && ty.adj.pOff === -10 && ty.adj.taxMult === 0.85, ty);
   const tyAfter = await run(() => {
@@ -494,7 +573,7 @@ const at = (d, hh, mm) => (d - 1) * 1440 + hh * 60 + (mm || 0);
     // 濕柴：雨天撿柴得濕柴；只用濕柴生火多 0.5 小時、燒一半；守著火烤乾
     G._debug.forceWeather('rain'); S.t = (40 - 1) * 1440 + 12 * 60; S.pack = S.pack.map((x) => (x && ['wood', 'wood_wet', 'tinder', 'tarp', 'bedroll'].includes(x.k) ? null : x));
     G.gatherWood(); out.wet = [G.countItem('wood_wet'), G.countItem('wood')];
-    G._debug.addItem({ k: 'tinder', n: 2 }); const li = G.lightInfo(); out.wetLight = [li.ok, li.hours, li.useWet];
+    G._debug.addItem({ k: 'tinder', n: 2 }); const li = G.lightInfo(); out.wetLight = [li.ok, li.hours, li.useWet]; out.wetK = window.SHL_DATA.WX.WET_WOOD.BURN;
     const t0 = S.t; G.lightFire(); out.wetFire = [S.fire, (S.fireUntil - S.t) / 60, (S.t - t0) / 60];
     G.addWood(1); out.addWet = (S.fireUntil - S.t) / 60;
     const wetN = G.countItem('wood_wet'); G._debug.passTime(1, { food: 0, fat: 0 }); out.dry = [wetN, G.countItem('wood_wet'), G.countItem('wood')];
@@ -512,8 +591,9 @@ const at = (d, hh, mm) => (d - 1) * 1440 + hh * 60 + (mm || 0);
   });
   check('6 蓑衣斗笠：雨、大雨的寒意加成減半（雨 +1→+0.5、大雨 +2→+1）；晴天不變；店裡上架不擲詞綴', s6.coat.r0[0] - s6.coat.r1[0] === 0.5 && s6.coat.r0[1] - s6.coat.r1[1] === 1 && s6.coat.r0[2] === s6.coat.r1[2] && s6.coat.plain, s6.coat);
   check('5 營火與柴：雨天撿到的柴是濕的（青霧藥林 3–5 根）', s6.wet[0] >= 3 && s6.wet[1] === 0, s6.wet);
-  check('5 營火與柴：只有濕柴也能生火，多花 0.5 小時（1.5）；兩根濕柴只燒一半（雨 1×0.5×2＝1 小時）', s6.wetLight[0] && s6.wetLight[1] === 1.5 && s6.wetLight[2] === 2 && s6.wetFire[0] && s6.wetFire[1] === 1 && s6.wetFire[2] === 1.5, s6);
-  check('5 營火與柴：添濕柴只延長一半（雨 0.5 小時）；守著火 1 小時烤乾 2 根', near(s6.addWet, 1.5) && s6.dry[0] - s6.dry[1] === 2, s6);
+  // DEV-BAL1（數值抽查 1129 問題 2）：濕柴燒的時數倍率 0.5 → 0.75
+  check('5 營火與柴（DEV-BAL1）：只有濕柴也能生火，多花 0.5 小時（1.5）；兩根濕柴各燒四分之三（雨 1×0.75×2＝1.5 小時）', s6.wetLight[0] && s6.wetLight[1] === 1.5 && s6.wetLight[2] === 2 && s6.wetFire[0] && s6.wetFire[1] === 1.5 && s6.wetFire[2] === 1.5 && s6.wetK === 0.75, s6);
+  check('5 營火與柴（DEV-BAL1）：添一根濕柴延長 0.75 小時（雨 1.5 → 2.25）；守著火 1 小時烤乾 2 根', near(s6.addWet, 2.25) && s6.dry[0] - s6.dry[1] === 2, s6);
   check('6 油布棚：大雨沒遮蔽生不起火；帶油布棚先搭 0.5 小時再生火，此地算有遮蔽', s6.noTarp === 'rain' && s6.tarpInfo[0] && s6.tarpInfo[1] && s6.tarp.at === 'qingwu' && s6.tarp.fire && s6.tarp.h === 1.5 && s6.tarp.sh && s6.tarp.sh2, s6.tarp);
   check('5 露宿：大雨沒遮蔽回復 ×0.5、風險 ×1.5；有油布棚不罰', near(s6.sleep.noTarp * 2, s6.sleep.withTarp) && s6.sleep.harsh && s6.sleep.mul === 1.5 && s6.sleep.mulTarp === 1, s6.sleep);
   check('6 鋪蓋：露宿回復 ×1.25', near(s6.bedroll, 1.25), s6.bedroll);

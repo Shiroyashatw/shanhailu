@@ -185,9 +185,35 @@
   function regionLabel(p) { return p.region === '中山' ? '只能遠望' : '尚未開放'; }
   function visiblePoint(p) { return p.zoom !== 'dark' && p.zoom !== 'town' && p.region !== '裂縫外'; }
 
+  // ======================= DEV-MAP2：一張連續縮放的地圖 =======================
+  // 上面的「頁」（PAGES、frame、toView…）只剩兩個用途：讀舊存檔的 S.mapView（頁 id → 位置與倍率），以及舊的場景登錄表。
+  // 可前往的範圍＝灰窯原這一個大區（15 個可前往的地點都在裡面）；地圖上它以外的地方壓暗。
+  const OPEN_REGION = WD ? WD.regionNames.indexOf('灰窯原') + 1 : 4;
+  function isOpen(x, y) {
+    const g = grid('regions'), xi = Math.floor(x), yi = Math.floor(y);
+    return !!g && xi >= 0 && yi >= 0 && xi < W && yi < H && g[yi * W + xi] === OPEN_REGION;
+  }
+  // 大區、灰窯原分區的重心（地圖上標大區名用；第一次用到才算）
+  let CENT = null;
+  function centroids() {
+    if (CENT || !WD) return CENT;
+    const one = (g, names) => { const acc = {}; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const k = g[y * W + x]; if (!k) continue; const a = acc[k] || (acc[k] = [0, 0, 0]); a[0] += x + 0.5; a[1] += y + 0.5; a[2]++; } return Object.keys(acc).map((k) => ({ name: names[k - 1], x: acc[k][0] / acc[k][2], y: acc[k][1] / acc[k][2], n: acc[k][2] })).filter((o) => o.name); };
+    CENT = { regions: one(grid('regions'), WD.regionNames), zones: one(grid('huiyao'), WD.huiyaoNames), factions: one(grid('territory'), WD.territoryFactions) };
+    return CENT;
+  }
+  // 舊存檔的 S.mapView → 位置與倍率（z＝螢幕像素／原生像素）。'region'（與舊的行旅頁 HY）＝null：用「打開地圖的預設視野」
+  function legacyView(v) {
+    if (!v || v === 'region' || v === 'HY') return null;
+    if (v === 'continent' || v === 'Z0') return { cx: W / 2, cy: H / 2, z: 2 };
+    if (typeof v === 'string' && v[0] === '@') { const a = v.slice(1).split(',').map(Number); if (a.length === 3 && a.every((n) => isFinite(n))) return { cx: a[0], cy: a[1], z: a[2] }; return null; }
+    const P = PAGES[v]; if (!P || !P.c) return null;
+    return { cx: P.c[0], cy: P.c[1], z: P.s * 2 };
+  }
+
   window.SHL_WORLD = {
     FACTIONS, ORDER, BY_NAME, TERRITORY, factionOf,
     data: WD, W, H, grid, POINTS, PLIST, PAGES, chain, frame, toView, inPage,
     GAME_NODE_OF, pageOpen, regionLabel, visiblePoint,
+    OPEN_REGION, isOpen, centroids, legacyView,
   };
 })();

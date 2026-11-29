@@ -16,6 +16,8 @@
  * 延伸接口（3.8）：
  *   ROUTE.jobKind(id, 處理器)        新的差事種類：登記就能用（make／title／pay／onTake／ready／consume／onDone／onDrop／act）
  *   ROUTE.action(id, 定義)           專屬動作：{ f, skill, where: 'wild'|'entry', label, note, tip, check, run }，依階級（skill 好處）顯示
+ *   ROUTE.view(id, 定義)／openView(id)  專屬畫面（DEV-HEAL 補）：在入口的行會總覽裡換成一頁自己的畫面（行醫的病患清單），
+ *                                    定義 { f, title(f), html(f, arg), act(arg) }；框架負責標題、訊息列與「返回」，按鈕用 data-v="vx:…" 交回 act
  *   ROUTE.pointSource(fn)            臨時採集點來源：fn(loc) → 採集點陣列（窯幫的新礦脈）
  *   ROUTE.rankOf(f)／hasRank(f, n)   -1＝未入；0 外圍、1 正式、2 核心
  *   ROUTE.feat(f, id)／hasFeat       功績旗標；ROUTE.tally(key, n) 功績計數
@@ -457,11 +459,22 @@ window.SHL_ROUTE = (function () {
   }
 
   // ================= 畫面（沿用現有面板樣式；字串都在 D.ROUTE_STR） =================
-  const ui = { f: null, confirm: null, msg: null };
+  const ui = { f: null, confirm: null, msg: null, view: null, arg: null };
   let lastMsg = null;
   function say(text, cls) { K.log(text, cls); lastMsg = { text, cls: cls || '' }; if (cls === 'bad') { K.emit(); return false; } return true; }
   function done() { K.commit(); return true; }
-  function open(f) { ui.f = f && R(f) ? f : null; ui.confirm = null; lastMsg = null; S().overlay = 'route'; K.emit(); }
+  function open(f) { ui.f = f && R(f) ? f : null; ui.confirm = null; ui.view = null; ui.arg = null; lastMsg = null; S().overlay = 'route'; K.emit(); }
+  // 專屬畫面（DEV-HEAL）：登記與切換；沒登記任何畫面時，總覽的行為與原本完全相同
+  const VIEWS = {};
+  function view(id, def) { VIEWS[id] = Object.assign({ id }, def); }
+  function openView(id, arg) { ui.view = VIEWS[id] ? id : null; ui.arg = arg === undefined ? null : arg; ui.confirm = null; lastMsg = null; if (S().overlay !== 'route') S().overlay = 'route'; K.emit(); }
+  function viewHtml(V) {
+    const f = ui.f || V.f;
+    let h = '<h2 data-testid="route-title">' + esc(V.title ? V.title(f) : fname(f)) + '</h2><div class="jbody rtpanel" data-testid="route-view-' + V.id + '">';
+    h += '<div class="rtvback">' + btn('back', '返回' + esc(R(f).short || fname(f)), '', false, 'route-back') + '</div>';
+    if (lastMsg) h += '<p class="rtmsg ' + lastMsg.cls + '" data-testid="route-msg">' + esc(lastMsg.text) + '</p>';
+    return h + V.html(f, ui.arg) + '</div>';
+  }
   // 入口建築的標頭小鈕、街上 NPC 對話的按鈕
   function bldBtn(S0, B) {
     const bid = S0.townTab; if (!bid) return '';
@@ -490,6 +503,7 @@ window.SHL_ROUTE = (function () {
   function perkTxt(p) {
     const L = STR.perkLabel, pct = (m) => (m >= 1 ? '+' : '−') + Math.round(Math.abs(m - 1) * 100) + '%';
     const atN = (p.at || []).map((a) => STR.perkAt[a] || (D.BUILDINGS[a] ? D.BUILDINGS[a].name : a)).join('、');
+    if (p.text && p.kind !== 'note') return p.text; // DEV-HEAL：好處可以自帶說明文字（例如「在藥鋪的藥爐煉壞機率減半」）
     switch (p.kind) {
       case 'sell': return tx(L.sell, { at: atN, what: (p.cls || []).map((c) => STR.perkWhat[c] || c).concat((p.items || []).map((k) => D.ITEMS[k].name)).join('、'), pct: pct(p.mult) });
       case 'buy': return tx(L.buy, { at: atN, pct: Math.round(p.mult * 100) / 10 + ' 折' });
@@ -499,7 +513,7 @@ window.SHL_ROUTE = (function () {
       case 'access': return tx(L.access, { loc: D.NODES[p.point.loc].name, label: p.point.label + '（' + D.ITEMS[p.point.item].name + '）' });
       case 'gatherFat': return tx(L.gatherFat, { g: STR.perkG[p.gkind] || p.gkind, pct: pct(p.mult) });
       case 'rockSafe': return L.rockSafe;
-      case 'recipe': return p.ids && p.ids.length ? '配方：' + p.ids.join('、') : L.recipe;
+      case 'recipe': return p.ids && p.ids.length ? '配方：' + p.ids.map((id) => { const CR = window.SHL_CRAFT, x = CR && CR.recipe(p.sk || 'yao', id); return x ? x.name : id; }).join('、') : L.recipe; // DEV-HEAL：顯示圖譜名
       case 'note': return tx(L.note, { text: p.text });
       default: return p.kind;
     }
@@ -592,7 +606,7 @@ window.SHL_ROUTE = (function () {
     });
     return h + '</div>';
   }
-  function overlayHtml() { return ui.f ? factionHtml(ui.f) : identHtml(); }
+  function overlayHtml() { if (ui.view && VIEWS[ui.view] && ui.f) return viewHtml(VIEWS[ui.view]); return ui.f ? factionHtml(ui.f) : identHtml(); }
   function uiAct(v) {
     const [a, arg] = String(v).split(/:(.*)/s);
     switch (a) {
@@ -606,6 +620,9 @@ window.SHL_ROUTE = (function () {
       case 'turnin': return turnIn(arg);
       case 'jobact': return jobAct(arg);
       case 'act': return runAction(arg);
+      case 'view': return openView(arg);
+      case 'back': ui.view = null; ui.arg = null; lastMsg = null; return K.emit();
+      case 'vx': { const V = ui.view && VIEWS[ui.view]; return V && V.act ? V.act(arg) : false; }
       default: return false;
     }
   }
@@ -618,7 +635,7 @@ window.SHL_ROUTE = (function () {
     feat, hasFeat, tally, tallyOf, gainRep, karmaTier,
     entryName, entryWho, placeOf, atEntry, hereEntry, routesHere, routesAt,
     // 延伸接口
-    jobKind, action, actionsAt, runAction, pointSource, KINDS, ACTS,
+    jobKind, action, actionsAt, runAction, pointSource, KINDS, ACTS, view, openView, VIEWS, say, done,
     // 身分欄、墓誌銘
     mainLabel, guildList, epitaph,
     // 畫面

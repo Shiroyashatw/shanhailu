@@ -215,6 +215,39 @@ async function fresh(page, base) {
     town('huiyao', 'hy_market'); out.market = G.sellPrice(it); town('huiyao', 'hy_apoth'); out.apoth = G.sellPrice(it); return out;`);
   check('[窯幫好處・價錢] 鐵鋪收購礦料：窯工 +10%（玄石 17）、把頭 +15%（18）、窯頭 +20%（19）；基準 16', b1.r0 === Math.floor(14 * 1.15 * 1.1) && b1.r1 === Math.floor(14 * 1.15 * 1.15) && b1.r2 === Math.floor(14 * 1.15 * 1.2) && b1.r0 === 17 && b1.r1 === 18 && b1.r2 === 19, b1);
   check('[窯幫好處・價錢] 只在鐵鋪：商號照原價（14）', b1.market === 14, b1);
+
+  // ================= DEV-BAL2（數值抽查 1129 問題 8）：同店收購價上限 =================
+  // 口才 50（議價加成封頂 1.40）＋藥鋪八折、收 ×1.2 的修正器（比懸壺社藥師還寬），在每家店把架上每列非裝備貨買 1 件立刻賣回，
+  // 並把回春藥鋪的金創藥水整列買光（架上沒了）再賣回 1 件：一組都不能賺
+  const rs = await ev(page, `roomy(); S.silver = 99999; const kou0 = S.attr.kou; S.attr.kou = 50;
+    const mb = TM.mod('route.buyMult', () => 0.8), ms = TM.mod('route.sellMult', () => 1.2);
+    const out = { tried: 0, win: [], soldOut: null, unlisted: null };
+    const shops = Object.keys(D.BUILDINGS).filter((b) => D.BUILDINGS[b].buys && (S.shops[b] || []).length);
+    shops.forEach((bid) => {
+      town(D.BUILDINGS[bid].place, bid); if (S.townTab !== bid) return;
+      G.shopRows().slice().forEach((row0) => {
+        const i = G.shopRows().indexOf(row0); if (i < 0 || row0.it.k === 'eq' || G.rowLocked(row0)) return;
+        S.pack = S.pack.map(() => null); const k = row0.it.k;
+        G.selectShop(i); const s0 = S.silver; G.buy(); const paid = s0 - S.silver; if (!paid) return;
+        const slot = S.pack.findIndex((x) => x && x.k === k); const s1 = S.silver; G.sell(slot, 1); const got = S.silver - s1;
+        out.tried++; if (got > paid) out.win.push([bid, k, paid, got]);
+      });
+    });
+    // 買光：回春藥鋪的金創藥水整列買下，架上不再有，賣回 1 件仍照上限
+    town('huiyao', 'hy_apoth'); S.pack = S.pack.map(() => null);
+    const ri = G.shopRows().findIndex((x) => x.it.k === 'pot_hp');
+    if (ri >= 0) { const st = G.shopRows()[ri].stock; G.selectShop(ri); G.setQty(st - 1); const s0 = S.silver; G.buy(); const unit = (s0 - S.silver) / st;
+      const slot = S.pack.findIndex((x) => x && x.k === 'pot_hp'); const left = G.shopRows().some((x) => x.it.k === 'pot_hp'); const s1 = S.silver; G.sell(slot, 1); out.soldOut = { unit, got: S.silver - s1, left }; }
+    // 沒上架的貨：清心葉（回春藥鋪沒賣）收購價跟「這家店什麼都沒上架」時一樣
+    S.pack = S.pack.map(() => null); give('leaf_qx', 1); const lq = S.pack.find((x) => x && x.k === 'leaf_qx');
+    const shownQ = G.sellPrice(lq); const keepS = S.shops.hy_apoth, keepL = S.listed; S.shops.hy_apoth = []; S.listed = {}; const rawQ = G.sellPrice(lq); S.shops.hy_apoth = keepS; S.listed = keepL;
+    give('pot_hp', 1); const ph = S.pack.find((x) => x && x.k === 'pot_hp'); const shownP = G.sellPrice(ph); S.shops.hy_apoth = []; S.listed = {}; const rawP = G.sellPrice(ph); S.shops.hy_apoth = keepS; S.listed = keepL;
+    out.unlisted = { shownQ, rawQ, shownP, rawP };
+    TM.unmod('route.buyMult', mb); TM.unmod('route.sellMult', ms); S.attr.kou = kou0;
+    return out;`);
+  check('[DEV-BAL2] 同店買進賣回：議價 1.40＋買八折、收 ×1.2，各店每列非裝備貨買 1 件立刻賣回，沒有一組賺錢', rs.tried >= 30 && rs.win.length === 0, rs);
+  check('[DEV-BAL2] 同店買光再賣回：架上已沒有金創藥水，賣回 1 件仍不高於買價', rs.soldOut && rs.soldOut.left === false && rs.soldOut.got <= rs.soldOut.unit, rs.soldOut);
+  check('[DEV-BAL2] 沒上架的貨（藥鋪的清心葉）收購價不受上限影響；有上架的金創藥水被壓到上限以下', rs.unlisted.shownQ === rs.unlisted.rawQ && rs.unlisted.shownQ > 0 && rs.unlisted.shownP < rs.unlisted.rawP, rs.unlisted);
   const b2 = await ev(page, `wild('chishi'); S.nodes = {}; const ns = G.nodeState('chishi'); const pts = G.wildPoints('chishi').map((p) => p.id + ':' + p.label);
     return { m1: ns.pts.m1, pit: ns.pts.yb_pit, pts, pitItem: (G.wildPoints('chishi').find((p) => p.id === 'yb_pit') || {}).item };`);
   check('[窯幫好處・技藝] 把頭「土法探礦」：赤石廢礦鐵脈上限 3 → 4', b2.m1 === 4, b2);
@@ -279,7 +312,9 @@ async function fresh(page, base) {
     const o = R.offers('xuanhu', 'hy_apoth'); o.forEach((x) => R.take(x.oid));
     return { rank: R.rankOf('xuanhu'), kiln: R.rankOf('yaobang'), offers: o.map((x) => x.kind + ':' + x.item), mineK: R.myJobs('yaobang').length, mineX: R.myJobs('xuanhu').length, all: S.jobs.length, kinds: Object.keys(D.ROUTES.xuanhu.jobs.filter((j) => !j.off).reduce((a, j) => (a[j.kind] = 1, a), {})) };`);
   check('[驗收 4] 窯幫窯頭＋懸壺社採藥人同時在會；差事清單各自獨立（各自上限 2）', x1.rank === 0 && x1.kiln === 2 && x1.mineX === Math.min(2, x1.offers.length) && x1.all === x1.mineK + x1.mineX, x1);
-  check('[C 懸壺社] 只開供料（訂製差事待煉藥引擎，off）；外勤要社徒', x1.kinds.join() === 'supply,field' && x1.offers.every((o) => o.startsWith('supply:')), x1);
+  // DEV-HEAL 改寫：原本是「只開供料（訂製差事待煉藥引擎，off）」；訂製差事已打開（詳細驗收在 tests/e2e-devheal.js）
+  const x1b = await ev(page, `return D.ROUTES.xuanhu.jobs.map((j) => j.kind + ':' + j.item + ':' + (j.min || 0) + (j.off ? ':off' : ''));`);
+  check('[C 懸壺社] 供料、訂製、外勤都開（DEV-HEAL 打開訂製）；外勤與新方要社徒、高階訂製要藥師', x1.kinds.join() === 'supply,order,field' && !x1b.some((s) => /:off$/.test(s)) && x1b.includes('field:route_pack:1') && x1b.includes('order:pot_zx:1') && x1b.includes('order:dan_hc:2') && x1b.includes('order:pot_hp:0'), { x1, x1b });
   const x2 = await ev(page, `roomy(); town('huiyao', 'hy_apoth'); give('herb_zx', 1); const it = S.pack.find((x) => x && x.k === 'herb_zx'); const p0 = G.sellPrice(it); const xs = (() => { give('ore_xs', 1); return G.sellPrice(S.pack.find((x) => x && x.k === 'ore_xs')); })();
     return { herb: p0, want: Math.floor(3 * 1.15 * 1.1), xs };`);
   check('[C 懸壺社] 採藥人：藥鋪收購藥材 +10%（窯幫的礦料加成不帶到藥鋪）', x2.herb === x2.want && x2.xs === 0, x2);

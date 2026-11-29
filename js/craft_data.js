@@ -53,8 +53,9 @@ window.SHL_CRAFT_DATA = (function () {
   // 白值行情（凡品）：實際價錢再乘品級的 RARITY.mult（初值）
   const PRICES = {
     // pot_zx／pill_zhang／dan_hc／soup_qh：DEV-CAMP 的四個新藥原本沒有行情（賣不掉），本包補上（初值）
-    huiyao: { pot_zx: 5, pill_zhang: 7, dan_hc: 12, soup_qh: 5, mush_stone: 3, ginger: 3, mint: 3, ye_vine: 5, ghost_mush: 6, mafei: 5, snake_skin: 6, beast_gall: 7, snow_herb: 9, red_zhi: 12, mist_orchid: 12, bone_dust: 6, wine: 2, honey: 2, veg_oil: 2, waterskin: 4, stove_bronze: 40, stove_ancient: 80, gu_page: 10, dregs: 0 },
-    duyin: { pot_zx: 6, pill_zhang: 8, dan_hc: 14, soup_qh: 6, mush_stone: 4, ginger: 4, mint: 3, ye_vine: 6, ghost_mush: 8, mafei: 6, snake_skin: 7, beast_gall: 9, snow_herb: 11, red_zhi: 15, mist_orchid: 15, bone_dust: 8, wine: 3, honey: 3, veg_oil: 2, waterskin: 4, stove_bronze: 45, stove_ancient: 90, gu_page: 12, dregs: 0 },
+    // DEV-BAL1：止血散 灰窯 5 → 12、渡陰 6 → 14（數值抽查 1129 問題 8：投料約 15 兩，原價成品只值 0.46 倍）
+    huiyao: { pot_zx: 12, pill_zhang: 7, dan_hc: 12, soup_qh: 5, mush_stone: 3, ginger: 3, mint: 3, ye_vine: 5, ghost_mush: 6, mafei: 5, snake_skin: 6, beast_gall: 7, snow_herb: 9, red_zhi: 12, mist_orchid: 12, bone_dust: 6, wine: 2, honey: 2, veg_oil: 2, waterskin: 4, stove_bronze: 40, stove_ancient: 80, gu_page: 10, dregs: 0 },
+    duyin: { pot_zx: 14, pill_zhang: 8, dan_hc: 14, soup_qh: 6, mush_stone: 4, ginger: 4, mint: 3, ye_vine: 6, ghost_mush: 8, mafei: 6, snake_skin: 7, beast_gall: 9, snow_herb: 11, red_zhi: 15, mist_orchid: 15, bone_dust: 8, wine: 3, honey: 3, veg_oil: 2, waterskin: 4, stove_bronze: 45, stove_ancient: 90, gu_page: 12, dregs: 0 },
   };
   const ITEM_CLASS = {
     mush_stone: 'herb', ginger: 'herb', mint: 'herb', ye_vine: 'herb', ghost_mush: 'herb', mafei: 'herb', snake_skin: 'herb', beast_gall: 'herb',
@@ -253,18 +254,18 @@ window.SHL_CRAFT_DATA = (function () {
     //      out＝舊物品 id（有舊物品就成品掛在它上面，舊存檔、委託、行情都照舊）；use＝「照圖譜、凡品材料」的效果（圖譜的 +25% 已含）
     //      mats＝點一下填料用的建議配方，也是效果換算的基準（成品效果 × 實際主性點數 ÷ 這份配方的主性點數）
     //      keep：封存的藥水，不會壞（湯劑三日會壞的例外：金創藥水、提神湯藥是現成的瓶裝藥水，回春丹是丹）
-//      src：怎麼取得（start 開局會；learn 可悟出；guild 行會教；black 鬼市／邪派；pages 古方要幾頁殘頁）
+//      src：怎麼取得（start 開局會；learn 可悟出；guild 行會教＋rank 第幾階教（0 外圍、1 正式、2 核心；DEV-HEAL 補）；black 鬼市／邪派；pages 古方要幾頁殘頁）
     recipes: [
       { id: 'r_hp', grade: 'fan', name: '金創藥水', g: '創', out: 'pot_hp', main: 'zhixue', min: 3, lead: 'water', method: null, mats: { herb_zx: 2 }, use: { hp: 30 }, keep: true, eff: '命 +30', src: { start: true, shop: true } },
       { id: 'r_ft', grade: 'fan', name: '提神湯藥', g: '神', out: 'pot_ft', main: 'tishen', min: 3, lead: 'water', method: null, mats: { leaf_qx: 2 }, use: { fat: -25 }, keep: true, eff: '疲 −25', src: { start: true, shop: true } },
       { id: 'r_oil', grade: 'fan', name: '淬毒油', g: '毒', out: 'poison_oil', main: 'du', min: 3, lead: 'veg_oil', method: null, mats: { vine_du: 2 }, use: { oil: 1 }, hit: { poison: 0.5 }, eff: '戰鬥塗刃', src: { start: true, shop: true } },
       { id: 'r_anti', grade: 'fan', name: '解毒丸', g: '解', out: 'antidote', main: 'huadu', min: 3, lead: 'honey', method: null, mats: { leech_gland: 1 }, use: { cure: 1 }, eff: '解毒', src: { start: true, shop: true } },
-      { id: 'r_zx', grade: 'liang', name: '止血散', g: '散', out: 'pot_zx', main: 'zhixue', min: 3, subs: ['huadu'], lead: 'salt', method: null, mats: { herb_zx: 2, leech_gland: 1 }, use: { hp: 10, unbleed: 1 }, eff: '止血・命 +10', src: { learn: true, guild: 'xuanhu' } },
-      { id: 'r_zhang', grade: 'liang', name: '祛瘴丸', g: '瘴', out: 'pill_zhang', main: 'tishen', min: 3, subs: ['du'], lead: 'honey', method: 'wu', mats: { vine_du: 1, leaf_qx: 2 }, use: { cure: 1, ward: 240 }, eff: '解毒・防沼毒', src: { learn: true, guild: 'xuanhu' } },
-      { id: 'r_qh', grade: 'liang', name: '驅寒湯', g: '寒', out: 'soup_qh', main: 'nuan', min: 3, lead: 'water', method: 'wen', mats: { ginger: 2, meat: 1 }, use: { cold: -25, food: 10 }, eff: '寒 −25・食 +10', src: { learn: true, guild: 'xuanhu' } },
+      { id: 'r_zx', grade: 'liang', name: '止血散', g: '散', out: 'pot_zx', main: 'zhixue', min: 3, subs: ['huadu'], lead: 'salt', method: null, mats: { herb_zx: 2, leech_gland: 1 }, use: { hp: 10, unbleed: 1 }, eff: '止血・命 +10', src: { learn: true, guild: 'xuanhu', rank: 1 } },
+      { id: 'r_zhang', grade: 'liang', name: '祛瘴丸', g: '瘴', out: 'pill_zhang', main: 'tishen', min: 3, subs: ['du'], lead: 'honey', method: 'wu', mats: { vine_du: 1, leaf_qx: 2 }, use: { cure: 1, ward: 240 }, eff: '解毒・防沼毒', src: { learn: true, guild: 'xuanhu', rank: 1 } },
+      { id: 'r_qh', grade: 'liang', name: '驅寒湯', g: '寒', out: 'soup_qh', main: 'nuan', min: 3, lead: 'water', method: 'wen', mats: { ginger: 2, meat: 1 }, use: { cold: -25, food: 10 }, eff: '寒 −25・食 +10', src: { learn: true, guild: 'xuanhu', rank: 2 } },
       { id: 'r_ruanjin', grade: 'liang', name: '軟筋散', g: '軟', main: 'ma', min: 4, lead: 'veg_oil', method: null, mats: { mafei: 2 }, use: {}, hit: { stag: 0.4, stagTurns: 2 }, eff: '塗刃・失衡', dark: true, src: { learn: true, black: true } },
       // 秘方保底良品（4.2）：回春丹 use 寫 48，良品 ×1.25 後正好是現值 60
-      { id: 'r_hc', grade: 'mi', name: '回春丹', g: '春', out: 'dan_hc', main: 'shengji', min: 6, subs: ['zhixue'], lead: 'water', method: 'wen', mats: { blood_moss: 2, herb_zx: 3 }, use: { hp: 48 }, keep: true, eff: '命 +60', src: { learn: true, guild: 'xuanhu', black: true } },
+      { id: 'r_hc', grade: 'mi', name: '回春丹', g: '春', out: 'dan_hc', main: 'shengji', min: 6, subs: ['zhixue'], lead: 'water', method: 'wen', mats: { blood_moss: 2, herb_zx: 3 }, use: { hp: 48 }, keep: true, eff: '命 +60', src: { learn: true, guild: 'xuanhu', rank: 2, black: true } },
       { id: 'r_mh', grade: 'mi', name: '蒙汗藥', g: '蒙', main: 'mi', min: 6, lead: 'wine', method: 'wu', mats: { ghost_mush: 2 }, use: { sleep: 4 }, spike: { sleep: 4 }, eff: '下在酒食：昏睡 4 小時', dark: true, src: { learn: true, black: true } },
       { id: 'r_dc', grade: 'mi', name: '斷腸散', g: '腸', main: 'du', min: 8, lead: ['salt', 'wine'], method: 'wu', mats: { vine_du: 4 }, use: {}, hit: { poison: 0.8, poisonTurns: 5 }, spike: { poison: 1 }, eff: '撒出或下在酒食：劇毒', dark: true, src: { learn: true, black: true } },
       // 古方（不能悟出，只有殘頁；殘頁的掉落地點還沒有，資料先放）

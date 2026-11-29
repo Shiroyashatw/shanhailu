@@ -123,7 +123,17 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
     ['r_zx', 'pot_zx', false], ['r_zhang', 'pill_zhang', false], ['r_qh', 'soup_qh', false], ['r_hc', 'dan_hc', false]];
   check('2.3（DEV-CRAFT 改寫）：藥方成為圖譜；既有 4 個開局已會、成品物品不變，DEV-CAMP 新增 4 個要學；D.RECIPES 只剩烹食', JSON.stringify(data.med) === JSON.stringify(expMed) && data.cook.join() === 'r_ra:cook', data);
   check('3：每個野外地點都有 wood 欄（林地多、礦坑沼地少）', JSON.stringify(data.wood) === JSON.stringify({ qingwu: '多', chishi: '少', kugu: '多', fuzhao: '少', chakou: '多' }), data.wood);
-  check('2.1／3／4.1：行腳藥爐 重 5 不可堆疊、柴 重 1 堆 10、火折子 重 0 堆 5、藥渣 重 0', JSON.stringify(data.items.slice(0, 4).map((x) => x.slice(2))) === JSON.stringify([[5, 1], [1, 10], [0, 5], [0, 10]]), data.items);
+  // DEV-BAL1（數值抽查 1129 問題 2）：柴的堆疊 10 → 20（重量不動）
+  check('2.1／3／4.1（DEV-BAL1）：行腳藥爐 重 5 不可堆疊、柴 重 1 堆 20、火折子 重 0 堆 5、藥渣 重 0', JSON.stringify(data.items.slice(0, 4).map((x) => x.slice(2))) === JSON.stringify([[5, 1], [1, 20], [0, 5], [0, 10]]), data.items);
+  const woodStack = await page.evaluate(() => {
+    const G = window.SHL, S = G.state, D = window.SHL_DATA;
+    const pack0 = JSON.stringify(S.pack); S.pack = S.pack.map(() => null); const wt0 = G.totalWt();
+    const lostDry = G._debug.addItem({ k: 'wood', n: 20 }), lostWet = G._debug.addItem({ k: 'wood_wet', n: 20 });
+    const slots = S.pack.filter((x) => x).map((x) => [x.k, x.n]), wt = G.totalWt() - wt0;
+    S.pack = JSON.parse(pack0);
+    return { meta: ['wood', 'wood_wet'].map((k) => [D.ITEMS[k].wt, D.ITEMS[k].stack]), lostDry, lostWet, slots, wt };
+  });
+  check('3（DEV-BAL1）：柴、濕柴都是重 1、一格疊 20 根——各 20 根只佔 2 格、重 40', JSON.stringify(woodStack.meta) === '[[1,20],[1,20]]' && !woodStack.lostDry && !woodStack.lostWet && JSON.stringify(woodStack.slots) === '[["wood",20],["wood_wet",20]]' && woodStack.wt === 40, woodStack);
   check('新物品 8 樣都有像素圖示', data.icons.length === 0, data.icons);
 
   // ===== [AC 1] 野外沒有行腳藥爐：不能煉藥，畫面說明原因 =====

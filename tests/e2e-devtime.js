@@ -226,11 +226,36 @@ const at = (d, hh, mm) => (d - 1) * 1440 + hh * 60 + (mm || 0);
     S.cold = 70; S.corrupt = 18; S.t = (100 - 1) * 1440 + 22 * 60; S.silver = 99; G.service('rest'); const inn = S.cold; const innCorrupt = S.corrupt, innHp = [S.hp, G.maxHp()]; S.corrupt = 0;
     return { rows: Object.fromEntries(rows), relief, town, indoor, inn, innCorrupt, innHp };
   });
-  const T64 = { '0clear': [1, 0, 0, 2], '0fog': [1, 0, 0, 2], '0rain': [2, 0, 1, 3], '1clear': [0, 0, 0, 0], '1fog': [0, 0, 0, 0], '1rain': [0, 0, 0, 1], '2clear': [2, 0, 1, 3], '2fog': [2, 0, 1, 3], '2rain': [3, 1, 2, 4], '3clear': [4, 2, 3, 5], '3fog': [4, 2, 3, 5], '3snow': [6, 4, 5, 7] };
-  check('AC 8：6.4 野外累積速率表 12 列 × 4 時段逐格相符（季中、無禦寒）', Object.keys(T64).every((k) => JSON.stringify(ac8.rows[k]) === JSON.stringify(T64[k])), ac8.rows);
+  // DEV-BAL2（2026-11-29，數值抽查 1129 問題 3）：野外下限 max(0, g) → max(−2, g)。春夏的白天與夏季清晨、黃昏 g 為負，照負值退（最多 −2）；
+  // 原表 '0clear' 等列的 0 改成負值。秋、冬兩季 g 恆 ≥ 0，數字完全不變（下面另有冬季逐格不變的斷言）
+  const T64 = { '0clear': [1, -1, 0, 2], '0fog': [1, -1, 0, 2], '0rain': [2, 0, 1, 3], '1clear': [-1, -2, -2, 0], '1fog': [-1, -2, -2, 0], '1rain': [0, -2, -1, 1], '2clear': [2, 0, 1, 3], '2fog': [2, 0, 1, 3], '2rain': [3, 1, 2, 4], '3clear': [4, 2, 3, 5], '3fog': [4, 2, 3, 5], '3snow': [6, 4, 5, 7] };
+  check('AC 8：6.4 野外累積速率表 12 列 × 4 時段逐格相符（季中、無禦寒；DEV-BAL2 下限 −2）', Object.keys(T64).every((k) => JSON.stringify(ac8.rows[k]) === JSON.stringify(T64[k])), ac8.rows);
+  check('DEV-BAL2：冬季 3 列逐格與修正前相同（晴 4/2/3/5、霧 4/2/3/5、雪 6/4/5/7）', JSON.stringify([ac8.rows['3clear'], ac8.rows['3fog'], ac8.rows['3snow']]) === JSON.stringify([[4, 2, 3, 5], [4, 2, 3, 5], [6, 4, 5, 7]]), ac8.rows);
+  check('DEV-BAL2：速率最低 −2（夏晴白天原式 −3，只退 2）；原本是 0 的格子只有負值那幾格改變', ac8.rows['1clear'][1] === -2 && Object.keys(T64).every((k) => ac8.rows[k].every((v) => v >= -2)), ac8.rows);
   check('AC 8：緩解 town −3、indoor −6、camp 晴霧 −4／雨雪 −2；地城只吃 coldOffset（預設 0）', ac8.relief.town === -3 && ac8.relief.indoor === -6 && ac8.relief.campClear === -4 && ac8.relief.campFog === -4 && ac8.relief.campRain === -2 && ac8.relief.campSnow === -2 && ac8.relief.dungeon === 0, ac8.relief);
   check('AC 8：實際推進：街上 2 小時 50→44、客棧內 2 小時 44→32、客棧睡一夜寒意歸 0', ac8.town === 44 && ac8.indoor === 32 && ac8.inn === 0, ac8);
   check('回歸（1129 數值抽查）：客棧睡一夜侵蝕 −10（18→8），生命回到新的上限', ac8.innCorrupt === 8 && ac8.innHp[0] === ac8.innHp[1], { c: ac8.innCorrupt, hp: ac8.innHp });
+
+  // ===== DEV-BAL2（數值抽查 1129 問題 3）：野外白天寒意會退、每小時最多退 2、冬季不變、營火與進城不重複退 =====
+  const bal2 = await run(() => {
+    const G = window.SHL, S = G.state, D = window.SHL_DATA, cr = G._debug.coldRate; const out = {};
+    const wild = (d, h, wx, cold, hrs) => { S.t = (d - 1) * 1440 + h * 60; S.loc = 'qingwu'; G.enterHere(); G._debug.forceWeather(wx); S.fire = false; S.cold = cold; S.food = 80; S.fat = 10; G._debug.passTime(hrs, { food: 0, fat: 0 }); return S.cold; };
+    out.spring = wild(10, 9, 'clear', 20, 3); // 春晴白天 −1／h：20→17
+    out.summer = wild(40, 9, 'clear', 20, 3); // 夏晴白天原式 −3，只退 2／h：20→14
+    out.floor0 = wild(40, 9, 'clear', 1, 3); // 退到 0 就停（不會變負）
+    out.winter = wild(100, 9, 'clear', 20, 3); // 冬晴白天 +2／h：20→26（與修正前相同）
+    // 冬季所有天況 × 四個時段：原式都 ≥ 0，下限 −2 不起作用（＝冬季速率表逐格不變）
+    const ph = [6, 12, 18, 22]; out.winterMin = Math.min.apply(null, Object.keys(D.TIME.COLD.WX).map((wx) => Math.min.apply(null, ph.map((h) => cr('outdoor', (100 - 1) * 1440 + h * 60, wx, 'qingwu')))));
+    // 營火、街上、屋裡的退寒照舊（不疊加野外的 −2）：春晴白天生著火 −4／h、街上 −3／h
+    S.t = (10 - 1) * 1440 + 9 * 60; S.loc = 'qingwu'; G.enterHere(); G._debug.forceWeather('clear'); S.cold = 30; S.fire = true; S.fireUntil = S.t + 600; G._debug.passTime(2, { food: 0, fat: 0 }); out.camp = S.cold; S.fire = false;
+    S.t = (10 - 1) * 1440 + 9 * 60; S.loc = 'huiyao'; G.enterHere(); S.cold = 30; G._debug.passTime(2, { food: 0, fat: 0 }); out.town = S.cold;
+    G._debug.forceWeather(null);
+    return out;
+  });
+  check('DEV-BAL2：春晴白天在野外寒意每小時退 1（3 小時 20→17）', bal2.spring === 17, bal2);
+  check('DEV-BAL2：夏晴白天原式 −3，每小時最多退 2（3 小時 20→14）；退到 0 為止', bal2.summer === 14 && bal2.floor0 === 0, bal2);
+  check('DEV-BAL2：冬晴白天野外仍是 +2（3 小時 20→26）；冬季 8 種天況 × 4 時段速率都 ≥ 0（下限不起作用）', bal2.winter === 26 && bal2.winterMin >= 0, bal2);
+  check('DEV-BAL2：營火（春晴 −4／h：30→22）與街上（−3／h：30→24）的退寒照舊、沒有再疊野外的退寒', bal2.camp === 22 && bal2.town === 24, bal2);
 
   // ===== AC 9：跨階事件與階效果 =====
   const ac9 = await run(() => {
@@ -454,7 +479,9 @@ const at = (d, hh, mm) => (d - 1) * 1440 + hh * 60 + (mm || 0);
     return Object.assign(out, { day9, chest: robe && robe.base });
   });
   check('E6：冬季野外一整天（無禦寒）晴 84、雪 132；白天 08–17 晴 18（<30 不進警示）', e6.clear === 84 && e6.snow === 132 && e6.day9 === 18, e6);
-  check('E6：禦寒 warm＝2 晴 36／雪 84；warm 上限 4（給 9 也只算 4）晴 9／雪 36', JSON.stringify(e6.w2) === '[36,84]' && JSON.stringify(e6.w4) === '[9,36]', e6);
+  // DEV-BAL2：warm 4 時冬晴白天 2−4＝−2、黃昏 3−4＝−1 變成會退（原本截在 0）：一整天 9 → −12（黑夜 +1×9、白天 −2×9、黃昏 −1×3、清晨 0×3）。
+  // 沒有禦寒（目前所有裝備 warm 都是 0）時的冬季數字不變（上一條 84／132）
+  check('E6：禦寒 warm＝2 晴 36／雪 84；warm 上限 4（給 9 也只算 4）晴 −12（DEV-BAL2 前 9）／雪 36', JSON.stringify(e6.w2) === '[36,84]' && JSON.stringify(e6.w4) === '[-12,36]', e6);
   const e8 = await run(() => {
     const G = window.SHL, S = G.state; const out = {};
     const night = (wx, season) => { G.restart(4242, 'drifter'); const S = G.state; S.world.tide = null; S.world.next = 1e9; G._debug.forceWeather(wx);
@@ -501,7 +528,7 @@ const at = (d, hh, mm) => (d - 1) * 1440 + hh * 60 + (mm || 0);
   // ===== 9.2／9.3：修正器與曆法事件空殼 =====
   const mods = await run(() => {
     const G = window.SHL, D = window.SHL_DATA, S = G.state, T = G.Time; const out = {};
-    out.cal = D.CAL_EVENTS.map((e) => [e.id, e.season, e.name, e.gods.join(','), e.dayOfSeason, e.startMin, e.durationH]);
+    out.cal = D.CAL_EVENTS.map((e) => [e.id, e.season, e.name, (e.gods || []).join(','), e.dayOfSeason, e.startMin, e.durationH]);
     let n = 0; const f = T.on('cal.event', () => n++); S.t = 480; G._debug.passTime(24 * 3, { food: 0, fat: 0 }); T.off('cal.event', f); out.calFired = n;
     // shopHours 覆寫：後註冊者優先
     const m1 = T.mod('shopHours', (c) => (c.bid === 'hy_market' ? true : undefined)); out.night = G.isOpen('hy_market', 23 * 60);
@@ -512,10 +539,12 @@ const at = (d, hh, mm) => (d - 1) * 1440 + hh * 60 + (mm || 0);
     const m4 = T.mod('coldGainAdd', () => -10); out.cold = G._debug.coldRate('outdoor', (100 - 1) * 1440 + 22 * 60, 'snow', 'qingwu'); T.unmod('coldGainAdd', m4);
     return out;
   });
-  check('9.3：D.CAL_EVENTS 十二神祭 4 筆空殼（神位已填，日期／開始／時長為 null）', JSON.stringify(mods.cal) === JSON.stringify([['fest_12_spring', 0, '十二神祭・春', 'yin,mao,chen', null, null, null], ['fest_12_summer', 1, '十二神祭・夏', 'si,wu,wei', null, null, null], ['fest_12_autumn', 2, '十二神祭・秋', 'shen,you,xu', null, null, null], ['fest_12_winter', 3, '十二神祭・冬', 'hai,zi,chou', null, null, null]]), mods.cal);
-  check('9.3：空殼不觸發 cal.event', mods.calFired === 0, mods.calFired);
+  // DEV-DYN 改寫：SPEC-DYN 7.3／10.5（Q2 甲）把十二神祭的空殼暫填成各季第 15 日 08:00 起 12 小時，並登錄窯神祭（冬第 5 日）與春耕缺人（春第 1–10 日）。
+  // 原斷言是「4 筆空殼、日期為 null」；神位照舊。開局頭 3 天（春第 1–4 日）仍不會觸發任何 cal.event（春耕缺人從開局那一刻起算，開局時刻不發開始事件）。
+  check('9.3：D.CAL_EVENTS 十二神祭神位照舊、日期照 SPEC-DYN 7.3 暫填（各季第 15 日 08:00、12 小時）；另有窯神祭、春耕缺人', JSON.stringify(mods.cal) === JSON.stringify([['fest_12_spring', 0, '十二神祭・春', 'yin,mao,chen', 15, 480, 12], ['fest_12_summer', 1, '十二神祭・夏', 'si,wu,wei', 15, 480, 12], ['fest_12_autumn', 2, '十二神祭・秋', 'shen,you,xu', 15, 480, 12], ['fest_12_winter', 3, '十二神祭・冬', 'hai,zi,chou', 15, 480, 12], ['rit_kiln', 3, '窯神祭', '', 5, 480, 12], ['cal_spring_hands', 0, '春耕缺人', '', 1, 480, 240]]), mods.cal);
+  check('9.3：開局頭 3 天不觸發 cal.event', mods.calFired === 0, mods.calFired);
   check('9.2：Time.mod("shopHours") 覆寫營業（後註冊者優先），移除後恢復', mods.night === true && mods.later === false && mods.back === true, mods);
-  check('9.2：foodMult ×0.5（2 小時 80→76）、coldGainAdd −10（冬雪黑夜 7−10 → max(0, …)＝0）', mods.food === 76 && mods.cold === 0, mods);
+  check('9.2：foodMult ×0.5（2 小時 80→76）、coldGainAdd −10（冬雪黑夜 7−10 → max(−2, …)＝−2；DEV-BAL2 前為 max(0, …)＝0）', mods.food === 76 && mods.cold === -2, mods);
 
   // ===== B6：行走途中死亡 =====
   const b6 = await run(() => {

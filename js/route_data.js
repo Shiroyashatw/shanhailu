@@ -19,18 +19,18 @@
  *   perks    每階的好處（累加；同 key 的價錢好處取最高階那一條）：
  *              { kind:'sell', key, cls|items, at（建築 type 或 id）, mult }    收購價
  *              { kind:'buy', key, at, mult }                                  買價
- *              { kind:'service', svc, mult }                                  自家設施（服務名照 game.js innCost 的鍵）
+ *              { kind:'service', svc, mult, text? }                           自家設施（服務名照 game.js innCost 的鍵；ruin＝藥鋪藥爐煉壞機率，DEV-HEAL）；text＝好處欄顯示的字
  *              { kind:'skill', id }                                           專屬動作（見 ROUTE.action 登記）
  *              { kind:'point', loc, pt, add }                                 某地某採集點上限 +add
  *              { kind:'access', point: {...} }                                新採集點（門路）
  *              { kind:'gatherFat', gkind, mult }                              採集疲累倍率
  *              { kind:'rockSafe' }                                            落石不傷
- *              { kind:'recipe', ids: [] }                                     教配方（本包留空欄位）
+ *              { kind:'recipe', sk, ids: [圖譜id], out: [成品物品id] }       升到這一階時教的圖譜（js/route_heal.js 在 route.rank 時教；已會的不重複）；out＝訂製差事用這張方子做的聲望 +3
  *              { kind:'note', text, data }                                    只放資料、本包不實作（黑市、稀有藥材留貨…）
  *   jobs     差事模板：{ kind, item, n, min（最低階，0 外圍）, w（抽中權重）, at（限哪些入口）, off（暫不開） }
  *   buyers   買主表（3.9）：{ 物品或類別: [{ who, stance:'正'|'灰'|'黑', mult, tags:[後果標籤] }] }；暗路本包不實作
  *   mark     落款欄（3.9）：{ id, name, unmarkedMult }；本包不實作
- *   rules    行規欄（3.9）：[{ id, text, punish }]；本包不實作
+ *   rules    行規欄（3.9）：[{ id, text, punish, deed }]；暗路本包不實作
  */
 'use strict';
 
@@ -73,7 +73,57 @@
         fuzhao: [[240, 140, '新脈'], [580, 110, '新脈']],
       },
     },
+    // 懸壺社「行醫」（SPEC-FAC 2.5；js/route_heal.js）。全部是初值；規格沒給的標「取值」
+    HEAL: {
+      slots: { hy_apoth: 2, dy_apoth: 1, px_medic: 3 },   // 初值：每個入口每日病患名額（00:00 補滿）
+      max: 8,                                               // 取值：一個入口一天最多幾位（修正器疊起來的上限，免得版面放不下）
+      hours: 0.5,                                           // 初值：下一份藥花 0.5 小時
+      treatRank: 1, severeRank: 2,                          // 社徒以上才能下藥；藥師看得出重症
+      feeMult: 1.5,                                         // 初值：診金＝該藥收購價 × 1.5（收購價照 game.js sellPrice 的基底：當地行情 × 品級倍率；無名藥七成；不含議價與行會加成）
+      rep: 1, repBoth: 1, repSevere: 3,                     // 初值：對症 +1；兩個症狀都治好另加 +1；重症治好 +3（取代那一症的 +1）
+      freeRep: 0.7,                                         // 取值：自由配的無名藥對症，聲望打七成（診金因為收購價本來就是七成，跟著打折）
+      pTwo: 0.25,                                           // 取值：一位病患有兩個症狀的機率
+      pSevere: 0.3,                                         // 取值：單一症狀、而且是病（五種之一）的病患是重症的機率（DEV-SICK：原本只有失血虛弱）
+      tide: { mul: 2, after: 2, at: ['px_medic'] },         // 初值：獸潮期間與結束後 2 日，傷兵帳名額 ×2
+      // 症狀的基本權重（取值；DEV-SICK 改表）與世界狀態的偏移（都經過 Time.mod 'heal.symptomW'）
+      // DEV-SICK（SPEC-SICK 第 3 節）：病患改用玩家自己會得的五種病（風寒、腹疾、瘴病、創口化膿、熱症），保留外傷流血、中毒兩種戰鬥類症狀
+      symW: { wound: 3, poison: 1, fenghan: 2, fuji: 2, zhang: 1, nong: 2, re: 1 },  // 取值：平常外傷、風寒、腹疾、化膿為主
+      bias: [
+        { when: 'tide', at: ['px_medic'], sym: 'wound', mul: 3 },   // 取值：獸潮期間與結束後 2 日，傷兵帳外傷 ×3
+        { when: 'winter', sym: 'fenghan', mul: 6 },                   // 取值：冬季風寒 ×6（原「寒傷」改成風寒；冬天約四成是風寒，是最多的一種）
+        { at: ['dy_apoth'], sym: 'poison', mul: 3 },                  // 取值：渡陰關藥攤（靠腐骨沼）中毒 ×3
+        { at: ['dy_apoth'], sym: 'zhang', mul: 3 },                   // 取值：渡陰關藥攤瘴病 ×3（靠腐骨沼）
+      ],
+      // 天候事件帶來的病患（接 DEV-WX 的 wx.aftermath；經過 Time.mod 'heal.patientsAdd'）
+      surge: {
+        typhoon: { days: 2, at: ['hy_apoth', 'px_medic'], sym: ['wound', 'nong'] },  // 人數用事件的 patients（2–4），依序分到兩處；取值：持續 2 日（DEV-SICK：失血虛弱改成創口化膿）
+        cold: { n: 2, days: 2, at: ['px_medic', 'hy_apoth'], sym: ['fenghan'] },    // 寒流過後（frostbite）；取值：2 位、持續 2 日（DEV-SICK：寒傷改成風寒）
+      },
+      // 藥師：藥鋪每日留一份稀有藥材（取值：照當日世界擲骰從這幾樣抽一樣；價錢＝當地行情 × 品級倍率 × 1.8（店裡買賣差）× 藥師八折）
+      reserve: { pool: [['blood_moss', 'white'], ['red_zhi', 'rare'], ['snow_herb', 'rare'], ['mist_orchid', 'rare']], mark: 1.8, at: ['hy_apoth', 'dy_apoth'] },
+      ruinAt: ['apoth'],                                    // 社徒在這種建築的藥爐煉，煉壞機率 × 好處的 mult（0.5）
+      who: {
+        hy_apoth: ['挑夫', '窯工', '老嫗', '貨郎', '牧童', '腳夫', '鐵匠學徒', '洗衣婦'],
+        dy_apoth: ['沼民', '關卒', '商隊夥計', '採蘆人', '流民', '老兵'],
+        px_medic: ['傷兵', '斥候', '輔兵', '火頭軍', '民夫', '傳令兵'],
+      },
+    },
   };
+  // 症狀表（SPEC-FAC 2.5；DEV-SICK 改表，SPEC-SICK 第 3 節）：
+  //   戰鬥類（外傷流血、中毒）照舊看藥的「主性」（main）；fx＝成品的實際效果也算對。
+  //   sick＝病（js/sick_data.js 的五種病）：病名、對症的藥性與強度、重症都照玩家自己生病的同一套判斷（SHL_SICK.treat）。
+  //   之後加蠱傷、屍毒，只要在這裡加一列
+  ROUTE.SYMPTOMS = {
+    wound: { name: '外傷流血', main: ['zhixue'], fx: { unbleed: 1 }, look: '傷口還在滲血' },
+    poison: { name: '中毒', main: ['huadu'], fx: { cure: 1 }, look: '吐了兩回、手腳發黑' },
+    fenghan: { sick: 'fenghan', name: '風寒', look: '鼻塞發燒、直打哆嗦' },
+    fuji: { sick: 'fuji', name: '腹疾', look: '上吐下瀉、按著肚子' },
+    zhang: { sick: 'zhang', name: '瘴病', look: '臉色發青、喘不上氣' },
+    nong: { sick: 'nong', name: '創口化膿', look: '傷口紅腫流膿' },
+    re: { sick: 're', name: '熱症', look: '渾身發燙、汗出不來' },
+  };
+  // 重症（藥師才看得出）：只有「病」會有重症；對症的藥要強以上一份治好，中只降回輕症（照 SPEC-SICK 1.4）
+  ROUTE.SEVERE = { name: '重症', look: '氣若游絲' };
 
   // ================= 身分資料（D.ROUTES） =================
   const ROUTES = {
@@ -124,15 +174,17 @@
       rules: [{ id: 'yb_tax', text: '私礦要不要報稅（第三層事件）', punish: null }],
     },
 
-    // ---------- 懸壺社：只放第一層資料（SPEC-FAC 2.1–2.3），用來驗「只加資料就多一個行會」 ----------
-    // 新藥方、行醫、暗路不做（另一位工程師正在做煉藥引擎）；教配方的好處留空欄位
+    // ---------- 懸壺社（SPEC-FAC 2.1–2.6；DEV-HEAL 做完整：訂製差事、升階教圖譜、其餘好處、行醫（js/route_heal.js）） ----------
     xuanhu: {
       faction: 'xuanhu', slot: 'guild', short: '懸壺社',
       ranks: ['採藥人', '社徒', '藥師'],
       gates: [
         { trial: { kind: 'supply', item: 'herb_zx', n: 6 } },
-        { rep: 12, feat: { id: 'xh_brew', label: '親手煉 10 份藥交給社裡（訂製差事交的算）', count: { key: 'order:xuanhu', n: 10 } } },
-        // 血苔現在只出在烈口的藏物，腐骨沼沒有血苔採集點：功績只看「交到傷兵帳」，不檢查在哪採的（見回報）
+        // DEV-HEAL：「親手煉」改成訂製交件的份數，但每種藥只算到你自己煉過的份數為止（藥典的「做過的成品」）；
+        // 店裡買來的金創藥水照樣能交差拿錢，只是不算功績。計數 key 'xh:brew'，由 js/route_heal.js 記（見回報）
+        { rep: 12, feat: { id: 'xh_brew', label: '親手煉 10 份藥交給社裡（訂製差事交的算，要是自己煉過的）', count: { key: 'xh:brew', n: 10 } } },
+        // 血苔的產地：腐骨沼沒有血苔採集點（只有枯骨獸徑紅霧潮過後、烈口的藏物），規格寫的「在腐骨沼採回」做不到；
+        // 取最接近現況：只看帶回來交到傷兵帳，不檢查在哪採的（見回報）
         { rep: 36, days: 30, feat: { id: 'xh_front', label: '金創藥水 ×5 送到破曉營傷兵帳，並帶回血苔 ×3', give: { pot_hp: 5, blood_moss: 3 }, at: ['px_medic'] } },
       ],
       entries: ['hy_apoth', 'dy_apoth', 'px_medic'],
@@ -140,17 +192,22 @@
       leave: { anytime: true, rejoin: 'trial' },
       expireRep: 0,
       perks: [
-        [{ kind: 'sell', key: 'med', cls: ['herb'], at: ['apoth'], mult: 1.10 }],
+        [{ kind: 'sell', key: 'med', cls: ['herb'], at: ['apoth'], mult: 1.10 },
+          { kind: 'skill', id: 'heal_watch' }],                                // 行醫：只能在旁邊看症狀
         // 取值：「藥鋪收購 +15%」沒寫只限藥材，社徒起把成藥也算進去
         [{ kind: 'sell', key: 'med', cls: ['herb', 'potion'], at: ['apoth'], mult: 1.15 },
           { kind: 'buy', key: 'med', at: ['apoth'], mult: 0.9 },
-          { kind: 'recipe', ids: [] },                                        // 止血散、祛瘴丸：等煉藥引擎定案再填
-          { kind: 'note', text: '藥鋪的藥爐煉藥不耗柴', data: { svc: 'stove' } }], // 設施藥爐現況本來就不耗柴（DEV-CAMP）
+          { kind: 'recipe', sk: 'yao', ids: ['r_zx', 'r_zhang'], out: ['pot_zx', 'pill_zhang'] },   // 升社徒時學會（已自己悟出的不重複）
+          // 規格寫「藥鋪的藥爐煉藥不耗柴（等同營火）」，但設施藥爐本來就不用柴（DEV-CAMP）；改成保守、對玩家有意義的：
+          // 在藥鋪的藥爐煉，煉壞機率減半（js/route_heal.js 掛 Time.mod 'craft.ruinMul'；見回報）
+          { kind: 'service', svc: 'ruin', mult: 0.5, text: '在藥鋪的藥爐煉藥，煉壞機率減半' },
+          { kind: 'skill', id: 'heal' }],                                       // 行醫：可以下藥
         [{ kind: 'sell', key: 'med', cls: ['herb', 'potion'], at: ['apoth'], mult: 1.20 },
           { kind: 'buy', key: 'med', at: ['apoth'], mult: 0.8 },
-          { kind: 'recipe', ids: [] },                                        // 回春丹、驅寒湯：等煉藥引擎定案再填
-          { kind: 'service', svc: 'heal', mult: 0.5 },                         // 傷兵帳診療半價
-          { kind: 'note', text: '藥鋪每日留一份稀有藥材給你買', data: { rare: 1 } }],
+          { kind: 'recipe', sk: 'yao', ids: ['r_hc', 'r_qh'], out: ['dan_hc', 'soup_qh'] },        // 升藥師時學會
+          { kind: 'service', svc: 'heal', mult: 0.5 },                         // 傷兵帳診療半價（game.js innCost 的 heal）
+          { kind: 'skill', id: 'xh_reserve' },                                  // 藥鋪每日留一份稀有藥材給你買（js/route_heal.js）
+          { kind: 'skill', id: 'heal_severe' }],                                // 行醫：看得出重症
       ],
       jobs: [
         { kind: 'supply', item: 'herb_zx', n: 4, min: 0, w: 3 },
@@ -158,22 +215,32 @@
         { kind: 'supply', item: 'vine_du', n: 2, min: 0, w: 2 },
         { kind: 'supply', item: 'leech_gland', n: 2, min: 0, w: 2 },
         { kind: 'supply', item: 'blood_moss', n: 2, min: 0, w: 1 },
-        // 訂製差事：煉藥引擎與藥方正在改（DEV-CRAFT），成品 id 可能整個換掉，先不開（off）；開的時候拿掉 off 即可
-        { kind: 'order', item: 'pot_hp', n: 3, min: 0, w: 2, off: true },
-        { kind: 'order', item: 'pot_ft', n: 3, min: 0, w: 2, off: true },
-        { kind: 'order', item: 'antidote', n: 2, min: 0, w: 2, off: true },
-        // 外勤：把藥包送到另一個入口（三處互送）；不依賴配方，照開
+        // 訂製（SPEC-FAC 2.2）：交煉藥引擎做的成品。只收有正式名字的藥——成品掛在圖譜的舊物品 id 上（金創藥水＝pot_hp…），
+        // 自由配的無名藥掛在形態底物品（yao_tang…）上，所以數不到、交不了（SPEC-CRAFT 4.2、第 9 節）
+        { kind: 'order', item: 'pot_hp', n: 3, min: 0, w: 2 },
+        { kind: 'order', item: 'pot_ft', n: 3, min: 0, w: 2 },
+        { kind: 'order', item: 'antidote', n: 2, min: 0, w: 2 },
+        // 訂製（新方，社徒）與訂製（高階，藥師）；權重是取值（新方 1.5、高階 1，讓低階的人每天大多抽得到接得了的單）
+        { kind: 'order', item: 'pot_zx', n: 3, min: 1, w: 1.5 },
+        { kind: 'order', item: 'pill_zhang', n: 2, min: 1, w: 1.5 },
+        { kind: 'order', item: 'dan_hc', n: 2, min: 2, w: 1 },
+        { kind: 'order', item: 'soup_qh', n: 3, min: 2, w: 1 },
+        // 外勤：把藥包送到另一個入口（三處互送）
         { kind: 'field', item: 'route_pack', n: 1, min: 1, w: 2 },
       ],
       buyers: {
         pot_hp: [{ who: 'px_medic', stance: '正', mult: 1.0, tags: ['garrison_heal'] }, { who: 'duanlu', stance: '黑', mult: 1.3, tags: ['karma:mid_evil', 'bandit_heal'] }],
+        antidote: [{ who: 'duanlu', stance: '黑', mult: 1.3, tags: ['karma:mid_evil', 'bandit_heal'] }],
         vine_du: [{ who: 'gumu', stance: '黑', mult: 1.5, tags: ['karma:mid_evil', 'rep:gumu'] }],
+        leech_gland: [{ who: 'gumu', stance: '黑', mult: 1.5, tags: ['karma:mid_evil', 'rep:gumu'] }],
       },
       mark: { id: 'yaoyin', name: '藥印', unmarkedMult: 0.8 },
+      // 行規欄（SPEC-FAC 2.6 社規三條）：只放資料，暗路（暗方、暗買主、假藥）等黑市那一包才實作
+      //   expel 除名；refuseDays＋refuseAt：三處入口 30 日內不賣你東西；law：善惡與通緝照 SPEC-02 計（deed 是 js/law_data.js 的行為 id，之後補）
       rules: [
-        { id: 'xh_poison', text: '不得製毒害人', punish: { expel: true, refuseDays: 30 } },
-        { id: 'xh_fake', text: '不得賣假藥', punish: { expel: true, refuseDays: 30 } },
-        { id: 'xh_evil', text: '不得供藥給邪派', punish: { expel: true, refuseDays: 30 } },
+        { id: 'xh_poison', text: '不得製毒害人', punish: { expel: true, refuseDays: 30, refuseAt: 'entries', law: true }, deed: null, pending: '黑市與暗路' },
+        { id: 'xh_fake', text: '不得賣假藥', punish: { expel: true, refuseDays: 30, refuseAt: 'entries', law: true }, deed: null, pending: '黑市與暗路' },
+        { id: 'xh_evil', text: '不得供藥給邪派', punish: { expel: true, refuseDays: 30, refuseAt: 'entries', law: true }, deed: null, pending: '黑市與暗路' },
       ],
     },
   };
@@ -265,9 +332,35 @@
     },
     perkAt: { smith: '鐵鋪', apoth: '藥鋪', market: '商號' },
     perkWhat: { ore: '礦料', herb: '藥材', potion: '成藥' },
-    perkSvc: { heal: '傷兵帳診療' },
+    perkSvc: { heal: '傷兵帳診療', ruin: '藥鋪藥爐煉壞機率' },
     perkG: { ore: '挖礦', herb: '採藥' },
-    skill: { probe: '探脈', probe_sell: '賣礦脈位置' },
+    skill: { probe: '探脈', probe_sell: '賣礦脈位置', heal_watch: '行醫：在旁邊看症狀', heal: '行醫：替病患下藥', heal_severe: '行醫：看得出重症', xh_reserve: '藥鋪每日留一份稀有藥材給你買' },
+    // 行醫（js/route_heal.js）
+    heal: {
+      btn: '行醫', note: '今日病患 {n} 位', noteDone: '今日病患都看過了',
+      title: '懸壺社・行醫・{at}',
+      intro: '今日病患 {n} 位（每日 00:00 補滿）。點一位病患看症狀，從行囊選一份藥給他；一份藥 {h} 小時。',
+      watch: '你是採藥人，只能在旁邊看症狀；升社徒才能下藥。',
+      can: '對症看藥的主性。照方子做的名藥效果足；自由配的無名藥主性對了也算對症，但診金與聲望打七成。',
+      world: { tide: '獸潮{when}，傷兵帳的人多了一倍，多是外傷。', winter: '入冬了，染風寒的人多。', dy: '這裡靠腐骨沼，中毒、得瘴病的人多。', typhoon: '颶風過後，送來 {n} 位被壓傷、砸傷的人。', cold: '寒流過後，送來 {n} 位凍出風寒的人。' },
+      tideWhen: { on: '正在鬧', after: '剛過' },
+      none: '今天這裡沒有病患。',
+      st: { wait: '待診', half: '還差一味', cured: '治好了', fail: '沒起色（今天別再試）' },
+      severeHide: '臉色灰敗，看不出病因（要藥師才看得出）',
+      pick: '給{who}下藥：選一份藥', pickNone: '行囊裡沒有藥。', pickClose: '收起',
+      medMain: '{main}為主', medMix: '雜，沒有主性', medFree: '無名', fee: '對症診金 {n} 兩',
+      give: '給藥',
+      why: { rank: '要社徒以上才能下藥。', closed: '{at}打烊了。', done: '這位今天看過了。', notMed: '這不是藥。', hidden: '你看不出這位的病因。', here: '要在{at}。' },
+      log: {
+        right: '{who}的{sym}對症了（{med}）。', half: '還有{sym}沒治。',
+        cured: '治好了{who}：診金 {fee} 兩、懸壺社聲望 +{rep}。', curedFree: '（無名藥，診金與聲望打七成）',
+        wrong: '{med}對{who}的{sym}沒有效，藥白費了；{who}今天不想再試。',
+        weak: '{med}對症，可是藥力太弱，{who}的{sym}沒有起色；{who}今天不想再試。',   // DEV-SICK：對症但強度不夠
+        lighter: '{med}對症，{who}的{sym}減輕了，還要再一份。',                     // DEV-SICK：重症給了中的對症藥
+      },
+    },
+    reserve: { btn: '買留貨', note: '{item} {price} 兩', tip: '藥師的門路：藥鋪每日替你留一份稀有藥材。', bought: '今天的留貨已經買了。', here: '要在藥鋪。', full: '行囊放不下。', silver: '銀兩不足（要 {price} 兩）。', log: '買下藥鋪替你留的{item}，{price} 兩。' },
+    teach: '{name}傳你方子：{list}。', teachSkip: '（{list}你自己悟出過了）',
     // 探脈
     probe: {
       btn: '探脈', note: '{h} 小時・疲 +{fat}',

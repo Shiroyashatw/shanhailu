@@ -215,7 +215,8 @@ async function exploreUntil(page, pred, max) {
   check('右欄 7 項素質', (await page.$$('[data-testid^=attr-]')).length === 7);
   let profCount = 0;
   for (const g of ['wu', 'ye', 'gong', 'xing']) { await click(page, 'ptab-' + g); profCount += (await page.$$('[data-testid^=prof-]')).length; }
-  check('右欄熟練度四大類共 24 項（含探幽）', profCount === 24 && Object.keys(s.prof).length === 24 && 'tanyou' in s.prof, profCount);
+  // DEV-CRAFT2：多了「打造」（百工），24 → 25
+  check('右欄熟練度四大類共 25 項（含探幽、打造）', profCount === 25 && Object.keys(s.prof).length === 25 && 'tanyou' in s.prof && 'duan' in s.prof, profCount);
   await click(page, 'ptab-wu');
   await audit(page, '街上・武藝分頁');
   await click(page, 'ptab-ye');
@@ -624,7 +625,7 @@ async function exploreUntil(page, pred, max) {
 
   // ===== 16. 人物面板 =====
   await click(page, 'sys-char');
-  check('人物面板：7 素質、24 熟練度、招式與技能清單', (await has(page, 'overlay-char')) && (await page.$$('.cattr')).length === 7 && (await page.$$('.cprof')).length === 24 && (await page.$$('.ctech')).length >= 13);
+  check('人物面板：7 素質、25 熟練度（DEV-CRAFT2 多了打造）、招式與技能清單', (await has(page, 'overlay-char')) && (await page.$$('.cattr')).length === 7 && (await page.$$('.cprof')).length === 25 && (await page.$$('.ctech')).length >= 13);
   await shot(page, '18-character.png');
   await click(page, 'sys-char');
 

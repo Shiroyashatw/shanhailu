@@ -251,6 +251,8 @@ async function fresh(page, base, opts) {
     await fresh(page, base, { noise: false });
     const g = await page.evaluate(() => {
       const G = window.SHL; const S = G.state; const R = S.world.region; const T = S.world.towns;
+      // DEV-DYN：這一段驗 SPEC-01 的「無事件」固定點與 B* 靠攏；動態地點會加 B* 偏移（SPEC-DYN 8.1），明確關掉
+      G._debug.dyn(false);
       window.__days(3); const fix = { B: R.B, crew: R.crew, ctr: R.crewCtr };
       // 治安崩：Ō = 20 → B* = 30 − 0.5×(20 − 57.5) − … ；B 每日最多 +3
       T.huiyao.O = 20; T.duyin.O = 20; const B0 = R.B;
@@ -437,6 +439,9 @@ async function fresh(page, base, opts) {
       await fresh(page, base, { keepTide: true });
       return page.evaluate((aid) => {
         const G = window.SHL; const S = G.state; const T = S.world.towns;
+        // DEV-DYN：AC-J4 驗「資助不改獸潮的世界擲骰」。動態地點開著時，獸巢會照 SPEC-DYN 8.1 壓縮獸潮間隔，
+        // 而獸巢的生成區間又跟著匪勢、治安移動（5.4 累加區間），資助就會間接改到獸潮日程——那是 SPEC-DYN 的新行為，這裡明確關掉
+        G._debug.dyn(false);
         S.silver = 99999;
         const tides = []; let O3 = null;
         for (let d = 0; d < 40; d++) {

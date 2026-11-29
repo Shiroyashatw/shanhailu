@@ -18,7 +18,7 @@
 | 城鎮 | 平面圖上直接點建築。6 個聚落、20 棟建築、26 個 NPC（老闆與路人） |
 | 探查 | 每個地點都能探查：見聞、藏物、新採集點、新地點、遭遇，共 41 樣 |
 | 見聞錄 | 25 條世界觀碎片，只能用撿的 |
-| 身分 | 三階（外圍、正式、核心）、正式身分槽 1 個＋行會可兼任；窯幫（老礦工入會、礦料差事、探脈找新礦脈）；懸壺社第一層（供料差事、價錢好處） |
+| 身分 | 三階（外圍、正式、核心）、正式身分槽 1 個＋行會可兼任；窯幫（老礦工入會、礦料差事、探脈找新礦脈）；懸壺社（供料與訂製差事、升階教圖譜、價錢與服務好處、行醫：看症狀下藥） |
 | 勢力 | 破曉軍團、天星商會、鴉衛的聲望與門檻好處；勢力總覽 65 個（立場、據點、營生、關係），大陸圖畫 6 個領土型勢力的地盤與總壇印 |
 | 戰鬥 | 一條行動列（武器、招式、技能、防禦、道具）；12 個招式、5 個技能；流血、中毒、破甲、失衡、侵蝕、會心；逐步演出 |
 | 成長 | 7 素質、24 熟練度、6 出身。沒有等級 |
@@ -46,7 +46,11 @@
 - `js/law_data.js`、`js/law.js`、`css/law.css`：善惡、通緝、盤查與城門、逮捕判決、待決與前線（SPEC-02；統一入口 `SHL_LAW.act(行為id, ctx)`）
 - `js/route_data.js`、`js/route.js`、`css/route.css`：身分與階級框架（SPEC-ROUTE；三階、正式身分槽與行會槽、入會、差事、升階、退會、好處、延伸接口）；資料 `D.ROUTES`（窯幫、懸壺社第一層）
 - `js/route_kiln.js`：窯幫的專屬玩法「探脈」與礦脈壽命（SPEC-FAC 3.1b；只用 route.js 的公開接口）
+- `js/route_heal.js`：懸壺社的專屬玩法「行醫」（病患、症狀看藥的主性、診金）、升階教圖譜、藥鋪藥爐煉壞減半、藥師留貨（SPEC-FAC 2.3、2.5；只用 route.js 的公開接口）
+- `js/sick_data.js`、`js/sick.js`、`css/sick.css`：生病與生吃（SPEC-SICK 第 1 節；五種病、抵抗、病程、對症看藥性與強度、看診、生吃；持續影響掛在 `Time.mod`，擲骰一律世界擲骰）
+- `js/peddler.js`：流浪商人（SPEC-SICK 第 2 節；野外每日由種子決定、不存檔）
 - `js/ui.js`：三欄渲染、戰鬥演出、拖拉、縮放
+- `js/dyn_data.js`、`js/dyn_slots.js`（產生檔，`node tools/build_dyn_slots.js`）、`js/dyn.js`、`js/dyn_events.js`、`js/dyn_town.js`、`js/ui_dyn.js`、`css/dyn.css`：動態地點與動態事件（SPEC-DYN；灰窯原 38 格空位、流寇營／獸巢／遊方市集／遺跡／廢墟／野壇、剿匪單、路上、曆法、城內、天象、勢力事件；地圖點來源 `SHL_DYN.mapPoints()`）
 - `js/ui_world.js`：世界地圖三層的介面（麵包屑、往下鑽、資訊卡）與勢力總覽
 - `tests/e2e.js`：Playwright 自動化互動驗證
 
@@ -70,7 +74,13 @@ node tests/e2e-devlaw.js --shots    # 善惡、通緝、判決（SPEC-02 第 15 
 node tests/e2e-devwx.js    # DEV-WX 天候加深（SPEC-WX 第 1–7 節）；--shots 存到 docs/evidence/shots-devwx-1129/
 node tools/wx_stats.js 300 2  # 多種子兩年的天況、風級、連日天象次數統計（不開瀏覽器）
 node tests/e2e-devroute.js --shots  # 身分框架＋窯幫（SPEC-ROUTE 第 7 節、SPEC-FAC 3.1／3.1b；截圖到 docs/evidence/shots-devroute-1129/）
+node tools/sim_route.js             # 行會節奏模擬：入會到核心的天數、差事對委託板的每小時銀兩（R-1、R-2、F-1）；懸壺社訂製＋行醫的節奏與診金（F-6）
+node tests/e2e-devheal.js --shots   # DEV-HEAL 懸壺社做完整（SPEC-FAC 2.1–2.6；截圖到 docs/evidence/shots-devheal-1129/）
 node tools/sim_route.js             # 行會節奏模擬：入會到核心的天數、差事對委託板的每小時銀兩（R-1、R-2、F-1）
+node tests/e2e-devdyn.js --shots    # DEV-DYN 動態地點與事件（SPEC-DYN 第 13 節；截圖到 docs/evidence/shots-devdyn-1129/）
+node tools/sim_dyn.js 200 120 off none raid b60 tide walker  # 動態地點多種子模擬（同時點數、匪勢、城況、事件頻率）
+node tests/e2e-devsick.js --shots   # DEV-SICK 生病、生吃與流浪商人（SPEC-SICK 第 4 節 10 條；截圖到 docs/evidence/shots-devsick-1129/）
+node tools/sim_sick.js all 200      # SPEC-SICK 第 5 節 S-1～S-5、兇名 120 天存活、驗收 8 的比例（另有 s1 s2 s3 s4 s5 xiong ac8 子指令）
 ```
 需要 Node 與 `playwright`（Chromium）。
 

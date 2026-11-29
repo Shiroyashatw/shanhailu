@@ -1,0 +1,38 @@
+/* 《山海錄》數值抽查 1129：共用載入器與玩家驅動
+ * 不開瀏覽器，直接在 Node 裡照 index.html 的順序載入遊戲邏輯（不載 UI、圖示、場景），
+ * 得到與頁面裡同一份 window.SHL（game.js）、SHL_LAW、SHL_ROUTE。沒有 localStorage，存檔一律被 try/catch 吞掉。
+ * 每次 fresh() 都重新 require（清快取），確保種子之間沒有殘留狀態（time.js 的 memo、game.js 的閉包變數）。
+ * 與瀏覽器版的一致性用 tools/audit_crosscheck.js 對照（同種子同策略，頁面裡跑出相同結果）。
+ */
+'use strict';
+const path = require('path');
+const JS = path.join(__dirname, '../js');
+// DEV-BAL2：DEV-CRAFT2 合併後 game.js 撿柴要讀 craft_forge.js 的 CD.FORGE_N，舊清單少這兩檔會在露宿撿柴時丟例外
+// （兇名 200 種子裡 191 局中途中斷）。補上 craft_cook.js、craft_forge.js；其餘照報告當時的 13 檔。
+// 動態地點與事件（dyn*.js）照報告的做法不載：策略腳本不會處理動態事件的對話，載了會卡在事件畫面裡餓死，量到的就不是數值。
+// 環境變數 AUDIT_FULL=1 時改成照 index.html 全部載入（含 dyn*、route_heal）。只改載入清單，不動策略與統計。
+const FILES = process.env.AUDIT_FULL
+  ? ['data.js', 'law_data.js', 'route_data.js', 'dyn_data.js', 'world_data.js', 'dyn_slots.js', 'world.js', 'lore.js', 'time.js', 'craft_data.js', 'craft_cook.js', 'craft_forge.js', 'craft.js', 'game.js', 'law.js', 'route.js', 'route_kiln.js', 'route_heal.js', 'dyn.js', 'dyn_events.js', 'dyn_town.js']
+  : ['data.js', 'law_data.js', 'route_data.js', 'world_data.js', 'world.js', 'lore.js', 'time.js', 'craft_data.js', 'craft_cook.js', 'craft_forge.js', 'craft.js', 'game.js', 'law.js', 'route.js', 'route_kiln.js'];
+function load() {
+  global.window = {};
+  global.location = { search: '' };
+  FILES.forEach((f) => { const p = path.join(JS, f); delete require.cache[require.resolve(p)]; require(p); });
+  return global.window;
+}
+// 開一局：平民、指定種子
+function fresh(seed) {
+  const W = load(); const G = W.SHL;
+  const _e = console.error; console.error = () => {};
+  G.init({ seed, fresh: true, origin: 'drifter' });
+  console.error = _e;
+  return { W, G };
+}
+// 固定種子清單（可重現）：第 i 個＝(i×2654435761 + 1129) mod 2^32
+function seeds(n, off) { const out = []; for (let i = 0; i < n; i++) out.push(((i + (off || 0)) * 2654435761 + 1129) >>> 0); return out; }
+
+// 統計小工具
+function pct(a, b) { return b ? Math.round((a / b) * 1000) / 10 : 0; }
+function quant(arr, q) { if (!arr.length) return null; const s = arr.slice().sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor(q * (s.length - 1) + 0.5))]; }
+function mean(arr) { return arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null; }
+module.exports = { load, fresh, seeds, FILES, pct, quant, mean };
