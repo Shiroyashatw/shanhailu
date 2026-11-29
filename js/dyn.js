@@ -6,7 +6,7 @@
  * 擲骰：生成、消失、轉手、官府清剿、跡象、探查發現一律用世界擲骰 wrnd（不吃 S.rng，既有測試的亂數序列不變）；
  *   玩家自己的行動（戰鬥、搜營掉落、說服）照遊戲慣例用 S.rng。
  * 存檔欄位 S.dyn（缺欄位讀檔時以預設補，不升 SCHEMA；缺 S.dyn 的舊檔補空、不回補過去）：
- *   seq、sites[{ id, kind, slot, block, town, near, born, until, known 0/1/2, state active|held|cleared, owner, men, big, source, … }]、
+ *   seq（點與城內事件共用的編號）、lastCamp（最近一次生流寇營的日）、firstBorn（第一次生動態地點的日）、sites[{ id, kind, slot, block, town, near, born, until, known 0/1/2, state active|held|cleared, owner, men, big, source, … }]、
  *   ghosts[已標記但消失的點（地圖改灰「可能已散」）]、slotCd{格: 到第幾日（含）前不可用}、blockCd{區塊: {camp: 日}}、
  *   pulse{ huiyao:{P,O}, duyin:{P,O}, B }、queue[事件驅動的生成]、ev[進行中的動態事件]、evCd{}、lastFac、mods[暫時倍率]、
  *   sign{點: 判過跡象的日}、seek{日: 次}、goal（地圖上選的動態點）、at（人正在哪個動態點）、fest{季序: 祭期狀態}、x{事件自己的欄位}
@@ -43,7 +43,7 @@ window.SHL_DYN = (function () {
     if (!st) return;
     if (!st.dyn || typeof st.dyn !== 'object') st.dyn = {};
     const d = st.dyn;
-    const def = { seq: 0, sites: [], ghosts: [], slotCd: {}, blockCd: {}, pulse: blankPulse(), queue: [], ev: [], evCd: {}, lastFac: -99, mods: [], sign: {}, seek: {}, goal: null, at: null, fest: {}, x: {} };
+    const def = { seq: 0, lastCamp: 0, firstBorn: 0, sites: [], ghosts: [], slotCd: {}, blockCd: {}, pulse: blankPulse(), queue: [], ev: [], evCd: {}, lastFac: -99, mods: [], sign: {}, seek: {}, goal: null, at: null, fest: {}, x: {} };
     Object.keys(def).forEach((k) => { if (d[k] === undefined) d[k] = def[k]; });
     if (st === S()) recompute();
   }
@@ -108,6 +108,7 @@ window.SHL_DYN = (function () {
     if (b === wildAltarBlock(d)) return 0; // 該區塊沒有祭期中的野壇
     const P = C.p; let p = (C.w[b] || 0) * clamp(P.base + P.kB * (Bnow() - 30) + P.kO * (Obar() - 57.5), P.lo, P.hi);
     const bc = X().blockCd[b]; if (bc && bc.camp >= d) p *= Y.CLEARED_BLOCK_MULT;
+    if (d - X().lastCamp >= Y.CAMP_DRY.after) p *= Y.CAMP_DRY.mult; // FIX-DYN：久沒生營就加倍（AC-DYN-25／30「每 30 日至少一座」）
     return p * modMul('campMult', (m) => !m.block || m.block === b);
   }
   function pDen(b, d) { const C = KD.den; if (b === 'gd' || hasInBlock('den', b)) return 0; return (C.w[b] || 0) * C.p.base * Y.SEASON.den[seasonOfDay(d)]; }
@@ -167,6 +168,8 @@ window.SHL_DYN = (function () {
     else if (kind === 'altar') { s.owner = 'none'; s.gidx = o.gidx; }
     if (o.known) s.known = o.known;
     x.sites.push(s);
+    if (kind === 'camp') x.lastCamp = d;
+    if (!x.firstBorn) x.firstBorn = d; // 第一次生成動態地點的日子（開局保底用；seq 也給城內事件編號，不能拿來判）
     gameEvent('dyn.spawn', { id, kind, slot });
     onSpawn(s, d);
     return s;
@@ -226,6 +229,16 @@ window.SHL_DYN = (function () {
         return;
       }
     });
+  }
+  // FIX-DYN：開局第一週保證至少生成一個動態地點——到第 FIRST_SITE.by 日還一個都沒生過，就照當日各區塊各類的 p 加權抽一個
+  function firstSite(d) {
+    const x = X(), F = Y.FIRST_SITE; if (x.firstBorn || d < F.by || d > F.week) return;
+    const c = []; Y.BLOCK_ORDER.forEach((b) => { const P = blockP(b, d); Y.ROLL.forEach((k) => { if (P[k] > 0 && capOk(k, b)) c.push({ b, k, w: P[k], P }); }); });
+    if (!c.length) return; // 當日一類都不合格：隔天再試（到第一週結束）
+    let u = K.wrnd('dyn-first', d, 0) * c.reduce((a, o) => a + o.w, 0), o = c[c.length - 1];
+    for (const y of c) { u -= y.w; if (u < 0) { o = y; break; } }
+    const cands = o.k === 'fair' ? o.P.fairSlots : freeSlots(o.b, o.k, d);
+    if (cands.length) makeSite(o.k, cands[Math.floor(K.wrnd('dyn-first', d, 1) * cands.length)], d);
   }
 
   // ================= 消失、轉手、清剿（第 7 節） =================
@@ -409,6 +422,7 @@ window.SHL_DYN = (function () {
     stepAltar(d);       //    季節祭壇日程（不擲骰）
     runQueue(d);        // ④ 事件驅動的生成
     Y.BLOCK_ORDER.forEach((b) => rollBlock(b, d)); // ⑤ 每區塊擲一次
+    firstSite(d);       //    開局第一週保底（FIX-DYN）
     stepRaid(d);        //    剿匪單（營滿 2 日）
     tickHooks.post.forEach((f) => f(d)); // ⑥ 城內與勢力事件（js/dyn_events.js）
     recompute();        // ⑦ 重算偏移快取
@@ -445,7 +459,10 @@ window.SHL_DYN = (function () {
     if (!ON || !S().dyn) return;
     const x = X(), d = today();
     (stops || []).forEach((n) => sites().forEach((s) => {
-      if (s.near !== n || s.known > 0 || !live(s) || x.sign[s.id] === d) return;
+      if (s.near !== n || !live(s) || x.sign[s.id] === d) return;
+      // FIX-DYN：已有傳聞或跡象（known 1）的點，改天再走到近點就標上（「靠近即標」）；同一天剛得的跡象不算
+      if (s.known === 1) { if (s.kind !== 'patch') { markKnown(s, 2, 'near'); K.log(tx(STR.nearLog, { near: nodeName(n), name: siteName(s) }), 'good'); } return; }
+      if (s.known > 0) return;
       x.sign[s.id] = d; // 每點每日判一次
       if (K.wrnd('dyn-sign-' + s.id, d, 0) < signP(s)) { markKnown(s, 1, 'sign'); K.log(tx(STR.signLog, { near: nodeName(n), text: tx(STR.sign[s.kind] || '', { near: nodeName(n) }) }), 'good'); }
     }));
@@ -694,13 +711,15 @@ window.SHL_DYN = (function () {
   // ================= 地圖的點來源（資料層；地圖介面怎麼畫由地圖那包決定） =================
   // mapPoints() → [{ id, x, y, name, kind, icon, state, travel, tip }]：x、y 為 Z0 原生座標（398×280）；未發現（known 0）的不回傳；
   //   known 1 的不給位置（回傳近點座標、state 'rumor'，地圖只在近點旁出「？」）；已散的標記 state 'gone'；travel＝可設為目的地時的近點節點 id
+  // FIX-DYN：known 1 的點在地圖上畫「傳聞中的大概位置」：以近點為圓心的模糊範圍；半徑蓋住該近點所有空位（不洩漏是哪一格）
+  const NEAR_R = {}; SLOT_IDS.forEach((id) => { const L = SL[id], N = D.NODES[L.near]; if (N) NEAR_R[L.near] = Math.max(NEAR_R[L.near] || 0, Math.hypot(L.x - N.x, L.y - N.y) + Y.RUMOR_AREA_PAD); });
   function mapPoints() {
     const out = [], st = S(); if (!st || !st.dyn) return out;
     sites().forEach((s) => {
       if (s.known < 1 || !(live(s) || s.state === 'cleared')) return;
       const L = SL[s.slot], N = D.NODES[s.near], rumor = s.known === 1;
       out.push({ id: s.id, x: rumor ? N.x : L.x, y: rumor ? N.y : L.y, name: rumor ? kindName(s) : siteName(s), kind: s.kind, icon: 'n_dyn_' + s.kind,
-        state: rumor ? 'rumor' : s.state === 'held' ? 'held' : s.state === 'cleared' ? 'gone' : 'known', travel: rumor ? null : s.near, near: s.near, slot: s.slot,
+        state: rumor ? 'rumor' : s.state === 'held' ? 'held' : s.state === 'cleared' ? 'gone' : 'known', travel: rumor ? null : s.near, near: s.near, slot: s.slot, area: rumor ? Math.round(NEAR_R[s.near] * 10) / 10 : 0,
         tip: rumor ? '有傳聞或跡象：' + siteName(s) : siteName(s) + '（從' + nodeName(s.near) + '走 ' + L.h + ' 小時）' });
     });
     X().ghosts.forEach((g) => { const L = SL[g.slot]; out.push({ id: g.id, x: L.x, y: L.y, name: g.name, kind: g.kind, icon: 'n_dyn_' + g.kind, state: 'gone', travel: null, near: g.near, slot: g.slot, tip: g.name + '（' + STR.status.gone + '）' }); });

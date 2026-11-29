@@ -23,9 +23,12 @@
     TIDE_GAP_FLOOR: 0.75, TIDE_GAP_MIN_DAYS: 3, LOCAL_RISK_CAP: 1.3,
     SLOT_CD: 5, SLOT_CD_CLEARED: 10, CLEARED_BLOCK_DAYS: 10, CLEARED_BLOCK_MULT: 0.5,
     ALTAR_HOLD_DAYS: 5,
+    CAMP_DRY: { after: 15, mult: 3 },  // FIX-DYN：灰窯原連續 15 日沒生流寇營，流寇營機率 ×3，直到生出一座（tools/sim_dyn.js 驗 AC-DYN-25／30）
+    FIRST_SITE: { by: 3, week: 7 },    // FIX-DYN：到第 3 日還沒有任何動態地點就保底生一個；第 7 日後不再保底
     SIGN: { base: 0.30, zong: 0.005, ling: 0.02, lo: 0.10, hi: 0.80, night: 1.5, day: 1.5 },
     SEEK: { base: 0.35, zong: 0.006, ling: 0.03, lo: 0.10, hi: 0.90 },
     RUMOR_W: 40, CROW_REP: 14,
+    RUMOR_AREA_PAD: 2,         // FIX-DYN：地圖上傳聞範圍的半徑＝近點到最遠空位的距離＋2（Z0 原生單位）
     SEASON: { den: [1.0, 0.8, 2.0, 0.5], fair: [1.0, 1.0, 1.5, 0.5], relic: [1, 1, 1.5, 1] },
     WILD_SEG: 0.22,            // 6.3：前往動態點算一段野徑單段
     ROAD_DYN_P: 0.4,           // 10.2：遇襲中了以後，有合格的路上動態事件時從動態池抽的比例
@@ -85,6 +88,7 @@
     sign: { camp: '入夜看見山坳裡有火光，像是有人紮營。', den: '路邊有新鮮的獸糞和拖拽痕，往{near}外頭去。', fair: '遠遠聽見吆喝聲，像是有攤子。', relic: '地面裂開一道縫，冒著涼氣。', ruin: '風裡有焦味。', altar: '有人在路邊插了香。' },
     signLog: '（跡象）{near}一帶：{text}',
     found: '在{near}附近找到了{name}，已記在地圖上。',
+    nearLog: '路過{near}：照著先前的傳聞與跡象找到了{name}，已記在地圖上。',
     notice: { fair: '鎮上在傳：{near}一帶來了遊方市集，擺 {n} 天。', altar: '{name}的祭期快到了：窯神廟設祭場，{near}一帶另起一座野壇。' },
     rumor: { camp: '有人在{n}一帶看見一夥人紮營，來路不明。', den: '{n}外頭夜裡獸嚎不斷，像是有窩。', fair: '{n}一帶來了遊方攤子，貨色新鮮。', relic: '{n}那邊塌出個洞，有人說底下有東西。', ruin: '{n}那邊燒了一片，沒人收拾。' },
     gone: '{name}已經散了。',

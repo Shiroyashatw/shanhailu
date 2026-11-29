@@ -319,6 +319,66 @@ async function shot(page, name) {
   });
   check('AC-DYN-17 存讀後 S.dyn 完全一致；缺 S.dyn 的舊檔補空、不丟錯', a17.same && !a17.err && a17.filled, a17);
 
+  // ================= FIX-DYN 開局第一週保證至少生成一個動態地點 =================
+  const fw = await run(() => {
+    const G = window.SHL, S = () => G.state, DY = window.SHL_DYN, Y = window.SHL_DATA.DYN, out = { seeds: 60, ok: 0, byDay: {} };
+    for (let i = 1; i <= out.seeds; i++) {
+      G.restart(9000 + i * 31, 'drifter'); G._debug.setNoise(true); G._debug.dyn(true);
+      let got = 0; for (let d = 2; d <= 7 && !got; d++) { S().t = (d - 1) * 1440; G._debug.newDay(d); if (DY.X().firstBorn) got = d; }
+      if (got) { out.ok++; out.byDay[got] = (out.byDay[got] || 0) + 1; }
+    }
+    // 強制情境：當日擲骰封頂 0（自然生成全關），只剩保底——第 2 日沒有、第 3 日恰一個、之後到第 7 日不再加
+    const cap0 = Y.DAILY_P_CAP; Y.DAILY_P_CAP = 0;
+    try {
+      G.restart(9001, 'drifter'); G._debug.setNoise(true); G._debug.dyn(true); const n = [];
+      for (let d = 2; d <= 7; d++) { S().t = (d - 1) * 1440; G._debug.newDay(d); n.push(DY.sites().length); }
+      out.forced = n; out.kind = DY.sites()[0] && DY.sites()[0].kind;
+    } finally { Y.DAILY_P_CAP = cap0; }
+    return out;
+  });
+  check('FIX-DYN 開局第一週：' + fw.seeds + ' 個種子全都在第 7 日前生成至少一個動態地點', fw.ok === fw.seeds, fw);
+  check('FIX-DYN 保底：自然生成全關時，第 2 日沒有、第 3 日恰好保底生一個、到第 7 日不再加', JSON.stringify(fw.forced) === '[0,1,1,1,1,1]' && !!fw.kind, fw);
+
+  // ================= FIX-DYN 有傳聞或跡象（known 1）的點：改天走到近點就標上 =================
+  await reset();
+  const nr = await run(() => {
+    const DY = window.SHL_DYN, out = {};
+    const s = DY.force('camp', 'Z2-A2-S08', { big: false }); s.known = 1;
+    DY.passed(['huiyao']); out.other = s.known;           // 不是近點：不變
+    DY.passed(['chakou']); out.near = s.known;            // 近點：標上
+    return out;
+  });
+  check('FIX-DYN known 1 的點，路線經過或抵達它的近點就標上（known 2）；經過別處不變', nr.other === 1 && nr.near === 2, nr);
+
+  // ================= FIX-DYN 地圖上畫傳聞的大概位置（模糊範圍，不是精確的點） =================
+  await reset();
+  const ra = await run(() => {
+    const G = window.SHL, S = G.state, DY = window.SHL_DYN, D = window.SHL_DATA, out = {};
+    const s = DY.force('camp', 'Z2-A2-S08', { big: false }); s.known = 1;
+    S.loc = 'huiyao'; G.enterHere(); G.toMap();
+    const N = D.NODES[s.near], L = DY.SLOTS[s.slot]; window.SHL_WMAP.setView({ cx: N.x, cy: N.y, z: 16 }, 0);
+    const p = DY.mapPoints().find((q) => q.id === s.id), c = document.querySelector('[data-testid="warea-' + s.id + '"]');
+    out.pt = p && { x: p.x, y: p.y, area: p.area, state: p.state }; out.node = [N.x, N.y]; out.slot = [L.x, L.y];
+    out.circle = c && { cx: +c.getAttribute('data-x'), cy: +c.getAttribute('data-y'), r: +c.getAttribute('data-r'), rings: c.querySelectorAll('circle').length };
+    out.slotIn = !!out.circle && Math.hypot(L.x - out.circle.cx, L.y - out.circle.cy) < out.circle.r;
+    // 同一近點的所有空位都在圈裡（半徑不洩漏是哪一格）
+    out.allIn = !!out.circle && Object.keys(DY.SLOTS).filter((k) => DY.SLOTS[k].near === s.near).every((k) => Math.hypot(DY.SLOTS[k].x - out.circle.cx, DY.SLOTS[k].y - out.circle.cy) < out.circle.r);
+    const br = c && c.getBoundingClientRect(); out.px = br ? Math.round(br.width) : 0;
+    s.known = 2; G.toMap(); out.after = !!document.querySelector('[data-testid="warea-' + s.id + '"]');
+    s.known = 1; G.toMap(); window.SHL_WMAP.setView({ cx: N.x, cy: N.y, z: 16 }, 0);
+    return out;
+  });
+  check('FIX-DYN 地圖：known 1 的點在近點一帶畫一圈模糊範圍（同心圓疊出濃淡、圓心＝近點、真正的格在圈內、同近點所有空位都在圈內、畫面上夠大）', !!ra.circle && ra.circle.cx === ra.node[0] && ra.circle.cy === ra.node[1] && ra.circle.r === ra.pt.area && ra.circle.rings >= 3 && ra.slotIn && ra.allIn && ra.px >= 40, ra);
+  check('FIX-DYN 地圖：標上（known 2）以後範圍拿掉、改畫在該格', ra.after === false, ra);
+  if (WANT_SHOTS || process.env.FIXDYN_SHOTS) {
+    const dir = path.join(ROOT, 'docs/evidence/shots-fixdyn-1129'); fs.mkdirSync(dir, { recursive: true });
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: path.join(dir, 'fixdyn-01-rumor-area.png'), clip: { x: 0, y: 0, width: 1280, height: 720 } }); console.log('SHOT  docs/evidence/shots-fixdyn-1129/fixdyn-01-rumor-area.png');
+    await ui(() => { const D = window.SHL_DATA, DY = window.SHL_DYN; const t = DY.force('den', 'Z2-A3-S03'); t.known = 1; const N = D.NODES[t.near]; window.SHL.toMap(); window.SHL_WMAP.setView({ cx: (N.x + D.NODES.chakou.x) / 2, cy: (N.y + D.NODES.chakou.y) / 2, z: 8 }, 0); });
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: path.join(dir, 'fixdyn-02-rumor-areas-far.png'), clip: { x: 0, y: 0, width: 1280, height: 720 } }); console.log('SHOT  docs/evidence/shots-fixdyn-1129/fixdyn-02-rumor-areas-far.png');
+  }
+
   // ================= AC-DYN-42、43 路上事件 =================
   await reset();
   const a42 = await run(() => {
@@ -463,6 +523,7 @@ async function shot(page, name) {
   check('AC-DYN-40 事件節流 ' + NSEED + ' seed × 120 日：每鎮城內 ≤ 2、同一建築 ≤ 1、城內＋勢力 ≤ 4、勢力 ≤ 1、同事件同地點 10 日冷卻：違反 0 次', ['none', 'raid', 'b60', 'tide'].every((m) => SIM[m].evViol === 0), ['none', 'raid', 'b60', 'tide'].map((m) => SIM[m].evViol + '/' + SIM[m].evOpenMax));
   const WK = await page.evaluate(sim.pageWalker, { seeds: Math.max(4, Math.round(NSEED / 20)), days: 60 });
   check('AC-DYN-47 腳本玩家（每日 3 趟、一半時間在鎮上）每日遇到新事 0.4–0.8 件', WK.perDay >= 0.4 && WK.perDay <= 0.8, WK);
+  check('FIX-DYN 發現率：腳本玩家標上（known 2）的動態點占生成數 40–70%（SPEC-DYN 目標）', WK.foundShare >= 0.4 && WK.foundShare <= 0.7, WK.foundShare);
   check('AC-DYN-21 平均同時點數（祭壇外）1.5–3.5', N.liveMean >= 1.5 && N.liveMean <= 3.5, N.liveMean);
   check('AC-DYN-22 流寇營平均座數 0.6–1.5', N.kindMean.camp >= 0.6 && N.kindMean.camp <= 1.5, N.kindMean);
   check('AC-DYN-23 灰窯原一個點都沒有的日子 ≤ 30%', N.zeroShare <= 0.3, N.zeroShare);
@@ -471,8 +532,9 @@ async function shot(page, name) {
   check('AC-DYN-31 匪勢強制 60 起手、不介入：120 日內 B 回到 ≤ 50 的 seed ≥ 90%', SIM.b60.b60back50 >= 0.9, SIM.b60.b60back50);
   check('AC-DYN-32 每次獸潮都沒守住：災後廢墟同時 ≤ 2；灰窯 P 沒有連續 30 日 ≤ 16', SIM.tide.ruinMax <= 2 && SIM.tide.pLow30seeds === 0, { ruinMax: SIM.tide.ruinMax, low: SIM.tide.pLow30seeds });
   check('AC-DYN-30 見營就清：B ≥ 0、P、O 在 SPEC-01 上下限內（P 15–80、O 0–100）', SIM.raid.B.min >= 0 && SIM.raid.P.huiyao.min >= 15 && SIM.raid.P.duyin.min >= 15 && SIM.raid.P.huiyao.max <= 80 && SIM.raid.O.huiyao.min >= 0, { B: SIM.raid.B, P: SIM.raid.P });
-  // AC-DYN-25／30 的「每 30 日至少生成 1 座」：規格自己的生成率（每日約 0.13，清剿後更低）做不到每個種子都過，照實列出、不改門檻（見回報）
-  console.log('INFO  AC-DYN-25 流寇營任一連續 30 日至少生成 1 座的 seed 比例：不介入 ' + N.campNoLock30 + '（營一直有在的比例 ' + N.campAlive30 + '）；見營就清 ' + SIM.raid.campNoLock30 + '（AC-DYN-30 門檻 95%）');
+  // AC-DYN-25／30 的「每 30 日至少生成 1 座」：FIX-DYN 加了「連 15 日沒生營，流寇營機率 ×3」（D.DYN.CAMP_DRY）後才過
+  check('AC-DYN-25 不介入：每個 seed 任一連續 30 日內至少生成 1 座流寇營', N.campNoLock30 === 1, { campNoLock30: N.campNoLock30, campAlive30: N.campAlive30 });
+  check('AC-DYN-30 見營就清：流寇營仍每 30 日至少生成 1 座（≥ 95% seed）', SIM.raid.campNoLock30 >= 0.95, SIM.raid.campNoLock30);
 
   // ================= 截圖（--shots） =================
   if (WANT_SHOTS) {
