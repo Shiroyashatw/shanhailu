@@ -57,6 +57,7 @@ window.SHL_ROUTE = (function () {
     return (r && r.name) || (WF && WF[f] && WF[f].name) || (D.FACTIONS[f] && D.FACTIONS[f].name) || (r && r.short) || f;
   }
   function rankName(f, rank) { const r = R(f); return r && rank >= 0 ? r.ranks[rank] : STR.none; }
+  function rankTag(f, rank) { const r = R(f); return ((r && r.rankTags) || STR.rankTag)[rank]; } // DEV-MIL：軍階有四階（外圍、兵、伍長、什長），各自標框架的哪一階
   // 成員紀錄：正式身分槽 → 行會槽 → 外圍
   function mem(f) { const id = I(); if (id.main && id.main.f === f) return id.main; return id.guilds[f] || id.outer[f] || null; }
   function rankOf(f) { const m = mem(f); return m ? m.rank : -1; }
@@ -326,6 +327,7 @@ window.SHL_ROUTE = (function () {
     const en = enemyOf(f); if (en) return { ok: false, why: tx(STR.why.enemy, { other: fname(en), name: fname(f) }) };
     const g0 = r.gates[0] || {};
     if (g0.karma && !g0.karma.includes(karmaTier())) return { ok: false, why: tx(STR.why.karma, { list: g0.karma.map(KARMA_NAME).join('、') }) };
+    if (g0.check) { const w = g0.check(f, 0); if (w) return { ok: false, why: w }; } // DEV-MIL：勢力自訂的條件（逃兵不收、通緝中不收…），回傳拒絕原因
     const tj = trialJob(f, e);
     if (tj) { const rd = jobReady(tj); if (!rd.ok) return { ok: false, why: tx(STR.why.trialLack, { lack: rd.why.replace(/^還差：|。$/g, '') }) }; }
     return { ok: true, trial: tj };
@@ -349,6 +351,7 @@ window.SHL_ROUTE = (function () {
     if (n === 0) {
       if (g.trial) { const tj = trialJob(f, R(f).entries[0]); out.push({ k: 'trial', ok: rankOf(f) >= 0, txt: STR.gate0 + '：' + tx(STR.cond.trial, { items: D.ITEMS[tj.item] ? D.ITEMS[tj.item].name + ' ×' + tj.n : tj.title }) }); }
       if (g.karma) out.push({ k: 'karma', ok: g.karma.includes(karmaTier()), txt: tx(STR.cond.karma, { list: g.karma.map(KARMA_NAME).join('、') }) });
+      if (g.check && g.checkLabel) out.push({ k: 'check', ok: !g.check(f, 0), txt: g.checkLabel(f, 0) }); // DEV-MIL
       return out;
     }
     const need = repNeed(f, n);
@@ -359,6 +362,7 @@ window.SHL_ROUTE = (function () {
     }
     if (g.days) { const have = m ? day() - m.since : 0; out.push({ k: 'days', ok: have >= g.days, txt: tx(STR.cond.days, { have: Math.max(0, have), need: g.days }) }); }
     if (g.karma) out.push({ k: 'karma', ok: g.karma.includes(karmaTier()), txt: tx(STR.cond.karma, { list: g.karma.map(KARMA_NAME).join('、') }) });
+    if (g.check && g.checkLabel) out.push({ k: 'check', ok: !g.check(f, n), txt: g.checkLabel(f, n) }); // DEV-MIL
     return out;
   }
   function canRankUp(f) {
@@ -373,6 +377,7 @@ window.SHL_ROUTE = (function () {
     if (g.feat && !featDone(f, g.feat)) return { ok: false, why: tx(STR.why.feat, { label: g.feat.label }) };
     if (g.days && day() - m.since < g.days) return { ok: false, why: tx(STR.why.days, { have: day() - m.since, need: g.days }) };
     if (g.karma && !g.karma.includes(karmaTier())) return { ok: false, why: tx(STR.why.karma, { list: g.karma.map(KARMA_NAME).join('、') }) };
+    if (g.check) { const w = g.check(f, n); if (w) return { ok: false, why: w }; } // DEV-MIL
     // 正式身分槽：升正式那一刻佔用；已有別的正式身分、或剛退出大勢力 30 日內，都拒絕
     if (r.slot === 'main' && n === 1) {
       const id = I();
@@ -413,6 +418,7 @@ window.SHL_ROUTE = (function () {
   function canLeave(f) {
     const r = R(f); if (rankOf(f) < 0) return { ok: false, why: tx(STR.why.notMember, { name: fname(f) }) };
     if (r.leave && !r.leave.anytime && !hereEntry(f)) return { ok: false, why: STR.why.leaveHere };
+    if (r.leave && r.leave.check) { const w = r.leave.check(f); if (w) return { ok: false, why: w }; } // DEV-MIL：服役中不能退會（要服滿一期，走退伍）
     return { ok: true };
   }
   function leave(f) {
@@ -445,7 +451,10 @@ window.SHL_ROUTE = (function () {
   }
 
   // ================= 身分欄與墓誌銘（第 4 節） =================
-  function mainLabel() { const m = I().main; return m && R(m.f) ? (R(m.f).short || fname(m.f)) + rankName(m.f, m.rank) : null; }
+  const labelFns = []; // DEV-MIL：沒有正式身分時，身分欄與墓誌銘可以換成別的字（逃兵）
+  function labelHook(fn) { labelFns.push(fn); }
+  function hookLabel() { for (const fn of labelFns) { const t = fn(); if (t) return t; } return null; }
+  function mainLabel() { const m = I().main; return m && R(m.f) ? (R(m.f).short || fname(m.f)) + rankName(m.f, m.rank) : hookLabel(); }
   function guildList() {
     const id = I(), out = [];
     Object.keys(id.guilds).filter(R).forEach((f) => out.push({ f, name: R(f).short || fname(f), rank: id.guilds[f].rank, rankName: rankName(f, id.guilds[f].rank) }));
@@ -455,7 +464,7 @@ window.SHL_ROUTE = (function () {
   // 墓誌銘：最後的正式身分與階名；行會列最高階的一個；註「平民出身」
   function epitaph() {
     const m = I().main, gs = guildList().filter((g) => !g.outer).sort((a, b) => b.rank - a.rank);
-    return { main: m ? fname(m.f) + rankName(m.f, m.rank) : null, guild: gs.length ? gs[0].name + gs[0].rankName : null, origin: STR.epitaph.origin };
+    return { main: m ? fname(m.f) + rankName(m.f, m.rank) : hookLabel(), guild: gs.length ? gs[0].name + gs[0].rankName : null, origin: STR.epitaph.origin };
   }
 
   // ================= 畫面（沿用現有面板樣式；字串都在 D.ROUTE_STR） =================
@@ -541,7 +550,8 @@ window.SHL_ROUTE = (function () {
   function factionHtml(f) {
     const r = R(f), rk = rankOf(f), m = mem(f), e = hereEntry(f), d = day();
     let h = '<h2 data-testid="route-title">' + esc(fname(f)) + (e ? '・' + esc(entryWho(e)) : '') + '</h2><div class="jbody rtpanel">';
-    h += '<p class="rtyou" data-testid="route-you">' + (rk >= 0 ? tx(STR.you, { rank: rankName(f, rk) + '（' + STR.rankTag[rk] + '）', rep: Math.floor(repOf(f) * 100) / 100, days: d - m.since }) : tx(STR.youNone, { name: fname(f), rep: Math.floor(repOf(f) * 100) / 100 })) + '</p>';
+    h += '<p class="rtyou" data-testid="route-you">' + (rk >= 0 ? tx(STR.you, { rank: rankName(f, rk) + '（' + rankTag(f, rk) + '）', rep: Math.floor(repOf(f) * 100) / 100, days: d - m.since }) : tx(STR.youNone, { name: fname(f), rep: Math.floor(repOf(f) * 100) / 100 })) + '</p>';
+    if (r.info) h += r.info(f); // DEV-MIL：勢力自己的狀態列（服役期、當值、軍餉）
     if (lastMsg) h += '<p class="rtmsg ' + lastMsg.cls + '" data-testid="route-msg">' + esc(lastMsg.text) + '</p>';
     if (ui.confirm) h += confirmHtml(f);
     else {
@@ -561,7 +571,7 @@ window.SHL_ROUTE = (function () {
     h += '<h3>' + STR.sec.rank + '</h3><div class="rtranks">';
     r.ranks.forEach((nm, i) => {
       const conds = gateConds(f, i), cur = rk === i;
-      h += '<div class="rtrank' + (cur ? ' on' : rk > i ? ' got' : '') + '" data-testid="route-rank-' + i + '"><b>' + nm + '</b><span class="sub">' + STR.rankTag[i] + '</span><div>' + conds.map((c) => '<span>' + chk(c.ok || rk >= i) + esc(c.txt) + '</span>').join('') + '</div></div>';
+      h += '<div class="rtrank' + (cur ? ' on' : rk > i ? ' got' : '') + '" data-testid="route-rank-' + i + '"><b>' + nm + '</b><span class="sub">' + rankTag(f, i) + '</span><div>' + conds.map((c) => '<span>' + chk(c.ok || rk >= i) + esc(c.txt) + '</span>').join('') + '</div></div>';
     });
     h += '</div>';
     // 今日差事（在入口才看得到這個入口的單）
@@ -601,7 +611,7 @@ window.SHL_ROUTE = (function () {
     if (!all.length) h += '<p class="sub">還沒加入任何行會或勢力。入口在各自的店裡或街上的人那裡。</p>';
     all.forEach((f) => {
       const rk = rankOf(f), mine = myJobs(f);
-      h += '<div class="rtident" data-testid="route-ident-' + f + '"><b>' + esc(fname(f)) + '</b><span>' + rankName(f, rk) + '（' + STR.rankTag[rk] + '）・聲望 ' + Math.floor(repOf(f) * 100) / 100 + '・差事 ' + mine.length + '/' + jobCap(f) + '・入口 ' + R(f).entries.map(entryName).join('、') + '</span><button class="btn" data-a="route" data-v="open:' + f + '">詳情</button></div>';
+      h += '<div class="rtident" data-testid="route-ident-' + f + '"><b>' + esc(fname(f)) + '</b><span>' + rankName(f, rk) + '（' + rankTag(f, rk) + '）・聲望 ' + Math.floor(repOf(f) * 100) / 100 + '・差事 ' + mine.length + '/' + jobCap(f) + '・入口 ' + R(f).entries.map(entryName).join('、') + '</span><button class="btn" data-a="route" data-v="open:' + f + '">詳情</button></div>';
       mine.forEach((j) => (h += jobCard(j, 'mine')));
     });
     return h + '</div>';
@@ -637,7 +647,7 @@ window.SHL_ROUTE = (function () {
     // 延伸接口
     jobKind, action, actionsAt, runAction, pointSource, KINDS, ACTS, view, openView, VIEWS, say, done,
     // 身分欄、墓誌銘
-    mainLabel, guildList, epitaph,
+    mainLabel, guildList, epitaph, labelHook, rankTag,
     // 畫面
     bldBtn, npcBtns, guildLine, wildHtml, overlayHtml, uiAct, open, ui,
     ensure, I,

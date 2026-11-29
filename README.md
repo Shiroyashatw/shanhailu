@@ -47,6 +47,7 @@
 - `js/route_data.js`、`js/route.js`、`css/route.css`：身分與階級框架（SPEC-ROUTE；三階、正式身分槽與行會槽、入會、差事、升階、退會、好處、延伸接口）；資料 `D.ROUTES`（窯幫、懸壺社第一層）
 - `js/route_kiln.js`：窯幫的專屬玩法「探脈」與礦脈壽命（SPEC-FAC 3.1b；只用 route.js 的公開接口）
 - `js/route_heal.js`：懸壺社的專屬玩法「行醫」（病患、症狀看藥的主性、診金）、升階教圖譜、藥鋪藥爐煉壞減半、藥師留貨（SPEC-FAC 2.3、2.5；只用 route.js 的公開接口）
+- `js/mil_data.js`、`js/mil.js`：從軍（SPEC-MIL；破曉軍團與白虎軍：軍階、入伍退伍、每 3 日當值與軍令、軍餉軍糧、制式裝備、守線、查貨、暗路四種、逃兵、抓丁、調防；只用 route.js 的公開接口與 game.js 的 `_k.ext` 掛點）
 - `js/sick_data.js`、`js/sick.js`、`css/sick.css`：生病與生吃（SPEC-SICK 第 1 節；五種病、抵抗、病程、對症看藥性與強度、看診、生吃；持續影響掛在 `Time.mod`，擲骰一律世界擲骰）
 - `js/peddler.js`：流浪商人（SPEC-SICK 第 2 節；野外每日由種子決定、不存檔）
 - `js/ui.js`：三欄渲染、戰鬥演出、拖拉、縮放
@@ -81,6 +82,8 @@ node tests/e2e-devdyn.js --shots    # DEV-DYN 動態地點與事件（SPEC-DYN �
 node tools/sim_dyn.js 200 120 off none raid b60 tide walker  # 動態地點多種子模擬（同時點數、匪勢、城況、事件頻率）
 node tests/e2e-devsick.js --shots   # DEV-SICK 生病、生吃與流浪商人（SPEC-SICK 第 4 節 10 條；截圖到 docs/evidence/shots-devsick-1129/）
 node tools/sim_sick.js all 200      # SPEC-SICK 第 5 節 S-1～S-5、兇名 120 天存活、驗收 8 的比例（另有 s1 s2 s3 s4 s5 xiong ac8 子指令）
+node tests/e2e-devmil.js --shots    # DEV-MIL 從軍（SPEC-MIL 第 8 節 10 條；截圖到 docs/evidence/shots-devmil-1129/）
+node tools/sim_mil.js 400           # SPEC-MIL 第 10 節 L-1～L-5（軍餉對委託、當值時間、守線勝率、查貨定額、逃兵）
 ```
 需要 Node 與 `playwright`（Chromium）。
 
