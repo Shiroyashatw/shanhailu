@@ -318,7 +318,7 @@ window.SHL_SICK = (function () {
     K.log('你讀了抄本，學會「' + R.name + '」（' + R.eff + '）。', 'good');
     return true;
   }
-  function canDrink() { const s = K.S, W = D.WILDS[s.loc]; return s.scene === 'wild' && !!(W && W.water); }
+  function canDrink() { const s = K.S, W = D.WILDS[s.loc]; return s.scene === 'wild' && !!(W && W.water) && W.water !== 'boiled'; } // DEV-NODE：沼民水寨有煮過的水，不必喝生水
   function drink() {
     const s = K.S; if (!canDrink() || s.dead || s.combat) return;
     K.passTime(SD.DRINK.h, { fat: SD.DRINK.fat });
