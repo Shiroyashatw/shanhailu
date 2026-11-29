@@ -1754,6 +1754,7 @@ window.SHL = (function () {
     if (q.kind === 'deliver') removeItem('parcel', 1);
     const r = questReward(q) + (q.deposit || 0);
     q.status = 'claimed'; S.silver += r; S.stats.bounties++;
+    TM.emit('quest.claimed', { id: q.id, seen: true, town: q.town }); // SPEC-FAVOR 3.2、SPEC-EVT 9.5
     S.stats.maxSilver = Math.max(S.stats.maxSilver, S.silver);
     gainProf('yi', 4);
     if (!q.giver) addRep('dawn', q.rep !== undefined ? q.rep : q.kind === 'clear' ? 4 : q.kind === 'tide' ? 5 : 2); // DEV-DYN：剿匪單 +3、收拾廢墟 +1
@@ -1801,8 +1802,10 @@ window.SHL = (function () {
   function newRumor(weights) {
     // DEV-DYN 6.2：有 known = 0 的動態點時，題材權重加一項 site 40（先講最舊的點）；沒有時與既有完全相同
     const site = DYN ? DYN.rumorSite() : null;
-    const kind = pickW(site ? { cache: 40, vein: 30, beast: 30, site: D.DYN.RUMOR_W } : { cache: 40, vein: 30, beast: 30 });
+    const evr = window.SHL_EVT ? window.SHL_EVT.rumorOf() : null; // DEV-EVT（SPEC-EVT 4.7）：進行中的大事件多一項 evt 題材（前兆 ×3）；沒有時與既有完全相同
+    const kind = pickW(Object.assign(site ? { cache: 40, vein: 30, beast: 30, site: D.DYN.RUMOR_W } : { cache: 40, vein: 30, beast: 30 }, evr ? { evt: evr.w } : {}));
     if (kind === 'site') return DYN.siteRumor(site, addRumor);
+    if (kind === 'evt') return window.SHL_EVT.rumor(evr, addRumor);
     const K = D.RUMOR.kinds[kind];
     const free2 = K.nodes.filter((n) => !S.rumors.some((r) => r.node === n && r.kind === kind));
     const node = pick(free2.length ? free2 : K.nodes);

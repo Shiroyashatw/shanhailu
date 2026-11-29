@@ -108,6 +108,7 @@ window.SHL_LAW = (function () {
     if (Dd.h && (id !== 'expose_trader' || ctx.black)) addH(Dd.h);
     // 通緝：被發現才加（第 5 節）
     const out = { dk: r2(dk), seen, T };
+    TM.emit('law.deed', { id, seen, dk: r2(dk), loc: ctx.loc || s.loc, bld: ctx.bld || null, road: ctx.road || null, victim: ctx.victim || null }); // SPEC-FAVOR 3.1、SPEC-EVT 9.5
     let cid = Dd.charge || ctx.charge || null;
     if (cid === 'assault' && [].concat(ctx.victim || []).includes('guard')) cid = 'hurt_officer';
     if (cid === 'kill_innocent' && [].concat(ctx.victim || []).includes('guard')) cid = 'kill_officer';

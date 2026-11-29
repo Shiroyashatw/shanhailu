@@ -356,7 +356,7 @@
       });
     }
     // ---- 外部來源的「只能看」的點：彼此聚合成「N 處」 ----
-    const sv = srcPoints().filter((q) => !q.travel && z >= TIER_Z[PT_TIER[q.kind] === undefined ? 2 : PT_TIER[q.kind]] - (q.state === 'event' ? 8 : 0));
+    const sv = srcPoints().filter((q) => !q.travel && z >= TIER_Z[PT_TIER[q.kind] === undefined ? 2 : PT_TIER[q.kind]] - (q.state === 'event' || q.state === 'evt' ? 8 : 0));
     groups(sv, z, 20).forEach((g) => {
       const x = g.reduce((a, o) => a + sx(o.x), 0) / g.length, y = g.reduce((a, o) => a + sy(o.y), 0) / g.length;
       if (x < 0 || y < 0 || x > MW || y > MH) return;
@@ -533,7 +533,7 @@
   function cardHtml(S, ctx) {
     if (typeof SEL === 'string' && SEL.slice(0, 2) === 's:') {
       const q = srcPoints().find((o) => 's:' + o.id === SEL); if (!q) return '';
-      return '<div class="wcard' + (sx(q.x) > MW / 2 && sy(q.y) > MH - 200 ? ' left' : '') + '" data-testid="wcard"><button class="btn wclose" data-a="wpt" data-v="">✕</button><b data-testid="wcard-name">' + esc(q.name || '') + '</b><div class="wct">' + esc(q.kind || '') + '</div>' + (q.tip ? '<div class="wch">' + esc(q.tip) + '</div>' : '') + '<div class="wcs" data-testid="wcard-status">' + (q.travel ? '可前往' : esc(q.state === 'closed' || !q.state ? '尚未開放：不能設為目的地' : q.state)) + '</div></div>';
+      return '<div class="wcard' + (sx(q.x) > MW / 2 && sy(q.y) > MH - 200 ? ' left' : '') + '" data-testid="wcard"><button class="btn wclose" data-a="wpt" data-v="">✕</button><b data-testid="wcard-name">' + esc(q.name || '') + '</b><div class="wct">' + esc(q.kind || '') + '</div>' + (q.tip ? '<div class="wch">' + esc(q.tip) + '</div>' : '') + '<div class="wcs" data-testid="wcard-status">' + (q.travel ? '可前往' : q.status ? esc(q.status) : esc(q.state === 'closed' || !q.state ? '尚未開放：不能設為目的地' : q.state)) + '</div></div>';
     }
     const p = WO.POINTS[SEL]; if (!p) return '';
     const F = p.fid ? WO.FACTIONS[p.fid] : null;

@@ -461,7 +461,7 @@ async function shot(page, name) {
   check('10.3 失竊：街上有告示、天星分號有「動靜」；查案→照線索追→打贏逃兵：天星 +2、事件結束、回到店裡', /失竊/.test(t2.note || '') && t2.btn && t2.opts2.some((k) => /:chase$/.test(k)) && t2.combat === 'combat' && t2.after.star === 2 && !t2.after.open && /追回/.test(t2.after.res || '') && t2.back === 'town/hy_market', t2);
   // AC-DYN-40 節流（另見下方模擬的違反次數）、10.2 數字
   const c40 = await run(() => window.SHL_DYN.EVC);
-  check('10.2 節流常數：每鎮每日封頂 0.30、每鎮 2 件、同建築 1 件、勢力 1 件且隔 3 日、城內＋勢力 4 件、冷卻 10 日', c40.townDayCap === 0.3 && c40.perTown === 2 && c40.perBld === 1 && c40.facMax === 1 && c40.facGap === 3 && c40.totalMax === 4 && c40.cd === 10, c40);
+  check('10.2 節流常數：每鎮每日封頂 0.30、每鎮 2 件、同建築 1 件、勢力 1 件且隔 3 日、小＋中 5 件（SPEC-EVT 4.4 由 4 改 5）、冷卻 10 日', c40.townDayCap === 0.3 && c40.perTown === 2 && c40.perBld === 1 && c40.facMax === 1 && c40.facGap === 3 && c40.totalMax === 5 && c40.cd === 10, c40);
   // AC-DYN-44 pulse：每鎮每日合計 ±2、匪勢 ±3（量 townTick／regionTick 實際拿到的值）
   await reset();
   const a44 = await run(() => {
@@ -520,7 +520,7 @@ async function shot(page, name) {
   const N = SIM.none;
   check('AC-DYN-4 ' + NSEED + ' seed × 120 日（四種情境）：每區塊同時 ≤ 上限、灰窯原 ≤ 8、各類 ≤ 類上限、同區塊同類 ≤ 1、一格 ≤ 1 點：違反 0 次', ['none', 'raid', 'b60', 'tide'].every((m) => SIM[m].capViol === 0), ['none', 'raid', 'b60', 'tide'].map((m) => SIM[m].capViol));
   check('AC-DYN-5 點消失後該格 5 日內（被清剿 10 日內）不再生成：違反 0 次', ['none', 'raid', 'b60', 'tide'].every((m) => SIM[m].cdViol === 0), ['none', 'raid', 'b60', 'tide'].map((m) => SIM[m].cdViol));
-  check('AC-DYN-40 事件節流 ' + NSEED + ' seed × 120 日：每鎮城內 ≤ 2、同一建築 ≤ 1、城內＋勢力 ≤ 4、勢力 ≤ 1、同事件同地點 10 日冷卻：違反 0 次', ['none', 'raid', 'b60', 'tide'].every((m) => SIM[m].evViol === 0), ['none', 'raid', 'b60', 'tide'].map((m) => SIM[m].evViol + '/' + SIM[m].evOpenMax));
+  check('AC-DYN-40 事件節流 ' + NSEED + ' seed × 120 日：每鎮城內 ≤ 2、同一建築 ≤ 1、小＋中 ≤ 5、中事件灰窯原 ≤ 2 且每鎮 ≤ 1、勢力 ≤ 1、同事件同地點 10 日冷卻：違反 0 次', ['none', 'raid', 'b60', 'tide'].every((m) => SIM[m].evViol === 0), ['none', 'raid', 'b60', 'tide'].map((m) => SIM[m].evViol + '/' + SIM[m].evOpenMax));
   const WK = await page.evaluate(sim.pageWalker, { seeds: Math.max(4, Math.round(NSEED / 20)), days: 60 });
   check('AC-DYN-47 腳本玩家（每日 3 趟、一半時間在鎮上）每日遇到新事 0.4–0.8 件', WK.perDay >= 0.4 && WK.perDay <= 0.8, WK);
   check('FIX-DYN 發現率：腳本玩家標上（known 2）的動態點占生成數 40–70%（SPEC-DYN 目標）', WK.foundShare >= 0.4 && WK.foundShare <= 0.7, WK.foundShare);

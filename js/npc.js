@@ -511,7 +511,7 @@ window.SHL_NPC = (function () {
   }
   function journalHtml() {
     if (!ensure()) return '';
-    let h = '<h3>' + STR.seatsHead + '</h3><div class="npcseats" data-testid="npc-seats">';
+    let h = (window.SHL_EVT ? window.SHL_EVT.histHtml() : '') + '<h3>' + STR.seatsHead + '</h3><div class="npcseats" data-testid="npc-seats">';
     SEAT_IDS.forEach((id) => {
       const s = SEATS[id]; if (s.hidden) return;
       const p = seatHolder(id), st = NP().seats[id];

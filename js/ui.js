@@ -905,7 +905,7 @@
     const day = G.dayOf(S.t);
     const ord = { done: 0, active: 1, open: 2, claimed: 3 };
     const list = G.questsHere().slice().sort((a, b) => (G.questReady(b) ? 1 : 0) - (G.questReady(a) ? 1 : 0) || ord[a.status] - ord[b.status]).slice(0, 12);
-    h += '<div class="qgrid" data-testid="quest-grid">';
+    h += '<div class="qgrid" data-testid="quest-grid">' + (window.SHL_EVT ? window.SHL_EVT.boardHtml(S) : ''); // DEV-EVT：大事件的置頂告示
     list.forEach((q) => {
       const ready = G.questReady(q);
       let btn;
