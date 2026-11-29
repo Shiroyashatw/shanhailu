@@ -1,5 +1,6 @@
 /* 《山海錄》DEV-BAL2：同店買進賣回掃描（數值抽查 1129 問題 8）
- * 用法：node tools/audit_resale.js
+ * 用法：node tools/audit_resale.js [第幾日=1]
+ *   DEV-SEASON：第幾日決定季節市價（四季各跑一次、含第 26–30 日的過渡日；SPEC-SEASON 第 12 節第 2 項）
  * 跟 audit_econ.js 第 2 部分不同：這裡不照表算，而是在遊戲裡真的走 setTab → selectShop → buy → sell，
  *   量「在同一家店把這件貨買下，立刻賣回」實拿（扣交易稅後）比付出的多不多。每家店的每一列非裝備貨各掃兩種：
  *   買 1 件立刻賣回；把整列買光（架上不再有這件貨）再賣回 1 件。
@@ -8,6 +9,7 @@
  */
 'use strict';
 const A = require('./audit_lib');
+const DAY = +(process.argv[2] || 1);
 
 const SCEN = [
   { name: 'priceBonus 1.00', kou: 10 },
@@ -28,7 +30,7 @@ function game(sc, seed) {
 function enter(G, S, D, bid) {
   const B = D.BUILDINGS[bid];
   S.scene = 'town'; S.loc = B.place; S.townTab = null; S.dead = null;
-  S.t = Math.floor(S.t / 1440) * 1440 + 720; // 正午，店都開著
+  S.t = (DAY - 1) * 1440 + 720; // 正午，店都開著
   G.setTab(bid);
   return S.townTab === bid;
 }
@@ -57,7 +59,7 @@ SCEN.forEach((sc) => {
   });
 });
 const win = rows.filter((r) => r.profit > 0);
-console.log('# 同店買進賣回掃描（遊戲內實際 buy／sell）\n');
+console.log('# 同店買進賣回掃描（遊戲內實際 buy／sell；第 ' + DAY + ' 日）\n');
 console.log('掃了 ' + rows.length + ' 組（' + SCEN.length + ' 種情境 × 每家店每列非裝備貨 × 買 1 件／買光）；賺錢的 ' + win.length + ' 組。\n');
 console.log('| 情境 | 組數 | 賺錢的組數 | 其中「買光後賣回」 |'); console.log('| --- | --- | --- | --- |');
 SCEN.forEach((sc) => { const a = rows.filter((r) => r.sc === sc.name), w = a.filter((r) => r.profit > 0); console.log('| ' + sc.name + ' | ' + a.length + ' | ' + w.length + ' | ' + w.filter((r) => r.mode === 'all').length + ' |'); });

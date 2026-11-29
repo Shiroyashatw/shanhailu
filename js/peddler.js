@@ -56,7 +56,8 @@ window.SHL_PEDDLER = (function () {
   }
   function mult() { const kr = K.S.karma; return P.karma[(kr && kr.tier) || 'normal'] || P.mark; }
   // 取值：貨郎不吃議價（規格只寫「店價 × 1.4」；S-4 套利掃描看到議價上限 1.4 時，跟他買只有他賣的稀有藥材、進城賣給懸壺社核心會小賺，所以賣價不打議價折扣；收購價照樣吃議價）
-  function price(k) { const b = shopPrice(k); return b ? Math.max(1, Math.round(b * mult())) : 0; }
+  const SM = (k) => (window.SHL_SEASON ? window.SHL_SEASON.priceMult(k, K.S.loc, K.S.t) : 1); // DEV-SEASON：季節市價，買賣同乘
+  function price(k) { const b = shopPrice(k); return b ? Math.max(1, Math.round(b * mult() * SM(k))) : 0; }
   function stockOf(loc, d) {
     const u = (tag, i) => K.wrnd('peddler:' + tag + ':' + loc, d, i || 0), out = [];
     P.fixed.forEach(([k, n]) => out.push({ k, n }));
@@ -87,7 +88,7 @@ window.SHL_PEDDLER = (function () {
     let p = ph && pd ? Math.min(ph, pd) : ph || pd;
     if (it.m) { const N = G.Craft.K(it.m.sk).N; p = (it.m.named && p ? p : it.m.val) * D.RARITY[G.gradeOf(it)].mult * (it.m.named ? 1 : N.freePrice); }
     else if (it.q && it.q !== 'white' && p) p *= D.RARITY[it.q].mult;
-    return p ? Math.max(1, Math.floor(p * bonus * mul)) : 0;
+    return p ? Math.max(1, Math.floor(p * bonus * mul * SM(it))) : 0;
   }
   function capLeft() { return Math.max(0, P.buyCap - X().paid); }
 

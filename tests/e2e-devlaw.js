@@ -179,7 +179,7 @@ async function fresh(page, base) {
   check('[驗收 6] 窯神廟銷過：30 兩＋3；每季最多 2 次', a6.k1 === -17 && a6.silver1 === 170 && a6.k3 === -14 && /兩次/.test(a6.last), a6);
 
   // 驗收 7：價格與服務
-  const a7 = await ev(page, `const r = {};
+  const a7 = await ev(page, `window.SHL._debug.season(false); /* DEV-SEASON：本條驗的是不分季的價，季節市價關掉（SPEC-SEASON 第 9 節的測試開關） */ const r = {};
     reset(); S.world.tide = null; S.karma.k = -50; S.karma.tier = 'bad'; S.loc = 'huiyao'; G.enterHere();
     r.bad = { apoth: L.priceMult(D.BUILDINGS.hy_apoth), inn: L.priceMult(D.BUILDINGS.hy_inn), star: L.priceMult(D.BUILDINGS.hy_market) };
     G.setTab('hy_apoth'); const row = G.shopRows().find((x) => x.it.k === 'pot_hp'); r.potBad = G.buyPrice(row); r.innRest = G.innCost().rest;

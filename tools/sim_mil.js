@@ -10,7 +10,7 @@
 'use strict';
 const path = require('path');
 const JS = path.join(__dirname, '../js');
-const FILES = ['data.js', 'law_data.js', 'route_data.js', 'mil_data.js', 'world_data.js', 'world.js', 'lore.js', 'time.js', 'craft_data.js', 'craft_cook.js', 'craft_forge.js', 'craft.js', 'sick_data.js', 'game.js', 'law.js', 'sick.js', 'route.js', 'route_kiln.js', 'route_heal.js', 'mil.js'];
+const FILES = ['data.js', 'law_data.js', 'route_data.js', 'mil_data.js', 'world_data.js', 'world.js', 'lore.js', 'time.js', 'craft_data.js', 'craft_cook.js', 'craft_forge.js', 'craft.js', 'sick_data.js', 'season_data.js', 'season.js', 'game.js', 'law.js', 'sick.js', 'route.js', 'route_kiln.js', 'route_heal.js', 'mil.js'];
 const N = +(process.argv[2] || 400);
 function fresh(seed, origin) {
   global.window = {}; global.location = { search: '' };

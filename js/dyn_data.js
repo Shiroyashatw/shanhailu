@@ -29,7 +29,7 @@
     SEEK: { base: 0.35, zong: 0.006, ling: 0.03, lo: 0.10, hi: 0.90 },
     RUMOR_W: 40, CROW_REP: 14,
     RUMOR_AREA_PAD: 2,         // FIX-DYN：地圖上傳聞範圍的半徑＝近點到最遠空位的距離＋2（Z0 原生單位）
-    SEASON: { den: [1.0, 0.8, 2.0, 0.5], fair: [1.0, 1.0, 1.5, 0.5], relic: [1, 1, 1.5, 1] },
+    // SEASON（獸巢、市集、遺跡的季節倍率）搬到 js/season_data.js 的 D.SEASON.REGION.default.DYN，載入時引用回這裡
     WILD_SEG: 0.22,            // 6.3：前往動態點算一段野徑單段
     ROAD_DYN_P: 0.4,           // 10.2：遇襲中了以後，有合格的路上動態事件時從動態池抽的比例
     FEST_DAY: 15,              // 7.3：十二神祭各季第 15 日（Q2 甲，暫填）
