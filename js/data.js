@@ -37,7 +37,20 @@ window.SHL_DATA = (function () {
     incense: { name: '線香', g: '香', wt: 0, stack: 5, type: 'quest', desc: '三炷線香。可以拿去窯神廟。' },
     parcel: { name: '委託包裹', g: '包', wt: 3, stack: 1, type: 'quest', desc: '送貨委託的包裹。送到指定城鎮的委託板交付。' },
     scroll_beng: { name: '崩岩擊殘卷', g: '卷', ic: 'scroll', wt: 1, stack: 1, type: 'scroll', skill: 'beng', desc: '點擊研讀：習得主動技「崩岩擊」。' },
+    // ===== DEV-CAMP（SPEC-CAMP 2–4 節；名稱都是暫名，數值照規格初值） =====
+    stove: { name: '行腳藥爐', g: '爐', wt: 5, stack: 1, type: 'tool', desc: '隨身的小藥爐，不會壞。在野外要有一堆燒著的營火才能煉藥。' },
+    wood: { name: '柴', g: '柴', wt: 1, stack: 10, type: 'mat', desc: '生火要 2 根。晴、霧一根燒 2 小時，雨、雪 1 小時。' },
+    tinder: { name: '火折子', g: '折', wt: 0, stack: 5, type: 'mat', desc: '生火用，一次用掉 1 個。野營 10 以上沒有也能鑽木取火。' },
+    dregs: { name: '藥渣', g: '渣', wt: 0, stack: 10, type: 'mat', desc: '試方失敗剩下的廢渣，賣不了錢。' },
+    pot_zx: { name: '止血散', g: '散', wt: 1, stack: 5, type: 'use', use: { hp: 10, unbleed: 1 }, desc: '解除流血，生命 +10。戰鬥中可用。' },
+    pill_zhang: { name: '祛瘴丸', g: '瘴', wt: 1, stack: 5, type: 'use', use: { cure: 1, ward: 240 }, desc: '解毒；之後 4 小時不中沼毒。' },
+    dan_hc: { name: '回春丹', g: '春', wt: 1, stack: 5, type: 'use', use: { hp: 60 }, desc: '回復 60 生命。' },
+    soup_qh: { name: '驅寒湯', g: '寒', wt: 1, stack: 5, type: 'use', use: { cold: -25, food: 10 }, desc: '寒意 −25、飽食 +10。' },
     scroll_xi: { name: '調息殘卷', g: '卷', ic: 'scroll', wt: 1, stack: 1, type: 'scroll', skill: 'xi', desc: '點擊研讀：習得被動技「調息」。' },
+    // ===== DEV-WX（SPEC-WX 第 5、6 節；名稱都是暫名） =====
+    wood_wet: { name: '濕柴', g: '濕', wt: 1, stack: 10, type: 'mat', desc: '雨雪天撿的柴。生火要多花半小時；添進火裡只燒一半的時間。在燒著的營火邊待著會慢慢烤乾。' },
+    tarp: { name: '油布棚', g: '棚', wt: 3, stack: 1, type: 'tool', desc: '露營時搭起來就算「有遮蔽」：大雨、狂風下也生得起火，露宿不受雨雪的額外懲罰。颶風來襲時撐不住。' },
+    bedroll: { name: '鋪蓋', g: '鋪', wt: 3, stack: 1, type: 'tool', desc: '帶在行囊裡，露宿的疲累回復提高兩成五。' },
   };
 
   // ---------- 技能（殘卷與勢力傳授；不靠熟練度） ----------
@@ -84,6 +97,8 @@ window.SHL_DATA = (function () {
     offblade: { name: '副刃', slot: 'off', g: '匕', ic: 'o_dagger', wt: 2, dmg: [1, 3], val: 20 },
     cap: { name: '布帽', slot: 'head', g: '冠', ic: 'h_cap', ac: 'light', wt: 1, armor: 2, val: 8 },
     hat: { name: '斗笠', slot: 'head', g: '笠', ic: 'h_cap', ac: 'light', wt: 1, armor: 1, val: 6 },
+    // DEV-WX（SPEC-WX 第 6 節）：蓑衣斗笠，雨與大雨的寒意加成減半（rainCoat）。plain＝店裡上架不擲詞綴（不吃 S.rng）
+    straw: { name: '蓑衣斗笠', slot: 'head', g: '蓑', ic: 'h_straw', ac: 'light', wt: 2, armor: 1, val: 10, rainCoat: 0.5, plain: true },
     helm: { name: '鐵盔', slot: 'head', g: '盔', ic: 'h_helm', ac: 'heavy', wt: 4, armor: 6, req: { ti: 11 }, val: 28 },
     robe: { name: '布衣', slot: 'chest', g: '衣', ic: 'c_robe', ac: 'light', wt: 2, armor: 4, val: 6 },
     leather: { name: '皮甲', slot: 'chest', g: '甲', ic: 'c_leather', ac: 'light', wt: 6, armor: 10, val: 30 },
@@ -164,24 +179,26 @@ window.SHL_DATA = (function () {
     xiao: { name: '山魈', g: '魈', lv: 70, hp: 120, dmg: [10, 14], heavy: [24, 30], spd: 11, armor: 6, boss: true, pat: ['atk', 'charge', 'atk', 'bleed', 'guard'] },
   };
 
-  // ---------- 世界節點：西山東麓・灰窯原（座標為中欄 796×560 區域圖內） ----------
+  // ---------- 世界節點：西山東麓・灰窯原 ----------
   // kind: town 城鎮／驛站（平面圖＋建築）、wild 荒野、dungeon 地城；hidden＝要探查才會出現
+  // pt＝世界地圖點位清單編號（別名，見 js/world_data.js）；x、y＝points_v1 的 Z0 原生座標（398×280），
+  // 顯示時換算到所在頁再 ×2（js/ui_world.js）。第 4 期取消區域圖的水平鏡像，座標直接對美術點位。
   const NODES = {
-    huiyao: { name: '灰窯鎮', g: '鎮', ic: 'n_town', kind: 'town', x: 678, y: 330 },
-    yizhan: { name: '官道驛站', g: '驛', ic: 'n_station', kind: 'town', x: 496, y: 205 },
-    duyin: { name: '渡陰關', g: '關', ic: 'n_gate', kind: 'town', x: 316, y: 92 },
-    poxiao: { name: '破曉營', g: '營', ic: 'n_camp', kind: 'town', x: 106, y: 100 },
-    chakou: { name: '野徑岔口', g: '岔', ic: 'n_cross', kind: 'wild', x: 478, y: 350 },
-    qingwu: { name: '青霧藥林', g: '林', ic: 'n_forest', kind: 'wild', x: 291, y: 300 },
-    guyao: { name: '亂葬古窯', g: '窯', ic: 'n_kiln', kind: 'dungeon', x: 106, y: 228 },
-    kugu: { name: '枯骨獸徑', g: '獸', ic: 'n_bones', kind: 'wild', x: 186, y: 400 },
-    chishi: { name: '赤石廢礦', g: '礦', ic: 'n_mine', kind: 'wild', x: 396, y: 480 },
-    fuzhao: { name: '腐骨沼', g: '沼', ic: 'n_swamp', kind: 'wild', x: 581, y: 470 },
-    jiku: { name: '沉淵祭窟', g: '窟', ic: 'n_cave', kind: 'dungeon', x: 726, y: 455 },
-    shigu: { name: '撿骨師營地', g: '骨', ic: 'n_bonecamp', kind: 'town', x: 176, y: 500 },
-    liekou: { name: '酉神裂口', g: '裂', ic: 'n_rift', kind: 'dungeon', x: 61, y: 470 },
-    yachao: { name: '鴉巢', g: '鴉', ic: 'n_crow', kind: 'town', x: 581, y: 245, hidden: true },
-    guzhong: { name: '無名古塚', g: '塚', ic: 'n_tomb', kind: 'dungeon', x: 496, y: 512, hidden: true },
+    huiyao: { name: '灰窯鎮', g: '鎮', ic: 'n_town', kind: 'town', pt: 'GD-01', x: 181, y: 136 },
+    yizhan: { name: '官道驛站', g: '驛', ic: 'n_station', kind: 'town', pt: 'GD-13', x: 166, y: 137 },
+    duyin: { name: '渡陰關', g: '關', ic: 'n_gate', kind: 'town', pt: 'GD-24', x: 152, y: 136 },
+    poxiao: { name: '破曉營', g: '營', ic: 'n_camp', kind: 'town', pt: 'GD-42', x: 142, y: 137 },
+    chakou: { name: '野徑岔口', g: '岔', ic: 'n_cross', kind: 'wild', pt: 'YJ-01', x: 173, y: 142 },
+    qingwu: { name: '青霧藥林', g: '林', ic: 'n_forest', kind: 'wild', pt: 'YJ-10', x: 160, y: 144 },
+    guyao: { name: '亂葬古窯', g: '窯', ic: 'n_kiln', kind: 'dungeon', pt: 'YK-01', x: 144, y: 146 },
+    kugu: { name: '枯骨獸徑', g: '獸', ic: 'n_bones', kind: 'wild', pt: 'SJ-01', x: 146, y: 153 },
+    chishi: { name: '赤石廢礦', g: '礦', ic: 'n_mine', kind: 'wild', pt: 'YK-04', x: 157, y: 151 },
+    fuzhao: { name: '腐骨沼', g: '沼', ic: 'n_swamp', kind: 'wild', pt: 'FZ-01', x: 181, y: 149 },
+    jiku: { name: '沉淵祭窟', g: '窟', ic: 'n_cave', kind: 'dungeon', pt: 'FZ-13', x: 182, y: 144 },
+    shigu: { name: '撿骨師營地', g: '骨', ic: 'n_bonecamp', kind: 'town', pt: 'SJ-08', x: 141, y: 156 },
+    liekou: { name: '酉神裂口', g: '裂', ic: 'n_rift', kind: 'dungeon', pt: 'SJ-11', x: 137, y: 157 },
+    yachao: { name: '鴉巢', g: '鴉', ic: 'n_crow', kind: 'town', pt: 'YJ-08', x: 175, y: 142, hidden: true },
+    guzhong: { name: '無名古塚', g: '塚', ic: 'n_tomb', kind: 'dungeon', pt: 'FZ-09', x: 178, y: 154, hidden: true },
   };
   // h＝基礎時數；road＝官道（低遇險）
   const EDGES = [
@@ -204,13 +221,11 @@ window.SHL_DATA = (function () {
     { a: 'chakou', b: 'yachao', h: 1 },
     { a: 'fuzhao', b: 'guzhong', h: 1 },
   ];
-  // 區域圖上的淡色地名
-  const REGION_LABELS = [['灰窯原', 640, 250], ['青霧山', 250, 372], ['腐骨沼', 610, 512], ['紅霧', 40, 420]];
 
   // ---------- 3 類荒野採集區 ----------
   const WILDS = {
     qingwu: {
-      risk: '低', scene: '青霧瀰漫的藥林，藥叢遍地。',
+      risk: '低', wood: '多', water: true, scene: '青霧瀰漫的藥林，藥叢遍地。',
       points: [
         { id: 'h1', kind: 'herb', item: 'herb_zx', max: 3, x: 120, y: 250, label: '藥叢' },
         { id: 'h2', kind: 'herb', item: 'leaf_qx', max: 3, x: 270, y: 290, label: '清心叢' },
@@ -220,7 +235,7 @@ window.SHL_DATA = (function () {
       fire: { x: 366, y: 320 }, ambush: { on: 'herb', enemy: 'bug', p: 0.12 },
     },
     chishi: {
-      risk: '中', scene: '赤紅岩壁的廢棄礦坑，坑道隨時可能崩塌。',
+      risk: '中', wood: '少', scene: '赤紅岩壁的廢棄礦坑，坑道隨時可能崩塌。',
       points: [
         { id: 'm1', kind: 'ore', item: 'ore_fe', max: 3, x: 130, y: 200, label: '鐵脈' },
         { id: 'm2', kind: 'ore', item: 'ore_cu', max: 2, x: 330, y: 150, label: '銅脈' },
@@ -230,7 +245,7 @@ window.SHL_DATA = (function () {
       fire: { x: 366, y: 320 }, ambush: { on: 'ore', enemy: null, p: 0.10 },
     },
     kugu: {
-      risk: '中', scene: '白骨散落的獸徑，獸跡新鮮。',
+      risk: '中', wood: '多', scene: '白骨散落的獸徑，獸跡新鮮。',
       points: [
         { id: 't1', kind: 'track', enemy: 'wolf', max: 2, x: 150, y: 200, label: '狼跡' },
         { id: 't2', kind: 'track', enemy: 'boar', max: 1, x: 420, y: 160, label: '豬跡' },
@@ -242,7 +257,7 @@ window.SHL_DATA = (function () {
   };
 
   WILDS.fuzhao = {
-    risk: '高', scene: '退水的沼地，黑水底下全是骨頭。',
+    risk: '高', wood: '少', scene: '退水的沼地，黑水底下全是骨頭。',
     points: [
       { id: 'h1', kind: 'herb', item: 'vine_du', max: 2, x: 150, y: 230, label: '毒藤' },
       { id: 'm1', kind: 'ore', item: 'bog_iron', max: 2, x: 330, y: 270, label: '沼鐵' },
@@ -252,13 +267,23 @@ window.SHL_DATA = (function () {
     fire: { x: 366, y: 320 }, ambush: { on: 'herb', enemy: 'leech', p: 0.2 },
   };
   WILDS.chakou = {
-    risk: '低', scene: '野徑在這裡分成三條，路牌上的字早就磨平了。',
+    risk: '低', wood: '多', water: true, scene: '野徑在這裡分成三條，路牌上的字早就磨平了。',
     points: [
       { id: 'h1', kind: 'herb', item: 'herb_zx', max: 2, x: 160, y: 260, label: '藥叢' },
       { id: 't1', kind: 'track', enemy: 'deserter', max: 1, x: 600, y: 240, label: '人跡' },
     ],
     fire: { x: 366, y: 320 }, ambush: { on: 'herb', enemy: null, p: 0 },
   };
+
+  // DEV-WX（SPEC-WX 第 2、3.4、6 節）：shelter＝天然遮蔽（礦坑口、古窯、祭窟外）；high＝高處（大風以上更冷）；
+  // exposed＝空曠處（雷雨時有被雷擊的小機率）。初值：赤石廢礦有礦坑口；枯骨獸徑走在山脊上；野徑岔口四面空曠
+  WILDS.chishi.shelter = '礦坑口';
+  WILDS.kugu.high = true; WILDS.kugu.exposed = true;
+  WILDS.chakou.exposed = true;
+  // SPEC-WX 7.5（SPEC-TIME 預留欄位 wxOverride）：腐骨沼多霧、窯礦坡（赤石廢礦）少雨。初值：
+  //   from 列的天況以機率 p 改成 to（以種子＋天候日決定，純函式）。只影響人在該地點時的「當地天況」
+  WILDS.fuzhao.wxOverride = { from: ['clear', 'overcast'], to: 'fog', p: 0.3 };
+  WILDS.chishi.wxOverride = { from: ['rain', 'downpour'], to: 'overcast', p: 0.4 };
 
   // ---------- 地城 ----------
   const DUNGEONS = {
@@ -294,6 +319,7 @@ window.SHL_DATA = (function () {
   };
   DUNGEONS.guyao.drops = '凡品／良品裝備、基礎殘卷';
   DUNGEONS.jiku.drops = '稀有／傳奇試做裝、玄石、殘卷';
+  DUNGEONS.guyao.shelter = '古窯'; DUNGEONS.jiku.shelter = '祭窟外'; // DEV-WX 6：天然遮蔽（地城本身不看天候，欄位留給之後的地點）
 
   // ---------- 行情：兩套基準價（灰窯鎮、渡陰關）；其他地點引用其中一套 ----------
   const PRICES = {
@@ -315,21 +341,21 @@ window.SHL_DATA = (function () {
   // stock 每列：[基底或物品, 價格, 稀有度或庫存量]；rep＝需要的聲望才上架
   const BUILDINGS = {
     hy_market: { place: 'huiyao', type: 'market', name: '天星分號', npc: 'np_qian', faction: 'star', buys: 'all', identify: true,
-      stock: [['bag_travel', 48], ['bag_trade', 96], ['cap', 9], ['hat', 7], ['gloves', 8], ['boots', 14], ['belt', 12], ['ring', 26, 'blue'], ['bread', 3, 10], ['salt', 4, 8], ['pig_iron', 5, 6], ['incense', 1, 5]] },
+      stock: [['bag_travel', 48], ['bag_trade', 96], ['cap', 9], ['hat', 7], ['gloves', 8], ['boots', 14], ['belt', 12], ['ring', 26, 'blue'], ['bread', 3, 10], ['salt', 4, 8], ['pig_iron', 5, 6], ['incense', 1, 5], ['wood', 1, 10], ['tinder', 2, 5], ['straw', 10], ['tarp', 18, 2], ['bedroll', 12, 2]] },
     hy_inn: { place: 'huiyao', type: 'inn', name: '老窯客棧', npc: 'np_liu' },
     hy_apoth: { place: 'huiyao', type: 'apoth', name: '回春藥鋪', npc: 'np_baizhu', buys: ['herb', 'potion'],
-      stock: [['pot_hp', 9, 6], ['antidote', 8, 4], ['herb_zx', 5, 6]] },
+      stock: [['pot_hp', 9, 6], ['antidote', 8, 4], ['herb_zx', 5, 6], ['stove', 45, 1]] },
     hy_smith: { place: 'huiyao', type: 'smith', name: '石記鐵鋪', npc: 'np_shigan', buys: ['ore', 'eq'],
       stock: [['blade_short', 30], ['hammer', 34], ['spear', 40], ['buckler', 18], ['leather', 34]] },
     hy_board: { place: 'huiyao', type: 'board', name: '鎮衙', npc: 'np_zhou', faction: 'dawn' },
     hy_shrine: { place: 'huiyao', type: 'shrine', name: '窯神廟', npc: 'np_yabo' },
     dy_market: { place: 'duyin', type: 'market', name: '天星關市', npc: 'np_jia', faction: 'star', buys: 'all', identify: true,
-      stock: [['bag_travel', 48], ['bag_trade', 96], ['bag_fine', 180, null, { star: 25 }], ['belt_wide', 28], ['amulet', 44, 'blue'], ['ring_jade', 40, 'blue'], ['jade', 46], ['bread', 3, 10], ['yam', 5, 8], ['smoked', 6, 6], ['tea', 2, 6]] },
+      stock: [['bag_travel', 48], ['bag_trade', 96], ['bag_fine', 180, null, { star: 25 }], ['belt_wide', 28], ['amulet', 44, 'blue'], ['ring_jade', 40, 'blue'], ['jade', 46], ['bread', 3, 10], ['yam', 5, 8], ['smoked', 6, 6], ['tea', 2, 6], ['wood', 1, 10], ['tinder', 2, 5], ['straw', 10], ['tarp', 18, 2], ['bedroll', 12, 2]] },
     dy_inn: { place: 'duyin', type: 'inn', name: '關下酒肆', npc: 'np_ge' },
     dy_smith: { place: 'duyin', type: 'smith', name: '軍械坊', npc: 'np_yan', buys: ['ore', 'eq'],
       stock: [['saber', 48], ['spear', 42], ['bow', 32], ['axe2h', 60], ['helm', 30], ['mail', 64], ['ironshield', 38], ['gauntlet', 26], ['ironboots', 28]] },
     dy_apoth: { place: 'duyin', type: 'apoth', name: '藥攤', npc: 'np_kushen', buys: ['herb', 'potion'],
-      stock: [['pot_hp', 10, 6], ['pot_ft', 12, 4], ['antidote', 8, 4], ['poison_oil', 12, 3]] },
+      stock: [['pot_hp', 10, 6], ['pot_ft', 12, 4], ['antidote', 8, 4], ['poison_oil', 12, 3], ['stove', 45, 1]] },
     dy_board: { place: 'duyin', type: 'board', name: '破曉募兵處', npc: 'np_han', faction: 'dawn' },
     dy_tower: { place: 'duyin', type: 'tower', name: '關樓', npc: 'np_ding' },
     px_drill: { place: 'poxiao', type: 'drill', name: '校場', npc: 'np_huo', faction: 'dawn' },
@@ -339,7 +365,9 @@ window.SHL_DATA = (function () {
     px_board: { place: 'poxiao', type: 'board', name: '軍令牌', npc: 'np_xiaoman', faction: 'dawn' },
     yz_tea: { place: 'yizhan', type: 'tea', name: '茶攤', npc: 'np_zhang' },
     yz_peddler: { place: 'yizhan', type: 'market', name: '天星行商', npc: 'np_ma', faction: 'star', buys: 'all', buyMult: 0.9, rotate: 5,
-      pool: [['pot_hp', 11, 3], ['pot_ft', 13, 2], ['antidote', 9, 2], ['poison_oil', 13, 2], ['tea', 2, 4], ['bread', 3, 6], ['salt', 5, 4], ['yam', 7, 4], ['incense', 1, 3], ['bag_travel', 52], ['boots', 15], ['offblade', 24], ['ring', 30, 'blue'], ['amulet', 50, 'blue'], ['belt_wide', 30]] },
+      pool: [['pot_hp', 11, 3], ['pot_ft', 13, 2], ['antidote', 9, 2], ['poison_oil', 13, 2], ['tea', 2, 4], ['bread', 3, 6], ['salt', 5, 4], ['yam', 7, 4], ['incense', 1, 3], ['bag_travel', 52], ['boots', 15], ['offblade', 24], ['ring', 30, 'blue'], ['amulet', 50, 'blue'], ['belt_wide', 30]],
+      // DEV-CAMP：柴與火折子是行商的常備貨，不進輪換池（不吃 S.rng，不改輪換抽籤）
+      fixed: [['wood', 1, 10], ['tinder', 2, 5]] },
     sg_tent: { place: 'shigu', type: 'bone', name: '撿骨師的棚子', npc: 'np_bone', buys: ['tag', 'relic'], gamble: 3 },
     yc_nest: { place: 'yachao', type: 'crow', name: '鴉巢', npc: 'np_chiya', faction: 'crow' },
   };
@@ -459,11 +487,205 @@ window.SHL_DATA = (function () {
     RISK_CUTS: [0.15, 0.35, 0.60], RISK_TIERS: ['低', '中', '高', '極高'],
     // SPEC-TIME 2.2 夜暗度 w（清晨 05–08 0.25／白天 08–17 0／黃昏 17–20 0.5／黑夜 1.0）與 3.1 天候遇險倍率 wxRisk
     DARK: { dawn: 0.25, day: 0, dusk: 0.5, night: 1 },
-    WX_RISK: { clear: 1, rain: 1.1, fog: 1.2, snow: 1.15 },
+    // DEV-WX（SPEC-WX 第 1 節）：新四種天況（陰、大雨、大霧、大雪）的遇險倍率；原四種不動
+    WX_RISK: { clear: 1, rain: 1.1, fog: 1.2, snow: 1.15, overcast: 1, downpour: 1.25, heavyfog: 1.35, blizzard: 1.3 },
     // SPEC-TIME 7.2 腳程檔：M 取兩位小數後 ≥1.00 輕快、≥0.67 平常、≥0.50 沉重、其餘蹣跚
     PACE_CUTS: [1.00, 0.67, 0.50], PACE_NAMES: ['輕快', '平常', '沉重', '蹣跚'],
     // SPEC-01 4.9 長期委託軟期限：報酬 <100 兩 30 日、≥100 兩 60 日；聲望門檻（不跌破）
     LONGQUEST: { cut: 100, short: 30, long: 60, repFloors: [20, 10, 0] },
+    // ===== DEV-TIME（SPEC-TIME v0.5 第 2–8 節）：以下常數全部照規格初值，本包不調 =====
+    // 2.1 曆法：S.t 為自開局起算的整數分鐘
+    DAY_MIN: 1440, DAY_START: 480, SEASON_DAYS: 30, YEAR_DAYS: 120,
+    // 2.2 四時段（半開區間、寫死、四季不變）
+    PHASES: [{ id: 'dawn', from: 300, to: 480 }, { id: 'day', from: 480, to: 1020 }, { id: 'dusk', from: 1020, to: 1200 }, { id: 'night', from: 1200, to: 300 }],
+    // 3.2 天候：天候日 05:00 起算；權重依 晴→雨→霧→雪 累加（每列和 100）；霧只到 10:00
+    // DEV-WX（SPEC-WX 第 1 節）：天況 8 種，權重依 晴→陰→雨→大雨→霧→大霧→雪→大雪 累加（每列和 100）。
+    // 新四種各從原本四種分出一部分（陰←晴、大雨←雨、大霧←霧、大雪←雪），所以一季下雨、下雪的總天數不變。
+    // SPEC-TIME 原值（晴／雨／霧／雪）：春 50／35／15／0、夏 65／30／5／0、秋 55／20／25／0、冬 45／0／15／40
+    WX_ORDER: ['clear', 'overcast', 'rain', 'downpour', 'fog', 'heavyfog', 'snow', 'blizzard'],
+    WX_WEIGHT: [[35, 15, 28, 7, 11, 4, 0, 0], [50, 15, 21, 9, 4, 1, 0, 0], [40, 15, 16, 4, 17, 8, 0, 0], [30, 15, 0, 0, 11, 4, 30, 10]],
+    WX_DAY_START: 300, FOG_END: 600,
+    // 3.1 雪的速度倍率（進入腳程 M；官道懲罰為野外的一半）
+    // DEV-WX：大雨 ×0.85／×0.925、大霧 ×0.85／×1.0、大雪 ×0.7／×0.85（SPEC-WX 第 1 節）
+    WX_SPEED: { snow: { wild: 0.85, road: 0.925 }, downpour: { wild: 0.85, road: 0.925 }, heavyfog: { wild: 0.85, road: 1 }, blizzard: { wild: 0.7, road: 0.85 } },
+    // 4 季節：寒意基準 S、糧耗倍率；換季過渡為每季第 26–30 日
+    SEASON_COLD: [0, -2, 1, 3], FOOD_MULT: [1, 1, 1, 1.25], EVE_DAY: 26,
+    // 6.4 寒意：時段 P、天候 W、緩解（每小時）；禦寒點數上限 4（裝備數值歸 SPEC-SEASON）
+    COLD: { PHASE: { dawn: 1, day: -1, dusk: 0, night: 2 }, WX: { clear: 0, rain: 1, fog: 0, snow: 2, overcast: 0, downpour: 2, heavyfog: 0, blizzard: 4 },
+      // DEV-WX：新天況的營火緩解比照所分出的原天況（陰、大霧同晴霧 −4；大雨、大雪同雨雪 −2）
+      RELIEF: { town: -3, indoor: -6, camp: { clear: -4, fog: -4, rain: -2, snow: -2, overcast: -4, heavyfog: -4, downpour: -2, blizzard: -2 } }, WARM_MAX: 4 },
+    // 6.4 營火燃燒時數：DEV-CAMP 起改由柴數計算（SPEC-CAMP 4.2，見 CAMP.BURN），原固定 8／4 小時的 FIRE_DUR 已移除
+    // 6.5 生命結算：自然回復、三項扣血（每小時）與合計上限
+    REGEN: 1, DRAIN: { food: 3, fat: 2, cold90: 1, cold100: 3, cap: 6 },
+    // 7.1 露宿遇險：0.12 + (0.25 − 0.12) × mean(w)
+    CAMP_RISK: { lo: 0.12, hi: 0.25 },
+    // 7.2 等待（waitUntil）：最短 30 分、最長 12 小時
+    WAIT: { min: 30, max: 720 },
+    // 8.1 營業時間（分鐘，[開, 關)）；表上沒有的 type 視為 24 小時（inn／medic／shrine／tower 等）；建築 hours 欄位可覆寫
+    HOURS: { market: [420, 1200], apoth: [420, 1200], smith: [420, 1200], tea: [300, 1200], board: [480, 1020], drill: [300, 1200] },
+    SHOP_WARN: 30,
+    // 6.2／Q3：熱湯 +30 → +35（價格不變）；10.2：熱湯寒意 −15
+    SOUP: { food: 35, cold: -15 },
+  };
+  // SPEC-TIME 6.1：三條生存條的警示階段（UI 與日誌共用同一份）。
+  // food 由好到壞：值 ≥ from（open:true 為 > from）即落在該階；fat／cold 由好到壞：值 < to 即落在該階。
+  // fx 只列寒意的新效果（speed 速度倍率、hit 命中加減、noRegen 停止自然回復、drain 每小時扣血、fatMult 疲累累積倍率）；
+  // 飽食與疲累的效果沿用 game.js 現況寫法（數值相同），這裡只列出供對照。
+  // 假設：凍斃（100）沿用凍僵的速度與命中懲罰（規格表只寫扣血；取較保守者，見 DEV-TIME 回報）。
+  const SURVIVAL_STAGES = {
+    food: [
+      { id: 'full', name: '充足', from: 30, color: '' },
+      { id: 'hungry', name: '餓了', from: 20, color: 'yellow', fx: { noRegen: true } },
+      { id: 'starving', name: '飢餓', from: 0, open: true, color: 'orange', fx: { noRegen: true, hit: -0.05 } },
+      { id: 'out', name: '斷糧', from: -Infinity, color: 'red', fx: { noRegen: true, hit: -0.05, drain: 3 } },
+    ],
+    fat: [
+      { id: 'awake', name: '清醒', to: 60, color: '' },
+      { id: 'tired', name: '累了', to: 80, color: 'yellow', fx: {} },
+      { id: 'weary', name: '疲憊', to: 100, color: 'orange', fx: { speed: 0.85, hit: -0.15 } },
+      { id: 'spent', name: '力竭', to: Infinity, color: 'red', fx: { speed: 0.85, hit: -0.15, drain: 2 } },
+    ],
+    cold: [
+      { id: 'warm', name: '暖和', to: 30, color: '', fx: {} },
+      { id: 'chilly', name: '發冷', to: 60, color: 'yellow', fx: { fatMult: 1.2 } },
+      { id: 'shiver', name: '寒顫', to: 90, color: 'orange', fx: { fatMult: 1.2, speed: 0.9, hit: -0.10, noRegen: true } },
+      { id: 'numb', name: '凍僵', to: 100, color: 'red', fx: { fatMult: 1.2, speed: 0.8, hit: -0.15, noRegen: true, drain: 1 } },
+      { id: 'frozen', name: '凍斃', to: Infinity, color: 'red', blink: true, fx: { fatMult: 1.2, speed: 0.8, hit: -0.15, noRegen: true, drain: 3 } },
+    ],
+  };
+  // SPEC-TIME 9.3：曆法事件資料格式（十二神祭、地方祭、獸潮共用）。十二神祭只留 4 筆空殼：
+  // 神位已填；dayOfSeason／startMin／durationH 為 null（場次歸 SPEC-SEASON），所以目前不會觸發。
+  const CAL_EVENTS = [
+    { id: 'fest_12_spring', kind: 'festival', season: 0, dayOfSeason: null, startMin: null, durationH: null, name: '十二神祭・春', gods: ['yin', 'mao', 'chen'], hooks: [] },
+    { id: 'fest_12_summer', kind: 'festival', season: 1, dayOfSeason: null, startMin: null, durationH: null, name: '十二神祭・夏', gods: ['si', 'wu', 'wei'], hooks: [] },
+    { id: 'fest_12_autumn', kind: 'festival', season: 2, dayOfSeason: null, startMin: null, durationH: null, name: '十二神祭・秋', gods: ['shen', 'you', 'xu'], hooks: [] },
+    { id: 'fest_12_winter', kind: 'festival', season: 3, dayOfSeason: null, startMin: null, durationH: null, name: '十二神祭・冬', gods: ['hai', 'zi', 'chou'], hooks: [] },
+  ];
+  // SPEC-TIME 第 13 節：時間骨幹的顯示字串全部集中在這裡（暫定名，待 LOC）。全程不用「時辰」。
+  const TIME_STR = {
+    phase: { dawn: '清晨', day: '白天', dusk: '黃昏', night: '黑夜' },
+    weather: { clear: '晴', rain: '雨', fog: '霧', snow: '雪', overcast: '陰', downpour: '大雨', heavyfog: '大霧', blizzard: '大雪' },
+    stat: { food: '飽食', fat: '疲累', cold: '寒意' },
+    cause: { cold: '凍死荒野', food: '餓死荒野', fat: '力竭倒地' },
+    stamp: '{date}・第 {day} 日・{phase} {clock}',
+    clockTip: '{stamp}・天候 {weather}',
+    stageUp: '{stat}到了「{stage}」。', stageDown: '{stat}回到「{stage}」。',
+    closed: '打烊', open: '開門', closedTag: '打烊・{time} 開門', closedLine: '{name}打烊了，{time} 開門。', soon: '{names}快打烊了。',
+    fireOut: '營火熄了。',
+    seasonEve: '再過五天就入{next}了。', winterEve: '再過五天就入冬了，該囤些乾糧、想想怎麼禦寒。',
+    wildCap: '{phase}・{weather}', dangerUp: '，遇險上升。',
+    enRoute: '{from}往{to}的途中',
+    deathWarn: '照這樣下去，約 {h} 小時內會死。再按一次才動身。',
+    coldHint: '寒意：野外天冷、夜裡更冷；進城、進屋、守著營火會退',
+    soupSub: '{cost} 兩・飽食 +{food}・寒意 {cold}',
+  };
+  // ===== DEV-WX 天候加深（SPEC-WX v0.1：風、連日天象、預先知道、遮蔽） =====
+  // 標記：〔規格〕＝SPEC-WX 給的初值；〔初值〕＝規格沒給、本包自取的保守值（未驗算，見 tools/wx_stats.js 的統計）。
+  // 所有隨機都由存檔種子＋天候日決定（js/time.js 的純函式），不吃 S.rng、不存檔；只有「會不會出事」（迷路、雷擊、野火…）
+  // 這種結果才在發生的當下擲 S.rng，而且只在那種天候裡擲，平常天氣不多吃亂數。
+  const WX = {
+    // 第 1 節：陰天隔天下雨的機率較高〔初值〕：前一天（抽到的）是陰 → 今天降水四種的權重 ×1.5；
+    // 其餘日子降水權重 ×k、多出或少掉的給晴，k＝(1 − 0.15×1.5)／0.85，使一季的降水期望天數與權重表完全相同（陰在四季都是 15）
+    OVERCAST_RAIN: 1.5, PRECIP: ['rain', 'downpour', 'snow', 'blizzard'],
+    OVERCAST_SUMMER_DAY: -1, // 〔規格〕陰：夏季白天寒意 −1
+    SNOWPACK: { wild: 0.85, road: 0.925 }, // 〔規格〕大雪隔天積雪、行走仍慢一日；倍率比照雪〔初值〕
+    // 第 2 節 風
+    WIND: {
+      NAMES: ['無風', '有風', '大風', '狂風'],
+      LEVEL_W: [[40, 35, 20, 5], [55, 30, 12, 3], [35, 35, 22, 8], [30, 35, 25, 10]], // 〔規格〕春夏秋冬
+      DIRS: ['E', 'S', 'W', 'N'], DIR_NAMES: { E: '東', S: '南', W: '西', N: '北' },
+      // 〔初值〕風向權重（東、南、西、北）：夏季多南風、冬季多北風、秋冬西風較多。紅霧潮的次數由這張表決定（見 EVENTS.redmist）
+      DIR_W: [[24, 22, 36, 18], [25, 45, 18, 12], [22, 15, 30, 33], [14, 8, 22, 56]],
+      COLD: [0, 1, 2, 3], // 〔規格〕寒意加成
+      BURN: [1, 1, 0.75, 0.5], // 〔規格〕每根柴燒多久的倍率
+      BOW: [0, -0.05, -0.15, -0.30], // 〔規格〕弓弩命中
+      LIGHT_H: [0, 0, 0.5, 0.5], // 〔規格〕大風生火多 0.5 小時；狂風（有遮蔽才生得起來）同 0.5〔初值〕
+      NO_FIRE: 3, // 〔規格〕狂風沒有遮蔽生不起火
+      HIGH_FROM: 2, HIGH_COLD: 1, // 〔初值〕高處（WILDS.high）大風以上寒意再 +1
+      GALE_WILD_RISK: 1.15, // 〔初值〕狂風：野徑有落枝、落石，含野徑的路線遇險 ×1.15
+    },
+    // 大霧：弓弩難中、野徑可能迷路（多花 1–2 小時）
+    HEAVYFOG: { BOW: -0.15, LOST_P: 0.3, LOST_H: [1, 2] }, // 〔初值〕
+    // 戰鬥：雨天（雨、大雨）淬毒油與火攻類效果打折〔初值 ×0.5〕；火攻目前沒有招式，倍率先留給之後的包（G.wxFxMult('fire')）
+    RAIN_FX: { oil: 0.5, fire: 0.5 }, RAIN_KINDS: ['rain', 'downpour'],
+    // 露宿：大雨、大雪、狂風且沒有遮蔽 → 回復 ×0.5、風險 ×1.5；颶風來襲沒有天然遮蔽 → 風險 ×5（封頂 0.85，「幾乎一定出事」）；鋪蓋回復 ×1.25〔初值〕
+    CAMP: { HARSH_REC: 0.5, HARSH_RISK: 1.5, TYPHOON_RISK: 5, BEDROLL_REC: 1.25, TARP_H: 0.5 },
+    // 濕柴〔初值〕：拿濕柴生火多 0.5 小時；添進火裡只燒一半；在燒著的營火邊每待 1 小時烤乾 2 根
+    WET_WOOD: { LIGHT_H: 0.5, BURN: 0.5, DRY_PER_H: 2 },
+    // 店鋪：颶風來襲 14:00、大雪 17:00 提早關門〔初值〕；24 小時的客棧、傷兵帳、神廟、關樓不受影響
+    EARLY_CLOSE: { typhoon: 840, blizzard: 1020 },
+    // 路人變少〔初值〕：街上的無名路人 ×倍率（颶風來襲全躲起來）
+    CROWD: { typhoon: 0, downpour: 0.5, blizzard: 0.5, heavyfog: 0.6, rain: 0.8, snow: 0.8 },
+    // 城況（走 SPEC-01 既有的 P* 目標修正與稅收倍率；K_REG 0.1，所以 P* −10 ≈ 當日繁榮 −1）〔初值，保守〕
+    TOWN: { BAD: ['downpour', 'blizzard'], BAD_P: -3, TYPHOON_P: -10, TYPHOON_TAX: 0.85 },
+    // 潛行與被看見〔初值〕：只提供倍率查詢（G.stealthMult／SHL_TIME.stealthMult），不改任何現有判定
+    STEALTH: { heavyfog: 0.6, downpour: 0.75, night: 0.7 },
+    // 第 4 節 預先知道：看天色依野營熟練；鴉巢問未來 3 日〔初值：鴉衛聲望 8、3 兩〕；老人的話偶爾不準〔初值〕
+    SKY: { TOMORROW: 25, OMEN: 50, DUSK: 1020, XP: 1 },
+    CROW: { rep: 8, cost: 3, days: 3 },
+    OMEN_TALK: { npcs: ['np_zhang', 'np_liu', 'np_ge', 'np_miner'], miss: 0.15, falseAlarm: 0.04 },
+    // 第 3 節 連日天象〔初值〕：from／to＝一年第幾個天候日（0 起算；夏＝30–59、秋＝60–89、冬＝90–119），
+    // count＝一年出現 0、1、2 次的機率；omen／strike／after＝前兆、來襲、過後各幾天（strike 為 [最少, 最多]）
+    EVENTS: {
+      typhoon: { from: 45, to: 75, count: [0.3, 0.5, 0.2], omen: 1, strike: [1, 2], after: 2 }, // 夏季後半到秋季前半，一年 0–2 次〔規格〕
+      cold: { from: 90, to: 120, count: [0.2, 0.6, 0.2], omen: 1, strike: [3, 3], after: 2 }, // 冬，3 日〔規格〕
+      thunder: { from: 30, to: 60, count: [0.4, 0.6], omen: 1, strike: [5, 5], after: 1 }, // 夏，5 日〔規格〕
+      drought: { from: 30, to: 60, count: [0.45, 0.55], omen: 1, strike: [4, 6], after: 2 }, // 夏，4–6 日〔規格〕
+      redmist: { omen: 1, after: 2 }, // 灰窯原連續 2 日以上西風（有風以上）：第 1 個西風日是前兆、之後每個西風日來襲，風一轉向就結束〔規格〕
+    },
+    ORDER: ['typhoon', 'cold', 'thunder', 'drought'], // 排程先後（先排的優先，後排的不得重疊；兩件之間至少隔 1 日）
+    NO_EVENT_BEFORE: 5, // 〔初值〕開局前 5 個天候日不起連日天象
+    // 颶風：來襲時官道很慢很險、野徑不能走；過後斷路、倒木、藥叢打壞、城況、傷患、動態地點〔初值〕
+    TYPHOON: { ROAD_SPEED: 0.7, WALK_RISK: 1.6, HERB: -1, WOOD_MULT: 2, WOOD_DAYS: 3, BLOCK_DAYS: 2, CLEAR_H: 3, CLEAR_FAT: 12, RUIN_P: 0.35, VEIN_P: 0.4, BRIDGE_P: 0.3, PATIENTS: [2, 4] },
+    // 可能被颶風擋住的野徑（兩端都還有別的路可繞；不含通往隱藏地點與死路的邊）。清路要站在路段的「荒野」那一端
+    BLOCK_EDGES: [['chakou', 'qingwu'], ['qingwu', 'kugu'], ['chishi', 'kugu'], ['chakou', 'chishi'], ['chishi', 'fuzhao']],
+    // 寒流：寒意全面 +2、夜裡再 +1〔規格〕；風向北、至少有風〔初值〕
+    COLDWAVE: { ADD: 2, NIGHT: 1, WIND_MIN: 1 },
+    // 熱旱：疲累累積 ×1.15、飽食消耗 ×1.15（白天）、藥叢 −1；林地生火 6% 燒起來（逃：生命 −4～8、火滅）；過後第一場雨隔日藥叢加倍〔初值〕
+    DROUGHT: { FAT: 1.15, FOOD: 1.15, HERB: -1, FIRE_P: 0.06, FIRE_DMG: [4, 8], RAIN_WITHIN: 15 },
+    // 雷雨季：午後 14:00 起 2–3 小時雷陣雨（天況算大雨）；空曠處（WILDS.exposed）每小時 3% 被雷打到、生命 −8～16〔初值〕
+    THUNDER: { FROM: 840, HOURS: [2, 3], STRIKE_P: 0.03, DMG: [8, 16] },
+    // 紅霧潮：西側地點每待 4 小時侵蝕 +1、紅霧妖出沒（夜警與遇險有 40% 換成紅霧妖）、裂口每層侵蝕再 +1；
+    // 過後 2 日枯骨獸徑多出血苔叢（2 份）；有機率露出「遺跡／裂隙」〔初值〕
+    REDMIST: { WEST: ['kugu', 'shigu', 'liekou'], CORRUPT_H: 4, WRAITH_P: 0.4, DELVE_EXTRA: 1, MOSS: { at: 'kugu', max: 2, x: 540, y: 230 }, RIFT_P: 0.25 },
+    // 雨後隔日藥叢 +1〔初值〕
+    RAIN_HERB: 1,
+  };
+  // DEV-WX 顯示字串（暫名，待本地化）。颱風在畫面上先叫「颶風」（SPEC-WX 第 8 節題 3 乙）：名稱只寫在 kinds.typhoon 這一處，
+  // 其他句子用 {kind} 代入，本地化要改名只改這一格。
+  const WX_STR = {
+    kinds: { typhoon: '颶風', cold: '寒流', drought: '熱旱', thunder: '雷雨季', redmist: '紅霧潮' },
+    phase: { omen: '前兆', strike: '來襲', after: '過後' },
+    evTag: '{kind}{phase}', storm: '雷陣雨',
+    windTip: '風：{name}{dir}（寒意 +{cold}、每根柴燒 ×{burn}、弓弩命中 {bow}）',
+    windShort: '{name}', windDir: '{dir}風',
+    sky: '看天色', skyTip: '不花時間。野營 25 起傍晚看得出明天的天況，50 起再看得出風級與連日天象的前兆',
+    skyNow: '抬頭看天：現在{weather}，{wind}。',
+    skyLow: '你看不出明天會怎樣。（野營 {lv}／25）',
+    skyEarly: '天色還早，要到傍晚才看得準明天。',
+    skyTomorrow: '看雲腳：明天{cat}。', skyCat: { dry: '不會下', rain: '會下雨', snow: '會下雪' },
+    skyWind: '風勢：明天{wind}。',
+    skyOmen: { typhoon: '悶熱無風，雲走得怪，鳥獸亂竄——{kind}要來了。', cold: '風向轉北，天色發青——{kind}要來了。', drought: '一絲雲也沒有，地氣發燙——{kind}要來了。', thunder: '雲堆得又高又黑——{kind}要來了，這幾天午後會打雷。', redmist: '西邊天色發紅——{kind}要往這邊漫。' },
+    skyStrike: '{kind}正在頭上。', skyNone: '看不出有什麼大變天。',
+    omenTalk: {
+      typhoon: '我這膝蓋一痛就要變天。悶成這樣，鳥都往山裡飛——明天怕是有{kind}，別往野地去。',
+      cold: '風轉北了，天色發青。明天起要冷上好幾天，柴跟乾糧多備些。',
+      drought: '好些天沒見一片雲。明天起怕是要乾上一陣，水要帶足，林子裡別亂生火。',
+      thunder: '午後的雲堆得老高。這幾天下午要打雷，別往空曠處站。',
+      redmist: '西邊天色發紅了，破曉營加了哨。紅霧要往東漫，西邊少去。',
+    },
+    crowSvc: '問天候', crowSub: '{cost} 兩・未來 {days} 日・鴉衛聲望 {rep}', crowNeed: '鴉首：「天上的事，不說給生人聽。」（鴉衛聲望 {rep}）',
+    crowHead: '鴉首攤開一張被翻爛的皇曆：', crowDay: '{d}：{weather}，{wind}{ev}。',
+    noFireWind: '狂風颳得火苗立不住，沒有遮蔽生不起火。', noFireRain: '大雨澆得柴都濕透，沒有遮蔽生不起火。', noFireTyphoon: '{kind}當頭，只有天然的遮蔽處才生得起火。',
+    noFireShort: { wind: '狂風生不起火', rain: '大雨生不起火', typhoon: '{kind}生不起火' },
+    doused: '雨把營火澆熄了。', tarpUp: '搭起油布棚（{h} 小時）。', wetWood: '雨雪天撿的柴是濕的。', dried: '火邊烤乾了 {n} 根濕柴。',
+    lost: '大霧裡走岔了路，多繞了 {h} 小時。', lightning: '一道雷劈在附近，你被震倒在地，生命 −{d}。', wildfire: '火星引燃了乾透的林子！你連滾帶爬逃出來，生命 −{d}，營火也沒了。',
+    blocked: '{a}到{b}的野徑被倒木與土石擋住了（{n} 日）。', clear: '清路', clearSub: '{h} 小時・疲 +{fat}', cleared: '花了 {h} 小時，把通往{b}的路清開了。',
+    shopsEarly: '{kind}來了，店家提早收攤。', blizzardEarly: '大雪封門，店家提早收攤。',
+    townWarn: { typhoon: '{kind}來襲：店家 14:00 收攤，路人都躲起來了；野徑不能走。', blizzard: '大雪：店家 17:00 收攤。', cold: '寒流：出城格外冷，柴與驅寒湯搶手。', redmist: '紅霧潮：西邊的地點侵蝕加快，紅霧妖出沒。' },
+    wildWarn: { typhoon: '{kind}來襲：沒有天然遮蔽生不起火，露宿幾乎一定出事。', redmist: '紅霧潮：在這裡每待 4 小時侵蝕 +1，夜裡紅霧妖出沒。' },
+    phaseLog: { omen: '天色有變：{kind}的前兆。', strike: '{kind}來了。', after: '{kind}過去了。' },
+    corrupt: '紅霧漫過來，侵蝕 +{n}。', snowpack: '昨夜大雪，積雪未化',
   };
   const SLEEP = { wakeMin: 8 * 60, minH: 6, maxH: 13 };
   // ===== 兩鎮循環（SPEC-01 v0.4 §3、§4；單一來源，DEV-02） =====
@@ -514,6 +736,8 @@ window.SHL_DATA = (function () {
   //       quest.* ＝ wording-map §2；腳程懸浮＝mumi 原句（16:29 拍板、16:46 裁決第 1 項）。駐軍四檔名在 WORLD.GARRISON_NAMES（DEV-02），不在此重複。
   // {名稱} 為代入欄位，名稱對齊 brief 欄位（SPEC-01 §7.6）。
   const TEXT = {
+    // 荒野、地城標頭的地點險級標籤：單獨當標籤用的「險」改寫成「風險」（製作人 11-29；檔位字不變）
+    siteRisk: '風險 {tier}',
     city: {
       title: '城況', collapse: '收合',
       label: { prosperity: '繁榮', order: '治安', treasury: '財庫', garrison: '駐軍', bandit: '匪勢' },
@@ -548,9 +772,9 @@ window.SHL_DATA = (function () {
     },
     // 地圖趕路（底列與圖上氣泡同一套詞；wording-map §1）
     map: {
-      hours: '路程', food: '飽食', fat: '疲累', risk: '危險', speed: '腳程',
+      hours: '路程', food: '飽食', fat: '疲累', risk: '風險', speed: '腳程',
       hoursVal: '{hours} 小時', foodVal: '−{food}', fatVal: '+{fat}', speedVal: '{pace} ×{mult}',
-      bubble1: '路程 {hours} 小時・飽食 −{food}', bubble2: '疲累 +{fat}・危險 {riskName}',
+      bubble1: '路程 {hours} 小時・飽食 −{food}', bubble2: '疲累 +{fat}・風險 {riskName}',
       // 懸浮說明：腳程為 mumi 原句；其餘四句為 wording-map §1 擬案（路程一句把「時辰」改「時數」，見 PR 說明）
       hint: {
         hours: '這次出發會耗掉的時間，依路線與目前腳程算出',
@@ -565,7 +789,7 @@ window.SHL_DATA = (function () {
       target: '目標', reward: '報酬', whereHere: '送到此地交付', whereBring: '帶回此地交付', due: '時限', risk: '風險',
       rewardVal: '{reward} 兩', depositVal: '・押金 {deposit} 兩',
       dueLong: '長期', dueToday: '今日截止', dueLeft: '剩 {n} 天',
-      riskVal: '危險 {level}', riskNone: '危險 未定',
+      riskVal: '{level}', riskNone: '未定',
       failDeadline: '逾期則撕榜', failDeposit: '逾期押金沒收', failNone: '失敗罰則未定',
       take: '揭榜', deliver: '交付', claimed: '已交付', delivering: '送達', progress: '進度 {a}/{b}',
       dueLongLeft: '長期・剩 {n} 天', failLong: '逾期撕榜，破曉聲望 −1',
@@ -578,14 +802,36 @@ window.SHL_DATA = (function () {
     },
   };
 
-  // ---------- 營火／藥爐配方 ----------
+  // ---------- 方子 ----------
+  // 只剩烹食（只要營火，SPEC-CAMP 4.4）。藥方（圖譜）自 DEV-CRAFT 起改成條件式，搬到 js/craft_data.js 的 SKILLS.yao.recipes
+  // mat／n 只留給舊介面相容（單一材料的方子）；新程式一律讀 mats
   const RECIPES = [
-    { id: 'r_hp', out: 'pot_hp', g: '創', name: '金創藥水', eff: '命 +30', mat: 'herb_zx', n: 2, where: '營火／藥爐', fireOnly: false, h: 1 },
-    { id: 'r_ft', out: 'pot_ft', g: '神', name: '提神湯藥', eff: '疲 −25', mat: 'leaf_qx', n: 2, where: '營火／藥爐', fireOnly: false, h: 1 },
-    { id: 'r_ra', out: 'ration', g: '乾', name: '烤肉乾糧', eff: '食 +35', mat: 'meat', n: 1, where: '需營火', fireOnly: true, h: 1 },
-    { id: 'r_oil', out: 'poison_oil', g: '毒', name: '淬毒油', eff: '戰鬥塗刃', mat: 'vine_du', n: 2, where: '營火／藥爐', fireOnly: false, h: 1 },
-    { id: 'r_anti', out: 'antidote', g: '解', name: '解毒丸', eff: '解毒', mat: 'leech_gland', n: 1, where: '營火／藥爐', fireOnly: false, h: 1 },
+    { id: 'r_ra', kind: 'cook', out: 'ration', g: '乾', name: '烤肉乾糧', eff: '食 +35', mats: { meat: 1 }, mat: 'meat', n: 1, fireOnly: true, h: 1 },
   ];
+  // SPEC-CAMP 第 2–4 節數值（全部是規格初值，本包不調）
+  const CAMP = {
+    // 2.1 設施藥爐：這幾種建築（回春藥鋪、渡陰關藥攤＝apoth；破曉營傷兵帳＝medic），營業中可用、不收錢
+    STOVE_BLD: ['apoth', 'medic'],
+    // 2.2 投料格數與 2.4 試方：DEV-CRAFT 起由藥爐品級決定（js/craft_data.js 的 stations），試方改成藥性合成
+    // 3 撿柴：1 小時、疲累 +3；數量依地點 wood 欄（多＝林地 3–5、中＝一般野地 2–3、少＝礦坑沼地 0–1，均勻抽）
+    GATHER: { h: 1, fat: 3, yield: { 多: [3, 5], 中: [2, 3], 少: [0, 1] } },
+    // 4.1 生火：柴 ×2＋火折子 ×1、1 小時；野營 10 以上可鑽木取火（不耗火折子、多 0.5 小時）
+    LIGHT: { wood: 2, tinder: 1, h: 1, drillLv: 10, drillH: 0.5 },
+    // 4.2 每根柴燒多久（以放進去當下的天候算）、一堆火最多蓄 12 小時
+    // DEV-WX：新天況比照所分出的原天況（陰、大霧 2；大雨、大雪 1）；風另乘 D.WX.WIND.BURN
+    BURN: { clear: 2, fog: 2, rain: 1, snow: 1, overcast: 2, heavyfog: 2, downpour: 1, blizzard: 1 }, CAP_H: 12,
+    // 4.3 露宿：睡 8 小時；沒火疲累回復減半
+    SLEEP_H: 8, NOFIRE_REC: 0.5,
+    // 3 城鎮的客棧賣柴（1 兩 1 根；貨架店另見 BUILDINGS stock）
+    INN_WOOD: 1,
+  };
+  // SPEC-CAMP 的顯示字串（暫名，待 LOC）
+  const CAMP_STR = {
+    needStove: '煉藥要藥爐', needFire: '行腳藥爐要有燒著的營火才能用', stoveShut: '藥爐跟著店打烊了',
+    noStoveHint: '沒帶行腳藥爐就回城鎮用藥鋪、藥攤或傷兵帳的藥爐',
+    fireLeft: '營火・還能燒 {h} 小時', fireLow: '營火・快熄了', fireNone: '營火位',
+    shortWood: '火撐不到天亮（還差 {n} 根柴）', shortAgain: '再按一次照睡。',
+  };
 
   // ---------- 旅途事件（野徑） ----------
   const EVENTS = [
@@ -677,5 +923,6 @@ window.SHL_DATA = (function () {
   const SLOT_NAMES = { main: '主手', off: '副手', head: '頭盔', chest: '胸甲', gloves: '手套', boots: '靴子', amulet: '護身符', ring1: '左戒', ring2: '右戒', belt: '腰帶', bag: '背包', cart: '馬車' };
   const SLOT_GLYPH = { main: '刃', off: '盾', head: '冠', chest: '甲', gloves: '手', boots: '靴', amulet: '符', ring1: '戒', ring2: '戒', belt: '帶', bag: '囊', cart: '車' };
 
-  return { ITEMS, SKILLS, TECHS, BASES, AFFIXES, UNIQUES, LEGENDS, RARITY, ENEMIES, NODES, EDGES, REGION_LABELS, WILDS, DUNGEONS, PRICES, PLACES, BUILDINGS, ITEM_CLASS, NPCS, FACTIONS, EXPLORE, CODEX_CATS, BOUNTIES, QUEST_GEN, RUMOR, TIDE, SLEEP, TIME, WORLD, TEXT, RECIPES, EVENTS, ATTRS, PROFS, PROF_GROUPS, WTYPE_NAMES, ORIGINS, NAME_DEFAULT, NAME_TAKEN, NAME_POOL, SEASONS, YEAR_NAMES, EQ_SLOTS, SLOT_NAMES, SLOT_GLYPH };
+  return { ITEMS, SKILLS, TECHS, BASES, AFFIXES, UNIQUES, LEGENDS, RARITY, ENEMIES, NODES, EDGES, WILDS, DUNGEONS, PRICES, PLACES, BUILDINGS, ITEM_CLASS, NPCS, FACTIONS, EXPLORE, CODEX_CATS, BOUNTIES, QUEST_GEN, RUMOR, TIDE, SLEEP, TIME, WORLD, TEXT, RECIPES, CAMP, CAMP_STR, EVENTS, ATTRS, PROFS, PROF_GROUPS, WTYPE_NAMES, ORIGINS, NAME_DEFAULT, NAME_TAKEN, NAME_POOL, SEASONS, YEAR_NAMES, EQ_SLOTS, SLOT_NAMES, SLOT_GLYPH,
+    SURVIVAL_STAGES, CAL_EVENTS, TIME_STR, WX, WX_STR };
 })();

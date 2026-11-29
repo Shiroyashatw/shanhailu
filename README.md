@@ -14,29 +14,40 @@
 ## v0.3 內容
 | 系統 | 內容 |
 | --- | --- |
-| 世界 | 西山東麓・灰窯原：15 個地點（2 個要探查才會出現），另有大陸圖 |
+| 世界 | 西山東麓・灰窯原：15 個地點（2 個要探查才會出現）。世界地圖三層：大陸 Z0 › 區域 Z1（9 頁）› 地方 Z2（27 頁），358 個點位都看得到，其他區只能看、不能去 |
 | 城鎮 | 平面圖上直接點建築。6 個聚落、20 棟建築、26 個 NPC（老闆與路人） |
 | 探查 | 每個地點都能探查：見聞、藏物、新採集點、新地點、遭遇，共 41 樣 |
 | 見聞錄 | 25 條世界觀碎片，只能用撿的 |
-| 勢力 | 破曉軍團、天星商會、鴉衛的聲望與門檻好處 |
+| 身分 | 三階（外圍、正式、核心）、正式身分槽 1 個＋行會可兼任；窯幫（老礦工入會、礦料差事、探脈找新礦脈）；懸壺社第一層（供料差事、價錢好處） |
+| 勢力 | 破曉軍團、天星商會、鴉衛的聲望與門檻好處；勢力總覽 65 個（立場、據點、營生、關係），大陸圖畫 6 個領土型勢力的地盤與總壇印 |
 | 戰鬥 | 一條行動列（武器、招式、技能、防禦、道具）；12 個招式、5 個技能；流血、中毒、破甲、失衡、侵蝕、會心；逐步演出 |
 | 成長 | 7 素質、24 熟練度、6 出身。沒有等級 |
 | 其他 | 委託、傳聞、獸潮、未鑑定裝備、5 個配方、4 個地城、18 種敵人、拖拉道具、永久死亡 |
 
 ## 操作
 - 城鎮：點建築進去，點路人交談，點出口離開。
-- 地圖：點地點設定目的地；在任何地點都能按「探查」。
+- 地圖：點地點設定目的地；在任何地點都能按「探查」。左上麵包屑「大陸 › 區域 › 地方」切層，點圖上的區塊往下鑽，「返回上一層」「回行旅圖」往回。
 - 戰鬥：點行動列，或數字鍵 1–9；R 是棄物撤退。也可以直接點左欄人形上的武器出手、點盾防禦。演出中再按會立刻收尾。
 - 行囊：點擊＝使用／裝備／鑑定；拖拉＝搬移、穿脫、丟下、買賣。
 
 ## 檔案
 - `index.html`、`css/style.css`
 - `js/data.js`：資料表（物品、裝備、敵人、地點、建築、NPC、招式、探查、委託與傳聞模板…）
+- `js/world_data.js`：**產生檔，不要手改**。世界地圖 v1 的點位、分頁、道路河流、分類圖與遮罩（RLE），由 `tools/build_world_data.py` 從 `docs/art/world-map-v1/data/` 轉出（`python3 tools/build_world_data.py`，需要 Pillow）
+- `js/world.js`：65 個勢力（藍圖 v0.3 濃縮）與世界地圖查詢
 - `js/lore.js`：世界觀文本（見聞錄、NPC 台詞、探查與初訪文字）
 - `js/icons.js`、`js/icons_npc.js`、`js/icons_more.js`：像素圖示、頭像、敵人（載入時轉成 CSS class `.ic-<id>`）
-- `js/scenes.js`、`js/scenes_town.js`、`js/scenes_map.js`：像素場景、城鎮平面圖、地圖（`.sc-<id>`；並提供建築的點擊範圍）
+- `js/scenes.js`、`js/scenes_town.js`、`js/scenes_map.js`：像素場景、城鎮平面圖、荒野與地城背景（`.sc-<id>`；並提供建築的點擊範圍）
+- `js/scenes_world.js`：世界地圖 37 頁的地形（以美術分類圖為骨架、程式加細節），第一次看到某頁才畫並快取
+- `js/craft_data.js`：生活系統資料表（DEV-CRAFT；煉藥是第一份技能表：藥性、相剋、材料、藥引與形態、火候、藥爐品級、圖譜、詞綴）；載入時把新物品併進 SHL_DATA
+- `js/craft.js`：生活系統合成引擎（不認得「藥」，只吃技能表；加總相剋、主性副性、稀有度、詞綴、圖譜比對與悟出、方向提示、隱藏性、炸爐、圖鑑、合成面板）
+- `js/time.js`：時間骨幹的純函式（時段、曆法、天候 `weatherAt`、營業時段）與事件 `Time.on`／修正器 `Time.mod`（SPEC-TIME；切片結算 `passTime` 在 game.js）
 - `js/game.js`：規則（狀態、存檔、時間、成長、城鎮服務、探查、委託、傳聞、世界事件、戰鬥）
+- `js/law_data.js`、`js/law.js`、`css/law.css`：善惡、通緝、盤查與城門、逮捕判決、待決與前線（SPEC-02；統一入口 `SHL_LAW.act(行為id, ctx)`）
+- `js/route_data.js`、`js/route.js`、`css/route.css`：身分與階級框架（SPEC-ROUTE；三階、正式身分槽與行會槽、入會、差事、升階、退會、好處、延伸接口）；資料 `D.ROUTES`（窯幫、懸壺社第一層）
+- `js/route_kiln.js`：窯幫的專屬玩法「探脈」與礦脈壽命（SPEC-FAC 3.1b；只用 route.js 的公開接口）
 - `js/ui.js`：三欄渲染、戰鬥演出、拖拉、縮放
+- `js/ui_world.js`：世界地圖三層的介面（麵包屑、往下鑽、資訊卡）與勢力總覽
 - `tests/e2e.js`：Playwright 自動化互動驗證
 
 ## 繪圖
@@ -51,8 +62,17 @@ node .claude/skills/shanhai-pixel-art/scripts/sheet.js --out /tmp/s.png np_   # 
 ```
 node tests/e2e.js          # 只跑驗證
 node tests/e2e.js --shots  # 並另存 1280×720 截圖到 docs/evidence/shots-v03/
+node tests/e2e-worldmap.js --shots  # 世界地圖三層與勢力（截圖到 docs/evidence/shots-worldmap-1129/）
+node tests/e2e-devcraft.js # DEV-CRAFT 生活系統引擎＋煉藥（SPEC-CRAFT）；--shots 存到 docs/evidence/shots-devcraft-1129/
+node tools/craft_enum.js   # 列舉「材料 × 藥引 × 火候」組合，找過強與穩賺倒賣（SPEC-CRAFT K-1、K-5）
+node tests/e2e-devcamp.js  # DEV-CAMP 製藥與露營（SPEC-CAMP 第 6 節 13 條）；--shots 存到 docs/evidence/shots-devcamp-1129/
+node tests/e2e-devlaw.js --shots    # 善惡、通緝、判決（SPEC-02 第 15 節；截圖到 docs/evidence/shots-devlaw-1129/）
+node tests/e2e-devwx.js    # DEV-WX 天候加深（SPEC-WX 第 1–7 節）；--shots 存到 docs/evidence/shots-devwx-1129/
+node tools/wx_stats.js 300 2  # 多種子兩年的天況、風級、連日天象次數統計（不開瀏覽器）
+node tests/e2e-devroute.js --shots  # 身分框架＋窯幫（SPEC-ROUTE 第 7 節、SPEC-FAC 3.1／3.1b；截圖到 docs/evidence/shots-devroute-1129/）
+node tools/sim_route.js             # 行會節奏模擬：入會到核心的天數、差事對委託板的每小時銀兩（R-1、R-2、F-1）
 ```
 需要 Node 與 `playwright`（Chromium）。
 
 ## 還沒做
-數值只做到「能玩」，沒有調過平衡。同伴、偷竊與通緝、老化、第二個區域、馬車、檢查點模式都還沒做，見 GDD v0.3 第十一節。
+數值只做到「能玩」，沒有調過平衡。同伴、偷竊（善惡與通緝已做，偷竊玩法未做）、老化、第二個區域、馬車、檢查點模式都還沒做，見 GDD v0.3 第十一節。

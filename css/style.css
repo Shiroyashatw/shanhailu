@@ -759,3 +759,253 @@ h4 { margin-top: 0; }
 .walker { position: absolute; left: 0; top: 0; width: 32px; height: 32px; pointer-events: none; will-change: transform; }
 .walker .px { filter: drop-shadow(0 2px 1px rgba(0, 0, 0, .7)); }
 .walker.anon .px { opacity: .92; }
+
+/* ===== DEV-TIME（SPEC-TIME 10.2）：右欄時間、寒意條、打烊 ===== */
+.silver { left: auto; right: 8px; top: 8px; }
+.pill.clock { justify-content: flex-start; padding: 0 5px; color: var(--ink-2); }
+.pill.clock .ckd, .pill.clock .ckm { font-size: 11px; white-space: pre; }
+.pill.clock .ckd { font-size: 10px; letter-spacing: -0.2px; }
+.pill.clock .ckm { margin-left: 3px; }
+.pill.clock .ckw { padding-left: 3px; }
+.pill.clock .ckp { font-size: 12px; font-weight: 700; color: var(--gold); }
+.pill.clock .ckw { margin-left: auto; font-size: 11px; color: var(--ink-3); }
+.pill.clock .ckw.wx-snow, .pill.clock .ckw.wx-fog { color: #a9c4dc; }
+.pill.clock .ckw.wx-rain { color: #8fa9c8; }
+.v-cold .bar > i { background: #8fb8d8; }
+.stc.wc-yellow { color: #d8b84a; }
+.stc.wc-orange { color: #d98a3a; }
+.stc.wc-red { color: var(--red); }
+.stc.blink { animation: stblink 1s steps(2, start) infinite; }
+@keyframes stblink { to { visibility: hidden; } }
+.bld em.shut { color: var(--red); }
+.btitle .bshut { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; margin-top: 6px; border: 1px solid var(--red); color: var(--red); font-weight: 700; }
+.tpanel.shut .ibox, .tpanel.shut .shelf, .tpanel.shut .trade, .tpanel.shut .qgrid, .tpanel.shut .dcard, .tpanel.shut .rcard { opacity: .45; pointer-events: none; }
+/* DEV-10 世界地圖三層（大陸 Z0 › 區域 Z1 › 地方 Z2；js/ui_world.js）與勢力總覽 */
+.wmap { background-color: #070605; }
+.wsvg { pointer-events: none; z-index: 2; }
+.wcrumb { position: absolute; left: 8px; top: 6px; height: 26px; display: flex; align-items: center; gap: 4px; padding: 0 8px; border: 1px solid var(--line); background: rgba(16, 15, 12, .92); z-index: 6; font-family: var(--serif); font-size: 12px; white-space: nowrap; }
+.wcrumb .btn { height: 20px; padding: 0 6px; font-size: 12px; font-family: var(--serif); border-color: var(--line); color: var(--ink-2); background: transparent; }
+.wcrumb .btn:hover { color: var(--gold); border-color: var(--gold); }
+.wcrumb b { color: var(--gold); padding: 0 2px; }
+.wcrumb .wsep { color: var(--ink-3); }
+.wtools { position: absolute; right: 8px; top: 6px; display: flex; gap: 6px; z-index: 6; }
+.mapsw2 { height: 26px; background: rgba(16, 15, 12, .92); border-color: var(--line); color: var(--ink-2); }
+.mapsw2.gold { border-color: var(--gold); color: var(--gold); }
+.wfr { position: absolute; z-index: 1; cursor: zoom-in; box-sizing: border-box; border: 1px dashed transparent; }
+.wfr:hover { border-color: rgba(201, 162, 74, .7); background: rgba(201, 162, 74, .05); }
+.wfr span { display: none; position: absolute; left: 4px; top: 4px; height: 18px; padding: 0 6px; background: rgba(16, 15, 12, .9); border: 1px solid var(--gold-d); color: var(--gold); font-size: 11px; align-items: center; white-space: nowrap; }
+.wfr:hover span { display: flex; }
+.wfr.far { cursor: not-allowed; }
+.wfr.far:hover { border-color: rgba(181, 56, 44, .6); background: transparent; }
+.wfr.far span { color: var(--red); border-color: var(--red-d); }
+.mnode.sm { width: 26px; height: 26px; }
+.mnode.sm.cur, .mnode.sm.dest, .mnode.sm.rum, .mnode.sm.tide { width: 26px; height: 26px; }
+.wpt { position: absolute; z-index: 2; cursor: pointer; box-sizing: border-box; border: 1px solid transparent; }
+.wpt:hover { border-color: var(--ink-2); }
+.wpt.sel { border: 1px solid var(--gold); box-shadow: 0 0 6px rgba(201, 162, 74, .5); }
+.wlbl { position: absolute; z-index: 2; height: 14px; line-height: 14px; font-size: 11px; color: var(--ink); white-space: nowrap; cursor: pointer; text-shadow: 0 0 2px #000, 1px 1px 0 #000, -1px 0 1px #000; }
+.wlbl.nb { color: #8d8572; }
+.wlbl:hover { color: var(--gold); }
+.wcard { position: absolute; right: 8px; bottom: 8px; width: 256px; z-index: 7; border: 1px solid var(--gold); background: rgba(16, 15, 12, .96); padding: 8px 10px; box-shadow: 0 4px 12px rgba(0, 0, 0, .7); }
+.wcard > b { display: block; font-family: var(--serif); font-size: 15px; color: var(--gold); margin-bottom: 2px; padding-right: 26px; }
+.wcard .wclose { position: absolute; right: 6px; top: 6px; height: 22px; padding: 0 6px; }
+.wcard .wct, .wcard .wcf { font-size: 11px; color: var(--ink-2); line-height: 16px; white-space: normal; }
+.wcard .wch { font-size: 12px; color: var(--ink); line-height: 17px; margin: 4px 0; }
+.wcard .wcs { font-size: 11px; color: var(--red); line-height: 16px; }
+.wcard .wgo { margin-top: 6px; height: 24px; font-size: 11px; }
+.flink { color: var(--gold); cursor: pointer; border-bottom: 1px dotted var(--gold-d); }
+.flink:hover { color: #f0d48a; }
+.wseal { position: absolute; width: 22px; height: 22px; z-index: 2; cursor: pointer; }
+.wseal:hover { outline: 1px solid var(--gold); }
+.chere-dot { position: absolute; width: 6px; height: 6px; background: var(--gold); box-shadow: 0 0 6px rgba(201, 162, 74, .9); z-index: 3; pointer-events: none; }
+.wmap .cchip { z-index: 3; }
+.wmap .cchip[data-a] { cursor: zoom-in; }
+.wmap .cchip[data-a]:hover { border-color: var(--gold); color: var(--gold); }
+.wmap .chere { z-index: 4; }
+.wlegend { position: absolute; left: 8px; bottom: 32px; z-index: 5; display: flex; gap: 8px; align-items: center; height: 20px; padding: 0 8px; background: rgba(11, 10, 8, .85); border: 1px solid var(--line-soft); font-size: 11px; color: var(--ink-2); white-space: nowrap; }
+.wlegend b { color: var(--ink); font-weight: 700; }
+.wlegend span { display: flex; align-items: center; gap: 3px; cursor: pointer; }
+.wlegend span:hover { color: var(--gold); }
+.wlegend i { display: inline-block; width: 12px; height: 0; border-top: 2px dashed; }
+.wlegend .sealk { cursor: default; }
+.wlegend i.dia { width: 7px; height: 7px; border: 1px solid #0d0c0a; background: #c9a24a; transform: rotate(45deg); }
+.flist h3 { margin: 10px 0 4px; font-family: var(--serif); font-size: 14px; color: var(--gold); }
+.frow { display: flex; align-items: center; gap: 8px; height: 26px; padding: 0 8px; border: 1px solid var(--line-soft); background: var(--cell); margin-bottom: 3px; cursor: pointer; white-space: nowrap; overflow: hidden; }
+.frow:hover { border-color: var(--ink-3); }
+.frow.open { border-color: var(--gold); background: #2a2416; }
+.frow b { font-size: 13px; flex: none; }
+.frow b em { font-style: normal; font-weight: 400; font-size: 11px; color: var(--ink-2); }
+.frow .fds { font-size: 11px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; }
+.frow .frep { flex: none; font-size: 11px; color: var(--gold); }
+.fst { flex: none; width: 30px; height: 16px; font-size: 10px; display: flex; align-items: center; justify-content: center; border: 1px solid; }
+.fst.st0 { color: #8fc7a6; border-color: #3f6d57; }
+.fst.st1 { color: #a9c39a; border-color: #4f6a3f; }
+.fst.st2 { color: var(--ink-2); border-color: var(--line); }
+.fst.st3 { color: #d99a6a; border-color: #6e4a2a; }
+.fst.st4 { color: #e07066; border-color: var(--red-d); }
+.fsw { flex: none; width: 14px; height: 0; border-top: 2px dashed; }
+.fdet { border: 1px solid var(--gold-d); border-top: none; background: #15130f; padding: 6px 10px 8px; margin: -3px 0 6px; font-size: 12px; line-height: 18px; }
+.fdet > div { display: flex; gap: 8px; }
+.fdet .k { flex: none; width: 64px; color: var(--ink-3); }
+.fdet .v { color: var(--ink); white-space: normal; }
+.wcard.left { right: auto; left: 8px; }
+
+/* ---------- DEV-CAMP 製藥與露營（SPEC-CAMP 第 5 節） ---------- */
+/* 荒野行動列 7 鈕：圖示縮成 24、說明分兩行（每行不超過約 5 個字） */
+.gbtns.g7 .gbtn { padding: 0 5px; gap: 5px; }
+.gbtns.g7 .gbtn .ic { width: 30px; height: 30px; }
+.gbtns.g7 .gbtn b { line-height: 16px; }
+.gbtns.g7 .gbtn span span { line-height: 13px; }
+.gbtn em { font-style: normal; }
+.gbtn.warn { border-color: var(--red); }
+/* 藥爐面板：寬 784、高 118 */
+.furn { position: absolute; width: 784px; height: 118px; border: 1px solid var(--line-soft); background: #15130f; }
+.furn .cell { font-size: 12px; }
+.furn .cell.empty { color: #4a4338; }
+.furn .cell.fused .px { opacity: .35; }
+.furn .farr { position: absolute; font-weight: 700; color: var(--ink-3); }
+.furn .fout.q { color: var(--gold); font-size: 18px; border-style: dashed; border-color: var(--gold); }
+.furn .btn { position: absolute; padding: 0; }
+.furn .fline { position: absolute; left: 8px; top: 64px; width: 326px; font-size: 11px; white-space: nowrap; overflow: hidden; color: var(--ink-2); }
+.furn .fline.jade { color: var(--jade); }
+.furn .fline.gold { color: var(--gold); }
+.furn .fherbs { position: absolute; left: 8px; top: 82px; width: 326px; height: 30px; }
+.furn .frec { position: absolute; border: 1px solid var(--line); background: var(--cell); display: flex; align-items: center; gap: 4px; padding: 0 5px; cursor: pointer; white-space: nowrap; overflow: hidden; font-size: 11px; }
+.furn .frec:hover { border-color: var(--gold); background: var(--cell-2); }
+.furn .frec.on { border-color: var(--jade); }
+.furn .frec.dim { border-style: dashed; border-color: var(--line-soft); color: var(--ink-3); }
+.furn .frec b { font-size: 11px; flex: none; }
+.furn .frec span { color: var(--ink-2); font-size: 10px; }
+.furn .frec.dim span { color: var(--red); }
+.recipes .furn { border: 0; background: transparent; }
+.nostove { position: absolute; left: 8px; top: 30px; width: 600px; }
+.nostove b { display: block; font-size: 14px; color: var(--gold); }
+.nostove span { display: block; font-size: 12px; color: var(--ink-2); margin-top: 4px; }
+/* ---- DEV-10b 世界地圖精修：地名底板、四種狀態、區塊標題、圖例、滑過出名字 ---- */
+/* 地名一律放在底板上（半深色底＋細框），任何地形上都讀得清 */
+.wmap .wlbl { height: 15px; line-height: 13px; padding: 0 4px; font-size: 11px; color: var(--ink); background: rgba(12, 11, 9, .82); border: 1px solid rgba(143, 134, 114, .45); text-shadow: none; box-sizing: border-box; }
+.wmap .wlbl.nb { color: #9a917c; background: rgba(12, 11, 9, .66); border-color: rgba(110, 102, 86, .35); }
+.wmap .wlbl:hover { color: var(--gold); border-color: var(--gold-d); }
+/* 可前往的地點：亮框、深底；此地：金框發光；目的地：骨白框＋右上朱紅小旗；尚未開放：底圖上的小圖示、沒有框 */
+.wmap .mnode { border: 1px solid #a0967f; background: rgba(20, 18, 15, .94); box-shadow: 0 2px 0 rgba(0, 0, 0, .55); }
+.wmap .mnode:hover { border-color: var(--gold); }
+.wmap .mnode.cur { border: 2px solid var(--gold); box-shadow: 0 0 0 2px rgba(10, 9, 7, .8), 0 0 12px rgba(201, 162, 74, .6); }
+.wmap .mnode.dest { border: 2px solid #f3ecdb; background: #3a3327; box-shadow: 0 0 0 2px rgba(10, 9, 7, .8); }
+.wmap .mnode.dest::after { content: ''; position: absolute; right: -7px; top: -9px; width: 0; height: 0; border-left: 9px solid #c8463a; border-top: 5px solid transparent; border-bottom: 5px solid transparent; filter: drop-shadow(1px 1px 0 #0b0a08); }
+.wmap .mnode.dest::before { content: ''; position: absolute; right: -8px; top: -10px; width: 2px; height: 16px; background: #d8cfbd; }
+.wmap .mlabel { height: 18px; background: rgba(12, 11, 9, .9); border: 1px solid #6e6656; color: #efe6d2; font-weight: 700; }
+.wmap .mlabel.curl { border-color: var(--gold); color: var(--gold); }
+.wmap .here.destl { background: #efe6d2; color: #171512; }
+/* 區塊標題：大一號、較淡，像印在圖上的地名 */
+.wtitle { position: absolute; z-index: 1; height: 24px; line-height: 24px; text-align: center; font-family: var(--serif); font-size: 19px; letter-spacing: 5px; color: rgba(232, 222, 200, .42); text-shadow: 0 0 3px #000, 1px 1px 0 #000, -1px -1px 0 rgba(0, 0, 0, .6); pointer-events: none; white-space: nowrap; }
+/* 全圖上的「尚未開放」點：小而淡；滑過才出名字 */
+.wpt.dim:hover { border-color: rgba(160, 150, 127, .6); }
+.wpt .wtip { visibility: hidden; position: absolute; left: calc(100% + 4px); top: 50%; margin-top: -8px; height: 15px; line-height: 13px; padding: 0 4px; font-size: 11px; color: var(--ink); background: rgba(12, 11, 9, .92); border: 1px solid var(--gold-d); white-space: nowrap; pointer-events: none; box-sizing: border-box; z-index: 6; }
+.wpt .wtip.l { left: auto; right: calc(100% + 4px); }
+.wpt:hover .wtip { visibility: visible; }
+.wpt:hover { z-index: 6; }
+/* 全圖上的地方頁框：滑過才看到範圍與名字 */
+.wfr.mid:hover { background: rgba(201, 162, 74, .04); }
+/* 圖例（左下，可收合） */
+.wleg { position: absolute; left: 8px; bottom: 8px; z-index: 5; padding: 4px 8px 5px; background: rgba(11, 10, 8, .9); border: 1px solid var(--line); font-size: 11px; color: var(--ink-2); white-space: nowrap; }
+.wleg .wlegh { display: flex; align-items: center; gap: 6px; height: 16px; cursor: pointer; color: var(--ink); }
+.wleg .wlegh:hover, .wleg.wleg-c:hover { color: var(--gold); }
+.wleg .wlegt { font-size: 10px; color: var(--ink-3); }
+.wleg.r { left: auto; right: 8px; }
+.wmap .wlbl { text-align: center; overflow: hidden; }
+.wleg.wleg-c { display: flex; align-items: center; gap: 6px; height: 20px; padding: 0 8px; cursor: pointer; color: var(--ink); }
+.wleg .wlegs { display: flex; align-items: center; gap: 9px; height: 18px; }
+.wleg .wlegs span { display: flex; align-items: center; gap: 4px; }
+.wleg img { image-rendering: pixelated; height: auto; max-height: 16px; }
+.wleg i.lk { display: inline-block; width: 10px; height: 10px; box-sizing: border-box; }
+.wleg i.lk.go { border: 1px solid #a0967f; background: #14120f; }
+.wleg i.lk.cur { border: 2px solid var(--gold); background: #14120f; }
+.wleg i.lk.dest { border: 2px solid #f3ecdb; background: #3a3327; }
+.wleg i.lk.off { width: 6px; height: 6px; background: #736d64; outline: 1px solid #0d0c0a; }
+.wleg i.ln { display: inline-block; width: 16px; height: 0; }
+.wleg i.ln.road { border-top: 2px solid #a59c88; box-shadow: 0 1px 0 #0d0c0a; }
+.wleg i.ln.post { border-top: 1px dotted #8f8672; }
+.wleg i.ln.trail { border-top: 2px dashed #a8946c; }
+.wleg i.ln.terr { border-top: 2px dashed #d8cfbd; }
+
+/* ===== DEV-WX（SPEC-WX 第 4 節）：右欄的風牌與天象牌、時間列天況小圖、野外看天色與天候警示 ===== */
+.pill.clock .ckw.wx-overcast { color: #b9b3a6; }
+.pill.clock .ckw.wx-downpour { color: #7f9fd0; font-weight: 700; }
+.pill.clock .ckw.wx-heavyfog { color: #c4d4e4; font-weight: 700; }
+.pill.clock .ckw.wx-blizzard { color: #d8e8f8; font-weight: 700; }
+/* 兩個字的天況（大雨、大霧、大雪）：時間列收緊一點，第 100 日以後的黑夜也放得下 */
+.pill.clock.w2 .ckm { margin-left: 1px; }
+.pill.clock.w2 .ckd { letter-spacing: -0.6px; }
+.pill.clock.w2 .ckw { font-size: 10px; padding-left: 0; letter-spacing: -0.5px; }
+.wndc { display: inline-flex; align-items: center; gap: 2px; height: 20px; padding: 0 4px 0 2px; border: 1px solid var(--line); background: #100f0c; font-size: 11px; color: var(--ink-2); white-space: nowrap; flex: none; }
+.wndc b { font-weight: 700; }
+.wndc small { font-size: 10px; color: var(--ink-3); }
+.wndc.lv2 b { color: #d8b84a; }
+.wndc.lv3 b { color: #d98a3a; }
+.wndc.tight { padding: 0 1px; }
+.stc.wxev { color: #8fb8d8; }
+.stc.wxev.ev-typhoon, .stc.wxev.ev-redmist { color: var(--red); }
+.btn.skyb { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; z-index: 3; }
+.wxwarn { position: absolute; left: 180px; top: 40px; height: 22px; padding: 0 10px; border: 1px solid var(--red); background: rgba(16, 15, 12, .92); color: var(--red); font-size: 12px; font-weight: 700; display: flex; align-items: center; white-space: nowrap; z-index: 3; }
+.cwarn.wxw { color: #d8b84a; border-color: #d8b84a; }
+
+/* ===== DEV-CRAFT 合成面板（藥爐浮層；js/craft.js panel()）＋藥典 ===== */
+.overlay h2 .h2sub { margin-left: 10px; font-family: inherit; font-size: 12px; font-weight: 400; color: var(--ink-3); }
+.cwrap { position: relative; width: 676px; height: 560px; }
+.cpan { position: absolute; left: 0; top: 0; width: 676px; height: 560px; }
+.cpan .cttl { position: absolute; font-size: 11px; color: var(--ink-3); white-space: nowrap; }
+.cpan .cell { position: absolute; font-size: 12px; }
+.cpan .cell.empty { color: #4a4338; }
+.cpan .cell.fused .px { opacity: .35; }
+.cpan .cell.clead { border-color: var(--jade); }
+.cpan .cell.clead.empty { border-color: var(--line-soft); }
+.cpan .cell .cw { font-family: var(--serif); font-size: 18px; color: #8fb0bc; }
+.cpan .carr { position: absolute; font-weight: 700; color: var(--ink-3); }
+.cpan .fout.q { color: var(--gold); font-size: 18px; border-style: dashed; border-color: var(--gold); }
+.cpan .btn { position: absolute; padding: 0; }
+.cpan .cchip { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 11px; font-size: 12px; }
+.cpan .cchip span { font-size: 10px; color: var(--ink-3); }
+.cpan .cchip.on { border-color: var(--jade); background: #1a2a22; color: var(--jade); font-weight: 700; }
+.cpan .cchip.off { border-style: dashed; color: var(--ink-3); }
+.cpan .cprev { position: absolute; border: 1px solid var(--line-soft); background: #15130f; padding: 6px 10px; box-sizing: border-box; font-size: 12px; line-height: 19px; color: var(--ink-2); }
+.cpan .cprev > div { white-space: nowrap; overflow: hidden; }
+.cpan .cprev .fline { color: var(--ink-2); }
+.cpan .cprev .fline.jade { color: var(--jade); }
+.cpan .cprev .fline.gold { color: var(--gold); }
+.cpan .cprev .sub { font-size: 11px; }
+.cpan .ctaste { font-size: 10px; line-height: 14px; }
+.cpan .frec { position: absolute; border: 1px solid var(--line); background: var(--cell); display: block; padding: 2px 6px; cursor: pointer; white-space: nowrap; overflow: hidden; font-size: 11px; line-height: 15px; box-sizing: border-box; }
+.cpan .frec:hover { border-color: var(--gold); background: var(--cell-2); }
+.cpan .frec.on { border-color: var(--jade); }
+.cpan .frec.dim { border-style: dashed; border-color: var(--line-soft); color: var(--ink-3); }
+.cpan .frec b { display: block; font-size: 11px; }
+.cpan .frec span { display: inline-block; max-width: 206px; overflow: hidden; color: var(--ink-2); font-size: 10px; vertical-align: top; }
+.cpan .frec em { display: none; }
+.cpan .frec.dim span { color: var(--red); }
+.rg { font-style: normal; font-size: 10px; font-weight: 400; margin-left: 6px; padding: 0 3px; border: 1px solid var(--line); color: var(--ink-3); }
+.rg-liang { border-color: var(--r-blue); color: var(--r-blue); }
+.rg-mi { border-color: var(--r-rare); color: var(--r-rare); }
+.rg-gu { border-color: var(--r-legend); color: var(--r-legend); }
+.rg-learn { border-color: var(--jade); color: var(--jade); }
+.dexg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; margin-bottom: 8px; }
+.dexm, .dexr { display: flex; align-items: center; gap: 6px; font-size: 12px; min-height: 24px; border-bottom: 1px solid #221f1a; }
+.dexm b, .dexr b { font-weight: 700; white-space: nowrap; }
+.dexm span, .dexr span { color: var(--ink-2); font-size: 11px; }
+.dexr { display: block; padding: 2px 0; }
+.dexr span { display: block; }
+.dexr.unk b { color: var(--ink-3); }
+.g-blue { color: var(--r-blue); } .g-rare { color: var(--r-rare); } .g-legend { color: var(--r-legend); }
+#tip .tip-aff.jade { color: var(--jade); } #tip .tip-aff.red { color: var(--red); } #tip .tip-aff.gold { color: var(--gold); } #tip .tip-aff.sub { color: var(--ink-3); }
+/* ---- DEV-10c 世界地圖精修第二輪：緊湊圖例、區塊標題在亮底上也讀得清、可前往圖示加強對比 ---- */
+.wleg { padding: 3px 6px 4px; }
+.wleg .wlegs { gap: 8px; height: 17px; }
+.wleg .wlegh b { margin-right: -2px; }
+.wleg .wlegh .wlegt { margin-right: 2px; }
+.wleg .wlegg { display: grid; grid-template-columns: repeat(4, 60px); row-gap: 1px; margin: 1px 0 2px; }
+.wleg .wlegg span { display: flex; align-items: center; gap: 3px; height: 18px; }
+.wleg .wlegg i.wli { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 18px; flex: none; }
+.wleg .wlegg img { max-height: none; }
+.wleg.wleg-c { height: 22px; padding: 0 9px; }
+.wtitle { color: rgba(236, 228, 210, .58); text-shadow: 1px 0 0 #0b0a08, -1px 0 0 #0b0a08, 0 1px 0 #0b0a08, 0 -1px 0 #0b0a08, 1px 1px 0 #0b0a08, -1px -1px 0 #0b0a08, 1px -1px 0 #0b0a08, -1px 1px 0 #0b0a08, 0 0 6px rgba(0, 0, 0, .8); }
+.wmap .mnode { border: 1px solid #d2c6a8; background: rgba(16, 14, 11, .95); box-shadow: 0 0 0 1px #0b0a08, 0 2px 0 1px rgba(0, 0, 0, .6); }
+.wmap .mnode.cur { box-shadow: 0 0 0 2px rgba(10, 9, 7, .85), 0 0 12px rgba(201, 162, 74, .65); }

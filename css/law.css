@@ -1,0 +1,28 @@
+/* DEV-LAW（SPEC-02）：善惡與通緝的最簡呈現，沿用既有面板樣式（.panel、.evopt、.overlay、.rep）。 */
+/* 左欄：人形區右下角（馬車槽右邊、靴子槽下方）的兩行小牌：善惡段／通緝檔 */
+.lawstrip { position: absolute; left: 166px; top: 167px; width: 70px; height: 30px; border: 1px solid var(--line-soft); background: var(--cell); display: flex; flex-direction: column; justify-content: center; padding: 0 4px; font-size: 11px; line-height: 13px; white-space: nowrap; overflow: hidden; cursor: pointer; z-index: 2; }
+.lawstrip:hover { border-color: var(--gold); }
+.lawstrip .lk { color: var(--ink); font-weight: 700; }
+.lawstrip .lk.bad { color: var(--red); }
+.lawstrip .lk.good { color: var(--jade); }
+.lawstrip .lw { color: var(--ink-3); }
+.lawstrip .lw.warm { color: var(--gold); }
+.lawstrip .lw.hot { color: var(--red); font-weight: 700; }
+/* 建築標頭的小鈕 */
+.btitle .lawbtn { display: block; height: 22px; margin-top: 6px; padding: 0 8px; font-size: 12px; }
+/* 「善惡與通緝」總覽 */
+.lawpanel { height: 560px; overflow-y: auto; }
+.lawpanel h3 { margin: 12px 0 4px; font-size: 13px; color: var(--gold); }
+.lawrow { display: flex; align-items: baseline; gap: 10px; margin: 6px 0; font-size: 13px; }
+.lawrow .ll { width: 48px; color: var(--ink-3); }
+.lawrow b { font-size: 15px; }
+.lawpanel .poster { margin: 2px 0 2px 58px; padding: 4px 8px; border: 1px solid var(--red-d); color: var(--ink); font-size: 12px; line-height: 18px; }
+.lawpanel .lawlog { margin: 2px 0; font-size: 12px; line-height: 18px; }
+.lawacts { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+.lawacts .evopt { height: 38px; margin-top: 6px; font-size: 13px; }
+.evopt[disabled], .evopt.dis { border-style: dashed; color: var(--ink-3); cursor: not-allowed; background: transparent; }
+/* 判決書、待決、前線 */
+.lawscene { left: 98px; top: 40px; width: 600px; }
+.lawscene .pl.red { color: var(--red); }
+.lawbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; margin-top: 6px; }
+.lawbtns .evopt.gold { border-color: var(--gold); color: var(--gold); }

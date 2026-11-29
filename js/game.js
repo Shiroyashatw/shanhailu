@@ -3,6 +3,7 @@
 
 window.SHL = (function () {
   const D = window.SHL_DATA;
+  const CR = window.SHL_CRAFT, CD = window.SHL_CRAFT_DATA; // DEV-CRAFT：生活系統引擎與資料表（js/craft.js、js/craft_data.js）
   const SAVE_KEY = 'shanhailu.save';
   const SCHEMA = 3;
   const DAY_START = 8 * 60; // 第 1 日 08:00
@@ -10,6 +11,11 @@ window.SHL = (function () {
 
   let S = null; // 目前狀態
   let listeners = [];
+  // DEV-LAW（SPEC-02）：善惡、通緝、判決的規則在 js/law.js，載入時呼叫 _attachLaw 掛進來；沒載入時一切照舊
+  let LAW = null;
+  function perkOk(f, th) { return repOk(f, th) && (!LAW || LAW.accessOpen(f)); } // 3.6 perkActive：聲望門檻＋善惡段
+  // DEV-ROUTE（SPEC-ROUTE）：身分與行會的規則在 js/route.js，載入時呼叫 _attachRoute 掛進來；沒入會時一切照舊
+  let ROUTE = null;
 
   // ================= 亂數（可指定種子，方便自動化驗證） =================
   function rnd() {
@@ -56,31 +62,55 @@ window.SHL = (function () {
     return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
   }
   function fmtTime(t) { return '第 ' + (Math.floor(t / 1440) + 1) + ' 日 ' + fmtClock(t); }
-  function dayOf(t) { return Math.floor(t / 1440) + 1; }
-  function hourOf(t) { return Math.floor((t % 1440) / 60); }
-  function isNight(t) { const h = hourOf(t); return h >= 20 || h < 5; }
-  // SPEC-TIME 2.2：四時段（半開區間）；夜暗度 w 見 D.TIME.DARK（7.1）
-  function phaseOf(t) { const m = ((t % 1440) + 1440) % 1440; return m >= 300 && m < 480 ? 'dawn' : m >= 480 && m < 1020 ? 'day' : m >= 1020 && m < 1200 ? 'dusk' : 'night'; }
-  // 天候：DEV-TIME 尚未落地（weatherAt 不在程式裡），目前一律晴。
-  // TODO(DEV-TIME)：weatherNow() 必須改為呼叫 weatherAt(t)；不要在別處另寫一套天氣邏輯（數值裁定：本輪維持晴）。
-  function weatherNow(/* t */) { return 'clear'; }
+  // SPEC-TIME 2.2／2.3：曆法與時段一律呼叫 js/time.js（SHL_TIME），不在這裡另算鐘點
+  const TM = window.SHL_TIME;
+  const dayOf = TM.dayOf, phaseOf = TM.phaseOf, minOfDay = TM.minOfDay, dayOfSeason = TM.dayOfSeason, dayOfYear = TM.dayOfYear;
+  // 相容：isNight ≡ phaseOf(t) === 'night'（即 h ≥ 20 || h < 5，行為與舊判定相同）
+  function isNight(t) { return phaseOf(t) === 'night'; }
+  // SPEC-TIME 3.2：天候是純函式，只看 S.seed 與時刻，不吃 S.rng、不存檔。
+  // DEV-WX：天況、風、連日天象一律呼叫 js/time.js 的接口（目前存檔種子由這裡註冊）；人在哪裡就看哪裡的「當地」天況
+  // （SPEC-WX 7.5 地點的 wxOverride）。測試要固定天候用 _debug.forceWeather／forceWind／forceWxEvent／calmWx（只在 time.js、不存檔）。
+  TM.setSeedSource(() => (S ? S.seed : 0));
+  function weatherAt(t) { if (t === undefined) t = S.t; return TM.weatherHere(t, S ? S.loc : null); }
+  function windAt(t) { return TM.windAt(t === undefined ? S.t : t); }
+  function wxEvent(t) { return TM.wxEventAt(t === undefined ? S.t : t); }
+  // wxSince 也照測試強制走（強制「沒有天象」時回 Infinity；強制某天象的過後第 n 天時回 n）
+  function wxSince(kind, t) {
+    if (t === undefined) t = S.t;
+    const f = TM._forced(); if ('ev' in f) return f.ev && f.ev.kind === kind && f.ev.phase === 'after' ? f.ev.day || 1 : Infinity;
+    return TM.wxSince(kind, t);
+  }
+  function fmtPhase(t) { return D.TIME_STR.phase[phaseOf(t)]; }
+  // 右欄時間：元年春・第 12 日・白天 14:30（時段名為主、鐘點為次級）
+  function fmtStamp(t) { return D.TIME_STR.stamp.replace('{date}', fmtDate(t)).replace('{day}', dayOf(t)).replace('{phase}', fmtPhase(t)).replace('{clock}', fmtClock(t)); }
   // SPEC-TIME 7.1b briefDanger 用的當下倍率 (1 + w_now) × wxRisk(當下)
-  function dangerMult(t, wx) { return (1 + D.TIME.DARK[phaseOf(t)]) * D.TIME.WX_RISK[wx || weatherNow(t)]; }
+  function dangerMult(t, wx) { return (1 + D.TIME.DARK[phaseOf(t)]) * D.TIME.WX_RISK[wx || weatherAt(t)]; }
   // SPEC-TIME 7.1 行走倍率 (1 + mean(w)) × wxRisk：取行走期間 [t0, t0+mins)，mean(w) 按每段分鐘數加權，
   // wxRisk 取期間最大值。時段邊界都在整點，逐整點切片即可（每片落在單一時段內）。
-  function walkMult(t0, mins) {
+  function darkStats(t0, mins) {
     let t = t0, sumW = 0, wx = 0;
     while (t < t0 + mins) {
       const next = Math.min(t0 + mins, Math.floor(t / 60) * 60 + 60);
       sumW += D.TIME.DARK[phaseOf(t)] * (next - t);
-      wx = Math.max(wx, D.TIME.WX_RISK[weatherNow(t)]);
+      wx = Math.max(wx, D.TIME.WX_RISK[weatherAt(t)]);
       t = next;
     }
-    return (1 + sumW / mins) * wx;
+    return { mean: mins > 0 ? sumW / mins : 0, wx: wx || 1 };
+  }
+  function walkMult(t0, mins) { const d = darkStats(t0, mins); return (1 + d.mean) * d.wx; }
+  // SPEC-TIME 7.1／AC 24 露宿遇險：0.12 + (0.25 − 0.12) × mean(w)（睡眠 8 小時按切片時長加權）；
+  // 再乘 低險地 ×0.6、野營詞綴 ×0.6、獸潮 ×1.5、wxRisk（睡眠期間最大值）、Time.mod('riskMul')，0.85 封頂只做一次。
+  // opts.bare：只回公式本體（AC 24 測點不加任何乘項）。取代舊式「起點或終點是黑夜就算 0.25」。
+  function campRisk(t, opts) {
+    const o = opts || {}, C = D.TIME.CAMP_RISK, d = darkStats(t, 8 * 60);
+    const base = C.lo + (C.hi - C.lo) * d.mean;
+    if (o.bare) return base;
+    const W = D.WILDS[S.loc] || {};
+    const r = base * (W.risk === '低' ? 0.6 : 1) * (perk('ying', 25) ? 0.6 : 1) * (tideOn() ? 1.5 : 1) * d.wx * TM.modMul('riskMul', { t, loc: S.loc, exposure: 'camp', kind: 'camp' });
+    return Math.min(D.WORLD.RISK_CAP, r);
   }
   // 曆法：一季 30 天、一年 120 天；開局元年春第 1 日、20 歲
-  function seasonOf(t) { return Math.floor((dayOf(t) - 1) / 30) % 4; }
-  function yearOf(t) { return Math.floor((dayOf(t) - 1) / 120); }
+  const seasonOf = TM.seasonOf, yearOf = TM.yearOf;
   function ageOf(t) { return START_AGE + yearOf(t); }
   function fmtDate(t) { return (D.YEAR_NAMES[yearOf(t)] || (yearOf(t) + 1)) + '年' + D.SEASONS[seasonOf(t)]; }
 
@@ -89,7 +119,7 @@ window.SHL = (function () {
     const b = D.BASES[baseId];
     rarity = rarity || 'white';
     const eq = { uid: ++S.uid, base: baseId, rarity, name: b.name, affixes: [], unique: null, unid: !!unid && rarity !== 'white' };
-    if (b.slot !== 'bag') {
+    if (b.slot !== 'bag' && !(b.plain && rarity === 'white')) {
       const [lo, hi] = D.RARITY[rarity].affix;
       const n = ri(lo, hi);
       const pool = Object.keys(D.AFFIXES).filter((k) => !(k === 'dmg' && !b.dmg && b.slot !== 'ring' && b.slot !== 'amulet' && b.slot !== 'gloves'));
@@ -115,9 +145,25 @@ window.SHL = (function () {
     if (it.k === 'eq') return eqBase(it.eq).wt;
     return D.ITEMS[it.k].wt * it.n;
   }
-  function itemName(it) { return it.k === 'eq' ? (it.eq.unid ? '未鑑定的' + eqBase(it.eq).name : it.eq.name) : D.ITEMS[it.k].name; }
-  function itemIcon(it) { return it.k === 'eq' ? eqBase(it.eq).ic : (D.ITEMS[it.k].ic || it.k); }
-  function itemGlyph(it) { return it.k === 'eq' ? eqBase(it.eq).g : D.ITEMS[it.k].g; }
+  // DEV-CRAFT：堆疊物品多了三個選填欄位（舊存檔沒有＝凡品、無詞綴、不會壞）：
+  //   q＝品級（white／blue／rare／legend；材料與成品共用，省略＝凡品）
+  //   m＝合成成品的實例資料（名字、效果、詞綴…；見 js/craft.js product()）；x＝第幾日之後會壞（湯劑）
+  // 只有 k、q、m、x 都相同才疊在一起（skey）；不同品級、詞綴、到期日分開堆疊
+  function itemName(it) {
+    if (it.k === 'eq') return it.eq.unid ? '未鑑定的' + eqBase(it.eq).name : it.eq.name;
+    const nm = it.m ? it.m.name : D.ITEMS[it.k].name, q = gradeOf(it);
+    return q !== 'white' ? nm + '（' + D.RARITY[q].name + '）' : nm;
+  }
+  function itemIcon(it) { return it.k === 'eq' ? eqBase(it.eq).ic : it.m ? it.m.ic : (D.ITEMS[it.k].ic || it.k); }
+  function itemGlyph(it) { return it.k === 'eq' ? eqBase(it.eq).g : it.m ? it.m.g : D.ITEMS[it.k].g; }
+  function gradeOf(it) { return !it || it.k === 'eq' ? (it && it.eq ? it.eq.rarity : 'white') : (it.m ? it.m.grade : it.q) || 'white'; }
+  function skey(it) {
+    if (!it || it.k === 'eq') return null;
+    return [it.k, it.q && it.q !== 'white' ? it.q : '', it.m ? 'm' + it.m.id : '', it.x ? 'x' + it.x : ''].filter(Boolean).join('-');
+  }
+  function sameStack(a, b) { return !!a && !!b && a.k !== 'eq' && skey(a) === skey(b); }
+  // 新物品實例：只帶有值的欄位（凡品不寫 q）
+  function stackOf(it, n) { const o = { k: it.k, n }; if (it.q && it.q !== 'white') o.q = it.q; if (it.m) o.m = it.m; if (it.x) o.x = it.x; return o; }
 
   // ================= 衍生數值 =================
   function allEquipped() {
@@ -165,7 +211,7 @@ window.SHL = (function () {
   }
   function attrName(id) { return D.ATTRS.find((a) => a.id === id).name; }
 
-  function maxHp() { return Math.max(10, 50 + attrVal('ti') * 3 + affixSum('hp') - (S.corrupt || 0)); }
+  function maxHp() { return Math.max(10, 50 + attrVal('ti') * 3 + affixSum('hp') - (S.corrupt || 0) + medBuffSum('maxhp')); } // DEV-CRAFT：補藥的暫時生命上限
   // ---------- 地點、建築、世界觀文本 ----------
   function LORE() { return window.SHL_LORE || { CODEX: {}, NPC: {}, EXPLORE: {}, VISIT: {}, MISS: ['一無所獲。'] }; }
   function place() { return D.PLACES[S.loc] || null; }
@@ -190,6 +236,7 @@ window.SHL = (function () {
     return true;
   }
   function addCorrupt(n) {
+    if (n > 0 && medBuffSum('calm')) n = Math.max(1, Math.round(n * CR.K('yao').affixN.calmMul)); // DEV-CRAFT 定心：侵蝕減半
     const before = S.corrupt; S.corrupt = clamp(S.corrupt + n, 0, 30);
     if (S.corrupt > before) { log('紅霧侵蝕 +' + (S.corrupt - before) + '（生命上限 −' + S.corrupt + '）', 'bad'); S.hp = Math.min(S.hp, maxHp()); }
   }
@@ -213,13 +260,32 @@ window.SHL = (function () {
     if (r <= 1) return { id: 'heavy', name: '超載', mult: perk('fuz', 50) ? 0.7 : 0.6, fat: 1.5 };
     return { id: 'over', name: '超載（過量）', mult: 0.4, fat: 2 };
   }
+  // SPEC-TIME 6.1：生存條所在的警示階（D.SURVIVAL_STAGES；UI 與日誌共用）
+  function stageOf(stat, v) {
+    const L = D.SURVIVAL_STAGES[stat];
+    if (stat === 'food') return L.find((x) => (x.open ? v > x.from : v >= x.from)) || L[L.length - 1];
+    return L.find((x) => v < x.to) || L[L.length - 1];
+  }
+  function coldFx(v) { return stageOf('cold', v === undefined ? S.cold || 0 : v).fx || {}; }
   function speedMult() {
     let m = loadBand().mult * (1 + affixSum('spd') / 100);
     if (S.fat >= 80) m *= 0.85;
+    const cf = coldFx(); if (cf.speed) m *= cf.speed; // 寒顫 ×0.9、凍僵 ×0.8（6.1）
     return m;
   }
   // SPEC-TIME 7.2 腳程：M 以整數百分點 half-up 取兩位，判檔與算時間都用這個值（倍率公式本身不變）
   function paceMult() { return Math.floor(speedMult() * 100 + 0.5 + 1e-9) / 100; }
+  // 單一邊的有效腳程 M_i：雪天野徑 ×0.85、官道 ×0.925 與左欄 M 相乘後再 half-up 取兩位（3.1、7.2）
+  // 假設：雪的倍率取「出發當下」的天候（行走途中跨 05:00 換天候日不重算）。
+  // DEV-WX：大雨、大霧、大雪的速度（D.TIME.WX_SPEED）；大雪隔天積雪仍比照雪慢一日；颶風來襲官道再 ×0.7
+  function edgeMult(e, t) {
+    if (t === undefined) t = S.t;
+    const sp = D.TIME.WX_SPEED[weatherAt(t)];
+    let f = sp ? (e.road ? sp.road : sp.wild) : 1;
+    if (snowpack(t)) f = Math.min(f, e.road ? D.WX.SNOWPACK.road : D.WX.SNOWPACK.wild);
+    if (e.road && evStrike('typhoon', t)) f *= D.WX.TYPHOON.ROAD_SPEED;
+    return Math.floor(speedMult() * f * 100 + 0.5 + 1e-9) / 100;
+  }
   function paceName(m) {
     const k = Math.round((m === undefined ? paceMult() : m) * 100), cuts = D.TIME.PACE_CUTS; let i = 0;
     while (i < cuts.length && k < Math.round(cuts[i] * 100)) i++;
@@ -250,6 +316,8 @@ window.SHL = (function () {
     let h = 0.86 + affixSum('acc') / 100 + profLv(weaponType()) * 0.0015 + (attrVal('shen') - 10) * 0.005;
     if (S.fat >= 80) h -= 0.15;
     if (S.food < 20) h -= 0.05;
+    const cf = coldFx(); if (cf.hit) h += cf.hit; // 寒顫 −10%、凍僵 −15%（6.1；命中相加後夾 0.3–0.98）
+    h += wxHitAdd(); // DEV-WX：弓弩受風與大霧影響（地城不看天候）
     return clamp(h, 0.3, 0.98);
   }
   function dodgeChance() { return clamp(0.1 + profLv('shan') * 0.002 + (attrVal('shen') - 10) * 0.01, 0.02, 0.45); }
@@ -278,7 +346,7 @@ window.SHL = (function () {
       skills: [],
       equip: { main: null, off: null, head: null, chest: null, gloves: null, boots: null, amulet: null, ring1: null, ring2: null, belt: null, bag: null, cart: null, cartLocked: true },
       pack: [], ground: { node: 'huiyao', items: [] },
-      nodes: {}, fire: false,
+      nodes: {}, fire: false, fireUntil: 0, cold: 0, // SPEC-TIME 10.1：營火熄滅時刻、寒意（缺欄位的舊存檔以 0 補，見 timeFields）
       quests: [], rumors: [], freeRumor: {},
       world: { tide: null, next: 0, hurt: {} },
       // SPEC-01 §1／§3.3 預留欄位（只存、不做介面；內容由 SPEC-02 定）
@@ -290,6 +358,8 @@ window.SHL = (function () {
       log: [], stats: { kills: 0, gathers: 0, crafts: 0, hours: 0, maxSilver: 60, bounties: 0, rumors: 0, finds: 0, cause: '' },
       shops: {}, dead: null,
     };
+    campFields(S); // DEV-CAMP：已會的方子、藥爐投料、祛瘴藥力（缺欄位的舊存檔讀檔時一樣以預設補）
+    wxFields(S); // DEV-WX：油布棚、紅霧與烤柴累積、看天色、已清的斷路（缺欄位讀檔時以預設補）
     initTownWorld(S);
     // 獸潮首次日程改用世界擲骰（SPEC-01 E4；對齊 sim/lib/world.js 的 'tide-first'）
     S.world.next = wri('tide-first', 0, 0, D.TIDE.first[0], D.TIDE.first[1]);
@@ -376,12 +446,14 @@ window.SHL = (function () {
         const hurt = townHurt(B.place);
         S.shops[bid] = B.stock.filter((row, i) => !hurt || i % 2 === 0).map(stockRow);
       } else if (B.pool) {
-        const pool = B.pool.slice(); const out = []; const n = B.rotate + (repOk('star', 10) ? 2 : 0);
+        const pool = B.pool.slice(); const out = []; const n = B.rotate + (perkOk('star', 10) ? 2 : 0);
         while (out.length < n && pool.length) out.push(stockRow(pool.splice(Math.floor(rnd() * pool.length), 1)[0]));
+        (B.fixed || []).forEach((row) => out.push(stockRow(row))); // DEV-CAMP：常備貨（柴、火折子）排在輪換貨後面
         S.shops[bid] = out;
       } else if (B.gamble) {
         S.shops[bid] = [];
         for (let i = 0; i < B.gamble; i++) { const it = lootEq(pickW({ blue: 60, rare: 35, legend: 5 })); S.shops[bid].push({ it, price: Math.round(eqBase(it.eq).val * 0.9 + 12), stock: 1, rep: null }); }
+        (B.fixed || []).forEach((row) => S.shops[bid].push(stockRow(row))); // DEV-CRAFT：撿骨師常備骨粉（SPEC-CRAFT 2.3）
       }
     });
     S.shopDay = dayOf(S.t);
@@ -419,6 +491,9 @@ window.SHL = (function () {
     if (!S.world.towns) initTownWorld(S);
     // DEV-01 舊存檔後備名（本批唯一的舊檔例外）：沒有姓名結構時，寫入固定「沈衡」並寫回
     if (!hasNameStruct(S.name)) { S.name = fallbackName(); save(); }
+    // DEV-CAMP：缺欄位以預設補（不升 SCHEMA）；舊檔裡燒著的營火 S.fire／fireUntil 原樣保留，照剩餘時間繼續燒（AC 13）
+    campFields(S);
+    wxFields(S); // DEV-WX：缺欄位以預設補（不升 SCHEMA）
     return true;
   }
 
@@ -433,10 +508,12 @@ window.SHL = (function () {
     }
   }
   function countItem(k) { let n = 0; S.pack.forEach((it) => { if (it && it.k === k) n += it.n; }); return n; }
+  // 只數某一品級的「材料」（不含成品實例）
+  function countMat(k, q) { let n = 0; S.pack.forEach((it) => { if (it && it.k === k && !it.m && (it.q || 'white') === (q || 'white')) n += it.n; }); return n; }
   function canAdd(it) {
     if (it.k === 'eq') return S.pack.some((x) => !x);
     let left = it.n; const st = D.ITEMS[it.k].stack;
-    S.pack.forEach((x) => { if (!x) left -= st; else if (x.k === it.k) left -= st - x.n; });
+    S.pack.forEach((x) => { if (!x) left -= st; else if (sameStack(x, it)) left -= st - x.n; });
     return left <= 0;
   }
   // 加入行囊；放不下的部分落到地面，回傳落地數量
@@ -448,24 +525,34 @@ window.SHL = (function () {
     }
     const st = D.ITEMS[it.k].stack;
     let left = it.n;
-    S.pack.forEach((x) => { if (left > 0 && x && x.k === it.k && x.n < st) { const m = Math.min(st - x.n, left); x.n += m; left -= m; } });
+    S.pack.forEach((x) => { if (left > 0 && sameStack(x, it) && x.n < st) { const m = Math.min(st - x.n, left); x.n += m; left -= m; } });
     for (let i = 0; i < S.pack.length && left > 0; i++) {
-      if (!S.pack[i]) { const m = Math.min(st, left); S.pack[i] = { k: it.k, n: m }; left -= m; }
+      if (!S.pack[i]) { const m = Math.min(st, left); S.pack[i] = stackOf(it, m); left -= m; }
     }
-    if (left > 0) dropToGround({ k: it.k, n: left });
+    if (left > 0) dropToGround(stackOf(it, left));
     return left;
   }
+  // 扣掉某種物品 n 件（不分品級；先扣凡品與沒有實例資料的，再扣好的，避免用掉玩家的好東西）
   function removeItem(k, n) {
+    for (let pass = 0; pass < 2 && n > 0; pass++) {
+      for (let i = S.pack.length - 1; i >= 0 && n > 0; i--) {
+        const x = S.pack[i];
+        if (x && x.k === k && (pass === 1 || (!x.m && !x.q))) { const m = Math.min(x.n, n); x.n -= m; n -= m; if (x.n <= 0) S.pack[i] = null; }
+      }
+    }
+  }
+  // 只扣某一品級的材料（藥爐投料用）
+  function removeMat(k, q, n) {
     for (let i = S.pack.length - 1; i >= 0 && n > 0; i--) {
       const x = S.pack[i];
-      if (x && x.k === k) { const m = Math.min(x.n, n); x.n -= m; n -= m; if (x.n <= 0) S.pack[i] = null; }
+      if (x && x.k === k && !x.m && (x.q || 'white') === (q || 'white')) { const m = Math.min(x.n, n); x.n -= m; n -= m; if (x.n <= 0) S.pack[i] = null; }
     }
   }
   function ensureGround() { if (S.ground.node !== S.loc) { S.ground = { node: S.loc, items: [] }; } }
   function dropToGround(it) {
     ensureGround();
     if (it.k !== 'eq') {
-      const same = S.ground.items.find((x) => x.k === it.k);
+      const same = S.ground.items.find((x) => sameStack(x, it));
       if (same) { same.n += it.n; return true; }
     }
     if (S.ground.items.length >= 10) { log(itemName(it) + ' 散落遺失（地面已滿）', 'bad'); return false; }
@@ -483,40 +570,211 @@ window.SHL = (function () {
     } else {
       // 盡量撿：能放多少放多少
       const st = D.ITEMS[it.k].stack; let room = 0;
-      S.pack.forEach((x) => { if (!x) room += st; else if (x.k === it.k) room += st - x.n; });
+      S.pack.forEach((x) => { if (!x) room += st; else if (sameStack(x, it)) room += st - x.n; });
       const m = Math.min(room, it.n);
       if (m <= 0) { log('行囊已滿，撿不起來。', 'bad'); return emit(); }
-      addItem({ k: it.k, n: m }); it.n -= m;
+      addItem(stackOf(it, m)); it.n -= m;
       if (it.n <= 0) S.ground.items.splice(i, 1);
     }
     log('撿起 ' + itemName(it));
     commit();
   }
 
-  // ================= 時間流逝與生存 =================
+  // ================= 時間流逝與生存（SPEC-TIME 第 5、6 節：按整點切片結算） =================
+  // 10.1：缺欄位（舊存檔）讀到時以預設補（寒意 0、營火熄滅時刻 0）；不寫舊檔遷移、不升 SCHEMA
+  function timeFields(st) {
+    if (typeof st.cold !== 'number') st.cold = 0;
+    if (typeof st.fireUntil !== 'number') st.fireUntil = 0;
+  }
+  // 5.3 exposure：opts.exposure 可覆寫；否則依場景推導。
+  // 假設：在地圖畫面（S.scene='map'）時依所在節點種類推導（城鎮→town、地城→dungeon、荒野→有火 camp／無火 outdoor）。
+  function exposureOf() {
+    if (S.scene === 'town') { const B = bld(); return B && B.place === S.loc ? 'indoor' : 'town'; }
+    if (S.scene === 'dungeon') return 'dungeon';
+    const N = D.NODES[S.loc];
+    if (N && N.kind === 'town') return 'town';
+    if (N && N.kind === 'dungeon') return 'dungeon';
+    return S.fire ? 'camp' : 'outdoor';
+  }
+  // 地點寒冷差異（10.1 coldOffset，預設 0；數值歸 SPEC-SEASON，本包不填）
+  function coldOffsetOf(id) { const N = D.NODES[id] || {}, X = D.WILDS[id] || D.DUNGEONS[id] || {}; return N.coldOffset || X.coldOffset || 0; }
+  // 禦寒點數 S.warm = min(4, Σ裝備.warm)（裝備數值歸 SPEC-SEASON，目前全為 0）
+  function warmPts() { let w = 0; allEquipped().forEach((eq) => (w += eqBase(eq).warm || 0)); return Math.min(D.TIME.COLD.WARM_MAX, w); }
+  // 6.4 寒意每小時變化。outdoor：g = max(0, S_eff + P + W + coldOffset − warm)；其餘為緩解或地城的 coldOffset
+  function coldRate(exposure, t, wx, loc) {
+    const C = D.TIME.COLD;
+    if (exposure === 'outdoor') {
+      const add = TM.modAdd('coldGainAdd', { t, loc, exposure, weather: wx });
+      return Math.max(0, TM.sEff(t) + C.PHASE[phaseOf(t)] + C.WX[wx] + coldOffsetOf(loc) - warmPts() + add);
+    }
+    if (exposure === 'dungeon') return Math.max(0, coldOffsetOf(loc));
+    if (exposure === 'camp') return C.RELIEF.camp[wx];
+    return C.RELIEF[exposure] || 0;
+  }
+  // ---- 切片邊界：每個整點 ∪ S.fireUntil（5.1）；另把營業邊界與關前 30 分（8.1）、曆法事件起訖（9.3）也當邊界，
+  // 讓 shop.*／cal.event 的處理器看到的 S.t 就是該時刻（假設：規格 5.1 只列整點與 fireUntil，多切的點只讓切片更細，速率結果不變）。
+  let SHOP_CUTS = null;
+  function shopCuts() {
+    if (SHOP_CUTS) return SHOP_CUTS;
+    const set = new Set();
+    Object.keys(D.BUILDINGS).forEach((bid) => { const h = TM.hoursOf(D.BUILDINGS[bid]); if (h) { set.add(h[0]); set.add(h[1]); set.add(((h[1] - D.TIME.SHOP_WARN) % 1440 + 1440) % 1440); } });
+    return (SHOP_CUTS = Array.from(set).filter((m) => m % 60 !== 0));
+  }
+  // 曆法事件（9.3）在某日的開始與結束時刻；dayOfSeason／startMin／durationH 任一為 null 即不觸發（十二神祭空殼）
+  function calSpans(dayLo, dayHi) {
+    const out = [];
+    D.CAL_EVENTS.forEach((E) => {
+      if (E.dayOfSeason == null || E.startMin == null || E.durationH == null) return;
+      for (let d = dayLo; d <= dayHi; d++) {
+        const t = (d - 1) * 1440;
+        if ((E.season == null || seasonOf(t) === E.season) && dayOfSeason(t) === E.dayOfSeason) out.push({ E, start: t + E.startMin, end: t + E.startMin + Math.round(E.durationH * 60) });
+      }
+    });
+    return out;
+  }
+  function calLookback() { let h = 0; D.CAL_EVENTS.forEach((E) => { if (E.durationH) h = Math.max(h, E.durationH); }); return Math.ceil(h / 24) + 1; }
+  function nextCut(st, t, tEnd) {
+    let n = Math.floor(t / 60) * 60 + 60;
+    if (st.fire && st.fireUntil > t && st.fireUntil < n) n = st.fireUntil;
+    const base = t - minOfDay(t);
+    shopCuts().forEach((m) => [base + m, base + m + 1440].forEach((x) => { if (x > t && x < n) n = x; }));
+    calSpans(dayOf(t) - calLookback(), dayOf(t) + 1).forEach((s) => [s.start, s.end].forEach((x) => { if (x > t && x < n) n = x; }));
+    return Math.min(n, tEnd);
+  }
+  // 切片內線性變化 v(s) = a + (b − a)·s（s ∈ [0, 1]）時，條件成立的區段：ge＝v ≥ X，否則 v < X
+  function span(a, b, X, ge) {
+    const ok0 = ge ? a >= X : a < X, ok1 = ge ? b >= X : b < X;
+    if (ok0 && ok1) return [0, 1];
+    if (!ok0 && !ok1) return [0, 0];
+    const s = clamp((X - a) / (b - a), 0, 1);
+    return ok0 ? [0, s] : [s, 1];
+  }
+  // ---- 5.2 切片結算核心：live＝真的推進（寫 S、發事件、日誌、死亡）；否則只在副本上算（previewSurvival 用，純函式）
+  function settle(st, mins, opts, live) {
+    const tEnd = st.t + mins, base = opts.exposure || exposureOf(), DR = D.TIME.DRAIN, mh = maxHp();
+    const fatBase = (opts.fatMult || 1) * (1 - affixSum('fatred') / 100) * clamp(1 - (attrVal('xin') - 10) * 0.02, 0.6, 1.3);
+    while (st.t < tEnd) {
+      const t0 = st.t, t1 = nextCut(st, t0, tEnd), dm = t1 - t0, f = dm / 60;
+      // 1. 時段、季節、天候、exposure 一律取切片起點
+      const phase = phaseOf(t0), season = seasonOf(t0), wx = weatherAt(t0);
+      // DEV-WX：雷陣雨（沒遮蔽）、颶風來襲（沒天然遮蔽）把營火澆熄；熄火後這一片就算 outdoor
+      if (st.fire && st.fireUntil > t0 && fireDoused(t0)) { st.fire = false; if (live) log(D.WX_STR.doused, 'bad'); }
+      const exposure = base === 'camp' && !st.fire ? 'outdoor' : base;
+      if (live) wxSlice(t0, dm, exposure);
+      const ctx = { t: t0, loc: S.loc, exposure, phase, season, weather: wx };
+      // 2. 營火：到時熄滅（B4：熄火時刻是切片邊界，之後的切片視為 outdoor）
+      if (st.fire && t1 >= st.fireUntil) { st.fire = false; if (live) log(D.TIME_STR.fireOut); }
+      const pre = { food: st.food, fat: st.fat, cold: st.cold };
+      // 3. 飽食：opts.food 為整個行動的總量，按切片分鐘比例攤派；沒給就 4／小時。
+      //    季節倍率取切片起點；睡眠（opts.foodSeasonAt）依 6.2 裁定以起床時刻判定、整段同一倍率
+      const fs = D.TIME.FOOD_MULT[opts.foodSeasonAt !== undefined ? seasonOf(opts.foodSeasonAt) : season] * TM.modMul('foodMult', ctx);
+      const rawFood = st.food - (opts.food !== undefined ? (opts.food * dm) / mins : 4 * f) * fs;
+      st.food = clamp(rawFood, 0, 100);
+      // 4. 疲累：沒給就 2／小時；只乘正值（恢復量不乘）；寒意 ≥30（切片起點）再 ×1.2
+      const df = opts.fat !== undefined ? (opts.fat * dm) / mins : 2 * f;
+      const fm = fatBase * (coldFx(pre.cold).fatMult || 1) * TM.modMul('fatMult', ctx);
+      const rawFat = st.fat + (df > 0 ? df * fm : df);
+      st.fat = clamp(rawFat, 0, 100);
+      // 5. 寒意
+      const rawCold = st.cold + coldRate(exposure, t0, wx, S.loc) * f;
+      st.cold = clamp(rawCold, 0, 100);
+      // 6. 生命：切片內食、疲、寒都是線性變化，扣血與回復只算「條件成立的那一段」的時間
+      //    （AC 23：飽食 5、每小時 1.25，第 4.0 小時歸零，其後 9 小時才扣 3×9＝27；不論就寢是否在整點都一樣）
+      const len = (a, b) => Math.max(0, Math.min(a[1], b[1]) - Math.max(a[0], b[0]));
+      const zFood = span(-pre.food, -rawFood, 0, true), fat100 = span(pre.fat, rawFat, 100, true);
+      const c90 = span(pre.cold, rawCold, 90, true), c100 = span(pre.cold, rawCold, 100, true), cLt100 = span(pre.cold, rawCold, 100, false);
+      const dr = { cold: (DR.cold90 * len(c90, cLt100) + DR.cold100 * len(c100, [0, 1])) * f, food: DR.food * len(zFood, [0, 1]) * f, fat: DR.fat * len(fat100, [0, 1]) * f };
+      const drain = Math.min(dr.cold + dr.food + dr.fat, (DR.cap + TM.modAdd('hpDrainCap', ctx)) * f);
+      const hp0 = st.hp;
+      // 自然回復：飽食 ≥30 且 寒意 <60（6.5）
+      const rg = len(span(pre.food, rawFood, 30, true), span(pre.cold, rawCold, 60, false));
+      if (!opts.noRegen && rg > 0) st.hp = Math.min(mh, st.hp + D.TIME.REGEN * f * rg);
+      st.hp -= drain;
+      // 睡眠保護（6.5、Q7）：hpFloor 只由客棧 rest／營帳 bunk 傳入，生存扣血最低留到此值；露宿與一般行動不傳
+      if (opts.hpFloor !== undefined && st.hp < opts.hpFloor) st.hp = opts.hpFloor;
+      if (drain > 0) {
+        // 死因：本切片扣血最大的一項，同值時 凍 > 餓 > 力竭
+        const k = ['cold', 'food', 'fat'].reduce((a, b) => (dr[b] > dr[a] ? b : a), 'cold');
+        st.cause = D.TIME_STR.cause[k];
+      }
+      st.t = t1;
+      // 7. 致死：中止後續切片，S.t 停在該切片終點
+      if (st.hp <= 0) { st.deadAt = t1; break; }
+      if (!live) continue;
+      // 8. 跨階與結算事件
+      ['food', 'fat', 'cold'].forEach((k) => { const a = stageOf(k, pre[k]), b = stageOf(k, st[k]); if (a !== b) TM.emit('survival.stage', { stat: k, from: a.id, to: b.id }); });
+      TM.emit('survival.settle', { drain: { food: dr.food, fat: dr.fat, cold: dr.cold }, hpDelta: st.hp - hp0 });
+      TM.emit('time.slice', { t0, t1, phase, season, weather: wx, exposure });
+      // 9. 邊界事件（固定順序）
+      boundaryEvents(t0, t1);
+    }
+  }
+  function boundaryEvents(t0, t1) {
+    const E = TM.emit;
+    if (t1 % 60 === 0) E('time.hour', { t: t1, hour: minOfDay(t1) / 60 });
+    const p0 = phaseOf(t0), p1 = phaseOf(t1); if (p0 !== p1) E('time.phase', { from: p0, to: p1, t: t1 });
+    const w0 = weatherAt(t0), w1 = weatherAt(t1); if (w0 !== w1) E('time.weather', { from: w0, to: w1, t: t1 });
+    wxBoundary(t1); // DEV-WX：05:00 換天候日時發 wx.day／wx.phase／wx.aftermath
+    if (minOfDay(t1) === 0) {
+      E('time.newDay', { day: dayOf(t1) });
+      const s0 = seasonOf(t1 - 1), s1 = seasonOf(t1);
+      if (s0 !== s1) E('time.season', { from: s0, to: s1 });
+      if (dayOfSeason(t1) === D.TIME.EVE_DAY) E('time.seasonEve', { season: s1, next: (s1 + 1) % 4, daysLeft: D.TIME.SEASON_DAYS - D.TIME.EVE_DAY + 1 });
+      if (yearOf(t1) !== yearOf(t1 - 1)) E('time.year', { year: yearOf(t1) });
+    }
+    calSpans(dayOf(t1) - calLookback(), dayOf(t1)).forEach((s) => {
+      if (s.start === t1) E('cal.event', { id: s.E.id, kind: s.E.kind, stage: 'start' });
+      if (s.end === t1) E('cal.event', { id: s.E.id, kind: s.E.kind, stage: 'end' });
+    });
+    shopEvents(t1);
+  }
+  // 8.1：營業邊界與關前 30 分發 shop.open／shop.close；「X 快打烊了」日誌只寫人所在城鎮的店，合成一行
+  function shopEvents(t) {
+    const m = minOfDay(t), soon = [];
+    Object.keys(D.BUILDINGS).forEach((bid) => {
+      const B = D.BUILDINGS[bid], h = TM.hoursOf(B); if (!h) return;
+      if (m === h[0]) TM.emit('shop.open', { bid, t, soon: false });
+      if (m === h[1]) TM.emit('shop.close', { bid, t, soon: false });
+      if (m === ((h[1] - D.TIME.SHOP_WARN) % 1440 + 1440) % 1440) { TM.emit('shop.close', { bid, t, soon: true }); if (S.scene === 'town' && B.place === S.loc && isOpen(bid, t)) soon.push(B.name); }
+    });
+    if (soon.length) log(D.TIME_STR.soon.replace('{names}', soon.join('、')));
+  }
+  // B10：0 小時直接返回、不發事件；負數視為錯誤，不回溯時間
   function passTime(hours, opts) {
     opts = opts || {};
-    const mins = Math.round(hours * 60);
-    const startDay = dayOf(S.t);
-    S.t += mins;
-    S.stats.hours += hours;
-    const fatMult = (opts.fatMult || 1) * (1 - affixSum('fatred') / 100) * clamp(1 - (attrVal('xin') - 10) * 0.02, 0.6, 1.3);
-    const foodMult = seasonOf(S.t) === 3 ? 1.25 : 1; // 冬季飽食消耗 +25%
-    S.food = clamp(S.food - (opts.food !== undefined ? opts.food : 4 * hours) * foodMult, 0, 100);
-    const df = opts.fat !== undefined ? opts.fat : 2 * hours;
-    S.fat = clamp(S.fat + (df > 0 ? df * fatMult : df), 0, 100);
-    // 生命：飽食過低回復停滯、斷糧扣血；過度疲累扣血
-    if (S.food <= 0) { S.hp -= 3 * hours; S.stats.cause = '餓死荒野'; }
-    else if (S.food >= 30 && !opts.noRegen) S.hp = Math.min(maxHp(), S.hp + 1 * hours);
-    if (S.fat >= 100) { S.hp -= 2 * hours; S.stats.cause = '力竭倒地'; }
-    // SPEC-TIME Q7：hpFloor 只由客棧 rest／營帳 bunk 傳入，生存扣血最低留到此值（店家叫醒、灌湯）；露宿與一般等待不傳
-    if (opts.hpFloor !== undefined && S.hp < opts.hpFloor) S.hp = opts.hpFloor;
-    S.food = Math.round(S.food); S.fat = Math.round(S.fat); S.hp = Math.round(S.hp);
-    // SPEC-01 §2：一次 passTime 跨 ≥2 個日界時逐日補算；每次日結看到的 S.t 是該日 00:00（SPEC-TIME B2）
-    const endT = S.t, endDay = dayOf(endT);
-    for (let d = startDay + 1; d <= endDay; d++) { S.t = (d - 1) * 1440; newDay(d); }
-    S.t = endT;
+    if (!(hours > 0)) { if (hours < 0) console.assert(false, 'passTime：時數不可為負', hours); return; }
+    const mins = Math.round(hours * 60); if (mins <= 0) return;
+    timeFields(S);
+    const t0 = S.t;
+    WXACC = { camp: 0, storm: 0, mist: 0 };
+    settle(S, mins, opts, true);
+    const acc = WXACC; WXACC = null;
+    S.stats.hours += (S.t - t0) / 60;
+    // 內部數值切片中保留小數，passTime 結束才四捨五入存回（6.2 裁定：飽食整數儲存，P-01 低優先不處理）
+    S.food = Math.round(S.food); S.fat = Math.round(S.fat); S.cold = Math.round(S.cold); S.hp = Math.round(S.hp);
+    if (S.cause) { S.stats.cause = S.cause; delete S.cause; }
+    delete S.deadAt;
+    wxAfterPass(acc); // DEV-WX：烤乾濕柴、紅霧潮侵蝕、雷擊（只在那種天候裡才擲 S.rng）
     checkDeath();
+  }
+  // 6.5 預覽：純函式，不改 S、不用 S.rng；回傳預測的食、疲、寒、hp 與是否致死（deathIn＝距今幾小時）
+  function previewSurvival(hours, opts) {
+    opts = opts || {};
+    const st = { t: S.t, food: S.food, fat: S.fat, cold: S.cold || 0, hp: S.hp, fire: S.fire, fireUntil: S.fireUntil || 0 };
+    const mins = Math.round((hours || 0) * 60);
+    if (mins > 0) settle(st, mins, opts, false);
+    const dead = st.hp <= 0;
+    return { food: Math.round(st.food), fat: Math.round(st.fat), cold: Math.round(st.cold), hp: Math.max(0, Math.round(st.hp)), dead, deathIn: dead ? (st.deadAt - S.t) / 60 : null, cause: dead ? st.cause : null };
+  }
+  // 預測會死時的二次確認（6.5、B15）：同一個行動在同一時刻按第二次才執行；不存檔
+  let deathAck = null;
+  function deathConfirm(key, pv) {
+    if (!pv.dead) { deathAck = null; return true; }
+    if (deathAck === key) { deathAck = null; return true; }
+    deathAck = key;
+    log(D.TIME_STR.deathWarn.replace('{h}', Math.max(1, Math.ceil(pv.deathIn))), 'bad');
+    emit();
+    return false;
   }
   function newDay(day) {
     if (day === undefined) day = dayOf(S.t);
@@ -532,18 +790,65 @@ window.SHL = (function () {
     questTick(day);
     rumorTick(day);
   }
+  // ---- 本包自己掛的預設處理器（9.1）：newDay 改由 time.newDay 事件呼叫（內容不變）；其餘只寫日誌 ----
+  TM.on('time.newDay', (e) => newDay(e.day));
+  TM.on('time.seasonEve', (e) => log(e.next === 3 ? D.TIME_STR.winterEve : D.TIME_STR.seasonEve.replace('{next}', D.SEASONS[e.next]), e.next === 3 ? 'bad' : ''));
+  TM.on('survival.stage', (e) => {
+    const L = D.SURVIVAL_STAGES[e.stat], a = L.findIndex((x) => x.id === e.from), b = L.findIndex((x) => x.id === e.to), st = L[b];
+    const worse = b > a, txt = (worse ? D.TIME_STR.stageUp : D.TIME_STR.stageDown).replace('{stat}', D.TIME_STR.stat[e.stat]).replace('{stage}', st.name);
+    // 升到「橘」以上要有明顯提示（6.1）：日誌標紅；畫面上的狀態牌另由右欄顯示
+    log(txt, worse && (st.color === 'orange' || st.color === 'red') ? 'bad' : '');
+  });
+  // ================= 店鋪營業（SPEC-TIME 第 8 節） =================
+  // isOpen(bid, t)：minOfDay 落在 [開, 關)；再過 Time.mod('shopHours') 覆寫（後註冊者優先）。純函式
+  function isOpen(bid, t) {
+    const B = D.BUILDINGS[bid]; if (!B) return false;
+    if (t === undefined) t = S.t;
+    const open = TM.inHours(TM.hoursOf(B), t);
+    const o = TM.modOverride('shopHours', { bid, t, loc: B.place, open });
+    return o === undefined ? open : !!o;
+  }
+  // 下一次開門的時刻（≥ t）；24 小時營業回傳 t
+  function nextOpen(bid, t) {
+    if (t === undefined) t = S.t;
+    for (let x = t, n = 0; n <= 4 * 48; n++, x = Math.floor(x / 30) * 30 + 30) if (isOpen(bid, x)) return x;
+    return null;
+  }
+  function closedTag(bid) { const x = nextOpen(bid); return D.TIME_STR.closedTag.replace('{time}', x === null ? '—' : fmtClock(x)); }
+  // 服務只在行動開始時檢查（做到一半跨過關門時間不中斷）；打烊只停用服務，不踢人（B7）
+  function shopShut() {
+    if (S.scene !== 'town' || !S.townTab || isOpen(S.townTab)) return false;
+    const B = D.BUILDINGS[S.townTab], x = nextOpen(S.townTab);
+    log(D.TIME_STR.closedLine.replace('{name}', B.name).replace('{time}', x === null ? '—' : fmtClock(x)), 'bad'); emit();
+    return true;
+  }
+  // 7.2 等待：waitUntil('phase'＝下一個時段，或 'open:<bid>'＝該店開門)；最短 30 分、最長 12 小時；exposure 依場景推導
+  function waitUntil(target) {
+    if (!S || S.dead || S.combat || S.scene === 'event' || S.scene === 'loot') return;
+    let to = null;
+    if (target === 'phase') { const P = [300, 480, 1020, 1200], m = minOfDay(S.t); const nx = P.find((x) => x > m); to = S.t - m + (nx === undefined ? 1440 + P[0] : nx); }
+    else if (typeof target === 'string' && target.indexOf('open:') === 0) { to = nextOpen(target.slice(5)); if (to === S.t) return; }
+    if (to === null) return;
+    const W = D.TIME.WAIT, mins = clamp(to - S.t, W.min, W.max);
+    if (!deathConfirm('wait:' + target + ':' + S.t, previewSurvival(mins / 60))) return;
+    passTime(mins / 60);
+    commit();
+  }
   function nodeState(id) {
     if (!S.nodes[id]) {
       const W = D.WILDS[id]; const pts = {};
       const se = seasonOf(S.t); const tide = tideOn();
-      if (W) W.points.concat(extraPoints(id)).forEach((p) => {
-        let m = p.max;
+      if (W) W.points.concat(extraPoints(id), wxPoints(id)).forEach((p) => {
+        let m = p.max + (ROUTE ? ROUTE.ptBonus(id, p.id) : 0); // DEV-ROUTE：窯幫「土法探礦」鐵脈上限 +1
         if (p.kind === 'herb') m += se === 0 ? 1 : se === 3 ? -1 : 0; // 春多冬少
+        if (p.kind === 'herb' && !p.wx) m = wxHerbMax(m); // DEV-WX：雨後、熱旱、颶風（SPEC-WX 第 5 節；集中在 wxHerbMax）
         if (p.kind === 'track') m += (se === 2 ? 1 : 0) + (tide ? 1 : 0); // 秋與獸潮獸跡多
         pts[p.id] = Math.max(0, m);
       });
       S.nodes[id] = { pts };
     }
+    // DEV-WX：當天才冒出來的天象採集點（紅霧潮過後的血苔叢）補進今天的狀態
+    wxPoints(id).forEach((p) => { if (!(p.id in S.nodes[id].pts)) S.nodes[id].pts[p.id] = p.max; });
     return S.nodes[id];
   }
 
@@ -553,24 +858,29 @@ window.SHL = (function () {
     die(cause || S.stats.cause || '不明');
     return true;
   }
+  // B6：行走途中死亡時，死亡地點顯示為「甲往乙的途中」（travel() 設定，passTime 結束即清掉）
+  let enRoute = null;
   function die(cause) {
+    if (LAW) cause = LAW.deathCause(cause); // 伏法／死於前線／死於拒捕／沉江（SPEC-02 12.2）
     const N = D.NODES[S.loc];
+    const where = enRoute ? D.TIME_STR.enRoute.replace('{from}', D.NODES[enRoute.from].name).replace('{to}', D.NODES[enRoute.to].name) : N.name;
     S.dead = {
-      cause, where: N.name, when: fmtTime(S.t),
+      cause, where, when: fmtTime(S.t),
       days: dayOf(S.t), hours: Math.round(S.stats.hours),
       name: fullName(), origin: identity(), age: ageOf(S.t), date: fmtDate(S.t),
       // SPEC-02 §12.2 墓誌銘接口：本包只寫 name（玩家自取名字）；善惡、所屬、終局等欄位屬之後的包
-      epitaph: { name: fullName(), cause },
+      epitaph: Object.assign({ name: fullName(), cause }, LAW ? LAW.epitaph(cause) : {}),
       attrs: D.ATTRS.map((a) => a.name + ' ' + S.attr[a.id]).join('・'),
       profs: D.PROFS.filter((p) => profLv(p.id) > 0).sort((a, b) => profLv(b.id) - profLv(a.id)).slice(0, 5).map((p) => p.name + ' ' + profLv(p.id)).join('・') || '一事無成',
       rumors: S.stats.rumors, finds: S.stats.finds, codex: S.codex.length,
       rep: Object.keys(D.FACTIONS).filter((f) => S.rep[f] >= 1).map((f) => D.FACTIONS[f].name + ' ' + Math.floor(S.rep[f])).join('・'),
       kills: S.stats.kills, gathers: S.stats.gathers, crafts: S.stats.crafts, maxSilver: S.stats.maxSilver,
       bounties: S.stats.bounties, skills: S.skills.map((k) => D.SKILLS[k].name),
+      ident: ROUTE ? ROUTE.epitaph() : null, // DEV-ROUTE：最後的正式身分與階名、最高階的行會（SPEC-ROUTE 第 4 節）
     };
     S.combat = null; S.event = null; S.loot = null; S.overlay = null;
     S.scene = 'dead';
-    log(fullName() + '死於' + N.name + '：' + cause, 'bad');
+    log(fullName() + '死於' + where + '：' + cause, 'bad');
     // 純永久死亡：刪檔（檢查點模式則保留 checkpoint 快照，本版介面不開放）
     if (S.meta.saveMode === 'permadeath') wipeSave();
   }
@@ -592,31 +902,84 @@ window.SHL = (function () {
       return true;
     }
     if (I.type !== 'use') { log(I.name + '：' + I.desc); return false; }
-    const u = I.use; const c = S.combat;
-    if (u.oil) {
-      if (!inCombat || !c) { log('淬毒油要在戰鬥中塗上武器。'); return false; }
+    const U = useOf(it), u = U.use, c = S.combat, nm = itemName(it), A = (id) => U.aff.includes(id);
+    // DEV-CRAFT 塗刃（3.3 油）：舊淬毒油照舊 c.oil = true；合成的油帶藥效機率、透骨、無味
+    if (U.mode === 'coat') {
+      if (!inCombat || !c) { log(nm + '要在戰鬥中塗上武器。'); return false; }
       if (c.oil) { log('刀上已經有毒了。'); return false; }
-      c.oil = true; log('你把毒油抹上兵刃。', 'good'); fx({ t: 'p_text', text: '淬毒' });
+      if (!it.m) { c.oil = true; log('你把毒油抹上兵刃。', 'good'); fx({ t: 'p_text', text: '淬毒' }); }
+      else { c.oil = Object.assign({}, U.hit, { name: nm, pierce: A('tougu'), first: A('wuwei') || !!U.uq, sure: !!U.uq }); log('你把' + nm + '抹上兵刃。', 'good'); fx({ t: 'p_text', text: '塗刃' }); }
+      return spendUse(i, it, U);
     }
-    if (u.cure) {
+    // 撒向敵人（3.3 散：麻、迷、毒）
+    if (U.mode === 'throw') {
+      if (!inCombat || !c) { log(nm + '要在戰鬥中撒向敵人。'); return false; }
+      const e = c.enemies[c.target] && c.enemies[c.target].hp > 0 ? c.enemies[c.target] : c.enemies.find((x) => x.hp > 0);
+      if (!e) return false;
+      const land = A('wuwei') || !!U.uq || rnd() < CD.USE.throwHit;
+      if (!land) { log('你撒出' + nm + '，' + e.name + '躲開了。'); fx({ t: 'e_text', i: e.idx, text: '落空' }); }
+      else { log('你把' + nm + '撒向' + e.name + '。'); medHit(e, U.hit, true); }
+      return spendUse(i, it, U);
+    }
+    const onlyCure = Object.keys(u).every((k) => k === 'cure');
+    if (u.cure && !u.ward && onlyCure) {
       if (!c || !c.poison) { log('你沒有中毒。'); return false; }
-      c.poison = 0; log('吞下解毒丸，毒解了。', 'good'); fx({ t: 'p_text', text: '解毒' });
+      c.poison = 0; log('吞下' + (it.k === 'antidote' ? '解毒丸' : nm) + '，毒解了。', 'good'); fx({ t: 'p_text', text: '解毒' });
+    } else if (u.cure && c && c.poison) { c.poison = 0; fx({ t: 'p_text', text: '解毒' }); log('毒解了。', 'good'); }
+    // DEV-CAMP 祛瘴丸（SPEC-CAMP 2.3）：解毒（中毒時），並在之後 N 分鐘內不中沼毒；沒中毒也能先吃
+    if (u.ward) {
+      if (c && c.poison) { c.poison = 0; fx({ t: 'p_text', text: '解毒' }); }
+      S.wardUntil = Math.max(S.wardUntil || 0, S.t + u.ward); log('服下' + nm + '，之後 ' + Math.round(u.ward / 6) / 10 + ' 小時不中沼毒。', 'good');
     }
-    if (u.hp) { const heal = u.hp + Math.round(profLv('yao') * 0.3); S.hp = Math.min(maxHp(), S.hp + heal); log('飲下' + I.name + '，生命 +' + heal); if (inCombat) fx({ t: 'p_heal', d: heal, php: S.hp }); }
-    if (u.fat) { S.fat = clamp(S.fat + u.fat, 0, 100); log('服下' + I.name + '，疲累 ' + u.fat); if (inCombat && !u.hp) fx({ t: 'p_text', text: '疲累 ' + u.fat }); }
-    if (u.food) { const f = u.food + (it.k === 'ration' ? Math.round(profLv('peng') * 0.2) : 0); S.food = clamp(S.food + f, 0, 100); log('吃下' + I.name + '，飽食 +' + f); if (inCombat && !u.fat) fx({ t: 'p_text', text: '飽食 +' + f }); }
+    // DEV-CAMP 止血散：解除流血（戰鬥中）
+    if (u.unbleed && c && c.bleed > 0) { c.bleed = 0; log('敷上' + nm + '，血止住了。', 'good'); if (inCombat) fx({ t: 'p_text', text: '止血' }); }
+    // 煉藥熟練加成只給金創藥水（現況唯一回血藥；新藥照規格固定值，假設）
+    if (u.hp > 0) {
+      let heal = u.hp + (it.k === 'pot_hp' ? Math.round(profLv('yao') * 0.3) : 0);
+      // 綿長：總量多三成，先發四成，其餘分三回（戰鬥中每回合、平時每小時）
+      if (A('mianchang')) { const tot = Math.round(heal * U.AN.mianTotal), now = Math.round(tot * U.AN.mianNow); medBuff(inCombat && c ? 'regenR' : 'regenH', Math.ceil((tot - now) / U.AN.mianTicks), U.AN.mianTicks); heal = now; log(nm + '的藥力慢慢化開（綿長）。', 'good'); }
+      S.hp = Math.min(maxHp(), S.hp + heal); log('飲下' + nm + '，生命 +' + heal); if (inCombat) fx({ t: 'p_heal', d: heal, php: S.hp });
+    }
+    if (u.hp < 0) { // 內服的毒（3.4：主性是毒＝毒藥，自己喝了會中毒）
+      if (c) { c.poison = Math.max(c.poison, 3); log('你喝下' + nm + '，中毒了。', 'bad'); }
+      else { S.hp += u.hp; log('你喝下' + nm + '，腹中絞痛，生命 ' + u.hp + '。', 'bad'); S.stats.cause = '誤服' + nm; checkDeath('誤服' + nm); }
+    }
+    if (u.fat) { S.fat = clamp(S.fat + u.fat, 0, 100); log('服下' + nm + '，疲累 ' + (u.fat > 0 ? '+' : '') + u.fat); if (inCombat && !u.hp) fx({ t: 'p_text', text: '疲累 ' + u.fat }); }
+    if (u.food) { let f = u.food + (it.k === 'ration' ? Math.round(profLv('peng') * 0.2) : 0); if (A('mianchang') && !(u.hp > 0)) { const tot = Math.round(f * U.AN.mianTotal); f = tot; } S.food = clamp(S.food + f, 0, 100); log('吃下' + nm + '，飽食 +' + f); if (inCombat && !u.fat) fx({ t: 'p_text', text: '飽食 +' + f }); }
+    // SPEC-TIME 10.1：物品 use.cold（暖身，負值＝降寒意）
+    if (u.cold) { S.cold = clamp((S.cold || 0) + u.cold, 0, 100); log(nm + '下肚，' + D.TIME_STR.stat.cold + ' ' + u.cold); }
+    // DEV-CRAFT 新效果：生命上限、安神、侵蝕、昏睡
+    if (u.maxhp) { medBuff('maxhp', u.maxhp, 0, (u.maxhpMins || 480)); log('一股暖流，生命上限暫時 +' + u.maxhp + '。', 'good'); }
+    if (u.rest) { medBuff('rest', u.rest, 0, CD.USE.restMins); log('心神安定下來，之後一段時間不容易累。', 'good'); }
+    if (u.corrupt < 0) { S.corrupt = clamp((S.corrupt || 0) + u.corrupt, 0, 30); log('侵蝕 ' + u.corrupt + '。', 'good'); }
+    if (u.corrupt > 0) addCorrupt(u.corrupt);
+    if (A('huigan')) { S.fat = clamp(S.fat + U.AN.huigan, 0, 100); log('回甘，疲累 ' + U.AN.huigan + '。', 'good'); }
+    if (A('dingxin')) { medBuff('calm', 1, 0, U.AN.calmMins); log('心神定了（' + U.AN.calmMins / 60 + ' 小時內侵蝕減半、不會被迷倒）。', 'good'); }
+    if (A('shaqi')) addCorrupt(U.AN.shaCorrupt);
+    if (U.uq === 'tongling' && S.corrupt > 0) { S.corrupt = 0; log('通靈：侵蝕全清。', 'good'); }
+    if (u.sleep && !c) {
+      if (medBuffSum('calm')) log('一陣睏意湧上來，你定住了心神（定心）。', 'good');
+      else { log('你喝下' + nm + '，眼前一黑，昏睡了 ' + u.sleep + ' 小時。', 'bad'); spendUse(i, it, U); passTime(u.sleep, { fat: -u.sleep * 4 }); return true; }
+    }
+    return spendUse(i, it, U);
+  }
+  // DEV-CRAFT：一份用掉（靈潤＝一份可以用兩次）
+  function spendUse(i, it, U) {
+    if (U && U.aff.includes('lingrun') && !it.half) { it.half = true; return true; }
+    if (it.half) delete it.half;
     it.n -= 1; if (it.n <= 0) S.pack[i] = null;
     return true;
   }
   // ---------- 鑑定：鑑物夠高自己來，否則城鎮付費 ----------
   const ID_NEED = { blue: 0, rare: 25, legend: 50 };
   const ID_FEE = { blue: 4, rare: 12, legend: 30 };
-  function identifyFee(eq) { return Math.ceil((ID_FEE[eq.rarity] || 0) * (repOk('star', 25) ? 0.5 : 1)); }
+  function identifyFee(eq) { return Math.ceil((ID_FEE[eq.rarity] || 0) * (perkOk('star', 25) ? 0.5 : 1)); }
   function identify(i, pay) {
     const it = S.pack[i]; if (!it || it.k !== 'eq' || !it.eq.unid) return false;
     const eq = it.eq; const need = ID_NEED[eq.rarity] || 0;
     if (pay) {
       const B = bld(); if (!B || !B.identify || S.scene !== 'town') return false;
+      if (shopShut()) return false;
       const fee = identifyFee(eq);
       if (S.silver < fee) { log('銀兩不足，鑑定要 ' + fee + ' 兩。', 'bad'); emit(); return false; }
       S.silver -= fee; addRep('star', fee / 50);
@@ -675,19 +1038,21 @@ window.SHL = (function () {
   function drag(from, to) {
     if (S.dead || S.scene === 'origin' || S.scene === 'naming' || from === to) return false;
     const [fz, fv] = from.split(':'); const [tz, tv] = to.split(':');
+    if (LAW && tz === 'ground' && LAW.noDrop(from)) { log(D.LAW_STR.front.noDrop, 'bad'); emit(); return false; } // SPEC-03 2.1 第 10 條
     const inShop = S.scene === 'town' && !!S.shops[S.townTab]; const inMarket = S.scene === 'town' && !!(bld() && bld().buys);
     if (fz === 'pack') {
       const i = +fv; const it = S.pack[i]; if (!it) return false;
       if (tz === 'pack') {
         const j = +tv; if (j >= S.pack.length) return false;
         const o = S.pack[j];
-        if (o && o.k !== 'eq' && o.k === it.k && o.n < D.ITEMS[o.k].stack) {
+        if (o && o.k !== 'eq' && sameStack(o, it) && o.n < D.ITEMS[o.k].stack) {
           const m = Math.min(D.ITEMS[o.k].stack - o.n, it.n); o.n += m; it.n -= m; if (it.n <= 0) S.pack[i] = null;
         } else { S.pack[i] = o; S.pack[j] = it; }
         S.trade = null; S.retreatSel = [];
         commit(); return true;
       }
       if (S.combat) { log('戰鬥中只能整理行囊。', 'bad'); emit(); return false; }
+      if (tz === 'furnace') return it.m ? false : furnaceAdd(it.k, it.k === 'eq' ? 0 : it.n, +tv, it.q || 'white'); // DEV-CAMP：拖進藥爐投料格（DEV-CRAFT：帶品級）
       if (tz === 'slot') return it.k === 'eq' ? equipTo(i, slotFits(it.eq, tv) ? tv : slotFor(it.eq)) : false;
       if (tz === 'ground') { S.pack[i] = null; S.trade = null; dropToGround(it); log('放下' + itemName(it) + '。'); commit(); return true; }
       if (tz === 'sell' && inMarket) { sell(i, it.k === 'eq' ? 1 : it.n); return true; }
@@ -720,15 +1085,17 @@ window.SHL = (function () {
   }
 
   // ================= 地圖與移動：每個地點都能走、都能探查 =================
-  function neighbors(id) {
+  // ok：邊可不可以走（DEV-WX：颶風來襲野徑不能走、颶風過後被擋的那條野徑；route() 傳入，自動繞路）
+  function neighbors(id, ok) {
     const out = [];
-    D.EDGES.forEach((e) => { if (!known(e.a) || !known(e.b)) return; if (e.a === id) out.push([e.b, e]); else if (e.b === id) out.push([e.a, e]); });
+    D.EDGES.forEach((e) => { if (!known(e.a) || !known(e.b) || (ok && !ok(e))) return; if (e.a === id) out.push([e.b, e]); else if (e.b === id) out.push([e.a, e]); });
     return out;
   }
   function route(from, to, roadOnly) {
     // Dijkstra 先求（總時數, 野徑段數）字典序最短，只走已知的地點；再在所有並列最短路線中依序比
     // (3) 路線險值 risk3(routeRisk)（以呼叫當下出發的整段路程、負重、獸潮、R 計）較低者，(4) 節點 id 序列字典序較小者。
     // SPEC-TIME 7.1b／AC 20、數值 18:14 裁定：結果不隨 NODES／EDGES 的排列順序或邊的端點寫法改變。
+    const ok = edgeOpenFn(S.t);
     const dist = {}, wild = {}, Q = Object.keys(D.NODES).filter(known);
     Q.forEach((k) => { dist[k] = Infinity; wild[k] = Infinity; }); dist[from] = 0; wild[from] = 0;
     const better = (h1, w1, h2, w2) => h1 < h2 || (h1 === h2 && w1 < w2);
@@ -736,7 +1103,7 @@ window.SHL = (function () {
     while (left.size) {
       let u = null; left.forEach((k) => { if (u === null || better(dist[k], wild[k], dist[u], wild[u])) u = k; });
       left.delete(u);
-      neighbors(u).forEach(([v, e]) => {
+      neighbors(u, ok).forEach(([v, e]) => {
         if (roadOnly && !e.road) return;
         const h = dist[u] + e.h, w = wild[u] + (e.road ? 0 : 1);
         if (better(h, w, dist[v], wild[v])) { dist[v] = h; wild[v] = w; }
@@ -746,7 +1113,7 @@ window.SHL = (function () {
     const paths = [];
     const walk = (c, edges, nodes) => {
       if (c === from) { paths.push({ edges, nodes: [from].concat(nodes) }); return; }
-      neighbors(c).forEach(([u, e]) => {
+      neighbors(c, ok).forEach(([u, e]) => {
         if ((roadOnly && !e.road) || nodes.includes(u) || dist[u] + e.h !== dist[c] || wild[u] + (e.road ? 0 : 1) !== wild[c]) return;
         walk(u, [e].concat(edges), [c].concat(nodes));
       });
@@ -761,18 +1128,26 @@ window.SHL = (function () {
   }
   // risk_base：全程官道 0.04、含野徑單段 0.22、含野徑多段 0.30（遇襲、顯示、簡報、委託單共用）
   function riskBase(edges) { return edges.some((e) => !e.road) ? (edges.length > 1 ? 0.3 : 0.22) : 0.04; }
-  // 趕路時數：ceil(Σh ÷ M)，至少 1（判檔與算時間用同一個 M）
-  function walkHours(edges) { return Math.max(1, Math.ceil(edges.reduce((a, e) => a + e.h, 0) / paceMult())); }
+  // 趕路時數（SPEC-TIME 7.2「野外步行」與腳程檔第 2 條）：T = ceil(2·Σ(h_i ÷ M_i)) ÷ 2，至少 0.5 小時。
+  // M_i 為該邊的有效腳程（含雪天，見 edgeMult），以整數百分點相除避免 6÷0.6 這類浮點誤差多進 0.5 小時。
+  // （DEV-TIME 前的實作是 ceil(Σh ÷ M) 整小時、至少 1；規格 v0.3 起已改 0.5 小時進位）
+  function walkHours(edges, t) { return walkHoursOf(edges.map((e) => [e.h, edgeMult(e, t)])); }
+  // 純公式：[[h_i, M_i], …] → 小時（M_i 已取兩位）
+  function walkHoursOf(list) {
+    const x = list.reduce((a, [h, m]) => a + (h * 100) / Math.round(m * 100), 0);
+    return Math.max(0.5, Math.ceil(2 * x - 1e-9) / 2);
+  }
   // 路線險值（唯一公式；遇襲判定、travelPreview、route() 第三層都只呼叫這一個）：
   // SPEC-TIME 7.1：risk_base × (1 + mean(w)) × wxRisk（整段路程），再乘超載、輕功、獸潮、R（SPEC-01 §4.8），
   // 0.85 封頂在所有乘項之後只做一次。t0＝出發時刻；不再看出發當下 isNight（SPEC-01 第 2 節）。
   function routeRisk(edges, t0) {
     const band = loadBand();
     const wild = edges.some((e) => !e.road);
-    let risk = riskBase(edges) * walkMult(t0, walkHours(edges) * 60);
+    let risk = riskBase(edges) * walkMult(t0, walkHours(edges, t0) * 60) * TM.modMul('riskMul', { t: t0, loc: S.loc, exposure: 'outdoor', kind: 'walk' });
     if (band.id === 'heavy' || band.id === 'over') risk *= 1.4;
     if (wild && perk('jiao', 25)) risk *= 0.8;
     if (wild && tideOn()) risk *= 1.5;
+    risk *= wxWalkRisk(edges, t0); // DEV-WX：颶風來襲 ×1.6、狂風含野徑 ×1.15（封頂仍在所有乘項之後只做一次）
     return Math.min(D.WORLD.RISK_CAP, risk * riskR(wild));
   }
   // SPEC-TIME 7.1b：先封頂 RISK_CAP，再 half-up 取三位，回傳千分位整數（防浮點：0.1495 → 150）
@@ -785,7 +1160,8 @@ window.SHL = (function () {
   }
   function travelPreview(to) {
     const edges = route(S.loc, to);
-    const sm = paceMult();
+    // 地圖趕路列用該路線的有效 M（含雪天；7.2 第 5 條）。假設：官道與野徑混走時取較低（較慢）的那個 M 顯示
+    const sm = edges.length ? Math.min.apply(null, edges.map((e) => edgeMult(e))) : paceMult();
     const hours = walkHours(edges);
     const band = loadBand();
     const xingRed = clamp(1 - profLv('jiao') * 0.003 - (S.skills.includes('jixing') ? 0.1 : 0), 0.4, 1);
@@ -796,7 +1172,12 @@ window.SHL = (function () {
     const risk = routeRisk(edges, S.t); // 畫面險級與 travel() 遇襲判定用同一個值
     const riskName = riskTier(risk);
     const via = edges.length > 1 ? D.NODES[edges.stops[0]].name : (edges[0] && edges[0].road ? '官道' : '野徑');
-    return { edges, hours, fat, food, risk, riskName, mult: sm, pace: paceName(sm), via, wild, R };
+    // 6.5：行走前預覽生存（travel() 用同一組參數真的走）；passOpts.fat 先扣回 fatred，因為 passTime 會再乘一次
+    const passOpts = { fat: fat / ((1 - affixSum('fatred') / 100) || 1), food, exposure: 'outdoor' };
+    const surv = previewSurvival(hours, passOpts);
+    // DEV-WX：路不通（颶風來襲野徑不能走、斷路且沒得繞）時 edges 為空；大霧走野徑可能迷路
+    const blocked = !edges.length && to !== S.loc, lostP = wild && weatherAt() === 'heavyfog' ? D.WX.HEAVYFOG.LOST_P : 0;
+    return { edges, hours, fat, food, risk, riskName, mult: sm, pace: paceName(sm), via, wild, R, weather: weatherAt(), wind: windAt(), passOpts, surv, blocked, lostP };
   }
   // SPEC-TIME 7.1b briefDanger「出城路險」：本鎮到每個已知目的地照 route() 的路線各算一次，取最高。
   // risk_base × R × (1 + w_now) × wxRisk × 獸潮 1.5（只乘含野徑的路線）；不含超載、詞綴；封頂後取三位分檔。
@@ -819,7 +1200,7 @@ window.SHL = (function () {
   // 委託單基準路程級（7.1b）：白天（w=0）、不超載、無獸潮、天候取當日、R 取現值
   function baseRouteTier(edges) {
     const wild = edges.some((e) => !e.road);
-    return riskTier(riskBase(edges) * riskR(wild) * D.TIME.WX_RISK[weatherNow(S.t)]);
+    return riskTier(riskBase(edges) * riskR(wild) * D.TIME.WX_RISK[weatherAt(S.t)]);
   }
   // 收集單「已知來源」只算採集點與獸跡產地（SPEC-01 4.9、Q-v5-3）；獵殺單看 QUEST_GEN.where 與該獸的獸跡
   function questSources(q) {
@@ -860,23 +1241,33 @@ window.SHL = (function () {
     if (totalWt() > carryCap() * 1.25) { log('背得太重寸步難行，先丟掉些東西。', 'bad'); return emit(); }
     const p = travelPreview(to);
     if (!p.edges.length) return;
-    const fromName = D.NODES[S.loc].name;
+    if (!deathConfirm('travel:' + to + ':' + S.t, p.surv)) return; // 預測會死：二次確認（6.5）
+    const from = S.loc, fromName = D.NODES[from].name;
     if (S.ground.items.length && S.ground.node === S.loc) log('留在' + fromName + '地面的東西沒帶走。');
-    S.fire = false;
+    S.fire = false; S.tarpAt = null; // DEV-WX：離開就收棚
     S.dest = null;
-    S.loc = to; S.ground = { node: to, items: [] };
     const bandId = loadBand().id;
-    passTime(p.hours, { fat: p.fat / ((1 - affixSum('fatred') / 100) || 1), food: p.food });
+    // B6：先 passTime（exposure 明確為 outdoor），走完才改 S.loc；途中死亡時死亡地點記為「途中」
+    enRoute = { from, to };
+    passTime(p.hours, p.passOpts);
+    // DEV-WX：大霧裡走野徑可能迷路，多走 1–2 小時（只在大霧時擲 S.rng）
+    if (!S.dead && p.lostP && rnd() < p.lostP) { const h = ri(D.WX.HEAVYFOG.LOST_H[0], D.WX.HEAVYFOG.LOST_H[1]); passTime(h, { exposure: 'outdoor' }); log(wxTx(D.WX_STR.lost, { h }), 'bad'); }
+    enRoute = null;
+    if (S.dead) return commit();
+    S.loc = to; S.ground = { node: to, items: [] };
     gainProf('jiao', 3 * p.hours);
     // 負重訓練：常態重負以上趕路才會漲
     if (bandId !== 'light') gainProf('fuz', (bandId === 'normal' ? 4 : 6) * p.hours);
     log('自' + fromName + '出發，經' + p.via + '，' + p.hours + ' 小時後抵達' + D.NODES[to].name + '。');
-    if (S.dead) return commit();
     HOOKS.lastEncRisk = p.risk; // 只給測試讀：本趟遇襲判定實際用的 risk
+    // SPEC-02 5.5／4.3：重犯以上先判賞金獵人、黑夜出城判黑水殺手（沒案時不擲骰、不動 S.rng）
+    if (LAW && LAW.travelHook(from, to, p)) return commit();
     if (rnd() < p.risk) { startEvent(to); return commit(); }
-    enterNode(to);
+    arrive(to);
     commit();
   }
+  // 抵達一個地點：城鎮先過城門（SPEC-02 第 7 節）；城門接手時回 true
+  function arrive(id) { if (LAW && LAW.gate(id)) return; enterNode(id); }
   function enterNode(id) {
     S.loc = id;
     const N = D.NODES[id];
@@ -890,7 +1281,7 @@ window.SHL = (function () {
     }
   }
   function toMap() { if (S.combat || S.dead) return; S.scene = 'map'; S.mapView = 'region'; S.event = null; S.loot = null; S.townTab = null; S.say = null; S.street = null; emit(); }
-  function enterHere() { if (S.combat || S.dead) return; enterNode(S.loc); commit(); }
+  function enterHere() { if (S.combat || S.dead) return; if (S.scene === 'map') arrive(S.loc); else enterNode(S.loc); commit(); }
   function setMapView(v) { S.mapView = v; emit(); }
 
   // ================= 城鎮：點建築進去，每棟各有老闆與服務 =================
@@ -911,14 +1302,20 @@ window.SHL = (function () {
     const m = inShop ? buysHere(it) : 1; if (!m) return 0;
     const bonus = priceBonus();
     if (it.k === 'eq') return Math.max(1, Math.floor(eqValue(it.eq) * 0.6 * bonus * m));
-    const p = priceTable()[it.k];
-    return p ? Math.max(1, Math.floor(p * bonus * m * (isPotion(it.k) && tideOn() ? D.TIDE.potMult : 1))) : 0;
+    let p = priceTable()[it.k];
+    // DEV-CRAFT（第 9 節物價）：材料與成品乘品級倍率 RARITY.mult；無名成品（自由配）以效果估價、只值七成
+    if (it.m) { const N = CR.K(it.m.sk).N; p = (it.m.named && p ? p : it.m.val) * D.RARITY[gradeOf(it)].mult * (it.m.named ? 1 : N.freePrice); }
+    else if (it.q && it.q !== 'white' && p) p *= D.RARITY[it.q].mult;
+    const rm = inShop && ROUTE ? ROUTE.sellMult(it, B) : 1; // DEV-ROUTE：行會的收購價加成（只在自家店）
+    return p ? Math.max(1, Math.floor(p * bonus * m * rm * (isPotion(it.k) && tideOn() ? D.TIDE.potMult : 1))) : 0;
   }
   // 買價：議價與口才打折；天星聲望 10 再九五折；獸潮期間藥水漲價
   function buyPrice(row) {
     const B = bld();
     let p = row.price / priceBonus();
-    if (B && B.faction === 'star' && repOk('star', 10)) p *= 0.95;
+    if (B && B.faction === 'star' && perkOk('star', 10)) p *= 0.95;
+    if (LAW && B) p *= LAW.priceMult(B); // SPEC-02 3.6、5.3：善惡段與通緝加價（加法疊加，上限 ×1.5）
+    if (ROUTE && B) p *= ROUTE.buyMult(row, B); // DEV-ROUTE：行會的買價折扣
     if (row.it.k !== 'eq' && isPotion(row.it.k) && tideOn()) p *= D.TIDE.potMult;
     return Math.max(1, Math.round(p));
   }
@@ -930,8 +1327,11 @@ window.SHL = (function () {
   function setTab(t) {
     if (S.scene !== 'town' || S.combat) return;
     if (t && (!D.BUILDINGS[t] || D.BUILDINGS[t].place !== S.loc)) return;
+    // SPEC-02 3.6／5.3：兇名、通緝檔拒絕的店不讓進；5.7 城內扒手在進店前判定
+    if (t && LAW) { const why = LAW.refuse(t); if (why) { log(why, 'bad'); return emit(); } LAW.pickpocket(); }
     S.townTab = t || null; S.trade = null; S.street = null;
     S.say = t ? { npc: D.BUILDINGS[t].npc, text: npcLine(D.BUILDINGS[t].npc, 'greet') } : null;
+    if (t) omenSay(D.BUILDINGS[t].npc); // DEV-WX：前兆日茶攤、客棧主動講
     emit();
   }
   function shopRows() { return S.shops[S.townTab] || []; }
@@ -948,6 +1348,7 @@ window.SHL = (function () {
   function buy() {
     const tr = S.trade; if (!tr || tr.mode !== 'buy') return;
     const rows = shopRows(); const row = rows[tr.idx]; if (!row || row.stock <= 0) return;
+    if (shopShut()) return;
     if (rowLocked(row)) { log('這件貨不賣生客：' + Object.keys(row.rep).map((f) => D.FACTIONS[f].name + '聲望 ' + row.rep[f]).join('、') + '。', 'bad'); return emit(); }
     const qty = row.it.k === 'eq' ? 1 : Math.min(tr.qty, row.stock);
     const cost = buyPrice(row) * qty;
@@ -968,6 +1369,7 @@ window.SHL = (function () {
       rows.splice(tr.idx, 1); S.trade = null;
     } else {
       const it = { k: row.it.k, n: qty };
+      if (D.ITEMS[it.k].grade) it.q = D.ITEMS[it.k].grade; // DEV-CRAFT：基本品級不是凡品的材料（骨粉）買來就是那個品級
       if (!canAdd(it)) { log('行囊放不下。', 'bad'); return emit(); }
       addItem(it); S.silver -= cost; row.stock -= qty;
       log('買下' + D.ITEMS[it.k].name + ' ×' + qty + '，' + cost + ' 兩');
@@ -981,6 +1383,7 @@ window.SHL = (function () {
     const it = S.pack[slot]; if (!it) return;
     const B = bld();
     if (!B || !B.buys || S.scene !== 'town') { log('要進店裡才能賣。', 'bad'); return emit(); }
+    if (shopShut()) return;
     const p = sellPrice(it); let got = p;
     if (!p) { log(B.name + '不收' + itemName(it) + '。', 'bad'); return emit(); }
     // 交易稅 5%（SPEC-01 §5.7）：在 sell() 內扣，日誌附「（交易稅 X 兩）」；熟練與聲望仍以行情所得計（沿用現況）
@@ -1019,22 +1422,31 @@ window.SHL = (function () {
   function sleepFoodCost(hours) { return 1.25 * hours; }
   function sleepToMorning(opts) {
     const now = S.t; const hours = (wakeTime(now) - now) / 60; // 起床公式不變（wakeTime）
-    passTime(hours, Object.assign({ food: sleepFoodCost(hours), fat: 0, noRegen: true }, opts || {}));
+    // 6.2 裁定：跨季睡眠以起床時刻判定冬季 ×1.25，整段同一倍率（foodSeasonAt）；exposure 為 indoor（客棧、傷兵帳）
+    passTime(hours, Object.assign({ food: sleepFoodCost(hours), fat: 0, noRegen: true, foodSeasonAt: now + hours * 60, exposure: 'indoor' }, opts || {}));
   }
   function innCost() {
     const m = townHurt(S.loc) ? 2 : 1;
-    return { rest: 8 * m, soup: 3 * m, rumor: perk('tan', 50) ? Math.ceil(D.RUMOR.cost / 2) : D.RUMOR.cost, tea: 2, nap: 2, heal: 6, cleanse: 15, bunk: repOk('dawn', 5) ? 0 : 4, drill: 15, pozhen: 30, judge: 8, yaying: 40, report: 8 };
+    // SPEC-02 3.6：客棧、茶攤的價格依善惡段與通緝加價；鴉衛（偏正）對惡名要價 ×1.5、見聞換錢 ×0.8。沒案時倍率皆 1
+    const mi = LAW ? LAW.priceMult({ type: 'inn' }) : 1, mt = LAW ? LAW.priceMult({ type: 'tea' }) : 1, mc = LAW ? LAW.crowMult() : { price: 1, report: 1 };
+    const r = (x) => Math.round(x);
+    return { rest: r(8 * m * mi), soup: r(3 * m * mi), rumor: perk('tan', 50) ? Math.ceil(D.RUMOR.cost / 2) : D.RUMOR.cost, tea: r(2 * mt), nap: r(2 * mt), heal: ROUTE ? Math.ceil(6 * ROUTE.svcMult('heal')) : 6, cleanse: 15, bunk: repOk('dawn', 5) ? 0 : 4, drill: 15, pozhen: 30, judge: r(8 * mc.price), yaying: r(40 * mc.price), report: 8 * mc.report };
   }
   // 建築服務：一律先檢查人在不在那種建築裡
   function service(k, arg) {
     if (S.scene !== 'town' || S.dead) return;
+    if (shopShut()) return; // 8.1：打烊時服務停用（客棧、傷兵帳、神廟、關樓 24 小時）
     const c = innCost();
     switch (k) {
       case 'rest': if (!inBld('inn') || !pay(c.rest)) return;
-        sleepToMorning({ hpFloor: 1 }); S.hp = maxHp(); S.fat = 0; if (S.corrupt) { S.corrupt = Math.max(0, S.corrupt - 10); S.hp = maxHp(); }
+        sleepToMorning({ hpFloor: 1 }); S.hp = maxHp(); S.fat = 0; S.cold = 0; // 6.4：客棧睡一夜寒意歸 0（與疲累同步） if (S.corrupt) { S.corrupt = Math.max(0, S.corrupt - 10); S.hp = maxHp(); }
         log('歇了一夜，疲累清零、生命回滿。', 'good'); break;
+      // DEV-CAMP（SPEC-CAMP 3）：兩間客棧賣柴，1 兩 1 根
+      case 'wood': if (!inBld('inn')) return; if (!canAdd({ k: 'wood', n: 1 })) { log('行囊放不下。', 'bad'); return emit(); } if (!pay(D.CAMP.INN_WOOD)) return;
+        addItem({ k: 'wood', n: 1 }); log('跟掌櫃買了 1 根柴，' + D.CAMP.INN_WOOD + ' 兩。'); break;
       case 'soup': if (!inBld('inn') || !pay(c.soup)) return;
-        S.food = clamp(S.food + 30, 0, 100); passTime(0.5, { food: 0, fat: 0 }); log('喝了碗熱湯，飽食 +30'); break;
+        // Q3：熱湯 +30 → +35（價格不變）；10.2：寒意 −15
+        S.food = clamp(S.food + D.TIME.SOUP.food, 0, 100); S.cold = clamp((S.cold || 0) + D.TIME.SOUP.cold, 0, 100); passTime(0.5, { food: 0, fat: 0 }); log('喝了碗熱湯，飽食 +' + D.TIME.SOUP.food + '、寒意 ' + D.TIME.SOUP.cold); break;
       case 'tea': if (!inBld('tea') || !pay(c.tea)) return;
         S.fat = clamp(S.fat - 10, 0, 100); S.food = clamp(S.food + 10, 0, 100); passTime(0.5, { food: 0, fat: 0 }); log('喝了碗粗茶，疲累 −10、飽食 +10'); break;
       case 'nap': if (!inBld('tea') || !pay(c.nap)) return;
@@ -1044,14 +1456,14 @@ window.SHL = (function () {
       case 'cleanse': if (!inBld('medic')) return; if (!S.corrupt) { log('你身上沒有侵蝕。'); return emit(); } if (!pay(c.cleanse)) return;
         passTime(2, { fat: 5 }); S.corrupt = 0; log('放血、敷藥、灌湯。侵蝕退了。', 'good'); break;
       case 'bunk': if (!inBld('medic') || !pay(c.bunk)) return;
-        sleepToMorning({ hpFloor: 1 }); S.fat = 0; S.hp = Math.min(maxHp(), S.hp + 30); log('在營帳的通鋪睡了一夜，疲累清零、生命 +30。', 'good'); break;
+        sleepToMorning({ hpFloor: 1 }); S.fat = 0; S.cold = 0; S.hp = Math.min(maxHp(), S.hp + 30); log('在營帳的通鋪睡了一夜，疲累清零、生命 +30。', 'good'); break;
       case 'drill': {
         const P = PROF[arg]; if (!inBld('drill') || !P || P.grp !== 'wu') return; if (!pay(c.drill)) return;
         passTime(4, { fat: 20 }); if (S.dead) return commit();
         gainProf(arg, 30); addRep('dawn', 0.5); log('在校場操練' + P.name + ' 4 小時。', 'good'); break;
       }
       case 'pozhen': if (!inBld('drill') || S.skills.includes('pozhen')) return;
-        if (!repOk('dawn', 10)) { log('霍青：「先替軍團辦幾件事再說。」（破曉軍團聲望 10）', 'bad'); return emit(); } if (!pay(c.pozhen)) return;
+        if (!perkOk('dawn', 10)) { log('霍青：「先替軍團辦幾件事再說。」（破曉軍團聲望 10）', 'bad'); return emit(); } if (!pay(c.pozhen)) return;
         passTime(4, { fat: 15 }); S.skills.push('pozhen'); log('霍青傳你〈破陣〉。', 'good'); break;
       case 'offer': if (!inBld('shrine')) return;
         if (countItem('incense') < 1) { log('身上沒有線香。天星分號有賣。', 'bad'); return emit(); }
@@ -1068,19 +1480,29 @@ window.SHL = (function () {
         const fresh = S.codex.filter((x) => !S.reported.includes(x));
         if (!fresh.length) { log('鴉首：「沒有新的，就別佔我的火。」'); return emit(); }
         fresh.forEach((x) => S.reported.push(x));
-        const got = fresh.length * c.report; S.silver += got; S.stats.maxSilver = Math.max(S.stats.maxSilver, S.silver);
+        const got = Math.round(fresh.length * c.report); S.silver += got; S.stats.maxSilver = Math.max(S.stats.maxSilver, S.silver);
         addRep('crow', fresh.length * 2); log('向鴉首回報 ' + fresh.length + ' 條見聞，得銀 ' + got + ' 兩。', 'good'); break;
       }
       case 'judge': {
         const r = S.rumors.find((x) => x.id === arg); if (!inBld('crow') || !r) return;
-        if (!repOk('crow', 6)) { log('鴉首：「我不替生人看路。」（鴉衛聲望 6）', 'bad'); return emit(); } if (!pay(c.judge)) return;
+        if (!perkOk('crow', 6)) { log('鴉首：「我不替生人看路。」（鴉衛聲望 6）', 'bad'); return emit(); } if (!pay(c.judge)) return;
         r.hint = D.RUMOR.hint[r.truth]; r.traced = true; r.judged = true;
         log('鴉首看了一眼：「' + D.RUMOR.trace[r.truth] + '」', 'good'); break;
       }
+      // DEV-WX（SPEC-WX 第 4 節）：鴉衛聲望夠的人可以問未來 3 日（一定準）
+      case 'wxask': {
+        if (!inBld('crow')) return;
+        const C = D.WX.CROW, X = D.WX_STR;
+        if (!repOk('crow', C.rep)) { log(wxTx(X.crowNeed, C), 'bad'); return emit(); }
+        if (!pay(C.cost)) return;
+        log(X.crowHead);
+        TM.forecast(S.t, C.days).forEach((f) => log(wxTx(X.crowDay, { d: '第 ' + f.day + ' 日', weather: wxDayName(f), wind: windName(f.wind), ev: f.event ? '・' + evName(f.event) : '' })));
+        break;
+      }
       case 'yaying': if (!inBld('crow') || S.skills.includes('yaying')) return;
-        if (!repOk('crow', 14)) { log('鴉首沒有回答。（鴉衛聲望 14）', 'bad'); return emit(); } if (!pay(c.yaying)) return;
+        if (!perkOk('crow', 14)) { log('鴉首沒有回答。（鴉衛聲望 14）', 'bad'); return emit(); } if (!pay(c.yaying)) return;
         passTime(3, { fat: 10 }); S.skills.push('yaying'); log('鴉首教了你怎麼把自己藏進影子裡。習得〈鴉影〉。', 'good'); break;
-      default: return;
+      default: if (LAW && LAW.service(k, arg)) break; return; // SPEC-02：銷過、繳罰金、自首、疏通
     }
     commit();
   }
@@ -1099,12 +1521,13 @@ window.SHL = (function () {
   function streetTalk(npc) {
     const N = D.NPCS[npc]; const P = place(); if (!N || !P || !P.street.includes(npc) || S.townTab) return;
     S.street = npc; S.say = { npc, text: npcLine(npc, 'greet') };
+    omenSay(npc); // DEV-WX：老礦工
     emit();
   }
   function streetClose() { S.street = null; S.say = null; emit(); }
 
   // ================= 委託（任務板） =================
-  function questReward(q) { return Math.round(q.reward * (perk('yi', 25) ? 1.1 : 1) * (repOk('dawn', 20) ? 1.15 : 1)); }
+  function questReward(q) { return Math.round(q.reward * (perk('yi', 25) ? 1.1 : 1) * (perkOk('dawn', 20) ? 1.15 : 1)); }
   function boardTowns() { return Object.keys(D.PLACES).filter((p) => D.PLACES[p].board); }
   // DEV-04（SPEC-01 §4.9）：委託板種類權重。deliver ×clamp(P/50, 0.4, 1.6)；P 用該鎮最近一次日結後的值（假設：questTick 在 townTick 之後）
   function questKinds(town) {
@@ -1183,6 +1606,7 @@ window.SHL = (function () {
   function questAct(id) {
     const q = S.quests.find((x) => x.id === id); if (!q || S.scene !== 'town') return;
     if (q.giver ? S.street !== q.giver : !inBld('board')) return;
+    if (!q.giver && shopShut()) return; // 委託板（board）08:00–17:00
     if (q.status === 'open' || q.status === 'hidden') {
       if (q.kind === 'deliver') {
         if (S.silver < q.deposit) { log('押金不足（' + q.deposit + ' 兩）。', 'bad'); return emit(); }
@@ -1202,6 +1626,7 @@ window.SHL = (function () {
     gainProf('yi', 4);
     if (!q.giver) addRep('dawn', q.kind === 'clear' ? 4 : q.kind === 'tide' ? 5 : 2);
     if (q.kind === 'deliver') addRep('star', 2);
+    if (LAW && q.id === 'b_refugee') LAW.act('return_tag_kin', { seen: true }); // SPEC-02 3.2：替遺屬找回軍牌（重善）
     log('交付委託「' + q.title + '」，得銀 ' + r + ' 兩' + (q.deposit ? '（含退還押金）' : ''), 'good');
     commit();
   }
@@ -1249,6 +1674,7 @@ window.SHL = (function () {
   }
   function hearRumor() {
     if (!inBld('inn') && !inBld('tea')) return;
+    if (shopShut()) return;
     const day = dayOf(S.t); const free = S.freeRumor[S.loc] !== day; const cost = free ? 0 : innCost().rumor;
     if (S.rumors.length >= D.RUMOR.max) { log('傳聞記得太多了，先去查證幾則再說。', 'bad'); return emit(); }
     if (S.silver < cost) { log('銀兩不足，請不起酒。', 'bad'); return emit(); }
@@ -1390,10 +1816,12 @@ window.SHL = (function () {
       if (td.kills >= td.need) {
         if (q) { q.status = 'done'; q.due = null; }
         repelToday = td.town;
+        if (LAW && td.kills > 0) LAW.act('hold_tide', { seen: true }); // SPEC-02 3.2：擊退獸潮並在場出力（重善）
         log('獸潮退了。' + D.NODES[td.town].name + '守住了，委託板可領「擊退獸潮」的賞。', 'good');
       } else if (tw && wrnd('tide', day, 0) < D.WORLD.P_DEF[clamp(gY, 0, 3)]) {
         S.quests = S.quests.filter((x) => x.kind !== 'tide'); // 玩家沒殺滿不領賞，賞金委託照〔既有〕撕榜
         repelToday = td.town;
+        if (LAW && td.kills > 0) LAW.act('hold_tide', { seen: true }); // 守軍擋下、玩家期間有出力：一樣算擋下獸潮
         log('守軍擋下了獸潮。', 'good');
       } else {
         S.quests = S.quests.filter((x) => x.kind !== 'tide');
@@ -1450,7 +1878,8 @@ window.SHL = (function () {
     if (!t || !PL) return null;
     const named = PL.street.length;
     const patrol = clamp(t.Geff | 0, 0, 3);
-    const anon = Math.max(0, Math.min(Math.round(t.P / 10), CROWD_MAX - named - patrol));
+    // DEV-WX：壞天氣路人變少（颶風來襲全躲起來；D.WX.CROWD）
+    const anon = Math.max(0, Math.round(Math.min(Math.round(t.P / 10), CROWD_MAX - named - patrol) * wxCrowdMult()));
     return { P: t.P, Geff: t.Geff, named, patrol, anon, total: named + patrol + anon };
   }
   function garrisonName(g) { return D.WORLD.GARRISON_NAMES[clamp(g | 0, 0, 3)]; }
@@ -1492,7 +1921,8 @@ window.SHL = (function () {
       const t = W.towns[tid], y = snap[tid], bs = Wd.BASE[tid];
       const prevBrief = t.brief || {};
       // 5.1 稅（用目前 taxCut 算 Inc，之後才遞減計數器）
-      const mult = HOOKS.taxMult[tid] === undefined ? 1 : HOOKS.taxMult[tid];
+      const wxT = wxTownAdj(tid, day); // DEV-WX：颶風來襲與過後、大雨大雪天（SPEC-WX 3.1、第 5 節；幅度保守）
+      const mult = (HOOKS.taxMult[tid] === undefined ? 1 : HOOKS.taxMult[tid]) * wxT.taxMult;
       const incFull = Wd.K_TAX[tid] * y.P * (Wd.TAX_O0 + Wd.TAX_O1 * y.O) * mult;
       const cut = t.taxCut > 0;
       const Inc = incFull * (cut ? Wd.TAX_CUT_MULT : 1);
@@ -1515,7 +1945,7 @@ window.SHL = (function () {
       }
       // 5.3 繁榮與治安（獸潮項 tideDelta 待 DEV-04；販人回饋 −0.2×soldToday 屬 §5.10，無人認領，恆 0）
       const Pcap = Wd.P_CAP;
-      const Pstar = bs.P_base + Wd.P_OF_O * (y.O - bs.O_base) + (HOOKS.pTargetOffset[tid] || 0);
+      const Pstar = bs.P_base + Wd.P_OF_O * (y.O - bs.O_base) + (HOOKS.pTargetOffset[tid] || 0) + wxT.pOff;
       const Ostar = bs.O_base + Wd.O_OF_P * (y.P - bs.P_base) - Wd.O_OF_B * (B - Wd.B_REF) + Wd.O_PER_G * (t.Geff - bs.G0) + Wd.PATROL[t.Lpat];
       const td = tideDelta(tid, day);
       let eps = 0;
@@ -1598,6 +2028,7 @@ window.SHL = (function () {
     if (before > 0 && R.crew <= 0 && !R.crewWiped) {
       R.crewWiped = true; addRep('dawn', Wd.WIPE_REP);
       log('斷路幫的據點被端了。破曉軍團聲望 +' + Wd.WIPE_REP + '。', 'good');
+      if (LAW) LAW.act('clear_camp', { seen: true }); // SPEC-02 3.2：剿匪（清空匪巢）＝中善
     }
   }
   // §4.6／§5.7 資助巡邏：在委託板建築（灰窯鎮衙、渡陰破曉募兵處）捐 N 兩進 F（Fcap 500，超過只收到上限）；
@@ -1664,9 +2095,17 @@ window.SHL = (function () {
 
   // ================= 探查：每個地點固定幾樣發現，依序找到 =================
   function exploreInfo(id) { id = id || S.loc; return { found: S.found[id] || 0, total: (D.EXPLORE[id] || []).length }; }
-  function extraPoints(id) { return (D.EXPLORE[id] || []).slice(0, S.found[id] || 0).filter((e) => e.kind === 'point').map((e) => e.point); }
-  function wildPoints(id) { return D.WILDS[id].points.concat(extraPoints(id)); }
+  // DEV-ROUTE：再接上行會的門路採集點與臨時礦脈（ROUTE.extraPoints）
+  function extraPoints(id) { return (D.EXPLORE[id] || []).slice(0, S.found[id] || 0).filter((e) => e.kind === 'point').map((e) => e.point).concat(ROUTE ? ROUTE.extraPoints(id) : []); }
+  // DEV-CRAFT：加上只在特定季節、天候、時段才有的採集點（SPEC-CRAFT 2.3）；可採次數存在當日的 nodeState。DEV-WX 的天象採集點（wxPoints）併在基本點裡。
+  function wildPoints(id) {
+    const base = D.WILDS[id].points.concat(extraPoints(id), wxPoints(id)), sp = S ? spawnPoints(id) : [];
+    if (sp.length) { const ns = nodeState(id); sp.forEach((p) => { if (ns.pts[p.id] === undefined) ns.pts[p.id] = p.max; }); }
+    return base.concat(sp);
+  }
   function localBeast(id) {
+    // DEV-WX 3.5：紅霧潮來襲時，西側地點的夜警與遇險有機率換成紅霧妖（只在那時候擲 S.rng）
+    if (D.WX.REDMIST.WEST.includes(id) && evStrike('redmist') && rnd() < D.WX.REDMIST.WRAITH_P) return 'wraith';
     if (D.DUNGEONS[id]) return D.DUNGEONS[id].floors[0][0];
     const W = D.WILDS[id]; const t = W && W.points.filter((x) => x.kind === 'track' && D.ENEMIES[x.enemy].beast);
     return t && t.length ? pick(t).enemy : 'wolf';
@@ -1720,24 +2159,201 @@ window.SHL = (function () {
     commit();
   }
 
-  // ================= 製作（營火／藥爐） =================
-  function canCraftHere(R) {
-    if (S.scene === 'wild' && S.fire) return true;
-    return !R.fireOnly && inBld('apoth');
+  // ================= 製藥（SPEC-CAMP 第 2 節的藥爐；DEV-CRAFT 起改由 js/craft.js 的合成引擎算） =================
+  // 存檔欄位（缺欄位的舊存檔讀檔時以預設補，不升 SCHEMA）：
+  //   S.recipes   已會的藥方 id（開局＝凡方 4 張；資料在 SHL_CRAFT_DATA.SKILLS.yao.recipes）
+  //   S.furnace   { slots: [ {k, q?, n} | null ×5 ], lead, method }：投料只是「預定」，東西仍在行囊裡，煉下去才扣
+  //   S.crafts    { yao: { know 發現的性, made 做過的成品, learned 悟出的圖譜, broken 炸壞的爐, blasts, tastes, n } }
+  //   S.wardUntil 祛瘴丸（與化毒的藥）藥力到這個時刻（分鐘）為止
+  //   S.medfx     藥的持續效果 [{ k: maxhp／rest／calm／regenH／regenR, v, left?, until? }]
+  const YAO = 'yao';
+  function campFields(st) {
+    if (typeof st.wardUntil !== 'number') st.wardUntil = 0;
+    if (!Array.isArray(st.medfx)) st.medfx = [];
+    const keep = S; S = st; CR.skills().forEach((sk) => CR.fields(sk)); S = keep;
   }
+  // 引擎的 host 介面：引擎只透過這裡碰遊戲狀態（js/craft.js 不直接用 SHL）
+  let crForce = null; // 測試用：強制合成的擲骰（_debug.craftForce）；不存檔
+  CR.bind({
+    S: () => S, rnd, log, emit, commit, passTime, gainProf, profLv, perk, fx: (o) => fx(o),
+    count: countItem, countMat, removeMat, remove: removeItem, addItem, day: () => dayOf(S.t),
+    crnd: (tag, i) => { const r = CR.rec(YAO); return wrnd('craft:' + tag, r.n, i + 17 * (S.stats.crafts || 0)); },
+    force: () => crForce,
+    hurt: (n, cause) => { S.hp -= n; if (S.hp <= 0) { S.stats.cause = cause; checkDeath(cause); } },
+    corrupt: (n) => addCorrupt(n),
+    pay: (n) => pay(n),
+    shopShut: () => shopShut(),
+    open: () => { if (S.overlay !== 'furnace') S.overlay = 'furnace'; },
+    freeLead: (kind) => kind === 'water' && hasWater(),
+    facts: () => { const B = bld(); return { scene: S.scene, bld: B && B.place === S.loc ? B : null, bid: S.townTab, open: !!(B && isOpen(S.townTab)), fire: !!S.fire }; },
+    mats: (sk) => { const out = []; S.pack.forEach((it) => { if (it && it.k !== 'eq' && !it.m && CR.isMat(sk, it.k)) { const q = it.q || 'white'; const o = out.find((x) => x.k === it.k && x.q === q); if (o) o.n += it.n; else out.push({ k: it.k, q, n: it.n }); } }); return out; },
+  });
+  // 水（3.3）：城鎮設施一律有；野外看地點的 water 欄（沒標的當作沒有），或身上帶水囊
+  function hasWater() {
+    if (S.scene === 'town') return true;
+    const W = D.WILDS[S.loc];
+    return !!(W && W.water) || countItem('waterskin') > 0;
+  }
+  // 舊介面（DEV-CAMP）全部轉給引擎；行為照 SPEC-CRAFT
+  function stoveInfo() { const st = CR.station(YAO); return { ok: st.ok, src: st.src, name: st.src === 'pack' ? st.sname : st.name, sname: st.sname || st.name, why: st.why, slots: st.slots, cap: st.cap, grade: st.grade, broken: !!st.broken }; }
+  function furnaceInfo() { const f = CR.info(YAO); f.stove = stoveInfo(); return f; }
+  function furnaceAdd(k, n, slot, q) { return CR.add(YAO, k, n, slot, q); }
+  function furnaceTake(i) { return CR.take(YAO, i); }
+  function furnaceClear() { return CR.clear(YAO); }
+  function furnaceFill(rid) { return CR.fill(YAO, rid); }
+  function furnaceBrew() { return CR.brew(YAO); }
+  function furnaceLead(id) { return CR.setLead(YAO, id); }
+  function furnaceMethod(id) { return CR.setMethod(YAO, id); }
+  function furnaceTaste(k, q) { return CR.taste(YAO, k, q); }
+  function furnaceRepair(key) { return CR.repair(YAO, key); }
+  function furnaceTeach() { return CR.teach(YAO); }
+  // 藥爐浮層能不能開：能用，或炸壞了（打開才看得到「修」）
+  function furnaceOpenable() { const st = stoveInfo(); return st.ok || st.broken; }
+  function openFurnace() { const st = stoveInfo(); if (!furnaceOpenable()) { log(st.why + '。', 'bad'); return emit(); } S.overlay = 'furnace'; emit(); }
+  function medRecipes() { return CR.K(YAO).recipes; }
+  // 已會的方子：烹食（一律會）＋已學的藥方（藥方標 kind: 'med'，給舊介面）
+  function knownRecipes() { return D.RECIPES.filter((r) => r.kind === 'cook').concat(medRecipes().filter((r) => S.recipes.includes(r.id)).map((r) => Object.assign({ kind: 'med' }, r))); }
+  function isHerb(k) { return CR.isMat(YAO, k); }
+  function herbsInPack() {
+    const out = [], sl = CR.sess(YAO).slots;
+    S.pack.forEach((it) => { if (it && it.k !== 'eq' && !it.m && isHerb(it.k)) { const q = it.q || 'white'; const o = out.find((x) => x.k === it.k && x.q === q); if (o) o.n += it.n; else out.push({ k: it.k, q, n: it.n }); } });
+    out.forEach((x) => { x.used = sl.reduce((a, y) => a + (y && y.k === x.k && (y.q || 'white') === x.q ? y.n : 0), 0); });
+    return out;
+  }
+  function recipeLack(R) { return CR.lack(YAO, R); }
+  function canCraftHere(R) {
+    if (R.kind === 'cook') return S.scene === 'wild' && !!S.fire;
+    return stoveInfo().ok && S.recipes.includes(R.id);
+  }
+  // 舊介面：craft(rid)。藥方＝點方子自動填料再煉；烹食＝只要營火（SPEC-CAMP 4.4，現況不變）
   function craft(rid) {
-    const R = D.RECIPES.find((r) => r.id === rid);
-    if (!R || !canCraftHere(R)) { log(R && R.fireOnly ? '需要先生起營火。' : '需要營火或城鎮藥爐。', 'bad'); return emit(); }
+    const C = D.RECIPES.find((r) => r.id === rid && r.kind === 'cook');
+    if (S.dead) return;
+    if (C) return cook(C);
+    const R = CR.recipe(YAO, rid);
+    if (!R) return;
+    if (!S.recipes.includes(rid)) { log('還不會「' + R.name + '」這個方子。', 'bad'); return emit(); }
+    const st = stoveInfo();
+    if (!st.ok) { if (st.src === 'bld' && !st.broken && shopShut()) return; log(st.why + '。', 'bad'); return emit(); }
+    if (!furnaceFill(rid)) return;
+    furnaceBrew();
+  }
+
+  // ---------- 成品的效果（useItem、戰鬥行動列共用） ----------
+  // 舊物品（沒有 m）照 ITEMS 的 use；油＝塗刃
+  function useOf(it) {
+    const I = D.ITEMS[it.k];
+    if (it.m) {
+      const T = CR.K(it.m.sk), F = T.forms[it.m.form] || {};
+      return { use: it.m.use || {}, hit: it.m.hit || {}, mode: it.m.mode, aff: it.m.aff || [], uq: it.m.uq, combat: !!F.combat, AN: T.affixN, sk: it.m.sk };
+    }
+    const u = I.use || {};
+    return { use: u, hit: u.oil ? { poison: 0.5, poisonTurns: 3 } : {}, mode: u.oil ? 'coat' : 'drink', aff: [], uq: null, combat: !!(u.hp || u.fat || u.oil || u.cure || u.unbleed), AN: CR.K(YAO).affixN, sk: null };
+  }
+  // 戰鬥中能不能用、要不要停用（給行動列）
+  function combatUsable(it) {
+    if (!it || it.k === 'eq' || D.ITEMS[it.k].type !== 'use') return false;
+    const U = useOf(it), u = U.use;
+    if (!U.combat || u.sleep || u.hp < 0) return false;
+    if (U.mode === 'coat' || U.mode === 'throw') return true;
+    return !!(u.hp || u.fat || u.cure || u.unbleed || u.cold || u.ward);
+  }
+  function combatDisabled(it) {
+    const c = S.combat, U = useOf(it), u = U.use;
+    return !!((U.mode === 'coat' && c.oil) || (u.cure && !u.ward && Object.keys(u).every((k) => k === 'cure') && !c.poison));
+  }
+  // 藥效打在敵人身上（塗刃命中、撒出去）：毒、失衡、昏睡（昏睡＝失衡多回合）
+  function medHit(e, h, sure) {
+    if (!h || e.hp <= 0) return;
+    if (h.poison && (sure || rnd() < h.poison)) { e.poison = Math.max(e.poison, h.poisonTurns || 3); log(e.name + '中毒了。', 'good'); fx({ t: 'e_text', i: e.idx, text: '中毒' }); }
+    // 失衡、昏睡不疊加（敵人還沒站穩時不再上）；首領有一半機會穩住（同招式的失衡）
+    const boss = D.ENEMIES[e.id].boss;
+    if ((h.stag || h.sleep) && e.stag > 0) return;
+    if ((h.stag || h.sleep) && boss && !sure && rnd() < 0.5) { log(e.name + '穩住了。'); return; }
+    if (h.stag && (sure || rnd() < h.stag)) { e.stag = Math.max(e.stag, h.stagTurns || 1); e.charged = false; log(e.name + '腿一軟，失去平衡。', 'good'); fx({ t: 'e_text', i: e.idx, text: '失衡' }); }
+    if (h.sleep && (sure || rnd() < h.sleep)) { e.stag = Math.max(e.stag, h.sleepTurns || 2); e.charged = false; log(e.name + '昏昏沉沉。', 'good'); fx({ t: 'e_text', i: e.idx, text: '昏睡' }); }
+  }
+  // 塗刃命中時：舊淬毒油（c.oil === true）照舊 50% 中毒 3 回合；合成的油照藥效，無味的第一下必定發作，通靈每下必定發作
+  function oilHit(e) {
+    const c = S.combat;
+    if (c.oil === true) { if (rnd() < 0.5 * wxFxMult('oil')) { e.poison = 3; log(e.name + '中毒了。', 'good'); fx({ t: 'e_text', i: e.idx, text: '中毒' }); } return; }
+    const sure = c.oil.sure || (c.oil.first && !c.oil.used);
+    c.oil.used = true;
+    const wm = wxFxMult('oil'); if (!sure && wm < 1 && rnd() >= wm) return; // DEV-WX：雨天塗刃的藥效打折（只在雨天才多擲一次）
+    medHit(e, c.oil, sure);
+  }
+  // 藥的持續效果
+  function medBuff(k, v, left, mins) { S.medfx = (S.medfx || []).filter((x) => x.k !== k || k === 'regenH' || k === 'regenR'); S.medfx.push(mins ? { k, v, until: S.t + mins } : { k, v, left }); }
+  function medBuffSum(k) { return ((S && S.medfx) || []).filter((x) => x.k === k && (x.until === undefined || x.until > S.t) && (x.left === undefined || x.left > 0)).reduce((a, x) => a + x.v, 0); }
+  // 綿長：每回合（戰鬥）回一次
+  function medTickCombat() {
+    (S.medfx || []).forEach((x) => { if (x.k === 'regenR' && x.left > 0 && S.hp > 0) { S.hp = Math.min(maxHp(), S.hp + x.v); x.left--; log('藥力化開，生命 +' + x.v, 'good'); fx({ t: 'p_heal', d: x.v, php: S.hp }); } });
+    S.medfx = (S.medfx || []).filter((x) => x.left === undefined || x.left > 0);
+  }
+  // 每個時間切片：綿長（平時每小時回一次；戰鬥裡沒用完的也在戰後照小時發完）、到期的清掉
+  TM.on('time.slice', (e) => {
+    if (!S || !S.medfx || !S.medfx.length) return;
+    S.medfx.forEach((x) => { if ((x.k === 'regenH' || x.k === 'regenR') && x.left > 0 && e.t1 - e.t0 >= 30) { S.hp = Math.min(maxHp(), S.hp + x.v); x.left--; } });
+    S.medfx = S.medfx.filter((x) => (x.left === undefined || x.left > 0) && (x.until === undefined || x.until > S.t));
+  });
+  // 安神：藥力內疲累累積變少（Time.mod fatMult；見回報：規格寫「睡眠回復加成」，切片結算沒有睡眠的接口，先做成這樣）
+  TM.mod('fatMult', () => { const v = medBuffSum('rest'); return v ? Math.max(1 - CD.USE.restCap, 1 - v / 100) : 1; });
+  // 湯劑會壞（10 題 6 ★）：過了到期日的湯，在換日時變成藥渣
+  TM.on('time.newDay', (e) => {
+    if (!S) return;
+    let n = 0;
+    const rot = (arr) => arr.forEach((it, i) => { if (it && it.x && it.x < e.day) { n += it.n; arr[i] = { k: 'dregs', n: it.n }; } });
+    rot(S.pack); if (S.ground && S.ground.items) rot(S.ground.items);
+    if (n) log(n + ' 份湯藥放壞了，只剩藥渣。', 'bad');
+  });
+
+  // ---------- 採集：條件採集點與材料品級（SPEC-CRAFT 2.2、2.3） ----------
+  function rainedYesterday() { return FORCE_WX ? FORCE_WX === 'rain' : TM.weatherBase(S.seed, TM.wdayOf(S.t) - 1) === 'rain'; }
+  // 天候加深的接口：window.SHL_TIME.wxSince(kind, t) 回傳距離上次該天象結束過了幾天（沒發生過＝Infinity）；沒有這個函式就當作沒發生過
+  function wxSince(kind) { const f = window.SHL_TIME && window.SHL_TIME.wxSince; try { return typeof f === 'function' ? f(kind, S.t) : Infinity; } catch (e) { return Infinity; } }
+  function spawnOn(sp) {
+    const w = sp.when || {}, day = dayOf(S.t);
+    if (w.season && !w.season.includes(seasonOf(S.t))) return false;
+    if (w.phase && !w.phase.includes(phaseOf(S.t))) return false;
+    if (w.wx && !w.wx.includes(weatherAt(S.t))) return false;
+    if (w.rainYesterday && !rainedYesterday()) return false;
+    if (w.chance !== undefined && !(wrnd('spawn:' + sp.id, day, 0) < w.chance)) return false;
+    if (w.after && !(wxSince(w.after.kind) <= w.after.days) && !(w.orChance !== undefined && wrnd('spawn:' + sp.id, day, 1) < w.orChance)) return false;
+    return true;
+  }
+  function spawnPoints(id) {
+    const all = CD.SPAWNS.filter((sp) => sp.at.includes(id)), pos = CD.SPAWN_POS[id] || [];
+    const wx = weatherAt(S.t);
+    return all.map((sp, i) => ({ sp, i })).filter((x) => pos[x.i] && spawnOn(x.sp)).map(({ sp, i }) => ({ id: sp.id, kind: 'herb', item: sp.item, max: (sp.wxMax && sp.wxMax[wx]) || sp.max, x: pos[i][0], y: pos[i][1], label: D.ITEMS[sp.item].name, one: true, spawn: true }));
+  }
+  // 採到的品級：材料的基本品級往上擲（世界擲骰，不吃 S.rng，舊的採集亂數不變）
+  function gatherGrade(k, salt) {
+    const G = CD.GATHER_GRADE, base = D.ITEMS[k].grade || 'white';
+    const pBlue = (G.blue + profLv('cai') * G.perLv) * (rainedYesterday() ? G.rainMul : 1);
+    let pRare = G.rare;
+    const sp = G.special[k]; if (sp && wxSince(sp.after) <= sp.days) pRare = sp.rare;
+    const u = wrnd('grade:' + k, dayOf(S.t), (S.stats.gathers || 0) * 31 + (salt || 0));
+    if (base === 'white') return u < pRare ? 'rare' : u < pRare + pBlue ? 'blue' : 'white';
+    if (base === 'blue') return u < pBlue / G.highDiv ? 'rare' : 'blue';
+    return base;
+  }
+  function gradeItem(k, n, salt) { const q = gatherGrade(k, salt); return q === 'white' ? { k, n } : { k, n, q }; }
+  // 剝皮時低機率（獸膽）
+  function skinDrops() {
+    const out = [];
+    CD.SKIN_DROPS.forEach((d, j) => { if (wrnd('skin:' + d.item, dayOf(S.t), (S.stats.kills || 0) * 7 + j) < d.p) out.push(gradeItem(d.item, 1, j)); });
+    return out;
+  }
+  function cook(R) {
+    if (!(S.scene === 'wild' && S.fire)) { log('需要先生起營火。', 'bad'); return emit(); }
     if (countItem(R.mat) < R.n) { log('材料不足：' + D.ITEMS[R.mat].name + ' ' + countItem(R.mat) + '/' + R.n, 'bad'); return emit(); }
-    const food = R.out === 'ration'; const sk = food ? 'peng' : 'yao';
-    const saved = !food && perk('yao', 25) && R.n > 1 && rnd() < 0.3;
-    const dbl = food ? perk('peng', 25) && rnd() < 0.3 : perk('yao', 50) && rnd() < 0.25;
-    removeItem(R.mat, saved ? R.n - 1 : R.n);
+    const dbl = perk('peng', 25) && rnd() < 0.3;
+    removeItem(R.mat, R.n);
     passTime(R.h, { fat: 1 });
     if (S.dead) return commit();
     addItem({ k: R.out, n: dbl ? 2 : 1 });
-    gainProf(sk, 6); S.stats.crafts++;
-    log('製成' + R.name + (dbl ? ' ×2' : '') + (saved ? '（省下 1 份材料）' : ''), 'good');
+    gainProf('peng', 6); S.stats.crafts++;
+    log('製成' + R.name + (dbl ? ' ×2' : ''), 'good');
     commit();
   }
 
@@ -1757,25 +2373,29 @@ window.SHL = (function () {
     passTime(hours, { fat });
     if (S.dead) return commit();
     ns.pts[p.id] -= 1;
-    let n = herb ? ri(1, 2) : 1;
+    let n = herb ? (p.one ? 1 : ri(1, 2)) : 1; // DEV-CRAFT：條件採集點一次採 1 份
     const notes = [];
     if (herb && perk('cai', 50) && rnd() < 0.4) { n *= 2; notes.push('雙份'); }
     if (!herb && perk('kuang', 50) && rnd() < 0.35) { n += 1; notes.push('多挖一塊'); }
     if (rnd() < (attrVal('ling') - 10) * 0.02) { n += 1; notes.push('靈覺'); }
     if (rnd() < affixSum('gather') / 100) n += 1;
-    let lost = addItem({ k: p.item, n });
+    const got = herb ? gradeItem(p.item, n) : { k: p.item, n }; // DEV-CRAFT 2.2：藥材有品級（不同品級分開堆疊）
+    if (got.q) notes.push(D.RARITY[got.q].name);
+    let lost = addItem(got);
     if (herb && perk('cai', 25) && rnd() < 0.25) { lost += addItem({ k: 'vine_du', n: 1 }); notes.push('辨出毒藤 ×1'); }
     gainProf(sk, herb ? 6 : 7, D.ITEMS[p.item].dl); S.stats.gathers++;
+    TM.emit('gather.done', { loc: S.loc, kind, item: p.item, n, pt: p.id }); // DEV-ROUTE：功績計數（在哪挖到什麼）
     log((herb ? '採得' : '挖得') + D.ITEMS[p.item].name + ' ×' + n + (notes.length ? '（' + notes.join('、') + '）' : '') + (lost ? '，行囊滿，' + lost + ' 份落在地面' : ''));
     // 偶發：毒蟲遇襲／崩塌
     const A = W.ambush;
     if (A && A.on === kind && rnd() < A.p && !(A.enemy && perk('cai', 75))) {
       if (A.enemy) { log('驚動了' + D.ENEMIES[A.enemy].name + '！', 'bad'); startCombat([A.enemy], { type: 'wild', node: S.loc }); }
+      else if (ROUTE && ROUTE.rockSafe()) log(D.ROUTE_STR.probe.rockSafe); // DEV-ROUTE：窯頭落石不傷（不擲傷害，亂數序列與現況相同）
       else { const d = Math.ceil(ri(5, 9) * (perk('kuang', 25) ? 0.5 : 1)); S.hp -= d; log('坑道落石，生命 −' + d, 'bad'); checkDeath('礦坑崩塌'); }
     }
     commit();
   }
-  function gatherFat(kind) { return kind === 'herb' ? 4 * (1 - profLv('cai') * 0.004) : 10 * (1 - profLv('kuang') * 0.004); }
+  function gatherFat(kind) { return (kind === 'herb' ? 4 * (1 - profLv('cai') * 0.004) : 10 * (1 - profLv('kuang') * 0.004)) * (ROUTE ? ROUTE.fatMult(kind) : 1); } // DEV-ROUTE：窯頭挖礦疲累 −20%
   function track(p) {
     const ns = nodeState(S.loc);
     passTime(1, { fat: 3 });
@@ -1786,27 +2406,454 @@ window.SHL = (function () {
     startCombat([p.enemy], { type: 'hunt', node: S.loc }, { stun: perk('zong', 50) ? 1 : 0 });
     commit();
   }
-  function camp() {
+  // ================= 柴、營火、露宿（SPEC-CAMP 第 3、4 節；寒意速率與露宿風險公式照 SPEC-TIME，不改） =================
+  // DEV-WX：每根柴燒多久再乘風的倍率（大風 ×0.75、狂風 ×0.5；SPEC-WX 第 2 節）
+  function burnHours(wx, t) { if (t === undefined) t = S.t; return D.CAMP.BURN[wx || weatherAt(t)] * D.WX.WIND.BURN[windAt(t).level]; }
+  function fireLeftMin() { return S.fire ? Math.max(0, (S.fireUntil || 0) - S.t) : 0; }
+  // 營火剩幾小時（顯示用，往下取到半小時）
+  function fireInfo() { const m = fireLeftMin(); return { lit: !!S.fire, mins: m, hours: Math.floor(m / 30) / 2, perWood: burnHours(), cap: D.CAMP.CAP_H, full: S.fire && m >= D.CAMP.CAP_H * 60 }; }
+  // 生火條件（4.1）：柴 ×2＋火折子 ×1；沒有火折子時野營 ≥10 可鑽木取火（不耗火折子、多 0.5 小時）
+  // DEV-WX：濕柴也能生火（乾柴不夠時才用，多花 0.5 小時）；大風以上多花 0.5 小時；大雨、狂風沒遮蔽、颶風來襲沒天然遮蔽生不起火（block）
+  function lightInfo() {
+    const L = D.CAMP.LIGHT, dry = countItem('wood'), wet = countItem('wood_wet'), wood = dry + wet, tinder = countItem('tinder'), useTinder = tinder >= L.tinder, drill = !useTinder && profLv('ying') >= L.drillLv;
+    const lack = [];
+    if (wood < L.wood) lack.push('柴 ' + wood + '/' + L.wood);
+    if (!useTinder && !drill) lack.push('火折子');
+    const useDry = Math.min(dry, L.wood), useWet = Math.min(wet, L.wood - useDry), block = fireBlock();
+    const hours = L.h + (drill ? L.drillH : 0) + D.WX.WIND.LIGHT_H[windAt().level] + (useWet ? D.WX.WET_WOOD.LIGHT_H : 0);
+    return { ok: !lack.length && !block, lack, block, blockText: block ? fireBlockText(block) : '', useTinder, drill, hours, useDry, useWet, pitch: !block && tarpNeeded(S.t) };
+  }
+  function lightFire() {
     if (S.scene !== 'wild' || S.dead) return;
-    if (!S.fire) {
-      passTime(1, { fat: 1 });
-      if (S.dead) return commit();
-      S.fire = true; gainProf('ying', 4); log('生起營火。可調和藥水、烤製乾糧，或露宿到天亮。');
-      return commit();
+    timeFields(S);
+    if (S.fire) { log('營火已經燒著了。'); return emit(); }
+    const li = lightInfo(), L = D.CAMP.LIGHT;
+    if (li.block) { log(li.blockText, 'bad'); return emit(); } // DEV-WX：天候生不起火（說明原因）
+    if (!li.ok) { log('生不了火：缺' + li.lack.join('、') + '。', 'bad'); return emit(); }
+    if (li.pitch && !pitchTarp()) return commit(); // DEV-WX：先搭油布棚（0.5 小時）
+    removeItem('wood', li.useDry); if (li.useWet) removeItem('wood_wet', li.useWet);
+    if (li.useTinder) removeItem('tinder', L.tinder);
+    passTime(li.hours, { fat: 1 }); // 生火這段時間仍是 outdoor（SPEC-TIME 6.4）
+    if (S.dead) return commit();
+    // 4.2：生火用的 2 根柴算在內，每根依「放進去當下」的天候燒 2／1 小時（＝晴霧 4、雨雪 2 小時）；DEV-WX：再乘風，濕柴只燒一半
+    const h = Math.min(D.CAMP.CAP_H, (li.useDry + li.useWet * D.WX.WET_WOOD.BURN) * burnHours(weatherAt(S.t)));
+    S.fire = true; S.fireUntil = S.t + Math.round(h * 60);
+    gainProf('ying', 4);
+    log((li.drill ? '鑽木取火，' : '') + (li.useWet ? '拿濕柴硬生，' : '') + '生起營火，能燒 ' + Math.round(h * 10) / 10 + ' 小時。可以烤乾糧；帶著行腳藥爐也能煉藥。');
+    wildfireCheck();
+    commit();
+  }
+  // 添柴（4.2）：有火時隨時添、不花時間；每根照當下天候延長；一堆火最多蓄到 12 小時（超出的部分燒不進去）
+  function addWood(n) {
+    if (S.scene !== 'wild' || S.dead) return;
+    n = Math.max(1, (n | 0) || 1);
+    if (!S.fire) { log('還沒生火。', 'bad'); return emit(); }
+    const dry = countItem('wood'), wet = countItem('wood_wet');
+    if (dry + wet < 1) { log('身上沒有柴。', 'bad'); return emit(); }
+    const cap = S.t + D.CAMP.CAP_H * 60;
+    if (S.fireUntil >= cap) { log('火已經蓄滿 ' + D.CAMP.CAP_H + ' 小時，不用再添。'); return emit(); }
+    // DEV-WX：先添乾柴，乾柴用完才添濕柴（只燒一半時間）；每根照當下天候與風
+    const per = burnHours() * 60; let used = 0, usedWet = 0;
+    while (used + usedWet < n && S.fireUntil < cap) {
+      if (used < dry) { S.fireUntil = Math.min(cap, S.fireUntil + Math.round(per)); used++; }
+      else if (usedWet < wet) { S.fireUntil = Math.min(cap, S.fireUntil + Math.round(per * D.WX.WET_WOOD.BURN)); usedWet++; }
+      else break;
     }
-    // 露宿：睡 8 小時，夜警風險
-    const night = isNight(S.t) || isNight(S.t + 8 * 60);
-    const risk = (night ? 0.25 : 0.12) * (D.WILDS[S.loc].risk === '低' ? 0.6 : 1) * (perk('ying', 25) ? 0.6 : 1) * (tideOn() ? 1.5 : 1);
-    const rec = 50 * (S.skills.includes('xi') ? 1.25 : 1) * (perk('ying', 50) ? 1.25 : 1);
-    passTime(8, { food: 16, fat: -rec });
+    if (used) removeItem('wood', used);
+    if (usedWet) removeItem('wood_wet', usedWet);
+    log('添了 ' + (used + usedWet) + ' 根柴' + (usedWet ? '（濕柴 ' + usedWet + '）' : '') + '，營火還能燒 ' + fireInfo().hours + ' 小時' + (S.fireUntil >= cap ? '（已蓄滿）' : '') + '。');
+    commit();
+  }
+  // 露宿前的檢查（4.3）：有火時看柴夠不夠燒 8 小時，不夠算出還差幾根（以當下天候計）；沒火疲累回復減半
+  function sleepInfo() {
+    const C = D.CAMP, need = C.SLEEP_H * 60, lit = !!S.fire, left = fireLeftMin();
+    const short = lit && left < need ? Math.ceil((need - left) / (burnHours() * 60)) : 0;
+    // DEV-WX：大雨、大雪、狂風且沒有遮蔽（含身上的油布棚）回復 ×0.5；有鋪蓋回復 ×1.25（SPEC-WX 第 5、6 節）
+    const harsh = harshWx(S.t) && !(sheltered() || hasTarp()), bedroll = countItem('bedroll') > 0;
+    const rec = 50 * (S.skills.includes('xi') ? 1.25 : 1) * (perk('ying', 50) ? 1.25 : 1) * (lit ? 1 : C.NOFIRE_REC) * (harsh ? D.WX.CAMP.HARSH_REC : 1) * (bedroll ? D.WX.CAMP.BEDROLL_REC : 1);
+    return { lit, short, rec, hours: C.SLEEP_H, opts: { food: 16, fat: -rec }, harsh, bedroll, pitch: tarpNeeded(S.t), riskMul: wxCampRiskMul(S.t, true) };
+  }
+  // 露宿：柴不夠或預測會死（SPEC-TIME B15）時，第一次按只提示，同一時刻再按一次才睡（可以照睡）
+  let campAck = null;
+  function campSleep() {
+    if (S.scene !== 'wild' || S.dead) return;
+    timeFields(S);
+    const si = sleepInfo(), X = D.CAMP_STR, key = 'camp:' + S.t + ':' + (si.lit ? 1 : 0);
+    const pv = previewSurvival(si.hours, si.opts);
+    if ((si.short || pv.dead) && campAck !== key) {
+      campAck = key;
+      if (si.short) log(X.shortWood.replace('{n}', si.short) + '。' + (pv.dead ? '' : X.shortAgain), 'bad');
+      if (pv.dead) log(D.TIME_STR.deathWarn.replace('{h}', Math.max(1, Math.ceil(pv.deathIn))), 'bad');
+      return emit();
+    }
+    campAck = null;
+    if (si.pitch && !pitchTarp()) return commit(); // DEV-WX：下雨下雪或大風，有油布棚就先搭（0.5 小時）
+    // 夜警風險照 SPEC-TIME 7.1（有火沒火一樣）；DEV-WX 的遮蔽與颶風倍率經 Time.mod('riskMul') 進來
+    const risk = campRisk(S.t);
+    passTime(si.hours, si.opts);
     if (S.dead) return commit();
     gainProf('ying', 8);
-    log('露宿 8 小時，疲累 −' + Math.round(rec) + '。');
+    log('露宿 8 小時' + (si.lit ? '' : '（沒有火，睡得不安穩）') + '，疲累 −' + Math.round(si.rec) + '。');
     if (rnd() < risk) {
-      log('夜警！營火外有東西逼近。', 'bad');
+      log('夜警！' + (S.fire ? '營火外' : '黑暗裡') + '有東西逼近。', 'bad');
       startCombat([localBeast(S.loc)], { type: 'wild', node: S.loc });
     }
     commit();
+  }
+  // 舊介面：沒火＝生火、有火＝露宿（場景上的營火位、系統鈕沿用）
+  function camp() {
+    if (S.scene !== 'wild' || S.dead) return;
+    return S.fire ? campSleep() : lightFire();
+  }
+  // 撿柴（3）：1 小時、疲累 +3；數量依地點 wood 欄均勻抽。
+  // 假設：規格沒寫熟練量，照「生火」給野營熟練 4；缺 wood 欄的地點當「中」
+  function gatherWood() {
+    if (S.scene !== 'wild' || S.dead) return;
+    const W = D.WILDS[S.loc] || {}, GW = D.CAMP.GATHER, rg = GW.yield[W.wood] || GW.yield['中'];
+    passTime(GW.h, { fat: GW.fat });
+    if (S.dead) return commit();
+    // DEV-WX：颶風過後 3 日林地倒木，數量加倍；雨雪天撿到的是濕柴（以撿完時的天況算）
+    const n = ri(rg[0], rg[1]) * woodMult(), wet = D.WX.PRECIP.includes(weatherAt()), k = wet ? 'wood_wet' : 'wood';
+    gainProf('ying', 4);
+    const lost = n ? addItem({ k, n }) : 0;
+    log(n ? '撿了 ' + n + ' 根' + (wet ? '濕柴' : '柴') + (lost ? '，行囊滿，' + lost + ' 根落在地面' : '') + '。' + (wet ? D.WX_STR.wetWood : '') : '附近找不到能燒的柴。', n ? '' : 'bad');
+    commit();
+  }
+
+  // ================= DEV-WX 天候加深（SPEC-WX v0.1）：把風、新天況、連日天象接到各系統 =================
+  // 純函式（天況、風、天象、預報、遮蔽、潛行倍率）都在 js/time.js；這裡只放要讀寫 S 的規則與修正器。
+  // 數值全在 D.WX（〔規格〕／〔初值〕標在 data.js）。
+  // 存檔欄位（缺欄位的舊存檔讀檔時以預設補，不升 SCHEMA）：
+  //   S.tarpAt    油布棚搭在哪個地點（離開就收）
+  //   S.wxMist    紅霧潮時在西側地點累積的分鐘（滿 4 小時侵蝕 +1）
+  //   S.wxDry     守著營火烤濕柴累積的分鐘
+  //   S.skyDay    上次看天色拿到野營熟練的曆日（一天一次）
+  //   S.wxCleared 已清開的斷路 { 邊鍵: 那次颶風的 strikeEnd }
+  function wxFields(st) {
+    if (st.tarpAt === undefined) st.tarpAt = null;
+    if (typeof st.wxMist !== 'number') st.wxMist = 0;
+    if (typeof st.wxDry !== 'number') st.wxDry = 0;
+    if (typeof st.skyDay !== 'number') st.skyDay = 0;
+    if (!st.wxCleared || typeof st.wxCleared !== 'object') st.wxCleared = {};
+  }
+  function setForce(k, v) { const f = TM._forced(); if (v === undefined) delete f[k]; else f[k] = v; TM._force(f); }
+  function wxTx(str, o) { return String(str).replace(/\{(\w+)\}/g, (m, k) => (o && o[k] !== undefined ? o[k] : m)); }
+  function kindName(k) { return D.WX_STR.kinds[k] || k; }
+  function evName(e) { return e ? wxTx(D.WX_STR.evTag, { kind: kindName(e.kind), phase: D.WX_STR.phase[e.phase] }) : ''; }
+  function windName(w) { w = w || windAt(); return D.WX.WIND.NAMES[w.level] + (w.level ? '・' + wxTx(D.WX_STR.windDir, { dir: D.WX.WIND.DIR_NAMES[w.dir] }) : ''); }
+  function wxDayName(f) { return D.TIME_STR.weather[f.weather] + (f.storm ? '・午後' + D.WX_STR.storm : ''); }
+  function evStrike(kind, t) { const e = wxEvent(t); return !!(e && e.phase === 'strike' && (!kind || e.kind === kind)); }
+  function outdoorWx() { const N = D.NODES[S.loc]; return !(N && N.kind === 'dungeon'); } // 地城不看天候（SPEC-TIME B14）
+  function sheltered() { return TM.sheltered(S); }
+  function hasTarp() { return countItem('tarp') > 0; }
+  // 狠天氣：大雨、大雪、狂風（沒遮蔽時露宿回復大減、風險大增；SPEC-WX 第 5 節）
+  function harshWx(t) { if (t === undefined) t = S.t; const wx = weatherAt(t); return wx === 'downpour' || wx === 'blizzard' || windAt(t).level >= D.WX.WIND.NO_FIRE; }
+  // 要不要搭油布棚：在荒野、下雨下雪或大風以上、此地沒有天然遮蔽、還沒搭、身上有棚
+  function tarpNeeded(t) {
+    if (!hasTarp() || sheltered() || !D.WILDS[S.loc]) return false;
+    return D.WX.PRECIP.includes(weatherAt(t)) || windAt(t).level >= 2;
+  }
+  function pitchTarp() {
+    passTime(D.WX.CAMP.TARP_H, { fat: 1 });
+    if (S.dead) return false;
+    S.tarpAt = S.loc;
+    log(wxTx(D.WX_STR.tarpUp, { h: D.WX.CAMP.TARP_H }));
+    return true;
+  }
+  // 蓑衣斗笠：雨與大雨的寒意加成乘這個倍率（0.5＝減半）；沒穿回 0
+  function rainCoat() { let c = 0; allEquipped().forEach((eq) => { const b = eqBase(eq); if (b.rainCoat) c = b.rainCoat; }); return c; }
+
+  // ---- 生火：生不起火的原因（null＝可以）。油布棚在身上就算有遮蔽（生火前會先搭）；颶風來襲只有天然遮蔽處才行
+  function fireBlock(t) {
+    if (t === undefined) t = S.t;
+    const ev = wxEvent(t), nat = TM.naturalShelter(S.loc), sh = nat || sheltered() || hasTarp();
+    if (ev && ev.kind === 'typhoon' && ev.phase === 'strike') return nat ? null : 'typhoon';
+    if (weatherAt(t) === 'downpour' && !sh) return 'rain';
+    if (windAt(t).level >= D.WX.WIND.NO_FIRE && !sh) return 'wind';
+    return null;
+  }
+  function fireBlockText(k, short) {
+    const X = D.WX_STR, o = { kind: kindName('typhoon') };
+    return wxTx(short ? X.noFireShort[k] : { wind: X.noFireWind, rain: X.noFireRain, typhoon: X.noFireTyphoon }[k], o);
+  }
+  // 營火被澆熄：雷陣雨時沒遮蔽、颶風來襲時沒天然遮蔽（SPEC-WX 3.1、3.4）。純判斷，settle 的預覽也用
+  function fireDoused(t) {
+    const ev = wxEvent(t); if (!ev || ev.phase !== 'strike') return false;
+    if (ev.kind === 'typhoon') return !TM.naturalShelter(S.loc);
+    return ev.kind === 'thunder' && weatherAt(t) === 'downpour' && !sheltered();
+  }
+  // 熱旱：在林地（柴多）生火有小機率燒起來，要逃（只在熱旱來襲時擲 S.rng）
+  function wildfireCheck() {
+    const W = D.WILDS[S.loc] || {}, C = D.WX.DROUGHT;
+    if (!evStrike('drought') || W.wood !== '多' || TM.naturalShelter(S.loc) || rnd() >= C.FIRE_P) return;
+    const d = ri(C.FIRE_DMG[0], C.FIRE_DMG[1]);
+    S.fire = false; S.fireUntil = 0; S.hp -= d;
+    log(wxTx(D.WX_STR.wildfire, { d }), 'bad');
+    checkDeath('野火');
+  }
+  // 撿柴數量倍率：颶風過後 3 日，林地（柴多）倒木加倍
+  function woodMult() { const W = D.WILDS[S.loc] || {}, C = D.WX.TYPHOON; return W.wood === '多' && wxSince('typhoon') <= C.WOOD_DAYS ? C.WOOD_MULT : 1; }
+
+  // ---- 修正器（SPEC-TIME 9.2；純函式、不改狀態） ----
+  // 寒意：風（＋高處）、寒流、夏季陰天白天 −1、蓑衣斗笠讓雨與大雨的加成減半。只加在 coldGainAdd，不改寒意速率公式本身
+  TM.mod('coldGainAdd', (c) => {
+    if (c.exposure !== 'outdoor' || !S) return 0;
+    const X = D.WX, w = TM.windAt(c.t), L = D.WILDS[c.loc] || {}, ev = TM.wxEventAt(c.t);
+    let a = X.WIND.COLD[w.level] + (L.high && w.level >= X.WIND.HIGH_FROM ? X.WIND.HIGH_COLD : 0);
+    if (ev && ev.kind === 'cold' && ev.phase === 'strike') a += X.COLDWAVE.ADD + (phaseOf(c.t) === 'night' ? X.COLDWAVE.NIGHT : 0);
+    if (c.weather === 'overcast' && seasonOf(c.t) === 1 && phaseOf(c.t) === 'day') a += X.OVERCAST_SUMMER_DAY;
+    const coat = rainCoat(); if (coat && X.RAIN_KINDS.includes(c.weather)) a -= (D.TIME.COLD.WX[c.weather] || 0) * (1 - coat);
+    return a;
+  });
+  // 熱旱來襲的白天：在外面疲累累積、飽食消耗加快
+  function droughtDay(c) { return c.phase === 'day' && c.exposure !== 'indoor' && c.exposure !== 'dungeon' && !!S && (() => { const e = TM.wxEventAt(c.t); return !!(e && e.kind === 'drought' && e.phase === 'strike'); })(); }
+  TM.mod('fatMult', (c) => (droughtDay(c) ? D.WX.DROUGHT.FAT : 1));
+  TM.mod('foodMult', (c) => (droughtDay(c) ? D.WX.DROUGHT.FOOD : 1));
+  // 露宿風險：颶風來襲沒天然遮蔽 ×5；大雨、大雪、狂風沒遮蔽 ×1.5（previewTarp＝把身上的油布棚算成會搭）
+  function wxCampRiskMul(t, previewTarp) {
+    if (!S) return 1;
+    const ev = TM.wxEventAt(t), C = D.WX.CAMP;
+    if (ev && ev.kind === 'typhoon' && ev.phase === 'strike' && !TM.naturalShelter(S.loc)) return C.TYPHOON_RISK;
+    return harshWx(t) && !(sheltered() || (previewTarp && hasTarp())) ? C.HARSH_RISK : 1;
+  }
+  TM.mod('riskMul', (c) => (c.kind === 'camp' ? wxCampRiskMul(c.t) : 1));
+  // 店鋪提早關門：颶風來襲 14:00、大雪 17:00（只對有營業時間的店；24 小時的不受影響）
+  function earlyClose(t) {
+    const ev = TM.wxEventAt(t);
+    if (ev && ev.kind === 'typhoon' && ev.phase === 'strike') return D.WX.EARLY_CLOSE.typhoon;
+    return TM.weatherAt(t) === 'blizzard' ? D.WX.EARLY_CLOSE.blizzard : null;
+  }
+  TM.mod('shopHours', (c) => {
+    if (!c.open || !S) return undefined;
+    const h = TM.hoursOf(D.BUILDINGS[c.bid]); if (!h) return undefined;
+    const e = earlyClose(c.t); if (e === null) return undefined;
+    const m = minOfDay(c.t); return m >= e && m < h[1] ? false : undefined;
+  });
+  TM.on('time.hour', (e) => {
+    if (!S || S.scene !== 'town') return;
+    const m = minOfDay(e.t), ev = TM.wxEventAt(e.t);
+    if (ev && ev.kind === 'typhoon' && ev.phase === 'strike' && m === D.WX.EARLY_CLOSE.typhoon) log(wxTx(D.WX_STR.shopsEarly, { kind: kindName('typhoon') }), 'bad');
+    else if (m === D.WX.EARLY_CLOSE.blizzard && TM.weatherAt(e.t) === 'blizzard') log(D.WX_STR.blizzardEarly, 'bad');
+  });
+  // 城況（townTick 用）：前一晚 23:59 的天候。颶風來襲與過後：P* −10、稅收 ×0.85（修繕支出）；大雨、大雪：P* −3
+  function wxTownAdj(tid, day) {
+    const t = (day - 1) * 1440 - 1, T0 = D.WX.TOWN; if (t < 0) return { pOff: 0, taxMult: 1 };
+    const ev = TM.wxEventAt(t);
+    if (ev && ev.kind === 'typhoon' && (ev.phase === 'strike' || ev.phase === 'after')) return { pOff: T0.TYPHOON_P, taxMult: T0.TYPHOON_TAX, why: 'typhoon' };
+    return T0.BAD.includes(TM.weatherAt(t)) ? { pOff: T0.BAD_P, taxMult: 1, why: 'bad' } : { pOff: 0, taxMult: 1 };
+  }
+  // 路人倍率（crowd 用）：颶風來襲 0、大雨大雪 0.5、大霧 0.6、雨雪 0.8
+  function wxCrowdMult(t) {
+    if (!S) return 1; if (t === undefined) t = S.t;
+    if (evStrike('typhoon', t)) return D.WX.CROWD.typhoon;
+    const m = D.WX.CROWD[TM.weatherAt(t)]; return m === undefined ? 1 : m;
+  }
+
+  // ---- 趕路 ----
+  function edgeKey(e) { return [e.a, e.b].sort().join('-'); }
+  // 颶風過後被擋住的那條野徑（以種子＋颶風最後一天決定；過後 2 日內、還沒清開）；沒有就 null
+  function blockedEdge(t) {
+    if (t === undefined) t = S.t;
+    const ev = wxEvent(t), C = D.WX.TYPHOON;
+    if (!ev || ev.kind !== 'typhoon' || ev.phase !== 'after' || ev.day > C.BLOCK_DAYS) return null;
+    const L = D.WX.BLOCK_EDGES, pair = L[Math.floor(TM.hashK(S.seed, ev.strikeEnd, 8) * L.length)], key = pair.slice().sort().join('-');
+    if (S.wxCleared && S.wxCleared[key] === ev.strikeEnd) return null;
+    return { key, a: pair[0], b: pair[1], strikeEnd: ev.strikeEnd, left: C.BLOCK_DAYS - ev.day + 1 };
+  }
+  // 這一刻每條邊能不能走（route() 一次算好傳給 neighbors）
+  function edgeOpenFn(t) {
+    const strike = evStrike('typhoon', t), b = blockedEdge(t);
+    if (!strike && !b) return null;
+    return (e) => !(strike && !e.road) && !(b && b.key === edgeKey(e));
+  }
+  function edgeOpen(e, t) { const f = edgeOpenFn(t === undefined ? S.t : t); return !f || f(e); }
+  // 大雪隔天積雪（以「昨天同一個天候日起點」的天況判斷；測試強制天況時跟著強制）
+  function snowpack(t) { const wd = TM.wdayOf(t); return wd >= 2 && weatherAt((wd - 1) * 1440 + D.TIME.WX_DAY_START) === 'blizzard'; }
+  function wxWalkRisk(edges, t) {
+    let m = 1;
+    if (evStrike('typhoon', t)) m *= D.WX.TYPHOON.WALK_RISK;
+    if (edges.some((e) => !e.road) && windAt(t).level >= D.WX.WIND.NO_FIRE) m *= D.WX.WIND.GALE_WILD_RISK;
+    return m;
+  }
+  // 清路：站在被擋那條野徑的一端，花 3 小時把它清開
+  function clearRoad() {
+    if (S.scene !== 'wild' || S.dead) return;
+    const b = blockedEdge(); if (!b || (b.a !== S.loc && b.b !== S.loc)) return;
+    const C = D.WX.TYPHOON;
+    passTime(C.CLEAR_H, { fat: C.CLEAR_FAT });
+    if (S.dead) return commit();
+    S.wxCleared[b.key] = b.strikeEnd;
+    gainProf('ying', 4);
+    log(wxTx(D.WX_STR.cleared, { h: C.CLEAR_H, b: D.NODES[b.a === S.loc ? b.b : b.a].name }), 'good');
+    commit();
+  }
+
+  // ---- 戰鬥：命中與效果的倍率（不改戰鬥公式的結構） ----
+  function wxHitAdd() {
+    if (!S || weaponType() !== 'gong' || !outdoorWx()) return 0;
+    return D.WX.WIND.BOW[windAt().level] + (weatherAt() === 'heavyfog' ? D.WX.HEAVYFOG.BOW : 0);
+  }
+  // 雨天（雨、大雨）淬毒油與火攻打折：wxFxMult('oil'|'fire')
+  function wxFxMult(k) { return S && outdoorWx() && D.WX.RAIN_KINDS.includes(weatherAt()) ? D.WX.RAIN_FX[k] || 1 : 1; }
+
+  // ---- 採集 ----
+  function wdNoon(wd) { return wd * 1440 + D.TIME.WX_DAY_START + 420; }
+  function rainedYesterday(t) { const wd = TM.wdayOf(t === undefined ? S.t : t) - 1; return wd >= 1 && D.WX.RAIN_KINDS.includes(weatherAt(wdNoon(wd))); }
+  // 熱旱過後的第一場雨，隔日藥叢加倍
+  function droughtRainBoom(t) {
+    if (t === undefined) t = S.t;
+    const wd = TM.wdayOf(t) - 1; if (wd < 1 || !rainedYesterday(t)) return false;
+    const s = wxSince('drought', wdNoon(wd)); if (!(s <= D.WX.DROUGHT.RAIN_WITHIN)) return false;
+    for (let d = wd - s + 1; d < wd; d++) if (D.WX.RAIN_KINDS.includes(weatherAt(wdNoon(d)))) return false;
+    return true;
+  }
+  // 藥叢上限（nodeState 用）：熱旱過後第一場雨隔日 ×2；否則 雨後隔日 +1、熱旱來襲 −1、颶風過後 −1
+  function wxHerbMax(m) {
+    if (droughtRainBoom()) return m * 2;
+    const ev = wxEvent(), X = D.WX;
+    if (ev && ev.kind === 'drought' && ev.phase === 'strike') m += X.DROUGHT.HERB;
+    if (ev && ev.kind === 'typhoon' && ev.phase === 'after') m += X.TYPHOON.HERB;
+    if (rainedYesterday()) m += X.RAIN_HERB;
+    return Math.max(0, m);
+  }
+  // 天象帶來的採集點：紅霧潮過後，枯骨獸徑多出血苔叢
+  function wxPoints(id) {
+    const M = D.WX.REDMIST.MOSS, ev = S ? wxEvent() : null;
+    if (id !== M.at || !ev || ev.kind !== 'redmist' || ev.phase !== 'after') return [];
+    return [{ id: 'wxmoss', kind: 'herb', item: 'blood_moss', max: M.max, x: M.x, y: M.y, label: '血苔', wx: true }];
+  }
+
+  // ---- passTime 的切片累積（只在真的推進時）與結算後的效果 ----
+  let WXACC = null;
+  function wxSlice(t0, dm, exposure) {
+    if (!WXACC) return;
+    if (exposure === 'camp') WXACC.camp += dm;
+    const L = D.WILDS[S.loc];
+    if (L && L.exposed && (exposure === 'outdoor' || exposure === 'camp') && evStrike('thunder', t0) && weatherAt(t0) === 'downpour') WXACC.storm += dm;
+    if (D.WX.REDMIST.WEST.includes(S.loc) && evStrike('redmist', t0)) WXACC.mist += dm;
+  }
+  function wxAfterPass(acc) {
+    if (!acc || S.dead || S.hp <= 0) return;
+    wxFields(S);
+    const X = D.WX;
+    // 守著營火：每 30 分鐘烤乾 1 根濕柴（每小時 2 根）
+    const wet = countItem('wood_wet');
+    if (!wet) S.wxDry = 0;
+    else if (acc.camp > 0) {
+      S.wxDry += acc.camp;
+      const per = 60 / X.WET_WOOD.DRY_PER_H, n = Math.min(wet, Math.floor(S.wxDry / per));
+      if (n > 0) { S.wxDry -= n * per; removeItem('wood_wet', n); addItem({ k: 'wood', n }); log(wxTx(D.WX_STR.dried, { n })); }
+    }
+    // 紅霧潮：西側地點每待 4 小時侵蝕 +1
+    if (acc.mist > 0) {
+      S.wxMist += acc.mist;
+      const per = X.REDMIST.CORRUPT_H * 60, n = Math.floor(S.wxMist / per);
+      if (n > 0) { S.wxMist -= n * per; addCorrupt(n); }
+    }
+    // 雷雨：在空曠處淋到雷陣雨，每小時 3% 被雷打到
+    if (acc.storm > 0 && rnd() < 1 - Math.pow(1 - X.THUNDER.STRIKE_P, acc.storm / 60)) {
+      const d = ri(X.THUNDER.DMG[0], X.THUNDER.DMG[1]);
+      S.hp -= d; S.stats.cause = '遭雷擊';
+      log(wxTx(D.WX_STR.lightning, { d }), 'bad');
+    }
+  }
+  // ---- 事件（Time.on）：05:00 換天候日時發 ----
+  //   wx.day       { t, weather, wind, event }：每個天候日開始
+  //   wx.phase     { kind, from, to: 'omen'|'strike'|'after'|'end', t, ev }：連日天象換段
+  //   wx.aftermath { kind, t, strikeEnd, … }：進入「過後」的第一天（內容見 aftermathInfo）
+  function aftermathInfo(ev) {
+    const h = (k) => TM.hashK(S.seed, ev.strikeEnd, 20 + k), out = { kind: ev.kind, strikeEnd: ev.strikeEnd };
+    if (ev.kind === 'typhoon') {
+      const C = D.WX.TYPHOON, L = D.WX.BLOCK_EDGES, pair = L[Math.floor(TM.hashK(S.seed, ev.strikeEnd, 8) * L.length)];
+      Object.assign(out, {
+        blocked: pair.slice().sort().join('-'), blockDays: C.BLOCK_DAYS, // 斷路（可繞路或清路）
+        bridge: h(1) < C.BRIDGE_P, // 官道河橋沖壞：鎮上該出修橋委託（委託系統接不上，只發事件）
+        ruin: h(2) < C.RUIN_P, // 動態地點「災後廢墟」（SPEC-DYN，系統未做）
+        vein: h(3) < C.VEIN_P, // 礦坑沖出新礦脈（接窯幫探脈，系統未做）
+        patients: C.PATIENTS[0] + Math.floor(h(4) * (C.PATIENTS[1] - C.PATIENTS[0] + 1)), // 懸壺社行醫的病患增加（系統未做）
+        woodDays: C.WOOD_DAYS, herb: C.HERB, demand: ['pot_hp', 'pig_iron'], // 行會需求：傷藥與修繕鐵件
+      });
+    } else if (ev.kind === 'redmist') Object.assign(out, { rift: h(5) < D.WX.REDMIST.RIFT_P, moss: D.WX.REDMIST.MOSS.at });
+    else if (ev.kind === 'cold') Object.assign(out, { frostbite: true, pricier: ['wood', 'soup_qh'] }); // 柴與驅寒湯漲價、難民棚凍傷
+    else if (ev.kind === 'drought') Object.assign(out, { rainBoom: true });
+    return out;
+  }
+  function wxBoundary(t1) {
+    if (minOfDay(t1) !== D.TIME.WX_DAY_START) return;
+    const a = wxEvent(t1 - 1), b = wxEvent(t1), X = D.WX_STR;
+    TM.emit('wx.day', { t: t1, weather: weatherAt(t1), wind: windAt(t1), event: b });
+    const key = (e) => (e ? e.kind + ':' + e.phase + ':' + e.strikeStart : '');
+    if (key(a) === key(b)) return;
+    if (a && (!b || b.kind !== a.kind || b.strikeStart !== a.strikeStart)) TM.emit('wx.phase', { kind: a.kind, from: a.phase, to: 'end', t: t1, ev: a });
+    if (!b) return;
+    const same = a && a.kind === b.kind && a.strikeStart === b.strikeStart;
+    TM.emit('wx.phase', { kind: b.kind, from: same ? a.phase : null, to: b.phase, t: t1, ev: b,
+      // 紅霧潮來襲：破曉營收的軍需變多、拜裂教與飲霧宗的人往西走（那些系統還沒做，只放在事件裡）
+      extra: b.kind === 'redmist' && b.phase === 'strike' ? { supplyDemand: true, pilgrimsWest: true } : null });
+    if (b.phase !== 'omen') log(wxTx(X.phaseLog[b.phase], { kind: kindName(b.kind) }), b.phase === 'strike' ? 'bad' : '');
+    if (b.phase === 'after') {
+      const out = Object.assign({ t: t1 }, aftermathInfo(b));
+      const be = b.kind === 'typhoon' ? blockedEdge(t1) : null;
+      if (be) log(wxTx(X.blocked, { a: D.NODES[be.a].name, b: D.NODES[be.b].name, n: be.left }), 'bad');
+      TM.emit('wx.aftermath', out);
+    }
+  }
+
+  // ---- 預先知道（SPEC-WX 第 4 節） ----
+  // 看天色：野營 0 只知道現在；25 起傍晚（17:00 後）看得出明天的天況大類；50 起再看得出明天的風級與連日天象的前兆。一定準
+  function skyInfo(t) {
+    if (t === undefined) t = S.t;
+    const X = D.WX, lv = profLv('ying'), m = minOfDay(t);
+    const out = { lv, now: { weather: weatherAt(t), wind: windAt(t), event: wxEvent(t) }, early: false, tomorrow: null, wind: null, omen: null, strike: null };
+    if (lv < X.SKY.TOMORROW) return out;
+    const f = TM.forecast(t, 1)[0], dusk = m >= X.SKY.DUSK || m < D.TIME.WX_DAY_START;
+    if (!dusk) out.early = true;
+    else out.tomorrow = f.storm || X.RAIN_KINDS.includes(f.weather) ? 'rain' : f.weather === 'snow' || f.weather === 'blizzard' ? 'snow' : 'dry';
+    if (lv >= X.SKY.OMEN) {
+      if (dusk) out.wind = f.wind;
+      const e = out.now.event;
+      if (e && e.phase === 'omen') out.omen = e.kind;
+      else if (e && e.phase === 'strike') out.strike = e.kind;
+      else if (dusk && f.event && f.event.phase === 'omen') out.omen = f.event.kind; // 傍晚看得出明天就是前兆
+    }
+    return out;
+  }
+  function lookSky() {
+    if (S.scene !== 'wild' || S.dead) return;
+    const X = D.WX_STR, I = skyInfo();
+    log(wxTx(X.skyNow, { weather: D.TIME_STR.weather[I.now.weather], wind: windName(I.now.wind) }));
+    if (I.lv < D.WX.SKY.TOMORROW) log(wxTx(X.skyLow, { lv: I.lv }));
+    else {
+      if (I.early) log(X.skyEarly); else log(wxTx(X.skyTomorrow, { cat: X.skyCat[I.tomorrow] }));
+      if (I.wind) log(wxTx(X.skyWind, { wind: windName(I.wind) }));
+      if (I.lv >= D.WX.SKY.OMEN) log(I.omen ? wxTx(X.skyOmen[I.omen], { kind: kindName(I.omen) }) : I.strike ? wxTx(X.skyStrike, { kind: kindName(I.strike) }) : X.skyNone, I.omen ? 'bad' : '');
+    }
+    if (S.skyDay !== dayOf(S.t)) { S.skyDay = dayOf(S.t); gainProf('ying', D.WX.SKY.XP); }
+    commit();
+  }
+  // 茶攤、客棧、老礦工：前兆日主動講（偶爾漏講）；平常日子偶爾亂講（老人的話不保證準；第 8 節題 5 甲）。
+  // 以種子＋天候日＋人決定，不吃 S.rng。回傳 { text, real } 或 null
+  function omenLine(npc, t) {
+    const C = D.WX.OMEN_TALK, i = C.npcs.indexOf(npc); if (i < 0) return null;
+    if (t === undefined) t = S.t;
+    const wd = TM.wdayOf(t), u = TM.hashK(S.seed, wd * 8 + i, 7), ev = wxEvent(t);
+    if (ev && ev.phase === 'omen') return u < C.miss ? null : { text: wxTx(D.WX_STR.omenTalk[ev.kind], { kind: kindName(ev.kind) }), real: true, kind: ev.kind };
+    if (!ev && u < C.falseAlarm) {
+      const s = seasonOf(t), k = s === 1 ? 'thunder' : s === 2 ? 'typhoon' : s === 3 ? 'cold' : 'redmist';
+      return { text: wxTx(D.WX_STR.omenTalk[k], { kind: kindName(k) }), real: false, kind: k };
+    }
+    return null;
+  }
+  function omenSay(npc) {
+    const o = omenLine(npc); if (!o) return;
+    S.say = { npc, text: o.text };
+    log(D.NPCS[npc].name + '：「' + o.text + '」');
+  }
+  // 右欄、野外說明用的狀態摘要
+  function wxStatus(t) {
+    if (t === undefined) t = S.t;
+    const w = windAt(t), ev = wxEvent(t);
+    return { weather: weatherAt(t), wind: w, windName: windName(w), event: ev, evName: ev && ev.phase !== 'omen' ? evName(ev) : '', sheltered: sheltered(), tarp: S.tarpAt === S.loc, snowpack: snowpack(t), blocked: blockedEdge(t) };
   }
 
   // ================= 地城 =================
@@ -1818,7 +2865,7 @@ window.SHL = (function () {
     if (S.dead) return commit();
     const f = st.floor;
     log('深入' + D.NODES[S.loc].name + '・' + DG.floorNames[f] + '。');
-    if (DG.mist) addCorrupt(DG.mist);
+    if (DG.mist) addCorrupt(DG.mist + (D.WX.REDMIST.WEST.includes(S.loc) && evStrike('redmist') ? D.WX.REDMIST.DELVE_EXTRA : 0)); // DEV-WX：紅霧潮時裂口每層再 +1
     startCombat(DG.floors[f], { type: 'dungeon', node: S.loc, floor: f });
     commit();
   }
@@ -1855,6 +2902,8 @@ window.SHL = (function () {
     S.stats.cause = '';
     FX = [];
     const c = S.combat;
+    // DEV-WX：大霧時雙方先手各半（第 1 回合；只在大霧時擲 S.rng）
+    if (ctx.type !== 'dungeon' && outdoorWx() && weatherAt() === 'heavyfog') { c.fogFirst = rnd() < 0.5 ? 'you' : 'foe'; log(c.fogFirst === 'you' ? '大霧裡你先看見了對方。' : '大霧裡對方先撲了上來。', c.fogFirst === 'you' ? 'good' : 'bad'); }
     if (c.stun) log('你搶得先機，對方措手不及。', 'good');
     // 弓弩 25：開戰前免費射一箭
     if (weaponType() === 'gong' && perk('gong', 25)) { log('先射！'); strike(enemies[0], { mult: 1, label: '先射' }); }
@@ -1874,7 +2923,8 @@ window.SHL = (function () {
   function combatOrder() {
     const c = S.combat; if (!c) return [];
     const first = c.round === 1 && weaponType() === 'qiang' && perk('qiang', 25); // 長兵 25：先制
-    const list = [{ who: 'you', spd: first ? 999 : playerSpeed() }];
+    const fog = !first && c.round === 1 && c.fogFirst ? (c.fogFirst === 'you' ? 999 : -999) : null;
+    const list = [{ who: 'you', spd: first ? 999 : fog !== null ? fog : playerSpeed() }];
     c.enemies.forEach((e, i) => { if (e.hp > 0) list.push({ who: i, spd: e.spd }); });
     list.sort((a, b) => b.spd - a.spd || (a.who === 'you' ? -1 : 1));
     return list;
@@ -1893,7 +2943,7 @@ window.SHL = (function () {
     return clamp(p, 0.02, 0.95);
   }
   function selWt() { let w = 0; S.retreatSel.forEach((i) => (w += itemWt(S.pack[i]))); return w; }
-  function toggleRetreat(open) { if (!S.combat) return; S.combat.retreatOpen = open; if (!open) S.retreatSel = []; emit(); }
+  function toggleRetreat(open) { if (!S.combat || (open && S.combat.ctx.noRetreat)) return; S.combat.retreatOpen = open; if (!open) S.retreatSel = []; emit(); }
   function toggleDrop(i) {
     if (!S.combat || !S.pack[i]) return;
     const j = S.retreatSel.indexOf(i);
@@ -1922,12 +2972,14 @@ window.SHL = (function () {
       A.push({ id: k, kind: 'skill', name: K.name, ic: K.ic, g: K.g, cd, cost: K.cost, disabled: cd > 0, desc: K.desc + '（疲累 +' + K.cost + '、冷卻 ' + K.cd + '）' });
     });
     A.push({ id: 'defend', kind: 'defend', name: '防禦', ic: hasShield() ? eqBase(S.equip.off).ic : 'a_defend', g: '防', desc: hasShield() ? '舉盾：本回合受傷大減，不會流血、中毒。' : '架開：本回合受傷減半以上，不會流血、中毒。' });
+    // DEV-CRAFT：同一種東西的不同品級、詞綴、到期日分開列（行動 id＝item:<skey>）
     const seen = {};
     S.pack.forEach((it) => {
-      if (!it || it.k === 'eq' || seen[it.k]) return; const I = D.ITEMS[it.k];
-      if (I.type !== 'use' || !(I.use.hp || I.use.fat || I.use.oil || I.use.cure)) return;
-      seen[it.k] = 1;
-      A.push({ id: 'item:' + it.k, kind: 'item', item: it.k, name: I.name, ic: I.ic || it.k, g: I.g, n: countItem(it.k), disabled: !!((I.use.oil && c.oil) || (I.use.cure && !c.poison)), desc: I.desc });
+      if (!it || it.k === 'eq') return; const key = skey(it);
+      if (seen[key] || !combatUsable(it)) return;
+      seen[key] = 1; const I = D.ITEMS[it.k];
+      const n = S.pack.reduce((a, x) => a + (x && skey(x) === key ? x.n : 0), 0);
+      A.push({ id: 'item:' + key, kind: 'item', item: it.k, key, name: itemName(it), ic: itemIcon(it), g: itemGlyph(it), n, disabled: combatDisabled(it), desc: it.m ? CR.fxLines(it.m.sk, it.m).concat((it.m.aff || []).map((a) => CR.K(it.m.sk).affixes[a].name)).join('、') : I.desc });
     });
     A.push({ id: 'wait', kind: 'wait', name: '待機', ic: 'a_wait', g: '等', desc: '調勻呼吸，疲累 −4。' });
     return A;
@@ -1941,6 +2993,7 @@ window.SHL = (function () {
     fx({ t: 'kill', i: e.idx });
     questProgress('kill', e.id);
     if (e.id === 'bandit') banditKilled();
+    if (LAW && E.law) LAW.killed(e, S.combat.ctx); // 守衛、賞金獵人、黑水殺手（SPEC-02 第 6、5.5、4.3 節）
     if (E.beast) { questProgress('beast'); if (S.world.tide && tideOn()) S.world.tide.kills++; }
     if (E.drop && rnd() < E.drop[1]) S.combat.drops.push({ k: E.drop[0], n: 1 });
     if (hasUnique('kill_heal')) S.hp = Math.min(maxHp(), S.hp + 8);
@@ -1955,7 +3008,7 @@ window.SHL = (function () {
     if (hasUnique('crit_heavy') && e.intent && e.intent.k === 'heavy' && !e.hitOnce) { crit = true; log('鎮淵古刃：重擊破綻！', 'good'); }
     if (crit) d *= 1.6;
     e.hitOnce = true;
-    if (!(o.noArmor || e.brk > 0 || (wt === 'fu' && perk('fu', 25)))) d -= e.armor / 2;
+    if (!(o.noArmor || e.brk > 0 || (wt === 'fu' && perk('fu', 25)))) d -= (e.armor / 2) * (c.oil && c.oil.pierce ? CR.K('yao').affixN.pierce : 1); // DEV-CRAFT 透骨
     if (e.guard && !o.pierce) d *= 0.5;
     d = Math.max(1, Math.round(d));
     e.hp -= d;
@@ -1963,7 +3016,7 @@ window.SHL = (function () {
     gainProf(wt, 3, lv);
     fx({ t: 'p_hit', i: e.idx, d, crit, hp: Math.max(0, e.hp), kind: wt });
     if (e.hp > 0 && wt === 'dao' && perk('dao', 25) && rnd() < 0.2) { e.bleed = 3; log(e.name + '被劃開一道口子，開始流血。', 'good'); fx({ t: 'e_text', i: e.idx, text: '流血' }); }
-    if (e.hp > 0 && c.oil && rnd() < 0.5) { e.poison = 3; log(e.name + '中毒了。', 'good'); fx({ t: 'e_text', i: e.idx, text: '中毒' }); }
+    if (e.hp > 0 && c.oil) oilHit(e); // DEV-CAMP 淬毒油照舊；DEV-CRAFT 合成的油照藥效；雨天打折在 oilHit 裡（DEV-WX）
     if (e.hp <= 0) { gainProf(wt, 4, lv); killEnemy(e); }
     return d;
   }
@@ -2037,7 +3090,9 @@ window.SHL = (function () {
       const res = affixSum('bleedres') + (attrVal('xin') - 10) * 3;
       if (rnd() * 100 >= res) { c.bleed = 3; log('你開始流血（3 回合）', 'bad'); fx({ t: 'p_text', text: '流血', bad: true }); }
     }
-    if (it.k === 'poison' && !c.defend) { c.poison = 3; log('你中毒了（3 回合）', 'bad'); fx({ t: 'p_text', text: '中毒', bad: true }); }
+    // DEV-CAMP 祛瘴丸藥力未退：不中沼毒（目前會下毒的只有腐骨沼的沼蛭、沼屍）
+    if (it.k === 'poison' && !c.defend && (S.wardUntil || 0) > S.t) log('祛瘴丸的藥力還在，毒沒有入體。', 'good');
+    else if (it.k === 'poison' && !c.defend) { c.poison = 3; log('你中毒了（3 回合）', 'bad'); fx({ t: 'p_text', text: '中毒', bad: true }); }
     if (it.k === 'drain') { const h = Math.ceil(d / 2); e.hp = Math.min(e.max, e.hp + h); log(e.name + '吸了你的血，回復 ' + h); fx({ t: 'e_heal', i: e.idx, d: h, hp: e.hp }); }
     if (it.k === 'corrupt') { addCorrupt(c.defend ? 1 : 3); fx({ t: 'p_text', text: '侵蝕', bad: true }); }
     if (c.defend && hasShield() && perk('dun', 25) && e.hp > 0) { const rf = ri(2, 4); e.hp -= rf; log('盾面反震，' + e.name + '受到 ' + rf + ' 傷害'); fx({ t: 'p_hit', i: e.idx, d: rf, hp: Math.max(0, e.hp), kind: 'fu' }); if (e.hp <= 0) killEnemy(e); }
@@ -2050,7 +3105,7 @@ window.SHL = (function () {
     if (!c.enemies[c.target] || c.enemies[c.target].hp <= 0) c.target = alive[0].idx;
     if (kind === 'do') {
       const a = combatActions().find((x) => x.id === arg); if (!a || a.disabled) return;
-      kind = a.kind; arg = a.kind === 'item' ? S.pack.findIndex((x) => x && x.k === a.item) : a.id;
+      kind = a.kind; arg = a.kind === 'item' ? S.pack.findIndex((x) => x && skey(x) === a.key) : a.id;
     }
     if (kind === 'potion') { const i = S.pack.findIndex((x) => x && x.k === 'pot_hp'); if (i < 0) { log('身上沒有金創藥水。', 'bad'); return emit(); } arg = i; kind = 'item'; }
     let T = null;
@@ -2058,10 +3113,13 @@ window.SHL = (function () {
     if (kind === 'skill') { arg = arg || 'beng'; const K = D.SKILLS[arg]; if (!K || !K.active || !S.skills.includes(arg) || (c.cds[arg] || 0) > 0) return; }
     if (kind === 'item') {
       const it = S.pack[arg]; if (!it || it.k === 'eq' || D.ITEMS[it.k].type !== 'use') return;
-      const u = D.ITEMS[it.k].use; if ((u.oil && c.oil) || (u.cure && !c.poison)) { useItem(arg, true); return emit(); }
+      if (combatDisabled(it)) { useItem(arg, true); return emit(); }
+      // DEV-CRAFT 速效：戰鬥中使用不耗這一手
+      if (useOf(it).aff.includes('suxiao')) { FX = []; if (useItem(arg, true)) log('（速效：不耗這一手）', 'good'); return commit(); }
     }
     FX = [];
     if (kind === 'retreat') {
+      if (c.ctx.noRetreat) { log(D.LAW_STR.front.noRetreat, 'bad'); return emit(); } // SPEC-02 10.5：前線不可撤退
       const dropWt = selWt();
       const p = retreatChance(dropWt);
       // 丟下勾選物品（落在地面）
@@ -2115,6 +3173,7 @@ window.SHL = (function () {
       if (d) { e.hp -= d; fx({ t: 'e_dot', i: e.idx, d, hp: Math.max(0, e.hp) }); if (e.hp <= 0) killEnemy(e); }
     });
     if (S.skills.includes('xi') && S.hp > 0) S.hp = Math.min(maxHp(), S.hp + 2);
+    medTickCombat(); // DEV-CRAFT 綿長
     Object.keys(c.cds).forEach((k) => { if (c.cds[k] > 0) c.cds[k]--; });
     if (c.stun > 0) c.stun--;
     if (checkDeath()) return commit();
@@ -2147,6 +3206,7 @@ window.SHL = (function () {
         if (fine) gains.push({ k: 'hide_fine', n: fine });
         if (mt) gains.push({ k: 'meat', n: mt });
         if (E.extra) gains.push({ k: E.extra, n: 1 });
+        if (sk || fine) skinDrops().forEach((g) => gains.push(g)); // DEV-CRAFT 2.3：剝皮時低機率得獸膽（世界擲骰，不吃 S.rng）
         if (perk('bo', 75) && (E.rare || rnd() < 0.15)) gains.push({ k: 'beast_core', n: 1 });
         if (sk || fine || mt || E.extra) gainProf('bo', 6, E.lv);
       }
@@ -2193,14 +3253,16 @@ window.SHL = (function () {
     return newEq(base, rarity, true);
   }
   function endCombat(how) {
-    const ctx = S.combat.ctx;
+    const c = S.combat, ctx = c.ctx;
     S.combat = null; S.retreatSel = [];
-    if (ctx.type === 'event' && ctx.then) return enterNode(ctx.then);
+    if (ctx.type === 'law' && LAW) return LAW.combatEnd(ctx, how, c);
+    if (ctx.type === 'event' && ctx.then) return arrive(ctx.then);
     enterNode(ctx.node);
   }
   function lootDone() {
     const ctx = S.loot && S.loot.ctx; S.loot = null;
-    if (ctx && ctx.type === 'event' && ctx.then) enterNode(ctx.then); else enterNode(S.loc);
+    if (ctx && ctx.type === 'law' && LAW) LAW.combatEnd(ctx, 'win');
+    else if (ctx && ctx.type === 'event' && ctx.then) arrive(ctx.then); else enterNode(S.loc);
     commit();
   }
 
@@ -2213,6 +3275,7 @@ window.SHL = (function () {
   function eventChoose(k) {
     const ev = S.event; if (!ev || ev.result) return;
     if (ev.id === 'rumor') return rumorChoose(k);
+    if (ev.law && LAW) { LAW.choose(k); return commit(); }
     const payFee = perk('shuo', 25) ? 8 : 15;
     const res = (t, cls) => { ev.result = t; log(t, cls); };
     switch (k) {
@@ -2241,9 +3304,9 @@ window.SHL = (function () {
         if (bi >= 0) { const nm = itemName(S.pack[bi]); S.pack[bi] = null; res('丟下' + nm + '，趁亂逃脫。'); } else res('身無長物，劫匪啐了一口放你走。');
         break;
       }
-      case 'detour': passTime(1); res('繞路多走了 1 小時。'); break;
+      case 'detour': passTime(1, { exposure: 'outdoor' }); res('繞路多走了 1 小時。'); break;
       case 'study':
-        passTime(1); gainProf('jiao', 12);
+        passTime(1, { exposure: 'outdoor' }); gainProf('jiao', 12);
         if (!S.skills.includes('jixing')) { S.skills.push('jixing'); res('參悟口訣，習得「疾行」，腳力有所長進。', 'good'); }
         else res('參悟口訣，腳力有所長進。');
         break;
@@ -2251,7 +3314,12 @@ window.SHL = (function () {
     }
     commit();
   }
-  function eventDone() { const d = S.event && S.event.dest; S.event = null; enterNode(d || S.loc); commit(); }
+  function eventDone() {
+    const ev = S.event; const d = ev && ev.dest; S.event = null;
+    if (ev && ev.law && LAW) { LAW.eventDone(ev); return commit(); }
+    if (ev && !ev.dyn && d) arrive(d); else enterNode(d || S.loc); // 旅途事件結束後抵達城鎮也要過城門
+    commit();
+  }
 
   // ================= 介面雜項 =================
   function setOverlay(o) { S.overlay = S.overlay === o ? null : o; emit(); }
@@ -2263,8 +3331,11 @@ window.SHL = (function () {
   }
 
   // ================= 更新通知 =================
-  function commit() { save(); emit(); }
-  function emit() { listeners.forEach((f) => f(S)); }
+  function commit() { if (LAW) LAW.afterAction(); save(); emit(); }
+  function emit() {
+    if (S && S.overlay === 'furnace' && !furnaceOpenable()) S.overlay = null; // DEV-CRAFT：離開有藥爐的地方，藥爐面板跟著關
+    listeners.forEach((f) => f(S));
+  }
   function on(f) { listeners.push(f); }
   function restart(seed, origin) { wipeSave(); newGame(seed === undefined ? (Date.now() & 0xffffffff) : seed, origin); }
   function init(opts) {
@@ -2277,6 +3348,8 @@ window.SHL = (function () {
     get state() { return S; },
     init, on, restart, save, wipeSave, readRaw, SAVE_KEY,
     fmtTime, fmtClock, fmtDate, dayOf, isNight, seasonOf, ageOf, wakeTime, garrisonName, sPub, riskR, crowd, cityView, questRisk, questTier, briefDanger, dangerMult, phaseOf, paceMult, paceName, wakeLabel, longLeft, onEvent,
+    // DEV-TIME（SPEC-TIME 第 1 節共用介面）
+    Time: TM, weatherAt, isOpen, nextOpen, closedTag, fmtPhase, fmtStamp, minOfDay, dayOfSeason, dayOfYear, yearOf, previewSurvival, stageOf, waitUntil, campRisk, edgeMult, walkHours, walkHoursOf,
     maxHp, carryCap, totalWt, loadBand, speedMult, armor, weaponDmg, weaponType, hitChance, dodgeChance, critChance, bagCap,
     attrVal, attrProgress, profLv, profProgress, perk,
     eqBase, eqValue, itemWt, itemName, itemGlyph, itemIcon, countItem, affixSum, reqUnmet, slotFits,
@@ -2291,10 +3364,33 @@ window.SHL = (function () {
     hearRumor, rumorsHere, traceRumor, investigate, tideInfo,
     aidInfo, aidPatrol,
     craft, canCraftHere, gather, gatherFat, camp, nodeState, dungeonDelve,
+    // DEV-CAMP（SPEC-CAMP）
+    stoveInfo, furnaceInfo, furnaceAdd, furnaceTake, furnaceClear, furnaceFill, furnaceBrew, knownRecipes, recipeLack, herbsInPack, isHerb,
+    // DEV-CRAFT（SPEC-CRAFT）
+    furnaceLead, furnaceMethod, furnaceTaste, furnaceRepair, furnaceTeach, openFurnace, useOf, skey, gradeOf, countMat, hasWater, spawnPoints, medBuffSum, Craft: CR,
+    lightFire, addWood, campSleep, gatherWood, fireInfo, lightInfo, sleepInfo, burnHours,
+    // DEV-WX（SPEC-WX；純函式本體在 SHL_TIME）
+    windAt, wxEventAt: wxEvent, wxSince, forecast: (t, n) => TM.forecast(t === undefined ? S.t : t, n), sheltered, stealthMult: (t) => TM.stealthMult(t === undefined ? S.t : t),
+    skyInfo, lookSky, clearRoad, blockedEdge, fireBlock, fireBlockText, wxFxMult, wxHitAdd, omenLine, wxTownAdj, wxCampRiskMul, harshWx, aftermathInfo, edgeOpen, windName, evName, wxDayName, wxPoints, wxHerbMax, woodMult, snowpack, rainCoat, wxStatus,
     combatAction, combatActions, combatOrder, takeFx, toggleRetreat, toggleDrop, retreatChance, selWt, setTarget, playerSpeed, lootDone,
     eventChoose, eventDone, setOverlay, setProfTab, setJournalTab, sysCamp,
+    // DEV-LAW：js/law.js 用的內部介面（不給 UI 用）
+    _attachLaw: (L) => { LAW = L; },
+    _attachRoute: (R) => { ROUTE = R; }, // DEV-ROUTE：js/route.js
+    _k: { get S() { return S; }, log, rnd, ri, pick, clamp, r2, wrnd, passTime, emit, commit, save, startCombat, die, checkDeath, addItem, removeItem, countItem, padPack, newEq, eqBase,
+      maxHp, attrVal, profLv, gainProf, repOf, repOk, addRep, townOf, enterNode, retreatChance, fullName, fmtTime, fmtClock, dayOf, phaseOf, bld, inBld, place, known, HOOKS,
+      canAdd, nodeState, gatherFat, perk }, // DEV-ROUTE 用
     _debug: { passTime, sleepFoodCost, addItem, die, startCombat, newEq, gainProf, addRumor, worldTick, lootEq, addRep, addCodex, addCorrupt,
-      townTick, newDay, wrnd, tradeTax, HOOKS, setNoise: (on) => { NOISE = !!on; }, rnd,
-      regionTick, banditKilled, tideDelta, tideTarget, truthW, liveTruth, genQuests, killEnemy, victory },
+      townTick, newDay, wrnd, tradeTax, HOOKS, craftForce: (f) => { crForce = f || null; }, strike, gatherGrade, skinDrops, rainedYesterday, setNoise: (on) => { NOISE = !!on; }, rnd,
+      regionTick, banditKilled, tideDelta, tideTarget, truthW, liveTruth, genQuests, killEnemy, victory,
+      forceWeather: (wx) => setForce('wx', wx || undefined), coldRate, exposureOf,
+      // DEV-WX 測試強制（不存檔）：forceWind(級, 向)、forceWxEvent({kind, phase, day} | null＝沒有天象 | undefined＝取消)、
+      // calmWx(true)＝無風、無天象（SPEC-WX 7.3：舊的手算對照值在這個條件下要完全相同）；calmWx(false) 取消
+      forceWind: (lv, dir) => { setForce('wind', lv == null ? undefined : lv); setForce('dir', dir || undefined); },
+      forceWxEvent: (ev) => setForce('ev', ev),
+      calmWx: (on) => { setForce('wind', on === false ? undefined : 0); setForce('ev', on === false ? undefined : null); },
+      wxReset: () => TM._force({}), wxAfterPass, wxBoundary,
+      // 測試用：在副本上連續結算多段（不取整、不改 S），驗「一次結算＝分段結算」（AC 6）
+      simulate: (pieces, opts) => { const st = { t: S.t, food: S.food, fat: S.fat, cold: S.cold || 0, hp: S.hp, fire: S.fire, fireUntil: S.fireUntil || 0 }; pieces.forEach((h) => settle(st, Math.round(h * 60), opts || {}, false)); return st; } },
   };
 })();

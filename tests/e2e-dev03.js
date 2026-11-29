@@ -260,7 +260,7 @@ const walkPaths = (page) => page.evaluate(() => new Promise((res) => {
     return { town, tier, head: hr && hr.textContent, rk: hr && hr.classList.contains('rk' + D.TIME.RISK_TIERS.indexOf(tier)), walkers: document.querySelectorAll('.walker').length };
   });
   check('[合併後] 街景右欄名字（DEV-01b）＝S.name，走動者照樣在', merged.town.name && merged.town.shown === merged.town.name && merged.town.walkers === 7, merged.town);
-  check('[合併後] 出鎮到荒野：標頭險級（DEV-02 四檔色 rk0–rk3）與 riskTier 一致，荒野無走動者', merged.head === '險 ' + merged.tier && merged.rk && merged.walkers === 0, merged);
+  check('[合併後] 出鎮到荒野：標頭險級（DEV-02 四檔色 rk0–rk3）與 riskTier 一致，荒野無走動者', merged.head === '風險 ' + merged.tier && merged.rk && merged.walkers === 0, merged);
   await shot(page, 'dev03-07-wild-head-risk-chakou.png');
 
   check('console 0 error', consoleErrors.length === 0, consoleErrors.slice(0, 5));

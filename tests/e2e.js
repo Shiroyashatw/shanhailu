@@ -103,7 +103,8 @@ async function audit(page, label) {
 const DIZHI = /[子丑寅卯辰巳午未申酉戌亥]時|時辰|更天|[0-9]+更/;
 async function check24h(page, label) {
   const { clock, body } = await page.evaluate(() => ({ clock: (document.querySelector('[data-testid=clock]') || {}).textContent || '', body: document.body.innerText }));
-  check('[' + label + '] 24 小時制時間', /^第 \d+ 日 ([01]\d|2[0-3]):[0-5]\d$/.test(clock), clock);
+  // DEV-TIME（SPEC-TIME 2.3 fmtStamp、AC 16）：右欄時間改為「第 N 日・時段 HH:MM 天候」，時段名為主、鐘點仍是 24 小時制
+  check('[' + label + '] 24 小時制時間', /^第 \d+ 日・(清晨|白天|黃昏|黑夜) ([01]\d|2[0-3]):[0-5]\d (晴|雨|霧|雪)$/.test(clock), clock);
   check('[' + label + '] 無十二地支時辰', !DIZHI.test(body), (body.match(DIZHI) || [''])[0]);
 }
 
@@ -201,7 +202,8 @@ async function exploreUntil(page, pred, max) {
 
   // ===== 1. 開局：城鎮平面圖（街上） =====
   check('開局位於灰窯鎮街上（沒有進任何建築）', s.scene === 'town' && s.loc === 'huiyao' && s.townTab === null, s.scene + '/' + s.loc);
-  check('開局時間 第 1 日 08:00', (await page.textContent('[data-testid=clock]')) === '第 1 日 08:00');
+  // DEV-TIME：右欄時間格式改為 fmtStamp 的「第 N 日・時段 鐘點」＋天候（開局 B8：第 1 日固定晴）
+  check('開局時間 第 1 日 08:00', (await page.textContent('[data-testid=clock]')) === '第 1 日・白天 08:00 晴');
   check('城鎮平面圖：6 棟建築＋出口都可點', (await page.$$('.plan .bld')).length === 7 && (await has(page, 'bld-gate')));
   check('建築的點擊範圍來自平面圖場景（不是後備排版）', await page.evaluate(() => { const b = window.SHL_SCENES.buildings.plan_huiyao; return !!b && ['hy_market', 'hy_inn', 'hy_apoth', 'hy_smith', 'hy_board', 'hy_shrine', 'gate'].every((k) => Array.isArray(b[k]) && b[k].length === 4); }));
   check('街上有 3 個路人', (await page.$$('.plan .fig')).length === 3);
@@ -268,12 +270,14 @@ async function exploreUntil(page, pred, max) {
   check('鐵鋪：賣武器、礦石加價 15%、不收藥草', pr.weapons >= 3 && pr.ore > pXsMarket && pr.herb === 0, { market: pXsMarket, smith: pr.ore, herb: pr.herb });
   await audit(page, '建築・石記鐵鋪');
   await enter(page, 'hy_apoth');
-  check('藥鋪：5 張配方卡（含淬毒油、解毒丸）', (await page.$$('[data-testid^=recipe-]')).length === 5 && (await has(page, 'recipe-r_oil')) && (await has(page, 'recipe-r_anti')));
+  // DEV-CAMP（SPEC-CAMP 2.2、2.3）：配方卡改成藥爐面板；開局已會的 4 個藥方列在「已會的方子」，點方子自動填料、按「煉」
+  check('藥鋪：藥爐面板列出開局已會的 4 個藥方（含淬毒油、解毒丸）', (await page.$$('[data-testid^=frec-]')).length === 4 && (await has(page, 'frec-r_oil')) && (await has(page, 'frec-r_anti')));
   s = await st(page);
-  await click(page, 'craft-r_hp');
+  await click(page, 'frec-r_hp');
+  await click(page, 'btn-brew');
   s2 = await st(page);
   check('藥鋪藥爐製藥：止血草 ×2 → 金創藥水', cnt(s2, 'pot_hp') === cnt(s, 'pot_hp') + 1 && cnt(s2, 'herb_zx') === 0);
-  check('烤肉乾糧在藥爐不能做（需營火）', await page.$eval('[data-testid=craft-r_ra]', (b) => b.disabled));
+  check('烤肉乾糧不在藥爐（烹食只要營火，SPEC-CAMP 4.4）', !(await has(page, 'craft-r_ra')) && !(await has(page, 'frec-r_ra')));
   await audit(page, '建築・回春藥鋪');
   await shot(page, '04-building-apoth.png');
 
@@ -341,7 +345,8 @@ async function exploreUntil(page, pred, max) {
   s = await st(page);
   check('點平面圖上的出口＝離鎮到地圖', s.scene === 'map');
   check('地圖：13 個地點可見、2 個隱藏地點不在圖上', (await page.$$('.mnode')).length === 13 && !(await has(page, 'node-yachao')) && !(await has(page, 'node-guzhong')));
-  check('地圖底圖已載入', await page.evaluate(() => window.SHL_SCENES.has('map_region') && getComputedStyle(document.querySelector('.map')).backgroundImage.startsWith('url')));
+  // DEV-10：舊區域圖 map_region（程式水平鏡像）由三層世界地圖取代。DEV-10b：行旅頁由區域 Z1-2 改為灰窯原全圖 HY（場景 id wm_HY）
+  check('地圖底圖已載入', await page.evaluate(() => window.SHL_SCENES.has('wm_HY') && document.querySelector('.map').getAttribute('data-page') === 'HY' && getComputedStyle(document.querySelector('.map')).backgroundImage.startsWith('url')));
   check('地圖上不再標探查次數，探查鈕也不顯示次數', (await page.$$('.exd')).length === 0 && !/\d+\/\d+/.test(await page.textContent('[data-testid=btn-explore]')));
   await click(page, 'btn-continent');
   check('大陸圖：中山、四山、海外、大荒與此地', (await has(page, 'continent')) && (await page.$$('.cchip')).length === 7 && !!(await page.$('.chere')));
@@ -351,7 +356,7 @@ async function exploreUntil(page, pred, max) {
   await click(page, 'node-yizhan');
   const tipTxt = await page.textContent('[data-testid=route-tip]');
   // DEV-05：地點詳情縮寫改全名（UI-02-05、wording-map §1），斷言由「N 小時・食 −N・疲 +N・險 X」改為完整用詞
-  check('#4 原本的路口（官道驛站）現在可以當目的地', (await st(page)).dest === 'yizhan' && /路程 \d+ 小時・飽食 −\d+\s*疲累 \+\d+・危險 [低中高]/.test(tipTxt), tipTxt);
+  check('#4 原本的路口（官道驛站）現在可以當目的地', (await st(page)).dest === 'yizhan' && /路程 \d+ 小時・飽食 −\d+\s*疲累 \+\d+・風險 [低中高]/.test(tipTxt), tipTxt);
   check('出發條顯示 5 個數值膠囊＋前往', (await page.$$('.departbar .vpill')).length === 5 && (await has(page, 'btn-travel')));
   await audit(page, '世界地圖');
   await shot(page, '08-worldmap.png');
@@ -366,7 +371,8 @@ async function exploreUntil(page, pred, max) {
   s2 = await st(page);
   check('茶攤：粗茶 2 兩', s2.silver === s.silver - 2);
   await enter(page, 'yz_peddler');
-  check('行商：每天 5 樣貨', await page.evaluate(() => window.SHL.shopRows().length === 5));
+  // DEV-CAMP（SPEC-CAMP 3、4.1）：行商另有柴、火折子兩樣常備貨（不進輪換），輪換貨仍是每天 5 樣
+  check('行商：每天 5 樣輪換貨＋常備的柴、火折子', await page.evaluate(() => { const r = window.SHL.shopRows(); return r.length === 7 && r.slice(-2).map((x) => x.it.k).join() === 'wood,tinder' && r.slice(0, 5).every((x) => x.it.k !== 'wood' && x.it.k !== 'tinder'); }));
   await audit(page, '驛站・天星行商');
 
   // 野徑岔口：探查出隱藏地點
@@ -408,15 +414,18 @@ async function exploreUntil(page, pred, max) {
   if (cnt(await st(page), 'leaf_qx') < 2) { await click(page, 'gpt-h2'); await settle(page); }
   await click(page, 'act-ore'); await settle(page);
   check('荒野挖礦', cnt(await st(page), 'ore_fe') >= 1);
-  check('營火未生時配方不可製', await page.$eval('[data-testid=craft-r_hp]', (b) => b.disabled));
-  await click(page, 'act-camp');
-  check('紮營生火', (await st(page)).fire === true);
+  // DEV-CAMP：生火要柴 ×2＋火折子、野外煉藥要行腳藥爐（SPEC-CAMP 2.1、4.1），情境先給柴、火折子與行腳藥爐
+  check('沒有行腳藥爐：野外不列藥方，寫「煉藥要藥爐」', !(await has(page, 'furnace')) && (await page.textContent('[data-testid=no-stove]')).includes('煉藥要藥爐'));
+  await page.evaluate(() => { const X = window.SHL._debug; X.addItem({ k: 'wood', n: 2 }); X.addItem({ k: 'tinder', n: 1 }); X.addItem({ k: 'stove', n: 1 }); window.SHL.enterHere(); });
+  check('有行腳藥爐但沒生火：仍不能煉藥', !(await has(page, 'furnace')));
+  await click(page, 'act-light');
+  check('生火（柴 ×2＋火折子）', (await st(page)).fire === true);
   s = await st(page);
-  await click(page, 'craft-r_hp');
-  await click(page, 'craft-r_ft');
+  await click(page, 'frec-r_hp'); await click(page, 'btn-brew');
+  await click(page, 'frec-r_ft'); await click(page, 'btn-brew');
   s2 = await st(page);
-  check('營火製藥：金創藥水、提神湯藥', cnt(s2, 'pot_hp') === cnt(s, 'pot_hp') + 1 && cnt(s2, 'pot_ft') >= 1);
-  check('荒野有 5 個行動（含探查）與 5 張配方卡', (await page.$$('.gbtn')).length === 5 && (await page.$$('.recipes .rcard')).length === 5);
+  check('營火＋行腳藥爐製藥：金創藥水、提神湯藥', cnt(s2, 'pot_hp') === cnt(s, 'pot_hp') + 1 && cnt(s2, 'pot_ft') >= 1);
+  check('荒野有 7 個行動（採藥、挖礦、追蹤、探查、撿柴、添柴、露宿）與藥爐面板＋烹食卡', (await page.$$('.gbtn')).length === 7 && (await has(page, 'act-addwood')) && (await has(page, 'act-sleep')) && (await has(page, 'furnace')) && (await page.$$('.recipes .rcard')).length === 1);
   await shot(page, '11-wild-campfire.png');
 
   // ===== 10. 戰鬥：行動列、點武器出手、招式、狀態 =====

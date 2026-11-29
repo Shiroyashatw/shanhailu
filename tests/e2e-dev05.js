@@ -141,7 +141,7 @@ function sameCity(dom, want) {
   // ===== 0. 文字集中（假設：檔名待 mumi）：句子在 data.js TEXT，ui.js 不寫死 =====
   // 去掉整行註解；另去掉 main 上 DEV-01b 已落地的狀態提示「力竭：命中與腳程下降」（字串對照表 4.6，非本包文字）
   const src = fs.readFileSync(path.join(ROOT, 'js/ui.js'), 'utf8').replace(/^\s*\/\/.*$/gm, '').replace('力竭：命中與腳程下降', '');
-  const hard = ['今日收入', '今日支出', '今日淨額', '稅收抽成', '已求援', '與昨日持平', '腳程', '路程', '危險 ', '逾期則撕榜', '逾期押金沒收', '失敗罰則未定', '危險 未定', SPEED_HINT, '自衛隊', '巡邏隊', '守備',
+  const hard = ['今日收入', '今日支出', '今日淨額', '稅收抽成', '已求援', '與昨日持平', '腳程', '路程', '風險 ', '逾期則撕榜', '逾期押金沒收', '失敗罰則未定', '風險 未定', SPEED_HINT, '自衛隊', '巡邏隊', '守備',
     '尚無消息', '過了午夜', '出城路險', '睡到', '每天補滿', '輕快', '平常', '沉重', '蹣跚'];
   check('城況／腳程／地圖用詞／委託風險句沒有寫死在 ui.js（集中在 data.js TEXT 與 WORLD.GARRISON_NAMES）', hard.every((w) => !src.includes(w)), hard.filter((w) => src.includes(w)));
 
@@ -256,10 +256,10 @@ function sameCity(dom, want) {
     bar: document.querySelector('[data-testid=departbar]').textContent, tip: document.querySelector('[data-testid=route-tip]').textContent,
     p: (() => { const p = window.SHL.travelPreview('qingwu'); return { hours: p.hours, food: p.food, fat: p.fat, riskName: p.riskName, mult: p.mult, pace: p.pace, pm: window.SHL.paceMult() }; })(),
   }));
-  check('趕路底列五格用完整名詞：路程／飽食／疲累／危險／腳程', mp.labels.join('／') === '路程／飽食／疲累／危險／腳程', mp.labels);
+  check('趕路底列五格用完整名詞：路程／飽食／疲累／風險／腳程', mp.labels.join('／') === '路程／飽食／疲累／風險／腳程', mp.labels);
   check('底列「腳程」格寫「檔名 ×M」（輕裝＝輕快 ×1.00；M＝paceMult() 取兩位）', mp.vals[4] === '輕快 ×1.00' && mp.vals[4] === mp.p.pace + ' ×' + mp.p.mult.toFixed(2) && mp.p.mult === mp.p.pm && !/負/.test(mp.bar), { v: mp.vals[4], mult: mp.p.mult });
   check('底列數值與 travelPreview 一致', mp.vals[0] === mp.p.hours + ' 小時' && mp.vals[1] === '−' + mp.p.food && mp.vals[2] === '+' + mp.p.fat && mp.vals[3] === mp.p.riskName, mp.vals);
-  check('地點詳情（圖上氣泡）不再用「2小時・食-8」縮寫：路程 N 小時・飽食 −N／疲累 +N・危險 X', /^路程 \d+ 小時・飽食 −\d+疲累 \+\d+・危險 (低|中|高|極高)$/.test(mp.tip) && !/(^|[^飽])食 ?[−-]|(^|[^疲])疲 ?\+|(^|[^危])險 /.test(mp.tip), mp.tip);
+  check('地點詳情（圖上氣泡）不再用「2小時・食-8」縮寫：路程 N 小時・飽食 −N／疲累 +N・風險 X', /^路程 \d+ 小時・飽食 −\d+疲累 \+\d+・風險 (低|中|高|極高)$/.test(mp.tip) && !/(^|[^飽])食 ?[−-]|(^|[^疲])疲 ?\+|(^|[^風])險 /.test(mp.tip), mp.tip);
   await page.hover('[data-testid=vp-speed]');
   const hs = await txt(page, 'hint-text');
   check('滑過「腳程」：懸浮文案為 1727 定稿「' + SPEED_HINT + '」', hs === SPEED_HINT, hs);
@@ -267,7 +267,7 @@ function sameCity(dom, want) {
   await shot(page, 'dev05-05-map-move.png');
   const others = [];
   for (const k of ['hours', 'food', 'fat', 'risk']) { await page.hover('[data-testid=' + (k === 'risk' ? 'route-risk' : 'vp-' + k) + ']'); others.push(await txt(page, 'hint-text')); }
-  check('路程／飽食／疲累／危險也有懸浮說明（wording-map §1 擬案）', others.every((s) => s && s.length > 6) && others.every((s) => !/時辰/.test(s)), others);
+  check('路程／飽食／疲累／風險也有懸浮說明（wording-map §1 擬案）', others.every((s) => s && s.length > 6) && others.every((s) => !/時辰/.test(s)), others);
   // 左欄負重底條的 ×M 也改「腳程」並有同一句懸浮
   const lb = await txt(page, 'speed');
   await page.hover('[data-testid=speed]');
@@ -293,14 +293,14 @@ function sameCity(dom, want) {
   const fixedKill = qs.find((q) => q.kind === 'kill' && !q.due);
   const rFixed = fixedKill ? await risk(fixedKill.id) : null;
   // questTier＝max(路程級, 地點級)：灰髯狼來源取青霧藥林（多段 0.30 中、地點低）→ 中；長期單罰則＝撕榜＋聲望 −1（SPEC-01 4.9）
-  check('長期固定懸賞（灰髯狼 ×3）：「危險 中」＋「逾期撕榜，破曉聲望 −1」', rFixed && rFixed.t === '風險危險 中逾期撕榜，破曉聲望 −1', { q: fixedKill, r: rFixed });
+  check('長期固定懸賞（灰髯狼 ×3）：「風險 中」＋「逾期撕榜，破曉聲望 −1」', rFixed && rFixed.t === '風險中逾期撕榜，破曉聲望 −1', { q: fixedKill, r: rFixed });
   const rLeech = await risk('tq_leech');
-  check('有期限獵殺（腐骨沼，地點級高）：「危險 高」紅框＋「逾期則撕榜」（畫面不出現「中高」）', rLeech && rLeech.t === '風險危險 高逾期則撕榜' && rLeech.high && !/中高/.test(await txt(page, 'quest-grid')), rLeech);
+  check('有期限獵殺（腐骨沼，地點級高）：「風險 高」紅框＋「逾期則撕榜」（畫面不出現「中高」）', rLeech && rLeech.t === '風險高逾期則撕榜' && rLeech.high && !/中高/.test(await txt(page, 'quest-grid')), rLeech);
   const rDes = await risk('tq_des');
-  check('有期限獵殺（野徑岔口）：路程級中（單段 0.22）高於地點級低 → 取較高者「危險 中」', rDes && rDes.t === '風險危險 中逾期則撕榜' && !rDes.high, rDes);
+  check('有期限獵殺（野徑岔口）：路程級中（單段 0.22）高於地點級低 → 取較高者「風險 中」', rDes && rDes.t === '風險中逾期則撕榜' && !rDes.high, rDes);
   const rCol = await risk('tq_col'); const rDlv = await risk('tq_dlv');
-  check('收集止血草（來源野徑岔口 0.22 中、地點低）：「危險 中」＋「逾期則撕榜」', rCol && rCol.t === '風險危險 中逾期則撕榜', rCol);
-  check('送貨（官道 0.04）：「危險 低」＋「逾期押金沒收」；報酬列「報酬24 兩・押金 10 兩」', rDlv && rDlv.t === '風險危險 低逾期押金沒收' && /報酬24 兩・押金 10 兩/.test(await txt(page, 'qsheet-tq_dlv')), rDlv);
+  check('收集止血草（來源野徑岔口 0.22 中、地點低）：「風險 中」＋「逾期則撕榜」', rCol && rCol.t === '風險中逾期則撕榜', rCol);
+  check('送貨（官道 0.04）：「風險 低」＋「逾期押金沒收」；報酬列「報酬24 兩・押金 10 兩」', rDlv && rDlv.t === '風險低逾期押金沒收' && /報酬24 兩・押金 10 兩/.test(await txt(page, 'qsheet-tq_dlv')), rDlv);
   check('時限剩 ≤ 1 天紅字（urgent）；長期單顯示「長期・剩 30 天」（接單第 1 日起 30 日）', !!(await page.$('[data-testid=qdue-tq_leech].urgent')) && (fixedKill ? (await txt(page, 'qdue-' + fixedKill.id)) === '時限長期・剩 30 天' : false), await txt(page, 'qdue-' + (fixedKill && fixedKill.id)));
   check('委託單腳註原文「每天補滿3張，過期撕榜，完成提高破曉聲望」（無空白、無句號）', (await txt(page, 'quest-foot')).startsWith('每天補滿3張，過期撕榜，完成提高破曉聲望') && !/。/.test(await txt(page, 'quest-foot')), await txt(page, 'quest-foot'));
   check('每張單都有目標／報酬／時限／風險四塊與揭榜鈕（風險寫在單上，不另開確認窗）', await page.evaluate(() => Array.from(document.querySelectorAll('.qsheet')).every((s) => s.querySelector('.qtar') && s.querySelectorAll('.qrow').length === 2 && s.querySelector('.qrisk') && s.querySelector('.qbtn'))));
@@ -467,10 +467,12 @@ function sameCity(dom, want) {
   check('[AC-E11] 送貨 灰窯→渡陰：一般路線被 1 小時野徑搶走，但送貨 routeTier 仍按官道（4 小時全官道）→「低」', qt.plainWild && qt.plainH === 1 && qt.roadAll && qt.roadH === 4 && qt.before === '低' && qt.withShort === '低' && qt.withShortHighB === '低', qt);
   check('地城清理（祭窟，地點高）：questTier ≥ 高', qt.jiku === '高' || qt.jiku === '極高', qt.jiku);
   const fz = await page.evaluate(() => { const G = window.SHL; const S = G.state; S.loc = 'fuzhao'; G.enterHere(); return document.querySelector('[data-testid=head-risk]').textContent; });
-  check('荒野標頭（腐骨沼）四檔：「險 高」（不顯示「中高」）', fz === '險 高', fz);
+  check('荒野標頭（腐骨沼）四檔：「風險 高」（不顯示「中高」；DEV-CAMP：標籤「險」改「風險」）', fz === '風險 高', fz);
   // 接單後險級固定
   const fixed = await page.evaluate(() => {
     const G = window.SHL, S = G.state, W = S.world; S.scene = 'town'; S.loc = 'huiyao'; G.enterHere(); G.setTab('hy_board');
+    // DEV-TIME：委託板（board）只在 08:00–17:00 營業（SPEC-TIME 8.1）；上一段把時間設在 22:00，這裡改回當日 12:00 再揭榜
+    S.t = Math.floor(S.t / 1440) * 1440 + 12 * 60;
     const q = { id: 'tq_fix', town: 'huiyao', kind: 'kill', enemy: 'deserter', need: 1, g: '兵', ic: 'deserter', title: '獵殺逃兵 ×1', reward: 30, due: G.dayOf(S.t) + 4, fixed: false, prog: 0, status: 'open' };
     S.quests.push(q); G.questAct('tq_fix');
     const t0 = q.tier; W.region.B = 100; W.towns.huiyao.O = 0; W.towns.duyin.O = 0; const now = G.questTier(q); const shown = G.questRisk(q).level;
