@@ -126,22 +126,40 @@ window.SHL_TIME = (function () {
     if (wday < (X.NO_EVENT_BEFORE || 0) || seasonalAt(seed, wday)) return false;
     const w = windDraw(seed, wday); return w.dir === 'W' && w.level >= 1;
   }
-  function redmistAt(seed, wday) {
-    const C = X.EVENTS && X.EVENTS.redmist; if (!C) return null;
-    const mk = (s0, e0) => ({ kind: 'redmist', omenStart: s0 - 1, strikeStart: s0, strikeEnd: e0, afterEnd: e0 + C.after });
-    const endFrom = (d) => { while (westy(seed, d + 1)) d++; return d; };
-    if (westy(seed, wday)) {
-      if (!westy(seed, wday - 1)) return westy(seed, wday + 1) ? phaseIn(mk(wday + 1, endFrom(wday + 1)), wday) : null; // 只吹一天不算
-      let s0 = wday; while (westy(seed, s0 - 1)) s0--; // s0＝前兆日
-      return phaseIn(mk(s0 + 1, endFrom(wday)), wday);
+  // DEV-BAL1（數值抽查 1129 問題 6）：頻率上限。一年最多 maxPerYear 次（以來襲第 1 天所在的年算；超過的那幾段西風不起紅霧）、
+  // 每次來襲最多 maxStrike 天（之後還在吹的西風日改算過後，過後 2 日從封頂的最後一天算起）。
+  // 仍只看種子（風與季節性排程），不吃 S.rng、不存檔；schedMemo 同款的快取只為了快，讀檔重算結果相同。
+  // 每件：omenStart＝第 1 個西風日、strikeStart＝隔天、strikeEnd＝min(連續西風的最後一天, strikeStart＋maxStrike−1)、
+  //   afterEnd＝strikeEnd＋after；until＝實際生效的最後一天（過後期間只要「這段西風之後」又起西風就提早結束，同原規則）
+  const rmMemo = new Map();
+  function redmistYear(seed, y) {
+    const key = seed + '|' + y; if (rmMemo.has(key)) return rmMemo.get(key);
+    const C = X.EVENTS && X.EVENTS.redmist, out = [];
+    if (C && y >= 0) {
+      const Y0 = y * T.YEAR_DAYS, Y1 = Y0 + T.YEAR_DAYS - 1;
+      const maxN = C.maxPerYear == null ? Infinity : C.maxPerYear, maxS = C.maxStrike == null ? Infinity : C.maxStrike;
+      let d = Y0 - 1; // 前兆日 d、來襲第 1 天 d+1 落在 [Y0, Y1] 的算這一年
+      if (westy(seed, d - 1)) while (westy(seed, d)) d++; // 更早起頭的那段西風算去年的
+      for (; d <= Y1 - 1; d++) {
+        if (!westy(seed, d)) continue;
+        let b = d; while (westy(seed, b + 1)) b++; // [d, b]＝一段連續西風
+        if (b > d && out.length < maxN) { // 只吹一天不算
+          const s0 = d + 1, e0 = Math.min(b, s0 + maxS - 1);
+          let nx = b + 1; while (nx <= e0 + C.after && !westy(seed, nx)) nx++; // 下一個西風日（過後在它前一天結束）
+          out.push({ kind: 'redmist', omenStart: d, strikeStart: s0, strikeEnd: e0, afterEnd: e0 + C.after, until: Math.min(e0 + C.after, nx - 1) });
+        }
+        d = b;
+      }
     }
-    if (seasonalAt(seed, wday)) return null;
-    for (let k = 1; k <= C.after; k++) {
-      const e0 = wday - k; if (!westy(seed, e0) || !westy(seed, e0 - 1)) continue;
-      let gap = false; for (let j = 1; j < k; j++) if (westy(seed, wday - j)) gap = true; // 中間又起西風就不是這一次的過後
-      if (gap) continue;
-      let s0 = e0; while (westy(seed, s0 - 1)) s0--;
-      return phaseIn(mk(s0 + 1, e0), wday);
+    rmMemo.set(key, out);
+    return out;
+  }
+  function redmistAt(seed, wday) {
+    if (wday < 0 || seasonalAt(seed, wday)) return null;
+    const y = Math.floor(wday / T.YEAR_DAYS);
+    for (const yy of [y, y - 1]) {
+      const e = redmistYear(seed, yy).find((x) => wday >= x.omenStart && wday <= x.until);
+      if (e) return phaseIn(e, wday);
     }
     return null;
   }
@@ -217,8 +235,11 @@ window.SHL_TIME = (function () {
     const seed = c !== undefined ? a : curSeed(), kind = c !== undefined ? b : a, t = c !== undefined ? c : b;
     const wd = wdayOf(t); if (wd < 1) return Infinity;
     const cur = eventAtWday(seed, wd); const lim = cur && cur.kind === kind && cur.phase === 'strike' ? cur.strikeStart : wd;
-    if (kind === 'redmist') {
-      for (let d = lim - 1; d >= 1; d--) if (westy(seed, d) && westy(seed, d - 1)) return wd - d;
+    if (kind === 'redmist') { // DEV-BAL1：照有上限的紅霧潮排程找上一次來襲的最後一天
+      for (let y = Math.floor(wd / T.YEAR_DAYS); y >= 0; y--) {
+        const L = redmistYear(seed, y).filter((e) => e.strikeEnd < lim);
+        if (L.length) return wd - L[L.length - 1].strikeEnd;
+      }
       return Infinity;
     }
     for (let y = Math.floor(wd / T.YEAR_DAYS); y >= 0; y--) {
@@ -280,6 +301,6 @@ window.SHL_TIME = (function () {
   return { minOfDay, phaseOf, dayOf, seasonOf, dayOfSeason, dayOfYear, yearOf, sEff, wdayOf, hash01, hashK, weatherBase, weatherAt, hoursOf, inHours,
     on, off, emit, mod, unmod, modMul, modAdd, modOverride, hasMods,
     // DEV-WX 接口（SPEC-WX；說明見上方各函式註解）
-    windAt, wxEventAt, wxSince, forecast, stealthMult, sheltered, naturalShelter, weatherHere, windDraw, yearSchedule, stormWindow,
+    windAt, wxEventAt, wxSince, forecast, stealthMult, sheltered, naturalShelter, weatherHere, windDraw, yearSchedule, redmistYear, stormWindow,
     setSeedSource, _force: force, _forced: forced };
 })();

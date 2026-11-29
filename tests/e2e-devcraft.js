@@ -265,6 +265,11 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
   check('2.2：品級不同的同種材料分開堆疊（凡品 2、良品 3 各一疊），名字標品級', grade.stacks === 'white:2,blue:3' && /止血草（良品）/.test(grade.names), grade);
   check('2.2：點數倍率 凡 ×1、良 ×1.5、稀 ×2、傳奇 ×3（止血草 ×2：4／6／8／12），傳奇多一種性（靈 2）', grade.mult.join() === '4,6,8,12' && grade.legendLing === 2, grade.mult);
   check('第 9 節物價：材料賣價乘品級倍率（1、1.6、2.6）', grade.sell[1] > grade.sell[0] && grade.sell[2] > grade.sell[1], grade.sell);
+  // DEV-BAL1（數值抽查 1129 問題 8）：止血散行情 灰窯 5 → 12、渡陰 6 → 14；回春藥鋪收藥 ×1.15
+  const zxPrice = await run(new Function(`${apoth}
+    const D = window.SHL_DATA, k0 = S.attr.kou, y0 = S.prof.yi.lv; S.attr.kou = 10; S.prof.yi.lv = 0; // 口才 10、議價 0：priceBonus 1
+    const r = { tbl: [D.PRICES.huiyao.pot_zx, D.PRICES.duyin.pot_zx], sell: G.sellPrice({ k: 'pot_zx', n: 1 }) }; S.attr.kou = k0; S.prof.yi.lv = y0; return r;`));
+  check('第 9 節物價（DEV-BAL1）：止血散行情 灰窯 12、渡陰 14；灰窯藥鋪（口才 10、議價 0）收凡品止血散 floor(12 × 1.15)＝13 兩', JSON.stringify(zxPrice.tbl) === '[12,14]' && zxPrice.sell === 13, zxPrice);
   check('2.2：投料分品級各占一格；拖拉時不同品級不合併', grade.slots === '[{"k":"herb_zx","n":1},{"k":"herb_zx","q":"blue","n":1}]' && grade.swap === 2, grade);
   check('2.2：採集品級——採藥 100 時良品常見（' + (grade.blueRate * 100).toFixed(0) + '%）、基本良品的鬼面蕈不會是凡品、前一天下雨良品機率約加倍', grade.blueRate > 0.2 && grade.ghostWhite === 0 && grade.rain[1] > grade.rain[0] * 1.5, grade);
 

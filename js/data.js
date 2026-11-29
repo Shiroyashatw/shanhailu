@@ -39,7 +39,7 @@ window.SHL_DATA = (function () {
     scroll_beng: { name: '崩岩擊殘卷', g: '卷', ic: 'scroll', wt: 1, stack: 1, type: 'scroll', skill: 'beng', desc: '點擊研讀：習得主動技「崩岩擊」。' },
     // ===== DEV-CAMP（SPEC-CAMP 2–4 節；名稱都是暫名，數值照規格初值） =====
     stove: { name: '行腳藥爐', g: '爐', wt: 5, stack: 1, type: 'tool', desc: '隨身的小藥爐，不會壞。在野外要有一堆燒著的營火才能煉藥。' },
-    wood: { name: '柴', g: '柴', wt: 1, stack: 10, type: 'mat', desc: '生火要 2 根。晴、霧一根燒 2 小時，雨、雪 1 小時。' },
+    wood: { name: '柴', g: '柴', wt: 1, stack: 20, type: 'mat', desc: '生火要 2 根。晴、霧一根燒 2 小時，雨、雪 1 小時。' }, // DEV-BAL1：堆疊 10 → 20（數值抽查 1129 問題 2；重量不動）
     tinder: { name: '火折子', g: '折', wt: 0, stack: 5, type: 'mat', desc: '生火用，一次用掉 1 個。野營 10 以上沒有也能鑽木取火。' },
     dregs: { name: '藥渣', g: '渣', wt: 0, stack: 10, type: 'mat', desc: '試方失敗剩下的廢渣，賣不了錢。' },
     pot_zx: { name: '止血散', g: '散', wt: 1, stack: 5, type: 'use', use: { hp: 10, unbleed: 1 }, desc: '解除流血，生命 +10。戰鬥中可用。' },
@@ -48,7 +48,7 @@ window.SHL_DATA = (function () {
     soup_qh: { name: '驅寒湯', g: '寒', wt: 1, stack: 5, type: 'use', use: { cold: -25, food: 10 }, desc: '寒意 −25、飽食 +10。' },
     scroll_xi: { name: '調息殘卷', g: '卷', ic: 'scroll', wt: 1, stack: 1, type: 'scroll', skill: 'xi', desc: '點擊研讀：習得被動技「調息」。' },
     // ===== DEV-WX（SPEC-WX 第 5、6 節；名稱都是暫名） =====
-    wood_wet: { name: '濕柴', g: '濕', wt: 1, stack: 10, type: 'mat', desc: '雨雪天撿的柴。生火要多花半小時；添進火裡只燒一半的時間。在燒著的營火邊待著會慢慢烤乾。' },
+    wood_wet: { name: '濕柴', g: '濕', wt: 1, stack: 20, type: 'mat', desc: '雨雪天撿的柴。生火要多花半小時；添進火裡只燒四分之三的時間。在燒著的營火邊待著會慢慢烤乾。' }, // DEV-BAL1：堆疊 10 → 20
     tarp: { name: '油布棚', g: '棚', wt: 3, stack: 1, type: 'tool', desc: '露營時搭起來就算「有遮蔽」：大雨、狂風下也生得起火，露宿不受雨雪的額外懲罰。颶風來襲時撐不住。' },
     bedroll: { name: '鋪蓋', g: '鋪', wt: 3, stack: 1, type: 'tool', desc: '帶在行囊裡，露宿的疲累回復提高兩成五。' },
   };
@@ -608,10 +608,12 @@ window.SHL_DATA = (function () {
     HEAVYFOG: { BOW: -0.15, LOST_P: 0.3, LOST_H: [1, 2] }, // 〔初值〕
     // 戰鬥：雨天（雨、大雨）淬毒油與火攻類效果打折〔初值 ×0.5〕；火攻目前沒有招式，倍率先留給之後的包（G.wxFxMult('fire')）
     RAIN_FX: { oil: 0.5, fire: 0.5 }, RAIN_KINDS: ['rain', 'downpour'],
-    // 露宿：大雨、大雪、狂風且沒有遮蔽 → 回復 ×0.5、風險 ×1.5；颶風來襲沒有天然遮蔽 → 風險 ×5（封頂 0.85，「幾乎一定出事」）；鋪蓋回復 ×1.25〔初值〕
-    CAMP: { HARSH_REC: 0.5, HARSH_RISK: 1.5, TYPHOON_RISK: 5, BEDROLL_REC: 1.25, TARP_H: 0.5 },
-    // 濕柴〔初值〕：拿濕柴生火多 0.5 小時；添進火裡只燒一半；在燒著的營火邊每待 1 小時烤乾 2 根
-    WET_WOOD: { LIGHT_H: 0.5, BURN: 0.5, DRY_PER_H: 2 },
+    // 露宿：大雨、大雪、狂風且沒有遮蔽 → 回復 ×0.5、風險 ×1.5；颶風來襲沒有天然遮蔽 → 風險 ×3（白天約 0.36、黑夜 0.75，「很可能出事」）；鋪蓋回復 ×1.25〔初值〕
+    // DEV-BAL1：TYPHOON_RISK 5 → 3（數值抽查 1129 問題 5：×5 早已封頂 0.85，困在野外的兩晚幾乎必遇夜警）
+    CAMP: { HARSH_REC: 0.5, HARSH_RISK: 1.5, TYPHOON_RISK: 3, BEDROLL_REC: 1.25, TARP_H: 0.5 },
+    // 濕柴〔初值〕：拿濕柴生火多 0.5 小時；添進火裡只燒四分之三；在燒著的營火邊每待 1 小時烤乾 2 根
+    // DEV-BAL1：BURN 0.5 → 0.75（數值抽查 1129 問題 2：雪夜濕柴 16 根 → 11 根，仍比乾柴難）
+    WET_WOOD: { LIGHT_H: 0.5, BURN: 0.75, DRY_PER_H: 2 },
     // 店鋪：颶風來襲 14:00、大雪 17:00 提早關門〔初值〕；24 小時的客棧、傷兵帳、神廟、關樓不受影響
     EARLY_CLOSE: { typhoon: 840, blizzard: 1020 },
     // 路人變少〔初值〕：街上的無名路人 ×倍率（颶風來襲全躲起來）
@@ -631,12 +633,16 @@ window.SHL_DATA = (function () {
       cold: { from: 90, to: 120, count: [0.2, 0.6, 0.2], omen: 1, strike: [3, 3], after: 2 }, // 冬，3 日〔規格〕
       thunder: { from: 30, to: 60, count: [0.4, 0.6], omen: 1, strike: [5, 5], after: 1 }, // 夏，5 日〔規格〕
       drought: { from: 30, to: 60, count: [0.45, 0.55], omen: 1, strike: [4, 6], after: 2 }, // 夏，4–6 日〔規格〕
-      redmist: { omen: 1, after: 2 }, // 灰窯原連續 2 日以上西風（有風以上）：第 1 個西風日是前兆、之後每個西風日來襲，風一轉向就結束〔規格〕
+      // 灰窯原連續 2 日以上西風（有風以上）：第 1 個西風日是前兆、之後每個西風日來襲，風一轉向就結束〔規格〕
+      // DEV-BAL1（數值抽查 1129 問題 6）：一年最多 4 次（以來襲第 1 天所在的年算，超過的那幾段西風不起紅霧）、
+      // 每次來襲最多 3 天（第 4 個西風日起改算過後，過後 2 日從封頂的最後一天算起）
+      redmist: { omen: 1, after: 2, maxPerYear: 4, maxStrike: 3 },
     },
     ORDER: ['typhoon', 'cold', 'thunder', 'drought'], // 排程先後（先排的優先，後排的不得重疊；兩件之間至少隔 1 日）
     NO_EVENT_BEFORE: 5, // 〔初值〕開局前 5 個天候日不起連日天象
-    // 颶風：來襲時官道很慢很險、野徑不能走；過後斷路、倒木、藥叢打壞、城況、傷患、動態地點〔初值〕
-    TYPHOON: { ROAD_SPEED: 0.7, WALK_RISK: 1.6, HERB: -1, WOOD_MULT: 2, WOOD_DAYS: 3, BLOCK_DAYS: 2, CLEAR_H: 3, CLEAR_FAT: 12, RUIN_P: 0.35, VEIN_P: 0.4, BRIDGE_P: 0.3, PATIENTS: [2, 4] },
+    // 颶風：來襲時官道很慢很險、野徑可以冒險走（更慢）；過後斷路、倒木、藥叢打壞、城況、傷患、動態地點〔初值〕
+    // DEV-BAL1（數值抽查 1129 問題 5）：來襲時野徑由封死改成可走，腳程再 ×WILD_SPEED 0.6、遇險同官道 ×WALK_RISK 1.6
+    TYPHOON: { ROAD_SPEED: 0.7, WILD_SPEED: 0.6, WALK_RISK: 1.6, HERB: -1, WOOD_MULT: 2, WOOD_DAYS: 3, BLOCK_DAYS: 2, CLEAR_H: 3, CLEAR_FAT: 12, RUIN_P: 0.35, VEIN_P: 0.4, BRIDGE_P: 0.3, PATIENTS: [2, 4] },
     // 可能被颶風擋住的野徑（兩端都還有別的路可繞；不含通往隱藏地點與死路的邊）。清路要站在路段的「荒野」那一端
     BLOCK_EDGES: [['chakou', 'qingwu'], ['qingwu', 'kugu'], ['chishi', 'kugu'], ['chakou', 'chishi'], ['chishi', 'fuzhao']],
     // 寒流：寒意全面 +2、夜裡再 +1〔規格〕；風向北、至少有風〔初值〕
@@ -682,9 +688,10 @@ window.SHL_DATA = (function () {
     lost: '大霧裡走岔了路，多繞了 {h} 小時。', lightning: '一道雷劈在附近，你被震倒在地，生命 −{d}。', wildfire: '火星引燃了乾透的林子！你連滾帶爬逃出來，生命 −{d}，營火也沒了。',
     blocked: '{a}到{b}的野徑被倒木與土石擋住了（{n} 日）。', clear: '清路', clearSub: '{h} 小時・疲 +{fat}', cleared: '花了 {h} 小時，把通往{b}的路清開了。',
     shopsEarly: '{kind}來了，店家提早收攤。', blizzardEarly: '大雪封門，店家提早收攤。',
-    townWarn: { typhoon: '{kind}來襲：店家 14:00 收攤，路人都躲起來了；野徑不能走。', blizzard: '大雪：店家 17:00 收攤。', cold: '寒流：出城格外冷，柴與驅寒湯搶手。', redmist: '紅霧潮：西邊的地點侵蝕加快，紅霧妖出沒。' },
-    wildWarn: { typhoon: '{kind}來襲：沒有天然遮蔽生不起火，露宿幾乎一定出事。', redmist: '紅霧潮：在這裡每待 4 小時侵蝕 +1，夜裡紅霧妖出沒。' },
+    townWarn: { typhoon: '{kind}來襲：店家 14:00 收攤，路人都躲起來了；野徑走得動也是拿命在賭。', blizzard: '大雪：店家 17:00 收攤。', cold: '寒流：出城格外冷，柴與驅寒湯搶手。', redmist: '紅霧潮：西邊的地點侵蝕加快，紅霧妖出沒。' },
+    wildWarn: { typhoon: '{kind}來襲：沒有天然遮蔽生不起火，露宿很可能出事；野徑能走，但又慢又險。', redmist: '紅霧潮：在這裡每待 4 小時侵蝕 +1，夜裡紅霧妖出沒。' },
     phaseLog: { omen: '天色有變：{kind}的前兆。', strike: '{kind}來了。', after: '{kind}過去了。' },
+    stormWild: '{kind}正在頭上，野徑又慢又險（腳程 ×{spd}、遇險 ×{risk}）。這是在冒險，再按一次才動身。', // DEV-BAL1
     corrupt: '紅霧漫過來，侵蝕 +{n}。', snowpack: '昨夜大雪，積雪未化',
   };
   const SLEEP = { wakeMin: 8 * 60, minH: 6, maxH: 13 };

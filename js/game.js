@@ -289,12 +289,13 @@ window.SHL = (function () {
   // 單一邊的有效腳程 M_i：雪天野徑 ×0.85、官道 ×0.925 與左欄 M 相乘後再 half-up 取兩位（3.1、7.2）
   // 假設：雪的倍率取「出發當下」的天候（行走途中跨 05:00 換天候日不重算）。
   // DEV-WX：大雨、大霧、大雪的速度（D.TIME.WX_SPEED）；大雪隔天積雪仍比照雪慢一日；颶風來襲官道再 ×0.7
+  // DEV-BAL1：颶風來襲時野徑再 ×0.6（原本封死不能走）
   function edgeMult(e, t) {
     if (t === undefined) t = S.t;
     const sp = D.TIME.WX_SPEED[weatherAt(t)];
     let f = sp ? (e.road ? sp.road : sp.wild) : 1;
     if (snowpack(t)) f = Math.min(f, e.road ? D.WX.SNOWPACK.road : D.WX.SNOWPACK.wild);
-    if (e.road && evStrike('typhoon', t)) f *= D.WX.TYPHOON.ROAD_SPEED;
+    if (evStrike('typhoon', t)) f *= e.road ? D.WX.TYPHOON.ROAD_SPEED : D.WX.TYPHOON.WILD_SPEED;
     return Math.floor(speedMult() * f * 100 + 0.5 + 1e-9) / 100;
   }
   function paceName(m) {
@@ -778,12 +779,14 @@ window.SHL = (function () {
     return { food: Math.round(st.food), fat: Math.round(st.fat), cold: Math.round(st.cold), hp: Math.max(0, Math.round(st.hp)), dead, deathIn: dead ? (st.deadAt - S.t) / 60 : null, cause: dead ? st.cause : null };
   }
   // 預測會死時的二次確認（6.5、B15）：同一個行動在同一時刻按第二次才執行；不存檔
+  // DEV-BAL1：warn（選填）＝不會死但很冒險時的提醒（颶風來襲走野徑），同一套「按第二次才動身」
   let deathAck = null;
-  function deathConfirm(key, pv) {
-    if (!pv.dead) { deathAck = null; return true; }
+  function deathConfirm(key, pv, warn) {
+    if (!pv.dead && !warn) { deathAck = null; return true; }
     if (deathAck === key) { deathAck = null; return true; }
     deathAck = key;
-    log(D.TIME_STR.deathWarn.replace('{h}', Math.max(1, Math.ceil(pv.deathIn))), 'bad');
+    if (warn) log(warn, 'bad');
+    if (pv.dead) log(D.TIME_STR.deathWarn.replace('{h}', Math.max(1, Math.ceil(pv.deathIn))), 'bad');
     emit();
     return false;
   }
@@ -871,6 +874,7 @@ window.SHL = (function () {
   }
   // B6：行走途中死亡時，死亡地點顯示為「甲往乙的途中」（travel() 設定，passTime 結束即清掉）
   let enRoute = null;
+  let walkPreview = false; // DEV-BAL1：travelPreview 預覽趕路的生存時為 true（人在路上，不算擋風處）
   function die(cause) {
     if (LAW) cause = LAW.deathCause(cause); // 伏法／死於前線／死於拒捕／沉江（SPEC-02 12.2）
     const N = D.NODES[S.loc];
@@ -1098,7 +1102,7 @@ window.SHL = (function () {
   }
 
   // ================= 地圖與移動：每個地點都能走、都能探查 =================
-  // ok：邊可不可以走（DEV-WX：颶風來襲野徑不能走、颶風過後被擋的那條野徑；route() 傳入，自動繞路）
+  // ok：邊可不可以走（DEV-WX：颶風過後被擋的那條野徑；route() 傳入，自動繞路。DEV-BAL1：來襲時的野徑不再封死）
   function neighbors(id, ok) {
     const out = [];
     D.EDGES.forEach((e) => { if (!known(e.a) || !known(e.b) || (ok && !ok(e))) return; if (e.a === id) out.push([e.b, e]); else if (e.b === id) out.push([e.a, e]); });
@@ -1187,10 +1191,11 @@ window.SHL = (function () {
     const via = edges.length > 1 ? D.NODES[edges.stops[0]].name : (edges[0] && edges[0].road ? '官道' : '野徑');
     // 6.5：行走前預覽生存（travel() 用同一組參數真的走）；passOpts.fat 先扣回 fatred，因為 passTime 會再乘一次
     const passOpts = { fat: fat / ((1 - affixSum('fatred') / 100) || 1), food, exposure: 'outdoor' };
-    const surv = previewSurvival(hours, passOpts);
-    // DEV-WX：路不通（颶風來襲野徑不能走、斷路且沒得繞）時 edges 為空；大霧走野徑可能迷路
+    let surv; walkPreview = true; try { surv = previewSurvival(hours, passOpts); } finally { walkPreview = false; } // DEV-BAL1：預覽趕路時不算擋風處
+    // DEV-WX：路不通（斷路且沒得繞）時 edges 為空；大霧走野徑可能迷路（DEV-BAL1：颶風來襲的野徑不再封死）
     const blocked = !edges.length && to !== S.loc, lostP = wild && weatherAt() === 'heavyfog' ? D.WX.HEAVYFOG.LOST_P : 0;
-    return { edges, hours, fat, food, risk, riskName, mult: sm, pace: paceName(sm), via, wild, R, weather: weatherAt(), wind: windAt(), passOpts, surv, blocked, lostP };
+    const stormWild = wild && evStrike('typhoon'); // DEV-BAL1：颶風來襲時走野徑＝冒險，趕路要按第二次
+    return { edges, hours, fat, food, risk, riskName, mult: sm, pace: paceName(sm), via, wild, R, weather: weatherAt(), wind: windAt(), passOpts, surv, blocked, lostP, stormWild };
   }
   // SPEC-TIME 7.1b briefDanger「出城路險」：本鎮到每個已知目的地照 route() 的路線各算一次，取最高。
   // risk_base × R × (1 + w_now) × wxRisk × 獸潮 1.5（只乘含野徑的路線）；不含超載、詞綴；封頂後取三位分檔。
@@ -1254,7 +1259,7 @@ window.SHL = (function () {
     if (totalWt() > carryCap() * 1.25) { log('背得太重寸步難行，先丟掉些東西。', 'bad'); return emit(); }
     const p = travelPreview(to);
     if (!p.edges.length) return;
-    if (!deathConfirm('travel:' + to + ':' + S.t, p.surv)) return; // 預測會死：二次確認（6.5）
+    if (!deathConfirm('travel:' + to + ':' + S.t, p.surv, p.stormWild ? wxTx(D.WX_STR.stormWild, { kind: kindName('typhoon'), spd: D.WX.TYPHOON.WILD_SPEED, risk: D.WX.TYPHOON.WALK_RISK }) : null)) return; // 預測會死、或颶風來襲走野徑：二次確認（6.5；DEV-BAL1）
     const from = S.loc, fromName = D.NODES[from].name;
     if (S.ground.items.length && S.ground.node === S.loc) log('留在' + fromName + '地面的東西沒帶走。');
     S.fire = false; S.tarpAt = null; // DEV-WX：離開就收棚
@@ -2483,7 +2488,8 @@ window.SHL = (function () {
   }
   // ================= 柴、營火、露宿（SPEC-CAMP 第 3、4 節；寒意速率與露宿風險公式照 SPEC-TIME，不改） =================
   // DEV-WX：每根柴燒多久再乘風的倍率（大風 ×0.75、狂風 ×0.5；SPEC-WX 第 2 節）
-  function burnHours(wx, t) { if (t === undefined) t = S.t; return D.CAMP.BURN[wx || weatherAt(t)] * D.WX.WIND.BURN[windAt(t).level]; }
+  // DEV-BAL1：人在擋風處（天然遮蔽、或已搭好且撐得住的油布棚）不乘風的倍率
+  function burnHours(wx, t) { if (t === undefined) t = S.t; return D.CAMP.BURN[wx || weatherAt(t)] * (windShelter(S.loc, t) ? 1 : D.WX.WIND.BURN[windAt(t).level]); }
   function fireLeftMin() { return S.fire ? Math.max(0, (S.fireUntil || 0) - S.t) : 0; }
   // 營火剩幾小時（顯示用，往下取到半小時）
   function fireInfo() { const m = fireLeftMin(); return { lit: !!S.fire, mins: m, hours: Math.floor(m / 30) / 2, perWood: burnHours(), cap: D.CAMP.CAP_H, full: S.fire && m >= D.CAMP.CAP_H * 60 }; }
@@ -2623,6 +2629,13 @@ window.SHL = (function () {
   function evStrike(kind, t) { const e = wxEvent(t); return !!(e && e.phase === 'strike' && (!kind || e.kind === kind)); }
   function outdoorWx() { const N = D.NODES[S.loc]; return !(N && N.kind === 'dungeon'); } // 地城不看天候（SPEC-TIME B14）
   function sheltered() { return TM.sheltered(S); }
+  // DEV-BAL1（數值抽查 1129 問題 5）：擋風處——風對「每根柴燒多久」的倍率與風的寒意加成都不算。
+  // 天然遮蔽處，或此地已搭好的油布棚；颶風來襲時油布棚撐不住（不算）；趕路途中不算（人不在棚裡）
+  function windShelter(loc, t) {
+    if (enRoute || walkPreview || !S) return false;
+    if (TM.naturalShelter(loc)) return true;
+    return !!S.tarpAt && S.tarpAt === loc && !evStrike('typhoon', t);
+  }
   function hasTarp() { return countItem('tarp') > 0; }
   // 狠天氣：大雨、大雪、狂風（沒遮蔽時露宿回復大減、風險大增；SPEC-WX 第 5 節）
   function harshWx(t) { if (t === undefined) t = S.t; const wx = weatherAt(t); return wx === 'downpour' || wx === 'blizzard' || windAt(t).level >= D.WX.WIND.NO_FIRE; }
@@ -2677,7 +2690,8 @@ window.SHL = (function () {
   TM.mod('coldGainAdd', (c) => {
     if (c.exposure !== 'outdoor' || !S) return 0;
     const X = D.WX, w = TM.windAt(c.t), L = D.WILDS[c.loc] || {}, ev = TM.wxEventAt(c.t);
-    let a = X.WIND.COLD[w.level] + (L.high && w.level >= X.WIND.HIGH_FROM ? X.WIND.HIGH_COLD : 0);
+    // DEV-BAL1：擋風處不算風的寒意加成（含高處大風的 +1）
+    let a = windShelter(c.loc, c.t) ? 0 : X.WIND.COLD[w.level] + (L.high && w.level >= X.WIND.HIGH_FROM ? X.WIND.HIGH_COLD : 0);
     if (ev && ev.kind === 'cold' && ev.phase === 'strike') a += X.COLDWAVE.ADD + (phaseOf(c.t) === 'night' ? X.COLDWAVE.NIGHT : 0);
     if (c.weather === 'overcast' && seasonOf(c.t) === 1 && phaseOf(c.t) === 'day') a += X.OVERCAST_SUMMER_DAY;
     const coat = rainCoat(); if (coat && X.RAIN_KINDS.includes(c.weather)) a -= (D.TIME.COLD.WX[c.weather] || 0) * (1 - coat);
@@ -2687,7 +2701,7 @@ window.SHL = (function () {
   function droughtDay(c) { return c.phase === 'day' && c.exposure !== 'indoor' && c.exposure !== 'dungeon' && !!S && (() => { const e = TM.wxEventAt(c.t); return !!(e && e.kind === 'drought' && e.phase === 'strike'); })(); }
   TM.mod('fatMult', (c) => (droughtDay(c) ? D.WX.DROUGHT.FAT : 1));
   TM.mod('foodMult', (c) => (droughtDay(c) ? D.WX.DROUGHT.FOOD : 1));
-  // 露宿風險：颶風來襲沒天然遮蔽 ×5；大雨、大雪、狂風沒遮蔽 ×1.5（previewTarp＝把身上的油布棚算成會搭）
+  // 露宿風險：颶風來襲沒天然遮蔽 ×3（DEV-BAL1：原 ×5）；大雨、大雪、狂風沒遮蔽 ×1.5（previewTarp＝把身上的油布棚算成會搭）
   function wxCampRiskMul(t, previewTarp) {
     if (!S) return 1;
     const ev = TM.wxEventAt(t), C = D.WX.CAMP;
@@ -2739,17 +2753,18 @@ window.SHL = (function () {
     return { key, a: pair[0], b: pair[1], strikeEnd: ev.strikeEnd, left: C.BLOCK_DAYS - ev.day + 1 };
   }
   // 這一刻每條邊能不能走（route() 一次算好傳給 neighbors）
+  // DEV-BAL1（數值抽查 1129 問題 5）：颶風來襲時野徑不再封死（改由 edgeMult ×0.6、wxWalkRisk ×1.6 處理），只剩過後的斷路
   function edgeOpenFn(t) {
-    const strike = evStrike('typhoon', t), b = blockedEdge(t);
-    if (!strike && !b) return null;
-    return (e) => !(strike && !e.road) && !(b && b.key === edgeKey(e));
+    const b = blockedEdge(t);
+    if (!b) return null;
+    return (e) => b.key !== edgeKey(e);
   }
   function edgeOpen(e, t) { const f = edgeOpenFn(t === undefined ? S.t : t); return !f || f(e); }
   // 大雪隔天積雪（以「昨天同一個天候日起點」的天況判斷；測試強制天況時跟著強制）
   function snowpack(t) { const wd = TM.wdayOf(t); return wd >= 2 && weatherAt((wd - 1) * 1440 + D.TIME.WX_DAY_START) === 'blizzard'; }
   function wxWalkRisk(edges, t) {
     let m = 1;
-    if (evStrike('typhoon', t)) m *= D.WX.TYPHOON.WALK_RISK;
+    if (evStrike('typhoon', t)) m *= D.WX.TYPHOON.WALK_RISK; // 官道、野徑同一個倍率（DEV-BAL1：野徑來襲時可走）
     if (edges.some((e) => !e.road) && windAt(t).level >= D.WX.WIND.NO_FIRE) m *= D.WX.WIND.GALE_WILD_RISK;
     return m;
   }

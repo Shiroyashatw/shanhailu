@@ -53,8 +53,9 @@ window.SHL_CRAFT_DATA = (function () {
   // 白值行情（凡品）：實際價錢再乘品級的 RARITY.mult（初值）
   const PRICES = {
     // pot_zx／pill_zhang／dan_hc／soup_qh：DEV-CAMP 的四個新藥原本沒有行情（賣不掉），本包補上（初值）
-    huiyao: { pot_zx: 5, pill_zhang: 7, dan_hc: 12, soup_qh: 5, mush_stone: 3, ginger: 3, mint: 3, ye_vine: 5, ghost_mush: 6, mafei: 5, snake_skin: 6, beast_gall: 7, snow_herb: 9, red_zhi: 12, mist_orchid: 12, bone_dust: 6, wine: 2, honey: 2, veg_oil: 2, waterskin: 4, stove_bronze: 40, stove_ancient: 80, gu_page: 10, dregs: 0 },
-    duyin: { pot_zx: 6, pill_zhang: 8, dan_hc: 14, soup_qh: 6, mush_stone: 4, ginger: 4, mint: 3, ye_vine: 6, ghost_mush: 8, mafei: 6, snake_skin: 7, beast_gall: 9, snow_herb: 11, red_zhi: 15, mist_orchid: 15, bone_dust: 8, wine: 3, honey: 3, veg_oil: 2, waterskin: 4, stove_bronze: 45, stove_ancient: 90, gu_page: 12, dregs: 0 },
+    // DEV-BAL1：止血散 灰窯 5 → 12、渡陰 6 → 14（數值抽查 1129 問題 8：投料約 15 兩，原價成品只值 0.46 倍）
+    huiyao: { pot_zx: 12, pill_zhang: 7, dan_hc: 12, soup_qh: 5, mush_stone: 3, ginger: 3, mint: 3, ye_vine: 5, ghost_mush: 6, mafei: 5, snake_skin: 6, beast_gall: 7, snow_herb: 9, red_zhi: 12, mist_orchid: 12, bone_dust: 6, wine: 2, honey: 2, veg_oil: 2, waterskin: 4, stove_bronze: 40, stove_ancient: 80, gu_page: 10, dregs: 0 },
+    duyin: { pot_zx: 14, pill_zhang: 8, dan_hc: 14, soup_qh: 6, mush_stone: 4, ginger: 4, mint: 3, ye_vine: 6, ghost_mush: 8, mafei: 6, snake_skin: 7, beast_gall: 9, snow_herb: 11, red_zhi: 15, mist_orchid: 15, bone_dust: 8, wine: 3, honey: 3, veg_oil: 2, waterskin: 4, stove_bronze: 45, stove_ancient: 90, gu_page: 12, dregs: 0 },
   };
   const ITEM_CLASS = {
     mush_stone: 'herb', ginger: 'herb', mint: 'herb', ye_vine: 'herb', ghost_mush: 'herb', mafei: 'herb', snake_skin: 'herb', beast_gall: 'herb',
