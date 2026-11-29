@@ -22,6 +22,18 @@ window.SHL_CRAFT = (function () {
   const gName = (q) => (CD.GRADES[q || 'white'] || CD.GRADES.white).name;
   const gIdx = (q) => CD.GRADE_ORDER.indexOf(q || 'white');
   const leadsOf = (R) => (R.lead == null ? null : Array.isArray(R.lead) ? R.lead : [R.lead]);
+  // DEV-CRAFT2：資料表可掛的處理器（hooks）與選填欄位一律從這裡取，煉藥表沒填就走原本的路
+  const HK = (T, name) => (T.hooks && typeof T.hooks[name] === 'function' ? T.hooks[name] : null);
+  const SX = (T, k, d) => (T.S && T.S[k] !== undefined ? T.S[k] : d); // 介面字串（沒填用煉藥原本的字）
+  // 「不算件數」的輔料（打造的硬木、獸筋）：圖樣的最少用料只數其他材料
+  const coreCount = (T, input) => (input || []).reduce((a, x) => a + (x && x.n && !(T.auxMats || []).includes(x.k) ? x.n : 0), 0);
+  // 成品／圖譜的圖示：圖譜可指定 ic；有舊物品就用它的圖；否則「cf_形態_主性」
+  function recipeIcon(T, R, form) {
+    if (R.ic) return R.ic;
+    if (R.out && D.ITEMS[R.out]) return D.ITEMS[R.out].ic || R.out;
+    const L0 = leadsOf(R), M = R.method && T.methods[R.method];
+    return 'cf_' + ((M && M.form) || form || (L0 && T.leads[L0[0]].form) || Object.keys(T.forms)[0]) + '_' + R.main;
+  }
 
   // ================= 材料的性 =================
   function isMat(sk, k) { return !!(k && K(sk).mats[k]); }
@@ -45,6 +57,7 @@ window.SHL_CRAFT = (function () {
     if (typeof r.tastes !== 'number') r.tastes = 0;
     if (typeof r.n !== 'number') r.n = 0;
     if (!Array.isArray(r.pages)) r.pages = [];
+    if (!Array.isArray(r.wait)) r.wait = []; // DEV-CRAFT2：要隔日才能取的成品（醃）
     return r;
   }
   function knownList(sk) {
@@ -61,7 +74,8 @@ window.SHL_CRAFT = (function () {
     while (s.slots.length < T.maxSlots) s.slots.push(null);
     if (s.slots.length > T.maxSlots) s.slots.length = T.maxSlots;
     if (s.lead === undefined) s.lead = null;
-    if (!s.method || !T.methods[s.method]) s.method = T.methodOrder[0];
+    if (!s.method || !T.methods[s.method]) s.method = T.defaultMethod || T.methodOrder[0];
+    if (T.pickRecipe && s.pick === undefined) s.pick = null; // DEV-CRAFT2：先選圖樣再做的技能（打造）
     return s;
   }
   function fields(sk) { rec(sk); sess(sk); knownList(sk); }
@@ -97,11 +111,15 @@ window.SHL_CRAFT = (function () {
       });
     });
     const pts = Object.assign({}, raw);
+    // DEV-CRAFT2：引子本身帶的性（烹食的酒＝暖 +2、打造的雪水＝鋒 +2；負值＝扣）
+    const LD = lead && T.leads[lead];
+    if (LD && LD.add && count) Object.keys(LD.add).forEach((p) => { pts[p] = (pts[p] || 0) + LD.add[p]; });
     // 相剋：依序兩兩相減，留下多的那邊
     (T.oppose || []).forEach(([a, b]) => { const m = Math.min(pts[a] || 0, pts[b] || 0); if (m > 0) { pts[a] -= m; pts[b] -= m; } });
     // 工法
     const M = method && T.methods[method];
     if (M) {
+      if (M.all) Object.keys(pts).forEach((p) => { pts[p] *= M.all; }); // DEV-CRAFT2：各性一起乘（粗鍛 ×0.75、百鍛 ×1.25）
       Object.keys(M.boost || {}).forEach((p) => { if (pts[p]) pts[p] *= M.boost[p]; });
       Object.keys(M.add || {}).forEach((p) => { if (count) pts[p] = (pts[p] || 0) + M.add[p]; });
     }
@@ -114,17 +132,27 @@ window.SHL_CRAFT = (function () {
     eff.forEach((p) => { if (pts[p] >= T.mainMin && (main === null || pts[p] > pts[main])) main = p; });
     const subs = main ? eff.filter((p) => p !== main && pts[p] >= T.subMin).sort((a, b) => pts[b] - pts[a] || T.order.indexOf(a) - T.order.indexOf(b)).slice(0, T.subMax) : [];
     const L2 = leadsOf({ lead }) || [];
-    const form = lead && T.leads[lead] ? T.leads[lead].form : null;
-    return { sk, raw, pts, main, subs, tier: main ? tierOf(T, pts[main]) : null, mixed: !main && count > 0, form, lead: L2[0] || null, method: method || null, count, rareMats, legendMat, from };
+    // 形態：引子決定（煉藥）；工法有 form 時由工法決定（烹食：煮＝湯）
+    const form = M && M.form ? M.form : lead && T.leads[lead] ? T.leads[lead].form || null : null;
+    const res = { sk, raw, pts, main, subs, tier: main ? tierOf(T, pts[main]) : null, mixed: !main && count > 0, form, lead: L2[0] || null, method: method || null, count, rareMats, legendMat, from, core: coreCount(T, input) };
+    const th = HK(T, 'tier'); if (th) res.tier = th(res); // DEV-CRAFT2：強度另有算法的技能（打造看超過基準的點數）
+    return res;
   }
   function tierOf(T, v) { let t = T.tiers[0].name; T.tiers.forEach((x) => { if (v >= x.min) t = x.name; }); return t; }
 
   // ================= 圖譜比對（4.1） =================
-  function misses(sk, R, res, input) {
-    const out = [];
-    if (res.main !== R.main) out.push('main');
-    else if ((res.pts[R.main] || 0) < R.min) out.push('min');
-    if ((R.subs || []).some((p) => !res.subs.includes(p) && !(res.pts[p] >= K(sk).subMin))) out.push('subs');
+  // opts.picked：玩家指定了這張圖譜（打造的圖樣），不看主性，只看其他條件
+  function misses(sk, R, res, input, opts) {
+    const out = [], T = K(sk);
+    if (!(opts && opts.picked) && R.main) {
+      if (res.main !== R.main) out.push('main');
+      else if ((res.pts[R.main] || 0) < R.min) out.push('min');
+    }
+    if ((R.subs || []).some((p) => !res.subs.includes(p) && !(res.pts[p] >= T.subMin))) out.push('subs');
+    // DEV-CRAFT2：其他性的最低點數（山藥燉肉：補 ≥1）、最少用料件數、必要材料（弓要硬木、獸筋）
+    if (R.props && Object.keys(R.props).some((p) => !((res.pts[p] || 0) >= R.props[p]))) out.push('props');
+    if (R.minCount && coreCount(T, input) < R.minCount) out.push('count');
+    if (R.items && Object.keys(R.items).some((k) => (input || []).reduce((a, x) => a + (x && x.k === k ? x.n : 0), 0) < R.items[k])) out.push('items');
     const L = leadsOf(R); if (L && !L.includes(res.lead)) out.push('lead');
     if (R.method && R.method !== res.method) out.push('method');
     if (R.jun && !(input || []).some((x) => x && x.k === R.jun && x.n > 0)) out.push('jun');
@@ -139,7 +167,8 @@ window.SHL_CRAFT = (function () {
   function recipe(sk, rid) { return K(sk).recipes.find((r) => r.id === rid) || null; }
   // 圖譜的基準：照建議配方、材料的基本品級（大多是凡品），這張圖譜要求的工法（不拘的話用 method）算出來的主性點數
   function refPts(sk, R, method) {
-    const res = compute(sk, Object.keys(R.mats).map((k) => ({ k, q: (D.ITEMS[k] && D.ITEMS[k].grade) || 'white', n: R.mats[k] })), leadsOf(R) ? leadsOf(R)[0] : null, R.method || method);
+    const T = K(sk), L = leadsOf(R) ? leadsOf(R)[0] : T.leadOrder.find((id) => T.leads[id].free === true) || null;
+    const res = compute(sk, Object.keys(R.mats).map((k) => ({ k, q: (D.ITEMS[k] && D.ITEMS[k].grade) || 'white', n: R.mats[k] })), L, R.method || method);
     return res.pts[R.main] || R.min;
   }
 
@@ -220,14 +249,15 @@ window.SHL_CRAFT = (function () {
     const named = !!R;
     const spike = !!((R && R.spike) || (F && F.spike && res.main && F.spike.includes(res.main)));
     const val = r2(valueOf(T, use, hit) / gf);
-    const plain = named && R.out && grade === 'white' && !aff.length && !uq && !side && sameFx(use, D.ITEMS[R.out].use) && (!R.hit || sameFx(hit, Object.assign({ poisonTurns: T.hitTurns.poison }, R.hit)));
+    const plain = named && R.out && D.ITEMS[R.out] && grade === 'white' && !aff.length && !uq && !side && sameFx(use, D.ITEMS[R.out].use) && (!R.hit || sameFx(hit, Object.assign({ poisonTurns: T.hitTurns.poison }, R.hit)));
     const m = {
       sk, name: nameOf(T, res, R), rid: R ? R.id : null, named, grade, form: res.form, mode, main: res.main, subs: res.subs.slice(), tier: res.tier || (res.mixed ? '雜' : null),
       pts: {}, use, hit, aff: aff.slice(), uq: uq || null, side, spike, val,
-      ic: R && R.out ? D.ITEMS[R.out].ic || R.out : 'cf_' + res.form + '_' + (res.main || 'za'),
+      ic: R && (R.ic || (R.out && D.ITEMS[R.out])) ? recipeIcon(T, R, res.form) : 'cf_' + res.form + '_' + (res.main || 'za'),
       g: R ? R.g : res.main ? T.props[res.main].c : T.S.mixed,
     };
     [res.main].concat(res.subs).forEach((p) => { if (p) m.pts[p] = res.pts[p]; });
+    const post = HK(T, 'post'); if (post) post(m, res, R); // DEV-CRAFT2：成品的補充欄位（烹食：增益持續多久看強度）
     m.id = hashStr(JSON.stringify([m.name, m.grade, m.form, m.use, m.hit, m.aff, m.uq, m.side, m.spike]));
     return { m, plain, k: R && R.out ? R.out : F ? F.item : 'dregs' };
   }
@@ -241,11 +271,16 @@ window.SHL_CRAFT = (function () {
     const T = K(sk);
     let grade = 'white';
     if (res.tier) { const dist = T.tierGrade[res.tier]; let u = roll('grade'), acc = 0; for (const g of Object.keys(dist)) { acc += dist[g]; if (u < acc) { grade = g; break; } } }
-    const up = (station ? station.mut : 0) + res.rareMats * T.N.upRareMat + (res.pts[T.boostProp] || 0) * T.N.upLing;
-    const maxG = R && R.grade === 'gu' || res.legendMat ? 'legend' : 'rare';
+    // DEV-CRAFT2：推升稀有度的性可另指定（upProp；打造的靈不加數值、只推稀有度）；工法可讓升級機率加倍（upMul）或封頂（maxGrade）
+    const M = res.method && T.methods[res.method];
+    const up = ((station ? station.mut : 0) + res.rareMats * T.N.upRareMat + (res.pts[T.upProp || T.boostProp] || 0) * T.N.upLing) * (M && M.upMul ? M.upMul : 1);
+    let maxG = R && R.grade === 'gu' || res.legendMat ? 'legend' : 'rare';
+    if (T.maxGrade && gIdx(T.maxGrade) < gIdx(maxG)) maxG = T.maxGrade;
+    if (M && M.maxGrade && gIdx(M.maxGrade) < gIdx(maxG)) maxG = M.maxGrade;
+    if (gIdx(grade) > gIdx(maxG)) grade = maxG;
     if (roll('up') < up && gIdx(grade) < gIdx(maxG)) grade = CD.GRADE_ORDER[gIdx(grade) + 1];
-    if (R) { const fl = T.recipeGrades[R.grade].floor; if (gIdx(fl) > gIdx(grade)) grade = fl; }
-    if (res.legendMat && R && R.grade === 'gu') grade = 'legend';
+    if (R) { const fl = T.recipeGrades[R.grade].floor; if (gIdx(fl) > gIdx(grade) && gIdx(fl) <= gIdx(maxG)) grade = fl; }
+    if (res.legendMat && R && R.grade === 'gu' && maxG === 'legend') grade = 'legend';
     return grade;
   }
   function affixesFor(sk, res, mode, grade, roll, R) {
@@ -273,27 +308,45 @@ window.SHL_CRAFT = (function () {
   }
 
   // ================= 器具（6.1） =================
-  function station(sk) {
-    const T = K(sk), f = H.facts(), X = D.CAMP_STR || {};
+  // DEV-CRAFT2：一個地方可能同時有好幾種器具（野外＝營火＋行腳鍋），先列出這裡有的，再依工法挑一個。
+  // 器具欄位：item 隨身物品｜bld 城鎮設施種類（bids 限定哪幾棟）｜fire 營火本身（野外有火就能用）；
+  //          needFire 要營火、fee 每次的費用、methods 能用的工法（沒填＝都能用）
+  function stationsHere(sk) {
+    const T = K(sk), f = H.facts(), X = D.CAMP_STR || {}, out = [];
     const broken = (st, key) => !!rec(sk).broken[key || st.id];
     if (f.scene === 'town') {
-      const st = f.bld && T.stations.find((s) => s.bld && s.bld === f.bld.type);
-      if (!st) return { ok: false, src: null, why: X.needStove || ('要有' + T.station), slots: T.stations[0].slots, cap: T.stations[0].cap };
-      const key = 'bld:' + f.bid;
-      return Object.assign({}, st, { src: 'bld', key, name: f.bld.name, sname: st.name, ok: f.open && !broken(st, key), broken: broken(st, key), why: !f.open ? X.stoveShut : broken(st, key) ? T.S.broken : '' });
+      T.stations.filter((s) => s.bld && f.bld && s.bld === f.bld.type && (!s.bids || s.bids.includes(f.bid))).forEach((st) => {
+        const key = 'bld:' + f.bid, br = broken(st, key);
+        out.push(Object.assign({}, st, { src: 'bld', key, name: f.bld.name, sname: st.name, ok: f.open && !br, broken: br, why: !f.open ? SX(T, 'shut', X.stoveShut) : br ? T.S.broken : '' }));
+      });
+    } else if (f.scene === 'wild') {
+      T.stations.filter((s) => (s.item && H.count(s.item) > 0) || s.fire).forEach((st) => {
+        const key = st.item ? 'item:' + st.item : 'fire', br = broken(st, key), needF = st.needFire || st.fire;
+        out.push(Object.assign({}, st, { src: st.item ? 'pack' : 'fire', key, sname: st.name, ok: (!needF || f.fire) && !br, broken: br, why: br ? T.S.broken : needF && !f.fire ? SX(T, 'needFire', X.needFire) : '' }));
+      });
     }
-    if (f.scene === 'wild') {
-      const st = T.stations.find((s) => s.item && H.count(s.item) > 0);
-      if (!st) return { ok: false, src: null, why: X.needStove || ('要有' + T.station), slots: T.stations[T.stations.length - 1].slots, cap: T.stations[T.stations.length - 1].cap };
-      const key = 'item:' + st.item, br = broken(st, key);
-      return Object.assign({}, st, { src: 'pack', key, sname: st.name, ok: (!st.needFire || f.fire) && !br, broken: br, why: br ? T.S.broken : st.needFire && !f.fire ? X.needFire : '' });
+    return out;
+  }
+  function station(sk) {
+    const T = K(sk), f = H.facts(), X = D.CAMP_STR || {}, list = stationsHere(sk);
+    if (!list.length) {
+      const fb = f.scene === 'wild' ? T.stations[T.stations.length - 1] : f.scene === 'town' ? T.stations[0] : { slots: 3, cap: 6 };
+      return { ok: false, src: null, why: SX(T, 'noStation', X.needStove || ('要有' + T.station)), slots: fb.slots, cap: fb.cap };
     }
-    return { ok: false, src: null, why: X.needStove || ('要有' + T.station), slots: 3, cap: 6 };
+    if (!list.some((x) => x.methods)) return list[0]; // 煉藥：照原本，第一個就是
+    const m = sess(sk).method;
+    return list.find((x) => x.ok && (!x.methods || x.methods.includes(m))) || list.find((x) => x.ok) || list[0];
+  }
+  // 這裡能用的工法（所有能用的器具的工法聯集）
+  function methodsHere(sk) {
+    const T = K(sk), list = stationsHere(sk).filter((x) => x.ok);
+    if (!list.length || !list.some((x) => x.methods)) return T.methodOrder.slice();
+    return T.methodOrder.filter((id) => list.some((x) => !x.methods || x.methods.includes(id)));
   }
   // 藥引能不能用（水：城鎮設施一律有；野外看地點或水囊）
   function leadInfo(sk, id) {
     const T = K(sk), L = T.leads[id]; if (!L) return { ok: false, n: 0 };
-    if (L.free) { const ok = H.freeLead(L.free); return { ok, n: ok ? Infinity : 0, free: true }; }
+    if (L.free) { const ok = L.free === true || H.freeLead(L.free); return { ok, n: ok ? Infinity : 0, free: true }; } // DEV-CRAFT2：free: true＝不用東西（烹食的「無」）
     const n = H.count(L.item); return { ok: n > 0, n };
   }
 
@@ -315,6 +368,8 @@ window.SHL_CRAFT = (function () {
       if (have <= 0 || i >= st.slots) s.slots[i] = null; else if (x.n > have) x.n = have;
     });
     if (s.lead && !T_lead(sk, s.lead)) s.lead = null;
+    // DEV-CRAFT2：這裡的器具不會這個工法時，換成會的第一個
+    const mh = methodsHere(sk); if (mh.length && !mh.includes(s.method)) s.method = mh[0];
   }
   function T_lead(sk, id) { return !!K(sk).leads[id]; }
   function defaultLead(sk) {
@@ -364,8 +419,47 @@ window.SHL_CRAFT = (function () {
       let need = R.mats[k];
       CD.GRADE_ORDER.forEach((g) => { const m = Math.min(need, H.countMat(k, g)); if (m > 0 && i < T.maxSlots) { s.slots[i++] = g === 'white' ? { k, n: m } : { k, q: g, n: m }; need -= m; } });
     });
-    const L = leadsOf(R); if (L) s.lead = L.find((id) => leadInfo(sk, id).ok) || L[0];
+    const L = leadsOf(R); if (L) s.lead = L.find((id) => leadInfo(sk, id).ok) || L[0]; else defaultLead(sk);
     if (R.method) s.method = R.method;
+    if (T.pickRecipe) s.pick = R.id;
+    H.commit(); return true;
+  }
+  // DEV-CRAFT2：先選圖樣的技能（打造）：點圖樣＝選它（料夠就順便填料）；rid 空＝自由打
+  function pick(sk, rid) {
+    const T = K(sk), s = sess(sk);
+    if (!T.pickRecipe) return fill(sk, rid);
+    if (!rid) { s.pick = null; H.commit(); return true; }
+    const R = recipe(sk, rid); if (!R || !knownList(sk).includes(rid)) return false;
+    if (!lack(sk, R).length) return fill(sk, rid);
+    s.pick = rid; H.log('選了圖樣「' + R.name + '」。材料不足：' + lack(sk, R).join('、'), 'bad'); H.commit(); return true;
+  }
+  // DEV-CRAFT2：在設施裡付錢學圖譜（R.src.teach = { at: [建築 id], type: 建築種類, cost }）
+  function teachable(sk) {
+    const T = K(sk), f = H.facts(), kl = knownList(sk);
+    if (f.scene !== 'town' || !f.bld) return [];
+    return T.recipes.filter((R) => { const t = R.src && R.src.teach; return t && !kl.includes(R.id) && ((t.at && t.at.includes(f.bid)) || (t.type && t.type === f.bld.type)); });
+  }
+  function learnAt(sk, rid) {
+    const T = K(sk), S = H.S(); if (S.dead || S.combat) return false;
+    const R = teachable(sk).find((x) => x.id === rid); if (!R) return false;
+    if (!H.facts().open) { H.shopShut(); return false; }
+    if (!H.pay(R.src.teach.cost)) return false;
+    knownList(sk).push(R.id);
+    H.gainProf(T.prof, T.N.xp.learn / 2);
+    H.log('學會了' + T.recipeGrades[R.grade].name + '「' + R.name + '」（' + R.src.teach.cost + ' 兩，已記進' + T.dexName + '）', 'good');
+    H.commit(); return true;
+  }
+  // DEV-CRAFT2：取出放著等的成品（醃：隔日才能取；在同一個器具取）
+  function waiting(sk) {
+    const r = rec(sk), st = station(sk), day = H.day();
+    return r.wait.map((w, i) => Object.assign({ i, ready: w.ready <= day, here: w.key === st.key }, w));
+  }
+  function collect(sk) {
+    const r = rec(sk), st = station(sk), day = H.day(), S = H.S(); if (S.dead || S.combat) return false;
+    const got = r.wait.filter((w) => w.key === st.key && w.ready <= day);
+    if (!got.length) { const w = r.wait.find((x) => x.key === st.key); H.log(w ? w.name + '還要等到第 ' + w.ready + ' 日才能取。' : '這裡沒有放著的東西。', 'bad'); H.emit(); return false; }
+    r.wait = r.wait.filter((w) => got.indexOf(w) < 0);
+    got.forEach((w) => { w.items.forEach((it) => H.addItem(it)); H.log('取出' + w.name + ' ×' + w.items.reduce((a, it) => a + (it.n || 1), 0) + '。', 'good'); });
     H.commit(); return true;
   }
   // 給介面與測試：器具、投料、藥引、火候、實際對上的圖譜（mode／recipe）與只用已知性的預覽（preview）
@@ -374,25 +468,38 @@ window.SHL_CRAFT = (function () {
     sync(sk);
     const s = sess(sk), st = station(sk), input = inputOf(sk), kl = knownList(sk);
     const res = compute(sk, input, s.lead, s.method);
-    const actual = input.length ? matches(sk, res, input).find((R) => kl.includes(R.id)) || null : null;
     const pres = compute(sk, input, s.lead, s.method, { known: true });
-    // 預覽猜成品：投料正好是某張已會圖譜的建議配方（藥引、火候也合）就當作照圖譜；否則只用已知的性去比
-    const canon = input.length && s.lead ? T.recipes.find((R) => kl.includes(R.id) && sameMats(R.mats, input) && (!leadsOf(R) || leadsOf(R).includes(s.lead)) && (!R.method || R.method === s.method)) : null;
-    const guess = canon || (input.length && s.lead ? matches(sk, pres, input).find((R) => kl.includes(R.id)) || null : null);
+    let actual, guess, pickMiss = [];
+    if (T.pickRecipe) {
+      // DEV-CRAFT2：先選圖樣的技能：只看選的那張圖樣（不看主性）；沒選＝自由打
+      const PR = s.pick ? recipe(sk, s.pick) : null;
+      pickMiss = PR && input.length ? misses(sk, PR, res, input, { picked: true }) : [];
+      actual = PR && input.length && kl.includes(PR.id) && !pickMiss.length ? PR : null;
+      guess = actual;
+    } else {
+      actual = input.length ? matches(sk, res, input).find((R) => kl.includes(R.id)) || null : null;
+      // 預覽猜成品：投料正好是某張已會圖譜的建議配方（藥引、火候也合）就當作照圖譜；否則只用已知的性去比
+      const canon = input.length && s.lead ? T.recipes.find((R) => kl.includes(R.id) && sameMats(R.mats, input) && (!leadsOf(R) || leadsOf(R).includes(s.lead)) && (!R.method || R.method === s.method)) : null;
+      guess = canon || (input.length && s.lead ? matches(sk, pres, input).find((R) => kl.includes(R.id)) || null : null);
+    }
     const unknown = input.some((x) => unknownCount(sk, x.k) > 0);
-    const leads = T.leadOrder.map((id) => Object.assign({ id, name: T.leads[id].name, form: T.forms[T.leads[id].form].name, on: s.lead === id }, leadInfo(sk, id)));
+    const fname = (L) => (L.form && T.forms[L.form] ? T.forms[L.form].name : L.note || '');
+    const leads = T.leadOrder.map((id) => Object.assign({ id, name: T.leads[id].name, form: fname(T.leads[id]), on: s.lead === id }, leadInfo(sk, id)));
+    const mh = methodsHere(sk);
+    const formName = res.form && T.forms[res.form] ? T.forms[res.form].name : s.lead ? fname(T.leads[s.lead]) || null : null;
     return {
       sk, name: T.name, station: st, slots: s.slots.slice(0, st.slots).map((x) => (x ? Object.assign({}, x) : null)), total: total(sk), max: st.cap,
-      lead: s.lead, method: s.method, leads, methods: T.methodOrder.map((id) => ({ id, name: T.methods[id].name, on: s.method === id })),
+      pick: T.pickRecipe ? s.pick : undefined, pickMiss, core: coreCount(T, input),
+      lead: s.lead, method: s.method, leads, methods: T.methodOrder.filter((id) => mh.includes(id)).map((id) => ({ id, name: T.methods[id].name, on: s.method === id, note: T.methods[id].note || '' })),
       mode: !input.length ? 'empty' : actual ? 'brew' : 'free', recipe: actual,
-      preview: { pts: pres.pts, main: pres.main, subs: pres.subs, tier: pres.tier, mixed: pres.mixed, form: s.lead ? T.forms[T.leads[s.lead].form].name : null, recipe: guess, unknown, mode: !input.length ? 'empty' : guess ? 'brew' : 'free' },
+      preview: { pts: pres.pts, main: pres.main, subs: pres.subs, tier: pres.tier, mixed: pres.mixed, form: formName, recipe: guess, unknown, mode: !input.length ? 'empty' : guess ? 'brew' : 'free' },
     };
   }
 
   // ================= 煉（brew）：合成一爐 =================
-  function roller() {
+  function roller(sk) {
     const f = H.force && H.force(); let n = 0;
-    return (tag) => { if (f && f[tag] !== undefined) return f[tag]; if (f && f.all !== undefined) return f.all; return H.crnd(tag, n++); };
+    return (tag) => { if (f && f[tag] !== undefined) return f[tag]; if (f && f.all !== undefined) return f.all; return H.crnd(tag, n++, sk); }; // DEV-CRAFT2：擲骰序號跟著各技能自己的爐數走
   }
   function brew(sk) {
     const T = K(sk), S = H.S(), N = T.N;
@@ -405,10 +512,20 @@ window.SHL_CRAFT = (function () {
     if (!s.lead) { H.log(T.S.noLead + '。', 'bad'); return H.emit(); }
     const li = leadInfo(sk, s.lead);
     if (!li.ok) { H.log((T.leads[s.lead].free ? T.S.noWater : '身上沒有' + T.leads[s.lead].name) + '。', 'bad'); return H.emit(); }
-    const roll = roller(), r = rec(sk);
-    const res = compute(sk, input, s.lead, s.method);
+    // DEV-CRAFT2：器具不會這個工法、先選圖樣的技能條件不足、自由製作的最少件數
+    if (st.methods && !st.methods.includes(s.method)) { H.log(st.sname + '不能' + T.methods[s.method].name + '。', 'bad'); return H.emit(); }
     const kl = knownList(sk);
-    const pre = matches(sk, res, input);
+    const res = compute(sk, input, s.lead, s.method);
+    let picked = null;
+    if (T.pickRecipe && s.pick) {
+      picked = recipe(sk, s.pick);
+      const ms = picked ? misses(sk, picked, res, input, { picked: true }) : ['main'];
+      if (!picked || !kl.includes(picked.id) || ms.length) { H.log((picked ? '照「' + picked.name + '」還差：' + ms.map((m) => T.S.part[m] || m).join('、') + '（' + condText(sk, picked) + '）' : '沒有這張圖樣') + '。', 'bad'); return H.emit(); }
+    } else if (T.pickRecipe && T.N.freeMin && res.core < T.N.freeMin) { H.log(SX(T, 'freeMin', '自由製作至少要 ' + T.N.freeMin + ' 件材料') + '。', 'bad'); return H.emit(); }
+    if (st.fee && !H.pay(st.fee)) return; // DEV-CRAFT2：爐火費、借灶費
+    const roll = roller(sk), r = rec(sk);
+    // 先選圖樣的技能：照選的那張；沒選＝自由製作，只看「還沒學過」的圖樣能不能悟出（已學過的不會自動套）
+    const pre = T.pickRecipe ? (picked ? [picked] : matches(sk, res, input).filter((x) => !kl.includes(x.id)).sort((a, b) => (b.minCount || 0) - (a.minCount || 0))) : matches(sk, res, input);
     // 煉藥 25 省料、50 雙產（現況；用 S.rng，順序不變）
     const P = N.perks || {};
     const sv = input.find((x) => x.n > 1);
@@ -416,7 +533,8 @@ window.SHL_CRAFT = (function () {
     const dbl = P.dbl && H.perk(T.prof, P.dbl.lv) && H.rnd() < P.dbl.p;
     input.forEach((x) => H.removeMat(x.k, x.q, x.n - (saved && x === sv ? 1 : 0)));
     if (!T.leads[s.lead].free) H.remove(T.leads[s.lead].item, 1);
-    H.passTime(N.hours, { fat: N.fat });
+    const M = T.methods[s.method] || {}; // DEV-CRAFT2：工法可自帶時數、疲累（燻 2 小時、百鍛 6 小時）
+    H.passTime(M.hours != null ? M.hours : N.hours, { fat: M.fat != null ? M.fat : N.fat });
     if (S.dead) return H.commit();
     r.n++;
     // 3.4 炸爐
@@ -433,35 +551,50 @@ window.SHL_CRAFT = (function () {
     }
     // 照圖譜：已會的優先；沒學過的（古方除外）＝悟出
     let R = pre.find((x) => kl.includes(x.id)) || null, learned = null;
-    if (!R) { const L = pre.find((x) => x.grade !== 'gu'); if (L) { R = L; learned = L; kl.push(L.id); r.learned.push(L.id); } }
+    if (!R) { const L = pre.find((x) => x.grade !== 'gu' && !(x.src && x.src.learn === false)); if (L) { R = L; // DEV-CRAFT2：src.learn: false＝只能別人教
+ learned = L; kl.push(L.id); r.learned.push(L.id); } }
     // 煉壞：熟練低、件數多；照圖譜減半
-    const pRuin = Math.max(0, (res.count - N.ruinBase) * N.ruinPer - H.profLv(T.prof) * N.ruinLv) * (R ? 0.5 : 1);
+    const pRuin = Math.max(0, (res.count - N.ruinBase) * N.ruinPer - H.profLv(T.prof) * N.ruinLv) * (R ? 0.5 : 1) * (T.leads[s.lead].ruinMul || 1); // DEV-CRAFT2：油淬火煉壞減半
     let ruined = false;
     if (pRuin > 0 && roll('ruin') < pRuin && res.main) { ruined = true; res.pts[res.main] = r2(res.pts[res.main] * N.ruinMul); res.tier = tierOf(T, res.pts[res.main]); }
     const grade = rollGrade(sk, res, R, st, roll);
     const mode0 = modeOf(T, res.form, R ? R.main : res.main);
     const aff = affixesFor(sk, res, mode0, grade, roll, R);
     const uq = grade === 'legend' ? (R && R.unique) || Object.keys(T.unique)[0] : null;
-    const P2 = product(sk, res, R, grade, aff, uq);
-    const it = { k: P2.k, n: dbl ? 2 : 1 };
-    if (!P2.plain) it.m = P2.m;
-    const F = T.forms[res.form];
-    if (F && F.expire && !(R && R.keep)) it.x = H.day() + F.expire;
-    H.addItem(it);
+    const F = T.forms[res.form], LD = T.leads[s.lead] || {};
+    let it, items, outName, outSide, outTag = null;
+    const outH = HK(T, 'output');
+    if (outH) {
+      // DEV-CRAFT2：成品不是消耗品的技能（打造＝裝備）由資料表的處理器產生；引擎只給它算好的點數、圖譜、稀有度與擲骰
+      const O = outH({ sk, T, res, R, grade, roll, station: st, input, dbl, H, learned: !!learned });
+      items = O.items; outName = O.name; outSide = O.side || 0; outTag = O.tag || null;
+    } else {
+      const P2 = product(sk, res, R, grade, aff, uq);
+      const one = { k: P2.k, n: (dbl ? 2 : 1) * (M.yield || 1) }; // 醃：一次三份
+      if (!P2.plain) one.m = P2.m;
+      if (F && F.expire && !(R && R.keep) && !LD.keep) one.x = H.day() + F.expire; // 鹽：可久放
+      items = [one]; outName = P2.m.name; outSide = P2.m.side;
+    }
+    it = items[0];
+    if (M.delay) r.wait.push({ items, ready: H.day() + M.delay, key: st.key, name: outName, at: st.name }); // 醃：放著，隔日才能取
+    else items.forEach((x) => H.addItem(x));
     // 2.4 煉過記錄：這一爐真的起作用的性（主性、副性、副作用的煞、推了一把的靈）
     const acted = [res.main].concat(res.subs).filter(Boolean);
-    if (P2.m.side) acted.push('sha');
+    if (outSide) acted.push('sha');
     if (res.pts[T.boostProp] > 0) acted.push(T.boostProp);
+    if (T.upProp && res.pts[T.upProp] > 0) acted.push(T.upProp);
+    (T.alwaysLearn || []).forEach((p) => { if (res.pts[p] > 0 && !acted.includes(p)) acted.push(p); }); // 打造：用到的礦性都算起作用
     const newly = [];
     input.forEach((x) => matProps(sk, x.k, x.q).forEach(([p]) => { if (acted.includes(p) && learnProp(sk, x.k, p)) newly.push(D.ITEMS[x.k].name + '的' + T.props[p].name); }));
     // 圖鑑
-    const md = r.made[P2.m.name] || (r.made[P2.m.name] = { n: 0, best: 'white', form: res.form, main: res.main, named: !!R, rid: R ? R.id : null });
+    const md = r.made[outName] || (r.made[outName] = { n: 0, best: 'white', form: res.form, main: res.main, named: !!R, rid: R ? R.id : null });
     md.n += it.n; if (gIdx(grade) > gIdx(md.best)) md.best = grade;
     H.gainProf(T.prof, learned ? N.xp.learn : N.xp.brew);
     H.S().stats.crafts++;
     if (learned) { H.log(T.S.learn.replace('{name}', learned.name) + '（' + T.recipeGrades[learned.grade].name + '，已記進' + T.dexName + '）', 'good'); H.fx({ t: 'p_text', text: '悟出' }); }
-    const tag = [grade !== 'white' ? gName(grade) : '', aff.map((a) => T.affixes[a].name).join('、'), uq ? T.unique[uq].name : ''].filter(Boolean).join('・');
-    H.log('製成' + P2.m.name + (dbl ? ' ×2' : '') + (tag ? '（' + tag + '）' : '') + (saved ? '（省下 1 份材料）' : '') + (R || res.mixed ? '' : '・' + T.props[res.main].name + '為主（' + res.tier + '）'), R || grade !== 'white' ? 'good' : '');
+    const tag = outTag !== null ? outTag : [grade !== 'white' ? gName(grade) : '', aff.map((a) => T.affixes[a].name).join('、'), uq ? T.unique[uq].name : ''].filter(Boolean).join('・');
+    const nOut = items.reduce((a, x) => a + (x.n || 1), 0);
+    H.log((M.delay ? '醃上了' : '製成') + outName + (nOut > 1 ? ' ×' + nOut : '') + (tag ? '（' + tag + '）' : '') + (saved ? '（省下 1 份材料）' : '') + (R || res.mixed || !res.main ? '' : '・' + T.props[res.main].name + '為主（' + res.tier + '）') + (M.delay ? '（第 ' + (H.day() + M.delay) + ' 日起到' + st.name + '取）' : ''), R || grade !== 'white' ? 'good' : '');
     if (ruined) H.log(T.S.ruin, 'bad');
     if (newly.length) H.log('記下了：' + newly.join('、') + '。');
     if (!R) { const h = hint(sk, res, input); if (h) H.log(h); }
@@ -474,14 +607,14 @@ window.SHL_CRAFT = (function () {
   function hint(sk, res, input) {
     const T = K(sk), kl = knownList(sk), lv = H.profLv(T.prof), [l1, l2] = T.N.hintLv;
     for (const R of T.recipes) {
-      if (R.grade === 'gu' || kl.includes(R.id) || res.main !== R.main) continue;
+      if (R.grade === 'gu' || kl.includes(R.id) || res.main !== R.main || (R.src && R.src.learn === false)) continue;
       const ms = misses(sk, R, res, input);
       if (ms.length !== 1) continue;
       const part = T.S.part[ms[0]];
       if (lv < l1) return T.S.hint0;
       if (lv < l2) return T.S.hint1.replace('{part}', part);
       const L = leadsOf(R);
-      const det = ms[0] === 'lead' ? '該用' + L.map((id) => T.leads[id].name).join('或') : ms[0] === 'method' ? '該用' + T.methods[R.method].name : ms[0] === 'subs' ? '要帶' + R.subs.map((p) => T.props[p].name).join('、') : ms[0] === 'min' ? T.props[R.main].name + '要 ' + R.min + ' 點以上' : ms[0] === 'jun' ? '要有' + D.ITEMS[R.jun].name : '';
+      const det = ms[0] === 'count' ? '料要 ' + R.minCount + ' 件以上' : ms[0] === 'items' ? '要有' + Object.keys(R.items).map((k) => D.ITEMS[k].name).join('、') : ms[0] === 'props' ? Object.keys(R.props).map((p) => T.props[p].name + ' ≥' + R.props[p]).join('、') : ms[0] === 'lead' ? '該用' + L.map((id) => T.leads[id].name).join('或') : ms[0] === 'method' ? '該用' + T.methods[R.method].name : ms[0] === 'subs' ? '要帶' + R.subs.map((p) => T.props[p].name).join('、') : ms[0] === 'min' ? T.props[R.main].name + '要 ' + R.min + ' 點以上' : ms[0] === 'jun' ? '要有' + D.ITEMS[R.jun].name : '';
       return T.S.hint2.replace('{name}', R.name).replace('{part}', part).replace('{detail}', det);
     }
     return '';
@@ -546,14 +679,16 @@ window.SHL_CRAFT = (function () {
   // 圖譜的條件寫成一行字
   function condText(sk, R) {
     const T = K(sk), L = leadsOf(R);
-    return [T.props[R.main].name + ' ≥' + R.min, (R.subs || []).length ? '帶' + R.subs.map((p) => T.props[p].name).join('、') : '', L ? L.map((id) => T.leads[id].name).join('或') : '', R.method ? T.methods[R.method].name : '', R.jun ? '君藥' + D.ITEMS[R.jun].name : ''].filter(Boolean).join('・');
+    return [R.main && !T.pickRecipe ? T.props[R.main].name + ' ≥' + R.min : '', R.props ? Object.keys(R.props).map((p) => T.props[p].name + ' ≥' + R.props[p]).join('・') : '', R.minCount ? '料 ≥' + R.minCount + ' 件' : '', R.items ? Object.keys(R.items).map((k) => D.ITEMS[k].name + R.items[k]).join('・') : '', (R.subs || []).length ? '帶' + R.subs.map((p) => T.props[p].name).join('、') : '', L ? L.map((id) => T.leads[id].name).join('或') : '', R.method ? T.methods[R.method].name : '', R.jun ? '君藥' + D.ITEMS[R.jun].name : ''].filter(Boolean).join('・');
   }
   // 成品說明（介面與藥典用）：一行一條效果
   const FX_TXT = { hp: (v) => '命 ' + sg(v), fat: (v) => '疲 ' + sg(v), food: (v) => '食 ' + sg(v), cold: (v) => '寒 ' + sg(v), corrupt: (v) => '侵蝕 ' + sg(v), unbleed: () => '止血', cure: () => '解毒', ward: (v) => v + ' 分鐘不中毒', maxhp: (v) => '生命上限 +' + v, rest: (v) => '下次睡眠回復 +' + v + '%', sleep: (v) => '昏睡 ' + v + ' 小時' };
   function sg(v) { return (v > 0 ? '+' : '−') + Math.abs(v); }
   function fxLines(sk, m) {
     const T = K(sk), out = [];
-    const u = m.use || {}; Object.keys(u).forEach((k) => { if (FX_TXT[k]) out.push(FX_TXT[k](u[k])); });
+    // DEV-CRAFT2：資料表可補自己的效果說明（fxText: { 鍵: '…{v}…' }，{h} 代入持續小時）
+    const u = m.use || {}, FT = T.fxText || {};
+    Object.keys(u).forEach((k) => { if (FT[k]) out.push(FT[k].replace('{v}', u[k]).replace('{h}', Math.round((u.mins || 0) / 6) / 10)); else if (FX_TXT[k]) out.push(FX_TXT[k](u[k])); });
     const h = m.hit || {};
     if (h.poison) out.push('命中 ' + Math.round(h.poison * 100) + '% 使敵中毒 ' + (h.poisonTurns || 3) + ' 回合');
     if (h.stag) out.push('命中 ' + Math.round(h.stag * 100) + '% 使敵失衡' + (h.stagTurns > 1 ? ' ' + h.stagTurns + ' 回合' : ''));
@@ -562,54 +697,64 @@ window.SHL_CRAFT = (function () {
   }
   function modeText(sk, m) {
     const T = K(sk), F = T.forms[m.form] || {};
-    const t = { drink: '內服', apply: '外敷', throw: '撒向敵人（戰鬥中）', coat: '塗刃（戰鬥中）' }[m.mode] || '';
+    const t = (T.modeText || {})[m.mode] || { drink: '內服', apply: '外敷', throw: '撒向敵人（戰鬥中）', coat: '塗刃（戰鬥中）' }[m.mode] || '';
     return (F.name || '') + '・' + t + (m.spike ? '・可下在酒食' : '');
   }
 
   // ================= 合成面板（引擎共用；介面只給畫圖的小工具 U：ico、esc、pos） =================
+  // DEV-CRAFT2：面板裡會因技能不同的地方都改看資料表（拖放鍵、成品圖示、引子的形態字、工法清單、圖樣的選法、嚐一口、自由製作的說明）
   function panel(sk, U) {
     const T = K(sk), F = info(sk), st = F.station, P = F.preview;
     const ico = U.ico, esc = U.esc, pos = U.pos;
+    const DK = T.dropKey || T.sessKey || 'craft.' + sk;
     let h = '<div class="cpan" data-testid="furnace" data-mode="' + P.mode + '" data-sk="' + sk + '">';
     // 第一列：投料格、藥引格、成品格、按鈕
-    h += '<div class="cttl" style="left:0;top:0">投料（' + st.slots + ' 格・最多 ' + st.cap + ' 件・' + F.total + '/' + st.cap + '）</div>';
+    h += '<div class="cttl" style="left:0;top:0">投料（' + st.slots + ' 格・最多 ' + st.cap + ' 件・' + F.total + '/' + st.cap + '）' + (st.fee ? '<span class="gold">・每次 ' + st.fee + ' 兩</span>' : '') + '</div>';
     F.slots.forEach((x, i) => {
       const css = pos(i * 54, 16, 48, 48);
-      h += x ? '<div class="cell click r-' + (x.q || 'white') + '" data-a="crTake" data-v="' + sk + ':' + i + '" data-drop="furnace:' + i + '" data-testid="fslot-' + i + '" title="' + esc(D.ITEMS[x.k].name + (x.q && x.q !== 'white' ? '（' + gName(x.q) + '）' : '')) + '：點一下拿回一件" style="' + css + '">' + ico(x.k, D.ITEMS[x.k].g, 32) + '<span class="n">' + x.n + '</span></div>'
-        : '<div class="cell empty" data-drop="furnace:' + i + '" data-testid="fslot-' + i + '" style="' + css + '">投</div>';
+      h += x ? '<div class="cell click r-' + (x.q || 'white') + '" data-a="crTake" data-v="' + sk + ':' + i + '" data-drop="' + DK + ':' + i + '" data-testid="fslot-' + i + '" title="' + esc(D.ITEMS[x.k].name + (x.q && x.q !== 'white' ? '（' + gName(x.q) + '）' : '')) + '：點一下拿回一件" style="' + css + '">' + ico(x.k, D.ITEMS[x.k].g, 32) + '<span class="n">' + x.n + '</span></div>'
+        : '<div class="cell empty" data-drop="' + DK + ':' + i + '" data-testid="fslot-' + i + '" style="' + css + '">投</div>';
     });
     const lx = 5 * 54 + 8;
     const L = F.lead && T.leads[F.lead];
     h += '<div class="cell clead' + (L ? '' : ' empty') + '" data-testid="flead" title="' + T.leadWord + '" style="' + pos(lx, 16, 48, 48) + '">' + (L ? (L.item ? ico(L.item, D.ITEMS[L.item].g, 32) : '<b class="cw">' + L.name + '</b>') : '引') + '</div>';
     h += '<div class="carr" style="left:' + (lx + 54) + 'px;top:30px">→</div>';
     const ox = lx + 74;
-    if (P.recipe) { const R0 = P.recipe, L0 = leadsOf(R0); h += '<div class="cell fout" data-testid="fout" title="' + esc(R0.name + '：' + R0.eff) + '" style="' + pos(ox, 16, 48, 48) + '">' + ico(R0.out ? D.ITEMS[R0.out].ic || R0.out : 'cf_' + (L0 ? T.leads[L0[0]].form : 'tang') + '_' + R0.main, R0.g, 32) + '</div>'; }
+    if (P.recipe) { const R0 = P.recipe; h += '<div class="cell fout" data-testid="fout" title="' + esc(R0.name + '：' + R0.eff) + '" style="' + pos(ox, 16, 48, 48) + '">' + ico(recipeIcon(T, R0, null), R0.g, 32) + '</div>'; }
     else h += '<div class="cell empty fout' + (P.mode === 'free' ? ' q' : '') + '" data-testid="fout" style="' + pos(ox, 16, 48, 48) + '">' + (P.mode === 'free' ? '？' : '成') + '</div>';
     const can = st.ok && P.mode !== 'empty' && F.lead;
     h += '<button class="btn cbrew' + (can ? ' dark' : ' dis') + '" ' + (can ? '' : 'disabled') + ' data-a="crBrew" data-v="' + sk + '" data-testid="btn-brew" style="' + pos(ox + 56, 16, 76, 48) + '">' + T.verb + '</button>';
     h += '<button class="btn' + (F.total ? '' : ' dis') + '" ' + (F.total ? '' : 'disabled') + ' data-a="crClear" data-v="' + sk + '" data-testid="btn-fclear" style="' + pos(ox + 138, 16, 52, 48) + '">清空</button>';
     const rp = repairInfo(sk);
     if (rp.length) h += '<button class="btn gold" data-a="crRepair" data-v="' + sk + ':' + rp[0].key + '" data-testid="btn-repair" style="' + pos(ox + 196, 16, 116, 48) + '">修' + esc(rp[0].name.replace(/的.*$/, '')) + ' ' + rp[0].cost + '兩</button>';
+    else {
+      const wt = waiting(sk).filter((w) => w.here);
+      if (wt.length) { const rd = wt.filter((w) => w.ready); h += '<button class="btn' + (rd.length ? ' gold' : ' dis') + '" ' + (rd.length ? '' : 'disabled') + ' data-a="crCollect" data-v="' + sk + '" data-testid="btn-collect" title="' + esc(wt.map((w) => w.name + '（第 ' + w.ready + ' 日起）').join('、')) + '" style="' + pos(ox + 196, 16, 116, 48) + '">' + (rd.length ? '取出' + esc(rd[0].name) : '醃著・第 ' + wt[0].ready + ' 日') + '</button>'; }
+    }
     // 第二列：藥引、火候
     h += '<div class="cttl" style="left:0;top:76px">' + T.leadWord + '</div>';
     F.leads.forEach((x, j) => {
-      const dis = !x.ok;
-      h += '<button class="btn cchip' + (x.on ? ' on' : '') + (dis ? ' off' : '') + '" data-a="crLead" data-v="' + sk + ':' + x.id + '" data-testid="flead-' + x.id + '" title="' + esc(x.name + '→' + x.form + '：' + T.forms[T.leads[x.id].form].how) + '" style="' + pos(34 + j * 74, 70, 70, 26) + '">' + x.name + '<span>' + x.form + '・' + (x.free ? (x.ok ? '有' : '無') : x.n) + '</span></button>';
+      const dis = !x.ok, LL = T.leads[x.id];
+      const how = LL.form && T.forms[LL.form] ? T.forms[LL.form].how : LL.desc || '';
+      h += '<button class="btn cchip' + (x.on ? ' on' : '') + (dis ? ' off' : '') + '" data-a="crLead" data-v="' + sk + ':' + x.id + '" data-testid="flead-' + x.id + '" title="' + esc(x.name + (x.form ? '→' + x.form : '') + '：' + how) + '" style="' + pos(34 + j * 74, 70, 70, 26) + '">' + x.name + '<span>' + (x.form ? x.form + '・' : '') + (x.free ? (x.ok ? '有' : '無') : x.n) + '</span></button>';
     });
+    const mw = F.methods.length > 2 ? 52 : 60, mx = F.methods.length > 2 ? 420 + T.methodWord.length * 13 + 8 : 454;
     h += '<div class="cttl" style="left:420px;top:76px">' + T.methodWord + '</div>';
-    F.methods.forEach((x, j) => { h += '<button class="btn cchip' + (x.on ? ' on' : '') + '" data-a="crMethod" data-v="' + sk + ':' + x.id + '" data-testid="fmethod-' + x.id + '" style="' + pos(454 + j * 64, 70, 60, 26) + '">' + x.name + '</button>'; });
+    F.methods.forEach((x, j) => { h += '<button class="btn cchip' + (x.on ? ' on' : '') + '" data-a="crMethod" data-v="' + sk + ':' + x.id + '" data-testid="fmethod-' + x.id + '" title="' + esc(x.name + (x.note ? '：' + x.note : '')) + '" style="' + pos(mx + j * (mw + 4), 70, mw, 26) + '">' + x.name + '</button>'; });
     // 第三塊：預覽（只顯示玩家已知的性；未知的寫成「？」）
     const ks = T.order.filter((p) => P.pts[p]);
     const sums = ks.map((p) => T.props[p].name + ' ' + fmtN(P.pts[p])).join('・');
     h += '<div class="cprev" style="' + pos(0, 104, 676, 92) + '">';
     h += '<div data-testid="fknown">已知' + T.propWord + '：' + (sums || (F.total ? '（看不出來）' : '—')) + (P.unknown ? '・<b class="gold">？</b>' : '') + (P.unknown ? '<span class="sub">（還有沒發現的' + T.propWord + '）</span>' : '') + '</div>';
-    const est = !F.total ? '' : P.main ? '預計：' + T.props[P.main].name + '為主（' + P.tier + '）' + (P.subs.length ? '・副性 ' + P.subs.map((p) => T.props[p].name).join('、') : '') + (P.form ? '・' + P.form : '') : '預計：沒有' + T.propWord + '達到 ' + T.mainMin + ' 點，會是一鍋' + T.S.mixed + (P.form || '湯');
+    const PR = T.pickRecipe && F.pick ? recipe(sk, F.pick) : null;
+    const est = !F.total ? '' : PR ? '圖樣：' + PR.name + '（' + condText(sk, PR) + '）' + (F.pickMiss.length ? '・還差' + F.pickMiss.map((m) => T.S.part[m] || m).join('、') : '') : P.main ? '預計：' + T.props[P.main].name + '為主（' + P.tier + '）' + (P.subs.length ? '・副性 ' + P.subs.map((p) => T.props[p].name).join('、') : '') + (P.form ? '・' + P.form : '') : '預計：沒有' + T.propWord + '達到 ' + T.mainMin + ' 點，會是' + SX(T, 'mixedLine', '一鍋' + T.S.mixed + (P.form || '湯'));
     h += '<div data-testid="fest">' + esc(est) + '</div>';
-    const R = P.recipe;
-    const line = !F.total ? '點下面的圖譜自動填料，或點材料放進去；選好' + T.leadWord + '與' + T.methodWord + '再' + T.verb
+    const R = P.recipe, M = T.methods[F.method] || {}, hrs = M.hours != null ? M.hours : T.N.hours;
+    const tm = M.delay ? '隔日取' : hrs + ' 小時';
+    const line = !F.total ? SX(T, 'emptyLine', '點下面的圖譜自動填料，或點材料放進去；選好' + T.leadWord + '與' + T.methodWord + '再' + T.verb)
       : !F.lead ? T.S.noLead + '：選一種' + T.leadWord + '才能' + T.verb
-      : R ? '成品：' + R.name + '・' + R.eff + '（' + T.N.hours + ' 小時）'
-      : '自由配：照算出來的效果做成無名' + (P.form || '') + '，效果少兩成半、賣七成（' + T.N.hours + ' 小時）';
+      : R ? '成品：' + R.name + '・' + R.eff + '（' + tm + '）'
+      : SX(T, 'freeLine', '自由配：照算出來的效果做成無名' + (P.form || '') + '，效果少兩成半、賣七成') + '（' + tm + '）';
     h += '<div class="fline' + (R ? ' jade' : P.mode === 'free' ? ' gold' : '') + '" data-testid="fpreview">' + esc(line) + '</div>';
     const warn = [];
     if (!st.ok) warn.push(st.why);
@@ -617,24 +762,32 @@ window.SHL_CRAFT = (function () {
     h += '<div class="red" data-testid="fwarn">' + esc(warn.filter(Boolean).join('；')) + '</div>';
     h += '</div>';
     // 第四塊：行囊裡的材料（點一下放一件；「嚐」＝嚐一口）
-    h += '<div class="cttl" style="left:0;top:204px">行囊裡的材料（點一下放一件，也可以把行囊格拖到投料格；「嚐」嚐一口認' + T.propWord + '）</div>';
+    const tasteOk = !T.noTaste;
+    h += '<div class="cttl" style="left:0;top:204px">行囊裡的材料（點一下放一件，也可以把行囊格拖到投料格' + (tasteOk ? '；「嚐」嚐一口認' + T.propWord : '') + '）</div>';
     const mats = H.mats(sk);
     mats.slice(0, 28).forEach((x, j) => {
       const xx = (j % 14) * 48, yy = 222 + Math.floor(j / 14) * 62, left = x.n - used(sk, x.k, x.q), unk = unknownCount(sk, x.k);
       const kp = knownProps(sk, x.k).map((p) => T.props[p].name).join('、') + (unk ? '、？' : '');
       const tid = 'fherb-' + x.k + (x.q === 'white' ? '' : '-' + x.q);
       h += '<div class="cell click r-' + x.q + (left > 0 ? '' : ' fused') + '" data-a="crAdd" data-v="' + sk + ':' + x.k + ':' + x.q + '" data-testid="' + tid + '" title="' + esc(D.ITEMS[x.k].name + (x.q !== 'white' ? '（' + gName(x.q) + '）' : '') + '：' + kp + '。點一下放一件') + '" style="' + pos(xx, yy, 40, 40) + '">' + ico(x.k, D.ITEMS[x.k].g, 32) + '<span class="n">' + left + '</span></div>';
-      h += '<button class="btn ctaste' + (unk ? '' : ' dis') + '" ' + (unk ? '' : 'disabled') + ' data-a="crTaste" data-v="' + sk + ':' + x.k + ':' + x.q + '" data-testid="taste-' + x.k + (x.q === 'white' ? '' : '-' + x.q) + '" title="' + (unk ? '嚐一口：馬上知道一種沒發現的' + T.propWord + '（耗 1 件；毒、迷、煞要付代價）' : '已經全認出來了') + '" style="' + pos(xx, yy + 42, 40, 16) + '">' + (unk ? '嚐' : '—') + '</button>';
+      if (tasteOk) h += '<button class="btn ctaste' + (unk ? '' : ' dis') + '" ' + (unk ? '' : 'disabled') + ' data-a="crTaste" data-v="' + sk + ':' + x.k + ':' + x.q + '" data-testid="taste-' + x.k + (x.q === 'white' ? '' : '-' + x.q) + '" title="' + (unk ? '嚐一口：馬上知道一種沒發現的' + T.propWord + '（耗 1 件；毒、迷、煞要付代價）' : '已經全認出來了') + '" style="' + pos(xx, yy + 42, 40, 16) + '">' + (unk ? '嚐' : '—') + '</button>';
     });
     if (!mats.length) h += '<div class="sub" style="position:absolute;left:0;top:226px">行囊裡沒有能用的材料。</div>';
-    if (st.src === 'bld') h += '<button class="btn" data-a="crTeach" data-v="' + sk + '" data-testid="btn-teach" title="付 ' + T.N.teachCost + ' 兩，請店裡的人說出你身上一樣材料的一種沒發現的' + T.propWord + '" style="' + pos(560, 346, 116, 22) + '">請教' + T.propWord + ' ' + T.N.teachCost + '兩</button>';
-    // 第五塊：已會的圖譜（點一下填料；缺料的反灰寫缺什麼）
-    h += '<div class="cttl" style="left:0;top:352px">已會的圖譜（點一下填料）</div>';
+    const pk = !!T.pickRecipe;
+    if (st.src === 'bld' && !T.noTeach) h += '<button class="btn" data-a="crTeach" data-v="' + sk + '" data-testid="btn-teach" title="付 ' + T.N.teachCost + ' 兩，請店裡的人說出你身上一樣材料的一種沒發現的' + T.propWord + '" style="' + pos(pk ? 438 : 560, 346, 116, 22) + '">請教' + T.propWord + ' ' + T.N.teachCost + '兩</button>';
+    // 第五塊：已會的圖譜（點一下填料；缺料的反灰寫缺什麼）；先選圖樣的技能：點一下＝選圖樣，另有「自由製作」；這裡能學的圖譜列在後面
+    const cols = T.recCols || 3, cw = Math.floor(676 / cols) - 6, rh = cols > 3 ? 36 : 40;
+    h += '<div class="cttl" style="left:0;top:352px">' + (pk ? SX(T, 'recTitle', '已會的圖樣（點一下選用；不選＝自由製作）') : '已會的圖譜（點一下填料）') + '</div>';
+    if (pk) h += '<button class="btn cchip' + (F.pick ? '' : ' on') + '" data-a="crPick" data-v="' + sk + ':" data-testid="fpick-free" title="' + esc(SX(T, 'freeTip', '不照圖樣，自由製作')) + '" style="' + pos(560, 346, 116, 22) + '">' + SX(T, 'freeBtn', '自由製作') + '</button>';
     const kl = knownList(sk);
-    T.recipes.filter((Rx) => kl.includes(Rx.id)).forEach((Rx, j) => {
-      const lk = lack(sk, Rx), x = (j % 3) * 226, y = 370 + Math.floor(j / 3) * 40;
+    const cards = T.recipes.filter((Rx) => kl.includes(Rx.id)).map((Rx) => ({ Rx, teach: null })).concat(teachable(sk).map((Rx) => ({ Rx, teach: Rx.src.teach })));
+    cards.forEach(({ Rx, teach }, j) => {
+      const lk = teach ? [] : lack(sk, Rx), x = (j % cols) * (cw + 6), y = 370 + Math.floor(j / cols) * rh;
       const mats2 = Object.keys(Rx.mats).map((k) => D.ITEMS[k].name + Rx.mats[k]).join(' ');
-      h += '<div class="frec' + (lk.length ? ' dim' : '') + (R && R.id === Rx.id ? ' on' : '') + '" data-a="crFill" data-v="' + sk + ':' + Rx.id + '" data-testid="frec-' + Rx.id + '" title="' + esc(Rx.name + '（' + T.recipeGrades[Rx.grade].name + '）：' + Rx.eff + '。條件：' + condText(sk, Rx) + (lk.length ? '。缺：' + lk.join('、') : '')) + '" style="' + pos(x, y, 220, 36) + '"><b>' + Rx.name + '<i class="rg rg-' + Rx.grade + '">' + T.recipeGrades[Rx.grade].name + '</i></b><span>' + esc(lk.length ? '缺' + lk.map((l) => l.split(' ')[0]).join('、') : condText(sk, Rx)) + '</span><em>' + esc(mats2) + '</em></div>';
+      const on = pk ? F.pick === Rx.id : R && R.id === Rx.id;
+      const act = teach ? 'crLearn' : pk ? 'crPick' : 'crFill', tid = (teach ? 'flearn-' : 'frec-') + Rx.id;
+      const sub = teach ? '學 ' + teach.cost + ' 兩・' + condText(sk, Rx) : lk.length ? '缺' + lk.map((l) => l.split(' ')[0]).join('、') : condText(sk, Rx);
+      h += '<div class="frec' + (lk.length || teach ? ' dim' : '') + (on ? ' on' : '') + '" data-a="' + act + '" data-v="' + sk + ':' + Rx.id + '" data-testid="' + tid + '" title="' + esc(Rx.name + '（' + T.recipeGrades[Rx.grade].name + '）：' + Rx.eff + '。條件：' + condText(sk, Rx) + (Rx.note ? '。' + Rx.note : '') + (lk.length ? '。缺：' + lk.join('、') : '') + (teach ? '。點一下付 ' + teach.cost + ' 兩學' : '')) + '" style="' + pos(x, y, cw, rh - 4) + '"><b>' + Rx.name + '<i class="rg rg-' + Rx.grade + '">' + T.recipeGrades[Rx.grade].name + '</i></b><span>' + esc(sub) + '</span>' + (cols > 3 ? '' : '<em>' + esc(mats2) + '</em>') + '</div>';
     });
     return h + '</div>';
   }
@@ -643,7 +796,8 @@ window.SHL_CRAFT = (function () {
   return {
     bind, register, unregister, skills, K, isMat, matProps, knownProps, unknownCount, learnProp, rec, sess, fields, knownList,
     compute, matches, misses, recipe, refPts, product, rollGrade, affixesFor, modeOf, freeFx, valueOf, nameOf, tierOf,
-    station, leadInfo, add, take, clear, setLead, setMethod, fill, lack, info, brew, hint, taste, teach, repair, repairInfo, dex, condText, fxLines, modeText, panel,
+    station, stationsHere, methodsHere, pick, teachable, learnAt, waiting, collect, recipeIcon,
+    leadInfo, add, take, clear, setLead, setMethod, fill, lack, info, brew, hint, taste, teach, repair, repairInfo, dex, condText, fxLines, modeText, panel,
     gName, GM,
   };
 })();

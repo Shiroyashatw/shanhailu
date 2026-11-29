@@ -143,7 +143,7 @@ window.SHL = (function () {
   function itemWt(it) {
     if (!it) return 0;
     if (it.k === 'eq') return eqBase(it.eq).wt;
-    return D.ITEMS[it.k].wt * it.n;
+    return D.ITEMS[it.k].wt * it.n * (it.m && it.m.aff && it.m.aff.includes('xingliang') ? 0.5 : 1); // DEV-CRAFT2 行糧：重量減半
   }
   // DEV-CRAFT：堆疊物品多了三個選填欄位（舊存檔沒有＝凡品、無詞綴、不會壞）：
   //   q＝品級（white／blue／rare／legend；材料與成品共用，省略＝凡品）
@@ -266,11 +266,17 @@ window.SHL = (function () {
     if (stat === 'food') return L.find((x) => (x.open ? v > x.from : v >= x.from)) || L[L.length - 1];
     return L.find((x) => v < x.to) || L[L.length - 1];
   }
-  function coldFx(v) { return stageOf('cold', v === undefined ? S.cold || 0 : v).fx || {}; }
+  function coldFx(v) {
+    const fx = stageOf('cold', v === undefined ? S.cold || 0 : v).fx || {};
+    if (!(S && fAt('f_gut', S.t))) return fx;
+    // DEV-CRAFT2 暖胃：增益期間寒意警示階段的懲罰減半
+    const o = {}; Object.keys(fx).forEach((k) => { const x = fx[k]; o[k] = typeof x !== 'number' ? x : k === 'hit' ? x / 2 : 1 + (x - 1) / 2; }); return o;
+  }
   function speedMult() {
     let m = loadBand().mult * (1 + affixSum('spd') / 100);
     if (S.fat >= 80) m *= 0.85;
     const cf = coldFx(); if (cf.speed) m *= cf.speed; // 寒顫 ×0.9、凍僵 ×0.8（6.1）
+    const gr = fAt('f_greasy', S.t); if (gr) m *= 1 - gr / 100; // DEV-CRAFT2 膩：一段時間內腳程略降
     return m;
   }
   // SPEC-TIME 7.2 腳程：M 以整數百分點 half-up 取兩位，判檔與算時間都用這個值（倍率公式本身不變）
@@ -953,6 +959,7 @@ window.SHL = (function () {
     if (u.rest) { medBuff('rest', u.rest, 0, CD.USE.restMins); log('心神安定下來，之後一段時間不容易累。', 'good'); }
     if (u.corrupt < 0) { S.corrupt = clamp((S.corrupt || 0) + u.corrupt, 0, 30); log('侵蝕 ' + u.corrupt + '。', 'good'); }
     if (u.corrupt > 0) addCorrupt(u.corrupt);
+    foodUse(u, U, nm); // DEV-CRAFT2：食物的增益與詞綴
     if (A('huigan')) { S.fat = clamp(S.fat + U.AN.huigan, 0, 100); log('回甘，疲累 ' + U.AN.huigan + '。', 'good'); }
     if (A('dingxin')) { medBuff('calm', 1, 0, U.AN.calmMins); log('心神定了（' + U.AN.calmMins / 60 + ' 小時內侵蝕減半、不會被迷倒）。', 'good'); }
     if (A('shaqi')) addCorrupt(U.AN.shaCorrupt);
@@ -1052,6 +1059,7 @@ window.SHL = (function () {
         commit(); return true;
       }
       if (S.combat) { log('戰鬥中只能整理行囊。', 'bad'); emit(); return false; }
+      if (tz.indexOf('craft.') === 0) return it.m || it.k === 'eq' ? false : CR.add(tz.slice(6), it.k, it.n, +tv, it.q || 'white'); // DEV-CRAFT2：拖進其他技能的投料格
       if (tz === 'furnace') return it.m ? false : furnaceAdd(it.k, it.k === 'eq' ? 0 : it.n, +tv, it.q || 'white'); // DEV-CAMP：拖進藥爐投料格（DEV-CRAFT：帶品級）
       if (tz === 'slot') return it.k === 'eq' ? equipTo(i, slotFits(it.eq, tv) ? tv : slotFor(it.eq)) : false;
       if (tz === 'ground') { S.pack[i] = null; S.trade = null; dropToGround(it); log('放下' + itemName(it) + '。'); commit(); return true; }
@@ -1675,7 +1683,8 @@ window.SHL = (function () {
   function hearRumor() {
     if (!inBld('inn') && !inBld('tea')) return;
     if (shopShut()) return;
-    const day = dayOf(S.t); const free = S.freeRumor[S.loc] !== day; const cost = free ? 0 : innCost().rumor;
+    const day = dayOf(S.t); const free = S.freeRumor[S.loc] !== day; const drink = S.fDrink && S.fDrink.loc === S.loc && S.fDrink.day === day; // DEV-CRAFT2 下酒：當天半價
+    const cost = free ? 0 : drink ? Math.ceil(innCost().rumor / 2) : innCost().rumor;
     if (S.rumors.length >= D.RUMOR.max) { log('傳聞記得太多了，先去查證幾則再說。', 'bad'); return emit(); }
     if (S.silver < cost) { log('銀兩不足，請不起酒。', 'bad'); return emit(); }
     S.silver -= cost; S.freeRumor[S.loc] = day;
@@ -2170,6 +2179,7 @@ window.SHL = (function () {
   function campFields(st) {
     if (typeof st.wardUntil !== 'number') st.wardUntil = 0;
     if (!Array.isArray(st.medfx)) st.medfx = [];
+    if (st.prof) D.PROFS.forEach((p) => { if (!st.prof[p.id]) st.prof[p.id] = { lv: 0, xp: 0 }; }); // DEV-CRAFT2：新熟練度（打造）缺欄位以 0 補
     const keep = S; S = st; CR.skills().forEach((sk) => CR.fields(sk)); S = keep;
   }
   // 引擎的 host 介面：引擎只透過這裡碰遊戲狀態（js/craft.js 不直接用 SHL）
@@ -2177,7 +2187,8 @@ window.SHL = (function () {
   CR.bind({
     S: () => S, rnd, log, emit, commit, passTime, gainProf, profLv, perk, fx: (o) => fx(o),
     count: countItem, countMat, removeMat, remove: removeItem, addItem, day: () => dayOf(S.t),
-    crnd: (tag, i) => { const r = CR.rec(YAO); return wrnd('craft:' + tag, r.n, i + 17 * (S.stats.crafts || 0)); },
+    crnd: (tag, i, sk) => { const r = CR.rec(sk || YAO); return wrnd((sk && sk !== YAO ? sk + ':' : 'craft:') + tag, r.n, i + 17 * (S.stats.crafts || 0)); }, // DEV-CRAFT2：各技能自己的爐數（煉藥的種子不變）
+    newEq: (base, rarity) => newEq(base, rarity), ri: (a, b) => ri(a, b),
     force: () => crForce,
     hurt: (n, cause) => { S.hp -= n; if (S.hp <= 0) { S.stats.cause = cause; checkDeath(cause); } },
     corrupt: (n) => addCorrupt(n),
@@ -2237,6 +2248,48 @@ window.SHL = (function () {
     if (!st.ok) { if (st.src === 'bld' && !st.broken && shopShut()) return; log(st.why + '。', 'bad'); return emit(); }
     if (!furnaceFill(rid)) return;
     furnaceBrew();
+  }
+
+  // ================= DEV-CRAFT2 食物增益（SPEC-CRAFT-2 1.2、1.6） =================
+  // 存在 S.medfx（與藥的持續效果同一張表，缺欄位的舊存檔已以 [] 補）：{ k, v, until }
+  //   f_warm 暖：寒意累積每小時 −v（只在外面）｜f_cool 涼：熱旱白天疲累累積 −v%｜f_regen 補：每小時回 v 生命
+  //   f_fresh 鮮：下一次露宿疲累回復 +v%（睡了就用掉；最多留一天）｜f_greasy 膩：腳程 −v%
+  //   f_naiji 耐飢：飽食消耗 ×v｜f_gut 暖胃：寒意警示階段的懲罰減半
+  // 同類增益不疊加，取強的（一樣強就延長到比較晚的那個）
+  function fBuff(k, v, mins) {
+    if (!S.medfx) S.medfx = [];
+    const cur = S.medfx.find((x) => x.k === k && (x.until === undefined || x.until > S.t));
+    if (cur && cur.v > v) return false;
+    const until = Math.max(S.t + mins, cur && cur.v === v ? cur.until : 0);
+    S.medfx = S.medfx.filter((x) => x.k !== k); S.medfx.push({ k, v, until }); return true;
+  }
+  function fAt(k, t) { if (!S || !S.medfx) return 0; let v = 0; S.medfx.forEach((x) => { if (x.k === k && x.until > (t === undefined ? S.t : t)) v = Math.max(v, x.v); }); return v; }
+  // 目前身上的食物增益（右欄、測試用）
+  function foodBuffs() { return (S.medfx || []).filter((x) => /^f_/.test(x.k) && x.until > S.t).map((x) => ({ k: x.k, v: x.v, left: x.until - S.t })); }
+  function foodUse(u, U, nm) {
+    if (!U.sk || !CR.K(U.sk).buffKeys) return;
+    const T = CR.K(U.sk), AN = T.affixN, A = (id) => U.aff.includes(id), mins = u.mins || 120, got = [];
+    if (u.bw && fBuff('f_warm', u.bw, mins)) got.push('身子暖起來了');
+    if (u.bc && fBuff('f_cool', u.bc, mins)) got.push('一陣清涼');
+    if (u.br && fBuff('f_regen', u.br, mins)) got.push('氣血慢慢補上來');
+    if (u.bx && fBuff('f_fresh', u.bx, 1440)) got.push('今晚會睡得好');
+    if (u.bn && fBuff('f_greasy', u.bn, mins)) log(nm + '太膩，腳步沉了些（腳程 −' + u.bn + '%）。', 'bad');
+    if (A('naiji') && fBuff('f_naiji', AN.naijiMul, AN.naijiMins)) got.push('耐飢');
+    if (A('nuanwei') && fBuff('f_gut', 1, mins)) got.push('暖胃');
+    if (A('xingshen')) { S.fat = clamp(S.fat + AN.xingshen, 0, 100); got.push('醒神，疲累 ' + AN.xingshen); }
+    if (A('xiajiu') && inBld('inn')) { S.fDrink = { loc: S.loc, day: dayOf(S.t) }; got.push('下酒：今天打聽傳聞半價'); }
+    if (got.length) log(got.join('；') + '。', 'good');
+  }
+  TM.mod('coldGainAdd', (c) => (c.exposure === 'outdoor' && S ? -fAt('f_warm', c.t) : 0));
+  TM.mod('fatMult', (c) => { const v = S ? fAt('f_cool', c.t) : 0; return v && droughtDay(c) ? Math.max(0.5, 1 - v / 100) : 1; });
+  TM.mod('foodMult', (c) => (S && fAt('f_naiji', c.t)) || 1);
+  TM.on('time.slice', (e) => { const v = fAt('f_regen', e.t0); if (v && S.hp > 0) S.hp = Math.min(maxHp(), S.hp + (v * (e.t1 - e.t0)) / 60); });
+  // 烹食、打造的面板（浮層 id 看技能表的 overlay 欄）
+  function craftSkOf(o) { return o ? CR.skills().find((sk) => CR.K(sk).overlay === o) || null : null; }
+  function openCraft(sk) {
+    const T = CR.K(sk); if (!T || !T.overlay) return;
+    if (!CR.stationsHere(sk).length) { log(T.S.noStation + '。', 'bad'); return emit(); }
+    S.overlay = T.overlay; emit();
   }
 
   // ---------- 成品的效果（useItem、戰鬥行動列共用） ----------
@@ -2302,9 +2355,11 @@ window.SHL = (function () {
   TM.on('time.newDay', (e) => {
     if (!S) return;
     let n = 0;
-    const rot = (arr) => arr.forEach((it, i) => { if (it && it.x && it.x < e.day) { n += it.n; arr[i] = { k: 'dregs', n: it.n }; } });
+    let melt = 0;
+    const rot = (arr) => arr.forEach((it, i) => { if (it && it.x && it.x < e.day) { if (D.ITEMS[it.k].melt) { melt += it.n; arr[i] = null; return; } n += it.n; arr[i] = { k: 'dregs', n: it.n }; } }); // DEV-CRAFT2：雪水過季就化了
     rot(S.pack); if (S.ground && S.ground.items) rot(S.ground.items);
     if (n) log(n + ' 份湯藥放壞了，只剩藥渣。', 'bad');
+    if (melt) log(melt + ' 份雪水過了季，化掉了。', 'bad');
   });
 
   // ---------- 採集：條件採集點與材料品級（SPEC-CRAFT 2.2、2.3） ----------
@@ -2344,18 +2399,17 @@ window.SHL = (function () {
     CD.SKIN_DROPS.forEach((d, j) => { if (wrnd('skin:' + d.item, dayOf(S.t), (S.stats.kills || 0) * 7 + j) < d.p) out.push(gradeItem(d.item, 1, j)); });
     return out;
   }
+  // DEV-CRAFT2：烹食改由合成引擎做（js/craft_cook.js 的 SKILLS.peng）；舊介面 craft('r_ra') 照舊只認營火：
+  // 自動填生肉 ×1、調味＝無、工法＝烤，成品與時間、疲累、熟練、雙產照現況（烤肉乾糧 食 +35）
+  const PENG = 'peng';
   function cook(R) {
     if (!(S.scene === 'wild' && S.fire)) { log('需要先生起營火。', 'bad'); return emit(); }
     if (countItem(R.mat) < R.n) { log('材料不足：' + D.ITEMS[R.mat].name + ' ' + countItem(R.mat) + '/' + R.n, 'bad'); return emit(); }
-    const dbl = perk('peng', 25) && rnd() < 0.3;
-    removeItem(R.mat, R.n);
-    passTime(R.h, { fat: 1 });
-    if (S.dead) return commit();
-    addItem({ k: R.out, n: dbl ? 2 : 1 });
-    gainProf('peng', 6); S.stats.crafts++;
-    log('製成' + R.name + (dbl ? ' ×2' : ''), 'good');
-    commit();
+    if (!CR.fill(PENG, R.id)) return;
+    CR.sess(PENG).lead = 'none';
+    CR.brew(PENG);
   }
+
 
   // ================= 荒野採集 =================
   function gather(kind, pid) {
@@ -2470,7 +2524,7 @@ window.SHL = (function () {
     const short = lit && left < need ? Math.ceil((need - left) / (burnHours() * 60)) : 0;
     // DEV-WX：大雨、大雪、狂風且沒有遮蔽（含身上的油布棚）回復 ×0.5；有鋪蓋回復 ×1.25（SPEC-WX 第 5、6 節）
     const harsh = harshWx(S.t) && !(sheltered() || hasTarp()), bedroll = countItem('bedroll') > 0;
-    const rec = 50 * (S.skills.includes('xi') ? 1.25 : 1) * (perk('ying', 50) ? 1.25 : 1) * (lit ? 1 : C.NOFIRE_REC) * (harsh ? D.WX.CAMP.HARSH_REC : 1) * (bedroll ? D.WX.CAMP.BEDROLL_REC : 1);
+    const rec = 50 * (S.skills.includes('xi') ? 1.25 : 1) * (perk('ying', 50) ? 1.25 : 1) * (lit ? 1 : C.NOFIRE_REC) * (harsh ? D.WX.CAMP.HARSH_REC : 1) * (bedroll ? D.WX.CAMP.BEDROLL_REC : 1) * (1 + fAt('f_fresh', S.t) / 100); // DEV-CRAFT2 鮮：下一次睡眠的疲累回復加成
     return { lit, short, rec, hours: C.SLEEP_H, opts: { food: 16, fat: -rec }, harsh, bedroll, pitch: tarpNeeded(S.t), riskMul: wxCampRiskMul(S.t, true) };
   }
   // 露宿：柴不夠或預測會死（SPEC-TIME B15）時，第一次按只提示，同一時刻再按一次才睡（可以照睡）
@@ -2491,6 +2545,7 @@ window.SHL = (function () {
     // 夜警風險照 SPEC-TIME 7.1（有火沒火一樣）；DEV-WX 的遮蔽與颶風倍率經 Time.mod('riskMul') 進來
     const risk = campRisk(S.t);
     passTime(si.hours, si.opts);
+    S.medfx = (S.medfx || []).filter((x) => x.k !== 'f_fresh'); // 鮮用掉了
     if (S.dead) return commit();
     gainProf('ying', 8);
     log('露宿 8 小時' + (si.lit ? '' : '（沒有火，睡得不安穩）') + '，疲累 −' + Math.round(si.rec) + '。');
@@ -3205,6 +3260,7 @@ window.SHL = (function () {
         if (sk) gains.push({ k: 'hide', n: sk });
         if (fine) gains.push({ k: 'hide_fine', n: fine });
         if (mt) gains.push({ k: 'meat', n: mt });
+        if (mt && E.rare && D.ITEMS.beast_meat) gains.push({ k: 'beast_meat', n: 1, q: 'blue' }); // DEV-CRAFT2 1.3：異獸肉（異獸掉落，良品起；不擲骰）
         if (E.extra) gains.push({ k: E.extra, n: 1 });
         if (sk || fine) skinDrops().forEach((g) => gains.push(g)); // DEV-CRAFT 2.3：剝皮時低機率得獸膽（世界擲骰，不吃 S.rng）
         if (perk('bo', 75) && (E.rare || rnd() < 0.15)) gains.push({ k: 'beast_core', n: 1 });
@@ -3334,6 +3390,7 @@ window.SHL = (function () {
   function commit() { if (LAW) LAW.afterAction(); save(); emit(); }
   function emit() {
     if (S && S.overlay === 'furnace' && !furnaceOpenable()) S.overlay = null; // DEV-CRAFT：離開有藥爐的地方，藥爐面板跟著關
+    if (S && craftSkOf(S.overlay) && !CR.stationsHere(craftSkOf(S.overlay)).length) S.overlay = null; // DEV-CRAFT2：烹食、打造面板同理
     listeners.forEach((f) => f(S));
   }
   function on(f) { listeners.push(f); }
@@ -3367,6 +3424,7 @@ window.SHL = (function () {
     // DEV-CAMP（SPEC-CAMP）
     stoveInfo, furnaceInfo, furnaceAdd, furnaceTake, furnaceClear, furnaceFill, furnaceBrew, knownRecipes, recipeLack, herbsInPack, isHerb,
     // DEV-CRAFT（SPEC-CRAFT）
+    openCraft, craftSkOf, fAt, fBuff, foodBuffs,
     furnaceLead, furnaceMethod, furnaceTaste, furnaceRepair, furnaceTeach, openFurnace, useOf, skey, gradeOf, countMat, hasWater, spawnPoints, medBuffSum, Craft: CR,
     lightFire, addWood, campSleep, gatherWood, fireInfo, lightInfo, sleepInfo, burnHours,
     // DEV-WX（SPEC-WX；純函式本體在 SHL_TIME）

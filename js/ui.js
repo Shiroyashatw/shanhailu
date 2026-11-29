@@ -179,14 +179,15 @@
       (it.m.aff || []).forEach((a) => out.push({ t: T.affixes[a].name + '：' + T.affixes[a].desc, c: 'jade' }));
       if (it.m.uq) out.push({ t: '傳奇・' + T.unique[it.m.uq].name + '：' + T.unique[it.m.uq].desc, c: 'gold' });
       if (it.m.side) out.push({ t: '副作用：服用侵蝕 +' + it.m.side, c: 'red' });
-      if (!it.m.named) out.push({ t: '無名藥：照算出來的效果，只值七成', c: 'sub' });
+      if (!it.m.named) out.push({ t: (T.S.freeTag || '無名藥') + '：照算出來的效果，只值七成', c: 'sub' });
       if (it.m.spike) out.push({ t: '可以下在別人的酒食裡（暗路之後開放）', c: 'sub' });
-    } else if (CRA.isMat('yao', it.k)) {
-      const T = CRA.K('yao'), kn = CRA.knownProps('yao', it.k), q = G.gradeOf(it), unk = CRA.unknownCount('yao', it.k);
-      const ps = CRA.matProps('yao', it.k, q).filter((x, i) => kn.includes(x[0]) || i >= (T.mats[it.k] || []).length).map(([p, v]) => T.props[p].name + ' ' + Math.round(v * CRA.GM(q) * 10) / 10);
+    } else CRA.skills().filter((sk) => CRA.isMat(sk, it.k)).forEach((sk) => { // DEV-CRAFT2：一樣東西可能同時是藥材、食材、礦料（各看各的性）
+      const T = CRA.K(sk), kn = CRA.knownProps(sk, it.k), q = G.gradeOf(it), unk = CRA.unknownCount(sk, it.k);
+      const ps = CRA.matProps(sk, it.k, q).filter((x, i) => kn.includes(x[0]) || i >= (T.mats[it.k] || []).length).map(([p, v]) => T.props[p].name + ' ' + Math.round(v * CRA.GM(q) * 10) / 10);
       out.push({ t: T.propWord + '：' + ps.join('・') + (unk ? (G.profLv('jian') >= T.N.jianCount ? '・還有 ' + unk + ' 種沒認出' : '・？') : ''), c: 'jade' });
-    }
-    if (it.x) out.push({ t: '湯劑放不久：第 ' + it.x + ' 日之後就壞' + (it.x <= G.dayOf(G.state.t) ? '（明天就壞）' : ''), c: 'red' });
+    });
+    if (it.x && D.ITEMS[it.k].melt) out.push({ t: '過了季就化：第 ' + it.x + ' 日之後', c: 'red' });
+    else if (it.x) out.push({ t: '湯劑放不久：第 ' + it.x + ' 日之後就壞' + (it.x <= G.dayOf(G.state.t) ? '（明天就壞）' : ''), c: 'red' });
     if (it.half) out.push({ t: '靈潤：這一份還能再用一次', c: 'jade' });
     return out;
   }
@@ -629,7 +630,8 @@
         h += '<div class="irow" style="left:0;top:8px">' + svc('rest', '宿', '歇一夜', c.rest + ' 兩・' + sleepTxt() + '・侵蝕 −10', 'inn-rest') + svc('soup', '食', '熱湯', tx(D.TIME_STR.soupSub, { cost: c.soup, food: D.TIME.SOUP.food, cold: '\u2212' + -D.TIME.SOUP.cold }), 'inn-soup') + '<div class="ibox" data-a="hearRumor" data-testid="inn-rumor"><span class="ic">聞</span><span><b>打聽傳聞</b>' + (free ? '今日第一則免費' : '請酒 ' + c.rumor + ' 兩') + '</span></div></div>';
         h += rumorList(S, 84);
         // DEV-CAMP（SPEC-CAMP 3）：客棧賣柴，1 兩 1 根
-        h += '<div class="irow" style="left:0;top:300px">' + svc('wood', ico('wood', '柴', 28), '買柴', D.CAMP.INN_WOOD + ' 兩一根・持有 ' + G.countItem('wood'), 'inn-wood') + '</div>';
+        h += '<div class="irow" style="left:0;top:300px">' + svc('wood', ico('wood', '柴', 28), '買柴', D.CAMP.INN_WOOD + ' 兩一根・持有 ' + G.countItem('wood'), 'inn-wood')
+          + '<div class="ibox" data-a="openCraft" data-v="peng" data-testid="inn-stove"><span class="ic">' + ico('pot_walk', '灶', 28) + '</span><span><b>借灶烹食</b>' + G.Craft.K('peng').stations.find((x) => x.bld === 'inn').fee + ' 兩一次・4 格・烤煮燻醃</span></div></div>'; // DEV-CRAFT2 1.1：客棧的灶
         break;
       }
       case 'tea': {
@@ -686,9 +688,11 @@
   }
   function tabShop(S, B) {
     const shop = G.shopRows();
-    let h = '<div class="ttl" style="left:0;top:0">貨架（可拖進行囊）</div><div class="shelf">';
-    for (let i = 0; i < 18; i++) {
-      const x = (i % 9) * 52, y = 16 + Math.floor(i / 9) * 52;
+    // DEV-CRAFT2：貨架超過 18 樣時分頁（市集多了行腳鍋、醬、河魚）
+    const pages = Math.ceil(shop.length / 18), pg = pages > 1 ? (S.shopPage || 0) % pages : 0;
+    let h = '<div class="ttl" style="left:0;top:0">貨架（可拖進行囊）' + (pages > 1 ? '<button class="btn" data-a="shopPage" data-testid="shop-page" style="margin-left:8px;height:16px;line-height:14px;font-size:11px;padding:0 6px">第 ' + (pg + 1) + '/' + pages + ' 頁 ▸</button>' : '') + '</div><div class="shelf">';
+    for (let j = 0; j < 18; j++) {
+      const i = pg * 18 + j, x = (j % 9) * 52, y = 16 + Math.floor(j / 9) * 52;
       const row = shop[i];
       if (!row) { h += '<div class="cell empty" style="' + pos(x, y, 48, 48) + 'cursor:default"></div>'; continue; }
       const it = row.it; const sel = S.trade && S.trade.mode === 'buy' && S.trade.idx === i ? ' sel' : '';
@@ -806,6 +810,14 @@
     h += '<div class="cwrap">' + G.Craft.panel('yao', { ico, esc, pos }) + '</div>';
     return h;
   }
+  // DEV-CRAFT2：烹食、打造的浮層（合成面板本體由引擎畫）
+  function craftOverlay(S, sk) {
+    const CRA = G.Craft, T = CRA.K(sk), st = CRA.station(sk);
+    const nm = st.src === 'bld' ? st.name + '・' + st.sname : st.sname || st.name || T.station;
+    let h = '<h2>' + esc(T.name + '・' + nm) + (st.grade ? '（' + D.RARITY[st.grade].name + '・' + st.slots + ' 格）' : '') + '<span class="h2sub">' + T.name + ' ' + G.profLv(T.prof) + '・' + T.dexName + '在「記事」</span></h2>';
+    h += '<div class="cwrap">' + CRA.panel(sk, { ico, esc, pos }) + '</div>';
+    return h;
+  }
   // 烹食卡（SPEC-CAMP 4.4：烤肉乾糧只要營火，不用藥爐）
   function cookCard(S, x, y) {
     const R = D.RECIPES.find((r) => r.kind === 'cook');
@@ -813,7 +825,10 @@
     let h = '<div class="rcard' + (ok ? '' : ' dim') + '" style="left:' + x + 'px;top:' + y + 'px;width:140px" data-testid="recipe-' + R.id + '" title="' + R.name + '：' + D.ITEMS[R.out].desc + '（只要營火）">';
     h += '<div class="ric">' + ico(R.out, R.g, 32) + '</div><div class="rnm">' + R.name + '</div><div class="ref">' + R.eff + '</div>';
     h += '<div class="cell rmat' + (have >= R.n ? '' : ' lack') + '">' + ico(R.mat, D.ITEMS[R.mat].g, 24) + '<span class="n">' + have + '/' + R.n + '</span></div><div class="rarr">→</div>';
-    h += '<button class="btn rmk' + (ok ? ' dark' : ' dis') + '" style="width:68px" ' + (ok ? '' : 'disabled') + ' data-a="craft" data-v="' + R.id + '" data-testid="craft-' + R.id + '">' + (S.fire ? '烤' : '需營火') + '</button></div>';
+    h += '<button class="btn rmk' + (ok ? ' dark' : ' dis') + '" style="width:68px" ' + (ok ? '' : 'disabled') + ' data-a="craft" data-v="' + R.id + '" data-testid="craft-' + R.id + '">' + (S.fire ? '烤' : '需營火') + '</button>';
+    // DEV-CRAFT2：營火、行腳鍋的烹食面板（燉、燻、調味、自由做）
+    const pot = G.countItem('pot_walk') > 0;
+    h += '<button class="btn gold" data-a="openCraft" data-v="peng" data-testid="btn-open-cook" title="營火 2 格（烤、燻）' + (pot ? '、行腳鍋 3 格（煮）' : '；帶行腳鍋還能煮') + '" style="position:absolute;left:8px;top:104px;width:122px;height:26px">' + (pot ? '烹食・營火與鍋' : '烹食・營火') + '</button></div>';
     return h;
   }
   // 鎮衙委託單（UI-02-06、wording-map §2）：目標／地點／報酬／時限／風險寫在單上，不另開確認窗
@@ -1067,16 +1082,18 @@
     return h;
   }
   // DEV-CRAFT：藥典（見聞錄新分類；圖鑑資料由引擎整理）
-  function dexTabName() { const X = G.Craft.dex('yao'); return X.name + ' ' + (X.found + X.recKnown) + '/' + (X.all + X.recAll); }
-  function dexBody(S) {
-    const CRA = G.Craft, X = CRA.dex('yao'), T = CRA.K('yao');
+  function dexTabName(sk) { const X = G.Craft.dex(sk || 'yao'); return X.name + ' ' + (X.found + X.recKnown) + '/' + (X.all + X.recAll); }
+  // DEV-CRAFT2：每種生活技能一頁圖鑑（藥典、食單、兵譜）
+  function dexBody(S, sk) {
+    sk = sk || 'yao';
+    const CRA = G.Craft, X = CRA.dex(sk), T = CRA.K(sk);
     let h = '<p class="sub" data-testid="dex-sum">認出的' + T.propWord + ' ' + X.found + '/' + X.all + '・會的圖譜 ' + X.recKnown + '/' + X.recAll + '（悟出 ' + X.learned + '）・嚐過 ' + X.tastes + ' 口・炸爐 ' + X.blasts + ' 次。煉過、嚐一口都會記進來。</p>';
     h += '<h3>材料</h3><div class="dexg" data-testid="dex-mats">';
     X.mats.forEach((m) => { h += '<div class="dexm" data-testid="dex-mat-' + m.k + '">' + ico(m.k, (D.ITEMS[m.k] || {}).g, 24) + '<b>' + esc(m.name) + '</b><span>' + m.props.map((p) => (p.known ? p.name + ' ' + p.v : '？')).join('・') + '</span></div>'; });
     h += '</div><h3>圖譜</h3><div class="dexg" data-testid="dex-recs">';
-    X.recs.forEach((r) => { h += '<div class="dexr' + (r.known ? '' : ' unk') + '" data-testid="dex-rec-' + r.R.id + '"><b>' + (r.known ? esc(r.R.name) : '？？？') + '<i class="rg rg-' + r.R.grade + '">' + r.grade + '</i>' + (r.learned ? '<i class="rg rg-learn">悟出</i>' : '') + '</b><span>' + (r.known ? esc(CRA.condText('yao', r.R) + '・' + r.R.eff) : r.R.grade === 'gu' ? '只有殘頁拼得出來' : '還沒悟出') + '</span></div>'; });
+    X.recs.forEach((r) => { h += '<div class="dexr' + (r.known ? '' : ' unk') + '" data-testid="dex-rec-' + r.R.id + '"><b>' + (r.known ? esc(r.R.name) : '？？？') + '<i class="rg rg-' + r.R.grade + '">' + r.grade + '</i>' + (r.learned ? '<i class="rg rg-learn">悟出</i>' : '') + '</b><span>' + (r.known ? esc(CRA.condText(sk, r.R) + '・' + r.R.eff) : r.R.grade === 'gu' ? '只有殘頁拼得出來' : r.R.src && r.R.src.teach ? '在' + (r.R.src.teach.at ? r.R.src.teach.at.map((b) => D.BUILDINGS[b].name).join('、') : { inn: '客棧', smith: '鐵鋪' }[r.R.src.teach.type] || '店裡') + '學' : r.R.src && r.R.src.learn === false ? '要人教' : '還沒悟出') + '</span></div>'; });
     h += '</div><h3>做過的成品</h3><div class="dexg" data-testid="dex-made">';
-    if (!X.made.length) h += '<p class="sub">還沒煉過東西。</p>';
+    if (!X.made.length) h += '<p class="sub">還沒' + T.verb + '過東西。</p>';
     X.made.forEach((m) => { h += '<div class="dexm"><b class="g-' + m.best + '">' + esc(m.name) + '</b><span>×' + m.n + '・最好 ' + D.RARITY[m.best].name + (m.named ? '' : '・無名') + '</span></div>'; });
     return h + '</div>';
   }
@@ -1084,11 +1101,13 @@
     let h = '<div class="overlay" data-testid="overlay-' + S.overlay + '"><button class="btn close" data-a="overlay" data-v="' + S.overlay + '">關閉</button>';
     if (S.overlay === 'furnace') {
       h += furnaceOverlay(S);
+    } else if (G.craftSkOf(S.overlay)) {
+      h += craftOverlay(S, G.craftSkOf(S.overlay)); // DEV-CRAFT2：烹食、打造
     } else if (S.overlay === 'log') {
       h += '<h2>日誌</h2><div class="olog">' + S.log.slice().reverse().map((l) => '<div class="' + l.cls + '">' + G.fmtClock(l.t) + '・第 ' + G.dayOf(l.t) + ' 日　' + esc(l.text) + '</div>').join('') + '</div>';
     } else if (S.overlay === 'journal') {
       const tab = S.journalTab || 'quest'; const day = G.dayOf(S.t); const L = G.LORE();
-      h += '<h2>記事</h2><div class="jtabs">' + [['quest', '委託 ' + G.activeQuests().length], ['rumor', '傳聞 ' + S.rumors.length], ['codex', '見聞錄 ' + S.codex.length + '/' + Object.keys(L.CODEX).length], ['dex', dexTabName()]].map(([k, n]) => '<button class="' + (tab === k ? 'on' : '') + '" data-a="journal" data-v="' + k + '" data-testid="jtab-' + k + '">' + n + '</button>').join('') + '</div><div class="jbody">';
+      h += '<h2>記事</h2><div class="jtabs">' + [['quest', '委託 ' + G.activeQuests().length], ['rumor', '傳聞 ' + S.rumors.length], ['codex', '見聞錄 ' + S.codex.length + '/' + Object.keys(L.CODEX).length], ['dex', dexTabName()]].concat(G.Craft.skills().filter((k) => k !== 'yao').map((k) => ['dex_' + k, dexTabName(k)])).map(([k, n]) => '<button class="' + (tab === k ? 'on' : '') + '" data-a="journal" data-v="' + k + '" data-testid="jtab-' + k + '">' + n + '</button>').join('') + '</div><div class="jbody">';
       if (tab === 'quest') {
         const list = G.activeQuests();
         if (!list.length) h += '<p class="sub">手上沒有委託。到城鎮的委託板接榜，或和街上的人聊聊。</p>';
@@ -1099,6 +1118,8 @@
         h += '<p class="sub">傳聞可能屬實、有人盤踞、強敵鎮守、已被取走，或根本是餌。屬實的每過一天有兩成被人取走。</p>';
       } else if (tab === 'dex') {
         h += dexBody(S);
+      } else if (/^dex_/.test(tab)) {
+        h += dexBody(S, tab.slice(4));
       } else {
         D.CODEX_CATS.forEach((cat) => {
           const ids = Object.keys(L.CODEX).filter((k) => L.CODEX[k].cat === cat);
@@ -1362,16 +1383,22 @@
       case 'furnBrew': return G.furnaceBrew();
       // DEV-CRAFT：合成面板（data-v＝技能:參數）
       case 'openFurnace': return G.openFurnace();
-      case 'crAdd': { const p = v.split(':'); return G.furnaceAdd(p[1], 1, undefined, p[2]); }
-      case 'crTake': return G.furnaceTake(+v.split(':')[1]);
-      case 'crClear': return G.furnaceClear();
-      case 'crFill': return G.furnaceFill(v.split(':')[1]);
-      case 'crBrew': return G.furnaceBrew();
-      case 'crLead': return G.furnaceLead(v.split(':')[1]);
-      case 'crMethod': return G.furnaceMethod(v.split(':')[1]);
-      case 'crTaste': { const p = v.split(':'); return G.furnaceTaste(p[1], p[2]); }
-      case 'crTeach': return G.furnaceTeach();
-      case 'crRepair': return G.furnaceRepair(v.split(':').slice(1).join(':'));
+      // DEV-CRAFT2：data-v 的第一段是技能；煉藥照舊走 furnace* 舊介面，其他技能直接給引擎
+      case 'crAdd': { const p = v.split(':'); return p[0] === 'yao' ? G.furnaceAdd(p[1], 1, undefined, p[2]) : G.Craft.add(p[0], p[1], 1, undefined, p[2]); }
+      case 'crTake': { const p = v.split(':'); return p[0] === 'yao' ? G.furnaceTake(+p[1]) : G.Craft.take(p[0], +p[1]); }
+      case 'crClear': return v === 'yao' ? G.furnaceClear() : G.Craft.clear(v);
+      case 'crFill': { const p = v.split(':'); return p[0] === 'yao' ? G.furnaceFill(p[1]) : G.Craft.fill(p[0], p[1]); }
+      case 'crPick': { const p = v.split(':'); return G.Craft.pick(p[0], p[1]); }
+      case 'crLearn': { const p = v.split(':'); return G.Craft.learnAt(p[0], p[1]); }
+      case 'crCollect': return G.Craft.collect(v);
+      case 'crBrew': return v === 'yao' ? G.furnaceBrew() : G.Craft.brew(v);
+      case 'crLead': { const p = v.split(':'); return p[0] === 'yao' ? G.furnaceLead(p[1]) : G.Craft.setLead(p[0], p[1]); }
+      case 'crMethod': { const p = v.split(':'); return p[0] === 'yao' ? G.furnaceMethod(p[1]) : G.Craft.setMethod(p[0], p[1]); }
+      case 'crTaste': { const p = v.split(':'); return p[0] === 'yao' ? G.furnaceTaste(p[1], p[2]) : G.Craft.taste(p[0], p[1], p[2]); }
+      case 'crTeach': return v === 'yao' ? G.furnaceTeach() : G.Craft.teach(v);
+      case 'crRepair': { const p = v.split(':'); return p[0] === 'yao' ? G.furnaceRepair(p.slice(1).join(':')) : G.Craft.repair(p[0], p.slice(1).join(':')); }
+      case 'openCraft': return G.openCraft(v);
+      case 'shopPage': S.shopPage = (S.shopPage || 0) + 1; return G._k.emit();
       case 'lightFire': return G.lightFire();
       case 'addWood': return G.addWood(1);
       case 'campSleep': return G.campSleep();
