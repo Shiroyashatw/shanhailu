@@ -87,9 +87,9 @@ window.SHL_SITES = (function () {
     };
     // 建築（每個 svc 一棟，place＝這個地點；NPC 只有名字，沒有頭像就顯示名字第一個字）
     (s.svc || []).forEach((v, i) => {
-      const bid = id + '_' + i, nid = 'np_' + bid, B = Object.assign({}, v, { place: id, npc: nid, slot: i });
+      const bid = id + '_' + i, nid = v.npcId || 'np_' + bid, B = Object.assign({}, v, { place: id, npc: nid, slot: i }); // DEV-HUNT：npcId＝用 data.js 既有的 NPC
       D.BUILDINGS[bid] = B;
-      D.NPCS[nid] = { name: (v.npc && v.npc.name) || v.name, title: (v.npc && v.npc.title) || '' };
+      if (!v.npcId) D.NPCS[nid] = { name: (v.npc && v.npc.name) || v.name, title: (v.npc && v.npc.title) || '' };
     });
     if (s.explore) D.EXPLORE[id] = s.explore;
     const LO = window.SHL_LORE; if (LO && LO.VISIT && !LO.VISIT[id]) LO.VISIT[id] = s.visit || ('來到' + p.name + '。' + p.hint + '。');

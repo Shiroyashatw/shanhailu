@@ -48,6 +48,10 @@
 - `js/route_kiln.js`：窯幫的專屬玩法「探脈」與礦脈壽命（SPEC-FAC 3.1b；只用 route.js 的公開接口）
 - `js/route_heal.js`：懸壺社的專屬玩法「行醫」（病患、症狀看藥的主性、診金）、升階教圖譜、藥鋪藥爐煉壞減半、藥師留貨（SPEC-FAC 2.3、2.5；只用 route.js 的公開接口）
 - `js/route_forge.js`：洪爐會（SPEC-FAC 3.2–3.4；DEV-FORGE）：入會與三階、匠徒以上才能用鍛爐、爐匠免爐火費與升級機率加成、供料／幫工／訂製／軍械訂單、落款（`eq.sign`）與價差、擋同店買料打造賣回（只用 route.js 的公開接口與打造表的 `hooks.station`／`hooks.output`）
+- `js/route_hunt.js`：山獵盟（SPEC-FAC 4.1、4.1b；DEV-HUNT）：入會與三階、獵棚與破曉營軍需帳兩個入口、收購加成、供料／獵殺／獸跡（指定獵物）／異獸獵單、設陷（下一場狩獵戰敵人開場失衡）、留陷（隔天收、超過 2 日失效）、追獵（追蹤擲骰、先手）、異獸內丹與異獸皮、老獵熟練成長（只用 route.js 的公開接口與 game.js 的 `combat.start`／`combat.win` 事件）
+- `js/route_leather.js`：皮匠行（SPEC-FAC 4.2；DEV-HUNT）：入會與三階、硝皮、皮架的階級限制、訂製差事、老師傅的良品保證與行囊版型
+- `js/craft_leather.js`：生活系統資料表「皮件」（SPEC-CRAFT-2 第 3 節；皮性、皮料、鞣料、生鞣／熟鞣、版型、新基底皮手套與裘衣）
+- `js/sites_hunt.js`：DEV-HUNT 的地點（SJ-03 山獵盟獵棚）與鎮內點別名（GD-10 皮匠鋪）；在 sites_data.js 之後、sites.js 之前載入
 - `js/mil_data.js`、`js/mil.js`：從軍（SPEC-MIL；破曉軍團與白虎軍：軍階、入伍退伍、每 3 日當值與軍令、軍餉軍糧、制式裝備、守線、查貨、暗路四種、逃兵、抓丁、調防；只用 route.js 的公開接口與 game.js 的 `_k.ext` 掛點）
 - `js/sick_data.js`、`js/sick.js`、`css/sick.css`：生病與生吃（SPEC-SICK 第 1 節；五種病、抵抗、病程、對症看藥性與強度、看診、生吃；持續影響掛在 `Time.mod`，擲骰一律世界擲骰）
 - `js/peddler.js`：流浪商人（SPEC-SICK 第 2 節；野外每日由種子決定、不存檔）
@@ -90,6 +94,8 @@ node tests/e2e-devmil.js --shots    # DEV-MIL 從軍（SPEC-MIL 第 8 節 10 條
 node tools/sim_mil.js 400           # SPEC-MIL 第 10 節 L-1～L-5（軍餉對委託、當值時間、守線勝率、查貨定額、逃兵）
 node tests/e2e-devnode.js --shots   # DEV-NODE 地點模板＋灰窯原第一批（SPEC-NODE 第 6 節 8 條；截圖到 docs/evidence/shots-devnode-1129/）
 node tools/audit_node.js            # SPEC-NODE 第 8 節第 2–4 項：採集收入、過路費、末端點時數（第 1 項用 AUDIT_NOSITES=1 node tools/audit_surv.js 當對照組）
+node tests/e2e-devhunt.js --shots   # DEV-HUNT 山獵盟＋皮匠行＋皮件（SPEC-FAC 4.1、4.1b、4.2；截圖到 docs/evidence/shots-devhunt-1129/）
+node tools/audit_hunt.js            # DEV-HUNT 驗算：同店買料做皮件賣回、獵棚與皮匠鋪買下賣回、打獵→硝皮→皮件→賣與差事的每小時收入
 ```
 需要 Node 與 `playwright`（Chromium）。
 

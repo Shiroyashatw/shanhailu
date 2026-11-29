@@ -124,7 +124,8 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   check('[對照] 擋掉 sites_data.js 的那一頁沒有地點模板（＝改動前）', before.noSites && !after.noSites);
 
   // ---------- 規格第 0 節：可前往 15 → 44；地圖上能點 15 → 65 ----------
-  const cnt = await ev(page, `const known = Object.keys(D.NODES).filter((n) => !D.NODES[n].hidden); return { nodes: Object.keys(D.NODES).length, known: known.length, sites: ST.LIST.length, alias: Object.keys(D.SITE_ALIAS).length, kinds: ST.LIST.map((pt) => window.SHL_WORLD.POINTS[pt].type).reduce((o, t) => { o[t] = (o[t] || 0) + 1; return o; }, {}) };`);
+  // DEV-HUNT：之後的工作包另開的地點（D.SITES 標 pack）與別名（GD-10 皮匠鋪）不算在第一批裡
+  const cnt = await ev(page, `const LATER = ST.LIST.filter((pt) => D.SITES[pt].pack), L1 = ST.LIST.filter((pt) => !D.SITES[pt].pack), A1 = Object.keys(D.SITE_ALIAS).filter((pt) => pt !== 'GD-10'); const known = Object.keys(D.NODES).filter((n) => !D.NODES[n].hidden); return { later: LATER.length, nodes: Object.keys(D.NODES).length - LATER.length, known: known.length - LATER.length, sites: L1.length, alias: A1.length, kinds: L1.map((pt) => window.SHL_WORLD.POINTS[pt].type).reduce((o, t) => { o[t] = (o[t] || 0) + 1; return o; }, {}) };`);
   check('[規格 0] 第一批 29 個地點（採集點 11、聚落 5、地標 9、廟壇 1、關口 3）；21 個鎮內別名', cnt.sites === 29 && cnt.alias === 21 && cnt.kinds.野外 === 11 && cnt.kinds.聚落 === 5 && cnt.kinds.地標 === 9 && cnt.kinds.廟壇 === 1 && cnt.kinds.關口 === 3, cnt);
   check('[規格 0] 灰窯原可以前往的地點 15 → 44（開局已知 42：鴉巢、古塚仍要探查）；地圖上能點 15 → 65', cnt.nodes === 44 && cnt.known === 42 && cnt.nodes + cnt.alias === 65, cnt);
 
@@ -137,7 +138,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
       out.push({ pt, id, dest: r.p.edges.length > 0, here: S.loc === id && S.scene === 'wild', bg: !!(sc && /sc-(site|wild)_/.test(sc.className)) && getComputedStyle(sc).backgroundImage.startsWith('url'), acts }); });
     return out;`);
   const bad1 = a1.filter((x) => !(x.dest && x.here && x.bg && x.acts > 0));
-  check('[驗收 1] 從灰窯鎮出發，29 筆都能設為目的地、走得到、進得去、場景有背景、至少一個能做的動作', a1.length === 29 && bad1.length === 0, bad1.length ? bad1 : a1.length + ' 筆');
+  check('[驗收 1] 從灰窯鎮出發，29 筆（＋之後工作包開的 ' + cnt.later + ' 筆）都能設為目的地、走得到、進得去、場景有背景、至少一個能做的動作', a1.length === 29 + cnt.later && bad1.length === 0, bad1.length ? bad1 : a1.length + ' 筆');
   // 每一種能做的動作都真的做得出來：採集、建築、看
   const a1b = await ev(page, `S.silver = 500; const o = {};
     at('yj11'); const n0 = S.stats.gathers; G.gather('herb', 's1'); o.gather = S.stats.gathers === n0 + 1;
@@ -234,8 +235,9 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   await page.click('[data-testid=btn-travel]');
   let a6 = await ev(page, `if (S.scene === 'event') { S.event = null; S.loc = 'huiyao'; S.scene = 'map'; G.enterHere(); } if (S.combat) { S.combat = null; S.loc = 'huiyao'; S.scene = 'map'; G.enterHere(); } return { loc: S.loc, scene: S.scene, tab: S.townTab, name: (document.querySelector('[data-testid=bld-name]') || {}).textContent };`);
   check('[驗收 6] 在地圖上點 GD-03 老窯客棧：目的地＝灰窯鎮；到了直接打開客棧', a6a.dest === 'huiyao' && a6a.bld === 'hy_inn' && a6.loc === 'huiyao' && a6.scene === 'town' && a6.tab === 'hy_inn', { a6a, a6 });
-  const a6b = await ev(page, `at('huiyao'); S.scene = 'map'; G.selectDest('GD-10'); const d1 = S.dest; window.SHL_WORLDUI.select('GD-10'); K.commit(); const st = (document.querySelector('[data-testid=wcard-status]') || {}).textContent; window.SHL_WORLDUI.select(null); return { d1, st, alias: !!D.SITE_ALIAS['GD-10'] };`);
-  check('[驗收 6] 點 GD-10 皮匠鋪：仍然不能設為目的地（資訊卡寫「不能設為目的地」）', a6b.d1 === null && !a6b.alias && /不能設為目的地/.test(a6b.st || ''), a6b);
+  // DEV-HUNT 接上了 GD-10 皮匠鋪，改用一樣沒有對應建築的 GD-16 驛站馬棚驗
+  const a6b = await ev(page, `at('huiyao'); S.scene = 'map'; G.selectDest('GD-16'); const d1 = S.dest; window.SHL_WORLDUI.select('GD-16'); K.commit(); const st = (document.querySelector('[data-testid=wcard-status]') || {}).textContent; window.SHL_WORLDUI.select(null); return { d1, st, alias: !!D.SITE_ALIAS['GD-16'] };`);
+  check('[驗收 6] 點 GD-16 驛站馬棚（沒有對應建築）：仍然不能設為目的地（資訊卡寫「不能設為目的地」）', a6b.d1 === null && !a6b.alias && /不能設為目的地/.test(a6b.st || ''), a6b);
   const a6c = await ev(page, `const o = {}; Object.keys(D.SITE_ALIAS).forEach((pt) => { const [t, b] = D.SITE_ALIAS[pt]; at('poxiao'); if (t === 'poxiao') at('duyin'); S.scene = 'map'; G.selectDest(pt); o[pt] = S.dest === t && S.destBld === b && (!b || D.BUILDINGS[b].place === t); }); return Object.keys(o).filter((k) => !o[k]);`);
   check('[驗收 6] 21 個別名都指到既有的鎮與建築', a6c.length === 0, a6c);
 

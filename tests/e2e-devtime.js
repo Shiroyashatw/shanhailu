@@ -399,7 +399,8 @@ const at = (d, hh, mm) => (d - 1) * 1440 + hh * 60 + (mm || 0);
     return { ev, log: S.log.filter((l) => /快打烊了/.test(l.text)).map((l) => G.fmtClock(l.t) + ' ' + l.text) };
   });
   check('8.1／9.1：shop.close 在 19:30（soon）與 20:00 各一次、shop.open 在 07:00，處理器看到的 S.t 就是該時刻', JSON.stringify(shopEv.ev) === JSON.stringify([['19:30', true], ['20:00', false], ['07:00', 'open']]), shopEv.ev);
-  check('8.1：關前 30 分日誌一行「天星分號、回春藥鋪、石記鐵鋪快打烊了。」', shopEv.log.length === 1 && shopEv.log[0] === '19:30 天星分號、回春藥鋪、石記鐵鋪快打烊了。', shopEv.log);
+  // DEV-HUNT：灰窯鎮多了皮匠鋪（營業時段同市集）
+  check('8.1：關前 30 分日誌一行「天星分號、回春藥鋪、石記鐵鋪、皮匠鋪快打烊了。」', shopEv.log.length === 1 && shopEv.log[0] === '19:30 天星分號、回春藥鋪、石記鐵鋪、皮匠鋪快打烊了。', shopEv.log);
 
   // ===== AC 14／E9：行走遇險 =====
   const ac14 = await run(() => {
@@ -588,7 +589,7 @@ const at = (d, hh, mm) => (d - 1) * 1440 + hh * 60 + (mm || 0);
 
   await ui(() => { const G = window.SHL, S = G.state; S.t = (4 - 1) * 1440 + 21 * 60; S.loc = 'huiyao'; G.enterHere(); });
   const r3 = await page.evaluate(() => Array.from(document.querySelectorAll('[data-testid^=shut-]')).map((e) => e.getAttribute('data-testid').slice(5)).sort());
-  check('8.1：21:00 灰窯街上，天星分號、回春藥鋪、石記鐵鋪、鎮衙標「打烊」；客棧、窯神廟不標', JSON.stringify(r3) === JSON.stringify(['hy_apoth', 'hy_board', 'hy_market', 'hy_smith']), r3);
+  check('8.1：21:00 灰窯街上，天星分號、回春藥鋪、石記鐵鋪、皮匠鋪（DEV-HUNT）、鎮衙標「打烊」；客棧、窯神廟不標', JSON.stringify(r3) === JSON.stringify(['hy_apoth', 'hy_board', 'hy_leather', 'hy_market', 'hy_smith']), r3);
   await shot(page, 'devtime-03-town-closed-night.png');
   await ui(() => { const G = window.SHL, S = G.state; S.t = (4 - 1) * 1440 + 21 * 60; S.loc = 'huiyao'; G.enterHere(); G.setTab('hy_market'); });
   const r4 = await page.evaluate(() => ({ tag: (document.querySelector('[data-testid=shop-shut]') || {}).textContent, shut: !!document.querySelector('.tpanel.shut'), talk: !!document.querySelector('[data-testid=btn-talk]') }));

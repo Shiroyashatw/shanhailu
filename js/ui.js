@@ -126,14 +126,15 @@
   // DEV-CRAFT2：自己打的兵甲（礦性、比照基底多了什麼、異效、煞）
   function forgeLines(eq) {
     const out = [], F = eq.forged; if (!F && !eq.odd) return out;
-    const T = G.Craft.K('duan'), B0 = D.BASES[eq.base], B = G.eqBase(eq), d = [];
+    const T = G.Craft.K((F && F.sk) || 'duan'), B0 = D.BASES[eq.base], B = G.eqBase(eq), d = [], PW = (T.S && T.S.patWord) || '圖樣'; // DEV-HUNT：皮件（F.sk＝'pi'）
     if (F) {
       const ps = Object.keys(F.pts || {}).map((k) => T.props[k].name + ' ' + F.pts[k]).join('・');
-      out.push({ t: '自己打的' + (F.rid ? '（' + T.recipes.find((r) => r.id === F.rid).name + '圖樣）' : '（自由打）') + (ps ? '・超出基準的礦性 ' + ps : ''), c: 'jade' });
+      out.push({ t: '自己' + T.verb + '的' + (F.rid ? '（' + T.recipes.find((r) => r.id === F.rid).name + PW + '）' : '（自由打）') + (ps ? '・超出基準的' + T.propWord + ' ' + ps : ''), c: 'jade' });
     }
     if (B.dmg && B0.dmg && (B.dmg[0] !== B0.dmg[0] || B.dmg[1] !== B0.dmg[1])) d.push('傷害 ' + B0.dmg[0] + '–' + B0.dmg[1] + '→' + B.dmg[0] + '–' + B.dmg[1]);
     if (B.armor !== B0.armor && B0.armor) d.push('護甲 ' + B0.armor + '→' + B.armor);
     if (B.wt !== B0.wt) d.push('重 ' + B0.wt + '→' + B.wt);
+    if ((B.warm || 0) !== (B0.warm || 0)) d.push('禦寒 ' + (B0.warm || 0) + '→' + B.warm); // DEV-HUNT：皮件的暖
     if (d.length) out.push({ t: '比店裡的' + B0.name + '：' + d.join('、'), c: 'sub' });
     if (eq.odd) out.push({ t: '◆ 異效・' + T.odd[eq.odd.id].name + '：' + T.odd[eq.odd.id].t.replace('{v}', eq.odd.v), c: 'gold' });
     if (eq.sha) out.push({ t: '帶煞：穿著時每日侵蝕 +' + eq.sha, c: 'red' });
@@ -149,6 +150,18 @@
     h += '<div class="fline sub" style="top:46px;width:760px">' + esc(X.name + '：會的圖樣 ' + X.recKnown + '/' + X.recAll + '・認出的礦性 ' + X.found + '/' + X.all + '・百鍛先對所有人開放（之後歸洪爐會爐匠）') + '</div>';
     h += '<button class="btn gold' + (st.ok ? '' : ' dis') + '" ' + (st.ok ? '' : 'disabled') + ' data-a="openCraft" data-v="duan" data-testid="btn-open-forge" style="' + pos(8, 76, 120, 32) + '">打開鍛爐</button>';
     if (RTX && RTX.forge) h += RTX.forge.stripHtml(); // DEV-FORGE：落款開關
+    return h + '</div>';
+  }
+  // DEV-HUNT：皮匠鋪的皮架列（打開皮件面板；硝皮在皮匠行的專屬動作，這裡也放一個鈕）
+  function leatherStrip(S) {
+    const CRA = G.Craft; if (!CRA.stationsHere('pi').length) return '';
+    const st = CRA.station('pi'), X = CRA.dex('pi');
+    let h = '<div class="furn" style="left:0;top:280px" data-testid="leather-strip">';
+    h += '<div class="ttl" style="left:8px;top:3px">皮架（' + D.RARITY[st.grade].name + '・' + st.slots + ' 格）・每次 ' + st.fee + ' 兩　製皮 ' + G.profLv('zhipi') + (st.ok ? '' : '<span class="red">（' + esc(st.why) + '）</span>') + '</div>';
+    h += '<div class="fline sub" style="top:26px;width:760px">照版型做（皮料＝熟皮、燻皮、完整獸皮、異獸皮）。熟鞣隔日才能取，生鞣當場拿但不出良品。</div>';
+    h += '<div class="fline sub" style="top:46px;width:760px">' + esc(X.name + '：會的版型 ' + X.recKnown + '/' + X.recAll + '・認出的皮性 ' + X.found + '/' + X.all) + '</div>';
+    h += '<button class="btn gold' + (st.ok ? '' : ' dis') + '" ' + (st.ok ? '' : 'disabled') + ' data-a="openCraft" data-v="pi" data-testid="btn-open-leather" style="' + pos(8, 76, 120, 32) + '">打開皮架</button>';
+    if (RTX && RTX.leather) h += RTX.leather.stripHtml(); // 硝皮
     return h + '</div>';
   }
   // ---------- 提示卡內容 ----------
@@ -471,7 +484,7 @@
   }
 
   // ---------- 城鎮：平面圖（街上）與建築內部 ----------
-  const TYPE_HINT = { market: '買賣', smith: '兵甲', apoth: '藥', inn: '歇腳・傳聞', board: '委託', shrine: '祭祀', tower: '遠望', drill: '操練', medic: '治傷', tea: '茶', bone: '撿來的', crow: '見聞' };
+  const TYPE_HINT = { market: '買賣', smith: '兵甲', apoth: '藥', inn: '歇腳・傳聞', board: '委託', shrine: '祭祀', tower: '遠望', drill: '操練', medic: '治傷', tea: '茶', bone: '撿來的', crow: '見聞', leather: '皮件' };
   function planBoxes(S) {
     const P = G.place(); const real = SC.buildings && SC.buildings[P.plan];
     const out = {};
@@ -668,6 +681,7 @@
         if (B.lodge) h += '<div class="irow" style="left:0;top:280px">' + svc('lodge', '宿', '借宿', c.lodge + ' 兩・' + sleepTxt(), 'svc-lodge') + '</div><div class="note" style="top:356px" data-testid="lodge-note">睡一夜：疲累清零、寒意歸 0、生命 +30。帳子角落有幾張草蓆，撿骨師不問你是誰，也不問你從哪來。</div>';
         break;
       case 'smith': h += tabShop(S, B, 0) + forgeStrip(S); break; // DEV-CRAFT2：石記鐵鋪、軍械坊的鍛爐
+      case 'leather': h += tabShop(S, B, 0) + leatherStrip(S); break; // DEV-HUNT：皮匠鋪的皮架
       // DEV-CAMP：設施藥爐（SPEC-CAMP 2.1；營業中可用、不收錢），與野外同一個藥爐面板
       case 'apoth': h += tabShop(S, B, 0) + furnacePanel(S, 0, 280, false); break;
       case 'inn': {

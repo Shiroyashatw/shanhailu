@@ -331,7 +331,7 @@ window.SHL_DATA = (function () {
   // ---------- 城鎮與驛站：平面圖上的建築與路人 ----------
   // plan＝平面圖場景 id（js/scenes_town.js）；price＝引用哪套行情；board＝有委託板；tide＝會被獸潮襲擊
   const PLACES = {
-    huiyao: { plan: 'plan_huiyao', price: 'huiyao', desc: '礦窯小鎮。煤灰落在每一片屋瓦上。', buildings: ['hy_market', 'hy_inn', 'hy_apoth', 'hy_smith', 'hy_board', 'hy_shrine'], street: ['np_aman', 'np_story', 'np_miner'], board: 'hy_board', tide: true },
+    huiyao: { plan: 'plan_huiyao', price: 'huiyao', desc: '礦窯小鎮。煤灰落在每一片屋瓦上。', buildings: ['hy_market', 'hy_inn', 'hy_apoth', 'hy_smith', 'hy_board', 'hy_shrine', 'hy_leather'], street: ['np_aman', 'np_story', 'np_miner'], board: 'hy_board', tide: true },
     duyin: { plan: 'plan_duyin', price: 'duyin', desc: '邊關。牆外就是紅霧起的方向。', buildings: ['dy_market', 'dy_inn', 'dy_smith', 'dy_apoth', 'dy_board', 'dy_tower'], street: ['np_refugee'], board: 'dy_board', tide: true },
     poxiao: { plan: 'plan_poxiao', price: 'duyin', desc: '破曉軍團的營地。旗上繡著半個日頭。', buildings: ['px_drill', 'px_quarter', 'px_medic', 'px_board'], street: ['np_wounded', 'np_recruit'], board: 'px_board' },
     yizhan: { plan: 'plan_yizhan', price: 'huiyao', desc: '官道上的驛站。來往的人在這裡喝一碗茶。', buildings: ['yz_tea', 'yz_peddler'], street: [] },
@@ -350,6 +350,8 @@ window.SHL_DATA = (function () {
       stock: [['blade_short', 30], ['hammer', 34], ['spear', 40], ['buckler', 18], ['leather', 34]] },
     hy_board: { place: 'huiyao', type: 'board', name: '鎮衙', npc: 'np_zhou', faction: 'dawn' },
     hy_shrine: { place: 'huiyao', type: 'shrine', name: '窯神廟', npc: 'np_yabo' },
+    // DEV-HUNT：皮匠鋪（SPEC-FAC 4.2；皮匠行的入口、皮架）。只上架物品（不擺裝備，不動開局的擲骰序列）
+    hy_leather: { place: 'huiyao', type: 'leather', name: '皮匠鋪', npc: 'np_pijiang', buys: ['beast'], hours: [420, 1200], stock: [['salt', 4, 8]] }, // 樹皮在 js/craft_leather.js 補上架
     dy_market: { place: 'duyin', type: 'market', name: '天星關市', npc: 'np_jia', faction: 'star', buys: 'all', identify: true,
       stock: [['bag_travel', 48], ['bag_trade', 96], ['bag_fine', 180, null, { star: 25 }], ['belt_wide', 28], ['amulet', 44, 'blue'], ['ring_jade', 40, 'blue'], ['jade', 46], ['bread', 3, 10], ['yam', 5, 8], ['smoked', 6, 6], ['tea', 2, 6], ['wood', 1, 10], ['tinder', 2, 5], ['straw', 10], ['tarp', 18, 2], ['bedroll', 12, 2]] },
     dy_inn: { place: 'duyin', type: 'inn', name: '關下酒肆', npc: 'np_ge' },
@@ -394,6 +396,7 @@ window.SHL_DATA = (function () {
     np_wen: { name: '溫姑', title: '破曉醫官', codex: ['c_mist'] }, np_xiaoman: { name: '小滿', title: '傳令兵' },
     np_zhang: { name: '駝背張', title: '茶攤老闆' }, np_ma: { name: '馬六', title: '天星行商' },
     np_bone: { name: '撿骨師', title: '', codex: ['c_bonepicker'] }, np_chiya: { name: '赤鴉', title: '鴉首', codex: ['c_crow', 'c_chiya'] },
+    np_pijiang: { name: '皮匠', title: '皮匠鋪' }, np_lietou: { name: '獵頭', title: '山獵盟獵棚' }, // DEV-HUNT
     np_aman: { name: '阿滿', title: '賣傳聞的乞兒', fig: 'fig_child', act: 'rumor' },
     np_story: { name: '灰窯說書人', title: '', fig: 'fig_elder', codex: ['c_geo', 'c_gods'] },
     np_miner: { name: '老礦工', title: '', fig: 'fig_man', codex: ['c_fall'] },

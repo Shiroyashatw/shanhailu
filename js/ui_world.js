@@ -124,7 +124,7 @@
     Object.keys(ring).forEach((t) => {
       const n = D.NODES[t], L = ring[t], p = WO.POINTS[n.pt];
       L.forEach((pt, i) => {
-        const a = Math.PI + (L.length > 1 ? (i * Math.PI) / (L.length - 1) : Math.PI / 2), nm = WO.POINTS[pt].name, b = AL[pt][1] && D.BUILDINGS[AL[pt][1]];
+        const sp = Math.PI * Math.max(1, (L.length - 1) / 6), a = Math.PI - (sp - Math.PI) / 2 + (L.length > 1 ? (i * sp) / (L.length - 1) : Math.PI / 2), nm /* DEV-HUNT：鎮內點超過 7 個時弧往兩側延長，點距不變 */ = WO.POINTS[pt].name, b = AL[pt][1] && D.BUILDINGS[AL[pt][1]];
         out.push({ key: 'a:' + pt, id: t, alias: pt, x: n.x + Math.cos(a) * 1.9, y: n.y + Math.sin(a) * 1.9, n, name: nm, block: p ? p.block : '', region: regionAt(n.x, n.y), src: { id: pt, kind: '鎮內', tip: '前往' + n.name + (b ? '，直接進' + b.name : '') } });
       });
     });
