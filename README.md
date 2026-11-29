@@ -62,6 +62,7 @@
 - `js/npc_data.js`、`js/npc_names.js`（產生檔，`node tools/build_npc_names.js` 從 `docs/loc/loc-npc-naming-v0.2-*.csv` 轉出）、`js/npc.js`：NPC 職位與人事（SPEC-NPC；DEV-NPC）。`D.SEATS` 33 個職位（26 個既有 NPC 用 `npc` 欄指回 np_* 編號＋義莊守墓人＋6 個隱藏副手位）、`S.world.people` 人（名字、臉、特徵、年齡、氣味、綽號，世界擲骰按種子重現）、各鎮人口上限與 latent、換人與補位（死亡、遷徙、被殺、升遷、被取代；代理、出缺打烊）、玩家所在鎮每日結／其他鎮每 30 日結、世間誌與封存、`npc.death` 與 NPC 墳接口；存檔拆 `shanhailu.save.people`／`.chron` 兩鍵
 - `js/black_data.js`、`js/black.js`：黑市與壞事（SPEC-BLACK；DEV-BLACK；規則本體 SPEC-03 DEV-09、SPEC-02 偷竊與劫道、SPEC-FAC 2.6）。物品記號 `mark`／`washed`、違禁與 `cargo()`、收贓渠道倍率、洗貨、黑水聲望、渡陰關關稅與稅卡查記號、鬼市突查、引薦、兩條暗路（`dark` 邊）與後巷（第 6 張底圖「巷弄」）、黑攤、鹽驢棚、收牌攤、岔口路障；偷竊、埋伏劫道、蒙汗藥、暗買主、懸壺社社規、黑水追殺值的按鈕、揭發鬼市、贓軍牌歸還。新地點資料放在 `black_data.js`（補進 `D.SITES`），game.js 只有幾個掛點（`_attachBlack`）
 - `js/grave_data.js`、`js/grave.js`：盜墓第一批（SPEC-GRAVE；DEV-GRAVE）。窯外墳場（亂葬古窯的子場景，16 座亂墳＋鎮民過世長的新墳）、挖墳四步（探、挖、開棺、取、回填）、目擊與夜巡窗、隔日報官、屍變與侵蝕、義莊窯邊廬（歸還、收買守墓人、嫌隙）；無名古塚的古物槽、墓主不安、發丘門探洞（盜洞）；沼地渡口（腐骨沼的子場景，只收墓中物，接在 black.js 的收贓渠道上）；鐵鏟與古物三級
+- `js/season_data.js`、`js/season.js`：季節表與讀表的純函式（SPEC-SEASON；DEV-SEASON-1）。`D.SEASON` 一張表驅動藥叢／礦／獸跡上限（含山豬、沼蛭冬季 −1、採集點自己的 `s`）、六類貨的季節市價（買賣同乘、第 26–30 日兩季平均、跟事件相乘夾 0.75–1.5、寒流過後柴與驅寒湯再 ×1.25）、伏擊倍率、獸潮間隔倍率、動態地點的季節倍率與糧耗；分區可覆寫任何一格，開新分區只填表。`_debug.season(false)` 讓表回到只有既有三條規則
 - `tests/e2e.js`：Playwright 自動化互動驗證
 
 ## 繪圖
@@ -105,6 +106,9 @@ node tests/e2e-devblack.js --shots  # DEV-BLACK 黑市與壞事（SPEC-BLACK 第
 node tools/sim_black.js 200         # SPEC-BLACK 第 13 節：偷竊、埋伏的每小時收入與風險，暗藥賣鬼市，告發後突查（第 3 項用 AUDIT_NOBLACK=1 node tools/audit_surv.js 當對照組）
 node tests/e2e-devgrave.js --shots  # DEV-GRAVE 盜墓第一批（SPEC-GRAVE 第 15 節 1–20；截圖到 docs/evidence/shots-devgrave-1129/）
 node tools/sim_grave.js 200         # SPEC-GRAVE 粗略對照：亂墳每小時收入、一座 3 小時的目擊率（白天／黃昏／黑夜）、16 座全挖的善惡總變動
+node tests/e2e-devseason.js --shots # DEV-SEASON-1 季節表、產出、市價、獸潮（SPEC-SEASON 第 10 節第 1–5、8 條；截圖到 docs/evidence/shots-devseason-1129/）
+node tools/audit_season.js          # SPEC-SEASON 第 12 節第 2 項：囤貨與套利（四季 × 過渡日、議價與行會核心；audit_resale.js 加「第幾日」參數四季各跑一次）
+                                    # 存活率對照：AUDIT_SEASON=0 node tools/audit_surv.js（季節表關掉）；四季採集收入在 audit_node.js 的 2b；獸潮各季次數在 sim_dyn.js 的 tidesPerSeason
 ```
 需要 Node 與 `playwright`（Chromium）。
 

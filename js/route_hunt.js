@@ -120,9 +120,9 @@
     return { silver: Math.max(0, Math.round(silver * TM.modMul('route.jobSilver', ctx))), rep: r2(rep * TM.modMul('route.jobRep', ctx)) };
   }
   // 獸跡的地點：有這種野獸獸跡的野外（不含要探查才出現的）；異獸照山豬的獵場
-  function markLocs(enemy) {
-    const want = enemy === HUNT.rare.enemy ? 'boar' : enemy;
-    return Object.keys(D.WILDS).filter((id) => D.NODES[id] && !D.NODES[id].hidden && D.WILDS[id].points.some((p) => p.kind === 'track' && p.enemy === want)).sort();
+  function markLocs(enemy, t) {
+    const want = enemy === HUNT.rare.enemy ? 'boar' : enemy, SE = window.SHL_SEASON;
+    return Object.keys(D.WILDS).filter((id) => D.NODES[id] && !D.NODES[id].hidden && D.WILDS[id].points.some((p) => p.kind === 'track' && p.enemy === want && (t === undefined || !SE || SE.capOf(p, id, t) > 0))).sort();
   }
 
   // ================= 差事種類 =================
@@ -142,8 +142,9 @@
   // 獸跡：一頭特定野獸、一個地點、期限內（差事期限）；到場用「追獵」找到牠，獵到了回入口交
   RT.jobKind('sl_mark', {
     make: (tpl, f, e, d, u) => {
-      const enemy = tpl.rare ? HUNT.rare.enemy : u < 0.6 ? 'wolf' : 'boar';
-      const locs = markLocs(enemy); if (!locs.length) return null;
+      const t = (d - 1) * 1440 + 480, has = (en) => markLocs(en, t).length > 0; // DEV-SEASON 6.3：只挑當季有跡的獵物（冬天沒有豬跡，一律是狼）
+      const enemy = tpl.rare ? HUNT.rare.enemy : (u < 0.6 || !has('boar')) && has('wolf') ? 'wolf' : 'boar';
+      const locs = markLocs(enemy, t); if (!locs.length) return null;
       return { enemy, loc: locs[Math.floor(((u * 9973) % 1) * locs.length)], rare: !!tpl.rare };
     },
     title: (j) => tx(STR.markTitle, { name: enemyName(j.enemy), loc: D.NODES[j.loc].name }) + (j.rare ? STR.rareTag : ''),

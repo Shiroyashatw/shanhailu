@@ -515,7 +515,7 @@ window.SHL_DATA = (function () {
     // DEV-WX：大雨 ×0.85／×0.925、大霧 ×0.85／×1.0、大雪 ×0.7／×0.85（SPEC-WX 第 1 節）
     WX_SPEED: { snow: { wild: 0.85, road: 0.925 }, downpour: { wild: 0.85, road: 0.925 }, heavyfog: { wild: 0.85, road: 1 }, blizzard: { wild: 0.7, road: 0.85 } },
     // 4 季節：寒意基準 S、糧耗倍率；換季過渡為每季第 26–30 日
-    SEASON_COLD: [0, -2, 1, 3], FOOD_MULT: [1, 1, 1, 1.25], EVE_DAY: 26,
+    SEASON_COLD: [0, -2, 1, 3], EVE_DAY: 26, // FOOD_MULT 搬到 js/season_data.js（D.SEASON.FOOD_MULT，載入時引用回這裡）
     // 6.4 寒意：時段 P、天候 W、緩解（每小時）；禦寒點數上限 4（裝備數值歸 SPEC-SEASON）
     COLD: { PHASE: { dawn: 1, day: -1, dusk: 0, night: 2 }, WX: { clear: 0, rain: 1, fog: 0, snow: 2, overcast: 0, downpour: 2, heavyfog: 0, blizzard: 4 },
       // DEV-WX：新天況的營火緩解比照所分出的原天況（陰、大霧同晴霧 −4；大雨、大雪同雨雪 −2）

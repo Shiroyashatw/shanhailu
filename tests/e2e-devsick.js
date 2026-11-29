@@ -329,7 +329,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   await ev(page, 'G._debug.calmWx(true); G._debug.forceWeather("clear"); return true;');
 
   // ================= 驗收 7：兇名、被通緝的人買得到；價錢照表 =================
-  const a7 = await ev(page, `clean(); roomy(); let d0 = 0; for (let d = 2; d < 400 && !d0; d++) if (PD.rolled('chakou', d) && PD.rolled('qingwu', d + 1) === PD.rolled('qingwu', d + 1)) d0 = d;
+  const a7 = await ev(page, `window.SHL._debug.season(false); /* DEV-SEASON：本條驗的是不分季的價，季節市價關掉（SPEC-SEASON 第 9 節的測試開關） */ clean(); roomy(); let d0 = 0; for (let d = 2; d < 400 && !d0; d++) if (PD.rolled('chakou', d) && PD.rolled('qingwu', d + 1) === PD.rolled('qingwu', d + 1)) d0 = d;
     at('chakou', d0, 10); S.silver = 300; const kr = S.karma, k0 = kr.k, t0 = kr.tier; const out = { d0, here: PD.here() };
     const row = (k) => PD.rows().find((r) => r.k === k);
     kr.k = 0; kr.tier = 'normal'; out.normal = { wood: row('wood').price, bread: row('bread').price, tinder: row('tinder').price };

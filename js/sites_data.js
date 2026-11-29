@@ -20,8 +20,8 @@
     'YK-06': { look: 'ore', wood: '少', points: [['ore', 'ore_xs', 1], ['ore', 'ore_fe', 1]] }, // 勢力欄「爭：窯幫／千機閣」只顯示
     'YK-11': { look: 'ore', wood: '少', shelter: '坑道', points: [['ore', 'ore_fe', 2]] },
     'YK-12': { look: 'ore', wood: '少', shelter: '坑道', points: [['ore', 'ore_fe', 1], ['ore', 'ore_cu', 1]] },
-    'FZ-03': { look: 'herb', risk: '高', wood: '少', points: [['herb', 'vine_du', 1]] }, // 第 8 節第 2 項驗算後由 2 調成 1（腐骨沼一帶連採的一日行程每小時不超過 +20%）
-    'FZ-04': { look: 'water', risk: '高', wood: '少', water: true, points: [['herb', 'leech_gland', 1], ['track', 'leech', 1]] },
+    'FZ-03': { look: 'herb', risk: '高', wood: '少', points: [['herb', 'vine_du', 1, 0, { s: [0, 1, 0, -1] }]] }, // 第 8 節第 2 項驗算後由 2 調成 1（腐骨沼一帶連採的一日行程每小時不超過 +20%）
+    'FZ-04': { look: 'water', risk: '高', wood: '少', water: true, points: [['herb', 'leech_gland', 1, 0, { s: [0, 0, 0, -1] }], ['track', 'leech', 1]] },
     'GD-41': { look: 'stone', wood: '少', points: [['ore', 'ore_fe', 1]] },
     'SJ-10': { look: 'bone', risk: '極高', wood: '少', points: [['ore', 'bone_relic', 1, 15]] }, // 規格是每日 1；第 8 節第 2 項驗算後改成每 15 日補一次（神骨碎片一件 34–48 兩，是收入超標的主因）
     'SJ-05': { look: 'trail', points: [['track', 'wolf', 1]] }, // 獸潮期間蹤跡上限 +1：沿用 nodeState 的「獸潮獸跡多」

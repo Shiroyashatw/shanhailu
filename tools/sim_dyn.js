@@ -5,6 +5,7 @@
  *   模式：none（不介入，預設）、raid（見營就清：營滿 2 日即清光）、b60（匪勢 60 起手、不介入）、tide（每次獸潮都沒守住）、
  *         walker（腳本玩家：每日在兩鎮與野外之間走 3 趟、一半時間在鎮上；量「每日遇到幾件新事」與發現率）
  *   例：node tools/sim_dyn.js 200 120 none raid b60 tide
+ *   DEV-SEASON-1：每個模式多印 tidesPerSeason（每種子每年各季的獸潮次數，SPEC-SEASON 第 12 節第 4 項）；模式 noseason＝季節表關掉（_debug.season(false)）的對照組
  *       node tools/sim_dyn.js 30 120 walker
  * 輸出：各模式的平均同時點數（祭壇外）、各類平均座數與次數、沒有點的日子比例、B 與兩鎮 P／O 的平均與分布、
  *       流寇營「任一連續 30 日至少生成 1 座」的種子比例、AC 門檻對照。--json 只印 JSON。
@@ -24,7 +25,7 @@ function pageSim(o) {
   const G = window.SHL, D = window.SHL_DATA, DY = window.SHL_DYN;
   const KINDS = ['camp', 'den', 'fair', 'relic', 'ruin'];
   const acc = { days: 0, live: 0, zero: 0, kind: {}, spawn: {}, B: [], P: { huiyao: [], duyin: [] }, O: { huiyao: [], duyin: [] }, Bmax: 0, campGap: [], lock30: 0, seedsOkLock: 0,
-    b50back: 0, ruinMax: 0, pLow30: 0, pulseViol: 0, capViol: 0, hideout: 0, tides: 0, hurts: 0, typeViol: 0, cdViol: 0, life: {}, offP: [], offB: [], dPmax: 0, newPerDay: [], found: 0, foundDays: [], neverFound: 0, spawnedSeen: 0 };
+    b50back: 0, ruinMax: 0, pLow30: 0, pulseViol: 0, capViol: 0, hideout: 0, tides: 0, tideS: [0, 0, 0, 0], hurts: 0, typeViol: 0, cdViol: 0, life: {}, offP: [], offB: [], dPmax: 0, newPerDay: [], found: 0, foundDays: [], neverFound: 0, spawnedSeen: 0 };
   KINDS.forEach((k) => { acc.kind[k] = 0; acc.spawn[k] = 0; acc.life[k] = []; });
   let events = [];
   G.onEvent((id, data) => events.push([id, data]));
@@ -33,6 +34,7 @@ function pageSim(o) {
     const S = G.state, W = S.world;
     G._debug.setNoise(true);
     G._debug.dyn(o.mode !== 'off'); // off＝對照組：同樣的種子、沒有動態地點
+    G._debug.season(o.mode !== 'noseason'); // DEV-SEASON：noseason＝季節表只留既有三條規則的對照組
     if (o.mode === 'b60') W.region.B = 60;
     S.hp = 9999; S.loc = 'huiyao'; S.scene = 'town';
     events = [];
@@ -85,7 +87,7 @@ function pageSim(o) {
       const off = DY.info().off; acc.offP.push(off.P.huiyao); acc.offB.push(off.B);
       if (live.some((s) => s.kind === 'camp' && s.state === 'active')) campNone = 0; else { campNone++; campNoneMax = Math.max(campNoneMax, campNone); }
       if (W.towns.huiyao.P <= 16) { lowRun++; if (lowRun >= 30) lowHit = true; } else lowRun = 0;
-      if (W.tide && W.tide.start === d) acc.tides++;
+      if (W.tide && W.tide.start === d) { acc.tides++; acc.tideS[Math.floor((d - 1) / 30) % 4]++; }
       if ((W.hurt.huiyao || 0) === d || (W.hurt.duyin || 0) === d) acc.hurts++;
     }
     // 流寇營不鎖死：任一連續 30 日至少生成 1 座（AC-DYN-25／30）
@@ -102,7 +104,7 @@ function pageSim(o) {
   const out = { mode: o.mode, seeds: o.seeds, days: o.days, liveMean: +(acc.live / acc.days).toFixed(2), zeroShare: +(acc.zero / acc.days).toFixed(3), kindMean: {}, spawnPer120: {}, lifeMean: {},
     B: dist(acc.B), P: { huiyao: dist(acc.P.huiyao), duyin: dist(acc.P.duyin) }, O: { huiyao: dist(acc.O.huiyao), duyin: dist(acc.O.duyin) }, Bmax: acc.Bmax,
     campNoLock30: +(acc.seedsOkLock / o.seeds).toFixed(3), campAlive30: +((acc.seedsCampAlive30 || 0) / o.seeds).toFixed(3), b60back50: +(acc.b50back / o.seeds).toFixed(3), ruinMax: acc.ruinMax, pLow30seeds: acc.pLow30,
-    capViol: acc.capViol, evViol: acc.evViol || 0, evOpenMean: +((acc.evOpen || 0) / acc.days).toFixed(2), evOpenMax: acc.evMax || 0, typeViol: acc.typeViol, cdViol: acc.cdViol, hideoutLair: acc.hideout, tidesPerSeed: +(acc.tides / o.seeds).toFixed(2), hurtsPerSeed: +(acc.hurts / o.seeds).toFixed(2),
+    capViol: acc.capViol, evViol: acc.evViol || 0, evOpenMean: +((acc.evOpen || 0) / acc.days).toFixed(2), evOpenMax: acc.evMax || 0, typeViol: acc.typeViol, cdViol: acc.cdViol, hideoutLair: acc.hideout, tidesPerSeed: +(acc.tides / o.seeds).toFixed(2), tidesPerSeason: acc.tideS.map((n) => +(n / o.seeds / (o.days / 120)).toFixed(2)), hurtsPerSeed: +(acc.hurts / o.seeds).toFixed(2),
     offPhuiyao: dist(acc.offP), offB: dist(acc.offB), dPmax: +acc.dPmax.toFixed(2) };
   KINDS.forEach((k) => { out.kindMean[k] = +(acc.kind[k] / acc.days).toFixed(3); out.spawnPer120[k] = +((acc.spawn[k] || 0) / o.seeds * (120 / o.days)).toFixed(2); out.lifeMean[k] = +mean(acc.life[k]).toFixed(2); });
   return out;

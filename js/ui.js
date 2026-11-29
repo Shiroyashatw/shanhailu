@@ -764,6 +764,7 @@
       const price = G.buyPrice(row); const lock = G.rowLocked(row);
       let ar = '';
       if (it.k !== 'eq' && D.PRICES.huiyao[it.k]) ar = price < G.avgPrice(it.k) * 0.8 ? '<span class="ar">↓</span>' : '';
+      const sz = window.SHL_SEASON ? window.SHL_SEASON.tag(it, S.loc, S.t) : ''; if (sz) ar = '<span class="ar sz' + (/貴$/.test(sz) ? ' up' : '') + '" data-testid="shop-sz-' + i + '">' + sz + '</span>'; // DEV-SEASON 7.5：價格旁的「冬貴」「秋便宜」
       h += '<div class="cell click' + rcls(it) + sel + (lock ? ' rlock' : '') + '" data-a="shop" data-v="' + i + '" data-shop="' + i + '"' + (lock ? '' : ' data-drag="shop:' + i + '"') + ' data-testid="shop-' + i + '" style="' + pos(x, y, 48, 48) + '">' + itIco(it) + ar + '<span class="pr">' + price + '</span>' + (lock ? '<span class="tl">鎖</span>' : '') + '</div>';
     }
     h += '</div>';
