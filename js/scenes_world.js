@@ -73,6 +73,7 @@ function gully(X, Y, nx, ny, cell, sd) {
 
 /* ---------- Z0 欄位（閒置時分小步預算；畫圖時把剩下的算完） ---------- */
 var CL = { water: 0, void: 1, plain: 2, forest: 3, swamp: 4, desert: 5, rock: 6, snow_ice: 7, lava: 8, ash_waste: 9 };
+var OPEN_REGION = WO.OPEN_REGION || 4;   // DEV-MAP2：可前往的大區（灰窯原）在大區格圖裡的編號
 var F = null;
 function boxBlur(src, r) {
   var tmp = new Float32Array(GW * GH), out = new Float32Array(GW * GH), x, y, k, s, n;
@@ -152,6 +153,9 @@ function fieldSteps() {
   [['zs', 'regions', 1], ['kl', 'regions', 2], ['zz', 'regions', 3], ['hy', 'regions', 4], ['bs', 'regions', 5], ['ds', 'regions', 6], ['ns', 'regions', 7],
     ['gd', 'huiyao', 1], ['yj', 'huiyao', 2], ['yk', 'huiyao', 3], ['fz', 'huiyao', 4], ['sj', 'huiyao', 5]].forEach(function (a) { steps.push(function () { (o.flav = o.flav || {})[a[0]] = soft(WO.grid(a[1]), a[2]); }); });
   steps.push(function () { o.reg = WO.grid('regions'); o.hz = WO.grid('huiyao'); });
+  steps.push(function () { bridgeList(); });   // DEV-MAP2：橋的位置（路與河的交點）也先算好，畫瓦片時不用一次算
+  // DEV-MAP2：可前往的範圍（灰窯原）平滑遮罩——瓦片上「開放區亮、未開放區暗」的交界
+  steps.push(function () { var m = new Float32Array(N), rg = WO.grid('regions'); for (var q = 0; q < N; q++) m[q] = rg[q] === OPEN_REGION ? 1 : 0; o.openB = boxBlur(boxBlur(m, 2), 1); });
   return { o: o, steps: steps, k: 0 };
 }
 function fieldStep() {
@@ -407,25 +411,70 @@ function pixPath(pts) {
   return o2;
 }
 
-/* ================= 繪製一頁 ================= */
+/* ================= 繪製（DEV-MAP2：改成可以分小步跑的「工作」；舊的整頁與新的瓦片都走這裡） ================= */
 var CLS = null, EL = null, LIT = null, LVB = null, SNC = null, WET = null;
-function render(pid, season) {
-  var t0 = now(), Fd = fields(), Pg = WO.PAGES[pid], f = WO.frame(pid), s = f.s, lv = Pg.lv;
-  f0x = f.x0;
-  var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  var ctx = cv.getContext('2d'), img = ctx.createImageData(W, H); D = img.data;
-  for (var q = 3; q < D.length; q += 4) D[q] = 255;
-  var N = W * H; MATB = new Uint8Array(N); CLS = new Uint8Array(N); EL = new Float32Array(N); LIT = new Float32Array(N); LVB = new Float32Array(N); SNC = new Float32Array(N); WET = new Uint8Array(N);
-  var FLV = new Uint8Array(N), AUX = new Float32Array(N), MTN = new Float32Array(N), u, v, i, X, Y;
-  var oct = 2 + max(0, Math.ceil(Math.log(s) / Math.LN2));
-  var warpA = s === 1 ? 0 : 0.55 + 0.25 / s, BL = Fd.blur, Fl = Fd.flav;
-  var IDN = s >= 4 ? IDENT.map(function (a) { var p = WO.POINTS[a[0]]; return p ? [p.x, p.y, a[1], a[2]] : null; }).filter(function (a) { return a && (a[0] - f.x0) * s > -40 && (a[1] - f.y0) * s > -40 && (a[0] - f.x0) * s < W + 40 && (a[1] - f.y0) * s < H + 40; }) : [];
-  /* 1. 每格：世界座標 → 類別、高程 */
-  for (v = 0; v < H; v++) for (u = 0; u < W; u++) {
+// 緩衝左上角在「這個倍率下整張世界」裡的像素位置。網點、筆觸、雜點一律用 (u+OX, v+OY) 算，相鄰瓦片的接縫才對得上
+var OX = 0, OY = 0;
+// 把一個工作的緩衝接到模組變數上（畫圖的輔助函式都讀這些）。同一時間只跑一個工作的一步，所以不會互相干擾
+function bindJob(J) { W = J.W; H = J.H; D = J.D; MATB = J.MATB; CLS = J.CLS; EL = J.EL; LIT = J.LIT; LVB = J.LVB; SNC = J.SNC; WET = J.WET; OX = J.OX; OY = J.OY; f0x = J.f.x0; MAT = 0; }
+function unbindJob() { D = null; MATB = null; CLS = null; EL = null; LIT = null; LVB = null; SNC = null; WET = null; W = 398; H = 280; OX = 0; OY = 0; }
+// f＝{x0, y0, s}（世界原生座標的左上角與倍率）；bw×bh＝緩衝大小。
+// opt.tile＝瓦片模式：不畫框、羅盤、圖示、地盤虛線（都改由介面層處理）；道路只畫極淡的一層；尚未開放的地方壓暗、降飽和
+function makeJob(f, lv, season, bwid, bhei, opt) {
+  var s = f.s, N = bwid * bhei, J = { f: f, s: s, lv: lv, se: season | 0, W: bwid, H: bhei, opt: opt || {}, k: 0, ms: 0, done: false };
+  J.OX = rd(f.x0 * s); J.OY = rd(f.y0 * s);
+  J.D = new Uint8ClampedArray(N * 4); for (var q = 3; q < J.D.length; q += 4) J.D[q] = 255;
+  J.MATB = new Uint8Array(N); J.CLS = new Uint8Array(N); J.EL = new Float32Array(N); J.LIT = new Float32Array(N); J.LVB = new Float32Array(N); J.SNC = new Float32Array(N); J.WET = new Uint8Array(N);
+  J.FLV = new Uint8Array(N); J.AUX = new Float32Array(N); J.MTN = new Float32Array(N);
+  var st = [], rows = max(1, fl(1300 / bwid)), r;   // 逐格的步驟一步約 1300 格（約 3–10ms）
+  var chunk = function (fn) { for (r = 0; r < bhei; r += rows) (function (a, b) { st.push(function () { fn(a, b); }); })(r, min(bhei, r + rows)); };
+  st.push(function () { return fieldStep(); });   // Z0 欄位還沒算完就一步算一塊（回傳 true＝這步再來一次）
+  st.push(function () { prepJob(J); });
+  chunk(function (a, b) { pass1(J, a, b); });
+  chunk(function (a, b) { pass2(J, a, b); });
+  chunk(function (a, b) { pass3(J, a, b); });
+  st.push(function () { coast(s); });
+  st.push(function () { if (!DBG.details) details(null, f, s, lv, J.FLV); });
+  st.push(function () { rifts(f, s); });
+  if (!DBG.mist) chunk(function (a, b) { mist(f, s, a, b); });
+  st.push(function () { applySeason(J.se); MAT = M_FIXED; if (!DBG.rivers) rivers(f, s, lv, J.se); });
+  if (J.opt.tile) {
+    st.push(function () { MAT = M_FIXED; if (s >= 3 && !DBG.roads) roadsFaint(f, s); if (lv >= 1 && !DBG.rivers) bridges(f, s); });
+    if (!DBG.open) chunk(function (a, b) { dimClosed(f, s, a, b); });
+  } else {
+    st.push(function () { MAT = M_FIXED; if (lv >= 1 && !DBG.roads) roads(f, s, lv); if (lv >= 1 && !DBG.rivers) bridges(f, s); if (!DBG.territory) territory(f, s, lv); });
+    st.push(function () { if (lv === 0) z0Marks(); else icons(J.pid, lv); frameDeco(lv); });
+  }
+  J.steps = st;
+  return J;
+}
+// 跑一步；回傳 true＝整個工作畫完了
+function stepJob(J) {
+  if (J.done) return true;
+  var t0 = now(), again = false;
+  bindJob(J);
+  try { again = J.steps[J.k]() === true; } finally { unbindJob(); J.ms += now() - t0; }
+  if (!again) J.k++;
+  if (J.k >= J.steps.length) { J.done = true; J.FLV = J.AUX = J.MTN = J.MATB = J.CLS = J.EL = J.LIT = J.LVB = J.SNC = J.WET = null; }
+  return J.done;
+}
+function prepJob(J) {
+  var f = J.f, s = J.s;
+  J.oct = 2 + max(0, Math.ceil(Math.log(s) / Math.LN2));
+  J.warpA = s === 1 ? 0 : 0.55 + 0.25 / s;
+  J.IDN = s >= 4 ? IDENT.map(function (a) { var p = WO.POINTS[a[0]]; return p ? [p.x, p.y, a[1], a[2]] : null; }).filter(function (a) { return a && (a[0] - f.x0) * s > -40 && (a[1] - f.y0) * s > -40 && (a[0] - f.x0) * s < W + 40 && (a[1] - f.y0) * s < H + 40; }) : [];
+}
+/* 1. 每格：世界座標 → 類別、高程 */
+function pass1(J, v0, v1) {
+  var Fd = F, f = J.f, s = J.s, FLV = J.FLV, AUX = J.AUX, MTN = J.MTN, IDN = J.IDN, oct = J.oct, warpA = J.warpA, BL = Fd.blur, Fl = Fd.flav, u, v, i, X, Y;
+  for (v = v0; v < v1; v++) for (u = 0; u < W; u++) {
     i = v * W + u; X = f.x0 + (u + 0.5) / s; Y = f.y0 + (v + 0.5) / s;
     var c, wx = X, wy = Y;
-    if (s === 1) { c = Fd.cls[i]; bw(X, Y); AUX[i] = smp(Fd.landB); FLV[i] = flavor(X, Y, c, s); }
-    else {
+    if (s === 1) {
+      var gx0 = fl(X), gy0 = fl(Y);
+      c = (gx0 < 0 || gy0 < 0 || gx0 >= GW || gy0 >= GH) ? CL.void : Fd.cls[gy0 * GW + gx0];
+      bw(X, Y); AUX[i] = smp(Fd.landB); FLV[i] = flavor(X, Y, c, s);
+    } else {
       var wo = min(oct, 4); wx = X + (fbm(X, Y, 5, wo, 11) - 0.5) * warpA * 2; wy = Y + (fbm(X + 91, Y - 37, 5, wo, 13) - 0.5) * warpA * 2;
       bw(wx, wy);
       var lnd = smp(Fd.landB) + (fbm(X, Y, 2.2, oct, 17) - 0.5) * 0.22;
@@ -445,8 +494,8 @@ function render(pid, season) {
           if (zf > 0.35 && zn + zf * 0.3 > 0.62) c = CL.swamp;
           else if (zy > 0.35 && zn + zy * 0.3 > 0.58) c = CL.forest;
         }
-        // 區域風味每 2×2 格算一次（省時；邊界仍是 2px 精度）
-        FLV[i] = (u & 1) ? FLV[i - 1] : (v & 1) ? FLV[i - W] : flavor(X, Y, c, s);
+        // 區域風味每 2×2 格算一次（省時；邊界仍是 2px 精度）。用世界像素的奇偶，瓦片之間才一致
+        FLV[i] = ((u + OX) & 1) && u > 0 ? FLV[i - 1] : ((v + OY) & 1) && v > 0 ? FLV[i - W] : flavor(X, Y, c, s);
         // 地點本身的地貌（地點附近要看得出「這裡是什麼」）：藥林有林、沼有沼、礦有赤石、獸徑有骨
         if (c !== CL.rock && c !== CL.snow_ice && c !== CL.lava) for (var q2 = 0; q2 < IDN.length; q2++) {
           var id0 = IDN[q2], ddx = X - id0[0], ddy = Y - id0[1], dd2 = ddx * ddx + ddy * ddy; if (dd2 > id0[3] * id0[3] * 1.6) continue;
@@ -486,41 +535,32 @@ function render(pid, season) {
     if (c === CL.desert && s > 1) { var dph = (X * 0.9 + Y * 0.35) / (2 + 10 / s) + fbm(X, Y, 5, 2, 71) * 2.2 + fbm(X, Y, 1.6, 2, 73) * 0.5, dfr = dph - fl(dph); e += (dfr < 0.75 ? dfr / 0.75 : (1 - dfr) / 0.25) * (0.7 + 3 / s) * (0.55 + 0.6 * fbm(X, Y, 3, 2, 75)); }   // 沙丘：迎風緩坡、背風陡坡（打光後自然成弧；DEV-10c 拉長間距、高低不一）
     EL[i] = e; MTN[i] = m;
   }
-  /* 2. 打光與上色 */
-  var LN = 1 / sqrt(1 + 1 + 1.3 * 1.3), FLAT = 1.3 * LN;
-  for (v = 0; v < H; v++) for (u = 0; u < W; u++) {
-    i = v * W + u; var c2 = CLS[i];
-    var el = EL[i];
+}
+/* 2. 打光（法向・左上受光）：要等整張高程都有了才能算，所以排在第 1 步全部做完之後 */
+function pass2(J, v0, v1) {
+  var s = J.s, LN = 1 / sqrt(1 + 1 + 1.3 * 1.3), FLAT = 1.3 * LN;
+  for (var v = v0; v < v1; v++) for (var u = 0; u < W; u++) {
+    var i = v * W + u, el = EL[i];
     var gx2 = ((u < W - 1 ? EL[i + 1] : el) - (u > 0 ? EL[i - 1] : el)) * s * 0.5, gy2 = ((v < H - 1 ? EL[i + W] : el) - (v > 0 ? EL[i - W] : el)) * s * 0.5;
     LIT[i] = (gx2 + gy2 + 1.3) * LN / sqrt(1 + gx2 * gx2 + gy2 * gy2) - FLAT;
   }
-  for (v = 0; v < H; v++) for (u = 0; u < W; u++) {
-    i = v * W + u; X = f.x0 + (u + 0.5) / s; Y = f.y0 + (v + 0.5) / s;
-    MAT = CLS[i]; PI_(i, groundColor(i, u, v, X, Y, s, CLS[i], FLV[i], LIT[i], EL[i], MTN[i], AUX[i], Fd));
+}
+/* 3. 上色 */
+function pass3(J, v0, v1) {
+  var f = J.f, s = J.s, FLV = J.FLV, AUX = J.AUX, MTN = J.MTN;
+  for (var v = v0; v < v1; v++) for (var u = 0; u < W; u++) {
+    var i = v * W + u, X = f.x0 + (u + 0.5) / s, Y = f.y0 + (v + 0.5) / s;
+    MAT = CLS[i]; PI_(i, groundColor(i, u + OX, v + OY, X, Y, s, CLS[i], FLV[i], LIT[i], EL[i], MTN[i], AUX[i], F));
   }
-  /* 3. 海岸：陸地朝光的岸緣亮、背光的岸緣暗；水面貼岸一圈淺色浪花 */
-  coast(s);
-  /* 4. 地貌細節（倍率越高越多） */
-  if (!DBG.details) details(pid, f, s, lv, FLV);
-  /* 5. 裂口光、霧與雲 */
-  rifts(f, s);
-  if (!DBG.mist) mist(f, s);
-  /* 6. 季節換色（只動地形與地表細節；河、路、地盤、圖示不換） */
-  applySeason(season | 0);
-  /* 7. 河、橋 */
-  MAT = M_FIXED;
-  if (!DBG.rivers) rivers(f, s, lv, season | 0);
-  /* 8. 道路 */
-  if (lv >= 1 && !DBG.roads) roads(f, s, lv);
-  if (lv >= 1 && !DBG.rivers) bridges(f, s);
-  /* 9. 地盤虛線 */
-  if (!DBG.territory) territory(f, s, lv);
-  /* 10. 圖示與記號 */
-  if (lv === 0) z0Marks(); else icons(pid, lv);
-  /* 11. 框與羅盤 */
-  frameDeco(lv);
-  ctx.putImageData(img, 0, 0); D = null; MATB = null; CLS = null; EL = null; LIT = null; LVB = null; SNC = null; WET = null;
-  return { url: cv.toDataURL('image/png'), ms: now() - t0 };
+}
+// 舊的整頁繪製（398×280；大陸、區域、地方頁）。DEV-MAP2 之後介面不再用，保留給除錯與舊的場景登錄表
+function render(pid, season) {
+  var Pg = WO.PAGES[pid], f0 = WO.frame(pid), J = makeJob({ x0: f0.x0, y0: f0.y0, s: f0.s }, Pg.lv, season, 398, 280, {});
+  J.pid = pid;
+  while (!stepJob(J)) { /* 一次畫完 */ }
+  var cv = document.createElement('canvas'); cv.width = 398; cv.height = 280;
+  cv.getContext('2d').putImageData(new ImageData(J.D, 398, 280), 0, 0);
+  return { url: cv.toDataURL('image/png'), ms: J.ms };
 }
 // 地點的地貌：[點, 地貌, 半徑（Z0 px）]
 var IDENT = [['YJ-10', 'forest', 3.4], ['YJ-01', 'forest', 1.6], ['YJ-08', 'forest', 1.4], ['FZ-01', 'swamp', 3.2], ['FZ-09', 'swamp', 1.6], ['YK-04', 'red', 2.6], ['YK-01', 'red', 2], ['SJ-01', 'bone', 2.4], ['SJ-08', 'bone', 1.6]];
@@ -563,7 +603,7 @@ function groundColor(i, u, v, X, Y, s, c, fv, lit, el, mtn, aux, Fd) {
     idx += tone * 0.4;
     var col = rp[qz(idx, u, v, rp.length)];
     // 少量波紋：中等深度帶、稀疏的短橫筆
-    if (s > 1 && dsea > 2 && dsea < 11) { var wv = hh(fl(u / 6), fl(v / 3), 49 + fl(f0x * s)); if (wv > 0.93 && ((u % 6) > 1 && (u % 6) < 5) && (v % 3) === 0) col = rp[min(rp.length - 1, qz(idx, u, v, rp.length) + 2)]; }
+    if (s > 1 && dsea > 2 && dsea < 11) { var wv = hh(fl(u / 6), fl(v / 3), 49); if (wv > 0.93 && ((u % 6) > 1 && (u % 6) < 5) && (v % 3) === 0) col = rp[min(rp.length - 1, qz(idx, u, v, rp.length) + 2)]; }
     return col;
   }
   if (c === CL.void) {
@@ -722,12 +762,12 @@ var PAL_PINE = R_(['#0a120d', '#1a3326', '#2f5544']), PAL_SWAMPT = R_(['#0e160e'
 var PAL_AUT = R_(['#1f1610', '#4a2416', '#7a4026', '#93803f']);
 function details(pid, f, s, lv, FLV) {
   var u, v, i, X, Y;
-  var ox = fl(f.x0 * s), oy = fl(f.y0 * s);
+  var ox = OX, oy = OY;
   f0x = f.x0;
   if (lv === 0) {
     // 大陸：林是暗綠斑塊上的亮點（2×2 樹團）；不放其他細節，保持乾淨
     MAT = CL.forest;
-    for (v = 1; v < H - 1; v += 2) for (u = (v >> 1) & 1; u < W - 1; u += 2) { i = v * W + u; if (CLS[i] === CL.forest && hh(u, v, 87) > 0.5) { P(u, v, '#2a4a3c'); P(u + 1, v + 1, '#0a120d'); } }
+    for (v = 1; v < H - 1; v += 2) for (u = (v >> 1) & 1; u < W - 1; u += 2) { i = v * W + u; if (CLS[i] === CL.forest && hh(u + OX, v + OY, 87) > 0.5) { P(u, v, '#2a4a3c'); P(u + 1, v + 1, '#0a120d'); } }
     return;
   }
   /* 林：網格抖動放樹；密度＝林地平滑遮罩（林緣稀、林心密）× 林間空地雜訊；樹種依區域 */
@@ -777,7 +817,7 @@ function details(pid, f, s, lv, FLV) {
 }
 // 一個點位附近：田畦、屋舍、煙（地方頁）；窯口、礦渣、墳丘、骨堆、水窪、蘆葦
 function features(f, s, FLV) {
-  var ox = fl(f.x0 * s), oy = fl(f.y0 * s), u, v, i, X, Y;
+  var ox = OX, oy = OY, u, v, i, X, Y;
   var land = function (k) { return k === CL.plain || k === CL.ash_waste || k === CL.forest || k === CL.swamp; };
   /* 聚落周圍：田畦（依點位類型決定大小）、屋舍群、炊煙 */
   WO.PLIST.forEach(function (p) {
@@ -858,7 +898,7 @@ function features(f, s, FLV) {
       var X0 = f.x0 + (u + 0.5) / s, Y0 = f.y0 + (v + 0.5) / s, w = (fbm(X0, Y0, 1.2, 2, 331) - 0.5) * 0.5;
       var d = ((u - cu) / rx) * ((u - cu) / rx) + ((v - cv) / ry) * ((v - cv) / ry) + w; if (d > 1) continue;
       var cr = cracks(X0, Y0, 0.6, 333);
-      P(u, v, d > 0.85 ? '#aea48f' : cr < 0.06 ? '#d8cfbd' : (u + v) % 7 === 0 ? '#8a979e' : '#66747e');
+      P(u, v, d > 0.85 ? '#aea48f' : cr < 0.06 ? '#d8cfbd' : (u + OX + v + OY) % 7 === 0 ? '#8a979e' : '#66747e');
     }
   });
 }
@@ -866,7 +906,7 @@ function features(f, s, FLV) {
 function mulPx(i, k) { var di = i * 4; D[di] = min(255, rd(D[di] * k)); D[di + 1] = min(255, rd(D[di + 1] * k)); D[di + 2] = min(255, rd(D[di + 2] * k)); }
 function groundDetails(f, s, FLV) {
   var N = W * H, G = new Float32Array(N), LN = new Uint8Array(N), u, v, i, X, Y, k;
-  var ox = fl(f.x0 * s), oy = fl(f.y0 * s);
+  var ox = OX, oy = OY;
   var dry = function (k) { return k === CL.plain || k === CL.ash_waste || k === CL.desert; };
   /* 乾河溝：雜訊的零值等高線（1px 彎曲細線），只留一段一段；溝底暗、下緣再暗一格 */
   if (s >= 4) for (v = 0; v < H; v++) for (u = 0; u < W; u++) {
@@ -960,12 +1000,13 @@ function rifts(f, s) {
         if (c < t) { P(u, v, '#6e2018'); continue; }
       }
       // DEV-10c：紅光改成三圈平塗混色（邊緣用細雜訊咬碎），不再用 Bayer 網點
-      var gb = g + (vn(u / 2.2, v / 2.2, 343) - 0.5) * 0.12;
+      var gb = g + (vn((u + OX) / 2.2, (v + OY) / 2.2, 343) - 0.5) * 0.12;
       if (gb > 0.5) tint(v * W + u, '#b5382c', 0.5); else if (gb > 0.26) tint(v * W + u, '#8c2c22', 0.36); else if (gb > 0.1) tint(v * W + u, '#5e1f19', 0.26);
     }
   });
 }
-function mist(f, s) {
+function mist(f, s, v0, v1) {
+  if (v0 === undefined) { v0 = 0; v1 = H; }
   // 雲、紅霧、瘴氣、青霧：不用透明，改用 4×4 Bayer 網點「蓋一層紗」——密度越高網點越密，外緣只剩稀疏網點，自然化開。
   // 瘴氣、紅霧、青霧最多蓋 50%（永遠透得到地面）；北山的雲雲芯才實心，雲芯上緣受光、下緣背光。
   var Fl = F.flav, oc = 3 + (s > 3 ? 1 : 0);
@@ -975,7 +1016,7 @@ function mist(f, s) {
     { T: 0.655, cov: 0.5, c1: '#76864a', c3: '#98a862', solid: false, per: 5 },    // 2 瘴氣
     { T: 0.67, cov: 0.4, c1: '#7c8a80', c3: '#a6b4a8', solid: false, per: 4 },     // 3 青霧（淡）
   ];
-  for (var v = 0; v < H; v++) for (var u = 0; u < W; u++) {
+  for (var v = v0; v < v1; v++) for (var u = 0; u < W; u++) {
     var X = f.x0 + (u + 0.5) / s, Y = f.y0 + (v + 0.5) / s; bw(X, Y);
     var wk = smp(Fl.kl), wb = smp(Fl.bs), wz = smp(Fl.zz) * (s >= 2 ? 1 : 0), wy = smp(Fl.yj) * (s >= 5 ? 1 : 0);
     if (wk < 0.3 && wb < 0.3 && wz < 0.3 && wy < 0.3) continue;
@@ -983,7 +1024,7 @@ function mist(f, s) {
     // DEV-10c：不再用 Bayer 網點（會看出棋盤格）。霧改成「兩層平塗的紗」：橫向拉長的雜訊＝成條的霧帶，
     // 邊緣再用螢幕尺度的細雜訊咬碎；薄紗＝地面色往霧色混 K.cov×45%，濃紗＝混 K.cov×80%，濃紗上緣受光亮一線。
     var m = fbm(X * 0.6 + 40, Y * 1.8, K.per, oc, 121 + kind) - (kind === 1 ? 0.01 : 0);
-    var brk = (vn(u / 2.3, v / 1.2, 401 + kind) - 0.5) * 0.06 + (vn(u / 6, v / 2.5, 403 + kind) - 0.5) * 0.05;
+    var brk = (vn((u + OX) / 2.3, (v + OY) / 1.2, 401 + kind) - 0.5) * 0.06 + (vn((u + OX) / 6, (v + OY) / 2.5, 403 + kind) - 0.5) * 0.05;
     var a = (m + brk - (K.T - 0.05)) / 0.12; if (a <= 0.22) continue; if (a > 1) a = 1;
     a *= smoothstep(0.3, 0.6, kind === 0 ? wk : kind === 1 ? wb : kind === 2 ? wz : wy); if (a <= 0.22) continue;   // 霧區邊緣淡出，不切成直邊
     if (kind !== 1) { var sb = vn(X * 0.22 * s / 4 + 9, Y * 1.5 * s / 4, 131 + kind) + brk; a *= smoothstep(0.42, 0.62, sb); if (a <= 0.22) continue; }   // 成條的霧帶（細長、有斷口）
@@ -994,7 +1035,7 @@ function mist(f, s) {
       continue;
     }
     var dense = a > 0.62, top = false;
-    if (dense && v > 0) { var Ya = f.y0 + (v - 0.5) / s; var ma = fbm(X * 0.6 + 40, Ya * 1.8, K.per, oc, 121 + kind) + (vn(u / 2.3, (v - 1) / 1.2, 401 + kind) - 0.5) * 0.06 + (vn(u / 6, (v - 1) / 2.5, 403 + kind) - 0.5) * 0.05; top = (ma - (K.T - 0.05)) / 0.12 <= 0.62; }
+    if (dense && v > 0) { var Ya = f.y0 + (v - 0.5) / s; var ma = fbm(X * 0.6 + 40, Ya * 1.8, K.per, oc, 121 + kind) + (vn((u + OX) / 2.3, (v + OY - 1) / 1.2, 401 + kind) - 0.5) * 0.06 + (vn((u + OX) / 6, (v + OY - 1) / 2.5, 403 + kind) - 0.5) * 0.05; top = (ma - (K.T - 0.05)) / 0.12 <= 0.62; }
     tint(v * W + u, top ? K.c3 : K.c1, K.cov * (dense ? 0.8 : 0.45));
   }
 }
@@ -1027,6 +1068,7 @@ function rivers(f, s, lv, se) {
   var winter = se === 3;
   WD.rivers.forEach(function (rv) {
     if (rv.z === 'Z1' && lv === 0) return;
+    if (!nearBox(rv.p, f, s, 4)) return;                 // DEV-MAP2：瓦片碰不到的河不算（省時）
     var pts = chaikin(pairs(rv.p), 3), main = rv.name === '黑水';
     var w0 = lv === 0 ? 1 : main ? max(2, 0.36 * s) : s >= 5 ? max(2, 0.17 * s) : max(1, 0.17 * s);
     var smp2 = walk(pts, 0.3 / s), total = smp2.length ? smp2[smp2.length - 1][2] : 1;
@@ -1162,6 +1204,115 @@ function frameDeco(lv) {
   S(W - 21, 22, COMPASS, IP);
 }
 
+/* ================= DEV-MAP2：瓦片（一張連續縮放的地圖） =================
+ * 整個大陸分成幾個離散倍率（TIERS，原生的 1×–16×；顯示時再放大 2 倍），每個倍率切成 168×168 的瓦片，
+ * 第一次看到才畫、畫完快取（最久沒用的先丟，上限 TMAX 張）。中間的縮放由介面用 CSS 補間，停下來才換成該倍率的清晰瓦片。
+ * 畫一塊瓦片要幾十到一百多毫秒，所以拆成很多小步（stepJob），用訊息迴圈一小片一小片跑：
+ * 平常一片最多約 20ms、使用者正在拖曳或縮放時一片約 6ms，畫面不會出現長幀。 */
+var TILE = 168, APRON = 12;   // 核心 168（12 的倍數：網點與撒點的格距 2、3、4 都對齊）；四周多畫 12 格再切掉，接縫上的打光與小樹才接得起來
+var TIERS = [1, 1.5, 2, 3, 4, 6, 8, 12, 16];
+var TMAX = 180;               // 瓦片快取上限（張）；一張 168×168×4 ≈ 110KB，上限約 20MB
+var TC = new Map(), JOBS = new Map(), TQ = [], TCB = null, TBUSY = false, TPIN = {}, TPOST = false;
+var TST = { rendered: 0, evicted: 0, maxStep: 0, maxSlice: 0, ms: 0 };
+function tierLv(s) { return s === 1 ? 0 : s < 5 ? 1 : s < 10 ? 1.5 : 2; }
+function tkey(s, tx, ty, se) { return s + '/' + tx + '/' + ty + '/' + (se | 0); }
+function tilesAcross(s) { return [Math.ceil(398 * s / TILE), Math.ceil(280 * s / TILE)]; }
+function tileJob(s, tx, ty, se) {
+  var B = TILE + APRON * 2, J = makeJob({ x0: (tx * TILE - APRON) / s, y0: (ty * TILE - APRON) / s, s: s }, tierLv(s), se, B, B, { tile: true });
+  J.OX = tx * TILE - APRON; J.OY = ty * TILE - APRON; J.key = tkey(s, tx, ty, se); J.ts = [s, tx, ty, se | 0];
+  return J;
+}
+function tileFinish(J) {
+  var cv = document.createElement('canvas'); cv.width = TILE; cv.height = TILE;
+  cv.getContext('2d').putImageData(new ImageData(J.D, J.W, J.H), -APRON, -APRON, APRON, APRON, TILE, TILE);
+  cv.className = 'wtile';
+  TC.set(J.key, { cv: cv, s: J.ts[0], tx: J.ts[1], ty: J.ts[2], se: J.ts[3], t: now() });
+  TST.rendered++; TST.ms += J.ms;
+  if (TC.size > TMAX) {                                     // 丟掉最久沒用、而且現在沒在畫面上的
+    var arr = []; TC.forEach(function (o, k) { if (!TPIN[k]) arr.push([o.t, k]); });
+    arr.sort(function (a, b) { return a[0] - b[0]; });
+    for (var i = 0; i < arr.length && TC.size > TMAX; i++) { var o = TC.get(arr[i][1]); if (o.cv.parentNode) o.cv.parentNode.removeChild(o.cv); TC.delete(arr[i][1]); TST.evicted++; }
+  }
+  return cv;
+}
+function tileGet(s, tx, ty, se) { var o = TC.get(tkey(s, tx, ty, se)); if (o) o.t = now(); return o ? o.cv : null; }
+// 介面告訴這裡「現在想要哪些瓦片」（依優先序；已快取的會略過）。pin＝畫面上看得到的（不會被丟掉）
+function tileWant(list, cb, pin) {
+  TQ = list.filter(function (a) { return !TC.has(tkey(a[0], a[1], a[2], a[3])); });
+  TCB = cb || TCB; TPIN = {};
+  (pin || list).forEach(function (a) { TPIN[tkey(a[0], a[1], a[2], a[3])] = 1; });
+  // 做到一半的工作：不在新清單裡的先擱著（最多留 4 個，之後再看到可以接著畫）
+  if (JOBS.size > 4) { var keep = {}; TQ.slice(0, 8).forEach(function (a) { keep[tkey(a[0], a[1], a[2], a[3])] = 1; }); JOBS.forEach(function (J, k) { if (!keep[k] && JOBS.size > 4) JOBS.delete(k); }); }
+  kick();
+}
+function tileBusy(b) { TBUSY = !!b; }
+var MC = typeof MessageChannel !== 'undefined' ? new MessageChannel() : null;
+function kick() { if (TPOST || !TQ.length) return; TPOST = true; if (MC) MC.port2.postMessage(0); else setTimeout(slice, 0); }
+if (MC) MC.port1.onmessage = function () { slice(); };
+function slice() {
+  TPOST = false;
+  var t0 = now(), budget = TBUSY ? 6 : 16, last = 0;
+  try {
+    while (TQ.length && now() - t0 + last * 0.8 < budget) {   // 下一步大概要多久（看上一步）也算進去，一片才不會超時太多
+      var a = TQ[0], k = tkey(a[0], a[1], a[2], a[3]);
+      if (TC.has(k)) { TQ.shift(); continue; }
+      var J = JOBS.get(k); if (!J) { J = tileJob(a[0], a[1], a[2], a[3]); JOBS.set(k, J); }
+      var ts = now(), k0 = J.k, done = stepJob(J), dt = now() - ts; last = dt; if (dt > TST.maxStep) { TST.maxStep = dt; TST.maxAt = k0 + '/' + J.steps.length + '@' + J.ts[0]; }
+      if (done) { JOBS.delete(k); TQ.shift(); var cv = tileFinish(J); if (TCB) TCB(a, cv); }
+    }
+  } catch (e) { TQ.shift(); if (typeof console !== 'undefined') console.warn('地圖瓦片繪製失敗', e); }
+  var dt2 = now() - t0; if (dt2 > TST.maxSlice) TST.maxSlice = dt2;
+  kick();
+}
+// 閒置時先畫好（例如城裡時先把「打開地圖的預設視野」畫起來）；只在沒有正事時跑，一步一個閒置回呼
+var PRE = [];
+function tilePrewarm(list) { PRE = list.slice(); idle(preStep); }
+function preStep(dl) {
+  try {
+    while (PRE.length && !TQ.length && dl && dl.timeRemaining() > 9) {
+      var a = PRE[0], k = tkey(a[0], a[1], a[2], a[3]);
+      if (TC.has(k)) { PRE.shift(); continue; }
+      var J = JOBS.get(k); if (!J) { J = tileJob(a[0], a[1], a[2], a[3]); JOBS.set(k, J); }
+      if (stepJob(J)) { JOBS.delete(k); PRE.shift(); tileFinish(J); }
+    }
+  } catch (e) { PRE.shift(); }
+  if (PRE.length) idle(preStep);
+}
+
+// 一條折線（扁平座標陣列）的外框有沒有碰到這個緩衝（pad＝原生 px）
+function nearBox(flat, f, s, pad) {
+  var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (var i = 0; i < flat.length; i += 2) { if (flat[i] < x0) x0 = flat[i]; if (flat[i] > x1) x1 = flat[i]; if (flat[i + 1] < y0) y0 = flat[i + 1]; if (flat[i + 1] > y1) y1 = flat[i + 1]; }
+  return !(x1 + pad < f.x0 || y1 + pad < f.y0 || x0 - pad > f.x0 + W / s || y0 - pad > f.y0 + H / s);
+}
+// 瓦片上的道路：只畫極淡的一層點線（拉近才看得到）。能走的路由介面層另外畫
+function roadsFaint(f, s) {
+  var gap = s >= 8 ? 4 : 3, a = s >= 8 ? 0.3 : 0.22;
+  WD.roads.forEach(function (r) {
+    if (!nearBox(r.p, f, s, 2)) return;
+    var pts = chaikin(pairs(r.p), 3);
+    var pp = pixPath(walk(pts, 0.25 / s).map(function (q) { return [(q[0] - f.x0) * s, (q[1] - f.y0) * s, q[2]]; }));
+    for (var k = 0; k < pp.length; k += gap) {
+      var x = pp[k][0], y = pp[k][1]; if (x < 0 || y < 0 || x >= W || y >= H) continue;
+      var c = CLS[y * W + x]; if (c === CL.water || c === CL.void) continue;
+      tint(y * W + x, '#cfc4a8', a);
+    }
+  });
+}
+// 尚未開放的地方：降飽和、壓暗、偏一點冷灰（像隔著一層薄霧）；交界用 4×4 網點咬一條窄帶，開放區一眼分得出來
+function dimClosed(f, s, v0, v1) {
+  var OB = F.openB;
+  for (var v = v0; v < v1; v++) for (var u = 0; u < W; u++) {
+    var X = f.x0 + (u + 0.5) / s, Y = f.y0 + (v + 0.5) / s; bw(X, Y);
+    var o = smp(OB); if (o > 0.75) continue;
+    o += (fbm(X, Y, 1.6, 2, 503) - 0.5) * 0.22;
+    if (o > 0.53) continue;
+    var di = (v * W + u) * 4, r = D[di], g = D[di + 1], b = D[di + 2], l = r * 0.3 + g * 0.59 + b * 0.11;
+    if (o > 0.47 && bay(u + OX, v + OY) < (o - 0.47) / 0.06) { D[di] = r * 0.82; D[di + 1] = g * 0.82; D[di + 2] = b * 0.82; continue; }   // 交界：網點的半暗
+    D[di] = (l + (r - l) * 0.3) * 0.56; D[di + 1] = (l + (g - l) * 0.3) * 0.58; D[di + 2] = (l + (b - l) * 0.3) * 0.66 + 3;
+  }
+}
+
 /* ================= 快取與 CSS ================= */
 var CACHE = {}, STYLE = null, STATS = {};
 function cssId(pid, season) { return 'wm_' + pid.replace(/[^A-Za-z0-9]/g, '_') + '_' + (season | 0); }
@@ -1190,7 +1341,13 @@ var idle = window.requestIdleCallback || function (fn) { return setTimeout(funct
 function warm(dl) { try { while (fieldStep()) { if (!dl || dl.timeRemaining() < 12) { idle(warm); return; } } } catch (e) { /* 預算失敗不影響遊戲，畫圖時會再算 */ } }
 idle(warm);
 
-window.SHL_WORLDMAP = { ensure: ensure, layout: layout, spriteSize: spriteSize, spriteUrl: spriteUrl, KIND: KIND, stats: function () { var o = {}; for (var k in STATS) o[k] = STATS[k]; if (F) o.fields = rd(F.ms); return o; }, cached: function () { return Object.keys(CACHE); } };
+window.SHL_WORLDMAP = {
+  // DEV-MAP2 瓦片
+  TILE: TILE, TIERS: TIERS, TMAX: TMAX, tilesAcross: tilesAcross, tileGet: tileGet, tileWant: tileWant, tileBusy: tileBusy, tilePrewarm: tilePrewarm,
+  tileStats: function () { return { cached: TC.size, max: TMAX, rendered: TST.rendered, evicted: TST.evicted, maxStep: rd(TST.maxStep * 10) / 10, maxSlice: rd(TST.maxSlice * 10) / 10, maxAt: TST.maxAt, avgMs: TST.rendered ? rd(TST.ms / TST.rendered) : 0, queue: TQ.length, fields: !!F }; },
+  tileKeys: function () { return Array.from(TC.keys()); },
+  // 舊的整頁 API（介面不再用）
+  ensure: ensure, layout: layout, spriteSize: spriteSize, spriteUrl: spriteUrl, KIND: KIND, stats: function () { var o = {}; for (var k in STATS) o[k] = STATS[k]; if (F) o.fields = rd(F.ms); return o; }, cached: function () { return Object.keys(CACHE); } };
 
 /* ---------- 擴充場景登錄表 ---------- */
 var base = window.SHL_SCENES || {}, own = Object.prototype.hasOwnProperty, out = {}, key;
