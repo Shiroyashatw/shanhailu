@@ -205,8 +205,10 @@ class Player {
     const G = this.G; o = o || {};
     const wantFire = o.fire !== false;
     let lit = false;
+    // 傍晚就紮營的話，守著火等到 20:00 才睡（不然半夜 1 點醒來摸黑上路）
+    const waitH = this.hour() >= 12 && this.hour() < 20 ? Math.ceil(20 - this.hour()) : 0;
     if (wantFire) {
-      const need = () => { const per = G.burnHours(); return Math.ceil(8 / Math.max(0.25, per)) + 1; };
+      const need = () => { const per = G.burnHours(); return Math.min(Math.ceil(12 / Math.max(0.25, per)), Math.ceil((8 + waitH) / Math.max(0.25, per))) + 1; };
       for (let g = 0; g < 3 && G.countItem('wood') + G.countItem('wood_wet') < need() && !this.dead(); g++) { if (!this.freeSlotFor(G.weatherAt() && this.D.WX.PRECIP.includes(G.weatherAt()) ? 'wood_wet' : 'wood')) this.rec.packFull = (this.rec.packFull || 0) + 1; const w0 = G.countItem('wood') + G.countItem('wood_wet'); G.gatherWood(); this.settle(); if (G.countItem('wood') + G.countItem('wood_wet') === w0 && g >= 1) break; }
       if (this.dead()) return;
       const li = G.lightInfo();
@@ -216,18 +218,24 @@ class Player {
         G.lightFire(); this.settle();
         if (this.S.fire) {
           lit = true;
-          // 烤肉
           for (let g = 0; g < 3 && G.countItem('meat') > 0 && this.S.fire && !this.dead(); g++) { G.craft('r_ra'); this.settle(); }
-          const si = G.sleepInfo(); if (si.short) { G.addWood(si.short); }
           this.rec.woodUsed += w0 - (G.countItem('wood') + G.countItem('wood_wet'));
         }
       }
     }
     if (this.dead()) return;
+    // 等到 20:00（有火就守著火；每段都先把火添到撐得過這段）
+    for (let i = 0; i < 4 && this.S.scene === 'wild' && this.hour() >= 12 && this.hour() < 20 && !this.dead(); i++) {
+      if (this.S.fire) { const left = G.fireInfo().mins / 60, per = G.burnHours(); const nd = Math.ceil(Math.max(0, Math.min(12, 20 - this.hour() + 8) - left) / per); if (nd > 0) { const w0 = G.countItem('wood') + G.countItem('wood_wet'); G.addWood(nd); this.rec.woodUsed += w0 - (G.countItem('wood') + G.countItem('wood_wet')); } }
+      this.eat(40); this.waitPhase();
+      if (this.S.scene !== 'wild') { this.settle(); if (this.S.scene !== 'wild') break; }
+    }
+    if (this.dead() || this.S.scene !== 'wild') return;
+    if (this.S.fire) { const si = G.sleepInfo(); if (si.short) { const w0 = G.countItem('wood') + G.countItem('wood_wet'); G.addWood(si.short); this.rec.woodUsed += w0 - (G.countItem('wood') + G.countItem('wood_wet')); } }
     this.eat(50);
     const t0 = this.S.t;
     G.campSleep(); if (!this.dead() && this.S.t === t0 && this.S.scene === 'wild') G.campSleep();
-    if (this.S.t === t0 && !this.dead()) { this.G._debug.passTime(8, { food: 16, fat: -25 }); }
+    if (this.S.t === t0 && !this.dead()) { this.rec.fallbackSleep = (this.rec.fallbackSleep || 0) + 1; this.G._debug.passTime(8, { food: 16, fat: -25 }); }
     if (lit) this.rec.nights.campFire++; else this.rec.nights.campNoFire++;
     this.settle();
   }
@@ -312,7 +320,7 @@ class Player {
       if (this.stormDay()) { this.stayInTown(); this.townEvening(); return; }
       this.trip = (this.trip || 0) + 1;
       this.leg = LEGS[this.trip % LEGS.length].slice();
-    } else this.dayMark();
+    } else { this.dayMark(); for (let i = 0; i < 3 && this.S.scene === 'wild' && this.hour() < 5 && !this.dead(); i++) this.waitPhase(); }
     if (this.dead()) return;
     // 往外走、一路採；17:00 收工。20:00 前回得了鎮就回，不然就地露宿；隔天往回走
     if (!this.leg || !this.leg.length) this.leg = [];
@@ -386,6 +394,14 @@ class Player {
     if (this.S.scene === 'wild') this.dayMark();
     if (this.inTown()) { this.settle(); this.dawnWait(); this.dayMark(); }
     if (this.dead()) return;
+    // 兇名照前兆準備（prepTyphoon）：前兆日帶滿柴躲到赤石廢礦（礦坑口＝天然遮蔽，颶風裡唯一生得起火的野外地點），來襲結束前不離開
+    const ev0 = this.ev();
+    if (this.o.prepTyphoon && ev0 && ev0.kind === 'typhoon' && (ev0.phase === 'omen' || ev0.phase === 'strike')) {
+      if (this.inTown()) { this.buy('market', 'wood', 20 - G.countItem('wood'), 'wood'); this.buy('market', 'tinder', 5 - G.countItem('tinder'), 'tinder'); this.buy('market', 'bread', 5 - G.countItem('bread'), 'bread'); }
+      if (this.S.loc !== 'chishi') this.go('chishi');
+      if (this.S.scene === 'wild') { for (let i = 0; i < 3 && this.hour() >= 5 && this.hour() < 12 && !this.dead(); i++) this.waitPhase(); this.makeCamp({ fire: true }); }
+      return;
+    }
     if (this.inTown() && this.stormDay()) { this.eat(60); this.buy('market', 'bread', 3, 'bread'); for (let i = 0; i < 8 && this.stormDay() && !this.dead(); i++) this.waitPhase(); return; } // 颶風：躲在城裡（不能睡）
     if (this.S.loc !== 'chakou' && this.S.scene === 'wild') this.go('chakou');
     if (this.S.scene === 'wild') { this.gatherHere(['herb'], 11); if (this.go('qingwu')) this.gatherHere(['herb'], 13.5); }
