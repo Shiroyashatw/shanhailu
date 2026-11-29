@@ -20,6 +20,8 @@ window.SHL = (function () {
   let DYN = null;
   // DEV-SICK（SPEC-SICK）：生病與生吃的規則在 js/sick.js，載入時呼叫 _attachSick 掛進來；沒載入或沒生病時一切照舊
   let SICK = null;
+  // DEV-NODE（SPEC-NODE）：地點模板 js/sites.js 在 game.js 之前載入；過路費、別名、拆邊後的路線權重都經過它
+  const SITES = window.SHL_SITES || null;
 
   // ================= 亂數（可指定種子，方便自動化驗證） =================
   function rnd() {
@@ -230,7 +232,7 @@ window.SHL = (function () {
   function place() { return D.PLACES[S.loc] || null; }
   function bld() { return S.townTab ? D.BUILDINGS[S.townTab] || null : null; }
   function inBld(type) { const b = bld(); return !!(b && S.scene === 'town' && b.place === S.loc && b.type === type); }
-  function priceTable() { const P = place(); return D.PRICES[P ? P.price : 'duyin']; }
+  function priceTable() { const P = place(), N = D.NODES[S.loc]; return D.PRICES[P ? P.price : (N && N.price) || 'duyin']; } // DEV-NODE：地點的小攤用最近那個鎮的行情
   function known(id) { const N = D.NODES[id]; return !!N && (!N.hidden || !!S.known[id]); }
   function repOf(f) { return S.rep[f] || 0; }
   function repOk(f, th) { return repOf(f) >= th; }
@@ -880,6 +882,7 @@ window.SHL = (function () {
         if (p.kind === 'herb') m += se === 0 ? 1 : se === 3 ? -1 : 0; // 春多冬少
         if (p.kind === 'herb' && !p.wx) m = wxHerbMax(m); // DEV-WX：雨後、熱旱、颶風（SPEC-WX 第 5 節；集中在 wxHerbMax）
         if (p.kind === 'track') m += (se === 2 ? 1 : 0) + (tide ? 1 : 0); // 秋與獸潮獸跡多
+        if (p.every && SITES) m = SITES.ptMax(id, p, m); // DEV-NODE：每幾日才補一次的點（沼底骨層）
         pts[p.id] = Math.max(0, m);
       });
       S.nodes[id] = { pts };
@@ -1141,13 +1144,14 @@ window.SHL = (function () {
     const dist = {}, wild = {}, Q = Object.keys(D.NODES).filter(known);
     Q.forEach((k) => { dist[k] = Infinity; wild[k] = Infinity; }); dist[from] = 0; wild[from] = 0;
     const better = (h1, w1, h2, w2) => h1 < h2 || (h1 === h2 && w1 < w2);
+    const ww = (e) => (SITES ? SITES.wildW(e) : e.road ? 0 : 1); // DEV-NODE：被拆開的野徑照原本一條算
     const left = new Set(Q);
     while (left.size) {
       let u = null; left.forEach((k) => { if (u === null || better(dist[k], wild[k], dist[u], wild[u])) u = k; });
       left.delete(u);
       neighbors(u, ok).forEach(([v, e]) => {
         if (roadOnly && !e.road) return;
-        const h = dist[u] + e.h, w = wild[u] + (e.road ? 0 : 1);
+        const h = dist[u] + e.h, w = wild[u] + ww(e);
         if (better(h, w, dist[v], wild[v])) { dist[v] = h; wild[v] = w; }
       });
     }
@@ -1156,7 +1160,7 @@ window.SHL = (function () {
     const walk = (c, edges, nodes) => {
       if (c === from) { paths.push({ edges, nodes: [from].concat(nodes) }); return; }
       neighbors(c, ok).forEach(([u, e]) => {
-        if ((roadOnly && !e.road) || nodes.includes(u) || dist[u] + e.h !== dist[c] || wild[u] + (e.road ? 0 : 1) !== wild[c]) return;
+        if ((roadOnly && !e.road) || nodes.includes(u) || dist[u] + e.h !== dist[c] || wild[u] + ww(e) !== wild[c]) return;
         walk(u, [e].concat(edges), [c].concat(nodes));
       });
     };
@@ -1169,7 +1173,7 @@ window.SHL = (function () {
     return edges;
   }
   // risk_base：全程官道 0.04、含野徑單段 0.22、含野徑多段 0.30（遇襲、顯示、簡報、委託單共用）
-  function riskBase(edges) { return edges.some((e) => !e.road) ? (edges.length > 1 ? 0.3 : 0.22) : 0.04; }
+  function riskBase(edges) { return edges.some((e) => !e.road) ? ((SITES ? SITES.origCount(edges) : edges.length) > 1 ? 0.3 : 0.22) : 0.04; } // DEV-NODE：拆開的邊照原本一條算
   // 趕路時數（SPEC-TIME 7.2「野外步行」與腳程檔第 2 條）：T = ceil(2·Σ(h_i ÷ M_i)) ÷ 2，至少 0.5 小時。
   // M_i 為該邊的有效腳程（含雪天，見 edgeMult），以整數百分點相除避免 6÷0.6 這類浮點誤差多進 0.5 小時。
   // （DEV-TIME 前的實作是 ceil(Σh ÷ M) 整小時、至少 1；規格 v0.3 起已改 0.5 小時進位）
@@ -1213,14 +1217,17 @@ window.SHL = (function () {
     const R = riskR(wild);
     const risk = routeRisk(edges, S.t); // 畫面險級與 travel() 遇襲判定用同一個值
     const riskName = riskTier(risk);
-    const via = edges.length > 1 ? D.NODES[edges.stops[0]].name : (edges[0] && edges[0].road ? '官道' : '野徑');
+    // DEV-NODE：「經」寫第一個不是新地點的中途站（拆邊後的中途地點不算）；路線上的過路費總額
+    const mids = (edges.stops || []).slice(0, -1).filter((n) => !(SITES && SITES.isSite(n)));
+    const via = mids.length ? D.NODES[mids[0]].name : (edges[0] && edges[0].road ? '官道' : '野徑');
+    const toll = SITES ? SITES.tollTotal(edges) : 0;
     // 6.5：行走前預覽生存（travel() 用同一組參數真的走）；passOpts.fat 先扣回 fatred，因為 passTime 會再乘一次
     const passOpts = { fat: fat / ((1 - affixSum('fatred') / 100) || 1), food, exposure: 'outdoor' };
     let surv; walkPreview = true; try { surv = previewSurvival(hours, passOpts); } finally { walkPreview = false; } // DEV-BAL1：預覽趕路時不算擋風處
     // DEV-WX：路不通（斷路且沒得繞）時 edges 為空；大霧走野徑可能迷路（DEV-BAL1：颶風來襲的野徑不再封死）
     const blocked = !edges.length && to !== S.loc, lostP = wild && weatherAt() === 'heavyfog' ? D.WX.HEAVYFOG.LOST_P : 0;
     const stormWild = wild && evStrike('typhoon'); // DEV-BAL1：颶風來襲時走野徑＝冒險，趕路要按第二次
-    return { edges, hours, fat, food, risk, riskName, mult: sm, pace: paceName(sm), via, wild, R, weather: weatherAt(), wind: windAt(), passOpts, surv, blocked, lostP, stormWild };
+    return { edges, hours, fat, food, risk, riskName, mult: sm, pace: paceName(sm), via, toll, wild, R, weather: weatherAt(), wind: windAt(), passOpts, surv, blocked, lostP, stormWild };
   }
   // SPEC-TIME 7.1b briefDanger「出城路險」：本鎮到每個已知目的地照 route() 的路線各算一次，取最高。
   // risk_base × R × (1 + w_now) × wxRisk × 獸潮 1.5（只乘含野徑的路線）；不含超載、詞綴；封頂後取三位分檔。
@@ -1249,7 +1256,7 @@ window.SHL = (function () {
   // 收集單「已知來源」只算採集點與獸跡產地（SPEC-01 4.9、Q-v5-3）；獵殺單看 QUEST_GEN.where 與該獸的獸跡
   function questSources(q) {
     const out = [];
-    Object.keys(D.WILDS).forEach((id) => D.WILDS[id].points.forEach((p) => {
+    Object.keys(D.WILDS).filter((id) => !D.WILDS[id].site).forEach((id) => D.WILDS[id].points.forEach((p) => { // DEV-NODE（Q8 甲）：新地點第一批不當委託來源
       const E = p.kind === 'track' && D.ENEMIES[p.enemy];
       const hit = q.kind === 'collect' ? p.item === q.item || (E && ((q.item === 'hide' && E.skin && E.skin[1] > 0) || (q.item === 'meat' && E.meat && E.meat[1] > 0) || E.extra === q.item))
         : q.kind === 'kill' && p.kind === 'track' && p.enemy === q.enemy;
@@ -1275,22 +1282,30 @@ window.SHL = (function () {
     return best;
   }
   function selectDest(id) {
+    const al = D.SITE_ALIAS && D.SITE_ALIAS[id]; // DEV-NODE 3.7：鎮內點別名＝前往那個鎮，到了直接打開那棟建築
+    if (al) id = al[0];
     if (S.dead || !known(id)) return;
-    S.dest = id === S.loc ? null : id;
+    S.dest = id === S.loc ? null : id; S.destBld = al ? al[1] : null;
+    if (al && id === S.loc && S.scene === 'map') return enterHere();
     emit();
   }
   function travel() {
-    const to = S.dest;
+    let to = S.dest;
     if (!to || S.combat || S.dead || !known(to)) return;
     if (totalWt() > carryCap() * 1.25) { log('背得太重寸步難行，先丟掉些東西。', 'bad'); return emit(); }
-    const p = travelPreview(to);
+    let p = travelPreview(to);
     if (!p.edges.length) return;
     if (SICK) { const why = SICK.travelBlock(p.hours); if (why) { log(why, 'bad'); return emit(); } } // DEV-SICK：腹疾重症不能趕路超過 4 小時
+    // DEV-NODE 3.5：路上有關口要繳過路費；錢不夠出「硬闖／回頭」；被通緝改走到稅卡就停下（到了照城門盤查）
+    const toll = SITES ? SITES.beforeTravel(to, p) : null;
+    if (toll && toll.event) { S.dest = null; return commit(); }
+    if (toll && toll.stop && toll.stop !== to) { to = toll.stop; p = travelPreview(to); }
     if (!deathConfirm('travel:' + to + ':' + S.t, p.surv, p.stormWild ? wxTx(D.WX_STR.stormWild, { kind: kindName('typhoon'), spd: D.WX.TYPHOON.WILD_SPEED, risk: D.WX.TYPHOON.WALK_RISK }) : null)) return; // 預測會死、或颶風來襲走野徑：二次確認（6.5；DEV-BAL1）
     const from = S.loc, fromName = D.NODES[from].name;
     if (S.ground.items.length && S.ground.node === S.loc) log('留在' + fromName + '地面的東西沒帶走。');
     S.fire = false; S.tarpAt = null; // DEV-WX：離開就收棚
     S.dest = null;
+    if (toll) SITES.paid(toll);
     const bandId = loadBand().id;
     // B6：先 passTime（exposure 明確為 outdoor），走完才改 S.loc；途中死亡時死亡地點記為「途中」
     enRoute = { from, to };
@@ -1322,7 +1337,8 @@ window.SHL = (function () {
     S.event = null; S.loot = null; S.combat = null; S.say = null; S.street = null;
     if (!S.visited[id]) { S.visited[id] = true; const v = LORE().VISIT[id]; if (v) log(v); }
     if (N.kind === 'town') { S.scene = 'town'; S.townTab = null; S.trade = null; checkpointSnapshot(); }
-    else if (N.kind === 'wild') { S.scene = 'wild'; nodeState(id); }
+    else if (N.kind === 'wild' || N.kind === 'site') { S.scene = 'wild'; nodeState(id); } // DEV-NODE：新地點照野外畫面
+    if (S.destBld) { const b = S.destBld; S.destBld = null; if (N.kind === 'town' && D.BUILDINGS[b] && D.BUILDINGS[b].place === id) setTab(b); }
     else if (N.kind === 'dungeon') {
       S.scene = 'dungeon';
       if (!S.dungeon || S.dungeon.id !== id) S.dungeon = { id, floor: 0, clearedDay: null };
@@ -1342,7 +1358,8 @@ window.SHL = (function () {
     if (it.k !== 'eq' && D.ITEMS[it.k].type === 'quest') return 0;
     if (B.buys === 'all') return B.buyMult || 1;
     if (it.k === 'eq') return B.buys.includes('eq') ? 1 : 0;
-    return B.buys.includes(D.ITEM_CLASS[it.k]) ? 1.15 : 0;
+    if (B.buyOnly && !B.buyOnly.includes(it.k)) return 0; // DEV-NODE：只收指定物品（沼民水寨只收沼鐵）
+    return B.buys.includes(D.ITEM_CLASS[it.k]) ? B.buyMult || 1.15 : 0;
   }
   // 在店裡＝這家店的收購價（不收則 0）；不在店裡＝照本地行情的估價
   function sellPrice(it) {
@@ -1395,10 +1412,15 @@ window.SHL = (function () {
   function npcLine(npc, kind) { const L = LORE().NPC[npc]; if (!L) return ''; const a = L[kind]; return fillLine(Array.isArray(a) ? (a.length ? pick(a) : '') : a || ''); }
   // 進建築（null＝回到街上）
   function setTab(t) {
-    if (S.scene !== 'town' || S.combat) return;
+    // DEV-NODE：新地點的建築從野外畫面進出（借用城鎮的建築面板；離開回到野外畫面）
+    const site = SITES && SITES.isSite(S.loc);
+    if (site && !t && S.scene === 'town') { S.scene = 'wild'; S.townTab = null; S.trade = null; S.say = null; return emit(); }
+    const fromWild = site && t && S.scene === 'wild';
+    if ((S.scene !== 'town' && !fromWild) || S.combat) return;
     if (t && (!D.BUILDINGS[t] || D.BUILDINGS[t].place !== S.loc)) return;
     // SPEC-02 3.6／5.3：兇名、通緝檔拒絕的店不讓進；5.7 城內扒手在進店前判定
     if (t && LAW) { const why = LAW.refuse(t); if (why) { log(why, 'bad'); return emit(); } LAW.pickpocket(); }
+    if (fromWild) S.scene = 'town';
     S.townTab = t || null; S.trade = null; S.street = null;
     S.say = t ? { npc: D.BUILDINGS[t].npc, text: npcLine(D.BUILDINGS[t].npc, 'greet') } : null;
     if (t) omenSay(D.BUILDINGS[t].npc); // DEV-WX：前兆日茶攤、客棧主動講
@@ -1501,8 +1523,8 @@ window.SHL = (function () {
     const m = townHurt(S.loc) ? 2 : 1;
     // SPEC-02 3.6：客棧、茶攤的價格依善惡段與通緝加價；鴉衛（偏正）對惡名要價 ×1.5、見聞換錢 ×0.8。沒案時倍率皆 1
     const mi = LAW ? LAW.priceMult({ type: 'inn' }) : 1, mt = LAW ? LAW.priceMult({ type: 'tea' }) : 1, mc = LAW ? LAW.crowMult() : { price: 1, report: 1 };
-    const r = (x) => Math.round(x);
-    return { rest: r(8 * m * mi), soup: r(3 * m * mi), rumor: perk('tan', 50) ? Math.ceil(D.RUMOR.cost / 2) : D.RUMOR.cost, tea: r(2 * mt), nap: r(2 * mt), heal: ROUTE ? Math.ceil(6 * ROUTE.svcMult('heal')) : 6, cleanse: 15, bunk: repOk('dawn', 5) ? 0 : 4, lodge: D.BUILDINGS.sg_tent.lodge, drill: 15, pozhen: 30, judge: r(8 * mc.price), yaying: r(40 * mc.price), report: 8 * mc.report };
+    const r = (x) => Math.round(x), B = bld(); // DEV-NODE：借宿價、茶價讀目前所在建築（聚落 5–6 兩、難民營一碗 1 兩）
+    return { rest: r(8 * m * mi), soup: r(3 * m * mi), rumor: perk('tan', 50) ? Math.ceil(D.RUMOR.cost / 2) : D.RUMOR.cost, tea: r((B && B.tea !== undefined ? B.tea : 2) * mt), nap: r(2 * mt), heal: ROUTE ? Math.ceil(6 * ROUTE.svcMult('heal')) : 6, cleanse: 15, bunk: repOk('dawn', 5) ? 0 : 4, lodge: B && B.lodge ? B.lodge : D.BUILDINGS.sg_tent.lodge, drill: 15, pozhen: 30, judge: r(8 * mc.price), yaying: r(40 * mc.price), report: 8 * mc.report };
   }
   // 建築服務：一律先檢查人在不在那種建築裡
   function service(k, arg) {
@@ -2847,7 +2869,7 @@ window.SHL = (function () {
     // DEV-BAL1：颶風來襲時野徑不再封死（改成可冒險走）；只剩過後的斷路。DEV-DYN W3：紅霧潮戒嚴的封路
     const b = blockedEdge(t), dy = DYN ? DYN.edgeRule(t) : null;
     if (!b && !dy) return null;
-    return (e) => !(b && b.key === edgeKey(e)) && (!dy || dy(e));
+    return (e) => !(b && b.key === (e.orig || edgeKey(e))) && (!dy || dy(e)); // DEV-NODE：斷路擋住被拆開的那條邊的每一段
   }
   function edgeOpen(e, t) { const f = edgeOpenFn(t === undefined ? S.t : t); return !f || f(e); }
   // 大雪隔天積雪（以「昨天同一個天候日起點」的天況判斷；測試強制天況時跟著強制）
@@ -3475,6 +3497,7 @@ window.SHL = (function () {
     const ev = S.event; if (!ev || ev.result) return;
     if (ev.id === 'rumor') return rumorChoose(k);
     if (ev.id === 'dyn' && DYN) { DYN.choose(k); return commit(); } // DEV-DYN：動態事件與動態點的面板
+    if (ev.id === 'site' && SITES) { SITES.choose(k); return commit(); } // DEV-NODE：過路費不夠（硬闖／回頭）
     if (ev.law && LAW) { LAW.choose(k); return commit(); }
     const payFee = perk('shuo', 25) ? 8 : 15;
     const res = (t, cls) => { ev.result = t; log(t, cls); };
@@ -3517,6 +3540,7 @@ window.SHL = (function () {
   function eventDone() {
     const ev = S.event; const d = ev && ev.dest; S.event = null;
     if (ev && ev.law && LAW) { LAW.eventDone(ev); return commit(); }
+    if (ev && ev.id === 'site' && SITES) { SITES.eventDone(ev); return commit(); }
     if (ev && ev.id === 'dyn' && DYN) { DYN.eventDone(ev); return commit(); }
     if (ev && !ev.dyn && d) arrive(d); else enterNode(d || S.loc); // 旅途事件結束後抵達城鎮也要過城門
     commit();

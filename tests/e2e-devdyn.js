@@ -438,7 +438,7 @@ async function shot(page, name) {
     const town = Object.keys(DEF).filter((k) => DEF[k].src === 'town'), bad = [];
     town.forEach((k) => Object.values(DEF[k].where).forEach((b) => { if (!LIST.includes(b) || !D.BUILDINGS[b]) bad.push(k + ':' + b); }));
     const all = []; Object.keys(DEF).forEach((k) => Object.values(DEF[k].where || {}).forEach((b) => all.push(b)));
-    return { n: town.length, bad, allExist: all.every((b) => !!D.BUILDINGS[b]), counts: Object.keys(D.PLACES).map((p) => D.PLACES[p].buildings.length).join(','), nb: Object.keys(D.BUILDINGS).length };
+    return { n: town.length, bad, allExist: all.every((b) => !!D.BUILDINGS[b]), counts: Object.keys(D.PLACES).map((p) => D.PLACES[p].buildings.length).join(','), nb: Object.keys(D.BUILDINGS).filter((b) => D.PLACES[D.BUILDINGS[b].place]).length }; // DEV-NODE：新地點的建築（小攤、借宿、祠、烽台）不在平面圖上，不算
   });
   check('AC-DYN-41 城內 5 件只掛在 10.3 所列的既有建築；所有事件的地點都是既有建築；平面圖建築數不變（6,6,4,2,1,1；共 20 棟）', a41.n === 5 && !a41.bad.length && a41.allExist && a41.counts === '6,6,4,2,1,1' && a41.nb === 20, a41);
   // 失竊：在天星分號開「動靜」→ 查案（檢定固定成功）→ 照線索追 → 打贏逃兵 → 15 兩、天星 +2、事件結束

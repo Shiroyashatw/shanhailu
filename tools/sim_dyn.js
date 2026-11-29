@@ -113,6 +113,7 @@ function pageWalker(o) {
   const G = window.SHL, D = window.SHL_DATA, DY = window.SHL_DYN;
   const res = { days: 0, newThings: 0, by: {}, foundDelay: [], spawned: 0, found2: 0, evConc: [], evConcMax: 0, roadDyn: 0, encounters: 0 };
   let ev = []; G.onEvent((id, x) => ev.push([id, x]));
+  // DEV-NODE：只算原本的 15 個地點（地點模板開的新地點不在這張名單裡，動態空位也沒有把它們算進 near；SPEC-NODE Q5）
   const towns = ['huiyao', 'duyin'], wilds = ['chakou', 'qingwu', 'chishi', 'kugu', 'fuzhao', 'guyao', 'jiku', 'shigu', 'poxiao', 'yizhan'];
   const resolve = () => {
     for (let i = 0; i < 12; i++) {

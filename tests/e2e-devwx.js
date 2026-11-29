@@ -403,10 +403,10 @@ const at = (d, hh, mm) => (d - 1) * 1440 + hh * 60 + (mm || 0);
     out.ev = ev; out.am = am[0] || null; S.hp = G.maxHp(); S.food = 80; S.fat = 10;
     S.t = noon(48); const b = G.blockedEdge(); out.b = b;
     const ek = (a, c) => [a, c].sort().join('-');
-    const r1 = G.route(b.a, b.b); out.detour = { n: r1.length, uses: r1.some((e) => ek(e.a, e.b) === b.key) };
+    const r1 = G.route(b.a, b.b); out.detour = { n: r1.length, uses: r1.some((e) => (e.orig || ek(e.a, e.b)) === b.key) };
     S.loc = b.a; G.enterHere(); out.btn = null;
     const t0 = S.t; G.clearRoad(); out.clearH = (S.t - t0) / 60; out.cleared = S.wxCleared[b.key] === b.strikeEnd;
-    const r2 = G.route(b.a, b.b); out.after = { n: r2.length, uses: r2.some((e) => ek(e.a, e.b) === b.key) };
+    const r2 = G.route(b.a, b.b); out.after = { n: new Set(r2.map((e) => e.orig || ek(e.a, e.b))).size, uses: r2.some((e) => (e.orig || ek(e.a, e.b)) === b.key) }; // DEV-NODE：被新地點拆開的邊（礦坡稅卡在 chishi–fuzhao 中間）照原本一條算
     out.wood = [48, 49, 50, 51].map((w) => { S.t = noon(w); S.loc = 'qingwu'; return G.woodMult(); });
     G._debug.forceWxEvent({ kind: 'typhoon', phase: 'after', day: 1 }); G._debug.forceWeather('clear'); out.herb = G.wxHerbMax(3);
     return out;

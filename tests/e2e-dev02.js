@@ -411,8 +411,9 @@ async function fresh(page, base, q) {
       const pairs = [['huiyao', 'duyin'], ['duyin', 'huiyao'], ['huiyao', 'poxiao'], ['poxiao', 'huiyao']];
       const run = () => pairs.map(([a, b]) => { const e = G.route(a, b); return { a, b, h: e.reduce((x, y) => x + y.h, 0), allRoad: e.length > 0 && e.every((y) => y.road), n: e.length }; });
       // 等長確認：拿掉 灰窯–驛站 這段官道後，同一對地點仍有等長、但含野徑的路線（經岔口）
-      const keep = D.EDGES.slice(); const cut = keep.findIndex((e) => e.road && [e.a, e.b].sort().join() === 'huiyao,yizhan');
-      D.EDGES.splice(cut, 1);
+      const keep = D.EDGES.slice();
+      // DEV-NODE：灰窯–驛站官道被里碑、十里亭拆成三段（orig），整條拿掉
+      for (let i = D.EDGES.length - 1; i >= 0; i--) { const e = D.EDGES[i]; if (e.road && (e.orig || [e.a, e.b].sort().join('-')) === 'huiyao-yizhan') D.EDGES.splice(i, 1); }
       const wildOnly = pairs.map(([a, b]) => { const e = G.route(a, b); return { h: e.reduce((x, y) => x + y.h, 0), wild: e.some((y) => !y.road) }; });
       D.EDGES.length = 0; keep.forEach((e) => D.EDGES.push(e));
       const normal = run();

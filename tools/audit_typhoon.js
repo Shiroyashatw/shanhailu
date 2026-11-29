@@ -59,6 +59,7 @@ Object.keys(rows).forEach((k) => { const R = rows[k].filter((r) => !r.pre); cons
 
 // ---------- 斷路：過後第 1 日，各野外地點回灰窯（含繞路）幾小時 ----------
 const { G } = A.fresh(list[0] ? list[0].sd : 1129); const S = G.state, D = window.SHL_DATA;
+// DEV-NODE：只算原本的 15 個地點（新地點都是這些地點旁邊的小點；被拆開的野徑照原本一條擋，見 game.js edgeOpenFn）
 const nodes = ['chakou', 'qingwu', 'kugu', 'chishi', 'fuzhao', 'shigu'];
 console.log('\n## 過後的斷路：每條可能被擋的野徑，被擋時各地點回灰窯的時數（白天、晴、輕裝）\n');
 console.log('| 被擋的路 | ' + nodes.map((n) => D.NODES[n].name).join(' | ') + ' |'); console.log('| --- |' + nodes.map(() => ' --- |').join(''));

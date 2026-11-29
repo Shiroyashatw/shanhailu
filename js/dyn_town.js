@@ -355,11 +355,11 @@
   }
   TM.on('wx.phase', (e) => { if (!DYN.on || !S() || !S().dyn) return; if (e && e.to && e.to !== 'end') wxTick(today()); });
   // W3：紅霧潮期間獸徑裂口的邊（獸徑、撿骨師營地、裂口）只開給破曉聲望 ≥ 10
-  const SJ = ['kugu', 'shigu', 'liekou'];
+  const inSJ = (n) => Y.NODE_BLOCK[n] === 'sj'; // DEV-NODE：依分區（原本的 kugu、shigu、liekou＋地點模板開的獸徑裂口新地點）
   EV.edgeRule = (t) => {
     const s = S(); if (!s || !s.dyn || !s.dyn.ev.some((e) => e.key === 'wx_redfog_lockdown' && e.state === 'open')) return null;
     if (K.repOf('dawn') >= 10) return null;
-    return (e) => !(SJ.includes(e.a) || SJ.includes(e.b));
+    return (e) => !(inSJ(e.a) || inSJ(e.b));
   };
   // W4：清路（SPEC-WX 的清路動作）→ 所屬鎮財庫付 15 兩、pulse O +0.5
   EV.roadCleared = (b) => { const tid = DYN.nearTown(b.a); const t = town(tid); if (t) t.T = r2(Math.max(0, t.T - 15)); S().silver += 15; DYN.addPulse(tid, { O: 0.5 }); K.log(nm(tid) + '的財庫為清路付了 15 兩。', 'good'); const e = openEv('wx_road_block'); if (e) endEv(e, 'cleared'); };

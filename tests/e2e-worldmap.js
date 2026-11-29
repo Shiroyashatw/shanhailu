@@ -100,7 +100,8 @@ async function settle(page) {
 const DESIGN_NAMES = ['秦守拙', '顧長風', '霍青', '韓厲', '晏星河', '錢四海', '賈掌櫃', '馬六', '青羽', '虞九淵', '崔一諾', '瘸七', '公輸衡', '明夷', '阿芷', '閻千重', '金嫂', '白承岳', '朱凝霜', '冉玄策', '葉蒼梧', '赤嬰', '禺姜', '虔叟', '趙千里', '破碗翁', '鄧三刀', '孟杏', '洪山', '殮公', '羿清和', '肱七巧', '三身子', '鱗山君', '絳雲', '雷禿子', '獨眼牛', '秤砣', '老蓑', '土爺', '阿柳', '老麻', '老熊', '缺耳', '胡九', '焦眉', '冰叔', '寒衣', '老桑', '粥婆', '阿雙', '莫遠', '銀針', '空兒', '賴三', '硝皮劉', '柳三娘', '老葛', '鐵嘴', '駝背張', '丁老七', '周里正', '啞伯', '烏婆', '殃婆', '青娘', '紫蛉', '祠婆'];   // 「赤鴉」同時是地名赤鴉哨（藍圖拍板第 46 項保留），不列入
 // 既有 5 個勢力（data.js FACTIONS，本包前的 main 840e65c）：聲望門檻與文字都不能變
 const FACTIONS_BEFORE = '{"dawn":{"name":"破曉軍團","g":"曉","ic":"f_dawn","desc":"冒險者、傭兵與亡國殘兵的聯合武裝，在各地建據點護民。","how":"完成委託、擊退獸潮、清空地城、上繳軍牌、資助巡邏","perks":[[10,"校場肯教〈破陣〉"],[20,"委託報酬 +15%"]]},"star":{"name":"天星商會","g":"星","ic":"f_star","desc":"天裂前就幾乎壟斷大陸經濟的金融帝國，災變後仍有辦法把貨運到。","how":"在天星商號與行商買賣、完成送貨、付費鑑定","perks":[[10,"商號九五折"],[25,"可買精工大囊、鑑定半價"]]},"crow":{"name":"鴉衛","g":"鴉","ic":"f_crow","desc":"人數極少的情報組織，專門調查天裂之後的異象。","how":"向鴉首回報見聞、查證傳聞","perks":[[6,"鴉首肯替你辨傳聞"],[14,"傳授〈鴉影〉"]]},"warlord":{"name":"鎮西將軍府","g":"將","reveal":"c_warlord","desc":"當年護民的人，三年後在官道上收稅。灰窯原名義上歸他們管。","how":"（下一版開放）","perks":[]},"cult":{"name":"拜裂教","g":"裂","reveal":"c_cult","desc":"他們拜的不是神，是裂口。沉淵祭窟的供桌是新的。","how":"（下一版開放）","perks":[]}}';
-const TRAVEL_IDS = ['huiyao', 'yizhan', 'duyin', 'poxiao', 'chakou', 'qingwu', 'guyao', 'kugu', 'chishi', 'fuzhao', 'jiku', 'shigu', 'liekou', 'yachao', 'guzhong'];
+// DEV-NODE（SPEC-NODE 3.6）：地點名單改由 D.NODES 讀（手畫的 15 個＝kind 不是 site；地點模板開的新地點拉到最近一階才出現，另在 e2e-devnode 驗）
+let TRAVEL_IDS = [];
 
 // ---- DEV-MAP2 用的小工具 ----
 const view = (page) => page.evaluate(() => window.SHL_WMAP.view());
@@ -171,6 +172,7 @@ const frameStop = (page) => page.evaluate(() => { window.__fr.on = false; const 
     return {
       points: WD.points.length, z1: WD.z1.length, z2: WD.z2.length, slots: Object.values(WD.slots).reduce((a, v) => a + v.length, 0),
       gen: /產生檔，不要手改/.test(WD.note),
+      travel: Object.keys(D.NODES).filter((id) => D.NODES[id].kind !== 'site'),
       alias: Object.keys(D.NODES).map((id) => [id, D.NODES[id].pt, WO.POINTS[D.NODES[id].pt] && WO.POINTS[D.NODES[id].pt].x === D.NODES[id].x && WO.POINTS[D.NODES[id].pt].y === D.NODES[id].y]),
       text: JSON.stringify(WD) + JSON.stringify(WO.FACTIONS),
       tiers: window.SHL_WORLDMAP.TIERS, ladder: window.SHL_WMAP.ladder, tmax: window.SHL_WORLDMAP.TMAX,
@@ -178,7 +180,8 @@ const frameStop = (page) => page.evaluate(() => { window.__fr.on = false; const 
     };
   });
   check('產生檔 js/world_data.js 照舊：358 點、動態空位 238 格（地理資料不動）', data.points === 358 && data.z1 === 9 && data.z2 === 27 && data.slots === 238 && data.gen, { points: data.points, slots: data.slots });
-  check('15 個既有點：程式 id 不變，清單編號當別名 pt，座標＝points_v1（Z0 原生）', data.alias.length === 15 && data.alias.every((a) => a[1] && a[2]), data.alias.filter((a) => !a[2]));
+  TRAVEL_IDS = data.travel;
+  check('15 個既有點：程式 id 不變，清單編號當別名 pt，座標＝points_v1（Z0 原生）（新地點同樣照點位座標）', TRAVEL_IDS.length === 15 && data.alias.every((a) => a[1] && a[2]), data.alias.filter((a) => !a[2]));
   check('已定用詞：資料裡沒有「血霧」（一律紅霧）、沒有「中高」', !data.text.includes('血霧') && !data.text.includes('中高') && data.text.includes('紅霧'));
   const leaked = DESIGN_NAMES.filter((n) => data.text.includes(n));
   check('藍圖設計代號人名不進遊戲資料（抽查 ' + DESIGN_NAMES.length + ' 個）', leaked.length === 0, leaked);
@@ -343,19 +346,19 @@ const frameStop = (page) => page.evaluate(() => { window.__fr.on = false; const 
   });
   check('開放區亮、未開放區暗且降飽和（取樣瓦片像素：亮度比 ≥1.5、飽和度比 ≥1.5）', px.nO > 200 && px.nC > 2000 && px.lumO / px.lumC >= 1.5 && px.satO / px.satC >= 1.5, { lum: (px.lumO / px.lumC).toFixed(2), sat: (px.satO / px.satC).toFixed(2), px });
   // 只能看的點：點了出資訊卡、寫明尚未開放、不能設目的地
-  await setView(page, 178, 128, 16); await idle(page);
-  await page.evaluate(() => { const e = document.querySelector('[data-testid=wpt-GD-11]'); if (e) e.scrollIntoView(); });
-  const gd = await has(page, 'wpt-GD-11');
-  if (gd) { await page.hover('[data-testid=wpt-GD-11]'); }
-  const hov = await page.evaluate(() => { const t = document.querySelector('[data-testid=wpt-GD-11] .wtip'); return t ? [getComputedStyle(t).visibility, t.textContent] : null; });
-  check('只能看的點（灰礦坡稅卡）小而淡，滑過才出名字', gd && !!hov && hov[0] === 'visible' && hov[1] === '灰礦坡稅卡', hov);
+  await setView(page, 131, 132, 16); await idle(page); // DEV-NODE：灰礦坡稅卡開成地點了，改用鎮西東口關（同是關口、只能看）
+  await page.evaluate(() => { const e = document.querySelector('[data-testid=wpt-ZZ-13]'); if (e) e.scrollIntoView(); });
+  const gd = await has(page, 'wpt-ZZ-13');
+  if (gd) { await page.hover('[data-testid=wpt-ZZ-13]'); }
+  const hov = await page.evaluate(() => { const t = document.querySelector('[data-testid=wpt-ZZ-13] .wtip'); return t ? [getComputedStyle(t).visibility, t.textContent] : null; });
+  check('只能看的點（鎮西東口關）小而淡，滑過才出名字', gd && !!hov && hov[0] === 'visible' && hov[1] === '鎮西東口關', hov);
   await page.mouse.move(mb.x + 790, mb.y + 300);
-  if (gd) await click(page, 'wpt-GD-11');
+  if (gd) await click(page, 'wpt-ZZ-13');
   const card = await page.evaluate(() => ({ name: (document.querySelector('[data-testid=wcard-name]') || {}).textContent, status: (document.querySelector('[data-testid=wcard-status]') || {}).textContent, txt: (document.querySelector('[data-testid=wcard]') || {}).textContent || '' }));
-  check('點只能看的點出資訊卡：名稱、類型、控制勢力、「尚未開放：不能設為目的地」', card.name === '灰礦坡稅卡' && /關口/.test(card.txt) && /控制：/.test(card.txt) && /尚未開放/.test(card.status), card);
-  await page.evaluate(() => window.SHL.selectDest('GD-11'));
+  check('點只能看的點出資訊卡：名稱、類型、控制勢力、「尚未開放：不能設為目的地」', card.name === '鎮西東口關' && /關口/.test(card.txt) && /控制：/.test(card.txt) && /尚未開放/.test(card.status), card);
+  await page.evaluate(() => window.SHL.selectDest('ZZ-13'));
   check('未開放點不能設為目的地（selectDest 也不行）、沒有「前往」', (await st(page)).dest === null && !(await has(page, 'btn-travel')));
-  await click(page, 'wpt-GD-11');
+  await click(page, 'wpt-ZZ-13');
   check('再點一次收起資訊卡', !(await has(page, 'wcard')));
   // 未開放大區的點：北山
   await setView(page, 212, 40, 8); await idle(page);
@@ -377,7 +380,7 @@ const frameStop = (page) => page.evaluate(() => { window.__fr.on = false; const 
   await idle(page);
   const rd = await page.evaluate(() => {
     const G = window.SHL, D = window.SHL_DATA;
-    const known = D.EDGES.filter((e) => G.known(e.a) && G.known(e.b));
+    const known = D.EDGES.filter((e) => G.known(e.a) && G.known(e.b) && !(e.stub && window.SHL_WMAP.view().z < 32)); // DEV-NODE：末端點的短路跟新地點一起，拉到最近一階才畫
     return { known: known.length, road: known.filter((e) => e.road).length, cores: document.querySelectorAll('.wsvg .wr').length, rd: document.querySelectorAll('.wsvg .wr.rd').length, tr: document.querySelectorAll('.wsvg .wr.tr').length, all: D.EDGES.length, nsvg: document.querySelectorAll('.wsvg').length,
       dash: getComputedStyle(document.querySelector('.wsvg .wr.tr')).strokeDasharray, solid: getComputedStyle(document.querySelector('.wsvg .wr.rd')).strokeDasharray,
       w: [getComputedStyle(document.querySelector('.wsvg .wr.rd')).strokeWidth, getComputedStyle(document.querySelector('.wsvg .wr.tr')).strokeWidth], nse: document.querySelector('.wsvg .wr').getAttribute('vector-effect') };
@@ -445,7 +448,7 @@ const frameStop = (page) => page.evaluate(() => { window.__fr.on = false; const 
   const ap16 = await page.evaluate(() => ({ s1: !!document.querySelector('[data-testid=snode-dyn1]'), clu: Array.from(document.querySelectorAll('.wclu.dim')).map((e) => e.textContent), s2: !!document.querySelector('[data-testid=spt-dyn2]') }));
   await setView(page, 166, 157, 32); await still(page);
   const ap32 = await page.evaluate(() => ({ s2: !!document.querySelector('[data-testid=spt-dyn2]'), s3: !!document.querySelector('[data-testid=spt-dyn3]') }));
-  const nKnown = await page.evaluate(() => Object.keys(window.SHL_DATA.NODES).filter((id) => window.SHL.known(id)).length);
+  const nKnown = await page.evaluate(() => Object.keys(window.SHL_DATA.NODES).filter((id) => window.SHL.known(id) && window.SHL_DATA.NODES[id].kind !== 'site').length); // DEV-NODE：新地點拉到最近一階才出現，全大陸的聚合只算原本的地點
   check('addPointSource：可前往的外部點照常顯示、跟其他地點一起聚合（全大陸「灰窯原 ' + (nKnown + 1) + '」）', ap0.s1 && apc.clus.length === 1 && new RegExp('^' + (nKnown + 1) + '\\s*灰窯原$').test(apc.clus[0]), { ap0, clus: apc.clus });
   check('addPointSource：只能看的外部點照分級出現，擠在一起時聚合成「2 處」、拉近散開', ap16.s1 && ap16.clu.some((t) => /2 處/.test(t)) && !ap16.s2 && ap32.s2 && ap32.s3, { ap16, ap32 });
   await click(page, 'spt-dyn2');

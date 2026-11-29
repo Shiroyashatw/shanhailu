@@ -114,7 +114,7 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
       // DEV-CRAFT 改寫：藥方改成條件式圖譜，搬到 SHL_CRAFT_DATA.SKILLS.yao.recipes（SPEC-CRAFT 4.1）
       med: window.SHL_CRAFT_DATA.SKILLS.yao.recipes.filter((r) => ['r_hp', 'r_ft', 'r_oil', 'r_anti', 'r_zx', 'r_zhang', 'r_hc', 'r_qh'].includes(r.id)).map((r) => [r.id, r.out, !!(r.src && r.src.start)]),
       cook: D.RECIPES.map((r) => r.id + ':' + r.kind),
-      wood: Object.fromEntries(Object.keys(D.WILDS).map((k) => [k, D.WILDS[k].wood])),
+      wood: Object.fromEntries(Object.keys(D.WILDS).filter((k) => !D.WILDS[k].site).map((k) => [k, D.WILDS[k].wood])), // DEV-NODE：新地點的 wood 由模板預設「中」，另在 e2e-devnode 驗
       items: ['stove', 'wood', 'tinder', 'dregs', 'pot_zx', 'pill_zhang', 'dan_hc', 'soup_qh'].map((k) => [k, D.ITEMS[k] && D.ITEMS[k].name, D.ITEMS[k] && D.ITEMS[k].wt, D.ITEMS[k] && D.ITEMS[k].stack]),
       icons: ['stove', 'wood', 'tinder', 'dregs', 'pot_zx', 'pill_zhang', 'dan_hc', 'soup_qh'].filter((k) => !(window.SHL_ICONS && window.SHL_ICONS.has(k))),
     };

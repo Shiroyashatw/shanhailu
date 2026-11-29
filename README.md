@@ -14,7 +14,7 @@
 ## v0.3 內容
 | 系統 | 內容 |
 | --- | --- |
-| 世界 | 西山東麓・灰窯原：15 個地點（2 個要探查才會出現）。世界地圖三層：大陸 Z0 › 區域 Z1（9 頁）› 地方 Z2（27 頁），358 個點位都看得到，其他區只能看、不能去 |
+| 世界 | 西山東麓・灰窯原：15 個地點（2 個要探查才會出現），加上地點模板開的 29 個小地點與 21 個鎮內點（地圖拉到最近才出現）。世界地圖三層：大陸 Z0 › 區域 Z1（9 頁）› 地方 Z2（27 頁），358 個點位都看得到，其他區只能看、不能去 |
 | 城鎮 | 平面圖上直接點建築。6 個聚落、20 棟建築、26 個 NPC（老闆與路人） |
 | 探查 | 每個地點都能探查：見聞、藏物、新採集點、新地點、遭遇，共 41 樣 |
 | 見聞錄 | 25 條世界觀碎片，只能用撿的 |
@@ -52,6 +52,7 @@
 - `js/ui.js`：三欄渲染、戰鬥演出、拖拉、縮放
 - `js/dyn_data.js`、`js/dyn_slots.js`（產生檔，`node tools/build_dyn_slots.js`）、`js/dyn.js`、`js/dyn_events.js`、`js/dyn_town.js`、`js/ui_dyn.js`、`css/dyn.css`：動態地點與動態事件（SPEC-DYN；灰窯原 38 格空位、流寇營／獸巢／遊方市集／遺跡／廢墟／野壇、剿匪單、路上、曆法、城內、天象、勢力事件；地圖點來源 `SHL_DYN.mapPoints()`）
 - `js/ui_world.js`：世界地圖三層的介面（麵包屑、往下鑽、資訊卡）與勢力總覽
+- `js/sites_data.js`、`js/sites.js`、`js/scenes_site.js`：地點模板（SPEC-NODE；DEV-NODE）。`D.SITES[點位編號]` 一筆開一個地點（灰窯原第一批 29 個）、`D.SITE_ALIAS` 21 個鎮內點別名；載入時產生 NODES／WILDS／BUILDINGS／EDGES（插進邊中間的拆段、時數守恆）、把新地點補進各系統的分區預設，並做過路費與看碑、看石等小動作；場景由 5 張分區底圖＋14 組擺件組成 `.sc-site_<id>`
 - `tests/e2e.js`：Playwright 自動化互動驗證
 
 ## 繪圖
@@ -81,6 +82,8 @@ node tests/e2e-devdyn.js --shots    # DEV-DYN 動態地點與事件（SPEC-DYN �
 node tools/sim_dyn.js 200 120 off none raid b60 tide walker  # 動態地點多種子模擬（同時點數、匪勢、城況、事件頻率）
 node tests/e2e-devsick.js --shots   # DEV-SICK 生病、生吃與流浪商人（SPEC-SICK 第 4 節 10 條；截圖到 docs/evidence/shots-devsick-1129/）
 node tools/sim_sick.js all 200      # SPEC-SICK 第 5 節 S-1～S-5、兇名 120 天存活、驗收 8 的比例（另有 s1 s2 s3 s4 s5 xiong ac8 子指令）
+node tests/e2e-devnode.js --shots   # DEV-NODE 地點模板＋灰窯原第一批（SPEC-NODE 第 6 節 8 條；截圖到 docs/evidence/shots-devnode-1129/）
+node tools/audit_node.js            # SPEC-NODE 第 8 節第 2–4 項：採集收入、過路費、末端點時數（第 1 項用 AUDIT_NOSITES=1 node tools/audit_surv.js 當對照組）
 ```
 需要 Node 與 `playwright`（Chromium）。
 

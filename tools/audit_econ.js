@@ -68,9 +68,9 @@ const f2 = (x) => (x === null || x === undefined || !isFinite(x) ? '—' : Math.
       const buy = Math.max(1, Math.round((o.price / pb) * (o.B.type === 'apoth' ? gb : 1) * (o.B.faction === 'star' && false ? 0.95 : 1)));
       buyers.forEach(([sbid, SB]) => {
         const cls = D.ITEM_CLASS[o.k];
-        const m = SB.buys === 'all' ? SB.buyMult || 1 : SB.buys.includes(cls) ? 1.15 : 0; if (!m) return;
+        const m = SB.buys === 'all' ? SB.buyMult || 1 : SB.buyOnly && !SB.buyOnly.includes(o.k) ? 0 : SB.buys.includes(cls) ? SB.buyMult || 1.15 : 0; if (!m) return; // DEV-NODE：小攤的 buyOnly、buyMult（同 game.js buysHere）
         if (D.ITEMS[o.k] && D.ITEMS[o.k].type === 'quest') return;
-        const town = D.PLACES[SB.place].price, p = P(town, o.k); if (!p) return;
+        const town = D.PLACES[SB.place] ? D.PLACES[SB.place].price : D.NODES[SB.place].price, p = P(town, o.k); if (!p) return; // DEV-NODE：新地點的小攤用最近那個鎮的行情
         const g = SB.type === 'apoth' && ['herb', 'potion'].includes(cls) ? gs : 1;
         const got = Math.max(1, Math.floor(p * pb * m * g)); const net = got - (['huiyao', 'duyin'].includes(SB.place) ? Math.floor(got * 0.05) : 0);
         if (net > buy && D.ITEMS[o.k] && D.ITEMS[o.k].type === 'goods' && ['salt', 'pig_iron', 'yam', 'smoked'].includes(o.k)) { goods[nm] = Math.max(goods[nm] || 0, net - buy); return; }

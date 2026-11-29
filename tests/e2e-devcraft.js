@@ -130,7 +130,7 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
       noFormIcon: forms.flatMap((f) => props.map((p) => 'cf_' + f + '_' + p)).filter((k) => !IC.has(k)),
       stations: T.stations.map((s) => s.id + ':' + s.grade + ':' + s.slots + ':' + s.cap).join(),
       recGrades: T.recipes.map((r) => r.id + ':' + r.grade).join(), affixes: Object.keys(T.affixes).length,
-      water: Object.keys(D.WILDS).filter((k) => D.WILDS[k].water).join(),
+      water: Object.keys(D.WILDS).filter((k) => D.WILDS[k].water && !D.WILDS[k].site).join(), // DEV-NODE：新地點（河橋、淺灘、水寨）另在 e2e-devnode 驗
     };
   });
   check('2.1：13 種藥性、5 組相剋；材料 21 種（現有 9＋新 12）', data.props === 13 && data.oppose === 5 && data.mats === 21 && data.newMats === 12, data);
