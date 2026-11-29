@@ -1,0 +1,222 @@
+/* 《山海錄》地點模板（DEV-NODE；依據 docs/specs/SPEC-NODE.md 第 3 節）
+ * 載入時由 D.SITES（js/sites_data.js）產生 NODES／WILDS／BUILDINGS／EDGES，並把新地點補進各系統的地點名單（3.6：沒列到的用分區預設）。
+ * 執行期的小玩法（過路費、看碑、歇腳、看石、看標竿、看蹄痕、看霧牆、每幾日補一次的採集點）也在這一檔；game.js 只在幾個掛點呼叫 SHL_SITES。
+ * 須在 js/data.js、js/law_data.js、js/dyn_data.js、js/world_data.js、js/world.js、js/lore.js、js/time.js、js/sick_data.js、js/sites_data.js 之後，js/game.js 之前載入。
+ * 既有 15 個地點不改寫（有手畫場景）；只有被新地點插進中間的邊會拆段（時數守恆）。 */
+'use strict';
+
+window.SHL_SITES = (function () {
+  const D = window.SHL_DATA, WD = window.SHL_WORLD_DATA, TM = window.SHL_TIME;
+  if (!D || !D.SITES || !WD) return null;
+
+  // ================= 地圖點 =================
+  const PT = {};
+  WD.points.forEach((a) => { const p = {}; WD.pointFields.forEach((k, i) => (p[k] = a[i])); PT[p.id] = p; });
+  const BLOCK = { '灰窯原・官道帶': 'gd', '灰窯原・野徑藥林': 'yj', '灰窯原・窯礦坡': 'yk', '灰窯原・腐沼塚地': 'fz', '灰窯原・獸徑裂口': 'sj' };
+  const BASE_NODES = Object.keys(D.NODES);                 // 原本的 15 個地點（錨點只從這裡挑）
+  const BASE_EDGES = D.EDGES.slice();
+  const ekey = (a, b) => [a, b].sort().join('-');
+  // 3.2 類型 → 預設擺件組與圖示（野外再看第一個採集點是不是礦）
+  const LOOK = { 聚落: 'hut', 地標: 'stone', 廟壇: 'shrine', 關口: 'gate' };
+  const ICON = { 聚落: 'n_site_hut', 地標: 'n_site_mark', 廟壇: 'n_site_shrine', 關口: 'n_site_gate' };
+  // 3.4 格位（顯示座標 796×404）：4 個採集格、建築用的擺件格 1–2（點擊範圍）、篝火固定右下
+  const GSLOT = [[120, 262], [300, 300], [470, 262], [620, 300]];
+  const BSLOT = [[478, 92, 160, 112], [142, 92, 160, 112]];
+  const FIRE = { x: 724, y: 322 };
+  const WW = 60; // 路線的「野徑段數」改用權重：原本一條野徑＝60，被拆成 n 段的每段 60/n，拆邊前後同一條路線的段數不變
+
+  function siteId(pt) { const s = D.SITES[pt]; return (s && s.id) || pt.toLowerCase().replace('-', ''); }
+  function blockOf(id) { const N = D.NODES[id]; if (D.DYN && D.DYN.NODE_BLOCK && D.DYN.NODE_BLOCK[id]) return D.DYN.NODE_BLOCK[id]; const p = N && PT[N.pt]; return p ? BLOCK[p.block] || null : null; }
+  function riskOf(id) { const X = D.WILDS[id] || D.DUNGEONS[id]; return X ? (X.risk === '中高' ? '高' : X.risk) : '低'; }
+  function dist(p, n) { return Math.hypot(p.x - n.x, p.y - n.y); }
+  // 點到邊 a–b：投影比例 t（自 a 起算）與距離
+  function proj(p, e) {
+    const A = D.NODES[e.a], B = D.NODES[e.b], vx = B.x - A.x, vy = B.y - A.y, L2 = vx * vx + vy * vy;
+    const t = ((p.x - A.x) * vx + (p.y - A.y) * vy) / L2;
+    return { t, d: Math.abs((p.x - A.x) * vy - (p.y - A.y) * vx) / Math.sqrt(L2) };
+  }
+  // 3.3 末端時數：距離 ÷ 8，向上取到半小時，0.5–2
+  function stubHours(d) { return Math.min(2, Math.max(0.5, Math.ceil((d / 8) * 2 - 1e-9) / 2)); }
+  // 3.3 拆邊時數：照投影比例，先無條件捨去到半小時（每段至少 0.5），差額補給捨去最多的那段；各段相加＝原時數
+  function splitHours(h, ts) {
+    const cuts = [0].concat(ts, [1]), raw = [], f = [];
+    for (let i = 1; i < cuts.length; i++) { const r = (cuts[i] - cuts[i - 1]) * h; raw.push(r); f.push(Math.max(0.5, Math.floor(r * 2 + 1e-9) / 2)); }
+    let diff = h - f.reduce((a, b) => a + b, 0);
+    while (Math.abs(diff) > 1e-9) {
+      let k = 0;
+      if (diff > 0) { raw.forEach((r, i) => { if (r - f[i] > raw[k] - f[k]) k = i; }); f[k] += 0.5; diff -= 0.5; }
+      else { f.forEach((x, i) => { if (x > f[k]) k = i; }); if (f[k] <= 0.5) break; f[k] -= 0.5; diff += 0.5; }
+    }
+    return f;
+  }
+
+  // ================= 產生（3.1） =================
+  const LIST = Object.keys(D.SITES).filter((pt) => PT[pt]).sort();
+  const INFO = {};       // id → { pt, block, type, attach: {to,h} | {edge,t} }
+  const inserts = {};    // 原邊 key → [{ id, t }]
+  LIST.forEach((pt) => {
+    const s = D.SITES[pt], p = PT[pt], id = siteId(pt), type = p.type;
+    const pts = (s.points || []);
+    const look = s.look || LOOK[type] || (pts[0] && pts[0][0] === 'ore' ? 'ore' : 'herb');
+    const ic = s.ic || ICON[type] || (pts[0] && pts[0][0] === 'ore' ? 'n_site_ore' : 'n_site_herb');
+    const town = BASE_NODES.filter((n) => D.PLACES[n] && D.PLACES[n].price).sort((a, b) => dist(p, D.NODES[a]) - dist(p, D.NODES[b]))[0];
+    D.NODES[id] = { name: p.name, g: p.name.slice(0, 1), ic, kind: 'site', pt, x: p.x, y: p.y, site: pt, look, price: D.PLACES[town].price };
+    if (s.hidden) D.NODES[id].hidden = true;
+    const I = INFO[id] = { pt, id, block: BLOCK[p.block] || null, type, look };
+    // 3.3 連路
+    const A = s.attach;
+    let at = null;
+    if (A && A.to) at = { to: A.to };
+    else if (A && A.via) { const e = BASE_EDGES.find((x) => ekey(x.a, x.b) === ekey(A.via[0], A.via[1])); if (e) at = { edge: e, t: Math.min(0.95, Math.max(0.05, proj(p, e).t)) }; }
+    if (!at) {
+      let best = null;
+      BASE_EDGES.forEach((e) => { if (D.NODES[e.a].hidden || D.NODES[e.b].hidden) return; const q = proj(p, e); if (q.d <= 1.0 && q.t >= 0.15 && q.t <= 0.85 && (!best || q.d < best.d)) best = { edge: e, t: q.t, d: q.d }; });
+      if (best) at = { edge: best.edge, t: best.t };
+    }
+    if (!at) at = { to: BASE_NODES.filter((n) => !D.NODES[n].hidden).sort((a, b) => dist(p, D.NODES[a]) - dist(p, D.NODES[b]))[0] };
+    if (at.to) { at.d = dist(p, D.NODES[at.to]); at.h = stubHours(at.d); }
+    else (inserts[ekey(at.edge.a, at.edge.b)] = inserts[ekey(at.edge.a, at.edge.b)] || []).push({ id, t: at.t });
+    I.attach = at;
+    // 風險：末端取錨點；插在邊中間的取投影比較近的那一端
+    I.anchor = at.to || (at.t < 0.5 ? at.edge.a : at.edge.b);
+    // WILDS（同野外欄位；採集點依序放進採集格）
+    D.WILDS[id] = {
+      risk: s.risk || riskOf(I.anchor), wood: s.wood || '中', water: s.water || false, scene: p.hint,
+      points: pts.map((q, i) => { const E = q[0] === 'track' ? D.ENEMIES[q[1]] : null; const g = GSLOT[i % GSLOT.length]; return { id: 's' + (i + 1), kind: q[0], [E ? 'enemy' : 'item']: q[1], max: q[2], every: q[3] || 0, x: g[0], y: g[1], label: E ? E.name.slice(-1) + '跡' : D.ITEMS[q[1]].name }; }),
+      fire: FIRE, ambush: s.ambush || null, shelter: s.shelter || null, exposed: !!s.exposed, site: pt,
+    };
+    // 建築（每個 svc 一棟，place＝這個地點；NPC 只有名字，沒有頭像就顯示名字第一個字）
+    (s.svc || []).forEach((v, i) => {
+      const bid = id + '_' + i, nid = 'np_' + bid, B = Object.assign({}, v, { place: id, npc: nid, slot: i });
+      D.BUILDINGS[bid] = B;
+      D.NPCS[nid] = { name: (v.npc && v.npc.name) || v.name, title: (v.npc && v.npc.title) || '' };
+    });
+    if (s.explore) D.EXPLORE[id] = s.explore;
+    const LO = window.SHL_LORE; if (LO && LO.VISIT && !LO.VISIT[id]) LO.VISIT[id] = s.visit || ('來到' + p.name + '。' + p.hint + '。');
+  });
+  // 拆邊：同一條邊上有好幾個點，依投影位置排序、一次拆成多段
+  Object.keys(inserts).forEach((k) => {
+    const e = BASE_EDGES.find((x) => ekey(x.a, x.b) === k), list = inserts[k].sort((a, b) => a.t - b.t);
+    const hs = splitHours(e.h, list.map((x) => x.t)), chain = [e.a].concat(list.map((x) => x.id), [e.b]);
+    const segs = hs.map((h, i) => { const o = { a: chain[i], b: chain[i + 1], h, orig: k, oa: e.a, ob: e.b, ww: WW / hs.length }; if (e.road) o.road = true; return o; });
+    D.EDGES.splice(D.EDGES.indexOf(e), 1, ...segs);
+    list.forEach((x) => { INFO[x.id].segs = segs; });
+    // 3.6 JUR_ROAD：拆開的官道邊，兩段都繼承原本的管轄
+    const LJ = D.LAW && D.LAW.JUR_ROAD;
+    if (LJ && LJ.some(([a, b]) => ekey(a, b) === k)) segs.forEach((g) => LJ.push([g.a, g.b]));
+  });
+  Object.keys(INFO).forEach((id) => { const at = INFO[id].attach; if (at.to) D.EDGES.push({ a: at.to, b: id, h: at.h, stub: true }); }); // 末端點的邊一律是野徑
+
+  // ================= 3.6 各系統名單：沒列到的用分區預設 =================
+  Object.keys(INFO).forEach((id) => {
+    const b = INFO[id].block, s = D.SITES[INFO[id].pt];
+    if (D.DYN && D.DYN.NODE_BLOCK && b) D.DYN.NODE_BLOCK[id] = b;                              // 局部路險、動態事件的分區
+    if (D.LAW && D.LAW.JUR_NODE && (s.jur || b === 'gd')) D.LAW.JUR_NODE[id] = s.jur || 'wang'; // 官道帶＝王法；其他分區不在管轄內
+    if (D.WX && D.WX.REDMIST && b === 'sj') D.WX.REDMIST.WEST.push(id);                       // 紅霧潮：獸徑裂口在內
+    const SK = window.SHL_SICK_DATA; if (SK && SK.COND && b === 'fz') SK.COND.swampLocs.push(id); // 生病：腐沼塚地照腐骨沼的條件
+  });
+  // 世界地圖：新地點不再畫成「只能看的點」
+  if (window.SHL_WORLD && window.SHL_WORLD.GAME_NODE_OF) Object.keys(INFO).forEach((id) => (window.SHL_WORLD.GAME_NODE_OF[INFO[id].pt] = id));
+
+  // ================= 執行期 =================
+  const G = () => window.SHL, K = () => window.SHL._k, S = () => window.SHL._k.S;
+  const isSite = (id) => !!(D.NODES[id] && D.NODES[id].kind === 'site');
+  const tx = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (v && v[k] !== undefined ? v[k] : m));
+  function X() { const s = S(); if (!s.sites || typeof s.sites !== 'object') s.sites = { got: {}, pole: -1, seen: {} }; return s.sites; }
+  function today() { return K().dayOf(S().t); }
+
+  // 路線權重（game.js route() 與 riskBase 用）：被拆的邊照原本那一條算
+  function wildW(e) { return e.road ? 0 : e.ww === undefined ? WW : e.ww; }
+  function origCount(edges) { return new Set(edges.map((e) => e.orig || e)).size; }
+
+  // 每幾日補一次的採集點（沼底骨層 3 日）：上次採過之後未滿 every 日，今天的上限是 0
+  function ptMax(id, p, m) { if (!p.every) return m; const last = X().got[id + ':' + p.id]; return last !== undefined && today() - last < p.every ? 0 : m; }
+  if (TM) TM.on('gather.done', (e) => { const W = D.WILDS[e.loc]; const p = W && W.site && W.points.find((q) => q.id === e.pt); if (p && p.every) X().got[e.loc + ':' + p.id] = today(); });
+
+  // 看標竿：當天經過腐骨沼的路段，路險 ×0.9
+  if (TM) TM.mod('riskMul', (c) => { const s = window.SHL && S(); if (!s || !s.sites || !c.edges || (c.kind !== 'walk' && c.kind !== 'brief')) return 1; const P = s.sites.pole; if (!P || P.day !== K().dayOf(c.t)) return 1; return c.edges.some((e) => e.a === P.at || e.b === P.at) ? P.mul : 1; });
+
+  // ---------- 過路費（3.5） ----------
+  function tollFee(id) {
+    const N = D.NODES[id], s = N && N.site && D.SITES[N.site], T = s && s.toll; if (!T || !T.fee) return 0;
+    if (T.free && Object.keys(T.free).some((f) => K().repOf(f) >= T.free[f])) return 0;
+    return T.fee;
+  }
+  // 路線上（不含出發點）的關口：[{ id, fee, check }]
+  function tollsOn(edges) { return (edges.stops || []).filter((id) => { const N = D.NODES[id]; return N && N.site && D.SITES[N.site].toll; }).map((id) => ({ id, fee: tollFee(id), check: !!D.SITES[D.NODES[id].site].toll.check })); }
+  function tollTotal(edges) { return tollsOn(edges).reduce((a, t) => a + t.fee, 0); }
+  function wantedWang() { const w = S().wanted && S().wanted.wang; return !!(w && w.tier >= 1); }
+  // travel() 出發前呼叫：回傳 { stop: 改走到這個稅卡就停下 } 或 { event: true } 或 { pay: n }
+  function beforeTravel(to, p) {
+    let ts = tollsOn(p.edges); if (!ts.length) return null;
+    const chk = ts.find((t) => t.check), stop = chk && wantedWang() && window.SHL_LAW ? chk.id : null; // 被通緝：走到稅卡就停下，照城門的盤查流程
+    if (stop) ts = ts.slice(0, ts.indexOf(chk) + 1);
+    const fee = ts.reduce((a, t) => a + t.fee, 0);
+    if (S().silver >= fee) return fee || stop ? { pay: fee, ts, stop } : null;
+    const first = ts.find((t) => t.fee);
+    const nm = D.NODES[first.id].name;
+    S().event = { id: 'site', dest: first.id, to, result: null, dyn: { title: nm + '・過路費', text: tx('橫木放下來了。稅兵伸手：「過卡 {fee} 兩。」你身上只有 {have} 兩。', { fee, have: S().silver }),
+      opts: [{ k: 'force', label: '硬闖', note: '不給錢衝過去：算逃稅，稅兵會攔下盤查' }, { k: 'back', label: '回頭', note: '不過卡，留在原地' }] } };
+    S().scene = 'event';
+    return { event: true };
+  }
+  function paid(r) { if (!r || !r.pay) return; S().silver -= r.pay; K().log(tx('過卡繳了過路費 {n} 兩（{at}）。', { n: r.pay, at: r.ts.filter((t) => t.fee).map((t) => D.NODES[t.id].name).join('、') })); }
+  function choose(k) {
+    const s = S(), ev = s.event; if (!ev || ev.result) return;
+    if (k === 'back') { ev.result = '你轉身回頭。'; ev.after = 'stay'; K().log(ev.result); return; }
+    if (k === 'force') {
+      // 照逃稅處理：善惡記一筆，再走法紀的盤查（逃稅的罪在盤查裡認了才加通緝）
+      const LAW = window.SHL_LAW; s.event = null;
+      s.fire = false; s.tarpAt = null;
+      K().passTime(G().travelPreview(ev.dest).hours, { exposure: 'outdoor' }); if (s.dead) return;
+      s.loc = ev.dest; s.ground = { node: ev.dest, items: [] };
+      if (LAW) { LAW.act('evade_tax', { seen: true, jur: 'wang', loc: ev.dest }); LAW.openCheck(ev.dest, 'wang', [{ id: 'evade_tax' }], { title: D.NODES[ev.dest].name + '・硬闖', then: 'enter' }); }
+      else K().enterNode(ev.dest);
+    }
+  }
+  function eventDone(ev) { const s = S(); s.scene = 'map'; s.dest = ev.to || null; }
+
+  // ---------- 地點的「看」動作 ----------
+  function acts(id) { const N = D.NODES[id]; return (N && N.site && D.SITES[N.site].acts) || []; }
+  function act(k) {
+    const s = S(), A = acts(s.loc).find((a) => a.k === k); if (!A || s.scene !== 'wild' || s.dead) return;
+    const k0 = K(), nm = D.NODES[s.loc].name;
+    if (k === 'nap') { k0.passTime(2, { fat: -20 }); k0.log('在' + nm + '的長凳上歇了兩個小時，疲累 −20。'); return k0.commit(); }
+    k0.passTime(0.5, { fat: 1 }); if (s.dead) return k0.commit();
+    if (A.text) k0.log(A.text);
+    if (k === 'ways') {
+      const near = BASE_NODES.filter((n) => G().known(n)).map((n) => ({ n, e: G().route(s.loc, n) })).filter((o) => o.e.length).map((o) => ({ n: o.n, h: G().walkHours(o.e), dir: dirName(D.NODES[s.loc], D.NODES[o.n]) })).sort((a, b) => a.h - b.h).slice(0, 3);
+      k0.log('石頭上刻的箭頭：' + near.map((o) => o.dir + '・' + D.NODES[o.n].name + ' ' + o.h + ' 小時').join('；') + '。');
+    } else if (k === 'pole') { X().pole = { day: today(), at: A.at, mul: A.mul }; k0.log('照著白布條走，今天往' + D.NODES[A.at].name + '的路好認多了（路險 ×' + A.mul + '）。', 'good'); }
+    else if (k === 'tracks') {
+      const W = s.world, d = today();
+      const town = W.tide ? W.tide.town : null;
+      k0.log(town ? '蹄痕新鮮，全朝著' + D.NODES[town].name + '去。獸潮已經到了。' : '蹄痕一層疊一層，都往東。照痕跡的新舊看，下一波大概 ' + Math.max(1, W.next - d) + ' 天後。', town || W.next - d <= 1 ? 'bad' : '');
+    } else if (k === 'mist') { k0.log('侵蝕 +' + A.corrupt + '。', 'bad'); window.SHL._debug.addCorrupt(A.corrupt); }
+    if (A.codex) window.SHL._debug.addCodex(A.codex, A.label);
+    k0.commit();
+  }
+  function dirName(a, b) { const ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI; return ['東', '東南', '南', '西南', '西', '西北', '北', '東北'][((Math.round(ang / 45) % 8) + 8) % 8]; }
+
+  // ---------- 畫面：野外畫面多一條建築列與「看」的按鈕（ui.js 呼叫） ----------
+  function wildHtml(st) {
+    const id = st.loc; if (!isSite(id)) return '';
+    let h = '';
+    Object.keys(D.BUILDINGS).forEach((bid) => {
+      const B = D.BUILDINGS[bid]; if (B.place !== id) return;
+      const b = BSLOT[B.slot % BSLOT.length], shut = !G().isOpen(bid, st.t);
+      h += '<div class="bld" data-a="tab" data-v="' + bid + '" data-testid="bld-' + bid + '" style="left:' + b[0] + 'px;top:' + b[1] + 'px;width:' + b[2] + 'px;height:' + b[3] + 'px" title="' + B.name + '"><span>' + B.name + (shut ? '<em class="shut">' + D.TIME_STR.closed + '</em>' : '') + '</span></div>';
+    });
+    const A = acts(id), T = D.SITES[D.NODES[id].site].toll, F = PT[D.NODES[id].pt].faction;
+    if (A.length || T || /^爭/.test(F)) {
+      h += '<div style="position:absolute;left:6px;top:40px;display:flex;flex-direction:column;gap:4px;z-index:4" data-testid="site-acts">';
+      if (/^爭/.test(F)) h += '<span class="pill" style="position:static;align-self:flex-start" data-testid="site-faction">勢力相爭：' + F.replace(/^爭：/, '').replace('/', '／') + '</span>';
+      if (T) { const fee = tollFee(id); h += '<span class="pill" style="position:static;align-self:flex-start" data-testid="site-toll">' + T.owner + '稅卡・過卡 ' + (fee ? fee + ' 兩' : '免收') + '</span>'; }
+      A.forEach((a) => (h += '<button class="btn gold" style="align-self:flex-start;height:26px" data-a="siteAct" data-v="' + a.k + '" data-testid="site-' + a.k + '" title="' + a.note + '">' + a.label + '<small style="margin-left:6px;font-weight:400">' + a.note + '</small></button>'));
+      h += '</div>';
+    }
+    return h;
+  }
+
+  return { LIST, INFO, PT, siteId, blockOf, isSite, wildW, origCount, ptMax, tollFee, tollsOn, tollTotal, beforeTravel, paid, choose, eventDone, acts, act, wildHtml, splitHours, stubHours, BSLOT, GSLOT };
+})();

@@ -174,14 +174,15 @@ window.SHL_LAW = (function () {
   function refuse(bid) {
     const s = st(), B = D.BUILDINGS[bid]; if (!B) return null;
     const NP = D.NPCS[B.npc] || { name: B.name }; const name = NP.name;
-    const free = B.type === 'bone' || B.type === 'crow' || bid === 'yz_peddler';
+    const inn = B.type === 'inn' || !!B.asInn; // DEV-NODE：聚落的借宿照客棧的規矩（兇名、通緝不收）；撿骨師的棚子照舊誰都收
+    const free = (B.type === 'bone' && !B.asInn) || B.type === 'crow' || bid === 'yz_peddler';
     if (s.hunt.on && !free) return tx(STR.refuse.official, { name, why: STR.why.hunt });
     const jt = jurTierHere(s, bid);
     if (jt >= 3 && !free) return tx(STR.refuse.official, { name, why: jt >= 4 ? STR.why.t4 : STR.why.t3 });
-    if (jt === 2 && B.type === 'inn') return tx(STR.refuse.inn, { name, why: STR.why.t2 });
+    if (jt === 2 && inn) return tx(STR.refuse.inn, { name, why: STR.why.t2 });
     if (s.karma.tier === 'xiong') {
       const why = STR.why.xiong;
-      if (B.type === 'inn') return tx(STR.refuse.inn, { name, why });
+      if (inn) return tx(STR.refuse.inn, { name, why });
       if (B.type === 'crow') return tx(STR.refuse.crow, { name });
       if (B.type === 'board') return tx(STR.refuse.board, { why });
       if (B.faction === 'dawn') return tx(STR.refuse.dawn, { name, why });
@@ -411,7 +412,7 @@ window.SHL_LAW = (function () {
 
   // 城門（7.1）：城鎮節點；回 true 表示城門接手（開了事件）
   function gate(id) {
-    const s = st(), N = D.NODES[id]; if (!N || N.kind !== 'town') return false;
+    const s = st(), N = D.NODES[id]; if (!N || (N.kind !== 'town' && !(N.site && (D.SITES[N.site].toll || {}).check))) return false; // DEV-NODE：會盤查的稅卡也算城門
     if (s.law.gatePass === id) { s.law.gatePass = null; return false; }
     const jur = jurAt(id);
     if (jur !== 'wang' && jur !== 'jun') return false;

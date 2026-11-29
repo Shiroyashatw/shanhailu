@@ -10,6 +10,9 @@
   const DYNX = window.SHL_DYNUI || null; // DEV-DYN 動態地點與事件的畫面（js/ui_dyn.js）
   const SKX = window.SHL_SICK || null, PDX = window.SHL_PEDDLER || null; // DEV-SICK 生病、生吃（js/sick.js）與流浪商人（js/peddler.js）
   const SC = window.SHL_SCENES || { has: () => false, buildings: {} };
+  const STX = window.SHL_SITES || null; // DEV-NODE 地點模板（js/sites.js）：野外畫面的建築列與「看」的按鈕
+  // DEV-NODE：沒有手畫 wild_<id> 的新地點用組出來的 site_<id>
+  const wildBg = (id) => (SC.has('wild_' + id) ? 'wild_' + id : SC.has('site_' + id) ? 'site_' + id : null);
   const Q = new URLSearchParams(location.search);
   // 戰鬥演出：?fx=0 關閉（自動化測試用）
   const FXON = Q.get('fx') !== '0';
@@ -451,7 +454,7 @@
     else if (p) {
       const n = D.NODES[dest];
       // DEV-WX：颶風來襲野徑不通、斷路沒得繞時寫「路不通」；大霧走野徑寫「大霧可能迷路」
-      const wsub = p.blocked ? '<em class="red" data-testid="route-blocked">路不通（' + D.WX_STR.kinds.typhoon + '）</em>' : '經 ' + p.via + (p.lostP ? '<em class="red" data-testid="route-lost">・大霧可能迷路</em>' : '') + (DYNX ? DYNX.departSub(S) : '');
+      const wsub = p.blocked ? '<em class="red" data-testid="route-blocked">路不通（' + D.WX_STR.kinds.typhoon + '）</em>' : '經 ' + p.via + (p.toll ? '<em class="gold" data-testid="route-toll">・過路費 ' + p.toll + ' 兩</em>' : '') + (p.lostP ? '<em class="red" data-testid="route-lost">・大霧可能迷路</em>' : '') + (DYNX ? DYNX.departSub(S) : '');
       h += '<div class="dic">' + ico(n.ic, n.g, 32) + '</div><div class="dname"><b>' + n.name + '</b><span class="sub">' + wsub + '</span></div>';
       // 底列五格：完整用詞＋懸浮說明（UI-02-05、wording-map §1）；險級走共用四檔色表 riskCls（SPEC-TIME 7.1b／AC 21）
       const vp = (k, val, cls, tid) => '<div class="vpill' + (cls || '') + '" data-hint="' + k + '" data-testid="' + (tid || 'vp-' + k) + '"><span class="vl">' + TX.map[k] + '</span><b>' + val + '</b></div>';
@@ -654,7 +657,7 @@
     const shut = !G.isOpen(S.townTab, S.t);
     h += '<div class="btitle"><b data-testid="bld-name">' + B.name + '</b><span>' + NP.name + (NP.title ? '・' + NP.title : '') + '</span>' + (F ? '<span class="bfac">' + ico(F.ic, F.g, 16) + F.name + ' ' + Math.floor(G.repOf(B.faction)) + '</span>' : '') + (shut ? '<span class="bshut" data-testid="shop-shut">' + G.closedTag(S.townTab) + '</span>' : '') + (LAWX ? LAWX.bldBtn(S, B) : '') + (RTX ? RTX.bldBtn(S, B) : '') + (DYNX ? DYNX.bldBtn(S, B) : '') + '</div>';
     h += '<div class="bsay" data-testid="say">' + esc((S.say && S.say.text) || '……') + '</div>';
-    h += '<div class="bbtns"><button class="btn" data-a="talk" data-v="' + B.npc + '" data-testid="btn-talk">閒談</button><button class="btn dark" data-a="tab" data-v="" data-testid="btn-street">回到街上</button>' + (SKX ? SKX.bldBtn(S, B) : '') + '</div></div>'; // DEV-SICK：藥鋪、藥攤、傷兵帳的「看診」
+    h += '<div class="bbtns"><button class="btn" data-a="talk" data-v="' + B.npc + '" data-testid="btn-talk">閒談</button><button class="btn dark" data-a="tab" data-v="" data-testid="btn-street">' + (D.PLACES[S.loc] ? '回到街上' : '出來') + '</button>' + (SKX ? SKX.bldBtn(S, B) : '') + '</div></div>'; // DEV-SICK：藥鋪、藥攤、傷兵帳的「看診」
     h += '<div class="tpanel' + (shut ? ' shut' : '') + '">';
     const c = G.innCost();
     const svc = (k, g, name, sub, tid, dis) => '<div class="ibox' + (dis ? ' dis' : '') + '" data-a="svc" data-v="' + k + '" data-testid="' + (tid || 'svc-' + k.split(':')[0]) + '"><span class="ic">' + g + '</span><span><b>' + name + '</b>' + sub + '</span></div>';
@@ -744,7 +747,8 @@
       h += '<div class="cell click' + rcls(it) + sel + (lock ? ' rlock' : '') + '" data-a="shop" data-v="' + i + '" data-shop="' + i + '"' + (lock ? '' : ' data-drag="shop:' + i + '"') + ' data-testid="shop-' + i + '" style="' + pos(x, y, 48, 48) + '">' + itIco(it) + ar + '<span class="pr">' + price + '</span>' + (lock ? '<span class="tl">鎖</span>' : '') + '</div>';
     }
     h += '</div>';
-    const what = B.buys === 'all' ? '什麼都收' + (B.buyMult ? '（九折）' : '') : '只收' + B.buys.map((k) => ({ herb: '藥草', potion: '藥水', ore: '礦石', eq: '裝備', beast: '獸皮獸肉', tag: '軍牌', relic: '神骨' }[k])).join('、') + '（加價 15%）';
+    // DEV-NODE：小攤可以不收（窯工棚戶）、只收某幾樣（沼民水寨只收沼鐵）、或自訂收購倍率（藥農棚 ×0.9）
+    const what = !B.buys ? '不收東西' : B.buys === 'all' ? '什麼都收' + (B.buyMult ? '（九折）' : '') : '只收' + (B.buyOnly ? B.buyOnly.map((k) => D.ITEMS[k].name) : B.buys.map((k) => ({ herb: '藥草', potion: '藥水', ore: '礦石', eq: '裝備', beast: '獸皮獸肉', tag: '軍牌', relic: '神骨' }[k]))).join('、') + (B.buyMult ? '（收購價 ×' + B.buyMult + '）' : '（加價 15%）');
     h += '<div class="ttl" style="left:0;top:128px">收購（你的貨）・' + what + '</div>';
     let n = 0;
     S.pack.forEach((it, i) => {
@@ -927,7 +931,7 @@
   const PT_IC = { herb: 'p_herb', ore: 'p_ore', track: 'p_track' };
   function sceneWild(S) {
     const W = D.WILDS[S.loc]; const ns = G.nodeState(S.loc);
-    let h = '<div class="wildscene' + scn('wild_' + S.loc) + '" data-testid="wild">';
+    let h = '<div class="wildscene' + scn(wildBg(S.loc) || 'wild_' + S.loc) + '" data-testid="wild">';
     h += '<div class="stagehead"><span class="pill">' + D.NODES[S.loc].name + '</span><span class="pill' + riskCls(W.risk) + '" data-testid="head-risk">' + tx(TX.siteRisk, { tier: W.risk }) + '</span>' + (G.tideInfo() ? '<span class="pill hot">獸潮</span>' : '') + '</div>';
     h += '<button class="btn" style="position:absolute;right:6px;top:6px;font-weight:700" data-a="toMap" data-testid="btn-leave">離開・地圖</button>';
     // DEV-WX（SPEC-WX 第 4 節）：看天色（不花時間）；颶風過後的斷路在這一端時可以清路
@@ -943,6 +947,7 @@
     if (DYNX) h += DYNX.nearHtml(S, 'wild'); // DEV-DYN：近點的「前往〔點名〕」
     if (SKX) h += SKX.wildHtml(S); // DEV-SICK：餓到警示階段時提醒可以生吃
     if (PDX) h += PDX.wildHtml(S); // DEV-SICK：流浪商人（到了才看得到）
+    if (STX) h += STX.wildHtml(S); // DEV-NODE：新地點的建築與「看」的動作
     G.wildPoints(S.loc).forEach((p) => {
       const n = ns.pts[p.id] || 0; const done = n <= 0;
       h += '<div class="gpt' + (done ? ' done' : '') + '" data-a="gpt" data-v="' + p.id + '" data-testid="gpt-' + p.id + '" style="left:' + (p.x - 22) + 'px;top:' + (p.y - 22) + 'px">' + ico(PT_IC[p.kind], '', 32) + '</div>';
@@ -1041,7 +1046,7 @@
   function combatBg(ctx) {
     if (ctx.type === 'dungeon') return scn('dg_' + ctx.node);
     if (ctx.type === 'event') return scn('road');
-    return SC.has('wild_' + ctx.node) ? scn('wild_' + ctx.node) : SC.has('dg_' + ctx.node) ? scn('dg_' + ctx.node) : scn('road');
+    return wildBg(ctx.node) ? scn(wildBg(ctx.node)) : SC.has('dg_' + ctx.node) ? scn('dg_' + ctx.node) : scn('road');
   }
   function sceneCombat(S) {
     const c = S.combat;
@@ -1092,7 +1097,7 @@
     h += '<div class="logbox" style="top:588px;height:114px" data-testid="log">' + logLines(S, 6) + '</div>';
     return h;
   }
-  function backdrop(S) { return '<div class="backdrop' + (SC.has('wild_' + S.loc) ? scn('wild_' + S.loc) : SC.has('dg_' + S.loc) ? scn('dg_' + S.loc) : scn('road')) + '"><div class="cshade"></div></div>'; }
+  function backdrop(S) { return '<div class="backdrop' + (wildBg(S.loc) ? scn(wildBg(S.loc)) : SC.has('dg_' + S.loc) ? scn('dg_' + S.loc) : scn('road')) + '"><div class="cshade"></div></div>'; }
   function sceneLoot(S) {
     const L = S.loot;
     let h = backdrop(S) + '<div class="panel" style="left:198px;top:120px;width:400px" data-testid="loot"><h2>' + L.title + '</h2>';
@@ -1467,6 +1472,7 @@
       case 'gatherWood': return G.gatherWood();
       case 'lookSky': return G.lookSky(); // DEV-WX
       case 'clearRoad': return G.clearRoad(); // DEV-WX
+      case 'siteAct': return STX && STX.act(v); // DEV-NODE
       case 'gather': return G.gather(v);
       case 'gpt': { const p = G.wildPoints(S.loc).find((x) => x.id === v); return G.gather(p.kind, v); }
       case 'camp': return G.camp();
