@@ -115,6 +115,9 @@
     });
     return out;
   }
+  // 聚合標記用哪個地點的名字：城鎮 > 關口 > 驛站 > 據點 > 其他
+  const NRANK = { 大城: 0, 城: 1, 鎮: 2, 關口: 3, 驛站: 4, 據點: 5, 地城: 6, 裂口: 6 };
+  function nodeRank(o) { const p = WO.POINTS[o.n.pt], t = o.src ? o.src.kind : p ? p.type : ''; return NRANK[t] === undefined ? 9 : NRANK[t]; }
   // 某一點落在哪個大區、灰窯原的哪個分區（格圖）
   function gridAt(name, names, x, y) { const g = WO.grid(name), xi = Math.floor(x), yi = Math.floor(y); if (!g || xi < 0 || yi < 0 || xi >= WO.W || yi >= WO.H) return ''; const k = g[yi * WO.W + xi]; return k ? names[k - 1] || '' : ''; }
   const regionAt = (x, y) => gridAt('regions', WO.data.regionNames, x, y);
@@ -205,7 +208,7 @@
       if (g.length === 1) { const o = g[0]; return { one: o, x: sx(o.x), y: sy(o.y), x0: sx(o.x), y0: sy(o.y), w: box, h: box }; }
       const blocks = Array.from(new Set(g.map((o) => o.block))), regs = Array.from(new Set(g.map((o) => o.region)));
       // 群名：幾乎全部都在這一群＝灰窯原；同一分區＝分區名；否則用群裡最重要的地點（城鎮優先）＋「一帶」
-      const top = g.slice().sort((p, q) => ((p.n.kind === 'town' ? 0 : 1) - (q.n.kind === 'town' ? 0 : 1)) || (sx(p.x) + sy(p.y) * 0.01) - (sx(q.x) + sy(q.y) * 0.01))[0];
+      const top = g.slice().sort((p, q) => nodeRank(p) - nodeRank(q) || p.x - q.x)[0];
       const nm = g.length >= items.length * 0.8 && regs.length === 1 && regs[0] ? regs[0] : blocks.length === 1 && blocks[0] ? blockShort(blocks[0]) : top.name + '一帶';
       const txt = nm + ' ' + g.length, w = tw(nm, 13) + 38;
       return { grp: g, name: nm, txt, x, y, x0: x, y0: y, w, h: 28 };
@@ -249,13 +252,20 @@
     // ---- 目的地的路程提示（route-tip）：放在目的地旁邊、不蓋任何標記 ----
     const dest = ctx.dest, p = ctx.p;
     if (p && dest && p.edges && p.edges.length) {
+      // 路線本身也當成障礙（提示框不要蓋在亮起來的路上）；真的放不下才不管它
+      const routeR = [];
+      p.edges.forEach((e) => { const path = edgePath(ctx.D, e); for (let t = 0; t <= 1.0001; t += 0.05) { const a = along(path, Math.min(1, t)); routeR.push([sx(a[0]) - 5, sy(a[1]) - 5, 10, 10]); } });
+      const free0 = free; const freeR = (r) => free0(r) && routeR.every((q) => !hit(r, q));
       const dm = L.allMarks.find((m) => (m.one ? m.one.id === dest && !m.one.src : m.grp.some((o) => o.id === dest && !o.src)));
       const w = 196, h = 44, cx = dm ? dm.x : HX, top = dm ? dm.by : 60, bot = dm ? dm.by + dm.h : 60;
       const cand = [];
       for (const d of [8, 30, 60, 90, 130]) cand.push([cx - w / 2, top - h - d], [cx - w / 2, bot + d], [dm ? dm.bx - w - d : 0, dm ? dm.y - h / 2 : 0], [dm ? dm.bx + dm.w + d : 0, dm ? dm.y - h / 2 : 0]);
       let r = null;
-      for (const c of cand) { const q = [clamp(Math.round(c[0]), 6, MW - w - 6), clamp(Math.round(c[1]), 44, MH - h - 6), w, h]; if (free(q)) { r = q; break; } }
-      if (!r) { let bd = 1e9; for (let yy = 44; yy <= MH - h - 6; yy += 10) for (let xx = 6; xx <= MW - w - 6; xx += 12) { const q = [xx, yy, w, h]; const d2 = Math.hypot(xx + w / 2 - cx, yy + h / 2 - (dm ? dm.y : 60)); if (d2 < bd && free(q)) { bd = d2; r = q; } } }
+      for (const fr of [freeR, free0]) {
+        for (const c of cand) { const q = [clamp(Math.round(c[0]), 6, MW - w - 6), clamp(Math.round(c[1]), 44, MH - h - 6), w, h]; if (fr(q)) { r = q; break; } }
+        if (!r) { let bd = 1e9; for (let yy = 44; yy <= MH - h - 6; yy += 10) for (let xx = 6; xx <= MW - w - 6; xx += 12) { const q = [xx, yy, w, h]; const d2 = Math.hypot(xx + w / 2 - cx, yy + h / 2 - (dm ? dm.y : 60)); if (d2 < bd && fr(q)) { bd = d2; r = q; } } }
+        if (r) break;
+      }
       if (!r) r = [6, 44, w, h];
       occ.push(r); L.tip = { r, txt: ctx.tx(ctx.TX.map.bubble1, p) + '<br>' + ctx.tx(ctx.TX.map.bubble2, p) };
     }
