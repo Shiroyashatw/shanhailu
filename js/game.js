@@ -1439,7 +1439,8 @@ window.SHL = (function () {
     const c = innCost();
     switch (k) {
       case 'rest': if (!inBld('inn') || !pay(c.rest)) return;
-        sleepToMorning({ hpFloor: 1 }); S.hp = maxHp(); S.fat = 0; S.cold = 0; // 6.4：客棧睡一夜寒意歸 0（與疲累同步） if (S.corrupt) { S.corrupt = Math.max(0, S.corrupt - 10); S.hp = maxHp(); }
+        // 6.4：客棧睡一夜寒意歸 0（與疲累同步）；侵蝕 −10（v0.3 既有；DEV-TIME 合併時這段被接到註解後面而失效，1129 數值抽查發現後修回）
+        sleepToMorning({ hpFloor: 1 }); S.fat = 0; S.cold = 0; if (S.corrupt) S.corrupt = Math.max(0, S.corrupt - 10); S.hp = maxHp();
         log('歇了一夜，疲累清零、生命回滿。', 'good'); break;
       // DEV-CAMP（SPEC-CAMP 3）：兩間客棧賣柴，1 兩 1 根
       case 'wood': if (!inBld('inn')) return; if (!canAdd({ k: 'wood', n: 1 })) { log('行囊放不下。', 'bad'); return emit(); } if (!pay(D.CAMP.INN_WOOD)) return;

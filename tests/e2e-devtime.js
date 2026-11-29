@@ -223,13 +223,14 @@ const at = (d, hh, mm) => (d - 1) * 1440 + hh * 60 + (mm || 0);
     // 實際推進：城鎮街上 −3／h、建築內 −6／h、客棧睡一夜歸 0
     S.t = (100 - 1) * 1440 + 9 * 60; S.loc = 'huiyao'; G.enterHere(); S.cold = 50; G._debug.passTime(2); const town = S.cold;
     G.setTab('hy_inn'); G._debug.passTime(2); const indoor = S.cold;
-    S.cold = 70; S.t = (100 - 1) * 1440 + 22 * 60; S.silver = 99; G.service('rest'); const inn = S.cold;
-    return { rows: Object.fromEntries(rows), relief, town, indoor, inn };
+    S.cold = 70; S.corrupt = 18; S.t = (100 - 1) * 1440 + 22 * 60; S.silver = 99; G.service('rest'); const inn = S.cold; const innCorrupt = S.corrupt, innHp = [S.hp, G.maxHp()]; S.corrupt = 0;
+    return { rows: Object.fromEntries(rows), relief, town, indoor, inn, innCorrupt, innHp };
   });
   const T64 = { '0clear': [1, 0, 0, 2], '0fog': [1, 0, 0, 2], '0rain': [2, 0, 1, 3], '1clear': [0, 0, 0, 0], '1fog': [0, 0, 0, 0], '1rain': [0, 0, 0, 1], '2clear': [2, 0, 1, 3], '2fog': [2, 0, 1, 3], '2rain': [3, 1, 2, 4], '3clear': [4, 2, 3, 5], '3fog': [4, 2, 3, 5], '3snow': [6, 4, 5, 7] };
   check('AC 8：6.4 野外累積速率表 12 列 × 4 時段逐格相符（季中、無禦寒）', Object.keys(T64).every((k) => JSON.stringify(ac8.rows[k]) === JSON.stringify(T64[k])), ac8.rows);
   check('AC 8：緩解 town −3、indoor −6、camp 晴霧 −4／雨雪 −2；地城只吃 coldOffset（預設 0）', ac8.relief.town === -3 && ac8.relief.indoor === -6 && ac8.relief.campClear === -4 && ac8.relief.campFog === -4 && ac8.relief.campRain === -2 && ac8.relief.campSnow === -2 && ac8.relief.dungeon === 0, ac8.relief);
   check('AC 8：實際推進：街上 2 小時 50→44、客棧內 2 小時 44→32、客棧睡一夜寒意歸 0', ac8.town === 44 && ac8.indoor === 32 && ac8.inn === 0, ac8);
+  check('回歸（1129 數值抽查）：客棧睡一夜侵蝕 −10（18→8），生命回到新的上限', ac8.innCorrupt === 8 && ac8.innHp[0] === ac8.innHp[1], { c: ac8.innCorrupt, hp: ac8.innHp });
 
   // ===== AC 9：跨階事件與階效果 =====
   const ac9 = await run(() => {
