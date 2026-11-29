@@ -259,6 +259,28 @@ async function fresh(page, base) {
   check('[驗收 13] 兇名者店家不賣、客棧不留（灰窯）', a13.refuseApoth && a13.refuseInn, a13);
   check('[驗收 13] 兇名＋W=60：出鎮到青霧藥林狩獵、營火烤肉，24 小時內補到飽食（+35）', a13.at === 'qingwu' && a13.fight && a13.ration >= 1 && a13.food[1] - a13.food[0] >= 30 && a13.hours < 24, a13);
 
+  // DEV-BAL2（數值抽查 1129 問題 4）：兇名＋通緝重犯也有地方過夜——撿骨師營地的借宿（6 兩一夜，睡法照破曉營通鋪）
+  await fresh(page, base);
+  const lodge = await ev(page, `reset(); S.karma.k = -150; S.karma.tier = 'xiong';
+    Object.assign(L.wantedOf('wang'), { w: 200, tier: 4, felony: true }); Object.assign(L.wantedOf('jun'), { w: 120, tier: 4, felony: true });
+    const r = {};
+    // 對照：同一個人在灰窯客棧、破曉營傷兵帳都被拒
+    r.refuseInn = !!L.refuse('hy_inn'); r.refuseMedic = !!L.refuse('px_medic');
+    S.t = at(5, 22); S.loc = 'shigu'; G.enterHere(); r.scene = S.scene; r.loc = S.loc;
+    r.refuseTent = L.refuse('sg_tent'); G.setTab('sg_tent'); r.tab = S.townTab; r.cost = G.innCost().lodge;
+    // 錢不夠：不睡、時間不動
+    S.silver = 5; const t0 = S.t; G.service('lodge'); r.poor = { t: S.t === t0, silver: S.silver };
+    S.silver = 20; S.fat = 80; S.cold = 70; S.food = 80; S.hp = 40; const d0 = G.dayOf(S.t);
+    G.service('lodge'); r.after = { silver: S.silver, fat: S.fat, cold: S.cold, hp: S.hp, wake: G.fmtClock(S.t), nextDay: G.dayOf(S.t) === d0 + 1, dead: !!S.dead, log: S.log[S.log.length - 1].text };
+    // 被追捕（hunt.on）中也照收；常人價錢一樣 6 兩（不吃善惡段加價）
+    S.hunt.on = true; r.refuseHunt = L.refuse('sg_tent'); S.hunt.on = false;
+    S.karma.k = 0; S.karma.tier = 'normal'; r.costNormal = G.innCost().lodge;
+    return r;`);
+  check('[DEV-BAL2] 兇名＋王法、軍規重犯（tier 4）：客棧、傷兵帳照樣拒；撿骨師的棚子不拒、進得去', lodge.refuseInn && lodge.refuseMedic && lodge.scene === 'town' && lodge.loc === 'shigu' && lodge.refuseTent === null && lodge.tab === 'sg_tent', lodge);
+  check('[DEV-BAL2] 借宿 6 兩一夜（兇名與常人同價）；錢不夠不睡、時間不動', lodge.cost === 6 && lodge.costNormal === 6 && lodge.poor.t && lodge.poor.silver === 5, lodge);
+  check('[DEV-BAL2] 借宿效果照通鋪：22:00 睡到 08:00、銀兩 20→14、疲累清零、寒意歸 0、生命 +30（40→70）', lodge.after.silver === 14 && lodge.after.fat === 0 && lodge.after.cold === 0 && lodge.after.hp === 70 && lodge.after.wake === '08:00' && lodge.after.nextDay && !lodge.after.dead && /撿骨師/.test(lodge.after.log), lodge.after);
+  check('[DEV-BAL2] 被追捕中（hunt.on）撿骨師也照收', lodge.refuseHunt === null, lodge.refuseHunt);
+
   // 驗收 14、7.2 手算：城門與潛入
   await fresh(page, base);
   const a14 = await ev(page, `reset(); S.prof.shan.lv = 10; Object.assign(L.wantedOf('wang'), { w: 60, tier: 3 }); S.loc = 'yizhan'; S.t = at(0, 12); G.enterHere(); stub(0.99);
@@ -510,6 +532,17 @@ async function fresh(page, base) {
   await ui(`G.setOverlay(null); reset(); S.karma.k = -40; S.karma.tier = 'bad'; S.karma.heavy = 0; Object.assign(L.wantedOf('wang'), { w: 30, tier: 2, charges: [{ id: 'assault' }] }); S.t = at(2, 10); S.loc = 'huiyao'; G.enterHere(); G.setTab('hy_board'); G.setOverlay('law')`);
   check('[畫面] 鎮衙：繳罰金 45 兩、自首', /45 兩/.test(await page.textContent('[data-testid=law-law_fine]')) && !!(await page.$('[data-testid=law-law_surr]')));
   await shot(page, 'devlaw-07-yamen-actions.png');
+  // 8. DEV-BAL2：撿骨師的棚子「借宿」——兇名＋重犯也能點；點下去睡到早上（截圖另存 docs/evidence/shots-devbal2-1129/）
+  await ui(`G.setOverlay(null); reset(); S.karma.k = -150; S.karma.tier = 'xiong'; Object.assign(L.wantedOf('wang'), { w: 200, tier: 4, felony: true }); S.t = at(3, 21); S.loc = 'shigu'; G.enterHere(); G.setTab('sg_tent'); S.silver = 30; S.fat = 75; S.cold = 55; S.hp = 35`);
+  const lg = await page.evaluate(() => { const b = document.querySelector('[data-testid=svc-lodge]'), n = document.querySelector('[data-testid=lodge-note]'); const r = b && b.getBoundingClientRect(), t = b && b.lastElementChild.getBoundingClientRect();
+    return { has: !!b, text: b ? b.textContent : '', note: n ? n.textContent : '', dis: b ? b.classList.contains('dis') : null, fits: !!(r && t && t.right <= r.right + 0.5) }; });
+  check('[畫面][DEV-BAL2] 撿骨師的棚子有「借宿」：6 兩、睡到幾點，效果寫在下方說明；字不超出按鈕框；兇名＋重犯可點', lg.has && !lg.dis && lg.fits && /借宿/.test(lg.text) && /6 兩/.test(lg.text) && /睡到/.test(lg.text) && /寒意歸 0/.test(lg.note) && /生命 \+30/.test(lg.note), lg);
+  await audit(page, 'devbal2-01-bone-lodge');
+  if (WANT_SHOTS) { const d = path.join(ROOT, 'docs/evidence/shots-devbal2-1129'); fs.mkdirSync(d, { recursive: true }); await page.screenshot({ path: path.join(d, 'devbal2-01-bone-lodge.png'), clip: { x: 0, y: 0, width: 1280, height: 720 } }); console.log('SHOT  docs/evidence/shots-devbal2-1129/devbal2-01-bone-lodge.png'); }
+  await page.click('[data-testid=svc-lodge]'); await page.waitForTimeout(100);
+  const lg2 = await ev(page, `return { silver: S.silver, fat: S.fat, cold: S.cold, hp: S.hp, clock: G.fmtClock(S.t), log: document.querySelector('[data-testid=log]').textContent };`);
+  check('[畫面][DEV-BAL2] 點「借宿」：銀兩 30→24、疲累 0、寒意 0、生命 35→65、睡到 08:00，日誌寫撿骨師', lg2.silver === 24 && lg2.fat === 0 && lg2.cold === 0 && lg2.hp === 65 && lg2.clock === '08:00' && /撿骨師/.test(lg2.log), lg2);
+  if (WANT_SHOTS) { await page.waitForTimeout(150); await page.screenshot({ path: path.join(ROOT, 'docs/evidence/shots-devbal2-1129/devbal2-02-bone-lodge-morning.png'), clip: { x: 0, y: 0, width: 1280, height: 720 } }); console.log('SHOT  docs/evidence/shots-devbal2-1129/devbal2-02-bone-lodge-morning.png'); }
 
   check('console 0 error', consoleErrors.length === 0, consoleErrors.slice(0, 5));
   await browser.close(); srv.close();

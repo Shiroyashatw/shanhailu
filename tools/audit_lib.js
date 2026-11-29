@@ -7,7 +7,13 @@
 'use strict';
 const path = require('path');
 const JS = path.join(__dirname, '../js');
-const FILES = ['data.js', 'law_data.js', 'route_data.js', 'world_data.js', 'world.js', 'lore.js', 'time.js', 'craft_data.js', 'craft.js', 'game.js', 'law.js', 'route.js', 'route_kiln.js'];
+// DEV-BAL2：DEV-CRAFT2 合併後 game.js 撿柴要讀 craft_forge.js 的 CD.FORGE_N，舊清單少這兩檔會在露宿撿柴時丟例外
+// （兇名 200 種子裡 191 局中途中斷）。補上 craft_cook.js、craft_forge.js；其餘照報告當時的 13 檔。
+// 動態地點與事件（dyn*.js）照報告的做法不載：策略腳本不會處理動態事件的對話，載了會卡在事件畫面裡餓死，量到的就不是數值。
+// 環境變數 AUDIT_FULL=1 時改成照 index.html 全部載入（含 dyn*、route_heal）。只改載入清單，不動策略與統計。
+const FILES = process.env.AUDIT_FULL
+  ? ['data.js', 'law_data.js', 'route_data.js', 'dyn_data.js', 'world_data.js', 'dyn_slots.js', 'world.js', 'lore.js', 'time.js', 'craft_data.js', 'craft_cook.js', 'craft_forge.js', 'craft.js', 'game.js', 'law.js', 'route.js', 'route_kiln.js', 'route_heal.js', 'dyn.js', 'dyn_events.js', 'dyn_town.js']
+  : ['data.js', 'law_data.js', 'route_data.js', 'world_data.js', 'world.js', 'lore.js', 'time.js', 'craft_data.js', 'craft_cook.js', 'craft_forge.js', 'craft.js', 'game.js', 'law.js', 'route.js', 'route_kiln.js'];
 function load() {
   global.window = {};
   global.location = { search: '' };

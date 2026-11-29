@@ -368,7 +368,8 @@ window.SHL_DATA = (function () {
       pool: [['pot_hp', 11, 3], ['pot_ft', 13, 2], ['antidote', 9, 2], ['poison_oil', 13, 2], ['tea', 2, 4], ['bread', 3, 6], ['salt', 5, 4], ['yam', 7, 4], ['incense', 1, 3], ['bag_travel', 52], ['boots', 15], ['offblade', 24], ['ring', 30, 'blue'], ['amulet', 50, 'blue'], ['belt_wide', 30]],
       // DEV-CAMP：柴與火折子是行商的常備貨，不進輪換池（不吃 S.rng，不改輪換抽籤）
       fixed: [['wood', 1, 10], ['tinder', 2, 5]] },
-    sg_tent: { place: 'shigu', type: 'bone', name: '撿骨師的棚子', npc: 'np_bone', buys: ['tag', 'relic'], gamble: 3 },
+    // DEV-BAL2（數值抽查 1129 問題 4）：借宿 6 兩一夜，睡法照破曉營通鋪；不看善惡段、不看通緝（LAW.refuse 不擋 bone）
+    sg_tent: { place: 'shigu', type: 'bone', name: '撿骨師的棚子', npc: 'np_bone', buys: ['tag', 'relic'], gamble: 3, lodge: 6 },
     yc_nest: { place: 'yachao', type: 'crow', name: '鴉巢', npc: 'np_chiya', faction: 'crow' },
   };
   // 物品類別（給專門店的收購規則用）
@@ -513,7 +514,9 @@ window.SHL_DATA = (function () {
     // 6.4 寒意：時段 P、天候 W、緩解（每小時）；禦寒點數上限 4（裝備數值歸 SPEC-SEASON）
     COLD: { PHASE: { dawn: 1, day: -1, dusk: 0, night: 2 }, WX: { clear: 0, rain: 1, fog: 0, snow: 2, overcast: 0, downpour: 2, heavyfog: 0, blizzard: 4 },
       // DEV-WX：新天況的營火緩解比照所分出的原天況（陰、大霧同晴霧 −4；大雨、大雪同雨雪 −2）
-      RELIEF: { town: -3, indoor: -6, camp: { clear: -4, fog: -4, rain: -2, snow: -2, overcast: -4, heavyfog: -4, downpour: -2, blizzard: -2 } }, WARM_MAX: 4 },
+      RELIEF: { town: -3, indoor: -6, camp: { clear: -4, fog: -4, rain: -2, snow: -2, overcast: -4, heavyfog: -4, downpour: -2, blizzard: -2 } }, WARM_MAX: 4,
+      // DEV-BAL2（2026-11-29，數值抽查 1129 問題 3）：野外速率下限 0 → −2（白天在外面能慢慢退寒，每小時最多退 2）
+      OUT_FLOOR: -2 },
     // 6.4 營火燃燒時數：DEV-CAMP 起改由柴數計算（SPEC-CAMP 4.2，見 CAMP.BURN），原固定 8／4 小時的 FIRE_DUR 已移除
     // 6.5 生命結算：自然回復、三項扣血（每小時）與合計上限
     REGEN: 1, DRAIN: { food: 3, fat: 2, cold90: 1, cold100: 3, cap: 6 },
