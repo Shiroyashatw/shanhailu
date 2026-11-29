@@ -233,7 +233,7 @@ async function shot(page, name) {
     out.p2 = pt(); const L = DY.SLOTS[s.slot];
     // 設為目的地：人在灰窯 → 目的地是近點，route() 有路；到了近點才「前往」
     S.loc = 'huiyao'; G.enterHere(); G.toMap(); DY.setGoal(s.id); out.dest = S.dest; out.route = G.route('huiyao', S.dest).stops; out.slotXY = [L.x, L.y];
-    G.setMapView('HY'); out.dom = !!document.querySelector('[data-testid=dynmk-' + s.id + ']'); // 暫時掛點（舊分頁地圖）也畫得出來
+    window.SHL_WMAP.setView({ cx: L.x, cy: L.y, z: 32 }, 0); out.dom = !!document.querySelector('[data-testid="snode-' + s.id + '"], [data-testid="wpt-' + s.id + '"]'); // 整合 DEV-MAP2：動態點經 SHL_WMAP.addPointSource 畫在連續縮放的地圖上
     // 市集生成當日玩家在鎮上 → 日誌一行、known = 1
     S.loc = 'huiyao'; G.enterHere(); const n0 = S.log.length; const f = DY.force('fair', 'Z2-A2-S03'); out.fairKnown = f.known; out.fairLog = S.log.slice(n0).map((l) => l.text).join('｜');
     return out;
@@ -241,7 +241,7 @@ async function shot(page, name) {
   check('AC-DYN-13 新點 known = 0：地圖點來源（mapPoints）不回傳', a13.p0 === null, a13);
   check('AC-DYN-13 聽到 site 傳聞 → known 1：只回傳近點位置、state rumor、不能設為目的地', a13.k1 === 1 && a13.p1 && a13.p1.state === 'rumor' && a13.p1.travel === null && a13.p1.near === 'chakou' && /野徑岔口/.test(a13.rumorText || ''), a13.p1);
   check('AC-DYN-13 查探該傳聞 → known 2：回傳該格的 Z0 座標、state known、travel＝近點', a13.k2 === 2 && a13.p2 && a13.p2.state === 'known' && a13.p2.x === a13.slotXY[0] && a13.p2.y === a13.slotXY[1] && a13.p2.travel === 'chakou' && a13.p2.icon === 'n_dyn_camp', a13.p2);
-  check('6.3 設為目的地：目的地是近點（野徑岔口）、route() 走得到；暫時掛點的地圖也畫出圖示', a13.dest === 'chakou' && a13.route && a13.route[a13.route.length - 1] === 'chakou' && a13.dom, a13);
+  check('6.3 設為目的地：目的地是近點（野徑岔口）、route() 走得到；新地圖（addPointSource）也畫出這個點', a13.dest === 'chakou' && a13.route && a13.route[a13.route.length - 1] === 'chakou' && a13.dom, a13);
   check('AC-DYN-13 市集生成時玩家在鎮上 → 日誌一行、known = 1', a13.fairKnown === 1 && /遊方市集/.test(a13.fairLog), a13);
 
   // ================= AC-DYN-14 探查順序 =================

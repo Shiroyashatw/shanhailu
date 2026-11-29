@@ -379,6 +379,7 @@
     }
     if (S.overlay) h += overlay(S);
     $C.innerHTML = h;
+    if (WUI && WUI.mount) WUI.mount($C); // DEV-MAP2：地圖的瓦片、滾輪與拖曳（不是地圖畫面時順便閒置預畫）
     $C.setAttribute('data-scene', S.scene);
   }
   // 探查鈕：每個地點都有
