@@ -283,6 +283,16 @@ const TRAVEL_IDS = ['huiyao', 'yizhan', 'duyin', 'poxiao', 'chakou', 'qingwu', '
   await click(page, 'map-legend');
   const legO = await page.evaluate(() => !document.querySelector('[data-testid=map-legend]').classList.contains('wleg-c') && /官道/.test(document.querySelector('[data-testid=map-legend]').textContent));
   check('圖例可收合、再展開（官道、驛路、野徑、地盤、四種狀態）', legC && legO);
+  // DEV-10c：地方頁圖例預設收成一顆小鈕；展開後是緊湊格狀（不超過約 270×96，舊版約 404×81）
+  await page.evaluate(() => window.SHL.setMapView('Z2-A4'));
+  const leg2 = await page.evaluate(() => { const e = document.querySelector('[data-testid=map-legend]'); const r = e.getBoundingClientRect(); return { c: e.classList.contains('wleg-c'), w: r.width, h: r.height }; });
+  await click(page, 'map-legend');
+  const leg2o = await page.evaluate(() => { const e = document.querySelector('[data-testid=map-legend]'); const r = e.getBoundingClientRect(); return { c: e.classList.contains('wleg-c'), w: r.width, h: r.height, n: e.querySelectorAll('.wlegg img').length }; });
+  await page.click('[data-testid=map-legend] .wlegh');
+  check('地方頁圖例：預設收成小鈕（≤90×30）、點開是緊湊格狀（≤270×96、8 種圖示）', leg2.c && leg2.w <= 90 && leg2.h <= 30 && !leg2o.c && leg2o.w <= 270 && leg2o.h <= 96 && leg2o.n === 8, { leg2, leg2o });
+  const icz = await page.evaluate(() => ['c2L', 'c2', 't2'].map((id) => window.SHL_WORLDMAP.spriteSize(id)));
+  check('地方頁城鎮圖示是一小群屋舍（大城 26×20、城 22×16、鎮 18×14）', icz.map((z) => z.join('x')).join() === '26x20,22x16,18x14', icz);
+  await page.evaluate(() => window.SHL.setMapView('region'));
 
   // ===== 4. 未開放點：資訊卡，不能設目的地 =====
   await page.evaluate(() => { window.SHL.state.dest = null; window.SHL.setMapView('Z2-A2'); });

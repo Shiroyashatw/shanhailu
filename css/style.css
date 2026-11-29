@@ -996,3 +996,16 @@ h4 { margin-top: 0; }
 .dexr.unk b { color: var(--ink-3); }
 .g-blue { color: var(--r-blue); } .g-rare { color: var(--r-rare); } .g-legend { color: var(--r-legend); }
 #tip .tip-aff.jade { color: var(--jade); } #tip .tip-aff.red { color: var(--red); } #tip .tip-aff.gold { color: var(--gold); } #tip .tip-aff.sub { color: var(--ink-3); }
+/* ---- DEV-10c 世界地圖精修第二輪：緊湊圖例、區塊標題在亮底上也讀得清、可前往圖示加強對比 ---- */
+.wleg { padding: 3px 6px 4px; }
+.wleg .wlegs { gap: 8px; height: 17px; }
+.wleg .wlegh b { margin-right: -2px; }
+.wleg .wlegh .wlegt { margin-right: 2px; }
+.wleg .wlegg { display: grid; grid-template-columns: repeat(4, 60px); row-gap: 1px; margin: 1px 0 2px; }
+.wleg .wlegg span { display: flex; align-items: center; gap: 3px; height: 18px; }
+.wleg .wlegg i.wli { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 18px; flex: none; }
+.wleg .wlegg img { max-height: none; }
+.wleg.wleg-c { height: 22px; padding: 0 9px; }
+.wtitle { color: rgba(236, 228, 210, .58); text-shadow: 1px 0 0 #0b0a08, -1px 0 0 #0b0a08, 0 1px 0 #0b0a08, 0 -1px 0 #0b0a08, 1px 1px 0 #0b0a08, -1px -1px 0 #0b0a08, 1px -1px 0 #0b0a08, -1px 1px 0 #0b0a08, 0 0 6px rgba(0, 0, 0, .8); }
+.wmap .mnode { border: 1px solid #d2c6a8; background: rgba(16, 14, 11, .95); box-shadow: 0 0 0 1px #0b0a08, 0 2px 0 1px rgba(0, 0, 0, .6); }
+.wmap .mnode.cur { box-shadow: 0 0 0 2px rgba(10, 9, 7, .85), 0 0 12px rgba(201, 162, 74, .65); }
