@@ -176,7 +176,7 @@ function at(a, X, Y) { var x = min(GW - 1, max(0, fl(X))), y = min(GH - 1, max(0
 /* ---------- 色階（暗→亮）。以美術 MAP_PAL 為主，少數補色；季節換色見 seasonMap() ---------- */
 var R_ = function (a) { return a.map(ci); };
 var RAMP = {};
-RAMP[CL.water] = R_(['#070a0f', '#0b1118', '#101820', '#14202a', '#1c2a35', '#2a3944']);
+RAMP[CL.water] = R_(['#060a10', '#0a121c', '#0e1a26', '#132431', '#1a3041', '#244155']);   // DEV-10c：海帶一點藍青
 RAMP[CL.void] = R_(['#060507', '#0a0908', '#100f13', '#15120f', '#1b1820']);
 RAMP[CL.plain] = R_(['#1a1814', '#1f1610', '#2b1f16', '#3b2a1c', '#4d3724', '#634a30', '#7d6040']);
 RAMP[CL.forest] = R_(['#0a0f0b', '#0d1510', '#121c12', '#17241a', '#1e2e1f', '#2a3d27', '#3a5232']);
@@ -191,6 +191,34 @@ var DARK = R_(['#08070a', '#0d0b10', '#15121a', '#1b1820', '#26222c', '#332e3a',
 var REDE = R_(['#1a1814', '#221812', '#2c1a13', '#3a2117', '#4a2b1d', '#5c3824', '#71472e']);   // 窯礦坡：赤石土
 var BROWN = RAMP[CL.plain];
 var MARSH = R_(['#0b1118', '#0e161c', '#14202a', '#1c2a35', '#2a3944', '#3f5866']);   // 沼水
+/* DEV-10c：各大區自己的主色（暗部可以暗，但一眼分得出區）＋一個亮的重點色。
+ *   東山＝青綠的林與青黛峽谷；北山＝冰藍白；南山＝赤紅與沙金；瘴澤＝墨綠；灰窯原＝煤褐；中山＝紫黑；崑崙丘＝紅黑火山岩。 */
+var QROCK = R_(['#070b0c', '#0a1213', '#0f1b1b', '#152523', '#1c302c', '#264036', '#325244', '#456a56', '#5f8a6c', '#86ad8a']);   // 東山：青黛岩
+var IROCK = R_(['#0a0d14', '#0e1420', '#141c2c', '#1b2638', '#243246', '#2f4056', '#3e5268', '#536a80', '#6f879c']);   // 北山：冷藍岩
+var MROCK = R_(['#090c0a', '#0d120e', '#131a13', '#1a2318', '#222e1e', '#2d3b25', '#3b4b2f', '#4f603b']);   // 瘴澤：墨綠岩
+var CROCK = R_(['#0b0908', '#110d0b', '#18130f', '#221b15', '#2d241c', '#3a2f24', '#4b3e30', '#625240', '#7e6c56']);   // 灰窯原：煤褐岩
+var SNOW = R_(['#1c2738', '#2a3a52', '#3a5070', '#52708e', '#7292ae', '#98b4ca', '#c2d4e0', '#e2ebf0', '#f6f8f6']);   // 北山雪：陰面冷藍、陽面白
+var PLN = {   // 平地：依區
+  10: R_(['#10160e', '#151e11', '#1b2714', '#223219', '#2b3f1e', '#365026', '#43632e', '#557a3a', '#6c9248']),     // 東山：青綠草坡
+  6: R_(['#11151a', '#161c22', '#1d252a', '#252f32', '#2f3a3b', '#3b4746', '#4a5853', '#5d6c64', '#76857a']),      // 北山：凍原灰綠
+  9: R_(['#190f0c', '#24140f', '#311a12', '#402116', '#52291a', '#66331f', '#7c4026', '#94502e', '#ad6437']),      // 南山：赤土
+  7: R_(['#0c110c', '#10170f', '#151e12', '#1b2616', '#22301a', '#2b3c1f', '#364a25', '#435a2c', '#526c34']),      // 瘴澤：墨綠
+  1: R_(['#110e14', '#16121a', '#1d1822', '#251f2c', '#2f2737', '#3a3144', '#473c52', '#574a62', '#6a5b76']),      // 中山：紫灰
+  2: R_(['#140e0d', '#1b1311', '#231815', '#2d1e1a', '#382520', '#462d26', '#55372e', '#684338', '#7d5244']),      // 崑崙丘：紅灰
+  0: R_(['#15110d', '#1d1710', '#261d14', '#302418', '#3c2c1d', '#4a3622', '#5a4229', '#6e5232', '#85653e'])       // 灰窯原與其他：煤褐土
+};
+var FOR = {   // 林地：依區
+  10: R_(['#08100d', '#0b1612', '#0f1e17', '#14281d', '#1a3323', '#21402b', '#2b5035', '#386441']),
+  6: R_(['#0a0f12', '#0d151a', '#111c21', '#152429', '#1b2d31', '#22383a', '#2c4645']),
+  7: R_(['#080c09', '#0b110c', '#0f170f', '#131d12', '#182516', '#1f2f1b', '#283c21'])
+};
+var MOSS = R_(['#0c130c', '#111a10', '#172314', '#1e2d18', '#26381d', '#304522', '#3c542a', '#4c6833']);   // 沼：苔地
+var MUD = R_(['#100c0a', '#16110d', '#1d1711', '#251d15', '#2f251a', '#3a2e20', '#483927']);   // 沼：泥地
+var POOLW = R_(['#070d12', '#0b151c', '#0f1d27', '#152733', '#1d3341', '#284352', '#365666']);   // 沼水：深→淺
+var GDPL = R_(['#15130d', '#1c1910', '#252014', '#2f2918', '#3b331d', '#483f23', '#574c2a', '#6a5d33', '#80713e']);   // 官道帶：黃褐草原
+var DESERT = R_(['#2a1a12', '#3a2416', '#4e321c', '#634322', '#7a552a', '#926a34', '#ab8141', '#c49a52', '#dbb466', '#eccd86']);   // 沙：暗面帶紫褐、亮面沙金
+var GRAVEL = R_(['#1d1a17', '#2a2520', '#38322a', '#474036', '#5a5144', '#706553']);   // 礫石灘
+var ACC = { 10: '#9ccaa0', 6: '#f6f8f6', 1: '#9d84b8', 7: '#9cb054', 9: '#e0863a', 2: '#e0863a', 0: '#a59c88' };   // 稜線高光（各區的亮重點色）
 var INK = ci('#0d0c0a');
 var SEASON_KEY = ['spring', 'summer', 'autumn', 'winter'];
 var CLS_NAME = ['water', 'void', 'plain', 'forest', 'swamp', 'desert', 'rock', 'snow_ice', 'lava', 'ash_waste'];
@@ -231,45 +259,62 @@ function applySeason(se) {
 }
 
 /* ---------- 圖示（手寫像素格；1px 墨框；Z1 小、Z2 大，尺寸照 WORLD-MAP-SPEC §9、§12） ---------- */
-var IP = { k: '#0d0c0a', w: '#f3ecdb', W: '#c6bfb1', g: '#8f8672', G: '#736d64', d: '#4b4640', r: '#b5382c', R: '#dc6350', o: '#e07a2a', y: '#f4c552', e: '#ecd684', b: '#7d6040', B: '#cfa878', n: '#40291a', u: '#587888', U: '#8fb0bc', j: '#5f9a7a', J: '#64873a', s: '#a59c88', p: '#6e2018', a: '#4a3d22', A: '#a57a4a' };
+var IP = { k: '#0d0c0a', w: '#f3ecdb', W: '#c6bfb1', g: '#8f8672', G: '#736d64', d: '#4b4640', r: '#b5382c', R: '#dc6350', o: '#e07a2a', y: '#f4c552', e: '#ecd684', b: '#7d6040', B: '#cfa878', n: '#40291a', u: '#587888', U: '#8fb0bc', j: '#5f9a7a', J: '#64873a', s: '#a59c88', p: '#6e2018', a: '#4a3d22', A: '#a57a4a', T: '#6e685e', M: '#4a4540', t: '#2a2724', x: '#070605' };   // DEV-10c 補：屋瓦三階（T 受光、M 中、t 背光）、x 落影
 var SP = {
-  // ---- Z1（小） ----
+  // ---- 大陸 Z0 的城記號（overlay_v1 的位置與大小，不改） ----
   city15: ['.k.k.k...k.k.k.', 'kWkWkk.k.kkWkWk', 'kWWWWkkrkkWWWWk', 'kWgWWWkrkWWWgWk', 'kWWWWWWWWWWWWWk', 'kWgWWkkkkkWWgWk', 'kWWWWkdddkWWWWk', 'kGGGGkdddkGGGGk', 'kkkkkkkkkkkkkkk'],
-  city11: ['.k.k...k.k.', 'kWkWkkkWkWk', 'kWWWkrkWWWk', 'kWgWWWWWgWk', 'kWWWkkkWWWk', 'kGGGkdkGGGk', 'kkkkkkkkkkk'],
   town9: ['...kk....', '..kBBk...', '.kBBBBkk.', 'kkkkkkBBk', 'kWWWkkkkk', 'kWdWkWWWk', 'kkkkkWdWk', '....kkkkk'],
-  station7: ['.kkrr..', '.k.rr..', 'kkkkkkk', 'kBBBBBk', 'kWWWWWk', 'kWdWdWk', 'kkkkkkk'],
-  gate7: ['kkkkkkk', 'kwwwwwk', 'kkkkkkk', '.kWkWk.', '.kWkWk.', '.kWkWk.', '.kk.kk.'],
-  ferry7: ['...k...', '..kwk..', '..kwk..', '...k...', 'kkkkkkk', 'kbBBBbk', '.kkkkk.'],
-  village5: ['.kkk.', 'kBBBk', 'kwwwk', 'kwdwk', 'kkkkk'],
-  rift7: ['...k...', '..kok..', '.korok.', 'koryrok', '.korok.', '..kok..', '...k...'],
-  mark5: ['.kk..', 'kWWk.', 'kWgk.', 'kWgk.', 'kkkk.'],
-  fort7: ['k.k.k..', 'kWkWk.r', 'kWWWkkr', 'kWgWWk.', 'kWWWWk.', 'kGdGGk.', 'kkkkkk.'],
-  shrine5: ['kkkkk', 'krrrk', '.k.k.', '.krk.', '.k.k.'],
-  dot3: ['.k.', 'kgk', '.k.'],
-  // ---- Z2（大） ----
-  city22: ['..k.k.k........k.k.k..', '..kWkWk...kk...kWkWk..', '..kWWWk..krRk..kWWWk..', '..kWgWk..krkk..kWgWk..', 'k.kWWWkk.krk..kkWWWk.k', 'kWkWWWkWkkkkkWkWWWWkWk', 'kWWWWWWWWWWWWWWWWWWWWk', 'kWgWWgWWWgWWWgWWgWWgWk', 'kWWWWWWWWWWWWWWWWWWWWk', 'kWWWWWWWkkkkkkWWWWWWWk', 'kWgWWgWkkddddkkWgWWgWk', 'kWWWWWWkddddddkWWWWWWk', 'kGGGGGGkddddddkGGGGGGk', 'kGGGGGGkddddddkGGGGGGk', 'kkkkkkkkkkkkkkkkkkkkkk'],
-  town16: ['.....kk.........', '....kBBk........', '...kBBBBk..kk...', '..kBBBBBBkkBBk..', '.kkkkkkkkkBBBBk.', '.kWWWWWWkkkkkkkk', '.kWddWdWkWWWWWWk', '.kWddWWWkWdWWdWk', '.kkkkkkkkWdWWWWk', 'kkBBk....kkkkkkk', 'kBBBBk..........', 'kkkkkk..........', 'kWWWWk..........', 'kWdWWk..........', 'kkkkkk..........'],
-  fort16: ['......krRR......', '......krRR......', '......kr........', '.k.k.kkkk.k.k...', '.kWkWkWWkWkWk...', '.kWWWWWWWWWWk...', '.kWgWWWWWWgWk...', '.kWWWWkkWWWWk...', '.kWWWkddkWWWk...', '.kGGGkddkGGGk...', '.kkkkkkkkkkkk...'],
-  station14: ['.....krRR.....', '.....kr.......', '...kkkkkkkk...', '..kBBBBBBBBk..', '.kBBBBBBBBBBk.', 'kkkkkkkkkkkkkk', '.kWWWWWWWWWWk.', '.kWddWWWWddWk.', '.kWddWkkWddWk.', '.kWWWWkdWWWWk.', '.kkkkkkkkkkkk.'],
-  village12: ['....kkkk....', '...kBBBBk...', '..kBBBBBBk..', '.kBBBBBBBBk.', 'kkkkkkkkkkkk', '.kwwwwwwwwk.', '.kwddwwkwwk.', '.kwddwkdkwk.', '.kwwwwkdkwk.', '.kkkkkkkkkk.'],
-  dungeon11: ['...kkkkk...', '..kGgggGk..', '.kGgkkkgGk.', 'kGgkdddkgGk', 'kGkdnnndkGk', 'kGkdnnndkGk', 'kGkdnnndkGk', 'kkkkkkkkkkk'],
-  shrine11: ['kkkkkkkkkkk', 'krrrrrrrrrk', 'kkkkkkkkkkk', '..krk.krk..', '.kkrkkkrkk.', '..krk.krk..', '..krk.krk..', '..krk.krk..', '..kkk.kkk..'],
-  fence9: ['..kkkkk..', '.kbBBBbk.', 'kbBBBBBbk', 'kbbbbbbbk', 'kbnnnnnbk', 'kbnyyynbk', 'kbnnnnnbk', 'kkkkkkkkk'],
-  wild9: ['.........', '...kkk...', '..kWWgk..', '.kWWWggk.', '.kWWgggk.', 'kkkkkkkkk', 'J.J..J.J.', '.J..J..J.'],
-  gate11: ['kkkkkkkkkkk', 'kwwwwwwwwwk', 'kkkkkkkkkkk', '..kWk.kWk..', '.kkkkkkkkk.', '..kWk.kWk..', '..kWk.kWk..', '..kWk.kWk..', '..kWk.kWk..', '..kkk.kkk..'],
-  ferry11: ['....k......', '...kwk.....', '...kwwk....', '...kwwwk...', '...kk......', '...k.......', 'kkkkkkkkkkk', 'kbBBBBBBBbk', '.kbbbbbbbk.', '..kkkkkkk..'],
-  rift11: ['.....k.....', '....kpk....', '...kpokk...', '..kpoRok...', '.kporyRok..', 'kpoyeyyopk.', '.kpoyRok...', '..kporok...', '...kpok....', '....kk.....'],
-  mark9: ['...kkk...', '..kWWgk..', '..kWWgk..', '..kWggk..', '..kWggk..', '.kkWggkk.', 'kddddddgk', 'kkkkkkkkk'],
   gate7z0: ['kkkkkkk', 'kwwwwwk', 'kkkkkkk', '.kwkwk.', '.kwkwk.', '.kk.kk.'],
+  dot3: ['.k.', 'kgk', '.k.'],
+  // ---- DEV-10c 區域圖 Z1（小版）：每類輪廓都不同——城＝垛牆圍屋、鎮＝大屋＋小屋、村＝茅屋、驛站＝長屋＋旗、關口＝門樓、
+  //      渡口＝帆船、據點＝木柵＋望樓、廟壇＝紅頂殿、地城＝土丘石門、收贓點＝棚、野外＝石丘草叢、地標＝石碑。光從左上、右下落影。
+  c1L: ['k.k.k.k.k.k.k.k', 'kWWWWWWWWWWWWgk', 'kWkkkkdddkkkkgk', 'kWkTMkdrdkTMkgk', 'kWkWgkdddkWgkgk', 'kWkkkkdddkkkkgk', 'kkkkkkkkkkkkkkk', 'kWWWWWkxkWWWWgk', 'kGGGGGkxkGGGGgk', 'kkkkkkkkkkkkkkk', '.xxxxxxxxxxxxxx'],
+  c1: ['k.k.k.k.k.k', 'kWWWWWWWWgk', 'kWkkkdkkkgk', 'kWkTkdkTkgk', 'kkkkkkkkkkk', 'kWWWkxkWWgk', 'kGGGkxkGGgk', 'kkkkkkkkkkk', '.xxxxxxxxxx'],
+  t1: ['.kkkkk.....', 'kTTTTMk.kk.', 'kMMMMtkkBbk', 'kWyWWgkkbnk', 'kWnWWgkkWgk', 'kkkkkkkkkkk', '.xxxxxxxxxx'],
+  s1: ['.....kRRn', '.....krpn', '.kkkkk..n', 'kBBBBbk.n', 'kWyWWgk.n', 'kWWnWgk.n', 'kkkkkkkkn', '.xxxxxxx.'],
+  g1: ['..kkkkk..', '.kTTTTMk.', 'kMMMMMMtk', 'kkkkkkkkk', 'kWWkxkWgk', 'kGGkxkGgk', 'kkkkkkkkk', '.xxxxxxxx'],
+  f1: ['...k.....', '...kwk...', '...kwwk..', '...k.....', 'kkkkkkkkk', 'kbBBBBBbk', '.kkkkkkk.', 'uU..Uu.uU'],
+  v1: ['.kkkk.', 'kBBBbk', 'kbbbnk', 'kWnWgk', 'kkkkkk', '.xxxxx'],
+  fo1: ['......nRr', '......nrp', 'B.B.B.kkk', 'bnbnbnkyk', 'bnbnbnkbk', 'kkkkkkkkk', '.xxxxxxxx'],
+  sh1: ['k.kkk.k', 'kkRRrkk', '.kpppk.', '.krxrk.', 'kkkkkkk', 'kWWWWgk', '.xxxxxx'],
+  m1: ['.kkk.', 'kWWgk', 'kWGgk', 'kWWgk', 'kkkkk', 'kGGdk', 'kkkkk'],
+  d1: ['..kkk..', '.kBbbk.', 'kBkkkbk', 'kbWxgbk', 'kbWxgnk', 'kkkkkkk'],
+  x1: ['.kkkkk.', 'kAAAAak', 'kkkkkkk', 'okxxxk.', 'rkBnbk.', 'kkkkkk.'],
+  w1: ['..kkk..', '.kWWgk.', 'kWWggGk', 'kkkkkkk', 'J.jJ.J.', '.J..jJ.'],
+  rift7: ['...k...', '..kok..', '.korok.', 'koryrok', '.korok.', '..kok..', '...k...'],
+  // ---- DEV-10c 地方圖 Z2（大版）：城與鎮畫成一小群屋舍＋城牆／木柵 ----
+  c2L: ['.kWk.kWk.kWk.kWk.kWk.kWk..', '.kWWWWWWWWWWWWWWWWWWWWWgk.', '.kGGGGGGGGGGGGGGGGGGGGGGkx',
+    '.kWdkkkkdddkkkkdddkkkkdgkx', '.kWkTTTMkdkRRRrkdkTTMMkgkx', '.kWkMMMtkdkrrrpkdkMMttkgkx', '.kWkWnWgkdkWyWgkdkWWnGkgkx', '.kWkkkkkkdkkkkkkdkkkkkkgkx',
+    '.kWgggggggggggggggggggggkx',
+    '.kWdkkkkddddggddddkkkkdgkx', '.kWkTTTMkdjdggdjdkTTMMkgkx', '.kWkWnWgkdJdggdJdkWWnGkgkx', '.kWkkkkkkdddggdddkkkkkkgkx',
+    '.kWkWkWkkkkkkkkkkkWkWkgkx.', '.kWWWWWWkTTTTTTMMkWWWWWgkx', '.kGGGGGGkMMMMMMttkGGGGGGkx', '.kGGGGGGkWWWxxWWgkGGGGGGkx', '.kGGGGGGkWWWxxWWgkGGGGGGkx',
+    '.kkkkkkkkkkkkkkkkkkkkkkkkx', '..xxxxxxxxxxxxxxxxxxxxxxxx'],
+  c2: ['.kWk.kWk.kWk.kWk.kWk..', '.kWWWWWWWWWWWWWWWWWgk.', '.kGGGGGGGGGGGGGGGGGGkx',
+    '.kWdkkkkkddddkkkkkdgkx', '.kWkTTTTMkddkRRRRrkgkx', '.kWkMMMMtkddkrrrrpkgkx', '.kWkWnWWgkddkWyWWgkgkx', '.kWkkkkkkkggkkkkkkkgkx', '.kWddjddddggddddJddgkx',
+    '.kWkWkWkkkkkkkkWkWkgkx', '.kWWWWWkTTTTTMkWWWWgkx', '.kGGGGGkMMMMMtkGGGGGkx', '.kGGGGGkWWxxWgkGGGGGkx', '.kGGGGGkWWxxWgkGGGGGkx',
+    '.kkkkkkkkkkkkkkkkkkkkx', '..xxxxxxxxxxxxxxxxxxxx'],
+  t2: ['..........kkkk....', '.........kBBBbk...', '..kkkkkk.kbbbnk...', '.kTTTTTMkkWnWgkx..', '.kMMMMMtkkkkkkkx..', '.kWWyWWgk.xxxxxx..', '.kWnnWWgkx...kkkk.', '.kkkkkkkkx..kBBBbk',
+    '..xxxxxxxx..kbbbnk', '...j........kWnWgk', '..jJJ.......kkkkkk', '...n.........xxxxx', 'b.b.b.b.b.b.b.b.b.', 'bnbnbnbnbnbnbnbnbn'],
+  s2: ['.........kRRRn', '.........krrpn', '..kkkkkkkkk..n', '.kBBBBBBBBbk.n', 'kbbbbbbbbbbnkn', 'kWWyWWWWyWWgkn', 'kWWWWnnWWWWgkn', 'kkkkkkkkkkkkkn', '.xxxxxxxxxxxxn'],
+  g2: ['...kkkkkkkk...', '..kTTTTTTMMk..', '.kMMMMMMMMttk.', 'kkkkkkkkkkkkkk', 'kWWWWWWWWWWWgk', 'kWWWWkkkkWWWgk', 'kWWWkxxxxkWWgk', 'kGGGkxxxxkGGgk', 'kGGGkxxxxkGGgk', 'kkkkkkkkkkkkkk', '.xxxxxxxxxxxxx'],
+  f2: ['.....k.......', '.....kwk.....', '.....kwwk....', '.....kwwwk...', '.....kWWWWk..', '.....k.......', 'kkkkkkkkkkkkk', 'kbBBBBBBBBBbk', '.kbbbbbbbbbk.', '..kkkkkkkkk..', 'uU...Uu...uU.'],
+  v2: ['.kkkk.......', 'kBBBbk..kkk.', 'kbbbnkxkBBbk', 'kWnWgkxkbbnk', 'kWnWgkxkWngk', 'kkkkkkxkkkkk', '.xxxxxx.xxxx'],
+  sh2: ['......y......', 'k..kkkkkkk..k', 'kkkRRRRRrrkkk', '.kRRRRRrrrrk.', 'kpppppppppppk', '..krxxoxxrk..', '..krxxxxxrk..', '.kkkkkkkkkkk.', '.kWWWWWWWWgk.', 'kkkkkkkkkkkkk', '.xxxxxxxxxxxx'],
+  fo2: ['..........nRRr.', '..........nrrp.', '.........kkkkk.', '........kBBBbk.', '........kbbbbkx', 'B.B.B.B.kbybbkx', 'bnbnbnbnkbbbbkx', 'bnbnbnbnkbnnbkx', 'bnbnbnbnkbnnbkx', 'kkkkkkkkkkkkkkx', '.xxxxxxxxxxxxxx'],
+  r2: ['.....k.......', '....kpk......', '....kopk.....', '.....koRk....', '....kpoyok...', '...kpoyeyok..', '..kpoyeeyopk.', '...kpoyeyok..', '....kpoyRk...', '....kRopk....', '...kpok......', '...kpk.......', '....k........'],
+  m2: ['..kkkk...', '.kWWWgk..', '.kWGGgk..', '.kWWWgk..', '.kWGGgk..', '.kWWWgk..', '.kWggGk..', 'kkkkkkkk.', 'kGGGGGGdk', 'kkkkkkkkk', '.xxxxxxxx'],
+  d2: ['....kkkkk....', '..kkbbbbbkk..', '.kBBkkkkkbbk.', '.kBkWWWWgkbk.', 'kBbkWkkkgkbnk', 'kbbWkxxxkgbnk', 'kbbWkxxxkgnnk', 'kbnWkxxxkgnnk', 'kkkkkkkkkkkkk', '.xxxxxxxxxxxx'],
+  x2: ['...kkkkk...', '..kAAAAak..', '.kAAAAAaak.', 'kkkkkkkkkkk', 'okxxxxxxxk.', 'rkxBbxnbxk.', 'kkkkkkkkkkk', '.xxxxxxxxxx'],
+  w2: ['...kkk.....', '..kWWgk....', '.kWWWggk...', '.kWWgggkkk.', 'kWWggGGkgGk', 'kkkkkkkkkkk', 'J.jJ..J.jJ.', '.J.J.jJ..J.'],
   // ---- 灰窯原全圖（HY）上「尚未開放」的小記號：小而淡 ----
   hdot: ['.k.', 'kgk', '.k.'],
   hdot2: ['.kk.', 'kWgk', 'kgGk', '.kk.'],
 };
 // 點位類型 → 圖示（[Z1, Z2]）
 var KIND = {
-  '大城': ['city15', 'city22'], '城': ['city11', 'city22'], '鎮': ['town9', 'town16'], '村': ['village5', 'village12'], '聚落': ['village5', 'village12'],
-  '驛站': ['station7', 'station14'], '關口': ['gate7', 'gate11'], '渡口': ['ferry7', 'ferry11'], '據點': ['fort7', 'fort16'], '總壇': ['seal', 'seal'],
-  '廟壇': ['shrine5', 'shrine11'], '地城': ['mark5', 'dungeon11'], '收贓點': ['mark5', 'fence9'], '野外': ['mark5', 'wild9'], '裂口': ['rift7', 'rift11'], '地標': ['mark5', 'mark9'],
+  '大城': ['c1L', 'c2L'], '城': ['c1', 'c2'], '鎮': ['t1', 't2'], '村': ['v1', 'v2'], '聚落': ['v1', 'v2'],
+  '驛站': ['s1', 's2'], '關口': ['g1', 'g2'], '渡口': ['f1', 'f2'], '據點': ['fo1', 'fo2'], '總壇': ['seal', 'seal'],
+  '廟壇': ['sh1', 'sh2'], '地城': ['d1', 'd2'], '收贓點': ['x1', 'x2'], '野外': ['w1', 'w2'], '裂口': ['rift7', 'r2'], '地標': ['m1', 'm2'],
 };
 function spriteSize(id) { if (id === 'seal') return [9, 9]; var s = SP[id]; return [s[0].length, s.length]; }
 function seal(x, y, c, big) {           // 總壇印：菱形、勢力色、墨框
@@ -296,7 +341,7 @@ function layout(pid) {
     var own = lv === 1 ? p.z1 === pid : lv === 1.5 ? /^Z2-A[1-4]$/.test(p.z2) : p.z2 === pid;
     var sp;
     if (lv === 1.5) sp = (p.type === '大城' || p.type === '城' || p.type === '鎮' || p.type === '關口') ? 'hdot2' : 'hdot';   // 全圖：未開放點一律小而淡
-    else { sp = (KIND[p.type] || ['mark5', 'mark9'])[lv === 1 ? 0 : 1]; if (lv === 2 && p.type === '總壇') sp = 'seal'; }
+    else { sp = (KIND[p.type] || ['m1', 'm2'])[lv === 1 ? 0 : 1]; if (lv === 2 && p.type === '總壇') sp = 'seal'; }
     var sz = spriteSize(sp);
     out.push({ id: p.id, p: p, u: u, v: v, sp: sp, w: sz[0], h: sz[1], own: own, game: game[p.id] || null });
   });
@@ -363,14 +408,14 @@ function pixPath(pts) {
 }
 
 /* ================= 繪製一頁 ================= */
-var CLS = null, EL = null, LIT = null, LVB = null, PROF = {};
+var CLS = null, EL = null, LIT = null, LVB = null, SNC = null, WET = null;
 function render(pid, season) {
   var t0 = now(), Fd = fields(), Pg = WO.PAGES[pid], f = WO.frame(pid), s = f.s, lv = Pg.lv;
   f0x = f.x0;
   var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   var ctx = cv.getContext('2d'), img = ctx.createImageData(W, H); D = img.data;
   for (var q = 3; q < D.length; q += 4) D[q] = 255;
-  var N = W * H; MATB = new Uint8Array(N); CLS = new Uint8Array(N); EL = new Float32Array(N); LIT = new Float32Array(N); LVB = new Float32Array(N);
+  var N = W * H; MATB = new Uint8Array(N); CLS = new Uint8Array(N); EL = new Float32Array(N); LIT = new Float32Array(N); LVB = new Float32Array(N); SNC = new Float32Array(N); WET = new Uint8Array(N);
   var FLV = new Uint8Array(N), AUX = new Float32Array(N), MTN = new Float32Array(N), u, v, i, X, Y;
   var oct = 2 + max(0, Math.ceil(Math.log(s) / Math.LN2));
   var warpA = s === 1 ? 0 : 0.55 + 0.25 / s, BL = Fd.blur, Fl = Fd.flav;
@@ -389,6 +434,12 @@ function render(pid, season) {
         var best = -1, bv = -1;
         for (var k = 2; k < 10; k++) { var wv = smp(BL[k]) * (k === CL.rock ? 1.7 : k === CL.snow_ice ? 1.6 : k === CL.lava ? 1.4 : 1); if (wv > bv) { bv = wv; best = k; } }
         c = best;
+        // DEV-10c：冰雪與岩的分界來自資料的大區邊（直線），在這裡用大幅扭曲的取樣重新判斷，邊界才不會是一條直線
+        if (c === CL.snow_ice || c === CL.rock) {
+          bw(X + (fbm(X, Y, 6, 3, 237) - 0.5) * 7, Y + (fbm(X + 17, Y, 6, 3, 239) - 0.5) * 7);
+          var rs = smp(BL[CL.rock]) * 1.7, ss = smp(BL[CL.snow_ice]) * 1.6; if (rs > 0.08 && ss > 0.08) c = ss + (fbm(X, Y, 2.2, 3, 245) - 0.5) * 3 > rs ? CL.snow_ice : CL.rock;
+          bw(wx, wy);
+        }
         if (c === CL.ash_waste || c === CL.plain) {                    // 灰窯原分區的地貌（腐骨沼＝沼、青霧藥林＝林）
           var zf = smp(Fl.fz), zy = smp(Fl.yj), zn = fbm(X, Y, 2.4, oct, 19);
           if (zf > 0.35 && zn + zf * 0.3 > 0.62) c = CL.swamp;
@@ -415,7 +466,7 @@ function render(pid, season) {
       // 山體：距離場＝主稜線；量體高低沿山脈緩變；支稜沿坡向（各向異性脊狀雜訊）
       var gx = smp(Fd.mgx), gy = smp(Fd.mgy), gl = sqrt(gx * gx + gy * gy) + 1e-6, nx = gx / gl, ny = gy / gl;
       var amp = 0.75 + 0.6 * fbm(X, Y, 16, 2, 201);
-      var core = amp * 2.3 * sqrt(dIn);
+      var core = amp * 2.3 * sqrt(dIn); SNC[i] = core;
       // 支稜與沖溝：兩層仿侵蝕（第二層的坡向含第一層的起伏 → 分岔）。寬度以畫面上看得出來為準，倍率低時拉寬
       var cell = 2.2 + 8 / s, spurA = min(1, dIn / 1.2) * min(1, gl * 1.8) * (0.8 + sqrt(dIn) * 0.45);
       var g1 = gully(X, Y, nx, ny, cell, 207), h1 = g1[0], d1 = g1[1];
@@ -429,12 +480,12 @@ function render(pid, season) {
     }
     if (dOut > 0 && dOut < 6) e += max(0, (fbm(X, Y, 1.6, 2, 215) - 0.35)) * 1.6 * (1 - dOut / 6);   // 山腳丘陵
     e += (fbm(X, Y, 9, 3, 31) - 0.5) * 2.2 * (1 - 0.8 * m);                                        // 大尺度起伏：平地成片明暗
+    if (s >= 4) e += (fbm(X, Y, 3.4, 2, 33) - 0.5) * 1.6 * (1 - m);                                   // DEV-10c：平地的緩丘（成片明暗）
     if (s >= 5) { var rr = 1 - abs(2 * vn(X / 2.6 + fbm(X, Y, 3, 2, 37), Y / 1.7, 39) - 1); e += (fbm(X, Y, 1.4, 2, 35) - 0.5) * 0.45 + rr * rr * 0.45 * (1 - m) * smoothstep(0.35, 0.7, fbm(X, Y, 5, 2, 41)); }   // 地方層：起伏的土稜與乾溝
     var lv0 = smp(Fd.lavaB); e += lv0 * lv0 * 10; LVB[i] = lv0;
-    if (c === CL.desert && s > 1) { var dph = (X * 0.9 + Y * 0.35) / (1.1 + 6 / s) + fbm(X, Y, 4, 2, 71) * 3, dfr = dph - fl(dph); e += (dfr < 0.72 ? dfr / 0.72 : (1 - dfr) / 0.28) * (0.5 + 2.2 / s); }   // 沙丘：迎風緩坡、背風陡坡（打光後自然成弧）                                                   // 火山錐
+    if (c === CL.desert && s > 1) { var dph = (X * 0.9 + Y * 0.35) / (2 + 10 / s) + fbm(X, Y, 5, 2, 71) * 2.2 + fbm(X, Y, 1.6, 2, 73) * 0.5, dfr = dph - fl(dph); e += (dfr < 0.75 ? dfr / 0.75 : (1 - dfr) / 0.25) * (0.7 + 3 / s) * (0.55 + 0.6 * fbm(X, Y, 3, 2, 75)); }   // 沙丘：迎風緩坡、背風陡坡（打光後自然成弧；DEV-10c 拉長間距、高低不一）
     EL[i] = e; MTN[i] = m;
   }
-  PROF.t1 = now() - t0;
   /* 2. 打光與上色 */
   var LN = 1 / sqrt(1 + 1 + 1.3 * 1.3), FLAT = 1.3 * LN;
   for (v = 0; v < H; v++) for (u = 0; u < W; u++) {
@@ -447,55 +498,52 @@ function render(pid, season) {
     i = v * W + u; X = f.x0 + (u + 0.5) / s; Y = f.y0 + (v + 0.5) / s;
     MAT = CLS[i]; PI_(i, groundColor(i, u, v, X, Y, s, CLS[i], FLV[i], LIT[i], EL[i], MTN[i], AUX[i], Fd));
   }
-  PROF.t2 = now() - t0;
   /* 3. 海岸：陸地朝光的岸緣亮、背光的岸緣暗；水面貼岸一圈淺色浪花 */
   coast(s);
-  PROF.t3 = now() - t0;
   /* 4. 地貌細節（倍率越高越多） */
   if (!DBG.details) details(pid, f, s, lv, FLV);
-  PROF.t4 = now() - t0;
   /* 5. 裂口光、霧與雲 */
   rifts(f, s);
   if (!DBG.mist) mist(f, s);
-  PROF.t5 = now() - t0;
   /* 6. 季節換色（只動地形與地表細節；河、路、地盤、圖示不換） */
   applySeason(season | 0);
-  PROF.t6 = now() - t0;
   /* 7. 河、橋 */
   MAT = M_FIXED;
   if (!DBG.rivers) rivers(f, s, lv, season | 0);
   /* 8. 道路 */
   if (lv >= 1 && !DBG.roads) roads(f, s, lv);
   if (lv >= 1 && !DBG.rivers) bridges(f, s);
-  PROF.t7 = now() - t0;
   /* 9. 地盤虛線 */
   if (!DBG.territory) territory(f, s, lv);
-  PROF.t8 = now() - t0;
   /* 10. 圖示與記號 */
   if (lv === 0) z0Marks(); else icons(pid, lv);
   /* 11. 框與羅盤 */
   frameDeco(lv);
-  ctx.putImageData(img, 0, 0); D = null; MATB = null; CLS = null; EL = null; LIT = null; LVB = null;
+  ctx.putImageData(img, 0, 0); D = null; MATB = null; CLS = null; EL = null; LIT = null; LVB = null; SNC = null; WET = null;
   return { url: cv.toDataURL('image/png'), ms: now() - t0 };
 }
 // 地點的地貌：[點, 地貌, 半徑（Z0 px）]
 var IDENT = [['YJ-10', 'forest', 3.4], ['YJ-01', 'forest', 1.6], ['YJ-08', 'forest', 1.4], ['FZ-01', 'swamp', 3.2], ['FZ-09', 'swamp', 1.6], ['YK-04', 'red', 2.6], ['YK-01', 'red', 2], ['SJ-01', 'bone', 2.4], ['SJ-08', 'bone', 1.6]];
+var REGK = ['zs', 'kl', 'zz', 'hy', 'bs', 'ds', 'ns'], REGV = [1, 2, 7, 0, 6, 10, 9], REGC = [], REGS = [];
+for (var rk = 0; rk < 7; rk++) { REGC[rk] = Math.cos(rk * 2.4); REGS[rk] = Math.sin(rk * 2.4); }
 // 區域風味：1 中山、2 崑崙丘、3 窯礦坡、4 腐沼塚地、5 獸徑裂口、6 北山、7 瘴澤、8 野徑藥林、9 南山、10 東山、11 官道帶
 function flavor(X, Y, c, s) {
   var Fl = F.flav;
-  if (s > 1) { X += (fbm(X, Y, 6, 2, 233) - 0.5) * 3.2; Y += (fbm(X + 31, Y, 6, 2, 235) - 0.5) * 3.2; }   // 分區邊界扭一扭，不成直線
+  if (s > 1) { var X0 = X; X += (fbm(X, Y, 6, 2, 233) - 0.5) * 6.5; Y += (fbm(X0 + 31, Y, 6, 2, 235) - 0.5) * 6.5; }   // 分區邊界扭一扭，不成直線（DEV-10c 加大：資料的分區邊是直線，各區換了主色後很顯眼）
   bw(X, Y);
-  if (smp(Fl.zs) > 0.5) return 1;
-  if (smp(Fl.kl) > 0.5) return 2;
+  // 大區：取遮罩最大的那一區，各區加上不同的中尺度雜訊 → 交界參差、帶小塊飛地（資料的分區邊是直線，各區換了主色後很顯眼）
+  var n1 = 0, n2 = 0, bv = 0.3, best = -1;
+  if (s > 1) { n1 = (fbm(X, Y, 2.2, 2, 241) - 0.5) * 2.4; n2 = (fbm(X, Y, 2.2, 2, 243) - 0.5) * 2.4; }
+  for (var k = 0; k < 7; k++) { var m0 = smp(Fl[REGK[k]]), w = m0 + (n1 * REGC[k] + n2 * REGS[k]) * min(m0, 1 - m0) * 2; if (w > bv) { bv = w; best = k; } }   // 雜訊只在交界帶起作用
+  if (best < 0) return 0;
+  if (best !== 3) return REGV[best];
+  // 灰窯原：五個分區
+  var Tz = 0.5 + n1 * 0.2;
   if (smp(Fl.yk) > 0.45 + (s > 1 ? (fbm(X, Y, 3, 2, 27) - 0.5) * 0.4 : 0)) return 3;
-  if (smp(Fl.fz) > 0.5) return 4;
-  if (smp(Fl.sj) > 0.5) return 5;
-  if (smp(Fl.bs) > 0.5) return 6;
-  if (smp(Fl.zz) > 0.5) return 7;
-  if (smp(Fl.yj) > 0.5) return 8;
-  if (smp(Fl.ns) > 0.5) return 9;
-  if (smp(Fl.ds) > 0.5) return 10;
-  if (smp(Fl.gd) > 0.5) return 11;
+  if (smp(Fl.fz) > Tz) return 4;
+  if (smp(Fl.sj) > Tz) return 5;
+  if (smp(Fl.yj) > Tz) return 8;
+  if (smp(Fl.gd) > Tz) return 11;
   return 0;
 }
 // 地表一格的顏色：色階索引＝基準＋受光×增益＋大片色調＋方向筆觸，最後網點量化
@@ -522,48 +570,112 @@ function groundColor(i, u, v, X, Y, s, c, fv, lit, el, mtn, aux, Fd) {
     rp = RAMP[CL.void]; var hv = hh(fl(X * s), fl(Y * s), 3);
     return hv > 0.992 ? rp[4] : hv > 0.97 ? rp[2] : rp[0];
   }
-  if (c === CL.swamp) {
-    // 沼：水窪（有方向的水紋）與苔地交錯
-    var pool = fbm(X, Y, s >= 5 ? 1.6 : 2.6, 3, 51) + stroke * 0.03;
-    if (pool > 0.55) { rp = MARSH; MAT = CL.swamp; if (pool < 0.565) return rp[lit > -0.02 ? 4 : 0]; idx = 1.6 - (pool - 0.565) * 5 + lit * 3; return rp[qz(idx, u, v, rp.length)]; }   // 水窪：岸緣受光一圈亮、越深越暗
-    rp = RAMP[CL.swamp]; idx = 1.7 + lit * 5 + tone * 0.6 + stroke * 0.6 + (pool > 0.5 ? -0.8 : 0);
+  if (c === CL.swamp || (fv === 4 && (c === CL.plain || c === CL.ash_waste))) {
+    // 沼（DEV-10c）：水窪有層次——岸緣一圈（受光亮、背光黑）、由淺到深、橫向的天光反光、浮萍；陸地是苔地與泥地成片交錯
+    var pool = fbm(X, Y, s >= 5 ? 1.5 : 2.6, 3, 51) + stroke * 0.02 - (c === CL.swamp ? 0 : 0.03);
+    MAT = CL.swamp;
+    if (pool > 0.55) {
+      var dp = pool - 0.55; WET[i] = 1;
+      if (dp < 0.009) return ci(lit > -0.02 ? '#4f6b78' : '#080c0e');
+      if (s >= 4 && dp > 0.018) { var rf = vn(u / 9, v / 1.3, 75 + (fv << 1)); if (rf > 0.8) return ci(rf > 0.88 && dp > 0.03 ? '#93acb4' : '#5a7886'); }
+      if (s >= 5) { var dk = fbm(X, Y, 0.6, 2, 77); if (dk > 0.72) return ci(dk > 0.77 ? '#4c6630' : '#2e4020'); }
+      idx = 3.6 - dp * 26 + lit * 2.5 + tone * 0.3; return POOLW[qz(idx, u, v, POOLW.length)];
+    }
+    var mm = fbm(X + 7, Y, s >= 5 ? 1.4 : 3, 2, 79);
+    rp = mm > 0.5 ? MOSS : MUD;
+    idx = (rp === MOSS ? 2.9 : 2.6) + lit * 6 + tone * 0.6 + stroke * 0.7 + (pool > 0.5 ? -1.3 : 0);
     return rp[qz(idx, u, v, rp.length)];
   }
   rp = RAMP[c]; base = 2.4; gain = s >= 5 ? 5 : 6;
+  var n0 = rp.length, lift = 0;
   if ((c === CL.rock || c === CL.lava) && (fv === 2 || fv === 9)) rp = VOLC;
   else if (c === CL.rock && fv === 1) rp = DARK;
+  else if (c === CL.rock && fv === 10) { rp = QROCK; lift = 0.5; }
+  else if (c === CL.rock && fv === 6) { rp = IROCK; lift = 0.4; }
+  else if (c === CL.rock && fv === 7) rp = MROCK;
+  else if (c === CL.rock && (fv === 0 || fv >= 3 && fv <= 5 || fv === 8 || fv === 11)) rp = CROCK;
   else if ((c === CL.ash_waste || c === CL.plain) && fv === 3) rp = REDE;
-  else if (c === CL.ash_waste && fbm(X, Y, 8, 2, 53) < 0.47 + (bay(u, v) - 0.5) * 0.04) rp = BROWN;   // 灰與褐土成片交錯
+  else if ((c === CL.plain || c === CL.ash_waste) && fv === 11 && fbm(X, Y, 6, 2, 54) > 0.36) { rp = GDPL; n0 = 7; lift = 0.6; }
+  else if (c === CL.plain && PLN[fv]) { rp = PLN[fv]; lift = fv === 10 ? 0.7 : fv === 9 ? 0.5 : 0.3; }
+  else if (c === CL.plain) { rp = PLN[0]; lift = 0.5; }
+  else if (c === CL.forest && FOR[fv]) { rp = FOR[fv]; lift = fv === 10 ? 0.6 : 0.2; }
+  else if (c === CL.desert) { rp = DESERT; lift = 0.4; }
+  else if (c === CL.ash_waste && fbm(X, Y, 8, 2, 53) < 0.47 + (bay(u, v) - 0.5) * 0.04) { rp = PLN[0]; n0 = 7; lift = 0.4; }   // 灰與褐土成片交錯
+  // 礫石灘（沙漠、灰窯原的乾地）：成片的灰褐碎石
+  if ((c === CL.desert || (c === CL.ash_waste && fv === 5)) && s > 1) { var gv = fbm(X + 13, Y * 1.7, 4.5, 3, 57); if (gv > 0.62) { rp = GRAVEL; lift = 0.3 + (s >= 5 && hh(fl(X * s), fl(Y * s), 59) > 0.86 ? 0.9 : 0); } }
   n = rp.length;
   if (c === CL.rock) { base = 2.6 + min(2, el * 0.12); gain = 8; }
   else if (c === CL.snow_ice) { base = 3.2 + min(3.5, el * 0.2); gain = 10; }
   else if (c === CL.lava) { base = 1.4; gain = 6; }
-  else if (c === CL.desert) { base = 2.3 + tone * 0.4; gain = 6; }
+  else if (c === CL.desert) { base = 2.5 + tone * 0.5; gain = 5; }
   else if (c === CL.forest) { base = 2.2; gain = 7; }
   else if (c === CL.ash_waste) base = s >= 5 ? 3 : 2.6;
   else if (c === CL.plain && fv === 2) base = 1.6;
   else if (c === CL.plain && s >= 5) base = 2.8;
   if (mtn > 0 && c !== CL.rock && c !== CL.snow_ice && c !== CL.lava) gain = 10;
-  idx = base + lit * gain + tone * (c === CL.rock || c === CL.snow_ice ? 0.25 : 0.9) + stroke * (mtn > 0.5 ? 0.12 : 1);
+  idx = base + lit * gain + tone * (c === CL.rock || c === CL.snow_ice ? 0.25 : 0.9) + stroke * (mtn > 0.5 ? 0.12 : (c === CL.plain || c === CL.ash_waste) && s >= 4 ? 0.3 : 1);
+  if (n !== n0) idx = idx * (n - 1) / (n0 - 1);
+  idx += lift;
   var q = mtn > 0.3 ? qz2(idx, u, v, n) : qz(idx, u, v, n), col2 = rp[q];
   // 北山：高處積雪（雪線隨雜訊起伏），向光雪坡最亮
-  if (fv === 6 && (c === CL.rock || c === CL.snow_ice) && el > 4.2 + (fbm(X, Y, 3, 2, 55) - 0.5) * 3) { rp = RAMP[CL.snow_ice]; MAT = CL.snow_ice; col2 = rp[min(rp.length - (s < 3 ? 3 : 1), qz(5.6 + lit * 11 + tone * 0.4, u, v, rp.length))]; }
+  // DEV-10c：雪原成片——雪線用平滑的山體量（不含支稜）判斷，邊緣乾淨；陰面冷藍、陽面白
+  if ((fv === 6 && (c === CL.rock || c === CL.snow_ice || (c === CL.forest && SNC[i] > 2.4))) || c === CL.snow_ice) {
+    var snl = SNC[i] + (fbm(X, Y, 3.5, 2, 55) - 0.5) * 2.2;
+    if (c === CL.snow_ice || snl > 3.1) { rp = SNOW; MAT = CL.snow_ice; q = qz2(4.8 + lit * (s >= 5 ? 8 : 11) + tone * 0.3, u, v, rp.length); q = max(s >= 5 ? 3 : 2, min(rp.length - (s < 3 ? 2 : 1), q)); col2 = rp[q]; n = rp.length; }
+  }
+  // DEV-10c：田地與休耕地（官道帶、灰窯原其他平地、東山與南山的低地）：成片出現，一塊一塊的色塊，有田埂、壟溝
+  if (s >= 2 && mtn < 0.12 && (c === CL.plain || c === CL.ash_waste) && FARM[fv] !== undefined) {
+    var fc = farm(u, v, X, Y, s, fv, lit);
+    if (fc >= 0) { MAT = CL.plain; WET[i] = 2; return fc; }
+  }
   // 沙漠的沙丘弧線由高程（迎風緩坡、背風陡坡）打光而來，見第 1 步
+  // DEV-10c：綠洲——沙漠裡零星一汪水，外圈一環綠
+  if (c === CL.desert && s >= 2) { var oz = oasis(X, Y, s); if (oz) { if (oz === 1) { MAT = CL.water; WET[i] = 1; return ci(lit > 0.02 ? '#5d8a92' : '#1f3c48'); } if (oz === 2) { MAT = CL.water; WET[i] = 1; return ci(hh(u >> 2, v, 607) > 0.8 ? '#7fa8ae' : '#2a4f5c'); } MAT = CL.plain; return ci(lit > 0.03 ? '#557a30' : lit < -0.05 ? '#2c4419' : '#3f5c24'); } }
   // 火山口：熔岩最密處（火山錐頂）一圈發光，往外是暗紅的焦岩
   var lvb = LVB[i];
   if (lvb > 0.5 && s > 1) { var lk = lvb + (fbm(X, Y, 0.8, 2, 69) - 0.5) * 0.12; if (lk > 0.66) { MAT = M_FIXED; return ci(lk > 0.74 ? '#f4c552' : lk > 0.7 ? '#e0863a' : '#b5382c'); } if (lk > 0.6 && bay(u, v) < (lk - 0.6) * 8) { MAT = M_FIXED; return ci('#5e1f19'); } }
   // 熔岩：沿脊線的發光細縫
-  if (c === CL.lava) { var cr = ridge(X, Y, s >= 5 ? 1.6 : 2.8, 61); if (cr > 0.94) { MAT = M_FIXED; col2 = ci(cr > 0.978 ? '#e0863a' : '#b5382c'); } }
-  // 崑崙丘、南山火山岩：高處的熔岩裂脈
+  if (c === CL.lava && s > 1) { var cr = ridge(X, Y, s >= 5 ? 2.2 : 3.6, 61); if (cr > 0.965 && fbm(X, Y, 4, 2, 62) > 0.5) { MAT = M_FIXED; col2 = ci(cr > 0.988 ? '#e0863a' : '#8c2c22'); } }
+  // 崑崙丘、南山火山岩：熔岩裂脈（DEV-10c 減量）——主裂（亮芯＋暗紅邊，寬約 1–2px）稀疏成網，細裂只是暗紅細線；其餘留給岩面
   if ((fv === 2 || fv === 9) && (c === CL.rock || c === CL.lava) && s > 1 && el > 3) {
-    var vr = cracks(X, Y, s >= 6 ? 1.2 : 2.0, 63), vm = fbm(X, Y, 3, 2, 65);
-    if (vm > 0.6) { var tk = 0.05 * (vm - 0.5) * 4; if (vr < tk * 0.35) { MAT = M_FIXED; col2 = ci('#e0863a'); } else if (vr < tk * 0.8) { MAT = M_FIXED; col2 = ci('#8c2c22'); } else if (vr < tk * 1.5) col2 = ci('#3d1512'); }
+    var vm = fbm(X, Y, 4, 2, 65);
+    if (vm > 0.56) {
+      var per = s >= 6 ? 2.6 : 4.2, cX = X + (fbm(X, Y, per * 0.7, 2, 66) - 0.5) * per * 0.6, cY = Y + (fbm(X + 9, Y, per * 0.7, 2, 67) - 0.5) * per * 0.6;   // 扭一扭，裂紋不是直線
+      var vr = cracks(cX, cY, per, 63) * per * s, wk = (vm - 0.56) * 6;   // 螢幕上的距離（px）
+      if (vr < 0.55 * min(1, wk)) { MAT = M_FIXED; col2 = ci(vm > 0.66 ? '#e0863a' : '#b5382c'); }
+      else if (vr < 1.5 * min(1, wk)) { MAT = M_FIXED; col2 = ci('#5e1f19'); }
+      else if (vm > 0.64 && s >= 4) { var per2 = per * 0.42, vf = cracks(cX, cY, per2, 64) * per2 * s; if (vf < 0.5) col2 = ci('#2a1410'); }
+    }
   }
   // 窯礦坡：赤石台地的階緣（等高線一階一階）
   if (fv === 3 && s >= 5 && mtn < 0.2) { var tz = el * 1.6 + fbm(X, Y, 2, 2, 67) * 0.8; var fr = tz - fl(tz); if (fr < 0.12) col2 = rp[max(0, q - 2)]; else if (fr < 0.2) col2 = rp[min(n - 1, q + 1)]; }
   // 稜線高光：受光面緊鄰背光面處亮一格（只在山上）
-  if (mtn > 0.4 && lit > 0.12 && i + 1 < LIT.length && LIT[i + 1] < -0.08 && (c === CL.rock || c === CL.snow_ice || fv === 6)) col2 = (fv === 6 && el > 3.5) ? ci(s < 3 ? '#aea48f' : '#ece4d2') : rp[min(n - 1, q + 2)];
+  if (mtn > 0.4 && lit > 0.12 && i + 1 < LIT.length && LIT[i + 1] < -0.08 && (c === CL.rock || c === CL.snow_ice || fv === 6)) col2 = rp === SNOW ? SNOW[SNOW.length - 1] : (fv === 10 || fv === 1 || fv === 7) && hh(u >> 1, v, 61) > 0.35 ? ci(ACC[fv]) : rp[min(n - 1, q + 2)];
   return col2;
+}
+// 田：farm 群聚門檻（越低越多）；色塊三階（背光、平、受光）
+var FARM = { 11: 0.5, 0: 0.56, 10: 0.55, 9: 0.6, 6: 0.64, 7: 0.62 };
+var CROP = [R_(['#46382a', '#574733', '#6a573d']), R_(['#2a3b1c', '#344a22', '#40592a']), R_(['#574826', '#6a582e', '#806a38']), R_(['#22170f', '#2c1e14', '#38271a'])];   // 休耕、青苗、熟穗、新翻土
+var BUND = ci('#1a140e'), FANG = { 11: 0.16, 0: -0.32, 10: 0.42, 9: -0.12, 6: 0.3, 7: 0.55 };
+function farm(u, v, X, Y, s, fv, lit) {
+  var thr = FARM[fv], cl = fbm(X, Y, 6, 2, 81); if (cl < thr) return -1;
+  var ang = FANG[fv] || 0.2, ca = Math.cos(ang), sa = Math.sin(ang);   // 同一區的田向一致（角度若隨位置變，遠處會被放大成細條紋）
+  var cw = (s >= 5 ? 15 : 7) / s, ch = cw * 0.6;
+  var b = (-X * sa + Y * ca) / ch, pb = fl(b), a = (X * ca + Y * sa) / cw + hh(7, pb, 85) * 0.7, pa = fl(a);
+  var t = hh(pa, pb, 87);
+  if (t < 0.18 + max(0, thr + 0.06 - cl) * 5) return -1;                 // 群聚邊緣的地塊較稀，留空地
+  var fa = (a - pa) * cw * s, fb = (b - pb) * ch * s, k = lit > 0.04 ? 2 : lit < -0.06 ? 0 : 1;
+  if (s >= 4 && (fa < 1 || fb < 1)) return BUND;
+  var ty = fv === 6 ? (t < 0.6 ? 0 : 3) : t < 0.36 ? 0 : t < 0.6 ? 1 : t < 0.8 ? 2 : 3;
+  if (s >= 10 && ty !== 0 && (fl(fb) % 3) === 2) k = max(0, k - 1);         // 壟溝（地方頁才看得到）
+  return CROP[ty][k];
+}
+function oasis(X, Y, s) {
+  var cs = 9, ix = fl(X / cs), iy = fl(Y / cs); if (hh(ix, iy, 601) < 0.72) return 0;
+  var cx = (ix + 0.25 + hh(ix, iy, 603) * 0.5) * cs, cy = (iy + 0.25 + hh(ix, iy, 604) * 0.5) * cs;
+  var dx = X - cx, dy = (Y - cy) * 1.5, d = sqrt(dx * dx + dy * dy) + (fbm(X, Y, 0.6, 2, 605) - 0.5) * 0.35;
+  var r = max(0.3 + hh(ix, iy, 606) * 0.35, 2.2 / s), ring = max(0.4, 3 / s);
+  return d < r * 0.8 ? 2 : d < r ? 1 : d < r + ring ? 3 : 0;
 }
 var f0x = 0;
 function coast(s) {
@@ -633,7 +745,7 @@ function details(pid, f, s, lv, FLV) {
     var clear = fbm(X, Y, 3.2, 2, 95); if (clear < 0.4) dens *= 0.15; else if (clear < 0.46) dens *= 0.55;
     var swampT = cl === CL.swamp || fv === 4 || fv === 7;
     if (swampT) dens = max(dens, smp(BLS) * (s >= 5 ? 0.45 : 0.22));
-    if (cl !== CL.forest && s >= 5 && (cl === CL.plain || cl === CL.ash_waste) && fv !== 3 && fv !== 11) dens = max(dens, 0.018);   // 平地零星孤樹
+    if (cl !== CL.forest && s >= 5 && (cl === CL.plain || cl === CL.ash_waste) && fv !== 3 && fv !== 11) dens = max(dens, fv === 10 ? 0.06 : 0.032);   // 平地零星孤樹
     var pr = hh(gx, gy, 97);
     if (pr > dens * 1.05) continue;
     MAT = CL.forest;
@@ -645,6 +757,7 @@ function details(pid, f, s, lv, FLV) {
     if (r0 >= 3) { P(ju, jv + r0 + 1, '#1f1610'); }
   }
   /* 區域特色（灰窯原全圖與地方頁） */
+  if (s >= 2) groundDetails(f, s, FLV);
   if (s >= 5) features(f, s, FLV);
   /* 草叢與灌木（全圖、地方頁）：成叢出現（群聚雜訊），每叢是有明暗的小簇，不是單點 */
   if (s >= 5) for (v = 3; v < H - 2; v += 3) for (u = 2 + (v % 2); u < W - 3; u += 3) {
@@ -711,9 +824,10 @@ function features(f, s, FLV) {
       if (hv > 0.95 && s >= 5) { MAT = M_FIXED; kiln(ju, jv, s >= 10); }
       else if (hv > 0.88) { MAT = CL.rock; slag(ju, jv, s >= 10 ? 3 : 2); }
     } else if (fv === 4) {                                // 腐沼塚地：墳丘、水窪、蘆葦
-      if (hv > (s >= 10 ? 0.93 : 0.96)) { MAT = CL.plain; mound(ju, jv, s >= 10); }
-      else if (hv > 0.82) { MAT = CL.swamp; puddle(ju, jv, s >= 10 ? 3 : 2); }
-      else if (hv > 0.7) { MAT = CL.swamp; reeds(ju, jv); }
+      if (WET[i] === 1) continue;
+      if (hv > (s >= 10 ? 0.84 : 0.88)) { MAT = CL.plain; mound(ju, jv, s >= 10); }
+      else if (hv > 0.8) { MAT = CL.swamp; puddle(ju, jv, s >= 10 ? 3 : 2); }
+      else if (hv > 0.6) { MAT = CL.swamp; reeds(ju, jv); reeds(ju + 3, jv + 1); }
     } else if (fv === 5) {                                // 獸徑：骨堆
       if (hv > 0.88) { MAT = M_FIXED; bones(ju, jv, s >= 10); }
     } else if (fv === 7 && k === CL.swamp) {              // 瘴澤：蘆葦
@@ -748,6 +862,74 @@ function features(f, s, FLV) {
     }
   });
 }
+/* DEV-10c：平地與沼地的細節（灰窯原全圖、地方頁；倍率 ≥4）——乾河溝、碎石帶、大石、沼邊蘆葦、枯樹、磷火 */
+function mulPx(i, k) { var di = i * 4; D[di] = min(255, rd(D[di] * k)); D[di + 1] = min(255, rd(D[di + 1] * k)); D[di + 2] = min(255, rd(D[di + 2] * k)); }
+function groundDetails(f, s, FLV) {
+  var N = W * H, G = new Float32Array(N), LN = new Uint8Array(N), u, v, i, X, Y, k;
+  var ox = fl(f.x0 * s), oy = fl(f.y0 * s);
+  var dry = function (k) { return k === CL.plain || k === CL.ash_waste || k === CL.desert; };
+  /* 乾河溝：雜訊的零值等高線（1px 彎曲細線），只留一段一段；溝底暗、下緣再暗一格 */
+  if (s >= 4) for (v = 0; v < H; v++) for (u = 0; u < W; u++) {
+    i = v * W + u; k = CLS[i];
+    if (!dry(k) || WET[i] || FLV[i] === 1 || MATB[i] === M_FIXED) { G[i] = 9; continue; }
+    X = f.x0 + (u + 0.5) / s; Y = f.y0 + (v + 0.5) / s; G[i] = fbm(X * 0.8, Y, 3.2, 1, 85) - 0.5;
+  }
+  if (s >= 4) for (v = 1; v < H - 1; v++) for (u = 1; u < W - 1; u++) {
+    i = v * W + u; var g = G[i], r = G[i + 1], d = G[i + W]; if (g === 9 || r === 9 || d === 9) continue;
+    if ((g < 0) === (r < 0) && (g < 0) === (d < 0)) continue;
+    X = f.x0 + (u + 0.5) / s; Y = f.y0 + (v + 0.5) / s; if (fbm(X, Y, 5, 2, 87) < 0.6) continue;
+    LN[i] = 1;
+  }
+  for (i = W + 1; i < N - W - 1; i++) if (LN[i]) { mulPx(i, 0.55); if (!LN[i + W] && G[i + W] !== 9) mulPx(i + W, 0.8); }
+  /* 碎石帶：細長的帶狀範圍裡撒小石（亮點＋右下暗點） */
+  if (s >= 5) for (v = 1; v < H - 2; v++) for (u = 1; u < W - 2; u++) {
+    i = v * W + u; k = CLS[i]; if (!dry(k) || WET[i] === 1 || MATB[i] === M_FIXED) continue;
+    if (hh(u + ox, v + oy, 91) < 0.965) continue;
+    X = f.x0 + (u + 0.5) / s; Y = f.y0 + (v + 0.5) / s; if (fbm(X, Y, 1.6, 2, 89) < 0.68) continue;
+    MAT = k; P(u, v, k === CL.desert ? '#a08458' : '#7a705e'); P(u + 1, v + 1, '#14110e');
+  }
+  /* 大石、沼邊蘆葦、枯樹、磷火：世界座標格點（跨頁一致） */
+  var gp = s >= 10 ? 12 : s >= 4 ? 10 : 8;
+  for (v = 0; v < H + gp; v += gp) for (u = 0; u < W + gp; u += gp) {
+    var gx = fl((u + ox) / gp), gy = fl((v + oy) / gp), hv = hh(gx, gy, 341);
+    var ju = gx * gp - ox + fl(hh(gx, gy, 343) * gp), jv = gy * gp - oy + fl(hh(gx, gy, 345) * gp);
+    if (ju < 4 || jv < 6 || ju >= W - 6 || jv >= H - 4) continue;
+    i = jv * W + ju; k = CLS[i]; var fv = FLV[i];
+    if (MATB[i] === M_FIXED) continue;
+    if (k === CL.desert && WET[i] !== 1) { if (hv > 0.91) { MAT = CL.desert; mesa(ju, jv, s >= 6); } continue; }   // 風蝕岩
+    if (s < 4) continue;
+    var swampy = k === CL.swamp || fv === 4;
+    if (swampy) {
+      if (WET[i] === 1) { if (hv > 0.95 && (fv === 4 || fv === 7)) { MAT = M_FIXED; wisp(ju, jv, true); } continue; }
+      if (hv > 0.96) { MAT = M_FIXED; wisp(ju, jv - 2, false); }
+      else if (hv > 0.86) { MAT = CL.swamp; snag(ju, jv, rd(3 + s * 0.2)); }
+    } else if (dry(k) && WET[i] !== 1 && hv > 0.955 && FLV[i] !== 1) { MAT = CL.rock; boulder(ju, jv, s >= 10); }
+  }
+  /* 沼邊蘆葦：水窪岸邊一叢一叢 */
+  if (s >= 4) for (v = 3; v < H - 2; v += 2) for (u = 2 + (v & 2); u < W - 3; u += 3) {
+    i = v * W + u; if (WET[i] === 1 || MATB[i] === M_FIXED) continue;
+    if (!(WET[i + 2] === 1 || WET[i - 2] === 1 || WET[i + 2 * W] === 1 || WET[i - W] === 1)) continue;
+    if (hh(u + ox, v + oy, 347) < 0.45) continue;
+    MAT = CL.swamp; reeds(u, v);
+  }
+}
+// 風蝕岩：平頂、層層的岩紋、左面受光右面背光、右下落影（沙漠）
+var MSP = { t: '#d8b06a', T: '#b48a4a', m: '#8a5a30', s: '#6a4226', d: '#4a2c1a', x: '#140c08' };
+function mesa(x, y, big) {
+  if (big) S(x - 4, y - 5, ['.tTTT...', 'tttTTT..', 'msmmsdd.', 'mmmmsddd', 'msmmsddd', '.xxxxxxx'], MSP);
+  else S(x - 2, y - 3, ['tTT.', 'mmsd', 'mmdd', '.xxx'], MSP);
+}
+// 大石：左上受光、右下落影
+function boulder(x, y, big) {
+  if (big) S(x - 2, y - 2, ['.lmm.', 'lmmmd', 'mmmdd', '.xxxx'], BP); else S(x - 1, y - 1, ['lm.', 'mmd', '.xx'], BP);
+}
+var BP = { l: '#8a8270', m: '#5a5448', d: '#2e2b26', x: '#0a0908' };
+// 磷火：一點青白亮光＋十字微光（沼地上的小亮點）；在水上多一道倒影
+function wisp(x, y, onWater) {
+  P(x, y, '#effde0'); P(x - 1, y, '#7fd6a2'); P(x + 1, y, '#7fd6a2'); P(x, y - 1, '#7fd6a2'); P(x, y + 1, '#5fae86');
+  P(x - 1, y - 1, '#2f6a52'); P(x + 1, y + 1, '#2f6a52'); P(x + 1, y - 1, '#24503f'); P(x - 1, y + 1, '#24503f'); P(x, y - 2, '#3f8a68');
+  if (onWater) { P(x, y + 3, '#5fae86'); P(x, y + 4, '#2f6a52'); }
+}
 function hut(x, y, alt) { S(x, y - 3, alt ? ['.kk..', 'kBBk.', 'kWWWk', 'kWdWk'] : ['.kkk.', 'kbbbk', 'kWWWk', 'kWdWk'], IP); P(x + 5, y, '#060807'); }
 function kiln(x, y, big) { S(x - 3, y - 4, big ? ['..kkk..', '.kWgGk.', 'kWggGGk', 'kgkkkGk', 'kgkokGk', 'kkkkkkk'] : ['.kkk.', 'kgGGk', 'kkokk', 'kkkkk'], IP); if (big) { P(x - 1, y - 6, '#66615a'); P(x, y - 8, '#4f4b45'); } }
 function slag(x, y, r) { for (var j = 0; j <= r; j++) for (var i = -j; i <= j; i++) P(x + i, y - r + j, i < 0 ? '#3d3a36' : i === 0 ? '#2e2c29' : '#15120f'); P(x + r + 1, y, '#0a0908'); }
@@ -777,8 +959,9 @@ function rifts(f, s) {
         if (c < t * 0.65) { P(u, v, '#b5382c'); continue; }
         if (c < t) { P(u, v, '#6e2018'); continue; }
       }
-      var b = bay(u, v);
-      if (b < g * 0.9) { var di = (v * W + u) * 4; var lum = (D[di] + D[di + 1] + D[di + 2]) / 3; P(u, v, g > 0.55 ? (lum > 60 ? '#8c2c22' : '#5e1f19') : g > 0.28 ? '#3d1512' : '#2a1410'); }
+      // DEV-10c：紅光改成三圈平塗混色（邊緣用細雜訊咬碎），不再用 Bayer 網點
+      var gb = g + (vn(u / 2.2, v / 2.2, 343) - 0.5) * 0.12;
+      if (gb > 0.5) tint(v * W + u, '#b5382c', 0.5); else if (gb > 0.26) tint(v * W + u, '#8c2c22', 0.36); else if (gb > 0.1) tint(v * W + u, '#5e1f19', 0.26);
     }
   });
 }
@@ -787,27 +970,38 @@ function mist(f, s) {
   // 瘴氣、紅霧、青霧最多蓋 50%（永遠透得到地面）；北山的雲雲芯才實心，雲芯上緣受光、下緣背光。
   var Fl = F.flav, oc = 3 + (s > 3 ? 1 : 0);
   var KIND = [
-    { T: 0.63, cov: 0.56, c1: '#5e1f19', c2: '#3d1512', solid: false, per: 7 },    // 0 崑崙丘紅霧
-    { T: 0.66, cov: 1, c1: '#7d8b94', c2: '#48545e', solid: true, per: 9 },       // 1 北山雲
-    { T: 0.62, cov: 0.5, c1: '#4a5a3a', c2: '#34402c', solid: false, per: 5 },    // 2 瘴氣
-    { T: 0.68, cov: 0.3, c1: '#6f7566', c2: '#4e5248', solid: false, per: 4 },    // 3 青霧（淡）
+    { T: 0.63, cov: 0.62, c1: '#c0604a', c3: '#e2906e', solid: false, per: 7 },    // 0 崑崙丘紅霧
+    { T: 0.66, cov: 0.9, c1: '#7d8b94', c3: '#b4c0c6', solid: true, per: 9 },      // 1 北山雲
+    { T: 0.655, cov: 0.5, c1: '#76864a', c3: '#98a862', solid: false, per: 5 },    // 2 瘴氣
+    { T: 0.67, cov: 0.4, c1: '#7c8a80', c3: '#a6b4a8', solid: false, per: 4 },     // 3 青霧（淡）
   ];
   for (var v = 0; v < H; v++) for (var u = 0; u < W; u++) {
     var X = f.x0 + (u + 0.5) / s, Y = f.y0 + (v + 0.5) / s; bw(X, Y);
-    var wk = smp(Fl.kl), wb = smp(Fl.bs), wz = smp(Fl.zz) * (s >= 2 ? 1 : 0), wy = smp(Fl.yj) * (s >= 5 ? 1 : 0) * (CLS[v * W + u] === CL.forest ? 1 : 0);
+    var wk = smp(Fl.kl), wb = smp(Fl.bs), wz = smp(Fl.zz) * (s >= 2 ? 1 : 0), wy = smp(Fl.yj) * (s >= 5 ? 1 : 0);
     if (wk < 0.3 && wb < 0.3 && wz < 0.3 && wy < 0.3) continue;
     var kind = wk >= 0.3 ? 0 : wb >= 0.3 ? 1 : wz >= 0.3 ? 2 : 3, K = KIND[kind];
-    var m = fbm(X + 40, Y * 1.6, K.per, oc, 121 + kind) - (kind === 1 ? 0.01 : 0);
-    var a = (m - (K.T - 0.05)) / 0.12; if (a <= 0) continue; if (a > 1) a = 1;
-    var b = bay(u, v);
+    // DEV-10c：不再用 Bayer 網點（會看出棋盤格）。霧改成「兩層平塗的紗」：橫向拉長的雜訊＝成條的霧帶，
+    // 邊緣再用螢幕尺度的細雜訊咬碎；薄紗＝地面色往霧色混 K.cov×45%，濃紗＝混 K.cov×80%，濃紗上緣受光亮一線。
+    var m = fbm(X * 0.6 + 40, Y * 1.8, K.per, oc, 121 + kind) - (kind === 1 ? 0.01 : 0);
+    var brk = (vn(u / 2.3, v / 1.2, 401 + kind) - 0.5) * 0.06 + (vn(u / 6, v / 2.5, 403 + kind) - 0.5) * 0.05;
+    var a = (m + brk - (K.T - 0.05)) / 0.12; if (a <= 0.22) continue; if (a > 1) a = 1;
+    a *= smoothstep(0.3, 0.6, kind === 0 ? wk : kind === 1 ? wb : kind === 2 ? wz : wy); if (a <= 0.22) continue;   // 霧區邊緣淡出，不切成直邊
+    if (kind !== 1) { var sb = vn(X * 0.22 * s / 4 + 9, Y * 1.5 * s / 4, 131 + kind) + brk; a *= smoothstep(0.42, 0.62, sb); if (a <= 0.22) continue; }   // 成條的霧帶（細長、有斷口）
     MAT = M_FIXED;
     if (K.solid && a > 0.75) {                      // 雲芯：實心＋明暗
-      var mu = fbm(X + 40 - 0.6, (Y - 0.6) * 1.6, K.per, oc, 121 + kind);
+      var mu = fbm((X - 0.6) * 0.6 + 40, (Y - 0.6) * 1.8, K.per, oc, 121 + kind);
       P(u, v, mu < m - 0.008 ? '#9aa4aa' : mu > m + 0.008 ? '#38434c' : K.c1);
       continue;
     }
-    if (b < a * K.cov) P(u, v, a > 0.6 ? K.c1 : K.c2);
+    var dense = a > 0.62, top = false;
+    if (dense && v > 0) { var Ya = f.y0 + (v - 0.5) / s; var ma = fbm(X * 0.6 + 40, Ya * 1.8, K.per, oc, 121 + kind) + (vn(u / 2.3, (v - 1) / 1.2, 401 + kind) - 0.5) * 0.06 + (vn(u / 6, (v - 1) / 2.5, 403 + kind) - 0.5) * 0.05; top = (ma - (K.T - 0.05)) / 0.12 <= 0.62; }
+    tint(v * W + u, top ? K.c3 : K.c1, K.cov * (dense ? 0.8 : 0.45));
   }
+}
+// 平塗混色（一整片同一個比例＝不是漸層）：把一格往指定色混 a
+function tint(i, c, a) {
+  c = ci(c); var di = i * 4;
+  D[di] = rd(D[di] + ((c >> 16 & 255) - D[di]) * a); D[di + 1] = rd(D[di + 1] + ((c >> 8 & 255) - D[di + 1]) * a); D[di + 2] = rd(D[di + 2] + ((c & 255) - D[di + 2]) * a); MATB[i] = M_FIXED;
 }
 // 河：寬度隨流程變化（下游較寬）、兩岸暗邊、受光側一道亮紋；與道路交會處架橋
 var BRIDGES = null;
@@ -886,8 +1080,19 @@ function roads(f, s, lv) {
   // 先畫驛路（被官道壓在下面）
   LINES.forEach(function (L) {
     if (L[0]) return;
-    L[1].forEach(function (p, k) {
+    var pp = L[1];
+    pp.forEach(function (p, k) {
       var x = p[0], y = p[1]; if (!inside(x, y) || sea(x, y)) return;
+      // DEV-10c：地方頁的驛路畫成土路——兩道車轍（暗）夾一條被踩亮的路心，偶爾斷開
+      if (s >= 10) {
+        var a = pp[max(0, k - 2)], b = pp[min(pp.length - 1, k + 2)], hz = abs(b[0] - a[0]) >= abs(b[1] - a[1]);
+        if ((k % 11) === 10) return;
+        var ox2 = hz ? 0 : 1, oy2 = hz ? 1 : 0;
+        if (inside(x - ox2, y - oy2) && !sea(x - ox2, y - oy2)) P(x - ox2, y - oy2, '#241a12');
+        if (inside(x + ox2, y + oy2) && !sea(x + ox2, y + oy2)) P(x + ox2, y + oy2, '#241a12');
+        P(x, y, (k % 3) ? '#7b6a4c' : '#5e5038');
+        return;
+      }
       if ((k % (big ? 5 : 4)) >= (big ? 3 : 2)) return;
       P(x + 1, y + 1, INK); P(x, y, big ? '#8f8672' : '#7b735f');
     });
@@ -951,6 +1156,9 @@ function frameDeco(lv) {
   var corner = ['kkkkkkk', 'kgggggk', 'kgkkkgk', 'kgkgggk', 'kgkkkkk', 'kgk....', 'kkk....'];
   var flip = function (rows, fx, fy) { var r = rows.slice(); if (fy) r.reverse(); return fx ? r.map(function (s) { return s.split('').reverse().join(''); }) : r; };
   S(1, 1, corner, IP); S(W - 8, 1, flip(corner, 1, 0), IP); S(1, H - 8, flip(corner, 0, 1), IP); S(W - 8, H - 8, flip(corner, 1, 1), IP);
+  // DEV-10c：羅盤底下墊一塊圓形暗底（雪地、沙地這些亮底上也看得清），外圈一道舊金細環
+  var ccx = W - 15, ccy = 28;
+  for (var j = -9; j <= 9; j++) for (var i = -9; i <= 9; i++) { var dd = i * i + j * j; if (dd <= 72) tint((ccy + j) * W + ccx + i, '#0a0908', 0.6); else if (dd <= 90 && (i + j) < 0) P(ccx + i, ccy + j, '#4a4540'); else if (dd <= 90) P(ccx + i, ccy + j, '#0a0908'); }
   S(W - 21, 22, COMPASS, IP);
 }
 
@@ -982,7 +1190,7 @@ var idle = window.requestIdleCallback || function (fn) { return setTimeout(funct
 function warm(dl) { try { while (fieldStep()) { if (!dl || dl.timeRemaining() < 12) { idle(warm); return; } } } catch (e) { /* 預算失敗不影響遊戲，畫圖時會再算 */ } }
 idle(warm);
 
-window.SHL_WORLDMAP = { ensure: ensure, layout: layout, spriteSize: spriteSize, spriteUrl: spriteUrl, KIND: KIND, prof: function () { return PROF; }, stats: function () { var o = {}; for (var k in STATS) o[k] = STATS[k]; if (F) o.fields = rd(F.ms); return o; }, cached: function () { return Object.keys(CACHE); } };
+window.SHL_WORLDMAP = { ensure: ensure, layout: layout, spriteSize: spriteSize, spriteUrl: spriteUrl, KIND: KIND, stats: function () { var o = {}; for (var k in STATS) o[k] = STATS[k]; if (F) o.fields = rd(F.ms); return o; }, cached: function () { return Object.keys(CACHE); } };
 
 /* ---------- 擴充場景登錄表 ---------- */
 var base = window.SHL_SCENES || {}, own = Object.prototype.hasOwnProperty, out = {}, key;

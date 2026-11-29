@@ -76,17 +76,23 @@
     }
     return (TITLES[pid] = out.slice(0, 4));
   }
-  // 圖例（可收合；記在瀏覽器，存不了也沒關係）
-  let LEG = true, LEGF = null;
-  try { LEG = localStorage.getItem('shl-wm-legend') !== '0'; } catch (e) { /* 私密視窗等：預設展開 */ }
+  // 圖例（可收合；記在瀏覽器，存不了也沒關係）。DEV-10c：改成緊湊的格狀版面（約 250 寬），地方頁預設收成一顆小鈕。
+  //   LEG＝區域圖與全圖的偏好（預設展開）、LEG2＝地方頁的偏好（預設收合）；LEGF＝這一頁被擋住而臨時展開。
+  let LEG = true, LEG2 = false, LEGF = null;
+  try { LEG = localStorage.getItem('shl-wm-legend') !== '0'; LEG2 = localStorage.getItem('shl-wm-legend2') === '1'; } catch (e) { /* 私密視窗等：用預設 */ }
+  const LEG_SZ = [[264, 53], [264, 93]];   // 圖例展開時的實際大小（全圖；區域圖與地方頁），給地名避讓用
+  const LEG_ICONS = {
+    1: [['c1', '城'], ['t1', '鎮'], ['g1', '關口'], ['s1', '驛站'], ['v1', '村'], ['fo1', '據點'], ['sh1', '廟壇'], ['rift7', '裂口']],
+    2: [['c2', '城'], ['t2', '鎮'], ['g2', '關口'], ['s2', '驛站'], ['v2', '村'], ['fo2', '據點'], ['sh2', '廟壇'], ['d2', '地城']],
+  };
   function legendHtml(lv, open, side) {
     const rc = side === 'r' ? ' r' : '';
-    if (!open) return '<div class="wleg wleg-c' + rc + '" data-a="wlegend" data-testid="map-legend" title="' + (LEG ? '這頁左下右下都有地點，圖例先收起；點一下展開' : '展開圖例') + '"><b>圖例</b><span class="wlegt">▸</span></div>';
-    const sp = (id, nm) => '<span><img src="' + (WM ? WM.spriteUrl(id) : '') + '" style="width:' + (WM ? WM.spriteSize(id)[0] * 2 : 14) + 'px" alt="">' + nm + '</span>';
-    let h = '<div class="wleg' + rc + '" data-testid="map-legend"><div class="wlegh" data-a="wlegend" title="收合圖例"><b>圖例</b><span class="wlegt">▾</span></div>';
-    h += '<div class="wlegs"><span><i class="lk go"></i>可前往</span><span><i class="lk cur"></i>此地</span><span><i class="lk dest"></i>目的地</span><span><i class="lk off"></i>尚未開放</span></div>';
-    if (lv === 1) h += '<div class="wlegs">' + sp('city11', '城') + sp('town9', '鎮') + sp('gate7', '關口') + sp('station7', '驛站') + sp('village5', '村') + sp('fort7', '據點') + sp('rift7', '裂口') + '</div>';
-    else if (lv >= 2) h += '<div class="wlegs">' + sp('town16', '鎮') + sp('gate11', '關口') + sp('fort16', '據點') + sp('village12', '村') + sp('shrine11', '廟壇') + sp('dungeon11', '地城') + sp('wild9', '野外') + '</div>';
+    if (!open) return '<div class="wleg wleg-c' + rc + '" data-a="wlegend" data-testid="map-legend" title="展開圖例"><b>圖例</b><span class="wlegt">▸</span></div>';
+    const sc = lv >= 2 ? 1 : 2;
+    const sp = (id, nm) => { const z = WM ? WM.spriteSize(id) : [8, 8]; return '<span><i class="wli"><img src="' + (WM ? WM.spriteUrl(id) : '') + '" style="width:' + z[0] * sc + 'px;height:' + z[1] * sc + 'px" alt=""></i>' + nm + '</span>'; };
+    let h = '<div class="wleg' + rc + '" data-testid="map-legend"><div class="wlegs wlegh" data-a="wlegend" title="收合圖例"><b>圖例</b><span class="wlegt">▾</span><span><i class="lk go"></i>可前往</span><span><i class="lk cur"></i>此地</span><span><i class="lk dest"></i>目的地</span><span><i class="lk off"></i>未開放</span></div>';
+    const ic = LEG_ICONS[lv >= 2 ? 2 : lv === 1 ? 1 : 0];
+    if (ic) h += '<div class="wlegg">' + ic.map((a) => sp(a[0], a[1])).join('') + '</div>';
     h += '<div class="wlegs"><span><i class="ln road"></i>官道</span><span><i class="ln post"></i>驛路</span><span><i class="ln trail"></i>野徑</span><span><i class="ln terr"></i>地盤</span></div>';
     return h + '</div>';
   }
@@ -175,13 +181,14 @@
 
     // ---- 圖例：左下；左下有可前往的地點就改放右下；兩邊都擋到就收成一顆小鈕（實測大小＋邊距）----
     if (lv > 0) {
-      const sz = lv === 1.5 ? [246, 76] : lv === 1 ? [344, 94] : [420, 94];
+      const sz = lv === 1.5 ? LEG_SZ[0] : LEG_SZ[1];
       const blocked = (r) => nodes.some((o) => hit(r, [o.bx - 4, o.by - 4, o.box + 8, o.box + 8])) || (SEL && occ.length && hit(r, occ[0]));
       const L0 = [0, MH - sz[1], sz[0], sz[1]], R0 = [MW - sz[0], MH - sz[1], sz[0], sz[1]];
-      let side = !blocked(L0) ? 'l' : !blocked(R0) ? 'r' : null, open = LEG && (!!side || LEGF === pid);
-      if (!side) side = blocked([0, MH - 34, 80, 34]) ? 'r' : 'l';
+      const pref = lv >= 2 ? LEG2 : LEG;
+      let side = !blocked(L0) ? 'l' : !blocked(R0) ? 'r' : null, open = (pref && !!side) || LEGF === pid;
+      if (!side) side = blocked([0, MH - 30, 76, 30]) ? 'r' : 'l';
       h += legendHtml(lv, open, side);
-      const w = open ? sz[0] : 80, hh = open ? sz[1] : 34;
+      const w = open ? sz[0] : 76, hh = open ? sz[1] : 30;
       occ.push([side === 'l' ? 0 : MW - w, MH - hh, w, hh]);
     }
 
@@ -221,6 +228,15 @@
       const cx = o ? o.cx : MW / 2, top = o ? o.by - 50 : 40;
       let x = Math.max(6, Math.min(MW - w - 6, cx - w / 2)), y = Math.max(38, top);
       if (o && y + 44 > o.by) y = o.by + o.box + 6;
+      // DEV-10c：區域圖上 15 點擠在一小塊，提示框常蓋到別的可前往圖示——依序試上、下、左、右、再遠一點，找一個不蓋圖示的位置
+      {
+        const clear = (r) => inMap(r) && r[1] >= 36 && nodes.every((q) => !hit(r, [q.bx - 2, q.by - 2, q.box + 4, q.box + 4]));
+        const ay = o ? o.cy : 60, cand = [[x, y]];
+        if (o) for (const d of [6, 30, 60, 90, 130]) cand.push([cx - w / 2, o.by - 44 - d], [cx - w / 2, o.by + o.box + d], [o.bx - w - d, o.cy - 22], [o.bx + o.box + d, o.cy - 22]);
+        let c = cand.map((q) => [Math.max(6, Math.min(MW - w - 6, Math.round(q[0]))), Math.max(38, Math.min(MH - 50, Math.round(q[1])))]).find((q) => clear([q[0], q[1], w, 44]));
+        if (!c) { let bd = 1e9; for (let yy = 38; yy <= MH - 50; yy += 10) for (let xx = 6; xx <= MW - w - 6; xx += 12) { const dd = Math.hypot(xx + w / 2 - cx, yy + 22 - ay); if (dd < bd && clear([xx, yy, w, 44])) { bd = dd; c = [xx, yy]; } } }
+        if (c) { x = c[0]; y = c[1]; }
+      }
       const txt = ctx.tx(ctx.TX.map.bubble1, p) + '<br>' + ctx.tx(ctx.TX.map.bubble2, p);
       h += '<div class="tipbubble two" style="left:' + x + 'px;top:' + y + 'px;width:' + w + 'px" data-testid="route-tip">' + txt + '</div>';
       occ.push([x, y, w, 44]);
@@ -353,8 +369,11 @@
     if (a === 'wpt') { SEL = v && SEL !== v ? v : null; return true; }
     if (a === 'wlegend') {
       // 被地點擋住而自動收起的圖例：點一下只在這頁展開（不改記住的偏好）
-      if (LEG && LEGF !== SELPAGE && document.querySelector('.wleg-c[data-a=wlegend]')) { LEGF = SELPAGE; return true; }
-      LEG = !LEG; LEGF = null; try { localStorage.setItem('shl-wm-legend', LEG ? '1' : '0'); } catch (e) { /* 存不了就只在這次有效 */ } return true; }
+      const l2 = !!(WO.PAGES[SELPAGE] && WO.PAGES[SELPAGE].lv >= 2), pref = l2 ? LEG2 : LEG;
+      if (LEGF === SELPAGE) { LEGF = null; return true; }
+      if (pref && document.querySelector('.wleg-c[data-a=wlegend]')) { LEGF = SELPAGE; return true; }
+      if (l2) LEG2 = !LEG2; else LEG = !LEG;
+      LEGF = null; try { localStorage.setItem(l2 ? 'shl-wm-legend2' : 'shl-wm-legend', (l2 ? LEG2 : LEG) ? '1' : '0'); } catch (e) { /* 存不了就只在這次有效 */ } return true; }
     if (a === 'ftab') { FTAB = v; return true; }
     if (a === 'fsel') {
       if (!v) return false;
