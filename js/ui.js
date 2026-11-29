@@ -6,6 +6,7 @@
   const G = window.SHL;
   const IC = window.SHL_ICONS || { has: () => false };
   const LAWX = window.SHL_LAW || null; // DEV-LAW 的畫面（js/law.js）
+  const RTX = window.SHL_ROUTE || null; // DEV-ROUTE 身分與行會的畫面（js/route.js）
   const SC = window.SHL_SCENES || { has: () => false, buildings: {} };
   const Q = new URLSearchParams(location.search);
   // 戰鬥演出：?fx=0 關閉（自動化測試用）
@@ -242,7 +243,8 @@
   function cut(t, n) { return t.length > n ? t.slice(0, n) + '…' : t; }
   function renderRight(S) {
     const mh = G.maxHp();
-    const O = S.origin ? G.identity() : '';
+    // DEV-ROUTE（SPEC-ROUTE 第 4 節）：「身分」欄顯示正式身分與階名；沒有正式身分時照舊顯示出身（平民）
+    const O = S.origin ? (RTX && RTX.mainLabel()) || G.identity() : '';
     const face = 'pl_' + S.origin;
     // 名字：取名頁時即時預覽草稿（UI-01 Q2 甲）；其餘時候為 S.name 全名。第二段為「身分・N 歲」
     const nm = S.scene === 'naming' ? nameDraft.sur + nameDraft.given : G.fullName();
@@ -287,12 +289,16 @@
     h += '</div>';
     // 熟練度：四大類分頁
     const tab = S.profTab || 'ye';
+    // DEV-ROUTE：行會另列一行（392–408）；有這一行時，九項的武藝分頁行距由 19 縮成 17，讓出位置（沒入會時版面不變）
+    const gl = RTX ? RTX.guildLine() : '';
+    const pitch = gl && D.PROFS.filter((p) => p.grp === tab).length > 8 ? 17 : 19;
+    h += gl;
     h += '<div class="ptabs">' + D.PROF_GROUPS.map((g) => '<button class="' + (tab === g.id ? 'on' : '') + '" data-a="profTab" data-v="' + g.id + '" data-testid="ptab-' + g.id + '">' + g.name + '</button>').join('') + '</div>';
     D.PROFS.filter((p) => p.grp === tab).forEach((p, i) => {
       const lv = G.profLv(p.id);
       const next = Object.keys(p.perks).map(Number).sort((a, b) => a - b).find((t) => lv < t);
       const tipTxt = p.name + ' ' + lv + '（' + D.ATTRS.find((a) => a.id === p.attr).name + '）：' + p.how + (next ? '。' + next + '：' + p.perks[next] : '');
-      h += '<div class="prof' + (p.locked ? ' lock' : '') + '" style="top:' + (236 + i * 19) + 'px" data-testid="prof-' + p.id + '" title="' + tipTxt + '"><span class="nm">' + p.name + '</span><span class="lv">' + (p.locked ? '—' : lv) + '</span><div class="pb"><i style="width:' + (p.locked ? 0 : G.profProgress(p.id) * 100).toFixed(0) + '%"></i></div><span class="nx">' + (p.locked ? '預留' : next ? '→' + next : '') + '</span></div>';
+      h += '<div class="prof' + (p.locked ? ' lock' : '') + '" style="top:' + (236 + i * pitch) + 'px" data-testid="prof-' + p.id + '" title="' + tipTxt + '"><span class="nm">' + p.name + '</span><span class="lv">' + (p.locked ? '—' : lv) + '</span><div class="pb"><i style="width:' + (p.locked ? 0 : G.profProgress(p.id) * 100).toFixed(0) + '%"></i></div><span class="nx">' + (p.locked ? '預留' : next ? '→' + next : '') + '</span></div>';
     });
     // 委託（兩行大字）
     const day = G.dayOf(S.t);
@@ -597,6 +603,7 @@
     h += '<div class="stext" data-testid="say">' + esc((S.say && S.say.npc === npc && S.say.text) || '……') + '</div><div class="sbtns">';
     h += '<button class="btn" data-a="talk" data-v="' + npc + '" data-testid="btn-talk">閒談</button>';
     if (NP.act === 'rumor') h += '<button class="btn gold" data-a="cheapRumor" data-testid="btn-cheap-rumor">給一文錢</button>';
+    if (RTX) h += RTX.npcBtns(npc); // DEV-ROUTE：入口職位（老礦工＝窯幫）
     if (q && q.status === 'hidden') h += '<button class="btn gold" data-a="bounty" data-v="' + q.id + '" data-testid="bounty-' + q.id + '">接下：' + q.title + '</button>';
     else if (q && q.status !== 'claimed') h += '<button class="btn ' + (G.questReady(q) ? 'dark' : 'dis') + '" ' + (G.questReady(q) ? '' : 'disabled') + ' data-a="bounty" data-v="' + q.id + '" data-testid="bounty-' + q.id + '">交付：' + q.title + '（' + G.questReward(q) + ' 兩）</button>';
     h += '<button class="btn" data-a="streetClose" data-testid="btn-street-close">離開</button></div></div>';
@@ -607,7 +614,7 @@
     let h = '<div class="bhead" data-testid="town"><div class="bface">' + npcFace(B.npc, 96) + '</div>';
     // SPEC-TIME 8.1／B7：打烊只停用服務、不踢人；標頭顯示「打烊・HH:MM 開門」，對話與回到街上照常
     const shut = !G.isOpen(S.townTab, S.t);
-    h += '<div class="btitle"><b data-testid="bld-name">' + B.name + '</b><span>' + NP.name + (NP.title ? '・' + NP.title : '') + '</span>' + (F ? '<span class="bfac">' + ico(F.ic, F.g, 16) + F.name + ' ' + Math.floor(G.repOf(B.faction)) + '</span>' : '') + (shut ? '<span class="bshut" data-testid="shop-shut">' + G.closedTag(S.townTab) + '</span>' : '') + (LAWX ? LAWX.bldBtn(S, B) : '') + '</div>';
+    h += '<div class="btitle"><b data-testid="bld-name">' + B.name + '</b><span>' + NP.name + (NP.title ? '・' + NP.title : '') + '</span>' + (F ? '<span class="bfac">' + ico(F.ic, F.g, 16) + F.name + ' ' + Math.floor(G.repOf(B.faction)) + '</span>' : '') + (shut ? '<span class="bshut" data-testid="shop-shut">' + G.closedTag(S.townTab) + '</span>' : '') + (LAWX ? LAWX.bldBtn(S, B) : '') + (RTX ? RTX.bldBtn(S, B) : '') + '</div>';
     h += '<div class="bsay" data-testid="say">' + esc((S.say && S.say.text) || '……') + '</div>';
     h += '<div class="bbtns"><button class="btn" data-a="talk" data-v="' + B.npc + '" data-testid="btn-talk">閒談</button><button class="btn dark" data-a="tab" data-v="" data-testid="btn-street">回到街上</button></div></div>';
     h += '<div class="tpanel' + (shut ? ' shut' : '') + '">';
@@ -873,6 +880,7 @@
     const wev = WS.event, wwarn = wev && wev.phase === 'strike' && (wev.kind === 'typhoon' || (wev.kind === 'redmist' && D.WX.REDMIST.WEST.includes(S.loc))) ? tx(XS.wildWarn[wev.kind], { kind: XS.kinds.typhoon }) : '';
     if (wwarn) h += '<div class="wxwarn" data-testid="wild-wxwarn">' + wwarn + '</div>';
     h += rumorChips(S);
+    if (RTX) h += RTX.wildHtml(S); // DEV-ROUTE：身分的專屬動作（窯幫探脈）
     G.wildPoints(S.loc).forEach((p) => {
       const n = ns.pts[p.id] || 0; const done = n <= 0;
       h += '<div class="gpt' + (done ? ' done' : '') + '" data-a="gpt" data-v="' + p.id + '" data-testid="gpt-' + p.id + '" style="left:' + (p.x - 22) + 'px;top:' + (p.y - 22) + 'px">' + ico(PT_IC[p.kind], '', 32) + '</div>';
@@ -1045,7 +1053,7 @@
     const d = S.dead;
     const quote = d.codex >= 10 ? '他撿了一路的碎片，沒來得及拼起來。' : d.rumors > 1 ? '聽信了太多傳聞，最後自己也成了傳聞。' : d.kills > 5 ? '刀下亡魂不少，終究也成了荒野一縷。' : d.gathers > 6 ? '識得百草，卻沒能醫好自己。' : '山海路遠，此生只走到這裡。';
     // UI-01 §4：墓題「{全名}之墓」；副標「平民出身」四字固定（善惡段、所屬、終局三種寫法不在本包）
-    let h = '<div class="epitaph" data-testid="epitaph"><div class="sub">墓誌銘</div><h1 data-testid="epitaph-title">' + esc(d.name) + '之墓</h1><div class="ep-sub" data-testid="epitaph-sub">平民出身・享年 ' + d.age + '・卒於' + d.when + '・' + d.where + '</div>';
+    let h = '<div class="epitaph" data-testid="epitaph"><div class="sub">墓誌銘</div><h1 data-testid="epitaph-title">' + esc(d.name) + '之墓</h1><div class="ep-sub" data-testid="epitaph-sub">' + (d.ident ? [d.ident.main, d.ident.guild].filter(Boolean).map((x) => esc(x) + '・').join('') : '') + '平民出身・享年 ' + d.age + '・卒於' + d.when + '・' + d.where + '</div>';
     h += '<div class="ep-line">死因：<b>' + esc(d.cause) + '</b></div>';
     h += '<div class="ep-line">行走 ' + d.hours + ' 小時，歷 ' + d.days + ' 日（' + d.date + '）</div>';
     h += '<div class="ep-line">擊殺 ' + d.kills + '・採集 ' + d.gathers + '・製作 ' + d.crafts + '・委託 ' + d.bounties + '・傳聞 ' + d.rumors + '</div>';
@@ -1115,7 +1123,7 @@
       h += '</div>';
       }
     } else if (S.overlay === 'char') {
-      h += '<h2 data-testid="char-title">人物・' + esc(G.fullName()) + '（' + G.identity() + '・' + G.ageOf(S.t) + ' 歲）</h2><div class="jbody">';
+      h += '<h2 data-testid="char-title">人物・' + esc(G.fullName()) + '（' + ((RTX && RTX.mainLabel()) || G.identity()) + '・' + G.ageOf(S.t) + ' 歲）</h2><div class="jbody">';
       h += '<div class="cattrs">' + D.ATTRS.map((a) => '<div class="cattr"><b>' + a.name + ' ' + G.attrVal(a.id) + '</b><div class="pb"><i style="width:' + (G.attrProgress(a.id) * 100).toFixed(0) + '%"></i></div><span>' + a.desc + '</span></div>').join('') + '</div>';
       h += '<h3>招式與技能</h3><div class="ctechs">';
       S.skills.forEach((k) => { const K = D.SKILLS[k]; h += '<div class="ctech got">' + ico(K.ic, K.g, 24) + '<div><b>' + K.name + '</b><em>' + (K.active ? '主動' : '被動') + '・' + K.src + '</em><span>' + K.desc + '</span></div></div>'; });
@@ -1133,6 +1141,8 @@
       h += '</div></div>';
     } else if (S.overlay === 'law' && LAWX) {
       h += LAWX.overlayHtml(S);
+    } else if (S.overlay === 'route' && RTX) {
+      h += RTX.overlayHtml(S); // DEV-ROUTE：入會、差事、升階、退會
     } else if (S.overlay === 'help') {
       h += '<h2>說明（灰盒 v0.3）</h2><div class="jbody">';
       ['沒有主線，沒有等級。成長分三層：素質（很慢）、熟練度（做什麼長什麼）、裝備。做太簡單的事不會再成長。',
@@ -1383,6 +1393,7 @@
       case 'evdone': return G.eventDone();
       case 'overlay': if (v === 'faction' && WUI) WUI.resetTab(); return G.setOverlay(v);
       case 'law': return LAWX && LAWX.uiAct(v);
+      case 'route': return RTX && RTX.uiAct(v);
       case 'restart': return G.restart();
       case 'restartAsk': if (window.confirm('確定放棄此生？存檔將刪除。')) G.restart(); return;
       default: if (WUI && WUI.act(a, v, S, G)) return renderAll(G.state);   // 世界地圖資訊卡、勢力總覽

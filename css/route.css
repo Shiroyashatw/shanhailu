@@ -1,0 +1,57 @@
+/* DEV-ROUTE（SPEC-ROUTE）：身分與行會，沿用既有面板樣式（.overlay、.evopt、.btn、.jbody）。 */
+/* 建築標頭的行會小鈕（與善惡的小鈕同一排法） */
+.btitle .rtbtn { display: block; height: 22px; margin-top: 6px; padding: 0 8px; font-size: 12px; }
+/* 右欄：行會另列一行（在熟練度與委託之間） */
+.rtline { position: absolute; left: 8px; top: 392px; width: 204px; height: 16px; display: flex; align-items: center; gap: 6px; font-size: 11px; white-space: nowrap; overflow: hidden; cursor: pointer; }
+.rtline .rl { flex: none; color: var(--ink-3); }
+.rtline b { color: var(--gold); font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
+.rtline:hover b { text-decoration: underline; }
+/* 荒野：專屬動作鈕（右上，離開鈕下方） */
+.rtwild { position: absolute; right: 6px; top: 40px; display: flex; flex-direction: column; gap: 6px; z-index: 3; }
+.rtwild .btn { height: 40px; width: 104px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 15px; border-color: var(--gold); background: rgba(16, 15, 12, .92); }
+.rtwild .btn b { font-size: 13px; color: var(--gold); }
+.rtwild .btn span { font-size: 11px; color: var(--ink-2); }
+.rtwild .btn.off { border-style: dashed; border-color: var(--line); }
+.rtwild .btn.off b { color: var(--ink-3); }
+/* 總覽 */
+.rtpanel { height: 552px; overflow-y: auto; }
+.rtpanel h3 { margin: 12px 0 4px; font-size: 13px; color: var(--gold); }
+.rtpanel .rtyou { margin: 2px 0 6px; font-size: 13px; }
+.rtpanel .rtmsg { margin: 4px 0; padding: 4px 8px; border-left: 2px solid var(--line); font-size: 12px; line-height: 18px; color: var(--ink-2); }
+.rtpanel .rtmsg.good { border-color: var(--jade); color: var(--jade); }
+.rtpanel .rtmsg.bad { border-color: var(--red); color: var(--red); }
+.rtacts { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+.rtacts .evopt { height: 38px; margin-top: 6px; font-size: 13px; }
+.rtacts .evopt span, .rtcbtn .evopt span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 210px; }
+.rtconfirm { margin: 6px 0; padding: 8px 12px; border: 1px solid var(--gold); background: var(--cell); }
+.rtconfirm p { margin: 0 0 4px; font-size: 13px; line-height: 20px; }
+.rtcbtn { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+.rtcbtn .evopt { height: 34px; margin-top: 4px; }
+.rtranks { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+.rtrank { border: 1px solid var(--line-soft); background: var(--cell); padding: 6px 8px; min-height: 92px; }
+.rtrank.on { border-color: var(--gold); }
+.rtrank.got b { color: var(--jade); }
+.rtrank > b { font-size: 14px; }
+.rtrank > .sub { margin-left: 6px; font-size: 11px; }
+.rtrank div span { display: block; font-size: 11px; line-height: 16px; color: var(--ink-2); }
+.rtrank i { font-style: normal; display: inline-block; width: 14px; font-weight: 700; }
+.rtrank i.ok { color: var(--jade); }
+.rtrank i.no { color: var(--red); }
+.rtjob { display: flex; align-items: center; gap: 8px; height: 36px; border: 1px solid var(--line-soft); background: var(--cell); padding: 0 8px; margin-bottom: 4px; }
+.rtjob .rk { flex: none; width: 34px; font-size: 11px; color: var(--ink-3); }
+.rtjob .rt { flex: 1; min-width: 0; line-height: 15px; }
+.rtjob .rt b { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rtjob .rt span { display: block; font-size: 11px; color: var(--ink-2); white-space: nowrap; }
+.rtjob .btn { flex: none; height: 26px; }
+.rtjob .btn.dis { border-style: dashed; color: var(--ink-3); }
+.rtjob > .sub { flex: none; font-size: 11px; }
+.rtperks { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+.rtperks > div { border: 1px solid var(--line-soft); padding: 6px 8px; }
+.rtperks > div.got { border-color: var(--jade-d, var(--line)); }
+.rtperks b { display: block; font-size: 13px; margin-bottom: 2px; }
+.rtperks .got b { color: var(--jade); }
+.rtperks span { display: block; font-size: 11px; line-height: 16px; color: var(--ink-2); }
+.rtident { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line-soft); background: var(--cell); padding: 6px 10px; margin: 6px 0 4px; }
+.rtident b { font-size: 14px; color: var(--gold); flex: none; }
+.rtident span { flex: 1; font-size: 12px; color: var(--ink-2); }
+.rtident .btn { flex: none; height: 24px; }

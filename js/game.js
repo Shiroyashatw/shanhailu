@@ -14,6 +14,8 @@ window.SHL = (function () {
   // DEV-LAW（SPEC-02）：善惡、通緝、判決的規則在 js/law.js，載入時呼叫 _attachLaw 掛進來；沒載入時一切照舊
   let LAW = null;
   function perkOk(f, th) { return repOk(f, th) && (!LAW || LAW.accessOpen(f)); } // 3.6 perkActive：聲望門檻＋善惡段
+  // DEV-ROUTE（SPEC-ROUTE）：身分與行會的規則在 js/route.js，載入時呼叫 _attachRoute 掛進來；沒入會時一切照舊
+  let ROUTE = null;
 
   // ================= 亂數（可指定種子，方便自動化驗證） =================
   function rnd() {
@@ -837,7 +839,7 @@ window.SHL = (function () {
       const W = D.WILDS[id]; const pts = {};
       const se = seasonOf(S.t); const tide = tideOn();
       if (W) W.points.concat(extraPoints(id), wxPoints(id)).forEach((p) => {
-        let m = p.max;
+        let m = p.max + (ROUTE ? ROUTE.ptBonus(id, p.id) : 0); // DEV-ROUTE：窯幫「土法探礦」鐵脈上限 +1
         if (p.kind === 'herb') m += se === 0 ? 1 : se === 3 ? -1 : 0; // 春多冬少
         if (p.kind === 'herb' && !p.wx) m = wxHerbMax(m); // DEV-WX：雨後、熱旱、颶風（SPEC-WX 第 5 節；集中在 wxHerbMax）
         if (p.kind === 'track') m += (se === 2 ? 1 : 0) + (tide ? 1 : 0); // 秋與獸潮獸跡多
@@ -874,6 +876,7 @@ window.SHL = (function () {
       rep: Object.keys(D.FACTIONS).filter((f) => S.rep[f] >= 1).map((f) => D.FACTIONS[f].name + ' ' + Math.floor(S.rep[f])).join('・'),
       kills: S.stats.kills, gathers: S.stats.gathers, crafts: S.stats.crafts, maxSilver: S.stats.maxSilver,
       bounties: S.stats.bounties, skills: S.skills.map((k) => D.SKILLS[k].name),
+      ident: ROUTE ? ROUTE.epitaph() : null, // DEV-ROUTE：最後的正式身分與階名、最高階的行會（SPEC-ROUTE 第 4 節）
     };
     S.combat = null; S.event = null; S.loot = null; S.overlay = null;
     S.scene = 'dead';
@@ -1303,7 +1306,8 @@ window.SHL = (function () {
     // DEV-CRAFT（第 9 節物價）：材料與成品乘品級倍率 RARITY.mult；無名成品（自由配）以效果估價、只值七成
     if (it.m) { const N = CR.K(it.m.sk).N; p = (it.m.named && p ? p : it.m.val) * D.RARITY[gradeOf(it)].mult * (it.m.named ? 1 : N.freePrice); }
     else if (it.q && it.q !== 'white' && p) p *= D.RARITY[it.q].mult;
-    return p ? Math.max(1, Math.floor(p * bonus * m * (isPotion(it.k) && tideOn() ? D.TIDE.potMult : 1))) : 0;
+    const rm = inShop && ROUTE ? ROUTE.sellMult(it, B) : 1; // DEV-ROUTE：行會的收購價加成（只在自家店）
+    return p ? Math.max(1, Math.floor(p * bonus * m * rm * (isPotion(it.k) && tideOn() ? D.TIDE.potMult : 1))) : 0;
   }
   // 買價：議價與口才打折；天星聲望 10 再九五折；獸潮期間藥水漲價
   function buyPrice(row) {
@@ -1311,6 +1315,7 @@ window.SHL = (function () {
     let p = row.price / priceBonus();
     if (B && B.faction === 'star' && perkOk('star', 10)) p *= 0.95;
     if (LAW && B) p *= LAW.priceMult(B); // SPEC-02 3.6、5.3：善惡段與通緝加價（加法疊加，上限 ×1.5）
+    if (ROUTE && B) p *= ROUTE.buyMult(row, B); // DEV-ROUTE：行會的買價折扣
     if (row.it.k !== 'eq' && isPotion(row.it.k) && tideOn()) p *= D.TIDE.potMult;
     return Math.max(1, Math.round(p));
   }
@@ -1425,7 +1430,7 @@ window.SHL = (function () {
     // SPEC-02 3.6：客棧、茶攤的價格依善惡段與通緝加價；鴉衛（偏正）對惡名要價 ×1.5、見聞換錢 ×0.8。沒案時倍率皆 1
     const mi = LAW ? LAW.priceMult({ type: 'inn' }) : 1, mt = LAW ? LAW.priceMult({ type: 'tea' }) : 1, mc = LAW ? LAW.crowMult() : { price: 1, report: 1 };
     const r = (x) => Math.round(x);
-    return { rest: r(8 * m * mi), soup: r(3 * m * mi), rumor: perk('tan', 50) ? Math.ceil(D.RUMOR.cost / 2) : D.RUMOR.cost, tea: r(2 * mt), nap: r(2 * mt), heal: 6, cleanse: 15, bunk: repOk('dawn', 5) ? 0 : 4, drill: 15, pozhen: 30, judge: r(8 * mc.price), yaying: r(40 * mc.price), report: 8 * mc.report };
+    return { rest: r(8 * m * mi), soup: r(3 * m * mi), rumor: perk('tan', 50) ? Math.ceil(D.RUMOR.cost / 2) : D.RUMOR.cost, tea: r(2 * mt), nap: r(2 * mt), heal: ROUTE ? Math.ceil(6 * ROUTE.svcMult('heal')) : 6, cleanse: 15, bunk: repOk('dawn', 5) ? 0 : 4, drill: 15, pozhen: 30, judge: r(8 * mc.price), yaying: r(40 * mc.price), report: 8 * mc.report };
   }
   // 建築服務：一律先檢查人在不在那種建築裡
   function service(k, arg) {
@@ -2090,7 +2095,8 @@ window.SHL = (function () {
 
   // ================= 探查：每個地點固定幾樣發現，依序找到 =================
   function exploreInfo(id) { id = id || S.loc; return { found: S.found[id] || 0, total: (D.EXPLORE[id] || []).length }; }
-  function extraPoints(id) { return (D.EXPLORE[id] || []).slice(0, S.found[id] || 0).filter((e) => e.kind === 'point').map((e) => e.point); }
+  // DEV-ROUTE：再接上行會的門路採集點與臨時礦脈（ROUTE.extraPoints）
+  function extraPoints(id) { return (D.EXPLORE[id] || []).slice(0, S.found[id] || 0).filter((e) => e.kind === 'point').map((e) => e.point).concat(ROUTE ? ROUTE.extraPoints(id) : []); }
   // DEV-CRAFT：加上只在特定季節、天候、時段才有的採集點（SPEC-CRAFT 2.3）；可採次數存在當日的 nodeState。DEV-WX 的天象採集點（wxPoints）併在基本點裡。
   function wildPoints(id) {
     const base = D.WILDS[id].points.concat(extraPoints(id), wxPoints(id)), sp = S ? spawnPoints(id) : [];
@@ -2378,16 +2384,18 @@ window.SHL = (function () {
     let lost = addItem(got);
     if (herb && perk('cai', 25) && rnd() < 0.25) { lost += addItem({ k: 'vine_du', n: 1 }); notes.push('辨出毒藤 ×1'); }
     gainProf(sk, herb ? 6 : 7, D.ITEMS[p.item].dl); S.stats.gathers++;
+    TM.emit('gather.done', { loc: S.loc, kind, item: p.item, n, pt: p.id }); // DEV-ROUTE：功績計數（在哪挖到什麼）
     log((herb ? '採得' : '挖得') + D.ITEMS[p.item].name + ' ×' + n + (notes.length ? '（' + notes.join('、') + '）' : '') + (lost ? '，行囊滿，' + lost + ' 份落在地面' : ''));
     // 偶發：毒蟲遇襲／崩塌
     const A = W.ambush;
     if (A && A.on === kind && rnd() < A.p && !(A.enemy && perk('cai', 75))) {
       if (A.enemy) { log('驚動了' + D.ENEMIES[A.enemy].name + '！', 'bad'); startCombat([A.enemy], { type: 'wild', node: S.loc }); }
+      else if (ROUTE && ROUTE.rockSafe()) log(D.ROUTE_STR.probe.rockSafe); // DEV-ROUTE：窯頭落石不傷（不擲傷害，亂數序列與現況相同）
       else { const d = Math.ceil(ri(5, 9) * (perk('kuang', 25) ? 0.5 : 1)); S.hp -= d; log('坑道落石，生命 −' + d, 'bad'); checkDeath('礦坑崩塌'); }
     }
     commit();
   }
-  function gatherFat(kind) { return kind === 'herb' ? 4 * (1 - profLv('cai') * 0.004) : 10 * (1 - profLv('kuang') * 0.004); }
+  function gatherFat(kind) { return (kind === 'herb' ? 4 * (1 - profLv('cai') * 0.004) : 10 * (1 - profLv('kuang') * 0.004)) * (ROUTE ? ROUTE.fatMult(kind) : 1); } // DEV-ROUTE：窯頭挖礦疲累 −20%
   function track(p) {
     const ns = nodeState(S.loc);
     passTime(1, { fat: 3 });
@@ -3368,8 +3376,10 @@ window.SHL = (function () {
     eventChoose, eventDone, setOverlay, setProfTab, setJournalTab, sysCamp,
     // DEV-LAW：js/law.js 用的內部介面（不給 UI 用）
     _attachLaw: (L) => { LAW = L; },
+    _attachRoute: (R) => { ROUTE = R; }, // DEV-ROUTE：js/route.js
     _k: { get S() { return S; }, log, rnd, ri, pick, clamp, r2, wrnd, passTime, emit, commit, save, startCombat, die, checkDeath, addItem, removeItem, countItem, padPack, newEq, eqBase,
-      maxHp, attrVal, profLv, gainProf, repOf, repOk, addRep, townOf, enterNode, retreatChance, fullName, fmtTime, fmtClock, dayOf, phaseOf, bld, inBld, place, known, HOOKS },
+      maxHp, attrVal, profLv, gainProf, repOf, repOk, addRep, townOf, enterNode, retreatChance, fullName, fmtTime, fmtClock, dayOf, phaseOf, bld, inBld, place, known, HOOKS,
+      canAdd, nodeState, gatherFat, perk }, // DEV-ROUTE 用
     _debug: { passTime, sleepFoodCost, addItem, die, startCombat, newEq, gainProf, addRumor, worldTick, lootEq, addRep, addCodex, addCorrupt,
       townTick, newDay, wrnd, tradeTax, HOOKS, craftForce: (f) => { crForce = f || null; }, strike, gatherGrade, skinDrops, rainedYesterday, setNoise: (on) => { NOISE = !!on; }, rnd,
       regionTick, banditKilled, tideDelta, tideTarget, truthW, liveTruth, genQuests, killEnemy, victory,
