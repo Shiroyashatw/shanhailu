@@ -77,6 +77,9 @@ class Lodger extends P.Player {
   }
 }
 
+module.exports = { Lodger };
+if (require.main === module) main();
+function main() {
 const N = +(process.argv[2] || 200), DAYS = +(process.argv[3] || 120), OUT = process.argv[4];
 const t0 = Date.now();
 const ALL = {};
@@ -93,6 +96,7 @@ console.log('| 策略 | 30 天 | 60 天 | 90 天 | ' + DAYS + ' 天 | 死亡日 
 console.log('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |');
 Object.keys(ALL).forEach((st) => report(st, ALL[st]));
 console.log('\n（耗時 ' + Math.round((Date.now() - t0) / 1000) + ' 秒）');
+}
 function report(st, R) {
   const alive = (d) => R.filter((r) => !r.dead || r.deathDay > d).length;
   const dd = R.filter((r) => r.dead).map((r) => r.deathDay);

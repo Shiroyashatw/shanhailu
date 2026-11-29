@@ -281,17 +281,17 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
   // ===== [AC 9] 柴不夠燒 8 小時：露宿前提示 =====
   await ui(() => { const G = window.SHL, S = G.state; S.t = (40 - 1) * 1440 + 20 * 60; S.loc = 'qingwu'; G.enterHere(); G._debug.addItem({ k: 'wood', n: 2 }); G._debug.addItem({ k: 'tinder', n: 1 }); G.lightFire(); });
   const ac9btn = await page.evaluate(() => ({ txt: document.querySelector('[data-testid=act-sleep]').textContent, title: document.querySelector('[data-testid=act-sleep]').title, info: window.SHL.sleepInfo() }));
-  check('[AC 9] 晴天火剩 4 小時：露宿鈕先寫「撐不到天亮・差 2 根柴」，提示「火撐不到天亮（還差 2 根柴）」', ac9btn.info.short === 2 && /撐不到天亮/.test(ac9btn.txt) && /差 2 根柴/.test(ac9btn.txt) && ac9btn.title === '火撐不到天亮（還差 2 根柴）', ac9btn);
+  check('[AC 9] 晴天火剩 4 小時（生完火 21:00，FIX-SURV 起睡到 05:00 共 8 小時）：露宿鈕先寫「撐不到天亮・差 2 根柴」，提示「火撐不到天亮（還差 2 根柴）」', ac9btn.info.short === 2 && ac9btn.info.hours === 8 && /撐不到天亮/.test(ac9btn.txt) && /差 2 根柴/.test(ac9btn.txt) && ac9btn.title === '火撐不到天亮（還差 2 根柴）', ac9btn);
   const t9 = await page.evaluate(() => window.SHL.state.t);
   await page.click('[data-testid=act-sleep]');
   const ac9a = await page.evaluate(() => ({ t: window.SHL.state.t, log: window.SHL.state.log.slice(-1)[0].text }));
   check('[AC 9] 第一次按露宿：只提示「火撐不到天亮（還差 2 根柴）。再按一次照睡。」，沒睡', ac9a.t === t9 && ac9a.log === '火撐不到天亮（還差 2 根柴）。再按一次照睡。', ac9a);
   await shot(page, 'devcamp-04-sleep-short-wood.png');
   await page.click('[data-testid=act-sleep]');
-  const ac9b = await page.evaluate(() => { const S = window.SHL.state; return { dt: S.t - 0, slept: S.log.some((l) => /^露宿 8 小時/.test(l.text)), fireOut: S.log.some((l) => l.text === '營火熄了。') }; });
-  check('[AC 9] 再按一次照睡（8 小時），火在半夜熄了（日誌「營火熄了」）', ac9b.slept && ac9b.dt - t9 >= 480 && ac9b.fireOut, ac9b);
+  const ac9b = await page.evaluate(() => { const S = window.SHL.state; return { dt: S.t - 0, slept: S.log.some((l) => /^露宿 8 小時，睡到 05:00/.test(l.text)), fireOut: S.log.some((l) => l.text === '營火熄了。') }; });
+  check('[AC 9] 再按一次照睡（21:00 睡到 05:00），火在半夜熄了（日誌「營火熄了」）', ac9b.slept && ac9b.dt - t9 >= 480 && ac9b.fireOut, ac9b);
   const ac9c = await run(() => { const G = window.SHL, S = G.state; S.t = (40 - 1) * 1440 + 20 * 60; S.loc = 'qingwu'; G.enterHere(); G._debug.addItem({ k: 'wood', n: 4 }); G._debug.addItem({ k: 'tinder', n: 1 }); G.lightFire(); G.addWood(2); const t0 = S.t; G.campSleep(); return { info: G.sleepInfo(), dt: S.t - t0 }; });
-  check('[AC 9] 柴夠燒 8 小時（4 根）：不提示，按一次就睡', ac9c.dt === 480, ac9c);
+  check('[AC 9] 柴夠燒到天亮（4 根，21:00 到 05:00 共 8 小時）：不提示，按一次就睡', ac9c.dt === 480, ac9c);
 
   // ===== [AC 10] 沒火可以露宿，回復減半 =====
   const ac10 = await run(() => {
@@ -301,13 +301,13 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
     out.lit = sleep(true); out.dark = sleep(false);
     // 冬天黑夜沒火露宿：寒意整晚照野外算（累積）；有火則緩解
     const winter = (fire) => { G._debug.forceWeather('clear'); S.t = (100 - 1) * 1440 + 20 * 60; S.fat = 40; S.cold = 0; S.food = 90; S.hp = G.maxHp(); S.combat = null; S.fire = false; S.loc = 'qingwu'; G.enterHere();
-      if (fire) { S.fire = true; S.fireUntil = S.t + 9 * 60; } G.campSleep(); G.campSleep(); return S.cold; };
+      if (fire) { S.fire = true; S.fireUntil = S.t + 9 * 60; } const t0 = S.t; G.campSleep(); if (S.t === t0) G.campSleep(); return S.cold; }; // 第一次按若只是提示才按第二次（FIX-SURV 起 20:00 一覺睡到 05:00，第二次按會再睡一覺）
     out.coldDark = winter(false); out.coldLit = winter(true);
     out.btn = (() => { S.t = (40 - 1) * 1440 + 9 * 60; S.fire = false; S.combat = null; S.loc = 'qingwu'; G.enterHere(); return document.querySelector('[data-testid=act-sleep]').textContent; })();
     return out;
   });
-  check('[AC 10] 沒火也能露宿 8 小時；疲累回復減半（有火 −50：80→30；沒火 −25：80→55）', ac10.lit.dt === 480 && ac10.lit.fat === 30 && ac10.dark.dt === 480 && ac10.dark.fat === 55, ac10);
-  check('4.3：沒火露宿寒意整晚照野外算（冬晴 20:00 起睡 8 小時 → 寒意 >0）；有火則不累積', ac10.coldDark > 0 && ac10.coldLit === 0, { dark: ac10.coldDark, lit: ac10.coldLit });
+  check('[AC 10] 沒火也能露宿（白天 09:00 照舊睡 8 小時）；疲累回復減半（有火 −50：80→30；沒火 −25：80→55）', ac10.lit.dt === 480 && ac10.lit.fat === 30 && ac10.dark.dt === 480 && ac10.dark.fat === 55, ac10);
+  check('4.3：沒火露宿寒意整晚照野外算（冬晴 20:00 睡到 05:00 → 寒意 >0）；有火則不累積', ac10.coldDark > 0 && ac10.coldLit === 0, { dark: ac10.coldDark, lit: ac10.coldLit });
   check('5.1：沒火時露宿鈕寫「沒有火・回復減半」', /沒有火/.test(ac10.btn) && /回復減半/.test(ac10.btn), ac10.btn);
   const risk = await run(() => { const G = window.SHL, S = G.state; S.loc = 'qingwu'; G.enterHere(); const t = (40 - 1) * 1440 + 20 * 60; const a = G.campRisk(t); S.fire = true; S.fireUntil = t + 600; const b = G.campRisk(t); return [a, b]; });
   check('4.3：夜警風險不變（有火沒火同一個 campRisk）', risk[0] === risk[1], risk);
@@ -348,6 +348,44 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
   check('[AC 13] 舊檔裡燒著的營火（剩 3 小時）照剩餘時間繼續燒：2.5 小時後還在、3 小時到就熄', ac13.fire && ac13.left === 180 && ac13.label === '營火・還能燒 3 小時' && ac13.after && ac13.out, ac13);
   await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0');
   await page.waitForSelector('[data-testid=town]');
+
+  // ===== FIX-SURV 野外活得下去：起手行囊 10 格、舊檔補格、驛站行商常備金創藥水、露宿睡到天亮 =====
+  const fsBag = await page.evaluate(() => { const G = window.SHL, S = G.state; return { len: S.pack.length, bag: S.equip.bag.base, cap: G.bagCap(), travel: window.SHL_DATA.BASES.bag_travel.bag, items: S.pack.filter(Boolean).map((x) => x.k + x.n).join(',') }; });
+  check('[FIX-SURV] 平民開局粗布小包 10 格（原 6）、金創藥水 ×2 與乾餅 ×2 照舊；行旅皮囊 14 格（買大包仍多 4 格）', fsBag.bag === 'bag_cloth' && fsBag.len === 10 && fsBag.cap === 10 && fsBag.travel === 14 && fsBag.items === 'pot_hp2,bread2', fsBag);
+  await page.evaluate(() => { const G = window.SHL, S = G.state; G._debug.addItem({ k: 'wood', n: 3 }); G.save(); const w = JSON.parse(localStorage.getItem(G.SAVE_KEY)); w.state.pack = w.state.pack.slice(0, 6); localStorage.setItem(G.SAVE_KEY, JSON.stringify(w)); });
+  await page.goto(base + 'index.html?fx=0');
+  await page.waitForSelector('[data-testid=town]');
+  const fsOld = await page.evaluate(() => { const S = window.SHL.state; return { len: S.pack.length, items: S.pack.filter(Boolean).map((x) => x.k + x.n).join(',') }; });
+  check('[FIX-SURV] 舊檔（粗布小包只存 6 格）讀進來補成 10 格，原本的東西都在', fsOld.len === 10 && fsOld.items === 'pot_hp2,bread2,wood3', fsOld);
+  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0');
+  await page.waitForSelector('[data-testid=town]');
+  const fsPed = await run(() => {
+    const G = window.SHL, S = G.state, out = { days: [] };
+    for (let d = 0; d < 8; d++) { const rows = S.shops.yz_peddler || []; out.days.push({ n: rows.length, pot: rows.filter((r) => r.it.k === 'pot_hp').map((r) => r.price + '×' + r.stock).join(',') }); G._debug.passTime(24, { food: 0, fat: 0 }); S.cold = 0; S.hp = G.maxHp(); }
+    const kr = S.karma; kr.k = -150; kr.minK = -150; kr.tier = 'xiong'; S.silver = 100; S.loc = 'yizhan'; G.enterHere(); G.setTab('yz_peddler');
+    const rows = G.shopRows(), i = rows.findIndex((r) => r.it.k === 'pot_hp'); out.tab = S.townTab; const c0 = G.countItem('pot_hp'), s0 = S.silver; if (i >= 0) { G.selectShop(i); G.buy(); } out.bought = G.countItem('pot_hp') - c0; out.paid = s0 - S.silver;
+    return out;
+  });
+  check('[FIX-SURV] 驛站的天星行商天天有金創藥水（常備 11 兩、3 瓶；輪換貨仍 5 樣＋常備 3 樣），連 8 日都在', fsPed.days.every((x) => x.pot === '11×3' && x.n === 8), fsPed.days);
+  check('[FIX-SURV] 兇名照樣進得了驛站行商、買得到金創藥水（兇名加價）', fsPed.tab === 'yz_peddler' && fsPed.bought === 1 && fsPed.paid > 11, fsPed);
+  const fsSleep = await run(() => {
+    const G = window.SHL, S = G.state, out = {}; G._debug.forceWeather('clear'); S.loc = 'qingwu'; G.enterHere();
+    const at = (d, h, m) => { S.t = (d - 1) * 1440 + h * 60 + (m || 0); return G.sleepInfo().hours; };
+    out.h = { d17: at(40, 17), d20: at(40, 20), d2230: at(40, 22, 30), d2: at(40, 2), d9: at(40, 9), d1659: at(40, 16, 59) };
+    // 黃昏 17:00 紮營、火燒得過天亮：一口氣睡到隔天 05:00，中途不醒
+    S.t = (40 - 1) * 1440 + 17 * 60; S.fat = 60; S.cold = 0; S.food = 90; S.hp = G.maxHp(); S.combat = null; S.fire = true; S.fireUntil = S.t + 13 * 60; G.enterHere();
+    const t0 = S.t; G.campSleep(); out.real = { dt: S.t - t0, clock: G.fmtClock(S.t), day: G.dayOf(S.t), log: (S.log.filter((l) => /^露宿/.test(l.text)).pop() || {}).text, fireOut: S.log.some((l) => l.text === '營火熄了。'), cold: S.cold };
+    // 冬天 20:00、火只夠 8 小時：要 9 小時才到天亮，先提示差柴
+    G._debug.forceWeather('clear'); S.combat = null; S.scene = 'wild'; S.t = (100 - 1) * 1440 + 20 * 60; S.fire = true; S.fireUntil = S.t + 8 * 60; G.enterHere(); out.winter = G.sleepInfo();
+    return out;
+  });
+  check('[FIX-SURV] 露宿睡到天亮：17:00 睡 12 小時、20:00 睡 9 小時、22:30 睡 6.5 小時（都到 05:00）；02:00 最少睡 6 小時；白天 09:00 照舊 8 小時；16:59 離天亮超過 12 小時也是 8 小時',
+    JSON.stringify(fsSleep.h) === JSON.stringify({ d17: 12, d20: 9, d2230: 6.5, d2: 6, d9: 8, d1659: 8 }), fsSleep.h);
+  check('[FIX-SURV] 黃昏 17:00 有火露宿：一口氣睡到隔天 05:00（12 小時、火沒熄、寒意 0），日誌「露宿 12 小時，睡到 05:00」', fsSleep.real.dt === 720 && fsSleep.real.clock === '05:00' && fsSleep.real.day === 41 && /^露宿 12 小時，睡到 05:00/.test(fsSleep.real.log) && !fsSleep.real.fireOut && fsSleep.real.cold === 0, fsSleep.real);
+  check('[FIX-SURV] 冬夜 20:00 火只剩 8 小時：睡到 05:00 要 9 小時，提示還差柴（以起床時刻算，不是固定 8 小時）', fsSleep.winter.hours === 9 && fsSleep.winter.short >= 1, fsSleep.winter);
+  await ui(() => { const G = window.SHL, S = G.state; G._debug.forceWeather('clear'); S.t = (40 - 1) * 1440 + 20 * 60; S.loc = 'qingwu'; G.enterHere(); S.fire = true; S.fireUntil = S.t + 12 * 60; G.enterHere(); });
+  const fsBtn = await page.evaluate(() => ({ txt: document.querySelector('[data-testid=act-sleep]').textContent, title: document.querySelector('[data-testid=act-sleep]').title }));
+  check('[FIX-SURV] 露宿鈕寫起床時刻「睡到 05:00」；懸浮「睡到 05:00（9 小時）」', /睡到 05:00/.test(fsBtn.txt) && /睡到 05:00（9 小時）/.test(fsBtn.title), fsBtn);
 
   // ===== 2.3 四個新藥的效果 =====
   const med = await run(() => {

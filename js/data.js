@@ -113,8 +113,9 @@ window.SHL_DATA = (function () {
     ring_jade: { name: '玉戒', slot: 'ring', g: '戒', ic: 'r_jade', wt: 0, val: 30 },
     belt: { name: '皮腰帶', slot: 'belt', g: '帶', ic: 'belt', wt: 1, cap: 5, val: 10 },
     belt_wide: { name: '寬腰帶', slot: 'belt', g: '帶', ic: 'belt_wide', wt: 2, cap: 10, val: 24 },
-    bag_cloth: { name: '粗布小包', slot: 'bag', g: '囊', ic: 'bag', wt: 1, bag: 6, val: 10 },
-    bag_travel: { name: '行旅皮囊', slot: 'bag', g: '囊', ic: 'bag', wt: 2, bag: 10, val: 48 },
+    // FIX-SURV（製作人 11-29 決定）：起手的粗布小包 6 → 10 格；行旅皮囊跟著 10 → 14，買大包仍然多 4 格
+    bag_cloth: { name: '粗布小包', slot: 'bag', g: '囊', ic: 'bag', wt: 1, bag: 10, val: 10 },
+    bag_travel: { name: '行旅皮囊', slot: 'bag', g: '囊', ic: 'bag', wt: 2, bag: 14, val: 48 },
     bag_trade: { name: '商旅背簍', slot: 'bag', g: '簍', ic: 'basket', wt: 3, bag: 16, val: 96 },
     bag_fine: { name: '精工大囊', slot: 'bag', g: '囊', ic: 'bag', wt: 3, bag: 24, val: 180 },
   };
@@ -365,9 +366,10 @@ window.SHL_DATA = (function () {
     px_board: { place: 'poxiao', type: 'board', name: '軍令牌', npc: 'np_xiaoman', faction: 'dawn' },
     yz_tea: { place: 'yizhan', type: 'tea', name: '茶攤', npc: 'np_zhang' },
     yz_peddler: { place: 'yizhan', type: 'market', name: '天星行商', npc: 'np_ma', faction: 'star', buys: 'all', buyMult: 0.9, rotate: 5,
-      pool: [['pot_hp', 11, 3], ['pot_ft', 13, 2], ['antidote', 9, 2], ['poison_oil', 13, 2], ['tea', 2, 4], ['bread', 3, 6], ['salt', 5, 4], ['yam', 7, 4], ['incense', 1, 3], ['bag_travel', 52], ['boots', 15], ['offblade', 24], ['ring', 30, 'blue'], ['amulet', 50, 'blue'], ['belt_wide', 30]],
+      pool: [['pot_ft', 13, 2], ['antidote', 9, 2], ['poison_oil', 13, 2], ['tea', 2, 4], ['bread', 3, 6], ['salt', 5, 4], ['yam', 7, 4], ['incense', 1, 3], ['bag_travel', 52], ['boots', 15], ['offblade', 24], ['ring', 30, 'blue'], ['amulet', 50, 'blue'], ['belt_wide', 30]],
       // DEV-CAMP：柴與火折子是行商的常備貨，不進輪換池（不吃 S.rng，不改輪換抽籤）
-      fixed: [['wood', 1, 10], ['tinder', 2, 5]] },
+      // FIX-SURV：金創藥水從輪換池改成常備（11 兩、每天 3 瓶）；兇名唯一買得到藥水的店（數值抽查 1129 問題 4 的建議）
+      fixed: [['wood', 1, 10], ['tinder', 2, 5], ['pot_hp', 11, 3]] },
     // DEV-BAL2（數值抽查 1129 問題 4）：借宿 6 兩一夜，睡法照破曉營通鋪；不看善惡段、不看通緝（LAW.refuse 不擋 bone）
     sg_tent: { place: 'shigu', type: 'bone', name: '撿骨師的棚子', npc: 'np_bone', buys: ['tag', 'relic'], gamble: 3, lodge: 6 },
     yc_nest: { place: 'yachao', type: 'crow', name: '鴉巢', npc: 'np_chiya', faction: 'crow' },
@@ -830,8 +832,10 @@ window.SHL_DATA = (function () {
     // 4.2 每根柴燒多久（以放進去當下的天候算）、一堆火最多蓄 12 小時
     // DEV-WX：新天況比照所分出的原天況（陰、大霧 2；大雨、大雪 1）；風另乘 D.WX.WIND.BURN
     BURN: { clear: 2, fog: 2, rain: 1, snow: 1, overcast: 2, heavyfog: 2, downpour: 1, blizzard: 1 }, CAP_H: 12,
-    // 4.3 露宿：睡 8 小時；沒火疲累回復減半
-    SLEEP_H: 8, NOFIRE_REC: 0.5,
+    // 4.3 露宿：沒火疲累回復減半。
+    // FIX-SURV：露宿睡到天亮——起床在下一個 05:00（清晨），最少睡 6 小時；05:00 還在 12 小時以後（白天打盹）就照舊睡 8 小時。
+    // 原本固定 8 小時：傍晚 17:00 紮營會在 01:00、20:00 紮營會在 04:00 醒來，摸黑受凍（數值抽查 1129 問題 9 第 2 點）
+    SLEEP_H: 8, NOFIRE_REC: 0.5, WAKE: 300, SLEEP_MIN: 6, SLEEP_MAX: 12,
     // 3 城鎮的客棧賣柴（1 兩 1 根；貨架店另見 BUILDINGS stock）
     INN_WOOD: 1,
   };
@@ -841,6 +845,8 @@ window.SHL_DATA = (function () {
     noStoveHint: '沒帶行腳藥爐就回城鎮用藥鋪、藥攤或傷兵帳的藥爐',
     fireLeft: '營火・還能燒 {h} 小時', fireLow: '營火・快熄了', fireNone: '營火位',
     shortWood: '火撐不到天亮（還差 {n} 根柴）', shortAgain: '再按一次照睡。',
+    // FIX-SURV：露宿睡到天亮，按鈕與懸浮寫起床時刻
+    sleepTo: '睡到 {wake}', sleepTip: '睡到 {wake}（{h} 小時），疲累回復，有夜警', sleepTipDark: '沒有火也能睡到 {wake}：疲累回復減半，寒意整晚照野外算',
   };
 
   // ---------- 旅途事件（野徑） ----------

@@ -175,6 +175,11 @@ window.SHL_SICK = (function () {
         if (p > 0 && S0.food >= CO.fedAt) p += CO.healFed;
         if (p > 0 && K.wrnd('sick:am:' + c.id, d, 0) < p) { cure(c.id, 'self'); K.log(tx(STR.selfHeal, { name: nm(c.id) }), 'good'); return; }
         if (d - c.day >= CO.worsenDay && K.wrnd('sick:worse:' + c.id, d, 0) < CO.worsen) { x.cur[c.id].sev = 'severe'; K.log(tx(STR.worse, { name: nm(c.id), fx: fxText(c.id, 'severe') }), 'bad'); clampHp(); }
+      } else {
+        // FIX-SURV：重症睡過一晚會慢慢減輕（見 COURSE.easeBed）；減輕當天重新起算轉重的日數
+        let p = kind === 'bed' ? CO.easeBed : kind === 'camp' ? CO.easeCamp : 0;
+        if (p > 0 && S0.food >= CO.fedAt) p += CO.healFed;
+        if (p > 0 && K.wrnd('sick:ease:' + c.id, d, 0) < p) { Object.assign(x.cur[c.id], { sev: 'light', day: d }); K.log(tx(STR.lighter, { name: nm(c.id) }), 'good'); }
       }
     });
     x.lastSleep = null;
