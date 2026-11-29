@@ -16,6 +16,8 @@ window.SHL = (function () {
   function perkOk(f, th) { return repOk(f, th) && (!LAW || LAW.accessOpen(f)); } // 3.6 perkActive：聲望門檻＋善惡段
   // DEV-ROUTE（SPEC-ROUTE）：身分與行會的規則在 js/route.js，載入時呼叫 _attachRoute 掛進來；沒入會時一切照舊
   let ROUTE = null;
+  // DEV-DYN（SPEC-DYN）：動態地點與動態事件的規則在 js/dyn.js、js/dyn_events.js，載入時呼叫 _attachDyn 掛進來；沒載入時一切照舊
+  let DYN = null;
 
   // ================= 亂數（可指定種子，方便自動化驗證） =================
   function rnd() {
@@ -360,6 +362,7 @@ window.SHL = (function () {
     };
     campFields(S); // DEV-CAMP：已會的方子、藥爐投料、祛瘴藥力（缺欄位的舊存檔讀檔時一樣以預設補）
     wxFields(S); // DEV-WX：油布棚、紅霧與烤柴累積、看天色、已清的斷路（缺欄位讀檔時以預設補）
+    if (DYN) DYN.fields(S); // DEV-DYN：S.dyn（缺欄位讀檔時以預設補，不升 SCHEMA）
     initTownWorld(S);
     // 獸潮首次日程改用世界擲骰（SPEC-01 E4；對齊 sim/lib/world.js 的 'tide-first'）
     S.world.next = wri('tide-first', 0, 0, D.TIDE.first[0], D.TIDE.first[1]);
@@ -456,6 +459,7 @@ window.SHL = (function () {
         (B.fixed || []).forEach((row) => S.shops[bid].push(stockRow(row))); // DEV-CRAFT：撿骨師常備骨粉（SPEC-CRAFT 2.3）
       }
     });
+    if (DYN) DYN.afterRestock(); // DEV-DYN：事件的少上架（失竊沒追回）
     S.shopDay = dayOf(S.t);
   }
   function townHurt(tid) { return (S.world.hurt[tid] || 0) >= dayOf(S.t); }
@@ -494,6 +498,7 @@ window.SHL = (function () {
     // DEV-CAMP：缺欄位以預設補（不升 SCHEMA）；舊檔裡燒著的營火 S.fire／fireUntil 原樣保留，照剩餘時間繼續燒（AC 13）
     campFields(S);
     wxFields(S); // DEV-WX：缺欄位以預設補（不升 SCHEMA）
+    if (DYN) DYN.fields(S); // DEV-DYN：缺 S.dyn 的舊檔補空物件、不回補過去（SPEC-DYN 12.2）
     return true;
   }
 
@@ -589,6 +594,7 @@ window.SHL = (function () {
   // 5.3 exposure：opts.exposure 可覆寫；否則依場景推導。
   // 假設：在地圖畫面（S.scene='map'）時依所在節點種類推導（城鎮→town、地城→dungeon、荒野→有火 camp／無火 outdoor）。
   function exposureOf() {
+    if (S.scene === 'dynsite') return S.fire ? 'camp' : 'outdoor'; // DEV-DYN：人在野外的動態點
     if (S.scene === 'town') { const B = bld(); return B && B.place === S.loc ? 'indoor' : 'town'; }
     if (S.scene === 'dungeon') return 'dungeon';
     const N = D.NODES[S.loc];
@@ -786,6 +792,7 @@ window.SHL = (function () {
     worldTick(day);
     townTick(day);
     regionTick(day, ySnap);
+    if (DYN) DYN.tick(day); // DEV-DYN 5.1：動態地點與事件的日結（讀本次日結後的城況；算出的偏移從明天的 townTick 起生效）
     restockShops();
     questTick(day);
     rumorTick(day);
@@ -1143,7 +1150,7 @@ window.SHL = (function () {
   function routeRisk(edges, t0) {
     const band = loadBand();
     const wild = edges.some((e) => !e.road);
-    let risk = riskBase(edges) * walkMult(t0, walkHours(edges, t0) * 60) * TM.modMul('riskMul', { t: t0, loc: S.loc, exposure: 'outdoor', kind: 'walk' });
+    let risk = riskBase(edges) * walkMult(t0, walkHours(edges, t0) * 60) * TM.modMul('riskMul', { t: t0, loc: S.loc, exposure: 'outdoor', kind: 'walk', edges }); // DEV-DYN：ctx 帶路線的邊（局部路險）
     if (band.id === 'heavy' || band.id === 'over') risk *= 1.4;
     if (wild && perk('jiao', 25)) risk *= 0.8;
     if (wild && tideOn()) risk *= 1.5;
@@ -1188,7 +1195,8 @@ window.SHL = (function () {
     Object.keys(D.NODES).filter((id) => id !== tid && known(id)).forEach((id) => {
       const e = route(tid, id); if (!e.length) return;
       const wild = e.some((x) => !x.road);
-      const risk = Math.min(D.WORLD.RISK_CAP, riskBase(e) * riskR(wild) * dangerMult(t, o.wx) * (wild && tide ? 1.5 : 1));
+      // DEV-DYN（Q6 甲）：出城路險加 riskMul（局部路險），封頂與分檔不變
+      const risk = Math.min(D.WORLD.RISK_CAP, riskBase(e) * riskR(wild) * dangerMult(t, o.wx) * (wild && tide ? 1.5 : 1) * TM.modMul('riskMul', { t, loc: tid, exposure: 'outdoor', kind: 'brief', edges: e }));
       all.push({ dest: id, wild, risk: risk3(risk) / 1000 });
     });
     const top = all.reduce((a, b) => (!a || b.risk > a.risk ? b : a), null);
@@ -1260,14 +1268,15 @@ window.SHL = (function () {
     if (bandId !== 'light') gainProf('fuz', (bandId === 'normal' ? 4 : 6) * p.hours);
     log('自' + fromName + '出發，經' + p.via + '，' + p.hours + ' 小時後抵達' + D.NODES[to].name + '。');
     HOOKS.lastEncRisk = p.risk; // 只給測試讀：本趟遇襲判定實際用的 risk
+    if (DYN) DYN.passed(p.edges.stops || [to]); // DEV-DYN 6.2：路線經過的近點判跡象（世界擲骰，不吃 S.rng）
     // SPEC-02 5.5／4.3：重犯以上先判賞金獵人、黑夜出城判黑水殺手（沒案時不擲骰、不動 S.rng）
     if (LAW && LAW.travelHook(from, to, p)) return commit();
-    if (rnd() < p.risk) { startEvent(to); return commit(); }
+    if (rnd() < p.risk) { startEvent(to, p.edges); return commit(); }
     arrive(to);
     commit();
   }
   // 抵達一個地點：城鎮先過城門（SPEC-02 第 7 節）；城門接手時回 true
-  function arrive(id) { if (LAW && LAW.gate(id)) return; enterNode(id); }
+  function arrive(id) { if (LAW && LAW.gate(id)) return; enterNode(id); if (DYN) DYN.arrived(id); }
   function enterNode(id) {
     S.loc = id;
     const N = D.NODES[id];
@@ -1316,6 +1325,7 @@ window.SHL = (function () {
     if (B && B.faction === 'star' && perkOk('star', 10)) p *= 0.95;
     if (LAW && B) p *= LAW.priceMult(B); // SPEC-02 3.6、5.3：善惡段與通緝加價（加法疊加，上限 ×1.5）
     if (ROUTE && B) p *= ROUTE.buyMult(row, B); // DEV-ROUTE：行會的買價折扣
+    if (DYN && B) p *= DYN.priceMult(S.townTab, row.it.k); // DEV-DYN：事件的漲價（缺藥、囤糧、春耕缺人…）
     if (row.it.k !== 'eq' && isPotion(row.it.k) && tideOn()) p *= D.TIDE.potMult;
     return Math.max(1, Math.round(p));
   }
@@ -1366,6 +1376,7 @@ window.SHL = (function () {
         addItem(row.it); log('買下' + itemName(row.it));
       }
       S.silver -= cost; row.stock = 0;
+      if (DYN) DYN.bought(S.townTab, row); // DEV-DYN：撿骨人遇困救下後「下一次賭貨免費」用掉
       rows.splice(tr.idx, 1); S.trade = null;
     } else {
       const it = { k: row.it.k, n: qty };
@@ -1538,7 +1549,7 @@ window.SHL = (function () {
   function genQuests() {
     const day = dayOf(S.t); const G = D.QUEST_GEN;
     boardTowns().forEach((town) => {
-      let n = S.quests.filter((q) => q.town === town && !q.fixed && q.status === 'open').length;
+      let n = S.quests.filter((q) => q.town === town && !q.fixed && !q.extra && q.status === 'open').length; // DEV-DYN：剿匪單、收拾廢墟單另列，不佔每日 3 張
       let guard = 0;
       while (n < G.perTown && guard++ < 16) {
         const kind = pickW(questKinds(town));
@@ -1624,7 +1635,7 @@ window.SHL = (function () {
     q.status = 'claimed'; S.silver += r; S.stats.bounties++;
     S.stats.maxSilver = Math.max(S.stats.maxSilver, S.silver);
     gainProf('yi', 4);
-    if (!q.giver) addRep('dawn', q.kind === 'clear' ? 4 : q.kind === 'tide' ? 5 : 2);
+    if (!q.giver) addRep('dawn', q.rep !== undefined ? q.rep : q.kind === 'clear' ? 4 : q.kind === 'tide' ? 5 : 2); // DEV-DYN：剿匪單 +3、收拾廢墟 +1
     if (q.kind === 'deliver') addRep('star', 2);
     if (LAW && q.id === 'b_refugee') LAW.act('return_tag_kin', { seen: true }); // SPEC-02 3.2：替遺屬找回軍牌（重善）
     log('交付委託「' + q.title + '」，得銀 ' + r + ' 兩' + (q.deposit ? '（含退還押金）' : ''), 'good');
@@ -1642,6 +1653,7 @@ window.SHL = (function () {
   function trackedQuest() { return S.quests.find((x) => x.status === 'done') || S.quests.find((x) => x.status === 'active') || null; }
   function activeQuests() { return S.quests.filter((x) => x.status === 'active' || x.status === 'done'); }
   function questWhere(q) {
+    if (q.where) return q.where; // DEV-DYN：剿匪單、收拾廢墟單寫明近點
     if (q.kind === 'kill') return D.QUEST_GEN.where[q.enemy] || '荒野';
     if (q.kind === 'clear') return D.NODES[q.dungeon].name;
     if (q.kind === 'deliver') return '送到' + D.NODES[q.to].name;
@@ -1664,9 +1676,12 @@ window.SHL = (function () {
     return Object.assign({}, w, { guard: w.guard * Math.min(R.crew, D.WORLD.GUARD_CREW_FULL) / D.WORLD.GUARD_CREW_FULL });
   }
   // 查探當下的真相：盤踞而據點人手 < 1 → 當作「已被取走」（〔既有〕gone 結果；A-03 規則本身不改）
-  function liveTruth(r) { const R = S.world.region; return r.truth === 'guard' && R && R.crew < 1 ? 'gone' : r.truth; }
+  function liveTruth(r) { if (r.kind === 'site') return DYN && DYN.siteAlive(r.site) ? r.truth : 'gone'; const R = S.world.region; return r.truth === 'guard' && R && R.crew < 1 ? 'gone' : r.truth; } // DEV-DYN：點消失後查探當作「已被取走」
   function newRumor(weights) {
-    const kind = pickW({ cache: 40, vein: 30, beast: 30 });
+    // DEV-DYN 6.2：有 known = 0 的動態點時，題材權重加一項 site 40（先講最舊的點）；沒有時與既有完全相同
+    const site = DYN ? DYN.rumorSite() : null;
+    const kind = pickW(site ? { cache: 40, vein: 30, beast: 30, site: D.DYN.RUMOR_W } : { cache: 40, vein: 30, beast: 30 });
+    if (kind === 'site') return DYN.siteRumor(site, addRumor);
     const K = D.RUMOR.kinds[kind];
     const free2 = K.nodes.filter((n) => !S.rumors.some((r) => r.node === n && r.kind === kind));
     const node = pick(free2.length ? free2 : K.nodes);
@@ -1703,7 +1718,7 @@ window.SHL = (function () {
     S.rumors = S.rumors.filter((r) => {
       if (day - r.day >= D.RUMOR.days) { log('「' + D.NODES[r.node].name + '的' + D.RUMOR.kinds[r.kind].name + '」已無人再提。'); return false; }
       // 時間會改變真相：屬實與有人盤踞的，每天 20% 被人取走
-      if ((r.truth === 'true' || r.truth === 'guard') && rnd() < D.RUMOR.decay) r.truth = 'gone';
+      if (r.kind !== 'site' && (r.truth === 'true' || r.truth === 'guard') && rnd() < D.RUMOR.decay) r.truth = 'gone'; // DEV-DYN：動態點的傳聞看點還在不在
       return true;
     });
   }
@@ -1742,7 +1757,8 @@ window.SHL = (function () {
     S.event = ev; S.scene = 'event';
     const done = (t, cls) => { ev.result = t; log(t, cls); };
     const truth = liveTruth(r);
-    if (truth === 'true') {
+    if (truth === 'true' && r.kind === 'site') { ev.dyn.text = DYN.investigated(r); S.rumors = S.rumors.filter((x) => x.id !== r.id); done(ev.dyn.text, 'good'); } // DEV-DYN：靠近即標
+    else if (truth === 'true') {
       if (r.kind === 'beast') {
         ev.dyn.text = '循著血跡找到了那頭異獸，牠身上帶著舊傷，正伏在石後喘息。';
         ev.dyn.opts = [{ k: 'r_hunt', label: '趁牠帶傷動手', note: '入戰・敵方半血' }, { k: 'r_leave', label: '放過牠', note: '傳聞保留' }];
@@ -1751,7 +1767,7 @@ window.SHL = (function () {
       ev.dyn.text = '來晚了。地上只剩翻開的土和一口空箱。';
       S.rumors = S.rumors.filter((x) => x.id !== r.id);
       if (rnd() < 0.3 && S.rumors.length < D.RUMOR.max) {
-        const k2 = pick(Object.keys(D.RUMOR.kinds)); const n2 = pick(D.RUMOR.kinds[k2].nodes.filter((n) => n !== r.node));
+        const k2 = pick(Object.keys(D.RUMOR.kinds).filter((k) => k !== 'site')); const n2 = pick(D.RUMOR.kinds[k2].nodes.filter((n) => n !== r.node));
         const r2 = addRumor(k2, n2, 'true');
         done('箱底壓著半張字條：' + r2.text, 'good');
       } else done('一無所獲。');
@@ -1828,8 +1844,11 @@ window.SHL = (function () {
         const hd = tw && gY >= 2 ? D.WORLD.HURT_DAYS_G2 : T.hurtDays; // §4.7：駐軍 ≥ 2 檔受創縮為 1 天
         W.hurt[td.town] = day + hd - 1;
         log('獸潮沖進了' + D.NODES[td.town].name + '。城鎮受創 ' + hd + ' 天：貨架剩一半、客棧漲價。', 'bad');
+        if (DYN) DYN.onTide('hurt', day, td.town); // DEV-DYN：受創日判災後廢墟（與城內事件）
       }
-      W.tide = null; W.next = day + wri('tide-gap', day, 0, T.gap[0], T.gap[1]); // E4：不吃 S.rng
+      // E4：不吃 S.rng。DEV-DYN（SPEC-01 E17、SPEC-DYN 11）：gap = max(3, round(rawGap × tideGapMult))；倍率 1 時與原值相同
+      const rawGap = wri('tide-gap', day, 0, T.gap[0], T.gap[1]), gm = (HOOKS.tideGapMult || 1) * (DYN ? DYN.off().tideGap : 1);
+      W.tide = null; W.next = day + (gm === 1 ? rawGap : Math.max(D.DYN.TIDE_GAP_MIN_DAYS, Math.round(rawGap * gm)));
     }
     if (!W.tide && day === W.next - 1) log('山裡的獸群躁動不安，城裡人說明天怕有獸潮。', 'bad');
     if (!W.tide && day >= W.next) {
@@ -1838,13 +1857,16 @@ window.SHL = (function () {
       W.tide = { town, start: day, end: day + T.days - 1, kills: 0, need: T.need };
       S.quests.push({ id: 'tide' + day, town, kind: 'tide', g: '潮', ic: 'wolf', title: '擊退獸潮', need: T.need, reward: T.reward, due: W.tide.end, fixed: false, prog: 0, status: 'active' });
       log('獸潮來了，直撲' + D.NODES[town].name + '！為期 ' + T.days + ' 天：獸跡變多、野徑更險、藥水漲價。殺滿 ' + T.need + ' 頭野獸可領賞。', 'bad');
+      if (DYN) DYN.onTide('start', day, town); // DEV-DYN：開始日判獸潮源頭
     }
   }
   // ================= 兩鎮循環（SPEC-01 v0.4 §3、§5.1–5.3、5.5、§7.6；DEV-02） =================
   // 雜訊旗標：測試用 NOISE=0（_debug.setNoise(false)）關閉 PNOISE；不存檔。
   let NOISE = true;
   // SPEC-SEASON 鉤子（SPEC-01 §9 E17），預設全中性；本包不填值。taxMult 也供 AC-A4「Inc 設 0」測試使用。
-  const HOOKS = { pTargetOffset: {}, taxMult: {} };
+  // DEV-DYN（SPEC-DYN 11、16 節第 4 條）：補 O*、B* 的目標偏移與獸潮間隔倍率，與 pTargetOffset、taxMult 同一套（預設中性）。
+  // 動態地點自己的偏移與一次性變動（pulse）不寫進這裡，由 DYN.off／DYN.takePulse 另外加（測試設的 HOOKS 不會被蓋掉）。
+  const HOOKS = { pTargetOffset: {}, taxMult: {}, oTargetOffset: {}, bTargetOffset: 0, tideGapMult: 1 };
   // 本次 newDay 中玩家擊退獸潮的鎮（只給 whyCode 判斷，不存檔）；擊退對 P／O 的加成屬 §5.4（DEV-04），本包維持 0。
   let repelToday = null;
   function newTown(tid) {
@@ -1922,7 +1944,8 @@ window.SHL = (function () {
       const prevBrief = t.brief || {};
       // 5.1 稅（用目前 taxCut 算 Inc，之後才遞減計數器）
       const wxT = wxTownAdj(tid, day); // DEV-WX：颶風來襲與過後、大雨大雪天（SPEC-WX 3.1、第 5 節；幅度保守）
-      const mult = (HOOKS.taxMult[tid] === undefined ? 1 : HOOKS.taxMult[tid]) * wxT.taxMult;
+      const DO = DYN ? DYN.off(tid) : null; // DEV-DYN 8.1：動態偏移（上次 dynTick 算好的快取，已含總上限）
+      const mult = (HOOKS.taxMult[tid] === undefined ? 1 : HOOKS.taxMult[tid]) * wxT.taxMult * (DO ? DO.tax : 1);
       const incFull = Wd.K_TAX[tid] * y.P * (Wd.TAX_O0 + Wd.TAX_O1 * y.O) * mult;
       const cut = t.taxCut > 0;
       const Inc = incFull * (cut ? Wd.TAX_CUT_MULT : 1);
@@ -1945,13 +1968,14 @@ window.SHL = (function () {
       }
       // 5.3 繁榮與治安（獸潮項 tideDelta 待 DEV-04；販人回饋 −0.2×soldToday 屬 §5.10，無人認領，恆 0）
       const Pcap = Wd.P_CAP;
-      const Pstar = bs.P_base + Wd.P_OF_O * (y.O - bs.O_base) + (HOOKS.pTargetOffset[tid] || 0) + wxT.pOff;
-      const Ostar = bs.O_base + Wd.O_OF_P * (y.P - bs.P_base) - Wd.O_OF_B * (B - Wd.B_REF) + Wd.O_PER_G * (t.Geff - bs.G0) + Wd.PATROL[t.Lpat];
+      const Pstar = bs.P_base + Wd.P_OF_O * (y.O - bs.O_base) + (HOOKS.pTargetOffset[tid] || 0) + wxT.pOff + (DO ? DO.P : 0);
+      const Ostar = bs.O_base + Wd.O_OF_P * (y.P - bs.P_base) - Wd.O_OF_B * (B - Wd.B_REF) + Wd.O_PER_G * (t.Geff - bs.G0) + Wd.PATROL[t.Lpat] + (HOOKS.oTargetOffset[tid] || 0) + (DO ? DO.O : 0);
       const td = tideDelta(tid, day);
       let eps = 0;
       if (NOISE) { const u = wrnd('pnoise-' + tid, day, 0); eps = (u < 1 / 3 ? -1 : u < 2 / 3 ? 0 : 1) * Wd.PNOISE; }
-      let dP = Wd.K_REG * (Pstar - y.P) + eps + td.p;
-      let dO = Wd.K_REG * (Ostar - y.O) + td.o;
+      const pu = DYN ? DYN.takePulse(tid) : null; // DEV-DYN 8.2：一次性變動加在 ±3 上限之前（每鎮每日已封頂 ±2）
+      let dP = Wd.K_REG * (Pstar - y.P) + eps + td.p + (pu ? pu.P : 0);
+      let dO = Wd.K_REG * (Ostar - y.O) + td.o + (pu ? pu.O : 0);
       dP = clamp(dP, -Wd.DAY_CAP, Wd.DAY_CAP); dO = clamp(dO, -Wd.DAY_CAP, Wd.DAY_CAP);
       if (dP > 0 && y.P > Wd.P_HIGH) dP *= Wd.P_HIGH_MULT;
       t.P = r2(clamp(y.P + dP, Wd.P_MIN, Pcap)); t.O = r2(clamp(y.O + dO, 0, 100));
@@ -2007,8 +2031,10 @@ window.SHL = (function () {
     const W = S.world, Wd = D.WORLD, R = W.region; if (!W.towns || !R) return;
     const y = ySnap || townSnap();
     const Ob = (y.huiyao.O + y.duyin.O) / 2, Pb = (y.huiyao.P + y.duyin.P) / 2;
-    const Bstar = clamp(Wd.B_REF - Wd.B_OF_O * (Ob - Wd.O_MEAN) - Wd.B_OF_P * (Pb - Wd.P_MEAN) + Wd.B_HIGH_K * Math.max(0, Ob - Wd.B_HIGH_O) + Wd.B_PER_CREW * (R.crew - Wd.CREW_REF), 0, 100);
-    const dB = clamp(Wd.K_REG * (Bstar - R.B), -Wd.DAY_CAP, Wd.DAY_CAP);
+    // DEV-DYN：B* 加 HOOKS.bTargetOffset 與動態偏移（clamp 後仍 0–100）；dB 先加 pulse.B 再套 ±3
+    const Bstar = clamp(Wd.B_REF - Wd.B_OF_O * (Ob - Wd.O_MEAN) - Wd.B_OF_P * (Pb - Wd.P_MEAN) + Wd.B_HIGH_K * Math.max(0, Ob - Wd.B_HIGH_O) + Wd.B_PER_CREW * (R.crew - Wd.CREW_REF) + (HOOKS.bTargetOffset || 0) + (DYN ? DYN.off().B : 0), 0, 100);
+    const pB = DYN ? DYN.takePulse('B') : 0;
+    const dB = clamp(Wd.K_REG * (Bstar - R.B) + pB, -Wd.DAY_CAP, Wd.DAY_CAP);
     R.B = r2(clamp(R.B + dB, 0, 100));
     R.crewCtr += 1;
     if (R.crewCtr >= Wd.CREW_PERIOD) {
@@ -2122,6 +2148,7 @@ window.SHL = (function () {
     const p = exploreChance(id);
     passTime(hours, { fat: 3 * hours }); if (S.dead) return commit();
     gainProf('tanyou', 7, n * 15);
+    if (DYN && DYN.seek(id)) return commit(); // DEV-DYN 6.2／AC-DYN-14：動態點先判；判中則本次不推進 EXPLORE 清單
     if (n >= list.length || rnd() >= p) {
       log('探查' + D.NODES[id].name + '：' + pick(LORE().MISS));
       if (D.NODES[id].kind !== 'town' && !perk('tanyou', 25) && rnd() < 0.15) {
@@ -2993,6 +3020,7 @@ window.SHL = (function () {
     fx({ t: 'kill', i: e.idx });
     questProgress('kill', e.id);
     if (e.id === 'bandit') banditKilled();
+    if (DYN && S.combat.ctx.dyn) DYN.killed(e, S.combat.ctx); // DEV-DYN：匪窩人手、剿匪單計數
     if (LAW && E.law) LAW.killed(e, S.combat.ctx); // 守衛、賞金獵人、黑水殺手（SPEC-02 第 6、5.5、4.3 節）
     if (E.beast) { questProgress('beast'); if (S.world.tide && tideOn()) S.world.tide.kills++; }
     if (E.drop && rnd() < E.drop[1]) S.combat.drops.push({ k: E.drop[0], n: 1 });
@@ -3256,25 +3284,35 @@ window.SHL = (function () {
     const c = S.combat, ctx = c.ctx;
     S.combat = null; S.retreatSel = [];
     if (ctx.type === 'law' && LAW) return LAW.combatEnd(ctx, how, c);
+    if (ctx.dyn && DYN && DYN.combatEnd(ctx, how)) return; // DEV-DYN：在動態點或動態事件裡的戰鬥
     if (ctx.type === 'event' && ctx.then) return arrive(ctx.then);
     enterNode(ctx.node);
   }
   function lootDone() {
     const ctx = S.loot && S.loot.ctx; S.loot = null;
     if (ctx && ctx.type === 'law' && LAW) LAW.combatEnd(ctx, 'win');
+    else if (ctx && ctx.dyn && DYN && DYN.combatEnd(ctx, 'win')) { /* DEV-DYN 接手 */ }
     else if (ctx && ctx.type === 'event' && ctx.then) arrive(ctx.then); else enterNode(S.loc);
     commit();
   }
 
   // ================= 旅途事件 =================
-  function startEvent(dest) {
-    const ev = tideOn() && rnd() < 0.6 ? D.EVENTS.find((e) => e.id === 'tracks') : pick(D.EVENTS);
+  // DEV-DYN 10.2：不改遇襲次數。中了以後：獸潮的 60% 獸跡先判；若有合格的路上動態事件，40% 從動態池抽，
+  // 否則照舊從 D.EVENTS 抽（流寇營、獸巢所在區塊「劫匪攔路」「異獸蹤跡」權重 ×2；沒有動態點時與現況完全相同）
+  function startEvent(dest, edges) {
+    if (tideOn() && rnd() < 0.6) { S.event = { id: 'tracks', dest, result: null }; S.scene = 'event'; return; }
+    const pool = DYN && edges ? DYN.roadPool(edges, dest) : null;
+    if (pool && pool.length && DYN.roadRoll()) { DYN.startRoad(pool, dest, edges); return; } // 40% 用世界擲骰（不吃 S.rng；沒抽中時後面的序列與現況相同）
+    const w = DYN && edges ? DYN.evWeights(edges) : null;
+    const wid = w ? pickW(w) : null;
+    const ev = w ? D.EVENTS.find((e) => e.id === wid) : pick(D.EVENTS);
     S.event = { id: ev.id, dest, result: null };
     S.scene = 'event';
   }
   function eventChoose(k) {
     const ev = S.event; if (!ev || ev.result) return;
     if (ev.id === 'rumor') return rumorChoose(k);
+    if (ev.id === 'dyn' && DYN) { DYN.choose(k); return commit(); } // DEV-DYN：動態事件與動態點的面板
     if (ev.law && LAW) { LAW.choose(k); return commit(); }
     const payFee = perk('shuo', 25) ? 8 : 15;
     const res = (t, cls) => { ev.result = t; log(t, cls); };
@@ -3317,6 +3355,7 @@ window.SHL = (function () {
   function eventDone() {
     const ev = S.event; const d = ev && ev.dest; S.event = null;
     if (ev && ev.law && LAW) { LAW.eventDone(ev); return commit(); }
+    if (ev && ev.id === 'dyn' && DYN) { DYN.eventDone(ev); return commit(); }
     if (ev && !ev.dyn && d) arrive(d); else enterNode(d || S.loc); // 旅途事件結束後抵達城鎮也要過城門
     commit();
   }
@@ -3377,12 +3416,17 @@ window.SHL = (function () {
     // DEV-LAW：js/law.js 用的內部介面（不給 UI 用）
     _attachLaw: (L) => { LAW = L; },
     _attachRoute: (R) => { ROUTE = R; }, // DEV-ROUTE：js/route.js
+    _attachDyn: (X) => { DYN = X; }, // DEV-DYN：js/dyn.js
     _k: { get S() { return S; }, log, rnd, ri, pick, clamp, r2, wrnd, passTime, emit, commit, save, startCombat, die, checkDeath, addItem, removeItem, countItem, padPack, newEq, eqBase,
       maxHp, attrVal, profLv, gainProf, repOf, repOk, addRep, townOf, enterNode, retreatChance, fullName, fmtTime, fmtClock, dayOf, phaseOf, bld, inBld, place, known, HOOKS,
-      canAdd, nodeState, gatherFat, perk }, // DEV-ROUTE 用
+      canAdd, nodeState, gatherFat, perk, // DEV-ROUTE 用
+      // DEV-DYN 用
+      arrive, wri, pickW, gameEvent, itemName, lootEq, questProgress, riskR, walkMult, tideOn, inTide, townHurt, seasonOf, weatherAt, routeRisk, priceTable, avgPrice, localBeast, removeMat, newDay, worldTick, loadBand, buysHere },
     _debug: { passTime, sleepFoodCost, addItem, die, startCombat, newEq, gainProf, addRumor, worldTick, lootEq, addRep, addCodex, addCorrupt,
       townTick, newDay, wrnd, tradeTax, HOOKS, craftForce: (f) => { crForce = f || null; }, strike, gatherGrade, skinDrops, rainedYesterday, setNoise: (on) => { NOISE = !!on; }, rnd,
       regionTick, banditKilled, tideDelta, tideTarget, truthW, liveTruth, genQuests, killEnemy, victory,
+      dyn: (on) => { if (DYN) DYN.setOn(on); }, // DEV-DYN：測試情境要「沒有動態地點」時明確關掉（不存檔）
+      startEvent, // DEV-DYN：AC-DYN-43 直接量遇襲後的抽籤
       forceWeather: (wx) => setForce('wx', wx || undefined), coldRate, exposureOf,
       // DEV-WX 測試強制（不存檔）：forceWind(級, 向)、forceWxEvent({kind, phase, day} | null＝沒有天象 | undefined＝取消)、
       // calmWx(true)＝無風、無天象（SPEC-WX 7.3：舊的手算對照值在這個條件下要完全相同）；calmWx(false) 取消

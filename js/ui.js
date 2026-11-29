@@ -7,6 +7,7 @@
   const IC = window.SHL_ICONS || { has: () => false };
   const LAWX = window.SHL_LAW || null; // DEV-LAW 的畫面（js/law.js）
   const RTX = window.SHL_ROUTE || null; // DEV-ROUTE 身分與行會的畫面（js/route.js）
+  const DYNX = window.SHL_DYNUI || null; // DEV-DYN 動態地點與事件的畫面（js/ui_dyn.js）
   const SC = window.SHL_SCENES || { has: () => false, buildings: {} };
   const Q = new URLSearchParams(location.search);
   // 戰鬥演出：?fx=0 關閉（自動化測試用）
@@ -345,6 +346,7 @@
       case 'event': h = sceneEvent(S); break;
       case 'dead': h = sceneDead(S); break;
       case 'law': h = LAWX ? LAWX.sceneHtml(S, { logLines, scn }) : ''; break; // 判決書、待決、坐牢、前線
+      case 'dynsite': h = DYNX ? DYNX.sceneHtml(S, { logLines, scn }) : ''; break; // DEV-DYN：動態點現場
     }
     if (S.overlay) h += overlay(S);
     $C.innerHTML = h;
@@ -411,10 +413,12 @@
     let h = WUI ? WUI.mapHtml(S, { G, D, ico, tx, TX, dest, p, td }) : '<div class="map" data-testid="worldmap"></div>';
     // 出發條
     h += '<div class="departbar" data-testid="departbar">';
-    if (p) {
+    const dyd = DYNX && DYNX.departHtml(S); // DEV-DYN：地圖上選了已標記的動態點、人已在近點
+    if (dyd) h += dyd;
+    else if (p) {
       const n = D.NODES[dest];
       // DEV-WX：颶風來襲野徑不通、斷路沒得繞時寫「路不通」；大霧走野徑寫「大霧可能迷路」
-      const wsub = p.blocked ? '<em class="red" data-testid="route-blocked">路不通（' + D.WX_STR.kinds.typhoon + '）</em>' : '經 ' + p.via + (p.lostP ? '<em class="red" data-testid="route-lost">・大霧可能迷路</em>' : '');
+      const wsub = p.blocked ? '<em class="red" data-testid="route-blocked">路不通（' + D.WX_STR.kinds.typhoon + '）</em>' : '經 ' + p.via + (p.lostP ? '<em class="red" data-testid="route-lost">・大霧可能迷路</em>' : '') + (DYNX ? DYNX.departSub(S) : '');
       h += '<div class="dic">' + ico(n.ic, n.g, 32) + '</div><div class="dname"><b>' + n.name + '</b><span class="sub">' + wsub + '</span></div>';
       // 底列五格：完整用詞＋懸浮說明（UI-02-05、wording-map §1）；險級走共用四檔色表 riskCls（SPEC-TIME 7.1b／AC 21）
       const vp = (k, val, cls, tid) => '<div class="vpill' + (cls || '') + '" data-hint="' + k + '" data-testid="' + (tid || 'vp-' + k) + '"><span class="vl">' + TX.map[k] + '</span><b>' + val + '</b></div>';
@@ -522,6 +526,7 @@
     h += '<button class="btn leave" data-a="toMap" data-testid="btn-leave">離開・地圖</button>';
     if (hurt || td) h += '<div class="cwarn" data-testid="city-warn">' + (hurt ? TX.city.hurt : TX.city.tide) + '</div>';
     else { const ww = townWxWarn(); if (ww) h += '<div class="cwarn wxw" data-testid="city-wxwarn">' + ww + '</div>'; } // DEV-WX
+    if (DYNX) h += DYNX.nearHtml(S, 'town') + (DYNX.townNote ? DYNX.townNote(S) : ''); // DEV-DYN：近點的「前往」鈕、城內事件的告示
     P.buildings.forEach((bid) => {
       const B = D.BUILDINGS[bid]; const b = boxes[bid];
       const mark = B.type === 'board' && G.questsHere().some((q) => G.questReady(q)) ? '<i class="bmark">!</i>' : '';
@@ -614,7 +619,7 @@
     let h = '<div class="bhead" data-testid="town"><div class="bface">' + npcFace(B.npc, 96) + '</div>';
     // SPEC-TIME 8.1／B7：打烊只停用服務、不踢人；標頭顯示「打烊・HH:MM 開門」，對話與回到街上照常
     const shut = !G.isOpen(S.townTab, S.t);
-    h += '<div class="btitle"><b data-testid="bld-name">' + B.name + '</b><span>' + NP.name + (NP.title ? '・' + NP.title : '') + '</span>' + (F ? '<span class="bfac">' + ico(F.ic, F.g, 16) + F.name + ' ' + Math.floor(G.repOf(B.faction)) + '</span>' : '') + (shut ? '<span class="bshut" data-testid="shop-shut">' + G.closedTag(S.townTab) + '</span>' : '') + (LAWX ? LAWX.bldBtn(S, B) : '') + (RTX ? RTX.bldBtn(S, B) : '') + '</div>';
+    h += '<div class="btitle"><b data-testid="bld-name">' + B.name + '</b><span>' + NP.name + (NP.title ? '・' + NP.title : '') + '</span>' + (F ? '<span class="bfac">' + ico(F.ic, F.g, 16) + F.name + ' ' + Math.floor(G.repOf(B.faction)) + '</span>' : '') + (shut ? '<span class="bshut" data-testid="shop-shut">' + G.closedTag(S.townTab) + '</span>' : '') + (LAWX ? LAWX.bldBtn(S, B) : '') + (RTX ? RTX.bldBtn(S, B) : '') + (DYNX ? DYNX.bldBtn(S, B) : '') + '</div>';
     h += '<div class="bsay" data-testid="say">' + esc((S.say && S.say.text) || '……') + '</div>';
     h += '<div class="bbtns"><button class="btn" data-a="talk" data-v="' + B.npc + '" data-testid="btn-talk">閒談</button><button class="btn dark" data-a="tab" data-v="" data-testid="btn-street">回到街上</button></div></div>';
     h += '<div class="tpanel' + (shut ? ' shut' : '') + '">';
@@ -881,6 +886,7 @@
     if (wwarn) h += '<div class="wxwarn" data-testid="wild-wxwarn">' + wwarn + '</div>';
     h += rumorChips(S);
     if (RTX) h += RTX.wildHtml(S); // DEV-ROUTE：身分的專屬動作（窯幫探脈）
+    if (DYNX) h += DYNX.nearHtml(S, 'wild'); // DEV-DYN：近點的「前往〔點名〕」
     G.wildPoints(S.loc).forEach((p) => {
       const n = ns.pts[p.id] || 0; const done = n <= 0;
       h += '<div class="gpt' + (done ? ' done' : '') + '" data-a="gpt" data-v="' + p.id + '" data-testid="gpt-' + p.id + '" style="left:' + (p.x - 22) + 'px;top:' + (p.y - 22) + 'px">' + ico(PT_IC[p.kind], '', 32) + '</div>';
@@ -940,6 +946,7 @@
     let h = '<div class="dgscene' + scn('dg_' + S.loc) + '" data-testid="dungeon">';
     h += '<div class="stagehead"><span class="pill">' + D.NODES[S.loc].name + '</span><span class="pill' + riskCls(DG.risk) + '" data-testid="head-risk">' + tx(TX.siteRisk, { tier: DG.risk }) + '</span>' + (DG.mist ? '<span class="pill hot">紅霧：每層侵蝕 +' + DG.mist + '</span>' : '') + '</div>';
     h += rumorChips(S);
+    if (DYNX) h += DYNX.nearHtml(S, 'dg'); // DEV-DYN
     h += '<div class="dgdesc">' + DG.scene + '</div>';
     h += '<div class="floors">';
     DG.floors.forEach((f, i) => {
@@ -983,14 +990,14 @@
   function sceneCombat(S) {
     const c = S.combat;
     const ctx = c.ctx; const N = D.NODES[ctx.node];
-    const where = ctx.type === 'dungeon' ? N.name + '・' + D.DUNGEONS[ctx.node].floorNames[ctx.floor] : ctx.type === 'hunt' ? N.name + '・狩獵' : ctx.type === 'event' ? '旅途遇襲' : ctx.type === 'rumor' ? N.name + '・傳聞現場' : N.name + '・遇襲';
+    const where = ctx.label ? N.name + '・' + ctx.label : ctx.type === 'dungeon' ? N.name + '・' + D.DUNGEONS[ctx.node].floorNames[ctx.floor] : ctx.type === 'hunt' ? N.name + '・狩獵' : ctx.type === 'event' ? '旅途遇襲' : ctx.type === 'rumor' ? N.name + '・傳聞現場' : N.name + '・遇襲';
     let h = '<div class="cstage' + combatBg(ctx) + '" data-testid="combat"><div class="cshade"></div><div class="cflash"></div>';
     h += '<div class="chead"><span class="pill" style="left:0;top:0">' + where + '</span>';
     h += '<div class="order" data-testid="order"><span class="sub">順序</span>' + G.combatOrder().map((o) => o.who === 'you' ? '<span class="o you">你</span>' : '<span class="o">' + c.enemies[o.who].g + '</span>').join('') + '</div>';
     h += '<span class="pill" style="right:0;top:0;left:auto" data-testid="round">第 ' + c.round + ' 回合</span></div>';
     const n = c.enemies.length;
     c.enemies.forEach((e, i) => {
-      const x = n === 1 ? 298 : i === 0 ? 150 : 446;
+      const x = n === 1 ? 298 : n === 2 ? (i === 0 ? 150 : 446) : n === 3 ? 50 + i * 248 : i * 199; // DEV-DYN：強攻匪窩最多 4 名，三四名時並排不重疊
       const dead = e.hp <= 0; const E = D.ENEMIES[e.id];
       h += '<div class="enemy' + (dead ? ' dead' : '') + (i === c.target && !dead ? ' tgt' : '') + (E.boss ? ' boss' : '') + '" data-a="target" data-v="' + i + '" data-max="' + e.max + '" data-testid="enemy-' + i + '" style="left:' + x + 'px">';
       h += '<div class="ename">' + e.name + '</div><div class="ehp"><i style="width:' + (Math.max(0, e.hp / e.max) * 100).toFixed(1) + '%"></i></div><div class="ehpn">' + Math.max(0, e.hp) + '/' + e.max + '</div><div class="est">' + (dead ? '' : estat(e)) + '</div>';
@@ -1043,9 +1050,9 @@
   }
   function sceneEvent(S) {
     const ev = S.event; const E = ev.dyn || D.EVENTS.find((x) => x.id === ev.id);
-    let h = backdrop(S) + '<div class="panel" style="left:148px;top:100px;width:500px" data-testid="event"><div class="sub">' + (ev.dyn ? D.NODES[ev.dest].name : '旅途事件・往' + D.NODES[ev.dest].name) + '</div><h2>' + esc(E.title) + '</h2><div class="pl">' + esc(E.text) + '</div>';
-    if (!ev.result) E.opts.forEach((o) => (h += '<button class="evopt" data-a="evopt" data-v="' + o.k + '" data-testid="ev-' + o.k + '">' + o.label + '<span>' + o.note + '</span></button>'));
-    else h += '<div class="pl res">' + esc(ev.result) + '</div><button class="btn dark" style="margin-top:12px;width:120px;height:36px" data-a="evdone" data-testid="btn-ev-done">' + (ev.dyn ? '繼續' : '繼續上路') + '</button>';
+    let h = backdrop(S) + '<div class="panel" style="left:148px;top:100px;width:500px" data-testid="event"><div class="sub">' + (ev.dyn && !ev.road ? D.NODES[ev.dest].name : '旅途事件・往' + D.NODES[ev.dest].name) + '</div><h2>' + esc(E.title) + '</h2><div class="pl">' + esc(E.text) + '</div>';
+    if (!ev.result) E.opts.forEach((o) => (h += '<button class="evopt' + (o.off ? ' dis' : '') + '" data-a="evopt" data-v="' + o.k + '" data-testid="ev-' + o.k + '"' + (o.off ? ' disabled' : '') + '>' + o.label + '<span>' + o.note + '</span></button>')); // DEV-DYN：o.off＝暫時不能選
+    else h += '<div class="pl res">' + esc(ev.result) + '</div><button class="btn dark" style="margin-top:12px;width:120px;height:36px" data-a="evdone" data-testid="btn-ev-done">' + (ev.dyn && !ev.road ? '繼續' : '繼續上路') + '</button>';
     h += '</div><div class="logbox" style="top:610px;height:92px" data-testid="log">' + logLines(S, 5) + '</div>';
     return h;
   }
@@ -1394,6 +1401,7 @@
       case 'overlay': if (v === 'faction' && WUI) WUI.resetTab(); return G.setOverlay(v);
       case 'law': return LAWX && LAWX.uiAct(v);
       case 'route': return RTX && RTX.uiAct(v);
+      case 'dyn': return DYNX && DYNX.uiAct(v); // DEV-DYN
       case 'restart': return G.restart();
       case 'restartAsk': if (window.confirm('確定放棄此生？存檔將刪除。')) G.restart(); return;
       default: if (WUI && WUI.act(a, v, S, G)) return renderAll(G.state);   // 世界地圖資訊卡、勢力總覽

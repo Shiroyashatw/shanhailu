@@ -223,6 +223,8 @@
     const labels = [];
     const free = (r, soft) => inMap(r) && occ.every((q) => !hit(r, q)) && (soft || icn.every((q) => !hit(r, q)));
     const place = (w, hgt, cands, soft) => { for (const pass of soft ? [false, true] : [false]) for (const c of cands) { const r = [Math.round(c[0]), Math.round(c[1]), w, hgt]; if (free(r, pass)) { occ.push(r); return r; } } return null; };
+    // DEV-DYN 暫時掛點（新的連續縮放地圖 SHL_WMAP 上線後由 addPointSource 取代，這兩行可刪）：動態點資料來自 SHL_DYN.mapPoints()
+    if (lv > 0 && window.SHL_DYNUI && !window.SHL_WMAP) h += window.SHL_DYNUI.mapMarks(S, pid, { occ, nodes, place: (w, hh, c) => place(w, hh, c, false) });
     if (p && dest && lv > 0) {
       const o = nodes.find((q) => q.id === dest); const w = 196;
       const cx = o ? o.cx : MW / 2, top = o ? o.by - 50 : 40;

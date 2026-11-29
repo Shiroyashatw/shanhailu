@@ -47,6 +47,7 @@
 - `js/route_data.js`、`js/route.js`、`css/route.css`：身分與階級框架（SPEC-ROUTE；三階、正式身分槽與行會槽、入會、差事、升階、退會、好處、延伸接口）；資料 `D.ROUTES`（窯幫、懸壺社第一層）
 - `js/route_kiln.js`：窯幫的專屬玩法「探脈」與礦脈壽命（SPEC-FAC 3.1b；只用 route.js 的公開接口）
 - `js/ui.js`：三欄渲染、戰鬥演出、拖拉、縮放
+- `js/dyn_data.js`、`js/dyn_slots.js`（產生檔，`node tools/build_dyn_slots.js`）、`js/dyn.js`、`js/dyn_events.js`、`js/ui_dyn.js`、`css/dyn.css`：動態地點與動態事件（SPEC-DYN；灰窯原 38 格空位、流寇營／獸巢／遊方市集／遺跡／廢墟／野壇、剿匪單、路上與曆法事件；地圖點來源 `SHL_DYN.mapPoints()`）
 - `js/ui_world.js`：世界地圖三層的介面（麵包屑、往下鑽、資訊卡）與勢力總覽
 - `tests/e2e.js`：Playwright 自動化互動驗證
 
@@ -71,6 +72,8 @@ node tests/e2e-devwx.js    # DEV-WX 天候加深（SPEC-WX 第 1–7 節）；--
 node tools/wx_stats.js 300 2  # 多種子兩年的天況、風級、連日天象次數統計（不開瀏覽器）
 node tests/e2e-devroute.js --shots  # 身分框架＋窯幫（SPEC-ROUTE 第 7 節、SPEC-FAC 3.1／3.1b；截圖到 docs/evidence/shots-devroute-1129/）
 node tools/sim_route.js             # 行會節奏模擬：入會到核心的天數、差事對委託板的每小時銀兩（R-1、R-2、F-1）
+node tests/e2e-devdyn.js --shots    # DEV-DYN 動態地點與事件（SPEC-DYN 第 13 節；截圖到 docs/evidence/shots-devdyn-1129/）
+node tools/sim_dyn.js 200 120 off none raid b60 tide walker  # 動態地點多種子模擬（同時點數、匪勢、城況、事件頻率）
 ```
 需要 Node 與 `playwright`（Chromium）。
 

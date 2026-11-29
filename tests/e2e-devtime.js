@@ -500,7 +500,7 @@ const at = (d, hh, mm) => (d - 1) * 1440 + hh * 60 + (mm || 0);
   // ===== 9.2／9.3：修正器與曆法事件空殼 =====
   const mods = await run(() => {
     const G = window.SHL, D = window.SHL_DATA, S = G.state, T = G.Time; const out = {};
-    out.cal = D.CAL_EVENTS.map((e) => [e.id, e.season, e.name, e.gods.join(','), e.dayOfSeason, e.startMin, e.durationH]);
+    out.cal = D.CAL_EVENTS.map((e) => [e.id, e.season, e.name, (e.gods || []).join(','), e.dayOfSeason, e.startMin, e.durationH]);
     let n = 0; const f = T.on('cal.event', () => n++); S.t = 480; G._debug.passTime(24 * 3, { food: 0, fat: 0 }); T.off('cal.event', f); out.calFired = n;
     // shopHours 覆寫：後註冊者優先
     const m1 = T.mod('shopHours', (c) => (c.bid === 'hy_market' ? true : undefined)); out.night = G.isOpen('hy_market', 23 * 60);
@@ -511,8 +511,10 @@ const at = (d, hh, mm) => (d - 1) * 1440 + hh * 60 + (mm || 0);
     const m4 = T.mod('coldGainAdd', () => -10); out.cold = G._debug.coldRate('outdoor', (100 - 1) * 1440 + 22 * 60, 'snow', 'qingwu'); T.unmod('coldGainAdd', m4);
     return out;
   });
-  check('9.3：D.CAL_EVENTS 十二神祭 4 筆空殼（神位已填，日期／開始／時長為 null）', JSON.stringify(mods.cal) === JSON.stringify([['fest_12_spring', 0, '十二神祭・春', 'yin,mao,chen', null, null, null], ['fest_12_summer', 1, '十二神祭・夏', 'si,wu,wei', null, null, null], ['fest_12_autumn', 2, '十二神祭・秋', 'shen,you,xu', null, null, null], ['fest_12_winter', 3, '十二神祭・冬', 'hai,zi,chou', null, null, null]]), mods.cal);
-  check('9.3：空殼不觸發 cal.event', mods.calFired === 0, mods.calFired);
+  // DEV-DYN 改寫：SPEC-DYN 7.3／10.5（Q2 甲）把十二神祭的空殼暫填成各季第 15 日 08:00 起 12 小時，並登錄窯神祭（冬第 5 日）與春耕缺人（春第 1–10 日）。
+  // 原斷言是「4 筆空殼、日期為 null」；神位照舊。開局頭 3 天（春第 1–4 日）仍不會觸發任何 cal.event（春耕缺人從開局那一刻起算，開局時刻不發開始事件）。
+  check('9.3：D.CAL_EVENTS 十二神祭神位照舊、日期照 SPEC-DYN 7.3 暫填（各季第 15 日 08:00、12 小時）；另有窯神祭、春耕缺人', JSON.stringify(mods.cal) === JSON.stringify([['fest_12_spring', 0, '十二神祭・春', 'yin,mao,chen', 15, 480, 12], ['fest_12_summer', 1, '十二神祭・夏', 'si,wu,wei', 15, 480, 12], ['fest_12_autumn', 2, '十二神祭・秋', 'shen,you,xu', 15, 480, 12], ['fest_12_winter', 3, '十二神祭・冬', 'hai,zi,chou', 15, 480, 12], ['rit_kiln', 3, '窯神祭', '', 5, 480, 12], ['cal_spring_hands', 0, '春耕缺人', '', 1, 480, 240]]), mods.cal);
+  check('9.3：開局頭 3 天不觸發 cal.event', mods.calFired === 0, mods.calFired);
   check('9.2：Time.mod("shopHours") 覆寫營業（後註冊者優先），移除後恢復', mods.night === true && mods.later === false && mods.back === true, mods);
   check('9.2：foodMult ×0.5（2 小時 80→76）、coldGainAdd −10（冬雪黑夜 7−10 → max(0, …)＝0）', mods.food === 76 && mods.cold === 0, mods);
 
