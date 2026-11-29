@@ -145,6 +145,7 @@
     h += '<div class="fline sub" style="top:26px;width:760px">照圖樣打（凡樣、良樣），或不選圖樣自由打。礦性決定比店裡的好在哪；自己打的不用鑑定。</div>';
     h += '<div class="fline sub" style="top:46px;width:760px">' + esc(X.name + '：會的圖樣 ' + X.recKnown + '/' + X.recAll + '・認出的礦性 ' + X.found + '/' + X.all + '・百鍛先對所有人開放（之後歸洪爐會爐匠）') + '</div>';
     h += '<button class="btn gold' + (st.ok ? '' : ' dis') + '" ' + (st.ok ? '' : 'disabled') + ' data-a="openCraft" data-v="duan" data-testid="btn-open-forge" style="' + pos(8, 76, 120, 32) + '">打開鍛爐</button>';
+    if (RTX && RTX.forge) h += RTX.forge.stripHtml(); // DEV-FORGE：落款開關
     return h + '</div>';
   }
   // ---------- 提示卡內容 ----------

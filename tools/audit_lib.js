@@ -13,8 +13,8 @@ const JS = path.join(__dirname, '../js');
 // FIX-SURV：DEV-SICK 之後 index.html 多了 sick_data、sick、route_heal、peddler，預設清單補上（不補的話抽查量不到生病與流浪商人，數字偏樂觀）。
 // 環境變數 AUDIT_FULL=1 時改成照 index.html 全部載入（含 dyn*、route_heal）。只改載入清單，不動策略與統計。
 const FILES = process.env.AUDIT_FULL
-  ? ['data.js', 'law_data.js', 'route_data.js', 'dyn_data.js', 'world_data.js', 'dyn_slots.js', 'world.js', 'lore.js', 'time.js', 'craft_data.js', 'craft_cook.js', 'craft_forge.js', 'craft.js', 'sick_data.js', 'game.js', 'law.js', 'sick.js', 'route.js', 'route_kiln.js', 'route_heal.js', 'dyn.js', 'dyn_events.js', 'dyn_town.js', 'peddler.js']
-  : ['data.js', 'law_data.js', 'route_data.js', 'world_data.js', 'world.js', 'lore.js', 'time.js', 'craft_data.js', 'craft_cook.js', 'craft_forge.js', 'craft.js', 'sick_data.js', 'game.js', 'law.js', 'sick.js', 'route.js', 'route_kiln.js', 'route_heal.js', 'peddler.js'];
+  ? ['data.js', 'law_data.js', 'route_data.js', 'dyn_data.js', 'world_data.js', 'dyn_slots.js', 'world.js', 'lore.js', 'time.js', 'craft_data.js', 'craft_cook.js', 'craft_forge.js', 'craft.js', 'sick_data.js', 'game.js', 'law.js', 'sick.js', 'route.js', 'route_kiln.js', 'route_heal.js', 'route_forge.js', 'dyn.js', 'dyn_events.js', 'dyn_town.js', 'peddler.js']
+  : ['data.js', 'law_data.js', 'route_data.js', 'world_data.js', 'world.js', 'lore.js', 'time.js', 'craft_data.js', 'craft_cook.js', 'craft_forge.js', 'craft.js', 'sick_data.js', 'game.js', 'law.js', 'sick.js', 'route.js', 'route_kiln.js', 'route_heal.js', 'route_forge.js', 'peddler.js'];
 function load() {
   global.window = {};
   global.location = { search: '' };

@@ -119,7 +119,8 @@ window.SHL_ROUTE = (function () {
   function bldOf(B) { return B && !B.id ? Object.assign({ id: Object.keys(D.BUILDINGS).find((k) => D.BUILDINGS[k] === B) }, B) : B; }
   // 收購價倍率（game.js sellPrice 掛點；只在店裡、只對非裝備）
   function sellMult(it, B) {
-    if (!it || it.k === 'eq' || !B) return 1;
+    if (!it || !B) return 1;
+    if (it.k === 'eq') return TM.modMul('route.eqSell', { it, bid: bldOf(B).id, B: bldOf(B) }); // DEV-FORGE：兵甲只走修正器（洪爐會的落款價差、同店上限）
     const b = bldOf(B), cls = D.ITEM_CLASS[it.k];
     let m = 1;
     allPerks().forEach((p) => { if (p.kind === 'sell' && atMatch(p, b) && ((p.cls && p.cls.includes(cls)) || (p.items && p.items.includes(it.k)))) m *= p.mult; });
@@ -533,7 +534,7 @@ window.SHL_ROUTE = (function () {
   }
   function confirmHtml(f) {
     const r = R(f), c = ui.confirm; let txt = '';
-    if (c === 'join') { const tj = trialJob(f, hereEntry(f)); txt = tx(STR.confirm.join, { items: tj && D.ITEMS[tj.item] ? D.ITEMS[tj.item].name + ' ×' + tj.n : '', name: fname(f), rank: rankName(f, 0), slot: STR.confirm.joinSlot[r.slot] }); }
+    if (c === 'join') { const tj = trialJob(f, hereEntry(f)); txt = tx(STR.confirm.join, { items: tj ? (D.ITEMS[tj.item] ? D.ITEMS[tj.item].name + ' ×' + tj.n : tj.title) : '', name: fname(f), rank: rankName(f, 0), slot: STR.confirm.joinSlot[r.slot] }); }
     if (c === 'rank') txt = tx(STR.confirm.rank, { name: fname(f), rank: rankName(f, rankOf(f) + 1), slot: r.slot === 'main' && rankOf(f) === 0 ? STR.confirm.rankSlot.main : '' });
     if (c === 'leave') txt = tx(STR.confirm.leave, { name: fname(f), cost: tx(STR.confirm.leaveCost[r.slot === 'main' ? 'main' : 'guild'], { days: C.MAIN_COOLDOWN }) });
     return '<div class="rtconfirm" data-testid="route-confirm"><p>' + esc(txt) + '</p><div class="rtcbtn">' + btn('yes:' + c, STR.act.confirm, '', false, 'route-yes') + btn('no', STR.act.cancel, '', false, 'route-no') + '</div></div>';
