@@ -318,7 +318,9 @@ window.SHL_CRAFT = (function () {
     if (f.scene === 'town') {
       T.stations.filter((s) => s.bld && f.bld && s.bld === f.bld.type && (!s.bids || s.bids.includes(f.bid))).forEach((st) => {
         const key = 'bld:' + f.bid, br = broken(st, key);
-        out.push(Object.assign({}, st, { src: 'bld', key, name: f.bld.name, sname: st.name, ok: f.open && !br, broken: br, why: !f.open ? SX(T, 'shut', X.stoveShut) : br ? T.S.broken : '' }));
+        const o = Object.assign({}, st, { src: 'bld', key, name: f.bld.name, sname: st.name, ok: f.open && !br, broken: br, why: !f.open ? SX(T, 'shut', X.stoveShut) : br ? T.S.broken : '' });
+        if (HK(T, 'station') && o.ok) HK(T, 'station')(o); // DEV-FORGE：行會的階級限制與加成（js/route_forge.js：匠徒以上才能用爐、爐匠免爐火費）
+        out.push(o);
       });
     } else if (f.scene === 'wild') {
       T.stations.filter((s) => (s.item && H.count(s.item) > 0) || s.fire).forEach((st) => {

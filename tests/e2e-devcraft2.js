@@ -93,6 +93,8 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
   S.t = (40 - 1) * 1440 + 12 * 60; S.hp = G.maxHp(); S.food = 60; S.fat = 10; S.cold = 0; S.silver = 500;
   S.equip.bag = G._debug.newEq('bag_fine').eq; while (S.pack.length < G.bagCap()) S.pack.push(null);
   G._debug.craftForce({ grade: 0, up: 0.99, ruin: 0.99, blast: 0.99, all: 0.5 });
+  // DEV-FORGE：鍛爐改成洪爐會匠徒以上才能用（CRAFT2 題 1 ★「行會上線後改回限匠徒以上」），本套的打造驗收都以匠徒身分做
+  window.SHL_ROUTE.ensure(); S.ident.guilds.honglu = { rank: 1, since: 1, feats: [] };
   window.T = {
     CR: G.Craft,
     add(list) { list.forEach(([k, n, q]) => G._debug.addItem(q ? { k, n, q } : { k, n })); },
@@ -107,7 +109,7 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
       return { it: r || null, made, dt: S.t - t0, paid: s0 - S.silver, log: S.log.slice(-4).map((l) => l.text).join('｜') }; },
     // 直接用引擎算一份食物放進行囊
     food(mats, lead, method, grade, aff, rid) { const inp = mats.map(([k, n, q]) => ({ k, n, q: q || 'white' })); const res = G.Craft.compute('peng', inp, lead, method); const R = rid ? G.Craft.recipe('peng', rid) : null; const P = G.Craft.product('peng', res, R, grade || 'white', aff || [], null); const it = P.plain ? { k: P.k, n: 1 } : { k: P.k, n: 1, m: P.m }; G._debug.addItem(it); return S.pack.findIndex((x) => x && x.m && x.m.id === (it.m && it.m.id)); },
-    strip(eq) { const o = JSON.parse(JSON.stringify(eq)); delete o.uid; return JSON.stringify(o); },
+    strip(eq) { const o = JSON.parse(JSON.stringify(eq)); delete o.uid; delete o.sign; return JSON.stringify(o); }, // DEV-FORGE：落款欄（eq.sign）是打的人的記號，不算數值
   };
   const D = window.SHL_DATA;
   return true; })()`.replace('const D = window.SHL_DATA;\n  return true;', 'return true;').replace('window.T = {', 'const D = window.SHL_DATA; window.T = {');
