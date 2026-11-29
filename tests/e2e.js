@@ -204,7 +204,7 @@ async function exploreUntil(page, pred, max) {
   check('開局位於灰窯鎮街上（沒有進任何建築）', s.scene === 'town' && s.loc === 'huiyao' && s.townTab === null, s.scene + '/' + s.loc);
   // DEV-TIME：右欄時間格式改為 fmtStamp 的「第 N 日・時段 鐘點」＋天候（開局 B8：第 1 日固定晴）
   check('開局時間 第 1 日 08:00', (await page.textContent('[data-testid=clock]')) === '第 1 日・白天 08:00 晴');
-  check('城鎮平面圖：6 棟建築＋出口都可點', (await page.$$('.plan .bld')).length === 7 && (await has(page, 'bld-gate')));
+  check('城鎮平面圖：7 棟建築（DEV-HUNT 加了皮匠鋪）＋出口都可點', (await page.$$('.plan .bld')).length === 8 && (await has(page, 'bld-gate')));
   check('建築的點擊範圍來自平面圖場景（不是後備排版）', await page.evaluate(() => { const b = window.SHL_SCENES.buildings.plan_huiyao; return !!b && ['hy_market', 'hy_inn', 'hy_apoth', 'hy_smith', 'hy_board', 'hy_shrine', 'gate'].every((k) => Array.isArray(b[k]) && b[k].length === 4); }));
   check('街上有 3 個路人', (await page.$$('.plan .fig')).length === 3);
   check('#5 城鎮沒有分頁列', !(await page.$('.tabs')));
@@ -216,7 +216,7 @@ async function exploreUntil(page, pred, max) {
   let profCount = 0;
   for (const g of ['wu', 'ye', 'gong', 'xing']) { await click(page, 'ptab-' + g); profCount += (await page.$$('[data-testid^=prof-]')).length; }
   // DEV-CRAFT2：多了「打造」（百工），24 → 25
-  check('右欄熟練度四大類共 25 項（含探幽、打造）', profCount === 25 && Object.keys(s.prof).length === 25 && 'tanyou' in s.prof && 'duan' in s.prof, profCount);
+  check('右欄熟練度四大類共 26 項（含探幽、打造、製皮）', profCount === 26 && Object.keys(s.prof).length === 26 && 'tanyou' in s.prof && 'duan' in s.prof && 'zhipi' in s.prof, profCount);
   await click(page, 'ptab-wu');
   await audit(page, '街上・武藝分頁');
   await click(page, 'ptab-ye');
@@ -625,7 +625,7 @@ async function exploreUntil(page, pred, max) {
 
   // ===== 16. 人物面板 =====
   await click(page, 'sys-char');
-  check('人物面板：7 素質、25 熟練度（DEV-CRAFT2 多了打造）、招式與技能清單', (await has(page, 'overlay-char')) && (await page.$$('.cattr')).length === 7 && (await page.$$('.cprof')).length === 25 && (await page.$$('.ctech')).length >= 13);
+  check('人物面板：7 素質、26 熟練度（DEV-CRAFT2 多了打造、DEV-HUNT 多了製皮）、招式與技能清單', (await has(page, 'overlay-char')) && (await page.$$('.cattr')).length === 7 && (await page.$$('.cprof')).length === 26 && (await page.$$('.ctech')).length >= 13);
   await shot(page, '18-character.png');
   await click(page, 'sys-char');
 

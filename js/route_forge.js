@@ -138,7 +138,7 @@
   // ================= 共用：行囊裡的兵甲 =================
   const GI = (q) => CD.GRADE_ORDER.indexOf(q || 'white');
   // 自己照圖樣打的（自由打的無名兵器不算指定基底）
-  function ownEq(base, q) { return (K.S.pack || []).map((it, i) => ({ it, i })).filter(({ it }) => it && it.k === 'eq' && it.eq.sign && it.eq.sign.rid && (!base || it.eq.base === base) && GI(it.eq.rarity) >= GI(q)); }
+  function ownEq(base, q) { return (K.S.pack || []).map((it, i) => ({ it, i })).filter(({ it }) => it && it.k === 'eq' && it.eq.sign && it.eq.sign.rid && it.eq.sign.f === F && (!base || it.eq.base === base) && GI(it.eq.rarity) >= GI(q)); }
   function pickOwn(base, q, n) { return ownEq(base, q).sort((a, b) => GI(a.it.eq.rarity) - GI(b.it.eq.rarity)).slice(0, n); } // 先交品級低的
   function modPay(j, silver, rep) {
     const ctx = { f: j.f, job: j, kind: j.kind };

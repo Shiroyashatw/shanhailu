@@ -208,7 +208,7 @@ window.SHL = (function () {
     if (!P || P.locked || st.lv >= 100) return 0;
     let f = 1;
     if (dl !== undefined) { const over = st.lv - dl; f = over <= 15 ? 1 : over >= 40 ? 0 : 1 - (over - 15) / 25; }
-    const mult = 1 + (attrVal(P.attr) - 10) * 0.03 + (attrVal('wu') - 10) * 0.03;
+    const mult = (1 + (attrVal(P.attr) - 10) * 0.03 + (attrVal('wu') - 10) * 0.03) * TM.modMul('prof.gain', { id }); // DEV-HUNT：老獵追蹤、剝皮成長 +25%
     const xp = base * f * Math.max(0.4, mult);
     if (xp <= 0) return 0;
     st.xp += xp;
@@ -3125,6 +3125,7 @@ window.SHL = (function () {
       if (checkDeath()) return;
       enemies.forEach((e) => { if (e.hp > 0) rollIntent(e); });
     }
+    TM.emit('combat.start', { ctx, enemies }); // DEV-HUNT：設陷（開場失衡）
     if (enemies.every((e) => e.hp <= 0)) victory();
   }
   function playerSpeed() {
@@ -3430,6 +3431,7 @@ window.SHL = (function () {
     });
     c.drops.forEach((g) => gains.push(g));
     (ctx.bonus || []).forEach(([k, n]) => gains.push({ k, n }));
+    TM.emit('combat.win', { ctx, enemies: c.enemies, gains }); // DEV-HUNT：獵殺計數、獸跡、異獸皮與內丹（處理器可往 gains 加東西）
     if (ctx.type === 'dungeon') {
       const DG = D.DUNGEONS[ctx.node]; const last = ctx.floor === DG.floors.length - 1;
       if (last) {
@@ -3464,7 +3466,7 @@ window.SHL = (function () {
   }
   // 掉寶：良品以上未鑑定
   function lootEq(rarity) {
-    const pool = Object.keys(D.BASES).filter((k) => D.BASES[k].slot !== 'bag' && k !== 'blade_rust' && k !== 'robe');
+    const pool = Object.keys(D.BASES).filter((k) => D.BASES[k].slot !== 'bag' && k !== 'blade_rust' && k !== 'robe' && !D.BASES[k].noLoot); // DEV-HUNT：皮件的新基底不進掉寶池
     let base = pick(pool);
     if (rarity === 'legend') base = pick(['blade_short', 'saber', 'leather', 'mail', 'amulet']);
     return newEq(base, rarity, true);

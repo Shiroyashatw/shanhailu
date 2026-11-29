@@ -159,7 +159,7 @@ window.SHL_ROUTE = (function () {
   // ================= 差事種類（可擴充：登記處理器就能用） =================
   const KINDS = {};
   function jobKind(id, h) { KINDS[id] = h; }
-  function priceAt(e, k) { const P = D.PLACES[placeOf(e)]; const T = D.PRICES[P ? P.price : 'huiyao']; return (T && T[k]) || 0; }
+  function priceAt(e, k) { const P = D.PLACES[placeOf(e)], N = D.NODES[placeOf(e)]; const T = D.PRICES[P ? P.price : (N && N.price) || 'huiyao']; return (T && T[k]) || 0; } // DEV-HUNT：地點模板的入口（獵棚）照最近那個鎮的行情
   function modPay(job, silver, rep) {
     const ctx = { f: job.f, job, kind: job.kind };
     return { silver: Math.max(0, Math.round(silver * TM.modMul('route.jobSilver', ctx))), rep: r2(rep * TM.modMul('route.jobRep', ctx)) };

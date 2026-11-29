@@ -597,7 +597,7 @@ window.SHL_CRAFT = (function () {
     if (learned) { H.log(T.S.learn.replace('{name}', learned.name) + '（' + T.recipeGrades[learned.grade].name + '，已記進' + T.dexName + '）', 'good'); H.fx({ t: 'p_text', text: '悟出' }); }
     const tag = outTag !== null ? outTag : [grade !== 'white' ? gName(grade) : '', aff.map((a) => T.affixes[a].name).join('、'), uq ? T.unique[uq].name : ''].filter(Boolean).join('・');
     const nOut = items.reduce((a, x) => a + (x.n || 1), 0);
-    H.log((M.delay ? '醃上了' : '製成') + outName + (nOut > 1 ? ' ×' + nOut : '') + (tag ? '（' + tag + '）' : '') + (saved ? '（省下 1 份材料）' : '') + (R || res.mixed || !res.main ? '' : '・' + T.props[res.main].name + '為主（' + res.tier + '）') + (M.delay ? '（第 ' + (H.day() + M.delay) + ' 日起到' + st.name + '取）' : ''), R || grade !== 'white' ? 'good' : '');
+    H.log((M.delay ? SX(T, 'delayLine', '醃上了') : '製成') + outName + (nOut > 1 ? ' ×' + nOut : '') + (tag ? '（' + tag + '）' : '') + (saved ? '（省下 1 份材料）' : '') + (R || res.mixed || !res.main ? '' : '・' + T.props[res.main].name + '為主（' + res.tier + '）') + (M.delay ? '（第 ' + (H.day() + M.delay) + ' 日起到' + st.name + '取）' : ''), R || grade !== 'white' ? 'good' : '');
     if (ruined) H.log(T.S.ruin, 'bad');
     if (newly.length) H.log('記下了：' + newly.join('、') + '。');
     if (!R) { const h = hint(sk, res, input); if (h) H.log(h); }
@@ -732,7 +732,7 @@ window.SHL_CRAFT = (function () {
     if (rp.length) h += '<button class="btn gold" data-a="crRepair" data-v="' + sk + ':' + rp[0].key + '" data-testid="btn-repair" style="' + pos(ox + 196, 16, 116, 48) + '">修' + esc(rp[0].name.replace(/的.*$/, '')) + ' ' + rp[0].cost + '兩</button>';
     else {
       const wt = waiting(sk).filter((w) => w.here);
-      if (wt.length) { const rd = wt.filter((w) => w.ready); h += '<button class="btn' + (rd.length ? ' gold' : ' dis') + '" ' + (rd.length ? '' : 'disabled') + ' data-a="crCollect" data-v="' + sk + '" data-testid="btn-collect" title="' + esc(wt.map((w) => w.name + '（第 ' + w.ready + ' 日起）').join('、')) + '" style="' + pos(ox + 196, 16, 116, 48) + '">' + (rd.length ? '取出' + esc(rd[0].name) : '醃著・第 ' + wt[0].ready + ' 日') + '</button>'; }
+      if (wt.length) { const rd = wt.filter((w) => w.ready); h += '<button class="btn' + (rd.length ? ' gold' : ' dis') + '" ' + (rd.length ? '' : 'disabled') + ' data-a="crCollect" data-v="' + sk + '" data-testid="btn-collect" title="' + esc(wt.map((w) => w.name + '（第 ' + w.ready + ' 日起）').join('、')) + '" style="' + pos(ox + 196, 16, 116, 48) + '">' + (rd.length ? '取出' + esc(rd[0].name) : SX(T, 'delayWait', '醃著') + '・第 ' + wt[0].ready + ' 日') + '</button>'; }
     }
     // 第二列：藥引、火候
     h += '<div class="cttl" style="left:0;top:76px">' + T.leadWord + '</div>';
