@@ -225,7 +225,7 @@ window.SHL_DATA = (function () {
   // ---------- 3 類荒野採集區 ----------
   const WILDS = {
     qingwu: {
-      risk: '低', wood: '多', scene: '青霧瀰漫的藥林，藥叢遍地。',
+      risk: '低', wood: '多', water: true, scene: '青霧瀰漫的藥林，藥叢遍地。',
       points: [
         { id: 'h1', kind: 'herb', item: 'herb_zx', max: 3, x: 120, y: 250, label: '藥叢' },
         { id: 'h2', kind: 'herb', item: 'leaf_qx', max: 3, x: 270, y: 290, label: '清心叢' },
@@ -267,7 +267,7 @@ window.SHL_DATA = (function () {
     fire: { x: 366, y: 320 }, ambush: { on: 'herb', enemy: 'leech', p: 0.2 },
   };
   WILDS.chakou = {
-    risk: '低', wood: '多', scene: '野徑在這裡分成三條，路牌上的字早就磨平了。',
+    risk: '低', wood: '多', water: true, scene: '野徑在這裡分成三條，路牌上的字早就磨平了。',
     points: [
       { id: 'h1', kind: 'herb', item: 'herb_zx', max: 2, x: 160, y: 260, label: '藥叢' },
       { id: 't1', kind: 'track', enemy: 'deserter', max: 1, x: 600, y: 240, label: '人跡' },
@@ -802,29 +802,17 @@ window.SHL_DATA = (function () {
     },
   };
 
-  // ---------- 方子（SPEC-CAMP 2.3：多材料格式 mats＝{物品: 件數}） ----------
-  // kind：med＝藥方（要藥爐）、cook＝烹食（只要營火，SPEC-CAMP 4.4）；start＝開局就會
+  // ---------- 方子 ----------
+  // 只剩烹食（只要營火，SPEC-CAMP 4.4）。藥方（圖譜）自 DEV-CRAFT 起改成條件式，搬到 js/craft_data.js 的 SKILLS.yao.recipes
   // mat／n 只留給舊介面相容（單一材料的方子）；新程式一律讀 mats
   const RECIPES = [
-    { id: 'r_hp', kind: 'med', out: 'pot_hp', g: '創', name: '金創藥水', eff: '命 +30', mats: { herb_zx: 2 }, mat: 'herb_zx', n: 2, start: true, h: 1 },
-    { id: 'r_ft', kind: 'med', out: 'pot_ft', g: '神', name: '提神湯藥', eff: '疲 −25', mats: { leaf_qx: 2 }, mat: 'leaf_qx', n: 2, start: true, h: 1 },
     { id: 'r_ra', kind: 'cook', out: 'ration', g: '乾', name: '烤肉乾糧', eff: '食 +35', mats: { meat: 1 }, mat: 'meat', n: 1, fireOnly: true, h: 1 },
-    { id: 'r_oil', kind: 'med', out: 'poison_oil', g: '毒', name: '淬毒油', eff: '戰鬥塗刃', mats: { vine_du: 2 }, mat: 'vine_du', n: 2, start: true, h: 1 },
-    { id: 'r_anti', kind: 'med', out: 'antidote', g: '解', name: '解毒丸', eff: '解毒', mats: { leech_gland: 1 }, mat: 'leech_gland', n: 1, start: true, h: 1 },
-    // SPEC-FAC 2.4 的新方：要學（試方、行會、買方子）
-    { id: 'r_zx', kind: 'med', out: 'pot_zx', g: '散', name: '止血散', eff: '止血・命 +10', mats: { herb_zx: 2, leech_gland: 1 }, h: 1 },
-    { id: 'r_zhang', kind: 'med', out: 'pill_zhang', g: '瘴', name: '祛瘴丸', eff: '解毒・防沼毒', mats: { vine_du: 1, leaf_qx: 2 }, h: 1 },
-    { id: 'r_hc', kind: 'med', out: 'dan_hc', g: '春', name: '回春丹', eff: '命 +60', mats: { blood_moss: 2, herb_zx: 3 }, h: 1 },
-    { id: 'r_qh', kind: 'med', out: 'soup_qh', g: '寒', name: '驅寒湯', eff: '寒 −25・食 +10', mats: { leaf_qx: 2, meat: 1 }, h: 1 },
   ];
   // SPEC-CAMP 第 2–4 節數值（全部是規格初值，本包不調）
   const CAMP = {
     // 2.1 設施藥爐：這幾種建築（回春藥鋪、渡陰關藥攤＝apoth；破曉營傷兵帳＝medic），營業中可用、不收錢
     STOVE_BLD: ['apoth', 'medic'],
-    // 2.2 投料：3 格、合計最多 6 件
-    SLOTS: 3, MAX_IN: 6,
-    // 2.4 試方：成功率 50% ＋ 煉藥熟練 × 1%（上限 100%）
-    TRIAL: { base: 0.5, perLv: 0.01 },
+    // 2.2 投料格數與 2.4 試方：DEV-CRAFT 起由藥爐品級決定（js/craft_data.js 的 stations），試方改成藥性合成
     // 3 撿柴：1 小時、疲累 +3；數量依地點 wood 欄（多＝林地 3–5、中＝一般野地 2–3、少＝礦坑沼地 0–1，均勻抽）
     GATHER: { h: 1, fat: 3, yield: { 多: [3, 5], 中: [2, 3], 少: [0, 1] } },
     // 4.1 生火：柴 ×2＋火折子 ×1、1 小時；野營 10 以上可鑽木取火（不耗火折子、多 0.5 小時）
@@ -841,10 +829,8 @@ window.SHL_DATA = (function () {
   const CAMP_STR = {
     needStove: '煉藥要藥爐', needFire: '行腳藥爐要有燒著的營火才能用', stoveShut: '藥爐跟著店打烊了',
     noStoveHint: '沒帶行腳藥爐就回城鎮用藥鋪、藥攤或傷兵帳的藥爐',
-    unknownOut: '不知道會煉出什麼', trialNote: '試方會把投料全部耗掉',
     fireLeft: '營火・還能燒 {h} 小時', fireLow: '營火・快熄了', fireNone: '營火位',
     shortWood: '火撐不到天亮（還差 {n} 根柴）', shortAgain: '再按一次照睡。',
-    trialFail: '方向是對的，火候不對。', trialHint: '有{n}味是對的。', trialNone: '一味都不對。',
   };
 
   // ---------- 旅途事件（野徑） ----------

@@ -2168,6 +2168,482 @@
 
   /* ─────────────── /DEV-WX ─────────────── */
 
+  /* ─────────────── DEV-CRAFT 生活系統（16 × 16） ─────────────── */
+  /* 成品：形態一個輪廓（湯、丸、散、油、酒劑），主性換色（M X N O Q＝暗→亮；顏色與 js/craft_data.js 的 props.col 相同） */
+  var CF_TANG = [
+    '................',
+    '.....w...w......',
+    '......w...w.....',
+    '.....w...w......',
+    '..222222222222..',
+    '.2QOOONNNNNXXM2.',
+    '.2OONNNNNXXXMM2.',
+    '.24NNXXXXMMMM32.',
+    '..254444444433..',
+    '...5444444433...',
+    '....54444332....',
+    '.....233332.....',
+    '....11111111....',
+    '................',
+    '................',
+    '................'
+  ];
+  var CF_WAN = [
+    '................',
+    '................',
+    '......XNNX......',
+    '.....XNOQNX.....',
+    '.....XNNONX.....',
+    '.....MXNNXM.....',
+    '..XNNXMMMMXNNX..',
+    '.XNOQNX..XNOQNX.',
+    '.XNNONX..XNNONX.',
+    '.MXNNXM..MXNNXM.',
+    '..MMMM....MMMM..',
+    '...1111..1111...',
+    '................',
+    '................',
+    '................',
+    '................'
+  ];
+  var CF_SAN = [
+    '................',
+    '.......nn.......',
+    '......nttn......',
+    '.....ntWWtn.....',
+    '....ntWWWWtn....',
+    '...ntWWtWWWtn...',
+    '..ntWWtttWWWtn..',
+    '..nttWtNNtWttn..',
+    '...nttNOQNttn...',
+    '....nNOQONNn....',
+    '...XNOQONNNXX...',
+    '..XNNONNNNXXMM..',
+    '.XNNNNNXXXXMMMM.',
+    '..1MMMMMMMMMM1..',
+    '................',
+    '................'
+  ];
+  var CF_YOU = [
+    '................',
+    '.......bb.......',
+    '......bBBb......',
+    '.......nn.......',
+    '......3445......',
+    '......3445......',
+    '.....3W4445.....',
+    '....3WQOONN5....',
+    '...3WQOONNNX5...',
+    '...3QONNNNXX5...',
+    '...3ONNNNXXM5...',
+    '...3NNNNXXMM5...',
+    '....3XXXMMM5..N.',
+    '.....333333..NOX',
+    '..............NX',
+    '................'
+  ];
+  var CF_JIU = [
+    '................',
+    '.......bb.......',
+    '......bBBb......',
+    '......nttn......',
+    '.....XNNNNX.....',
+    '....XNOQNNNXn...',
+    'MXXNOQNNNNNNXn..',
+    '.MXNOQNNNNNNXXn.',
+    '...XNONNNNNXXMn.',
+    '...XNNNNNNXXMMn.',
+    '...XNNNNNXXMMn..',
+    '....XNNNXXMMM...',
+    '.....MMMMMMM....',
+    '......1111......',
+    '................',
+    '................'
+  ];
+  def('cf_tang_zhixue', CF_TANG, {'M':  '#4a1610',  'X':  '#6e2018',  'N':  '#b5382c',  'O':  '#dc6350',  'Q':  '#f3b9a8'});
+  def('cf_tang_shengji', CF_TANG, {'M':  '#4a1a24',  'X':  '#7a2c3c',  'N':  '#c25a6c',  'O':  '#e8909c',  'Q':  '#f8d2d6'});
+  def('cf_tang_tishen', CF_TANG, {'M':  '#1d3a2c',  'X':  '#2f5a45',  'N':  '#5f9a7a',  'O':  '#93c9a8',  'Q':  '#d6efe0'});
+  def('cf_tang_bu', CF_TANG, {'M':  '#4a3410',  'X':  '#7d5f24',  'N':  '#c9a24a',  'O':  '#ecd684',  'Q':  '#faf0c4'});
+  def('cf_tang_nuan', CF_TANG, {'M':  '#5a2a0c',  'X':  '#8a4414',  'N':  '#e07a2a',  'O':  '#f4a552',  'Q':  '#fbe0b0'});
+  def('cf_tang_liang', CF_TANG, {'M':  '#1c3040',  'X':  '#2f5468',  'N':  '#5f94b0',  'O':  '#94c4d8',  'Q':  '#d8eef6'});
+  def('cf_tang_huadu', CF_TANG, {'M':  '#1f3412',  'X':  '#34481f',  'N':  '#64873a',  'O':  '#98b85a',  'Q':  '#dbeab0'});
+  def('cf_tang_du', CF_TANG, {'M':  '#1e1426',  'X':  '#3b2a4a',  'N':  '#6d4c80',  'O':  '#a384bc',  'Q':  '#dccbe8'});
+  def('cf_tang_ma', CF_TANG, {'M':  '#3a2a14',  'X':  '#6b5030',  'N':  '#a5865a',  'O':  '#cfb488',  'Q':  '#efe2c8'});
+  def('cf_tang_mi', CF_TANG, {'M':  '#2c1430',  'X':  '#552a5c',  'N':  '#9a5aa6',  'O':  '#c890d0',  'Q':  '#f0d8f2'});
+  def('cf_tang_anshen', CF_TANG, {'M':  '#141c3a',  'X':  '#263466',  'N':  '#4e66a8',  'O':  '#8a9ed4',  'Q':  '#d4dcf2'});
+  def('cf_tang_ling', CF_TANG, {'M':  '#3a3628',  'X':  '#6a6450',  'N':  '#b8b090',  'O':  '#e4dcbc',  'Q':  '#fffbe8'});
+  def('cf_tang_sha', CF_TANG, {'M':  '#120808',  'X':  '#2e1010',  'N':  '#5a1a1a',  'O':  '#8a2a24',  'Q':  '#c45a48'});
+  def('cf_tang_za', CF_TANG, {'M':  '#1c1a16',  'X':  '#3a3630',  'N':  '#6a6458',  'O':  '#9c958a',  'Q':  '#d8cfbd'});
+  def('cf_wan_zhixue', CF_WAN, {'M':  '#4a1610',  'X':  '#6e2018',  'N':  '#b5382c',  'O':  '#dc6350',  'Q':  '#f3b9a8'});
+  def('cf_wan_shengji', CF_WAN, {'M':  '#4a1a24',  'X':  '#7a2c3c',  'N':  '#c25a6c',  'O':  '#e8909c',  'Q':  '#f8d2d6'});
+  def('cf_wan_tishen', CF_WAN, {'M':  '#1d3a2c',  'X':  '#2f5a45',  'N':  '#5f9a7a',  'O':  '#93c9a8',  'Q':  '#d6efe0'});
+  def('cf_wan_bu', CF_WAN, {'M':  '#4a3410',  'X':  '#7d5f24',  'N':  '#c9a24a',  'O':  '#ecd684',  'Q':  '#faf0c4'});
+  def('cf_wan_nuan', CF_WAN, {'M':  '#5a2a0c',  'X':  '#8a4414',  'N':  '#e07a2a',  'O':  '#f4a552',  'Q':  '#fbe0b0'});
+  def('cf_wan_liang', CF_WAN, {'M':  '#1c3040',  'X':  '#2f5468',  'N':  '#5f94b0',  'O':  '#94c4d8',  'Q':  '#d8eef6'});
+  def('cf_wan_huadu', CF_WAN, {'M':  '#1f3412',  'X':  '#34481f',  'N':  '#64873a',  'O':  '#98b85a',  'Q':  '#dbeab0'});
+  def('cf_wan_du', CF_WAN, {'M':  '#1e1426',  'X':  '#3b2a4a',  'N':  '#6d4c80',  'O':  '#a384bc',  'Q':  '#dccbe8'});
+  def('cf_wan_ma', CF_WAN, {'M':  '#3a2a14',  'X':  '#6b5030',  'N':  '#a5865a',  'O':  '#cfb488',  'Q':  '#efe2c8'});
+  def('cf_wan_mi', CF_WAN, {'M':  '#2c1430',  'X':  '#552a5c',  'N':  '#9a5aa6',  'O':  '#c890d0',  'Q':  '#f0d8f2'});
+  def('cf_wan_anshen', CF_WAN, {'M':  '#141c3a',  'X':  '#263466',  'N':  '#4e66a8',  'O':  '#8a9ed4',  'Q':  '#d4dcf2'});
+  def('cf_wan_ling', CF_WAN, {'M':  '#3a3628',  'X':  '#6a6450',  'N':  '#b8b090',  'O':  '#e4dcbc',  'Q':  '#fffbe8'});
+  def('cf_wan_sha', CF_WAN, {'M':  '#120808',  'X':  '#2e1010',  'N':  '#5a1a1a',  'O':  '#8a2a24',  'Q':  '#c45a48'});
+  def('cf_wan_za', CF_WAN, {'M':  '#1c1a16',  'X':  '#3a3630',  'N':  '#6a6458',  'O':  '#9c958a',  'Q':  '#d8cfbd'});
+  def('cf_san_zhixue', CF_SAN, {'M':  '#4a1610',  'X':  '#6e2018',  'N':  '#b5382c',  'O':  '#dc6350',  'Q':  '#f3b9a8'});
+  def('cf_san_shengji', CF_SAN, {'M':  '#4a1a24',  'X':  '#7a2c3c',  'N':  '#c25a6c',  'O':  '#e8909c',  'Q':  '#f8d2d6'});
+  def('cf_san_tishen', CF_SAN, {'M':  '#1d3a2c',  'X':  '#2f5a45',  'N':  '#5f9a7a',  'O':  '#93c9a8',  'Q':  '#d6efe0'});
+  def('cf_san_bu', CF_SAN, {'M':  '#4a3410',  'X':  '#7d5f24',  'N':  '#c9a24a',  'O':  '#ecd684',  'Q':  '#faf0c4'});
+  def('cf_san_nuan', CF_SAN, {'M':  '#5a2a0c',  'X':  '#8a4414',  'N':  '#e07a2a',  'O':  '#f4a552',  'Q':  '#fbe0b0'});
+  def('cf_san_liang', CF_SAN, {'M':  '#1c3040',  'X':  '#2f5468',  'N':  '#5f94b0',  'O':  '#94c4d8',  'Q':  '#d8eef6'});
+  def('cf_san_huadu', CF_SAN, {'M':  '#1f3412',  'X':  '#34481f',  'N':  '#64873a',  'O':  '#98b85a',  'Q':  '#dbeab0'});
+  def('cf_san_du', CF_SAN, {'M':  '#1e1426',  'X':  '#3b2a4a',  'N':  '#6d4c80',  'O':  '#a384bc',  'Q':  '#dccbe8'});
+  def('cf_san_ma', CF_SAN, {'M':  '#3a2a14',  'X':  '#6b5030',  'N':  '#a5865a',  'O':  '#cfb488',  'Q':  '#efe2c8'});
+  def('cf_san_mi', CF_SAN, {'M':  '#2c1430',  'X':  '#552a5c',  'N':  '#9a5aa6',  'O':  '#c890d0',  'Q':  '#f0d8f2'});
+  def('cf_san_anshen', CF_SAN, {'M':  '#141c3a',  'X':  '#263466',  'N':  '#4e66a8',  'O':  '#8a9ed4',  'Q':  '#d4dcf2'});
+  def('cf_san_ling', CF_SAN, {'M':  '#3a3628',  'X':  '#6a6450',  'N':  '#b8b090',  'O':  '#e4dcbc',  'Q':  '#fffbe8'});
+  def('cf_san_sha', CF_SAN, {'M':  '#120808',  'X':  '#2e1010',  'N':  '#5a1a1a',  'O':  '#8a2a24',  'Q':  '#c45a48'});
+  def('cf_san_za', CF_SAN, {'M':  '#1c1a16',  'X':  '#3a3630',  'N':  '#6a6458',  'O':  '#9c958a',  'Q':  '#d8cfbd'});
+  def('cf_you_zhixue', CF_YOU, {'M':  '#4a1610',  'X':  '#6e2018',  'N':  '#b5382c',  'O':  '#dc6350',  'Q':  '#f3b9a8'});
+  def('cf_you_shengji', CF_YOU, {'M':  '#4a1a24',  'X':  '#7a2c3c',  'N':  '#c25a6c',  'O':  '#e8909c',  'Q':  '#f8d2d6'});
+  def('cf_you_tishen', CF_YOU, {'M':  '#1d3a2c',  'X':  '#2f5a45',  'N':  '#5f9a7a',  'O':  '#93c9a8',  'Q':  '#d6efe0'});
+  def('cf_you_bu', CF_YOU, {'M':  '#4a3410',  'X':  '#7d5f24',  'N':  '#c9a24a',  'O':  '#ecd684',  'Q':  '#faf0c4'});
+  def('cf_you_nuan', CF_YOU, {'M':  '#5a2a0c',  'X':  '#8a4414',  'N':  '#e07a2a',  'O':  '#f4a552',  'Q':  '#fbe0b0'});
+  def('cf_you_liang', CF_YOU, {'M':  '#1c3040',  'X':  '#2f5468',  'N':  '#5f94b0',  'O':  '#94c4d8',  'Q':  '#d8eef6'});
+  def('cf_you_huadu', CF_YOU, {'M':  '#1f3412',  'X':  '#34481f',  'N':  '#64873a',  'O':  '#98b85a',  'Q':  '#dbeab0'});
+  def('cf_you_du', CF_YOU, {'M':  '#1e1426',  'X':  '#3b2a4a',  'N':  '#6d4c80',  'O':  '#a384bc',  'Q':  '#dccbe8'});
+  def('cf_you_ma', CF_YOU, {'M':  '#3a2a14',  'X':  '#6b5030',  'N':  '#a5865a',  'O':  '#cfb488',  'Q':  '#efe2c8'});
+  def('cf_you_mi', CF_YOU, {'M':  '#2c1430',  'X':  '#552a5c',  'N':  '#9a5aa6',  'O':  '#c890d0',  'Q':  '#f0d8f2'});
+  def('cf_you_anshen', CF_YOU, {'M':  '#141c3a',  'X':  '#263466',  'N':  '#4e66a8',  'O':  '#8a9ed4',  'Q':  '#d4dcf2'});
+  def('cf_you_ling', CF_YOU, {'M':  '#3a3628',  'X':  '#6a6450',  'N':  '#b8b090',  'O':  '#e4dcbc',  'Q':  '#fffbe8'});
+  def('cf_you_sha', CF_YOU, {'M':  '#120808',  'X':  '#2e1010',  'N':  '#5a1a1a',  'O':  '#8a2a24',  'Q':  '#c45a48'});
+  def('cf_you_za', CF_YOU, {'M':  '#1c1a16',  'X':  '#3a3630',  'N':  '#6a6458',  'O':  '#9c958a',  'Q':  '#d8cfbd'});
+  def('cf_jiu_zhixue', CF_JIU, {'M':  '#4a1610',  'X':  '#6e2018',  'N':  '#b5382c',  'O':  '#dc6350',  'Q':  '#f3b9a8'});
+  def('cf_jiu_shengji', CF_JIU, {'M':  '#4a1a24',  'X':  '#7a2c3c',  'N':  '#c25a6c',  'O':  '#e8909c',  'Q':  '#f8d2d6'});
+  def('cf_jiu_tishen', CF_JIU, {'M':  '#1d3a2c',  'X':  '#2f5a45',  'N':  '#5f9a7a',  'O':  '#93c9a8',  'Q':  '#d6efe0'});
+  def('cf_jiu_bu', CF_JIU, {'M':  '#4a3410',  'X':  '#7d5f24',  'N':  '#c9a24a',  'O':  '#ecd684',  'Q':  '#faf0c4'});
+  def('cf_jiu_nuan', CF_JIU, {'M':  '#5a2a0c',  'X':  '#8a4414',  'N':  '#e07a2a',  'O':  '#f4a552',  'Q':  '#fbe0b0'});
+  def('cf_jiu_liang', CF_JIU, {'M':  '#1c3040',  'X':  '#2f5468',  'N':  '#5f94b0',  'O':  '#94c4d8',  'Q':  '#d8eef6'});
+  def('cf_jiu_huadu', CF_JIU, {'M':  '#1f3412',  'X':  '#34481f',  'N':  '#64873a',  'O':  '#98b85a',  'Q':  '#dbeab0'});
+  def('cf_jiu_du', CF_JIU, {'M':  '#1e1426',  'X':  '#3b2a4a',  'N':  '#6d4c80',  'O':  '#a384bc',  'Q':  '#dccbe8'});
+  def('cf_jiu_ma', CF_JIU, {'M':  '#3a2a14',  'X':  '#6b5030',  'N':  '#a5865a',  'O':  '#cfb488',  'Q':  '#efe2c8'});
+  def('cf_jiu_mi', CF_JIU, {'M':  '#2c1430',  'X':  '#552a5c',  'N':  '#9a5aa6',  'O':  '#c890d0',  'Q':  '#f0d8f2'});
+  def('cf_jiu_anshen', CF_JIU, {'M':  '#141c3a',  'X':  '#263466',  'N':  '#4e66a8',  'O':  '#8a9ed4',  'Q':  '#d4dcf2'});
+  def('cf_jiu_ling', CF_JIU, {'M':  '#3a3628',  'X':  '#6a6450',  'N':  '#b8b090',  'O':  '#e4dcbc',  'Q':  '#fffbe8'});
+  def('cf_jiu_sha', CF_JIU, {'M':  '#120808',  'X':  '#2e1010',  'N':  '#5a1a1a',  'O':  '#8a2a24',  'Q':  '#c45a48'});
+  def('cf_jiu_za', CF_JIU, {'M':  '#1c1a16',  'X':  '#3a3630',  'N':  '#6a6458',  'O':  '#9c958a',  'Q':  '#d8cfbd'});
+  def('yao_tang', CF_TANG, { M: '#1c1a16', X: '#3a3630', N: '#6a6458', O: '#9c958a', Q: '#d8cfbd' });
+  def('yao_wan', CF_WAN, { M: '#1c1a16', X: '#3a3630', N: '#6a6458', O: '#9c958a', Q: '#d8cfbd' });
+  def('yao_san', CF_SAN, { M: '#1c1a16', X: '#3a3630', N: '#6a6458', O: '#9c958a', Q: '#d8cfbd' });
+  def('yao_you', CF_YOU, { M: '#1c1a16', X: '#3a3630', N: '#6a6458', O: '#9c958a', Q: '#d8cfbd' });
+  def('yao_jiu', CF_JIU, { M: '#1c1a16', X: '#3a3630', N: '#6a6458', O: '#9c958a', Q: '#d8cfbd' });
+  /* 新材料、藥引、水囊、古方殘頁 */
+  def('mush_stone', [
+    '................',
+    '................',
+    '.....22222......',
+    '...2344a4432....',
+    '..23A44aa4432...',
+    '.2344a4444a432..',
+    '.2222333333222..',
+    '....2wWw.2......',
+    '....2wWw..23332.',
+    '....2wWw.234A432',
+    '....2wWw.2333332',
+    '..nnnwWwnnn2ww2.',
+    '.nbbBBbbbbbnww..',
+    'nbBtBbbbbbbbnn..',
+    '.nnnnnnnnnnnn...',
+    '................'
+  ]);
+  def('ginger', [
+    '................',
+    '................',
+    '..........kl....',
+    '.........klL....',
+    '...nn....nnk....',
+    '..nBtn..nBtn....',
+    '.nBYtBnnBtYBn...',
+    '.ntYYtBBtYYtBn..',
+    '..nBttYYYttBBnn.',
+    '...nBtttttBBtYBn',
+    '..nBtYttBBBtYYtn',
+    '.ntYtBnnnnBBttBn',
+    '.nBBn......nnnn.',
+    '..nn............',
+    '................',
+    '................'
+  ]);
+  def('mint', [
+    '................',
+    '.......kk.......',
+    '......kLLk......',
+    '......kLlk......',
+    '...kk..kk..kk...',
+    '..kLLk.kk.kLLk..',
+    '.kLLlkkkkkkLllk.',
+    '.klllk.kk.klllk.',
+    '..kkk..kk..kkk..',
+    '....kk.kk.kk....',
+    '...kLLkkkkLLk...',
+    '...kLlk.kkllk...',
+    '....kk..kk.kk...',
+    '........kk......',
+    '........kk......',
+    '................'
+  ]);
+  def('ye_vine', [
+    '..............W.',
+    '.............WS.',
+    '..vv..........W.',
+    '.vPpv...........',
+    '..vpPv..vv......',
+    '...vpPvvPpv.....',
+    '....vppPpv......',
+    '.....vPpPv......',
+    '....vpvvpPv.....',
+    '...vPv..vpPv....',
+    '...vpv...vpPv...',
+    '....vpvvvPpv....',
+    '.....vpPPpv.....',
+    '......vppv..kk..',
+    '.......vv..klk..',
+    '............k...'
+  ]);
+  def('ghost_mush', [
+    '................',
+    '.....aaaaaa.....',
+    '...aAWWWWWWAa...',
+    '..aAWWWWWWWWAa..',
+    '.aAW00WWWW00WAa.',
+    '.aAWW0WWWW0WWAa.',
+    '.aAWWWW00WWWWAa.',
+    '..aaAW0000WAaa..',
+    '....aaaaaaaa....',
+    '......aWWa......',
+    '......aWAa......',
+    '......aWAa......',
+    '.....aWWAAa.....',
+    '...qqqqqqqqqq...',
+    '..qkqqkqqqkqqq..',
+    '................'
+  ]);
+  def('mafei', [
+    '................',
+    '......Y..Y......',
+    '...Y.YyYYyY.Y...',
+    '....YyFFFFyY....',
+    '..YyyFffffFyyY..',
+    '...YFffooffFY...',
+    '.YyFffoeeofffyY.',
+    '...YFffooffFY...',
+    '..YyyFffffFyyY..',
+    '....YyFFFFyY....',
+    '...Y.YyYYyY.Y...',
+    '.......kk.......',
+    '......kLk.kk....',
+    '.......kkkLk....',
+    '........kk......',
+    '................'
+  ]);
+  def('snake_skin', [
+    '................',
+    '................',
+    '.....AAAAAA.....',
+    '...AAwWwWwWAA...',
+    '..AwWAAAAAAwWA..',
+    '.AwWA......AwWA.',
+    '.AWA..AAAA..AWA.',
+    '.AwA.AwWwA..AwA.',
+    '.AWA.AWAAA.AWwA.',
+    '.AwWA.AAA.AwWA..',
+    '..AwWAAAAAwWA...',
+    '...AAwWwWwAA....',
+    '.....AAAAAwA....',
+    '.........AwWA...',
+    '..........AAA...',
+    '................'
+  ]);
+  def('beast_gall', [
+    '................',
+    '.........nn.....',
+    '........nBn.....',
+    '........nn......',
+    '.......jj.......',
+    '......jggj......',
+    '.....jgGGgj.....',
+    '....jgGWGggj....',
+    '...jgGGggggjj...',
+    '...jgggggggjj...',
+    '...jggggggjjk...',
+    '....jggggjjjk...',
+    '.....jjjjjkk....',
+    '......kkkkk.....',
+    '................',
+    '................'
+  ]);
+  def('snow_herb', [
+    '.......W........',
+    '......WSW.......',
+    '...W...W...W....',
+    '..WSW..s..WSW...',
+    '...Ws.sSs.sW....',
+    '....sSWWWSs.....',
+    '..W..sSWSs..W...',
+    '.WSWsSssssSsWSW.',
+    '..WSs.sSs.sSW...',
+    '....s..s..s.....',
+    '.....s.s.s......',
+    '......sss.......',
+    '.......s........',
+    '....WWWWWWWW....',
+    '...WSSSSSSSSW...',
+    '................'
+  ]);
+  def('red_zhi', [
+    '................',
+    '................',
+    '....dddddddd....',
+    '..ddRRRRrrrrdd..',
+    '.dRWRRrrrrrrrrd.',
+    '.dRRrrdddrrrrrd.',
+    '.drrdd...ddrrdd.',
+    '..ddo.....oddd..',
+    '...o.dddd..o....',
+    '...odRRrrdo.....',
+    '...drrrrrrd.....',
+    '....ddoodd......',
+    '..nnnnoonnnnnn..',
+    '.nbbBBbbbbbbbbn.',
+    'nbBtBbbbbbbbbbbn',
+    '.nnnnnnnnnnnnnn.'
+  ]);
+  def('mist_orchid', [
+    '................',
+    '.......PP.......',
+    '......PWWP......',
+    '..PP..PWPP..PP..',
+    '.PWWPPpPPpPPWWP.',
+    '.PPWPpPRRpPpWPP.',
+    '..PPpPRrrRPpPP..',
+    '....PpRrrRpP....',
+    '.....PPRRPP.....',
+    '......pPPp......',
+    '.......kk.......',
+    '.......kk.......',
+    '....ii.kk..ii...',
+    '..iimiikkiimii..',
+    '.imiiimiiimiiim.',
+    '................'
+  ]);
+  def('bone_dust', [
+    '................',
+    '................',
+    '................',
+    '................',
+    '.......W........',
+    '......WwW.......',
+    '.....WwWwW......',
+    '....WwWwwwW.....',
+    '...WwWwwwwwA....',
+    '..wWwwwwwwAAA...',
+    '.2222222222222..',
+    '.25555444443332.',
+    '..255444443332..',
+    '...2222222222...',
+    '................',
+    '................'
+  ]);
+  def('wine', [
+    '................',
+    '......nnnn......',
+    '.....nBtBBn.....',
+    '......nnnn......',
+    '.....eccccce....',
+    '....eCcccccce...',
+    '...eCCcrrrccce..',
+    '...eCcrRWrccce..',
+    '...eCcrrrrccce..',
+    '...eccrrrrccce..',
+    '...ecccccccccee.',
+    '....eccccccceee.',
+    '.....eeeeeeeee..',
+    '......1111111...',
+    '................',
+    '................'
+  ]);
+  def('honey', [
+    '................',
+    '......nnnn......',
+    '.....nBttBn.....',
+    '....nnnnnnnn....',
+    '....nYYYyyon....',
+    '...5WwwwwwwW5...',
+    '..5WwwwwwwwwW5..',
+    '..5wwYwwwwww45..',
+    '..5wwYwwwww445..',
+    '..5wwyYwwww445..',
+    '..5wwwYwww4445..',
+    '...5wwyww4445...',
+    '....55oy5555....',
+    '.......yY.......',
+    '........o.......',
+    '................'
+  ]);
+  def('veg_oil', [
+    '................',
+    '.......nn.......',
+    '......nBBn......',
+    '.......tt.......',
+    '.......55.......',
+    '......5WW5......',
+    '.....5WYYo5.....',
+    '....5WYYyyo5....',
+    '....5YYyyyo5....',
+    '....5Yyyyoo5....',
+    '....5yyyooo5....',
+    '....5yyoooo5....',
+    '.....5oooo5.....',
+    '......5555......',
+    '................',
+    '................'
+  ]);
+  def('waterskin', [
+    '................',
+    '.......nn.......',
+    '......nBBn......',
+    '.......tt.......',
+    '......tttt......',
+    '.....nbbbbn.....',
+    '....nbBBBbbn....',
+    '...nbBttBbbbn...',
+    '...nbBtBbbbbn...',
+    '...nbBBbbbbbn...',
+    '...nbbbbbbbbn...',
+    '...nbbbbbbbnn...',
+    '....nbbbbbbn....',
+    '.....nnnnnn.....',
+    '......SsS.......',
+    '.......S........'
+  ]);
+  def('gu_page', [
+    '................',
+    '..tttttttttt....',
+    '..tBBBBBBBBtt...',
+    '..tBtttttttBt...',
+    '..tBtrrtbbtBtt..',
+    '..tBttttttttBt..',
+    '..tBtbbbtrrtBt..',
+    '..tBttttttttBt..',
+    '..tBtrrtbbbtt...',
+    '..tBtttttttt....',
+    '..tBtbbtrt......',
+    '..tBttttt.......',
+    '..tBBtt.........',
+    '..ttt...........',
+    '................',
+    '................'
+  ]);
+  /* ─────────────── /DEV-CRAFT ─────────────── */
+
   /* ───────────────────────── runtime ───────────────────────── */
 
   var hasOwn = Object.prototype.hasOwnProperty;
