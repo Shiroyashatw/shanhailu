@@ -16,14 +16,7 @@
  */
 'use strict';
 const A = require('./audit_lib');
-// 載入清單：照 index.html 的順序補上之後的包（audit_lib 的清單是 1129 抽查當時的）
-(function () {
-  const F = A.FILES; const ins = (after, list) => { const i = F.indexOf(after); F.splice(i + 1, 0, ...list.filter((x) => !F.includes(x))); };
-  ins('craft_data.js', ['craft_cook.js', 'craft_forge.js']);
-  ins('craft.js', ['sick_data.js']);
-  ins('law.js', ['sick.js']);
-  ins('route_kiln.js', ['route_heal.js', 'peddler.js']);
-})();
+// 載入清單：FIX-SURV 起 tools/audit_lib.js 的預設清單已含 DEV-SICK 的檔案（sick_data、sick、route_heal、peddler），這裡不再另補
 const P = require('./audit_agent');
 
 const SICK_IDS = ['fenghan', 'fuji', 'zhang', 'nong', 're'];
@@ -129,7 +122,7 @@ function s2fixed(n) {
     for (let d = 0; d < 30 && !S.dead; d++) {
       // 白天：採集 8 小時（照常吃）
       for (let h = 0; h < 8 && !S.dead; h++) { if (S.food < 40) S.food += 35; G._debug.passTime(1, { fat: 3 }); }
-      // 傍晚：生火（給柴與火折子）、守火到 20:00、露宿 8 小時
+      // 傍晚：生火（給柴與火折子）、守火到 20:00、露宿到 05:00（FIX-SURV 起睡到天亮，9 小時）
       G._debug.addItem({ k: 'wood', n: 10 }); G._debug.addItem({ k: 'tinder', n: 1 });
       if (S.food < 60) S.food += 35;
       G.lightFire(); const left = 20 * 60 - (S.t % 1440); if (left > 0) G._debug.passTime(left / 60, { fat: 1 });
@@ -288,6 +281,9 @@ function ac8(n, opt) {
   return out;
 }
 
+module.exports = { SickPlayer };
+if (require.main === module) main();
+function main() {
 const cmd = process.argv[2] || 'all', N = +process.argv[3] || 200, DAYS = +process.argv[4] || 120;
 const quiet = console.error; console.error = () => {};
 const R = {};
@@ -302,3 +298,4 @@ if (cmd === 'ac8' || cmd === 'all') { R.ac8 = ac8(N); R.ac8off = ac8(N, { off: t
 console.error = quiet;
 R.secs = Math.round((Date.now() - t0) / 1000);
 console.log(JSON.stringify(R, null, 1));
+}

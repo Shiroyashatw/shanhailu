@@ -208,7 +208,7 @@ class Player {
     // 傍晚就紮營的話，守著火等到 20:00 才睡（不然半夜 1 點醒來摸黑上路）
     const waitH = this.hour() >= 12 && this.hour() < 20 ? Math.ceil(20 - this.hour()) : 0;
     if (wantFire) {
-      const need = () => { const per = G.burnHours(); return Math.min(Math.ceil(12 / Math.max(0.25, per)), Math.ceil((8 + waitH) / Math.max(0.25, per))) + 1; };
+      const need = () => { const per = G.burnHours(); return Math.min(Math.ceil(12 / Math.max(0.25, per)), Math.ceil((9 + waitH) / Math.max(0.25, per))) + 1; }; // FIX-SURV：20:00 睡到 05:00 是 9 小時
       for (let g = 0; g < 3 && G.countItem('wood') + G.countItem('wood_wet') < need() && !this.dead(); g++) { if (!this.freeSlotFor(G.weatherAt() && this.D.WX.PRECIP.includes(G.weatherAt()) ? 'wood_wet' : 'wood')) this.rec.packFull = (this.rec.packFull || 0) + 1; const w0 = G.countItem('wood') + G.countItem('wood_wet'); G.gatherWood(); this.settle(); if (G.countItem('wood') + G.countItem('wood_wet') === w0 && g >= 1) break; }
       if (this.dead()) return;
       const li = G.lightInfo();
@@ -226,7 +226,7 @@ class Player {
     if (this.dead()) return;
     // 等到 20:00（有火就守著火；每段都先把火添到撐得過這段）
     for (let i = 0; i < 4 && this.S.scene === 'wild' && this.hour() >= 12 && this.hour() < 20 && !this.dead(); i++) {
-      if (this.S.fire) { const left = G.fireInfo().mins / 60, per = G.burnHours(); const nd = Math.ceil(Math.max(0, Math.min(12, 20 - this.hour() + 8) - left) / per); if (nd > 0) { const w0 = G.countItem('wood') + G.countItem('wood_wet'); G.addWood(nd); this.rec.woodUsed += w0 - (G.countItem('wood') + G.countItem('wood_wet')); } }
+      if (this.S.fire) { const left = G.fireInfo().mins / 60, per = G.burnHours(); const nd = Math.ceil(Math.max(0, Math.min(12, 20 - this.hour() + 9) - left) / per); if (nd > 0) { const w0 = G.countItem('wood') + G.countItem('wood_wet'); G.addWood(nd); this.rec.woodUsed += w0 - (G.countItem('wood') + G.countItem('wood_wet')); } }
       this.eat(40); this.waitPhase();
       if (this.S.scene !== 'wild') { this.settle(); if (this.S.scene !== 'wild') break; }
     }
@@ -459,4 +459,4 @@ function causeGroup(c) {
   if (c.indexOf('的攻擊') >= 0 || c.indexOf('的重擊') >= 0 || c.indexOf('流血') >= 0 || c.indexOf('毒發') >= 0) return '戰死';
   return c;
 }
-module.exports = { Player, causeGroup, mulberry };
+module.exports = { Player, causeGroup, mulberry, TOWN_BLD };

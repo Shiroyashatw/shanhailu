@@ -77,14 +77,14 @@ console.log('\n對照（SPEC-TIME 6.6 E7 的條件：冬・雪、無風、無天
 
 // ---------- 第 3 部分：柴（問題 2） ----------
 console.log('\n# 問題 2：柴火的負擔\n');
-console.log('## 2-1 每根柴燒多久、過一夜（8 小時）要幾根（含生火的 2 根；乾柴／濕柴）\n');
+console.log('## 2-1 每根柴燒多久、過一夜（20:00 睡到 05:00，9 小時；FIX-SURV 起露宿睡到天亮）要幾根（含生火的 2 根；乾柴／濕柴）\n');
 {
   const { G, D } = setup({ day: 100, hour: 20, wx: 'clear', wind: 0 });
   const WX = ['clear', 'overcast', 'fog', 'heavyfog', 'rain', 'downpour', 'snow', 'blizzard'];
   console.log('| 天況 | 風 0 | 風 1 | 風 2（大風） | 風 3（狂風） |'); console.log('| --- | --- | --- | --- | --- |');
   WX.forEach((wx) => {
     const cells = [0, 1, 2, 3].map((w) => {
-      const per = D.CAMP.BURN[wx] * D.WX.WIND.BURN[w], dry = Math.ceil(8 / per), wet = Math.ceil(8 / (per * D.WX.WET_WOOD.BURN));
+      const per = D.CAMP.BURN[wx] * D.WX.WIND.BURN[w], dry = Math.ceil(9 / per), wet = Math.ceil(9 / (per * D.WX.WET_WOOD.BURN));
       const block = (wx === 'downpour' || w >= 3) ? '（沒遮蔽生不起火）' : '';
       return per + ' 小時／根，乾 ' + dry + '、濕 ' + wet + block;
     });
@@ -92,25 +92,26 @@ console.log('## 2-1 每根柴燒多久、過一夜（8 小時）要幾根（含�
   });
   console.log('\n寒意緩解：有火時每小時 晴陰霧 −4、雨雪 −2（不看風）；沒火照野外累積（不會自己退）。');
   // 負重：平民開局行囊重量與負重上限
-  const S = G.state; S.pack = [{ k: 'pot_hp', n: 2 }, { k: 'bread', n: 2 }, null, null, null, null];
+  // FIX-SURV：格數與堆疊照資料表讀（起手粗布小包 10 格；柴一格 20 根，DEV-BAL1）
+  const S = G.state, SLOTS = G.bagCap(), ST = D.ITEMS.wood.stack; S.pack = [{ k: 'pot_hp', n: 2 }, { k: 'bread', n: 2 }].concat(new Array(SLOTS - 2).fill(null));
   const base = G.totalWt(), cap = G.carryCap();
-  const band = (n) => { S.pack[2] = n > 0 ? { k: 'wood', n: Math.min(10, n) } : null; S.pack[3] = n > 10 ? { k: 'wood', n: Math.min(10, n - 10) } : null; S.pack[4] = n > 20 ? { k: 'wood', n: Math.min(10, n - 20) } : null; return G.loadBand().name + '（×' + G.paceMult() + '）'; };
-  console.log('\n## 2-2 柴的重量與負重（平民開局：鏽刃、布衣、粗布小包 6 格、金創藥水 ×2、乾餅 ×2）\n');
+  const band = (n) => { for (let i = 0; i < 3; i++) S.pack[2 + i] = n > i * ST ? { k: 'wood', n: Math.min(ST, n - i * ST) } : null; return G.loadBand().name + '（×' + G.paceMult() + '）'; };
+  console.log('\n## 2-2 柴的重量與負重（平民開局：鏽刃、布衣、粗布小包 ' + SLOTS + ' 格、金創藥水 ×2、乾餅 ×2）\n');
   console.log('負重上限 ' + cap + '，開局身上 ' + base + '。輕裝上限 = 40%＝' + Math.floor(cap * 0.4) + '。\n');
   console.log('| 帶柴 | 0 | 4 | 8 | 10 | 16 | 20 | 26 | 30 |'); console.log('| --- | --- | --- | --- | --- | --- | --- | --- | --- |');
   console.log('| 腳程 | ' + [0, 4, 8, 10, 16, 20, 26, 30].map(band).join(' | ') + ' |');
-  console.log('| 佔行囊格（共 6 格，藥水與乾餅已佔 2） | ' + [0, 4, 8, 10, 16, 20, 26, 30].map((n) => Math.ceil(n / 10)).join(' | ') + ' |');
+  console.log('| 佔行囊格（共 ' + SLOTS + ' 格，藥水與乾餅已佔 2） | ' + [0, 4, 8, 10, 16, 20, 26, 30].map((n) => Math.ceil(n / ST)).join(' | ') + ' |');
 }
 
-// ---------- 2-3：真實天候下，一晚（20:00–04:00）要幾根柴（乾柴；生不起火的夜另計） ----------
+// ---------- 2-3：真實天候下，一晚（20:00–05:00）要幾根柴（乾柴；生不起火的夜另計） ----------
 {
   const W = A.load(); const D = W.SHL_DATA, TM = W.SHL_TIME;
   const per = [0, 1, 2, 3].map(() => ({ need: [], wet: 0, block: 0, n: 0 }));
   A.seeds(NSEED).forEach((sd) => {
     for (let d = 2; d <= 120; d++) {
       const s = Math.floor((d - 1) / 30) % 4; let mins = 0, sticks = 0, block = false, wet = false;
-      // 20:00 生火，之後每根柴照放進去當下的天候與風算；燒滿 8 小時要幾根
-      let t = (d - 1) * 1440 + 20 * 60; const end = t + 480;
+      // 20:00 生火，之後每根柴照放進去當下的天候與風算；燒到 05:00（9 小時）要幾根
+      let t = (d - 1) * 1440 + 20 * 60; const end = t + 540;
       const w0 = TM.weatherAt(sd, t), wd0 = TM.windAt(sd, t), e0 = TM.wxEventAt(sd, t);
       if (w0 === 'downpour' || wd0.level >= 3 || (e0 && e0.kind === 'typhoon' && e0.phase === 'strike')) block = true;
       if (D.WX.PRECIP.includes(TM.weatherAt(sd, t - 180))) wet = true; // 傍晚 17:00 撿的柴是濕的
@@ -118,7 +119,7 @@ console.log('## 2-1 每根柴燒多久、過一夜（8 小時）要幾根（含�
       const P = per[s]; P.n++; if (block) P.block++; else { P.need.push(sticks); if (wet) P.wet++; }
     }
   });
-  console.log('\n## 2-3 真實天候下一晚（20:00 起燒滿 8 小時）要幾根乾柴（' + NSEED + ' 種子 × 119 夜）\n');
+  console.log('\n## 2-3 真實天候下一晚（20:00 燒到 05:00，9 小時）要幾根乾柴（' + NSEED + ' 種子 × 119 夜）\n');
   console.log('| 季 | 平均 | 中位 | p90 | 最多 | 生不起火的夜（沒遮蔽） | 傍晚撿到的是濕柴的夜 |'); console.log('| --- | --- | --- | --- | --- | --- | --- |');
   ['春', '夏', '秋', '冬'].forEach((nm, s) => { const P = per[s]; console.log('| ' + nm + ' | ' + f1(A.mean(P.need)) + ' | ' + A.quant(P.need, 0.5) + ' | ' + A.quant(P.need, 0.9) + ' | ' + Math.max(...P.need) + ' | ' + A.pct(P.block, P.n) + '% | ' + A.pct(P.wet, P.n - P.block) + '% |'); });
 }
@@ -132,9 +133,9 @@ console.log('## 2-1 每根柴燒多久、過一夜（8 小時）要幾根（含�
   Object.entries(D.CAMP.GATHER.yield).forEach(([k, [a, b]]) => { const m = (a + b) / 2; console.log('| ' + k + ' | ' + a + '–' + b + '（平均 ' + m + '） | ' + m * 2 + ' 小時 | ' + m * 1.5 + ' | ' + m * 1 + ' | ' + m * 0.75 + ' | ' + m * 0.5 + ' | 雪天 ' + m * 0.5 + ' 小時 |'); });
 }
 
-// ---------- 2-5：冬季沒帶夠柴的一晚（C-2）：21:00 露宿 8 小時，火在半夜熄或沒火 ----------
+// ---------- 2-5：冬季沒帶夠柴的一晚（C-2）：21:00 露宿到 05:00（8 小時），火在半夜熄或沒火 ----------
 {
-  console.log('\n## 2-5 冬季一晚沒火或柴不夠（C-2）：21:00 起露宿 8 小時，previewSurvival 預測天亮時的寒意與生命\n');
+  console.log('\n## 2-5 冬季一晚沒火或柴不夠（C-2）：21:00 起露宿到 05:00（8 小時），previewSurvival 預測天亮時的寒意與生命\n');
   console.log('| 天況／風 | 入睡寒意 | 沒火：天亮寒意／生命 | 火燒 4 小時就熄：天亮寒意／生命 | 一晚就死？ | 天亮再走 2 小時回鎮：寒意／生命 |');
   console.log('| --- | --- | --- | --- | --- | --- |');
   [['clear', 1], ['snow', 1], ['snow', 2], ['blizzard', 2], ['blizzard', 3]].forEach(([wx, w]) => [0, 40, 70].forEach((c0) => {

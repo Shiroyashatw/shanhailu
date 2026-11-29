@@ -976,9 +976,9 @@
       const full = FI.full;
       h += gb('addWood', '', 'act-addwood', 'wood', '柴', '添柴', '柴 ×' + nWood, full ? '已蓄滿' : '每根 +' + FI.perWood + ' 時', ' hot' + (nWood && !full ? '' : ' off'), '不花時間；晴霧一根 2 小時、雨雪 1 小時，大風 ×0.75、狂風 ×0.5；濕柴只燒一半；最多蓄 ' + D.CAMP.CAP_H + ' 小時');
     }
-    const sl1 = SI.lit ? (SI.short ? '<em class="red">撐不到天亮</em>' : '8 小時') : '沒有火';
+    const sl1 = SI.lit ? (SI.short ? '<em class="red">撐不到天亮</em>' : tx(CX.sleepTo, { wake: G.fmtClock(SI.wake) })) : '沒有火';
     const sl2 = SI.harsh ? '<em class="red">回復大減</em>' : SI.lit ? (SI.short ? '<em class="red">差 ' + SI.short + ' 根柴</em>' : '夜警') : '回復減半';
-    h += gb('campSleep', '', 'act-sleep', 'ui_fire', '宿', '露宿', sl1, sl2, SI.short ? ' warn' : '', SI.short ? tx(CX.shortWood, { n: SI.short }) : SI.lit ? '睡 8 小時，疲累回復，有夜警' : '沒有火也能睡：疲累回復減半，寒意整晚照野外算');
+    h += gb('campSleep', '', 'act-sleep', 'ui_fire', '宿', '露宿', sl1, sl2, SI.short ? ' warn' : '', SI.short ? tx(CX.shortWood, { n: SI.short }) : tx(SI.lit ? CX.sleepTip : CX.sleepTipDark, { wake: G.fmtClock(SI.wake), h: Math.round(SI.hours * 10) / 10 }));
     h += '</div>';
     // 下方：有藥爐可用（行腳藥爐＋營火）＝藥爐面板；否則不列藥方，只寫「煉藥要藥爐」，烹食照舊（SPEC-CAMP 5.2）
     const ST = G.stoveInfo();

@@ -252,7 +252,7 @@ async function exploreUntil(page, pred, max) {
   const silverBeforeBag = s.silver;
   await click(page, 'btn-buy');
   s = await st(page);
-  check('買大包：行旅皮囊換上、行囊 10 格、舊包落入行囊', s.equip.bag.base === 'bag_travel' && s.pack.length === 10 && s.pack.some((x) => x && x.k === 'eq' && x.eq.base === 'bag_cloth') && s.silver === silverBeforeBag - 48, { silver: silverBeforeBag + '→' + s.silver });
+  check('買大包：行旅皮囊換上、行囊 14 格（FIX-SURV：起手小包 10、皮囊 14）、舊包落入行囊', s.equip.bag.base === 'bag_travel' && s.pack.length === 14 && s.pack.some((x) => x && x.k === 'eq' && x.eq.base === 'bag_cloth') && s.silver === silverBeforeBag - 48, { silver: silverBeforeBag + '→' + s.silver });
   check('在天星商號買賣會漲天星商會聲望', s.rep.star > 0, s.rep.star);
   const oldBag = s.pack.findIndex((x) => x && x.k === 'eq' && x.eq.base === 'bag_cloth');
   await page.click('[data-testid=pack-' + oldBag + ']', { button: 'right' });
@@ -373,7 +373,7 @@ async function exploreUntil(page, pred, max) {
   check('茶攤：粗茶 2 兩', s2.silver === s.silver - 2);
   await enter(page, 'yz_peddler');
   // DEV-CAMP（SPEC-CAMP 3、4.1）：行商另有柴、火折子兩樣常備貨（不進輪換），輪換貨仍是每天 5 樣
-  check('行商：每天 5 樣輪換貨＋常備的柴、火折子', await page.evaluate(() => { const r = window.SHL.shopRows(); return r.length === 7 && r.slice(-2).map((x) => x.it.k).join() === 'wood,tinder' && r.slice(0, 5).every((x) => x.it.k !== 'wood' && x.it.k !== 'tinder'); }));
+  check('行商：每天 5 樣輪換貨＋常備的柴、火折子、金創藥水（FIX-SURV）', await page.evaluate(() => { const r = window.SHL.shopRows(); return r.length === 8 && r.slice(-3).map((x) => x.it.k).join() === 'wood,tinder,pot_hp' && r.slice(0, 5).every((x) => !['wood', 'tinder', 'pot_hp'].includes(x.it.k)); }));
   await audit(page, '驛站・天星行商');
 
   // 野徑岔口：探查出隱藏地點

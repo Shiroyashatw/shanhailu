@@ -15,7 +15,7 @@ const ROOT = path.resolve(__dirname, '..');
 const SHOTS = process.env.SHOTS_DIR ? path.resolve(ROOT, process.env.SHOTS_DIR) : path.join(ROOT, 'docs/evidence/shots-devsick-1129');
 const WANT_SHOTS = process.argv.includes('--shots');
 const SEED = 20261129;
-const AC8_SEED = 3668341116; // tools/sim_sick.js ac8 裡活過 10 日的種子之一（第 4 個固定種子）
+const AC8_SEED = 1129; // tools/sim_sick.js ac8 裡活過 10 日的種子之一（第 0 個固定種子）。FIX-SURV：原本用 3668341116，露宿改成睡到天亮後亂數走向變了、第 7 日被紅霧妖打死；多種子活過 10 日的比例 7.5% → 34.5%（開生病），改用改版前後都活得過的 1129
 const AGENT10 = fs.readFileSync(path.join(ROOT, 'tools/sick_agent10.js'), 'utf8').replace(/if \(typeof module[^\n]*/, '');
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png' };
@@ -211,24 +211,28 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   check('[驗收 2] 熱症輕症：疲累累積 ×1.25、飽食消耗 ×1.25；重症會昏倒（時間多過 2 小時）', a2.reL.fat === 1.25 && a2.reL.food === 1.25 && a2.faint && a2.faint.extra === 120 && /昏倒/.test(a2.faint.log), { L: a2.reL, faint: a2.faint });
   check('[驗收 2] 病好了影響全部消失（修正器、生命上限、腳程、命中回到原值）', JSON.stringify(a2.after) === JSON.stringify(b), { b, after: a2.after });
 
-  // ================= 驗收 3：輕症自己好、會轉重；重症不自己好 =================
+  // ================= 驗收 3：輕症自己好、會轉重；重症不會一次好（FIX-SURV：睡過一晚會減輕成輕症） =================
   const a3 = await ev(page, `const out = {};
     // 輕症：每晚在客棧睡，最多 12 晚內好（每早 40%＋吃飽 10%）
     clean(); at('huiyao', 50, 20); S.silver = 999; sick('fuji'); let n = 0; for (; n < 12 && S.sick.cur.fuji; n++) { S.food = 80; G.setTab('hy_inn'); G.service('rest'); G.setTab(null); S.t = Math.floor(S.t / 1440) * 1440 + 20 * 60; }
     out.inn = { nights: n, healed: !S.sick.cur.fuji, log: S.log.filter((l) => /自己好了/.test(l.text)).length, imm: S.sick.imm.fuji, day: day() };
     // 輕症：露宿也可能好（每早 15%）；只數到第一次
-    // 轉重：得病 3 日還沒好，每天早上 30% 轉重（不睡覺的人沒有自己好的機會）
+    // 轉重：得病 3 日還沒好，每天早上 20% 轉重（FIX-SURV：原 30%；不睡覺的人沒有自己好的機會）
     clean(); at('chakou', 31, 10); sick('fenghan', 'light', 31); let k = 0; for (; k < 20 && S.sick.cur.fenghan.sev === 'light'; k++) { S.food = 80; S.fat = 10; S.cold = 0; G._debug.passTime(24, { fat: 0 }); }
     out.worse = { days: k, sev: S.sick.cur.fenghan.sev, onset: 31, now: day() };
-    // 重症不自己好：在客棧睡 10 晚還是重症
-    clean(); at('huiyao', 90, 20); sick('re', 'severe'); for (let i = 0; i < 10; i++) { S.food = 80; G.setTab('hy_inn'); G.service('rest'); G.setTab(null); S.t = Math.floor(S.t / 1440) * 1440 + 20 * 60; }
-    out.severe = S.sick.cur.re ? S.sick.cur.re.sev : 'gone';
+    // FIX-SURV：重症不會一次好，但睡過一晚會減輕成輕症（客棧 35%＋吃飽 10%），減輕那天重新起算轉重；不睡覺就不會減輕
+    clean(); at('huiyao', 90, 20); sick('re', 'severe'); let m = 0; for (; m < 12 && S.sick.cur.re && S.sick.cur.re.sev === 'severe'; m++) { S.food = 80; G.setTab('hy_inn'); G.service('rest'); G.setTab(null); S.t = Math.floor(S.t / 1440) * 1440 + 20 * 60; }
+    out.ease = { nights: m, sev: S.sick.cur.re ? S.sick.cur.re.sev : 'gone', day: S.sick.cur.re && S.sick.cur.re.day, today: day(), log: S.log.filter((l) => /熱症減輕成輕症/.test(l.text)).length };
+    clean(); at('huiyao', 60, 9); sick('re', 'severe'); for (let i = 0; i < 18; i++) { S.food = 80; S.fat = 10; S.hp = G.maxHp(); G._debug.passTime(8, { fat: 0 }); }
+    out.noSleep = S.sick.cur.re ? S.sick.cur.re.sev : 'gone'; out.alive = !S.dead;
+    out.CO = SD.COURSE;
     // 病好之後 3 日內不會再得同一種（擲骰之前就擋掉）
     clean(); at('chakou', 120, 10); sick('fuji'); SK.cure('fuji', 'self'); const d0 = day(); out.imm = S.sick.imm.fuji; out.block = SK.trigger('fuji', 'test', 0.95); out.blockCur = !!S.sick.cur.fuji;
     return out;`);
   check('[驗收 3] 輕症在客棧睡會自己好（' + a3.inn.nights + ' 晚內；日誌「自己好了」）；好了之後 3 日免疫', a3.inn.healed && a3.inn.log >= 1 && a3.inn.imm === a3.inn.day + 3, a3.inn);
   check('[驗收 3] 輕症拖過 3 日會轉重（不睡覺、第 ' + a3.worse.days + ' 日轉重）', a3.worse.sev === 'severe' && a3.worse.days >= 3, a3.worse);
-  check('[驗收 3] 重症不會自己好：客棧睡 10 晚仍是重症', a3.severe === 'severe', a3);
+  check('[FIX-SURV] 重症睡過一晚會減輕成輕症（客棧每早 35%＋吃飽 10%；' + a3.ease.nights + ' 晚）、不會一次好，日誌「熱症減輕成輕症」，減輕那天重新起算轉重', a3.ease.sev === 'light' && a3.ease.nights >= 1 && a3.ease.log === 1 && a3.ease.day === a3.ease.today, a3.ease);
+  check('[FIX-SURV] 不睡覺的重症不會減輕（6 日仍是重症）；轉重 20%、減輕 客棧 35%／露宿 20%', a3.noSleep === 'severe' && a3.alive && a3.CO.worsen === 0.2 && a3.CO.easeBed === 0.35 && a3.CO.easeCamp === 0.2, { noSleep: a3.noSleep, CO: a3.CO });
   check('[驗收 3] 病好之後 3 日內不會再得同一種（機率 95% 也擋掉）', a3.imm === 123 && a3.block === false && !a3.blockCur, a3);
 
   // ================= 驗收 4：對症的藥看主性與強度；不對症沒效；看診當場好 =================

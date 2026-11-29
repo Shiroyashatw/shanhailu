@@ -520,6 +520,7 @@ window.SHL = (function () {
     if (!hasNameStruct(S.name)) { S.name = fallbackName(); save(); }
     // DEV-CAMP：缺欄位以預設補（不升 SCHEMA）；舊檔裡燒著的營火 S.fire／fireUntil 原樣保留，照剩餘時間繼續燒（AC 13）
     campFields(S);
+    while (S.pack.length < bagCap()) S.pack.push(null); // FIX-SURV：行囊格數加大（粗布小包 6 → 10、行旅皮囊 10 → 14），舊檔讀進來只補空格、不丟東西
     wxFields(S); // DEV-WX：缺欄位以預設補（不升 SCHEMA）
     if (DYN) DYN.fields(S); // DEV-DYN：缺 S.dyn 的舊檔補空物件、不回補過去（SPEC-DYN 12.2）
     return true;
@@ -2625,14 +2626,20 @@ window.SHL = (function () {
     log('添了 ' + (used + usedWet) + ' 根柴' + (usedWet ? '（濕柴 ' + usedWet + '）' : '') + '，營火還能燒 ' + fireInfo().hours + ' 小時' + (S.fireUntil >= cap ? '（已蓄滿）' : '') + '。');
     commit();
   }
-  // 露宿前的檢查（4.3）：有火時看柴夠不夠燒 8 小時，不夠算出還差幾根（以當下天候計）；沒火疲累回復減半
+  // 露宿前的檢查（4.3）：有火時看柴夠不夠燒到起床（FIX-SURV 起睡到天亮），不夠算出還差幾根（以當下天候計）；沒火疲累回復減半
+  // FIX-SURV：露宿要睡幾小時（睡到天亮；見 D.CAMP.WAKE）。純函式
+  function campHours(now) {
+    const C = D.CAMP; let w = Math.floor(now / 1440) * 1440 + C.WAKE; if (w < now) w += 1440;
+    const h = (w - now) / 60;
+    return h > C.SLEEP_MAX ? C.SLEEP_H : Math.max(C.SLEEP_MIN, h);
+  }
   function sleepInfo() {
-    const C = D.CAMP, need = C.SLEEP_H * 60, lit = !!S.fire, left = fireLeftMin();
+    const C = D.CAMP, hours = campHours(S.t), need = hours * 60, lit = !!S.fire, left = fireLeftMin();
     const short = lit && left < need ? Math.ceil((need - left) / (burnHours() * 60)) : 0;
     // DEV-WX：大雨、大雪、狂風且沒有遮蔽（含身上的油布棚）回復 ×0.5；有鋪蓋回復 ×1.25（SPEC-WX 第 5、6 節）
     const harsh = harshWx(S.t) && !(sheltered() || hasTarp()), bedroll = countItem('bedroll') > 0;
     const rec = 50 * (S.skills.includes('xi') ? 1.25 : 1) * (perk('ying', 50) ? 1.25 : 1) * (lit ? 1 : C.NOFIRE_REC) * (harsh ? D.WX.CAMP.HARSH_REC : 1) * (bedroll ? D.WX.CAMP.BEDROLL_REC : 1) * (1 + fAt('f_fresh', S.t) / 100); // DEV-CRAFT2 鮮：下一次睡眠的疲累回復加成
-    return { lit, short, rec, hours: C.SLEEP_H, opts: { food: 16, fat: -rec }, harsh, bedroll, pitch: tarpNeeded(S.t), riskMul: wxCampRiskMul(S.t, true) };
+    return { lit, short, rec, hours, wake: S.t + Math.round(need), opts: { food: 2 * hours, fat: -rec }, harsh, bedroll, pitch: tarpNeeded(S.t), riskMul: wxCampRiskMul(S.t, true) };
   }
   // 露宿：柴不夠或預測會死（SPEC-TIME B15）時，第一次按只提示，同一時刻再按一次才睡（可以照睡）
   let campAck = null;
@@ -2657,7 +2664,7 @@ window.SHL = (function () {
     S.medfx = (S.medfx || []).filter((x) => x.k !== 'f_fresh'); // 鮮用掉了
     if (S.dead) return commit();
     gainProf('ying', 8);
-    log('露宿 8 小時' + (si.lit ? '' : '（沒有火，睡得不安穩）') + '，疲累 −' + Math.round(si.rec) + '。');
+    log('露宿 ' + Math.round(si.hours * 10) / 10 + ' 小時，睡到 ' + fmtClock(S.t) + (si.lit ? '' : '（沒有火，睡得不安穩）') + '，疲累 −' + Math.round(si.rec) + '。');
     if (rnd() < risk) {
       log('夜警！' + (S.fire ? '營火外' : '黑暗裡') + '有東西逼近。', 'bad');
       startCombat([localBeast(S.loc)], { type: 'wild', node: S.loc });
