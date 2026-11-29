@@ -15,7 +15,7 @@
 | 系統 | 內容 |
 | --- | --- |
 | 世界 | 西山東麓・灰窯原：15 個地點（2 個要探查才會出現），加上地點模板開的 29 個小地點與 21 個鎮內點（地圖拉到最近才出現）。世界地圖三層：大陸 Z0 › 區域 Z1（9 頁）› 地方 Z2（27 頁），358 個點位都看得到，其他區只能看、不能去 |
-| 城鎮 | 平面圖上直接點建築。6 個聚落、20 棟建築、26 個 NPC（老闆與路人） |
+| 城鎮 | 平面圖上直接點建築。6 個聚落、20 棟建築、26 個 NPC（老闆與路人）；名牌是「職位名　全名」，人會老、會死、會遷走，職位有人補（記事的「世間誌」） |
 | 探查 | 每個地點都能探查：見聞、藏物、新採集點、新地點、遭遇，共 41 樣 |
 | 見聞錄 | 25 條世界觀碎片，只能用撿的 |
 | 身分 | 三階（外圍、正式、核心）、正式身分槽 1 個＋行會可兼任；窯幫（老礦工入會、礦料差事、探脈找新礦脈）；懸壺社（供料與訂製差事、升階教圖譜、價錢與服務好處、行醫：看症狀下藥） |
@@ -55,6 +55,7 @@
 - `js/dyn_data.js`、`js/dyn_slots.js`（產生檔，`node tools/build_dyn_slots.js`）、`js/dyn.js`、`js/dyn_events.js`、`js/dyn_town.js`、`js/ui_dyn.js`、`css/dyn.css`：動態地點與動態事件（SPEC-DYN；灰窯原 38 格空位、流寇營／獸巢／遊方市集／遺跡／廢墟／野壇、剿匪單、路上、曆法、城內、天象、勢力事件；地圖點來源 `SHL_DYN.mapPoints()`）
 - `js/ui_world.js`：世界地圖三層的介面（麵包屑、往下鑽、資訊卡）與勢力總覽
 - `js/sites_data.js`、`js/sites.js`、`js/scenes_site.js`：地點模板（SPEC-NODE；DEV-NODE）。`D.SITES[點位編號]` 一筆開一個地點（灰窯原第一批 29 個）、`D.SITE_ALIAS` 21 個鎮內點別名；載入時產生 NODES／WILDS／BUILDINGS／EDGES（插進邊中間的拆段、時數守恆）、把新地點補進各系統的分區預設，並做過路費與看碑、看石等小動作；場景由 5 張分區底圖＋14 組擺件組成 `.sc-site_<id>`
+- `js/npc_data.js`、`js/npc_names.js`（產生檔，`node tools/build_npc_names.js` 從 `docs/loc/loc-npc-naming-v0.2-*.csv` 轉出）、`js/npc.js`：NPC 職位與人事（SPEC-NPC；DEV-NPC）。`D.SEATS` 33 個職位（26 個既有 NPC 用 `npc` 欄指回 np_* 編號＋義莊守墓人＋6 個隱藏副手位）、`S.world.people` 人（名字、臉、特徵、年齡、氣味、綽號，世界擲骰按種子重現）、各鎮人口上限與 latent、換人與補位（死亡、遷徙、被殺、升遷、被取代；代理、出缺打烊）、玩家所在鎮每日結／其他鎮每 30 日結、世間誌與封存、`npc.death` 與 NPC 墳接口；存檔拆 `shanhailu.save.people`／`.chron` 兩鍵
 - `tests/e2e.js`：Playwright 自動化互動驗證
 
 ## 繪圖
@@ -90,6 +91,8 @@ node tests/e2e-devmil.js --shots    # DEV-MIL 從軍（SPEC-MIL 第 8 節 10 條
 node tools/sim_mil.js 400           # SPEC-MIL 第 10 節 L-1～L-5（軍餉對委託、當值時間、守線勝率、查貨定額、逃兵）
 node tests/e2e-devnode.js --shots   # DEV-NODE 地點模板＋灰窯原第一批（SPEC-NODE 第 6 節 8 條；截圖到 docs/evidence/shots-devnode-1129/）
 node tools/audit_node.js            # SPEC-NODE 第 8 節第 2–4 項：採集收入、過路費、末端點時數（第 1 項用 AUDIT_NOSITES=1 node tools/audit_surv.js 當對照組）
+node tests/e2e-devnpc.js --shots   # DEV-NPC 職位與人事（SPEC-NPC 第 10 節；截圖到 docs/evidence/shots-devnpc-1129/）
+node tools/sim_npc.js 200 1200      # SPEC-NPC 9.4 第二輪對照：換人率、人口、年齡、每日死亡與進墳場、撞名、氣味、綽號、存檔大小、日結耗時
 ```
 需要 Node 與 `playwright`（Chromium）。
 

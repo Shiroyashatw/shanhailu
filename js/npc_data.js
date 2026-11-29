@@ -1,0 +1,122 @@
+/* 《山海錄》NPC 人事的資料（DEV-NPC；依據 docs/specs/SPEC-NPC.md v0.1 第 2、4、5、7 節；第 12 節 Q-N1～Q-N5 照★甲）
+ * D.SEATS[職位 id]：職位表（靜態）。既有 NPC 不改 js/data.js 的 NPCS 表，改由每個職位的 npc 欄指回既有 np_* 編號；
+ *   D.SEAT_OF[np_*] = 職位 id 是反查表（SPEC-NPC 2.1「現有 np_* id 保留為別名」）。沒綁職位的 NPC（地點模板、別包新增的）照舊顯示。
+ * D.NPC：人口上限、換人率、空缺日數、氣味分布、年齡分布、綽號比例等常數；D.NPC_STR：世間誌與畫面字串。
+ * 名庫是產生檔 js/npc_names.js（node tools/build_npc_names.js）。須在 js/data.js 之後、js/npc.js 之前載入。 */
+'use strict';
+
+(function () {
+  const D = window.SHL_DATA;
+  if (!D) return;
+
+  // 職位：title 職位名、short 短稱、sur 可接姓（takesSurname）、smell 預設氣味、town 人口所屬鎮、bld 建築、faction、tier、succ 繼任、
+  // deputy 副手職位、anon 匿名、fixed 劇情固定、hidden 隱藏副手位（只在代理期出現於日誌）、pres0 開局那一位的外貌傾向（對上既有頭像）、
+  // ref 身分屬難民／乞兒（阿＋名末字可用）。funcs、lore、script、cand、ageBand 由 npc.js 依建築與 tier 補齊。
+  const S = (npc, title, short, sur, smell, town, bld, faction, tier, succ, more) => Object.assign({ npc, title, short, takesSurname: sur, smell, town, bld, faction, tier, succession: succ, deputy: null, anon: false, fixed: false }, more || {});
+  D.SEATS = {
+    seat_hy_star: S('np_qian', '天星分號掌櫃', '掌櫃', true, 'trader', 'huiyao', 'hy_market', 'star', 'field', 'appoint', { deputy: 'seat_hy_star_dep' }),
+    seat_dy_star: S('np_jia', '天星關市大掌櫃', '掌櫃', true, 'trader', 'duyin', 'dy_market', 'star', 'field', 'appoint', { deputy: 'seat_dy_star_dep' }),
+    seat_yz_peddler: S('np_ma', '天星行商', '行商', false, 'trader', 'yizhan', 'yz_peddler', 'star', 'field', 'appoint'),
+    seat_hy_inn: S('np_liu', '老窯客棧老闆', '老闆', true, 'trader', 'huiyao', 'hy_inn', null, 'field', 'hereditary', { deputy: 'seat_hy_inn_dep', pres0: 'f' }),
+    seat_dy_inn: S('np_ge', '關下酒肆酒保', '酒保', true, 'trader', 'duyin', 'dy_inn', null, 'field', 'internal'),
+    seat_yz_tea: S('np_zhang', '驛站茶攤主', '茶攤主', true, 'trader', 'yizhan', 'yz_tea', null, 'field', 'hereditary'),
+    seat_hy_apoth: S('np_baizhu', '回春藥鋪藥師', '藥師', true, 'herb', 'huiyao', 'hy_apoth', null, 'field', 'master', { deputy: 'seat_hy_apoth_dep' }),
+    seat_dy_apoth: S('np_kushen', '渡陰關藥攤郎中', '郎中', true, 'herb', 'duyin', 'dy_apoth', null, 'field', 'master'),
+    seat_hy_smith: S('np_shigan', '石記鐵鋪鐵匠', '師傅', true, 'miner', 'huiyao', 'hy_smith', null, 'field', 'hereditary', { deputy: 'seat_hy_smith_dep' }),
+    seat_dy_smith: S('np_yan', '渡陰關軍械匠', '師傅', true, 'soldier', 'duyin', 'dy_smith', null, 'field', 'appoint', { pres0: 'f' }),
+    seat_hy_lizheng: S('np_zhou', '里正', '里正', true, 'soldier', 'huiyao', 'hy_board', 'dawn', 'field', 'appoint', { deputy: 'seat_hy_clerk' }),
+    seat_hy_shrine: S('np_yabo', '窯神廟祝', '廟祝', true, 'drifter', 'huiyao', 'hy_shrine', null, 'field', 'master'),
+    seat_dy_recruit: S('np_han', '破曉募兵處百夫長', '百夫長', true, 'soldier', 'duyin', 'dy_board', 'dawn', 'field', 'appoint'),
+    seat_dy_gate: S('np_ding', '渡陰守關老卒', '老卒', true, 'soldier', 'duyin', 'dy_tower', null, 'field', 'internal'),
+    seat_px_drill: S('np_huo', '破曉營教頭', '教頭', true, 'soldier', 'poxiao', 'px_drill', 'dawn', 'field', 'appoint'),
+    seat_px_quarter: S('np_suanpan', '破曉軍需官', '軍需官', true, 'soldier', 'poxiao', 'px_quarter', 'dawn', 'field', 'appoint'),
+    seat_px_medic: S('np_wen', '破曉醫官', '醫官', true, 'soldier', 'poxiao', 'px_medic', 'dawn', 'field', 'appoint', { pres0: 'f' }),
+    seat_px_runner: S('np_xiaoman', '傳令兵', '傳令兵', true, 'soldier', 'poxiao', 'px_board', 'dawn', 'field', 'appoint'),
+    // Q-N5 甲：鴉首算灰窯鎮的人口（建築仍在鴉巢）
+    seat_crow_head: S('np_chiya', '鴉首', '鴉首', false, 'drifter', 'huiyao', 'yc_nest', 'crow', 'mid', 'appoint'),
+    // 街頭：按所在地；不算「有職位者」（綽號 0%），空缺日數沿用 field（Q-N5 甲）。succession「—」的照居民池補
+    seat_hy_story: S('np_story', '灰窯說書人', '說書人', false, 'trader', 'huiyao', null, null, 'street', 'internal'),
+    seat_hy_beggar: S('np_aman', '賣傳聞的乞兒', '乞兒', false, 'drifter', 'huiyao', null, null, 'street', 'internal', { ref: true }),
+    seat_hy_miner: S('np_miner', '老礦工', '老礦工', false, 'miner', 'huiyao', null, null, 'street', 'pool', { anon: true }),
+    seat_dy_refugee: S('np_refugee', '尋人難民', '難民', false, 'drifter', 'duyin', null, null, 'street', 'pool', { anon: true, ref: true, pres0: 'f' }),
+    seat_px_wounded: S('np_wounded', '傷兵', '傷兵', false, 'soldier', 'poxiao', null, null, 'street', 'pool', { anon: true }),
+    seat_px_recruit: S('np_recruit', '新兵', '新兵', false, 'soldier', 'poxiao', null, null, 'street', 'pool', { anon: true }),
+    seat_sg_bone: S('np_bone', '撿骨師', '撿骨師', false, null, 'other', 'sg_tent', null, null, null, { fixed: true }),
+    // 新增：義莊守墓人（SPEC-GRAVE 7.2；墳場還沒有建築，只有人）
+    seat_hy_keeper: S('np_keeper', '義莊守墓人', '守墓人', true, 'drifter', 'huiyao', null, null, 'field', 'appoint'),
+    // 隱藏副手位（LOC v0.2 第 6.2 節定名）
+    seat_hy_star_dep: S(null, '分號夥計', '夥計', true, 'trader', 'huiyao', 'hy_market', 'star', 'field', 'appoint', { hidden: true }),
+    seat_dy_star_dep: S(null, '關市夥計', '夥計', true, 'trader', 'duyin', 'dy_market', 'star', 'field', 'appoint', { hidden: true }),
+    seat_hy_inn_dep: S(null, '客棧夥計', '夥計', true, 'trader', 'huiyao', 'hy_inn', null, 'field', 'internal', { hidden: true }),
+    seat_hy_apoth_dep: S(null, '藥鋪學徒', '學徒', true, 'herb', 'huiyao', 'hy_apoth', null, 'field', 'internal', { hidden: true }),
+    seat_hy_smith_dep: S(null, '鐵鋪學徒', '學徒', true, 'miner', 'huiyao', 'hy_smith', null, 'field', 'internal', { hidden: true }),
+    seat_hy_clerk: S(null, '鎮衙書吏', '書吏', true, 'soldier', 'huiyao', 'hy_board', 'dawn', 'field', 'appoint', { hidden: true }),
+  };
+  D.SEAT_OF = {};
+  const AGE = { field: [25, 60], mid: [30, 60], head: [35, 70] };
+  Object.keys(D.SEATS).forEach((id) => {
+    const s = D.SEATS[id]; s.id = id;
+    const B = s.bld && D.BUILDINGS[s.bld];
+    s.place = B ? B.place : s.town;
+    s.funcs = B ? [B.type].concat(B.identify ? ['identify'] : [], B.type === 'board' ? ['quest'] : []) : s.tier === 'street' ? ['street'] : [];
+    s.lore = s.npc && D.NPCS[s.npc] ? D.NPCS[s.npc].codex || [] : [];
+    s.script = null; s.cand = null;
+    s.ageBand = AGE[s.tier] || null;
+    if (s.npc) D.SEAT_OF[s.npc] = id;
+  });
+  // 守墓人：既有 NPC 表沒有，補一筆（不改 data.js）
+  if (!D.NPCS.np_keeper) D.NPCS.np_keeper = { name: '義莊守墓人', title: '' };
+
+  const yearH = (r) => 1 - Math.pow(1 - r, 1 / 120);
+  D.NPC = {
+    TOWNS: ['huiyao', 'duyin', 'poxiao', 'yizhan', 'other'],
+    CAP: { huiyao: 300, duyin: 250, poxiao: 150, yizhan: 60, other: 40 }, // 5.1，合計 800
+    POP_CAP: 8000,
+    GRAVE_TOWNS: ['huiyao', 'yizhan', 'poxiao', 'other'], // 窯外墳場只收這些鎮（渡陰關另有去處，第二批）
+    GRAVE_CAP: 40,
+    SMELLS: ['hunter', 'herb', 'miner', 'soldier', 'trader', 'drifter'],
+    // 4.3 鎮分布（獵戶／藥童／礦工／逃兵／行商／流民，%）
+    TOWN_SMELL: { huiyao: [5, 10, 35, 10, 15, 25], duyin: [5, 10, 5, 30, 30, 20], poxiao: [10, 5, 5, 60, 0, 20], yizhan: [10, 5, 5, 20, 40, 20], other: [15, 10, 15, 20, 10, 30] },
+    FACTION_SMELL: { yaobang: 'miner', kiln: 'miner', dawn: 'soldier', baihu: 'soldier', wuqi: 'soldier', star: 'trader', chenghuang: 'trader', bainai: 'drifter', refugee: 'drifter', hunt: 'hunter', xuanhu: 'herb' },
+    PRIMARY: 0.8,
+    // 5.2 年率 → 每日機率
+    RATE: { field: yearH(0.18), mid: yearH(0.09), head: yearH(0.04), street: yearH(0.10) },
+    CAUSE: { death: 0.40, migrate: 0.35, replace: 0.10, promote: 0.15 },
+    AGE_MULT: (age) => (age < 40 ? 0.5 : age < 60 ? 1 : 2),
+    TIDE_DEATH: 1.5, DEBT_MIGRATE: 1.3,
+    REPLACE_TO: [['wanted', 0.4], ['jail', 0.4], ['merged', 0.2]],
+    // 5.3 空缺日數 [lo, hi]
+    VAC: { death: { field: [3, 10], mid: [5, 15], head: [10, 30] }, migrate: { field: [1, 5], mid: [3, 10], head: [5, 15] } },
+    FRESH_DAYS: 3, // 新任前 3 日聲望折扣不生效
+    NAME_REUSE: 240, NICK_REUSE: 240, ARCHIVE_UNSEEN: 240, CHRON_KEEP: 480,
+    // 5.4 居民
+    RES_DEATH: (age) => (age < 50 ? 0.01 : age < 60 ? 0.04 : age <= 70 ? 0.10 : 0.25),
+    RES_MIGRATE: 0.05,
+    AGE_START: [[16, 25, 0.20], [26, 49, 0.55], [50, 59, 0.15], [60, 70, 0.10]],
+    AGE_IN: [[16, 25, 0.40], [26, 49, 0.50], [50, 59, 0.08], [60, 70, 0.02]],
+    IN_RATE: 0.05, // 外來 Poisson(0.05 × 上限 / 120) 每日
+    // 4.4 特徵與綽號
+    TRAIT3: 0.4, NICK_P: { seat: 0.6, res: 0.3, street: 0 },
+    NICK_FORM: [['bare', 0.4], ['word+sur', 0.4], ['sur+rank', 0.2]],
+    RANKS: ['老大', '老二', '老三', '老四', '老五', '老六', '老七', '老八', '老九', '老十', '老么'],
+    RANK_W: [25, 22, 18, 12, 8, 2, 2, 2, 2, 2, 5],
+    KIN_ALIVE: 0.6,
+    STATUS: ['on', 'acting', 'res', 'comp', 'jail', 'wanted', 'missing', 'dead', 'merged', 'gone'],
+    EVS: ['appoint', 'acting', 'death', 'killed', 'migrate', 'promote', 'replace', 'merge', 'archive', 'born'],
+  };
+
+  D.NPC_STR = {
+    tab: '世間誌',
+    empty: '還沒有記下任何人事。',
+    seatsHead: '灰窯原的職位',
+    chronHead: '近事',
+    vacant: '出缺',
+    acting: '代理',
+    nick: '人稱{nick}',
+    ev: { appoint: '接任{seat}', acting: '代理{seat}', death: '過世', killed: '被殺', migrate: '遷走', promote: '升遷離任', replace: '被撤換', merge: '終融', archive: '久未見', born: '' },
+    cause: { old: '病故', tide: '死於獸潮', player: '死在你手上', world: '死於非命', wanted: '遭通緝', jail: '入獄', merged: '終融', taken_by_corpse_sect: '被屍傀門拾走' },
+    noSign: '{who}正在代理，不簽新委託。',
+    saveWarn: '存檔失敗：瀏覽器的儲存空間不足，這次的進度沒有存下來。',
+    quarter: '第 {y} 年{s}：{seat} 換了 {n} 任',
+  };
+})();

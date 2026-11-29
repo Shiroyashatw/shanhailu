@@ -26,6 +26,8 @@ window.SHL = (function () {
   function boundIt(it) { return !!(it && (it.k === 'eq' ? it.eq && it.eq.bound : D.ITEMS[it.k] && D.ITEMS[it.k].bound)); }
   // DEV-NODE（SPEC-NODE）：地點模板 js/sites.js 在 game.js 之前載入；過路費、別名、拆邊後的路線權重都經過它
   const SITES = window.SHL_SITES || null;
+  // DEV-NPC（SPEC-NPC）：職位與人事在 js/npc.js，載入時呼叫 _attachNpc 掛進來；沒載入時一切照舊
+  let NPC = null;
 
   // ================= 亂數（可指定種子，方便自動化驗證） =================
   function rnd() {
@@ -390,6 +392,7 @@ window.SHL = (function () {
     wxFields(S); // DEV-WX：油布棚、紅霧與烤柴累積、看天色、已清的斷路（缺欄位讀檔時以預設補）
     if (DYN) DYN.fields(S); // DEV-DYN：S.dyn（缺欄位讀檔時以預設補，不升 SCHEMA）
     initTownWorld(S);
+    if (NPC) NPC.fields(S); // DEV-NPC：職位現任、各鎮人口（S.world.np／people／chron）
     // 獸潮首次日程改用世界擲骰（SPEC-01 E4；對齊 sim/lib/world.js 的 'tide-first'）
     S.world.next = wri('tide-first', 0, 0, D.TIDE.first[0], D.TIDE.first[1]);
     S.equip.bag = newEq('bag_cloth').eq;
@@ -496,12 +499,13 @@ window.SHL = (function () {
     if (!S) return;
     // 純永久死亡：死後不再寫回存檔
     if (S.dead && S.meta.saveMode === 'permadeath') { wipeSave(); return; }
+    const back = NPC ? NPC.split(S) : null; // DEV-NPC：人與世間誌拆鍵另存（有變動才寫）
     try {
       const wrap = { schema: SCHEMA, saveMode: S.meta.saveMode, state: S, checkpoint: null };
       const prev = readRaw();
       if (prev && prev.checkpoint) wrap.checkpoint = prev.checkpoint;
       localStorage.setItem(SAVE_KEY, JSON.stringify(wrap));
-    } catch (e) { /* 無痕或停用儲存時忽略 */ }
+    } catch (e) { if (NPC && typeof localStorage !== 'undefined' && e && /quota/i.test(e.name + e.message)) log(D.NPC_STR.saveWarn, 'bad'); /* 無痕或停用儲存時忽略；存不下要警告（SPEC-NPC 5.7） */ } finally { if (back) back(); }
   }
   function readRaw() {
     try { const raw = localStorage.getItem(SAVE_KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
@@ -515,7 +519,7 @@ window.SHL = (function () {
       localStorage.setItem(SAVE_KEY, JSON.stringify(wrap));
     } catch (e) { /* ignore */ }
   }
-  function wipeSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ } }
+  function wipeSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ } if (NPC) NPC.wipe(); }
   function load() {
     const w = readRaw();
     if (!w || w.schema !== SCHEMA || !w.state || w.state.dead) return false;
@@ -529,6 +533,7 @@ window.SHL = (function () {
     while (S.pack.length < bagCap()) S.pack.push(null); // FIX-SURV：行囊格數加大（粗布小包 6 → 10、行旅皮囊 10 → 14），舊檔讀進來只補空格、不丟東西
     wxFields(S); // DEV-WX：缺欄位以預設補（不升 SCHEMA）
     if (DYN) DYN.fields(S); // DEV-DYN：缺 S.dyn 的舊檔補空物件、不回補過去（SPEC-DYN 12.2）
+    if (NPC) NPC.load(S); // DEV-NPC：讀回拆出去的人與世間誌（對不上就重建，不做舊檔相容）
     return true;
   }
 
@@ -1341,7 +1346,7 @@ window.SHL = (function () {
     const N = D.NODES[id];
     S.event = null; S.loot = null; S.combat = null; S.say = null; S.street = null;
     if (!S.visited[id]) { S.visited[id] = true; const v = LORE().VISIT[id]; if (v) log(v); }
-    if (N.kind === 'town') { S.scene = 'town'; S.townTab = null; S.trade = null; checkpointSnapshot(); }
+    if (N.kind === 'town') { S.scene = 'town'; S.townTab = null; S.trade = null; if (NPC) NPC.enter(id); checkpointSnapshot(); } // DEV-NPC：進鎮補算人事、放路人
     else if (N.kind === 'wild' || N.kind === 'site') { S.scene = 'wild'; nodeState(id); } // DEV-NODE：新地點照野外畫面
     if (S.destBld) { const b = S.destBld; S.destBld = null; if (N.kind === 'town' && D.BUILDINGS[b] && D.BUILDINGS[b].place === id) setTab(b); }
     else if (N.kind === 'dungeon') {
@@ -1405,7 +1410,7 @@ window.SHL = (function () {
   function buyPrice(row) {
     const B = bld();
     let p = row.price / priceBonus();
-    if (B && B.faction === 'star' && perkOk('star', 10)) p *= 0.95;
+    if (B && B.faction === 'star' && perkOk('star', 10) && !(NPC && NPC.fresh(B.npc))) p *= 0.95; // DEV-NPC：新任前 3 日聲望折扣不生效
     if (LAW && B) p *= LAW.priceMult(B); // SPEC-02 3.6、5.3：善惡段與通緝加價（加法疊加，上限 ×1.5）
     if (ROUTE && B) p *= ROUTE.buyMult(row, B); // DEV-ROUTE：行會的買價折扣
     if (DYN && B) p *= DYN.priceMult(S.townTab, row.it.k); // DEV-DYN：事件的漲價（缺藥、囤糧、春耕缺人…）
@@ -1633,6 +1638,7 @@ window.SHL = (function () {
   function streetTalk(npc) {
     const N = D.NPCS[npc]; const P = place(); if (!N || !P || !P.street.includes(npc) || S.townTab) return;
     S.street = npc; S.say = { npc, text: npcLine(npc, 'greet') };
+    if (NPC) NPC.meet(npc); // DEV-NPC：見面次數
     omenSay(npc); // DEV-WX：老礦工
     emit();
   }
@@ -1720,6 +1726,8 @@ window.SHL = (function () {
     if (q.giver ? S.street !== q.giver : !inBld('board')) return;
     if (!q.giver && shopShut()) return; // 委託板（board）08:00–17:00
     if (q.status === 'open' || q.status === 'hidden') {
+      const who = q.giver || (bld() && bld().npc); // DEV-NPC（SPEC-NPC 5.3）：代理期不簽新委託
+      if (NPC && who && !NPC.canSign(who)) { log(D.NPC_STR.noSign.replace('{who}', D.NPCS[who].name), 'bad'); return emit(); }
       if (q.kind === 'deliver') {
         if (S.silver < q.deposit) { log('押金不足（' + q.deposit + ' 兩）。', 'bad'); return emit(); }
         if (!canAdd({ k: 'parcel', n: 1 })) { log('行囊沒有空格放包裹。', 'bad'); return emit(); }
@@ -3616,6 +3624,7 @@ window.SHL = (function () {
     _attachRoute: (R) => { ROUTE = R; }, // DEV-ROUTE：js/route.js
     _attachSick: (X) => { SICK = X; }, // DEV-SICK：js/sick.js
     _attachDyn: (X) => { DYN = X; }, // DEV-DYN：js/dyn.js
+    _attachNpc: (X) => { NPC = X; }, // DEV-NPC：js/npc.js
     _k: { get S() { return S; }, log, rnd, ri, pick, clamp, r2, wrnd, passTime, emit, commit, save, startCombat, die, checkDeath, addItem, removeItem, countItem, padPack, newEq, eqBase,
       maxHp, attrVal, profLv, gainProf, repOf, repOk, addRep, townOf, enterNode, retreatChance, fullName, fmtTime, fmtClock, dayOf, phaseOf, bld, inBld, place, known, HOOKS,
       canAdd, nodeState, gatherFat, perk, // DEV-ROUTE 用
