@@ -6,6 +6,7 @@
  *   買 1 件立刻賣回；把整列買光（架上不再有這件貨）再賣回 1 件。
  * 情境：議價加成 1.00／1.15／1.40（用口才撥到該加成）；懸壺社核心（藥鋪買 ×0.8、藥材成藥收 ×1.2，用 route 修正器注入）＋1.15；
  *   最寬（所有店買 ×0.8、收 ×1.2）＋1.40。每列一局新開（不讓熟練成長影響下一列）。
+ *   DEV-FAME-b：AUDIT_FAME=1 時多載人事與名聲，兵甲也掃（只掃「買 1 件」；買下時寫上作者，賣回吃作者身價）。
  */
 'use strict';
 const A = require('./audit_lib');
@@ -48,17 +49,17 @@ SCEN.forEach((sc) => {
     for (let i = 0; i < n0; i++) {
       ['one', 'all'].forEach((mode) => {
         const g = game(sc); if (!enter(g.G, g.S, g.D, bid)) return;
-        const row = g.G.shopRows()[i]; if (!row || row.it.k === 'eq' || g.G.rowLocked(row)) return;
+        const row = g.G.shopRows()[i]; if (!row || (row.it.k === 'eq' && !(process.env.AUDIT_FAME && mode === 'one')) || g.G.rowLocked(row)) return; // DEV-FAME-b：AUDIT_FAME=1 時兵甲也掃（買下寫上作者、身價 ×1.05 起）
         g.S.pack = new Array(g.G.bagCap()).fill(null);
         const k = row.it.k, stock = row.stock, qty = mode === 'all' ? stock : 1;
         g.G.selectShop(i); g.G.setQty(qty - 1);
         const s0 = g.S.silver; g.G.buy(); const paid = s0 - g.S.silver; if (!paid) return;
         const bought = mode === 'all' ? stock : 1, unit = paid / bought;
         const slot = g.S.pack.findIndex((x) => x && x.k === k); if (slot < 0) return;
-        const shown = g.G.sellPrice(g.S.pack[slot]);
+        const shown = g.G.sellPrice(g.S.pack[slot]), nm = k === 'eq' ? g.S.pack[slot].eq.name : D.ITEMS[k].name;
         const s1 = g.S.silver; g.G.sell(slot, 1); const got = g.S.silver - s1;
         const left = g.G.shopRows().some((r) => r.it.k === k);
-        rows.push({ sc: sc.name, bid, shop: D.BUILDINGS[bid].name, item: D.ITEMS[k].name, mode, unit, got, shown, left, profit: got - unit });
+        rows.push({ sc: sc.name, bid, shop: D.BUILDINGS[bid].name, item: nm, mode, unit, got, shown, left, profit: got - unit });
       });
     }
   });

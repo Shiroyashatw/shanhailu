@@ -20,6 +20,12 @@ const BLACK = process.env.AUDIT_NOBLACK || process.env.AUDIT_NOSITES ? [] : ['bl
 const FILES = process.env.AUDIT_FULL
   ? ['data.js', 'regions.js', 'law_data.js', 'route_data.js', 'dyn_data.js', 'evt_data.js', 'world_data.js', 'dyn_slots.js', 'world.js', 'lore.js', 'time.js', 'craft_data.js', 'craft_cook.js', 'craft_forge.js', 'craft_leather.js', 'craft.js', 'sick_data.js', ...SITES, 'season_data.js', 'season.js', 'atb.js', 'game.js', 'law.js', 'sick.js', 'route.js', 'route_kiln.js', 'route_heal.js', 'route_forge.js', 'route_hunt.js', 'route_leather.js', 'dyn.js', 'dyn_events.js', 'dyn_town.js', 'evt.js', ...BLACK, 'peddler.js']
   : ['data.js', 'regions.js', 'law_data.js', 'route_data.js', 'world_data.js', 'world.js', 'lore.js', 'time.js', 'craft_data.js', 'craft_cook.js', 'craft_forge.js', 'craft_leather.js', 'craft.js', 'sick_data.js', ...SITES, 'season_data.js', 'season.js', 'atb.js', 'game.js', 'law.js', 'sick.js', 'route.js', 'route_kiln.js', 'route_heal.js', 'route_forge.js', 'route_hunt.js', 'route_leather.js', ...BLACK, 'peddler.js'];
+// DEV-FAME-b：環境變數 AUDIT_FAME=1 時照 index.html 的位置多載人事（npc_names、npc_data、npc）與名聲（fame_data、fame），量作者名與作品身價
+if (process.env.AUDIT_FAME) {
+  FILES.splice(FILES.indexOf('law_data.js') + 1, 0, 'fame_data.js');
+  FILES.splice(FILES.indexOf('atb.js'), 0, 'npc_names.js', 'npc_data.js');
+  FILES.push('npc.js', 'fame.js');
+}
 function load() {
   global.window = {};
   global.location = { search: '' };

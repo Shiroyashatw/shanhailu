@@ -64,7 +64,7 @@ window.SHL_BLACK = (function () {
       if (!it) return;
       if (isContra(it)) q += it.n;
       const mk = markOf(it); if (mk) { n += it.k === 'eq' ? 1 : it.n; origs.push(mk); }
-      if (it.k === 'eq' && it.eq.sign && !it.eq.sign.mark && K.eqBase(it.eq).slot === 'main') arms++;
+      if (it.k === 'eq' && it.eq.sign && it.eq.sign.f && !it.eq.sign.mark && K.eqBase(it.eq).slot === 'main') arms++;
     });
     q += Math.max(0, arms - 2);
     return { q, q_excess: Math.max(0, q - LD.Q_FREE), n_mark: n, marks: origs };

@@ -217,18 +217,23 @@
       const at = (k) => rows.find((r) => r.it.k === k && !r.it.q);
       if (Object.keys(sg.mats).some(at)) cap = Math.floor(FORGE.cap * Object.keys(sg.mats).reduce((a, k) => a + sg.mats[k] * (at(k) ? G.buyPrice(at(k)) : K.priceTable()[k] || 0), 0));
     }
-    if (!sg && rank() >= 0) {
+    if ((!sg || !sg.f) && (rank() >= 0 || (sg && sg.ws))) {
       // 洪爐會的折扣：店裡買的兵甲賣回同一家店，收購價不高於架上同款（品級不低於它）的實際買價 × 0.8（賣光的那一列還在架上，stock 0）
-      G.shopRows().forEach((r) => { if (r.it.k === 'eq' && r.it.eq.base === it.eq.base && GI(r.it.eq.rarity) >= GI(it.eq.rarity)) { const c = Math.floor(G.buyPrice(r) * FORGE.cap); cap = cap === null ? c : Math.min(cap, c); } });
+      // DEV-FAME-b：寫了作者的店貨（sign 有 ws、沒有 f）不分入不入會、不論賣到哪家都照這個上限，另加「原店的定價在這家店的買價 × 0.8」
+      // （架上那件買走了也擋得住；作者身價乘在上限上，買了賣回或轉賣都不會賺）
+      const WS = (D.FAME && D.FAME.SHOP_WS) || {}, from = sg && sg.ws && Object.keys(WS).find((b) => WS[b] === sg.ws);
+      const own = from ? (D.BUILDINGS[from].stock || []).filter((r) => r[0] === it.eq.base).map((r) => ({ it: { k: 'eq', eq: { base: r[0], rarity: typeof r[2] === 'string' ? r[2] : 'white' } }, price: r[1] })) : [];
+      G.shopRows().concat(own).forEach((r) => { if (r.it.k === 'eq' && r.it.eq.base === it.eq.base && GI(r.it.eq.rarity) >= GI(it.eq.rarity)) { const c = Math.floor(G.buyPrice(r) * FORGE.cap); cap = cap === null ? c : Math.min(cap, c); } });
     }
     return cap;
   }
   TM.mod('route.eqSell', (c) => {
     const it = c.it, sg = it.eq.sign;
+    const w = window.SHL_FAME ? window.SHL_FAME.worth(it.eq) : 1; // DEV-FAME-b：作者身價（SPEC-FAME 7.4①），乘在同店上限上（上限 × 1.2 仍低於用料或原店的買價）
     let m = 1;
-    if (sg) m = !sg.mark ? FORGE.unsigned : GI(it.eq.rarity) >= GI('blue') && SMITHS.includes(c.bid) ? FORGE.signedBlue : 1;
-    const cap = capOf(it, c.bid); if (cap === null) return m;
-    const raw = eqRaw(it); return raw > 0 ? Math.min(m, (Math.max(1, cap) + 0.5) / raw) : m;
+    if (sg && sg.f) m = !sg.mark ? FORGE.unsigned : GI(it.eq.rarity) >= GI('blue') && SMITHS.includes(c.bid) ? FORGE.signedBlue : 1;
+    const cap = capOf(it, c.bid); if (cap === null) return m * w;
+    const raw = eqRaw(it); return raw > 0 ? Math.min(m * w, (Math.max(1, Math.floor(cap * w)) + 0.5) / raw) : m * w;
   });
 
   // 打出來是物品的圖樣（礦鎬、捕獸夾、制式刀槍）：賣給今天有上架打造用料的店，一件不高於「用料件數 × 這家店最便宜的用料買價 × 0.8 ÷ 一次幾件」

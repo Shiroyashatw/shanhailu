@@ -1508,6 +1508,7 @@ window.SHL = (function () {
         if (!canAdd(row.it)) { log('行囊已滿。', 'bad'); return emit(); }
         addItem(row.it); log('買下' + itemName(row.it));
       }
+      if (window.SHL_FAME) window.SHL_FAME.sign(eq, { bid: S.townTab }); // DEV-FAME-b：店貨的作者＝成交那一刻的現任匠人
       S.silver -= cost; row.stock = 0;
       if (DYN) DYN.bought(S.townTab, row); // DEV-DYN：撿骨人遇困救下後「下一次賭貨免費」用掉
       rows.splice(tr.idx, 1); S.trade = null;
@@ -1534,7 +1535,7 @@ window.SHL = (function () {
     if (!p) { log(B.name + '不收' + itemName(it) + '。', 'bad'); return emit(); }
     // 交易稅 5%（SPEC-01 §5.7）：在 sell() 內扣，日誌附「（交易稅 X 兩）」；熟練與聲望仍以行情所得計（沿用現況）
     const taxNote = (x) => (x > 0 ? '（交易稅 ' + x + ' 兩）' : '');
-    if (it.k === 'eq') { S.pack[slot] = null; const x = tradeTax(p); S.silver += p - x; log('賣出' + itemName(it) + '，得銀 ' + (p - x) + ' 兩' + taxNote(x)); if (BLACK) BLACK.afterSell(it, 1, p, B); }
+    if (it.k === 'eq') { S.pack[slot] = null; const x = tradeTax(p); S.silver += p - x; log('賣出' + itemName(it) + '，得銀 ' + (p - x) + ' 兩' + taxNote(x)); if (BLACK) BLACK.afterSell(it, 1, p, B); if (window.SHL_FAME) window.SHL_FAME.sold(it.eq, S.townTab); } // DEV-FAME-b：作品數、店家認出作者
     else {
       const n = BLACK ? BLACK.capQty(it, Math.min(qty || it.n, it.n)) : Math.min(qty || it.n, it.n); // DEV-BLACK：黑市只收超量的那幾件違禁品
       it.n -= n; if (it.n <= 0) S.pack[slot] = null;
@@ -3586,7 +3587,9 @@ window.SHL = (function () {
     const pool = Object.keys(D.BASES).filter((k) => D.BASES[k].slot !== 'bag' && k !== 'blade_rust' && k !== 'robe' && !D.BASES[k].noLoot && !D.BASES[k].reg); // DEV-HUNT：皮件的新基底不進掉寶池；DEV-REGION2：其他大區的基底也不進
     let base = pick(pool);
     if (rarity === 'legend') base = pick(['blade_short', 'saber', 'leather', 'mail', 'amulet']);
-    return newEq(base, rarity, true);
+    const it = newEq(base, rarity, true);
+    if (window.SHL_FAME) window.SHL_FAME.sign(it.eq, { loot: true }); // DEV-FAME-b：古匠、傳奇名匠（世界擲骰，不動 S.rng）
+    return it;
   }
   function endCombat(how) {
     const c = S.combat, ctx = c.ctx;

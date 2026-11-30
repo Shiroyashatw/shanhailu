@@ -7,7 +7,8 @@
  * 效果：LAW.pDetect（detectMult，只在有通緝時）、LAW.hunterP（hunterMult）、行醫病患（Time.mod heal.patientsAdd）、客棧茶攤的名人傳聞（bld.enter，只有文字）。
  * 無名時：不建 S.fame、所有倍率 1、加數 0、不擲任何骰，行為跟沒有這一檔一樣。
  * 給之後的包：get／tier／top／effect（鬥坑出場費、慕名挑戰權重、私人訂製間隔）／add（大會名次獎）／npcFame。
- * DEV-FAME-b（作者名、作品身價、職位預設名聲）不在這一檔。 */
+ * DEV-FAME-b（第 7 節、8.1）：作者名 sign()／author()、作品身價 worth()（js/route_forge.js 的 route.eqSell 修正器讀，乘在同店上限上）、提示卡 tipLines()、賣出時的認出對白 sold()、
+ *   留在世上的作品數、職位現任的預設名聲（npcFame 與 add 的 npc 分支，不存檔）。古匠名只存種子 sign.as，名字由名庫重算。 */
 'use strict';
 
 window.SHL_FAME = (function () {
@@ -53,7 +54,10 @@ window.SHL_FAME = (function () {
   }
   // 第 5 節的倍率表：line 省略＝看聲名
   const effect = (kind, line, o) => C.EFFECT[kind][line ? tier(line, o) : top(o).tier];
-  const npcFame = (pid) => (has() && S().fame.npc[pid]) || [0, 0, 0];
+  // 8.1：存檔有就用存檔；沒有＝職位現任的預設值（不存檔），其餘 0
+  const person = (pid) => (S() && S().world && S().world.people && S().world.people[pid]) || null;
+  function seatFame(pid) { const p = person(pid), sf = p && (p.status === 'on' || p.status === 'acting') && C.SEAT_FAME[p.seat]; return LINES.map((l) => (sf && sf[l]) || 0); }
+  const npcFame = (pid) => (has() && S().fame.npc[pid]) || seatFame(pid);
 
   // ================= 加（4.1–4.4） =================
   // 小事的天花板：raw 從 cur 開始，一段一段乘倍率
@@ -88,7 +92,7 @@ window.SHL_FAME = (function () {
     o = o || {};
     if (!S() || !C.NAMES[line] || !v) return 0;
     if (o.npc !== undefined) {
-      const f = F(), n = f.npc[o.npc] = f.npc[o.npc] || [0, 0, 0], i = LINES.indexOf(line);
+      const f = F(), n = f.npc[o.npc] = f.npc[o.npc] || seatFame(o.npc), i = LINES.indexOf(line);
       n[i] = r2(Math.max(0, Math.min(C.MAX, n[i] + v)));
       const ids = Object.keys(f.npc);
       if (ids.length > C.NPC_CAP) { ids.sort((a, b) => Math.max(...f.npc[a]) - Math.max(...f.npc[b])); delete f.npc[ids[0] === String(o.npc) ? ids[1] : ids[0]]; }
@@ -166,6 +170,7 @@ window.SHL_FAME = (function () {
   TM.on('route.jobDone', (e) => {
     if (!e || !e.job || !C.ORDER_F.includes(e.f) || !/order|arms/.test(e.job.kind) || !S()) return;
     addSrc(e.job.q ? 'order_q' : 'order');
+    if (D.BASES[e.job.item]) F().works += e.job.n || 1; // DEV-FAME-b 7.4⑤：交件的兵甲也算留在世上的作品
   });
   // 鍛爐、皮架：打出良品以上（落款與否都算，不落款只記一半）
   const CR = window.SHL_CRAFT;
@@ -177,6 +182,7 @@ window.SHL_FAME = (function () {
       (O.items || []).forEach((it) => {
         if (it.k !== 'eq') return;
         const r = it.eq.rarity, id = r === 'blue' ? 'forge_blue' : r === 'rare' || r === 'legend' ? 'forge_rare' : null;
+        if (it.eq.sign) it.eq.sign.by = 0; // DEV-FAME-b 7.2：作者＝玩家
         if (id) addSrc(id, { unsigned: !(it.eq.sign && it.eq.sign.mark) });
       });
       return O;
@@ -239,7 +245,75 @@ window.SHL_FAME = (function () {
     const f = has() ? S().fame : null, lines = {};
     LINES.forEach((l) => { lines[l] = f ? r2(f.peak[l] || 0) : 0; });
     const tl = LINES.reduce((a, l) => (lines[l] > lines[a] ? l : a), LINES[0]);
-    return { top: [tl, lines[tl]], lines, repute: repute().id, title: titleName(), works: f ? f.works : 0, best: null };
+    return { top: [tl, lines[tl]], lines, repute: repute().id, title: titleName(), works: f ? f.works : 0, best: f && f.best ? f.best[1] : null };
+  }
+
+  // ================= DEV-FAME-b：作者名（第 7 節） =================
+  const RAR = Object.keys(D.RARITY);
+  let GIV = null;
+  // 古匠的名字：姓庫[as % 姓數]＋名庫[floor(as / 姓數) % 名數]（名庫＝各氣味的名去重，順序固定）
+  function ancientName(as) {
+    const NM = window.SHL_NPC_NAMES; if (!NM) return '';
+    if (!GIV) { const u = new Set(); Object.keys(NM.GIVEN).forEach((k) => Object.keys(NM.GIVEN[k]).forEach((g) => NM.GIVEN[k][g].forEach((x) => u.add(x)))); GIV = Array.from(u); }
+    return NM.SUR[as % NM.SUR.length] + GIV[Math.floor(as / NM.SUR.length) % GIV.length];
+  }
+  // 寫作者（7.1）：o.bid＝在這家店買下（成交時才寫，不動上架的擲骰）；o.loot＝掉落、賭貨、古物（世界擲骰，不吃 S.rng）
+  function sign(eq, o) {
+    if (!eq || eq.sign || !S()) return;
+    if (o.bid) {
+      const ws = C.SHOP_WS[o.bid]; if (!ws) return;
+      const g = { ws }, N = window.SHL_NPC, p = !C.OFFICIAL.includes(ws) && N && N.holderOf(D.BUILDINGS[o.bid].npc);
+      if (p) { g.by = p.pid; g.an = p.sur + p.given; } // 換人以後舊作還是舊人的名字
+      eq.sign = g;
+    } else if (o.loot) {
+      if (eq.rarity === 'legend') { const m = Object.keys(D.FAME_MASTERS).find((k) => D.FAME_MASTERS[k].legend === eq.name); if (m) eq.sign = { lm: m }; return; }
+      const pr = C.ANCIENT[eq.rarity], d = K.dayOf(S().t);
+      if (pr && K.wrnd('maker', d, eq.uid) < pr) eq.sign = { as: Math.floor(K.wrnd('maker:as', d, eq.uid) * C.ANCIENT_N) };
+    }
+  }
+  // { kind: 'you'|'npc'|'works'|'ancient'|'master', name, tier（作者匠名檔）, line, lore?, unsigned? }；沒有作者或未鑑定＝null
+  function author(eq) {
+    if (!eq || eq.unid) return null;
+    const g = eq.sign, ws = eq.bound && C.WORKS[eq.bound] ? eq.bound : g && g.ws;
+    if (g && g.f) {
+      if (!g.mark) return { kind: 'you', unsigned: true, name: '', tier: 0, line: STR.by.unsigned };
+      const mk = (D.ROUTES && D.ROUTES[g.f] && D.ROUTES[g.f].mark) || { name: '落款' };
+      return { kind: 'you', name: G.fullName(), tier: tier('jiang'), line: tx(STR.by.you, { name: G.fullName(), mark: mk.name }) };
+    }
+    if (g && g.by > 0) { const t = tierOfV(npcFame(g.by)[1]); return { kind: 'npc', name: g.an, tier: t, line: tx(STR.by.npc, { ws: C.WORKS[g.ws] ? C.WORKS[g.ws] + '・' : '', name: g.an }) + (t >= 2 ? STR.by.famed : '') }; }
+    if (ws) return { kind: 'works', name: C.WORKS[ws], tier: 0, line: tx(STR.by.works, { ws: C.WORKS[ws] }) };
+    if (g && g.as !== undefined) { const n = ancientName(g.as); return { kind: 'ancient', name: n, tier: 1, line: tx(STR.by.ancient, { name: n }) }; }
+    const M = g && g.lm && D.FAME_MASTERS[g.lm];
+    if (M) return { kind: 'master', name: M.name, tier: 4, line: tx(STR.by.master, { name: M.name }), lore: M.line };
+    return null;
+  }
+  // 作者身價（7.4①）：玩家看你現在的匠名；NPC 看他現在的匠名（已故、換下的至少 ×1.05）；古匠 ×1.05；名匠 ×1.20；官造、不落款 ×1
+  function worth(eq) {
+    const A = author(eq); if (!A || A.unsigned || A.kind === 'works') return 1;
+    return C.EFFECT.worth[A.kind === 'you' ? A.tier : Math.max(1, A.tier)];
+  }
+  // 提示卡（9.5）：[{ t, c }]
+  function tipLines(eq) {
+    const A = author(eq); if (!A) return [];
+    const c = A.kind === 'you' ? (A.unsigned ? 'sub' : 'jade') : A.kind === 'master' || A.tier >= 2 ? 'gold' : A.kind === 'npc' ? '' : 'sub';
+    return [{ t: A.line, c }].concat(A.lore ? [{ t: A.lore, c: 'sub' }] : []);
+  }
+  const worthNote = (eq) => { const m = worth(eq); return m > 1 ? tx(STR.worth, { m: m.toFixed(2) }) : ''; };
+  // 賣出一件兵甲（game.js sell）：自己落款的作品記進「留在世上的作品」；店家認出作者時說一句（7.4②，只有文字）
+  function sold(eq, bid) {
+    const A = author(eq), g = eq.sign, s = S(); if (!A || !s) return;
+    if (A.kind === 'you' && !A.unsigned) {
+      const f = F(), gi = RAR.indexOf(eq.rarity);
+      f.works++; f.out.push(eq.uid); if (f.out.length > 8) f.out.shift();
+      if (!f.best || gi > f.best[0]) f.best = [gi, eq.name];
+    }
+    const B = D.BUILDINGS[bid], N = window.SHL_NPC, h = B && N && N.holderOf(B.npc);
+    let t = null;
+    if (A.kind === 'npc' && h && g.by === h.pid) t = STR.said.mine;
+    else if (A.kind === 'npc' && g.ws === C.SHOP_WS[bid]) t = STR.said.elder;
+    else if (A.kind === 'you' && !A.unsigned && h && h.met >= 3) t = STR.said.yours;
+    else if (A.tier >= 2 && !A.unsigned) t = tx(STR.said.famed, { name: A.name });
+    if (t && B) s.say = { npc: B.npc, text: t };
   }
 
   // ================= 記事「名聲」頁 =================
@@ -258,5 +332,6 @@ window.SHL_FAME = (function () {
   }
 
   return { add, addSrc, get, tier, tierOfV, top, effect, npcFame, repute, call, greet, tag, detectMult, hunterMult, daily, epitaph, journalHtml,
-    titleName: () => titleName(), tabName: () => STR.tab, capped, F, LINES };
+    titleName: () => titleName(), tabName: () => STR.tab, capped, F, LINES,
+    sign, author, worth, tipLines, worthNote, sold, ancientName, seatFame };
 })();
