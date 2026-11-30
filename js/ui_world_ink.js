@@ -728,8 +728,10 @@ void main() {
   // ======================= 對 js/ui_world.js 的接口 =======================
   ST.subscribe(() => {
     const el = EL, M = window.SHL_WMAP; if (M && M.inkSync) M.inkSync();
-    if (ST.slow() && el) ST.note(el, '水墨輿圖在這台電腦算圖太慢，已改用像素地圖（選單可再打開）');
+    slowNote(el);
   });
+  // 太慢退回時在輿圖右上提示一次（DEV-ART2-d：舞台可能在鎮上就先載入、先失敗，輿圖打開時才提示）
+  function slowNote(el) { if (ST.slow() && el) ST.note(el, '水墨輿圖在這台電腦算圖太慢，已改用像素地圖（選單可再打開）'); }
   window.SHL_WMAP_INK = {
     on: () => ST.on(),                                // 用水墨（載入中也算：版面從第一次重繪就照新規則）
     wanted: () => ST.wanted(),
@@ -740,7 +742,7 @@ void main() {
     TRAIL_Z,
     mount(el) { EL = el; if (ST.ready()) ST.mount(el); },
     unmount() { EL = null; DRAWN = null; if (window.SHL_MAP_STAND) window.SHL_MAP_STAND.clear(); ST.unmount(); },
-    frame,
+    frame, slowNote,
     busy: () => !!job || (ST.ready() && !!EL && !!LASTV && (!same(front && front.view, LASTV) || front.mood !== ST.moodKey())),   // 測試用：底圖還在畫
     posOf,
     drawn: () => DRAWN,                               // DEV-ART2-c：畫布上這一張是照哪個視角畫的（拖曳途中畫布用 CSS 移動，趕路小人照這個算畫布座標）

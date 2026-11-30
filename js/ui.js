@@ -424,6 +424,7 @@
     }
     if (S.overlay) h += overlay(S);
     $C.innerHTML = h;
+    if (window.SHL_LOCAL) window.SHL_LOCAL.after($C, S); // DEV-ART2-d：赤石廢礦、灰窯鎮的地方場景（在輿圖接回舞台之前）
     if (WUI && WUI.mount) WUI.mount($C); // DEV-MAP2：地圖的瓦片、滾輪與拖曳（不是地圖畫面時順便閒置預畫）
     if (TRX) TRX.after(); // DEV-ART2-c
     $C.setAttribute('data-scene', TRX && TRX.playing() ? 'trip' : S.scene);
@@ -562,6 +563,7 @@
     const plan = el.getAttribute('data-plan'); const r = STREET_WALKS[plan] && STREET_WALKS[plan][+el.getAttribute('data-r')];
     if (!r) return '';
     const p = walkAt(r, +el.getAttribute('data-sp'), +el.getAttribute('data-ph'), ms);
+    const lw = window.SHL_LOCAL && window.SHL_LOCAL.walker(plan, p, el); if (lw) return lw; // DEV-ART2-d：地方場景裡照透視挪位、換走路幀
     return 'translate(' + Math.round(p[0] - 16) + 'px,' + Math.round(p[1] - 32 - p[3]) + 'px)' + (p[2] ? ' scaleX(-1)' : '');
   }
   function walkersHtml(S, plan) {
