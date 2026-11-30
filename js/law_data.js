@@ -111,6 +111,7 @@
     jailbreak: { wang: 20, jun: 20 },
     desert: { wang: 0, jun: 0 },                                    // 臨陣脫逃（只做旗標：軍規再被捕判斬）
     break_quarantine: { wang: 6, jun: 6 },                          // DEV-EVT-b 偷出疫城（SPEC-EVT 5.1.7；盤查流程照 openCheck）
+    bandit_kin: { wang: 8, jun: 0 },                                // 通匪（DEV-EVIL-a；SPEC-EVIL 4.7.2：寨旗被認出，只有王法辦）
   };
 
   // ================= 行為表（3.2 事件 ID 對照） =================
@@ -149,6 +150,7 @@
     longquest_expire: { cls: 'none', play: '已接：長期委託逾期（K 0、W 0，只走破曉聲望罰）' },
     break_quarantine: { cls: 'evil', base: 2, play: '已接：時疫設卡時偷出城（js/evt_plague.js；罪名由盤查加）' },
     profiteer: { cls: 'evil', base: 2, play: '已接：疫期把清瘟散賣給黑市（js/evt_plague.js）' },
+    extort: { cls: 'evil', base: 2, play: '勒索（DEV-EVIL-a 接口 SHL_EVIL.extort；守卡、收帳等 DEV-EVIL-QQ／HS）' },
   };
 
   // 3.1 T 對象係數（取適用者的最大值，上限 2.0）
@@ -186,8 +188,8 @@
     tier: ['清白', '嫌疑', '通緝', '重犯', '死罪'],
     htier: ['', '警告', '追殺', '沉江令'],
     jur: { wang: '王法', jun: '軍規', black: '黑水規矩', none: '無管轄' },
-    charge: { steal: '偷竊', evade_tax: '逃稅', smuggle: '走私', stolen: '持贓', rob: '劫道', grave_rob: '盜墓', assault: '傷人', hurt_officer: '傷官', kill_officer: '傷官（殺）', kill_innocent: '殺良', massacre: '屠殺', blood_rite: '血祭', consort: '通邪', traffick: '販人', refuse: '拒檢', obstruct: '妨礙', jailbreak: '逃獄', desert: '臨陣脫逃', break_quarantine: '偷出疫城' },
-    deed: { steal: '扒竊', evade_tax: '逃稅', smuggle: '走私', rob: '劫道', grave_rob: '盜墓', assault: '傷人', kill_innocent: '殺良', massacre: '屠殺', blood_rite: '血祭', fence_sell: '收贓成交', contra_sell: '違禁成交', wash: '洗貨', return_dogtag: '歸還軍牌', expose_hs: '揭發黑市', renlu_enter: '把風', renlu_shift: '把風', renlu_order: '押送', rescue_sold: '救下被賣的人', rescue_captive: '救回被擄的人', return_tag_kin: '替遺屬找回軍牌', hold_tide: '擋下獸潮', escort_done: '護送完成', clear_camp: '剿匪', bury_corpse: '收屍', expose_trader: '揭發牙行', alms: '施捨', give_potion: '送藥', breach_for_rescue: '為救人闖關', longquest_expire: '長期委託逾期', break_quarantine: '偷出疫城', profiteer: '發疫財', sin: '銷過' },
+    charge: { steal: '偷竊', evade_tax: '逃稅', smuggle: '走私', stolen: '持贓', rob: '劫道', grave_rob: '盜墓', assault: '傷人', hurt_officer: '傷官', kill_officer: '傷官（殺）', kill_innocent: '殺良', massacre: '屠殺', blood_rite: '血祭', consort: '通邪', traffick: '販人', refuse: '拒檢', obstruct: '妨礙', jailbreak: '逃獄', desert: '臨陣脫逃', break_quarantine: '偷出疫城', bandit_kin: '通匪' },
+    deed: { steal: '扒竊', evade_tax: '逃稅', smuggle: '走私', rob: '劫道', grave_rob: '盜墓', assault: '傷人', kill_innocent: '殺良', massacre: '屠殺', blood_rite: '血祭', fence_sell: '收贓成交', contra_sell: '違禁成交', wash: '洗貨', return_dogtag: '歸還軍牌', expose_hs: '揭發黑市', renlu_enter: '把風', renlu_shift: '把風', renlu_order: '押送', rescue_sold: '救下被賣的人', rescue_captive: '救回被擄的人', return_tag_kin: '替遺屬找回軍牌', hold_tide: '擋下獸潮', escort_done: '護送完成', clear_camp: '剿匪', bury_corpse: '收屍', expose_trader: '揭發牙行', alms: '施捨', give_potion: '送藥', breach_for_rescue: '為救人闖關', longquest_expire: '長期委託逾期', break_quarantine: '偷出疫城', profiteer: '發疫財', sin: '銷過', extort: '勒索' },
     verdict: { jail: '坐牢', front: '押前線', death: '死刑', labour: '勞役' },
     rescue: { r_dawn: '破曉軍團・改判', r_star: '天星商會・買命', r_crow: '鴉衛・撈人', r_shrine: '十二祀社・請命', r_wuqi: '無旗營・收編', r_black: '黑水盟・劫囚' },
     // 預兆（5.3：升到這一檔時發出）

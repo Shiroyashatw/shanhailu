@@ -96,7 +96,7 @@ window.SHL_BLACK = (function () {
   function takeDrug() { const i = drugIdx(); if (i < 0) return false; const it = S().pack[i]; it.n--; if (it.n <= 0) S().pack[i] = null; return true; }
 
   // ================= 黑水聲望（3.3）與追殺值 =================
-  function tierOf() { const x = X(); if (S().renlu && S().renlu.tier >= 1) return 0; return x.rep >= C.TIERS[2].min ? 2 : x.rep >= C.TIERS[1].min ? 1 : 0; }
+  function tierOf() { const x = X(); if (LAW() && LAW().renluTouched()) return 0; return x.rep >= C.TIERS[2].min ? 2 : x.rep >= C.TIERS[1].min ? 1 : 0; } // DEV-EVIL-a：碰過人口（renluTouched）
   const T = () => C.TIERS[tierOf()];
   const H = () => (S().hostility && S().hostility.black) || 0;
   function fenceAdd(v) {
@@ -278,6 +278,7 @@ window.SHL_BLACK = (function () {
   // ================= 進建築（鬼市引薦、突查） =================
   function enterBld(t) {
     const s = S(), B = D.BUILDINGS[t]; if (!B) return false;
+    if (window.SHL_EVIL && window.SHL_EVIL.refuse(t)) { K.emit(); return true; } // DEV-EVIL-a：身上有顯性記號、身分已曝，正派的門口不讓進
     if (B.black === 'guishi') {
       const x = X();
       if (!x.known.guishi) { K.log(STR.guishiLocked, 'bad'); K.emit(); return true; }
@@ -505,6 +506,7 @@ window.SHL_BLACK = (function () {
     if (bid === 'px_quarter' && famTags()) h += b('ret', STR.ret, false, 'black-ret');
     if (bid === 'dy_inn' && !x.known.yanlu) h += b('ask', STR.ask, false, 'black-ask');
     if ((bid === 'hy_board' || bid === 'yc_nest') && x.known.guishi) h += b('expose', STR.expose, x.exposeUntil >= wday(), 'black-expose');
+    if (window.SHL_EVIL) h += window.SHL_EVIL.bldBtn(st, B); // DEV-EVIL-a：脫離過的邪派到鴉巢、破曉募兵處交帳
     return h;
   }
   function wildHtml(st) {

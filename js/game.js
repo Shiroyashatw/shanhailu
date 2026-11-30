@@ -1388,6 +1388,7 @@ window.SHL = (function () {
       if (window.SHL_DUN && window.SHL_DUN.on(id)) window.SHL_DUN.enter(id); // DEV-DUN：地城一律新制（網格，js/dun.js）
     }
     if (N.kind === 'town' && FAVOR()) FAVOR().entered(id); // DEV-FAVOR 4.4：冷淡、仇視的地方有人告發（只在有通緝時擲）
+    if (N.kind === 'town' && window.SHL_EVIL) window.SHL_EVIL.entered(id); // DEV-EVIL-a：記號進城、目擊者告發（SPEC-EVIL 4.7.2）
   }
   function toMap() { if (S.combat || S.dead) return; if (BLACK) BLACK.toMap(); if (window.SHL_GRAVE) window.SHL_GRAVE.toMap(); // DEV-GRAVE：墳場、渡口回母節點
     S.scene = 'map'; S.mapView = 'region'; S.event = null; S.loot = null; S.townTab = null; S.say = null; S.street = null; emit(); }

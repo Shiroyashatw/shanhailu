@@ -1187,6 +1187,7 @@
     let h = '<div class="epitaph" data-testid="epitaph"><div class="sub">墓誌銘</div><h1 data-testid="epitaph-title">' + esc(d.name) + '之墓</h1><div class="ep-sub" data-testid="epitaph-sub">' + (d.ident ? [d.ident.main, d.ident.guild].filter(Boolean).map((x) => esc(x) + '・').join('') : '') + '平民出身・享年 ' + d.age + '・卒於' + d.when + '・' + d.where + '</div>';
     h += '<div class="ep-line">死因：<b>' + esc(d.cause) + '</b></div>';
     if (d.epitaph && d.epitaph.graveReason === 'yz_grudge') h += '<div class="ep-line" data-testid="epitaph-yz">' + D.GRAVE_STR.noGrave + '</div>'; // DEV-GRAVE
+    if (d.epitaph && D.EVIL_STR) ['renluSold', 'rescued'].forEach((k) => { if (d.epitaph[k] >= 1) h += '<div class="ep-line" data-testid="epitaph-' + k + '">' + tx(D.EVIL_STR[k === 'renluSold' ? 'epiSold' : 'epiRescued'], { n: d.epitaph[k] }) + '</div>'; }); // DEV-EVIL-a：經手、救回（SPEC-EVIL 10.4）
     h += '<div class="ep-line">行走 ' + d.hours + ' 小時，歷 ' + d.days + ' 日（' + d.date + '）</div>';
     h += '<div class="ep-line">擊殺 ' + d.kills + '・採集 ' + d.gathers + '・製作 ' + d.crafts + '・委託 ' + d.bounties + '・傳聞 ' + d.rumors + '</div>';
     h += '<div class="ep-line">探得 ' + d.finds + ' 處・見聞 ' + d.codex + '/' + Object.keys(G.LORE().CODEX).length + (d.rep ? '・' + d.rep : '') + '</div>';
@@ -1569,6 +1570,7 @@
       case 'grave': return GVX && GVX.uiAct(v); // DEV-GRAVE
       case 'magic': return MGX && MGX.uiAct(v); // DEV-MAGIC-a
       case 'dun': return DUNX && DUNX.uiAct(v); // DEV-DUN-a
+      case 'evil': return window.SHL_EVIL && window.SHL_EVIL.uiAct(v); // DEV-EVIL-a
       case 'rel': return NPX && NPX.relAct && NPX.relAct(v); // DEV-NPC-B1
       case 'kid': return CHX && CHX.act(v); // DEV-CHILD
       case 'restart': return G.restart();
