@@ -390,7 +390,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   const p1 = await ev(page, `return { log: S.log.slice(-4).map((l) => l.text), om: S.sick && S.sick.om };`);
   check('[畫面・預兆] 條件累積到一半（發冷 2 小時）日誌給預兆「打了個寒顫，鼻子有點塞」', p1.log.some((t) => /寒顫，鼻子有點塞/.test(t)), p1);
   await shot(page, 'devsick-03-omen-log.png');
-  await ui(page, `S.log = []; S.cold = 0; sick('fenghan')`); // DEV-GUIDE-b：里程碑多一行日誌後，岔口那句長的見聞會落到被隱藏的「烹食・營火」鈕底下（版面稽核算重疊）；清掉舊日誌
+  await ui(page, `S.cold = 0; sick('fenghan')`); // DEV-FIX-PLAY：「烹食・營火」鈕移到卡片上緣、不再被日誌蓋住，原本為它清日誌的繞路拿掉
   const p2 = await ev(page, `const c = document.querySelector('[data-testid=st-sick-fenghan]'); return { txt: c && c.textContent, tip: c && c.title, cls: c && c.className };`);
   check('[畫面・病牌] 右欄病牌：「風寒・輕」，懸浮寫影響與治法', p2.txt === '風寒輕' && /疲累累積/.test(p2.tip) && /治法/.test(p2.tip) && /sk-light/.test(p2.cls), p2);
   await shot(page, 'devsick-01-chip-light.png');

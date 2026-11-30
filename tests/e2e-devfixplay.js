@@ -149,6 +149,25 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     return { p: !!p, graves: np.graves.length - g0, deaths: np.stat.deaths - d0, name: p && p.sur };`);
   check('[17] SHL_NPC.latentGone：那鎮一位潛在人口過世並立墳（灰窯）', a17.p && a17.graves === 1 && a17.deaths === 1, a17);
 
+  // ================= 24. 身上帶著要去的建築，走到地城照樣進得去 =================
+  const a24 = await ev(page, `calm(); K.enterNode('huiyao'); S.destBld = 'hy_inn'; K.enterNode('guyao'); K.commit();
+    const r = { scene: S.scene, door: !!document.querySelector('[data-testid=dun-door]'), dest: S.destBld };
+    calm(); S.destBld = 'hy_inn'; K.enterNode('huiyao'); K.commit(); r.tab = S.townTab; calm(); G.setTab(null); return r;`);
+  check('[24] 設了 destBld 再走到地城：正常進到地城門外（destBld 清掉）；回鎮上照舊直接進那棟建築', a24.scene === 'dungeon' && a24.door && a24.dest === null && a24.tab === 'hy_inn', a24);
+
+  // ================= 25. 野外的「烹食・營火」鈕看得到、不被日誌蓋住 =================
+  const a25 = await ev(page, `calm(); K.enterNode('chakou'); K.log('一行很長的日誌'.repeat(20)); K.commit();
+    const b = document.querySelector('[data-testid=btn-open-cook]').getBoundingClientRect(), l = document.querySelector('[data-testid=log]').getBoundingClientRect(), R = document.querySelector('[data-testid=recipes]').getBoundingClientRect();
+    const hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); calm(); K.enterNode('huiyao'); K.commit();
+    return { inside: b.top >= R.top - 0.5 && b.bottom <= R.bottom + 0.5, apart: b.bottom <= l.top, top: hit && hit.closest('[data-testid=btn-open-cook]') !== null };`);
+  check('[25] 「烹食・營火」鈕在烹食區之內、跟日誌不重疊、點得到（最上層是它）', a25.inside && a25.apart && a25.top, a25);
+
+  // ================= 26. 暗路的行為都在善惡表、都發 law.deed（查核：本來就有，免改） =================
+  const a26 = await ev(page, `const L = D.LAW, ids = ['aid_bandit', 'aid_huangu', 'aid_gumu', 'aid_jiuyou', 'supply_renlu', 'supply_kill', 'sell_live', 'sell_track', 'sell_fake'], got = [];
+    const off = G.Time.on('law.deed', (e) => got.push(e.id)); const k0 = S.karma.k; ids.forEach((i) => window.SHL_LAW.act(i, { seen: false }));
+    return { missing: ids.filter((i) => !L.DEEDS[i]), emitted: ids.filter((i) => got.includes(i)).length, dk: Math.round((S.karma.k - k0) * 100) / 100 };`);
+  check('[26] aid_bandit 等 9 個暗路行為都在 LAW.DEEDS（black_data.js、dark_data.js 載入時登記），SHL_LAW.act 都發 law.deed', !a26.missing.length && a26.emitted === 9 && a26.dk < 0, a26);
+
   check('沒有頁面錯誤', errs.length === 0, errs.slice(0, 3));
   await browser.close(); srv.close();
   const pass = results.filter((r) => r.ok).length;

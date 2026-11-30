@@ -935,9 +935,9 @@
     h += '<div class="ric">' + ico(R.out, R.g, 32) + '</div><div class="rnm">' + R.name + '</div><div class="ref">' + R.eff + '</div>';
     h += '<div class="cell rmat' + (have >= R.n ? '' : ' lack') + '">' + ico(R.mat, D.ITEMS[R.mat].g, 24) + '<span class="n">' + have + '/' + R.n + '</span></div><div class="rarr">→</div>';
     h += '<button class="btn rmk' + (ok ? ' dark' : ' dis') + '" style="width:68px" ' + (ok ? '' : 'disabled') + ' data-a="craft" data-v="' + R.id + '" data-testid="craft-' + R.id + '">' + (S.fire ? '烤' : '需營火') + '</button>';
-    // DEV-CRAFT2：營火、行腳鍋的烹食面板（燉、燻、調味、自由做）
+    // DEV-CRAFT2：營火、行腳鍋的烹食面板（燉、燻、調味、自由做）；DEV-FIX-PLAY：鈕放在卡片上緣（原本在卡片底下 top 104，被下面的日誌蓋住、點不到，版面稽核也一直算它重疊）
     const pot = G.countItem('pot_walk') > 0;
-    h += '<button class="btn gold" data-a="openCraft" data-v="peng" data-testid="btn-open-cook" title="營火 2 格（烤、燻）' + (pot ? '、行腳鍋 3 格（煮）' : '；帶行腳鍋還能煮') + '" style="position:absolute;left:8px;top:104px;width:122px;height:26px">' + (pot ? '烹食・營火與鍋' : '烹食・營火') + '</button></div>';
+    h += '<button class="btn gold" data-a="openCraft" data-v="peng" data-testid="btn-open-cook" title="營火 2 格（烤、燻）' + (pot ? '、行腳鍋 3 格（煮）' : '；帶行腳鍋還能煮') + '" style="position:absolute;left:0;top:-19px;width:140px;height:18px;font-size:12px;line-height:16px;padding:0">' + (pot ? '烹食・營火與鍋' : '烹食・營火') + '</button></div>';
     return h;
   }
   // 鎮衙委託單（UI-02-06、wording-map §2）：目標／地點／報酬／時限／風險寫在單上，不另開確認窗

@@ -1412,7 +1412,7 @@ window.SHL = (function () {
     if (N.kind === 'town') { S.scene = 'town'; S.townTab = null; S.trade = null; S.ward = null; if (NPC) NPC.enter(id); checkpointSnapshot(); } // DEV-NPC：進鎮補算人事、放路人
     else if (N.kind === 'wild' || N.kind === 'site') { S.scene = 'wild'; nodeState(id); const zl = SITES && SITES.zhangLv(id); if (zl && D.REGION_STR) log(D.REGION_STR.zhangIn[zl], 'bad'); } // DEV-NODE：新地點照野外畫面；DEV-REGION2：有瘴氣的地點記一行
     if (S.destBld) { const b = S.destBld, B = D.BUILDINGS[b]; S.destBld = null; if (N.kind === 'town' && B && B.place === id) setTab(b); else if (N.kind === 'town' && B && B.via === id) { enterNode(B.place); setTab(b); } } // DEV-CASINO：via＝從這個鎮的街上進（GD-39 渡陰關→後巷→骰坊）
-    else if (N.kind === 'dungeon') {
+    if (N.kind === 'dungeon') { // DEV-FIX-PLAY：跟 destBld 分開判，身上帶著要去的建築時走到地城也要進得了（原本是 else if，畫面卡住）
       S.scene = 'dungeon';
       if (window.SHL_DUN && window.SHL_DUN.on(id)) window.SHL_DUN.enter(id); // DEV-DUN：地城一律新制（網格，js/dun.js）
     }
