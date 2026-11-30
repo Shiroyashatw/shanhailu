@@ -20,6 +20,7 @@
   const DUNX = window.SHL_DUNUI || null; // DEV-DUN-a 新制地城的畫面（js/ui_dun.js）
   const MGX = window.SHL_MAGIC || null; // DEV-MAGIC-a 氣與祝（js/magic.js）：右欄氣條、熟練度「術」頁、術的行動、學術的按鈕；沒學過術時一律不出現
   const CSX = window.SHL_CASINO_UI || null; // DEV-CASINO 鬼市骰坊（js/ui_casino.js）：骰坊面板、牌桌浮層、牌桌按鍵
+  const FEELX = window.SHL_FEEL || null; // DEV-FEEL 回饋與警示（js/feel.js）：右欄條與牌的警示級、委託達成標記、墓誌銘的死因說明、危險行動的確認框
   const STX = window.SHL_SITES || null; // DEV-NODE 地點模板（js/sites.js）：野外畫面的建築列與「看」的按鈕
   // DEV-NODE：沒有手畫 wild_<id> 的新地點用組出來的 site_<id>
   const wildBg = (id) => (SC.has('wild_' + id) ? 'wild_' + id : SC.has('site_' + id) ? 'site_' + id : null);
@@ -320,18 +321,19 @@
     h += '<div class="pill clock' + (TS.weather[wx].length > 1 ? ' w2' : '') + '" style="left:76px;top:57px;width:136px" data-testid="clock" title="' + TS.clockTip.replace('{stamp}', stamp).replace('{weather}', TS.weather[wx]) + '"><span class="ckd">第 ' + G.dayOf(S.t) + ' 日・</span><b class="ckp" data-testid="phase">' + G.fmtPhase(S.t) + '</b><span class="ckm"> ' + G.fmtClock(S.t) + '</span><span class="ckw wx-' + wx + '" data-testid="weather"> ' + TS.weather[wx] + '</span></div>';
     const vit = (ic, gl, v, max, y, crit, tid, cls, marks, tip) => '<div class="vit ' + cls + (crit ? ' crit' : '') + '" style="top:' + y + 'px" data-testid="' + tid + '"' + (tip ? ' title="' + tip + '"' : '') + '>' + ico(ic, gl, 16) + '<div class="bar"><i style="width:' + Math.max(0, Math.min(100, (v / max) * 100)).toFixed(1) + '%"></i>' + (marks || '') + '</div><span class="num">' + Math.max(0, Math.round(v)) + '/' + max + '</span></div>';
     // 寒意條（Q2 甲）：只在寒意 > 0 或秋冬顯示；顯示時四條改 17px 間距，狀態列下移 5px，仍在分隔線之上
+    const fl = (k) => (FEELX ? FEELX.cls(S, k) : ''); // DEV-FEEL：留意 fl1／危險 fl2
     const cold = S.cold || 0, showCold = cold > 0 || G.seasonOf(S.t) >= 2, gap = showCold ? 17 : 20;
     const qb = MGX && MGX.qiOn() ? MGX.qiBar() : null; // DEV-MAGIC-a 4.4：沒有氣條的人畫面不變
-    h += qb ? vit('ui_hp', '命', S.hp, mh, 78, S.hp / mh <= 0.3, 'hp', 'v-hp qi', '<s data-testid="qi-bar" style="width:' + qb.pct.toFixed(1) + '%"></s>', tx(D.MAGIC_STR.qiTip, { hp: Math.max(0, Math.round(S.hp)), mh, qi: qb.n, qm: qb.m })).replace(/<span class="num">[^<]*/, '<span class="num" data-testid="qi">' + Math.max(0, Math.round(S.hp)) + '｜' + qb.n) : vit('ui_hp', '命', S.hp, mh, 78, S.hp / mh <= 0.3, 'hp', 'v-hp');
-    h += vit('ui_food', '食', S.food, 100, 78 + gap, S.food <= 20, 'food', 'v-food', '<b style="left:20%"></b>');
-    h += vit('ui_fat', '疲', S.fat, 100, 78 + gap * 2, S.fat >= 80, 'fat', 'v-fat', '<b style="left:80%"></b>');
-    if (showCold) h += vit('ui_cold', '寒', cold, 100, 78 + gap * 3, cold >= 60, 'cold', 'v-cold', '<b style="left:30%"></b><b style="left:60%"></b><b style="left:90%"></b>', TS.coldHint + '（' + G.stageOf('cold', cold).name + '）');
+    h += qb ? vit('ui_hp', '命', S.hp, mh, 78, S.hp / mh <= 0.3, 'hp', 'v-hp qi' + fl('hp'), '<s data-testid="qi-bar" style="width:' + qb.pct.toFixed(1) + '%"></s>', tx(D.MAGIC_STR.qiTip, { hp: Math.max(0, Math.round(S.hp)), mh, qi: qb.n, qm: qb.m })).replace(/<span class="num">[^<]*/, '<span class="num" data-testid="qi">' + Math.max(0, Math.round(S.hp)) + '｜' + qb.n) : vit('ui_hp', '命', S.hp, mh, 78, S.hp / mh <= 0.3, 'hp', 'v-hp' + fl('hp'));
+    h += vit('ui_food', '食', S.food, 100, 78 + gap, S.food <= 20, 'food', 'v-food' + fl('food'), '<b style="left:20%"></b>');
+    h += vit('ui_fat', '疲', S.fat, 100, 78 + gap * 2, S.fat >= 80, 'fat', 'v-fat' + fl('fat'), '<b style="left:80%"></b>');
+    if (showCold) h += vit('ui_cold', '寒', cold, 100, 78 + gap * 3, cold >= 60, 'cold', 'v-cold' + fl('cold'), '<b style="left:30%"></b><b style="left:60%"></b><b style="left:90%"></b>', TS.coldHint + '（' + G.stageOf('cold', cold).name + '）');
     const band = G.loadBand(); const c = S.combat;
     const cst = G.stageOf('cold', cold);
     const sts = [
-      ['st_bleed', '血', c && c.bleed > 0, '流血'], ['st_poison', '毒', c && c.poison > 0, '中毒'], ['', '餓', S.food < 20, '飢餓：回復停滯'], ['', '倦', S.fat >= 80, '力竭：命中與腳程下降'],
+      ['st_bleed', '血', c && c.bleed > 0, '流血'], ['st_poison', '毒', c && c.poison > 0, '中毒'], ['', '餓', S.food < 20, '飢餓：回復停滯', fl('food')], ['', '倦', S.fat >= 80, '力竭：命中與腳程下降', fl('fat')],
       ['', '重', band.id === 'heavy' || band.id === 'over', '超載'], ['st_corrupt', '蝕', S.corrupt > 0, '侵蝕 ' + S.corrupt + '：生命上限 −' + S.corrupt],
-      ['', '寒', cold >= 30, TS.stat.cold + '：' + cst.name, ' wc-' + cst.color + (cst.blink ? ' blink' : '')],
+      ['', '寒', cold >= 30, TS.stat.cold + '：' + cst.name, ' wc-' + cst.color + (cst.blink ? ' blink' : '') + fl('cold')],
     ].filter((x) => x[2]);
     // DEV-WX（SPEC-WX 第 4 節「右欄：現在的天況與風，一定看得到」）：天況在時間列、風在狀態列最前面（圖示＋風級＋風向）；
     // 連日天象來襲或過後時再加一張天象牌。狀態多的時候風牌只留圖示，不擠掉護甲與傷害
@@ -371,8 +373,9 @@
     h += '<div class="jhead" style="top:412px" data-a="journal" data-v="quest"><b>委託 ' + aq.length + '</b><span class="sub">點開看全部</span></div>';
     if (!aq.length) h += '<div class="jent sub" style="top:430px" data-testid="bounty">（無）到委託板接榜</div>';
     aq.slice(0, 3).forEach((q, i) => {
+      const rdy = FEELX && FEELX.ready(q); // DEV-FEEL：條件已達成的委託標出來，寫明回哪裡交
       const due = q.due ? (q.due - day <= 0 ? '今日截止' : '剩 ' + (q.due - day) + ' 天') : '長期';
-      h += '<div class="jent' + (q.status === 'done' ? ' done' : '') + '" style="top:' + (430 + i * 34) + 'px" data-a="journal" data-v="quest"' + (i === 0 ? ' data-testid="bounty"' : '') + '>' + ico(q.ic, q.g, 24) + '<span class="jt"><b>' + qShort(q) + '</b><span class="js">' + cut(G.questWhere(q), 9) + '・<span class="' + (q.due && q.due - day <= 0 ? 'red' : '') + '">' + due + '</span></span></span><span class="rw">' + G.questReward(q) + '</span></div>';
+      h += '<div class="jent' + (q.status === 'done' ? ' done' : '') + (rdy ? ' feel-ready' : '') + '" style="top:' + (430 + i * 34) + 'px" data-a="journal" data-v="quest"' + (i === 0 ? ' data-testid="bounty"' : '') + (rdy ? ' data-feel-ready="1"' : '') + '>' + ico(q.ic, q.g, 24) + '<span class="jt"><b>' + qShort(q) + '</b><span class="js">' + (rdy ? '<span class="feel-go">' + cut('回' + D.NODES[q.town].name + '・' + FEELX.handIn(q) + '交付', 11) + '</span>' : cut(G.questWhere(q), 9) + '・<span class="' + (q.due && q.due - day <= 0 ? 'red' : '') + '">' + due + '</span>') + '</span></span><span class="rw">' + G.questReward(q) + '</span></div>';
     });
     // 傳聞（兩行大字）
     h += '<div class="jhead" style="top:538px" data-a="journal" data-v="rumor"><b>傳聞 ' + S.rumors.length + '/' + D.RUMOR.max + '</b><span class="sub">點開看全文</span></div>';
@@ -1194,6 +1197,7 @@
     // UI-01 §4：墓題「{全名}之墓」；副標「平民出身」四字固定（善惡段、所屬、終局三種寫法不在本包）
     let h = '<div class="epitaph" data-testid="epitaph"><div class="sub">墓誌銘</div><h1 data-testid="epitaph-title">' + esc(d.name) + '之墓</h1><div class="ep-sub" data-testid="epitaph-sub">' + (d.ident ? [d.ident.main, d.ident.guild].filter(Boolean).map((x) => esc(x) + '・').join('') : '') + '平民出身・享年 ' + d.age + '・卒於' + d.when + '・' + d.where + '</div>';
     h += '<div class="ep-line">死因：<b>' + esc(d.cause) + '</b></div>';
+    if (FEELX) h += FEELX.deathHtml(S); // DEV-FEEL：餓死、凍死、力竭時列死前的警示與最後一次吃東西
     if (d.epitaph && d.epitaph.graveReason === 'yz_grudge') h += '<div class="ep-line" data-testid="epitaph-yz">' + D.GRAVE_STR.noGrave + '</div>'; // DEV-GRAVE
     if (d.epitaph && D.EVIL_STR) ['renluSold', 'rescued'].forEach((k) => { if (d.epitaph[k] >= 1) h += '<div class="ep-line" data-testid="epitaph-' + k + '">' + tx(D.EVIL_STR[k === 'renluSold' ? 'epiSold' : 'epiRescued'], { n: d.epitaph[k] }) + '</div>'; }); // DEV-EVIL-a：經手、救回（SPEC-EVIL 10.4）
     h += '<div class="ep-line">行走 ' + d.hours + ' 小時，歷 ' + d.days + ' 日（' + d.date + '）</div>';
@@ -1334,6 +1338,7 @@
       h += '</div>';
     } else {
       h += '<h2>選單</h2><p>存檔模式：<b>純永久死亡</b>（城鎮檢查點模式為架構預留，本版不開放）</p><p>存檔位置：瀏覽器 localStorage「' + G.SAVE_KEY + '」，每次行動自動存檔。</p>';
+      if (FEELX) h += FEELX.menuHtml(S); // DEV-FEEL：危險行動先提醒的開關
       h += '<button class="btn" data-a="restartAsk" data-testid="btn-abandon" style="margin-top:12px">放棄此生並重開</button>';
     }
     return h + '</div>';
@@ -1482,7 +1487,7 @@
   });
   document.addEventListener('pointercancel', endDrag);
 
-  document.addEventListener('click', (ev) => {
+  const onAct = (ev) => { // DEV-FEEL：點擊處理改成具名函式，經 SHL_FEEL.click 包住（危險行動先攔）
     if (suppressClick) { suppressClick = false; ev.preventDefault(); return; }
     const el = ev.target.closest('[data-a]'); if (!el || el.disabled || el.classList.contains('dis')) return;
     const a = el.getAttribute('data-a'); const v = el.getAttribute('data-v');
@@ -1596,7 +1601,8 @@
       case 'restartAsk': if (window.confirm('確定放棄此生？存檔將刪除。')) G.restart(); return;
       default: if (WUI && WUI.act(a, v, S, G)) return renderAll(G.state);   // 世界地圖資訊卡、勢力總覽
     }
-  });
+  };
+  document.addEventListener('click', (ev) => (FEELX ? FEELX.click(ev, onAct) : onAct(ev)));
   document.addEventListener('input', (ev) => { if (ev.target.closest && ev.target.closest('.nm-in')) syncNaming(); });
   document.addEventListener('compositionend', (ev) => { if (ev.target.closest && ev.target.closest('.nm-in')) syncNaming(); });
   document.addEventListener('contextmenu', (ev) => {

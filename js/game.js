@@ -816,6 +816,7 @@ window.SHL = (function () {
     opts = opts || {};
     if (!(hours > 0)) { if (hours < 0) console.assert(false, 'passTime：時數不可為負', hours); return; }
     const mins = Math.round(hours * 60); if (mins <= 0) return;
+    if (GUARD) guardCheck(hours, opts); // DEV-FEEL：危險行動先攔
     timeFields(S);
     const t0 = S.t;
     WXACC = { camp: 0, storm: 0, mist: 0 };
@@ -839,11 +840,33 @@ window.SHL = (function () {
     const dead = st.hp <= 0;
     return { food: Math.round(st.food), fat: Math.round(st.fat), cold: Math.round(st.cold), hp: Math.max(0, Math.round(st.hp)), dead, deathIn: dead ? (st.deadAt - S.t) / 60 : null, cause: dead ? st.cause : null };
   }
+  // DEV-FEEL（SPEC-TIME 6.7）：危險行動先攔。UI 的一次點擊用 guarded 包起來；其中任何一次 passTime 照固定消耗推算（previewSurvival，不擲骰）
+  // 會讓飽食歸零並扣到生命、或會死，就撤回整個行動（S 換回點擊前的快照），回傳推算結果給 UI 出確認框。ack＝玩家選了「照走」。
+  // 戰鬥中、死後、設定「危險行動不再提醒」（S.meta.noGuard）時不攔；直接呼叫遊戲函式（測試、模擬）不經過這裡
+  let GUARD = null;
+  const GUARD_STOP = { guard: true };
+  function guardCheck(hours, opts) {
+    if (GUARD.ack || GUARD.trip) return;
+    const pv = previewSurvival(hours, opts);
+    if (!pv.dead && !(pv.food <= 0 && pv.hp < Math.round(S.hp))) return;
+    GUARD.trip = { hours, food: Math.round(S.food), hp: Math.round(S.hp), pv };
+    throw GUARD_STOP;
+  }
+  function guarded(fn, ack) {
+    if (!S || S.dead || S.combat || GUARD || (S.meta && S.meta.noGuard)) return fn();
+    let snap; try { snap = structuredClone(S); } catch (e) { return fn(); }
+    const g = (GUARD = { ack: !!ack, trip: null });
+    try { fn(); } catch (e) { if (e !== GUARD_STOP) throw e; } finally { GUARD = null; }
+    if (!g.trip) return null;
+    S = snap; save(); emit(); // 撤回（攔下時若被 Time.on 吞掉例外、行動已跑完，也一樣換回）
+    return g.trip;
+  }
   // 預測會死時的二次確認（6.5、B15）：同一個行動在同一時刻按第二次才執行；不存檔
   // DEV-BAL1：warn（選填）＝不會死但很冒險時的提醒（颶風來襲走野徑），同一套「按第二次才動身」
   let deathAck = null;
   function deathConfirm(key, pv, warn) {
     if (!pv.dead && !warn) { deathAck = null; return true; }
+    if (GUARD && !warn) { deathAck = null; return true; } // DEV-FEEL：點擊的行動由確認框攔，不再「按第二次」
     if (deathAck === key) { deathAck = null; return true; }
     deathAck = key;
     if (warn) log(warn, 'bad');
@@ -2768,6 +2791,7 @@ window.SHL = (function () {
     timeFields(S);
     const si = sleepInfo(), X = D.CAMP_STR, key = 'camp:' + S.t + ':' + (si.lit ? 1 : 0);
     const pv = previewSurvival(si.hours, si.opts);
+    if (GUARD) pv.dead = false; // DEV-FEEL：會死改由確認框攔
     if ((si.short || pv.dead) && campAck !== key) {
       campAck = key;
       if (si.short) log(X.shortWood.replace('{n}', si.short) + '。' + (pv.dead ? '' : X.shortAgain), 'bad');
@@ -3740,6 +3764,7 @@ window.SHL = (function () {
     skyInfo, lookSky, clearRoad, blockedEdge, fireBlock, fireBlockText, wxFxMult, wxHitAdd, omenLine, wxTownAdj, wxCampRiskMul, harshWx, aftermathInfo, edgeOpen, windName, evName, wxDayName, wxPoints, wxHerbMax, woodMult, snowpack, rainCoat, wxStatus,
     combatAction, combatActions, combatOrder, combatView, combatDecide, takeFx, toggleRetreat, toggleDrop, retreatChance, selWt, setTarget, playerSpeed, lootDone,
     eventChoose, eventDone, setOverlay, setProfTab, setJournalTab, sysCamp,
+    guarded, // DEV-FEEL：js/feel.js 包住 UI 的點擊
     // DEV-LAW：js/law.js 用的內部介面（不給 UI 用）
     _attachLaw: (L) => { LAW = L; },
     _attachRoute: (R) => { ROUTE = R; }, // DEV-ROUTE：js/route.js
