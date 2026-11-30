@@ -12,7 +12,7 @@
  *      追獵（獵手）：手上有獸跡、人在那個地點時，花 1 小時用追蹤熟練擲一次；成功就開戰且先手，失敗可再試。
  *      異獸：老獵的異獸獵單出赤鬃異豬；山獵盟獵手以上獵到異獸一定取得內丹（盟裡教的取丹手法）。異獸一律多掉一張異獸皮（皮件材料）。
  *   5. 老獵：追蹤、剝皮熟練成長 +25%（game.js 的 prof.gain 修正器）；在獵棚問得到下一次獸潮幾天後到（獸潮前的預警）。
- *   不做（另一包）：活獸、賣內丹與獸跡給邪派、盟規除名（4.1c 暗路）。合獸門只留敵對欄位與買主表資料。
+ *   暗路（活捉、活獸、賣內丹與獸跡、盟規、記仇；SPEC-DARK 4.3、5.3）在 js/dark_hunt.js（DEV-DARK-d）；這一檔只放買主表與盟規的資料。
  *
  * 存檔欄位：S.ident.x.shanlie = { traps: { 地點: 布陷日 }, keep: { 地點: 留陷日 } }（第一次設陷才建立）；獸跡差事 j.loc、j.enemy、j.killed。
  */
@@ -71,17 +71,23 @@
       { kind: 'sl_mark', min: 1, w: 3, at: [HUT] },
       { kind: 'sl_mark', rare: true, min: 2, w: 2, at: [HUT] },
     ],
-    // 買主表（3.9）：暗路（馴獸棚、寄魂鋪、霧客、斷路幫）等黑市那一包，只放資料
+    // 買主表（3.9）：帶 at 的是黑買主，js/dark.js 併進登記表（SPEC-DARK 4.3，DEV-DARK-d）；霧客（飲霧宗）歸 SPEC-EVIL
     buyers: {
       hide: [{ who: HUT, stance: '正', mult: 1.0, tags: [] }, { who: QM, stance: '正', mult: 1.0, tags: ['rep:dawn'] }, { who: 'hy_leather', stance: '正', mult: 1.0, tags: ['rep:pijiang'] }],
-      beast_core: [{ who: 'duyin', stance: '正', mult: 1.0, tags: [] }, { who: 'jihun', stance: '黑', mult: 1.5, tags: ['karma:mid_evil'], pending: 'DEV-BLACK' }, { who: 'yinwu', stance: '黑', mult: 1.5, tags: ['karma:mid_evil'], pending: 'DEV-BLACK' }],
-      live: [{ who: 'xunshou', stance: '黑', mult: 3, tags: ['karma:mid_evil', 'rep:heshou'], pending: 'DEV-BLACK' }],
-      mark: [{ who: 'duanlu', stance: '黑', fixed: 15, tags: ['karma:light_evil'], pending: 'DEV-BLACK' }],
+      beast_core: [{ who: 'duyin', stance: '正', mult: 1.0, tags: [] },
+        { id: 'jihun:core', who: 'jihun', at: 'houxiang_2', stance: '黑', mult: 1.5, base: 'duyin', cap: 1, deed: 'aid_jiuyou', rule: [F, 'sl_core'], eye: 0.10, flow: 'core' }, // 55 × 1.5 ＝ 82；不犯盟規，被檢舉扣聲望（sl_core）
+        { who: 'yinwu', stance: '黑', mult: 1.5, tags: ['karma:mid_evil'], pending: 'SPEC-EVIL' }],
+      // 籠中獸：活獸價＝平常的戰利品價值 × 2.5（灰髯狼 36、山豬 54、赤鬃異豬 160）
+      live: [{ id: 'xunshou:live', who: 'xunshou', at: 'xunshou_0', stance: '黑', items: ['live_wolf', 'live_boar', 'live_redboar'], price: { live_wolf: 36, live_boar: 54, live_redboar: 160 }, cap: 2, deed: 'sell_live', rule: [F, 'sl_live'], eye: 0.15, flow: 'live' }],
+      // 獸跡（手上還沒做完的 sl_mark 差事）：不是物品，在黑攤的「動靜」裡賣（js/dark_hunt.js），所以不帶 at
+      mark: [{ id: 'heitan:track', who: 'duanlu', bid: 'heitan_0', stance: '黑', price: 15, cap: 1, deed: 'sell_track', rule: [F, 'sl_poach'], eye: 0.20 }],
     },
     mark: null,
+    // 除名的後果：記仇（js/dark.js 記 S.dark.grudge；獵棚不收不賣、獸徑遇獵手在 js/dark_hunt.js）；不用 refuseAt：入口含破曉軍需帳，規格只說獵棚
     rules: [
-      { id: 'sl_live', text: '不得賣活獸給合獸門', punish: { expel: true, grudge: true }, deed: null, pending: 'DEV-BLACK' },
-      { id: 'sl_poach', text: '不得在盟的獵場替外人捕獸', punish: { expel: true, grudge: true }, deed: null, pending: 'DEV-BLACK' },
+      { id: 'sl_live', text: '不得賣活獸給合獸門', punish: { expel: true, grudge: true }, deed: null },
+      { id: 'sl_poach', text: '不得在盟的獵場替外人捕獸', punish: { expel: true, grudge: true }, deed: null },
+      { id: 'sl_core', text: '把內丹賣給邪派', punish: { expel: false, rep: -3 }, deed: null, quiet: true }, // 不是盟規：被檢舉時聲望 −3（SPEC-DARK 4.3）
     ],
   };
 
@@ -122,7 +128,8 @@
   // 獸跡的地點：有這種野獸獸跡的野外（不含要探查才出現的）；異獸照山豬的獵場
   function markLocs(enemy, t) {
     const want = enemy === HUNT.rare.enemy ? 'boar' : enemy, SE = window.SHL_SEASON;
-    return Object.keys(D.WILDS).filter((id) => D.NODES[id] && !D.NODES[id].hidden && D.WILDS[id].points.some((p) => p.kind === 'track' && p.enemy === want && (t === undefined || !SE || SE.capOf(p, id, t) > 0))).sort();
+    const tk = (K.S && K.S.dark && K.S.dark.flow.track) || {}, d = t === undefined ? (K.S ? day() : 0) : K.dayOf(t); // DEV-DARK-d：賣過獸跡的地點 3 日內不出獸跡差事
+    return Object.keys(D.WILDS).filter((id) => D.NODES[id] && !D.NODES[id].hidden && !(tk[id] >= d) && D.WILDS[id].points.some((p) => p.kind === 'track' && p.enemy === want && (t === undefined || !SE || SE.capOf(p, id, t) > 0))).sort();
   }
 
   // ================= 差事種類 =================
@@ -233,14 +240,14 @@
   });
   TM.on('combat.win', (e) => {
     (e.enemies || []).forEach((en) => {
-      const E = D.ENEMIES[en.id]; if (!E || !E.beast) return;
+      const E = D.ENEMIES[en.id]; if (!E || !E.beast || en.caught) return; // DEV-DARK-d：活捉的不算殺、不取丹
       if (E.rare && D.ITEMS.beast_hide) e.gains.push({ k: 'beast_hide', n: 1, q: 'blue' }); // 異獸皮（SPEC-CRAFT-2 第 3 節；不擲骰）
       if (rank() < 0) return;
       RT.tally('kill:' + en.id);
       if (E.rare && rank() >= 1 && !e.gains.some((g) => g.k === 'beast_core')) { e.gains.push({ k: 'beast_core', n: 1 }); K.log(STR.core, 'good'); }
     });
     const hm = e.ctx && e.ctx.hm, j = hm && RT.myJobs(F).find((x) => x.id === hm);
-    if (j) { j.killed = true; K.log(tx(STR.killed, { name: enemyName(j.enemy) }), 'good'); }
+    if (j && (e.enemies || []).some((x) => !x.caught)) { j.killed = true; K.log(tx(STR.killed, { name: enemyName(j.enemy) }), 'good'); }
   });
   // 老獵：追蹤、剝皮熟練成長 +25%
   TM.mod('prof.gain', (c) => ((c.id === 'zong' || c.id === 'bo') && K.S && K.S.ident && RT.hasSkill('sl_grow') ? HUNT.grow : 1));
