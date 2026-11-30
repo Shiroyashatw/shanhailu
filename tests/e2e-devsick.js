@@ -439,7 +439,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
     const SY = D.ROUTE.SYMPTOMS; let d1 = 0; for (let d = day(); d < day() + 200 && !d1; d++) { const L0 = R.heal.patients('hy_apoth', d); if (L0.filter((p) => p.syms.some((x) => SY[x].sick)).length >= 2 && L0.some((p) => p.severe)) d1 = d; }
     if (d1) at('huiyao', d1, 10); G.setTab('hy_apoth'); R.open('xuanhu'); R.uiAct('act:heal')`);
   const p11 = await ev(page, `const syms = Array.from(document.querySelectorAll('[data-testid^=heal-sym-]')).map((e) => e.textContent); return { syms, all: Object.keys(D.ROUTE.SYMPTOMS) };`);
-  check('[第 3 節・行醫] 症狀表＝外傷流血、中毒＋五種病；病患卡顯示新症狀（含重症）', JSON.stringify(p11.all) === JSON.stringify(['wound', 'poison', 'fenghan', 'fuji', 'zhang', 'nong', 're']) && p11.syms.some((t) => /風寒|腹疾|瘴病|創口化膿|熱症/.test(t)) && p11.syms.some((t) => /重症・/.test(t)), p11);
+  check('[第 3 節・行醫] 症狀表＝外傷流血、中毒＋五種病（DEV-EVT-b 另加時疫，只在疫期出現）；病患卡顯示新症狀（含重症）', JSON.stringify(p11.all) === JSON.stringify(['wound', 'poison', 'fenghan', 'fuji', 'zhang', 'nong', 're', 'yi']) && p11.syms.some((t) => /風寒|腹疾|瘴病|創口化膿|熱症/.test(t)) && p11.syms.some((t) => /重症・/.test(t)), p11);
   await shot(page, 'devsick-12-heal-new-symptoms.png');
   await ui(page, `S.overlay = null; G.setTab(null)`);
 

@@ -166,7 +166,7 @@ window.SHL_EVT = (function () {
     live().forEach((e) => {
       if (!towns(e).includes(st.loc) || B.place !== st.loc) return;
       actsOf(e).forEach((k) => {
-        const A = ACTS[k], did = A.daily && e.acts[k] === today(); if (!actHere(A, bid)) return;
+        const A = ACTS[k], did = A.daily && e.acts[k] === today(); if (!actHere(A, bid) || (H(e).hide && H(e).hide(e, k, bid))) return; // hide：處理器可以藏掉某處的行動（DEV-EVT-b：被波及的鎮沒有疫棚）
         out.push({ k: e.id + ':' + k, label: '〔' + def(e).name + '〕' + A.label, note: did ? STR.done : A.note || '', off: !!did, run: () => runAct(e, k) });
       });
     });

@@ -50,8 +50,15 @@ window.SHL_SICK_DATA = (function () {
       lightTxt: '疲累累積 +25%、飽食消耗 +25%', severeTxt: '有時會昏倒（時間過去 2 小時）',
       omen: '日頭底下一陣眼花，汗出不來。', cureTxt: '涼：薄荷做的涼藥',
     },
+    // DEV-EVT-b 第六種病（SPEC-EVT 5.1.4）：只在時疫的疫區染上（js/evt_plague.js 經 Time.mod('sick.yiZone') 回答 base；sick.js 逐片累積）
+    yi: {
+      name: '時疫', g: '疫', base: 0, cure: { main: 'liang', all: ['liang', 'huadu'], min: '中' }, fx: [],
+      light: { fatMult: 1.25, maxHp: -0.10 }, severe: { maxHp: -0.25, drain: 0.5, travelMax: 6 },
+      lightTxt: '疲累累積 +25%、生命上限 −10%', severeTxt: '生命上限 −25%、每小時掉 0.5 點生命、不能趕路超過 6 小時',
+      omen: '喉嚨乾得發燙，身上起了幾點紅疹。', cureTxt: '涼為主、帶化毒（中以上）：清瘟散',
+    },
   };
-  const ORDER = ['fenghan', 'fuji', 'zhang', 'nong', 're'];
+  const ORDER = ['fenghan', 'fuji', 'zhang', 'nong', 're', 'yi'];
 
   // ================= 1.1 得病條件（初值；規格沒寫的標取值） =================
   const COND = {
@@ -69,6 +76,7 @@ window.SHL_SICK_DATA = (function () {
     heatH: 6,                         // 熱旱期間白天在野外活動超過 6 小時
     armorHeatH: 4,                    // 取值：夏季穿重甲趕路，累計 4 小時擲一次（規格沒寫時數）
     omenAt: 0.5,                      // 條件累積到一半時給預兆
+    yiH: 8, yiWard: 0.5,              // DEV-EVT-b：在疫區每待滿 8 小時擲一次時疫（每日最多一次）；當天吃過帶「防」（use.ward）的藥 ×0.5
   };
 
   // ================= 1.2 抵抗（初值） =================
@@ -152,12 +160,12 @@ window.SHL_SICK_DATA = (function () {
     diagGuild: '（懸壺社社徒半價）', diagShut: '要在藥鋪、藥攤、傷兵帳才能看診。',
     tabName: '病', tabNone: '你還沒生過病。', tabCur: '現在的病', tabHist: '得過的病',
     sev: { light: '輕症', severe: '重症' }, sevShort: { light: '輕', severe: '重' },
-    how: { cold: '凍太久', wet: '淋雨淋雪', raw: '生吃{item}', drink: '喝了生水', soup: '吃到壞掉的湯', swamp: '在沼地待太久', swampNight: '在沼地過夜', wound: '傷口沒處理', heat: '熱旱天在野外曬太久', armor: '夏天穿重甲趕路' },
+    how: { plague: '在疫區染上', cold: '凍太久', wet: '淋雨淋雪', raw: '生吃{item}', drink: '喝了生水', soup: '吃到壞掉的湯', swamp: '在沼地待太久', swampNight: '在沼地過夜', wound: '傷口沒處理', heat: '熱旱天在野外曬太久', armor: '夏天穿重甲趕路' },
     cure: { med: '吃{med}', diag: '看診', self: '自己好了', block: '先吃藥擋掉' },
     causeSick: '病重不起',
   };
   // 方子抄本（流浪商人偶爾有）：用了就學會那張圖譜。價錢（初值）：良方 30 兩
-  const RX = { r_zx: 30, r_zhang: 30, r_qh: 30 };
+  const RX = { r_zx: 30, r_zhang: 30, r_qh: 30, r_wen: 30 }; // r_wen：清瘟散（DEV-EVT-b；疫期藥鋪賣，SPEC-EVT 5.1.5）
 
   return { LIST, ORDER, COND, RESIST, COURSE, TIERS, DIAG, RAW, RAW_H, DRINK, BAD_SOUP, FAINT, PEDDLER, STR, RX };
 })();
