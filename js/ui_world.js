@@ -506,7 +506,7 @@
   // ---- 右上工具列、圖例、資訊卡 ----
   function uiHtml(S, ctx, L) {
     let h = '<div class="wm-ctl" data-testid="map-tools">';
-    if (INK()) { const st = INK().status(); h += '<button class="btn wbtn wink' + (st === 'ready' ? ' on' : '') + (st === 'failed' ? ' fail' : '') + '" data-a="wink" data-testid="btn-ink" title="' + (st === 'failed' ? '無法使用：' + esc(INK().why()) + '（已退回原本的地圖）' : st === 'loading' ? '水墨載入中…' : '世界地圖水墨風格（試作）') + '">水墨<br>（試作）</button>'; }   // DEV-MAP-INK
+    if (INK()) { const st = INK().status(); h += '<button class="btn wbtn wink' + (st === 'ready' ? ' on' : '') + (st === 'failed' ? ' fail' : '') + '" data-a="wink" data-testid="btn-art" title="' + (st === 'failed' ? '無法使用：' + esc(INK().why()) + '（已退回像素地圖）' : st === 'loading' ? '水墨載入中…' : st === 'ready' ? '水墨輿圖（點了改用像素地圖）' : '像素地圖（點了改用水墨輿圖）') + '">水墨</button>'; }   // DEV-ART2-b：水墨輿圖開關（同選單）
     h += '<button class="btn wbtn gold" data-a="whome" data-testid="btn-region" title="回到我這裡（Home）">回到我這裡</button>';
     h += '<button class="btn wbtn" data-a="wall" data-testid="btn-continent" title="看全大陸">看全大陸</button>';
     h += '<button class="btn wbtn' + (FL ? ' on' : '') + '" data-a="wlayer" data-v="faction" data-testid="layer-faction" title="勢力範圍圖層">勢力範圍</button>';
@@ -618,7 +618,7 @@
       d.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + k + ')';
     });
     attachTiles(se);
-    if (inkOn()) INK().frame(V);
+    if (inkOn()) INK().frame(V, rest);   // DEV-ART2-b：停下來（rest）才重畫底圖，途中只移動舊貼圖
     const g = EL.querySelector('.wsvg-g'); if (g) g.setAttribute('transform', gT());
     if (FL) { const k = V.z / 2; FW.style.transform = 'translate(' + (HX - V.cx * V.z) + 'px,' + (HY - V.cy * V.z) + 'px) scale(' + k + ')'; }
     if (!OVL) OVL = Array.from(EL.querySelectorAll('[data-wx]')).map((e) => [e, +e.getAttribute('data-wx'), +e.getAttribute('data-wy'), +e.getAttribute('data-ox'), +e.getAttribute('data-oy')]);
@@ -742,9 +742,9 @@
     OVL = null;
   }
   function rebuild() { if (!EL || !LAST) return; rebuildDom(); applyFrame(true); syncTiles(true); }
-  // DEV-MAP-INK：水墨底圖接上或拿下（瓦片層藏起來／放回來）
+  // DEV-MAP-INK／DEV-ART2-b：水墨底圖接上或拿下（瓦片層藏起來／放回來）；載入完成只接畫布，開關真的變了才重排
   function inkLayer() { const on = inkOn(); TW.style.display = on ? 'none' : ''; EL.classList.toggle('ink', on); if (on) INK().mount(EL); else INK().unmount(); }
-  function inkSync() { if (!EL || !LAST || !INK()) return; inkLayer(); rebuild(); }
+  function inkSync() { if (!EL || !LAST || !INK()) return; const was = EL.classList.contains('ink'); inkLayer(); if (was !== inkOn()) rebuild(); else { applyFrame(true); const b = EL.querySelector('.wink'); if (b) b.classList.toggle('on', INK().status() === 'ready'); } }
   function zoomStep(dir, px, py) {
     const base = ANIM ? ANIM.to : V, i = ladderIdx(base.z), j = clamp(i + dir, 0, ZL.length - 1);
     if (j === i) return;

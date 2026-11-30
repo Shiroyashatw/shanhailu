@@ -1137,37 +1137,6 @@ h4 { margin-top: 0; }
 .wmap.moving .mlabel, .wmap.moving .wlbl, .wmap.moving .wtitle, .wmap.moving .here, .wmap.moving .tipbubble, .wmap.moving .wfac, .wmap.moving .cchip, .wmap.moving .wclu span, .wmap.moving .wbrk { visibility: hidden; }
 .wnote { position: absolute; left: 8px; top: 8px; height: 22px; padding: 0 10px; z-index: 6; display: flex; align-items: center; border: 1px solid #c8463a; background: rgba(42, 15, 12, .92); color: #f3b9a8; font-size: 12px; white-space: nowrap; pointer-events: none !important; }
 
-/* ===== DEV-MAP-INK：世界地圖水墨試作（.wmap.ink 只在試作打開、PixiJS 底圖接上時出現；切換鈕兩種模式都有） ===== */
-.wbtn.wink { padding: 0 4px; font-size: 10px; line-height: 11px; }
-.wbtn.wink.fail { opacity: .55; text-decoration: line-through; }
-.wm-ink { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; }
-.wmap.ink { background-color: #ece5d4; background-image: none !important; }
-.wmap.ink .wr-cas { stroke: #ece5d4; stroke-opacity: .7; }
-.wmap.ink .wr.rd { stroke: #2b2620; stroke-width: 2.4; stroke-opacity: .85; }
-.wmap.ink .wr.tr { stroke: #5a4a38; stroke-width: 1.3; stroke-dasharray: 5 3; stroke-opacity: .8; }
-.wmap.ink .wr.r2 { stroke: #8a5a2c; }
-.wmap.ink .wr.r3 { stroke: #a8332a; }
-.wmap.ink .wsvg.far .wr.rd:not(.on) { stroke-width: 1.4; }
-.wmap.ink .wr-glow { stroke: #a8332a; stroke-opacity: .16; }
-.wmap.ink .mnode { border: 1px solid #2b2620; background: rgba(236, 229, 212, .92); box-shadow: 0 0 0 1px rgba(236, 229, 212, .7), 1px 2px 0 rgba(43, 38, 32, .25); }
-.wmap.ink .mnode:hover { border-color: #a8332a; }
-.wmap.ink .mnode.cur { border: 2px solid #a8332a; box-shadow: 0 0 0 2px rgba(236, 229, 212, .85), 0 0 10px rgba(168, 51, 42, .45); }
-.wmap.ink .mnode.dest { border: 2px solid #1e1b17; background: #f6f0e2; }
-.wmap.ink .mlabel { background: rgba(236, 229, 212, .88); border: none; border-bottom: 1px solid rgba(43, 38, 32, .5); color: #1e1b17; font-family: var(--serif); }
-.wmap.ink .mlabel.curl, .wmap.ink .mlabel:hover { color: #a8332a; border-color: #a8332a; }
-.wmap.ink .here { background: #a8332a; color: #f6f0e2; font-family: var(--serif); }
-.wmap.ink .here.destl { background: #1e1b17; color: #f6f0e2; }
-.wmap.ink .wtitle { color: rgba(30, 27, 23, .55); text-shadow: 0 0 4px rgba(236, 229, 212, .9); }
-.wmap.ink .wclu { border: 1px solid #2b2620; background: rgba(236, 229, 212, .94); color: #1e1b17; box-shadow: 1px 2px 0 rgba(43, 38, 32, .25); }
-.wmap.ink .wclu .wclu-n { background: #a8332a; color: #f6f0e2; box-shadow: none; }
-.wmap.ink .wclu.dim { border-color: rgba(43, 38, 32, .4); color: #4a4238; background: rgba(236, 229, 212, .8); }
-.wmap.ink .wlbl, .wmap.ink .wlbl.nb { color: #3a342c; background: rgba(236, 229, 212, .8); border-color: rgba(43, 38, 32, .3); }
-.wmap.ink .wpt { opacity: .9; filter: sepia(.4) saturate(.7); background: rgba(246, 240, 226, .9); border: 1px solid rgba(43, 38, 32, .55); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-.wmap.ink .wpt:hover, .wmap.ink .wpt.sel { border-color: #a8332a; }
-.wmap.ink .cchip { background: rgba(236, 229, 212, .9); color: #3a342c; border-color: rgba(43, 38, 32, .45); }
-.wmap.ink .cchip.on { color: #a8332a; border-color: #a8332a; }
-.wmap.ink .wbrk { background: #f6f0e2; color: #a8332a; border-color: #a8332a; }
-
 /* ===== DEV-ATB-UI 行動軌道與單位的行動條（SPEC-ATB R.3.1）：舞台 x 256–696、y 2–46 是軌道（兩道上下錯開、頭像 22），48–62 是「接下來」；敵人狀態牌往下挪到 62 ===== */
 .ctrack { position: absolute; left: 250px; top: -4px; width: 534px; height: 62px; }
 .ctrack .trail { position: absolute; left: 0; top: 0; width: 440px; height: 44px; }

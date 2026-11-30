@@ -1388,6 +1388,7 @@
       h += '<h2>選單</h2><p>存檔模式：<b>純永久死亡</b>（城鎮檢查點模式為架構預留，本版不開放）</p><p>存檔位置：瀏覽器 localStorage「' + G.SAVE_KEY + '」，每次行動自動存檔。</p>';
       if (FEELX) h += FEELX.menuHtml(S); // DEV-FEEL：危險行動先提醒的開關
       if (GDX) h += GDX.menuHtml(); // DEV-GUIDE-a：引導三檔（全開／安靜／只留頁）
+      if (window.SHL_STAGE) h += window.SHL_STAGE.menuHtml(); // DEV-ART2-b：水墨輿圖開關
       h += '<button class="btn" data-a="restartAsk" data-testid="btn-abandon" style="margin-top:12px">放棄此生並重開</button>';
     }
     return h + '</div>';
