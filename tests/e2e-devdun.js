@@ -73,7 +73,8 @@ const PRE = 'const G = window.SHL, D = window.SHL_DATA, K = G._k, DU = window.SH
   // 走到一格（直接呼叫 go，跟點格子同一條路）
   + 'const go = (x, y) => DU.go(x, y);'
   // 找一條「下一步」：沿已知的路往目標最近的一格（給測試把人帶到樓梯）
-  + 'const walkTo = (p) => { let n = 0; while (S.scene === "dungeon" && R().at && (R().at.x !== p[0] || R().at.y !== p[1]) && n++ < 60) { const f = F(), d = GEN.bfs(f, f.w * p[1] + p[0]); const here = f.w * R().at.y + R().at.x; const nx = GEN.adj(f, here).filter((j) => d[j] >= 0).sort((a, b) => d[a] - d[b])[0]; const m = DU.monAt(f, nx); if (m && !m.boss) f.mons = f.mons.filter((x) => x !== m); go(nx % f.w, (nx / f.w) | 0); } return R().at; };'
+  + 'const walkTo = (p) => { F().mons = F().mons.filter((m) => m.boss); let n = 0; while (S.scene === "dungeon" && R().at && (R().at.x !== p[0] || R().at.y !== p[1]) && n++ < 60) { const f = F(), d = GEN.bfs(f, f.w * p[1] + p[0]); const here = f.w * R().at.y + R().at.x; const nx = GEN.adj(f, here).filter((j) => d[j] >= 0).sort((a, b) => d[a] - d[b])[0]; const m = DU.monAt(f, nx); if (m && !m.boss) f.mons = f.mons.filter((x) => x !== m); go(nx % f.w, (nx / f.w) | 0); } return R().at; };'
+  + 'const lamp = () => { K.addItem({ k: "lantern", n: 1 }); K.addItem({ k: "veg_oil", n: 1 }); return DU.light(); };'
   + 'G._debug.calmWx(true); G._debug.forceWeather("clear");';
 const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
 
@@ -144,7 +145,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   // ================= AC-DUN-7 迷霧（視野固定 2，沿接通的路算） =================
   const a7 = await ev(page, `reset(); T(32, 10); at('guyao'); DU.start(); const f = F(), here = f.w * R().at.y + R().at.x, d = GEN.bfs(f, here);
     const seenK = []; f.seen.split('').forEach((c, k) => { if (c === '1') seenK.push(k); });
-    const r = { onlyNear: seenK.every((k) => d[k] >= 0 && d[k] <= 2), allNear: d.every((v, k) => v < 0 || v > 2 || f.seen[k] === '1') };
+    const r = { onlyNear: seenK.every((k) => d[k] >= 0 && d[k] <= 1), allNear: d.every((v, k) => v < 0 || v > 1 || f.seen[k] === '1'), view: DU.view() };
     // 牆擋得住：找一層有「跟入口隔牆相鄰（沒接通）、沿路超過 2 步」的格，那格不在視野裡
     r.wall = 'n/a';
     for (let s = 0; s < 300 && r.wall === 'n/a'; s++) {
@@ -156,7 +157,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     // 畫面：沒見過的格不畫；畫出來的格數＝見過的格數
     r.drawn = document.querySelectorAll('.dunc').length; r.seenN = seenK.length;
     return r;`);
-  check('[AC-DUN-7] 一進去只看得到沿路 2 步內的格，2 步內的都看到', a7.onlyNear && a7.allNear, a7);
+  check('[AC-DUN-7] 一進去摸黑（照明 0、視野 1）：只看得到相鄰格，相鄰格都看到', a7.view === 1 && a7.onlyNear && a7.allNear, a7);
   check('[AC-DUN-7] 牆擋得住（隔牆相鄰、沿路超過 2 步的格看不到）', a7.wall === true, a7.wall);
   check('[AC-DUN-7] 沒見過的格不畫（全黑）：畫出來的格數＝見過的格數', a7.drawn === a7.seenN, a7);
   // 見過、不在視野：調暗、不畫怪；放一群怪在見過的遠格上驗
@@ -186,7 +187,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('[AC-DUN-5] 走 12 步＝1 小時、疲累 +3、飽食 −4（每步 +0.25、−0.33，零頭不會被取整吃掉）', a5.t === 60 && a5.fat === 3 && a5.food === -4, a5);
 
   // ================= AC-DUN-12 自動走 =================
-  const a12 = await ev(page, `reset(); T(34, 8); at('guyao'); DU.start(); const f = F(); f.mons = []; const t0 = S.t;
+  const a12 = await ev(page, `reset(); T(34, 8); at('guyao'); DU.start(); const f = F(); f.mons = []; lamp(); const t0 = S.t;
     const here = f.w * R().at.y + R().at.x; const d = GEN.bfs(f, here, (j) => f.seen[j] === '1');
     let k = -1; d.forEach((v, j) => { if (v === 2) k = j; });
     const r = { n: d[k] };
@@ -198,7 +199,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('[AC-DUN-12] 點遠處見過的格：沿已知最短路自動走到，時間＝步數×5 分鐘', a12.at[0] === a12.k[0] && a12.at[1] === a12.k[1] && a12.t === a12.n * 5, a12);
   check('[AC-DUN-12] 沒見過的格走不過去（不花時間）', a12.unseen === false && a12.t2 === a12.t, a12);
   // 新的怪群進視野就停：在主線遠處放一群守點的怪，點下樓梯
-  const a12b = await ev(page, `reset(); T(34, 8); at('guyao'); DU.start(); const f = F(); f.mons = [];
+  const a12b = await ev(page, `reset(); T(34, 8); at('guyao'); DU.start(); const f = F(); f.mons = []; lamp();
     // 先把整層標成見過，再在主線中段放一群怪（不在路上：放在路旁的岔格；沒有岔格就放在路上）
     f.seen = '1'.repeat(f.w * f.h).split('').map((c, k) => (f.cell[k] === '0' ? '0' : '1')).join('');
     const up = f.w * f.up[1] + f.up[0], dn = f.w * f.down[1] + f.down[0], dU = GEN.bfs(f, up), dD = GEN.bfs(f, dn);
@@ -208,7 +209,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     const dP = f.cell.split('').map((c, k) => (c === '0' ? 99 : Math.min.apply(null, path.map((p) => GEN.bfs(f, p)[k]).filter((v) => v >= 0))));
     const mk = f.cell.split('').findIndex((c, k) => c !== '0' && !path.includes(k) && dP[k] <= 2 && dU[k] > 3);
     if (mk < 0) return { skip: true };
-    f.mons.push({ g: 7, foes: ['wolf'], hp: null, x: mk % f.w, y: (mk / f.w) | 0, home: [mk % f.w, (mk / f.w) | 0], mode: 'guard', st: 'home', boss: false });
+    f.mons.push({ g: 7, foes: ['corpse'], hp: null, x: mk % f.w, y: (mk / f.w) | 0, home: [mk % f.w, (mk / f.w) | 0], mode: 'guard', st: 'home', boss: false });
     const vis0 = DU.visibleMons(f, R().at).length;
     go(f.down[0], f.down[1]);
     const here = f.w * R().at.y + R().at.x;
