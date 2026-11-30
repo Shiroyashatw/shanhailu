@@ -1311,6 +1311,8 @@
       h += CSX.overlayHtml(S); // DEV-CASINO：湊廿一
     } else if (S.overlay === 'black' && BKX) {
       h += BKX.overlayHtml(S); // DEV-BLACK：黑水帳、偷東西
+    } else if (S.overlay === 'pit' && window.SHL_PITUI) {
+      h += window.SHL_PITUI.html(S); // DEV-ARENA-b：鬥坑（js/ui_pit.js）
     } else if (S.overlay === 'route' && RTX) {
       h += RTX.overlayHtml(S); // DEV-ROUTE：入會、差事、升階、退會
     } else if (S.overlay === 'help') {
@@ -1579,6 +1581,7 @@
       case 'hand': return HDX && HDX.uiAct(v); // DEV-HAND
       case 'casino': return CSX && CSX.uiAct(v); // DEV-CASINO
       case 'grave': return GVX && GVX.uiAct(v); // DEV-GRAVE
+      case 'pit': return window.SHL_PITUI && window.SHL_PITUI.act(v); // DEV-ARENA-b
       case 'magic': return MGX && MGX.uiAct(v); // DEV-MAGIC-a
       case 'dun': return DUNX && DUNX.uiAct(v); // DEV-DUN-a
       case 'evil': return window.SHL_EVIL && window.SHL_EVIL.uiAct(v); // DEV-EVIL-a

@@ -153,6 +153,7 @@
     profiteer: { cls: 'evil', base: 2, play: '已接：疫期把清瘟散賣給黑市（js/evt_plague.js）' },
     extort: { cls: 'evil', base: 2, play: '勒索（DEV-EVIL-a 接口 SHL_EVIL.extort；守卡、收帳等 DEV-EVIL-QQ／HS）' },
     kidnap: { cls: 'evil', base: 15, heavy: true, charge: 'abduct', play: '已接：裝進麻布袋綁走（js/hand.js；有人看見 −15、沒人看見 −7.5，計入重罪債）' }, // DEV-HAND
+    pit_kill: { cls: 'evil', base: 4, play: '已接：鬥坑打死鬥士（js/pit.js；呼叫端一律 seen，不加通緝）' }, // DEV-ARENA-b（SPEC-ARENA 6.4）
   };
 
   // 3.1 T 對象係數（取適用者的最大值，上限 2.0）

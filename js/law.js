@@ -1004,6 +1004,7 @@ window.SHL_LAW = (function () {
       if (c.kind === 'resist' || c.kind === 'check') return STR.death.resist;
       if (c.kind === 'assassin') return STR.death.sink;
     }
+    if (c && c.ext === 'pit') return STR.death.pit || cause; // DEV-ARENA-b：死於鬥坑（字串在 js/pit_data.js）
     return cause;
   }
 

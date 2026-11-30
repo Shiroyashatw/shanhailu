@@ -62,6 +62,9 @@
     const [title, short, smell, bld, fac] = R.nodes[town].seats[id];
     D.SEATS[id] = S(D.BUILDINGS[bld].npc, title, short, true, smell, town, bld, fac, 'field', 'appoint');
   })));
+  // DEV-ARENA-b（SPEC-ARENA 6.1）：鬥坑坑主（黑水盟外派、渡陰關人口）；排在最後，既有職位的開局人選與編號不變
+  D.SEATS.seat_hx_pit = S('np_pitboss', '坑主', '坑主', true, 'trader', 'duyin', null, null, 'field', 'appoint');
+  if (!D.NPCS.np_pitboss) D.NPCS.np_pitboss = { name: '坑主', title: '黑水盟' };
   D.SEAT_OF = {};
   const AGE = { field: [25, 60], mid: [30, 60], head: [35, 70] };
   Object.keys(D.SEATS).forEach((id) => {

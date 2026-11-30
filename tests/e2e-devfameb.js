@@ -62,7 +62,7 @@ async function tipOf(page, eqExpr) {
   await ev(page, `G._debug.calmWx(true); G._debug.craftForce(${MISS}); S.silver = 5000; S.world.tide = null; S.world.next = 1e9; N.ensure(); roomy(); return true;`);
 
   // ================= 7.3 皮匠職位、8.1 職位預設名聲 =================
-  const s0 = await ev(page, `const s = D.SEATS.seat_hy_leather, p = N.holderOf('np_pijiang'), sm = N.holderOf('np_shigan'), dy = N.holderOf('np_yan'), keys = Object.keys(D.SEATS).filter((k) => (!D.SEATS[k].bld || !D.BUILDINGS[D.SEATS[k].bld].reg) && k !== 'seat_hx_dice'); /* DEV-CASINO：骰爺接在皮匠後面，這一條只驗皮匠 */
+  const s0 = await ev(page, `const s = D.SEATS.seat_hy_leather, p = N.holderOf('np_pijiang'), sm = N.holderOf('np_shigan'), dy = N.holderOf('np_yan'), keys = Object.keys(D.SEATS).filter((k) => (!D.SEATS[k].bld || !D.BUILDINGS[D.SEATS[k].bld].reg) && k !== 'seat_hx_dice' && k !== 'seat_hx_pit'); /* DEV-CASINO：骰爺接在皮匠後面；DEV-ARENA-b：坑主排在其他大區之後。這一條只驗皮匠 */
     return { seat: s && [s.title, s.short, s.smell, s.town, s.bld, s.tier, s.succession].join('|'), last: keys[keys.length - 1], who: name(p), label: N.labelText('np_pijiang'),
       smith: FM.npcFame(sm.pid), yan: FM.npcFame(dy.pid), huo: FM.npcFame(N.holderOf('np_huo').pid), lp: FM.npcFame(p.pid), nofame: !S.fame };`);
   check('[7.3] 皮匠有職位（皮匠・師傅・獵戶・灰窯・皮匠鋪・現場・師承），排在灰窯原職位的最後（其他大區之前）；現任有名字', s0.seat === '皮匠|師傅|hunter|huiyao|hy_leather|field|master' && s0.last === 'seat_hy_leather' && !!s0.who, s0);

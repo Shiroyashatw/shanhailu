@@ -198,11 +198,11 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('[驗收 10] H 要牌、S 停牌、D 加倍都能完成一把；Esc 關浮層', (!k1.turn || k1.acts[0] === 'H') && k2.done && k3.n === 2 && k4.done && (!k3.turn || k4.dbl === 'D') && k5 === null, { k1, k2, k3, k4, k5 });
 
   // ================= 鬥坑入口（DEV-ARENA-b 交界） =================
-  await ev(page, `fresh(); night(510); inDice(); K.emit();`);
+  await ev(page, `fresh(); night(510); inDice(); window.__pitReal = window.SHL_PIT; delete window.SHL_PIT; K.emit();`); // 鬥坑已合併：先拿掉真的，驗沒有時不顯示
   const p0 = await page.$('[data-testid=casino-pit]');
   await ev(page, `window.__pit = 0; window.SHL_PIT = { open: () => { window.__pit++; } }; K.emit();`);
   await page.click('[data-testid=casino-pit]');
-  const p1 = await ev(page, `const n = window.__pit; delete window.SHL_PIT; K.emit(); return n;`);
+  const p1 = await ev(page, `const n = window.__pit; window.SHL_PIT = window.__pitReal; K.emit(); return n;`);
   check('[交界] 沒有 SHL_PIT 不顯示「下樓・鬥坑」；有 SHL_PIT.open 才顯示，按了呼叫它', !p0 && p1 === 1, { p0: !!p0, p1 });
 
   // ================= 驗收 11：門路登記 =================
