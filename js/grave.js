@@ -9,7 +9,7 @@
  * 存檔（缺欄位以預設補，不做舊檔相容）：
  *   S.graves.yk02 [grave]：{ id, site, kind, epitaph{tpl,name,ym,erector}, buriedDay(wday), kin, slots[{k,n}], state, dugDay, took, probe, npcRef }
  *   S.yard.yk02：{ alertUntil, keeper, keeperDeadDay, bribe, reports[{due,by}], cur{g,stage,seen,method,opened,canTake,reported}, sel }
- *   S.tombUnrest.fz09：{ u, lastGreedDay, restock{niche,pit,main}, run{day,won[],robbed} }；S.yzGrudge；S.ferry { known, day, got }
+ *   S.tombUnrest.fz09：{ u, lastGreedDay, restock{niche,pit,main}, run{day,robbed} }；S.yzGrudge；S.ferry { known, day, got }
  */
 'use strict';
 
@@ -342,36 +342,43 @@ window.SHL_GRAVE = (function () {
   function ferryAfter(it, n) { ferryDay().got += ferryVal(it) * n; }
 
   // ================= 無名古塚：盜洞、古物槽、墓主不安（第 9 節） =================
+  // DEV-DUN-d：古塚改成新制地城（SPEC-DUN 8.2）。古物槽是地城裡的固定房（壁龕、陪葬坑在死路，槨在王房，js/dun_gen.js 放），
+  //   條件從「該層勝利」改成「人站在那一房」（槨在王房，打倒墓主才站得進去）；盜洞在門口付錢，直接到第 2 層的盜洞口（也算樓梯，能撤出）
+  const DUN = () => window.SHL_DUN;
   const inTomb = () => { const s = S(); return s.loc === C.TOMB && s.scene === 'dungeon' && !s.dead && !s.combat; };
-  function run() { const T = TU(), d = K.dayOf(S().t); if (!T.run || T.run.day !== d) T.run = { day: d, won: [], robbed: false }; return T.run; }
-  TM.on('combat.win', (e) => { const c = e.ctx; if (!S() || c.type !== 'dungeon' || c.node !== C.TOMB) return; const r = run(); if (!r.won.includes(c.floor)) r.won.push(c.floor); });
-  // 墓主不安：守墓俑、墓主 hp ×(1＋0.15u)、傷害 ×(1＋0.10u)（game.js rollIntent 讀 e.dmgMul）
+  function run() { const T = TU(), d = K.dayOf(S().t); if (!T.run || T.run.day !== d) T.run = { day: d, robbed: false }; return T.run; }
+  // 墓主不安：守墓俑、墓主 hp ×(1＋0.15u)、傷害 ×(1＋0.10u)（game.js rollIntent 讀 e.dmgMul）；跟菁英、深層倍率疊乘
   TM.on('combat.start', (e) => {
-    const c = e.ctx; if (!S() || c.type !== 'dungeon' || c.node !== C.TOMB) return;
+    const c = e.ctx; if (!S() || c.type !== 'dun' || c.node !== C.TOMB) return;
     const u = TU().u; if (!u) return;
     e.enemies.forEach((en) => {
       if (!C.TOMB_ENEMIES.includes(en.id)) return;
-      en.hp = en.max = Math.round(en.max * (1 + C.U_HP * u)); en.dmgMul = 1 + C.U_DMG * u;
-      if (en.intent && en.intent.range) en.intent.range = en.intent.range.map((x) => Math.round(x * en.dmgMul));
+      const m = 1 + C.U_DMG * u;
+      en.hp = en.max = Math.round(en.max * (1 + C.U_HP * u)); en.dmgMul = (en.dmgMul || 1) * m;
+      if (en.intent && en.intent.range) en.intent.range = en.intent.range.map((x) => Math.round(x * m));
     });
   });
-  function holeOk() { const s = S(); return inTomb() && s.dungeon && s.dungeon.floor === 0 && s.dungeon.clearedDay !== K.dayOf(s.t); }
+  // 盜洞：在古塚門口（還沒進去），這一輪還沒清空
+  function holeOk() { const s = S(); return inTomb() && !!DUN() && !DUN().cur() && !DUN().rec(C.TOMB).cleared; }
   function hole() {
     const s = S(); if (!holeOk()) return fail();
     if (s.silver < C.HOLE_FEE) return fail('銀兩不足。');
-    s.silver -= C.HOLE_FEE; s.dungeon.floor = 1;
+    s.silver -= C.HOLE_FEE;
     K.log(STR.holeDone);
     if (!ferryKnown()) { s.ferry.known = true; K.log(STR.ferryKnown, 'good'); }
     if (K.wrnd('grave:trap', s.t, 0) < C.TRAP_P) {
       const hp = Math.round(C.TRAP_HP * K.maxHp()); s.hp -= hp; K.log(tx(STR.holeTrap, { hp }), 'bad');
-      window.SHL._debug.addCorrupt(C.TRAP_COR); K.checkDeath();
+      window.SHL._debug.addCorrupt(C.TRAP_COR); if (K.checkDeath()) return K.commit();
     }
+    DUN().enterAt(1, 'hole'); // 第 2 層的盜洞口
     K.commit(); return true;
   }
-  const SLOT_FLOOR = { niche: 0, pit: 1, main: 2 };
-  function slotOk(which) { const T = TU(); return inTomb() && run().won.includes(SLOT_FLOOR[which]) && wday() >= T.restock[which]; }
+  const SLOTS = ['niche', 'pit', 'main'];
+  // 站在哪一個古物槽房（沒有＝null）
+  function slotHere() { const rm = inTomb() && DUN() && DUN().roomHere(); return rm && rm.k === 'slot' ? rm.d.slot : null; }
+  function slotOk(which) { const T = TU(); return slotHere() === which && wday() >= T.restock[which]; }
   function tombTake(which, n) {
-    const s = S(), T = TU(), r = run(), L = LAW(); if (SLOT_FLOOR[which] === undefined || !slotOk(which)) return fail();
+    const s = S(), T = TU(), r = run(), L = LAW(); if (!SLOTS.includes(which) || !slotOk(which)) return fail();
     n = which === 'main' ? Math.max(1, Math.min(C.MAIN_MAX, n | 0)) : 1;
     const ks = [];
     for (let i = 0; i < n; i++) {
@@ -431,18 +438,21 @@ window.SHL_GRAVE = (function () {
   }
   const dgRow = (inner) => (inner ? '<div style="position:absolute;left:60px;top:356px;display:flex;gap:6px;align-items:center;z-index:5" data-testid="grave-dg">' + inner + '</div>' : '');
   function dungeonHtml(st) { return dgRow(dgInner(st)); }
+  // 門口：去墳場（古窯）；古塚的墓主不安與盜洞
   function dgInner(st) {
     if (st.loc === 'guyao') return '<button class="btn gold" data-a="grave" data-v="yard" data-testid="grave-yard" title="' + STR.toYardNote + '">' + STR.toYard + '</button>';
     if (st.loc !== C.TOMB) return '';
-    const T = TU(), r = run(); let h = '';
+    const T = TU(); let h = '';
     if (T.u) h += '<span class="pill" style="position:static" data-testid="grave-unrest">' + tx(STR.unrest, { u: T.u }) + '</span>';
     if (holeOk()) h += '<button class="btn gold" data-a="grave" data-v="hole" data-testid="grave-hole" title="' + tx(STR.holeNote, { n: C.HOLE_FEE }) + '">' + STR.hole + '（' + C.HOLE_FEE + ' 兩）</button>';
-    Object.keys(SLOT_FLOOR).forEach((w) => {
-      if (!r.won.includes(SLOT_FLOOR[w])) return;
-      if (wday() < T.restock[w]) { h += '<button class="btn dis" disabled data-testid="grave-slot-' + w + '">' + STR.slot[w] + '・' + STR.slotEmpty + '</button>'; return; }
-      if (w !== 'main') h += '<button class="btn gold" data-a="grave" data-v="slot:' + w + '" data-testid="grave-slot-' + w + '">' + STR.slot[w] + '・' + STR.slotTake + '</button>';
-      else for (let n = 1; n <= C.MAIN_MAX; n++) h += '<button class="btn gold" data-a="grave" data-v="main:' + n + '" data-testid="grave-main-' + n + '">' + tx(STR.mainTake, { n }) + '</button>';
-    });
+    return h;
+  }
+  // 地城裡站在古物槽房：目前格的鈕（js/ui_dun.js 放進目前格）
+  function slotActs() {
+    const w = slotHere(); if (!w) return '';
+    if (wday() < TU().restock[w]) return '<button class="btn dis" disabled data-testid="grave-slot-' + w + '">' + STR.slot[w] + '・' + STR.slotEmpty + '</button>';
+    if (w !== 'main') return '<button class="btn gold" data-a="grave" data-v="slot:' + w + '" data-testid="grave-slot-' + w + '">' + STR.slot[w] + '・' + STR.slotTake + '</button>';
+    let h = ''; for (let n = 1; n <= C.MAIN_MAX; n++) h += '<button class="btn gold" data-a="grave" data-v="main:' + n + '" data-testid="grave-main-' + n + '">' + tx(STR.mainTake, { n }) + '</button>';
     return h;
   }
   function uiAct(v) {
@@ -471,6 +481,6 @@ window.SHL_GRAVE = (function () {
   return {
     C, X, list, byId, tOf, kindOf, isFresh, goodsVal, goodsTier, epiText, patrolWin, lamAt, exposure, alertOn, digHours, digFat,
     select, probe, dig, open, take, fill, leaveCur, giveBack, bribe, attackKeeper, keeperKilled, toYard, back, toFerry, fromFerry, toMap, ferryKnown,
-    ferryMult, ferryQty, ferryBefore, ferryAfter, ferryDay, hole, holeOk, tombTake, run, wildHtml, dungeonHtml, uiAct, graveGood,
+    ferryMult, ferryQty, ferryBefore, ferryAfter, ferryDay, hole, holeOk, tombTake, run, wildHtml, dungeonHtml, uiAct, graveGood, slotHere, slotActs,
   };
 })();

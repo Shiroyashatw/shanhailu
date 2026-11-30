@@ -11,7 +11,8 @@
  *   mons  怪群 { g, foes, hp, x, y, home, mode, route, ri, st, tgt, lost, wait, elite, boss }
  *         巡邏的 route＝[原位, 房…]（從原位出發，經過 4 步內 2–3 間房再回來；ri 是下一個要去的點）；4 步內不到 2 間房就改守點
  *   rooms／traps／marks／rest  DEV-DUN-c、b 才填。o.content（DEV-DUN-c）給了才放房間內容與菁英，在怪群與巡邏路線之後才擲：
- *     rest  [x, y] 休息房；rooms [{ x, y, k: 'chest'|'gather'|'event', done, d }]；traps [{ x, y, k, found, done }]；mons[].elite
+ *     rest  [x, y] 休息房；rooms [{ x, y, k: 'chest'|'gather'|'event'|'slot', done, d }]；traps [{ x, y, k, found, done }]；mons[].elite
+ *     DEV-DUN-d：箱子的 d.rare（極稀有材料，最後才擲）；o.content.fixed 的固定房（古物槽 slot、盜洞口 hole → F.hole），不擲骰
  * 第 k 次重試用 i＋1000k（規格寫 +100；一層會用掉 100 個以上的數，避免前後兩次的數重疊）。
  */
 'use strict';
@@ -165,6 +166,24 @@
         if (g < 0) break;
         F.mons.find((m) => m.g === g).elite = true;
       }
+      // 箱子的極稀有材料（DEV-DUN-d，7.5）：所有內容都擲完才擲，前面的結果一個數都不變
+      F.rooms.forEach((q) => {
+        if (q.k !== 'chest') return;
+        const got = ((q.d.top ? C.rareUp : C.rare) || []).filter((x) => r() < x[2]).map((x) => [x[0], x[1]]);
+        if (got.length) q.d.rare = got;
+      });
+      // 固定房（DEV-DUN-d，8.2 古塚）：不擲骰。at 'boss'＝王房本身（王倒下才站得進去）；其餘放在空房（死路優先）：
+      //   盜洞口 hole＝離入口最遠，古物槽 slot＝離主線最遠
+      (C.fixed || []).forEach((fx) => {
+        if (fx.at === 'boss') { if (F.boss) F.rooms.push({ x: F.boss[0], y: F.boss[1], k: 'slot', done: false, d: { slot: fx.slot } }); return; }
+        const far = fx.kind === 'hole' ? dist : dm, dead = (j) => (adjK(j).length === 1 ? 1 : 0);
+        let k = -1;
+        all.forEach((j) => { if (room(j) && !homes.has(j) && (k < 0 || dead(j) > dead(k) || (dead(j) === dead(k) && far[j] > far[k]))) k = j; });
+        if (k < 0) return;
+        used.add(k);
+        if (fx.kind === 'hole') F.hole = xy(k);
+        else F.rooms.push({ x: k % w, y: (k / w) | 0, k: 'slot', done: false, d: { slot: fx.slot } });
+      });
     }
     function mon(gi, foes, k, boss) {
       const p = xy(k);

@@ -1,5 +1,5 @@
 /* 《山海錄》新制地城（SPEC-DUN v0.2；DEV-DUN-a 網格與探索框架）
- * 只管 D.DUNGEONS 裡有 size 欄的地城（目前只有亂葬古窯）；其他的照舊走 game.js dungeonDelve。
+ * 管 D.DUNGEONS 裡有 size 欄的地城（DEV-DUN-d 起四座全部是；舊制的 dungeonDelve 已刪）。
  * 存檔 S.dun[地城] = { cycle, deepest, cleared, at: {f,x,y} | null, prev, floors: [一層…], run, kills, carry, light, channel }
  *   一層的格式見 js/dun_gen.js 檔頭。floors 只存走過的層；換輪時整筆清掉（人在裡面時不換，出來才換）。
  * DEV-DUN-a 做：輪次、每層第一次走下去才生成、迷霧（視野固定 2）、走一步與自動走、每步 5 分鐘、上下樓、只在樓梯撤出、
@@ -10,7 +10,9 @@
  * DEV-DUN-c 做：房間內容（陷阱的察覺／觸發／拆、寶箱的開與撬、事件（處理器在 js/dun_events.js）、休息房的歇腳／生火／睡、採集點）、菁英（生命 ×1.5、
  *   傷害 ×1.2、銀 ×2＋必掉一件）、回程卷軸、channel（吟唱 n 步）與回程術接口（SHL_MAGIC.dunRecall）。房間內容的擲骰一律世界擲骰（roll：這一輪、這一層固定）。
  *   一趟另記 r.escort（帶著撿骨人）、r.blessed（供桌上過香）；一層另記 F.restFire（休息房的火燒到幾時）。
- * 留給 DEV-DUN-d：掉落層級（箱子、菁英、王現在照舊表：地城 silver／loot，高一級＝王的 loot）、深層倍率、其他三座的搬遷。
+ * DEV-DUN-d 做：掉落層級（D.DUN_LOOT 甲1–甲6；箱子在生成時存好、怪群與王在 combat.win 用世界擲骰）、傳奇只在大型深層（核心層抽到傳奇改稀有）、
+ *   深層倍率（生命、傷害、名字「深・」、深層王再乘菁英倍率）、裂口的侵蝕（每進一層）、固定房（古塚的古物槽、盜洞口 F.hole）、
+ *   新地城沒填的欄位照規模補預設（fill）。祭窟、古塚、裂口搬成新制。
  */
 'use strict';
 (function () {
@@ -19,7 +21,10 @@
   const K = G._k, TM = G.Time, STP = D.DUN_STEP, STR = D.DUN_STR, MON = D.DUN_MON, LT = D.DUN_LIGHT;
   const tx = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (v && v[k] !== undefined ? v[k] : m));
   const DG = (id) => D.DUNGEONS[id];
-  const on = (id) => !!(DG(id) && DG(id).size);
+  const LO = D.DUN_LOOT, DEEP = D.DUN_DEEP;
+  // 新地城沒填的欄位照規模補（9.1：只填 size、theme、pool、boss 也能開）
+  function fill(g) { if (g.risk === undefined) g.risk = D.DUN_DEF.risk[g.size]; if (g.drops === undefined) g.drops = D.DUN_DEF.drops[g.size]; if (g.scene === undefined) g.scene = ''; }
+  const on = (id) => { const g = DG(id); if (!g || !g.size) return false; if (g.risk === undefined || g.drops === undefined || g.scene === undefined) fill(g); return true; };
   const SZ = (id) => D.DUN_SIZE[DG(id).size];
   const total = (id) => SZ(id).core + (DG(id).deep !== undefined ? DG(id).deep : SZ(id).deep);
   const day = () => K.dayOf(K.S.t);
@@ -28,6 +33,12 @@
   const cycleStart = (id, c) => c * SZ(id).reset + 1;
   const daysLeft = (id) => cycleStart(id, cycleOf(id) + 1) - day();
   const floorName = (id, f) => (DG(id).floorNames && DG(id).floorNames[f]) || '第 ' + (f + 1) + ' 層';
+  const deepOf = (id, f) => Math.max(0, f - SZ(id).core + 1); // 第幾層深層（核心層＝0）
+  // 掉落層級（7.1）：該層的表、高一級的表（最高到該規模的上限）；核心層抽到傳奇改稀有（傳奇只在深層）
+  function tierKey(id, f) { const g = DG(id), d = LO.size[g.size]; return (Array.isArray(g.loot) && g.loot[f]) || d[Math.min(f, d.length - 1)]; }
+  function upKey(id, k) { const o = LO.order, i = o.indexOf(k); return o[Math.max(i, Math.min(i + 1, o.indexOf(LO.cap[DG(id).size])))]; }
+  function eqW(w, deep) { if (deep || !w.legend) return w; const o = Object.assign({}, w); o.rare = (o.rare || 0) + o.legend; delete o.legend; return o; }
+  const tierOf = (id, f) => { const L = LO[tierKey(id, f)]; return { silver: L.silver, eq: eqW(L.eq, deepOf(id, f)), mats: L.mats }; };
 
   function rec(id) {
     const S = K.S; if (!S.dun) S.dun = {};
@@ -46,15 +57,18 @@
   function genOpts(id, f) {
     const g = DG(id), z = SZ(id), grid = g.grid || z.grid, n = total(id), cnt = Object.assign({}, D.DUN_COUNT[g.size], g.count);
     const bossFloor = f === z.core - 1 || f === n - 1;
+    const content = contentOf(id, g, f, cnt);
+    content.fixed = (g.fixed || []).filter((x) => x.floor === f + 1); // 固定房（古物槽、盜洞口）：放完其他內容才放，不擲骰
     return { w: grid[0], h: grid[1], open: z.open, loop: z.loop, minMain: z.minMain, pool: poolOf(g, f), nMon: cnt.mon, minFromUp: D.DUN_MON.minFromUp,
-      boss: bossFloor ? g.boss.foes : null, next: bossFloor && f < n - 1, modeOf, content: contentOf(id, g, f, cnt) };
+      boss: bossFloor ? g.boss.foes : null, next: bossFloor && f < n - 1, modeOf, content };
   }
   // 房間內容的數量與表（3.3、4b、9.2）：數量照 DUN_COUNT（地城可用 count 覆寫），菁英第 2 層起；小型的休息房是每層的機率
   function contentOf(id, g, f, cnt) {
-    const T = theme(id), C = D.DUN_CHEST, deep = Math.max(0, f - SZ(id).core + 1), rest = Array.isArray(cnt.rest) ? cnt.rest[Math.min(f, cnt.rest.length - 1)] : cnt.rest;
+    const T = theme(id), C = D.DUN_CHEST, deep = deepOf(id, f), rest = Array.isArray(cnt.rest) ? cnt.rest[Math.min(f, cnt.rest.length - 1)] : cnt.rest;
+    const k = tierKey(id, f), L = LO[k], U = LO[upKey(id, k)];
     return { chest: cnt.chest, event: cnt.event, gather: cnt.gather, trap: cnt.trap, elite: f >= 1 ? cnt.elite : 0, rest,
-      traps: g.traps || T.traps, events: g.events || T.events, gatherList: g.gather || T.gather, mats: T.mats,
-      lockP: C.lockP + deep * D.DUN_DEEP.lockAdd, upP: C.upP, eqP: C.eqP, loot: g.loot, lootUp: g.boss.loot, silver: g.silver };
+      traps: g.traps || T.traps, events: g.events || T.events, gatherList: g.gather || T.gather, mats: L.mats, rare: L.rare, rareUp: U.rare,
+      lockP: C.lockP + deep * DEEP.lockAdd, upP: C.upP, eqP: C.eqP, loot: eqW(L.eq, deep), lootUp: eqW(U.eq, deep), silver: L.silver };
   }
   const theme = (id) => D.DUN_THEMES[DG(id).theme] || D.DUN_THEMES.kiln;
   // pool 的鍵是 1 起的層；沒寫的層用前一層的
@@ -97,11 +111,13 @@
     Object.keys(S.dun).forEach((k) => { if (k !== id && S.dun[k].at) S.dun[k].at = null; }); // 從別的路離開過（例如測試直接搬人）：算已經出來了
     rec(id);
   }
-  function start() {
+  function start() { return enterAt(0, 'up'); }
+  // 從門口直接到第 f 層的某個樓梯（which：'up' 入口樓梯；'hole' 盜洞口，js/grave.js 用）
+  function enterAt(f, which) {
     const S = K.S, id = S.loc; if (!on(id) || S.dead || S.combat || cur()) return false;
     const r = rec(id); r.run = { t0: S.t, silver: 0, eq: 0, kills: 0 };
-    toFloor(r, id, 0, 'up');
-    K.log(tx(STR.log.enter, { name: D.NODES[id].name, floor: floorName(id, 0) }));
+    toFloor(r, id, f, which);
+    K.log(tx(STR.log.enter, { name: D.NODES[id].name, floor: floorName(id, f) }));
     K.commit(); return true;
   }
   // 熟路：從入口直接到這一輪到過的最深層入口，每層 15 分鐘，路上不碰怪（3.5）
@@ -111,6 +127,7 @@
     r.run = { t0: S.t, silver: 0, eq: 0, kills: 0 };
     K.passTime(STP.shortcut * (r.deepest - 1));
     if (S.dead) return K.commit();
+    for (let f = 0; f < r.deepest - 1; f++) mistIn(id, f); // 熟路也是一層一層走下去
     toFloor(r, id, r.deepest - 1, 'up');
     K.log(tx(STR.log.shortcut, { floor: floorName(id, r.deepest - 1) }));
     K.commit(); return true;
@@ -119,12 +136,20 @@
     const F = floorOf(id, f), p = F[which];
     r.at = { f, x: p[0], y: p[1] }; r.prev = null;
     r.deepest = Math.max(r.deepest, f + 1);
+    if (which !== 'down') mistIn(id, f); // 往下走進一層（上樓回去不算）
     // 活著的怪群回到原位、忘了你（3.5）；偵察聽到的也作廢
     F.mons.forEach((m) => { m.x = m.home[0]; m.y = m.home[1]; m.st = 'home'; m.tgt = null; m.lost = 0; m.wait = 0; m.ri = m.route ? 1 : 0; });
     F.heard = null;
     look(F, r.at);
   }
-  const atStair = (r) => { const F = r.floors[r.at.f]; return ['up', 'down'].filter((k) => F[k] && F[k][0] === r.at.x && F[k][1] === r.at.y); };
+  // 裂口的侵蝕（5.3、8.3）：每進一層 +mist，深層 +DUN_DEEP.mist；紅霧潮來襲時再 +1（同舊制）
+  function mistIn(id, f) {
+    const g = DG(id); if (!g.mist) return;
+    const ev = G.wxEventAt && G.wxEventAt(), red = D.WX.REDMIST.WEST.includes(id) && ev && ev.phase === 'strike' && ev.kind === 'redmist' ? D.WX.REDMIST.DELVE_EXTRA : 0;
+    G._debug.addCorrupt((deepOf(id, f) ? DEEP.mist : g.mist) + red);
+  }
+  // 站在哪種樓梯上（盜洞口 hole 也算樓梯，可以撤出；8.2）
+  const atStair = (r) => { const F = r.floors[r.at.f]; return ['up', 'down', 'hole'].filter((k) => F[k] && F[k][0] === r.at.x && F[k][1] === r.at.y); };
   const canDown = (r, id) => atStair(r).includes('down') && r.at.f + 1 < total(id);
   const canUp = (r) => atStair(r).includes('up') && r.at.f > 0;
   function down() {
@@ -394,11 +419,12 @@
   TM.on('combat.start', (e) => {
     if (!e.ctx || e.ctx.type !== 'dun') return;
     const { r, m } = ctxRec(e.ctx); if (!m) return;
+    const mul = (en, hp, dmg) => { en.hp = en.max = Math.round(en.max * hp); en.dmgMul = (en.dmgMul || 1) * dmg; if (en.intent && en.intent.range) en.intent.range = en.intent.range.map((x) => Math.round(x * dmg)); };
+    // 深層（6.2）：生命 ×(1＋0.2d)、傷害 ×(1＋0.1d)，名字前加「深・」；最深一層的王另取名、再乘菁英倍率
+    const dp = deepOf(e.ctx.node, e.ctx.floor), g = DG(e.ctx.node);
+    if (dp) e.enemies.forEach((en) => { mul(en, 1 + DEEP.hp * dp, 1 + DEEP.dmg * dp); en.name = m.boss && g.deepBoss && g.deepBoss.name ? g.deepBoss.name : STR.deep + en.name; });
     // 菁英：生命 ×1.5、傷害 ×1.2（同墓主不安的掛法，rollIntent 讀 dmgMul）
-    if (m.elite) e.enemies.forEach((en) => {
-      en.hp = en.max = Math.round(en.max * D.DUN_ELITE.hp); en.dmgMul = (en.dmgMul || 1) * D.DUN_ELITE.dmg;
-      if (en.intent && en.intent.range) en.intent.range = en.intent.range.map((x) => Math.round(x * D.DUN_ELITE.dmg));
-    });
+    if (m.elite || (m.boss && dp)) e.enemies.forEach((en) => mul(en, D.DUN_ELITE.hp, D.DUN_ELITE.dmg));
     // 供桌上過香：下一場對方開場站不穩（4b.3；規格寫會心 +10%，戰鬥段不歸這一包改，先用失衡代替）
     if (r && r.blessed) { r.blessed = false; e.enemies.forEach((en) => { en.stag = Math.max(en.stag || 0, 1); en.charged = false; }); K.log(STR.log.blessed, 'good'); }
     if (m.hp) e.enemies.forEach((en, i) => { if (m.hp[i] !== undefined) en.hp = Math.max(1, Math.min(en.max, m.hp[i])); });
@@ -409,27 +435,39 @@
       K.log(STR.log.trapOpen, 'good');
     }
   });
-  // 掉落：DEV-DUN-d 換成甲1–甲6 之前照舊表（每群：銀＋六成一件；王：王的銀、殘卷、一件、額外材料、見聞）
+  // 掉落（7.1；DEV-DUN-d）：一般怪群＝該層的銀＋25% 一件；菁英＝銀 ×2＋必掉一件（高一級的表）＋極稀有材料；
+  //   王＝王的表（核心王照規模、最深一層的王用深王的表）＋殘卷（第一次）、地城的額外材料、見聞。擲骰一律世界擲骰（這一輪、這一群固定）
+  const pickU = (w, u) => { const ks = Object.keys(w); let t = 0; ks.forEach((k) => (t += w[k])); let x = u * t; for (const k of ks) { x -= w[k]; if (x < 0) return k; } return ks[ks.length - 1]; };
   TM.on('combat.win', (e) => {
     const ctx = e.ctx; if (!ctx || ctx.type !== 'dun') return;
-    const S = K.S, g = DG(ctx.node), gains = e.gains; let silver = 0;
+    const S = K.S, id = ctx.node, g = DG(id), gains = e.gains, dp = deepOf(id, ctx.floor), { r } = ctxRec(ctx);
+    const u = (i) => K.wrnd('dunx:' + id + ':' + (ctx.floor + 1) + ':drop:' + ctx.g, cycleStart(id, r ? r.cycle : cycleOf(id)), i);
+    const ri = (a, i) => a[0] + Math.floor(u(i) * (a[1] - a[0] + 1));
+    let silver = 0;
     if (ctx.boss) {
-      const B = g.boss;
-      silver += K.ri(B.silver[0], B.silver[1]);
-      if (B.scroll && !S.skills.includes(D.ITEMS[B.scroll].skill) && K.countItem(B.scroll) === 0) gains.push({ k: B.scroll, n: 1 });
-      gains.push(K.lootEq(K.pickW(B.loot)));
-      if (B.extra) gains.push({ k: B.extra[0], n: B.extra[1] });
-      if (B.codex) G._debug.addCodex(B.codex, D.NODES[ctx.node].name);
-    } else if (ctx.elite) {
-      // 菁英：銀 ×2＋必掉一件，照王的表（高一級；DEV-DUN-d 換甲1–甲6）
-      silver += 2 * K.ri(g.silver[0], g.silver[1]);
-      gains.push(K.lootEq(K.pickW(g.boss.loot)));
+      const B = LO.boss[(dp && LO.deepOf[g.size]) || (typeof g.boss.loot === 'string' && g.boss.loot) || LO.bossOf[g.size]];
+      silver += ri(B.silver, 0);
+      gains.push(K.lootEq(pickU(B.eq, u(1))));
+      (B.extra || []).forEach(([k, n]) => gains.push({ k, n }));
+      if (!dp) { // 殘卷、地城的額外材料、見聞只在核心王
+        const X = g.boss;
+        if (X.scroll && !S.skills.includes(D.ITEMS[X.scroll].skill) && K.countItem(X.scroll) === 0) gains.push({ k: X.scroll, n: 1 });
+        if (X.extra) gains.push({ k: X.extra[0], n: X.extra[1] });
+        if (X.codex) G._debug.addCodex(X.codex, D.NODES[id].name);
+      }
     } else {
-      silver += K.ri(g.silver[0], g.silver[1]);
-      if (K.rnd() < 0.6) gains.push(K.lootEq(K.pickW(g.loot)));
+      const k = tierKey(id, ctx.floor), L = LO[k];
+      if (ctx.elite) {
+        const U = LO[upKey(id, k)];
+        silver += 2 * ri(L.silver, 0);
+        gains.push(K.lootEq(pickU(eqW(U.eq, dp), u(1))));
+        U.rare.forEach(([it, n, p], i) => { if (u(10 + i) < p) gains.push({ k: it, n }); });
+      } else {
+        silver += ri(L.silver, 0);
+        if (u(2) < LO.monEq) gains.push(K.lootEq(pickU(eqW(L.eq, dp), u(1))));
+      }
     }
     ctx.bonusSilver = (ctx.bonusSilver || 0) + silver;
-    const { r } = ctxRec(ctx);
     if (r && r.run) { r.run.silver += silver; r.run.eq += gains.filter((x) => x.k === 'eq').length; }
   });
   // game.js endCombat／lootDone 交回來（ctx.ext === 'dun'）
@@ -438,7 +476,7 @@
     if (r && F && m) {
       if (how === 'win') {
         F.mons = F.mons.filter((x) => x !== m); r.kills++; if (r.run) r.run.kills++;
-        if (m.boss) bossDown(r, F, ctx.node);
+        if (m.boss) bossDown(r, F, ctx.node, ctx.floor);
       } else if (c) {
         // 撤退：回前一格；這一群留在原地，記下還活著的幾隻與生命，愣住 1 步再追（4.5）
         const alive = c.enemies.filter((e) => e.hp > 0);
@@ -455,9 +493,8 @@
     K.enterNode(ctx.node);
   }
   // 王倒下：這一輪清空；要開深層的話王房旁邊的石壁打通成下樓梯，不然王房本身變成樓梯（3.2 第 7.1 步、6.2）
-  function bossDown(r, F, id) {
-    r.cleared = true;
-    K.questProgress('clear', id);
+  function bossDown(r, F, id, f) {
+    if (!deepOf(id, f)) { r.cleared = true; K.questProgress('clear', id); } // 打倒核心首領＝清空（3.5）；深層王不再算一次
     K.log(STR.log.boss, 'good');
     if (F.next) {
       const k = idx(F, F.next[0], F.next[1]), b = idx(F, F.boss[0], F.boss[1]), lo = Math.min(k, b), hi = Math.max(k, b);
@@ -479,7 +516,9 @@
   const trapKnown = (F, k) => { const t = trapAt(F, k); return !!(t && t.found); };
   const roomAt = (F, k) => F.rooms.find((x) => idx(F, x.x, x.y) === k);
   const here = (r) => { const F = r.floors[r.at.f], k = idx(F, r.at.x, r.at.y); return { F, k, rm: roomAt(F, k) }; };
-  const detP = (r) => clamp(TR.det0 + (K.attrVal('ling') - 10) * TR.detLing + K.profLv('tanyou') * TR.detTan + lightOf(r) * TR.detLight, TR.detMin, TR.detMax);
+  // 摸黑（照明 0）時察覺率 ×darkDet、觸發 ×darkHurt（2026-11-30 依製作人決定調整：摸黑的風險在陷阱）
+  const detP = (r) => clamp((TR.det0 + (K.attrVal('ling') - 10) * TR.detLing + K.profLv('tanyou') * TR.detTan + lightOf(r) * TR.detLight) * (lightOf(r) ? 1 : TR.darkDet), TR.detMin, TR.detMax);
+  const trapMul = (r) => (lightOf(r) ? 1 : TR.darkHurt);
   const disP = () => clamp(TR.dis0 + K.profLv('tanyou') * TR.disTan, TR.dis0, TR.disMax);
   const pickP = () => Math.min(CH.pickMax, (K.countItem('pickaxe') ? CH.pickAxe : CH.pick0) + (K.attrVal('li') - 10) * CH.pickLi);
   // 察覺：陷阱第一次進到視野 range 步內判一次（4b.1）；察覺了給探幽熟練
@@ -493,10 +532,10 @@
   }
   // 觸發一個陷阱（踩到、拆失敗、撬箱失敗）：照 D.DUN_TRAPS
   function spring(r, kind) {
-    const T = D.DUN_TRAPS[kind], S = K.S, out = [];
-    const hp = (T.hpPct ? Math.round(K.maxHp() * T.hpPct) : 0) + (T.hp || 0);
+    const T = D.DUN_TRAPS[kind], S = K.S, out = [], hm = trapMul(r);
+    const hp = Math.round(((T.hpPct ? Math.round(K.maxHp() * T.hpPct) : 0) + (T.hp || 0)) * hm), fat = Math.round((T.fat || 0) * hm);
     if (hp) { S.hp -= hp; out.push(tx(STR.fx.hp, { n: hp })); }
-    if (T.fat) { S.fat = clamp(S.fat + T.fat, 0, 100); out.push(tx(STR.fx.fat, { n: T.fat })); }
+    if (fat) { S.fat = clamp(S.fat + fat, 0, 100); out.push(tx(STR.fx.fat, { n: fat })); }
     if (T.dark && r.light.lit) { r.light.lit = false; out.push(STR.fx.dark); }
     K.log(tx(STR.log.sprung, { name: T.name, fx: out.join('，') || STR.fx.none }), 'bad');
     if (K.checkDeath(T.name)) return;
@@ -535,6 +574,7 @@
     const add = (it) => { const lost = K.addItem(it); got.push(K.itemName(it) + (it.n > 1 ? ' ×' + it.n : '') + (lost ? STR.fx.lost : '')); };
     if (d.eq) { add(K.lootEq(d.eq)); if (r.run) r.run.eq++; }
     if (d.mat) add({ k: d.mat[0], n: d.mat[1] });
+    (d.rare || []).forEach((x) => add({ k: x[0], n: x[1] })); // 極稀有材料（DEV-DUN-d，生成時擲好）
     K.log(tx(STR.log.chest, { what: got.join('、') }), 'good');
   }
   // 採集點（4b.5）：時間、疲累、收成照野外（採藥 12 步、挖礦 24 步；每步已給 0.25 疲累，差的做完補上）
@@ -608,7 +648,8 @@
     const id = K.S.loc, ri = F.rooms.indexOf(room);
     const show = () => { K.S.event = ev; K.S.scene = 'event'; };
     return {
-      r, F, room, ev, id, theme: theme(id), themeId: DG(id).theme, deep: Math.max(0, r.at.f - SZ(id).core + 1),
+      r, F, room, ev, id, theme: theme(id), themeId: DG(id).theme, deep: deepOf(id, r.at.f),
+      tier: tierOf(id, r.at.f), // 這一層的掉落層級（牆後的小寶箱、行囊；DEV-DUN-d）
       roll: (tag, i) => roll(r, 'ev:' + ri + ':' + tag, i),
       spend: (n, fn) => { K.S.event = null; K.S.scene = 'dungeon'; return spend(n, () => { show(); fn(); }); },
       res: (text, cls, keep) => { show(); ev.result = text; ev.dyn.opts = []; if (!keep) room.done = true; K.log(text, cls); },
@@ -656,9 +697,11 @@
   function where() { const S = K.S, r = S && S.dun && on(S.loc) && S.dun[S.loc]; return r && r.at ? D.NODES[S.loc].name + '・第 ' + (r.at.f + 1) + ' 層' : null; }
 
   window.SHL_DUN = { on, enter, rec, cur, floorOf, total, cycleOf, cycleStart, daysLeft, floorName, sight, visibleMons, monAt, monName, pathTo, atStair, canDown, canUp, start, shortcut, go, down, up, out, where, idx,
+    // DEV-DUN-d
+    enterAt, deepOf, tierKey, upKey, eqW, tierOf, mistIn, roomHere: () => { const r = cur(); return r ? here(r).rm : null; },
     // DEV-DUN-b
     view, lightOf, light, torch, dark, lightSpell, canLight, lampOk, torchOk, wait, drop, listen, hearOf, spend, senseOf, modeOf, mvOf, aware, combatEnd,
     // DEV-DUN-c
-    genOpts, roomAt, trapAt, trapNear, detP, disP, pickP, disarm, chest, gather, restAct, inRest, fireOn, fireOk, channel, scroll, recall, recallOk, eventHere, openEvent,
+    genOpts, roomAt, trapAt, trapNear, detP, trapMul, disP, pickP, disarm, chest, gather, restAct, inRest, fireOn, fireOk, channel, scroll, recall, recallOk, eventHere, openEvent,
     EVENTS, spawnNear, openWall, allChase, leave, spring, theme };
 })();

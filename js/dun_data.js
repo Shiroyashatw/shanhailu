@@ -1,9 +1,17 @@
 /* 《山海錄》地城改版的資料（SPEC-DUN v0.2 第 11.1 節；DEV-DUN-a 網格與探索框架）
- * 一座地城有 size 欄＝走新制（js/dun.js）；沒有的照舊（game.js dungeonDelve）。DEV-DUN-a 只把亂葬古窯改過來，
- * 其他三座等 DEV-DUN-d 搬。
+ * 四座地城（亂葬古窯、沉淵祭窟、無名古塚、酉神裂口）都走新制（js/dun.js），資料在 js/data.js 的 D.DUNGEONS。
  * DEV-DUN-a 用到的：DUN_SIZE、DUN_COUNT.mon、DUN_STEP 的 min／fat／stairs／shortcut／outH、DUN_STR。
  * DEV-DUN-b 用到的：DUN_MON（感知、移動、狀態的步數）、DUN_LIGHT（照明值、提燈、火把、照明術接口）、DUN_STEP.listen／trap／meat、提燈 lantern。
- * 其餘欄位照規格先寫好，給 c（房間內容）、d（掉落層級、深層倍率）接手。
+ * DEV-DUN-c：房間內容（主題、陷阱、寶箱、休息房）、菁英、回程卷軸。DEV-DUN-d：掉落層級 DUN_LOOT（甲1–甲6＝t1–t6）、深層倍率 DUN_DEEP。
+ *
+ * 開一座新地城（SPEC-DUN 第 9 節）＝ D.DUNGEONS 填一筆＋ D.NODES 填一筆（kind: 'dungeon'），不用改程式：
+ *   必填  size 's'|'m'|'l'；pool { 層(1 起): [[敵人…]…] }（沒寫的層用前一層的；深層用核心最後一層的）；boss { foes: [首領] }
+ *   選填  theme（陷阱、事件、採集、材料，省略＝'kiln'）；risk、scene、drops、floorNames（省略＝照規模的預設字）；deep（省略＝照規模：小 0、中 1、大 2）；
+ *         grid [w, h]；count { mon, chest… }（覆寫 DUN_COUNT）；loot ['t1'…]（每層的掉落層級，省略＝DUN_LOOT.size）；
+ *         boss.loot（'small'|'mid'|'big'，省略＝照規模）、boss.scroll（殘卷，第一次）、boss.extra [物品, 數]、boss.codex（見聞）；
+ *         deepBoss { name }（最深一層的王改名，省略＝「深・」＋核心王）；mist（每進一層侵蝕，深層用 DUN_DEEP.mist）；
+ *         fixed [{ floor, kind: 'slot'|'hole', slot, at: 'boss' }]（固定房：古物槽、盜洞口；js/grave.js 的古塚在用）；bg（背景，省略＝'dg_'+id）
+ *   地城外夜裡遇獸讀 floors[0][0]（game.js localBeast），新地城要遇獸就填一筆 floors: [[敵人]]。
  */
 'use strict';
 (function () {
@@ -37,15 +45,6 @@
   D.DUN_DEEP = { hp: 0.2, dmg: 0.1, lockAdd: 0.1, mist: 3 };
   D.DUN_ELITE = { hp: 1.5, dmg: 1.2 };
 
-  // ---------- 亂葬古窯：第一座改新制（8.1：小型、2 層、每日換輪）----------
-  // floors 留著：localBeast（夜裡在地城外遇到的野獸）還讀第一層的敵人
-  const GY = D.DUNGEONS.guyao;
-  GY.size = 's'; GY.theme = 'kiln';
-  GY.floorNames = ['窯口', '窯底'];
-  GY.pool = { 1: [['corpse'], ['wolf', 'wolf'], ['corpse', 'bug']], 2: [['corpse', 'corpse'], ['corpse', 'wolf']] };
-  GY.boss.foes = ['corpse_king'];
-  // 掉落：DEV-DUN-d 換成甲1–甲6 之前，每打掉一群照舊用 loot／silver，王照舊用 boss
-
   // 提燈（5.2；E2 甲：工具，放行囊就能點，不佔裝備格）。天星分號、天星關市常備 24 兩（DEV-DUN-c 跟回程卷軸一起上架）
   D.ITEMS.lantern = { name: '提燈', g: '燈', wt: 2, stack: 1, type: 'tool', desc: '地城裡照亮三步內的路，一份油燒四個時辰。亮著的燈也會讓怪物早一步發現你。' };
   // 回程卷軸（5.6；E5 甲）：60 兩，撿骨師的棚子、天星分號每日各 1 份；在地城裡讀 2 步，被碰上就打斷、不消耗
@@ -56,7 +55,7 @@
   D.BUILDINGS.sg_tent.fixed = (D.BUILDINGS.sg_tent.fixed || []).concat([['scroll_back', 60, 1]]);
 
   // ================= DEV-DUN-c 房間內容（4b） =================
-  // 主題（9.2）：陷阱、事件、採集點、箱子與行囊裡的材料。現在只有古窯（kiln）在用，其他給 DEV-DUN-d 搬遷
+  // 主題（9.2）：陷阱、事件、採集點、行囊裡的材料（箱子的材料照掉落層級 D.DUN_LOOT）
   D.DUN_THEMES = {
     kiln: { traps: ['rock', 'spike', 'trip'], events: ['bones', 'picker', 'seep', 'oldfire', 'wall', 'pack'], gather: [{ kind: 'ore', item: 'ore_fe', max: 2 }, { kind: 'ore', item: 'bone_dust', max: 1 }], mats: [['ore_fe', 1], ['herb_zx', 2], ['wood', 3], ['bone_dust', 1]], rise: true },
     abyss: { traps: ['gas', 'trip', 'rock'], events: ['altar', 'seep', 'bridge', 'echo', 'marks'], gather: [{ kind: 'ore', item: 'ore_xs', max: 1 }, { kind: 'herb', item: 'vine_du', max: 2 }], mats: [['ore_xs', 1], ['leech_gland', 1], ['bog_iron', 1]] },
@@ -76,13 +75,40 @@
   };
   // 察覺率＝clamp(det0＋(靈覺−10)×detLing＋探幽×detTan＋照明×detLight, detMin, detMax)，陷阱第一次進到視野 range 步內判一次；
   // 拆除成功率＝clamp(dis0＋探幽×disTan, dis0, disMax)；探幽 eventLv 起，視野裡的事件看得出是哪一件（不到只看得出「異樣」）
-  D.DUN_TRAP = { det0: 0.25, detLing: 0.03, detTan: 0.006, detLight: 0.1, detMin: 0.1, detMax: 0.95, range: 2, dis0: 0.5, disTan: 0.01, disMax: 0.9, eventLv: 25 };
+  D.DUN_TRAP = { det0: 0.25, detLing: 0.03, detTan: 0.006, detLight: 0.1, detMin: 0.1, detMax: 0.95, range: 2, dis0: 0.5, disTan: 0.01, disMax: 0.9, eventLv: 25,
+    // 2026-11-30 依製作人決定調整：摸黑（照明 0）的風險放在陷阱。察覺率先照公式算、再 ×darkDet（下限仍是 detMin）；觸發時扣的生命與疲累 ×darkHurt。點燈時不變
+    darkDet: 0.5, darkHurt: 2 };
   // 寶箱（4b.2）：lockP 上鎖、upP 最遠死路的箱子用高一級的表、eqP 一件裝備（其餘一份材料）；撬鎖 pick0 徒手、pickAxe 帶礦鎬、每點膂力 pickLi、上限 pickMax
-  // 掉落先照現行表（銀＝地城 silver、裝備＝地城 loot；高一級＝王的 loot），DEV-DUN-d 換成甲1–甲6
+  // 掉落照 D.DUN_LOOT（DEV-DUN-d）：銀＝該層的層級、eqP 一件裝備（其餘一份材料）、最遠死路的箱子 upP 用高一級的表
   D.DUN_CHEST = { lockP: 0.4, upP: 0.3, eqP: 0.5, pick0: 0.55, pickAxe: 0.85, pickLi: 0.02, pickMax: 0.95 };
   // 休息房（4b.4、5.5）：歇腳 12 步疲累 −10；生火照野外（柴 2、火折子 1、1 小時，一堆燒 4 小時）；睡 8 小時，沒火回復減半、有鋪蓋 ×1.25
   D.DUN_REST = { restFat: 10, fireSteps: 12, fireH: 4, sleepH: 8, sleepRec: 50 };
-  // 菁英（3.3、7.1）：生命 ×1.5、傷害 ×1.2（D.DUN_ELITE）；掉落：銀 ×2＋必掉一件（照王的表）
+  // 菁英（3.3、7.1）：生命 ×1.5、傷害 ×1.2（D.DUN_ELITE）；掉落：銀 ×2＋必掉一件（高一級的表，D.DUN_LOOT）
+  // ================= DEV-DUN-d 掉落層級（7.1；甲1–甲6 寫成 t1–t6） =================
+  // silver 戰鬥銀；eq 裝備品級權重（凡／良／稀／傳）；mats 箱子的材料（一份）；rare 箱子與菁英另外擲的極稀有材料 [物品, 數, 機率]（7.5）
+  D.DUN_LOOT = {
+    t1: { silver: [3, 5], eq: { white: 55, blue: 42, rare: 3 }, mats: [['ore_fe', 1], ['herb_zx', 2], ['wood', 3], ['bone_dust', 1]], rare: [] },
+    t2: { silver: [4, 8], eq: { white: 25, blue: 60, rare: 15 }, mats: [['ore_cu', 1], ['leaf_qx', 2], ['leech_gland', 1], ['bread', 2]], rare: [] },
+    t3: { silver: [6, 10], eq: { white: 5, blue: 60, rare: 35 }, mats: [['ore_xs', 1], ['bog_iron', 1], ['dogtag', 1]], rare: [['gu_page', 1, 0.05]] },
+    t4: { silver: [8, 12], eq: { blue: 45, rare: 55 }, mats: [['ore_xs', 1], ['bone_relic', 1], ['blood_moss', 1]], rare: [['beast_core', 1, 0.05], ['gu_page', 1, 0.1]] },
+    t5: { silver: [10, 16], eq: { blue: 30, rare: 66, legend: 4 }, mats: [['bone_relic', 1], ['blood_moss', 2], ['ore_xs', 2]], rare: [['beast_core', 1, 0.1], ['gu_page', 1, 0.15], ['meteor', 1, 0.1]] },
+    t6: { silver: [12, 18], eq: { blue: 20, rare: 74, legend: 6 }, mats: [['bone_relic', 2], ['blood_moss', 3], ['ore_xs', 3]], rare: [['beast_core', 1, 0.1], ['gu_page', 1, 0.15], ['meteor', 1, 0.2]] },
+    order: ['t1', 't2', 't3', 't4', 't5', 't6'],
+    size: { s: ['t1', 't1'], m: ['t2', 't3', 't3', 't4'], l: ['t3', 't3', 't4', 't4', 't5', 't6'] }, // 每層的預設（6.1）
+    cap: { s: 't2', m: 't4', l: 't6' }, // 菁英、最遠死路的箱子用高一級的表，最高到這裡
+    monEq: 0.25, // 一般怪群掉一件裝備的機率（菁英必掉一件、用高一級的表、銀 ×2）
+    // 王（7.1 下表）：核心王照規模（small／mid／big），最深一層的王用 deep（中型 midDeep、大型 bigDeep）
+    boss: {
+      small: { silver: [20, 30], eq: { blue: 60, rare: 40 } },
+      mid: { silver: [50, 70], eq: { blue: 20, rare: 80 } },
+      midDeep: { silver: [40, 60], eq: { rare: 100 }, extra: [['ore_xs', 1]] },
+      big: { silver: [100, 140], eq: { rare: 100 } },
+      bigDeep: { silver: [140, 200], eq: { rare: 80, legend: 20 }, extra: [['meteor', 1]] },
+    },
+    bossOf: { s: 'small', m: 'mid', l: 'big' }, deepOf: { m: 'midDeep', l: 'bigDeep' },
+  };
+  // 照規模的預設字（9.1：新地城沒填的欄位）
+  D.DUN_DEF = { risk: { s: '低', m: '高', l: '極高' }, drops: { s: '凡品／良品裝備', m: '良品／稀有裝備', l: '稀有裝備；越深越好' } };
   D.DUN_STEP.scroll = 2; D.DUN_STEP.recall = 12; D.DUN_STEP.fire = 12; D.DUN_STEP.sleep = 96;
 
   D.DUN_STR = {
@@ -160,5 +186,9 @@
     recall: '咒文念完，你回到了{name}外頭。', recallBreak: '吟唱被打斷了。',
     escortOut: '撿骨人出了地城，連聲道謝，說回去一定跟撿骨師提你。', blessed: '供桌前那炷香的煙還在你身上，對方腳下一亂。',
   });
+  // DEV-DUN-d 的字（深層、盜洞口、古物槽）
+  X.deep = '深・';
+  Object.assign(X.kind, { hole: '盜洞口', slot: '古物' });
+  Object.assign(X.desc, { hole: '前人挖的盜洞從這裡通出去。站在這裡可以撤出。', slot: '這裡埋著陪葬的古物。' });
   X.fx = { hp: '生命 −{n}', fat: '疲累 +{n}', dark: '燈被打翻了', none: '沒傷著', silver: '銀 {n} 兩', lost: '（行囊滿，落在地上）' };
 })();

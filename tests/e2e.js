@@ -636,12 +636,16 @@ async function exploreUntil(page, pred, max) {
   check('探查腐骨沼找出隱藏地城「無名古塚」', await exploreUntil(page, () => !!window.SHL.state.known.guzhong, 40));
   await settle(page);
   await page.evaluate(() => { const G = window.SHL; const S = G.state; S.loc = 'liekou'; S.visited.liekou = true; S.corrupt = 0; S.hp = G.maxHp(); G.enterHere(); G.save(); });
-  check('酉神裂口：4 層、標示紅霧', (await page.$$('.floor')).length === 4 && (await page.textContent('.stagehead')).includes('紅霧'));
+  check('酉神裂口：大型新制地城（門口說明卡、6 層、風險極高）', (await has(page, 'dun-door')) && (await page.evaluate(() => window.SHL_DUN.total('liekou'))) === 6 && (await page.textContent('.stagehead')).includes('極高')); // DEV-DUN-d：舊制「4 層、標示紅霧」改成新制
   await audit(page, '地城・酉神裂口');
   await shot(page, '19-rift.png');
-  await click(page, 'btn-delve');
+  await click(page, 'dun-enter');
+  // DEV-DUN-d：新制進去是網格，走進一群怪才開戰（站到牠旁邊再走進去）
+  const toMon = () => page.evaluate(() => { const DU = window.SHL_DUN, GEN = window.SHL_DUNGEN; if (!DU.cur()) DU.start(); const r = DU.cur(); if (!r) return; const F = r.floors[r.at.f]; F.seen = F.seen.split('').map(() => '1').join(''); const m = F.mons.find((x) => !x.boss) || F.mons[0]; if (!m) return; const k = F.w * m.y + m.x, nb = GEN.adj(F, k)[0]; r.at.x = nb % F.w; r.at.y = (nb / F.w) | 0; DU.go(m.x, m.y); });
+  const cor0 = (await st(page)).corrupt;
+  await toMon();
   s = await st(page);
-  check('深入裂口：紅霧侵蝕 +2、進入戰鬥', s.corrupt === 2 && s.scene === 'combat' && s.combat.ctx.type === 'dungeon');
+  check('進裂口：紅霧侵蝕 +2，走進怪群進入戰鬥', cor0 === 2 && s.scene === 'combat' && s.combat.ctx.type === 'dun');
   await audit(page, '戰鬥・酉神裂口');
 
   // ===== 18. 戰至永久死亡 =====
@@ -651,7 +655,7 @@ async function exploreUntil(page, pred, max) {
     if (s.scene === 'dead') break;
     if (s.scene === 'combat') { await fight(page, { noHeal: true }); continue; }
     if (s.scene === 'loot') { await click(page, 'btn-loot-done'); continue; }
-    if (s.scene === 'dungeon') { if (await has(page, 'btn-delve')) { await click(page, 'btn-delve'); continue; } await page.evaluate(() => window.SHL._debug.passTime(24)); continue; }
+    if (s.scene === 'dungeon') { await toMon(); continue; } // DEV-DUN-d：新制地城裡找下一群怪
     await settle(page);
     await page.evaluate(() => { const G = window.SHL; G.state.loc = 'liekou'; G.enterHere(); });
   }

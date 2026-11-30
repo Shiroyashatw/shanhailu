@@ -69,10 +69,10 @@
       choose(x, k) {
         if (k === 'leave') return x.res(T('wall').left, '', true);
         x.spend(1, () => {
-          const g = D.DUNGEONS[x.id], p = x.room.d.wall, C = D.DUN_CHEST;
+          const g = x.tier, p = x.room.d.wall, C = D.DUN_CHEST;
           DUN.openWall(x.r, x.F, p);
           const eq = x.roll('eq') < C.eqP;
-          x.F.rooms.push({ x: p[0], y: p[1], k: 'chest', done: false, d: { lock: false, silver: ri(x.roll('s'), g.silver[0], g.silver[1]), eq: eq ? pickWU(x.roll('r'), g.loot) : null, mat: eq ? null : pickU(x.roll('m'), x.theme.mats), top: false } });
+          x.F.rooms.push({ x: p[0], y: p[1], k: 'chest', done: false, d: { lock: false, silver: ri(x.roll('s'), g.silver[0], g.silver[1]), eq: eq ? pickWU(x.roll('r'), g.eq) : null, mat: eq ? null : pickU(x.roll('m'), g.mats), top: false } });
           let t = T('wall').opened;
           if (x.room.d.mon) { const m = { g: x.F.mons.reduce((a, o) => Math.max(a, o.g), 0) + 1, foes: x.room.d.mon.slice(), hp: null, x: p[0], y: p[1], home: p.slice(), mode: 'guard', route: null, ri: 0, st: 'home', tgt: null, lost: 0, wait: 0, elite: false, boss: false }; x.F.mons.push(m); t += tx(T('wall').mon, { what: DUN.monName(m) }); }
           x.res(t, x.room.d.mon ? 'bad' : 'good');
@@ -85,7 +85,7 @@
       choose(x, k) {
         if (k === 'leave') return x.res(T('pack').left, '', true);
         let got;
-        if (x.deep && x.roll('eq') < 0.1) got = add(K.lootEq(pickWU(x.roll('r'), D.DUNGEONS[x.id].loot)));
+        if (x.deep && x.roll('eq') < 0.1) got = add(K.lootEq(pickWU(x.roll('r'), x.tier.eq)));
         else if (x.roll('k') < 0.5) { const m = pickU(x.roll('m'), x.theme.mats); got = add({ k: m[0], n: m[1] * (x.roll('n') < 0.5 ? 1 : 2) }); }
         else got = add({ k: 'bread', n: 2 });
         x.res(tx(T('pack').opened, { what: got }), 'good');

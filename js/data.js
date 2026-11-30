@@ -166,7 +166,7 @@ window.SHL_DATA = (function () {
     redboar: { name: '赤鬃異豬', g: '異', ic: 'boar', lv: 40, hp: 58, dmg: [7, 10], heavy: [16, 21], spd: 10, armor: 3, beast: true, rare: true, pat: ['atk', 'charge', 'bleed', 'atk', 'guard'], skin: [2, 3], meat: [2, 2] },
     bandit: { name: '劫匪', g: '匪', lv: 15, hp: 26, dmg: [5, 8], heavy: [12, 15], spd: 10, armor: 3, pat: ['atk', 'charge', 'guard', 'atk'], silver: [3, 7] }, // DEV-04：掉落 8–20→3–7（SPEC-01 v0.4 §4.9、S4c）
     corpse: { name: '窯屍', g: '屍', lv: 15, hp: 26, dmg: [4, 7], heavy: [12, 16], spd: 8, armor: 2, pat: ['atk', 'charge', 'atk', 'guard'] }, // DEV-ATB-3：速度 6→8（行動條下押前線太容易，SPEC-ATB DEV-ATB-3 調整紀錄）
-    corpse_king: { name: '窯屍王', g: '王', lv: 35, hp: 60, dmg: [6, 9], heavy: [16, 22], spd: 7, armor: 4, boss: true, pat: ['atk', 'charge', 'bleed', 'atk', 'guard'] },
+    corpse_king: { name: '窯屍王', g: '王', lv: 35, hp: 60, dmg: [6, 9], heavy: [16, 22], spd: 8, armor: 4, boss: true, pat: ['atk', 'charge', 'bleed', 'atk', 'guard'] }, // DEV-DUN-d：速度 7→8，首領不比自己的手下（窯屍 8）慢（SPEC-ATB 首領 ≤12）
     serpent: { name: '沉淵祭蛇', g: '蛇', lv: 35, hp: 40, dmg: [7, 10], spd: 13, armor: 2, pat: ['atk', 'bleed', 'atk', 'guard'] },
     shaman: { name: '祭窟巫祝', g: '巫', lv: 55, hp: 95, dmg: [9, 12], heavy: [22, 28], spd: 9, armor: 5, boss: true, pat: ['atk', 'charge', 'bleed', 'guard', 'atk'] },
     leech: { name: '沼蛭', g: '蛭', lv: 20, hp: 24, dmg: [3, 5], spd: 9, armor: 0, beast: true, pat: ['drain', 'poison', 'atk'], skin: [0, 0], meat: [0, 0], extra: 'leech_gland' },
@@ -286,40 +286,47 @@ window.SHL_DATA = (function () {
   WILDS.fuzhao.wxOverride = { from: ['clear', 'overcast'], to: 'fog', p: 0.3 };
   WILDS.chishi.wxOverride = { from: ['rain', 'downpour'], to: 'overcast', p: 0.4 };
 
-  // ---------- 地城 ----------
+  // ---------- 地城（SPEC-DUN v0.2；新制，規則在 js/dun*.js，一筆欄位說明見 js/dun_data.js 檔頭） ----------
+  // floors 只剩一個用途：地城外夜裡遇到的野獸讀第一層的第一隻（game.js localBeast），地城裡不再用
   const DUNGEONS = {
     guyao: {
-      risk: '低', scene: '燒窯廢墟改作亂葬崗，窯口飄出屍氣。',
-      floors: [['corpse'], ['corpse', 'wolf'], ['corpse_king']],
-      floorNames: ['一層', '二層', '窯底'],
-      loot: { white: 0.5, blue: 0.45, rare: 0.05 }, silver: [6, 14],
-      boss: { scroll: 'scroll_beng', loot: { blue: 0.6, rare: 0.4 }, silver: [20, 30] },
+      size: 's', theme: 'kiln', risk: '低', scene: '燒窯廢墟改作亂葬崗，窯口飄出屍氣。',
+      floors: [['corpse']],
+      floorNames: ['窯口', '窯底'],
+      pool: { 1: [['corpse'], ['wolf', 'wolf'], ['corpse', 'bug']], 2: [['corpse', 'corpse'], ['corpse', 'wolf']] },
+      boss: { foes: ['corpse_king'], scroll: 'scroll_beng' },
+      drops: '凡品／良品裝備、基礎殘卷',
     },
     jiku: {
-      risk: '高', scene: '沉在淵底的古祭窟，潮氣與血腥味混雜。',
-      floors: [['serpent'], ['serpent', 'corpse'], ['shaman']],
-      floorNames: ['一層', '二層', '祭壇'],
-      loot: { blue: 0.5, rare: 0.4, legend: 0.1 }, silver: [16, 30],
-      boss: { scroll: 'scroll_xi', loot: { rare: 0.5, legend: 0.5 }, silver: [50, 80], extra: ['ore_xs', 2] },
+      size: 'm', theme: 'abyss', risk: '高', scene: '沉在淵底的古祭窟，潮氣與血腥味混雜。',
+      floors: [['serpent']],
+      floorNames: ['淵口', '祭道', '祭壇', '淵底'],
+      pool: { 1: [['leech', 'leech'], ['serpent']], 2: [['serpent', 'serpent'], ['serpent', 'corpse'], ['bogcorpse']] },
+      boss: { foes: ['shaman'], scroll: 'scroll_xi', extra: ['ore_xs', 2] },
+      deepBoss: { name: '淵底巫祝' },
+      drops: '良品／稀有裝備、玄石、殘卷；越深越好',
     },
   };
 
   DUNGEONS.guzhong = {
-    risk: '中', scene: '沼邊的古塚，墓道兩側站滿了陶俑。',
-    floors: [['golem'], ['golem', 'golem'], ['tomblord']],
+    size: 'm', deep: 0, theme: 'tomb', risk: '中', scene: '沼邊的古塚，墓道兩側站滿了陶俑。',
+    floors: [['golem']],
     floorNames: ['墓道', '俑坑', '主室'],
-    loot: { blue: 0.6, rare: 0.4 }, silver: [12, 24], drops: '良品／稀有裝備、陪葬銀器',
-    boss: { loot: { rare: 0.8, legend: 0.2 }, silver: [60, 90] },
+    pool: { 1: [['golem']], 2: [['golem', 'golem'], ['golem', 'bogcorpse']], 3: [['golem', 'golem']] },
+    boss: { foes: ['tomblord'] },
+    // 古物槽與盜洞口（SPEC-DUN 8.2；js/grave.js 管取用）：龕、坑放在離主線最遠的死路，槨在王房；盜洞口放在第 2 層離入口最遠的死路
+    fixed: [{ floor: 1, kind: 'slot', slot: 'niche' }, { floor: 2, kind: 'hole' }, { floor: 2, kind: 'slot', slot: 'pit' }, { floor: 3, kind: 'slot', slot: 'main', at: 'boss' }],
+    drops: '良品／稀有裝備、陪葬銀器',
   };
   DUNGEONS.liekou = {
-    risk: '極高', scene: '神墜之處。地層一層一層露在外面，紅霧從底下往上湧。', mist: 2,
-    floors: [['wraith'], ['soldier_dead', 'wraith'], ['soldier_dead', 'soldier_dead'], ['rooster']],
-    floorNames: ['裂口', '霧層', '亡卒道', '神墜處'],
-    loot: { rare: 0.7, legend: 0.3 }, silver: [20, 40], drops: '稀有／傳奇裝備、軍牌、神骨碎片',
-    boss: { loot: { legend: 1 }, silver: [120, 180], extra: ['bone_relic', 2], codex: 'c_mingmen' },
+    size: 'l', theme: 'rift', risk: '極高', scene: '神墜之處。地層一層一層露在外面，紅霧從底下往上湧。', mist: 2,
+    floors: [['wraith']],
+    floorNames: ['裂口', '霧層', '亡卒道', '神墜處', '霧底', '神骨坑'],
+    pool: { 1: [['wraith']], 2: [['soldier_dead', 'wraith'], ['wraith', 'wraith']], 3: [['soldier_dead', 'soldier_dead'], ['soldier_dead', 'wraith']] },
+    boss: { foes: ['rooster'], extra: ['bone_relic', 2], codex: 'c_mingmen' },
+    deepBoss: { name: '墜神殘軀' },
+    drops: '稀有裝備、軍牌、神骨碎片；最深處聽說有傳奇',
   };
-  DUNGEONS.guyao.drops = '凡品／良品裝備、基礎殘卷';
-  DUNGEONS.jiku.drops = '稀有／傳奇試做裝、玄石、殘卷';
   DUNGEONS.guyao.shelter = '古窯'; DUNGEONS.jiku.shelter = '祭窟外'; // DEV-WX 6：天然遮蔽（地城本身不看天候，欄位留給之後的地點）
 
   // ---------- 行情：兩套基準價（灰窯鎮、渡陰關）；其他地點引用其中一套 ----------

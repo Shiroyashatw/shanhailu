@@ -316,11 +316,12 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('[8.1] 門口去窯外墳場、再回來，回到古窯門口', ad.yard && ad.loc !== 'guyao' && ad.back, ad);
   check('[5.7] 死亡地點寫「亂葬古窯・第 1 層」', ad.where === '亂葬古窯・第 1 層', ad.where);
 
-  // ================= 舊制三座照常 =================
-  const old = await ev(page, `reset(); T(42, 8); S.known.guzhong = true; at('jiku'); const r = { jiku: !!document.querySelector('[data-testid=btn-delve]') && !document.querySelector('[data-testid=dun-door]') };
-    at('liekou'); r.liekou = document.querySelectorAll('.floor').length === 4; at('guzhong'); r.guzhong = !!document.querySelector('[data-testid=btn-delve]') && !!document.querySelector('[data-testid=grave-hole]');
-    G.dungeonDelve(); r.combat = S.scene === 'combat' && S.combat.ctx.type === 'dungeon'; S.combat = null; at('guyao'); return r;`);
-  check('[範圍] 祭窟、裂口、古塚照舊（深入鈕、4 層、盜洞），古塚照舊能開戰', old.jiku && old.liekou && old.guzhong && old.combat, old);
+  // ================= 祭窟、裂口、古塚（DEV-DUN-d 搬成新制；DEV-DUN-a 時這裡驗的是「照舊」） =================
+  const old = await ev(page, `reset(); T(42, 8); S.known.guzhong = true; at('jiku'); const door = () => !!document.querySelector('[data-testid=dun-door]') && !document.querySelector('[data-testid=btn-delve]');
+    const r = { jiku: door() && DU.total('jiku') === 4 };
+    at('liekou'); r.liekou = door() && DU.total('liekou') === 6; at('guzhong'); r.guzhong = door() && DU.total('guzhong') === 3 && !!document.querySelector('[data-testid=grave-hole]');
+    DU.start(); r.combat = !!DU.cur() && S.scene === 'dungeon'; DU.out(); at('guyao'); return r;`);
+  check('[範圍] 祭窟、裂口、古塚已改新制（門口說明卡、沒有舊的深入鈕；中 4 層、大 6 層、古塚 3 層且有盜洞），古塚進得去', old.jiku && old.liekou && old.guzhong && old.combat, old);
 
   // 死在裡面：墓誌銘的地點
   const adie = await ev(page, `reset(); T(43, 8); at('guyao'); DU.start(); S.meta.saveMode = 'checkpoint'; K.die('測試'); return S.dead && S.dead.where;`);
