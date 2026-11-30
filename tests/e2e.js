@@ -324,7 +324,7 @@ async function exploreUntil(page, pred, max) {
   check('記事・傳聞：全文', (await page.$$('.overlay .jrow')).length === 3);
   await click(page, 'jtab-codex');
   const cx = await page.evaluate(() => ({ known: document.querySelectorAll('.cx:not(.unk)').length, unk: document.querySelectorAll('.cx.unk').length }));
-  check('記事・見聞錄：25 條，已知的顯示全文、未知的是 ？？？', cx.known === 2 && cx.unk === 23, cx);
+  check('記事・見聞錄：26 條（DEV-REGION2-B 加遠征軍舊營），已知的顯示全文、未知的是 ？？？', cx.known === 2 && cx.unk === 24, cx);
   await shot(page, '07-journal-codex.png');
   await click(page, 'sys-journal');
 
@@ -665,7 +665,7 @@ async function exploreUntil(page, pred, max) {
   s = await st(page);
   check('戰至永久死亡 → 墓誌銘', s.scene === 'dead' && (await has(page, 'epitaph')), s.dead && s.dead.cause);
   const epi = await page.textContent('[data-testid=epitaph]');
-  check('墓誌銘含死因、卒時、出身、享年、素質、探得與見聞', /死因/.test(epi) && /卒於第 \d+ 日 \d{2}:\d{2}/.test(epi) && /平民出身・享年 \d+/.test(epi) && /體魄 \d+/.test(epi) && /見聞 \d+\/25/.test(epi), epi.replace(/\s+/g, ' ').slice(0, 100));
+  check('墓誌銘含死因、卒時、出身、享年、素質、探得與見聞', /死因/.test(epi) && /卒於第 \d+ 日 \d{2}:\d{2}/.test(epi) && /平民出身・享年 \d+/.test(epi) && /體魄 \d+/.test(epi) && /見聞 \d+\/26/.test(epi), epi.replace(/\s+/g, ' ').slice(0, 100));
   check('純永久死亡：存檔已刪除', (await page.evaluate(() => localStorage.getItem('shanhailu.save'))) === null);
   await audit(page, '死亡墓誌銘');
   await shot(page, '20-death-epitaph.png');

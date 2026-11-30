@@ -3,6 +3,7 @@
  * 用法：node tools/sim_atb.js [項目=all] [每組場數=400]
  *   項目：enc 一般遭遇｜line 守線三波｜front 前線三波（K2）｜hunt 狩獵四種開場｜storm 強攻匪窩（遇伏）｜deg 退化檢查
  *         kill 剿匪（kill 委託的敵人與劫匪 ×2／×4）｜rob 埋伏劫道｜all（以上全部）｜sweep 敏感度掃描（§13.3，只跑行動條，不含在 all）
+ *         region2 第二區新敵人（SPEC-REGION2 待驗算第 4 項；只跑行動條：ATB=1）
  *         magicfu 帶符的武人（DEV-MAGIC-c；也接在 magic 最後）
  *         magic 會祝、會咒的術者（SPEC-MAGIC 第 16 節 1–4：每手輸出對武人、一場與一趟的續航、吟唱被打斷的比例、咒的反噬與發作；只跑行動條，不含在 all）
  *   環境變數 ATB=0 只跑回合制、ATB=1 只跑行動條；沒給兩邊都跑（同一批種子，tools/audit_lib.js 的 seeds()）。
@@ -420,7 +421,15 @@ function magicFu(TRIP) {
   });
   console.log('  歸途符 60 兩（照 SPEC-DUN）：中型核心 515 兩的 11.7%、小型一輪 149 兩的 40.3%；自己畫材料約 41 兩，收購 30（不會變成刷錢的路）');
 }
+// ---------- 第二區新敵人（SPEC-REGION2 待驗算第 4 項；DEV-REGION2-B）：皮甲、短刃、刀劍 20、藥水 ×2 ----------
+function region2() {
+  console.log('\n## 第二區新敵人（皮甲、短刃、刀劍 20、藥水 ×2；目標：單隻 70–90%、窮奇嘍囉兩隻 50–70%；' + N + ' 場／組）');
+  [['zz_toad'], ['zz_gu'], ['zz_bandit'], ['zz_puppet'], ['zz_bandit', 'zz_bandit']].forEach((ids) => row(ids.join('＋'), many((sd, atb) => {
+    const { G, K, S } = fresh(sd, atb); gear(K, S, ['blade_short', 'leather']); S.prof.dao.lv = 20; pots(G, K, S, 2); S.hp = G.maxHp(); S.fat = 0;
+    K.startCombat(ids.slice(), { type: 'wild', node: 'zhangze' }); return fight(G, S);
+  })));
+}
 const T0 = Date.now();
 console.log('# sim_atb：回合制＝' + BASE + ' 的 game.js；行動條＝目前的 js/');
-({ enc, line: () => line(), front, hunt, storm, deg, kill, rob, sweep, magic, magicfu: () => magicFu(MTRIP), all: () => { enc(); line(); front(); hunt(); storm(); kill(); rob(); deg(); } })[ITEM]();
+({ enc, line: () => line(), front, hunt, storm, deg, kill, rob, sweep, magic, magicfu: () => magicFu(MTRIP), region2, all: () => { enc(); line(); front(); hunt(); storm(); kill(); rob(); deg(); } })[ITEM]();
 console.log('\n（' + Math.round((Date.now() - T0) / 1000) + ' 秒）');
