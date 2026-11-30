@@ -3257,14 +3257,16 @@ window.SHL = (function () {
     return atbSettle();
   }
   // 敵人出手：條歸 100 − W、立刻抽下一個意圖（§5.3 第 12 列）
-  function atbFoe(u) { const e = u.o; enemyAct(e); e.b = 100 - D.ATB.FOE_W; if (e.hp > 0) rollIntent(e); return atbSettle(); }
+  // DEV-ATB-UI：這一刻每個人的條，給畫面演「大家在跑」（只進演出佇列，不碰規則；fx=0 時畫面直接丟掉）
+  function atbFx() { const c = S.combat; fx({ t: 'atb', you: c.atb.you.b, foes: c.enemies.map((e) => (e.hp > 0 ? e.b : null)) }); }
+  function atbFoe(u) { const e = u.o; atbFx(); enemyAct(e); e.b = 100 - D.ATB.FOE_W; if (e.hp > 0) rollIntent(e); return atbSettle(); }
   const ATB_H = { units: atbUnits, beat: atbBeat, act: atbFoe };
   // 長兵 25 先制：第 1 手的 W −25（最低 50）
   function handW(w) { return !S.combat.atb.acts && weaponType() === 'qiang' && perk('qiang', 25) ? Math.max(D.ATB.FIRST_MIN, w - D.ATB.FIRST_CUT) : w; }
   // 你出完一手：條 = 100 − W、冷卻減 1、手數 +1，然後推進到你的條再次最先滿（§6.1 第 4–6 步）
   function atbHand(w) {
     const c = S.combat, X = c.atb;
-    X.you.b = 100 - handW(w);
+    X.you.b = 100 - handW(w); atbFx();
     Object.keys(c.cds).forEach((k) => { if (c.cds[k] > 0) c.cds[k]--; });
     X.acts++; c.round = X.acts + 1;
     if (!atbSettle()) AT.advance(X, ATB_H);
@@ -3288,6 +3290,8 @@ window.SHL = (function () {
       return { who: o.who, no: o.no, spd: o.v, t: o.t, intent: first && e.intent ? Object.assign({}, e.intent) : null };
     });
   }
+  // DEV-ATB-UI 預演：選這個行動，出手後你的條落在哪（跟 combatOrder 用同一個 W）
+  function handB(id) { const pa = AT.act(id || 'attack'); return 100 - handW(pa.w + pa.cast); }
   // 決策器介面（§12）：唯讀快照；combatDecide 每次輪到你呼叫 decider(view) → { kind, arg, target(編號 no) }，不經過畫面、不留演出
   function combatView() {
     const c = S.combat; if (!c) return null;
@@ -3740,7 +3744,7 @@ window.SHL = (function () {
     // DEV-WX（SPEC-WX；純函式本體在 SHL_TIME）
     windAt, wxEventAt: wxEvent, wxSince, forecast: (t, n) => TM.forecast(t === undefined ? S.t : t, n), sheltered, stealthMult: (t) => TM.stealthMult(t === undefined ? S.t : t),
     skyInfo, lookSky, clearRoad, blockedEdge, fireBlock, fireBlockText, wxFxMult, wxHitAdd, omenLine, wxTownAdj, wxCampRiskMul, harshWx, aftermathInfo, edgeOpen, windName, evName, wxDayName, wxPoints, wxHerbMax, woodMult, snowpack, rainCoat, wxStatus,
-    combatAction, combatActions, combatOrder, combatView, combatDecide, takeFx, toggleRetreat, toggleDrop, retreatChance, selWt, setTarget, playerSpeed, lootDone,
+    combatAction, combatActions, combatOrder, handB, combatView, combatDecide, takeFx, toggleRetreat, toggleDrop, retreatChance, selWt, setTarget, playerSpeed, lootDone,
     eventChoose, eventDone, setOverlay, setProfTab, setJournalTab, sysCamp,
     // DEV-LAW：js/law.js 用的內部介面（不給 UI 用）
     _attachLaw: (L) => { LAW = L; },

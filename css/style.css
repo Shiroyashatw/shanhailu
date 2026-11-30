@@ -360,23 +360,6 @@ b.rk3 { padding: 0 4px; }
 .cstage { position: absolute; left: 0; top: 0; width: 796px; height: 500px; background: var(--hatch); background-size: cover; border-bottom: 1px solid var(--line-soft); }
 .chead { position: absolute; left: 6px; top: 6px; right: 6px; height: 24px; z-index: 3; }
 .chead .pill { height: 24px; padding: 0 10px; font-weight: 700; }
-/* DEV-ATB-2 出手順序列（SPEC-ATB R.3）：舞台 x 256–540、y 4–38，8 格 32、格距 4；你＝金框、首領＝橙框、預估＝虛框淡色 */
-.order { position: absolute; left: 250px; top: -2px; height: 32px; display: flex; align-items: center; gap: 4px; }
-.order .olab { position: absolute; right: 100%; margin-right: 6px; top: 8px; font-size: 11px; color: var(--ink-2); white-space: nowrap; text-shadow: 0 0 3px #000; }
-.order.peek .olab { color: var(--jade); font-weight: 700; }
-.order .o { position: relative; width: 32px; height: 32px; border: 1px solid var(--ink-3); background: rgba(16, 15, 12, .92); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex: none; cursor: default; }
-.order .o .px { width: 28px; height: 28px; }
-.order .o.boss { border-color: var(--r-legend); }
-.order .o.you { border: 2px solid var(--gold); }
-.order .o.now { box-shadow: 0 0 0 1px #000, 0 0 6px var(--gold); }
-.order .o.est { border-style: dashed; }
-.order .o.est > .px, .order .o.est > .gl { opacity: .5; }
-.order .o.hl, .order .o:focus { outline: 2px solid var(--jade); outline-offset: 1px; z-index: 1; }
-.order.peek .o { background: rgba(28, 40, 33, .92); }
-.order .ono { position: absolute; left: -1px; top: -1px; min-width: 11px; height: 11px; padding: 0 1px; background: #100f0c; border: 1px solid var(--ink-3); font-size: 9px; line-height: 9px; text-align: center; color: var(--ink); }
-.order .oi { position: absolute; right: 0; bottom: -1px; font-size: 10px; line-height: 10px; color: var(--ink); text-shadow: 0 0 2px #000, 0 0 2px #000; }
-.order .oi.heavy { color: #ff8a7a; }
-.order .oell { width: 10px; text-align: center; color: var(--ink-2); font-size: 12px; text-shadow: 0 0 3px #000; }
 .enemy { position: absolute; top: 60px; width: 200px; height: 420px; cursor: pointer; z-index: 2; }
 .enemy .ename { position: absolute; left: 0; width: 200px; top: 0; text-align: center; font-weight: 700; font-size: 15px; text-shadow: 0 0 4px #000, 0 1px 0 #000; }
 .enemy.boss .ename { color: var(--r-legend); }
@@ -1153,3 +1136,39 @@ h4 { margin-top: 0; }
 .wmap .wcard { z-index: 8; }
 .wmap.moving .mlabel, .wmap.moving .wlbl, .wmap.moving .wtitle, .wmap.moving .here, .wmap.moving .tipbubble, .wmap.moving .wfac, .wmap.moving .cchip, .wmap.moving .wclu span, .wmap.moving .wbrk { visibility: hidden; }
 .wnote { position: absolute; left: 8px; top: 8px; height: 22px; padding: 0 10px; z-index: 6; display: flex; align-items: center; border: 1px solid #c8463a; background: rgba(42, 15, 12, .92); color: #f3b9a8; font-size: 12px; white-space: nowrap; pointer-events: none !important; }
+/* ===== DEV-ATB-UI 行動軌道與單位的行動條（SPEC-ATB R.3.1）：舞台 x 256–696、y 2–46 是軌道（兩道上下錯開、頭像 22），48–62 是「接下來」；敵人狀態牌往下挪到 62 ===== */
+.ctrack { position: absolute; left: 250px; top: -4px; width: 534px; height: 62px; }
+.ctrack .trail { position: absolute; left: 0; top: 0; width: 440px; height: 44px; }
+.ctrack .tz { position: absolute; top: 10px; height: 24px; box-sizing: border-box; border-top: 1px solid rgba(0, 0, 0, .6); border-bottom: 1px solid rgba(0, 0, 0, .6); }
+.ctrack .lagz { background: repeating-linear-gradient(135deg, rgba(70, 26, 22, .7) 0 3px, rgba(30, 14, 12, .7) 3px 9px); }
+.ctrack .runz { background: linear-gradient(90deg, rgba(16, 15, 12, .8), rgba(60, 48, 22, .85)); }
+.ctrack .tgo { position: absolute; top: 1px; width: 3px; height: 42px; background: var(--gold); box-shadow: 0 0 6px var(--gold); }
+.ctrack .tav { position: absolute; width: 22px; height: 22px; box-sizing: border-box; border: 1px solid var(--ink-3); background: rgba(16, 15, 12, .95); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; cursor: default; transition: left .26s ease-out, top .26s ease-out, opacity .26s; }
+.ctrack .tav .px { width: 20px; height: 20px; }
+.ctrack .tav.you { border: 2px solid var(--gold); }
+.ctrack .tav.you .px { width: 18px; height: 18px; }
+.ctrack .tav.boss { border: 2px solid var(--r-legend); box-shadow: 0 0 5px var(--r-legend); }
+.ctrack .tav.now { box-shadow: 0 0 0 1px #000, 0 0 8px var(--gold); }
+.ctrack .tav.lag { border-style: dashed; filter: saturate(.55) brightness(.85); }
+.ctrack .tav.ghost { opacity: .5; border-style: dashed; }
+.ctrack.run .tav.ghost { opacity: 0; }
+.ctrack.run .tnext { opacity: .35; }
+.ctrack .tav.hl, .ctrack .tav:focus { outline: 2px solid var(--jade); outline-offset: 1px; z-index: 20 !important; }
+.ctrack .ono { position: absolute; left: -1px; top: -1px; min-width: 10px; height: 10px; padding: 0 1px; background: #100f0c; border: 1px solid var(--ink-3); font-size: 9px; line-height: 9px; text-align: center; color: var(--ink); }
+.ctrack .oi { position: absolute; right: 0; bottom: -1px; font-size: 9px; line-height: 9px; font-style: normal; color: var(--ink); text-shadow: 0 0 2px #000, 0 0 2px #000; }
+.ctrack .oi.heavy { color: #ff8a7a; }
+.ctrack .ofar { position: absolute; left: 0; bottom: -1px; font-size: 9px; line-height: 9px; color: #ff8a7a; text-shadow: 0 0 2px #000; }
+.ctrack .tnext { position: absolute; left: 0; top: 46px; width: 534px; height: 14px; font-size: 11px; line-height: 14px; white-space: nowrap; overflow: hidden; color: var(--ink); text-shadow: 0 0 3px #000, 0 1px 0 #000; }
+.ctrack .tlab { color: var(--ink-2); margin-right: 4px; }
+.ctrack.peek .tlab { color: var(--jade); font-weight: 700; }
+.ctrack .nx.you { color: var(--gold); font-weight: 700; }
+.ctrack .nx.hl { color: var(--jade); }
+.ctrack .nb { display: inline-block; min-width: 10px; height: 11px; margin-right: 1px; border: 1px solid var(--ink-3); background: #100f0c; font-size: 9px; line-height: 10px; text-align: center; font-weight: 400; vertical-align: 1px; }
+.ctrack .nx .oi { position: static; margin-left: 1px; }
+.ctrack .nar, .ctrack .nell { margin: 0 3px; color: var(--ink-3); }
+.enemy { top: 62px; }
+.enemy .eatb { top: 32px; height: 4px; }
+.enemy .eatb > i, .patb > i { transition: width .26s ease-out; }
+.patb { top: 27px; height: 4px; }
+.eatb.full > i, .patb.full > i { background: var(--gold); box-shadow: 0 0 4px var(--gold); }
+.eatb.lag > i, .patb.lag > i { background: repeating-linear-gradient(135deg, var(--red) 0 3px, var(--red-d) 3px 6px); }
