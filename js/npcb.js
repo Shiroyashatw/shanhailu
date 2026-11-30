@@ -96,7 +96,7 @@ window.SHL_NPCB = (function () {
   function bad(x, dc, df, why, set) { return change(x, (r) => { if (set) { r[2] = Math.max(r[2], dc); r[0] = 0; } else { r[2] += dc; r[0] += df; } }, why); }
   // 花人情（10.4）：仇 ≥ 1 時正的人情不能花
   function relSpend(x, what, n) {
-    const p = find(x); n = n || C.SPEND[what] || 1; if (!alive(p)) return false;
+    const p = find(x); n = n || C.SPEND[what] || 1; if (!alive(p) || (N.canTarget && !N.canTarget('rel_spend', p).ok)) return false; // SPEC-CHILD
     const r = rlOf(p); if (r[2] >= 1 || r[1] < n) return false;
     change(p, (q) => { q[1] -= n; }, what);
     return true;
@@ -196,9 +196,11 @@ window.SHL_NPCB = (function () {
     kinOf(e.pid, dead ? dead.kin : null).forEach((q) => bad(q, C.BAD.kinKill, 0, 'kinKill', true));
   });
   // SPEC-EVIL 6.3、6.4 的「搶他」「綁他」：玩法還沒做，聽這兩個事件（沒人發就什麼都不做）
-  TM.on('npc.rob', (e) => { if (e && e.seen !== false && ok()) bad(e.pid, C.BAD.rob[0], C.BAD.rob[1], 'rob'); });
+  // SPEC-CHILD：對象不過 canTarget 的事件不該發生；收到就不記（發事件的一方本來就要先問）
+  const tgtOk = (a, pid) => !N.ageTier || N.ageTier(pid) !== 'child'; // 只擋孩童（16–17 歲是否能被綁由發事件的一方照 adult 類判）
+  TM.on('npc.rob', (e) => { if (e && e.seen !== false && ok() && tgtOk('rob', e.pid)) bad(e.pid, C.BAD.rob[0], C.BAD.rob[1], 'rob'); });
   TM.on('npc.kidnap', (e) => {
-    if (!e || !ok()) return;
+    if (!e || !ok() || !tgtOk('kidnap', e.pid)) return;
     if (e.knew) bad(e.pid, C.BAD.kidnap, 0, 'kidnap', true);
     if (e.ransom || e.exposed) { const p = find(e.pid); kinOf(e.pid, p ? p.kin : null).forEach((q) => bad(q, C.BAD.kidnap, 0, 'kidnap', true)); }
   });
@@ -339,7 +341,7 @@ window.SHL_NPCB = (function () {
     if (!ok()) return false;
     const P = PPL(), d = today(), rv = X().rev;
     for (const id in P) {
-      const p = P[id]; if (!alive(p) || !p.rl || p.rl[2] < C.CHOU_TIER.blood) continue;
+      const p = P[id]; if (!alive(p) || !p.rl || p.rl[2] < C.CHOU_TIER.blood || (N.canTarget && !N.canTarget('kill', p).ok)) continue; // SPEC-CHILD：攔路打完會 kill
       const t = p.town, near = from === t || (pv.edges || []).some((e) => e.a === t || e.b === t);
       if (!near || (rv[p.pid] !== undefined && d - rv[p.pid] < C.REVENGE.every)) continue;
       if (K.wrnd('rel:rev', S().t, p.pid) >= C.REVENGE.p) continue;

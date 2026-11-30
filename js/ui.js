@@ -12,8 +12,12 @@
   const NPX = window.SHL_NPC || null; // DEV-NPC 職位與人事（js/npc.js）：名牌「職位名　全名」、臉、出缺、世間誌
   const SC = window.SHL_SCENES || { has: () => false, buildings: {} };
   const BKX = window.SHL_BLACK || null; // DEV-BLACK 黑市與壞事（js/black.js）：後巷、偷竊、埋伏、鬼市的按鈕與面板
+  const FMX = window.SHL_FAME || null; // DEV-FAME-a 名聲（js/fame.js）：頭像底下的名牌、記事「地方」頁最上面一段、墓誌銘一行
   const FVX = window.SHL_FAVOR || null; // DEV-FAVOR 地方好感（js/favor.js）：記事「地方」頁、進鎮那一句、委託卡的賞金倍率
   const GVX = window.SHL_GRAVE || null; // DEV-GRAVE 盜墓（js/grave.js）：墳場、渡口、古塚的按鈕
+  const CHX = window.SHL_CHILD || null; // DEV-CHILD 鎮上的孩童（js/child.js）：街上可點的孩子、孩子的對話框、外掛按鈕過 canTarget
+  const DUNX = window.SHL_DUNUI || null; // DEV-DUN-a 新制地城的畫面（js/ui_dun.js）
+  const MGX = window.SHL_MAGIC || null; // DEV-MAGIC-a 氣與祝（js/magic.js）：右欄氣條、熟練度「術」頁、術的行動、學術的按鈕；沒學過術時一律不出現
   const STX = window.SHL_SITES || null; // DEV-NODE 地點模板（js/sites.js）：野外畫面的建築列與「看」的按鈕
   // DEV-NODE：沒有手畫 wild_<id> 的新地點用組出來的 site_<id>
   const wildBg = (id) => (SC.has('wild_' + id) ? 'wild_' + id : SC.has('site_' + id) ? 'site_' + id : null);
@@ -190,14 +194,14 @@
     else if (B.bag) h += '<div class="tip-base">背包 ' + B.bag + ' 格</div>';
     else if (B.cap) h += '<div class="tip-base">負重上限 +' + B.cap + '</div>';
     h += reqLine(eq);
-    forgeLines(eq).forEach((l) => (h += '<div class="tip-aff' + (l.c ? ' ' + l.c : '') + '" style="white-space:normal">' + esc(l.t) + '</div>'));
+    (FMX ? FMX.tipLines(eq) : []).concat(forgeLines(eq)).forEach((l) => (h += '<div class="tip-aff' + (l.c ? ' ' + l.c : '') + '" style="white-space:normal">' + esc(l.t) + '</div>'));
     if (eq.unid) h += '<div class="tip-aff unk">？？？　詞綴未明</div><div class="sub">鑑物夠高可點擊鑑定，或到市集付 ' + G.identifyFee(eq) + ' 兩</div>';
     else {
       if (!eq.affixes.length && !eq.unique) h += '<div class="sub">（無詞綴）</div>';
       eq.affixes.forEach((a) => (h += '<div class="tip-aff">' + D.AFFIXES[a.id].t.replace('{v}', a.v) + '</div>'));
       if (eq.unique) h += '<div class="tip-uni">◆ ' + D.UNIQUES[eq.unique] + '</div>';
     }
-    h += '<div class="tip-foot"><span>' + priceLine + '</span><span>' + (cmpEq === undefined ? '點＝卸下' : eq.unid ? '點＝鑑定' : '點＝裝備') + '</span></div>';
+    h += '<div class="tip-foot"><span>' + priceLine + (FMX && priceLine ? FMX.worthNote(eq) : '') + '</span><span>' + (cmpEq === undefined ? '點＝卸下' : eq.unid ? '點＝鑑定' : '點＝裝備') + '</span></div>';
     if (cmpEq) {
       const Bc = G.eqBase(cmpEq);
       if (B.dmg && Bc.dmg) h += '<div class="tip-cmp">對比現穿：傷害上限 ' + sign(B.dmg[1] - Bc.dmg[1]) + '</div>';
@@ -293,6 +297,7 @@
 
   // ======================= 右欄 =======================
   function cut(t, n) { return t.length > n ? t.slice(0, n) + '…' : t; }
+  const profGroups = () => (MGX && MGX.on() ? D.PROF_GROUPS.concat(D.MAGIC.GROUP) : D.PROF_GROUPS); // DEV-MAGIC-a：第五頁「術」學會才出現
   function renderRight(S) {
     const mh = G.maxHp();
     // DEV-ROUTE（SPEC-ROUTE 第 4 節）：「身分」欄顯示正式身分與階名；沒有正式身分時照舊顯示出身（平民）
@@ -302,6 +307,8 @@
     const nm = S.scene === 'naming' ? nameDraft.sur + nameDraft.given : G.fullName();
     // 製作人 17:04 (7)：兩行（UI-01 圖 01／02、README §4）：第一行 {姓}{名}、第二行 {身分}・{年齡}歲
     let h = '<div class="portrait">' + (IC.has(face) ? ico(face, '', 56) : (O || '無名')) + '</div><div class="pname" data-testid="pname-block"><span class="pfull" data-testid="pname">' + esc(nm) + '</span><span class="page" data-testid="age">' + (O ? O + '・' : '') + G.ageOf(S.t) + '歲</span></div>';
+    const ftag = FMX ? FMX.tag() : ''; // DEV-FAME-a 3.4：聲名小有名氣以上時，頭像底下一塊名牌（身分那行已滿）；滑過看全文
+    if (ftag) h += '<div data-testid="fame-tag" title="' + D.FAME_STR.tab + '：' + ftag + '" style="position:absolute;left:9px;top:54px;width:60px;height:14px;line-height:14px;font-size:10px;text-align:center;color:var(--gold);background:rgba(0,0,0,.72);white-space:nowrap;overflow:hidden;cursor:pointer" data-a="journal" data-v="favor"><b style="color:var(--ink);margin-right:2px">' + D.FAME.SHORT[FMX.top().line] + '</b>' + D.FAME.TIERS[FMX.top().tier][1] + '</div>';
     h += '<div class="pill" style="left:76px;top:35px;width:82px" data-testid="loc">' + D.NODES[S.loc].name + '</div>';
     const td = G.tideInfo();
     h += '<div class="pill date' + (td ? ' hot' : '') + '" style="left:162px;top:35px;width:50px" data-testid="date"' + (td ? ' title="獸潮・' + D.NODES[td.town].name + '，剩 ' + td.left + ' 天"' : '') + '>' + (td ? '獸潮' : G.fmtDate(S.t)) + '</div>';
@@ -312,7 +319,8 @@
     const vit = (ic, gl, v, max, y, crit, tid, cls, marks, tip) => '<div class="vit ' + cls + (crit ? ' crit' : '') + '" style="top:' + y + 'px" data-testid="' + tid + '"' + (tip ? ' title="' + tip + '"' : '') + '>' + ico(ic, gl, 16) + '<div class="bar"><i style="width:' + Math.max(0, Math.min(100, (v / max) * 100)).toFixed(1) + '%"></i>' + (marks || '') + '</div><span class="num">' + Math.max(0, Math.round(v)) + '/' + max + '</span></div>';
     // 寒意條（Q2 甲）：只在寒意 > 0 或秋冬顯示；顯示時四條改 17px 間距，狀態列下移 5px，仍在分隔線之上
     const cold = S.cold || 0, showCold = cold > 0 || G.seasonOf(S.t) >= 2, gap = showCold ? 17 : 20;
-    h += vit('ui_hp', '命', S.hp, mh, 78, S.hp / mh <= 0.3, 'hp', 'v-hp');
+    const qb = MGX && MGX.qiOn() ? MGX.qiBar() : null; // DEV-MAGIC-a 4.4：沒有氣條的人畫面不變
+    h += qb ? vit('ui_hp', '命', S.hp, mh, 78, S.hp / mh <= 0.3, 'hp', 'v-hp qi', '<s data-testid="qi-bar" style="width:' + qb.pct.toFixed(1) + '%"></s>', tx(D.MAGIC_STR.qiTip, { hp: Math.max(0, Math.round(S.hp)), mh, qi: qb.n, qm: qb.m })).replace(/<span class="num">[^<]*/, '<span class="num" data-testid="qi">' + Math.max(0, Math.round(S.hp)) + '｜' + qb.n) : vit('ui_hp', '命', S.hp, mh, 78, S.hp / mh <= 0.3, 'hp', 'v-hp');
     h += vit('ui_food', '食', S.food, 100, 78 + gap, S.food <= 20, 'food', 'v-food', '<b style="left:20%"></b>');
     h += vit('ui_fat', '疲', S.fat, 100, 78 + gap * 2, S.fat >= 80, 'fat', 'v-fat', '<b style="left:80%"></b>');
     if (showCold) h += vit('ui_cold', '寒', cold, 100, 78 + gap * 3, cold >= 60, 'cold', 'v-cold', '<b style="left:30%"></b><b style="left:60%"></b><b style="left:90%"></b>', TS.coldHint + '（' + G.stageOf('cold', cold).name + '）');
@@ -346,13 +354,14 @@
     const gl = RTX ? RTX.guildLine() : '';
     const pitch = gl && D.PROFS.filter((p) => p.grp === tab).length > 8 ? 17 : 19;
     h += gl;
-    h += '<div class="ptabs">' + D.PROF_GROUPS.map((g) => '<button class="' + (tab === g.id ? 'on' : '') + '" data-a="profTab" data-v="' + g.id + '" data-testid="ptab-' + g.id + '">' + g.name + '</button>').join('') + '</div>';
+    h += '<div class="ptabs">' + profGroups().map((g) => '<button class="' + (tab === g.id ? 'on' : '') + '" data-a="profTab" data-v="' + g.id + '" data-testid="ptab-' + g.id + '">' + g.name + '</button>').join('') + '</div>';
     D.PROFS.filter((p) => p.grp === tab).forEach((p, i) => {
       const lv = G.profLv(p.id);
       const next = Object.keys(p.perks).map(Number).sort((a, b) => a - b).find((t) => lv < t);
       const tipTxt = p.name + ' ' + lv + '（' + D.ATTRS.find((a) => a.id === p.attr).name + '）：' + p.how + (next ? '。' + next + '：' + p.perks[next] : '');
       h += '<div class="prof' + (p.locked ? ' lock' : '') + '" style="top:' + (236 + i * pitch) + 'px" data-testid="prof-' + p.id + '" title="' + tipTxt + '"><span class="nm">' + p.name + '</span><span class="lv">' + (p.locked ? '—' : lv) + '</span><div class="pb"><i style="width:' + (p.locked ? 0 : G.profProgress(p.id) * 100).toFixed(0) + '%"></i></div><span class="nx">' + (p.locked ? '預留' : next ? '→' + next : '') + '</span></div>';
     });
+    if (MGX && tab === D.MAGIC.GROUP.id) h += MGX.tabHtml(236 + D.PROFS.filter((p) => p.grp === tab).length * pitch + 4); // DEV-MAGIC-a：術面板（會的術、戰外施術、打坐）
     // 委託（兩行大字）
     const day = G.dayOf(S.t);
     const aq = G.activeQuests().slice().sort((a, b) => (b.status === 'done') - (a.status === 'done'));
@@ -545,16 +554,18 @@
     const C = G.crowd(S.loc); const routes = STREET_WALKS[plan];
     if (!WALKON || !C || !routes) return '';
     const now = performance.now(); let h = '<div class="walkers" data-testid="walkers" data-anon="' + C.anon + '" data-patrol="' + C.patrol + '" data-named="' + C.named + '">';
-    const one = (kind, k, i, fig, sp) => {
+    const one = (kind, k, i, fig, sp, kid) => {
       const r = i % routes.length; const ph = ((i * 0.37 + k * 0.19) % 1).toFixed(3);
       const attrs = { 'data-plan': plan, 'data-r': r, 'data-sp': sp, 'data-ph': ph };
       const fake = { getAttribute: (a) => attrs[a] };
-      return '<div class="walker ' + kind + '" data-testid="walker-' + kind + '" data-plan="' + plan + '" data-r="' + r + '" data-sp="' + sp + '" data-ph="' + ph + '" style="transform:' + walkerStyle(fake, now) + '">' + ico(fig, kind === 'patrol' ? '巡' : '人', 32) + '</div>';
+      // DEV-CHILD：可點的孩子占一個匿名路人名額（人數不變），可以點
+      return '<div class="walker ' + kind + (kid ? ' kid' : '') + '" data-testid="walker-' + kind + '"' + (kid ? ' data-a="kid" data-v="open" title="孩子" style="pointer-events:auto;cursor:pointer;transform:' : ' style="transform:') + walkerStyle(fake, now) + '" data-plan="' + plan + '" data-r="' + r + '" data-sp="' + sp + '" data-ph="' + ph + '">' + ico(fig, kind === 'patrol' ? '巡' : '人', 32) + '</div>';
     };
     // 巡邏走大街（從第 0 條線起），步子穩；路人錯開路線與速度
     for (let k = 0; k < C.patrol; k++) h += one('patrol', k, k * 2, 'fig_soldier', 22);
     const avoid = LAWX && LAWX.avoid();
-    for (let k = 0; k < C.anon; k++) { if (avoid && ANON_FIGS[k % ANON_FIGS.length] === 'fig_child') continue; h += one('anon', k, k + 1, ANON_FIGS[k % ANON_FIGS.length], 16 + (k * 7) % 12); }
+    const kidK = !avoid && CHX && C.anon > 0 && CHX.streetOn(S) ? Math.min(ANON_FIGS.indexOf('fig_child'), C.anon - 1) : -1;
+    for (let k = 0; k < C.anon; k++) { if (avoid && ANON_FIGS[k % ANON_FIGS.length] === 'fig_child') continue; h += one('anon', k, k + 1, k === kidK ? 'fig_child' : ANON_FIGS[k % ANON_FIGS.length], 16 + (k * 7) % 12, k === kidK); }
     return h + '</div>';
   }
   // 單一 rAF 迴圈：只更新畫面上現有的 .walker（≤ 10 個）的 transform
@@ -660,15 +671,19 @@
   }
   function rescueOn(v) { return !!(v && v.has && v.brief.rescueToday); }
   function streetDialog(S) {
-    const npc = S.street; const NP = D.NPCS[npc];
+    const npc = S.street;
+    if (CHX && npc === CHX.NPC) return CHX.dialogHtml(S, (RTX ? RTX.npcBtns(npc) : '') + (NPX && NPX.relBtn ? NPX.relBtn(S, null, npc) : '')); // DEV-CHILD：孩子的對話框
+    const NP = D.NPCS[npc];
+    const kidF = (x) => (CHX && NPX && NPX.ageTier(npc) !== 'adult' ? CHX.filterBtns(x, NPX.holderOf(npc)) : x); // DEV-CHILD：外掛按鈕先過 canTarget（孩童位的乞兒）
     const q = S.quests.find((x) => x.giver === npc);
     const NL = NPX && NPX.label(npc); // DEV-NPC（Q-N1 甲）：職位名在前、全名在後
     let h = '<div class="sdlg" data-testid="street-dialog"><div class="sface">' + npcFace(npc, 72) + '</div><div class="sname"><b>' + (NL ? NL.role : NP.name) + '</b><span class="sub">' + (NL ? NL.full || NP.title : NP.title) + '</span></div>';
     h += '<div class="stext" data-testid="say">' + esc((S.say && S.say.npc === npc && S.say.text) || '……') + '</div><div class="sbtns">';
     h += '<button class="btn" data-a="talk" data-v="' + npc + '" data-testid="btn-talk">閒談</button>';
     if (NP.act === 'rumor') h += '<button class="btn gold" data-a="cheapRumor" data-testid="btn-cheap-rumor">給一文錢</button>';
-    if (RTX) h += RTX.npcBtns(npc); // DEV-ROUTE：入口職位（老礦工＝窯幫）
-    if (NPX && NPX.relBtn) h += NPX.relBtn(S, null, npc); // DEV-NPC-B1：個人關係換到的好處（引薦…）
+    if (RTX) h += kidF(RTX.npcBtns(npc)); // DEV-ROUTE：入口職位（老礦工＝窯幫）
+    if (MGX) h += kidF(MGX.teachBtns(npc)); // DEV-MAGIC-a：老礦工教祝火
+    if (NPX && NPX.relBtn) h += kidF(NPX.relBtn(S, null, npc)); // DEV-NPC-B1：個人關係換到的好處（引薦…）
     if (q && q.status === 'hidden') h += '<button class="btn gold" data-a="bounty" data-v="' + q.id + '" data-testid="bounty-' + q.id + '">接下：' + q.title + '</button>';
     else if (q && q.status !== 'claimed') h += '<button class="btn ' + (G.questReady(q) ? 'dark' : 'dis') + '" ' + (G.questReady(q) ? '' : 'disabled') + ' data-a="bounty" data-v="' + q.id + '" data-testid="bounty-' + q.id + '">交付：' + q.title + '（' + G.questReward(q) + ' 兩）</button>';
     h += '<button class="btn" data-a="streetClose" data-testid="btn-street-close">離開</button></div></div>';
@@ -681,7 +696,7 @@
     const shut = !G.isOpen(S.townTab, S.t);
     h += '<div class="btitle"><b data-testid="bld-name">' + B.name + '</b><span data-testid="bld-who">' + (NPX && NPX.labelText(B.npc) || NP.name + (NP.title ? '・' + NP.title : '')) + '</span>' + (F ? '<span class="bfac">' + ico(F.ic, F.g, 16) + F.name + ' ' + Math.floor(G.repOf(B.faction)) + '</span>' : '') + (shut ? '<span class="bshut" data-testid="shop-shut">' + G.closedTag(S.townTab) + '</span>' : '') + (LAWX ? LAWX.bldBtn(S, B) : '') + (RTX ? RTX.bldBtn(S, B) : '') + (DYNX ? DYNX.bldBtn(S, B) : '') + '</div>';
     h += '<div class="bsay" data-testid="say">' + esc((S.say && S.say.text) || '……') + '</div>';
-    h += '<div class="bbtns"><button class="btn" data-a="talk" data-v="' + B.npc + '" data-testid="btn-talk">閒談</button><button class="btn dark" data-a="tab" data-v="" data-testid="btn-street">' + (D.PLACES[S.loc] ? '回到街上' : '出來') + '</button>' + (SKX ? SKX.bldBtn(S, B) : '') + (BKX ? BKX.bldBtn(S, B) : '') + (NPX && NPX.relBtn ? NPX.relBtn(S, B) : '') + '</div></div>'; // DEV-NPC-B1：借宿、引薦、傳方子、還帳；DEV-BLACK：偷東西、黑水帳、偵察…；DEV-SICK：藥鋪、藥攤、傷兵帳的「看診」
+    h += '<div class="bbtns"><button class="btn" data-a="talk" data-v="' + B.npc + '" data-testid="btn-talk">閒談</button><button class="btn dark" data-a="tab" data-v="" data-testid="btn-street">' + (D.PLACES[S.loc] ? '回到街上' : '出來') + '</button>' + (SKX ? SKX.bldBtn(S, B) : '') + (BKX ? BKX.bldBtn(S, B) : '') + (NPX && NPX.relBtn ? NPX.relBtn(S, B) : '') + (MGX ? MGX.teachBtns(S.townTab) : '') + '</div></div>'; // DEV-MAGIC-a：懸壺社教止血祝；DEV-NPC-B1：借宿、引薦、傳方子、還帳；DEV-BLACK：偷東西、黑水帳、偵察…；DEV-SICK：藥鋪、藥攤、傷兵帳的「看診」
     h += '<div class="tpanel' + (shut ? ' shut' : '') + '">';
     const c = G.innCost();
     const svc = (k, g, name, sub, tid, dis) => '<div class="ibox' + (dis ? ' dis' : '') + '" data-a="svc" data-v="' + k + '" data-testid="' + (tid || 'svc-' + k.split(':')[0]) + '"><span class="ic">' + g + '</span><span><b>' + name + '</b>' + sub + '</span></div>';
@@ -976,6 +991,7 @@
     if (STX) h += STX.wildHtml(S); // DEV-NODE：新地點的建築與「看」的動作
     if (BKX) h += BKX.wildHtml(S); // DEV-BLACK：埋伏、回到街上
     if (GVX) h += GVX.wildHtml(S); // DEV-GRAVE：墳場、渡口
+    if (MGX) h += MGX.wildHtml(); // DEV-MAGIC-a：義莊窯邊廬教掌燈祝、引歸咒
     G.wildPoints(S.loc).forEach((p) => {
       const n = ns.pts[p.id] || 0; const done = n <= 0;
       h += '<div class="gpt' + (done ? ' done' : '') + '" data-a="gpt" data-v="' + p.id + '" data-testid="gpt-' + p.id + '" style="left:' + (p.x - 22) + 'px;top:' + (p.y - 22) + 'px">' + ico(PT_IC[p.kind], '', 32) + '</div>';
@@ -1030,6 +1046,7 @@
 
   // ---------- 地城 ----------
   function sceneDungeon(S) {
+    if (DUNX && DUNX.on(S.loc)) return DUNX.sceneHtml(S, { logLines, scn, extra: rumorChips(S) + (DYNX ? DYNX.nearHtml(S, 'dg') : '') + (GVX ? GVX.dungeonHtml(S) : ''), explore: exploreBtn(S) }); // DEV-DUN-a
     const DG = D.DUNGEONS[S.loc]; const st = S.dungeon;
     const cleared = st.clearedDay === G.dayOf(S.t);
     let h = '<div class="dgscene' + scn('dg_' + S.loc) + '" data-testid="dungeon">';
@@ -1136,7 +1153,7 @@
     if (c.bleed > 0) pst.push(['st_bleed', '血', '流血 ' + c.bleed]); if (c.poison > 0) pst.push(['st_poison', '毒', '中毒 ' + c.poison]);
     if (S.corrupt > 0) pst.push(['st_corrupt', '蝕', '侵蝕 ' + S.corrupt]); if (c.oil) pst.push(['poison_oil', '油', '兵刃淬毒']);
     if (c.next > 1) pst.push(['st_evade', '遊', '下一擊 +30%']);
-    h += '<div class="plate" data-ono="you" data-max="' + mh + '" data-testid="plate"><div class="pface">' + (IC.has(face) ? ico(face, '', 48) : '<span class="gl">你</span>') + '</div><div class="pbars"><div class="php"><i style="width:' + (Math.max(0, S.hp / mh) * 100).toFixed(1) + '%"></i></div><span class="phpn">' + Math.max(0, S.hp) + '/' + mh + '</span><div class="pfat"><i style="width:' + S.fat + '%"></i></div><span class="pfatn">疲 ' + S.fat + '</span><div class="patb" title="行動條" data-testid="patb"><i style="width:' + Math.min(100, Math.max(0, c.atb.you.b)).toFixed(1) + '%"></i></div></div><div class="pst">' + pst.map((x) => '<span class="stc" title="' + x[2] + '">' + ico(x[0], x[1], 16) + '</span>').join('') + '</div></div>';
+    h += '<div class="plate" data-ono="you" data-max="' + mh + '" data-testid="plate"><div class="pface">' + (IC.has(face) ? ico(face, '', 48) : '<span class="gl">你</span>') + '</div><div class="pbars"><div class="php"><i style="width:' + (Math.max(0, S.hp / mh) * 100).toFixed(1) + '%"></i></div><span class="phpn">' + Math.max(0, S.hp) + '/' + mh + '</span>' + (MGX && MGX.qiOn() ? '<div class="pqi" data-testid="pqi" title="氣 ' + MGX.qiBar().n + '/' + MGX.qiBar().m + '"><i style="width:' + MGX.qiBar().pct.toFixed(1) + '%"></i></div>' : '') + '<div class="pfat"><i style="width:' + S.fat + '%"></i></div><span class="pfatn">疲 ' + S.fat + '</span><div class="patb" title="行動條" data-testid="patb"><i style="width:' + Math.min(100, Math.max(0, c.atb.you.b)).toFixed(1) + '%"></i></div></div><div class="pst">' + pst.map((x) => '<span class="stc" title="' + x[2] + '">' + ico(x[0], x[1], 16) + '</span>').join('') + '</div></div>';
     h += '</div>';
     // 說明列／棄物撤退確認條
     if (c.retreatOpen) {
@@ -1154,7 +1171,7 @@
     h += '<div class="abar" data-testid="abar">';
     A.forEach((a, i) => {
       const key = i < 9 ? String(i + 1) : '';
-      h += '<button class="act k-' + a.kind + (a.locked ? ' locked' : '') + '" data-a="cdo" data-v="' + a.id + '" data-desc="' + esc(a.name + '：' + a.desc) + '" data-testid="act-' + a.id.replace(':', '-') + '" ' + (a.disabled ? 'disabled' : '') + '><span class="k">' + key + '</span>' + ico(a.ic, a.g, 30) + '<span class="an">' + (a.locked ? a.lockText : a.name) + '</span>' + (a.cd > 0 ? '<span class="cd">' + a.cd + '</span>' : '') + (a.n ? '<span class="c">×' + a.n + '</span>' : a.cost ? '<span class="c ft">+' + a.cost + '</span>' : '') + '</button>';
+      h += '<button class="act k-' + a.kind + (a.locked ? ' locked' : '') + '" data-a="cdo" data-v="' + a.id + '" data-desc="' + esc(a.name + '：' + a.desc) + '" data-testid="act-' + a.id.replace(':', '-') + '" ' + (a.disabled ? 'disabled' : '') + '><span class="k">' + key + '</span>' + ico(a.ic, a.g, 30) + '<span class="an">' + (a.locked ? a.lockText : a.name) + '</span>' + (a.cd > 0 ? '<span class="cd">' + a.cd + '</span>' : '') + (a.n ? '<span class="c">×' + a.n + '</span>' : a.qi ? '<span class="c qi">' + a.qi + '</span>' : a.cost ? '<span class="c ft">+' + a.cost + '</span>' : '') + '</button>';
     });
     h += '<button class="act retreat" data-a="retreatOpen" data-desc="棄物撤退：勾選要丟下的東西，丟得越重越容易脫身。目前撤退率 ' + Math.round(G.retreatChance(0) * 100) + '%。" data-testid="act-retreat"' + (c.ctx.noRetreat ? ' disabled' : '') + '><span class="k">R</span>' + ico('a_retreat', '撤', 30) + '<span class="an">撤退</span></button>';
     h += '</div>';
@@ -1191,6 +1208,8 @@
     h += '<div class="ep-line">行走 ' + d.hours + ' 小時，歷 ' + d.days + ' 日（' + d.date + '）</div>';
     h += '<div class="ep-line">擊殺 ' + d.kills + '・採集 ' + d.gathers + '・製作 ' + d.crafts + '・委託 ' + d.bounties + '・傳聞 ' + d.rumors + '</div>';
     h += '<div class="ep-line">探得 ' + d.finds + ' 處・見聞 ' + d.codex + '/' + Object.keys(G.LORE().CODEX).length + (d.rep ? '・' + d.rep : '') + '</div>';
+    if (d.fame && (d.fame.top[1] >= D.FAME.TIERS[1][0] || d.fame.title)) { const fm = d.fame, ST = D.FAME_STR; h += '<div class="ep-line" data-testid="epitaph-fame">' + [tx(ST.epi, { line: D.FAME.NAMES[fm.top[0]], tier: D.FAME.TIERS[FMX ? FMX.tierOfV(fm.top[1]) : 1][1], v: Math.round(fm.top[1]) }), fm.title ? tx(ST.epiTitle, { title: esc(fm.title) }) : '', fm.repute ? tx(ST.epiRepute, { name: D.FAME.REPUTE.find((r) => r.id === fm.repute).name }) : ''].filter(Boolean).join('・') + '</div>'; } // DEV-FAME-a 9.3
+    if (d.fame && d.fame.works) h += '<div class="ep-line" data-testid="epitaph-works">' + tx(D.FAME_STR.epiWorks, { n: d.fame.works }) + (d.fame.best ? '・' + tx(D.FAME_STR.epiBest, { name: esc(d.fame.best) }) : '') + '</div>'; // DEV-FAME-b 7.4⑤
     h += '<div class="ep-line">' + d.attrs + '</div>';
     h += '<div class="ep-line">所長：' + d.profs + '</div>';
     h += '<div class="ep-line">所習：' + (d.skills.length ? d.skills.join('、') : '無') + '・最多銀兩 ' + d.maxSilver + '</div>';
@@ -1253,7 +1272,7 @@
       } else if (tab === 'npc' && NPX) {
         h += (NPX.relHtml ? NPX.relHtml(S) : '') + NPX.journalHtml(S); // DEV-NPC：世間誌；DEV-NPC-B1：人情簿放在同一頁最上面（分頁列已滿，多一個分頁會擠到下一行）
       } else if (tab === 'favor' && FVX) {
-        h += FVX.journalHtml(S); // DEV-FAVOR：記事「地方」頁
+        h += (FMX ? FMX.journalHtml(S) : '') + FVX.journalHtml(S); // DEV-FAVOR：記事「地方」頁；DEV-FAME-a：名聲放在同一頁最上面（分頁列已滿）
       } else {
         D.CODEX_CATS.forEach((cat) => {
           const ids = Object.keys(L.CODEX).filter((k) => L.CODEX[k].cat === cat);
@@ -1283,8 +1302,8 @@
       h += '<h3>招式與技能</h3><div class="ctechs">';
       S.skills.forEach((k) => { const K = D.SKILLS[k]; h += '<div class="ctech got">' + ico(K.ic, K.g, 24) + '<div><b>' + K.name + '</b><em>' + (K.active ? '主動' : '被動') + '・' + K.src + '</em><span>' + K.desc + '</span></div></div>'; });
       D.TECHS.forEach((T) => { const P = D.PROFS.find((p) => p.id === T.prof); const got = G.profLv(T.prof) >= T.lv; h += '<div class="ctech' + (got ? ' got' : '') + '">' + ico(T.id, T.g, 24) + '<div><b>' + T.name + '</b><em>' + P.name + ' ' + T.lv + (got ? '・已領悟' : '・目前 ' + G.profLv(T.prof)) + '</em><span>' + T.desc + '</span></div></div>'; });
-      h += '</div><h3>熟練度</h3><div class="cprofs">';
-      D.PROF_GROUPS.forEach((g) => {
+      h += '</div>' + (MGX ? MGX.charHtml() : '') + '<h3>熟練度</h3><div class="cprofs">'; // DEV-MAGIC-a：會的術
+      profGroups().forEach((g) => {
         h += '<div class="cgrp"><h4>' + g.name + '</h4>';
         D.PROFS.filter((p) => p.grp === g.id).forEach((p) => {
           const lv = G.profLv(p.id);
@@ -1566,7 +1585,10 @@
       case 'ped': return PDX && PDX.uiAct(v); // DEV-SICK 流浪商人
       case 'black': return BKX && BKX.uiAct(v); // DEV-BLACK
       case 'grave': return GVX && GVX.uiAct(v); // DEV-GRAVE
+      case 'magic': return MGX && MGX.uiAct(v); // DEV-MAGIC-a
+      case 'dun': return DUNX && DUNX.uiAct(v); // DEV-DUN-a
       case 'rel': return NPX && NPX.relAct && NPX.relAct(v); // DEV-NPC-B1
+      case 'kid': return CHX && CHX.act(v); // DEV-CHILD
       case 'restart': return G.restart();
       case 'restartAsk': if (window.confirm('確定放棄此生？存檔將刪除。')) G.restart(); return;
       default: if (WUI && WUI.act(a, v, S, G)) return renderAll(G.state);   // 世界地圖資訊卡、勢力總覽

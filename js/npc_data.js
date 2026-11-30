@@ -36,7 +36,7 @@
     seat_crow_head: S('np_chiya', '鴉首', '鴉首', false, 'drifter', 'huiyao', 'yc_nest', 'crow', 'mid', 'appoint'),
     // 街頭：按所在地；不算「有職位者」（綽號 0%），空缺日數沿用 field（Q-N5 甲）。succession「—」的照居民池補
     seat_hy_story: S('np_story', '灰窯說書人', '說書人', false, 'trader', 'huiyao', null, null, 'street', 'internal'),
-    seat_hy_beggar: S('np_aman', '賣傳聞的乞兒', '乞兒', false, 'drifter', 'huiyao', null, null, 'street', 'internal', { ref: true }),
+    seat_hy_beggar: S('np_aman', '賣傳聞的乞兒', '乞兒', false, 'drifter', 'huiyao', null, null, 'street', 'internal', { ref: true, kid: true }), // SPEC-CHILD Q3：孩童位（10–15 歲），滿 16 離開街頭
     seat_hy_miner: S('np_miner', '老礦工', '老礦工', false, 'miner', 'huiyao', null, null, 'street', 'pool', { anon: true }),
     seat_dy_refugee: S('np_refugee', '尋人難民', '難民', false, 'drifter', 'duyin', null, null, 'street', 'pool', { anon: true, ref: true, pres0: 'f' }),
     seat_px_wounded: S('np_wounded', '傷兵', '傷兵', false, 'soldier', 'poxiao', null, null, 'street', 'pool', { anon: true }),
@@ -52,6 +52,9 @@
     seat_hy_smith_dep: S(null, '鐵鋪學徒', '學徒', true, 'miner', 'huiyao', 'hy_smith', null, 'field', 'internal', { hidden: true }),
     seat_hy_clerk: S(null, '鎮衙書吏', '書吏', true, 'soldier', 'huiyao', 'hy_board', 'dawn', 'field', 'appoint', { hidden: true }),
   };
+  // DEV-FAME-b（SPEC-FAME 7.3）：皮匠補一個職位（有名字、會換人）。排在灰窯原既有職位之後、其他大區之前：
+  // 灰窯原既有職位的開局人選與編號不變，皮匠也不隨其他大區載不載而變（DEV-REGION2 的規矩）
+  D.SEATS.seat_hy_leather = S('np_pijiang', '皮匠', '師傅', true, 'hunter', 'huiyao', 'hy_leather', null, 'field', 'master');
   // DEV-REGION2：各大區城鎮的職位（region_<代號>.js 的 seats：[職位名, 短稱, 氣味, 建築, 勢力]；每棟一位、任命制）
   Object.values(D.REGIONS || {}).forEach((R) => Object.keys(R.nodes || {}).forEach((town) => Object.keys(R.nodes[town].seats || {}).forEach((id) => {
     const [title, short, smell, bld, fac] = R.nodes[town].seats[id];
@@ -66,7 +69,7 @@
     s.funcs = B ? [B.type].concat(B.identify ? ['identify'] : [], B.type === 'board' ? ['quest'] : []) : s.tier === 'street' ? ['street'] : [];
     s.lore = s.npc && D.NPCS[s.npc] ? D.NPCS[s.npc].codex || [] : [];
     s.script = null; s.cand = null;
-    s.ageBand = AGE[s.tier] || null;
+    s.ageBand = s.kid ? [10, 15] : AGE[s.tier] || null;
     if (s.npc) D.SEAT_OF[s.npc] = id;
   });
   // 守墓人：既有 NPC 表沒有，補一筆（不改 data.js）
@@ -108,10 +111,23 @@
     RANK_W: [25, 22, 18, 12, 8, 2, 2, 2, 2, 2, 5],
     KIN_ALIVE: 0.6,
     STATUS: ['on', 'acting', 'res', 'comp', 'jail', 'wanted', 'missing', 'dead', 'merged', 'gone'],
-    EVS: ['appoint', 'acting', 'death', 'killed', 'migrate', 'promote', 'replace', 'merge', 'archive', 'born'],
+    EVS: ['appoint', 'acting', 'death', 'killed', 'migrate', 'promote', 'replace', 'merge', 'archive', 'born', 'sheltered', 'grownup'],
+    // SPEC-CHILD（DEV-CHILD）：孩童另外記帳（不占 POP_CAP、不進成人的人口帳）；canTarget 的動作分類
+    AGE_KID: [6, 15], AGE_TIER: { youth: 16, adult: 18 },
+    KID_CAP: { huiyao: 60, duyin: 30, poxiao: 5, yizhan: 9, other: 4 }, KID_CAP_ALL: 1200,
+    KID_IN_RATE: 0.20, KID_MIGRATE: 0.05, KID_FAMILY: 0.85, KID_PATIENT: 0.2,
+    SHELTER: { huiyao: 'jiuku', yizhan: 'jiuku', poxiao: 'jiuku', other: 'jiuku', duyin: 'yishu' },
+    SHELTER_AT: { jiuku: ['huiyao', 'hy_shrine'], yishu: ['duyin', 'dy_board'] },
+    ACT: { // 沒列的＝'normal'（新動作不登記也安全：預設不能對孩童用）。其他系統登記：D.NPC.ACT.xxx = 'care'|'adult'
+      talk: 'care', give_food: 'care', give_coin: 'care', heal: 'care', escort_home: 'care', to_shelter: 'care',
+      quest_find: 'care', quest_letter: 'care', teach: 'care', rescue: 'care',
+      kidnap: 'adult', traffic: 'adult', sacrifice: 'adult', reshape: 'adult', press_gang: 'adult', wager_person: 'adult', qiuwei: 'adult', hit_order: 'adult', extort: 'adult', arena: 'adult',
+    },
+    NEVER_CARE: ['assault', 'rob', 'steal', 'pickpocket', 'drug', 'knockout', 'kill', 'kidnap', 'traffic', 'hit_order', 'extort', 'loan', 'enforce',
+      'press_gang', 'sacrifice', 'reshape', 'arena', 'fest_entry', 'wager_person', 'qiuwei', 'recruit', 'bribe', 'expose', 'rel_spend', 'world_death', 'world_raid', 'plague_death'],
   };
   // DEV-REGION2：各大區的鎮加在 TOWNS 最後（存檔用位置編碼，other 仍在第 5 位）
-  Object.values(D.REGIONS || {}).forEach((R) => Object.keys(R.nodes || {}).forEach((town) => { const n = R.nodes[town].npc; if (!n) return; D.NPC.TOWNS.push(town); D.NPC.CAP[town] = n.CAP; D.NPC.TOWN_SMELL[town] = n.SMELL; }));
+  Object.values(D.REGIONS || {}).forEach((R) => Object.keys(R.nodes || {}).forEach((town) => { const n = R.nodes[town].npc; if (!n) return; D.NPC.TOWNS.push(town); D.NPC.CAP[town] = n.CAP; D.NPC.TOWN_SMELL[town] = n.SMELL; if (n.KID) { D.NPC.KID_CAP[town] = n.KID; D.NPC.SHELTER[town] = n.SHELTER || 'jiuku'; } }));
 
   D.NPC_STR = {
     tab: '世間誌',
@@ -121,7 +137,7 @@
     vacant: '出缺',
     acting: '代理',
     nick: '人稱{nick}',
-    ev: { appoint: '接任{seat}', acting: '代理{seat}', death: '過世', killed: '被殺', migrate: '遷走', promote: '升遷離任', replace: '被撤換', merge: '終融', archive: '久未見', born: '' },
+    ev: { appoint: '接任{seat}', acting: '代理{seat}', death: '過世', killed: '被殺', migrate: '遷走', promote: '升遷離任', replace: '被撤換', merge: '終融', archive: '久未見', born: '', sheltered: '由收留者收下', grownup: '長大了' },
     cause: { old: '病故', plague: '死於時疫', tide: '死於獸潮', player: '死在你手上', world: '死於非命', wanted: '遭通緝', jail: '入獄', merged: '終融', taken_by_corpse_sect: '被屍傀門拾走' },
     noSign: '{who}正在代理，不簽新委託。',
     saveWarn: '存檔失敗：瀏覽器的儲存空間不足，這次的進度沒有存下來。',

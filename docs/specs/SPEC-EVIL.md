@@ -6,6 +6,8 @@
 > 依據：藍圖 v0.3 第 3.5–3.10、4.5、5.1、8.5、10、12 節；`SPEC-ROUTE.md`（三階、兩種身分槽、四層深度、3.9 硬性寫法）；`SPEC-03.md` 第 6–8、10 節（販人規矩以它為準，本檔不改它的數字）；`SPEC-02.md`（善惡、通緝、撈人、墓誌銘）；`SPEC-MIL.md`（格式範本、抓丁、通敵）；`SPEC-NODE.md`（地點模板）；`SPEC-BLACK.md`；`SPEC-EVT.md`（大事件階段機）；`SPEC-FAVOR.md`（地方好感）；`SPEC-NPC-B.md` 第 3、4 節（個人關係、夜裡上門）；`SPEC-DARK.md`（牙行收藥）；`docs/proposals/brothel-business-v0.3.md`（九尾樓）；`rollout-plan-v0.1.md` 第 6 期 6b；`backlog-1129.md`。
 > 用字：階名、新名詞、新物品名都是**暫名**，待本地化。藍圖人名是設計代號，本檔只寫職位。
 
+> **孩童（SPEC-CHILD，DEV-CHILD 已上線）**：本檔每個動作、名單、目標一律先過 `SHL_NPC.canTarget`；綁架、販人、獻祭、改造、殺手單、勒贖、九尾樓已登記 `adult`（18 歲以上）；「現有 NPC 沒有孩童」以 SPEC-CHILD 為準（鎮上已有孩童）；尋人帖發帖人是孩子時由收留者代貼。
+
 ---
 
 ## 0. 結論（先看這裡）

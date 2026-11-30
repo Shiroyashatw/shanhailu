@@ -1,0 +1,274 @@
+/* 《山海錄》DEV-MAGIC-a 氣與祝（依據 docs/specs/SPEC-MAGIC.md v0.2 第 4、5.3–5.5、6、8.4、10.5、11.5 節；Q1 甲、Q3 甲、Q4 乙）
+ * 資料在 js/magic_data.js。本檔：氣的上限與回復（睡床、露宿、打坐、醒著、戰鬥中待機）、戰鬥施術（行動條的 use 與 cast：吟唱與打斷、護盾）、
+ * 戰外施術、學術（師承、殘頁）、掌燈祝的趕路修正、右欄與面板的畫面片段。
+ * 沒學過任何術（S.spells 不存在或空）時：不建欄位、不擲任何骰、畫面不出任何東西，行為跟沒有這一檔一樣。
+ * 存檔（缺欄位＝沒學過；不做舊檔相容）：S.spells [id]、S.qi、S.magic { light: 照明到期的時刻 }；戰鬥中 c.chant { id, tgt, qi }、c.shield { v, beats }。
+ * 地城（SPEC-DUN 5.6）：SHL_DUN.channel(n, onDone, onBreak) 在就用它吟唱；引歸咒另要 SHL_DUN.recall()（撤出流程、不必站樓梯），兩個都在才出現。
+ *   照明給地城讀：SHL_MAGIC.light(t) → 0｜2。
+ */
+'use strict';
+
+window.SHL_MAGIC = (function () {
+  const G = window.SHL, D = window.SHL_DATA, TM = window.SHL_TIME, AT = window.SHL_ATB;
+  if (!G || !D.SPELLS) return null;
+  const K = G._k, M = D.MAGIC, SP = D.SPELLS, STR = D.MAGIC_STR;
+  const S = () => K.S;
+  const tx = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (v && v[k] !== undefined ? v[k] : m));
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const r4 = (x) => Math.round(x * 1e4) / 1e4;
+  const DUN = () => window.SHL_DUN || null;
+
+  // ================= 會什麼、氣 =================
+  const known = () => (S() && S().spells) || [];
+  const on = () => known().length > 0;
+  const qiOn = () => known().some((id) => M.QI.schools.includes(SP[id].school)); // 4.1：只會符、只學過禁術的人沒有氣條
+  function maxQi() {
+    const s = S(); let v = M.QI.base;
+    M.QI.attrs.forEach((a) => (v += K.attrVal(a)));
+    v += Math.floor(Math.max(...M.QI.profs.map((p) => K.profLv(p))) / M.QI.profDiv);
+    Object.keys(s.equip).forEach((k) => { const eq = s.equip[k]; if (eq && typeof eq === 'object') v += K.eqBase(eq).qi || 0; });
+    return v + G.affixSum('qi');
+  }
+  const qi = () => (qiOn() ? S().qi || 0 : 0);
+  function addQi(n) { const s = S(); if (!qiOn()) return 0; const a = s.qi || 0; s.qi = r4(clamp(a + n, 0, maxQi())); return s.qi - a; }
+  const profOf = (id) => ({ zhu: 'zhufa', zhou: 'zhoufa' })[SP[id].school];
+  const plv = (id) => (profOf(id) ? K.profLv(profOf(id)) : 0);
+  const perk = (id, k) => { const P = M.PERK[profOf(id)]; return P && P[k] && plv(id) >= P[k][0] ? P[k][1] : null; };
+  // 6.2 術力 P = floor(熟練 ÷ 5) + (主素質 − 10) + 詞綴「術力」
+  function power(id) { const p = profOf(id); return p ? Math.floor(K.profLv(p) / 5) + (K.attrVal(D.PROFS.find((x) => x.id === p).attr) - 10) + G.affixSum('shu') : 0; }
+  const cost = (id, use) => Math.round(((use || SP[id].use).qi || 0) * (perk(id, 'qi') || 1));
+  const castOf = (id) => Math.round(AT.act(id).cast * (perk(id, 'cast') || 1));
+
+  // ================= 回復（4.2） =================
+  // time.slice 帶 rest（整段的比例按 frac 攤）：睡床回滿、露宿 50%／30%、打坐 25%；其餘的時間算醒著 +0.5／小時
+  TM.on('time.slice', (e) => {
+    if (!qiOn()) return;
+    const R = M.REGEN, s = S();
+    if (!e.rest) return addQi(R.awakeH * (e.t1 - e.t0) / 60);
+    let r = R[e.rest] || 0;
+    if (e.rest === 'sit') r *= (s.skills.includes('xi') ? R.sitXi : 1) * (s.food < R.hungry ? R.sitHungry : 1);
+    addQi(maxQi() * r * e.frac);
+  });
+  function waitQi() { const n = addQi(M.REGEN.wait); return n > 0 ? tx(STR.wait, { n: Math.round(n * 10) / 10 }) : ''; }
+
+  // ================= 戰鬥（5.4） =================
+  function combatActs() {
+    const c = S().combat; if (!c || !on()) return [];
+    return known().filter((id) => SP[id].when.combat).map((id) => {
+      const sp = SP[id], cd = c.cds[id] || 0, q = cost(id), locked = plv(id) < (sp.lv || 0);
+      return { id, kind: 'spell', name: sp.name, ic: sp.ic, g: sp.g, cd, qi: q, locked, lockText: tx(STR.lockLv, { lv: sp.lv }), disabled: locked || cd > 0 || qi() < q,
+        desc: sp.desc + '（氣 ' + q + (castOf(id) ? '、吟唱 ' + castOf(id) : '') + '、冷卻 ' + (sp.cd || 0) + '）' + (qi() < q ? '・' + STR.noQi : '') };
+    });
+  }
+  function ready(id) { const a = combatActs().find((x) => x.id === id); return !!(a && !a.disabled); }
+  const lvOf = (e) => D.ENEMIES[e.id].lv;
+  function resolve(id, e) {
+    const s = S(), c = s.combat, sp = SP[id], P = power(id), cb = K.cb, foe = e && e.name;
+    sp.fx.forEach((f) => {
+      if (f.k === 'dmg') {
+        if (!e || e.hp <= 0) return;
+        if (!f.sure && K.rnd() > cb.hitChance()) { K.log('〈' + sp.name + '〉落空了。'); cb.fx({ t: 'p_miss', i: e.idx }); return; }
+        let d = f.base + (f.kp || 0) * P + (f.kCorrupt || 0) * (s.corrupt || 0);
+        if (!f.noArmor && !(e.brk > 0)) d -= e.armor / 2;
+        if (e.guard) d *= 0.5;
+        d = Math.max(1, Math.round(d)); e.hp -= d;
+        K.log(tx(STR.hit, { name: sp.name, foe, d }), 'good'); cb.fx({ t: 'p_hit', i: e.idx, d, hp: Math.max(0, e.hp), kind: 'fu' });
+        if (e.hp <= 0) { K.gainProf(profOf(id), M.XP.kill, lvOf(e)); cb.kill(e); }
+      } else if (f.k === 'stagger') {
+        const E = e && D.ENEMIES[e.id];
+        if (!E || e.hp <= 0 || (f.only === 'beast' && !E.beast)) return;
+        if (f.p !== undefined && K.rnd() >= f.p) return;
+        if (E.boss && f.bossRes && K.rnd() < f.bossRes) { K.log(tx(STR.stagNo, { foe })); return; }
+        e.stag = 1; e.charged = false; K.log(tx(STR.stag, { foe }), 'good'); cb.fx({ t: 'e_text', i: e.idx, text: '失衡' });
+      } else if (f.k === 'heal') {
+        const mh = K.maxHp(), d = Math.min(mh - s.hp, f.full ? mh : Math.round(f.base + (f.kp || 0) * P));
+        s.hp += Math.max(0, d); K.log(tx(STR.heal, { name: sp.name, d: Math.max(0, d) }), 'good');
+        if (c) cb.fx({ t: 'p_heal', d: Math.max(0, d), php: s.hp });
+        if (c && f.unbleed && c.bleed) { c.bleed = 0; K.log(STR.unbleed); }
+        if (c && f.unpoison) c.poison = 0;
+      } else if (f.k === 'shield' && c) c.shield = { v: Math.round(f.base + (f.kp || 0) * P), beats: f.beats };
+      else if (f.k === 'bleed' && e && e.hp > 0) e.bleed = f.beats;
+      else if (f.k === 'qi') addQi(f.v);
+    });
+    if (c) K.gainProf(profOf(id), M.XP.combat, e ? lvOf(e) : 0); // 6.1：戰鬥中放一次 3（難度＝敵人 lv），擊殺另 +4；自己的術 e 只用來算難度
+  }
+  // 付氣、設冷卻；cast=0 立刻結算；cast>0 吟唱：你的條 = 100 − C，不減冷卻、不加手數，推進到你的條再滿時自動生效（不等輸入）
+  function cast(id, tgt) {
+    const s = S(), c = s.combat, sp = SP[id], cb = K.cb, q = cost(id), C = castOf(id);
+    addQi(-q); c.cds[id] = (sp.cd || 0) + 1;
+    if (!C) { resolve(id, tgt); return cb.hand(AT.act(id).w); }
+    K.log(tx(STR.chant, { name: sp.name })); cb.fx({ t: 'p_text', text: '吟' });
+    c.chant = { id, tgt: tgt.idx, qi: q }; c.atb.you.b = 100 - C;
+    if (!cb.settle()) cb.advance();
+    const c2 = s.combat;
+    if (!c2) { if (!s.dead && c.chant) { addQi(q * M.INTERRUPT.refund); K.log(tx(STR.wasted, { name: sp.name })); } return K.commit(); } // 全滅（流血等）＝作廢、退一半氣
+    if (!c2.chant) return K.commit(); // 被打斷：條維持，照常等你輸入
+    const ch = c2.chant; c2.chant = null;
+    const e = c2.enemies[ch.tgt] && c2.enemies[ch.tgt].hp > 0 ? c2.enemies[ch.tgt] : c2.enemies.find((x) => x.hp > 0);
+    resolve(id, e);
+    return cb.hand(AT.act(id).w);
+  }
+  // 吟唱中真的被扣到生命（enemyAct 呼叫）：重擊必斷，其他照公式擲
+  function interruptP(d) {
+    const I = M.INTERRUPT, id = S().combat.chant.id;
+    return clamp(I.base + (d / K.maxHp()) * I.dmgK - (K.attrVal('xin') - 10) * I.xinK - plv(id) * I.profK - (perk(id, 'cut') || 0), I.min, I.max);
+  }
+  function hurt(d, heavy) {
+    const c = S().combat, ch = c && c.chant; if (!ch) return;
+    if (!heavy && K.rnd() >= interruptP(d)) return;
+    c.chant = null; addQi(ch.qi * M.INTERRUPT.refund);
+    K.log(tx(STR.broke, { name: SP[ch.id].name }), 'bad'); K.cb.fx({ t: 'p_text', text: '打斷', bad: true });
+  }
+  function absorb(d, e) {
+    const c = S().combat, sh = c.shield, take = Math.min(sh.v, d);
+    sh.v -= take; if (sh.v <= 0) c.shield = null;
+    if (d - take <= 0) { K.log(tx(STR.blocked, { foe: e.name })); K.cb.fx({ t: 'e_miss', i: e.idx }); }
+    return d - take;
+  }
+
+  // ================= 戰外施術（5.5） =================
+  const inDun = () => { const X = DUN(); return !!(X && X.cur && X.cur()); };
+  const dunCh = () => { const X = DUN(); return X && X.channel ? X : null; };
+  // 這個術現在能不能出現在面板上（地城專用的術：地城那邊的接口在才出現）
+  function shown(id) { const F = SP[id].when.field; if (!F) return false; if (F.dungeonOnly) return !!(dunCh() && DUN().recall); return true; }
+  function fieldWhy(id) {
+    const s = S(), sp = SP[id], F = sp.when.field;
+    if (!known().includes(id) || !shown(id)) return STR.notHere.replace('{name}', sp.name);
+    if (s.combat || s.event || s.dead || s.scene === 'loot' || s.scene === 'naming' || s.scene === 'origin') return STR.busy;
+    if (plv(id) < (sp.lv || 0)) return tx(STR.lockLv, { lv: sp.lv });
+    if (F.dungeonOnly && !inDun()) return STR.dunOnly;
+    if (F.as === 'kindle' && s.scene !== 'wild' && !(sp.when.notIn || []).some((b) => K.inBld(b))) return tx(STR.notHere, { name: sp.name });
+    return '';
+  }
+  // Q4 乙：神廟、祠裡的火類術點不著，不扣氣、不花時間
+  const inShrine = (id) => (SP[id].when.notIn || []).some((b) => K.inBld(b));
+  function fieldCast(id) {
+    const s = S(), sp = SP[id], F = sp.when.field;
+    const why = fieldWhy(id); if (why) { K.log(why, 'bad'); return K.emit(); }
+    if (inShrine(id)) { K.log(STR.shrine, 'bad'); return K.emit(); }
+    const q = cost(id, F.use);
+    if (qi() < q) { K.log(STR.noQi, 'bad'); return K.emit(); }
+    if (F.as === 'kindle') { // 祝火生火：照營火規則，只是不用火折子
+      const li = G.lightInfo({ spell: true });
+      if (s.fire || !li.ok) { K.log(tx(STR.kindleNo, { why: s.fire ? '營火已經燒著了' : li.block ? li.blockText : li.lack.join('、') }), 'bad'); return K.emit(); }
+      addQi(-q); K.log(STR.kindle); G.lightFire({ spell: true }); if (s.fire) K.gainProf(profOf(id), M.XP.field, sp.lv || 0); return;
+    }
+    addQi(-q);
+    const steps = Math.max(1, Math.round(F.steps * (perk(id, 'cast') || 1)));
+    const done = () => { if (s.dead) return; fieldFx(id); K.gainProf(profOf(id), M.XP.field, sp.lv || 0); K.commit(); };
+    const broke = () => { addQi(q * M.INTERRUPT.refund); K.log(tx(STR.broke, { name: sp.name }), 'bad'); K.commit(); };
+    if (inDun()) { if (dunCh()) return DUN().channel(steps, done, broke); K.log(STR.busy, 'bad'); return K.emit(); }
+    K.passTime(steps * M.STEP / 60, { fat: 0 });
+    done();
+  }
+  function fieldFx(id) {
+    const s = S(), sp = SP[id];
+    sp.fx.forEach((f) => {
+      if (f.k === 'heal') { const mh = K.maxHp(), d = Math.max(0, Math.min(mh - s.hp, Math.round(f.base + (f.kp || 0) * power(id)))); s.hp += d; K.log(tx(STR.heal, { name: sp.name, d }), 'good'); }
+      else if (f.k === 'light') { const st = plv(id) >= 50 && f.steps50 ? f.steps50 : f.steps; s.magic = s.magic || {}; s.magic.light = s.t + st * M.STEP; K.log(tx(STR.light, { h: st * M.STEP / 60 }), 'good'); }
+      else if (f.k === 'recall') { K.log(STR.recall, 'good'); DUN().recall(); }
+    });
+  }
+  // 照明（給地城讀）與野外趕路：掌燈祝亮著時，黃昏、夜裡出發的路險 ×0.75（routeRisk 唯一公式，路線預覽看得到）
+  const light = (t) => { const s = S(), m = s && s.magic; return m && m.light > (t === undefined ? s.t : t) ? 2 : 0; };
+  TM.mod('riskMul', (c) => (c.kind === 'walk' && light(c.t) && M.LIGHT.phases.includes(TM.phaseOf(c.t)) ? M.LIGHT.mul : 1));
+  // 打坐 1 小時：氣 +25%（調息 ×1.25、飢餓減半）、疲累 −3
+  function sit() {
+    const s = S(); if (!qiOn()) return;
+    if (s.combat || s.event || s.dead || s.scene === 'loot') { K.log(STR.busy, 'bad'); return K.emit(); }
+    const q0 = qi(), end = () => { K.log(tx(STR.sit, { n: Math.round(qi() - q0) }), 'good'); K.commit(); };
+    if (inDun()) { if (!dunCh()) { K.log(STR.sitNo, 'bad'); return K.emit(); } return DUN().channel(M.SIT.steps, () => { addQi(maxQi() * M.REGEN.sit); end(); }, () => K.commit()); }
+    K.passTime(M.SIT.h, { fat: M.SIT.fat, rest: 'sit' });
+    end();
+  }
+
+  // ================= 學術（8.4） =================
+  function learn(id, how) {
+    const s = S(); if (known().includes(id)) return false;
+    const first = !qiOn();
+    s.spells = known().concat(id); if (first && qiOn()) s.qi = maxQi(); // 學會第一個祝或咒：氣條出現、滿的
+    if (!s.magic) s.magic = { light: 0 };
+    K.log(tx(how === 'page' ? STR.pageRead : STR.learned, { name: SP[id].name }), 'good');
+    return true;
+  }
+  function readPage(i) {
+    const s = S(), it = s.pack[i], id = it && D.ITEMS[it.k].spell; if (!id) return false;
+    if (known().includes(id)) { K.log(tx(STR.already, { name: SP[id].name })); return false; }
+    if (--it.n <= 0) s.pack[i] = null;
+    return learn(id, 'page');
+  }
+  const R = () => window.SHL_ROUTE;
+  const yzOpen = () => { const C = D.GRAVE, s = S(); if (!C || s.loc !== C.NODE || s.scene !== 'wild') return false; const m = TM.minOfDay(s.t), y = s.yard && s.yard[C.SITE]; return m >= C.YZ_HOURS[0] && m < C.YZ_HOURS[1] && !(y && y.keeper === 'dead'); };
+  // where：街上的 NPC id、建築 id、或 'yizhuang'（窯邊廬）→ 這裡教的 [{ id, src }]
+  function teachers(where) {
+    const out = [];
+    Object.keys(SP).forEach((id) => (SP[id].src || []).forEach((src) => {
+      if (!src.teach) return;
+      const hit = src.teach === 'yizhuang' ? where === 'yizhuang' && yzOpen() : src.teach === where || (src.at && src.at.includes(where));
+      if (hit) out.push({ id, src });
+    }));
+    return out;
+  }
+  function lack(src) {
+    const s = S(), L = STR.learnLack, q = src.req || {};
+    if (src.rank && !(R() && R().rankOf(src.rank[0]) >= src.rank[1])) return tx(L.rank, { f: (D.ROUTES && D.ROUTES[src.rank[0]] && D.ROUTES[src.rank[0]].short) || '' });
+    if (q.prof && K.profLv('zhufa') < q.prof) return tx(L.prof, { n: q.prof });
+    if (q.grudge !== undefined && (s.yzGrudge || 0) > q.grudge) return L.grudge;
+    if (q.karma && !q.karma.includes((s.karma && s.karma.tier) || 'normal')) return L.karma;
+    if (s.silver < src.cost) return L.silver;
+    return '';
+  }
+  function teach(where, id) {
+    const t = teachers(where).find((x) => x.id === id); if (!t || known().includes(id)) return false;
+    const why = lack(t.src); if (why) { K.log(why, 'bad'); K.emit(); return false; }
+    S().silver -= t.src.cost; learn(id); K.commit(); return true;
+  }
+  // 亂葬古窯首領 30% 掉祝火殘頁（世界擲骰，不吃 S.rng；已經會或身上有就不掉）
+  TM.on('combat.win', (e) => {
+    const P = M.PAGE_DROP, s = S(), ctx = e.ctx || {};
+    if (ctx.node !== P.node || !e.enemies.some((x) => x.id === P.boss) || known().includes(D.ITEMS[P.page].spell) || K.countItem(P.page)) return;
+    if (K.wrnd('mg:page:' + P.page, K.dayOf(s.t), s.t) < P.p) e.gains.push({ k: P.page, n: 1 });
+  });
+
+  // ================= 對人施術（10.5）：先過 SHL_NPC.canTarget；接口沒上線時一律不給選 =================
+  function canCastOn(id, who) { const N = window.SHL_NPC; if (!N || !N.canTarget) return { ok: false, cls: 'normal', text: '' }; return N.canTarget(SP[id].act, who); }
+
+  // ================= 畫面片段（ui.js 呼叫） =================
+  const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function qiBar() { const m = maxQi(), v = qi(); return { v, m, pct: m ? clamp(v / m, 0, 1) * 100 : 0, n: Math.floor(v) }; }
+  // 熟練度第五頁「術」：祝法之後列會的術（戰外能放的有「施」）與打坐
+  function tabHtml(top) {
+    let h = '';
+    const row = (y, inner) => '<div class="mgrow" style="position:absolute;left:8px;top:' + y + 'px;width:204px;height:20px;display:flex;align-items:center;gap:4px;font-size:11px">' + inner + '</div>';
+    known().forEach((id, i) => {
+      const sp = SP[id], F = sp.when.field, can = F && shown(id) && !S().combat, q = cost(id, F && F.use);
+      h += row(top + i * 21, '<span class="px-wrap" title="' + esc(sp.name + '：' + sp.desc) + '" style="flex:1;white-space:nowrap;overflow:hidden">' + STR.school[sp.school] + '・' + sp.name + '</span><span style="color:var(--ink-2)">' + (can ? '氣 ' + q : sp.when.combat ? '氣 ' + cost(id) : '—') + '</span>'
+        + (can ? '<button class="btn" style="height:18px;line-height:16px;padding:0 6px;font-size:11px" data-a="magic" data-v="cast:' + id + '" data-testid="mg-cast-' + id + '" title="' + esc(fieldWhy(id) || sp.desc) + '">' + STR.cast + '</button>' : ''));
+    });
+    if (qiOn()) h += row(top + known().length * 21 + 2, '<button class="btn" style="height:18px;line-height:16px;padding:0 8px;font-size:11px" data-a="magic" data-v="sit" data-testid="mg-sit" title="' + STR.tabSitNote + '">' + STR.tabSit + '</button><span style="color:var(--ink-2)">' + STR.tabSitNote + '</span>');
+    return h;
+  }
+  // 學術的按鈕（街上的 NPC 對話框、建築的按鈕列、窯邊廬）；teach 登記成 care（孩童位也照過 canTarget）
+  // 要身分的（窯幫把頭、懸壺社社徒）沒有那個身分就不出鈕：外人看不到，藥鋪的按鈕列也不會被擠爆
+  const rankOk = (src) => !src.rank || !!(R() && R().rankOf(src.rank[0]) >= src.rank[1]);
+  function teachBtns(where) {
+    return teachers(where).filter((t) => !known().includes(t.id) && rankOk(t.src)).map((t) => {
+      const why = lack(t.src), sp = SP[t.id];
+      return '<button class="btn' + (why ? ' dis' : ' gold') + '" data-a="magic" data-v="learn:' + where + ':' + t.id + '" data-act="teach" data-testid="mg-learn-' + t.id + '" title="' + esc(tx(STR.learnNote, { cost: t.src.cost }) + '・' + sp.desc + (why ? '（' + why + '）' : '')) + '">' + tx(STR.learnBtn, { name: sp.name }) + '</button>';
+    }).join('');
+  }
+  function wildHtml() { const b = teachBtns('yizhuang'); return b ? '<div style="position:absolute;left:8px;top:300px;display:flex;gap:6px;z-index:5" data-testid="mg-yz">' + b + '</div>' : ''; }
+  function charHtml() {
+    if (!on()) return '';
+    return '<h3>' + STR.charTitle + '</h3><div class="ctechs">' + known().map((id) => { const sp = SP[id]; return '<div class="ctech got"><i class="px ic-' + sp.ic + '" style="width:24px;height:24px"></i><div><b>' + sp.name + '</b><em>' + STR.school[sp.school] + '・氣 ' + cost(id) + (sp.lv ? '・祝法 ' + sp.lv : '') + '</em><span>' + sp.desc + '</span></div></div>'; }).join('') + '</div>';
+  }
+  function uiAct(v) {
+    const [a, b, c] = String(v).split(':');
+    if (a === 'cast') return fieldCast(b);
+    if (a === 'sit') return sit();
+    if (a === 'learn') return teach(b, c);
+  }
+
+  return { on, qiOn, maxQi, qi, addQi, power, cost, castOf, interruptP, light, learn, readPage, teach, teachers, canCastOn,
+    combatActs, ready, cast, hurt, absorb, waitQi, fieldCast, fieldWhy, sit, qiBar, tabHtml, teachBtns, wildHtml, charHtml, uiAct };
+})();

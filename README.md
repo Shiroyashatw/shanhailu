@@ -65,11 +65,16 @@
 - `js/black_data.js`、`js/black.js`：黑市與壞事（SPEC-BLACK；DEV-BLACK；規則本體 SPEC-03 DEV-09、SPEC-02 偷竊與劫道、SPEC-FAC 2.6）。物品記號 `mark`／`washed`、違禁與 `cargo()`、收贓渠道倍率、洗貨、黑水聲望、渡陰關關稅與稅卡查記號、鬼市突查、引薦、兩條暗路（`dark` 邊）與後巷（第 6 張底圖「巷弄」）、黑攤、鹽驢棚、收牌攤、岔口路障；偷竊、埋伏劫道、蒙汗藥、暗買主、懸壺社社規、黑水追殺值的按鈕、揭發鬼市、贓軍牌歸還。新地點資料放在 `black_data.js`（補進 `D.SITES`），game.js 只有幾個掛點（`_attachBlack`）
 - `js/grave_data.js`、`js/grave.js`：盜墓第一批（SPEC-GRAVE；DEV-GRAVE）。窯外墳場（亂葬古窯的子場景，16 座亂墳＋鎮民過世長的新墳）、挖墳四步（探、挖、開棺、取、回填）、目擊與夜巡窗、隔日報官、屍變與侵蝕、義莊窯邊廬（歸還、收買守墓人、嫌隙）；無名古塚的古物槽、墓主不安、發丘門探洞（盜洞）；沼地渡口（腐骨沼的子場景，只收墓中物，接在 black.js 的收贓渠道上）；鐵鏟與古物三級
 - `js/favor_data.js`、`js/favor.js`：地方好感核心（SPEC-FAVOR；DEV-FAVOR-a）。10 個有人住的地方各一個數（−100～+100，仇視／冷淡／生面／熟面／自己人／恩人六檔），只算被看見的事（`law.deed`、`quest.claimed`、`heal.cured`、動態事件結局），聚落三分之一傳給錨點鎮、每日正向上限、正的久沒回來會淡；效果：地方的店價（併進 `SHL_LAW.priceMult`）、借宿、打聽、委託板張數與賞金倍率（承接時定價）、進鎮告發、恩人掩護、灰窯眼線；記事「地方」頁、鎮名旁一句、地圖目的地提示一行
+- `js/fame_data.js`、`js/fame.js`：名聲核心（SPEC-FAME；DEV-FAME-a）。武名、匠名、醫名三條（0–1000，無名／小有名氣／一方知名／名震一山／天下聞名五檔），記在得名的大區、同山 ×0.5、別山 ×0.25；日常小事有天花板、30 日沒進帳後慢慢淡（不低於最高值一半）；來源只聽好事（`law.deed` 的守獸潮與剿匪、`combat.win` 的異獸與地城王、`heal.cured`、時疫控住、`route.jobDone` 訂製單、鍛爐與皮架打出良品以上）；風評 `repute()` 由聲名、善惡、通緝現算不存檔；效果：有通緝時盤查發現率與賞金獵人倍率、行醫病患、客棧茶攤的名人傳聞、NPC 招呼帶稱呼；頭像底下的名牌、記事「地方」頁最上面一段、墓誌銘一行；查詢接口 `get`／`tier`／`top`／`effect` 給之後的鬥坑與大會。DEV-FAME-b 作者名也在這兩檔：`eq.sign` 多記作者（玩家 `by: 0`；石記、軍械坊的店貨在買下那一刻寫現任匠人 `by`／`an`；軍需帳寫作坊 `ws`；掉落與賭貨良品 30%、稀有 60% 帶古匠種子 `as`；傳奇寫名匠 `lm`），提示卡一行「〇〇打造」、作者匠名越高賣價越高（最多 ×1.2，乘在同店上限上）、賣回時店家認出作者、墓誌銘的作品數；皮匠補了職位 `seat_hy_leather`
 - `js/npcb_data.js`、`js/npcb.js`：個人關係核心（SPEC-NPC-B；DEV-NPC-B1）。記在人身上 `rl = [熟識, 人情, 仇, 最後變動日, 旗標]`（最多 300 人）；來源：見面、交易、交委託、治病（25% 是真的居民）、救命、同袍、師徒；壞：偷店被看見、盜他家的墳、害他親人、搶他／綁他（SPEC-EVIL 之後發事件）、賒帳逾期；效果只在他本人那裡：折扣與仇家加價（併進 `SHL_LAW.priceMult`，總下限 ×0.90）、賒帳、借宿、引薦（入門考驗減半）、傳方子、通風報信、作保、不簽委託、不賣傳聞、告發、血仇攔路；淡掉、遺屬與繼任者繼承；名牌「熟／老／嫌／怨／仇」、世間誌頁上面的「人情簿」；`FAVOR.personal` 讀這裡；台詞的 `{np:np_*}` 記號由 game.js `fillLine` 換成現任的稱呼
+- `js/child_data.js`、`js/child.js`：鎮上的孩童（SPEC-CHILD；DEV-CHILD）。孩童另外記帳（`np.pop[鎮].kid`，6–15 歲、灰窯原 108 人、鎮西城 48 人，不占 8,000 上限、不進成人的帳；隨家遷入、全家搬走、不死；滿 16 頂外來名額或出外謀生）；實體化的孩子有家（kin）或在收留者（救苦棚、遺屬會）；街上可點的孩子（占一個匿名路人名額）與只有幫助類按鈕的對話框；幫了孩子記在家長身上；小事件 K1–K5；乞兒改成孩童位。共用判定 `SHL_NPC.canTarget(動作, 人)` 在 `js/npc.js`、動作分類 `D.NPC.ACT`／`NEVER_CARE` 在 `js/npc_data.js`：對孩童預設禁止，沒登記的動作當 normal；adult 類只限 18 歲以上；名單掃描 `SHL_NPC.scanList`
 - `js/evt_data.js`、`js/evt.js`：事件框架（SPEC-EVT；DEV-EVT-a）。事件分小、中、大三級（既有事件的 `tier`、分級節流在 `js/dyn_town.js`）；大事件的階段機（`D.EVT_BIG` 填一筆資料＋`D.EVT_ACTS` 行動，處理器 `SHL_EVT.FN`）、存檔 `S.evt`、`evt` 傳聞題材、委託板置頂告示、街上告示、地圖鎮旁角標、記事世間誌頁的「大事」；沒有 SHL_FAVOR 時好感記在 `S.evt.favorHook`。正式資料第一件大事件是時疫（DEV-EVT-b），大會在 DEV-EVT-c
 - `js/evt_plague.js`：大事件「時疫」的處理器（SPEC-EVT 5.1；DEV-EVT-b）。資料在 `js/evt_data.js` 的時疫區塊（`D.EVT_BIG.plague`、`D.EVT_ACTS.pl_*`、`D.PLAGUE`）；六個階段、病人數（期望值）與死者（`SHL_NPC.plagueDeath`：墳 `plague: true`、世間誌「死於時疫」）、沿官道波及與玩家帶疫進城、疫區染疫（第六種病「時疫」，`Time.mod('sick.yiZone')`）、疫棚看病／施藥／收屍（任何人都能下藥，懸壺社社徒照行醫診金）、鎮衙設卡（只管出城、偷出城）、藥價與黑市、發疫財、新圖譜清瘟散（只能學）、結局與稱號、GD-08 救苦棚疫期別名、路上「逃疫的人」
 - `js/season_data.js`、`js/season.js`：季節表與讀表的純函式（SPEC-SEASON；DEV-SEASON-1）。`D.SEASON` 一張表驅動藥叢／礦／獸跡上限（含山豬、沼蛭冬季 −1、採集點自己的 `s`）、六類貨的季節市價（買賣同乘、第 26–30 日兩季平均、跟事件相乘夾 0.75–1.5、寒流過後柴與驅寒湯再 ×1.25）、伏擊倍率、獸潮間隔倍率、動態地點的季節倍率與糧耗；分區可覆寫任何一格，開新分區只填表。`_debug.season(false)` 讓表回到只有既有三條規則
 - `js/dark_data.js`、`js/dark.js`：暗路的共用引擎（SPEC-DARK；DEV-DARK-a）。黑買主登記表 `D.DARK.BUY`（各行會 `buyers` 帶 `at` 的也併進來；本包是空的，買主在 b–e）、固定黑價與 `take` 篩選（ownArms／ownBrew／marked）、每日收量、成交後的善惡與同行檢舉、流向帳 `S.dark.flow` 與衰減、匪勢偏移（照 `OFF_CAP.B` 封頂）、內丹的獸潮守方修正、扒手與鎮衙加派的修正器、落款追查（據點被端、鎮衙清營、巡邏打贏）、記仇存檔、勢力鉤子（獸巢助合獸門、通風報信）；新記號 `jun`、`si`，10.3 的善惡事件與罪，兩個 hidden 新點 SJ-06 馴獸棚、FZ-17 沼蠱草棚。除名與重入在 `js/route.js` 的 `breakRule`、`hookRep`（`S.ident.pend`）
+- `js/dun_data.js`、`js/dun_gen.js`、`js/dun.js`、`js/ui_dun.js`、`css/dun.css`：新制地城（SPEC-DUN v0.2；DEV-DUN-a 網格與探索框架）。`D.DUNGEONS` 有 `size` 欄的走新制（目前只有亂葬古窯；其他三座照舊，DEV-DUN-d 才搬）：每層第一次走下去才用世界擲骰生成方格圖（`dun_gen.js` 純函式，同一輪重進、讀檔都一樣）、房與道、主線與樓梯、戰爭迷霧（視野先固定 2）、點相鄰格走一步／點遠處見過的格自動走（每步 5 分鐘）、上下樓、只在樓梯格撤出、熟路、輪次（小型每日、中型 7 日、大型 30 日）、王房與深層樓梯的開法；存檔 `S.dun`。DEV-DUN-b 明雷與照明：每走一步（或等、點燈、丟肉、下夾子、側耳細聽）每群怪動一次（快慢照敵人速度、巡邏與守點、感知照亮著／負重／探幽、追擊與追丟回家、吃餌、受困、戰鬥的聲音），先手照看不看得到（你摸上去先手、牠從視野外撲上來＝被伏擊），照明值 0–3（視野＝1＋照明值；提燈燒油、火把用柴與火折子；照明術只留接口），自動走被追就停
+- `js/dun_data.js`、`js/dun_gen.js`、`js/dun.js`、`js/ui_dun.js`、`css/dun.css`：新制地城（SPEC-DUN v0.2；DEV-DUN-a 網格與探索框架）。`D.DUNGEONS` 有 `size` 欄的走新制（目前只有亂葬古窯；其他三座照舊，DEV-DUN-d 才搬）：每層第一次走下去才用世界擲骰生成方格圖（`dun_gen.js` 純函式，同一輪重進、讀檔都一樣）、房與道、主線與樓梯、戰爭迷霧（視野先固定 2）、點相鄰格走一步／點遠處見過的格自動走（每步 5 分鐘）、上下樓、只在樓梯格撤出、熟路、輪次（小型每日、中型 7 日、大型 30 日）、怪群先只守點、王房與深層樓梯的開法；存檔 `S.dun`
+- `js/magic_data.js`、`js/magic.js`：氣與術（SPEC-MAGIC v0.2；DEV-MAGIC-a 氣與祝）。`D.SPELLS` 一個術一筆（派、門檻、耗用 `use`、吟唱 `cast`、後搖 `W`、冷卻、效果積木 `fx`、能在哪放 `when`、學法 `src`），戰鬥用的自動併進 `D.ATB.ACT`；熟練度第五頁「術」（祝法）、殘頁。`magic.js`：氣的上限與回復（睡床、露宿、打坐、醒著、待機）、戰鬥施術（付氣、吟唱、被打斷、護盾）、戰外施術（祝火生火、止血祝、掌燈祝的夜路修正、引歸咒等地城的 `channel`／`recall`）、神廟裡火類術點不著、學術（老礦工、懸壺社、義莊窯邊廬、殘頁）、對人施術先過 `canTarget`。沒學過術時一律不動、不顯示
 - `tests/e2e.js`：Playwright 自動化互動驗證
 
 ## 繪圖
@@ -108,7 +113,7 @@ node tools/audit_node.js            # SPEC-NODE 第 8 節第 2–4 項：採集�
 node tests/e2e-devhunt.js --shots   # DEV-HUNT 山獵盟＋皮匠行＋皮件（SPEC-FAC 4.1、4.1b、4.2；截圖到 docs/evidence/shots-devhunt-1129/）
 node tools/audit_hunt.js            # DEV-HUNT 驗算：同店買料做皮件賣回、獵棚與皮匠鋪買下賣回、打獵→硝皮→皮件→賣與差事的每小時收入
 node tests/e2e-devnpc.js --shots   # DEV-NPC 職位與人事（SPEC-NPC 第 10 節；截圖到 docs/evidence/shots-devnpc-1129/）
-node tools/sim_npc.js 200 1200      # SPEC-NPC 9.4 第二輪對照：換人率、人口、年齡、每日死亡與進墳場、撞名、氣味、綽號、存檔大小、日結耗時
+node tools/sim_npc.js 200 1200      # SPEC-NPC 9.4 第二輪對照：換人率、人口、年齡、每日死亡與進墳場、撞名、氣味、綽號、存檔大小、日結耗時；SPEC-CHILD 第 10 節第 1–3 項（孩童人數、長大、存檔最壞情況）
 node tests/e2e-devblack.js --shots  # DEV-BLACK 黑市與壞事（SPEC-BLACK 第 11 節 15 條；截圖到 docs/evidence/shots-devblack-1129/）
 node tools/sim_black.js 200         # SPEC-BLACK 第 13 節：偷竊、埋伏的每小時收入與風險，暗藥賣鬼市，告發後突查（第 3 項用 AUDIT_NOBLACK=1 node tools/audit_surv.js 當對照組）
 node tests/e2e-devgrave.js --shots  # DEV-GRAVE 盜墓第一批（SPEC-GRAVE 第 15 節 1–20；截圖到 docs/evidence/shots-devgrave-1129/）
@@ -117,17 +122,29 @@ node tests/e2e-devplague.js --shots # DEV-EVT-b 時疫（SPEC-EVT 第 9 節 6–
 node tools/sim_plague.js 200 2      # SPEC-EVT 第 11 節第 2、3、4、8 項：時疫一年幾次、不管／每天治 2 人／治 4 人各死幾人、玩家染疫率、治疫一輪的收入與地方好感
 node tools/sim_grave.js 200         # SPEC-GRAVE 粗略對照：亂墳每小時收入、一座 3 小時的目擊率（白天／黃昏／黑夜）、16 座全挖的善惡總變動
 node tests/e2e-devfavor.js --shots  # DEV-FAVOR-a 地方好感核心（SPEC-FAVOR 第 9 節 1–9＋委託賞金倍率；截圖到 docs/evidence/shots-devfavor-1129/）
+node tests/e2e-devfame.js --shots  # DEV-FAME-a 名聲核心（SPEC-FAME 第 11 節 1–9＋來源與效果；截圖到 docs/evidence/shots-devfame-1130/）
+node tools/sim_fame.js 100 240      # SPEC-FAME 待驗算 1、2、4：三種玩法的成長、只做小事的天花板、被認出的倍率
+node tests/e2e-devfameb.js --shots # DEV-FAME-b 裝備的作者名（SPEC-FAME 第 11 節 10–16＋皮匠職位、職位預設名聲、官造、認出對白、墓誌銘作品數；截圖到 docs/evidence/shots-devfameb-1130/）
+AUDIT_FAME=1 node tools/audit_forge.js   # SPEC-FAME 待驗算 3：匠名天下聞名時買料打了賣回、店貨實買實賣（NOWORTH=1 拿掉作者身價對照）
+AUDIT_FAME=1 node tools/audit_resale.js  # 同上，兵甲也掃（買下寫上作者）
+node tests/e2e-devchild.js --shots # DEV-CHILD 孩童與共用判定（SPEC-CHILD 第 7 節 1–12＋對話框、K1–K5、收留者、乞兒位、既有入口；對照組擋掉 js/child.js；截圖到 docs/evidence/shots-devchild-1130/）
 node tests/e2e-devnpcb.js --shots  # DEV-NPC-B1 個人關係核心（SPEC-NPC-B 第 12 節 1–10、21、22＋3.2–3.5 抽查；截圖到 docs/evidence/shots-devnpcb-1130/）
 node tools/sim_favor.js 200 120     # SPEC-FAVOR 待驗算 1、2：到熟面／自己人的天數、恩人時每日委託收入相對生面（張數＋賞金倍率）
 node tests/e2e-devseason.js --shots # DEV-SEASON-1 季節表、產出、市價、獸潮（SPEC-SEASON 第 10 節第 1–5、8 條；截圖到 docs/evidence/shots-devseason-1129/）
 node tests/e2e-devatb.js --shots    # DEV-ATB-1 戰鬥行動條規則層（SPEC-ATB 第 14 節規則層各條＋重啟對照 R.2；截圖到 docs/evidence/shots-devatb-1130/）
 node tests/e2e-devatb2.js --shots   # DEV-ATB-2 戰鬥上方的出手順序列（重啟對照 R.3：8 格、預演、Shift＋數字選目標、後搖剩幾息；截圖到 docs/evidence/shots-devatb2-1130/）
-node tools/sim_atb.js all 400       # SPEC-ATB R.4：同一批種子跑回合制（4adea0a 的 game.js）與行動條（enc／line／front／hunt／storm／deg 子項；ATB=0／1 只跑一邊）
+node tools/sim_atb.js all 400       # SPEC-ATB R.4：同一批種子跑回合制（4adea0a 的 game.js）與行動條（enc／line／front／hunt／storm／kill／rob／deg 子項；ATB=0／1 只跑一邊；P='K=0.4,l=0.5' 覆寫行動條參數；sweep 是 §13.3 敏感度掃描）
 node tools/audit_season.js          # SPEC-SEASON 第 12 節第 2 項：囤貨與套利（四季 × 過渡日、議價與行會核心；audit_resale.js 加「第幾日」參數四季各跑一次）
                                     # 存活率對照：AUDIT_SEASON=0 node tools/audit_surv.js（季節表關掉）；四季採集收入在 audit_node.js 的 2b；獸潮各季次數在 sim_dyn.js 的 tidesPerSeason
 node tests/e2e-devregion2.js --shots # DEV-REGION2-A 分區框架＋通路＋鎮西城（SPEC-REGION2 第 12 節 1–12；改動前＝擋掉 js/region_zz.js；截圖到 docs/evidence/shots-devregion2-1130/）
 node tests/e2e-devdark.js --shots  # DEV-DARK-a 暗路的共用引擎（SPEC-DARK 第 13 節 a 1–6＋B-1、B-2；截圖到 docs/evidence/shots-devdark-1130/）
 node tools/sim_dark.js              # SPEC-DARK 第 15 節（a 的 D-3 匪勢、D-4 落款追查、D-5 獸潮守方、D-6 每日收量與穩賺掃描；子指令 a-d3 a-d4 a-d5 a-d6，--seeds=N --days=N）
+node tests/e2e-devdun.js --shots   # DEV-DUN-a 地城的網格與探索框架（SPEC-DUN 第 13 節屬於 a 的條目；截圖到 docs/evidence/shots-devdun-1130/）
+node tests/e2e-devdunb.js --shots  # DEV-DUN-b 地城的明雷與照明（SPEC-DUN 第 13 節屬於 b 的條目；截圖到 docs/evidence/shots-devdunb-1130/）
+node tools/sim_dun.js 1000 400      # SPEC-DUN 第 15 節第 7 項：生成 1000 層的連通、主線、房道死路迴圈、走完一層的步數；第 4 項（DEV-DUN-b）：每種照明 400 趟的伏擊／先手比例、繞路少碰幾成、一趟的時間
+node tests/e2e-devmagic.js --shots # DEV-MAGIC-a 氣與祝（SPEC-MAGIC 第 14 節屬於 a 的條目；對照組擋掉 js/magic*.js；截圖到 docs/evidence/shots-devmagic-1130/）
+node tools/sim_atb.js magic 400     # SPEC-MAGIC 第 16 節 1–3：祝火每手輸出對武人、吟唱被打斷的比例、一場與一趟的續航
+node tools/sim_dun.js 1000          # SPEC-DUN 第 15 節第 7 項（第一版）：生成 1000 層的連通、主線長度分布、房道死路迴圈、走完一層的步數與時間
 ```
 需要 Node 與 `playwright`（Chromium）。
 

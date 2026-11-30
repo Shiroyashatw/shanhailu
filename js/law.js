@@ -237,6 +237,7 @@ window.SHL_LAW = (function () {
     if (window.SHL_FAVOR) p *= window.SHL_FAVOR.cover(loc); // DEV-FAVOR 4.4：恩人的地方有人掩護，發現率 ×0.5
     if (o.stealOk) p *= L.STEAL_OK_MULT;
     if (o.silenced) p *= L.SILENCE_MULT;
+    if (window.SHL_FAME) p *= window.SHL_FAME.detectMult(loc, o.road); // DEV-FAME-a 5.2：有通緝時，有名的人比較容易被認出
     p += TM.modAdd('law.detect', { loc }); // DEV-DARK-a：鎮衙加派（S.dark.watch）
     return clamp(p, P.lo, P.hi);
   }
@@ -593,6 +594,7 @@ window.SHL_LAW = (function () {
     const Hn = L.HUNTER; let p = clamp(BOUNTY(w) / Hn.div, Hn.lo, Hn.hi);
     if (wild) p *= Hn.wildMult;
     if (['bad', 'xiong'].includes(st().karma.tier)) p *= Hn.badMult;
+    if (window.SHL_FAME) p *= window.SHL_FAME.hunterMult(); // DEV-FAME-a 5.2：有名的通緝犯，獵人來得更勤
     return p;
   }
   function hunterTalkP(jur) { const T = L.HUNTER.talk, w = st().wanted[jur]; return clamp(T.a + T.kShuo * K.profLv('shuo') + T.kKou * (K.attrVal('kou') - 10) - T.kW * (w ? w.w : 0), T.lo, T.hi); }
