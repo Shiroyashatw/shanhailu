@@ -536,5 +536,48 @@ window.SHL_FEST = (function () {
     DYN.EV.handlers[KEY] = { choose: (ev, kk) => ROAD[KEY].choose(ev, kk), done: (ev) => { K.arrive(ev.dest); return true; } };
   }
 
+  // ================= 鬼市暗盤（DEV-ARENA-c；SPEC-ARENA 第 7 節、6.7 的賠率） =================
+  // 只押銀兩、押 NPC 對 NPC 的場次勝負。在後巷的鬼市（houxiang_0）押，要知道鬼市（S.black.known.guishi）。
+  // 只開比武正在進行、目前這一輪的場次（下一輪的對手要這一輪打完才知道）；你報了名或打過預選的那一屆一注都不收。
+  // 真勝率照這裡的 npcWin（強度 ÷ 強度和，擲骰標籤 evt-fest-m-<屆 id> 沒改）；勝負在下注當下照 npcWin 算好存進 e.d.bk[].w，
+  //   一屆結束（judge）時結算。賠率公式、上限在 SHL_PIT.price 與 D.PITS.dy.bet（每注 20 兩、一屆 3 注）。
+  const DARK_BID = 'houxiang_0';
+  const darkOk = (e) => !!(e.d.br && stageK(e) === 'duel' && !e.d.duelIn && FX().qual.lost !== e.id && FX().qual.prelim !== e.id && e.d.br.A.length > 1);
+  function darkOdds(e, a, b) {
+    const L = e.d.br.L, F = FAME(), t = (x) => (F && L[x].pid ? F.tierOfV(F.npcFame(L[x].pid)[0]) : 0);
+    return window.SHL_PIT.price(L[a].s / (L[a].s + L[b].s), t(a), t(b));
+  }
+  function darkBet(e, a, b, i, p0, p1) {   // a 押的那邊；p0、p1 是這一場原本的順序（npcWin 要照原順序擲）
+    const s = S(), Q = D.PITS.dy.bet.dark, bk = e.d.bk || (e.d.bk = []), r = e.d.br.r;
+    if (!darkOk(e) || bk.length >= Q.max || s.silver < Q.amt) return '';
+    const od = darkOdds(e, a, b); s.silver -= Q.amt;
+    bk.push({ a, b, i, r, amt: Q.amt, ret: od.ret, w: npcWin(e, p0, p1, r, i) });
+    const t = tx(D.PIT_STR.darkDone, { amt: Q.amt, a: e.d.br.L[a].name }); K.log(t); return t;
+  }
+  if (D.PITS && D.PIT_STR) {   // js/pit.js 在本檔之後才載入：SHL_PIT 一律在用到時才讀
+    DYN.bldActs.push((bid) => {
+      const s = S(), out = []; if (bid !== DARK_BID || !s.evt || !(s.black && s.black.known && s.black.known.guishi) || !window.SHL_PIT) return out;
+      const Q = D.PITS.dy.bet.dark, ST = D.PIT_STR;
+      lives().filter(darkOk).forEach((e) => {
+        const L = e.d.br.L, n = (e.d.bk || []).length, tag = tx(ST.darkTag, { tier: TIERS[e.d.tid].name });
+        pairs(e).forEach(([a, b, i]) => [[a, b], [b, a]].forEach(([x, y]) => {
+          const od = darkOdds(e, x, y);
+          out.push({ k: 'fest_dark:' + e.id + ':' + i + ':' + x, label: tag + tx(ST.darkBtn, { a: L[x].name, b: L[y].name, r: e.d.br.r }), note: tx(ST.darkSub, { amt: Q.amt, back: window.SHL_PIT.back(Q.amt, od.ret), n, max: Q.max }), off: n >= Q.max || s.silver < Q.amt, run: () => darkBet(e, x, y, i, a, b) });
+        }));
+      });
+      return out;
+    });
+    const judge0 = EVT.FN.fest.judge;
+    EVT.FN.fest.judge = (e) => {
+      const r = judge0(e), ST = D.PIT_STR, L = e.d.br && e.d.br.L;
+      (e.d.bk || []).forEach((b) => {
+        const l = b.w === b.a ? b.b : b.a, v = { w: L[b.w].name, l: L[l].name, amt: b.amt, back: window.SHL_PIT.back(b.amt, b.ret) };
+        if (b.w === b.a) { S().silver += v.back; K.log(tx(ST.darkWin, v), 'good'); } else K.log(tx(ST.darkLose, v), 'bad');
+      });
+      e.d.bk = [];
+      return r;
+    };
+  }
+
   return { qualify, invite: (tid) => invite(tid), champ, score, entryOk, forgeDays, dueOn, townFor, lives, liveOf, FX, setupDuel, playRound, finishDuel, judgeForge, npcWork, syncAlias, fameFor };
 })();
