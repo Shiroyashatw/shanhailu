@@ -9,7 +9,7 @@
 'use strict';
 const path = require('path');
 const JS = path.join(__dirname, '../js');
-const FILES = ['data.js', 'law_data.js', 'route_data.js', 'world_data.js', 'world.js', 'lore.js', 'time.js', 'craft_data.js', 'craft_cook.js', 'craft_forge.js', 'craft.js', 'sick_data.js', 'sites_data.js', 'sites.js', 'season_data.js', 'season.js', 'npc_names.js', 'npc_data.js', 'game.js', 'law.js', 'sick.js', 'route.js', 'npc.js'];
+const FILES = ['data.js', 'law_data.js', 'route_data.js', 'world_data.js', 'world.js', 'lore.js', 'time.js', 'craft_data.js', 'craft_cook.js', 'craft_forge.js', 'craft.js', 'sick_data.js', 'sites_data.js', 'sites.js', 'season_data.js', 'season.js', 'npc_names.js', 'npc_data.js', 'npcb_data.js', 'game.js', 'law.js', 'sick.js', 'route.js', 'npc.js', 'npcb.js']; // npcb：DEV-NPC-B1 個人關係（驗「關係不影響世界自己跑的人事」）
 const NS = +(process.argv[2] || 50), DAYS = +(process.argv[3] || 1200);
 function fresh(seed) {
   global.window = {}; global.location = { search: '' };

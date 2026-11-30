@@ -311,6 +311,7 @@ window.SHL_ROUTE = (function () {
   function trialJob(f, e) {
     const g = R(f).gates[0], t = g && g.trial; if (!t) return null;
     const j = Object.assign({ f, entry: e, n: 1, trial: true }, t, KINDS[t.kind] && KINDS[t.kind].make ? KINDS[t.kind].make(t, f, e, day(), 0) : {});
+    j.n = Math.ceil(j.n * TM.modMul('route.trialMul', { f, entry: e })); // DEV-NPC-B1：熟人引薦，入門考驗數量減半（無條件進位）
     j.title = KINDS[t.kind] && KINDS[t.kind].title ? KINDS[t.kind].title(j) : t.kind;
     return j;
   }

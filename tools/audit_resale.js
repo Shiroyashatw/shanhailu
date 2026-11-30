@@ -17,6 +17,11 @@ const SCEN = [
   { name: 'priceBonus 1.40', kou: 50 },
   { name: '懸壺社核心＋1.15', kou: 25, buy: (c) => (c.B.type === 'apoth' ? 0.8 : 1), sell: (c, D) => (c.B.type === 'apoth' && ['herb', 'potion'].includes(D.ITEM_CLASS[c.it.k]) ? 1.2 : 1) },
   { name: '最寬（全店買 ×0.8、收 ×1.2）＋1.40', kou: 50, buy: () => 0.8, sell: () => 1.2 },
+  // DEV-NPC-B1（SPEC-NPC-B 14 第 7 項）：老交情＋恩人＋懸壺社藥師。這支工具不載 npc／favor，用修正器注入同樣的倍率：
+  // 地方的店（非天星、非破曉）被好感與關係壓到下限 ×0.90，藥鋪再乘行會 ×0.8 ＝ ×0.72；藥鋪收藥材成藥 ×1.2
+  { name: '老交情＋恩人＋藥師（地方的店 ×0.90、藥鋪 ×0.72、藥鋪收 ×1.2）＋1.40', kou: 50,
+    buy: (c) => (c.B.faction === 'star' || c.B.faction === 'dawn' ? 1 : c.B.type === 'apoth' ? 0.72 : 0.9),
+    sell: (c, D) => (c.B.type === 'apoth' && ['herb', 'potion'].includes(D.ITEM_CLASS[c.it.k]) ? 1.2 : 1) },
 ];
 
 function game(sc, seed) {

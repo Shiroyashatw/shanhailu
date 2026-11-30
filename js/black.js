@@ -334,6 +334,7 @@ window.SHL_BLACK = (function () {
       if ((jur === 'wang' || jur === 'jun') && LD.CHARGES.steal[jur]) { K.log(STR.seen, 'bad'); L.openCheck(s.loc, jur, [{ id: 'steal' }], { title: STR.caughtTitle, then: 'enter' }); }
       else K.log(STR.seenNoLaw, 'bad');
     }
+    TM.emit('black.steal', { bid: bid || null, ok, det }); // DEV-NPC-B1：偷店被看見，店的現任記仇
     s.overlay = null; drugOn = false;
     K.commit(); return { ok, det, drugged };
   }
