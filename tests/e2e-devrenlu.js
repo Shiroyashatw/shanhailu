@@ -147,12 +147,12 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('[SPEC-CHILD 3.4] 父母被帶走：孩子去收留者（kin 保留）；父母救回：孩子回家', a7.kidAge === 'child' && a7.ref1 === true && a7.ref2 === false && a7.st === 'res' && a7.ch, a7);
 
   // ================= 打聽、盯梢、提醒（9.2） =================
-  const a8 = await ev(page, `reset(); at('duyin'); const o = order('qinglou'); setT(day(), 12); const s0 = S.silver; const t = act('dy_inn', 'rl_ask'); const c1 = X().clue[o.id];
+  const a8 = await ev(page, `reset(); at('duyin'); const o = order('qinglou'); setT(day(), 12); const s0 = S.silver; R.panel(); const hasAsk = keys().includes('ask'); pick('ask'); const t = /酒客/.test(S.event.dyn.text) && hasAsk; S.event = null; const c1 = X().clue[o.id];
     setT(day(), 22); S.attr.shen = 40; at('duyin'); R.panel(); const opts = keys().join(); let tries = 0, txt = '';
     while (tries < 8) { tries++; X().watchN = -1; S.event = null; setT(o.t0, 21); at('duyin'); R.panel(); pick('watch'); txt = S.event && S.event.dyn.text; if (keys().some((k) => k.startsWith('warn:'))) break; if (keys().includes('spot')) { pick('leave'); } }
     const w = keys().filter((k) => k.startsWith('warn:')); const n0 = o.pids.length; const kk = S.karma.log.length; if (w[0]) pick(w[0]);
     return { paid: s0 - S.silver, t: !!t, c1, opts, tries, clue: X().clue[o.id], w: w.length, n: [n0, o.pids.length].join(), alms: S.karma.log.slice(kk).map((x) => x.id).join(), txt };`);
-  check('[9.2 打聽] 關下酒肆 5 兩：知道有單在湊人、買主（線索 +1）', a8.paid === 5 && a8.t && a8.c1 === 1, a8);
+  check('[9.2 打聽] 渡陰關人路面板（關下酒肆）5 兩：知道有單在湊人、買主（線索 +1）', a8.paid === 5 && a8.t && a8.c1 === 1, a8);
   check('[9.2 盯梢] 黑夜在關內難民棚：看清名單與押送那一夜（線索 +2）；面板有盯梢', /watch/.test(a8.opts) && a8.clue >= 3 && /押送在第/.test(a8.txt), a8);
   check('[9.2 提醒] 名單上的人去救苦棚躲：單的人數 −1、輕善', a8.w >= 1 && a8.n.split(',')[1] === String(+a8.n.split(',')[0] - 1) && /alms/.test(a8.alms), a8);
   if (WANT_SHOTS) await shot(page, 'devrenlu-01-watch.png');
@@ -177,12 +177,12 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('[9.3 跟到底] 不出手：帳頁 +2，人沒救', a11.pg === 2 && /^(missing,?)+$/.test(a11.st3), a11);
 
   // ================= 窗口內救人（9.4） =================
-  const a12 = await ev(page, `reset(); const o = order('bing'); move(o); hand(o); at('duyin'); G.setTab('dy_tower'); const p = o.pids[0]; const s0 = S.silver; act('dy_tower', 'rl_bing:' + p); const bing = [s0 - S.silver, P(p).status].join();
+  const a12 = await ev(page, `reset(); const o = order('bing'); move(o); hand(o); at('duyin'); const p = o.pids[0]; R.panel(); const note = S.event.dyn.opts.find((x) => x.k === 'bing:' + p).note; pick('bing:' + p); const bing = [parseInt(note, 10), P(p).status].join(); S.event = null;
     const h = order('huangu'); move(h); hand(h); at('houxiang'); const HG = Object.keys(D.BUILDINGS).find((b) => D.BUILDINGS[b].name === '換骨暗診'); act(HG, 'rl_storm'); const en = S.combat.enemies.map((e) => e.id).join(); win(); const hg = h.pids.map((pid) => P(pid).status).join();
     const j = order('jipin'); move(j); hand(j); S.loc = 'jiku'; S.dun = S.dun || {}; const deep = D.DUN_SIZE[D.DUNGEONS.jiku.size]; const tot = deep.core + (D.DUNGEONS.jiku.deep !== undefined ? D.DUNGEONS.jiku.deep : deep.deep);
     S.dun.jiku = { at: { f: tot - 2, x: 0, y: 0 } }; R.after(); const notYet = j.pids.map((pid) => P(pid).status).join(); S.dun.jiku.at.f = tot - 1; R.after(); const jp = j.pids.map((pid) => P(pid).status).join(); delete S.dun.jiku;
     return { bing, en, hg, grudge: X().huangu, notYet, jp, cult: S.world.evil.power.cult };`);
-  check('[9.4 兵源] 守關營房（關樓）贖人 30 兩', a12.bing === '30,res', a12);
+  check('[9.4 兵源] 渡陰關人路面板（守關營房）贖人 30 兩', a12.bing === '30,res', a12);
   check('[9.4 換骨] 闖換骨暗診地下室：夥計 ×2（逃兵數值），人救出、換骨樓記仇', a12.en === 'deserter,deserter' && /^(res,?)+$/.test(a12.hg) && a12.grudge === true, a12);
   check('[9.4 祭品] 祭窟打到最深一層才救得出；拜裂教勢頭 −5（送達時 +2）', /missing/.test(a12.notYet) && /^(res,?)+$/.test(a12.jp) && a12.cult === 47, a12);
   const a13 = await ev(page, `reset(); const o = order('qinglou'); move(o); hand(o); at('houxiang'); const YH = Object.keys(D.BUILDINGS).find((b) => D.BUILDINGS[b].name === '牙行'); G.setTab(YH);

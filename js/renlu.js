@@ -237,6 +237,11 @@ window.SHL_RENLU = (function () {
   function panelOpts() {
     const s = S(), o = [];
     cutable().forEach((r) => o.push(O('cut:' + r.id, STR.cut, BY[r.buyer].name + '・' + r.pids.length + ' 人')));
+    // 渡陰關：關下酒肆打聽、守關營房（開點前在關樓）贖兵源的人——放在人路面板，不擠進那兩棟的「動靜」
+    if (s.loc === 'duyin') {
+      o.push(O('ask', STR.ask, tx(STR.askNote, { n: C.ASK.cost }), s.silver < C.ASK.cost));
+      X().held.filter((h) => h.buyer === 'bing').forEach((h) => { const p = P(h.pid); if (p) o.push(O('bing:' + h.pid, tx(STR.bingRedeem, { name: full(p) }), tx(STR.bingNote, { n: C.WINDOW.bingRansom }), s.silver < C.WINDOW.bingRansom)); });
+    }
     if (WATCH().includes(s.loc)) o.push(O('watch', STR.watch, night() ? tx(STR.watchNote, { p: pct(watchP()) }) : STR.watchDay, !night() || X().watchN === nightKey()));
     o.push(O('leave', STR.leave, STR.leaveNote));
     return o;
@@ -283,10 +288,12 @@ window.SHL_RENLU = (function () {
     const s = S();
     if (k === 'leave') return res(ev, STR.let);
     if (k === 'watch') return watch(ev);
+    if (k === 'ask') { const t = ask(); if (t !== null) { ev.dyn.text = t; ev.dyn.opts = panelOpts(); } return; }
     if (k === 'spot') { s.event = null; return K.startCombat(C.ORDER.foes.slice(), { type: 'event', ext: 'renlu', act: 'spot', node: s.loc, then: s.loc }); }
     const [a, b, c] = k.split(':');
     if (a === 'warn') { const t = warn(b, +c); if (t) { K.log(t, 'good'); ev.dyn.opts = ev.dyn.opts.filter((x) => x.k !== k); ev.dyn.text = t; } return; }
     if (a === 'cut') return cutMenu(ev, b);
+    if (a === 'bing') { const h = X().held.find((y) => y.pid === +b && y.buyer === 'bing'), p = h && P(h.pid); if (!p || s.loc !== 'duyin' || s.silver < C.WINDOW.bingRansom) return; s.silver -= C.WINDOW.bingRansom; rescue([h.pid], 'window'); ev.dyn.text = tx(STR.bingDone, { name: full(p) }); ev.dyn.opts = panelOpts(); return; }
     const o = cutable().find((y) => y.id === ev.oid); if (!o) return res(ev, STR.let);
     if (k === 'c_fight') { s.event = null; return K.startCombat(C.ORDER.foes.concat(BY[o.buyer].extra || []), { type: 'event', ext: 'renlu', act: 'cut', oid: o.id, node: s.loc, then: s.loc }); }
     if (k === 'c_pay') { const cost = Math.round(BY[o.buyer].P * o.pids.length * C.CUT.ransom); if (s.silver < cost) return; s.silver -= cost; const nm = names(o.pids); cutDone(o, 'pay'); ev.result = tx(STR.saved, { names: nm }); ev.dyn.opts = []; return; }
@@ -366,14 +373,12 @@ window.SHL_RENLU = (function () {
   function bldActs(bid) {
     const s = S(); if (!s || !s.world || !N.ensure()) return [];
     const x = X(), out = [], A = STR;
-    if (bid === 'dy_inn') out.push({ k: 'rl_ask', label: A.ask, note: tx(A.askNote, { n: C.ASK.cost }), off: s.silver < C.ASK.cost, run: ask });
     if (bid === 'dy_board') {
       const n = x.bounty.reduce((a, b) => a + b, 0);
       if (n) out.push({ k: 'rl_report', label: A.report, note: tx(A.reportNote, { n, s: C.REWARD.silver }), off: false, run: report });
       if (x.raid === 'ready') out.push({ k: 'rl_raid', label: A.raid, note: A.raidNote, off: false, run: () => { s.event = null; K.startCombat(C.RAID.waves[0].slice(), { type: 'event', ext: 'renlu', act: 'raid', wave: 0, node: s.loc, then: s.loc }); return ''; } });
     }
     if (C.EXPOSE.at.includes(bid) && K.countItem('ledger_page')) out.push({ k: 'rl_expose', label: A.expose, note: A.exposeNote, off: false, run: () => expose(bid) });
-    if (bid === 'dy_tower') x.held.filter((h) => h.buyer === 'bing').forEach((h) => { const p = P(h.pid); if (p) out.push({ k: 'rl_bing:' + h.pid, label: tx(A.bingRedeem, { name: full(p) }), note: tx(A.bingNote, { n: C.WINDOW.bingRansom }), off: s.silver < C.WINDOW.bingRansom, run: () => { s.silver -= C.WINDOW.bingRansom; rescue([h.pid], 'window'); return tx(A.bingDone, { name: full(p) }); } }); });
     if (bid === YH) x.held.filter((h) => h.buyer === 'qinglou').forEach((h) => { const p = P(h.pid), c = redeemCost(h); if (p && N.canTarget('renlu_redeem', p).ok) out.push({ k: 'rl_redeem:' + h.pid, label: tx(A.redeem, { name: full(p) }), note: tx(A.redeemNote, { n: c }), off: s.silver < c, run: () => { s.silver -= c; rescue([h.pid], 'redeem'); return tx(A.redeemed, { n: c, name: full(p) }); } }); });
     if (bid === HG && x.held.some((h) => h.buyer === 'huangu')) out.push({ k: 'rl_storm', label: A.storm, note: A.stormNote, off: false, run: () => { s.event = null; K.startCombat(C.WINDOW.huanguFoes.slice(), { type: 'event', ext: 'renlu', act: 'storm', node: s.loc, then: s.loc }); return ''; } });
     return out;
