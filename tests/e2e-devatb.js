@@ -100,16 +100,19 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   // ================= 招式輕重、冷卻、狀態 =================
   const a12 = await ev(page, `const W = {}; Object.keys(A.ACT).forEach((k) => (W[k] = A.ACT[k].w));
     const ids = D.TECHS.map((t) => t.id).concat(Object.keys(D.SKILLS).filter((k) => D.SKILLS[k].active), ['attack', 'wait', 'item', 'defend', 'retreat']);
-    return { W, miss: ids.filter((k) => !A.ACT[k]), magic: Object.keys(A.ACT).filter((k) => { const a = AT.act(k); return a.cast || Object.keys(a.use).length; }), dflt: AT.act('no_such') };`);
+    return { W, miss: ids.filter((k) => !A.ACT[k]), magic: Object.keys(A.ACT).filter((k) => { const a = AT.act(k); return !(D.SPELLS && D.SPELLS[k]) && (a.cast || Object.keys(a.use).length); }), dflt: AT.act('no_such') };`);
   const want = { attack: 100, wait: 60, item: 70, defend: 80, retreat: 120, t_grapple: 80, t_bash: 90, t_evade: 70, yaying: 70, t_thrust: 100, t_slash: 100, t_sweep: 100, t_aim: 100, t_quake: 115, t_inner: 115, pozhen: 120, t_volley: 120, t_execute: 125, t_cleave: 130, beng: 140 };
   check('AC-ATB-12 §9.1 W 表每列都在 D.ATB.ACT（12 招＋3 個啟用技能＋普攻、待機、道具、防禦、撤退失敗，沒有缺列）', a12.miss.length === 0 && Object.keys(want).every((k) => a12.W[k] === want[k]), a12);
-  check('魔法欄位：行動資料可放 use（耗用）與 cast（吟唱），現有行動都沒填；沒列的行動＝w 100、不耗、不吟唱', a12.magic.length === 0 && JSON.stringify(a12.dflt) === '{"w":100,"use":{},"cast":0}', a12.dflt);
+  // DEV-MAGIC-a：術（D.SPELLS）併進 ACT 後會填 use、cast，其餘行動照舊不填
+  check('魔法欄位：行動資料可放 use（耗用）與 cast（吟唱），術以外的現有行動都沒填；沒列的行動＝w 100、不耗、不吟唱', a12.magic.length === 0 && JSON.stringify(a12.dflt) === '{"w":100,"use":{},"cast":0}', a12.dflt);
   const lt = await ev(page, `const r = {}; const one = (k, arg) => { const c = fight(['golem']); big(c); c.enemies[0].b = -9999; keep(); S.fat = 0; const T0 = c.atb.T; G.combatAction(k, arg); return r2(c.atb.T - T0); };
     r.wait = one('wait'); r.defend = one('defend'); S.prof.dao.lv = 30; r.slash = one('tech', 't_slash'); r.execute = one('tech', 't_execute'); S.prof.dao.lv = 0;
     K.addItem({ k: 'pot_hp', n: 1 }); r.item = one('potion');
-    A.ACT.attack.cast = 30; const c = fight(['golem']); const T0 = c.atb.T; G.combatAction('attack'); r.castRefused = c.atb.T === T0 && c.round === 1; delete A.ACT.attack.cast; return r;`);
+    const c = fight(['golem']); const snap = JSON.stringify(S); big(c); keep(); S.spells = ['zhuhuo']; S.qi = 30; const n0 = S.log.length; G.combatAction('do', 'zhuhuo');
+    r.castOk = S.qi === 22 && S.log.slice(n0).some((x) => /唸起〈祝火〉/.test(x.text)) && S.combat.round === 2; Object.keys(S).forEach((k) => delete S[k]); Object.assign(S, JSON.parse(snap)); return r;`);
   check('§9 輕重：待機 6 刻、防禦 8、道具 7、平招橫斬 10、重招奪命 12.5 才再輪到你（你 v=10）', lt.wait === 6 && lt.defend === 8 && lt.item === 7 && lt.slash === 10 && lt.execute === 12.5, lt);
-  check('魔法欄位：填了吟唱的行動，這一包先拒用（不推進、不耗手）', lt.castRefused, lt);
+  // DEV-MAGIC-a 換掉 game.js 的拒用 shortcut：填了吟唱的術照 SPEC-MAGIC 5.4 付氣、吟唱後生效（細節驗在 tests/e2e-devmagic.js）；這裡做完還原狀態，不動後面的固定種子
+  check('魔法欄位：填了耗用與吟唱的術（祝火）不再被拒用：付氣 8、吟唱後生效、耗一手', lt.castOk, lt);
   const a6 = await ev(page, `S.prof.dao.lv = 30; const c = fight(['bug', 'bug']); big(c); keep(); S.fat = 0; const seq = [];
     G.combatAction('tech', 't_slash'); for (let i = 0; i < 4; i++) { const a = G.combatActions().find((x) => x.id === 't_slash'); seq.push(a.disabled ? 'x' : 'o'); keep(); S.fat = 0; G.combatAction('attack'); }
     S.prof.dao.lv = 0; return { seq: seq.join(''), cd: D.TECHS.find((t) => t.id === 't_slash').cd };`);

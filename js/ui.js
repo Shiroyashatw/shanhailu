@@ -17,6 +17,7 @@
   const GVX = window.SHL_GRAVE || null; // DEV-GRAVE 盜墓（js/grave.js）：墳場、渡口、古塚的按鈕
   const CHX = window.SHL_CHILD || null; // DEV-CHILD 鎮上的孩童（js/child.js）：街上可點的孩子、孩子的對話框、外掛按鈕過 canTarget
   const DUNX = window.SHL_DUNUI || null; // DEV-DUN-a 新制地城的畫面（js/ui_dun.js）
+  const MGX = window.SHL_MAGIC || null; // DEV-MAGIC-a 氣與祝（js/magic.js）：右欄氣條、熟練度「術」頁、術的行動、學術的按鈕；沒學過術時一律不出現
   const STX = window.SHL_SITES || null; // DEV-NODE 地點模板（js/sites.js）：野外畫面的建築列與「看」的按鈕
   // DEV-NODE：沒有手畫 wild_<id> 的新地點用組出來的 site_<id>
   const wildBg = (id) => (SC.has('wild_' + id) ? 'wild_' + id : SC.has('site_' + id) ? 'site_' + id : null);
@@ -296,6 +297,7 @@
 
   // ======================= 右欄 =======================
   function cut(t, n) { return t.length > n ? t.slice(0, n) + '…' : t; }
+  const profGroups = () => (MGX && MGX.on() ? D.PROF_GROUPS.concat(D.MAGIC.GROUP) : D.PROF_GROUPS); // DEV-MAGIC-a：第五頁「術」學會才出現
   function renderRight(S) {
     const mh = G.maxHp();
     // DEV-ROUTE（SPEC-ROUTE 第 4 節）：「身分」欄顯示正式身分與階名；沒有正式身分時照舊顯示出身（平民）
@@ -317,7 +319,8 @@
     const vit = (ic, gl, v, max, y, crit, tid, cls, marks, tip) => '<div class="vit ' + cls + (crit ? ' crit' : '') + '" style="top:' + y + 'px" data-testid="' + tid + '"' + (tip ? ' title="' + tip + '"' : '') + '>' + ico(ic, gl, 16) + '<div class="bar"><i style="width:' + Math.max(0, Math.min(100, (v / max) * 100)).toFixed(1) + '%"></i>' + (marks || '') + '</div><span class="num">' + Math.max(0, Math.round(v)) + '/' + max + '</span></div>';
     // 寒意條（Q2 甲）：只在寒意 > 0 或秋冬顯示；顯示時四條改 17px 間距，狀態列下移 5px，仍在分隔線之上
     const cold = S.cold || 0, showCold = cold > 0 || G.seasonOf(S.t) >= 2, gap = showCold ? 17 : 20;
-    h += vit('ui_hp', '命', S.hp, mh, 78, S.hp / mh <= 0.3, 'hp', 'v-hp');
+    const qb = MGX && MGX.qiOn() ? MGX.qiBar() : null; // DEV-MAGIC-a 4.4：沒有氣條的人畫面不變
+    h += qb ? vit('ui_hp', '命', S.hp, mh, 78, S.hp / mh <= 0.3, 'hp', 'v-hp qi', '<s data-testid="qi-bar" style="width:' + qb.pct.toFixed(1) + '%"></s>', tx(D.MAGIC_STR.qiTip, { hp: Math.max(0, Math.round(S.hp)), mh, qi: qb.n, qm: qb.m })).replace(/<span class="num">[^<]*/, '<span class="num" data-testid="qi">' + Math.max(0, Math.round(S.hp)) + '｜' + qb.n) : vit('ui_hp', '命', S.hp, mh, 78, S.hp / mh <= 0.3, 'hp', 'v-hp');
     h += vit('ui_food', '食', S.food, 100, 78 + gap, S.food <= 20, 'food', 'v-food', '<b style="left:20%"></b>');
     h += vit('ui_fat', '疲', S.fat, 100, 78 + gap * 2, S.fat >= 80, 'fat', 'v-fat', '<b style="left:80%"></b>');
     if (showCold) h += vit('ui_cold', '寒', cold, 100, 78 + gap * 3, cold >= 60, 'cold', 'v-cold', '<b style="left:30%"></b><b style="left:60%"></b><b style="left:90%"></b>', TS.coldHint + '（' + G.stageOf('cold', cold).name + '）');
@@ -351,13 +354,14 @@
     const gl = RTX ? RTX.guildLine() : '';
     const pitch = gl && D.PROFS.filter((p) => p.grp === tab).length > 8 ? 17 : 19;
     h += gl;
-    h += '<div class="ptabs">' + D.PROF_GROUPS.map((g) => '<button class="' + (tab === g.id ? 'on' : '') + '" data-a="profTab" data-v="' + g.id + '" data-testid="ptab-' + g.id + '">' + g.name + '</button>').join('') + '</div>';
+    h += '<div class="ptabs">' + profGroups().map((g) => '<button class="' + (tab === g.id ? 'on' : '') + '" data-a="profTab" data-v="' + g.id + '" data-testid="ptab-' + g.id + '">' + g.name + '</button>').join('') + '</div>';
     D.PROFS.filter((p) => p.grp === tab).forEach((p, i) => {
       const lv = G.profLv(p.id);
       const next = Object.keys(p.perks).map(Number).sort((a, b) => a - b).find((t) => lv < t);
       const tipTxt = p.name + ' ' + lv + '（' + D.ATTRS.find((a) => a.id === p.attr).name + '）：' + p.how + (next ? '。' + next + '：' + p.perks[next] : '');
       h += '<div class="prof' + (p.locked ? ' lock' : '') + '" style="top:' + (236 + i * pitch) + 'px" data-testid="prof-' + p.id + '" title="' + tipTxt + '"><span class="nm">' + p.name + '</span><span class="lv">' + (p.locked ? '—' : lv) + '</span><div class="pb"><i style="width:' + (p.locked ? 0 : G.profProgress(p.id) * 100).toFixed(0) + '%"></i></div><span class="nx">' + (p.locked ? '預留' : next ? '→' + next : '') + '</span></div>';
     });
+    if (MGX && tab === D.MAGIC.GROUP.id) h += MGX.tabHtml(236 + D.PROFS.filter((p) => p.grp === tab).length * pitch + 4); // DEV-MAGIC-a：術面板（會的術、戰外施術、打坐）
     // 委託（兩行大字）
     const day = G.dayOf(S.t);
     const aq = G.activeQuests().slice().sort((a, b) => (b.status === 'done') - (a.status === 'done'));
@@ -678,6 +682,7 @@
     h += '<button class="btn" data-a="talk" data-v="' + npc + '" data-testid="btn-talk">閒談</button>';
     if (NP.act === 'rumor') h += '<button class="btn gold" data-a="cheapRumor" data-testid="btn-cheap-rumor">給一文錢</button>';
     if (RTX) h += kidF(RTX.npcBtns(npc)); // DEV-ROUTE：入口職位（老礦工＝窯幫）
+    if (MGX) h += kidF(MGX.teachBtns(npc)); // DEV-MAGIC-a：老礦工教祝火
     if (NPX && NPX.relBtn) h += kidF(NPX.relBtn(S, null, npc)); // DEV-NPC-B1：個人關係換到的好處（引薦…）
     if (q && q.status === 'hidden') h += '<button class="btn gold" data-a="bounty" data-v="' + q.id + '" data-testid="bounty-' + q.id + '">接下：' + q.title + '</button>';
     else if (q && q.status !== 'claimed') h += '<button class="btn ' + (G.questReady(q) ? 'dark' : 'dis') + '" ' + (G.questReady(q) ? '' : 'disabled') + ' data-a="bounty" data-v="' + q.id + '" data-testid="bounty-' + q.id + '">交付：' + q.title + '（' + G.questReward(q) + ' 兩）</button>';
@@ -691,7 +696,7 @@
     const shut = !G.isOpen(S.townTab, S.t);
     h += '<div class="btitle"><b data-testid="bld-name">' + B.name + '</b><span data-testid="bld-who">' + (NPX && NPX.labelText(B.npc) || NP.name + (NP.title ? '・' + NP.title : '')) + '</span>' + (F ? '<span class="bfac">' + ico(F.ic, F.g, 16) + F.name + ' ' + Math.floor(G.repOf(B.faction)) + '</span>' : '') + (shut ? '<span class="bshut" data-testid="shop-shut">' + G.closedTag(S.townTab) + '</span>' : '') + (LAWX ? LAWX.bldBtn(S, B) : '') + (RTX ? RTX.bldBtn(S, B) : '') + (DYNX ? DYNX.bldBtn(S, B) : '') + '</div>';
     h += '<div class="bsay" data-testid="say">' + esc((S.say && S.say.text) || '……') + '</div>';
-    h += '<div class="bbtns"><button class="btn" data-a="talk" data-v="' + B.npc + '" data-testid="btn-talk">閒談</button><button class="btn dark" data-a="tab" data-v="" data-testid="btn-street">' + (D.PLACES[S.loc] ? '回到街上' : '出來') + '</button>' + (SKX ? SKX.bldBtn(S, B) : '') + (BKX ? BKX.bldBtn(S, B) : '') + (NPX && NPX.relBtn ? NPX.relBtn(S, B) : '') + '</div></div>'; // DEV-NPC-B1：借宿、引薦、傳方子、還帳；DEV-BLACK：偷東西、黑水帳、偵察…；DEV-SICK：藥鋪、藥攤、傷兵帳的「看診」
+    h += '<div class="bbtns"><button class="btn" data-a="talk" data-v="' + B.npc + '" data-testid="btn-talk">閒談</button><button class="btn dark" data-a="tab" data-v="" data-testid="btn-street">' + (D.PLACES[S.loc] ? '回到街上' : '出來') + '</button>' + (SKX ? SKX.bldBtn(S, B) : '') + (BKX ? BKX.bldBtn(S, B) : '') + (NPX && NPX.relBtn ? NPX.relBtn(S, B) : '') + (MGX ? MGX.teachBtns(S.townTab) : '') + '</div></div>'; // DEV-MAGIC-a：懸壺社教止血祝；DEV-NPC-B1：借宿、引薦、傳方子、還帳；DEV-BLACK：偷東西、黑水帳、偵察…；DEV-SICK：藥鋪、藥攤、傷兵帳的「看診」
     h += '<div class="tpanel' + (shut ? ' shut' : '') + '">';
     const c = G.innCost();
     const svc = (k, g, name, sub, tid, dis) => '<div class="ibox' + (dis ? ' dis' : '') + '" data-a="svc" data-v="' + k + '" data-testid="' + (tid || 'svc-' + k.split(':')[0]) + '"><span class="ic">' + g + '</span><span><b>' + name + '</b>' + sub + '</span></div>';
@@ -986,6 +991,7 @@
     if (STX) h += STX.wildHtml(S); // DEV-NODE：新地點的建築與「看」的動作
     if (BKX) h += BKX.wildHtml(S); // DEV-BLACK：埋伏、回到街上
     if (GVX) h += GVX.wildHtml(S); // DEV-GRAVE：墳場、渡口
+    if (MGX) h += MGX.wildHtml(); // DEV-MAGIC-a：義莊窯邊廬教掌燈祝、引歸咒
     G.wildPoints(S.loc).forEach((p) => {
       const n = ns.pts[p.id] || 0; const done = n <= 0;
       h += '<div class="gpt' + (done ? ' done' : '') + '" data-a="gpt" data-v="' + p.id + '" data-testid="gpt-' + p.id + '" style="left:' + (p.x - 22) + 'px;top:' + (p.y - 22) + 'px">' + ico(PT_IC[p.kind], '', 32) + '</div>';
@@ -1147,7 +1153,7 @@
     if (c.bleed > 0) pst.push(['st_bleed', '血', '流血 ' + c.bleed]); if (c.poison > 0) pst.push(['st_poison', '毒', '中毒 ' + c.poison]);
     if (S.corrupt > 0) pst.push(['st_corrupt', '蝕', '侵蝕 ' + S.corrupt]); if (c.oil) pst.push(['poison_oil', '油', '兵刃淬毒']);
     if (c.next > 1) pst.push(['st_evade', '遊', '下一擊 +30%']);
-    h += '<div class="plate" data-ono="you" data-max="' + mh + '" data-testid="plate"><div class="pface">' + (IC.has(face) ? ico(face, '', 48) : '<span class="gl">你</span>') + '</div><div class="pbars"><div class="php"><i style="width:' + (Math.max(0, S.hp / mh) * 100).toFixed(1) + '%"></i></div><span class="phpn">' + Math.max(0, S.hp) + '/' + mh + '</span><div class="pfat"><i style="width:' + S.fat + '%"></i></div><span class="pfatn">疲 ' + S.fat + '</span><div class="patb" title="行動條" data-testid="patb"><i style="width:' + Math.min(100, Math.max(0, c.atb.you.b)).toFixed(1) + '%"></i></div></div><div class="pst">' + pst.map((x) => '<span class="stc" title="' + x[2] + '">' + ico(x[0], x[1], 16) + '</span>').join('') + '</div></div>';
+    h += '<div class="plate" data-ono="you" data-max="' + mh + '" data-testid="plate"><div class="pface">' + (IC.has(face) ? ico(face, '', 48) : '<span class="gl">你</span>') + '</div><div class="pbars"><div class="php"><i style="width:' + (Math.max(0, S.hp / mh) * 100).toFixed(1) + '%"></i></div><span class="phpn">' + Math.max(0, S.hp) + '/' + mh + '</span>' + (MGX && MGX.qiOn() ? '<div class="pqi" data-testid="pqi" title="氣 ' + MGX.qiBar().n + '/' + MGX.qiBar().m + '"><i style="width:' + MGX.qiBar().pct.toFixed(1) + '%"></i></div>' : '') + '<div class="pfat"><i style="width:' + S.fat + '%"></i></div><span class="pfatn">疲 ' + S.fat + '</span><div class="patb" title="行動條" data-testid="patb"><i style="width:' + Math.min(100, Math.max(0, c.atb.you.b)).toFixed(1) + '%"></i></div></div><div class="pst">' + pst.map((x) => '<span class="stc" title="' + x[2] + '">' + ico(x[0], x[1], 16) + '</span>').join('') + '</div></div>';
     h += '</div>';
     // 說明列／棄物撤退確認條
     if (c.retreatOpen) {
@@ -1165,7 +1171,7 @@
     h += '<div class="abar" data-testid="abar">';
     A.forEach((a, i) => {
       const key = i < 9 ? String(i + 1) : '';
-      h += '<button class="act k-' + a.kind + (a.locked ? ' locked' : '') + '" data-a="cdo" data-v="' + a.id + '" data-desc="' + esc(a.name + '：' + a.desc) + '" data-testid="act-' + a.id.replace(':', '-') + '" ' + (a.disabled ? 'disabled' : '') + '><span class="k">' + key + '</span>' + ico(a.ic, a.g, 30) + '<span class="an">' + (a.locked ? a.lockText : a.name) + '</span>' + (a.cd > 0 ? '<span class="cd">' + a.cd + '</span>' : '') + (a.n ? '<span class="c">×' + a.n + '</span>' : a.cost ? '<span class="c ft">+' + a.cost + '</span>' : '') + '</button>';
+      h += '<button class="act k-' + a.kind + (a.locked ? ' locked' : '') + '" data-a="cdo" data-v="' + a.id + '" data-desc="' + esc(a.name + '：' + a.desc) + '" data-testid="act-' + a.id.replace(':', '-') + '" ' + (a.disabled ? 'disabled' : '') + '><span class="k">' + key + '</span>' + ico(a.ic, a.g, 30) + '<span class="an">' + (a.locked ? a.lockText : a.name) + '</span>' + (a.cd > 0 ? '<span class="cd">' + a.cd + '</span>' : '') + (a.n ? '<span class="c">×' + a.n + '</span>' : a.qi ? '<span class="c qi">' + a.qi + '</span>' : a.cost ? '<span class="c ft">+' + a.cost + '</span>' : '') + '</button>';
     });
     h += '<button class="act retreat" data-a="retreatOpen" data-desc="棄物撤退：勾選要丟下的東西，丟得越重越容易脫身。目前撤退率 ' + Math.round(G.retreatChance(0) * 100) + '%。" data-testid="act-retreat"' + (c.ctx.noRetreat ? ' disabled' : '') + '><span class="k">R</span>' + ico('a_retreat', '撤', 30) + '<span class="an">撤退</span></button>';
     h += '</div>';
@@ -1296,8 +1302,8 @@
       h += '<h3>招式與技能</h3><div class="ctechs">';
       S.skills.forEach((k) => { const K = D.SKILLS[k]; h += '<div class="ctech got">' + ico(K.ic, K.g, 24) + '<div><b>' + K.name + '</b><em>' + (K.active ? '主動' : '被動') + '・' + K.src + '</em><span>' + K.desc + '</span></div></div>'; });
       D.TECHS.forEach((T) => { const P = D.PROFS.find((p) => p.id === T.prof); const got = G.profLv(T.prof) >= T.lv; h += '<div class="ctech' + (got ? ' got' : '') + '">' + ico(T.id, T.g, 24) + '<div><b>' + T.name + '</b><em>' + P.name + ' ' + T.lv + (got ? '・已領悟' : '・目前 ' + G.profLv(T.prof)) + '</em><span>' + T.desc + '</span></div></div>'; });
-      h += '</div><h3>熟練度</h3><div class="cprofs">';
-      D.PROF_GROUPS.forEach((g) => {
+      h += '</div>' + (MGX ? MGX.charHtml() : '') + '<h3>熟練度</h3><div class="cprofs">'; // DEV-MAGIC-a：會的術
+      profGroups().forEach((g) => {
         h += '<div class="cgrp"><h4>' + g.name + '</h4>';
         D.PROFS.filter((p) => p.grp === g.id).forEach((p) => {
           const lv = G.profLv(p.id);
@@ -1579,6 +1585,7 @@
       case 'ped': return PDX && PDX.uiAct(v); // DEV-SICK 流浪商人
       case 'black': return BKX && BKX.uiAct(v); // DEV-BLACK
       case 'grave': return GVX && GVX.uiAct(v); // DEV-GRAVE
+      case 'magic': return MGX && MGX.uiAct(v); // DEV-MAGIC-a
       case 'dun': return DUNX && DUNX.uiAct(v); // DEV-DUN-a
       case 'rel': return NPX && NPX.relAct && NPX.relAct(v); // DEV-NPC-B1
       case 'kid': return CHX && CHX.act(v); // DEV-CHILD

@@ -20,6 +20,8 @@ window.SHL = (function () {
   let DYN = null;
   // DEV-SICK（SPEC-SICK）：生病與生吃的規則在 js/sick.js，載入時呼叫 _attachSick 掛進來；沒載入或沒生病時一切照舊
   let SICK = null;
+  // DEV-MAGIC-a（SPEC-MAGIC）：氣與術在 js/magic.js（在本檔之後載入）；沒學過術時那邊一律不動
+  const MG = () => window.SHL_MAGIC || null;
   // DEV-MIL：外掛玩法的事件、戰鬥結束與每次 commit 前的掛點（ev.ext／ctx.ext 指名處理器；沒登記時一切照舊）
   const EXT = {};
   // DEV-MIL：制式裝備、軍需這類綁定物品不能丟、不能賣（eq.bound 或物品表 bound）
@@ -770,7 +772,7 @@ window.SHL = (function () {
       // 8. 跨階與結算事件
       ['food', 'fat', 'cold'].forEach((k) => { const a = stageOf(k, pre[k]), b = stageOf(k, st[k]); if (a !== b) TM.emit('survival.stage', { stat: k, from: a.id, to: b.id }); });
       TM.emit('survival.settle', { drain: { food: dr.food, fat: dr.fat, cold: dr.cold }, hpDelta: st.hp - hp0 });
-      TM.emit('time.slice', { t0, t1, phase, season, weather: wx, exposure });
+      TM.emit('time.slice', { t0, t1, phase, season, weather: wx, exposure, rest: opts.rest, frac: dm / mins }); // DEV-MAGIC-a：rest＝睡床／露宿／打坐（回氣按切片攤）
       // 9. 邊界事件（固定順序）
       boundaryEvents(t0, t1);
     }
@@ -969,6 +971,7 @@ window.SHL = (function () {
       return equipTo(i, slotFor(it.eq));
     }
     const I = D.ITEMS[it.k];
+    if (I.type === 'scroll' && I.spell) return MG() ? MG().readPage(i) : false; // DEV-MAGIC-a：術的殘頁
     if (I.type === 'scroll') {
       if (S.skills.includes(I.skill)) { log('已習得「' + D.SKILLS[I.skill].name + '」。'); return false; }
       S.skills.push(I.skill); S.pack[i] = null;
@@ -1572,7 +1575,7 @@ window.SHL = (function () {
   function sleepToMorning(opts) {
     const now = S.t; const hours = (wakeTime(now) - now) / 60; // 起床公式不變（wakeTime）
     // 6.2 裁定：跨季睡眠以起床時刻判定冬季 ×1.25，整段同一倍率（foodSeasonAt）；exposure 為 indoor（客棧、傷兵帳）
-    passTime(hours, Object.assign({ food: sleepFoodCost(hours), fat: 0, noRegen: true, foodSeasonAt: now + hours * 60, exposure: 'indoor' }, opts || {}));
+    passTime(hours, Object.assign({ food: sleepFoodCost(hours), fat: 0, noRegen: true, foodSeasonAt: now + hours * 60, exposure: 'indoor', rest: 'bed' }, opts || {}));
   }
   function innCost() {
     const m = townHurt(S.loc) ? 2 : 1;
@@ -2672,20 +2675,21 @@ window.SHL = (function () {
   function fireInfo() { const m = fireLeftMin(); return { lit: !!S.fire, mins: m, hours: Math.floor(m / 30) / 2, perWood: burnHours(), cap: D.CAMP.CAP_H, full: S.fire && m >= D.CAMP.CAP_H * 60 }; }
   // 生火條件（4.1）：柴 ×2＋火折子 ×1；沒有火折子時野營 ≥10 可鑽木取火（不耗火折子、多 0.5 小時）
   // DEV-WX：濕柴也能生火（乾柴不夠時才用，多花 0.5 小時）；大風以上多花 0.5 小時；大雨、狂風沒遮蔽、颶風來襲沒天然遮蔽生不起火（block）
-  function lightInfo() {
-    const L = D.CAMP.LIGHT, dry = countItem('wood'), wet = countItem('wood_wet'), wood = dry + wet, tinder = countItem('tinder'), useTinder = tinder >= L.tinder, drill = !useTinder && profLv('ying') >= L.drillLv;
+  function lightInfo(o) {
+    const sp = !!(o && o.spell); // DEV-MAGIC-a：祝火生火，不用火折子、不鑽木
+    const L = D.CAMP.LIGHT, dry = countItem('wood'), wet = countItem('wood_wet'), wood = dry + wet, tinder = countItem('tinder'), useTinder = !sp && tinder >= L.tinder, drill = !sp && !useTinder && profLv('ying') >= L.drillLv;
     const lack = [];
     if (wood < L.wood) lack.push('柴 ' + wood + '/' + L.wood);
-    if (!useTinder && !drill) lack.push('火折子');
+    if (!sp && !useTinder && !drill) lack.push('火折子');
     const useDry = Math.min(dry, L.wood), useWet = Math.min(wet, L.wood - useDry), block = fireBlock();
     const hours = L.h + (drill ? L.drillH : 0) + D.WX.WIND.LIGHT_H[windAt().level] + (useWet ? D.WX.WET_WOOD.LIGHT_H : 0);
     return { ok: !lack.length && !block, lack, block, blockText: block ? fireBlockText(block) : '', useTinder, drill, hours, useDry, useWet, pitch: !block && tarpNeeded(S.t) };
   }
-  function lightFire() {
+  function lightFire(o) {
     if (S.scene !== 'wild' || S.dead) return;
     timeFields(S);
     if (S.fire) { log('營火已經燒著了。'); return emit(); }
-    const li = lightInfo(), L = D.CAMP.LIGHT;
+    const li = lightInfo(o && o.spell ? o : null), L = D.CAMP.LIGHT;
     if (li.block) { log(li.blockText, 'bad'); return emit(); } // DEV-WX：天候生不起火（說明原因）
     if (!li.ok) { log('生不了火：缺' + li.lack.join('、') + '。', 'bad'); return emit(); }
     if (li.pitch && !pitchTarp()) return commit(); // DEV-WX：先搭油布棚（0.5 小時）
@@ -2755,7 +2759,7 @@ window.SHL = (function () {
     // 夜警風險照 SPEC-TIME 7.1（有火沒火一樣）；DEV-WX 的遮蔽與颶風倍率經 Time.mod('riskMul') 進來
     const risk = campRisk(S.t);
     if (SICK) SICK.beginSleep('camp'); // DEV-SICK：露宿（輕症自己好的機率較低；沼地過夜有瘴病）
-    passTime(si.hours, si.opts);
+    passTime(si.hours, Object.assign({ rest: si.lit ? 'camp' : 'cold' }, si.opts));
     if (SICK) SICK.endSleep();
     S.medfx = (S.medfx || []).filter((x) => x.k !== 'f_fresh'); // 鮮用掉了
     if (S.dead) return commit();
@@ -3239,6 +3243,7 @@ window.SHL = (function () {
       if (d) { e.hp -= d; fx({ t: 'e_dot', i: e.idx, d, hp: Math.max(0, e.hp) }); if (e.hp <= 0) killEnemy(e); }
     });
     if (S.skills.includes('xi') && S.hp > 0) S.hp = Math.min(maxHp(), S.hp + 2);
+    if (c.shield && --c.shield.beats <= 0) c.shield = null; // DEV-MAGIC-a：護盾按拍消失
     if (S.hp > 0) medTickCombat(); // DEV-CRAFT 綿長：按拍
     return atbSettle();
   }
@@ -3268,7 +3273,8 @@ window.SHL = (function () {
   function combatOrder(peekId) {
     const c = S.combat; if (!c || !c.atb) return [];
     const seen = {};
-    return AT.predict(atbUnits(), handW(AT.act(peekId || 'attack').w)).map((o) => {
+    const pa = AT.act(peekId || 'attack'); // DEV-MAGIC-a：預演照算吟唱＋後搖
+    return AT.predict(atbUnits(), handW(pa.w + pa.cast)).map((o) => {
       const e = o.who === 'you' ? null : c.enemies[o.who], first = e && !seen[o.who]; if (e) seen[o.who] = 1;
       return { who: o.who, no: o.no, spd: o.v, t: o.t, intent: first && e.intent ? Object.assign({}, e.intent) : null };
     });
@@ -3336,6 +3342,7 @@ window.SHL = (function () {
       const K = D.SKILLS[k]; if (!K.active) return; const cd = c.cds[k] || 0;
       A.push({ id: k, kind: 'skill', name: K.name, ic: K.ic, g: K.g, cd, cost: K.cost, disabled: cd > 0, desc: K.desc + '（疲累 +' + K.cost + '、冷卻 ' + K.cd + '）' });
     });
+    if (MG()) MG().combatActs().forEach((a) => A.push(a)); // DEV-MAGIC-a：會的術排在技能之後、防禦之前（沒學過＝沒有）
     A.push({ id: 'defend', kind: 'defend', name: '防禦', ic: hasShield() ? eqBase(S.equip.off).ic : 'a_defend', g: '防', desc: hasShield() ? '舉盾：受傷大減（到你下次出手前），不會流血、中毒。' : '架開：受傷減半以上（到你下次出手前），不會流血、中毒。' });
     // DEV-CRAFT：同一種東西的不同品級、詞綴、到期日分開列（行動 id＝item:<skey>）
     const seen = {};
@@ -3447,7 +3454,9 @@ window.SHL = (function () {
     if (it.k === 'heavy' && ac === 'heavy' && perk('zhong', 25)) d *= 0.85;
     if (!S.equip.main && perk('quan', 25)) d *= 0.85;
     d = Math.max(1, Math.round(d));
+    if (c.shield && MG()) { d = MG().absorb(d, e); if (!d) return; } // DEV-MAGIC-a：護盾先扣（擋掉的不判打斷）
     S.hp -= d;
+    if (c.chant && MG()) MG().hurt(d, it.k === 'heavy'); // DEV-MAGIC-a：吟唱中真的被扣到生命，判打斷
     if (ac === 'light') gainProf('qing', 2, lv); else if (ac === 'heavy') gainProf('zhong', 2, lv);
     const verb = { heavy: '重擊', bleed: '撕咬', poison: '毒咬', drain: '吸血', corrupt: '紅霧撲面' }[it.k] || '攻擊';
     log(e.name + verb + '，你受到 ' + d + ' 傷害', it.k === 'heavy' ? 'bad' : '');
@@ -3478,6 +3487,7 @@ window.SHL = (function () {
     let T = null;
     if (kind === 'tech') { T = techList().find((x) => x.id === arg); if (!T || profLv(T.prof) < T.lv || (c.cds[T.id] || 0) > 0) return; }
     if (kind === 'skill') { arg = arg || 'beng'; const K = D.SKILLS[arg]; if (!K || !K.active || !S.skills.includes(arg) || (c.cds[arg] || 0) > 0) return; }
+    if (kind === 'spell' && !(MG() && MG().ready(arg))) return; // DEV-MAGIC-a：熟練門檻、冷卻、氣
     if (kind === 'item') {
       const it = S.pack[arg]; if (!it || it.k === 'eq' || D.ITEMS[it.k].type !== 'use') return;
       if (combatDisabled(it)) { useItem(arg, true); return emit(); }
@@ -3504,19 +3514,19 @@ window.SHL = (function () {
       c.defend = false; c.evade = 0; c.shadow = false;
       return atbHand(AT.act('retreat').w); // DEV-ATB：失敗＝你的條退到 −20，敵人條不動（§6.2）
     }
-    const AA = AT.act(kind === 'tech' ? T.id : kind === 'skill' ? arg : kind);
-    if (AA.cast || Object.keys(AA.use).length) return; // shortcut: 耗用、吟唱只留了欄位，填了就先拒用；SPEC-MAGIC 上線時接
+    const AA = AT.act(kind === 'tech' ? T.id : kind === 'skill' || kind === 'spell' ? arg : kind);
     c.defend = kind === 'defend';
     c.evade = T && T.evade ? 0.6 : 0;
     c.shadow = kind === 'skill' && arg === 'yaying';
     if (c.shadow) c.retreatBonus += 0.3;
     const tgt = c.enemies[c.target].hp > 0 ? c.enemies[c.target] : alive[0];
+    if (kind === 'spell') return MG().cast(arg, tgt); // DEV-MAGIC-a：付 use、吟唱 cast（SPEC-MAGIC 5.4），結算後自己呼叫 atbHand
     if (kind === 'attack') { strike(tgt, { mult: 1, label: '普攻' }); c.next = 1; }
     else if (kind === 'tech') useTech(T, tgt);
     else if (kind === 'skill') useSkill(arg, tgt);
     else if (kind === 'item') useItem(arg, true);
     else if (kind === 'defend') { log(hasShield() ? '你舉起盾。' : '你架起兵器防禦。'); fx({ t: 'p_text', text: '防禦' }); }
-    else if (kind === 'wait') { S.fat = clamp(S.fat - 4, 0, 100); log('你調勻呼吸，疲累 −4'); fx({ t: 'p_text', text: '調息' }); }
+    else if (kind === 'wait') { S.fat = clamp(S.fat - 4, 0, 100); const q = MG() ? MG().waitQi() : ''; log('你調勻呼吸，疲累 −4' + q); fx({ t: 'p_text', text: '調息' }); } // DEV-MAGIC-a：有氣條時氣 +2
     else return;
     atbHand(AA.w);
   }
@@ -3746,6 +3756,7 @@ window.SHL = (function () {
       canAdd, nodeState, gatherFat, perk, stackOf, // DEV-ROUTE 用；stackOf：DEV-BLACK
       ext: (id, h) => { EXT[id] = h; }, boundIt, // DEV-MIL 用
       sleepToMorning, // DEV-NPC-B1：借宿
+      cb: { hand: atbHand, settle: atbSettle, advance: () => AT.advance(S.combat.atb, ATB_H), kill: killEnemy, fx, hitChance }, // DEV-MAGIC-a：術的戰鬥結算
       // DEV-DYN 用
       arrive, wri, pickW, gameEvent, itemName, lootEq, questProgress, riskR, walkMult, tideOn, inTide, townHurt, seasonOf, weatherAt, routeRisk, priceTable, avgPrice, localBeast, removeMat, newDay, worldTick, loadBand, buysHere, priceBonus }, // priceBonus：DEV-SICK 流浪商人
     _debug: { season: (on) => SEASON && SEASON.set(on), passTime, sleepFoodCost, addItem, die, startCombat, newEq, gainProf, addRumor, worldTick, lootEq, addRep, addCodex, addCorrupt,

@@ -73,6 +73,8 @@
 - `js/season_data.js`、`js/season.js`：季節表與讀表的純函式（SPEC-SEASON；DEV-SEASON-1）。`D.SEASON` 一張表驅動藥叢／礦／獸跡上限（含山豬、沼蛭冬季 −1、採集點自己的 `s`）、六類貨的季節市價（買賣同乘、第 26–30 日兩季平均、跟事件相乘夾 0.75–1.5、寒流過後柴與驅寒湯再 ×1.25）、伏擊倍率、獸潮間隔倍率、動態地點的季節倍率與糧耗；分區可覆寫任何一格，開新分區只填表。`_debug.season(false)` 讓表回到只有既有三條規則
 - `js/dark_data.js`、`js/dark.js`：暗路的共用引擎（SPEC-DARK；DEV-DARK-a）。黑買主登記表 `D.DARK.BUY`（各行會 `buyers` 帶 `at` 的也併進來；本包是空的，買主在 b–e）、固定黑價與 `take` 篩選（ownArms／ownBrew／marked）、每日收量、成交後的善惡與同行檢舉、流向帳 `S.dark.flow` 與衰減、匪勢偏移（照 `OFF_CAP.B` 封頂）、內丹的獸潮守方修正、扒手與鎮衙加派的修正器、落款追查（據點被端、鎮衙清營、巡邏打贏）、記仇存檔、勢力鉤子（獸巢助合獸門、通風報信）；新記號 `jun`、`si`，10.3 的善惡事件與罪，兩個 hidden 新點 SJ-06 馴獸棚、FZ-17 沼蠱草棚。除名與重入在 `js/route.js` 的 `breakRule`、`hookRep`（`S.ident.pend`）
 - `js/dun_data.js`、`js/dun_gen.js`、`js/dun.js`、`js/ui_dun.js`、`css/dun.css`：新制地城（SPEC-DUN v0.2；DEV-DUN-a 網格與探索框架）。`D.DUNGEONS` 有 `size` 欄的走新制（目前只有亂葬古窯；其他三座照舊，DEV-DUN-d 才搬）：每層第一次走下去才用世界擲骰生成方格圖（`dun_gen.js` 純函式，同一輪重進、讀檔都一樣）、房與道、主線與樓梯、戰爭迷霧（視野先固定 2）、點相鄰格走一步／點遠處見過的格自動走（每步 5 分鐘）、上下樓、只在樓梯格撤出、熟路、輪次（小型每日、中型 7 日、大型 30 日）、王房與深層樓梯的開法；存檔 `S.dun`。DEV-DUN-b 明雷與照明：每走一步（或等、點燈、丟肉、下夾子、側耳細聽）每群怪動一次（快慢照敵人速度、巡邏與守點、感知照亮著／負重／探幽、追擊與追丟回家、吃餌、受困、戰鬥的聲音），先手照看不看得到（你摸上去先手、牠從視野外撲上來＝被伏擊），照明值 0–3（視野＝1＋照明值；提燈燒油、火把用柴與火折子；照明術只留接口），自動走被追就停
+- `js/dun_data.js`、`js/dun_gen.js`、`js/dun.js`、`js/ui_dun.js`、`css/dun.css`：新制地城（SPEC-DUN v0.2；DEV-DUN-a 網格與探索框架）。`D.DUNGEONS` 有 `size` 欄的走新制（目前只有亂葬古窯；其他三座照舊，DEV-DUN-d 才搬）：每層第一次走下去才用世界擲骰生成方格圖（`dun_gen.js` 純函式，同一輪重進、讀檔都一樣）、房與道、主線與樓梯、戰爭迷霧（視野先固定 2）、點相鄰格走一步／點遠處見過的格自動走（每步 5 分鐘）、上下樓、只在樓梯格撤出、熟路、輪次（小型每日、中型 7 日、大型 30 日）、怪群先只守點、王房與深層樓梯的開法；存檔 `S.dun`
+- `js/magic_data.js`、`js/magic.js`：氣與術（SPEC-MAGIC v0.2；DEV-MAGIC-a 氣與祝）。`D.SPELLS` 一個術一筆（派、門檻、耗用 `use`、吟唱 `cast`、後搖 `W`、冷卻、效果積木 `fx`、能在哪放 `when`、學法 `src`），戰鬥用的自動併進 `D.ATB.ACT`；熟練度第五頁「術」（祝法）、殘頁。`magic.js`：氣的上限與回復（睡床、露宿、打坐、醒著、待機）、戰鬥施術（付氣、吟唱、被打斷、護盾）、戰外施術（祝火生火、止血祝、掌燈祝的夜路修正、引歸咒等地城的 `channel`／`recall`）、神廟裡火類術點不著、學術（老礦工、懸壺社、義莊窯邊廬、殘頁）、對人施術先過 `canTarget`。沒學過術時一律不動、不顯示
 - `tests/e2e.js`：Playwright 自動化互動驗證
 
 ## 繪圖
@@ -140,6 +142,9 @@ node tools/sim_dark.js              # SPEC-DARK 第 15 節（a 的 D-3 匪勢、
 node tests/e2e-devdun.js --shots   # DEV-DUN-a 地城的網格與探索框架（SPEC-DUN 第 13 節屬於 a 的條目；截圖到 docs/evidence/shots-devdun-1130/）
 node tests/e2e-devdunb.js --shots  # DEV-DUN-b 地城的明雷與照明（SPEC-DUN 第 13 節屬於 b 的條目；截圖到 docs/evidence/shots-devdunb-1130/）
 node tools/sim_dun.js 1000 400      # SPEC-DUN 第 15 節第 7 項：生成 1000 層的連通、主線、房道死路迴圈、走完一層的步數；第 4 項（DEV-DUN-b）：每種照明 400 趟的伏擊／先手比例、繞路少碰幾成、一趟的時間
+node tests/e2e-devmagic.js --shots # DEV-MAGIC-a 氣與祝（SPEC-MAGIC 第 14 節屬於 a 的條目；對照組擋掉 js/magic*.js；截圖到 docs/evidence/shots-devmagic-1130/）
+node tools/sim_atb.js magic 400     # SPEC-MAGIC 第 16 節 1–3：祝火每手輸出對武人、吟唱被打斷的比例、一場與一趟的續航
+node tools/sim_dun.js 1000          # SPEC-DUN 第 15 節第 7 項（第一版）：生成 1000 層的連通、主線長度分布、房道死路迴圈、走完一層的步數與時間
 ```
 需要 Node 與 `playwright`（Chromium）。
 
