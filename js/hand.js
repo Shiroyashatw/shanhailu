@@ -466,6 +466,22 @@ window.SHL_HAND = (function () {
     return hit(pid, 'road', { road: A.road });
   }
 
+  // ================= 夜裡上門的兩個選項（6.2、6.7；入口、對象、在場機率歸 DEV-NPC-B2 的 D.NIGHT_OPTS，這裡只加兩筆） =================
+  // 搶櫃：一棟一晚一次；他在＝當面搶（他認得你），不在＝照發現率擲。迷昏帶走：他不在就白跑一趟；在就開下手事件（只給下藥）
+  (D.NIGHT_OPTS = D.NIGHT_OPTS || []).push(
+    { id: 'till', act: 'rob', label: STR.till, sub: STR.tillSub, run: (p, B, here, bid) => {
+      const x = X(), L = LAW(), nt = K.dayOf(S().t - 300); x.till = x.till || {}; // 05:00 換一晚
+      if (x.till[bid] === nt) return STR.tillEmpty;
+      const r = door('till', p.pid, { seen: here || (!!L && u('till-seen') < L.pDetect({ loc: S().loc })) }); if (!r) return STR.doorCant;
+      x.till[bid] = nt; K.passTime(0.5, { exposure: 'town' });
+      const t = tx(here ? STR.tillFace : STR.tillGot, { n: r.n, who: full(p) }); K.log(t, 'bad'); return t;
+    } },
+    { id: 'drug', act: 'knockout', label: STR.doorDrug, sub: STR.doorDrugSub, run: (p, B, here) => {
+      if (!here) { K.passTime(0.5, { exposure: 'town' }); const t = tx(STR.doorNo, { who: full(p) }); K.log(t, 'bad'); return t; }
+      S().event = null; // 從「打點」面板進來：先收掉面板，再開下手事件
+      return door('drug', p.pid, { seen: false }) ? '' : STR.doorCant;
+    } });
+
   return {
     C, X, streetList, poolList, poolPick, pick, menu, downMenu, hit, choose, take, release, capOf, capMenu, dose, payRansom, ransomHere, sellLoose, looseOk,
     snatchRoll, rescueQ, goRescue, door, road, after, streetBtn, townHtml, wildHtml, bldBtn, uiAct, campNode,

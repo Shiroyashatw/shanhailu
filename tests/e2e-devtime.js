@@ -531,7 +531,7 @@ const at = (d, hh, mm) => (d - 1) * 1440 + hh * 60 + (mm || 0);
   const mods = await run(() => {
     const G = window.SHL, D = window.SHL_DATA, S = G.state, T = G.Time; const out = {};
     G._debug.season(false); // DEV-SEASON-2：季節表新加的三場節慶（山神祭、關前祭、歲除）收起來，這一段驗的是既有的曆法事件
-    out.cal = D.CAL_EVENTS.map((e) => [e.id, e.season, e.name, (e.gods || []).join(','), e.dayOfSeason, e.startMin, e.durationH]);
+    out.cal = D.CAL_EVENTS.filter((e) => !/^npcb_/.test(e.id)).map((e) => [e.id, e.season, e.name, (e.gods || []).join(','), e.dayOfSeason, e.startMin, e.durationH]); // DEV-NPC-B2 的考績、推舉（npcb_*）在 e2e-devnpcb2 驗
     let n = 0; const f = T.on('cal.event', () => n++); S.t = 480; G._debug.passTime(24 * 3, { food: 0, fat: 0 }); T.off('cal.event', f); out.calFired = n;
     // shopHours 覆寫：後註冊者優先
     const m1 = T.mod('shopHours', (c) => (c.bid === 'hy_market' ? true : undefined)); out.night = G.isOpen('hy_market', 23 * 60);

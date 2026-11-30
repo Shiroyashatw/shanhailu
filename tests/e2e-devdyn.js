@@ -71,7 +71,8 @@ async function shot(page, name) {
   await page.waitForFunction(() => window.SHL && window.SHL_DYN);
   const run = (fn, arg) => page.evaluate(fn, arg);
   // 每段開頭：重開新局、關雜訊、獸潮推遠、清空動態點
-  const RESET = (o) => { const G = window.SHL; G._debug.wxReset(); G.restart(o.seed, 'drifter'); const S = G.state; G._debug.setNoise(false); G._debug.dyn(true); if (!o.tide) { S.world.tide = null; S.world.next = 1e9; } window.SHL_DYN.clearAll(); S.silver = 500; S.hp = G.maxHp(); return true; };
+  // DEV-NPC-B2：首領位性情的城況偏移也走 offHooks；這一套驗動態地點自己的偏移，RESET 時關掉
+  const RESET = (o) => { const G = window.SHL; G._debug.wxReset(); G.restart(o.seed, 'drifter'); const S = G.state; G._debug.setNoise(false); G._debug.dyn(true); if (!o.tide) { S.world.tide = null; S.world.next = 1e9; } window.SHL_DYN.clearAll(); if (window.SHL_NPCB2) window.SHL_NPCB2.cityFx(false); S.silver = 500; S.hp = G.maxHp(); return true; };
   const reset = (o) => run(RESET, Object.assign({ seed: SEED }, o || {}));
   const ui = async (fn, arg) => { await run(fn, arg); await page.waitForTimeout(60); };
 

@@ -265,6 +265,9 @@
     strip: { karma: '善惡', wanted: '通緝', up: '升{to}{h}時' },
   };
   Object.assign(STR.charge, { abduct: '擄人' }); Object.assign(STR.deed, { kidnap: '擄人' }); // DEV-HAND
+  // DEV-NPC-B2（SPEC-NPC-B 4.3）：告發有把柄的職位，照 expose_trader 同級（中善 +1.5）；帳冊（ledger）帶 steal 記號，持贓照舊
+  LAW.DEEDS.expose_post = { cls: 'good_mid', base: 1.5, play: '已接：向上級告發有把柄的職位（js/npcb2.js）' };
+  STR.deed.expose_post = '告發';
   D.LAW = LAW;
   D.LAW_STR = STR;
 })();

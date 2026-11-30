@@ -55,6 +55,8 @@
 
   D.HAND_STR = {
     act: '下手', actNote: '搶、打、殺、迷昏帶走',
+    till: '搶櫃', tillSub: '拿當日的營收・一晚一次', tillGot: '你撬開櫃子，拿走 {n} 兩。', tillFace: '{who}就在屋裡。你當著他的面把櫃裡的 {n} 兩拿走了。', tillEmpty: '櫃子今晚已經被翻過，空的。', // 夜裡上門（DEV-NPC-B2 的入口）
+    doorDrug: '迷昏帶走', doorDrugSub: '要蒙汗藥與麻布袋', doorNo: '屋裡沒有{who}的動靜，你白跑了一趟。', doorCant: '下不了手。',
     passers: '對路人下手', passersNote: '挑一個街上的人', passersTitle: '街上的人', passersText: '你看著來往的人，挑一個。', none: '沒有可以下手的人。',
     camp: '夜裡下手', campNote: '聚落・黑夜',
     title: '下手・{name}',
