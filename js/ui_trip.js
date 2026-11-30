@@ -41,12 +41,12 @@
     if (T.tollStop) { const m = marks.find((q) => q.id === T.tollStop); if (m) { pts = pts.slice(0, m.n + 1); marks.splice(marks.indexOf(m) + 1); } }
     // 起點、終點是小地點時，從那一區的立牌出發、走到那一區（小地點進去才分）
     const pos = (id) => (ST && ST.posOf ? ST.posOf(id) : null);
-    if (ST && ST.areaOf(T.from) !== T.from && pos(T.from)) pts.unshift(pos(T.from));
+    const off = ST && ST.areaOf(T.from) !== T.from && pos(T.from) ? 1 : 0;   // 前面多接了一點，各站的索引往後挪一格
+    if (off) pts.unshift(pos(T.from));
     const last = marks.length ? marks[marks.length - 1].id : T.to;
     if (ST && ST.areaOf(last) !== last && pos(last)) pts.push(pos(last));
     const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
     const L = cum[cum.length - 1]; if (!(L > 0.3)) return null;
-    const off = pts.length - (marks.length ? marks[marks.length - 1].n + 1 : pts.length) > 0 && ST && ST.areaOf(T.from) !== T.from ? 1 : 0;
     // 經過、不停的小地點（不上輿圖的點）：名牌在走過時淡入淡出
     const pass = marks.slice(0, -1).filter((q) => ST && ST.areaOf(q.id) !== q.id).map((q) => ({ id: q.id, f: cum[q.n + off] / L, at: pts[q.n + off] }));
     return { pts, cum, L, pass };
@@ -187,6 +187,10 @@
     e.preventDefault(); e.stopImmediatePropagation();
   }, true);
   window.addEventListener('keyup', (e) => { if (PLAY && e.key === 'Shift') PLAY.shift = false; }, true);
+
+  // 24 幀（4 向 × 3 幀 × 提燈與否）先轉好、先解碼：第一趟走路時才轉會卡一兩幀
+  const warm = () => { const keep = []; for (let d = 0; d < 4; d++) for (let k = 0; k < 3; k++) [false, true].forEach((l) => { const im = new Image(); im.src = SS.figUrl(d, k, l); keep.push(im); }); window.SHL_TRIP._warm = keep; };
+  setTimeout(() => (window.requestIdleCallback ? window.requestIdleCallback(warm) : warm()), 500);
 
   window.SHL_TRIP = {
     hold, html, after, menuHtml, playing: () => !!PLAY,
