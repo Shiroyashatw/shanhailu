@@ -979,7 +979,8 @@ window.SHL = (function () {
       bounties: S.stats.bounties, skills: S.skills.map((k) => D.SKILLS[k].name),
       fame: window.SHL_FAME ? window.SHL_FAME.epitaph() : null, // DEV-FAME-a 9.3
       wu: MG() ? MG().epitaph() : null, // DEV-MAGIC-d：用過禁術
-      ident: ROUTE ? ROUTE.epitaph() : null, // DEV-ROUTE：最後的正式身分與階名、最高階的行會（SPEC-ROUTE 第 4 節）
+      ident: ROUTE ? ROUTE.epitaph() : null,
+      guide: window.SHL_GUIDE_NOW ? window.SHL_GUIDE_NOW.epitaph() : null, // DEV-GUIDE-b：一生走過的路、墓前句（SPEC-GUIDE 3.6） // DEV-ROUTE：最後的正式身分與階名、最高階的行會（SPEC-ROUTE 第 4 節）
     };
     S.combat = null; S.event = null; S.loot = null; S.overlay = null;
     S.scene = 'dead';
