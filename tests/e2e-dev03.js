@@ -116,6 +116,7 @@ const walkPaths = (page) => page.evaluate(() => new Promise((res) => {
     ['duyin', 80, 3, 1, 6], ['duyin', 20, 3, 1, 2],
   ];
   const got = {};
+  await page.evaluate(() => window.SHL._debug.season(false)); // DEV-SEASON-2：開局春天白天老礦工在下礦（作息），手算例照三名有職位者，這一段季節關掉
   for (const [loc, P, Geff, named, anon] of cases) {
     const r = await setTown(page, loc, P, Geff);
     got[loc + P + '_' + Geff] = r;
@@ -218,6 +219,7 @@ const walkPaths = (page) => page.evaluate(() => new Promise((res) => {
   // ===== AC-J6：十個活動 NPC 同屏影格不低於現況 =====
   const fps = async (q) => {
     await fresh(page, base, q);
+    await page.evaluate(() => window.SHL._debug.season(false)); // DEV-SEASON-2：同上（十個活動 NPC 含老礦工）
     await setTown(page, 'huiyao', 80, 1);
     await page.waitForTimeout(300);
     return page.evaluate(() => new Promise((res) => {

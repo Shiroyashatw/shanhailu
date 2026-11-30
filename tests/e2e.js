@@ -206,7 +206,9 @@ async function exploreUntil(page, pred, max) {
   check('開局時間 第 1 日 08:00', (await page.textContent('[data-testid=clock]')) === '第 1 日・白天 08:00 晴');
   check('城鎮平面圖：7 棟建築（DEV-HUNT 加了皮匠鋪）＋出口都可點', (await page.$$('.plan .bld')).length === 8 && (await has(page, 'bld-gate')));
   check('建築的點擊範圍來自平面圖場景（不是後備排版）', await page.evaluate(() => { const b = window.SHL_SCENES.buildings.plan_huiyao; return !!b && ['hy_market', 'hy_inn', 'hy_apoth', 'hy_smith', 'hy_board', 'hy_shrine', 'gate'].every((k) => Array.isArray(b[k]) && b[k].length === 4); }));
+  await page.evaluate(() => { window.SHL._debug.season(false); window.SHL._k.emit(); }); // DEV-SEASON-2：開局是春天白天，老礦工在下礦（作息），這一段季節關掉
   check('街上有 3 個路人', (await page.$$('.plan .fig')).length === 3);
+  await page.evaluate(() => { window.SHL._debug.season(true); window.SHL._k.emit(); });
   check('#5 城鎮沒有分頁列', !(await page.$('.tabs')));
   check('#1 左下小地圖已移除，改為勢力聲望（開局知道 3 個）', !(await page.$('.minimap')) && (await page.$$('[data-testid^=rep-]')).length === 3);
   check('#8 右欄不再有技能格', !(await page.$('.skillgrid')));
@@ -591,8 +593,9 @@ async function exploreUntil(page, pred, max) {
   s2 = await st(page);
   check('交付委託：得報酬、破曉軍團聲望上升', s2.silver === s.silver + 150 && s2.rep.dawn === s.rep.dawn + 4);
   // 破曉營
-  await page.evaluate(() => { const G = window.SHL; const S = G.state; S.loc = 'poxiao'; S.visited.poxiao = true; G.enterHere(); G.save(); });
+  await page.evaluate(() => { const G = window.SHL; const S = G.state; G._debug.season(false); /* DEV-SEASON-2：白天新兵在校場（作息），這一段季節關掉 */ S.loc = 'poxiao'; S.visited.poxiao = true; G.enterHere(); G.save(); });
   check('破曉營平面圖：4 棟建築＋出口、2 個路人', (await page.$$('.plan .bld')).length === 5 && (await page.$$('.plan .fig')).length === 2);
+  await page.evaluate(() => { window.SHL._debug.season(true); window.SHL._k.emit(); });
   await audit(page, '破曉營・街上');
   await enter(page, 'px_drill');
   s = await st(page);

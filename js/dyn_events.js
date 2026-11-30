@@ -234,7 +234,7 @@
       }
       if (F.on) {
         const C = E.fest_12;
-        out.push({ k: 'fest_help', label: T.fest_12.help[0], note: did('fest_help') ? '今天已幫過' : T.fest_12.help[1], off: did('fest_help') || !incense(C.helpIncense), run: once('fest_help', () => { K.removeItem('incense', C.helpIncense); K.passTime(C.helpH, { fat: 4 }); DYN.law('alms', { seen: true }); window.SHL_ROUTE.hookRep('shisi', C.rep); return T.fest_12.done; }) });
+        out.push({ k: 'fest_help', label: T.fest_12.help[0], note: did('fest_help') ? '今天已幫過' : T.fest_12.help[1], off: did('fest_help') || !incense(C.helpIncense), run: once('fest_help', () => { K.removeItem('incense', C.helpIncense); K.passTime(C.helpH, { fat: 4 }); DYN.law('alms', { seen: true }); window.SHL_ROUTE.hookRep('shisi', C.rep); return T.fest_12.done + (window.SHL_SEASON_FEST ? window.SHL_SEASON_FEST.leftover() : ''); }) }); // DEV-SEASON-2：祭餘
         out.push({ k: 'fest_offer', label: T.fest_12.offer[0], note: did('fest_offer') ? '今天已上過' : T.fest_12.offer[1], off: did('fest_offer') || !incense(C.offerIncense), run: once('fest_offer', () => { K.removeItem('incense', C.offerIncense); K.passTime(C.offerH, { food: 0 }); DYN.law('alms', { seen: true }); return '你在祭場上了一炷香。'; }) });
       }
     }

@@ -15,6 +15,7 @@ function fresh(seed) {
   global.window = {}; global.location = { search: '' };
   FILES.forEach((f) => { const p = path.join(JS, f); delete require.cache[require.resolve(p)]; require(p); });
   const W = global.window, G = W.SHL; const e = console.error; console.error = () => {};
+  if (process.env.AUDIT_SEASON === '0') W.SHL_SEASON.set(false); // DEV-SEASON-2：對照組（沒有冬季老人死亡倍率）
   G.init({ seed, fresh: true, origin: 'drifter' }); console.error = e;
   return { W, G, N: W.SHL_NPC, D: W.SHL_DATA, K: G._k, CH: W.SHL_CHILD };
 }
@@ -24,6 +25,7 @@ const f4 = (x) => Math.round(x * 10000) / 10000, pc = (x) => Math.round(x * 1000
 
 const acc = { y1d: [], y1g: [], y1r: [], allD: [], allG: [], allR: [], y10d: [], pop: {}, p50: [], bands: [0, 0, 0, 0, 0], bandN: 0,
   kid: {}, kidGrown: 0, kidIn: 0, kidOut: 0, kidStay: 0, kidMin: {},
+  vac: [], vacW: [], // DEV-SEASON-2（SPEC-SEASON 12 第 6 項）：職位一年空缺總日數（全部、只算冬天）
   turn: { field: 0, mid: 0, street: 0 }, seatYears: { field: 0, mid: 0, street: 0 }, deathShare: { field: [0, 0], mid: [0, 0], street: [0, 0] }, per30: [],
   dup: 0, sameSur: 0, renamed: 0, nickFix: 0, nickGiveUp: 0, nickN: 0, smell10: [0, 0], smell10H: [0, 0], nick: { seat: [0, 0], res: [0, 0], street: [0, 0] }, tickMs: [] };
 let D0;
@@ -35,11 +37,13 @@ for (let si = 0; si < NS; si++) {
   const byDay = new Array(DAYS + 1).fill(0), gDay = new Array(DAYS + 1).fill(0), rDay = new Array(DAYS + 1).fill(0);
   W.SHL_TIME.on('npc.death', (e) => { if (e.day > DAYS) return; byDay[e.day]++; if (!e.seat) rDay[e.day]++; if (C.GRAVE_TOWNS.includes(e.town) && N.hasGrave({ status: 'dead' }, e.cause)) gDay[e.day]++; });
   const fieldSeats = Object.keys(D.SEATS).filter((id) => !D.SEATS[id].fixed && !D.SEATS[id].hidden);
+  let vac = 0, vacW = 0;
   for (let d = 2; d <= DAYS + 30; d++) {
     const t0 = process.hrtime.bigint();
     S.t = (d - 1) * 1440; // 遊戲裡日結時 S.t 就是當天（孩童的年齡用當下算）
     N.tick(d); if (CH) CH.daily(d); // 遊戲裡兩個都掛在 time.newDay
     acc.tickMs.push(Number(process.hrtime.bigint() - t0) / 1e6);
+    if (d <= DAYS && d % 30 === 0) { const v = fieldSeats.filter((id) => !T.np().seats[id].p).length * 30; vac += v; if (W.SHL_TIME.seasonOf(S.t) === 3) vacW += v; } // 其他鎮每 30 日才結，所以每 30 日取樣一次（×30 日）
     if (CH && d % 30 === 0 && d <= DAYS) Object.keys(C.KID_CAP).forEach((t) => { if (!T.np().pop[t]) return; const r = CH.count(t) / C.KID_CAP[t]; (acc.kid[t] = acc.kid[t] || []).push(r); acc.kidMin[t] = Math.min(acc.kidMin[t] === undefined ? 9 : acc.kidMin[t], r); });
     if (d % 30 === 0 && d <= DAYS) {
       S.t = (d - 1) * 1440 + 480; N.enter('huiyao');
@@ -49,6 +53,7 @@ for (let si = 0; si < NS; si++) {
       const first = sc.pids.find((id) => P[id] && !P[id].met); if (first) T.meetP(P[first]); // 路人首次見面：見面前檢查嚴格唯一
     }
   }
+  acc.vac.push(vac / (DAYS / 120)); acc.vacW.push(vacW / (DAYS / 120));
   const sum = (a, i, j) => a.slice(i, j).reduce((x, y) => x + y, 0);
   acc.y1d.push(sum(byDay, 1, 121) / 120); acc.allD.push(sum(byDay, 1, DAYS + 1) / DAYS); acc.y10d.push(sum(byDay, DAYS - 119, DAYS + 1) / 120);
   acc.y1g.push(sum(gDay, 1, 121) / 120); acc.allG.push(sum(gDay, 1, DAYS + 1) / DAYS);
@@ -175,4 +180,5 @@ const kidAll = Object.keys(acc.kid);
 console.log('| CHILD-2 孩童人數／上限（每 30 日取樣，平均、最低） | ' + kidAll.map((t) => t + ' ' + pc(mean(acc.kid[t])) + '（' + pc(acc.kidMin[t]) + '）').join('、') + ' | 90–100% |');
 console.log('| CHILD-2 每年長大（全域）、留下（頂外來名額＋認識的）比例 | ' + f4(acc.kidGrown / NS / ((DAYS + 30) / 120)) + ' 人／年、' + pc((acc.kidIn + acc.kidStay) / (acc.kidGrown || 1)) + ' | 10.8 人（只算灰窯原 108） |');
 console.log('| CHILD-3 8,000 成人半輕半完整＋1,200 孩童全完整（字元） | ' + n7kid.toLocaleString() + ' | 手算 1,211,068（判準 ≤1,500,000） |');
+console.log('| SEASON-6 職位一年空缺總日數（每種子平均；其中冬天） | ' + mean(acc.vac).toFixed(1) + '（' + mean(acc.vacW).toFixed(1) + '） | 對照組 AUDIT_SEASON=0；門檻：多 ≤ 10% |');
 console.log('| 日結耗時（每日 tick，ms：平均／P99／最大） | ' + [mean(acc.tickMs), quant(acc.tickMs, 0.99), acc.tickMs.reduce((a, b) => Math.max(a, b), 0)].map((x) => x.toFixed(3)).join('／') + ' | — |');

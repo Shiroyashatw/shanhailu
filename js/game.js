@@ -509,6 +509,7 @@ window.SHL = (function () {
     const r0 = S.rng, u0 = S.uid; S.uid = S.uidR || 1e7;
     ids.filter((bid) => D.BUILDINGS[bid].reg).forEach(fill);
     S.uidR = S.uid; S.uid = u0; S.rng = r0;
+    if (SEASON) ids.forEach((bid) => SEASON.stockAdd(bid, S.t).forEach((row) => (S.shops[bid] = S.shops[bid] || []).push(stockRow(row)))); // DEV-SEASON-2：季節貨架（棉襖），加在貨架最後
     if (DYN) DYN.afterRestock(); // DEV-DYN：事件的少上架（失竊沒追回）
     // DEV-BAL2：記下今天每家店上架過哪些貨（只記非裝備的 k、品級、標價），賣光之後收購價上限仍照算（見 resaleCap）
     S.listed = {};
@@ -662,7 +663,7 @@ window.SHL = (function () {
     return S.fire ? 'camp' : 'outdoor';
   }
   // 地點寒冷差異（10.1 coldOffset，預設 0；數值歸 SPEC-SEASON，本包不填）
-  function coldOffsetOf(id) { const N = D.NODES[id] || {}, X = D.WILDS[id] || D.DUNGEONS[id] || {}; return N.coldOffset || X.coldOffset || 0; }
+  function coldOffsetOf(id) { const N = D.NODES[id] || {}, X = D.WILDS[id] || D.DUNGEONS[id] || {}; return N.coldOffset || X.coldOffset || (SEASON ? SEASON.coldOffset(id) : 0); } // DEV-SEASON-2：地點沒寫時用分區預設
   // 禦寒點數 S.warm = min(4, Σ裝備.warm)（裝備數值歸 SPEC-SEASON，目前全為 0）
   function warmPts() { let w = 0; allEquipped().forEach((eq) => (w += eqBase(eq).warm || 0)); return Math.min(D.TIME.COLD.WARM_MAX, w); }
   // 6.4 寒意每小時變化。outdoor：g = max(OUT_FLOOR, S_eff + P + W + coldOffset − warm)；其餘為緩解或地城的 coldOffset
@@ -1684,7 +1685,7 @@ window.SHL = (function () {
     commit();
   }
   function streetTalk(npc) {
-    const N = D.NPCS[npc]; const P = place(); if (!N || !P || !P.street.includes(npc) || S.townTab) return;
+    const N = D.NPCS[npc]; const P = place(); if (!N || !P || !P.street.includes(npc) || S.townTab || (SEASON && !SEASON.present(npc, S.t))) return; // DEV-SEASON-2：不在街上的人找不到
     S.street = npc; S.say = { npc, text: npcLine(npc, 'greet') };
     if (NPC) NPC.meet(npc); // DEV-NPC：見面次數
     omenSay(npc); // DEV-WX：老礦工
@@ -3758,7 +3759,8 @@ window.SHL = (function () {
       sleepToMorning, // DEV-NPC-B1：借宿
       cb: { hand: atbHand, settle: atbSettle, advance: () => AT.advance(S.combat.atb, ATB_H), kill: killEnemy, fx, hitChance }, // DEV-MAGIC-a：術的戰鬥結算
       // DEV-DYN 用
-      arrive, wri, pickW, gameEvent, itemName, lootEq, questProgress, riskR, walkMult, tideOn, inTide, townHurt, seasonOf, weatherAt, routeRisk, priceTable, avgPrice, localBeast, removeMat, newDay, worldTick, loadBand, buysHere, priceBonus }, // priceBonus：DEV-SICK 流浪商人
+      arrive, wri, pickW, gameEvent, itemName, lootEq, questProgress, riskR, walkMult, tideOn, inTide, townHurt, seasonOf, weatherAt, routeRisk, priceTable, avgPrice, localBeast, removeMat, newDay, worldTick, loadBand, buysHere, priceBonus, // priceBonus：DEV-SICK 流浪商人
+      addRumor, newRumor, addCorrupt, fBuff }, // DEV-SEASON-2：節慶給的傳聞、侵蝕、暖身
     _debug: { season: (on) => SEASON && SEASON.set(on), passTime, sleepFoodCost, addItem, die, startCombat, newEq, gainProf, addRumor, worldTick, lootEq, addRep, addCodex, addCorrupt,
       townTick, newDay, wrnd, tradeTax, HOOKS, craftForce: (f) => { crForce = f || null; }, strike, gatherGrade, skinDrops, rainedYesterday, setNoise: (on) => { NOISE = !!on; }, rnd,
       regionTick, banditKilled, tideDelta, tideTarget, truthW, liveTruth, genQuests, killEnemy, victory,

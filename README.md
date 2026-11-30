@@ -71,6 +71,7 @@
 - `js/evt_data.js`、`js/evt.js`：事件框架（SPEC-EVT；DEV-EVT-a）。事件分小、中、大三級（既有事件的 `tier`、分級節流在 `js/dyn_town.js`）；大事件的階段機（`D.EVT_BIG` 填一筆資料＋`D.EVT_ACTS` 行動，處理器 `SHL_EVT.FN`）、存檔 `S.evt`、`evt` 傳聞題材、委託板置頂告示、街上告示、地圖鎮旁角標、記事世間誌頁的「大事」；沒有 SHL_FAVOR 時好感記在 `S.evt.favorHook`。正式資料第一件大事件是時疫（DEV-EVT-b），大會在 DEV-EVT-c
 - `js/evt_plague.js`：大事件「時疫」的處理器（SPEC-EVT 5.1；DEV-EVT-b）。資料在 `js/evt_data.js` 的時疫區塊（`D.EVT_BIG.plague`、`D.EVT_ACTS.pl_*`、`D.PLAGUE`）；六個階段、病人數（期望值）與死者（`SHL_NPC.plagueDeath`：墳 `plague: true`、世間誌「死於時疫」）、沿官道波及與玩家帶疫進城、疫區染疫（第六種病「時疫」，`Time.mod('sick.yiZone')`）、疫棚看病／施藥／收屍（任何人都能下藥，懸壺社社徒照行醫診金）、鎮衙設卡（只管出城、偷出城）、藥價與黑市、發疫財、新圖譜清瘟散（只能學）、結局與稱號、GD-08 救苦棚疫期別名、路上「逃疫的人」
 - `js/season_data.js`、`js/season.js`：季節表與讀表的純函式（SPEC-SEASON；DEV-SEASON-1）。`D.SEASON` 一張表驅動藥叢／礦／獸跡上限（含山豬、沼蛭冬季 −1、採集點自己的 `s`）、六類貨的季節市價（買賣同乘、第 26–30 日兩季平均、跟事件相乘夾 0.75–1.5、寒流過後柴與驅寒湯再 ×1.25）、伏擊倍率、獸潮間隔倍率、動態地點的季節倍率與糧耗；分區可覆寫任何一格，開新分區只填表。`_debug.season(false)` 讓表回到只有既有三條規則
+- `js/season_fest.js`：節慶當天的行動與給的東西（SPEC-SEASON 第 8 節；DEV-SEASON-2）。作息（店的營業時段 × 季、節慶休市、街上六個職位的時段在場表）、冬季老人死亡倍率、季節貨架（棉襖）、節慶日期都在 `js/season_data.js` 的表裡、由 `js/season.js` 讀；這一檔沿用 DYN 的寫法掛十二神祭的祭餘、祭市、線香漲價與山神祭、關前祭、歲除三場新節慶（不給神力）
 - `js/dark_data.js`、`js/dark.js`：暗路的共用引擎（SPEC-DARK；DEV-DARK-a）。黑買主登記表 `D.DARK.BUY`（各行會 `buyers` 帶 `at` 的也併進來；本包是空的，買主在 b–e）、固定黑價與 `take` 篩選（ownArms／ownBrew／marked）、每日收量、成交後的善惡與同行檢舉、流向帳 `S.dark.flow` 與衰減、匪勢偏移（照 `OFF_CAP.B` 封頂）、內丹的獸潮守方修正、扒手與鎮衙加派的修正器、落款追查（據點被端、鎮衙清營、巡邏打贏）、記仇存檔、勢力鉤子（獸巢助合獸門、通風報信）；新記號 `jun`、`si`，10.3 的善惡事件與罪，兩個 hidden 新點 SJ-06 馴獸棚、FZ-17 沼蠱草棚。除名與重入在 `js/route.js` 的 `breakRule`、`hookRep`（`S.ident.pend`）
 - `js/dun_data.js`、`js/dun_gen.js`、`js/dun.js`、`js/ui_dun.js`、`css/dun.css`：新制地城（SPEC-DUN v0.2；DEV-DUN-a 網格與探索框架）。`D.DUNGEONS` 有 `size` 欄的走新制（目前只有亂葬古窯；其他三座照舊，DEV-DUN-d 才搬）：每層第一次走下去才用世界擲骰生成方格圖（`dun_gen.js` 純函式，同一輪重進、讀檔都一樣）、房與道、主線與樓梯、戰爭迷霧（視野先固定 2）、點相鄰格走一步／點遠處見過的格自動走（每步 5 分鐘）、上下樓、只在樓梯格撤出、熟路、輪次（小型每日、中型 7 日、大型 30 日）、王房與深層樓梯的開法；存檔 `S.dun`。DEV-DUN-b 明雷與照明：每走一步（或等、點燈、丟肉、下夾子、側耳細聽）每群怪動一次（快慢照敵人速度、巡邏與守點、感知照亮著／負重／探幽、追擊與追丟回家、吃餌、受困、戰鬥的聲音），先手照看不看得到（你摸上去先手、牠從視野外撲上來＝被伏擊），照明值 0–3（視野＝1＋照明值；提燈燒油、火把用柴與火折子；照明術只留接口），自動走被追就停
 - `js/dun_data.js`、`js/dun_gen.js`、`js/dun.js`、`js/ui_dun.js`、`css/dun.css`：新制地城（SPEC-DUN v0.2；DEV-DUN-a 網格與探索框架）。`D.DUNGEONS` 有 `size` 欄的走新制（目前只有亂葬古窯；其他三座照舊，DEV-DUN-d 才搬）：每層第一次走下去才用世界擲骰生成方格圖（`dun_gen.js` 純函式，同一輪重進、讀檔都一樣）、房與道、主線與樓梯、戰爭迷霧（視野先固定 2）、點相鄰格走一步／點遠處見過的格自動走（每步 5 分鐘）、上下樓、只在樓梯格撤出、熟路、輪次（小型每日、中型 7 日、大型 30 日）、怪群先只守點、王房與深層樓梯的開法；存檔 `S.dun`
@@ -131,11 +132,13 @@ node tests/e2e-devchild.js --shots # DEV-CHILD 孩童與共用判定（SPEC-CHIL
 node tests/e2e-devnpcb.js --shots  # DEV-NPC-B1 個人關係核心（SPEC-NPC-B 第 12 節 1–10、21、22＋3.2–3.5 抽查；截圖到 docs/evidence/shots-devnpcb-1130/）
 node tools/sim_favor.js 200 120     # SPEC-FAVOR 待驗算 1、2：到熟面／自己人的天數、恩人時每日委託收入相對生面（張數＋賞金倍率）
 node tests/e2e-devseason.js --shots # DEV-SEASON-1 季節表、產出、市價、獸潮（SPEC-SEASON 第 10 節第 1–5、8 條；截圖到 docs/evidence/shots-devseason-1129/）
+node tests/e2e-devseason2.js --shots # DEV-SEASON-2 作息、節慶與棉襖（SPEC-SEASON 第 10 節第 6、7、9 條；截圖到 docs/evidence/shots-devseason2-1130/）
 node tests/e2e-devatb.js --shots    # DEV-ATB-1 戰鬥行動條規則層（SPEC-ATB 第 14 節規則層各條＋重啟對照 R.2；截圖到 docs/evidence/shots-devatb-1130/）
 node tests/e2e-devatb2.js --shots   # DEV-ATB-2 戰鬥上方的出手順序列（重啟對照 R.3：8 格、預演、Shift＋數字選目標、後搖剩幾息；截圖到 docs/evidence/shots-devatb2-1130/）
 node tools/sim_atb.js all 400       # SPEC-ATB R.4：同一批種子跑回合制（4adea0a 的 game.js）與行動條（enc／line／front／hunt／storm／kill／rob／deg 子項；ATB=0／1 只跑一邊；P='K=0.4,l=0.5' 覆寫行動條參數；sweep 是 §13.3 敏感度掃描）
 node tools/audit_season.js          # SPEC-SEASON 第 12 節第 2 項：囤貨與套利（四季 × 過渡日、議價與行會核心；audit_resale.js 加「第幾日」參數四季各跑一次）
                                     # 存活率對照：AUDIT_SEASON=0 node tools/audit_surv.js（季節表關掉）；四季採集收入在 audit_node.js 的 2b；獸潮各季次數在 sim_dyn.js 的 tidesPerSeason
+                                    # DEV-SEASON-2：audit_surv.js 多一組 prepCotton（prep 秋末買棉襖）；AUDIT_FOOD=1.15,1,0.85,1.25 試糧的季節倍率（不改遊戲資料）；AUDIT_SEASON=0 node tools/sim_npc.js 是 NPC 出缺的對照組（多一列「SEASON-6 職位一年空缺總日數」）
 node tests/e2e-devregion2.js --shots # DEV-REGION2-A 分區框架＋通路＋鎮西城（SPEC-REGION2 第 12 節 1–12；改動前＝擋掉 js/region_zz.js；截圖到 docs/evidence/shots-devregion2-1130/）
 node tests/e2e-devdark.js --shots  # DEV-DARK-a 暗路的共用引擎（SPEC-DARK 第 13 節 a 1–6＋B-1、B-2；截圖到 docs/evidence/shots-devdark-1130/）
 node tools/sim_dark.js              # SPEC-DARK 第 15 節（a 的 D-3 匪勢、D-4 落款追查、D-5 獸潮守方、D-6 每日收量與穩賺掃描；子指令 a-d3 a-d4 a-d5 a-d6，--seeds=N --days=N）

@@ -609,6 +609,7 @@
       const sp = spots[i]; const NP = D.NPCS[npc];
       if (avoid && NP.fig === 'fig_child') return;
       if (NPX && NPX.vacant(npc)) return; // DEV-NPC：出缺的街頭位不上街
+      if (window.SHL_SEASON && !window.SHL_SEASON.present(npc, S.t)) return; // DEV-SEASON-2：作息（老礦工白天下礦…）
       const q = S.quests.find((x) => x.giver === npc);
       const mark = q && (q.status === 'hidden' || G.questReady(q)) ? '<i class="bmark">!</i>' : '';
       h += '<div class="fig' + (S.street === npc ? ' on' : '') + '" data-a="street" data-v="' + npc + '" data-testid="npc-' + npc + '" style="left:' + (sp[0] - 16) + 'px;top:' + (sp[1] - 32) + 'px">' + ico(NP.fig || 'fig_man', NP.name.slice(0, 1), 32) + '<span>' + NP.name + mark + '</span></div>';
@@ -684,6 +685,7 @@
     if (RTX) h += kidF(RTX.npcBtns(npc)); // DEV-ROUTE：入口職位（老礦工＝窯幫）
     if (MGX) h += kidF(MGX.teachBtns(npc)); // DEV-MAGIC-a：老礦工教祝火
     if (NPX && NPX.relBtn) h += kidF(NPX.relBtn(S, null, npc)); // DEV-NPC-B1：個人關係換到的好處（引薦…）
+    if (window.SHL_SEASON_FEST) h += kidF(window.SHL_SEASON_FEST.streetBtns(npc)); // DEV-SEASON-2：歲除施捨
     if (q && q.status === 'hidden') h += '<button class="btn gold" data-a="bounty" data-v="' + q.id + '" data-testid="bounty-' + q.id + '">接下：' + q.title + '</button>';
     else if (q && q.status !== 'claimed') h += '<button class="btn ' + (G.questReady(q) ? 'dark' : 'dis') + '" ' + (G.questReady(q) ? '' : 'disabled') + ' data-a="bounty" data-v="' + q.id + '" data-testid="bounty-' + q.id + '">交付：' + q.title + '（' + G.questReward(q) + ' 兩）</button>';
     h += '<button class="btn" data-a="streetClose" data-testid="btn-street-close">離開</button></div></div>';
@@ -727,6 +729,7 @@
       }
       case 'board': h += tabBounty(S); break;
       case 'shrine':
+        if (G.shopRows().length) { h += tabShop(S, B, 0) + '<div class="irow" style="left:0;top:280px">' + svc('offer', '香', '祭祀', '需要線香 ×1（持有 ' + G.countItem('incense') + '）') + '</div>'; break; } // DEV-SEASON-2：十二神祭祭日的祭市
         h += '<div class="irow" style="left:0;top:8px">' + svc('offer', '香', '祭祀', '需要線香 ×1（持有 ' + G.countItem('incense') + '）') + '</div>';
         h += '<div class="note" style="top:84px">香爐是冷的。神像的臉裂成兩半。</div>';
         break;
@@ -1581,6 +1584,7 @@
       case 'law': return LAWX && LAWX.uiAct(v);
       case 'route': return RTX && RTX.uiAct(v);
       case 'dyn': return DYNX && DYNX.uiAct(v); // DEV-DYN
+      case 'season': return window.SHL_SEASON_FEST && window.SHL_SEASON_FEST.uiAct(v); // DEV-SEASON-2
       case 'sick': return SKX && SKX.uiAct(v); // DEV-SICK
       case 'ped': return PDX && PDX.uiAct(v); // DEV-SICK 流浪商人
       case 'black': return BKX && BKX.uiAct(v); // DEV-BLACK

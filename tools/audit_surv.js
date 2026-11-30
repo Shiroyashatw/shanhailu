@@ -10,6 +10,7 @@
  *               病了吃對症的藥；餓了沒熟食只生吃野菜、山藥、石菇（快斷糧才吃生肉）；野外碰到流浪商人只買缺的（不把藥草賣給他）；
  *               野營 50 看得出前兆以後，看到颶風、寒流的前兆或來襲就去撿骨師的棚子住到過去（sim_sick.js 的 SickPlayer 改寫）。
  *   lodge       對照：DEV-BAL2 的兇名借宿策略（audit_lodge.js 的 xiongLodge；每天進灰窯鎮的天星分號買賣，不會治病）
+ *   prepCotton  DEV-SEASON-2：prep 再加「秋末買棉襖」（秋 26 日起回灰窯的傍晚，身上沒有棉襖、錢夠（留 10 兩）就在天星分號買一件穿上）
  *   naive       不準備：平民「不規劃」（audit_agent.js 的 naive：隨機去一個野外地點，餓了才吃、冷了才想生火、不治病）
  *   xiongNaive  不準備：兇名簡易版（audit_agent.js 的 dayXiong：火折子 2、乾餅 3，每三天回鎮一次，晚上一律野外，不治病）
  */
@@ -82,13 +83,29 @@ class Prep extends SickPlayer {
   }
 }
 
+class PrepCotton extends Prep {
+  townEveningX() { this.cotton(); return super.townEveningX(); }
+  cotton() {
+    const G = this.G, S = this.S, bid = this.bld('market'); if ((S.equip.chest && S.equip.chest.base === 'cotton') || !bid || !G.isOpen(bid)) return;
+    const i = (S.shops[bid] || []).findIndex((r) => r.it.k === 'eq' && r.it.eq.base === 'cotton'); if (i < 0 || !this.enter(bid)) return;
+    if (S.silver >= G.buyPrice(G.shopRows()[i]) + 10) {
+      if (!S.pack.some((x) => !x)) { const keep = ['tinder', 'wood', 'pot_hp', 'ration', 'bread', 'tarp', 'bedroll', 'stove']; let bi = -1, bv = Infinity; S.pack.forEach((it, j) => { if (it && !keep.includes(it.k) && it.k !== 'eq') { const v = (G.sellPrice(it) || 0) * (it.n || 1); if (v < bv) { bv = v; bi = j; } } }); if (bi >= 0) S.pack[bi] = null; } // 騰一格（同 freeSlotFor 的丟法）
+      G.selectShop(i); const s0 = S.silver; G.buy(); this.tag('spend', 'cotton', s0 - S.silver);
+      const j = S.pack.findIndex((x) => x && x.k === 'eq' && x.eq.base === 'cotton');
+      if (j >= 0) { const old = S.equip.chest; G.useItem(j); this.rec.cotton = (this.rec.cotton || 0) + 1; const k = S.pack.findIndex((x) => x && x.k === 'eq' && x.eq === old); if (k >= 0) G.sell(k, 1); } // 換下來的那件當場賣回（行囊只有 10 格，留著會少一格放貨）
+    }
+    G.setTab(null);
+  }
+}
+
 const GROUPS = {
   prep: (sd) => { const p = new Prep(sd, { xiong: true, lodge: true }); p.dayXiongCare = p.dayPrep; return [p, 'xiong']; },
+  prepCotton: (sd) => { const p = new PrepCotton(sd, { xiong: true, lodge: true }); p.dayXiongCare = p.dayPrep; return [p, 'xiong']; },
   lodge: (sd) => { const p = new Lodger(sd, { xiong: true, lodge: true }); p.dayXiongCare = p.dayXiongLodge; return [p, 'xiong']; },
   naive: (sd) => [new P.Player(sd, {}), 'naive'],
   xiongNaive: (sd) => [new P.Player(sd, { xiong: true }), 'xiongNaive'],
 };
-module.exports = { Prep, GROUPS };
+module.exports = { Prep, PrepCotton, GROUPS };
 if (require.main === module) main();
 function main() {
   const groups = (process.argv[2] || 'prep,lodge,naive,xiongNaive').split(','), N = +(process.argv[3] || 200), DAYS = +(process.argv[4] || 120), OUT = process.argv[5];

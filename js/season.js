@@ -71,6 +71,68 @@ window.SHL_SEASON = (function () {
     const m = cell('PRICE.' + c, loc, t);
     return m > 1 ? D.SEASONS[TM.seasonOf(t)] + '貴' : m < 1 ? D.SEASONS[TM.seasonOf(t)] + '便宜' : '';
   }
-  function set(v) { on = v !== false; return on; }
-  return { cell, region, yieldAdd, capOf, catOf, coldAfter, priceMult, ambushMul, tideGap, changeLine, tag, set, isOn: () => on };
+  // ================= DEV-SEASON-2：作息（第 7 節） =================
+  const festDef = (id) => SD.FEST.find((F) => F.id === id);
+  // 某場節慶在 t 時進行中的那一次：回傳 { start, end, day }（day＝祭日 00:00）；不在就 null。祭最長 31 小時，往回看 2 日
+  function festSpan(id, t) {
+    const F = festDef(id); if (!F) return null;
+    for (let k = 0; k <= 2; k++) {
+      const day = (TM.dayOf(t) - 1 - k) * 1440;
+      if (TM.seasonOf(day) !== F.season || TM.dayOfSeason(day) !== F.dayOfSeason) continue;
+      const start = day + F.startMin, end = start + F.durationH * 60;
+      if (t >= start && t < end) return { start, end, day };
+    }
+    return null;
+  }
+  const hasHours = (B) => { const h = TM.hoursOf(B); return !!h && !B.black && h[0] < h[1]; }; // 黑市、跨午夜、24 小時的不管
+  // 7.1＋7.2：這時段關門回傳 false；其餘 undefined（不回傳 true，跟颱風提早關、出缺、黑市的覆寫不衝突）
+  function hours(B, t, bid) {
+    if (!on || !B || !hasHours(B)) return undefined;
+    const m = TM.minOfDay(t), s = TM.seasonOf(t);
+    if (SD.HOURS.some((r) => r.season.includes(s) && r.types.includes(B.type) && m >= TM.hoursOf(B)[0] && m < r.open)) return false;
+    return closed(B, t, bid) ? false : undefined;
+  }
+  function closed(B, t, bid) {
+    if (!D.regionOf || D.regionOf(B.place) !== 'hy') return false; // 這一包只做灰窯原
+    return SD.CLOSED.some((c) => {
+      if (!(c.bid ? c.bid.includes(bid) : c.types.includes(B.type))) return false;
+      if (!c.day) return !!festSpan(c.fest, t);
+      const F = festDef(c.fest); return TM.seasonOf(t) === F.season && TM.dayOfSeason(t) === F.dayOfSeason;
+    });
+  }
+  // 7.3：街上的人在不在（純函式）。歲除夜全部在
+  function present(npc, t) {
+    if (!on) return true;
+    const R = SD.STREET[npc]; if (!R) return true;
+    const A = SD.STREET_ALL, sp = festSpan(A.fest, t); if (sp && t < sp.day + A.to) return true;
+    const ph = TM.phaseOf(t), s = TM.seasonOf(t);
+    return !R.away.some((a) => a.phase.includes(ph) && (!a.season || a.season.includes(s)));
+  }
+  // 4.4：該店今天多上架的列（照 stock 格式，加在貨架最後）
+  function stockAdd(bid, t) {
+    if (!on) return [];
+    const k = (s, d) => s * 100 + d, now = k(TM.seasonOf(t), TM.dayOfSeason(t)), out = [];
+    SD.STOCK.forEach((r) => { if (r.bid.includes(bid) && now >= k(r.from[0], r.from[1]) && now <= k(r.to[0], r.to[1])) for (let i = 0; i < (r.n || 1); i++) r.rows.forEach((x) => out.push(x)); });
+    return out;
+  }
+  // 7.4：冬天老人死亡倍率；a、b＝日結區間（a, b] 的日號，跨季時取各日的平均
+  function npcDeathMul(age, a, b) {
+    const N = SD.NPC_DEATH; if (!on || age < N.minAge) return 1;
+    let v = 0; const n = Math.max(1, b - a);
+    for (let d = b - n + 1; d <= b; d++) v += N.mult[TM.seasonOf((d - 1) * 1440)];
+    return v / n;
+  }
+  // 地點寒冷差異的分區預設（SPEC-TIME 6.4）：地點自己沒寫時用
+  function coldOffset(loc) { if (!on) return 0; const R = SD.REGION[region(loc)]; return R && R.COLD_OFFSET !== undefined ? R.COLD_OFFSET : DEF().COLD_OFFSET || 0; }
+  TM.mod('shopHours', (c) => hours(D.BUILDINGS[c.bid], c.t, c.bid));
+
+  let hidden = []; // 關掉時收起本表新加的節慶（D.CAL_EVENTS 回到只有既有的那幾筆）
+  function set(v) {
+    on = v !== false; const C = D.CAL_EVENTS;
+    if (!on && !hidden.length) { hidden = C.filter((E) => E.src === 'season'); hidden.forEach((E) => C.splice(C.indexOf(E), 1)); }
+    if (on && hidden.length) { hidden.forEach((E) => C.push(E)); hidden = []; }
+    return on;
+  }
+  return { cell, region, yieldAdd, capOf, catOf, coldAfter, priceMult, ambushMul, tideGap, changeLine, tag, set, isOn: () => on,
+    festSpan, hours, closed, present, stockAdd, npcDeathMul, coldOffset };
 })();
