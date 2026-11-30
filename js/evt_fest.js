@@ -475,6 +475,8 @@ window.SHL_FEST = (function () {
     },
   });
 
+  TM.on('combat.start', (x) => { if (x.ctx.ext === 'fest') x.ctx.noWu = true; }); // DEV-MAGIC-e：大會比武（預選、正賽）不准禁術（SPEC-MAGIC Q8 甲；js/magic.js 讀 ctx.noWu 判輸）
+
   // ================= GD-47 射圃：比武期間做成別名指到校場（5.3.1） =================
   function syncAlias() {
     const A = D.SITE_ALIAS; if (!A) return;

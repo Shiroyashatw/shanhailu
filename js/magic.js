@@ -5,7 +5,7 @@
  * DEV-MAGIC-d 霧（禁術，第 7 節）：施術與確認框、永久代價（年齡、手、失味、霧蝕）、查表 mods()、妖術、懂行的人說破、老死、殘頁、徵兆牌、墓誌銘。
  * 沒學過任何術（S.spells 不存在或空）時：不建欄位、不擲任何骰、畫面不出任何東西，行為跟沒有這一檔一樣。
  * 存檔（缺欄位＝沒學過；不做舊檔相容）：S.spells [id]、S.qi、S.magic { light: 照明到期的時刻 }；S.curse { bk, lend: { v, until } }（第一次放咒才建）；戰鬥中 c.chant { id, tgt, qi }、c.shield { v, beats }。
- * 地城（SPEC-DUN 5.6）：SHL_DUN.channel(n, onDone, onBreak) 在就用它吟唱；引歸咒另要 SHL_DUN.recall()（撤出流程、不必站樓梯），兩個都在才出現。
+ * 地城（SPEC-DUN 5.6）：SHL_DUN.channel(n, onDone, onBreak) 在就用它吟唱；掌燈祝另呼叫 SHL_DUN.lightSpell(步數)（DEV-MAGIC-e）；引歸咒另要 SHL_DUN.recall()（撤出流程、不必站樓梯），兩個都在才出現。
  *   照明給地城讀：SHL_MAGIC.light(t) → 0｜2。
  */
 'use strict';
@@ -68,7 +68,7 @@ window.SHL_MAGIC = (function () {
   function payBack(id) {
     const s = S(), b = SP[id].back; if (!b) return;
     const h = perk(id, 'back') || 1, out = [];
-    if (b.hp) { const n = Math.min(Math.round(b.hp * h), Math.max(0, s.hp - 1)); s.hp -= n; out.push(tx(STR.backHp, { n })); }
+    if (b.hp) { const n = Math.min(Math.round(b.hp * h), Math.max(0, s.hp - (s.combat && s.combat.ctx.spar ? Math.ceil(K.maxHp() * 0.2) : 1))); s.hp -= n; out.push(tx(STR.backHp, { n })); } // DEV-MAGIC-e：比武時不讓反噬把你扣到判輸線下
     if (b.fat) { const n = Math.round(b.fat * h); s.fat = clamp(s.fat + n, 0, 100); out.push(tx(STR.backFat, { n })); }
     if (b.maxhp) {
       if (!s.curse) s.curse = { bk: 0, lend: null };
@@ -125,8 +125,8 @@ window.SHL_MAGIC = (function () {
     return known().filter((id) => SP[id].when.combat && !(id === 'duanwu' && mods().right)).map((id) => { // 兩手都廢：斷霧掌消失
       const sp = SP[id], cd = c.cds[id] || 0, q = cost(id), pk = bkPeek(id);
       if (isWu(id)) { // DEV-MAGIC-d 禁術：一場一次；還魂霧只在生命 ≤25% 時能用；不耗氣
-        const used = (c.forbidUsed || []).includes(id), low = sp.only && S().hp > K.maxHp() * sp.only.hpBelow;
-        return { id, kind: 'spell', name: sp.name, ic: sp.ic, g: sp.g, cd: 0, disabled: used || low, desc: sp.desc + (used ? '・' + STR.wuUsed : low ? '・' + STR.wuHigh : '') };
+        const used = (c.forbidUsed || []).includes(id), spar = sp.only && c.ctx.spar, low = sp.only && S().hp > K.maxHp() * sp.only.hpBelow; // DEV-MAGIC-e：比武不致死，還魂霧不能用
+        return { id, kind: 'spell', name: sp.name, ic: sp.ic, g: sp.g, cd: 0, disabled: used || spar || low, desc: sp.desc + (used ? '・' + STR.wuUsed : spar ? '・' + STR.wuSpar : low ? '・' + STR.wuHigh : '') };
       }
       return { id, kind: 'spell', name: sp.name, ic: sp.ic, g: sp.g, cd, qi: q, disabled: cd > 0 || qi() < q,
         desc: sp.desc + '（氣 ' + q + (castOf(id) ? '、吟唱 ' + castOf(id) : '') + '、冷卻 ' + (sp.cd || 0) + '）' + (pk ? '・' + pk : '') + (qi() < q ? '・' + STR.noQi : '') };
@@ -237,7 +237,7 @@ window.SHL_MAGIC = (function () {
     const s = S(), sp = SP[id];
     sp.fx.forEach((f) => {
       if (f.k === 'heal') { const mh = K.maxHp(), d = Math.max(0, Math.min(mh - s.hp, Math.round(f.base + (f.kp || 0) * power(id)))); s.hp += d; K.log(tx(STR.heal, { name: sp.name, d }), 'good'); }
-      else if (f.k === 'light') { const st = plv(id) >= 50 && f.steps50 ? f.steps50 : f.steps; s.magic = s.magic || {}; s.magic.light = s.t + st * M.STEP; K.log(tx(STR.light, { h: st * M.STEP / 60 }), 'good'); }
+      else if (f.k === 'light') { const st = plv(id) >= 50 && f.steps50 ? f.steps50 : f.steps; s.magic = s.magic || {}; s.magic.light = s.t + st * M.STEP; if (inDun() && DUN().lightSpell) DUN().lightSpell(st); K.log(tx(STR.light, { h: st * M.STEP / 60 }), 'good'); } // DEV-MAGIC-e：地城的照明值 +2（跟提燈取一個）
       else if (f.k === 'recall') { K.log(STR.recall, 'good'); DUN().recall(); }
     });
   }
@@ -444,6 +444,7 @@ window.SHL_MAGIC = (function () {
       const mh = K.maxHp(); out.push(tx(STR.wuBody, { a: mh, b: Math.max(10, mh + P.maxhp) }));
       if (!(f && f.tasteless)) { out.push(STR.wuTaste); twice = true; }
     }
+    if (S().combat && S().combat.ctx.noWu) out.unshift(STR.wuFoulAsk); // DEV-MAGIC-e：大會比武用禁術當場判輸
     return { lines: out, twice };
   }
   // 戰鬥中按下禁術：先開確認框（game.js combatAction 呼叫；回 true＝已攔下）
@@ -488,6 +489,7 @@ window.SHL_MAGIC = (function () {
     K.log(tx(STR.wuCastLog, { name: sp.name }), 'bad'); cb.fx({ t: 'p_text', text: sp.name, bad: true });
     K.addCorrupt(sp.use.corrupt);
     payPrice(id);
+    if (c.ctx.noWu) return foul(); // DEV-MAGIC-e：大會比武（js/evt_fest.js 設 ctx.noWu）
     if (sp.target === 'foes') c.enemies.filter((e) => e.hp > 0).forEach((e) => resolve(id, e));
     else resolve(id, sp.target === 'self' ? null : tgt);
     witness();
@@ -516,6 +518,15 @@ window.SHL_MAGIC = (function () {
     const drop = side === 'left' ? ['off'].concat(s.equip.main && K.eqBase(s.equip.main).twoHanded ? ['main'] : []) : ['main'];
     drop.forEach((sl) => { const eq = s.equip[sl]; if (!eq) return; s.equip[sl] = null; K.addItem({ k: 'eq', eq }); K.log(tx(STR.wuDrop, { name: eq.name })); });
   }
+  // DEV-MAGIC-e 比武用禁術（Q8 甲）：當場判輸，台下人人看見＝記「妖術」（不擲發現率）
+  function foul() {
+    const L = window.SHL_LAW, loc = S().combat.ctx.node || S().loc;
+    K.log(STR.wuFoul, 'bad');
+    if (L) L.act('yaoshu', { seen: true, detected: true, loc });
+    K.cb.end('lose'); return K.commit();
+  }
+  // 鬥坑術者（10.3）：名冊上的鬥士照 pid 用世界擲骰決定是不是術者；是的話玩家對上他時換成會唸咒的那一型（NPC 之間的勝負不變）
+  function pitFoe(pid, id) { return pid > 0 && D.ENEMIES[id + 'm'] && K.wrnd('mg:pitmage', 0, pid) < M.PIT.p ? id + 'm' : id; }
   // 「妖術」（7.5）：有王法、軍規的地方，照 SPEC-02 的發現率再乘天候的潛行倍率；世界擲骰。地城、荒野、黑水管轄不管
   function witness() {
     const L = window.SHL_LAW, s = S(), c = s.combat, loc = (c && c.ctx && c.ctx.node) || s.loc;
@@ -627,7 +638,8 @@ window.SHL_MAGIC = (function () {
     if (a === 'wuno') return askNo();
   }
 
-  return { mods, handBlock, handMul, handNo, tasteless, ask, castNow, askHtml, wuChips, epitaph, preview, // DEV-MAGIC-d
+  return { pitFoe, // DEV-MAGIC-e
+    mods, handBlock, handMul, handNo, tasteless, ask, castNow, askHtml, wuChips, epitaph, preview, // DEV-MAGIC-d
     useFu, fuCombat, fuUse, learnFu, fuDexHtml, bk, tier, burstAt, bkOf, bkPeek, addBk, hitAdd, hpAdd, hpMult, medUsed, bkChip, learnRx, on, qiOn, maxQi, qi, addQi, power, cost, castOf, interruptP, light, learn, readPage, teach, teachers, canCastOn,
     combatActs, ready, cast, hurt, absorb, waitQi, fieldCast, fieldWhy, sit, qiBar, tabHtml, teachBtns, wildHtml, charHtml, uiAct };
 })();

@@ -205,7 +205,7 @@ window.SHL_PIT = (function () {
     out.push({ kind: 'beast', beast: B[0], s: B[1] });
     return out;
   }
-  const foeId = (o) => (o.kind === 'beast' ? 'pit_' + o.beast : 'pit_s' + tierS(o.s));
+  const foeId = (o) => (o.kind === 'beast' ? 'pit_' + o.beast : window.SHL_MAGIC ? window.SHL_MAGIC.pitFoe(o.pid, 'pit_s' + tierS(o.s)) : 'pit_s' + tierS(o.s)); // DEV-MAGIC-e：術者（js/magic.js pitFoe）
   // 押自己的賠率（6.7；畫面上「押 10 兩、贏了拿回 X 兩」）。押注本身是 DEV-ARENA-c
   function selfOdds(o) {
     const E = D.ENEMIES[foeId(o)], wd = G.weaponDmg(), my = (wd[0] + wd[1]) / 2, his = (E.dmg[0] + E.dmg[1]) / 2;
