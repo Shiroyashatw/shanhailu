@@ -199,7 +199,7 @@ window.SHL_LAW = (function () {
     const s = st(), t = K.townOf(s.loc); if (!t || !(t.O < L.PICKPOCKET.O)) return 0;
     const wd = wdayOf(); if (s.law.pick[s.loc] === wd) return 0;
     s.law.pick[s.loc] = wd;
-    if (K.rnd() >= L.PICKPOCKET.p) return 0;
+    if (K.rnd() >= L.PICKPOCKET.p * TM.modMul('law.pickP', { town: s.loc })) return 0; // DEV-DARK-a：流向帳 mh（扒手變多）
     const P = L.PICKPOCKET, n = Math.min(P.lo + Math.floor(K.rnd() * (P.hi - P.lo + 1)), Math.floor(s.silver * P.maxPct));
     if (n <= 0) return 0;
     s.silver -= n; K.log(tx(STR.pickpocket, { n }), 'bad');
@@ -237,6 +237,7 @@ window.SHL_LAW = (function () {
     if (window.SHL_FAVOR) p *= window.SHL_FAVOR.cover(loc); // DEV-FAVOR 4.4：恩人的地方有人掩護，發現率 ×0.5
     if (o.stealOk) p *= L.STEAL_OK_MULT;
     if (o.silenced) p *= L.SILENCE_MULT;
+    p += TM.modAdd('law.detect', { loc }); // DEV-DARK-a：鎮衙加派（S.dark.watch）
     return clamp(p, P.lo, P.hi);
   }
   function sPub(tid) { const P = L.P_DETECT; return clamp(pBase(tid), P.lo, P.hi) / L.S_PUB_NORM; }
