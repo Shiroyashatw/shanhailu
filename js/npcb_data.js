@@ -173,4 +173,64 @@
       giftBtn: '送禮（{n} 兩）', giftOk: '禮送到了。', dawnNo: '破曉的考績不收禮。這事傳開了，對你沒好處。', canvass: '拉票', canvassOk: '跑了一圈，有人點頭了。', canvassNo: '跑了一圈，沒人搭理。',
       cand: '你舉薦的人：{who}（{seat}）・加分 {n}' },
   };
+
+  // ================= DEV-NPC-B3：玩家當首領（SPEC-NPC-B 第 7 節、10.1；Q1 甲：百夫長、窯首） =================
+  Object.assign(D.LEAD.SCORE, { player: 25, win: 50, suspect: -10, featMax: 25, relMax: 12, rel: { known: 2, old: 3 } });
+  Object.assign(D.LEAD, {
+    // 7.2 資格；feat 任一項達到就算（百夫長：守住獸潮全三波 2 次或剿匪 1 次）；favor：地方好感（有 FAVOR 時）
+    PLAYABLE: {
+      seat_dy_recruit: { f: 'dawn', rank: 3, days: 30, rep: 60, karma: ['normal', 'good', 'yi'], wanted: 0, feat: [['mil:tide3:dawn', 2], ['clear_camp', 1]], favor: ['duyin', 'known'], at: 'dy_board' },
+      seat_yb_head: { f: 'yaobang', rank: 2, days: 30, rep: 60, karmaNot: ['xiong'], wantedMax: 1, feat: [['probe:vein', 3]], favor: ['huiyao', 'known'], at: 'np_miner' },
+    },
+    // 7.3 玩家的功績（上限 featMax）與交情（上限 relMax；這些職位的現任跟你熟人 +2、老交情 +3）
+    FEAT: {
+      seat_dy_recruit: { rep: [60, 2, 10], top: [2, 6], fest: { 1: 5, 2: 3, 4: 1 }, camp: [2, 4] },
+      seat_yb_head: { rep: [60, 2, 10], jobs: [30, 8], vein: [3, 7] },
+    },
+    REL_SEATS: { seat_dy_recruit: D.REL.DAWN, seat_yb_head: ['seat_hy_miner', 'seat_hy_smith', 'seat_hy_shrine'] }, // 赤石礦戶沒有職位，第一版不算
+    PAY: { seat_dy_recruit: 60 }, FUND: { seat_dy_recruit: 40, skimCatch: 0.15, skimFire: 2, fireW: 5, buy: 1.1 }, // fireW：撤職時軍規妨礙 +5（obstruct 在軍規是 0，照 7.4 直接給數）
+    DUES: { low: 15, mid: 25, high: 40 }, DUES_SUP: { low: 2, mid: 0, high: -3 },
+    ORE: { low: 0.95, mid: 1.0, high: 1.05 }, ORE_SUP: { low: -3, mid: 0, high: 2 },
+    SUP: { start: 60, floor: 30, perVisit: -10, task: -15, skim: -20, exposeP: 0.10, away: [20, 40], holderBase: 20, holderMult: 0.6, taxSide: 5 },
+    EVERY: 10, COOL: 30, EVIL_DAYS: 30,
+    // 7.4 政策（百夫長：嚴守、寬待＝6.3 表的嚴、寬；練兵＝破曉差事銀兩 +10%）、派差事（權重 ×2）、用人（下屬位出缺時挑人）
+    POL: { seat_dy_recruit: ['yan', 'kuan', 'drill'] }, DRILL: 1.1,
+    JOB: { seat_dy_recruit: { f: 'dawn', entry: 'dy_board', key: 'op', opts: ['clear', 'convoy', 'patrol'] }, seat_yb_head: { f: 'yaobang', key: 'item', opts: ['ore_fe', 'ore_cu', 'bog_iron', 'ore_xs'] } }, JOB_W: 2,
+    UNDER: { seat_dy_recruit: ['seat_px_runner', 'seat_px_recruit'], seat_yb_head: ['seat_hy_miner'] }, CANDS: 2,
+    // 7.4 每季一件事務（季初抽，10 日內處理）
+    TASKS: { seat_dy_recruit: ['pay', 'desert', 'line'], seat_yb_head: ['cave', 'tax', 'wage'] }, TASK_DAYS: 10,
+    TASK: { pay: 30, desertH: 4, desertRep: -2, caveH: 2, cavePay: 20, caveFavor: -2, wage: 30, wageCut: 30 },
+    VISIT_H: 1,
+  });
+  D.NPC.ACT.appoint = 'normal'; D.NPC.ACT.muster = 'normal'; // 用人、點兵：孩童不在名單上（SPEC-CHILD）
+  if (!D.NPC.EVS.includes('resign')) D.NPC.EVS.push('resign'); // 世間誌「卸任」（存檔用 EVS 的序號，只加在最後）
+  if (D.NPC_STR) { D.NPC_STR.ev.resign = '卸任'; Object.assign(D.NPC_STR.cause, { lead_sup: '失了人心', lead_away: '久不到任', lead_fired: '剋扣被撤職', lead_exposed: '被告發撤職', lead_law: '犯了事', lead_quit: '離開了' }); }
+  Object.assign(D.LEAD_STR.exam, { me: '自己報名：{seat}', meSub: '要過半（50 分）才當得上', meOk: '你報了名，參選{seat}。', meCand: '你自己參選{seat}・加分 {n}',
+    tmpNotice: '【告示】{seat}出缺，臨時{kind}定在第 {d} 日（{at}揭曉）。', tmpKind: { exam: '考績', elect: '推舉' } });
+  Object.assign(D.LEAD_STR.exam.name, { tmp_dawn: '臨時考績', tmp_yaobang: '臨時推舉' });
+  D.LEAD_STR.p3 = {
+    title: { seat_dy_recruit: '百夫長', seat_yb_head: '窯首' },
+    held: '曾任{list}', take: '你當上了{seat}。', lose: '你卸下了{seat}的位子（{why}）。三十日內不能再參選。',
+    why: { lead_sup: '支持的人散了', lead_away: '太久沒到任', lead_fired: '剋扣公費被查了兩次', lead_exposed: '有人告了你', lead_law: '你犯了事', lead_quit: '你離開了', exam: '考績落選', elect: '推舉落選' },
+    btn: '首領事務', btnSub: '支持度 {sup}・下次{visit} 第 {d} 日', view: '{seat}事務',
+    sup: '支持度 {sup}（低於 30 就保不住）', since: '第 {d} 日上任', nextVisit: '下次{visit}：第 {d} 日前', acting: '你太久沒到任，位子由人代理中。',
+    visit: { seat_dy_recruit: '點兵', seat_yb_head: '議事' }, visitBtn: '{visit}（1 小時）', visitNo: '要在{at}才能{visit}。',
+    mustered: '你點了一遍兵：{list}。', musterNone: '營裡沒什麼人。', talked: '你跟老礦工把礦上的事議了一遍。',
+    visitMiss: '十日沒{visit}，底下的人有怨言（支持度 −10）。',
+    pol: { yan: '嚴守', kuan: '寬待', drill: '練兵' }, polHead: '政策（一季改一次）',
+    ore: { low: '壓價', mid: '照常', high: '抬價' }, oreHead: '礦價（一季改一次）', dues: { low: '低', mid: '中', high: '高' }, duesHead: '規費（一季改一次）',
+    jobHead: '派差事（一季改一次）', jobNone: '不指定', op: { clear: '剿匪', convoy: '護送', patrol: '巡路' },
+    fund: { aid: '撥進渡陰軍費', buy: '買軍需', skim: '私吞' }, fundHead: '公費（每 10 日 40 兩）',
+    once: '這一季已經改過了。', set: '{head}：{v}。',
+    pay: '{seat}的俸 {n} 兩。', aid: '公費 {n} 兩撥進了渡陰的軍費。', buy: '公費買了軍需：十日內破曉差事銀兩 +10%。', skim: '你把公費 {n} 兩收進了自己口袋。',
+    caught: '上頭查帳，發現公費對不上（支持度 −20）。', dues: '收了規費 {n} 兩。',
+    under: '用人：{seat}出缺', pick: '用{who}', picked: '你用了{who}當{seat}。',
+    task: { pay: '新兵鬧餉', desert: '逃兵抓回來了', line: '守線徵召', cave: '礦道塌方', tax: '窯稅之爭', wage: '窯工討薪' },
+    taskHead: '本季事務：{name}（第 {d} 日前）', taskDone: '本季事務處理完了。', taskMiss: '「{name}」沒處理，底下的人寒了心（支持度 −15）。',
+    tAct: { pay: '付 30 兩', speak: '請教頭說句話（1 份人情）', escort: '押送一趟（4 小時）', release: '放走（破曉聲望 −2）', dig: '下去挖人（2 小時）', hire: '付 20 兩請人', wagePay: '付 30 兩', cut: '規費降一檔一季' },
+    lineNote: '下一次獸潮到渡陰守線出場就算數。', taxNote: '到灰窯鎮衙處理「窯稅之爭」；替窯幫瞞報算站窯幫這邊（支持度 +5）。',
+    tOk: '事情擺平了。', expose: '挑戰你的人把你的事捅到了上頭。', actingLog: '你二十日沒到{town}，{seat}的事由底下的人代理（再二十日不到就丟了位子）。',
+    need: { seat: '已坐著一個首領位', cool: '卸任後第 {d} 日才能再參選', rank: '要{rank}', days: '{rank}滿 {n} 日（{have}）', rep: '聲望 {have}/{n}', karma: '善惡不合',
+      wanted: '通緝中', feat: { seat_dy_recruit: '守住獸潮全三波 2 次或剿匪 1 次', seat_yb_head: '探脈找到新礦脈 3 次' }, favor: '{place}地方好感要熟面' },
+  };
 })();

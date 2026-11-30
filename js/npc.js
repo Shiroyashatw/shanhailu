@@ -519,15 +519,15 @@ window.SHL_NPC = (function () {
   // Q-N1 甲：職位名在前；首領、匿名、不接姓的職位只顯示職位名
   function label(npc) {
     const s = seatOf(npc); if (!s || s.fixed || !ensure()) return null;
-    const st = NP().seats[s.id], p = seatHolder(s.id);
+    const st = NP().seats[s.id], p = seatHolder(s.id), me = st.p === 0; // DEV-NPC-B3：pid 0＝玩家坐這個位子（SPEC-NPC-B 7.7）
     const nameOk2 = p && s.takesSurname && !s.anon && s.tier !== 'head';
-    return { role: s.title, full: nameOk2 ? full(p) : '', nick: p && p.met >= 3 && p.nick ? nickStr(p) : '', vacant: !p, acting: !!st.act, pid: p ? p.pid : null };
+    return { role: s.title, full: me ? K.fullName() : nameOk2 ? full(p) : '', nick: p && p.met >= 3 && p.nick ? nickStr(p) : '', vacant: !p && !me, acting: !!st.act, pid: p ? p.pid : null };
   }
   function labelText(npc) {
     const L = label(npc); if (!L) return null;
     return L.role + (L.full ? '　' + L.full : '') + (L.acting ? '（' + STR.acting + '）' : '') + (L.vacant ? '（' + STR.vacant + '）' : '') + (L.nick ? '・' + STR.nick.replace('{nick}', L.nick) : '') + (L.pid && api.relMark ? api.relMark(L.pid) : ''); // DEV-NPC-B1：熟、老、嫌、怨、仇
   }
-  function vacant(npc) { const s = seatOf(npc); return !!(s && !s.fixed && S() && W().np && !seatHolder(s.id)); }
+  function vacant(npc) { const s = seatOf(npc); return !!(s && !s.fixed && S() && W().np && !seatHolder(s.id) && NP().seats[s.id].p !== 0); }
   function canSign(npc) { const s = seatOf(npc); return !(s && !s.fixed && S() && W().np && NP().seats[s.id].act); }
   function fresh(npc) { const s = seatOf(npc); if (!s || s.fixed || !S() || !W().np) return false; const st = NP().seats[s.id]; return !!st.p && st.since > 0 && today() - st.since < C.FRESH_DAYS; }
   // 臉：開局那一位用既有頭像；後來的人用既有的路人圖（不畫新圖），依外貌傾向與年紀
@@ -602,7 +602,7 @@ window.SHL_NPC = (function () {
     SEAT_IDS.forEach((id) => {
       const s = SEATS[id]; if (s.hidden) return;
       const p = seatHolder(id), st = NP().seats[id];
-      h += '<div class="cx" data-testid="seat-' + id + '"><b>' + esc(s.title) + '</b>　' + (p ? esc(full(p)) + (st.act ? '（' + STR.acting + '）' : '') : '<span class="sub">' + STR.vacant + '</span>') + '</div>';
+      h += '<div class="cx" data-testid="seat-' + id + '"><b>' + esc(s.title) + '</b>　' + (p ? esc(full(p)) + (st.act ? '（' + STR.acting + '）' : '') : st.p === 0 ? esc(K.fullName()) : '<span class="sub">' + STR.vacant + '</span>') + '</div>';
     });
     h += '</div><h3>' + STR.chronHead + '</h3><div data-testid="npc-chron">';
     const ch = W().chron.slice(-40).sort((a, b) => b.day - a.day);

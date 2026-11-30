@@ -49,7 +49,8 @@ window.SHL_NPCB2 = (function () {
   }
   function leadOf(id) {
     if (!ok() || !NP().seats[id]) return null;
-    const st = NP().seats[id], p = PPL()[st.p];
+    const st = NP().seats[id], p = PPL()[st.p], P3 = api.p3;
+    if (st.p === 0 && P3) return { p: null, temper: P3.temper(id), acting: P3.acting(id), vacant: false, player: true }; // DEV-NPC-B3：玩家坐的位子，性情換成你的政策
     return { p: alive(p) && !st.act ? p : null, temper: alive(p) && !st.act ? temper(p) : null, acting: !!st.act, vacant: !st.p, player: false };
   }
 
@@ -60,7 +61,7 @@ window.SHL_NPCB2 = (function () {
     if (!ok() || !cityOn) return;
     C.LEADS.forEach((id) => {
       const L = leadOf(id), s = SEATS[id]; if (!L) return;
-      if (!L.p) { add({ town: s.town, O: C.VACANT.O }); return; }
+      if (L.player ? L.acting : !L.p) { add({ town: s.town, O: C.VACANT.O }); return; }
       const fx = C.FX[id], f = fx && fx.town && fx[L.temper];
       if (f) add({ town: fx.town, P: f.P || 0, O: f.O || 0, tax: f.tax || 0 });
     });
@@ -237,7 +238,7 @@ window.SHL_NPCB2 = (function () {
   function recCands(town) { const P = PPL(), out = []; for (const id in P) if (recOk(P[id], town)) out.push(P[id]); return N.pickable('recommend', out).slice(0, 3); }
   function upHolder(s) { const up = s && s.up && D.BUILDINGS[s.up]; const p = up && N.holderOf(up.npc); return alive(p) ? p : null; }
   const spendable = (p) => (p && !N.rel(p).chou ? Math.min(C.REC.max, Math.max(0, N.rel(p).qing)) : 0);
-  function vacantSeat(B) { const id = B && B.npc && D.SEAT_OF[B.npc], s = id && SEATS[id], st = s && NP().seats[id]; return st && (!st.p || st.act) && s.succession !== 'hereditary' && !s.fixed ? s : null; }
+  function vacantSeat(B) { const id = B && B.npc && D.SEAT_OF[B.npc], s = id && SEATS[id], st = s && NP().seats[id]; return st && st.p !== 0 && (!st.p || st.act) && s.succession !== 'hereditary' && !s.fixed ? s : null; }
   function recommend(pid, n) {
     const B = D.BUILDINGS[S().townTab], s = vacantSeat(B), q = PPL()[pid]; if (!s || !q || q.rec || !recOk(q, s.town)) return '';
     n = Math.min(n | 0, spendable(upHolder(s)));
@@ -253,18 +254,20 @@ window.SHL_NPCB2 = (function () {
   // ================= 第 5 節 考績與推舉 =================
   const DEFS = C.EXAM.concat(C.ELECT);
   const yearOf = (d) => TM.yearOf((d - 1) * 1440); // 0 起算；畫面上的「第 y+1 年」
-  function seatsOf(E, y) { return E.seat ? ((y + 1) % E.every === 0 ? [E.seat] : []) : E.seats.concat((y + 1) % 2 === 1 ? E.odd || [] : []); } // 鴉首奇數年、窯首偶數年
+  function seatsOf(E, y) { if (E.tmp) return E.seats; return E.seat ? ((y + 1) % E.every === 0 ? [E.seat] : []) : E.seats.concat((y + 1) % 2 === 1 ? E.odd || [] : []); } // 鴉首奇數年、窯首偶數年
   const dayIn = (E, y) => y * 120 + E.season * 30 + E.day;
   function nextOf(E, d) { for (let y = yearOf(d); y <= yearOf(d) + 2; y++) if (seatsOf(E, y).length && dayIn(E, y) >= d) return { y, day: dayIn(E, y) }; return null; }
   const key = (E, y) => E.id + '@' + y;
   const nameE = (E) => STR.exam.name[E.id];
   const placeName = (bid) => D.BUILDINGS[bid].name;
   // 5.3 判定（世界自己跑＋玩家舉薦的人）；回 { seat, from, to }，有人換掉時 to ≠ from
+  // DEV-NPC-B3：玩家參選（ev.cand[0] ＝ 0）、玩家是現任（st.p ＝ 0）、臨時考績（E.tmp：位子空著，沒有現任）走同一套分數比
   function decide(id, E, ev, d) {
-    const s = SEATS[id], st = NP().seats[id], h = PPL()[st.p], SC = C.SCORE, elect = !!E.seat;
-    if (!alive(h) || st.act || h.status !== 'on' || N.isKid(h)) return null;
+    const s = SEATS[id], st = NP().seats[id], h = PPL()[st.p], SC = C.SCORE, elect = !!E.seat, P3 = api.p3, why = elect ? 'elect' : 'exam';
+    const mine = st.p === 0 && !!P3, vac = !!E.tmp && st.p === null, me = !!P3 && !mine && !!ev && !!ev.cand && ev.cand[0] === 0 && ev.cand[2] === id && P3.canLead(id).ok; // 報名後才犯事、被通緝：揭曉時不算
+    if (!mine && !vac && (!alive(h) || st.act || h.status !== 'on' || N.isKid(h))) return null;
     const U = (i) => (wr('exam:' + id, d, i) * 2 - 1) * SC.rnd;
-    const hs = SC.holder + U(0) + (elect ? SC.temperElect[temper(h)] || 0 : 0);
+    const hs = vac ? -Infinity : mine ? P3.holdScore() + U(0) : SC.holder + U(0) + (elect ? SC.temperElect[temper(h)] || 0 : 0);
     const dep = s.deputy ? holder(s.deputy) : null, depOk = alive(dep) && dep.status === 'on';
     const base = SC.chal[s.tier] || SC.chal.field, cs = base + U(1) + (depOk ? SC.deputy : 0);
     const rc = ev && ev.cand && ev.cand[2] === id ? PPL()[ev.cand[0]] : null, rcOk = alive(rc) && rc.status === 'res';
@@ -275,8 +278,14 @@ window.SHL_NPCB2 = (function () {
       rs = base + U(2) + SC.rec + bonus;
     }
     const pickWin = (r) => (r > hs && r >= cs ? 'rec' : cs > hs ? 'chal' : 'holder');
-    const win = pickWin(rs), win0 = rcOk ? pickWin(rs - bonus) : win;
-    if (win === 'holder') return { seat: id, from: h.pid, to: h.pid };
+    let win = pickWin(rs); const win0 = rcOk ? pickWin(rs - bonus) : win;
+    const ps = me ? P3.score(id, d) + ev.cand[1] + U(4) : -Infinity;
+    if (ps >= SC.win && ps > Math.max(hs, cs, rs)) win = 'me';
+    const from = vac ? null : mine ? 0 : h.pid;
+    if (win === 'me') { P3.take(id, vac ? null : h, d, why); return { seat: id, from, to: 0 }; }
+    if (win === 'holder') return { seat: id, from, to: from };
+    const nx = () => (win === 'rec' ? rc : depOk ? dep : N._t.poolPick(s, d) || undefined);
+    if (vac || mine) { if (mine) P3.lose(id, why, d, nx()); else N._t.fill(s, d, win === 'rec' ? rc : undefined); const nh = holder(id); return { seat: id, from, to: nh ? nh.pid : null }; }
     if (bonus > 0 && win0 !== win) N.relAdd(h, 'chou', R.BAD.unseated || 2, 'unseated'); // 5.4：你的介入讓結果翻盤
     const next = win === 'rec' ? rc : depOk ? dep : N._t.poolPick(s, d) || undefined;
     N._t.leave(s, h, 'replace', d, { to: wr('exam:' + id, d, 3) < C.UNSEATED.leave ? 'gone' : 'res', cause: elect ? 'elect' : 'exam', next });
@@ -284,27 +293,43 @@ window.SHL_NPCB2 = (function () {
   }
   function run(E, d) {
     if (!ok()) return null;
-    const y = yearOf(d), seats = seatsOf(E, y); if (!seats.length || dayIn(E, y) !== d) return null;
+    const y = E.tmp ? E.due : yearOf(d), seats = E.tmp ? E.seats : seatsOf(E, y); if (!seats.length || (!E.tmp && dayIn(E, y) !== d)) return null;
     const ev = (NP().lead && NP().lead.ev[key(E, y)]) || null;
     const res = seats.map((id) => decide(id, E, ev, d)).filter(Boolean);
     if (NP().lead) delete NP().lead.ev[key(E, y)];
     K.gameEvent('npc.exam', { id: E.id, kind: E.seat ? 'elect' : 'exam', seats, result: res.map((r) => [r.seat, r.from, r.to]) });
-    res.forEach((r) => { const p = PPL()[r.to]; K.log(tx(STR.exam.result, { name: nameE(E), seat: SEATS[r.seat].title, who: p ? full(p) : '', how: r.to === r.from ? STR.exam.stay : STR.exam.win }), r.to === r.from ? '' : 'good'); });
+    res.forEach((r) => { const p = PPL()[r.to]; K.log(tx(STR.exam.result, { name: nameE(E), seat: SEATS[r.seat].title, who: r.to === 0 ? K.fullName() : p ? full(p) : '', how: r.to === r.from ? STR.exam.stay : STR.exam.win }), r.to === r.from ? '' : 'good'); });
     return res;
   }
+  // 5.2 出缺時的臨時考績、臨時推舉（DEV-NPC-B3）：首領位出缺而且玩家有資格時，補位改成一次事件：告示當天貼、準備期＝空缺日數、到期（00:00）揭曉。
+  //   存 S.world.np.lead.tmp[職位] ＝ 揭曉日；開辦時把空缺的 until 收起來（npc.js 就不會自己補），到期由這裡補人。玩家沒資格時照 SPEC-NPC 5.3，不辦事件。
+  const tmpE = (id, due) => { const b = DEFS.find((E) => E.seat === id || (E.seats || []).includes(id)); return Object.assign({}, b, { id: 'tmp_' + b.id, tmp: true, seats: [id], due }); };
+  const tmps = () => (ok() && NP().lead && NP().lead.tmp ? Object.keys(NP().lead.tmp).map((id) => { const due = NP().lead.tmp[id]; return { E: tmpE(id, due), n: { y: due, day: due } }; }) : []);
+  function tmpDay(d) {
+    const P3 = api.p3; if (!P3) return;
+    tmps().forEach((x) => { if (x.n.day > d) return; const id = x.E.seats[0], st = NP().seats[id]; delete NP().lead.tmp[id]; if (st.p === null) run(x.E, d); });
+    Object.keys(C.PLAYABLE).forEach((id) => {
+      const st = NP().seats[id]; if (!st || st.p !== null || st.until === null || st.until <= d || (NP().lead && NP().lead.tmp && NP().lead.tmp[id]) || !P3.canLead(id).ok) return;
+      const L = X(true); L.tmp = L.tmp || {}; L.tmp[id] = st.until; st.until = null;
+      const E = tmpE(id, L.tmp[id]);
+      K.log(tx(STR.exam.tmpNotice, { seat: SEATS[id].title, kind: STR.exam.tmpKind[E.seat ? 'elect' : 'exam'], d: E.due, at: placeName(E.at) }), 'good');
+    });
+  }
+  const upcoming = (d) => DEFS.map((E) => ({ E, n: nextOf(E, d) })).concat(tmps());
   // 世界自己跑：今天到期的批次（模擬用；遊戲裡由 cal.event 的 12:00 呼叫 run）
   function calDay(d) { DEFS.forEach((E) => { const n = nextOf(E, d); if (n && n.day === d) run(E, d); }); }
   TM.on('cal.event', (e) => { if (!e || e.stage !== 'start' || !/^npcb_/.test(e.id)) return; const E = DEFS.find((x) => 'npcb_' + x.id === e.id); if (E) run(E, today()); });
   TM.on('time.newDay', (e) => {
     if (!ok()) return;
     const d = e.day;
+    tmpDay(d);
     DEFS.forEach((E) => { const n = nextOf(E, d); if (n && n.day - d === C.NOTICE) K.log(tx(STR.exam.notice, { place: D.NODES[D.BUILDINGS[E.at].place].name, name: nameE(E), d: n.day, at: placeName(E.at) }), ''); });
     const L = NP().lead; if (!L || !L.mail.length) return;
     L.mail = L.mail.filter((m) => { if (m.due > d) return true; const p = PPL()[m.pid]; if (alive(p) && p.seat) exposeRun(p, m.p); return false; });
   });
   // 準備期（D−7 到 D−1）在揭曉的建築
   function examHere(bid) {
-    const d = today(); return DEFS.map((E) => ({ E, n: nextOf(E, d) })).find((x) => x.E.at === bid && x.n && x.n.day - d >= 1 && x.n.day - d <= C.WINDOW) || null;
+    const d = today(); return upcoming(d).find((x) => x.E.at === bid && x.n && x.n.day - d >= 1 && (x.E.tmp || x.n.day - d <= C.WINDOW)) || null;
   }
   const evOf = (x, write) => { const k = key(x.E, x.n.y); if (write && !X(true).ev[k]) X(true).ev[k] = { cand: null, spk: 0, gift: 0, canv: 0, cday: -1 }; return X().ev[k] || null; };
   function speaker(x, cand) {
@@ -315,6 +340,10 @@ window.SHL_NPCB2 = (function () {
   function examAct(v, a, b) {
     const x = examHere(S().townTab); if (!x) return '';
     const SC = C.SCORE, ev = evOf(x, true), s0 = S();
+    if (v === 'me') { // DEV-NPC-B3：自己報名
+      const s = SEATS[a], P3 = api.p3; if (ev.cand || !s || !P3 || !(x.E.tmp ? x.E.seats : seatsOf(x.E, x.n.y)).includes(a) || !P3.canLead(a).ok) return '';
+      ev.cand = [0, 0, a]; return say(tx(STR.exam.meOk, { seat: s.title }), 'good');
+    }
     if (v === 'join') {
       const q = PPL()[+a], s = SEATS[b]; if (ev.cand || !s || !seatsOf(x.E, x.n.y).includes(b) || !recOk(q, s.town)) return '';
       N.recommend(q.pid, 0); ev.cand = [q.pid, 0, b]; return say(tx(STR.exam.joined, { who: full(q), seat: s.title }), 'good');
@@ -340,11 +369,11 @@ window.SHL_NPCB2 = (function () {
   function pins(S0) {
     if (!ok()) return '';
     const d = K.dayOf(S0.t);
-    return DEFS.map((E) => ({ E, n: nextOf(E, d) })).filter((x) => x.n && x.n.day - d <= C.NOTICE && D.BUILDINGS[x.E.at].place === S0.loc).map((x) => {
-      const ev = X().ev[key(x.E, x.n.y)], c = ev && ev.cand && PPL()[ev.cand[0]];
+    return upcoming(d).filter((x) => x.n && x.n.day - d <= C.NOTICE && D.BUILDINGS[x.E.at].place === S0.loc).map((x) => {
+      const ev = X().ev[key(x.E, x.n.y)], c = ev && ev.cand && (ev.cand[0] === 0 ? { sur: K.fullName(), given: '' } : PPL()[ev.cand[0]]);
       return '<div class="qsheet evtpin" data-testid="exam-pin-' + x.E.id + '" style="border-color:var(--gold)"><div class="qtar"><span class="ql">告示</span><b>' + esc(tx(STR.exam.pin, { name: nameE(x.E), d: x.n.day })) + '</b></div>'
         + '<div class="qwhere">' + esc(tx(STR.exam.pinSub, { at: placeName(x.E.at), n: seatsOf(x.E, x.n.y).length })) + '</div>'
-        + (c ? '<div class="qwhere">' + esc(tx(STR.exam.cand, { who: full(c), seat: SEATS[ev.cand[2]].title, n: ev.cand[1] })) + '</div>' : '') + '</div>';
+        + (c ? '<div class="qwhere">' + esc(tx(ev.cand[0] === 0 ? STR.exam.meCand : STR.exam.cand, { who: full(c), seat: SEATS[ev.cand[2]].title, n: ev.cand[1] })) + '</div>' : '') + '</div>';
     }).join('');
   }
   const EVT = window.SHL_EVT;
@@ -376,9 +405,11 @@ window.SHL_NPCB2 = (function () {
     const x = examHere(bid);
     if (x) {
       const ev = evOf(x), SC = C.SCORE;
-      if (!ev || !ev.cand) seatsOf(x.E, x.n.y).forEach((id) => recCands(SEATS[id].town).forEach((q) => add('exam:join:' + q.pid + ':' + id, tx(STR.exam.join, { who: full(q), seat: SEATS[id].title }), nameE(x.E), () => examAct('join', q.pid, id))));
+      const seats = x.E.tmp ? x.E.seats : seatsOf(x.E, x.n.y), P3 = api.p3;
+      if ((!ev || !ev.cand) && P3) seats.filter((id) => C.PLAYABLE[id] && !P3.holds(id)).forEach((id) => { const c = P3.canLead(id); add('exam:me:' + id, tx(STR.exam.me, { seat: SEATS[id].title }), c.ok ? STR.exam.meSub : c.lack.join('、'), () => examAct('me', id), !c.ok); });
+      if (!ev || !ev.cand) seats.forEach((id) => recCands(SEATS[id].town).forEach((q) => add('exam:join:' + q.pid + ':' + id, tx(STR.exam.join, { who: full(q), seat: SEATS[id].title }), nameE(x.E), () => examAct('join', q.pid, id))));
       else {
-        const c = PPL()[ev.cand[0]], note = tx(STR.exam.cand, { who: c ? full(c) : '', seat: SEATS[ev.cand[2]].title, n: ev.cand[1] });
+        const c = PPL()[ev.cand[0]], note = tx(ev.cand[0] === 0 ? STR.exam.meCand : STR.exam.cand, { who: c ? full(c) : '', seat: SEATS[ev.cand[2]].title, n: ev.cand[1] });
         add('exam:speak', STR.exam.speak, note, () => examAct('speak'), ev.spk >= SC.speakMax || !speaker(x, ev.cand));
         add('exam:gift', tx(STR.exam.giftBtn, { n: SC.giftPer }), note, () => examAct('gift'), ev.gift >= SC.giftMax);
         if (x.E.seat) add('exam:canvass', STR.exam.canvass, '2 小時・' + note, () => examAct('canvass'), ev.cday === today() || ev.canv >= SC.canvass[1]);
@@ -399,7 +430,7 @@ window.SHL_NPCB2 = (function () {
   const baseAct = N.relAct;
   N.relAct = (v) => (v === 'b2:open' ? (open(), K.commit()) : baseAct && baseAct(v));
 
-  const api = { cityFx: (v) => { cityOn = v !== false; if (DYN && DYN.recompute) DYN.recompute(); }, open, temper, leadOf, nightHere, nightKill, night, gift, exposeP, accusable, expose, crowList, crowAsk, recommend, recCands, run, calDay, nextOf, seatsOf, examHere, examAct, acts, X, _ext: EXT };
+  const api = { tmps, tmpDay, decide, cityFx: (v) => { cityOn = v !== false; if (DYN && DYN.recompute) DYN.recompute(); }, open, temper, leadOf, nightHere, nightKill, night, gift, exposeP, accusable, expose, crowList, crowAsk, recommend, recCands, run, calDay, nextOf, seatsOf, examHere, examAct, acts, X, _ext: EXT };
   Object.assign(N, { temper, leadOf, exams: () => (ok() ? DEFS.map((E) => ({ id: E.id, next: nextOf(E, today()) })) : []) });
   return api;
 })();
