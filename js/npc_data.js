@@ -52,6 +52,11 @@
     seat_hy_smith_dep: S(null, '鐵鋪學徒', '學徒', true, 'miner', 'huiyao', 'hy_smith', null, 'field', 'internal', { hidden: true }),
     seat_hy_clerk: S(null, '鎮衙書吏', '書吏', true, 'soldier', 'huiyao', 'hy_board', 'dawn', 'field', 'appoint', { hidden: true }),
   };
+  // DEV-REGION2：各大區城鎮的職位（region_<代號>.js 的 seats：[職位名, 短稱, 氣味, 建築, 勢力]；每棟一位、任命制）
+  Object.values(D.REGIONS || {}).forEach((R) => Object.keys(R.nodes || {}).forEach((town) => Object.keys(R.nodes[town].seats || {}).forEach((id) => {
+    const [title, short, smell, bld, fac] = R.nodes[town].seats[id];
+    D.SEATS[id] = S(D.BUILDINGS[bld].npc, title, short, true, smell, town, bld, fac, 'field', 'appoint');
+  })));
   D.SEAT_OF = {};
   const AGE = { field: [25, 60], mid: [30, 60], head: [35, 70] };
   Object.keys(D.SEATS).forEach((id) => {
@@ -105,6 +110,8 @@
     STATUS: ['on', 'acting', 'res', 'comp', 'jail', 'wanted', 'missing', 'dead', 'merged', 'gone'],
     EVS: ['appoint', 'acting', 'death', 'killed', 'migrate', 'promote', 'replace', 'merge', 'archive', 'born'],
   };
+  // DEV-REGION2：各大區的鎮加在 TOWNS 最後（存檔用位置編碼，other 仍在第 5 位）
+  Object.values(D.REGIONS || {}).forEach((R) => Object.keys(R.nodes || {}).forEach((town) => { const n = R.nodes[town].npc; if (!n) return; D.NPC.TOWNS.push(town); D.NPC.CAP[town] = n.CAP; D.NPC.TOWN_SMELL[town] = n.SMELL; }));
 
   D.NPC_STR = {
     tab: '世間誌',

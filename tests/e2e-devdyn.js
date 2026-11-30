@@ -438,7 +438,7 @@ async function shot(page, name) {
     const town = Object.keys(DEF).filter((k) => DEF[k].src === 'town'), bad = [];
     town.forEach((k) => Object.values(DEF[k].where).forEach((b) => { if (!LIST.includes(b) || !D.BUILDINGS[b]) bad.push(k + ':' + b); }));
     const all = []; Object.keys(DEF).forEach((k) => Object.values(DEF[k].where || {}).forEach((b) => all.push(b)));
-    return { n: town.length, bad, allExist: all.every((b) => !!D.BUILDINGS[b]), counts: Object.keys(D.PLACES).map((p) => D.PLACES[p].buildings.length).join(','), nb: Object.keys(D.BUILDINGS).filter((b) => D.PLACES[D.BUILDINGS[b].place]).length }; // DEV-NODE：新地點的建築（小攤、借宿、祠、烽台）不在平面圖上，不算
+    return { n: town.length, bad, allExist: all.every((b) => !!D.BUILDINGS[b]), counts: Object.keys(D.PLACES).filter((p) => !D.PLACES[p].reg).map((p) => D.PLACES[p].buildings.length).join(','), nb: Object.keys(D.BUILDINGS).filter((b) => D.PLACES[D.BUILDINGS[b].place] && !D.BUILDINGS[b].reg).length }; // DEV-REGION2：其他大區的城鎮另在 e2e-devregion2 驗 // DEV-NODE：新地點的建築（小攤、借宿、祠、烽台）不在平面圖上，不算
   });
   check('AC-DYN-41 城內 5 件只掛在 10.3 所列的既有建築；所有事件的地點都是既有建築；平面圖建築數不變（7,6,4,2,1,1；共 21 棟：DEV-HUNT 在灰窯鎮加了皮匠鋪）', a41.n === 5 && !a41.bad.length && a41.allExist && a41.counts === '7,6,4,2,1,1' && a41.nb === 21, a41);
   // 失竊：在天星分號開「動靜」→ 查案（檢定固定成功）→ 照線索追 → 打贏逃兵 → 15 兩、天星 +2、事件結束
@@ -466,11 +466,11 @@ async function shot(page, name) {
   await reset();
   const a44 = await run(() => {
     const G = window.SHL, S = G.state, DY = window.SHL_DYN; const seen = []; const orig = DY.takePulse;
-    DY.takePulse = (tid) => { const v = orig(tid); seen.push(tid === 'B' ? Math.abs(v) : Math.max(Math.abs(v.P), Math.abs(v.O))); return v; };
+    DY.takePulse = (tid) => { const v = orig(tid); seen.push([tid, tid === 'B' ? Math.abs(v) : Math.max(Math.abs(v.P), Math.abs(v.O))]); return v; }; // DEV-REGION2：城鎮循環多了鎮西城，改照 tid 分
     G._debug.setNoise(true);
     for (let d = 2; d <= 121; d++) { if (d % 7 === 0) { DY.addPulse('huiyao', { P: 5, O: -4 }); DY.addPulseB(-7); } S.t = (d - 1) * 1440; G._debug.newDay(d); }
     DY.takePulse = orig;
-    return { n: seen.length, max: Math.max(...seen), town: Math.max(...seen.filter((_, i) => i % 3 !== 2)), B: Math.max(...seen.filter((_, i) => i % 3 === 2)) };
+    return { n: seen.length, max: Math.max(...seen.map((x) => x[1])), town: Math.max(...seen.filter((x) => x[0] !== 'B').map((x) => x[1])), B: Math.max(...seen.filter((x) => x[0] === 'B').map((x) => x[1])) };
   });
   check('AC-DYN-44 pulse：每鎮每日 ±2 內、匪勢 ±3 內（灌超量也封頂）', a44.n > 300 && a44.town <= 2 && a44.B <= 3 && a44.town === 2 && a44.B === 3, a44);
   // AC-DYN-45 F2 無人介入的巡邏勝率：Geff 1 → 50%、Geff 2 → 65%

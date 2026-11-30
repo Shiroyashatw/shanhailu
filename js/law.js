@@ -332,7 +332,7 @@ window.SHL_LAW = (function () {
   function hTier(h) { const T = L.H_TIERS; return h >= T[2] ? 3 : h >= T[1] ? 2 : h >= T[0] ? 1 : 0; }
   function gmax(jur) {
     if (jur === 'jun') return L.JUN_GMAX;
-    return Math.max.apply(null, D.WORLD.TOWNS.map((tid) => { const t = K.townOf(tid); return t ? t.Geff : 0; }));
+    return Math.max.apply(null, (D.REGIONS ? D.REGIONS.hy.towns : D.WORLD.TOWNS).map((tid) => { const t = K.townOf(tid); return t ? t.Geff : 0; })); // DEV-REGION2：通緝淡掉的速度照舊只看灰窯原兩鎮
   }
   function decayOf(jur, inside) { const d = L.DECAY.a - L.DECAY.k * gmax(jur); return inside ? d / 2 : d; }
 
@@ -692,7 +692,8 @@ window.SHL_LAW = (function () {
     o = o || {}; const s = st();
     if (s.hunt.on) return null;               // 12.1：獵令狀態下不進判決
     const C = caseFrom(jur, o);
-    const at = jur === 'jun' ? L.JAIL_AT.jun : o.at === 'duyin' ? 'duyin' : L.JAIL_AT.wang;
+    const RJ = o.at && D.regionDef ? D.regionDef(o.at).jail : null; // DEV-REGION2（F11）：王法的牢依被捕所在大區
+    const at = jur === 'jun' ? L.JAIL_AT.jun : o.at === 'duyin' ? 'duyin' : RJ && RJ !== L.JAIL_AT.wang ? RJ : L.JAIL_AT.wang;
     if (o.by === 'hunter') C.bountyPaid = bountyPay(jur, at);
     confiscate();
     if (!C.felony && !(jur === 'jun' && C.desert)) {

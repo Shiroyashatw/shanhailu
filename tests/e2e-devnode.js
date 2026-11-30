@@ -107,8 +107,8 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
       nodes: base.map((n) => pick(D.NODES[n], ['name', 'g', 'ic', 'kind', 'pt', 'x', 'y', 'hidden'])).join('|'),
       wilds: JSON.stringify(['qingwu','chishi','kugu','fuzhao','chakou'].map((n) => D.WILDS[n])),
       blds: JSON.stringify(Object.keys(D.BUILDINGS).filter((b) => base.includes(D.BUILDINGS[b].place)).map((b) => [b, D.BUILDINGS[b]])),
-      places: JSON.stringify(D.PLACES),
-      jur: base.map((n) => n + ':' + (LD.JUR_NODE[n] || '')).join(','), jurBld: JSON.stringify(LD.JUR_BLD),
+      places: JSON.stringify(Object.keys(D.PLACES).filter((p) => !D.PLACES[p].reg).map((p) => [p, D.PLACES[p]])), // DEV-REGION2：其他大區的主節點另在 e2e-devregion2 驗
+      jur: base.map((n) => n + ':' + (LD.JUR_NODE[n] || '')).join(','), jurBld: JSON.stringify(Object.keys(LD.JUR_BLD).filter((b) => !(D.BUILDINGS[b] || {}).reg).map((b) => [b, LD.JUR_BLD[b]])),
       redmist: base.filter((n) => D.WX.REDMIST.WEST.includes(n)).join(','), blockEdges: JSON.stringify(D.WX.BLOCK_EDGES),
       block: base.map((n) => n + ':' + D.DYN.NODE_BLOCK[n]).join(','), slots: JSON.stringify(window.SHL_DYN ? window.SHL_DYN.SLOTS : null),
       swamp: base.filter((n) => window.SHL_SICK_DATA.COND.swampLocs.includes(n)).join(','),
@@ -127,7 +127,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
 
   // ---------- 規格第 0 節：可前往 15 → 44；地圖上能點 15 → 65 ----------
   // DEV-HUNT、DEV-BLACK：之後的工作包另開的地點（D.SITES 標 pack 的、黑市的 BLK）與別名（GD-10 皮匠鋪）不算在第一批裡
-  const cnt = await ev(page, `const later = ST.LIST.filter((pt) => D.SITES[pt].pack).map((pt) => ST.siteId(pt)); const nodes = Object.keys(D.NODES).filter((n) => !BLKID.includes(n) && !later.includes(n)), known = nodes.filter((n) => !D.NODES[n].hidden); return { nodes: nodes.length, known: known.length, sites: LIST1.length, alias: Object.keys(D.SITE_ALIAS).filter((pt) => pt !== 'GD-10').length, kinds: LIST1.map((pt) => window.SHL_WORLD.POINTS[pt].type).reduce((o, t) => { o[t] = (o[t] || 0) + 1; return o; }, {}) };`);
+  const cnt = await ev(page, `const later = ST.LIST.filter((pt) => D.SITES[pt].pack).map((pt) => ST.siteId(pt)); const nodes = Object.keys(D.NODES).filter((n) => !BLKID.includes(n) && !later.includes(n) && !D.NODES[n].reg) /* DEV-REGION2：其他大區的點另在 e2e-devregion2 驗 */, known = nodes.filter((n) => !D.NODES[n].hidden); return { nodes: nodes.length, known: known.length, sites: LIST1.length, alias: Object.keys(D.SITE_ALIAS).filter((pt) => pt !== 'GD-10' && !D.NODES[D.SITE_ALIAS[pt][0]].reg).length, kinds: LIST1.map((pt) => window.SHL_WORLD.POINTS[pt].type).reduce((o, t) => { o[t] = (o[t] || 0) + 1; return o; }, {}) };`);
   check('[規格 0] 第一批 29 個地點（採集點 11、聚落 5、地標 9、廟壇 1、關口 3）；21 個鎮內別名', cnt.sites === 29 && cnt.alias === 21 && cnt.kinds.野外 === 11 && cnt.kinds.聚落 === 5 && cnt.kinds.地標 === 9 && cnt.kinds.廟壇 === 1 && cnt.kinds.關口 === 3, cnt);
   check('[規格 0] 灰窯原可以前往的地點 15 → 44（開局已知 42：鴉巢、古塚仍要探查）；地圖上能點 15 → 65', cnt.nodes === 44 && cnt.known === 42 && cnt.nodes + cnt.alias === 65, cnt);
 
@@ -165,7 +165,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   check('[驗收 1] 沼底骨層：神骨碎片 ×1，採過之後隔 N 日才補（規格 3 日，第 8 節驗算後 15 日）', a1c.n0 === 1 && a1c.every === 15 && a1c.seen === '0'.repeat(14) + '11', a1c);
 
   // ================= 驗收 2：時數守恆 =================
-  const a2 = await ev(page, `const chains = {}; D.EDGES.filter((e) => e.orig && !/^anlu:/.test(e.orig) && !BLKID.includes(e.a) && !BLKID.includes(e.b)).forEach((e) => { (chains[e.orig] = chains[e.orig] || { h: 0, n: 0 }); chains[e.orig].h += e.h; chains[e.orig].n++; }); return chains;`);
+  const a2 = await ev(page, `const chains = {}; D.EDGES.filter((e) => e.orig && !e.reg && !/^anlu:/.test(e.orig) && !BLKID.includes(e.a) && !BLKID.includes(e.b)).forEach((e) => { (chains[e.orig] = chains[e.orig] || { h: 0, n: 0 }); chains[e.orig].h += e.h; chains[e.orig].n++; }); return chains;`);
   const orig = JSON.parse(before.edgesBase).reduce((o, e) => { o[[e[0], e[1]].sort().join('-')] = e[2]; return o; }, {});
   const bad2 = Object.keys(a2).filter((k) => a2[k].h !== orig[k]);
   check('[驗收 2] 拆開的邊（' + Object.keys(a2).length + ' 條）各段時數相加＝原時數', Object.keys(a2).length === 7 && bad2.length === 0, a2);
@@ -259,7 +259,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   await ui(page, `at('gd12'); G.setTab('gd12_1')`); await shot(page, 'devnode-11-gd12-lodge.png');
   await ui(page, `G.setTab(null); at('huiyao'); G.toMap()`);
   await page.evaluate(() => window.SHL_WMAP.setView({ cx: 160, cy: 146, z: 16 }, 0)); await page.waitForTimeout(150);
-  const a8a = await page.evaluate(() => ({ marks: document.querySelectorAll('.mnode').length, base: Object.keys(window.SHL_DATA.NODES).filter((n) => window.SHL_DATA.NODES[n].kind !== 'site' && window.SHL.known(n)).length, site: !!document.querySelector('.mnode[data-testid^=node-][data-v^=gd], .mnode[data-v^=yj], .mnode[data-v^=yk], .mnode[data-v^=fz], .mnode[data-v^=sj]') }));
+  const a8a = await page.evaluate(() => ({ marks: document.querySelectorAll('.mnode').length, base: Object.keys(window.SHL_DATA.NODES).filter((n) => window.SHL_DATA.NODES[n].kind !== 'site' && !window.SHL_DATA.NODES[n].reg && window.SHL.known(n)).length, site: !!document.querySelector('.mnode[data-testid^=node-][data-v^=gd], .mnode[data-v^=yj], .mnode[data-v^=yk], .mnode[data-v^=fz], .mnode[data-v^=sj]') }));
   await shot(page, 'devnode-12-map-z16-base.png', true);
   await page.evaluate(() => window.SHL_WMAP.setView({ cx: 170, cy: 142, z: 32 }, 0)); await page.waitForTimeout(150);
   const a8 = await page.evaluate(() => ({ marks: document.querySelectorAll('.mnode').length, sites: Array.from(document.querySelectorAll('.mnode')).map((e) => e.getAttribute('data-v')).filter((v) => window.SHL_DATA.NODES[v] && window.SHL_DATA.NODES[v].kind === 'site') }));

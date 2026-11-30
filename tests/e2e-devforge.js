@@ -129,7 +129,7 @@ const MISS = '{ grade: 0, up: 0.99, ruin: 0.99, blast: 0.99, all: 0.5 }'; // 稀
 
   // ================= 資料 =================
   const d0 = await ev(page, `const r = D.ROUTES.honglu, B = CR.recipe('duan', 'p_batch'); return { ranks: r.ranks.join(), entries: r.entries.join(), gates: [r.gates[1].rep, r.gates[2].rep, r.gates[2].days].join(), prof: D.PROFS.filter((p) => /打鐵|打造/.test(p.name)).map((p) => p.id).join(), batch: B.outItem + ':' + B.yield + ':' + B.minCount, kinds: Array.from(new Set(r.jobs.map((j) => j.kind))).join(), mark: r.mark.name };`);
-  check('[資料] 洪爐會：爐丁、匠徒、爐匠；入口石記鐵鋪、軍械坊；升階聲望 12／36、核心在會 30 日', d0.ranks === '爐丁,匠徒,爐匠' && d0.entries === 'hy_smith,dy_smith' && d0.gates === '12,36,30', d0);
+  check('[資料] 洪爐會：爐丁、匠徒、爐匠；入口石記鐵鋪、軍械坊；升階聲望 12／36、核心在會 30 日', d0.ranks === '爐丁,匠徒,爐匠' && d0.entries.replace(/,zx_forge$/, '') === 'hy_smith,dy_smith' /* DEV-REGION2：鎮西城的洪爐會總坊 */ && d0.gates === '12,36,30', d0);
   check('[資料] 熟練度沿用 DEV-CRAFT2 的「打造」，沒有另加「打鐵」', d0.prof === 'duan', d0);
   check('[資料] 差事：供料、幫工、訂製（兵甲、礦鎬）、軍械訂單；制式刀槍一次 3 件、用料 6；落款叫匠印', d0.kinds === 'supply,work,hl_order,order,hl_arms' && d0.batch === 'zhishi:3:6' && d0.mark === '匠印', d0);
 

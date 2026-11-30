@@ -123,7 +123,7 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
     const newMats = ['mush_stone', 'ginger', 'mint', 'ye_vine', 'ghost_mush', 'mafei', 'snake_skin', 'beast_gall', 'snow_herb', 'red_zhi', 'mist_orchid', 'bone_dust'];
     const forms = Object.keys(T.forms), props = T.order.concat(['za']);
     return {
-      props: T.order.length, oppose: T.oppose.length, mats: Object.keys(T.mats).length, newMats: newMats.filter((k) => D.ITEMS[k] && T.mats[k]).length,
+      props: T.order.length, oppose: T.oppose.length, mats: Object.keys(T.mats).filter((k) => !(D.ITEMS[k] || {}).reg).length, /* DEV-REGION2：其他大區的材料（瘴艾、蟾酥）另在 e2e-devregion2 驗 */ newMats: newMats.filter((k) => D.ITEMS[k] && T.mats[k]).length,
       grades: newMats.map((k) => D.ITEMS[k].grade || 'white').join(),
       leads: T.leadOrder.join(), methods: T.methodOrder.join(),
       noIcon: newMats.concat(['wine', 'honey', 'veg_oil', 'waterskin', 'gu_page', 'yao_tang', 'yao_wan', 'yao_san', 'yao_you', 'yao_jiu']).filter((k) => !IC.has(k)),
@@ -489,7 +489,7 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
   await shot(page, 'devcraft-04-item-affix-tip.png');
   // 5. 藥典（記事 → 藥典）
   await ui(new Function(`${apoth} S.recipes.push('r_zx'); T.brew([['herb_zx', 2]], 'water'); T.brew([['blood_moss', 3]], 'honey', 'wen'); G._debug.addItem({ k: 'vine_du', n: 1 }); G.furnaceTaste('vine_du'); G.setJournalTab('dex'); G.setOverlay('journal');`));
-  const dexOk = await page.evaluate(() => ({ mats: document.querySelectorAll('[data-testid^=dex-mat-]').length, recs: document.querySelectorAll('[data-testid^=dex-rec-]').length, vine: document.querySelector('[data-testid=dex-mat-vine_du]').textContent }));
+  const dexOk = await page.evaluate(() => ({ mats: Array.from(document.querySelectorAll('[data-testid^=dex-mat-]')).filter((e) => !(window.SHL_DATA.ITEMS[e.getAttribute('data-testid').slice(8)] || {}).reg).length, /* DEV-REGION2 */ recs: document.querySelectorAll('[data-testid^=dex-rec-]').length, vine: document.querySelector('[data-testid=dex-mat-vine_du]').textContent }));
   check('畫面：藥典列出 21 種材料、14 張圖譜（沒學的寫？？？；DEV-EVT-b 加了清瘟散），毒藤已認出毒、麻', dexOk.mats === 21 && dexOk.recs === 14 && /毒 2・麻 1/.test(dexOk.vine), dexOk);
   await shot(page, 'devcraft-05-dex.png');
   // 6. 嚐一口（藥爐浮層＋日誌）

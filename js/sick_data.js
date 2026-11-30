@@ -71,6 +71,7 @@ window.SHL_SICK_DATA = (function () {
     coldWaveMul: 2,                   // 寒流期間（前兆到過後都算？取值：只算來襲）機率加倍
     swampLocs: ['fuzhao'],            // 沼地（腐骨沼）；瘴澤一帶之後加進來
     swampH: 6,                        // 停留超過 6 小時或過夜
+    zhangH: [0, 6, 3], zhangFog: 1.5, // DEV-REGION2（SPEC-REGION2 第 7 節）：瘴氣濃度 1 沼邊 6 小時、2 深處 3 小時擲一次；霧天累積 ×1.5。濃度表 zhangLv 由 js/regions.js、js/sites.js 填
     woundHp: 0.4, woundH: 12,         // 戰鬥後生命低於四成，12 小時內沒用生肌／止血的藥、沒看診
     woundProps: ['shengji', 'zhixue'],
     heatH: 6,                         // 熱旱期間白天在野外活動超過 6 小時

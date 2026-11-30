@@ -25,7 +25,7 @@
   const r2 = (x) => Math.round(x * 100) / 100;
   const day = () => K.dayOf(K.S.t);
   const rank = () => RT.rankOf(F);
-  const SMITHS = ['hy_smith', 'dy_smith'];
+  const SMITHS = ['hy_smith', 'dy_smith'].concat(Object.keys(D.BUILDINGS).filter((b) => D.BUILDINGS[b].guild === F)); // DEV-REGION2（F14）：各大區的洪爐會鐵鋪寫在建築的 guild 欄
 
   // ================= 數字（全部是初值；規格沒給的標「取值」） =================
   const FORGE = {

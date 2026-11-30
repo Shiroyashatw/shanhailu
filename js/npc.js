@@ -188,8 +188,15 @@ window.SHL_NPC = (function () {
     w.np = { next: 1, stamp: String(st.seed >>> 0), // 對得上主存檔的記號（不放開局時刻：同種子同操作的狀態要完全相同，e2e-dev02 AC-J3）
       seats: {}, pop: {}, used: {}, nickDead: {}, graves: [], graveOver: 0, chronQ: {}, pn: false, scene: null,
       stat: { deaths: 0, resDeaths: 0, seatDeaths: 0, graves: 0, turnover: {}, renamed: 0, nickFix: 0, nickGiveUp: 0, materialized: 0, settled: 0, immig: 0 } };
-    const held = {};
+    fillAll(w, d);
+    console.assert(C.TOWNS.reduce((a, t) => a + C.CAP[t], 0) <= C.POP_CAP, 'NPC 人口上限超過 8,000');
+    dirty = true;
+  }
+  // 開局：每個職位一位、各鎮人口生滿；DEV-REGION2：同一局裡缺的職位與鎮（新開的大區）也照開局方式一次補滿
+  function fillAll(w, d) {
+    const held = {}, fresh = C.TOWNS.filter((t) => !w.np.pop[t]);
     SEAT_IDS.forEach((id) => {
+      if (w.np.seats[id]) return;
       const s = SEATS[id];
       const p = newSeatPerson(s, d, { start: true, pres: s.npc ? s.pres0 || 'm' : undefined });
       if (s.npc) p.og = 1;
@@ -197,17 +204,17 @@ window.SHL_NPC = (function () {
       w.np.seats[id] = { p: p.pid, act: null, until: null, why: null, since: 0, pv: null };
       held[s.town] = (held[s.town] || 0) + 1;
     });
-    C.TOWNS.forEach((t) => {
+    fresh.forEach((t) => {
       w.np.pop[t] = { lat: {}, k: 0, last: d };
       const n = C.CAP[t] - (held[t] || 0);
       for (let i = 0; i < n; i++) { const r = stream('lat0:' + t, i); const q = genPerson(r, { town: t, kind: 'res', dist: C.AGE_START, day: d }); addLatent(t, q.born, false); }
     });
-    console.assert(C.TOWNS.reduce((a, t) => a + C.CAP[t], 0) <= C.POP_CAP, 'NPC 人口上限超過 8,000');
-    dirty = true;
+    if (fresh.length) dirty = true;
   }
   function ensure() {
     const st = S(); if (!st || !st.world) return false;
     if (!st.world.np || !st.world.people) build(st);
+    else if (SEAT_IDS.some((id) => !st.world.np.seats[id]) || C.TOWNS.some((t) => !st.world.np.pop[t])) fillAll(st.world, K.dayOf(st.t));
     // 開局時還沒取名：取名後補查一次與玩家同名（4.8）
     if (!NP().pn && st.name) { NP().pn = true; const P = PPL(); for (const id in P) if (alive(P[id]) && full(P[id]) === K.fullName()) rename(P[id], 'player'); }
     return true;

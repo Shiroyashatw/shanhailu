@@ -222,7 +222,7 @@ async function fresh(page, base) {
   const rs = await ev(page, `roomy(); S.silver = 99999; const kou0 = S.attr.kou; S.attr.kou = 50;
     const mb = TM.mod('route.buyMult', () => 0.8), ms = TM.mod('route.sellMult', () => 1.2);
     const out = { tried: 0, win: [], soldOut: null, unlisted: null };
-    const shops = Object.keys(D.BUILDINGS).filter((b) => D.BUILDINGS[b].buys && (S.shops[b] || []).length);
+    const shops = Object.keys(D.BUILDINGS).filter((b) => D.BUILDINGS[b].buys && !D.BUILDINGS[b].reg && (S.shops[b] || []).length); // DEV-REGION2：第二區的店另在 e2e-devregion2 驗（多掃 7 家店會把日誌擠到 200 行上限，後面用日誌長度切片的斷言會讀不到）
     shops.forEach((bid) => {
       town(D.BUILDINGS[bid].place, bid); if (S.townTab !== bid) return;
       G.shopRows().slice().forEach((row0) => {
