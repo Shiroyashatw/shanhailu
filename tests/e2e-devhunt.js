@@ -121,7 +121,7 @@ const MISS = '{ grade: 0, up: 0.99, ruin: 0.99, blast: 0.99, all: 0.5 }';
   // ================= 設陷 =================
   const t1 = await ev(page, `roomy(); go('liepeng'); const atHut = R.actionsAt('wild').map((a) => a.id).join(); go('kugu'); K.commit(); const vis = !!document.querySelector('[data-testid=route-act-sl_trap]'); const c0 = R.ACTS.sl_trap.check().why;
     go('liepeng', 'liepeng_0'); const i = G.shopRows().findIndex((r) => r.it.k === 'trap'); G.selectShop(i); G.buy(); go('kugu'); const t0 = S.t; R.runAction('sl_trap'); const dt = S.t - t0, traps = K.countItem('trap'), set = H.X().traps.kugu === day();
-    const c = hunt('kugu', 't2'); const stag = c.enemies.map((e) => e.stag).join(); const log = lastLog(3); win(); const c2 = hunt('kugu', 't1'); const stag2 = c2.enemies.map((e) => e.stag).join(); win();
+    const c = hunt('kugu', 't2'); const stag = c.enemies.map((e) => (e.sb ? 1 : 0)).join(); const log = lastLog(3); win(); const c2 = hunt('kugu', 't1'); const stag2 = c2.enemies.map((e) => (e.sb ? 1 : 0)).join(); win();
     return { atHut, vis, c0, dt, traps, set, stag, log, stag2, left: H.X().traps.kugu };`);
   check('[設陷] 獵棚沒有獸跡看不到；枯骨獸徑有「設陷」鈕；沒有捕獸夾不能布', t1.atHut === '' && t1.vis && /沒有捕獸夾/.test(t1.c0), t1);
   check('[設陷] 在獵棚買一個捕獸夾 → 布陷花 1 小時、夾子用掉；這裡的下一場狩獵戰敵人開場失衡；之後那場不再失衡', t1.dt === 60 && t1.traps === 0 && t1.set && t1.stag === '1' && /陷阱/.test(t1.log) && t1.stag2 === '0' && t1.left === undefined, t1);

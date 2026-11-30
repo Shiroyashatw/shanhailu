@@ -191,7 +191,7 @@
     id.hist[f] = { feats: (m && m.feats ? m.feats : []).slice(), left: day() };
     x.hist[f] = { rank: m ? m.rank : 1, terms: x.terms };
     id.main = null; id.mainLeft = { f, day: day() };
-    boundGear(f).forEach((g) => { g.eq.bound = null; g.eq.mark = 'official'; }); // 制式裝備變成贓物（官物記號，SPEC-03 2.1）
+    boundGear(f).forEach((g) => { g.eq.bound = null; g.eq.mark = { o: f === 'warlord' ? 'guan' : 'jun', day: TM.wdayOf(s.t), c: 'desert' }; }); // 制式裝備變成贓物（SPEC-DARK B-2：白虎＝官物、破曉＝軍物）
     x.ban[f] = true; x.deserter = f;
     const jur = M.JUR[f], conW = x.conscriptW || 0;
     clearService(x);
@@ -363,7 +363,7 @@
         if (!j) return result(ev, '這張軍令已經不在了。', 'bad');
         s.silver += ev.bribe; j.worked = 1; j.rep = 0; j.pay = { silver: 0, rep: 0 };
         if (L) L.act('mil_bribe', { seen: false });
-        s.rep.heishui = Math.round(((s.rep.heishui || 0) + 1) * 100) / 100;
+        if (window.SHL_BLACK) window.SHL_BLACK.addRep(1); // SPEC-DARK B-1：黑水聲望記在 S.black.rep
         result(ev, tx(E.smTook, { n: ev.bribe }), 'bad', 'wild'); return reportRoll();
       }
       case 'ca_fight': s.event = null; K.startCombat(M.CATCH.foe, { type: 'event', ext: 'mil', kind: 'catch', node: s.loc, jid: ev.jid }); return;
@@ -498,7 +498,7 @@
     let n = 0, txt = '';
     switch (how) {
       case 'pass':
-        if (p.salt) { s.rep.heishui = Math.round(((s.rep.heishui || 0) + 1) * 100) / 100; txt = E.rPassSalt; }
+        if (p.salt) { if (window.SHL_BLACK) window.SHL_BLACK.addRep(1); txt = E.rPassSalt; }
         else if (p.weak) { if (L) L.act('mil_mercy', { seen: true }); txt = E.rMercy; }
         else txt = tx(E.rPass, { who: p.name });
         break;
@@ -510,7 +510,7 @@
         break;
       case 'bribe':
         s.silver += p.bribe; txt = tx(E.rBribe, { n: p.bribe });
-        if (p.salt) s.rep.heishui = Math.round(((s.rep.heishui || 0) + 1) * 100) / 100;
+        if (p.salt && window.SHL_BLACK) window.SHL_BLACK.addRep(1);
         if (L) L.act('mil_bribe', { seen: false });
         reportRoll();
         break;

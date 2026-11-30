@@ -69,7 +69,7 @@ window.SHL_FAVOR = (function () {
     else {
       if (n > 0 && !o.nocap) {
         let d = f.day[p]; if (!d || d.d !== wd) d = f.day[p] = { d: wd, gain: 0 };
-        n = Math.min(n, (o.plague ? C.DAY_CAP_PLAGUE : C.DAY_CAP) - d.gain); if (n <= 0) return 0;
+        n = Math.min(n, (o.plague || (window.SHL_PLAGUE && window.SHL_PLAGUE.zone(p)) ? C.DAY_CAP_PLAGUE : C.DAY_CAP) - d.gain); if (n <= 0) return 0; // DEV-EVT-b：時疫進行中的地方每日上限 4
         d.gain = r1(d.gain + n);
       }
       target = of(p) + n;
@@ -178,7 +178,7 @@ window.SHL_FAVOR = (function () {
     skip = id; K.log(STR.inform, 'bad');
     Lw.openCheck(id, jur, [], { title: tx(STR.informTitle, { place: nm(id) }), then: 'enter' });
   }
-  function personal() { return 0; } // 個人交情接口（第 6 節）：第一批一律 0
+  function personal(pid) { const N = window.SHL_NPC; return N && N.personal ? N.personal(pid) : 0; } // 個人交情接口（第 6 節）：DEV-NPC-B1 的關係（js/npcb.js）；沒載入時 0
 
   // ================= 顯示（2.4） =================
   const callOf = (p) => STR.call[tier(p)];

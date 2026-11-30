@@ -7,7 +7,7 @@
  * 存檔：S.black（缺欄位以預設補，不寫舊檔遷移）
  *   rep 黑水聲望（只增不減）；known { stall, guishi, yanlu }；stats { deals 黑攤＋鹽驢棚成交次數, stall 黑攤成交次數, fenceDay, fenceValueToday }
  *   wash [{ it, readyDay, expire, fee }]；recvDay 已結算聲望的 wday；raidDay 今天判過突查的 wday；exposeUntil 揭發後突查 ×2 到哪個 wday
- *   stole { 建築或 street:鎮: wday }；aidDay 最近一次資匪的日；ban { xuanhu: 到第幾日 }
+ *   stole { 建築或 street:鎮: wday }；aidDay 最近一次資匪的日（除名拒賣改記在 S.ident.hist[f].ban，DEV-DARK-a）
  */
 'use strict';
 
@@ -16,6 +16,7 @@ window.SHL_BLACK = (function () {
   if (!G || !D.BLACK || !SITES || !D.NODES.houxiang) return null;
   const K = G._k, C = D.BLACK, STR = D.BLACK_STR, LD = D.LAW;
   const LAW = () => window.SHL_LAW, CR = window.SHL_CRAFT, GV = () => window.SHL_GRAVE; // GV：DEV-GRAVE 沼地渡口
+  const DK = () => window.SHL_DARK; // DEV-DARK-a：黑買主登記表、每日收量、流向帳（js/dark.js）
   const tx = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (v && v[k] !== undefined ? v[k] : m));
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -40,7 +41,7 @@ window.SHL_BLACK = (function () {
   function X() {
     const s = S();
     if (!s.black || typeof s.black !== 'object') s.black = {};
-    const b = s.black, d = { rep: 0, known: { stall: false, guishi: false, yanlu: false }, stats: { deals: 0, stall: 0, fenceDay: -1, fenceValueToday: 0 }, wash: [], recvDay: -1, raidDay: -1, exposeUntil: -1, stole: {}, aidDay: -99, ban: {} };
+    const b = s.black, d = { rep: 0, known: { stall: false, guishi: false, yanlu: false }, stats: { deals: 0, stall: 0, fenceDay: -1, fenceValueToday: 0 }, wash: [], recvDay: -1, raidDay: -1, exposeUntil: -1, stole: {}, aidDay: -99 };
     Object.keys(d).forEach((k) => { if (b[k] === undefined) b[k] = d[k]; });
     return b;
   }
@@ -56,13 +57,16 @@ window.SHL_BLACK = (function () {
   }
   const isContra = (it) => !!it && it.k !== 'eq' && LD.CONTRA.includes(it.k) && !it.mark;
   // SPEC-BLACK 第 3 節 cargo(S)：q_excess＝粗鹽＋生鐵合計超過 16 的件數；n_mark＝有記號未洗的件數。稅卡、突查、暗路過路費共用
+  // DEV-DARK-a（SPEC-DARK 3.3）：行囊裡沒裝備、不落款的自製兵器超過 2 件時，多的件數算進 q（私械）
   function cargo() {
-    let q = 0, n = 0; const origs = [];
+    let q = 0, n = 0, arms = 0; const origs = [];
     S().pack.forEach((it) => {
       if (!it) return;
       if (isContra(it)) q += it.n;
       const mk = markOf(it); if (mk) { n += it.k === 'eq' ? 1 : it.n; origs.push(mk); }
+      if (it.k === 'eq' && it.eq.sign && !it.eq.sign.mark && K.eqBase(it.eq).slot === 'main') arms++;
     });
+    q += Math.max(0, arms - 2);
     return { q, q_excess: Math.max(0, q - LD.Q_FREE), n_mark: n, marks: origs };
   }
   // 新的記號物：o＝原主，c＝原罪（steal／rob，被原主認出時追溯）
@@ -131,6 +135,7 @@ window.SHL_BLACK = (function () {
   // ================= 收贓渠道（buysHere 的倍率；null＝照舊） =================
   const APO = C.DRUG.apoth;
   function buysHere(B, it) {
+    const db = DK() && DK().match(B, it); if (db) return 1; // DEV-DARK-a：登記表的黑買主先問（價錢由 darkPrice 給）
     const mk = markOf(it), bid = S().townTab, dark = isDark(it);
     if (B.black) {
       const ex = cargo().q_excess;
@@ -155,11 +160,12 @@ window.SHL_BLACK = (function () {
     return null;
   }
   // 黑市只收「超量」的那幾件違禁品
-  function capQty(it, n) { const B = K.bld(); if (B && B.black === 'ferry' && GV()) return GV().ferryQty(it, n); if (B && B.black && isContra(it)) return Math.max(1, Math.min(n, cargo().q_excess)); return n; }
+  function capQty(it, n) { const B = K.bld(), db = B && DK() && DK().match(B, it); if (db) return Math.max(1, Math.min(n, DK().capLeft(db))); if (B && B.black === 'ferry' && GV()) return GV().ferryQty(it, n); if (B && B.black && isContra(it)) return Math.max(1, Math.min(n, cargo().q_excess)); return n; }
   // 賣之前：認出贓物（嫌疑）、灰窯的眼線、暗藥拒收；回傳 'emit'／'commit'＝已處理，null＝照舊
   function beforeSell(it, B) {
     const s = S(), mk = markOf(it), bid = s.townTab, NP = (D.NPCS[B.npc] || { name: B.name }).name;
     if (B.black === 'guishi' && H() > 0) { K.log(STR.hostile, 'bad'); return 'emit'; }
+    const db = DK() && DK().match(B, it); if (db) return DK().capLeft(db) > 0 ? null : (K.log(tx(D.DARK_STR.capFull, { name: NP }), 'bad'), 'emit'); // DEV-DARK-a：每日收量
     if (B.black === 'ferry' && GV()) { const r = GV().ferryBefore(it); if (r) return r; } // DEV-GRAVE：只收墓中物、每日上限
     if (B.black) return null;
     if (mk) {
@@ -181,9 +187,10 @@ window.SHL_BLACK = (function () {
   }
   // 賣出之後：善惡事件、成交次數、鬼市成交額（聲望）、社規
   function afterSell(it, n, got, B) {
-    const x = X(), mk = markOf(it), L = LAW();
+    const x = X(), mk = markOf(it), L = LAW(), db = DK() && DK().match(B, it, true);
+    if (db) DK().sold(db, it, n); // DEV-DARK-a：善惡、同行檢舉、收量、流向帳照登記表
     if (!B.black && !(mk && S().townTab === 'sg_tent')) return;
-    if (L) {
+    if (L && !db) {
       if (mk) L.act('fence_sell', { seen: false, mark: mk.o });
       else if (isContra(it)) L.act('contra_sell', { seen: false });
       else if (isDark(it)) { L.act('fence_sell', { seen: false }); rule('xh_evil'); }
@@ -193,6 +200,8 @@ window.SHL_BLACK = (function () {
     if (B.black === 'ferry' && GV()) GV().ferryAfter(it, n);
     if (B.black === 'guishi') fenceAdd(baseVal(Object.assign({}, it, { n: 1 })) * n);
   }
+  function darkPrice(it, B) { const db = DK() && DK().match(B, it); return db ? DK().price(db, it) : null; } // game.js sellPrice 掛點：固定黑價
+  function addRep(n) { const x = X(); x.rep = Math.round((x.rep + n) * 100) / 100; } // SPEC-DARK B-1：從軍放過私鹽記在這裡
   function peddlerSold(it) { const L = LAW(), mk = markOf(it); if (L && mk) L.act('fence_sell', { seen: false, mark: mk.o }); }
   // 資匪：當天灰窯原匪勢目標 +1（SPEC-DYN 偏移，上限照 OFF_CAP）
   function hookDyn() { const DY = window.SHL_DYN; if (DY && DY.offHooks && !hookDyn.done) { hookDyn.done = true; DY.offHooks.push((d, add) => { const s = S(); if (s && s.black && s.black.aidDay >= d - 1) add({ B: 1 }); }); } }
@@ -200,19 +209,13 @@ window.SHL_BLACK = (function () {
   // ================= 懸壺社社規（SPEC-FAC 2.6、SPEC-BLACK 8.3） =================
   const RT = () => window.SHL_ROUTE;
   function member() { const R = RT(); return !!(R && R.rankOf('xuanhu') >= 0); }
+  // DEV-DARK-a：除名搬到 RT.breakRule（照 rules[].punish 執行，拒賣記在 S.ident.hist[f].ban）
   function rule(id) {
     if (!member()) return false;
     if (id === 'xh_evil' && !(K.rnd() < C.RULE_P)) return false; // 黑市成交照 SPEC-02 一律算沒人看見，社規用眼線機率
-    const s = S(), I = s.ident, m = I.main && I.main.f === 'xuanhu' ? I.main : I.guilds.xuanhu || I.outer.xuanhu;
-    I.hist.xuanhu = { feats: ((m && m.feats) || []).slice(), left: day(), expelled: id };
-    if (I.main && I.main.f === 'xuanhu') { I.main = null; I.mainLeft = { f: 'xuanhu', day: day() }; }
-    delete I.guilds.xuanhu; delete I.outer.xuanhu;
-    X().ban.xuanhu = day() + C.BAN_DAYS;
-    K.log(tx(STR.expel, { why: STR.why[id] }), 'bad');
-    TM.emit('route.leave', { f: 'xuanhu', main: false, slot: 'guild', expelled: true });
-    return true;
+    return RT().breakRule('xuanhu', id, id === 'xh_evil' ? 'eye' : 'seen');
   }
-  function noSale() { const s = S(), b = X().ban.xuanhu; if (b && day() <= b && C.BAN_AT.includes(s.townTab)) { const B = K.bld(); K.log(tx(STR.ban, { name: (D.NPCS[B.npc] || B).name }), 'bad'); return true; } return false; }
+  function noSale() { const R = RT(), f = R && R.refused(S().townTab); if (f) { const B = K.bld(); K.log(tx(f === 'xuanhu' ? STR.ban : D.DARK_STR.ban, { name: (D.NPCS[B.npc] || B).name }), 'bad'); return true; } return false; }
 
   // ================= 稅卡（4.3）、暗路過路費（4.2）、出發與抵達 =================
   let trip = null, pend = null;
@@ -266,7 +269,8 @@ window.SHL_BLACK = (function () {
   function stolenCharges(c) {
     const by = c.marks.filter((m) => ((LD.MARK_TYPES[m.o] || {}).by || []).includes('checkpoint'));
     const orig = by.some((m) => m.c === 'rob') ? 'rob' : by.some((m) => m.c === 'steal') ? 'steal' : null;
-    return c.n_mark ? [{ id: 'stolen', ctx: orig ? { orig } : {} }] : [];
+    const si = c.marks.filter((m) => m.o === 'si').length; // DEV-DARK-a（3.3）：私礦料＝逃稅，不算持贓
+    return (c.marks.length > si ? [{ id: 'stolen', ctx: orig ? { orig } : {} }] : []).concat(si ? [{ id: 'evade_tax', ctx: { caught: true } }] : []);
   }
   // 從後巷回地圖：還不知道暗路時，等於從街上出關門
   function toMap() { const s = S(); if (s.loc === 'houxiang' && !X().known.yanlu) s.loc = 'duyin'; }
@@ -334,6 +338,7 @@ window.SHL_BLACK = (function () {
       if ((jur === 'wang' || jur === 'jun') && LD.CHARGES.steal[jur]) { K.log(STR.seen, 'bad'); L.openCheck(s.loc, jur, [{ id: 'steal' }], { title: STR.caughtTitle, then: 'enter' }); }
       else K.log(STR.seenNoLaw, 'bad');
     }
+    TM.emit('black.steal', { bid: bid || null, ok, det }); // DEV-NPC-B1：偷店被看見，店的現任記仇
     s.overlay = null; drugOn = false;
     K.commit(); return { ok, det, drugged };
   }
@@ -572,7 +577,7 @@ window.SHL_BLACK = (function () {
 
   const api = {
     C, X, AMB, markOf, dirty, isDark, isContra, cargo, mkItem, loot, countMark, takeMark, seizeContra, baseVal, settle, tierOf,
-    buysHere, capQty, beforeSell, afterSell, peddlerSold, depart, arrive, toMap, enterBld, noSale, checkP, stealP, steal, ambush, openAmb, choose,
+    buysHere, capQty, beforeSell, afterSell, darkPrice, addRep, peddlerSold, depart, arrive, toMap, enterBld, noSale, checkP, stealP, steal, ambush, openAmb, choose,
     jailBtn, jailEscape, washIn, washOut, buyRecipe, payH, job, fixBlack, expose, returnTags, askYanlu, scout, toAlley, toStreet, unlockYanlu, rule,
     townHtml, bldBtn, wildHtml, overlayHtml, uiAct, drug, lastP: null,
   };

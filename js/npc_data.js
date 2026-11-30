@@ -52,6 +52,11 @@
     seat_hy_smith_dep: S(null, '鐵鋪學徒', '學徒', true, 'miner', 'huiyao', 'hy_smith', null, 'field', 'internal', { hidden: true }),
     seat_hy_clerk: S(null, '鎮衙書吏', '書吏', true, 'soldier', 'huiyao', 'hy_board', 'dawn', 'field', 'appoint', { hidden: true }),
   };
+  // DEV-REGION2：各大區城鎮的職位（region_<代號>.js 的 seats：[職位名, 短稱, 氣味, 建築, 勢力]；每棟一位、任命制）
+  Object.values(D.REGIONS || {}).forEach((R) => Object.keys(R.nodes || {}).forEach((town) => Object.keys(R.nodes[town].seats || {}).forEach((id) => {
+    const [title, short, smell, bld, fac] = R.nodes[town].seats[id];
+    D.SEATS[id] = S(D.BUILDINGS[bld].npc, title, short, true, smell, town, bld, fac, 'field', 'appoint');
+  })));
   D.SEAT_OF = {};
   const AGE = { field: [25, 60], mid: [30, 60], head: [35, 70] };
   Object.keys(D.SEATS).forEach((id) => {
@@ -74,6 +79,7 @@
     POP_CAP: 8000,
     GRAVE_TOWNS: ['huiyao', 'yizhan', 'poxiao', 'other'], // 窯外墳場只收這些鎮（渡陰關另有去處，第二批）
     GRAVE_CAP: 40,
+    PLAGUE_PICK: { lat: 0.70, res: 0.25, old: 60, oldW: 2 }, // DEV-EVT-b 時疫的死者怎麼挑（SPEC-EVT 5.1.6）：70% latent、25% 居民（60 歲以上 ×2）、其餘有職位的人
     SMELLS: ['hunter', 'herb', 'miner', 'soldier', 'trader', 'drifter'],
     // 4.3 鎮分布（獵戶／藥童／礦工／逃兵／行商／流民，%）
     TOWN_SMELL: { huiyao: [5, 10, 35, 10, 15, 25], duyin: [5, 10, 5, 30, 30, 20], poxiao: [10, 5, 5, 60, 0, 20], yizhan: [10, 5, 5, 20, 40, 20], other: [15, 10, 15, 20, 10, 30] },
@@ -104,6 +110,8 @@
     STATUS: ['on', 'acting', 'res', 'comp', 'jail', 'wanted', 'missing', 'dead', 'merged', 'gone'],
     EVS: ['appoint', 'acting', 'death', 'killed', 'migrate', 'promote', 'replace', 'merge', 'archive', 'born'],
   };
+  // DEV-REGION2：各大區的鎮加在 TOWNS 最後（存檔用位置編碼，other 仍在第 5 位）
+  Object.values(D.REGIONS || {}).forEach((R) => Object.keys(R.nodes || {}).forEach((town) => { const n = R.nodes[town].npc; if (!n) return; D.NPC.TOWNS.push(town); D.NPC.CAP[town] = n.CAP; D.NPC.TOWN_SMELL[town] = n.SMELL; }));
 
   D.NPC_STR = {
     tab: '世間誌',
@@ -114,7 +122,7 @@
     acting: '代理',
     nick: '人稱{nick}',
     ev: { appoint: '接任{seat}', acting: '代理{seat}', death: '過世', killed: '被殺', migrate: '遷走', promote: '升遷離任', replace: '被撤換', merge: '終融', archive: '久未見', born: '' },
-    cause: { old: '病故', tide: '死於獸潮', player: '死在你手上', world: '死於非命', wanted: '遭通緝', jail: '入獄', merged: '終融', taken_by_corpse_sect: '被屍傀門拾走' },
+    cause: { old: '病故', plague: '死於時疫', tide: '死於獸潮', player: '死在你手上', world: '死於非命', wanted: '遭通緝', jail: '入獄', merged: '終融', taken_by_corpse_sect: '被屍傀門拾走' },
     noSign: '{who}正在代理，不簽新委託。',
     saveWarn: '存檔失敗：瀏覽器的儲存空間不足，這次的進度沒有存下來。',
     quarter: '第 {y} 年{s}：{seat} 換了 {n} 任',

@@ -30,6 +30,7 @@
   function anyDebt() { const T = S().world.towns; return !!T && (T.huiyao.debt >= 1 || T.duyin.debt >= 1); }
   function evStart(key, town) { K.gameEvent('dyn.ev.start', { key, town: town || null }); X().x.evSeen = (X().x.evSeen || 0) + 1; }
   function evEnd(key, result) { K.gameEvent('dyn.ev.end', { key, result }); }
+  function saved(ev) { K.gameEvent('dyn.saved', { key: ev.h, dest: ev.dest }); } // DEV-NPC-B1：救下的人（商隊、迷路藥農、撿骨人）實體化、記救命
   function priceMod(bid, item, v, days) { DYN.addMod({ k: 'price', bid, item, v, until: today() + days - 1 }); }
 
   // ================= 路上事件（10.4） =================
@@ -52,7 +53,7 @@
       if (k === 'escort') { K.passTime(R.reward.escortH, { exposure: 'outdoor' }); if (S().dead) return; S().silver += R.reward.escortSilver; DYN.law('escort_done', { seen: true }); return res(ev, T.escorted, 'good'); }
 
     },
-    win(ev) { const R = E.ev_caravan.reward; S().silver += R.silver; K.addRep('star', R.rep.star); ev.stage = 'won'; ev.result = null; reopen(ev, tx(STR.road.ev_caravan.win, { silver: R.silver }) + STR.road.ev_caravan.escortQ); },
+    win(ev) { const R = E.ev_caravan.reward; S().silver += R.silver; K.addRep('star', R.rep.star); saved(ev); ev.stage = 'won'; ev.result = null; reopen(ev, tx(STR.road.ev_caravan.win, { silver: R.silver }) + STR.road.ev_caravan.escortQ); },
   };
   function robbed(ev) { // R1 退走：商隊被劫
     const L = E.ev_caravan.lose, d = today(), town = nearTown(ev.dest);
@@ -86,7 +87,7 @@
     choose(ev, k) {
       const T = STR.road.ev_deserter, R = E.ev_deserter;
       if (k === 'free') {
-        X().x.wuqiRep = (X().x.wuqiRep || 0) + 1; // 無旗營聲望鉤子（無旗營上線前空轉）
+        window.SHL_ROUTE.hookRep('wuqi', 1); // 無旗營聲望鉤子：記在 S.ident.pend（DEV-DARK-a）
         const reg = S().world.region;
         if (reg && reg.B >= R.joinB && K.wrnd('ev-ev_deserter-join', today(), 0) < R.joinP) { const c = nearestCamp(ev.dest); if (c) c.men = Math.min(Y.KINDS.camp.men.max, c.men + 1); }
         return res(ev, T.freed);
@@ -108,10 +109,10 @@
     choose(ev, k) {
       const T = STR.road.ev_lost_herbalist, R = E.ev_lost_herbalist;
       const escort = () => { K.passTime(R.escortH, { exposure: 'outdoor' }); if (S().dead) return true; R.gift.forEach(([kk, n]) => K.addItem({ k: kk, n })); DYN.law('escort_done', { seen: true }); return false; };
-      if (k === 'escort') { if (escort()) return; return res(ev, T.escorted, 'good'); }
+      if (k === 'escort') { if (escort()) return; saved(ev); return res(ev, T.escorted, 'good'); }
       if (k === 'guide') {
-        if (K.profLv('zong') >= R.zong || K.rnd() < talkP()) { DYN.law('alms', { seen: true }); return res(ev, T.guided, 'good'); }
-        if (escort()) return; return res(ev, T.guideFail);
+        if (K.profLv('zong') >= R.zong || K.rnd() < talkP()) { DYN.law('alms', { seen: true }); saved(ev); return res(ev, T.guided, 'good'); }
+        if (escort()) return; saved(ev); return res(ev, T.guideFail);
       }
       if (k === 'leave') { if (K.wrnd('ev-ev_lost_herbalist', today(), 0) < R.ignoreP) priceMod('hy_apoth', 'herb_zx', R.priceMult, R.days); return res(ev, T.ignored); }
     },
@@ -126,7 +127,7 @@
       if (k === 'leave') return res(ev, T.ignored);
     },
     win(ev) {
-      X().x.boneFree = true; DYN.law('alms', { seen: true });
+      X().x.boneFree = true; DYN.law('alms', { seen: true }); saved(ev);
       const r = DYN.sites().find((s) => s.kind === 'relic' && s.block === 'sj' && s.known === 0 && DYN.live(s)); if (r) DYN.markKnown(r, 1, 'bonepicker');
       res(ev, STR.road.ev_bonepicker.saved + (r ? '他還說，獸徑那頭塌出了個洞。' : ''), 'good');
     },
@@ -233,7 +234,7 @@
       }
       if (F.on) {
         const C = E.fest_12;
-        out.push({ k: 'fest_help', label: T.fest_12.help[0], note: did('fest_help') ? '今天已幫過' : T.fest_12.help[1], off: did('fest_help') || !incense(C.helpIncense), run: once('fest_help', () => { K.removeItem('incense', C.helpIncense); K.passTime(C.helpH, { fat: 4 }); DYN.law('alms', { seen: true }); x.x.shisi = (x.x.shisi || 0) + C.rep; return T.fest_12.done; }) });
+        out.push({ k: 'fest_help', label: T.fest_12.help[0], note: did('fest_help') ? '今天已幫過' : T.fest_12.help[1], off: did('fest_help') || !incense(C.helpIncense), run: once('fest_help', () => { K.removeItem('incense', C.helpIncense); K.passTime(C.helpH, { fat: 4 }); DYN.law('alms', { seen: true }); window.SHL_ROUTE.hookRep('shisi', C.rep); return T.fest_12.done; }) });
         out.push({ k: 'fest_offer', label: T.fest_12.offer[0], note: did('fest_offer') ? '今天已上過' : T.fest_12.offer[1], off: did('fest_offer') || !incense(C.offerIncense), run: once('fest_offer', () => { K.removeItem('incense', C.offerIncense); K.passTime(C.offerH, { food: 0 }); DYN.law('alms', { seen: true }); return '你在祭場上了一炷香。'; }) });
       }
     }
@@ -259,7 +260,7 @@
     }
     return out;
   });
-  function yaobangRep(n) { const R = window.SHL_ROUTE; if (R && R.rankOf && R.rankOf('yaobang') >= 0 && R.gainRep) R.gainRep('yaobang', n); } // 窯幫聲望鉤子：沒入會時空轉
+  function yaobangRep(n) { window.SHL_ROUTE.hookRep('yaobang', n); } // 窯幫聲望鉤子：沒入會時記在 S.ident.pend（DEV-DARK-a）
   DYN.bldTexts.push((bid) => {
     const d = today(), R = DYN.kilnRite(d), F = DYN.festState(d);
     if (bid === 'hy_shrine' && R && R.off === 0) return STR.cal.rit_kiln.notice;

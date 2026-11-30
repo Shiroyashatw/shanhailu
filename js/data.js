@@ -57,10 +57,10 @@ window.SHL_DATA = (function () {
   // active：出現在戰鬥行動列；cost＝增加的疲累；cd＝冷卻回合
   const SKILLS = {
     beng: { name: '崩岩擊', g: '崩', ic: 's_beng', kind: '主', active: true, cost: 5, cd: 3, src: '亂葬古窯首領的殘卷', desc: '170% 傷害，無視防禦。' },
-    xi: { name: '調息', g: '息', ic: 's_xi', kind: '被', src: '沉淵祭窟首領的殘卷', desc: '戰鬥每回合回復 2 生命；露宿疲累回復 +25%。' },
+    xi: { name: '調息', g: '息', ic: 's_xi', kind: '被', src: '沉淵祭窟首領的殘卷', desc: '戰鬥中每息回復 2 生命；露宿疲累回復 +25%。' },
     jixing: { name: '疾行', g: '疾', ic: 's_jixing', kind: '被', src: '路旁古碑', desc: '撤退率 +10%，趕路疲累 −10%。' },
     pozhen: { name: '破陣', g: '陣', ic: 's_pozhen', kind: '主', active: true, cost: 6, cd: 5, src: '破曉軍團（聲望 10）', desc: '攻擊全體 90%，打斷所有蓄力。' },
-    yaying: { name: '鴉影', g: '鴉', ic: 's_yaying', kind: '主', active: true, cost: 4, cd: 5, src: '鴉衛（聲望 14）', desc: '本回合敵人的攻擊必定落空，本場撤退率 +30%。' },
+    yaying: { name: '鴉影', g: '鴉', ic: 's_yaying', kind: '主', active: true, cost: 4, cd: 5, src: '鴉衛（聲望 14）', desc: '敵人的攻擊必定落空（到你下次出手前），本場撤退率 +30%。' },
   };
 
   // ---------- 招式：靠熟練度解鎖，跟著手上的武器走 ----------
@@ -71,13 +71,13 @@ window.SHL_DATA = (function () {
     { id: 't_thrust', prof: 'qiang', lv: 10, name: '突刺', g: '刺', cost: 3, cd: 2, mult: 1.2, pierce: true, desc: '120% 傷害，無視防禦。' },
     { id: 't_sweep', prof: 'qiang', lv: 30, name: '掃腿', g: '掃', cost: 5, cd: 4, mult: 0.8, stagger: true, desc: '80% 傷害，使敵失衡（首領五成抵抗）。' },
     { id: 't_cleave', prof: 'fu', lv: 10, name: '重劈', g: '劈', cost: 5, cd: 3, mult: 1.6, hit: -0.15, desc: '160% 傷害，命中 −15%。' },
-    { id: 't_quake', prof: 'fu', lv: 30, name: '震地', g: '震', cost: 6, cd: 4, mult: 0.6, all: true, brk: 3, desc: '攻擊全體 60%，並破甲 3 回合。' },
+    { id: 't_quake', prof: 'fu', lv: 30, name: '震地', g: '震', cost: 6, cd: 4, mult: 0.6, all: true, brk: 3, desc: '攻擊全體 60%，並破甲，持續 3 息。' },
     { id: 't_aim', prof: 'gong', lv: 10, name: '瞄準', g: '瞄', cost: 3, cd: 2, mult: 1.3, sure: true, crit: 0.2, desc: '130% 傷害，必中，會心 +20%。' },
     { id: 't_volley', prof: 'gong', lv: 30, name: '連珠', g: '連', cost: 5, cd: 3, mult: 0.75, times: 2, desc: '連射兩箭，各 75%。' },
-    { id: 't_grapple', prof: 'quan', lv: 10, name: '擒拿', g: '擒', cost: 3, cd: 3, mult: 0.6, stagger: true, sureStagger: true, desc: '60% 傷害，打斷對方這回合的行動。' },
+    { id: 't_grapple', prof: 'quan', lv: 10, name: '擒拿', g: '擒', cost: 3, cd: 3, mult: 0.6, stagger: true, sureStagger: true, desc: '60% 傷害，打斷：取消蓄力，使對方失衡。' },
     { id: 't_inner', prof: 'quan', lv: 30, name: '內勁', g: '勁', cost: 6, cd: 4, mult: 1.4, noArmor: true, desc: '140% 傷害，無視護甲。' },
     { id: 't_bash', prof: 'dun', lv: 15, name: '盾擊', g: '盾', cost: 4, cd: 3, shield: true, desc: '以盾的護甲值造成傷害，打斷蓄力。' },
-    { id: 't_evade', prof: 'shan', lv: 15, name: '遊身', g: '遊', cost: 3, cd: 4, evade: true, desc: '本回合閃避 +60%，下一擊 +30%。' },
+    { id: 't_evade', prof: 'shan', lv: 15, name: '遊身', g: '遊', cost: 3, cd: 4, evade: true, desc: '閃避 +60%（到你下次出手前），下一擊 +30%。' },
   ];
 
   // ---------- 裝備基底（10 部位全開，每部位至少 2 種＋4 種背包，共 30） ----------
@@ -883,7 +883,7 @@ window.SHL_DATA = (function () {
   ];
   const PROFS = [
     { id: 'dao', grp: 'wu', attr: 'li', name: '刀劍', how: '持刀劍命中', perks: { 10: '招式〈橫斬〉', 25: '流血刀法：命中 20% 使敵流血', 30: '招式〈奪命〉' } },
-    { id: 'qiang', grp: 'wu', attr: 'li', name: '長兵', how: '持槍命中', perks: { 10: '招式〈突刺〉', 25: '先制：開戰第一回合必先出手', 30: '招式〈掃腿〉' } },
+    { id: 'qiang', grp: 'wu', attr: 'li', name: '長兵', how: '持槍命中', perks: { 10: '招式〈突刺〉', 25: '先制：開戰後你先出手，第一擊之後也比較快再動', 30: '招式〈掃腿〉' } },
     { id: 'fu', grp: 'wu', attr: 'li', name: '斧錘', how: '持斧錘命中', perks: { 10: '招式〈重劈〉', 25: '破甲：無視敵方護甲', 30: '招式〈震地〉' } },
     { id: 'gong', grp: 'wu', attr: 'shen', name: '弓弩', how: '持弓命中', perks: { 10: '招式〈瞄準〉', 25: '先射：開戰前免費射一箭', 30: '招式〈連珠〉' } },
     { id: 'quan', grp: 'wu', attr: 'xin', name: '拳腳', how: '空手命中', perks: { 10: '招式〈擒拿〉', 25: '卸力：空手時受傷 −15%', 30: '招式〈內勁〉' } },
@@ -893,7 +893,7 @@ window.SHL_DATA = (function () {
     { id: 'zhong', grp: 'wu', attr: 'ti', name: '重甲', how: '穿重甲受擊', perks: { 25: '受重擊再減 15%' } },
     { id: 'cai', grp: 'ye', attr: 'ling', name: '採藥', how: '採藥草', perks: { 25: '辨異草：25% 多得一株毒藤', 50: '40% 一次採雙份', 75: '毒蟲不侵' } },
     { id: 'kuang', grp: 'ye', attr: 'li', name: '挖礦', how: '挖礦', perks: { 25: '落石傷害減半', 50: '35% 多挖一塊' } },
-    { id: 'zong', grp: 'ye', attr: 'ling', name: '追蹤', how: '追蹤獸跡', perks: { 25: '辨痕：傳聞現場可先看痕跡', 50: '伏擊：狩獵戰首回合敵人不動' } },
+    { id: 'zong', grp: 'ye', attr: 'ling', name: '追蹤', how: '追蹤獸跡', perks: { 25: '辨痕：傳聞現場可先看痕跡', 50: '伏擊：開戰時敵人還要多等一會才能出手' } },
     { id: 'bo', grp: 'ye', attr: 'ling', name: '剝皮', how: '剝皮取肉', perks: { 25: '50% 多剝一張皮', 50: '可剝出完整獸皮', 75: '可取異獸內丹' } },
     { id: 'ying', grp: 'ye', attr: 'ti', name: '野營', how: '生火、露宿', perks: { 25: '夜警機率 −40%', 50: '露宿回復 +25%' } },
     { id: 'tanyou', grp: 'ye', attr: 'ling', name: '探幽', how: '探查地點', perks: { 25: '探查落空時不會驚動野獸', 50: '探查只花半小時' } },

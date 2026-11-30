@@ -159,12 +159,14 @@ window.SHL_LAW = (function () {
   function priceGroup(B) { return B.faction === 'star' ? 'star' : B.type === 'inn' ? 'inn' : ['apoth', 'smith', 'tea'].includes(B.type) ? 'shop' : null; }
   function priceMult(B) {
     const s = st(); const g = priceGroup(B); const fa = window.SHL_FAVOR ? window.SHL_FAVOR.priceAdd(B) : 0; // DEV-FAVOR 4.2：地方好感併進加法、下限 ×0.90
-    if (!g && !fa) return 1;
+    const NPC = window.SHL_NPC, pr = NPC && NPC.relPrice ? NPC.relPrice(B) : null; // DEV-NPC-B1：個人關係（仇家加價併進加法、熟人折扣再乘，總下限 ×0.90）
+    if (!g && !fa && !pr) return 1;
     const km = g ? L.PRICE[g][s.karma.tier] : null;
     let add = km === null || km === undefined ? 0 : km - 1;
     const jt = g ? jurTierHere(s) : 0;
     if (jt === 2) add += L.WANTED_ADD;
-    return clamp(1 + add + fa, D.FAVOR ? D.FAVOR.PRICE_FLOOR : 0, L.PRICE_CAP);
+    const m = clamp(1 + add + fa + (pr ? pr.add : 0), D.FAVOR ? D.FAVOR.PRICE_FLOOR : 0, L.PRICE_CAP);
+    return pr && pr.mul < 1 ? Math.min(m, Math.max(D.REL.PRICE_FLOOR, m * pr.mul)) : m;
   }
   function crowMult() { return st().karma.tier === 'bad' ? L.CROW_BAD : { price: 1, report: 1 }; }
   function jurTierHere(s, bid) {
@@ -197,7 +199,7 @@ window.SHL_LAW = (function () {
     const s = st(), t = K.townOf(s.loc); if (!t || !(t.O < L.PICKPOCKET.O)) return 0;
     const wd = wdayOf(); if (s.law.pick[s.loc] === wd) return 0;
     s.law.pick[s.loc] = wd;
-    if (K.rnd() >= L.PICKPOCKET.p) return 0;
+    if (K.rnd() >= L.PICKPOCKET.p * TM.modMul('law.pickP', { town: s.loc })) return 0; // DEV-DARK-a：流向帳 mh（扒手變多）
     const P = L.PICKPOCKET, n = Math.min(P.lo + Math.floor(K.rnd() * (P.hi - P.lo + 1)), Math.floor(s.silver * P.maxPct));
     if (n <= 0) return 0;
     s.silver -= n; K.log(tx(STR.pickpocket, { n }), 'bad');
@@ -235,6 +237,7 @@ window.SHL_LAW = (function () {
     if (window.SHL_FAVOR) p *= window.SHL_FAVOR.cover(loc); // DEV-FAVOR 4.4：恩人的地方有人掩護，發現率 ×0.5
     if (o.stealOk) p *= L.STEAL_OK_MULT;
     if (o.silenced) p *= L.SILENCE_MULT;
+    p += TM.modAdd('law.detect', { loc }); // DEV-DARK-a：鎮衙加派（S.dark.watch）
     return clamp(p, P.lo, P.hi);
   }
   function sPub(tid) { const P = L.P_DETECT; return clamp(pBase(tid), P.lo, P.hi) / L.S_PUB_NORM; }
@@ -329,7 +332,7 @@ window.SHL_LAW = (function () {
   function hTier(h) { const T = L.H_TIERS; return h >= T[2] ? 3 : h >= T[1] ? 2 : h >= T[0] ? 1 : 0; }
   function gmax(jur) {
     if (jur === 'jun') return L.JUN_GMAX;
-    return Math.max.apply(null, D.WORLD.TOWNS.map((tid) => { const t = K.townOf(tid); return t ? t.Geff : 0; }));
+    return Math.max.apply(null, (D.REGIONS ? D.REGIONS.hy.towns : D.WORLD.TOWNS).map((tid) => { const t = K.townOf(tid); return t ? t.Geff : 0; })); // DEV-REGION2：通緝淡掉的速度照舊只看灰窯原兩鎮
   }
   function decayOf(jur, inside) { const d = L.DECAY.a - L.DECAY.k * gmax(jur); return inside ? d / 2 : d; }
 
@@ -411,7 +414,7 @@ window.SHL_LAW = (function () {
     return tier >= 4 ? p * S0.deathMult : p;
   }
   function fleeP() { const F = L.CHECK.flee; return clamp(F.a + F.kShen * (K.attrVal('shen') - 10) + F.kShan * K.profLv('shan') + (TM.phaseOf(S().t) === 'night' ? F.night : 0), F.lo, F.hi); }
-  function talkP(dw, felony) { const T = L.CHECK.talk; return clamp(T.a + T.kShuo * K.profLv('shuo') + T.kKou * (K.attrVal('kou') - 10) - T.kW * dw - (felony ? T.felony : 0), T.lo, T.hi); }
+  function talkP(dw, felony) { const T = L.CHECK.talk; const p = clamp(T.a + T.kShuo * K.profLv('shuo') + T.kKou * (K.attrVal('kou') - 10) - T.kW * dw - (felony ? T.felony : 0), T.lo, T.hi); return p + TM.modAdd('law.talkP', { p }); } // law.talkP：DEV-NPC-B1 作保（自己封頂 0.9）
   function gateFine(w) { return Math.round(L.GATE_FINE * BOUNTY(w)); }
 
   // 城門（7.1）：城鎮節點；回 true 表示城門接手（開了事件）
@@ -481,7 +484,8 @@ window.SHL_LAW = (function () {
 
   function choose(k) {
     const s = st(), ev = s.event; if (!ev || ev.result) return;
-    const res = (t, cls, after) => { ev.result = t; ev.after = after; ev.dyn.opts = []; K.log(t, cls); };
+    TM.emit('law.choose', { k, law: ev.law }); // DEV-NPC-B1：作保、偷店被抓又跑
+    const res =(t, cls, after) => { ev.result = t; ev.after = after; ev.dyn.opts = []; K.log(t, cls); };
     const G2 = STR.gate, C = STR.check, H = STR.hunter;
     const w = ev.jur ? wantedOf(ev.jur) : null;
     switch (k) {
@@ -688,7 +692,8 @@ window.SHL_LAW = (function () {
     o = o || {}; const s = st();
     if (s.hunt.on) return null;               // 12.1：獵令狀態下不進判決
     const C = caseFrom(jur, o);
-    const at = jur === 'jun' ? L.JAIL_AT.jun : o.at === 'duyin' ? 'duyin' : L.JAIL_AT.wang;
+    const RJ = o.at && D.regionDef ? D.regionDef(o.at).jail : null; // DEV-REGION2（F11）：王法的牢依被捕所在大區
+    const at = jur === 'jun' ? L.JAIL_AT.jun : o.at === 'duyin' ? 'duyin' : RJ && RJ !== L.JAIL_AT.wang ? RJ : L.JAIL_AT.wang;
     if (o.by === 'hunter') C.bountyPaid = bountyPay(jur, at);
     confiscate();
     if (!C.felony && !(jur === 'jun' && C.desert)) {

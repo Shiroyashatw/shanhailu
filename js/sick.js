@@ -82,7 +82,7 @@ window.SHL_SICK = (function () {
     const x = X(), d = day(), c = x.cur[id];
     if (!c && (x.imm[id] || 0) >= d) return false;
     if (c && (c.sev === 'severe' || c.day === d || (X().worse[id] || 0) === d)) return false; // 得病當天不會因條件重複而加重
-    const p = chance(id, base), u = roll(id + ':' + how, opt.i);
+    const p = chance(id, base) * (opt.mul || 1), u = roll(id + ':' + how, opt.i); // opt.mul：DEV-EVT-b 祛瘴丸讓時疫的機率減半（抵抗算完再乘）
     if (!(u < p)) return false;
     const w = X(true);
     if (c) { c.sev = 'severe'; w.worse[id] = d; K.log(tx(STR.worse, { name: nm(id), fx: fxText(id, 'severe') }), 'bad'); clampHp(); return true; }
@@ -106,7 +106,7 @@ window.SHL_SICK = (function () {
   }
 
   // ================= 預兆（條件累積到一半） =================
-  const ACC_OF = { cold: 'fenghan', wet: 'fenghan', swamp: 'zhang', heat: 're', armor: 're', wound: 'nong' };
+  const ACC_OF = { cold: 'fenghan', wet: 'fenghan', swamp: 'zhang', heat: 're', armor: 're', wound: 'nong', yi: 'yi' };
   function omen(key) {
     const x = X(true); if (x.om[key]) return; x.om[key] = true;
     const id = ACC_OF[key]; if (x.cur[id] && x.cur[id].sev === 'severe') return;
@@ -115,11 +115,13 @@ window.SHL_SICK = (function () {
     x.worse['om:' + id] = K.S.t;
     K.log(L[id].omen + (rank() >= SD.DIAG.seeRank ? tx(STR.omenSee, { name: nm(id) }) : ''), 'bad');
   }
-  function accAdd(key, dt, lim, id, how, base) {
+  function accAdd(key, dt, lim, id, how, base, opt) {
     const x = X(true); x.acc[key] = (x.acc[key] || 0) + dt;
     if (x.acc[key] >= lim * C.omenAt) omen(key);
-    if (x.acc[key] >= lim) { x.acc[key] = 0; x.om[key] = false; trigger(id, how, base); }
+    if (x.acc[key] >= lim) { x.acc[key] = 0; x.om[key] = false; trigger(id, how, base, opt); }
   }
+  function zhangLv(loc) { return (C.zhangLv && C.zhangLv[loc]) || 0; }
+  function zhangMul(wx) { const s = K.S, h = s.equip && s.equip.head, m = h && G.eqBase ? G.eqBase(h).zhangMask || 1 : 1; return (wx === 'fog' || wx === 'heavyfog' ? C.zhangFog : 1) * m; }
   function accReset(key) { const x = K.S && K.S.sick; if (x && (x.acc[key] || x.om[key])) { x.acc[key] = 0; x.om[key] = false; } }
 
   // ================= 條件：逐片累積 =================
@@ -144,10 +146,15 @@ window.SHL_SICK = (function () {
     const wd = TM.wdayOf(e.t0), wetDone = C.wetOncePerDay && s.sick && s.sick.wetDay === wd;
     if (out && !wetDone && C.wetWx.includes(e.weather) && !G.rainCoat() && !TM.sheltered(s)) { const before = s.sick && s.sick.acc.wet || 0; accAdd('wet', dt, C.wetH, 'fenghan', 'wet', C.wetP * cw); if (before + dt >= C.wetH) X(true).wetDay = wd; } else accReset('wet');
     // 瘴病：在沼地停留超過 6 小時
-    if (C.swampLocs.includes(s.loc) && e.exposure !== 'indoor' && e.exposure !== 'town' && !X().sleeping) accAdd('swamp', dt, C.swampH, 'zhang', 'swamp', L.zhang.base); else if (!C.swampLocs.includes(s.loc)) accReset('swamp');
+    // DEV-REGION2（F13）：有瘴氣濃度的地點（js/region_*.js 的 zhang）：深處 3 小時擲一次；霧天 ×1.5、蒙面巾 ×0.5、祛瘴丸藥力內不累積（腐骨沼照舊）
+    const zl = zhangLv(s.loc), sw = zl > 0 || C.swampLocs.includes(s.loc);
+    if (sw && e.exposure !== 'indoor' && e.exposure !== 'town' && !X().sleeping) { if (!zl) accAdd('swamp', dt, C.swampH, 'zhang', 'swamp', L.zhang.base); else if (!((s.wardUntil || 0) > e.t0)) accAdd('swamp', dt * zhangMul(e.weather), C.zhangH[zl] || C.swampH, 'zhang', 'swamp', L.zhang.base); } else if (!sw) accReset('swamp');
     // 熱症：熱旱期間白天在野外活動超過 6 小時（當天累計）；夏季穿重甲趕路
     if (out && e.phase === 'day' && evNow(e.t0, 'drought')) accAdd('heat', dt, C.heatH, 're', 'heat', L.re.base);
     if (WALK && e.season === 1 && G.eqBase && s.equip.chest && G.eqBase(s.equip.chest).ac === 'heavy') accAdd('armor', dt, C.armorHeatH, 're', 'armor', L.re.base);
+    // DEV-EVT-b 時疫：在疫區每待滿 8 小時擲一次（base 由 js/evt_plague.js 回答；當天吃過帶「防」的藥 ×0.5），每日最多一次
+    const yb = TM.modOverride('sick.yiZone', { loc: s.loc, t: e.t0 });
+    if (yb > 0) yiAdd(dt, yb);
     // 創口化膿：戰後生命低於四成，12 小時內沒處理
     const w = s.sick && s.sick.wound;
     if (w) {
@@ -155,6 +162,14 @@ window.SHL_SICK = (function () {
       if (e.t1 >= w.until) { s.sick.wound = null; s.sick.om.wound = false; trigger('nong', 'wound', L.nong.base, { i: w.at }); }
     }
   });
+  function yiAdd(dt, yb) {
+    if (yb === undefined) yb = TM.modOverride('sick.yiZone', { loc: K.S.loc, t: K.S.t });
+    if (!(yb > 0) || OFF) return;
+    const x = X(true), d = day(); if (x.yiDay === d) return;
+    const b0 = x.acc.yi || 0;
+    accAdd('yi', dt, C.yiH, 'yi', 'plague', yb, { mul: x.wardDay === d ? C.yiWard : 1 });
+    if (b0 + dt >= C.yiH) x.yiDay = d;
+  }
   // 熱旱的累計每個天候日（05:00）歸零；早上的病程在行動結束（或醒來）時處理
   TM.on('time.phase', (e) => {
     if (!K.S || e.to !== 'dawn') return;
@@ -189,7 +204,7 @@ window.SHL_SICK = (function () {
     const s = K.S; if (!s) return; const x = X(true), kind = x.sleeping; x.sleeping = null;
     if (!kind || s.dead) return;
     x.lastSleep = { kind, end: s.t };
-    if (kind === 'camp' && C.swampLocs.includes(s.loc)) { accReset('swamp'); trigger('zhang', 'swampNight', L.zhang.base); }
+    if (kind === 'camp' && (C.swampLocs.includes(s.loc) || (zhangLv(s.loc) && !((s.wardUntil || 0) > s.t)))) { accReset('swamp'); trigger('zhang', 'swampNight', L.zhang.base); } // DEV-REGION2：祛瘴丸藥力還在，過夜不擲
     if (x.pending) morning();
   }
   // passTime 結束時（game.js）：處理早上的病程；熱症重症在野外可能昏倒（世界擲骰，每小時一次）
@@ -256,6 +271,7 @@ window.SHL_SICK = (function () {
     // 吃到壞掉的湯（湯劑最後一天）：可能腹疾
     if (it.k === 'food_tang' && it.x && it.x <= day()) trigger('fuji', 'soup', SD.BAD_SOUP);
     const m = medOf(it); if (!m) return;
+    if (m.use && m.use.ward && TM.modOverride('sick.yiZone', { loc: null })) X(true).wardDay = day(); // DEV-EVT-b：時疫期間吃了帶「防」的藥，當天染疫機率減半
     const name = G.itemName(Object.assign({}, it, { n: 1 })) || I.name;
     if (s.sick && s.sick.wound && [m.main].concat(m.subs).some((p) => C.woundProps.includes(p))) { s.sick.wound = null; s.sick.om.wound = false; }
     if (rank() >= SD.DIAG.seeRank) {
@@ -400,7 +416,7 @@ window.SHL_SICK = (function () {
     // 規則
     list, has, trigger, cure, chance, medOf, cureTier, treat, wouldTreat, medUsed, useOther, rawOf, rawFoods, drink, canDrink,
     hpMult, speedMult, hitAdd, eatMult, travelBlock, combatEnd, patched, service, diagFee, beginSleep, endSleep, afterPass, morning,
-    walk: (on) => { WALK = !!on; }, X, fxOf,
+    walk: (on) => { WALK = !!on; }, X, fxOf, yiAdd, // yiAdd：時疫疫區的累積（給病人下藥一次算 1 小時，js/evt_plague.js）
     // 畫面
     chips, bldBtn, wildHtml, drinkBtn, tipHint, tabName, journalHtml, howText, uiAct,
     off: (on) => { OFF = on !== false; }, isOff: () => OFF,

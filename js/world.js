@@ -189,9 +189,17 @@
   // 上面的「頁」（PAGES、frame、toView…）只剩兩個用途：讀舊存檔的 S.mapView（頁 id → 位置與倍率），以及舊的場景登錄表。
   // 可前往的範圍＝灰窯原這一個大區（15 個可前往的地點都在裡面）；地圖上它以外的地方壓暗。
   const OPEN_REGION = WD ? WD.regionNames.indexOf('灰窯原') + 1 : 4;
+  // DEV-REGION2（F2）：可前往的大區改成清單，照 D.REGIONS 的 open 算（region_<代號>.js 在本檔之後載入，所以第一次用到才算）
+  let OPEN = null;
+  function openRegions() {
+    if (OPEN) return OPEN;
+    const R = window.SHL_DATA && window.SHL_DATA.REGIONS;
+    OPEN = R ? Object.keys(R).filter((c) => R[c].open).map((c) => (WD ? WD.regionNames.indexOf(R[c].name) + 1 : 0)).filter((k) => k > 0) : [OPEN_REGION];
+    return OPEN;
+  }
   function isOpen(x, y) {
     const g = grid('regions'), xi = Math.floor(x), yi = Math.floor(y);
-    return !!g && xi >= 0 && yi >= 0 && xi < W && yi < H && g[yi * W + xi] === OPEN_REGION;
+    return !!g && xi >= 0 && yi >= 0 && xi < W && yi < H && openRegions().includes(g[yi * W + xi]);
   }
   // 大區、灰窯原分區的重心（地圖上標大區名用；第一次用到才算）
   let CENT = null;
@@ -214,6 +222,6 @@
     FACTIONS, ORDER, BY_NAME, TERRITORY, factionOf,
     data: WD, W, H, grid, POINTS, PLIST, PAGES, chain, frame, toView, inPage,
     GAME_NODE_OF, pageOpen, regionLabel, visiblePoint,
-    OPEN_REGION, isOpen, centroids, legacyView,
+    OPEN_REGION, openRegions, isOpen, centroids, legacyView,
   };
 })();

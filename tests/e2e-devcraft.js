@@ -123,7 +123,7 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
     const newMats = ['mush_stone', 'ginger', 'mint', 'ye_vine', 'ghost_mush', 'mafei', 'snake_skin', 'beast_gall', 'snow_herb', 'red_zhi', 'mist_orchid', 'bone_dust'];
     const forms = Object.keys(T.forms), props = T.order.concat(['za']);
     return {
-      props: T.order.length, oppose: T.oppose.length, mats: Object.keys(T.mats).length, newMats: newMats.filter((k) => D.ITEMS[k] && T.mats[k]).length,
+      props: T.order.length, oppose: T.oppose.length, mats: Object.keys(T.mats).filter((k) => !(D.ITEMS[k] || {}).reg).length, /* DEV-REGION2：其他大區的材料（瘴艾、蟾酥）另在 e2e-devregion2 驗 */ newMats: newMats.filter((k) => D.ITEMS[k] && T.mats[k]).length,
       grades: newMats.map((k) => D.ITEMS[k].grade || 'white').join(),
       leads: T.leadOrder.join(), methods: T.methodOrder.join(),
       noIcon: newMats.concat(['wine', 'honey', 'veg_oil', 'waterskin', 'gu_page', 'yao_tang', 'yao_wan', 'yao_san', 'yao_you', 'yao_jiu']).filter((k) => !IC.has(k)),
@@ -450,7 +450,7 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
     G._debug.addItem({ k: 'meat', n: 1 }); G._debug.addItem({ k: 'salt', n: 1 }); CR.add('test_cook', 'meat', 1); const it = CR.brew('test_cook');
     const out = { free: [free.m.name, free.m.use.food, free.k], brewed: it && (it.m ? it.m.name + ':' + it.m.use.food : it.k), panel: CR.panel('test_cook', { ico: () => '', esc: (s) => String(s), pos: () => '' }).length > 100, dex: CR.dex('test_cook').name, yaoUntouched: CR.K('yao').recipes.length };
     CR.unregister('test_cook'); return out;`));
-  check('8.1 引擎不綁煉藥：臨時註冊「試烹」技能表（2 種味性、1 種調味、1 張食譜），算得出自由配（飽足烤物）與照食譜的成品，面板與圖鑑照樣畫', fake.free[0] === '飽足烤物' && fake.free[1] > 0 && fake.brewed === '鹽烤肉:30' && fake.panel && fake.dex === '食單' && fake.yaoUntouched === 13, fake);
+  check('8.1 引擎不綁煉藥：臨時註冊「試烹」技能表（2 種味性、1 種調味、1 張食譜），算得出自由配（飽足烤物）與照食譜的成品，面板與圖鑑照樣畫', fake.free[0] === '飽足烤物' && fake.free[1] > 0 && fake.brewed === '鹽烤肉:30' && fake.panel && fake.dex === '食單' && fake.yaoUntouched === 14, fake); // DEV-EVT-b 加了清瘟散（r_wen），煉藥圖譜 13 → 14
 
   // ===== 舊存檔：舊的藥與材料當凡品、無詞綴 =====
   await page.evaluate(RESET);
@@ -489,8 +489,8 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
   await shot(page, 'devcraft-04-item-affix-tip.png');
   // 5. 藥典（記事 → 藥典）
   await ui(new Function(`${apoth} S.recipes.push('r_zx'); T.brew([['herb_zx', 2]], 'water'); T.brew([['blood_moss', 3]], 'honey', 'wen'); G._debug.addItem({ k: 'vine_du', n: 1 }); G.furnaceTaste('vine_du'); G.setJournalTab('dex'); G.setOverlay('journal');`));
-  const dexOk = await page.evaluate(() => ({ mats: document.querySelectorAll('[data-testid^=dex-mat-]').length, recs: document.querySelectorAll('[data-testid^=dex-rec-]').length, vine: document.querySelector('[data-testid=dex-mat-vine_du]').textContent }));
-  check('畫面：藥典列出 21 種材料、13 張圖譜（沒學的寫？？？），毒藤已認出毒、麻', dexOk.mats === 21 && dexOk.recs === 13 && /毒 2・麻 1/.test(dexOk.vine), dexOk);
+  const dexOk = await page.evaluate(() => ({ mats: Array.from(document.querySelectorAll('[data-testid^=dex-mat-]')).filter((e) => !(window.SHL_DATA.ITEMS[e.getAttribute('data-testid').slice(8)] || {}).reg).length, /* DEV-REGION2 */ recs: document.querySelectorAll('[data-testid^=dex-rec-]').length, vine: document.querySelector('[data-testid=dex-mat-vine_du]').textContent }));
+  check('畫面：藥典列出 21 種材料、14 張圖譜（沒學的寫？？？；DEV-EVT-b 加了清瘟散），毒藤已認出毒、麻', dexOk.mats === 21 && dexOk.recs === 14 && /毒 2・麻 1/.test(dexOk.vine), dexOk);
   await shot(page, 'devcraft-05-dex.png');
   // 6. 嚐一口（藥爐浮層＋日誌）
   await ui(new Function(`${apoth} G._debug.addItem({ k: 'ghost_mush', n: 2, q: 'blue' }); G._debug.addItem({ k: 'herb_zx', n: 2 }); G.openFurnace();`));

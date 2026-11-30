@@ -41,6 +41,7 @@ window.SHL_CRAFT_DATA = (function () {
     // 6.1 器具（行腳藥爐 stove 已有）；青銅藥爐、古丹爐目前沒有取得途徑，資料先放
     stove_bronze: { name: '青銅藥爐', g: '銅', ic: 'stove', wt: 7, stack: 1, type: 'tool', desc: '洪爐會打的爐子，4 格投料，可以隨身。' },
     stove_ancient: { name: '古丹爐', g: '丹', ic: 'stove', wt: 9, stack: 1, type: 'tool', desc: '古塚裡挖出來的丹爐，5 格投料，變異機率高。' },
+    pill_wen: { name: '清瘟散', g: '瘟', ic: 'antidote', wt: 1, stack: 5, type: 'use', use: { fat: -15, cure: 1 }, desc: '涼為主、帶化毒的湯藥：治時疫（DEV-EVT-b）。' },
     // 4.3 古方殘頁（來源還沒有：古塚、遺跡、首領、撿骨師；資料先放）
     gu_page: { name: '古方殘頁', g: '頁', wt: 0, stack: 10, type: 'mat', desc: '看不懂的半張方子。集滿幾頁才拼得出來。' },
     // 成品的「形態底物品」：自由配與沒有舊物品對應的圖譜成品，都掛在這幾個 id 上，名字、效果、圖示看實例的 m 欄位
@@ -54,14 +55,14 @@ window.SHL_CRAFT_DATA = (function () {
   const PRICES = {
     // pot_zx／pill_zhang／dan_hc／soup_qh：DEV-CAMP 的四個新藥原本沒有行情（賣不掉），本包補上（初值）
     // DEV-BAL1：止血散 灰窯 5 → 12、渡陰 6 → 14（數值抽查 1129 問題 8：投料約 15 兩，原價成品只值 0.46 倍）
-    huiyao: { pot_zx: 12, pill_zhang: 7, dan_hc: 12, soup_qh: 5, mush_stone: 3, ginger: 3, mint: 3, ye_vine: 5, ghost_mush: 6, mafei: 5, snake_skin: 6, beast_gall: 7, snow_herb: 9, red_zhi: 12, mist_orchid: 12, bone_dust: 6, wine: 2, honey: 2, veg_oil: 2, waterskin: 4, stove_bronze: 40, stove_ancient: 80, gu_page: 10, dregs: 0 },
-    duyin: { pot_zx: 14, pill_zhang: 8, dan_hc: 14, soup_qh: 6, mush_stone: 4, ginger: 4, mint: 3, ye_vine: 6, ghost_mush: 8, mafei: 6, snake_skin: 7, beast_gall: 9, snow_herb: 11, red_zhi: 15, mist_orchid: 15, bone_dust: 8, wine: 3, honey: 3, veg_oil: 2, waterskin: 4, stove_bronze: 45, stove_ancient: 90, gu_page: 12, dregs: 0 },
+    huiyao: { pill_wen: 6, pot_zx: 12, pill_zhang: 7, dan_hc: 12, soup_qh: 5, mush_stone: 3, ginger: 3, mint: 3, ye_vine: 5, ghost_mush: 6, mafei: 5, snake_skin: 6, beast_gall: 7, snow_herb: 9, red_zhi: 12, mist_orchid: 12, bone_dust: 6, wine: 2, honey: 2, veg_oil: 2, waterskin: 4, stove_bronze: 40, stove_ancient: 80, gu_page: 10, dregs: 0 },
+    duyin: { pill_wen: 7, pot_zx: 14, pill_zhang: 8, dan_hc: 14, soup_qh: 6, mush_stone: 4, ginger: 4, mint: 3, ye_vine: 6, ghost_mush: 8, mafei: 6, snake_skin: 7, beast_gall: 9, snow_herb: 11, red_zhi: 15, mist_orchid: 15, bone_dust: 8, wine: 3, honey: 3, veg_oil: 2, waterskin: 4, stove_bronze: 45, stove_ancient: 90, gu_page: 12, dregs: 0 },
   };
   const ITEM_CLASS = {
     mush_stone: 'herb', ginger: 'herb', mint: 'herb', ye_vine: 'herb', ghost_mush: 'herb', mafei: 'herb', snake_skin: 'herb', beast_gall: 'herb',
     snow_herb: 'herb', red_zhi: 'herb', mist_orchid: 'herb', bone_dust: 'relic',
     yao_tang: 'potion', yao_wan: 'potion', yao_san: 'potion', yao_you: 'potion', yao_jiu: 'potion',
-    pot_zx: 'potion', pill_zhang: 'potion', dan_hc: 'potion', soup_qh: 'potion',
+    pot_zx: 'potion', pill_zhang: 'potion', dan_hc: 'potion', soup_qh: 'potion', pill_wen: 'potion',
   };
   // 店鋪上架（併進 BUILDINGS 的 stock／fixed；[物品, 價, 庫存]）
   const SHOP_ROWS = {
@@ -263,6 +264,9 @@ window.SHL_CRAFT_DATA = (function () {
       { id: 'r_zx', grade: 'liang', name: '止血散', g: '散', out: 'pot_zx', main: 'zhixue', min: 3, subs: ['huadu'], lead: 'salt', method: null, mats: { herb_zx: 2, leech_gland: 1 }, use: { hp: 10, unbleed: 1 }, eff: '止血・命 +10', src: { learn: true, guild: 'xuanhu', rank: 1 } },
       { id: 'r_zhang', grade: 'liang', name: '祛瘴丸', g: '瘴', out: 'pill_zhang', main: 'tishen', min: 3, subs: ['du'], lead: 'honey', method: 'wu', mats: { vine_du: 1, leaf_qx: 2 }, use: { cure: 1, ward: 240 }, eff: '解毒・防沼毒', src: { learn: true, guild: 'xuanhu', rank: 1 } },
       { id: 'r_qh', grade: 'liang', name: '驅寒湯', g: '寒', out: 'soup_qh', main: 'nuan', min: 3, lead: 'water', method: 'wen', mats: { ginger: 2, meat: 1 }, use: { cold: -25, food: 10 }, eff: '寒 −25・食 +10', src: { learn: true, guild: 'xuanhu', rank: 2 } },
+      // DEV-EVT-b 清瘟散（SPEC-EVT 5.1.5）：薄荷 3＋蛭腺 1＝涼 6、化毒 3（中）；薄荷 4 份涼 8（強）。只能學：疫期懸壺社社徒在藥鋪學，或疫期藥鋪賣抄本 30 兩
+      //   藥引照規格用水（湯），但封存不會壞（keep；疫期要囤著用）
+      { id: 'r_wen', grade: 'liang', name: '清瘟散', g: '瘟', out: 'pill_wen', main: 'liang', min: 5, subs: ['huadu'], lead: 'water', method: 'wen', mats: { mint: 3, leech_gland: 1 }, use: { fat: -15, cure: 1 }, keep: true, eff: '治時疫・疲 −15', src: { learn: false, plague: true } },
       { id: 'r_ruanjin', grade: 'liang', name: '軟筋散', g: '軟', main: 'ma', min: 4, lead: 'veg_oil', method: null, mats: { mafei: 2 }, use: {}, hit: { stag: 0.4, stagTurns: 2 }, eff: '塗刃・失衡', dark: true, src: { learn: true, black: true } },
       // 秘方保底良品（4.2）：回春丹 use 寫 48，良品 ×1.25 後正好是現值 60
       { id: 'r_hc', grade: 'mi', name: '回春丹', g: '春', out: 'dan_hc', main: 'shengji', min: 6, subs: ['zhixue'], lead: 'water', method: 'wen', mats: { blood_moss: 2, herb_zx: 3 }, use: { hp: 48 }, keep: true, eff: '命 +60', src: { learn: true, guild: 'xuanhu', rank: 2, black: true } },

@@ -12,8 +12,11 @@ window.SHL_SITES = (function () {
   // ================= 地圖點 =================
   const PT = {};
   WD.points.forEach((a) => { const p = {}; WD.pointFields.forEach((k, i) => (p[k] = a[i])); PT[p.id] = p; });
-  const BLOCK = { '灰窯原・官道帶': 'gd', '灰窯原・野徑藥林': 'yj', '灰窯原・窯礦坡': 'yk', '灰窯原・腐沼塚地': 'fz', '灰窯原・獸徑裂口': 'sj' };
-  const BASE_NODES = Object.keys(D.NODES);                 // 原本的 15 個地點（錨點只從這裡挑）
+  // DEV-REGION2（F5）：分區代號查 D.REGIONS（灰窯原依 block 名、其他大區依地方頁）；錨點、小攤行情只從同一大區的主節點挑
+  const RG = D.REGIONS || { hy: { blocks: { '灰窯原・官道帶': 'gd', '灰窯原・野徑藥林': 'yj', '灰窯原・窯礦坡': 'yk', '灰窯原・腐沼塚地': 'fz', '灰窯原・獸徑裂口': 'sj' }, jur: { gd: 'wang' }, sickFz: ['fz'], redmist: ['sj'], dyn: true } };
+  const ptBlock = D.blockOfPoint || ((p) => (p && RG.hy.blocks[p.block] ? ['hy', RG.hy.blocks[p.block]] : [null, null]));
+  const regOf = (id) => (D.NODES[id] && D.NODES[id].reg) || 'hy';
+  const BASE_NODES = Object.keys(D.NODES);                 // 原本的 15 個地點＋各大區的主節點（錨點只從這裡挑）
   const BASE_EDGES = D.EDGES.slice();
   const ekey = (a, b) => [a, b].sort().join('-');
   // 3.2 類型 → 預設擺件組與圖示（野外再看第一個採集點是不是礦）
@@ -26,7 +29,7 @@ window.SHL_SITES = (function () {
   const WW = 60; // 路線的「野徑段數」改用權重：原本一條野徑＝60，被拆成 n 段的每段 60/n，拆邊前後同一條路線的段數不變
 
   function siteId(pt) { const s = D.SITES[pt]; return (s && s.id) || pt.toLowerCase().replace('-', ''); }
-  function blockOf(id) { const N = D.NODES[id]; if (D.DYN && D.DYN.NODE_BLOCK && D.DYN.NODE_BLOCK[id]) return D.DYN.NODE_BLOCK[id]; const p = N && PT[N.pt]; return p ? BLOCK[p.block] || null : null; }
+  function blockOf(id) { const N = D.NODES[id]; if (D.DYN && D.DYN.NODE_BLOCK && D.DYN.NODE_BLOCK[id]) return D.DYN.NODE_BLOCK[id]; const p = N && PT[N.pt]; return p ? ptBlock(p)[1] : null; }
   function riskOf(id) { const X = D.WILDS[id] || D.DUNGEONS[id]; return X ? (X.risk === '中高' ? '高' : X.risk) : '低'; }
   function dist(p, n) { return Math.hypot(p.x - n.x, p.y - n.y); }
   // 點到邊 a–b：投影比例 t（自 a 起算）與距離
@@ -50,6 +53,22 @@ window.SHL_SITES = (function () {
     return f;
   }
 
+  // ================= DEV-REGION2（F8）：各大區的價格表＝來源兩鎮平均 × 類別係數，夾在兩鎮之間（所有資料檔都補過價格之後才算） =================
+  Object.keys(RG).forEach((c) => {
+    const R = RG[c].price; if (!R || !R.id) return;
+    const T = D.PRICES[R.id] = {}, A = D.PRICES[R.from[0]], Bp = D.PRICES[R.from[1]];
+    new Set(Object.keys(A).concat(Object.keys(Bp))).forEach((k) => {
+      const a = A[k], b = Bp[k]; if (a === undefined || b === undefined) { T[k] = a === undefined ? b : a; return; }
+      const m = R.items[k] !== undefined ? R.items[k] : R.cls[D.ITEM_CLASS[k]] || 1;
+      T[k] = Math.min(Math.max(a, b), Math.max(Math.min(a, b), Math.round(((a + b) / 2) * m)));
+    });
+    Object.assign(T, R.own || {});
+  });
+  // 各大區野外主節點的採集點用短格式（同 D.SITES 的 points），在這裡換成畫面格位
+  const ptsOf = (pts) => pts.map((q, i) => { const E = q[0] === 'track' ? D.ENEMIES[q[1]] : null; const g = GSLOT[i % GSLOT.length]; return { id: 's' + (i + 1), kind: q[0], [E ? 'enemy' : 'item']: q[1], max: q[2], every: q[3] || 0, s: q[4] && q[4].s, x: g[0], y: g[1], label: E ? E.tl || E.name.slice(-1) + '跡' : D.ITEMS[q[1]].name }; });
+  const SCENE = {};      // id → { look, base }：js/scenes_site.js 組場景用（小地點＋有 look 的主節點野外）
+  Object.keys(D.WILDS).forEach((id) => { const W = D.WILDS[id]; if (!W.reg) return; if (Array.isArray(W.points[0])) W.points = ptsOf(W.points); if (!W.fire) W.fire = FIRE; if (W.look) { const b = blockOf(id); SCENE[id] = { look: W.look, base: (RG[W.reg].base || {})[b] || b }; } });
+
   // ================= 產生（3.1） =================
   const LIST = Object.keys(D.SITES).filter((pt) => PT[pt]).sort();
   const INFO = {};       // id → { pt, block, type, attach: {to,h} | {edge,t} }
@@ -59,10 +78,13 @@ window.SHL_SITES = (function () {
     const pts = (s.points || []);
     const look = s.look || LOOK[type] || (pts[0] && pts[0][0] === 'ore' ? 'ore' : 'herb');
     const ic = s.ic || ICON[type] || (pts[0] && pts[0][0] === 'ore' ? 'n_site_ore' : 'n_site_herb');
-    const town = BASE_NODES.filter((n) => D.PLACES[n] && D.PLACES[n].price).sort((a, b) => dist(p, D.NODES[a]) - dist(p, D.NODES[b]))[0];
+    const [rg0, blk] = ptBlock(p), rg = rg0 || 'hy', same = (n) => regOf(n) === rg;
+    const town = BASE_NODES.filter((n) => same(n) && D.PLACES[n] && D.PLACES[n].price).sort((a, b) => dist(p, D.NODES[a]) - dist(p, D.NODES[b]))[0];
     D.NODES[id] = { name: p.name, g: p.name.slice(0, 1), ic, kind: 'site', pt, x: p.x, y: p.y, site: pt, look, price: D.PLACES[town].price };
+    if (rg !== 'hy') D.NODES[id].reg = rg;
     if (s.hidden) D.NODES[id].hidden = true;
-    const I = INFO[id] = { pt, id, block: BLOCK[p.block] || null, type, look };
+    const I = INFO[id] = { pt, id, block: blk, type, look, reg: rg };
+    SCENE[id] = { look, base: blk && ((RG[rg].base || {})[blk] || blk) };
     // 3.3 連路
     const A = s.attach;
     let at = null;
@@ -71,10 +93,10 @@ window.SHL_SITES = (function () {
     else if (A && A.via) { const e = BASE_EDGES.find((x) => ekey(x.a, x.b) === ekey(A.via[0], A.via[1])); if (e) at = { edge: e, t: Math.min(0.95, Math.max(0.05, proj(p, e).t)) }; }
     if (!at) {
       let best = null;
-      BASE_EDGES.forEach((e) => { if (D.NODES[e.a].hidden || D.NODES[e.b].hidden) return; const q = proj(p, e); if (q.d <= 1.0 && q.t >= 0.15 && q.t <= 0.85 && (!best || q.d < best.d)) best = { edge: e, t: q.t, d: q.d }; });
+      BASE_EDGES.forEach((e) => { if (D.NODES[e.a].hidden || D.NODES[e.b].hidden || !same(e.a) || !same(e.b)) return; const q = proj(p, e); if (q.d <= 1.0 && q.t >= 0.15 && q.t <= 0.85 && (!best || q.d < best.d)) best = { edge: e, t: q.t, d: q.d }; });
       if (best) at = { edge: best.edge, t: best.t };
     }
-    if (!at) at = { to: BASE_NODES.filter((n) => !D.NODES[n].hidden).sort((a, b) => dist(p, D.NODES[a]) - dist(p, D.NODES[b]))[0] };
+    if (!at) at = { to: BASE_NODES.filter((n) => !D.NODES[n].hidden && same(n)).sort((a, b) => dist(p, D.NODES[a]) - dist(p, D.NODES[b]))[0] };
     if (at.to) { at.d = dist(p, D.NODES[at.to]); at.h = stubHours(at.d); }
     else if (at.edge) (inserts[ekey(at.edge.a, at.edge.b)] = inserts[ekey(at.edge.a, at.edge.b)] || []).push({ id, t: at.t });
     I.attach = at;
@@ -83,12 +105,13 @@ window.SHL_SITES = (function () {
     // WILDS（同野外欄位；採集點依序放進採集格）
     D.WILDS[id] = {
       risk: s.risk || riskOf(I.anchor), wood: s.wood || '中', water: s.water || false, scene: p.hint,
-      points: pts.map((q, i) => { const E = q[0] === 'track' ? D.ENEMIES[q[1]] : null; const g = GSLOT[i % GSLOT.length]; return { id: 's' + (i + 1), kind: q[0], [E ? 'enemy' : 'item']: q[1], max: q[2], every: q[3] || 0, s: q[4] && q[4].s, x: g[0], y: g[1], label: E ? E.name.slice(-1) + '跡' : D.ITEMS[q[1]].name }; }),
+      points: ptsOf(pts),
       fire: FIRE, ambush: s.ambush || null, shelter: s.shelter || null, exposed: !!s.exposed, site: pt,
     };
     // 建築（每個 svc 一棟，place＝這個地點；NPC 只有名字，沒有頭像就顯示名字第一個字）
     (s.svc || []).forEach((v, i) => {
       const bid = id + '_' + i, nid = v.npcId || 'np_' + bid, B = Object.assign({}, v, { place: id, npc: nid, slot: i }); // DEV-HUNT：npcId＝用 data.js 既有的 NPC
+      if (rg !== 'hy') B.reg = rg; // DEV-REGION2：其他大區的店補貨不動 S.rng（game.js restockShops）
       D.BUILDINGS[bid] = B;
       if (!v.npcId) D.NPCS[nid] = { name: (v.npc && v.npc.name) || v.name, title: (v.npc && v.npc.title) || '' };
     });
@@ -99,22 +122,24 @@ window.SHL_SITES = (function () {
   Object.keys(inserts).forEach((k) => {
     const e = BASE_EDGES.find((x) => ekey(x.a, x.b) === k), list = inserts[k].sort((a, b) => a.t - b.t);
     const hs = splitHours(e.h, list.map((x) => x.t)), chain = [e.a].concat(list.map((x) => x.id), [e.b]);
-    const segs = hs.map((h, i) => { const o = { a: chain[i], b: chain[i + 1], h, orig: k, oa: e.a, ob: e.b, ww: WW / hs.length }; if (e.road) o.road = true; return o; });
+    const segs = hs.map((h, i) => { const o = { a: chain[i], b: chain[i + 1], h, orig: k, oa: e.a, ob: e.b, ww: WW / hs.length }; if (e.road) o.road = true; if (e.reg) o.reg = e.reg; return o; });
     D.EDGES.splice(D.EDGES.indexOf(e), 1, ...segs);
     list.forEach((x) => { INFO[x.id].segs = segs; });
     // 3.6 JUR_ROAD：拆開的官道邊，兩段都繼承原本的管轄
     const LJ = D.LAW && D.LAW.JUR_ROAD;
     if (LJ && LJ.some(([a, b]) => ekey(a, b) === k)) segs.forEach((g) => LJ.push([g.a, g.b]));
   });
-  Object.keys(INFO).forEach((id) => { const at = INFO[id].attach; if (at.to) D.EDGES.push({ a: at.to, b: id, h: at.h, stub: true }); }); // 末端點的邊一律是野徑
+  Object.keys(INFO).forEach((id) => { const at = INFO[id].attach; if (at.to) D.EDGES.push(Object.assign({ a: at.to, b: id, h: at.h, stub: true }, INFO[id].reg !== 'hy' ? { reg: INFO[id].reg } : {})); }); // 末端點的邊一律是野徑
 
   // ================= 3.6 各系統名單：沒列到的用分區預設 =================
   Object.keys(INFO).forEach((id) => {
-    const b = INFO[id].block, s = D.SITES[INFO[id].pt];
-    if (D.DYN && D.DYN.NODE_BLOCK && b) D.DYN.NODE_BLOCK[id] = b;                              // 局部路險、動態事件的分區
-    if (D.LAW && D.LAW.JUR_NODE && (s.jur || b === 'gd')) D.LAW.JUR_NODE[id] = s.jur || 'wang'; // 官道帶＝王法；其他分區不在管轄內
-    if (D.WX && D.WX.REDMIST && b === 'sj') D.WX.REDMIST.WEST.push(id);                       // 紅霧潮：獸徑裂口在內
-    const SK = window.SHL_SICK_DATA; if (SK && SK.COND && b === 'fz') SK.COND.swampLocs.push(id); // 生病：腐沼塚地照腐骨沼的條件
+    const b = INFO[id].block, s = D.SITES[INFO[id].pt], R = RG[INFO[id].reg], F = PT[INFO[id].pt].faction;
+    if (D.DYN && D.DYN.NODE_BLOCK && b && R.dyn) D.DYN.NODE_BLOCK[id] = b;                     // 局部路險、動態事件的分區（不開動態的大區不登記，Q8）
+    const jur = s.jur || (R.jur || {})[b] || (R.jurByFaction || {})[F];                      // 灰窯原：官道帶＝王法；其他分區不在管轄內
+    if (D.LAW && D.LAW.JUR_NODE && jur) D.LAW.JUR_NODE[id] = jur;
+    if (D.WX && D.WX.REDMIST && (R.redmist || []).includes(b)) D.WX.REDMIST.WEST.push(id);    // 紅霧潮：獸徑裂口在內
+    const SK = window.SHL_SICK_DATA; if (SK && SK.COND && (R.sickFz || []).includes(b)) SK.COND.swampLocs.push(id); // 生病：腐沼塚地照腐骨沼的條件
+    const z = s.zhang !== undefined ? s.zhang : (R.zhang || {})[b]; if (SK && SK.COND && z) (SK.COND.zhangLv = SK.COND.zhangLv || {})[id] = z; // DEV-REGION2（F13）：瘴氣濃度
   });
   // 世界地圖：新地點不再畫成「只能看的點」
   if (window.SHL_WORLD && window.SHL_WORLD.GAME_NODE_OF) Object.keys(INFO).forEach((id) => (window.SHL_WORLD.GAME_NODE_OF[INFO[id].pt] = id));
@@ -141,6 +166,7 @@ window.SHL_SITES = (function () {
   function tollFee(id) {
     const N = D.NODES[id], s = N && N.site && D.SITES[N.site], T = s && s.toll; if (!T || !T.fee) return 0;
     if (T.free && Object.keys(T.free).some((f) => K().repOf(f) >= T.free[f])) return 0;
+    if (T.mil && window.SHL_ROUTE && window.SHL_ROUTE.rankOf(T.mil) >= 1) return 0; // DEV-REGION2：在那支軍當兵（營兵以上）免收
     if (T.gang && S().world && S().world.region && S().world.region.crew < 1) return 0; // DEV-BLACK：斷路幫的據點被端了，路障沒人守
     return T.fee;
   }
@@ -163,7 +189,9 @@ window.SHL_SITES = (function () {
     S().scene = 'event';
     return { event: true };
   }
-  function paid(r) { if (!r || !r.pay) return; S().silver -= r.pay; K().log(tx('過卡繳了過路費 {n} 兩（{at}）。', { n: r.pay, at: r.ts.filter((t) => t.fee).map((t) => D.NODES[t.id].name).join('、') })); }
+  function paid(r) {
+    if (r) r.ts.forEach((t) => { const T = D.SITES[D.NODES[t.id].site].toll; if (T.say && !X().seen[t.id]) { X().seen[t.id] = 1; K().log(T.say); } }); // DEV-REGION2：第一次過這道關，守兵提醒一句
+    if (!r || !r.pay) return; S().silver -= r.pay; K().log(tx('過卡繳了過路費 {n} 兩（{at}）。', { n: r.pay, at: r.ts.filter((t) => t.fee).map((t) => D.NODES[t.id].name).join('、') })); }
   function choose(k) {
     const s = S(), ev = s.event; if (!ev || ev.result) return;
     if (k === 'back') { ev.result = '你轉身回頭。'; ev.after = 'stay'; K().log(ev.result); return; }
@@ -204,17 +232,21 @@ window.SHL_SITES = (function () {
   function dirName(a, b) { const ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI; return ['東', '東南', '南', '西南', '西', '西北', '北', '東北'][((Math.round(ang / 45) % 8) + 8) % 8]; }
 
   // ---------- 畫面：野外畫面多一條建築列與「看」的按鈕（ui.js 呼叫） ----------
+  // DEV-REGION2（F13）：瘴氣濃度（0 沒有、1 沼邊、2 深處）；野外畫面標一顆藥丸
+  function zhangLv(id) { const SK = window.SHL_SICK_DATA, Z = SK && SK.COND && SK.COND.zhangLv; return (Z && Z[id]) || 0; }
+  function zhangHtml(id) { const z = zhangLv(id), T = D.REGION_STR; return z && T ? '<span class="pill hot" style="position:absolute;left:6px;top:40px;z-index:4" data-testid="site-zhang" title="' + T.zhangTip + '">' + T.zhangPill[z] + '</span>' : ''; }
   function wildHtml(st) {
-    const id = st.loc; if (!isSite(id)) return '';
+    const id = st.loc; if (!isSite(id)) return zhangHtml(id);
     let h = '';
     Object.keys(D.BUILDINGS).forEach((bid) => {
       const B = D.BUILDINGS[bid]; if (B.place !== id) return;
       const b = B.box || BSLOT[B.slot % BSLOT.length], shut = !G().isOpen(bid, st.t);
       h += '<div class="bld" data-a="tab" data-v="' + bid + '" data-testid="bld-' + bid + '" style="left:' + b[0] + 'px;top:' + b[1] + 'px;width:' + b[2] + 'px;height:' + b[3] + 'px" title="' + B.name + '"><span>' + B.name + (shut ? '<em class="shut">' + D.TIME_STR.closed + '</em>' : '') + '</span></div>';
     });
-    const A = acts(id), T = D.SITES[D.NODES[id].site].toll, F = PT[D.NODES[id].pt].faction;
-    if (A.length || T || /^爭/.test(F)) {
+    const A = acts(id), T = D.SITES[D.NODES[id].site].toll, F = PT[D.NODES[id].pt].faction, z = zhangLv(id);
+    if (A.length || T || /^爭/.test(F) || z) {
       h += '<div style="position:absolute;left:6px;top:40px;display:flex;flex-direction:column;gap:4px;z-index:4" data-testid="site-acts">';
+      if (z) h += zhangHtml(id).replace('position:absolute;left:6px;top:40px;z-index:4', 'position:static;align-self:flex-start');
       if (/^爭/.test(F)) h += '<span class="pill" style="position:static;align-self:flex-start" data-testid="site-faction">勢力相爭：' + F.replace(/^爭：/, '').replace('/', '／') + '</span>';
       if (T) { const fee = tollFee(id); h += '<span class="pill" style="position:static;align-self:flex-start" data-testid="site-toll">' + T.owner + (T.gang ? '路障・買路錢 ' : '稅卡・過卡 ') + (fee ? fee + ' 兩' : '免收') + '</span>'; }
       A.forEach((a) => (h += '<button class="btn gold" style="align-self:flex-start;height:26px" data-a="siteAct" data-v="' + a.k + '" data-testid="site-' + a.k + '" title="' + a.note + '">' + a.label + '<small style="margin-left:6px;font-weight:400">' + a.note + '</small></button>'));
@@ -223,5 +255,5 @@ window.SHL_SITES = (function () {
     return h;
   }
 
-  return { LIST, INFO, PT, siteId, blockOf, isSite, wildW, origCount, ptMax, tollFee, tollsOn, tollTotal, beforeTravel, paid, choose, eventDone, acts, act, wildHtml, splitHours, stubHours, BSLOT, GSLOT };
+  return { LIST, INFO, PT, SCENE, zhangLv, siteId, blockOf, isSite, wildW, origCount, ptMax, tollFee, tollsOn, tollTotal, beforeTravel, paid, choose, eventDone, acts, act, wildHtml, splitHours, stubHours, BSLOT, GSLOT };
 })();
