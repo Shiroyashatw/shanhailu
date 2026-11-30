@@ -162,6 +162,21 @@
 | DEV-GUIDE-a | 引導框架、門路頁、圖譜（原第 4 節第 1 包往前提） | `SPEC-GUIDE` |
 | DEV-MAP-INK | 世界地圖水墨試作（PixiJS 只接管地形底圖，地點與按鈕留在介面層；用開關切換，預設不變）；定「拉近時顯示什麼」 | 交代裡寫，試作不寫規格 |
 
+### 3.5 第十一波與體驗修整的結果（2026-11-30）
+
+九包都已合進開發分支，還沒進 `main`：DARK-c、DARK-d、DARK-e、NPC-B3、RENLU-W、FEEL、ATB-UI、MAP-INK、GUIDE-a。留下的 24 題在 `decisions-pending-1129.md` 第 24 節。
+
+- 之後照順序：DEV-GUIDE-b（醒來面板、小目標、里程碑）、DEV-GUIDE-c（56 條門路）、試玩前小修；邪路其餘是 EVIL-QQ、EVIL-HS、DEV-14。水墨地圖若定案要做，另開一包。
+- 合併時修的：世間誌事件的序號順序改定在 `js/npc_data.js` 的 `EVS`（存檔用序號；已上線的 `casino_big`、`casino_pot` 是 14、15，新的只能往尾端加，不要在別的檔載入時 push）；`tests/e2e-devdyn.js` AC-DYN-47 的上限 0.8 → 0.9。
+- 給後續包的接口：
+  - 引導：`SHL_GUIDE.add`、`spread(text, days, node)`、`hear`、`done`、`FN`、`check`；各包留下、還沒寫成門路條目的旗標清單在 DEV-GUIDE-a 的 commit 訊息與 PR 說明。
+  - 回饋：`SHL_FEEL.banner(text)`；危險行動的攔截在 `game.js` 的 `guarded()`，直接呼叫遊戲函式不攔。
+  - 戰鬥畫面的 testid 換了：`track`、`trk-*`、`next-*`、`eatb-*`、`patb`；舊的 `order-*` 沒有了。
+  - 人路：`SHL_RENLU.newOrder`、`rescue`、`renqi(pid)`、`roster()`。
+  - 首領：人事表 `seats[*].p === 0` 是玩家坐著，不是空缺。
+  - 水墨試作：`js/ui_world_ink.js`、`js/vendor/pixi.min.js`（只在打開試作時載入）；開關存在 localStorage 的 `shl-wm-ink`，網址 `?ink=1`。
+- 新的已知問題：`e2e-devatb2` 的「fx=0 出手後直接跳到位」偶爾失敗（六次一次），還沒查；跑 `e2e-devfeel` 會重新產生 `docs/evidence/shots-devfeel-1130/devfeel-danger-fx1.png`，跑完要還原。
+
 ---
 
 ## 4. 十項做完之後：試玩前四包
