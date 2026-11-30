@@ -137,6 +137,7 @@
       lose: { menAdd: 1, campP: 0.5, ruinP: 0.3 } },
     { id: 'ev_deserter', tier: 's', src: 'road', name: '逃兵', w: { hot: 2, base: 0.5 }, escortH: 2, escortPay: 10, foes: ['deserter'], joinB: 40, joinP: 0.5 },
     { id: 'ev_lost_herbalist', tier: 's', src: 'road', name: '迷路的藥農', blocks: ['yj'], w: { base: 1, fog: 2, autumn: 1.5 }, escortH: 1, gift: [['herb_zx', 2], ['leaf_qx', 1]], zong: 25, ignoreP: 0.3, priceMult: 1.2, days: 3 },
+    { id: 'ev_collapsed', tier: 's', src: 'road', name: '路倒的人', w: { base: 0.5, hot: 2 }, meds: ['soup_qh', 'pot_hp'], carryH: 1, favor: 2, neglect: -1, seenP: 0.5 }, // DEV-EVT-d S2
     { id: 'ev_bonepicker', tier: 's', src: 'road', name: '撿骨人遇困', blocks: ['sj'], w: { base: 1 }, foes: { redmist: ['wraith'], other: ['wolf'] } },
     // ---- 10.5 曆法與季節（C2–C5 的祭壇日程在 js/dyn.js，這裡只登錄介入與影響） ----
     { id: 'rit_kiln', tier: 'm', src: 'cal', name: '窯神祭', where: { huiyao: 'hy_shrine' }, offerH: 0.5, offerIncense: 1, helpH: 2, P: 1, days: 3, fairMult: 2 },
@@ -155,6 +156,8 @@
         freed: '你給他指了條小路。他磕了個頭跑了。', escorted: '你把他押到關樓，渡陰關付了 10 兩。' },
       ev_lost_herbalist: { title: '迷路的藥農', text: '一個背簍的藥農在林子裡兜圈子，霧裡找不著路。', opts: { escort: ['護送到岔口', '多 1 小時・中善'], guide: ['指路', '追蹤 25 或說服檢定'], leave: ['不管', ''] },
         escorted: '藥農到了岔口，塞給你一把藥草。', guided: '你給他指了方向，他千恩萬謝走了。', guideFail: '你說了半天他也聽不明白，只好帶他走一段。', ignored: '你沒停步。' },
+      ev_collapsed: { title: '路倒的人', text: '路邊倒著一個人，臉色發青，叫也叫不太醒。', opts: { med: ['給藥', '驅寒湯或金創藥水 ×1'], carry: ['背去最近的鎮', '多 1 小時'], leave: ['不管', ''] },
+        saved: '一碗藥灌下去，他緩過氣來，說是{town}的人，一定回去替你說好話。', carried: '你把他背到{town}，交給街坊照看。', ignored: '你沒停步。', noMed: '身上的藥用完了。' }, // DEV-EVT-d S2
       ev_bonepicker: { title: '撿骨人遇困', text: '一個撿骨人被困在亂石後頭，外面有東西在轉。', opts: { save: ['救', '入戰'], leave: ['不管', ''] },
         saved: '撿骨人爬出來，說回棚子給你免一次賭貨。', ignored: '你繞開了。' },
     },
