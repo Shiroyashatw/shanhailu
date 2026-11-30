@@ -54,12 +54,12 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   // ================= 1. 26 件歸級（3.2） =================
   const a1 = await ev(page, `const DEF = DY.EVDEF, t = {}; Object.keys(DEF).forEach((k) => (t[k] = DEF[k].tier)); D.DYN_EVENTS.forEach((e) => (t[e.id] = e.tier));
     const n = { s: 0, m: 0 }; Object.keys(t).forEach((k) => { n[t[k]] = (n[t[k]] || 0) + (k === 'fest_12' ? 4 : 1); });
-    return { t, n, big: Object.keys(D.EVT_BIG).length };`);
+    return { t, n, big: Object.keys(D.EVT_BIG).join() };`);
   const WANT = { ev_caravan: 's', ev_escort_raid: 's', ev_deserter: 's', ev_lost_herbalist: 's', ev_bonepicker: 's', ev_theft: 's', ev_brawl: 's', wx_typhoon_prep: 's', wx_road_block: 's', fac_arms_rush: 's', fac_beast_claim: 's', cal_spring_hands: 's',
     ev_refugee_surge: 'm', ev_med_short: 'm', ev_levy: 'm', wx_frostbite: 'm', wx_redfog_lockdown: 'm', fac_kiln_tax: 'm', fac_patrol_clash: 'm', fac_rite_disrupt: 'm', rit_kiln: 'm', fest_12: 'm', cal_winter_stock: 'm' };
   // 3.2 的表逐件數是小 12、中 14（十二神祭算 4 件）；3.2 末尾與第 0 節寫的「13、13」是規格的筆誤，這裡照表
   check('[驗收 1] 既有 26 件都有 tier，照 3.2 的表：小 12、中 14（十二神祭算 4 件）', Object.keys(WANT).every((k) => a1.t[k] === WANT[k]) && Object.keys(a1.t).length === 23 && a1.n.s === 12 && a1.n.m === 14, a1.n);
-  check('[範圍] 正式資料 D.EVT_BIG 是空的（時疫、大會在別包）', a1.big === 0, a1.big);
+  check('[範圍] 正式資料 D.EVT_BIG 只有時疫（DEV-EVT-b；大會在別包）', a1.big === 'plague', a1.big);
 
   // ================= 2. 分級節流（4.4） =================
   // 所有城內、勢力事件的機率都強制成 1（forced 拿掉），跑 120 日：中事件灰窯原同時 ≤ 2、每鎮 ≤ 1、每日新生 ≤ 1；小＋中 ≤ 5

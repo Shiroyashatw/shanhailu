@@ -264,6 +264,36 @@ window.SHL_NPC = (function () {
     die(p, 'old', null, d);
   }
 
+  // DEV-EVT-b 時疫的死者（SPEC-EVT 5.1.6，Q2 甲）：70% latent、25% 已實體化的居民（60 歲以上 ×2）、5% 有職位的人
+  //   （o.seatOk 由時疫判：一次最多 1 位、該鎮死者 ≥ 6 之後；不挑 fixed 的職位）；挑不到就退回 latent。墳多一個 plague: true。
+  //   SPEC-CHILD 的 NPC.canTarget 上線前不篩年齡；在了就先問（latent 沒有年齡，不問）
+  function plagueDeath(town, d, o) {
+    if (!ensure() || !NP().pop[town]) return null;
+    o = o || {}; const P0 = C.PLAGUE_PICK, u = K.wrnd('npc:plague:' + town, d, o.i | 0), ok = (p) => !api.canTarget || api.canTarget('plague_death', p).ok;
+    let p = null;
+    if (u >= P0.lat && u < P0.lat + P0.res) {
+      const list = []; const P = PPL();
+      for (const id in P) { const q = P[id]; if (q.status === 'res' && q.town === town && ok(q)) list.push([q, ageOf(q, d) >= P0.old ? P0.oldW : 1]); }
+      if (list.length) p = pickW(list, K.wrnd('npc:plague:r:' + town, d, o.i | 0));
+    } else if (u >= P0.lat + P0.res && o.seatOk) {
+      const list = SEAT_IDS.filter((id) => SEATS[id].town === town && !SEATS[id].hidden).map((id) => seatHolder(id)).filter((q) => alive(q) && q.status === 'on' && ok(q));
+      if (list.length) p = list[Math.floor(K.wrnd('npc:plague:s:' + town, d, o.i | 0) * list.length)];
+    }
+    let g;
+    if (p && p.seat) { leave(SEATS[p.seat], p, 'death', d, { cause: 'plague' }); g = p.grave; }
+    else if (p) { die(p, 'plague', null, d); g = p.grave; }
+    else {
+      if (!latCount(town)) return null;
+      const L = NP().pop[town].lat, keys = Object.keys(L).sort(), c = pickW(keys.map((x) => [x, L[x]]), K.wrnd('npc:plague:c:' + town, d, o.i | 0));
+      if (!--L[c]) delete L[c];
+      const P = NP().pop[town], k = P.k++, raw = genRaw(town, k);
+      p = Object.assign(raw, { pid: NP().next++, k, town, status: 'res', seat: null, met: 0, tie: false, bio: [] });
+      die(p, 'plague', null, d); g = p.grave;
+    }
+    const gr = g && NP().graves.find((x) => x.id === g); if (gr) gr.plague = true;
+    return p;
+  }
+
   // ================= 職位：出缺、代理、補位（5.2、5.3） =================
   function seatHolder(id) { const st = NP().seats[id]; return st && (st.act ? PPL()[st.act] : PPL()[st.p]) || null; }
   function vacUntil(why, s, d, r) { const v = C.VAC[why === 'migrate' ? 'migrate' : 'death'][tierOf(s)]; return d + v[0] + Math.floor(r * (v[1] - v[0] + 1)); }
@@ -338,7 +368,7 @@ window.SHL_NPC = (function () {
     const st = NP().seats[s.id], p = PPL()[st.p]; if (!alive(p)) return;
     const n = b - a, h = C.RATE[s.tier], age = ageOf(p, b);
     const w = [['death', C.CAUSE.death * C.AGE_MULT(age) / E * (K.inTide(s.town, b) ? C.TIDE_DEATH : 1)],
-      ['migrate', C.CAUSE.migrate * (townDebt(s.town) ? C.DEBT_MIGRATE : 1)], ['replace', C.CAUSE.replace], ['promote', C.CAUSE.promote]];
+      ['migrate', C.CAUSE.migrate * (townDebt(s.town) ? C.DEBT_MIGRATE : 1) * TM.modMul('npc.migrateMult', { town: s.town, day: b })], ['replace', C.CAUSE.replace], ['promote', C.CAUSE.promote]]; // npc.migrateMult：DEV-EVT-b 時疫「慘」的遷出 ×1.3
     let u = K.wrnd('npc:seat:' + s.id, b, 0), acc = 0;
     for (const [why, wt] of w) {
       acc += 1 - Math.pow(1 - h * wt, n);
@@ -355,7 +385,7 @@ window.SHL_NPC = (function () {
   function popCount(town) { let n = latCount(town); const P = PPL(); for (const id in P) { const q = P[id]; if (alive(q) && q.town === town) n++; } return n; }
   function yearP(r, n) { return 1 - Math.pow(1 - r, n / 120); }
   function step(town, a, b) {
-    const n = b - a, E = {};
+    const n = b - a, E = {}, mm = TM.modMul('npc.migrateMult', { town, day: b });
     SEAT_IDS.forEach((id) => {
       const s = SEATS[id]; if (s.town !== town) return;
       const st = NP().seats[id];
@@ -370,7 +400,7 @@ window.SHL_NPC = (function () {
     const P = PPL();
     Object.keys(P).forEach((id) => {
       const p = P[id]; if (p.status !== 'res' || p.town !== town) return;
-      const age = ageOf(p, b), pd = yearP(C.RES_DEATH(age), n), pm = yearP(C.RES_MIGRATE, n), u = K.wrnd('npc:res', b, p.pid);
+      const age = ageOf(p, b), pd = yearP(C.RES_DEATH(age), n), pm = yearP(C.RES_MIGRATE, n) * mm, u = K.wrnd('npc:res', b, p.pid);
       const d = a + 1 + Math.floor(K.wrnd('npc:res', b, p.pid + 0x10000) * n);
       if (u < pd) die(p, 'old', null, d);
       else if (u < pd + pm) { p.status = 'gone'; bio(p, d, 'migrate'); chron(p, 'migrate', d); archive(p); }
@@ -379,7 +409,7 @@ window.SHL_NPC = (function () {
     const L = NP().pop[town].lat;
     Object.keys(L).sort().forEach((c) => {
       const coh = +(c[0] === 'r' ? c.slice(1) : c), age = Math.floor((b - (coh * 120 + 60)) / 120);
-      const pd = yearP(C.RES_DEATH(age), n), pm = yearP(C.RES_MIGRATE, n), cnt = L[c];
+      const pd = yearP(C.RES_DEATH(age), n), pm = yearP(C.RES_MIGRATE, n) * mm, cnt = L[c];
       let gone = 0;
       for (let i = 0; i < cnt; i++) {
         const u = K.wrnd('npc:lat:' + town + ':' + c, b, i);
@@ -598,7 +628,7 @@ window.SHL_NPC = (function () {
   const api = {
     fields: (st) => build(st), load, split, wipe, enter, meet, tick, settle, ensure,
     label, labelText, vacant, canSign, fresh, faceId, seatOf, holderOf, callName, nickStr, ageOf, hasGrave,
-    kill, expose, bribe, recommend, journalHtml, tabName: () => STR.tab,
+    kill, expose, bribe, recommend, plagueDeath, journalHtml, tabName: () => STR.tab,
     // 測試與模擬用
     _t: { genRaw, genPerson, materialize, encP, decP, encodeAll, popCount, latCount, stream, nameOk, fill, vacate, poolPick, people: () => PPL(), np: () => NP(), touch, emult, meetP },
   };

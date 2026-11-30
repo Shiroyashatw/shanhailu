@@ -69,7 +69,7 @@ window.SHL_FAVOR = (function () {
     else {
       if (n > 0 && !o.nocap) {
         let d = f.day[p]; if (!d || d.d !== wd) d = f.day[p] = { d: wd, gain: 0 };
-        n = Math.min(n, (o.plague ? C.DAY_CAP_PLAGUE : C.DAY_CAP) - d.gain); if (n <= 0) return 0;
+        n = Math.min(n, (o.plague || (window.SHL_PLAGUE && window.SHL_PLAGUE.zone(p)) ? C.DAY_CAP_PLAGUE : C.DAY_CAP) - d.gain); if (n <= 0) return 0; // DEV-EVT-b：時疫進行中的地方每日上限 4
         d.gain = r1(d.gain + n);
       }
       target = of(p) + n;

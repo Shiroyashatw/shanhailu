@@ -121,6 +121,7 @@
     zhang: { sick: 'zhang', name: '瘴病', look: '臉色發青、喘不上氣' },
     nong: { sick: 'nong', name: '創口化膿', look: '傷口紅腫流膿' },
     re: { sick: 're', name: '熱症', look: '渾身發燙、汗出不來' },
+    yi: { sick: 'yi', name: '時疫', look: '高燒起疹、咳個不停' }, // DEV-EVT-b：只有時疫期間由 js/evt_plague.js 加進來（symW 沒有它＝平常抽不到）
   };
   // 重症（藥師才看得出）：只有「病」會有重症；對症的藥要強以上一份治好，中只降回輕症（照 SPEC-SICK 1.4）
   ROUTE.SEVERE = { name: '重症', look: '氣若游絲' };

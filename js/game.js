@@ -1317,6 +1317,7 @@ window.SHL = (function () {
     let p = travelPreview(to);
     if (!p.edges.length) return;
     if (SICK) { const why = SICK.travelBlock(p.hours); if (why) { log(why, 'bad'); return emit(); } } // DEV-SICK：腹疾重症不能趕路超過 4 小時
+    if (window.SHL_PLAGUE && window.SHL_PLAGUE.depart(to, p)) return commit(); // DEV-EVT-b：時疫設卡（有病的不准出城、沒病的驗身 0.5 小時）
     // DEV-NODE 3.5：路上有關口要繳過路費；錢不夠出「硬闖／回頭」；被通緝改走到稅卡就停下（到了照城門盤查）
     const toll = SITES ? SITES.beforeTravel(to, p) : null;
     if (toll && toll.event) { S.dest = null; return commit(); }
