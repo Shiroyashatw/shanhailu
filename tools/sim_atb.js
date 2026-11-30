@@ -3,7 +3,10 @@
  * 用法：node tools/sim_atb.js [項目=all] [每組場數=400]
  *   項目：enc 一般遭遇｜line 守線三波｜front 前線三波（K2）｜hunt 狩獵四種開場｜storm 強攻匪窩（遇伏）｜deg 退化檢查
  *         kill 剿匪（kill 委託的敵人與劫匪 ×2／×4）｜rob 埋伏劫道｜all（以上全部）｜sweep 敏感度掃描（§13.3，只跑行動條，不含在 all）
+ *         region2 第二區新敵人（SPEC-REGION2 待驗算第 4 項；只跑行動條：ATB=1）
  *         magicfu 帶符的武人（DEV-MAGIC-c；也接在 magic 最後）
+ *         magicwu 禁術的翻盤值（DEV-MAGIC-d；SPEC-MAGIC 第 16 節第 5 項；只跑行動條，不含在 all、magic）
+ *         chant 兩個會唸咒的敵人（DEV-MAGIC-e；SPEC-MAGIC 第 16 節第 8 項；只跑行動條，不含在 all）
  *         magic 會祝、會咒的術者（SPEC-MAGIC 第 16 節 1–4：每手輸出對武人、一場與一趟的續航、吟唱被打斷的比例、咒的反噬與發作；只跑行動條，不含在 all）
  *   環境變數 ATB=0 只跑回合制、ATB=1 只跑行動條；沒給兩邊都跑（同一批種子，tools/audit_lib.js 的 seeds()）。
  *   環境變數 P＝行動條參數覆寫（只作用在行動條那欄），例 P='K=0.4,l=0.5,START_MAX=60'：
@@ -69,7 +72,7 @@ function fight(G, S, run) {
     if (run && n > 40) { G.combatAction('retreat'); continue; }
     if (fr < 0.45 && pot) { G.combatAction('potion'); continue; }
     if (run && fr < 0.25 && !pot) { G.combatAction('retreat'); continue; }
-    const heavy = c.enemies.some((e) => e.hp > 0 && e.intent && e.intent.k === 'heavy');
+    const heavy = c.enemies.some((e) => e.hp > 0 && e.intent && (e.intent.k === 'heavy' || e.intent.k === 'spell')); // DEV-MAGIC-e：敵人施術也防
     G.combatAction(heavy ? 'defend' : 'attack');
   }
   const r = S.dead ? 'dead' : S.combat ? 'open' : S.scene === 'loot' ? 'win' : 'fled';
@@ -385,7 +388,7 @@ function magicFu(TRIP) {
     while (S.combat && !S.dead && n++ < 200) {
       const c = S.combat, fr = S.hp / G.maxHp(), live = c.enemies.filter((e) => e.hp > 0);
       if (fr < 0.45 && G.countItem('pot_hp') > 0) { G.combatAction('potion'); continue; }
-      const ch = live.find((e) => e.intent && e.intent.k === 'charge');
+      const ch = live.find((e) => e.intent && (e.intent.k === 'charge' || e.intent.k === 'chant'));
       if (ch && G.countItem('fu_dingpo')) { c.target = ch.idx; if (act('fu_dingpo')) continue; }
       const heavy = live.some((e) => e.intent && e.intent.k === 'heavy');
       if (heavy && !c.shield && G.countItem('fu_hushen') && act('fu_hushen')) continue;
@@ -420,7 +423,67 @@ function magicFu(TRIP) {
   });
   console.log('  歸途符 60 兩（照 SPEC-DUN）：中型核心 515 兩的 11.7%、小型一輪 149 兩的 40.3%；自己畫材料約 41 兩，收購 30（不會變成刷錢的路）');
 }
+// ---------- 第二區新敵人（SPEC-REGION2 待驗算第 4 項；DEV-REGION2-B）：皮甲、短刃、刀劍 20、藥水 ×2 ----------
+function region2() {
+  console.log('\n## 第二區新敵人（皮甲、短刃、刀劍 20、藥水 ×2；目標：單隻 70–90%、窮奇嘍囉兩隻 50–70%；' + N + ' 場／組）');
+  [['zz_toad'], ['zz_gu'], ['zz_bandit'], ['zz_puppet'], ['zz_bandit', 'zz_bandit']].forEach((ids) => row(ids.join('＋'), many((sd, atb) => {
+    const { G, K, S } = fresh(sd, atb); gear(K, S, ['blade_short', 'leather']); S.prof.dao.lv = 20; pots(G, K, S, 2); S.hp = G.maxHp(); S.fat = 0;
+    K.startCombat(ids.slice(), { type: 'wild', node: 'zhangze' }); return fight(G, S);
+  })));
+  console.log('  ── 單隻改用平民起手（開局的裝備與熟練、藥水 ×2；十 2 定案）──');
+  [['zz_toad'], ['zz_gu'], ['zz_bandit'], ['zz_puppet']].forEach((ids) => row('平民・' + ids.join('＋'), many((sd, atb) => {
+    const { G, K, S } = fresh(sd, atb); pots(G, K, S, 2); S.hp = G.maxHp(); S.fat = 0;
+    K.startCombat(ids.slice(), { type: 'wild', node: 'zhangze' }); return fight(G, S);
+  })));
+}
+// DEV-MAGIC-d：禁術的翻盤值（SPEC-MAGIC 第 16 節第 5 項；單跑：node tools/sim_atb.js magicwu）
+// 每組照 fight() 的決策器（生命 <45% 喝藥、重擊意圖防禦、否則普攻），另加一個禁術：
+//   霧焚＝第一手、活著的敵人 ≥3 時放；斷霧掌＝第一手對首領放；還魂霧＝生命 ≤25% 時先放（比喝藥優先）。開場侵蝕 6（規格 7.2 的手算），一場最多 80 手
+function magicWu() {
+  const KIT = { 平民: { set: () => {}, gear: [] }, 中等: { set: vet, gear: [['saber', 'blue'], ['mail'], ['helm']] } };
+  const wfight = (G, S, MG, wu) => {
+    let n = 0, used = 0;
+    while (S.combat && !S.dead && n++ < 80) {
+      const c = S.combat, fr = S.hp / G.maxHp(), live = c.enemies.filter((e) => e.hp > 0);
+      if (wu === 'huanhun' && MG.ready('huanhun')) { MG.castNow('huanhun'); used++; continue; }
+      if (fr < 0.45 && G.countItem('pot_hp') > 0) { G.combatAction('potion'); continue; }
+      if (wu === 'wufen' && live.length >= 3 && MG.ready('wufen')) { MG.castNow('wufen'); used++; continue; }
+      if (wu === 'duanwu' && MG.ready('duanwu')) { const b = live.find((e) => window.SHL_DATA.ENEMIES[e.id].boss); if (b) { c.target = b.idx; MG.castNow('duanwu'); used++; continue; } }
+      G.combatAction(live.some((e) => e.intent && e.intent.k === 'heavy') ? 'defend' : 'attack');
+    }
+    const r = S.dead ? 'dead' : S.combat ? 'open' : 'win'; if (S.scene === 'loot') G.lootDone(); return { r, used };
+  };
+  console.log('\n## 禁術的翻盤值（DEV-MAGIC-d；藥水 ×2、開場侵蝕 6、' + N + ' 場／組；判準：用了以後死亡率至少降一半）');
+  [['平民', ['bandit', 'bandit', 'bandit', 'bandit'], 'wufen', true], ['中等', ['bandit', 'bandit', 'bandit', 'bandit'], 'wufen', true], ['平民', ['shaman'], 'duanwu'], ['中等', ['shaman'], 'duanwu'], ['中等', ['xiao'], 'duanwu'],
+    ['平民', ['shaman'], 'huanhun'], ['中等', ['shaman'], 'huanhun'], ['中等', ['xiao'], 'huanhun'], ['中等', ['bandit', 'bandit', 'bandit', 'bandit'], 'huanhun', true]].forEach(([who, ids, wu, amb]) => {
+    const cell = (use) => {
+      const rs = SEEDS.map((sd) => {
+        const { G, K, S } = fresh(sd, 1), MG = window.SHL_MAGIC; KIT[who].set(S); KIT[who].gear.forEach(([b, r]) => { const eq = K.newEq(b, r).eq; S.equip[K.eqBase(eq).slot] = eq; });
+        S.corrupt = 6; if (use) MG.learn(wu, 'page'); pots(G, K, S, 2); S.hp = G.maxHp(); S.fat = 0;
+        K.startCombat(ids.slice(), { type: 'wild', node: 'qingwu' }, amb ? { ambush: true } : undefined); return wfight(G, S, MG, use ? wu : null);
+      });
+      return { dead: AL.pct(rs.filter((x) => x.r === 'dead').length, N), win: AL.pct(rs.filter((x) => x.r === 'win').length, N), used: r1(AL.mean(rs.map((x) => x.used))) };
+    };
+    const a = cell(false), b = cell(true), ok = a.dead === 0 ? '—' : b.dead <= a.dead / 2 ? '✓' : '★沒降一半';
+    console.log('  ' + who + '・' + ids.join('＋') + (amb ? '（遇伏）' : '') + '・' + window.SHL_DATA.SPELLS[wu].name + '：不用 死 ' + a.dead + '%／勝 ' + a.win + '%｜用 死 ' + b.dead + '%／勝 ' + b.win + '%（平均用 ' + b.used + ' 次）' + ok);
+  });
+}
+// DEV-MAGIC-e：兩個會唸咒的敵人（SPEC-MAGIC 第 16 節第 8 項；只跑行動條；單跑：node tools/sim_atb.js chant 2000）
+// 打法照 fight()（重擊或施術意圖就防禦）；藥水 ×4。改前改後各跑一次比死亡率（判準 ±3 個百分點）
+function chant() {
+  const KIT = { 平民: { set: () => {}, gear: [] }, 中等: { set: vet, gear: [['saber', 'blue'], ['mail'], ['helm']] }, 精良: { set: (S) => { Object.assign(S.attr, { ti: 16, li: 14, shen: 14 }); [['dao', 50], ['dun', 50], ['shan', 30], ['qing', 30], ['zhong', 30]].forEach(([k, v]) => (S.prof[k].lv = v)); }, gear: [['saber'], ['ironshield'], ['mail'], ['helm']] } };
+  console.log('\n## 會唸咒的敵人（DEV-MAGIC-e；藥水 ×4、' + N + ' 場／組）');
+  [['平民', 'shaman'], ['中等', 'shaman'], ['中等', 'rooster'], ['精良', 'shaman'], ['精良', 'rooster']].forEach(([who, id]) => {
+    const rs = SEEDS.map((sd) => {
+      const { G, K, S } = fresh(sd, 1); KIT[who].set(S); KIT[who].gear.forEach(([b, r]) => { const eq = K.newEq(b, r).eq; S.equip[K.eqBase(eq).slot] = eq; });
+      pots(G, K, S, 4); S.hp = G.maxHp(); S.fat = 0; const c0 = S.corrupt || 0;
+      K.startCombat([id], { type: 'wild', node: 'qingwu' }); const r = fight(G, S); r.cor = (S.corrupt || 0) - c0; return r;
+    });
+    const a = agg(rs);
+    console.log('  ' + who + '・' + window.SHL_DATA.ENEMIES[id].name + '：勝 ' + a.win + '%・死 ' + a.dead + '%・勝場受傷 ' + a.lost + '・藥 ' + a.pot + '・手數 ' + a.hands + '・侵蝕 +' + r1(AL.mean(rs.map((x) => x.cor))));
+  });
+}
 const T0 = Date.now();
 console.log('# sim_atb：回合制＝' + BASE + ' 的 game.js；行動條＝目前的 js/');
-({ enc, line: () => line(), front, hunt, storm, deg, kill, rob, sweep, magic, magicfu: () => magicFu(MTRIP), all: () => { enc(); line(); front(); hunt(); storm(); kill(); rob(); deg(); } })[ITEM]();
+({ enc, line: () => line(), front, hunt, storm, deg, kill, rob, sweep, magic, magicfu: () => magicFu(MTRIP), magicwu: magicWu, chant, region2, all: () => { enc(); line(); front(); hunt(); storm(); kill(); rob(); deg(); } })[ITEM]();
 console.log('\n（' + Math.round((Date.now() - T0) / 1000) + ' 秒）');

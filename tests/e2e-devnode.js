@@ -127,7 +127,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
 
   // ---------- 規格第 0 節：可前往 15 → 44；地圖上能點 15 → 65 ----------
   // DEV-HUNT、DEV-BLACK：之後的工作包另開的地點（D.SITES 標 pack 的、黑市的 BLK）與別名（GD-10 皮匠鋪）不算在第一批裡
-  const cnt = await ev(page, `const later = ST.LIST.filter((pt) => D.SITES[pt].pack).map((pt) => ST.siteId(pt)); const nodes = Object.keys(D.NODES).filter((n) => !BLKID.includes(n) && !later.includes(n) && !D.NODES[n].reg) /* DEV-REGION2：其他大區的點另在 e2e-devregion2 驗 */, known = nodes.filter((n) => !D.NODES[n].hidden); return { nodes: nodes.length, known: known.length, sites: LIST1.length, alias: Object.keys(D.SITE_ALIAS).filter((pt) => pt !== 'GD-10' && !D.NODES[D.SITE_ALIAS[pt][0]].reg).length, kinds: LIST1.map((pt) => window.SHL_WORLD.POINTS[pt].type).reduce((o, t) => { o[t] = (o[t] || 0) + 1; return o; }, {}) };`);
+  const cnt = await ev(page, `const later = ST.LIST.filter((pt) => D.SITES[pt].pack).map((pt) => ST.siteId(pt)); const nodes = Object.keys(D.NODES).filter((n) => !BLKID.includes(n) && !later.includes(n) && !D.NODES[n].reg) /* DEV-REGION2：其他大區的點另在 e2e-devregion2 驗 */, known = nodes.filter((n) => !D.NODES[n].hidden); return { nodes: nodes.length, known: known.length, sites: LIST1.length, alias: Object.keys(D.SITE_ALIAS).filter((pt) => pt !== 'GD-10' && pt !== 'GD-39' /* DEV-CASINO 骰坊 */ && !D.NODES[D.SITE_ALIAS[pt][0]].reg).length, kinds: LIST1.map((pt) => window.SHL_WORLD.POINTS[pt].type).reduce((o, t) => { o[t] = (o[t] || 0) + 1; return o; }, {}) };`);
   check('[規格 0] 第一批 29 個地點（採集點 11、聚落 5、地標 9、廟壇 1、關口 3）；21 個鎮內別名', cnt.sites === 29 && cnt.alias === 21 && cnt.kinds.野外 === 11 && cnt.kinds.聚落 === 5 && cnt.kinds.地標 === 9 && cnt.kinds.廟壇 === 1 && cnt.kinds.關口 === 3, cnt);
   check('[規格 0] 灰窯原可以前往的地點 15 → 44（開局已知 42：鴉巢、古塚仍要探查）；地圖上能點 15 → 65', cnt.nodes === 44 && cnt.known === 42 && cnt.nodes + cnt.alias === 65, cnt);
 
@@ -240,7 +240,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   // DEV-HUNT 接上了 GD-10 皮匠鋪，改用一樣沒有對應建築的 GD-16 驛站馬棚驗
   const a6b = await ev(page, `at('huiyao'); S.scene = 'map'; G.selectDest('GD-16'); const d1 = S.dest; window.SHL_WORLDUI.select('GD-16'); K.commit(); const st = (document.querySelector('[data-testid=wcard-status]') || {}).textContent; window.SHL_WORLDUI.select(null); return { d1, st, alias: !!D.SITE_ALIAS['GD-16'] };`);
   check('[驗收 6] 點 GD-16 驛站馬棚（沒有對應建築）：仍然不能設為目的地（資訊卡寫「不能設為目的地」）', a6b.d1 === null && !a6b.alias && /不能設為目的地/.test(a6b.st || ''), a6b);
-  const a6c = await ev(page, `const o = {}; Object.keys(D.SITE_ALIAS).forEach((pt) => { const [t, b] = D.SITE_ALIAS[pt]; at('poxiao'); if (t === 'poxiao') at('duyin'); S.scene = 'map'; G.selectDest(pt); o[pt] = S.dest === t && S.destBld === b && (!b || D.BUILDINGS[b].place === t); }); return Object.keys(o).filter((k) => !o[k]);`);
+  const a6c = await ev(page, `const o = {}; Object.keys(D.SITE_ALIAS).forEach((pt) => { const [t, b] = D.SITE_ALIAS[pt]; at('poxiao'); if (t === 'poxiao') at('duyin'); S.scene = 'map'; G.selectDest(pt); o[pt] = S.dest === t && S.destBld === b && (!b || D.BUILDINGS[b].place === t || D.BUILDINGS[b].via === t); }); return Object.keys(o).filter((k) => !o[k]);`);
   check('[驗收 6] 21 個別名都指到既有的鎮與建築', a6c.length === 0, a6c);
 
   // ================= 驗收 7：新增一個地點的成本 =================

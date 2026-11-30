@@ -3,7 +3,8 @@
  * 加一個術＝D.SPELLS 填一筆（欄位見 5.2）；能在戰鬥用的（when.combat）自動併進行動條，W、C、耗用只寫在這裡一份。
  * DEV-MAGIC-a 做祝（zhu）；DEV-MAGIC-b 做咒（zhou）：反噬 back、反噬值 CURSE、咒法、裂骨咒、借命咒、老沼民、凝神丸。
  * DEV-MAGIC-c 做符（fu）：paper＝符紙物品；符不進 S.spells、不併進行動條（走道具）；製符的技能表在 js/craft_fu.js。
- * 霧（wu，d）、會唸咒的敵人（e）要填的欄位已留：price／perFight／only（禁術）、side.forbidden、req.corruptMin；magic.js 目前不讀它們。
+ * DEV-MAGIC-d 做霧（wu）：三個禁術（price／perFight／only、side.forbidden、req.corruptMin）、D.AGE_STEPS、D.MAGIC.FORBID、霧經殘頁、「妖術」（掛到 D.LAW）。
+ * DEV-MAGIC-e：會唸咒的敵人（敵人的 spell 欄與 pat 的 chant 寫在 data.js；鬥坑術者 pit_s1m–8m 在本檔末尾補）、比武的禁術。
  * lv＝學習門檻（師承、殘頁都要該派熟練到 lv；師承另寫 req.prof 時以它為準），也是戰外放的經驗難度；施放不看 lv（見 DEV-MAGIC-b 回報）。
  */
 (function () {
@@ -109,6 +110,49 @@
     if (D.DUN_STR.log) Object.assign(D.DUN_STR.log, { scroll: '符上的字一亮，你回到了{name}外頭。', scrollBreak: '念到一半被打斷了，符還在。' });
   }
 
+  // ---------- DEV-MAGIC-d 霧：禁術（7、8.1、12.2）：不耗氣、立刻出手、一場一次；共同底價侵蝕 +4，各帶一個回不去的代價（price，magic.js 結算） ----------
+  Object.assign(D.SPELLS, {
+    wufen: { name: '霧焚', g: '焚', ic: 'sp_wufen', school: 'wu', use: { corrupt: 4 }, cast: 0, W: 140, perFight: 1, target: 'foes', act: 'wu_fen',
+      fx: [{ k: 'dmg', base: 30, kCorrupt: 1, sure: true, noArmor: true }, { k: 'bleed', beats: 3 }], price: { k: 'age', v: 10 },
+      when: { combat: true }, req: { corruptMin: 10 }, src: [{ page: 'page_wufen' }], side: { forbidden: true, loud: true },
+      hitTxt: '紅霧從你身上燒出去，捲過{foe}，造成 {d} 傷害', desc: '全體敵人各受 30＋侵蝕的傷害，必中、不看護甲；活下來的流血 3 息。一場一次。代價：每用一次老十歲。' },
+    duanwu: { name: '斷霧掌', g: '掌', ic: 'sp_duanwu', school: 'wu', use: { corrupt: 4 }, cast: 0, W: 120, perFight: 1, target: 'foe', act: 'wu_zhang',
+      fx: [{ k: 'dmg', base: 50, kCorrupt: 1.5, sure: true, noArmor: true }, { k: 'stagger', bossRes: 0 }],
+      price: { k: 'hand', at: { 3: 'left', 6: 'right' }, omen: { 1: 'black', 2: 'stiff', 4: 'black', 5: 'stiff' }, max: 6 },
+      when: { combat: true }, req: { corruptMin: 10 }, src: [{ page: 'page_duanwu' }], side: { forbidden: true, loud: true },
+      hitTxt: '你一掌拍在{foe}身上，霧從掌心打穿過去，造成 {d} 傷害', stagTxt: '{foe}被打得站不穩。', desc: '單一敵人受 50＋侵蝕×1.5 的傷害，必中、不看護甲，必失衡（首領也一樣，打斷蓄力與吟唱）。一場一次。代價：第 3 次左手廢、第 6 次右手廢。' },
+    huanhun: { name: '還魂霧', g: '魂', ic: 'sp_huanhun', school: 'wu', use: { corrupt: 4 }, cast: 0, W: 70, perFight: 1, target: 'self', act: 'wu_hun',
+      only: { hpBelow: 0.25 }, fx: [{ k: 'heal', full: true, unbleed: true, unpoison: true }], price: { k: 'body', maxhp: -8, first: 'tasteless' },
+      when: { combat: true }, req: { corruptMin: 10 }, src: [{ page: 'page_huanhun' }], side: { forbidden: true },
+      desc: '生命 ≤25% 時才能用：生命回滿，止住流血、中毒。一場一次。代價：生命上限永久 −8；第一次起再也嚐不出味道。' },
+  });
+  // 7.3 年齡門檻（照門檻累加；ageOf＝20＋第幾年＋S.ageAdd）；txt 給確認框與日誌
+  D.AGE_STEPS = [
+    { at: 30, attr: { ti: -1 }, txt: '體魄 −1（生命上限 −3）' },
+    { at: 40, attr: { li: -1, shen: -1 }, txt: '膂力 −1、身法 −1' },
+    { at: 50, fatMult: 1.15, maxhp: -10, txt: '疲累累積 +15%、生命上限 −10' },
+    { at: 60, attrAll: -1, pace: 0.9, txt: '所有素質再 −1、腳程 ×0.9' },
+    { at: 70, dieDay: 0.001, txt: '每天有 0.1% 會老死' },
+    { at: 80, dieDay: 0.0025, txt: '每天有 0.25% 會老死' },
+  ];
+  D.MAGIC.FORBID = {
+    confirmPause: 1500, spotFavor: -3,                                       // 回不去的那一下：按兩次、中間停 1.5 秒；懂行的人說破：那一鎮地方好感 −3（每鎮一次）
+    spot: ['hy_apoth', 'dy_apoth', 'px_medic', 'yc_nest'],                  // 懂行的人（7.5）：懸壺社的藥鋪、破曉醫官、鴉首（義莊在野外，沒有進門的時刻，不做）
+    // 手廢了的生活技能（7.2.2）：時間倍率；0＝不能做。kuang 挖礦、bo 剝皮、其餘是合成的技能表 id
+    hand: { left: { kuang: 1.5 }, both: { kuang: 0, bo: 0, duan: 0, pi: 0, fu: 0, yao: 2, peng: 2 } },
+    kick: [1, 3],                                                            // 兩手都廢：普攻改名「踢」，1–3＋膂力加成，不吃拳腳熟練
+    drops: [{ page: 'page_wufen', node: 'liekou', boss: 'rooster', p: 1 }, { page: 'page_duanwu', foe: 'wraith', p: 0.05 }, { page: 'page_huanhun', node: 'jiku', boss: 'shaman', p: 0.2 }],
+  };
+  [['page_wufen', '霧焚'], ['page_duanwu', '斷霧掌'], ['page_huanhun', '還魂霧']].forEach(([k, nm]) => {
+    D.ITEMS[k] = { name: '霧經殘頁・' + nm, g: '霧', ic: 'scroll', wt: 0, stack: 1, type: 'scroll', spell: k.slice(5), val: 10, desc: '點擊研讀：學會禁術〈' + nm + '〉。侵蝕 10 以上才看得懂（霧要進過身子）。代價寫在頁邊，研讀前會列給你看。' };
+  });
+  // 「妖術」（7.5、Q6 甲）：有王法、軍規的地方施禁術被看見，善惡 −2、W +8（掛在 D.LAW 上；law_data.js 先載）
+  if (D.LAW && D.LAW.DEEDS) {
+    D.LAW.DEEDS.yaoshu = { cls: 'evil', base: 2, charge: 'yaoshu', play: '已接：當眾施禁術被看見（DEV-MAGIC-d）' };
+    D.LAW.CHARGES.yaoshu = { wang: 8, jun: 8 };
+    if (D.LAW_STR) { D.LAW_STR.charge.yaoshu = '妖術'; D.LAW_STR.deed.yaoshu = '妖術'; }
+  }
+
   // 行動條：戰鬥用的術併進 D.ATB.ACT（W＝後搖、use＝耗用、cast＝吟唱）；符走道具，不併
   Object.keys(D.SPELLS).forEach((id) => { const s = D.SPELLS[id]; if (s.when.combat && !s.paper) D.ATB.ACT[id] = { w: s.W, use: s.use, cast: s.cast || 0 }; });
 
@@ -118,6 +162,7 @@
 
   // SPEC-CHILD 3.5：對人的術先過 canTarget；治療類登記 care，其餘照預設 normal（不能對孩童）
   if (D.NPC && D.NPC.ACT) Object.assign(D.NPC.ACT, { spell_heal: 'care', spell_fire: 'normal', spell_light: 'normal', spell_recall: 'normal', spell_curse: 'normal', spell_lend: 'normal' }); // 咒的代價落在施術者身上，借命咒也不對孩童
+  if (D.NPC && D.NPC.ACT) Object.assign(D.NPC.ACT, { wu_fen: 'normal', wu_zhang: 'normal', wu_hun: 'normal' }); // DEV-MAGIC-d：禁術只用在戰鬥中的敵人或自己，不對人（7.2、10.5）
   if (D.NPC && D.NPC.ACT) Object.assign(D.NPC.ACT, { fu_dingpo: 'normal', fu_hushen: 'normal', fu_guitu: 'normal' }); // DEV-MAGIC-c：第一批的符都不對人（定魄只對戰鬥中的敵人，護身、歸途對自己）
 
   // 9.4：骨符基底 +4 氣上限（沒有氣條的人沒差）
@@ -158,6 +203,43 @@
     fuCombat: '{name}要在戰鬥中用。', fuCopy: '你照著{name}臨摹了一張，記下符譜「{rec}」。', fuCopyLv: '{name}要在戰鬥中用；製符 {n} 起才能照著臨摹符譜。',
     fuOpen: '製符', fuOpenTip: '{st}：{n} 格・照符譜畫符', fuLearn: '學{name}符譜', fuLearnNote: '{cost} 兩・窯邊廬的守墓人教', fuLearned: '學會了符譜「{name}」。',
     fuDex: '符譜', fuDexSum: '會的符譜 {k}/{all}・認出的符性 {f}/{fa}・製符 {lv}', fuDexMats: '材料：',
+    // DEV-MAGIC-d 霧：禁術
+    wuTab: '禁術・一場一次', wuUsed: '這一場已經用過了', wuHigh: '生命 ≤25% 才能用',
+    wuAskTitle: '禁術・{name}', wuCast: '施術', wuRead: '研讀', wuAgain: '確定，再按一次', wuNo: '算了', wuWait: '先停一下，想清楚再按。',
+    wuTwiceNote: '這一下回不去：要按兩次，中間停一下。',
+    wuBase: '侵蝕 +4（{c} → {c2}）；霧越深，這一下越凶。',
+    wuAge: '你會從 {a} 歲變成 {b} 歲。', wuCross: '過了 {at} 歲：{txt}。', wuNext: '下一個門檻 {at} 歲：{txt}（再用 {k} 次）。', wuOld: '再用一次，你就到了會老死的年紀。',
+    wuSide: { left: '左手', right: '右手' },
+    wuLose: { left: '這一次你的左手會廢掉。之後副手格鎖住：盾、副手兵器、雙手兵器（獵弓、開山斧）都拿不了，盾擊不能用；挖礦變慢。', right: '這一次你的右手也會廢掉。之後兩手都拿不了東西：普攻變成「踢」，招式不能用，斷霧掌再也用不了；打造、製皮、製符、挖礦、剝皮都做不了，煉藥、烹食慢一倍。' },
+    wuOmenNow: '這是第 {n} 次：{omen}。徵兆本身沒有影響。', wuHandNext: '再用 {k} 次，{side}會廢掉。',
+    wuOmen: { Lblack: '左手發黑', Lstiff: '左手抬不過肩', Ldead: '左手廢了', Rblack: '右手發黑', Rstiff: '右手抬不過肩', Rdead: '右手廢了' },
+    wuBody: '生命上限 {a} → {b}，永久，什麼都清不掉。', wuTaste: '第一次用：你會再也嚐不出味道，不能再嚐藥材辨性，食物的好處也吃不出來。',
+    wuPage: '霧要的是你身上的東西。頁邊寫著：', wuCant: '頁上的字像霧一樣散開，你看不懂。（侵蝕 {n} 以上才看得懂；殘頁還在）',
+    wuPrice: {
+      wufen: ['霧焚：一次燒全場。每用一次，你老十歲。', '30、40、50、60 歲各掉一截身體；70 歲起每天有機會老死。'],
+      duanwu: ['斷霧掌：一掌打穿。用到第 3 次左手廢，第 6 次右手也廢，之後這一掌再也打不出來。'],
+      huanhun: ['還魂霧：快死時把自己拉回來。每用一次生命上限永久 −8；第一次起再也嚐不出味道。'],
+    },
+    wuCastLog: '你把紅霧吸進身子，放出〈{name}〉。', wuAged: '一陣寒意走遍全身：你從 {a} 歲老到了 {b} 歲。', wuOmenLog: '{omen}。', wuMaxhp: '霧帶走了一截生氣：生命上限永久 −{n}。',
+    wuTasteLog: '舌頭上什麼都沒有了：你再也嚐不出味道。', wuLost: { left: '左手垂了下來，再也抬不起來：左手廢了。', right: '右手也垂了下來：兩隻手都廢了。', both: '兩手都廢了' },
+    wuDrop: '{name}從手裡滑落，收回行囊。', wuNoOff: '左手廢了，副手拿不了東西。', wuNoMain: '兩手都廢了，拿不了兵器。', wuNoTwo: '左手廢了，{name}要兩隻手才拿得動。',
+    wuHandNo: '手廢了，{what}做不了。', wuSkill: { kuang: '挖礦', bo: '剝皮', duan: '打造', pi: '製皮', fu: '製符', yao: '煉藥', peng: '烹食' },
+    wuTasteNo: '你嚐不出任何味道。', wuKick: '踢',
+    wuSeen: '有人看見你身上冒出紅霧：「妖術！」', wuSpot: '{who}看了你一眼：「這是霧燒過的。」話不多，但傳得開。',
+    wuOldLog: '你在睡夢裡走了。', wuOldCause: '壽終',
+    wuTasteChip: '失味', wuChar: '禁術留下的', wuCharNone: '還沒有。', wuCharAge: '老了 {n} 歲', wuCharHand: { left: '左手廢了', right: '右手廢了' }, wuCharMax: '霧蝕：生命上限 −{n}',
+    wuEpi: '用過禁術：{list}',
+    wuFoul: '台下一片嘩然：「妖術！」裁判當場判你輸。', wuFoulAsk: '這是大會比武：用禁術，當場判輸，台下的人都會看見。', wuSpar: '比武不會死，用不上', // DEV-MAGIC-e
     tabBk: '反噬 {v}/{m}', rxBtn: '學凝神丸', rxNote: '{cost} 兩・懸壺社的方子：氣 +15、反噬 −20', rxDone: '學會了良方「凝神丸」。',
   };
+
+  // DEV-MAGIC-e 鬥坑術者（10.3）〔暫〕：名冊上五個鬥士裡約一個會唸咒；照該強度的鬥士複製，生命 ×0.85，蓄力換成吟唱，
+  //   施〈裂骨咒〉＝該強度重擊 ×0.85。只換玩家對上他的那一場（js/pit.js 的 foeId 問 SHL_MAGIC.pitFoe），NPC 之間的勝負照舊
+  D.MAGIC.PIT = { p: 0.2, hp: 0.85, dmg: 0.85, spell: '裂骨咒' };
+  for (let n = 1; n <= 8; n++) {
+    const E = D.ENEMIES['pit_s' + n], P = D.MAGIC.PIT; if (!E) continue;
+    const h = E.heavy || [E.dmg[0] * 2, E.dmg[1] * 2];
+    D.ENEMIES['pit_s' + n + 'm'] = Object.assign({}, E, { hp: Math.round(E.hp * P.hp), pat: E.pat.map((k) => (k === 'charge' ? 'chant' : k)), spell: { name: P.spell, dmg: h.map((x) => Math.round(x * P.dmg)) } });
+  }
+  if (D.PIT_STR) D.PIT_STR.pat.chant = '唸咒';
 })();

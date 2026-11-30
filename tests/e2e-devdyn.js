@@ -71,7 +71,8 @@ async function shot(page, name) {
   await page.waitForFunction(() => window.SHL && window.SHL_DYN);
   const run = (fn, arg) => page.evaluate(fn, arg);
   // 每段開頭：重開新局、關雜訊、獸潮推遠、清空動態點
-  const RESET = (o) => { const G = window.SHL; G._debug.wxReset(); G.restart(o.seed, 'drifter'); const S = G.state; G._debug.setNoise(false); G._debug.dyn(true); if (!o.tide) { S.world.tide = null; S.world.next = 1e9; } window.SHL_DYN.clearAll(); S.silver = 500; S.hp = G.maxHp(); return true; };
+  // DEV-NPC-B2：首領位性情的城況偏移也走 offHooks；這一套驗動態地點自己的偏移，RESET 時關掉
+  const RESET = (o) => { const G = window.SHL; G._debug.wxReset(); G.restart(o.seed, 'drifter'); const S = G.state; G._debug.setNoise(false); G._debug.dyn(true); if (!o.tide) { S.world.tide = null; S.world.next = 1e9; } window.SHL_DYN.clearAll(); if (window.SHL_NPCB2) window.SHL_NPCB2.cityFx(false); S.silver = 500; S.hp = G.maxHp(); return true; };
   const reset = (o) => run(RESET, Object.assign({ seed: SEED }, o || {}));
   const ui = async (fn, arg) => { await run(fn, arg); await page.waitForTimeout(60); };
 
@@ -435,7 +436,7 @@ async function shot(page, name) {
   const a41 = await run(() => {
     const D = window.SHL_DATA, DEF = window.SHL_DYN.EVDEF;
     const LIST = ['dy_board', 'hy_market', 'dy_market', 'hy_apoth', 'dy_apoth', 'hy_board', 'dy_tower', 'hy_inn', 'dy_inn'];
-    const town = Object.keys(DEF).filter((k) => DEF[k].src === 'town' && !/^kid_/.test(k)), bad = []; // DEV-CHILD 的 K1–K5（kid_*）是 SPEC-CHILD 的小事件，另在 e2e-devchild 驗
+    const town = Object.keys(DEF).filter((k) => DEF[k].src === 'town' && !/^kid_/.test(k) && !['ev_famine', 'ev_corpse', 'ev_fire', 'ev_star_fair', 'ev_quack', 'ev_boar'].includes(k)), bad = []; // DEV-EVT-d 的中小事件另在 e2e-devevtd 驗（地點用角色找） // DEV-CHILD 的 K1–K5（kid_*）是 SPEC-CHILD 的小事件，另在 e2e-devchild 驗
     town.forEach((k) => Object.values(DEF[k].where).forEach((b) => { if (!LIST.includes(b) || !D.BUILDINGS[b]) bad.push(k + ':' + b); }));
     const all = []; Object.keys(DEF).forEach((k) => Object.values(DEF[k].where || {}).forEach((b) => all.push(b)));
     return { n: town.length, bad, allExist: all.every((b) => !!D.BUILDINGS[b]), counts: Object.keys(D.PLACES).filter((p) => !D.PLACES[p].reg).map((p) => D.PLACES[p].buildings.length).join(','), nb: Object.keys(D.BUILDINGS).filter((b) => D.PLACES[D.BUILDINGS[b].place] && !D.BUILDINGS[b].reg).length }; // DEV-REGION2：其他大區的城鎮另在 e2e-devregion2 驗 // DEV-NODE：新地點的建築（小攤、借宿、祠、烽台）不在平面圖上，不算

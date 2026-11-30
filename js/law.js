@@ -183,7 +183,7 @@ window.SHL_LAW = (function () {
     if (s.hunt.on && !free) return tx(STR.refuse.official, { name, why: STR.why.hunt });
     const jt = jurTierHere(s, bid);
     if (jt >= 3 && !free) return tx(STR.refuse.official, { name, why: jt >= 4 ? STR.why.t4 : STR.why.t3 });
-    if (jt === 2 && inn) return tx(STR.refuse.inn, { name, why: STR.why.t2 });
+    if (jt === 2 && inn && !(window.SHL_FAVOR && window.SHL_FAVOR.shelter(B))) return tx(STR.refuse.inn, { name, why: STR.why.t2 }); // DEV-FAVOR-b（Q5）：恩人的聚落收留通緝第 2 檔；兇名照舊不收
     if (s.karma.tier === 'xiong') {
       const why = STR.why.xiong;
       if (inn) return tx(STR.refuse.inn, { name, why });
@@ -329,6 +329,8 @@ window.SHL_LAW = (function () {
     const from = w.tier; w.tier = tierRaw(w.w, false);
     if (from !== w.tier) TM.emit('law.tier', { jur, from, to: w.tier });
   }
+  // SPEC-EVIL 6.5（DEV-EVIL-a）：碰過人口＝販人任一階，或賣過散人（renlu.sold ≥ 1）
+  function renluTouched() { const r = S() && S().renlu; return !!(r && (r.tier >= 1 || r.sold >= 1)); }
   function addH(n) { const s = st(); s.hostility.black = clamp((s.hostility.black || 0) + n, 0, 100); }
   function hTier(h) { const T = L.H_TIERS; return h >= T[2] ? 3 : h >= T[1] ? 2 : h >= T[0] ? 1 : 0; }
   function gmax(jur) {
@@ -601,13 +603,15 @@ window.SHL_LAW = (function () {
   function travelHook(from, to, p) {
     const s = st(); s.law.sneak = null;
     if (s.hunt.on) return false;
-    // 黑水殺手：H ≥ 30，黑夜離開城鎮
-    const H = s.hostility.black || 0, t0 = s.t - p.hours * 60;
-    if (H >= L.H_TIERS[1] && D.NODES[from].kind === 'town' && TM.phaseOf(t0) === 'night') {
-      const pa = H >= L.H_TIERS[2] ? L.H_ASSASSIN[60] : L.H_ASSASSIN[30];
-      if (K.rnd() < pa) {
-        const foes = H >= L.H_TIERS[2] ? ['assassin', 'assassin_elite'] : ['assassin'];
-        openEvent('assassin', to, STR.assassin.title, STR.assassin.text, [opt('a_fight', STR.assassin.fight, STR.assassin.fightNote), opt('a_flee', STR.assassin.flee, tx(STR.assassin.fleeNote, { p: pct(K.retreatChance(0)) }))], { foes });
+    // 追殺（SPEC-EVIL 4.8，DEV-EVIL-a）：每派一列，表在 js/evil.js（D.ROUTES[f].evil.hunt）；H ≥ 30 才判。
+    // where：night＝黑夜離開城鎮（黑水）｜leave＝離開城鎮（日夜）｜wild＝每段路各判一次。黑水照舊吃 S.rng，其他派用世界擲骰
+    const t0 = s.t - p.hours * 60, fromTown = D.NODES[from].kind === 'town';
+    for (const h of (window.SHL_EVIL ? window.SHL_EVIL.hunts() : [])) {
+      const H = s.hostility[h.key] || 0; if (H < L.H_TIERS[1]) continue;
+      const n = h.where === 'wild' ? p.edges.length : fromTown && (h.where === 'leave' || TM.phaseOf(t0) === 'night') ? 1 : 0; if (!n) continue;
+      const hi = H >= L.H_TIERS[2] ? 1 : 0, pa = 1 - Math.pow(1 - h.p[hi], n);
+      if ((h.key === 'black' ? K.rnd() : K.wrnd('evil:hunt:' + h.key, s.t, 0)) < pa) {
+        openEvent('assassin', to, h.title, h.text, [opt('a_fight', STR.assassin.fight, STR.assassin.fightNote), opt('a_flee', STR.assassin.flee, tx(STR.assassin.fleeNote, { p: pct(K.retreatChance(0)) }))], { foes: h.foes[hi] });
         return true;
       }
     }
@@ -738,7 +742,7 @@ window.SHL_LAW = (function () {
       case 'r_crow': return G.repOk('crow', R.crow.rep) && atLeast(tier, 'normal') && !C.massacre && !C.renluTier;
       case 'r_shrine': return tier !== 'xiong' && !killLike && goodEvidence(s.karma, wdayOf()) && pay(R.shrine.cost);
       case 'r_wuqi': return !!s.law.wuqiOpen && !C.massacre && (s.hostility.wuqi || 0) < R.wuqi.hostile; // 灰窯原還沒有無旗營的接頭處：預設關
-      case 'r_black': return !!(s.black && s.black.rep >= R.black.rep) && !(s.hostility.black > 0) && !C.renluTier && !C.massacre && pay(rescueCost(id, C));
+      case 'r_black': return !!(s.black && s.black.rep >= R.black.rep) && !(s.hostility.black > 0) && !C.renluTier && !renluTouched() && !C.massacre && pay(rescueCost(id, C));
     }
     // 邪派（11.2）：S.sects[派] = 'outer'|'formal'|'core'（SPEC-04 之後以其欄位名替換）
     if (L.EVIL_RESCUE[id]) return evilRescueOk(id, s.sects && s.sects[id.slice(2)], C.massacre);
@@ -941,7 +945,7 @@ window.SHL_LAW = (function () {
       const n = fixPrice('star'); if (s.silver < n) return { ok: false, why: 'money', n };
       s.silver -= n; dw = F.star.dw;
     } else if (who === 'black') {
-      if (!(s.black && s.black.rep >= F.black.rep) || s.hostility.black > 0 || (s.renlu && s.renlu.tier >= 1)) return { ok: false, why: 'no' };
+      if (!(s.black && s.black.rep >= F.black.rep) || s.hostility.black > 0 || renluTouched()) return { ok: false, why: 'no' };
       const n = fixPrice('black'); if (s.silver < n) return { ok: false, why: 'money', n };
       s.silver -= n; dw = F.black.dw; s.law.favor += 1; s.law.favorWday = wd;
     } else return { ok: false, why: 'no' };
@@ -990,7 +994,7 @@ window.SHL_LAW = (function () {
   }
   function epitaph(cause) {
     const s = st(), kr = s.karma, yzNo = !!(D.GRAVE && s.yzGrudge >= D.GRAVE.GRUDGE_NOGRAVE);
-    return { karmaTier: kr.tier, cause, affiliation: [], repented: kr.minK <= -100 && kr.k >= -29, grave: !(s.hunt && s.hunt.on) && !(s.renlu && s.renlu.tier >= 1) && !yzNo, graveReason: yzNo ? 'yz_grudge' : null }; // DEV-GRAVE：義莊嫌隙 ≥3 不收屍
+    return { karmaTier: kr.tier, cause, affiliation: [], repented: kr.minK <= -100 && kr.k >= -29, grave: !(s.hunt && s.hunt.on) && !renluTouched() && !yzNo, graveReason: yzNo ? 'yz_grudge' : null, renluSold: (s.renlu && s.renlu.sold) || 0, rescued: (s.renlu && s.renlu.rescued) || 0 }; // DEV-EVIL-a：碰過人口沒有墓；墓誌銘「經手」「救回」兩行（SPEC-EVIL 10.4） // DEV-GRAVE：義莊嫌隙 ≥3 不收屍
   }
   function deathCause(cause) {
     const s = S(); if (!s) return cause;
@@ -1000,6 +1004,7 @@ window.SHL_LAW = (function () {
       if (c.kind === 'resist' || c.kind === 'check') return STR.death.resist;
       if (c.kind === 'assassin') return STR.death.sink;
     }
+    if (c && c.ext === 'pit') return STR.death.pit || cause; // DEV-ARENA-b：死於鬥坑（字串在 js/pit_data.js）
     return cause;
   }
 
@@ -1138,6 +1143,7 @@ window.SHL_LAW = (function () {
     gate, openCheck, choose, eventDone, travelHook, hunterP, ensureHunters, killed, combatEnd, retreatGuards,
     judge, arrest, surrender, rescues, rescueOk, evilRescueOk, rescue, rescueCost, escape, escapeP, bribeGuard, guardBribeCost, parole, paroleCost, due, wait,
     startFront, releaseFront, desert, noDrop, payoff, merit, fix, fixPrice, blackJob, payH, service, setHunt, epitaph, deathCause, afterAction,
+    renluTouched, // DEV-EVIL-a
     stripHtml, bldBtn, overlayHtml, sceneHtml, uiAct, avoid, view, ensure,
   };
   G._attachLaw(api);

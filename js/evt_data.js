@@ -155,6 +155,127 @@
     },
   };
 
+  // ================= 鍛劍大會與比武大會（DEV-FEST；SPEC-EVT 5.2、5.3、S10；SPEC-ARENA 第 3–5、7、9.1 節；規則在 js/evt_fest.js） =================
+  // D.FEST_TIERS 照 SPEC-ARENA 9.1，另補幾個資料欄（程式要讀、規格沒寫成欄位的）：
+  //   town（原會的主辦鎮）；forge.seats＝[職位, 基礎分]（出缺時跳過）、forge.base＝外地匠人的基礎分區間；
+  //   duel.foes＝NPC 的強度（玩家不在場時再補一位 path[0][0]）、duel.path＝玩家每一輪那一組的種子強度（3.4 對戰表）；
+  //   forge.at／duel.at 沒寫時：鍛劍＝主辦城裡洪爐會的鍛爐（沒有就任何鐵鋪），比武＝校場（drill）或白虎、破曉的營。
+  // qual.forge.item：有「名次的門」的級（山會、天下會）是另外的作品條件；原會沒有名次的門，item 是「沒名聲時當場預審」的門。
+  D.FEST_TIERS = {
+    local: { name: '原會', scope: 'region', region: 'hy', every: 'semi', town: 'huiyao',
+             forge: { days: [[1, 20], [3, 5]], at: ['hy_smith', 'dy_smith'], host: 'honglu', npc: [4, 6], seats: [['seat_hy_smith', 38], ['seat_dy_smith', 42]], base: [38, 52], grow: 0, growCap: 15, fee: 5, recent: 30 },
+             duel:  { after: 3, at: 'px_drill', also: ['px_board'], host: 'dawn', size: 8, s: [1, 6], fee: 10, prelim: { day: -1, s: 2 }, signup: 7,
+                      foes: [1, 2, 3, 4, 5, 6, [3, 6]], path: [[1, 2], [3, 4], [5, 6]] },
+             prize: { forge: [60, 25, 10], duel: [80, 30, 10, 0, 0] },
+             fame:  { forge: [15, 8, 4], duel: [15, 8, 4, 1, 0] },
+             // 聲望與地方好感（SPEC-EVT 5.2.4、5.3.4；惡名不給破曉的聲望與好感，SPEC-ARENA 4.2）
+             award: { forge: [{ rep: 6, favor: [['huiyao', 5]] }, { rep: 3, favor: [['huiyao', 2]] }, { rep: 1, favor: [['huiyao', 1]] }],
+                      duel: [{ rep: 5, favor: [['poxiao', 5], ['huiyao', 2]] }, { rep: 2, favor: [['poxiao', 2]] }] },
+             qual:  { duel: { fame: 20, alt: { rep: ['dawn', 10] } }, forge: { fame: 10, alt: { guild: ['honglu', 0] }, item: 'blue' } },
+             ban:   { duel: { jun: 1, wang: 2 }, evilNoRep: true },
+             invite: 80, notice: 10, title: { forge: { id: 'forge_champ', name: '百煉魁首', days: 30 }, duel: { id: 'duel_champ', name: '比武魁首', days: 30 }, both: { id: 'both_champ', name: '刀成人成', days: 30 } } },
+    shan:  { name: '山會', scope: 'mount', mount: 'xs', every: 'year', town: 'zhenxi',
+             forge: { days: [[2, 18]], at: ['zx_forge'], host: 'honglu', npc: [8, 10], seats: [['seat_zx_forge', 75]], base: [50, 70], top: 75, fee: 20, recent: 60 },
+             duel:  { after: 3, len: 2, at: 'zx_camp', host: 'warlord', size: 16, s: [4, 9], fee: 30,
+                      foes: [4, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8, 9], path: [[4, 5], [5, 6], [7, 7], [8, 9]] },
+             prize: { forge: [200, 80, 30], duel: [300, 120, 40, 15, 0] },
+             fame:  { forge: [45, 25, 12], duel: [45, 25, 12, 5, 0] },
+             award: { duel: [{ rep: 5 }] },
+             qual:  { duel: { fame: 80, place: ['local', 2, 240] }, forge: { fame: 80, place: ['local', 2, 240], item: 'blue' } },
+             ban:   { duel: { wang: 1 } },
+             invite: 120, travel: 10, notice: 20, title: { duel: { id: 'shan_champ', name: '西山魁首', days: 120 }, forge: { id: 'shan_champ', name: '西山魁首', days: 120 } } },
+    world: { name: '天下會', scope: 'all', every: 4, yearMod: 2, rotate: ['zhenxi', 'zhenbei', 'zhendong', 'zhennan'], fallback: 'zhenxi',
+             forge: { days: [[0, 18]], host: 'honglu', npc: [12, 16], seats: [['seat_zx_forge', 95]], base: [75, 92], top: 95, fee: 50, recent: 60 },
+             duel:  { after: 3, len: 3, host: 'garrison', size: 32, s: [7, 12], fee: 80,
+                      foes: [7, 7, 7, 7, 7, 7, 7, 8, 8, 8, 8, 8, 8, 8, 9, 9, 9, 9, 9, 9, 9, 10, 10, 10, 10, 10, 11, 11, 11, 12, 12], path: [[7, 8], [8, 9], [9, 10], [11, 11], [12, 12]] },
+             prize: { forge: [800, 300, 100], duel: [1200, 450, 150, 50, 20] },
+             fame:  { forge: [150, 80, 40], duel: [150, 80, 40, 20, 8], bucket: 'all' },
+             qual:  { duel: { fame: 200, place: ['shan', 4, 480] }, forge: { fame: 200, place: ['shan', 4, 480], item: 'rare' } },
+             ban:   { duel: { any: 1 } },
+             invite: 300, travel: 30, notice: 30, title: { duel: { id: 'world_champ', name: '天下第一', until: 'next' }, forge: { id: 'world_champ', name: '天下第一', until: 'next' } } },
+  };
+  // 比武對手（SPEC-EVT 5.3.3、SPEC-ARENA 3.4）：[名稱, 借誰的數值與招式, 借誰的圖, lv, 生命, 傷害, 護甲, 重擊, 速]；沒有掉落、銀兩、獸皮（倒地不算擊殺）
+  D.FEST_FOES = [null,
+    ['乘黃鏢師', 'bandit', 'bandit', 20, 32, [5, 8], 3], ['山獵盟獵戶', 'bandit', 'bandit', 22, 30, [6, 9], 2, null, 11], ['破曉斥候', 'deserter', 'deserter', 28, 36, [6, 9], 4],
+    ['白虎軍校', 'deserter', 'deserter', 34, 42, [7, 10], 5], ['無旗刀客', 'deserter', 'deserter', 40, 46, [7, 11], 4, [16, 20]], ['外地遊俠', 'soldier_dead', 'deserter', 48, 52, [8, 11], 6],
+    ['外山名手', 'soldier_dead', 'deserter', 56, 61, [9, 12], 7, [18, 24]], ['一方豪俠', 'soldier_dead', 'deserter', 62, 66, [10, 13], 8, [20, 26]], ['鎮西宿將', 'soldier_dead', 'deserter', 68, 71, [10, 13], 8, [22, 28]],
+    ['名震一山', 'soldier_dead', 'deserter', 74, 76, [11, 14], 9, [24, 30]], ['天下名手', 'soldier_dead', 'deserter', 80, 81, [12, 15], 10, [26, 32]], ['一代宗師', 'soldier_dead', 'deserter', 86, 86, [12, 15], 10, [26, 34]],
+  ];
+  D.FEST_FOES.forEach((f, s) => {
+    if (!f || !D.ENEMIES[f[1]]) return;
+    const E = D.ENEMIES[f[1]];
+    D.ENEMIES['fest_s' + s] = Object.assign({}, E, { name: f[0], g: f[0][0], ic: f[2], lv: f[3], hp: f[4], dmg: f[5], armor: f[6], heavy: f[7] || E.heavy, spd: f[8] || E.spd, silver: undefined, drop: undefined, law: undefined, beast: undefined, fest: s });
+  });
+  D.FEST = {
+    SELL: 1.3,                       // 5.2.4：「鍛劍魁首」的兵器賣給鐵鋪、軍械坊 ×1.3（js/route_forge.js 的 route.eqSell 讀 eq.fest）
+    BUY_PRIZE: 1.5,                  // 5.2.5：洪爐會出收購價 × 1.5 買魁首之作當頭獎
+    SCORE: { R: { white: 10, blue: 25, rare: 45, legend: 70 }, O: [2, 30], P: { free: -5, fan: 0, liang: 6, mi: 12, gu: 18 }, A: 4, M: 3, X: -10, J: 5, npcJ: 8 }, // 5.2.3
+    NPC_RARE: [[60, 'rare'], [35, 'blue']], NPC_BASES: ['saber', 'spear', 'blade_short'],                    // 5.2.5 NPC 魁首之作
+    HEAL: 0.5, REST_H: 0.5,          // 5.3.2：輪與輪之間休息 0.5 小時，郎中回復已失生命的一半
+    ALIAS: ['GD-47', 'poxiao', 'px_drill'], // 5.3.1：比武期間 GD-47 射圃做成別名指到校場（SPEC-NODE 3.7 的做法，同時疫的 GD-08）
+    DELAY: 10,                       // 4.4：同一鎮有別的大事件 → 延後 10 日
+    MAKER_FAME: 3,                   // SPEC-ARENA 5：你的作品成了頭獎、被別人拿去奪冠 → 匠名 +3
+    BLADE: { days: 30, p: 0.2, s: [5, 6] }, // 5.3.6：冠軍是無旗刀客或外地遊俠、頭獎是你打的 → 30 日內路上劫匪 20% 是他
+    TOP: 4,                          // 前四名寫進存檔成為老對手（SPEC-FAME 8.1）
+    WATCH_H: 0.5,                    // 第 7 節觀戰
+    SPAR: { h: 2, silver: 8, fame: 0.3, days: 3, maxTier: 1 }, // 第 7 節陪練：D−3 到 D−1、武名小有名氣以下
+    STALL: { h: 1, mult: 1.2, max: 5, items: ['pot_hp', 'antidote'] }, // 第 7 節擺攤：大會當天
+    CHAL: { silver: 10, fame: 1, famous: 0.3, s: [1, 3] }, // S10 慕名挑戰
+    STR: {
+      notice: '【大會】{tier}：{town}{date}辦鍛劍大會，三日後比武。',
+      invite: '洪爐會的人捎來一封帖子：{tier}請你去，報名費免了。',
+      inviteTravel: '帖子裡夾著 {n} 兩路費。',
+      view: { notice: '鍛劍交件 {forgeN} 件・比武報名 {duelIn}', forge: '鍛劍魁首：{fw}', wait: '鍛劍魁首：{fw}・三日後比武', duel: '比武第 {r} 輪' },
+      forgeBtn: '交件：{name}', forgeNote: '{score}報名費 {fee} 兩・一人一件，交了不能換',
+      forgeDone: '你把{name}交給主辦。公布前放在他們那裡。',
+      forgeAlready: '你已經交過一件了。', forgeLate: '交件已經截止。',
+      noWeapon: '身上沒有能交的兵器（要自己打、30 日內打的兵器）。',
+      dueBlue: '預審：作品要良品以上。', dueRare: '預審：作品要稀有。',
+      duelBtn: '報名比武', duelNote: '報名費 {fee} 兩', duelIn: '你報上了名，比武在 {date}。', duelAlready: '你已經報名了。', duelEarly: '比武報名從 {date} 開始。',
+      needPrelim: '你沒有夠大的名聲，也沒有人作保。{date}在校場打一場預選，贏了才能入選。',
+      prelimBtn: '打預選', prelimNote: '報名費 {fee} 兩・不致死・對手強度 {s}', prelimWon: '你贏了預選，入選比武。', prelimLost: '你輸了預選，這一屆不能報。', prelimBar: '你這一屆的預選輸了，下一屆再來。',
+      fightBtn: '上場：第 {r} 輪 對 {name}', fightNote: '不致死：生命掉到兩成判輸；撤退＝認輸',
+      won: '你贏了這一輪。郎中替你包紮，回復了一些生命。', lost: '你在第 {r} 輪輸了。',
+      champ: '你奪下{tier}比武的冠軍！', gotPrize: '頭獎：{name}歸你了。',
+      forgeRes: '【大會】{tier}鍛劍評選：魁首 {w}（{s} 分）。', forgeMine: '你的{name}得了 {s} 分，排第 {rank}。',
+      sellBtn: '把{name}賣給洪爐會當頭獎', sellNote: '{n} 兩', sold: '洪爐會用 {n} 兩買下{name}，當比武的頭獎。',
+      keepBtn: '拿回{name}', kept: '你拿回{name}。第二名的作品當頭獎。', returned: '主辦把{name}還給你。',
+      renamed: '（鍛劍魁首）', unsigned: '無名匠人',
+      duelRes: '【大會】{tier}比武冠軍：{w}。', holder: '頭獎{name}跟著{who}走了。',
+      makerFame: '你打的{name}在比武大會上被{who}拿去奪冠。',
+      watchBtn: '觀戰', watchNote: '0.5 小時', watch: '你在場邊看了第 {r} 輪：{lines}', watchLine: '{a} 勝 {b}', watchDone: '這一輪你已經看過了。',
+      sparBtn: '當陪練', sparNote: '2 小時・{n} 兩', spar: '你陪{name}練了兩個時辰。他的身手大概是第 {s} 檔。', sparDone: '今天已經陪練過了。', sparFamous: '你名氣太大，沒人敢找你當陪練。',
+      stallBtn: '擺攤賣藥', stallNote: '1 小時・{item} 收購價 ×1.2・今天還能賣 {n} 份', stall: '你在校場邊賣了 {n} 份{item}，得 {s} 兩。', stallNone: '身上沒有能賣給選手的藥。', stallFull: '今天賣夠了。',
+      banXiong: '主辦不收兇名在外的人。', banWanted: '你身上有{jur}的通緝，主辦不收。', banJail: '你現在走不開。', banExpel: '洪爐會除名中，不收你的作品。',
+      evilNoRep: '（你名聲不好，主辦只給銀兩。）',
+      wuzhang: '你是比武魁首，破曉營讓你直接從伍長幹起。',
+      blade: '攔路的人手裡那把刀你認得：是你打的{name}。', bladeBack: '你把{name}拿了回來。',
+      line: '{town}{tierName}：鍛劍魁首 {fw}，比武冠軍 {dw}。',
+      chal: { title: '慕名挑戰', text: '{who}攔在路中間：「聽說你有兩下子，比劃比劃？」', textFamous: '{who}攔在路中間：「{name}，我等你很久了。」',
+        opts: { fight: ['應戰', '不致死'], decline: ['推掉', ''] }, win: '你贏了。對方服氣地掏出 {n} 兩。', lose: '你輸了，對方笑著走了。', decline: '你拱拱手推掉了。' },
+    },
+  };
+  D.EVT_STR.festTag = '大會';
+  Object.keys(D.FEST_TIERS).forEach((tid) => {
+    const T = D.FEST_TIERS[tid];
+    D.EVT_BIG['fest_' + tid] = {
+      id: 'fest_' + tid, tier: 'l', name: T.name + '鍛劍・比武大會', facet: ['匠', '武'], host: T.forge.host,
+      when: { kind: 'fest' }, // 日程由 js/evt_fest.js 自己排（三級的日期、四年一次、城不存在時不排）
+      init: {},
+      stages: [
+        { k: 'notice', name: '報名', days: T.notice, acts: [] },
+        { k: 'forge', name: '鍛劍評選', days: 1, acts: [] },
+        { k: 'wait', name: '等比武', days: T.duel.after - 1, acts: [] },
+        { k: 'duel', name: '比武', days: T.duel.len || 1, acts: [] },
+      ],
+      ends: [{ k: 'done', name: '落幕', if: {} }],
+      line: D.FEST.STR.line,
+      rumor: { notice: '聽說{town}要辦{name}了。', duel: '{town}那邊正在比武。' },
+      notice: { board: true, map: 'n_dyn_fair', chron: true, rumorTowns: 'all' },
+      fn: 'fest',
+    };
+  });
+
   // 傳聞第 5 題材 evt（同 site 的做法：nodes 空，不參加既有題材的抽點）
   if (D.RUMOR && !D.RUMOR.kinds.evt) D.RUMOR.kinds.evt = { name: '大事', nodes: [], text: ['聽說{n}那邊出了大事。'] };
 })();

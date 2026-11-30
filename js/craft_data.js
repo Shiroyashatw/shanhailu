@@ -277,6 +277,13 @@ window.SHL_CRAFT_DATA = (function () {
       { id: 'r_gu_zhen', grade: 'gu', name: '鎮煞丹', g: '鎮', main: 'anshen', min: 8, subs: ['sha'], lead: 'honey', method: 'wen', jun: 'mist_orchid', mats: { mist_orchid: 2, ye_vine: 2 }, use: { rest: 40, corrupt: -10 }, unique: 'tongling', eff: '侵蝕 −10・安眠', src: { pages: 3 } },
     ],
     recipeGrades: { fan: { name: '凡方', floor: 'white' }, liang: { name: '良方', floor: 'white' }, mi: { name: '秘方', floor: 'blue' }, gu: { name: '古方', floor: 'rare' } },
+    // ---- 摻水（SPEC-DARK 4.1 假藥、Q4 甲；DEV-DARK-b，做法在 js/route_heal.js）：1 份自己煉的湯（有 m、形態 tang）＋水，0.5 小時，得 2 份外觀相同的「摻水」藥（m.fake、效果 ×0.5）
+    //      店貨、照方子的凡品（沒有 m）不能摻；行醫、差事不收。賣給一般店：當天同店第二份起每份 0.25 當場看穿；隔天 00:00 每份 0.15 被認出（賣 4 份約一半被抓）
+    //      被看穿或認出：那家店 banDays 日不收你的藥、sell_fake 輕惡（有人看見）、懸壺社 xh_fake 除名；賣出的鎮 townDays 日內行醫的病患 notCured 機率沒好
+    dilute: { form: 'tang', lead: 'water', hours: 0.5, n: 2, mult: 0.5, sameDay: 0.25, nextDay: 0.15, banDays: 7, townDays: 3, notCured: 0.1,
+      S: { btn: '摻水', note: '自己煉的湯 1 份＋水→2 份・半小時', none: '身上沒有自己煉的湯藥可以摻（店裡買的、照方子的凡品不行）。', noWater: '這裡取不到水。',
+        done: '你把一份{name}兌了水，分成兩份。看起來跟原來一模一樣。', seen: '{name}把藥水對著光看了看：「這是兌了水的。」把東西推了回來。',
+        caught: '{name}托人帶話：你昨天賣的{what}是兌了水的。', ban: '{name}：「你的藥，我們不收了。」', notCured: '對症的藥灌下去了，{who}卻沒見好——前幾天喝過來路不明的藥水，拖壞了。' } },
     // ---- 7 藥典：見聞錄新分類
     dex: { name: '藥典', cat: '藥典' },
     // ---- 顯示字串（暫名，待 LOC）

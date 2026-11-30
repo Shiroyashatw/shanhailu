@@ -21,7 +21,7 @@
     SET: { massacre: -60 },
     QUEST: 1, HEAL: 1, HEAL_SEVERE: 2, EV: { s: 1, m: 2 }, NEGLECT: -1, NEGLECT_SEEN: 0.5,
     EV_OK: ['player', 'win', 'cleared', 'hunt'],   // dyn.ev.end 的 result 算「介入成功」的
-    DONATE: { per: 10, gain: 1, dayCap: 2 },        // DEV-FAVOR-b
+    DONATE: { per: 10, gain: 1, dayCap: 2, at: { hy_board: 'huiyao', dy_tower: 'duyin' } },   // DEV-FAVOR-b：鎮衙、關樓收捐輸（錢進該鎮財庫）
     PRICE: { hate: 1.25, cold: 1.10, kin: 0.95, grace: 0.90 }, PRICE_FLOOR: 0.90,
     LODGE: { hate: 1.5, known: -1, kin: -1 }, RUMOR_COST: { known: 3 }, QUEST_ADD: { known: 1 }, QUEST_MAX: 4, QUEST_HATE: 1,
     // 製作人追加（第 10 節末）：當地委託板的賞金，承接當下定價。初值 熟面 1.05／自己人 1.10／恩人 1.15；
@@ -30,6 +30,7 @@
     CREDIT: { kin: 20, grace: 50, days: 10, penalty: -10 },   // DEV-FAVOR-b
     INFORM: { cold: 0.10, hate: 0.30 }, COVER: { grace: 0.5 }, INFORMER_MULT: { known: 0.5, cold: 1.5 },
     GIFT: { grace: { every: 7, item: ['bread', 2] } }, FREE_LODGE: { grace: 3 },   // DEV-FAVOR-b
+    TIP: { tier: 3, gap: 3 },   // DEV-FAVOR-b 4.4：通緝到第 3 檔（賞金獵人會來）才報信；同一地方 3 日報一次
     LOG_MAX: 8,
   };
   D.FAVOR_STR = {
@@ -39,7 +40,7 @@
       hold_tide: '守住獸潮', clear_camp: '剿匪', escort_done: '護送到了', bury_corpse: '收屍', return_tag_kin: '替遺屬找回軍牌', return_item: '歸還遺物', return_dogtag: '歸還軍牌',
       alms: '施捨', give_potion: '送藥', rescue_sold: '救人', rescue_captive: '救人', expose_trader: '揭發牙行', expose_hs: '揭發黑市',
       steal: '被看見偷東西', rob: '被看見劫道', grave_rob: '被看見盜墓', assault: '被看見傷人', kill_innocent: '被看見殺人', massacre: '屠殺',
-      evade_tax: '逃稅被抓', smuggle: '走私被抓', break_quarantine: '偷出疫城', profiteer: '發疫財' },
+      evade_tax: '逃稅被抓', smuggle: '走私被抓', break_quarantine: '偷出疫城', profiteer: '發疫財', donate: '捐輸', creditLate: '賒帳沒還' },
     log: '{place}好感 {n}（{why}）',
     tierUp: '{place}的人現在當你是{call}。',
     note: '{place}的人當你是：{call}',
@@ -51,5 +52,17 @@
     tab: '地方',
     head: '十個有人住的地方各記得你多少。只算被人看見的事；正的久沒回來會慢慢淡，惡事記得久。',
     none: '還沒有變動。',
+    // DEV-FAVOR-b
+    credit: '掌櫃擺擺手：「先記在{place}的帳上，第 {due} 日前還就行。」（賒 {n} 兩）',
+    repay: '還清了{place}的帳 {n} 兩。',
+    late: '{place}的帳過了期沒還，街坊都知道了。帳一筆勾銷。',
+    debt: '{place}欠帳 {n} 兩，第 {due} 日前在這裡任何一家店還清',
+    donate: '捐了 {n} 兩給{place}，記進鎮上的公帳。',
+    donateSub: '一次 {n} 兩，錢進鎮上的財庫；每 10 兩好感 +1（每日從捐輸來的最多 +2）',
+    btn: { donate: '捐輸 {n} 兩', repay: '還帳 {n} 兩' },
+    poor: '銀兩不足。',
+    tip: '有人悄悄跟你說，明天有人要來找你。',
+    gift: '{place}有人塞給你一包吃的：{item} ×{n}。',
+    freeLodge: '主人家擺擺手：「恩公住下，不收錢。」',
   };
 })();

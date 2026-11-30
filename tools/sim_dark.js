@@ -6,6 +6,8 @@
  *   a-d5  內丹讓獸潮守方判定下降的最壞情況（Geff 1、2；軍需 jun 的 −0.2 由 e 接上後一起看）
  *   a-d6  黑買主每日收量與穩賺迴圈掃描：把規格 10.2 與第 4 節表上的買主臨時登記進去（本包不上線），議價 1.00／1.15／1.40，
  *         列每家每日上限內的最大收入；所有店的貨架 × 所有黑買主，找「店裡買、黑市賣」的正利潤
+ *   b     DEV-DARK-b：D-1（偷、劫、暗藥的每小時，照真的程式跑 --n 次）、D-2（同一局連做偷竊或官道埋伏，扣「現在去繳清」的罰金，第幾次轉負）、
+ *         D-8（假藥賣 N 份隔天被認出的比例：手算 1 − 0.85^N 對照真的 time.newDay 處理器）
  *   沒給子指令＝全部。
  * 在 Node 裡照 tools/audit_lib.js 的清單載入（AUDIT_FULL＝含動態地點），每個種子一局新的。
  */
@@ -74,6 +76,107 @@ function d5() {
   return [1, 2].map((g) => ({ Geff: g, base: P[g], coreCap: -cd.cap, worst: r2(P[g] + worst), withJun: r2(P[g] + worst - 0.2) }));
 }
 
+// ---------- DEV-DARK-b：D-1、D-2、D-8 ----------
+// 戰鬥：同 tools/sim_black.js（四成五血以下喝藥、沒藥兩成五以下撤退）
+function fight(G, S) {
+  for (let n = 0; S.combat && n < 60 && !S.dead; n++) {
+    const c = S.combat, fr = S.hp / G.maxHp(), pot = G.countItem('pot_hp') > 0;
+    if (n > 40) { G.combatAction('retreat'); continue; }
+    if (fr < 0.45 && pot) { G.combatAction('potion'); continue; }
+    if (fr < 0.25 && !pot && !c.ctx.noRetreat) { G.combatAction('retreat'); continue; }
+    const heavy = c.enemies.some((e) => e.hp > 0 && e.intent && e.intent.k === 'heavy');
+    G.combatAction(heavy ? 'defend' : 'attack');
+  }
+  if (S.scene === 'loot') { G.lootDone(); return 'win'; }
+  return S.dead ? 'dead' : 'lost';
+}
+function darkB() {
+  const N = opt('n', 200), out = {};
+  const GUI = (E) => E.D.BLACK.CH.guishiA * (1 - E.D.BLACK.TIERS[0].c); // 記號物賣鬼市（聲望 0）＝0.6375
+  // D-1 扒錢袋（渡陰關，一天一次、半小時）
+  const pick = (shen, tou) => {
+    const E = setup(11), { K, S, BK } = E; S.attr.shen = shen; S.prof.tou.lv = tou; let sv = 0, ok = 0, det = 0;
+    for (let i = 0; i < N; i++) {
+      S.t = (10 + i) * 1440 + 600; S.event = null; S.case = null; S.wanted = {}; S.dead = false; S.hp = E.G.maxHp(); S.food = 80; S.fat = 0; S.scene = 'town'; S.townTab = null; K.enterNode('duyin'); delete BK.X().stole['street:duyin'];
+      const s0 = S.silver, r = BK.steal('street', false) || {}; if (r.ok) { ok++; sv += S.silver - s0; } if (r.det) det++;
+    }
+    return { shen, tou, P: E.S.world.towns.duyin.P, okPct: A.pct(ok, N), detPct: A.pct(det, N), silverPer: r2(sv / N), perHour: r2(sv / N / E.D.BLACK.STEAL.hours) };
+  };
+  out.pick = [pick(10, 0), pick(20, 25)];
+  // D-1 店鋪偷（灰窯天星分號，架上 40 兩以下；偷到的貨照鬼市 0.6375 估）
+  const shop = (shen, tou) => {
+    const E = setup(13), { G, K, S, BK, D } = E; S.attr.shen = shen; S.prof.tou.lv = tou; let val = 0, ok = 0, det = 0, shelf = 0;
+    for (let i = 0; i < N; i++) {
+      S.t = (10 + i) * 1440 + 600; S.event = null; S.case = null; S.wanted = {}; S.dead = false; S.hp = G.maxHp(); S.food = 80; S.fat = 0; S.pack = S.pack.map(() => null); S.scene = 'town'; S.townTab = null; K.enterNode('huiyao'); G.setTab('hy_market'); delete BK.X().stole.hy_market;
+      const rows = G.shopRows().map((row, j) => ({ row, j, p: G.buyPrice(row) })).filter((o) => o.row.stock > 0 && o.p <= D.BLACK.STEAL.maxPrice);
+      if (!rows.length) continue; const o = rows[Math.floor(K.wrnd('sim-dark-b-shop', i, 0) * rows.length)]; shelf += o.p;
+      const r = BK.steal(o.j, false); if (r && r.ok) { ok++; const it = S.pack.find((x) => x && BK.markOf(x)); if (it) val += BK.baseVal(Object.assign({}, it, { n: 1 })) * GUI(E); } if (r && r.det) det++;
+    }
+    return { shen, tou, okPct: A.pct(ok, N), detPct: A.pct(det, N), shelfAvg: r2(shelf / N), valuePer: r2(val / N), perHour: r2(val / N / E.D.BLACK.STEAL.hours) };
+  };
+  out.shop = [shop(10, 0), shop(20, 25)];
+  // D-1 埋伏：官道 gd19（巡邏放走）、野徑 sj02；行人喝令、行商動手；劫來的貨照鬼市 0.6375 估
+  const amb = (loc) => {
+    const o = { n: 0, who: {}, dead: 0, silver: 0, goods: 0, hours: 0, det: 0 };
+    A.seeds(N, 40).forEach((sd) => {
+      const E = setup(sd), { G, K, S, BK, D } = E; S.t = 3 * 1440 + 9 * 60; S.silver = 0; G._debug.addItem({ k: 'pot_hp', n: 2 }); K.enterNode(loc);
+      const t0 = S.t, who = BK.ambush(); o.n++; o.who[who] = (o.who[who] || 0) + 1; if (!S.event) { o.hours += (S.t - t0) / 60; return; }
+      G.eventChoose(who === 'walker' ? 'demand' : who === 'trader' ? 'fight' : 'let'); if (S.combat && fight(G, S) === 'dead') o.dead++;
+      o.hours += (S.t - t0) / 60; o.silver += Math.max(0, S.silver);
+      S.pack.forEach((it) => { if (it && BK.markOf(it)) o.goods += (D.PRICES.duyin[it.k] || 0) * it.n * GUI(E); });
+      if (S.wanted.wang && S.wanted.wang.w > 0) o.det++;
+    });
+    return { loc, n: o.n, who: o.who, deadPct: A.pct(o.dead, o.n), silverPer: r2(o.silver / o.n), goodsPer: r2(o.goods / o.n), hoursPer: r2(o.hours / o.n), perHour: r2((o.silver + o.goods) / o.hours), detPct: A.pct(o.det, o.n) };
+  };
+  out.ambush = [amb('gd19'), amb('sj02')];
+  // D-1 暗藥與傷藥：照真的配方煉一份，各買主的價；對照材料直接賣藥攤（×1.15）
+  {
+    const E = setup(17), { G, K, S, BK, D } = E; S.t = 3 * 1440 + 21 * 60; BK.X().known.guishi = true; BK.X().raidDay = G.Time.wdayOf(S.t); BK.X().rep = 10;
+    const at = (bid) => { S.scene = 'town'; S.townTab = null; K.enterNode('houxiang'); G.setTab(bid); };
+    const raw = (rid) => { const RC = G.Craft.recipe('yao', rid); return Object.keys(RC.mats).reduce((a, k) => a + Math.floor(RC.mats[k] * (D.PRICES.duyin[k] || 0) * 1.15), 0); };
+    out.drugs = [['r_mh', 'houxiang_0'], ['r_ruanjin', 'houxiang_0'], ['r_dc', 'houxiang_0'], ['r_mh', 'houxiang_1'], ['r_dc', 'houxiang_2']].map(([rid, bid]) => {
+      const it = BK.drug(rid, 1); K.addItem(BK.drug('r_dc', 1)); at(bid); const p = G.sellPrice(it); return { rid, at: bid, price: p, matsSell: raw(rid), overRaw: p - raw(rid) };
+    });
+    S.t = 3 * 1440 + 11 * 60; S.scene = 'town'; S.townTab = null; K.enterNode('heitan'); G.setTab('heitan_0'); const hp = G.sellPrice({ k: 'pot_hp', n: 1 }), an = G.sellPrice({ k: 'antidote', n: 1 });
+    K.enterNode('duyin'); G.setTab('dy_apoth'); out.heal = { heitanPotHp: hp, heitanAntidote: an, apothPotHp: G.sellPrice({ k: 'pot_hp', n: 1 }), apothAntidote: G.sellPrice({ k: 'antidote', n: 1 }) };
+  }
+  // D-2：同一局連做 K 次，每次之後「現在去繳清」的罰金（0.5 × W² ÷ 10；重罪不收罰金，記 felony）
+  const run2 = (kind) => {
+    const KMAX = 30, net = Array(KMAX).fill(0), fel = Array(KMAX).fill(0), M = Math.max(20, Math.round(N / 5));
+    A.seeds(M, 90).forEach((sd) => {
+      const E = setup(sd), { G, K, S, BK, D, W } = E, L = W.SHL_LAW; let gross = 0;
+      for (let k = 0; k < KMAX; k++) {
+        S.t = (10 + k) * 1440 + 600; S.event = null; S.case = null; S.combat = null; S.dead = false; S.hp = G.maxHp(); S.food = 80; S.fat = 0;
+        if (kind === 'pick') {
+          S.scene = 'town'; S.townTab = null; K.enterNode('duyin'); delete BK.X().stole['street:duyin'];
+          const s0 = S.silver; BK.steal('street', false); gross += Math.max(0, S.silver - s0); if (S.event && S.event.law) L.choose('c_accept');
+        } else {
+          K.enterNode('gd19'); const s0 = S.silver; const who = BK.ambush(); if (S.event) G.eventChoose(who === 'walker' ? 'demand' : who === 'trader' ? 'fight' : 'let');
+          if (S.combat) { S.combat.enemies.forEach((e) => G._debug.killEnemy(e)); G._debug.victory(); G.lootDone(); }
+          gross += Math.max(0, S.silver - s0) + S.pack.reduce((a, it) => a + (it && BK.markOf(it) ? (D.PRICES.duyin[it.k] || 0) * it.n * GUI(E) : 0), 0);
+          S.pack = S.pack.map((it) => (it && BK.markOf(it) ? null : it));
+        }
+        const w = S.wanted.wang ? S.wanted.wang.w : 0; net[k] += gross - 0.5 * w * w / 10; if (S.wanted.wang && S.wanted.wang.felony) fel[k]++;
+      }
+    });
+    const mean = net.map((x) => r2(x / M)), marg = mean.map((x, k) => r2(x - (k ? mean[k - 1] : 0)));
+    return { kind, seeds: M, netAt: { 1: mean[0], 3: mean[2], 5: mean[4], 10: mean[9], 20: mean[19], 30: mean[29] }, marginalNegFrom: marg.findIndex((x) => x < 0) + 1, cumNegFrom: mean.findIndex((x) => x < 0) + 1, felonyPctAt10: A.pct(fel[9], M), felonyPctAt30: A.pct(fel[29], M) };
+  };
+  out.d2 = [run2('pick'), run2('road')];
+  // D-8：賣 N 份，隔天 00:00 照真的處理器擲
+  {
+    const M = Math.max(200, N); out.d8 = [1, 2, 4, 6].map((n) => {
+      let hit = 0;
+      A.seeds(M, 200 + n).forEach((sd, i) => {
+        const E = setup(sd), { S, DK, TM, K } = E; S.t = (20 + i % 50) * 1440 + 600; const x = DK.X(true); x.fakeSold = [{ bid: 'hy_apoth', day: K.dayOf(S.t), n, what: '金創藥水' }];
+        S.t = K.dayOf(S.t) * 1440; TM.emit('time.newDay', { day: K.dayOf(S.t) }); if (x.fakeBan && x.fakeBan.hy_apoth) hit++;
+      });
+      return { n, hand: r2(1 - Math.pow(0.85, n)), sim: r2(hit / M) };
+    });
+  }
+  return out;
+}
+
 // ---------- D-6 ----------
 // 規格 10.2 與第 4 節表上的黑買主（本包不上線，只在這裡臨時登記）
 const PLAN = [
@@ -127,6 +230,7 @@ if (want('a-d3')) res.d3 = d3();
 if (want('a-d4')) res.d4 = d4();
 if (want('a-d5')) res.d5 = d5();
 if (want('a-d6')) res.d6 = d6();
+if (want('b')) res.b = darkB();
 if (argv.includes('--json')) { console.log(JSON.stringify(res)); process.exit(0); }
 if (res.d3) { console.log('== D-3 流向帳對匪勢（' + SEEDS + ' 種子 × ' + DAYS + ' 日，第 31 日起）OFF_CAP.B =', JSON.stringify(res.d3.cap)); console.log(' 不介入 ', JSON.stringify(res.d3.none)); console.log(' 每天 2 兵 5 藥', JSON.stringify(res.d3.feed)); }
 if (res.d4) console.log('== D-4 落款追查（每週 2 件匠印刀）', JSON.stringify(res.d4));
@@ -137,4 +241,13 @@ if (res.d6) {
   console.log('  店貨被 take 擋下（ownArms／ownBrew／marked）次數：' + res.d6.blocked);
   console.log('  店裡買、黑買主賣有正利潤的組合：' + res.d6.loops.length + (res.d6.loops.length ? '' : '（沒有）'));
   res.d6.loops.slice(0, 12).forEach((l) => console.log('   議價 ' + l.bargain.toFixed(2) + ' ' + l.shop + ' ' + l.item + ' 買 ' + l.buy + ' → ' + l.black + ' 賣 ' + l.sell + '（每件 +' + l.gain + '，每日上限 +' + l.perDay + '）'));
+}
+if (res.b) {
+  const b = res.b;
+  console.log('== DEV-DARK-b D-1 扒錢袋（渡陰關）'); b.pick.forEach((r) => console.log('  ', JSON.stringify(r)));
+  console.log('== D-1 店鋪偷（灰窯天星分號，架上 ≤ 40 兩，貨照鬼市 0.6375）'); b.shop.forEach((r) => console.log('  ', JSON.stringify(r)));
+  console.log('== D-1 埋伏（行人喝令、行商動手、巡邏放走；貨照鬼市 0.6375）'); b.ambush.forEach((r) => console.log('  ', JSON.stringify(r)));
+  console.log('== D-1 暗藥（照配方煉一份）'); b.drugs.forEach((r) => console.log('  ', JSON.stringify(r))); console.log('  ', JSON.stringify(b.heal));
+  console.log('== D-2 連做幾次轉負（扣繳清罰金 0.5×W²÷10）'); b.d2.forEach((r) => console.log('  ', JSON.stringify(r)));
+  console.log('== D-8 假藥隔天被認出'); b.d8.forEach((r) => console.log('  ', JSON.stringify(r)));
 }

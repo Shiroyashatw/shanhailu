@@ -330,17 +330,26 @@ window.SHL_NPC = (function () {
     }
     return null;
   }
-  function fill(s, d) {
-    if (s.kid && api.kidFill && api.kidFill(s, d)) return; // SPEC-CHILD Q3：乞兒位由該鎮孩童補（js/child.js）
+  // DEV-NPC-B2（SPEC-NPC-B 4.5）：外派位補位時，該鎮被舉薦的居民 50%（每花上級 1 份人情 +15%）改用他；沒人被舉薦時不擲（世界自己跑不變）
+  function recPick(s, d) {
+    const RC = D.LEAD && D.LEAD.REC; if (!RC || s.hidden) return null;
+    const P = PPL(); let q = null;
+    for (const id in P) { const x = P[id]; if (x.rec && x.status === 'res' && x.town === s.town && !isKid(x) && (!q || x.rec > q.rec)) q = x; }
+    return q && K.wrnd('npc:rec:' + s.id, d, 0) < RC.p + RC.per * (q.rec - 1) ? q : null;
+  }
+  // next：換人事件指定的接任者（DEV-NPC-B2）；沒給就照 5.3
+  function fill(s, d, next) {
+    if (!next && s.kid && api.kidFill && api.kidFill(s, d)) return; // SPEC-CHILD Q3：乞兒位由該鎮孩童補（js/child.js）
     const st = NP().seats[s.id], prev = st.pv || null;
     const dep = s.deputy ? NP().seats[s.deputy] : null, depP = dep ? PPL()[dep.p] : null;
     const depOk = depP && (depP.status === 'on' || depP.status === 'acting');
     let p = null, fromDep = false;
-    if (s.succession === 'hereditary') {
+    if (next) { p = next; fromDep = p === depP; }
+    else if (s.succession === 'hereditary') {
       // 4.7：同姓（找不到 kin 視為遠親，姓照沿用），名 100% 職位味；名不得與前任及前任的 kin 相同
       p = prev ? newSeatPerson(s, d, { sur: prev.sur, smell: s.smell, kin: prev.pid, notGiven: [prev.given, prev.kinGiven] }) : newSeatPerson(s, d);
     } else if ((s.succession === 'internal' || s.succession === 'master') && depOk) { p = depP; fromDep = true; }
-    else if (s.succession === 'appoint') p = newSeatPerson(s, d); // 上級外派：外來的新人
+    else if (s.succession === 'appoint') p = recPick(s, d) || newSeatPerson(s, d); // 上級外派：外來的新人（被舉薦的居民有機會頂掉，DEV-NPC-B2）
     if (!p) p = poolPick(s, d) || newSeatPerson(s, d); // internal／master 沒有副手、pool、或居民池空 → 外派
     if (s.succession === 'master' && prev) p.kin = p.kin || prev.pid;
     if (depP && depP.status === 'acting' && !fromDep) depP.status = 'on'; // 代理的副手回原位
@@ -350,6 +359,7 @@ window.SHL_NPC = (function () {
     p.status = 'on'; p.seat = s.id; p.town = s.town; p.faction = s.faction || p.faction || null;
     NP().used[full(p)] = d;
     bio(p, d, 'appoint'); chron(p, 'appoint', d);
+    if (p.rec) { p.rec = 0; TM.emit('npc.recWin', { pid: p.pid, seat: s.id }); } // DEV-NPC-B2：你舉薦的人當上了
     touch();
     if (fromDep) fill(SEATS[s.deputy], d); // 升遷鏈式：副手位即時補
   }
@@ -360,11 +370,14 @@ window.SHL_NPC = (function () {
     st.pv = { pid: p.pid, sur: p.sur, given: p.given, kinGiven: kinP ? kinP.given : null }; // 世襲要前任的姓名（前任可能已搬出活人表）
     if (why === 'death') { die(p, o.cause || 'old', o.by || null, d); }
     else if (why === 'migrate' || why === 'promote') { p.status = 'gone'; bio(p, d, why); chron(p, why, d); archive(p); }
-    else if (why === 'replace') { p.status = o.to || 'wanted'; bio(p, d, p.status === 'merged' ? 'merge' : 'replace'); chron(p, p.status === 'merged' ? 'merge' : 'replace', d, { cause: p.status }); }
+    else if (why === 'replace') {
+      p.status = o.to || 'wanted'; bio(p, d, p.status === 'merged' ? 'merge' : 'replace'); chron(p, p.status === 'merged' ? 'merge' : 'replace', d, { cause: o.cause || p.status, by: o.by });
+      if (p.status === 'res') { p.seat = null; p.faction = null; } else if (p.status === 'gone') archive(p); // DEV-NPC-B2：換人事件落選的留下當居民或遷走
+    }
     // 代理人走了：主位重新起算空缺（第 11 節）
     SEAT_IDS.forEach((id) => { const x = NP().seats[id]; if (x.act === p.pid) { x.act = null; x.until = vacUntil(why, SEATS[id], d, K.wrnd('npc:vac2:' + id, d, 0)); } });
     st.p = null; NP().stat.turnover[s.id] = (NP().stat.turnover[s.id] || 0) + 1;
-    if (why === 'replace' || why === 'promote') fill(s, d); else vacate(s, why, d);
+    if (why === 'replace' || why === 'promote') fill(s, d, o.next); else vacate(s, why, d);
     touch();
   }
   function emult(tier) {
@@ -572,9 +585,10 @@ window.SHL_NPC = (function () {
     else die(p, o.cause || 'player', o.by || 'player', d);
     return true;
   }
-  function expose(x, to) { if (!ensure()) return false; const p = findP(x); if (!alive(p) || !p.seat || !canTarget('expose', p).ok) return false; p.tie = true; leave(SEATS[p.seat], p, 'replace', today(), { to: to || 'wanted' }); return true; }
+  function expose(x, to, by) { if (!ensure()) return false; const p = findP(x); if (!alive(p) || !p.seat || !canTarget('expose', p).ok) return false; p.tie = true; leave(SEATS[p.seat], p, 'replace', today(), { to: to || 'wanted', by: by || null }); return true; }
   function bribe(x) { const p = ensure() && findP(x); if (!p || !canTarget('bribe', p).ok) return false; p.tie = true; touch(); return true; }
-  function recommend(x) { const p = ensure() && findP(x); if (!p || p.met < 3 || !canTarget('recommend', p).ok) return false; p.rec = true; p.tie = true; touch(); return true; }
+  // n：為這次舉薦在上級那裡花了幾份人情（DEV-NPC-B2 4.5；花人情由呼叫端做）
+  function recommend(x, n) { const p = ensure() && findP(x); if (!p || p.met < 3 || !canTarget('recommend', p).ok) return false; p.rec = Math.max(p.rec || 0, 1 + (n | 0)); p.tie = true; touch(); return true; }
 
   // ================= 世間誌頁（記事） =================
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -605,7 +619,7 @@ window.SHL_NPC = (function () {
     const twn = p.town in TWI ? TWI[p.town] : 4;
     const o = { pid: p.pid, sd: p.k, sur: p.sur, gv: p.given, nk: p.nick ? [p.nick.word, FMI[p.nick.form], TRI[p.nick.tag]] : p.k !== undefined && p.k !== null ? 0 : null /* 有種子卻沒有綽號：寫 0，免得讀回時套上種子的綽號 */, rk: p.rank, sm: SMI[p.smell], pr: p.pres === 'f' ? 1 : 0,
       fc: p.face, tr: p.traits.map((t) => TRI[t]), bn: p.born, tw: twn, fa: p.faction, se: p.seat, st: STI[p.status], bio: p.bio.map((b) => [b[0], EVI[b[1]], b[2] in TWI ? TWI[b[2]] : 4]),
-      mt: p.met, tie: p.tie ? 1 : 0, kn: p.kin, gvz: p.grave, ls: p.seen, rf: p.ref ? 1 : 0, og: p.og ? 1 : 0, rc: p.rec ? 1 : 0, rl: p.rl }; // rl：個人關係（DEV-NPC-B1）
+      mt: p.met, tie: p.tie ? 1 : 0, kn: p.kin, gvz: p.grave, ls: p.seen, rf: p.ref ? 1 : 0, og: p.og ? 1 : 0, rc: p.rec ? +p.rec : 0, rl: p.rl }; // rl：個人關係（DEV-NPC-B1）
     // 輕記錄：有種子、沒深入互動的，只寫跟種子重算不同的欄位（3.1）；綽號與排行一起比
     if (p.k !== undefined && p.k !== null && p.met < 3 && !p.tie) {
       const r = encP(Object.assign(genRaw(C.TOWNS[twn], p.k), { pid: 0, bio: [], met: 0, born: 0, status: 'res' }));
@@ -626,7 +640,7 @@ window.SHL_NPC = (function () {
       smell: o.sm !== undefined ? C.SMELLS[o.sm] : b.smell, pres: o.pr !== undefined ? (o.pr ? 'f' : 'm') : o.sd !== undefined ? b.pres : 'm',
       face: o.fc !== undefined ? o.fc : b.face, traits: o.tr ? o.tr.map((i) => TRAITS[i]) : b.traits || [], born: o.bn || 0, town: tw, faction: o.fa || null, seat: o.se || null,
       status: C.STATUS[o.st || 0], bio: (o.bio || []).map((x) => [x[0], C.EVS[x[1]], C.TOWNS[x[2]]]), met: o.mt || 0, tie: !!o.tie, kin: o.kn || null, grave: o.gvz || null,
-      seen: o.ls || 0, ref: !!o.rf, og: o.og ? 1 : 0, rec: !!o.rc, rl: o.rl,
+      seen: o.ls || 0, ref: !!o.rf, og: o.og ? 1 : 0, rec: o.rc || 0, rl: o.rl,
     };
   }
   const encC = (r) => [r.day, r.pid, r.name, r.seat, EVI[r.ev], r.cause, r.by];
@@ -673,7 +687,7 @@ window.SHL_NPC = (function () {
     kill, expose, bribe, recommend, plagueDeath, journalHtml, tabName: () => STR.tab,
     canTarget, pickable, ageTier, actCls, isKid, checkActs, // SPEC-CHILD（孩童本身在 js/child.js）
     // 測試與模擬用
-    _t: { genRaw, genPerson, materialize, encP, decP, encodeAll, popCount, latCount, stream, nameOk, fill, vacate, poolPick, people: () => PPL(), np: () => NP(), touch, emult, meetP,
+    _t: { genRaw, genPerson, materialize, encP, decP, encodeAll, popCount, latCount, stream, nameOk, fill, vacate, poolPick, people: () => PPL(), np: () => NP(), touch, emult, meetP, leave,
       addPerson, bio, chron, archive, resolveNick, ensureStrict, townTaken, rename, seatHolder, makeRoom, pickW, poisson, yearP },
   };
   G._attachNpc(api);

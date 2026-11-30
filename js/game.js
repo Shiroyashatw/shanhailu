@@ -22,6 +22,7 @@ window.SHL = (function () {
   let SICK = null;
   // DEV-MAGIC-a（SPEC-MAGIC）：氣與術在 js/magic.js（在本檔之後載入）；沒學過術時那邊一律不動
   const MG = () => window.SHL_MAGIC || null;
+  const MM0 = { attr: {}, maxhp: 0, pace: 1 }, MM = () => (MG() && S ? MG().mods() : MM0); // DEV-MAGIC-d：年齡門檻、霧蝕、手廢的查表（SPEC-MAGIC 13.2，各處只呼叫這一個）
   // DEV-MIL：外掛玩法的事件、戰鬥結束與每次 commit 前的掛點（ev.ext／ctx.ext 指名處理器；沒登記時一切照舊）
   const EXT = {};
   // DEV-MIL：制式裝備、軍需這類綁定物品不能丟、不能賣（eq.bound 或物品表 bound）
@@ -132,7 +133,7 @@ window.SHL = (function () {
   }
   // 曆法：一季 30 天、一年 120 天；開局元年春第 1 日、20 歲
   const seasonOf = TM.seasonOf, yearOf = TM.yearOf;
-  function ageOf(t) { return START_AGE + yearOf(t); }
+  function ageOf(t) { return START_AGE + yearOf(t) + ((S && S.ageAdd) || 0); } // DEV-MAGIC-d：禁術加上去的歲數
   function fmtDate(t) { return (D.YEAR_NAMES[yearOf(t)] || (yearOf(t) + 1)) + '年' + D.SEASONS[seasonOf(t)]; }
 
   // ================= 物品工具 =================
@@ -208,7 +209,7 @@ window.SHL = (function () {
   function hasUnique(u) { return allEquipped().some((eq) => eq.unique === u); }
 
   // ---------- 素質與熟練度 ----------
-  function attrVal(id) { return S.attr[id] + affixSum('a_' + id); }
+  function attrVal(id) { return S.attr[id] + affixSum('a_' + id) + (MM().attr[id] || 0); } // DEV-MAGIC-d：年齡門檻
   function attrNeed(id) { return Math.max(20, 50 + (S.attr[id] - 10) * 12); }
   function attrProgress(id) { return clamp(S.attrXp[id] / attrNeed(id), 0, 1); }
   const PROF = {}; D.PROFS.forEach((p) => (PROF[p.id] = p));
@@ -241,7 +242,7 @@ window.SHL = (function () {
   function attrName(id) { return D.ATTRS.find((a) => a.id === id).name; }
 
   function maxHp() {
-    const v = Math.max(10, 50 + attrVal('ti') * 3 + affixSum('hp') - (S.corrupt || 0) + medBuffSum('maxhp') + (MG() ? MG().hpAdd() : 0)); // DEV-CRAFT：補藥的暫時生命上限；DEV-MAGIC-b：借命咒
+    const v = Math.max(10, 50 + attrVal('ti') * 3 + affixSum('hp') - (S.corrupt || 0) + medBuffSum('maxhp') + (MG() ? MG().hpAdd() : 0) + MM().maxhp); // DEV-MAGIC-d：年齡門檻、霧蝕 // DEV-CRAFT：補藥的暫時生命上限；DEV-MAGIC-b：借命咒
     const m = (SICK && S ? SICK.hpMult() : 1) * (MG() && S ? MG().hpMult() : 1); // DEV-SICK：重症的生命上限下降（沒病時不動原值）；DEV-MAGIC-b：咒噬・重
     return m === 1 ? v : Math.max(10, Math.round(v * m));
   }
@@ -313,6 +314,7 @@ window.SHL = (function () {
     const cf = coldFx(); if (cf.speed) m *= cf.speed; // 寒顫 ×0.9、凍僵 ×0.8（6.1）
     const gr = fAt('f_greasy', S.t); if (gr) m *= 1 - gr / 100; // DEV-CRAFT2 膩：一段時間內腳程略降
     if (SICK) m *= SICK.speedMult(); // DEV-SICK：風寒重症腳程降一檔
+    m *= MM().pace || 1; // DEV-MAGIC-d：60 歲起腳程 ×0.9
     return m;
   }
   // SPEC-TIME 7.2 腳程：M 以整數百分點 half-up 取兩位，判檔與算時間都用這個值（倍率公式本身不變）
@@ -347,8 +349,8 @@ window.SHL = (function () {
   // 目前武器對應的熟練度：無主手＝拳腳
   function weaponType() { return S.equip.main ? eqBase(S.equip.main).wtype || 'dao' : 'quan'; }
   function weaponDmg() {
-    const wt = weaponType(); const lv = profLv(wt);
-    const m = S.equip.main ? eqBase(S.equip.main).dmg : [1 + Math.floor(lv / 8), 3 + Math.floor(lv / 6)];
+    const wt = weaponType(), kick = MM().noHands, lv = kick ? 0 : profLv(wt); // DEV-MAGIC-d：兩手都廢＝踢，不吃拳腳熟練
+    const m = S.equip.main ? eqBase(S.equip.main).dmg : kick ? D.MAGIC.FORBID.kick : [1 + Math.floor(lv / 8), 3 + Math.floor(lv / 6)];
     const o = S.equip.off && eqBase(S.equip.off).dmg ? eqBase(S.equip.off).dmg : [0, 0];
     const src = wt === 'gong' ? 'shen' : 'li';
     const flat = affixSum('dmg') + Math.floor((attrVal(src) - 10) / 2) + Math.floor(lv / 12);
@@ -953,6 +955,7 @@ window.SHL = (function () {
       kills: S.stats.kills, gathers: S.stats.gathers, crafts: S.stats.crafts, maxSilver: S.stats.maxSilver,
       bounties: S.stats.bounties, skills: S.skills.map((k) => D.SKILLS[k].name),
       fame: window.SHL_FAME ? window.SHL_FAME.epitaph() : null, // DEV-FAME-a 9.3
+      wu: MG() ? MG().epitaph() : null, // DEV-MAGIC-d：用過禁術
       ident: ROUTE ? ROUTE.epitaph() : null, // DEV-ROUTE：最後的正式身分與階名、最高階的行會（SPEC-ROUTE 第 4 節）
     };
     S.combat = null; S.event = null; S.loot = null; S.overlay = null;
@@ -1093,6 +1096,7 @@ window.SHL = (function () {
     if (!slotFits(eq, slot)) { log(eq.name + '不能放在' + D.SLOT_NAMES[slot] + '。', 'bad'); emit(); return false; }
     const miss = reqUnmet(eq);
     if (miss) { log('穿不上' + eq.name + '：需要' + miss + '。', 'bad'); emit(); return false; }
+    const hb = MG() ? MG().handBlock(slot, B) : ''; if (hb) { log(hb, 'bad'); emit(); return false; } // DEV-MAGIC-d：廢掉的手拿不了東西
     S.pack[i] = null;
     const back = [];
     if (S.equip[slot]) back.push(S.equip[slot]);
@@ -1369,12 +1373,13 @@ window.SHL = (function () {
     // SPEC-02 5.5／4.3：重犯以上先判賞金獵人、黑夜出城判黑水殺手（沒案時不擲骰、不動 S.rng）
     if (LAW && LAW.travelHook(from, to, p)) return commit();
     if (NPC && NPC.relTravel && NPC.relTravel(from, to, p)) return commit(); // DEV-NPC-B1：血仇找人攔路（沒有血仇時不擲骰）
+    if (window.SHL_CASINO && window.SHL_CASINO.travelHook(from, to, p)) return commit(); // DEV-CASINO 7.1：大贏之後 3 日離開渡陰關被盯梢（世界擲骰）
     if (rnd() < p.risk) { startEvent(to, p.edges); return commit(); }
     arrive(to);
     commit();
   }
   // 抵達一個地點：城鎮先過城門（SPEC-02 第 7 節）；城門接手時回 true
-  function arrive(id) { if (BLACK && BLACK.arrive(id)) return; if (LAW && LAW.gate(id)) return; enterNode(id); if (DYN) DYN.arrived(id); }
+  function arrive(id) { if (BLACK && BLACK.arrive(id)) return; if (LAW && LAW.gate(id)) return; enterNode(id); if (SITES && SITES.arrived(id)) return; if (DYN) DYN.arrived(id); } // DEV-REGION2-B：夜閉城門
   function enterNode(id) {
     S.loc = id;
     const N = D.NODES[id];
@@ -1382,12 +1387,13 @@ window.SHL = (function () {
     if (!S.visited[id]) { S.visited[id] = true; const v = LORE().VISIT[id]; if (v) log(v); }
     if (N.kind === 'town') { S.scene = 'town'; S.townTab = null; S.trade = null; S.ward = null; if (NPC) NPC.enter(id); checkpointSnapshot(); } // DEV-NPC：進鎮補算人事、放路人
     else if (N.kind === 'wild' || N.kind === 'site') { S.scene = 'wild'; nodeState(id); const zl = SITES && SITES.zhangLv(id); if (zl && D.REGION_STR) log(D.REGION_STR.zhangIn[zl], 'bad'); } // DEV-NODE：新地點照野外畫面；DEV-REGION2：有瘴氣的地點記一行
-    if (S.destBld) { const b = S.destBld; S.destBld = null; if (N.kind === 'town' && D.BUILDINGS[b] && D.BUILDINGS[b].place === id) setTab(b); }
+    if (S.destBld) { const b = S.destBld, B = D.BUILDINGS[b]; S.destBld = null; if (N.kind === 'town' && B && B.place === id) setTab(b); else if (N.kind === 'town' && B && B.via === id) { enterNode(B.place); setTab(b); } } // DEV-CASINO：via＝從這個鎮的街上進（GD-39 渡陰關→後巷→骰坊）
     else if (N.kind === 'dungeon') {
       S.scene = 'dungeon';
       if (window.SHL_DUN && window.SHL_DUN.on(id)) window.SHL_DUN.enter(id); // DEV-DUN：地城一律新制（網格，js/dun.js）
     }
     if (N.kind === 'town' && FAVOR()) FAVOR().entered(id); // DEV-FAVOR 4.4：冷淡、仇視的地方有人告發（只在有通緝時擲）
+    if (N.kind === 'town' && window.SHL_EVIL) window.SHL_EVIL.entered(id); // DEV-EVIL-a：記號進城、目擊者告發（SPEC-EVIL 4.7.2）
   }
   function toMap() { if (S.combat || S.dead) return; if (BLACK) BLACK.toMap(); if (window.SHL_GRAVE) window.SHL_GRAVE.toMap(); // DEV-GRAVE：墳場、渡口回母節點
     S.scene = 'map'; S.mapView = 'region'; S.event = null; S.loot = null; S.townTab = null; S.say = null; S.street = null; emit(); }
@@ -1461,7 +1467,7 @@ window.SHL = (function () {
   // DEV-NPC-B1（SPEC-NPC-B 第 8 節）：{np:np_*}＝該職位現任的稱呼（NPC.callName）；空缺或沒有 NPC 系統時換成職位名
   function npName(id) { const p = NPC && NPC.holderOf(id), s = D.SEAT_OF && D.SEATS[D.SEAT_OF[id]]; return p ? NPC.callName(p) : s ? s.title : (D.NPCS[id] || {}).name || ''; }
   function fillLine(t) { return t ? String(t).replace(/\{sur\}/g, (S && S.name && S.name.sur) || '').replace(/\{np:(\w+)\}/g, (m, id) => npName(id)) : t; }
-  function npcLine(npc, kind) { const L = LORE().NPC[npc]; if (!L) return ''; const a = L[kind]; const t = fillLine(Array.isArray(a) ? (a.length ? pick(a) : '') : a || ''); return kind === 'greet' && window.SHL_FAME ? window.SHL_FAME.greet(npc, t) : t; } // DEV-FAME-a：有名時招呼前面加稱呼
+  function npcLine(npc, kind) { const L = LORE().NPC[npc]; if (!L) return ''; const a = L[kind]; const t0 = Array.isArray(a) ? (a.length ? pick(a) : '') : a || ''; const t = fillLine((kind === 'greet' && L.greetFav && FAVOR() && FAVOR().greet(L.greetFav)) || t0); return kind === 'greet' && window.SHL_FAME ? window.SHL_FAME.greet(npc, t) : t; } // DEV-FAME-a：有名時招呼前面加稱呼；DEV-FAVOR-b 2.4：招呼語依地方好感換一句（greetFav；原句照抽，不動 S.rng 的序列）
   // 進建築（null＝回到街上）
   function setTab(t) {
     // DEV-NODE：新地點的建築從野外畫面進出（借用城鎮的建築面板；離開回到野外畫面）
@@ -1500,10 +1506,12 @@ window.SHL = (function () {
     if (rowLocked(row)) { log('這件貨不賣生客：' + Object.keys(row.rep).map((f) => D.FACTIONS[f].name + '聲望 ' + row.rep[f]).join('、') + '。', 'bad'); return emit(); }
     const qty = row.it.k === 'eq' ? 1 : Math.min(tr.qty, row.stock);
     const cost = buyPrice(row) * qty;
-    if (S.silver < cost && !(NPC && NPC.relCredit && NPC.relCredit(bld(), cost - S.silver))) { log('銀兩不足。', 'bad'); return emit(); } // DEV-NPC-B1：老交情的店可以賒帳
+    // 銀兩不夠時賒帳：DEV-NPC-B1 老交情（他的店）、DEV-FAVOR-b 地方好感（自己人以上，地方的店）。確定買得成才記帳（舊版先給錢，行囊放不下時帳仍記著）
+    const broke = () => { const B = bld(), short = cost - S.silver; if (short <= 0 || (NPC && NPC.relCredit && NPC.relCredit(B, short)) || (FAVOR() && FAVOR().credit(B, short))) return false; log('銀兩不足。', 'bad'); emit(); return true; };
     if (row.it.k === 'eq') {
       const eq = row.it.eq;
       if (eqBase(eq).slot === 'bag') {
+        if (broke()) return;
         // 背包商品化：買下即換上，舊包落入行囊／地面
         const old = S.equip.bag;
         S.equip.bag = eq; padPack();
@@ -1511,6 +1519,7 @@ window.SHL = (function () {
         log('買下並換上' + eq.name + '（' + eqBase(eq).bag + ' 格），舊包收進行囊。', 'good');
       } else {
         if (!canAdd(row.it)) { log('行囊已滿。', 'bad'); return emit(); }
+        if (broke()) return;
         addItem(row.it); log('買下' + itemName(row.it));
       }
       if (window.SHL_FAME) window.SHL_FAME.sign(eq, { bid: S.townTab }); // DEV-FAME-b：店貨的作者＝成交那一刻的現任匠人
@@ -1521,6 +1530,7 @@ window.SHL = (function () {
       const it = { k: row.it.k, n: qty };
       if (D.ITEMS[it.k].grade) it.q = D.ITEMS[it.k].grade; // DEV-CRAFT：基本品級不是凡品的材料（骨粉）買來就是那個品級
       if (!canAdd(it)) { log('行囊放不下。', 'bad'); return emit(); }
+      if (broke()) return;
       addItem(it); S.silver -= cost; row.stock -= qty;
       log('買下' + D.ITEMS[it.k].name + ' ×' + qty + '，' + cost + ' 兩');
       if (row.stock <= 0) { rows.splice(tr.idx, 1); S.trade = null; } else tr.qty = 1;
@@ -1585,7 +1595,7 @@ window.SHL = (function () {
     const mi = LAW ? LAW.priceMult({ type: 'inn' }) : 1, mt = LAW ? LAW.priceMult({ type: 'tea' }) : 1, mc = LAW ? LAW.crowMult() : { price: 1, report: 1 };
     const r = (x) => Math.round(x), B = bld(); // DEV-NODE：借宿價、茶價讀目前所在建築（聚落 5–6 兩、難民營一碗 1 兩）
     const FV = FAVOR(), lg = (n) => (FV ? FV.lodge(n) : n); // DEV-FAVOR 4.1：借宿依地方好感（仇視 ×1.5、熟面以上 −1 兩）
-    return { rest: lg(r((B && B.rest ? B.rest : 8) * m * mi)), soup: r(3 * m * mi), rumor: FV ? FV.rumor(perk('tan', 50) ? Math.ceil(D.RUMOR.cost / 2) : D.RUMOR.cost).cost : perk('tan', 50) ? Math.ceil(D.RUMOR.cost / 2) : D.RUMOR.cost, tea: r((B && B.tea !== undefined ? B.tea : 2) * mt), nap: r(2 * mt), heal: ROUTE ? Math.ceil(6 * ROUTE.svcMult('heal')) : 6, cleanse: 15, bunk: repOk('dawn', 5) ? 0 : 4, lodge: lg(B && B.lodge ? B.lodge : D.BUILDINGS.sg_tent.lodge), drill: 15, pozhen: 30, judge: r(8 * mc.price), yaying: r(40 * mc.price), report: 8 * mc.report };
+    return { rest: lg(r((B && B.rest ? B.rest : 8) * m * mi)), soup: r(3 * m * mi), rumor: FV ? FV.rumor(perk('tan', 50) ? Math.ceil(D.RUMOR.cost / 2) : D.RUMOR.cost).cost : perk('tan', 50) ? Math.ceil(D.RUMOR.cost / 2) : D.RUMOR.cost, tea: r((B && B.tea !== undefined ? B.tea : 2) * mt), nap: r(2 * mt), heal: ROUTE ? Math.ceil(6 * ROUTE.svcMult('heal')) : 6, cleanse: 15, bunk: repOk('dawn', 5) ? 0 : 4, lodge: FV && FV.freeLodge(B) ? 0 : lg(B && B.lodge ? B.lodge : D.BUILDINGS.sg_tent.lodge), drill: 15, pozhen: 30, judge: r(8 * mc.price), yaying: r(40 * mc.price), report: 8 * mc.report };
   }
   // 建築服務：一律先檢查人在不在那種建築裡
   function service(k, arg) {
@@ -1620,6 +1630,7 @@ window.SHL = (function () {
       // DEV-BAL2（數值抽查 1129 問題 4）：撿骨師營地借宿，6 兩一夜，睡法照通鋪（疲累清零、寒意歸 0、生命 +30）。
       // 撿骨師不屬於任何勢力，不看善惡段、不看通緝；LAW.refuse 本來就不擋 bone 型的店，這裡也不另加門檻
       case 'lodge': { const B = bld(); if (!inBld('bone') || !B.lodge || !pay(c.lodge)) return;
+        if (FAVOR()) FAVOR().lodged(); // DEV-FAVOR-b：恩人的聚落每 3 日免費一晚，睡下前記日
         if (SICK) SICK.beginSleep('bed');
         sleepToMorning({ hpFloor: 1 }); S.fat = 0; S.cold = 0; S.hp = Math.min(maxHp(), S.hp + 30);
         log('撿骨師朝帳子角落的草蓆抬了抬下巴，沒問你是誰。睡了一夜，疲累清零、寒意退盡、生命 +30。', 'good');
@@ -2461,7 +2472,7 @@ window.SHL = (function () {
   // 目前身上的食物增益（右欄、測試用）
   function foodBuffs() { return (S.medfx || []).filter((x) => /^f_/.test(x.k) && x.until > S.t).map((x) => ({ k: x.k, v: x.v, left: x.until - S.t })); }
   function foodUse(u, U, nm) {
-    if (!U.sk || !CR.K(U.sk).buffKeys) return;
+    if (!U.sk || !CR.K(U.sk).buffKeys || (MG() && MG().tasteless())) return; // DEV-MAGIC-d：失味，食物的增益不發作
     const T = CR.K(U.sk), AN = T.affixN, A = (id) => U.aff.includes(id), mins = u.mins || 120, got = [];
     if (u.bw && fBuff('f_warm', u.bw, mins)) got.push('身子暖起來了');
     if (u.bc && fBuff('f_cool', u.bc, mins)) got.push('一陣清涼');
@@ -2626,8 +2637,9 @@ window.SHL = (function () {
     if (ns.pts[p.id] <= 0) { log(p.label + '已採盡。', 'bad'); return emit(); }
     kind = p.kind;
     if (kind === 'track') return track(p);
-    const herb = kind === 'herb';
-    const hours = herb ? 1 : 2;
+    const herb = kind === 'herb', hm = herb || !MG() ? 1 : MG().handMul('kuang'); // DEV-MAGIC-d：手廢了挖礦變慢或做不了
+    if (!hm) { MG().handNo('kuang'); return emit(); }
+    const hours = herb ? 1 : 2 * hm;
     const fat = gatherFat(kind);
     passTime(hours, { fat });
     if (S.dead) return commit();
@@ -2824,7 +2836,7 @@ window.SHL = (function () {
   function windName(w) { w = w || windAt(); return D.WX.WIND.NAMES[w.level] + (w.level ? '・' + wxTx(D.WX_STR.windDir, { dir: D.WX.WIND.DIR_NAMES[w.dir] }) : ''); }
   function wxDayName(f) { return D.TIME_STR.weather[f.weather] + (f.storm ? '・午後' + D.WX_STR.storm : ''); }
   function evStrike(kind, t) { const e = wxEvent(t); return !!(e && e.phase === 'strike' && (!kind || e.kind === kind)); }
-  function outdoorWx() { const N = D.NODES[S.loc]; return !(N && N.kind === 'dungeon'); } // 地城不看天候（SPEC-TIME B14）
+  function outdoorWx() { const N = D.NODES[S.loc]; return !(N && (N.kind === 'dungeon' || N.indoor)); } // 地城不看天候（SPEC-TIME B14）；indoor：DEV-ARENA-b 後巷（鬥坑在屋裡）
   function sheltered() { return TM.sheltered(S); }
   // DEV-BAL1（數值抽查 1129 問題 5）：擋風處——風對「每根柴燒多久」的倍率與風的寒意加成都不算。
   // 天然遮蔽處，或此地已搭好的油布棚；颶風來襲時油布棚撐不住（不算）；趕路途中不算（人不在棚裡）
@@ -3162,12 +3174,13 @@ window.SHL = (function () {
   function rollIntent(e) {
     const E = D.ENEMIES[e.id];
     let k; const ch = e.charged;
-    if (e.charged) { k = 'heavy'; e.charged = false; }
+    if (e.charged) { k = e.charged === 'spell' ? 'spell' : 'heavy'; e.charged = false; } // DEV-MAGIC-e：吟唱之後必為施術
     else { k = E.pat[e.pi % E.pat.length]; e.pi++; if (k === 'heavy' && !E.heavy) k = 'atk'; }
     const m = (e.raged ? 1.3 : 1) * (e.dmgMul || 1); let range = null; // DEV-GRAVE：墓主不安的傷害倍率
     if (k === 'heavy') { const h = E.heavy || [E.dmg[0] * 2, E.dmg[1] * 2]; range = [Math.round(h[0] * m), Math.round(h[1] * m)]; }
-    else if (k !== 'guard' && k !== 'charge') range = [Math.round(E.dmg[0] * m), Math.round(E.dmg[1] * m)];
-    e.intent = ch ? { k, range, ch: true } : { k, range }; // ch：蓄力換來的重擊（打斷時要重抽）
+    else if (k === 'spell') range = [Math.round(E.spell.dmg[0] * m), Math.round(E.spell.dmg[1] * m)];
+    else if (k !== 'guard' && k !== 'charge' && k !== 'chant') range = [Math.round(E.dmg[0] * m), Math.round(E.dmg[1] * m)];
+    e.intent = ch ? { k, range, ch: true } : { k, range }; // ch：蓄力換來的重擊、吟唱換來的施術（打斷時要重抽）
   }
   function startCombat(ids, ctx, opts) {
     opts = opts || {};
@@ -3205,7 +3218,7 @@ window.SHL = (function () {
     return us;
   }
   // 失衡換成條；打斷（目標正在蓄力，或手上是蓄力換來的重擊）要重抽意圖（§5.3 第 10 列）
-  function stagNow(e, open) { const it = e.intent; if (AT.stagger(e, open) && it && (it.k === 'charge' || it.ch)) rollIntent(e); }
+  function stagNow(e, open) { const it = e.intent; if (AT.stagger(e, open) && it && (it.k === 'charge' || it.k === 'chant' || it.ch)) rollIntent(e); }
   // 每件事之後：失衡換成條、首領狂怒（目前意圖立刻 ×1.3）、生死。回傳 true＝戰鬥結束
   function atbSettle() {
     const c = S.combat; if (!c) return true;
@@ -3322,12 +3335,13 @@ window.SHL = (function () {
   // ---------- 行動列：武器、招式、技能、防禦、道具放在一起 ----------
   function techList() {
     const wt = weaponType();
-    return D.TECHS.filter((T) => T.prof === wt || (T.prof === 'dun' && hasShield()) || T.prof === 'shan');
+    return D.TECHS.filter((T) => (T.prof === wt && !MM().noHands) || (T.prof === 'dun' && hasShield()) || T.prof === 'shan'); // DEV-MAGIC-d：兩手都廢，擒拿與武器招式都不能用
   }
   function combatActions() {
     const c = S.combat; if (!c) return [];
     const wt = weaponType(); const A = [];
-    A.push({ id: 'attack', kind: 'attack', name: wt === 'quan' ? '拳腳' : D.WTYPE_NAMES[wt], ic: S.equip.main ? eqBase(S.equip.main).ic : 'a_attack', g: '攻', desc: '普通攻擊。傷害 ' + weaponDmg().join('–') + '，命中 ' + Math.round(hitChance() * 100) + '%。' });
+    A.push({ id: 'attack', kind: 'attack', name: MM().noHands ? D.MAGIC_STR.wuKick : wt === 'quan' ? '拳腳' : D.WTYPE_NAMES[wt], // DEV-MAGIC-d：兩手都廢＝踢
+      ic: S.equip.main ? eqBase(S.equip.main).ic : 'a_attack', g: '攻', desc: '普通攻擊。傷害 ' + weaponDmg().join('–') + '，命中 ' + Math.round(hitChance() * 100) + '%。' });
     techList().forEach((T) => {
       const ok = profLv(T.prof) >= T.lv; const cd = c.cds[T.id] || 0;
       A.push({ id: T.id, kind: 'tech', name: T.name, ic: T.id, g: T.g, cd, cost: T.cost, locked: !ok, lockText: PROF[T.prof].name + ' ' + T.lv, disabled: !ok || cd > 0, desc: T.desc + '（疲累 +' + T.cost + '、冷卻 ' + T.cd + '）' });
@@ -3399,7 +3413,7 @@ window.SHL = (function () {
       fx({ t: 'p_hit', i: tgt.idx, d, hp: Math.max(0, tgt.hp), kind: 'fu' });
       gainProf('dun', 5, D.ENEMIES[tgt.id].lv);
       if (tgt.hp <= 0) return killEnemy(tgt);
-      if (tgt.charged || (tgt.intent && tgt.intent.k === 'charge')) { tgt.charged = false; tgt.stag = 1; log(tgt.name + '的蓄力被打斷。', 'good'); fx({ t: 'e_text', i: tgt.idx, text: '打斷' }); }
+      if (tgt.charged || (tgt.intent && (tgt.intent.k === 'charge' || tgt.intent.k === 'chant'))) { tgt.charged = false; tgt.stag = 1; log(tgt.name + '的蓄力被打斷。', 'good'); fx({ t: 'e_text', i: tgt.idx, text: '打斷' }); }
       return;
     }
     const times = T.times || 1;
@@ -3424,7 +3438,7 @@ window.SHL = (function () {
     else if (k === 'pozhen') {
       c.enemies.filter((e) => e.hp > 0).forEach((e) => {
         strike(e, { mult: 0.9, label: '破陣' });
-        if (e.hp > 0 && (e.charged || (e.intent && e.intent.k === 'charge'))) { e.charged = false; e.stag = 1; fx({ t: 'e_text', i: e.idx, text: '打斷' }); }
+        if (e.hp > 0 && (e.charged || (e.intent && (e.intent.k === 'charge' || e.intent.k === 'chant')))) { e.charged = false; e.stag = 1; fx({ t: 'e_text', i: e.idx, text: '打斷' }); }
       });
       c.next = 1;
     } else if (k === 'yaying') { log('你退進影子裡。', 'good'); fx({ t: 'p_text', text: '鴉影' }); }
@@ -3435,6 +3449,8 @@ window.SHL = (function () {
     if (!it) return;
     if (it.k === 'guard') { e.guard = 6; log(e.name + '架起防禦 +6'); fx({ t: 'e_text', i: e.idx, text: '防禦' }); return; }
     if (it.k === 'charge') { e.charged = true; log(e.name + ' 蓄力：下一次出手必為重擊', 'bad'); fx({ t: 'e_text', i: e.idx, text: '蓄力', bad: true }); return; }
+    const SP = it.k === 'spell' ? D.ENEMIES[e.id].spell : null; // DEV-MAGIC-e：敵人吟唱（SPEC-MAGIC 10.1）
+    if (it.k === 'chant') { e.charged = 'spell'; log(e.name + '開始吟唱〈' + D.ENEMIES[e.id].spell.name + '〉：下一次出手必為施術', 'bad'); fx({ t: 'e_text', i: e.idx, text: '吟唱', bad: true }); return; }
     gainProf('shan', 2, lv);
     fx({ t: 'e_act', i: e.idx });
     if (c.shadow || rnd() < clamp(dodgeChance() + (c.evade || 0), 0, 0.95)) { log('你閃過了' + e.name + '的攻擊。'); fx({ t: 'e_miss', i: e.idx }); return; }
@@ -3452,10 +3468,10 @@ window.SHL = (function () {
     S.hp -= d;
     if (c.chant && MG()) MG().hurt(d, it.k === 'heavy'); // DEV-MAGIC-a：吟唱中真的被扣到生命，判打斷
     if (ac === 'light') gainProf('qing', 2, lv); else if (ac === 'heavy') gainProf('zhong', 2, lv);
-    const verb = { heavy: '重擊', bleed: '撕咬', poison: '毒咬', drain: '吸血', corrupt: '紅霧撲面' }[it.k] || '攻擊';
+    const verb = SP ? '施〈' + SP.name + '〉' : { heavy: '重擊', bleed: '撕咬', poison: '毒咬', drain: '吸血', corrupt: '紅霧撲面' }[it.k] || '攻擊';
     log(e.name + verb + '，你受到 ' + d + ' 傷害', it.k === 'heavy' ? 'bad' : '');
     fx({ t: 'e_hit', i: e.idx, d, heavy: it.k === 'heavy', php: Math.max(0, S.hp) });
-    if (S.hp <= 0) { S.stats.cause = e.name + (it.k === 'heavy' ? '的重擊' : '的攻擊'); return; }
+    if (S.hp <= 0) { S.stats.cause = e.name + (SP ? '的〈' + SP.name + '〉' : it.k === 'heavy' ? '的重擊' : '的攻擊'); return; }
     if (it.k === 'bleed' && !c.defend) {
       const res = affixSum('bleedres') + (attrVal('xin') - 10) * 3;
       if (rnd() * 100 >= res) { c.bleed = 3; log('你開始流血（3 息）', 'bad'); fx({ t: 'p_text', text: '流血', bad: true }); }
@@ -3465,6 +3481,7 @@ window.SHL = (function () {
     else if (it.k === 'poison' && !c.defend) { c.poison = 3; log('你中毒了（3 息）', 'bad'); fx({ t: 'p_text', text: '中毒', bad: true }); }
     if (it.k === 'drain') { const h = Math.ceil(d / 2); e.hp = Math.min(e.max, e.hp + h); log(e.name + '吸了你的血，回復 ' + h); fx({ t: 'e_heal', i: e.idx, d: h, hp: e.hp }); }
     if (it.k === 'corrupt') { addCorrupt(c.defend ? 1 : 3); fx({ t: 'p_text', text: '侵蝕', bad: true }); }
+    if (SP && SP.corrupt) { addCorrupt(c.defend ? SP.corrupt / 2 : SP.corrupt); fx({ t: 'p_text', text: '侵蝕', bad: true }); } // 防禦時減半
     if (c.defend && hasShield() && perk('dun', 25) && e.hp > 0) { const rf = ri(2, 4); e.hp -= rf; log('盾面反震，' + e.name + '受到 ' + rf + ' 傷害'); fx({ t: 'p_hit', i: e.idx, d: rf, hp: Math.max(0, e.hp), kind: 'fu' }); if (e.hp <= 0) killEnemy(e); }
   }
   // kind: attack／tech／skill／defend／item／wait／retreat／potion（舊鍵）／do（行動列 id）
@@ -3482,6 +3499,7 @@ window.SHL = (function () {
     if (kind === 'tech') { T = techList().find((x) => x.id === arg); if (!T || profLv(T.prof) < T.lv || (c.cds[T.id] || 0) > 0) return; }
     if (kind === 'skill') { arg = arg || 'beng'; const K = D.SKILLS[arg]; if (!K || !K.active || !S.skills.includes(arg) || (c.cds[arg] || 0) > 0) return; }
     if (kind === 'spell' && !(MG() && MG().ready(arg))) return; // DEV-MAGIC-a：熟練門檻、冷卻、氣
+    if (kind === 'spell' && MG().ask(arg)) return emit(); // DEV-MAGIC-d：禁術先開確認框
     if (kind === 'item') {
       const it = S.pack[arg]; if (!it || it.k === 'eq' || D.ITEMS[it.k].type !== 'use') return;
       if (combatDisabled(it)) { useItem(arg, true); return emit(); }
@@ -3530,7 +3548,7 @@ window.SHL = (function () {
     S.fat = clamp(S.fat + 3, 0, 100);
     c.enemies.forEach((e) => {
       const E = D.ENEMIES[e.id];
-      if (E.beast) {
+      if (E.beast && !(MG() && !MG().handMul('bo'))) { // DEV-MAGIC-d：兩手都廢，剝不了皮
         let sk = ri(E.skin[0], E.skin[1]); const mt = ri(E.meat[0], E.meat[1]);
         if (sk && perk('bo', 25) && rnd() < 0.5) sk += 1;
         if (sk && rnd() < affixSum('skin') / 100) sk += 1;
@@ -3732,7 +3750,7 @@ window.SHL = (function () {
       canAdd, nodeState, gatherFat, gatherYield, perk, stackOf, // DEV-ROUTE 用；stackOf：DEV-BLACK
       ext: (id, h) => { EXT[id] = h; }, boundIt, // DEV-MIL 用
       sleepToMorning, // DEV-NPC-B1：借宿
-      cb: { hand: atbHand, settle: atbSettle, advance: () => AT.advance(S.combat.atb, ATB_H), kill: killEnemy, fx, hitChance }, // DEV-MAGIC-a：術的戰鬥結算
+      cb: { hand: atbHand, settle: atbSettle, advance: () => AT.advance(S.combat.atb, ATB_H), kill: killEnemy, fx, hitChance, end: endCombat }, // DEV-MAGIC-a：術的戰鬥結算；end：DEV-MAGIC-e 比武用禁術判輸
       // DEV-DYN 用
       arrive, wri, pickW, gameEvent, itemName, lootEq, questProgress, riskR, walkMult, tideOn, inTide, townHurt, seasonOf, weatherAt, routeRisk, priceTable, avgPrice, localBeast, removeMat, newDay, worldTick, loadBand, buysHere, priceBonus, // priceBonus：DEV-SICK 流浪商人
       addRumor, newRumor, addCorrupt, fBuff }, // DEV-SEASON-2：節慶給的傳聞、侵蝕、暖身

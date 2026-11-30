@@ -65,7 +65,7 @@ function stealRun(n) {
     S.t = 3 * 1440 + 10 * 60; K.enterNode('huiyao'); const s0 = S.silver;
     const a = BK.steal('street', false); r.street.n++; if (a.ok) { r.street.ok++; r.street.silver += S.silver - s0; } if (a.det) r.street.det++;
     S.event = null; S.scene = 'town'; S.townTab = null; K.enterNode('huiyao'); G.setTab('hy_market');
-    const row = G.shopRows().findIndex((x) => G.buyPrice(x) <= 20 && x.stock > 0);
+    const row = G.shopRows().findIndex((x) => G.buyPrice(x) <= D.BLACK.STEAL.maxPrice && x.stock > 0);
     const b = BK.steal(row, false); r.shop.n++; if (b && b.ok) { r.shop.ok++; const it = S.pack.find((x) => x && BK.markOf(x)); if (it) r.shop.value += stallValue(G, BK, D, S, it); } if (b && b.det) r.shop.det++;
   }
   return r;

@@ -20,9 +20,9 @@
   const CD = window.SHL_CRAFT_DATA, YAO = CD && CD.SKILLS && CD.SKILLS.yao;
   if (YAO) Object.assign(YAO.mats, { zhang_ai: [['huadu', 3], ['liang', 1]], chan_su: [['du', 4], ['ma', 1]] });
   Object.assign(D.ENEMIES, {
-    zz_toad: { name: '瘴蟾', g: '蟾', ic: 'leech', lv: 25, hp: 28, dmg: [3, 6], spd: 8, armor: 1, beast: true, pat: ['poison', 'atk', 'guard'], skin: [0, 0], meat: [0, 0], extra: 'chan_su' },
-    zz_gu: { name: '蠱蟲群', g: '蠱', ic: 'bug', tl: '蠱跡', lv: 30, hp: 20, dmg: [3, 5], spd: 14, armor: 0, beast: true, pat: ['poison', 'bleed', 'atk'], skin: [0, 0], meat: [0, 0], extra: 'vine_du' },
-    zz_bandit: { name: '窮奇嘍囉', g: '囉', ic: 'bandit', lv: 30, hp: 34, dmg: [6, 9], heavy: [14, 18], spd: 10, armor: 4, pat: ['atk', 'charge', 'guard', 'atk'], silver: [5, 10] },
+    zz_toad: { name: '瘴蟾', g: '蟾', ic: 'leech', lv: 25, hp: 36, dmg: [4, 8], spd: 8, armor: 1, beast: true, pat: ['poison', 'atk', 'guard'], skin: [0, 0], meat: [0, 0], extra: 'chan_su' },
+    zz_gu: { name: '蠱蟲群', g: '蠱', ic: 'bug', tl: '蠱跡', lv: 30, hp: 26, dmg: [4, 7], spd: 14, armor: 0, beast: true, pat: ['poison', 'bleed', 'atk'], skin: [0, 0], meat: [0, 0], extra: 'vine_du' },
+    zz_bandit: { name: '窮奇嘍囉', g: '囉', ic: 'bandit', lv: 30, hp: 39, dmg: [7, 10], heavy: [16, 21], spd: 10, armor: 4, pat: ['atk', 'charge', 'guard', 'atk'], silver: [5, 10] },
   });
 
   // ================= 城內 10 棟建築（5.2） =================
@@ -93,7 +93,8 @@
     // 主幹邊：時數＝路長 ÷ 7.5 向上取半小時（3.3）。破曉營－鎮西城官道 20.5 → 3；鎮西城－瘴澤直線 20.6 → 3
     edges: [{ a: 'poxiao', b: 'zhenxi', h: 3, road: true, jur: 'wang' }, { a: 'zhenxi', b: 'zhangze', h: 3 }],
     // 固定懸賞（F12：讀檔時補；鎮西城的委託板不進每日生成，Q5）
-    bounties: [{ id: 'b_zz_toad', town: 'zhenxi', g: '蟾', title: '瘴蟾 ×3', kind: 'kill', enemy: 'zz_toad', need: 3, reward: 45 }],
+    bounties: [{ id: 'b_zz_toad', town: 'zhenxi', g: '蟾', title: '瘴蟾 ×3', kind: 'kill', enemy: 'zz_toad', need: 3, reward: 45 },
+      { id: 'b_zz_bandit', town: 'zhenxi', g: '囉', title: '窮奇嘍囉 ×2', kind: 'kill', enemy: 'zz_bandit', need: 2, reward: 40 }], // DEV-REGION2-B：嘍囉比瘴蟾強約兩成、自帶銀 5–10，2×15×1.2≈36 → 40
   });
 
   // ================= 小地點（6.1） =================
@@ -105,6 +106,47 @@
     { type: 'market', name: '村口雜貨', npc: { name: '掛艾的老婦', title: '瘴口村' }, buys: ['herb'], stock: [['mask', 8], ['zhang_ai', 5, 4]] },
     { type: 'bone', name: '村屋通鋪', npc: { name: '村長', title: '瘴口村' }, lodge: 5, asInn: true }],
     visit: '來到瘴口村。房舍低矮，家家門口掛著艾草，風一吹滿村都是苦味。' };
+  // ================= B 包（6.2）：其餘 10 點、屍傀、夜閉城門 =================
+  D.ENEMIES.zz_puppet = { name: '屍傀', g: '傀', ic: 'bogcorpse', tl: '屍跡', lv: 40, hp: 65, dmg: [8, 12], heavy: [20, 25], spd: 5, armor: 4, pat: ['atk', 'charge', 'poison', 'atk'], drop: ['bone_dust', 1] }; // 掉落用既有的 drop（擊倒時判）
+  D.ENEMIES.zz_bandit.tl = '囉跡';
+  const lodge = (name, who, fee) => ({ type: 'bone', name, npc: { name: who[0], title: who[1] }, lodge: fee, asInn: true });
+  Object.assign(D.SITES, {
+    'ZZ-17': { look: 'hut', pack: 'REGION2', zhang: 0, svc: [
+      { type: 'market', name: '柳下小攤', npc: { name: '賣柴的老漢', title: '枯柳村' }, stock: [['bread', 3, 6], ['wood', 1, 8], ['tinder', 2, 3]] },
+      lodge('村屋通鋪', ['村婦', '枯柳村'], 5)],
+      visit: '來到枯柳村。路邊一排柳樹，枝子全禿了，像一排插在地上的掃帚。' },
+    'ZZ-18': { look: 'hut', pack: 'REGION2', zhang: 0, svc: [
+      { type: 'market', name: '井邊鹽攤', npc: { name: '蒙口的鹽戶', title: '鹽井村' }, stock: [['salt', 3, 6], ['mask', 8]] },
+      lodge('鹽戶通鋪', ['老鹽戶', '鹽井村'], 5)],
+      visit: '來到鹽井村。井口蓋著石板，村民個個用麻布蒙著口鼻，說話悶悶的。' },
+    'ZZ-19': { look: 'hut', pack: 'REGION2', zhang: 0, attach: { to: 'zz13' }, svc: [
+      { type: 'tea', name: '巷口茶棚', npc: { name: '外地來的茶婆', title: '東郊雜居巷' }, tea: 1 },
+      lodge('雜居大屋', ['巷口房東', '東郊雜居巷'], 4)], // 城外最便宜；夜閉城門的去處
+      visit: '來到東郊雜居巷。巷子一邊是土著的矮屋，一邊是外地人搭的棚，中間一條水溝誰也不跨。' },
+    'ZZ-21': { look: 'water', pack: 'REGION2', risk: '極高', wood: '少', zhang: 2,
+      points: [['herb', 'vine_du', 1], ['herb', 'chan_su', 1], ['track', 'zz_gu', 2]], ambush: { on: 'herb', enemy: 'zz_gu', p: 0.3 },
+      visit: '來到瘴澤毒沼。綠水一直冒泡，蟲聲一刻不停，靠近水邊鞋底就黏。' },
+    'ZZ-22': { look: 'water', pack: 'REGION2', zhang: 0, svc: [{ type: 'tea', name: '渡口茶棚', npc: { name: '撐篙的老船工', title: '瘴澤渡' }, tea: 1 }], // 渡船等黑水渡開放
+      visit: '來到瘴澤渡。岸邊泊著平底船，竹篙插在泥裡。守渡的一半穿白虎軍的號衣，一半腰上纏黑布。' },
+    'ZZ-24': { look: 'bone', pack: 'REGION2', risk: '高', wood: '少', attach: { to: 'zz22' },
+      points: [['ore', 'bone_dust', 1], ['track', 'zz_puppet', 1]],
+      visit: '來到殃宅外的亂葬崗。墳頭新舊混著，土是鬆的，像有東西剛從底下爬出來。' },
+    'ZZ-28': { look: 'stone', pack: 'REGION2', risk: '高', wood: '少', zhang: 1,
+      points: [['ore', 'ore_fe', 1], ['track', 'zz_bandit', 1]], raid: { enemy: 'zz_bandit', p: 0.3, text: '亂石後面一聲呼哨，窮奇嘍囉撲了出來！' },
+      visit: '來到北坡劫道口。兩邊都是亂石，路從中間擠過去，抬頭就看得到崖上有人影。' },
+    'ZZ-31': { look: 'pole', pack: 'REGION2', zhang: 0, attach: { to: 'zz16' },
+      acts: [{ k: 'look', label: '看營柱', note: '半小時', codex: 'c_zz_camp', text: '營柱早拔了，地上只剩一排洞。洞邊的土裡埋著半截木牌，刻著「西征」兩個字。' }],
+      explore: [{ id: 'e_zz31a', kind: 'cache', items: [['wood', 2]] }, { id: 'e_zz31b', kind: 'cache', items: [['dogtag', 1]] }],
+      visit: '來到遠征軍舊營。空地上一排排營柱留下的洞，草長得比別處矮。' },
+    'ZZ-14': { look: 'gate', pack: 'REGION2', zhang: 0, attach: { to: 'zz17' },
+      acts: [{ k: 'look', label: '看關', note: '北邊還沒開放', text: '白虎旗跟玄武旗插在同一道關上，兩邊的兵各守半邊門洞，誰也不讓誰過。' }] },
+    'ZZ-15': { look: 'gate', pack: 'REGION2', zhang: 0, attach: { to: 'zz22' },
+      acts: [{ k: 'look', label: '看關', note: '南邊還沒開放', text: '關下的流民排成長龍，朱雀軍的兵在城頭點人頭，白虎軍的兵在關下收錢。' }] },
+  });
+  // 夜閉城門（5.4，Q4 甲）：22:00–05:00 往城裡走，到東口關就停下
+  D.SITES['ZZ-13'].night = { into: 'zhenxi', from: 22, to: 5, bribe: 5, lodge: 'zz19',
+    text: '關門已經上了閂，城頭的燈籠一盞一盞熄了。守門的兵隔著門縫說：「天亮再來。」' };
+
   // 城內 9 點的別名（SPEC-NODE 3.7）；ZZ-09 義莊、ZZ-11 鬼市沒有建築，等別的包
   Object.assign(D.SITE_ALIAS, {
     'ZZ-02': ['zhenxi', 'zx_fu'], 'ZZ-03': ['zhenxi', 'zx_camp'], 'ZZ-04': ['zhenxi', 'zx_granary'], 'ZZ-05': ['zhenxi', 'zx_market'],
@@ -129,6 +171,8 @@
   const LO = window.SHL_LORE;
   if (LO) {
     LO.VISIT.zhenxi = '你走進鎮西城。高牆一圈圍著糧倉與兵營，城門口的稅隊排到護城河邊。白虎旗插滿城頭，街上走的兵比人多。';
+    if (LO.CODEX) LO.CODEX.c_zz_camp = { cat: '地理', title: '遠征軍舊營', text: '瘴口村西的空地，當年西征的大軍在這裡紮過營。營柱拔了，洞還在。村裡老人說那一年出去的人很多，回來的只夠坐滿一張桌。沒回來的，軍牌有的還埋在營地的土裡。' };
+    if (LO.EXPLORE) Object.assign(LO.EXPLORE, { e_zz31a: { title: '斷營柱', text: '草裡橫著兩截爛了一半的營柱，還能當柴燒。' }, e_zz31b: { title: '土裡的軍牌', text: '營柱洞底下壓著一塊生鏽的軍牌，上面的名字磨掉了一半。' } });
     LO.VISIT.zhangze = '來到瘴澤。地勢一路往下陷，綠水上浮著一層白氣，貼著地面不散。吸一口，頭就昏了。';
   }
   D.REGION_STR = {

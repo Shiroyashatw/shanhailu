@@ -76,7 +76,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   const URL = base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0';
 
   // ================= 改動前的對照：擋掉 black_data.js 與 black.js =================
-  const SNAP = `return { prices: JSON.stringify(D.PRICES), blds: JSON.stringify(Object.keys(D.BUILDINGS).filter((b) => !/^(heitan|houxiang|yanlupeng|shoupai|luzhang)_/.test(b)).map((b) => [b, D.BUILDINGS[b].buys, D.BUILDINGS[b].buyMult, D.BUILDINGS[b].stock])) };`;
+  const SNAP = `return { prices: JSON.stringify(D.PRICES), blds: JSON.stringify(Object.keys(D.BUILDINGS).filter((b) => !/^(heitan|houxiang|yanlupeng|shoupai|luzhang|hx)_/.test(b)).map((b) => [b, D.BUILDINGS[b].buys, D.BUILDINGS[b].buyMult, D.BUILDINGS[b].stock])) };`;
   const old = await browser.newPage({ viewport: { width: 1280, height: 720 } }); watch(old);
   await old.route(/js\/black(_data)?\.js$/, (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
   await old.goto(URL); await old.waitForSelector('[data-testid=town]');
@@ -237,8 +237,8 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
     // 街上扒錢袋
     reset(); noon(9); at('duyin'); const s0 = S.silver; rndAs([0.0, 0.99]); BK.steal('street', false); rndReset(); o.street = S.silver - s0;
     return o;`);
-  check('[11-9] 店鋪偷到的貨帶對應記號（天星店 star、其他店 star、軍需帳 guan）；同一棟一天只能偷一次；失手必被發現走盤查（偷竊 +6、輕惡）；破曉營不辦偷竊；街上扒到 5–15 兩',
-    b9.star === 'star:steal' && b9.again === false && b9.other === 'star:steal' && b9.guan === 'guan:steal' && b9.fail === 'check:steal' && b9.w === 6 && b9.k === -2 && b9.jun && b9.street >= 5 && b9.street <= 15, b9);
+  check('[11-9] 店鋪偷到的貨帶對應記號（天星店 star、其他店 star、軍需帳 guan）；同一棟一天只能偷一次；失手必被發現走盤查（偷竊 +6、輕惡）；破曉營不辦偷竊；街上扒到 10–24 兩 ×（繁榮 ÷ 50，夾 0.6–1.4；SPEC-DARK 4.6）',
+    b9.star === 'star:steal' && b9.again === false && b9.other === 'star:steal' && b9.guan === 'guan:steal' && b9.fail === 'check:steal' && b9.w === 6 && b9.k === -2 && b9.jun && b9.street >= 6 && b9.street <= 34, b9);
 
   const b10 = await ev(page, `reset(); noon(); const o = { log: [] };
     const win = () => { S.combat.enemies.forEach((e) => G._debug.killEnemy(e)); G._debug.victory(); G.lootDone(); };
@@ -268,14 +268,14 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   const b13 = await ev(page, `window.SHL._debug.season(false); /* DEV-SEASON：本條驗的是不分季的價，季節市價關掉（SPEC-SEASON 第 9 節的測試開關） */ reset(); noon(); const o = {}; K.addItem(BK.drug('r_mh', 1)); const i = idx((x) => x.m && x.m.rid === 'r_mh'), it = S.pack[i];
     inB('huiyao', 'hy_apoth'); o.apoth = G.sellPrice(it); G.sell(i); o.msg = lastLog(); o.still = !!S.pack[i];
     inB('duyin', 'dy_market'); o.star = G.sellPrice(it);
-    night(); guishi(); o.guishi = G.sellPrice(it); const p = it.m.val * D.RARITY[G.gradeOf(it)].mult; o.want = Math.max(1, Math.floor(p * 1.15 * 1.5));
+    night(); guishi(); o.guishi = G.sellPrice(it); o.want = Math.floor(34 * K.priceBonus()); /* SPEC-DARK 4.1（DEV-DARK-b）：鬼市改固定黑價，蒙汗藥 34 */
     return o;`);
-  check('[11-13] 一般藥鋪、天星各店拒收暗藥（「這東西不能在這裡賣」）；鬼市照藥鋪收購價 ×1.5 收', b13.apoth === 0 && b13.msg === '這東西不能在這裡賣。' && b13.still && b13.star === 0 && b13.guishi === b13.want && b13.guishi > 0, b13);
+  check('[11-13] 一般藥鋪、天星各店拒收暗藥（「這東西不能在這裡賣」）；鬼市照固定黑價收（SPEC-DARK 4.1：蒙汗藥 34）', b13.apoth === 0 && b13.msg === '這東西不能在這裡賣。' && b13.still && b13.star === 0 && b13.guishi === b13.want && b13.guishi > 0, b13);
 
   const b14 = await ev(page, `reset(); night(); const o = {}; window.SHL_ROUTE.ensure(); S.ident.guilds.xuanhu = { f: 'xuanhu', rank: 1, since: 1, feats: [] }; o.m0 = window.SHL_ROUTE.rankOf('xuanhu');
     K.addItem(BK.drug('r_mh', 2)); guishi(); const i = idx((x) => x.m && x.m.rid === 'r_mh');
-    rndAs(0.5); G.sell(i, 1); o.m1 = window.SHL_ROUTE.rankOf('xuanhu');
-    rndAs(0.05); G.sell(i, 1); rndReset(); o.m2 = window.SHL_ROUTE.rankOf('xuanhu'); o.log = S.log.slice(-4).map((l) => l.text).join('｜');
+    const W0 = K.wrnd; K.wrnd = () => 0.5; G.sell(i, 1); o.m1 = window.SHL_ROUTE.rankOf('xuanhu'); /* SPEC-DARK（DEV-DARK-b）：同行檢舉改擲世界擲骰 */
+    K.wrnd = () => 0.05; G.sell(i, 1); K.wrnd = W0; o.m2 = window.SHL_ROUTE.rankOf('xuanhu'); o.log = S.log.slice(-4).map((l) => l.text).join('｜');
     noon(); inB('huiyao', 'hy_apoth'); G.selectShop(0); const s0 = S.silver; G.buy(); o.buy = S.silver === s0; o.banned = /不賣東西給你/.test(lastLog());
     return o;`);
   check('[11-14] 懸壺社成員在鬼市賣暗藥，被眼線發現（0.10）時除名；三處懸壺社入口 30 日內不賣東西', b14.m0 === 1 && b14.m1 === 1 && b14.m2 === -1 && /除了名/.test(b14.log) && b14.buy && b14.banned, b14);
@@ -288,10 +288,11 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   const c2 = await ev(page, `reset(); night(); const o = {}; const x = BK.X(); guishi(); x.rep = 9; o.r9 = BK.buyRecipe('r_mh'); x.rep = 10; const s0 = S.silver; o.r10 = BK.buyRecipe('r_mh'); o.cost = s0 - S.silver; o.known = G.Craft.knownList('yao').includes('r_mh'); o.again = BK.buyRecipe('r_mh'); return o;`);
   check('[Q9] 鬼市賣暗方：每張 40 兩，黑水聲望 10 以上才買得到，買了就學會', c2.r9 === false && c2.r10 === true && c2.cost === 40 && c2.known && c2.again === false, c2);
 
-  const c3 = await ev(page, `reset(); noon(); const o = {}; K.addItem({ k: 'pot_hp', n: 2 }); inB('heitan', 'heitan_0'); o.price = G.sellPrice(S.pack[slot('pot_hp')]); o.want = Math.floor(D.PRICES.duyin.pot_hp * 1.15 * 1.3);
-    const k0 = S.karma.k; G.sell(slot('pot_hp'), 1); o.dk = S.karma.k - k0; o.aid = BK.X().aidDay === G.dayOf(S.t);
+  const c3 = await ev(page, `reset(); noon(); const o = {}; /* FIX9 九 17：黑攤只收自己煉的（有 m） */ const CR = window.SHL_CRAFT, RC = CR.recipe('yao', 'r_hp'), pr = CR.product('yao', CR.compute('yao', Object.keys(RC.mats).map((k) => ({ k, q: 'white', n: RC.mats[k] })), [].concat(RC.lead)[0], RC.method), RC, 'white', [], null);
+    K.addItem({ k: 'pot_hp', n: 2, m: pr.m || { sk: 'yao', rid: 'r_hp' } }); const own = () => S.pack.findIndex((it) => it && it.k === 'pot_hp' && it.m); inB('heitan', 'heitan_0'); o.price = G.sellPrice(S.pack[own()]); o.want = Math.floor(12 * K.priceBonus()); /* SPEC-DARK 4.1（DEV-DARK-b）：黑攤改固定黑價 12 */
+    const k0 = S.karma.k; G.sell(own(), 1); o.dk = S.karma.k - k0; o.aid = window.SHL_DARK.n('heal') === 1; /* 資匪改記流向帳 heal（SPEC-DARK 7.2，取代 aidDay） */
     o.known = BK.X().known.stall + ',' + BK.X().known.yanlu; K.addItem(BK.mkItem('ore_fe', 1, 'guan', 'steal')); G.sell(slot('ore_fe')); o.guishi = BK.X().known.guishi; return o;`);
-  check('[8.2] 黑攤（斷路幫）收金創藥水、解毒丸 ×1.3：資匪＝中惡（黑市成交沒人看見，−4）、當天匪勢目標 +1', c3.price === c3.want && c3.dk === -4 && c3.aid, c3);
+  check('[8.2、FIX9 九 17] 黑攤（斷路幫）收自己煉的金創藥水、解毒丸（SPEC-DARK 4.1：固定 12、10）：資匪＝中惡（黑市成交沒人看見，−4）、記進流向帳 heal', c3.price === c3.want && c3.dk === -4 && c3.aid, c3);
   check('[3.5] 引薦：黑攤成交 1 次＝知道私鹽道（與軍牌路）；黑攤或鹽驢棚累計成交 2 次＝鬼市口信', c3.known === 'true,true' && c3.guishi === true, c3);
 
   const c4 = await ev(page, `reset(); noon(); const o = {}; inB('duyin', 'dy_inn'); o.btn = /black-ask/.test(BK.bldBtn(S, D.BUILDINGS.dy_inn)); const s0 = S.silver; BK.askYanlu(); o.cost = s0 - S.silver; o.known = BK.X().known.yanlu;

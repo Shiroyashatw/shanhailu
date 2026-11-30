@@ -258,9 +258,9 @@ window.SHL_CRAFT = (function () {
       g: R ? R.g : res.main ? T.props[res.main].c : T.S.mixed,
     };
     [res.main].concat(res.subs).forEach((p) => { if (p) m.pts[p] = res.pts[p]; });
-    const post = HK(T, 'post'); if (post) post(m, res, R); // DEV-CRAFT2：成品的補充欄位（烹食：增益持續多久看強度）
-    m.id = hashStr(JSON.stringify([m.name, m.grade, m.form, m.use, m.hit, m.aff, m.uq, m.side, m.spike]));
-    return { m, plain, k: R && R.out ? R.out : F ? F.item : 'dregs' };
+    const post = HK(T, 'post'), keep = post ? post(m, res, R) : false; // DEV-CRAFT2：成品的補充欄位（烹食：增益持續多久看強度）；回 true＝一定留 m（DEV-DARK-b：藥印）
+    m.id = hashStr(JSON.stringify([m.name, m.grade, m.form, m.use, m.hit, m.aff, m.uq, m.side, m.spike].concat(m.sign ? [m.sign.f, m.sign.mark] : []))); // 打不打藥印的不疊在一起
+    return { m, plain: plain && !keep, k: R && R.out ? R.out : F ? F.item : 'dregs' };
   }
   function sameFx(a, b) {
     a = a || {}; b = b || {};
@@ -507,6 +507,7 @@ window.SHL_CRAFT = (function () {
   function brew(sk) {
     const T = K(sk), S = H.S(), N = T.N;
     if (S.dead || S.combat) return;
+    const hm = window.SHL_MAGIC ? window.SHL_MAGIC.handMul(sk) : 1; if (!hm) { window.SHL_MAGIC.handNo(sk); return H.emit(); } // DEV-MAGIC-d：手廢了做不了或變慢
     const st = station(sk);
     if (!st.ok) { if (st.src === 'bld' && !st.broken && H.shopShut()) return; H.log(st.why + '。', 'bad'); return H.emit(); }
     sync(sk);
@@ -537,7 +538,7 @@ window.SHL_CRAFT = (function () {
     input.forEach((x) => H.removeMat(x.k, x.q, x.n - (saved && x === sv ? 1 : 0)));
     if (!T.leads[s.lead].free) H.remove(T.leads[s.lead].item, 1);
     const M = T.methods[s.method] || {}; // DEV-CRAFT2：工法可自帶時數、疲累（燻 2 小時、百鍛 6 小時）
-    H.passTime(M.hours != null ? M.hours : N.hours, { fat: M.fat != null ? M.fat : N.fat });
+    H.passTime((M.hours != null ? M.hours : N.hours) * hm, { fat: M.fat != null ? M.fat : N.fat });
     if (S.dead) return H.commit();
     r.n++;
     // 3.4 炸爐
@@ -625,6 +626,7 @@ window.SHL_CRAFT = (function () {
   // 2.4 嚐一口：馬上知道一種沒發現的性；嚐到毒、迷、煞要付代價（N.taste）
   function taste(sk, k, q) {
     const T = K(sk), S = H.S(); if (S.dead || S.combat) return false;
+    const MG = window.SHL_MAGIC; if (MG && MG.tasteless()) { H.log(D.MAGIC_STR.wuTasteNo, 'bad'); H.emit(); return false; } // DEV-MAGIC-d：失味
     if (!isMat(sk, k)) return false;
     q = q || CD.GRADE_ORDER.find((g) => H.countMat(k, g) > 0);
     if (!q || H.countMat(k, q) <= 0) { H.log('身上沒有' + D.ITEMS[k].name + '。', 'bad'); H.emit(); return false; }

@@ -271,6 +271,134 @@
       return 'calm';
     },
   };
+  // ================= DEV-EVT-d 第一批中小事件（SPEC-EVT 6.1 S1、S3；6.2 M1–M4。S2 路倒的人在 js/dyn_events.js 路上池） =================
+  // 地點用角色（4.6）：roles(鎮, 建築 type)；擲骰一律 wrnd（ev-<key>-…），不吃 S.rng。
+  // 好感照規格的數字自己呼叫 SHL_FAVOR.add；結局碼都不在 favor EV_OK 裡（不吃 favor.js 那個一律 +1）。
+  const roles = (towns, type) => { const o = {}; towns.forEach((t) => { const P = D.PLACES[t], b = P && P.buildings.find((x) => D.BUILDINGS[x].type === type); if (b) o[t] = b; }); return o; };
+  function favor(p, n, why, o) { const F = window.SHL_FAVOR; if (F) F.add(p, n, why || 'ev', o); else if (window.SHL_EVT) window.SHL_EVT.X().favorHook[p] = ((window.SHL_EVT.X().favorHook[p]) || 0) + n; }
+  const roll = (e, what, i) => K.wrnd('ev-' + e.key + '-' + what + '-' + e.id, today(), i || 0);
+  const done = (e, result, text) => { endEv(e, result); return { keep: true, text }; }; // 結局碼自己給（runOpt 的 'player' 會被 favor.js 算一次 +1）
+  const canPerson = (act, who) => !window.SHL_NPC || window.SHL_NPC.canTarget(act, who).ok;
+  if (D.NPC && D.NPC.ACT) D.NPC.ACT.evt_aid = 'care'; // S2 路倒的人（js/dyn_events.js）；走水救人用既有的 rescue（care）
+  const FOODS = () => (D.DYN_EVENTS.find((x) => x.id === 'cal_winter_stock') || { foods: ['bread'] }).foods;
+  const offMod = (tid, P, days) => DYN.addMod({ k: 'evtOff', town: tid, P, O: 0, tax: 1, until: today() + days - 1 }); // evt.js 的 offHook 讀 evtOff
+  // ---- M1 糧荒：缺（第 1–2 日）、搶（3–4）、平（5–6） ----
+  DEF.ev_famine = {
+    tier: 'm', src: 'town', name: '糧荒', where: roles(['huiyao', 'duyin'], 'board'), days: 6, stages: ['缺糧', '搶糧', '平糧'],
+    check(tid, d) {
+      const t = tOfDay(d); if (TM.seasonOf(t) !== 3 || TM.dayOfSeason(t) > 20 || (X().x.famineY || {})[tid + ':' + TM.yearOf(t)]) return 0;
+      const st = X().x.stock; return st && st.y === TM.yearOf(t) && (st.got[tid] || 0) >= 10 ? 0 : 0.015; // 入冬囤糧沒到 10 件：一季 0.3
+    },
+    start(e) {
+      (X().x.famineY = X().x.famineY || {})[e.town + ':' + TM.yearOf(S().t)] = true; e.d.got = 0; e.d.stage = 0;
+      const m = roles([e.town], 'market')[e.town]; if (m) priceMod(m, 'bread', 1.5, 6);
+      DYN.addMod({ k: 'theftMult', town: e.town, v: 1.5, until: today() + 5 });
+    },
+    text: '入冬的糧沒囤夠，米行見底，街上開始有人搶餅。鎮衙在募糧。',
+    opts: (e) => [['give', '捐糧', '糧食最多 5 件（已收 ' + e.d.got + '／10）・' + DEF.ev_famine.stages[e.d.stage || 0], !FOODS().some((k) => K.countItem(k) > 0)],
+      ['haul', '去驛站運糧', '20 兩・4 小時・算 5 件', S().silver < 20 || e.d.haul === today()]],
+    choose(e, k) {
+      if (k === 'give') { let n = 0; for (const f of FOODS()) while (n < 5 && K.countItem(f) > 0) { K.removeItem(f, 1); n++; } if (!n) return { fail: '身上沒有糧。' }; e.d.got += n; }
+      else { if (S().silver < 20) return { fail: '銀兩不足。' }; S().silver -= 20; if (!pass(4, { exposure: 'outdoor', fat: 10 })) return null; e.d.haul = today(); e.d.got += 5; }
+      DYN.law('alms', { seen: true });
+      return { keep: true, text: '鎮衙記下了，這一輪共收到 ' + e.d.got + ' 件糧。' };
+    },
+    expire(e) {
+      if (e.d.got >= 10) { favor(e.town, 4, 'ev', { nocap: true }); // 結局獎（好幾天捐的糧一次結算），不吃每日 +3 上限
+      offMod(e.town, 1, 10); return 'relieved'; }
+      DYN.addPulse(e.town, { P: -1 }); return e.d.got ? 'eased' : 'neglect';
+    },
+  };
+  // ---- M2 鬧屍：守墳兩夜 ----
+  DEF.ev_corpse = {
+    tier: 'm', src: 'town', name: '鬧屍', where: roles(['huiyao'], 'board'), days: 3,
+    forced: (tid, d) => (hurtStart(tid, d) || (X().x.corpseDue || {})[tid] === d) && K.wrnd('ev-ev_corpse-' + tid, d, 0) < 0.4,
+    start(e) { e.d.nights = 0; },
+    text: '窯外墳場夜裡有東西爬出來，義莊的人不敢去。鎮衙在找人守墳。',
+    opts: (e) => [['guard', '守墳一夜', '4 小時・入戰・窯屍 ×2（守了 ' + e.d.nights + '／2 夜）', e.d.night === today()],
+      ['hire', '找撿骨人幫手', '15 兩・算一夜', !!e.d.hired || S().silver < 15], ['bury', '收屍', '1 小時・把翻出來的屍骨埋回去・算一夜', !!e.d.buried]],
+    choose(e, k) {
+      if (k === 'guard') { if (!pass(4, { exposure: 'outdoor', fat: 12 })) return null; e.d.night = today(); fight(e, ['corpse', 'corpse'], '窯屍'); return null; }
+      if (k === 'hire') { if (S().silver < 15) return { fail: '銀兩不足。' }; S().silver -= 15; e.d.hired = true; return DEF.ev_corpse.night(e, '撿骨人帶著傢伙守了一夜。'); }
+      if (k === 'bury') { if (!pass(1, { exposure: 'outdoor', fat: 6 })) return null; e.d.buried = true; DYN.law('bury_corpse', { seen: true }); return DEF.ev_corpse.night(e, '你把翻出來的屍骨一具具埋回去。'); }
+    },
+    night(e, t) { e.d.nights++; if (e.d.nights >= 2) { favor(e.town, 3); return done(e, 'held', t + '墳場安靜下來了。'); } return { keep: true, text: t }; },
+    win(e) { const r = DEF.ev_corpse.night(e, '窯屍倒下了。'); return { end: null, text: r.text }; }, // night() 夠兩夜時已經結束事件
+    expire(e) { DYN.addMod({ k: 'corpseNight', town: e.town, v: 1.3, until: today() + 1 }); return 'rose'; },
+  };
+  // 時疫結局「慘」的隔天也可能鬧屍；鬧屍沒人管：兩晚內夜裡出鎮（路線碰到該鎮）遇險 ×1.3
+  G.onEvent((id, x) => { if (id === 'evt.end' && x && x.key === 'plague' && x.result === 'grim' && S() && S().dyn) (X().x.corpseDue = X().x.corpseDue || {}).huiyao = today() + 1; });
+  TM.mod('riskMul', (c) => {
+    if (!S() || !S().dyn || !c.edges || TM.phaseOf(c.t) !== 'night') return 1;
+    return DYN.modMul('corpseNight', (m) => c.edges.some((g) => g.a === m.town || g.b === m.town));
+  });
+  // ---- M3 走水 ----
+  DEF.ev_fire = {
+    tier: 'm', src: 'town', name: '走水', where: roles(['huiyao'], 'market'), days: 3,
+    check(tid, d) { const t = tOfDay(d) + 720, ev = wxAt(d); return TM.seasonOf(t) === 1 ? (ev && ev.kind === 'drought' && ev.phase === 'strike' ? 0.02 : 0.01) : 0; },
+    text: '後街起火了，火舌舔上了貨棧的屋簷。街坊提著桶亂成一團。',
+    opts: (e) => [['douse', '救火', '2 小時・跟街坊排水龍、背出困住的人'], ['goods', '搶救貨', '1 小時・天星聲望 +1', !!e.d.goods]],
+    choose(e, k) {
+      if (k === 'goods') { if (!pass(1, { fat: 8 })) return null; e.d.goods = true; K.addRep('star', 1); S().silver += 10; return { keep: true, text: '你把幾箱貨搬到街口。掌櫃塞給你 10 兩。' }; }
+      if (!pass(2, { fat: 16 })) return null;
+      const saved = canPerson('rescue', null); if (saved) DYN.law('alms', { seen: true });
+      favor(e.town, 3); K.addRep('star', 1);
+      return done(e, 'saved', '火撲滅了。' + (saved ? '你從煙裡背出一個嗆昏的夥計。' : ''));
+    },
+    expire(e) { (X().x.burnt = X().x.burnt || {})[e.bld] = today() + 1; DYN.queue({ kind: 'ruin', block: Y.NODE_BLOCK[e.town], why: 'fire', town: e.town }); DYN.addPulse(e.town, { P: -1 }); return 'burned'; },
+  };
+  TM.mod('shopHours', (c) => { const s = S(); return s && s.dyn && ((s.dyn.x.burnt || {})[c.bid] || 0) >= K.dayOf(c.t) ? false : undefined; }); // 燒掉：2 日不開
+  // ---- M4 天星大集（驛站） ----
+  DEF.ev_star_fair = {
+    tier: 'm', src: 'town', name: '天星大集', where: roles(['yizhan'], 'market'), days: 5,
+    check(tid, d) { const t = tOfDay(d), h = town('huiyao'), k = TM.yearOf(t) + ':' + TM.seasonOf(t); return h && h.P >= 40 && !(X().x.starFair || {})[k] ? 0.04 : 0; }, // 每季 1 次；九 24：門檻 50 → 40
+    start(e) { (X().x.starFair = X().x.starFair || {})[TM.yearOf(S().t) + ':' + TM.seasonOf(S().t)] = true; e.d.runs = 0; priceMod(e.bld, null, 0.9, 5); },
+    text: '天星商會在驛站辦大集，五天內貨價九折、收購加一成。管事在找人押貨送灰窯。',
+    opts: (e) => [['escort', '押貨送灰窯', '3 小時・15 兩・驛站好感 +1（押過 ' + e.d.runs + ' 趟）', e.d.run === today()]],
+    choose(e) { if (!pass(3, { exposure: 'outdoor', fat: 10 })) return null; e.d.run = today(); e.d.runs++; S().silver += 15; favor(e.town, 1); return { keep: true, text: '貨平安送到灰窯，得 15 兩。' }; },
+    expire(e) { if (e.d.runs) { offMod('huiyao', 1, 5); return 'traded'; } return 'quiet'; },
+  };
+  const fairSell = (bid) => { const e = openEv('ev_star_fair'); return e && e.bld === bid ? 1.1 : 1; }; // 大集期間收購 ×1.1（EV.sellMult 在下方）
+  // ---- S1 假郎中 ----
+  DEF.ev_quack = {
+    tier: 's', src: 'town', name: '假郎中', where: roles(['huiyao', 'duyin'], 'market'), days: 2,
+    check(tid) {
+      const ap = roles([tid], 'apoth')[tid], plague = window.SHL_PLAGUE && window.SHL_PLAGUE.zone(tid);
+      return plague || (ap && DYN.modMul('price', (m) => m.bid === ap && !m.item) >= 1.3) ? 0.05 : 0;
+    },
+    text: '市口擺了個攤子，一個自稱神醫的在賣「百病丸」，圍了一圈人。',
+    opts: (e) => [['taste', '嚐一口揭穿', '煉藥、採藥越熟越準', !!e.d.tried], ['buy', '買一帖', '5 兩', S().silver < 5]],
+    choose(e, k) {
+      if (k === 'buy') { if (S().silver < 5) return { fail: '銀兩不足。' }; S().silver -= 5; return done(e, 'bought', '你買了一帖。回頭一聞，是麵粉搓的。'); }
+      e.d.tried = true;
+      if (roll(e, 'taste') < clamp(0.3 + 0.01 * K.profLv('yao') + 0.005 * K.profLv('cai'), 0.05, 0.95)) { S().silver += 8; favor(e.town, 2); return done(e, 'exposed', '一嚐就是麵粉加黃連。你當眾揭穿，鎮衙把人帶走，賞了 8 兩。'); }
+      return { keep: true, text: '嚐不出名堂，只覺得苦。' };
+    },
+    expire(e) { DYN.addMod({ k: 'quackSick', town: e.town, v: 1.2, until: today() + 2 }); return 'fooled'; },
+  };
+  TM.mod('heal.patients', (c) => { const B = D.BUILDINGS[c.entry]; return B && S() && S().dyn ? DYN.modMul('quackSick', (m) => m.town === B.place) : 1; }); // 不管：該鎮看診的人 ×1.2
+  // ---- S3 野豬闖市 ----
+  DEF.ev_boar = {
+    tier: 's', src: 'town', name: '野豬闖市', where: roles(['huiyao', 'duyin'], 'market'), days: 1,
+    check(tid, d) { const W = S().world; return (!W.tide && W.next >= d && W.next - d <= 2) || TM.seasonOf(tOfDay(d)) === 2 ? 0.04 : 0; },
+    text: '一頭山豬從後山衝進市集，掀翻了兩個攤子，攤販全躲到屋簷下。',
+    opts: (e) => [['fight', '打', '入戰・山豬'], ['lure', '引開', '追蹤 25', !!e.d.tried]],
+    choose(e, k) {
+      if (k === 'fight') { fight(e, ['boar'], '山豬'); return null; }
+      e.d.tried = true; if (K.profLv('zong') >= 25) { favor(e.town, 1); return done(e, 'lured', '你順著豬的來路把牠引回山腳。'); }
+      return { keep: true, text: '山豬不理你，還在拱攤子。' };
+    },
+    win(e) { favor(e.town, 1); K.addItem({ k: 'meat', n: 2 }); return { end: 'won', text: '山豬倒了。攤販分了你兩塊肉。' }; },
+    expire(e) { DYN.addMod({ k: 'shelf', bid: e.bld, v: 1, until: today() }); return 'trampled'; },
+  };
+  // 中事件的階段（SPEC-EVT 4.1：e.d.stage）：糧荒每 2 日換一段；進「搶糧」那天 O −0.5
+  DYN.tickHooks.post.push((d) => evList().forEach((e) => {
+    const Dd = DEF[e.key]; if (e.state !== 'open' || !Dd.stages) return;
+    const s = Math.min(Dd.stages.length - 1, Math.floor((d - e.born) / 2)); if (s === e.d.stage) return;
+    e.d.stage = s; if (e.key === 'ev_famine' && s === 1) DYN.addPulse(e.town, { O: -0.5 });
+    if (DYN.inTownNow() && S().loc === e.town) K.log('【' + Dd.name + '】' + nm(e.town) + '進入「' + Dd.stages[s] + '」。');
+  }));
+
   function yaobangRep(n) { window.SHL_ROUTE.hookRep('yaobang', n); } // 窯幫：沒入會時記在 S.ident.pend（DEV-DARK-a）
   function xuanhuRep(n) { window.SHL_ROUTE.hookRep('xuanhu', n); } // 懸壺社：沒入會時記在 S.ident.pend（DEV-DARK-a）
   // 行會差事的事件修正（SPEC-ROUTE 3.8）：窯幫差事停 5 日（F1）、山獵盟差事 −1（F4；行會還沒有，空轉）
@@ -310,7 +438,7 @@
     // ② 城內：每鎮每日最多 1 件；強制（p = 1）的先，其餘合計封頂 0.30，擲一次再依累加區間選
     let mDone = false; // 中事件：灰窯原每日 ≤ 1 件
     const go = (k, tid) => { startEv(k, tid, d); if (DEF[k].tier === 'm') mDone = true; };
-    TOWNS.forEach((tid) => {
+    TOWNS.concat('yizhan').forEach((tid) => { // DEV-EVT-d：驛站只有天星大集（M4）
       const keys = Object.keys(DEF).filter((k) => DEF[k].src === 'town');
       const f = keys.find((k) => DEF[k].forced && DEF[k].forced(tid, d) && canTown(k, tid, d, mDone));
       if (f) { go(f, tid); return; }
@@ -342,7 +470,7 @@
   // 少上架（T2 沒追回：該店少上架 1 列 2 日）
   DYN.EV.shelfFns.push(() => { const d = today(); X().mods.forEach((m) => { if (m.k === 'shelf' && m.until >= d && S().shops[m.bid] && S().shops[m.bid].length > 1) S().shops[m.bid].pop(); }); });
   // 收購加價（W3：破曉軍需帳收血苔、傷藥 ×1.3）
-  EV.sellMult = (bid, k) => (bid === 'px_quarter' && (k === 'blood_moss' || k === 'pot_hp') && openEv('wx_redfog_lockdown') ? 1.3 : 1);
+  EV.sellMult = (bid, k) => (bid === 'px_quarter' && (k === 'blood_moss' || k === 'pot_hp') && openEv('wx_redfog_lockdown') ? 1.3 : 1) * fairSell(bid);
   // F3：獸潮打到交過貨的鎮，自衛擊退 +0.15（一次有效）
   EV.defBonus = (tid) => { const a = X().x.armsDef; if (!a || !a[tid]) return 0; a[tid] = false; return 0.15; };
 
@@ -402,8 +530,9 @@
     EV.TOWNEV[key] = {
       win(_, ctx) {
         const e = evList().find((x) => x.id === ctx.evId); const Dd = DEF[key];
-        const t = e && Dd.win ? Dd.win(e, ctx) : '打贏了。';
-        if (e) endEv(e, 'win');
+        let t = e && Dd.win ? Dd.win(e, ctx) : '打贏了。', how = 'win';
+        if (t && typeof t === 'object') { how = t.end; t = t.text; } // DEV-EVT-d：win 可回 { end: 結局碼｜null（不結束）, text }
+        if (e && how && e.state === 'open') endEv(e, how);
         const st = S(); st.event = { id: 'dyn', h: 'bld', bid: st.townTab || (e && e.bld), town: e && e.town, dest: st.loc, result: t, dyn: { title: Dd.name, text: Dd.text || '', opts: [] } };
         K.log(t, 'good');
       },

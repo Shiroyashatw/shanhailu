@@ -114,7 +114,7 @@ function pageSim(o) {
 // 腳本玩家（AC-DYN-47、D-6、D-7）：每日 08:00 起在兩鎮與野外之間走 3 趟、一半時間在鎮上；遇事一律選第一個選項、戰鬥直接打贏。
 function pageWalker(o) {
   const G = window.SHL, D = window.SHL_DATA, DY = window.SHL_DYN;
-  const res = { days: 0, newThings: 0, by: {}, foundDelay: [], spawned: 0, found2: 0, evConc: [], evConcMax: 0, roadDyn: 0, encounters: 0, tier: {} };
+  const res = { days: 0, newThings: 0, by: {}, foundDelay: [], spawned: 0, found2: 0, evConc: [], evConcMax: 0, roadDyn: 0, encounters: 0, tier: {}, mKey: {} };
   let ev = []; G.onEvent((id, x) => ev.push([id, x]));
   // DEV-NODE：只算原本的 15 個地點（地點模板開的新地點不在這張名單裡，動態空位也沒有把它們算進 near；SPEC-NODE Q5）
   const towns = ['huiyao', 'duyin'], wilds = ['chakou', 'qingwu', 'chishi', 'kugu', 'fuzhao', 'guyao', 'jiku', 'shigu', 'poxiao', 'yizhan'];
@@ -159,8 +159,9 @@ function pageWalker(o) {
       ev.slice(n0).forEach(([id, x]) => {
         if (id === 'dyn.spawn') { born[x.id] = G.dayOf(S.t); res.spawned++; }
         if (id === 'dyn.found') { res.newThings++; res.by.found = (res.by.found || 0) + 1; res.found2++; if (born[x.id]) res.foundDelay.push(G.dayOf(S.t) - born[x.id]); }
-        if (id === 'dyn.ev.start') { const k = x.key; const src = /^ev_(caravan|escort_raid|deserter|lost_herbalist|bonepicker)$/.test(k) ? 'road' : /^(rit_|fest_|cal_)/.test(k) ? 'cal' : /^wx_/.test(k) ? 'wx' : /^fac_/.test(k) ? 'fac' : 'town';
+        if (id === 'dyn.ev.start') { const k = x.key; const src = /^ev_(caravan|escort_raid|deserter|lost_herbalist|bonepicker|collapsed)$/.test(k) ? 'road' : /^(rit_|fest_|cal_)/.test(k) ? 'cal' : /^wx_/.test(k) ? 'wx' : /^fac_/.test(k) ? 'fac' : 'town';
           // 城內事件：玩家看得到所在那鎮的才算；路上：遇到才算；曆法：開始那天算
+          if ((DY.EVDEF[k] || {}).tier === 'm') res.mKey[k] = (res.mKey[k] || 0) + 1; // DEV-FIX9：中事件各自一年幾次（九 24 天星大集）
           if (src === 'town' && x.town && x.town !== S.loc && (DY.EVDEF[k] || {}).tier !== 'm') return; // DEV-EVT：中事件別鎮的街上告示也貼（SPEC-EVT 3.1），在哪鎮都算
           res.newThings++; res.by[src] = (res.by[src] || 0) + 1;
           const tier = (DY.EVDEF[k] || D.DYN_EVENTS.find((e) => e.id === k) || {}).tier || '?'; res.tier[tier] = (res.tier[tier] || 0) + 1; } // DEV-EVT：三級分類計數（SPEC-EVT 待驗算第 1 項）
@@ -174,7 +175,8 @@ function pageWalker(o) {
   const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
   return { mode: 'walker', seeds: o.seeds, days: o.days, perDay: +(res.newThings / res.days).toFixed(3), daysPerThing: +(res.days / Math.max(1, res.newThings)).toFixed(2), by: Object.fromEntries(Object.entries(res.by).map(([k, v]) => [k, +(v / res.days).toFixed(3)])),
     foundDelayMean: +mean(res.foundDelay).toFixed(2), foundShare: +(res.found2 / Math.max(1, res.spawned)).toFixed(3), evConcMean: +mean(res.evConc).toFixed(2), evConcMax: res.evConcMax, roadDynShare: +(res.roadDyn / Math.max(1, res.encounters)).toFixed(3),
-    tier: Object.fromEntries(Object.entries(res.tier).map(([k, v]) => [k, +(v / res.days).toFixed(3)])), daysPerTier: Object.fromEntries(Object.entries(res.tier).map(([k, v]) => [k, +(res.days / v).toFixed(2)])) };
+    tier: Object.fromEntries(Object.entries(res.tier).map(([k, v]) => [k, +(v / res.days).toFixed(3)])), daysPerTier: Object.fromEntries(Object.entries(res.tier).map(([k, v]) => [k, +(res.days / v).toFixed(2)])),
+    mPerYear: Object.fromEntries(Object.entries(res.mKey).map(([k, v]) => [k, +((v * 120) / res.days).toFixed(2)])) };
 }
 
 module.exports = { pageSim, pageWalker };

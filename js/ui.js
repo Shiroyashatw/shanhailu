@@ -11,6 +11,7 @@
   const SKX = window.SHL_SICK || null, PDX = window.SHL_PEDDLER || null; // DEV-SICK 生病、生吃（js/sick.js）與流浪商人（js/peddler.js）
   const NPX = window.SHL_NPC || null; // DEV-NPC 職位與人事（js/npc.js）：名牌「職位名　全名」、臉、出缺、世間誌
   const SC = window.SHL_SCENES || { has: () => false, buildings: {} };
+  const HDX = window.SHL_HAND || null; // DEV-HAND 對人下手（js/hand.js）：街上的下手鈕、扛著的人、牙行收散人
   const BKX = window.SHL_BLACK || null; // DEV-BLACK 黑市與壞事（js/black.js）：後巷、偷竊、埋伏、鬼市的按鈕與面板
   const FMX = window.SHL_FAME || null; // DEV-FAME-a 名聲（js/fame.js）：頭像底下的名牌、記事「地方」頁最上面一段、墓誌銘一行
   const FVX = window.SHL_FAVOR || null; // DEV-FAVOR 地方好感（js/favor.js）：記事「地方」頁、進鎮那一句、委託卡的賞金倍率
@@ -18,6 +19,7 @@
   const CHX = window.SHL_CHILD || null; // DEV-CHILD 鎮上的孩童（js/child.js）：街上可點的孩子、孩子的對話框、外掛按鈕過 canTarget
   const DUNX = window.SHL_DUNUI || null; // DEV-DUN-a 新制地城的畫面（js/ui_dun.js）
   const MGX = window.SHL_MAGIC || null; // DEV-MAGIC-a 氣與祝（js/magic.js）：右欄氣條、熟練度「術」頁、術的行動、學術的按鈕；沒學過術時一律不出現
+  const CSX = window.SHL_CASINO_UI || null; // DEV-CASINO 鬼市骰坊（js/ui_casino.js）：骰坊面板、牌桌浮層、牌桌按鍵
   const STX = window.SHL_SITES || null; // DEV-NODE 地點模板（js/sites.js）：野外畫面的建築列與「看」的按鈕
   // DEV-NODE：沒有手畫 wild_<id> 的新地點用組出來的 site_<id>
   const wildBg = (id) => (SC.has('wild_' + id) ? 'wild_' + id : SC.has('site_' + id) ? 'site_' + id : null);
@@ -336,8 +338,8 @@
     const WS = G.wxStatus(), wv = WS.wind, WX = D.WX, WXS = D.WX_STR;
     const wtip = tx(WXS.windTip, { name: WX.WIND.NAMES[wv.level], dir: wv.level ? '・' + tx(WXS.windDir, { dir: WX.WIND.DIR_NAMES[wv.dir] }) : '', cold: WX.WIND.COLD[wv.level], burn: WX.WIND.BURN[wv.level], bow: wv.level ? Math.round(WX.WIND.BOW[wv.level] * 100) + '%' : '±0' });
     const nSick = SKX ? SKX.list().length : 0; // DEV-SICK 右欄病牌：病名＋輕／重；擠的時候只留一個字
-    const bkc = MGX ? MGX.bkChip() : ''; // DEV-MAGIC-b 4.4：反噬值 >0 時多一張「噬 N」牌
-    const crowd = sts.length + (WS.evName ? 1 : 0) + nSick + (bkc ? 1 : 0) >= 3, sickTight = nSick && (nSick >= 2 || sts.length + (WS.evName ? 1 : 0) + nSick * 2 >= 4);
+    const bkc = MGX ? MGX.bkChip() + MGX.wuChips() : ''; // DEV-MAGIC-b 4.4：反噬值 >0 時多一張「噬 N」牌；DEV-MAGIC-d：禁術的徵兆牌（手、失味）
+    const crowd = sts.length + (WS.evName ? 1 : 0) + nSick + (bkc.match(/class="stc/g) || []).length >= 3, sickTight = nSick && (nSick >= 2 || sts.length + (WS.evName ? 1 : 0) + nSick * 2 >= 4);
     const wchip = '<span class="wndc lv' + wv.level + (crowd ? ' tight' : '') + '" data-testid="wind" title="' + wtip + '">' + ico('wd_' + wv.level, '風', 16) + (crowd ? '' : '<b>' + WX.WIND.NAMES[wv.level] + '</b>' + (wv.level ? '<small>' + WX.WIND.DIR_NAMES[wv.dir] + '</small>' : '')) + '</span>';
     const echip = WS.evName ? '<span class="stc wxev ev-' + WS.event.kind + '" data-testid="wx-event" title="' + WS.evName + '">' + ico('wx_' + WS.event.kind, WXS.kinds[WS.event.kind].slice(0, 1), 16) + '</span>' : '';
     h += '<div class="strow" style="top:' + (showCold ? 146 : 141) + 'px;height:' + (showCold ? 20 : 22) + 'px" data-testid="statuses">' + wchip + echip + (nSick ? SKX.chips(sickTight) : '') + bkc + sts.map((x) => '<span class="stc' + (x[4] || '') + '" title="' + x[3] + '"' + (x[1] === '寒' ? ' data-testid="st-cold"' : '') + '>' + ico(x[0], x[1], 16) + '</span>').join('') + '<span class="stt">護甲 ' + G.armor() + '・傷 ' + G.weaponDmg().join('–') + '</span></div>';
@@ -616,6 +618,7 @@
       h += '<div class="fig' + (S.street === npc ? ' on' : '') + '" data-a="street" data-v="' + npc + '" data-testid="npc-' + npc + '" style="left:' + (sp[0] - 16) + 'px;top:' + (sp[1] - 32) + 'px">' + ico(NP.fig || 'fig_man', NP.name.slice(0, 1), 32) + '<span>' + NP.name + mark + '</span></div>';
     });
     if (BKX) h += BKX.townHtml(S); // DEV-BLACK：後巷、扒錢袋
+    if (HDX) h += HDX.townHtml(S); // DEV-HAND：對路人下手、扛著的人
     h += walkersHtml(S, P.plan);
     if (S.street) h += streetDialog(S);
     h += '</div>';
@@ -687,6 +690,7 @@
     if (MGX) h += kidF(MGX.teachBtns(npc)); // DEV-MAGIC-a：老礦工教祝火
     if (NPX && NPX.relBtn) h += kidF(NPX.relBtn(S, null, npc)); // DEV-NPC-B1：個人關係換到的好處（引薦…）
     if (window.SHL_SEASON_FEST) h += kidF(window.SHL_SEASON_FEST.streetBtns(npc)); // DEV-SEASON-2：歲除施捨
+    if (HDX) h += HDX.streetBtn(S, npc); // DEV-HAND：下手（自己先過 canTarget，孩童不出現）
     if (q && q.status === 'hidden') h += '<button class="btn gold" data-a="bounty" data-v="' + q.id + '" data-testid="bounty-' + q.id + '">接下：' + q.title + '</button>';
     else if (q && q.status !== 'claimed') h += '<button class="btn ' + (G.questReady(q) ? 'dark' : 'dis') + '" ' + (G.questReady(q) ? '' : 'disabled') + ' data-a="bounty" data-v="' + q.id + '" data-testid="bounty-' + q.id + '">交付：' + q.title + '（' + G.questReward(q) + ' 兩）</button>';
     h += '<button class="btn" data-a="streetClose" data-testid="btn-street-close">離開</button></div></div>';
@@ -699,7 +703,7 @@
     const shut = !G.isOpen(S.townTab, S.t);
     h += '<div class="btitle"><b data-testid="bld-name">' + B.name + '</b><span data-testid="bld-who">' + (NPX && NPX.labelText(B.npc) || NP.name + (NP.title ? '・' + NP.title : '')) + '</span>' + (F ? '<span class="bfac">' + ico(F.ic, F.g, 16) + F.name + ' ' + Math.floor(G.repOf(B.faction)) + '</span>' : '') + (shut ? '<span class="bshut" data-testid="shop-shut">' + G.closedTag(S.townTab) + '</span>' : '') + (LAWX ? LAWX.bldBtn(S, B) : '') + (RTX ? RTX.bldBtn(S, B) : '') + (DYNX ? DYNX.bldBtn(S, B) : '') + '</div>';
     h += '<div class="bsay" data-testid="say">' + esc((S.say && S.say.text) || '……') + '</div>';
-    h += '<div class="bbtns"><button class="btn" data-a="talk" data-v="' + B.npc + '" data-testid="btn-talk">閒談</button><button class="btn dark" data-a="tab" data-v="" data-testid="btn-street">' + (D.PLACES[S.loc] ? '回到街上' : '出來') + '</button>' + (SKX ? SKX.bldBtn(S, B) : '') + (BKX ? BKX.bldBtn(S, B) : '') + (NPX && NPX.relBtn ? NPX.relBtn(S, B) : '') + (MGX ? MGX.teachBtns(S.townTab) : '') + '</div></div>'; // DEV-MAGIC-a：懸壺社教止血祝；DEV-NPC-B1：借宿、引薦、傳方子、還帳；DEV-BLACK：偷東西、黑水帳、偵察…；DEV-SICK：藥鋪、藥攤、傷兵帳的「看診」
+    h += '<div class="bbtns"><button class="btn" data-a="talk" data-v="' + B.npc + '" data-testid="btn-talk">閒談</button><button class="btn dark" data-a="tab" data-v="" data-testid="btn-street">' + (D.PLACES[S.loc] ? '回到街上' : '出來') + '</button>' + (SKX ? SKX.bldBtn(S, B) : '') + (BKX ? BKX.bldBtn(S, B) : '') + (HDX ? HDX.bldBtn(S, B) : '') + (NPX && NPX.relBtn ? NPX.relBtn(S, B) : '') + (FVX ? FVX.bldBtn(S, B) : '') + (MGX ? MGX.teachBtns(S.townTab) : '') + '</div></div>'; // DEV-MAGIC-a：懸壺社教止血祝；DEV-NPC-B1：借宿、引薦、傳方子、還帳；DEV-BLACK：偷東西、黑水帳、偵察…；DEV-SICK：藥鋪、藥攤、傷兵帳的「看診」
     h += '<div class="tpanel' + (shut ? ' shut' : '') + '">';
     const c = G.innCost();
     const svc = (k, g, name, sub, tid, dis) => '<div class="ibox' + (dis ? ' dis' : '') + '" data-a="svc" data-v="' + k + '" data-testid="' + (tid || 'svc-' + k.split(':')[0]) + '"><span class="ic">' + g + '</span><span><b>' + name + '</b>' + sub + '</span></div>';
@@ -744,6 +748,7 @@
         h += furnacePanel(S, 0, 120, false); // DEV-CAMP：傷兵帳的藥爐（SPEC-CAMP 2.1）
         break;
       case 'drill': h += tabDrill(S, c); break;
+      case 'dice': if (CSX) h += CSX.panelHtml(S); break; // DEV-CASINO
       case 'crow': {
         const fresh = S.codex.filter((x) => !S.reported.includes(x)).length;
         const CW = D.WX.CROW; // DEV-WX（SPEC-WX 第 4 節）：鴉衛聲望夠可以問未來 3 日
@@ -884,6 +889,7 @@
     const canOpen = st.ok || st.broken;
     h += '<button class="btn gold' + (canOpen ? '' : ' dis') + '" ' + (canOpen ? '' : 'disabled') + ' data-a="openFurnace" data-testid="btn-open-furnace" style="' + pos(130, 82, 96, 30) + '">打開藥爐</button>';
     h += '<div class="fline sub" style="left:232px;top:89px;width:102px">放料・嚐一口</div>';
+    const FKX = RTX && RTX.heal && RTX.heal.fake; if (FKX && S.pack.some(FKX.canDilute)) { const DL = G.Craft.K('yao').dilute; h += '<button class="btn" data-a="black" data-v="dilute" data-testid="btn-dilute" title="' + esc(DL.S.note) + '" style="' + pos(232, 50, 100, 26) + '">' + DL.S.btn + '</button>'; } // DEV-DARK-b：摻水假藥
     h += '<div class="ttl" style="left:340px;top:3px">已會的圖譜（點一下填料）</div>';
     const kr = G.knownRecipes().filter((r) => r.kind === 'med');
     kr.slice(0, 8).forEach((r, j) => {
@@ -994,6 +1000,7 @@
     if (PDX) h += PDX.wildHtml(S); // DEV-SICK：流浪商人（到了才看得到）
     if (STX) h += STX.wildHtml(S); // DEV-NODE：新地點的建築與「看」的動作
     if (BKX) h += BKX.wildHtml(S); // DEV-BLACK：埋伏、回到街上
+    if (HDX) h += HDX.wildHtml(S); // DEV-HAND：聚落夜裡下手、扛著的人、等交錢、救人
     if (GVX) h += GVX.wildHtml(S); // DEV-GRAVE：墳場、渡口
     if (MGX) h += MGX.wildHtml(); // DEV-MAGIC-a：義莊窯邊廬教掌燈祝、引歸咒
     G.wildPoints(S.loc).forEach((p) => {
@@ -1054,12 +1061,13 @@
   }
 
   // ---------- 戰鬥 ----------
-  const INTENT = { atk: ['⚔ 攻擊', ''], heavy: ['✕ 重擊', 'heavy'], bleed: ['撕咬・流血', ''], poison: ['毒咬・下毒', 'poison'], drain: ['吸血', 'poison'], corrupt: ['紅霧・侵蝕', 'heavy'] };
+  const INTENT = { atk: ['⚔ 攻擊', ''], heavy: ['✕ 重擊', 'heavy'], bleed: ['撕咬・流血', ''], poison: ['毒咬・下毒', 'poison'], drain: ['吸血', 'poison'], corrupt: ['紅霧・侵蝕', 'heavy'], spell: ['✦ 施術', 'heavy'] }; // DEV-MAGIC-e：spell 施術
   function intentHtml(e, stun) {
     const it = e.intent; if (!it) return '';
     if (stun) return '<div class="intent guard">措手不及</div>';
     if (e.sb || e.stag > 0) return '<div class="intent guard">失衡：還沒站穩</div>';
     if (it.k === 'charge') return '<div class="intent charge" title="蓄力：下一次出手必為重擊">蓄力：將重擊</div>';
+    if (it.k === 'chant') return '<div class="intent charge" title="吟唱：下一次出手必為施術；打得斷">○ 吟唱：將施術</div>'; // DEV-MAGIC-e
     if (it.k === 'guard') return '<div class="intent guard">◆ 防禦 +6</div>';
     const I = INTENT[it.k] || INTENT.atk;
     return '<div class="intent ' + I[1] + '">' + I[0] + ' ' + it.range[0] + '–' + it.range[1] + '</div>';
@@ -1075,7 +1083,7 @@
   }
   // ---------- DEV-ATB-2 出手順序列（SPEC-ATB 重啟對照 R.3）：上方中央 8 格，接下來的出手由左到右，同一單位可重複 ----------
   const AT = window.SHL_ATB;
-  const IMARK = { atk: ['●', '攻擊'], heavy: ['▲', '重擊'], bleed: ['◆', '流血'], poison: ['■', '下毒'], drain: ['◐', '吸血'], corrupt: ['★', '侵蝕'], charge: ['△', '蓄力'], guard: ['□', '防禦'] }; // §10.1 記號不靠顏色
+  const IMARK = { atk: ['●', '攻擊'], heavy: ['▲', '重擊'], bleed: ['◆', '流血'], poison: ['■', '下毒'], drain: ['◐', '吸血'], corrupt: ['★', '侵蝕'], charge: ['△', '蓄力'], guard: ['□', '防禦'], chant: ['○', '吟唱'], spell: ['✦', '施術'] }; // §10.1 記號不靠顏色；chant、spell：DEV-MAGIC-e
   let orderPeek = null; // 預演中的行動（null＝沒有預演）
   // 後搖剩幾息 N＝(−b)÷(10×v)：N<1 進位到 0.1、N≥1 進位到 0.5（§8.0.3 第 4 點）
   function lagTxt(b, v) { const n = -b / (10 * v); return String(n < 1 ? Math.ceil(n * 10 - 1e-9) / 10 : Math.ceil(n * 2 - 1e-9) / 2); }
@@ -1187,11 +1195,13 @@
     let h = '<div class="epitaph" data-testid="epitaph"><div class="sub">墓誌銘</div><h1 data-testid="epitaph-title">' + esc(d.name) + '之墓</h1><div class="ep-sub" data-testid="epitaph-sub">' + (d.ident ? [d.ident.main, d.ident.guild].filter(Boolean).map((x) => esc(x) + '・').join('') : '') + '平民出身・享年 ' + d.age + '・卒於' + d.when + '・' + d.where + '</div>';
     h += '<div class="ep-line">死因：<b>' + esc(d.cause) + '</b></div>';
     if (d.epitaph && d.epitaph.graveReason === 'yz_grudge') h += '<div class="ep-line" data-testid="epitaph-yz">' + D.GRAVE_STR.noGrave + '</div>'; // DEV-GRAVE
+    if (d.epitaph && D.EVIL_STR) ['renluSold', 'rescued'].forEach((k) => { if (d.epitaph[k] >= 1) h += '<div class="ep-line" data-testid="epitaph-' + k + '">' + tx(D.EVIL_STR[k === 'renluSold' ? 'epiSold' : 'epiRescued'], { n: d.epitaph[k] }) + '</div>'; }); // DEV-EVIL-a：經手、救回（SPEC-EVIL 10.4）
     h += '<div class="ep-line">行走 ' + d.hours + ' 小時，歷 ' + d.days + ' 日（' + d.date + '）</div>';
     h += '<div class="ep-line">擊殺 ' + d.kills + '・採集 ' + d.gathers + '・製作 ' + d.crafts + '・委託 ' + d.bounties + '・傳聞 ' + d.rumors + '</div>';
     h += '<div class="ep-line">探得 ' + d.finds + ' 處・見聞 ' + d.codex + '/' + Object.keys(G.LORE().CODEX).length + (d.rep ? '・' + d.rep : '') + '</div>';
     if (d.fame && (d.fame.top[1] >= D.FAME.TIERS[1][0] || d.fame.title)) { const fm = d.fame, ST = D.FAME_STR; h += '<div class="ep-line" data-testid="epitaph-fame">' + [tx(ST.epi, { line: D.FAME.NAMES[fm.top[0]], tier: D.FAME.TIERS[FMX ? FMX.tierOfV(fm.top[1]) : 1][1], v: Math.round(fm.top[1]) }), fm.title ? tx(ST.epiTitle, { title: esc(fm.title) }) : '', fm.repute ? tx(ST.epiRepute, { name: D.FAME.REPUTE.find((r) => r.id === fm.repute).name }) : ''].filter(Boolean).join('・') + '</div>'; } // DEV-FAME-a 9.3
     if (d.fame && d.fame.works) h += '<div class="ep-line" data-testid="epitaph-works">' + tx(D.FAME_STR.epiWorks, { n: d.fame.works }) + (d.fame.best ? '・' + tx(D.FAME_STR.epiBest, { name: esc(d.fame.best) }) : '') + '</div>'; // DEV-FAME-b 7.4⑤
+    if (d.wu) h += '<div class="ep-line" data-testid="epitaph-wu">' + esc(d.wu) + '</div>'; // DEV-MAGIC-d
     h += '<div class="ep-line">' + d.attrs + '</div>';
     h += '<div class="ep-line">所長：' + d.profs + '</div>';
     h += '<div class="ep-line">所習：' + (d.skills.length ? d.skills.join('、') : '無') + '・最多銀兩 ' + d.maxSilver + '</div>';
@@ -1299,8 +1309,14 @@
       h += PDX.overlayHtml(S); // DEV-SICK：流浪商人的貨架
     } else if (S.overlay === 'law' && LAWX) {
       h += LAWX.overlayHtml(S);
+    } else if ((S.overlay === 'casino_bj' || S.overlay === 'casino_slot') && CSX) {
+      h += CSX.overlayHtml(S); // DEV-CASINO：湊廿一、搖錢匣
     } else if (S.overlay === 'black' && BKX) {
       h += BKX.overlayHtml(S); // DEV-BLACK：黑水帳、偷東西
+    } else if (S.overlay === 'pit' && window.SHL_PITUI) {
+      h += window.SHL_PITUI.html(S); // DEV-ARENA-b：鬥坑（js/ui_pit.js）
+    } else if (S.overlay === 'wuask' && MGX) {
+      h += MGX.askHtml(); // DEV-MAGIC-d：禁術的確認框（施術、研讀殘頁）
     } else if (S.overlay === 'route' && RTX) {
       h += RTX.overlayHtml(S); // DEV-ROUTE：入會、差事、升階、退會
     } else if (S.overlay === 'help') {
@@ -1566,10 +1582,15 @@
       case 'sick': return SKX && SKX.uiAct(v); // DEV-SICK
       case 'ped': return PDX && PDX.uiAct(v); // DEV-SICK 流浪商人
       case 'black': return BKX && BKX.uiAct(v); // DEV-BLACK
+      case 'hand': return HDX && HDX.uiAct(v); // DEV-HAND
+      case 'casino': return CSX && CSX.uiAct(v); // DEV-CASINO
       case 'grave': return GVX && GVX.uiAct(v); // DEV-GRAVE
+      case 'pit': return window.SHL_PITUI && window.SHL_PITUI.act(v); // DEV-ARENA-b
       case 'magic': return MGX && MGX.uiAct(v); // DEV-MAGIC-a
       case 'dun': return DUNX && DUNX.uiAct(v); // DEV-DUN-a
+      case 'evil': return window.SHL_EVIL && window.SHL_EVIL.uiAct(v); // DEV-EVIL-a
       case 'rel': return NPX && NPX.relAct && NPX.relAct(v); // DEV-NPC-B1
+      case 'favor': return FVX && FVX.uiAct(v); // DEV-FAVOR-b：捐輸、還帳
       case 'kid': return CHX && CHX.act(v); // DEV-CHILD
       case 'restart': return G.restart();
       case 'restartAsk': if (window.confirm('確定放棄此生？存檔將刪除。')) G.restart(); return;
@@ -1608,6 +1629,7 @@
   document.addEventListener('keydown', (ev) => {
     const S = G.state; if (!S) return;
     if (ev.key === 'Escape' && S.overlay) return G.setOverlay(S.overlay);
+    if ((S.overlay === 'casino_bj' || S.overlay === 'casino_slot') && CSX && CSX.key(ev)) return; // DEV-CASINO：湊廿一 Enter／H／S／D／← →；搖錢匣 Space／R
     if (!S.combat || S.overlay) return;
     if (ev.shiftKey && /^Digit[1-9]$/.test(ev.code)) { ev.preventDefault(); flushFx(); G.setTarget(+ev.code.slice(5) - 1); return; } // Q-ATB-12 甲：Shift＋數字直選目標（編號 1–9）
     else if (ev.key >= '1' && ev.key <= '9') { flushFx(); const a = G.combatActions()[+ev.key - 1]; if (a && !a.disabled && G.state.combat) G.combatAction('do', a.id); }

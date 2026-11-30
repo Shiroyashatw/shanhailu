@@ -197,5 +197,5 @@ window.SHL_DARK = (function () {
   // 剿匪事件「通風報信」：流向 tip（匪勢目標 +1，3 日）、pend.duanlu（窮奇寨）
   function tip() { add('tip', 1); if (RT()) RT().hookRep('duanlu', 1); }
 
-  return { C, X, n, add, first, reg, match, takes, price, capLeft, sold, trace, hes, tip };
+  return { C, X, n, add, first, reg, match, takes, needOk, price, capLeft, sold, trace, hes, tip };
 })();

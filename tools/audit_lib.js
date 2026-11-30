@@ -26,6 +26,11 @@ if (process.env.AUDIT_FAME) {
   FILES.splice(FILES.indexOf('atb.js'), 0, 'npc_names.js', 'npc_data.js');
   FILES.push('npc.js', 'fame.js');
 }
+// DEV-FAVOR-b：環境變數 AUDIT_FAVOR=1 時多載地方好感（favor_data、favor），量 Q5 聚落收留通緝第 2 檔（audit_surv.js 的 w2Grace）
+if (process.env.AUDIT_FAVOR) {
+  FILES.splice(FILES.indexOf('atb.js'), 0, 'favor_data.js');
+  FILES.push('favor.js');
+}
 function load() {
   global.window = {};
   global.location = { search: '' };

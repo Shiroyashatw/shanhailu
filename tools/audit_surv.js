@@ -12,6 +12,7 @@
  *   lodge       對照：DEV-BAL2 的兇名借宿策略（audit_lodge.js 的 xiongLodge；每天進灰窯鎮的天星分號買賣，不會治病）
  *   prepCotton  DEV-SEASON-2：prep 再加「秋末買棉襖」（秋 26 日起回灰窯的傍晚，身上沒有棉襖、錢夠（留 10 兩）就在天星分號買一件穿上）
  *   naive       不準備：平民「不規劃」（audit_agent.js 的 naive：隨機去一個野外地點，餓了才吃、冷了才想生火、不治病）
+ *   w2／w2Grace DEV-FAVOR-b：通緝第 2 檔、準備充足；w2Grace 是窯工棚戶恩人（Q5 收留），每晚回棚戶借宿（見 PrepW2）
  *   xiongNaive  不準備：兇名簡易版（audit_agent.js 的 dayXiong：火折子 2、乾餅 3，每三天回鎮一次，晚上一律野外，不治病）
  */
 'use strict';
@@ -98,10 +99,46 @@ class PrepCotton extends Prep {
   }
 }
 
+// DEV-FAVOR-b（SPEC-FAVOR 待驗算第 4 項）：通緝第 2 檔（善惡常人；王法 W 每天釘在 22（一天淡不到 20 以下），城門罰 10 兩；釘在 30 罰 18 兩，兩組都在 7 日內餓死，量不出差別）、準備充足。客棧不收，撿骨師營地照收。
+//   w2       照 prep 的日程（兩天一輪，一晚撿骨師營地、一晚岔口露宿）
+//   w2Grace  窯工棚戶（gd12，灰窯旁的末端點）是恩人：Q5 收留通緝第 2 檔，每晚都回棚戶借宿（每 3 日一晚免費）；白天岔口、青霧藥林採到 14:00，回灰窯賣貨補貨（一天進一次城門）
+class PrepW2 extends Prep {
+  pin() {
+    const S = this.S, L = this.W.SHL_LAW;
+    if (!S.wanted.wang) L.addW('wang', 'steal', { dw: 12 });
+    if (S.wanted.wang) Object.assign(S.wanted.wang, { w: 22, tier: 2 });
+    if (this.o.grace) { const f = this.W.SHL_FAVOR.F(); f.v.gd12 = 80; f.peak.gd12 = 'grace'; }
+  }
+  lodge() { return this.o.grace && this.S.loc === 'gd12' ? Lodger.prototype.lodge.call(this, 'gd12', 'gd12_1') : super.lodge(); }
+  dayPrep() {
+    this.pin();
+    if (!this.o.grace) return super.dayPrep();
+    this.treat();
+    if (this.inTown()) this.settle();
+    this.dayMark(); if (this.dead()) return;
+    if (this.stormSeen() && this.S.loc === 'gd12') { for (let i = 0; i < 6 && this.hour() < 18 && !this.dead(); i++) this.waitPhase(); if (!this.lodge()) this.makeCampOrWait(); return; }
+    if (this.go('chakou')) { this.gatherHere(['herb'], 11); if (this.go('qingwu')) this.gatherHere(['herb'], 14); } // 從棚戶直接走（經過灰窯不進城，不過城門）
+    if (this.dead()) return;
+    if (this.go('chakou') && this.go('huiyao')) {
+      const G = this.G; this.sellAll('market', SELL);
+      const late = this.season() === 3 || (this.season() === 2 && this.day() >= 80);
+      [['tinder', 5], ['wood', late ? 20 : 10], ['bread', 10]].forEach(([k, n]) => { if (G.countItem(k) < n) this.buy('market', k, n - G.countItem(k), k); });
+      [['tarp', 50], ['bedroll', 50]].forEach(([k, keep]) => { if (!G.countItem(k) && this.S.silver >= keep) this.buy('market', k, 1, k); });
+      if (G.countItem('pot_hp') < 2) this.buy('apoth', 'pot_hp', 2 - G.countItem('pot_hp'), 'pot_hp');
+      this.eat(60);
+    }
+    if (this.dead()) return;
+    if (this.go('gd12') && this.lodge()) return;
+    if (this.S.scene === 'wild') this.makeCamp({ fire: true }); else this.makeCampOrWait();
+  }
+}
+
 const GROUPS = {
   prep: (sd) => { const p = new Prep(sd, { xiong: true, lodge: true }); p.dayXiongCare = p.dayPrep; return [p, 'xiong']; },
   prepCotton: (sd) => { const p = new PrepCotton(sd, { xiong: true, lodge: true }); p.dayXiongCare = p.dayPrep; return [p, 'xiong']; },
   lodge: (sd) => { const p = new Lodger(sd, { xiong: true, lodge: true }); p.dayXiongCare = p.dayXiongLodge; return [p, 'xiong']; },
+  w2: (sd) => { const p = new PrepW2(sd, { lodge: true }); p.dayXiongCare = p.dayPrep; return [p, 'xiong']; },
+  w2Grace: (sd) => { const p = new PrepW2(sd, { lodge: true, grace: true }); p.dayXiongCare = p.dayPrep; return [p, 'xiong']; },
   naive: (sd) => [new P.Player(sd, {}), 'naive'],
   xiongNaive: (sd) => [new P.Player(sd, { xiong: true }), 'xiongNaive'],
 };
