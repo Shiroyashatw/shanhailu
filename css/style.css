@@ -371,11 +371,23 @@ b.rk3 { padding: 0 4px; }
 .cstage { position: absolute; left: 0; top: 0; width: 796px; height: 500px; background: var(--hatch); background-size: cover; border-bottom: 1px solid var(--line-soft); }
 .chead { position: absolute; left: 6px; top: 6px; right: 6px; height: 24px; z-index: 3; }
 .chead .pill { height: 24px; padding: 0 10px; font-weight: 700; }
-.order { position: absolute; left: 300px; top: 0; height: 24px; display: flex; align-items: center; gap: 4px; }
-.order .sub { color: var(--ink-2); }
-.order .o { width: 24px; height: 24px; border: 1px solid var(--line); background: #100f0c; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
-.order .o.you { background: var(--gold); border-color: var(--gold); color: #171512; }
-.chead .nextup { position: absolute; right: 84px; top: 0; height: 24px; line-height: 24px; font-size: 12px; color: var(--ink-2); text-shadow: 0 0 3px #000; }
+/* DEV-ATB-2 出手順序列（SPEC-ATB R.3）：舞台 x 256–540、y 4–38，8 格 32、格距 4；你＝金框、首領＝橙框、預估＝虛框淡色 */
+.order { position: absolute; left: 250px; top: -2px; height: 32px; display: flex; align-items: center; gap: 4px; }
+.order .olab { position: absolute; right: 100%; margin-right: 6px; top: 8px; font-size: 11px; color: var(--ink-2); white-space: nowrap; text-shadow: 0 0 3px #000; }
+.order.peek .olab { color: var(--jade); font-weight: 700; }
+.order .o { position: relative; width: 32px; height: 32px; border: 1px solid var(--ink-3); background: rgba(16, 15, 12, .92); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex: none; cursor: default; }
+.order .o .px { width: 28px; height: 28px; }
+.order .o.boss { border-color: var(--r-legend); }
+.order .o.you { border: 2px solid var(--gold); }
+.order .o.now { box-shadow: 0 0 0 1px #000, 0 0 6px var(--gold); }
+.order .o.est { border-style: dashed; }
+.order .o.est > .px, .order .o.est > .gl { opacity: .5; }
+.order .o.hl, .order .o:focus { outline: 2px solid var(--jade); outline-offset: 1px; z-index: 1; }
+.order.peek .o { background: rgba(28, 40, 33, .92); }
+.order .ono { position: absolute; left: -1px; top: -1px; min-width: 11px; height: 11px; padding: 0 1px; background: #100f0c; border: 1px solid var(--ink-3); font-size: 9px; line-height: 9px; text-align: center; color: var(--ink); }
+.order .oi { position: absolute; right: 0; bottom: -1px; font-size: 10px; line-height: 10px; color: var(--ink); text-shadow: 0 0 2px #000, 0 0 2px #000; }
+.order .oi.heavy { color: #ff8a7a; }
+.order .oell { width: 10px; text-align: center; color: var(--ink-2); font-size: 12px; text-shadow: 0 0 3px #000; }
 .enemy { position: absolute; top: 60px; width: 200px; height: 420px; cursor: pointer; z-index: 2; }
 .enemy .ename { position: absolute; left: 0; width: 200px; top: 0; text-align: center; font-weight: 700; font-size: 15px; text-shadow: 0 0 4px #000, 0 1px 0 #000; }
 .enemy.boss .ename { color: var(--r-legend); }
@@ -601,7 +613,16 @@ h4 { margin-top: 0; }
 @keyframes cshake { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(-5px, 2px); } 50% { transform: translate(4px, -2px); } 75% { transform: translate(-2px, 1px); } }
 @keyframes cshake2 { 0%, 100% { transform: translate(0, 0); } 15% { transform: translate(-10px, 4px); } 35% { transform: translate(9px, -4px); } 55% { transform: translate(-6px, 3px); } 75% { transform: translate(4px, -1px); } }
 .enemy { top: 40px; height: 380px; }
-.enemy .est { position: absolute; left: 0; width: 200px; top: 46px; height: 16px; display: flex; justify-content: center; gap: 2px; }
+.enemy .est { position: absolute; left: 0; width: 200px; top: 50px; height: 16px; display: flex; justify-content: center; gap: 2px; }
+.enemy .est .stc.lag { width: auto; padding: 0 2px; color: var(--ink-2); font-size: 10px; text-shadow: 0 0 3px #000; }
+.enemy .ename .eno { display: inline-block; min-width: 16px; height: 16px; margin-right: 4px; border: 1px solid var(--ink-3); background: rgba(16, 15, 12, .92); font-size: 11px; line-height: 14px; vertical-align: 2px; color: var(--ink); }
+.enemy .eatb { position: absolute; left: 30px; top: 33px; width: 140px; height: 3px; background: #0f0e0c; }
+.enemy .eatb > i, .patb > i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--gold-d); }
+.enemy .ehpn { top: 37px; line-height: 13px; }
+.enemy.hl .ename { color: var(--jade); }
+.enemy.hl .ehp { box-shadow: 0 0 0 2px var(--jade); }
+.plate.hl { box-shadow: 0 0 0 2px var(--jade); }
+.patb { position: absolute; left: 0; top: 27px; width: 130px; height: 3px; background: #0f0e0c; }
 .enemy .est .stc { width: 16px; height: 16px; border: 0; background: transparent; }
 .enemy .intent { top: 66px; }
 .enemy .intent.poison { border-color: #8c6fb0; color: #c9b3e6; }

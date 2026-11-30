@@ -180,9 +180,10 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   await page.goto(base + 'index.html?fx=0&walk=0'); await page.waitForSelector('[data-testid=combat]');
   const back = await ev(page, `const c = S.combat; return JSON.stringify({ atb: c.atb, b: c.enemies.map((e) => e.b), round: c.round });`);
   check('AC-ATB-2 存檔載入後，條、刻數、手數還原，照樣等你輸入', back === snap, { snap, back });
-  const ui = await page.evaluate(() => ({ round: document.querySelector('[data-testid=round]').textContent, n: document.querySelectorAll('[data-testid=order] .o').length, first: document.querySelector('[data-testid=order] .o').textContent, next: (document.querySelector('[data-testid=next-actor]') || {}).textContent }));
-  const nx = await ev(page, `const o = G.combatOrder(); return o[1].who === 'you' ? '還是你' : S.combat.enemies[o[1].who].name;`);
-  check('畫面（最少改動）：「第 N 手」、上方順序 8 格、最左是你，加一行「你出手後：下一個出手的是誰」', ui.round === '第 2 手' && ui.n === 8 && ui.first === '你' && ui.next === '你出手後：' + nx, ui);
+  // DEV-ATB-2：原本的「你出手後：某某」一行併進順序列（第 2 格就是你出手後的人，滑過寫出名字），改驗順序列本身
+  const ui = await page.evaluate(() => ({ round: document.querySelector('[data-testid=round]').textContent, n: document.querySelectorAll('[data-testid=order] .o').length, first: document.querySelector('[data-testid=order-0]').getAttribute('data-ono'), next: document.querySelector('[data-testid=order-1]').getAttribute('data-ono') }));
+  const nx = await ev(page, `return String(G.combatOrder()[1].who);`);
+  check('畫面：「第 N 手」、上方順序 8 格、最左是你，第 2 格是你出手後的下一個', ui.round === '第 2 手' && ui.n === 8 && ui.first === 'you' && ui.next === nx, ui);
   await shot(page, 'devatb-01-combat-two.png');
   await ev(page, `fight(Array(4).fill('bandit'), { ambush: true }); K.commit(); return true;`);
   await shot(page, 'devatb-02-combat-ambush-four.png');
