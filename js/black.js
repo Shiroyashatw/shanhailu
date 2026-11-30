@@ -147,7 +147,7 @@ window.SHL_BLACK = (function () {
         case 'stall': if (mk) return C.CH.stall; if (isContra(it) && ex) return C.CH.stall; if (!it.m && C.DRUG.stallItems.includes(it.k)) return APO * C.DRUG.stall; return 0;
         case 'guishi': {
           if (H() > 0) return 0;
-          const c = T().c;
+          const c = T().c + TM.modAdd('black.cut', {}); // DEV-EVIL-HS：黑水成員抽成少兩分
           if (mk) return C.CH.guishiA * (1 - c);
           if (isContra(it) && ex) return C.CH.guishiContraA * (1 - c);
           if (dark) return APO * C.DRUG.guishi;
@@ -226,14 +226,14 @@ window.SHL_BLACK = (function () {
 
   // ================= 稅卡（4.3）、暗路過路費（4.2）、出發與抵達 =================
   let trip = null, pend = null;
-  function checkP(q, n, tid) { if (!q && !n) return 0; const L = LAW(), sp = L ? L.sPub(tid) : 1, K0 = C.CHECK; return Math.min(K0.cap, (K0.a + K0.kq * q + K0.kn * n) * sp); }
+  function checkP(q, n, tid) { if (!q && !n) return 0; const L = LAW(), sp = L ? L.sPub(tid) : 1, K0 = C.CHECK; return Math.min(K0.cap, (K0.a + K0.kq * q + K0.kn * n) * sp) * TM.modMul('black.check', { tid }); } // DEV-EVIL-HS：黑水勢頭 ≥70 稅卡 ×LAW_WEAK
   // travel() 走之前：記下行程；過鹽驢棚或收牌攤收過路費；經過 GD-40／YK-09 照同一公式只查記號物，查到就停在稅卡
   function depart(to, p) {
     const s = S(); trip = { from: s.loc, to, edges: p.edges.slice() }; pend = null;
     const stops = p.edges.stops || [], c = cargo();
     const at = stops.filter((id) => C.TOLL_AT.includes(id));
     if (at.length && c.q + c.n_mark > 0) {
-      const fee = Math.ceil(C.ANLU_TOLL * (c.q + c.n_mark)), n = Math.min(fee, s.silver);
+      const fee = Math.ceil(C.ANLU_TOLL * TM.modMul('black.toll', {}) * (c.q + c.n_mark)), n = Math.min(fee, s.silver); // DEV-EVIL-HS：跑腿 0.5 → 0.3 兩/件
       s.silver -= n; K.log(n >= fee ? tx(STR.toll, { n, at: D.NODES[at[0]].name }) : STR.tollShort);
     }
     if (c.n_mark) {
@@ -294,7 +294,7 @@ window.SHL_BLACK = (function () {
       if (!G.isOpen(t) || x.raidDay === wday()) return false;
       x.raidDay = wday();
       const c = cargo(); if (!c.q_excess && !c.n_mark) return false;
-      const p = T().raid * (x.exposeUntil >= wday() ? C.EXPOSE.mult : 1);
+      const p = T().raid * (x.exposeUntil >= wday() ? C.EXPOSE.mult : 1) * TM.modMul('black.raid', {}); // DEV-EVIL-HS：盯稅卡 ×0.5、勢頭 ≥70 ×LAW_WEAK
       if (K.rnd() < p) {
         const ch = (c.q_excess ? [{ id: 'smuggle', ctx: { q_excess: c.q_excess } }] : []).concat(c.n_mark ? [{ id: 'stolen' }] : []);
         seizeAll();
@@ -472,14 +472,14 @@ window.SHL_BLACK = (function () {
   // ================= 鬼市：洗貨、暗方、追殺值的按鈕（3.3、8.2、9） =================
   const inGuishi = () => { const B = K.bld(); return !!(B && B.black === 'guishi' && S().scene === 'town'); };
   function washable(it) { return !!it && !!markOf(it) && !(it.k !== 'eq' && D.ITEMS[it.k].type === 'quest'); }
-  function washFee(it) { return Math.ceil(baseVal(Object.assign({}, it, { n: 1 })) * (it.k === 'eq' ? 1 : it.n) * T().w); }
+  function washFee(it) { return Math.ceil(baseVal(Object.assign({}, it, { n: 1 })) * (it.k === 'eq' ? 1 : it.n) * (T().w + TM.modAdd('black.wash', {}))); } // DEV-EVIL-HS：水客 w −0.03
   function svcOk() { if (!inGuishi()) return false; if (!G.isOpen(S().townTab)) { K.log(STR.guishiShut, 'bad'); K.emit(); return false; } if (H() > 0) { K.log(STR.hostile, 'bad'); K.emit(); return false; } return true; }
   function washIn(slot) {
     const s = S(), x = X(), it = s.pack[slot]; if (!svcOk() || !washable(it)) return false;
     if (x.wash.length >= C.WASH_SLOTS) { K.log(tx(STR.washFull, { n: C.WASH_SLOTS }), 'bad'); K.emit(); return false; }
     const fee = washFee(it); if (s.silver < fee) { K.log('銀兩不足。', 'bad'); K.emit(); return false; }
     s.silver -= fee; s.pack[slot] = null;
-    x.wash.push({ it, readyDay: wday() + C.WASH_DAYS, expire: wday() + C.WASH_EXPIRE, fee });
+    x.wash.push({ it, readyDay: wday() + C.WASH_DAYS + TM.modAdd('black.washDays', {}), expire: wday() + C.WASH_EXPIRE, fee }); // DEV-EVIL-HS：水客 1 日好
     LAW().act('wash', { seen: false });
     K.log(tx(STR.washGive, { what: G.itemName(it), fee }));
     K.commit(); return true;
@@ -563,6 +563,7 @@ window.SHL_BLACK = (function () {
     if (bid === 'dy_inn' && !x.known.yanlu) h += b('ask', STR.ask, false, 'black-ask');
     if ((bid === 'hy_board' || bid === 'yc_nest') && x.known.guishi) h += b('expose', STR.expose, x.exposeUntil >= wday(), 'black-expose');
     if (window.SHL_EVIL) h += window.SHL_EVIL.bldBtn(st, B); // DEV-EVIL-a：脫離過的邪派到鴉巢、破曉募兵處交帳
+    if (window.SHL_EVIL_HS) h += window.SHL_EVIL_HS.bldBtn(st, B); // DEV-EVIL-HS：黑水的帳（水票、替人還帳）、交水封包
     return h;
   }
   function wildHtml(st) {

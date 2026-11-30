@@ -131,6 +131,7 @@ window.SHL_EVIL = (function () {
     const t = oathOf(f, alt), d = day() + (t.days || C.OATH_DAYS);
     XW().oath = { f, alt: !!alt, deadline: d, done: {} };
     K.log(tx(STR.oathTook, { name: name(f), label: t.label || '', d: t.days || C.OATH_DAYS }), 'good');
+    TM.emit('evil.oath', { f, alt: !!alt }); // DEV-EVIL-HS：黑水的投名狀要交一包水封包
     return true;
   }
   // 4.3 noHuman：投名狀不得是販人（載入時檢查；e2e 收 console.error）
@@ -404,7 +405,7 @@ window.SHL_EVIL = (function () {
   }
 
   return {
-    X, known, learn, scan, contactOk, takeOath, canOath, oathLack, giveMark, explicit, toggleMark, outed, leak, witness, entered, refuse,
+    X, XW, known, learn, scan, contactOk, takeOath, canOath, oathLack, giveMark, explicit, toggleMark, outed, leak, witness, entered, refuse,
     hunts, covered, payHunt, confess, canConfess, power, addPower, drift, targets, extort, renluTouched, sync, install, infoHtml, bldBtn, uiAct,
   };
 })();
