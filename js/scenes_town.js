@@ -1209,6 +1209,7 @@ reg.list = function () { return (typeof base.list === 'function' ? base.list() :
 reg.size = function (id) { return own.call(URLS, id) ? [NW * 2, NH * 2] : (typeof base.size === 'function' ? base.size(id) : null); };
 reg.buildings = bld;
 reg.spots = spots;
+reg.planUrl = function (id) { return own.call(URLS, id) ? URLS[id] : null; }; // DEV-ART2-d：地方場景拿平面圖當地面、切建築立牌
 reg.townRenderMs = now() - T0;
 window.SHL_SCENES = reg;
 })();

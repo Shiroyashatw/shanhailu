@@ -60,3 +60,19 @@
 .trip-pass { position: absolute; opacity: 0; padding: 0 5px; height: 16px; line-height: 16px; font-size: 11px; font-family: var(--serif); white-space: nowrap; color: #1e1b17; background: rgba(236, 229, 212, .85); border-bottom: 1px solid rgba(43, 38, 32, .5); }
 .trip-veil { position: fixed; inset: 0; z-index: 9000; cursor: progress; background: transparent; }
 .trip-bar .dhint { flex: 1; text-align: right; }
+/* DEV-ART2-d 地方場景（赤石廢礦、灰窯鎮）：.lc＝舞台畫在底下，DOM 的名牌、採集點、建築可點區疊在立牌上 */
+.wildscene.lc, .plan.lc { background: #ece5d4 !important; overflow: hidden; }
+.lc .spotrow { position: absolute; inset: 0; display: block; pointer-events: none; z-index: 3; }
+.lc .spotrow .btn { position: absolute; transform: translateX(-50%); pointer-events: auto; white-space: nowrap; font-family: var(--serif); background: rgba(236, 229, 212, .9); color: #1e1b17; border-color: rgba(43, 38, 32, .6); }
+.lc .spotrow .btn.on { background: #a8332a; color: #f6f0e2; border-color: #a8332a; }
+.lc .scap { background: rgba(236, 229, 212, .88); color: #3a342c; border-color: rgba(43, 38, 32, .35); }
+.lc .gptl { background: rgba(236, 229, 212, .9); color: #1e1b17; border-color: rgba(43, 38, 32, .45); }
+.lc .gpt { background: rgba(246, 240, 226, .82); border-color: #8a6a3c; }
+.lc .gpt.done .px { opacity: .45; }
+.lc.lc-walk .gpt, .lc.lc-walk .gptl, .lc.lc-walk > .bld { visibility: hidden; }
+.lc .bld:hover { border-color: rgba(168, 51, 42, .55); }
+.lc-layer { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.lc .walker .px { display: none; }
+.lc .walker { transform-origin: 50% 100%; }
+.lc .walker img.lw { position: absolute; left: 0; bottom: 0; width: 32px; height: 48px; image-rendering: pixelated; filter: drop-shadow(0 2px 1px rgba(20, 18, 16, .35)); }
+.lc[data-mood~=night] .walker img.lw { filter: brightness(.62) saturate(.6); }

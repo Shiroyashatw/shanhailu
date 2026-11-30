@@ -760,7 +760,7 @@
   }
   function rebuild() { if (!EL || !LAST) return; rebuildDom(); applyFrame(true); syncTiles(true); }
   // DEV-MAP-INK／DEV-ART2-b：水墨底圖接上或拿下（瓦片層藏起來／放回來）；載入完成只接畫布，開關真的變了才重排
-  function inkLayer() { const on = inkOn(); TW.style.display = on ? 'none' : ''; EL.classList.toggle('ink', on); if (on) INK().mount(EL); else INK().unmount(); }
+  function inkLayer() { const on = inkOn(); TW.style.display = on ? 'none' : ''; EL.classList.toggle('ink', on); if (on) INK().mount(EL); else { INK().unmount(); if (INK().slowNote) INK().slowNote(EL); } }
   function inkSync() { if (!EL || !LAST || !INK()) return; const was = EL.classList.contains('ink'), wasSt = EL.classList.contains('st'); inkLayer(); EL.classList.toggle('st', standOn()); if (was !== inkOn() || wasSt !== standOn()) rebuild(); else { applyFrame(true); const b = EL.querySelector('.wink'); if (b) b.classList.toggle('on', INK().status() === 'ready'); } }
   function zoomStep(dir, px, py) {
     const base = ANIM ? ANIM.to : V, i = ladderIdx(base.z), j = clamp(i + dir, 0, ZL.length - 1);

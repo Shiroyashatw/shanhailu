@@ -410,13 +410,21 @@
     var pal = {}; if (A.pal) Object.keys(A.pal).forEach(function (k) { pal[k] = A.pal[k]; }); if (night) Object.keys(NIGHT).forEach(function (k) { pal[k] = NIGHT[k]; });
     return (CACHE[key] = paint(A.rows, A.w, A.h, pal));
   }
-  function fig(dir, k, lamp) {
-    var key = 'fig:' + dir + ':' + k + ':' + (lamp ? 1 : 0);
-    if (!CACHE[key]) CACHE[key] = paint(figRows(dir, k, lamp), 16, 24, {});
+  // DEV-ART2-d：街上路人共用同一副走路幀，只換衣帽的顏色（v＝man、woman、elder、child、soldier；不給＝主角）
+  var VAR = {
+    man: { z: '#4b4640', s: '#736d64', S: '#9c958a', t: '#9c958a', B: '#736d64', b: '#4b4640' },
+    woman: { z: '#6e2018', s: '#b5382c', S: '#dc6350', t: '#2b2723', B: '#40291a', b: '#2b2723' },
+    elder: { z: '#736d64', s: '#c6bfb1', S: '#d8cfbd', t: '#c6bfb1', B: '#9c958a', b: '#736d64' },
+    child: { z: '#2f5a45', s: '#5f9a7a', S: '#93c9a8', t: '#2b2723', B: '#40291a', b: '#2b2723' },
+    soldier: { z: '#6e2018', s: '#2b2723', S: '#4b4640', t: '#b5382c', B: '#6e2018', b: '#40291a' },
+  };
+  function fig(dir, k, lamp, v) {
+    var key = 'fig:' + dir + ':' + k + ':' + (lamp ? 1 : 0) + (v ? ':' + v : '');
+    if (!CACHE[key]) CACHE[key] = paint(figRows(dir, k, lamp), 16, 24, VAR[v] || {});
     return CACHE[key];
   }
   var URLS = {};
-  function figUrl(dir, k, lamp) { var key = dir + ':' + k + ':' + (lamp ? 1 : 0); if (!URLS[key]) { try { URLS[key] = fig(dir, k, lamp).toDataURL('image/png'); } catch (e) { URLS[key] = ''; } } return URLS[key]; }
+  function figUrl(dir, k, lamp, v) { var key = dir + ':' + k + ':' + (lamp ? 1 : 0) + (v ? ':' + v : ''); if (!URLS[key]) { try { URLS[key] = fig(dir, k, lamp, v).toDataURL('image/png'); } catch (e) { URLS[key] = ''; } } return URLS[key]; }
 
   // ---------------- 哪個點用哪一張 ----------------
   // 灰窯原 15 區各一張；第二區先用同類型的（SPEC-ART2 10.1：第二區的區立牌之後另畫）
