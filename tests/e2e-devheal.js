@@ -241,7 +241,8 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   check('[行醫・選藥] 點看診 → 列出行囊裡的藥（主性、無名、對症診金）', h1.meds === 5 && /止血為主/.test(h1.txt) && /無名/.test(h1.txt) && /對症診金 8 兩/.test(h1.txt), h1);
   await shot(page, 'devheal-05-pick-medicine.png');
   // 對症：凡品止血散（名藥） → 診金 round(12×1.5)=18、聲望 +1、輕善、花 0.5 小時（DEV-BAL1：止血散灰窯行情 5 → 12，診金跟著收購價走）
-  const zxi = await ev(page, `return idx((x) => x.k === 'pot_zx' && !x.m);`);
+  // DEV-DARK-b（SPEC-DARK 3.4）：社員在藥鋪的藥爐照方子煉的凡品帶藥印（m.sign），不再是沒有 m 的店貨樣子
+  const zxi = await ev(page, `return idx((x) => x.k === 'pot_zx' && (!x.m || (x.m.sign && x.m.grade === 'white')));`);
   const h2pre = await ev(page, `return { t: S.t, s: S.silver, r: S.rep.xuanhu, k: S.karma ? S.karma.k : 0, kl: S.karma ? S.karma.log.length : 0, n: G.countItem('pot_zx') };`);
   await page.click('[data-testid=heal-give-' + zxi + ']');
   const h2 = await ev(page, `const p = HL.patients('hy_apoth')[0]; return { dt: S.t - ${h2pre.t}, fee: S.silver - ${h2pre.s}, rep: Math.round((S.rep.xuanhu - ${h2pre.r}) * 100) / 100, used: ${h2pre.n} - G.countItem('pot_zx'), st: HL.stateOf(p.id), msg: document.querySelector('[data-testid=route-msg]').textContent, karma: S.karma.log.slice(-1)[0], kdk: S.karma.k - ${h2pre.k}, cured: R.tallyOf('xh:cure') };`);
@@ -274,12 +275,12 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   // DEV-SICK 改表：「疲病」不在新症狀表（SPEC-SICK 第 3 節），第二個症狀改用風寒（驅寒湯：主性暖、強度中；收購價 5，診金同樣 8 兩）
   const h5 = await ev(page, `window.__un(); window.__un = only('wound', 'fenghan'); HC.pTwo = 1; adv(24); daytime(); town('huiyao', 'hy_apoth'); clearPt(); give('soup_qh', 2); mk([['herb_zx', 2], ['leech_gland', 1]], 'salt', null, 'white', 'r_zx', 2);
     const p = HL.patients('hy_apoth')[0]; const s0 = S.silver, r0 = S.rep.xuanhu;
-    HL.give(p.id, idx((x) => x.k === 'pot_zx' && !x.m)); const mid = { st: JSON.parse(JSON.stringify(HL.stateOf(p.id))), fee: S.silver - s0, msg: lastLog() };
+    HL.give(p.id, idx((x) => x.k === 'pot_zx' && (!x.m || (x.m.sign && x.m.grade === 'white')))); const mid = { st: JSON.parse(JSON.stringify(HL.stateOf(p.id))), fee: S.silver - s0, msg: lastLog() };
     HL.give(p.id, idx((x) => x.k === 'soup_qh')); return { syms: p.syms, mid, fee: S.silver - s0, rep: Math.round((S.rep.xuanhu - r0) * 100) / 100, st: HL.stateOf(p.id), want: Math.round(12 * 1.5) + Math.round(5 * 1.5) };`); // DEV-BAL1：止血散 12；驅寒湯 5
   check('[行醫・兩症] 外傷流血＋風寒：第一份對了還沒好（不給診金）、兩份都對才治好；診金兩份相加（止血散 18＋驅寒湯 8）、聲望 1+1+1=3', h5.syms.length === 2 && !h5.mid.st.done && h5.mid.fee === 0 && /還有/.test(h5.mid.msg) && h5.st.done && h5.fee === h5.want && h5.rep === 3, h5);
   await ui(page, `R.open('xuanhu'); R.uiAct('act:heal')`);
   await shot(page, 'devheal-08-two-symptoms.png');
-  const h5b = await ev(page, `clearPt(); const p = HL.patients('hy_apoth')[1]; HL.give(p.id, idx((x) => x.k === 'pot_zx' && !x.m)); HL.give(p.id, idx((x) => x.k === 'antidote')); return { st: HL.stateOf(p.id), syms: p.syms };`);
+  const h5b = await ev(page, `clearPt(); const p = HL.patients('hy_apoth')[1]; HL.give(p.id, idx((x) => x.k === 'pot_zx' && (!x.m || (x.m.sign && x.m.grade === 'white')))); HL.give(p.id, idx((x) => x.k === 'antidote')); return { st: HL.stateOf(p.id), syms: p.syms };`);
   check('[行醫・兩症] 第二份不對：整位沒治好（藥白費），當天不能再試', !h5b.st.done && h5b.st.fail && h5b.st.got.length === 1, h5b);
 
   // 重症：藥師才看得出；要強度夠高的生肌藥（回春丹）

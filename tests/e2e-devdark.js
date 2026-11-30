@@ -54,8 +54,8 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
 
   // ================= [a-1] 沒做暗事：流向帳不存在、沒有額外偏移與日誌 =================
   const a1 = await ev(page, `const n0 = S.log.length; for (let d = 2; d <= 12; d++) { S.t = (d - 1) * 1440; G._debug.newDay(d); }
-    const raw = DY.off ? DY.off() : {}; return { dark: S.dark === undefined, reg: DK.reg(true).length, buy: D.DARK.BUY.length, darkLog: S.log.slice(n0).filter((l) => /匠印|藥印|流向|匪窩/.test(l.text)).length, n: DK.n('arms') + DK.n('heal') + DK.n('tip') };`);
-  check('[a-1] 沒做暗事時沒有 S.dark、登記表是空的（買主在 b–e）、帳全 0、沒有額外日誌', a1.dark && a1.reg === 0 && a1.buy === 0 && a1.darkLog === 0 && a1.n === 0, a1);
+    const raw = DY.off ? DY.off() : {}; return { dark: S.dark === undefined, reg: DK.reg(true).filter((b) => !b.f).length, buy: D.DARK.BUY.length, darkLog: S.log.slice(n0).filter((l) => /匠印|藥印|流向|匪窩/.test(l.text)).length, n: DK.n('arms') + DK.n('heal') + DK.n('tip') };`);
+  check('[a-1] 沒做暗事時沒有 S.dark、D.DARK.BUY 是空的（行會的買主在 b–e）、帳全 0、沒有額外日誌', a1.dark && a1.reg === 0 && a1.buy === 0 && a1.darkLog === 0 && a1.n === 0, a1);
 
   // ================= [a-2] 登記表收貨、固定黑價、每日收量、換日 =================
   const a2 = await ev(page, `reset(); noon(); const o = {};

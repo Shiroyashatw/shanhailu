@@ -884,6 +884,7 @@
     const canOpen = st.ok || st.broken;
     h += '<button class="btn gold' + (canOpen ? '' : ' dis') + '" ' + (canOpen ? '' : 'disabled') + ' data-a="openFurnace" data-testid="btn-open-furnace" style="' + pos(130, 82, 96, 30) + '">打開藥爐</button>';
     h += '<div class="fline sub" style="left:232px;top:89px;width:102px">放料・嚐一口</div>';
+    const FKX = RTX && RTX.heal && RTX.heal.fake; if (FKX && S.pack.some(FKX.canDilute)) { const DL = G.Craft.K('yao').dilute; h += '<button class="btn" data-a="black" data-v="dilute" data-testid="btn-dilute" title="' + esc(DL.S.note) + '" style="' + pos(232, 50, 100, 26) + '">' + DL.S.btn + '</button>'; } // DEV-DARK-b：摻水假藥
     h += '<div class="ttl" style="left:340px;top:3px">已會的圖譜（點一下填料）</div>';
     const kr = G.knownRecipes().filter((r) => r.kind === 'med');
     kr.slice(0, 8).forEach((r, j) => {

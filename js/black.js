@@ -17,6 +17,7 @@ window.SHL_BLACK = (function () {
   const K = G._k, C = D.BLACK, STR = D.BLACK_STR, LD = D.LAW;
   const LAW = () => window.SHL_LAW, CR = window.SHL_CRAFT, GV = () => window.SHL_GRAVE; // GV：DEV-GRAVE 沼地渡口
   const DK = () => window.SHL_DARK; // DEV-DARK-a：黑買主登記表、每日收量、流向帳（js/dark.js）
+  const FK = () => window.SHL_ROUTE && window.SHL_ROUTE.heal && window.SHL_ROUTE.heal.fake; // DEV-DARK-b：摻水假藥的賣出判定（js/route_heal.js）
   const tx = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (v && v[k] !== undefined ? v[k] : m));
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -165,6 +166,8 @@ window.SHL_BLACK = (function () {
   function beforeSell(it, B) {
     const s = S(), mk = markOf(it), bid = s.townTab, NP = (D.NPCS[B.npc] || { name: B.name }).name;
     if (B.black === 'guishi' && H() > 0) { K.log(STR.hostile, 'bad'); return 'emit'; }
+    if (B.need && DK() && !DK().needOk(B.need)) { K.log(B.scout, 'bad'); return 'emit'; } // DEV-DARK-b：後巷三棟沒開門，照舊看一句
+    const fk = FK() && FK().before(it, B); if (fk) return fk; // DEV-DARK-b：假藥被當場看穿、這家店不收你的藥
     const db = DK() && DK().match(B, it); if (db) return DK().capLeft(db) > 0 ? null : (K.log(tx(D.DARK_STR.capFull, { name: NP }), 'bad'), 'emit'); // DEV-DARK-a：每日收量
     if (B.black === 'ferry' && GV()) { const r = GV().ferryBefore(it); if (r) return r; } // DEV-GRAVE：只收墓中物、每日上限
     if (B.black) return null;
@@ -189,6 +192,7 @@ window.SHL_BLACK = (function () {
   function afterSell(it, n, got, B) {
     const x = X(), mk = markOf(it), L = LAW(), db = DK() && DK().match(B, it, true);
     if (db) DK().sold(db, it, n); // DEV-DARK-a：善惡、同行檢舉、收量、流向帳照登記表
+    if (FK()) FK().after(it, n, B); // DEV-DARK-b：記下賣出的假藥（隔天擲認出）
     if (!B.black && !(mk && S().townTab === 'sg_tent')) return;
     if (L && !db) {
       if (mk) L.act('fence_sell', { seen: false, mark: mk.o });
@@ -245,6 +249,7 @@ window.SHL_BLACK = (function () {
   function arrive(id) {
     const tr = trip; trip = null;
     if (id === 'heitan') X().known.stall = true; // 走到野徑岔口黑攤就看得見
+    if (gangAmbush(id)) return true; // DEV-DARK-b：斷路幫搶地盤
     const L = LAW(); if (!L) return false;
     if (pend === id) {
       pend = null; const c = cargo();
@@ -327,7 +332,7 @@ window.SHL_BLACK = (function () {
         if (row.it.k === 'eq') { it = row.it; it.eq.mark = mark; G.shopRows().splice(idx, 1); }
         else { it = { k: row.it.k, n: 1, mark }; if (D.ITEMS[it.k].grade) it.q = D.ITEMS[it.k].grade; row.stock--; if (row.stock <= 0) G.shopRows().splice(idx, 1); }
         K.addItem(it); what = G.itemName(it);
-      } else { const n = K.ri(C.STEAL.street[0], C.STEAL.street[1]); s.silver += n; what = '一個錢袋（' + n + ' 兩）'; }
+      } else { const n = Math.round(K.ri(C.STEAL.street[0], C.STEAL.street[1]) * purseMul(s.loc)); s.silver += n; what = '一個錢袋（' + n + ' 兩）'; }
       K.gainProf('tou', 5, 20);
       K.log(tx(STR.stole, { what }), 'bad');
     } else K.log(STR.stoleFail, 'bad');
@@ -341,8 +346,53 @@ window.SHL_BLACK = (function () {
       else K.log(STR.seenNoLaw, 'bad');
     }
     TM.emit('black.steal', { bid: bid || null, ok, det }); // DEV-NPC-B1：偷店被看見，店的現任記仇
+    stealAfter(s.loc, ok, det); // DEV-DARK-b：治安脈衝、鎮衙加派
     s.overlay = null; drugOn = false;
     K.commit(); return { ok, det, drugged };
+  }
+
+  // ================= 偷竊、劫道的世界後果（SPEC-DARK 4.6，DEV-DARK-b；存在 S.dark，擲骰一律世界擲骰） =================
+  const AF = C.AFTER, GA = C.GANG;
+  const DX = (w) => DK() ? DK().X(w) : { watch: {}, gang: 0, gangUntil: -1 };
+  // 扒錢袋：繁榮的鎮錢袋鼓（P ÷ 50，夾 0.6–1.4）；沒有繁榮值的鎮（驛站）照 1
+  function purseMul(tid) { const T = S().world && S().world.towns, P = T && T[tid] ? T[tid].P : null, [b, lo, hi] = C.STEAL.streetP; return P === null || P === undefined ? 1 : clamp(P / b, lo, hi); }
+  function stealAfter(tid, ok, det) {
+    const DY = window.SHL_DYN, x = DK() && (ok || det) ? DX(true) : null; if (!x) return;
+    if (ok && DY && S().world.towns && S().world.towns[tid]) DY.addPulse(tid, { O: AF.stealO });
+    if (!det) return;
+    const d = day(), seen = (x.seen = x.seen || {}); seen[tid] = (seen[tid] || []).filter((v) => v > d - AF.watchDays).concat(d);
+    if (seen[tid].length >= AF.watchN && !(x.watch[tid] >= d)) { x.watch[tid] = d + AF.watchDays - 1; seen[tid] = []; K.log(tx(STR.watch, { town: D.NODES[tid] ? D.NODES[tid].name : tid }), 'bad'); }
+  }
+  const gangArea = (id) => GA.at.includes(id) || String((SITES.INFO[id] || {}).pt || '').indexOf(GA.pt) === 0;
+  const gangOn = () => DX().gangUntil >= day();
+  const gangN = () => DX().gang || 0;
+  function robAfter(loc, mark) {
+    if (!DK()) return;
+    const x = DX(true), A = AMB[loc] || {}, DY = window.SHL_DYN, d = day();
+    if (mark === 'star' && DY) DY.addPulse('huiyao', { P: AF.starP });       // 劫天星行商：灰窯繁榮 −0.2
+    if (mark === 'guan') x.watch[loc] = d + AF.patrolDays - 1;                   // 劫巡邏：這一段 5 日內發現率 +0.1
+    if (!A.road && gangArea(loc)) {                                             // 野徑劫道在斷路幫地盤
+      x.gang = (x.gang || 0) + 1;
+      if (x.gang >= GA.n) { x.gangUntil = d + GA.days - 1; K.log(tx(STR.gang.turf, { n: x.gang, d: GA.days }), 'bad'); }
+    }
+  }
+  if (TM) TM.mod('site.toll', (c) => (c.gang && S() && S().dark && gangOn() ? GA.toll : 1));
+  function gangAmbush(id) {
+    if (!DK() || !gangOn() || !gangArea(id) || S().combat) return false;
+    const x = DX(true), d = day(); if (x.gangDay === d) return false;   // 一天最多一次（打完回來不再擲）
+    if (K.wrnd('dark-gang:' + id, d, S().t % 1440) >= GA.ambushP) return false;
+    x.gangDay = d; K.log(STR.gang.ambush, 'bad');
+    K.startCombat(['bandit', 'bandit'], { type: 'event', node: id, then: id });
+    return true;
+  }
+  G.onEvent((ev) => { if (ev === 'bandit.wiped' && S() && S().dark) { S().dark.gang = 0; S().dark.gangUntil = -1; } });
+  // 孝敬：把劫來的貨（記號 c: 'rob'）全交給黑攤，不給錢，地盤帳 −1
+  function tribute() {
+    const s = S(), B = K.bld(); if (!B || B.black !== 'stall' || !gangN()) return false;
+    const got = []; s.pack.forEach((it, i) => { const mk = markOf(it); if (mk && mk.c === 'rob') { got.push(G.itemName(it)); s.pack[i] = null; } });
+    if (!got.length) { K.log(STR.gang.tributeNone, 'bad'); K.emit(); return false; }
+    const x = DX(true); x.gang = Math.max(0, x.gang - 1); if (x.gang < GA.n) x.gangUntil = -1;
+    K.log(tx(STR.gang.tributeDone, { what: got.join('、') }), 'good'); K.commit(); return true;
   }
 
   // ================= 劫道：埋伏（SPEC-BLACK 7.1） =================
@@ -370,6 +420,7 @@ window.SHL_BLACK = (function () {
   function robAct(drugged, mark) {
     const L = LAW(); if (!L) return null;
     const r = L.act('rob', Object.assign(robCtx(), { mark }));
+    robAfter(S().loc, mark); // DEV-DARK-b：劫道的世界後果
     if (drugged && r && r.detected) { L.act('drug_spiked', { jur: 'none', seen: true }); rule('xh_poison'); }
     return r;
   }
@@ -468,7 +519,7 @@ window.SHL_BLACK = (function () {
     if (s.silver < D.RUMOR.cost) { K.log('銀兩不足。', 'bad'); K.emit(); return false; }
     s.silver -= D.RUMOR.cost; K.passTime(0.5, { fat: 0 }); K.log(STR.yanluRumor); unlockYanlu(); K.commit(); return true;
   }
-  function scout() { const B = K.bld(); if (!B || B.type !== 'scout') return false; K.passTime(0.5, { fat: 0 }); K.log(B.scout); K.commit(); return true; }
+  function scout() { const B = K.bld(); if (!B || !B.scout) return false; K.passTime(0.5, { fat: 0 }); K.log(B.scout); K.commit(); return true; }
   // 後巷：從渡陰關街上進（不花時間）；回街上不查驗；重犯不敢回街上
   function toAlley() { const s = S(); if (s.loc !== 'duyin' || s.scene !== 'town' || s.townTab) return false; K.enterNode('houxiang'); K.commit(); return true; }
   function wangTier() { const w = S().wanted && S().wanted.wang; return w ? w.tier : 0; }
@@ -500,7 +551,8 @@ window.SHL_BLACK = (function () {
     const bid = st.townTab, x = X(), b = (v, label, dis, tid) => '<button class="btn' + (dis ? ' dis' : ' gold') + '"' + (dis ? ' disabled' : '') + ' data-a="black" data-v="' + v + '" data-testid="' + tid + '">' + label + '</button>';
     let h = '';
     if (B.black === 'guishi') h += b('open', STR.panel, false, 'black-panel');
-    if (B.type === 'scout') h += b('scout', STR.scout, false, 'black-scout');
+    if (B.type === 'scout' || (B.need && DK() && !DK().needOk(B.need))) h += b('scout', STR.scout, false, 'black-scout'); // DEV-DARK-b：後巷三棟沒開門時照舊偵察
+    if (B.black === 'stall' && gangN() > 0) h += b('tribute', STR.gang.tribute, false, 'black-tribute');
     if (canStealShop(B)) h += b('open', STR.stealBtn, stealDone(), 'black-steal');
     if (bid === 'px_quarter' && famTags()) h += b('ret', STR.ret, false, 'black-ret');
     if (bid === 'dy_inn' && !x.known.yanlu) h += b('ask', STR.ask, false, 'black-ask');
@@ -566,6 +618,8 @@ window.SHL_BLACK = (function () {
       case 'ret': return returnTags();
       case 'ask': return askYanlu();
       case 'scout': return scout();
+      case 'tribute': return tribute();
+      case 'dilute': return !!FK() && FK().dilute(); // DEV-DARK-b：藥爐列的「摻水」
     }
     return false;
   }

@@ -156,7 +156,7 @@
     return p || 0;
   }
   function feeOf(it, e) { return Math.round(basePrice(it, e) * H.feeMult * TM.modMul('heal.fee', { f: F, entry: e, it })); }
-  function medsInPack() { const out = []; K.S.pack.forEach((it, i) => { const m = medOf(it); if (m) out.push({ i, it, m }); }); return out; }
+  function medsInPack() { const out = []; K.S.pack.forEach((it, i) => { const m = !(it && it.m && it.m.fake) && medOf(it); if (m) out.push({ i, it, m }); }); return out; } // DEV-DARK-b：摻水的假藥不列（SPEC-DARK 4.1）
 
   // ================= 功績：親手煉的藥交給社裡 =================
   // 每種藥只算到藥典「做過的成品」的份數為止（店裡買來的不算）；訂製交件、行醫用掉的名藥都算
@@ -197,7 +197,8 @@
     K.passTime(H.hours);
     if (K.S.dead) return RT.done();
     const pending = p.syms.filter((x) => !s.got.includes(x));
-    const hit = pending.find((x) => cures(x, med, sevOf(p, x, s)));
+    let hit = pending.find((x) => cures(x, med, sevOf(p, x, s)));
+    if (hit && fakeHurt(p)) { s.fail = true; RT.say(tx(DL.S.notCured, { who: p.who }), 'bad'); TM.emit('heal.fail', { f: F, patient: p, it: copy }); return RT.done(); } // DEV-DARK-b：流向 fake
     // DEV-SICK：重症給了「中」的對症藥：降回輕症（還要再一份），不算失敗、不給診金
     const half = !hit && pending.find((x) => sevOf(p, x, s) && outcome(x, med, true) === 'light');
     if (half) {
@@ -367,5 +368,104 @@
     },
   });
 
-  RT.heal = { patients, count, stateOf, medOf, cures, outcome, feeOf, basePrice, give, teach, tideState, winter, surgeFor, addSurge, reserveOf, reserveCheck, creditBrew, X };
+  // ================= 暗路（SPEC-DARK 3.4、4.1、Q4 甲；DEV-DARK-b） =================
+  // 1. 黑買主：往懸壺社的 buyers 補帶 at 的那幾筆（js/dark.js 第一次用時併進登記表）；不改 route_data.js
+  //    鬼市收三種暗藥、牙行收蒙汗藥（黑水聲望 10）、寄魂鋪收斷腸散（身上有斷腸散或內丹才開門）、黑攤收金創藥水與解毒丸（兩種合計 5 份）、
+  //    沼蠱草棚（FZ-17 的第一棟，服務由 DEV-DARK-d 開）收毒藤與蛭腺。全部觸犯 xh_evil（成員 0.10 被同行檢舉）
+  const XH = D.ROUTES[F], DL = CR.K(SK).dilute, DK = () => window.SHL_DARK;
+  const EV = { rule: [F, 'xh_evil'], eye: 0.10 };
+  const HEAL = { id: 'heitan:heal', who: 'duanlu', at: 'heitan_0', price: { pot_hp: 12, antidote: 10 }, demand: { B: [50, 1.2] }, cap: 5, deed: 'aid_bandit', flow: 'heal', trace: true };
+  const GU = { id: 'gucao:gu', who: 'gumu', at: 'gucao_0', mult: 1.5, base: 'duyin', cap: 6, deed: 'aid_gumu', flow: 'gu' };
+  if (XH && XH.buyers) {
+    const bu = XH.buyers, push = (k, b) => (bu[k] = bu[k] || []).push(Object.assign({ stance: '黑' }, b, EV));
+    push('dark', { who: 'heishui', at: 'houxiang_0', items: ['r_mh', 'r_ruanjin', 'r_dc'], byRid: true, price: { r_mh: 34, r_ruanjin: 20, r_dc: 60 }, cap: 4, deed: 'fence_sell', flow: { r_mh: 'mh', r_ruanjin: 'rj', r_dc: 'dc' } });
+    push('dark', { who: 'yahang', at: 'houxiang_1', items: ['r_mh'], byRid: true, price: 48, cap: 2, need: { blackRep: 10 }, deed: 'supply_renlu', flow: 'yh' });
+    push('dark', { who: 'jiuyou', at: 'houxiang_2', items: ['r_dc'], byRid: true, price: 84, cap: 2, need: { carry: ['r_dc', 'beast_core'] }, deed: 'supply_kill', flow: 'dc', flowW: 2 });
+    push('pot_hp', HEAL); push('antidote', HEAL);
+    push('vine_du', GU); push('leech_gland', GU);
+  }
+  // 社規 xh_fake 接上行為（xh_poison、xh_evil 在 js/black_data.js）
+  ((XH && XH.rules) || []).forEach((r) => { if (r.id === 'xh_fake') { r.deed = 'sell_fake'; delete r.pending; } });
+
+  // 2. 藥印（3.4）：成員在藥鋪、傷兵帳的藥爐煉的藥記 m.sign；開關在三處入口。不打藥印的藥賣正買主打八折；暗藥一律沒有藥印
+  const SG = { on: '藥印：打藥印', off: '藥印：不打藥印', note: '點一下切換', tip: '在藥鋪、傷兵帳的藥爐煉的藥要不要打上藥印。不打：藥鋪只肯出八成；打了：賣給斷路幫的藥被搜出來時追得到你。', log: { on: '之後煉的藥都打上藥印。', off: '之後煉的藥不打藥印。' } };
+  const signing = () => !X().unsigned;
+  RT.action('xh_sign', { f: F, min: 0, where: 'entry', label: () => (signing() ? SG.on : SG.off), note: () => SG.note, tip: () => SG.tip,
+    run: () => { const x = X(true); x.unsigned = !x.unsigned; RT.say(x.unsigned ? SG.log.off : SG.log.on); } });
+  const TY = CR.K(SK); TY.hooks = TY.hooks || {};
+  const post0 = TY.hooks.post;
+  TY.hooks.post = (m, res, R) => {
+    const k0 = post0 ? post0(m, res, R) : false;
+    if (rank() < 0 || (R && R.dark) || !K.S || K.S.scene !== 'town') return k0;
+    const st = CR.station(SK); if (st.src !== 'bld' || !st.ok) return k0;
+    m.sign = { f: F, mark: signing(), day: day() };
+    return true; // 照方子的凡品本來不留 m（跟店貨疊在一起）；打了藥印就要留
+  };
+  TM.mod('route.sellMult', (c) => { const sg = c.it.m && c.it.m.sign; return sg && sg.f === F && !sg.mark && !c.B.black ? XH.mark.unmarkedMult : 1; });
+
+  // 3. 摻水假藥（4.1、Q4 甲）
+  const isFake = (it) => !!(it && it.m && it.m.fake);
+  const canDilute = (it) => !!(it && it.n > 0 && it.m && it.m.sk === SK && it.m.form === DL.form && !it.m.fake);
+  const isMed = (it) => !!it && (D.ITEM_CLASS[it.k] === 'potion' || !!(it.m && it.m.sk === SK));
+  const npcName = (B) => (D.NPCS[B.npc] || B).name;
+  function dilute() {
+    const s = K.S; if (!s || s.dead || s.combat) return false;
+    const st = CR.station(SK), fire = s.scene === 'wild' && !!s.fire;
+    const no = (t) => { K.log(t, 'bad'); K.emit(); return false; };
+    if (!st.ok && !fire) return no((st.why || '要有藥爐或營火') + '。');
+    if (!CR.leadInfo(SK, DL.lead).ok) return no(DL.S.noWater);
+    const i = s.pack.findIndex(canDilute); if (i < 0) return no(DL.S.none);
+    const it = s.pack[i], use = {};
+    Object.keys(it.m.use || {}).forEach((k) => { use[k] = ['cure', 'unbleed', 'oil'].includes(k) ? it.m.use[k] : Math.round(it.m.use[k] * DL.mult * 100) / 100; });
+    const out = { k: TY.forms[DL.form].item, n: DL.n, m: Object.assign({}, it.m, { fake: true, use, id: it.m.id + ':f' }) }; // 掛在湯的底物品上：差事（數舊物品 id）、黑攤都不收
+    if (it.x) out.x = it.x;
+    if (it.n > 1 && !K.canAdd(out)) return no('行囊滿了。');
+    const name = G.itemName(Object.assign({}, it, { n: 1 }));
+    it.n -= 1; if (it.n <= 0) s.pack[i] = null;
+    K.passTime(DL.hours, { fat: 1 }); if (s.dead) return K.commit();
+    K.addItem(out); K.log(tx(DL.S.done, { name }), 'bad'); K.commit(); return true;
+  }
+  // 被看穿（當場）或被認出（隔天）：那家店 7 日不收你的藥、輕惡 sell_fake（有人看見）、懸壺社除名
+  function caught(bid, line, what) {
+    const x = DK().X(true), B = D.BUILDINGS[bid], L = law();
+    (x.fakeBan = x.fakeBan || {})[bid] = day() + DL.banDays - 1;
+    K.log(tx(line, { name: npcName(B), what }), 'bad');
+    if (L) L.act('sell_fake', { seen: true, bld: bid, loc: B.place });
+    if (rank() >= 0) RT.breakRule(F, 'xh_fake', 'seen');
+  }
+  const soldToday = (x, bid) => (x.fakeSold || []).filter((e) => e.bid === bid && e.day === day()).reduce((a, e) => a + e.n, 0);
+  // black.js beforeSell 的掛點：回 'emit'＝不收；當天同店第二份起擲 0.25
+  function before(it, B) {
+    if (!DK() || B.black) return null;
+    const bid = K.S.townTab, x = DK().X();
+    if (isMed(it) && x.fakeBan && x.fakeBan[bid] >= day()) { K.log(tx(DL.S.ban, { name: npcName(B) }), 'bad'); return 'emit'; }
+    if (!isFake(it) || !G.buysHere(it) || !soldToday(x, bid)) return null;
+    if (K.wrnd('dark-fake-see:' + bid, day(), soldToday(x, bid)) >= DL.sameDay) return null;
+    caught(bid, DL.S.seen); return 'commit';
+  }
+  // black.js afterSell 的掛點：記下賣出的份數（隔天擲）；同一筆賣好幾份的，第二份起照樣擲當場看穿（錢已經收了）
+  function after(it, n, B) {
+    if (!DK() || B.black || !isFake(it)) return;
+    const bid = K.S.townTab, x = DK().X(true), d = day(), k0 = soldToday(x, bid);
+    (x.fakeSold = x.fakeSold || []).push({ bid, day: d, n, what: it.m.name });
+    x.flow.fake[B.place] = d + DL.townDays - 1;
+    for (let j = 1; j < n; j++) if (K.wrnd('dark-fake-see:' + bid, d, k0 + j) < DL.sameDay) { caught(bid, DL.S.seen); break; }
+  }
+  // 隔天 00:00：每一份賣出的假藥擲 0.15，看那家店認不認得出來（一家店一次最多算一次）
+  TM.on('time.newDay', (e) => {
+    const s = K.S, x = s && s.dark; if (!x || !x.fakeSold || !x.fakeSold.length) return;
+    const hit = {};
+    x.fakeSold.filter((v) => v.day < e.day).forEach((v, j) => {
+      for (let i = 0; i < v.n && !hit[v.bid]; i++) if (K.wrnd('dark-fake-next:' + v.bid, e.day, j * 10 + i) < DL.nextDay) hit[v.bid] = v.what;
+    });
+    x.fakeSold = x.fakeSold.filter((v) => v.day >= e.day);
+    Object.keys(hit).forEach((bid) => caught(bid, DL.S.caught, hit[bid]));
+  });
+  // 流向 fake：賣過假藥的鎮 3 日內，行醫的病患對症也有 0.1 沒好
+  function fakeHurt(p) { const x = K.S.dark, d = day(); return !!(x && x.flow.fake[RT.placeOf(p.entry)] >= d) && K.wrnd('dark-fake-cure:' + p.entry, d, p.i) < DL.notCured; }
+  // 流向 gu：沼蠱 ≥ 4 件，渡陰關藥攤與傷兵帳的中毒症狀權重 ×1.5（7.2）
+  TM.mod('heal.symptomW', (c) => (c.f === F && c.sym === 'poison' && (c.entry === 'dy_apoth' || c.entry === 'px_medic') && DK() && DK().n('gu') >= 4 ? 1.5 : 1));
+  const fake = { dilute, canDilute, before, after, caught, isFake };
+
+  RT.heal = { fake, signing, patients, count, stateOf, medOf, cures, outcome, feeOf, basePrice, give, teach, tideState, winter, surgeFor, addSurge, reserveOf, reserveCheck, creditBrew, X };
 })();

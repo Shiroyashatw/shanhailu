@@ -258,9 +258,9 @@ window.SHL_CRAFT = (function () {
       g: R ? R.g : res.main ? T.props[res.main].c : T.S.mixed,
     };
     [res.main].concat(res.subs).forEach((p) => { if (p) m.pts[p] = res.pts[p]; });
-    const post = HK(T, 'post'); if (post) post(m, res, R); // DEV-CRAFT2：成品的補充欄位（烹食：增益持續多久看強度）
-    m.id = hashStr(JSON.stringify([m.name, m.grade, m.form, m.use, m.hit, m.aff, m.uq, m.side, m.spike]));
-    return { m, plain, k: R && R.out ? R.out : F ? F.item : 'dregs' };
+    const post = HK(T, 'post'), keep = post ? post(m, res, R) : false; // DEV-CRAFT2：成品的補充欄位（烹食：增益持續多久看強度）；回 true＝一定留 m（DEV-DARK-b：藥印）
+    m.id = hashStr(JSON.stringify([m.name, m.grade, m.form, m.use, m.hit, m.aff, m.uq, m.side, m.spike].concat(m.sign ? [m.sign.f, m.sign.mark] : []))); // 打不打藥印的不疊在一起
+    return { m, plain: plain && !keep, k: R && R.out ? R.out : F ? F.item : 'dregs' };
   }
   function sameFx(a, b) {
     a = a || {}; b = b || {};

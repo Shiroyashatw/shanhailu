@@ -168,7 +168,7 @@ window.SHL_SITES = (function () {
     if (T.free && Object.keys(T.free).some((f) => K().repOf(f) >= T.free[f])) return 0;
     if (T.mil && window.SHL_ROUTE && window.SHL_ROUTE.rankOf(T.mil) >= 1) return 0; // DEV-REGION2：在那支軍當兵（營兵以上）免收
     if (T.gang && S().world && S().world.region && S().world.region.crew < 1) return 0; // DEV-BLACK：斷路幫的據點被端了，路障沒人守
-    return T.fee;
+    return T.fee * (TM ? TM.modMul('site.toll', { id, gang: !!T.gang }) : 1); // DEV-DARK-b：斷路幫搶地盤，買路錢 ×3（js/black.js）
   }
   // 路線上（不含出發點）的關口：[{ id, fee, check }]
   function tollsOn(edges) { return (edges.stops || []).filter((id) => { const N = D.NODES[id]; return N && N.site && D.SITES[N.site].toll; }).map((id) => ({ id, fee: tollFee(id), check: !!D.SITES[D.NODES[id].site].toll.check })); }
