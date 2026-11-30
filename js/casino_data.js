@@ -2,7 +2,7 @@
  * D.CASINO：骰坊（每一間一組欄位；第一批只有渡陰關後巷 dy）。D.CASINO_STR：字串。D.CASINO_WAYS：門路條目（SPEC-GUIDE 4.6；guide.js 上線後讀）。
  * 建築 hx_dice 直接掛在 D.BUILDINGS（place＝後巷 houxiang，不走 D.SITES 的 svc 編號，免得跟別包加在後巷的那幾棟搶位置）。
  * 規則在 js/casino.js、畫面在 js/ui_casino.js。須在 js/data.js 之後、js/npc_data.js 之前載入（骰爺的職位要讀這棟建築）。
- * 搖錢匣（slot）、鎮西骰坊（zx）是 DEV-CASINO-b 與之後的事，這裡不放。 */
+ * 搖錢匣（slot、an_slot）是 DEV-CASINO-b 加的（SPEC-CASINO 第 5 節）；鎮西骰坊（zx）是之後的事，這裡不放。 */
 'use strict';
 
 (function () {
@@ -17,6 +17,13 @@
         decks: 2, h17: true, bjPay: 1.2, dbl: 'any', split: false, ins: false, bet: [2, 20], betRep: [10, 50],
         hands: 40, mins: 5, me: 2, mix: [['town', 0.5], ['hs', 0.25], ['road', 0.25]],
         styles: ['steady', 'rash', 'timid'], npcBet: [2, 5], npcStack: [20, 60], chatP: 0.3, chatMet: 5,
+      },
+      // 搖錢匣（第 5 節；DEV-CASINO-b）：每拉 cost 兩、mins 分鐘、一晚 pulls 拉；三輪一樣、每輪 20 格；pay＝三個一樣拿回幾兩（fei 三個＝累積獎）、mix＝雜三獸退本
+      slot: {
+        cost: 1, mins: 2, pulls: 100,
+        reel: [['fei', 1], ['dijiang', 2], ['xuangui', 3], ['dangkang', 4], ['wenyao', 5], ['gear', 5]],
+        pay: { dijiang: 80, xuangui: 30, dangkang: 15, wenyao: 8, mix: 1 },
+        pot: { base: 200, add: 0.05, night: 3, cap: 600, other: 1 / 150 },
       },
       // 大贏（7.1）：一晚淨贏 ≥ net；之後 days 日身上 ≥ cash 兩離開渡陰關，每次 p 被兩個 bandit 攔下（打，或交出身上銀兩 toll）
       watch: { net: 150, days: 3, cash: 100, p: 0.25, foes: ['bandit', 'bandit'], toll: 0.2, fam: 5 },
@@ -56,9 +63,21 @@
     watchPaid: '你交出 {n} 兩。兩人掂了掂，讓開了路。',
     boss: '明晚再來。',
     rep: '黑水聲望 {rep}・上限 {max} 兩',
+    // 搖錢匣（DEV-CASINO-b）
+    slot: '搖錢匣', slotNote: '千機閣造・一拉 1 兩', slotTitle: '鬼市骰坊・搖錢匣（千機閣造）', slotTonight: '今晚 {n}/{max} 拉',
+    sym: { fei: '飛車', dijiang: '帝江', xuangui: '旋龜', dangkang: '當康', wenyao: '文鰩', gear: '空齒' },
+    pot: '累積獎：三飛車 {n} 兩', payLine: '三帝江 80・三旋龜 30・三當康 15・三文鰩 8・雜三獸 1',
+    pull: '拉一次 1 兩', pull10: '連拉十次', lastPull: '上一拉：{what}', mix: '雜三獸', none: '沒中',
+    three: '三{name}', back: '拿回 {n}',
+    slotFull: '匣子燙手，骰爺把它蓋上了。',
+    pullLog: '搖錢匣第 {n} 拉：{syms}，{what}（今晚 {net} 兩）。',
+    pull10Log: '連拉 {k} 次：拿回 {ret} 兩（今晚 {net} 兩）。',
+    jackpot: '三輛飛車一字排開，匣子噴出一地銀子：累積獎 {n} 兩！',
+    potOther: '骰坊裡有人開了飛車，整條巷子都聽見了。',
+    chronPot: '在鬼市骰坊的搖錢匣開了飛車',
   };
 
-  // SPEC-CASINO 7.2 門路（SPEC-GUIDE 4.1 格式；an_slot 歸 DEV-CASINO-b）
+  // SPEC-CASINO 7.2 門路（SPEC-GUIDE 4.1 格式）
   D.CASINO_WAYS = {
     an_bj: {
       life: 'an', sys: 'casino', pack: 'DEV-CASINO-a', dark: true,
@@ -72,6 +91,14 @@
       need: { did: ['an_bj'] },
       how: { see: { fn: 'casino.seat3' }, talk: { line: '你也常來啊。我跟你說，最近關樓那邊……' } },
       done: { ev: 'casino.seatRumor' },
+    },
+    // DEV-CASINO-b：鬼市牙郎（後巷第一棟）上門；知道後巷、第 10 日後
+    an_slot: {
+      life: 'an', sys: 'casino', pack: 'DEV-CASINO-b', dark: true,
+      text: '骰坊角落有台千機閣的匣子，一拉一兩。', go: { node: 'houxiang', bld: 'hx_dice' },
+      need: { known: 'houxiang', day: 10 },
+      how: { visit: { who: 'bld:houxiang_0', line: '骰坊新進了台機關，叮叮噹噹的，去拉一下就知道。' } },
+      done: { ev: 'casino.slot' },
     },
   };
   if (D.GUIDE && D.GUIDE.WAYS) Object.assign(D.GUIDE.WAYS, D.CASINO_WAYS);

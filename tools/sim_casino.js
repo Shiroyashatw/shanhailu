@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* 《山海錄》DEV-CASINO-a 待驗算（SPEC-CASINO 第 11 節第 1、2 項；第 3 項搖錢匣歸 DEV-CASINO-b）
+/* 《山海錄》賭場待驗算（SPEC-CASINO 第 11 節第 1、2 項 DEV-CASINO-a；第 3 項搖錢匣 DEV-CASINO-b：node tools/sim_casino.js slot）
  * 用法：node tools/sim_casino.js bj [把數=4000000]
  *   1. 最佳打法：無限副牌逐格算出停／要／加倍的最佳選擇（也印無限副牌的期望值，對照規格 4.4 的 −2.66%），
  *      再用遊戲裡同一份牌局本體（js/casino.js 的 SHL_BJ.run：兩副、每把重洗、莊軟 17 補、天生 1.2、不分牌）照這張表打 N 把。
@@ -67,4 +67,16 @@ if (mode === 'bj') {
   nights.sort((a, b) => a - b); const q = (f) => nights[Math.floor(f * (nights.length - 1))];
   const mean = nights.reduce((a, b) => a + b, 0) / nights.length;
   console.log('一晚（押 10 兩 × 40 把，' + nights.length + ' 晚）：平均 ' + mean.toFixed(1) + ' 兩；10% ' + q(0.1).toFixed(0) + '、25% ' + q(0.25).toFixed(0) + '、中位 ' + q(0.5).toFixed(0) + '、75% ' + q(0.75).toFixed(0) + '、90% ' + q(0.9).toFixed(0) + '；贏錢的晚上 ' + (nights.filter((x) => x > 0).length / nights.length * 100).toFixed(1) + '%');
-} else console.log('用法：node tools/sim_casino.js bj [把數]（搖錢匣 slot 歸 DEV-CASINO-b）');
+} else if (mode === 'slot') {
+  // DEV-CASINO-b（第 11 節第 3 項）：用遊戲裡同一份 SHL_SLOT.sym／pay，三輪每輪 20 格逐格列舉 8,000 種；再用 mulberry32 拉 N 次（預設 100 萬）對照
+  const SL = window.SHL_DATA.CASINO.dy.slot, SLT = window.SHL_SLOT, W = SL.reel.reduce((a, r) => a + r[1], 0), M = Math.min(N, 1000000);
+  [200, 400, 600].forEach((pot) => {
+    let ret = 0, jp = 0;
+    for (let a = 0; a < W; a++) for (let b = 0; b < W; b++) for (let c = 0; c < W; c++) {
+      const s = [a, b, c].map((i) => SLT.sym(SL.reel, (i + 0.5) / W)); ret += SLT.pay(s, SL, pot); if (SLT.jack(s)) jp++;
+    }
+    const rnd = BJE.rng(20261130 + pot); let mc = 0, mj = 0;
+    for (let i = 0; i < M; i++) { const s = [0, 1, 2].map(() => SLT.sym(SL.reel, rnd())); mc += SLT.pay(s, SL, pot); if (SLT.jack(s)) mj++; }
+    console.log('累積獎 ' + pot + '：逐格列舉回收率 ' + (ret / W ** 3 * 100).toFixed(2) + '%（三飛車 ' + jp + '/' + W ** 3 + '）；蒙地卡羅 ' + M + ' 拉 ' + (mc / M * 100).toFixed(2) + '%、開累積獎 ' + mj + ' 次（約每 ' + (mj ? Math.round(M / mj) : '—') + ' 拉一次）');
+  });
+} else console.log('用法：node tools/sim_casino.js bj [把數]｜slot [拉數]');

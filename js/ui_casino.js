@@ -1,12 +1,12 @@
 /* 《山海錄》骰坊的畫面（DEV-CASINO-a；SPEC-CASINO 第 8 節）
- * 須在 js/ui.js 之前載入；ui.js 只做四件事：建築面板 type 'dice' 交給 panelHtml、浮層 casino_bj 交給 overlayHtml、
+ * 須在 js/ui.js 之前載入；ui.js 只做四件事：建築面板 type 'dice' 交給 panelHtml、浮層 casino_bj／casino_slot（DEV-CASINO-b 搖錢匣）交給 overlayHtml、
  * 點擊 data-a="casino" 交給 uiAct、浮層開著時按鍵交給 key。牌與座位都是方塊加字，不用新圖。
  */
 'use strict';
 window.SHL_CASINO_UI = (function () {
   const CS = window.SHL_CASINO, BJE = window.SHL_BJ, G = window.SHL, D = window.SHL_DATA;
   if (!CS || !G) return null;
-  const STR = D.CASINO_STR, BJ = D.CASINO.dy.bj, IC = window.SHL_ICONS || { has: () => false };
+  const STR = D.CASINO_STR, BJ = D.CASINO.dy.bj, SL = D.CASINO.dy.slot, SLT = window.SHL_SLOT, IC = window.SHL_ICONS || { has: () => false };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const tx = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (v && v[k] !== undefined ? v[k] : m));
   let bet = 10; // 押注欄的值（只是畫面狀態；按發牌時才定）
@@ -18,6 +18,8 @@ window.SHL_CASINO_UI = (function () {
     const c = CS.X(), w = CS.why(), n = c.wd === G.Time.wdayOf(S.t) ? c.bj.n : 0;
     let h = '<div class="irow" style="left:0;top:8px">';
     h += '<div class="ibox' + (w ? ' dis' : '') + '" data-a="casino" data-v="table" data-testid="casino-table"><span class="ic">牌</span><span><b>' + STR.table + '</b>' + STR.tableNote + '・' + tx(STR.tonight, { n, max: BJ.hands }) + '</span></div>';
+    const sn = c.wd === G.Time.wdayOf(S.t) ? c.slot.n : 0;
+    h += '<div class="ibox' + (w ? ' dis' : '') + '" data-a="casino" data-v="slot" data-testid="casino-slot"><span class="ic">匣</span><span><b>' + STR.slot + '</b>' + STR.slotNote + '・' + tx(STR.slotTonight, { n: sn, max: SL.pulls }) + '</span></div>';
     if (pit()) h += '<div class="ibox" data-a="casino" data-v="pit" data-testid="casino-pit"><span class="ic">坑</span><span><b>' + STR.pit + '</b>' + STR.pitNote + '</span></div>';
     h += '</div><div class="note" style="top:84px" data-testid="casino-note">' + esc(w || tx(STR.rep, { rep: window.SHL_BLACK ? window.SHL_BLACK.X().rep : 0, max: CS.betMax() }) + '・' + STR.rules) + '</div>';
     return h;
@@ -38,6 +40,7 @@ window.SHL_CASINO_UI = (function () {
     return IC.has(id) ? '<i class="px ic-' + id + '" style="width:28px;height:28px;flex:none"></i>' : '';
   }
   function overlayHtml(S) {
+    if (S.overlay === 'casino_slot') return slotHtml(S);
     const c = CS.X(), wd = G.Time.wdayOf(S.t), live = c.wd === wd, hand = live ? c.bj.hand : null, v = hand ? CS.view(c) : null;
     const turn = !!(v && v.turn), busy = !!(hand && !hand.done), why = CS.why();
     clampBet();
@@ -71,11 +74,49 @@ window.SHL_CASINO_UI = (function () {
     return h + '</div>';
   }
 
+  // ---------- 搖錢匣浮層（第 8 節：匣格 96×96、字 20px、金框，中獎框變金底） ----------
+  const FX = new URLSearchParams(location.search).get('fx') !== '0';
+  function slotHtml(S) {
+    const c = CS.X(), live = c.wd === G.Time.wdayOf(S.t), n = live ? c.slot.n : 0, why = CS.why(), full = n >= SL.pulls;
+    const r = n ? CS.reels(c.wd, n) : null, same = r && r[0] === r[1] && r[1] === r[2], win = !!r && (SLT.jack(r) || SLT.pay(r, SL, 0) > 0);
+    let h = '<h2 data-testid="slot-title">' + STR.slotTitle + '<span style="margin-left:16px;font-size:13px;color:var(--ink-2)" data-testid="slot-count">' + tx(STR.slotTonight, { n, max: SL.pulls }) + '・' + tx(STR.net, { v: live ? (c.net > 0 ? '+' : '') + c.net : 0 }) + '</span></h2>';
+    h += '<div style="position:relative;height:520px">';
+    h += '<div class="gold" style="position:absolute;left:0;top:10px;width:676px;text-align:center;font-size:18px" data-testid="slot-pot">' + tx(STR.pot, { n: Math.floor(c.pot) }) + '</div>';
+    [0, 1, 2].forEach((i) => {
+      h += '<div data-testid="slot-reel-' + i + '" style="position:absolute;left:' + (150 + i * 108) + 'px;top:60px;width:96px;height:96px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;border:2px solid var(--gold);'
+        + (same && win ? 'background:var(--gold);color:#131210' : 'background:var(--cell)') + '">' + (r ? STR.sym[r[i]] : '—') + '</div>';
+    });
+    const no = !!why || full || S.silver < SL.cost;
+    // 拉桿（可點）
+    h += '<div data-a="casino" data-v="pull" style="position:absolute;left:494px;top:58px;width:4px;height:64px;background:var(--ink-3);cursor:pointer"></div><div data-a="casino" data-v="pull" data-testid="slot-lever" title="' + STR.pull + '" style="position:absolute;left:484px;top:116px;width:24px;height:24px;border-radius:50%;background:var(--red);cursor:pointer"></div>';
+    h += '<div class="sub" style="position:absolute;left:0;top:176px;width:676px;text-align:center">' + STR.payLine + '</div>';
+    const what = !r ? '' : same ? tx(STR.three, { name: STR.sym[r[0]] }) + (win && !SLT.jack(r) ? '，' + tx(STR.back, { n: SL.pay[r[0]] }) : '') : win ? STR.mix + '，' + tx(STR.back, { n: SL.pay.mix }) : STR.none;
+    const b0 = (val, label, tid) => '<button class="btn' + (no ? ' dis' : ' gold') + '"' + (no ? ' disabled' : '') + ' data-a="casino" data-v="' + val + '" data-testid="' + tid + '">' + label + '</button>';
+    h += '<div style="position:absolute;left:4px;top:214px;display:flex;align-items:center;gap:8px">' + STR.silver + ' <b data-testid="slot-silver">' + S.silver + '</b>　'
+      + b0('pull', STR.pull + ' Space', 'slot-pull') + b0('pull10', STR.pull10 + ' R', 'slot-pull10') + '<span data-testid="slot-last">' + (what ? tx(STR.lastPull, { what }) : '') + '</span></div>';
+    h += '<div class="sub" style="position:absolute;left:4px;top:258px" data-testid="slot-rules">' + (why || (full ? STR.slotFull : '')) + '</div>';
+    h += '<div class="olog" style="position:absolute;left:4px;top:290px;height:226px;width:668px;overflow:hidden">' + S.log.slice(-12).map((l) => '<div class="' + l.cls + '">' + esc(l.text) + '</div>').join('') + '</div>';
+    return h + '</div>';
+  }
+  // 拉完的動畫：每格字換 6 次（每次 60 毫秒）依序停；?fx=0 不動。結果早已扣錢存檔，動畫只是畫面
+  function spin() {
+    if (!FX) return;
+    const names = SL.reel.map((x) => STR.sym[x[0]]);
+    [0, 1, 2].forEach((i) => {
+      const el = document.querySelector('[data-testid=slot-reel-' + i + ']'); if (!el) return;
+      const fin = el.textContent, steps = 6 * (i + 1);
+      for (let j = 0; j < steps; j++) setTimeout(() => { el.textContent = names[(j + i * 2) % names.length]; }, j * 60);
+      setTimeout(() => { el.textContent = fin; }, steps * 60);
+    });
+  }
+
   function uiAct(v) {
     const [a, b] = String(v).split(':');
     switch (a) {
       case 'table': if (CS.why()) { G._k.log(CS.why(), 'bad'); return G._k.emit(); } return G.setOverlay('casino_bj');
       case 'pit': return pit() && window.SHL_PIT.open();
+      case 'slot': if (CS.why()) { G._k.log(CS.why(), 'bad'); return G._k.emit(); } CS.potSync(); return G.setOverlay('casino_slot');
+      case 'pull': case 'pull10': { const ok = CS.pull(a === 'pull10' ? 10 : 1); if (ok) spin(); return ok; }
       case 'bet': bet += +b; clampBet(); return G._k.emit();
       case 'deal': return CS.deal(clampBet());
       case 'hit': return CS.hit();
@@ -86,7 +127,8 @@ window.SHL_CASINO_UI = (function () {
   }
   // 浮層開著時的鍵（Esc 由 ui.js 現成處理）；回 true＝吃掉
   const KEYS = { Enter: 'deal', h: 'hit', H: 'hit', s: 'stand', S: 'stand', d: 'double', D: 'double', ArrowLeft: 'bet:-1', ArrowRight: 'bet:1' };
-  function key(ev) { const k = KEYS[ev.key]; if (!k) return false; ev.preventDefault(); uiAct(k); return true; }
+  const SKEYS = { ' ': 'pull', r: 'pull10', R: 'pull10' };
+  function key(ev) { const k = (G.state.overlay === 'casino_slot' ? SKEYS : KEYS)[ev.key]; if (!k) return false; ev.preventDefault(); uiAct(k); return true; }
 
   return { panelHtml, overlayHtml, uiAct, key };
 })();

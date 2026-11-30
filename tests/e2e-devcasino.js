@@ -1,6 +1,7 @@
 /* 《山海錄》DEV-CASINO-a 鬼市骰坊與湊廿一 — 驗收（Node + Playwright，headless Chromium）
  * 用法：node tests/e2e-devcasino.js [--shots]
  *   --shots  另存 1280×720 截圖至 docs/evidence/shots-devcasino-1130/（環境變數 SHOTS_DIR 可覆寫）
+ * DEV-CASINO-b 搖錢匣：9.3 第 3、4、7（另見 tools/sim_casino.js slot）、8、9、10 條的搖錢匣部分、an_slot；同桌排除 SHL_PIT.tonight()。
  * 依據：docs/specs/SPEC-CASINO.md 9.3 屬於 DEV-CASINO-a 的條目（1、2、3 湊廿一、4 湊廿一、5、6、9 淨贏、10 湊廿一、11、12），
  *       以及跟 DEV-ARENA-b 的交界（SHL_PIT.open 在的時候骰坊面板多一顆「下樓・鬥坑」）。
  * 規則的各種結果用「手排的牌」直接餵 SHL_BJ.run（牌序本身是種子定的，這裡驗規則，不靠運氣）。
@@ -197,6 +198,78 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('[驗收 10] ← → 調押注、Enter 發牌', betTxt === '11' && k1.n === 1 && k1.bet === 11, { betTxt, k1 });
   check('[驗收 10] H 要牌、S 停牌、D 加倍都能完成一把；Esc 關浮層', (!k1.turn || k1.acts[0] === 'H') && k2.done && k3.n === 2 && k4.done && (!k3.turn || k4.dbl === 'D') && k5 === null, { k1, k2, k3, k4, k5 });
 
+  // ================= DEV-CASINO-b 搖錢匣 =================
+  // 規則（純函式）：三個一樣照賠率、三飛車＝累積獎取整、雜三獸退本、有空齒 0
+  const b0 = await ev(page, `const SL = D.CASINO.dy.slot, P = (s, pot) => window.SHL_SLOT.pay(s, SL, pot || 200), W = SL.reel.reduce((a, r) => a + r[1], 0);
+    const cnt = {}; for (let i = 0; i < W; i++) { const k = window.SHL_SLOT.sym(SL.reel, (i + 0.5) / W); cnt[k] = (cnt[k] || 0) + 1; }
+    return { W, cnt, pays: [P(['dijiang', 'dijiang', 'dijiang']), P(['xuangui', 'xuangui', 'xuangui']), P(['dangkang', 'dangkang', 'dangkang']), P(['wenyao', 'wenyao', 'wenyao']), P(['fei', 'fei', 'fei'], 233.45), P(['fei', 'dijiang', 'wenyao']), P(['fei', 'fei', 'gear']), P(['gear', 'gear', 'gear'])] };`);
+  check('[5.1] 每輪 20 格：飛車 1、帝江 2、旋龜 3、當康 4、文鰩 5、空齒 5', b0.W === 20 && JSON.stringify(b0.cnt) === JSON.stringify({ fei: 1, dijiang: 2, xuangui: 3, dangkang: 4, wenyao: 5, gear: 5 }), b0.cnt);
+  check('[5.1] 三帝江 80・三旋龜 30・三當康 15・三文鰩 8・三飛車＝累積獎取整・雜三獸 1・有空齒 0', b0.pays.join() === '80,30,15,8,233,1,0,0', b0.pays);
+  await ev(page, `fresh(); night(520); inDice(); K.emit();`);
+  await page.click('[data-testid=casino-slot]');
+  const b1 = await ev(page, `const r = { ov: S.overlay, pot: document.querySelector('[data-testid=slot-pot]').textContent, btns: ['slot-pull', 'slot-pull10', 'slot-pot'].every((t) => document.querySelector('[data-testid=' + t + ']')) };
+    const s0 = S.silver, t0 = S.t, rng0 = S.rng, c = CS.X(), p0 = c.pot; r.ok = CS.pull(1); r.cost = s0 - S.silver + window.SHL_SLOT.pay(CS.reels(c.wd, 1), D.CASINO.dy.slot, p0 + 0.05); r.mins = S.t - t0; r.n = c.slot.n; r.dpot = Math.round((c.pot - p0) * 100) / 100;
+    const t1 = S.t; CS.pull(10); r.n10 = c.slot.n; r.mins10 = S.t - t1; r.rng = S.rng === rng0; r.ways = D.CASINO_WAYS.an_slot; return r;`);
+  check('[8] 骰坊面板「搖錢匣」打開浮層：有拉一次、連拉十次、累積獎', b1.ov === 'casino_slot' && b1.btns && /累積獎：三飛車 20\d 兩/.test(b1.pot), b1);
+  check('[驗收 4] 每拉 1 兩、+2 分鐘、累積獎 +0.05；連拉十次 10 拉、20 分鐘', b1.ok && b1.cost === 1 && b1.mins === 2 && b1.n === 1 && b1.dpot === 0.05 && b1.n10 === 11 && b1.mins10 === 20, b1);
+  check('[驗收 3] 拉不吃 S.rng', b1.rng);
+  check('[驗收 11] 門路 an_slot：鬼市牙郎上門、知道後巷、第 10 日後、拉第一次算做過', b1.ways && b1.ways.how.visit.who === 'bld:houxiang_0' && b1.ways.need.day === 10 && b1.ways.need.known === 'houxiang' && b1.ways.done.ev === 'casino.slot' && b1.ways.dark, b1.ways);
+  // 防刷：同一晚第 n 拉，換時刻、離開再回都一樣（20 次）；換一晚就不一樣
+  const b3 = await ev(page, `fresh(); night(530); inDice(); CS.pull(10); const snap = JSON.stringify(S.casino), out = [];
+    for (let i = 0; i < 20; i++) { S.casino = JSON.parse(snap); S.silver = 500; if (i % 3 === 1) { K.enterNode('duyin'); inDice(); } if (i % 5 === 2) S.t += 30; CS.pull(1 + (i % 2) * 9); const c = CS.X(); out.push(JSON.stringify(CS.reels(c.wd, 11))); }
+    let diff = 0; for (let n = 1; n <= 20; n++) if (JSON.stringify(CS.reels(wd(), n)) !== JSON.stringify(CS.reels(wd() + 1, n))) diff++;
+    return { same: new Set(out).size === 1, diff };`);
+  check('[驗收 3] 搖錢匣同一晚第 n 拉：換時刻、離開再回、拉一次或連拉，結果都一樣（20 次）；換一晚就不一樣', b3.same && b3.diff >= 15, b3);
+  // 第 101 拉按不了
+  const b4 = await ev(page, `fresh(); night(540); inDice(); const c = CS.X(); c.slot.n = 99; c.wd = wd(); const a = CS.pull(10); const n = c.slot.n, log = lastLog(2); const b = CS.pull(1); return { a, n, log, b, last: lastLog() };`);
+  check('[驗收 4] 第 101 拉按不了：「匣子燙手，骰爺把它蓋上了。」（連拉十次只拉到第 100）', b4.a && b4.n === 100 && !b4.b && b4.last === '匣子燙手，骰爺把它蓋上了。', b4);
+  // 累積獎：每晚 +3、上限 600；隔 10 晚再來跟每晚都來一樣；別人中歸底
+  const b8 = await ev(page, `const P = D.CASINO.dy.slot.pot, r = {};
+    fresh(); night(600); inDice(); const c = CS.X(); r.base = c.pot; night(601); CS.potSync(); r.n1 = c.pot;
+    noon(602); CS.potSync(); r.noon = c.pot;
+    const every = []; for (let d = 602; d <= 612; d++) { night(d); CS.potSync(); every.push(c.pot); }
+    fresh(); night(600); inDice(); const c2 = CS.X(); night(612); CS.potSync(); r.every = every[every.length - 1]; r.jump = c2.pot;
+    c2.pot = 599; night(613); CS.potSync(); r.cap = c2.pot;
+    let w = 700; while (K.wrnd('slot-pot', w, 0) >= P.other) w++; r.w = w;
+    fresh(); night(w - 1); inDice(); const c3 = CS.X(); c3.pot = 500; night(w); S.log.push({ text: '', cls: '' }); K.enterNode('duyin'); inDice(); r.other = c3.pot; r.otherLog = lastLog();
+    return r;`);
+  check('[驗收 8] 累積獎底 200、每晚 +3（白天還沒開門不加）', b8.base === 203 && b8.n1 === 206 && b8.noon === 206, b8);
+  check('[驗收 8] 隔 10 晚再來，補算結果跟每晚都來一樣', b8.every === b8.jump, b8);
+  check('[驗收 8] 上限 600', b8.cap === 600, b8.cap);
+  check('[5.2] 別人中：當晚歸底；在後巷時日誌「骰坊裡有人開了飛車……」', b8.other === 200 && b8.otherLog === '骰坊裡有人開了飛車，整條巷子都聽見了。', b8);
+  // 開累積獎：找一個三飛車的 (晚, n)；連拉十次中了就停；世間誌、骰爺熟識、盯梢（接 a 包的大贏）
+  const b9 = await ev(page, `let w = 900, n = 0; for (; w < 5000 && !n; w++) for (let i = 1; i <= 100; i++) if (window.SHL_SLOT.jack(CS.reels(w, i))) { n = i; break; } w--;
+    if (!n) return { none: true };
+    fresh(); night(w); inDice(); const boss = N.holderOf('np_diye'); boss.met = 0; delete boss.rl; const f0 = N.rel(boss.pid).fam;
+    const c = CS.X(); c.wd = wd(); c.slot.n = Math.max(0, n - 4); c.pot = 432.1; const s0 = S.silver, k0 = S.karma.k, r0 = BK.X().rep; let jp = null; G.Time.on('casino.jackpot', (e) => { jp = jp || e; });
+    CS.pull(10); const k = c.slot.n - Math.max(0, n - 4); let side = 0; for (let i = n - k + 1; i < n; i++) side += window.SHL_SLOT.pay(CS.reels(w, i), D.CASINO.dy.slot, 0);
+    const ch = S.world.chron.slice(-2).map((x) => x.ev);
+    return { w, n, k, side, jp, gain: Math.round((S.silver - s0) * 100) / 100, pot: c.pot, chron: ch.includes('casino_pot'), journal: /搖錢匣開了飛車/.test(N.journalHtml()), watch: c.watch === K.dayOf(S.t) + 3, fam: N.rel(boss.pid).fam - f0, karma: S.karma.k === k0, rep: BK.X().rep === r0 };`);
+  check('[驗收 9] 開累積獎：拿回累積獎（取整）、歸底 200；連拉十次中了就停', !b9.none && b9.jp && b9.jp.ret === 432 && b9.pot === 200 && b9.k === Math.min(4, b9.n) && b9.gain === 432 + b9.side - b9.k, b9);
+  check('[驗收 9] 開累積獎：世間誌一行、骰爺熟識 +5（另有交易 +1）、之後 3 日盯梢；善惡、黑水聲望不變', b9.chron && b9.journal && b9.watch && b9.fam === 6 && b9.karma && b9.rep, b9);
+  // 鍵盤：Space 拉一次、R 連拉十次、Esc 關
+  await ev(page, `fresh(); night(560); inDice(); S.overlay = 'casino_slot'; K.emit();`);
+  await page.keyboard.press(' ');
+  const kb1 = await ev(page, `return CS.X().slot.n;`);
+  await page.keyboard.press('r');
+  const kb2 = await ev(page, `return { n: CS.X().slot.n, last: document.querySelector('[data-testid=slot-last]').textContent };`);
+  await page.keyboard.press('Escape');
+  const kb3 = await ev(page, `return S.overlay;`);
+  check('[驗收 10] 搖錢匣 Space 拉一次、R 連拉十次；Esc 關浮層', kb1 === 1 && kb2.n === 11 && /上一拉/.test(kb2.last) && kb3 === null, { kb1, kb2, kb3 });
+  // 拉的當下存檔：拉完重新載入，n、銀兩、累積獎都接著走
+  const sv = await ev(page, `fresh(); night(570); inDice(); CS.pull(10); CS.pull(1); const c = CS.X(); return { n: c.slot.n, silver: S.silver, pot: c.pot, r: CS.reels(c.wd, c.slot.n) };`);
+  await page.goto(base + 'index.html?seed=' + SEED + '&fx=0&walk=0');
+  await page.waitForFunction(() => window.SHL && window.SHL.state);
+  const sv2 = await ev(page, `const c = CS.X(); return { n: c.slot.n, silver: S.silver, pot: c.pot, r: CS.reels(c.wd, c.slot.n) };`);
+  check('[驗收 3] 拉的當下扣錢存檔：重新載入後 n、銀兩、累積獎、上一拉都一樣', JSON.stringify(sv) === JSON.stringify(sv2) && sv.n === 11, { sv, sv2 });
+
+  // ================= 同桌排除今晚下坑的鬥士（DEV-ARENA-c 交界：SHL_PIT.tonight） =================
+  const px = await ev(page, `fresh(); night(580); const real = window.SHL_PIT, L0 = CS.townList().map((p) => p.pid);
+    window.SHL_PIT = Object.assign({}, real || {}, { tonight: () => L0.slice(0, 3) }); const L1 = CS.townList().map((p) => p.pid);
+    window.SHL_PIT = real; const L2 = CS.townList().map((p) => p.pid);
+    return { n0: L0.length, n1: L1.length, out: L0.slice(0, 3).every((pid) => !L1.includes(pid)), back: L2.length === L0.length };`);
+  check('[交界] 有 SHL_PIT.tonight 時，同桌候選排除今晚下坑的鬥士；還原後照舊', px.n0 > 3 && px.n1 === px.n0 - 3 && px.out && px.back, px);
+
   // ================= 鬥坑入口（DEV-ARENA-b 交界） =================
   await ev(page, `fresh(); night(510); inDice(); window.__pitReal = window.SHL_PIT; delete window.SHL_PIT; K.emit();`); // 鬥坑已合併：先拿掉真的，驗沒有時不顯示
   const p0 = await page.$('[data-testid=casino-pit]');
@@ -210,9 +283,9 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('[驗收 11] 門路 an_bj、an_seat 登記在 casino_data.js（有傳聞台詞、都標暗、不涉孩童與賭債）', a11.ok && a11.rumor && !a11.kid, a11);
 
   // ================= 存檔大小（待驗算 6）：一年每晚都來 =================
-  const a12 = await ev(page, `fresh(); for (let d = 600; d < 720; d++) { night(d); inDice(); for (let i = 0; i < 3; i++) { const c = CS.X(); if (c.bj.hand && !c.bj.hand.done) CS.stand(); CS.deal(2); } S.silver = 500; } return { len: JSON.stringify(S.casino).length, seen: Object.keys(S.casino.dy.seen).length };`);
-  check('[待驗算 6] 一年每晚都來：S.casino ≤ 400 字元、同桌紀錄 ≤ 20 筆', a12.len <= 400 && a12.seen <= 20, a12);
-  const a13 = await ev(page, `const s0 = S.casino; S.casino = undefined; const c = CS.X(); const ok = c.bj.n === 0 && c.wd === -1; S.casino = s0; return ok;`);
+  const a12 = await ev(page, `fresh(); for (let d = 600; d < 720; d++) { night(d); inDice(); for (let i = 0; i < 3; i++) { const c = CS.X(); if (c.bj.hand && !c.bj.hand.done) CS.stand(); CS.deal(2); } CS.pull(10); S.silver = 500; S.food = 80; S.fat = 0; } return { len: JSON.stringify(S.casino).length, seen: Object.keys(S.casino.dy.seen).length };`);
+  check('[待驗算 6] 一年每晚都來（湊廿一 3 把＋連拉十次）：S.casino ≤ 400 字元、同桌紀錄 ≤ 20 筆', a12.len <= 400 && a12.seen <= 20, a12);
+  const a13 = await ev(page, `const s0 = S.casino; S.casino = undefined; const c = CS.X(); const ok = c.bj.n === 0 && c.wd === -1 && c.slot.n === 0 && c.pot === 200 && c.potWd === -1; S.casino = s0; return ok;`);
   check('[舊存檔] 沒有 S.casino 的存檔補預設值', a13);
 
   // ================= 截圖 =================
@@ -225,7 +298,13 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   await shot(page, 'casino-02-table-settle.png');
   await ev(page, `S.overlay = null; K.emit();`);
   await shot(page, 'casino-03-panel.png');
-  await ev(page, `S.townTab = null; S.scene = 'wild'; K.emit();`);
+  // 搖錢匣：雜三獸、三文鰩（找到那一晚的那一拉，拉之前把 n 撥到前一格）
+  for (const [want, name] of [['mix', 'casino-05-slot-mix.png'], ['wenyao', 'casino-06-slot-wenyao.png']]) {
+    await ev(page, `const want = '${want}'; let w = 900, n = 0; for (; w < 3000 && !n; w++) for (let i = 1; i <= 100; i++) { const r = CS.reels(w, i); if (want === 'mix' ? window.SHL_SLOT.pay(r, D.CASINO.dy.slot, 0) === 1 && i > 20 : r.every((x) => x === want)) { n = i; break; } } w--;
+      fresh(); S.food = 80; night(w); inDice(); const c = CS.X(); c.wd = wd(); c.slot.n = n - 1; S.overlay = 'casino_slot'; CS.pull(1); K.emit();`);
+    await shot(page, name);
+  }
+  await ev(page, `S.overlay = null; S.townTab = null; S.scene = 'wild'; K.emit();`);
   await shot(page, 'casino-04-alley.png');
 
   check('[全程] 主控台沒有錯誤', errs.length === 0, errs.slice(0, 3));
