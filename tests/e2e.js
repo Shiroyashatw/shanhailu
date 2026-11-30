@@ -217,7 +217,7 @@ async function exploreUntil(page, pred, max) {
   for (const g of ['wu', 'ye', 'gong', 'xing']) { await click(page, 'ptab-' + g); profCount += (await page.$$('[data-testid^=prof-]')).length; }
   // DEV-CRAFT2：多了「打造」（百工），24 → 25
   // DEV-MAGIC-a：存檔多了「祝法」（第五頁「術」，學會第一個術才出現），四大類畫面上照舊 26 項
-  check('右欄熟練度四大類共 26 項（含探幽、打造、製皮）；存檔另有祝法共 27', profCount === 26 && Object.keys(s.prof).length === 27 && 'zhufa' in s.prof && 'tanyou' in s.prof && 'duan' in s.prof && 'zhipi' in s.prof && !(await page.$('[data-testid=ptab-shu]')), profCount);
+  check('右欄熟練度四大類共 26 項（含探幽、打造、製皮）；存檔另有祝法、咒法共 28（DEV-MAGIC-b 加咒法）', profCount === 26 && Object.keys(s.prof).length === 28 && 'zhufa' in s.prof && 'zhoufa' in s.prof && 'tanyou' in s.prof && 'duan' in s.prof && 'zhipi' in s.prof && !(await page.$('[data-testid=ptab-shu]')), profCount);
   await click(page, 'ptab-wu');
   await audit(page, '街上・武藝分頁');
   await click(page, 'ptab-ye');

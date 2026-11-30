@@ -57,8 +57,15 @@ window.SHL_SICK_DATA = (function () {
       lightTxt: '疲累累積 +25%、生命上限 −10%', severeTxt: '生命上限 −25%、每小時掉 0.5 點生命、不能趕路超過 6 小時',
       omen: '喉嚨乾得發燙，身上起了幾點紅疹。', cureTxt: '涼為主、帶化毒（中以上）：清瘟散',
     },
+    // DEV-MAGIC-b 咒傷（SPEC-MAGIC 5.6、Q2 甲）：咒的反噬值到發作門檻時直接得（js/magic.js 呼叫 SICK.give，不擲骰）；不傳染、不進時疫
+    zhoushang: {
+      name: '咒傷', g: '噬', base: 0, cure: { main: 'anshen', min: '中' }, fx: [],
+      light: { fatMult: 1.25, coldAdd: 1 }, severe: { maxHp: -0.20 },
+      lightTxt: '疲累累積 +25%、寒意累積 +1／小時', severeTxt: '生命上限 −20%',
+      omen: '', cureTxt: '安神（中以上）：自己配的安神藥、凝神丸',
+    },
   };
-  const ORDER = ['fenghan', 'fuji', 'zhang', 'nong', 're', 'yi'];
+  const ORDER = ['fenghan', 'fuji', 'zhang', 'nong', 're', 'zhoushang', 'yi'];
 
   // ================= 1.1 得病條件（初值；規格沒寫的標取值） =================
   const COND = {
@@ -161,7 +168,7 @@ window.SHL_SICK_DATA = (function () {
     diagGuild: '（懸壺社社徒半價）', diagShut: '要在藥鋪、藥攤、傷兵帳才能看診。',
     tabName: '病', tabNone: '你還沒生過病。', tabCur: '現在的病', tabHist: '得過的病',
     sev: { light: '輕症', severe: '重症' }, sevShort: { light: '輕', severe: '重' },
-    how: { plague: '在疫區染上', cold: '凍太久', wet: '淋雨淋雪', raw: '生吃{item}', drink: '喝了生水', soup: '吃到壞掉的湯', swamp: '在沼地待太久', swampNight: '在沼地過夜', wound: '傷口沒處理', heat: '熱旱天在野外曬太久', armor: '夏天穿重甲趕路' },
+    how: { plague: '在疫區染上', cold: '凍太久', wet: '淋雨淋雪', raw: '生吃{item}', drink: '喝了生水', soup: '吃到壞掉的湯', swamp: '在沼地待太久', swampNight: '在沼地過夜', wound: '傷口沒處理', heat: '熱旱天在野外曬太久', armor: '夏天穿重甲趕路', curse: '咒的反噬發作' },
     cure: { med: '吃{med}', diag: '看診', self: '自己好了', block: '先吃藥擋掉' },
     causeSick: '病重不起',
   };

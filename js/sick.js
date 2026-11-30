@@ -86,14 +86,20 @@ window.SHL_SICK = (function () {
     if (!(u < p)) return false;
     const w = X(true);
     if (c) { c.sev = 'severe'; w.worse[id] = d; K.log(tx(STR.worse, { name: nm(id), fx: fxText(id, 'severe') }), 'bad'); clampHp(); return true; }
-    const sev = opt.severeP && roll(id + ':sev', opt.i) < opt.severeP ? 'severe' : 'light';
+    give(id, how, opt.severeP && roll(id + ':sev', opt.i) < opt.severeP ? 'severe' : 'light');
+    return true;
+  }
+  // 直接得病（不擲骰；DEV-MAGIC-b 咒傷）：已經有這種病就加重成重症
+  function give(id, how, sev) {
+    const w = X(true), d = day(), c = w.cur[id];
+    if (c) { if (c.sev !== 'severe') { c.sev = 'severe'; K.log(tx(STR.worse, { name: nm(id), fx: fxText(id, 'severe') }), 'bad'); clampHp(); } return; }
+    sev = sev || 'light';
     w.cur[id] = { sev, day: d, how };
     w.hist.push({ id, how, day: d, sev, cure: null, cday: null });
     if (w.hist.length > 40) w.hist.shift();
     K.log(tx(STR.onset, { name: nm(id), sev: STR.sev[sev], fx: fxText(id, sev) }), 'bad');
     TM.emit('sick.onset', { id, sev, how });
     clampHp();
-    return true;
   }
   function clampHp() { const s = K.S; s.hp = Math.min(s.hp, K.maxHp()); }
   function cure(id, how, med) {
@@ -414,7 +420,7 @@ window.SHL_SICK = (function () {
 
   const api = {
     // 規則
-    list, has, trigger, cure, chance, medOf, cureTier, treat, wouldTreat, medUsed, useOther, rawOf, rawFoods, drink, canDrink,
+    list, has, trigger, give, cure, chance, medOf, cureTier, treat, wouldTreat, medUsed, useOther, rawOf, rawFoods, drink, canDrink,
     hpMult, speedMult, hitAdd, eatMult, travelBlock, combatEnd, patched, service, diagFee, beginSleep, endSleep, afterPass, morning,
     walk: (on) => { WALK = !!on; }, X, fxOf, yiAdd, // yiAdd：時疫疫區的累積（給病人下藥一次算 1 小時，js/evt_plague.js）
     // 畫面

@@ -336,10 +336,11 @@
     const WS = G.wxStatus(), wv = WS.wind, WX = D.WX, WXS = D.WX_STR;
     const wtip = tx(WXS.windTip, { name: WX.WIND.NAMES[wv.level], dir: wv.level ? '・' + tx(WXS.windDir, { dir: WX.WIND.DIR_NAMES[wv.dir] }) : '', cold: WX.WIND.COLD[wv.level], burn: WX.WIND.BURN[wv.level], bow: wv.level ? Math.round(WX.WIND.BOW[wv.level] * 100) + '%' : '±0' });
     const nSick = SKX ? SKX.list().length : 0; // DEV-SICK 右欄病牌：病名＋輕／重；擠的時候只留一個字
-    const crowd = sts.length + (WS.evName ? 1 : 0) + nSick >= 3, sickTight = nSick && (nSick >= 2 || sts.length + (WS.evName ? 1 : 0) + nSick * 2 >= 4);
+    const bkc = MGX ? MGX.bkChip() : ''; // DEV-MAGIC-b 4.4：反噬值 >0 時多一張「噬 N」牌
+    const crowd = sts.length + (WS.evName ? 1 : 0) + nSick + (bkc ? 1 : 0) >= 3, sickTight = nSick && (nSick >= 2 || sts.length + (WS.evName ? 1 : 0) + nSick * 2 >= 4);
     const wchip = '<span class="wndc lv' + wv.level + (crowd ? ' tight' : '') + '" data-testid="wind" title="' + wtip + '">' + ico('wd_' + wv.level, '風', 16) + (crowd ? '' : '<b>' + WX.WIND.NAMES[wv.level] + '</b>' + (wv.level ? '<small>' + WX.WIND.DIR_NAMES[wv.dir] + '</small>' : '')) + '</span>';
     const echip = WS.evName ? '<span class="stc wxev ev-' + WS.event.kind + '" data-testid="wx-event" title="' + WS.evName + '">' + ico('wx_' + WS.event.kind, WXS.kinds[WS.event.kind].slice(0, 1), 16) + '</span>' : '';
-    h += '<div class="strow" style="top:' + (showCold ? 146 : 141) + 'px;height:' + (showCold ? 20 : 22) + 'px" data-testid="statuses">' + wchip + echip + (nSick ? SKX.chips(sickTight) : '') + sts.map((x) => '<span class="stc' + (x[4] || '') + '" title="' + x[3] + '"' + (x[1] === '寒' ? ' data-testid="st-cold"' : '') + '>' + ico(x[0], x[1], 16) + '</span>').join('') + '<span class="stt">護甲 ' + G.armor() + '・傷 ' + G.weaponDmg().join('–') + '</span></div>';
+    h += '<div class="strow" style="top:' + (showCold ? 146 : 141) + 'px;height:' + (showCold ? 20 : 22) + 'px" data-testid="statuses">' + wchip + echip + (nSick ? SKX.chips(sickTight) : '') + bkc + sts.map((x) => '<span class="stc' + (x[4] || '') + '" title="' + x[3] + '"' + (x[1] === '寒' ? ' data-testid="st-cold"' : '') + '>' + ico(x[0], x[1], 16) + '</span>').join('') + '<span class="stt">護甲 ' + G.armor() + '・傷 ' + G.weaponDmg().join('–') + '</span></div>';
     h += '<div class="sep" style="top:168px"></div>';
     // 7 素質
     h += '<div class="attrs" data-testid="attrs">';

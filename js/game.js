@@ -241,8 +241,8 @@ window.SHL = (function () {
   function attrName(id) { return D.ATTRS.find((a) => a.id === id).name; }
 
   function maxHp() {
-    const v = Math.max(10, 50 + attrVal('ti') * 3 + affixSum('hp') - (S.corrupt || 0) + medBuffSum('maxhp')); // DEV-CRAFT：補藥的暫時生命上限
-    const m = SICK && S ? SICK.hpMult() : 1; // DEV-SICK：重症的生命上限下降（沒病時不動原值）
+    const v = Math.max(10, 50 + attrVal('ti') * 3 + affixSum('hp') - (S.corrupt || 0) + medBuffSum('maxhp') + (MG() ? MG().hpAdd() : 0)); // DEV-CRAFT：補藥的暫時生命上限；DEV-MAGIC-b：借命咒
+    const m = (SICK && S ? SICK.hpMult() : 1) * (MG() && S ? MG().hpMult() : 1); // DEV-SICK：重症的生命上限下降（沒病時不動原值）；DEV-MAGIC-b：咒噬・重
     return m === 1 ? v : Math.max(10, Math.round(v * m));
   }
   // ---------- 地點、建築、世界觀文本 ----------
@@ -362,6 +362,7 @@ window.SHL = (function () {
     const cf = coldFx(); if (cf.hit) h += cf.hit; // 寒顫 −10%、凍僵 −15%（6.1；命中相加後夾 0.3–0.98）
     h += wxHitAdd(); // DEV-WX：弓弩受風與大霧影響（地城不看天候）
     if (SICK) h += SICK.hitAdd(); // DEV-SICK：瘴病命中 −5%
+    if (MG()) h += MG().hitAdd(); // DEV-MAGIC-b：咒噬命中 −5%
     return clamp(h, 0.3, 0.98);
   }
   function dodgeChance() { return clamp(0.1 + profLv('shan') * 0.002 + (attrVal('shen') - 10) * 0.01, 0.02, 0.45); }
@@ -1040,6 +1041,7 @@ window.SHL = (function () {
       if (medBuffSum('calm')) log('一陣睏意湧上來，你定住了心神（定心）。', 'good');
       else { log('你喝下' + nm + '，眼前一黑，昏睡了 ' + u.sleep + ' 小時。', 'bad'); const cp = Object.assign({}, it, { n: 1 }); spendUse(i, it, U); if (SICK) SICK.medUsed(cp); passTime(u.sleep, { fat: -u.sleep * 4 }); return true; }
     }
+    if (MG() && !c) MG().medUsed(Object.assign({}, it, { n: 1 }), u); // DEV-MAGIC-b：凝神丸回氣、安神（中以上）的藥退反噬值
     if (SICK && !c) SICK.medUsed(Object.assign({}, it, { n: 1 })); // DEV-SICK：對症的藥看藥性與強度治病（戰鬥中不看）
     return spendUse(i, it, U);
   }
