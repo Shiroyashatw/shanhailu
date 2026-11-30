@@ -9,26 +9,27 @@
 'use strict';
 const path = require('path');
 const JS = path.join(__dirname, '../js');
-const FILES = ['data.js', 'law_data.js', 'route_data.js', 'world_data.js', 'world.js', 'lore.js', 'time.js', 'craft_data.js', 'craft_cook.js', 'craft_forge.js', 'craft.js', 'sick_data.js', 'sites_data.js', 'sites.js', 'season_data.js', 'season.js', 'npc_names.js', 'npc_data.js', 'npcb_data.js', 'atb.js', 'game.js', 'law.js', 'sick.js', 'route.js', 'npc.js', 'npcb.js']; // npcb：DEV-NPC-B1 個人關係（驗「關係不影響世界自己跑的人事」）
+const FILES = ['data.js', 'law_data.js', 'route_data.js', 'world_data.js', 'world.js', 'lore.js', 'time.js', 'craft_data.js', 'craft_cook.js', 'craft_forge.js', 'craft.js', 'sick_data.js', 'sites_data.js', 'sites.js', 'season_data.js', 'season.js', 'npc_names.js', 'npc_data.js', 'npcb_data.js', 'child_data.js', 'atb.js', 'game.js', 'law.js', 'sick.js', 'route.js', 'npc.js', 'npcb.js', 'child.js']; // npcb：DEV-NPC-B1 個人關係（驗「關係不影響世界自己跑的人事」）；child：DEV-CHILD 孩童（SPEC-CHILD 第 10 節第 1–3 項）
 const NS = +(process.argv[2] || 50), DAYS = +(process.argv[3] || 1200);
 function fresh(seed) {
   global.window = {}; global.location = { search: '' };
   FILES.forEach((f) => { const p = path.join(JS, f); delete require.cache[require.resolve(p)]; require(p); });
   const W = global.window, G = W.SHL; const e = console.error; console.error = () => {};
   G.init({ seed, fresh: true, origin: 'drifter' }); console.error = e;
-  return { W, G, N: W.SHL_NPC, D: W.SHL_DATA, K: G._k };
+  return { W, G, N: W.SHL_NPC, D: W.SHL_DATA, K: G._k, CH: W.SHL_CHILD };
 }
 const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
 const quant = (a, q) => { const s = a.slice().sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(q * (s.length - 1) + 0.5))]; };
 const f4 = (x) => Math.round(x * 10000) / 10000, pc = (x) => Math.round(x * 1000) / 10 + '%';
 
 const acc = { y1d: [], y1g: [], y1r: [], allD: [], allG: [], allR: [], y10d: [], pop: {}, p50: [], bands: [0, 0, 0, 0, 0], bandN: 0,
+  kid: {}, kidGrown: 0, kidIn: 0, kidOut: 0, kidStay: 0, kidMin: {},
   turn: { field: 0, mid: 0, street: 0 }, seatYears: { field: 0, mid: 0, street: 0 }, deathShare: { field: [0, 0], mid: [0, 0], street: [0, 0] }, per30: [],
   dup: 0, sameSur: 0, renamed: 0, nickFix: 0, nickGiveUp: 0, nickN: 0, smell10: [0, 0], smell10H: [0, 0], nick: { seat: [0, 0], res: [0, 0], street: [0, 0] }, tickMs: [] };
 let D0;
 for (let si = 0; si < NS; si++) {
   const seed = si;
-  const { N, D, K, W } = fresh(seed); D0 = D;
+  const { N, D, K, W, CH } = fresh(seed); D0 = D;
   const C = D.NPC, T = N._t, S = K.S;
   // 死亡依事件日記帳（其他鎮每 30 日才結一次，所以多跑 30 日把最後一季補進來；只數第 1–DAYS 日）
   const byDay = new Array(DAYS + 1).fill(0), gDay = new Array(DAYS + 1).fill(0), rDay = new Array(DAYS + 1).fill(0);
@@ -36,8 +37,10 @@ for (let si = 0; si < NS; si++) {
   const fieldSeats = Object.keys(D.SEATS).filter((id) => !D.SEATS[id].fixed && !D.SEATS[id].hidden);
   for (let d = 2; d <= DAYS + 30; d++) {
     const t0 = process.hrtime.bigint();
-    N.tick(d);
+    S.t = (d - 1) * 1440; // 遊戲裡日結時 S.t 就是當天（孩童的年齡用當下算）
+    N.tick(d); if (CH) CH.daily(d); // 遊戲裡兩個都掛在 time.newDay
     acc.tickMs.push(Number(process.hrtime.bigint() - t0) / 1e6);
+    if (CH && d % 30 === 0 && d <= DAYS) Object.keys(C.KID_CAP).forEach((t) => { if (!T.np().pop[t]) return; const r = CH.count(t) / C.KID_CAP[t]; (acc.kid[t] = acc.kid[t] || []).push(r); acc.kidMin[t] = Math.min(acc.kidMin[t] === undefined ? 9 : acc.kidMin[t], r); });
     if (d % 30 === 0 && d <= DAYS) {
       S.t = (d - 1) * 1440 + 480; N.enter('huiyao');
       const sc = T.np().scene, P = T.people();
@@ -63,6 +66,7 @@ for (let si = 0; si < NS; si++) {
   acc.bandN += nAll; acc.p50.push(n50 / nAll);
   // N1：換人率（不含隱藏副手位）
   const st = T.np().stat;
+  acc.kidGrown += st.grown || 0; acc.kidIn += st.grownIn || 0; acc.kidOut += st.grownOut || 0; acc.kidStay += st.grownStay || 0;
   fieldSeats.forEach((id) => { const tr = D.SEATS[id].tier; acc.turn[tr] += st.turnover[id] || 0; acc.seatYears[tr] += (DAYS + 30) / 120; });
   // 死亡占換人：從世間誌數（近 480 日逐行 + 每季統計只有接任數，所以只看逐行的部分）
   S.world.chron.forEach((r) => { const s = r.seat && D.SEATS[r.seat]; if (!s || s.hidden || s.fixed) return; const tr = s.tier; if (['death', 'killed', 'migrate', 'promote', 'replace', 'merge'].includes(r.ev) && r.ev !== 'acting') { acc.deathShare[tr][1]++; if (r.ev === 'death') acc.deathShare[tr][0]++; } });
@@ -120,6 +124,23 @@ let n7 = 0, n7full = 0;
   if (!same) { const bad = back.find((q) => { const p = P[q.pid]; return !(p.sur === q.sur && p.given === q.given && p.face === q.face && p.born === q.born && p.pres === q.pres && p.smell === q.smell && JSON.stringify(p.traits) === JSON.stringify(q.traits) && JSON.stringify(p.nick && [p.nick.word, p.nick.form]) === JSON.stringify(q.nick && [q.nick.word, q.nick.form])); }); console.error("N7 編碼往返失真", JSON.stringify(P[bad.pid]), JSON.stringify(bad)); }
   if (!same) process.exitCode = 1;
 }
+// SPEC-CHILD 第 10 節第 3 項：上面那份 8,000 成人＋1,200 個孩童全完整記錄
+let n7kid = 0;
+{
+  const { N, D, CH } = fresh(300000); const T = N._t, P = T.people();
+  const towns = D.NPC.TOWNS; let k = 0;
+  while (Object.keys(P).length < 8000) {
+    const t = towns[k % towns.length]; k++;
+    const p = T.materialize(t); if (!p) { const np = T.np(); np.pop[t].lat['0'] = (np.pop[t].lat['0'] || 0) + 200; continue; }
+    if (Object.keys(P).length % 2) { p.met = 3; p.tie = true; for (let i = 0; i < 5; i++) p.bio.push([100 + i, 'appoint', t]); }
+  }
+  let kids = 0;
+  while (CH && kids < 1200) {
+    const t = Object.keys(D.NPC.KID_CAP)[kids % 5], L = CH.KL(t); if (!Object.keys(L).length) L['-10'] = 50;
+    const p = CH.materialize(t); if (!p) break; p.met = 3; p.tie = true; for (let i = 0; i < 5; i++) p.bio.push([100 + i, 'sheltered', t]); kids++;
+  }
+  n7kid = T.encodeAll({ np: T.np(), people: P, chron: [] }).p.length;
+}
 
 const D = D0, C = D.NPC;
 console.log('# DEV-NPC 模擬（' + NS + ' 個種子 × ' + DAYS + ' 日；對照 SPEC-NPC 9.4 第二輪）\n');
@@ -150,4 +171,8 @@ console.log('| N6 綽號：有職位者／居民 | ' + pc(nickSeat[0] / nickSeat
 console.log('| N6 灰窯鎮 300 人全實體化：放棄率／改字形或改詞 | ' + pc(give / nickAll) + '／' + pc(fixN / nickAll) + ' | 0.32%／9.8%（占全部人） |');
 console.log('| N7 8,000 人半輕半完整（字元） | ' + n7.toLocaleString() + ' | 854,170（判準 ≤1,500,000） |');
 console.log('| N7 800 人全完整（字元） | ' + n7full.toLocaleString() + ' | 130,058 |');
+const kidAll = Object.keys(acc.kid);
+console.log('| CHILD-2 孩童人數／上限（每 30 日取樣，平均、最低） | ' + kidAll.map((t) => t + ' ' + pc(mean(acc.kid[t])) + '（' + pc(acc.kidMin[t]) + '）').join('、') + ' | 90–100% |');
+console.log('| CHILD-2 每年長大（全域）、留下（頂外來名額＋認識的）比例 | ' + f4(acc.kidGrown / NS / ((DAYS + 30) / 120)) + ' 人／年、' + pc((acc.kidIn + acc.kidStay) / (acc.kidGrown || 1)) + ' | 10.8 人（只算灰窯原 108） |');
+console.log('| CHILD-3 8,000 成人半輕半完整＋1,200 孩童全完整（字元） | ' + n7kid.toLocaleString() + ' | 手算 1,211,068（判準 ≤1,500,000） |');
 console.log('| 日結耗時（每日 tick，ms：平均／P99／最大） | ' + [mean(acc.tickMs), quant(acc.tickMs, 0.99), acc.tickMs.reduce((a, b) => Math.max(a, b), 0)].map((x) => x.toFixed(3)).join('／') + ' | — |');

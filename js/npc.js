@@ -37,6 +37,7 @@ window.SHL_NPC = (function () {
   const full = (p) => p.sur + p.given;
   const ageOf = (p, d) => Math.floor(((d === undefined ? today() : d) - p.born) / 120);
   const alive = (p) => !!p && !!LIVE[p.status];
+  const isKid = (p, d) => ageOf(p, d) < C.AGE_TIER.youth; // SPEC-CHILD：未滿 16 歲（孩童另外記帳，成人的人口帳一律排除）
   const tierOf = (s) => (s.tier === 'street' ? 'field' : s.tier);
   function touch() { dirty = true; }
 
@@ -110,7 +111,7 @@ window.SHL_NPC = (function () {
   function nickTaken(town, str, except) {
     if (!str) return false;
     const dead = NP().nickDead[town]; if (dead && dead[str] !== undefined) return true;
-    const P = PPL(); for (const id in P) { const q = P[id]; if (q !== except && alive(q) && q.town === town && q.nick && nickStr(q) === str) return true; }
+    const P = PPL(); for (const id in P) { const q = P[id]; if (q !== except && alive(q) && q.town === town && q.nick && !isKid(q) && nickStr(q) === str) return true; }
     return false;
   }
   // 同鎮在世完整綽號不重複：bare → word+sur → 同標籤下一個詞 → 放棄（4.4）
@@ -202,7 +203,7 @@ window.SHL_NPC = (function () {
       if (s.npc) p.og = 1;
       bio(p, 0, 'appoint');
       w.np.seats[id] = { p: p.pid, act: null, until: null, why: null, since: 0, pv: null };
-      held[s.town] = (held[s.town] || 0) + 1;
+      if (!s.kid) held[s.town] = (held[s.town] || 0) + 1; // 孩童位（乞兒）不占成人名額
     });
     fresh.forEach((t) => {
       w.np.pop[t] = { lat: {}, k: 0, last: d };
@@ -317,7 +318,7 @@ window.SHL_NPC = (function () {
   // ③ 居民池：在世的已實體化居民（被舉薦 ×3）＋latent 人數；都沒有就外派
   function poolPick(s, d) {
     const P = PPL(), list = [];
-    for (const id in P) { const q = P[id]; if (q.status === 'res' && q.town === s.town) list.push([q, q.rec ? 3 : 1]); }
+    for (const id in P) { const q = P[id]; if (q.status === 'res' && q.town === s.town && !isKid(q)) list.push([q, q.rec ? 3 : 1]); }
     const lat = latCount(s.town);
     if (lat) list.push(['lat', lat]);
     if (!list.length) return null;
@@ -330,6 +331,7 @@ window.SHL_NPC = (function () {
     return null;
   }
   function fill(s, d) {
+    if (s.kid && api.kidFill && api.kidFill(s, d)) return; // SPEC-CHILD Q3：乞兒位由該鎮孩童補（js/child.js）
     const st = NP().seats[s.id], prev = st.pv || null;
     const dep = s.deputy ? NP().seats[s.deputy] : null, depP = dep ? PPL()[dep.p] : null;
     const depOk = depP && (depP.status === 'on' || depP.status === 'acting');
@@ -367,12 +369,12 @@ window.SHL_NPC = (function () {
   }
   function emult(tier) {
     let a = 0, n = 0;
-    SEAT_IDS.forEach((id) => { const s = SEATS[id]; if (s.tier !== tier) return; const p = PPL()[NP().seats[id].p]; if (alive(p)) { a += C.AGE_MULT(ageOf(p)); n++; } });
+    SEAT_IDS.forEach((id) => { const s = SEATS[id]; if (s.tier !== tier) return; const p = PPL()[NP().seats[id].p]; if (alive(p) && !isKid(p)) { a += C.AGE_MULT(ageOf(p)); n++; } });
     return n ? a / n : 1;
   }
   function townDebt(town) { const t = K.townOf(town); return !!(t && t.brief && t.brief.treasuryTier === 'debt'); }
   function seatRoll(s, a, b, E) {
-    const st = NP().seats[s.id], p = PPL()[st.p]; if (!alive(p)) return;
+    const st = NP().seats[s.id], p = PPL()[st.p]; if (!alive(p) || isKid(p, b)) return; // 孩童不死、不換人（SPEC-CHILD Q1；滿 16 由 js/child.js 處理）
     const n = b - a, h = C.RATE[s.tier], age = ageOf(p, b);
     const w = [['death', C.CAUSE.death * C.AGE_MULT(age) / E * (K.inTide(s.town, b) ? C.TIDE_DEATH : 1)],
       ['migrate', C.CAUSE.migrate * (townDebt(s.town) ? C.DEBT_MIGRATE : 1) * TM.modMul('npc.migrateMult', { town: s.town, day: b })], ['replace', C.CAUSE.replace], ['promote', C.CAUSE.promote]]; // npc.migrateMult：DEV-EVT-b 時疫「慘」的遷出 ×1.3
@@ -389,7 +391,7 @@ window.SHL_NPC = (function () {
   }
 
   // ================= 居民動態（5.4）與兩檔精度（5.5） =================
-  function popCount(town) { let n = latCount(town); const P = PPL(); for (const id in P) { const q = P[id]; if (alive(q) && q.town === town) n++; } return n; }
+  function popCount(town) { let n = latCount(town); const P = PPL(); for (const id in P) { const q = P[id]; if (alive(q) && q.town === town && !isKid(q) && !(q.seat && SEATS[q.seat].kid)) n++; } return n; } // 孩童位（乞兒）不占成人名額
   function yearP(r, n) { return 1 - Math.pow(1 - r, n / 120); }
   function step(town, a, b) {
     const n = b - a, E = {}, mm = TM.modMul('npc.migrateMult', { town, day: b });
@@ -406,7 +408,7 @@ window.SHL_NPC = (function () {
     // 已實體化的居民
     const P = PPL();
     Object.keys(P).forEach((id) => {
-      const p = P[id]; if (p.status !== 'res' || p.town !== town) return;
+      const p = P[id]; if (!p || p.status !== 'res' || p.town !== town || isKid(p, b)) return; // !p：遷出時孩子跟著走（js/child.js）會一起搬出活人表
       const age = ageOf(p, b), pd = yearP(C.RES_DEATH(age), n), pm = yearP(C.RES_MIGRATE, n) * mm, u = K.wrnd('npc:res', b, p.pid);
       const d = a + 1 + Math.floor(K.wrnd('npc:res', b, p.pid + 0x10000) * n);
       if (u < pd) die(p, 'old', null, d);
@@ -426,12 +428,18 @@ window.SHL_NPC = (function () {
       if (gone >= L[c]) delete L[c]; else L[c] -= gone;
     });
     // 外來：鎮人口 < 上限時 Poisson(0.05 × 上限 / 120 × 天數)
-    const lack = C.CAP[town] - popCount(town);
+    // SPEC-CHILD 3.2（Q4 甲）：滿 16 歲的孩子（pop.gw，出生年）有缺額就留下，頂掉外來名額（外來 Poisson 少算留下的人數）；沒缺額的出外謀生
+    const lack = C.CAP[town] - popCount(town), gw = NP().pop[town].gw;
+    let use = 0;
     if (lack > 0) {
-      const m = Math.min(lack, poisson(C.IN_RATE * C.CAP[town] / 120 * n, K.wrnd('npc:in:' + town, b, 0)));
-      for (let i = 0; i < m; i++) { const q = genPerson(stream('in:' + town + ':' + b, i), { town, kind: 'res', dist: C.AGE_IN, day: b }); addLatent(town, q.born, false); }
-      NP().stat.immig += m;
+      const x = poisson(C.IN_RATE * C.CAP[town] / 120 * n, K.wrnd('npc:in:' + town, b, 0));
+      use = gw ? Math.min(gw.length, lack) : 0;
+      const m = Math.min(lack, Math.max(x, use)); // 沒有孩子長大時＝min(缺額, Poisson)，跟原本一樣
+      for (let i = 0; i < use; i++) addLatent(town, gw[i] * 120 + 60, false);
+      for (let i = use; i < m; i++) { const q = genPerson(stream('in:' + town + ':' + b, i), { town, kind: 'res', dist: C.AGE_IN, day: b }); addLatent(town, q.born, false); }
+      NP().stat.immig += m - use;
     }
+    if (gw) { NP().stat.grownIn = (NP().stat.grownIn || 0) + use; NP().stat.grownOut = (NP().stat.grownOut || 0) + gw.length - use; delete NP().pop[town].gw; }
   }
   function settle(town, d) {
     if (!NP().pop[town]) return;
@@ -457,7 +465,11 @@ window.SHL_NPC = (function () {
     const P = PPL(), np = NP();
     Object.keys(P).forEach((id) => {
       const p = P[id];
-      if (p.status === 'res' && p.met > 0 && !p.tie && d - (p.seen || 0) > C.ARCHIVE_UNSEEN) { chron(p, 'archive', d); addLatent(p.town, p.born, p.ref); delete P[id]; }
+      if (p.status === 'res' && p.met > 0 && !p.tie && d - (p.seen || 0) > C.ARCHIVE_UNSEEN) {
+        chron(p, 'archive', d);
+        if (isKid(p, d)) { const KL = NP().pop[p.town].kid; if (KL) { const c = Math.floor(p.born / 120); KL[c] = (KL[c] || 0) + 1; } } else addLatent(p.town, p.born, p.ref); // 孩童回孩童帳
+        delete P[id];
+      }
     });
     const ch = W().chron, cut = d - C.CHRON_KEEP;
     while (ch.length && ch[0].day < cut) { const r = ch.shift(); if (r.ev === 'appoint' && r.seat) { const q = Math.floor((r.day - 1) / 30), Q = (np.chronQ[q] = np.chronQ[q] || {}); Q[r.seat] = (Q[r.seat] || 0) + 1; } }
@@ -482,7 +494,7 @@ window.SHL_NPC = (function () {
     const c = G.crowd(id), need = c ? c.anon : 0, surs = new Set(), pids = [];
     (D.PLACES[id] ? D.PLACES[id].street : []).forEach((npc) => { const p = holderOf(npc); if (p) surs.add(p.sur); });
     const P = PPL();
-    Object.keys(P).forEach((k) => { const p = P[k]; if (pids.length < need && p.status === 'res' && p.town === id && !surs.has(p.sur)) { surs.add(p.sur); pids.push(p.pid); } });
+    Object.keys(P).forEach((k) => { const p = P[k]; if (pids.length < need && p.status === 'res' && p.town === id && !surs.has(p.sur) && !isKid(p)) { surs.add(p.sur); pids.push(p.pid); } });
     while (pids.length < need) { const p = materialize(id, surs); if (!p) break; surs.add(p.sur); pids.push(p.pid); }
     NP().scene = { town: id, pids };
   }
@@ -507,6 +519,7 @@ window.SHL_NPC = (function () {
   // 臉：開局那一位用既有頭像；後來的人用既有的路人圖（不畫新圖），依外貌傾向與年紀
   function faceId(npc) {
     const p = holderOf(npc); if (!p || p.og) return npc;
+    if (isKid(p)) return 'fig_child';
     return ageOf(p) >= 55 ? 'fig_elder' : p.pres === 'f' ? 'fig_woman' : p.smell === 'soldier' ? 'fig_soldier' : 'fig_man';
   }
   function meet(npc) { const p = holderOf(npc); if (p) meetP(p); }
@@ -528,18 +541,39 @@ window.SHL_NPC = (function () {
     return s && s.takesSurname && !s.anon ? p.sur + s.short : full(p);
   }
   function findP(x) { if (typeof x === 'number') return PPL()[x] || null; return holderOf(x); }
+  // ================= SPEC-CHILD 3.5：對人的動作的共用判定 =================
+  // act：動作 id（沒在 D.NPC.ACT 登記的＝normal）；who：pid｜'np_*'（查現任）｜人記錄｜{ age }｜null（抽象對象，視為成人）
+  // 孩童只能 care；少年（16–17）care＋normal；adult 只限 18 歲以上
+  function actCls(act) { return C.ACT[act] || 'normal'; }
+  function ageTier(who) {
+    let a = null;
+    if (who === null || who === undefined) return 'adult';
+    if (typeof who === 'object' && who.born === undefined) a = who.age;
+    else { const p = typeof who === 'object' ? who : S() && W() && W().people ? findP(who) : null; a = p ? ageOf(p) : null; }
+    if (a === null || a === undefined) return 'adult';
+    return a < C.AGE_TIER.youth ? 'child' : a < C.AGE_TIER.adult ? 'youth' : 'adult';
+  }
+  function canTarget(act, who) {
+    const cls = actCls(act), tier = ageTier(who);
+    const ok = cls === 'care' || (cls === 'normal' ? tier !== 'child' : tier === 'adult');
+    return { ok, cls, tier, text: ok ? '' : (D.CHILD_STR && D.CHILD_STR.deny) || '他還小。' };
+  }
+  const pickable = (act, list) => list.filter((x) => canTarget(act, x).ok);
+  // NEVER_CARE：有人把對人下手的動作登記成 care，載入時直接報錯（e2e 收 console.error 判失敗）
+  function checkActs() { const bad = C.NEVER_CARE.filter((a) => C.ACT[a] === 'care'); if (bad.length) console.error('SPEC-CHILD：這些動作不得登記成 care：' + bad.join('、')); return bad; }
+  checkActs();
   // 第 6 節：玩家介入的接口（殺良的善惡與通緝由呼叫端照 SPEC-02 走，T 1.5）
   function kill(x, o) {
     if (!ensure()) return false; o = o || {};
-    const p = findP(x); if (!alive(p)) return false;
+    const p = findP(x); if (!alive(p) || !canTarget('kill', p).ok) return false;
     const d = today(), s = p.seat && SEATS[p.seat];
     if (s) leave(s, p, 'death', d, { cause: o.cause || 'player', by: o.by || 'player' });
     else die(p, o.cause || 'player', o.by || 'player', d);
     return true;
   }
-  function expose(x, to) { if (!ensure()) return false; const p = findP(x); if (!alive(p) || !p.seat) return false; p.tie = true; leave(SEATS[p.seat], p, 'replace', today(), { to: to || 'wanted' }); return true; }
-  function bribe(x) { const p = ensure() && findP(x); if (!p) return false; p.tie = true; touch(); return true; }
-  function recommend(x) { const p = ensure() && findP(x); if (!p || p.met < 3) return false; p.rec = true; p.tie = true; touch(); return true; }
+  function expose(x, to) { if (!ensure()) return false; const p = findP(x); if (!alive(p) || !p.seat || !canTarget('expose', p).ok) return false; p.tie = true; leave(SEATS[p.seat], p, 'replace', today(), { to: to || 'wanted' }); return true; }
+  function bribe(x) { const p = ensure() && findP(x); if (!p || !canTarget('bribe', p).ok) return false; p.tie = true; touch(); return true; }
+  function recommend(x) { const p = ensure() && findP(x); if (!p || p.met < 3 || !canTarget('recommend', p).ok) return false; p.rec = true; p.tie = true; touch(); return true; }
 
   // ================= 世間誌頁（記事） =================
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -636,8 +670,10 @@ window.SHL_NPC = (function () {
     fields: (st) => build(st), load, split, wipe, enter, meet, tick, settle, ensure,
     label, labelText, vacant, canSign, fresh, faceId, seatOf, holderOf, callName, nickStr, ageOf, hasGrave,
     kill, expose, bribe, recommend, plagueDeath, journalHtml, tabName: () => STR.tab,
+    canTarget, pickable, ageTier, actCls, isKid, checkActs, // SPEC-CHILD（孩童本身在 js/child.js）
     // 測試與模擬用
-    _t: { genRaw, genPerson, materialize, encP, decP, encodeAll, popCount, latCount, stream, nameOk, fill, vacate, poolPick, people: () => PPL(), np: () => NP(), touch, emult, meetP },
+    _t: { genRaw, genPerson, materialize, encP, decP, encodeAll, popCount, latCount, stream, nameOk, fill, vacate, poolPick, people: () => PPL(), np: () => NP(), touch, emult, meetP,
+      addPerson, bio, chron, archive, resolveNick, ensureStrict, townTaken, rename, seatHolder, makeRoom, pickW, poisson, yearP },
   };
   G._attachNpc(api);
   return api;

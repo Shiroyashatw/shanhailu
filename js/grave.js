@@ -286,8 +286,9 @@ window.SHL_GRAVE = (function () {
     grudge(-1);
     K.log(STR.retDone, 'good'); K.commit(); return true;
   }
+  const canT = (a) => { const N = window.SHL_NPC; return !N || !N.canTarget || N.canTarget(a, 'np_keeper').ok; }; // SPEC-CHILD：對人的動作先過共用判定
   function bribe() {
-    const s = S(), y = X(); if (!here() || y.keeper === 'dead') return fail();
+    const s = S(), y = X(); if (!here() || y.keeper === 'dead' || !canT('bribe')) return fail();
     if (!yzOpen()) return fail(STR.yzShut);
     if (y.bribe === wday()) return fail(STR.bribeHave);
     if (s.yzGrudge >= C.BRIBE_GRUDGE) return fail(STR.bribeNo);
@@ -296,7 +297,7 @@ window.SHL_GRAVE = (function () {
     K.log(STR.bribeDone, 'good'); K.commit(); return true;
   }
   function attackKeeper() {
-    const y = X(); if (!here() || y.keeper === 'dead') return fail();
+    const y = X(); if (!here() || y.keeper === 'dead' || !canT('kill')) return fail();
     K.startCombat(['keeper'], { type: 'event', ext: 'grave', act: 'keeper', node: NODE });
     K.commit(); return true;
   }

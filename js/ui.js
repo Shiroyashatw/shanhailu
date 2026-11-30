@@ -14,6 +14,7 @@
   const BKX = window.SHL_BLACK || null; // DEV-BLACK 黑市與壞事（js/black.js）：後巷、偷竊、埋伏、鬼市的按鈕與面板
   const FVX = window.SHL_FAVOR || null; // DEV-FAVOR 地方好感（js/favor.js）：記事「地方」頁、進鎮那一句、委託卡的賞金倍率
   const GVX = window.SHL_GRAVE || null; // DEV-GRAVE 盜墓（js/grave.js）：墳場、渡口、古塚的按鈕
+  const CHX = window.SHL_CHILD || null; // DEV-CHILD 鎮上的孩童（js/child.js）：街上可點的孩子、孩子的對話框、外掛按鈕過 canTarget
   const STX = window.SHL_SITES || null; // DEV-NODE 地點模板（js/sites.js）：野外畫面的建築列與「看」的按鈕
   // DEV-NODE：沒有手畫 wild_<id> 的新地點用組出來的 site_<id>
   const wildBg = (id) => (SC.has('wild_' + id) ? 'wild_' + id : SC.has('site_' + id) ? 'site_' + id : null);
@@ -545,16 +546,18 @@
     const C = G.crowd(S.loc); const routes = STREET_WALKS[plan];
     if (!WALKON || !C || !routes) return '';
     const now = performance.now(); let h = '<div class="walkers" data-testid="walkers" data-anon="' + C.anon + '" data-patrol="' + C.patrol + '" data-named="' + C.named + '">';
-    const one = (kind, k, i, fig, sp) => {
+    const one = (kind, k, i, fig, sp, kid) => {
       const r = i % routes.length; const ph = ((i * 0.37 + k * 0.19) % 1).toFixed(3);
       const attrs = { 'data-plan': plan, 'data-r': r, 'data-sp': sp, 'data-ph': ph };
       const fake = { getAttribute: (a) => attrs[a] };
-      return '<div class="walker ' + kind + '" data-testid="walker-' + kind + '" data-plan="' + plan + '" data-r="' + r + '" data-sp="' + sp + '" data-ph="' + ph + '" style="transform:' + walkerStyle(fake, now) + '">' + ico(fig, kind === 'patrol' ? '巡' : '人', 32) + '</div>';
+      // DEV-CHILD：可點的孩子占一個匿名路人名額（人數不變），可以點
+      return '<div class="walker ' + kind + (kid ? ' kid' : '') + '" data-testid="walker-' + kind + '"' + (kid ? ' data-a="kid" data-v="open" title="孩子" style="pointer-events:auto;cursor:pointer;transform:' : ' style="transform:') + walkerStyle(fake, now) + '" data-plan="' + plan + '" data-r="' + r + '" data-sp="' + sp + '" data-ph="' + ph + '">' + ico(fig, kind === 'patrol' ? '巡' : '人', 32) + '</div>';
     };
     // 巡邏走大街（從第 0 條線起），步子穩；路人錯開路線與速度
     for (let k = 0; k < C.patrol; k++) h += one('patrol', k, k * 2, 'fig_soldier', 22);
     const avoid = LAWX && LAWX.avoid();
-    for (let k = 0; k < C.anon; k++) { if (avoid && ANON_FIGS[k % ANON_FIGS.length] === 'fig_child') continue; h += one('anon', k, k + 1, ANON_FIGS[k % ANON_FIGS.length], 16 + (k * 7) % 12); }
+    const kidK = !avoid && CHX && C.anon > 0 && CHX.streetOn(S) ? Math.min(ANON_FIGS.indexOf('fig_child'), C.anon - 1) : -1;
+    for (let k = 0; k < C.anon; k++) { if (avoid && ANON_FIGS[k % ANON_FIGS.length] === 'fig_child') continue; h += one('anon', k, k + 1, k === kidK ? 'fig_child' : ANON_FIGS[k % ANON_FIGS.length], 16 + (k * 7) % 12, k === kidK); }
     return h + '</div>';
   }
   // 單一 rAF 迴圈：只更新畫面上現有的 .walker（≤ 10 個）的 transform
@@ -660,15 +663,18 @@
   }
   function rescueOn(v) { return !!(v && v.has && v.brief.rescueToday); }
   function streetDialog(S) {
-    const npc = S.street; const NP = D.NPCS[npc];
+    const npc = S.street;
+    if (CHX && npc === CHX.NPC) return CHX.dialogHtml(S, (RTX ? RTX.npcBtns(npc) : '') + (NPX && NPX.relBtn ? NPX.relBtn(S, null, npc) : '')); // DEV-CHILD：孩子的對話框
+    const NP = D.NPCS[npc];
+    const kidF = (x) => (CHX && NPX && NPX.ageTier(npc) !== 'adult' ? CHX.filterBtns(x, NPX.holderOf(npc)) : x); // DEV-CHILD：外掛按鈕先過 canTarget（孩童位的乞兒）
     const q = S.quests.find((x) => x.giver === npc);
     const NL = NPX && NPX.label(npc); // DEV-NPC（Q-N1 甲）：職位名在前、全名在後
     let h = '<div class="sdlg" data-testid="street-dialog"><div class="sface">' + npcFace(npc, 72) + '</div><div class="sname"><b>' + (NL ? NL.role : NP.name) + '</b><span class="sub">' + (NL ? NL.full || NP.title : NP.title) + '</span></div>';
     h += '<div class="stext" data-testid="say">' + esc((S.say && S.say.npc === npc && S.say.text) || '……') + '</div><div class="sbtns">';
     h += '<button class="btn" data-a="talk" data-v="' + npc + '" data-testid="btn-talk">閒談</button>';
     if (NP.act === 'rumor') h += '<button class="btn gold" data-a="cheapRumor" data-testid="btn-cheap-rumor">給一文錢</button>';
-    if (RTX) h += RTX.npcBtns(npc); // DEV-ROUTE：入口職位（老礦工＝窯幫）
-    if (NPX && NPX.relBtn) h += NPX.relBtn(S, null, npc); // DEV-NPC-B1：個人關係換到的好處（引薦…）
+    if (RTX) h += kidF(RTX.npcBtns(npc)); // DEV-ROUTE：入口職位（老礦工＝窯幫）
+    if (NPX && NPX.relBtn) h += kidF(NPX.relBtn(S, null, npc)); // DEV-NPC-B1：個人關係換到的好處（引薦…）
     if (q && q.status === 'hidden') h += '<button class="btn gold" data-a="bounty" data-v="' + q.id + '" data-testid="bounty-' + q.id + '">接下：' + q.title + '</button>';
     else if (q && q.status !== 'claimed') h += '<button class="btn ' + (G.questReady(q) ? 'dark' : 'dis') + '" ' + (G.questReady(q) ? '' : 'disabled') + ' data-a="bounty" data-v="' + q.id + '" data-testid="bounty-' + q.id + '">交付：' + q.title + '（' + G.questReward(q) + ' 兩）</button>';
     h += '<button class="btn" data-a="streetClose" data-testid="btn-street-close">離開</button></div></div>';
@@ -1567,6 +1573,7 @@
       case 'black': return BKX && BKX.uiAct(v); // DEV-BLACK
       case 'grave': return GVX && GVX.uiAct(v); // DEV-GRAVE
       case 'rel': return NPX && NPX.relAct && NPX.relAct(v); // DEV-NPC-B1
+      case 'kid': return CHX && CHX.act(v); // DEV-CHILD
       case 'restart': return G.restart();
       case 'restartAsk': if (window.confirm('確定放棄此生？存檔將刪除。')) G.restart(); return;
       default: if (WUI && WUI.act(a, v, S, G)) return renderAll(G.state);   // 世界地圖資訊卡、勢力總覽
