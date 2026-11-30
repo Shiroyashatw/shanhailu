@@ -119,13 +119,15 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     const [a, b, c, d] = pids; const k0 = S.karma.k;
     HS.late(a, 'grace'); const la = S.evil.loans.find((l) => l.pid === a); o.grace = la && [la.st, la.rate, la.fm].join();
     let s0 = S.silver; HS.late(b, 'pawn'); o.pawn = S.silver - s0;
-    const kin = Object.values(P()).find((q) => q.pid !== c && (q.kin === c || q.pid === P()[c].kin) && ['on', 'acting', 'res'].includes(q.status));
+    const kin = Object.values(P()).find((q) => q.pid !== c && q.status === 'res' && q.town === P()[c].town && N.ageOf(q) >= 18 && !pids.includes(q.pid)); if (kin) kin.kin = c; // 給他一個親屬
     const town = P()[c].town; const dy0 = S.dyn && S.dyn.pulse && S.dyn.pulse[town] ? S.dyn.pulse[town].O : 0; s0 = S.silver; const k1 = S.karma.k; wAs(0); HS.late(c, 'enforce'); wReset();
     o.enf = S.silver - s0; o.enfK = S.karma.k - k1; o.w = S.wanted[L.jurAt(town)] ? S.wanted[L.jurAt(town)].w : 0; o.wit = S.evil.witness.some((w) => w.pid === c && w.f === 'heishui'); o.kin = kin ? N.rel(kin.pid).chou : 'none';
-    o.O = (S.dyn.pulse[town].O || 0) - dy0; o.cap = HS.canLate(d, 'pawn'); const k2 = S.karma.k; HS.late(d, 'forgive'); o.fK = S.karma.k - k2; o.qing = N.rel(d).qing; o.left = S.evil.loans.map((l) => l.pid).join(); return o;`);
+    o.O = (S.dyn.pulse[town].O || 0) - dy0; o.cap = HS.canLate(d, 'pawn'); const k2 = S.karma.k; HS.late(d, 'forgive'); o.fK = S.karma.k - k2; o.qing = N.rel(d).qing; o.left = S.evil.loans.map((l) => l.pid).join();
+    const pl = window.SHL_FAVOR.placeOf(town), f0 = window.SHL_FAVOR.of(pl); S.wanted = {}; wAs(0, /^evil:wit/); at(town); wReset(); o.outed = E.X().outed.heishui !== undefined; o.outFav = window.SHL_FAVOR.of(pl) - f0; return o;`);
+  check('[4.7.3・9.7] 被打手上門的人在他的鎮告發：身分已曝；水票是瞞著的（隱性記號），那鎮好感 −15', a8.outed && a8.outFav === -15, a8);
   check('[15-11] 還不出：寬限 10 日（利息加一成、下次還不出機率 ×1.5）', a8.n === 4 && a8.late === 4 && a8.grace === 'open,0.3,1.5', a8);
   check('[15-11] 收抵押：拿回本金一半（30 兩 → 15）', a8.pawn === 15, a8);
-  check('[15-11] 交給打手：拿回本利扣抽成（36 − 1.8）；記傷人（被看見加通緝）；他是目擊者；親屬記仇；那鎮治安 −0.3', Math.abs(a8.enf - 34.2) < 1e-6 && a8.enfK < 0 && a8.w > 0 && a8.wit && (a8.kin === 'none' || a8.kin >= 3) && Math.abs(a8.O + 0.3) < 1e-9, a8);
+  check('[15-11] 交給打手：拿回本利扣抽成（36 − 1.8）；記傷人（被看見加通緝）；他是目擊者；親屬記仇；那鎮治安 −0.3', Math.abs(a8.enf - 34.2) < 1e-6 && a8.enfK < 0 && a8.w > 0 && a8.wit && a8.kin >= 3 && Math.abs(a8.O + 0.3) < 1e-9, a8);
   check('[3] 每日最多收 2 筆（收抵押、交給打手）；銷帳：輕善、他欠你一份人情', !a8.cap.ok && /2 筆/.test(a8.cap.why) && a8.fK > 0 && a8.qing === 1 && a8.left === String(a8.left).split(',')[0], a8);
 
   // ================= 年齡：15 歲與 17 歲永遠選不到 =================
@@ -151,7 +153,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const a10 = await ev(page, `reset(); night(); known(); const o = {}; inB('houxiang', 'hx_dice'); o.here = S.townTab; wAs(0.99, /^hs:debt$/); const ds = HS.debts(); wReset(); o.n = ds.length;
     const d = ds[0]; const s0 = S.silver, k0 = S.karma.k, pl = window.SHL_FAVOR.placeOf(d.town), f0 = window.SHL_FAVOR.of ? window.SHL_FAVOR.of(pl) : 0;
     o.pay = HS.payoff(d.pid); o.cost = s0 - S.silver; o.owe = d.owe; o.dk = S.karma.k - k0; o.H = S.hostility.black; o.qing = N.rel(d.pid).qing; o.fav = window.SHL_FAVOR.of ? window.SHL_FAVOR.of(pl) - f0 : 'n/a';
-    o.gone = !HS.debts().some((x) => x.pid === d.pid); o.chron = S.world.chron.some((c) => c.pid === d.pid && c.ev === 'debtfree'); o.guide = !!(S.guide && S.guide.d && S.guide.d.roam_hs_payoff); return o;`);
+    o.gone = !HS.debts().some((x) => x.pid === d.pid); o.chron = S.world.chron.some((c) => c.pid === d.pid && c.ev === 'debtfree'); o.guide = !!(S.guide && S.guide.d && S.guide.d.roam_hspay); return o;`);
   check('[9.7] 替人還帳（骰坊、非成員）：付清本利、借據燒掉；中善；黑水 H +5；他欠你一份人情；家鄉好感 +3；門路「做過」', a10.here === 'hx_dice' && a10.n >= 1 && a10.pay && a10.cost === a10.owe && a10.dk > 0 && a10.H === 5 && a10.qing === 1 && (a10.fav === 'n/a' || a10.fav === 3) && a10.gone && a10.chron && a10.guide, a10);
 
   const a11 = await ev(page, `reset(); night(); hsAs(1); const o = {}; inB('houxiang', 'houxiang_0'); wAs(0.99, /^hs:debt$/); HS.debts(); let j = null;
@@ -185,7 +187,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   // ================= 門路登記（SPEC-GUIDE 4.6） =================
   const a14 = await ev(page, `const W = D.EVIL_HS_WAYS, GD = window.SHL_GUIDE; return { err: GD.check(W), dark: Object.keys(W).filter((k) => W[k].dark).length, light: Object.keys(W).filter((k) => !W[k].dark).length, inW: Object.keys(W).every((k) => D.GUIDE.WAYS[k]),
     casino: ['an_bj', 'an_seat', 'an_slot'].every((k) => D.GUIDE.WAYS[k] && D.GUIDE.WAYS[k].pack.indexOf('CASINO') >= 0) };`);
-  check('[GUIDE 4.6] 黑水盟兩條暗的、替人還帳一條不是暗的；過 SHL_GUIDE.check；骰坊三條沒動', a14.err.length === 0 && a14.dark === 2 && a14.light === 1 && a14.inW && a14.casino, a14);
+  check('[GUIDE 4.6] 黑水盟一條暗的、替人還帳一條不是暗的；過 SHL_GUIDE.check；骰坊三條沒動', a14.err.length === 0 && a14.dark === 1 && a14.light === 1 && a14.inW && a14.casino, a14);
 
   // ================= 畫面：鬼市「黑水的帳」 =================
   await ev(page, `reset(); night(); hsAs(1); inB('houxiang', 'houxiang_0'); K.commit();`);

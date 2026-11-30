@@ -211,24 +211,16 @@
   });
   Object.assign(D.LAW_STR.deed, { hs_seal: '送到水封包', hs_bribe: '行賄', loan_forgive: '銷帳', loan_payoff: '替人還帳' });
   Object.assign(D.ROUTE_STR.kind, { hsrun: '押暗貨', hswatch: '盯稅卡', hswash: '洗貨跑腿', hscollect: '收帳', hsfix: '疏通' });
-  // 門路（SPEC-GUIDE 4.6）：黑水盟兩條暗的；替人還帳一條不是暗的。暗路只寫聽說與指向
+  // 門路（SPEC-GUIDE 4.6）：黑水盟一條暗的；替人還帳一條不是暗的。暗路只寫聽說與指向。只登兩條、id 取短：門路存檔有 4,000 字元的預算（e2e-devguidec 待驗算 7）
   D.EVIL_HS_WAYS = {
-    an_hs_join: {
+    an_hs: {
       life: 'an', sys: 'evil', pack: 'DEV-EVIL-HS', dark: true,
       text: '後巷鬼市的牙郎收跑腿的人，先替他送一包貨。', go: { node: 'houxiang', bld: 'houxiang_0' },
       need: { known: 'houxiang' },
       how: { rumor: ['鬼市在找手腳乾淨的人跑腿，規矩多，錢不多。'] },
       done: { ev: 'route.join', where: { f: 'heishui' } },
-      next: ['an_hs_loan'],
     },
-    an_hs_loan: {
-      life: 'an', sys: 'evil', pack: 'DEV-EVIL-HS', dark: true,
-      text: '黑水的水客在鬼市放水票，借錢給周轉不過來的人。', go: { node: 'houxiang', bld: 'houxiang_0' },
-      need: { rank: ['heishui', 1] },
-      how: { visit: { who: 'bld:houxiang_0', line: '你手上有閒錢的話，鬼市每天都有人來借。' } },
-      done: { ev: 'hs.lend' },
-    },
-    roam_hs_payoff: {
+    roam_hspay: {
       life: 'roam', sys: 'evil', pack: 'DEV-EVIL-HS',
       text: '骰坊牆上釘著欠黑水錢的人的借據，有人替他還清，借據當場就燒。', go: { node: 'houxiang', bld: 'hx_dice' },
       need: { known: 'houxiang' },

@@ -66,7 +66,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     alias: [D.SITE_ALIAS['GD-31'].join(), D.SITE_ALIAS['GD-33'].join()].join('|'), job: D.ROUTES.dawn.jobs.filter((j) => j.op === 'renlu').map((j) => j.at.join() + ':' + D.MIL.OP_REP.renlu).join(),
     camp: S.world.refugee.camp, power: R.power() };`);
   check('[載入] 動作類別：販人 adult；提醒、贖身、救人 care；NEVER_CARE 不衝突', a0.rl && a0.acts === 'adult,care,care,care' && a0.bad === 0, a0);
-  check('[載入] 世間誌事件只接在尾端（DEV-HAND、casino 之後）；帳頁、牙行打手（劫匪數值）', a0.evs === 'returned,casino_big,casino_pot,rescued,sent,vanish,noreturn,renqi,resign' /* 順序定在 js/npc_data.js；已上線的 casino 兩個序號不能動 */ && a0.page === 'quest,parcel' && a0.thug === 'true,牙行打手', a0);
+  check('[載入] 世間誌事件只接在尾端（DEV-HAND、casino 之後）；帳頁、牙行打手（劫匪數值）', a0.evs.indexOf('returned,casino_big,casino_pot,rescued,sent,vanish,noreturn,renqi,resign') === 0 /* DEV-EVIL-HS：尾端可以再接（debt、debtfree）； 順序定在 js/npc_data.js；已上線的 casino 兩個序號不能動 */ && a0.page === 'quest,parcel' && a0.thug === 'true,牙行打手', a0);
   check('[載入] GD-31 守關營房 → 關樓、GD-33 關內難民棚 → 渡陰募兵處；破曉軍令「查人路」在渡陰募兵處、聲望 +2', a0.alias === 'duyin,dy_tower|duyin,dy_board' && a0.job === 'dy_board:2', a0);
   check('[驗收 1] 起手：難民棚 60、九幽殿勢頭 50', a0.camp === 60 && a0.power === 50, a0);
 
