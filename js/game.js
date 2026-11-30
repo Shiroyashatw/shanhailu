@@ -936,7 +936,7 @@ window.SHL = (function () {
   function die(cause) {
     if (LAW) cause = LAW.deathCause(cause); // 伏法／死於前線／死於拒捕／沉江（SPEC-02 12.2）
     const N = D.NODES[S.loc];
-    const where = enRoute ? D.TIME_STR.enRoute.replace('{from}', D.NODES[enRoute.from].name).replace('{to}', D.NODES[enRoute.to].name) : N.name;
+    const where = enRoute ? D.TIME_STR.enRoute.replace('{from}', D.NODES[enRoute.from].name).replace('{to}', D.NODES[enRoute.to].name) : (window.SHL_DUN && window.SHL_DUN.where()) || N.name; // DEV-DUN-a：死在新制地城裡寫「地城名・第 N 層」
     S.dead = {
       cause, where, when: fmtTime(S.t),
       days: dayOf(S.t), hours: Math.round(S.stats.hours),
@@ -1379,7 +1379,8 @@ window.SHL = (function () {
     if (S.destBld) { const b = S.destBld; S.destBld = null; if (N.kind === 'town' && D.BUILDINGS[b] && D.BUILDINGS[b].place === id) setTab(b); }
     else if (N.kind === 'dungeon') {
       S.scene = 'dungeon';
-      if (!S.dungeon || S.dungeon.id !== id) S.dungeon = { id, floor: 0, clearedDay: null };
+      if (window.SHL_DUN && window.SHL_DUN.on(id)) window.SHL_DUN.enter(id); // DEV-DUN-a：新制地城（網格，js/dun.js）
+      else if (!S.dungeon || S.dungeon.id !== id) S.dungeon = { id, floor: 0, clearedDay: null };
     }
     if (N.kind === 'town' && FAVOR()) FAVOR().entered(id); // DEV-FAVOR 4.4：冷淡、仇視的地方有人告發（只在有通緝時擲）
   }

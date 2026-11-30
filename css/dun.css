@@ -1,0 +1,40 @@
+/* 新制地城（SPEC-DUN 第 10 節；DEV-DUN-a 灰盒）。版面見 js/ui_dun.js 檔頭 */
+.dun { position: absolute; left: 0; top: 0; width: 796px; height: 538px; background: var(--hatch); background-size: cover; border-bottom: 1px solid var(--line-soft); }
+.dunshade { position: absolute; inset: 0; background: rgba(8, 7, 6, .62); }
+.dunhead { height: 24px; }
+/* 門口的說明卡 */
+.duncard { position: absolute; left: 140px; top: 96px; width: 516px; padding: 14px 18px; border: 1px solid var(--line); background: rgba(23, 21, 18, .94); display: flex; flex-direction: column; gap: 8px; font-size: 13px; z-index: 2; }
+.duncard b { font-family: var(--serif); font-size: 20px; color: var(--gold); }
+.dunact { position: absolute; left: 6px; top: 476px; width: 784px; height: 56px; display: flex; gap: 8px; align-items: center; z-index: 2; }
+.dunact .btn { height: 44px; font-size: 14px; padding: 0 18px; }
+.dunact .btn.dark { font-weight: 700; }
+/* 網格：每格 48；房內縮 5、道內縮 15；接通是格心到格心的一條 */
+.dungrid { position: absolute; background: #050505; border: 1px solid var(--line-soft); z-index: 1; }
+.dunlk { position: absolute; background: #6f6858; z-index: 1; }
+.dunlk.h { width: 48px; height: 10px; }
+.dunlk.v { width: 10px; height: 48px; }
+.dunc { position: absolute; width: 48px; height: 48px; cursor: pointer; z-index: 2; }
+.dunc b { position: absolute; display: flex; align-items: center; justify-content: center; background: #3d3a36; border: 1px solid #66615a; font-weight: 400; }
+.dunc.room b { inset: 5px; }
+.dunc.road b { inset: 15px; }
+.dunc.road .px, .dunc.road .gl { transform: scale(.6); }
+.dunc.dim { opacity: .45; }
+.dunc.lit b { background: #5a5448; border-color: #a59c88; }
+.dunc.me b { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+.dunc.mon b { border-color: var(--red); }
+.dunc.boss b { border-width: 2px; }
+.dunc .gl { font-size: 16px; color: var(--ink); }
+.dunc em { position: absolute; right: 1px; bottom: -2px; font-size: 10px; font-style: normal; color: var(--ink); }
+.dunc:hover b { outline: 1px solid var(--ink-2); }
+/* 右側欄 */
+.dunside { position: absolute; left: 540px; top: 36px; width: 250px; height: 288px; padding: 6px 8px; border: 1px solid var(--line-soft); background: rgba(16, 15, 12, .9); display: flex; flex-direction: column; gap: 3px; font-size: 12px; overflow: hidden; z-index: 2; }
+.dunmon { display: flex; align-items: center; gap: 6px; height: 24px; white-space: nowrap; }
+.dunmon small { margin-left: auto; color: var(--ink-2); }
+/* 目前格 */
+.duncur { position: absolute; left: 6px; top: 330px; width: 784px; height: 140px; border: 1px solid var(--line-soft); background: rgba(16, 15, 12, .92); display: flex; gap: 12px; align-items: center; padding: 0 10px; z-index: 2; }
+.dunbig { width: 96px; height: 96px; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; background: var(--hatch); flex: none; }
+.duntext { display: flex; flex-direction: column; gap: 6px; font-size: 13px; width: 300px; }
+.duntext b { font-size: 15px; }
+.dunacts { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; width: 330px; }
+.dunacts .btn { height: 32px; font-size: 13px; }
+.dunhint { position: absolute; left: 6px; top: 476px; width: 784px; height: 56px; padding: 0 10px; border: 1px solid var(--line-soft); background: #100f0c; display: flex; align-items: center; font-size: 13px; color: var(--ink-2); z-index: 2; }
