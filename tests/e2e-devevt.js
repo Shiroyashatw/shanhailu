@@ -54,6 +54,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   // ================= 1. 26 件歸級（3.2） =================
   const a1 = await ev(page, `const DEF = DY.EVDEF, t = {}; Object.keys(DEF).forEach((k) => (t[k] = DEF[k].tier)); D.DYN_EVENTS.forEach((e) => (t[e.id] = e.tier));
     Object.keys(t).forEach((k) => { if (/^kid_/.test(k)) delete t[k]; }); // DEV-CHILD 的 K1–K5（SPEC-CHILD 3.3）不在 SPEC-EVT 3.2 的 26 件裡
+    ['ev_famine', 'ev_corpse', 'ev_fire', 'ev_star_fair', 'ev_quack', 'ev_boar', 'ev_collapsed'].forEach((k) => delete t[k]); // DEV-EVT-d 第一批（tests/e2e-devevtd.js 驗）
     const n = { s: 0, m: 0 }; Object.keys(t).forEach((k) => { n[t[k]] = (n[t[k]] || 0) + (k === 'fest_12' ? 4 : 1); });
     return { t, n, big: Object.keys(D.EVT_BIG).join() };`);
   const WANT = { ev_caravan: 's', ev_escort_raid: 's', ev_deserter: 's', ev_lost_herbalist: 's', ev_bonepicker: 's', ev_theft: 's', ev_brawl: 's', wx_typhoon_prep: 's', wx_road_block: 's', fac_arms_rush: 's', fac_beast_claim: 's', cal_spring_hands: 's',

@@ -159,7 +159,7 @@ function pageWalker(o) {
       ev.slice(n0).forEach(([id, x]) => {
         if (id === 'dyn.spawn') { born[x.id] = G.dayOf(S.t); res.spawned++; }
         if (id === 'dyn.found') { res.newThings++; res.by.found = (res.by.found || 0) + 1; res.found2++; if (born[x.id]) res.foundDelay.push(G.dayOf(S.t) - born[x.id]); }
-        if (id === 'dyn.ev.start') { const k = x.key; const src = /^ev_(caravan|escort_raid|deserter|lost_herbalist|bonepicker)$/.test(k) ? 'road' : /^(rit_|fest_|cal_)/.test(k) ? 'cal' : /^wx_/.test(k) ? 'wx' : /^fac_/.test(k) ? 'fac' : 'town';
+        if (id === 'dyn.ev.start') { const k = x.key; const src = /^ev_(caravan|escort_raid|deserter|lost_herbalist|bonepicker|collapsed)$/.test(k) ? 'road' : /^(rit_|fest_|cal_)/.test(k) ? 'cal' : /^wx_/.test(k) ? 'wx' : /^fac_/.test(k) ? 'fac' : 'town';
           // 城內事件：玩家看得到所在那鎮的才算；路上：遇到才算；曆法：開始那天算
           if (src === 'town' && x.town && x.town !== S.loc && (DY.EVDEF[k] || {}).tier !== 'm') return; // DEV-EVT：中事件別鎮的街上告示也貼（SPEC-EVT 3.1），在哪鎮都算
           res.newThings++; res.by[src] = (res.by[src] || 0) + 1;

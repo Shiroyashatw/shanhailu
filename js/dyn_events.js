@@ -132,6 +132,24 @@
       res(ev, STR.road.ev_bonepicker.saved + (r ? '他還說，獸徑那頭塌出了個洞。' : ''), 'good');
     },
   };
+  // ---- S2 路倒的人（DEV-EVT-d；SPEC-EVT 6.1）：冬天、時疫期間權重 ×2；救人先過 SHL_NPC.canTarget（evt_aid 登記成 care，在 js/dyn_town.js） ----
+  const hasMed = () => E.ev_collapsed.meds.find((k) => K.countItem(k) > 0) || null;
+  function favorAdd(p, n, why) { const F = window.SHL_FAVOR; if (F) F.add(p, n, why); }
+  ROAD.ev_collapsed = {
+    weight() { const W = E.ev_collapsed.w, plague = window.SHL_EVT && window.SHL_EVT.live().some((e) => e.key === 'plague'); return W.base * (winter() || plague ? W.hot : 1); },
+    start(ev) { ev.who = { age: 20 + Math.floor(K.wrnd('ev-ev_collapsed-age', today(), X().x.roadN || 0) * 45) }; }, // 抽象的路人，沒有 NPC 記錄
+    opts: () => (hasMed() ? ['med', 'carry', 'leave'] : ['carry', 'leave']),
+    choose(ev, k) {
+      const T = STR.road.ev_collapsed, R = E.ev_collapsed, town = nearTown(ev.dest);
+      if (k === 'leave') { if (K.wrnd('ev-ev_collapsed-seen', today(), X().x.roadN || 0) < R.seenP) favorAdd(town, R.neglect, '見死不救'); evEnd('ev_collapsed', 'left'); return res(ev, T.ignored); }
+      if (!window.SHL_NPC || window.SHL_NPC.canTarget('evt_aid', ev.who).ok) {
+        if (k === 'med') { const m = hasMed(); if (!m) return res(ev, T.noMed); K.removeItem(m, 1); DYN.law('give_potion', { seen: false }); }
+        else { K.passTime(R.carryH, { exposure: 'outdoor', fat: 8 }); if (S().dead) return; DYN.law('escort_done', { seen: false }); }
+      }
+      favorAdd(town, R.favor, '救人'); evEnd('ev_collapsed', 'saved');
+      return res(ev, tx(k === 'med' ? T.saved : T.carried, { town: nodeName(town) }), 'good');
+    },
+  };
   // ---- 路上事件的共用流程 ----
   function ctxOf(edges, dest) { return { edges, dest, blocks: routeBlocks(edges), B: S().world.region ? S().world.region.B : 30 }; }
   EV.roadPool = (edges, dest) => {
