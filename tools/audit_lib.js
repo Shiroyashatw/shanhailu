@@ -18,7 +18,7 @@ const JS = path.join(__dirname, '../js');
 const SITES = process.env.AUDIT_NOSITES ? [] : ['sites_data.js', 'sites_hunt.js'].concat(process.env.AUDIT_NOBLACK ? [] : ['black_data.js', 'grave_data.js', 'dark_data.js'], ['region_zz.js', 'sites.js']); // DEV-HUNT：sites_hunt.js（獵棚、皮匠鋪別名）
 const BLACK = process.env.AUDIT_NOBLACK || process.env.AUDIT_NOSITES ? [] : ['black.js', 'grave.js', 'dark.js']; // DEV-DARK-a：暗路共用引擎（dark_data.js、dark.js）跟著黑市一起載；DEV-GRAVE：盜墓（grave_data.js、grave.js）跟著黑市一起載
 const FILES = process.env.AUDIT_FULL
-  ? ['data.js', 'regions.js', 'law_data.js', 'route_data.js', 'dyn_data.js', 'evt_data.js', 'world_data.js', 'dyn_slots.js', 'world.js', 'lore.js', 'time.js', 'craft_data.js', 'craft_cook.js', 'craft_forge.js', 'craft_leather.js', 'craft.js', 'sick_data.js', ...SITES, 'season_data.js', 'season.js', 'atb.js', 'game.js', 'law.js', 'sick.js', 'route.js', 'route_kiln.js', 'route_heal.js', 'route_forge.js', 'route_hunt.js', 'route_leather.js', 'dyn.js', 'dyn_events.js', 'dyn_town.js', 'evt.js', ...BLACK, 'peddler.js']
+  ? ['data.js', 'regions.js', 'law_data.js', 'route_data.js', 'dyn_data.js', 'evt_data.js', 'world_data.js', 'dyn_slots.js', 'world.js', 'lore.js', 'time.js', 'craft_data.js', 'craft_cook.js', 'craft_forge.js', 'craft_leather.js', 'craft.js', 'sick_data.js', ...SITES, 'season_data.js', 'season.js', 'atb.js', 'game.js', 'law.js', 'sick.js', 'route.js', 'route_kiln.js', 'route_heal.js', 'route_forge.js', 'route_hunt.js', 'route_leather.js', 'dyn.js', 'dyn_events.js', 'dyn_town.js', 'evt.js', 'season_fest.js', ...BLACK, 'peddler.js']
   : ['data.js', 'regions.js', 'law_data.js', 'route_data.js', 'world_data.js', 'world.js', 'lore.js', 'time.js', 'craft_data.js', 'craft_cook.js', 'craft_forge.js', 'craft_leather.js', 'craft.js', 'sick_data.js', ...SITES, 'season_data.js', 'season.js', 'atb.js', 'game.js', 'law.js', 'sick.js', 'route.js', 'route_kiln.js', 'route_heal.js', 'route_forge.js', 'route_hunt.js', 'route_leather.js', ...BLACK, 'peddler.js'];
 // DEV-FAME-b：環境變數 AUDIT_FAME=1 時照 index.html 的位置多載人事（npc_names、npc_data、npc）與名聲（fame_data、fame），量作者名與作品身價
 if (process.env.AUDIT_FAME) {
@@ -31,6 +31,7 @@ function load() {
   global.location = { search: '' };
   FILES.forEach((f) => { const p = path.join(JS, f); delete require.cache[require.resolve(p)]; require(p); });
   if (process.env.AUDIT_SEASON === '0') global.window.SHL_SEASON.set(false); // DEV-SEASON：對照組＝只有既有三條季節規則（SPEC-SEASON 12 第 1 項）
+  if (process.env.AUDIT_FOOD) global.window.SHL_DATA.SEASON.REGION.default.PRICE.food = process.env.AUDIT_FOOD.split(',').map(Number); // DEV-SEASON-2：試糧的季節倍率（例 1.15,1,0.85,1.25），不改遊戲資料
   return global.window;
 }
 // 開一局：平民、指定種子

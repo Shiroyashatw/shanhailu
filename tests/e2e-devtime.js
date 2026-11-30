@@ -530,6 +530,7 @@ const at = (d, hh, mm) => (d - 1) * 1440 + hh * 60 + (mm || 0);
   // ===== 9.2／9.3：修正器與曆法事件空殼 =====
   const mods = await run(() => {
     const G = window.SHL, D = window.SHL_DATA, S = G.state, T = G.Time; const out = {};
+    G._debug.season(false); // DEV-SEASON-2：季節表新加的三場節慶（山神祭、關前祭、歲除）收起來，這一段驗的是既有的曆法事件
     out.cal = D.CAL_EVENTS.map((e) => [e.id, e.season, e.name, (e.gods || []).join(','), e.dayOfSeason, e.startMin, e.durationH]);
     let n = 0; const f = T.on('cal.event', () => n++); S.t = 480; G._debug.passTime(24 * 3, { food: 0, fat: 0 }); T.off('cal.event', f); out.calFired = n;
     // shopHours 覆寫：後註冊者優先
@@ -539,6 +540,7 @@ const at = (d, hh, mm) => (d - 1) * 1440 + hh * 60 + (mm || 0);
     // foodMult、riskMul（乘法）、coldGainAdd（加法）
     S.t = (10 - 1) * 1440 + 9 * 60; S.loc = 'huiyao'; G.enterHere(); S.food = 80; const m3 = T.mod('foodMult', () => 0.5); G._debug.passTime(2); T.unmod('foodMult', m3); out.food = S.food;
     const m4 = T.mod('coldGainAdd', () => -10); out.cold = G._debug.coldRate('outdoor', (100 - 1) * 1440 + 22 * 60, 'snow', 'qingwu'); T.unmod('coldGainAdd', m4);
+    G._debug.season(true);
     return out;
   });
   // DEV-DYN 改寫：SPEC-DYN 7.3／10.5（Q2 甲）把十二神祭的空殼暫填成各季第 15 日 08:00 起 12 小時，並登錄窯神祭（冬第 5 日）與春耕缺人（春第 1–10 日）。
