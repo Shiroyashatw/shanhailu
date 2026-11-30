@@ -1,7 +1,8 @@
 /* 《山海錄》新制地城的畫面（SPEC-DUN 第 10 節；DEV-DUN-a 灰盒）
  * 須在 js/ui.js 之前載入；ui.js 的 sceneDungeon 遇到新制地城就交給 sceneHtml，點擊一律 data-a="dun"、data-v="指令:參數"。
  * 中欄 796 寬：抬頭 0–30、網格 36–324（左 528×288，小的置中）＋右側欄、目前格 330–470、提示列 476–536、日誌 542–702。
- * 迷霧：沒見過的格不畫（全黑）；見過、不在視野的調暗、不畫怪；在視野裡的全亮、畫怪。
+ * 迷霧：沒見過的格不畫（全黑）；見過、不在視野的調暗、不畫怪；在視野裡的全亮、畫怪與牠的狀態角標（! 盯上你、… 回家）。
+ * DEV-DUN-b：抬頭的照明與視野、側耳細聽聽到的位置（？，沒見過的格也標）、你放的肉與夾子、右側欄的怪群狀態、目前格的等／燈／肉／夾／聽。
  */
 'use strict';
 (function () {
@@ -32,7 +33,7 @@
     let o = '<div class="stagehead dunhead"><span class="pill">' + D.NODES[id].name + '</span>';
     if (r.at) o += '<span class="pill" data-testid="dun-floor">' + tx(STR.head.floor, { size: STR.size[g.size], f: r.at.f + 1, n }) + '</span>';
     o += '<span class="pill' + riskCls(g.risk) + '" data-testid="head-risk">' + tx(STR.head.risk, { r: g.risk }) + '</span>';
-    if (r.at) o += '<span class="pill">' + tx(STR.head.view, { v: D.DUN_LIGHT.view0 }) + '</span>';
+    if (r.at) o += '<span class="pill" data-testid="dun-light">' + tx(STR.head.view, { l: DUN.lightOf(r), v: DUN.view() }) + '</span>';
     return o + '<span class="pill" data-testid="dun-left">' + tx(STR.head.left, { d: DUN.daysLeft(id) }) + '</span></div>';
   }
 
@@ -64,7 +65,8 @@
       const m = lit && DUN.monAt(F, k);
       let inner = '';
       if (k === here) inner = ico('pl_' + S.origin, '你', 32);
-      else if (m) inner = enIco(m.foes[0], 32) + (m.foes.length > 1 ? '<em>×' + m.foes.length + '</em>' : '');
+      else if (m) inner = enIco(m.foes[0], 32) + (m.foes.length > 1 ? '<em>×' + m.foes.length + '</em>' : '') + (STR.badge[m.st] ? '<u class="st-' + m.st + '" data-testid="dun-badge">' + STR.badge[m.st] + '</u>' : '');
+      else if (F.marks.some((q) => q.x === x && q.y === y)) inner = '<span class="gl">' + D.ITEMS[F.marks.find((q) => q.x === x && q.y === y).k].g + '</span>';
       else if (isAt(F.up, k)) inner = '<span class="gl">▲</span>';
       else if (isAt(F.down, k)) inner = '<span class="gl">▼</span>';
       else if (isAt(F.boss, k)) inner = '<span class="gl">王</span>';
@@ -72,6 +74,8 @@
       if (m) hint += STR.hint.mon;
       o += '<div class="dunc ' + (F.cell[k] === '2' ? 'room' : 'road') + (lit ? ' lit' : ' dim') + (k === here ? ' me' : '') + (m ? ' mon' + (m.boss ? ' boss' : '') : '') + '" style="left:' + x * CELL + 'px;top:' + y * CELL + 'px" data-a="dun" data-v="go:' + x + ',' + y + '" data-testid="dc-' + x + '-' + y + '" data-dh="' + esc(hint) + '"><b>' + inner + '</b></div>';
     }
+    // 側耳細聽聽到的（牆擋不住聲音：沒見過的格也標）；視野裡看得到的就不另標
+    if (F.heard) F.heard.list.forEach((q) => { if (see[DUN.idx(F, q.x, q.y)] < 0) o += '<i class="dunheard" data-testid="dun-heard" style="left:' + (q.x * CELL + 33) + 'px;top:' + (q.y * CELL + 1) + 'px">？</i>'; });
     o += '</div>' + side(S, r, F) + curPanel(S, r, F, id);
     o += '<div class="dunhint" id="dunhint" data-testid="dun-hint">' + STR.hint.def + '</div>';
     return o;
@@ -80,7 +84,8 @@
     const vs = DUN.visibleMons(F, r.at), d = DUN.sight(F, r.at);
     let o = '<div class="dunside" data-testid="dun-side"><b>' + STR.side.see + '</b>';
     if (!vs.length) o += '<div class="sub">' + STR.side.none + '</div>';
-    vs.slice(0, 6).forEach((m) => { o += '<div class="dunmon" data-testid="dun-mon">' + enIco(m.foes[0], 20) + '<span>' + esc(DUN.monName(m)) + '</span><small>' + tx(STR.side.away, { n: d[DUN.idx(F, m.x, m.y)] }) + '・' + (m.boss ? STR.side.boss : STR.side.idle) + '</small></div>'; });
+    vs.slice(0, 5).forEach((m) => { o += '<div class="dunmon' + (m.st === 'chase' ? ' hot' : '') + '" data-testid="dun-mon">' + enIco(m.foes[0], 20) + '<span>' + esc(DUN.monName(m)) + '</span><small>' + tx(STR.side.away, { n: d[DUN.idx(F, m.x, m.y)] }) + '・' + (m.boss ? STR.side.boss : STR.st[m.st] || STR.st.home) + '</small></div>'; });
+    if (F.heard) o += '<b style="margin-top:6px">' + STR.side.heard + '</b><div class="sub" data-testid="dun-heardline">' + tx(F.heard.list.length ? STR.side.heardLine : STR.side.heardNone, { n: F.heard.list.length, t: (F.t || 0) - F.heard.t }) + '</div>';
     const run = r.run || { silver: 0, eq: 0, kills: 0 };
     return o + '<b style="margin-top:8px">' + STR.side.run + '</b><div class="sub" data-testid="dun-run">' + tx(STR.side.runLine, { s: run.silver, e: run.eq, k: run.kills }) + '</div></div>';
   }
@@ -92,6 +97,15 @@
     if (DUN.canDown(r, id)) o += btn('down', STR.btn.down, 'dun-down');
     if (DUN.canUp(r)) o += btn('up', STR.btn.up, 'dun-up');
     o += at.length ? btn('out', tx(STR.btn.out, { m: Math.round(STP.outH * (r.at.f + 1) * 60) }), 'dun-out', false, 'gold') : btn('out', STR.btn.outNo, 'dun-out', true);
+    // 你能做的事（4.6）與照明（5.2）；沒東西可用的不出鈕
+    const B = STR.btn, T = STR.tip, L = r.light;
+    o += btn('wait', B.wait, 'dun-wait', false, '', T.wait);
+    o += btn('listen', B.listen, 'dun-listen', false, '', tx(T.listen, { n: DUN.hearOf() }));
+    if (DUN.lightOf(r)) o += btn('dark', B.dark, 'dun-dark', false, '', T.dark);
+    else if (DUN.canLight(r)) o += btn('light', B.light, 'dun-light-on', false, '', tx(T.light, { l: L.lantern, t: L.torch }));
+    if (!L.torch && DUN.torchOk()) o += btn('torch', B.torch, 'dun-torch', false, '', T.torch);
+    if (G._k.countItem('meat')) o += btn('meat', B.meat, 'dun-meat', false, '', T.meat);
+    if (G._k.countItem('trap')) o += btn('trap', B.trap, 'dun-trap', false, '', T.trap);
     return o + '</div></div>';
   }
 
@@ -104,6 +118,13 @@
       case 'down': return DUN.down();
       case 'up': return DUN.up();
       case 'out': return DUN.out();
+      case 'wait': return DUN.wait();
+      case 'listen': return DUN.listen();
+      case 'dark': return DUN.dark();
+      case 'light': return DUN.light();
+      case 'torch': return DUN.torch();
+      case 'meat': return DUN.drop('meat');
+      case 'trap': return DUN.drop('trap');
     }
     return false;
   }

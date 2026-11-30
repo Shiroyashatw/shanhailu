@@ -1,13 +1,15 @@
 /* 《山海錄》地城一層的生成（SPEC-DUN 3.2；DEV-DUN-a）— 純函式，不碰 S、不吃 S.rng
  * gen(o, rnd)：rnd(i) 回 [0,1)，同一個 i 永遠同一個數（遊戲裡是 wrnd('dun:'+地城+':'+層, 本輪起始日, i)）。
- *   o = { w, h, open, loop, minMain, pool: [[敵人id…]…], nMon, minFromUp, boss: [敵人id…] | null, next: 王倒下後要不要開往下的樓梯 }
+ *   o = { w, h, open, loop, minMain, pool: [[敵人id…]…], nMon, minFromUp, boss: [敵人id…] | null, next: 王倒下後要不要開往下的樓梯,
+ *         modeOf: (foes) => 'guard'|'patrol'（DEV-DUN-b；沒給＝一律守點） }
  * 回傳一層（存檔格式見 SPEC-DUN 11.2）：
  *   cell  每格一碼 0 實、1 道、2 房（字串，長 w×h，索引 y×w＋x）
  *   link  每格的接通位元：1＝跟右邊通、2＝跟下面通
  *   seen  每格見過沒（'0'／'1'）
  *   up／down／boss／next  [x, y]；王層的 down 先是 null，王倒下才設（next 或王房本身）
  *   mainLen 入口到下樓梯（王層是王房）的步數；tries 用了第幾次（0 起）；short 五次都不到主線最短長度
- *   mons  怪群 { g, foes, hp, x, y, home, mode, route, st, tgt, lost, wait, elite, boss }
+ *   mons  怪群 { g, foes, hp, x, y, home, mode, route, ri, st, tgt, lost, wait, elite, boss }
+ *         巡邏的 route＝[原位, 房…]（從原位出發，經過 4 步內 2–3 間房再回來；ri 是下一個要去的點）；4 步內不到 2 間房就改守點
  *   rooms／traps／marks  DEV-DUN-c、b 才填
  * 第 k 次重試用 i＋1000k（規格寫 +100；一層會用掉 100 個以上的數，避免前後兩次的數重疊）。
  */
@@ -84,10 +86,20 @@
       const k = spots.splice(Math.floor(r() * spots.length), 1)[0];
       F.mons.push(mon(g++, pickOf(o.pool), k, false));
     }
+    // 7.6 巡邏路線（DEV-DUN-b）：放完怪群之後才擲，前面的格局與怪群位置不受影響
+    const exclude = new Set([up, down]);
+    F.mons.forEach((m) => {
+      if (m.boss || !o.modeOf || o.modeOf(m.foes) !== 'patrol') return;
+      const s = m.y * w + m.x, d = bfs(s), near = [];
+      for (let k = 0; k < N; k++) if (cell[k] === 2 && d[k] > 0 && d[k] <= 4 && !exclude.has(k)) near.push(k);
+      const n = r() < 0.5 ? 2 : 3, route = [m.home.slice()];
+      while (route.length <= n && near.length) route.push(xy(near.splice(Math.floor(r() * near.length), 1)[0]));
+      if (route.length >= 3) { m.mode = 'patrol'; m.route = route; m.ri = 1; }
+    });
     return F;
     function mon(gi, foes, k, boss) {
       const p = xy(k);
-      return { g: gi, foes: foes.slice(), hp: null, x: p[0], y: p[1], home: p.slice(), mode: boss ? 'boss' : 'guard', route: null, st: 'home', tgt: null, lost: 0, wait: 0, elite: false, boss };
+      return { g: gi, foes: foes.slice(), hp: null, x: p[0], y: p[1], home: p.slice(), mode: boss ? 'boss' : 'guard', route: null, ri: 0, st: 'home', tgt: null, lost: 0, wait: 0, elite: false, boss };
     }
   }
 
