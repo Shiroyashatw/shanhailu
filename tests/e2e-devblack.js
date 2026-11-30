@@ -190,11 +190,12 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
     G.toMap(); K.commit(); o.svg0 = document.querySelectorAll('polyline').length; o.node0 = !!document.querySelector('[data-v=houxiang]');
     BK.unlockYanlu(); o.k1 = ['houxiang', 'cangyan', 'yanlupeng', 'shoupai', 'junpaizhan'].map((n) => G.known(n)).join(',');
     K.commit(); o.svg1 = document.querySelectorAll('polyline').length;
+    G.selectDest('houxiang'); K.commit(); o.dk = document.querySelectorAll('.wsvg .wr.on.dk').length; S.dest = null; // DEV-ART2-a（SPEC-ART2 3.4）：暗路平常不畫，走在上面（路線）才畫成淡墨虛線
     const e = G.route('huiyao', 'houxiang'); o.h = G.walkHours(e); o.stops = e.stops.join(',');
     // 實際走：沒遇事的那一次，抵達後巷時沒有關稅盤查
     for (let k = 0; k < 12; k++) { reset(); noon(); BK.unlockYanlu(); K.addItem({ k: 'salt', n: 20 }); at('huiyao'); S.scene = 'map'; G.selectDest('houxiang'); G.travel(); if (S.loc === 'houxiang' && S.scene === 'wild') { o.walked = true; o.toll = 300 - S.silver; break; } }
     return o;`);
-  check('[11-4] 暗路解鎖前地圖看不到、尋路不走；解鎖後灰窯鎮經私鹽道到後巷 4 小時，不經過渡陰關關稅', a4.k0 === 'false,false,false,false,false' && a4.r0 === 0 && a4.r1 === 0 && !a4.node0 && a4.k1 === 'true,true,true,true,true' && a4.svg1 > a4.svg0 && a4.h === 4 && !/duyin/.test(a4.stops) && a4.walked && a4.toll === 10, a4);
+  check('[11-4] 暗路解鎖前地圖看不到、尋路不走；解鎖後平常也不畫（DEV-ART2-a），設了目的地才畫成虛線；灰窯鎮經私鹽道到後巷 4 小時，不經過渡陰關關稅', a4.k0 === 'false,false,false,false,false' && a4.r0 === 0 && a4.r1 === 0 && !a4.node0 && a4.k1 === 'true,true,true,true,true' && a4.svg1 === a4.svg0 && a4.dk === 3 && a4.h === 4 && !/duyin/.test(a4.stops) && a4.walked && a4.toll === 10, a4);
 
   const a5 = await ev(page, `reset(); night(); const o = {}; BK.unlockYanlu(); BK.X().known.guishi = true;
     const w = L.wantedOf('wang'); w.w = 55; w.tier = 3; S.loc = 'yizhan'; o.gate = L.gate('duyin') && S.event && S.event.dyn.text; o.noEnter = !(S.event && S.event.dyn.opts.some((x) => x.k === 'g_fine'));

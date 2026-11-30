@@ -202,7 +202,7 @@ window.SHL_GUIDE = (function () {
     s.dest = go.node; s.destBld = go.bld || null;
     return true;
   }
-  const goText = (go) => (go ? [go.node && D.NODES[go.node] ? D.NODES[go.node].name : '', go.bld && D.BUILDINGS[go.bld] ? D.BUILDINGS[go.bld].name : ''].filter(Boolean).join('・') : '');
+  const goText = (go) => (go ? [go.node && D.NODES[go.node] ? (window.SHL_SITES ? window.SHL_SITES.fullName(go.node) : D.NODES[go.node].name) : '', go.bld && D.BUILDINGS[go.bld] ? D.BUILDINGS[go.bld].name : ''].filter(Boolean).join('・') : '');
   const busyBld = (bid) => { const DY = window.SHL_DYN; return !!(DY && DY.bldActs && DY.bldActs.some((f) => (f(bid) || []).length)); }; // 那棟今天有城內事件：不來
 
   // 走進建築：看見、說話框上門

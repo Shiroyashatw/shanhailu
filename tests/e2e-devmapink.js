@@ -123,39 +123,38 @@ async function mapPng(page, cx, cy, z) {
   await pa.click('[data-testid=node-qingwu]');
   check('點地點設目的地照舊（青霧藥林）', await pa.evaluate(() => window.SHL.state.dest === 'qingwu'));
   await pa.click('[data-testid=node-qingwu]');
-  await setView(pa, 160, 146, 32); await still(pa);
+  // DEV-ART2-a（SPEC-ART2 3.4）：只能看的點只留城、總壇這一級；灰窯原一帶沒有，改到北山看
+  await setView(pa, 212, 40, 8); await still(pa);
   const c2 = await clickable(pa, '.wmap .wpt[data-testid^=wpt-]');
   const okW = c2.filter((x) => x[1]);
-  check('拉到最近：只能看的點 wpt-* 點得到（' + okW.length + '／' + c2.length + ' 個中心點沒被蓋住）', okW.length >= 3 && okW.length >= c2.length * 0.8, c2.filter((x) => !x[1]));
+  check('北山（倍率 8）：只能看的點 wpt-* 點得到（' + okW.length + '／' + c2.length + ' 個中心點沒被蓋住）', okW.length >= 1 && okW.length >= c2.length * 0.8, c2.filter((x) => !x[1]));
   const wid = okW[0] && okW[0][0];
   await pa.click('[data-testid=' + wid + ']');
   const card = await pa.evaluate(() => { const c = document.querySelector('[data-testid=wcard]'); return c ? document.querySelector('[data-testid=wcard-name]').textContent : null; });
   check('點只能看的點：資訊卡照舊（' + card + '）', !!card && (await mapState(pa)).ink, card);
   await pa.click('[data-testid=wcard] .wclose');
   await pa.keyboard.press('-'); await still(pa);
-  check('鍵盤 － 拉遠一階（32 → 24）', (await view(pa)).z === 24);
+  check('鍵盤 － 拉遠一階（8 → 6）', (await view(pa)).z === 6);
   await pa.click('[data-testid=btn-zoom-in]'); await still(pa);
-  check('「＋」鈕拉近一階（24 → 32）', (await view(pa)).z === 32);
+  check('「＋」鈕拉近一階（6 → 8）', (await view(pa)).z === 8);
 
   // ===== 4. 層級規則 =====
-  const RULE = await pa.evaluate(() => { const I = window.SHL_WMAP_INK, o = {}; ['大城', '城', '鎮', '總壇', '聚落', '村', '關口', '渡口', '驛站', '地標', '廟壇', '裂口', '地城', '據點', '野外', '收贓點'].forEach((t) => { o[t] = I.tierZ(t); }); return o; });
-  check('層級規則：城鎮 4、聚落／關口／地標等 8、據點／野外／收贓點 24', RULE.城 === 4 && RULE.鎮 === 4 && RULE.聚落 === 8 && RULE.關口 === 8 && RULE.地標 === 8 && RULE.據點 === 24 && RULE.野外 === 24 && RULE.收贓點 === 24, RULE);
+  // DEV-ART2-a（SPEC-ART2 3.4）：試作的「只能看的點在哪個倍率出現」（ui_world_ink.js 的 tierZ）由點位整合取代，水墨與否都一樣：
+  // 只留城、總壇這一級（倍率 4 起）；「遠看藏野徑」照舊只在水墨時
   const tiers = {};
   for (const z of [4, 8, 12, 16, 24, 32]) {
     await setView(pa, 160, 146, z); await still(pa);
     const ti = await tierInfo(pa); tiers[z] = ti;
-    const bad = Object.keys(ti.types).filter((t) => (RULE[t] || 24) > z);
-    check('倍率 ' + z + '：出現的只能看的點都合規則（' + JSON.stringify(ti.types) + '）', bad.length === 0, bad);
+    const bad = Object.keys(ti.types).filter((t) => !['大城', '城', '總壇'].includes(t));
+    check('倍率 ' + z + '：出現的只能看的點只有城、總壇這一級（' + JSON.stringify(ti.types) + '）', bad.length === 0, bad);
   }
-  check('近（24）才出現據點／野外：16 沒有、24 有', !tiers[16].types.據點 && !tiers[16].types.野外 && (tiers[24].types.據點 || tiers[24].types.野外) > 0, { z16: tiers[16].types, z24: tiers[24].types });
-  check('中距離（8–16）出現聚落、關口或地標', ['聚落', '關口', '地標', '廟壇'].some((t) => tiers[12].types[t] || tiers[16].types[t]), tiers[12].types);
   check('遠（4）只畫官道與水：不畫野徑；中距離（12）野徑出來', tiers[4].trails === 0 && tiers[4].roads > 0 && tiers[12].trails > 0, { z4: tiers[4], z12: tiers[12].trails });
   check('可前往的地點各倍率都在（遠看收成聚合，不靠層級規則藏起來）', [4, 12, 32].every((z) => tiers[z].nodes > 0 || z === 4), { 4: tiers[4].nodes, 12: tiers[12].nodes, 32: tiers[32].nodes });
-  // 對照：關掉試作時倍率 16 就有據點（原本的規則），證明規則只在試作生效
+  // 對照：關掉試作時倍率 16 的點跟試作時一樣（層級規則不分水墨）
   await pa.click('[data-testid=btn-ink]'); await pa.waitForTimeout(50);
   await setView(pa, 160, 146, 16); await still(pa);
   const off16 = await tierInfo(pa), s2 = await mapState(pa);
-  check('再按一次關掉：回到原本的地圖（瓦片回來、沒有水墨畫布）、原本的層級（倍率 16 就有據點）', !s2.ink && !s2.canvas && s2.tiles !== 'none' && off16.types.據點 > 0 && (await pa.evaluate(() => localStorage.getItem('shl-wm-ink'))) === '0', { s2, off16: off16.types });
+  check('再按一次關掉：回到原本的地圖（瓦片回來、沒有水墨畫布）、點跟試作時一樣（倍率 16）', !s2.ink && !s2.canvas && s2.tiles !== 'none' && JSON.stringify(off16.types) === JSON.stringify(tiers[16].types) && off16.nodes === tiers[16].nodes && (await pa.evaluate(() => localStorage.getItem('shl-wm-ink'))) === '0', { s2, off16: off16.types, on16: tiers[16].types });
 
   // ===== 5. 時間（只量、不設門檻） =====
   await pa.click('[data-testid=btn-ink]'); await inkReady(pa);

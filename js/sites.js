@@ -142,6 +142,8 @@ window.SHL_SITES = (function () {
     const SK = window.SHL_SICK_DATA; if (SK && SK.COND && (R.sickFz || []).includes(b)) SK.COND.swampLocs.push(id); // 生病：腐沼塚地照腐骨沼的條件
     const z = s.zhang !== undefined ? s.zhang : (R.zhang || {})[b]; if (SK && SK.COND && z) (SK.COND.zhangLv = SK.COND.zhangLv || {})[id] = z; // DEV-REGION2（F13）：瘴氣濃度
   });
+  // DEV-ART2-a：輿圖上的顯示位置（D.NODE_AT，js/sites_data.js）寫進節點的 at；只改畫在哪，路網與時數照 x、y
+  Object.keys(D.NODE_AT || {}).forEach((id) => { if (D.NODES[id]) D.NODES[id].at = D.NODE_AT[id]; });
   // 世界地圖：新地點不再畫成「只能看的點」
   if (window.SHL_WORLD && window.SHL_WORLD.GAME_NODE_OF) Object.keys(INFO).forEach((id) => (window.SHL_WORLD.GAME_NODE_OF[INFO[id].pt] = id));
 
@@ -280,6 +282,47 @@ window.SHL_SITES = (function () {
   }
   function dirName(a, b) { const ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI; return ['東', '東南', '南', '西南', '西', '西北', '北', '東北'][((Math.round(ang / 45) % 8) + 8) % 8]; }
 
+  // ---------- DEV-ART2-a 點位整合（SPEC-ART2 3.1、3.6）：只管顯示，路網與時數不動 ----------
+  // 類：area 區、gate 關卡、dark 暗路點、town 鎮內（後巷）、spot 小地點（含子場景）。區、關卡、暗路點上輿圖，areaOf 回傳自己；其他回傳所屬的區。
+  // 第一次查詢時才算（暗路的邊由 js/black.js 載入時才接上）。
+  let AREA = null;
+  function areas() {
+    if (AREA) return AREA;
+    AREA = {};
+    const near = (id) => { const N = D.NODES[id]; return BASE_NODES.filter((n) => regOf(n) === regOf(id)).sort((a, b) => dist(N, D.NODES[a]) - dist(N, D.NODES[b]))[0]; };
+    const kind = (id) => {
+      const N = D.NODES[id], I = INFO[id]; if (!I) return ['area', id];
+      const s = D.SITES[I.pt], at = I.attach, own = () => [s.look === 'gate' ? 'gate' : 'area', id];
+      if (N.indoor) return ['town', near(id)];                                                     // 後巷：在暗路上也算鎮內（3.2）
+      if (s.area === null) return own();                                                           // 資料強制自成一區（第二區的村）
+      if (s.area) return ['spot', s.area];
+      if ((s.toll && (s.toll.fee || s.toll.gang)) || s.night) return ['gate', id];
+      if (at.none) return D.EDGES.some((e) => e.dark && (e.a === id || e.b === id)) ? ['dark', id] : ['spot', near(id)]; // 子場景（墳場、渡口）歸最近的區
+      if (at.to && at.h > 1) return own();                                                         // 3.3：末端離錨點超過 1 小時不併
+      return ['spot', I.anchor];
+    };
+    Object.keys(D.NODES).forEach((id) => { const k = kind(id); AREA[id] = { k: k[0], up: k[1] }; });
+    Object.keys(AREA).forEach((id) => { let a = AREA[id].up; for (let i = 0; i < 9 && AREA[a] && AREA[a].up !== a; i++) a = AREA[a].up; AREA[id].area = a; if (INFO[id]) INFO[id].area = a; }); // 錨點也是小地點：往上找到區或關卡
+    return AREA;
+  }
+  const areaOf = (id) => (areas()[id] ? areas()[id].area : id);
+  const areaKind = (id) => (areas()[id] ? areas()[id].k : null);
+  const onMap = (id) => areaOf(id) === id;
+  // 區裡的小地點（依 known 篩；鎮內的巷子不算，從街上進）
+  const inArea = (aid) => Object.keys(D.NODES).filter((id) => id !== aid && areaOf(id) === aid && areaKind(id) === 'spot' && G().known(id));
+  // 輿圖上的顯示位置（原生座標）：node.at 可另外指定，只影響畫在哪；小地點回傳所屬的區
+  const posOf = (id) => { const N = D.NODES[areaOf(id)] || D.NODES[id]; return N ? (N.at || [N.x, N.y]) : null; };
+  const mapIds = () => Object.keys(D.NODES).filter((id) => onMap(id) && G().known(id));
+  const fullName = (id) => { const a = areaOf(id); return D.NODES[id] ? (a !== id && D.NODES[a] ? D.NODES[a].name + '・' : '') + D.NODES[id].name : ''; };
+  // Q2 甲：起點、終點與路線經過的點都在同一區＝區內走動（不擲路上事件）
+  const areaWalk = (from, edges) => { const a = areaOf(from); return (edges.stops || []).length > 0 && edges.stops.every((n) => areaOf(n) === a); };
+  // 地方場景的小地點列（DOM 按鈕 spot-*；這一區本身排第一），點了＝區內走動過去
+  function spotHtml(st) {
+    const a = areaOf(st.loc), L = inArea(a); if (!L.length) return '';
+    return '<div class="spotrow" data-testid="spots">' + [a].concat(L).map((id) => '<button class="btn' + (id === st.loc ? ' dark on' : '') + '" data-a="spot" data-v="' + id + '" data-testid="spot-' + id + '"' + (id === st.loc ? ' aria-current="true"' : '') + '>' + D.NODES[id].name + '</button>').join('') + '</div>';
+  }
+  function goSpot(id) { const s = S(); if (id === s.loc || areaOf(id) !== areaOf(s.loc) || !G().known(id)) return; G().toMap(); G().selectDest(id); G().travel(); }
+
   // ---------- 畫面：野外畫面多一條建築列與「看」的按鈕（ui.js 呼叫） ----------
   // DEV-REGION2（F13）：瘴氣濃度（0 沒有、1 沼邊、2 深處）；野外畫面標一顆藥丸
   function zhangLv(id) { const SK = window.SHL_SICK_DATA, Z = SK && SK.COND && SK.COND.zhangLv; return (Z && Z[id]) || 0; }
@@ -304,5 +347,5 @@ window.SHL_SITES = (function () {
     return h;
   }
 
-  return { LIST, INFO, PT, SCENE, zhangLv, siteId, blockOf, isSite, wildW, origCount, ptMax, tollFee, tollsOn, tollTotal, beforeTravel, paid, choose, arrived, eventDone, acts, act, wildHtml, splitHours, stubHours, BSLOT, GSLOT };
+  return { areaOf, areaKind, inArea, onMap, posOf, mapIds, fullName, areaWalk, spotHtml, goSpot, LIST, INFO, PT, SCENE, zhangLv, siteId, blockOf, isSite, wildW, origCount, ptMax, tollFee, tollsOn, tollTotal, beforeTravel, paid, choose, arrived, eventDone, acts, act, wildHtml, splitHours, stubHours, BSLOT, GSLOT };
 })();
