@@ -5,19 +5,24 @@
  * 開新局後直接逐日呼叫 js/npc.js 的日結（玩家待在灰窯鎮：灰窯每日結、其他鎮每 30 日結），用的是遊戲裡同一份規則與數字。
  * 每 30 日進一次灰窯鎮放路人（實體化），並讓第一個路人跟玩家見面，量撞名與同場景同姓。
  * 對不上的數字照實列出，不為了對上而改規則。
+ * DEV-NPC-B2（SPEC-NPC-B 第 14 節待驗算 2、3、4）：每日照遊戲的順序跑考績與窯首推舉（js/npcb2.js 的 calDay；遊戲裡由 12:00 的 cal.event 呼叫）。
+ *   NPCB2_EVENTS=0：關掉換人事件的對照組（N1 回歸）；NPCB2_REC=1：玩家 (a)「每次外派位出缺都舉薦一位居民」；
+ *   另印首領位性情對兩鎮城況目標的平均偏移（offHooks 加的 P*、O*、稅，含出缺 O* −1；沒有跑城況日結，只量目標偏移）。
  */
 'use strict';
 const path = require('path');
 const JS = path.join(__dirname, '../js');
-const FILES = ['data.js', 'law_data.js', 'route_data.js', 'world_data.js', 'world.js', 'lore.js', 'time.js', 'craft_data.js', 'craft_cook.js', 'craft_forge.js', 'craft.js', 'sick_data.js', 'sites_data.js', 'sites.js', 'season_data.js', 'season.js', 'npc_names.js', 'npc_data.js', 'npcb_data.js', 'child_data.js', 'atb.js', 'game.js', 'law.js', 'sick.js', 'route.js', 'npc.js', 'npcb.js', 'child.js']; // npcb：DEV-NPC-B1 個人關係（驗「關係不影響世界自己跑的人事」）；child：DEV-CHILD 孩童（SPEC-CHILD 第 10 節第 1–3 項）
+const FILES = ['data.js', 'law_data.js', 'route_data.js', 'world_data.js', 'world.js', 'lore.js', 'time.js', 'craft_data.js', 'craft_cook.js', 'craft_forge.js', 'craft.js', 'sick_data.js', 'sites_data.js', 'sites.js', 'season_data.js', 'season.js', 'npc_names.js', 'npc_data.js', 'npcb_data.js', 'child_data.js', 'atb.js', 'game.js', 'law.js', 'sick.js', 'route.js', 'npc.js', 'npcb.js', 'child.js', 'npcb2.js']; // npcb：DEV-NPC-B1 個人關係（驗「關係不影響世界自己跑的人事」）；child：DEV-CHILD 孩童（SPEC-CHILD 第 10 節第 1–3 項）
 const NS = +(process.argv[2] || 50), DAYS = +(process.argv[3] || 1200);
+const B2_EV = process.env.NPCB2_EVENTS !== '0', B2_REC = process.env.NPCB2_REC === '1';
+const lead = { days: 0, off: { huiyao: { P: 0, O: 0, tax: 0 }, duyin: { P: 0, O: 0, tax: 0 } }, offMax: { huiyao: [0, 0], duyin: [0, 0] }, temper: { seat_hy_lizheng: {}, seat_dy_recruit: {} }, exam: 0, examTurn: 0, rec: { n: 0, res: 0 } };
 function fresh(seed) {
   global.window = {}; global.location = { search: '' };
   FILES.forEach((f) => { const p = path.join(JS, f); delete require.cache[require.resolve(p)]; require(p); });
   const W = global.window, G = W.SHL; const e = console.error; console.error = () => {};
   if (process.env.AUDIT_SEASON === '0') W.SHL_SEASON.set(false); // DEV-SEASON-2：對照組（沒有冬季老人死亡倍率）
   G.init({ seed, fresh: true, origin: 'drifter' }); console.error = e;
-  return { W, G, N: W.SHL_NPC, D: W.SHL_DATA, K: G._k, CH: W.SHL_CHILD };
+  return { W, G, N: W.SHL_NPC, D: W.SHL_DATA, K: G._k, CH: W.SHL_CHILD, B2: W.SHL_NPCB2 };
 }
 const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
 const quant = (a, q) => { const s = a.slice().sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(q * (s.length - 1) + 0.5))]; };
@@ -31,7 +36,9 @@ const acc = { y1d: [], y1g: [], y1r: [], allD: [], allG: [], allR: [], y10d: [],
 let D0;
 for (let si = 0; si < NS; si++) {
   const seed = si;
-  const { N, D, K, W, CH } = fresh(seed); D0 = D;
+  const { N, D, K, W, CH, B2 } = fresh(seed); D0 = D;
+  if (B2) W.SHL_TIME.on('npc.recWin', () => lead.rec.res++);
+  if (B2) W.SHL.onEvent((id, e) => { if (id === 'npc.exam') { lead.exam += e.result.length; lead.examTurn += e.result.filter((r) => r[1] !== r[2]).length; } });
   const C = D.NPC, T = N._t, S = K.S;
   // 死亡依事件日記帳（其他鎮每 30 日才結一次，所以多跑 30 日把最後一季補進來；只數第 1–DAYS 日）
   const byDay = new Array(DAYS + 1).fill(0), gDay = new Array(DAYS + 1).fill(0), rDay = new Array(DAYS + 1).fill(0);
@@ -42,6 +49,19 @@ for (let si = 0; si < NS; si++) {
     const t0 = process.hrtime.bigint();
     S.t = (d - 1) * 1440; // 遊戲裡日結時 S.t 就是當天（孩童的年齡用當下算）
     N.tick(d); if (CH) CH.daily(d); // 遊戲裡兩個都掛在 time.newDay
+    if (B2 && B2_REC) Object.keys(D.SEATS).forEach((id) => { // (a) 外派位出缺就舉薦一位居民（不看熟識，量的是規則本身）
+      const s = D.SEATS[id], st = T.np().seats[id]; if (!st || st.p || s.succession !== 'appoint' || s.hidden || s.fixed || !st.why) return;
+      const P0 = T.people(); if (Object.keys(P0).some((k) => P0[k].rec && P0[k].status === 'res' && P0[k].town === s.town)) return;
+      const q = T.materialize(s.town); if (q) { q.met = 3; N.recommend(q.pid, 0); lead.rec.n++; }
+    });
+    if (B2 && B2_EV) B2.calDay(d);
+    if (B2 && d <= DAYS) { // 首領位性情 → 城況目標（照 offHooks 的算法；OFF_CAP 另外夾，這裡量原始平均）
+      lead.days++; const o = { huiyao: { P: 0, O: 0, tax: 1 }, duyin: { P: 0, O: 0, tax: 1 } };
+      D.LEAD.LEADS.forEach((id) => { const L = B2.leadOf(id), s = D.SEATS[id], t = o[s.town]; if (!L || !t) return; if (!L.p) { t.O += D.LEAD.VACANT.O; return; }
+        const fx = D.LEAD.FX[id], f = fx && fx.town && fx[L.temper]; if (!f) return; const u = o[fx.town]; u.P += f.P || 0; u.O += f.O || 0; u.tax *= f.tax || 1;
+        if (lead.temper[id]) lead.temper[id][L.temper] = (lead.temper[id][L.temper] || 0) + 1; });
+      ['huiyao', 'duyin'].forEach((t) => { const A = lead.off[t]; A.P += o[t].P; A.O += o[t].O; A.tax += o[t].tax; lead.offMax[t][0] = Math.min(lead.offMax[t][0], o[t].P, o[t].O); lead.offMax[t][1] = Math.max(lead.offMax[t][1], o[t].P, o[t].O); });
+    }
     acc.tickMs.push(Number(process.hrtime.bigint() - t0) / 1e6);
     if (d <= DAYS && d % 30 === 0) { const v = fieldSeats.filter((id) => !T.np().seats[id].p).length * 30; vac += v; if (W.SHL_TIME.seasonOf(S.t) === 3) vacW += v; } // 其他鎮每 30 日才結，所以每 30 日取樣一次（×30 日）
     if (CH && d % 30 === 0 && d <= DAYS) Object.keys(C.KID_CAP).forEach((t) => { if (!T.np().pop[t]) return; const r = CH.count(t) / C.KID_CAP[t]; (acc.kid[t] = acc.kid[t] || []).push(r); acc.kidMin[t] = Math.min(acc.kidMin[t] === undefined ? 9 : acc.kidMin[t], r); });
@@ -155,6 +175,12 @@ const yr = (t) => acc.turn[t] / acc.seatYears[t];
 console.log('| N1 field 年換人率 | ' + pc(yr('field')) + ' | 17.82% |');
 console.log('| N1 mid 年換人率（只有鴉首 1 位） | ' + pc(yr('mid')) + ' | 8.88% |');
 console.log('| N1 street 年換人率 | ' + pc(yr('street')) + ' | 9.90% |');
+if (lead.days) {
+  console.log('| B2 換人事件（' + (B2_EV ? '開' : '關') + (B2_REC ? '、(a) 每次出缺都舉薦' : '') + '）：揭曉的位子次數／其中換人 | ' + lead.exam + '／' + lead.examTurn + '（單次 ' + pc(lead.examTurn / (lead.exam || 1)) + '） | 現場 24.5%、中層 18%（5.3 手算） |');
+  if (B2_REC) console.log('| B2 (a) 舉薦次數／被舉薦的人接任 | ' + lead.rec.n + '／' + lead.rec.res + ' | 外派比例下降、總換人率不變 |');
+  ['huiyao', 'duyin'].forEach((t) => { const A = lead.off[t], n = lead.days; console.log('| B2 首領位 → ' + t + ' 目標偏移平均（P*、O*、稅；含出缺 O* −1） | ' + [A.P / n, A.O / n, A.tax / n].map((x) => x.toFixed(3)).join('、') + '（日內合計最小 ' + lead.offMax[t][0] + '、最大 ' + lead.offMax[t][1] + '） | 性情平均 0（6.3）；|ΔP|、|ΔO| ≤ 0.5 |'); });
+  Object.keys(lead.temper).forEach((id) => { const c = lead.temper[id], n = Object.values(c).reduce((a, b) => a + b, 0) || 1; console.log('| B2 ' + id + ' 在任日的性情（嚴／寬／貪／廉） | ' + ['yan', 'kuan', 'tan', 'lian'].map((k) => pc((c[k] || 0) / n)).join('／') + ' | 破曉職位 33／22／11／33% |'); });
+}
 console.log('| N1 現場位每 30 日變動（本表 field 共 ' + Object.keys(D.SEATS).filter((id) => D.SEATS[id].tier === 'field' && !D.SEATS[id].hidden).length + ' 位） | ' + f4(mean(acc.per30)) + ' 人 | 0.977（20 位） |');
 console.log('| N1 死亡占換人 field／mid／street（近 480 日） | ' + ['field', 'mid', 'street'].map((t) => pc(acc.deathShare[t][0] / (acc.deathShare[t][1] || 1))).join('／') + ' | 40.0%／34.6%／40.5% |');
 console.log('| N2 第 10 年各鎮人口／上限（平均、最小） | ' + C.TOWNS.map((t) => t + ' ' + pc(mean(acc.pop[t])) + '（' + pc(Math.min(...acc.pop[t])) + '）').join('、') + ' | 99.9／99.3／99.1／99.0／98.8% |');

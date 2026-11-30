@@ -287,8 +287,10 @@ window.SHL_GRAVE = (function () {
     K.log(STR.retDone, 'good'); K.commit(); return true;
   }
   const canT = (a) => { const N = window.SHL_NPC; return !N || !N.canTarget || N.canTarget(a, 'np_keeper').ok; }; // SPEC-CHILD：對人的動作先過共用判定
+  // DEV-NPC-B2（SPEC-NPC-B 4.6）：守墓人在不在跟 NPC 人事同步：出缺到補位日（3–10 日）為止不在，之後新人就回來（灰窯鎮下次結算才寫進人事）；沒有 NPC 系統時照舊讀 keeper
+  const keeperGone = () => { const N = window.SHL_NPC, st = N && N._t && S().world && S().world.np && S().world.np.seats.seat_hy_keeper; return st ? N.vacant('np_keeper') && st.until > K.dayOf(S().t) : X().keeper === 'dead'; };
   function bribe() {
-    const s = S(), y = X(); if (!here() || y.keeper === 'dead' || !canT('bribe')) return fail();
+    const s = S(), y = X(); if (!here() || keeperGone() || !canT('bribe')) return fail();
     if (!yzOpen()) return fail(STR.yzShut);
     if (y.bribe === wday()) return fail(STR.bribeHave);
     if (s.yzGrudge >= C.BRIBE_GRUDGE) return fail(STR.bribeNo);
@@ -297,7 +299,7 @@ window.SHL_GRAVE = (function () {
     K.log(STR.bribeDone, 'good'); K.commit(); return true;
   }
   function attackKeeper() {
-    const y = X(); if (!here() || y.keeper === 'dead' || !canT('kill')) return fail();
+    if (!here() || keeperGone() || !canT('kill')) return fail();
     K.startCombat(['keeper'], { type: 'event', ext: 'grave', act: 'keeper', node: NODE });
     K.commit(); return true;
   }
@@ -421,9 +423,9 @@ window.SHL_GRAVE = (function () {
         r += btn('fill', STR.fill, '半小時', false, 'grave-fill');
       }
     }
-    r += '<div class="pill" style="position:static;margin-top:6px">' + STR.yz + '・' + (y.keeper === 'dead' ? STR.keeperDead : tx(STR.keeper, { name: (window.SHL_NPC && window.SHL_NPC.labelText('np_keeper')) || D.NPCS.np_keeper.name })) + '</div>';
+    r += '<div class="pill" style="position:static;margin-top:6px">' + STR.yz + '・' + (keeperGone() ? STR.keeperDead : tx(STR.keeper, { name: (window.SHL_NPC && window.SHL_NPC.labelText('np_keeper')) || D.NPCS.np_keeper.name })) + '</div>';
     r += btn('ret', STR.ret, tx(STR.retNote, { n: retCount() }), !retCount() || !yzOpen(), 'grave-ret');
-    if (y.keeper !== 'dead') {
+    if (!keeperGone()) {
       r += btn('bribe', STR.bribe, y.bribe === wd ? STR.bribeHave : tx(STR.bribeNote, { n: C.BRIBE }), !yzOpen() || y.bribe === wd, 'grave-bribe');
       r += btn('kill', STR.kill, STR.killNote, false, 'grave-kill');
     }

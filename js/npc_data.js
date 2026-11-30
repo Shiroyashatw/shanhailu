@@ -55,6 +55,8 @@
   // DEV-FAME-b（SPEC-FAME 7.3）：皮匠補一個職位（有名字、會換人）。排在灰窯原既有職位之後、其他大區之前：
   // 灰窯原既有職位的開局人選與編號不變，皮匠也不隨其他大區載不載而變（DEV-REGION2 的規矩）
   D.SEATS.seat_hy_leather = S('np_pijiang', '皮匠', '師傅', true, 'hunter', 'huiyao', 'hy_leather', null, 'field', 'master');
+  // DEV-NPC-B2（SPEC-NPC-B 6.1）：窯幫窯首（中層、推舉、沒有建築）。同皮匠的規矩：排在灰窯原職位之後、其他大區之前
+  D.SEATS.seat_yb_head = S(null, '窯首', '窯首', true, 'miner', 'huiyao', null, 'yaobang', 'mid', 'elect');
   // DEV-REGION2：各大區城鎮的職位（region_<代號>.js 的 seats：[職位名, 短稱, 氣味, 建築, 勢力]；每棟一位、任命制）
   Object.values(D.REGIONS || {}).forEach((R) => Object.keys(R.nodes || {}).forEach((town) => Object.keys(R.nodes[town].seats || {}).forEach((id) => {
     const [title, short, smell, bld, fac] = R.nodes[town].seats[id];

@@ -330,6 +330,7 @@ async function fresh(page, base, opts) {
     await fresh(page, base, { noise: false });
     const a3 = await page.evaluate(() => {
       const G = window.SHL; const S = G.state; const W = S.world; const T = W.towns;
+      if (window.SHL_NPCB2) window.SHL_NPCB2.cityFx(false); // DEV-NPC-B2：首領位性情的城況偏移走 DYN.offHooks；這裡驗 SPEC-01 的固定點，明確關掉
       W.tide = { town: 'huiyao', start: 2, end: 3, kills: 0, need: 4 }; W.next = 1e9;
       window.__days(1); const d1 = { P: T.huiyao.P, O: T.huiyao.O, why: T.huiyao.brief.whyCode, Pd: T.duyin.P };
       window.__days(1); const d2 = { P: T.huiyao.P, O: T.huiyao.O };
@@ -399,6 +400,7 @@ async function fresh(page, base, opts) {
     await fresh(page, base, { noise: false });
     const a2 = await page.evaluate(() => {
       const G = window.SHL; const S = G.state; const T = S.world.towns;
+      if (window.SHL_NPCB2) window.SHL_NPCB2.cityFx(false); // DEV-NPC-B2：首領位性情的城況偏移走 DYN.offHooks；這裡驗 SPEC-01 的逐日 O，明確關掉
       S.silver = 500; G.setTab('hy_board'); G.aidPatrol(100);
       const F0 = T.huiyao.F; const Os = [], Fs = [], left = [], Geff = [];
       for (let k = 0; k < 5; k++) { window.__days(1); Os.push(T.huiyao.O); Fs.push(T.huiyao.F); left.push(T.huiyao.brief.aidDaysLeft); Geff.push(T.huiyao.Geff); }
