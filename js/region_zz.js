@@ -107,10 +107,8 @@
     { type: 'bone', name: '村屋通鋪', npc: { name: '村長', title: '瘴口村' }, lodge: 5, asInn: true }],
     visit: '來到瘴口村。房舍低矮，家家門口掛著艾草，風一吹滿村都是苦味。' };
   // ================= B 包（6.2）：其餘 10 點、屍傀、夜閉城門 =================
-  D.ENEMIES.zz_puppet = { name: '屍傀', g: '傀', ic: 'bogcorpse', tl: '屍跡', lv: 40, hp: 50, dmg: [6, 9], heavy: [15, 19], spd: 5, armor: 4, pat: ['atk', 'charge', 'poison', 'atk'], drop: 'bone_dust' };
+  D.ENEMIES.zz_puppet = { name: '屍傀', g: '傀', ic: 'bogcorpse', tl: '屍跡', lv: 40, hp: 50, dmg: [6, 9], heavy: [15, 19], spd: 5, armor: 4, pat: ['atk', 'charge', 'poison', 'atk'], drop: ['bone_dust', 1] }; // 掉落用既有的 drop（擊倒時判）
   D.ENEMIES.zz_bandit.tl = '囉跡';
-  const TMs = window.SHL_TIME; // 非野獸的固定掉落（屍傀 → 骨粉）；野獸的 extra 照舊在 game.js
-  if (TMs) TMs.on('combat.win', (e) => e.enemies.forEach((x) => { const E = D.ENEMIES[x.id]; if (E && E.drop && !E.beast) e.gains.push({ k: E.drop, n: 1 }); }));
   const lodge = (name, who, fee) => ({ type: 'bone', name, npc: { name: who[0], title: who[1] }, lodge: fee, asInn: true });
   Object.assign(D.SITES, {
     'ZZ-17': { look: 'hut', pack: 'REGION2', zhang: 0, svc: [

@@ -348,19 +348,19 @@ const frameStop = (page) => page.evaluate(() => { window.__fr.on = false; const 
   });
   check('開放區亮、未開放區暗且降飽和（取樣瓦片像素：亮度比 ≥1.5、飽和度比 ≥1.5）', px.nO > 200 && px.nC > 2000 && px.lumO / px.lumC >= 1.5 && px.satO / px.satC >= 1.5, { lum: (px.lumO / px.lumC).toFixed(2), sat: (px.satO / px.satC).toFixed(2), px });
   // 只能看的點：點了出資訊卡、寫明尚未開放、不能設目的地
-  await setView(page, 123, 118, 16); await idle(page); // DEV-NODE：灰礦坡稅卡開成地點了，改用鎮西東口關；DEV-REGION2：東口關也開了，改用鎮西北口關（同是關口、只能看）
-  await page.evaluate(() => { const e = document.querySelector('[data-testid=wpt-ZZ-14]'); if (e) e.scrollIntoView(); });
-  const gd = await has(page, 'wpt-ZZ-14');
-  if (gd) { await page.hover('[data-testid=wpt-ZZ-14]'); }
-  const hov = await page.evaluate(() => { const t = document.querySelector('[data-testid=wpt-ZZ-14] .wtip'); return t ? [getComputedStyle(t).visibility, t.textContent] : null; });
-  check('只能看的點（鎮西北口關）小而淡，滑過才出名字', gd && !!hov && hov[0] === 'visible' && hov[1] === '鎮西北口關', hov);
+  await setView(page, 111, 104, 16); await idle(page); // DEV-NODE：灰礦坡稅卡開成地點了，改用鎮西東口關；DEV-REGION2：東口關也開了，改用鎮西北口關；DEV-REGION2-B：北口關也開了，改用窮奇寨前哨（只能看）
+  await page.evaluate(() => { const e = document.querySelector('[data-testid=wpt-ZZ-27]'); if (e) e.scrollIntoView(); });
+  const gd = await has(page, 'wpt-ZZ-27');
+  if (gd) { await page.hover('[data-testid=wpt-ZZ-27]'); }
+  const hov = await page.evaluate(() => { const t = document.querySelector('[data-testid=wpt-ZZ-27] .wtip'); return t ? [getComputedStyle(t).visibility, t.textContent] : null; });
+  check('只能看的點（窮奇寨前哨）小而淡，滑過才出名字', gd && !!hov && hov[0] === 'visible' && hov[1] === '窮奇寨前哨', hov);
   await page.mouse.move(mb.x + 790, mb.y + 300);
-  if (gd) await click(page, 'wpt-ZZ-14');
+  if (gd) await click(page, 'wpt-ZZ-27');
   const card = await page.evaluate(() => ({ name: (document.querySelector('[data-testid=wcard-name]') || {}).textContent, status: (document.querySelector('[data-testid=wcard-status]') || {}).textContent, txt: (document.querySelector('[data-testid=wcard]') || {}).textContent || '' }));
-  check('點只能看的點出資訊卡：名稱、類型、控制勢力、「尚未開放：不能設為目的地」', card.name === '鎮西北口關' && /關口/.test(card.txt) && /控制：/.test(card.txt) && /尚未開放/.test(card.status), card);
-  await page.evaluate(() => window.SHL.selectDest('ZZ-14'));
+  check('點只能看的點出資訊卡：名稱、類型、控制勢力、「尚未開放：不能設為目的地」', card.name === '窮奇寨前哨' && /據點/.test(card.txt) && /控制：/.test(card.txt) && /尚未開放/.test(card.status), card);
+  await page.evaluate(() => window.SHL.selectDest('ZZ-27'));
   check('未開放點不能設為目的地（selectDest 也不行）、沒有「前往」', (await st(page)).dest === null && !(await has(page, 'btn-travel')));
-  await click(page, 'wpt-ZZ-14');
+  await click(page, 'wpt-ZZ-27');
   check('再點一次收起資訊卡', !(await has(page, 'wcard')));
   // 未開放大區的點：北山
   await setView(page, 212, 40, 8); await idle(page);

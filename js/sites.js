@@ -177,7 +177,7 @@ window.SHL_SITES = (function () {
   function wantedWang() { const w = S().wanted && S().wanted.wang; return !!(w && w.tier >= 1); }
   // travel() 出發前呼叫：回傳 { stop: 改走到這個稅卡就停下 } 或 { event: true } 或 { pay: n }
   function beforeTravel(to, p) {
-    const ng = nightGate(p); // DEV-REGION2-B：夜閉城門
+    const ng = nightGate(p), sx = S().sites; if (sx && sx.night) sx.night = null; // DEV-REGION2-B：夜閉城門（上一趟沒用到的停點作廢）
     if (ng && ng.i === 0) { nightEvent(ng.gate, to); return { event: true }; }
     let ts = tollsOn(p.edges); if (!ts.length && !ng) return null;
     const st = p.edges.stops, chk = ts.find((t) => t.check), w = chk && wantedWang() && window.SHL_LAW ? chk.id : null; // 被通緝：走到稅卡就停下，照城門的盤查流程

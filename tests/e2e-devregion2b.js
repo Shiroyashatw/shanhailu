@@ -105,14 +105,14 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   const a5 = await ev(page, `const P = (id) => D.WILDS[id].points.map((p) => p.kind + ':' + (p.item || p.enemy) + ':' + p.max).join(','), W21 = D.WILDS.zz21;
     at('zz24'); const n0 = S.pack.filter((x) => x && x.k === 'bone_dust').reduce((a, x) => a + x.n, 0);
     G.gather('track', 's2'); const foe = S.combat && S.combat.enemies.map((e) => e.id).join();
-    S.combat.enemies.forEach((e) => (e.hp = 0)); G._debug.victory(); const loot = S.loot && S.loot.items.join('、'); G.lootDone();
+    for (let i = 0; i < 40 && S.combat; i++) { S.combat.enemies.forEach((e) => (e.hp = Math.min(e.hp, 1))); S.hp = G.maxHp(); G.combatAction('attack'); } const loot = S.loot && S.loot.items.join('、'); G.lootDone();
     const n1 = S.pack.filter((x) => x && x.k === 'bone_dust').reduce((a, x) => a + x.n, 0);
     const E = D.ENEMIES.zz_puppet;
     return { p21: P('zz21'), amb21: W21.ambush && W21.ambush.enemy + ':' + W21.ambush.p, risk21: W21.risk, p24: P('zz24'), risk24: D.WILDS.zz24.risk, p28: P('zz28'), foe, loot, got: n1 - n0,
-      E: [E.name, E.lv, E.hp, E.dmg.join('-'), E.heavy.join('-'), E.spd, E.armor, E.pat.join('/'), E.ic].join(',') };`);
+      E: [E.name, E.lv, E.hp, E.dmg.join('-'), E.heavy.join('-'), E.spd, E.armor, E.pat.join('/'), E.ic, E.drop.join(':')].join(',') };`);
   check('[8.2] 瘴澤毒沼：毒藤×1、蟾酥×1、蠱蟲蹤跡×2；採藥時蠱蟲群 0.3；風險極高', a5.p21 === 'herb:vine_du:1,herb:chan_su:1,track:zz_gu:2' && a5.amb21 === 'zz_gu:0.3' && a5.risk21 === '極高', a5);
   check('[8.2] 殃宅外亂葬崗：骨粉×1、屍傀蹤跡×1（風險高）；北坡劫道口：粗鐵×1、窮奇嘍囉蹤跡×1', a5.p24 === 'ore:bone_dust:1,track:zz_puppet:1' && a5.risk24 === '高' && a5.p28 === 'ore:ore_fe:1,track:zz_bandit:1', a5);
-  check('[8.1] 屍傀：難度 40、生命 50、傷害 6–9、重擊 15–19、速度 5、護甲 4、攻蓄毒攻、借沼屍圖示；追屍跡打得到，打贏掉骨粉', a5.E === '屍傀,40,50,6-9,15-19,5,4,atk/charge/poison/atk,bogcorpse' && a5.foe === 'zz_puppet' && a5.got === 1 && /骨粉/.test(a5.loot), a5);
+  check('[8.1] 屍傀：難度 40、生命 50、傷害 6–9、重擊 15–19、速度 5、護甲 4、攻蓄毒攻、借沼屍圖示；追屍跡打得到，打贏掉骨粉', a5.E === '屍傀,40,50,6-9,15-19,5,4,atk/charge/poison/atk,bogcorpse,bone_dust:1' && a5.foe === 'zz_puppet' && a5.got === 1 && /骨粉/.test(a5.loot), a5);
 
   // ================= 8.2：北坡劫道口的伏擊（任何動作 0.3，世界擲骰） =================
   const a6 = await ev(page, `at('zz28'); let hit = 0, match = 0, n = 0;
