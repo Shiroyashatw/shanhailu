@@ -1122,12 +1122,12 @@
     if (peek) us.push({ who: 'ghost', b: G.handB(peek) }); // 預演：出這一招之後你落在哪
     const when = (w) => (w in first ? '約 ' + (ord[first[w]].t / 10).toFixed(1) + ' 息後出手' : '八手之後才出手');
     const av = (p) => {
-      const u = p.u, cls = (u.b < 0 ? ' lag' : '') + (u.b >= 100 ? ' now' : ''), far = u.b < -50 ? '<span class="ofar">«</span>' : '';
+      const u = p.u, cls = (u.b < 0 ? ' lag' : '') + (u.b >= 100 ? ' now' : ''), far = u.b < -50 ? '<span class="ofar">«</span>' : ''; // 「«」放進編號小章，疊放時不壓到後面那隻的意圖記號
       if (u.who === 'ghost') return '<div class="tav you ghost" data-testid="trk-ghost" data-b="' + u.b + '" style="' + trkPos(p) + '">' + (IC.has(face) ? ico(face, '', 18) : '<span class="gl">你</span>') + '</div>';
-      if (u.who === 'you') return '<div class="tav you' + cls + '" data-ono="you" tabindex="0" data-desc="' + (first.you === 0 ? '你：行動條滿了，現在輪到你出手' : '你：' + (u.b < 0 ? '還在收招' : '行動條 ' + Math.round(u.b) + '／100') + '・' + when('you')) + '" data-testid="trk-you" data-b="' + u.b + '" style="' + trkPos(p) + '">' + (IC.has(face) ? ico(face, '', 18) : '<span class="gl">你</span>') + far + '</div>';
+      if (u.who === 'you') return '<div class="tav you' + cls + '" data-ono="you" tabindex="0" data-desc="' + (first.you === 0 ? '你：行動條滿了，現在輪到你出手' : '你：' + (u.b < 0 ? '還在收招' : '行動條 ' + Math.round(u.b) + '／100') + '・' + when('you')) + '" data-testid="trk-you" data-b="' + u.b + '" style="' + trkPos(p) + '">' + (IC.has(face) ? ico(face, '', 18) : '<span class="gl">你</span>') + '</div>';
       const e = c.enemies[u.who], E = D.ENEMIES[e.id], it = e.intent && IMARK[e.intent.k];
       const d = e.name + '（' + (u.who + 1) + ' 號）：' + (u.b < 0 ? '還在收招，搖 ' + lagTxt(u.b, AT.vOf(e.spd)) + ' 息' : '行動條 ' + Math.round(u.b) + '／100') + '・' + when(u.who) + (it ? '・意圖' + it[1] + (e.intent.range ? ' ' + e.intent.range.join('–') : '') : '');
-      return '<div class="tav' + (E.boss ? ' boss' : '') + cls + '" data-ono="' + u.who + '" tabindex="0" data-desc="' + d + '" data-testid="trk-' + u.who + '" data-b="' + u.b + '" style="' + trkPos(p) + '">' + ico(E.ic || e.id, e.g, 20) + '<span class="ono">' + (u.who + 1) + '</span>' + (it ? '<span class="oi' + (e.intent.k === 'heavy' ? ' heavy' : '') + '">' + it[0] + '</span>' : '') + far + '</div>';
+      return '<div class="tav' + (E.boss ? ' boss' : '') + cls + '" data-ono="' + u.who + '" tabindex="0" data-desc="' + d + '" data-testid="trk-' + u.who + '" data-b="' + u.b + '" style="' + trkPos(p) + '">' + ico(E.ic || e.id, e.g, 20) + '<span class="ono">' + far + (u.who + 1) + '</span>' + (it ? '<span class="oi' + (e.intent.k === 'heavy' ? ' heavy' : '') + '">' + it[0] + '</span>' : '') + '</div>';
     };
     // 「接下來」：你這一手之後到輪回你為止；敵人第一次出現的那一項帶意圖記號；超過 7 項時前 6 項、「…」、你
     const ent = (k) => {

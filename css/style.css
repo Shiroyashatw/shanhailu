@@ -1157,7 +1157,7 @@ h4 { margin-top: 0; }
 .ctrack .ono { position: absolute; left: -1px; top: -1px; min-width: 10px; height: 10px; padding: 0 1px; background: #100f0c; border: 1px solid var(--ink-3); font-size: 9px; line-height: 9px; text-align: center; color: var(--ink); }
 .ctrack .oi { position: absolute; right: 0; bottom: -1px; font-size: 9px; line-height: 9px; font-style: normal; color: var(--ink); text-shadow: 0 0 2px #000, 0 0 2px #000; }
 .ctrack .oi.heavy { color: #ff8a7a; }
-.ctrack .ofar { position: absolute; left: 0; bottom: -1px; font-size: 9px; line-height: 9px; color: #ff8a7a; text-shadow: 0 0 2px #000; }
+.ctrack .ofar { color: #ff8a7a; }
 .ctrack .tnext { position: absolute; left: 0; top: 46px; width: 534px; height: 14px; font-size: 11px; line-height: 14px; white-space: nowrap; overflow: hidden; color: var(--ink); text-shadow: 0 0 3px #000, 0 1px 0 #000; }
 .ctrack .tlab { color: var(--ink-2); margin-right: 4px; }
 .ctrack.peek .tlab { color: var(--jade); font-weight: 700; }
