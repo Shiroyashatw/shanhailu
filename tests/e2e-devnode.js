@@ -261,14 +261,14 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   await ui(page, `at('gd12'); G.setTab('gd12_1')`); await shot(page, 'devnode-11-gd12-lodge.png');
   await ui(page, `G.setTab(null); at('huiyao'); G.toMap()`);
   await page.evaluate(() => window.SHL_WMAP.setView({ cx: 160, cy: 146, z: 16 }, 0)); await page.waitForTimeout(150);
-  const a8a = await page.evaluate(() => ({ marks: document.querySelectorAll('.mnode').length, base: Object.keys(window.SHL_DATA.NODES).filter((n) => window.SHL_DATA.NODES[n].kind !== 'site' && !window.SHL_DATA.NODES[n].reg && window.SHL.known(n)).length, site: !!document.querySelector('.mnode[data-testid^=node-][data-v^=gd], .mnode[data-v^=yj], .mnode[data-v^=yk], .mnode[data-v^=fz], .mnode[data-v^=sj]') }));
+  const a8a = await page.evaluate(() => ({ marks: document.querySelectorAll('.mnode').length, base: Object.keys(window.SHL_DATA.NODES).filter((n) => window.SHL_DATA.NODES[n].kind !== 'site' && !window.SHL_DATA.NODES[n].reg && window.SHL.known(n)).length, dl: window.SHL.known('duanluwo') ? 1 : 0 /* DEV-EVIL-QQ：黑攤成交過＝窮奇寨的門路，斷路幫窩聽說了就上輿圖 */, site: !!document.querySelector('.mnode[data-testid^=node-][data-v^=gd], .mnode[data-v^=yj], .mnode[data-v^=yk], .mnode[data-v^=fz], .mnode[data-v^=sj]') }));
   await shot(page, 'devnode-12-map-z16-base.png', true);
   await page.evaluate(() => window.SHL_WMAP.setView({ cx: 170, cy: 142, z: 32 }, 0)); await page.waitForTimeout(150);
   const a8 = await page.evaluate(() => ({ marks: document.querySelectorAll('.mnode').length, sites: Array.from(document.querySelectorAll('.mnode')).map((e) => e.getAttribute('data-v')).filter((v) => window.SHL_DATA.NODES[v] && window.SHL_DATA.NODES[v].kind === 'site') }));
   await shot(page, 'devnode-13-map-new-sites-z32.png', true);
   const a8s = await ev(page, `at('chakou'); K.commit(); return Array.from(document.querySelectorAll('[data-testid=spots] button')).map((b) => b.dataset.testid.slice(5)).join();`);
   // DEV-ART2-a（SPEC-ART2 3.1）：小地點不上輿圖（任何倍率），併進所屬的區，在地方場景的小地點列（spot-*）裡；輿圖上只多了 3 道關卡
-  check('[驗收 8] 地圖：預設倍率（16）是原本的地點＋3 道關卡；拉到最近一階（32）小地點也不出現，改在地方場景的小地點列（野徑岔口：小祠、黑攤、岔路石）', a8a.marks === a8a.base + 3 && a8.sites.every((v) => ['luzhang', 'yk09', 'gd40'].includes(v)) && a8s === 'chakou,gd21,yj02,heitan', { a8a, a8, a8s });
+  check('[驗收 8] 地圖：預設倍率（16）是原本的地點＋3 道關卡；拉到最近一階（32）小地點也不出現，改在地方場景的小地點列（野徑岔口：小祠、黑攤、岔路石）', a8a.marks === a8a.base + 3 + a8a.dl && a8.sites.every((v) => ['luzhang', 'yk09', 'gd40', 'duanluwo'].includes(v)) && a8s === 'chakou,gd21,yj02,heitan', { a8a, a8, a8s });
 
   // ================= 收尾 =================
   check('[全程] 沒有 console 錯誤', errs.length === 0, errs.slice(0, 5));

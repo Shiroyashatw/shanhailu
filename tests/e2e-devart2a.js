@@ -25,6 +25,7 @@ const AREA = {
 };
 const HY_AREA = ['huiyao', 'yizhan', 'duyin', 'poxiao', 'shigu', 'yachao', 'chakou', 'qingwu', 'chishi', 'fuzhao', 'kugu', 'guyao', 'jiku', 'liekou', 'guzhong'];
 const HY_GATE = ['gd40', 'yk09', 'luzhang'], HY_DARK = ['cangyan', 'yanlupeng', 'junpaizhan', 'shoupai'];
+const HY_HEARD = ['duanluwo']; // DEV-EVIL-QQ：斷路幫窩（聽說了才出現、自成一區，照暗路點的規則；不在整合前的 70 個地點裡）
 const ZZ_ON = ['zhenxi', 'zhangze', 'zz16', 'zz17', 'zz18', 'zz22', 'zz24', 'zz13', 'zz14', 'zz15'];
 const ROUTE_FP = 1233514183; // 整合前（5b4b6ac）全部 70 個地點兩兩之間的路線（時數＋經過的點）指紋
 
@@ -46,12 +47,12 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   // ================= 驗收 2：歸屬（3.2、3.3 每一列） =================
   const a2 = await ev(page, `const AREA = ${JSON.stringify(AREA)}, bad = [];
     Object.keys(AREA).forEach((id) => { if (ST.areaOf(id) !== AREA[id]) bad.push(id + '→' + ST.areaOf(id)); });
-    const self = ${JSON.stringify(HY_AREA.concat(HY_GATE, HY_DARK, ZZ_ON))}.filter((id) => ST.areaOf(id) !== id);
+    const self = ${JSON.stringify(HY_AREA.concat(HY_GATE, HY_DARK, HY_HEARD, ZZ_ON))}.filter((id) => ST.areaOf(id) !== id);
     const kinds = { gate: ${JSON.stringify(HY_GATE)}.concat(['zz13', 'zz14', 'zz15']).filter((id) => ST.areaKind(id) !== 'gate'), dark: ${JSON.stringify(HY_DARK)}.filter((id) => ST.areaKind(id) !== 'dark') };
     const all = Object.keys(D.NODES).filter((id) => !(id in AREA) && ST.areaOf(id) !== id);
-    return { bad, self, kinds, all, n: Object.keys(D.NODES).length, info: ST.INFO.yk11.area, town: ST.areaKind('houxiang') };`);
+    return { bad, self, kinds, all, n: Object.keys(D.NODES).filter((id) => !${JSON.stringify(HY_HEARD)}.includes(id)).length, heard: ${JSON.stringify(HY_HEARD)}.map((id) => D.NODES[id].hidden && ST.areaKind(id)).join(), info: ST.INFO.yk11.area, town: ST.areaKind('houxiang') };`);
   check('[驗收 2] 3.2、3.3 的 39 個小地點（含子場景、後巷）歸屬照表', a2.bad.length === 0 && a2.info === 'chishi', a2.bad);
-  check('[驗收 2] 區、關卡、暗路點自己就是一區（areaOf 回傳自己）；表外的 70 個地點沒有別的歸屬', a2.self.length === 0 && a2.all.length === 0 && a2.n === 70, a2);
+  check('[驗收 2] 區、關卡、暗路點自己就是一區（areaOf 回傳自己）；表外的 70 個地點沒有別的歸屬', a2.self.length === 0 && a2.all.length === 0 && a2.n === 70 && a2.heard === 'area', a2);
   check('[3.1] 關卡 6 個（灰窯原 3、第二區 3）、暗路點 4 個；後巷算鎮內', !a2.kinds.gate.length && !a2.kinds.dark.length && a2.town === 'town', a2.kinds);
 
   // ================= 驗收 1：輿圖上的點 =================
@@ -71,7 +72,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('[驗收 1] 第二區 10 個（鎮西城、瘴澤、三個村、瘴澤渡、亂葬崗、三道關）', JSON.stringify(a1.zz) === JSON.stringify(ZZ_ON.slice().sort()), a1.zz);
 
   // ================= 驗收 3：規則不變 =================
-  const a3 = await ev(page, `G._debug.calmWx(true); G._debug.forceWeather('clear'); S.t = 3 * 1440 + 600; const ids = Object.keys(D.NODES).sort(); ids.forEach((n) => (S.known[n] = true));
+  const a3 = await ev(page, `G._debug.calmWx(true); G._debug.forceWeather('clear'); S.t = 3 * 1440 + 600; const ids = Object.keys(D.NODES).filter((id) => !${JSON.stringify(HY_HEARD)}.includes(id)).sort(); ids.forEach((n) => (S.known[n] = true));
     let str = '', n = 0; ids.forEach((a) => { S.loc = a; ids.forEach((b) => { if (a === b) return; const e = G.route(a, b); n++; str += a + '>' + b + ':' + G.walkHours(e) + ':' + (e.stops || []).join(',') + ';'; }); });
     let h = 5381; for (let i = 0; i < str.length; i++) h = ((h * 33) ^ str.charCodeAt(i)) >>> 0;
     const moved = Object.keys(D.NODE_AT).map((id) => [id, D.NODES[id].x, D.NODES[id].y, window.SHL_WORLD.POINTS[D.NODES[id].pt].x, window.SHL_WORLD.POINTS[D.NODES[id].pt].y]);

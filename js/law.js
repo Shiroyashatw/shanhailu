@@ -434,7 +434,7 @@ window.SHL_LAW = (function () {
     if (tier === 1) return gateCheck(id, jur, title);
     const G2 = STR.gate;
     if (tier === 2) {
-      const fine = gateFine(w.w), bribe = Math.ceil(1.5 * fine);
+      const fine = gateFine(w.w), bribe = Math.ceil(1.5 * fine * TM.modMul('law.bribe', { jur })); // DEV-EVIL-QQ：窮奇寨小頭目王法賄賂 ×0.8
       const o = [opt('g_fine', G2.payFine, tx(G2.payFineNote, { n: fine }))];
       if (jur === 'wang' && !w.felony) o.push(opt('g_bribe', G2.bribe, tx(G2.bribeNote, { n: bribe, p: pct(L.CHECK.bribeP) })));
       o.push(opt('g_sneak', G2.sneak, tx(G2.sneakNote, { p: pct(sneakP(2)) })), opt('g_leave', G2.leave, G2.leaveNote));
@@ -471,7 +471,7 @@ window.SHL_LAW = (function () {
     const C = STR.check, tier = w.tier;
     const all = [opt('c_accept', C.accept, C.acceptNote)];
     if (!o.recognized) all.push(opt('c_talk', C.talk, tx(C.talkNote, { p: pct(talkP(dw, felony)) })));
-    if (jur === 'wang' && !felony && tier <= 2) all.push(opt('c_bribe', C.bribe, tx(C.bribeNote, { n: Math.ceil(L.CHECK.bribe * dw), p: pct(L.CHECK.bribeP) })));
+    if (jur === 'wang' && !felony && tier <= 2) all.push(opt('c_bribe', C.bribe, tx(C.bribeNote, { n: Math.ceil(L.CHECK.bribe * dw * TM.modMul('law.bribe', { jur })), p: pct(L.CHECK.bribeP) })));
     all.push(opt('c_flee', C.flee, tx(C.fleeNote, { p: pct(fleeP()) })), opt('c_fight', C.fight, tx(C.fightNote, { n: guardsN(dest, L.CHECK.patrolMax) })));
     const opts = o.only ? all.filter((x) => o.only.includes(x.k)) : all;
     const names = charges.map((c) => STR.charge[c.id]).join('、') || (felony ? STR.jail.fugitive : '—');
@@ -531,7 +531,7 @@ window.SHL_LAW = (function () {
         K.log(C.talkFail, 'bad'); addW(ev.jur, 'obstruct', {}); return choose('c_accept');
       }
       case 'c_bribe': {
-        const n = Math.ceil(L.CHECK.bribe * ev.dw);
+        const n = Math.ceil(L.CHECK.bribe * ev.dw * TM.modMul('law.bribe', { jur: ev.jur }));
         if (s.silver < n) return;
         s.silver -= n;
         if (K.rnd() < L.CHECK.bribeP) return res(C.bribed, 'good', ev.then);
