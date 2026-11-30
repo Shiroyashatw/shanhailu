@@ -57,7 +57,10 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     const keepN = D.NODES.zhenxi; delete D.NODES.zhenxi; reset(); day(58); r.noZx = EVT.live().length; r.noTown = FE.townFor('shan', 0); D.NODES.zhenxi = keepN;
     // 原會：第 40 日開（D＝50），各階段：報名 10、評選 1、等 2、比武 1
     reset(); day(40); const e = EVT.live()[0]; r.start = e && [e.key, e.town, e.d.D, e.born];
+    // 九 6：大會不算進大事件的「同時一件」：大會期間時疫照樣能生
+    const w0 = K.wrnd, sq = EVT.X().seq; K.wrnd = (tg, dd, i) => (/^evt-plague-/.test(tg) ? 0 : w0(tg, dd, i)); EVT.roll(41); K.wrnd = w0; r.fx6 = EVT.live().map((x) => x.key).sort().join(); EVT.X().seq = sq; // 事件編號還原（後面的擲骰用到）
     r.stages = D.EVT_BIG.fest_local.stages.map((s) => s.k + s.days).join();
+    r.fx9 = [T.local.forge.base.join('-'), T.local.forge.grow];
     // 同一鎮有時疫：延後 10 日
     reset(); EVT.start('plague', 'huiyao', 39); day(40); r.delayed = [EVT.live().map((x) => x.key).join(), EVT.X().cd['delay:fest_local']];
     EVT.X().big = []; day(50); const e2 = FE.liveOf('local'); r.delay2 = e2 && [e2.born, e2.d.D];
@@ -65,6 +68,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('[ARENA 9.1] 三級資料；比武對手 s1–12 複製既有敵人改數值（s1 20/32/3、s6 48/52/6、s12 86/86/10），沒有掉落、銀兩，也不是野獸', a0.tiers === 'local,shan,world' && a0.foes.join() === '20/32/3/false/false/false,48/52/6/false/false/false,56/61/7/false/false/false,86/86/10/false/false/false', a0);
   check('[驗收 11、ARENA 3.2] 原會夏第 20 日（第 50 日）、冬第 5 日（第 95 日）鍛劍，各提前 10 日告示；山會秋第 18 日（第 78 日）', a0.local.join() === '50,95,0' && a0.shan === 78 && a0.stages === 'notice10,forge1,wait2,duel1', a0);
   check('[ARENA 驗收 7] 天下會第 258、738 日排鍛劍，第 138、378 日不排；鎮城輪辦，其他城沒開時都在鎮西城；鎮西城不存在時不排、不報錯', a0.world.join() === 'true,true,false,false' && a0.rot.every((t) => t === 'zhenxi') && a0.noZx === 0 && a0.noTown === null, a0);
+  check('[FIX9 九 6] 大會不佔大事件名額：原會期間時疫照樣能生', a0.fx6 === 'fest_local,plague', a0.fx6);
   check('[SPEC-EVT 4.4] 第 40 日在灰窯開原會（D＝50）；同一鎮有時疫時延後 10 日', JSON.stringify(a0.start) === '["fest_local","huiyao",50,40]' && a0.delayed[0] === 'plague' && a0.delayed[1] === 50 && JSON.stringify(a0.delay2) === '[50,60]', a0);
 
   // ================= 鍛劍：交件條件、評分、預審 =================
@@ -89,11 +93,13 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const a2 = await ev(page, `const e = FE.liveOf('local'); const sil0 = S.silver; for (let d = 41; d <= 50; d++) day(d);
     const r = { stage: e.stage, fr: e.d.fr.map((x) => [x.name, x.score, x.me]).slice(0, 3), n: e.d.fr.length, ask: e.d.ask, silver: S.silver - sil0, fame: FM.get('jiang'), title: EVT.X().title && EVT.X().title.name, hook: EVT.X().fest.hook.honglu };
     r.canNpc = e.d.fr.filter((x) => x.pid).every((x) => NPC.canTarget('fest_entry', x.pid).ok);
+    r.npcTop = Math.max(...e.d.fr.filter((x) => !x.me).map((x) => x.score));
     r.npcFame = e.d.fr.filter((x) => x.pid).slice(0, 2).map((x) => FM.npcFame(x.pid)[1]);
     inTown('huiyao', 'hy_smith'); r.btn = acts('hy_smith').map((a) => a.label).filter((l) => /頭獎|拿回/.test(l));
     r.sold = act('hy_smith', /當頭獎/); r.pz = e.d.pz && [e.d.pz.by, /鍛劍魁首/.test(e.d.pz.eq.name), e.d.pz.eq.fest]; r.mine = e.d.mine;
     return r;`);
   check('[驗收 12] 稀有作品第一屆奪魁；4–6 位 NPC（石記、軍械坊現任＋外地匠人，都過 canTarget fest_entry）', a2.fr[0][2] === true && a2.n >= 5 && a2.n <= 7 && a2.canNpc, a2);
+  check('[FIX9 九 1] 原會外地匠人基礎分 34–50、每屆 +1.5；第一屆 NPC 最高分不超過 50 ＋ 浮動 8', a0.fx9.join() === '34-50,1.5' && a2.npcTop <= 58, [a0.fx9, a2.npcTop]);
   check('[5.2.4、ARENA 3.5] 魁首：60 兩、匠名 +15（大事）、稱號「百煉魁首」、沒入會的洪爐會聲望記鉤子 +6；NPC 名次也加匠名', a2.silver === 60 && a2.fame === 15 && a2.title === '百煉魁首' && a2.hook === 6 && a2.npcFame[0] > 0, a2);
   check('[5.2.5] 魁首是你：可以賣給洪爐會當頭獎或拿回；賣了以後頭獎是你的作品（改名「鍛劍魁首」）', a2.btn.length === 2 && /洪爐會用 \d+ 兩買下/.test(a2.sold) && a2.pz[0] === 0 && a2.pz[1] && a2.pz[2] === 'local' && !a2.mine, a2);
 

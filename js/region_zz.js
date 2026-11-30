@@ -20,9 +20,9 @@
   const CD = window.SHL_CRAFT_DATA, YAO = CD && CD.SKILLS && CD.SKILLS.yao;
   if (YAO) Object.assign(YAO.mats, { zhang_ai: [['huadu', 3], ['liang', 1]], chan_su: [['du', 4], ['ma', 1]] });
   Object.assign(D.ENEMIES, {
-    zz_toad: { name: '瘴蟾', g: '蟾', ic: 'leech', lv: 25, hp: 28, dmg: [3, 6], spd: 8, armor: 1, beast: true, pat: ['poison', 'atk', 'guard'], skin: [0, 0], meat: [0, 0], extra: 'chan_su' },
-    zz_gu: { name: '蠱蟲群', g: '蠱', ic: 'bug', tl: '蠱跡', lv: 30, hp: 20, dmg: [3, 5], spd: 14, armor: 0, beast: true, pat: ['poison', 'bleed', 'atk'], skin: [0, 0], meat: [0, 0], extra: 'vine_du' },
-    zz_bandit: { name: '窮奇嘍囉', g: '囉', ic: 'bandit', lv: 30, hp: 34, dmg: [6, 9], heavy: [14, 18], spd: 10, armor: 4, pat: ['atk', 'charge', 'guard', 'atk'], silver: [5, 10] },
+    zz_toad: { name: '瘴蟾', g: '蟾', ic: 'leech', lv: 25, hp: 36, dmg: [4, 8], spd: 8, armor: 1, beast: true, pat: ['poison', 'atk', 'guard'], skin: [0, 0], meat: [0, 0], extra: 'chan_su' },
+    zz_gu: { name: '蠱蟲群', g: '蠱', ic: 'bug', tl: '蠱跡', lv: 30, hp: 26, dmg: [4, 7], spd: 14, armor: 0, beast: true, pat: ['poison', 'bleed', 'atk'], skin: [0, 0], meat: [0, 0], extra: 'vine_du' },
+    zz_bandit: { name: '窮奇嘍囉', g: '囉', ic: 'bandit', lv: 30, hp: 44, dmg: [8, 12], heavy: [18, 23], spd: 10, armor: 4, pat: ['atk', 'charge', 'guard', 'atk'], silver: [5, 10] },
   });
 
   // ================= 城內 10 棟建築（5.2） =================
@@ -107,7 +107,7 @@
     { type: 'bone', name: '村屋通鋪', npc: { name: '村長', title: '瘴口村' }, lodge: 5, asInn: true }],
     visit: '來到瘴口村。房舍低矮，家家門口掛著艾草，風一吹滿村都是苦味。' };
   // ================= B 包（6.2）：其餘 10 點、屍傀、夜閉城門 =================
-  D.ENEMIES.zz_puppet = { name: '屍傀', g: '傀', ic: 'bogcorpse', tl: '屍跡', lv: 40, hp: 50, dmg: [6, 9], heavy: [15, 19], spd: 5, armor: 4, pat: ['atk', 'charge', 'poison', 'atk'], drop: ['bone_dust', 1] }; // 掉落用既有的 drop（擊倒時判）
+  D.ENEMIES.zz_puppet = { name: '屍傀', g: '傀', ic: 'bogcorpse', tl: '屍跡', lv: 40, hp: 65, dmg: [8, 12], heavy: [20, 25], spd: 5, armor: 4, pat: ['atk', 'charge', 'poison', 'atk'], drop: ['bone_dust', 1] }; // 掉落用既有的 drop（擊倒時判）
   D.ENEMIES.zz_bandit.tl = '囉跡';
   const lodge = (name, who, fee) => ({ type: 'bone', name, npc: { name: who[0], title: who[1] }, lodge: fee, asInn: true });
   Object.assign(D.SITES, {

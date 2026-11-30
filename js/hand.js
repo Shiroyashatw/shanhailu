@@ -268,12 +268,12 @@ window.SHL_HAND = (function () {
     if (k === 'back') return res(ev, STR.let, '');
     const i = +k.split(':')[1], n = asks(c)[i], who = payerOf(c, p);
     const rep = u('report') < C.RANSOM.report[who] + C.RANSOM.report.perStep * i;
-    X().ransom.push({ pid: c.pid, payer: who, n, at: C.RANSOM.at, day: day() + 1, rep });
+    X().ransom.push({ pid: c.pid, payer: who, n, at: C.RANSOM.at, day: day(), rep }); // 九 3：當天黑夜交錢（r.day 這一天的黑夜到隔日 5:00）
     TM.emit('npc.kidnap', { pid: c.pid, ransom: true }); // 親屬知道人是被綁走的
     const fp = FV() && FV().placeOf(p.town); if (fp) FV().add(fp, C.RANSOM.favor, 'ransom');
     res(ev, tx(STR.ransomSent, { n, at: D.NODES[C.RANSOM.at].name }), '');
   }
-  // 交錢：隔日黑夜在交錢點，人得在身邊（扛著或關在這裡）
+  // 交錢：當天黑夜在交錢點，人得在身邊（扛著或關在這裡）
   function ransomHere() {
     const s = S(), x = X(); if (!night()) return null;
     return x.ransom.find((r) => r.at === s.loc && (day() === r.day || (day() === r.day + 1 && K.phaseOf(s.t) === 'night' && s.t % 1440 < 300)) && capOf(r.pid)) || null;

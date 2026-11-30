@@ -85,16 +85,21 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
     o.btn = R.actionsAt('entry').some((q) => q.id === 'xh_sign');
     K.addItem(a); K.addItem(b); o.priceSigned = G.sellPrice(S.pack[idx((it) => it.m && it.m.sign && it.m.sign.mark)]); o.priceUnsigned = G.sellPrice(S.pack[idx((it) => it.m && it.m.sign && !it.m.sign.mark)]);
     // 黑攤：金創藥水 12、解毒丸 10，兩種合計每日 5 份；資匪記流向 heal，有藥印的記下落款
-    K.addItem({ k: 'antidote', n: 2 }); inB('heitan', 'heitan_0'); o.hp = G.sellPrice(S.pack[idx((it) => it.m && it.m.sign && it.m.sign.mark)]); o.anti = G.sellPrice(S.pack[slot('antidote')]);
-    wAs(0.99); G.sell(idx((it) => it.m && it.m.sign && it.m.sign.mark), 2); G.sell(idx((it) => it.m && it.m.sign), 2); G.sell(slot('antidote'), 2); wReset();
-    o.left = G.countItem('antidote'); o.heal = DK.n('heal'); o.signed = S.dark.flow.heal.filter((e) => e.sign).length;
+    // 九 17：黑攤只收自己煉的（有 m）；解毒丸這裡用不打藥印的自煉，店裡買的另外試
+    x.unsigned = true; K.addItem(brew('r_anti', 2)); x.unsigned = false; K.addItem({ k: 'antidote', n: 1 }); K.addItem({ k: 'pot_hp', n: 1 }); const own = (it) => it.k === 'antidote' && it.m;
+    inB('heitan', 'heitan_0'); o.hp = G.sellPrice(S.pack[idx((it) => it.k === 'pot_hp' && it.m && it.m.sign && it.m.sign.mark)]); o.anti = G.sellPrice(S.pack[idx(own)]);
+    const c0 = [G.countItem('pot_hp'), G.countItem('antidote'), S.silver];
+    G.sell(idx((it) => it.k === 'pot_hp' && !it.m), 1); o.shopNo = /自己煉/.test(lastLog()); G.sell(idx((it) => it.k === 'antidote' && !it.m), 1); o.shopNo2 = /自己煉/.test(lastLog()) && [G.countItem('pot_hp'), G.countItem('antidote'), S.silver].join() === c0.join();
+    wAs(0.99); G.sell(idx((it) => it.k === 'pot_hp' && it.m && it.m.sign && it.m.sign.mark), 2); G.sell(idx((it) => it.k === 'pot_hp' && it.m && it.m.sign), 2); G.sell(idx(own), 2); wReset();
+    o.left = S.pack.filter((it) => it && own(it)).reduce((a, it) => a + it.n, 0); o.heal = DK.n('heal'); o.signed = S.dark.flow.heal.filter((e) => e.sign).length;
     // 據點被端時追到有藥印的那一份：日誌寫「藥印」、王法 +15、懸壺社除名（xh_evil）
     S.world.region.crew = 0.5; S.world.region.crewWiped = false; wAs(0.1); G._debug.banditKilled(); wReset();
     o.log = S.log.slice(-8).map((l) => l.text).join('｜'); o.w = S.wanted.wang && S.wanted.wang.w; o.rank = R.rankOf('xuanhu');
     return o;`);
   check('[3.4] 藥印：懸壺社成員在藥鋪的藥爐煉的藥留 m.sign（照方子的凡品也留）；開關切到不打時 mark false；暗藥、非成員沒有藥印；三處入口有開關', b2.sign === 'xuanhu:true' && b2.unsigned && b2.dark && b2.nonMember && b2.btn, b2);
   check('[3.4] 不打藥印的藥賣藥鋪打八折', b2.priceUnsigned === Math.floor(b2.priceSigned * 0.8) || Math.abs(b2.priceUnsigned - b2.priceSigned * 0.8) <= 1, b2);
-  check('[4.1] 黑攤固定黑價：金創藥水 12、解毒丸 10；兩種合計每日 5 份（第 6 份拒收）；流向 heal 記 5 份、有藥印的 2 份帶落款', b2.hp === 12 && b2.anti === 10 && b2.left === 1 && b2.heal === 5 && b2.signed === 2, b2);
+  check('[4.1、FIX9 九 17] 黑攤固定黑價（自己煉的）：金創藥水 12、解毒丸 10；兩種合計每日 5 份（第 6 份拒收）；流向 heal 記 5 份、有藥印的 2 份帶落款', b2.hp === 12 && b2.anti === 10 && b2.left === 1 && b2.heal === 5 && b2.signed === 2, b2);
+  check('[FIX9 九 17] 黑攤不收店裡買的金創藥水、解毒丸（說一句理由，東西留在身上）', b2.shopNo && b2.shopNo2, b2);
   check('[3.3・3.4] 據點被端：追到有藥印的金創藥水，日誌寫出藥印、王法 +15、懸壺社除名', /藥印的金創藥水/.test(b2.log) && b2.w === 15 && b2.rank === -1, b2);
 
   // ================= [b-8] 埋伏 1 小時、行人 8–20、行商的貨從新的四種抽 =================

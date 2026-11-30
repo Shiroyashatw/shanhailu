@@ -1,7 +1,7 @@
 /* 《山海錄》DEV-HAND 對人下手粗算（SPEC-EVIL 第 17 節 E-7、E-4 的綁票那一半）
  * 用法：node tools/sim_hand.js [次數=20000]
  * 不開瀏覽器：讀 js/hand_data.js 的真常數；玩法是假設的（見各段註解），擲骰用種子亂數。
- *   E-7 綁人的期望收益：灰窯街上白天下藥綁一個居民 → (a) 走私鹽道扛到後巷賣牙行；(b) 扛到岔口綁著等隔日黑夜勒贖 30 兩。
+ *   E-7 綁人的期望收益：灰窯街上白天下藥綁一個居民 → (a) 走私鹽道扛到後巷賣牙行；(b) 扛到岔口綁著等當天黑夜勒贖（DEV-FIX9 九 3；原本隔日黑夜）。
  *       每小時收益對照委託 9 兩/小時；蒙汗藥一份算原料 18 兩（SPEC-DARK 8.1）。
  *   E-4（綁票那一半）：匪勢 ≥ 40 時世界綁票的頻率。
  */
@@ -42,16 +42,17 @@ function sell(band) {
   const money = c.ok ? LOOSE_AVG : 0, cost = (k.doses + c.doses) * DOSE, hours = k.h + walk;
   return { ok: c.ok, net: money - cost, hours };
 }
-// (b) 勒贖 30 兩：灰窯 → 岔口 1 小時；12:00 綁、隔日 22:00 交錢：中間約 33 小時綁在露宿點（每小時掙脫 0.1、昏著不掙脫）
+// (b) 勒贖：灰窯 → 岔口 1 小時；12:00 綁、當天 22:00 交錢：中間約 10 小時綁在露宿點（每小時掙脫 0.1、昏著不掙脫）
+const WAIT = 10; // 九 3 以前是隔日 22:00＝33
 function ransom(band, i) {
   const k = knock(), walk = Math.ceil(1 / BAND[band]), log = [0];
   const c1 = carry(walk, C.WAKE.drug, C.WAKE.breakP, log); if (!c1.ok) return { ok: false, net: -(k.doses + c1.doses) * DOSE, hours: k.h + walk };
-  const wait = 33 - walk;
+  const wait = WAIT - walk;
   const shifted = log.map((x) => x - walk);
   const c2 = carry(wait, Math.max(0, C.WAKE.drug - walk), C.WAKE.tiedP, shifted);
   const doses = k.doses + c1.doses + c2.doses, n = C.RANSOM.resident[i], rep = C.RANSOM.report.kin + C.RANSOM.report.perStep * i;
   const paid = c2.ok && r() >= rep;
-  return { ok: paid, net: (paid ? n : 0) - doses * DOSE, hours: k.h + 33, escaped: !c2.ok, rep: c2.ok && !paid };
+  return { ok: paid, net: (paid ? n : 0) - doses * DOSE, hours: k.h + WAIT, escaped: !c2.ok, rep: c2.ok && !paid };
 }
 function run(fn) { let net = 0, h = 0, ok = 0, esc = 0, rep = 0; for (let i = 0; i < RUNS; i++) { const x = fn(); net += x.net; h += x.hours; ok += x.ok ? 1 : 0; esc += x.escaped ? 1 : 0; rep += x.rep ? 1 : 0; } return { ok: r1(100 * ok / RUNS) + '%', net: r1(net / RUNS), perHour: r1(net / h), hours: r1(h / RUNS), escaped: r1(100 * esc / RUNS) + '%', reported: r1(100 * rep / RUNS) + '%' }; }
 

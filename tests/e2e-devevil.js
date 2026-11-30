@@ -95,6 +95,12 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     at('huiyao'); G.setTab('hy_apoth'); o.apoth = S.townTab; G.setTab('hy_inn'); o.inn = S.townTab; return o;`);
   check('[15-7] 契印（身上的，收不起來）：進破曉營每日首次判定，中則軍規通邪 +10', a7b.mark === 'body' && a7b.sects === 'formal' && !a7b.toggle && a7b.jun === 10 && a7b.charge === 'consort', a7b);
   check('[15-7] 正派的門口：破曉營校場、懸壺社藥鋪不讓進並寫原因；客棧照常', a7b.drill !== 'px_drill' && /契印/.test(a7b.why) && a7b.apoth !== 'hy_apoth' && a7b.inn === 'hy_inn', a7b);
+  const a7c = await ev(page, `reset(); noon(); const o = {}; S.karma.k = -400; S.karma.tier = 'xiong'; inB('houxiang', 'houxiang_1'); E.takeOath('jiuyou', true); L.act('kill_innocent', { seen: false }); R.join('jiuyou');
+    S.rep.jiuyou = 12; R.tally('jy:hit', 1); R.rankUp('jiuyou'); S.wanted = {}; S.karma.k = 0; S.karma.tier = 'normal'; S.event = null; E.X().outed.jiuyou = K.dayOf(S.t);
+    R.leave('jiuyou'); o.left = S.evil.mark && S.evil.mark.kind; at('poxiao'); S.event = null; G.setTab('px_drill'); o.before = S.townTab;
+    at('duyin'); G.setTab('dy_board'); o.ok = E.confess('jiuyou'); o.mark = S.evil.mark; S.wanted = {}; wAs(0); S.evil.gateDay = {}; at('poxiao'); o.jun = S.wanted.jun ? S.wanted.jun.w : 0; wReset();
+    S.event = null; at('poxiao'); G.setTab('px_drill'); o.drill = S.townTab; return o;`);
+  check('[FIX9 九 7] 契印：脫離後沒交帳照舊（還在身上、正派不讓進）；交帳之後才消：進城不再判通邪、正派不再拒', a7c.left === 'body' && a7c.before !== 'px_drill' && a7c.ok && a7c.mark === null && a7c.jun === 0 && a7c.drill === 'px_drill', a7c);
 
   // ================= [15-8・16] 勒索、名單、目擊者 =================
   // 前面幾段把時間來回撥，灰窯的潛在人口會被補空；這一段換一頁乾淨的開局

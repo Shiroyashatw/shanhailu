@@ -165,11 +165,11 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('[6.4.4 關押] 野外可以放下關著；一離開他就跑', /c_put/.test(a11.o) && a11.held === 1 && a11.item === 0 && a11.after === 0 && a11.st === 'res', a11);
 
   // ================= 勒贖 =================
-  const a12 = await ev(page, carry + `reset(); noon(); at('chakou'); const p = carryOne(30, true); const f0 = window.SHL_FAVOR ? window.SHL_FAVOR.of('huiyao') : 0;
+  const a12 = await ev(page, carry + `reset(); noon(); at('chakou'); const p = carryOne(30, true); const f0 = window.SHL_FAVOR ? window.SHL_FAVOR.of('huiyao') : 0; const d0 = day();
     HD.capMenu(p.pid); pick('c_ransom'); const asks = keys().join(); pick('ask:1'); const r = HD.X().ransom[0]; const f1 = window.SHL_FAVOR ? window.SHL_FAVOR.of('huiyao') : 0; G.eventDone();
     r.rep = false; nightT(r.day); K.commit(); const btn = !!document.querySelector('[data-testid=hand-wait]'); const s0 = S.silver; HD.payRansom();
-    return { asks, n: r.n, at: r.at, d: r.day, fav: f1 - f0, btn, got: S.silver - s0, st: P(p.pid).status, kin: N.rel(p.kin).chou };`);
-  check('[6.4.7 勒贖] 居民開價 20／30／40；隔日黑夜在岔口交錢；親屬知道：那鎮好感 −10', a12.asks === 'ask:0,ask:1,ask:2,back' && a12.n === 30 && a12.at === 'chakou' && a12.fav <= -10 + 1e-9, a12);
+    return { asks, n: r.n, at: r.at, d: r.day, d0, fav: f1 - f0, btn, got: S.silver - s0, st: P(p.pid).status, kin: N.rel(p.kin).chou };`);
+  check('[6.4.7 勒贖、FIX9 九 3] 居民開價 20／30／40；當天黑夜在岔口交錢（中午開價、當晚 22:00 交得到）；親屬知道：那鎮好感 −10', a12.asks === 'ask:0,ask:1,ask:2,back' && a12.d === a12.d0 && a12.n === 30 && a12.at === 'chakou' && a12.fav <= -10 + 1e-9, a12);
   check('[6.4.7 交錢] 沒報官：拿到錢、人放回；親屬記仇', a12.btn && a12.got === 30 && a12.st === 'res' && a12.kin >= 6, a12);
   const a12b = await ev(page, carry + `reset(); noon(); at('chakou'); const p = carryOne(30, true); HD.capMenu(p.pid); pick('c_ransom'); pick('ask:2'); G.eventDone(); const r = HD.X().ransom[0];
     r.rep = true; nightT(r.day); K.commit(); HD.payRansom(); const en = S.combat ? S.combat.enemies.map((e) => e.id).join() : ''; S.combat = null; at('chakou');
