@@ -730,6 +730,7 @@
       case 'shrine':
         h += '<div class="irow" style="left:0;top:8px">' + svc('offer', '香', '祭祀', '需要線香 ×1（持有 ' + G.countItem('incense') + '）') + '</div>';
         h += '<div class="note" style="top:84px">香爐是冷的。神像的臉裂成兩半。</div>';
+        if (G.shopRows().length) h += '<div style="position:absolute;left:0;top:112px;width:784px;height:300px" data-testid="shrine-shop">' + tabShop(S, B, 0) + '</div>'; // DEV-MAGIC-c：啞伯賣符紙與畫符的料
         break;
       case 'tower':
         h += '<div class="irow" style="left:0;top:8px">' + svc('look', '望', '登樓遠望', '半小時・看得出獸潮還有幾天') + '</div>';
@@ -903,7 +904,7 @@
   function craftOverlay(S, sk) {
     const CRA = G.Craft, T = CRA.K(sk), st = CRA.station(sk);
     const nm = st.src === 'bld' ? st.name + '・' + st.sname : st.sname || st.name || T.station;
-    let h = '<h2>' + esc(T.name + '・' + nm) + (st.grade ? '（' + D.RARITY[st.grade].name + '・' + st.slots + ' 格）' : '') + '<span class="h2sub">' + T.name + ' ' + G.profLv(T.prof) + '・' + T.dexName + '在「記事」</span></h2>';
+    let h = '<h2>' + esc(T.name + '・' + nm) + (st.grade ? '（' + D.RARITY[st.grade].name + '・' + st.slots + ' 格）' : '') + '<span class="h2sub">' + T.name + ' ' + G.profLv(T.prof) + '・' + T.dexName + (T.dexAt || '在「記事」') + '</span></h2>';
     h += '<div class="cwrap">' + CRA.panel(sk, { ico, esc, pos }) + '</div>';
     return h;
   }
@@ -1255,7 +1256,7 @@
       h += '<h2>日誌</h2><div class="olog">' + S.log.slice().reverse().map((l) => '<div class="' + l.cls + '">' + G.fmtClock(l.t) + '・第 ' + G.dayOf(l.t) + ' 日　' + esc(l.text) + '</div>').join('') + '</div>';
     } else if (S.overlay === 'journal') {
       const tab = S.journalTab || 'quest'; const day = G.dayOf(S.t); const L = G.LORE();
-      h += '<h2>記事</h2><div class="jtabs">' + [['quest', '委託 ' + G.activeQuests().length], ['rumor', '傳聞 ' + S.rumors.length], ['codex', '見聞錄 ' + S.codex.length + '/' + Object.keys(L.CODEX).length], ['dex', dexTabName()]].concat(G.Craft.skills().filter((k) => k !== 'yao').map((k) => ['dex_' + k, dexTabName(k)])).concat(SKX ? [['sick', SKX.tabName()]] : []).concat(NPX ? [['npc', NPX.tabName()]] : []).concat(FVX ? [['favor', FVX.tabName()]] : []).map(([k, n]) => '<button class="' + (tab === k ? 'on' : '') + '" data-a="journal" data-v="' + k + '" data-testid="jtab-' + k + '">' + n + '</button>').join('') + '</div><div class="jbody">';
+      h += '<h2>記事</h2><div class="jtabs">' + [['quest', '委託 ' + G.activeQuests().length], ['rumor', '傳聞 ' + S.rumors.length], ['codex', '見聞錄 ' + S.codex.length + '/' + Object.keys(L.CODEX).length], ['dex', dexTabName()]].concat(G.Craft.skills().filter((k) => k !== 'yao' && !G.Craft.K(k).noJournal).map((k) => ['dex_' + k, dexTabName(k)])).concat(SKX ? [['sick', SKX.tabName()]] : []).concat(NPX ? [['npc', NPX.tabName()]] : []).concat(FVX ? [['favor', FVX.tabName()]] : []).map(([k, n]) => '<button class="' + (tab === k ? 'on' : '') + '" data-a="journal" data-v="' + k + '" data-testid="jtab-' + k + '">' + n + '</button>').join('') + '</div><div class="jbody">';
       if (tab === 'quest') {
         const list = G.activeQuests();
         if (!list.length) h += '<p class="sub">手上沒有委託。到城鎮的委託板接榜，或和街上的人聊聊。</p>';

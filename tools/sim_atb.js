@@ -3,6 +3,7 @@
  * 用法：node tools/sim_atb.js [項目=all] [每組場數=400]
  *   項目：enc 一般遭遇｜line 守線三波｜front 前線三波（K2）｜hunt 狩獵四種開場｜storm 強攻匪窩（遇伏）｜deg 退化檢查
  *         kill 剿匪（kill 委託的敵人與劫匪 ×2／×4）｜rob 埋伏劫道｜all（以上全部）｜sweep 敏感度掃描（§13.3，只跑行動條，不含在 all）
+ *         magicfu 帶符的武人（DEV-MAGIC-c；也接在 magic 最後）
  *         magic 會祝、會咒的術者（SPEC-MAGIC 第 16 節 1–4：每手輸出對武人、一場與一趟的續航、吟唱被打斷的比例、咒的反噬與發作；只跑行動條，不含在 all）
  *   環境變數 ATB=0 只跑回合制、ATB=1 只跑行動條；沒給兩邊都跑（同一批種子，tools/audit_lib.js 的 seeds()）。
  *   環境變數 P＝行動條參數覆寫（只作用在行動條那欄），例 P='K=0.4,l=0.5,START_MAX=60'：
@@ -212,6 +213,7 @@ function deg() {
 // ---------- DEV-MAGIC-a 會祝的術者（SPEC-MAGIC 6.4、第 16 節 1–3） ----------
 // 同等投入（6.4）：武人＝刀劍 50、膂力 13、良品長刀；祝者＝祝法 50、心志 13、悟性 11（P=13）、鏽刃；剛起步＝全 0、鏽刃
 // 每手輸出＝某種行動造成的傷害 ÷ 它佔掉你的條（後搖＋吟唱；被打斷的只算吟唱那段）×100，跟武人普攻比（判準祝 ≤1.1）
+const MTRIP = [['corpse', 'corpse'], ['corpse', 'wolf'], ['bandit', 'bandit'], ['corpse'], ['wolf', 'wolf'], ['bandit'], ['corpse', 'corpse'], ['boar'], ['corpse', 'wolf'], ['bandit', 'bandit'], ['wolf'], ['corpse', 'corpse'], ['boar', 'wolf'], ['bandit'], ['corpse', 'corpse'], ['corpse_king']]; // 一趟中型地城核心級的怪群（SPEC-DUN 5.4）
 function magic() {
   const prof = (S, o) => Object.keys(o).forEach((k) => { if (S.prof[k]) S.prof[k].lv = o[k]; else S.attr[k] = o[k]; });
   const P = {
@@ -281,7 +283,7 @@ function magic() {
   });
   // 一場：從滿氣開始、不補；一趟：16 場中型地城核心級的怪群（SPEC-DUN 5.4），氣跨場帶著走、每場前生命回滿、中間不睡
   console.log('\n## 續航（第 16 節第 2 項的粗估；不睡、不打坐、每場前生命回滿，比的是清完要幾手）');
-  const TRIP = [['corpse', 'corpse'], ['corpse', 'wolf'], ['bandit', 'bandit'], ['corpse'], ['wolf', 'wolf'], ['bandit'], ['corpse', 'corpse'], ['boar'], ['corpse', 'wolf'], ['bandit', 'bandit'], ['wolf'], ['corpse', 'corpse'], ['boar', 'wolf'], ['bandit'], ['corpse', 'corpse'], ['corpse_king']];
+  const TRIP = MTRIP;
   const trip = (who, spell) => {
     let hands = 0, win = 0, casts = 0, qiLeft = 0, firstOut = null;
     SEEDS.forEach((sd) => {
@@ -367,10 +369,58 @@ function magic() {
     });
     console.log('  ' + P[who].name + '・' + (mode === 'greedy' ? '好了就放' : '反噬 <60 才放') + '：一趟 16 場（氣不補、不睡）全過 ' + AL.pct(win, N) + '%・平均手數 ' + r1(hands / N) + '・放咒 ' + r1(casts / N) + ' 次・發作 ' + r1(bursts / N) + ' 次・出來時反噬 ' + r1(bkEnd / N));
   });
+  magicFu(TRIP);
   const fightOne = (who, spell, ids) => { const rs = SEEDS.map((sd) => one(sd, who, ids, { spell })); return { win: AL.pct(rs.filter((x) => x.r === 'win').length, N), hands: r1(AL.mean(rs.filter((x) => x.r === 'win').map((x) => x.hands))), casts: r1(AL.mean(rs.map((x) => x.cast))) }; };
   console.log('  一場（滿氣 44 起、劫匪 ×2）：武人 ' + JSON.stringify(fightOne('war', null, ['bandit', 'bandit'])) + '｜祝者 ' + JSON.stringify(fightOne('zhu', 'zhuhuo', ['bandit', 'bandit'])) + '｜兼修 ' + JSON.stringify(fightOne('mix', 'zhuhuo', ['bandit', 'bandit'])));
 }
+// DEV-MAGIC-c：magic 的最後一段（也能單跑：node tools/sim_atb.js magicfu）
+function magicFu(TRIP) {
+  // ---------- DEV-MAGIC-c 帶符的武人（SPEC-MAGIC 6.4 的「符誰都能用」、9.3 歸途符的價） ----------
+  // 決策器：有敵人在蓄力（意圖 charge）且有定魄符→對它貼定魄；有敵人下一手是重擊、身上沒盾且有護身符→貼護身；生命 <45% 喝藥；其餘照 fight()（重擊防禦、否則普攻）
+  const fuFight = (G, K, S, ids, kit) => {
+    S.pack = S.pack.map((x) => (x && /^fu_/.test(x.k) ? null : x));
+    if (kit.dingpo) K.addItem({ k: 'fu_dingpo', n: kit.dingpo }); if (kit.hushen) K.addItem({ k: 'fu_hushen', n: kit.hushen });
+    K.startCombat(ids.slice(), { type: 'wild', node: 'qingwu' }); let n = 0, used = 0;
+    const act = (k) => { const a = G.combatActions().find((x) => x.item === k && !x.disabled); if (!a) return false; G.combatAction('do', a.id); used++; return true; };
+    while (S.combat && !S.dead && n++ < 200) {
+      const c = S.combat, fr = S.hp / G.maxHp(), live = c.enemies.filter((e) => e.hp > 0);
+      if (fr < 0.45 && G.countItem('pot_hp') > 0) { G.combatAction('potion'); continue; }
+      const ch = live.find((e) => e.intent && e.intent.k === 'charge');
+      if (ch && G.countItem('fu_dingpo')) { c.target = ch.idx; if (act('fu_dingpo')) continue; }
+      const heavy = live.some((e) => e.intent && e.intent.k === 'heavy');
+      if (heavy && !c.shield && G.countItem('fu_hushen') && act('fu_hushen')) continue;
+      G.combatAction(heavy ? 'defend' : 'attack');
+    }
+    const r = S.dead ? 'dead' : S.combat ? 'open' : 'win'; if (S.scene === 'loot') G.lootDone(); return { r, used };
+  };
+  const PAPER = 12; // 窯神廟的價（定魄、護身都 12 兩）
+  console.log('\n## 帶符的武人（DEV-MAGIC-c；平民起手、藥水 ×2、' + N + ' 場／組；定魄符打斷蓄力、護身符擋重擊；一張 ' + PAPER + ' 兩）');
+  const KITS = [['不帶', {}], ['定魄 1＋護身 1', { dingpo: 1, hushen: 1 }], ['定魄 2＋護身 2', { dingpo: 2, hushen: 2 }], ['定魄 3＋護身 3', { dingpo: 3, hushen: 3 }], ['護身 4', { hushen: 4 }], ['定魄 4', { dingpo: 4 }]];
+  // 平民＝開局素質、鏽刃；老手＝古窯清理級（刀劍 25、盾 25、閃避 15、輕甲 15，同 line()）
+  [['平民', ['bandit', 'bandit']], ['平民', ['corpse_king']], ['老手', ['bandit', 'bandit', 'bandit', 'bandit']], ['老手', ['shaman']]].forEach(([who, ids]) => {
+    const cells = KITS.map(([nm, kit]) => {
+      const rs = SEEDS.map((sd) => { const { G, K, S } = fresh(sd, 1); if (who === '老手') vet(S); pots(G, K, S, 2); S.hp = G.maxHp(); S.fat = 0; return fuFight(G, K, S, ids, kit); });
+      return nm + ' 死 ' + AL.pct(rs.filter((x) => x.r === 'dead').length, N) + '%（用 ' + r1(AL.mean(rs.map((x) => x.used))) + ' 張）';
+    });
+    console.log('  ' + who + '・' + ids.join('＋') + '：' + cells.join('｜'));
+  });
+  // 一趟（同上面 16 場的中型核心級怪群）：每場前回滿、每場帶 1 瓶藥；一趟帶 N 張（不補），量用掉幾張、符錢對收入（SPEC-DUN v0.2：小型一輪 149、中型核心 515）
+  [[0, 0], [2, 2], [4, 4]].forEach(([dp, hs]) => {
+    let win = 0, used = 0;
+    SEEDS.forEach((sd) => {
+      const { G, K, S } = fresh(sd, 1); let w = 0, left = { dingpo: dp, hushen: hs };
+      for (let i = 0; i < TRIP.length; i++) {
+        S.hp = G.maxHp(); S.fat = 0; pots(G, K, S, 1); const r = fuFight(G, K, S, TRIP[i], left); used += r.used;
+        left = { dingpo: G.countItem('fu_dingpo'), hushen: G.countItem('fu_hushen') }; if (r.r === 'win') w++; else break;
+      }
+      if (w === TRIP.length) win++;
+    });
+    const cost = (used / N) * PAPER;
+    console.log('  一趟 16 場・帶定魄 ' + dp + '＋護身 ' + hs + '：全過 ' + AL.pct(win, N) + '%・平均用 ' + r1(used / N) + ' 張＝' + r1(cost) + ' 兩（中型核心 515 兩的 ' + r1((cost / 515) * 100) + '%、小型一輪 149 兩的 ' + r1((cost / 149) * 100) + '%）');
+  });
+  console.log('  歸途符 60 兩（照 SPEC-DUN）：中型核心 515 兩的 11.7%、小型一輪 149 兩的 40.3%；自己畫材料約 41 兩，收購 30（不會變成刷錢的路）');
+}
 const T0 = Date.now();
 console.log('# sim_atb：回合制＝' + BASE + ' 的 game.js；行動條＝目前的 js/');
-({ enc, line: () => line(), front, hunt, storm, deg, kill, rob, sweep, magic, all: () => { enc(); line(); front(); hunt(); storm(); kill(); rob(); deg(); } })[ITEM]();
+({ enc, line: () => line(), front, hunt, storm, deg, kill, rob, sweep, magic, magicfu: () => magicFu(MTRIP), all: () => { enc(); line(); front(); hunt(); storm(); kill(); rob(); deg(); } })[ITEM]();
 console.log('\n（' + Math.round((Date.now() - T0) / 1000) + ' 秒）');

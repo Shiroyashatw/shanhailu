@@ -981,6 +981,7 @@ window.SHL = (function () {
     }
     if (I.type !== 'use') { if (SICK) { const r = SICK.useOther(i, inCombat); if (r !== undefined) return r; } log(I.name + '：' + I.desc); return false; } // DEV-SICK：生吃、方子抄本
     const U = useOf(it), u = U.use, c = S.combat, nm = itemName(it), A = (id) => U.aff.includes(id);
+    if (u.spell) return MG() ? MG().useFu(i, inCombat) : false; // DEV-MAGIC-c：符紙（戰鬥中瞬發、不耗氣；戰外＝臨摹）
     // DEV-CRAFT 塗刃（3.3 油）：舊淬毒油照舊 c.oil = true；合成的油帶藥效機率、透骨、無味
     if (U.mode === 'coat') {
       if (!inCombat || !c) { log(nm + '要在戰鬥中塗上武器。'); return false; }
@@ -2510,6 +2511,7 @@ window.SHL = (function () {
   function combatUsable(it) {
     if (!it || it.k === 'eq' || D.ITEMS[it.k].type !== 'use') return false;
     const U = useOf(it), u = U.use;
+    if (u.spell) return !!(MG() && MG().fuCombat(u)); // DEV-MAGIC-c：符紙（定魄、護身）
     if (!U.combat || u.sleep || u.hp < 0) return false;
     if (U.mode === 'coat' || U.mode === 'throw') return true;
     return !!(u.hp || u.fat || u.cure || u.unbleed || u.cold || u.ward);

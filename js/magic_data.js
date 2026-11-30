@@ -2,7 +2,8 @@
  * 載入順序：atb.js 之後、game.js 之前（熟練度要在 game.js 建 PROF 表前推進去；每個戰鬥用的術併進 D.ATB.ACT）。
  * 加一個術＝D.SPELLS 填一筆（欄位見 5.2）；能在戰鬥用的（when.combat）自動併進行動條，W、C、耗用只寫在這裡一份。
  * DEV-MAGIC-a 做祝（zhu）；DEV-MAGIC-b 做咒（zhou）：反噬 back、反噬值 CURSE、咒法、裂骨咒、借命咒、老沼民、凝神丸。
- * 符（fu，c）、霧（wu，d）、會唸咒的敵人（e）要填的欄位已留：paper（符紙）、price／perFight／only（禁術）、side.forbidden、req.corruptMin；magic.js 目前不讀它們。
+ * DEV-MAGIC-c 做符（fu）：paper＝符紙物品；符不進 S.spells、不併進行動條（走道具）；製符的技能表在 js/craft_fu.js。
+ * 霧（wu，d）、會唸咒的敵人（e）要填的欄位已留：price／perFight／only（禁術）、side.forbidden、req.corruptMin；magic.js 目前不讀它們。
  * lv＝學習門檻（師承、殘頁都要該派熟練到 lv；師承另寫 req.prof 時以它為準），也是戰外放的經驗難度；施放不看 lv（見 DEV-MAGIC-b 回報）。
  */
 (function () {
@@ -89,8 +90,27 @@
     },
   });
 
-  // 行動條：戰鬥用的術併進 D.ATB.ACT（W＝後搖、use＝耗用、cast＝吟唱）
-  Object.keys(D.SPELLS).forEach((id) => { const s = D.SPELLS[id]; if (s.when.combat) D.ATB.ACT[id] = { w: s.W, use: s.use, cast: s.cast || 0 }; });
+  // ---------- DEV-MAGIC-c 符（8.1、9.1）：一張符紙（paper）用一次；戰鬥中走道具（kind 'item'，W＝行動條的 item 70），不耗氣、不必會術、不給熟練 ----------
+  // 符不進 S.spells、不併進 D.ATB.ACT；用法在 js/magic.js useFu；製符的技能表在 js/craft_fu.js
+  Object.assign(D.SPELLS, {
+    dingpo: { name: '定魄符', g: '定', ic: 'st_stagger', school: 'fu', W: 70, target: 'foe', act: 'fu_dingpo', paper: 'fu_dingpo',
+      fx: [{ k: 'stagger', bossRes: 0.5 }, { k: 'break' }], when: { combat: true }, desc: '敵人失衡（首領五成穩住），打斷蓄力與吟唱。' },
+    hushen: { name: '護身符', g: '護', ic: 'st_guard', school: 'fu', W: 70, target: 'self', act: 'fu_hushen', paper: 'fu_hushen',
+      fx: [{ k: 'shield', beats: 3 }], when: { combat: true }, desc: '擋下 弱 10／中 16／強 24／極 32 點傷害，3 息後散掉。' },
+    // 歸途符＝地城的回程卷軸 scroll_back（不另做物品；讀法在 js/dun.js，2 步）
+    guitu: { name: '歸途符', g: '歸', ic: 'scroll', school: 'fu', target: 'self', act: 'fu_guitu', paper: 'scroll_back',
+      fx: [{ k: 'recall' }], when: { field: { steps: 2, dungeonOnly: true } }, desc: '在地城裡念 2 步，回到地面；被碰上就斷、不消耗。' },
+  });
+  D.MAGIC.PAPER = { 弱: 10, 中: 16, 強: 24, 極: 32 }; // 護身符的擋量（12.2）
+  if (D.ITEMS.scroll_back) Object.assign(D.ITEMS.scroll_back, { name: '歸途符', g: '歸', desc: '在地城裡念完（2 步），立刻回到外頭，這一趟拿到的都留著。念到一半被碰上就斷了，符還在。' }); // 只改顯示的字
+  if (D.DUN_STR) {
+    if (D.DUN_STR.btn) D.DUN_STR.btn.scroll = '讀歸途符（2 步）';
+    if (D.DUN_STR.tip) D.DUN_STR.tip.scroll = '念完就回到外頭，這一趟拿到的都留著。念到一半被碰上就斷，符還在。';
+    if (D.DUN_STR.log) Object.assign(D.DUN_STR.log, { scroll: '符上的字一亮，你回到了{name}外頭。', scrollBreak: '念到一半被打斷了，符還在。' });
+  }
+
+  // 行動條：戰鬥用的術併進 D.ATB.ACT（W＝後搖、use＝耗用、cast＝吟唱）；符走道具，不併
+  Object.keys(D.SPELLS).forEach((id) => { const s = D.SPELLS[id]; if (s.when.combat && !s.paper) D.ATB.ACT[id] = { w: s.W, use: s.use, cast: s.cast || 0 }; });
 
   // 6.1 熟練度：祝法放第五頁「術」（咒法由 b 包照同樣格式推進來）
   if (!D.PROFS.find((p) => p.id === 'zhufa')) D.PROFS.push({ id: 'zhufa', grp: 'shu', attr: 'xin', name: '祝法', how: '放祝', perks: { 15: '被打斷率 −0.1', 25: '祝的氣耗 −20%', 50: '吟唱與戰外步數 ×0.75' } });
@@ -98,6 +118,7 @@
 
   // SPEC-CHILD 3.5：對人的術先過 canTarget；治療類登記 care，其餘照預設 normal（不能對孩童）
   if (D.NPC && D.NPC.ACT) Object.assign(D.NPC.ACT, { spell_heal: 'care', spell_fire: 'normal', spell_light: 'normal', spell_recall: 'normal', spell_curse: 'normal', spell_lend: 'normal' }); // 咒的代價落在施術者身上，借命咒也不對孩童
+  if (D.NPC && D.NPC.ACT) Object.assign(D.NPC.ACT, { fu_dingpo: 'normal', fu_hushen: 'normal', fu_guitu: 'normal' }); // DEV-MAGIC-c：第一批的符都不對人（定魄只對戰鬥中的敵人，護身、歸途對自己）
 
   // 9.4：骨符基底 +4 氣上限（沒有氣條的人沒差）
   if (D.BASES.amulet) D.BASES.amulet.qi = 4;
@@ -132,6 +153,11 @@
     bkTip: '咒的反噬 {v}/{m}：{st}。醒著每小時 −5、睡床一夜另 −30、露宿另 −15、安神的藥 −20', bkNone: '還沒影響', bkLight: '咒噬・輕：命中 −5%、疲累累積 +15%', bkHeavy: '咒噬・重：命中 −5%、疲累累積 +15%、生命上限 −15%、打坐回氣減半',
     bkPeek: '反噬 +{n}（{v}→{to}，{m} 發作）', bkBurstNow: '反噬 +{n}（{v}→{m}：這一下會發作）',
     burst: '反噬發作了！生命 −{n}，反噬值回到 {after}。', medBk: '心神安定下來，反噬值 −{n}。', qiItem: '氣 +{n}。',
+    // DEV-MAGIC-c 符與製符
+    fuStag: '你把{name}拍在{foe}身上，{foe}一個踉蹌。', fuStagNo: '{foe}晃了一下，穩住了（{name}）。', fuShield: '{name}貼上身，一層光罩住了你（擋 {v} 點，{b} 息）。',
+    fuCombat: '{name}要在戰鬥中用。', fuCopy: '你照著{name}臨摹了一張，記下符譜「{rec}」。', fuCopyLv: '{name}要在戰鬥中用；製符 {n} 起才能照著臨摹符譜。',
+    fuOpen: '製符', fuOpenTip: '{st}：{n} 格・照符譜畫符', fuLearn: '學{name}符譜', fuLearnNote: '{cost} 兩・窯邊廬的守墓人教', fuLearned: '學會了符譜「{name}」。',
+    fuDex: '符譜', fuDexSum: '會的符譜 {k}/{all}・認出的符性 {f}/{fa}・製符 {lv}', fuDexMats: '材料：',
     tabBk: '反噬 {v}/{m}', rxBtn: '學凝神丸', rxNote: '{cost} 兩・懸壺社的方子：氣 +15、反噬 −20', rxDone: '學會了良方「凝神丸」。',
   };
 })();
