@@ -78,6 +78,9 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('[4.2 門路] 過岔口路障繳 3 兩、第 3 次之後守路的人認得你（日誌一行）', a1.fees.join() === '3,3,3' && !a1.k2 && a1.k3 && a1.tally === 3 && /多看你一眼/.test(a1.log), a1);
   check('[4.2、ART2] 認得之後斷路幫窩在地圖上出現、門路頁記下「聽說」；入口卡在投名狀', a1.den && a1.heard && !a1.c.ok && /投名狀/.test(a1.c.why), a1);
 
+  const a1b = await ev(page, `reset(); noon(); const o = {}; o.k0 = E.known('qiongqi'); o.reg = !!D.LAW.DEEDS.aid_bandit; L.act('aid_bandit', { seen: false }); K.commit(); o.k1 = E.known('qiongqi'); o.den = G.known('duanluwo'); return o;`);
+  check('[4.2 門路] 資匪（aid_bandit，善惡表有登記、發 law.deed）一次 → 窮奇寨認得你、窩出現', a1b.reg && !a1b.k0 && a1b.k1 && a1b.den, a1b);
+
   // ================= 入夥；買路錢：成員免收、匪勢 ≥50 換旗 5 兩、拆了不收 =================
   const a2 = await ev(page, `reset(); noon(); const o = {}; o.f0 = ST.tollFee('luzhang'); S.world.region.B = 55; o.f50 = ST.tollFee('luzhang'); o.txt = window.SHL_DYN.bldTexts.map((f) => f('luzhang_0')).join('');
     S.world.region.B = 30; join(0); o.rank = R.rankOf('qiongqi'); o.fm = ST.tollFee('luzhang'); o.sect = S.sects.qiqi;
@@ -233,7 +236,12 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     return { err: GD.check(sub), dark: ids.map((id) => !!W[id].dark).join(), go: ids.map((id) => W[id].go.node).join() };`);
   check('[GUIDE 4.6] 兩條門路通過 SHL_GUIDE.check：窮奇寨一條暗的（指向岔口路障，認得之後記成聽說）、護送藥農一條不是暗的', g1.err.length === 0 && g1.dark === 'true,false' && g1.go === 'luzhang,huiyao', g1);
 
-  await shot(page, 'devevilqq-00-start.png');
+  // 截圖：守卡的一個過路人、斷路幫窩的「動靜」
+  await ev(page, `reset(); noon(); join(0); const job = { id: 'jshot', f: 'qiongqi', entry: 'luzhang_0', kind: 'qq_gate', hours: 1, worked: 0, pay: { silver: 20, rep: 0 }, taken: day(), due: day() + 3, title: '守卡' }; S.jobs.push(job); inB('luzhang', 'luzhang_0'); wAs(0.1, /^qq:gate$/); Q.startShift(job); wReset(); K.commit(); return 1;`);
+  await shot(page, 'devevilqq-01-gate.png');
+  await ev(page, `S.event = null; S.qq.shift = null; S.known.duanluwo = true; const p = mk('huiyao', 30); HD.X().carry.push({ pid: p.pid, t0: S.t, wake: S.t, doses: [], knew: false, seat: false, last: S.t }); p.status = 'missing'; K.addItem({ k: 'sack_person', n: 1 }); inB('duanluwo', 'duanluwo_0'); run('duanluwo_0', 'qq_hold:' + p.pid); window.SHL_DYN.openBld(); return 1;`).catch(() => 0);
+  await ev(page, `if (!S.event) { G.setTab('duanluwo_0'); document.querySelector('[data-testid=dyn-bld]') && document.querySelector('[data-testid=dyn-bld]').click(); } K.emit(); return 1;`);
+  await shot(page, 'devevilqq-02-den.png');
   check('沒有頁面錯誤', errs.length === 0, errs.slice(0, 3));
   await browser.close(); srv.close();
   const ok = results.filter((r) => r.ok).length;
