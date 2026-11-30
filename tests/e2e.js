@@ -376,7 +376,7 @@ async function exploreUntil(page, pred, max) {
   check('茶攤：粗茶 2 兩', s2.silver === s.silver - 2);
   await enter(page, 'yz_peddler');
   // DEV-CAMP（SPEC-CAMP 3、4.1）：行商另有柴、火折子兩樣常備貨（不進輪換），輪換貨仍是每天 5 樣
-  check('行商：每天 5 樣輪換貨＋常備的柴、火折子、金創藥水（FIX-SURV）', await page.evaluate(() => { const r = window.SHL.shopRows(); return r.length === 8 && r.slice(-3).map((x) => x.it.k).join() === 'wood,tinder,pot_hp' && r.slice(0, 5).every((x) => !['wood', 'tinder', 'pot_hp'].includes(x.it.k)); }));
+  check('行商：每天 5 樣輪換貨＋常備的麻布袋（DEV-HAND）、柴、火折子、金創藥水（FIX-SURV）', await page.evaluate(() => { const r = window.SHL.shopRows(); return r.length === 9 && r[5].it.k === 'sack' && r.slice(-3).map((x) => x.it.k).join() === 'wood,tinder,pot_hp' && r.slice(0, 5).every((x) => !['wood', 'tinder', 'pot_hp'].includes(x.it.k)); }));
   await audit(page, '驛站・天星行商');
 
   // 野徑岔口：探查出隱藏地點

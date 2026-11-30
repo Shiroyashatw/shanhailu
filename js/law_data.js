@@ -111,6 +111,7 @@
     jailbreak: { wang: 20, jun: 20 },
     desert: { wang: 0, jun: 0 },                                    // 臨陣脫逃（只做旗標：軍規再被捕判斬）
     break_quarantine: { wang: 6, jun: 6 },                          // DEV-EVT-b 偷出疫城（SPEC-EVT 5.1.7；盤查流程照 openCheck）
+    abduct: { wang: 25, jun: 15, felony: true, spread: true },      // DEV-HAND 擄人（SPEC-EVIL 6.4.6、題 4 甲：重罪、不能賄賂）
   };
 
   // ================= 行為表（3.2 事件 ID 對照） =================
@@ -149,6 +150,7 @@
     longquest_expire: { cls: 'none', play: '已接：長期委託逾期（K 0、W 0，只走破曉聲望罰）' },
     break_quarantine: { cls: 'evil', base: 2, play: '已接：時疫設卡時偷出城（js/evt_plague.js；罪名由盤查加）' },
     profiteer: { cls: 'evil', base: 2, play: '已接：疫期把清瘟散賣給黑市（js/evt_plague.js）' },
+    kidnap: { cls: 'evil', base: 15, heavy: true, charge: 'abduct', play: '已接：裝進麻布袋綁走（js/hand.js；有人看見 −15、沒人看見 −7.5，計入重罪債）' }, // DEV-HAND
   };
 
   // 3.1 T 對象係數（取適用者的最大值，上限 2.0）
@@ -259,6 +261,7 @@
     panel: { title: '善惡與通緝', karma: '善惡', wanted: '通緝', bounty: '賞金', none: '清白', log: '最近的事', book: '功過簿（近 30 天善行）', hostility: '黑水', btn: '善惡・通緝', here: '此地可辦', lawBtn: '官府・善惡' },
     strip: { karma: '善惡', wanted: '通緝', up: '升{to}{h}時' },
   };
+  Object.assign(STR.charge, { abduct: '擄人' }); Object.assign(STR.deed, { kidnap: '擄人' }); // DEV-HAND
   D.LAW = LAW;
   D.LAW_STR = STR;
 })();
