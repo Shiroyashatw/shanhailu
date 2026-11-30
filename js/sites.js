@@ -70,7 +70,8 @@ window.SHL_SITES = (function () {
   Object.keys(D.WILDS).forEach((id) => { const W = D.WILDS[id]; if (!W.reg) return; if (Array.isArray(W.points[0])) W.points = ptsOf(W.points); if (!W.fire) W.fire = FIRE; if (W.look) { const b = blockOf(id); SCENE[id] = { look: W.look, base: (RG[W.reg].base || {})[b] || b }; } });
 
   // ================= 產生（3.1） =================
-  const LIST = Object.keys(D.SITES).filter((pt) => PT[pt]).sort();
+  const onSite = (pt) => { const A = D.SITES[pt].attach; return A && A.to && !D.NODES[A.to] ? 1 : 0; }; // DEV-REGION2-B：接在另一個小地點上的排在後面（錨點要先產生）
+  const LIST = Object.keys(D.SITES).filter((pt) => PT[pt]).sort().sort((a, b) => onSite(a) - onSite(b));
   const INFO = {};       // id → { pt, block, type, attach: {to,h} | {edge,t} }
   const inserts = {};    // 原邊 key → [{ id, t }]
   LIST.forEach((pt) => {
@@ -176,11 +177,14 @@ window.SHL_SITES = (function () {
   function wantedWang() { const w = S().wanted && S().wanted.wang; return !!(w && w.tier >= 1); }
   // travel() 出發前呼叫：回傳 { stop: 改走到這個稅卡就停下 } 或 { event: true } 或 { pay: n }
   function beforeTravel(to, p) {
-    let ts = tollsOn(p.edges); if (!ts.length) return null;
-    const chk = ts.find((t) => t.check), stop = chk && wantedWang() && window.SHL_LAW ? chk.id : null; // 被通緝：走到稅卡就停下，照城門的盤查流程
-    if (stop) ts = ts.slice(0, ts.indexOf(chk) + 1);
+    const ng = nightGate(p); // DEV-REGION2-B：夜閉城門
+    if (ng && ng.i === 0) { nightEvent(ng.gate, to); return { event: true }; }
+    let ts = tollsOn(p.edges); if (!ts.length && !ng) return null;
+    const st = p.edges.stops, chk = ts.find((t) => t.check), w = chk && wantedWang() && window.SHL_LAW ? chk.id : null; // 被通緝：走到稅卡就停下，照城門的盤查流程
+    const stop = ng && (!w || st.indexOf(ng.gate) < st.indexOf(w)) ? ng.gate : w; // 夜裡城門關著：走到關口就停下
+    if (stop) ts = ts.filter((t) => st.indexOf(t.id) <= st.indexOf(stop));
     const fee = ts.reduce((a, t) => a + t.fee, 0);
-    if (S().silver >= fee) return fee || stop ? { pay: fee, ts, stop } : null;
+    if (S().silver >= fee) { if (ng && stop === ng.gate) X().night = { gate: ng.gate, to }; return fee || stop ? { pay: fee, ts, stop } : null; }
     const first = ts.find((t) => t.fee);
     const nm = D.NODES[first.id].name;
     const T0 = D.SITES[D.NODES[first.id].site].toll, BS = D.BLACK_STR; // DEV-BLACK：斷路幫的路障，硬闖＝打一場
@@ -192,8 +196,52 @@ window.SHL_SITES = (function () {
   function paid(r) {
     if (r) r.ts.forEach((t) => { const T = D.SITES[D.NODES[t.id].site].toll; if (T.say && !X().seen[t.id]) { X().seen[t.id] = 1; K().log(T.say); } }); // DEV-REGION2：第一次過這道關，守兵提醒一句
     if (!r || !r.pay) return; S().silver -= r.pay; K().log(tx('過卡繳了過路費 {n} 兩（{at}）。', { n: r.pay, at: r.ts.filter((t) => t.fee).map((t) => D.NODES[t.id].name).join('、') })); }
+  // ---------- 夜閉城門（SPEC-REGION2 5.4；DEV-REGION2-B） ----------
+  // D.SITES 的 night: { into: 城, from, to: 時（閉門時段）, bribe, lodge: 借宿的地點 }：夜裡從這道關往城裡走，到關口就停下
+  function nightShut(Nt, t) { const h = G().minOfDay(t) / 60; return h >= Nt.from || h < Nt.to; }
+  function nightGate(p) {
+    const s = S(), nodes = [s.loc].concat(p.edges.stops || []);
+    for (let i = 0; i < nodes.length - 1; i++) {
+      const N = D.NODES[nodes[i]], Nt = N && N.site && D.SITES[N.site] && D.SITES[N.site].night;
+      if (!Nt || nodes[i + 1] !== Nt.into || (i === 0 && X().nightOk === s.t)) continue; // nightOk：剛塞過錢
+      if (nightShut(Nt, s.t + (i ? G().walkHours(p.edges.slice(0, i)) * 60 : 0))) return { gate: nodes[i], i };
+    }
+    return null;
+  }
+  function nightEvent(gate, to) {
+    const s = S(), Nt = D.SITES[D.NODES[gate].site].night, L = D.NODES[Nt.lodge];
+    s.event = { id: 'site', night: true, dest: gate, to, result: null, dyn: { title: D.NODES[gate].name + '・城門夜閉', text: Nt.text,
+      opts: [{ k: 'wait', label: '等到天亮', note: '在關外露宿，' + Nt.to + ' 點開門' },
+        { k: 'lodge', label: '去' + L.name + '借宿', note: '走 ' + G().walkHours(G().route(gate, Nt.lodge)) + ' 小時' },
+        { k: 'bribe', label: '塞錢給守門', note: Nt.bribe + ' 兩・開側門放你進去', off: s.silver < Nt.bribe }] } };
+    s.scene = 'event';
+  }
+  // game.js arrive()：走到關口時正在閉門，停下來選
+  function arrived(id) {
+    const n = X().night; if (!n || n.gate !== id) return false;
+    X().night = null;
+    if (!nightShut(D.SITES[D.NODES[id].site].night, S().t)) return false;
+    nightEvent(id, n.to); return true;
+  }
+  function nightChoose(k, ev) {
+    const s = S(), Nt = D.SITES[D.NODES[ev.dest].site].night;
+    if (k === 'bribe') { if (s.silver < Nt.bribe) return; s.silver -= Nt.bribe; X().nightOk = s.t; K().log('塞了 ' + Nt.bribe + ' 兩給守門的，側門開了一條縫。'); }
+    s.event = null;
+    if (k === 'wait') { s.scene = 'wild'; s.dest = ev.to; K().log('城門閉了，你在關外找個牆角等天亮。'); G().campSleep(); return; }
+    s.scene = 'map'; s.dest = k === 'lodge' ? Nt.lodge : ev.to; G().travel();
+  }
+
+  // ---------- 任何動作都可能遇伏（北坡劫道口；DEV-REGION2-B）：D.SITES 的 raid: { enemy, p }，世界擲骰 ----------
+  function raid(id) {
+    const s = S(), N = D.NODES[id], R = N && N.site && D.SITES[N.site].raid; if (!R || s.combat || s.dead) return false;
+    if (K().wrnd('site-raid:' + id, K().dayOf(s.t), s.t) >= R.p) return false;
+    K().log(R.text || '亂石後面撲出人來！', 'bad'); K().startCombat([R.enemy], { type: 'wild', node: id }); return true;
+  }
+  if (TM) TM.on('gather.done', (e) => raid(e.loc));
+
   function choose(k) {
     const s = S(), ev = s.event; if (!ev || ev.result) return;
+    if (ev.night) return nightChoose(k, ev);
     if (k === 'back') { ev.result = '你轉身回頭。'; ev.after = 'stay'; K().log(ev.result); return; }
     if (k === 'force') {
       // 照逃稅處理：善惡記一筆，再走法紀的盤查（逃稅的罪在盤查裡認了才加通緝）
@@ -227,6 +275,7 @@ window.SHL_SITES = (function () {
       k0.log(town ? '蹄痕新鮮，全朝著' + D.NODES[town].name + '去。獸潮已經到了。' : '蹄痕一層疊一層，都往東。照痕跡的新舊看，下一波大概 ' + Math.max(1, W.next - d) + ' 天後。', town || W.next - d <= 1 ? 'bad' : '');
     } else if (k === 'mist') { k0.log('侵蝕 +' + A.corrupt + '。', 'bad'); window.SHL._debug.addCorrupt(A.corrupt); }
     if (A.codex) window.SHL._debug.addCodex(A.codex, A.label);
+    raid(s.loc); // DEV-REGION2-B
     k0.commit();
   }
   function dirName(a, b) { const ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI; return ['東', '東南', '南', '西南', '西', '西北', '北', '東北'][((Math.round(ang / 45) % 8) + 8) % 8]; }
@@ -255,5 +304,5 @@ window.SHL_SITES = (function () {
     return h;
   }
 
-  return { LIST, INFO, PT, SCENE, zhangLv, siteId, blockOf, isSite, wildW, origCount, ptMax, tollFee, tollsOn, tollTotal, beforeTravel, paid, choose, eventDone, acts, act, wildHtml, splitHours, stubHours, BSLOT, GSLOT };
+  return { LIST, INFO, PT, SCENE, zhangLv, siteId, blockOf, isSite, wildW, origCount, ptMax, tollFee, tollsOn, tollTotal, beforeTravel, paid, choose, arrived, eventDone, acts, act, wildHtml, splitHours, stubHours, BSLOT, GSLOT };
 })();

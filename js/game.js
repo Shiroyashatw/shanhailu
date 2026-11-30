@@ -1374,7 +1374,7 @@ window.SHL = (function () {
     commit();
   }
   // 抵達一個地點：城鎮先過城門（SPEC-02 第 7 節）；城門接手時回 true
-  function arrive(id) { if (BLACK && BLACK.arrive(id)) return; if (LAW && LAW.gate(id)) return; enterNode(id); if (DYN) DYN.arrived(id); }
+  function arrive(id) { if (BLACK && BLACK.arrive(id)) return; if (LAW && LAW.gate(id)) return; enterNode(id); if (SITES && SITES.arrived(id)) return; if (DYN) DYN.arrived(id); } // DEV-REGION2-B：夜閉城門
   function enterNode(id) {
     S.loc = id;
     const N = D.NODES[id];
