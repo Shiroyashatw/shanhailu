@@ -71,30 +71,49 @@
 
 | 序 | 包 | 內容 | 規格 | 要先有 |
 | --- | --- | --- | --- | --- |
-| 1 | DEV-MAGIC-d | 禁術（霧）：霧焚、斷霧掌、還魂霧；年齡門檻與老死、廢手、失味；「妖術」罪 | `SPEC-MAGIC` v0.2 | MAGIC-c 已合 |
+| 1 | DEV-MAGIC-d | 禁術（霧）：霧焚、斷霧掌、還魂霧；年齡門檻與老死、廢手、失味；「妖術」罪 | `SPEC-MAGIC` v0.2 | **已合（第九波）** |
 | 2 | DEV-MAGIC-e | 地城接口（回程術、照明術）、會唸咒的敵人與 NPC | `SPEC-MAGIC` v0.2 | MAGIC-d、DUN-d |
-| 3 | DEV-ARENA-b | 鬥坑（死鬥） | `SPEC-ARENA` | 可以派 |
-| 4 | DEV-FEST | 鍛劍與比武大會（分級、資格） | `SPEC-ARENA`、`SPEC-EVT` 5–6 節 | 可以派 |
+| 3 | DEV-ARENA-b | 鬥坑（死鬥） | `SPEC-ARENA` | **已合（第九波）** |
+| 4 | DEV-FEST | 鍛劍與比武大會（分級、資格） | `SPEC-ARENA`、`SPEC-EVT` 5–6 節 | **已合（第九波）** |
 | 5 | DEV-ARENA-c | 押注 | `SPEC-ARENA` | ARENA-b |
-| 6 | DEV-CASINO-a | 鬼市骰坊與湊廿一 | `SPEC-CASINO` | 可以派（跟 ARENA-b 都改後巷與 GD-39 別名，後合的對齊） |
+| 6 | DEV-CASINO-a | 鬼市骰坊與湊廿一 | `SPEC-CASINO` | **已合（第九波）** |
 | 7 | DEV-CASINO-b | 搖錢匣 | `SPEC-CASINO` | CASINO-a |
-| 8 | DEV-DARK-b | 懸壺社的暗路、偷劫收入重排、摻水假藥 | `SPEC-DARK` | 可以派 |
+| 8 | DEV-DARK-b | 懸壺社的暗路、偷劫收入重排、摻水假藥 | `SPEC-DARK` | **已合（第九波）** |
 | 9 | DEV-DARK-c | 洪爐會與窯幫的暗路 | `SPEC-DARK` | 建議 DARK-b 先合 |
 | 10 | DEV-DARK-d | 山獵盟的暗路（活獸、內丹） | `SPEC-DARK` | 同上 |
 | 11 | DEV-DARK-e | 從軍的暗路（倒賣軍需、官單） | `SPEC-DARK` | 同上 |
-| 12 | DEV-NPC-B2 | 殺、揭發、賄賂、舉薦的入口；考績與推舉；首領性情；窯首職位 | `SPEC-NPC-B` | 可以派 |
+| 12 | DEV-NPC-B2 | 殺、揭發、賄賂、舉薦的入口；考績與推舉；首領性情；窯首職位 | `SPEC-NPC-B` | **已合（第九波）** |
 | 13 | DEV-NPC-B3 | 玩家當首領（百夫長、窯首） | `SPEC-NPC-B` | NPC-B2 |
-| 14 | DEV-EVIL-a | 邪派共用框架 | `SPEC-EVIL` v0.2 | 可以派 |
-| 15 | DEV-HAND | 對人下手：襲擊、搶、迷昏、麻布袋、勒贖 | `SPEC-EVIL` v0.2 第 6 節 | 可以派 |
+| 14 | DEV-EVIL-a | 邪派共用框架 | `SPEC-EVIL` v0.2 | **已合（第九波）** |
+| 15 | DEV-HAND | 對人下手：襲擊、搶、迷昏、麻布袋、勒贖 | `SPEC-EVIL` v0.2 第 6 節 | **已合（第九波）** |
 | 16 | DEV-RENLU-W | 世界人路與攔阻線 | `SPEC-EVIL` v0.2 | EVIL-a、HAND |
 | 17 | DEV-EVIL-QQ | 窮奇寨 | `SPEC-EVIL` v0.2 | EVIL-a |
 | 18 | DEV-EVIL-HS | 黑水盟 | `SPEC-EVIL` v0.2 | EVIL-a |
 | 19 | DEV-14 | 販人四階、九幽殿、九尾樓 | `SPEC-EVIL` v0.2 | RENLU-W |
-| 20 | DEV-REGION2-B | 第二區其餘 10 個點、夜閉城門 | `SPEC-REGION2` | 可以派 |
-| 21 | DEV-EVT-d | 第一批中小事件八件（糧荒、鬧屍、走水等） | `SPEC-EVT` 第 6 節 | 可以派 |
-| 22 | DEV-FAVOR-b | 地方好感第二段（賒帳、捐輸、通風報信、聚落收留） | `SPEC-FAVOR` | 可以派 |
+| 20 | DEV-REGION2-B | 第二區其餘 10 個點、夜閉城門 | `SPEC-REGION2` | **已合（第九波）** |
+| 21 | DEV-EVT-d | 第一批中小事件八件（糧荒、鬧屍、走水等） | `SPEC-EVT` 第 6 節 | **已合（第九波）** |
+| 22 | DEV-FAVOR-b | 地方好感第二段（賒帳、捐輸、通風報信、聚落收留） | `SPEC-FAVOR` | **已合（第九波）** |
 
 各包的細分以規格裡的「開發分包」表為準。
+
+### 3.1 第九波（2026-11-30）：上表標「已合」的 11 包
+
+製作人這一輪放寬成 11 包同時派；**之後回到同時最多 3 包**。11 包都已合進開發分支 `claude/adoring-babbage-og05l9`，還沒進 `main`。
+
+- 下一輪照順序是 DEV-MAGIC-e、DEV-ARENA-c、DEV-CASINO-b（前置都已合）。再來：DARK-c／d／e、NPC-B3、RENLU-W、EVIL-QQ、EVIL-HS，最後 DEV-14。
+- 合併時接上的交界：
+  - 骰坊與鬥坑是同一棟。GD-39 別名歸骰坊（先到渡陰關、再進後巷），鬥坑從骰坊面板「下樓・鬥坑」進去（`SHL_PIT.open()`）。
+  - 「夜裡上門」的入口是 `D.NIGHT_OPTS`（`js/npcb_data.js`）。對人下手的「搶櫃」「迷昏帶走」在 `js/hand.js` 末段加進去；搶櫃一棟一晚一次。
+  - 被搶、被綁而認得你的人，在你身在邪派時記成目擊者（`js/evil.js` 聽 `npc.rob`、`npc.kidnap`）。
+  - 牙行「收散人」由 `js/hand_data.js` 用建築名找到牙行後掛上；牙行改名要一起改。
+  - `tests/e2e-devevt.js` 的「每日新事」上限從 0.85 改成 0.9（規格待驗算第 1 項）；加了七件中小事件與大會後實測 0.861。
+- 給後續包的接口：
+  - 邪派內容包要填的欄寫在 `js/evil_data.js` 檔頭；功績計數的 key 已定（`qq:top`、`qq:guard`、`hs:run`、`hs:bond`、`jy:hit`）。
+  - 押注（ARENA-c）：大會一屆的資料在 `SHL_FEST.lives()[i].d.br`；骰坊公開 `SHL_CASINO.deckSeed`、`why`、`open` 可沿用。
+  - 魔法第五包（MAGIC-e）：比武開關可讀 `c.forbidUsed` 或在 `SHL_MAGIC.ask` 前攔下。
+  - 首領第三包（NPC-B3）：窯首礦價的數字在 `D.LEAD.FX.seat_yb_head`，用 `leadOf('seat_yb_head')` 讀性情。
+- 各包留下、要製作人決定的 28 題在 `docs/plan/decisions-pending-1129.md` 第 22 節。
+- 還沒接的小交界：骰坊的同桌人選沒有排除「今晚下坑的鬥士」。
 
 ---
 
@@ -161,7 +180,7 @@
 - 食單有一條「來源：jiusi」露出內部編號。
 - 標題頁時左右兩欄的空數值全亮著。
 - 墳場的按鈕直接顯示「碑 01」「名 ng1」這種編號。
-- 賒帳在付款前就先給錢，買不成帳仍記著。
+- ~~賒帳在付款前就先給錢，買不成帳仍記著。~~（DEV-FAVOR-b 已在共用的付款路徑修掉）
 - 設陷之後身上還有捕獸夾，追蹤時會再自動用掉一個。
 - 速效藥的預演照一般道具算，實際上不耗這一手。
 - 中事件給的地方好感跟小事件一樣是 +1（規格是 +2）。
@@ -172,6 +191,13 @@
 - `tools/sim_grave.js` 的古塚段還是舊制的算法，要重寫後重跑。
 - 黃紙、朱砂在投料格裡只有字，沒有圖示。
 - 自己畫的符，作者名沒有算進匠名。
+- 第九波新增：
+  - 聚落借宿不論在哪，睡醒那一句都是撿骨師的台詞。
+  - 假藥賣出時日誌寫「賣出湯」；同一筆賣好幾份時，第二份起才擲當場看穿，而且錢已經收了。
+  - 死鬥畫面的標頭寫「旅途遇襲」、背景是荒野；鬥士的頭像是借來的敵人圖。
+  - 骰爺、坑主沒有專屬頭像；禁術的兩張徵兆牌（廢手、失味）縮小後不好認。
+  - 路倒的人不管時「那鎮多一座墳」沒做；換人事件的「該鎮傳聞」沒做。
+  - 被打傷的有職位者「三日由副手代理」沒做，只是不出現在下手名單。
 
 ---
 
