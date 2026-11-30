@@ -1055,7 +1055,7 @@
   function intentHtml(e, stun) {
     const it = e.intent; if (!it) return '';
     if (stun) return '<div class="intent guard">措手不及</div>';
-    if (e.stag > 0) return '<div class="intent guard">失衡：無法行動</div>';
+    if (e.sb || e.stag > 0) return '<div class="intent guard">失衡：還沒站穩</div>';
     if (it.k === 'charge') return '<div class="intent charge">蓄力：將重擊</div>';
     if (it.k === 'guard') return '<div class="intent guard">◆ 防禦 +6</div>';
     const I = INTENT[it.k] || INTENT.atk;
@@ -1064,7 +1064,7 @@
   function estat(e) {
     const a = [];
     if (e.bleed > 0) a.push(['st_bleed', '血', '流血 ' + e.bleed]); if (e.poison > 0) a.push(['st_poison', '毒', '中毒 ' + e.poison]);
-    if (e.brk > 0) a.push(['st_break', '破', '破甲 ' + e.brk]); if (e.stag > 0) a.push(['st_stagger', '衡', '失衡']);
+    if (e.brk > 0) a.push(['st_break', '破', '破甲 ' + e.brk]); if (e.sb || e.stag > 0) a.push(['st_stagger', '衡', '失衡']);
     if (e.guard > 0) a.push(['st_guard', '防', '防禦中']); if (e.charged) a.push(['st_charge', '蓄', '蓄力']);
     if (e.raged) a.push(['', '怒', '狂怒：傷害提高']);
     return a.map((x) => '<span class="stc" title="' + x[2] + '">' + ico(x[0], x[1], 16) + '</span>').join('');
@@ -1080,15 +1080,18 @@
     const where = ctx.label ? N.name + '・' + ctx.label : ctx.type === 'dungeon' ? N.name + '・' + D.DUNGEONS[ctx.node].floorNames[ctx.floor] : ctx.type === 'hunt' ? N.name + '・狩獵' : ctx.type === 'event' ? '旅途遇襲' : ctx.type === 'rumor' ? N.name + '・傳聞現場' : N.name + '・遇襲';
     let h = '<div class="cstage' + combatBg(ctx) + '" data-testid="combat"><div class="cshade"></div><div class="cflash"></div>';
     h += '<div class="chead"><span class="pill" style="left:0;top:0">' + where + '</span>';
-    h += '<div class="order" data-testid="order"><span class="sub">順序</span>' + G.combatOrder().map((o) => o.who === 'you' ? '<span class="o you">你</span>' : '<span class="o">' + c.enemies[o.who].g + '</span>').join('') + '</div>';
-    h += '<span class="pill" style="right:0;top:0;left:auto" data-testid="round">第 ' + c.round + ' 回合</span></div>';
+    // DEV-ATB-1：接下來 8 次出手（最左＝現在輪到的你）；順序列的正式畫面是 DEV-ATB-2
+    const ord = G.combatOrder(), nx = ord.slice(1).find((o) => o.who !== 'you');
+    h += '<div class="order" data-testid="order"><span class="sub">順序</span>' + ord.slice(0, 8).map((o) => o.who === 'you' ? '<span class="o you">你</span>' : '<span class="o" title="' + c.enemies[o.who].name + '">' + c.enemies[o.who].g + '</span>').join('') + '</div>';
+    h += '<span class="nextup" data-testid="next-actor" title="' + (nx ? '下一個出手的敵人：' + c.enemies[nx.who].name : '') + '">你出手後：' + (!ord[1] ? '—' : ord[1].who === 'you' ? '還是你' : c.enemies[ord[1].who].name) + '</span>';
+    h += '<span class="pill" style="right:0;top:0;left:auto" data-testid="round">第 ' + c.round + ' 手</span></div>';
     const n = c.enemies.length;
     c.enemies.forEach((e, i) => {
       const x = n === 1 ? 298 : n === 2 ? (i === 0 ? 150 : 446) : n === 3 ? 50 + i * 248 : i * 199; // DEV-DYN：強攻匪窩最多 4 名，三四名時並排不重疊
       const dead = e.hp <= 0; const E = D.ENEMIES[e.id];
       h += '<div class="enemy' + (dead ? ' dead' : '') + (i === c.target && !dead ? ' tgt' : '') + (E.boss ? ' boss' : '') + '" data-a="target" data-v="' + i + '" data-max="' + e.max + '" data-testid="enemy-' + i + '" style="left:' + x + 'px">';
       h += '<div class="ename">' + e.name + '</div><div class="ehp"><i style="width:' + (Math.max(0, e.hp / e.max) * 100).toFixed(1) + '%"></i></div><div class="ehpn">' + Math.max(0, e.hp) + '/' + e.max + '</div><div class="est">' + (dead ? '' : estat(e)) + '</div>';
-      if (!dead) h += '<div data-testid="intent-' + i + '">' + intentHtml(e, c.stun > 0) + '</div>';
+      if (!dead) h += '<div data-testid="intent-' + i + '">' + intentHtml(e, !e.sb && e.b < 0) + '</div>';
       h += '<div class="body">' + ico(E.ic || e.id, e.g, 192) + '</div>';
       h += '</div>';
     });

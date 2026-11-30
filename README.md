@@ -42,6 +42,7 @@
 - `js/craft_data.js`：生活系統資料表（DEV-CRAFT；煉藥是第一份技能表：藥性、相剋、材料、藥引與形態、火候、藥爐品級、圖譜、詞綴）；載入時把新物品併進 SHL_DATA
 - `js/craft.js`：生活系統合成引擎（不認得「藥」，只吃技能表；加總相剋、主性副性、稀有度、詞綴、圖譜比對與悟出、方向提示、隱藏性、炸爐、圖鑑、合成面板）
 - `js/time.js`：時間骨幹的純函式（時段、曆法、天候 `weatherAt`、營業時段）與事件 `Time.on`／修正器 `Time.mod`（SPEC-TIME；切片結算 `passTime` 在 game.js）
+- `js/atb.js`：戰鬥行動條的規則層（SPEC-ATB；DEV-ATB-1）：`D.ATB` 參數與行動表（後搖 `w`，另留魔法用的耗用 `use`、吟唱 `cast` 欄位）、速度壓縮、平手、推演出手順序、等待式推進、失衡換成條；出手效果仍在 game.js
 - `js/game.js`：規則（狀態、存檔、時間、成長、城鎮服務、探查、委託、傳聞、世界事件、戰鬥）
 - `js/law_data.js`、`js/law.js`、`css/law.css`：善惡、通緝、盤查與城門、逮捕判決、待決與前線（SPEC-02；統一入口 `SHL_LAW.act(行為id, ctx)`）
 - `js/route_data.js`、`js/route.js`、`css/route.css`：身分與階級框架（SPEC-ROUTE；三階、正式身分槽與行會槽、入會、差事、升階、退會、好處、延伸接口）；資料 `D.ROUTES`（窯幫、懸壺社第一層）
@@ -115,6 +116,8 @@ node tests/e2e-devfavor.js --shots  # DEV-FAVOR-a 地方好感核心（SPEC-FAVO
 node tests/e2e-devnpcb.js --shots  # DEV-NPC-B1 個人關係核心（SPEC-NPC-B 第 12 節 1–10、21、22＋3.2–3.5 抽查；截圖到 docs/evidence/shots-devnpcb-1130/）
 node tools/sim_favor.js 200 120     # SPEC-FAVOR 待驗算 1、2：到熟面／自己人的天數、恩人時每日委託收入相對生面（張數＋賞金倍率）
 node tests/e2e-devseason.js --shots # DEV-SEASON-1 季節表、產出、市價、獸潮（SPEC-SEASON 第 10 節第 1–5、8 條；截圖到 docs/evidence/shots-devseason-1129/）
+node tests/e2e-devatb.js --shots    # DEV-ATB-1 戰鬥行動條規則層（SPEC-ATB 第 14 節規則層各條＋重啟對照 R.2；截圖到 docs/evidence/shots-devatb-1130/）
+node tools/sim_atb.js all 400       # SPEC-ATB R.4：同一批種子跑回合制（4adea0a 的 game.js）與行動條（enc／line／front／hunt／storm／deg 子項；ATB=0／1 只跑一邊）
 node tools/audit_season.js          # SPEC-SEASON 第 12 節第 2 項：囤貨與套利（四季 × 過渡日、議價與行會核心；audit_resale.js 加「第幾日」參數四季各跑一次）
                                     # 存活率對照：AUDIT_SEASON=0 node tools/audit_surv.js（季節表關掉）；四季採集收入在 audit_node.js 的 2b；獸潮各季次數在 sim_dyn.js 的 tidesPerSeason
 node tests/e2e-devdark.js --shots  # DEV-DARK-a 暗路的共用引擎（SPEC-DARK 第 13 節 a 1–6＋B-1、B-2；截圖到 docs/evidence/shots-devdark-1130/）

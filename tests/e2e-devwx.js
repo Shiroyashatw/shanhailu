@@ -524,7 +524,7 @@ const at = (d, hh, mm) => (d - 1) * 1440 + hh * 60 + (mm || 0);
     G._debug.forceWeather('clear'); const h0 = G.hitChance(); G._debug.forceWeather('heavyfog'); const h1 = G.hitChance(); out.fogBow = Math.round((h1 - h0) * 100);
     G._debug.forceWeather('rain'); out.oil = [G.wxFxMult('oil'), G.wxFxMult('fire')]; G._debug.forceWeather('downpour'); out.oil.push(G.wxFxMult('oil')); G._debug.forceWeather('clear'); out.oil.push(G.wxFxMult('oil'));
     S.loc = 'guyao'; G._debug.forceWeather('rain'); out.oilDungeon = G.wxFxMult('oil'); out.bowDungeon = Math.round((G.hitChance() - h0) * 100);
-    S.loc = 'qingwu'; G.enterHere(); G._debug.forceWeather('heavyfog'); G._debug.startCombat(['wolf'], { type: 'wild', node: 'qingwu' }); out.fogFirst = S.combat.fogFirst; out.order = G.combatOrder()[0].who === (S.combat.fogFirst === 'you' ? 'you' : 0);
+    S.loc = 'qingwu'; G.enterHere(); G._debug.forceWeather('heavyfog'); G._debug.startCombat(['wolf'], { type: 'wild', node: 'qingwu' }); out.fogFirst = S.combat.fogFirst; out.order = G.combatOrder()[0].who === 'you' && (S.combat.fogFirst === 'you' || S.log.slice(-4).some((l) => /灰髯狼/.test(l.text))); // DEV-ATB Q-R4 甲：對方先＝狼開場先出手一次，之後輪到你
     S.combat = null; G._debug.forceWeather('clear'); G._debug.startCombat(['wolf'], { type: 'wild', node: 'qingwu' }); out.clearFirst = S.combat.fogFirst === undefined; S.combat = null; S.scene = 'wild';
     // 大霧野徑可能迷路
     S.loc = 'huiyao'; S.scene = 'map'; G._debug.forceWeather('heavyfog'); out.lost = [G.travelPreview('qingwu').lostP, G.travelPreview('duyin').lostP];
