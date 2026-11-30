@@ -202,12 +202,12 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     inB('luzhang', 'luzhang_0'); o.again = acts('luzhang_0').find((a) => a.k === 'qq_raze').off; for (let i = 0; i < 5; i++) newDay(); o.fee5 = ST.tollFee('luzhang');
     join(0); inB('luzhang', 'luzhang_0'); o.member = acts('luzhang_0').map((a) => a.k).join(); return o;`);
   check('[9.7 拆路障] 不是寨裡的人在路障「拆路障」：打兩個守路的；打贏後 5 日不收買路錢、匪勢下降（−3 再加殺劫匪）、灰窯好感 +2；成員沒有這個鈕', /qq_raze/.test(d1.keys) && d1.foes === 'bandit,bandit' && d1.fee === 0 && d1.dB <= -3 && d1.fv === 2 && d1.again && d1.fee5 === 3 && !/qq_raze/.test(d1.member), d1);
-  const d2 = await ev(page, `reset(); noon(); const o = {}; S.qq = undefined; wAs(0.1, /^qq:herb$/); newDay(); wReset(); const q = S.quests.find((x) => x.kind === 'qq_herb'); o.q = q && [q.town, q.reward, q.node, q.status].join();
+  const d2 = await ev(page, `reset(); noon(); const o = {}; S.qq = undefined; const full = S.quests.filter((q) => q.town === 'huiyao' && !q.giver && q.status !== 'claimed').length; S.quests = S.quests.filter((q) => q.town !== 'huiyao' || q.giver); wAs(0.1, /^qq:herb$/); newDay(); wReset(); const q = S.quests.find((x) => x.kind === 'qq_herb'); o.q = q && [q.town, q.reward, q.node, q.status].join();
     inB('huiyao', 'hy_board'); G.questAct(q.id); o.st = q.status; inB('luzhang', 'luzhang_0'); o.keys = acts('luzhang_0').map((a) => a.k).filter((k) => /herb/.test(k)).join();
     const s0 = S.silver, k0 = S.karma.k; o.pay = run('luzhang_0', 'qq_herbpay'); o.paid = s0 - S.silver; o.done = q.status; o.dk = S.karma.k - k0;
     inB('huiyao', 'hy_board'); const s1 = S.silver; G.questAct(q.id); o.reward = S.silver - s1;
     // 打過去的那一種
-    S.qq.herbDay = -99; wAs(0.1, /^qq:herb$/); newDay(); wReset(); const q2 = S.quests.find((x) => x.kind === 'qq_herb' && x.status === 'open'); inB('huiyao', 'hy_board'); G.questAct(q2.id); inB('luzhang', 'luzhang_0');
+    S.qq.herbDay = -99; S.quests = S.quests.filter((q) => q.town !== 'huiyao' || q.giver || q.kind === 'qq_herb'); wAs(0.1, /^qq:herb$/); newDay(); wReset(); const q2 = S.quests.find((x) => x.kind === 'qq_herb' && x.status === 'open'); inB('huiyao', 'hy_board'); G.questAct(q2.id); inB('luzhang', 'luzhang_0');
     run('luzhang_0', 'qq_herbfight'); o.foes = S.combat && S.combat.enemies.map((e) => e.id).join(); win(); o.done2 = q2.status; return o;`);
   check('[9.7 護送藥農] 灰窯委託板貼出「護送藥農過岔口路障」（20 兩）；接了以後在路障替藥農繳兩份買路錢＝完成（中善）、回灰窯交 20 兩', d2.q === 'huiyao,20,luzhang,open' && d2.st === 'active' && d2.keys === 'qq_herbpay,qq_herbfight' && d2.paid === 6 && d2.done === 'done' && d2.dk > 0 && d2.reward >= 20, d2);
   check('[9.7 護送藥農] 或護著藥農闖過去：打兩個劫匪，打贏就完成', d2.foes === 'bandit,bandit' && d2.done2 === 'done', d2);

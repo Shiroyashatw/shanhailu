@@ -312,6 +312,7 @@ window.SHL_QQ = (function () {
   function herbDone() { const q = herbQ(); if (!q) return ''; q.status = 'done'; q.prog = q.need; L0('escort_done', { seen: true }); K.log(STR.herbDone, 'good'); return STR.herbDone; }
   function herbPost(d) {
     const s = S(), H = C.HERB; if (crew() < 1 || d - XR().herbDay < H.every || s.quests.some((q) => q.kind === 'qq_herb' && q.status !== 'claimed')) return;
+    if (s.quests.filter((q) => q.town === 'huiyao' && !q.giver && q.status !== 'claimed').length >= 5) return; // 委託板放到第 6 張起版面會蓋到右邊的說明（tests/e2e-devfavor.js 的版面檢查）
     if (K.wrnd('qq:herb', d, 0) >= 0.5) return;
     X().herbDay = d;
     s.quests.push({ id: 'qqh' + d, town: 'huiyao', kind: 'qq_herb', extra: true, fixed: false, prog: 0, need: 1, status: 'open', g: '護', ic: 'parcel', title: STR.herbQ, where: STR.herbWhere, reward: H.reward, due: d + H.days, node: C.GATE_AT, near: C.GATE_AT });
