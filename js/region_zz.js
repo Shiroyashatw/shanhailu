@@ -22,7 +22,7 @@
   Object.assign(D.ENEMIES, {
     zz_toad: { name: '瘴蟾', g: '蟾', ic: 'leech', lv: 25, hp: 36, dmg: [4, 8], spd: 8, armor: 1, beast: true, pat: ['poison', 'atk', 'guard'], skin: [0, 0], meat: [0, 0], extra: 'chan_su' },
     zz_gu: { name: '蠱蟲群', g: '蠱', ic: 'bug', tl: '蠱跡', lv: 30, hp: 26, dmg: [4, 7], spd: 14, armor: 0, beast: true, pat: ['poison', 'bleed', 'atk'], skin: [0, 0], meat: [0, 0], extra: 'vine_du' },
-    zz_bandit: { name: '窮奇嘍囉', g: '囉', ic: 'bandit', lv: 30, hp: 44, dmg: [8, 12], heavy: [18, 23], spd: 10, armor: 4, pat: ['atk', 'charge', 'guard', 'atk'], silver: [5, 10] },
+    zz_bandit: { name: '窮奇嘍囉', g: '囉', ic: 'bandit', lv: 30, hp: 39, dmg: [7, 10], heavy: [16, 21], spd: 10, armor: 4, pat: ['atk', 'charge', 'guard', 'atk'], silver: [5, 10] },
   });
 
   // ================= 城內 10 棟建築（5.2） =================

@@ -284,7 +284,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
 
   // ================= 存檔大小（待驗算 6）：一年每晚都來 =================
   const a12 = await ev(page, `fresh(); for (let d = 600; d < 720; d++) { night(d); inDice(); for (let i = 0; i < 3; i++) { const c = CS.X(); if (c.bj.hand && !c.bj.hand.done) CS.stand(); CS.deal(2); } CS.pull(10); S.silver = 500; S.food = 80; S.fat = 0; } return { len: JSON.stringify(S.casino).length, seen: Object.keys(S.casino.dy.seen).length };`);
-  check('[待驗算 6] 一年每晚都來（湊廿一 3 把＋連拉十次）：S.casino ≤ 400 字元、同桌紀錄 ≤ 20 筆', a12.len <= 400 && a12.seen <= 20, a12);
+  check('[待驗算 6] 一年每晚都來（湊廿一 3 把＋連拉十次）：S.casino ≤ 450 字元（十 12 定案：上限從 400 放寬）、同桌紀錄 ≤ 20 筆', a12.len <= 450 && a12.seen <= 20, a12);
   const a13 = await ev(page, `const s0 = S.casino; S.casino = undefined; const c = CS.X(); const ok = c.bj.n === 0 && c.wd === -1 && c.slot.n === 0 && c.pot === 200 && c.potWd === -1; S.casino = s0; return ok;`);
   check('[舊存檔] 沒有 S.casino 的存檔補預設值', a13);
 

@@ -113,7 +113,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
       fx9: ['zz_toad', 'zz_gu', 'zz_bandit'].map((k) => { const X = D.ENEMIES[k]; return [X.hp, X.dmg.join('-'), (X.heavy || []).join('-')].join('/'); }).join(',') };`);
   check('[8.2] 瘴澤毒沼：毒藤×1、蟾酥×1、蠱蟲蹤跡×2；採藥時蠱蟲群 0.3；風險極高', a5.p21 === 'herb:vine_du:1,herb:chan_su:1,track:zz_gu:2' && a5.amb21 === 'zz_gu:0.3' && a5.risk21 === '極高', a5);
   check('[8.2] 殃宅外亂葬崗：骨粉×1、屍傀蹤跡×1（風險高）；北坡劫道口：粗鐵×1、窮奇嘍囉蹤跡×1', a5.p24 === 'ore:bone_dust:1,track:zz_puppet:1' && a5.risk24 === '高' && a5.p28 === 'ore:ore_fe:1,track:zz_bandit:1', a5);
-  check('[FIX9 九 2] 第二區四種敵人生命與傷害加約三成：瘴蟾 36／4–8、蠱蟲群 26／4–7、窮奇嘍囉 44／8–12（重擊 18–23）', a5.fx9 === '36/4-8/,26/4-7/,44/8-12/18-23', a5.fx9);
+  check('[九 2、十 2] 第二區敵人：瘴蟾 36／4–8、蠱蟲群 26／4–7（加約三成）；窮奇嘍囉只加一成五 39／7–10（重擊 16–21），兩隻才打得過', a5.fx9 === '36/4-8/,26/4-7/,39/7-10/16-21', a5.fx9);
   check('[8.1、FIX9 九 2] 屍傀：難度 40、生命 65、傷害 8–12、重擊 20–25、速度 5、護甲 4、攻蓄毒攻、借沼屍圖示；追屍跡打得到，打贏掉骨粉', a5.E === '屍傀,40,65,8-12,20-25,5,4,atk/charge/poison/atk,bogcorpse,bone_dust:1' && a5.foe === 'zz_puppet' && a5.got === 1 && /骨粉/.test(a5.loot), a5);
 
   // ================= 8.2：北坡劫道口的伏擊（任何動作 0.3，世界擲骰） =================

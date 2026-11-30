@@ -99,7 +99,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     r.sold = act('hy_smith', /當頭獎/); r.pz = e.d.pz && [e.d.pz.by, /鍛劍魁首/.test(e.d.pz.eq.name), e.d.pz.eq.fest]; r.mine = e.d.mine;
     return r;`);
   check('[驗收 12] 稀有作品第一屆奪魁；4–6 位 NPC（石記、軍械坊現任＋外地匠人，都過 canTarget fest_entry）', a2.fr[0][2] === true && a2.n >= 5 && a2.n <= 7 && a2.canNpc, a2);
-  check('[FIX9 九 1] 原會外地匠人基礎分 34–50、每屆 +1.5；第一屆 NPC 最高分不超過 50 ＋ 浮動 8', a0.fx9.join() === '34-50,1.5' && a2.npcTop <= 58, [a0.fx9, a2.npcTop]);
+  check('[九 1、十 1] 原會外地匠人基礎分 38–52、每屆不再成長（上屆前四名帶著分數回來就夠難）；第一屆 NPC 最高分不超過 52 ＋ 浮動 8', a0.fx9.join() === '38-52,0' && a2.npcTop <= 60, [a0.fx9, a2.npcTop]);
   check('[5.2.4、ARENA 3.5] 魁首：60 兩、匠名 +15（大事）、稱號「百煉魁首」、沒入會的洪爐會聲望記鉤子 +6；NPC 名次也加匠名', a2.silver === 60 && a2.fame === 15 && a2.title === '百煉魁首' && a2.hook === 6 && a2.npcFame[0] > 0, a2);
   check('[5.2.5] 魁首是你：可以賣給洪爐會當頭獎或拿回；賣了以後頭獎是你的作品（改名「鍛劍魁首」）', a2.btn.length === 2 && /洪爐會用 \d+ 兩買下/.test(a2.sold) && a2.pz[0] === 0 && a2.pz[1] && a2.pz[2] === 'local' && !a2.mine, a2);
 

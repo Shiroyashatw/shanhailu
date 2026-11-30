@@ -430,6 +430,11 @@ function region2() {
     const { G, K, S } = fresh(sd, atb); gear(K, S, ['blade_short', 'leather']); S.prof.dao.lv = 20; pots(G, K, S, 2); S.hp = G.maxHp(); S.fat = 0;
     K.startCombat(ids.slice(), { type: 'wild', node: 'zhangze' }); return fight(G, S);
   })));
+  console.log('  ── 單隻改用平民起手（開局的裝備與熟練、藥水 ×2；十 2 定案）──');
+  [['zz_toad'], ['zz_gu'], ['zz_bandit'], ['zz_puppet']].forEach((ids) => row('平民・' + ids.join('＋'), many((sd, atb) => {
+    const { G, K, S } = fresh(sd, atb); pots(G, K, S, 2); S.hp = G.maxHp(); S.fat = 0;
+    K.startCombat(ids.slice(), { type: 'wild', node: 'zhangze' }); return fight(G, S);
+  })));
 }
 // DEV-MAGIC-d：禁術的翻盤值（SPEC-MAGIC 第 16 節第 5 項；單跑：node tools/sim_atb.js magicwu）
 // 每組照 fight() 的決策器（生命 <45% 喝藥、重擊意圖防禦、否則普攻），另加一個禁術：
