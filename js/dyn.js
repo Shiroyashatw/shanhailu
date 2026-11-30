@@ -581,7 +581,7 @@ window.SHL_DYN = (function () {
       }
       case 'talk': {
         if (s.state !== 'active' || s.owner !== 'wuqi') return; if (!pass(C.talkH)) break; K.gainProf('shuo', 8, 20);
-        if (K.rnd() < talkP()) { K.log(STR.camptalk, 'good'); s.state = 'cleared'; s.looted = true; tearRaid(s, 'talk'); X().x.wuqiRep = (X().x.wuqiRep || 0) + 1; }
+        if (K.rnd() < talkP()) { K.log(STR.camptalk, 'good'); s.state = 'cleared'; s.looted = true; tearRaid(s, 'talk'); window.SHL_ROUTE.hookRep('wuqi', 1); }
         else { K.log('話不投機，他們拔刀了。', 'bad'); K.startCombat(Array(Math.min(4, s.men)).fill('bandit'), ctxOf(s, { act: 'storm' })); }
         break;
       }
@@ -604,7 +604,7 @@ window.SHL_DYN = (function () {
       case 'scav': { if (s.scav) return; if (!pass(C.scavH)) break; s.scav = true; const g = C.scav[Math.floor(K.rnd() * C.scav.length)]; K.addItem({ k: g[0], n: g[1] }); K.log('在廢墟裡翻出' + D.ITEMS[g[0]].name + ' ×' + g[1] + '。'); break; }
       case 'bury': { if (s.buried) return; if (!pass(C.buryH)) break; s.buried = true; law('bury_corpse', { seen: true }); K.log('你把幾具屍首收攏埋了。', 'good'); break; }
       case 'clean': { K.log('廢墟裡有東西在啃屍首。', 'bad'); K.startCombat(C.cleanFoe.slice(), ctxOf(s, { act: 'clean' })); break; }
-      case 'help': { if (s.help === today() || K.countItem('incense') < C.helpIncense) return; K.removeItem('incense', C.helpIncense); if (!pass(C.helpH)) break; s.help = today(); law('alms', { seen: true }); X().x.shisi = (X().x.shisi || 0) + 2; K.log('你幫祭社把野壇的祭禮辦完了。', 'good'); break; }
+      case 'help': { if (s.help === today() || K.countItem('incense') < C.helpIncense) return; K.removeItem('incense', C.helpIncense); if (!pass(C.helpH)) break; s.help = today(); law('alms', { seen: true }); window.SHL_ROUTE.hookRep('shisi', 2); K.log('你幫祭社把野壇的祭禮辦完了。', 'good'); break; }
       case 'offer': { if (s.offer === today() || K.countItem('incense') < C.offerIncense) return; K.removeItem('incense', C.offerIncense); if (!pass(C.offerH)) break; s.offer = today(); law('alms', { seen: true }); K.log('你在野壇上了一炷香。', 'good'); break; }
       default: if (API.siteEvAct && API.siteEvAct(s, k)) break; return;
     }

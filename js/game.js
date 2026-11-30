@@ -1391,6 +1391,7 @@ window.SHL = (function () {
   function sellPrice(it) {
     const B = bld(); const inShop = S.scene === 'town' && B && B.buys;
     const m = inShop ? buysHere(it) : 1; if (!m) return 0;
+    if (inShop && BLACK && BLACK.darkPrice) { const dp = BLACK.darkPrice(it, B); if (dp !== null) return dp; } // DEV-DARK-a：黑買主的固定黑價
     const bonus = priceBonus();
     if (it.k === 'eq') return Math.max(1, Math.floor(eqValue(it.eq) * 0.6 * bonus * m * (inShop && ROUTE ? ROUTE.sellMult(it, B) : 1))); // DEV-FORGE：落款的價差（js/route_forge.js）
     let p = priceTable()[it.k];
@@ -2193,6 +2194,7 @@ window.SHL = (function () {
       R.crewWiped = true; addRep('dawn', Wd.WIPE_REP);
       log('斷路幫的據點被端了。破曉軍團聲望 +' + Wd.WIPE_REP + '。', 'good');
       if (LAW) LAW.act('clear_camp', { seen: true }); // SPEC-02 3.2：剿匪（清空匪巢）＝中善
+      gameEvent('bandit.wiped', {}); // DEV-DARK-a：落款追查（js/dark.js）
     }
   }
   // §4.6／§5.7 資助巡邏：在委託板建築（灰窯鎮衙、渡陰破曉募兵處）捐 N 兩進 F（Fcap 500，超過只收到上限）；

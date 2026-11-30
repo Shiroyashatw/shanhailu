@@ -86,7 +86,7 @@
     choose(ev, k) {
       const T = STR.road.ev_deserter, R = E.ev_deserter;
       if (k === 'free') {
-        X().x.wuqiRep = (X().x.wuqiRep || 0) + 1; // 無旗營聲望鉤子（無旗營上線前空轉）
+        window.SHL_ROUTE.hookRep('wuqi', 1); // 無旗營聲望鉤子：記在 S.ident.pend（DEV-DARK-a）
         const reg = S().world.region;
         if (reg && reg.B >= R.joinB && K.wrnd('ev-ev_deserter-join', today(), 0) < R.joinP) { const c = nearestCamp(ev.dest); if (c) c.men = Math.min(Y.KINDS.camp.men.max, c.men + 1); }
         return res(ev, T.freed);
@@ -233,7 +233,7 @@
       }
       if (F.on) {
         const C = E.fest_12;
-        out.push({ k: 'fest_help', label: T.fest_12.help[0], note: did('fest_help') ? '今天已幫過' : T.fest_12.help[1], off: did('fest_help') || !incense(C.helpIncense), run: once('fest_help', () => { K.removeItem('incense', C.helpIncense); K.passTime(C.helpH, { fat: 4 }); DYN.law('alms', { seen: true }); x.x.shisi = (x.x.shisi || 0) + C.rep; return T.fest_12.done; }) });
+        out.push({ k: 'fest_help', label: T.fest_12.help[0], note: did('fest_help') ? '今天已幫過' : T.fest_12.help[1], off: did('fest_help') || !incense(C.helpIncense), run: once('fest_help', () => { K.removeItem('incense', C.helpIncense); K.passTime(C.helpH, { fat: 4 }); DYN.law('alms', { seen: true }); window.SHL_ROUTE.hookRep('shisi', C.rep); return T.fest_12.done; }) });
         out.push({ k: 'fest_offer', label: T.fest_12.offer[0], note: did('fest_offer') ? '今天已上過' : T.fest_12.offer[1], off: did('fest_offer') || !incense(C.offerIncense), run: once('fest_offer', () => { K.removeItem('incense', C.offerIncense); K.passTime(C.offerH, { food: 0 }); DYN.law('alms', { seen: true }); return '你在祭場上了一炷香。'; }) });
       }
     }
@@ -259,7 +259,7 @@
     }
     return out;
   });
-  function yaobangRep(n) { const R = window.SHL_ROUTE; if (R && R.rankOf && R.rankOf('yaobang') >= 0 && R.gainRep) R.gainRep('yaobang', n); } // 窯幫聲望鉤子：沒入會時空轉
+  function yaobangRep(n) { window.SHL_ROUTE.hookRep('yaobang', n); } // 窯幫聲望鉤子：沒入會時記在 S.ident.pend（DEV-DARK-a）
   DYN.bldTexts.push((bid) => {
     const d = today(), R = DYN.kilnRite(d), F = DYN.festState(d);
     if (bid === 'hy_shrine' && R && R.off === 0) return STR.cal.rit_kiln.notice;

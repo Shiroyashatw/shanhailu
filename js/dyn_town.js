@@ -203,7 +203,7 @@
     opts: () => [['help', '助巡邏', '入戰・劫匪 ×3'], ['tip', '通風報信', '輕惡・資助軍費 −25'], ['watch', '旁觀', '']],
     choose(e, k) {
       if (k === 'help') { fight(e, ['bandit', 'bandit', 'bandit']); return null; }
-      if (k === 'tip') { DYN.addPulse('huiyao', { O: -1 }); const t = town('huiyao'); t.F = Math.max(0, r2(t.F - 25)); X().x.duanluRep = (X().x.duanluRep || 0) + 1; return '你把巡邏的路線賣給了斷路幫的眼線。'; }
+      if (k === 'tip') { DYN.addPulse('huiyao', { O: -1 }); const t = town('huiyao'); t.F = Math.max(0, r2(t.F - 25)); if (window.SHL_DARK) window.SHL_DARK.tip(); return '你把巡邏的路線賣給了斷路幫的眼線。'; }
       if (k === 'watch') return { keep: true, text: '你沒插手，讓他們自己打。' };
     },
     win(e) { DYN.addPulse('huiyao', { O: 1 }); return '巡邏把斷路幫打散了。'; },
@@ -227,7 +227,7 @@
       let sv = 0;
       if (k === 'iron') { if (K.countItem('ore_fe') < 6) return { fail: '粗鐵不夠。' }; K.removeItem('ore_fe', 6); sv = Math.round(D.PRICES[D.PLACES[e.town].price].ore_fe * 6 * 1.4); }
       else { const L = armsInPack(); if (L.length < 2) return { fail: '兵器不夠。' }; L.slice(0, 2).forEach((i) => { sv += Math.round(K.eqBase(S().pack[i].eq).val * 0.6 * 1.4); S().pack[i] = null; }); }
-      S().silver += sv; (X().x.armsDef = X().x.armsDef || {})[e.town] = true; X().x.hongluRep = (X().x.hongluRep || 0) + 2;
+      S().silver += sv; (X().x.armsDef = X().x.armsDef || {})[e.town] = true; window.SHL_ROUTE.hookRep('honglu', 2); // DEV-DARK-a：成員直接加，否則記 pend
       return '貨交了，得 ' + sv + ' 兩。這一次獸潮要是打到這裡，守軍會好過些。';
     },
     expire() { return 'done'; },
@@ -261,7 +261,7 @@
       if (k === 'guard') { if (!pass(4, { fat: 12, exposure: 'outdoor' })) return null; if (K.rnd() < 0.5) { fight(e, ['bandit', 'bandit'], '拜裂教徒'); return null; } return DEF.fac_rite_disrupt.win(e); }
       if (k === 'report') { K.addRep('crow', 1); return '鴉衛的人來轉了一圈，擾祭的人散了。'; }
     },
-    win() { DYN.law('alms', { seen: true }); X().x.shisi = (X().x.shisi || 0) + 2; return '祭場守住了。'; },
+    win() { DYN.law('alms', { seen: true }); window.SHL_ROUTE.hookRep('shisi', 2); return '祭場守住了。'; },
     expire(e) {
       if (K.wrnd('ev-fac_rite_disrupt', today(), 0) < 0.5) {
         const f = X().fest[e.d.gidx]; if (f) f.cancel = true; DYN.addPulse('huiyao', { O: -1 });
@@ -271,8 +271,8 @@
       return 'calm';
     },
   };
-  function yaobangRep(n) { const R = window.SHL_ROUTE; if (R && R.rankOf && R.rankOf('yaobang') >= 0) R.gainRep('yaobang', n); else X().x.yaobangHook = (X().x.yaobangHook || 0) + n; } // 窯幫：沒入會時記在鉤子（空轉）
-  function xuanhuRep(n) { const R = window.SHL_ROUTE; if (R && R.rankOf && D.ROUTES && D.ROUTES.xuanhu && R.rankOf('xuanhu') >= 0) R.gainRep('xuanhu', n); else X().x.xuanhuHook = (X().x.xuanhuHook || 0) + n; } // 懸壺社：上線前空轉
+  function yaobangRep(n) { window.SHL_ROUTE.hookRep('yaobang', n); } // 窯幫：沒入會時記在 S.ident.pend（DEV-DARK-a）
+  function xuanhuRep(n) { window.SHL_ROUTE.hookRep('xuanhu', n); } // 懸壺社：沒入會時記在 S.ident.pend（DEV-DARK-a）
   // 行會差事的事件修正（SPEC-ROUTE 3.8）：窯幫差事停 5 日（F1）、山獵盟差事 −1（F4；行會還沒有，空轉）
   TM.mod('route.jobCount', (c) => (c && c.f === 'yaobang' && (X().x.yaobangStop || 0) >= (c.day || today()) ? 0 : 1));
 
@@ -418,8 +418,8 @@
   };
   DYN.siteEvAct = (s, k) => {
     const e = evList().find((x) => x.key === 'fac_beast_claim' && x.state === 'open' && x.d.site === s.id); if (!e) return false;
-    if (k === 'f4hunt') { K.startCombat(['redboar', 'redboar'], { type: 'dynsite', dyn: true, site: s.id, node: s.near, act: 'den', label: '縫過的獸' }); X().x.shanlieRep = (X().x.shanlieRep || 0) + 2; endEv(e, 'hunt'); return true; } // Q9 甲：借赤鬃異豬的數值
-    if (k === 'f4catch') { s.state = 'held'; s.owner = 'hes'; s.until = today() + Y.KINDS.den.heldDays - 1; X().x.hesRep = (X().x.hesRep || 0) + 1; endEv(e, 'catch'); K.log('你幫合獸門把巢裡的東西套住了。獵場歸了合獸門。', 'bad'); return true; } // 中惡：善惡表沒有對應事件 ID，等 SPEC-FAC 4.1c 登錄（見回報）
+    if (k === 'f4hunt') { K.startCombat(['redboar', 'redboar'], { type: 'dynsite', dyn: true, site: s.id, node: s.near, act: 'den', label: '縫過的獸' }); window.SHL_ROUTE.hookRep('shanlie', 2); endEv(e, 'hunt'); return true; } // Q9 甲：借赤鬃異豬的數值
+    if (k === 'f4catch') { s.state = 'held'; s.owner = 'hes'; s.until = today() + Y.KINDS.den.heldDays - 1; if (window.SHL_DARK) window.SHL_DARK.hes(); endEv(e, 'catch'); K.log('你幫合獸門把巢裡的東西套住了。獵場歸了合獸門。', 'bad'); return true; } // DEV-DARK-a：中惡 sell_live、流向 live、山獵盟 sl_poach（js/dark.js hes）
     return false;
   };
   void baseActs;

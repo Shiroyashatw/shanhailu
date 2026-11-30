@@ -37,13 +37,13 @@ window.SHL_ROUTE = (function () {
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   // ================= 存檔欄位：讀用預設、寫才建立 =================
-  const BLANK = Object.freeze({ main: null, guilds: Object.freeze({}), outer: Object.freeze({}), hist: Object.freeze({}), mainLeft: null, tally: Object.freeze({}), taken: Object.freeze({}), x: Object.freeze({}) });
+  const BLANK = Object.freeze({ main: null, guilds: Object.freeze({}), outer: Object.freeze({}), hist: Object.freeze({}), mainLeft: null, tally: Object.freeze({}), taken: Object.freeze({}), x: Object.freeze({}), pend: Object.freeze({}) });
   function I() { const s = S(); return (s && s.ident) || BLANK; }
   function jobs() { const s = S(); return (s && s.jobs) || []; }
   function ensure(st) {
     st = st || S(); if (!st) return st;
     if (!st.ident || typeof st.ident !== 'object') st.ident = {};
-    const d = { main: null, guilds: {}, outer: {}, hist: {}, mainLeft: null, tally: {}, taken: {}, x: {} };
+    const d = { main: null, guilds: {}, outer: {}, hist: {}, mainLeft: null, tally: {}, taken: {}, x: {}, pend: {} };
     Object.keys(d).forEach((k) => { if (st.ident[k] === undefined) st.ident[k] = d[k]; });
     if (!Array.isArray(st.jobs)) st.jobs = [];
     return st;
@@ -76,6 +76,12 @@ window.SHL_ROUTE = (function () {
     const s = S(), from = repOf(f);
     if (D.FACTIONS[f]) K.addRep(f, n); else s.rep[f] = r2(from + n);
     K.log(tx(STR.log.rep, { name: fname(f), from: Math.floor(from * 100) / 100, to: s.rep[f] }), n > 0 ? 'good' : 'bad');
+  }
+  // DEV-DARK-a（SPEC-DARK 第 9 節、Q8）：勢力鉤子。成員直接加聲望；不是成員（或勢力還沒上線）記在 S.ident.pend[f]，入會那一刻補 min(pend, 6)
+  function hookRep(f, n) {
+    if (!n) return;
+    if (R(f) && rankOf(f) >= 0) return gainRep(f, n);
+    const p = W().pend || (W().pend = {}); p[f] = r2((p[f] || 0) + n);
   }
 
   // ================= 入口 =================
@@ -311,6 +317,7 @@ window.SHL_ROUTE = (function () {
   function trialJob(f, e) {
     const g = R(f).gates[0], t = g && g.trial; if (!t) return null;
     const j = Object.assign({ f, entry: e, n: 1, trial: true }, t, KINDS[t.kind] && KINDS[t.kind].make ? KINDS[t.kind].make(t, f, e, day(), 0) : {});
+    if (I().hist[f] && I().hist[f].expelled) { j.again = true; j.n *= (D.DARK ? D.DARK.REJOIN_MULT : 2); } // DEV-DARK-a（Q7）：除名後再入，量加倍（自訂考驗種類讀 j.again）
     j.title = KINDS[t.kind] && KINDS[t.kind].title ? KINDS[t.kind].title(j) : t.kind;
     return j;
   }
@@ -325,6 +332,7 @@ window.SHL_ROUTE = (function () {
     const e = hereEntry(f); if (!e) return { ok: false, why: tx(STR.why.notHere, { name: fname(f) }) };
     if (entryShut(e)) return { ok: false, why: tx(STR.why.closed, { name: entryName(e) }) };
     if (r.leave && r.leave.rejoin === 'never' && I().hist[f] && I().hist[f].left !== undefined) return { ok: false, why: tx(STR.why.never, { name: fname(f) }) };
+    const xw = expelWhy(f); if (xw) return { ok: false, why: xw }; // DEV-DARK-a（Q7、5.3）：除名 30 日內、第二次除名、記仇期間不收
     const en = enemyOf(f); if (en) return { ok: false, why: tx(STR.why.enemy, { other: fname(en), name: fname(f) }) };
     const g0 = r.gates[0] || {};
     if (g0.karma && !g0.karma.includes(karmaTier())) return { ok: false, why: tx(STR.why.karma, { list: g0.karma.map(KARMA_NAME).join('、') }) };
@@ -340,6 +348,7 @@ window.SHL_ROUTE = (function () {
     const rec = { rank: 0, since: day(), feats: h && h.feats ? h.feats.slice() : [] };
     if (r.slot === 'main') id.outer[f] = rec; else id.guilds[f] = rec;
     say(tx(STR.log.join, { name: fname(f), rank: rankName(f, 0) }), 'good');
+    const pd = (id.pend || {})[f]; if (pd > 0) { id.pend[f] = 0; gainRep(f, Math.min(pd, D.DARK ? D.DARK.PEND_CAP : 6)); } // DEV-DARK-a（Q8）
     TM.emit('route.join', { f, rank: 0 });
     return done();
   }
@@ -434,6 +443,35 @@ window.SHL_ROUTE = (function () {
     if (n) K.log(tx(STR.log.dropJobs, { name: fname(f), n }), 'bad');
     TM.emit('route.leave', { f, main: wasMain, slot: r.slot });
     return done();
+  }
+
+  // ================= 行規與除名（DEV-DARK-a；SPEC-DARK 第 5 節）：照 rules[].punish 執行 =================
+  // how：'eye' 同行檢舉、'trace' 落款追查、'seen' 當場、'sure' 必被發現（只記在事件裡，處置相同）。不是成員：什麼都不做（善惡由呼叫端照算）
+  const DS = () => D.DARK_STR || {};
+  function breakRule(f, id, how) {
+    if (rankOf(f) < 0) return false;
+    const r = R(f), rule = (r.rules || []).find((x) => x.id === id) || { id, text: id }, pu = rule.punish || { expel: true };
+    if (!pu.expel) { TM.emit('route.rule', { f, id, how, punish: pu, expelled: false }); return false; }
+    const ident = W(), m = mem(f), h0 = ident.hist[f] || {};
+    dropJobs(f);
+    ident.hist[f] = { feats: ((m && m.feats) || []).slice(), left: day(), expelled: id, expelledN: (h0.expelledN || 0) + 1, ban: pu.refuseDays ? day() + pu.refuseDays : undefined };
+    const wasMain = !!(ident.main && ident.main.f === f);
+    if (wasMain) { ident.main = null; ident.mainLeft = { f, day: day() }; }
+    delete ident.guilds[f]; delete ident.outer[f];
+    const at = pu.refuseAt === 'entries' ? r.entries.map(entryName).join('、') : '';
+    K.log(tx(DS().expel || '{name}把你除了名：{why}。', { name: fname(f), why: String(rule.text).replace(/^不得/, ''), days: pu.refuseDays || 0, at }), 'bad');
+    TM.emit('route.leave', { f, main: wasMain, slot: r.slot, expelled: true });
+    TM.emit('route.rule', { f, id, how, punish: pu, expelled: true }); // 記仇（grudge）等由 js/dark.js 接
+    return true;
+  }
+  // 除名後的拒賣：回傳拒賣的行會，或 null
+  function refused(bid) { const h = I().hist; return Object.keys(h).find((f) => h[f] && h[f].ban >= day() && R(f) && R(f).entries.includes(bid)) || null; }
+  function expelWhy(f) {
+    const h = I().hist[f], Dk = D.DARK || { REJOIN_DAYS: 30 };
+    if (h && h.expelledN >= 2) return tx(DS().rejoinNever, { name: fname(f) });
+    if (h && h.expelled && day() - h.left < Dk.REJOIN_DAYS) return tx(DS().rejoinWait, { name: fname(f), d: h.left + Dk.REJOIN_DAYS });
+    const g = S().dark && S().dark.grudge && S().dark.grudge[f]; if (g >= day()) return tx(DS().grudge, { name: fname(f) });
+    return null;
   }
 
   // ================= 專屬動作登記（依階級顯示） =================
@@ -643,7 +681,7 @@ window.SHL_ROUTE = (function () {
     rankOf, hasRank, rankName, mem, members, fname, perksOf, allPerks, hasSkill, sellMult, buyMult, svcMult, ptBonus, fatMult, rockSafe, extraPoints,
     canJoin, join, canRankUp, rankUp, canLeave, leave, canGiveFeat, giveFeat, gateConds, repNeed, featDone, featTodo,
     offers, canTake, take, turnIn, jobAct, jobReady, myJobs, jobCap, newDay, dropJobs,
-    feat, hasFeat, tally, tallyOf, gainRep, karmaTier,
+    feat, hasFeat, tally, tallyOf, gainRep, hookRep, breakRule, refused, karmaTier,
     entryName, entryWho, placeOf, atEntry, hereEntry, routesHere, routesAt,
     // 延伸接口
     jobKind, action, actionsAt, runAction, pointSource, KINDS, ACTS, view, openView, VIEWS, say, done,
