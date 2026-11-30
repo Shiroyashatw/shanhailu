@@ -125,12 +125,15 @@ window.SHL_BLACK = (function () {
     const x = X(); if (x.known.yanlu) return false;
     x.known.yanlu = true;
     Object.keys(C.DARK_NODES).forEach((k) => C.DARK_NODES[k].forEach((id) => { S().known[id] = true; })); // 軍牌路照 SPEC-03 跟私鹽道同一個條件
-    K.log(STR.unlockYanlu, 'good'); return true;
+    K.log(STR.unlockYanlu, 'good');
+    if (window.SHL_GUIDE) window.SHL_GUIDE.hear('shang_salt', S().townTab === 'dy_inn' ? 'rumor:np_ge' : 'visit:bld:heitan_0'); // DEV-GUIDE-c：口信記成門路（攤主遞的話，或酒肆打聽來的）
+    return true;
   }
   function checkUnlock() {
     const x = X();
     if (x.stats.stall >= 1) unlockYanlu();
     if (!x.known.guishi && x.stats.deals >= 2) { x.known.guishi = true; K.log(STR.unlockGuishi, 'good'); }
+    if (x.known.guishi && window.SHL_GUIDE) window.SHL_GUIDE.hear('an_guishi', 'visit:有人'); // DEV-GUIDE-c：「有人塞給你一句口信」記成門路（聽說過就不重記）
   }
 
   // ================= 收贓渠道（buysHere 的倍率；null＝照舊） =================
@@ -347,7 +350,7 @@ window.SHL_BLACK = (function () {
       if ((jur === 'wang' || jur === 'jun') && LD.CHARGES.steal[jur]) { K.log(STR.seen, 'bad'); L.openCheck(s.loc, jur, [{ id: 'steal' }], { title: STR.caughtTitle, then: 'enter' }); }
       else K.log(STR.seenNoLaw, 'bad');
     }
-    TM.emit('black.steal', { bid: bid || null, ok, det }); // DEV-NPC-B1：偷店被看見，店的現任記仇
+    TM.emit('black.steal', { bid: bid || null, ok, det, drug: drugged }); // DEV-NPC-B1：偷店被看見，店的現任記仇；DEV-GUIDE-c：drug（下藥再偷，門路 yi_xia）
     stealAfter(s.loc, ok, det); // DEV-DARK-b：治安脈衝、鎮衙加派
     s.overlay = null; drugOn = false;
     K.commit(); return { ok, det, drugged };

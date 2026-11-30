@@ -99,7 +99,8 @@ window.SHL_GUIDE = (function () {
   }
   TM.on('law.deed', (e) => {
     if (!S() || !e) return;
-    const g = X(); g.deeds[e.id] = (g.deeds[e.id] || 0) + 1;
+    const g = X(), used = Object.keys(W).some((id) => (W[id].need || {}).deed === e.id || (W[id].done || {}).deed === e.id); // 4.4：只記門路用得到的（DEV-GUIDE-c：存檔大小）
+    if (used) g.deeds[e.id] = (g.deeds[e.id] || 0) + 1;
     Object.keys(W).forEach((id) => { const d = W[id].done; if (d && d.deed === e.id && matchAt(d.at, { loc: e.loc, bld: e.bld })) done(id); });
   });
   // 沒有事件可聽的做過：每次結算判一次（stat、rank、has、fn）
@@ -203,7 +204,8 @@ window.SHL_GUIDE = (function () {
     return true;
   }
   const goText = (go) => (go ? [go.node && D.NODES[go.node] ? D.NODES[go.node].name : '', go.bld && D.BUILDINGS[go.bld] ? D.BUILDINGS[go.bld].name : ''].filter(Boolean).join('・') : '');
-  const busyBld = (bid) => { const DY = window.SHL_DYN; return !!(DY && DY.bldActs && DY.bldActs.some((f) => (f(bid) || []).length)); }; // 那棟今天有城內事件：不來
+  // 那棟今天有城內事件：不來（DEV-GUIDE-c：原本看 DY.bldActs，那裡也掛了常設的按鈕，例如募兵處的遺屬會捐款，會讓那棟永遠沒人上門；改看開著的城內事件）
+  const busyBld = (bid) => ((S().dyn && S().dyn.ev) || []).some((e) => e.state === 'open' && e.bld === bid);
 
   // 走進建築：看見、說話框上門
   TM.on('bld.enter', (e) => {
@@ -237,7 +239,8 @@ window.SHL_GUIDE = (function () {
         Object.assign(D.DYN_EV_STR.road.guide, { title: t.name, text: t.line }); // startRoad 接著讀這兩個字串開面板
       },
       opts: () => ['yes', 'no'],
-      choose(ev, k) { ev.result = answer(ev.gid, k === 'yes'); if (ev.dyn) ev.dyn.opts = []; },
+      // DEV-GUIDE-c：路上只設目的地、不設建築——這一趟還沒走完，抵達時 enterNode 會先吃掉 destBld，抵達的是地城時就跳過進地城那一段（畫面卡在事件）
+      choose(ev, k) { ev.result = answer(ev.gid, k === 'yes'); S().destBld = null; if (ev.dyn) ev.dyn.opts = []; },
     };
     DY.EV.handlers.guide = { choose: (ev, k) => DY.ROAD.guide.choose(ev, k) };
   }
@@ -245,7 +248,8 @@ window.SHL_GUIDE = (function () {
   // ================= 傳聞帶路（3.3） =================
   function rumorIds() {
     const g = X(), d = day();
-    return Object.keys(W).filter((id) => { const w = W[id]; return w.how && w.how.rumor && w.how.rumor.length && !g.h[id] && (!w.dark || d >= C.RUMOR.darkFrom) && open(id); });
+    const st = S().street, kid = !!st && Object.values(D.SEATS || {}).some((x) => x.kid && x.npc === st); // 乞兒是孩童：不從他嘴裡講暗路（3.8 第 2 條）
+    return Object.keys(W).filter((id) => { const w = W[id]; return w.how && w.how.rumor && w.how.rumor.length && !g.h[id] && (!w.dark || (d >= C.RUMOR.darkFrom && !kid)) && open(id); });
   }
   // newRumor 的題材權重：{ w, id } 或 null（null＝跟沒有這個題材時完全相同）
   function rumorOf() {
@@ -303,6 +307,71 @@ window.SHL_GUIDE = (function () {
     done() { const s = S(); s.scene = 'town'; s.townTab = null; },
   });
 
+  // ================= DEV-GUIDE-c：第一批條目用的判斷（FN）、買賣帳、動態地點事件 =================
+  // 買賣帳：成交（shop.trade）前後的銀兩與行囊差 → guide.buy／guide.sell { k, n, unit, bid, loc, season }。只看，不改任何規則。
+  //   g.tb＝每樣貨最後一次買進 { k: [單價, 地點, 季] }（最多 8 樣）；g.tr 1＝跨鎮倒賣有賺、2＝一筆賺 100 兩以上；g.sf＝跨季買低賣高。三樣都有了就清掉 tb（存檔大小）。
+  let snap = null;
+  const packN = () => { const o = {}; S().pack.forEach((it) => { if (it) o[it.k] = (o[it.k] || 0) + (it.k === 'eq' ? 1 : it.n); }); return o; };
+  const snapNow = () => { snap = S() ? { silver: S().silver, c: packN() } : null; };
+  TM.on('shop.trade', (e) => {
+    const s = S(); if (!s || !snap || !e) return snapNow();
+    const c = packN(), dv = s.silver - snap.silver, ks = Object.keys(Object.assign({}, c, snap.c)).filter((k) => (c[k] || 0) !== (snap.c[k] || 0));
+    const k = ks[0], dn = ks.length === 1 ? (c[k] || 0) - (snap.c[k] || 0) : 0; snapNow();
+    if (!dn || !dv || (dn > 0) === (dv > 0)) return; // 一次只認一樣貨；買＝貨多錢少，賣＝貨少錢多（賒帳、骰坊下注都不算）
+    const g = X(), x = { k, n: Math.abs(dn), unit: Math.abs(dv) / Math.abs(dn), bid: e.bid, loc: s.loc, season: K.seasonOf(s.t) };
+    if (dn > 0) {
+      if (!(g.tr >= 2 && g.sf)) { const tb = g.tb = g.tb || {}; delete tb[k]; tb[k] = [Math.round(x.unit * 10) / 10, x.loc, x.season]; const o = Object.keys(tb); if (o.length > 8) delete tb[o[0]]; }
+      return TM.emit('guide.buy', x);
+    }
+    const b = g.tb && g.tb[k];
+    if (b && x.unit > b[0]) {
+      if (b[1] !== x.loc) g.tr = Math.max(g.tr || 0, (x.unit - b[0]) * x.n >= 100 ? 2 : 1);
+      if (b[2] !== x.season) g.sf = 1;
+      if (g.tr >= 2 && g.sf) delete g.tb;
+    }
+    TM.emit('guide.sell', x);
+  });
+  // 動態地點的事件走 G.onEvent（dyn.js 的 gameEvent），轉成 TM 事件讓 done.ev 聽得到
+  if (G.onEvent) G.onEvent((id, e) => { if (id === 'dyn.cleared') TM.emit(id, e); });
+  const RTX = () => { const s = S(); return (s.ident && s.ident.x) || {}; };
+  const relX = () => (S().world && S().world.np && S().world.np.rel) || {};
+  const any = (o) => !!o && Object.keys(o).length > 0;
+  const mileHit = (id) => !!(X().mile && X().mile[id]); // DEV-GUIDE-b 的里程碑（剝皮、異獸各有事件判斷，不重寫一份）
+  const markOf = (it) => it && (it.mark || (it.eq && it.eq.mark));
+  Object.assign(FN, {
+    'casino.seat3': () => { const c = S().casino && S().casino.dy; return !!c && Object.values(c.seen || {}).some((n) => n >= 3); }, // 骰坊登記的看見（同桌熟人坐滿三晚）
+    tradeRun: () => (X().tr || 0) >= 1,
+    tradeBig: () => (X().tr || 0) >= 2,
+    seasonFlip: () => !!X().sf,
+    poor: () => S().silver < 30,
+    inWild: () => S().scene === 'wild',
+    sickNow: () => any(S().sick && S().sick.cur),
+    seasonSeen: () => day() > 30, // 第一次換季那一行出過
+    codex3: () => (S().codex || []).length >= 3,
+    reported: () => (S().reported || []).length > 0,
+    dynSeen: () => ((S().dyn && S().dyn.sites) || []).some((x) => x.known >= 1),
+    beastRumor: () => (S().rumors || []).some((r) => r.kind === 'beast'),
+    rareKill: () => mileHit('lie_3'),
+    gotHide: () => mileHit('lie_1'),
+    dunClear: () => Object.values(S().dun || {}).some((x) => x && x.cleared),
+    armsRush: () => ((S().dyn && S().dyn.ev) || []).some((e) => e.key === 'fac_arms_rush' && e.state === 'open'),
+    armsGiven: () => any(S().dyn && S().dyn.x && S().dyn.x.armsDef),
+    probed: () => !!(RT() && RT().tallyOf('probe:vein') + RT().tallyOf('probe:scrap') > 0),
+    trapSet: () => !!RTX().shanlie,
+    line3: () => !!(RT() && RT().tallyOf('mil:tide3:dawn') > 0),
+    star10: () => K.repOf('star') >= 10,
+    favorKnown: () => { const FV = window.SHL_FAVOR, T = D.FAVOR ? D.FAVOR.TIERS.map((x) => x[0]) : []; return !!FV && Object.keys(D.PLACES).some((p) => T.indexOf(FV.tier(p)) >= T.indexOf('known')); },
+    relKnown: () => { const NX = N(); return !!(NX && NX.rel) && Object.values((S().world && S().world.people) || {}).some((p) => p.rl && ['known', 'old'].includes(NX.rel(p).tier)); },
+    relLodge: () => any(relX().lodge) || any(relX().credit),
+    relIntro: () => any(relX().intro),
+    informed: () => any(relX().inf),
+    yanlu: () => !!(S().black && S().black.known && S().black.known.yanlu),
+    stallKnown: () => !!(S().black && S().black.known && S().black.known.stall),
+    guishiKnown: () => !!(S().black && S().black.known && S().black.known.guishi),
+    tombGoods: () => S().pack.some((it) => { const m = markOf(it); return m && m.o === 'tomb'; }),
+  });
+  K.ext('guide_c', { after: snapNow });
+
   // ================= 載入時檢查（4.5） =================
   function lines(w) {
     const h = w.how || {}, v = h.visit || {};
@@ -342,7 +411,7 @@ window.SHL_GUIDE = (function () {
 
   // ================= 畫面 =================
   function fromText(f) {
-    const [k, x] = String(f || '').split(':');
+    const [k, ...r] = String(f || '').split(':'), x = r.join(':'); // 'visit:bld:heitan_0' 的人是 bld:heitan_0
     if (!x) return STR.from[k] || STR.from.self;
     return tx(STR.from.said, { who: k === 'visit' && !whoOf(x).npc ? x : nameOf(x) });
   }
