@@ -104,14 +104,14 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     }));
     return { bad, wood3: out['買wood3-10'], bread3: out['買bread3-10'], bread2: out['買bread2-10'], hide3: out['賣hide3-10'], herb3: out['賣herb_zx3-10'], yam: [0, 1, 2, 3].map((s) => out['買yam' + s + '-10']).join('/') };`);
   check('[驗收 3] 六類各挑貨、四季第 10 日與第 28 日買賣：價格＝5.2 公式（買四捨五入、賣捨去、第 26–30 日兩季平均）', a3.bad.length === 0, a3.bad.slice(0, 6));
-  check('[驗收 3] 柴冬天 2 兩、乾餅冬天 4 兩、秋天 3 兩；山藥 天星關市 6/5/4/6；冬天獸皮賣皮匠鋪 11、止血草賣藥攤 6（5.3 的表）',
-    a3.wood3 === 2 && a3.bread3 === 4 && a3.bread2 === 3 && a3.yam === '6/5/4/6' && a3.hide3 === 11 && a3.herb3 === 6, a3);
+  check('[驗收 3] 柴冬天 2 兩；糧先不吃季節（製作人 2026-11-30）：乾餅冬、秋都是 3 兩，山藥 天星關市四季 5；冬天獸皮賣皮匠鋪 11、止血草賣藥攤 6（5.3 的表）',
+    a3.wood3 === 2 && a3.bread3 === 3 && a3.bread2 === 3 && a3.yam === '5/5/5/5' && a3.hide3 === 11 && a3.herb3 === 6, a3);
   const a3b = await ev(page, `town('huiyao', 'hy_inn', T(3, 10)); const s0 = S.silver; G.service('wood'); const winter = s0 - S.silver; town('huiyao', 'hy_inn', T(1, 10)); const s1 = S.silver; G.service('wood'); const summer = s1 - S.silver;
     S.t = T(3, 10); S.loc = 'chakou'; const PD = window.SHL_PEDDLER, pw = PD.price('bread'), sw = PD.shopPrice('bread'); S.t = T(1, 10); const ps = PD.price('bread');
-    return { winter, summer, pw, ps, want: [Math.round(sw * 1.4 * 1.25), Math.round(sw * 1.4)] };`);
-  check('[5.2] 客棧買柴：冬天 2 兩、夏天 1 兩；流浪商人的乾餅照乘季節（冬 ×1.25）', a3b.winter === 2 && a3b.summer === 1 && a3b.pw === a3b.want[0] && a3b.ps === a3b.want[1], a3b);
+    return { winter, summer, pw, ps, want: [Math.round(sw * 1.4), Math.round(sw * 1.4)] };`);
+  check('[5.2] 客棧買柴：冬天 2 兩、夏天 1 兩；流浪商人的乾餅照乘季節（糧現在四季 ×1）', a3b.winter === 2 && a3b.summer === 1 && a3b.pw === a3b.want[0] && a3b.ps === a3b.want[1], a3b);
   // 季節 × 事件夾 0.75–1.5；寒流過後 3 日柴、驅寒湯再 ×1.25
-  const a3c = await ev(page, `const clamp = Math.round(SE.priceMult('wood', 'huiyao', T(3, 10), 1.3) * 1.3 * 1000) / 1000, low = Math.round(SE.priceMult('bread', 'huiyao', T(2, 10), 0.8) * 0.8 * 1000) / 1000;
+  const a3c = await ev(page, `const clamp = Math.round(SE.priceMult('wood', 'huiyao', T(3, 10), 1.3) * 1.3 * 1000) / 1000, low = Math.round(SE.priceMult('salt', 'huiyao', T(1, 10), 0.8) * 0.8 * 1000) / 1000;
     G._debug.calmWx(false); let e = null;
     for (let d = 1; d <= 240 && !e; d++) { const x = TM.wxEventAt(T(0, d, 720)); if (x && x.kind === 'cold') e = x; }
     if (!e) return { clamp, low, none: true };
@@ -119,7 +119,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     r.inStrike = SE.coldAfter(tAt(e.strikeEnd)); r.after1 = SE.coldAfter(tAt(e.strikeEnd + 1)); r.after3 = SE.coldAfter(tAt(e.strikeEnd + 3)); r.after4 = SE.coldAfter(tAt(e.strikeEnd + 4));
     r.soup = Math.round(SE.priceMult('soup_qh', 'huiyao', tAt(e.strikeEnd + 1)) * 1000) / 1000; r.soupBefore = SE.priceMult('soup_qh', 'huiyao', tAt(e.strikeEnd));
     r.bread = SE.priceMult('bread', 'huiyao', tAt(e.strikeEnd + 1)) === SE.priceMult('bread', 'huiyao', tAt(e.strikeEnd)); G._debug.calmWx(true); return r;`);
-  check('[5.2] 季節 × 事件夾 0.75–1.5（冬柴 1.5 × 事件 1.3 → 1.5；秋糧 0.85 × 0.8 → 0.75）', a3c.clamp === 1.5 && a3c.low === 0.75, a3c);
+  check('[5.2] 季節 × 事件夾 0.75–1.5（冬柴 1.5 × 事件 1.3 → 1.5；夏鹽 0.9 × 0.8 → 0.75）', a3c.clamp === 1.5 && a3c.low === 0.75, a3c);
   check('[5.2] 寒流過後 3 日（過後第 1–3 日）驅寒湯 ×1.25（冬藥 1.1 → 1.375），第 4 日起、來襲當天不加；其他貨不受影響', !a3c.none && !a3c.inStrike && a3c.after1 && a3c.after3 && !a3c.after4 && a3c.soup === 1.375 && Math.round(a3c.soupBefore * 1000) / 1000 === 1.1 && a3c.bread, a3c);
 
   // ================= 驗收 4：同店上限（tools/audit_resale.js 四季與過渡日） =================
@@ -145,15 +145,15 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   // ================= 7.5：換季日誌、價格旁小字（UI-SEASON 沒做時的退路） =================
   const a75 = await ev(page, `fresh(); S.loc = 'huiyao'; S.scene = 'town'; S.townTab = null; S.t = T(2, 30, 1380); G._debug.passTime(2); const lines = S.log.slice(-30).map((l) => l.text);
     const line = lines.find((x) => /^入冬了/.test(x)); return { line, s: TM.seasonOf(S.t), spring: SE.changeLine(0), summer: SE.changeLine(1) };`);
-  check('[7.5] 入冬（冬第 1 日 00:00、人在鎮上）寫一行：漲價的類、藥叢少了、山豬沒了蹤影', a75.s === 3 && /^入冬了：糧價、藥價、皮價、柴價漲了；藥叢少了，.*山豬沒了蹤影/.test(a75.line || ''), a75);
+  check('[7.5] 入冬（冬第 1 日 00:00、人在鎮上）寫一行：漲價的類、藥叢少了、山豬沒了蹤影', a75.s === 3 && /^入冬了：藥價、皮價、柴價漲了；藥叢少了，.*山豬沒了蹤影/.test(a75.line || ''), a75);
   await ev(page, `town('huiyao', 'hy_market', T(3, 10, 720)); K.commit(); return true;`);
-  const a75b = await page.evaluate(() => { const G = window.SHL, rows = G.shopRows(), i = rows.findIndex((r) => r.it.k === 'bread'), j = rows.findIndex((r) => r.it.k === 'bag_travel'), el = document.querySelector('[data-testid=shop-sz-' + i + ']'); return { tag: el && el.textContent, eq: !!document.querySelector('[data-testid=shop-sz-' + j + ']'), pr: (document.querySelector('[data-testid=shop-' + i + '] .pr') || {}).textContent }; });
-  check('[7.5] 冬天天星分號：乾餅格子上寫「冬貴」、價 4；裝備不標', a75b.tag === '冬貴' && a75b.pr === '4' && !a75b.eq, a75b);
+  const a75b = await page.evaluate(() => { const G = window.SHL, rows = G.shopRows(), i = rows.findIndex((r) => r.it.k === 'wood'), j = rows.findIndex((r) => r.it.k === 'bag_travel'), el = document.querySelector('[data-testid=shop-sz-' + i + ']'); return { tag: el && el.textContent, eq: !!document.querySelector('[data-testid=shop-sz-' + j + ']'), pr: (document.querySelector('[data-testid=shop-' + i + '] .pr') || {}).textContent }; });
+  check('[7.5] 冬天天星分號：柴格子上寫「冬貴」、價 2；裝備不標', a75b.tag === '冬貴' && a75b.pr === '2' && !a75b.eq, a75b);
   await shot(page, 'devseason-01-winter-market.png');
-  await ev(page, `town('duyin', 'dy_market', T(2, 10, 720)); K.commit(); return true;`);
-  const a75c = await page.evaluate(() => { const rows = window.SHL.shopRows(), i = rows.findIndex((r) => r.it.k === 'yam'); const el = document.querySelector('[data-testid=shop-sz-' + i + ']'); return el && el.textContent; });
-  check('[7.5] 秋天天星關市：山藥寫「秋便宜」', a75c === '秋便宜', a75c);
-  await shot(page, 'devseason-02-autumn-duyin-market.png');
+  await ev(page, `town('huiyao', 'hy_market', T(1, 10, 720)); K.commit(); return true;`);
+  const a75c = await page.evaluate(() => { const rows = window.SHL.shopRows(), i = rows.findIndex((r) => r.it.k === 'salt'); const el = document.querySelector('[data-testid=shop-sz-' + i + ']'); return el && el.textContent; });
+  check('[7.5] 夏天天星分號：鹽寫「夏便宜」（糧不吃季節後，剩鹽的夏季是便宜的）', a75c === '夏便宜', a75c);
+  await shot(page, 'devseason-02-summer-market.png');
 
   // ================= 收尾 =================
   check('[全程] 沒有 console 錯誤', errs.length === 0, errs.slice(0, 5));
