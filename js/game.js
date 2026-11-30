@@ -3131,52 +3131,128 @@ window.SHL = (function () {
   // 意圖：atk 攻擊、heavy 重擊、bleed 流血、poison 下毒、drain 吸血、corrupt 侵蝕、charge 蓄力、guard 防禦
   function rollIntent(e) {
     const E = D.ENEMIES[e.id];
-    let k;
+    let k; const ch = e.charged;
     if (e.charged) { k = 'heavy'; e.charged = false; }
     else { k = E.pat[e.pi % E.pat.length]; e.pi++; if (k === 'heavy' && !E.heavy) k = 'atk'; }
     const m = (e.raged ? 1.3 : 1) * (e.dmgMul || 1); let range = null; // DEV-GRAVE：墓主不安的傷害倍率
     if (k === 'heavy') { const h = E.heavy || [E.dmg[0] * 2, E.dmg[1] * 2]; range = [Math.round(h[0] * m), Math.round(h[1] * m)]; }
     else if (k !== 'guard' && k !== 'charge') range = [Math.round(E.dmg[0] * m), Math.round(E.dmg[1] * m)];
-    e.intent = { k, range };
+    e.intent = ch ? { k, range, ch: true } : { k, range }; // ch：蓄力換來的重擊（打斷時要重抽）
   }
   function startCombat(ids, ctx, opts) {
     opts = opts || {};
     const enemies = ids.map((id, i) => mkEnemy(id, i));
     if (opts.hpMult) enemies.forEach((e) => (e.hp = Math.max(1, Math.round(e.hp * opts.hpMult))));
+    enemies.forEach((e) => (e.b = ri(0, D.ATB.START_MAX))); // DEV-ATB：一般開場敵人起始條（你 100）
     enemies.forEach(rollIntent);
-    S.combat = { enemies, round: 1, target: 0, ctx, bleed: 0, poison: 0, cds: {}, defend: false, evade: 0, next: 1, shadow: false, oil: false, retreatBonus: 0, drops: [], retreatOpen: false, stun: opts.stun || 0 };
+    // atb：T 累計刻、beats 已結算的整拍、acts 你的出手次數（round = acts + 1）、you.b 你的條
+    S.combat = { enemies, round: 1, target: 0, ctx, bleed: 0, poison: 0, cds: {}, defend: false, evade: 0, next: 1, shadow: false, oil: false, retreatBonus: 0, drops: [], retreatOpen: false, stun: opts.stun || 0, atb: { T: 0, beats: 0, acts: 0, you: { b: 100 } } };
     S.retreatSel = [];
     S.scene = 'combat'; S.townTab = null; S.say = null; S.street = null;
     S.stats.cause = '';
     FX = [];
     const c = S.combat;
-    // DEV-WX：大霧時雙方先手各半（第 1 回合；只在大霧時擲 S.rng）
+    // DEV-WX：大霧時雙方先手各半（只在大霧時擲 S.rng）；DEV-ATB Q-R4 甲：「對方先」＝敵人條 100 各先出手一次、你的條仍 100
     if (ctx.type !== 'dungeon' && outdoorWx() && weatherAt() === 'heavyfog') { c.fogFirst = rnd() < 0.5 ? 'you' : 'foe'; log(c.fogFirst === 'you' ? '大霧裡你先看見了對方。' : '大霧裡對方先撲了上來。', c.fogFirst === 'you' ? 'good' : 'bad'); }
-    if (c.stun) log('你搶得先機，對方措手不及。', 'good');
-    // 弓弩 25：開戰前免費射一箭
+    if (c.stun) { log('你搶得先機，對方措手不及。', 'good'); enemies.forEach((e) => (e.b = -100 * c.stun)); } // 伏擊：敵人起始條 −100×stun
+    // 弓弩 25：開戰前免費射一箭（不耗條）
     if (weaponType() === 'gong' && perk('gong', 25)) { log('先射！'); strike(enemies[0], { mult: 1, label: '先射' }); }
-    // 遇伏：敵人先動一輪
-    if (opts.ambush) {
-      enemies.forEach((e) => { if (e.hp > 0 && S.hp > 0) enemyAct(e); });
+    // 遇伏：敵人條 100、你 0，敵人依速度高→低（同速依編號）各出手一次（§4.3）；大霧對方先同樣出手一次，但你的條維持 100
+    if (opts.ambush || c.fogFirst === 'foe') {
+      if (opts.ambush) c.atb.you.b = 0;
+      enemies.slice().sort((a, b) => b.spd - a.spd || a.idx - b.idx).forEach((e) => { if (e.hp > 0 && S.hp > 0) { e.b = 100; enemyAct(e); e.b = 100 - D.ATB.FOE_W; if (e.hp > 0) rollIntent(e); } });
       if (checkDeath()) return;
-      enemies.forEach((e) => { if (e.hp > 0) rollIntent(e); });
     }
-    TM.emit('combat.start', { ctx, enemies }); // DEV-HUNT：設陷（開場失衡）
-    if (enemies.every((e) => e.hp <= 0)) victory();
+    TM.emit('combat.start', { ctx, enemies }); // DEV-HUNT：設陷（開場失衡）；DEV-GRAVE：墓主不安
+    enemies.forEach((e) => { if (e.hp > 0) stagNow(e, true); });
+    if (!atbSettle() && c.atb.you.b < 100) AT.advance(c.atb, ATB_H);
+  }
+  // ---------- DEV-ATB 行動條（規則在 js/atb.js；這裡只接出手效果） ----------
+  const AT = window.SHL_ATB;
+  function atbUnits() {
+    const c = S.combat, us = [{ who: 'you', o: c.atb.you, v: AT.vOf(playerSpeed()) }];
+    c.enemies.forEach((e, i) => { if (e.hp > 0) us.push({ who: i, no: i + 1, o: e, v: AT.vOf(e.spd) }); });
+    return us;
+  }
+  // 失衡換成條；打斷（目標正在蓄力，或手上是蓄力換來的重擊）要重抽意圖（§5.3 第 10 列）
+  function stagNow(e, open) { const it = e.intent; if (AT.stagger(e, open) && it && (it.k === 'charge' || it.ch)) rollIntent(e); }
+  // 每件事之後：失衡換成條、首領狂怒（目前意圖立刻 ×1.3）、生死。回傳 true＝戰鬥結束
+  function atbSettle() {
+    const c = S.combat; if (!c) return true;
+    c.enemies.forEach((e) => {
+      if (e.hp <= 0) return; stagNow(e);
+      if (D.ENEMIES[e.id].boss && !e.raged && e.hp <= e.max / 2) { e.raged = true; log(e.name + '狂怒了！', 'bad'); fx({ t: 'e_text', i: e.idx, text: '狂怒', bad: true }); if (e.intent && e.intent.range) e.intent.range = e.intent.range.map((x) => Math.round(x * 1.3)); }
+    });
+    if (checkDeath()) return true;
+    if (c.enemies.every((e) => e.hp <= 0)) { victory(); return true; }
+    return false;
+  }
+  // 整拍結算（§5.3 第 16 列）：你的流血→你的中毒→各敵人流血／中毒→破甲倒數→調息、綿長
+  function atbBeat() {
+    const c = S.combat;
+    if (c.bleed > 0 && S.hp > 0) { S.hp -= 2; c.bleed--; log('流血 −2'); fx({ t: 'p_dot', d: 2, php: Math.max(0, S.hp) }); if (S.hp <= 0) S.stats.cause = '流血不止'; }
+    if (c.poison > 0 && S.hp > 0) { S.hp -= 3; c.poison--; log('毒發 −3'); fx({ t: 'p_dot', d: 3, php: Math.max(0, S.hp) }); if (S.hp <= 0) S.stats.cause = '毒發身亡'; }
+    c.enemies.forEach((e) => {
+      if (e.hp <= 0) return;
+      let d = 0; if (e.bleed > 0) { d += 2; e.bleed--; } if (e.poison > 0) { d += 3; e.poison--; }
+      if (e.brk > 0) e.brk--;
+      if (d) { e.hp -= d; fx({ t: 'e_dot', i: e.idx, d, hp: Math.max(0, e.hp) }); if (e.hp <= 0) killEnemy(e); }
+    });
+    if (S.skills.includes('xi') && S.hp > 0) S.hp = Math.min(maxHp(), S.hp + 2);
+    if (S.hp > 0) medTickCombat(); // DEV-CRAFT 綿長：按拍
+    return atbSettle();
+  }
+  // 敵人出手：條歸 100 − W、立刻抽下一個意圖（§5.3 第 12 列）
+  function atbFoe(u) { const e = u.o; enemyAct(e); e.b = 100 - D.ATB.FOE_W; if (e.hp > 0) rollIntent(e); return atbSettle(); }
+  const ATB_H = { units: atbUnits, beat: atbBeat, act: atbFoe };
+  // 長兵 25 先制：第 1 手的 W −25（最低 50）
+  function handW(w) { return !S.combat.atb.acts && weaponType() === 'qiang' && perk('qiang', 25) ? Math.max(D.ATB.FIRST_MIN, w - D.ATB.FIRST_CUT) : w; }
+  // 你出完一手：條 = 100 − W、冷卻減 1、手數 +1，然後推進到你的條再次最先滿（§6.1 第 4–6 步）
+  function atbHand(w) {
+    const c = S.combat, X = c.atb;
+    X.you.b = 100 - handW(w);
+    Object.keys(c.cds).forEach((k) => { if (c.cds[k] > 0) c.cds[k]--; });
+    X.acts++; c.round = X.acts + 1;
+    if (!atbSettle()) AT.advance(X, ATB_H);
+    const C2 = S.combat;
+    if (C2 && (!C2.enemies[C2.target] || C2.enemies[C2.target].hp <= 0)) { const e = C2.enemies.find((x) => x.hp > 0); if (e) C2.target = e.idx; }
+    commit();
   }
   function playerSpeed() {
     let s = 10 * speedMult() + (attrVal('shen') - 10) * 0.4;
     if (S.combat && S.combat.ctx.type === 'hunt') s += profLv('zong') * 0.05;
     return Math.round(s * 10) / 10;
   }
-  function combatOrder() {
-    const c = S.combat; if (!c) return [];
-    const first = c.round === 1 && weaponType() === 'qiang' && perk('qiang', 25); // 長兵 25：先制
-    const fog = !first && c.round === 1 && c.fogFirst ? (c.fogFirst === 'you' ? 999 : -999) : null;
-    const list = [{ who: 'you', spd: first ? 999 : fog !== null ? fog : playerSpeed() }];
-    c.enemies.forEach((e, i) => { if (e.hp > 0) list.push({ who: i, spd: e.spd }); });
-    list.sort((a, b) => b.spd - a.spd || (a.who === 'you' ? -1 : 1));
-    return list;
+  // 接下來的出手順序（§8.1 推演）：[{ who: 'you'｜敵人 idx, no, spd: 有效速度, t: 幾刻後, intent: 該敵人第一次出現時的意圖 }]
+  // peekId：假設你這一手選這個行動（預演，不改狀態）；沒給＝普攻
+  function combatOrder(peekId) {
+    const c = S.combat; if (!c || !c.atb) return [];
+    const seen = {};
+    return AT.predict(atbUnits(), handW(AT.act(peekId || 'attack').w)).map((o) => {
+      const e = o.who === 'you' ? null : c.enemies[o.who], first = e && !seen[o.who]; if (e) seen[o.who] = 1;
+      return { who: o.who, no: o.no, spd: o.v, t: o.t, intent: first && e.intent ? Object.assign({}, e.intent) : null };
+    });
+  }
+  // 決策器介面（§12）：唯讀快照；combatDecide 每次輪到你呼叫 decider(view) → { kind, arg, target(編號 no) }，不經過畫面、不留演出
+  function combatView() {
+    const c = S.combat; if (!c) return null;
+    const cp = (x) => JSON.parse(JSON.stringify(x));
+    return {
+      you: { hp: S.hp, max: maxHp(), fat: S.fat, b: c.atb.you.b, v: AT.vOf(playerSpeed()), cds: cp(c.cds), speedMult: speedMult(), bleed: c.bleed, poison: c.poison },
+      foes: c.enemies.map((e, i) => ({ idx: i, no: i + 1, id: e.id, alive: e.hp > 0, hp: e.hp, max: e.max, b: e.b, v: AT.vOf(e.spd), intent: e.hp > 0 && e.intent ? cp(e.intent) : null, charged: e.charged, guard: e.guard, stag: !!e.sb, bleed: e.bleed, poison: e.poison, brk: e.brk, raged: e.raged })),
+      order: combatOrder(), acts: cp(combatActions()), round: c.round, T: c.atb.T, noRetreat: !!c.ctx.noRetreat,
+      peek: (id) => combatOrder(id),
+    };
+  }
+  function combatDecide(decider, opts) {
+    const max = (opts && opts.maxActs) || 200; let n = 0;
+    while (S.combat && !S.dead && n < max) {
+      const d = decider(combatView()); if (!d) break; n++;
+      if (d.target) setTarget(d.target - 1);
+      combatAction(d.kind, d.arg);
+    }
+    takeFx();
+    return { how: S.dead ? 'dead' : S.combat ? 'open' : S.scene === 'loot' ? 'win' : 'left', acts: n };
   }
   function critChance(extra) { return clamp(0.05 + (attrVal('shen') - 10) * 0.01 + (extra || 0), 0, 0.6); }
   function retreatChance(dropWt) {
@@ -3382,62 +3458,26 @@ window.SHL = (function () {
         endCombat('retreat');
         return commit();
       }
-      log('撤退失敗！敵人趁隙追擊。', 'bad');
+      log('撤退失敗！你慢了一步。', 'bad');
       fx({ t: 'p_text', text: '撤退失敗', bad: true });
       c.defend = false; c.evade = 0; c.shadow = false;
-      alive.forEach((e) => { if (!S.dead && S.hp > 0) enemyAct(e); });
-      return endRound();
+      return atbHand(AT.act('retreat').w); // DEV-ATB：失敗＝你的條退到 −20，敵人條不動（§6.2）
     }
+    const AA = AT.act(kind === 'tech' ? T.id : kind === 'skill' ? arg : kind);
+    if (AA.cast || Object.keys(AA.use).length) return; // shortcut: 耗用、吟唱只留了欄位，填了就先拒用；SPEC-MAGIC 上線時接
     c.defend = kind === 'defend';
     c.evade = T && T.evade ? 0.6 : 0;
     c.shadow = kind === 'skill' && arg === 'yaying';
     if (c.shadow) c.retreatBonus += 0.3;
-    const order = combatOrder();
-    for (const o of order) {
-      if (S.hp <= 0 || !S.combat) break;
-      if (o.who === 'you') {
-        const tgt = c.enemies[c.target].hp > 0 ? c.enemies[c.target] : c.enemies.find((e) => e.hp > 0);
-        if (!tgt) continue;
-        if (kind === 'attack') { strike(tgt, { mult: 1, label: '普攻' }); c.next = 1; }
-        else if (kind === 'tech') useTech(T, tgt);
-        else if (kind === 'skill') useSkill(arg, tgt);
-        else if (kind === 'item') useItem(arg, true);
-        else if (kind === 'defend') { log(hasShield() ? '你舉起盾。' : '你架起兵器防禦。'); fx({ t: 'p_text', text: '防禦' }); }
-        else if (kind === 'wait') { S.fat = clamp(S.fat - 4, 0, 100); log('你調勻呼吸，疲累 −4'); fx({ t: 'p_text', text: '調息' }); }
-      } else {
-        const e = c.enemies[o.who];
-        if (e.hp <= 0 || c.stun) continue;
-        if (e.stag > 0) { e.stag--; log(e.name + '還沒站穩。'); fx({ t: 'e_text', i: e.idx, text: '失衡' }); continue; }
-        enemyAct(e);
-      }
-    }
-    endRound();
-  }
-  function endRound() {
-    const c = S.combat;
-    if (c.bleed > 0 && S.hp > 0) { S.hp -= 2; c.bleed--; log('流血 −2'); fx({ t: 'p_dot', d: 2, php: Math.max(0, S.hp) }); if (S.hp <= 0) S.stats.cause = '流血不止'; }
-    if (c.poison > 0 && S.hp > 0) { S.hp -= 3; c.poison--; log('毒發 −3'); fx({ t: 'p_dot', d: 3, php: Math.max(0, S.hp) }); if (S.hp <= 0) S.stats.cause = '毒發身亡'; }
-    c.enemies.forEach((e) => {
-      if (e.hp <= 0) return;
-      let d = 0; if (e.bleed > 0) { d += 2; e.bleed--; } if (e.poison > 0) { d += 3; e.poison--; }
-      if (e.brk > 0) e.brk--;
-      if (d) { e.hp -= d; fx({ t: 'e_dot', i: e.idx, d, hp: Math.max(0, e.hp) }); if (e.hp <= 0) killEnemy(e); }
-    });
-    if (S.skills.includes('xi') && S.hp > 0) S.hp = Math.min(maxHp(), S.hp + 2);
-    medTickCombat(); // DEV-CRAFT 綿長
-    Object.keys(c.cds).forEach((k) => { if (c.cds[k] > 0) c.cds[k]--; });
-    if (c.stun > 0) c.stun--;
-    if (checkDeath()) return commit();
-    if (c.enemies.every((e) => e.hp <= 0)) { victory(); return commit(); }
-    c.enemies.forEach((e) => {
-      if (e.hp <= 0) return;
-      // 首領半血狂怒一次
-      if (D.ENEMIES[e.id].boss && !e.raged && e.hp <= e.max / 2) { e.raged = true; log(e.name + '狂怒了！', 'bad'); fx({ t: 'e_text', i: e.idx, text: '狂怒', bad: true }); }
-      rollIntent(e);
-    });
-    if (!c.enemies[c.target] || c.enemies[c.target].hp <= 0) c.target = c.enemies.find((e) => e.hp > 0).idx;
-    c.round++;
-    commit();
+    const tgt = c.enemies[c.target].hp > 0 ? c.enemies[c.target] : alive[0];
+    if (kind === 'attack') { strike(tgt, { mult: 1, label: '普攻' }); c.next = 1; }
+    else if (kind === 'tech') useTech(T, tgt);
+    else if (kind === 'skill') useSkill(arg, tgt);
+    else if (kind === 'item') useItem(arg, true);
+    else if (kind === 'defend') { log(hasShield() ? '你舉起盾。' : '你架起兵器防禦。'); fx({ t: 'p_text', text: '防禦' }); }
+    else if (kind === 'wait') { S.fat = clamp(S.fat - 4, 0, 100); log('你調勻呼吸，疲累 −4'); fx({ t: 'p_text', text: '調息' }); }
+    else return;
+    atbHand(AA.w);
   }
   function rollRarity(w) { return pickW(w); }
   function victory() {
@@ -3648,7 +3688,7 @@ window.SHL = (function () {
     // DEV-WX（SPEC-WX；純函式本體在 SHL_TIME）
     windAt, wxEventAt: wxEvent, wxSince, forecast: (t, n) => TM.forecast(t === undefined ? S.t : t, n), sheltered, stealthMult: (t) => TM.stealthMult(t === undefined ? S.t : t),
     skyInfo, lookSky, clearRoad, blockedEdge, fireBlock, fireBlockText, wxFxMult, wxHitAdd, omenLine, wxTownAdj, wxCampRiskMul, harshWx, aftermathInfo, edgeOpen, windName, evName, wxDayName, wxPoints, wxHerbMax, woodMult, snowpack, rainCoat, wxStatus,
-    combatAction, combatActions, combatOrder, takeFx, toggleRetreat, toggleDrop, retreatChance, selWt, setTarget, playerSpeed, lootDone,
+    combatAction, combatActions, combatOrder, combatView, combatDecide, takeFx, toggleRetreat, toggleDrop, retreatChance, selWt, setTarget, playerSpeed, lootDone,
     eventChoose, eventDone, setOverlay, setProfTab, setJournalTab, sysCamp,
     // DEV-LAW：js/law.js 用的內部介面（不給 UI 用）
     _attachLaw: (L) => { LAW = L; },

@@ -482,11 +482,11 @@ async function exploreUntil(page, pred, max) {
   await click(page, 'act-attack');
   await page.waitForTimeout(140);
   const mid = await page.evaluate(() => ({ nums: document.querySelectorAll('.fnum').length, round: window.SHL.state.combat ? window.SHL.state.combat.round : 0, domRound: document.querySelector('[data-testid=round]').textContent }));
-  check('#7 出手後先演出（傷害數字跳出），畫面還停在上一回合', mid.nums >= 1 && mid.domRound === '第 1 回合', mid);
+  check('#7 出手後先演出（傷害數字跳出），畫面還停在上一回合', mid.nums >= 1 && mid.domRound === '第 1 手', mid);
   await shot(page, '13-combat-fx.png');
   await page.waitForTimeout(2200);
   const aft = await page.evaluate(() => ({ nums: document.querySelectorAll('.fnum').length, domRound: document.querySelector('[data-testid=round]') ? document.querySelector('[data-testid=round]').textContent : 'x', round: window.SHL.state.combat ? window.SHL.state.combat.round : 0 }));
-  check('演出結束後畫面換成新狀態', aft.nums === 0 && (aft.round === 0 || aft.domRound === '第 ' + aft.round + ' 回合'), aft);
+  check('演出結束後畫面換成新狀態', aft.nums === 0 && (aft.round === 0 || aft.domRound === '第 ' + aft.round + ' 手'), aft);
   if (aft.round) {
     await click(page, 'act-attack'); await click(page, 'act-attack');
     const fast = await page.evaluate(() => window.SHL.state.combat ? window.SHL.state.combat.round : 99);
