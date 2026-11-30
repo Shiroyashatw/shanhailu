@@ -1971,6 +1971,7 @@ window.SHL = (function () {
     S.event = ev; S.scene = 'event';
     const done = (t, cls) => { ev.result = t; log(t, cls); };
     const truth = liveTruth(r);
+    TM.emit('rumor.done', { kind: r.kind, truth }); // DEV-GUIDE-c（SPEC-GUIDE 4.3）：查證一則傳聞，只發事件（在任何擲骰之前，不動 S.rng）
     if (truth === 'true' && r.kind === 'site') { ev.dyn.text = DYN.investigated(r); S.rumors = S.rumors.filter((x) => x.id !== r.id); done(ev.dyn.text, 'good'); } // DEV-DYN：靠近即標
     else if (truth === 'true') {
       if (r.kind === 'beast') {
@@ -2400,6 +2401,7 @@ window.SHL = (function () {
       ev.result = '地圖上多了一個地方：' + D.NODES[e.node].name + '。';
     }
     log(ev.result, 'good');
+    TM.emit('explore.find', { node: id, what: e.kind === 'lore' ? 'codex' : e.kind }); // DEV-GUIDE-c（SPEC-GUIDE 4.3）：只發事件
     S.event = ev; S.scene = 'event'; S.townTab = null; S.say = null; S.street = null; S.trade = null;
     commit();
   }

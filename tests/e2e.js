@@ -198,6 +198,9 @@ async function exploreUntil(page, pred, max) {
 
   await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0');
   await page.waitForSelector('[data-testid=town]');
+  // DEV-GUIDE-c：第一批門路上線後，客棧傳聞多半先講門路（不佔 3 格）、路上事件池多了上門（權重 2）；這一套驗的是原本的走法與版面，
+  //   開頭先切引導「只留頁」（傳聞、路上事件跟沒有門路時逐則相同），標題與取名那段之前切回全開。引導本身在 e2e-devguide*.js 驗。
+  await page.evaluate(() => window.SHL_GUIDE && window.SHL_GUIDE.uiAct('opt:2'));
   let s = await st(page), s2;
 
   // ===== 1. 開局：城鎮平面圖（街上） =====
@@ -479,6 +482,7 @@ async function exploreUntil(page, pred, max) {
   await page.evaluate(() => { const G = window.SHL; G.state.combat = null; G.state.corrupt = 0; G.enterHere(); G.save(); });
 
   // ===== 11. 戰鬥演出（開啟動畫） =====
+  await page.evaluate(() => window.SHL_GUIDE && window.SHL_GUIDE.uiAct('opt:0')); // DEV-GUIDE-c：切回全開
   await page.goto(base + 'index.html');
   await page.waitForSelector('[data-testid=wild]');
   await page.evaluate(() => { const G = window.SHL; G.state.hp = G.maxHp(); G._debug.startCombat(['corpse'], { type: 'wild', node: 'qingwu' }); G.setOverlay(null); });
