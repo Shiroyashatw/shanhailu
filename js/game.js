@@ -3174,12 +3174,13 @@ window.SHL = (function () {
   function rollIntent(e) {
     const E = D.ENEMIES[e.id];
     let k; const ch = e.charged;
-    if (e.charged) { k = 'heavy'; e.charged = false; }
+    if (e.charged) { k = e.charged === 'spell' ? 'spell' : 'heavy'; e.charged = false; } // DEV-MAGIC-e：吟唱之後必為施術
     else { k = E.pat[e.pi % E.pat.length]; e.pi++; if (k === 'heavy' && !E.heavy) k = 'atk'; }
     const m = (e.raged ? 1.3 : 1) * (e.dmgMul || 1); let range = null; // DEV-GRAVE：墓主不安的傷害倍率
     if (k === 'heavy') { const h = E.heavy || [E.dmg[0] * 2, E.dmg[1] * 2]; range = [Math.round(h[0] * m), Math.round(h[1] * m)]; }
-    else if (k !== 'guard' && k !== 'charge') range = [Math.round(E.dmg[0] * m), Math.round(E.dmg[1] * m)];
-    e.intent = ch ? { k, range, ch: true } : { k, range }; // ch：蓄力換來的重擊（打斷時要重抽）
+    else if (k === 'spell') range = [Math.round(E.spell.dmg[0] * m), Math.round(E.spell.dmg[1] * m)];
+    else if (k !== 'guard' && k !== 'charge' && k !== 'chant') range = [Math.round(E.dmg[0] * m), Math.round(E.dmg[1] * m)];
+    e.intent = ch ? { k, range, ch: true } : { k, range }; // ch：蓄力換來的重擊、吟唱換來的施術（打斷時要重抽）
   }
   function startCombat(ids, ctx, opts) {
     opts = opts || {};
@@ -3217,7 +3218,7 @@ window.SHL = (function () {
     return us;
   }
   // 失衡換成條；打斷（目標正在蓄力，或手上是蓄力換來的重擊）要重抽意圖（§5.3 第 10 列）
-  function stagNow(e, open) { const it = e.intent; if (AT.stagger(e, open) && it && (it.k === 'charge' || it.ch)) rollIntent(e); }
+  function stagNow(e, open) { const it = e.intent; if (AT.stagger(e, open) && it && (it.k === 'charge' || it.k === 'chant' || it.ch)) rollIntent(e); }
   // 每件事之後：失衡換成條、首領狂怒（目前意圖立刻 ×1.3）、生死。回傳 true＝戰鬥結束
   function atbSettle() {
     const c = S.combat; if (!c) return true;
@@ -3412,7 +3413,7 @@ window.SHL = (function () {
       fx({ t: 'p_hit', i: tgt.idx, d, hp: Math.max(0, tgt.hp), kind: 'fu' });
       gainProf('dun', 5, D.ENEMIES[tgt.id].lv);
       if (tgt.hp <= 0) return killEnemy(tgt);
-      if (tgt.charged || (tgt.intent && tgt.intent.k === 'charge')) { tgt.charged = false; tgt.stag = 1; log(tgt.name + '的蓄力被打斷。', 'good'); fx({ t: 'e_text', i: tgt.idx, text: '打斷' }); }
+      if (tgt.charged || (tgt.intent && (tgt.intent.k === 'charge' || tgt.intent.k === 'chant'))) { tgt.charged = false; tgt.stag = 1; log(tgt.name + '的蓄力被打斷。', 'good'); fx({ t: 'e_text', i: tgt.idx, text: '打斷' }); }
       return;
     }
     const times = T.times || 1;
@@ -3437,7 +3438,7 @@ window.SHL = (function () {
     else if (k === 'pozhen') {
       c.enemies.filter((e) => e.hp > 0).forEach((e) => {
         strike(e, { mult: 0.9, label: '破陣' });
-        if (e.hp > 0 && (e.charged || (e.intent && e.intent.k === 'charge'))) { e.charged = false; e.stag = 1; fx({ t: 'e_text', i: e.idx, text: '打斷' }); }
+        if (e.hp > 0 && (e.charged || (e.intent && (e.intent.k === 'charge' || e.intent.k === 'chant')))) { e.charged = false; e.stag = 1; fx({ t: 'e_text', i: e.idx, text: '打斷' }); }
       });
       c.next = 1;
     } else if (k === 'yaying') { log('你退進影子裡。', 'good'); fx({ t: 'p_text', text: '鴉影' }); }
@@ -3448,6 +3449,8 @@ window.SHL = (function () {
     if (!it) return;
     if (it.k === 'guard') { e.guard = 6; log(e.name + '架起防禦 +6'); fx({ t: 'e_text', i: e.idx, text: '防禦' }); return; }
     if (it.k === 'charge') { e.charged = true; log(e.name + ' 蓄力：下一次出手必為重擊', 'bad'); fx({ t: 'e_text', i: e.idx, text: '蓄力', bad: true }); return; }
+    const SP = it.k === 'spell' ? D.ENEMIES[e.id].spell : null; // DEV-MAGIC-e：敵人吟唱（SPEC-MAGIC 10.1）
+    if (it.k === 'chant') { e.charged = 'spell'; log(e.name + '開始吟唱〈' + D.ENEMIES[e.id].spell.name + '〉：下一次出手必為施術', 'bad'); fx({ t: 'e_text', i: e.idx, text: '吟唱', bad: true }); return; }
     gainProf('shan', 2, lv);
     fx({ t: 'e_act', i: e.idx });
     if (c.shadow || rnd() < clamp(dodgeChance() + (c.evade || 0), 0, 0.95)) { log('你閃過了' + e.name + '的攻擊。'); fx({ t: 'e_miss', i: e.idx }); return; }
@@ -3465,10 +3468,10 @@ window.SHL = (function () {
     S.hp -= d;
     if (c.chant && MG()) MG().hurt(d, it.k === 'heavy'); // DEV-MAGIC-a：吟唱中真的被扣到生命，判打斷
     if (ac === 'light') gainProf('qing', 2, lv); else if (ac === 'heavy') gainProf('zhong', 2, lv);
-    const verb = { heavy: '重擊', bleed: '撕咬', poison: '毒咬', drain: '吸血', corrupt: '紅霧撲面' }[it.k] || '攻擊';
+    const verb = SP ? '施〈' + SP.name + '〉' : { heavy: '重擊', bleed: '撕咬', poison: '毒咬', drain: '吸血', corrupt: '紅霧撲面' }[it.k] || '攻擊';
     log(e.name + verb + '，你受到 ' + d + ' 傷害', it.k === 'heavy' ? 'bad' : '');
     fx({ t: 'e_hit', i: e.idx, d, heavy: it.k === 'heavy', php: Math.max(0, S.hp) });
-    if (S.hp <= 0) { S.stats.cause = e.name + (it.k === 'heavy' ? '的重擊' : '的攻擊'); return; }
+    if (S.hp <= 0) { S.stats.cause = e.name + (SP ? '的〈' + SP.name + '〉' : it.k === 'heavy' ? '的重擊' : '的攻擊'); return; }
     if (it.k === 'bleed' && !c.defend) {
       const res = affixSum('bleedres') + (attrVal('xin') - 10) * 3;
       if (rnd() * 100 >= res) { c.bleed = 3; log('你開始流血（3 息）', 'bad'); fx({ t: 'p_text', text: '流血', bad: true }); }
@@ -3478,6 +3481,7 @@ window.SHL = (function () {
     else if (it.k === 'poison' && !c.defend) { c.poison = 3; log('你中毒了（3 息）', 'bad'); fx({ t: 'p_text', text: '中毒', bad: true }); }
     if (it.k === 'drain') { const h = Math.ceil(d / 2); e.hp = Math.min(e.max, e.hp + h); log(e.name + '吸了你的血，回復 ' + h); fx({ t: 'e_heal', i: e.idx, d: h, hp: e.hp }); }
     if (it.k === 'corrupt') { addCorrupt(c.defend ? 1 : 3); fx({ t: 'p_text', text: '侵蝕', bad: true }); }
+    if (SP && SP.corrupt) { addCorrupt(c.defend ? SP.corrupt / 2 : SP.corrupt); fx({ t: 'p_text', text: '侵蝕', bad: true }); } // 防禦時減半
     if (c.defend && hasShield() && perk('dun', 25) && e.hp > 0) { const rf = ri(2, 4); e.hp -= rf; log('盾面反震，' + e.name + '受到 ' + rf + ' 傷害'); fx({ t: 'p_hit', i: e.idx, d: rf, hp: Math.max(0, e.hp), kind: 'fu' }); if (e.hp <= 0) killEnemy(e); }
   }
   // kind: attack／tech／skill／defend／item／wait／retreat／potion（舊鍵）／do（行動列 id）
@@ -3746,7 +3750,7 @@ window.SHL = (function () {
       canAdd, nodeState, gatherFat, gatherYield, perk, stackOf, // DEV-ROUTE 用；stackOf：DEV-BLACK
       ext: (id, h) => { EXT[id] = h; }, boundIt, // DEV-MIL 用
       sleepToMorning, // DEV-NPC-B1：借宿
-      cb: { hand: atbHand, settle: atbSettle, advance: () => AT.advance(S.combat.atb, ATB_H), kill: killEnemy, fx, hitChance }, // DEV-MAGIC-a：術的戰鬥結算
+      cb: { hand: atbHand, settle: atbSettle, advance: () => AT.advance(S.combat.atb, ATB_H), kill: killEnemy, fx, hitChance, end: endCombat }, // DEV-MAGIC-a：術的戰鬥結算；end：DEV-MAGIC-e 比武用禁術判輸
       // DEV-DYN 用
       arrive, wri, pickW, gameEvent, itemName, lootEq, questProgress, riskR, walkMult, tideOn, inTide, townHurt, seasonOf, weatherAt, routeRisk, priceTable, avgPrice, localBeast, removeMat, newDay, worldTick, loadBand, buysHere, priceBonus, // priceBonus：DEV-SICK 流浪商人
       addRumor, newRumor, addCorrupt, fBuff }, // DEV-SEASON-2：節慶給的傳聞、侵蝕、暖身

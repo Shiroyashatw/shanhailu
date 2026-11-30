@@ -1061,12 +1061,13 @@
   }
 
   // ---------- 戰鬥 ----------
-  const INTENT = { atk: ['⚔ 攻擊', ''], heavy: ['✕ 重擊', 'heavy'], bleed: ['撕咬・流血', ''], poison: ['毒咬・下毒', 'poison'], drain: ['吸血', 'poison'], corrupt: ['紅霧・侵蝕', 'heavy'] };
+  const INTENT = { atk: ['⚔ 攻擊', ''], heavy: ['✕ 重擊', 'heavy'], bleed: ['撕咬・流血', ''], poison: ['毒咬・下毒', 'poison'], drain: ['吸血', 'poison'], corrupt: ['紅霧・侵蝕', 'heavy'], spell: ['✦ 施術', 'heavy'] }; // DEV-MAGIC-e：spell 施術
   function intentHtml(e, stun) {
     const it = e.intent; if (!it) return '';
     if (stun) return '<div class="intent guard">措手不及</div>';
     if (e.sb || e.stag > 0) return '<div class="intent guard">失衡：還沒站穩</div>';
     if (it.k === 'charge') return '<div class="intent charge" title="蓄力：下一次出手必為重擊">蓄力：將重擊</div>';
+    if (it.k === 'chant') return '<div class="intent charge" title="吟唱：下一次出手必為施術；打得斷">○ 吟唱：將施術</div>'; // DEV-MAGIC-e
     if (it.k === 'guard') return '<div class="intent guard">◆ 防禦 +6</div>';
     const I = INTENT[it.k] || INTENT.atk;
     return '<div class="intent ' + I[1] + '">' + I[0] + ' ' + it.range[0] + '–' + it.range[1] + '</div>';
@@ -1082,7 +1083,7 @@
   }
   // ---------- DEV-ATB-2 出手順序列（SPEC-ATB 重啟對照 R.3）：上方中央 8 格，接下來的出手由左到右，同一單位可重複 ----------
   const AT = window.SHL_ATB;
-  const IMARK = { atk: ['●', '攻擊'], heavy: ['▲', '重擊'], bleed: ['◆', '流血'], poison: ['■', '下毒'], drain: ['◐', '吸血'], corrupt: ['★', '侵蝕'], charge: ['△', '蓄力'], guard: ['□', '防禦'] }; // §10.1 記號不靠顏色
+  const IMARK = { atk: ['●', '攻擊'], heavy: ['▲', '重擊'], bleed: ['◆', '流血'], poison: ['■', '下毒'], drain: ['◐', '吸血'], corrupt: ['★', '侵蝕'], charge: ['△', '蓄力'], guard: ['□', '防禦'], chant: ['○', '吟唱'], spell: ['✦', '施術'] }; // §10.1 記號不靠顏色；chant、spell：DEV-MAGIC-e
   let orderPeek = null; // 預演中的行動（null＝沒有預演）
   // 後搖剩幾息 N＝(−b)÷(10×v)：N<1 進位到 0.1、N≥1 進位到 0.5（§8.0.3 第 4 點）
   function lagTxt(b, v) { const n = -b / (10 * v); return String(n < 1 ? Math.ceil(n * 10 - 1e-9) / 10 : Math.ceil(n * 2 - 1e-9) / 2); }

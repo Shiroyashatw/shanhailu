@@ -14,7 +14,7 @@ const { serve, ROOT } = require('./lib-serve');
 const SHOTS = process.env.SHOTS_DIR ? path.resolve(ROOT, process.env.SHOTS_DIR) : path.join(ROOT, 'docs/evidence/shots-devatb-1130');
 const WANT_SHOTS = process.argv.includes('--shots');
 const SEED = 20261130;
-const K2_LOCK = 16; // DEV-ATB-3 押前線固定種子 40 局的全過局數（窯屍 8、亡卒 9 之後量到）
+const K2_LOCK = 11; // DEV-ATB-3 押前線固定種子 40 局的全過局數（窯屍 8、亡卒 9 之後量到 16；DEV-MAGIC-e 酉神殘影改唸咒後 11：前線三波沒有會唸咒的敵人，變的是前面 AC-ATB-21 打酉神殘影留在快照裡的狀態）
 const results = [];
 function check(name, ok, detail) {
   results.push({ name, ok: !!ok });
@@ -158,7 +158,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const a13 = await ev(page, `const E = D.ENEMIES; const ids = Object.keys(E); return { bad: ids.filter((k) => !(Number.isInteger(E[k].spd) && E[k].spd >= 5 && E[k].spd <= 14)), v: ['bug', 'serpent', 'wolf', 'bandit', 'boar', 'corpse', 'golem', 'patrol', 'hunter', 'hunter_elite', 'escort_guard', 'keeper'].map((k) => E[k] ? AT.vOf(E[k].spd) : null) };`);
   check('AC-ATB-13 每個敵人都有速度（5–14 的整數）；壓縮後 毒蟲 12、祭蛇 11.5、狼 11、劫匪 10、山豬 9、窯屍 9（DEV-ATB-3 速度 6→8）、守墓俑 7.5；巡邏兵 10、賞金獵人 10.5、精銳獵人 9、行商護衛 10、守墓人 10', a13.bad.length === 0 && a13.v.join() === '12,11.5,11,10,9,9,7.5,10,10.5,9,10,10', a13);
   const a21 = await ev(page, `const ks = new Set(); ['wolf', 'boar', 'bug', 'leech', 'bogcorpse', 'wraith', 'tomblord', 'rooster'].forEach((id) => { const c = fight([id]); big(c); for (let i = 0; i < 30; i++) { keep(); ks.add(c.enemies[0].intent.k); G.combatAction(i % 3 ? 'attack' : 'defend'); } }); reset(); return [...ks].sort();`);
-  check('AC-ATB-21 意圖只有 8 種（攻擊、重擊、流血、下毒、吸血、侵蝕、蓄力、防禦）；失衡、狂怒都是狀態', a21.every((k) => ['atk', 'heavy', 'bleed', 'poison', 'drain', 'corrupt', 'charge', 'guard'].includes(k)), a21);
+  check('AC-ATB-21 意圖只有 10 種（攻擊、重擊、流血、下毒、吸血、侵蝕、蓄力、防禦；DEV-MAGIC-e 加吟唱、施術）；失衡、狂怒都是狀態', a21.every((k) => ['atk', 'heavy', 'bleed', 'poison', 'drain', 'corrupt', 'charge', 'guard', 'chant', 'spell'].includes(k)), a21);
   const a22 = await ev(page, `const c = fight(['bandit']); big(c); keep(); G.combatAction('defend'); const d1 = c.defend; G.combatAction('attack'); return [d1, c.defend];`);
   check('AC-ATB-22 防禦「到你下次出手前」：防禦後一直有效，你下一手開始時清掉', a22.join() === 'true,false', a22);
 

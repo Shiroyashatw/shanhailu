@@ -61,7 +61,7 @@ module.exports = function runD(ctx) {
       if (n > 40) { G.combatAction('retreat'); continue; }
       if (fr < 0.45 && pot) { G.combatAction('potion'); continue; }
       if (fr < 0.25 && !pot) { G.combatAction('retreat'); continue; }
-      const heavy = c.enemies.some((e) => e.hp > 0 && e.intent && (e.intent.k === 'heavy' || e.intent.k === 'corrupt')); // 紅霧的侵蝕也防（防禦時侵蝕 +1、不防 +3）
+      const heavy = c.enemies.some((e) => e.hp > 0 && e.intent && (e.intent.k === 'heavy' || e.intent.k === 'corrupt' || e.intent.k === 'spell')); // DEV-MAGIC-e：敵人施術也防 // 紅霧的侵蝕也防（防禦時侵蝕 +1、不防 +3）
       G.combatAction(heavy ? 'defend' : 'attack');
     }
     if (s.combat && !s.dead) { s.combat = null; s.scene = 'dungeon'; } // 80 手還沒分勝負：當作脫身（極少見）

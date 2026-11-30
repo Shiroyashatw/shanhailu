@@ -168,13 +168,13 @@ window.SHL_DATA = (function () {
     corpse: { name: '窯屍', g: '屍', lv: 15, hp: 26, dmg: [4, 7], heavy: [12, 16], spd: 8, armor: 2, pat: ['atk', 'charge', 'atk', 'guard'] }, // DEV-ATB-3：速度 6→8（行動條下押前線太容易，SPEC-ATB DEV-ATB-3 調整紀錄）
     corpse_king: { name: '窯屍王', g: '王', lv: 35, hp: 60, dmg: [6, 9], heavy: [16, 22], spd: 8, armor: 4, boss: true, pat: ['atk', 'charge', 'bleed', 'atk', 'guard'] }, // DEV-DUN-d：速度 7→8，首領不比自己的手下（窯屍 8）慢（SPEC-ATB 首領 ≤12）
     serpent: { name: '沉淵祭蛇', g: '蛇', lv: 35, hp: 40, dmg: [7, 10], spd: 13, armor: 2, pat: ['atk', 'bleed', 'atk', 'guard'] },
-    shaman: { name: '祭窟巫祝', g: '巫', lv: 55, hp: 95, dmg: [9, 12], heavy: [22, 28], spd: 9, armor: 5, boss: true, pat: ['atk', 'charge', 'bleed', 'guard', 'atk'] },
+    shaman: { name: '祭窟巫祝', g: '巫', lv: 55, hp: 95, dmg: [9, 12], heavy: [22, 28], spd: 9, armor: 5, boss: true, pat: ['atk', 'chant', 'bleed', 'guard', 'atk'], spell: { name: '血霧咒', dmg: [18, 24], corrupt: 2 } }, // DEV-MAGIC-e：蓄力換成吟唱（SPEC-MAGIC 10.2）
     leech: { name: '沼蛭', g: '蛭', lv: 20, hp: 24, dmg: [3, 5], spd: 9, armor: 0, beast: true, pat: ['drain', 'poison', 'atk'], skin: [0, 0], meat: [0, 0], extra: 'leech_gland' },
     bogcorpse: { name: '沼屍', g: '沼', lv: 30, hp: 42, dmg: [6, 9], heavy: [14, 18], spd: 5, armor: 3, pat: ['atk', 'poison', 'charge', 'atk'] },
     deserter: { name: '逃兵', g: '逃', lv: 20, hp: 30, dmg: [5, 8], heavy: [12, 16], spd: 10, armor: 4, pat: ['atk', 'guard', 'charge', 'atk'], silver: [6, 16], drop: ['dogtag', 0.4] },
     wraith: { name: '紅霧妖', g: '霧', lv: 45, hp: 34, dmg: [7, 10], spd: 13, armor: 0, pat: ['corrupt', 'atk', 'bleed'] },
     soldier_dead: { name: '遠征亡卒', g: '卒', lv: 50, hp: 50, dmg: [8, 11], heavy: [18, 24], spd: 9, armor: 6, pat: ['atk', 'guard', 'charge', 'atk'], drop: ['dogtag', 0.6] }, // DEV-ATB-3：速度 8→9（同上）
-    rooster: { name: '酉神殘影', g: '酉', lv: 80, hp: 160, dmg: [11, 15], heavy: [26, 34], spd: 12, armor: 5, boss: true, pat: ['atk', 'corrupt', 'charge', 'bleed', 'atk', 'guard'] },
+    rooster: { name: '酉神殘影', g: '酉', lv: 80, hp: 160, dmg: [11, 15], heavy: [26, 34], spd: 12, armor: 5, boss: true, pat: ['atk', 'chant', 'charge', 'bleed', 'atk', 'guard'], spell: { name: '啼霧', dmg: [11, 15], corrupt: 4 } }, // DEV-MAGIC-e：紅霧換成吟唱（SPEC-MAGIC 10.2）
     golem: { name: '守墓俑', g: '俑', lv: 40, hp: 55, dmg: [6, 9], heavy: [16, 20], spd: 5, armor: 9, pat: ['guard', 'atk', 'charge', 'atk'] },
     tomblord: { name: '墓主', g: '墓', lv: 60, hp: 100, dmg: [9, 12], heavy: [20, 26], spd: 8, armor: 6, boss: true, pat: ['atk', 'drain', 'charge', 'bleed', 'guard'] },
     xiao: { name: '山魈', g: '魈', lv: 70, hp: 120, dmg: [10, 14], heavy: [24, 30], spd: 11, armor: 6, boss: true, pat: ['atk', 'charge', 'atk', 'bleed', 'guard'] },

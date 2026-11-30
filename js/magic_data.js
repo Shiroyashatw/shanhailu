@@ -4,7 +4,7 @@
  * DEV-MAGIC-a 做祝（zhu）；DEV-MAGIC-b 做咒（zhou）：反噬 back、反噬值 CURSE、咒法、裂骨咒、借命咒、老沼民、凝神丸。
  * DEV-MAGIC-c 做符（fu）：paper＝符紙物品；符不進 S.spells、不併進行動條（走道具）；製符的技能表在 js/craft_fu.js。
  * DEV-MAGIC-d 做霧（wu）：三個禁術（price／perFight／only、side.forbidden、req.corruptMin）、D.AGE_STEPS、D.MAGIC.FORBID、霧經殘頁、「妖術」（掛到 D.LAW）。
- * 會唸咒的敵人（e）還沒做。
+ * DEV-MAGIC-e：會唸咒的敵人（敵人的 spell 欄與 pat 的 chant 寫在 data.js；鬥坑術者 pit_s1m–8m 在本檔末尾補）、比武的禁術。
  * lv＝學習門檻（師承、殘頁都要該派熟練到 lv；師承另寫 req.prof 時以它為準），也是戰外放的經驗難度；施放不看 lv（見 DEV-MAGIC-b 回報）。
  */
 (function () {
@@ -229,6 +229,17 @@
     wuOldLog: '你在睡夢裡走了。', wuOldCause: '壽終',
     wuTasteChip: '失味', wuChar: '禁術留下的', wuCharNone: '還沒有。', wuCharAge: '老了 {n} 歲', wuCharHand: { left: '左手廢了', right: '右手廢了' }, wuCharMax: '霧蝕：生命上限 −{n}',
     wuEpi: '用過禁術：{list}',
+    wuFoul: '台下一片嘩然：「妖術！」裁判當場判你輸。', wuFoulAsk: '這是大會比武：用禁術，當場判輸，台下的人都會看見。', wuSpar: '比武不會死，用不上', // DEV-MAGIC-e
     tabBk: '反噬 {v}/{m}', rxBtn: '學凝神丸', rxNote: '{cost} 兩・懸壺社的方子：氣 +15、反噬 −20', rxDone: '學會了良方「凝神丸」。',
   };
+
+  // DEV-MAGIC-e 鬥坑術者（10.3）〔暫〕：名冊上五個鬥士裡約一個會唸咒；照該強度的鬥士複製，生命 ×0.85，蓄力換成吟唱，
+  //   施〈裂骨咒〉＝該強度重擊 ×0.85。只換玩家對上他的那一場（js/pit.js 的 foeId 問 SHL_MAGIC.pitFoe），NPC 之間的勝負照舊
+  D.MAGIC.PIT = { p: 0.2, hp: 0.85, dmg: 0.85, spell: '裂骨咒' };
+  for (let n = 1; n <= 8; n++) {
+    const E = D.ENEMIES['pit_s' + n], P = D.MAGIC.PIT; if (!E) continue;
+    const h = E.heavy || [E.dmg[0] * 2, E.dmg[1] * 2];
+    D.ENEMIES['pit_s' + n + 'm'] = Object.assign({}, E, { hp: Math.round(E.hp * P.hp), pat: E.pat.map((k) => (k === 'charge' ? 'chant' : k)), spell: { name: P.spell, dmg: h.map((x) => Math.round(x * P.dmg)) } });
+  }
+  if (D.PIT_STR) D.PIT_STR.pat.chant = '唸咒';
 })();
