@@ -76,6 +76,7 @@
 - `js/dun_data.js`、`js/dun_gen.js`、`js/dun.js`、`js/ui_dun.js`、`css/dun.css`：新制地城（SPEC-DUN v0.2；DEV-DUN-a 網格與探索框架）。`D.DUNGEONS` 有 `size` 欄的走新制（目前只有亂葬古窯；其他三座照舊，DEV-DUN-d 才搬）：每層第一次走下去才用世界擲骰生成方格圖（`dun_gen.js` 純函式，同一輪重進、讀檔都一樣）、房與道、主線與樓梯、戰爭迷霧（視野先固定 2）、點相鄰格走一步／點遠處見過的格自動走（每步 5 分鐘）、上下樓、只在樓梯格撤出、熟路、輪次（小型每日、中型 7 日、大型 30 日）、怪群先只守點、王房與深層樓梯的開法；存檔 `S.dun`
 - `js/magic_data.js`、`js/magic.js`：氣與術（SPEC-MAGIC v0.2；DEV-MAGIC-a 氣與祝）。`D.SPELLS` 一個術一筆（派、門檻、耗用 `use`、吟唱 `cast`、後搖 `W`、冷卻、效果積木 `fx`、能在哪放 `when`、學法 `src`），戰鬥用的自動併進 `D.ATB.ACT`；熟練度第五頁「術」（祝法）、殘頁。`magic.js`：氣的上限與回復（睡床、露宿、打坐、醒著、待機）、戰鬥施術（付氣、吟唱、被打斷、護盾）、戰外施術（祝火生火、止血祝、掌燈祝的夜路修正、引歸咒等地城的 `channel`／`recall`）、神廟裡火類術點不著、學術（老礦工、懸壺社、義莊窯邊廬、殘頁）、對人施術先過 `canTarget`。沒學過術時一律不動、不顯示
 - `js/dun_data.js`、`js/dun_gen.js`、`js/dun.js`、`js/dun_events.js`、`js/ui_dun.js`、`css/dun.css`：新制地城（SPEC-DUN v0.2；DEV-DUN-a 網格與探索框架）。`D.DUNGEONS` 有 `size` 欄的走新制（目前只有亂葬古窯；其他三座照舊，DEV-DUN-d 才搬）：每層第一次走下去才用世界擲骰生成方格圖（`dun_gen.js` 純函式，同一輪重進、讀檔都一樣）、房與道、主線與樓梯、戰爭迷霧（視野先固定 2）、點相鄰格走一步／點遠處見過的格自動走（每步 5 分鐘）、上下樓、只在樓梯格撤出、熟路、輪次（小型每日、中型 7 日、大型 30 日）、王房與深層樓梯的開法；存檔 `S.dun`。DEV-DUN-b 明雷與照明：每走一步（或等、點燈、丟肉、下夾子、側耳細聽）每群怪動一次（快慢照敵人速度、巡邏與守點、感知照亮著／負重／探幽、追擊與追丟回家、吃餌、受困、戰鬥的聲音），先手照看不看得到（你摸上去先手、牠從視野外撲上來＝被伏擊），照明值 0–3（視野＝1＋照明值；提燈燒油、火把用柴與火折子；照明術只留接口），自動走被追就停。DEV-DUN-c 房間內容與回程：陷阱（察覺、觸發、拆；接傷口與生病）、寶箱（開、撬鎖，最遠死路的那個）、事件（`js/dun_events.js` 第一批 10 件，小事件格式）、休息房（歇腳、生火、睡）、採集點、菁英；都在怪群與巡邏路線之後才擲，不動前兩包的格局；回程卷軸（天星分號、撿骨師的棚子每日各 1 份 60 兩，讀 2 步）、`SHL_DUN.channel` 與回程術接口（`SHL_MAGIC.dunRecall`）；提燈上架。
+- `js/magic_data.js`、`js/magic.js`：氣與術（SPEC-MAGIC v0.2；DEV-MAGIC-a 氣與祝）。`D.SPELLS` 一個術一筆（派、門檻、耗用 `use`、吟唱 `cast`、後搖 `W`、冷卻、效果積木 `fx`、能在哪放 `when`、學法 `src`），戰鬥用的自動併進 `D.ATB.ACT`；熟練度第五頁「術」（祝法）、殘頁。`magic.js`：氣的上限與回復（睡床、露宿、打坐、醒著、待機）、戰鬥施術（付氣、吟唱、被打斷、護盾）、戰外施術（祝火生火、止血祝、掌燈祝的夜路修正、引歸咒等地城的 `channel`／`recall`）、神廟裡火類術點不著、學術（老礦工、懸壺社、義莊窯邊廬、殘頁）、對人施術先過 `canTarget`。DEV-MAGIC-b 咒與反噬：咒法（第五頁）、裂骨咒與借命咒（沼民水寨竹樓的老沼民教）、付氣時扣立刻的反噬並加反噬值 `S.curse`（30 輕、60 重、到門檻發作成病「咒傷」，病在 `js/sick_data.js`）、右欄「噬 N」牌、施術前寫這一下加多少與離發作多遠、醒著睡著每小時退、睡床露宿另退、安神的藥退、凝神丸（懸壺社社徒在藥鋪學）；`lv` 是學習門檻。沒學過術時一律不動、不顯示
 - `tests/e2e.js`：Playwright 自動化互動驗證
 
 ## 繪圖
@@ -144,7 +145,8 @@ node tests/e2e-devdun.js --shots   # DEV-DUN-a 地城的網格與探索框架（
 node tests/e2e-devdunb.js --shots  # DEV-DUN-b 地城的明雷與照明（SPEC-DUN 第 13 節屬於 b 的條目；截圖到 docs/evidence/shots-devdunb-1130/）
 node tools/sim_dun.js 1000 400      # SPEC-DUN 第 15 節第 7 項：生成 1000 層的連通、主線、房道死路迴圈、走完一層的步數；第 4 項（DEV-DUN-b）：每種照明 400 趟的伏擊／先手比例、繞路少碰幾成、一趟的時間
 node tests/e2e-devmagic.js --shots # DEV-MAGIC-a 氣與祝（SPEC-MAGIC 第 14 節屬於 a 的條目；對照組擋掉 js/magic*.js；截圖到 docs/evidence/shots-devmagic-1130/）
-node tools/sim_atb.js magic 400     # SPEC-MAGIC 第 16 節 1–3：祝火每手輸出對武人、吟唱被打斷的比例、一場與一趟的續航
+node tests/e2e-devmagicb.js --shots # DEV-MAGIC-b 咒與反噬（SPEC-MAGIC 第 14 節屬於 b 的條目；截圖到 docs/evidence/shots-devmagicb-1130/）
+node tools/sim_atb.js magic 400     # SPEC-MAGIC 第 16 節 1–4：祝火與裂骨咒每手輸出對武人、吟唱被打斷的比例（每挨一次打）、一場與一趟的續航、咒的發作與休養
 node tools/sim_dun.js 1000          # SPEC-DUN 第 15 節第 7 項（第一版）：生成 1000 層的連通、主線長度分布、房道死路迴圈、走完一層的步數與時間
 node tests/e2e-devdunc.js --shots  # DEV-DUN-c 地城的房間內容與回程（SPEC-DUN 第 13 節屬於 c 的條目；截圖到 docs/evidence/shots-devdunc-1130/）
 node tools/sim_dun.js 1000 400      # SPEC-DUN 第 15 節第 7 項：生成 1000 層的連通、主線、房道死路迴圈、走完一層的步數；第 4 項（DEV-DUN-b）：每種照明 400 趟的伏擊／先手比例、繞路少碰幾成、一趟的時間；DEV-DUN-c：一層各種格子的數量、陷阱觸發率與傷害、一趟的收入與時間、回程卷軸值不值
