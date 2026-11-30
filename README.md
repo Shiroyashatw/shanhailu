@@ -59,6 +59,7 @@
 - `js/ui.js`：三欄渲染、戰鬥演出、拖拉、縮放
 - `js/dyn_data.js`、`js/dyn_slots.js`（產生檔，`node tools/build_dyn_slots.js`）、`js/dyn.js`、`js/dyn_events.js`、`js/dyn_town.js`、`js/ui_dyn.js`、`css/dyn.css`：動態地點與動態事件（SPEC-DYN；灰窯原 38 格空位、流寇營／獸巢／遊方市集／遺跡／廢墟／野壇、剿匪單、路上、曆法、城內、天象、勢力事件；地圖點來源 `SHL_DYN.mapPoints()`）
 - `js/ui_world.js`：世界地圖三層的介面（麵包屑、往下鑽、資訊卡）與勢力總覽
+- `js/regions.js`、`js/region_zz.js`：大區登錄表與第二區（SPEC-REGION2；DEV-REGION2-A）。`D.REGIONS[代號]` 一個大區一筆（灰窯原 `hy` 照原本寫死的值），`D.addRegion` 把主節點、路、建築、城鎮循環、管轄、瘴氣、懸賞併進既有資料表；開新大區只填一個 `js/region_<代號>.js`（＋本區的 `D.SITES`）。第二區 A 包：鎮西城（一個地點分東市、軍城、南城三坊、10 棟建築、城況、牢、白虎軍軍需）、瘴澤（瘴氣兩級：沼邊 6 小時、深處 3 小時擲一次；蒙面巾減半、祛瘴丸藥力內不累積、霧天 ×1.5）、東口關（過路費 2 兩、盤查）、瘴口村、9 個城內別名；新敵人 3 種、新物品 3 樣、鎮西物價（灰窯與渡陰平均 × 類別係數、夾在兩鎮之間，在 sites.js 產生）
 - `js/sites_data.js`、`js/sites.js`、`js/scenes_site.js`：地點模板（SPEC-NODE；DEV-NODE）。`D.SITES[點位編號]` 一筆開一個地點（灰窯原第一批 29 個）、`D.SITE_ALIAS` 21 個鎮內點別名；載入時產生 NODES／WILDS／BUILDINGS／EDGES（插進邊中間的拆段、時數守恆）、把新地點補進各系統的分區預設，並做過路費與看碑、看石等小動作；場景由 5 張分區底圖＋14 組擺件組成 `.sc-site_<id>`
 - `js/npc_data.js`、`js/npc_names.js`（產生檔，`node tools/build_npc_names.js` 從 `docs/loc/loc-npc-naming-v0.2-*.csv` 轉出）、`js/npc.js`：NPC 職位與人事（SPEC-NPC；DEV-NPC）。`D.SEATS` 33 個職位（26 個既有 NPC 用 `npc` 欄指回 np_* 編號＋義莊守墓人＋6 個隱藏副手位）、`S.world.people` 人（名字、臉、特徵、年齡、氣味、綽號，世界擲骰按種子重現）、各鎮人口上限與 latent、換人與補位（死亡、遷徙、被殺、升遷、被取代；代理、出缺打烊）、玩家所在鎮每日結／其他鎮每 30 日結、世間誌與封存、`npc.death` 與 NPC 墳接口；存檔拆 `shanhailu.save.people`／`.chron` 兩鍵
 - `js/black_data.js`、`js/black.js`：黑市與壞事（SPEC-BLACK；DEV-BLACK；規則本體 SPEC-03 DEV-09、SPEC-02 偷竊與劫道、SPEC-FAC 2.6）。物品記號 `mark`／`washed`、違禁與 `cargo()`、收贓渠道倍率、洗貨、黑水聲望、渡陰關關稅與稅卡查記號、鬼市突查、引薦、兩條暗路（`dark` 邊）與後巷（第 6 張底圖「巷弄」）、黑攤、鹽驢棚、收牌攤、岔口路障；偷竊、埋伏劫道、蒙汗藥、暗買主、懸壺社社規、黑水追殺值的按鈕、揭發鬼市、贓軍牌歸還。新地點資料放在 `black_data.js`（補進 `D.SITES`），game.js 只有幾個掛點（`_attachBlack`）
@@ -120,10 +121,11 @@ node tests/e2e-devatb.js --shots    # DEV-ATB-1 戰鬥行動條規則層（SPEC-
 node tools/sim_atb.js all 400       # SPEC-ATB R.4：同一批種子跑回合制（4adea0a 的 game.js）與行動條（enc／line／front／hunt／storm／deg 子項；ATB=0／1 只跑一邊）
 node tools/audit_season.js          # SPEC-SEASON 第 12 節第 2 項：囤貨與套利（四季 × 過渡日、議價與行會核心；audit_resale.js 加「第幾日」參數四季各跑一次）
                                     # 存活率對照：AUDIT_SEASON=0 node tools/audit_surv.js（季節表關掉）；四季採集收入在 audit_node.js 的 2b；獸潮各季次數在 sim_dyn.js 的 tidesPerSeason
+node tests/e2e-devregion2.js --shots # DEV-REGION2-A 分區框架＋通路＋鎮西城（SPEC-REGION2 第 12 節 1–12；改動前＝擋掉 js/region_zz.js；截圖到 docs/evidence/shots-devregion2-1130/）
 node tests/e2e-devdark.js --shots  # DEV-DARK-a 暗路的共用引擎（SPEC-DARK 第 13 節 a 1–6＋B-1、B-2；截圖到 docs/evidence/shots-devdark-1130/）
 node tools/sim_dark.js              # SPEC-DARK 第 15 節（a 的 D-3 匪勢、D-4 落款追查、D-5 獸潮守方、D-6 每日收量與穩賺掃描；子指令 a-d3 a-d4 a-d5 a-d6，--seeds=N --days=N）
 ```
 需要 Node 與 `playwright`（Chromium）。
 
 ## 還沒做
-數值只做到「能玩」，沒有調過平衡。同伴、偷竊（善惡與通緝已做，偷竊玩法未做）、老化、第二個區域、馬車、檢查點模式都還沒做，見 GDD v0.3 第十一節。
+數值只做到「能玩」，沒有調過平衡。同伴、偷竊（善惡與通緝已做，偷竊玩法未做）、老化、馬車、檢查點模式都還沒做，見 GDD v0.3 第十一節。第二區（瘴澤與鎮西城）只開了 A 包，B 包（其餘 10 點、屍傀、夜閉城門）與三張坊平面圖還沒做。

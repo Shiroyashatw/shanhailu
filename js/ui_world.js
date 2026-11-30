@@ -62,8 +62,10 @@
   // 野徑（trails_v1）與官道（roads_v1）：可前往地點之間的邊，沿現有道路資料走
   const TRAIL = {};
   WO.data.trails.forEach((t) => { const p = []; for (let i = 0; i < t.p.length; i += 2) p.push([t.p[i], t.p[i + 1]]); TRAIL[t.edge] = p; TRAIL[t.edge.split('-').reverse().join('-')] = p.slice().reverse(); });
-  const ROADS = WO.data.roads.filter((r) => r.k === '官道').map((r) => { const p = []; for (let i = 0; i < r.p.length; i += 2) p.push([r.p[i] + 0.5, r.p[i + 1] + 0.5]); return { a: r.a, b: r.b, p }; });
-  function roadPath(a, b) {               // 官道鏈上 a→b（清單編號）
+  const ROADS = WO.data.roads.filter((r) => r.k === '官道' || r.k === '驛路').map((r) => { const p = []; for (let i = 0; i < r.p.length; i += 2) p.push([r.p[i] + 0.5, r.p[i + 1] + 0.5]); return { a: r.a, b: r.b, p, k: r.k }; });
+  const ROADS0 = ROADS.filter((r) => r.k === '官道');
+  function roadPath(a, b) { return roadPath1(a, b, ROADS0) || roadPath1(a, b, ROADS); } // DEV-REGION2（F4）：官道鏈找不到才走驛路
+  function roadPath1(a, b, ROADS) {       // 官道（驛路）鏈上 a→b（清單編號）
     const prev = { [a]: null }, q = [a];
     while (q.length) { const x = q.shift(); if (x === b) break; ROADS.forEach((r) => { const y = r.a === x ? r.b : r.b === x ? r.a : null; if (y && !(y in prev)) { prev[y] = [x, r]; q.push(y); } }); }
     if (!(b in prev)) return null;
@@ -124,7 +126,7 @@
     Object.keys(ring).forEach((t) => {
       const n = D.NODES[t], L = ring[t], p = WO.POINTS[n.pt];
       L.forEach((pt, i) => {
-        const sp = Math.PI * Math.max(1, (L.length - 1) / 6), a = Math.PI - (sp - Math.PI) / 2 + (L.length > 1 ? (i * sp) / (L.length - 1) : Math.PI / 2), nm /* DEV-HUNT：鎮內點超過 7 個時弧往兩側延長，點距不變 */ = WO.POINTS[pt].name, b = AL[pt][1] && D.BUILDINGS[AL[pt][1]];
+        const sp = Math.PI * Math.max(1, (L.length - 1) / (L.length > 8 ? 5 : 6)) /* DEV-REGION2：9 個以上點距再拉開一點，圖示框不相疊 */, a = Math.PI - (sp - Math.PI) / 2 + (L.length > 1 ? (i * sp) / (L.length - 1) : Math.PI / 2), nm /* DEV-HUNT：鎮內點超過 7 個時弧往兩側延長，點距不變 */ = WO.POINTS[pt].name, b = AL[pt][1] && D.BUILDINGS[AL[pt][1]];
         out.push({ key: 'a:' + pt, id: t, alias: pt, x: n.x + Math.cos(a) * 1.9, y: n.y + Math.sin(a) * 1.9, n, name: nm, block: p ? p.block : '', region: regionAt(n.x, n.y), src: { id: pt, kind: '鎮內', tip: '前往' + n.name + (b ? '，直接進' + b.name : '') } });
       });
     });
@@ -152,6 +154,9 @@
   function sprite(type) { const k = KIND[type]; return k && k[0] !== 'seal' ? k[0] : null; }
   // 大陸上的七大區名牌（最遠倍率）：[名, 狀態, x, y]（原生座標＝名牌中心）
   const CHIP = [['中山', '只能遠望', 196, 104], ['南山', '尚未開放', 150, 214], ['北山', '尚未開放', 212, 26], ['西山', '東麓灰窯原可去', 74, 150], ['東山', '尚未開放', 318, 170], ['海外', '尚未開放', 40, 232], ['大荒', '禁地', 362, 268]];
+  // DEV-REGION2（F2）：開放的大區照 D.REGIONS 的 mtn／chip 改寫名牌（西山：灰窯原、鎮西可去）
+  const RGS = window.SHL_DATA && window.SHL_DATA.REGIONS ? Object.values(window.SHL_DATA.REGIONS).filter((r) => r.open && r.mtn) : [];
+  CHIP.forEach((c) => { const L = RGS.filter((r) => r.mtn === c[0]); if (L.length > 1) c[1] = L.map((r) => r.chip).join('、') + '可去'; c[4] = L.length > 0; });
   const ZONE_SHORT = (nm) => nm.replace(/^灰窯原・/, '');
   function blockShort(b) { return b ? ZONE_SHORT(b) : ''; }
   // 可前往大區（灰窯原）的外框 [x0, y0, x1, y1]（原生座標；第一次用到才算）
@@ -159,14 +164,15 @@
   function openBox() {
     if (OBOX) return OBOX;
     const g = WO.grid('regions'); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-    if (g) for (let y = 0; y < WO.H; y++) for (let x = 0; x < WO.W; x++) if (g[y * WO.W + x] === WO.OPEN_REGION) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + 1); y1 = Math.max(y1, y + 1); }
+    if (g) for (let y = 0; y < WO.H; y++) for (let x = 0; x < WO.W; x++) if ((WO.openRegions ? WO.openRegions() : [WO.OPEN_REGION]).includes(g[y * WO.W + x])) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + 1); y1 = Math.max(y1, y + 1); }
     return (OBOX = x0 < x1 ? [x0, y0, x1, y1] : [160, 146, 160, 146]);
   }
 
   // ======================= 預設視野 =======================
   // 對準此地；倍率取「已知的可前往地點全都放得進畫面、彼此不重疊」的最大一階（最多 16）
   function defaultView(S, ctx) {
-    const pts = travelItems(S, ctx).filter((o) => !o.alias && o.n.kind !== 'site'), N0 = ctx.D.NODES[S.loc];   // DEV-NODE：預設視野照原本的地點框
+    const rg = ctx.D.regionOf ? ctx.D.regionOf : () => 'hy';
+    const pts = travelItems(S, ctx).filter((o) => !o.alias && o.n.kind !== 'site' && rg(o.id) === rg(S.loc)), N0 = ctx.D.NODES[S.loc];   // DEV-NODE：預設視野照原本的地點框；DEV-REGION2：只框此地所在的大區
     if (!pts.length) return clampV({ cx: N0 ? N0.x : 160, cy: N0 ? N0.y : 146, z: ZDEF });
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     pts.concat(N0 ? [{ x: N0.x, y: N0.y }] : []).forEach((q) => { x0 = Math.min(x0, q.x); y0 = Math.min(y0, q.y); x1 = Math.max(x1, q.x); y1 = Math.max(y1, q.y); });
@@ -338,7 +344,7 @@
       const w = 76, h = 34, r0 = [Math.round(sx(x) - w / 2), Math.round(sy(y) - h / 2), w, h];
       if (!inMap(r0)) return;
       const r = place(w, h, [[r0[0], r0[1]], [r0[0], r0[1] - 24], [r0[0], r0[1] + 24], [r0[0] - 40, r0[1]], [r0[0] + 40, r0[1]]]);
-      if (r) L.chips.push({ r, nm, st, x, y, open: nm === '西山' });
+      if (r) L.chips.push({ r, nm, st, x, y, open: RGS.length ? !!CHIP.find((c) => c[0] === nm)[4] : nm === '西山' });
     });
     // ---- 只能看的點（分級出現；小而淡；名字滑過才出，城以上有常駐的名字） ----
     const cap = NAME_CAP[snapZ(z)] || 0; let named = 0;

@@ -323,8 +323,9 @@ var SITES = window.SHL_SITES, DATA = window.SHL_DATA;
 var css = '', ids = [];
 if (SITES && DATA) {
   var used = {}, bases = {}, looks = {};
-  SITES.LIST.forEach(function (pt) { var id = SITES.siteId(pt), I = SITES.INFO[id]; if (I && I.block && LOOKS[I.look] && BASES[I.block]) used[id] = I; });
-  var baseOf = function (I) { return BASES[I.look] ? I.look : I.block; }; // DEV-BLACK：巷弄自帶底圖
+  // DEV-REGION2（F6）：SITES.SCENE＝小地點＋有 look 的各大區野外主節點；底圖查大區的 base，還沒畫的退回腐沼塚地
+  Object.keys(SITES.SCENE).forEach(function (id) { var I = SITES.SCENE[id]; if (I.base && LOOKS[I.look]) used[id] = I; });
+  var baseOf = function (I) { return BASES[I.look] ? I.look : BASES[I.base] ? I.base : 'fz'; }; // DEV-BLACK：巷弄自帶底圖
   Object.keys(used).forEach(function (id) {
     var I = used[id];
     var bk = baseOf(I); if (!bases[bk]) bases[bk] = make(BASES[bk][0], BASES[bk][1], true);

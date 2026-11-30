@@ -120,6 +120,8 @@ window.SHL_SICK = (function () {
     if (x.acc[key] >= lim * C.omenAt) omen(key);
     if (x.acc[key] >= lim) { x.acc[key] = 0; x.om[key] = false; trigger(id, how, base); }
   }
+  function zhangLv(loc) { return (C.zhangLv && C.zhangLv[loc]) || 0; }
+  function zhangMul(wx) { const s = K.S, h = s.equip && s.equip.head, m = h && G.eqBase ? G.eqBase(h).zhangMask || 1 : 1; return (wx === 'fog' || wx === 'heavyfog' ? C.zhangFog : 1) * m; }
   function accReset(key) { const x = K.S && K.S.sick; if (x && (x.acc[key] || x.om[key])) { x.acc[key] = 0; x.om[key] = false; } }
 
   // ================= 條件：逐片累積 =================
@@ -144,7 +146,9 @@ window.SHL_SICK = (function () {
     const wd = TM.wdayOf(e.t0), wetDone = C.wetOncePerDay && s.sick && s.sick.wetDay === wd;
     if (out && !wetDone && C.wetWx.includes(e.weather) && !G.rainCoat() && !TM.sheltered(s)) { const before = s.sick && s.sick.acc.wet || 0; accAdd('wet', dt, C.wetH, 'fenghan', 'wet', C.wetP * cw); if (before + dt >= C.wetH) X(true).wetDay = wd; } else accReset('wet');
     // 瘴病：在沼地停留超過 6 小時
-    if (C.swampLocs.includes(s.loc) && e.exposure !== 'indoor' && e.exposure !== 'town' && !X().sleeping) accAdd('swamp', dt, C.swampH, 'zhang', 'swamp', L.zhang.base); else if (!C.swampLocs.includes(s.loc)) accReset('swamp');
+    // DEV-REGION2（F13）：有瘴氣濃度的地點（js/region_*.js 的 zhang）：深處 3 小時擲一次；霧天 ×1.5、蒙面巾 ×0.5、祛瘴丸藥力內不累積（腐骨沼照舊）
+    const zl = zhangLv(s.loc), sw = zl > 0 || C.swampLocs.includes(s.loc);
+    if (sw && e.exposure !== 'indoor' && e.exposure !== 'town' && !X().sleeping) { if (!zl) accAdd('swamp', dt, C.swampH, 'zhang', 'swamp', L.zhang.base); else if (!((s.wardUntil || 0) > e.t0)) accAdd('swamp', dt * zhangMul(e.weather), C.zhangH[zl] || C.swampH, 'zhang', 'swamp', L.zhang.base); } else if (!sw) accReset('swamp');
     // 熱症：熱旱期間白天在野外活動超過 6 小時（當天累計）；夏季穿重甲趕路
     if (out && e.phase === 'day' && evNow(e.t0, 'drought')) accAdd('heat', dt, C.heatH, 're', 'heat', L.re.base);
     if (WALK && e.season === 1 && G.eqBase && s.equip.chest && G.eqBase(s.equip.chest).ac === 'heavy') accAdd('armor', dt, C.armorHeatH, 're', 'armor', L.re.base);
@@ -189,7 +193,7 @@ window.SHL_SICK = (function () {
     const s = K.S; if (!s) return; const x = X(true), kind = x.sleeping; x.sleeping = null;
     if (!kind || s.dead) return;
     x.lastSleep = { kind, end: s.t };
-    if (kind === 'camp' && C.swampLocs.includes(s.loc)) { accReset('swamp'); trigger('zhang', 'swampNight', L.zhang.base); }
+    if (kind === 'camp' && (C.swampLocs.includes(s.loc) || (zhangLv(s.loc) && !((s.wardUntil || 0) > s.t)))) { accReset('swamp'); trigger('zhang', 'swampNight', L.zhang.base); } // DEV-REGION2：祛瘴丸藥力還在，過夜不擲
     if (x.pending) morning();
   }
   // passTime 結束時（game.js）：處理早上的病程；熱症重症在野外可能昏倒（世界擲骰，每小時一次）

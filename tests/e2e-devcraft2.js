@@ -258,7 +258,7 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
     return { props: T.order.join(), oppose: JSON.stringify(T.oppose), mats: Object.keys(T.mats).join(), leads: T.leadOrder.join(), methods: T.methodOrder.join(),
       fan: T.recipes.filter((r) => r.grade === 'fan').map((r) => r.base || r.outItem).join(), liang: T.recipes.filter((r) => r.grade === 'liang').map((r) => r.base).join(),
       mi: T.recipes.filter((r) => r.grade === 'mi').length, gu: T.recipes.filter((r) => r.grade === 'gu').length, counts: T.recipes.filter((r) => r.grade === 'fan' || r.grade === 'liang').map((r) => r.id.slice(2) + ':' + r.minCount + (r.items ? '+' + Object.keys(r.items).join('/') : '')).join(),
-      stations: T.stations.map((s) => s.id + ':' + s.grade + ':' + s.slots + ':' + (s.bids || []).join('/') + ':' + (s.fee || 0)).join(), dex: T.dexName,
+      stations: T.stations.map((s) => s.id + ':' + s.grade + ':' + s.slots + ':' + (s.bids || []).filter((b) => !(window.SHL_DATA.BUILDINGS[b] || {}).reg).join('/') /* DEV-REGION2：其他大區的鐵鋪另在 e2e-devregion2 驗 */ + ':' + (s.fee || 0)).join(), dex: T.dexName,
       noIcon: ['wood_hard', 'sinew', 'silver_sand', 'meteor', 'pickaxe', 'trap', 'beast_blood', 'snow_water'].filter((k) => !IC.has(k) || !D.ITEMS[k]), prof: D.PROFS.find((p) => p.id === 'duan').name };
   });
   check('2.2 礦性 6 種（堅鋒韌沉靈煞）、鋒↔沉相剋', fd.props === 'jian,feng,ren,chen,ling,sha' && fd.oppose === '[["feng","chen"]]', fd);

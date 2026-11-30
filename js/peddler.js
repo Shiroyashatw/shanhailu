@@ -50,7 +50,7 @@ window.SHL_PEDDLER = (function () {
   function shopPrice(k) {
     if (shopMin[k] !== undefined) return shopMin[k];
     let best = null;
-    Object.keys(D.BUILDINGS).forEach((bid) => { const B = D.BUILDINGS[bid]; [].concat(B.stock || [], B.pool || [], B.fixed || []).forEach((r) => { if (r[0] === k && typeof r[1] === 'number') best = best === null ? r[1] : Math.min(best, r[1]); }); });
+    Object.keys(D.BUILDINGS).forEach((bid) => { const B = D.BUILDINGS[bid]; if (B.reg) return; /* DEV-REGION2：只比灰窯原的店 */ [].concat(B.stock || [], B.pool || [], B.fixed || []).forEach((r) => { if (r[0] === k && typeof r[1] === 'number') best = best === null ? r[1] : Math.min(best, r[1]); }); });
     if (best === null && D.PRICES.huiyao[k]) best = Math.round(D.PRICES.huiyao[k] * P.shopMark); // 店裡不賣的：灰窯行情 × 1.8
     return (shopMin[k] = best);
   }

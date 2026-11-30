@@ -74,6 +74,7 @@ function gully(X, Y, nx, ny, cell, sd) {
 /* ---------- Z0 欄位（閒置時分小步預算；畫圖時把剩下的算完） ---------- */
 var CL = { water: 0, void: 1, plain: 2, forest: 3, swamp: 4, desert: 5, rock: 6, snow_ice: 7, lava: 8, ash_waste: 9 };
 var OPEN_REGION = WO.OPEN_REGION || 4;   // DEV-MAP2：可前往的大區（灰窯原）在大區格圖裡的編號
+var OPENS = WO.openRegions ? WO.openRegions() : [OPEN_REGION];   // DEV-REGION2（F2）：可前往的大區清單
 var F = null;
 function boxBlur(src, r) {
   var tmp = new Float32Array(GW * GH), out = new Float32Array(GW * GH), x, y, k, s, n;
@@ -155,7 +156,7 @@ function fieldSteps() {
   steps.push(function () { o.reg = WO.grid('regions'); o.hz = WO.grid('huiyao'); });
   steps.push(function () { bridgeList(); });   // DEV-MAP2：橋的位置（路與河的交點）也先算好，畫瓦片時不用一次算
   // DEV-MAP2：可前往的範圍（灰窯原）平滑遮罩——瓦片上「開放區亮、未開放區暗」的交界
-  steps.push(function () { var m = new Float32Array(N), rg = WO.grid('regions'); for (var q = 0; q < N; q++) m[q] = rg[q] === OPEN_REGION ? 1 : 0; o.openB = boxBlur(boxBlur(m, 2), 1); });
+  steps.push(function () { var m = new Float32Array(N), rg = WO.grid('regions'); for (var q = 0; q < N; q++) m[q] = OPENS.indexOf(rg[q]) >= 0 ? 1 : 0; o.openB = boxBlur(boxBlur(m, 2), 1); });
   return { o: o, steps: steps, k: 0 };
 }
 function fieldStep() {

@@ -249,7 +249,7 @@
     if (shop) { const p = G.sellPrice(it); return p ? '此店收 ' + p + ' 兩' + (it.k === 'eq' ? '' : '／個') : '此店不收'; }
     if (it.k === 'eq' || it.m || it.q) return '估價 ' + G.sellPrice(it) + ' 兩';
     if (town) return '進店才能賣';
-    return '灰窯 ' + (D.PRICES.huiyao[it.k] || '—') + '／渡陰 ' + (D.PRICES.duyin[it.k] || '—');
+    return (D.PRICE_TOWNS || ['huiyao', 'duyin']).map((t) => D.NODES[t].name.slice(0, 2) + ' ' + (D.PRICES[t][it.k] || '—')).join('／'); // DEV-REGION2（F8）
   }
   function cmpFor(eq) {
     const S = G.state; const s = G.eqBase(eq).slot;
@@ -580,6 +580,9 @@
     if (hurt || td) h += '<div class="cwarn" data-testid="city-warn">' + (hurt ? TX.city.hurt : TX.city.tide) + '</div>';
     else { const ww = townWxWarn(); if (ww) h += '<div class="cwarn wxw" data-testid="city-wxwarn">' + ww + '</div>'; } // DEV-WX
     if (DYNX) h += DYNX.nearHtml(S, 'town') + (DYNX.townNote ? DYNX.townNote(S) : ''); // DEV-DYN：近點的「前往」鈕、城內事件的告示
+    // DEV-REGION2（F7）：大城分坊，街上頂端一排坊的按鈕（一次點擊切坊）；格子排法照舊（沒有坊平面圖時）
+    const WS = D.PLACES[S.loc].wards;
+    if (WS) h += '<div style="position:absolute;left:50%;top:6px;transform:translateX(-50%);display:flex;gap:6px;z-index:4" data-testid="wards">' + WS.map((w) => '<button class="btn' + (w.id === P.ward ? ' dark' : '') + '" style="height:26px" data-a="ward" data-v="' + w.id + '" data-testid="ward-' + w.id + '">' + w.name + '</button>').join('') + '</div>';
     P.buildings.forEach((bid) => {
       const B = D.BUILDINGS[bid]; const b = boxes[bid];
       const mark = B.type === 'board' && G.questsHere().some((q) => G.questReady(q)) ? '<i class="bmark">!</i>' : '';
@@ -588,7 +591,7 @@
       h += '<div class="bld" data-a="tab" data-v="' + bid + '" data-testid="bld-' + bid + '" style="' + pos(b[0], b[1], b[2], b[3]) + '" title="' + B.name + '：' + D.NPCS[B.npc].name + (shut ? '・' + G.closedTag(bid) : '') + '"><span>' + B.name + (shut ? '<em class="shut" data-testid="shut-' + bid + '">' + D.TIME_STR.closed + '</em>' : '<em>' + TYPE_HINT[B.type] + '</em>') + mark + '</span></div>';
     });
     const g = boxes.gate;
-    h += '<div class="bld gate" data-a="toMap" data-testid="bld-gate" style="' + pos(g[0], g[1], g[2], g[3]) + '"><span>' + (N.hidden ? '小徑' : S.loc === 'duyin' ? '關門' : '出口') + '</span></div>';
+    h += '<div class="bld gate" data-a="toMap" data-testid="bld-gate" style="' + pos(g[0], g[1], g[2], g[3]) + '"><span>' + (N.hidden ? '小徑' : P.gate || (S.loc === 'duyin' ? '關門' : '出口')) + '</span></div>';
     // 街上的路人
     const avoid = LAWX && LAWX.avoid(); // SPEC-02 3.6：兇名者進城，乞兒避開、孩子躲屋
     P.street.forEach((npc, i) => {
@@ -1509,6 +1512,7 @@
       case 'lookSky': return G.lookSky(); // DEV-WX
       case 'clearRoad': return G.clearRoad(); // DEV-WX
       case 'siteAct': return STX && STX.act(v); // DEV-NODE
+      case 'ward': return G.setWard(v); // DEV-REGION2
       case 'gather': return G.gather(v);
       case 'gpt': { const p = G.wildPoints(S.loc).find((x) => x.id === v); return G.gather(p.kind, v); }
       case 'camp': return G.camp();
