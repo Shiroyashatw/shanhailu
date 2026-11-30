@@ -61,7 +61,7 @@ window.SHL_STAGE_DATA = {
   ],
   // 題字、印、方位、摺痕（原生座標；size 是字高，原生格）
   INK: {
-    title: { text: '灰窯原', x: 133, y: 118.5, size: 2.6, minZ: 4, sub: '山海錄・輿圖' },
+    title: { text: '灰窯原', x: 133, y: 118.5, size: 2.6, minZ: 4, maxZ: 6, sub: '山海錄・輿圖' },   // maxZ（DEV-ART2-c）：倍率 8 以上題款會被畫面上緣切到，改由 DOM 的角落題款接手
     seal: { text: '山海', x: 136.4, y: 127.6, size: 2.2 },
     compass: { x: 189, y: 172, minZ: 4, maxZ: 16 },
     folds: { x: [199], y: [140] },

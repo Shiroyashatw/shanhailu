@@ -1,0 +1,446 @@
+/* 《山海錄》DEV-ART2-c 輿圖立牌與趕路小人的像素格（SPEC-ART2 5.3、5.4、6.4；照 shanhai-pixel-art 手寫）。
+ * 跟 js/icons*.js 同一套格式（一字元一像素、'.' 透明、字元查 PAL），但立牌不是正方形：每張自己的寬高（列數＝高，最長一列＝寬），
+ * 列尾的透明可以省略（載入時補 '.'）。光從左上來；輪廓用煤黑 1，不用純黑，放在宣紙上才壓得住。
+ * N＝窗：白天是暗的，夜裡點亮（canvas(id, { night: true })）。
+ * 對外：SHL_STAND.canvas(id, opt) 立牌畫布；artFor(節點 id) 該點用哪一張；fig(方向, 幀, 提燈) 小人一幀（方向 0 下 1 左 2 右 3 上；幀 0 站、1、2 跨步）；
+ *   figUrl(...) 同一幀的 data URL（沒有 WebGL 時 DOM 小人用）；size(id) [寬, 高]；list() 全部 id。
+ * 只用 Canvas 2D，不靠 PixiJS；沒有 WebGL 也載得起來。 */
+'use strict';
+
+(function () {
+  var PAL = {
+    '0': '#0d0c0a', '1': '#2b2723', '2': '#4b4640', '3': '#736d64', '4': '#9c958a', '5': '#c6bfb1', 'w': '#d8cfbd', 'W': '#f3ecdb',
+    'd': '#6e2018', 'r': '#b5382c', 'R': '#dc6350', 'j': '#2f5a45', 'g': '#5f9a7a', 'G': '#93c9a8', 'k': '#34481f', 'l': '#64873a', 'L': '#98b85a',
+    'o': '#7d5f24', 'y': '#c9a24a', 'Y': '#ecd684', 'n': '#40291a', 'b': '#75502f', 'B': '#a57a4a', 't': '#cfa878', 'v': '#3b2a4a', 'p': '#6d4c80', 'P': '#a384bc',
+    'e': '#6b3a1f', 'c': '#b26a3a', 'C': '#dd9a5e', 'f': '#e07a2a', 'F': '#f4c552', 'u': '#2a3944', 'z': '#3f5866', 's': '#587888', 'S': '#8fb0bc',
+    'q': '#3f443a', 'a': '#6f7566', 'A': '#a3a894', 'x': '#8a5a3e', 'h': '#c08f6a', 'H': '#e0b48c', 'm': '#3a1014', 'i': '#8c2230', 'E': '#f2543a', '9': '#fffbea',
+    'N': '#2b2723',                       // 窗：白天暗
+  };
+  var NIGHT = { 'N': '#f4c552' };         // 夜裡窗亮
+  var ART = {};
+  function def(id, rows, pal) { var w = 0; rows.forEach(function (r) { w = Math.max(w, r.length); }); ART[id] = { rows: rows.map(function (r) { return r + new Array(w - r.length + 1).join('.'); }), w: w, h: rows.length, pal: pal || null }; }
+
+  // ---------------- 灰窯原 15 區（灰窯鎮的鎮、驛站、軍營、關、藥林、礦、沼、古窯、祭窟、古塚、獸徑、營地、裂口、鴉巢、岔口） ----------------
+  // 鎮：兩棟瓦房、石灰窯的磚煙囪冒白煙（灰窯鎮）
+  def('st_town', [
+    '...................A5A',
+    '..................A555A',
+    '...................A5A',
+    '....................1cc1',
+    '....................1Cc1',
+    '....................1cc1',
+    '...1111111111.......1Cc1',
+    '..1SSSSSSSSSS1......1cc1',
+    '.1sSsSsSsSsSss1.....1Cc1',
+    '1sssssssssssszz1....1cc1',
+    'u1zzzzzzzzzzzz1u..11111111',
+    '.bnnnnnnnnnnnnb..1SSSSSSSS1',
+    '.wWwwwwwwwwwww3.1sSsSsSsSzz1',
+    '.wWNNwwbbwwNNw3.u1zzzzzzzz1u',
+    '.wWNNwwbnwwNNw3...bnnnnnnb',
+    '.wWwwwwbnwwwww3...wWwwwww3',
+    '.wwwwwwbnwwwww3...wNNwbbw3',
+    '.333333bn333333...wNNwbnw3',
+    '.aqqqaqqqqaqqqqaq.33333n33',
+    '..aqqaqqqaqqqaqqqqaqqqaqqa',
+  ]);
+  // 驛站：一棟屋、旗杆上一面朱旗、門前拴馬的橫木
+  def('st_station', [
+    '...................n',
+    '...................nrRr',
+    '...................brrRr',
+    '...................brrr',
+    '...................bdd',
+    '...................b',
+    '...1111111111......b',
+    '..1SSSSSSSSSS1.....b',
+    '.1sSsSsSsSsSss1....b',
+    '1sssssssssssszz1...b',
+    'u1zzzzzzzzzzzz1u...b',
+    '.bnnnnnnnnnnnnb....b',
+    '.wWwwwwwwwwwww3....b',
+    '.wWNNwwbbwwNNw3..tBBBBBt',
+    '.wWNNwwbnwwNNw3...nb..n',
+    '.wWwwwwbnwwwww3...nb..n',
+    '.333333bn333333...nb..n',
+    'aqqaqqqaqqqaqqqaqqqnqqa',
+    '..a...q.....a.....a..q',
+  ]);
+  // 軍營：兩頂帳、中間朱旗、前排木柵留一個門
+  def('st_camp', [
+    '...........nrRr',
+    '...........brrRr',
+    '...........bdd',
+    '...........b',
+    '....1......b......1',
+    '...1t1.....b.....1t1',
+    '..1tBt1....b....1tBt1',
+    '.1tBBbt1...b...1tBBbt1',
+    '1tBBnbbt1..b..1tBBnbbt1',
+    '1tBBnnbbt1.b.1tBBnnbbt1',
+    '1ttBnnbtt1.b.1ttBnnbtt1',
+    '1111nn1111.b.1111nn1111',
+    'B.B.B.B.B.....B.B.B.B.B',
+    'bnbnbnbnb.....bnbnbnbnb',
+    'bnbnbnbnb.....bnbnbnbnb',
+    'nnnnnnnnn.....nnnnnnnnn',
+    'aqqaqqqaqqtttqqaqqqaqqa',
+  ]);
+  // 關：城樓（朱柱、窗）、垛口城牆、門洞
+  def('st_gate', [
+    '........11111111',
+    '.......1SSSSSSSS1',
+    '......1sSsSsSsSzz1',
+    '.....u1zzzzzzzzzz1u',
+    '......rbbbbbbbbbbr',
+    '......rbNNbbbbNNbr',
+    '......nnnnnnnnnnnn',
+    '4.4.4.4.4.4.4.4.4.4.4.4.',
+    '544444444444444444444443',
+    '543444445444444434444433',
+    '544444344411114444434433',
+    '544444444100001444444433',
+    '543444444100001444434433',
+    '544444344100001443444433',
+    '544444444100001444444433',
+    '333333333100001333333333',
+    '.aqqaqqqaqttttqaqqaqqqa',
+  ]);
+  // 藥林：三棵樹（左葉綠、中右玉綠）、樹下一個藥簍
+  def('st_grove', [
+    '..........1jj1',
+    '.........1gGgj1',
+    '........1gGGggj1',
+    '..1jj1.1gGgGggjj1',
+    '.1lLlj11ggGggggj1..1jj1',
+    '1lLLlj1.1gggggjj1.1gGgj1',
+    '1lLllk1..1jjjj1..1gGggj1',
+    '.1lkk1.....nb....1ggggj1',
+    '..nb.......nb.....1gjj1',
+    '..nb.......nb......nb',
+    '..nb.....1tBBBt1...nb',
+    '.lLl.....1BlLGB1..Ll',
+    'kl.k......1BBB1..k.lk',
+    '.aqqaqqqaqqqaqqqaqqqaqa',
+  ]);
+  // 礦：赭石禿坡、坑木框的礦口、軌道與一輛礦車
+  def('st_mine', [
+    '..............111',
+    '............11CCc1',
+    '..........11CCcccc1',
+    '........11CCccccccee1',
+    '......11CCcccccccceee1',
+    '....11CCbbbbbbbbbbceee1.',
+    '...1CCcccBn0000nBcceeee1',
+    '..1CccccbBn0000nBbcceee1',
+    '.1CceccccBn0000nBccceee1',
+    '1CcccccccBn0000nBcccee1',
+    '1ccecccccBn0000nBccceee1',
+    '1eeeeeeeebn3nn3nbeeeee1',
+    '..q.c.....cRCRc.....a',
+    '.........1222221',
+    '..a......1343431..q',
+    '........3n21nn12n3',
+    '.aqqaqqqaqqqaqqqaqqqaqa',
+  ]);
+  // 沼：歪斜的枯樹、蘆葦、墨綠的死水、浮著一個頭骨
+  def('st_marsh', [
+    '..n....n',
+    '...n..n',
+    '....nn....n',
+    '.n..bn...n',
+    '..n.bn..n',
+    '...nbbnn',
+    '....bn.........o.y',
+    '....bn........oy.yo',
+    '....bn.......kyk.ky',
+    '...nbbn......kk.kkk',
+    '..qqqqqzzzzzzzzzkkzzqq',
+    '.quzzzsSszzzzSszzzzzzuq',
+    'qzuzzzzzzwWwzzzzzszzzzuq',
+    'qzzuzzzzzw0wzzzSszzzzuzq',
+    '.qzzuuzzzzzzzzzzzzuuzzq',
+    '..qqqqqqqqqqqqqqqqqqqq',
+  ], { 'z': '#3a4a40', 'u': '#28332c', 's': '#5a6e60', 'S': '#8a9c88' });
+  // 古窯：饅頭形的磚窯、黑窯口裡一點餘燼、旁邊兩塊墓碑
+  def('st_kiln', [
+    '.........1111',
+    '.......11CCcc11',
+    '......1CCcccccce1',
+    '.....1Ccccccccee1',
+    '....1Ccceccccccee1',
+    '....1Cccccccccece1',
+    '...1Cccc111111ccee1',
+    '...1Ccc1000d001cee1..1',
+    '...1Ccc10dEd001cee1.141',
+    '.1.1Ccc100d0001cee1.131',
+    '1411eee10000001eee1a131a',
+    'q3q1111110000111111qqqqq',
+    '.aqqaqqqaqqqaqqqaqqqaqa',
+  ]);
+  // 祭窟：灰岩裡一個深窟、洞口懸著朱布、深處兩點紅光、洞底一盆火
+  def('st_cave', [
+    '......11111',
+    '....11344431111',
+    '...1344443444331',
+    '..13444434444433311',
+    '.1344441rRrR14443331',
+    '.134441000000144433331',
+    '13444100000000144433331',
+    '134410000000000144333331',
+    '134410000r00r00144333331',
+    '134410000000000144333331',
+    '1333100fFf00000133333321',
+    '122211111111111122222221',
+    '.aqqaqqqaqqqaqqqaqqqaqa',
+  ]);
+  // 古塚：長草的大土丘、丘前一塊石碑
+  def('st_mound', [
+    '........111111',
+    '......11LLllll11',
+    '.....1LLll11llkk1',
+    '....1LLll1W51llkk1',
+    '...1Lllll1W41lllkk1',
+    '..1Llllll1541llllllkk1',
+    '.1Lllllll1W41lllllllkk1',
+    '1Llllllll1541llllllllkk1',
+    '1llllllll1441llllllllkk1',
+    '1klllllll1331lllllllkkk1',
+    '1kkkllla3333aqlkkkkkkkk1',
+    '.aqqaqqqaqqqaqqqaqqqaqa',
+  ]);
+  // 獸徑：長角的獸頭骨、一截肋骨、枯草
+  def('st_bones', [
+    '...W..............W',
+    '..Ww..............wW',
+    '..w4w............w4w',
+    '...w4w..........w4w',
+    '....w41wWWWWWWw14w',
+    '......1WWWWWWww1',
+    '......1W00ww00w1',
+    '......1WW0ww0ww1',
+    '.......1wwWwww1',
+    '.......1w1ww1w1......w',
+    '..o.....1w00w1..w.w.wWw',
+    '.yo.y....1111..wWwWwWw4',
+    'o.y..o..........w4w4w4',
+    '.aqqaqqqaqqqaqqqaqqqaqa',
+  ]);
+  // 營地：灰麻布帳、帳前一堆篝火、一堆撿來的骨頭
+  def('st_bonecamp', [
+    '......1',
+    '.....1A1',
+    '....1AAa1',
+    '...1AAAaa1',
+    '..1AAAqaaa1......F',
+    '.1AAAqqqaaa1....fFf...w',
+    '1AAAAqqqaaaa1..fFFf.wWw',
+    '1aaaaqqqaaaa1.nfFFfnWwW4',
+    '1111111111111..bnnb.w4w4',
+    '.aqqaqqqaqqqaqqqaqqqaqa',
+  ]);
+  // 裂口：地上一道焦墨的裂縫、縫裡透朱光、冒紅霧
+  def('st_rift', [
+    '..........R',
+    '.....R....r.....R',
+    '...a..1..1r1..1r..a',
+    '.q..11r111d111rR1',
+    '...1rE00ddEE0d11..q',
+    'a.1rd0000000000Er1',
+    '..1Ed00000000dEr1..a',
+    '...11rEdd00dEE11',
+    '.q...111rr1111...q',
+    '..aqqaqqqaqqqaqqqaqqa',
+  ]);
+  // 鴉巢：枯樹上一個大鳥巢、兩隻烏鴉
+  def('st_crow', [
+    '............11...11',
+    '..n..........11.11',
+    '...n...........121',
+    '....n...n.......1',
+    '.n...n.n',
+    '..n..nnn...n...1.1',
+    '..nnbBtbBnnn....1',
+    '..nbBtBtBtbn',
+    '...nbbbbbbn',
+    '......bn',
+    '......bn',
+    '.....nbbn',
+    '.aqqqnbbnqqqa',
+  ]);
+  // 岔口：木頭路標，三塊指向不同方向的牌子，腳下路分岔
+  def('st_cross', [
+    '.........11',
+    '.........Bb',
+    '...111111Bb',
+    '..1tttttBBb',
+    '.1ttbtbttBb',
+    '..1tttttBBb',
+    '...111111Bb11111',
+    '.........Bbtttttt1',
+    '.........Bbtbtbttt1',
+    '.........Bbtttttt1',
+    '.........Bb111111',
+    '....11111Bb',
+    '...1tbtttBb',
+    '....11111Bb',
+    '........3Bb3',
+    'tt.....344443....tt',
+    '..ttt.aqqqqqqa.tt',
+    '.....ttt....ttt',
+  ]);
+  // ---------------- 關卡（路上的稅卡、路障）與暗路點 ----------------
+  def('st_toll', [
+    '..1',
+    '..1rR',
+    '..1rrR',
+    '..1d',
+    '..b',
+    '.111',
+    '.1B1RRWWRRWWRRW1',
+    '.1b1ddwwddwwddw1',
+    '.1b1...........1',
+    '.1b1...........b',
+    '.1b1...........b',
+    'q333q........q3q',
+    '.aqqaqqqaqqqaqqa',
+  ]);
+  def('st_dark', [
+    '....1111',
+    '...1n..1',
+    '...n...11',
+    '...n..1qq1',
+    '...n..1dE1',
+    '...n..1mm1',
+    '...n...11',
+    '...n',
+    '..nn',
+    '..n',
+    '.3n3',
+    'aqqqa',
+  ]);
+
+  // ---------------- 趕路小人：16×24，四向（下、左、上；右＝左翻面）× 3 幀（站、跨左、跨右），斗笠、石板藍短褐、背上包袱 ----------------
+  var HEAD = [
+    '................',
+    '................',
+    '................',
+    '................',
+    '.......11.......',
+    '......1tB1......',
+    '.....1tBBb1.....',
+    '...11tBBBBb11...',
+    '..1ttBBBBBbbn1..',
+    '..111111111111..',
+  ];
+  var DOWN = HEAD.concat([
+    '....1xhhhhx1....',
+    '....1h0hh0x1....',
+    '.....1hhhx1.....',
+    '...1zsszzssz1...',
+    '..1zsSszzsszz1..',
+    '..1hzsszbzszh1..',
+    '..1hzssbbbszh1..',
+    '...1zsszzssz1...',
+    '...1zszzzzsz1...',
+    '...1zzzzzzzz1...',
+  ]);
+  var UP = HEAD.concat([
+    '....1nnnnnn1....',
+    '....1nnnnnn1....',
+    '...11tBBBBt11...',
+    '...1ztBBBBtz1...',
+    '..1zsBBbbBBzz1..',
+    '..1hzBbbbbBzh1..',
+    '..1hztBBBBtzh1..',
+    '...1zsszzssz1...',
+    '...1zszzzzsz1...',
+    '...1zzzzzzzz1...',
+  ]);
+  var SIDE = HEAD.concat([
+    '....1hhhxn1.....',
+    '...1h0hxnn1.....',
+    '....1hxnn1......',
+    '....1zsszt1.....',
+    '...1zsSszBt1....',
+    '...1hzsszBb1....',
+    '....1zssznn1....',
+    '....1zszzz1.....',
+    '....1zzzzz1.....',
+    '....1zzzzz1.....',
+  ]);
+  var LEGS = {   // 正面／背面三幀、側面三幀（最後 4 列）
+    front: [['....1zz11zz1....', '....1zz11zz1....', '....1nn11nn1....', '....111..111....'],
+      ['....1zz11zz1....', '....1zz1.1nn1...', '....1nn1..111...', '....111.........'],
+      ['....1zz11zz1....', '...1nn1.1zz1....', '...111..1nn1....', '.........111....']],
+    side: [['.....1zz1z1.....', '.....1zz1z1.....', '.....1nn1n1.....', '....1nnn11......'],
+      ['....1zz1.1z1....', '...1zz1...1u1...', '..1nn1....1nn1..', '..111......111..'],
+      ['....1uz1.1z1....', '...1uu1...1z1...', '..1nn1....1nn1..', '..111......111..']],
+  };
+  // 提燈（夜裡）：照方向畫在手邊的那幾格（[列, 欄, 字串]）
+  var LAMP = {
+    0: [[15, 13, 'n'], [16, 12, '1d1'], [17, 12, 'fFf'], [18, 12, 'FYF'], [19, 12, 'fFf'], [20, 12, '1d1']],
+    1: [[15, 1, 'n'], [16, 0, '1d1'], [17, 0, 'fFf'], [18, 0, 'FYF'], [19, 0, 'fFf'], [20, 0, '1d1']],
+    3: [[15, 1, 'n'], [16, 0, '1d1'], [17, 0, 'fFf'], [18, 0, 'FYF'], [19, 0, 'fFf'], [20, 0, '1d1']],
+  };
+  function figRows(dir, k, lamp) {
+    var d = dir === 2 ? 1 : dir, body = d === 0 ? DOWN : d === 3 ? UP : SIDE, legs = LEGS[d === 1 ? 'side' : 'front'][k];
+    var rows = body.concat(legs).map(function (r) { return r.split(''); });
+    if (lamp && LAMP[d]) LAMP[d].forEach(function (q) { for (var i = 0; i < q[2].length; i++) rows[q[0]][q[1] + i] = q[2].charAt(i); });
+    if (dir === 2) rows = rows.map(function (r) { return r.slice().reverse(); });   // 右＝左翻面
+    return rows.map(function (r) { return r.join(''); });
+  }
+
+  // ---------------- 轉成畫布（快取） ----------------
+  var CACHE = {};
+  function paint(rows, w, h, pal) {
+    var c = document.createElement('canvas'); c.width = w; c.height = h;
+    var g = c.getContext('2d');
+    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+      var ch = rows[y].charAt(x); if (!ch || ch === '.') continue;
+      var col = pal[ch] || PAL[ch]; if (!col) continue;
+      g.fillStyle = col; g.fillRect(x, y, 1, 1);
+    }
+    return c;
+  }
+  function canvas(id, opt) {
+    var A = ART[id]; if (!A) return null;
+    var night = !!(opt && opt.night), key = id + (night ? ':n' : '');
+    if (CACHE[key]) return CACHE[key];
+    var pal = {}; if (A.pal) Object.keys(A.pal).forEach(function (k) { pal[k] = A.pal[k]; }); if (night) Object.keys(NIGHT).forEach(function (k) { pal[k] = NIGHT[k]; });
+    return (CACHE[key] = paint(A.rows, A.w, A.h, pal));
+  }
+  function fig(dir, k, lamp) {
+    var key = 'fig:' + dir + ':' + k + ':' + (lamp ? 1 : 0);
+    if (!CACHE[key]) CACHE[key] = paint(figRows(dir, k, lamp), 16, 24, {});
+    return CACHE[key];
+  }
+  var URLS = {};
+  function figUrl(dir, k, lamp) { var key = dir + ':' + k + ':' + (lamp ? 1 : 0); if (!URLS[key]) { try { URLS[key] = fig(dir, k, lamp).toDataURL('image/png'); } catch (e) { URLS[key] = ''; } } return URLS[key]; }
+
+  // ---------------- 哪個點用哪一張 ----------------
+  // 灰窯原 15 區各一張；第二區先用同類型的（SPEC-ART2 10.1：第二區的區立牌之後另畫）
+  var BY_NODE = {
+    huiyao: 'st_town', yizhan: 'st_station', poxiao: 'st_camp', duyin: 'st_gate', qingwu: 'st_grove', chishi: 'st_mine', fuzhao: 'st_marsh',
+    guyao: 'st_kiln', jiku: 'st_cave', guzhong: 'st_mound', kugu: 'st_bones', shigu: 'st_bonecamp', liekou: 'st_rift', yachao: 'st_crow', chakou: 'st_cross',
+    zhenxi: 'st_gate', zhangze: 'st_marsh', zz16: 'st_town', zz17: 'st_town', zz18: 'st_town', zz22: 'st_marsh', zz24: 'st_mound',
+  };
+  function artFor(id) {
+    if (BY_NODE[id]) return BY_NODE[id];
+    var S = window.SHL_SITES, k = S && S.areaKind ? S.areaKind(id) : null;
+    if (k === 'gate') return 'st_toll';
+    if (k === 'dark') return 'st_dark';
+    var N = window.SHL_DATA && window.SHL_DATA.NODES[id];
+    return N && N.kind === 'town' ? 'st_town' : 'st_cross';
+  }
+
+  window.SHL_STAND = {
+    canvas: canvas, fig: fig, figUrl: figUrl, artFor: artFor,
+    size: function (id) { var A = ART[id]; return A ? [A.w, A.h] : null; },
+    list: function () { return Object.keys(ART); },
+    raw: function (id) { var A = ART[id]; return A ? { rows: A.rows.slice(), w: A.w, h: A.h, palette: Object.assign({}, PAL, A.pal || {}) } : null; },
+    figRows: figRows,
+    TOWN: { st_town: 1, st_station: 1, st_camp: 1, st_gate: 1, st_bonecamp: 1 },   // 遠看（倍率 6 以下）只留這幾種（城鎮、驛站、營）
+    LIT: { st_town: [[3, 13], [11, 13], [19, 16]], st_station: [[3, 13], [11, 13]], st_gate: [[9, 5], [15, 5]], st_camp: [[11, 2]] },   // 夜裡亮的地方（原生格，給光暈用）
+  };
+})();

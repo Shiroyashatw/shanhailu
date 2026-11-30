@@ -406,6 +406,8 @@
   }
   function renderCenter(S) {
     let h = '';
+    const TRX = window.SHL_TRIP; // DEV-ART2-c：趕路小人播放中，中欄先畫輿圖讓小人走完，再換成結算完的畫面
+    if (TRX && TRX.hold(S)) h = TRX.html(S, { ico, tx, TX }); else
     switch (S.scene) {
       case 'origin': h = sceneOrigin(S); break;
       case 'naming': h = sceneNaming(S); break;
@@ -423,7 +425,8 @@
     if (S.overlay) h += overlay(S);
     $C.innerHTML = h;
     if (WUI && WUI.mount) WUI.mount($C); // DEV-MAP2：地圖的瓦片、滾輪與拖曳（不是地圖畫面時順便閒置預畫）
-    $C.setAttribute('data-scene', S.scene);
+    if (TRX) TRX.after(); // DEV-ART2-c
+    $C.setAttribute('data-scene', TRX && TRX.playing() ? 'trip' : S.scene);
   }
   // 探查鈕：每個地點都有
   function exploreBtn(S, cls) {
@@ -1397,6 +1400,7 @@
       if (FEELX) h += FEELX.menuHtml(S); // DEV-FEEL：危險行動先提醒的開關
       if (GDX) h += GDX.menuHtml(); // DEV-GUIDE-a：引導三檔（全開／安靜／只留頁）
       if (window.SHL_STAGE) h += window.SHL_STAGE.menuHtml(); // DEV-ART2-b：水墨輿圖開關
+      if (window.SHL_TRIP) h += window.SHL_TRIP.menuHtml(); // DEV-ART2-c：趕路演出（完整／快／不演）
       h += '<button class="btn" data-a="restartAsk" data-testid="btn-abandon" style="margin-top:12px">放棄此生並重開</button>';
     }
     return h + '</div>';

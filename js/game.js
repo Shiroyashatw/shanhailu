@@ -1368,7 +1368,7 @@ window.SHL = (function () {
     if (window.SHL_PLAGUE && window.SHL_PLAGUE.depart(to, p)) return commit(); // DEV-EVT-b：時疫設卡（有病的不准出城、沒病的驗身 0.5 小時）
     // DEV-NODE 3.5：路上有關口要繳過路費；錢不夠出「硬闖／回頭」；被通緝改走到稅卡就停下（到了照城門盤查）
     const toll = SITES ? SITES.beforeTravel(to, p) : null;
-    if (toll && toll.event) { S.dest = null; return commit(); }
+    if (toll && toll.event) { S.dest = null; HOOKS.lastTrip = { n: tripN(), from: S.loc, to: S.loc, edges: p.edges, stops: p.edges.stops || [], hours: p.hours, t0: S.t, t1: S.t, tollStop: S.event && S.event.dest !== S.loc ? S.event.dest : null }; return commit(); } // DEV-ART2-c：過路費不夠，小人走到稅卡停下（只記給畫面看）
     if (toll && toll.stop && toll.stop !== to) { to = toll.stop; p = travelPreview(to); }
     if (!deathConfirm('travel:' + to + ':' + S.t, p.surv, p.stormWild ? wxTx(D.WX_STR.stormWild, { kind: kindName('typhoon'), spd: D.WX.TYPHOON.WILD_SPEED, risk: D.WX.TYPHOON.WALK_RISK }) : null)) return; // 預測會死、或颶風來襲走野徑：二次確認（6.5；DEV-BAL1）
     if (BLACK) { const st = BLACK.depart(to, p); if (st) { to = st; p = travelPreview(to); } } // DEV-BLACK：暗路過路費、稅卡查記號物（查到就停在稅卡）
@@ -1379,13 +1379,14 @@ window.SHL = (function () {
     if (toll) SITES.paid(toll);
     const bandId = loadBand().id;
     // B6：先 passTime（exposure 明確為 outdoor），走完才改 S.loc；途中死亡時死亡地點記為「途中」
-    enRoute = { from, to };
+    enRoute = { from, to }; const t0 = S.t; // DEV-ART2-c：趕路重播從這個時刻起
     if (SICK) SICK.walk(true); // DEV-SICK：夏季穿重甲趕路（熱症）
     passTime(p.hours, p.passOpts);
     if (SICK) SICK.walk(false);
     // DEV-WX：大霧裡走野徑可能迷路，多走 1–2 小時（只在大霧時擲 S.rng）
     if (!S.dead && p.lostP && rnd() < p.lostP) { const h = ri(D.WX.HEAVYFOG.LOST_H[0], D.WX.HEAVYFOG.LOST_H[1]); passTime(h, { exposure: 'outdoor' }); log(wxTx(D.WX_STR.lost, { h }), 'bad'); }
     enRoute = null;
+    HOOKS.lastTrip = { n: tripN(), from, to, edges: p.edges, stops: p.edges.stops || [to], hours: p.hours, t0, t1: S.t, tollStop: toll && toll.stop ? toll.stop : null }; // DEV-ART2-c（SPEC-ART2 6.1）：只給畫面重播，不參與結算；遇事、死在路上由畫面照結算完的狀態判斷
     if (S.dead) return commit();
     S.loc = to; S.ground = { node: to, items: [] };
     gainProf('jiao', 3 * p.hours);
@@ -1403,6 +1404,7 @@ window.SHL = (function () {
     commit();
   }
   // 抵達一個地點：城鎮先過城門（SPEC-02 第 7 節）；城門接手時回 true
+  const tripN = () => (HOOKS.lastTrip ? HOOKS.lastTrip.n : 0) + 1; // DEV-ART2-c：第幾趟（畫面看到新的一筆才播）
   function arrive(id) { if (BLACK && BLACK.arrive(id)) return; if (LAW && LAW.gate(id)) return; enterNode(id); if (SITES && SITES.arrived(id)) return; if (DYN) DYN.arrived(id); } // DEV-REGION2-B：夜閉城門
   function enterNode(id) {
     S.loc = id;

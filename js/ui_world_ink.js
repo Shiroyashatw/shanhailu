@@ -603,8 +603,8 @@ void main() {
     for (let y = 108; y < 134; y += 1.6) for (let x = 160; x < 200; x += 2.2) { const px = x + (wR() - 0.5) * 1.6, py = y + (wR() - 0.5), i = Math.floor(py) * TW + Math.floor(px); if (T[i] === 0 && wR() < 0.55) add({ k: 'wave', x: px, y: py, s: 0.42, seed: i }, MIDN, 0); }
     // ---- 題字、印、方位、摺痕 ----
     const I = SD.INK;
-    add({ k: 'title', x: I.title.x, y: I.title.y, text: I.title.text, sub: I.title.sub, size: I.title.size, br: 12 }, [I.title.minZ, 32], 4);
-    add({ k: 'seal', x: I.seal.x, y: I.seal.y, text: I.seal.text, size: I.seal.size, seed: 3, br: 2 }, [I.title.minZ, 32], 4);
+    add({ k: 'title', x: I.title.x, y: I.title.y, text: I.title.text, sub: I.title.sub, size: I.title.size, br: 12 }, [I.title.minZ, I.title.maxZ || 32], 4);   // DEV-ART2-c：中倍率以上改成 DOM 的角落題款（js/ui_world.js）
+    add({ k: 'seal', x: I.seal.x, y: I.seal.y, text: I.seal.text, size: I.seal.size, seed: 3, br: 2 }, [I.title.minZ, I.title.maxZ || 32], 4);
     add({ k: 'compass', x: I.compass.x, y: I.compass.y, br: 2 }, [I.compass.minZ, I.compass.maxZ], 4);
     I.folds.x.forEach((x) => add({ k: 'fold', x, y: TH / 2, v: 1, br: 999 }, ALL, 5));
     I.folds.y.forEach((y) => add({ k: 'fold', x: TW / 2, y, v: 0, br: 999 }, ALL, 5));
@@ -713,7 +713,7 @@ void main() {
     const k = V.z / D.z, tx = HX * (1 - k) + (D.cx - V.cx) * V.z, ty = HY * (1 - k) + (D.cy - V.cy) * V.z;
     c.style.transformOrigin = '0 0'; c.style.transform = 'translate(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px) scale(' + k.toFixed(5) + ')';
   }
-  function redraw() { const c = ST.app().canvas; c.style.transform = ''; place(far, LASTV); place(front, LASTV); ST.render(); DRAWN = LASTV; }
+  function redraw() { const c = ST.app().canvas; c.style.transform = ''; place(far, LASTV); place(front, LASTV); if (window.SHL_MAP_STAND) window.SHL_MAP_STAND.place(LASTV); ST.render(); DRAWN = LASTV; }   // DEV-ART2-c：立牌跟著底圖一起擺（只在視角停下時）
   function frame(V, rest) {
     if (!ST.ready() || !EL) return;
     setup();
@@ -739,10 +739,11 @@ void main() {
     ensure() { ST.ensure(); },
     TRAIL_Z,
     mount(el) { EL = el; if (ST.ready()) ST.mount(el); },
-    unmount() { EL = null; DRAWN = null; ST.unmount(); },
+    unmount() { EL = null; DRAWN = null; if (window.SHL_MAP_STAND) window.SHL_MAP_STAND.clear(); ST.unmount(); },
     frame,
     busy: () => !!job || (ST.ready() && !!EL && !!LASTV && (!same(front && front.view, LASTV) || front.mood !== ST.moodKey())),   // 測試用：底圖還在畫
     posOf,
+    drawn: () => DRAWN,                               // DEV-ART2-c：畫布上這一張是照哪個視角畫的（拖曳途中畫布用 CSS 移動，趕路小人照這個算畫布座標）
     _t: { ground: groundAt, marks: () => MARKS, view: () => front && front.view, far: () => far && far.view },
   };
 })();
