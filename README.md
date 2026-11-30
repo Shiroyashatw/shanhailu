@@ -128,7 +128,7 @@ node tests/e2e-devgrave.js --shots  # DEV-GRAVE 盜墓第一批（SPEC-GRAVE 第
 node tests/e2e-devevt.js --shots    # DEV-EVT-a 事件框架（SPEC-EVT 第 9 節框架 1–5；測試裡臨時註冊一件假的大事件；截圖到 docs/evidence/shots-devevt-1129/）
 node tests/e2e-devplague.js --shots # DEV-EVT-b 時疫（SPEC-EVT 第 9 節 6–10＋5.1 抽查、S11；截圖到 docs/evidence/shots-devplague-1130/）
 node tools/sim_plague.js 200 2      # SPEC-EVT 第 11 節第 2、3、4、8 項：時疫一年幾次、不管／每天治 2 人／治 4 人各死幾人、玩家染疫率、治疫一輪的收入與地方好感
-node tools/sim_grave.js 200         # SPEC-GRAVE 粗略對照：亂墳每小時收入、一座 3 小時的目擊率（白天／黃昏／黑夜）、16 座全挖的善惡總變動
+node tools/sim_grave.js 200         # SPEC-GRAVE 粗略對照：亂墳每小時收入、一座 3 小時的目擊率（白天／黃昏／黑夜）、16 座全挖的善惡總變動、古塚新制的層間回滿上界（第二個參數＝古塚輪數）
 node tests/e2e-devfavor.js --shots  # DEV-FAVOR-a 地方好感核心（SPEC-FAVOR 第 9 節 1–9＋委託賞金倍率；截圖到 docs/evidence/shots-devfavor-1129/）
 node tests/e2e-devfame.js --shots  # DEV-FAME-a 名聲核心（SPEC-FAME 第 11 節 1–9＋來源與效果；截圖到 docs/evidence/shots-devfame-1130/）
 node tools/sim_fame.js 100 240      # SPEC-FAME 待驗算 1、2、4：三種玩法的成長、只做小事的天花板、被認出的倍率
