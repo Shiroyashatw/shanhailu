@@ -9,6 +9,8 @@
  *   b     DEV-DARK-b：D-1（偷、劫、暗藥的每小時，照真的程式跑 --n 次）、D-2（同一局連做偷竊或官道埋伏，扣「現在去繳清」的罰金，第幾次轉負）、
  *         D-8（假藥賣 N 份隔天被認出的比例：手算 1 − 0.85^N 對照真的 time.newDay 處理器）
  *   e     DEV-DARK-e：D-5 接上軍需 jun 之後的獸潮守方最壞情況（Geff 1、2；另列加通敵、加守線上評）；8.3 倒賣軍需一箱照真的買價賣、官單每件與每日上限
+ *   c     DEV-DARK-c：D-1（爐匠長刀賣鐵鋪／黑攤／鬼市、機骨胚、私礦赤銅黑賣與報稅，照真的程式算價、真的在私礦口挖）、
+ *         D-6（洪爐會、窯幫的黑買主：議價三檔的每日上限；所有店的貨架 × 這幾家，找「店裡買、黑市賣」的正利潤）
  *   沒給子指令＝全部。
  * 在 Node 裡照 tools/audit_lib.js 的清單載入（AUDIT_FULL＝含動態地點），每個種子一局新的。
  */
@@ -212,6 +214,55 @@ function darkE() {
   return out;
 }
 
+// ---------- DEV-DARK-c：D-1（洪爐會、窯幫那幾列）、D-6（洪爐會、窯幫的黑買主：每日上限與店貨穩賺掃描） ----------
+function darkC() {
+  const out = {};
+  const E = setup(19), { G, K, S, D, DK, BK, R } = E;
+  const at = (loc, bid) => { S.scene = 'town'; S.townTab = null; S.combat = null; S.event = null; K.enterNode(loc); if (bid) G.setTab(bid); };
+  const member = (f, rk) => { R.ensure(); delete S.ident.hist[f]; S.ident.guilds[f] = { rank: rk, since: 1, feats: [] }; };
+  const forged = (base, mark) => { const it = K.newEq(base); it.eq.sign = { f: 'honglu', mark, rid: 'p_' + base, day: 1, mats: {} }; return it; };
+  // D-1 爐匠長刀：鐵鋪（明，有匠印）對黑攤（×1.5；匪勢 50 以上 ×1.8）對鬼市（不落款 ×1.3）；工時照規格 8.3 的 8 小時（含挖礦）
+  S.t = 5 * 1440 + 11 * 60; member('honglu', 2);
+  const sw = forged('saber', true), su = forged('saber', false);
+  at('huiyao', 'hy_smith'); const smith = G.sellPrice(sw), smithU = G.sellPrice(su);
+  at('heitan', 'heitan_0'); S.world.region.B = 30; const stall = G.sellPrice(sw); S.world.region.B = 60; const stallHi = G.sellPrice(sw); S.world.region.B = 30;
+  S.t = 5 * 1440 + 22 * 60; BK.X().known.guishi = true; BK.X().raidDay = G.Time.wdayOf(S.t); at('houxiang', 'houxiang_0'); const gs = G.sellPrice(su);
+  const H = 8; out.saber = { smith, smithUnsigned: smithU, stall, stallB50: stallHi, guishiUnsigned: gs, perHour: { smith: r2(smith / H), stall: r2(stall / H), stallB50: r2(stallHi / H), guishi: r2(gs / H) }, ratioStall: r2(stall / smith) };
+  // 機骨胚：粗鐵 ×4（照石記鐵鋪架上的買價算料錢）→ 換骨暗診 70
+  at('houxiang', 'houxiang_3'); K.addItem({ k: 'jigu', n: 1 }); const jg = G.sellPrice(S.pack[S.pack.findIndex((it) => it && it.k === 'jigu')]);
+  out.jigu = { price: jg, oreFe4: 4 * (D.PRICES.huiyao.ore_fe || 0), patPrice: R.forge.DARK.patPrice, hours: 10, perHour: r2(jg / 10) }; // 挖粗鐵 4 × 2 小時＋打 2 小時（照圖樣真的打過一次：2 小時）
+  // D-1 私礦口：真的在赤石廢礦挖（一天 2 件、每件 2 小時），黑賣鹽驢棚、對照報稅後賣渡陰關軍械坊（把頭賣礦 ×1.15）、對照正礦脈賣灰窯石記鐵鋪
+  S.pack = S.pack.map(() => null); member('yaobang', 1); S.t = 6 * 1440 + 8 * 60; S.scene = 'wild'; K.enterNode('chishi'); G.nodeState('chishi').pts.yb_pit = 2;
+  const t0 = S.t; G.gather('ore', 'yb_pit'); G.gather('ore', 'yb_pit'); const h = (S.t - t0) / 60, n = R.kiln.siCount();
+  const one = () => S.pack[S.pack.findIndex((it) => it && it.k === 'ore_cu' && it.mark)];
+  BK.X().known.yanlu = true; at('yanlupeng', 'yanlupeng_0'); const black = G.sellPrice(one());
+  at('huiyao', 'hy_board'); const fee = R.kiln.taxFee(n);
+  at('duyin', 'dy_smith'); const clean = { k: 'ore_cu', n: 1 }; const dyClean = G.sellPrice(clean); at('huiyao', 'hy_smith'); const hyClean = G.sellPrice(clean);
+  out.si = { got: n, hours: h, black, blackPerHour: r2(n * black / h), taxPer: r2(fee / n), dySmith: dyClean, grayNet: r2(dyClean - fee / n), grayPerHour: r2((n * dyClean - fee) / h), hySmith: hyClean, lightPerHour: r2(n * hyClean / h) };
+  // D-6：真的登記表（洪爐會、窯幫的黑買主），議價 1.00／1.15／1.40 的每日上限，與所有店的貨架 × 這幾家的穩賺掃描
+  const mine = DK.reg(true).filter((b) => b.f === 'honglu' || b.f === 'yaobang');
+  out.daily = []; out.loops = []; out.blocked = 0;
+  [[10, 1.0], [25, 1.15], [50, 1.4]].forEach(([kou, bn]) => {
+    S.attr.kou = kou; S.world.region.B = 60;
+    mine.forEach((b) => {
+      const it = b.k === 'eq' ? forged('saber', !b.unsignedOnly) : b.k === 'jigu' ? { k: 'jigu', n: 1 } : { k: 'ore_cu', n: 1, mark: { o: 'si', day: 1, c: 'dig' } };
+      const p = DK.takes(b, it) ? DK.price(b, it) : 0; out.daily.push({ bargain: bn, id: b.id, at: b.at, price: p, cap: b.cap, max: p * b.cap });
+    });
+    Object.keys(D.BUILDINGS).forEach((bid) => {
+      const B0 = D.BUILDINGS[bid]; if (!B0.stock || B0.black) return;
+      S.scene = 'town'; S.loc = B0.place; S.townTab = bid;
+      let rows = []; try { rows = G.shopRows() || []; } catch (e) { rows = []; }
+      rows.forEach((row) => {
+        if (!row || !row.it) return;
+        const buy = G.buyPrice(row), it = row.it.k === 'eq' ? row.it : { k: row.it.k, n: 1 };
+        mine.forEach((b) => { if (!DK.takes(b, it)) { out.blocked++; return; } const sell = DK.price(b, it); if (sell > buy) out.loops.push({ bargain: bn, shop: bid, item: it.k === 'eq' ? it.eq.base : it.k, buy, black: b.id, sell }); });
+      });
+    });
+  });
+  S.attr.kou = 10;
+  return out;
+}
+
 // ---------- D-6 ----------
 // 規格 10.2 與第 4 節表上的黑買主（本包不上線，只在這裡臨時登記）
 const PLAN = [
@@ -267,6 +318,7 @@ if (want('a-d5')) res.d5 = d5();
 if (want('a-d6')) res.d6 = d6();
 if (want('b')) res.b = darkB();
 if (want('e')) res.e = darkE();
+if (want('c')) res.c = darkC();
 if (argv.includes('--json')) { console.log(JSON.stringify(res)); process.exit(0); }
 if (res.d3) { console.log('== D-3 流向帳對匪勢（' + SEEDS + ' 種子 × ' + DAYS + ' 日，第 31 日起）OFF_CAP.B =', JSON.stringify(res.d3.cap)); console.log(' 不介入 ', JSON.stringify(res.d3.none)); console.log(' 每天 2 兵 5 藥', JSON.stringify(res.d3.feed)); }
 if (res.d4) console.log('== D-4 落款追查（每週 2 件匠印刀）', JSON.stringify(res.d4));
@@ -292,4 +344,13 @@ if (res.e) {
   console.log('== DEV-DARK-e D-5 獸潮守方（內丹 −0.15 ＋ 軍需 −0.2）'); e.d5.forEach((r) => console.log('  ', JSON.stringify(r)));
   console.log('== 8.3 倒賣軍需（一箱，6 小時）'); e.crate.forEach((r) => console.log('  ', JSON.stringify(r)));
   console.log('== 官單', JSON.stringify(e.guandan));
+}
+if (res.c) {
+  const c = res.c;
+  console.log('== DEV-DARK-c D-1 爐匠長刀（白、工時照 8.3 的 8 小時）'); console.log('  ', JSON.stringify(c.saber));
+  console.log('== D-1 機骨胚'); console.log('  ', JSON.stringify(c.jigu));
+  console.log('== D-1 私礦口赤銅（真的挖：件數、小時）'); console.log('  ', JSON.stringify(c.si));
+  console.log('== D-6 洪爐會、窯幫黑買主的每日上限（匪勢 60）'); c.daily.forEach((r) => console.log('  議價 ' + r.bargain.toFixed(2) + '  ' + r.id.padEnd(16) + r.at.padEnd(12) + ' 每件 ' + String(r.price).padStart(3) + ' × ' + r.cap + ' ＝ ' + r.max));
+  console.log('  店貨被 take 擋下次數：' + c.blocked + '；店裡買、黑買主賣有正利潤的組合：' + c.loops.length + (c.loops.length ? '' : '（沒有）'));
+  c.loops.slice(0, 12).forEach((l) => console.log('   ', JSON.stringify(l)));
 }

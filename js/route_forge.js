@@ -9,7 +9,8 @@
  *   3. 差事：供料（框架的 supply）、幫工（框架的 work，4 小時）、訂製（新種類 hl_order：交自己照圖樣打的指定基底；
  *      「良品以上」單報酬與聲望加倍）、礦鎬訂製（框架的 order）、軍械訂單（新種類 hl_arms：制式刀槍 ×3 交破曉營軍需帳，破曉聲望 +1）。
  *   4. 落款（3.4）：打造時照開關決定打不打匠印，記在成品的 eq.sign；賣給店家時：不落款 ×0.8；有匠印的良品以上在鐵鋪、軍械坊 ×1.1。
- *      eq.sign 另記圖樣與用料，之後黑市那一包（鬼市只收不落款、被搜出來追得到人）直接讀。暗路（斷路幫、鬼市、換骨暗診、會規除名）不做。
+ *      eq.sign 另記圖樣與用料，黑市與落款追查直接讀。
+ *   6. 暗路（DEV-DARK-c，SPEC-DARK 4.2）：黑攤收自己打的兵甲、鬼市收不落款的、換骨暗診收機骨胚並賣圖樣；會規 hl_bandit、hl_evil；流向 arms、jigu 落在劫匪身上。
  *   5. 擋套利：自己打的兵甲賣給「今天有上架它某種用料」的店，收購價不高於用料在這家店的買價 × 0.8（SPEC-FAC 第 5 節同店收購價上限的延伸）；
  *      洪爐會的人把店裡買的兵甲賣回同一家店，也照同店上限（售價 × 0.8）。
  *
@@ -82,27 +83,30 @@
       { kind: 'hl_order', item: 'saber', q: 'blue', min: 1, w: 1, at: ['dy_smith'] },
       { kind: 'hl_arms', min: 2, w: 2 },                                           // 軍械訂單：爐匠
     ],
-    // 3.4 買主表：暗路三家等 DEV-BLACK（只放資料）
+    // 3.4 買主表；帶 at 的三家是黑買主（DEV-DARK-c，SPEC-DARK 4.2、10.1；js/dark.js 讀）。unmarked：帶記號的贓物照舊走 black.js 的渠道
     buyers: {
       eq: [
         { who: 'hy_smith', stance: '正', mult: 1.0, tags: [] }, { who: 'dy_smith', stance: '正', mult: 1.0, tags: [] },
         { who: 'px_quarter', stance: '正', mult: 1.2, tags: ['rep:dawn'], pending: 'DEV-MIL 軍需帳（本包只做軍械訂單交件）' },
-        { who: 'duanlu', stance: '黑', mult: 1.5, tags: ['karma:mid_evil', 'bandit_up'], pending: 'DEV-BLACK' },
-        { who: 'heishui', stance: '黑', mult: 1.3, unsignedOnly: true, tags: ['rep:heishui', 'smuggle_arms'], pending: 'DEV-BLACK' },
+        { who: 'duanlu', at: 'heitan_0', stance: '黑', take: 'ownArms', unmarked: true, mult: 1.5, base: 'smith', demand: { B: [50, 1.2] },
+          cap: 2, deed: 'aid_bandit', rule: [F, 'hl_bandit'], eye: 0.10, flow: 'arms', trace: true },
+        { who: 'heishui', at: 'houxiang_0', stance: '黑', take: 'ownArms', unmarked: true, unsignedOnly: true, mult: 1.3, base: 'smith',
+          cap: 2, deed: 'fence_sell', flow: 'arms', flowW: 0.5 },
       ],
-      zhishi: [{ who: 'px_quarter', stance: '正', mult: 1.2, tags: ['rep:dawn'] }, { who: 'dy_smith', stance: '灰', mult: 1.1, tags: ['rep:warlord'], pending: '官單（DEV-MIL）' }],
-      jigu: [{ who: 'huangu', stance: '黑', mult: 2, tags: ['karma:mid_evil'], pending: 'DEV-BLACK' }],
+      zhishi: [{ who: 'px_quarter', stance: '正', mult: 1.2, tags: ['rep:dawn'] }, { who: 'dy_smith', stance: '灰', mult: 1.1, tags: ['rep:warlord'], pending: '官單（DEV-DARK-e）' }],
+      jigu: [{ who: 'huangu', at: 'houxiang_3', stance: '黑', price: 70, cap: 1, deed: 'aid_huangu', rule: [F, 'hl_evil'], eye: 0.10, flow: 'jigu' }],
     },
     mark: { id: 'jiangyin', name: '匠印', unmarkedMult: FORGE.unsigned },
     rules: [
-      { id: 'hl_bandit', text: '不得替匪打刀', punish: { expel: true, refuseDays: 30, refuseAt: 'entries', forge: false }, deed: null, pending: 'DEV-BLACK' },
-      { id: 'hl_evil', text: '不得替邪派打器', punish: { expel: true, refuseDays: 30, refuseAt: 'entries', forge: false }, deed: null, pending: 'DEV-BLACK' },
+      { id: 'hl_bandit', text: '不得替匪打刀', punish: { expel: true, refuseDays: 30, refuseAt: 'entries', forge: false }, deed: 'aid_bandit' },
+      { id: 'hl_evil', text: '不得替邪派打器', punish: { expel: true, refuseDays: 30, refuseAt: 'entries', forge: false }, deed: 'aid_huangu' },
     ],
   };
 
   // ================= 字串 =================
   const STR = {
     trialTitle: '粗鐵 ×4、赤銅 ×2，並在鋪裡幫工 4 小時',
+    trialAgain: '粗鐵 ×{ore_fe}、赤銅 ×{ore_cu}，並在鋪裡幫工 4 小時（再入：量加倍）',
     trialLack: '還差：{lack}。',
     orderTitle: '訂製{item}{q}',
     orderQ: '（良品以上）',
@@ -147,14 +151,16 @@
 
   // ================= 差事種類 =================
   // 入門考驗：交料並當場幫工 4 小時（疲累照挖礦）；這 4 小時算進升匠徒的幫工時數
+  // 除名後再入（j.again，SPEC-DARK Q7）：交料加倍
+  const trialGive = (j) => { const g = FORGE.trial.give, m = j && j.again ? D.DARK.REJOIN_MULT : 1, o = {}; Object.keys(g).forEach((k) => { o[k] = g[k] * m; }); return o; };
   RT.jobKind('hl_trial', {
-    title: () => STR.trialTitle,
-    ready: () => {
-      const g = FORGE.trial.give, lack = Object.keys(g).filter((k) => K.countItem(k) < g[k]).map((k) => D.ITEMS[k].name + ' ' + K.countItem(k) + '/' + g[k]);
+    title: (j) => (j && j.again ? tx(STR.trialAgain, trialGive(j)) : STR.trialTitle),
+    ready: (j) => {
+      const g = trialGive(j), lack = Object.keys(g).filter((k) => K.countItem(k) < g[k]).map((k) => D.ITEMS[k].name + ' ' + K.countItem(k) + '/' + g[k]);
       return lack.length ? { ok: false, why: tx(STR.trialLack, { lack: lack.join('、') }) } : { ok: true };
     },
-    consume: () => {
-      const g = FORGE.trial.give; Object.keys(g).forEach((k) => K.removeItem(k, g[k]));
+    consume: (j) => {
+      const g = trialGive(j); Object.keys(g).forEach((k) => K.removeItem(k, g[k]));
       K.passTime(FORGE.trial.hours, { fat: (K.gatherFat('ore') / 2) * FORGE.trial.hours });
       RT.ensure(); RT.tally('hl:work', FORGE.trial.hours);
     },
@@ -271,5 +277,57 @@
     return '<button class="btn gold" data-a="route" data-v="act:hl_sign" data-testid="btn-forge-sign" title="' + STR.signTip + '" style="left:136px;top:76px;width:150px;height:32px;">' + (signing() ? STR.signOn : STR.signOff) + '</button>';
   }
 
-  RT.forge = { FORGE, X, signing, ownEq, capOf, stripHtml };
+  // ================= 暗路（SPEC-DARK 4.2、7.2；DEV-DARK-c） =================
+  // 黑買主在上面的 buyers（黑攤收自己打的兵甲、鬼市收不落款的、換骨暗診收機骨胚）；會規與除名走 js/route.js 的 breakRule。
+  // 這裡做：換骨暗診賣〈機骨胚〉圖樣（要爐匠）；流向 arms、jigu 落在劫匪身上（combat.start／combat.win）。
+  const DARK = { patPrice: 60, patRank: 2, armsDmgPer: 2, armsDmgCap: 3, armsCarry: 0.1, armsCarryCap: 0.5, jiguN: 2, jiguArmor: 2 };
+  const DSTR = {
+    pat: '〔換骨暗診〕買〈機骨胚〉圖樣', patNote: DARK.patPrice + ' 兩・要洪爐會爐匠', patHave: '已經會了', patRank: '要洪爐會爐匠才肯賣',
+    patGot: '夥計從櫃底抽出一張油紙圖樣：〈機骨胚〉。（' + DARK.patPrice + ' 兩，已記進圖譜）',
+    armsFirst: '攔路的匪手上那把刀，刀口跟你打的一模一樣。', armsCarry: '攔路的匪手上那把刀，刀背上是你的匠印。', armsCarryU: '攔路的匪手上那把刀，是你打的，沒有落款，你認得出來。',
+    armsBack: '從匪的身上拿回你打的{name}。', jiguFirst: '劫匪的衣服底下綁著鐵骨架子，刀砍上去噹的一聲。',
+  };
+  const DK = () => window.SHL_DARK;
+  const BANDIT = (en) => en.id === 'bandit';
+  function buyPat() {
+    const kl = CR.knownList(SK);
+    if (kl.includes('p_jigu')) return DSTR.patHave;
+    if (rank() < DARK.patRank) return DSTR.patRank;
+    if (K.S.silver < DARK.patPrice) return '銀兩不足。';
+    K.S.silver -= DARK.patPrice; kl.push('p_jigu'); K.log(DSTR.patGot, 'good'); return DSTR.patGot;
+  }
+  // 動靜面板（js/dyn.js 的 bldActs）在本檔之後才載入：照 js/black.js 的 hookDyn，第一次 commit 時才掛上
+  function late() {
+    const DY = window.SHL_DYN; if (late.done || !DY || !DY.bldActs) return; late.done = true;
+    DY.bldActs.push((bid) => {
+      const B = D.BUILDINGS[bid]; if (!B || B.black !== 'huangu' || !DK() || !DK().needOk(B.need)) return [];
+      return [{ k: 'hl_jigu', label: DSTR.pat, note: CR.knownList(SK).includes('p_jigu') ? DSTR.patHave : DSTR.patNote, off: CR.knownList(SK).includes('p_jigu') || rank() < DARK.patRank || K.S.silver < DARK.patPrice, run: buyPat }];
+    });
+  }
+  K.ext('honglu_dark', { after: late });
+  // 劫匪：arms 每 2 件傷害 +1（上限 +3）、min(0.5, 0.1×件數) 帶著你賣出的那件兵甲（打贏一定掉回來）；jigu ≥ 2 件甲 +2
+  TM.on('combat.start', (e) => {
+    const s = K.S, x = s && s.dark, bs = (e.enemies || []).filter(BANDIT); if (!x || !bs.length || !DK()) return;
+    const na = DK().n('arms'), add = Math.min(DARK.armsDmgCap, Math.floor(na / DARK.armsDmgPer));
+    if (add) {
+      // shortcut: 規格是傷害 +N，引擎只有倍率 dmgMul；照劫匪平均傷害換成倍率，重擊也一起放大一點
+      const E = D.ENEMIES.bandit, avg = (E.dmg[0] + E.dmg[1]) / 2, m = (avg + add) / avg;
+      bs.forEach((en) => { en.dmgMul = (en.dmgMul || 1) * m; if (en.intent && en.intent.range) en.intent.range = en.intent.range.map((v) => Math.round(v * m)); });
+      DK().first('arms', DSTR.armsFirst);
+    }
+    const own = x.flow.arms.filter((a) => a.eq);
+    if (own.length && K.wrnd('dark-c-carry', K.dayOf(s.t), Math.floor(s.t)) < Math.min(DARK.armsCarryCap, DARK.armsCarry * na)) {
+      const a = own[Math.floor(K.wrnd('dark-c-carry-pick', K.dayOf(s.t), Math.floor(s.t)) * own.length)];
+      e.ctx.darkArm = { day: a.day, name: a.name, eq: a.eq };
+      K.log(a.sign ? DSTR.armsCarry : DSTR.armsCarryU, 'bad');
+    }
+    if (DK().n('jigu') >= DARK.jiguN) { bs.forEach((en) => { en.armor += DARK.jiguArmor; }); DK().first('jigu', DSTR.jiguFirst); }
+  });
+  TM.on('combat.win', (e) => {
+    const a = e.ctx && e.ctx.darkArm, x = K.S.dark; if (!a || !x) return;
+    const i = x.flow.arms.findIndex((v) => v.day === a.day && v.name === a.name && v.eq); if (i >= 0) x.flow.arms.splice(i, 1); // 拿回來了：不在匪手上，也搜不出來
+    e.gains.push({ k: 'eq', eq: a.eq }); K.log(tx(DSTR.armsBack, { name: a.name }), 'good');
+  });
+
+  RT.forge = { FORGE, X, signing, ownEq, capOf, stripHtml, DARK, buyPat, late };
 })();
