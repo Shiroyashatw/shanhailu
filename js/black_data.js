@@ -103,7 +103,8 @@
       // SPEC-NODE Q3：岔口路障等劫道與買路錢一起開。照 Q3 乙的寫法收 3 兩買路錢；硬闖＝跟斷路幫打；據點被端（人手歸 0）後不收
       'YJ-04': { id: 'luzhang', look: 'gate', attach: { via: ['chakou', 'chishi'] },
         toll: { owner: '斷路幫', fee: 3, gang: true, ask: '橫木加蒺藜擋著路，旁邊坐著客氣的人：「過路的，買路錢 {fee} 兩。」你身上只有 {have} 兩。' },
-        acts: [{ k: 'look', label: '看路障', note: '半小時', text: '橫木上綁著蒺藜，守路的人笑嘻嘻的，刀就擱在膝上。' }] },
+        acts: [{ k: 'look', label: '看路障', note: '半小時', text: '橫木上綁著蒺藜，守路的人笑嘻嘻的，刀就擱在膝上。' }],
+        svc: [{ type: 'den', name: '守路棚', npc: { name: '守路頭目', title: '斷路幫' }, hours: [0, 1440] }] }, // DEV-EVIL-QQ：窮奇寨的入口（守卡、拆路障、護送藥農在 js/evil_qq.js）
     });
   }
 
