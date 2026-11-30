@@ -4,6 +4,7 @@
  *   項目：enc 一般遭遇｜line 守線三波｜front 前線三波（K2）｜hunt 狩獵四種開場｜storm 強攻匪窩（遇伏）｜deg 退化檢查
  *         kill 剿匪（kill 委託的敵人與劫匪 ×2／×4）｜rob 埋伏劫道｜all（以上全部）｜sweep 敏感度掃描（§13.3，只跑行動條，不含在 all）
  *         magicfu 帶符的武人（DEV-MAGIC-c；也接在 magic 最後）
+ *         magicwu 禁術的翻盤值（DEV-MAGIC-d；SPEC-MAGIC 第 16 節第 5 項；只跑行動條，不含在 all、magic）
  *         magic 會祝、會咒的術者（SPEC-MAGIC 第 16 節 1–4：每手輸出對武人、一場與一趟的續航、吟唱被打斷的比例、咒的反噬與發作；只跑行動條，不含在 all）
  *   環境變數 ATB=0 只跑回合制、ATB=1 只跑行動條；沒給兩邊都跑（同一批種子，tools/audit_lib.js 的 seeds()）。
  *   環境變數 P＝行動條參數覆寫（只作用在行動條那欄），例 P='K=0.4,l=0.5,START_MAX=60'：
@@ -420,7 +421,39 @@ function magicFu(TRIP) {
   });
   console.log('  歸途符 60 兩（照 SPEC-DUN）：中型核心 515 兩的 11.7%、小型一輪 149 兩的 40.3%；自己畫材料約 41 兩，收購 30（不會變成刷錢的路）');
 }
+// DEV-MAGIC-d：禁術的翻盤值（SPEC-MAGIC 第 16 節第 5 項；單跑：node tools/sim_atb.js magicwu）
+// 每組照 fight() 的決策器（生命 <45% 喝藥、重擊意圖防禦、否則普攻），另加一個禁術：
+//   霧焚＝第一手、活著的敵人 ≥3 時放；斷霧掌＝第一手對首領放；還魂霧＝生命 ≤25% 時先放（比喝藥優先）。開場侵蝕 6（規格 7.2 的手算），一場最多 80 手
+function magicWu() {
+  const KIT = { 平民: { set: () => {}, gear: [] }, 中等: { set: vet, gear: [['saber', 'blue'], ['mail'], ['helm']] } };
+  const wfight = (G, S, MG, wu) => {
+    let n = 0, used = 0;
+    while (S.combat && !S.dead && n++ < 80) {
+      const c = S.combat, fr = S.hp / G.maxHp(), live = c.enemies.filter((e) => e.hp > 0);
+      if (wu === 'huanhun' && MG.ready('huanhun')) { MG.castNow('huanhun'); used++; continue; }
+      if (fr < 0.45 && G.countItem('pot_hp') > 0) { G.combatAction('potion'); continue; }
+      if (wu === 'wufen' && live.length >= 3 && MG.ready('wufen')) { MG.castNow('wufen'); used++; continue; }
+      if (wu === 'duanwu' && MG.ready('duanwu')) { const b = live.find((e) => window.SHL_DATA.ENEMIES[e.id].boss); if (b) { c.target = b.idx; MG.castNow('duanwu'); used++; continue; } }
+      G.combatAction(live.some((e) => e.intent && e.intent.k === 'heavy') ? 'defend' : 'attack');
+    }
+    const r = S.dead ? 'dead' : S.combat ? 'open' : 'win'; if (S.scene === 'loot') G.lootDone(); return { r, used };
+  };
+  console.log('\n## 禁術的翻盤值（DEV-MAGIC-d；藥水 ×2、開場侵蝕 6、' + N + ' 場／組；判準：用了以後死亡率至少降一半）');
+  [['平民', ['bandit', 'bandit', 'bandit', 'bandit'], 'wufen', true], ['中等', ['bandit', 'bandit', 'bandit', 'bandit'], 'wufen', true], ['平民', ['shaman'], 'duanwu'], ['中等', ['shaman'], 'duanwu'], ['中等', ['xiao'], 'duanwu'],
+    ['平民', ['shaman'], 'huanhun'], ['中等', ['shaman'], 'huanhun'], ['中等', ['xiao'], 'huanhun'], ['中等', ['bandit', 'bandit', 'bandit', 'bandit'], 'huanhun', true]].forEach(([who, ids, wu, amb]) => {
+    const cell = (use) => {
+      const rs = SEEDS.map((sd) => {
+        const { G, K, S } = fresh(sd, 1), MG = window.SHL_MAGIC; KIT[who].set(S); KIT[who].gear.forEach(([b, r]) => { const eq = K.newEq(b, r).eq; S.equip[K.eqBase(eq).slot] = eq; });
+        S.corrupt = 6; if (use) MG.learn(wu, 'page'); pots(G, K, S, 2); S.hp = G.maxHp(); S.fat = 0;
+        K.startCombat(ids.slice(), { type: 'wild', node: 'qingwu' }, amb ? { ambush: true } : undefined); return wfight(G, S, MG, use ? wu : null);
+      });
+      return { dead: AL.pct(rs.filter((x) => x.r === 'dead').length, N), win: AL.pct(rs.filter((x) => x.r === 'win').length, N), used: r1(AL.mean(rs.map((x) => x.used))) };
+    };
+    const a = cell(false), b = cell(true), ok = a.dead === 0 ? '—' : b.dead <= a.dead / 2 ? '✓' : '★沒降一半';
+    console.log('  ' + who + '・' + ids.join('＋') + (amb ? '（遇伏）' : '') + '・' + window.SHL_DATA.SPELLS[wu].name + '：不用 死 ' + a.dead + '%／勝 ' + a.win + '%｜用 死 ' + b.dead + '%／勝 ' + b.win + '%（平均用 ' + b.used + ' 次）' + ok);
+  });
+}
 const T0 = Date.now();
 console.log('# sim_atb：回合制＝' + BASE + ' 的 game.js；行動條＝目前的 js/');
-({ enc, line: () => line(), front, hunt, storm, deg, kill, rob, sweep, magic, magicfu: () => magicFu(MTRIP), all: () => { enc(); line(); front(); hunt(); storm(); kill(); rob(); deg(); } })[ITEM]();
+({ enc, line: () => line(), front, hunt, storm, deg, kill, rob, sweep, magic, magicfu: () => magicFu(MTRIP), magicwu: magicWu, all: () => { enc(); line(); front(); hunt(); storm(); kill(); rob(); deg(); } })[ITEM]();
 console.log('\n（' + Math.round((Date.now() - T0) / 1000) + ' 秒）');

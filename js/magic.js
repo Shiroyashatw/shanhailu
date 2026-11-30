@@ -2,6 +2,7 @@
  * 資料在 js/magic_data.js。本檔：氣的上限與回復（睡床、露宿、打坐、醒著、戰鬥中待機）、戰鬥施術（行動條的 use 與 cast：吟唱與打斷、護盾）、
  * 戰外施術、學術（師承、殘頁）、掌燈祝的趕路修正、右欄與面板的畫面片段。
  * DEV-MAGIC-c 符：useFu（戰鬥中當道具、戰外臨摹）、製符的入口鈕、窯邊廬教歸途符譜、人物頁的符譜、自己畫的符的賣價封頂（技能表在 js/craft_fu.js）。
+ * DEV-MAGIC-d 霧（禁術，第 7 節）：施術與確認框、永久代價（年齡、手、失味、霧蝕）、查表 mods()、妖術、懂行的人說破、老死、殘頁、徵兆牌、墓誌銘。
  * 沒學過任何術（S.spells 不存在或空）時：不建欄位、不擲任何骰、畫面不出任何東西，行為跟沒有這一檔一樣。
  * 存檔（缺欄位＝沒學過；不做舊檔相容）：S.spells [id]、S.qi、S.magic { light: 照明到期的時刻 }；S.curse { bk, lend: { v, until } }（第一次放咒才建）；戰鬥中 c.chant { id, tgt, qi }、c.shield { v, beats }。
  * 地城（SPEC-DUN 5.6）：SHL_DUN.channel(n, onDone, onBreak) 在就用它吟唱；引歸咒另要 SHL_DUN.recall()（撤出流程、不必站樓梯），兩個都在才出現。
@@ -121,8 +122,12 @@ window.SHL_MAGIC = (function () {
   // ================= 戰鬥（5.4） =================
   function combatActs() {
     const c = S().combat; if (!c || !on()) return [];
-    return known().filter((id) => SP[id].when.combat).map((id) => {
+    return known().filter((id) => SP[id].when.combat && !(id === 'duanwu' && mods().right)).map((id) => { // 兩手都廢：斷霧掌消失
       const sp = SP[id], cd = c.cds[id] || 0, q = cost(id), pk = bkPeek(id);
+      if (isWu(id)) { // DEV-MAGIC-d 禁術：一場一次；還魂霧只在生命 ≤25% 時能用；不耗氣
+        const used = (c.forbidUsed || []).includes(id), low = sp.only && S().hp > K.maxHp() * sp.only.hpBelow;
+        return { id, kind: 'spell', name: sp.name, ic: sp.ic, g: sp.g, cd: 0, disabled: used || low, desc: sp.desc + (used ? '・' + STR.wuUsed : low ? '・' + STR.wuHigh : '') };
+      }
       return { id, kind: 'spell', name: sp.name, ic: sp.ic, g: sp.g, cd, qi: q, disabled: cd > 0 || qi() < q,
         desc: sp.desc + '（氣 ' + q + (castOf(id) ? '、吟唱 ' + castOf(id) : '') + '、冷卻 ' + (sp.cd || 0) + '）' + (pk ? '・' + pk : '') + (qi() < q ? '・' + STR.noQi : '') };
     });
@@ -146,7 +151,7 @@ window.SHL_MAGIC = (function () {
         if (!E || e.hp <= 0 || (f.only === 'beast' && !E.beast)) return;
         if (f.p !== undefined && K.rnd() >= f.p) return;
         if (E.boss && f.bossRes && K.rnd() < f.bossRes) { K.log(tx(STR.stagNo, { foe })); return; }
-        e.stag = 1; e.charged = false; K.log(tx(STR.stag, { foe }), 'good'); cb.fx({ t: 'e_text', i: e.idx, text: '失衡' });
+        e.stag = 1; e.charged = false; K.log(tx(sp.stagTxt || STR.stag, { foe }), 'good'); cb.fx({ t: 'e_text', i: e.idx, text: '失衡' });
       } else if (f.k === 'heal') {
         const mh = K.maxHp(), d = Math.min(mh - s.hp, f.full ? mh : Math.round(f.base + (f.kp || 0) * P));
         s.hp += Math.max(0, d); K.log(tx(STR.heal, { name: sp.name, d: Math.max(0, d) }), 'good');
@@ -161,6 +166,7 @@ window.SHL_MAGIC = (function () {
   }
   // 付氣、設冷卻；cast=0 立刻結算；cast>0 吟唱：你的條 = 100 − C，不減冷卻、不加手數，推進到你的條再滿時自動生效（不等輸入）
   function cast(id, tgt) {
+    if (isWu(id)) return castWu(id, tgt);
     const s = S(), c = s.combat, sp = SP[id], cb = K.cb, q = cost(id), C = castOf(id);
     addQi(-q); c.cds[id] = (sp.cd || 0) + 1; payBack(id);
     if (!C) { resolve(id, tgt); return cb.hand(AT.act(id).w); }
@@ -260,6 +266,7 @@ window.SHL_MAGIC = (function () {
   function readPage(i) {
     const s = S(), it = s.pack[i], id = it && D.ITEMS[it.k].spell; if (!id) return false;
     if (known().includes(id)) { K.log(tx(STR.already, { name: SP[id].name })); return false; }
+    if (isWu(id)) return readWu(i, id); // DEV-MAGIC-d：霧經殘頁
     if (plv(id) < (SP[id].lv || 0)) { K.log(tx(STR.learnLack.prof, { p: profName(id), n: SP[id].lv }), 'bad'); return false; }
     if (--it.n <= 0) s.pack[i] = null;
     return learn(id, 'page');
@@ -372,6 +379,198 @@ window.SHL_MAGIC = (function () {
     return h;
   }
 
+  // ================= DEV-MAGIC-d 霧：禁術（7.1–7.5） =================
+  // 存檔：S.ageAdd（禁術加上去的歲數）、S.forbid { uses, hand: { left, right }, tasteless, maxhp, spotted }（第一次施禁術才建）；
+  //   S.wuAsk＝確認框（{ k: 'cast'|'page', id, page, twice, armed }）；戰鬥中 c.forbidUsed＝這一場用過的禁術
+  // 年齡門檻、霧蝕、手廢都由 mods() 一處查表：game.js 的 attrVal、maxHp、腳程、換裝、普攻與招式各呼叫一次（SPEC 13.2）
+  const FB = M.FORBID, AGE = D.AGE_STEPS;
+  const isWu = (id) => !!(SP[id] && SP[id].side && SP[id].side.forbidden);
+  const fb = () => { const s = S(); return s.forbid || (s.forbid = { uses: {}, hand: { left: false, right: false }, tasteless: false, maxhp: 0, spotted: {} }); };
+  const ageNow = () => G.ageOf(S().t);
+  const NONE = { attr: {}, maxhp: 0, fatMult: 1, pace: 1, dieDay: 0 };
+  let mKey = null, mVal = NONE;
+  function mods() {
+    const s = S(); if (!s) return NONE;
+    const f = s.forbid, age = ageNow();
+    if (age < AGE[0].at && !f) return NONE;
+    const key = age + '|' + (f ? f.maxhp + '|' + f.hand.left + '|' + f.hand.right : '');
+    if (key === mKey) return mVal;
+    const m = { attr: {}, maxhp: f ? f.maxhp : 0, fatMult: 1, pace: 1, dieDay: 0, left: !!(f && f.hand.left), right: !!(f && f.hand.right) };
+    m.noHands = m.left && m.right;
+    const add = (k, v) => (m.attr[k] = (m.attr[k] || 0) + v);
+    AGE.forEach((st) => {
+      if (age < st.at) return;
+      Object.keys(st.attr || {}).forEach((k) => add(k, st.attr[k]));
+      if (st.attrAll) D.ATTRS.forEach((a) => add(a.id, st.attrAll));
+      if (st.maxhp) m.maxhp += st.maxhp;
+      if (st.fatMult) m.fatMult *= st.fatMult;
+      if (st.pace) m.pace *= st.pace;
+      if (st.dieDay) m.dieDay = st.dieDay;
+    });
+    mKey = key; mVal = m; return m;
+  }
+  TM.mod('fatMult', () => (K.S ? mods().fatMult : 1));
+  const tasteless = () => !!(S() && S().forbid && S().forbid.tasteless);
+  // 換裝（equipTo 呼叫）：回傳擋下的理由，空字串＝可以
+  function handBlock(slot, B) {
+    const m = mods();
+    if (slot === 'off' && m.left) return STR.wuNoOff;
+    if (slot === 'main' && m.right) return STR.wuNoMain;
+    if (slot === 'main' && B.twoHanded && m.left) return tx(STR.wuNoTwo, { name: B.name });
+    return '';
+  }
+  // 生活技能的時間倍率（0＝不能做）：kuang 挖礦、bo 剝皮、合成技能表 id
+  function handMul(sk) { const m = mods(), H = m.noHands ? FB.hand.both : m.left ? FB.hand.left : null; return H && H[sk] !== undefined ? H[sk] : 1; }
+  function handNo(sk) { K.log(tx(STR.wuHandNo, { what: STR.wuSkill[sk] || '這件事' }), 'bad'); }
+
+  // 確認框的內容：這一次會發生什麼、再用幾次會發生什麼；twice＝回不去的那一下（手廢、第一次失味、跨過年齡門檻）
+  function preview(id) {
+    const sp = SP[id], P = sp.price, f = S().forbid, n = ((f && f.uses[id]) || 0) + 1, out = [tx(STR.wuBase, { c: S().corrupt || 0, c2: Math.min(30, (S().corrupt || 0) + sp.use.corrupt) })];
+    let twice = false;
+    if (P.k === 'age') {
+      const a = ageNow(), b = a + P.v, cross = AGE.filter((x) => x.at > a && x.at <= b), next = AGE.find((x) => x.at > b);
+      out.push(tx(STR.wuAge, { a, b }));
+      cross.forEach((x) => out.push(tx(STR.wuCross, { at: x.at, txt: x.txt })));
+      if (next) out.push(tx(STR.wuNext, { at: next.at, txt: next.txt, k: Math.ceil((next.at - b) / P.v) }));
+      if (a >= 60) out.push(STR.wuOld);
+      twice = cross.length > 0;
+    } else if (P.k === 'hand') {
+      const side = P.at[n];
+      if (side) { out.push(STR.wuLose[side]); twice = true; }
+      else out.push(tx(STR.wuOmenNow, { n, omen: STR.wuOmen[(n < 3 ? 'L' : 'R') + P.omen[n]] }));
+      const nx = Object.keys(P.at).map(Number).find((k) => k > n);
+      if (nx) out.push(tx(STR.wuHandNext, { k: nx - n, side: STR.wuSide[P.at[nx]] }));
+    } else if (P.k === 'body') {
+      const mh = K.maxHp(); out.push(tx(STR.wuBody, { a: mh, b: Math.max(10, mh + P.maxhp) }));
+      if (!(f && f.tasteless)) { out.push(STR.wuTaste); twice = true; }
+    }
+    return { lines: out, twice };
+  }
+  // 戰鬥中按下禁術：先開確認框（game.js combatAction 呼叫；回 true＝已攔下）
+  let goId = null;
+  function ask(id) {
+    if (!isWu(id)) return false;
+    if (goId === id) { goId = null; return false; }
+    const p = preview(id); S().wuAsk = { k: 'cast', id, twice: p.twice, armed: 0 }; S().overlay = 'wuask'; return true;
+  }
+  function castNow(id) { goId = id; G.combatAction('spell', id); goId = null; }
+  // 研讀霧經殘頁：侵蝕 <10 讀不懂（殘頁不消失）；夠了開確認框，列出永久代價，按兩次才學
+  function readWu(i, id) {
+    const s = S(), sp = SP[id];
+    if ((s.corrupt || 0) < sp.req.corruptMin) { K.log(tx(STR.wuCant, { n: sp.req.corruptMin }), 'bad'); return false; }
+    s.wuAsk = { k: 'page', id, page: s.pack[i].k, twice: true, armed: 0 }; s.overlay = 'wuask'; K.emit(); return false;
+  }
+  function askGo() {
+    const s = S(), a = s.wuAsk; if (!a) return;
+    if (a.twice && !a.armed) { a.armed = Date.now(); return K.emit(); }
+    if (a.twice && Date.now() - a.armed < FB.confirmPause) { K.log(STR.wuWait); return K.emit(); }
+    s.wuAsk = null; s.overlay = null;
+    if (a.k === 'cast') return s.combat ? castNow(a.id) : K.emit();
+    const i = s.pack.findIndex((x) => x && x.k === a.page); if (i < 0) return K.emit();
+    if (--s.pack[i].n <= 0) s.pack[i] = null;
+    learn(a.id, 'page'); K.commit();
+  }
+  function askNo() { const s = S(); s.wuAsk = null; s.overlay = null; K.emit(); }
+  function askHtml() {
+    const s = S(), a = s.wuAsk; if (!a) return '<p class="sub">（沒有要確認的事）</p>';
+    const sp = SP[a.id], lines = a.k === 'page' ? [STR.wuPage].concat(priceLines(a.id)) : preview(a.id).lines;
+    const lbl = a.k === 'page' ? STR.wuRead : STR.wuCast;
+    return '<h2 data-testid="wu-ask-title">' + tx(STR.wuAskTitle, { name: sp.name }) + '</h2><div class="jbody" data-testid="wu-ask">' + lines.map((x) => '<p>' + esc(x) + '</p>').join('')
+      + (a.twice ? '<p class="sub">' + STR.wuTwiceNote + '</p>' : '')
+      + '<div style="display:flex;gap:8px;margin-top:10px"><button class="btn redb" data-a="magic" data-v="wugo" data-testid="wu-go">' + (a.armed ? STR.wuAgain : lbl) + '</button><button class="btn" data-a="magic" data-v="wuno" data-testid="wu-no">' + STR.wuNo + '</button></div></div>';
+  }
+  const priceLines = (id) => STR.wuPrice[id].slice();
+
+  // 施禁術（cast 轉來）：先付底價侵蝕與永久代價，再結算效果；一場一次
+  function castWu(id, tgt) {
+    const s = S(), c = s.combat, sp = SP[id], cb = K.cb;
+    c.forbidUsed = (c.forbidUsed || []).concat(id);
+    K.log(tx(STR.wuCastLog, { name: sp.name }), 'bad'); cb.fx({ t: 'p_text', text: sp.name, bad: true });
+    K.addCorrupt(sp.use.corrupt);
+    payPrice(id);
+    if (sp.target === 'foes') c.enemies.filter((e) => e.hp > 0).forEach((e) => resolve(id, e));
+    else resolve(id, sp.target === 'self' ? null : tgt);
+    witness();
+    return cb.hand(AT.act(id).w);
+  }
+  function payPrice(id) {
+    const s = S(), P = SP[id].price, f = fb(), n = f.uses[id] = (f.uses[id] || 0) + 1;
+    if (P.k === 'age') {
+      const a = ageNow(); s.ageAdd = (s.ageAdd || 0) + P.v; const b = ageNow();
+      K.log(tx(STR.wuAged, { a, b }), 'bad');
+      AGE.filter((x) => x.at > a && x.at <= b).forEach((x) => K.log(tx(STR.wuCross, { at: x.at, txt: x.txt }), 'bad'));
+    } else if (P.k === 'hand') {
+      const side = P.at[n];
+      if (side) loseHand(side);
+      else if (P.omen[n]) K.log(tx(STR.wuOmenLog, { omen: STR.wuOmen[(n < 3 ? 'L' : 'R') + P.omen[n]] }), 'bad');
+    } else if (P.k === 'body') {
+      f.maxhp += P.maxhp; K.log(tx(STR.wuMaxhp, { n: -P.maxhp }), 'bad');
+      if (!f.tasteless) { f.tasteless = true; K.log(STR.wuTasteLog, 'bad'); }
+    }
+    s.hp = Math.min(s.hp, K.maxHp());
+  }
+  // 手廢：那一隻手的裝備格鎖住，身上的退回行囊（左手廢時雙手兵器也拿不住）
+  function loseHand(side) {
+    const s = S(), f = fb(); f.hand[side] = true;
+    K.log(STR.wuLost[side], 'bad');
+    const drop = side === 'left' ? ['off'].concat(s.equip.main && K.eqBase(s.equip.main).twoHanded ? ['main'] : []) : ['main'];
+    drop.forEach((sl) => { const eq = s.equip[sl]; if (!eq) return; s.equip[sl] = null; K.addItem({ k: 'eq', eq }); K.log(tx(STR.wuDrop, { name: eq.name })); });
+  }
+  // 「妖術」（7.5）：有王法、軍規的地方，照 SPEC-02 的發現率再乘天候的潛行倍率；世界擲骰。地城、荒野、黑水管轄不管
+  function witness() {
+    const L = window.SHL_LAW, s = S(), c = s.combat, loc = (c && c.ctx && c.ctx.node) || s.loc;
+    if (!L || inDun() || (c && c.ctx && c.ctx.ext === 'dun')) return;
+    const jur = L.jurAt(loc); if (jur !== 'wang' && jur !== 'jun') return;
+    const p = L.pDetect({ loc }) * (TM.stealthMult ? TM.stealthMult(s.t) : 1);
+    if (K.wrnd('mg:yaoshu', s.t, Object.keys(s.forbid.uses).reduce((a, k) => a + s.forbid.uses[k], 0)) >= p) return;
+    K.log(STR.wuSeen, 'bad'); L.act('yaoshu', { seen: true, detected: true, loc });
+  }
+  // 懂行的人說破（7.5、Q6 甲）：有痕跡（廢手、老了、失味）時第一次進懸壺社的藥鋪、傷兵帳、鴉巢，那一鎮地方好感 −3；照樣治、照樣交易
+  const marked = () => { const s = S(), f = s.forbid; return !!(f && (f.hand.left || f.hand.right || f.tasteless || (s.ageAdd || 0) > 0)); };
+  TM.on('bld.enter', (e) => {
+    const s = S(); if (!s || s.dead || !FB.spot.includes(e.bid) || !marked()) return;
+    const B = D.BUILDINGS[e.bid], f = s.forbid; if (f.spotted[B.place]) return;
+    f.spotted[B.place] = true;
+    const N = D.NPCS[B.npc]; K.log(tx(STR.wuSpot, { who: (N && (N.title || N.name)) || B.name }), 'bad');
+    if (window.SHL_FAVOR) window.SHL_FAVOR.add(B.place, FB.spotFavor, 'wu_spot');
+  });
+  // 70 歲起每日 00:00 擲老死（世界擲骰）；死因「壽終」
+  TM.on('time.newDay', (e) => {
+    const s = S(); if (!s || s.dead) return;
+    const p = mods().dieDay; if (!p || K.wrnd('mg:old', e.day) >= p) return;
+    K.log(STR.wuOldLog, 'bad'); K.die(STR.wuOldCause);
+  });
+  // 霧經殘頁的掉落（7.4；世界擲骰；已經會或身上有就不掉）
+  TM.on('combat.win', (e) => {
+    const s = S(), ctx = e.ctx || {};
+    FB.drops.forEach((d) => {
+      const id = D.ITEMS[d.page].spell; if (known().includes(id) || K.countItem(d.page)) return;
+      if (d.node ? ctx.node !== d.node || !e.enemies.some((x) => x.id === d.boss) : !e.enemies.some((x) => x.id === d.foe)) return;
+      if (d.p >= 1 || K.wrnd('mg:page:' + d.page, K.dayOf(s.t), s.t) < d.p) e.gains.push({ k: d.page, n: 1 });
+    });
+  });
+  // 右欄的徵兆牌：手（發黑、抬不過肩、廢）、失味
+  function wuChips() {
+    const f = S() && S().forbid; if (!f) return '';
+    const n = f.uses.duanwu || 0, chips = [];
+    // 左手看第 1–3 次、右手看第 4–6 次：用過 1 次發黑、2 次抬不過肩、廢了就是廢
+    const side = (s, lo) => { const k = f.hand[s] ? 'dead' : n - lo >= 2 ? 'stiff' : n - lo === 1 ? 'black' : null; if (k) chips.push(['om_' + k, STR.wuOmen[(s === 'left' ? 'L' : 'R') + k], 'st-omen-' + s]); };
+    side('left', 0); side('right', 3);
+    if (f.tasteless) chips.push(['om_taste', STR.wuTasteChip, 'st-taste']);
+    return chips.map((x) => '<span class="stc" data-testid="' + x[2] + '" title="' + esc(x[1]) + '">' + (window.SHL_ICONS && window.SHL_ICONS.has(x[0]) ? '<i class="px ic-' + x[0] + '" style="width:16px;height:16px"></i>' : '<b>' + x[1].slice(0, 1) + '</b>') + '</span>').join('');
+  }
+  // 人物頁「禁術留下的」、墓誌銘一行
+  function wuHtml() {
+    const s = S(), f = s.forbid; if (!f) return '';
+    const L = [];
+    if (s.ageAdd) L.push(tx(STR.wuCharAge, { n: s.ageAdd }));
+    if (f.hand.left || f.hand.right) L.push(f.hand.left && f.hand.right ? STR.wuLost.both : STR.wuCharHand[f.hand.left ? 'left' : 'right']);
+    if (f.maxhp) L.push(tx(STR.wuCharMax, { n: -f.maxhp }));
+    if (f.tasteless) L.push(STR.wuTasteChip);
+    return '<h3>' + STR.wuChar + '</h3><p class="sub" data-testid="wu-char" style="white-space:normal">' + (L.length ? L.join('・') : STR.wuCharNone) + '</p>';
+  }
+  function epitaph() { const f = S().forbid; if (!f) return null; const u = Object.keys(f.uses).filter((k) => f.uses[k]).map((k) => SP[k].name + ' ×' + f.uses[k]); return u.length ? tx(STR.wuEpi, { list: u.join('、') }) : null; }
+
   // ================= 對人施術（10.5）：先過 SHL_NPC.canTarget；接口沒上線時一律不給選 =================
   function canCastOn(id, who) { const N = window.SHL_NPC; if (!N || !N.canTarget) return { ok: false, cls: 'normal', text: '' }; return N.canTarget(SP[id].act, who); }
 
@@ -384,7 +583,7 @@ window.SHL_MAGIC = (function () {
     const row = (y, inner) => '<div class="mgrow" style="position:absolute;left:8px;top:' + y + 'px;width:204px;height:20px;display:flex;align-items:center;gap:4px;font-size:11px">' + inner + '</div>';
     known().forEach((id, i) => {
       const sp = SP[id], F = sp.when.field, can = F && shown(id) && !S().combat, q = cost(id, F && F.use);
-      h += row(top + i * 21, '<span class="px-wrap" title="' + esc(sp.name + '：' + sp.desc) + '" style="flex:1;white-space:nowrap;overflow:hidden">' + STR.school[sp.school] + '・' + sp.name + '</span><span style="color:var(--ink-2)">' + (can ? '氣 ' + q : sp.when.combat ? '氣 ' + cost(id) : '—') + '</span>'
+      h += row(top + i * 21, '<span class="px-wrap" title="' + esc(sp.name + '：' + sp.desc) + '" style="flex:1;white-space:nowrap;overflow:hidden">' + STR.school[sp.school] + '・' + sp.name + '</span><span style="color:var(--ink-2)">' + (isWu(id) ? STR.wuTab : can ? '氣 ' + q : sp.when.combat ? '氣 ' + cost(id) : '—') + '</span>'
         + (can ? '<button class="btn" style="height:18px;line-height:16px;padding:0 6px;font-size:11px" data-a="magic" data-v="cast:' + id + '" data-testid="mg-cast-' + id + '" title="' + esc(fieldWhy(id) || sp.desc + (bkPeek(id) ? '・' + bkPeek(id) : '')) + '">' + STR.cast + '</button>' : ''));
     });
     if (cur()) h += row(top + known().length * 21 + 24, '<span data-testid="mg-bk" title="' + esc(tx(STR.bkTip, { v: Math.round(bk()), m: burstAt(), st: [STR.bkNone, STR.bkLight, STR.bkHeavy][tier()] })) + '">' + tx(STR.tabBk, { v: Math.round(bk()), m: burstAt() }) + '</span>');
@@ -414,8 +613,8 @@ window.SHL_MAGIC = (function () {
   }
   function wildHtml() { const b = teachBtns('yizhuang') + fuTeachBtns('yizhuang') + fuOpenBtn(); return b ? '<div style="position:absolute;left:8px;top:300px;display:flex;gap:6px;z-index:5" data-testid="mg-yz">' + b + '</div>' : ''; }
   function charHtml() {
-    if (!on()) return fuDexHtml();
-    return '<h3>' + STR.charTitle + '</h3><div class="ctechs">' + known().map((id) => { const sp = SP[id]; return '<div class="ctech got"><i class="px ic-' + sp.ic + '" style="width:24px;height:24px"></i><div><b>' + sp.name + '</b><em>' + STR.school[sp.school] + '・氣 ' + cost(id) + (sp.lv ? '・' + profName(id) + ' ' + sp.lv : '') + '</em><span>' + sp.desc + '</span></div></div>'; }).join('') + '</div>' + fuDexHtml();
+    if (!on()) return fuDexHtml() + wuHtml();
+    return '<h3>' + STR.charTitle + '</h3><div class="ctechs">' + known().map((id) => { const sp = SP[id]; return '<div class="ctech got"><i class="px ic-' + sp.ic + '" style="width:24px;height:24px"></i><div><b>' + sp.name + '</b><em>' + STR.school[sp.school] + '・' + (isWu(id) ? STR.wuTab : '氣 ' + cost(id)) + (sp.lv ? '・' + profName(id) + ' ' + sp.lv : '') + '</em><span>' + sp.desc + '</span></div></div>'; }).join('') + '</div>' + wuHtml() + fuDexHtml();
   }
   function uiAct(v) {
     const [a, b, c] = String(v).split(':');
@@ -424,8 +623,11 @@ window.SHL_MAGIC = (function () {
     if (a === 'learn') return teach(b, c);
     if (a === 'rx') return learnRx(b);
     if (a === 'fu') return learnFu(b, c);
+    if (a === 'wugo') return askGo(); // DEV-MAGIC-d 禁術確認框
+    if (a === 'wuno') return askNo();
   }
 
-  return { useFu, fuCombat, fuUse, learnFu, fuDexHtml, bk, tier, burstAt, bkOf, bkPeek, addBk, hitAdd, hpAdd, hpMult, medUsed, bkChip, learnRx, on, qiOn, maxQi, qi, addQi, power, cost, castOf, interruptP, light, learn, readPage, teach, teachers, canCastOn,
+  return { mods, handBlock, handMul, handNo, tasteless, ask, castNow, askHtml, wuChips, epitaph, preview, // DEV-MAGIC-d
+    useFu, fuCombat, fuUse, learnFu, fuDexHtml, bk, tier, burstAt, bkOf, bkPeek, addBk, hitAdd, hpAdd, hpMult, medUsed, bkChip, learnRx, on, qiOn, maxQi, qi, addQi, power, cost, castOf, interruptP, light, learn, readPage, teach, teachers, canCastOn,
     combatActs, ready, cast, hurt, absorb, waitQi, fieldCast, fieldWhy, sit, qiBar, tabHtml, teachBtns, wildHtml, charHtml, uiAct };
 })();
