@@ -36,7 +36,7 @@
   const fu = {
     id: 'fu', name: '製符', prof: 'zhifu', station: '符案', verb: '畫', dexName: '符譜', propWord: '符性', leadWord: '墨', methodWord: '筆法',
     overlay: 'fu', dropKey: 'craft.fu', recCols: 3, maxGrade: 'white', noTaste: true, noTeach: true, defaultMethod: 'miao',
-    noJournal: true, dexAt: '在「人物」頁', // 記事分頁列已滿：符譜放人物頁的「術」一欄（js/magic.js charHtml），之後合進 SPEC-GUIDE 的「圖譜」頁
+    dexAt: '在「記事・圖譜」', // DEV-GUIDE-a：符譜在記事「圖譜」頁（js/magic.js fuDexHtml）
     props: {
       gui: { name: '歸', c: '歸', solo: '歸', col: ['#1c2430', '#2e3c52', '#4a6488', '#7a98bc', '#c4d4ea'] },
       hu: { name: '護', c: '護', solo: '護', col: ['#3a2a10', '#6a4c18', '#a87a28', '#d8a848', '#f4dca0'] },

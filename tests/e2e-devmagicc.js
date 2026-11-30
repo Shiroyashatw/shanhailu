@@ -187,14 +187,14 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     const t0 = S.t; DU.scroll(); r.out = R.at === null; r.dt = S.t - t0; r.left = K.countItem('scroll_back'); r.log = logs(S.log.length - 2); return r;`);
   check('[13.2] 地城：讀自己畫的歸途符 2 步回到外頭、扣掉那一張；日誌寫「符」', /歸途符/.test(v6b.btn) && v6b.out && v6b.dt === 10 && v6b.left === 0 && /符上的字/.test(v6b.log), v6b);
 
-  // ================= 7. 符譜（人物頁）、canTarget、存讀檔 =================
-  const v7 = await ev(page, `reset(); K.emit(); G.setOverlay('char'); const el = document.querySelector('[data-testid=fu-dex]'); const r = { dex: !!el, recs: ['r_dingpo', 'r_hushen', 'r_guitu'].map((id) => { const x = document.querySelector('[data-testid=fu-rec-' + id + ']'); return x && x.classList.contains('got'); }).join() };
+  // ================= 7. 符譜（記事「圖譜」）、canTarget、存讀檔 =================
+  const v7 = await ev(page, `reset(); K.emit(); G.setJournalTab('dex_fu'); G.setOverlay('journal'); const el = document.querySelector('[data-testid=fu-dex]'); const r = { dex: !!el, recs: ['r_dingpo', 'r_hushen', 'r_guitu'].map((id) => { const x = document.querySelector('[data-testid=fu-rec-' + id + ']'); return x && x.classList.contains('got'); }).join() };
     r.reg = [D.NPC.ACT.fu_dingpo, D.NPC.ACT.fu_hushen, D.NPC.ACT.fu_guitu].join(); r.bad = window.SHL_NPC.checkActs().length; r.ok = window.SHL_NPC.canTarget('fu_dingpo', { age: 30 }).ok; r.kid = window.SHL_NPC.canTarget('fu_dingpo', { age: 8 }).ok;
     r.act = Object.keys(D.ATB.ACT).filter((k) => ['dingpo', 'hushen', 'guitu'].includes(k)).length; return r;`);
-  check('[Q3、13.2] 符譜放人物頁（記事分頁列已滿）：三張都會了，打勾', v7.dex && v7.recs === 'true,true,true', v7);
+  check('[Q3、13.2] 符譜在記事「圖譜」頁（DEV-GUIDE-a 從人物頁搬過去）：三張都會了，打勾', v7.dex && v7.recs === 'true,true,true', v7);
   await page.evaluate(() => { const b = document.querySelector('.overlay .jbody'), h = document.querySelector('[data-testid=fu-dex]'); if (b && h) b.scrollTop = h.offsetTop - b.offsetTop - 8; });
   await shot(page, 'devmagicc-04-char-fudex.png');
-  await ev(page, `G.setOverlay('char'); return 1;`);
+  await ev(page, `G.setOverlay('journal'); return 1;`);
   check('[10.5] 符的動作類別登記 normal（對孩童不行、對成人可以）；NEVER_CARE 沒有新問題；符不併進行動條（走道具 70）', v7.reg === 'normal,normal,normal' && v7.bad === 0 && v7.ok && !v7.kid && v7.act === 0, v7);
   await ev(page, `town('hy_shrine'); K.emit(); return 1;`);
   await shot(page, 'devmagicc-05-shrine-shop.png');

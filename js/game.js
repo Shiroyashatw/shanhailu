@@ -1714,11 +1714,13 @@ window.SHL = (function () {
   // 交談：閒談依序講，講到有見聞的那句就記進見聞錄
   function talk(npc) {
     const N = D.NPCS[npc]; const L = LORE().NPC[npc]; if (!N || S.scene !== 'town') return;
+    const GD = window.SHL_GUIDE; if (GD && GD.talkLine(npc)) return commit(); // DEV-GUIDE-a：門路的插句（條件成立時插在最前面，講一次就回到原本的輪替）
     const chat = (L && L.chat) || []; const i = S.talk[npc] || 0;
     S.say = { npc, text: chat.length ? fillLine(chat[i % chat.length]) : '……' }; // DEV-NPC-B1：閒談也換 {np:…} 記號
     S.talk[npc] = i + 1;
     if (i < chat.length) gainProf('tan', 2);
     if (N.codex && i < N.codex.length) addCodex(N.codex[i], N.name);
+    if (GD && chat.length) GD.talked(npc, i % chat.length); // DEV-GUIDE-a：既有的第 i 句登記成門路的來源
     commit();
   }
   function streetTalk(npc) {
@@ -1880,7 +1882,9 @@ window.SHL = (function () {
     // DEV-DYN 6.2：有 known = 0 的動態點時，題材權重加一項 site 40（先講最舊的點）；沒有時與既有完全相同
     const site = DYN ? DYN.rumorSite() : null;
     const evr = window.SHL_EVT ? window.SHL_EVT.rumorOf() : null; // DEV-EVT（SPEC-EVT 4.7）：進行中的大事件多一項 evt 題材（前兆 ×3）；沒有時與既有完全相同
-    const kind = pickW(Object.assign(site ? { cache: 40, vein: 30, beast: 30, site: D.DYN.RUMOR_W } : { cache: 40, vein: 30, beast: 30 }, evr ? { evt: evr.w } : {}));
+    const way = window.SHL_GUIDE ? window.SHL_GUIDE.rumorOf() : null; // DEV-GUIDE-a（SPEC-GUIDE 3.3）：還有沒聽說的門路時多一項 way 題材（不佔 3 格）；沒有時與既有完全相同
+    const kind = pickW(Object.assign(site ? { cache: 40, vein: 30, beast: 30, site: D.DYN.RUMOR_W } : { cache: 40, vein: 30, beast: 30 }, evr ? { evt: evr.w } : {}, way ? { way: way.w } : {}));
+    if (kind === 'way') return window.SHL_GUIDE.rumor(way);
     if (kind === 'site') return DYN.siteRumor(site, addRumor);
     if (kind === 'evt') return window.SHL_EVT.rumor(evr, addRumor);
     const K = D.RUMOR.kinds[kind];
@@ -1897,10 +1901,11 @@ window.SHL = (function () {
     if (rr && rr.none) { log(D.REL_STR.rumorNo.replace('{who}', rr.who), 'bad'); return emit(); }
     const day = dayOf(S.t); const xr = !!(rr && rr.extra && S.freeRumor[S.loc] === day); const free = (S.freeRumor[S.loc] !== day || xr) && (!fr || fr.free); const drink = S.fDrink && S.fDrink.loc === S.loc && S.fDrink.day === day; // DEV-CRAFT2 下酒：當天半價
     const cost = free ? 0 : drink ? Math.ceil(innCost().rumor / 2) : innCost().rumor;
-    if (S.rumors.length >= D.RUMOR.max) { log('傳聞記得太多了，先去查證幾則再說。', 'bad'); return emit(); }
+    const way = S.rumors.length >= D.RUMOR.max && window.SHL_GUIDE ? window.SHL_GUIDE.rumorOf() : null; // DEV-GUIDE-a 3.3：滿格時有可講的門路照樣賣這一則
+    if (S.rumors.length >= D.RUMOR.max && !way) { log('傳聞記得太多了，先去查證幾則再說。', 'bad'); return emit(); }
     if (S.silver < cost) { log('銀兩不足，請不起酒。', 'bad'); return emit(); }
     S.silver -= cost; S.freeRumor[S.loc] = day; if (xr && free) NPC.relRumorUsed(bld().npc);
-    const r = newRumor(truthW(D.RUMOR.truth));
+    const r = way ? window.SHL_GUIDE.rumor(way) : newRumor(truthW(D.RUMOR.truth));
     passTime(0.5, { food: 0, fat: 0 });
     gainProf('tan', 6);
     log((cost ? '請了一輪酒（' + cost + ' 兩）。' : '') + '聽來一則' + D.RUMOR.kinds[r.kind].name + '傳聞：' + r.text);
@@ -1911,10 +1916,11 @@ window.SHL = (function () {
   // 街上的乞兒：一文錢一則，但多半是別人講剩的
   function cheapRumor() {
     if (S.scene !== 'town' || !S.street || D.NPCS[S.street].act !== 'rumor') return;
-    if (S.rumors.length >= D.RUMOR.max) { log('傳聞記得太多了，先去查證幾則再說。', 'bad'); return emit(); }
+    const way = S.rumors.length >= D.RUMOR.max && window.SHL_GUIDE ? window.SHL_GUIDE.rumorOf() : null; // DEV-GUIDE-a 3.3：滿格時有可講的門路照樣講
+    if (S.rumors.length >= D.RUMOR.max && !way) { log('傳聞記得太多了，先去查證幾則再說。', 'bad'); return emit(); }
     const rr = NPC && NPC.relRumor ? NPC.relRumor(S.street) : null; // DEV-NPC-B1：熟人乞兒每日一則不收錢
     if (rr && rr.extra) NPC.relRumorUsed(S.street); else if (!pay(1)) return;
-    const r = newRumor(truthW({ true: 20, guard: 20, strong: 10, gone: 35, bait: 15 }));
+    const r = way ? window.SHL_GUIDE.rumor(way) : newRumor(truthW({ true: 20, guard: 20, strong: 10, gone: 35, bait: 15 }));
     gainProf('tan', 3);
     log('給了一文錢。' + D.NPCS[S.street].name + '說：' + r.text);
     if (r.hint) log('（探聞）' + r.hint, 'good');
