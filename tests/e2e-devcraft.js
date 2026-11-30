@@ -450,7 +450,7 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
     G._debug.addItem({ k: 'meat', n: 1 }); G._debug.addItem({ k: 'salt', n: 1 }); CR.add('test_cook', 'meat', 1); const it = CR.brew('test_cook');
     const out = { free: [free.m.name, free.m.use.food, free.k], brewed: it && (it.m ? it.m.name + ':' + it.m.use.food : it.k), panel: CR.panel('test_cook', { ico: () => '', esc: (s) => String(s), pos: () => '' }).length > 100, dex: CR.dex('test_cook').name, yaoUntouched: CR.K('yao').recipes.length };
     CR.unregister('test_cook'); return out;`));
-  check('8.1 引擎不綁煉藥：臨時註冊「試烹」技能表（2 種味性、1 種調味、1 張食譜），算得出自由配（飽足烤物）與照食譜的成品，面板與圖鑑照樣畫', fake.free[0] === '飽足烤物' && fake.free[1] > 0 && fake.brewed === '鹽烤肉:30' && fake.panel && fake.dex === '食單' && fake.yaoUntouched === 14, fake); // DEV-EVT-b 加了清瘟散（r_wen），煉藥圖譜 13 → 14
+  check('8.1 引擎不綁煉藥：臨時註冊「試烹」技能表（2 種味性、1 種調味、1 張食譜），算得出自由配（飽足烤物）與照食譜的成品，面板與圖鑑照樣畫', fake.free[0] === '飽足烤物' && fake.free[1] > 0 && fake.brewed === '鹽烤肉:30' && fake.panel && fake.dex === '食單' && fake.yaoUntouched === 15, fake); // DEV-EVT-b 加了清瘟散（r_wen），煉藥圖譜 13 → 14；DEV-MAGIC-b 加了凝神丸（r_ning）→ 15
 
   // ===== 舊存檔：舊的藥與材料當凡品、無詞綴 =====
   await page.evaluate(RESET);
@@ -490,7 +490,7 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
   // 5. 藥典（記事 → 藥典）
   await ui(new Function(`${apoth} S.recipes.push('r_zx'); T.brew([['herb_zx', 2]], 'water'); T.brew([['blood_moss', 3]], 'honey', 'wen'); G._debug.addItem({ k: 'vine_du', n: 1 }); G.furnaceTaste('vine_du'); G.setJournalTab('dex'); G.setOverlay('journal');`));
   const dexOk = await page.evaluate(() => ({ mats: Array.from(document.querySelectorAll('[data-testid^=dex-mat-]')).filter((e) => !(window.SHL_DATA.ITEMS[e.getAttribute('data-testid').slice(8)] || {}).reg).length, /* DEV-REGION2 */ recs: document.querySelectorAll('[data-testid^=dex-rec-]').length, vine: document.querySelector('[data-testid=dex-mat-vine_du]').textContent }));
-  check('畫面：藥典列出 21 種材料、14 張圖譜（沒學的寫？？？；DEV-EVT-b 加了清瘟散），毒藤已認出毒、麻', dexOk.mats === 21 && dexOk.recs === 14 && /毒 2・麻 1/.test(dexOk.vine), dexOk);
+  check('畫面：藥典列出 21 種材料、15 張圖譜（沒學的寫？？？；DEV-EVT-b 加了清瘟散、DEV-MAGIC-b 加了凝神丸），毒藤已認出毒、麻', dexOk.mats === 21 && dexOk.recs === 15 && /毒 2・麻 1/.test(dexOk.vine), dexOk);
   await shot(page, 'devcraft-05-dex.png');
   // 6. 嚐一口（藥爐浮層＋日誌）
   await ui(new Function(`${apoth} G._debug.addItem({ k: 'ghost_mush', n: 2, q: 'blue' }); G._debug.addItem({ k: 'herb_zx', n: 2 }); G.openFurnace();`));

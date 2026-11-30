@@ -146,14 +146,14 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const a9 = await ev(page, `reset(); at('huiyao'); const r = {};
     TM.emit('law.deed', { id: 'hold_tide', seen: true, loc: 'huiyao' }); r.tide = FM.get('wu');
     const rare = Object.keys(D.ENEMIES).find((k) => D.ENEMIES[k].rare); TM.emit('combat.win', { ctx: { type: 'wild', node: 'huiyao' }, enemies: [{ id: rare }], gains: [] }); r.rare = FM.get('wu');
-    TM.emit('combat.win', { ctx: { type: 'dungeon', node: 'guyao', floor: 2 }, enemies: [{ id: 'corpse_king' }], gains: [] }); r.boss = FM.get('wu');
-    TM.emit('combat.win', { ctx: { type: 'dungeon', node: 'guyao', floor: 1 }, enemies: [{ id: 'corpse' }], gains: [] }); r.notBoss = FM.get('wu');
+    TM.emit('combat.win', { ctx: { type: 'dun', node: 'guyao', floor: 1, boss: true }, enemies: [{ id: 'corpse_king' }], gains: [] }); r.boss = FM.get('wu');
+    TM.emit('combat.win', { ctx: { type: 'dun', node: 'guyao', floor: 1, boss: false }, enemies: [{ id: 'corpse' }], gains: [] }); r.notBoss = FM.get('wu');
     FM.add('wu', 40, { npc: 77 }); TM.emit('combat.win', { ctx: { type: 'wild', node: 'huiyao', foePid: 77 }, enemies: [], gains: [] }); r.foe = FM.get('wu');
     TM.emit('heal.cured', { f: 'xuanhu', patient: { entry: 'hy_apoth', severe: true } }); r.heal = FM.get('yi');
     TM.emit('route.jobDone', { f: 'honglu', job: { kind: 'hl_order', q: 'blue' }, pay: 1 }); r.order = FM.get('jiang');
     TM.emit('route.jobDone', { f: 'honglu', job: { kind: 'work' }, pay: 1 }); r.work = FM.get('jiang');
     return r;`);
-  check('[來源] 守獸潮 1.5、異獸 2、窯底王 0.5（非最後一層不算）、打倒武名 40 的人 +4、重症 0.5、良品訂製單 1、幫工 0',
+  check('[來源] 守獸潮 1.5、異獸 2、窯底王 0.5（不是王不算；DEV-DUN-d 起地城一律看新制的 ctx.boss）、打倒武名 40 的人 +4、重症 0.5、良品訂製單 1、幫工 0',
     a9.tide === 1.5 && a9.rare === 3.5 && a9.boss === 4 && a9.notBoss === 4 && a9.foe === 8 && a9.heal === 0.5 && a9.order === 1 && a9.work === 1, a9);
   const a9b = await ev(page, `reset(); window.SHL_ROUTE.ensure(); S.ident.guilds.honglu = { rank: 1, since: 1, feats: [] }; T(20, 11); at('huiyao'); G.setTab('hy_smith');
     S.equip.bag = G._debug.newEq('bag_fine').eq; while (S.pack.length < G.bagCap()) S.pack.push(null);

@@ -119,6 +119,7 @@ function s2fixed(n) {
     let got = null;
     W.SHL_TIME.on('sick.onset', (e) => { if (e.id === 'fenghan') { onsets++; if (got === null) got = Math.floor(S.t / 1440) - 90; } });
     S.t = 90 * 1440 + 8 * 60; K.enterNode('chakou'); S.pack = S.pack.map(() => null); S.silver = 999;
+    if (process.env.AUDIT_COTTON) S.equip.chest = K.newEq('cotton', 'white').eq; // DEV-SEASON-2（SPEC-SEASON 12 第 7 項）：穿棉襖（禦寒 1）的對照
     for (let d = 0; d < 30 && !S.dead; d++) {
       // 白天：採集 8 小時（照常吃）
       for (let h = 0; h < 8 && !S.dead; h++) { if (S.food < 40) S.food += 35; G._debug.passTime(1, { fat: 3 }); }

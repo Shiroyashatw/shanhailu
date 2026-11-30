@@ -68,6 +68,14 @@ const PRE = 'const G = window.SHL, D = window.SHL_DATA, K = G._k, GV = window.SH
   + 'const shovel = () => G._debug.addItem({ k: "shovel", n: 1 });'
   + 'const g0 = (id) => GV.byId(id);'
   + 'const yard = (d, h) => { T(d, h); at("guyao"); GV.toYard(); };'
+  // DEV-DUN-d：古塚改成新制地城。tz() 這一輪的記錄；onF(f) 站到第 f 層（0 起）的入口、整層看得見；
+  //   standSlot(w) 站到古物槽房；fightMon(m) 站到牠旁邊再走進去開戰；beatBoss() 在第 3 層打倒墓主（站在王房）
+  + 'const DU = window.SHL_DUN, GEN = window.SHL_DUNGEN; const tz = () => S.dun.guzhong;'
+  + 'const onF = (f) => { if (!DU.cur()) DU.start(); const r = tz(), F = DU.floorOf("guzhong", f); F.seen = F.seen.replace(/0/g, "1"); F.traps = []; r.at = { f, x: F.up[0], y: F.up[1] }; K.commit(); return F; };'
+  + 'const standSlot = (w) => { const r = tz(), F = r.floors[r.at.f], q = F.rooms.find((x) => x.k === "slot" && x.d.slot === w); r.at.x = q.x; r.at.y = q.y; K.commit(); return q; };'
+  + 'const fightMon = (m) => { const r = tz(), F = r.floors[r.at.f], k = F.w * m.y + m.x, nb = GEN.adj(F, k)[0]; r.at.x = nb % F.w; r.at.y = (nb / F.w) | 0; DU.go(m.x, m.y); };'
+  + 'const winNow = () => { S.combat.enemies.forEach((e) => (e.hp = 0)); G._debug.victory(); G.lootDone(); };'
+  + 'const beatBoss = () => { const F = onF(2); F.mons = F.mons.filter((m) => m.boss); fightMon(F.mons[0]); winNow(); return F; };'
   + 'G._debug.calmWx(true); G._debug.forceWeather("clear");';
 const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
 
@@ -154,8 +162,8 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     const it = (k, g) => S.pack.find((x) => x && x.k === k && x.mark && x.mark.g === g);
     const r = { relic: it('relic_lo', plain.id) && it('relic_lo', plain.id).mark, tag: it('dogtag', plain.id) && it('dogtag', plain.id).mark, kinRelic: it('relic_mid', kin.id) && it('relic_mid', kin.id).mark };
     // 古塚第 1 層的既有掉落（銀、裝備）沒有記號
-    rndReset(); clearPack(); at('guzhong'); S.dungeon.floor = 0; S.dungeon.clearedDay = null; rndAs(0.1); G.dungeonDelve(); S.combat.enemies.forEach((e) => (e.hp = 0)); G._debug.victory(); rndReset();
-    r.dropMarked = S.pack.some((x) => x && G.markOf(x)); r.drops = S.pack.filter(Boolean).map((x) => x.k); G.lootDone();
+    rndReset(); clearPack(); S.known.guzhong = true; at('guzhong'); const F1 = onF(0); wAs({ 'dunx:': 0.1 }); fightMon(F1.mons.find((m) => !m.boss)); S.combat.enemies.forEach((e) => (e.hp = 0)); G._debug.victory(); rndReset();
+    r.dropMarked = S.pack.some((x) => x && G.markOf(x)); r.drops = S.pack.filter(Boolean).map((x) => x.k); G.lootDone(); DU.leave(tz());
     return r;`);
   check('[驗收 8] 記號：古物 tomb、軍牌 family、遺屬墳全部 family；mark.g、mark.t 有值', a8.relic && a8.relic.o === 'tomb' && a8.relic.g === 'yk02-11' && a8.relic.t === 1 && a8.tag && a8.tag.o === 'family' && a8.kinRelic && a8.kinRelic.o === 'family' && a8.kinRelic.t === 1.5, a8);
   check('[驗收 8] 古塚既有掉落（銀、裝備）沒有記號', !a8.dropMarked && a8.drops.length > 0, a8.drops);
@@ -224,28 +232,28 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('[驗收 13] 同一座墳再開棺再判定，取件數用累計（0.05→0.15）；取 ≥3 件 2 隻窯屍、1 件 1 隻；侵蝕：快撬 +2、細撬 +1、屍變戰鬥 +1', a13.re1 === 0.05 && a13.re2 === 0.15 && a13.corpses === 'corpse,corpse' && a13.one === 1 && a13.nq3[1] === 2 && a13.nf1[1] === 1 && a13.fightCor === 1 && a13.back === 'fenchang', a13);
 
   // ================= 14. 盜洞 =================
-  const a14 = await ev(page, `reset(); const r = {}; S.known.guzhong = true; T(50, 10); at('guzhong'); S.dungeon.floor = 0; S.dungeon.clearedDay = null; K.commit();
+  const a14 = await ev(page, `reset(); const r = {}; S.dun = {}; S.known.guzhong = true; T(50, 10); at('guzhong'); K.commit();
     r.btn = !!document.querySelector('[data-testid=grave-hole]'); wAs({ 'grave:trap': 0 }); const s0 = S.silver, hp0 = S.hp, mh = G.maxHp(); GV.hole(); rndReset();
-    r.fee = s0 - S.silver; r.floor = S.dungeon.floor; r.hp = hp0 - S.hp; r.mh = mh; r.cor = S.corrupt; r.ferry = GV.ferryKnown();
-    S.hp = G.maxHp(); r.again = GV.hole(); S.dungeon.floor = 0; S.dungeon.clearedDay = K.dayOf(S.t); r.cleared = GV.hole(); S.dungeon.clearedDay = null;
-    wAs({ 'grave:trap': 0.99 }); S.corrupt = 0; const hp1 = S.hp; GV.hole(); r.noTrap = hp1 === S.hp && S.corrupt === 0; rndReset(); S.dungeon.floor = 0; return r;`);
-  check('[驗收 14] 盜洞：付 10 兩、從第 2 層（俑坑）開始；機關 hp −20% maxHp、侵蝕 +1；只在第 0 層、今日未清空時可用；沒中機關不扣', a14.btn && a14.fee === 10 && a14.floor === 1 && a14.hp === Math.round(0.2 * a14.mh) && a14.cor === 1 && a14.again === false && a14.cleared === false && a14.noTrap && a14.ferry, a14);
+    r.fee = s0 - S.silver; r.floor = tz().at && tz().at.f; r.atHole = DU.atStair(tz()).join(); r.hp = hp0 - S.hp; r.mh = mh; r.cor = S.corrupt; r.ferry = GV.ferryKnown();
+    S.hp = G.maxHp(); r.again = GV.hole(); r.out = DU.out() && !tz().at; tz().cleared = true; r.cleared = GV.hole(); tz().cleared = false;
+    wAs({ 'grave:trap': 0.99 }); S.corrupt = 0; const hp1 = S.hp; GV.hole(); r.noTrap = hp1 === S.hp && S.corrupt === 0; rndReset(); DU.out(); return r;`);
+  check('[驗收 14] 盜洞：付 10 兩、直接到第 2 層（俑坑）的盜洞口（算樓梯，能撤出）；機關 hp −20% maxHp、侵蝕 +1；只在門口、這一輪未清空時可用；沒中機關不扣', a14.btn && a14.fee === 10 && a14.floor === 1 && a14.atHole === 'hole' && a14.out && a14.hp === Math.round(0.2 * a14.mh) && a14.cor === 1 && a14.again === false && a14.cleared === false && a14.noTrap && a14.ferry, a14);
 
   // ================= 15. 古物槽、墓主不安 =================
-  const a15 = await ev(page, `reset(); const r = {}; S.known.guzhong = true; T(60, 10); at('guzhong'); S.dungeon.floor = 0; S.dungeon.clearedDay = null;
-    const win = () => { rndAs(0.1); G.dungeonDelve(); S.combat.enemies.forEach((e) => (e.hp = 0)); G._debug.victory(); G.lootDone(); rndReset(); };
-    win(); K.commit(); r.niche = !!document.querySelector('[data-testid=grave-slot-niche]:not([disabled])'); const k0 = S.karma.k; GV.tombTake('niche', 1); r.dk = S.karma.k - k0; r.got = S.pack.filter((x) => x && x.k === 'relic_lo').length;
+  const a15 = await ev(page, `reset(); const r = {}; S.dun = {}; S.known.guzhong = true; T(60, 10); at('guzhong');
+    onF(0); r.notThere = GV.tombTake('niche', 1) === false; standSlot('niche'); r.niche = !!document.querySelector('[data-testid=grave-slot-niche]:not([disabled])'); const k0 = S.karma.k; GV.tombTake('niche', 1); r.dk = S.karma.k - k0; r.got = S.pack.filter((x) => x && x.k === 'relic_lo').length;
     K.commit(); const em = document.querySelector('[data-testid=grave-slot-niche]'); r.emptyText = em && em.textContent; r.emptyDis = em && em.disabled;
-    win(); const k1 = S.karma.k; GV.tombTake('pit', 1); r.dk2 = S.karma.k - k1;
-    win(); K.commit(); r.mainBtns = document.querySelectorAll('[data-testid^=grave-main-]').length;
+    onF(1); standSlot('pit'); const k1 = S.karma.k; GV.tombTake('pit', 1); r.dk2 = S.karma.k - k1;
+    const F3 = DU.floorOf('guzhong', 2); r.slotInBoss = F3.rooms.some((x) => x.k === 'slot' && x.d.slot === 'main' && x.x === F3.boss[0] && x.y === F3.boss[1]);
+    beatBoss(); K.commit(); r.mainBtns = document.querySelectorAll('[data-testid^=grave-main-]').length;
     const c0 = S.corrupt; GV.tombTake('main', 4); const T0 = GV.X() && S.tombUnrest.fz09; r.u = T0.u; r.cor = S.corrupt - c0; r.mainGot = S.pack.reduce((a, x) => a + (x && (x.k === 'relic_mid' || x.k === 'relic_hi') ? x.n : 0), 0); r.mainAgain = GV.tombTake('main', 1);
     r.restock = [T0.restock.niche - wd(), T0.restock.main - wd()];
     // 7 個 wday 後補貨（同時 u 消退一次）
     T(60 + 7, 10); r.u7 = T0.u; G._debug.passTime(24, { fat: 0 }); S.dead = false; r.u8 = T0.u;
     // 墓主不安 u=3：墓主 hp 145、傷害 ×1.3
-    T0.u = 3; at('guzhong'); S.dungeon.floor = 2; S.dungeon.clearedDay = null; rndAs(0.1); G.dungeonDelve(); const e = S.combat.enemies[0]; r.bossHp = e.max; r.dmgMul = e.dmgMul; r.range = e.intent && e.intent.range; S.combat = null; S.scene = 'dungeon'; rndReset();
+    T0.u = 3; S.dun = {}; at('guzhong'); const FB = onF(2); fightMon(FB.mons.find((m) => m.boss)); const e = S.combat.enemies[0]; r.bossHp = e.max; r.dmgMul = e.dmgMul; r.range = e.intent && e.intent.range; S.combat = null; S.scene = 'dungeon'; DU.leave(tz());
     return r;`);
-  check('[驗收 15] 古物槽：第 1 層勝利後壁龕可取；古塚一趟一件 grave_rob（T 0.25，沒人看見 −1，第二件不再算）；取空後畫面只顯示「已取空」（不顯示天數）', a15.niche && a15.dk === -1 && a15.got === 1 && a15.dk2 === 0 && /已取空/.test(a15.emptyText) && !/天/.test(a15.emptyText) && a15.emptyDis, a15);
+  check('[驗收 15] 古物槽改成地城裡的固定房（壁龕在墓道、陪葬坑在俑坑、槨在主室的王房）：不站在那一房就不能取；站進壁龕可取；古塚一趟一件 grave_rob（T 0.25，沒人看見 −1，第二件不再算）；取空後畫面只顯示「已取空」（不顯示天數）', a15.notThere && a15.slotInBoss && a15.niche && a15.dk === -1 && a15.got === 1 && a15.dk2 === 0 && /已取空/.test(a15.emptyText) && !/天/.test(a15.emptyText) && a15.emptyDis, a15);
   check('[驗收 15] 主室取 1–4 件（畫面 4 個鈕）、整組一起冷卻 7 個 wday；取第 3、4 件各 u+1（u≤3）、侵蝕 +1／件', a15.mainBtns === 4 && a15.u === 2 && a15.cor === 2 && a15.mainGot === 4 && a15.mainAgain === false && a15.restock.join() === '7,7', a15);
   check('[驗收 15] 7 天沒有貪取 u −1；u=3 時墓主 hp 145、傷害 ×1.3', a15.u8 === 1 && a15.bossHp === 145 && Math.abs(a15.dmgMul - 1.3) < 1e-9, a15);
 
@@ -314,7 +322,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   await page.click('[data-testid=grave-back]');
   const ui2 = await ev(page, `G.toMap(); return { loc: S.loc, scene: S.scene };`);
   check('[介面] 回亂葬古窯；從墳場回地圖時人在亂葬古窯（子場景沒有地圖邊）', ui2.loc === 'guyao', ui2);
-  await ev(page, `reset(); S.known.guzhong = true; T(101, 10); at('guzhong'); S.dungeon.floor = 0; S.dungeon.clearedDay = null; rndAs(0.1); G.dungeonDelve(); S.combat.enemies.forEach((e) => (e.hp = 0)); G._debug.victory(); G.lootDone(); rndReset(); S.tombUnrest.fz09.u = 1; K.commit(); return true;`);
+  await ev(page, `reset(); S.dun = {}; S.known.guzhong = true; T(101, 10); at('guzhong'); onF(0); standSlot('niche'); S.tombUnrest.fz09.u = 1; K.commit(); return true;`);
   await shot(page, 'devgrave-04-tomb.png');
   await ev(page, `reset(); S.ferry.known = true; T(102, 21); at('fuzhao'); K.commit(); return true;`);
   await page.click('[data-testid=grave-ferry]');

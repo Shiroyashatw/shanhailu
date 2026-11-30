@@ -73,7 +73,7 @@ const PRE = 'const G = window.SHL, D = window.SHL_DATA, K = G._k, DU = window.SH
   // 走到一格（直接呼叫 go，跟點格子同一條路）
   + 'const go = (x, y) => DU.go(x, y);'
   // 找一條「下一步」：沿已知的路往目標最近的一格（給測試把人帶到樓梯）
-  + 'const walkTo = (p) => { F().mons = F().mons.filter((m) => m.boss); let n = 0; while (S.scene === "dungeon" && R().at && (R().at.x !== p[0] || R().at.y !== p[1]) && n++ < 60) { const f = F(), d = GEN.bfs(f, f.w * p[1] + p[0]); const here = f.w * R().at.y + R().at.x; const nx = GEN.adj(f, here).filter((j) => d[j] >= 0).sort((a, b) => d[a] - d[b])[0]; const m = DU.monAt(f, nx); if (m && !m.boss) f.mons = f.mons.filter((x) => x !== m); go(nx % f.w, (nx / f.w) | 0); } return R().at; };'
+  + 'const walkTo = (p) => { F().mons = F().mons.filter((m) => m.boss); F().traps = []; F().rooms = []; F().rest = null; let n = 0; while (S.scene === "dungeon" && R().at && (R().at.x !== p[0] || R().at.y !== p[1]) && n++ < 60) { const f = F(), d = GEN.bfs(f, f.w * p[1] + p[0]); const here = f.w * R().at.y + R().at.x; const nx = GEN.adj(f, here).filter((j) => d[j] >= 0).sort((a, b) => d[a] - d[b])[0]; const m = DU.monAt(f, nx); if (m && !m.boss) f.mons = f.mons.filter((x) => x !== m); go(nx % f.w, (nx / f.w) | 0); } return R().at; };'
   + 'const lamp = () => { K.addItem({ k: "lantern", n: 1 }); K.addItem({ k: "veg_oil", n: 1 }); return DU.light(); };'
   + 'G._debug.calmWx(true); G._debug.forceWeather("clear");';
 const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
@@ -161,7 +161,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('[AC-DUN-7] 牆擋得住（隔牆相鄰、沿路超過 2 步的格看不到）', a7.wall === true, a7.wall);
   check('[AC-DUN-7] 沒見過的格不畫（全黑）：畫出來的格數＝見過的格數', a7.drawn === a7.seenN, a7);
   // 見過、不在視野：調暗、不畫怪；放一群怪在見過的遠格上驗
-  const a7b = await ev(page, `reset(); T(32, 10); at('guyao'); DU.start(); const f = F(); f.mons = [];
+  const a7b = await ev(page, `reset(); T(32, 10); at('guyao'); DU.start(); const f = F(); f.mons = []; f.traps = []; f.rooms = []; f.rest = null;
     // 一路走到主線遠處，回頭看入口一帶
     const p = f.down; walkTo(p); const here = f.w * R().at.y + R().at.x, d = GEN.bfs(f, here, null, 2);
     const k = f.seen.split('').findIndex((c, k) => c === '1' && d[k] < 0 && k !== here);
@@ -176,7 +176,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   await shot(page, 'devdun-02-grid.png');
 
   // ================= AC-DUN-5 時間：一步 5 分鐘、疲累 +0.25、飽食 −0.33 =================
-  const a5 = await ev(page, `reset(); T(33, 8); S.attr.xin = 10; at('guyao'); DU.start(); const f = F(); f.mons = [];
+  const a5 = await ev(page, `reset(); T(33, 8); S.attr.xin = 10; at('guyao'); DU.start(); const f = F(); f.mons = []; f.traps = []; f.rooms = []; f.rest = null;
     const t0 = S.t, fat0 = S.fat, food0 = S.food;
     // 來回走 12 步（找一個相鄰的格）
     const here = f.w * R().at.y + R().at.x, nx = GEN.adj(f, here)[0], a = [R().at.x, R().at.y], b = [nx % f.w, (nx / f.w) | 0];
@@ -187,7 +187,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('[AC-DUN-5] 走 12 步＝1 小時、疲累 +3、飽食 −4（每步 +0.25、−0.33，零頭不會被取整吃掉）', a5.t === 60 && a5.fat === 3 && a5.food === -4, a5);
 
   // ================= AC-DUN-12 自動走 =================
-  const a12 = await ev(page, `reset(); T(34, 8); at('guyao'); DU.start(); const f = F(); f.mons = []; lamp(); const t0 = S.t;
+  const a12 = await ev(page, `reset(); T(34, 8); at('guyao'); DU.start(); const f = F(); f.mons = []; f.traps = []; f.rooms = []; f.rest = null; lamp(); const t0 = S.t;
     const here = f.w * R().at.y + R().at.x; const d = GEN.bfs(f, here, (j) => f.seen[j] === '1');
     let k = -1; d.forEach((v, j) => { if (v === 2) k = j; });
     const r = { n: d[k] };
@@ -199,7 +199,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('[AC-DUN-12] 點遠處見過的格：沿已知最短路自動走到，時間＝步數×5 分鐘', a12.at[0] === a12.k[0] && a12.at[1] === a12.k[1] && a12.t === a12.n * 5, a12);
   check('[AC-DUN-12] 沒見過的格走不過去（不花時間）', a12.unseen === false && a12.t2 === a12.t, a12);
   // 新的怪群進視野就停：在主線遠處放一群守點的怪，點下樓梯
-  const a12b = await ev(page, `reset(); T(34, 8); at('guyao'); DU.start(); const f = F(); f.mons = []; lamp();
+  const a12b = await ev(page, `reset(); T(34, 8); at('guyao'); DU.start(); const f = F(); f.mons = []; f.traps = []; f.rooms = []; f.rest = null; lamp();
     // 先把整層標成見過，再在主線中段放一群怪（不在路上：放在路旁的岔格；沒有岔格就放在路上）
     f.seen = '1'.repeat(f.w * f.h).split('').map((c, k) => (f.cell[k] === '0' ? '0' : '1')).join('');
     const up = f.w * f.up[1] + f.up[0], dn = f.w * f.down[1] + f.down[0], dU = GEN.bfs(f, up), dD = GEN.bfs(f, dn);
@@ -217,7 +217,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('[AC-DUN-12] 自動走時新的怪群進視野就停下（日誌寫出是什麼），沒走到樓梯', a12b.skip || (a12b.vis0 === 0 && a12b.stoppedEarly && !a12b.combat && a12b.sees === 1 && /停下腳步/.test(a12b.log)), a12b);
 
   // ================= 碰上守點的怪：你先手；打贏消失、撤退回前一格 =================
-  const af = await ev(page, `reset(); T(35, 8); at('guyao'); DU.start(); const f = F(); f.mons = [];
+  const af = await ev(page, `reset(); T(35, 8); at('guyao'); DU.start(); const f = F(); f.mons = []; f.traps = []; f.rooms = []; f.rest = null;
     const here = f.w * R().at.y + R().at.x, nx = GEN.adj(f, here)[0];
     f.mons.push({ g: 5, foes: ['corpse'], hp: null, x: nx % f.w, y: (nx / f.w) | 0, home: [nx % f.w, (nx / f.w) | 0], mode: 'guard', st: 'home', boss: false });
     const t0 = S.t; go(nx % f.w, (nx / f.w) | 0);
@@ -225,7 +225,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     return r;`);
   check('[4.5] 走進沒發現你的怪群那格＝開戰、你先手（stun 1），走那一步照樣花 5 分鐘', af.scene === 'combat' && af.stun === 1 && af.ctx.type === 'dun' && af.ctx.ext === 'dun' && af.t === 5, af);
   check('[10.1] 戰鬥抬頭寫「亂葬古窯・窯口」', af.where === '亂葬古窯・窯口', af.where);
-  await ev(page, `reset(); T(35, 9); at('guyao'); DU.start(); const f = F(); f.mons = [];
+  await ev(page, `reset(); T(35, 9); at('guyao'); DU.start(); const f = F(); f.mons = []; f.traps = []; f.rooms = []; f.rest = null;
     const here = f.w * R().at.y + R().at.x, nx = GEN.adj(f, here)[0];
     f.mons.push({ g: 5, foes: ['corpse', 'wolf'], hp: null, x: nx % f.w, y: (nx / f.w) | 0, home: [nx % f.w, (nx / f.w) | 0], mode: 'guard', st: 'home', boss: false });
     go(nx % f.w, (nx / f.w) | 0); S.combat.enemies[0].hp = 9; S.combat.enemies[1].hp = 0; return true;`);
@@ -243,7 +243,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('[4.7] 打贏：戰果有銀、這一群消失不重生，人站在牠那格，回到網格', ar2.loot === 'loot' && ar2.silver > 0 && ar2.scene === 'dungeon' && ar2.gone && ar2.at[0] === ar2.mAt[0] && ar2.at[1] === ar2.mAt[1] && ar2.kills >= 1, ar2);
 
   // ================= AC-DUN-6 撤出只在樓梯；上下樓 3 步；撤出 0.5 小時×層 =================
-  const a6 = await ev(page, `reset(); T(36, 8); at('guyao'); DU.start(); const f = F(); f.mons = [];
+  const a6 = await ev(page, `reset(); T(36, 8); at('guyao'); DU.start(); const f = F(); f.mons = []; f.traps = []; f.rooms = []; f.rest = null;
     const r = { outBtnUp: !document.querySelector('[data-testid=dun-out]').disabled };
     const here = f.w * R().at.y + R().at.x, nx = GEN.adj(f, here)[0]; go(nx % f.w, (nx / f.w) | 0);
     r.outBtnMid = document.querySelector('[data-testid=dun-out]').disabled; const t0 = S.t; r.outMid = DU.out(); r.tMid = S.t - t0; r.stillIn = !!R().at;
@@ -266,7 +266,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   // ================= 王：只打一次；古窯沒有深層，王房本身變成樓梯 =================
   const ab = await ev(page, `reset(); T(37, 8); at('guyao'); DU.start(); walkTo(F().down); DU.down(); const f = F();
     const r = { boss: f.boss, down0: f.down, bossMon: f.mons.filter((m) => m.boss).map((m) => m.foes.join()) };
-    f.mons = f.mons.filter((m) => m.boss);
+    f.mons = f.mons.filter((m) => m.boss); f.traps = []; f.rooms = []; f.rest = null;
     const FM = window.SHL_FAME; r.wu0 = FM.get('wu');
     walkTo(f.boss); r.scene = S.scene; r.stun = S.combat && S.combat.stun; r.bossCtx = S.combat && S.combat.ctx.boss;
     if (S.combat) { S.combat.enemies.forEach((e) => (e.hp = 0)); G._debug.victory(); r.loot = S.loot.items; G.lootDone(); }
@@ -299,7 +299,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     D.NODES.guyao_t = Object.assign({}, D.NODES.guyao, { name: '測試窯' });
     at('guyao_t'); const r = { total: DU.total('guyao_t'), door: !!document.querySelector('[data-testid=dun-door]') }; DU.start();
     const RT = () => S.dun.guyao_t, FT = () => RT().floors[RT().at.f];
-    const walkT = (p) => { let n = 0; while (RT().at && (RT().at.x !== p[0] || RT().at.y !== p[1]) && n++ < 80) { const f = FT(), d = GEN.bfs(f, f.w * p[1] + p[0]); const here = f.w * RT().at.y + RT().at.x; const nx = GEN.adj(f, here).filter((j) => d[j] >= 0).sort((a, b) => d[a] - d[b])[0]; const m = DU.monAt(f, nx); if (m && !m.boss) f.mons = f.mons.filter((x) => x !== m); DU.go(nx % f.w, (nx / f.w) | 0); if (S.combat) { S.combat.enemies.forEach((e) => (e.hp = 0)); G._debug.victory(); G.lootDone(); } } };
+    const walkT = (p) => { FT().traps = []; FT().rooms = []; FT().rest = null; let n = 0; while (RT().at && (RT().at.x !== p[0] || RT().at.y !== p[1]) && n++ < 80) { const f = FT(), d = GEN.bfs(f, f.w * p[1] + p[0]); const here = f.w * RT().at.y + RT().at.x; const nx = GEN.adj(f, here).filter((j) => d[j] >= 0).sort((a, b) => d[a] - d[b])[0]; const m = DU.monAt(f, nx); if (m && !m.boss) f.mons = f.mons.filter((x) => x !== m); DU.go(nx % f.w, (nx / f.w) | 0); if (S.combat) { S.combat.enemies.forEach((e) => (e.hp = 0)); G._debug.victory(); G.lootDone(); } } };
     r.grid = [FT().w, FT().h];
     walkT(FT().down); DU.down(); walkT(FT().down); DU.down(); const f = FT(); r.f = RT().at.f;
     r.next = f.next; r.nextSolid = f.next && f.cell[f.w * f.next[1] + f.next[0]] === '0'; r.down0 = f.down;
@@ -316,11 +316,12 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('[8.1] 門口去窯外墳場、再回來，回到古窯門口', ad.yard && ad.loc !== 'guyao' && ad.back, ad);
   check('[5.7] 死亡地點寫「亂葬古窯・第 1 層」', ad.where === '亂葬古窯・第 1 層', ad.where);
 
-  // ================= 舊制三座照常 =================
-  const old = await ev(page, `reset(); T(42, 8); S.known.guzhong = true; at('jiku'); const r = { jiku: !!document.querySelector('[data-testid=btn-delve]') && !document.querySelector('[data-testid=dun-door]') };
-    at('liekou'); r.liekou = document.querySelectorAll('.floor').length === 4; at('guzhong'); r.guzhong = !!document.querySelector('[data-testid=btn-delve]') && !!document.querySelector('[data-testid=grave-hole]');
-    G.dungeonDelve(); r.combat = S.scene === 'combat' && S.combat.ctx.type === 'dungeon'; S.combat = null; at('guyao'); return r;`);
-  check('[範圍] 祭窟、裂口、古塚照舊（深入鈕、4 層、盜洞），古塚照舊能開戰', old.jiku && old.liekou && old.guzhong && old.combat, old);
+  // ================= 祭窟、裂口、古塚（DEV-DUN-d 搬成新制；DEV-DUN-a 時這裡驗的是「照舊」） =================
+  const old = await ev(page, `reset(); T(42, 8); S.known.guzhong = true; at('jiku'); const door = () => !!document.querySelector('[data-testid=dun-door]') && !document.querySelector('[data-testid=btn-delve]');
+    const r = { jiku: door() && DU.total('jiku') === 4 };
+    at('liekou'); r.liekou = door() && DU.total('liekou') === 6; at('guzhong'); r.guzhong = door() && DU.total('guzhong') === 3 && !!document.querySelector('[data-testid=grave-hole]');
+    DU.start(); r.combat = !!DU.cur() && S.scene === 'dungeon'; DU.out(); at('guyao'); return r;`);
+  check('[範圍] 祭窟、裂口、古塚已改新制（門口說明卡、沒有舊的深入鈕；中 4 層、大 6 層、古塚 3 層且有盜洞），古塚進得去', old.jiku && old.liekou && old.guzhong && old.combat, old);
 
   // 死在裡面：墓誌銘的地點
   const adie = await ev(page, `reset(); T(43, 8); at('guyao'); DU.start(); S.meta.saveMode = 'checkpoint'; K.die('測試'); return S.dead && S.dead.where;`);

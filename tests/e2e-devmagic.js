@@ -160,10 +160,10 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   await shot(page, 'devmagic-02-combat-spell.png');
 
   // ================= 8. 止血祝（門檻祝法 10；戰鬥與戰外） =================
-  const v8 = await ev(page, `reset(); S.spells.push('zhixue'); const c = fight(['golem']); big(c); quiet(c); S.qi = 30; const r = { lock: G.combatActions().find((x) => x.id === 'zhixue').locked };
+  const v8 = await ev(page, `reset(); S.spells.push('zhixue'); const c = fight(['golem']); big(c); quiet(c); S.qi = 30; const r = { lock: !G.combatActions().find((x) => x.id === 'zhixue').disabled }; // DEV-MAGIC-b：lv 改成學習門檻，會了就放得出來（學不學得到見 e2e-devmagicb）
     S.prof.zhufa.lv = 10; S.hp = 20; c.bleed = 3; const n0 = S.log.length; G.combatAction('do', 'zhixue'); r.hp = S.hp; r.bleed = S.combat.bleed; r.qi = S.qi; r.log = logs(n0);
     reset(); S.hp = 20; S.qi = 30; const t0 = S.t; MG.fieldCast('zhixue'); r.fhp = S.hp; r.fmin = S.t - t0; r.fqi = S.qi; return r;`);
-  check('[8.1] 止血祝：祝法未到 10 鎖住；到了以後吟唱生效，生命 +12＋1.2×術力（祝法 10＝P 2 → +14）、止住流血、氣 −10', v8.lock && v8.hp === 34 && v8.bleed === 0 && v8.qi === 20, v8);
+  check('[8.1] 止血祝：會了就放得出來（DEV-MAGIC-b：祝法 10 改成學習門檻）；祝法 10 時吟唱生效，生命 +12＋1.2×術力（祝法 10＝P 2 → +14）、止住流血、氣 −10', v8.lock && v8.hp === 34 && v8.bleed === 0 && v8.qi === 20, v8);
   check('[8.1] 止血祝戰外：2 步（10 分鐘）、生命 +14、氣 −10（這 10 分鐘醒著照回 0.08）', v8.fhp === 34 && v8.fmin === 10 && near(v8.fqi, 20, 0.1), v8);
 
   // ================= 9. 掌燈祝（野外黃昏夜裡趕路 ×0.75；照明給地城讀） =================
@@ -189,9 +189,10 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('[AC-MG-24] ' + v11.site + '一樣點不著', v11.siteQi === 30 && /火湊上去就滅了/.test(v11.siteLog), v11);
 
   // ================= 12. 引歸咒：地城接口在才出現 =================
-  const v12 = await ev(page, `reset(); S.spells.push('yingui'); S.prof.zhufa.lv = 20; S.qi = 30; S.profTab = 'shu'; K.emit(); const r = { shown0: !!document.querySelector('[data-testid=mg-cast-yingui]') };
-    const n0 = S.log.length; MG.fieldCast('yingui'); r.qi0 = S.qi; r.log0 = logs(n0);
+  const v12 = await ev(page, `reset(); S.spells.push('yingui'); S.prof.zhufa.lv = 20; S.qi = 30; S.profTab = 'shu';
     const X = window.SHL_DUN, keep = { channel: X.channel, recall: X.recall, cur: X.cur }; let ch = null, rec = 0;
+    delete X.channel; delete X.recall; K.emit(); const r = { shown0: !!document.querySelector('[data-testid=mg-cast-yingui]') }; // DEV-DUN-c 之後地城有這兩個接口了，先拿掉來驗「沒有時不出現」
+    const n0 = S.log.length; MG.fieldCast('yingui'); r.qi0 = S.qi; r.log0 = logs(n0);
     X.channel = (n, done, broke) => { ch = { n, done, broke }; }; X.recall = () => { rec++; }; X.cur = () => ({ at: {} });
     K.emit(); r.shown1 = !!document.querySelector('[data-testid=mg-cast-yingui]');
     MG.fieldCast('yingui'); r.n = ch && ch.n; r.qiPaid = S.qi; ch.broke(); r.refund = S.qi; MG.fieldCast('yingui'); ch.done(); r.rec = rec;

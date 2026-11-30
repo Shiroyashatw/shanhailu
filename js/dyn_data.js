@@ -32,9 +32,9 @@
     // SEASON（獸巢、市集、遺跡的季節倍率）搬到 js/season_data.js 的 D.SEASON.REGION.default.DYN，載入時引用回這裡
     WILD_SEG: 0.22,            // 6.3：前往動態點算一段野徑單段
     ROAD_DYN_P: 0.4,           // 10.2：遇襲中了以後，有合格的路上動態事件時從動態池抽的比例
-    FEST_DAY: 15,              // 7.3：十二神祭各季第 15 日（Q2 甲，暫填）
+    FEST_DAY: 15,              // 7.3：十二神祭各季第 15 日（SPEC-SEASON 定案；js/season_data.js 的 D.SEASON.FEST 載入時回寫這裡）
     FEST_NEAR: 2,              // 市集「祭前後 2 日 ×2」
-    KILN_RITE: { season: 3, day: 5 }, // C1 窯神祭：冬第 5 日（暫填，Q2）
+    KILN_RITE: { season: 3, day: 5 }, // C1 窯神祭：冬第 5 日（同上，以 D.SEASON.FEST 為準）
     KINDS: {
       camp: { slot: 'C', v1: true, cap: 3, w: { gd: 0.6, yj: 1.5, yk: 1.0, fz: 0.8, sj: 0.3 },
         p: { base: 0.03, kB: 0.002, kO: -0.002, lo: 0.01, hi: 0.10 }, life: [8, 12],
@@ -117,7 +117,7 @@
   // ================= 傳聞第 4 題材 site（6.2；nodes 空：不參加既有題材的抽點） =================
   if (D.RUMOR && !D.RUMOR.kinds.site) D.RUMOR.kinds.site = { name: '動靜', nodes: [], text: ['聽說{n}一帶有動靜。'] };
 
-  // ================= 曆法事件（7.3、10.5；Q2 甲暫填，SPEC-SEASON 寫好後以它為準） =================
+  // ================= 曆法事件（7.3、10.5；日期以 js/season_data.js 的 D.SEASON.FEST 為準，載入時覆寫這裡） =================
   // 十二神祭 4 筆空殼補日期：各季第 15 日 08:00 起 12 小時；hooks 加 'dynEvent'
   (D.CAL_EVENTS || []).forEach((E) => {
     if (/^fest_12_/.test(E.id) && E.dayOfSeason == null) { E.dayOfSeason = DYN.FEST_DAY; E.startMin = 480; E.durationH = 12; if (!E.hooks.includes('dynEvent')) E.hooks.push('dynEvent'); }

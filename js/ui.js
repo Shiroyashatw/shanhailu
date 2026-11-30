@@ -336,10 +336,11 @@
     const WS = G.wxStatus(), wv = WS.wind, WX = D.WX, WXS = D.WX_STR;
     const wtip = tx(WXS.windTip, { name: WX.WIND.NAMES[wv.level], dir: wv.level ? '・' + tx(WXS.windDir, { dir: WX.WIND.DIR_NAMES[wv.dir] }) : '', cold: WX.WIND.COLD[wv.level], burn: WX.WIND.BURN[wv.level], bow: wv.level ? Math.round(WX.WIND.BOW[wv.level] * 100) + '%' : '±0' });
     const nSick = SKX ? SKX.list().length : 0; // DEV-SICK 右欄病牌：病名＋輕／重；擠的時候只留一個字
-    const crowd = sts.length + (WS.evName ? 1 : 0) + nSick >= 3, sickTight = nSick && (nSick >= 2 || sts.length + (WS.evName ? 1 : 0) + nSick * 2 >= 4);
+    const bkc = MGX ? MGX.bkChip() : ''; // DEV-MAGIC-b 4.4：反噬值 >0 時多一張「噬 N」牌
+    const crowd = sts.length + (WS.evName ? 1 : 0) + nSick + (bkc ? 1 : 0) >= 3, sickTight = nSick && (nSick >= 2 || sts.length + (WS.evName ? 1 : 0) + nSick * 2 >= 4);
     const wchip = '<span class="wndc lv' + wv.level + (crowd ? ' tight' : '') + '" data-testid="wind" title="' + wtip + '">' + ico('wd_' + wv.level, '風', 16) + (crowd ? '' : '<b>' + WX.WIND.NAMES[wv.level] + '</b>' + (wv.level ? '<small>' + WX.WIND.DIR_NAMES[wv.dir] + '</small>' : '')) + '</span>';
     const echip = WS.evName ? '<span class="stc wxev ev-' + WS.event.kind + '" data-testid="wx-event" title="' + WS.evName + '">' + ico('wx_' + WS.event.kind, WXS.kinds[WS.event.kind].slice(0, 1), 16) + '</span>' : '';
-    h += '<div class="strow" style="top:' + (showCold ? 146 : 141) + 'px;height:' + (showCold ? 20 : 22) + 'px" data-testid="statuses">' + wchip + echip + (nSick ? SKX.chips(sickTight) : '') + sts.map((x) => '<span class="stc' + (x[4] || '') + '" title="' + x[3] + '"' + (x[1] === '寒' ? ' data-testid="st-cold"' : '') + '>' + ico(x[0], x[1], 16) + '</span>').join('') + '<span class="stt">護甲 ' + G.armor() + '・傷 ' + G.weaponDmg().join('–') + '</span></div>';
+    h += '<div class="strow" style="top:' + (showCold ? 146 : 141) + 'px;height:' + (showCold ? 20 : 22) + 'px" data-testid="statuses">' + wchip + echip + (nSick ? SKX.chips(sickTight) : '') + bkc + sts.map((x) => '<span class="stc' + (x[4] || '') + '" title="' + x[3] + '"' + (x[1] === '寒' ? ' data-testid="st-cold"' : '') + '>' + ico(x[0], x[1], 16) + '</span>').join('') + '<span class="stt">護甲 ' + G.armor() + '・傷 ' + G.weaponDmg().join('–') + '</span></div>';
     h += '<div class="sep" style="top:168px"></div>';
     // 7 素質
     h += '<div class="attrs" data-testid="attrs">';
@@ -609,6 +610,7 @@
       const sp = spots[i]; const NP = D.NPCS[npc];
       if (avoid && NP.fig === 'fig_child') return;
       if (NPX && NPX.vacant(npc)) return; // DEV-NPC：出缺的街頭位不上街
+      if (window.SHL_SEASON && !window.SHL_SEASON.present(npc, S.t)) return; // DEV-SEASON-2：作息（老礦工白天下礦…）
       const q = S.quests.find((x) => x.giver === npc);
       const mark = q && (q.status === 'hidden' || G.questReady(q)) ? '<i class="bmark">!</i>' : '';
       h += '<div class="fig' + (S.street === npc ? ' on' : '') + '" data-a="street" data-v="' + npc + '" data-testid="npc-' + npc + '" style="left:' + (sp[0] - 16) + 'px;top:' + (sp[1] - 32) + 'px">' + ico(NP.fig || 'fig_man', NP.name.slice(0, 1), 32) + '<span>' + NP.name + mark + '</span></div>';
@@ -684,6 +686,7 @@
     if (RTX) h += kidF(RTX.npcBtns(npc)); // DEV-ROUTE：入口職位（老礦工＝窯幫）
     if (MGX) h += kidF(MGX.teachBtns(npc)); // DEV-MAGIC-a：老礦工教祝火
     if (NPX && NPX.relBtn) h += kidF(NPX.relBtn(S, null, npc)); // DEV-NPC-B1：個人關係換到的好處（引薦…）
+    if (window.SHL_SEASON_FEST) h += kidF(window.SHL_SEASON_FEST.streetBtns(npc)); // DEV-SEASON-2：歲除施捨
     if (q && q.status === 'hidden') h += '<button class="btn gold" data-a="bounty" data-v="' + q.id + '" data-testid="bounty-' + q.id + '">接下：' + q.title + '</button>';
     else if (q && q.status !== 'claimed') h += '<button class="btn ' + (G.questReady(q) ? 'dark' : 'dis') + '" ' + (G.questReady(q) ? '' : 'disabled') + ' data-a="bounty" data-v="' + q.id + '" data-testid="bounty-' + q.id + '">交付：' + q.title + '（' + G.questReward(q) + ' 兩）</button>';
     h += '<button class="btn" data-a="streetClose" data-testid="btn-street-close">離開</button></div></div>';
@@ -729,6 +732,7 @@
       case 'shrine':
         h += '<div class="irow" style="left:0;top:8px">' + svc('offer', '香', '祭祀', '需要線香 ×1（持有 ' + G.countItem('incense') + '）') + '</div>';
         h += '<div class="note" style="top:84px">香爐是冷的。神像的臉裂成兩半。</div>';
+        if (G.shopRows().length) h += '<div style="position:absolute;left:0;top:112px;width:784px;height:300px" data-testid="shrine-shop">' + tabShop(S, B, 0) + '</div>'; // DEV-MAGIC-c：啞伯賣符紙與畫符的料；DEV-SEASON-2：十二神祭祭日的祭市接在後面
         break;
       case 'tower':
         h += '<div class="irow" style="left:0;top:8px">' + svc('look', '望', '登樓遠望', '半小時・看得出獸潮還有幾天') + '</div>';
@@ -902,7 +906,7 @@
   function craftOverlay(S, sk) {
     const CRA = G.Craft, T = CRA.K(sk), st = CRA.station(sk);
     const nm = st.src === 'bld' ? st.name + '・' + st.sname : st.sname || st.name || T.station;
-    let h = '<h2>' + esc(T.name + '・' + nm) + (st.grade ? '（' + D.RARITY[st.grade].name + '・' + st.slots + ' 格）' : '') + '<span class="h2sub">' + T.name + ' ' + G.profLv(T.prof) + '・' + T.dexName + '在「記事」</span></h2>';
+    let h = '<h2>' + esc(T.name + '・' + nm) + (st.grade ? '（' + D.RARITY[st.grade].name + '・' + st.slots + ' 格）' : '') + '<span class="h2sub">' + T.name + ' ' + G.profLv(T.prof) + '・' + T.dexName + (T.dexAt || '在「記事」') + '</span></h2>';
     h += '<div class="cwrap">' + CRA.panel(sk, { ico, esc, pos }) + '</div>';
     return h;
   }
@@ -1046,28 +1050,7 @@
 
   // ---------- 地城 ----------
   function sceneDungeon(S) {
-    if (DUNX && DUNX.on(S.loc)) return DUNX.sceneHtml(S, { logLines, scn, extra: rumorChips(S) + (DYNX ? DYNX.nearHtml(S, 'dg') : '') + (GVX ? GVX.dungeonHtml(S) : ''), explore: exploreBtn(S) }); // DEV-DUN-a
-    const DG = D.DUNGEONS[S.loc]; const st = S.dungeon;
-    const cleared = st.clearedDay === G.dayOf(S.t);
-    let h = '<div class="dgscene' + scn('dg_' + S.loc) + '" data-testid="dungeon">';
-    h += '<div class="stagehead"><span class="pill">' + D.NODES[S.loc].name + '</span><span class="pill' + riskCls(DG.risk) + '" data-testid="head-risk">' + tx(TX.siteRisk, { tier: DG.risk }) + '</span>' + (DG.mist ? '<span class="pill hot">紅霧：每層侵蝕 +' + DG.mist + '</span>' : '') + '</div>';
-    h += rumorChips(S);
-    if (DYNX) h += DYNX.nearHtml(S, 'dg'); // DEV-DYN
-    h += '<div class="dgdesc">' + DG.scene + '</div>';
-    h += '<div class="floors">';
-    DG.floors.forEach((f, i) => {
-      const cls = cleared || i < st.floor ? ' done' : i === st.floor ? ' cur' : '';
-      h += '<div class="floor' + cls + '"><b>' + DG.floorNames[i] + (i === DG.floors.length - 1 ? '・首領' : '') + '</b>' + f.map((e) => '<div class="fe">' + ico(D.ENEMIES[e].ic || e, D.ENEMIES[e].g, 24) + '<span>' + D.ENEMIES[e].name + '</span></div>').join('') + '<div class="sub fs">' + (cleared || i < st.floor ? '已清' : i === st.floor ? '下一層' : '未探') + '</div></div>';
-    });
-    h += '</div>';
-    h += '<div class="dgdesc" style="top:318px">掉落：' + DG.drops + '（良品以上未鑑定）</div>';
-    if (GVX) h += GVX.dungeonHtml(S); // DEV-GRAVE：古窯→窯外墳場、古塚的盜洞與古物槽
-    h += '</div><div class="dgact">';
-    if (cleared) h += '<button class="btn dis" disabled>今日已清空</button>';
-    else h += '<button class="btn dark" data-a="delve" data-testid="btn-delve">深入' + DG.floorNames[st.floor] + '（1 小時）</button>';
-    h += exploreBtn(S) + '<button class="btn" data-a="toMap" data-testid="btn-leave">離開・地圖</button><span class="sub">層與層之間可從左欄喝藥、吃糧。</span></div>';
-    h += '<div class="logbox" style="top:542px;height:160px" data-testid="log">' + logLines(S, 9) + '</div>';
-    return h;
+    return DUNX.sceneHtml(S, { logLines, scn, extra: rumorChips(S) + (DYNX ? DYNX.nearHtml(S, 'dg') : '') + (GVX ? GVX.dungeonHtml(S) : ''), explore: exploreBtn(S) }); // DEV-DUN：地城一律新制（js/ui_dun.js）
   }
 
   // ---------- 戰鬥 ----------
@@ -1125,14 +1108,13 @@
     orderPeek = p; const el = $C.querySelector('[data-testid=order]'); if (el) el.outerHTML = orderHtml(S, p);
   }
   function combatBg(ctx) {
-    if (ctx.type === 'dungeon') return scn('dg_' + ctx.node);
     if (ctx.type === 'event') return scn('road');
     return wildBg(ctx.node) ? scn(wildBg(ctx.node)) : SC.has('dg_' + ctx.node) ? scn('dg_' + ctx.node) : scn('road');
   }
   function sceneCombat(S) {
     const c = S.combat;
     const ctx = c.ctx; const N = D.NODES[ctx.node];
-    const where = ctx.label ? N.name + '・' + ctx.label : ctx.type === 'dungeon' ? N.name + '・' + D.DUNGEONS[ctx.node].floorNames[ctx.floor] : ctx.type === 'hunt' ? N.name + '・狩獵' : ctx.type === 'event' ? '旅途遇襲' : ctx.type === 'rumor' ? N.name + '・傳聞現場' : N.name + '・遇襲';
+    const where = ctx.label ? N.name + '・' + ctx.label : ctx.type === 'hunt' ? N.name + '・狩獵' : ctx.type === 'event' ? '旅途遇襲' : ctx.type === 'rumor' ? N.name + '・傳聞現場' : N.name + '・遇襲';
     let h = '<div class="cstage' + combatBg(ctx) + '" data-testid="combat"><div class="cshade"></div><div class="cflash"></div>';
     h += '<div class="chead"><span class="pill" style="left:0;top:0">' + where + '</span>';
     orderPeek = null; h += orderHtml(S, null);
@@ -1254,7 +1236,7 @@
       h += '<h2>日誌</h2><div class="olog">' + S.log.slice().reverse().map((l) => '<div class="' + l.cls + '">' + G.fmtClock(l.t) + '・第 ' + G.dayOf(l.t) + ' 日　' + esc(l.text) + '</div>').join('') + '</div>';
     } else if (S.overlay === 'journal') {
       const tab = S.journalTab || 'quest'; const day = G.dayOf(S.t); const L = G.LORE();
-      h += '<h2>記事</h2><div class="jtabs">' + [['quest', '委託 ' + G.activeQuests().length], ['rumor', '傳聞 ' + S.rumors.length], ['codex', '見聞錄 ' + S.codex.length + '/' + Object.keys(L.CODEX).length], ['dex', dexTabName()]].concat(G.Craft.skills().filter((k) => k !== 'yao').map((k) => ['dex_' + k, dexTabName(k)])).concat(SKX ? [['sick', SKX.tabName()]] : []).concat(NPX ? [['npc', NPX.tabName()]] : []).concat(FVX ? [['favor', FVX.tabName()]] : []).map(([k, n]) => '<button class="' + (tab === k ? 'on' : '') + '" data-a="journal" data-v="' + k + '" data-testid="jtab-' + k + '">' + n + '</button>').join('') + '</div><div class="jbody">';
+      h += '<h2>記事</h2><div class="jtabs">' + [['quest', '委託 ' + G.activeQuests().length], ['rumor', '傳聞 ' + S.rumors.length], ['codex', '見聞錄 ' + S.codex.length + '/' + Object.keys(L.CODEX).length], ['dex', dexTabName()]].concat(G.Craft.skills().filter((k) => k !== 'yao' && !G.Craft.K(k).noJournal).map((k) => ['dex_' + k, dexTabName(k)])).concat(SKX ? [['sick', SKX.tabName()]] : []).concat(NPX ? [['npc', NPX.tabName()]] : []).concat(FVX ? [['favor', FVX.tabName()]] : []).map(([k, n]) => '<button class="' + (tab === k ? 'on' : '') + '" data-a="journal" data-v="' + k + '" data-testid="jtab-' + k + '">' + n + '</button>').join('') + '</div><div class="jbody">';
       if (tab === 'quest') {
         const list = G.activeQuests();
         if (!list.length) h += '<p class="sub">手上沒有委託。到城鎮的委託板接榜，或和街上的人聊聊。</p>';
@@ -1567,7 +1549,6 @@
       case 'gather': return G.gather(v);
       case 'gpt': { const p = G.wildPoints(S.loc).find((x) => x.id === v); return G.gather(p.kind, v); }
       case 'camp': return G.camp();
-      case 'delve': return G.dungeonDelve();
       case 'cact': return G.combatAction(v);
       case 'cdo': return G.combatAction('do', v);
       case 'target': return G.setTarget(+v);
@@ -1581,6 +1562,7 @@
       case 'law': return LAWX && LAWX.uiAct(v);
       case 'route': return RTX && RTX.uiAct(v);
       case 'dyn': return DYNX && DYNX.uiAct(v); // DEV-DYN
+      case 'season': return window.SHL_SEASON_FEST && window.SHL_SEASON_FEST.uiAct(v); // DEV-SEASON-2
       case 'sick': return SKX && SKX.uiAct(v); // DEV-SICK
       case 'ped': return PDX && PDX.uiAct(v); // DEV-SICK 流浪商人
       case 'black': return BKX && BKX.uiAct(v); // DEV-BLACK

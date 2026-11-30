@@ -295,7 +295,8 @@ async function fresh(page, base) {
   check('[窯幫] 升窯頭：功績沒交不行、在會 29 日不行、30 日且功績交了才行', /功績還沒做/.test(c1.a) && /在會天數不足（29\/30 日）/.test(c1.b) && c1.c && c1.rank === 2 && c1.bog === 0, c1);
   const c2 = await ev(page, `S.prof.kuang = { lv: 0, xp: 0 }; return { fat: G.gatherFat('ore'), herb: G.gatherFat('herb') };`);
   check('[窯頭好處] 挖礦疲累 −20%（10 → 8）；採藥不受影響（4）', Math.abs(c2.fat - 8) < 1e-9 && Math.abs(c2.herb - 4) < 1e-9, c2);
-  const c3 = await ev(page, `wild('chishi'); let rocks = 0, hurt = 0; for (let i = 0; i < 80; i++) { S.nodes = {}; G.nodeState('chishi'); keep(); const n0 = S.log.length; G.gather('ore', 'm1'); const L = S.log.slice(n0).map((l) => l.text).join('|'); if (/讓開了/.test(L)) rocks++; if (/坑道落石/.test(L)) hurt++; if (S.combat || S.dead) break; }
+  // DEV-DUN-c：店裡多了提燈、回程卷軸兩列，前面買賣的日誌多到 200 行上限，用日誌長度切片會切到空的；先清掉日誌
+  const c3 = await ev(page, `wild('chishi'); S.log = []; let rocks = 0, hurt = 0; for (let i = 0; i < 80; i++) { S.nodes = {}; G.nodeState('chishi'); keep(); const n0 = S.log.length; G.gather('ore', 'm1'); const L = S.log.slice(n0).map((l) => l.text).join('|'); if (/讓開了/.test(L)) rocks++; if (/坑道落石/.test(L)) hurt++; if (S.combat || S.dead) break; }
     const x = S.ident.x.yaobang; x.probe.chishi = -99; x.veins.chishi = []; const hp0 = S.hp; stub([0.999, 0.0]); R.runAction('probe'); unstub(); return { rocks, hurt, probeRock: lastLog(), hp: S.hp >= hp0 - 0 };`);
   check('[窯頭好處] 落石不傷：挖礦 80 次遇落石都讓開、沒有一次受傷；探脈落石也不傷', c3.rocks >= 1 && c3.hurt === 0 && /讓開了/.test(c3.probeRock), c3);
   const c4 = await ev(page, `const x = S.ident.x.yaobang; x.probe.chishi = -99; stub([0, 0, 0.99]); R.runAction('probe'); unstub(); const v = x.veins.chishi.slice(-1)[0]; return { life: v.life, until: v.until - v.born };`);
@@ -416,7 +417,7 @@ async function fresh(page, base) {
   await page.goto(base + 'index.html?fx=0&walk=0'); await page.waitForSelector('[data-testid=town], [data-testid=wild]');
   const o2 = await ev(page, `return { ident: S.ident, jobs: S.jobs, main: R.mainLabel(), guilds: R.guildList().length, rank: R.rankOf('yaobang'), age: document.querySelector('[data-testid=age]').textContent, gl: !!document.querySelector('[data-testid=ident-guilds]') };`);
   check("[驗收 8] 舊存檔（沒有 S.ident／S.jobs）讀得進來：身分平民、無行會", s1 && o2.ident === undefined && o2.main === null && o2.guilds === 0 && o2.rank === -1 && o2.age === '平民・20歲' && !o2.gl, o2);
-  const o3 = await ev(page, `S.t = Math.floor(S.t / 1440) * 1440 + 600; npc('np_miner'); give('ore_fe', 6); R.join('yaobang'); G.save(); return { rank: R.rankOf('yaobang'), ident: !!S.ident, jobs: Array.isArray(S.jobs) };`);
+  const o3 = await ev(page, `G._debug.season(false); /* DEV-SEASON-2：10:00 找老礦工，春夏秋白天他在下礦（作息），季節關掉 */ S.t = Math.floor(S.t / 1440) * 1440 + 600; npc('np_miner'); give('ore_fe', 6); R.join('yaobang'); G.save(); return { rank: R.rankOf('yaobang'), ident: !!S.ident, jobs: Array.isArray(S.jobs) };`);
   await page.goto(base + 'index.html?fx=0&walk=0'); await page.waitForSelector('[data-testid=town], [data-testid=wild]');
   const o4 = await ev(page, `return { rank: R.rankOf('yaobang'), since: R.mem('yaobang').since };`);
   check('[驗收 8] 舊存檔之後照常入會；存讀檔不丟（缺欄位以預設補，不升 SCHEMA）', o3.rank === 0 && o3.ident && o3.jobs && o4.rank === 0, { o3, o4 });

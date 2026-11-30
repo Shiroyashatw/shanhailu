@@ -52,6 +52,7 @@
 - `js/route_hunt.js`：山獵盟（SPEC-FAC 4.1、4.1b；DEV-HUNT）：入會與三階、獵棚與破曉營軍需帳兩個入口、收購加成、供料／獵殺／獸跡（指定獵物）／異獸獵單、設陷（下一場狩獵戰敵人開場失衡）、留陷（隔天收、超過 2 日失效）、追獵（追蹤擲骰、先手）、異獸內丹與異獸皮、老獵熟練成長（只用 route.js 的公開接口與 game.js 的 `combat.start`／`combat.win` 事件）
 - `js/route_leather.js`：皮匠行（SPEC-FAC 4.2；DEV-HUNT）：入會與三階、硝皮、皮架的階級限制、訂製差事、老師傅的良品保證與行囊版型
 - `js/craft_leather.js`：生活系統資料表「皮件」（SPEC-CRAFT-2 第 3 節；皮性、皮料、鞣料、生鞣／熟鞣、版型、新基底皮手套與裘衣）
+- `js/craft_fu.js`：生活系統資料表「製符」（SPEC-MAGIC v0.2 第 9.2 節；DEV-MAGIC-c）。符性六種、黃紙／朱砂／墨／符筆匣、窯神廟的符案與貨架、定魄／護身／歸途三張符譜；成品是帶強度與作者名的符紙（歸途符＝地城的 `scroll_back`）；熟練度「製符」放百工
 - `js/sites_hunt.js`：DEV-HUNT 的地點（SJ-03 山獵盟獵棚）與鎮內點別名（GD-10 皮匠鋪）；在 sites_data.js 之後、sites.js 之前載入
 - `js/mil_data.js`、`js/mil.js`：從軍（SPEC-MIL；破曉軍團與白虎軍：軍階、入伍退伍、每 3 日當值與軍令、軍餉軍糧、制式裝備、守線、查貨、暗路四種、逃兵、抓丁、調防；只用 route.js 的公開接口與 game.js 的 `_k.ext` 掛點）
 - `js/sick_data.js`、`js/sick.js`、`css/sick.css`：生病與生吃（SPEC-SICK 第 1 節；五種病、抵抗、病程、對症看藥性與強度、看診、生吃；持續影響掛在 `Time.mod`，擲骰一律世界擲骰）
@@ -71,10 +72,13 @@
 - `js/evt_data.js`、`js/evt.js`：事件框架（SPEC-EVT；DEV-EVT-a）。事件分小、中、大三級（既有事件的 `tier`、分級節流在 `js/dyn_town.js`）；大事件的階段機（`D.EVT_BIG` 填一筆資料＋`D.EVT_ACTS` 行動，處理器 `SHL_EVT.FN`）、存檔 `S.evt`、`evt` 傳聞題材、委託板置頂告示、街上告示、地圖鎮旁角標、記事世間誌頁的「大事」；沒有 SHL_FAVOR 時好感記在 `S.evt.favorHook`。正式資料第一件大事件是時疫（DEV-EVT-b），大會在 DEV-EVT-c
 - `js/evt_plague.js`：大事件「時疫」的處理器（SPEC-EVT 5.1；DEV-EVT-b）。資料在 `js/evt_data.js` 的時疫區塊（`D.EVT_BIG.plague`、`D.EVT_ACTS.pl_*`、`D.PLAGUE`）；六個階段、病人數（期望值）與死者（`SHL_NPC.plagueDeath`：墳 `plague: true`、世間誌「死於時疫」）、沿官道波及與玩家帶疫進城、疫區染疫（第六種病「時疫」，`Time.mod('sick.yiZone')`）、疫棚看病／施藥／收屍（任何人都能下藥，懸壺社社徒照行醫診金）、鎮衙設卡（只管出城、偷出城）、藥價與黑市、發疫財、新圖譜清瘟散（只能學）、結局與稱號、GD-08 救苦棚疫期別名、路上「逃疫的人」
 - `js/season_data.js`、`js/season.js`：季節表與讀表的純函式（SPEC-SEASON；DEV-SEASON-1）。`D.SEASON` 一張表驅動藥叢／礦／獸跡上限（含山豬、沼蛭冬季 −1、採集點自己的 `s`）、六類貨的季節市價（買賣同乘、第 26–30 日兩季平均、跟事件相乘夾 0.75–1.5、寒流過後柴與驅寒湯再 ×1.25）、伏擊倍率、獸潮間隔倍率、動態地點的季節倍率與糧耗；分區可覆寫任何一格，開新分區只填表。`_debug.season(false)` 讓表回到只有既有三條規則
+- `js/season_fest.js`：節慶當天的行動與給的東西（SPEC-SEASON 第 8 節；DEV-SEASON-2）。作息（店的營業時段 × 季、節慶休市、街上六個職位的時段在場表）、冬季老人死亡倍率、季節貨架（棉襖）、節慶日期都在 `js/season_data.js` 的表裡、由 `js/season.js` 讀；這一檔沿用 DYN 的寫法掛十二神祭的祭餘、祭市、線香漲價與山神祭、關前祭、歲除三場新節慶（不給神力）
 - `js/dark_data.js`、`js/dark.js`：暗路的共用引擎（SPEC-DARK；DEV-DARK-a）。黑買主登記表 `D.DARK.BUY`（各行會 `buyers` 帶 `at` 的也併進來；本包是空的，買主在 b–e）、固定黑價與 `take` 篩選（ownArms／ownBrew／marked）、每日收量、成交後的善惡與同行檢舉、流向帳 `S.dark.flow` 與衰減、匪勢偏移（照 `OFF_CAP.B` 封頂）、內丹的獸潮守方修正、扒手與鎮衙加派的修正器、落款追查（據點被端、鎮衙清營、巡邏打贏）、記仇存檔、勢力鉤子（獸巢助合獸門、通風報信）；新記號 `jun`、`si`，10.3 的善惡事件與罪，兩個 hidden 新點 SJ-06 馴獸棚、FZ-17 沼蠱草棚。除名與重入在 `js/route.js` 的 `breakRule`、`hookRep`（`S.ident.pend`）
 - `js/dun_data.js`、`js/dun_gen.js`、`js/dun.js`、`js/ui_dun.js`、`css/dun.css`：新制地城（SPEC-DUN v0.2；DEV-DUN-a 網格與探索框架）。`D.DUNGEONS` 有 `size` 欄的走新制（目前只有亂葬古窯；其他三座照舊，DEV-DUN-d 才搬）：每層第一次走下去才用世界擲骰生成方格圖（`dun_gen.js` 純函式，同一輪重進、讀檔都一樣）、房與道、主線與樓梯、戰爭迷霧（視野先固定 2）、點相鄰格走一步／點遠處見過的格自動走（每步 5 分鐘）、上下樓、只在樓梯格撤出、熟路、輪次（小型每日、中型 7 日、大型 30 日）、王房與深層樓梯的開法；存檔 `S.dun`。DEV-DUN-b 明雷與照明：每走一步（或等、點燈、丟肉、下夾子、側耳細聽）每群怪動一次（快慢照敵人速度、巡邏與守點、感知照亮著／負重／探幽、追擊與追丟回家、吃餌、受困、戰鬥的聲音），先手照看不看得到（你摸上去先手、牠從視野外撲上來＝被伏擊），照明值 0–3（視野＝1＋照明值；提燈燒油、火把用柴與火折子；照明術只留接口），自動走被追就停
 - `js/dun_data.js`、`js/dun_gen.js`、`js/dun.js`、`js/ui_dun.js`、`css/dun.css`：新制地城（SPEC-DUN v0.2；DEV-DUN-a 網格與探索框架）。`D.DUNGEONS` 有 `size` 欄的走新制（目前只有亂葬古窯；其他三座照舊，DEV-DUN-d 才搬）：每層第一次走下去才用世界擲骰生成方格圖（`dun_gen.js` 純函式，同一輪重進、讀檔都一樣）、房與道、主線與樓梯、戰爭迷霧（視野先固定 2）、點相鄰格走一步／點遠處見過的格自動走（每步 5 分鐘）、上下樓、只在樓梯格撤出、熟路、輪次（小型每日、中型 7 日、大型 30 日）、怪群先只守點、王房與深層樓梯的開法；存檔 `S.dun`
 - `js/magic_data.js`、`js/magic.js`：氣與術（SPEC-MAGIC v0.2；DEV-MAGIC-a 氣與祝）。`D.SPELLS` 一個術一筆（派、門檻、耗用 `use`、吟唱 `cast`、後搖 `W`、冷卻、效果積木 `fx`、能在哪放 `when`、學法 `src`），戰鬥用的自動併進 `D.ATB.ACT`；熟練度第五頁「術」（祝法）、殘頁。`magic.js`：氣的上限與回復（睡床、露宿、打坐、醒著、待機）、戰鬥施術（付氣、吟唱、被打斷、護盾）、戰外施術（祝火生火、止血祝、掌燈祝的夜路修正、引歸咒等地城的 `channel`／`recall`）、神廟裡火類術點不著、學術（老礦工、懸壺社、義莊窯邊廬、殘頁）、對人施術先過 `canTarget`。沒學過術時一律不動、不顯示
+- `js/dun_data.js`、`js/dun_gen.js`、`js/dun.js`、`js/dun_events.js`、`js/ui_dun.js`、`css/dun.css`：新制地城（SPEC-DUN v0.2；DEV-DUN-a 網格與探索框架）。`D.DUNGEONS` 有 `size` 欄的走新制（目前只有亂葬古窯；其他三座照舊，DEV-DUN-d 才搬）：每層第一次走下去才用世界擲骰生成方格圖（`dun_gen.js` 純函式，同一輪重進、讀檔都一樣）、房與道、主線與樓梯、戰爭迷霧（視野先固定 2）、點相鄰格走一步／點遠處見過的格自動走（每步 5 分鐘）、上下樓、只在樓梯格撤出、熟路、輪次（小型每日、中型 7 日、大型 30 日）、王房與深層樓梯的開法；存檔 `S.dun`。DEV-DUN-b 明雷與照明：每走一步（或等、點燈、丟肉、下夾子、側耳細聽）每群怪動一次（快慢照敵人速度、巡邏與守點、感知照亮著／負重／探幽、追擊與追丟回家、吃餌、受困、戰鬥的聲音），先手照看不看得到（你摸上去先手、牠從視野外撲上來＝被伏擊），照明值 0–3（視野＝1＋照明值；提燈燒油、火把用柴與火折子；照明術只留接口），自動走被追就停。DEV-DUN-c 房間內容與回程：陷阱（察覺、觸發、拆；接傷口與生病）、寶箱（開、撬鎖，最遠死路的那個）、事件（`js/dun_events.js` 第一批 10 件，小事件格式）、休息房（歇腳、生火、睡）、採集點、菁英；都在怪群與巡邏路線之後才擲，不動前兩包的格局；回程卷軸（天星分號、撿骨師的棚子每日各 1 份 60 兩，讀 2 步）、`SHL_DUN.channel` 與回程術接口（`SHL_MAGIC.dunRecall`）；提燈上架。DEV-DUN-d 搬遷與掉落：四座全部是新制（古窯小型；祭窟中型＋深層 1；古塚中型、不開深層，古物槽是固定房、盜洞直達第 2 層的盜洞口，`js/grave.js` 改接；裂口大型＋深層 2，每進一層侵蝕），舊制的 `dungeonDelve` 與舊地城畫面已刪；深層倍率與深層王；掉落層級 `D.DUN_LOOT`（甲1–甲6＝t1–t6，箱子生成時存好、怪群與王用世界擲骰）、傳奇只在大型深層，撿骨師賭貨 0.5%、秘寶強敵 5%；摸黑時陷阱更難察覺、更痛（`D.DUN_TRAP.darkDet`／`darkHurt`）；開新地城＝`D.DUNGEONS` 一筆＋`D.NODES` 一筆（欄位見 `js/dun_data.js` 檔頭）。
+- `js/magic_data.js`、`js/magic.js`：氣與術（SPEC-MAGIC v0.2；DEV-MAGIC-a 氣與祝）。`D.SPELLS` 一個術一筆（派、門檻、耗用 `use`、吟唱 `cast`、後搖 `W`、冷卻、效果積木 `fx`、能在哪放 `when`、學法 `src`），戰鬥用的自動併進 `D.ATB.ACT`；熟練度第五頁「術」（祝法）、殘頁。`magic.js`：氣的上限與回復（睡床、露宿、打坐、醒著、待機）、戰鬥施術（付氣、吟唱、被打斷、護盾）、戰外施術（祝火生火、止血祝、掌燈祝的夜路修正、引歸咒等地城的 `channel`／`recall`）、神廟裡火類術點不著、學術（老礦工、懸壺社、義莊窯邊廬、殘頁）、對人施術先過 `canTarget`。DEV-MAGIC-b 咒與反噬：咒法（第五頁）、裂骨咒與借命咒（沼民水寨竹樓的老沼民教）、付氣時扣立刻的反噬並加反噬值 `S.curse`（30 輕、60 重、到門檻發作成病「咒傷」，病在 `js/sick_data.js`）、右欄「噬 N」牌、施術前寫這一下加多少與離發作多遠、醒著睡著每小時退、睡床露宿另退、安神的藥退、凝神丸（懸壺社社徒在藥鋪學）；`lv` 是學習門檻。沒學過術時一律不動、不顯示。DEV-MAGIC-c 符：定魄符、護身符在戰鬥中當道具用（瞬發、佔條 70、不耗氣、不必會術、不給熟練；`useFu`），戰外點符＝臨摹（製符 10 起）；歸途符沿用 `scroll_back`（只改顯示名）；窯邊廬教歸途符譜；自己畫的符賣出照用料封頂
 - `tests/e2e.js`：Playwright 自動化互動驗證
 
 ## 繪圖
@@ -131,11 +135,13 @@ node tests/e2e-devchild.js --shots # DEV-CHILD 孩童與共用判定（SPEC-CHIL
 node tests/e2e-devnpcb.js --shots  # DEV-NPC-B1 個人關係核心（SPEC-NPC-B 第 12 節 1–10、21、22＋3.2–3.5 抽查；截圖到 docs/evidence/shots-devnpcb-1130/）
 node tools/sim_favor.js 200 120     # SPEC-FAVOR 待驗算 1、2：到熟面／自己人的天數、恩人時每日委託收入相對生面（張數＋賞金倍率）
 node tests/e2e-devseason.js --shots # DEV-SEASON-1 季節表、產出、市價、獸潮（SPEC-SEASON 第 10 節第 1–5、8 條；截圖到 docs/evidence/shots-devseason-1129/）
+node tests/e2e-devseason2.js --shots # DEV-SEASON-2 作息、節慶與棉襖（SPEC-SEASON 第 10 節第 6、7、9 條；截圖到 docs/evidence/shots-devseason2-1130/）
 node tests/e2e-devatb.js --shots    # DEV-ATB-1 戰鬥行動條規則層（SPEC-ATB 第 14 節規則層各條＋重啟對照 R.2；截圖到 docs/evidence/shots-devatb-1130/）
 node tests/e2e-devatb2.js --shots   # DEV-ATB-2 戰鬥上方的出手順序列（重啟對照 R.3：8 格、預演、Shift＋數字選目標、後搖剩幾息；截圖到 docs/evidence/shots-devatb2-1130/）
 node tools/sim_atb.js all 400       # SPEC-ATB R.4：同一批種子跑回合制（4adea0a 的 game.js）與行動條（enc／line／front／hunt／storm／kill／rob／deg 子項；ATB=0／1 只跑一邊；P='K=0.4,l=0.5' 覆寫行動條參數；sweep 是 §13.3 敏感度掃描）
 node tools/audit_season.js          # SPEC-SEASON 第 12 節第 2 項：囤貨與套利（四季 × 過渡日、議價與行會核心；audit_resale.js 加「第幾日」參數四季各跑一次）
                                     # 存活率對照：AUDIT_SEASON=0 node tools/audit_surv.js（季節表關掉）；四季採集收入在 audit_node.js 的 2b；獸潮各季次數在 sim_dyn.js 的 tidesPerSeason
+                                    # DEV-SEASON-2：audit_surv.js 多一組 prepCotton（prep 秋末買棉襖）；AUDIT_FOOD=1.15,1,0.85,1.25 試糧的季節倍率（不改遊戲資料）；AUDIT_SEASON=0 node tools/sim_npc.js 是 NPC 出缺的對照組（多一列「SEASON-6 職位一年空缺總日數」）
 node tests/e2e-devregion2.js --shots # DEV-REGION2-A 分區框架＋通路＋鎮西城（SPEC-REGION2 第 12 節 1–12；改動前＝擋掉 js/region_zz.js；截圖到 docs/evidence/shots-devregion2-1130/）
 node tests/e2e-devdark.js --shots  # DEV-DARK-a 暗路的共用引擎（SPEC-DARK 第 13 節 a 1–6＋B-1、B-2；截圖到 docs/evidence/shots-devdark-1130/）
 node tools/sim_dark.js              # SPEC-DARK 第 15 節（a 的 D-3 匪勢、D-4 落款追查、D-5 獸潮守方、D-6 每日收量與穩賺掃描；子指令 a-d3 a-d4 a-d5 a-d6，--seeds=N --days=N）
@@ -143,8 +149,14 @@ node tests/e2e-devdun.js --shots   # DEV-DUN-a 地城的網格與探索框架（
 node tests/e2e-devdunb.js --shots  # DEV-DUN-b 地城的明雷與照明（SPEC-DUN 第 13 節屬於 b 的條目；截圖到 docs/evidence/shots-devdunb-1130/）
 node tools/sim_dun.js 1000 400      # SPEC-DUN 第 15 節第 7 項：生成 1000 層的連通、主線、房道死路迴圈、走完一層的步數；第 4 項（DEV-DUN-b）：每種照明 400 趟的伏擊／先手比例、繞路少碰幾成、一趟的時間
 node tests/e2e-devmagic.js --shots # DEV-MAGIC-a 氣與祝（SPEC-MAGIC 第 14 節屬於 a 的條目；對照組擋掉 js/magic*.js；截圖到 docs/evidence/shots-devmagic-1130/）
-node tools/sim_atb.js magic 400     # SPEC-MAGIC 第 16 節 1–3：祝火每手輸出對武人、吟唱被打斷的比例、一場與一趟的續航
+node tests/e2e-devmagicb.js --shots # DEV-MAGIC-b 咒與反噬（SPEC-MAGIC 第 14 節屬於 b 的條目；截圖到 docs/evidence/shots-devmagicb-1130/）
+node tests/e2e-devmagicc.js --shots # DEV-MAGIC-c 符與製符（SPEC-MAGIC 第 14 節屬於 c 的條目；對照組擋掉 js/craft_fu.js；截圖到 docs/evidence/shots-devmagicc-1130/）
+node tools/sim_atb.js magic 400     # SPEC-MAGIC 第 16 節 1–4：祝火與裂骨咒每手輸出對武人、吟唱被打斷的比例（每挨一次打）、一場與一趟的續航、咒的發作與休養；最後一段是帶符的武人（也能單跑 `magicfu`）
 node tools/sim_dun.js 1000          # SPEC-DUN 第 15 節第 7 項（第一版）：生成 1000 層的連通、主線長度分布、房道死路迴圈、走完一層的步數與時間
+node tests/e2e-devdunc.js --shots  # DEV-DUN-c 地城的房間內容與回程（SPEC-DUN 第 13 節屬於 c 的條目；截圖到 docs/evidence/shots-devdunc-1130/）
+node tools/sim_dun.js 1000 400      # SPEC-DUN 第 15 節第 7 項：生成 1000 層的連通、主線、房道死路迴圈、走完一層的步數；第 4 項（DEV-DUN-b）：每種照明 400 趟的伏擊／先手比例、繞路少碰幾成、一趟的時間；DEV-DUN-c：一層各種格子的數量、陷阱觸發率與傷害、一趟的收入與時間、回程卷軸值不值
+node tests/e2e-devdund.js --shots  # DEV-DUN-d 現有地城搬遷、掉落重排、傳奇收緊（SPEC-DUN 第 13 節屬於 d 的條目；截圖到 docs/evidence/shots-devdund-1130/）
+node tools/sim_dun.js d 200         # SPEC-DUN 第 15 節第 1、2、3 項（DEV-DUN-d，tools/sim_dun_d.js）：戰鬥真的打，四座 × 三種玩家 × 全清／七成的死亡率、收入、時間、時薪、藥錢；大型深層的傳奇；撿骨師賭貨要買幾件
 ```
 需要 Node 與 `playwright`（Chromium）。
 

@@ -376,7 +376,7 @@ window.SHL_NPC = (function () {
   function seatRoll(s, a, b, E) {
     const st = NP().seats[s.id], p = PPL()[st.p]; if (!alive(p) || isKid(p, b)) return; // 孩童不死、不換人（SPEC-CHILD Q1；滿 16 由 js/child.js 處理）
     const n = b - a, h = C.RATE[s.tier], age = ageOf(p, b);
-    const w = [['death', C.CAUSE.death * C.AGE_MULT(age) / E * (K.inTide(s.town, b) ? C.TIDE_DEATH : 1)],
+    const w = [['death', C.CAUSE.death * C.AGE_MULT(age) / E * (K.inTide(s.town, b) ? C.TIDE_DEATH : 1) * winterMul(age, a, b)],
       ['migrate', C.CAUSE.migrate * (townDebt(s.town) ? C.DEBT_MIGRATE : 1) * TM.modMul('npc.migrateMult', { town: s.town, day: b })], ['replace', C.CAUSE.replace], ['promote', C.CAUSE.promote]]; // npc.migrateMult：DEV-EVT-b 時疫「慘」的遷出 ×1.3
     let u = K.wrnd('npc:seat:' + s.id, b, 0), acc = 0;
     for (const [why, wt] of w) {
@@ -393,6 +393,7 @@ window.SHL_NPC = (function () {
   // ================= 居民動態（5.4）與兩檔精度（5.5） =================
   function popCount(town) { let n = latCount(town); const P = PPL(); for (const id in P) { const q = P[id]; if (alive(q) && q.town === town && !isKid(q) && !(q.seat && SEATS[q.seat].kid)) n++; } return n; } // 孩童位（乞兒）不占成人名額
   function yearP(r, n) { return 1 - Math.pow(1 - r, n / 120); }
+  const winterMul = (age, a, b) => (window.SHL_SEASON ? window.SHL_SEASON.npcDeathMul(age, a, b) : 1); // DEV-SEASON-2（SPEC-SEASON 7.4）：冬天 60 歲以上 ×1.3
   function step(town, a, b) {
     const n = b - a, E = {}, mm = TM.modMul('npc.migrateMult', { town, day: b });
     SEAT_IDS.forEach((id) => {
@@ -409,7 +410,7 @@ window.SHL_NPC = (function () {
     const P = PPL();
     Object.keys(P).forEach((id) => {
       const p = P[id]; if (!p || p.status !== 'res' || p.town !== town || isKid(p, b)) return; // !p：遷出時孩子跟著走（js/child.js）會一起搬出活人表
-      const age = ageOf(p, b), pd = yearP(C.RES_DEATH(age), n), pm = yearP(C.RES_MIGRATE, n) * mm, u = K.wrnd('npc:res', b, p.pid);
+      const age = ageOf(p, b), pd = yearP(C.RES_DEATH(age) * winterMul(age, a, b), n), pm = yearP(C.RES_MIGRATE, n) * mm, u = K.wrnd('npc:res', b, p.pid);
       const d = a + 1 + Math.floor(K.wrnd('npc:res', b, p.pid + 0x10000) * n);
       if (u < pd) die(p, 'old', null, d);
       else if (u < pd + pm) { p.status = 'gone'; bio(p, d, 'migrate'); chron(p, 'migrate', d); archive(p); }
@@ -418,7 +419,7 @@ window.SHL_NPC = (function () {
     const L = NP().pop[town].lat;
     Object.keys(L).sort().forEach((c) => {
       const coh = +(c[0] === 'r' ? c.slice(1) : c), age = Math.floor((b - (coh * 120 + 60)) / 120);
-      const pd = yearP(C.RES_DEATH(age), n), pm = yearP(C.RES_MIGRATE, n) * mm, cnt = L[c];
+      const pd = yearP(C.RES_DEATH(age) * winterMul(age, a, b), n), pm = yearP(C.RES_MIGRATE, n) * mm, cnt = L[c];
       let gone = 0;
       for (let i = 0; i < cnt; i++) {
         const u = K.wrnd('npc:lat:' + town + ':' + c, b, i);

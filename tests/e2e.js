@@ -206,7 +206,9 @@ async function exploreUntil(page, pred, max) {
   check('開局時間 第 1 日 08:00', (await page.textContent('[data-testid=clock]')) === '第 1 日・白天 08:00 晴');
   check('城鎮平面圖：7 棟建築（DEV-HUNT 加了皮匠鋪）＋出口都可點', (await page.$$('.plan .bld')).length === 8 && (await has(page, 'bld-gate')));
   check('建築的點擊範圍來自平面圖場景（不是後備排版）', await page.evaluate(() => { const b = window.SHL_SCENES.buildings.plan_huiyao; return !!b && ['hy_market', 'hy_inn', 'hy_apoth', 'hy_smith', 'hy_board', 'hy_shrine', 'gate'].every((k) => Array.isArray(b[k]) && b[k].length === 4); }));
+  await page.evaluate(() => { window.SHL._debug.season(false); window.SHL._k.emit(); }); // DEV-SEASON-2：開局是春天白天，老礦工在下礦（作息），這一段季節關掉
   check('街上有 3 個路人', (await page.$$('.plan .fig')).length === 3);
+  await page.evaluate(() => { window.SHL._debug.season(true); window.SHL._k.emit(); });
   check('#5 城鎮沒有分頁列', !(await page.$('.tabs')));
   check('#1 左下小地圖已移除，改為勢力聲望（開局知道 3 個）', !(await page.$('.minimap')) && (await page.$$('[data-testid^=rep-]')).length === 3);
   check('#8 右欄不再有技能格', !(await page.$('.skillgrid')));
@@ -217,7 +219,7 @@ async function exploreUntil(page, pred, max) {
   for (const g of ['wu', 'ye', 'gong', 'xing']) { await click(page, 'ptab-' + g); profCount += (await page.$$('[data-testid^=prof-]')).length; }
   // DEV-CRAFT2：多了「打造」（百工），24 → 25
   // DEV-MAGIC-a：存檔多了「祝法」（第五頁「術」，學會第一個術才出現），四大類畫面上照舊 26 項
-  check('右欄熟練度四大類共 26 項（含探幽、打造、製皮）；存檔另有祝法共 27', profCount === 26 && Object.keys(s.prof).length === 27 && 'zhufa' in s.prof && 'tanyou' in s.prof && 'duan' in s.prof && 'zhipi' in s.prof && !(await page.$('[data-testid=ptab-shu]')), profCount);
+  check('右欄熟練度四大類共 27 項（含探幽、打造、製皮、製符：DEV-MAGIC-c 製符放百工）；存檔另有祝法、咒法共 29（DEV-MAGIC-b 加咒法）', profCount === 27 && Object.keys(s.prof).length === 29 && 'zhifu' in s.prof && 'zhufa' in s.prof && 'zhoufa' in s.prof && 'tanyou' in s.prof && 'duan' in s.prof && 'zhipi' in s.prof && !(await page.$('[data-testid=ptab-shu]')), profCount);
   await click(page, 'ptab-wu');
   await audit(page, '街上・武藝分頁');
   await click(page, 'ptab-ye');
@@ -591,8 +593,9 @@ async function exploreUntil(page, pred, max) {
   s2 = await st(page);
   check('交付委託：得報酬、破曉軍團聲望上升', s2.silver === s.silver + 150 && s2.rep.dawn === s.rep.dawn + 4);
   // 破曉營
-  await page.evaluate(() => { const G = window.SHL; const S = G.state; S.loc = 'poxiao'; S.visited.poxiao = true; G.enterHere(); G.save(); });
+  await page.evaluate(() => { const G = window.SHL; const S = G.state; G._debug.season(false); /* DEV-SEASON-2：白天新兵在校場（作息），這一段季節關掉 */ S.loc = 'poxiao'; S.visited.poxiao = true; G.enterHere(); G.save(); });
   check('破曉營平面圖：4 棟建築＋出口、2 個路人', (await page.$$('.plan .bld')).length === 5 && (await page.$$('.plan .fig')).length === 2);
+  await page.evaluate(() => { window.SHL._debug.season(true); window.SHL._k.emit(); });
   await audit(page, '破曉營・街上');
   await enter(page, 'px_drill');
   s = await st(page);
@@ -626,7 +629,7 @@ async function exploreUntil(page, pred, max) {
 
   // ===== 16. 人物面板 =====
   await click(page, 'sys-char');
-  check('人物面板：7 素質、26 熟練度（DEV-CRAFT2 多了打造、DEV-HUNT 多了製皮）、招式與技能清單', (await has(page, 'overlay-char')) && (await page.$$('.cattr')).length === 7 && (await page.$$('.cprof')).length === 26 && (await page.$$('.ctech')).length >= 13);
+  check('人物面板：7 素質、27 熟練度（DEV-CRAFT2 多了打造、DEV-HUNT 多了製皮、DEV-MAGIC-c 多了製符）、招式與技能清單', (await has(page, 'overlay-char')) && (await page.$$('.cattr')).length === 7 && (await page.$$('.cprof')).length === 27 && (await page.$$('.ctech')).length >= 13);
   await shot(page, '18-character.png');
   await click(page, 'sys-char');
 
@@ -636,12 +639,16 @@ async function exploreUntil(page, pred, max) {
   check('探查腐骨沼找出隱藏地城「無名古塚」', await exploreUntil(page, () => !!window.SHL.state.known.guzhong, 40));
   await settle(page);
   await page.evaluate(() => { const G = window.SHL; const S = G.state; S.loc = 'liekou'; S.visited.liekou = true; S.corrupt = 0; S.hp = G.maxHp(); G.enterHere(); G.save(); });
-  check('酉神裂口：4 層、標示紅霧', (await page.$$('.floor')).length === 4 && (await page.textContent('.stagehead')).includes('紅霧'));
+  check('酉神裂口：大型新制地城（門口說明卡、6 層、風險極高）', (await has(page, 'dun-door')) && (await page.evaluate(() => window.SHL_DUN.total('liekou'))) === 6 && (await page.textContent('.stagehead')).includes('極高')); // DEV-DUN-d：舊制「4 層、標示紅霧」改成新制
   await audit(page, '地城・酉神裂口');
   await shot(page, '19-rift.png');
-  await click(page, 'btn-delve');
+  await click(page, 'dun-enter');
+  // DEV-DUN-d：新制進去是網格，走進一群怪才開戰（站到牠旁邊再走進去）
+  const toMon = () => page.evaluate(() => { const DU = window.SHL_DUN, GEN = window.SHL_DUNGEN; if (!DU.cur()) DU.start(); const r = DU.cur(); if (!r) return; const F = r.floors[r.at.f]; F.seen = F.seen.split('').map(() => '1').join(''); const m = F.mons.find((x) => !x.boss) || F.mons[0]; if (!m) return; const k = F.w * m.y + m.x, nb = GEN.adj(F, k)[0]; r.at.x = nb % F.w; r.at.y = (nb / F.w) | 0; DU.go(m.x, m.y); });
+  const cor0 = (await st(page)).corrupt;
+  await toMon();
   s = await st(page);
-  check('深入裂口：紅霧侵蝕 +2、進入戰鬥', s.corrupt === 2 && s.scene === 'combat' && s.combat.ctx.type === 'dungeon');
+  check('進裂口：紅霧侵蝕 +2，走進怪群進入戰鬥', cor0 === 2 && s.scene === 'combat' && s.combat.ctx.type === 'dun');
   await audit(page, '戰鬥・酉神裂口');
 
   // ===== 18. 戰至永久死亡 =====
@@ -651,7 +658,7 @@ async function exploreUntil(page, pred, max) {
     if (s.scene === 'dead') break;
     if (s.scene === 'combat') { await fight(page, { noHeal: true }); continue; }
     if (s.scene === 'loot') { await click(page, 'btn-loot-done'); continue; }
-    if (s.scene === 'dungeon') { if (await has(page, 'btn-delve')) { await click(page, 'btn-delve'); continue; } await page.evaluate(() => window.SHL._debug.passTime(24)); continue; }
+    if (s.scene === 'dungeon') { await toMon(); continue; } // DEV-DUN-d：新制地城裡找下一群怪
     await settle(page);
     await page.evaluate(() => { const G = window.SHL; G.state.loc = 'liekou'; G.enterHere(); });
   }
