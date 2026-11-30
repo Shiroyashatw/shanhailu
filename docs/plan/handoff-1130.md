@@ -98,7 +98,7 @@
 
 ### 3.1 第九波（2026-11-30）：上表標「已合」的 11 包
 
-製作人這一輪放寬成 11 包同時派；**之後回到同時最多 3 包**。11 包都已合進開發分支 `claude/adoring-babbage-og05l9`，還沒進 `main`。
+製作人這一輪放寬成 11 包同時派；**之後回到同時最多 3 包**。11 包都已合進開發分支 `claude/adoring-babbage-og05l9`，連同第十波一起進了 `main`（PR #42，2026-11-30；合併後五十七套測試全過，共 3,718 項）。
 
 - 下一輪照順序是 DEV-MAGIC-e、DEV-ARENA-c、DEV-CASINO-b（前置都已合）。再來：DARK-c／d／e、NPC-B3、RENLU-W、EVIL-QQ、EVIL-HS，最後 DEV-14。
 - 合併時接上的交界：
@@ -134,7 +134,7 @@
 
 ### 3.3 第十波（2026-11-30）：MAGIC-e、ARENA-c、CASINO-b、FIX9
 
-四包都已合進開發分支。下一輪（第十一波）照順序是 DARK-c、DARK-d、DARK-e；再來 NPC-B3、RENLU-W、EVIL-QQ、EVIL-HS，最後 DEV-14。
+四包都已進 `main`（PR #42）。下一輪（第十一波）照順序是 DARK-c、DARK-d、DARK-e；再來 NPC-B3、RENLU-W、EVIL-QQ、EVIL-HS，最後 DEV-14。
 
 - 押注：押自己的 margin 是 0.45（規格寫 0.15，驗算掃到有穩賺的組合才調高）；改了鬥坑對手的數值要用 `node tools/sim_pit.js bets 300` 重掃。暗盤只開比武第一輪。
 - 鬥坑術者由 `SHL_MAGIC.pitFoe` 決定（約五個裡一個），`pit.js` 的 `foeId` 會問它；押自己的賠率照術者的實際數值算。
