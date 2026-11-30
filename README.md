@@ -67,6 +67,7 @@
 - `js/favor_data.js`、`js/favor.js`：地方好感核心（SPEC-FAVOR；DEV-FAVOR-a）。10 個有人住的地方各一個數（−100～+100，仇視／冷淡／生面／熟面／自己人／恩人六檔），只算被看見的事（`law.deed`、`quest.claimed`、`heal.cured`、動態事件結局），聚落三分之一傳給錨點鎮、每日正向上限、正的久沒回來會淡；效果：地方的店價（併進 `SHL_LAW.priceMult`）、借宿、打聽、委託板張數與賞金倍率（承接時定價）、進鎮告發、恩人掩護、灰窯眼線；記事「地方」頁、鎮名旁一句、地圖目的地提示一行
 - `js/fame_data.js`、`js/fame.js`：名聲核心（SPEC-FAME；DEV-FAME-a）。武名、匠名、醫名三條（0–1000，無名／小有名氣／一方知名／名震一山／天下聞名五檔），記在得名的大區、同山 ×0.5、別山 ×0.25；日常小事有天花板、30 日沒進帳後慢慢淡（不低於最高值一半）；來源只聽好事（`law.deed` 的守獸潮與剿匪、`combat.win` 的異獸與地城王、`heal.cured`、時疫控住、`route.jobDone` 訂製單、鍛爐與皮架打出良品以上）；風評 `repute()` 由聲名、善惡、通緝現算不存檔；效果：有通緝時盤查發現率與賞金獵人倍率、行醫病患、客棧茶攤的名人傳聞、NPC 招呼帶稱呼；頭像底下的名牌、記事「地方」頁最上面一段、墓誌銘一行；查詢接口 `get`／`tier`／`top`／`effect` 給之後的鬥坑與大會
 - `js/npcb_data.js`、`js/npcb.js`：個人關係核心（SPEC-NPC-B；DEV-NPC-B1）。記在人身上 `rl = [熟識, 人情, 仇, 最後變動日, 旗標]`（最多 300 人）；來源：見面、交易、交委託、治病（25% 是真的居民）、救命、同袍、師徒；壞：偷店被看見、盜他家的墳、害他親人、搶他／綁他（SPEC-EVIL 之後發事件）、賒帳逾期；效果只在他本人那裡：折扣與仇家加價（併進 `SHL_LAW.priceMult`，總下限 ×0.90）、賒帳、借宿、引薦（入門考驗減半）、傳方子、通風報信、作保、不簽委託、不賣傳聞、告發、血仇攔路；淡掉、遺屬與繼任者繼承；名牌「熟／老／嫌／怨／仇」、世間誌頁上面的「人情簿」；`FAVOR.personal` 讀這裡；台詞的 `{np:np_*}` 記號由 game.js `fillLine` 換成現任的稱呼
+- `js/child_data.js`、`js/child.js`：鎮上的孩童（SPEC-CHILD；DEV-CHILD）。孩童另外記帳（`np.pop[鎮].kid`，6–15 歲、灰窯原 108 人、鎮西城 48 人，不占 8,000 上限、不進成人的帳；隨家遷入、全家搬走、不死；滿 16 頂外來名額或出外謀生）；實體化的孩子有家（kin）或在收留者（救苦棚、遺屬會）；街上可點的孩子（占一個匿名路人名額）與只有幫助類按鈕的對話框；幫了孩子記在家長身上；小事件 K1–K5；乞兒改成孩童位。共用判定 `SHL_NPC.canTarget(動作, 人)` 在 `js/npc.js`、動作分類 `D.NPC.ACT`／`NEVER_CARE` 在 `js/npc_data.js`：對孩童預設禁止，沒登記的動作當 normal；adult 類只限 18 歲以上；名單掃描 `SHL_NPC.scanList`
 - `js/evt_data.js`、`js/evt.js`：事件框架（SPEC-EVT；DEV-EVT-a）。事件分小、中、大三級（既有事件的 `tier`、分級節流在 `js/dyn_town.js`）；大事件的階段機（`D.EVT_BIG` 填一筆資料＋`D.EVT_ACTS` 行動，處理器 `SHL_EVT.FN`）、存檔 `S.evt`、`evt` 傳聞題材、委託板置頂告示、街上告示、地圖鎮旁角標、記事世間誌頁的「大事」；沒有 SHL_FAVOR 時好感記在 `S.evt.favorHook`。正式資料第一件大事件是時疫（DEV-EVT-b），大會在 DEV-EVT-c
 - `js/evt_plague.js`：大事件「時疫」的處理器（SPEC-EVT 5.1；DEV-EVT-b）。資料在 `js/evt_data.js` 的時疫區塊（`D.EVT_BIG.plague`、`D.EVT_ACTS.pl_*`、`D.PLAGUE`）；六個階段、病人數（期望值）與死者（`SHL_NPC.plagueDeath`：墳 `plague: true`、世間誌「死於時疫」）、沿官道波及與玩家帶疫進城、疫區染疫（第六種病「時疫」，`Time.mod('sick.yiZone')`）、疫棚看病／施藥／收屍（任何人都能下藥，懸壺社社徒照行醫診金）、鎮衙設卡（只管出城、偷出城）、藥價與黑市、發疫財、新圖譜清瘟散（只能學）、結局與稱號、GD-08 救苦棚疫期別名、路上「逃疫的人」
 - `js/season_data.js`、`js/season.js`：季節表與讀表的純函式（SPEC-SEASON；DEV-SEASON-1）。`D.SEASON` 一張表驅動藥叢／礦／獸跡上限（含山豬、沼蛭冬季 −1、採集點自己的 `s`）、六類貨的季節市價（買賣同乘、第 26–30 日兩季平均、跟事件相乘夾 0.75–1.5、寒流過後柴與驅寒湯再 ×1.25）、伏擊倍率、獸潮間隔倍率、動態地點的季節倍率與糧耗；分區可覆寫任何一格，開新分區只填表。`_debug.season(false)` 讓表回到只有既有三條規則
@@ -109,7 +110,7 @@ node tools/audit_node.js            # SPEC-NODE 第 8 節第 2–4 項：採集�
 node tests/e2e-devhunt.js --shots   # DEV-HUNT 山獵盟＋皮匠行＋皮件（SPEC-FAC 4.1、4.1b、4.2；截圖到 docs/evidence/shots-devhunt-1129/）
 node tools/audit_hunt.js            # DEV-HUNT 驗算：同店買料做皮件賣回、獵棚與皮匠鋪買下賣回、打獵→硝皮→皮件→賣與差事的每小時收入
 node tests/e2e-devnpc.js --shots   # DEV-NPC 職位與人事（SPEC-NPC 第 10 節；截圖到 docs/evidence/shots-devnpc-1129/）
-node tools/sim_npc.js 200 1200      # SPEC-NPC 9.4 第二輪對照：換人率、人口、年齡、每日死亡與進墳場、撞名、氣味、綽號、存檔大小、日結耗時
+node tools/sim_npc.js 200 1200      # SPEC-NPC 9.4 第二輪對照：換人率、人口、年齡、每日死亡與進墳場、撞名、氣味、綽號、存檔大小、日結耗時；SPEC-CHILD 第 10 節第 1–3 項（孩童人數、長大、存檔最壞情況）
 node tests/e2e-devblack.js --shots  # DEV-BLACK 黑市與壞事（SPEC-BLACK 第 11 節 15 條；截圖到 docs/evidence/shots-devblack-1129/）
 node tools/sim_black.js 200         # SPEC-BLACK 第 13 節：偷竊、埋伏的每小時收入與風險，暗藥賣鬼市，告發後突查（第 3 項用 AUDIT_NOBLACK=1 node tools/audit_surv.js 當對照組）
 node tests/e2e-devgrave.js --shots  # DEV-GRAVE 盜墓第一批（SPEC-GRAVE 第 15 節 1–20；截圖到 docs/evidence/shots-devgrave-1129/）
@@ -120,6 +121,7 @@ node tools/sim_grave.js 200         # SPEC-GRAVE 粗略對照：亂墳每小時�
 node tests/e2e-devfavor.js --shots  # DEV-FAVOR-a 地方好感核心（SPEC-FAVOR 第 9 節 1–9＋委託賞金倍率；截圖到 docs/evidence/shots-devfavor-1129/）
 node tests/e2e-devfame.js --shots  # DEV-FAME-a 名聲核心（SPEC-FAME 第 11 節 1–9＋來源與效果；截圖到 docs/evidence/shots-devfame-1130/）
 node tools/sim_fame.js 100 240      # SPEC-FAME 待驗算 1、2、4：三種玩法的成長、只做小事的天花板、被認出的倍率
+node tests/e2e-devchild.js --shots # DEV-CHILD 孩童與共用判定（SPEC-CHILD 第 7 節 1–12＋對話框、K1–K5、收留者、乞兒位、既有入口；對照組擋掉 js/child.js；截圖到 docs/evidence/shots-devchild-1130/）
 node tests/e2e-devnpcb.js --shots  # DEV-NPC-B1 個人關係核心（SPEC-NPC-B 第 12 節 1–10、21、22＋3.2–3.5 抽查；截圖到 docs/evidence/shots-devnpcb-1130/）
 node tools/sim_favor.js 200 120     # SPEC-FAVOR 待驗算 1、2：到熟面／自己人的天數、恩人時每日委託收入相對生面（張數＋賞金倍率）
 node tests/e2e-devseason.js --shots # DEV-SEASON-1 季節表、產出、市價、獸潮（SPEC-SEASON 第 10 節第 1–5、8 條；截圖到 docs/evidence/shots-devseason-1129/）

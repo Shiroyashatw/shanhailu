@@ -78,7 +78,7 @@
           ] },
         buildings: B,
         town: { START: { P: 60, T: 600, O: 65, Gnom: 3 }, BASE: { P_base: 60, O_base: 65, G0: 3 }, K_TAX: 1.94 },
-        npc: { CAP: 400, SMELL: [5, 15, 10, 30, 30, 10] },   // 獵、藥、礦、兵、商、流
+        npc: { CAP: 400, SMELL: [5, 15, 10, 30, 30, 10], KID: 48 },   // 獵、藥、礦、兵、商、流；KID：SPEC-CHILD 孩童上限（12%，比照渡陰關；瘴口村不是人口鎮，孩童算在 other 的 4 人裡）
         seats: SEATS,
         explore: [{ id: 'e_zx1', kind: 'lore', codex: 'c_warlord' }, { id: 'e_zx2', kind: 'cache', items: [['bread', 2]], silver: 10 }],
       },

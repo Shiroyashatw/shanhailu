@@ -304,8 +304,10 @@ window.SHL_BLACK = (function () {
   function stealRows() { if (!S().townTab) return []; return G.shopRows().map((row, i) => ({ row, i, price: G.buyPrice(row) })).filter((o) => o.row.stock > 0 && o.price <= C.STEAL.maxPrice && !G.rowLocked(o.row)); }
   function canStealShop(B) { return !!B && !B.black && C.STEAL.types.includes(B.type) && G.shopRows().length > 0; }
   // target：貨架第幾列（數字）或 'street'
+  // SPEC-CHILD：偷、扒、下藥、劫道的對象是抽象的人（錢袋、店、路上行人），照成人過共用判定（登記類別用）
+  const canT = (a) => { const N = window.SHL_NPC; return !N || !N.canTarget || N.canTarget(a, null).ok; };
   function steal(target, wantDrug) {
-    const s = S(), L = LAW(); if (s.dead || s.combat || !L) return false;
+    const s = S(), L = LAW(); if (s.dead || s.combat || !L || !canT(target === 'street' ? 'pickpocket' : 'steal') || (wantDrug && !canT('drug'))) return false;
     const bid = s.townTab, B = bid ? D.BUILDINGS[bid] : null;
     if (target === 'street' ? !(s.scene === 'town' && !bid && C.STEAL.towns.includes(s.loc)) : !(s.scene === 'town' && canStealShop(B) && G.isOpen(bid))) return false;
     if (stealDone()) { K.log(STR.stoleDone, 'bad'); K.emit(); return false; }
@@ -346,7 +348,7 @@ window.SHL_BLACK = (function () {
   // ================= 劫道：埋伏（SPEC-BLACK 7.1） =================
   function ambushOk() { const s = S(); return s.scene === 'wild' && !!AMB[s.loc]; }
   function ambush() {
-    const s = S(); if (!ambushOk() || s.dead || s.combat) return false;
+    const s = S(); if (!ambushOk() || s.dead || s.combat || !canT('rob')) return false;
     if (TM.phaseOf(s.t) !== 'day') { K.log(STR.ambushNight, 'bad'); K.emit(); return false; }
     K.passTime(C.AMBUSH.hours, { exposure: 'outdoor', fat: 4 }); if (s.dead) return K.commit();
     if (TM.phaseOf(s.t) === 'night') { K.log(STR.ambushNone); return K.commit(); }
