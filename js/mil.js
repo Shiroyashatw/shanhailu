@@ -65,6 +65,7 @@
     Object.assign(x, { f, since: d, termStart: d, terms: 0, due: false, done: {}, missed: 0, awol: null, payNext: d + M.PAY_EVERY, fine: 0, leave: { used: 0, from: 0, to: 0 }, tax: 0, skims: 0, lies: 0, line: null, post: null, conscript: how === 'conscript' ? { until: d + M.CONSCRIPT_NOLEAVE } : null, noLeave: how === 'front' });
     const m = RT.I().main;
     if (h && h.rank > 1 && how !== 'conscript') { m.rank = h.rank; K.log(tx(STR.log.restore, { name: fname(f), rank: RT.rankName(f, h.rank) }), 'good'); }
+    if (!how && f === 'dawn' && m.rank < 2 && window.SHL_FEST && window.SHL_FEST.champ()) { m.rank = 2; K.log(D.FEST.STR.wuzhang, 'good'); } // DEV-FEST（SPEC-EVT 5.3.5）：比武魁首 30 日內入伍直接伍長
     const gear = issue(f, gearFor(m.rank));
     K.log(how === 'conscript' ? STR.log.conscript : how === 'front' ? STR.log.front : tx(STR.log.enlist, { name: fname(f), n: M.TERM, rank: RT.rankName(f, m.rank), gear }), how ? 'bad' : 'good');
     if (how) K.log(tx(STR.log.enlist, { name: fname(f), n: M.TERM, rank: RT.rankName(f, m.rank), gear }));
