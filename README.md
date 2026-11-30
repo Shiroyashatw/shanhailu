@@ -122,7 +122,7 @@ node tools/sim_favor.js 200 120     # SPEC-FAVOR 待驗算 1、2：到熟面／�
 node tests/e2e-devseason.js --shots # DEV-SEASON-1 季節表、產出、市價、獸潮（SPEC-SEASON 第 10 節第 1–5、8 條；截圖到 docs/evidence/shots-devseason-1129/）
 node tests/e2e-devatb.js --shots    # DEV-ATB-1 戰鬥行動條規則層（SPEC-ATB 第 14 節規則層各條＋重啟對照 R.2；截圖到 docs/evidence/shots-devatb-1130/）
 node tests/e2e-devatb2.js --shots   # DEV-ATB-2 戰鬥上方的出手順序列（重啟對照 R.3：8 格、預演、Shift＋數字選目標、後搖剩幾息；截圖到 docs/evidence/shots-devatb2-1130/）
-node tools/sim_atb.js all 400       # SPEC-ATB R.4：同一批種子跑回合制（4adea0a 的 game.js）與行動條（enc／line／front／hunt／storm／deg 子項；ATB=0／1 只跑一邊）
+node tools/sim_atb.js all 400       # SPEC-ATB R.4：同一批種子跑回合制（4adea0a 的 game.js）與行動條（enc／line／front／hunt／storm／kill／rob／deg 子項；ATB=0／1 只跑一邊；P='K=0.4,l=0.5' 覆寫行動條參數；sweep 是 §13.3 敏感度掃描）
 node tools/audit_season.js          # SPEC-SEASON 第 12 節第 2 項：囤貨與套利（四季 × 過渡日、議價與行會核心；audit_resale.js 加「第幾日」參數四季各跑一次）
                                     # 存活率對照：AUDIT_SEASON=0 node tools/audit_surv.js（季節表關掉）；四季採集收入在 audit_node.js 的 2b；獸潮各季次數在 sim_dyn.js 的 tidesPerSeason
 node tests/e2e-devregion2.js --shots # DEV-REGION2-A 分區框架＋通路＋鎮西城（SPEC-REGION2 第 12 節 1–12；改動前＝擋掉 js/region_zz.js；截圖到 docs/evidence/shots-devregion2-1130/）
