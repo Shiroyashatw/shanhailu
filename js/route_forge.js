@@ -229,7 +229,8 @@
   }
   TM.mod('route.eqSell', (c) => {
     const it = c.it, sg = it.eq.sign;
-    const w = window.SHL_FAME ? window.SHL_FAME.worth(it.eq) : 1; // DEV-FAME-b：作者身價（SPEC-FAME 7.4①），乘在同店上限上（上限 × 1.2 仍低於用料或原店的買價）
+    const w = (window.SHL_FAME ? window.SHL_FAME.worth(it.eq) : 1) // DEV-FAME-b：作者身價（SPEC-FAME 7.4①），乘在同店上限上（上限 × 1.2 仍低於用料或原店的買價）
+      * (it.eq.fest && D.FEST && SMITHS.includes(c.bid) ? D.FEST.SELL : 1); // DEV-FEST（SPEC-EVT 5.2.4）：「鍛劍魁首」賣給鐵鋪、軍械坊 ×1.3
     let m = 1;
     if (sg && sg.f) m = !sg.mark ? FORGE.unsigned : GI(it.eq.rarity) >= GI('blue') && SMITHS.includes(c.bid) ? FORGE.signedBlue : 1;
     const cap = capOf(it, c.bid); if (cap === null) return m * w;

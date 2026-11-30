@@ -60,7 +60,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     ev_refugee_surge: 'm', ev_med_short: 'm', ev_levy: 'm', wx_frostbite: 'm', wx_redfog_lockdown: 'm', fac_kiln_tax: 'm', fac_patrol_clash: 'm', fac_rite_disrupt: 'm', rit_kiln: 'm', fest_12: 'm', cal_winter_stock: 'm' };
   // 3.2 的表逐件數是小 12、中 14（十二神祭算 4 件）；3.2 末尾與第 0 節寫的「13、13」是規格的筆誤，這裡照表
   check('[驗收 1] 既有 26 件都有 tier，照 3.2 的表：小 12、中 14（十二神祭算 4 件）', Object.keys(WANT).every((k) => a1.t[k] === WANT[k]) && Object.keys(a1.t).length === 23 && a1.n.s === 12 && a1.n.m === 14, a1.n);
-  check('[範圍] 正式資料 D.EVT_BIG 只有時疫（DEV-EVT-b；大會在別包）', a1.big === 'plague', a1.big);
+  check('[範圍] 正式資料 D.EVT_BIG：時疫（DEV-EVT-b）與三級大會（DEV-FEST）', a1.big === 'plague,fest_local,fest_shan,fest_world', a1.big);
 
   // ================= 2. 分級節流（4.4） =================
   // 所有城內、勢力事件的機率都強制成 1（forced 拿掉），跑 120 日：中事件灰窯原同時 ≤ 2、每鎮 ≤ 1、每日新生 ≤ 1；小＋中 ≤ 5
