@@ -218,6 +218,8 @@ const same = (s, w) => sameAv(s, w) && sameNext(s, w) && (w.ghost === null ? !s.
   // fx=0：出手之後直接跳到位（軌道的位置就是規則的條）
   await ev(page, `const c = fight(['wolf', 'bug']); c.enemies.forEach((e) => { e.hp = e.max = 999; }); K.commit(); return true;`);
   await page.click('[data-testid=act-attack]');
+  // 滑鼠還停在重畫後的「攻擊」上：瀏覽器偶爾補發 mouseover，軌道就變成預演（多一個影子）；先移開再讀（DEV-FIX-PLAY：原本約六次失敗一次）
+  await page.mouse.move(5, 5); await page.waitForTimeout(50);
   s = await track(page);
   check('fx=0：出手後軌道與行動條直接跳到新位置（＝規則的條）', same(s, await want(page)) && s.av.find((a) => a.who === 'you').now, s.av.map((a) => a.who + '@' + a.b));
 

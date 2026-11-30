@@ -659,7 +659,7 @@ window.SHL = (function () {
   function exposureOf() {
     if (S.scene === 'dynsite') return S.fire ? 'camp' : 'outdoor'; // DEV-DYN：人在野外的動態點
     if (S.scene === 'town') { const B = bld(); return B && B.place === S.loc ? 'indoor' : 'town'; }
-    if (S.scene === 'dungeon') return 'dungeon';
+    if (S.scene === 'dungeon' || S.dunAt) return 'dungeon'; // DEV-FIX-PLAY：動態地城（S.dunAt）裡打仗也算地城
     const N = D.NODES[S.loc];
     if (N && N.kind === 'town') return 'town';
     if (N && N.kind === 'dungeon') return 'dungeon';
@@ -1582,9 +1582,10 @@ window.SHL = (function () {
       it.n -= n; if (it.n <= 0) S.pack[slot] = null;
       got = p * n;
       const x = tradeTax(got);
-      S.silver += got - x; log('賣出' + D.ITEMS[it.k].name + ' ×' + n + '，得銀 ' + (got - x) + ' 兩' + taxNote(x));
+      S.silver += got - x; log('賣出' + itemName(it) + ' ×' + n + '，得銀 ' + (got - x) + ' 兩' + taxNote(x));
       if (it.k === 'dogtag' && B.faction === 'dawn') addRep('dawn', n);
       if (BLACK) BLACK.afterSell(it, n, got, B);
+      if (window.SHL_FAME && it.m) window.SHL_FAME.soldFu(it, n); // DEV-FIX-PLAY：自己畫的符算匠名
     }
     gainProf('yi', clamp(1 + got / 12, 1, 6)); tradeRep(got);
     S.stats.maxSilver = Math.max(S.stats.maxSilver, S.silver);
@@ -1659,7 +1660,7 @@ window.SHL = (function () {
         if (FAVOR()) FAVOR().lodged(); // DEV-FAVOR-b：恩人的聚落每 3 日免費一晚，睡下前記日
         if (SICK) SICK.beginSleep('bed');
         sleepToMorning({ hpFloor: 1 }); S.fat = 0; S.cold = 0; S.hp = Math.min(maxHp(), S.hp + 30);
-        log('撿骨師朝帳子角落的草蓆抬了抬下巴，沒問你是誰。睡了一夜，疲累清零、寒意退盡、生命 +30。', 'good');
+        log((B.npc === 'np_bone' ? '撿骨師朝帳子角落的草蓆抬了抬下巴，沒問你是誰。' : ((D.NPCS[B.npc] || {}).name || '主人家') + '在' + B.name + '裡給你讓出一個鋪位。') + '睡了一夜，疲累清零、寒意退盡、生命 +30。', 'good'); // DEV-FIX-PLAY：聚落借宿照地點換話
         if (SICK) SICK.endSleep(); break; }
       case 'drill': {
         const P = PROF[arg]; if (!inBld('drill') || !P || P.grp !== 'wu') return; if (!pay(c.drill)) return;
@@ -2713,7 +2714,8 @@ window.SHL = (function () {
     gainProf('zong', 5, D.ENEMIES[p.enemy].lv);
     log('循著' + p.label + '追蹤，找到了' + D.ENEMIES[p.enemy].name + '。');
     // DEV-CRAFT2：帶捕獸夾就先下夾子（耗 1 個）：野獸第一回合動不了（同伏擊）
-    const trapped = D.ENEMIES[p.enemy].beast && countItem('trap') > 0;
+    const SL = S.ident && S.ident.x && S.ident.x.shanlie, laid = !!(SL && SL.traps && SL.traps[S.loc] !== undefined); // DEV-FIX-PLAY：這裡已設陷（route_hunt.js）就不再自動下夾子
+    const trapped = D.ENEMIES[p.enemy].beast && !laid && countItem('trap') > 0;
     if (trapped) { removeItem('trap', 1); log('你先在獸徑上下了捕獸夾。', 'good'); }
     startCombat([p.enemy], { type: 'hunt', node: S.loc }, { stun: perk('zong', 50) || trapped ? 1 : 0 });
     commit();
@@ -2869,7 +2871,7 @@ window.SHL = (function () {
   function windName(w) { w = w || windAt(); return D.WX.WIND.NAMES[w.level] + (w.level ? '・' + wxTx(D.WX_STR.windDir, { dir: D.WX.WIND.DIR_NAMES[w.dir] }) : ''); }
   function wxDayName(f) { return D.TIME_STR.weather[f.weather] + (f.storm ? '・午後' + D.WX_STR.storm : ''); }
   function evStrike(kind, t) { const e = wxEvent(t); return !!(e && e.phase === 'strike' && (!kind || e.kind === kind)); }
-  function outdoorWx() { const N = D.NODES[S.loc]; return !(N && (N.kind === 'dungeon' || N.indoor)); } // 地城不看天候（SPEC-TIME B14）；indoor：DEV-ARENA-b 後巷（鬥坑在屋裡）
+  function outdoorWx() { const N = D.NODES[S.loc]; return !S.dunAt && !(N && (N.kind === 'dungeon' || N.indoor)); } // 地城不看天候（SPEC-TIME B14）；indoor：DEV-ARENA-b 後巷（鬥坑在屋裡）
   function sheltered() { return TM.sheltered(S); }
   // DEV-BAL1（數值抽查 1129 問題 5）：擋風處——風對「每根柴燒多久」的倍率與風的寒意加成都不算。
   // 天然遮蔽處，或此地已搭好的油布棚；颶風來襲時油布棚撐不住（不算）；趕路途中不算（人不在棚裡）
@@ -3316,13 +3318,14 @@ window.SHL = (function () {
     const c = S.combat; if (!c || !c.atb) return [];
     const seen = {};
     const pa = AT.act(peekId || 'attack'); // DEV-MAGIC-a：預演照算吟唱＋後搖
-    return AT.predict(atbUnits(), handW(pa.w + pa.cast)).map((o) => {
+    return AT.predict(atbUnits(), peekId === 'quick' ? 0 : handW(pa.w + pa.cast)).map((o) => { // DEV-FIX-PLAY：速效藥不耗這一手（W＝0）
       const e = o.who === 'you' ? null : c.enemies[o.who], first = e && !seen[o.who]; if (e) seen[o.who] = 1;
       return { who: o.who, no: o.no, spd: o.v, t: o.t, intent: first && e.intent ? Object.assign({}, e.intent) : null };
     });
   }
   // DEV-ATB-UI 預演：選這個行動，出手後你的條落在哪（跟 combatOrder 用同一個 W）
-  function handB(id) { const pa = AT.act(id || 'attack'); return 100 - handW(pa.w + pa.cast); }
+  function handB(id) { if (id === 'quick') return S.combat.atb.you.b; const pa = AT.act(id || 'attack'); return 100 - handW(pa.w + pa.cast); }
+  function quickItem(key) { const it = S.pack.find((x) => x && x.k !== 'eq' && skey(x) === key); return !!(it && it.k !== 'eq' && D.ITEMS[it.k].type === 'use' && !combatDisabled(it) && useOf(it).aff.includes('suxiao')); } // DEV-FIX-PLAY：預演用，同 combatAction 的速效判斷
   // 決策器介面（§12）：唯讀快照；combatDecide 每次輪到你呼叫 decider(view) → { kind, arg, target(編號 no) }，不經過畫面、不留演出
   function combatView() {
     const c = S.combat; if (!c) return null;
@@ -3775,7 +3778,7 @@ window.SHL = (function () {
     // DEV-WX（SPEC-WX；純函式本體在 SHL_TIME）
     windAt, wxEventAt: wxEvent, wxSince, forecast: (t, n) => TM.forecast(t === undefined ? S.t : t, n), sheltered, stealthMult: (t) => TM.stealthMult(t === undefined ? S.t : t),
     skyInfo, lookSky, clearRoad, blockedEdge, fireBlock, fireBlockText, wxFxMult, wxHitAdd, omenLine, wxTownAdj, wxCampRiskMul, harshWx, aftermathInfo, edgeOpen, windName, evName, wxDayName, wxPoints, wxHerbMax, woodMult, snowpack, rainCoat, wxStatus,
-    combatAction, combatActions, combatOrder, handB, combatView, combatDecide, takeFx, toggleRetreat, toggleDrop, retreatChance, selWt, setTarget, playerSpeed, lootDone,
+    combatAction, combatActions, combatOrder, handB, quickItem, combatView, combatDecide, takeFx, toggleRetreat, toggleDrop, retreatChance, selWt, setTarget, playerSpeed, lootDone,
     eventChoose, eventDone, setOverlay, setProfTab, setJournalTab, sysCamp,
     guarded, // DEV-FEEL：js/feel.js 包住 UI 的點擊
     // DEV-LAW：js/law.js 用的內部介面（不給 UI 用）

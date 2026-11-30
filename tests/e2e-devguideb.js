@@ -1,6 +1,6 @@
 /* 《山海錄》DEV-GUIDE-b 開局與里程碑 — 驗收（Node + Playwright，headless Chromium）
- * 用法：node tests/e2e-devguideb.js
- *   截圖（1280×720、deviceScaleFactor 2）存到 docs/evidence/shots-devguide-b/（可用環境變數 SHOTS_DIR 覆寫）
+ * 用法：node tests/e2e-devguideb.js [--shots]
+ *   --shots  另存截圖（1280×720、deviceScaleFactor 2）存到 docs/evidence/shots-devguide-b/（可用環境變數 SHOTS_DIR 覆寫）
  * 依據：docs/specs/SPEC-GUIDE.md 3.5（標題、醒來面板、眼下、三件事提醒、退場）、3.6（里程碑、墓誌銘）、3.7（三檔、跨局）、第 6 節（標題與說明頁第一屏）、
  *   第 8 節驗收 1（改用腳本：照「眼下」點下去走新開局的頭幾步，每一步都指得到、去得了）、7、8、11；待驗算 7（存檔大小）。
  * 跨局鑰匙 localStorage「shanhailu.guide」：測完清掉。
@@ -11,6 +11,7 @@ const path = require('path');
 const { chromium } = require('playwright');
 const { serve, ROOT } = require('./lib-serve');
 
+const WANT_SHOTS = process.argv.includes('--shots'); // DEV-FIX-PLAY：不帶就不覆寫版控裡的截圖（照 e2e-worldmap.js）
 const SHOTS = process.env.SHOTS_DIR ? path.resolve(ROOT, process.env.SHOTS_DIR) : path.join(ROOT, 'docs/evidence/shots-devguide-b');
 const SEED = 20261201;
 const results = [];
@@ -35,8 +36,8 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const errs = [];
   page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
   page.on('pageerror', (e) => errs.push(String(e)));
-  fs.mkdirSync(SHOTS, { recursive: true });
-  const shot = (n) => page.screenshot({ path: path.join(SHOTS, n) });
+  if (WANT_SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
+  const shot = (n) => (WANT_SHOTS ? page.screenshot({ path: path.join(SHOTS, n) }) : null);
   const URL = base + 'index.html?seed=' + SEED + '&fresh=1&fx=0&walk=0';
 
   // ================= 1. 標題（3.5.1、第 6 節） =================

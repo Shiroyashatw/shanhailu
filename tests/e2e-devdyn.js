@@ -301,10 +301,10 @@ async function shot(page, name) {
   await reset();
   const a16 = await run(() => {
     const G = window.SHL, S = G.state, DY = window.SHL_DYN; const out = {};
-    ['relic', 'ruin'].forEach((k, i) => { const s = DY.force(k, i ? 'Z2-A4-S03' : 'Z2-A3-S04'); s.known = 2; S.loc = s.near; G.enterHere(); DY.go(s.id); if (S.scene === 'combat') { S.combat.enemies.forEach((e) => G._debug.killEnemy(e)); G._debug.victory(); G.lootDone(); } out[k] = { scene: S.scene, enter: Array.from(document.querySelectorAll('button')).filter((b) => /進入|深入/.test(b.textContent)).length, note: /進不去/.test(document.querySelector('[data-testid=dyn-panel]').textContent) }; DY.leave(); });
+    ['relic', 'ruin'].forEach((k, i) => { const s = DY.force(k, i ? 'Z2-A4-S03' : 'Z2-A3-S04'); s.known = 2; S.loc = s.near; G.enterHere(); DY.go(s.id); if (S.scene === 'combat') { S.combat.enemies.forEach((e) => G._debug.killEnemy(e)); G._debug.victory(); G.lootDone(); } out[k] = { scene: S.scene, enter: document.querySelectorAll('[data-testid=dyn-act-enter]').length, note: /進不去/.test(document.querySelector('[data-testid=dyn-panel]').textContent) }; DY.leave(); });
     return out;
   });
-  check('AC-DYN-16 遺跡、廢墟沒有「進入」鈕（第 6 期才有入口）', a16.relic.scene === 'dynsite' && a16.relic.enter === 0 && a16.ruin.enter === 0 && a16.relic.note && a16.ruin.note, a16);
+  check('AC-DYN-16（DEV-FIX-PLAY 改：SPEC-DUN 8.4 入口已開）遺跡、廢墟有「進去」鈕、不再寫「進不去」（進去之後的流程見 tests/e2e-devfixplay.js）', a16.relic.scene === 'dynsite' && a16.relic.enter === 1 && a16.ruin.enter === 1 && !a16.relic.note && !a16.ruin.note, a16);
 
   // ================= AC-DYN-17 存檔 =================
   await reset();

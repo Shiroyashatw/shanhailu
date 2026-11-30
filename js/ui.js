@@ -1165,12 +1165,13 @@
     $C.querySelectorAll('.hl').forEach((x) => { if (x.getAttribute('data-ono') !== v) x.classList.remove('hl'); });
     if (v !== null) $C.querySelectorAll('[data-ono="' + v + '"]').forEach((x) => x.classList.add('hl'));
     const a = t.closest('.abar .act'), av = a && !a.disabled && !a.classList.contains('locked') ? a.getAttribute('data-v') : null;
-    const p = !a ? null : a.getAttribute('data-a') === 'retreatOpen' ? (a.disabled ? null : 'retreat') : av && (av.startsWith('item:') ? 'item' : av);
+    const p = !a ? null : a.getAttribute('data-a') === 'retreatOpen' ? (a.disabled ? null : 'retreat') : av && (av.startsWith('item:') ? (G.quickItem(av.slice(5)) ? 'quick' : 'item') : av); // DEV-FIX-PLAY：速效藥的預演不耗這一手
     if (p === orderPeek) return;
     orderPeek = p; const el = $C.querySelector('[data-testid=track]'); if (el) el.outerHTML = trackHtml(S, p);
   }
   function combatBg(ctx) {
-    if (ctx.type === 'event') return scn('road');
+    if (ctx.type === 'event' && !ctx.label) return scn('road'); // DEV-FIX-PLAY：鬥坑、比武有 label，照所在地點找現成的圖
+    if (ctx.label && SC.has('town_' + ctx.node)) return scn('town_' + ctx.node);
     return wildBg(ctx.node) ? scn(wildBg(ctx.node)) : SC.has('dg_' + ctx.node) ? scn('dg_' + ctx.node) : scn('road');
   }
   function sceneCombat(S) {
@@ -1273,7 +1274,7 @@
   function dexSrc(R) {
     const s = R.src || {}, out = [];
     if (s.start) out.push('開局會');
-    if (s.guild) { const RR = D.ROUTES && D.ROUTES[s.guild]; out.push(RR ? (RR.short || s.guild) + (RR.ranks[s.rank || 0] || '') + '教' : s.guild); }
+    if (s.guild) { const RR = D.ROUTES && D.ROUTES[s.guild]; const WF = window.SHL_WORLD && SHL_WORLD.FACTIONS[s.guild]; out.push(RR ? (RR.short || s.guild) + (RR.ranks[s.rank || 0] || '') + '教' : WF ? WF.name + '教' : '行會教'); } // DEV-FIX-PLAY：不在 ROUTES 的行會（酒肆行）用勢力名，不露 id
     if (s.learn && R.grade !== 'gu') out.push('自己悟出');
     if (s.black) out.push('鬼市');
     if (s.pages) out.push('殘頁 ' + s.pages + ' 頁');

@@ -14,7 +14,7 @@ const { serve, ROOT } = require('./lib-serve');
 const SHOTS = process.env.SHOTS_DIR ? path.resolve(ROOT, process.env.SHOTS_DIR) : path.join(ROOT, 'docs/evidence/shots-devatb-1130');
 const WANT_SHOTS = process.argv.includes('--shots');
 const SEED = 20261130;
-const K2_LOCK = 11; // DEV-ATB-3 押前線固定種子 40 局的全過局數（窯屍 8、亡卒 9 之後量到 16；DEV-MAGIC-e 酉神殘影改唸咒後 11：前線三波沒有會唸咒的敵人，變的是前面 AC-ATB-21 打酉神殘影留在快照裡的狀態）
+const K2_LOCK = 11; // DEV-ATB-3 押前線固定種子 40 局的全過局數。DEV-FIX-PLAY 起另開一頁新局量（不再吃前面測試的狀態）：11/40＝27.5%，對照 ATB=1 sim_atb.js front 1000 局 29.9%
 const results = [];
 function check(name, ok, detail) {
   results.push({ name, ok: !!ok });
@@ -201,8 +201,12 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     return { K: A.K, corpse: E.corpse.spd, soldier: E.soldier_dead.spd, v: ids.map((k) => E[k].spd).join(), bossFast: Object.keys(E).filter((k) => E[k].boss && E[k].spd > 12) };`);
   check('DEV-ATB-3 調整：K 維持 0.5；窯屍速度 8、遠征亡卒 9；R.2 第 13 項新增的敵人（法紀 5、黑市 1、盜墓 1、第二區 3）速度 10,11,8,10,10,10,10,8,14,10；首領都不超過 12（§11）',
     nv.K === 0.5 && nv.corpse === 8 && nv.soldier === 9 && nv.v === '10,11,8,10,10,10,10,8,14,10' && nv.bossFast.length === 0, nv);
-  // 固定種子鎖押前線：這一頁的角色清成平民起手、換制式裝備與金創藥水 ×4，三波每波前回滿、不可撤退；打法＝決策器 B（sim_atb.js 的 fight）
-  const k2 = await ev(page, `const snap = JSON.stringify(S); const back = () => { Object.keys(S).forEach((k) => delete S[k]); Object.assign(S, JSON.parse(snap)); };
+  // 固定種子鎖押前線：另開一頁新局（不吃前面測試留下的狀態，DEV-FIX-PLAY），角色清成平民起手、換制式裝備與金創藥水 ×4，三波每波前回滿、不可撤退；打法＝決策器 B（sim_atb.js 的 fight）
+  const kp = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  kp.on('pageerror', (e) => errs.push(String(e)));
+  await kp.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0'); await kp.waitForSelector('[data-testid=town]');
+  await ev(kp, `G._debug.calmWx(true); G._debug.forceWeather('clear'); window._base = JSON.stringify({ attr: S.attr, main: S.equip.main }); return true;`);
+  const k2 = await ev(kp, `const snap = JSON.stringify(S); const back = () => { Object.keys(S).forEach((k) => delete S[k]); Object.assign(S, JSON.parse(snap)); };
     const F = D.LAW.FRONT; let all = 0; const at = [0, 0, 0];
     for (let i = 0; i < 40; i++) {
       // 前面的測試打了很多場（熟練度、紅霧侵蝕、背包裡的皮肉），照 law.js startFront 清成平民起手＋制式裝備＋藥水
@@ -216,6 +220,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
       if (w === 3) all++; else at[w]++;
     }
     back(); reset(); return { all, at };`);
+  await kp.close();
   check('DEV-ATB-3 押前線固定種子（55000–55039，40 局）：平民三波全過 ' + K2_LOCK + ' 局（鎖數字，數值一改就會變；比例以 sim_atb.js front 2000 局為準）', k2.all === K2_LOCK, k2);
 
   // ================= 存檔、畫面 =================

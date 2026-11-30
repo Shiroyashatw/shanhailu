@@ -58,13 +58,21 @@
         // 只放日用品（DEV-DYN 取值：不放鹽、生鐵、山藥、燻皮這些跑商貨，免得與兩鎮價差疊成穩賺倒賣，D-8）
         goods: ['pot_hp', 'pot_ft', 'antidote', 'tea', 'ration', 'bread', 'poison_oil', 'leaf_qx', 'herb_zx'], buys: ['herb', 'beast', 'ore'],
         robFoe: ['deserter'], robSilver: [20, 40] },
-      relic: { slot: 'D', v1: true, enter: false, cap: 2, w: { gd: 0.3, yj: 0.3, yk: 0.8, fz: 1.0, sj: 1.5 },
+      relic: { slot: 'D', v1: true, enter: 'dun', cap: 2, w: { gd: 0.3, yj: 0.3, yk: 0.8, fz: 1.0, sj: 1.5 },
         p: { base: 0.008 }, life: [4, 7], redfog: { mult: 5, days: 3, blocks: ['sj', 'yk'] }, autumnFest: { mult: 2, days: 3, blocks: ['sj'] },
-        cult: { p: 0.05, blocks: ['sj', 'fz'], held: 3 }, probeH: 1, drops: [['bone_relic', 1], ['blood_moss', 2]], reportPay: 8 },
-      ruin: { slot: 'D', v1: true, enter: false, cap: 2, spawnOnly: true, life: [5, 8], off: { P: -1, O: -1 },
+        cult: { p: 0.05, blocks: ['sj', 'fz'], held: 3 }, probeH: 1, drops: [['bone_relic', 1], ['blood_moss', 2]], reportPay: 8,
+        // DEV-FIX-PLAY（SPEC-DUN 8.4）：小型 2 層、不重置、掉落甲1–甲2；敵人池照分區（同獸巢 foes 的寫法），裂隙借裂口的主題與背景
+        dun: { core: 2, loot: ['t1', 't2'], theme: 'tomb', bg: 'dg_guzhong', boss: ['corpse_king'],
+          pool: { gd: { 1: [['corpse'], ['wolf']], 2: [['corpse', 'corpse'], ['boar']] }, yj: { 1: [['corpse'], ['wolf']], 2: [['corpse', 'corpse'], ['boar']] },
+            yk: { 1: [['corpse'], ['bug', 'bug']], 2: [['corpse', 'corpse'], ['corpse', 'bug']] }, fz: { 1: [['leech', 'leech'], ['corpse']], 2: [['bogcorpse'], ['leech', 'corpse']] },
+            sj: { 1: [['wolf', 'wolf'], ['corpse']], 2: [['wraith'], ['corpse', 'wolf']] } },
+          by: { sj: { theme: 'rift', bg: 'dg_liekou' } } } },
+      ruin: { slot: 'D', v1: true, enter: 'dun', cap: 2, spawnOnly: true, life: [5, 8], off: { P: -1, O: -1 },
         from: { tideHurt: 0.4, typhoon: 0.6, robbed: 0.3, clash: 0.3 }, typhoonW: { gd: 1, yk: 1, fz: 0.5 }, pulseClean: { P: 1 },
         quest: { reward: 20, rep: 1 }, scavH: 1, buryH: 1, cleanFoe: ['corpse'],
-        scav: [['pig_iron', 1], ['ore_fe', 1], ['bread', 1], ['salt', 1]] },
+        scav: [['pig_iron', 1], ['ore_fe', 1], ['bread', 1], ['salt', 1]],
+        // DEV-FIX-PLAY（SPEC-DUN 8.4）：小型 1 層；王＝啃屍首的那群（cleanFoe），打倒才算收拾完（委託達成）
+        dun: { core: 1, loot: ['t1'], theme: 'ruin', bg: 'dg_guyao', boss: ['corpse', 'corpse'], pool: { all: { 1: [['corpse'], ['wolf'], ['bug', 'bug']] } } } },
       altar: { slot: 'A', v1: true, scheduled: true, before: 2, after: 1, off: { P: 1, O: 1 },
         wildSlots: ['Z2-A1-S01', 'Z2-A3-S01', 'Z2-A4-S01'], fixed: ['hy_shrine'], prefer: 'YJ-02',
         helpH: 2, helpIncense: 2, offerH: 0.5, offerIncense: 1 },
@@ -100,7 +108,7 @@
       scout: ['摸營', '1 小時・看人手與來路'], sneak: ['清剿', '2 小時・摸掉 1 人'], storm: ['強攻', '0.5 小時・剩下全部一起上・對方先手'],
       loot: ['搜營', '1 小時・搜窩藏'], talk: ['談', '0.5 小時・說服檢定・只限無旗流匪'],
       clearDen: ['清巢', '1 小時・入戰'], trade: ['交易', '07:00–17:00 開攤'], rob: ['洗劫', '入戰・中惡'],
-      probe: ['探查', '1 小時・只能一次'], scav: ['拾荒', '1 小時'], bury: ['收屍', '1 小時・中善'], clean: ['清理', '入戰・打掉食腐的屍物'],
+      probe: ['探查', '1 小時・只能一次'], scav: ['拾荒', '1 小時'], bury: ['收屍', '1 小時・中善'], clean: ['清理', '入戰・打掉食腐的屍物'], enter: ['進去', '小型地城・打倒最裡面的才算清空'],
       help: ['協助祭禮', '線香 ×2・2 小時'], offer: ['上供', '線香 ×1・0.5 小時'],
     },
     men: '人手 {n}', menUnknown: '人手不明（先摸營）', left: '還有約 {n} 天',
@@ -137,7 +145,7 @@
       lose: { menAdd: 1, campP: 0.5, ruinP: 0.3 } },
     { id: 'ev_deserter', tier: 's', src: 'road', name: '逃兵', w: { hot: 2, base: 0.5 }, escortH: 2, escortPay: 10, foes: ['deserter'], joinB: 40, joinP: 0.5 },
     { id: 'ev_lost_herbalist', tier: 's', src: 'road', name: '迷路的藥農', blocks: ['yj'], w: { base: 1, fog: 2, autumn: 1.5 }, escortH: 1, gift: [['herb_zx', 2], ['leaf_qx', 1]], zong: 25, ignoreP: 0.3, priceMult: 1.2, days: 3 },
-    { id: 'ev_collapsed', tier: 's', src: 'road', name: '路倒的人', w: { base: 0.5, hot: 2 }, meds: ['soup_qh', 'pot_hp'], carryH: 1, favor: 2, neglect: -1, seenP: 0.5 }, // DEV-EVT-d S2
+    { id: 'ev_collapsed', tier: 's', src: 'road', name: '路倒的人', w: { base: 0.5, hot: 2 }, meds: ['soup_qh', 'pot_hp'], carryH: 1, favor: 2, neglect: -1, seenP: 0.5, deadP: 0.3 }, // DEV-EVT-d S2；deadP：不管的話三成那鎮多一座墳（定案九 25，DEV-FIX-PLAY）
     { id: 'ev_bonepicker', tier: 's', src: 'road', name: '撿骨人遇困', blocks: ['sj'], w: { base: 1 }, foes: { redmist: ['wraith'], other: ['wolf'] } },
     // ---- 10.5 曆法與季節（C2–C5 的祭壇日程在 js/dyn.js，這裡只登錄介入與影響） ----
     { id: 'rit_kiln', tier: 'm', src: 'cal', name: '窯神祭', where: { huiyao: 'hy_shrine' }, offerH: 0.5, offerIncense: 1, helpH: 2, P: 1, days: 3, fairMult: 2 },

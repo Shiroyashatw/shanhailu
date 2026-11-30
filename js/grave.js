@@ -407,7 +407,7 @@ window.SHL_GRAVE = (function () {
     let h = '<div style="position:absolute;left:8px;top:40px;width:470px;display:flex;flex-wrap:wrap;gap:3px;z-index:4" data-testid="grave-list">';
     gs.forEach((g) => {
       const k = kindOf(g), empty = !g.slots.length, on = sel && sel.id === g.id;
-      h += '<button class="btn' + (on ? ' gold' : '') + '" style="width:54px;height:34px;padding:0;font-size:11px;line-height:1.1' + (empty ? ';opacity:.45' : g.state === 'open' ? ';color:#c55' : '') + '" data-a="grave" data-v="sel:' + g.id + '" data-testid="grave-tile-' + g.id + '" title="' + STR.kind[k] + '・' + (empty ? STR.state.empty : STR.state[g.state]) + '">' + TILE[k] + '<br>' + g.id.replace(/^yk02-/, '') + '</button>';
+      h += '<button class="btn' + (on ? ' gold' : '') + '" style="width:54px;height:34px;padding:0;font-size:11px;line-height:1.1' + (empty ? ';opacity:.45' : g.state === 'open' ? ';color:#c55' : '') + '" data-a="grave" data-v="sel:' + g.id + '" data-testid="grave-tile-' + g.id + '" title="' + STR.kind[k] + '・' + (empty ? STR.state.empty : STR.state[g.state]) + '">' + TILE[k] + '<br>' + esc(g.epitaph.name || '無名') + '</button>';
     });
     h += '</div>';
     // 右欄：選中的墳與步驟、義莊

@@ -106,7 +106,7 @@
       const lines = [];
       if (s.kind === 'camp') { if (s.state === 'active') lines.push(s.scouted ? tx(STR.men, { n: s.men }) + '・' + (s.big ? STR.big : STR.small) : STR.menUnknown); else if (s.state === 'cleared') lines.push('營裡沒人了。'); }
       if (s.state !== 'cleared') lines.push(tx(STR.left, { n: Math.max(1, s.until - G.dayOf(S.t) + 1) }));
-      if (s.kind === 'relic' || s.kind === 'ruin') lines.push(STR.noEnter);
+      if ((s.kind === 'relic' || s.kind === 'ruin') && D.DYN.KINDS[s.kind].enter !== 'dun') lines.push(STR.noEnter); // DEV-FIX-PLAY：入口已開（SPEC-DUN 8.4）
       if (s.kind === 'fair') lines.push(DYN.fairOpen(S.t) ? '開攤中（07:00–17:00）' : STR.fairShut);
       const raid = S.quests.find((q) => q.kind === 'raid' && q.siteId === s.id);
       if (raid) lines.push('剿匪單：' + (raid.status === 'open' ? '貼在' + D.NODES[raid.town].name + '，還沒接' : raid.status === 'done' ? '已達成，回' + D.NODES[raid.town].name + '交付' : '已接・' + raid.prog + '/' + raid.need));

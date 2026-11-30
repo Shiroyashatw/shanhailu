@@ -25,7 +25,7 @@
     beast_blood: { name: '獸血', g: '血', wt: 1, stack: 5, type: 'mat', desc: '剝皮時接的血。拿來淬火：煞 +2、靈 +1。' },
     snow_water: { name: '雪水', g: '雪', wt: 1, stack: 5, type: 'mat', melt: true, desc: '下雪天才接得到的雪水。拿來淬火：鋒 +2。過了這一季就化了。' },
     pickaxe: { name: '礦鎬', g: '鎬', wt: 3, stack: 1, type: 'tool', desc: '帶在身上，挖礦的疲累 −15%。' },
-    trap: { name: '捕獸夾', g: '夾', wt: 2, stack: 5, type: 'tool', desc: '追蹤獸跡時先下夾子：野獸第一回合動不了。用一次就壞。' },
+    trap: { name: '捕獸夾', g: '夾', wt: 2, stack: 5, type: 'tool', desc: '追蹤獸跡時先下夾子：野獸開場失衡，要晚一些才出得了手。用一次就壞。' },
     // DEV-DARK-c（SPEC-DARK 4.2）：照秘樣〈機骨胚〉打的鐵骨架子；沒有行情，只有後巷的換骨暗診收
     jigu: { name: '機骨胚', g: '機', wt: 3, stack: 1, type: 'goods', desc: '照換骨樓的圖樣打的鐵骨架子，關節處留著穿筋的孔。只有後巷的換骨暗診收。' },
   };

@@ -99,7 +99,7 @@
         x.spend(6, () => {
           const c = ['c_tomb', 'c_sacrifice', 'c_rift', 'c_kiln'].find((id) => !S().codex.includes(id));
           x.res(c ? T('marks').read : T('marks').known, c ? 'good' : '');
-          if (c) G._debug.addCodex(c, D.NODES[x.id].name);
+          if (c) G._debug.addCodex(c, window.SHL_DUN.nm(x.id));
           if (x.themeId === 'rift') G._debug.addCorrupt(1);
         });
       },
