@@ -351,7 +351,8 @@ async function exploreUntil(page, pred, max) {
   // DEV-ART2-a（SPEC-ART2 3.1）：輿圖只畫區與關卡，3 道關卡（關前稅卡、礦坡稅卡、岔口路障）在每個倍率都看得到：13 → 16
   check('地圖：16 個點可見（13 個地點＋3 道關卡）、2 個隱藏地點不在圖上', (await page.$$('.mnode')).length === 16 && !(await has(page, 'node-yachao')) && !(await has(page, 'node-guzhong')));
   // DEV-10：舊區域圖 map_region（程式水平鏡像）由三層世界地圖取代。DEV-10b：行旅頁由區域 Z1-2 改為灰窯原全圖 HY（場景 id wm_HY）
-  check('地圖底圖已載入', await page.evaluate(() => window.SHL_SCENES.has('wm_HY') && document.querySelector('.map').getAttribute('data-page') === 'HY' && getComputedStyle(document.querySelector('.map')).backgroundImage.startsWith('url')));
+  await page.waitForFunction(() => !window.SHL_STAGE || ['ready', 'failed', 'off'].includes(window.SHL_STAGE.status()));   // DEV-ART2-b：水墨輿圖預設打開，底圖是舞台畫布；像素地圖時照舊驗瓦片底紋
+  check('地圖底圖已載入', await page.evaluate(() => window.SHL_SCENES.has('wm_HY') && document.querySelector('.map').getAttribute('data-page') === 'HY' && (document.querySelector('.map.ink') ? !!document.querySelector('.map [data-testid=stage]') : getComputedStyle(document.querySelector('.map')).backgroundImage.startsWith('url'))));
   check('地圖上不再標探查次數，探查鈕也不顯示次數', (await page.$$('.exd')).length === 0 && !/\d+\/\d+/.test(await page.textContent('[data-testid=btn-explore]')));
   await click(page, 'btn-continent');
   check('大陸圖：中山、四山、海外、大荒與此地', (await has(page, 'continent')) && (await page.$$('.cchip')).length === 7 && !!(await page.$('.chere')));
