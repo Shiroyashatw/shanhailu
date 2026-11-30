@@ -22,6 +22,7 @@ window.SHL = (function () {
   let SICK = null;
   // DEV-MAGIC-a（SPEC-MAGIC）：氣與術在 js/magic.js（在本檔之後載入）；沒學過術時那邊一律不動
   const MG = () => window.SHL_MAGIC || null;
+  const MM0 = { attr: {}, maxhp: 0, pace: 1 }, MM = () => (MG() && S ? MG().mods() : MM0); // DEV-MAGIC-d：年齡門檻、霧蝕、手廢的查表（SPEC-MAGIC 13.2，各處只呼叫這一個）
   // DEV-MIL：外掛玩法的事件、戰鬥結束與每次 commit 前的掛點（ev.ext／ctx.ext 指名處理器；沒登記時一切照舊）
   const EXT = {};
   // DEV-MIL：制式裝備、軍需這類綁定物品不能丟、不能賣（eq.bound 或物品表 bound）
@@ -132,7 +133,7 @@ window.SHL = (function () {
   }
   // 曆法：一季 30 天、一年 120 天；開局元年春第 1 日、20 歲
   const seasonOf = TM.seasonOf, yearOf = TM.yearOf;
-  function ageOf(t) { return START_AGE + yearOf(t); }
+  function ageOf(t) { return START_AGE + yearOf(t) + ((S && S.ageAdd) || 0); } // DEV-MAGIC-d：禁術加上去的歲數
   function fmtDate(t) { return (D.YEAR_NAMES[yearOf(t)] || (yearOf(t) + 1)) + '年' + D.SEASONS[seasonOf(t)]; }
 
   // ================= 物品工具 =================
@@ -208,7 +209,7 @@ window.SHL = (function () {
   function hasUnique(u) { return allEquipped().some((eq) => eq.unique === u); }
 
   // ---------- 素質與熟練度 ----------
-  function attrVal(id) { return S.attr[id] + affixSum('a_' + id); }
+  function attrVal(id) { return S.attr[id] + affixSum('a_' + id) + (MM().attr[id] || 0); } // DEV-MAGIC-d：年齡門檻
   function attrNeed(id) { return Math.max(20, 50 + (S.attr[id] - 10) * 12); }
   function attrProgress(id) { return clamp(S.attrXp[id] / attrNeed(id), 0, 1); }
   const PROF = {}; D.PROFS.forEach((p) => (PROF[p.id] = p));
@@ -241,7 +242,7 @@ window.SHL = (function () {
   function attrName(id) { return D.ATTRS.find((a) => a.id === id).name; }
 
   function maxHp() {
-    const v = Math.max(10, 50 + attrVal('ti') * 3 + affixSum('hp') - (S.corrupt || 0) + medBuffSum('maxhp') + (MG() ? MG().hpAdd() : 0)); // DEV-CRAFT：補藥的暫時生命上限；DEV-MAGIC-b：借命咒
+    const v = Math.max(10, 50 + attrVal('ti') * 3 + affixSum('hp') - (S.corrupt || 0) + medBuffSum('maxhp') + (MG() ? MG().hpAdd() : 0) + MM().maxhp); // DEV-MAGIC-d：年齡門檻、霧蝕 // DEV-CRAFT：補藥的暫時生命上限；DEV-MAGIC-b：借命咒
     const m = (SICK && S ? SICK.hpMult() : 1) * (MG() && S ? MG().hpMult() : 1); // DEV-SICK：重症的生命上限下降（沒病時不動原值）；DEV-MAGIC-b：咒噬・重
     return m === 1 ? v : Math.max(10, Math.round(v * m));
   }
@@ -313,6 +314,7 @@ window.SHL = (function () {
     const cf = coldFx(); if (cf.speed) m *= cf.speed; // 寒顫 ×0.9、凍僵 ×0.8（6.1）
     const gr = fAt('f_greasy', S.t); if (gr) m *= 1 - gr / 100; // DEV-CRAFT2 膩：一段時間內腳程略降
     if (SICK) m *= SICK.speedMult(); // DEV-SICK：風寒重症腳程降一檔
+    m *= MM().pace || 1; // DEV-MAGIC-d：60 歲起腳程 ×0.9
     return m;
   }
   // SPEC-TIME 7.2 腳程：M 以整數百分點 half-up 取兩位，判檔與算時間都用這個值（倍率公式本身不變）
@@ -347,8 +349,8 @@ window.SHL = (function () {
   // 目前武器對應的熟練度：無主手＝拳腳
   function weaponType() { return S.equip.main ? eqBase(S.equip.main).wtype || 'dao' : 'quan'; }
   function weaponDmg() {
-    const wt = weaponType(); const lv = profLv(wt);
-    const m = S.equip.main ? eqBase(S.equip.main).dmg : [1 + Math.floor(lv / 8), 3 + Math.floor(lv / 6)];
+    const wt = weaponType(), kick = MM().noHands, lv = kick ? 0 : profLv(wt); // DEV-MAGIC-d：兩手都廢＝踢，不吃拳腳熟練
+    const m = S.equip.main ? eqBase(S.equip.main).dmg : kick ? D.MAGIC.FORBID.kick : [1 + Math.floor(lv / 8), 3 + Math.floor(lv / 6)];
     const o = S.equip.off && eqBase(S.equip.off).dmg ? eqBase(S.equip.off).dmg : [0, 0];
     const src = wt === 'gong' ? 'shen' : 'li';
     const flat = affixSum('dmg') + Math.floor((attrVal(src) - 10) / 2) + Math.floor(lv / 12);
@@ -953,6 +955,7 @@ window.SHL = (function () {
       kills: S.stats.kills, gathers: S.stats.gathers, crafts: S.stats.crafts, maxSilver: S.stats.maxSilver,
       bounties: S.stats.bounties, skills: S.skills.map((k) => D.SKILLS[k].name),
       fame: window.SHL_FAME ? window.SHL_FAME.epitaph() : null, // DEV-FAME-a 9.3
+      wu: MG() ? MG().epitaph() : null, // DEV-MAGIC-d：用過禁術
       ident: ROUTE ? ROUTE.epitaph() : null, // DEV-ROUTE：最後的正式身分與階名、最高階的行會（SPEC-ROUTE 第 4 節）
     };
     S.combat = null; S.event = null; S.loot = null; S.overlay = null;
@@ -1093,6 +1096,7 @@ window.SHL = (function () {
     if (!slotFits(eq, slot)) { log(eq.name + '不能放在' + D.SLOT_NAMES[slot] + '。', 'bad'); emit(); return false; }
     const miss = reqUnmet(eq);
     if (miss) { log('穿不上' + eq.name + '：需要' + miss + '。', 'bad'); emit(); return false; }
+    const hb = MG() ? MG().handBlock(slot, B) : ''; if (hb) { log(hb, 'bad'); emit(); return false; } // DEV-MAGIC-d：廢掉的手拿不了東西
     S.pack[i] = null;
     const back = [];
     if (S.equip[slot]) back.push(S.equip[slot]);
@@ -2463,7 +2467,7 @@ window.SHL = (function () {
   // 目前身上的食物增益（右欄、測試用）
   function foodBuffs() { return (S.medfx || []).filter((x) => /^f_/.test(x.k) && x.until > S.t).map((x) => ({ k: x.k, v: x.v, left: x.until - S.t })); }
   function foodUse(u, U, nm) {
-    if (!U.sk || !CR.K(U.sk).buffKeys) return;
+    if (!U.sk || !CR.K(U.sk).buffKeys || (MG() && MG().tasteless())) return; // DEV-MAGIC-d：失味，食物的增益不發作
     const T = CR.K(U.sk), AN = T.affixN, A = (id) => U.aff.includes(id), mins = u.mins || 120, got = [];
     if (u.bw && fBuff('f_warm', u.bw, mins)) got.push('身子暖起來了');
     if (u.bc && fBuff('f_cool', u.bc, mins)) got.push('一陣清涼');
@@ -2628,8 +2632,9 @@ window.SHL = (function () {
     if (ns.pts[p.id] <= 0) { log(p.label + '已採盡。', 'bad'); return emit(); }
     kind = p.kind;
     if (kind === 'track') return track(p);
-    const herb = kind === 'herb';
-    const hours = herb ? 1 : 2;
+    const herb = kind === 'herb', hm = herb || !MG() ? 1 : MG().handMul('kuang'); // DEV-MAGIC-d：手廢了挖礦變慢或做不了
+    if (!hm) { MG().handNo('kuang'); return emit(); }
+    const hours = herb ? 1 : 2 * hm;
     const fat = gatherFat(kind);
     passTime(hours, { fat });
     if (S.dead) return commit();
@@ -3324,12 +3329,13 @@ window.SHL = (function () {
   // ---------- 行動列：武器、招式、技能、防禦、道具放在一起 ----------
   function techList() {
     const wt = weaponType();
-    return D.TECHS.filter((T) => T.prof === wt || (T.prof === 'dun' && hasShield()) || T.prof === 'shan');
+    return D.TECHS.filter((T) => (T.prof === wt && !MM().noHands) || (T.prof === 'dun' && hasShield()) || T.prof === 'shan'); // DEV-MAGIC-d：兩手都廢，擒拿與武器招式都不能用
   }
   function combatActions() {
     const c = S.combat; if (!c) return [];
     const wt = weaponType(); const A = [];
-    A.push({ id: 'attack', kind: 'attack', name: wt === 'quan' ? '拳腳' : D.WTYPE_NAMES[wt], ic: S.equip.main ? eqBase(S.equip.main).ic : 'a_attack', g: '攻', desc: '普通攻擊。傷害 ' + weaponDmg().join('–') + '，命中 ' + Math.round(hitChance() * 100) + '%。' });
+    A.push({ id: 'attack', kind: 'attack', name: MM().noHands ? D.MAGIC_STR.wuKick : wt === 'quan' ? '拳腳' : D.WTYPE_NAMES[wt], // DEV-MAGIC-d：兩手都廢＝踢
+      ic: S.equip.main ? eqBase(S.equip.main).ic : 'a_attack', g: '攻', desc: '普通攻擊。傷害 ' + weaponDmg().join('–') + '，命中 ' + Math.round(hitChance() * 100) + '%。' });
     techList().forEach((T) => {
       const ok = profLv(T.prof) >= T.lv; const cd = c.cds[T.id] || 0;
       A.push({ id: T.id, kind: 'tech', name: T.name, ic: T.id, g: T.g, cd, cost: T.cost, locked: !ok, lockText: PROF[T.prof].name + ' ' + T.lv, disabled: !ok || cd > 0, desc: T.desc + '（疲累 +' + T.cost + '、冷卻 ' + T.cd + '）' });
@@ -3484,6 +3490,7 @@ window.SHL = (function () {
     if (kind === 'tech') { T = techList().find((x) => x.id === arg); if (!T || profLv(T.prof) < T.lv || (c.cds[T.id] || 0) > 0) return; }
     if (kind === 'skill') { arg = arg || 'beng'; const K = D.SKILLS[arg]; if (!K || !K.active || !S.skills.includes(arg) || (c.cds[arg] || 0) > 0) return; }
     if (kind === 'spell' && !(MG() && MG().ready(arg))) return; // DEV-MAGIC-a：熟練門檻、冷卻、氣
+    if (kind === 'spell' && MG().ask(arg)) return emit(); // DEV-MAGIC-d：禁術先開確認框
     if (kind === 'item') {
       const it = S.pack[arg]; if (!it || it.k === 'eq' || D.ITEMS[it.k].type !== 'use') return;
       if (combatDisabled(it)) { useItem(arg, true); return emit(); }
@@ -3532,7 +3539,7 @@ window.SHL = (function () {
     S.fat = clamp(S.fat + 3, 0, 100);
     c.enemies.forEach((e) => {
       const E = D.ENEMIES[e.id];
-      if (E.beast) {
+      if (E.beast && !(MG() && !MG().handMul('bo'))) { // DEV-MAGIC-d：兩手都廢，剝不了皮
         let sk = ri(E.skin[0], E.skin[1]); const mt = ri(E.meat[0], E.meat[1]);
         if (sk && perk('bo', 25) && rnd() < 0.5) sk += 1;
         if (sk && rnd() < affixSum('skin') / 100) sk += 1;

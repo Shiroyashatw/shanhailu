@@ -338,8 +338,8 @@
     const WS = G.wxStatus(), wv = WS.wind, WX = D.WX, WXS = D.WX_STR;
     const wtip = tx(WXS.windTip, { name: WX.WIND.NAMES[wv.level], dir: wv.level ? '・' + tx(WXS.windDir, { dir: WX.WIND.DIR_NAMES[wv.dir] }) : '', cold: WX.WIND.COLD[wv.level], burn: WX.WIND.BURN[wv.level], bow: wv.level ? Math.round(WX.WIND.BOW[wv.level] * 100) + '%' : '±0' });
     const nSick = SKX ? SKX.list().length : 0; // DEV-SICK 右欄病牌：病名＋輕／重；擠的時候只留一個字
-    const bkc = MGX ? MGX.bkChip() : ''; // DEV-MAGIC-b 4.4：反噬值 >0 時多一張「噬 N」牌
-    const crowd = sts.length + (WS.evName ? 1 : 0) + nSick + (bkc ? 1 : 0) >= 3, sickTight = nSick && (nSick >= 2 || sts.length + (WS.evName ? 1 : 0) + nSick * 2 >= 4);
+    const bkc = MGX ? MGX.bkChip() + MGX.wuChips() : ''; // DEV-MAGIC-b 4.4：反噬值 >0 時多一張「噬 N」牌；DEV-MAGIC-d：禁術的徵兆牌（手、失味）
+    const crowd = sts.length + (WS.evName ? 1 : 0) + nSick + (bkc.match(/class="stc/g) || []).length >= 3, sickTight = nSick && (nSick >= 2 || sts.length + (WS.evName ? 1 : 0) + nSick * 2 >= 4);
     const wchip = '<span class="wndc lv' + wv.level + (crowd ? ' tight' : '') + '" data-testid="wind" title="' + wtip + '">' + ico('wd_' + wv.level, '風', 16) + (crowd ? '' : '<b>' + WX.WIND.NAMES[wv.level] + '</b>' + (wv.level ? '<small>' + WX.WIND.DIR_NAMES[wv.dir] + '</small>' : '')) + '</span>';
     const echip = WS.evName ? '<span class="stc wxev ev-' + WS.event.kind + '" data-testid="wx-event" title="' + WS.evName + '">' + ico('wx_' + WS.event.kind, WXS.kinds[WS.event.kind].slice(0, 1), 16) + '</span>' : '';
     h += '<div class="strow" style="top:' + (showCold ? 146 : 141) + 'px;height:' + (showCold ? 20 : 22) + 'px" data-testid="statuses">' + wchip + echip + (nSick ? SKX.chips(sickTight) : '') + bkc + sts.map((x) => '<span class="stc' + (x[4] || '') + '" title="' + x[3] + '"' + (x[1] === '寒' ? ' data-testid="st-cold"' : '') + '>' + ico(x[0], x[1], 16) + '</span>').join('') + '<span class="stt">護甲 ' + G.armor() + '・傷 ' + G.weaponDmg().join('–') + '</span></div>';
@@ -1200,6 +1200,7 @@
     h += '<div class="ep-line">探得 ' + d.finds + ' 處・見聞 ' + d.codex + '/' + Object.keys(G.LORE().CODEX).length + (d.rep ? '・' + d.rep : '') + '</div>';
     if (d.fame && (d.fame.top[1] >= D.FAME.TIERS[1][0] || d.fame.title)) { const fm = d.fame, ST = D.FAME_STR; h += '<div class="ep-line" data-testid="epitaph-fame">' + [tx(ST.epi, { line: D.FAME.NAMES[fm.top[0]], tier: D.FAME.TIERS[FMX ? FMX.tierOfV(fm.top[1]) : 1][1], v: Math.round(fm.top[1]) }), fm.title ? tx(ST.epiTitle, { title: esc(fm.title) }) : '', fm.repute ? tx(ST.epiRepute, { name: D.FAME.REPUTE.find((r) => r.id === fm.repute).name }) : ''].filter(Boolean).join('・') + '</div>'; } // DEV-FAME-a 9.3
     if (d.fame && d.fame.works) h += '<div class="ep-line" data-testid="epitaph-works">' + tx(D.FAME_STR.epiWorks, { n: d.fame.works }) + (d.fame.best ? '・' + tx(D.FAME_STR.epiBest, { name: esc(d.fame.best) }) : '') + '</div>'; // DEV-FAME-b 7.4⑤
+    if (d.wu) h += '<div class="ep-line" data-testid="epitaph-wu">' + esc(d.wu) + '</div>'; // DEV-MAGIC-d
     h += '<div class="ep-line">' + d.attrs + '</div>';
     h += '<div class="ep-line">所長：' + d.profs + '</div>';
     h += '<div class="ep-line">所習：' + (d.skills.length ? d.skills.join('、') : '無') + '・最多銀兩 ' + d.maxSilver + '</div>';
@@ -1313,6 +1314,8 @@
       h += BKX.overlayHtml(S); // DEV-BLACK：黑水帳、偷東西
     } else if (S.overlay === 'pit' && window.SHL_PITUI) {
       h += window.SHL_PITUI.html(S); // DEV-ARENA-b：鬥坑（js/ui_pit.js）
+    } else if (S.overlay === 'wuask' && MGX) {
+      h += MGX.askHtml(); // DEV-MAGIC-d：禁術的確認框（施術、研讀殘頁）
     } else if (S.overlay === 'route' && RTX) {
       h += RTX.overlayHtml(S); // DEV-ROUTE：入會、差事、升階、退會
     } else if (S.overlay === 'help') {
