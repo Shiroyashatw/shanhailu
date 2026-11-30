@@ -1050,28 +1050,7 @@
 
   // ---------- 地城 ----------
   function sceneDungeon(S) {
-    if (DUNX && DUNX.on(S.loc)) return DUNX.sceneHtml(S, { logLines, scn, extra: rumorChips(S) + (DYNX ? DYNX.nearHtml(S, 'dg') : '') + (GVX ? GVX.dungeonHtml(S) : ''), explore: exploreBtn(S) }); // DEV-DUN-a
-    const DG = D.DUNGEONS[S.loc]; const st = S.dungeon;
-    const cleared = st.clearedDay === G.dayOf(S.t);
-    let h = '<div class="dgscene' + scn('dg_' + S.loc) + '" data-testid="dungeon">';
-    h += '<div class="stagehead"><span class="pill">' + D.NODES[S.loc].name + '</span><span class="pill' + riskCls(DG.risk) + '" data-testid="head-risk">' + tx(TX.siteRisk, { tier: DG.risk }) + '</span>' + (DG.mist ? '<span class="pill hot">紅霧：每層侵蝕 +' + DG.mist + '</span>' : '') + '</div>';
-    h += rumorChips(S);
-    if (DYNX) h += DYNX.nearHtml(S, 'dg'); // DEV-DYN
-    h += '<div class="dgdesc">' + DG.scene + '</div>';
-    h += '<div class="floors">';
-    DG.floors.forEach((f, i) => {
-      const cls = cleared || i < st.floor ? ' done' : i === st.floor ? ' cur' : '';
-      h += '<div class="floor' + cls + '"><b>' + DG.floorNames[i] + (i === DG.floors.length - 1 ? '・首領' : '') + '</b>' + f.map((e) => '<div class="fe">' + ico(D.ENEMIES[e].ic || e, D.ENEMIES[e].g, 24) + '<span>' + D.ENEMIES[e].name + '</span></div>').join('') + '<div class="sub fs">' + (cleared || i < st.floor ? '已清' : i === st.floor ? '下一層' : '未探') + '</div></div>';
-    });
-    h += '</div>';
-    h += '<div class="dgdesc" style="top:318px">掉落：' + DG.drops + '（良品以上未鑑定）</div>';
-    if (GVX) h += GVX.dungeonHtml(S); // DEV-GRAVE：古窯→窯外墳場、古塚的盜洞與古物槽
-    h += '</div><div class="dgact">';
-    if (cleared) h += '<button class="btn dis" disabled>今日已清空</button>';
-    else h += '<button class="btn dark" data-a="delve" data-testid="btn-delve">深入' + DG.floorNames[st.floor] + '（1 小時）</button>';
-    h += exploreBtn(S) + '<button class="btn" data-a="toMap" data-testid="btn-leave">離開・地圖</button><span class="sub">層與層之間可從左欄喝藥、吃糧。</span></div>';
-    h += '<div class="logbox" style="top:542px;height:160px" data-testid="log">' + logLines(S, 9) + '</div>';
-    return h;
+    return DUNX.sceneHtml(S, { logLines, scn, extra: rumorChips(S) + (DYNX ? DYNX.nearHtml(S, 'dg') : '') + (GVX ? GVX.dungeonHtml(S) : ''), explore: exploreBtn(S) }); // DEV-DUN：地城一律新制（js/ui_dun.js）
   }
 
   // ---------- 戰鬥 ----------
@@ -1129,14 +1108,13 @@
     orderPeek = p; const el = $C.querySelector('[data-testid=order]'); if (el) el.outerHTML = orderHtml(S, p);
   }
   function combatBg(ctx) {
-    if (ctx.type === 'dungeon') return scn('dg_' + ctx.node);
     if (ctx.type === 'event') return scn('road');
     return wildBg(ctx.node) ? scn(wildBg(ctx.node)) : SC.has('dg_' + ctx.node) ? scn('dg_' + ctx.node) : scn('road');
   }
   function sceneCombat(S) {
     const c = S.combat;
     const ctx = c.ctx; const N = D.NODES[ctx.node];
-    const where = ctx.label ? N.name + '・' + ctx.label : ctx.type === 'dungeon' ? N.name + '・' + D.DUNGEONS[ctx.node].floorNames[ctx.floor] : ctx.type === 'hunt' ? N.name + '・狩獵' : ctx.type === 'event' ? '旅途遇襲' : ctx.type === 'rumor' ? N.name + '・傳聞現場' : N.name + '・遇襲';
+    const where = ctx.label ? N.name + '・' + ctx.label : ctx.type === 'hunt' ? N.name + '・狩獵' : ctx.type === 'event' ? '旅途遇襲' : ctx.type === 'rumor' ? N.name + '・傳聞現場' : N.name + '・遇襲';
     let h = '<div class="cstage' + combatBg(ctx) + '" data-testid="combat"><div class="cshade"></div><div class="cflash"></div>';
     h += '<div class="chead"><span class="pill" style="left:0;top:0">' + where + '</span>';
     orderPeek = null; h += orderHtml(S, null);
@@ -1571,7 +1549,6 @@
       case 'gather': return G.gather(v);
       case 'gpt': { const p = G.wildPoints(S.loc).find((x) => x.id === v); return G.gather(p.kind, v); }
       case 'camp': return G.camp();
-      case 'delve': return G.dungeonDelve();
       case 'cact': return G.combatAction(v);
       case 'cdo': return G.combatAction('do', v);
       case 'target': return G.setTarget(+v);

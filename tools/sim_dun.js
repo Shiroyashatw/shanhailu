@@ -13,6 +13,8 @@
  *   直奔樓梯時「能繞就繞」比「不繞」少碰幾成怪、一趟（七成清法）幾步幾小時。用法：node tools/sim_dun.js [層數] [明雷幾輪=400]
  * DEV-DUN-c 加第三段（房間內容與回程）：一層各種格子的實際數量、陷阱的觸發率與傷害、一趟的收入與時間對照 7.2 的手算、回程卷軸值不值得買。
  *   第二段的走法從這包起會碰上陷阱與事件（事件一律選「不碰」、不開箱），數字跟 DEV-DUN-b 交件時不同。
+ * DEV-DUN-d：第三段的戰鬥收入改照掉落層級 D.DUN_LOOT 的期望值；陷阱傷害含摸黑的倍率。真打的收入、死亡率、藥錢、傳奇另見
+ *   node tools/sim_dun.js d [每組趟數]（tools/sim_dun_d.js）。
  */
 'use strict';
 const path = require('path');
@@ -29,6 +31,8 @@ G.init({ seed: 1130, fresh: true, origin: 'drifter' });
 console.error = _e;
 // DEV-DUN-b：視野＝1＋照明值；這一段沒有怪，照提燈算（照明 2、視野 3）。DEV-DUN-a 當時固定 2
 const wrnd = G._k.wrnd, VIEW = 1 + D.DUN_LIGHT.lantern.add, STP = D.DUN_STEP;
+// DEV-DUN-d：node tools/sim_dun.js d [每組趟數]＝只跑真打的收入、死亡率與傳奇（tools/sim_dun_d.js）
+if (process.argv[2] === 'd') { require('./sim_dun_d')({ G, D, GEN, path, JS, A }); process.exit(0); }
 
 // 從 s 走到 t（只走見過的格），回傳步數與路徑
 function walk(F, seen, s, t) {
@@ -230,7 +234,17 @@ console.log('\n== 房間內容與回程（DEV-DUN-c）==');
 const r2 = (x) => Math.round(x * 100) / 100;
 const EQV = { white: 15.47, blue: 20.76, rare: 28.23, legend: 52.56 }, H = 18;
 const eqAvg = (w) => { let t = 0, v = 0; Object.keys(w).forEach((k) => { t += w[k]; v += w[k] * EQV[k]; }); return v / t; };
-const matV = (m) => (m ? (D.PRICES.huiyao[m[0]] || 0) * m[1] : 0);
+const MATV = { meteor: 60, gu_page: 10 }; // 灰窯沒收的：隕鐵照規格 7.2 的 60 兩、古方殘頁照藥鋪 10 兩
+const matV = (m) => (m ? (D.PRICES.huiyao[m[0]] || MATV[m[0]] || 0) * m[1] : 0);
+// DEV-DUN-d：一場的期望收入照 D.DUN_LOOT（銀取中值、裝備照品級權重、菁英的極稀有材料照機率）
+const midS = (a) => (a[0] + a[1]) / 2;
+function expFight(id, c) {
+  const L = D.DUN_LOOT, g = D.DUNGEONS[id], dp = DUN.deepOf(id, c.floor);
+  if (c.boss) { const B = L.boss[(dp && L.deepOf[g.size]) || L.bossOf[g.size]]; return midS(B.silver) + eqAvg(B.eq) + (B.extra || []).reduce((a, m) => a + matV(m), 0) + (!dp && g.boss.extra ? matV(g.boss.extra) : 0); }
+  const k = DUN.tierKey(id, c.floor), T = L[k];
+  if (c.elite) { const U = L[DUN.upKey(id, k)]; return 2 * midS(T.silver) + eqAvg(DUN.eqW(U.eq, dp)) + U.rare.reduce((a, x) => a + x[2] * matV(x), 0); }
+  return midS(T.silver) + L.monEq * eqAvg(DUN.eqW(T.eq, dp));
+}
 ['guyao', 'sim_m', 'sim_l'].forEach((id) => {
   const sz = D.DUNGEONS[id].size, z = D.DUN_SIZE[sz], C = D.DUN_COUNT[sz], runs = Math.min(N, 1000);
   const acc = { chest: 0, event: 0, gather: 0, trap: 0, rest: 0, elite: 0, mon: 0, rooms: 0, used: 0, top: 0, lock: 0 }; let fl = 0;
@@ -246,17 +260,17 @@ const matV = (m) => (m ? (D.PRICES.huiyao[m[0]] || 0) * m[1] : 0);
     + '；房 ' + a('rooms') + ' 間，有東西的 ' + a('used') + ' 間（含兩端樓梯／王房），空房 ' + r1((acc.rooms - acc.used) / fl));
 });
 [['guyao', 0], ['guyao', 2], ['sim_m', 2], ['sim_l', 2]].forEach(([id, lv]) => {
-  const sz = D.DUNGEONS[id].size, runs = Math.round(RUNS / 2), G0 = D.DUNGEONS.guyao;
+  const sz = D.DUNGEONS[id].size, runs = Math.round(RUNS / 2);
   let met = 0, found = 0, hit = 0, hitFound = 0, hp = 0, fat = 0, sick = 0, h = 0, fights = 0, elite = 0, boss = 0, chests = 0, chestV = 0, evSilver = 0, evN = 0, fightV = 0, back = [], floors = 0;
   for (let i = 0; i < runs; i++) {
     const o = trip(id, 300 + i * 30, lv, 'seven', false, false, true), r = o.rec;
     h += o.h; floors += r.floors.length;
-    o.all.forEach((c) => { if (c.boss) { boss++; fightV += 25 + eqAvg(G0.boss.loot); } else if (c.elite) { elite++; fightV += 20 + eqAvg(G0.boss.loot); } else { fights++; fightV += 10 + 0.6 * eqAvg(G0.loot); } });
+    o.all.forEach((c) => { if (c.boss) boss++; else if (c.elite) elite++; else fights++; fightV += expFight(id, c); });
     let cs = 0;
     r.floors.forEach((F) => {
-      F.traps.forEach((t) => { if (t.rolled || t.done) met++; if (t.found) found++; if (t.done) { hit++; if (t.found) hitFound++; const T = D.DUN_TRAPS[t.k]; hp += (T.hpPct ? Math.round(G.maxHp() * T.hpPct) : 0) + (T.hp || 0); fat += T.fat || 0; if (T.sick) sick += T.sick[1]; } });
+      F.traps.forEach((t) => { if (t.rolled || t.done) met++; if (t.found) found++; if (t.done) { hit++; if (t.found) hitFound++; const T = D.DUN_TRAPS[t.k]; const hm = lv ? 1 : D.DUN_TRAP.darkHurt; hp += Math.round(((T.hpPct ? Math.round(G.maxHp() * T.hpPct) : 0) + (T.hp || 0)) * hm); fat += Math.round((T.fat || 0) * hm); if (T.sick) sick += T.sick[1]; } });
       evN += F.rooms.filter((q) => q.k === 'event' && q.done).length;
-      F.rooms.filter((q) => q.k === 'chest' && q.done).forEach((q) => { chests++; cs += q.d.silver; chestV += q.d.silver + (q.d.eq ? EQV[q.d.eq] : matV(q.d.mat)); });
+      F.rooms.filter((q) => q.k === 'chest' && q.done).forEach((q) => { chests++; cs += q.d.silver; chestV += q.d.silver + (q.d.eq ? EQV[q.d.eq] : matV(q.d.mat)) + (q.d.rare || []).reduce((a, m) => a + matV(m), 0); });
     });
     evSilver += Math.max(0, (r.run ? r.run.silver : 0) - cs);
     back = back.concat(o.back);

@@ -71,6 +71,7 @@
       else if (isAt(F.up, k)) inner = '<span class="gl">▲</span>';
       else if (isAt(F.down, k)) inner = '<span class="gl">▼</span>';
       else if (isAt(F.boss, k)) inner = '<span class="gl">王</span>';
+      else if (isAt(F.hole, k)) inner = '<span class="gl" data-testid="dun-hole">洞</span>';
       else inner = content(F, k, x, y);
       let hint = k === here ? STR.hint.here : walk[k] > 0 ? tx(STR.hint.far, { n: walk[k], m: walk[k] * STP.min, f: Math.round(walk[k] * STP.fat * 100) / 100 }) : STR.hint.no;
       if (m) hint += STR.hint.mon;
@@ -90,6 +91,7 @@
     const rm = DUN.roomAt(F, k); if (!rm) return '';
     if (rm.k === 'chest') return '<span class="' + (rm.done ? 'done' : '') + '" data-testid="dun-chest">' + ico('d_chest', '箱', 28) + '</span>';
     if (rm.k === 'gather') return '<span class="' + (rm.done ? 'done' : '') + '" data-testid="dun-gather">' + ico(rm.d.kind === 'herb' ? 'p_herb' : 'p_ore', '採', 28) + '</span>';
+    if (rm.k === 'slot') return '<span class="gl" data-testid="dun-slot">古</span>';
     if (rm.k === 'event') {
       if (rm.done) return '';
       const known = G._k.profLv('tanyou') >= D.DUN_TRAP.eventLv || rm.met, E = D.DUN_EV_STR[rm.d.id];
@@ -109,9 +111,9 @@
     return o + '<b style="margin-top:8px">' + STR.side.run + '</b><div class="sub" data-testid="dun-run">' + tx(STR.side.runLine, { s: run.silver, e: run.eq, k: run.kills }) + '</div></div>';
   }
   function curPanel(S, r, F, id) {
-    const at = DUN.atStair(r), k = at.includes('down') ? (r.at.f + 1 < DUN.total(id) ? 'down' : 'downEnd') : at.includes('up') ? (r.at.f > 0 ? 'upDeep' : 'up') : null;
+    const at = DUN.atStair(r), k = at.includes('down') ? (r.at.f + 1 < DUN.total(id) ? 'down' : 'downEnd') : at.includes('up') ? (r.at.f > 0 ? 'upDeep' : 'up') : at.includes('hole') ? 'hole' : null;
     const c = DUN.idx(F, r.at.x, r.at.y), B = STR.btn, T = STR.tip, Ds = STR.desc, L = r.light, rm = DUN.roomAt(F, c), rest = DUN.inRest(r);
-    let kind = k ? (k.startsWith('down') ? 'down' : 'up') : F.cell[c] === '2' ? 'room' : 'road', desc = STR.desc[k || kind], acts = '';
+    let kind = k ? (k === 'hole' ? 'hole' : k.startsWith('down') ? 'down' : 'up') : F.cell[c] === '2' ? 'room' : 'road', desc = STR.desc[k || kind], acts = '';
     // 這一格的內容（DEV-DUN-c）
     if (rest) { kind = 'rest'; desc = Ds.rest + (DUN.fireOn(F) ? Ds.restFire : ''); acts += btn('rest', B.rest, 'dun-rest-btn') + (!DUN.fireOn(F) && DUN.fireOk() ? btn('fire', B.fire, 'dun-fire', false, '', T.fire) : '') + btn('sleep', B.sleep, 'dun-sleep', false, '', T.sleep); }
     else if (rm && rm.k === 'chest') {
@@ -120,6 +122,8 @@
     } else if (rm && rm.k === 'gather') {
       kind = rm.done ? 'gatherDone' : 'gather'; desc = rm.done ? Ds.gatherDone : tx(Ds.gather, { item: D.ITEMS[rm.d.item].name, verb: Ds[rm.d.kind], n: rm.d.left });
       if (!rm.done) acts += btn('gather', B[rm.d.kind], 'dun-gather-btn', false, 'gold');
+    } else if (rm && rm.k === 'slot' && window.SHL_GRAVE) { // 古塚的古物槽（DEV-DUN-d；鈕由 js/grave.js 給）
+      kind = 'slot'; desc = Ds.slot; acts += window.SHL_GRAVE.slotActs();
     } else if (rm && rm.k === 'event') {
       kind = 'event'; desc = rm.done ? Ds.eventDone : Ds.event;
       if (!rm.done) acts += btn('event', tx(B.event, { name: D.DUN_EV_STR[rm.d.id].title }), 'dun-event-btn', false, 'gold');

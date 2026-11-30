@@ -150,12 +150,12 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     r.stop = [R().at.x, R().at.y].join(); r.stopLog = last(); r.found3 = t3.found;
     // 察覺了：自動走不經過（只有這一條路就走不到）；點它本身＝硬走，照觸發
     r.blocked = DU.go(6, 0) === false; r.adjBtn = !!document.querySelector('[data-testid=dun-disarm]');
-    const hp0 = S.hp, mh = G.maxHp(); DU.go(3, 0); DU.go(4, 0); r.rock = hp0 - S.hp; r.rockWant = Math.round(mh * 0.12); r.t3done = t3.done;
+    const hp0 = S.hp, mh = G.maxHp(); DU.go(3, 0); DU.go(4, 0); r.rock = hp0 - S.hp; r.rockWant = Math.round(Math.round(mh * 0.12) * D.DUN_TRAP.darkHurt); /* DEV-DUN-d：U() 是摸黑，觸發 ×darkHurt */ r.t3done = t3.done;
     return r;`);
-  check('[4b.1] 察覺率＝0.25＋(靈覺−10)×0.03＋探幽×0.006＋0.1×照明，夾在 0.1–0.95', Math.abs(tp.p0 - 0.25) < 1e-9 && Math.abs(tp.pLit - 0.45) < 1e-9 && Math.abs(tp.pTan - 0.75) < 1e-9 && tp.pMin === 0.1 && tp.pMax === 0.95, tp);
+  check('[4b.1] 察覺率＝0.25＋(靈覺−10)×0.03＋探幽×0.006＋0.1×照明，夾在 0.1–0.95（DEV-DUN-d：摸黑時再 ×darkDet＝0.5）', Math.abs(tp.p0 - 0.25 * 0.5) < 1e-9 && Math.abs(tp.pLit - 0.45) < 1e-9 && Math.abs(tp.pTan - 0.75) < 1e-9 && tp.pMin === 0.1 && tp.pMax === 0.95, tp);
   check('[4b.1] 陷阱第一次進到視野 2 步內判一次，用世界擲骰（同標籤的 wrnd）', tp.rolled1 === false && tp.det, tp);
   check('[AC-DUN-12] 自動走：察覺陷阱就停下（日誌寫出來），沒踩上去', tp.stop === '3,0' && /前面有陷阱/.test(tp.stopLog) && tp.found3, tp);
-  check('[4b.1] 察覺了：自動走不經過；站在旁邊有「拆」鈕；硬走照觸發（落石：生命 −12% 上限），觸發一次就沒了', tp.blocked && tp.adjBtn && tp.rock === tp.rockWant && tp.t3done, tp);
+  check('[4b.1] 察覺了：自動走不經過；站在旁邊有「拆」鈕；硬走照觸發（落石：生命 −12% 上限，摸黑 ×darkHurt），觸發一次就沒了', tp.blocked && tp.adjBtn && tp.rock === tp.rockWant && tp.t3done, tp);
 
   const fx = await ev(page, `const r = {}, calls = []; const SK = window.SHL_SICK, tr0 = SK.trigger, wc0 = SK.woundCheck;
     SK.trigger = (id, how, p) => { calls.push([id, how, p].join()); return false; }; SK.woundCheck = () => calls.push('wound');
@@ -174,7 +174,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const ds = await ev(page, `const r = {}; S.prof.tanyou.lv = 0; r.p0 = DU.disP(); S.prof.tanyou.lv = 30; r.p30 = DU.disP(); S.prof.tanyou.lv = 80; r.p80 = DU.disP(); S.prof.tanyou.lv = 0;
     U(); const t = trap('rock', 1, 0, { found: true, rolled: true }); K.emit(); const pv = () => S.prof.tanyou.lv * 1e6 + S.prof.tanyou.xp, xp0 = pv(), t0 = S.t, hp0 = S.hp; let un = stubW(0); const ok = DU.disarm(); un();
     r.ok = ok && t.done && S.hp === hp0 && S.t - t0 === 15 && pv() > xp0; r.log1 = last();
-    U(); const t2 = trap('rock', 1, 0, { found: true, rolled: true }); const hp1 = S.hp; un = stubW(0.99); DU.disarm(); un(); r.fail = t2.done && hp1 - S.hp === Math.round(G.maxHp() * 0.12);
+    U(); const t2 = trap('rock', 1, 0, { found: true, rolled: true }); const hp1 = S.hp; un = stubW(0.99); DU.disarm(); un(); r.fail = t2.done && hp1 - S.hp === Math.round(Math.round(G.maxHp() * 0.12) * D.DUN_TRAP.darkHurt); /* DEV-DUN-d：摸黑 ×darkHurt */
     return r;`);
   check('[4b.1] 拆除成功率＝clamp(0.5＋探幽×0.01, 0.5, 0.9)', ds.p0 === 0.5 && Math.abs(ds.p30 - 0.8) < 1e-9 && ds.p80 === 0.9, ds);
   check('[4b.1] 拆：3 步（15 分鐘），成功就沒了、給探幽熟練；失敗照觸發', ds.ok && ds.fail, ds);
@@ -270,7 +270,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     const s0 = S.silver, eq0 = S.pack.filter((x) => x && x.k === 'eq').length; S.combat.enemies.forEach((x) => (x.hp = 0)); G._debug.victory(); G.lootDone(); r.loot = S.pack.filter((x) => x && x.k === 'eq').length - eq0; r.silver = S.silver - s0;
     return r;`);
   check('[3.3] 菁英：格子上有「精」；開戰生命 ×1.5、傷害 ×1.2', el.badge && el.elite && el.hp === el.want && Math.abs(el.dmg - 1.2) < 1e-9, el);
-  check('[7.1] 菁英掉得比較好：必掉一件裝備（照王的表）、銀 ×2', el.loot === 1 && el.silver >= 12, el);
+  check('[7.1] 菁英掉得比較好：必掉一件裝備（高一級的表）、銀 ×2（古窯第 1 層甲1：3–5 ×2）', el.loot === 1 && el.silver >= 6, el);
 
   // ================= 5.6 回程卷軸、回程術接口；提燈與卷軸上架 =================
   const sc = await ev(page, `const r = {}; at('huiyao'); const rows = (b) => (S.shops[b] || []).map((x) => x.it.k + ':' + x.price + ':' + x.stock);

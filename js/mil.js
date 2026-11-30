@@ -609,12 +609,9 @@
         const xx = X(true); if (!xx.patrol || xx.patrol.day !== day()) xx.patrol = { day: day(), edges: [] }; xx.patrol.edges.push([a, j.to]);
         K.log(tx(STR.log.patrolled, { to: nodeName(j.to) }), 'good');
       }
-      if (j.op === 'clear' && s.loc === j.to && window.SHL_DUN && window.SHL_DUN.on(j.to)) { // DEV-DUN-a：新制地城打掉一群就算清了一層
+      if (j.op === 'clear' && s.loc === j.to && window.SHL_DUN && window.SHL_DUN.on(j.to)) { // DEV-DUN：地城打掉一群就算清了一層
         const k = window.SHL_DUN.rec(j.to).kills;
         if (j.k0 === undefined) j.k0 = k; else if (k !== j.k0) { j.worked = 1; K.log(tx(STR.log.cleared, { to: nodeName(j.to) }), 'good'); }
-      } else if (j.op === 'clear' && s.loc === j.to && s.dungeon && s.dungeon.id === j.to) {
-        if (j.f0 === undefined) { j.f0 = s.dungeon.floor; j.c0 = s.dungeon.clearedDay; }
-        else if (s.dungeon.floor !== j.f0 || (s.dungeon.clearedDay !== j.c0 && s.dungeon.clearedDay === day())) { j.worked = 1; K.log(tx(STR.log.cleared, { to: nodeName(j.to) }), 'good'); }
       }
     });
     if (x.post && inService() && s.loc === x.post.at && !x.done[day()] && isDutyDay(day())) { X(true).done[day()] = true; x.missed = 0; K.log(tx(STR.log.postCheck, { at: nodeName(x.post.at) }), 'good'); }

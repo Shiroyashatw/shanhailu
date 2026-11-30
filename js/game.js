@@ -398,7 +398,7 @@ window.SHL = (function () {
       wanted: {}, hostility: {}, jurisdiction: null, influence: {},
       known: {}, found: {}, visited: {}, codex: [], reported: [], rep: { dawn: 0, star: 0, crow: 0 },
       talk: {}, say: null, street: null, journalTab: 'quest', mapView: 'region',
-      dungeon: null, combat: null, event: null, loot: null,
+      combat: null, event: null, loot: null,
       townTab: null, trade: null, dest: null, retreatSel: [],
       log: [], stats: { kills: 0, gathers: 0, crafts: 0, hours: 0, maxSilver: 60, bounties: 0, rumors: 0, finds: 0, cause: '' },
       shops: {}, dead: null,
@@ -500,7 +500,7 @@ window.SHL = (function () {
         S.shops[bid] = out;
       } else if (B.gamble) {
         S.shops[bid] = [];
-        for (let i = 0; i < B.gamble; i++) { const it = lootEq(pickW({ blue: 60, rare: 35, legend: 5 })); S.shops[bid].push({ it, price: Math.round(eqBase(it.eq).val * 0.9 + 12), stock: 1, rep: null }); }
+        for (let i = 0; i < B.gamble; i++) { const it = lootEq(pickW({ blue: 64.5, rare: 35, legend: 0.5 })); /* SPEC-DUN 7.4：傳奇每件 0.5% */ S.shops[bid].push({ it, price: Math.round(eqBase(it.eq).val * 0.9 + 12), stock: 1, rep: null }); }
         (B.fixed || []).forEach((row) => S.shops[bid].push(stockRow(row))); // DEV-CRAFT：撿骨師常備骨粉（SPEC-CRAFT 2.3）
       }
     };
@@ -852,7 +852,6 @@ window.SHL = (function () {
   function newDay(day) {
     if (day === undefined) day = dayOf(S.t);
     S.nodes = {}; // 採集點每日回復
-    if (S.dungeon) S.dungeon.clearedDay = null;
     log(fmtTime(S.t) + '，新的一天：採集點與貨架已回補。');
     // DEV-04：§5.6 用「昨日結束值」的 Ō、P̄；townTick 會先改寫 P、O，所以在它之前記下（DEV-02 流程順序不變）
     const ySnap = townSnap();
@@ -1386,8 +1385,7 @@ window.SHL = (function () {
     if (S.destBld) { const b = S.destBld; S.destBld = null; if (N.kind === 'town' && D.BUILDINGS[b] && D.BUILDINGS[b].place === id) setTab(b); }
     else if (N.kind === 'dungeon') {
       S.scene = 'dungeon';
-      if (window.SHL_DUN && window.SHL_DUN.on(id)) window.SHL_DUN.enter(id); // DEV-DUN-a：新制地城（網格，js/dun.js）
-      else if (!S.dungeon || S.dungeon.id !== id) S.dungeon = { id, floor: 0, clearedDay: null };
+      if (window.SHL_DUN && window.SHL_DUN.on(id)) window.SHL_DUN.enter(id); // DEV-DUN：地城一律新制（網格，js/dun.js）
     }
     if (N.kind === 'town' && FAVOR()) FAVOR().entered(id); // DEV-FAVOR 4.4：冷淡、仇視的地方有人告發（只在有通緝時擲）
   }
@@ -1907,7 +1905,7 @@ window.SHL = (function () {
     const gains = []; let silver = 0;
     if (r.kind === 'cache') {
       silver = ri(20, 40) * tier;
-      gains.push(lootEq(tier > 1 ? pickW({ rare: 60, legend: 40 }) : pickW({ blue: 30, rare: 70 })));
+      gains.push(lootEq(tier > 1 ? pickW({ rare: 95, legend: 5 }) /* SPEC-DUN 7.4：強敵鎮守 5% 傳奇 */ : pickW({ blue: 30, rare: 70 })));
     } else if (r.kind === 'vein') {
       if (r.node === 'chishi') { gains.push({ k: 'ore_xs', n: 2 * tier }, { k: 'ore_cu', n: 2 }); }
       else { gains.push({ k: 'vine_du', n: 3 * tier }, { k: 'leaf_qx', n: 3 }, { k: 'herb_zx', n: 3 }); }
@@ -1940,7 +1938,7 @@ window.SHL = (function () {
       ev.dyn.text = '來晚了。地上只剩翻開的土和一口空箱。';
       S.rumors = S.rumors.filter((x) => x.id !== r.id);
       if (rnd() < 0.3 && S.rumors.length < D.RUMOR.max) {
-        const k2 = pick(Object.keys(D.RUMOR.kinds).filter((k) => k !== 'site')); const n2 = pick(D.RUMOR.kinds[k2].nodes.filter((n) => n !== r.node));
+        const k2 = pick(Object.keys(D.RUMOR.kinds).filter((k) => k !== 'site' && D.RUMOR.kinds[k].nodes.some((n) => n !== r.node))); const n2 = pick(D.RUMOR.kinds[k2].nodes.filter((n) => n !== r.node)); // DEV-DUN-d：只有這一個地點的題材不抽（不然 n2 落空）
         const r2 = addRumor(k2, n2, 'true');
         done('箱底壓著半張字條：' + r2.text, 'good');
       } else done('一無所獲。');
@@ -3150,20 +3148,6 @@ window.SHL = (function () {
     return { weather: weatherAt(t), wind: w, windName: windName(w), event: ev, evName: ev && ev.phase !== 'omen' ? evName(ev) : '', sheltered: sheltered(), tarp: S.tarpAt === S.loc, snowpack: snowpack(t), blocked: blockedEdge(t) };
   }
 
-  // ================= 地城 =================
-  function dungeonDelve() {
-    if (S.scene !== 'dungeon' || S.dead) return;
-    const DG = D.DUNGEONS[S.loc]; const st = S.dungeon;
-    if (st.clearedDay === dayOf(S.t)) { log('此地今日已清空，明日再來。'); return emit(); }
-    passTime(1, { fat: 3 });
-    if (S.dead) return commit();
-    const f = st.floor;
-    log('深入' + D.NODES[S.loc].name + '・' + DG.floorNames[f] + '。');
-    if (DG.mist) addCorrupt(DG.mist + (D.WX.REDMIST.WEST.includes(S.loc) && evStrike('redmist') ? D.WX.REDMIST.DELVE_EXTRA : 0)); // DEV-WX：紅霧潮時裂口每層再 +1
-    startCombat(DG.floors[f], { type: 'dungeon', node: S.loc, floor: f });
-    commit();
-  }
-
   // ================= 回合戰鬥（第一人稱、意圖預告、行動列、演出佇列、棄物撤退） =================
   // 演出佇列：規則層每做一件看得見的事就記一筆，介面依序演出（不進存檔）
   let FX = [];
@@ -3540,7 +3524,6 @@ window.SHL = (function () {
     else return;
     atbHand(AA.w);
   }
-  function rollRarity(w) { return pickW(w); }
   function victory() {
     const c = S.combat; const ctx = c.ctx;
     const gains = []; let silver = 0;
@@ -3570,23 +3553,6 @@ window.SHL = (function () {
     (ctx.bonus || []).forEach(([k, n]) => gains.push({ k, n }));
     TM.emit('combat.win', { ctx, enemies: c.enemies, gains }); // DEV-HUNT：獵殺計數、獸跡、異獸皮與內丹（處理器可往 gains 加東西）
     (ctx.bonusIt || []).forEach((g) => gains.push(g)); silver += ctx.bonusSilver || 0; // DEV-BLACK：劫道的貨（帶記號的實例）與銀兩
-    if (ctx.type === 'dungeon') {
-      const DG = D.DUNGEONS[ctx.node]; const last = ctx.floor === DG.floors.length - 1;
-      if (last) {
-        silver += ri(DG.boss.silver[0], DG.boss.silver[1]);
-        const scroll = DG.boss.scroll;
-        if (scroll && !S.skills.includes(D.ITEMS[scroll].skill) && countItem(scroll) === 0) gains.push({ k: scroll, n: 1 });
-        gains.push(lootEq(rollRarity(DG.boss.loot)));
-        if (DG.boss.extra) gains.push({ k: DG.boss.extra[0], n: DG.boss.extra[1] });
-        if (DG.boss.codex) addCodex(DG.boss.codex, D.NODES[ctx.node].name);
-        S.dungeon.floor = 0; S.dungeon.clearedDay = dayOf(S.t);
-        questProgress('clear', ctx.node);
-      } else {
-        silver += ri(DG.silver[0], DG.silver[1]);
-        if (rnd() < 0.6) gains.push(lootEq(rollRarity(DG.loot)));
-        S.dungeon.floor = ctx.floor + 1;
-      }
-    }
     let title = ctx.type === 'hunt' || c.enemies.some((e) => D.ENEMIES[e.id].beast) ? '狩獵剝皮' : '戰果';
     if (ctx.type === 'rumor') {
       const r = S.rumors.find((x) => x.id === ctx.rid);
@@ -3742,7 +3708,7 @@ window.SHL = (function () {
     questAct, questsHere, questReady, questReward, questWhere, trackedQuest, activeQuests,
     hearRumor, rumorsHere, traceRumor, investigate, tideInfo,
     aidInfo, aidPatrol,
-    craft, canCraftHere, gather, gatherFat, camp, nodeState, dungeonDelve,
+    craft, canCraftHere, gather, gatherFat, camp, nodeState,
     // DEV-CAMP（SPEC-CAMP）
     stoveInfo, furnaceInfo, furnaceAdd, furnaceTake, furnaceClear, furnaceFill, furnaceBrew, knownRecipes, recipeLack, herbsInPack, isHerb,
     // DEV-CRAFT（SPEC-CRAFT）
