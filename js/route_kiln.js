@@ -109,5 +109,56 @@
   // 功績計數：挖礦的地點與礦種（升把頭要「在赤石廢礦挖到玄石」）；gather 只發事件，不知道行會
   TM.on('gather.done', (e) => { if (e && e.kind === 'ore' && K.S && RT.members().length) RT.tally('dig:' + e.loc + ':' + e.item, e.n); });
 
-  RT.kiln = { veins, pVein, rollResult, pickOre, check, lifeDays, oreItems };
+  // ================= 暗路：私礦料（SPEC-DARK 4.4、Q8 接手；DEV-DARK-c） =================
+  // 私礦口挖的礦帶 si 記號（一般店不收、稅卡查逃稅）。三條路：明＝不挖私礦口；灰＝鎮衙、關樓「報稅」（行情兩成，記號洗掉）；
+  // 黑＝鬼市、鹽驢棚照渡陰關行情 ×1.3 收（流向 si：30 日內累計 10 件以上，窯稅事件的機率 ×2）。
+  // 新幫規 yb_snitch：窯稅事件選「幫鎮衙查私礦」，窯幫成員必被發現、除名（私礦口隨會籍消失）。舊的空規則 yb_tax 刪掉。
+  const KD = { pit: 'yb_pit', mark: 'si', taxRate: 0.2, taxAt: ['hy_board', 'dy_tower'], warlordPer: 0.1, blackMult: 1.3, cap: 6, siN: 10, siMul: 2 };
+  const KSTR = {
+    tax: '報稅（私礦料 ×{n}）', taxNote: '{fee} 兩・記號洗掉', taxNone: '身上沒有私礦料',
+    taxDone: '你把私礦的帳報了，繳稅 {fee} 兩。{n} 件礦料的記號洗掉了。', taxPoor: '銀兩不足（要 {fee} 兩）。',
+  };
+  const YB = D.ROUTES[F];
+  // 不算善惡的成交（記號 si 出手時無善惡；逃稅只在被查到時算）
+  D.LAW.DEEDS.sell_si = { cls: 'none', play: '私礦料賣黑市（DEV-DARK-c）' };
+  (YB.buyers.ore || []).forEach((b) => { if (b.who === 'heishui') Object.assign(b, { at: 'houxiang_0', take: 'marked:' + KD.mark, mult: KD.blackMult, base: 'duyin', cap: KD.cap, deed: 'sell_si', flow: 'si' }); });
+  YB.buyers.ore.push({ who: 'siyan', at: 'yanlupeng_0', stance: '黑', take: 'marked:' + KD.mark, mult: KD.blackMult, base: 'duyin', cap: KD.cap, deed: 'sell_si', flow: 'si' });
+  YB.rules = [{ id: 'yb_snitch', text: '不得向官府出賣私坑', punish: { expel: true, refuseDays: 30, refuseAt: 'entries', access: false } }];
+
+  // 私礦口挖到的赤銅換成帶記號的
+  const siOf = (it) => !!(it && it.mark && it.mark.o === KD.mark);
+  TM.on('gather.done', (e) => {
+    if (!e || e.pt !== KD.pit || !window.SHL_BLACK) return;
+    const plain = K.S.pack.reduce((a, it) => a + (it && it.k === e.item && !it.m && !it.q && !it.mark ? it.n : 0), 0), n = Math.min(e.n, plain);
+    if (!n) return;
+    K.removeItem(e.item, n); K.addItem(window.SHL_BLACK.mkItem(e.item, n, KD.mark, 'dig'));
+  });
+  // 灰：報稅（每件付渡陰關行情的兩成，進該鎮財庫；白虎軍聲望 +0.1／件）
+  function siCount() { return K.S.pack.reduce((a, it) => a + (siOf(it) ? it.n : 0), 0); }
+  function taxFee(n) { return Math.ceil(n * KD.taxRate * (D.PRICES.duyin.ore_cu || 0)); }
+  function payTax() {
+    const s = K.S, n = siCount(), fee = taxFee(n); if (!n) return KSTR.taxNone;
+    if (s.silver < fee) return tx(KSTR.taxPoor, { fee });
+    s.silver -= fee;
+    const B = D.BUILDINGS[s.townTab], t = B && s.world.towns[B.place]; if (t) t.T = Math.round((t.T + fee) * 100) / 100;
+    s.pack.forEach((it, i) => { if (siOf(it)) { s.pack[i] = null; K.addItem({ k: it.k, n: it.n }); } });
+    RT.gainRep('warlord', Math.round(n * KD.warlordPer * 100) / 100);
+    const line = tx(KSTR.taxDone, { fee, n }); K.log(line, 'good'); return line;
+  }
+  // 動靜面板與窯稅事件在本檔之後才載入：第一次 commit 時才掛上（同 js/black.js 的 hookDyn）
+  function late() {
+    const DY = window.SHL_DYN; if (late.done || !DY || !DY.bldActs || !DY.EVDEF) return; late.done = true;
+    DY.bldActs.push((bid) => {
+      if (!KD.taxAt.includes(bid)) return [];
+      const n = siCount(); if (!n) return [];
+      return [{ k: 'yb_tax', label: tx(KSTR.tax, { n }), note: tx(KSTR.taxNote, { fee: taxFee(n) }), off: K.S.silver < taxFee(n), run: payTax }];
+    });
+    const T = DY.EVDEF.fac_kiln_tax; if (!T) return;
+    const check0 = T.check, choose0 = T.choose;
+    T.check = (tid, d) => { const p = check0(tid, d), DK = window.SHL_DARK; return p && DK && DK.n('si') >= KD.siN ? Math.min(1, p * KD.siMul) : p; };
+    T.choose = (e, k) => { const r = choose0(e, k); if (k === 'audit' && r && RT.rankOf(F) >= 0) RT.breakRule(F, 'yb_snitch', 'sure'); return r; }; // 是你帶人去的
+  }
+  K.ext('yaobang_dark', { after: late });
+
+  RT.kiln = { veins, pVein, rollResult, pickOre, check, lifeDays, oreItems, KD, siCount, taxFee, payTax, late };
 })();

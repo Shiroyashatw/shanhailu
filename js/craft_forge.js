@@ -26,6 +26,8 @@
     snow_water: { name: '雪水', g: '雪', wt: 1, stack: 5, type: 'mat', melt: true, desc: '下雪天才接得到的雪水。拿來淬火：鋒 +2。過了這一季就化了。' },
     pickaxe: { name: '礦鎬', g: '鎬', wt: 3, stack: 1, type: 'tool', desc: '帶在身上，挖礦的疲累 −15%。' },
     trap: { name: '捕獸夾', g: '夾', wt: 2, stack: 5, type: 'tool', desc: '追蹤獸跡時先下夾子：野獸第一回合動不了。用一次就壞。' },
+    // DEV-DARK-c（SPEC-DARK 4.2）：照秘樣〈機骨胚〉打的鐵骨架子；沒有行情，只有後巷的換骨暗診收
+    jigu: { name: '機骨胚', g: '機', wt: 3, stack: 1, type: 'goods', desc: '照換骨樓的圖樣打的鐵骨架子，關節處留著穿筋的孔。只有後巷的換骨暗診收。' },
   };
   Object.keys(ITEMS).forEach((k) => { if (!C.ITEMS[k]) C.ITEMS[k] = ITEMS[k]; if (!D.ITEMS[k]) D.ITEMS[k] = ITEMS[k]; }); // 先併進來，下面的圖樣要查得到礦鎬、捕獸夾
   const PRICES = { // 初值
@@ -183,7 +185,7 @@
     // 秘樣：洪爐會爐匠；黑水、換骨樓（只放資料，這一包拿不到）
     pat('p_offblade', 'mi', 'offblade', 'feng', null, { learn: false, guild: 'honglu' }),
     pat('p_stove_bronze', 'mi', 'stove_bronze', 'ren', null, { learn: false, guild: 'honglu' }, { minCount: 6, val: 40 }),
-    pat('p_jigu', 'mi', 'jigu', 'chen', null, { learn: false, black: 'huangu' }, { name: '機骨胚', g: '機', minCount: 4, eff: '換骨的材料（之後）' }),
+    pat('p_jigu', 'mi', 'jigu', 'chen', null, { learn: false, black: 'huangu' }, { minCount: 4, eff: '換骨暗診收・一件 70 兩' }),
     pat('p_batch', 'mi', 'zhishi', 'jian', null, { learn: false, guild: 'honglu' }, { name: '制式刀槍（成批）', g: '批', minCount: 8, eff: '一次打一批（之後）' }),
     // 古樣：現在沒有的新基底，數值高於同類（殘圖；只放資料，不併進 BASES）
     pat('p_gu_huanshou', 'gu', 'gu_huanshou', 'feng', null, { pages: 3 }, { name: '環首刀', g: '環', minCount: 4, newBase: { name: '環首刀', slot: 'main', g: '環', ic: 'w_saber', wtype: 'dao', wt: 4, dmg: [8, 13], val: 60 }, eff: '傷 8–13・重 4' }),

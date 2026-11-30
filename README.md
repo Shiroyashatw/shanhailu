@@ -152,6 +152,8 @@ node tests/e2e-devdark.js --shots  # DEV-DARK-a 暗路的共用引擎（SPEC-DAR
 node tools/sim_dark.js              # SPEC-DARK 第 15 節（a 的 D-3 匪勢、D-4 落款追查、D-5 獸潮守方、D-6 每日收量與穩賺掃描；子指令 a-d3 a-d4 a-d5 a-d6，--seeds=N --days=N）
 node tests/e2e-devdark-b.js --shots # DEV-DARK-b 懸壺社的暗路、偷劫收入重排、摻水假藥（SPEC-DARK 第 13 節 b 7–10；截圖到 docs/evidence/shots-devdark-b-1130/）
 node tools/sim_dark.js b --n=200     # SPEC-DARK 第 15 節 b 的 D-1（偷、劫、暗藥每小時）、D-2（連做幾次轉負）、D-8（假藥被認出率）
+node tests/e2e-devdark-c.js --shots # DEV-DARK-c 洪爐會與窯幫的暗路（SPEC-DARK 第 13 節 c 11–14；截圖到 docs/evidence/shots-devdark-c-1130/）
+node tools/sim_dark.js c             # SPEC-DARK 第 15 節 c 的 D-1（長刀、機骨胚、私礦赤銅每小時）、D-6（洪爐會與窯幫黑買主的每日上限與穩賺掃描）
 node tests/e2e-devdun.js --shots   # DEV-DUN-a 地城的網格與探索框架（SPEC-DUN 第 13 節屬於 a 的條目；截圖到 docs/evidence/shots-devdun-1130/）
 node tests/e2e-devdunb.js --shots  # DEV-DUN-b 地城的明雷與照明（SPEC-DUN 第 13 節屬於 b 的條目；截圖到 docs/evidence/shots-devdunb-1130/）
 node tools/sim_dun.js 1000 400      # SPEC-DUN 第 15 節第 7 項：生成 1000 層的連通、主線、房道死路迴圈、走完一層的步數；第 4 項（DEV-DUN-b）：每種照明 400 趟的伏擊／先手比例、繞路少碰幾成、一趟的時間
