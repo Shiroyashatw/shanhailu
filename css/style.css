@@ -28,6 +28,7 @@
   --hp: #b5382c;
   --food: #c9a24a;
   --fat: #6b7fa8;
+  --qi: #7f9a9e;
   --hatch: repeating-linear-gradient(135deg, #191714 0 4px, #14120f 4px 6px);
   --serif: "SHL Serif", "Noto Serif TC", "Songti TC", "PMingLiU", "Noto Sans TC", serif;
   --scale: 1;
@@ -129,6 +130,8 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 .v-hp .bar > i { background: var(--hp); }
 .v-food .bar > i { background: var(--food); }
 .v-fat .bar > i { background: var(--fat); }
+.v-hp.qi .bar > i { bottom: 3px; } /* DEV-MAGIC-a：命條上 5px 命、下 3px 氣 */
+.v-hp.qi .bar > s { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--qi); }
 .vit.crit .bar { border-color: var(--red); }
 .vit .num { width: 52px; text-align: right; font-size: 11px; }
 .vit.crit .num { color: var(--red); font-weight: 700; }
@@ -653,6 +656,8 @@ h4 { margin-top: 0; }
 .phpn { position: absolute; left: 136px; top: -2px; font-size: 12px; font-weight: 700; white-space: nowrap; }
 .pfat { position: absolute; left: 0; top: 18px; width: 130px; height: 6px; border: 1px solid #000; background: #0f0e0c; }
 .pfat > i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--fat); }
+.pqi { position: absolute; left: 0; top: 14px; width: 130px; height: 3px; background: #0f0e0c; } /* DEV-MAGIC-a：戰鬥狀態牌的氣 */
+.pqi > i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--qi); }
 .pfatn { position: absolute; left: 136px; top: 13px; font-size: 11px; color: var(--ink-2); white-space: nowrap; }
 .pst { position: absolute; left: 66px; top: 38px; height: 20px; display: flex; gap: 2px; }
 .enemy .ehp > i { transition: width .2s; }
@@ -670,6 +675,8 @@ h4 { margin-top: 0; }
 .act.k-attack { border-color: var(--gold); }
 .act.k-tech, .act.k-skill { border-color: #6b5a8c; }
 .act.k-item { border-color: #3d6a55; }
+.act.k-spell { border-color: var(--qi); }
+.act .c.qi { color: var(--qi); }
 .act.locked .px, .act.locked .gl { opacity: .25; filter: grayscale(1); }
 .act[disabled] .px { opacity: .4; }
 .act.retreat { width: 64px; margin-left: auto; }

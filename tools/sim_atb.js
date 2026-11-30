@@ -3,6 +3,7 @@
  * 用法：node tools/sim_atb.js [項目=all] [每組場數=400]
  *   項目：enc 一般遭遇｜line 守線三波｜front 前線三波（K2）｜hunt 狩獵四種開場｜storm 強攻匪窩（遇伏）｜deg 退化檢查
  *         kill 剿匪（kill 委託的敵人與劫匪 ×2／×4）｜rob 埋伏劫道｜all（以上全部）｜sweep 敏感度掃描（§13.3，只跑行動條，不含在 all）
+ *         magic 會祝的術者（SPEC-MAGIC 第 16 節 1–3：每手輸出對武人、一場與一趟的續航、吟唱被打斷的比例；只跑行動條，不含在 all）
  *   環境變數 ATB=0 只跑回合制、ATB=1 只跑行動條；沒給兩邊都跑（同一批種子，tools/audit_lib.js 的 seeds()）。
  *   環境變數 P＝行動條參數覆寫（只作用在行動條那欄），例 P='K=0.4,l=0.5,START_MAX=60'：
  *     K、START_MAX、STAG_B、FOE_W 直接改 D.ATB；h＝重招 W 超過 100 的部分倍率、l＝輕行動 W 少於 100 的部分倍率（§13.3）；RET＝撤退失敗 W；
@@ -41,6 +42,7 @@ let PENV = parseP(process.env.P);
 function fresh(seed, atb, tweak) {
   global.window = {}; global.location = { search: '' };
   const files = AL.FILES.slice(); files.splice(files.indexOf('route_data.js') + 1, 0, 'mil_data.js');
+  if (atb) { files.splice(files.indexOf('atb.js') + 1, 0, 'magic_data.js'); files.splice(files.indexOf('game.js') + 1, 0, 'magic.js'); } // DEV-MAGIC-a（沒學術＝跟沒載一樣）
   files.forEach((f) => {
     const p = f === 'game.js' && !atb ? oldGame() : path.join(JS, f);
     delete require.cache[require.resolve(p)]; require(p);
@@ -207,7 +209,94 @@ function deg() {
   enc(tw, T, [['boar'], ['deserter'], ['bogcorpse'], ['corpse', 'corpse'], ['bandit', 'bandit'], ['patrol', 'patrol']]);
   line(tw, T + '・參考（狼比你快）');
 }
+// ---------- DEV-MAGIC-a 會祝的術者（SPEC-MAGIC 6.4、第 16 節 1–3） ----------
+// 同等投入（6.4）：武人＝刀劍 50、膂力 13、良品長刀；祝者＝祝法 50、心志 13、悟性 11（P=13）、鏽刃；剛起步＝全 0、鏽刃
+// 每手輸出＝某種行動造成的傷害 ÷ 它佔掉你的條（後搖＋吟唱；被打斷的只算吟唱那段）×100，跟武人普攻比（判準祝 ≤1.1）
+function magic() {
+  const prof = (S, o) => Object.keys(o).forEach((k) => { if (S.prof[k]) S.prof[k].lv = o[k]; else S.attr[k] = o[k]; });
+  const P = {
+    civ: { name: '剛起步（全 0、鏽刃）', set: {}, gear: [] },
+    war: { name: '武人（刀劍 50、膂力 13、良品長刀）', set: { dao: 50, li: 13 }, gear: [['saber', 'blue']] },
+    zhu: { name: '祝者（祝法 50、心志 13、悟性 11）', set: { zhufa: 50, xin: 13, wu: 11 }, gear: [] },
+    mix: { name: '兼修（刀劍 30、祝法 30、膂力 12、心志 12、悟性 11、良品長刀）', set: { dao: 30, zhufa: 30, li: 12, xin: 12, wu: 11 }, gear: [['saber', 'blue']] },
+  };
+  const setup = (sd, who, spells) => {
+    const { G, K, S } = fresh(sd, 1); prof(S, P[who].set); P[who].gear.forEach(([b, r]) => { const eq = K.newEq(b, r).eq; S.equip[K.eqBase(eq).slot] = eq; });
+    if (spells) { window.SHL_MAGIC.learn('zhuhuo'); window.SHL_MAGIC.learn('zhixue'); } return { G, K, S, MG: window.SHL_MAGIC };
+  };
+  // 一場：記每種行動的傷害與條時間；spell＝'zhuhuo'｜null；refill＝每手補滿氣（量每手上限用）；quiet＝敵人不動（量純輸出）
+  function one(sd, who, ids, o) {
+    const { G, K, S, MG } = setup(sd, who, o.spell); pots(G, K, S, 2); S.hp = G.maxHp(); S.fat = 0;
+    K.startCombat(ids.slice(), { type: 'wild', node: 'qingwu' });
+    const st = { atk: [0, 0], sp: [0, 0], cast: 0, broke: 0, hands: 0 }; let n = 0;
+    while (S.combat && !S.dead && n++ < 200) {
+      const c = S.combat; if (o.quiet) c.enemies.forEach((e) => { e.b = -9999; e.hp = e.max = 99999; });
+      if (o.refill) S.qi = MG.maxQi();
+      const fr = S.hp / G.maxHp(); if (fr < 0.45 && G.countItem('pot_hp') > 0 && !o.quiet) { G.combatAction('potion'); continue; }
+      const sp = o.spell && MG.ready(o.spell);
+      const hp0 = c.enemies.reduce((a, e) => a + Math.max(0, e.hp), 0), T0 = c.atb.T, L0 = S.log.length;
+      if (sp) G.combatAction('do', o.spell); else G.combatAction(c.enemies.some((e) => e.hp > 0 && e.intent && e.intent.k === 'heavy') && !o.quiet ? 'defend' : 'attack');
+      // 打完最後一手戰鬥就結束、條不再推進：那一手照表上的後搖（＋吟唱）算
+      const c2 = S.combat || c, d = hp0 - c2.enemies.reduce((a, e) => a + Math.max(0, e.hp), 0), dT = S.combat ? (c2.atb.T - T0) * AT_V(G) : window.SHL_ATB.act(sp ? o.spell : 'attack').w + (sp ? MG.castOf(o.spell) : 0);
+      const k = sp ? 'sp' : 'atk'; st[k][0] += d; st[k][1] += dT; st.hands++;
+      if (sp) {
+        st.cast++; const L = S.log.slice(L0).map((x) => x.text), end = L.findIndex((x) => /燒中|散掉/.test(x)), broke = L.some((x) => /被打斷/.test(x));
+        if (broke || L.slice(0, end < 0 ? L.length : end).some((x) => /你受到/.test(x))) st.hit = (st.hit || 0) + 1; // 吟唱中真的挨到打（被斷的那一下日誌在「你受到」之前）
+        if (broke) st.broke++;
+      }
+      if (o.quiet && n >= 40) break;
+    }
+    st.r = S.dead ? 'dead' : S.combat ? 'open' : 'win'; return st;
+  }
+  const AT_V = (G) => window.SHL_ATB.vOf(G.playerSpeed()); // 刻 × 有效速度＝條值
+  const per100 = (x) => (x[1] ? (x[0] / x[1]) * 100 : 0);
+  const sum = (rs, k) => rs.reduce((a, r) => [a[0] + r[k][0], a[1] + r[k][1]], [0, 0]);
+  console.log('\n## 每手輸出（第 16 節第 1 項；' + N + ' 場／組；每 100 條值的期望傷害；判準祝火 ≤1.1 倍武人普攻）');
+  [['wolf'], ['bandit'], ['golem'], ['shaman']].forEach((ids) => {
+    const quietW = sum(SEEDS.map((sd) => one(sd, 'war', ids, { quiet: true })), 'atk'), quietZ = sum(SEEDS.map((sd) => one(sd, 'zhu', ids, { quiet: true, spell: 'zhuhuo', refill: true })), 'sp');
+    const civA = sum(SEEDS.map((sd) => one(sd, 'civ', ids, { quiet: true })), 'atk'), civZ = sum(SEEDS.map((sd) => one(sd, 'civ', ids, { quiet: true, spell: 'zhuhuo', refill: true })), 'sp');
+    const liveZ = SEEDS.map((sd) => one(sd, 'zhu', ids, { spell: 'zhuhuo', refill: true })), lz = sum(liveZ, 'sp'), lw = sum(SEEDS.map((sd) => one(sd, 'war', ids, {})), 'atk');
+    console.log('  ' + ids.join('＋') + '：同等投入 武人 ' + r1(per100(quietW)) + '・祝火 ' + r1(per100(quietZ)) + '（×' + (Math.round((per100(quietZ) / per100(quietW)) * 100) / 100) + '）'
+      + '｜剛起步 鏽刃 ' + r1(per100(civA)) + '・祝火 ' + r1(per100(civZ)) + '（×' + (Math.round((per100(civZ) / per100(civA)) * 100) / 100) + '）'
+      + '｜敵人照打（含打斷）武人 ' + r1(per100(lw)) + '・祝火 ' + r1(per100(lz)) + '（×' + (Math.round((per100(lz) / per100(lw)) * 100) / 100) + '）');
+  });
+  console.log('\n## 吟唱被打斷的比例（第 16 節第 3 項；祝火每次都放、氣補滿；判準平民 30–45%、祝法 50 為 10–20%）');
+  console.log('  （每次吟唱被斷的比例｜吟唱中挨到打時被斷的比例＝5.4 手算的 0.36／0.16 那個數）');
+  [['bandit'], ['bandit', 'bandit'], ['wolf'], ['corpse', 'corpse']].forEach((ids) => {
+    const f = (who) => { const rs = SEEDS.map((sd) => one(sd, who, ids, { spell: 'zhuhuo', refill: true })), c = rs.reduce((a, r) => a + r.cast, 0), b = rs.reduce((a, r) => a + r.broke, 0), h = rs.reduce((a, r) => a + (r.hit || 0), 0); return AL.pct(b, c) + '%｜' + AL.pct(b, h) + '%（' + b + '/' + c + '，挨打 ' + h + '）'; };
+    console.log('  ' + ids.join('＋') + '：平民 ' + f('civ') + '｜祝法 50 ' + f('zhu'));
+  });
+  // 一場：從滿氣開始、不補；一趟：16 場中型地城核心級的怪群（SPEC-DUN 5.4），氣跨場帶著走、每場前生命回滿、中間不睡
+  console.log('\n## 續航（第 16 節第 2 項的粗估；不睡、不打坐、每場前生命回滿，比的是清完要幾手）');
+  const TRIP = [['corpse', 'corpse'], ['corpse', 'wolf'], ['bandit', 'bandit'], ['corpse'], ['wolf', 'wolf'], ['bandit'], ['corpse', 'corpse'], ['boar'], ['corpse', 'wolf'], ['bandit', 'bandit'], ['wolf'], ['corpse', 'corpse'], ['boar', 'wolf'], ['bandit'], ['corpse', 'corpse'], ['corpse_king']];
+  const trip = (who, spell) => {
+    let hands = 0, win = 0, casts = 0, qiLeft = 0, firstOut = null;
+    SEEDS.forEach((sd) => {
+      const { G, K, S, MG } = setup(sd, who, !!spell); let w = 0;
+      for (let i = 0; i < TRIP.length; i++) {
+        S.hp = G.maxHp(); S.fat = 0; pots(G, K, S, 1); K.startCombat(TRIP[i].slice(), { type: 'wild', node: 'qingwu' }); let n = 0;
+        while (S.combat && !S.dead && n++ < 200) {
+          const c = S.combat, fr = S.hp / G.maxHp();
+          if (fr < 0.45 && G.countItem('pot_hp') > 0) { G.combatAction('potion'); continue; }
+          if (spell && MG.ready('zhixue') && fr < 0.5) { G.combatAction('do', 'zhixue'); casts++; continue; }
+          if (spell && MG.ready(spell)) { G.combatAction('do', spell); casts++; continue; }
+          G.combatAction(c.enemies.some((e) => e.hp > 0 && e.intent && e.intent.k === 'heavy') ? 'defend' : 'attack');
+        }
+        hands += n; if (S.scene === 'loot') { G.lootDone(); w++; } else break;
+        if (spell && firstOut === null && MG.qi() < MG.cost(spell)) firstOut = i + 1;
+      }
+      if (w === TRIP.length) win++; qiLeft += spell ? MG.qi() : 0;
+    });
+    return { win: AL.pct(win, N), hands: r1(hands / N), casts: r1(casts / N), qiOut: firstOut };
+  };
+  [['war', null], ['zhu', 'zhuhuo'], ['mix', 'zhuhuo'], ['mix', null]].forEach(([who, sp]) => {
+    const r = trip(who, sp);
+    console.log('  ' + P[who].name + (sp ? '＋祝火、止血祝' : (who === 'mix' ? '（不放術）' : '')) + '：16 場全過 ' + r.win + '%・平均手數 ' + r.hands + (sp ? '・放術 ' + r.casts + ' 次・第一次氣見底在第 ' + r.qiOut + ' 場（第一個種子）' : ''));
+  });
+  const fightOne = (who, spell, ids) => { const rs = SEEDS.map((sd) => one(sd, who, ids, { spell })); return { win: AL.pct(rs.filter((x) => x.r === 'win').length, N), hands: r1(AL.mean(rs.filter((x) => x.r === 'win').map((x) => x.hands))), casts: r1(AL.mean(rs.map((x) => x.cast))) }; };
+  console.log('  一場（滿氣 44 起、劫匪 ×2）：武人 ' + JSON.stringify(fightOne('war', null, ['bandit', 'bandit'])) + '｜祝者 ' + JSON.stringify(fightOne('zhu', 'zhuhuo', ['bandit', 'bandit'])) + '｜兼修 ' + JSON.stringify(fightOne('mix', 'zhuhuo', ['bandit', 'bandit'])));
+}
 const T0 = Date.now();
 console.log('# sim_atb：回合制＝' + BASE + ' 的 game.js；行動條＝目前的 js/');
-({ enc, line: () => line(), front, hunt, storm, deg, kill, rob, sweep, all: () => { enc(); line(); front(); hunt(); storm(); kill(); rob(); deg(); } })[ITEM]();
+({ enc, line: () => line(), front, hunt, storm, deg, kill, rob, sweep, magic, all: () => { enc(); line(); front(); hunt(); storm(); kill(); rob(); deg(); } })[ITEM]();
 console.log('\n（' + Math.round((Date.now() - T0) / 1000) + ' 秒）');

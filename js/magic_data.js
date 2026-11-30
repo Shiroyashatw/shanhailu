@@ -1,0 +1,94 @@
+/* 《山海錄》DEV-MAGIC-a 氣與祝：資料（依據 docs/specs/SPEC-MAGIC.md v0.2 第 4、5.2–5.4、6.1、8.1、8.4、12 節）
+ * 載入順序：atb.js 之後、game.js 之前（熟練度要在 game.js 建 PROF 表前推進去；每個戰鬥用的術併進 D.ATB.ACT）。
+ * 加一個術＝D.SPELLS 填一筆（欄位見 5.2）；能在戰鬥用的（when.combat）自動併進行動條，W、C、耗用只寫在這裡一份。
+ * 本包只做祝（zhu）。咒（zhou，b）、符（fu，c）、霧（wu，d）、會唸咒的敵人（e）要填的欄位已留：
+ *   back（咒的反噬）、paper（符紙）、price／perFight／only（禁術）、side.forbidden、req.corruptMin；magic.js 目前不讀它們。
+ */
+(function () {
+  'use strict';
+  const D = window.SHL_DATA;
+
+  D.MAGIC = {
+    // 4.1 氣上限 = base + 心志 + 悟性 + floor(max(祝法, 咒法) ÷ profDiv) + 裝備（基底 qi、詞綴 qi）
+    QI: { base: 10, attrs: ['xin', 'wu'], profs: ['zhufa', 'zhoufa'], profDiv: 5, schools: ['zhu', 'zhou'] },
+    // 4.2 回復：rest＝passTime 的 opts.rest（整段的比例按切片攤）；awakeH＝醒著每小時；wait＝戰鬥中待機
+    REGEN: { bed: 1, camp: 0.5, cold: 0.3, sit: 0.25, sitXi: 1.25, sitHungry: 0.5, hungry: 20, awakeH: 0.5, wait: 2 },
+    SIT: { h: 1, fat: -3, steps: 12 },                                        // 打坐 1 小時（地城 12 步）
+    // 5.4 第 5 步：重擊必斷；其他 clamp(base + 傷害÷生命上限×dmgK − (心志−10)×xinK − 祝法×profK, min, max)；被斷退一半氣
+    INTERRUPT: { base: 0.25, dmgK: 1.5, xinK: 0.03, profK: 0.002, min: 0.05, max: 0.9, refund: 0.5 },
+    PERK: { zhufa: { cut: [15, 0.1], qi: [25, 0.8], cast: [50, 0.75] } },    // 6.1：15 打斷率 −0.1；25 氣耗 ×0.8；50 吟唱與戰外步數 ×0.75
+    XP: { combat: 3, kill: 4, field: 2 },                                     // 6.1 經驗
+    STEP: 5,                                                                  // 戰外一步＝5 分鐘（SPEC-DUN）
+    GROUP: { id: 'shu', name: '術' },                                         // 熟練度第五頁（Q3 甲；學會第一個祝或咒才出現）
+    LIGHT: { mul: 0.75, phases: ['dusk', 'night'] },                          // 掌燈祝：野外黃昏、夜裡趕路遇險 ×0.75
+  };
+
+  // 5.2 一筆術的欄位；fx 是 5.3 的效果積木
+  D.SPELLS = {
+    zhuhuo: {
+      name: '祝火', g: '火', ic: 'ui_fire', school: 'zhu', lv: 0, fire: true,
+      use: { qi: 8 }, cast: 60, W: 100, cd: 1, target: 'foe', act: 'spell_fire',
+      // kp：規格 8.1 寫 1.2；sim_atb magic 量到祝法 50（吟唱 ×0.75）時每手 1.14–1.24 倍武人，超過 1.1 → 1.0（見 DEV-MAGIC-a 回報）
+      fx: [{ k: 'dmg', base: 9, kp: 1, sure: true }, { k: 'stagger', p: 0.25, only: 'beast', bossRes: 0.5 }],
+      when: { combat: true, field: { as: 'kindle', use: { qi: 3 }, steps: 1 }, notIn: ['shrine'] },
+      src: [{ teach: 'np_miner', cost: 20, rank: ['yaobang', 1] }, { page: 'page_zhuhuo' }],
+      side: { loud: true }, desc: '傷害 9＋術力，必中。要唸一會兒，挨打會斷。戰外：不用火折子生火（氣 3）。',
+    },
+    zhixue: {
+      name: '止血祝', g: '血', ic: 'cf_wan_zhixue', school: 'zhu', lv: 10,
+      use: { qi: 10 }, cast: 60, W: 100, cd: 2, target: 'self', act: 'spell_heal',
+      fx: [{ k: 'heal', base: 12, kp: 1.2, unbleed: true }],
+      when: { combat: true, field: { steps: 2 } },
+      src: [{ teach: 'xuanhu', at: ['hy_apoth', 'dy_apoth', 'px_medic'], cost: 20, rank: ['xuanhu', 1] }],
+      desc: '生命 12＋術力×1.2，止住流血。要唸一會兒。不算看過診。',
+    },
+    zhangdeng: {
+      name: '掌燈祝', g: '燈', ic: 'veg_oil', school: 'zhu', lv: 0, fire: true,
+      use: { qi: 6 }, target: 'self', act: 'spell_light',
+      fx: [{ k: 'light', add: 2, steps: 24, steps50: 36 }],
+      when: { field: { steps: 1 }, notIn: ['shrine'] },
+      src: [{ teach: 'yizhuang', cost: 15 }],
+      desc: '掌心一團光，照 2 小時（祝法 50 起 3 小時）。黃昏、夜裡趕路遇險 ×0.75；地城的照明 +2。',
+    },
+    yingui: {
+      name: '引歸咒', g: '歸', ic: 'scroll', school: 'zhu', lv: 20,
+      use: { qi: 25 }, target: 'self', act: 'spell_recall',
+      fx: [{ k: 'recall' }],
+      when: { field: { steps: 12, dungeonOnly: true } },
+      src: [{ teach: 'yizhuang', cost: 60, req: { prof: 15, grudge: 0, karma: ['yi', 'good', 'normal'] } }],
+      desc: '在地城裡唸一個小時，回到地面。被打斷退一半氣。',
+    },
+  };
+
+  // 行動條：戰鬥用的術併進 D.ATB.ACT（W＝後搖、use＝耗用、cast＝吟唱）
+  Object.keys(D.SPELLS).forEach((id) => { const s = D.SPELLS[id]; if (s.when.combat) D.ATB.ACT[id] = { w: s.W, use: s.use, cast: s.cast || 0 }; });
+
+  // 6.1 熟練度：祝法放第五頁「術」（咒法由 b 包照同樣格式推進來）
+  if (!D.PROFS.find((p) => p.id === 'zhufa')) D.PROFS.push({ id: 'zhufa', grp: 'shu', attr: 'xin', name: '祝法', how: '放祝', perks: { 15: '被打斷率 −0.1', 25: '祝的氣耗 −20%', 50: '吟唱與戰外步數 ×0.75' } });
+
+  // SPEC-CHILD 3.5：對人的術先過 canTarget；治療類登記 care，其餘照預設 normal（不能對孩童）
+  if (D.NPC && D.NPC.ACT) Object.assign(D.NPC.ACT, { spell_heal: 'care', spell_fire: 'normal', spell_light: 'normal', spell_recall: 'normal' });
+
+  // 9.4：骨符基底 +4 氣上限（沒有氣條的人沒差）
+  if (D.BASES.amulet) D.BASES.amulet.qi = 4;
+
+  // 8.4 殘頁（研讀＝學會；type scroll 帶 spell）
+  D.ITEMS.page_zhuhuo = { name: '祝火殘頁', g: '祝', ic: 'scroll', wt: 0, stack: 1, type: 'scroll', spell: 'zhuhuo', val: 10, desc: '點擊研讀：學會祝〈祝火〉。窯工代代口傳的幾句，有人抄了下來。' };
+  D.MAGIC.PAGE_DROP = { page: 'page_zhuhuo', node: 'guyao', boss: 'corpse_king', p: 0.3 };  // 亂葬古窯首領 30%
+
+  // 學術的地方：義莊窯邊廬＝D.GRAVE.NODE（窯外墳場）的 D.GRAVE.YZ_HOURS、守墓人在（S.yard.yk02.keeper 不是 dead）
+
+  D.MAGIC_STR = {
+    qi: '氣', qiTip: '生命 {hp}/{mh}｜氣 {qi}/{qm}', noQi: '氣不足', lockLv: '祝法 {lv}',
+    learnBtn: '學{name}', learnNote: '{cost} 兩', learned: '學會了〈{name}〉。', already: '你已經會〈{name}〉了。',
+    learnLack: { rank: '要{f}正式身分', prof: '要祝法 {n}', grudge: '義莊對你有嫌隙', karma: '善惡要常人以上', silver: '銀兩不夠', shut: '這時候沒人' },
+    pageRead: '研讀殘頁，學會了〈{name}〉。',
+    chant: '你唸起〈{name}〉……', broke: '〈{name}〉被打斷了，散掉一半的氣。', wasted: '沒有對象了，〈{name}〉散掉一半的氣。',
+    hit: '〈{name}〉燒中{foe}，造成 {d} 傷害', heal: '〈{name}〉：生命 +{d}', unbleed: '血止住了。', stag: '{foe}被火燎得失了平衡。', stagNo: '{foe}穩住了。',
+    shrine: '火湊上去就滅了。', notHere: '這裡放不了〈{name}〉。', busy: '現在騰不出手。', dunOnly: '只能在地城裡唸。',
+    kindle: '你對著柴唸了幾句，火苗竄了起來。', kindleNo: '生不了火：{why}', light: '掌心亮起一團光，能照 {h} 小時。', recall: '你唸完最後一句，眼前一花，人已經在地面上了。',
+    sit: '打坐一小時，氣 +{n}。', sitNo: '這裡靜不下來。', wait: '、氣 +{n}', blocked: '護身的氣擋下了{foe}的攻擊。',
+    tabNone: '（還沒學會任何術）', tabSit: '打坐', tabSitNote: '1 小時・氣 +25%', cast: '施', charTitle: '術',
+    school: { zhu: '祝', fu: '符', zhou: '咒', wu: '霧' },
+  };
+})();
