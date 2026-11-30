@@ -30,7 +30,7 @@
     LIVE: ['wolf', 'boar', 'redboar'],            // 能活捉的獸（有黑價的三種）
     HP: 0.3, CAGE_DAYS: 3, WT: 8,                 // 命 ≤ 30%；3 日沒賣就跑；籠子重 8
     TRACK: { days: 3, p: 0.3, foe: 'bandit', n: 2 },
-    SEWN: { per: 0.1, cap: 0.3, at: ['kugu', 'sj02', 'sj05', 'liepeng'], foe: 'redboar' }, // 枯骨獸徑、獸群東逃路、獸潮道口（獵棚在獸徑旁，一起算）
+    SEWN: { per: 0.1, cap: 0.3, at: ['kugu', 'sj02', 'sj05'], foe: 'redboar' }, // 枯骨獸徑、獸群東逃路、獸潮道口
     INTRO: { stall: 3, rep: 10 },
     CORE_REP: -3,
     GRUDGE_AT: ['kugu', 'sj02', 'sj05', 'liepeng'],
