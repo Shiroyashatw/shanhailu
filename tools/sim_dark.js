@@ -11,6 +11,7 @@
  *   e     DEV-DARK-e：D-5 接上軍需 jun 之後的獸潮守方最壞情況（Geff 1、2；另列加通敵、加守線上評）；8.3 倒賣軍需一箱照真的買價賣、官單每件與每日上限
  *   c     DEV-DARK-c：D-1（爐匠長刀賣鐵鋪／黑攤／鬼市、機骨胚、私礦赤銅黑賣與報稅，照真的程式算價、真的在私礦口挖）、
  *         D-6（洪爐會、窯幫的黑買主：議價三檔的每日上限；所有店的貨架 × 這幾家，找「店裡買、黑市賣」的正利潤）
+ *   d     DEV-DARK-d：D-1 活捉灰髯狼／山豬／赤鬃異豬賣馴獸棚的每小時（真的打 --n 頭），對照打死賣皮肉；寄魂鋪收內丹的價
  *   沒給子指令＝全部。
  * 在 Node 裡照 tools/audit_lib.js 的清單載入（AUDIT_FULL＝含動態地點），每個種子一局新的。
  */
@@ -263,6 +264,55 @@ function darkC() {
   return out;
 }
 
+// ---------- DEV-DARK-d：D-1 活捉 → 馴獸棚（8.3 的兩列）；4.3 內丹、活獸的黑價 ----------
+// 真的打：平民起手（帶 2 瓶金創藥水），追到就打（不設陷、不先手）；命打到三成以下就活捉，打過頭（打死）就照殺算。
+// 每頭的時間照 audit_hunt.js：追蹤＋戰鬥與收拾 1.5 小時；另加枯骨獸徑 ⇄ 馴獸棚來回 1 小時、每趟賣 2 頭（每日收量）＝每頭 0.5 小時。
+// 對照：同樣打死，皮肉照灰窯天星的行情賣（audit_hunt.js 第 2 部分的「打獵 → 皮肉賣天星」）。
+function darkD() {
+  const N = opt('n', 200), HK = 1.5, TRIP = 0.5, out = {};
+  const run = (foe) => {
+    const o = { n: 0, cap: 0, overkill: 0, dead: 0, fled: 0, price: 0, killVal: 0, trap: 0 };
+    A.seeds(N, 300).forEach((sd) => {
+      const E = setup(sd), { G, K, S, D, W } = E; S.t = 5 * 1440 + 10 * 60; G._debug.addItem({ k: 'pot_hp', n: 2 }); G._debug.addItem({ k: 'trap', n: 1 });
+      const pr = D.PRICES.huiyao, val = () => S.pack.reduce((a, it) => a + (it && pr[it.k] && it.k !== 'pot_hp' && it.k !== 'trap' ? pr[it.k] * it.n : 0), 0), v0 = val(); // 只算這一戰多出來的
+      K.enterNode('kugu'); G._debug.startCombat([foe], { type: 'hunt', node: 'kugu' }); o.n++;
+      for (let i = 0; S.combat && i < 80 && !S.dead; i++) {
+        const c = S.combat, e = c.enemies[0], fr = S.hp / G.maxHp(), pot = G.countItem('pot_hp') > 0;
+        if (e.hp > 0 && e.hp <= e.max * W.SHL_DARK_HUNT.C.HP) { G.combatAction('do', 'sl_cap'); continue; }
+        if (fr < 0.45 && pot) { G.combatAction('potion'); continue; }
+        if (fr < 0.25 && !pot) { G.combatAction('retreat'); continue; }
+        G.combatAction(e.intent && e.intent.k === 'heavy' ? 'defend' : 'attack');
+      }
+      if (S.dead) { o.dead++; return; }
+      if (S.scene !== 'loot') { o.fled++; return; }
+      if (G.countItem('live_' + foe)) { o.cap++; o.trap += 8; S.known.xunshou = true; S.scene = 'town'; S.townTab = null; K.enterNode('xunshou'); G.setTab('xunshou_0'); o.price += G.sellPrice(S.pack.find((x) => x && x.k === 'live_' + foe)); }
+      else { o.overkill++; o.killVal += val() - v0; }
+    });
+    const hrs = o.n * HK + o.cap * TRIP;
+    return { foe, n: o.n, capPct: A.pct(o.cap, o.n), overkillPct: A.pct(o.overkill, o.n), deadPct: A.pct(o.dead, o.n), fledPct: A.pct(o.fled, o.n),
+      livePrice: o.cap ? r2(o.price / o.cap) : 0, perHour: r2((o.price + o.killVal - o.trap) / hrs), killValPerOverkill: o.overkill ? r2(o.killVal / o.overkill) : 0 };
+  };
+  out.live = ['wolf', 'boar', 'redboar'].map(run);
+  // 對照：打死、皮肉賣天星（不活捉）：同一套打法，命不設門檻
+  const kill = (foe) => {
+    let v = 0, n = 0, ok = 0;
+    A.seeds(N, 300).forEach((sd) => {
+      const E = setup(sd), { G, K, S, D } = E; S.t = 5 * 1440 + 10 * 60; G._debug.addItem({ k: 'pot_hp', n: 2 }); const pr = D.PRICES.huiyao, val = () => S.pack.reduce((a, it) => a + (it && pr[it.k] && it.k !== 'pot_hp' ? pr[it.k] * it.n : 0), 0), v0 = val();
+      K.enterNode('kugu'); G._debug.startCombat([foe], { type: 'hunt', node: 'kugu' }); n++;
+      if (fight(G, S) !== 'win') return; ok++;
+      v += val() - v0;
+    });
+    return { foe, n, winPct: A.pct(ok, n), valuePerKill: ok ? r2(v / ok) : 0, perHour: r2(v / (n * HK)) };
+  };
+  out.kill = ['wolf', 'boar', 'redboar'].map(kill);
+  // 4.3：內丹、活獸的黑價（議價 1.00）
+  {
+    const E = setup(5), { G, K, S, BK } = E; S.t = 3 * 1440 + 11 * 60; BK.X().known.guishi = true; S.scene = 'town'; S.townTab = null; K.enterNode('houxiang'); G.setTab('houxiang_2');
+    G._debug.addItem({ k: 'beast_core', n: 1 }); out.core = { jihun: G.sellPrice(S.pack.find((x) => x && x.k === 'beast_core')), duyinMarket: E.D.PRICES.duyin.beast_core };
+  }
+  return out;
+}
+
 // ---------- D-6 ----------
 // 規格 10.2 與第 4 節表上的黑買主（本包不上線，只在這裡臨時登記）
 const PLAN = [
@@ -319,6 +369,7 @@ if (want('a-d6')) res.d6 = d6();
 if (want('b')) res.b = darkB();
 if (want('e')) res.e = darkE();
 if (want('c')) res.c = darkC();
+if (want('d')) res.dd = darkD();
 if (argv.includes('--json')) { console.log(JSON.stringify(res)); process.exit(0); }
 if (res.d3) { console.log('== D-3 流向帳對匪勢（' + SEEDS + ' 種子 × ' + DAYS + ' 日，第 31 日起）OFF_CAP.B =', JSON.stringify(res.d3.cap)); console.log(' 不介入 ', JSON.stringify(res.d3.none)); console.log(' 每天 2 兵 5 藥', JSON.stringify(res.d3.feed)); }
 if (res.d4) console.log('== D-4 落款追查（每週 2 件匠印刀）', JSON.stringify(res.d4));
@@ -353,4 +404,9 @@ if (res.c) {
   console.log('== D-6 洪爐會、窯幫黑買主的每日上限（匪勢 60）'); c.daily.forEach((r) => console.log('  議價 ' + r.bargain.toFixed(2) + '  ' + r.id.padEnd(16) + r.at.padEnd(12) + ' 每件 ' + String(r.price).padStart(3) + ' × ' + r.cap + ' ＝ ' + r.max));
   console.log('  店貨被 take 擋下次數：' + c.blocked + '；店裡買、黑買主賣有正利潤的組合：' + c.loops.length + (c.loops.length ? '' : '（沒有）'));
   c.loops.slice(0, 12).forEach((l) => console.log('   ', JSON.stringify(l)));
+}
+if (res.dd) {
+  console.log('== DEV-DARK-d D-1 活捉 → 馴獸棚（每頭 1.5 小時＋來回攤 0.5 小時；打過頭的照皮肉賣天星算；扣夾子 8 兩）'); res.dd.live.forEach((r) => console.log('  ', JSON.stringify(r)));
+  console.log('== 對照：打死、皮肉賣天星（每頭 1.5 小時）'); res.dd.kill.forEach((r) => console.log('  ', JSON.stringify(r)));
+  console.log('== 4.3 寄魂鋪收內丹', JSON.stringify(res.dd.core));
 }

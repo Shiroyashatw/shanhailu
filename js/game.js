@@ -3361,6 +3361,7 @@ window.SHL = (function () {
       const n = S.pack.reduce((a, x) => a + (x && skey(x) === key ? x.n : 0), 0);
       A.push({ id: 'item:' + key, kind: 'item', item: it.k, key, name: itemName(it), ic: itemIcon(it), g: itemGlyph(it), n, disabled: combatDisabled(it), desc: it.m ? CR.fxLines(it.m.sk, it.m).concat((it.m.aff || []).map((a) => CR.K(it.m.sk).affixes[a].name)).join('、') : I.desc });
     });
+    TM.emit('combat.acts', { A, c }); // DEV-DARK-d：外掛的戰鬥動作（kind 'ext'，自帶 run(目標)；活捉在 js/dark_hunt.js）
     A.push({ id: 'wait', kind: 'wait', name: '待機', ic: 'a_wait', g: '等', desc: '調勻呼吸，疲累 −4。' });
     return A;
   }
@@ -3492,6 +3493,7 @@ window.SHL = (function () {
     if (!c.enemies[c.target] || c.enemies[c.target].hp <= 0) c.target = alive[0].idx;
     if (kind === 'do') {
       const a = combatActions().find((x) => x.id === arg); if (!a || a.disabled) return;
+      if (a.kind === 'ext') { FX = []; c.defend = false; c.evade = 0; c.shadow = false; a.run(c.enemies[c.target]); return atbHand(AT.act(a.id).w); } // DEV-DARK-d：外掛動作（活捉）
       kind = a.kind; arg = a.kind === 'item' ? S.pack.findIndex((x) => x && skey(x) === a.key) : a.id;
     }
     if (kind === 'potion') { const i = S.pack.findIndex((x) => x && x.k === 'pot_hp'); if (i < 0) { log('身上沒有金創藥水。', 'bad'); return emit(); } arg = i; kind = 'item'; }
@@ -3548,7 +3550,7 @@ window.SHL = (function () {
     S.fat = clamp(S.fat + 3, 0, 100);
     c.enemies.forEach((e) => {
       const E = D.ENEMIES[e.id];
-      if (E.beast && !(MG() && !MG().handMul('bo'))) { // DEV-MAGIC-d：兩手都廢，剝不了皮
+      if (E.beast && !e.caught && !(MG() && !MG().handMul('bo'))) { // DEV-DARK-d：活捉的不剝皮 // DEV-MAGIC-d：兩手都廢，剝不了皮
         let sk = ri(E.skin[0], E.skin[1]); const mt = ri(E.meat[0], E.meat[1]);
         if (sk && perk('bo', 25) && rnd() < 0.5) sk += 1;
         if (sk && rnd() < affixSum('skin') / 100) sk += 1;
