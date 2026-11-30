@@ -1,5 +1,8 @@
 /* 《山海錄》DEV-FORGE 洪爐會驗算（SPEC-FAC 第 5 節 F-2；SPEC-ROUTE 第 6 節）
  * 用法：node tools/audit_forge.js（NOCAP=1 拿掉同店上限做對照）
+ *   DEV-FAME-b（SPEC-FAME 13 第 3 項）：AUDIT_FAME=1 node tools/audit_forge.js ＝載入人事與名聲、玩家匠名天下聞名（作品身價 ×1.2），
+ *   第 2 部分之後多一段「實買實賣」：鐵鋪、軍械坊、軍需帳的兵甲真的買下（寫上作者）再賣回同一家店與其他收兵甲的店。
+ *   再加 NOWORTH=1 拿掉作者身價做對照。
  * 在 Node 裡照 index.html 載入遊戲（tools/audit_lib.js），真的走 setTab → buy → 打造（Craft.brew）→ sellPrice，不照表算。
  *   第 1 部分：同店「買料 → 打造 → 賣回」掃描：每家有賣打造用料、又收兵甲的店 × 每張已會的圖樣（只用這家店的料）×
  *             階級（匠徒、爐匠）× 議價加成 1.00／1.15／1.40 × 落款／不落款；稀有度擲骰固定成「一定升一級」（最壞情況）。
@@ -16,6 +19,8 @@ function game(kou) {
   const { W, G } = A.fresh(1129); const S = G.state, D = W.SHL_DATA, RT = W.SHL_ROUTE, CR = G.Craft;
   if (process.env.NOCAP) D.ROUTE.FORGE.cap = 99; // 對照：拿掉同店上限（NOCAP=1 node tools/audit_forge.js）
   S.attr.kou = kou; S.silver = 100000; S.world.tide = null; S.world.next = 1e9;
+  if (W.SHL_FAME) W.SHL_FAME.add('jiang', 500, { big: true, region: 'all' }); // AUDIT_FAME：匠名天下聞名
+  if (W.SHL_FAME && process.env.NOWORTH) D.FAME.EFFECT.worth = [1, 1, 1, 1, 1]; // 對照：拿掉作者身價（AUDIT_FAME=1 NOWORTH=1）
   S.equip.bag = G._debug.newEq('bag_fine').eq; while (S.pack.length < G.bagCap()) S.pack.push(null);
   const town = (bid) => { const B = D.BUILDINGS[bid]; S.scene = 'town'; S.loc = B.place; S.dead = null; S.t = Math.floor(S.t / 1440) * 1440 + 600; S.fat = 0; S.food = 80; S.hp = G.maxHp(); G.setTab(bid); };
   const member = (rk) => { RT.ensure(); S.ident.guilds.honglu = { rank: rk, since: 1, feats: [] }; CR.K('duan').recipes.forEach((R) => { if (!CR.knownList('duan').includes(R.id) && (R.grade === 'fan' || R.grade === 'liang' || R.id === 'p_batch')) CR.knownList('duan').push(R.id); }); }; // 這一包拿得到的圖樣：凡樣、良樣、制式刀槍（其他秘樣、古樣還拿不到）
@@ -76,6 +81,29 @@ BONUS.forEach(({ b, kou }) => [-1, 0, 1, 2].forEach((rk) => ['hy_smith', 'dy_smi
 })));
 eqBest.sort((a, b) => b.net - a.net).slice(0, 4).forEach((x) => console.log('- ' + x.txt + '（差 ' + x.net + '）'));
 console.log('\n共試 ' + eqTried + ' 組；穩賺 ' + eqLoops + ' 組。');
+
+// ================= 第 2b 部分（AUDIT_FAME）：店貨實買實賣，作者身價 =================
+if (process.env.AUDIT_FAME) {
+  console.log('\n## 2b. 店貨買下（寫上作者）立刻賣回同一家店、或拿到別家收兵甲的店（扣 5% 交易稅；AUDIT_FAME）\n');
+  let n2 = 0, w2 = 0; const b2 = [];
+  BONUS.forEach(({ b, kou }) => [-1, 2].forEach((rk) => ['hy_smith', 'dy_smith', 'px_quarter'].forEach((bid) => {
+    const g0 = game(kou); g0.town(bid); const len = g0.G.shopRows().length;
+    for (let i = 0; i < len; i++) {
+      const g = game(kou); if (rk >= 0) g.member(rk); g.town(bid);
+      const row = g.G.shopRows()[i]; if (!row || row.it.k !== 'eq' || g.G.rowLocked(row) || g.G.eqBase(row.it.eq).slot === 'bag') continue;
+      g.S.pack = g.S.pack.map(() => null); g.G.selectShop(i); const s0 = g.S.silver; g.G.buy(); const pay = s0 - g.S.silver; if (!pay) continue;
+      const it = g.S.pack.find((x) => x && x.k === 'eq'); if (!it) continue;
+      const W = g.W.SHL_FAME.worth(it.eq);
+      ['hy_smith', 'dy_smith', 'px_quarter'].forEach((to) => {
+        g.town(to); const p = g.G.sellPrice(it); if (!p) return; const got = p - Math.floor(p * 0.05);
+        n2++; if (got > pay) w2++;
+        b2.push({ net: got - pay, txt: '議價 ' + b + '・' + (rk < 0 ? '沒入會' : '爐匠') + '・' + g.D.BUILDINGS[bid].name + '買 ' + it.eq.name + '（' + (it.eq.sign && it.eq.sign.an ? it.eq.sign.an : '作坊') + '，身價 ×' + W + '）' + pay + ' → ' + g.D.BUILDINGS[to].name + '賣 ' + got });
+      });
+    }
+  })));
+  b2.sort((a, b) => b.net - a.net).slice(0, 6).forEach((x) => console.log('- ' + x.txt + '（差 ' + x.net + '）'));
+  console.log('\n共試 ' + n2 + ' 組；穩賺 ' + w2 + ' 組。');
+}
 
 // ================= 第 3 部分 =================
 console.log('\n## 3. 每小時收入（議價 1.00；挖一塊礦 2 小時）\n');

@@ -55,6 +55,21 @@
       forge_blue: '打出好刀', forge_rare: '打出稀罕兵器', order: '接訂製單', order_q: '接訂製單',
       heal: '會看病', heal_sev: '救過重症', plague_cure: '在疫棚看病', plague_held: '壓住時疫', save_life: '救過人',
     },
+    // ---- DEV-FAME-b 作者名（第 7 節、8.1）----
+    // 職位現任的預設名聲（不存檔；一有變動才寫進 S.fame.npc）
+    SEAT_FAME: { seat_hy_smith: { jiang: 30 }, seat_dy_smith: { jiang: 40 }, seat_px_drill: { wu: 60 }, seat_dy_recruit: { wu: 50 },
+      seat_px_medic: { yi: 40 }, seat_hy_apoth: { yi: 30 }, seat_dy_apoth: { yi: 25 } },
+    // 作坊：官造只記作坊（軍需帳的店貨寫 sign.ws；從軍的制式裝備直接讀 eq.bound，不另存）；石記、軍械坊的店貨另記買下那一刻的現任（by、an）
+    WORKS: { dawn: '破曉軍坊', warlord: '白虎軍坊', shiji: '石記', junxie: '軍械坊' },
+    OFFICIAL: ['dawn', 'warlord'],
+    SHOP_WS: { hy_smith: 'shiji', dy_smith: 'junxie', px_quarter: 'dawn' },
+    ANCIENT: { blue: 0.3, rare: 0.6 },                     // 7.1 掉落、賭貨帶古匠名的機率
+    ANCIENT_N: 4096,                                       // 古匠種子 sign.as 的範圍
+  };
+  D.FAME_MASTERS = {                                       // 7.5 傳奇的名匠（暫名）
+    yuan: { name: '淵叟', legend: '鎮淵古刃', line: '天裂以前在西山打刀的老匠，刀上不刻字，只刻一道水紋。' },
+    lin: { name: '鱗娘', legend: '沉淵鱗甲', line: '傳說她拿祭蛇的鱗片一片片縫上去。' },
+    gu: { name: '無名骨師', legend: '山海骨符', line: '骨頭上的字不是這一朝的。' },
   };
   D.FAME_STR = {
     tab: '名聲',
@@ -81,5 +96,11 @@
       forge_blue: '打出良品', forge_rare: '打出稀有', order: '訂製單交件', order_q: '良品訂製單交件',
       heal: '行醫治好一位', heal_sev: '治好重症', plague_cure: '疫棚治好一位', plague_held: '控住時疫', save_life: '路上救命', test: '測試',
     },
+    // DEV-FAME-b 提示卡（9.5）、對白（7.4②，待 LOC）、墓誌銘（7.4⑤）
+    by: { you: '{name}打造・{mark}', unsigned: '無名作（你打的，沒有落款）', npc: '{ws}{name}打造', famed: '（名匠）', works: '{ws}造', ancient: '古匠{name}所造', master: '{name}所鑄' },
+    worth: '（名匠之作 ×{m}）',
+    said: { mine: '這是我打的。用得還順手吧？', elder: '這是我師父那一輩打的，現在打不出這種火候了。', yours: '你的手藝。', famed: '{name}打的？難得。' },
+    epiWorks: '留在世上的作品 {n} 件',
+    epiBest: '最有名的一件：{name}',
   };
 })();
