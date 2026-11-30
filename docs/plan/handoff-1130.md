@@ -186,7 +186,9 @@
 - 三件事：(1) 地圖點位整合——相鄰的小地點併進一個點，進去之後才分；(2) 輿圖與地點用「像素立牌＋有景深與光影的立體場景」呈現，底是水墨；(3) 趕路時有一個人物在地圖上走。
 - 「HD-2D」是製作人指的呈現手法（像素人物配有景深、光影的立體場景），做的是自己的樣子（水墨、山海經），不照抄任何一款遊戲的畫面，遊戲裡也不用這個詞。
 
-**進度（2026-11-30 晚）**：ART2-a、ART2-b、ART2-c、GUIDE-b、GUIDE-c、試玩前小修（FIX-PLAY）、EVIL-QQ、EVIL-HS 都已合進開發分支，還沒進 `main`；全套 72 套、4,206 項全過（`586c83e`）。ART2-d（赤石廢礦與灰窯鎮的地方場景）開發中。這一波回來的題在 `decisions-pending-1129.md` 第 26 節（22 題，還沒回）。ART2-d 合完就是完整直切片：跑全套、截圖給製作人看，請他決定要不要全面鋪開、要不要進 `main`。
+**進度（2026-11-30 晚）**：ART2-a、ART2-b、ART2-c、GUIDE-b、GUIDE-c、試玩前小修（FIX-PLAY）、EVIL-QQ、EVIL-HS 都已合進開發分支，還沒進 `main`；全套 72 套、4,206 項全過（`586c83e`）。**ART2-d 也已合（`3e106a5`），美術直切片四包做完**，等製作人看過決定要不要全面鋪開、要不要進 `main`。這一波回來的題在 `decisions-pending-1129.md` 第 26 節（25 題，還沒回）。
+
+- **ART2-d 留下的接口**：新檔 `js/ui_local.js`（`SHL_LOCAL.after($C, S)`、`SHL_LOCAL.walker()`），只在赤石廢礦、灰窯鎮生效；testid `local`、`local-pc`、`walker-pc`、`local-veil`；`spot-*`、`gpt-*`、`bld-*`、`act-*`、`npc-*` 不變，只是挪到立牌上。`scenes_site.js` 的擺件拆成小函式並有 `PROPS`、`out.prop()`；`scenes_town.js` 有 `reg.planUrl`；`icons_stand.js` 的 `fig`、`figUrl` 多一個換色參數。**PixiJS 現在一開局在灰窯鎮就會載入**（以前要打開輿圖才載）。沒做：遠近模糊、小人被立牌擋住、有名字的鎮民換走路幀、退回模式的區內走動小人。ART2-d 合完就是完整直切片：跑全套、截圖給製作人看，請他決定要不要全面鋪開、要不要進 `main`。
 
 - **ART2-c 留下的接口**：新檔 `js/icons_stand.js`（立牌與小人的像素格）、`js/ui_world_stand.js`（輿圖立牌）、`js/ui_trip.js`（趕路重播）。`HOOKS.lastTrip` 有 `from/to/n/t1/tollStop`，沒有 `event`、`dead`（畫面看結算後的 `S.scene`、`S.dead`）。小人是 DOM 小圖（SVG 的路疊在畫布上面，放畫布裡會被路蓋住）。選單「趕路演出」存在 localStorage `shl-trip`。區內走動的演出留給 ART2-d。`D.NODE_AT` 又挪了 4 個點（關前稅卡、酉神裂口、鹽井村、鴉巢）；題款在倍率 8 以上改成 DOM 的角落直書。
 - **ART2-c 的題（還沒回）**：夜裡立牌要不要少壓暗一點（建議維持）；小人放大 2 倍像棋子（建議維持）。沒做的：雨雪大霧時小人周圍的霧、第二區 10 張立牌（借灰窯原的）、真顯示卡的數字。
