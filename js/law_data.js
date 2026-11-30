@@ -149,6 +149,7 @@
     longquest_expire: { cls: 'none', play: '已接：長期委託逾期（K 0、W 0，只走破曉聲望罰）' },
     break_quarantine: { cls: 'evil', base: 2, play: '已接：時疫設卡時偷出城（js/evt_plague.js；罪名由盤查加）' },
     profiteer: { cls: 'evil', base: 2, play: '已接：疫期把清瘟散賣給黑市（js/evt_plague.js）' },
+    pit_kill: { cls: 'evil', base: 4, play: '已接：鬥坑打死鬥士（js/pit.js；呼叫端一律 seen，不加通緝）' }, // DEV-ARENA-b（SPEC-ARENA 6.4）
   };
 
   // 3.1 T 對象係數（取適用者的最大值，上限 2.0）

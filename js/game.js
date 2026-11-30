@@ -2824,7 +2824,7 @@ window.SHL = (function () {
   function windName(w) { w = w || windAt(); return D.WX.WIND.NAMES[w.level] + (w.level ? '・' + wxTx(D.WX_STR.windDir, { dir: D.WX.WIND.DIR_NAMES[w.dir] }) : ''); }
   function wxDayName(f) { return D.TIME_STR.weather[f.weather] + (f.storm ? '・午後' + D.WX_STR.storm : ''); }
   function evStrike(kind, t) { const e = wxEvent(t); return !!(e && e.phase === 'strike' && (!kind || e.kind === kind)); }
-  function outdoorWx() { const N = D.NODES[S.loc]; return !(N && N.kind === 'dungeon'); } // 地城不看天候（SPEC-TIME B14）
+  function outdoorWx() { const N = D.NODES[S.loc]; return !(N && (N.kind === 'dungeon' || N.indoor)); } // 地城不看天候（SPEC-TIME B14）；indoor：DEV-ARENA-b 後巷（鬥坑在屋裡）
   function sheltered() { return TM.sheltered(S); }
   // DEV-BAL1（數值抽查 1129 問題 5）：擋風處——風對「每根柴燒多久」的倍率與風的寒意加成都不算。
   // 天然遮蔽處，或此地已搭好的油布棚；颶風來襲時油布棚撐不住（不算）；趕路途中不算（人不在棚裡）

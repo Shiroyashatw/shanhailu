@@ -76,7 +76,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   const URL = base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0';
 
   // ================= 改動前的對照：擋掉 black_data.js 與 black.js =================
-  const SNAP = `return { prices: JSON.stringify(D.PRICES), blds: JSON.stringify(Object.keys(D.BUILDINGS).filter((b) => !/^(heitan|houxiang|yanlupeng|shoupai|luzhang)_/.test(b)).map((b) => [b, D.BUILDINGS[b].buys, D.BUILDINGS[b].buyMult, D.BUILDINGS[b].stock])) };`;
+  const SNAP = `return { prices: JSON.stringify(D.PRICES), blds: JSON.stringify(Object.keys(D.BUILDINGS).filter((b) => !/^(heitan|houxiang|yanlupeng|shoupai|luzhang|hx)_/.test(b)).map((b) => [b, D.BUILDINGS[b].buys, D.BUILDINGS[b].buyMult, D.BUILDINGS[b].stock])) };`;
   const old = await browser.newPage({ viewport: { width: 1280, height: 720 } }); watch(old);
   await old.route(/js\/black(_data)?\.js$/, (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
   await old.goto(URL); await old.waitForSelector('[data-testid=town]');
