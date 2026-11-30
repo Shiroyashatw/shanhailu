@@ -1467,7 +1467,7 @@ window.SHL = (function () {
   // DEV-NPC-B1（SPEC-NPC-B 第 8 節）：{np:np_*}＝該職位現任的稱呼（NPC.callName）；空缺或沒有 NPC 系統時換成職位名
   function npName(id) { const p = NPC && NPC.holderOf(id), s = D.SEAT_OF && D.SEATS[D.SEAT_OF[id]]; return p ? NPC.callName(p) : s ? s.title : (D.NPCS[id] || {}).name || ''; }
   function fillLine(t) { return t ? String(t).replace(/\{sur\}/g, (S && S.name && S.name.sur) || '').replace(/\{np:(\w+)\}/g, (m, id) => npName(id)) : t; }
-  function npcLine(npc, kind) { const L = LORE().NPC[npc]; if (!L) return ''; const a = L[kind]; const t = fillLine(Array.isArray(a) ? (a.length ? pick(a) : '') : a || ''); return kind === 'greet' && window.SHL_FAME ? window.SHL_FAME.greet(npc, t) : t; } // DEV-FAME-a：有名時招呼前面加稱呼
+  function npcLine(npc, kind) { const L = LORE().NPC[npc]; if (!L) return ''; const a = L[kind]; const t0 = Array.isArray(a) ? (a.length ? pick(a) : '') : a || ''; const t = fillLine((kind === 'greet' && L.greetFav && FAVOR() && FAVOR().greet(L.greetFav)) || t0); return kind === 'greet' && window.SHL_FAME ? window.SHL_FAME.greet(npc, t) : t; } // DEV-FAME-a：有名時招呼前面加稱呼；DEV-FAVOR-b 2.4：招呼語依地方好感換一句（greetFav；原句照抽，不動 S.rng 的序列）
   // 進建築（null＝回到街上）
   function setTab(t) {
     // DEV-NODE：新地點的建築從野外畫面進出（借用城鎮的建築面板；離開回到野外畫面）
@@ -1506,10 +1506,12 @@ window.SHL = (function () {
     if (rowLocked(row)) { log('這件貨不賣生客：' + Object.keys(row.rep).map((f) => D.FACTIONS[f].name + '聲望 ' + row.rep[f]).join('、') + '。', 'bad'); return emit(); }
     const qty = row.it.k === 'eq' ? 1 : Math.min(tr.qty, row.stock);
     const cost = buyPrice(row) * qty;
-    if (S.silver < cost && !(NPC && NPC.relCredit && NPC.relCredit(bld(), cost - S.silver))) { log('銀兩不足。', 'bad'); return emit(); } // DEV-NPC-B1：老交情的店可以賒帳
+    // 銀兩不夠時賒帳：DEV-NPC-B1 老交情（他的店）、DEV-FAVOR-b 地方好感（自己人以上，地方的店）。確定買得成才記帳（舊版先給錢，行囊放不下時帳仍記著）
+    const broke = () => { const B = bld(), short = cost - S.silver; if (short <= 0 || (NPC && NPC.relCredit && NPC.relCredit(B, short)) || (FAVOR() && FAVOR().credit(B, short))) return false; log('銀兩不足。', 'bad'); emit(); return true; };
     if (row.it.k === 'eq') {
       const eq = row.it.eq;
       if (eqBase(eq).slot === 'bag') {
+        if (broke()) return;
         // 背包商品化：買下即換上，舊包落入行囊／地面
         const old = S.equip.bag;
         S.equip.bag = eq; padPack();
@@ -1517,6 +1519,7 @@ window.SHL = (function () {
         log('買下並換上' + eq.name + '（' + eqBase(eq).bag + ' 格），舊包收進行囊。', 'good');
       } else {
         if (!canAdd(row.it)) { log('行囊已滿。', 'bad'); return emit(); }
+        if (broke()) return;
         addItem(row.it); log('買下' + itemName(row.it));
       }
       if (window.SHL_FAME) window.SHL_FAME.sign(eq, { bid: S.townTab }); // DEV-FAME-b：店貨的作者＝成交那一刻的現任匠人
@@ -1527,6 +1530,7 @@ window.SHL = (function () {
       const it = { k: row.it.k, n: qty };
       if (D.ITEMS[it.k].grade) it.q = D.ITEMS[it.k].grade; // DEV-CRAFT：基本品級不是凡品的材料（骨粉）買來就是那個品級
       if (!canAdd(it)) { log('行囊放不下。', 'bad'); return emit(); }
+      if (broke()) return;
       addItem(it); S.silver -= cost; row.stock -= qty;
       log('買下' + D.ITEMS[it.k].name + ' ×' + qty + '，' + cost + ' 兩');
       if (row.stock <= 0) { rows.splice(tr.idx, 1); S.trade = null; } else tr.qty = 1;
@@ -1591,7 +1595,7 @@ window.SHL = (function () {
     const mi = LAW ? LAW.priceMult({ type: 'inn' }) : 1, mt = LAW ? LAW.priceMult({ type: 'tea' }) : 1, mc = LAW ? LAW.crowMult() : { price: 1, report: 1 };
     const r = (x) => Math.round(x), B = bld(); // DEV-NODE：借宿價、茶價讀目前所在建築（聚落 5–6 兩、難民營一碗 1 兩）
     const FV = FAVOR(), lg = (n) => (FV ? FV.lodge(n) : n); // DEV-FAVOR 4.1：借宿依地方好感（仇視 ×1.5、熟面以上 −1 兩）
-    return { rest: lg(r((B && B.rest ? B.rest : 8) * m * mi)), soup: r(3 * m * mi), rumor: FV ? FV.rumor(perk('tan', 50) ? Math.ceil(D.RUMOR.cost / 2) : D.RUMOR.cost).cost : perk('tan', 50) ? Math.ceil(D.RUMOR.cost / 2) : D.RUMOR.cost, tea: r((B && B.tea !== undefined ? B.tea : 2) * mt), nap: r(2 * mt), heal: ROUTE ? Math.ceil(6 * ROUTE.svcMult('heal')) : 6, cleanse: 15, bunk: repOk('dawn', 5) ? 0 : 4, lodge: lg(B && B.lodge ? B.lodge : D.BUILDINGS.sg_tent.lodge), drill: 15, pozhen: 30, judge: r(8 * mc.price), yaying: r(40 * mc.price), report: 8 * mc.report };
+    return { rest: lg(r((B && B.rest ? B.rest : 8) * m * mi)), soup: r(3 * m * mi), rumor: FV ? FV.rumor(perk('tan', 50) ? Math.ceil(D.RUMOR.cost / 2) : D.RUMOR.cost).cost : perk('tan', 50) ? Math.ceil(D.RUMOR.cost / 2) : D.RUMOR.cost, tea: r((B && B.tea !== undefined ? B.tea : 2) * mt), nap: r(2 * mt), heal: ROUTE ? Math.ceil(6 * ROUTE.svcMult('heal')) : 6, cleanse: 15, bunk: repOk('dawn', 5) ? 0 : 4, lodge: FV && FV.freeLodge(B) ? 0 : lg(B && B.lodge ? B.lodge : D.BUILDINGS.sg_tent.lodge), drill: 15, pozhen: 30, judge: r(8 * mc.price), yaying: r(40 * mc.price), report: 8 * mc.report };
   }
   // 建築服務：一律先檢查人在不在那種建築裡
   function service(k, arg) {
@@ -1626,6 +1630,7 @@ window.SHL = (function () {
       // DEV-BAL2（數值抽查 1129 問題 4）：撿骨師營地借宿，6 兩一夜，睡法照通鋪（疲累清零、寒意歸 0、生命 +30）。
       // 撿骨師不屬於任何勢力，不看善惡段、不看通緝；LAW.refuse 本來就不擋 bone 型的店，這裡也不另加門檻
       case 'lodge': { const B = bld(); if (!inBld('bone') || !B.lodge || !pay(c.lodge)) return;
+        if (FAVOR()) FAVOR().lodged(); // DEV-FAVOR-b：恩人的聚落每 3 日免費一晚，睡下前記日
         if (SICK) SICK.beginSleep('bed');
         sleepToMorning({ hpFloor: 1 }); S.fat = 0; S.cold = 0; S.hp = Math.min(maxHp(), S.hp + 30);
         log('撿骨師朝帳子角落的草蓆抬了抬下巴，沒問你是誰。睡了一夜，疲累清零、寒意退盡、生命 +30。', 'good');

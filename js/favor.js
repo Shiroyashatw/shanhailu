@@ -3,7 +3,9 @@
  * 來源：law.deed（SHL_LAW.act 發）、quest.claimed（game.js 交委託發）、heal.cured（route_heal.js）、dyn.ev.start／dyn.ev.end（動態事件）。
  * 效果掛點：LAW.priceMult（priceAdd）、game.js innCost／hearRumor／genQuests／questReward／enterNode、LAW.pDetect（cover）、black.js 灰窯眼線（informerMult）。
  * 存檔 S.favor 缺時補空物件（不做舊檔相容）。生面（−14.9～+14.9）時所有效果都是 1／0，不擲任何骰。
- * DEV-FAVOR-b（賒帳、捐輸、通風報信、送吃、免費借宿、聚落收留通緝第 2 檔、greetFav）不在這一檔；個人交情只留 personal() 接口。 */
+ * DEV-FAVOR-b（第 4.3、4.4 節、3.2 捐輸、Q5）：賒帳 credit／repay（game.js buy 確定買得成才記）、捐輸 donate、通風報信（20:00）、恩人送吃（05:00）、
+ *   恩人聚落免費借宿 freeLodge／lodged（game.js innCost、service lodge）、收留通緝第 2 檔 shelter（law.js refuse）、招呼語 greet（lore.js 的 greetFav）。
+ * 個人交情只留 personal() 接口。 */
 'use strict';
 
 window.SHL_FAVOR = (function () {
@@ -21,7 +23,7 @@ window.SHL_FAVOR = (function () {
   const LAW = () => window.SHL_LAW;
   function F() {
     const s = S(); if (!s.favor) s.favor = {};
-    const f = s.favor; ['v', 'peak', 'last', 'day', 'log', 'evTown'].forEach((k) => { if (!f[k]) f[k] = {}; });
+    const f = s.favor; ['v', 'peak', 'last', 'day', 'log', 'evTown', 'debt', 'gift', 'free', 'tip'].forEach((k) => { if (!f[k]) f[k] = {}; });
     return f;
   }
 
@@ -133,9 +135,12 @@ window.SHL_FAVOR = (function () {
 
   // ================= 效果（4.1、4.2、4.4） =================
   // 價錢：只管「地方的店」；給 LAW.priceMult 的加法用。客棧住宿另看 lodge()；新任掌櫃 3 日內不給折扣（加價照樣）
+  function localOf(B) {
+    if (!B || B.faction === 'star' || B.faction === 'dawn') return null;
+    const p = placeOf(B.place || S().loc); return p && !C.PLACES[p].noPrice ? p : null;
+  }
   function priceAdd(B) {
-    if (!B || B.faction === 'star' || B.faction === 'dawn' || B.type === 'inn') return 0;
-    const p = placeOf(B.place || S().loc); if (!p || C.PLACES[p].noPrice) return 0;
+    const p = B && B.type !== 'inn' ? localOf(B) : null; if (!p) return 0;
     const m = at(C.PRICE, p); if (m === undefined) return 0;
     const NPC = window.SHL_NPC;
     if (m < 1 && B.npc && NPC && NPC.fresh(B.npc)) return 0;
@@ -178,6 +183,70 @@ window.SHL_FAVOR = (function () {
     skip = id; K.log(STR.inform, 'bad');
     Lw.openCheck(id, jur, [], { title: tx(STR.informTitle, { place: nm(id) }), then: 'enter' });
   }
+  // ================= DEV-FAVOR-b =================
+  const today = () => K.dayOf(S().t);
+  const btn = (v, label, sub, gold) => '<button class="btn' + (gold ? ' gold' : '') + '" data-a="favor" data-v="' + v + '" data-testid="favor-' + v + '" title="' + esc(sub) + '">' + esc(label) + '</button>';
+  // 賒帳（4.3）：地方的店、銀兩不夠時記帳；自己人 20／恩人 50，10 日內在該地方的店還清。帳記在地方，掌櫃換人照樣在（Q7）
+  // game.js buy() 在確定買得成之後才呼叫（跟個人關係的 relCredit 同一處）
+  function credit(B, short) {
+    const p = localOf(B), lim = p ? at(C.CREDIT, p) : undefined; if (!lim || short <= 0) return false;
+    const f = F(), d = f.debt[p], n = (d ? d.n : 0) + short; if (n > lim) return false;
+    const due = d ? d.due : today() + C.CREDIT.days;
+    f.debt[p] = { n, due }; S().silver += short;
+    K.log(tx(STR.credit, { place: nm(p), n: short, due }), '');
+    return true;
+  }
+  function repay() {
+    const s = S(), p = localOf(K.bld()), d = p && s.favor && s.favor.debt[p]; if (!d) return false;
+    if (s.silver < d.n) { K.log(STR.poor, 'bad'); return false; }
+    s.silver -= d.n; delete s.favor.debt[p]; K.log(tx(STR.repay, { place: nm(p), n: d.n }), 'good'); return true;
+  }
+  // 捐輸（3.2）：鎮衙、關樓，一次 10 兩進該鎮財庫；每 10 兩 +1，每日從捐輸來的最多 +2（也照每日上限）
+  function donate() {
+    const s = S(), p = C.DONATE.at[s.townTab], n = C.DONATE.per; if (!p || s.scene !== 'town') return false;
+    if (s.silver < n) { K.log(STR.poor, 'bad'); return false; }
+    s.silver -= n; const t = K.townOf(p); if (t) t.T = K.r2(t.T + n);
+    K.log(tx(STR.donate, { place: nm(p), n }), '');
+    const f = F(), wd = wday(); let d = f.day[p]; if (!d || d.d !== wd) d = f.day[p] = { d: wd, gain: 0 };
+    if ((d.donate || 0) < C.DONATE.dayCap) d.donate = r1((d.donate || 0) + add(p, C.DONATE.gain, 'donate'));
+    return true;
+  }
+  // 恩人的聚落：收留通緝第 2 檔（Q5）、借宿每 3 日免費一晚
+  const settle = (B) => (B && B.asInn && C.PLACES[B.place] ? B.place : null);
+  const shelter = (B) => { const p = settle(B); return !!p && tier(p) === 'grace'; };
+  function freeLodge(B) {
+    const p = settle(B || K.bld()), every = p ? at(C.FREE_LODGE, p) : undefined; if (!every) return false;
+    const l = S().favor && S().favor.free[p]; return l === undefined || today() - l >= every;
+  }
+  function lodged() { const B = K.bld(); if (freeLodge(B)) { F().free[B.place] = today(); K.log(STR.freeLodge, 'good'); } }
+  // 每日：賒帳逾期（05:00）、恩人送吃（05:00，人在那裡）、通風報信（20:00，人在那裡、通緝到賞金獵人會來的檔）
+  TM.on('time.phase', (e) => {
+    const s = S(); if (!s || !s.favor || s.dead) return;
+    const f = F(), d = K.dayOf(e.t), here = C.PLACES[s.loc] ? s.loc : null;
+    if (e.to === 'dawn') {
+      Object.keys(f.debt).forEach((p) => { if (f.debt[p].due >= d) return; delete f.debt[p]; K.log(tx(STR.late, { place: nm(p) }), 'bad'); add(p, C.CREDIT.penalty, 'creditLate'); });
+      const g = here && at(C.GIFT, here), it = g && { k: g.item[0], n: g.item[1] };
+      if (g && (f.gift[here] === undefined || d - f.gift[here] >= g.every) && K.canAdd(it)) { K.addItem(it); f.gift[here] = d; K.log(tx(STR.gift, { place: nm(here), item: D.ITEMS[it.k].name, n: it.n }), 'good'); }
+    }
+    if (e.to === 'night' && here && ORDER.indexOf(tier(here)) >= ORDER.indexOf('kin') && LAW()) {
+      const w = s.wanted[LAW().jurAt(here)];
+      if (w && w.tier >= C.TIP.tier && !(f.tip[here] !== undefined && d - f.tip[here] < C.TIP.gap)) { f.tip[here] = d; K.log(STR.tip, 'good'); }
+    }
+  });
+  // 店主的招呼語依檔換一句（2.4）：lore.js 的 greetFav { cold, known, grace }；生面或沒寫回 undefined（用原本那句）
+  const greet = (tbl) => (tbl && S() && C.PLACES[S().loc] ? at(tbl, S().loc) : undefined);
+  function bldBtn(S0, B) {
+    const s = S(); if (!s) return ''; let h = '';
+    if (C.DONATE.at[s.townTab]) h += btn('donate', tx(STR.btn.donate, { n: C.DONATE.per }), tx(STR.donateSub, { n: C.DONATE.per }));
+    const p = localOf(B), d = p && s.favor && s.favor.debt[p];
+    if (d) h += btn('repay', tx(STR.btn.repay, { n: d.n }), tx(STR.debt, { place: nm(p), n: d.n, due: d.due }), true);
+    return h;
+  }
+  function uiAct(v) {
+    if (!S() || S().dead) return;
+    if (v === 'donate') donate(); else if (v === 'repay') repay();
+    K.commit();
+  }
   function personal(pid) { const N = window.SHL_NPC; return N && N.personal ? N.personal(pid) : 0; } // 個人交情接口（第 6 節）：DEV-NPC-B1 的關係（js/npcb.js）；沒載入時 0
 
   // ================= 顯示（2.4） =================
@@ -197,6 +266,7 @@ window.SHL_FAVOR = (function () {
   }
 
   const api = { add, of, tier, tierOfV, placeOf, priceAdd, lodge, rumor, questMax, questMult, questTaken, cover, informP, informerMult, entered, personal,
+    credit, repay, donate, shelter, freeLodge, lodged, greet, bldBtn, uiAct,
     daily, noteText, callOf, journalHtml, tabName: () => STR.tab, F, PLACES: Object.keys(C.PLACES) };
   return api;
 })();
