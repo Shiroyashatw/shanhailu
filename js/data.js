@@ -165,7 +165,7 @@ window.SHL_DATA = (function () {
     bug: { name: '毒蟲', g: '蟲', lv: 0, hp: 12, dmg: [2, 4], spd: 14, armor: 0, beast: true, pat: ['atk', 'bleed'], skin: [0, 0], meat: [0, 0], extra: 'vine_du' },
     redboar: { name: '赤鬃異豬', g: '異', ic: 'boar', lv: 40, hp: 58, dmg: [7, 10], heavy: [16, 21], spd: 10, armor: 3, beast: true, rare: true, pat: ['atk', 'charge', 'bleed', 'atk', 'guard'], skin: [2, 3], meat: [2, 2] },
     bandit: { name: '劫匪', g: '匪', lv: 15, hp: 26, dmg: [5, 8], heavy: [12, 15], spd: 10, armor: 3, pat: ['atk', 'charge', 'guard', 'atk'], silver: [3, 7] }, // DEV-04：掉落 8–20→3–7（SPEC-01 v0.4 §4.9、S4c）
-    corpse: { name: '窯屍', g: '屍', lv: 15, hp: 26, dmg: [4, 7], heavy: [12, 16], spd: 6, armor: 2, pat: ['atk', 'charge', 'atk', 'guard'] },
+    corpse: { name: '窯屍', g: '屍', lv: 15, hp: 26, dmg: [4, 7], heavy: [12, 16], spd: 8, armor: 2, pat: ['atk', 'charge', 'atk', 'guard'] }, // DEV-ATB-3：速度 6→8（行動條下押前線太容易，SPEC-ATB DEV-ATB-3 調整紀錄）
     corpse_king: { name: '窯屍王', g: '王', lv: 35, hp: 60, dmg: [6, 9], heavy: [16, 22], spd: 7, armor: 4, boss: true, pat: ['atk', 'charge', 'bleed', 'atk', 'guard'] },
     serpent: { name: '沉淵祭蛇', g: '蛇', lv: 35, hp: 40, dmg: [7, 10], spd: 13, armor: 2, pat: ['atk', 'bleed', 'atk', 'guard'] },
     shaman: { name: '祭窟巫祝', g: '巫', lv: 55, hp: 95, dmg: [9, 12], heavy: [22, 28], spd: 9, armor: 5, boss: true, pat: ['atk', 'charge', 'bleed', 'guard', 'atk'] },
@@ -173,7 +173,7 @@ window.SHL_DATA = (function () {
     bogcorpse: { name: '沼屍', g: '沼', lv: 30, hp: 42, dmg: [6, 9], heavy: [14, 18], spd: 5, armor: 3, pat: ['atk', 'poison', 'charge', 'atk'] },
     deserter: { name: '逃兵', g: '逃', lv: 20, hp: 30, dmg: [5, 8], heavy: [12, 16], spd: 10, armor: 4, pat: ['atk', 'guard', 'charge', 'atk'], silver: [6, 16], drop: ['dogtag', 0.4] },
     wraith: { name: '紅霧妖', g: '霧', lv: 45, hp: 34, dmg: [7, 10], spd: 13, armor: 0, pat: ['corrupt', 'atk', 'bleed'] },
-    soldier_dead: { name: '遠征亡卒', g: '卒', lv: 50, hp: 50, dmg: [8, 11], heavy: [18, 24], spd: 8, armor: 6, pat: ['atk', 'guard', 'charge', 'atk'], drop: ['dogtag', 0.6] },
+    soldier_dead: { name: '遠征亡卒', g: '卒', lv: 50, hp: 50, dmg: [8, 11], heavy: [18, 24], spd: 9, armor: 6, pat: ['atk', 'guard', 'charge', 'atk'], drop: ['dogtag', 0.6] }, // DEV-ATB-3：速度 8→9（同上）
     rooster: { name: '酉神殘影', g: '酉', lv: 80, hp: 160, dmg: [11, 15], heavy: [26, 34], spd: 12, armor: 5, boss: true, pat: ['atk', 'corrupt', 'charge', 'bleed', 'atk', 'guard'] },
     golem: { name: '守墓俑', g: '俑', lv: 40, hp: 55, dmg: [6, 9], heavy: [16, 20], spd: 5, armor: 9, pat: ['guard', 'atk', 'charge', 'atk'] },
     tomblord: { name: '墓主', g: '墓', lv: 60, hp: 100, dmg: [9, 12], heavy: [20, 26], spd: 8, armor: 6, boss: true, pat: ['atk', 'drain', 'charge', 'bleed', 'guard'] },

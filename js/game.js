@@ -3192,7 +3192,7 @@ window.SHL = (function () {
     if (opts.ambush || c.fogFirst === 'foe') {
       if (opts.ambush) c.atb.you.b = 0;
       enemies.slice().sort((a, b) => b.spd - a.spd || a.idx - b.idx).forEach((e) => { if (e.hp > 0 && S.hp > 0) { e.b = 100; enemyAct(e); e.b = 100 - D.ATB.FOE_W; if (e.hp > 0) rollIntent(e); } });
-      if (checkDeath()) return;
+      if (sparLost() || checkDeath()) return;
     }
     TM.emit('combat.start', { ctx, enemies }); // DEV-HUNT：設陷（開場失衡）；DEV-GRAVE：墓主不安
     enemies.forEach((e) => { if (e.hp > 0) stagNow(e, true); });
@@ -3214,9 +3214,17 @@ window.SHL = (function () {
       if (e.hp <= 0) return; stagNow(e);
       if (D.ENEMIES[e.id].boss && !e.raged && e.hp <= e.max / 2) { e.raged = true; log(e.name + '狂怒了！', 'bad'); fx({ t: 'e_text', i: e.idx, text: '狂怒', bad: true }); if (e.intent && e.intent.range) e.intent.range = e.intent.range.map((x) => Math.round(x * 1.3)); }
     });
-    if (checkDeath()) return true;
+    if (sparLost() || checkDeath()) return true;
     if (c.enemies.every((e) => e.hp <= 0)) { victory(); return true; }
     return false;
+  }
+  // 比武不致死（SPEC-ATB R.2 第 9 項、SPEC-EVT 5.3.2）：扣你生命的三處（敵人出手、整拍的流血中毒、遇伏開場）之後都經過這裡；
+  // ctx.spar 時生命低於上限兩成＝判輸，生命停在兩成、不死，用 endCombat('lose') 交給比武的出口
+  function sparLost() {
+    const c = S.combat, line = Math.ceil(maxHp() * 0.2);
+    if (!c || !c.ctx.spar || S.hp >= line) return false;
+    S.hp = line; S.stats.cause = ''; log('你撐不住了，這一場判輸。', 'bad'); // 【待本地化】
+    endCombat('lose'); return true;
   }
   // 整拍結算（§5.3 第 16 列）：你的流血→你的中毒→各敵人流血／中毒→破甲倒數→調息、綿長
   function atbBeat() {
@@ -3478,6 +3486,7 @@ window.SHL = (function () {
     FX = [];
     if (kind === 'retreat') {
       if (c.ctx.noRetreat) { log(D.LAW_STR.front.noRetreat, 'bad'); return emit(); } // SPEC-02 10.5：前線不可撤退
+      if (c.ctx.spar) { S.retreatSel = []; c.retreatOpen = false; log('你認輸了。'); endCombat('yield'); return commit(); } // 比武：撤退＝認輸，不擲成功率、不丟東西、不扣條【待本地化】
       const dropWt = selWt();
       const p = retreatChance(dropWt);
       // 丟下勾選物品（落在地面）
