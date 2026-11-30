@@ -368,7 +368,7 @@ window.SHL_MAGIC = (function () {
     if (S().silver < R.src.yz) { K.log(STR.learnLack.silver, 'bad'); K.emit(); return false; }
     S().silver -= R.src.yz; FU().knownList('fu').push(R.id); K.log(tx(STR.fuLearned, { name: R.name }), 'good'); K.commit(); return true;
   }
-  // 符譜（記事分頁列已滿：放人物頁「術」一欄；之後合進 SPEC-GUIDE 的「圖譜」頁）。不會任何符譜、製符 0＝不出現
+  // 符譜（記事「圖譜」頁的「符譜」小鈕，DEV-GUIDE-a 從人物頁搬過去）。不會任何符譜、製符 0＝不出現
   function fuDexHtml() {
     const CR = FU(); if (!CR) return '';
     const T = CR.K('fu'), X = CR.dex('fu'), lv = K.profLv('zhifu');
@@ -624,8 +624,8 @@ window.SHL_MAGIC = (function () {
   }
   function wildHtml() { const b = teachBtns('yizhuang') + fuTeachBtns('yizhuang') + fuOpenBtn(); return b ? '<div style="position:absolute;left:8px;top:300px;display:flex;gap:6px;z-index:5" data-testid="mg-yz">' + b + '</div>' : ''; }
   function charHtml() {
-    if (!on()) return fuDexHtml() + wuHtml();
-    return '<h3>' + STR.charTitle + '</h3><div class="ctechs">' + known().map((id) => { const sp = SP[id]; return '<div class="ctech got"><i class="px ic-' + sp.ic + '" style="width:24px;height:24px"></i><div><b>' + sp.name + '</b><em>' + STR.school[sp.school] + '・' + (isWu(id) ? STR.wuTab : '氣 ' + cost(id)) + (sp.lv ? '・' + profName(id) + ' ' + sp.lv : '') + '</em><span>' + sp.desc + '</span></div></div>'; }).join('') + '</div>' + wuHtml() + fuDexHtml();
+    if (!on()) return wuHtml(); // 符譜搬到記事「圖譜」（DEV-GUIDE-a）
+    return '<h3>' + STR.charTitle + '</h3><div class="ctechs">' + known().map((id) => { const sp = SP[id]; return '<div class="ctech got"><i class="px ic-' + sp.ic + '" style="width:24px;height:24px"></i><div><b>' + sp.name + '</b><em>' + STR.school[sp.school] + '・' + (isWu(id) ? STR.wuTab : '氣 ' + cost(id)) + (sp.lv ? '・' + profName(id) + ' ' + sp.lv : '') + '</em><span>' + sp.desc + '</span></div></div>'; }).join('') + '</div>' + wuHtml();
   }
   function uiAct(v) {
     const [a, b, c] = String(v).split(':');
