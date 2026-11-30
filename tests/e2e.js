@@ -436,7 +436,7 @@ async function exploreUntil(page, pred, max) {
   check('追蹤獸跡進入第一人稱戰鬥', s.scene === 'combat' && s.combat.ctx.type === 'hunt');
   await audit(page, '戰鬥・狩獵');
   check('敵頭頂意圖預告', /攻擊|重擊|流血|蓄力|防禦/.test(await page.textContent('[data-testid=intent-0]')));
-  check('戰鬥只畫敵人；自己的狀態牌在舞台上', (await page.$$('.enemy')).length === s.combat.enemies.length && (await has(page, 'plate')) && (await page.textContent('[data-testid=order]')).includes('你'));
+  check('戰鬥只畫敵人；自己的狀態牌在舞台上', (await page.$$('.enemy')).length === s.combat.enemies.length && (await has(page, 'plate')) && (await page.$('[data-testid=order] .o.you')) !== null); // DEV-ATB-2：順序列裡你的格改成頭像＋金框，不再寫「你」字
   const acts = await page.evaluate(() => window.SHL.combatActions().map((a) => a.kind + ':' + a.id));
   check('#8 行動列把武器、招式、防禦、道具、待機放在一起', acts[0] === 'attack:attack' && acts.some((a) => a.startsWith('tech:')) && acts.includes('defend:defend') && acts.includes('item:item:pot_hp') && acts.includes('wait:wait') && (await page.$$('.abar .act')).length === acts.length + 1, acts);
   check('沒練到的招式顯示門檻、不能按', await page.$eval('[data-testid=act-t_slash]', (b) => b.disabled && b.textContent.includes('刀劍 10')));

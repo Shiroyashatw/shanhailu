@@ -1930,7 +1930,7 @@ window.SHL = (function () {
       const p = clamp(0.15 + (attrVal('ling') - 10) * 0.05 + profLv('zong') * 0.004 + (r.traced ? 0.5 : 0), 0.05, 0.95);
       if (rnd() < p) {
         ev.dyn.text = '你察覺兩側草叢裡有人蹲伏。這則傳聞是個餌。';
-        ev.dyn.opts = [{ k: 'r_strike', label: '先下手', note: '入戰・首回合敵人不動' }, { k: 'r_leave2', label: '不動聲色退走', note: '傳聞作廢' }];
+        ev.dyn.opts = [{ k: 'r_strike', label: '先下手', note: '入戰・開戰時敵人還要多等一會' }, { k: 'r_leave2', label: '不動聲色退走', note: '傳聞作廢' }];
       } else {
         S.rumors = S.rumors.filter((x) => x.id !== r.id);
         S.event = null;
@@ -3307,7 +3307,7 @@ window.SHL = (function () {
       const K = D.SKILLS[k]; if (!K.active) return; const cd = c.cds[k] || 0;
       A.push({ id: k, kind: 'skill', name: K.name, ic: K.ic, g: K.g, cd, cost: K.cost, disabled: cd > 0, desc: K.desc + '（疲累 +' + K.cost + '、冷卻 ' + K.cd + '）' });
     });
-    A.push({ id: 'defend', kind: 'defend', name: '防禦', ic: hasShield() ? eqBase(S.equip.off).ic : 'a_defend', g: '防', desc: hasShield() ? '舉盾：本回合受傷大減，不會流血、中毒。' : '架開：本回合受傷減半以上，不會流血、中毒。' });
+    A.push({ id: 'defend', kind: 'defend', name: '防禦', ic: hasShield() ? eqBase(S.equip.off).ic : 'a_defend', g: '防', desc: hasShield() ? '舉盾：受傷大減（到你下次出手前），不會流血、中毒。' : '架開：受傷減半以上（到你下次出手前），不會流血、中毒。' });
     // DEV-CRAFT：同一種東西的不同品級、詞綴、到期日分開列（行動 id＝item:<skey>）
     const seen = {};
     S.pack.forEach((it) => {
@@ -3404,7 +3404,7 @@ window.SHL = (function () {
     const lv = D.ENEMIES[e.id].lv;
     if (!it) return;
     if (it.k === 'guard') { e.guard = 6; log(e.name + '架起防禦 +6'); fx({ t: 'e_text', i: e.idx, text: '防禦' }); return; }
-    if (it.k === 'charge') { e.charged = true; log(e.name + ' 蓄力：下回合重擊', 'bad'); fx({ t: 'e_text', i: e.idx, text: '蓄力', bad: true }); return; }
+    if (it.k === 'charge') { e.charged = true; log(e.name + ' 蓄力：下一次出手必為重擊', 'bad'); fx({ t: 'e_text', i: e.idx, text: '蓄力', bad: true }); return; }
     gainProf('shan', 2, lv);
     fx({ t: 'e_act', i: e.idx });
     if (c.shadow || rnd() < clamp(dodgeChance() + (c.evade || 0), 0, 0.95)) { log('你閃過了' + e.name + '的攻擊。'); fx({ t: 'e_miss', i: e.idx }); return; }
@@ -3426,11 +3426,11 @@ window.SHL = (function () {
     if (S.hp <= 0) { S.stats.cause = e.name + (it.k === 'heavy' ? '的重擊' : '的攻擊'); return; }
     if (it.k === 'bleed' && !c.defend) {
       const res = affixSum('bleedres') + (attrVal('xin') - 10) * 3;
-      if (rnd() * 100 >= res) { c.bleed = 3; log('你開始流血（3 回合）', 'bad'); fx({ t: 'p_text', text: '流血', bad: true }); }
+      if (rnd() * 100 >= res) { c.bleed = 3; log('你開始流血（3 息）', 'bad'); fx({ t: 'p_text', text: '流血', bad: true }); }
     }
     // DEV-CAMP 祛瘴丸藥力未退：不中沼毒（目前會下毒的只有腐骨沼的沼蛭、沼屍）
     if (it.k === 'poison' && !c.defend && (S.wardUntil || 0) > S.t) log('祛瘴丸的藥力還在，毒沒有入體。', 'good');
-    else if (it.k === 'poison' && !c.defend) { c.poison = 3; log('你中毒了（3 回合）', 'bad'); fx({ t: 'p_text', text: '中毒', bad: true }); }
+    else if (it.k === 'poison' && !c.defend) { c.poison = 3; log('你中毒了（3 息）', 'bad'); fx({ t: 'p_text', text: '中毒', bad: true }); }
     if (it.k === 'drain') { const h = Math.ceil(d / 2); e.hp = Math.min(e.max, e.hp + h); log(e.name + '吸了你的血，回復 ' + h); fx({ t: 'e_heal', i: e.idx, d: h, hp: e.hp }); }
     if (it.k === 'corrupt') { addCorrupt(c.defend ? 1 : 3); fx({ t: 'p_text', text: '侵蝕', bad: true }); }
     if (c.defend && hasShield() && perk('dun', 25) && e.hp > 0) { const rf = ri(2, 4); e.hp -= rf; log('盾面反震，' + e.name + '受到 ' + rf + ' 傷害'); fx({ t: 'p_hit', i: e.idx, d: rf, hp: Math.max(0, e.hp), kind: 'fu' }); if (e.hp <= 0) killEnemy(e); }

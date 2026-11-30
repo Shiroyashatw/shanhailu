@@ -276,7 +276,7 @@
         let hint = I.type === 'use' ? '點＝使用' : I.type === 'scroll' ? '點＝研讀' : (SKX && SKX.tipHint(it)) || ''; // DEV-SICK：生吃、讀抄本
         if (kind === 'ground') hint = '點＝撿起';
         if (kind === 'pack' && S.scene === 'town' && G.bld() && G.bld().buys) hint = '點＝選取・右鍵＝賣';
-        if (kind === 'pack' && S.combat) hint = I.type === 'use' ? '點＝使用（耗一回合）' : '';
+        if (kind === 'pack' && S.combat) hint = I.type === 'use' ? '點＝使用（花一次出手）' : '';
         html = itemTipHtml(it, priceLineFor(it), hint); rc = RAR_CLS[G.gradeOf(it)];
       }
     }
@@ -1056,7 +1056,7 @@
     const it = e.intent; if (!it) return '';
     if (stun) return '<div class="intent guard">措手不及</div>';
     if (e.sb || e.stag > 0) return '<div class="intent guard">失衡：還沒站穩</div>';
-    if (it.k === 'charge') return '<div class="intent charge">蓄力：將重擊</div>';
+    if (it.k === 'charge') return '<div class="intent charge" title="蓄力：下一次出手必為重擊">蓄力：將重擊</div>';
     if (it.k === 'guard') return '<div class="intent guard">◆ 防禦 +6</div>';
     const I = INTENT[it.k] || INTENT.atk;
     return '<div class="intent ' + I[1] + '">' + I[0] + ' ' + it.range[0] + '–' + it.range[1] + '</div>';
@@ -1067,7 +1067,42 @@
     if (e.brk > 0) a.push(['st_break', '破', '破甲 ' + e.brk]); if (e.sb || e.stag > 0) a.push(['st_stagger', '衡', '失衡']);
     if (e.guard > 0) a.push(['st_guard', '防', '防禦中']); if (e.charged) a.push(['st_charge', '蓄', '蓄力']);
     if (e.raged) a.push(['', '怒', '狂怒：傷害提高']);
-    return a.map((x) => '<span class="stc" title="' + x[2] + '">' + ico(x[0], x[1], 16) + '</span>').join('');
+    const n = e.b < 0 ? lagTxt(e.b, AT.vOf(e.spd)) : ''; // DEV-ATB-2：條在 0 以下＝後搖，顯示剩幾息（§8.0.3 第 4 點）
+    return a.map((x) => '<span class="stc" title="' + x[2] + '">' + ico(x[0], x[1], 16) + '</span>').join('') + (n ? '<span class="stc lag" data-testid="lag-' + e.idx + '" title="還要多等 ' + n + ' 息才開始跑">搖' + n + '</span>' : '');
+  }
+  // ---------- DEV-ATB-2 出手順序列（SPEC-ATB 重啟對照 R.3）：上方中央 8 格，接下來的出手由左到右，同一單位可重複 ----------
+  const AT = window.SHL_ATB;
+  const IMARK = { atk: ['●', '攻擊'], heavy: ['▲', '重擊'], bleed: ['◆', '流血'], poison: ['■', '下毒'], drain: ['◐', '吸血'], corrupt: ['★', '侵蝕'], charge: ['△', '蓄力'], guard: ['□', '防禦'] }; // §10.1 記號不靠顏色
+  let orderPeek = null; // 預演中的行動（null＝沒有預演）
+  // 後搖剩幾息 N＝(−b)÷(10×v)：N<1 進位到 0.1、N≥1 進位到 0.5（§8.0.3 第 4 點）
+  function lagTxt(b, v) { const n = -b / (10 * v); return String(n < 1 ? Math.ceil(n * 10 - 1e-9) / 10 : Math.ceil(n * 2 - 1e-9) / 2); }
+  function orderHtml(S, peek) {
+    const c = S.combat, ord = G.combatOrder(peek || undefined), face = 'pl_' + S.origin;
+    const yi = ord.findIndex((o, k) => k > 0 && o.who === 'you'); // 你的下一次出手：到這格為止是確定的，之後是預估（§8.5）
+    const cell = (o, k) => {
+      const est = k > yi, ts = '約 ' + (o.t / 10).toFixed(1) + ' 息後';
+      if (o.who === 'you') {
+        const d = !k ? '現在輪到你出手' : '第 ' + (k + 1) + ' 次出手：你・' + ts + (k === yi ? (peek ? '（選這招之後）' : '（這一手普攻之後）') : '（預估，假設普攻）');
+        return '<div class="o you' + (k ? '' : ' now') + (est ? ' est' : '') + '" tabindex="0" data-ono="you" data-desc="' + d + '" data-testid="order-' + k + '">' + (IC.has(face) ? ico(face, '', 28) : '<span class="gl">你</span>') + '</div>';
+      }
+      const e = c.enemies[o.who], E = D.ENEMIES[e.id], it = o.intent && IMARK[o.intent.k];
+      const d = '第 ' + (k + 1) + ' 次出手：' + e.name + '（' + o.no + ' 號）・' + ts + (it ? '・意圖' + it[1] + (o.intent.range ? ' ' + o.intent.range.join('–') : '') : '') + (est ? '（預估）' : '');
+      return '<div class="o' + (E.boss ? ' boss' : '') + (est ? ' est' : '') + '" tabindex="0" data-ono="' + o.who + '" data-desc="' + d + '" data-testid="order-' + k + '">' + ico(E.ic || e.id, e.g, 28) + '<span class="ono">' + o.no + '</span>' + (it ? '<span class="oi' + (o.intent.k === 'heavy' ? ' heavy' : '') + '">' + it[0] + '</span>' : '') + '</div>';
+    };
+    let h = '<div class="order' + (peek ? ' peek' : '') + '" data-testid="order"><span class="olab">' + (peek ? '預演' : '順序') + '</span>' + ord.slice(0, 8).map(cell).join('');
+    if (yi > 7) h += '<span class="oell">…</span>' + cell(ord[yi], yi); // 你的下一手排在 8 格之外：接「…」與你那一格
+    return h + '</div>';
+  }
+  // 滑過或聚焦：順序列的格與舞台上同一隻（或你的狀態牌）一起高亮；滑過或聚焦行動列的一招＝預演
+  function orderHover(t) {
+    const S = G.state; if (!S || !S.combat || fxBusy || !t || !t.closest) return; // 演出中畫面還停在上一手，不動順序列
+    const k = t.closest('[data-ono]'), v = k ? k.getAttribute('data-ono') : null;
+    $C.querySelectorAll('.hl').forEach((x) => { if (x.getAttribute('data-ono') !== v) x.classList.remove('hl'); });
+    if (v !== null) $C.querySelectorAll('[data-ono="' + v + '"]').forEach((x) => x.classList.add('hl'));
+    const a = t.closest('.abar .act'), av = a && !a.disabled && !a.classList.contains('locked') ? a.getAttribute('data-v') : null;
+    const p = !a ? null : a.getAttribute('data-a') === 'retreatOpen' ? (a.disabled ? null : 'retreat') : av && (av.startsWith('item:') ? 'item' : av);
+    if (p === orderPeek) return;
+    orderPeek = p; const el = $C.querySelector('[data-testid=order]'); if (el) el.outerHTML = orderHtml(S, p);
   }
   function combatBg(ctx) {
     if (ctx.type === 'dungeon') return scn('dg_' + ctx.node);
@@ -1080,17 +1115,14 @@
     const where = ctx.label ? N.name + '・' + ctx.label : ctx.type === 'dungeon' ? N.name + '・' + D.DUNGEONS[ctx.node].floorNames[ctx.floor] : ctx.type === 'hunt' ? N.name + '・狩獵' : ctx.type === 'event' ? '旅途遇襲' : ctx.type === 'rumor' ? N.name + '・傳聞現場' : N.name + '・遇襲';
     let h = '<div class="cstage' + combatBg(ctx) + '" data-testid="combat"><div class="cshade"></div><div class="cflash"></div>';
     h += '<div class="chead"><span class="pill" style="left:0;top:0">' + where + '</span>';
-    // DEV-ATB-1：接下來 8 次出手（最左＝現在輪到的你）；順序列的正式畫面是 DEV-ATB-2
-    const ord = G.combatOrder(), nx = ord.slice(1).find((o) => o.who !== 'you');
-    h += '<div class="order" data-testid="order"><span class="sub">順序</span>' + ord.slice(0, 8).map((o) => o.who === 'you' ? '<span class="o you">你</span>' : '<span class="o" title="' + c.enemies[o.who].name + '">' + c.enemies[o.who].g + '</span>').join('') + '</div>';
-    h += '<span class="nextup" data-testid="next-actor" title="' + (nx ? '下一個出手的敵人：' + c.enemies[nx.who].name : '') + '">你出手後：' + (!ord[1] ? '—' : ord[1].who === 'you' ? '還是你' : c.enemies[ord[1].who].name) + '</span>';
+    orderPeek = null; h += orderHtml(S, null);
     h += '<span class="pill" style="right:0;top:0;left:auto" data-testid="round">第 ' + c.round + ' 手</span></div>';
     const n = c.enemies.length;
     c.enemies.forEach((e, i) => {
       const x = n === 1 ? 298 : n === 2 ? (i === 0 ? 150 : 446) : n === 3 ? 50 + i * 248 : i * 199; // DEV-DYN：強攻匪窩最多 4 名，三四名時並排不重疊
       const dead = e.hp <= 0; const E = D.ENEMIES[e.id];
-      h += '<div class="enemy' + (dead ? ' dead' : '') + (i === c.target && !dead ? ' tgt' : '') + (E.boss ? ' boss' : '') + '" data-a="target" data-v="' + i + '" data-max="' + e.max + '" data-testid="enemy-' + i + '" style="left:' + x + 'px">';
-      h += '<div class="ename">' + e.name + '</div><div class="ehp"><i style="width:' + (Math.max(0, e.hp / e.max) * 100).toFixed(1) + '%"></i></div><div class="ehpn">' + Math.max(0, e.hp) + '/' + e.max + '</div><div class="est">' + (dead ? '' : estat(e)) + '</div>';
+      h += '<div class="enemy' + (dead ? ' dead' : '') + (i === c.target && !dead ? ' tgt' : '') + (E.boss ? ' boss' : '') + '" data-a="target" data-v="' + i + '" data-max="' + e.max + '" data-ono="' + i + '" data-testid="enemy-' + i + '" style="left:' + x + 'px">';
+      h += '<div class="ename"><span class="eno">' + (i + 1) + '</span>' + e.name + '</div><div class="ehp"><i style="width:' + (Math.max(0, e.hp / e.max) * 100).toFixed(1) + '%"></i></div>' + (dead ? '' : '<div class="eatb" title="行動條" data-testid="eatb-' + i + '"><i style="width:' + Math.min(100, Math.max(0, e.b)).toFixed(1) + '%"></i></div>') + '<div class="ehpn">' + Math.max(0, e.hp) + '/' + e.max + '</div><div class="est">' + (dead ? '' : estat(e)) + '</div>';
       if (!dead) h += '<div data-testid="intent-' + i + '">' + intentHtml(e, !e.sb && e.b < 0) + '</div>';
       h += '<div class="body">' + ico(E.ic || e.id, e.g, 192) + '</div>';
       h += '</div>';
@@ -1101,7 +1133,7 @@
     if (c.bleed > 0) pst.push(['st_bleed', '血', '流血 ' + c.bleed]); if (c.poison > 0) pst.push(['st_poison', '毒', '中毒 ' + c.poison]);
     if (S.corrupt > 0) pst.push(['st_corrupt', '蝕', '侵蝕 ' + S.corrupt]); if (c.oil) pst.push(['poison_oil', '油', '兵刃淬毒']);
     if (c.next > 1) pst.push(['st_evade', '遊', '下一擊 +30%']);
-    h += '<div class="plate" data-max="' + mh + '" data-testid="plate"><div class="pface">' + (IC.has(face) ? ico(face, '', 48) : '<span class="gl">你</span>') + '</div><div class="pbars"><div class="php"><i style="width:' + (Math.max(0, S.hp / mh) * 100).toFixed(1) + '%"></i></div><span class="phpn">' + Math.max(0, S.hp) + '/' + mh + '</span><div class="pfat"><i style="width:' + S.fat + '%"></i></div><span class="pfatn">疲 ' + S.fat + '</span></div><div class="pst">' + pst.map((x) => '<span class="stc" title="' + x[2] + '">' + ico(x[0], x[1], 16) + '</span>').join('') + '</div></div>';
+    h += '<div class="plate" data-ono="you" data-max="' + mh + '" data-testid="plate"><div class="pface">' + (IC.has(face) ? ico(face, '', 48) : '<span class="gl">你</span>') + '</div><div class="pbars"><div class="php"><i style="width:' + (Math.max(0, S.hp / mh) * 100).toFixed(1) + '%"></i></div><span class="phpn">' + Math.max(0, S.hp) + '/' + mh + '</span><div class="pfat"><i style="width:' + S.fat + '%"></i></div><span class="pfatn">疲 ' + S.fat + '</span><div class="patb" title="行動條" data-testid="patb"><i style="width:' + Math.min(100, Math.max(0, c.atb.you.b)).toFixed(1) + '%"></i></div></div><div class="pst">' + pst.map((x) => '<span class="stc" title="' + x[2] + '">' + ico(x[0], x[1], 16) + '</span>').join('') + '</div></div>';
     h += '</div>';
     // 說明列／棄物撤退確認條
     if (c.retreatOpen) {
@@ -1112,7 +1144,7 @@
       h += '</div><div class="rp"><b data-testid="retreat-rate">撤退率 ' + Math.round(p0 * 100) + '% → ' + Math.round(p1 * 100) + '%</b><span>' + TX.map.speed + ' ×' + m0.toFixed(2) + ' → ×' + m1.toFixed(2) + '・丟下的落在地面</span></div>';
       h += '<button class="btn redb" data-a="retreatGo" data-testid="btn-retreat-confirm">確認撤退</button><button class="btn" data-a="retreatClose">取消</button></div>';
     } else {
-      h += '<div class="chint" id="adesc" data-testid="adesc">滑過行動看說明。點敵人換目標。招式會增加疲累。也可以直接點左邊人形上的武器出手。</div>';
+      h += '<div class="chint" id="adesc" data-testid="adesc">滑過行動看說明與預演。點敵人或按 Shift＋數字換目標。招式會增加疲累。也可以直接點左邊人形上的武器出手。</div>';
     }
     // 行動列：武器、招式、技能、防禦、道具都在這裡
     const A = G.combatActions();
@@ -1272,8 +1304,8 @@
       ['沒有主線，沒有等級。成長分三層：素質（很慢）、熟練度（做什麼長什麼）、裝備。做太簡單的事不會再成長。',
         '地圖：每個地點都能走、都能「探查」。探查會找到見聞（世界觀碎片）、藏物、新的採集點，甚至地圖上原本沒有的地方。',
         '城鎮：點建築進去，裡面有老闆和服務；點路人交談。專門店（鐵匠收礦、藥鋪收藥草、軍需收獸皮）出價比商號高 15%，但只收自己那一類。',
-        '戰鬥：行動都在下方那一條。武器招式靠熟練度解鎖，會增加疲累並有冷卻。也可以直接點左邊人形上的武器出手、點盾牌防禦。數字鍵 1–9 對應行動列，R 是棄物撤退。演出中再按一次會直接收尾。',
-        '狀態：流血與中毒每回合扣血；破甲使護甲歸零；失衡會跳過一次行動；侵蝕來自紅霧，會降低生命上限，客棧歇一夜退一些，傷兵帳能清乾淨。',
+        '戰鬥：行動都在下方那一條。武器招式靠熟練度解鎖，會增加疲累並有冷卻。也可以直接點左邊人形上的武器出手、點盾牌防禦。數字鍵 1–9 對應行動列，Shift＋數字直選第幾號敵人，R 是棄物撤退。上方的出手順序列由左到右是接下來誰出手，滑過一招可以預演。演出中再按一次會直接收尾。',
+        '狀態：流血與中毒每息扣血；破甲使護甲歸零；失衡會被打回起點，要多等一會才能再出手；侵蝕來自紅霧，會降低生命上限，客棧歇一夜退一些，傷兵帳能清乾淨。',
         '勢力：完成委託漲破曉軍團聲望；在天星商號買賣漲天星聲望；把見聞回報給鴉衛漲鴉衛聲望。各有門檻好處，左欄下方看得到。',
         '委託有期限。傳聞可能屬實、有人盤踞、強敵鎮守、已被取走，或是餌，而且會過時。獸潮每隔幾天襲擊一座城鎮，不理會有後果。',
         '拖拉：行囊格互換或合併；行囊↔人形槽＝穿脫；拖到「地面」＝丟下；店裡拖到交易欄＝賣、貨架拖進行囊＝買一個。',
@@ -1554,6 +1586,7 @@
       if (hv) { const k = hv.getAttribute('data-hint'); hb.innerHTML = '<b>' + TX.map[k] + '</b><span data-testid="hint-text">' + TX.map.hint[k] + '</span>'; hb.style.display = 'block'; }
       else hb.style.display = 'none';
     }
+    orderHover(ev.target); // DEV-ATB-2
     const ad = ev.target.closest('[data-desc]'); const line = document.getElementById('adesc');
     if (ad && line) line.textContent = ad.getAttribute('data-desc');
     const el = ev.target.closest('[data-shop]'); const box = document.getElementById('shoptip');
@@ -1562,12 +1595,14 @@
     box.innerHTML = tradeBody(G.state, { mode: 'buy', idx: +el.getAttribute('data-shop'), qty: 1 });
     box.style.display = 'block';
   });
-  $C.addEventListener('mouseleave', () => { const box = document.getElementById('shoptip'); if (box) box.style.display = 'none'; });
+  $C.addEventListener('focusin', (ev) => { orderHover(ev.target); const ad = ev.target.closest('[data-desc]'), line = document.getElementById('adesc'); if (ad && line) line.textContent = ad.getAttribute('data-desc'); });
+  $C.addEventListener('mouseleave', () => { orderHover($C); const box = document.getElementById('shoptip'); if (box) box.style.display = 'none'; });
   document.addEventListener('keydown', (ev) => {
     const S = G.state; if (!S) return;
     if (ev.key === 'Escape' && S.overlay) return G.setOverlay(S.overlay);
     if (!S.combat || S.overlay) return;
-    if (ev.key >= '1' && ev.key <= '9') { flushFx(); const a = G.combatActions()[+ev.key - 1]; if (a && !a.disabled && G.state.combat) G.combatAction('do', a.id); }
+    if (ev.shiftKey && /^Digit[1-9]$/.test(ev.code)) { ev.preventDefault(); flushFx(); G.setTarget(+ev.code.slice(5) - 1); return; } // Q-ATB-12 甲：Shift＋數字直選目標（編號 1–9）
+    else if (ev.key >= '1' && ev.key <= '9') { flushFx(); const a = G.combatActions()[+ev.key - 1]; if (a && !a.disabled && G.state.combat) G.combatAction('do', a.id); }
     else if (ev.key === 'r' || ev.key === 'R') { flushFx(); if (G.state.combat) G.toggleRetreat(!G.state.combat.retreatOpen); }
   });
 
