@@ -69,5 +69,6 @@
     'GD-29': ['duyin', 'dy_board'], 'GD-30': ['duyin', 'dy_tower'], 'GD-32': ['duyin', null],
     'GD-43': ['poxiao', 'px_drill'], 'GD-44': ['poxiao', 'px_quarter'], 'GD-45': ['poxiao', 'px_medic'], 'GD-46': ['poxiao', 'px_board'],
     'SJ-09': ['shigu', 'sg_tent'],
+    'GD-39': ['duyin', 'hx_dice'], // DEV-CASINO：鬼市骰坊在後巷（hx_dice.via＝duyin，到了渡陰關再進後巷、打開骰坊）
   };
 })();

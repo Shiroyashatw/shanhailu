@@ -18,6 +18,7 @@
   const CHX = window.SHL_CHILD || null; // DEV-CHILD 鎮上的孩童（js/child.js）：街上可點的孩子、孩子的對話框、外掛按鈕過 canTarget
   const DUNX = window.SHL_DUNUI || null; // DEV-DUN-a 新制地城的畫面（js/ui_dun.js）
   const MGX = window.SHL_MAGIC || null; // DEV-MAGIC-a 氣與祝（js/magic.js）：右欄氣條、熟練度「術」頁、術的行動、學術的按鈕；沒學過術時一律不出現
+  const CSX = window.SHL_CASINO_UI || null; // DEV-CASINO 鬼市骰坊（js/ui_casino.js）：骰坊面板、牌桌浮層、牌桌按鍵
   const STX = window.SHL_SITES || null; // DEV-NODE 地點模板（js/sites.js）：野外畫面的建築列與「看」的按鈕
   // DEV-NODE：沒有手畫 wild_<id> 的新地點用組出來的 site_<id>
   const wildBg = (id) => (SC.has('wild_' + id) ? 'wild_' + id : SC.has('site_' + id) ? 'site_' + id : null);
@@ -744,6 +745,7 @@
         h += furnacePanel(S, 0, 120, false); // DEV-CAMP：傷兵帳的藥爐（SPEC-CAMP 2.1）
         break;
       case 'drill': h += tabDrill(S, c); break;
+      case 'dice': if (CSX) h += CSX.panelHtml(S); break; // DEV-CASINO
       case 'crow': {
         const fresh = S.codex.filter((x) => !S.reported.includes(x)).length;
         const CW = D.WX.CROW; // DEV-WX（SPEC-WX 第 4 節）：鴉衛聲望夠可以問未來 3 日
@@ -1299,6 +1301,8 @@
       h += PDX.overlayHtml(S); // DEV-SICK：流浪商人的貨架
     } else if (S.overlay === 'law' && LAWX) {
       h += LAWX.overlayHtml(S);
+    } else if (S.overlay === 'casino_bj' && CSX) {
+      h += CSX.overlayHtml(S); // DEV-CASINO：湊廿一
     } else if (S.overlay === 'black' && BKX) {
       h += BKX.overlayHtml(S); // DEV-BLACK：黑水帳、偷東西
     } else if (S.overlay === 'route' && RTX) {
@@ -1566,6 +1570,7 @@
       case 'sick': return SKX && SKX.uiAct(v); // DEV-SICK
       case 'ped': return PDX && PDX.uiAct(v); // DEV-SICK 流浪商人
       case 'black': return BKX && BKX.uiAct(v); // DEV-BLACK
+      case 'casino': return CSX && CSX.uiAct(v); // DEV-CASINO
       case 'grave': return GVX && GVX.uiAct(v); // DEV-GRAVE
       case 'magic': return MGX && MGX.uiAct(v); // DEV-MAGIC-a
       case 'dun': return DUNX && DUNX.uiAct(v); // DEV-DUN-a
@@ -1608,6 +1613,7 @@
   document.addEventListener('keydown', (ev) => {
     const S = G.state; if (!S) return;
     if (ev.key === 'Escape' && S.overlay) return G.setOverlay(S.overlay);
+    if (S.overlay === 'casino_bj' && CSX && CSX.key(ev)) return; // DEV-CASINO：湊廿一 Enter／H／S／D／← →
     if (!S.combat || S.overlay) return;
     if (ev.shiftKey && /^Digit[1-9]$/.test(ev.code)) { ev.preventDefault(); flushFx(); G.setTarget(+ev.code.slice(5) - 1); return; } // Q-ATB-12 甲：Shift＋數字直選目標（編號 1–9）
     else if (ev.key >= '1' && ev.key <= '9') { flushFx(); const a = G.combatActions()[+ev.key - 1]; if (a && !a.disabled && G.state.combat) G.combatAction('do', a.id); }

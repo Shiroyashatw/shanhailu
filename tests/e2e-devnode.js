@@ -240,7 +240,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   // DEV-HUNT 接上了 GD-10 皮匠鋪，改用一樣沒有對應建築的 GD-16 驛站馬棚驗
   const a6b = await ev(page, `at('huiyao'); S.scene = 'map'; G.selectDest('GD-16'); const d1 = S.dest; window.SHL_WORLDUI.select('GD-16'); K.commit(); const st = (document.querySelector('[data-testid=wcard-status]') || {}).textContent; window.SHL_WORLDUI.select(null); return { d1, st, alias: !!D.SITE_ALIAS['GD-16'] };`);
   check('[驗收 6] 點 GD-16 驛站馬棚（沒有對應建築）：仍然不能設為目的地（資訊卡寫「不能設為目的地」）', a6b.d1 === null && !a6b.alias && /不能設為目的地/.test(a6b.st || ''), a6b);
-  const a6c = await ev(page, `const o = {}; Object.keys(D.SITE_ALIAS).forEach((pt) => { const [t, b] = D.SITE_ALIAS[pt]; at('poxiao'); if (t === 'poxiao') at('duyin'); S.scene = 'map'; G.selectDest(pt); o[pt] = S.dest === t && S.destBld === b && (!b || D.BUILDINGS[b].place === t); }); return Object.keys(o).filter((k) => !o[k]);`);
+  const a6c = await ev(page, `const o = {}; Object.keys(D.SITE_ALIAS).forEach((pt) => { const [t, b] = D.SITE_ALIAS[pt]; at('poxiao'); if (t === 'poxiao') at('duyin'); S.scene = 'map'; G.selectDest(pt); o[pt] = S.dest === t && S.destBld === b && (!b || D.BUILDINGS[b].place === t || D.BUILDINGS[b].via === t); }); return Object.keys(o).filter((k) => !o[k]);`);
   check('[驗收 6] 21 個別名都指到既有的鎮與建築', a6c.length === 0, a6c);
 
   // ================= 驗收 7：新增一個地點的成本 =================

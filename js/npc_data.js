@@ -60,6 +60,8 @@
     const [title, short, smell, bld, fac] = R.nodes[town].seats[id];
     D.SEATS[id] = S(D.BUILDINGS[bld].npc, title, short, true, smell, town, bld, fac, 'field', 'appoint');
   })));
+  // DEV-CASINO（SPEC-CASINO 9.1）：骰爺，排在最後（既有職位的開局人選與編號不變）
+  if (D.BUILDINGS.hx_dice) D.SEATS.seat_hx_dice = S('np_diye', '骰爺', '骰爺', false, 'drifter', 'duyin', 'hx_dice', 'heishui', 'field', 'appoint');
   D.SEAT_OF = {};
   const AGE = { field: [25, 60], mid: [30, 60], head: [35, 70] };
   Object.keys(D.SEATS).forEach((id) => {
