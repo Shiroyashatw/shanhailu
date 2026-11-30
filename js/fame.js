@@ -147,8 +147,8 @@ window.SHL_FAME = (function () {
     if (!e || !S()) return;
     const ctx = e.ctx || {}, at = ctx.node || S().loc;
     (e.enemies || []).forEach((x) => { if (D.ENEMIES[x.id] && D.ENEMIES[x.id].rare) addSrc('beast_rare', { at }); });
-    const DG = ctx.type === 'dungeon' && D.DUNGEONS[ctx.node];
-    if (DG && ctx.floor === DG.floors.length - 1 && C.BOSS[DG.risk]) addSrc(C.BOSS[DG.risk], { at });
+    const DG = (ctx.type === 'dungeon' || ctx.type === 'dun') && D.DUNGEONS[ctx.node];
+    if (DG && (ctx.type === 'dun' ? ctx.boss : ctx.floor === DG.floors.length - 1) && C.BOSS[DG.risk]) addSrc(C.BOSS[DG.risk], { at }); // DEV-DUN-a：新制地城看 ctx.boss
     if (ctx.foePid !== undefined) { const w = npcFame(ctx.foePid)[0]; if (w >= C.FOE.min) addSrc('foe', { at, v: Math.min(C.FOE.max, w * C.FOE.k) }); }
   });
   TM.on('heal.cured', (e) => {
