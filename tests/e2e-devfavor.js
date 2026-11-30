@@ -74,6 +74,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const URL = base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0';
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }); watch(page);
   await page.goto(URL); await page.waitForSelector('[data-testid=town]');
+  await page.evaluate(() => { if (window.SHL_GUIDE) window.SHL_GUIDE.rumorOf = () => null; }); // DEV-GUIDE-a：這套數傳聞格與委託板（同種子），關掉門路傳聞（骰坊 an_bj 第 7 日起會被講到）
   await page.evaluate(() => { const G = window.SHL, S = G.state; if (S.scene === 'naming' || S.scene === 'origin') G.confirmName && G.confirmName(); });
 
   // ================= 1. 起手 =================

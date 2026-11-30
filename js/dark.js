@@ -72,10 +72,11 @@ window.SHL_DARK = (function () {
     if (b.items && !b.items.includes(keyOf(b, it))) return false;
     const sg = it.k === 'eq' ? it.eq.sign : it.m && it.m.sign;
     if (b.unsignedOnly && sg && sg.mark) return false;
+    if (b.unmarked && markOf(it)) return false; // DEV-DARK-c：帶記號的贓物照舊走 black.js 的渠道
     const t = b.take || 'any';
     if (t === 'ownArms') return it.k === 'eq' && (!!(sg && sg.f === 'honglu') || !!markOf(it)); // 店裡買的乾淨兵甲不收（8.4）
     if (t === 'ownBrew') return !!it.m;
-    if (t.indexOf('marked:') === 0) { const mk = markOf(it); return !!mk && mk.o === t.slice(7); }
+    if (t.indexOf('marked:') === 0) { const mk = markOf(it), [, o, c] = t.split(':'); return !!mk && mk.o === o && (!c || mk.c === c); } // 'marked:o:c'：再看原罪（DEV-DARK-e：只收拆箱的軍需）
     return true;
   }
   function needOk(nd) {
@@ -117,9 +118,10 @@ window.SHL_DARK = (function () {
       const per = b.flowW || 1;
       if ((C.FLOW[fk] || {}).list) {
         const sg = it.k === 'eq' ? it.eq.sign : it.m && it.m.sign;
-        for (let i = 0; i < cnt; i++) add(fk, per, { k: it.k, name: G.itemName(Object.assign({}, it, { n: 1 })), sign: sg && sg.mark ? sg : null, rule: b.rule || null });
+        for (let i = 0; i < cnt; i++) add(fk, per, { k: it.k, name: G.itemName(Object.assign({}, it, { n: 1 })), sign: sg && sg.mark ? sg : null, rule: b.rule || null, eq: it.k === 'eq' ? it.eq : undefined }); // DEV-DARK-c：eq 留著，劫匪帶著它出現、打贏掉回來（7.2）
       } else add(fk, per * cnt);
     }
+    if (b.onSold) b.onSold(it, cnt); // 買主自己的後果（DEV-DARK-e 官單）
     if (b.rule && b.eye && RT() && RT().rankOf(b.rule[0]) >= 0 && K.wrnd('dark-eye:' + b.id, wd, c.n) < b.eye) RT().breakRule(b.rule[0], b.rule[1], 'eye');
   }
 

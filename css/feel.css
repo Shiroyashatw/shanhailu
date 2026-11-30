@@ -1,0 +1,44 @@
+/* DEV-FEEL 回饋與警示（js/feel.js；SPEC-TIME 6.7）
+ * 靜態的顏色與牌兩種模式都有；動畫只在 html.feel-fx（沒有 ?fx=0）時才跑。
+ * 橫幅、確認框、暈影都在 #app 外，固定在視窗上，不動三欄版面。 */
+
+/* 右欄數值條與狀態牌：fl1＝留意、fl2＝危險 */
+.vit.fl1 .bar { border-color: #d08a3a; }
+.vit.fl1 .num { color: #e0a050; font-weight: 700; }
+.vit.fl2 { background: rgba(200, 70, 58, .2); outline: 1px solid var(--red); }
+.vit.fl2 .bar { border-color: var(--red); box-shadow: 0 0 4px var(--red); }
+.vit.fl2 .num { color: #ff6a5a; font-weight: 700; }
+.stc.fl1 { border-color: #d08a3a !important; color: #e0a050; }
+.stc.fl2 { border-color: var(--red) !important; background: var(--red-d); color: #ffd0c8; }
+.feel-fx .vit.fl2 .bar, .feel-fx .stc.fl2 { animation: flpulse .8s ease-in-out infinite alternate; }
+@keyframes flpulse { from { box-shadow: 0 0 2px var(--red); } to { box-shadow: 0 0 9px 2px var(--red); } }
+
+/* 危險級：整個畫面的邊緣暈影 */
+html.feel-danger body::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 50; box-shadow: inset 0 0 140px 40px rgba(150, 18, 8, .6); }
+html.feel-danger.feel-fx body::after { animation: flvig 1.6s ease-in-out infinite alternate; }
+@keyframes flvig { from { opacity: .55; } to { opacity: 1; } }
+
+/* 委託面板：條件已達成的那一張 */
+.jent.feel-ready { border-color: var(--gold) !important; background: rgba(201, 162, 74, .12); }
+.jent.feel-ready .feel-go { color: var(--gold); font-weight: 700; }
+.feel-fx .jent.feel-ready { animation: flready 1.2s ease-in-out infinite alternate; }
+@keyframes flready { from { box-shadow: 0 0 0 var(--gold); } to { box-shadow: 0 0 8px var(--gold); } }
+
+/* 墓誌銘：為什麼死 */
+.epitaph .feel-why { font-size: 12px; color: var(--ink-2); line-height: 1.5; }
+
+/* 共用橫幅 */
+#feel-banners { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 60; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+.feel-banner { min-width: 260px; max-width: 640px; padding: 8px 22px; text-align: center; font-family: var(--serif); font-size: 17px; letter-spacing: 1px; color: var(--gold); background: linear-gradient(#2a251d, #171512); border: 3px double var(--gold-d); box-shadow: 0 4px 14px rgba(0, 0, 0, .6); }
+.feel-banner.quest { color: #9fd8b8; border-color: var(--jade); }
+.feel-banner.rare { color: var(--r-rare); border-color: var(--r-rare); }
+.feel-fx .feel-banner { animation: flbanner 4.5s ease-out forwards; }
+@keyframes flbanner { 0% { opacity: 0; transform: translateY(-16px) scale(.9); } 8% { opacity: 1; transform: translateY(0) scale(1.06); } 14% { transform: scale(1); } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(-8px); } }
+
+/* 危險行動的確認框 */
+#feel-ask { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .55); }
+#feel-ask .fa-box { width: 440px; padding: 18px 24px; color: var(--ink); background: linear-gradient(#211e19, #171512); border: 3px double var(--red); font-size: 14px; }
+#feel-ask h3 { margin: 0 0 8px; font-family: var(--serif); font-size: 20px; color: #ff6a5a; letter-spacing: 4px; }
+#feel-ask p { margin: 0 0 14px; line-height: 1.6; }
+#feel-ask .fa-btns { display: flex; gap: 8px; justify-content: flex-end; }
+#feel-ask .btn { min-width: 80px; height: 34px; padding: 0 12px; }

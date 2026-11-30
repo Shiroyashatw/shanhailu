@@ -816,6 +816,7 @@ window.SHL = (function () {
     opts = opts || {};
     if (!(hours > 0)) { if (hours < 0) console.assert(false, 'passTime：時數不可為負', hours); return; }
     const mins = Math.round(hours * 60); if (mins <= 0) return;
+    if (GUARD) guardCheck(hours, opts); // DEV-FEEL：危險行動先攔
     timeFields(S);
     const t0 = S.t;
     WXACC = { camp: 0, storm: 0, mist: 0 };
@@ -839,11 +840,33 @@ window.SHL = (function () {
     const dead = st.hp <= 0;
     return { food: Math.round(st.food), fat: Math.round(st.fat), cold: Math.round(st.cold), hp: Math.max(0, Math.round(st.hp)), dead, deathIn: dead ? (st.deadAt - S.t) / 60 : null, cause: dead ? st.cause : null };
   }
+  // DEV-FEEL（SPEC-TIME 6.7）：危險行動先攔。UI 的一次點擊用 guarded 包起來；其中任何一次 passTime 照固定消耗推算（previewSurvival，不擲骰）
+  // 會讓飽食歸零並扣到生命、或會死，就撤回整個行動（S 換回點擊前的快照），回傳推算結果給 UI 出確認框。ack＝玩家選了「照走」。
+  // 戰鬥中、死後、設定「危險行動不再提醒」（S.meta.noGuard）時不攔；直接呼叫遊戲函式（測試、模擬）不經過這裡
+  let GUARD = null;
+  const GUARD_STOP = { guard: true };
+  function guardCheck(hours, opts) {
+    if (GUARD.ack || GUARD.trip) return;
+    const pv = previewSurvival(hours, opts);
+    if (!pv.dead && !(pv.food <= 0 && pv.hp < Math.round(S.hp))) return;
+    GUARD.trip = { hours, food: Math.round(S.food), hp: Math.round(S.hp), pv };
+    throw GUARD_STOP;
+  }
+  function guarded(fn, ack) {
+    if (!S || S.dead || S.combat || GUARD || (S.meta && S.meta.noGuard)) return fn();
+    let snap; try { snap = structuredClone(S); } catch (e) { return fn(); }
+    const g = (GUARD = { ack: !!ack, trip: null });
+    try { fn(); } catch (e) { if (e !== GUARD_STOP) throw e; } finally { GUARD = null; }
+    if (!g.trip) return null;
+    S = snap; save(); emit(); // 撤回（攔下時若被 Time.on 吞掉例外、行動已跑完，也一樣換回）
+    return g.trip;
+  }
   // 預測會死時的二次確認（6.5、B15）：同一個行動在同一時刻按第二次才執行；不存檔
   // DEV-BAL1：warn（選填）＝不會死但很冒險時的提醒（颶風來襲走野徑），同一套「按第二次才動身」
   let deathAck = null;
   function deathConfirm(key, pv, warn) {
     if (!pv.dead && !warn) { deathAck = null; return true; }
+    if (GUARD && !warn) { deathAck = null; return true; } // DEV-FEEL：點擊的行動由確認框攔，不再「按第二次」
     if (deathAck === key) { deathAck = null; return true; }
     deathAck = key;
     if (warn) log(warn, 'bad');
@@ -1427,8 +1450,10 @@ window.SHL = (function () {
     if (it.m) { const N = CR.K(it.m.sk).N; p = (it.m.named && p ? p : it.m.val) * D.RARITY[gradeOf(it)].mult * (it.m.named ? 1 : N.freePrice); }
     else if (it.q && it.q !== 'white' && p) p *= D.RARITY[it.q].mult;
     const dm = inShop && DYN ? DYN.sellMult(S.townTab, it.k) : 1, rm = (inShop && ROUTE ? ROUTE.sellMult(it, B) : 1) * dm * seasonMul(it, dm); // DEV-ROUTE：行會的收購價加成（只在自家店）；DEV-DYN：事件的收購加價
+    const lm = inShop ? TM.modMul('shop.sellMult', { bid: S.townTab, k: it.k }) : 1; // DEV-NPC-B3：窯首的礦價（石記鐵鋪，js/npcb3.js）
     if (!p) return 0;
     let v = Math.floor(p * bonus * m * rm * (isPotion(it.k) && tideOn() ? D.TIDE.potMult : 1));
+    if (lm !== 1) v = Math.round(v * lm); // 窯首礦價在取整之後四捨五入：便宜的礦不會因為 ×0.95 往下取整就少兩成
     if (inShop) { const cap = resaleCap(it); if (cap !== null) v = Math.min(v, cap); }
     return Math.max(1, v);
   }
@@ -1689,11 +1714,13 @@ window.SHL = (function () {
   // 交談：閒談依序講，講到有見聞的那句就記進見聞錄
   function talk(npc) {
     const N = D.NPCS[npc]; const L = LORE().NPC[npc]; if (!N || S.scene !== 'town') return;
+    const GD = window.SHL_GUIDE; if (GD && GD.talkLine(npc)) return commit(); // DEV-GUIDE-a：門路的插句（條件成立時插在最前面，講一次就回到原本的輪替）
     const chat = (L && L.chat) || []; const i = S.talk[npc] || 0;
     S.say = { npc, text: chat.length ? fillLine(chat[i % chat.length]) : '……' }; // DEV-NPC-B1：閒談也換 {np:…} 記號
     S.talk[npc] = i + 1;
     if (i < chat.length) gainProf('tan', 2);
     if (N.codex && i < N.codex.length) addCodex(N.codex[i], N.name);
+    if (GD && chat.length) GD.talked(npc, i % chat.length); // DEV-GUIDE-a：既有的第 i 句登記成門路的來源
     commit();
   }
   function streetTalk(npc) {
@@ -1855,7 +1882,9 @@ window.SHL = (function () {
     // DEV-DYN 6.2：有 known = 0 的動態點時，題材權重加一項 site 40（先講最舊的點）；沒有時與既有完全相同
     const site = DYN ? DYN.rumorSite() : null;
     const evr = window.SHL_EVT ? window.SHL_EVT.rumorOf() : null; // DEV-EVT（SPEC-EVT 4.7）：進行中的大事件多一項 evt 題材（前兆 ×3）；沒有時與既有完全相同
-    const kind = pickW(Object.assign(site ? { cache: 40, vein: 30, beast: 30, site: D.DYN.RUMOR_W } : { cache: 40, vein: 30, beast: 30 }, evr ? { evt: evr.w } : {}));
+    const way = window.SHL_GUIDE ? window.SHL_GUIDE.rumorOf() : null; // DEV-GUIDE-a（SPEC-GUIDE 3.3）：還有沒聽說的門路時多一項 way 題材（不佔 3 格）；沒有時與既有完全相同
+    const kind = pickW(Object.assign(site ? { cache: 40, vein: 30, beast: 30, site: D.DYN.RUMOR_W } : { cache: 40, vein: 30, beast: 30 }, evr ? { evt: evr.w } : {}, way ? { way: way.w } : {}));
+    if (kind === 'way') return window.SHL_GUIDE.rumor(way);
     if (kind === 'site') return DYN.siteRumor(site, addRumor);
     if (kind === 'evt') return window.SHL_EVT.rumor(evr, addRumor);
     const K = D.RUMOR.kinds[kind];
@@ -1872,10 +1901,11 @@ window.SHL = (function () {
     if (rr && rr.none) { log(D.REL_STR.rumorNo.replace('{who}', rr.who), 'bad'); return emit(); }
     const day = dayOf(S.t); const xr = !!(rr && rr.extra && S.freeRumor[S.loc] === day); const free = (S.freeRumor[S.loc] !== day || xr) && (!fr || fr.free); const drink = S.fDrink && S.fDrink.loc === S.loc && S.fDrink.day === day; // DEV-CRAFT2 下酒：當天半價
     const cost = free ? 0 : drink ? Math.ceil(innCost().rumor / 2) : innCost().rumor;
-    if (S.rumors.length >= D.RUMOR.max) { log('傳聞記得太多了，先去查證幾則再說。', 'bad'); return emit(); }
+    const way = S.rumors.length >= D.RUMOR.max && window.SHL_GUIDE ? window.SHL_GUIDE.rumorOf() : null; // DEV-GUIDE-a 3.3：滿格時有可講的門路照樣賣這一則
+    if (S.rumors.length >= D.RUMOR.max && !way) { log('傳聞記得太多了，先去查證幾則再說。', 'bad'); return emit(); }
     if (S.silver < cost) { log('銀兩不足，請不起酒。', 'bad'); return emit(); }
     S.silver -= cost; S.freeRumor[S.loc] = day; if (xr && free) NPC.relRumorUsed(bld().npc);
-    const r = newRumor(truthW(D.RUMOR.truth));
+    const r = way ? window.SHL_GUIDE.rumor(way) : newRumor(truthW(D.RUMOR.truth));
     passTime(0.5, { food: 0, fat: 0 });
     gainProf('tan', 6);
     log((cost ? '請了一輪酒（' + cost + ' 兩）。' : '') + '聽來一則' + D.RUMOR.kinds[r.kind].name + '傳聞：' + r.text);
@@ -1886,10 +1916,11 @@ window.SHL = (function () {
   // 街上的乞兒：一文錢一則，但多半是別人講剩的
   function cheapRumor() {
     if (S.scene !== 'town' || !S.street || D.NPCS[S.street].act !== 'rumor') return;
-    if (S.rumors.length >= D.RUMOR.max) { log('傳聞記得太多了，先去查證幾則再說。', 'bad'); return emit(); }
+    const way = S.rumors.length >= D.RUMOR.max && window.SHL_GUIDE ? window.SHL_GUIDE.rumorOf() : null; // DEV-GUIDE-a 3.3：滿格時有可講的門路照樣講
+    if (S.rumors.length >= D.RUMOR.max && !way) { log('傳聞記得太多了，先去查證幾則再說。', 'bad'); return emit(); }
     const rr = NPC && NPC.relRumor ? NPC.relRumor(S.street) : null; // DEV-NPC-B1：熟人乞兒每日一則不收錢
     if (rr && rr.extra) NPC.relRumorUsed(S.street); else if (!pay(1)) return;
-    const r = newRumor(truthW({ true: 20, guard: 20, strong: 10, gone: 35, bait: 15 }));
+    const r = way ? window.SHL_GUIDE.rumor(way) : newRumor(truthW({ true: 20, guard: 20, strong: 10, gone: 35, bait: 15 }));
     gainProf('tan', 3);
     log('給了一文錢。' + D.NPCS[S.street].name + '說：' + r.text);
     if (r.hint) log('（探聞）' + r.hint, 'good');
@@ -2768,6 +2799,7 @@ window.SHL = (function () {
     timeFields(S);
     const si = sleepInfo(), X = D.CAMP_STR, key = 'camp:' + S.t + ':' + (si.lit ? 1 : 0);
     const pv = previewSurvival(si.hours, si.opts);
+    if (GUARD) pv.dead = false; // DEV-FEEL：會死改由確認框攔
     if ((si.short || pv.dead) && campAck !== key) {
       campAck = key;
       if (si.short) log(X.shortWood.replace('{n}', si.short) + '。' + (pv.dead ? '' : X.shortAgain), 'bad');
@@ -3255,14 +3287,16 @@ window.SHL = (function () {
     return atbSettle();
   }
   // 敵人出手：條歸 100 − W、立刻抽下一個意圖（§5.3 第 12 列）
-  function atbFoe(u) { const e = u.o; enemyAct(e); e.b = 100 - D.ATB.FOE_W; if (e.hp > 0) rollIntent(e); return atbSettle(); }
+  // DEV-ATB-UI：這一刻每個人的條，給畫面演「大家在跑」（只進演出佇列，不碰規則；fx=0 時畫面直接丟掉）
+  function atbFx() { const c = S.combat; fx({ t: 'atb', you: c.atb.you.b, foes: c.enemies.map((e) => (e.hp > 0 ? e.b : null)) }); }
+  function atbFoe(u) { const e = u.o; atbFx(); enemyAct(e); e.b = 100 - D.ATB.FOE_W; if (e.hp > 0) rollIntent(e); return atbSettle(); }
   const ATB_H = { units: atbUnits, beat: atbBeat, act: atbFoe };
   // 長兵 25 先制：第 1 手的 W −25（最低 50）
   function handW(w) { return !S.combat.atb.acts && weaponType() === 'qiang' && perk('qiang', 25) ? Math.max(D.ATB.FIRST_MIN, w - D.ATB.FIRST_CUT) : w; }
   // 你出完一手：條 = 100 − W、冷卻減 1、手數 +1，然後推進到你的條再次最先滿（§6.1 第 4–6 步）
   function atbHand(w) {
     const c = S.combat, X = c.atb;
-    X.you.b = 100 - handW(w);
+    X.you.b = 100 - handW(w); atbFx();
     Object.keys(c.cds).forEach((k) => { if (c.cds[k] > 0) c.cds[k]--; });
     X.acts++; c.round = X.acts + 1;
     if (!atbSettle()) AT.advance(X, ATB_H);
@@ -3286,6 +3320,8 @@ window.SHL = (function () {
       return { who: o.who, no: o.no, spd: o.v, t: o.t, intent: first && e.intent ? Object.assign({}, e.intent) : null };
     });
   }
+  // DEV-ATB-UI 預演：選這個行動，出手後你的條落在哪（跟 combatOrder 用同一個 W）
+  function handB(id) { const pa = AT.act(id || 'attack'); return 100 - handW(pa.w + pa.cast); }
   // 決策器介面（§12）：唯讀快照；combatDecide 每次輪到你呼叫 decider(view) → { kind, arg, target(編號 no) }，不經過畫面、不留演出
   function combatView() {
     const c = S.combat; if (!c) return null;
@@ -3361,6 +3397,7 @@ window.SHL = (function () {
       const n = S.pack.reduce((a, x) => a + (x && skey(x) === key ? x.n : 0), 0);
       A.push({ id: 'item:' + key, kind: 'item', item: it.k, key, name: itemName(it), ic: itemIcon(it), g: itemGlyph(it), n, disabled: combatDisabled(it), desc: it.m ? CR.fxLines(it.m.sk, it.m).concat((it.m.aff || []).map((a) => CR.K(it.m.sk).affixes[a].name)).join('、') : I.desc });
     });
+    TM.emit('combat.acts', { A, c }); // DEV-DARK-d：外掛的戰鬥動作（kind 'ext'，自帶 run(目標)；活捉在 js/dark_hunt.js）
     A.push({ id: 'wait', kind: 'wait', name: '待機', ic: 'a_wait', g: '等', desc: '調勻呼吸，疲累 −4。' });
     return A;
   }
@@ -3492,6 +3529,7 @@ window.SHL = (function () {
     if (!c.enemies[c.target] || c.enemies[c.target].hp <= 0) c.target = alive[0].idx;
     if (kind === 'do') {
       const a = combatActions().find((x) => x.id === arg); if (!a || a.disabled) return;
+      if (a.kind === 'ext') { FX = []; c.defend = false; c.evade = 0; c.shadow = false; a.run(c.enemies[c.target]); return atbHand(AT.act(a.id).w); } // DEV-DARK-d：外掛動作（活捉）
       kind = a.kind; arg = a.kind === 'item' ? S.pack.findIndex((x) => x && skey(x) === a.key) : a.id;
     }
     if (kind === 'potion') { const i = S.pack.findIndex((x) => x && x.k === 'pot_hp'); if (i < 0) { log('身上沒有金創藥水。', 'bad'); return emit(); } arg = i; kind = 'item'; }
@@ -3548,7 +3586,7 @@ window.SHL = (function () {
     S.fat = clamp(S.fat + 3, 0, 100);
     c.enemies.forEach((e) => {
       const E = D.ENEMIES[e.id];
-      if (E.beast && !(MG() && !MG().handMul('bo'))) { // DEV-MAGIC-d：兩手都廢，剝不了皮
+      if (E.beast && !e.caught && !(MG() && !MG().handMul('bo'))) { // DEV-DARK-d：活捉的不剝皮 // DEV-MAGIC-d：兩手都廢，剝不了皮
         let sk = ri(E.skin[0], E.skin[1]); const mt = ri(E.meat[0], E.meat[1]);
         if (sk && perk('bo', 25) && rnd() < 0.5) sk += 1;
         if (sk && rnd() < affixSum('skin') / 100) sk += 1;
@@ -3736,8 +3774,9 @@ window.SHL = (function () {
     // DEV-WX（SPEC-WX；純函式本體在 SHL_TIME）
     windAt, wxEventAt: wxEvent, wxSince, forecast: (t, n) => TM.forecast(t === undefined ? S.t : t, n), sheltered, stealthMult: (t) => TM.stealthMult(t === undefined ? S.t : t),
     skyInfo, lookSky, clearRoad, blockedEdge, fireBlock, fireBlockText, wxFxMult, wxHitAdd, omenLine, wxTownAdj, wxCampRiskMul, harshWx, aftermathInfo, edgeOpen, windName, evName, wxDayName, wxPoints, wxHerbMax, woodMult, snowpack, rainCoat, wxStatus,
-    combatAction, combatActions, combatOrder, combatView, combatDecide, takeFx, toggleRetreat, toggleDrop, retreatChance, selWt, setTarget, playerSpeed, lootDone,
+    combatAction, combatActions, combatOrder, handB, combatView, combatDecide, takeFx, toggleRetreat, toggleDrop, retreatChance, selWt, setTarget, playerSpeed, lootDone,
     eventChoose, eventDone, setOverlay, setProfTab, setJournalTab, sysCamp,
+    guarded, // DEV-FEEL：js/feel.js 包住 UI 的點擊
     // DEV-LAW：js/law.js 用的內部介面（不給 UI 用）
     _attachLaw: (L) => { LAW = L; },
     _attachRoute: (R) => { ROUTE = R; }, // DEV-ROUTE：js/route.js

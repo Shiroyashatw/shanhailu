@@ -58,12 +58,14 @@
   Object.assign(D.LAW_STR.charge, { aid_bandit: '資匪', embezzle: '倒賣軍需' });
 
   // ================= 兩個新點（第 6 節；SPEC-NODE 模板，hidden：要引薦才出現）=================
-  // 服務（svc）不在本包：馴獸棚 { type: 'market', black: 'xunshou', buys: 'all', stock: [['trap', 10, 4]] } 由 DEV-DARK-d、沼蠱草棚 { black: 'gumu' } 由 DEV-DARK-b 補，解開也在那兩包
+  // 服務（svc）由 DEV-DARK-d 補；收什麼、怎麼解開在 js/dark_hunt.js（沼蠱草棚的買主在 js/route_heal.js）
   if (D.SITES) Object.assign(D.SITES, {
     'SJ-06': { id: 'xunshou', look: 'hut', ic: 'n_site_hut', pack: 'DEV-DARK', hidden: true, attach: { to: 'kugu' }, risk: '中',
-      visit: '一圈木柵，柵裡的獸身上都有粗線縫過的疤。看棚的人不問你從哪來，只看你籠子裡裝了什麼。' },
+      visit: '一圈木柵，柵裡的獸身上都有粗線縫過的疤。看棚的人不問你從哪來，只看你籠子裡裝了什麼。',
+      svc: [{ type: 'market', black: 'xunshou', name: '馴獸棚', npc: { name: '看棚的', title: '合獸門' }, buys: 'all', stock: [['trap', 10, 4]], hours: [0, 1440] }] }, // DEV-DARK-d：收籠中獸（js/dark_hunt.js）；捕獸夾 10 兩（比獵棚貴）
     'FZ-17': { id: 'gucao', look: 'hut', ic: 'n_site_hut', pack: 'DEV-DARK', hidden: true, attach: { to: 'fuzhao' }, risk: '高',
-      visit: '沼邊一座低矮的草棚，棚頂晾著一串串發黑的藤。棚裡的人戴著手套，不跟人握手。' },
+      visit: '沼邊一座低矮的草棚，棚頂晾著一串串發黑的藤。棚裡的人戴著手套，不跟人握手。',
+      svc: [{ type: 'market', black: 'gumu', name: '沼蠱草棚', npc: { name: '沼蠱師', title: '蠱母堂' }, buys: 'all', stock: [], hours: [0, 1440] }] }, // DEV-DARK-d：gucao_0，收毒藤、蛭腺（買主在 js/route_heal.js）
   });
 
   // ================= 字串 =================

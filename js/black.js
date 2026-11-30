@@ -273,9 +273,10 @@ window.SHL_BLACK = (function () {
   // 持贓：稅卡認得白虎、天星、鏢貨（遺屬軍牌不認），認出時追溯原罪
   function stolenCharges(c) {
     const by = c.marks.filter((m) => ((LD.MARK_TYPES[m.o] || {}).by || []).includes('checkpoint'));
-    const orig = by.some((m) => m.c === 'rob') ? 'rob' : by.some((m) => m.c === 'steal') ? 'steal' : null;
+    const emb = by.find((m) => m.c === 'embezzle'); // DEV-DARK-e：倒賣的軍需，追溯倒賣軍需（重犯）
+    const orig = emb ? 'embezzle' : by.some((m) => m.c === 'rob') ? 'rob' : by.some((m) => m.c === 'steal') ? 'steal' : null;
     const si = c.marks.filter((m) => m.o === 'si').length; // DEV-DARK-a（3.3）：私礦料＝逃稅，不算持贓
-    return (c.marks.length > si ? [{ id: 'stolen', ctx: orig ? { orig } : {} }] : []).concat(si ? [{ id: 'evade_tax', ctx: { caught: true } }] : []);
+    return (c.marks.length > si ? [{ id: 'stolen', ctx: orig ? Object.assign({ orig }, emb ? { mark: emb.o } : {}) : {} }] : []).concat(si ? [{ id: 'evade_tax', ctx: { caught: true } }] : []);
   }
   // 從後巷回地圖：還不知道暗路時，等於從街上出關門
   function toMap() { const s = S(); if (s.loc === 'houxiang' && !X().known.yanlu) s.loc = 'duyin'; }

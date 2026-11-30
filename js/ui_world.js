@@ -26,6 +26,8 @@
   function inMap(r, pad) { pad = pad || 2; return r[0] >= pad && r[1] >= pad && r[0] + r[2] <= MW - pad && r[1] + r[3] <= MH - pad; }
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const R1 = (v) => Math.round(v * 10) / 10;
+  // DEV-MAP-INK：水墨試作（js/ui_world_ink.js）。沒開時 inkOn() 一律 false，下面每個掛點都走原本的路
+  const INK = () => window.SHL_WMAP_INK, inkOn = () => !!(INK() && INK().on());
 
   // ======================= 視野狀態 =======================
   const V = { cx: 199, cy: 140, z: 2 };     // 中心（原生座標）與倍率
@@ -350,7 +352,7 @@
     const cap = NAME_CAP[snapZ(z)] || 0; let named = 0;
     const vis = (x, y, pad) => { const a = sx(x), b = sy(y); return a > -pad && b > -pad && a < MW + pad && b < MH + pad; };
     if (z >= TIER_Z[0]) {
-      const list = VIEWPTS.filter((o) => z >= TIER_Z[o.tier] && vis(o.p.x, o.p.y, 0)).sort((a, b) => a.tier - b.tier);
+      const list = VIEWPTS.filter((o) => z >= (inkOn() ? INK().tierZ(o.p.type) : TIER_Z[o.tier]) && vis(o.p.x, o.p.y, 0)).sort((a, b) => a.tier - b.tier);
       list.forEach((o) => {
         const pt = o.p, sp = sprite(pt.type), seal = pt.type === '總壇';
         let w, h; if (seal) { w = 12; h = 12; } else if (sp) { const s2 = WM.spriteSize(sp); w = s2[0] * 2; h = s2[1] * 2; } else { w = 8; h = 8; }
@@ -363,7 +365,7 @@
       });
     }
     // ---- 外部來源的「只能看」的點：彼此聚合成「N 處」 ----
-    const sv = srcPoints().filter((q) => !q.travel && z >= TIER_Z[PT_TIER[q.kind] === undefined ? 2 : PT_TIER[q.kind]] - (q.state === 'event' || q.state === 'evt' ? 8 : 0));
+    const sv = srcPoints().filter((q) => !q.travel && z >= (inkOn() ? INK().tierZ(q.kind) : TIER_Z[PT_TIER[q.kind] === undefined ? 2 : PT_TIER[q.kind]]) - (q.state === 'event' || q.state === 'evt' ? 8 : 0));
     groups(sv, z, 20).forEach((g) => {
       const x = g.reduce((a, o) => a + sx(o.x), 0) / g.length, y = g.reduce((a, o) => a + sy(o.y), 0) / g.length;
       if (x < 0 || y < 0 || x > MW || y > MH) return;
@@ -478,6 +480,7 @@
         return;
       }
       if (inRoute) return;
+      if (!e.road && inkOn() && V.z < INK().TRAIL_Z) return;   // DEV-MAP-INK：遠看只畫官道
       base += line(path, 'wr-cas ' + kind) + line(path, 'wr ' + kind + ' r' + tierOfEdge(e));
     });
     // 選了目的地：路線亮起（金色），每一段中間一個方向箭頭
@@ -503,6 +506,7 @@
   // ---- 右上工具列、圖例、資訊卡 ----
   function uiHtml(S, ctx, L) {
     let h = '<div class="wm-ctl" data-testid="map-tools">';
+    if (INK()) { const st = INK().status(); h += '<button class="btn wbtn wink' + (st === 'ready' ? ' on' : '') + (st === 'failed' ? ' fail' : '') + '" data-a="wink" data-testid="btn-ink" title="' + (st === 'failed' ? '無法使用：' + esc(INK().why()) + '（已退回原本的地圖）' : st === 'loading' ? '水墨載入中…' : '世界地圖水墨風格（試作）') + '">水墨<br>（試作）</button>'; }   // DEV-MAP-INK
     h += '<button class="btn wbtn gold" data-a="whome" data-testid="btn-region" title="回到我這裡（Home）">回到我這裡</button>';
     h += '<button class="btn wbtn" data-a="wall" data-testid="btn-continent" title="看全大陸">看全大陸</button>';
     h += '<button class="btn wbtn' + (FL ? ' on' : '') + '" data-a="wlayer" data-v="faction" data-testid="layer-faction" title="勢力範圍圖層">勢力範圍</button>';
@@ -558,6 +562,7 @@
   // ======================= 對外：ui.js 呼叫 =======================
   function mapHtml(S, ctx) {
     LAST = { S, ctx };
+    if (INK()) INK().ensure();   // DEV-MAP-INK：偏好是開的才去載 PixiJS
     if (!onMap || S.mapView !== lastMV) {           // 剛打開地圖、或 S.mapView 被別處改了（離鎮、讀檔、測試）
       ANIM = null; Object.assign(V, viewFromMV(S, ctx)); snapV(); lastMV = S.mapView;
     }
@@ -565,7 +570,7 @@
     // 飛行途中被整頁重繪：標記照「飛到的那個視野」排（跟 flyTo 一樣），位置由 mount 之後的 applyFrame 跟上
     let inner, pg, zz;
     if (ANIM) { const cur = Object.assign({}, V); Object.assign(V, ANIM.to); inner = innerHtml(S, ctx); pg = pageLike(); zz = V.z; Object.assign(V, cur); } else { inner = innerHtml(S, ctx); pg = pageLike(); zz = V.z; }
-    return '<div class="map wmap' + (ANIM ? ' moving' : '') + '" data-testid="worldmap" data-page="' + pg + '" data-zoom="' + zz + '" style="background-image:url(' + placeholder() + ')">' + inner + '<div class="hintbox" id="hintbox" data-testid="hintbox" style="display:none"></div></div>';
+    return '<div class="map wmap' + (ANIM ? ' moving' : '') + (inkOn() ? ' ink' : '') + '" data-testid="worldmap" data-page="' + pg + '" data-zoom="' + zz + '" style="background-image:url(' + placeholder() + ')">' + inner + '<div class="hintbox" id="hintbox" data-testid="hintbox" style="display:none"></div></div>';
   }
   function innerHtml(S, ctx) {
     const L = layout(S, ctx), R = roadsSvg(S, ctx);
@@ -592,6 +597,7 @@
     if (!el) { onMap = false; EL = null; ANIM = null; DRAG = null; if (WM) WM.tileBusy(false); prewarm(); return; }
     onMap = true; EL = el;
     el.insertBefore(FW, el.firstChild); el.insertBefore(TW, el.firstChild);
+    if (INK()) inkLayer();
     FW.style.display = FL ? '' : 'none'; if (FL) buildFaction();
     el.addEventListener('wheel', onWheel, { passive: false });
     el.addEventListener('pointerdown', onDown);
@@ -612,6 +618,7 @@
       d.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + k + ')';
     });
     attachTiles(se);
+    if (inkOn()) INK().frame(V);
     const g = EL.querySelector('.wsvg-g'); if (g) g.setAttribute('transform', gT());
     if (FL) { const k = V.z / 2; FW.style.transform = 'translate(' + (HX - V.cx * V.z) + 'px,' + (HY - V.cy * V.z) + 'px) scale(' + k + ')'; }
     if (!OVL) OVL = Array.from(EL.querySelectorAll('[data-wx]')).map((e) => [e, +e.getAttribute('data-wx'), +e.getAttribute('data-wy'), +e.getAttribute('data-ox'), +e.getAttribute('data-oy')]);
@@ -639,7 +646,7 @@
   // 告訴繪製端要哪些瓦片：最低倍率（整片大陸）先，再來是目前倍率、由畫面中央往外
   let tilePending = false;
   function syncTiles(request) {
-    if (!WM || !EL) return;
+    if (!WM || !EL || inkOn()) return;   // DEV-MAP-INK：水墨時不要瓦片
     attachTiles(season());
     if (!request) return;
     const se = season(), tz = tierFor(V.z), list = [];
@@ -727,7 +734,7 @@
   function rebuildDom() {
     if (!EL || !LAST) return;
     const S = LAST.S, ctx = LAST.ctx;
-    Array.from(EL.children).forEach((c) => { if (c !== TW && c !== FW && c.id !== 'hintbox') EL.removeChild(c); });
+    Array.from(EL.children).forEach((c) => { if (c !== TW && c !== FW && c.id !== 'hintbox' && c.className !== 'wm-ink') EL.removeChild(c); });
     const tmp = document.createElement('div'); tmp.innerHTML = innerHtml(S, ctx);
     const hb = EL.querySelector('#hintbox');
     Array.from(tmp.childNodes).forEach((c) => EL.insertBefore(c, hb));
@@ -735,6 +742,9 @@
     OVL = null;
   }
   function rebuild() { if (!EL || !LAST) return; rebuildDom(); applyFrame(true); syncTiles(true); }
+  // DEV-MAP-INK：水墨底圖接上或拿下（瓦片層藏起來／放回來）
+  function inkLayer() { const on = inkOn(); TW.style.display = on ? 'none' : ''; EL.classList.toggle('ink', on); if (on) INK().mount(EL); else INK().unmount(); }
+  function inkSync() { if (!EL || !LAST || !INK()) return; inkLayer(); rebuild(); }
   function zoomStep(dir, px, py) {
     const base = ANIM ? ANIM.to : V, i = ladderIdx(base.z), j = clamp(i + dir, 0, ZL.length - 1);
     if (j === i) return;
@@ -842,6 +852,7 @@
     if (a === 'wall') { flyTo({ cx: WO.W / 2, cy: WO.H / 2, z: ZMIN }, 420); return false; }
     if (a === 'wzoomto') { const p = WO.POINTS[v]; if (p) flyTo({ cx: p.x, cy: p.y, z: Math.max(16, V.z) }, 420); return false; }
     if (a === 'wlayer') { FL = !FL; try { localStorage.setItem('shl-wm2-faction', FL ? '1' : '0'); } catch (e) { /* 存不了就只在這次有效 */ } return true; }
+    if (a === 'wink') { if (INK()) { INK().toggle(); inkSync(); } return false; }   // DEV-MAP-INK
     if (a === 'wlegend') { LEGO = !LEGO; try { localStorage.setItem('shl-wm2-legend', LEGO ? '1' : '0'); } catch (e) { /* 同上 */ } return true; }
     if (a === 'ftab') { FTAB = v; return true; }
     if (a === 'fsel') {
@@ -861,7 +872,7 @@
   // 公開接口：別的系統加點、讀與設視野（設視野主要給測試與教學用）
   window.SHL_WMAP = {
     addPointSource(fn) { if (typeof fn === 'function' && !SRC.includes(fn)) { SRC.push(fn); refresh(); } return () => { const i = SRC.indexOf(fn); if (i >= 0) { SRC.splice(i, 1); refresh(); } }; },
-    refresh,
+    refresh, inkSync,
     view: () => ({ cx: V.cx, cy: V.cy, z: V.z, anim: !!ANIM, page: pageLike() }),
     setView(v, dur) { if (!v) return; if (dur === 0) { ANIM = null; Object.assign(V, clampV({ cx: v.cx, cy: v.cy, z: snapZ(v.z) })); settle(); } else flyTo({ cx: v.cx, cy: v.cy, z: snapZ(v.z) }, dur || 340); },
     zoomIn: () => zoomStep(1), zoomOut: () => zoomStep(-1), home,

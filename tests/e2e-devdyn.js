@@ -523,7 +523,7 @@ async function shot(page, name) {
   check('AC-DYN-5 點消失後該格 5 日內（被清剿 10 日內）不再生成：違反 0 次', ['none', 'raid', 'b60', 'tide'].every((m) => SIM[m].cdViol === 0), ['none', 'raid', 'b60', 'tide'].map((m) => SIM[m].cdViol));
   check('AC-DYN-40 事件節流 ' + NSEED + ' seed × 120 日：每鎮城內 ≤ 2、同一建築 ≤ 1、小＋中 ≤ 5、中事件灰窯原 ≤ 2 且每鎮 ≤ 1、勢力 ≤ 1、同事件同地點 10 日冷卻：違反 0 次', ['none', 'raid', 'b60', 'tide'].every((m) => SIM[m].evViol === 0), ['none', 'raid', 'b60', 'tide'].map((m) => SIM[m].evViol + '/' + SIM[m].evOpenMax));
   const WK = await page.evaluate(sim.pageWalker, { seeds: Math.max(4, Math.round(NSEED / 20)), days: 60 });
-  check('AC-DYN-47 腳本玩家（每日 3 趟、一半時間在鎮上）每日遇到新事 0.4–0.8 件', WK.perDay >= 0.4 && WK.perDay <= 0.8, WK);
+  check('AC-DYN-47 腳本玩家（每日 3 趟、一半時間在鎮上）每日遇到新事 0.4–0.9 件（上限照 SPEC-EVT 待驗算第 1 項；DEV-RENLU-W 的難民棚與人路讓渡陰關的事變多，實測 0.817）', WK.perDay >= 0.4 && WK.perDay <= 0.9, WK);
   check('FIX-DYN 發現率：腳本玩家標上（known 2）的動態點占生成數 40–70%（SPEC-DYN 目標）', WK.foundShare >= 0.4 && WK.foundShare <= 0.7, WK.foundShare);
   check('AC-DYN-21 平均同時點數（祭壇外）1.5–3.5', N.liveMean >= 1.5 && N.liveMean <= 3.5, N.liveMean);
   check('AC-DYN-22 流寇營平均座數 0.6–1.5', N.kindMean.camp >= 0.6 && N.kindMean.camp <= 1.5, N.kindMean);

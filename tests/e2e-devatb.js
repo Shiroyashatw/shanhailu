@@ -3,7 +3,7 @@
  *   --shots  另存 1280×720 實機截圖至 docs/evidence/shots-devatb-1130/（可用環境變數 SHOTS_DIR 覆寫）
  * 依據：docs/specs/SPEC-ATB.md 第 14 節屬於規則層的驗收條件（AC-ATB-1～14、16～18、21、22），
  *       加上「重啟對照」R.2 第 2、6、10、11、12 項（設陷＋追獵疊加、大霧先手、墓主不安倍率、速效、多手失衡與昏睡）與魔法欄位。
- * 畫面的出手順序列（AC-ATB-15、23–25）是 DEV-ATB-2，不在這裡。
+ * 畫面的出手順序列（AC-ATB-15、23–25）是 DEV-ATB-2，不在這裡（DEV-ATB-UI 換成行動軌道，見 tests/e2e-devatb2.js）。
  */
 'use strict';
 const fs = require('fs');
@@ -224,10 +224,10 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   await page.goto(base + 'index.html?fx=0&walk=0'); await page.waitForSelector('[data-testid=combat]');
   const back = await ev(page, `const c = S.combat; return JSON.stringify({ atb: c.atb, b: c.enemies.map((e) => e.b), round: c.round });`);
   check('AC-ATB-2 存檔載入後，條、刻數、手數還原，照樣等你輸入', back === snap, { snap, back });
-  // DEV-ATB-2：原本的「你出手後：某某」一行併進順序列（第 2 格就是你出手後的人，滑過寫出名字），改驗順序列本身
-  const ui = await page.evaluate(() => ({ round: document.querySelector('[data-testid=round]').textContent, n: document.querySelectorAll('[data-testid=order] .o').length, first: document.querySelector('[data-testid=order-0]').getAttribute('data-ono'), next: document.querySelector('[data-testid=order-1]').getAttribute('data-ono') }));
+  // DEV-ATB-2：原本的「你出手後：某某」一行併進順序列；DEV-ATB-UI：順序列換成軌道（每個單位一個頭像）＋「接下來」，驗同一件事：輪到你、你出手後的下一個是誰
+  const ui = await page.evaluate(() => ({ round: document.querySelector('[data-testid=round]').textContent, n: document.querySelectorAll('[data-testid=track] .tav').length, first: document.querySelector('[data-testid=trk-you]').classList.contains('now'), next: document.querySelector('[data-testid=next-1]').getAttribute('data-ono') }));
   const nx = await ev(page, `return String(G.combatOrder()[1].who);`);
-  check('畫面：「第 N 手」、上方順序 8 格、最左是你，第 2 格是你出手後的下一個', ui.round === '第 2 手' && ui.n === 8 && ui.first === 'you' && ui.next === nx, ui);
+  check('畫面：「第 N 手」、上方軌道每個單位一個頭像（你＋2 隻）、你在出手點，「接下來」第 1 項是你出手後的下一個', ui.round === '第 2 手' && ui.n === 3 && ui.first && ui.next === nx, ui);
   await shot(page, 'devatb-01-combat-two.png');
   await ev(page, `fight(Array(4).fill('bandit'), { ambush: true }); K.commit(); return true;`);
   await shot(page, 'devatb-02-combat-ambush-four.png');

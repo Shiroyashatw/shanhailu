@@ -12,6 +12,7 @@
   const NPX = window.SHL_NPC || null; // DEV-NPC 職位與人事（js/npc.js）：名牌「職位名　全名」、臉、出缺、世間誌
   const SC = window.SHL_SCENES || { has: () => false, buildings: {} };
   const HDX = window.SHL_HAND || null; // DEV-HAND 對人下手（js/hand.js）：街上的下手鈕、扛著的人、牙行收散人
+  const RLX = window.SHL_RENLU || null; // DEV-RENLU-W 世界人路與攔阻線（js/renlu.js）：人路面板
   const BKX = window.SHL_BLACK || null; // DEV-BLACK 黑市與壞事（js/black.js）：後巷、偷竊、埋伏、鬼市的按鈕與面板
   const FMX = window.SHL_FAME || null; // DEV-FAME-a 名聲（js/fame.js）：頭像底下的名牌、記事「地方」頁最上面一段、墓誌銘一行
   const FVX = window.SHL_FAVOR || null; // DEV-FAVOR 地方好感（js/favor.js）：記事「地方」頁、進鎮那一句、委託卡的賞金倍率
@@ -20,6 +21,8 @@
   const DUNX = window.SHL_DUNUI || null; // DEV-DUN-a 新制地城的畫面（js/ui_dun.js）
   const MGX = window.SHL_MAGIC || null; // DEV-MAGIC-a 氣與祝（js/magic.js）：右欄氣條、熟練度「術」頁、術的行動、學術的按鈕；沒學過術時一律不出現
   const CSX = window.SHL_CASINO_UI || null; // DEV-CASINO 鬼市骰坊（js/ui_casino.js）：骰坊面板、牌桌浮層、牌桌按鍵
+  const GDX = window.SHL_GUIDE || null; // DEV-GUIDE-a 引導與門路（js/guide.js）：記事「門路」頁與小點、建築裡上門的兩顆鈕、選單的引導三檔
+  const FEELX = window.SHL_FEEL || null; // DEV-FEEL 回饋與警示（js/feel.js）：右欄條與牌的警示級、委託達成標記、墓誌銘的死因說明、危險行動的確認框
   const STX = window.SHL_SITES || null; // DEV-NODE 地點模板（js/sites.js）：野外畫面的建築列與「看」的按鈕
   // DEV-NODE：沒有手畫 wild_<id> 的新地點用組出來的 site_<id>
   const wildBg = (id) => (SC.has('wild_' + id) ? 'wild_' + id : SC.has('site_' + id) ? 'site_' + id : null);
@@ -320,18 +323,19 @@
     h += '<div class="pill clock' + (TS.weather[wx].length > 1 ? ' w2' : '') + '" style="left:76px;top:57px;width:136px" data-testid="clock" title="' + TS.clockTip.replace('{stamp}', stamp).replace('{weather}', TS.weather[wx]) + '"><span class="ckd">第 ' + G.dayOf(S.t) + ' 日・</span><b class="ckp" data-testid="phase">' + G.fmtPhase(S.t) + '</b><span class="ckm"> ' + G.fmtClock(S.t) + '</span><span class="ckw wx-' + wx + '" data-testid="weather"> ' + TS.weather[wx] + '</span></div>';
     const vit = (ic, gl, v, max, y, crit, tid, cls, marks, tip) => '<div class="vit ' + cls + (crit ? ' crit' : '') + '" style="top:' + y + 'px" data-testid="' + tid + '"' + (tip ? ' title="' + tip + '"' : '') + '>' + ico(ic, gl, 16) + '<div class="bar"><i style="width:' + Math.max(0, Math.min(100, (v / max) * 100)).toFixed(1) + '%"></i>' + (marks || '') + '</div><span class="num">' + Math.max(0, Math.round(v)) + '/' + max + '</span></div>';
     // 寒意條（Q2 甲）：只在寒意 > 0 或秋冬顯示；顯示時四條改 17px 間距，狀態列下移 5px，仍在分隔線之上
+    const fl = (k) => (FEELX ? FEELX.cls(S, k) : ''); // DEV-FEEL：留意 fl1／危險 fl2
     const cold = S.cold || 0, showCold = cold > 0 || G.seasonOf(S.t) >= 2, gap = showCold ? 17 : 20;
     const qb = MGX && MGX.qiOn() ? MGX.qiBar() : null; // DEV-MAGIC-a 4.4：沒有氣條的人畫面不變
-    h += qb ? vit('ui_hp', '命', S.hp, mh, 78, S.hp / mh <= 0.3, 'hp', 'v-hp qi', '<s data-testid="qi-bar" style="width:' + qb.pct.toFixed(1) + '%"></s>', tx(D.MAGIC_STR.qiTip, { hp: Math.max(0, Math.round(S.hp)), mh, qi: qb.n, qm: qb.m })).replace(/<span class="num">[^<]*/, '<span class="num" data-testid="qi">' + Math.max(0, Math.round(S.hp)) + '｜' + qb.n) : vit('ui_hp', '命', S.hp, mh, 78, S.hp / mh <= 0.3, 'hp', 'v-hp');
-    h += vit('ui_food', '食', S.food, 100, 78 + gap, S.food <= 20, 'food', 'v-food', '<b style="left:20%"></b>');
-    h += vit('ui_fat', '疲', S.fat, 100, 78 + gap * 2, S.fat >= 80, 'fat', 'v-fat', '<b style="left:80%"></b>');
-    if (showCold) h += vit('ui_cold', '寒', cold, 100, 78 + gap * 3, cold >= 60, 'cold', 'v-cold', '<b style="left:30%"></b><b style="left:60%"></b><b style="left:90%"></b>', TS.coldHint + '（' + G.stageOf('cold', cold).name + '）');
+    h += qb ? vit('ui_hp', '命', S.hp, mh, 78, S.hp / mh <= 0.3, 'hp', 'v-hp qi' + fl('hp'), '<s data-testid="qi-bar" style="width:' + qb.pct.toFixed(1) + '%"></s>', tx(D.MAGIC_STR.qiTip, { hp: Math.max(0, Math.round(S.hp)), mh, qi: qb.n, qm: qb.m })).replace(/<span class="num">[^<]*/, '<span class="num" data-testid="qi">' + Math.max(0, Math.round(S.hp)) + '｜' + qb.n) : vit('ui_hp', '命', S.hp, mh, 78, S.hp / mh <= 0.3, 'hp', 'v-hp' + fl('hp'));
+    h += vit('ui_food', '食', S.food, 100, 78 + gap, S.food <= 20, 'food', 'v-food' + fl('food'), '<b style="left:20%"></b>');
+    h += vit('ui_fat', '疲', S.fat, 100, 78 + gap * 2, S.fat >= 80, 'fat', 'v-fat' + fl('fat'), '<b style="left:80%"></b>');
+    if (showCold) h += vit('ui_cold', '寒', cold, 100, 78 + gap * 3, cold >= 60, 'cold', 'v-cold' + fl('cold'), '<b style="left:30%"></b><b style="left:60%"></b><b style="left:90%"></b>', TS.coldHint + '（' + G.stageOf('cold', cold).name + '）');
     const band = G.loadBand(); const c = S.combat;
     const cst = G.stageOf('cold', cold);
     const sts = [
-      ['st_bleed', '血', c && c.bleed > 0, '流血'], ['st_poison', '毒', c && c.poison > 0, '中毒'], ['', '餓', S.food < 20, '飢餓：回復停滯'], ['', '倦', S.fat >= 80, '力竭：命中與腳程下降'],
+      ['st_bleed', '血', c && c.bleed > 0, '流血'], ['st_poison', '毒', c && c.poison > 0, '中毒'], ['', '餓', S.food < 20, '飢餓：回復停滯', fl('food')], ['', '倦', S.fat >= 80, '力竭：命中與腳程下降', fl('fat')],
       ['', '重', band.id === 'heavy' || band.id === 'over', '超載'], ['st_corrupt', '蝕', S.corrupt > 0, '侵蝕 ' + S.corrupt + '：生命上限 −' + S.corrupt],
-      ['', '寒', cold >= 30, TS.stat.cold + '：' + cst.name, ' wc-' + cst.color + (cst.blink ? ' blink' : '')],
+      ['', '寒', cold >= 30, TS.stat.cold + '：' + cst.name, ' wc-' + cst.color + (cst.blink ? ' blink' : '') + fl('cold')],
     ].filter((x) => x[2]);
     // DEV-WX（SPEC-WX 第 4 節「右欄：現在的天況與風，一定看得到」）：天況在時間列、風在狀態列最前面（圖示＋風級＋風向）；
     // 連日天象來襲或過後時再加一張天象牌。狀態多的時候風牌只留圖示，不擠掉護甲與傷害
@@ -371,8 +375,9 @@
     h += '<div class="jhead" style="top:412px" data-a="journal" data-v="quest"><b>委託 ' + aq.length + '</b><span class="sub">點開看全部</span></div>';
     if (!aq.length) h += '<div class="jent sub" style="top:430px" data-testid="bounty">（無）到委託板接榜</div>';
     aq.slice(0, 3).forEach((q, i) => {
+      const rdy = FEELX && FEELX.ready(q); // DEV-FEEL：條件已達成的委託標出來，寫明回哪裡交
       const due = q.due ? (q.due - day <= 0 ? '今日截止' : '剩 ' + (q.due - day) + ' 天') : '長期';
-      h += '<div class="jent' + (q.status === 'done' ? ' done' : '') + '" style="top:' + (430 + i * 34) + 'px" data-a="journal" data-v="quest"' + (i === 0 ? ' data-testid="bounty"' : '') + '>' + ico(q.ic, q.g, 24) + '<span class="jt"><b>' + qShort(q) + '</b><span class="js">' + cut(G.questWhere(q), 9) + '・<span class="' + (q.due && q.due - day <= 0 ? 'red' : '') + '">' + due + '</span></span></span><span class="rw">' + G.questReward(q) + '</span></div>';
+      h += '<div class="jent' + (q.status === 'done' ? ' done' : '') + (rdy ? ' feel-ready' : '') + '" style="top:' + (430 + i * 34) + 'px" data-a="journal" data-v="quest"' + (i === 0 ? ' data-testid="bounty"' : '') + (rdy ? ' data-feel-ready="1"' : '') + '>' + ico(q.ic, q.g, 24) + '<span class="jt"><b>' + qShort(q) + '</b><span class="js">' + (rdy ? '<span class="feel-go">' + cut('回' + D.NODES[q.town].name + '・' + FEELX.handIn(q) + '交付', 11) + '</span>' : cut(G.questWhere(q), 9) + '・<span class="' + (q.due && q.due - day <= 0 ? 'red' : '') + '">' + due + '</span>') + '</span></span><span class="rw">' + G.questReward(q) + '</span></div>';
     });
     // 傳聞（兩行大字）
     h += '<div class="jhead" style="top:538px" data-a="journal" data-v="rumor"><b>傳聞 ' + S.rumors.length + '/' + D.RUMOR.max + '</b><span class="sub">點開看全文</span></div>';
@@ -381,7 +386,7 @@
       const left = D.RUMOR.days - (day - r.day);
       h += '<div class="jent rum" style="top:' + (556 + i * 34) + 'px" data-a="journal" data-v="rumor" data-testid="rumor-' + i + '">' + ico('ui_rumor', '聞', 24) + '<span class="jt"><b>' + D.RUMOR.kinds[r.kind].name + '・' + D.NODES[r.node].name + '</b><span class="js">' + (r.hint ? cut(r.hint, 12) : cut(r.text, 12)) + '</span></span><span class="rw ' + (left <= 1 ? 'red' : '') + '">' + left + '天</span></div>';
     });
-    h += '<div class="sysbtns"><button data-a="overlay" data-v="journal" data-testid="sys-journal">記事</button><button data-a="overlay" data-v="char" data-testid="sys-char">人物</button><button data-a="overlay" data-v="log" data-testid="sys-log">日誌</button><button data-a="overlay" data-v="help" data-testid="sys-help">說明</button><button data-a="overlay" data-v="menu" data-testid="sys-menu">選單</button></div>';
+    h += '<div class="sysbtns"><button data-a="overlay" data-v="journal" data-testid="sys-journal">記事' + (GDX && GDX.dot() ? '<i class="gd-dot" data-testid="gd-dot"></i>' : '') + '</button><button data-a="overlay" data-v="char" data-testid="sys-char">人物</button><button data-a="overlay" data-v="log" data-testid="sys-log">日誌</button><button data-a="overlay" data-v="help" data-testid="sys-help">說明</button><button data-a="overlay" data-v="menu" data-testid="sys-menu">選單</button></div>';
     $R.innerHTML = h;
   }
   function qShort(q) {
@@ -619,6 +624,7 @@
     });
     if (BKX) h += BKX.townHtml(S); // DEV-BLACK：後巷、扒錢袋
     if (HDX) h += HDX.townHtml(S); // DEV-HAND：對路人下手、扛著的人
+    if (RLX) h += RLX.townHtml(S); // DEV-RENLU-W：人路（盯梢、攔截）
     h += walkersHtml(S, P.plan);
     if (S.street) h += streetDialog(S);
     h += '</div>';
@@ -703,7 +709,7 @@
     const shut = !G.isOpen(S.townTab, S.t);
     h += '<div class="btitle"><b data-testid="bld-name">' + B.name + '</b><span data-testid="bld-who">' + (NPX && NPX.labelText(B.npc) || NP.name + (NP.title ? '・' + NP.title : '')) + '</span>' + (F ? '<span class="bfac">' + ico(F.ic, F.g, 16) + F.name + ' ' + Math.floor(G.repOf(B.faction)) + '</span>' : '') + (shut ? '<span class="bshut" data-testid="shop-shut">' + G.closedTag(S.townTab) + '</span>' : '') + (LAWX ? LAWX.bldBtn(S, B) : '') + (RTX ? RTX.bldBtn(S, B) : '') + (DYNX ? DYNX.bldBtn(S, B) : '') + '</div>';
     h += '<div class="bsay" data-testid="say">' + esc((S.say && S.say.text) || '……') + '</div>';
-    h += '<div class="bbtns"><button class="btn" data-a="talk" data-v="' + B.npc + '" data-testid="btn-talk">閒談</button><button class="btn dark" data-a="tab" data-v="" data-testid="btn-street">' + (D.PLACES[S.loc] ? '回到街上' : '出來') + '</button>' + (SKX ? SKX.bldBtn(S, B) : '') + (BKX ? BKX.bldBtn(S, B) : '') + (HDX ? HDX.bldBtn(S, B) : '') + (NPX && NPX.relBtn ? NPX.relBtn(S, B) : '') + (FVX ? FVX.bldBtn(S, B) : '') + (MGX ? MGX.teachBtns(S.townTab) : '') + '</div></div>'; // DEV-MAGIC-a：懸壺社教止血祝；DEV-NPC-B1：借宿、引薦、傳方子、還帳；DEV-BLACK：偷東西、黑水帳、偵察…；DEV-SICK：藥鋪、藥攤、傷兵帳的「看診」
+    h += '<div class="bbtns"><button class="btn" data-a="talk" data-v="' + B.npc + '" data-testid="btn-talk">閒談</button><button class="btn dark" data-a="tab" data-v="" data-testid="btn-street">' + (D.PLACES[S.loc] ? '回到街上' : '出來') + '</button>' + (GDX ? GDX.bldBtn(S, B) : '') + (SKX ? SKX.bldBtn(S, B) : '') + (BKX ? BKX.bldBtn(S, B) : '') + (HDX ? HDX.bldBtn(S, B) : '') + (NPX && NPX.relBtn ? NPX.relBtn(S, B) : '') + (FVX ? FVX.bldBtn(S, B) : '') + (MGX ? MGX.teachBtns(S.townTab) : '') + '</div></div>'; // DEV-MAGIC-a：懸壺社教止血祝；DEV-NPC-B1：借宿、引薦、傳方子、還帳；DEV-BLACK：偷東西、黑水帳、偵察…；DEV-SICK：藥鋪、藥攤、傷兵帳的「看診」
     h += '<div class="tpanel' + (shut ? ' shut' : '') + '">';
     const c = G.innCost();
     const svc = (k, g, name, sub, tid, dis) => '<div class="ibox' + (dis ? ' dis' : '') + '" data-a="svc" data-v="' + k + '" data-testid="' + (tid || 'svc-' + k.split(':')[0]) + '"><span class="ic">' + g + '</span><span><b>' + name + '</b>' + sub + '</span></div>';
@@ -1001,6 +1007,7 @@
     if (STX) h += STX.wildHtml(S); // DEV-NODE：新地點的建築與「看」的動作
     if (BKX) h += BKX.wildHtml(S); // DEV-BLACK：埋伏、回到街上
     if (HDX) h += HDX.wildHtml(S); // DEV-HAND：聚落夜裡下手、扛著的人、等交錢、救人
+    if (RLX) h += RLX.wildHtml(S); // DEV-RENLU-W：人路（盯梢、攔截）
     if (GVX) h += GVX.wildHtml(S); // DEV-GRAVE：墳場、渡口
     if (MGX) h += MGX.wildHtml(); // DEV-MAGIC-a：義莊窯邊廬教掌燈祝、引歸咒
     G.wildPoints(S.loc).forEach((p) => {
@@ -1081,39 +1088,80 @@
     const n = e.b < 0 ? lagTxt(e.b, AT.vOf(e.spd)) : ''; // DEV-ATB-2：條在 0 以下＝後搖，顯示剩幾息（§8.0.3 第 4 點）
     return a.map((x) => '<span class="stc" title="' + x[2] + '">' + ico(x[0], x[1], 16) + '</span>').join('') + (n ? '<span class="stc lag" data-testid="lag-' + e.idx + '" title="還要多等 ' + n + ' 息才開始跑">搖' + n + '</span>' : '');
   }
-  // ---------- DEV-ATB-2 出手順序列（SPEC-ATB 重啟對照 R.3）：上方中央 8 格，接下來的出手由左到右，同一單位可重複 ----------
+  // ---------- DEV-ATB-2 出手順序列（SPEC-ATB 重啟對照 R.3）的共用：意圖記號、預演狀態、後搖幾息（8 格本身已由 DEV-ATB-UI 換成軌道） ----------
   const AT = window.SHL_ATB;
   const IMARK = { atk: ['●', '攻擊'], heavy: ['▲', '重擊'], bleed: ['◆', '流血'], poison: ['■', '下毒'], drain: ['◐', '吸血'], corrupt: ['★', '侵蝕'], charge: ['△', '蓄力'], guard: ['□', '防禦'], chant: ['○', '吟唱'], spell: ['✦', '施術'] }; // §10.1 記號不靠顏色；chant、spell：DEV-MAGIC-e
   let orderPeek = null; // 預演中的行動（null＝沒有預演）
   // 後搖剩幾息 N＝(−b)÷(10×v)：N<1 進位到 0.1、N≥1 進位到 0.5（§8.0.3 第 4 點）
   function lagTxt(b, v) { const n = -b / (10 * v); return String(n < 1 ? Math.ceil(n * 10 - 1e-9) / 10 : Math.ceil(n * 2 - 1e-9) / 2); }
-  function orderHtml(S, peek) {
-    const c = S.combat, ord = G.combatOrder(peek || undefined), face = 'pl_' + S.origin;
-    const yi = ord.findIndex((o, k) => k > 0 && o.who === 'you'); // 你的下一次出手：到這格為止是確定的，之後是預估（§8.5）
-    const cell = (o, k) => {
-      const est = k > yi, ts = '約 ' + (o.t / 10).toFixed(1) + ' 息後';
-      if (o.who === 'you') {
-        const d = !k ? '現在輪到你出手' : '第 ' + (k + 1) + ' 次出手：你・' + ts + (k === yi ? (peek ? '（選這招之後）' : '（這一手普攻之後）') : '（預估，假設普攻）');
-        return '<div class="o you' + (k ? '' : ' now') + (est ? ' est' : '') + '" tabindex="0" data-ono="you" data-desc="' + d + '" data-testid="order-' + k + '">' + (IC.has(face) ? ico(face, '', 28) : '<span class="gl">你</span>') + '</div>';
+  // ---------- DEV-ATB-UI 行動軌道（2026-11-30 製作人試玩後改回跑道，取代 DEV-ATB-2 的 8 格順序列；SPEC-ATB R.3.1） ----------
+  // 一條橫向軌道，右端是出手點；每個單位一個頭像，位置＝自己的條 b（夾到 −50…100；0 以左是收招區，比 −50 更低釘在左端加「«」）。
+  // 軌道只表示遠近；下面一行「接下來」是 §8.1 推演到你下一次出手為止的順序（這一手之後、輪回你之前誰會先出手）。
+  const TX0 = 36, TX1 = 428; // b −50 與 100 的頭像中心（軌道寬 440；左邊留兩格給疊放往後推）
+  const trkX = (b) => TX0 + ((Math.min(100, Math.max(-50, b)) + 50) / 150) * (TX1 - TX0);
+  // 疊放：照出手先後擺（先擺的在上層）；兩道上下錯開（不重疊），兩道都擠就往後（左）推 12px，頭像露出一半以上
+  function trkLay(us) {
+    const put = [];
+    us.forEach((u, r) => {
+      let x = trkX(u.b), lane = [0, 1].find((l) => !put.some((p) => p.lane === l && Math.abs(p.x - x) < 22));
+      if (lane === undefined) {
+        lane = put.filter((p) => p.lane === 0).length <= put.filter((p) => p.lane === 1).length ? 0 : 1;
+        while (put.some((p) => p.lane === lane && Math.abs(p.x - x) < 12)) x -= 12;
       }
-      const e = c.enemies[o.who], E = D.ENEMIES[e.id], it = o.intent && IMARK[o.intent.k];
-      const d = '第 ' + (k + 1) + ' 次出手：' + e.name + '（' + o.no + ' 號）・' + ts + (it ? '・意圖' + it[1] + (o.intent.range ? ' ' + o.intent.range.join('–') : '') : '') + (est ? '（預估）' : '');
-      return '<div class="o' + (E.boss ? ' boss' : '') + (est ? ' est' : '') + '" tabindex="0" data-ono="' + o.who + '" data-desc="' + d + '" data-testid="order-' + k + '">' + ico(E.ic || e.id, e.g, 28) + '<span class="ono">' + o.no + '</span>' + (it ? '<span class="oi' + (o.intent.k === 'heavy' ? ' heavy' : '') + '">' + it[0] + '</span>' : '') + '</div>';
-    };
-    let h = '<div class="order' + (peek ? ' peek' : '') + '" data-testid="order"><span class="olab">' + (peek ? '預演' : '順序') + '</span>' + ord.slice(0, 8).map(cell).join('');
-    if (yi > 7) h += '<span class="oell">…</span>' + cell(ord[yi], yi); // 你的下一手排在 8 格之外：接「…」與你那一格
-    return h + '</div>';
+      put.push({ u, x, lane, z: us.length - r });
+    });
+    return put;
   }
-  // 滑過或聚焦：順序列的格與舞台上同一隻（或你的狀態牌）一起高亮；滑過或聚焦行動列的一招＝預演
+  const trkPos = (p) => 'left:' + (p.x - 11).toFixed(1) + 'px;top:' + p.lane * 22 + 'px;z-index:' + p.z;
+  // 單位的行動條：條在 0 以上＝金色填到 b%；0 以下＝還在收招，紅色斜紋剩 −b%（收完歸零才開始填金）
+  const barW = (b) => (b < 0 ? Math.min(100, -b) : Math.min(100, b)).toFixed(1);
+  const barHtml = (cls, b, tid) => '<div class="' + cls + (b < 0 ? ' lag' : b >= 100 ? ' full' : '') + '" title="行動條：' + (b < 0 ? '還在收招' : '滿了就出手') + '" data-testid="' + tid + '"><i style="width:' + barW(b) + '%"></i></div>';
+  function setBar(el, b) { if (!el) return; el.classList.toggle('lag', b < 0); el.classList.toggle('full', b >= 100); el.firstChild.style.width = barW(b) + '%'; }
+  function trackHtml(S, peek) {
+    const c = S.combat, ord = G.combatOrder(peek || undefined), face = 'pl_' + S.origin;
+    const yi = ord.findIndex((o, k) => k > 0 && o.who === 'you'); // 你的下一次出手
+    const first = {}; ord.forEach((o, k) => { if (!(o.who in first)) first[o.who] = k; });
+    const rk = (u) => (u.who in first ? first[u.who] : 99);
+    const us = [{ who: 'you', b: c.atb.you.b }].concat(c.enemies.filter((e) => e.hp > 0).map((e) => ({ who: e.idx, b: e.b }))).sort((a, b) => rk(a) - rk(b) || b.b - a.b);
+    if (peek) us.push({ who: 'ghost', b: G.handB(peek) }); // 預演：出這一招之後你落在哪
+    const when = (w) => (w in first ? '約 ' + (ord[first[w]].t / 10).toFixed(1) + ' 息後出手' : '八手之後才出手');
+    const av = (p) => {
+      const u = p.u, cls = (u.b < 0 ? ' lag' : '') + (u.b >= 100 ? ' now' : ''), far = u.b < -50 ? '<span class="ofar">«</span>' : ''; // 「«」放進編號小章，疊放時不壓到後面那隻的意圖記號
+      if (u.who === 'ghost') return '<div class="tav you ghost" data-testid="trk-ghost" data-b="' + u.b + '" style="' + trkPos(p) + '">' + (IC.has(face) ? ico(face, '', 18) : '<span class="gl">你</span>') + '</div>';
+      if (u.who === 'you') return '<div class="tav you' + cls + '" data-ono="you" tabindex="0" data-desc="' + (first.you === 0 ? '你：行動條滿了，現在輪到你出手' : '你：' + (u.b < 0 ? '還在收招' : '行動條 ' + Math.round(u.b) + '／100') + '・' + when('you')) + '" data-testid="trk-you" data-b="' + u.b + '" style="' + trkPos(p) + '">' + (IC.has(face) ? ico(face, '', 18) : '<span class="gl">你</span>') + '</div>';
+      const e = c.enemies[u.who], E = D.ENEMIES[e.id], it = e.intent && IMARK[e.intent.k];
+      const d = e.name + '（' + (u.who + 1) + ' 號）：' + (u.b < 0 ? '還在收招，搖 ' + lagTxt(u.b, AT.vOf(e.spd)) + ' 息' : '行動條 ' + Math.round(u.b) + '／100') + '・' + when(u.who) + (it ? '・意圖' + it[1] + (e.intent.range ? ' ' + e.intent.range.join('–') : '') : '');
+      return '<div class="tav' + (E.boss ? ' boss' : '') + cls + '" data-ono="' + u.who + '" tabindex="0" data-desc="' + d + '" data-testid="trk-' + u.who + '" data-b="' + u.b + '" style="' + trkPos(p) + '">' + ico(E.ic || e.id, e.g, 20) + '<span class="ono">' + far + (u.who + 1) + '</span>' + (it ? '<span class="oi' + (e.intent.k === 'heavy' ? ' heavy' : '') + '">' + it[0] + '</span>' : '') + '</div>';
+    };
+    // 「接下來」：你這一手之後到輪回你為止；敵人第一次出現的那一項帶意圖記號；超過 7 項時前 6 項、「…」、你
+    const ent = (k) => {
+      const o = ord[k]; if (o.who === 'you') return '<span class="nx you" data-ono="you" data-testid="next-' + k + '">你</span>';
+      const e = c.enemies[o.who], it = o.intent && IMARK[o.intent.k];
+      return '<span class="nx" data-ono="' + o.who + '" data-testid="next-' + k + '"><b class="nb">' + o.no + '</b>' + e.name + (it ? '<i class="oi' + (o.intent.k === 'heavy' ? ' heavy' : '') + '">' + it[0] + '</i>' : '') + '</span>';
+    };
+    const ks = []; for (let k = ord[0] && ord[0].who === 'you' ? 1 : 0; k <= (yi < 0 ? ord.length - 1 : yi); k++) ks.push(k);
+    const nx = (ks.length > 7 ? ks.slice(0, 6).concat([-1, ks[ks.length - 1]]) : ks).map((k) => (k < 0 ? '<span class="nell">…</span>' : ent(k))).join('<span class="nar">→</span>');
+    return '<div class="ctrack' + (peek ? ' peek' : '') + '" data-testid="track"><div class="trail"><i class="tz lagz" title="收招區" style="left:' + TX0 + 'px;width:' + (trkX(0) - TX0).toFixed(1) + 'px"></i><i class="tz runz" style="left:' + trkX(0).toFixed(1) + 'px;width:' + (TX1 - trkX(0)).toFixed(1) + 'px"></i><i class="tgo" title="出手點" style="left:' + (TX1 - 1) + 'px"></i>'
+      + trkLay(us).map(av).join('') + '</div><div class="tnext" data-testid="next"><span class="tlab">' + (peek ? '預演' : '接下來') + '</span>' + nx + '</div></div>';
+  }
+  // 演出（fx 開）：軌道上的頭像與各單位的行動條跑到這一刻的位置，CSS transition 帶動畫；fx=0 不經過這裡，直接畫終點
+  function trkMove(stage, s) {
+    const T = stage.querySelector('.ctrack'); if (T) T.classList.add('run'); // 跑的時候藏起預演的影子、淡掉上一手的「接下來」
+    const us = [{ who: 'you', b: s.you }].concat(s.foes.map((b, i) => ({ who: i, b })).filter((u) => u.b !== null)).sort((a, b) => b.b - a.b);
+    trkLay(us).forEach((p) => { const el = stage.querySelector('[data-testid="trk-' + p.u.who + '"]'); if (!el) return; el.setAttribute('style', trkPos(p)); el.classList.toggle('lag', p.u.b < 0); el.classList.toggle('now', p.u.b >= 100); });
+    s.foes.forEach((b, i) => { if (b === null) { const el = stage.querySelector('[data-testid="trk-' + i + '"]'); if (el) el.style.opacity = '0'; } else setBar(stage.querySelector('[data-testid="eatb-' + i + '"]'), b); });
+    setBar(stage.querySelector('[data-testid=patb]'), s.you);
+  }
+  // 滑過或聚焦：軌道上的頭像、「接下來」的一項與舞台上同一隻（或你的狀態牌）一起高亮；滑過或聚焦行動列的一招＝預演
   function orderHover(t) {
-    const S = G.state; if (!S || !S.combat || fxBusy || !t || !t.closest) return; // 演出中畫面還停在上一手，不動順序列
+    const S = G.state; if (!S || !S.combat || fxBusy || !t || !t.closest) return; // 演出中畫面還停在上一手，不動軌道
     const k = t.closest('[data-ono]'), v = k ? k.getAttribute('data-ono') : null;
     $C.querySelectorAll('.hl').forEach((x) => { if (x.getAttribute('data-ono') !== v) x.classList.remove('hl'); });
     if (v !== null) $C.querySelectorAll('[data-ono="' + v + '"]').forEach((x) => x.classList.add('hl'));
     const a = t.closest('.abar .act'), av = a && !a.disabled && !a.classList.contains('locked') ? a.getAttribute('data-v') : null;
     const p = !a ? null : a.getAttribute('data-a') === 'retreatOpen' ? (a.disabled ? null : 'retreat') : av && (av.startsWith('item:') ? 'item' : av);
     if (p === orderPeek) return;
-    orderPeek = p; const el = $C.querySelector('[data-testid=order]'); if (el) el.outerHTML = orderHtml(S, p);
+    orderPeek = p; const el = $C.querySelector('[data-testid=track]'); if (el) el.outerHTML = trackHtml(S, p);
   }
   function combatBg(ctx) {
     if (ctx.type === 'event') return scn('road');
@@ -1125,14 +1173,14 @@
     const where = ctx.label ? N.name + '・' + ctx.label : ctx.type === 'hunt' ? N.name + '・狩獵' : ctx.type === 'event' ? '旅途遇襲' : ctx.type === 'rumor' ? N.name + '・傳聞現場' : N.name + '・遇襲';
     let h = '<div class="cstage' + combatBg(ctx) + '" data-testid="combat"><div class="cshade"></div><div class="cflash"></div>';
     h += '<div class="chead"><span class="pill" style="left:0;top:0">' + where + '</span>';
-    orderPeek = null; h += orderHtml(S, null);
+    orderPeek = null; h += trackHtml(S, null);
     h += '<span class="pill" style="right:0;top:0;left:auto" data-testid="round">第 ' + c.round + ' 手</span></div>';
     const n = c.enemies.length;
     c.enemies.forEach((e, i) => {
       const x = n === 1 ? 298 : n === 2 ? (i === 0 ? 150 : 446) : n === 3 ? 50 + i * 248 : i * 199; // DEV-DYN：強攻匪窩最多 4 名，三四名時並排不重疊
       const dead = e.hp <= 0; const E = D.ENEMIES[e.id];
       h += '<div class="enemy' + (dead ? ' dead' : '') + (i === c.target && !dead ? ' tgt' : '') + (E.boss ? ' boss' : '') + '" data-a="target" data-v="' + i + '" data-max="' + e.max + '" data-ono="' + i + '" data-testid="enemy-' + i + '" style="left:' + x + 'px">';
-      h += '<div class="ename"><span class="eno">' + (i + 1) + '</span>' + e.name + '</div><div class="ehp"><i style="width:' + (Math.max(0, e.hp / e.max) * 100).toFixed(1) + '%"></i></div>' + (dead ? '' : '<div class="eatb" title="行動條" data-testid="eatb-' + i + '"><i style="width:' + Math.min(100, Math.max(0, e.b)).toFixed(1) + '%"></i></div>') + '<div class="ehpn">' + Math.max(0, e.hp) + '/' + e.max + '</div><div class="est">' + (dead ? '' : estat(e)) + '</div>';
+      h += '<div class="ename"><span class="eno">' + (i + 1) + '</span>' + e.name + '</div><div class="ehp"><i style="width:' + (Math.max(0, e.hp / e.max) * 100).toFixed(1) + '%"></i></div>' + (dead ? '' : barHtml('eatb', e.b, 'eatb-' + i)) + '<div class="ehpn">' + Math.max(0, e.hp) + '/' + e.max + '</div><div class="est">' + (dead ? '' : estat(e)) + '</div>';
       if (!dead) h += '<div data-testid="intent-' + i + '">' + intentHtml(e, !e.sb && e.b < 0) + '</div>';
       h += '<div class="body">' + ico(E.ic || e.id, e.g, 192) + '</div>';
       h += '</div>';
@@ -1143,7 +1191,7 @@
     if (c.bleed > 0) pst.push(['st_bleed', '血', '流血 ' + c.bleed]); if (c.poison > 0) pst.push(['st_poison', '毒', '中毒 ' + c.poison]);
     if (S.corrupt > 0) pst.push(['st_corrupt', '蝕', '侵蝕 ' + S.corrupt]); if (c.oil) pst.push(['poison_oil', '油', '兵刃淬毒']);
     if (c.next > 1) pst.push(['st_evade', '遊', '下一擊 +30%']);
-    h += '<div class="plate" data-ono="you" data-max="' + mh + '" data-testid="plate"><div class="pface">' + (IC.has(face) ? ico(face, '', 48) : '<span class="gl">你</span>') + '</div><div class="pbars"><div class="php"><i style="width:' + (Math.max(0, S.hp / mh) * 100).toFixed(1) + '%"></i></div><span class="phpn">' + Math.max(0, S.hp) + '/' + mh + '</span>' + (MGX && MGX.qiOn() ? '<div class="pqi" data-testid="pqi" title="氣 ' + MGX.qiBar().n + '/' + MGX.qiBar().m + '"><i style="width:' + MGX.qiBar().pct.toFixed(1) + '%"></i></div>' : '') + '<div class="pfat"><i style="width:' + S.fat + '%"></i></div><span class="pfatn">疲 ' + S.fat + '</span><div class="patb" title="行動條" data-testid="patb"><i style="width:' + Math.min(100, Math.max(0, c.atb.you.b)).toFixed(1) + '%"></i></div></div><div class="pst">' + pst.map((x) => '<span class="stc" title="' + x[2] + '">' + ico(x[0], x[1], 16) + '</span>').join('') + '</div></div>';
+    h += '<div class="plate" data-ono="you" data-max="' + mh + '" data-testid="plate"><div class="pface">' + (IC.has(face) ? ico(face, '', 48) : '<span class="gl">你</span>') + '</div><div class="pbars"><div class="php"><i style="width:' + (Math.max(0, S.hp / mh) * 100).toFixed(1) + '%"></i></div><span class="phpn">' + Math.max(0, S.hp) + '/' + mh + '</span>' + (MGX && MGX.qiOn() ? '<div class="pqi" data-testid="pqi" title="氣 ' + MGX.qiBar().n + '/' + MGX.qiBar().m + '"><i style="width:' + MGX.qiBar().pct.toFixed(1) + '%"></i></div>' : '') + '<div class="pfat"><i style="width:' + S.fat + '%"></i></div><span class="pfatn">疲 ' + S.fat + '</span>' + barHtml('patb', c.atb.you.b, 'patb') + '</div><div class="pst">' + pst.map((x) => '<span class="stc" title="' + x[2] + '">' + ico(x[0], x[1], 16) + '</span>').join('') + '</div></div>';
     h += '</div>';
     // 說明列／棄物撤退確認條
     if (c.retreatOpen) {
@@ -1194,6 +1242,7 @@
     // UI-01 §4：墓題「{全名}之墓」；副標「平民出身」四字固定（善惡段、所屬、終局三種寫法不在本包）
     let h = '<div class="epitaph" data-testid="epitaph"><div class="sub">墓誌銘</div><h1 data-testid="epitaph-title">' + esc(d.name) + '之墓</h1><div class="ep-sub" data-testid="epitaph-sub">' + (d.ident ? [d.ident.main, d.ident.guild].filter(Boolean).map((x) => esc(x) + '・').join('') : '') + '平民出身・享年 ' + d.age + '・卒於' + d.when + '・' + d.where + '</div>';
     h += '<div class="ep-line">死因：<b>' + esc(d.cause) + '</b></div>';
+    if (FEELX) h += FEELX.deathHtml(S); // DEV-FEEL：餓死、凍死、力竭時列死前的警示與最後一次吃東西
     if (d.epitaph && d.epitaph.graveReason === 'yz_grudge') h += '<div class="ep-line" data-testid="epitaph-yz">' + D.GRAVE_STR.noGrave + '</div>'; // DEV-GRAVE
     if (d.epitaph && D.EVIL_STR) ['renluSold', 'rescued'].forEach((k) => { if (d.epitaph[k] >= 1) h += '<div class="ep-line" data-testid="epitaph-' + k + '">' + tx(D.EVIL_STR[k === 'renluSold' ? 'epiSold' : 'epiRescued'], { n: d.epitaph[k] }) + '</div>'; }); // DEV-EVIL-a：經手、救回（SPEC-EVIL 10.4）
     h += '<div class="ep-line">行走 ' + d.hours + ' 小時，歷 ' + d.days + ' 日（' + d.date + '）</div>';
@@ -1202,6 +1251,7 @@
     if (d.fame && (d.fame.top[1] >= D.FAME.TIERS[1][0] || d.fame.title)) { const fm = d.fame, ST = D.FAME_STR; h += '<div class="ep-line" data-testid="epitaph-fame">' + [tx(ST.epi, { line: D.FAME.NAMES[fm.top[0]], tier: D.FAME.TIERS[FMX ? FMX.tierOfV(fm.top[1]) : 1][1], v: Math.round(fm.top[1]) }), fm.title ? tx(ST.epiTitle, { title: esc(fm.title) }) : '', fm.repute ? tx(ST.epiRepute, { name: D.FAME.REPUTE.find((r) => r.id === fm.repute).name }) : ''].filter(Boolean).join('・') + '</div>'; } // DEV-FAME-a 9.3
     if (d.fame && d.fame.works) h += '<div class="ep-line" data-testid="epitaph-works">' + tx(D.FAME_STR.epiWorks, { n: d.fame.works }) + (d.fame.best ? '・' + tx(D.FAME_STR.epiBest, { name: esc(d.fame.best) }) : '') + '</div>'; // DEV-FAME-b 7.4⑤
     if (d.wu) h += '<div class="ep-line" data-testid="epitaph-wu">' + esc(d.wu) + '</div>'; // DEV-MAGIC-d
+    if (d.ident && d.ident.held) h += '<div class="ep-line" data-testid="epitaph-held">' + esc(d.ident.held) + '</div>'; // DEV-NPC-B3：曾任百夫長、窯首
     h += '<div class="ep-line">' + d.attrs + '</div>';
     h += '<div class="ep-line">所長：' + d.profs + '</div>';
     h += '<div class="ep-line">所習：' + (d.skills.length ? d.skills.join('、') : '無') + '・最多銀兩 ' + d.maxSilver + '</div>';
@@ -1245,8 +1295,8 @@
     } else if (S.overlay === 'log') {
       h += '<h2>日誌</h2><div class="olog">' + S.log.slice().reverse().map((l) => '<div class="' + l.cls + '">' + G.fmtClock(l.t) + '・第 ' + G.dayOf(l.t) + ' 日　' + esc(l.text) + '</div>').join('') + '</div>';
     } else if (S.overlay === 'journal') {
-      const tab = S.journalTab || 'quest'; const day = G.dayOf(S.t); const L = G.LORE();
-      h += '<h2>記事</h2><div class="jtabs">' + [['quest', '委託 ' + G.activeQuests().length], ['rumor', '傳聞 ' + S.rumors.length], ['codex', '見聞錄 ' + S.codex.length + '/' + Object.keys(L.CODEX).length], ['dex', dexTabName()]].concat(G.Craft.skills().filter((k) => k !== 'yao' && !G.Craft.K(k).noJournal).map((k) => ['dex_' + k, dexTabName(k)])).concat(SKX ? [['sick', SKX.tabName()]] : []).concat(NPX ? [['npc', NPX.tabName()]] : []).concat(FVX ? [['favor', FVX.tabName()]] : []).map(([k, n]) => '<button class="' + (tab === k ? 'on' : '') + '" data-a="journal" data-v="' + k + '" data-testid="jtab-' + k + '">' + n + '</button>').join('') + '</div><div class="jbody">';
+      const tab = S.journalTab || 'quest'; const day = G.dayOf(S.t); const L = G.LORE(); const dexOn = /^dex/.test(tab); // DEV-GUIDE-a：藥典、食單、兵譜、皮譜、符譜併成一頁「圖譜」（dex＝藥典、dex_<技能>＝其他）
+      h += '<h2>記事</h2><div class="jtabs">' + [['quest', '委託 ' + G.activeQuests().length], ['rumor', '傳聞 ' + S.rumors.length]].concat(GDX ? [['way', GDX.tabName()]] : []).concat([['codex', '見聞錄 ' + S.codex.length + '/' + Object.keys(L.CODEX).length], ['dex', '圖譜']]).concat(SKX ? [['sick', SKX.tabName()]] : []).concat(NPX ? [['npc', NPX.tabName()]] : []).concat(FVX ? [['favor', FVX.tabName()]] : []).map(([k, n]) => '<button class="' + (tab === k || (k === 'dex' && dexOn) ? 'on' : '') + '" data-a="journal" data-v="' + k + '" data-testid="jtab-' + k + '">' + n + '</button>').join('') + '</div><div class="jbody">';
       if (tab === 'quest') {
         const list = G.activeQuests();
         if (!list.length) h += '<p class="sub">手上沒有委託。到城鎮的委託板接榜，或和街上的人聊聊。</p>';
@@ -1255,10 +1305,12 @@
         if (!S.rumors.length) h += '<p class="sub">沒有記著的傳聞。客棧每天第一則免費；街上的乞兒一文錢一則。</p>';
         S.rumors.forEach((r) => (h += '<div class="jrow">' + ico(D.NODES[r.node].ic, D.NODES[r.node].g, 32) + '<div><b>【' + D.RUMOR.kinds[r.kind].name + '】' + D.NODES[r.node].name + '</b>　<span class="sub">第 ' + r.day + ' 日聽聞・剩 ' + (D.RUMOR.days - (day - r.day)) + ' 天</span><p>' + esc(r.text) + '</p>' + (r.hint ? '<p class="jade">判斷：' + r.hint + '</p>' : '') + (r.traced ? '<p class="jade">痕跡：' + D.RUMOR.trace[r.truth] + '</p>' : '') + '</div></div>'));
         h += '<p class="sub">傳聞可能屬實、有人盤踞、強敵鎮守、已被取走，或根本是餌。屬實的每過一天有兩成被人取走。</p>';
-      } else if (tab === 'dex') {
-        h += dexBody(S);
-      } else if (/^dex_/.test(tab)) {
-        h += dexBody(S, tab.slice(4));
+      } else if (tab === 'way' && GDX) {
+        h += GDX.journalHtml(S); // DEV-GUIDE-a：門路頁
+      } else if (dexOn) {
+        const fu = MGX ? MGX.fuDexHtml() : ''; // 符譜（DEV-MAGIC-c 原本放人物頁）：會任何符譜或有製符熟練才出現
+        h += '<div class="dextabs">' + G.Craft.skills().filter((k) => k !== 'fu' || fu).map((k) => { const v = k === 'yao' ? 'dex' : 'dex_' + k; return '<button class="' + (tab === v ? 'on' : '') + '" data-a="journal" data-v="' + v + '" data-testid="jtab-dex_' + k + '">' + dexTabName(k) + '</button>'; }).join('') + '</div>';
+        h += tab === 'dex_fu' && fu ? fu : dexBody(S, tab === 'dex' ? null : tab.slice(4));
       } else if (tab === 'sick' && SKX) {
         h += SKX.journalHtml(S); // DEV-SICK：記事的「病」頁
       } else if (tab === 'npc' && NPX) {
@@ -1334,6 +1386,8 @@
       h += '</div>';
     } else {
       h += '<h2>選單</h2><p>存檔模式：<b>純永久死亡</b>（城鎮檢查點模式為架構預留，本版不開放）</p><p>存檔位置：瀏覽器 localStorage「' + G.SAVE_KEY + '」，每次行動自動存檔。</p>';
+      if (FEELX) h += FEELX.menuHtml(S); // DEV-FEEL：危險行動先提醒的開關
+      if (GDX) h += GDX.menuHtml(); // DEV-GUIDE-a：引導三檔（全開／安靜／只留頁）
       h += '<button class="btn" data-a="restartAsk" data-testid="btn-abandon" style="margin-top:12px">放棄此生並重開</button>';
     }
     return h + '</div>';
@@ -1354,7 +1408,7 @@
 
   // ======================= 戰鬥演出：依序播放規則層記下的每一筆 =======================
   let fxTimers = []; let fxBusy = false;
-  const FX_DELAY = { p_hit: 240, p_miss: 240, e_act: 300, e_hit: 190, e_miss: 190, kill: 40, e_text: 110, p_text: 200, e_heal: 200, e_dot: 260, p_dot: 260, p_heal: 200 };
+  const FX_DELAY = { atb: 280, p_hit: 240, p_miss: 240, e_act: 300, e_hit: 190, e_miss: 190, kill: 40, e_text: 110, p_text: 200, e_heal: 200, e_dot: 260, p_dot: 260, p_heal: 200 };
   const FX_SPRITE = { dao: 'fx_slash', qiang: 'fx_slash', fu: 'fx_blunt', quan: 'fx_blunt', gong: 'fx_arrow' };
   function floatOn(el, text, cls) {
     if (!el) return;
@@ -1410,6 +1464,7 @@
       case 'p_heal': setPhp(plate, e.php); floatOn(plate, '+' + e.d, 'heal'); break;
       case 'p_text': floatOn(plate, e.text, e.bad ? 'bad' : 'txt'); break;
       case 'kill': if (en) en.classList.add('dying'); break;
+      case 'atb': trkMove(stage, e); break; // DEV-ATB-UI：大家在跑
     }
   }
   function flushFx() {
@@ -1419,6 +1474,7 @@
   }
   function playFx(q) {
     fxBusy = true; let t = 0;
+    const c = G.state.combat; if (c) q = q.concat([{ t: 'atb', you: c.atb.you.b, foes: c.enemies.map((e) => (e.hp > 0 ? e.b : null)) }]); // DEV-ATB-UI：最後跑到這一刻（輪回你）
     q.forEach((e, i) => { t += i === 0 ? 0 : (FX_DELAY[e.t] || 200); fxTimers.push(setTimeout(() => showFx(e), t)); });
     fxTimers.push(setTimeout(() => { fxTimers = []; fxBusy = false; renderAll(G.state); }, t + 520));
   }
@@ -1482,7 +1538,7 @@
   });
   document.addEventListener('pointercancel', endDrag);
 
-  document.addEventListener('click', (ev) => {
+  const onAct = (ev) => { // DEV-FEEL：點擊處理改成具名函式，經 SHL_FEEL.click 包住（危險行動先攔）
     if (suppressClick) { suppressClick = false; ev.preventDefault(); return; }
     const el = ev.target.closest('[data-a]'); if (!el || el.disabled || el.classList.contains('dis')) return;
     const a = el.getAttribute('data-a'); const v = el.getAttribute('data-v');
@@ -1583,6 +1639,7 @@
       case 'ped': return PDX && PDX.uiAct(v); // DEV-SICK 流浪商人
       case 'black': return BKX && BKX.uiAct(v); // DEV-BLACK
       case 'hand': return HDX && HDX.uiAct(v); // DEV-HAND
+      case 'renlu': return RLX && RLX.uiAct(v); // DEV-RENLU-W
       case 'casino': return CSX && CSX.uiAct(v); // DEV-CASINO
       case 'grave': return GVX && GVX.uiAct(v); // DEV-GRAVE
       case 'pit': return window.SHL_PITUI && window.SHL_PITUI.act(v); // DEV-ARENA-b
@@ -1592,11 +1649,13 @@
       case 'rel': return NPX && NPX.relAct && NPX.relAct(v); // DEV-NPC-B1
       case 'favor': return FVX && FVX.uiAct(v); // DEV-FAVOR-b：捐輸、還帳
       case 'kid': return CHX && CHX.act(v); // DEV-CHILD
+      case 'guide': return GDX && GDX.uiAct(v); // DEV-GUIDE-a：上門回話、門路頁設目的地、引導三檔
       case 'restart': return G.restart();
       case 'restartAsk': if (window.confirm('確定放棄此生？存檔將刪除。')) G.restart(); return;
       default: if (WUI && WUI.act(a, v, S, G)) return renderAll(G.state);   // 世界地圖資訊卡、勢力總覽
     }
-  });
+  };
+  document.addEventListener('click', (ev) => (FEELX ? FEELX.click(ev, onAct) : onAct(ev)));
   document.addEventListener('input', (ev) => { if (ev.target.closest && ev.target.closest('.nm-in')) syncNaming(); });
   document.addEventListener('compositionend', (ev) => { if (ev.target.closest && ev.target.closest('.nm-in')) syncNaming(); });
   document.addEventListener('contextmenu', (ev) => {

@@ -1,0 +1,19 @@
+/* DEV-GUIDE-a 引導與門路（js/guide.js；SPEC-GUIDE 3.4）：記事鈕的小點、門路頁、圖譜頁的小鈕 */
+.sysbtns button { position: relative; }
+.gd-dot { position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--red); box-shadow: 0 0 3px var(--red); }
+
+.gd-grp { margin-bottom: 10px; }
+.gd-grp h3 { margin: 6px 0 4px; }
+.gd-way { display: grid; grid-template-columns: 18px 1fr auto; column-gap: 6px; padding: 4px 6px; border-bottom: 1px solid var(--line); }
+.gd-way > b { color: var(--gold); }
+.gd-way .gd-go { white-space: nowrap; color: var(--jade, #7fb89a); cursor: pointer; }
+.gd-way .gd-go.sub { cursor: default; }
+.gd-way p { grid-column: 2 / 4; margin: 2px 0 0; }
+.gd-way.done { opacity: .5; }
+.gd-way.done > b { color: var(--jade, #7fb89a); }
+.gd-no { font-style: normal; font-size: 11px; color: var(--ink-2); margin-left: 6px; }
+.gd-hint { font-style: italic; }
+
+.dextabs { display: flex; gap: 4px; margin-bottom: 6px; }
+.dextabs button { height: 22px; padding: 0 10px; border: 1px solid var(--line); background: #100f0c; color: var(--ink-2); font-size: 12px; }
+.dextabs button.on { border-color: var(--gold); color: var(--gold); }
