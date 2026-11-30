@@ -12,6 +12,7 @@
   const NPX = window.SHL_NPC || null; // DEV-NPC 職位與人事（js/npc.js）：名牌「職位名　全名」、臉、出缺、世間誌
   const SC = window.SHL_SCENES || { has: () => false, buildings: {} };
   const BKX = window.SHL_BLACK || null; // DEV-BLACK 黑市與壞事（js/black.js）：後巷、偷竊、埋伏、鬼市的按鈕與面板
+  const FMX = window.SHL_FAME || null; // DEV-FAME-a 名聲（js/fame.js）：頭像底下的名牌、記事「地方」頁最上面一段、墓誌銘一行
   const FVX = window.SHL_FAVOR || null; // DEV-FAVOR 地方好感（js/favor.js）：記事「地方」頁、進鎮那一句、委託卡的賞金倍率
   const GVX = window.SHL_GRAVE || null; // DEV-GRAVE 盜墓（js/grave.js）：墳場、渡口、古塚的按鈕
   const STX = window.SHL_SITES || null; // DEV-NODE 地點模板（js/sites.js）：野外畫面的建築列與「看」的按鈕
@@ -302,6 +303,8 @@
     const nm = S.scene === 'naming' ? nameDraft.sur + nameDraft.given : G.fullName();
     // 製作人 17:04 (7)：兩行（UI-01 圖 01／02、README §4）：第一行 {姓}{名}、第二行 {身分}・{年齡}歲
     let h = '<div class="portrait">' + (IC.has(face) ? ico(face, '', 56) : (O || '無名')) + '</div><div class="pname" data-testid="pname-block"><span class="pfull" data-testid="pname">' + esc(nm) + '</span><span class="page" data-testid="age">' + (O ? O + '・' : '') + G.ageOf(S.t) + '歲</span></div>';
+    const ftag = FMX ? FMX.tag() : ''; // DEV-FAME-a 3.4：聲名小有名氣以上時，頭像底下一塊名牌（身分那行已滿）；滑過看全文
+    if (ftag) h += '<div data-testid="fame-tag" title="' + D.FAME_STR.tab + '：' + ftag + '" style="position:absolute;left:9px;top:54px;width:60px;height:14px;line-height:14px;font-size:10px;text-align:center;color:var(--gold);background:rgba(0,0,0,.72);white-space:nowrap;overflow:hidden;cursor:pointer" data-a="journal" data-v="favor"><b style="color:var(--ink);margin-right:2px">' + D.FAME.SHORT[FMX.top().line] + '</b>' + D.FAME.TIERS[FMX.top().tier][1] + '</div>';
     h += '<div class="pill" style="left:76px;top:35px;width:82px" data-testid="loc">' + D.NODES[S.loc].name + '</div>';
     const td = G.tideInfo();
     h += '<div class="pill date' + (td ? ' hot' : '') + '" style="left:162px;top:35px;width:50px" data-testid="date"' + (td ? ' title="獸潮・' + D.NODES[td.town].name + '，剩 ' + td.left + ' 天"' : '') + '>' + (td ? '獸潮' : G.fmtDate(S.t)) + '</div>';
@@ -1191,6 +1194,7 @@
     h += '<div class="ep-line">行走 ' + d.hours + ' 小時，歷 ' + d.days + ' 日（' + d.date + '）</div>';
     h += '<div class="ep-line">擊殺 ' + d.kills + '・採集 ' + d.gathers + '・製作 ' + d.crafts + '・委託 ' + d.bounties + '・傳聞 ' + d.rumors + '</div>';
     h += '<div class="ep-line">探得 ' + d.finds + ' 處・見聞 ' + d.codex + '/' + Object.keys(G.LORE().CODEX).length + (d.rep ? '・' + d.rep : '') + '</div>';
+    if (d.fame && (d.fame.top[1] >= D.FAME.TIERS[1][0] || d.fame.title)) { const fm = d.fame, ST = D.FAME_STR; h += '<div class="ep-line" data-testid="epitaph-fame">' + [tx(ST.epi, { line: D.FAME.NAMES[fm.top[0]], tier: D.FAME.TIERS[FMX ? FMX.tierOfV(fm.top[1]) : 1][1], v: Math.round(fm.top[1]) }), fm.title ? tx(ST.epiTitle, { title: esc(fm.title) }) : '', fm.repute ? tx(ST.epiRepute, { name: D.FAME.REPUTE.find((r) => r.id === fm.repute).name }) : ''].filter(Boolean).join('・') + '</div>'; } // DEV-FAME-a 9.3
     h += '<div class="ep-line">' + d.attrs + '</div>';
     h += '<div class="ep-line">所長：' + d.profs + '</div>';
     h += '<div class="ep-line">所習：' + (d.skills.length ? d.skills.join('、') : '無') + '・最多銀兩 ' + d.maxSilver + '</div>';
@@ -1253,7 +1257,7 @@
       } else if (tab === 'npc' && NPX) {
         h += (NPX.relHtml ? NPX.relHtml(S) : '') + NPX.journalHtml(S); // DEV-NPC：世間誌；DEV-NPC-B1：人情簿放在同一頁最上面（分頁列已滿，多一個分頁會擠到下一行）
       } else if (tab === 'favor' && FVX) {
-        h += FVX.journalHtml(S); // DEV-FAVOR：記事「地方」頁
+        h += (FMX ? FMX.journalHtml(S) : '') + FVX.journalHtml(S); // DEV-FAVOR：記事「地方」頁；DEV-FAME-a：名聲放在同一頁最上面（分頁列已滿）
       } else {
         D.CODEX_CATS.forEach((cat) => {
           const ids = Object.keys(L.CODEX).filter((k) => L.CODEX[k].cat === cat);
