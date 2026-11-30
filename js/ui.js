@@ -1308,8 +1308,8 @@
       h += PDX.overlayHtml(S); // DEV-SICK：流浪商人的貨架
     } else if (S.overlay === 'law' && LAWX) {
       h += LAWX.overlayHtml(S);
-    } else if (S.overlay === 'casino_bj' && CSX) {
-      h += CSX.overlayHtml(S); // DEV-CASINO：湊廿一
+    } else if ((S.overlay === 'casino_bj' || S.overlay === 'casino_slot') && CSX) {
+      h += CSX.overlayHtml(S); // DEV-CASINO：湊廿一、搖錢匣
     } else if (S.overlay === 'black' && BKX) {
       h += BKX.overlayHtml(S); // DEV-BLACK：黑水帳、偷東西
     } else if (S.overlay === 'pit' && window.SHL_PITUI) {
@@ -1628,7 +1628,7 @@
   document.addEventListener('keydown', (ev) => {
     const S = G.state; if (!S) return;
     if (ev.key === 'Escape' && S.overlay) return G.setOverlay(S.overlay);
-    if (S.overlay === 'casino_bj' && CSX && CSX.key(ev)) return; // DEV-CASINO：湊廿一 Enter／H／S／D／← →
+    if ((S.overlay === 'casino_bj' || S.overlay === 'casino_slot') && CSX && CSX.key(ev)) return; // DEV-CASINO：湊廿一 Enter／H／S／D／← →；搖錢匣 Space／R
     if (!S.combat || S.overlay) return;
     if (ev.shiftKey && /^Digit[1-9]$/.test(ev.code)) { ev.preventDefault(); flushFx(); G.setTarget(+ev.code.slice(5) - 1); return; } // Q-ATB-12 甲：Shift＋數字直選目標（編號 1–9）
     else if (ev.key >= '1' && ev.key <= '9') { flushFx(); const a = G.combatActions()[+ev.key - 1]; if (a && !a.disabled && G.state.combat) G.combatAction('do', a.id); }

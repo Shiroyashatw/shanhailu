@@ -7,8 +7,11 @@
  *   一律世界擲骰，不吃 S.rng（同桌聊天的傳聞內容走 newRumor，那是新動作才會擲，不插進既有序列）。
  * 鬥坑（DEV-ARENA-b）共用：open(bid) 營業判定、deckSeed(tag, wd, n) 定結果、X() 的「下注即存檔」寫法；骰坊面板的「下樓・鬥坑」鈕呼叫 SHL_PIT.open()。
  *
+ * 搖錢匣（DEV-CASINO-b，第 5 節）：第 n 拉的三輪＝wrnd('slot:dy', 這一晚, n×3＋輪)；拉的當下扣錢、n＋1、commit。
+ *   累積獎：別的客人每晚 +3（開門時）、wrnd('slot-pot', 那一晚, 0) < 1/150 被別人開走歸底；進骰坊時把沒來的晚上照順序補算（potSync）。
+ *
  * 存檔：S.casino.dy = { wd 計數屬於哪一晚, bj: { n, k, seats: [[k, 帶多少, pid|0]×3], hand: { bet, acts, seats, done } | null },
- *   net 今晚淨輸贏, seen { pid: 同桌坐過幾晚 }（≤ 20 筆）, mt 今晚見過面的 pid, big 大贏的那一晚, watch 盯梢到第幾日, wn 盯梢擲過幾次, rig: null }
+ *   slot: { n 今晚拉了幾次 }, pot 累積獎, potWd 累積獎補算到哪一晚, net 今晚淨輸贏, seen { pid: 同桌坐過幾晚 }（≤ 20 筆）, mt 今晚見過面的 pid, big 大贏的那一晚, watch 盯梢到第幾日, wn 盯梢擲過幾次, rig: null }
  */
 'use strict';
 
@@ -80,11 +83,21 @@ window.SHL_BJ = (function () {
   return { RANK, SUIT, rng, shuffle, val, name, tot, nat, npcAct, run };
 })();
 
+// ================= 搖錢匣本體（純函式；tools/sim_casino.js slot 也用它） =================
+window.SHL_SLOT = (function () {
+  // 輪帶 reel＝[[圖樣, 格數]…]；u∈[0,1) 落在第 floor(u×總格數) 格
+  function sym(reel, u) { let i = Math.floor(u * reel.reduce((a, r) => a + r[1], 0)); for (const [k, w] of reel) { if (i < w) return k; i -= w; } return reel[reel.length - 1][0]; }
+  const jack = (s) => s[0] === 'fei' && s[1] === 'fei' && s[2] === 'fei';
+  // 三輪拿回幾兩：三個一樣照賠率（三飛車＝累積獎取整兩、三空齒 0）；不全一樣、又沒有空齒＝雜三獸退本
+  function pay(s, cfg, pot) { if (s[0] === s[1] && s[1] === s[2]) return jack(s) ? Math.floor(pot) : cfg.pay[s[0]] || 0; return s.includes('gear') ? 0 : cfg.pay.mix; }
+  return { sym, jack, pay };
+})();
+
 // ================= 骰坊（碰存檔的部分） =================
 window.SHL_CASINO = (function () {
   const G = window.SHL, D = window.SHL_DATA, TM = window.SHL_TIME, BJE = window.SHL_BJ;
   if (!G || !D.CASINO || !D.BUILDINGS.hx_dice) return null;
-  const K = G._k, C = D.CASINO.dy, BJ = C.bj, WT = C.watch, STR = D.CASINO_STR, BID = C.bld;
+  const K = G._k, C = D.CASINO.dy, BJ = C.bj, SL = C.slot, SLT = window.SHL_SLOT, WT = C.watch, STR = D.CASINO_STR, BID = C.bld;
   const tx = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (v && v[k] !== undefined ? v[k] : m));
   const S = () => K.S;
   const wday = () => TM.wdayOf(S().t);
@@ -92,23 +105,24 @@ window.SHL_CASINO = (function () {
   const NPX = () => window.SHL_NPC, BKX = () => window.SHL_BLACK;
 
   // SPEC-CHILD：同桌名單登記 adult（canTarget 只放 18 歲以上）；世間誌多一種記事（npc.js 載入前補，存檔用索引編碼）
-  if (D.NPC) { D.NPC.ACT.casino_seat = 'adult'; if (!D.NPC.EVS.includes('casino_big')) D.NPC.EVS.push('casino_big'); }
-  if (D.NPC_STR) D.NPC_STR.ev.casino_big = STR.chron;
+  if (D.NPC) { D.NPC.ACT.casino_seat = 'adult'; ['casino_big', 'casino_pot'].forEach((e) => { if (!D.NPC.EVS.includes(e)) D.NPC.EVS.push(e); }); }
+  if (D.NPC_STR) { D.NPC_STR.ev.casino_big = STR.chron; D.NPC_STR.ev.casino_pot = STR.chronPot; }
 
   // ================= 存檔 =================
   function X() {
     const s = S(); if (!s.casino || typeof s.casino !== 'object') s.casino = {};
     const c = s.casino.dy = s.casino.dy || {};
-    const d = { wd: -1, bj: null, net: 0, seen: {}, mt: [], big: -1, watch: -1, wn: 0, rig: null };
+    const d = { wd: -1, bj: null, slot: null, pot: SL.pot.base, potWd: -1, net: 0, seen: {}, mt: [], big: -1, watch: -1, wn: 0, rig: null };
     Object.keys(d).forEach((k) => { if (c[k] === undefined) c[k] = d[k]; });
     if (!c.bj) c.bj = { n: 0, k: 0, seats: null, hand: null };
+    if (!c.slot) c.slot = { n: 0 };
     return c;
   }
   // 換一晚：打到一半的那把照「停牌」收掉，計數歸零
   function night() {
     const c = X(), wd = wday(); if (c.wd === wd) return c;
     if (c.bj.hand && !c.bj.hand.done) { c.bj.hand.acts += 'S'; settle(c, view(c)); }
-    c.wd = wd; c.bj = { n: 0, k: 0, seats: null, hand: null }; c.net = 0; c.mt = [];
+    c.wd = wd; c.bj = { n: 0, k: 0, seats: null, hand: null }; c.slot = { n: 0 }; c.net = 0; c.mt = [];
     return c;
   }
 
@@ -130,7 +144,8 @@ window.SHL_CASINO = (function () {
   function townList(skip) {
     const N = NPX(); if (!N || !N.pickable) return [];
     const P = PPL(), boss = N.holderOf('np_diye'), live = { on: 1, acting: 1, res: 1 };
-    const L = Object.keys(P).map((k) => P[k]).filter((p) => p.town === 'duyin' && live[p.status] && N.ageOf(p) >= 18 && p !== boss && !(skip || []).includes(p.pid));
+    const pit = window.SHL_PIT && window.SHL_PIT.tonight ? window.SHL_PIT.tonight() || [] : []; // 今晚下坑的鬥士不上牌桌（DEV-ARENA-c 公開的 pid 陣列）
+    const L = Object.keys(P).map((k) => P[k]).filter((p) => p.town === 'duyin' && live[p.status] && N.ageOf(p) >= 18 && p !== boss && !(skip || []).includes(p.pid) && !pit.includes(p.pid));
     return N.pickable('casino_seat', L);
   }
   function newSeat(c, wd) {
@@ -223,13 +238,51 @@ window.SHL_CASINO = (function () {
     K.log(tx(STR.chat, { name: o.label, text: r.text }));
     TM.emit('casino.seatRumor', { pid: o.pid });
   }
-  // 大贏（7.1，先做淨贏那條）：世間誌一行、骰爺熟識 +5、之後 3 日盯梢
-  function bigWin(c) {
-    if (c.net < WT.net || c.big === c.wd) return;
+  // ================= 搖錢匣（第 5 節） =================
+  const reels = (wd, n) => [0, 1, 2].map((r) => SLT.sym(SL.reel, K.wrnd('slot:dy', wd, n * 3 + r)));
+  // 累積獎補算到「最近開過門的那一晚」（白天還沒開門，今晚不算）；每晚先 +3、再擲別人中。逐晚照順序，所以隔幾晚再來跟每晚都來一樣
+  function potSync(c) {
+    c = c || X(); const P = SL.pot, m = S().t % 1440, to = wday() - (m >= C.hours[0] || m < C.hours[1] ? 0 : 1);
+    if (c.potWd < 0) c.potWd = to - 1;
+    let hit = -1;
+    for (let w = c.potWd + 1; w <= to; w++) { c.pot = Math.min(P.cap, c.pot + P.night); if (K.wrnd('slot-pot', w, 0) < P.other) { c.pot = P.base; hit = w; } }
+    if (to > c.potWd) c.potWd = to;
+    if (hit === wday() && S().loc === 'houxiang') K.log(STR.potOther); // 你在後巷時才聽見
+    return c;
+  }
+  TM.on('bld.enter', (e) => { if (e && e.bid === BID) potSync(); });
+  const symTxt = (r) => r.map((k) => STR.sym[k]).join('・');
+  // 拉 times 次（1 或 10）：逐拉扣錢、n＋1、結算；開累積獎就停。最後一次 commit
+  function pull(times) {
+    const c = guard(); if (!c) return false;
+    potSync(c);
+    const s = S(), sl = c.slot; let k = 0, back = 0;
+    for (let i = 0; i < (times === 10 ? 10 : 1); i++) {
+      if (sl.n >= SL.pulls) { K.log(STR.slotFull, 'bad'); break; }
+      if (s.silver < SL.cost) { K.log(STR.noMoney, 'bad'); break; }
+      s.silver -= SL.cost; sl.n++; k++;
+      c.pot = Math.min(SL.pot.cap, Math.round((c.pot + SL.pot.add) * 100) / 100);
+      const r = reels(c.wd, sl.n), ret = SLT.pay(r, SL, c.pot), jp = SLT.jack(r);
+      back += ret; s.silver = Math.round((s.silver + ret) * 100) / 100; c.net = Math.round((c.net + ret - SL.cost) * 100) / 100;
+      TM.emit('casino.slot', { n: sl.n, syms: r, ret });
+      if (times !== 10) K.log(tx(STR.pullLog, { n: sl.n, syms: symTxt(r), what: jp ? '' : ret ? tx(STR.back, { n: ret }) : STR.none, net: (c.net > 0 ? '+' : '') + c.net }), ret > SL.cost ? 'good' : '');
+      if (jp) { c.pot = SL.pot.base; K.log(tx(STR.jackpot, { n: ret }), 'good'); TM.emit('casino.jackpot', { n: sl.n, ret }); bigWin(c, 'casino_pot'); break; }
+      bigWin(c);
+    }
+    if (!k) { K.emit(); return false; }
+    if (times === 10) K.log(tx(STR.pull10Log, { k, ret: back, net: (c.net > 0 ? '+' : '') + c.net }), back > k ? 'good' : '');
+    TM.emit('shop.trade', { bid: BID, n: k }); // 骰爺：當晚賭過算交易（7.1）
+    K.passTime(k * SL.mins / 60);
+    K.commit(); return true;
+  }
+
+  // 大贏（7.1）：一晚淨贏 ≥ 150，或開累積獎（ev＝'casino_pot'，不看淨贏）：世間誌一行、骰爺熟識 +5、之後 3 日盯梢
+  function bigWin(c, ev) {
+    if (!ev && (c.net < WT.net || c.big === c.wd)) return;
     c.big = c.wd; c.watch = day() + WT.days;
     K.log(STR.big, 'bad');
     const N = NPX();
-    if (N && N.ensure()) { const s = S(); s.world.chron.push({ day: day(), pid: null, name: K.fullName(), seat: null, ev: 'casino_big', cause: null, by: null }); N._t.touch(); }
+    if (N && N.ensure()) { const s = S(); s.world.chron.push({ day: day(), pid: null, name: K.fullName(), seat: null, ev: ev || 'casino_big', cause: null, by: null }); N._t.touch(); }
     const boss = N && N.holderOf('np_diye'); if (boss && N.relAdd) N.relAdd(boss.pid, 'fam', WT.fam, 'trade', { big: true });
   }
 
@@ -250,5 +303,5 @@ window.SHL_CASINO = (function () {
   K.ext('casino', { choose, done: (ev) => K.arrive(ev.dest), combatEnd: (ctx) => K.arrive(ctx.then) });
 
   // 舊存檔：沒有 S.casino 的照預設補（X 的時候），這裡不另寫遷移
-  return { C, X, night, why, open, betMax, deckSeed, seatOf, seatList, townList, view, deal, hit: () => act('H'), stand: () => act('S'), double: () => act('D'), travelHook, here };
+  return { C, X, night, why, open, betMax, deckSeed, seatOf, seatList, townList, view, deal, hit: () => act('H'), stand: () => act('S'), double: () => act('D'), travelHook, here, reels, potSync, pull };
 })();
