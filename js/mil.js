@@ -277,14 +277,14 @@
     pay: (j) => ({ silver: 0, rep: j.rep !== undefined ? j.rep : M.OP_REP[j.op] }),
     onTake: (j) => { if (j.op !== 'convoy') return null; const it = { k: 'mil_crate', n: 1 }; if (!K.canAdd(it)) return '行囊沒有空格放軍需箱。'; K.addItem(it); return null; },
     ready: (j) => {
-      if (j.op === 'convoy') return !RT.atEntry(j.to) ? no(tx(STR.why.toEntry, { to: RT.entryName(j.to) })) : K.countItem('mil_crate') > 0 ? ok : no('軍需箱不見了。');
+      if (j.op === 'convoy') return j.opened ? no(STR.why.opened) : !RT.atEntry(j.to) ? no(tx(STR.why.toEntry, { to: RT.entryName(j.to) })) : K.countItem('mil_crate') > 0 ? ok : no('軍需箱不見了。');
       if (!RT.hereEntry(j.f)) return no(tx(D.ROUTE_STR.why.notHere, { name: fname(j.f) }));
       if (j.op === 'tag' && !K.countItem('mil_tag')) return no(tx(STR.why.notWorked, { note: j.title }));
       return j.worked ? ok : no(tx(STR.why.notWorked, { note: opNote(j) || j.title }));
     },
     consume: (j) => { if (j.op === 'convoy') K.removeItem('mil_crate', 1); if (j.op === 'tag') { K.removeItem('mil_tag', 1); const L = LAW(); if (L) L.act('return_dogtag', { seen: true }); } },
     onDone: (j) => { RT.tally('mil:order:' + j.f); if (inService(j.f)) dutyDone('order'); },
-    onDrop: (j) => { if (j.op === 'convoy' && K.countItem('mil_crate') > 0) K.removeItem('mil_crate', 1); if (j.op === 'tag' && K.countItem('mil_tag') > 0) K.removeItem('mil_tag', 1); },
+    onDrop: (j) => { if (j.op === 'convoy' && j.opened) embAudit(j, M.EMB.audit); else if (j.op === 'convoy' && K.countItem('mil_crate') > 0) K.removeItem('mil_crate', 1); if (j.op === 'tag' && K.countItem('mil_tag') > 0) K.removeItem('mil_tag', 1); },
     act: (j) => {
       if (!RT.atEntry(j.entry)) return false;
       if (j.op === 'night') return nightWatch(j);
@@ -324,6 +324,65 @@
     label: () => STR.act.treason, note: () => tx(STR.act.treasonNote, { n: M.TREASON.silver }), tip: () => '', check: () => ok,
     run: () => { const x = X(true), W = K.S.world; x.treason = { day: day(), tide: W.tide ? W.tide.end : null }; K.S.silver += M.TREASON.silver; K.log(tx(STR.log.treason, { n: M.TREASON.silver }), 'bad'); const L = LAW(); if (L) L.act('mil_treason', { seen: false }); },
   });
+
+  // ================= 倒賣軍需、官單（SPEC-DARK 4.5、4.2 末列；DEV-DARK-e） =================
+  // 拆箱：野外（含後巷）半個時辰；箱子換成箱裡的貨，每件帶記號（破曉 jun、白虎 guan，c: 'embezzle'）。拆了就交不了差
+  // 賣：鬼市照記號物收（black.js 原有渠道）；黑攤的斷路幫只收軍糧與兵器 ×0.70（買主在 mil_data.js 的 buyers）
+  // 被發現：① 軍令到期（或被丟掉）時查帳 0.6，先回營「報遭劫」降到 0.35 但算一次謊報；② 記號物在稅卡、軍需帳、募兵處、軍械坊被認出（王法盤查，罪 stolen 追溯原罪 embezzle）
+  // 被抓到：該軍管轄通緝 +50（embezzle）、中惡、降一階
+  const EB = M.EMB, DK = () => window.SHL_DARK;
+  const crateJob = (f) => (K.S.scene === 'wild' && K.countItem('mil_crate') > 0 ? myMil().find((j) => j.f === f && j.op === 'convoy' && !j.opened) || null : null);
+  function unpack(j) {
+    const s = K.S;
+    K.passTime(EB.hours, { exposure: 'outdoor', fat: 1 }); if (s.dead) return;
+    K.removeItem('mil_crate', 1); j.opened = true; // 箱子都一樣（疊不起來、不記軍令），拆哪一個都一樣
+    const mark = () => ({ o: EB.mark[j.f], day: TM.wdayOf(s.t), c: 'embezzle' });
+    EB.crate[j.f].forEach(([k, n]) => {
+      if (D.BASES[k]) for (let q = 0; q < n; q++) { const it = K.newEq(k); it.eq.mark = mark(); K.addItem(it); }
+      else K.addItem({ k, n, mark: mark() });
+    });
+    K.log(tx(STR.log.unpack, { what: EB.crate[j.f].map(([k, n]) => (D.BASES[k] || D.ITEMS[k]).name + ' ×' + n).join('、') }), 'bad');
+    // 對世界（7.2 流向 jun）：破曉記帳（獸潮守方，dark.js 在獸潮結束時歸 0）；白虎直接挪掉渡陰關的援助金
+    if (j.f === 'dawn') { if (DK()) { DK().add('jun', 1); DK().first('jun', STR.log.junFlow); } }
+    else { const t = K.townOf('duyin'); if (t) { const n = Math.min(t.F, EB.F); t.F -= n; K.log(tx(STR.log.fFlow, { n }), 'bad'); } }
+  }
+  function embCaught(f, mark) {
+    const L = LAW(), jur = M.JUR[f]; let rk = '';
+    if (L) { L.act('embezzle', { seen: true }); if (!mark) L.addW(jur, 'embezzle', {}); } // 被認出時的通緝由盤查的罪（stolen 追溯 embezzle）加
+    if (inService(f)) { const m = RT.I().main; if (m.rank > 1) { m.rank--; rk = tx(STR.log.embRank, { rank: RT.rankName(f, m.rank) }); } }
+    K.log(tx(STR.log.embCaught, { name: fname(f), jur: D.LAW_STR.jur[jur], rank: rk }), 'bad');
+  }
+  function embAudit(j, p) {
+    if (K.wrnd('mil-emb-audit:' + j.id, day(), 0) < p) embCaught(j.f); else K.log(STR.log.auditPass);
+  }
+  // 記號物被認出（王法盤查的罪裡有追溯 embezzle）：中惡、降一階（通緝由盤查自己加）
+  function embSeen() {
+    const ev = K.S.event; if (!ev || ev.law !== 'check' || ev.milEmb || !(ev.charges || []).some((c) => c.ctx && c.ctx.orig === 'embezzle')) return;
+    ev.milEmb = true;
+    const mk = (ev.charges.find((c) => c.ctx && c.ctx.mark) || {}).ctx, o = mk && mk.mark;
+    embCaught(o === 'guan' ? 'warlord' : o === 'jun' ? 'dawn' : X().f || 'dawn', true);
+  }
+  ARMIES.forEach((f) => {
+    RT.action(f + '_unpack', { f, where: 'wild', min: 0, show: () => !!crateJob(f), label: () => STR.act.unpack, note: () => STR.act.unpackNote, tip: () => STR.act.unpackTip, check: () => ok, run: () => unpack(crateJob(f)) });
+    RT.action(f + '_lost', {
+      f, where: 'entry', min: 0, show: () => myMil().some((j) => j.f === f && j.op === 'convoy' && j.opened), label: () => STR.act.lost, note: () => tx(STR.act.lostNote, { p: Math.round(EB.lost * 100) }), check: () => ok,
+      run: () => {
+        const j = myMil().find((x) => x.f === f && x.op === 'convoy' && x.opened);
+        K.S.jobs = K.S.jobs.filter((x) => x !== j); X(true).lies++;
+        K.log(STR.log.lost, 'bad'); embAudit(j, EB.lost);
+      },
+    });
+  });
+  // 流向 jun：破曉的獸潮守方 −0.1／箱，上限 −0.2（D-5）
+  TM.mod('tide.def', () => (K.S && K.S.dark && DK() ? Math.max(EB.jun.cap, EB.jun.per * DK().n('jun')) : 0));
+  // 官單（灰）：白虎軍聲望 +1／3 件、渡陰關援助金 +4／件、治安脈衝 +0.1／3 件
+  D.ROUTES.warlord.buyers.zhishi[0].onSold = (it, n) => {
+    const G0 = M.GUAN, t = K.townOf('duyin'), DY = window.SHL_DYN;
+    RT.gainRep('warlord', Math.round(G0.rep * n * 100) / 100);
+    if (t) t.F = Math.min(D.WORLD.F_CAP, t.F + G0.F * n);
+    if (DY && DY.addPulse) DY.addPulse('duyin', { O: Math.round(G0.O * n * 1000) / 1000 });
+    K.log(STR.log.guandan, 'good');
+  };
 
   // ================= 事件（走 game.js 的 ext 掛點；畫面用現成的事件面板） =================
   function opt(k, label, note, off) { return { k, label, note: note || '', off: !!off }; }
@@ -600,7 +659,7 @@
   // ================= 每次 commit 前：巡官道、清窟、調防點卯、守線召集、抓丁選項、戴罪立功 =================
   function after() {
     const s = K.S; if (!s || s.dead) return;
-    if (s.scene === 'event') addDraftOpt();
+    if (s.scene === 'event') { addDraftOpt(); embSeen(); }
     if (!s.ident) return; // 沒碰過身分框架的人：什麼都不做
     const x = X();
     myMil().forEach((j) => {

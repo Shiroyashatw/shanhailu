@@ -70,6 +70,18 @@
     POST: { days: 3, tide: 'poxiao', redmist: 'shigu', typhoon: 'chakou', bandit: 'yizhan', banditB: 60 },   // 調防：地點與匪勢門檻（取值）
     CAMP: { dawn: ['poxiao', 'duyin'], warlord: ['duyin', 'huiyao'] },    // 在營（軍糧）的聚落
     JUR: { dawn: 'jun', warlord: 'wang' },          // 軍法：破曉用軍規、白虎軍用王法
+    // 倒賣軍需（SPEC-DARK 4.5；DEV-DARK-e）。抓丁充數不在這裡：它是向牙行收人，屬販人線，等 DEV-14（SPEC-EVIL 第 7 節）
+    EMB: {
+      crate: { dawn: [['ration', 6], ['pot_hp', 3], ['blade_short', 1]], warlord: [['ration', 4], ['pig_iron', 4], ['blade_short', 1]] },
+      mark: { dawn: 'jun', warlord: 'guan' },       // 拆出來的貨帶記號，c: 'embezzle'
+      hours: 0.5,                                   // 拆箱
+      audit: 0.6, lost: 0.35,                       // 到期沒送到：軍需查帳 0.6；報遭劫 0.35（謊報次數 +1）
+      jun: { per: -0.1, cap: -0.2 },                // 流向 jun：破曉下一次獸潮守方 −0.1／箱，上限 −0.2
+      F: 20,                                        // 白虎：渡陰關援助金 −20／箱
+      stall: 0.7,                                   // 黑攤的斷路幫收軍糧、兵器 ×0.70
+    },
+    // 軍械坊官單（SPEC-DARK 4.2 末列，灰）：渡陰關軍械坊收制式刀槍，每日 6 件
+    GUAN: { price: 14.5, cap: 6, F: 4, rep: 1 / 3, O: 0.1 / 3 },
   };
 
   // 兩支軍：同一套軍階（外圍、兵、伍長、什長），框架的階名對應寫在 rankTags
@@ -121,6 +133,13 @@
       jobs: milJobs([['patrol', 0, 3], ['night', 0, 2], ['convoy', 0, 2], ['tax', 1, 3, ['dy_tower']], ['smuggle', 1, 2], ['catch', 1, 1.5]]),
     },
   };
+  // 黑買主（SPEC-DARK 3.1；js/dark.js 把帶 at 的併進登記表）：斷路幫只收拆箱拆出來的軍糧與兵器；官單收制式刀槍（灰，不算善惡）
+  ['dawn', 'warlord'].forEach((f) => {
+    const take = 'marked:' + MIL.EMB.mark[f] + ':embezzle';
+    const stall = { who: 'duanlu', at: 'heitan_0', stance: '黑', take, mult: MIL.EMB.stall };
+    ROUTES[f].buyers = { ration: [Object.assign({ id: 'heitan:' + f + ':ration', base: 'duyin' }, stall)], eq: [Object.assign({ id: 'heitan:' + f + ':eq', flow: 'arms' }, stall)] };
+  });
+  ROUTES.warlord.buyers.zhishi = [{ id: 'dy_smith:guandan', who: 'dy_smith', at: 'dy_smith', stance: '灰', price: MIL.GUAN.price, cap: MIL.GUAN.cap, deed: 'mil_guandan' }];
   Object.assign(D.ROUTES, ROUTES);
 
   // 任務物品（不能丟、不能賣：bound）
@@ -135,6 +154,7 @@
     mil_harass: { cls: 'evil', base: 2, tmul: true, play: '從軍：刁難難民（輕惡）' },
     mil_mercy: { cls: 'good_light', base: 0.25, play: '從軍：放走逃難的人（輕善）' },
     mil_free: { cls: 'good_light', base: 0.25, play: '從軍：放走逃兵（輕善）' },
+    mil_guandan: { cls: 'none', play: '軍械坊官單（灰，不算善惡；DEV-DARK-e）' },
   });
   Object.assign(D.LAW.CHARGES, { mil_desert: { wang: MIL.DESERT_W, jun: MIL.DESERT_W }, mil_treason: { wang: 0, jun: MIL.TREASON_W, felony: true } });
   Object.assign(D.LAW_STR.deed, { mil_bribe: '收錢放行', mil_skim: '剋扣稅銀', mil_treason: '通敵', mil_harass: '刁難難民', mil_mercy: '放走逃難的人', mil_free: '放走逃兵' });
@@ -168,12 +188,14 @@
       smuggle: { title: '緝私：到{to}攔私鹽幫', note: '' },
       catch: { title: '抓逃兵：到{to}帶回逃兵', note: '' },
     },
-    act: { run: '執行', field: { tag: '找軍牌', smuggle: '攔私鹽幫', catch: '搜逃兵' }, treason: '賣防線情報', treasonNote: '{n} 兩・通敵（重惡）' },
+    act: { run: '執行', field: { tag: '找軍牌', smuggle: '攔私鹽幫', catch: '搜逃兵' }, treason: '賣防線情報', treasonNote: '{n} 兩・通敵（重惡）',
+      unpack: '拆箱', unpackNote: '半個時辰・交不了差', unpackTip: '撬開軍需箱的火漆，把貨拿出來。拆出來的貨帶著軍物記號；軍令到期沒送到會查帳。',
+      lost: '報遭劫', lostNote: '軍令作廢・查帳機率降到 {p}%，但算一次謊報' },
     why: {
       ban: '{name}不收逃兵。', banDawn: '破曉的逃兵，白虎軍不收。', banWarlord: '白虎軍的逃兵，破曉要善名以上才收。',
       wanted: '被王法通緝中，白虎軍不收。', room: '行囊要空出 {n} 格放制式裝備。',
       inService: '在役中不能退出；要服滿一期，從「退伍」走。', terms: '要服滿 {n} 期（現在 {have} 期）。', termsLabel: '服滿 {n} 期（{have}/{n}）',
-      service: '要在役（入伍、沒擅離）才能升。', night: '黑夜才能守夜。', notWorked: '還沒辦完：{note}', toEntry: '要送到{to}。',
+      service: '要在役（入伍、沒擅離）才能升。', night: '黑夜才能守夜。', notWorked: '還沒辦完：{note}', toEntry: '要送到{to}。', opened: '軍需箱拆了，交不了差。',
       noLeave: '這一期不能再請假。', leaveFirst: '充軍頭 10 日不准請假。', leaveFront: '戴罪立功的第一期不能請假。',
     },
     log: {
@@ -215,6 +237,14 @@
       cleared: '{to}清了一層，回營交差。',
       tagFound: '在{to}翻找了一個時辰，找到一面無主軍牌。',
       fine2: '亮出{name}的軍籍：罰金加倍，{n} 兩。',
+      unpack: '撬開軍需箱的火漆：{what}。箱子劈了當柴。',
+      junFlow: '破曉的軍需帳上少了幾箱。下一次獸潮，牆上的人手裡會少點東西。',
+      fFlow: '渡陰關的軍需帳對不上，援助金被挪去補了 {n} 兩。',
+      lost: '回營報說軍需在路上被劫了。管帳的人看了你很久。',
+      auditPass: '軍需帳對過了，這回沒查到你頭上。',
+      embCaught: '{name}查出軍需是你倒賣的：{jur}記你倒賣軍需{rank}。',
+      embRank: '，降為{rank}',
+      guandan: '軍械坊收了制式刀槍：白虎軍守關更硬了些。',
     },
     post: { tide: '獸潮將至', redmist: '紅霧潮', typhoon: '颶風過後修橋', bandit: '匪勢高' },
     grade: ['無評', '下評', '中評', '上評'],

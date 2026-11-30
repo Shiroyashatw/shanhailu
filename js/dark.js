@@ -75,7 +75,7 @@ window.SHL_DARK = (function () {
     const t = b.take || 'any';
     if (t === 'ownArms') return it.k === 'eq' && (!!(sg && sg.f === 'honglu') || !!markOf(it)); // 店裡買的乾淨兵甲不收（8.4）
     if (t === 'ownBrew') return !!it.m;
-    if (t.indexOf('marked:') === 0) { const mk = markOf(it); return !!mk && mk.o === t.slice(7); }
+    if (t.indexOf('marked:') === 0) { const mk = markOf(it), [, o, c] = t.split(':'); return !!mk && mk.o === o && (!c || mk.c === c); } // 'marked:o:c'：再看原罪（DEV-DARK-e：只收拆箱的軍需）
     return true;
   }
   function needOk(nd) {
@@ -120,6 +120,7 @@ window.SHL_DARK = (function () {
         for (let i = 0; i < cnt; i++) add(fk, per, { k: it.k, name: G.itemName(Object.assign({}, it, { n: 1 })), sign: sg && sg.mark ? sg : null, rule: b.rule || null });
       } else add(fk, per * cnt);
     }
+    if (b.onSold) b.onSold(it, cnt); // 買主自己的後果（DEV-DARK-e 官單）
     if (b.rule && b.eye && RT() && RT().rankOf(b.rule[0]) >= 0 && K.wrnd('dark-eye:' + b.id, wd, c.n) < b.eye) RT().breakRule(b.rule[0], b.rule[1], 'eye');
   }
 

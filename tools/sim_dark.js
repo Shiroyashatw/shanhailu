@@ -8,6 +8,7 @@
  *         列每家每日上限內的最大收入；所有店的貨架 × 所有黑買主，找「店裡買、黑市賣」的正利潤
  *   b     DEV-DARK-b：D-1（偷、劫、暗藥的每小時，照真的程式跑 --n 次）、D-2（同一局連做偷竊或官道埋伏，扣「現在去繳清」的罰金，第幾次轉負）、
  *         D-8（假藥賣 N 份隔天被認出的比例：手算 1 − 0.85^N 對照真的 time.newDay 處理器）
+ *   e     DEV-DARK-e：D-5 接上軍需 jun 之後的獸潮守方最壞情況（Geff 1、2；另列加通敵、加守線上評）；8.3 倒賣軍需一箱照真的買價賣、官單每件與每日上限
  *   沒給子指令＝全部。
  * 在 Node 裡照 tools/audit_lib.js 的清單載入（AUDIT_FULL＝含動態地點），每個種子一局新的。
  */
@@ -177,6 +178,40 @@ function darkB() {
   return out;
 }
 
+// ---------- DEV-DARK-e：D-5（軍需 jun 接上後的最壞情況）、8.3 倒賣軍需與官單的實價 ----------
+function darkE() {
+  const out = {}, F0 = A.FILES.slice();
+  // audit_lib 的清單沒有從軍：照 index.html 的位置臨時補 mil_data.js、mil.js，跑完還原（不改 audit_lib）
+  A.FILES.splice(A.FILES.indexOf('route_data.js') + 1, 0, 'mil_data.js'); A.FILES.splice(A.FILES.indexOf('route_leather.js') + 1, 0, 'mil.js');
+  // D-5：內丹上限 −0.15 ＋ 軍需上限 −0.2（照真的 tide.def 修正器）；另列再加通敵 −0.3 的情況
+  {
+    const E = setup(1), P = E.D.WORLD.P_DEF; E.DK.add('core', 10); E.DK.add('jun', 5);
+    const c = { town: 'huiyao', day: 1, tide: { start: 1, end: 2 } }, dark = E.TM.modAdd('tide.def', c);
+    const tr = E.D.MIL.TREASON.def, line = E.D.MIL.LINE.reward[3].def;
+    out.d5 = [1, 2].map((g) => ({ Geff: g, base: P[g], darkMods: r2(dark), worst: r2(Math.max(0, P[g] + dark)), withTreason: r2(Math.max(0, P[g] + dark + tr)), withLineTop: r2(P[g] + dark + line), ok15: P[g] + dark >= 0.15 }));
+  }
+  // 8.3：一箱拆開，照真的買價賣（鬼市聲望 0；斷路幫收軍糧與短刃、藥水進鬼市）；押運 4 小時＋拆箱、繞黑市約 2 小時＝6 小時
+  const crate = (f, entry) => {
+    const E = setup(3), { G, K, S, BK, D, R } = E; S.t = 3 * 1440 + 11 * 60; S.equip.bag = G._debug.newEq('bag_trade').eq; K.padPack();
+    K.enterNode(D.BUILDINGS[entry].place); G.setTab(entry); R.join(f);
+    const j = { id: 'jsim', f, entry, kind: 'mil', op: 'convoy', to: entry, hours: 0, worked: 0, title: '押軍需', pay: { silver: 0, rep: 2 }, taken: 3, due: 6 };
+    S.jobs.push(j); K.addItem({ k: 'mil_crate', n: 1 }); K.enterNode('gd19'); R.runAction(f + '_unpack');
+    const goods = S.pack.filter((it) => it && G.markOf(it));
+    const price = (loc, bid, it) => { S.scene = 'town'; S.townTab = null; K.enterNode(loc); G.setTab(bid); return G.sellPrice(it) * (it.k === 'eq' ? 1 : it.n); };
+    BK.X().known.guishi = true; BK.X().raidDay = G.Time.wdayOf(S.t);
+    S.t = 3 * 1440 + 22 * 60; const gui = goods.reduce((a, it) => a + price('houxiang', 'houxiang_0', it), 0);
+    const guiPot = goods.filter((it) => it.k === 'pot_hp').reduce((a, it) => a + price('houxiang', 'houxiang_0', it), 0);
+    S.t = 4 * 1440 + 11 * 60; const stall = goods.filter((it) => it.k !== 'pot_hp').reduce((a, it) => a + price('heitan', 'heitan_0', it), 0);
+    const best = Math.max(gui, stall + guiPot);
+    return { f, goods: goods.map((it) => (it.k === 'eq' ? it.eq.base : it.k + '×' + it.n)).join(' '), guishiAll: gui, stallPlusGuishiPot: stall + guiPot, perHour6: r2(best / 6), hand: f === 'dawn' ? '31–33' : '—' };
+  };
+  out.crate = [crate('dawn', 'px_drill'), crate('warlord', 'dy_tower')];
+  // 官單：渡陰關軍械坊每件幾兩、一天上限
+  { const E = setup(5), { G, K, D } = E; K.enterNode('duyin'); G.setTab('dy_smith'); out.guandan = { price: G.sellPrice({ k: 'zhishi', n: 1 }), spec: D.MIL.GUAN.price, cap: D.MIL.GUAN.cap, perDay: G.sellPrice({ k: 'zhishi', n: 1 }) * D.MIL.GUAN.cap }; }
+  A.FILES.splice(0, A.FILES.length, ...F0);
+  return out;
+}
+
 // ---------- D-6 ----------
 // 規格 10.2 與第 4 節表上的黑買主（本包不上線，只在這裡臨時登記）
 const PLAN = [
@@ -231,6 +266,7 @@ if (want('a-d4')) res.d4 = d4();
 if (want('a-d5')) res.d5 = d5();
 if (want('a-d6')) res.d6 = d6();
 if (want('b')) res.b = darkB();
+if (want('e')) res.e = darkE();
 if (argv.includes('--json')) { console.log(JSON.stringify(res)); process.exit(0); }
 if (res.d3) { console.log('== D-3 流向帳對匪勢（' + SEEDS + ' 種子 × ' + DAYS + ' 日，第 31 日起）OFF_CAP.B =', JSON.stringify(res.d3.cap)); console.log(' 不介入 ', JSON.stringify(res.d3.none)); console.log(' 每天 2 兵 5 藥', JSON.stringify(res.d3.feed)); }
 if (res.d4) console.log('== D-4 落款追查（每週 2 件匠印刀）', JSON.stringify(res.d4));
@@ -250,4 +286,10 @@ if (res.b) {
   console.log('== D-1 暗藥（照配方煉一份）'); b.drugs.forEach((r) => console.log('  ', JSON.stringify(r))); console.log('  ', JSON.stringify(b.heal));
   console.log('== D-2 連做幾次轉負（扣繳清罰金 0.5×W²÷10）'); b.d2.forEach((r) => console.log('  ', JSON.stringify(r)));
   console.log('== D-8 假藥隔天被認出'); b.d8.forEach((r) => console.log('  ', JSON.stringify(r)));
+}
+if (res.e) {
+  const e = res.e;
+  console.log('== DEV-DARK-e D-5 獸潮守方（內丹 −0.15 ＋ 軍需 −0.2）'); e.d5.forEach((r) => console.log('  ', JSON.stringify(r)));
+  console.log('== 8.3 倒賣軍需（一箱，6 小時）'); e.crate.forEach((r) => console.log('  ', JSON.stringify(r)));
+  console.log('== 官單', JSON.stringify(e.guandan));
 }
