@@ -595,6 +595,7 @@ window.SHL_CRAFT = (function () {
     md.n += it.n; if (gIdx(grade) > gIdx(md.best)) md.best = grade;
     H.gainProf(T.prof, learned ? N.xp.learn : N.xp.brew);
     H.S().stats.crafts++;
+    if (window.SHL_TIME) window.SHL_TIME.emit('craft.done', { sk, out: R ? R.id : it && it.k, q: grade, signed: !!(it && it.k === 'eq' && it.eq.sign && it.eq.sign.f && it.eq.sign.mark) }); // DEV-GUIDE-c（SPEC-GUIDE 4.3）：只發事件
     if (learned) { H.log(T.S.learn.replace('{name}', learned.name) + '（' + T.recipeGrades[learned.grade].name + '，已記進' + T.dexName + '）', 'good'); H.fx({ t: 'p_text', text: '悟出' }); }
     const tag = outTag !== null ? outTag : [grade !== 'white' ? gName(grade) : '', aff.map((a) => T.affixes[a].name).join('、'), uq ? T.unique[uq].name : ''].filter(Boolean).join('・');
     const nOut = items.reduce((a, x) => a + (x.n || 1), 0);

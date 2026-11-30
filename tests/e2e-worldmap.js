@@ -167,7 +167,7 @@ const frameStop = (page) => page.evaluate(() => { window.__fr.on = false; const 
   const perf = {};
 
   // ===== 0. 資料（地理資料不動） =====
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0');
+  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&art=0');   // DEV-ART2-b：這套驗像素地圖（瓦片、計時、版面）；水墨畫面在 e2e-devart2b
   await page.waitForSelector('[data-testid=town]');
   const data = await page.evaluate(() => {
     const WD = window.SHL_WORLD_DATA, WO = window.SHL_WORLD, D = window.SHL_DATA;
@@ -560,7 +560,7 @@ const frameStop = (page) => page.evaluate(() => { window.__fr.on = false; const 
   // ===== 15. 舊存檔的 mapView 讀得回來（不升存檔版本） =====
   const loadMV = async (mv) => {
     await page.evaluate((mv) => { const G = window.SHL; const w = G.readRaw(); w.state.loc = 'chakou'; w.state.known = { yachao: true }; w.state.mapView = mv; w.state.scene = 'map'; w.state.dest = null; w.state.overlay = null; w.state.combat = null; w.state.event = null; w.state.loot = null; localStorage.setItem(G.SAVE_KEY, JSON.stringify(w)); }, mv);
-    await page.goto(base + 'index.html?seed=' + SEED + '&fx=0');
+    await page.goto(base + 'index.html?seed=' + SEED + '&fx=0&art=0');   // DEV-ART2-b：同上
     await page.waitForSelector('[data-testid=worldmap]');
     return view(page);
   };

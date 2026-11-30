@@ -194,8 +194,9 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   await page.waitForSelector('[data-testid=town]');
   const o3 = await ev(page, `const r = {}; K.commit(); r.gd = S.guide.gd; r.goal = NW.goalsOpen(); r.wake = !!q('gd-wake');
     // 待驗算 7：56 條全聽說全做過、40 筆里程碑、回絕 20 條，再加本包的欄位（小目標四個、提醒四種、打算、看過醒來面板、收起）
-    const g = GD.X(), src = (i) => (i < 23 ? 'visit:seat_hy_apoth' : i < 37 ? 'rumor:np_liu' : i < 53 ? 'talk:np_baizhu' : 'see');
-    for (let i = 0; i < 56; i++) { const id = ['yi_', 'roam_', 'jiang_', 'an_'][i % 4] + 'way' + i; g.h[id] = [120 + i, src(i)]; g.d[id] = 130 + i; if (i < 20) g.no[id] = [100 + i, 2]; }
+    // DEV-GUIDE-c：改用實際登記的條目（第一批 56 條＋骰坊 3 條）與各自真的來源字串，不再疊在已經自動聽說的條目上
+    const g = GD.X(), ids = Object.keys(W), src = (w) => { const h = w.how || {}; return h.visit ? 'visit:' + h.visit.who : h.rumor ? 'rumor:np_liu' : h.talk ? 'talk:' + h.talk.npc : 'see'; };
+    g.h = {}; g.d = {}; g.no = {}; ids.forEach((id, i) => { g.h[id] = [120 + i, src(W[id])]; g.d[id] = 130 + i; if (i < 20) g.no[id] = [100 + i, 2]; });
     g.mile = {}; Object.keys(D.GUIDE.MILE).forEach((id, i) => { g.mile[id] = 100 + i; }); for (let i = Object.keys(g.mile).length; i < 40; i++) g.mile['x_' + i] = 200 + i;
     Object.assign(g, { gd: { 1: 1, 2: 3, 3: 40 }, wk: 2, plan: 3, fold: 1, rm: { food: -100, cold: -101, bed: 102, money: -103 } }); r.sizeLive = JSON.stringify(g).length;
     at(121); K.commit(); r.size = JSON.stringify(g).length; r.keys = Object.keys(g).join(); r.nMile = Object.keys(D.GUIDE.MILE).length; return r;`);

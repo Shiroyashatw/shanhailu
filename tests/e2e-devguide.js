@@ -56,8 +56,8 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
       g_c1: { life: 'roam', text: '一句話。', done: { ev: 'x' }, next: ['g_c2'] }, g_c2: { life: 'roam', text: '一句話。', done: { ev: 'x' }, next: ['g_c1'] },
     });
     return r;`);
-  check('[4.5] 載入檢查：5 條測試用條目＋骰坊 3 條全部通過；主控台 0 錯', a1.err.length === 0 && errs.length === 0, { err: a1.err, errs });
-  check('[4.6] 骰坊 D.CASINO_WAYS（an_bj、an_seat、an_slot）在載入時自動併進 D.GUIDE.WAYS（guide_data.js 在 casino_data.js 之前）', a1.casino && /yi_cai,yi_lu,yi_hei,jiang_ore,jiang_kiln/.test(a1.ids), a1.ids);
+  check('[4.5] 載入檢查：第一批 56 條（DEV-GUIDE-c，含 a 包的 5 條）＋骰坊 3 條全部通過；主控台 0 錯', a1.err.length === 0 && errs.length === 0, { err: a1.err, errs });
+  check('[4.6] 骰坊 D.CASINO_WAYS（an_bj、an_seat、an_slot）在載入時自動併進 D.GUIDE.WAYS（guide_data.js 在 casino_data.js 之前）', a1.casino && ['yi_cai', 'yi_lu', 'yi_hei', 'jiang_ore', 'jiang_kiln'].every((k) => a1.ids.split(',').includes(k)), a1.ids);
   const bad = a1.bad.join('\n');
   check('[8.9] 故意違規各自報錯：暗路含「孩」、台詞含「良心」、台詞含「九尾樓」、系統用語、缺欄位、職位不存在、指到不存在、有環',
     /g_kid.*孩/.test(bad) && /g_preach.*良心/.test(bad) && /g_nine.*九尾樓/.test(bad) && /g_sys.*聲望/.test(bad) && /g_miss.*缺/.test(bad) && /g_seat.*職位不存在/.test(bad) && /g_ref.*g_none/.test(bad) && /有環/.test(bad), a1.bad);
@@ -141,7 +141,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     a5b.h && a5b.no && a5b.no[1] === 1 && !a5b.btn && !a5b.d10 && a5b.d19 === '爐子還空著。' && !a5b.d40 && a5b.no2[1] === 2 && a5b.mark, a5b);
 
   // 說來聽聽：設目的地；節流
-  const a6 = await ev(page, `const r = {}; clean(); at(5, 9); town('huiyao');
+  const a6 = await ev(page, `const r = {}; clean(); mute(); at(5, 9); town('huiyao');
     GD.add({ t_v: { life: 'yi', text: '藥林深處有毒藤。', done: { ev: 'x' }, go: { node: 'qingwu' }, gift: { item: ['herb_zx', 1] }, how: { visit: { who: 'seat_hy_apoth', line: '毒藤值錢，袖口紮緊。' } } },
     });
     S.guide.d.yi_lu = 1; S.guide.h.yi_lu = [1, 'self'];
@@ -176,7 +176,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const a7b = await ev(page, `const r = {}; G.eventChoose('yes'); r.res = S.event && S.event.result; G.eventDone(); r.back = S.scene + ':' + S.townTab; r.h = S.guide.h.jiang_kiln && S.guide.h.jiang_kiln[1]; return r;`);
   check('[3.2] 做過「挖礦」（gather.done kind ore）就算做過；回到灰窯進鎮：事件面板，標題是老礦工，兩個選項', a7.ore === 9 && a7.scene === 'event' && /老礦工/.test(a7.ev) && /窯幫缺人/.test(a7.ev), a7);
   check('[3.2] 面板選「說來聽聽」→ 結果一句；「繼續」回到街上；記成聽說（visit:seat_hy_miner）', /記下/.test(a7b.res) && a7b.back === 'town:null' && a7b.h === 'visit:seat_hy_miner', a7b);
-  const a8 = await ev(page, `const r = {}; clean(); at(12, 9); town('chakou'); const DY = window.SHL_DYN;
+  const a8 = await ev(page, `const r = {}; clean(); mute(); delete S.guide.h.yi_hei; at(12, 9); town('chakou'); const DY = window.SHL_DYN;
     r.pool0 = (DY.roadPool([], 'duyin') || []).some((p) => p.key === 'guide');
     S.guide.d.yi_lu = 1; S.guide.h.yi_lu = [1, 'self']; G._debug.addItem({ k: 'pot_hp', n: 3 });
     r.pool1 = (DY.roadPool([], 'duyin') || []).find((p) => p.key === 'guide');
@@ -190,7 +190,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('[3.2、Q7 乙] 回絕後照常抵達；暗路上門 7 日內不再來', /搖搖頭/.test(a8b.res) && a8b.loc === 'duyin' && a8b.no[1] === 1 && !a8b.dark7, a8b);
 
   // ================= 7. 門路頁（3.4）與記事小點、圖譜 =================
-  const a9 = await ev(page, `const r = {}; clean(); at(8); town('huiyao');
+  const a9 = await ev(page, `const r = {}; clean(); at(2); town('huiyao');
     r.dot0 = !!document.querySelector('[data-testid=gd-dot]');
     GD.hear('yi_cai', 'talk:np_baizhu'); GD.hear('jiang_ore', 'see'); K.commit(); r.dot1 = !!document.querySelector('[data-testid=gd-dot]');
     GD.done('jiang_ore'); K.commit();
@@ -230,11 +230,11 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   // ================= 8. 做過的各種寫法、骰坊的事件接上 =================
   const a11 = await ev(page, `const r = {}; clean(); at(20); town('huiyao');
     TM.emit('casino.bj', {}); r.bj = S.guide.d.an_bj && S.guide.h.an_bj[1];
-    S.stats.crafts = 1; K.commit(); r.lu = S.guide.d.yi_lu;
-    TM.emit('law.deed', { id: 'fence_sell', loc: 'heitan' }); r.hei = S.guide.d.yi_hei; r.deeds = S.guide.deeds.fence_sell;
+    TM.emit('craft.done', { sk: 'yao', out: 'r_hp', q: 'white', signed: false }); K.commit(); r.lu = S.guide.d.yi_lu;
+    TM.emit('law.deed', { id: 'fence_sell', loc: 'heitan' }); r.hei = S.guide.d.an_stall; r.deeds = S.guide.deeds.fence_sell;
     r.key = JSON.parse(localStorage.getItem('shanhailu.guide')); return r;`);
-  check('[4.3] 做過：聽事件（骰坊 casino.bj）、S.stats 計數（合成 1 次）、law.deed（收贓成交）；沒聽說就做到記「自己摸到的」', a11.bj === 'self' && a11.lu === 20 && a11.hei === 20 && a11.deeds === 1, a11);
-  check('[3.7] 跨局鑰匙 shanhailu.guide 記下做過的條目', a11.key && a11.key.done.an_bj === 1 && a11.key.done.yi_hei === 1, a11.key);
+  check('[4.3] 做過：聽事件（骰坊 casino.bj、煉藥 craft.done）、law.deed（岔口收贓成交）；沒聽說就做到記「自己摸到的」', a11.bj === 'self' && a11.lu === 20 && a11.hei === 20 && a11.deeds === 1, a11);
+  check('[3.7] 跨局鑰匙 shanhailu.guide 記下做過的條目', a11.key && a11.key.done.an_bj === 1 && a11.key.done.an_stall === 1, a11.key);
 
   // ================= 9. 存檔：舊檔補欄位、跨局鑰匙在 wipeSave 之後還在、lives、存檔大小 =================
   const a12 = await ev(page, `const r = {}; G.save(); const w = G.readRaw(); delete w.state.guide; localStorage.setItem(G.SAVE_KEY, JSON.stringify(w)); r.lives = GD.key().lives; return r;`);

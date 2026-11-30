@@ -198,6 +198,9 @@ async function exploreUntil(page, pred, max) {
 
   await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0');
   await page.waitForSelector('[data-testid=town]');
+  // DEV-GUIDE-c：第一批門路上線後，客棧傳聞多半先講門路（不佔 3 格）、路上事件池多了上門（權重 2）；這一套驗的是原本的走法與版面，
+  //   開頭先切引導「只留頁」（傳聞、路上事件跟沒有門路時逐則相同），標題與取名那段之前切回全開。引導本身在 e2e-devguide*.js 驗。
+  await page.evaluate(() => window.SHL_GUIDE && window.SHL_GUIDE.uiAct('opt:2'));
   let s = await st(page), s2;
 
   // ===== 1. 開局：城鎮平面圖（街上） =====
@@ -351,7 +354,8 @@ async function exploreUntil(page, pred, max) {
   // DEV-ART2-a（SPEC-ART2 3.1）：輿圖只畫區與關卡，3 道關卡（關前稅卡、礦坡稅卡、岔口路障）在每個倍率都看得到：13 → 16
   check('地圖：16 個點可見（13 個地點＋3 道關卡）、2 個隱藏地點不在圖上', (await page.$$('.mnode')).length === 16 && !(await has(page, 'node-yachao')) && !(await has(page, 'node-guzhong')));
   // DEV-10：舊區域圖 map_region（程式水平鏡像）由三層世界地圖取代。DEV-10b：行旅頁由區域 Z1-2 改為灰窯原全圖 HY（場景 id wm_HY）
-  check('地圖底圖已載入', await page.evaluate(() => window.SHL_SCENES.has('wm_HY') && document.querySelector('.map').getAttribute('data-page') === 'HY' && getComputedStyle(document.querySelector('.map')).backgroundImage.startsWith('url')));
+  await page.waitForFunction(() => !window.SHL_STAGE || ['ready', 'failed', 'off'].includes(window.SHL_STAGE.status()));   // DEV-ART2-b：水墨輿圖預設打開，底圖是舞台畫布；像素地圖時照舊驗瓦片底紋
+  check('地圖底圖已載入', await page.evaluate(() => window.SHL_SCENES.has('wm_HY') && document.querySelector('.map').getAttribute('data-page') === 'HY' && (document.querySelector('.map.ink') ? !!document.querySelector('.map [data-testid=stage]') : getComputedStyle(document.querySelector('.map')).backgroundImage.startsWith('url'))));
   check('地圖上不再標探查次數，探查鈕也不顯示次數', (await page.$$('.exd')).length === 0 && !/\d+\/\d+/.test(await page.textContent('[data-testid=btn-explore]')));
   await click(page, 'btn-continent');
   check('大陸圖：中山、四山、海外、大荒與此地', (await has(page, 'continent')) && (await page.$$('.cchip')).length === 7 && !!(await page.$('.chere')));
@@ -478,6 +482,7 @@ async function exploreUntil(page, pred, max) {
   await page.evaluate(() => { const G = window.SHL; G.state.combat = null; G.state.corrupt = 0; G.enterHere(); G.save(); });
 
   // ===== 11. 戰鬥演出（開啟動畫） =====
+  await page.evaluate(() => window.SHL_GUIDE && window.SHL_GUIDE.uiAct('opt:0')); // DEV-GUIDE-c：切回全開
   await page.goto(base + 'index.html');
   await page.waitForSelector('[data-testid=wild]');
   await page.evaluate(() => { const G = window.SHL; G.state.hp = G.maxHp(); G._debug.startCombat(['corpse'], { type: 'wild', node: 'qingwu' }); G.setOverlay(null); });

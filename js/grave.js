@@ -202,6 +202,7 @@ window.SHL_GRAVE = (function () {
     K.log(STR.opened);
     // 一座墳一件 grave_rob，在開棺那一刻結算（再開棺再算一次）
     const L = LAW(); if (L) L.act('grave_rob', { seen: !!cur.seen, victim: [vTag(tOf(g))], jur: 'none', loc: NODE });
+    TM.emit('grave.dig', { kind: 'yard', node: NODE }); // DEV-GUIDE-c（SPEC-GUIDE 4.3）：只發事件
     report(cur);
     window.SHL._debug.addCorrupt(O.cor);
     K.commit(); return true;
@@ -389,7 +390,9 @@ window.SHL_GRAVE = (function () {
     }
     ks.forEach((k) => K.addItem({ k, n: 1, mark: { o: 'tomb', day: wday(), g: 'fz09-' + which, t: C.T.ancient, c: 'grave_rob' } }));
     K.log(tx(STR.took, { what: ks.map((k) => D.ITEMS[k].name).join('、') }), 'good');
+    const dig1 = !r.robbed; // DEV-GUIDE-c：這一趟第一次動古塚的東西
     if (!r.robbed) { r.robbed = true; if (L) L.act('grave_rob', { seen: false, victim: ['g_ancient'], jur: 'none', loc: C.TOMB }); } // 每趟一件，地城裡沒人看見
+    if (dig1) TM.emit('grave.dig', { kind: 'tomb', node: C.TOMB }); // DEV-GUIDE-c（SPEC-GUIDE 4.3）：只發事件
     T.restock[which] = wday() + C.RESTOCK;
     if (which === 'main' && n > 2) {
       T.u = Math.min(C.U_MAX, T.u + (n - 2)); T.lastGreedDay = wday();
