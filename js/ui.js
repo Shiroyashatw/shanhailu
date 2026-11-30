@@ -22,6 +22,7 @@
   const MGX = window.SHL_MAGIC || null; // DEV-MAGIC-a 氣與祝（js/magic.js）：右欄氣條、熟練度「術」頁、術的行動、學術的按鈕；沒學過術時一律不出現
   const CSX = window.SHL_CASINO_UI || null; // DEV-CASINO 鬼市骰坊（js/ui_casino.js）：骰坊面板、牌桌浮層、牌桌按鍵
   const GDX = window.SHL_GUIDE || null; // DEV-GUIDE-a 引導與門路（js/guide.js）：記事「門路」頁與小點、建築裡上門的兩顆鈕、選單的引導三檔
+  const GNX = window.SHL_GUIDE_NOW || null; // DEV-GUIDE-b 開局與里程碑（js/guide_now.js）：醒來面板、右欄「眼下」、墓誌銘「一生走過的路」
   const FEELX = window.SHL_FEEL || null; // DEV-FEEL 回饋與警示（js/feel.js）：右欄條與牌的警示級、委託達成標記、墓誌銘的死因說明、危險行動的確認框
   const STX = window.SHL_SITES || null; // DEV-NODE 地點模板（js/sites.js）：野外畫面的建築列與「看」的按鈕
   // DEV-NODE：沒有手畫 wild_<id> 的新地點用組出來的 site_<id>
@@ -371,14 +372,16 @@
     if (MGX && tab === D.MAGIC.GROUP.id) h += MGX.tabHtml(236 + D.PROFS.filter((p) => p.grp === tab).length * pitch + 4); // DEV-MAGIC-a：術面板（會的術、戰外施術、打坐）
     // 委託（兩行大字）
     const day = G.dayOf(S.t);
-    const aq = G.activeQuests().slice().sort((a, b) => (b.status === 'done') - (a.status === 'done'));
-    h += '<div class="jhead" style="top:412px" data-a="journal" data-v="quest"><b>委託 ' + aq.length + '</b><span class="sub">點開看全部</span></div>';
+    const aq = G.activeQuests().slice().sort((a, b) => (FEELX ? FEELX.ready(b) - FEELX.ready(a) : (b.status === 'done') - (a.status === 'done'))); // DEV-GUIDE-b：可交的排前面（眼下佔第三格時也看得到）
+    const nowOn = GNX && GNX.shown(); // DEV-GUIDE-b：「眼下」佔委託第三格；收起時委託標題列右邊一顆「眼下 ▸」
+    h += '<div class="jhead" style="top:412px" data-a="journal" data-v="quest"><b>委託 ' + aq.length + '</b>' + ((GNX && GNX.foldTag()) || '<span class="sub">點開看全部</span>') + '</div>';
     if (!aq.length) h += '<div class="jent sub" style="top:430px" data-testid="bounty">（無）到委託板接榜</div>';
-    aq.slice(0, 3).forEach((q, i) => {
+    aq.slice(0, nowOn ? 2 : 3).forEach((q, i) => {
       const rdy = FEELX && FEELX.ready(q); // DEV-FEEL：條件已達成的委託標出來，寫明回哪裡交
       const due = q.due ? (q.due - day <= 0 ? '今日截止' : '剩 ' + (q.due - day) + ' 天') : '長期';
       h += '<div class="jent' + (q.status === 'done' ? ' done' : '') + (rdy ? ' feel-ready' : '') + '" style="top:' + (430 + i * 34) + 'px" data-a="journal" data-v="quest"' + (i === 0 ? ' data-testid="bounty"' : '') + (rdy ? ' data-feel-ready="1"' : '') + '>' + ico(q.ic, q.g, 24) + '<span class="jt"><b>' + qShort(q) + '</b><span class="js">' + (rdy ? '<span class="feel-go">' + cut('回' + D.NODES[q.town].name + '・' + FEELX.handIn(q) + '交付', 11) + '</span>' : cut(G.questWhere(q), 9) + '・<span class="' + (q.due && q.due - day <= 0 ? 'red' : '') + '">' + due + '</span>') + '</span></span><span class="rw">' + G.questReward(q) + '</span></div>';
     });
+    if (nowOn) h += GNX.boxHtml(498);
     // 傳聞（兩行大字）
     h += '<div class="jhead" style="top:538px" data-a="journal" data-v="rumor"><b>傳聞 ' + S.rumors.length + '/' + D.RUMOR.max + '</b><span class="sub">點開看全文</span></div>';
     if (!S.rumors.length) h += '<div class="jent sub" style="top:556px">（無）客棧可打聽</div>';
@@ -430,7 +433,7 @@
   // ---------- 標題頁：只放一張「平民」身分卡（DEV-01 開局平民化） ----------
   function sceneOrigin() {
     // 假設：副標去掉「選一個出身，」，其餘沿用 v0.3 句子（UI-01 沒有另出標題頁圖）
-    let h = '<div class="origin' + scn('road') + '" data-testid="origin"><div class="otitle">山海錄</div><div class="osub">天裂後第三年。之後過什麼日子，就長什麼本事。</div><div class="ogrid one">';
+    let h = '<div class="origin' + scn('road') + '" data-testid="origin"><div class="otitle">山海錄</div><div class="osub">' + (D.GUIDE ? D.GUIDE.INTRO.title[D.GUIDE.INTRO.pick] : '天裂後第三年。之後過什麼日子，就長什麼本事。') + '</div><div class="ogrid one">';
     D.ORIGINS.forEach((o) => {
       const at = Object.keys(o.attr).map((k) => D.ATTRS.find((a) => a.id === k).name + ' ' + o.attr[k]).join('・') || '素質全 10';
       const pf = Object.keys(o.prof).map((k) => D.PROFS.find((p) => p.id === k).name + ' ' + o.prof[k]).join('・') || '無起手熟練度';
@@ -628,6 +631,7 @@
     h += walkersHtml(S, P.plan);
     if (S.street) h += streetDialog(S);
     h += '</div>';
+    if (GNX) h += GNX.wakeHtml(S); // DEV-GUIDE-b：醒來面板（中欄右半，不蓋街中央）
     h += cityBar(S, hurt, td);
     h += '<div class="logbox" style="top:588px;height:114px" data-testid="log">' + logLines(S, 6) + '</div>';
     return h;
@@ -1238,7 +1242,7 @@
   }
   function sceneDead(S) {
     const d = S.dead;
-    const quote = d.codex >= 10 ? '他撿了一路的碎片，沒來得及拼起來。' : d.rumors > 1 ? '聽信了太多傳聞，最後自己也成了傳聞。' : d.kills > 5 ? '刀下亡魂不少，終究也成了荒野一縷。' : d.gathers > 6 ? '識得百草，卻沒能醫好自己。' : '山海路遠，此生只走到這裡。';
+    const quote = d.guide && d.guide.quote ? d.guide.quote : d.codex >= 10 ? '他撿了一路的碎片，沒來得及拼起來。' : d.rumors > 1 ? '聽信了太多傳聞，最後自己也成了傳聞。' : d.kills > 5 ? '刀下亡魂不少，終究也成了荒野一縷。' : d.gathers > 6 ? '識得百草，卻沒能醫好自己。' : '山海路遠，此生只走到這裡。';
     // UI-01 §4：墓題「{全名}之墓」；副標「平民出身」四字固定（善惡段、所屬、終局三種寫法不在本包）
     let h = '<div class="epitaph" data-testid="epitaph"><div class="sub">墓誌銘</div><h1 data-testid="epitaph-title">' + esc(d.name) + '之墓</h1><div class="ep-sub" data-testid="epitaph-sub">' + (d.ident ? [d.ident.main, d.ident.guild].filter(Boolean).map((x) => esc(x) + '・').join('') : '') + '平民出身・享年 ' + d.age + '・卒於' + d.when + '・' + d.where + '</div>';
     h += '<div class="ep-line">死因：<b>' + esc(d.cause) + '</b></div>';
@@ -1252,6 +1256,7 @@
     if (d.fame && d.fame.works) h += '<div class="ep-line" data-testid="epitaph-works">' + tx(D.FAME_STR.epiWorks, { n: d.fame.works }) + (d.fame.best ? '・' + tx(D.FAME_STR.epiBest, { name: esc(d.fame.best) }) : '') + '</div>'; // DEV-FAME-b 7.4⑤
     if (d.wu) h += '<div class="ep-line" data-testid="epitaph-wu">' + esc(d.wu) + '</div>'; // DEV-MAGIC-d
     if (d.ident && d.ident.held) h += '<div class="ep-line" data-testid="epitaph-held">' + esc(d.ident.held) + '</div>'; // DEV-NPC-B3：曾任百夫長、窯首
+    if (d.guide && d.guide.lines) h += '<div class="ep-line" data-testid="epitaph-path">' + esc(tx(D.GUIDE.NOW_STR.epi, { lines: d.guide.lines })) + '</div>'; // DEV-GUIDE-b 3.6
     h += '<div class="ep-line">' + d.attrs + '</div>';
     h += '<div class="ep-line">所長：' + d.profs + '</div>';
     h += '<div class="ep-line">所習：' + (d.skills.length ? d.skills.join('、') : '無') + '・最多銀兩 ' + d.maxSilver + '</div>';
@@ -1373,6 +1378,7 @@
       h += RTX.overlayHtml(S); // DEV-ROUTE：入會、差事、升階、退會
     } else if (S.overlay === 'help') {
       h += '<h2>說明（灰盒 v0.3）</h2><div class="jbody">';
+      if (D.GUIDE) D.GUIDE.HELP.forEach(([k, t]) => (h += '<p data-testid="help-first"><b>' + k + '</b>：' + t + '</p>')); // DEV-GUIDE-b：說明頁第一屏（SPEC-GUIDE 6.3）
       ['沒有主線，沒有等級。成長分三層：素質（很慢）、熟練度（做什麼長什麼）、裝備。做太簡單的事不會再成長。',
         '地圖：每個地點都能走、都能「探查」。探查會找到見聞（世界觀碎片）、藏物、新的採集點，甚至地圖上原本沒有的地方。',
         '城鎮：點建築進去，裡面有老闆和服務；點路人交談。專門店（鐵匠收礦、藥鋪收藥草、軍需收獸皮）出價比商號高 15%，但只收自己那一類。',
@@ -1649,6 +1655,7 @@
       case 'rel': return NPX && NPX.relAct && NPX.relAct(v); // DEV-NPC-B1
       case 'favor': return FVX && FVX.uiAct(v); // DEV-FAVOR-b：捐輸、還帳
       case 'kid': return CHX && CHX.act(v); // DEV-CHILD
+      case 'gnow': return GNX && GNX.uiAct(v); // DEV-GUIDE-b：眼下、醒來面板
       case 'guide': return GDX && GDX.uiAct(v); // DEV-GUIDE-a：上門回話、門路頁設目的地、引導三檔
       case 'restart': return G.restart();
       case 'restartAsk': if (window.confirm('確定放棄此生？存檔將刪除。')) G.restart(); return;

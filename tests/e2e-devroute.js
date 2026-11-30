@@ -158,7 +158,7 @@ async function fresh(page, base) {
   const jc = await page.textContent('[data-testid=route-confirm]');
   check('[窯幫入門] 入會要確認：寫明交出粗鐵 ×6、成為窯工（外圍）、行會可兼任', /交出粗鐵 ×6/.test(jc) && /窯工（外圍）/.test(jc) && /兼任/.test(jc), jc);
   await page.click('[data-testid=route-yes]');
-  const j1 = await ev(page, `return { rank: R.rankOf('yaobang'), fe: G.countItem('ore_fe'), rep: S.rep.yaobang || 0, ident: JSON.parse(JSON.stringify(S.ident)), log: lastLog(2) };`);
+  const j1 = await ev(page, `return { rank: R.rankOf('yaobang'), fe: G.countItem('ore_fe'), rep: S.rep.yaobang || 0, ident: JSON.parse(JSON.stringify(S.ident)), log: lastLog(4) };`); // DEV-GUIDE-b：入會後多了里程碑與小目標各一行
   check('[驗收 2] 過入門考驗成為外圍：rankOf=0、粗鐵扣 6、聲望從現值起算', j1.rank === 0 && j1.fe === 0 && j1.rep === 0 && j1.ident.guilds.yaobang.rank === 0 && /成為窯工（外圍）/.test(j1.log), j1);
   await ui(page, `G.setOverlay(null); S.overlay = null; town('huiyao')`);
   const j1b = await page.evaluate(() => ({ age: document.querySelector('[data-testid=age]').textContent, gl: (document.querySelector('[data-testid=ident-guilds]') || {}).textContent }));
@@ -273,7 +273,7 @@ async function fresh(page, base) {
   const pr2 = await ev(page, `const v = S.ident.x.yaobang.veins.chishi[0]; const n0 = G.countItem('ore_fe'); G.gather('ore', v.id); return { got: G.countItem('ore_fe') - n0, left: G.nodeState('chishi').pts[v.id] };`);
   check('[探脈・新礦脈] 挖得到', pr2.got >= 1 && pr2.left === 1, pr2);
   const pr3 = await ev(page, `const x = S.ident.x.yaobang; x.probe.chishi = -99; const n0 = G.countItem('ore_fe'); stub([0.5, 0.99]); R.runAction('probe'); unstub(); const scrap = { got: G.countItem('ore_fe') - n0, log: lastLog() };
-    x.probe.chishi = -99; let L0 = S.log.length; stub([0.999, 0.99]); R.runAction('probe'); unstub(); const miss = S.log.slice(L0).map((l) => l.text).join('｜');
+    S.log = []; x.probe.chishi = -99; let L0 = S.log.length; stub([0.999, 0.99]); R.runAction('probe'); unstub(); const miss = S.log.slice(L0).map((l) => l.text).join('｜'); // DEV-GUIDE-b：日誌滿 200 行後 slice(L0) 拿不到新行（里程碑多寫幾行就會滿），先清掉
     x.probe.chishi = -99; L0 = S.log.length; stub([0.999, 0.0]); R.runAction('probe'); unstub(); const rock = S.log.slice(L0).map((l) => l.text).join('｜');
     return { scrap, miss, rock, veins: x.veins.chishi.length };`);
   check('[探脈・碎礦] 只找到碎礦：粗鐵 ×1', pr3.scrap.got === 1 && /只找到碎礦：粗鐵 ×1/.test(pr3.scrap.log), pr3);
