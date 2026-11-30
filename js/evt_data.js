@@ -163,7 +163,7 @@
   // qual.forge.item：有「名次的門」的級（山會、天下會）是另外的作品條件；原會沒有名次的門，item 是「沒名聲時當場預審」的門。
   D.FEST_TIERS = {
     local: { name: '原會', scope: 'region', region: 'hy', every: 'semi', town: 'huiyao',
-             forge: { days: [[1, 20], [3, 5]], at: ['hy_smith', 'dy_smith'], host: 'honglu', npc: [4, 6], seats: [['seat_hy_smith', 38], ['seat_dy_smith', 42]], base: [28, 46], grow: 3, growCap: 15, fee: 5, recent: 30 },
+             forge: { days: [[1, 20], [3, 5]], at: ['hy_smith', 'dy_smith'], host: 'honglu', npc: [4, 6], seats: [['seat_hy_smith', 38], ['seat_dy_smith', 42]], base: [34, 50], grow: 1.5, growCap: 15, fee: 5, recent: 30 },
              duel:  { after: 3, at: 'px_drill', also: ['px_board'], host: 'dawn', size: 8, s: [1, 6], fee: 10, prelim: { day: -1, s: 2 }, signup: 7,
                       foes: [1, 2, 3, 4, 5, 6, [3, 6]], path: [[1, 2], [3, 4], [5, 6]] },
              prize: { forge: [60, 25, 10], duel: [80, 30, 10, 0, 0] },

@@ -351,7 +351,7 @@
   // ---- M4 天星大集（驛站） ----
   DEF.ev_star_fair = {
     tier: 'm', src: 'town', name: '天星大集', where: roles(['yizhan'], 'market'), days: 5,
-    check(tid, d) { const t = tOfDay(d), h = town('huiyao'), k = TM.yearOf(t) + ':' + TM.seasonOf(t); return h && h.P >= 50 && !(X().x.starFair || {})[k] ? 0.04 : 0; }, // 每季 1 次
+    check(tid, d) { const t = tOfDay(d), h = town('huiyao'), k = TM.yearOf(t) + ':' + TM.seasonOf(t); return h && h.P >= 40 && !(X().x.starFair || {})[k] ? 0.04 : 0; }, // 每季 1 次；九 24：門檻 50 → 40
     start(e) { (X().x.starFair = X().x.starFair || {})[TM.yearOf(S().t) + ':' + TM.seasonOf(S().t)] = true; e.d.runs = 0; priceMod(e.bld, null, 0.9, 5); },
     text: '天星商會在驛站辦大集，五天內貨價九折、收購加一成。管事在找人押貨送灰窯。',
     opts: (e) => [['escort', '押貨送灰窯', '3 小時・15 兩・驛站好感 +1（押過 ' + e.d.runs + ' 趟）', e.d.run === today()]],

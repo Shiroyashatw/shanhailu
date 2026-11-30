@@ -288,10 +288,11 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   const c2 = await ev(page, `reset(); night(); const o = {}; const x = BK.X(); guishi(); x.rep = 9; o.r9 = BK.buyRecipe('r_mh'); x.rep = 10; const s0 = S.silver; o.r10 = BK.buyRecipe('r_mh'); o.cost = s0 - S.silver; o.known = G.Craft.knownList('yao').includes('r_mh'); o.again = BK.buyRecipe('r_mh'); return o;`);
   check('[Q9] 鬼市賣暗方：每張 40 兩，黑水聲望 10 以上才買得到，買了就學會', c2.r9 === false && c2.r10 === true && c2.cost === 40 && c2.known && c2.again === false, c2);
 
-  const c3 = await ev(page, `reset(); noon(); const o = {}; K.addItem({ k: 'pot_hp', n: 2 }); inB('heitan', 'heitan_0'); o.price = G.sellPrice(S.pack[slot('pot_hp')]); o.want = Math.floor(12 * K.priceBonus()); /* SPEC-DARK 4.1（DEV-DARK-b）：黑攤改固定黑價 12 */
-    const k0 = S.karma.k; G.sell(slot('pot_hp'), 1); o.dk = S.karma.k - k0; o.aid = window.SHL_DARK.n('heal') === 1; /* 資匪改記流向帳 heal（SPEC-DARK 7.2，取代 aidDay） */
+  const c3 = await ev(page, `reset(); noon(); const o = {}; /* FIX9 九 17：黑攤只收自己煉的（有 m） */ const CR = window.SHL_CRAFT, RC = CR.recipe('yao', 'r_hp'), pr = CR.product('yao', CR.compute('yao', Object.keys(RC.mats).map((k) => ({ k, q: 'white', n: RC.mats[k] })), [].concat(RC.lead)[0], RC.method), RC, 'white', [], null);
+    K.addItem({ k: 'pot_hp', n: 2, m: pr.m || { sk: 'yao', rid: 'r_hp' } }); const own = () => S.pack.findIndex((it) => it && it.k === 'pot_hp' && it.m); inB('heitan', 'heitan_0'); o.price = G.sellPrice(S.pack[own()]); o.want = Math.floor(12 * K.priceBonus()); /* SPEC-DARK 4.1（DEV-DARK-b）：黑攤改固定黑價 12 */
+    const k0 = S.karma.k; G.sell(own(), 1); o.dk = S.karma.k - k0; o.aid = window.SHL_DARK.n('heal') === 1; /* 資匪改記流向帳 heal（SPEC-DARK 7.2，取代 aidDay） */
     o.known = BK.X().known.stall + ',' + BK.X().known.yanlu; K.addItem(BK.mkItem('ore_fe', 1, 'guan', 'steal')); G.sell(slot('ore_fe')); o.guishi = BK.X().known.guishi; return o;`);
-  check('[8.2] 黑攤（斷路幫）收金創藥水、解毒丸（SPEC-DARK 4.1：固定 12、10）：資匪＝中惡（黑市成交沒人看見，−4）、記進流向帳 heal', c3.price === c3.want && c3.dk === -4 && c3.aid, c3);
+  check('[8.2、FIX9 九 17] 黑攤（斷路幫）收自己煉的金創藥水、解毒丸（SPEC-DARK 4.1：固定 12、10）：資匪＝中惡（黑市成交沒人看見，−4）、記進流向帳 heal', c3.price === c3.want && c3.dk === -4 && c3.aid, c3);
   check('[3.5] 引薦：黑攤成交 1 次＝知道私鹽道（與軍牌路）；黑攤或鹽驢棚累計成交 2 次＝鬼市口信', c3.known === 'true,true' && c3.guishi === true, c3);
 
   const c4 = await ev(page, `reset(); noon(); const o = {}; inB('duyin', 'dy_inn'); o.btn = /black-ask/.test(BK.bldBtn(S, D.BUILDINGS.dy_inn)); const s0 = S.silver; BK.askYanlu(); o.cost = s0 - S.silver; o.known = BK.X().known.yanlu;

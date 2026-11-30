@@ -251,7 +251,7 @@ window.SHL_EVIL = (function () {
       s.hostility[k] = clamp(v, 0, 100);
       K.log(tx(STR.leaveHunt, { name: name(f), h: s.hostility[k] }) + (flag ? STR.leaveFlag : ''), 'bad');
     }
-    if (x.mark && x.mark.f === f && x.mark.kind !== 'body') XW().mark = null; // 身上的記號（契印）去不掉
+    if (x.mark && x.mark.f === f && x.mark.kind !== 'body') XW().mark = null; // 身上的記號（契印）脫離時不消，交帳才消（九 7）
   }
   function payHunt(f) {
     const h = EV(f) && EV(f).hunt, s = S(); if (!h || RT.rankOf(f) >= 0 || !RT.hereEntry(f)) return false;
@@ -266,6 +266,7 @@ window.SHL_EVIL = (function () {
   function confess(f) {
     if (!canConfess(f) || !C.CONFESS_AT.includes(S().townTab)) return false;
     delete XW().outed[f];
+    if (X().mark && X().mark.f === f) XW().mark = null; // 九 7：契印交帳之後才消
     if (hkey(f) === 'black' && LAW()) LAW().addH(C.CONFESS_H);
     K.log(tx(STR.confessed, { name: name(f) }), 'good');
     return true;

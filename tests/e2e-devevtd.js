@@ -93,8 +93,11 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     r.off = DY.X().mods.some((m) => m.k === 'evtOff' && m.town === 'huiyao' && m.P === 1);
     const e2 = go('ev_star_fair', 'yizhan', 280); expire(e2); r.end2 = endOf(e2.key); r.off2 = DY.X().mods.some((m) => m.k === 'evtOff');
     // 每季一次
-    reset(); at(281); r.p = DY.EVDEF.ev_star_fair.check('yizhan', 281); return r;`);
+    reset(); at(281); r.p = DY.EVDEF.ev_star_fair.check('yizhan', 281);
+    // 九 24：門檻灰窯繁榮 ≥ 40
+    reset(); at(400); const h = S.world.towns.huiyao, P0 = h.P; h.P = 40; r.p40 = DY.EVDEF.ev_star_fair.check('yizhan', 400); h.P = 39; r.p39 = DY.EVDEF.ev_star_fair.check('yizhan', 400); h.P = P0; return r;`);
   check('[M4] 大集在驛站：買 ×0.9、收購 ×1.1；押貨送灰窯（一天一趟）驛站好感 +1', m4.bld === 'yz_peddler' && m4.buy === 0.9 && m4.sell === 1.1 && /得 15 兩/.test(m4.t) && m4.again === 'OFF' && m4.fav === 1, m4);
+  check('[FIX9 九 24] 天星大集的門檻：灰窯繁榮 40 就能辦（0.04／日），39 不辦', m4.p40 === 0.04 && m4.p39 === 0, m4);
   check('[M4] 結局：押過貨＝traded、灰窯 ΔP* +1；沒人押＝quiet、沒有偏移；同一季不再辦', m4.end === 'ev_star_fair:traded' && m4.off && m4.end2 === 'ev_star_fair:quiet' && !m4.off2 && m4.p === 0, m4);
 
   // ================= S1 假郎中 =================

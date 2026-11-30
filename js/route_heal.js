@@ -370,11 +370,12 @@
 
   // ================= 暗路（SPEC-DARK 3.4、4.1、Q4 甲；DEV-DARK-b） =================
   // 1. 黑買主：往懸壺社的 buyers 補帶 at 的那幾筆（js/dark.js 第一次用時併進登記表）；不改 route_data.js
-  //    鬼市收三種暗藥、牙行收蒙汗藥（黑水聲望 10）、寄魂鋪收斷腸散（身上有斷腸散或內丹才開門）、黑攤收金創藥水與解毒丸（兩種合計 5 份）、
+  //    鬼市收三種暗藥、牙行收蒙汗藥（黑水聲望 10）、寄魂鋪收斷腸散（身上有斷腸散或內丹才開門）、黑攤收自己煉的金創藥水與解毒丸（兩種合計 5 份；九 17 起店貨不收）、
   //    沼蠱草棚（FZ-17 的第一棟，服務由 DEV-DARK-d 開）收毒藤與蛭腺。全部觸犯 xh_evil（成員 0.10 被同行檢舉）
   const XH = D.ROUTES[F], DL = CR.K(SK).dilute, DK = () => window.SHL_DARK;
   const EV = { rule: [F, 'xh_evil'], eye: 0.10 };
-  const HEAL = { id: 'heitan:heal', who: 'duanlu', at: 'heitan_0', price: { pot_hp: 12, antidote: 10 }, demand: { B: [50, 1.2] }, cap: 5, deed: 'aid_bandit', flow: 'heal', trace: true };
+  const HEAL = { id: 'heitan:heal', who: 'duanlu', at: 'heitan_0', price: { pot_hp: 12, antidote: 10 }, take: 'ownBrew', demand: { B: [50, 1.2] }, cap: 5, deed: 'aid_bandit', flow: 'heal', trace: true }; // 九 17：只收自己煉的（有 m）
+  const HEAL_NO = '{name}把藥推回來：「藥鋪買的拿來做什麼？弟兄們要的是你自己煉的。」';
   const GU = { id: 'gucao:gu', who: 'gumu', at: 'gucao_0', mult: 1.5, base: 'duyin', cap: 6, deed: 'aid_gumu', flow: 'gu' };
   if (XH && XH.buyers) {
     const bu = XH.buyers, push = (k, b) => (bu[k] = bu[k] || []).push(Object.assign({ stance: '黑' }, b, EV));
@@ -436,6 +437,7 @@
   const soldToday = (x, bid) => (x.fakeSold || []).filter((e) => e.bid === bid && e.day === day()).reduce((a, e) => a + e.n, 0);
   // black.js beforeSell 的掛點：回 'emit'＝不收；當天同店第二份起擲 0.25
   function before(it, B) {
+    if (DK() && K.S.townTab === HEAL.at && HEAL.price[it.k] && !it.m) { K.log(tx(HEAL_NO, { name: npcName(B) }), 'bad'); return 'emit'; } // 九 17：店貨不進黑攤（也擋掉 black.js 的舊渠道）
     if (!DK() || B.black) return null;
     const bid = K.S.townTab, x = DK().X();
     if (isMed(it) && x.fakeBan && x.fakeBan[bid] >= day()) { K.log(tx(DL.S.ban, { name: npcName(B) }), 'bad'); return 'emit'; }

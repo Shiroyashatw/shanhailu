@@ -136,7 +136,9 @@ window.SHL_NPCB2 = (function () {
       s.silver -= Gf.small; X(true).gift[p.pid] = today(); N.bribe(p.pid);
       N.relAdd(p, 'fam', Gf.smallFam, 'gift', { big: true, quiet: true }); return say(tx(STR.gift.smallOk, { who }), 'good');
     }
+    const bk = 'b' + p.pid, lb = X().gift[bk]; if (lb !== undefined && today() - lb < Gf.bigGap) return say(STR.gift.gap, 'bad'); // 九 20：大禮同一人十日一次（收不收都算）
     const n = bigCost(p); if (s.silver < n) return say('銀兩不足。', 'bad');
+    X(true).gift[bk] = today();
     const t = temper(p);
     if (wr('gift', s.t, p.pid) < Gf.p[t]) {
       s.silver -= n; N.bribe(p.pid); N.relAdd(p, 'qing', 1, 'gift');
@@ -358,7 +360,8 @@ window.SHL_NPCB2 = (function () {
     if (giftOk(bid, hp)) {
       const last = X().gift[hp.pid], gap = last !== undefined && today() - last < C.GIFT.smallGap;
       add('gift:small', tx(STR.gift.small, { n: C.GIFT.small }), gap ? STR.gift.gap : STR.gift.smallSub, () => gift('small'), gap);
-      add('gift:big', tx(STR.gift.big, { n: bigCost(hp) }), STR.gift.bigSub, () => gift('big'));
+      const lb = X().gift['b' + hp.pid], gapB = lb !== undefined && today() - lb < C.GIFT.bigGap;
+      add('gift:big', tx(STR.gift.big, { n: bigCost(hp) }), gapB ? STR.gift.gap : STR.gift.bigSub, () => gift('big'), gapB);
     }
     accusable(bid).forEach((q) => add('expose:' + q.pid, tx(seatOfP(q).up === 'mail:star' ? STR.expose.mailBtn : STR.expose.btn, { who: nameOf(q) }), tx(STR.expose.sub, { p: Math.round(exposeP(q) * 100) }), () => expose(q.pid)));
     if (B.type === 'crow') crowList().forEach((q) => add('crow:' + q.pid, tx(STR.dirt.crowBtn, { who: nameOf(q) }), tx(STR.dirt.crowSub, { n: C.CROW.cost }), () => crowAsk(q.pid)));

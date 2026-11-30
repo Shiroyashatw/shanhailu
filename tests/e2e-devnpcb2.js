@@ -166,9 +166,14 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   const a13 = await ev(page, `clean(); toDay(day() + 1, 10); town('huiyao', 'hy_inn'); const p = H('np_liu'); setRl(p, 0); setTemper(p, 'lian'); const s0 = S.silver;
     const has = keys('hy_inn').includes('b2:gift:big') && keys('hy_inn').includes('b2:gift:small');
     wAs({ 'npcb2:gift': 0.5, 'npcb2:giftReport': 0.99 }); B2.gift('big'); wReset(); const refused = { paid: s0 - S.silver, chou: N.rel(p).chou };
+    const refGap = offOf('hy_inn', 'b2:gift:big'); delete B2.X().gift['b' + p.pid]; // 九 20：退了也算一次；這裡清掉再測收下
     setRl(p, 0); wAs({ 'npcb2:gift': 0.1 }); B2.gift('big'); wReset(); const took = { paid: s0 - S.silver, qing: N.rel(p).qing, tie: p.tie };
+    const bigOff = offOf('hy_inn', 'b2:gift:big'), bigNote = B2.acts('hy_inn').find((a) => a.k === 'b2:gift:big').note, s1 = S.silver; wAs({ 'npcb2:gift': 0.1 }); B2.gift('big'); wReset();
+    const big2 = { off: bigOff, note: bigNote, paid: s1 - S.silver, qing: N.rel(p).qing, refGap };
+    S.t += 10 * 1440; const big10 = offOf('hy_inn', 'b2:gift:big'); S.t -= 10 * 1440;
     setRl(p, 0); B2.gift('small'); const small = N.rel(p).fam; const gapOff = offOf('hy_inn', 'b2:gift:small'); B2.gift('small'); const again = N.rel(p).fam;
-    return { has, refused, took, small, again, gapOff, pLian: C.GIFT.p.lian };`);
+    return { has, refused, took, small, again, gapOff, pLian: C.GIFT.p.lian, big2, big10 };`);
+  check('[FIX9 九 20] 大禮同一人十日一次（退了也算）：十日內按鈕是灰的、寫原因，再按不收錢不加人情；滿十日又能送', a13.big2.refGap && a13.big2.off && /才送過不久/.test(a13.big2.note) && a13.big2.paid === 0 && a13.big2.qing === 1 && a13.big10 === false, a13);
   check('[驗收 13] 廉的人收大禮的機率 0.2；退禮時銀兩退回、仇 +1', a13.has && a13.pLian === 0.2 && a13.refused.paid === 0 && a13.refused.chou === 1, a13);
   check('[4.4] 收下大禮：付 20 兩、人情 +1、有牽連；小禮 5 兩熟識 +2、十日內再送不算', a13.took.paid === 20 && a13.took.qing === 1 && a13.took.tie && a13.small === 2 && a13.again === 2 && a13.gapOff, a13);
   await ui(page, `town('huiyao', 'hy_inn'); B2.open()`);

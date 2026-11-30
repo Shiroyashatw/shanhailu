@@ -127,7 +127,7 @@
     EXPOSE: { base: 0.5, known: 0.15, rep: [10, 0.1], ledger: 0.1, long: [240, -0.1], lo: 0.2, hi: 0.9, jail: 0.6, favor: 2, kin: 2, failFam: -5, bite: 0.3, mailDays: 10 },
     CROW: { rep: 6, cost: 5, list: 4 }, LEDGER_P: 0.2,
     // 4.4 送禮
-    GIFT: { small: 5, smallFam: 2, smallGap: 10, big: { field: 20, mid: 40, head: 80 }, p: { tan: 0.95, kuan: 0.80, yan: 0.50, lian: 0.20 }, yanFam: -3, report: 0.3, seen: 0.3 },
+    GIFT: { small: 5, smallFam: 2, smallGap: 10, bigGap: 10, big: { field: 20, mid: 40, head: 80 }, p: { tan: 0.95, kuan: 0.80, yan: 0.50, lian: 0.20 }, yanFam: -3, report: 0.3, seen: 0.3 },
     // 4.5 舉薦：外派位補位時被舉薦的居民 50%，每花上級 1 份人情 +15%，最多花 2 份
     REC: { p: 0.5, per: 0.15, max: 2, fam: 15, met: 3 },
   };
@@ -160,7 +160,7 @@
     panel: '打點', panelText: '人情往來、上門、告發、舉薦，都在這裡。',
     night: '夜裡上門', nightNo: '屋裡沒有{who}的動靜，你白跑了一趟。', nightSeen: '有人看見了！', nightUnseen: '沒有人看見。',
     nightKill: '{who}倒下了。', nightHurt: '你撤了出來。{who}還活著，他認得你。',
-    gift: { small: '小禮 {n} 兩', big: '大禮 {n} 兩', smallSub: '熟識 +2・十日一次', bigSub: '人情 +1・看他的性子',
+    gift: { small: '小禮 {n} 兩', big: '大禮 {n} 兩', smallSub: '熟識 +2・十日一次', bigSub: '人情 +1・看他的性子・十日一次',
       smallOk: '{who}收下了你的心意。', bigOk: '{who}掂了掂分量，收下了。這份情他記著。', yanNo: '{who}把禮推了回來：「這個我不能收。」',
       lianNo: '{who}沉下臉把禮退了：「拿回去。」', report: '{who}把你送禮的事報了官。', seen: '送禮的事被旁人看見了。', gap: '才送過不久，再送就難看了。' },
     expose: { btn: '告發{who}', sub: '成功率 {p}%・他一定知道是你', ok: '告發成立。{who}{to}了。', fail: '查無實據。{who}照樣在任，他記下了這筆帳。',

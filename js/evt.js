@@ -150,7 +150,7 @@ window.SHL_EVT = (function () {
       if (live().some((e) => towns(e).includes(W.town))) { x.cd['delay:' + key] = d + C.CAL_DELAY; return; }
       delete x.cd['delay:' + key]; start(key, W.town, d);
     });
-    if (live().length || (x.cd['big@any'] || 0) >= d) return; // 灰窯原同時 1 件（曆法的那條線進行中也不生隨機的）
+    if (live().some((e) => (BIG[e.key].when || {}).kind !== 'fest') || (x.cd['big@any'] || 0) >= d) return; // 灰窯原同時 1 件（曆法的那條線進行中也不生隨機的；九 6：大會不算）
     for (const key of Object.keys(BIG)) {
       const W = BIG[key].when || {};
       if (W.kind !== 'random' || d < (W.notBefore || 0) || (x.cd[key] || 0) >= d) continue;
