@@ -28,6 +28,9 @@
   const R1 = (v) => Math.round(v * 10) / 10;
   // DEV-MAP-INK：水墨試作（js/ui_world_ink.js）。沒開時 inkOn() 一律 false，下面每個掛點都走原本的路
   const INK = () => window.SHL_WMAP_INK, inkOn = () => !!(INK() && INK().on());
+  // DEV-ART2-c：輿圖立牌（js/ui_world_stand.js）。舞台 ready 才畫；DOM 的點變成透明的可點區，名牌與標記照舊
+  const MS = () => window.SHL_MAP_STAND, standOn = () => !!(MS() && inkOn() && window.SHL_STAGE.ready());
+  const minorAt = (id, z) => standOn() && !MS().shows(id, z);   // 遠看沒有立牌的點：DOM 畫一個小墨點、名牌只在此地與目的地
 
   // ======================= 視野狀態 =======================
   const V = { cx: 199, cy: 140, z: 2 };     // 中心（原生座標）與倍率
@@ -228,12 +231,13 @@
     const blk0 = typeof G.blockedEdge === 'function' ? G.blockedEdge() : null;
     const storm0 = typeof G.edgeOpen === 'function' && D.EDGES.some((e) => !G.edgeOpen(e) && !(blk0 && blk0.key === (e.orig || [e.a, e.b].sort().join('-'))));
     if (storm0) occ.push([0, 0, 300, 34]);   // 左上：颶風說明
+    if (inkOn() && z >= 8 && WO.isOpen(V.cx, V.cy)) occ.push([0, 0, 52, 132]);   // DEV-ART2-c：左上角題款
     if (!LEGO) occ.push([0, MH - 32, 70, 32]);   // 左下：圖例鈕（打開的圖例等標記排好再挑角落，見下）
     // ---- 可前往的點：聚合 ----
     const items = travelItems(S, ctx);
     const mk = (g) => {
       const x = g.reduce((a, o) => a + sx(o.x), 0) / g.length, y = g.reduce((a, o) => a + sy(o.y), 0) / g.length;
-      if (g.length === 1) { const o = g[0]; return { one: o, x: sx(o.x), y: sy(o.y), x0: sx(o.x), y0: sy(o.y), w: box, h: box }; }
+      if (g.length === 1) { const o = g[0], bw = standOn() && z >= 24 ? 60 : box; return { one: o, x: sx(o.x), y: sy(o.y), x0: sx(o.x), y0: sy(o.y), w: bw, h: bw }; }   // DEV-ART2-c：拉近時立牌放大 3 倍，可點區跟著變大
       const blocks = Array.from(new Set(g.map((o) => o.block))), regs = Array.from(new Set(g.map((o) => o.region)));
       // 群名：幾乎全部都在這一群＝灰窯原；同一分區＝分區名；否則用群裡最重要的地點（城鎮優先）＋「一帶」
       const top = g.slice().sort((p, q) => nodeRank(p) - nodeRank(q) || p.x - q.x)[0];
@@ -338,6 +342,7 @@
     // 名牌：人在小地點寫「區・小地點」；目的地是小地點時名牌下多一行「→小地點」
     L.marks.slice().sort((a, b) => (a.one.id === here ? -1 : 0) - (b.one.id === here ? -1 : 0)).forEach((m) => {
       const id = m.one.id, nm = id === here && S.loc !== here ? ST().fullName(S.loc) : m.one.name, sub = id === destA && ctx.dest !== destA ? '→' + D.NODES[ctx.dest].name : '';
+      if (minorAt(id, z) && id !== here && id !== destA) return;   // DEV-ART2-c：遠看只留城鎮級的名字，讓山川形勢看得到
       const w = Math.max(tw(nm, 12), tw(sub, 11)) + 12, h = sub ? 32 : 18;
       const r = place(w, h, [[m.x - w / 2, m.by + m.h + 2], [m.bx + m.w + 3, m.y - h / 2], [m.bx - w - 3, m.y - h / 2], [m.x - w / 2, m.by - h - 2], [m.bx + m.w + 2, m.by + m.h - 6], [m.bx - w - 2, m.by + m.h - 6]]);
       if (r) L.labels.push({ r, txt: nm, sub, m, cls: (id === here ? ' curl' : '') + (sub ? ' two' : '') });
@@ -440,7 +445,7 @@
     L.marks.forEach((m) => {
       const o = m.one, id = o.id, n = o.n, src = !!o.src;
       const rum = S.rumors.some((r) => areaOf(r.node) === id), tide = td && td.town === id;
-      const cl = (!src && id === areaOf(S.loc) ? ' cur' : '') + (!src && id === areaOf(dest) ? ' dest' : '') + (rum ? ' rum' : '') + (tide ? ' tide' : '') + (n.hidden ? ' secret' : '') + (m.w < 36 ? ' sm' : '') + (src ? ' src' : '');
+      const cl = (!src && id === areaOf(S.loc) ? ' cur' : '') + (!src && id === areaOf(dest) ? ' dest' : '') + (rum ? ' rum' : '') + (tide ? ' tide' : '') + (n.hidden ? ' secret' : '') + (m.w < 36 ? ' sm' : '') + (src ? ' src' : '') + (!src && minorAt(id, V.z) ? ' minor' : '');
       h += '<div class="mnode' + cl + '" data-a="dest" data-v="' + (o.alias || id) + '" data-testid="' + (src ? 'snode-' + esc(o.src.id) : 'node-' + id) + '" title="' + esc(o.name) + (!src && window.SHL_FAVOR && D.FAVOR.PLACES[id] ? '・' + window.SHL_FAVOR.callOf(id) : '') + (src && o.src.tip ? '：' + esc(o.src.tip) : '') + '"' + anch(o.x, o.y, m.bx, m.by) + ';width:' + m.w + 'px;height:' + m.h + 'px">' + (src && o.src.icon ? ico(o.src.icon, '', icoFor(V.z)) : ico(n.ic, n.g, icoFor(V.z))) + '</div>';
     });
     L.tags.forEach((t) => { const m = t.m, ax = m.one ? m.one.x : m.grp[0].x, ay = m.one ? m.one.y : m.grp[0].y; h += '<div class="here' + t.cls + '"' + anch(ax, ay, t.r[0], t.r[1]) + '">' + t.txt + '</div>'; });
@@ -456,7 +461,7 @@
     return R1((x0 + x1) / 2) + ',' + R1((y0 + y1) / 2) + ',' + z;
   }
   // ---- 路（SVG；座標＝原生，線寬不隨縮放變：vector-effect: non-scaling-stroke） ----
-  function roadsSvg(S, ctx) {
+  function roadsSvg(S, ctx, L) {
     const { G, D } = ctx, p = ctx.p, routeEdges = p && p.edges ? p.edges : [];
     const ok = (e) => (typeof G.edgeOpen === 'function' ? G.edgeOpen(e) : true);
     const blk = typeof G.blockedEdge === 'function' ? G.blockedEdge() : null;
@@ -501,7 +506,14 @@
     // 外部來源的模糊範圍（area）：畫在路底下、隨縮放一起放大；四層半透明同心圓疊成中間濃、邊緣淡，外圈一道淡虛線
     const ring = (q, k, edge) => '<circle cx="' + R1(q.x) + '" cy="' + R1(q.y) + '" r="' + R1(q.area * k) + '" fill="#f0b850" fill-opacity=".14"' + (edge ? ' stroke="#ffd27a" stroke-opacity=".85" stroke-width="1.5" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"' : '') + '/>';
     const areas = srcPoints().filter((q) => q.area > 0).map((q) => '<g class="warea" data-testid="warea-' + esc(q.id) + '" data-x="' + R1(q.x) + '" data-y="' + R1(q.y) + '" data-r="' + R1(q.area) + '"><title>' + esc(q.tip || q.name || '') + '</title>' + [1, 0.8, 0.6, 0.4].map((k) => ring(q, k, k === 1)).join('') + '</g>').join('');
-    const svg = '<svg class="wsvg' + (on ? ' route-on' : '') + (V.z <= 3 ? ' far' : '') + '" width="' + MW + '" height="' + MH + '"><g class="wsvg-g" transform="' + gT() + '">' + areas + base + top + '</g></svg>';
+    // DEV-ART2-c：路畫在舞台畫布上面；立牌腳下那一塊把路遮掉（路走到房子腳下就停），不然墨線會從房子中間穿過去
+    let mask = '', mk = '';
+    if (L && standOn() && MS()) {
+      const k = MS().scaleFor(V.z), SSd = window.SHL_STAND;
+      L.marks.forEach((m) => { if (m.one.src || !MS().shows(m.one.id, V.z)) return; const a = SSd.size(SSd.artFor(m.one.id)), w = a[0] * k * 0.78 / V.z, h = a[1] * k * 0.72 / V.z, cx = m.one.x + (m.x - sx(m.one.x)) / V.z, by = m.one.y + (m.y - sy(m.one.y) + m.h / 2) / V.z; mk += '<rect x="' + R1(cx - w / 2) + '" y="' + R1(by - h) + '" width="' + R1(w) + '" height="' + R1(h) + '" rx="' + R1(w * 0.2) + '" fill="#000"/>'; });
+      if (mk) { mask = '<mask id="wm-stmask" maskUnits="userSpaceOnUse" x="-20" y="-20" width="440" height="320"><rect x="-20" y="-20" width="440" height="320" fill="#fff"/>' + mk + '</mask>'; }
+    }
+    const svg = '<svg class="wsvg' + (on ? ' route-on' : '') + (V.z <= 3 ? ' far' : '') + '" width="' + MW + '" height="' + MH + '"><g class="wsvg-g" transform="' + gT() + '">' + mask + areas + (mask ? '<g mask="url(#wm-stmask)">' + base + top + '</g>' : base + top) + '</g></svg>';
     if (storm) marks += '<div class="wnote" data-testid="map-storm">颶風來襲：野徑都斷了，只剩官道能走</div>';
     return { svg, marks };
   }
@@ -517,6 +529,7 @@
     h += '<button class="btn wbtn wz" data-a="wzoom" data-v="in" data-testid="btn-zoom-in" title="拉近（＋）"' + (V.z >= ZMAX - 1e-6 ? ' disabled' : '') + '>＋</button>';
     h += '</div>';
     h += legendHtml(L);
+    if (inkOn() && V.z >= 8 && WO.isOpen(V.cx, V.cy)) { const rg = regionAt(V.cx, V.cy); if (rg) h += '<div class="wm-title" data-testid="map-title"><b>' + esc(rg) + '</b><span>山海錄・輿圖</span><i>山海</i></div>'; }   // DEV-ART2-c：中倍率以上題款改到左上角，不隨地圖捲動（畫在地上的那一份在倍率 8 以上會被上緣切到）
     if (FL) h += factionNames(L);
     if (SEL) h += cardHtml(S, ctx);
     if (L.tip) h += '<div class="tipbubble two" style="left:' + L.tip.r[0] + 'px;top:' + L.tip.r[1] + 'px;width:' + L.tip.r[2] + 'px" data-testid="route-tip">' + L.tip.txt + '</div>';
@@ -573,11 +586,12 @@
     // 飛行途中被整頁重繪：標記照「飛到的那個視野」排（跟 flyTo 一樣），位置由 mount 之後的 applyFrame 跟上
     let inner, pg, zz;
     if (ANIM) { const cur = Object.assign({}, V); Object.assign(V, ANIM.to); inner = innerHtml(S, ctx); pg = pageLike(); zz = V.z; Object.assign(V, cur); } else { inner = innerHtml(S, ctx); pg = pageLike(); zz = V.z; }
-    return '<div class="map wmap' + (ANIM ? ' moving' : '') + (inkOn() ? ' ink' : '') + '" data-testid="worldmap" data-page="' + pg + '" data-zoom="' + zz + '" style="background-image:url(' + placeholder() + ')">' + inner + '<div class="hintbox" id="hintbox" data-testid="hintbox" style="display:none"></div></div>';
+    return '<div class="map wmap' + (ANIM ? ' moving' : '') + (inkOn() ? ' ink' : '') + (standOn() ? ' st' : '') + '" data-testid="worldmap" data-page="' + pg + '" data-zoom="' + zz + '" style="background-image:url(' + placeholder() + ')">' + inner + '<div class="hintbox" id="hintbox" data-testid="hintbox" style="display:none"></div></div>';
   }
   function innerHtml(S, ctx) {
-    const L = layout(S, ctx), R = roadsSvg(S, ctx);
+    const L = layout(S, ctx), R = roadsSvg(S, ctx, L);
     LAST.L = L;
+    if (MS()) MS().sync(standOn() ? L.marks.filter((m) => !m.one.src).map((m) => ({ id: m.one.id, x: m.one.x, y: m.one.y, ox: m.x - sx(m.one.x), oy: m.y - sy(m.one.y), w: m.w, h: m.h })) : []);   // DEV-ART2-c
     return R.svg + '<div class="wm-ov">' + R.marks + overlayHtml(S, ctx, L) + '</div><div class="wm-ui">' + uiHtml(S, ctx, L) + '</div>';
   }
   // 底圖還沒畫好時的底紋（暗色 2×2 網點，不閃白）
@@ -737,7 +751,7 @@
   function rebuildDom() {
     if (!EL || !LAST) return;
     const S = LAST.S, ctx = LAST.ctx;
-    Array.from(EL.children).forEach((c) => { if (c !== TW && c !== FW && c.id !== 'hintbox' && c.className !== 'wm-ink') EL.removeChild(c); });
+    Array.from(EL.children).forEach((c) => { if (c !== TW && c !== FW && c.id !== 'hintbox' && c.className !== 'wm-ink' && !(c.classList && c.classList.contains('wm-keep'))) EL.removeChild(c); });
     const tmp = document.createElement('div'); tmp.innerHTML = innerHtml(S, ctx);
     const hb = EL.querySelector('#hintbox');
     Array.from(tmp.childNodes).forEach((c) => EL.insertBefore(c, hb));
@@ -747,7 +761,7 @@
   function rebuild() { if (!EL || !LAST) return; rebuildDom(); applyFrame(true); syncTiles(true); }
   // DEV-MAP-INK／DEV-ART2-b：水墨底圖接上或拿下（瓦片層藏起來／放回來）；載入完成只接畫布，開關真的變了才重排
   function inkLayer() { const on = inkOn(); TW.style.display = on ? 'none' : ''; EL.classList.toggle('ink', on); if (on) INK().mount(EL); else INK().unmount(); }
-  function inkSync() { if (!EL || !LAST || !INK()) return; const was = EL.classList.contains('ink'); inkLayer(); if (was !== inkOn()) rebuild(); else { applyFrame(true); const b = EL.querySelector('.wink'); if (b) b.classList.toggle('on', INK().status() === 'ready'); } }
+  function inkSync() { if (!EL || !LAST || !INK()) return; const was = EL.classList.contains('ink'), wasSt = EL.classList.contains('st'); inkLayer(); EL.classList.toggle('st', standOn()); if (was !== inkOn() || wasSt !== standOn()) rebuild(); else { applyFrame(true); const b = EL.querySelector('.wink'); if (b) b.classList.toggle('on', INK().status() === 'ready'); } }
   function zoomStep(dir, px, py) {
     const base = ANIM ? ANIM.to : V, i = ladderIdx(base.z), j = clamp(i + dir, 0, ZL.length - 1);
     if (j === i) return;
@@ -880,6 +894,8 @@
     setView(v, dur) { if (!v) return; if (dur === 0) { ANIM = null; Object.assign(V, clampV({ cx: v.cx, cy: v.cy, z: snapZ(v.z) })); settle(); } else flyTo({ cx: v.cx, cy: v.cy, z: snapZ(v.z) }, dur || 340); },
     zoomIn: () => zoomStep(1), zoomOut: () => zoomStep(-1), home,
     ladder: ZL.slice(), toScreen: (x, y) => [sx(x), sy(y)],
+    // DEV-ART2-c：趕路小人沿路走（js/ui_trip.js）：每條邊在輿圖上的折線（原生座標）、沿折線取點、取一段
+    edgePath: (e) => edgePath(window.SHL_DATA, e), along, cut, mapEl: () => EL,
     // DEV-ART2-a：目前輿圖上有哪些點（區、關卡、暗路點；已知的）與各自的顯示位置（原生座標）。給 DEV-ART2-b／-c 畫底圖與立牌
     points: () => { const G = window.SHL, D = window.SHL_DATA; return G && G.state ? travelItems(G.state, { G, D }, true).map((o) => ({ id: o.id, x: o.x, y: o.y, kind: ST() ? ST().areaKind(o.id) : 'area', name: o.name })) : []; },
   };

@@ -167,6 +167,9 @@
     const t = window.PIXI.Texture.from(c); t.source.scaleMode = 'nearest';
     return (TEX[id] = t);
   }
+  // DEV-ART2-c：同一張畫布（js/icons_stand.js 的立牌、小人）只轉一次貼圖
+  const CTEX = new WeakMap();
+  function canvasTex(c) { let t = CTEX.get(c); if (!t) { t = window.PIXI.Texture.from(c); t.source.scaleMode = 'nearest'; CTEX.set(c, t); } return t; }
   let SHADOW = null;
   function shadowTex() {
     if (SHADOW) return SHADOW;
@@ -177,7 +180,7 @@
   function stand(src, x, y, o) {
     if (state !== 'ready') return null;
     o = o || {};
-    const P = window.PIXI, t = typeof src === 'string' ? iconTex(src) : P.Texture.from(src);
+    const P = window.PIXI, t = typeof src === 'string' ? iconTex(src) : canvasTex(src);
     if (!t) return null;
     t.source.scaleMode = 'nearest';
     const k = o.scale || 3, s = new P.Sprite(t); s.anchor.set(0.5, 1); s.scale.set(k); s.position.set(Math.round(x), Math.round(y)); s.zIndex = y;
@@ -238,7 +241,9 @@
     layer: (k) => L[k],
     render() { if (APP && state === 'ready') APP.render(); },
     mount, unmount, mood: moodNow, setMood, moodKey: () => mood, moodFilter: () => MF, bakeWeather, glow, stand, iconTex,
-    stats, bench, menuHtml,
+    stats, bench, menuHtml, canvasTex,
+    // DEV-ART2-c（SPEC-ART2 6.5）：趕路的隊伍。現在只有主角；之後有同伴往後加，畫面讓後面的人在前一個人身後 0.6 格跟著走
+    party: () => [{ id: 'player', fig: 'pc' }],
     slow: () => state === 'failed' && /太慢/.test(why),
     _t: { matrix, frames },
   };
