@@ -65,6 +65,7 @@
 - `js/black_data.js`、`js/black.js`：黑市與壞事（SPEC-BLACK；DEV-BLACK；規則本體 SPEC-03 DEV-09、SPEC-02 偷竊與劫道、SPEC-FAC 2.6）。物品記號 `mark`／`washed`、違禁與 `cargo()`、收贓渠道倍率、洗貨、黑水聲望、渡陰關關稅與稅卡查記號、鬼市突查、引薦、兩條暗路（`dark` 邊）與後巷（第 6 張底圖「巷弄」）、黑攤、鹽驢棚、收牌攤、岔口路障；偷竊、埋伏劫道、蒙汗藥、暗買主、懸壺社社規、黑水追殺值的按鈕、揭發鬼市、贓軍牌歸還。新地點資料放在 `black_data.js`（補進 `D.SITES`），game.js 只有幾個掛點（`_attachBlack`）
 - `js/grave_data.js`、`js/grave.js`：盜墓第一批（SPEC-GRAVE；DEV-GRAVE）。窯外墳場（亂葬古窯的子場景，16 座亂墳＋鎮民過世長的新墳）、挖墳四步（探、挖、開棺、取、回填）、目擊與夜巡窗、隔日報官、屍變與侵蝕、義莊窯邊廬（歸還、收買守墓人、嫌隙）；無名古塚的古物槽、墓主不安、發丘門探洞（盜洞）；沼地渡口（腐骨沼的子場景，只收墓中物，接在 black.js 的收贓渠道上）；鐵鏟與古物三級
 - `js/favor_data.js`、`js/favor.js`：地方好感核心（SPEC-FAVOR；DEV-FAVOR-a）。10 個有人住的地方各一個數（−100～+100，仇視／冷淡／生面／熟面／自己人／恩人六檔），只算被看見的事（`law.deed`、`quest.claimed`、`heal.cured`、動態事件結局），聚落三分之一傳給錨點鎮、每日正向上限、正的久沒回來會淡；效果：地方的店價（併進 `SHL_LAW.priceMult`）、借宿、打聽、委託板張數與賞金倍率（承接時定價）、進鎮告發、恩人掩護、灰窯眼線；記事「地方」頁、鎮名旁一句、地圖目的地提示一行
+- `js/fame_data.js`、`js/fame.js`：名聲核心（SPEC-FAME；DEV-FAME-a）。武名、匠名、醫名三條（0–1000，無名／小有名氣／一方知名／名震一山／天下聞名五檔），記在得名的大區、同山 ×0.5、別山 ×0.25；日常小事有天花板、30 日沒進帳後慢慢淡（不低於最高值一半）；來源只聽好事（`law.deed` 的守獸潮與剿匪、`combat.win` 的異獸與地城王、`heal.cured`、時疫控住、`route.jobDone` 訂製單、鍛爐與皮架打出良品以上）；風評 `repute()` 由聲名、善惡、通緝現算不存檔；效果：有通緝時盤查發現率與賞金獵人倍率、行醫病患、客棧茶攤的名人傳聞、NPC 招呼帶稱呼；頭像底下的名牌、記事「地方」頁最上面一段、墓誌銘一行；查詢接口 `get`／`tier`／`top`／`effect` 給之後的鬥坑與大會
 - `js/npcb_data.js`、`js/npcb.js`：個人關係核心（SPEC-NPC-B；DEV-NPC-B1）。記在人身上 `rl = [熟識, 人情, 仇, 最後變動日, 旗標]`（最多 300 人）；來源：見面、交易、交委託、治病（25% 是真的居民）、救命、同袍、師徒；壞：偷店被看見、盜他家的墳、害他親人、搶他／綁他（SPEC-EVIL 之後發事件）、賒帳逾期；效果只在他本人那裡：折扣與仇家加價（併進 `SHL_LAW.priceMult`，總下限 ×0.90）、賒帳、借宿、引薦（入門考驗減半）、傳方子、通風報信、作保、不簽委託、不賣傳聞、告發、血仇攔路；淡掉、遺屬與繼任者繼承；名牌「熟／老／嫌／怨／仇」、世間誌頁上面的「人情簿」；`FAVOR.personal` 讀這裡；台詞的 `{np:np_*}` 記號由 game.js `fillLine` 換成現任的稱呼
 - `js/evt_data.js`、`js/evt.js`：事件框架（SPEC-EVT；DEV-EVT-a）。事件分小、中、大三級（既有事件的 `tier`、分級節流在 `js/dyn_town.js`）；大事件的階段機（`D.EVT_BIG` 填一筆資料＋`D.EVT_ACTS` 行動，處理器 `SHL_EVT.FN`）、存檔 `S.evt`、`evt` 傳聞題材、委託板置頂告示、街上告示、地圖鎮旁角標、記事世間誌頁的「大事」；沒有 SHL_FAVOR 時好感記在 `S.evt.favorHook`。正式資料第一件大事件是時疫（DEV-EVT-b），大會在 DEV-EVT-c
 - `js/evt_plague.js`：大事件「時疫」的處理器（SPEC-EVT 5.1；DEV-EVT-b）。資料在 `js/evt_data.js` 的時疫區塊（`D.EVT_BIG.plague`、`D.EVT_ACTS.pl_*`、`D.PLAGUE`）；六個階段、病人數（期望值）與死者（`SHL_NPC.plagueDeath`：墳 `plague: true`、世間誌「死於時疫」）、沿官道波及與玩家帶疫進城、疫區染疫（第六種病「時疫」，`Time.mod('sick.yiZone')`）、疫棚看病／施藥／收屍（任何人都能下藥，懸壺社社徒照行醫診金）、鎮衙設卡（只管出城、偷出城）、藥價與黑市、發疫財、新圖譜清瘟散（只能學）、結局與稱號、GD-08 救苦棚疫期別名、路上「逃疫的人」
@@ -117,6 +118,8 @@ node tests/e2e-devplague.js --shots # DEV-EVT-b 時疫（SPEC-EVT 第 9 節 6–
 node tools/sim_plague.js 200 2      # SPEC-EVT 第 11 節第 2、3、4、8 項：時疫一年幾次、不管／每天治 2 人／治 4 人各死幾人、玩家染疫率、治疫一輪的收入與地方好感
 node tools/sim_grave.js 200         # SPEC-GRAVE 粗略對照：亂墳每小時收入、一座 3 小時的目擊率（白天／黃昏／黑夜）、16 座全挖的善惡總變動
 node tests/e2e-devfavor.js --shots  # DEV-FAVOR-a 地方好感核心（SPEC-FAVOR 第 9 節 1–9＋委託賞金倍率；截圖到 docs/evidence/shots-devfavor-1129/）
+node tests/e2e-devfame.js --shots  # DEV-FAME-a 名聲核心（SPEC-FAME 第 11 節 1–9＋來源與效果；截圖到 docs/evidence/shots-devfame-1130/）
+node tools/sim_fame.js 100 240      # SPEC-FAME 待驗算 1、2、4：三種玩法的成長、只做小事的天花板、被認出的倍率
 node tests/e2e-devnpcb.js --shots  # DEV-NPC-B1 個人關係核心（SPEC-NPC-B 第 12 節 1–10、21、22＋3.2–3.5 抽查；截圖到 docs/evidence/shots-devnpcb-1130/）
 node tools/sim_favor.js 200 120     # SPEC-FAVOR 待驗算 1、2：到熟面／自己人的天數、恩人時每日委託收入相對生面（張數＋賞金倍率）
 node tests/e2e-devseason.js --shots # DEV-SEASON-1 季節表、產出、市價、獸潮（SPEC-SEASON 第 10 節第 1–5、8 條；截圖到 docs/evidence/shots-devseason-1129/）

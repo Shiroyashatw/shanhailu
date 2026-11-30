@@ -949,6 +949,7 @@ window.SHL = (function () {
       rep: Object.keys(D.FACTIONS).filter((f) => S.rep[f] >= 1).map((f) => D.FACTIONS[f].name + ' ' + Math.floor(S.rep[f])).join('・'),
       kills: S.stats.kills, gathers: S.stats.gathers, crafts: S.stats.crafts, maxSilver: S.stats.maxSilver,
       bounties: S.stats.bounties, skills: S.skills.map((k) => D.SKILLS[k].name),
+      fame: window.SHL_FAME ? window.SHL_FAME.epitaph() : null, // DEV-FAME-a 9.3
       ident: ROUTE ? ROUTE.epitaph() : null, // DEV-ROUTE：最後的正式身分與階名、最高階的行會（SPEC-ROUTE 第 4 節）
     };
     S.combat = null; S.event = null; S.loot = null; S.overlay = null;
@@ -1454,7 +1455,7 @@ window.SHL = (function () {
   // DEV-NPC-B1（SPEC-NPC-B 第 8 節）：{np:np_*}＝該職位現任的稱呼（NPC.callName）；空缺或沒有 NPC 系統時換成職位名
   function npName(id) { const p = NPC && NPC.holderOf(id), s = D.SEAT_OF && D.SEATS[D.SEAT_OF[id]]; return p ? NPC.callName(p) : s ? s.title : (D.NPCS[id] || {}).name || ''; }
   function fillLine(t) { return t ? String(t).replace(/\{sur\}/g, (S && S.name && S.name.sur) || '').replace(/\{np:(\w+)\}/g, (m, id) => npName(id)) : t; }
-  function npcLine(npc, kind) { const L = LORE().NPC[npc]; if (!L) return ''; const a = L[kind]; return fillLine(Array.isArray(a) ? (a.length ? pick(a) : '') : a || ''); }
+  function npcLine(npc, kind) { const L = LORE().NPC[npc]; if (!L) return ''; const a = L[kind]; const t = fillLine(Array.isArray(a) ? (a.length ? pick(a) : '') : a || ''); return kind === 'greet' && window.SHL_FAME ? window.SHL_FAME.greet(npc, t) : t; } // DEV-FAME-a：有名時招呼前面加稱呼
   // 進建築（null＝回到街上）
   function setTab(t) {
     // DEV-NODE：新地點的建築從野外畫面進出（借用城鎮的建築面板；離開回到野外畫面）
