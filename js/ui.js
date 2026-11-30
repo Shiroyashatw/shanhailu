@@ -12,6 +12,7 @@
   const NPX = window.SHL_NPC || null; // DEV-NPC 職位與人事（js/npc.js）：名牌「職位名　全名」、臉、出缺、世間誌
   const SC = window.SHL_SCENES || { has: () => false, buildings: {} };
   const HDX = window.SHL_HAND || null; // DEV-HAND 對人下手（js/hand.js）：街上的下手鈕、扛著的人、牙行收散人
+  const RLX = window.SHL_RENLU || null; // DEV-RENLU-W 世界人路與攔阻線（js/renlu.js）：人路面板
   const BKX = window.SHL_BLACK || null; // DEV-BLACK 黑市與壞事（js/black.js）：後巷、偷竊、埋伏、鬼市的按鈕與面板
   const FMX = window.SHL_FAME || null; // DEV-FAME-a 名聲（js/fame.js）：頭像底下的名牌、記事「地方」頁最上面一段、墓誌銘一行
   const FVX = window.SHL_FAVOR || null; // DEV-FAVOR 地方好感（js/favor.js）：記事「地方」頁、進鎮那一句、委託卡的賞金倍率
@@ -619,6 +620,7 @@
     });
     if (BKX) h += BKX.townHtml(S); // DEV-BLACK：後巷、扒錢袋
     if (HDX) h += HDX.townHtml(S); // DEV-HAND：對路人下手、扛著的人
+    if (RLX) h += RLX.townHtml(S); // DEV-RENLU-W：人路（盯梢、攔截）
     h += walkersHtml(S, P.plan);
     if (S.street) h += streetDialog(S);
     h += '</div>';
@@ -1001,6 +1003,7 @@
     if (STX) h += STX.wildHtml(S); // DEV-NODE：新地點的建築與「看」的動作
     if (BKX) h += BKX.wildHtml(S); // DEV-BLACK：埋伏、回到街上
     if (HDX) h += HDX.wildHtml(S); // DEV-HAND：聚落夜裡下手、扛著的人、等交錢、救人
+    if (RLX) h += RLX.wildHtml(S); // DEV-RENLU-W：人路（盯梢、攔截）
     if (GVX) h += GVX.wildHtml(S); // DEV-GRAVE：墳場、渡口
     if (MGX) h += MGX.wildHtml(); // DEV-MAGIC-a：義莊窯邊廬教掌燈祝、引歸咒
     G.wildPoints(S.loc).forEach((p) => {
@@ -1584,6 +1587,7 @@
       case 'ped': return PDX && PDX.uiAct(v); // DEV-SICK 流浪商人
       case 'black': return BKX && BKX.uiAct(v); // DEV-BLACK
       case 'hand': return HDX && HDX.uiAct(v); // DEV-HAND
+      case 'renlu': return RLX && RLX.uiAct(v); // DEV-RENLU-W
       case 'casino': return CSX && CSX.uiAct(v); // DEV-CASINO
       case 'grave': return GVX && GVX.uiAct(v); // DEV-GRAVE
       case 'pit': return window.SHL_PITUI && window.SHL_PITUI.act(v); // DEV-ARENA-b
