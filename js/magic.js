@@ -1,6 +1,7 @@
 /* 《山海錄》DEV-MAGIC-a 氣與祝、DEV-MAGIC-b 咒與反噬（5.6；Q2 甲：發作得病「咒傷」，病在 js/sick_data.js）（依據 docs/specs/SPEC-MAGIC.md v0.2 第 4、5.3–5.5、6、8.4、10.5、11.5 節；Q1 甲、Q3 甲、Q4 乙）
  * 資料在 js/magic_data.js。本檔：氣的上限與回復（睡床、露宿、打坐、醒著、戰鬥中待機）、戰鬥施術（行動條的 use 與 cast：吟唱與打斷、護盾）、
  * 戰外施術、學術（師承、殘頁）、掌燈祝的趕路修正、右欄與面板的畫面片段。
+ * DEV-MAGIC-c 符：useFu（戰鬥中當道具、戰外臨摹）、製符的入口鈕、窯邊廬教歸途符譜、人物頁的符譜、自己畫的符的賣價封頂（技能表在 js/craft_fu.js）。
  * 沒學過任何術（S.spells 不存在或空）時：不建欄位、不擲任何骰、畫面不出任何東西，行為跟沒有這一檔一樣。
  * 存檔（缺欄位＝沒學過；不做舊檔相容）：S.spells [id]、S.qi、S.magic { light: 照明到期的時刻 }；S.curse { bk, lend: { v, until } }（第一次放咒才建）；戰鬥中 c.chant { id, tgt, qi }、c.shield { v, beats }。
  * 地城（SPEC-DUN 5.6）：SHL_DUN.channel(n, onDone, onBreak) 在就用它吟唱；引歸咒另要 SHL_DUN.recall()（撤出流程、不必站樓梯），兩個都在才出現。
@@ -298,6 +299,79 @@ window.SHL_MAGIC = (function () {
     if (K.wrnd('mg:page:' + P.page, K.dayOf(s.t), s.t) < P.p) e.gains.push({ k: P.page, n: 1 });
   });
 
+  // ================= DEV-MAGIC-c 符（5.1、8.1、9.1）：戰鬥中當道具用（game.js useItem 轉來），瞬發、不耗氣、誰都能用、不給熟練 =================
+  const FU = () => { const C = window.SHL_CRAFT; return C && C.skills().includes('fu') ? C : null; }; // 製符的技能表（js/craft_fu.js）沒載＝沒有製符
+  const fuUse = (it) => (it.m ? it.m.use : D.ITEMS[it.k].use) || {};
+  const fuCombat = (u) => !!(SP[u.spell] && SP[u.spell].when.combat);
+  function useFu(i, inCombat) {
+    const s = S(), it = s.pack[i], u = fuUse(it), sp = SP[u.spell], c = s.combat, name = (it.m && it.m.name) || D.ITEMS[it.k].name;
+    if (!c || !inCombat) return copyFu(it, u, name);
+    const alive = c.enemies.filter((e) => e.hp > 0), e = c.enemies[c.target] && c.enemies[c.target].hp > 0 ? c.enemies[c.target] : alive[0];
+    sp.fx.forEach((f) => {
+      if (f.k === 'stagger' && e) {
+        if (D.ENEMIES[e.id].boss && f.bossRes && K.rnd() < f.bossRes) { K.log(tx(STR.fuStagNo, { name, foe: e.name })); return; }
+        e.stag = Math.max(e.stag || 0, 1); e.charged = false; // 失衡；蓄力、吟唱的意圖在 atbSettle 的 stagNow 重抽（打斷）
+        K.log(tx(STR.fuStag, { name, foe: e.name }), 'good'); K.cb.fx({ t: 'e_text', i: e.idx, text: '定魄' });
+      } else if (f.k === 'shield') {
+        const v = M.PAPER[u.tier] || M.PAPER['中']; c.shield = { v, beats: f.beats };
+        K.log(tx(STR.fuShield, { name, v, b: f.beats }), 'good'); K.cb.fx({ t: 'p_text', text: '護身' });
+      }
+    });
+    if (--it.n <= 0) s.pack[i] = null;
+    return true;
+  }
+  // 戰外點符：製符 10 起、還不會這張符譜＝臨摹學會（符紙不消耗、花半小時）；否則只說要在戰鬥中用
+  function copyFu(it, u, name) {
+    const CR = FU(), T = CR && CR.K('fu'), R = T && T.recipes.find((x) => x.spell === u.spell), kl = R && CR.knownList('fu');
+    if (!R || kl.includes(R.id)) { K.log(tx(STR.fuCombat, { name })); return false; }
+    if (K.profLv('zhifu') < T.N.copyLv) { K.log(tx(STR.fuCopyLv, { name, n: T.N.copyLv }), 'bad'); return false; }
+    K.passTime(T.N.copyH, { fat: 1 }); if (S().dead) return false;
+    kl.push(R.id); K.gainProf('zhifu', T.N.xp.learn / 2);
+    K.log(tx(STR.fuCopy, { name, rec: R.name }), 'good');
+    return false;
+  }
+  // 擋套利（照 js/route_forge.js 打出來的物品那條）：自己畫的符在店裡賣，一張不高於「這張符譜的用料 × 0.8 ÷ 一爐幾張」
+  //   用料價＝灰窯原的店最便宜的定價（店裡不賣的，如夜交藤、蛇蛻，照本地行情）；一爐幾張照你現在的製符（25 起多 1 張）。買來的符照舊（收 6、歸途符 30）
+  const listP = (k) => { let b = null; Object.keys(D.BUILDINGS).forEach((id) => { const B = D.BUILDINGS[id]; if (B.reg) return; [].concat(B.stock || [], B.pool || [], B.fixed || []).forEach((r) => { if (r[0] === k && typeof r[1] === 'number') b = b === null ? r[1] : Math.min(b, r[1]); }); }); return b === null ? K.priceTable()[k] || 0 : b; };
+  function fuCap(m) {
+    const CR = FU(), T = CR && CR.K('fu'), R = T && T.recipes.find((x) => x.id === m.rid); if (!R) return null;
+    const n = (R.n || 1) + (K.profLv('zhifu') >= T.N.moreLv ? 1 : 0);
+    return Math.max(1, Math.floor((0.8 * Object.keys(R.mats).reduce((a, k) => a + R.mats[k] * listP(k), 0)) / n));
+  }
+  TM.mod('route.sellMult', (c) => {
+    const m = c.it && c.it.m; if (!m || m.sk !== 'fu') return 1;
+    const cap = fuCap(m), raw = (K.priceTable()[c.it.k] || 0) * K.priceBonus() * (G.buysHere(c.it) || 0);
+    return cap !== null && raw > 0 ? Math.min(1, (cap + 0.5) / raw) : 1;
+  });
+  // 製符的入口：窯神廟的符案（建築按鈕列）、身上的符筆匣（野外）；義莊窯邊廬教歸途符譜
+  function fuOpenBtn() {
+    const CR = FU(); if (!CR || !CR.stationsHere('fu').length) return '';
+    const st = CR.station('fu');
+    return '<button class="btn gold" data-a="openCraft" data-v="fu" data-testid="btn-open-fu" title="' + esc(tx(STR.fuOpenTip, { st: st.sname || st.name, n: st.slots })) + '">' + STR.fuOpen + '</button>';
+  }
+  function fuTeach(where) {
+    const CR = FU(); if (where !== 'yizhuang' || !CR || !yzOpen()) return [];
+    return CR.K('fu').recipes.filter((R) => R.src && R.src.yz && !CR.knownList('fu').includes(R.id));
+  }
+  function fuTeachBtns(where) {
+    return fuTeach(where).map((R) => { const why = S().silver < R.src.yz ? STR.learnLack.silver : ''; return '<button class="btn' + (why ? ' dis' : ' gold') + '" data-a="magic" data-v="fu:' + where + ':' + R.id + '" data-testid="mg-fu-' + R.id + '" title="' + esc(tx(STR.fuLearnNote, { cost: R.src.yz }) + '・' + R.eff + (why ? '（' + why + '）' : '')) + '">' + tx(STR.fuLearn, { name: R.name }) + '</button>'; }).join('');
+  }
+  function learnFu(where, rid) {
+    const R = fuTeach(where).find((x) => x.id === rid); if (!R) return false;
+    if (S().silver < R.src.yz) { K.log(STR.learnLack.silver, 'bad'); K.emit(); return false; }
+    S().silver -= R.src.yz; FU().knownList('fu').push(R.id); K.log(tx(STR.fuLearned, { name: R.name }), 'good'); K.commit(); return true;
+  }
+  // 符譜（記事分頁列已滿：放人物頁「術」一欄；之後合進 SPEC-GUIDE 的「圖譜」頁）。不會任何符譜、製符 0＝不出現
+  function fuDexHtml() {
+    const CR = FU(); if (!CR) return '';
+    const T = CR.K('fu'), X = CR.dex('fu'), lv = K.profLv('zhifu');
+    if (!X.recKnown && !lv) return '';
+    let h = '<h3 data-testid="fu-dex">' + STR.fuDex + '</h3><p class="sub">' + tx(STR.fuDexSum, { k: X.recKnown, all: X.recAll, f: X.found, fa: X.all, lv }) + '</p><div class="ctechs">';
+    X.recs.forEach((r) => { h += '<div class="ctech' + (r.known ? ' got' : '') + '" data-testid="fu-rec-' + r.R.id + '"><i class="px ic-' + (D.ITEMS[r.R.out].ic || 'scroll') + '" style="width:24px;height:24px"></i><div><b>' + (r.known ? r.R.name : '？？？') + '</b><em>' + (r.known ? esc(CR.condText('fu', r.R)) : r.R.src.yz ? '窯邊廬教' : '窯神廟教・或自己悟出') + '</em><span>' + (r.known ? esc(r.R.eff + '・' + Object.keys(r.R.mats).map((k) => D.ITEMS[k].name + r.R.mats[k]).join(' ')) : '') + '</span></div></div>'; });
+    h += '</div><p class="sub" style="white-space:normal">' + STR.fuDexMats + X.mats.filter((m) => m.props.some((p) => p.known)).map((m) => m.name + '（' + m.props.map((p) => (p.known ? p.name + ' ' + p.v : '？')).join('・') + '）').join('、') + '</p>';
+    return h;
+  }
+
   // ================= 對人施術（10.5）：先過 SHL_NPC.canTarget；接口沒上線時一律不給選 =================
   function canCastOn(id, who) { const N = window.SHL_NPC; if (!N || !N.canTarget) return { ok: false, cls: 'normal', text: '' }; return N.canTarget(SP[id].act, who); }
 
@@ -324,7 +398,7 @@ window.SHL_MAGIC = (function () {
     return teachers(where).filter((t) => !known().includes(t.id) && rankOk(t.src)).map((t) => {
       const why = lack(t.src, t.id), sp = SP[t.id];
       return '<button class="btn' + (why ? ' dis' : ' gold') + '" data-a="magic" data-v="learn:' + where + ':' + t.id + '" data-act="teach" data-testid="mg-learn-' + t.id + '" title="' + esc(tx(STR.learnNote, { cost: t.src.cost }) + '・' + sp.desc + (why ? '（' + why + '）' : '')) + '">' + tx(STR.learnBtn, { name: sp.name }) + '</button>';
-    }).join('') + rxBtn(where);
+    }).join('') + rxBtn(where) + (where === S().townTab ? fuOpenBtn() : ''); // DEV-MAGIC-c：窯神廟的符案
   }
   // 9.5 凝神丸的方子：懸壺社社徒、會祝或咒的人在藥鋪才出鈕（沒學過術的人畫面不變）
   const CRF = () => window.SHL_CRAFT;
@@ -338,10 +412,10 @@ window.SHL_MAGIC = (function () {
     if (S().silver < X.cost) { K.log(STR.learnLack.silver, 'bad'); K.emit(); return false; }
     S().silver -= X.cost; CRF().knownList('yao').push(X.id); K.log(STR.rxDone, 'good'); K.commit(); return true;
   }
-  function wildHtml() { const b = teachBtns('yizhuang'); return b ? '<div style="position:absolute;left:8px;top:300px;display:flex;gap:6px;z-index:5" data-testid="mg-yz">' + b + '</div>' : ''; }
+  function wildHtml() { const b = teachBtns('yizhuang') + fuTeachBtns('yizhuang') + fuOpenBtn(); return b ? '<div style="position:absolute;left:8px;top:300px;display:flex;gap:6px;z-index:5" data-testid="mg-yz">' + b + '</div>' : ''; }
   function charHtml() {
-    if (!on()) return '';
-    return '<h3>' + STR.charTitle + '</h3><div class="ctechs">' + known().map((id) => { const sp = SP[id]; return '<div class="ctech got"><i class="px ic-' + sp.ic + '" style="width:24px;height:24px"></i><div><b>' + sp.name + '</b><em>' + STR.school[sp.school] + '・氣 ' + cost(id) + (sp.lv ? '・' + profName(id) + ' ' + sp.lv : '') + '</em><span>' + sp.desc + '</span></div></div>'; }).join('') + '</div>';
+    if (!on()) return fuDexHtml();
+    return '<h3>' + STR.charTitle + '</h3><div class="ctechs">' + known().map((id) => { const sp = SP[id]; return '<div class="ctech got"><i class="px ic-' + sp.ic + '" style="width:24px;height:24px"></i><div><b>' + sp.name + '</b><em>' + STR.school[sp.school] + '・氣 ' + cost(id) + (sp.lv ? '・' + profName(id) + ' ' + sp.lv : '') + '</em><span>' + sp.desc + '</span></div></div>'; }).join('') + '</div>' + fuDexHtml();
   }
   function uiAct(v) {
     const [a, b, c] = String(v).split(':');
@@ -349,8 +423,9 @@ window.SHL_MAGIC = (function () {
     if (a === 'sit') return sit();
     if (a === 'learn') return teach(b, c);
     if (a === 'rx') return learnRx(b);
+    if (a === 'fu') return learnFu(b, c);
   }
 
-  return { bk, tier, burstAt, bkOf, bkPeek, addBk, hitAdd, hpAdd, hpMult, medUsed, bkChip, learnRx, on, qiOn, maxQi, qi, addQi, power, cost, castOf, interruptP, light, learn, readPage, teach, teachers, canCastOn,
+  return { useFu, fuCombat, fuUse, learnFu, fuDexHtml, bk, tier, burstAt, bkOf, bkPeek, addBk, hitAdd, hpAdd, hpMult, medUsed, bkChip, learnRx, on, qiOn, maxQi, qi, addQi, power, cost, castOf, interruptP, light, learn, readPage, teach, teachers, canCastOn,
     combatActs, ready, cast, hurt, absorb, waitQi, fieldCast, fieldWhy, sit, qiBar, tabHtml, teachBtns, wildHtml, charHtml, uiAct };
 })();

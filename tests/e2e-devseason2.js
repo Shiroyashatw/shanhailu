@@ -133,13 +133,14 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   // 十二神祭：線香祭前 2 日到祭日 ×1.5、祭市、祭餘
   const a7b = await ev(page, `const inc = (d) => { town('huiyao', 'hy_market', T(0, d, 600)); const row = G.shopRows().find((r) => r.it.k === 'incense'); return G.buyPrice(row); };
     const price = [12, 13, 14, 15, 16].map(inc);
-    roll(T(0, 14, 0)); const fair14 = (S.shops.hy_shrine || []).length; roll(T(0, 15, 0)); const fair15 = (S.shops.hy_shrine || []).map((r) => r.it.k + ':' + r.price + 'x' + r.stock);
-    const pool = D.DYN.KINDS.fair.goods, inPool = (S.shops.hy_shrine || []).every((r) => pool.includes(r.it.k));
+    const fairRows = () => (S.shops.hy_shrine || []).filter((r) => r.fair); // DEV-MAGIC-c 起窯神廟平日也有貨，祭市的列帶 fair 記號
+    roll(T(0, 14, 0)); const fair14 = fairRows().length; roll(T(0, 15, 0)); const fair15 = fairRows().map((r) => r.it.k + ':' + r.price + 'x' + r.stock);
+    const pool = D.DYN.KINDS.fair.goods, inPool = fairRows().every((r) => pool.includes(r.it.k)), keep15 = (S.shops.hy_shrine || []).some((r) => r.it.k === 'fu_dingpo');
     town('huiyao', 'hy_shrine', T(0, 15, 600)); give('incense', 2); give('ye_cai', 0); const out = run('hy_shrine', 'fest_help'); const ye = G.countItem('ye_cai');
-    roll(T(0, 16, 0)); const fair16 = (S.shops.hy_shrine || []).length;
-    return { price, fair14, fair15, inPool, fair16, out, ye };`);
+    roll(T(0, 16, 0)); const fair16 = fairRows().length;
+    return { price, fair14, fair15, inPool, keep15, fair16, out, ye };`);
   check('[8.2] 十二神祭：祭前 2 日到祭日天星分號線香 1 → 2 兩，其他日子 1 兩', a7b.price.join() === '1,2,2,2,1', a7b.price);
-  check('[8.2] 十二神祭祭日：窯神廟前一攤祭市（遊方市集的貨池，6 樣、各 3 件），前一天、後一天都沒有', a7b.fair14 === 0 && a7b.fair15.length === 6 && a7b.inPool && a7b.fair16 === 0, a7b.fair15);
+  check('[8.2] 十二神祭祭日：窯神廟前一攤祭市（遊方市集的貨池，6 樣、各 3 件），前一天、後一天都沒有；廟裡平日賣的符照樣在', a7b.fair14 === 0 && a7b.fair15.length === 6 && a7b.inPool && a7b.keep15 && a7b.fair16 === 0, a7b.fair15);
   check('[8.2] 十二神祭協助祭禮後拿到祭餘（春：野菜 ×2）', /祭餘/.test(a7b.out || '') && a7b.ye === 2, a7b);
   await ev(page, `roll(T(0, 15, 0)); town('huiyao', 'hy_shrine', T(0, 15, 600)); K.commit(); return true;`);
   const a7b2 = await page.evaluate(() => ({ cells: document.querySelectorAll('[data-testid^=shop-]').length, offer: !!document.querySelector('[data-testid=svc-offer]') }));

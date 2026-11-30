@@ -29,11 +29,12 @@ window.SHL_SEASON_FEST = (function () {
     const d = today(), F = DYN.festOfDay(d); return d >= F.d15 - C.incense.before && d <= F.d15 ? C.incense.mult : 1;
   });
   DYN.EV.shelfFns.push(() => {
-    const st = S(), bid = C.fair.bid, d = today(); delete st.shops[bid];
+    const st = S(), bid = C.fair.bid, d = today(), base = D.BUILDINGS[bid].stock ? st.shops[bid] : null; // DEV-MAGIC-c：窯神廟平日賣的符與料留著，祭市接在後面
+    if (!base) delete st.shops[bid];
     if (!SE.isOn() || !festDay(d)) return;
     const F = D.DYN.KINDS.fair, pool = F.goods.slice(), out = [];
-    for (let i = 0; i < F.shop.n && pool.length; i++) { const k = pool.splice(Math.floor(K.wrnd('sf-fair', d, i) * pool.length), 1)[0]; out.push({ it: { k, n: 1 }, price: Math.max(1, Math.round(K.avgPrice(k) * F.shop.sellMult)), stock: 3, rep: null }); }
-    st.shops[bid] = out;
+    for (let i = 0; i < F.shop.n && pool.length; i++) { const k = pool.splice(Math.floor(K.wrnd('sf-fair', d, i) * pool.length), 1)[0]; out.push({ it: { k, n: 1 }, price: Math.max(1, Math.round(K.avgPrice(k) * F.shop.sellMult)), stock: 3, rep: null, fair: true }); }
+    st.shops[bid] = (base || []).concat(out);
   });
 
   // ================= 三場新節慶的行動 =================
@@ -104,7 +105,7 @@ window.SHL_SEASON_FEST = (function () {
     if (bid === 'yj02_0' && live('rit_shanshen')) return STR.rit_shanshen.notice;
     if (bid === 'dy_tower' && live('rit_guanqian')) return STR.rit_guanqian.notice;
     if ((bid === 'hy_inn' || bid === 'dy_inn') && live('fest_newyear')) return STR.fest_newyear.notice;
-    if (bid === C.fair.bid && (S().shops[bid] || []).length) return STR.fairNote;
+    if (bid === C.fair.bid && (S().shops[bid] || []).some((r) => r.fair)) return STR.fairNote;
     return '';
   });
   // 冬第 28 日人在鎮上：預告歲除休市
