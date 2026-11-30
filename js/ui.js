@@ -935,9 +935,9 @@
     h += '<div class="ric">' + ico(R.out, R.g, 32) + '</div><div class="rnm">' + R.name + '</div><div class="ref">' + R.eff + '</div>';
     h += '<div class="cell rmat' + (have >= R.n ? '' : ' lack') + '">' + ico(R.mat, D.ITEMS[R.mat].g, 24) + '<span class="n">' + have + '/' + R.n + '</span></div><div class="rarr">→</div>';
     h += '<button class="btn rmk' + (ok ? ' dark' : ' dis') + '" style="width:68px" ' + (ok ? '' : 'disabled') + ' data-a="craft" data-v="' + R.id + '" data-testid="craft-' + R.id + '">' + (S.fire ? '烤' : '需營火') + '</button>';
-    // DEV-CRAFT2：營火、行腳鍋的烹食面板（燉、燻、調味、自由做）
+    // DEV-CRAFT2：營火、行腳鍋的烹食面板（燉、燻、調味、自由做）；DEV-FIX-PLAY：鈕放在卡片上緣（原本在卡片底下 top 104，被下面的日誌蓋住、點不到，版面稽核也一直算它重疊）
     const pot = G.countItem('pot_walk') > 0;
-    h += '<button class="btn gold" data-a="openCraft" data-v="peng" data-testid="btn-open-cook" title="營火 2 格（烤、燻）' + (pot ? '、行腳鍋 3 格（煮）' : '；帶行腳鍋還能煮') + '" style="position:absolute;left:8px;top:104px;width:122px;height:26px">' + (pot ? '烹食・營火與鍋' : '烹食・營火') + '</button></div>';
+    h += '<button class="btn gold" data-a="openCraft" data-v="peng" data-testid="btn-open-cook" title="營火 2 格（烤、燻）' + (pot ? '、行腳鍋 3 格（煮）' : '；帶行腳鍋還能煮') + '" style="position:absolute;left:0;top:-19px;width:140px;height:18px;font-size:12px;line-height:16px;padding:0">' + (pot ? '烹食・營火與鍋' : '烹食・營火') + '</button></div>';
     return h;
   }
   // 鎮衙委託單（UI-02-06、wording-map §2）：目標／地點／報酬／時限／風險寫在單上，不另開確認窗
@@ -1165,12 +1165,13 @@
     $C.querySelectorAll('.hl').forEach((x) => { if (x.getAttribute('data-ono') !== v) x.classList.remove('hl'); });
     if (v !== null) $C.querySelectorAll('[data-ono="' + v + '"]').forEach((x) => x.classList.add('hl'));
     const a = t.closest('.abar .act'), av = a && !a.disabled && !a.classList.contains('locked') ? a.getAttribute('data-v') : null;
-    const p = !a ? null : a.getAttribute('data-a') === 'retreatOpen' ? (a.disabled ? null : 'retreat') : av && (av.startsWith('item:') ? 'item' : av);
+    const p = !a ? null : a.getAttribute('data-a') === 'retreatOpen' ? (a.disabled ? null : 'retreat') : av && (av.startsWith('item:') ? (G.quickItem(av.slice(5)) ? 'quick' : 'item') : av); // DEV-FIX-PLAY：速效藥的預演不耗這一手
     if (p === orderPeek) return;
     orderPeek = p; const el = $C.querySelector('[data-testid=track]'); if (el) el.outerHTML = trackHtml(S, p);
   }
   function combatBg(ctx) {
-    if (ctx.type === 'event') return scn('road');
+    if (ctx.type === 'event' && !ctx.label) return scn('road'); // DEV-FIX-PLAY：鬥坑、比武有 label，照所在地點找現成的圖
+    if (ctx.label && SC.has('town_' + ctx.node)) return scn('town_' + ctx.node);
     return wildBg(ctx.node) ? scn(wildBg(ctx.node)) : SC.has('dg_' + ctx.node) ? scn('dg_' + ctx.node) : scn('road');
   }
   function sceneCombat(S) {
@@ -1273,7 +1274,7 @@
   function dexSrc(R) {
     const s = R.src || {}, out = [];
     if (s.start) out.push('開局會');
-    if (s.guild) { const RR = D.ROUTES && D.ROUTES[s.guild]; out.push(RR ? (RR.short || s.guild) + (RR.ranks[s.rank || 0] || '') + '教' : s.guild); }
+    if (s.guild) { const RR = D.ROUTES && D.ROUTES[s.guild]; const WF = window.SHL_WORLD && SHL_WORLD.FACTIONS[s.guild]; out.push(RR ? (RR.short || s.guild) + (RR.ranks[s.rank || 0] || '') + '教' : WF ? WF.name + '教' : '行會教'); } // DEV-FIX-PLAY：不在 ROUTES 的行會（酒肆行）用勢力名，不露 id
     if (s.learn && R.grade !== 'gu') out.push('自己悟出');
     if (s.black) out.push('鬼市');
     if (s.pages) out.push('殘頁 ' + s.pages + ' 頁');

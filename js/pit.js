@@ -233,7 +233,7 @@ window.SHL_PIT = (function () {
     x.fought = d; s.overlay = null;
     if (o.kind === 'big') x.bigMe = { d, a: o.pair[0], b: o.pair[1] }; // DEV-ARENA-c：開打就算替下了人對人那一場
     const id = foeId(o);
-    K.startCombat([id], { type: 'event', ext: 'pit', node: P.node, noRetreat: true, foePid: o.pid, beast: o.beast, s: o.s, kind: o.kind, night: d, others: o.others });
+    K.startCombat([id], { type: 'event', ext: 'pit', label: '鬥坑', node: P.node, noRetreat: true, foePid: o.pid, beast: o.beast, s: o.s, kind: o.kind, night: d, others: o.others });
     if (o.pid !== undefined && s.combat) {
       s.combat.enemies[0].name = nameOf(o.pid);
       if (x.seen[o.pid]) K.log(tx(STR.seenPat, { name: nameOf(o.pid), pat: D.ENEMIES[id].pat.map((k) => STR.pat[k] || k).join('、') }));
@@ -290,7 +290,7 @@ window.SHL_PIT = (function () {
     const L = x.hist.filter((h) => h[0] === d && /^[nbf]/.test(h[1])).slice(-3), pids = [];
     L.forEach((h) => [h[2], h[3]].forEach((q) => { if (typeof q === 'number' && q > 0) { x.seen[q] = 1; pids.push(q); } }));
     const pid = pids.find((q) => alive(q)) || pids[0];
-    if (pid) { const r = entry(pid), id = 'pit_s' + tierS(r ? r.s : 1); K.log(tx(STR.watched, { name: nameOf(pid), pat: D.ENEMIES[id].pat.map((k) => STR.pat[k] || k).join('、') })); }
+    if (pid) { const r = entry(pid), E = D.ENEMIES[foeId({ kind: 'man', pid, s: r ? r.s : 1 })]; K.log(tx(STR.watched, { name: nameOf(pid), pat: E.pat.map((k) => (k === 'chant' && E.spell ? '唸' + E.spell.name : STR.pat[k] || k)).join('、') })); } // DEV-FIX-PLAY：術者照術者的路數（foeId 同開打）
     K.commit();
     return true;
   }

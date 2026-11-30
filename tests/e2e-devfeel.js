@@ -1,6 +1,6 @@
 /* 《山海錄》DEV-FEEL 回饋與警示 — 驗收（Node + Playwright，headless Chromium）
- * 用法：node tests/e2e-devfeel.js
- *   截圖（1280×720）固定存到 docs/evidence/shots-devfeel-1130/（可用環境變數 SHOTS_DIR 覆寫）：fx=0 與有演出兩種模式各一張
+ * 用法：node tests/e2e-devfeel.js [--shots]
+ *   --shots  另存截圖（1280×720）到 docs/evidence/shots-devfeel-1130/（可用環境變數 SHOTS_DIR 覆寫）：fx=0 與有演出兩種模式各一張
  * 依據：docs/specs/SPEC-TIME.md 6.7（DEV-FEEL 的規則與文字）
  */
 'use strict';
@@ -10,6 +10,7 @@ const { chromium } = require('playwright');
 const { serve, ROOT } = require('./lib-serve');
 
 const SHOTS = process.env.SHOTS_DIR ? path.resolve(ROOT, process.env.SHOTS_DIR) : path.join(ROOT, 'docs/evidence/shots-devfeel-1130');
+const WANT_SHOTS = process.argv.includes('--shots'); // DEV-FIX-PLAY：不帶就不覆寫版控裡的截圖（照 e2e-worldmap.js）
 const SEED = 20261130;
 const results = [];
 function check(name, ok, detail) {
@@ -37,7 +38,8 @@ async function fresh(page, base, fx) {
   const errs = [];
   page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
   page.on('pageerror', (e) => errs.push(String(e)));
-  fs.mkdirSync(SHOTS, { recursive: true });
+  if (WANT_SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
+  const shot = (n) => (WANT_SHOTS ? page.screenshot({ path: path.join(SHOTS, n) }) : null);
   await fresh(page, base, false);
 
   // ================= 1. 分級警示：日誌一行、右欄條與牌、危險級暈影 =================
@@ -116,7 +118,7 @@ async function fresh(page, base, fx) {
     set({ food: 30 }); G._debug.passTime(3); K.commit(); set({ hp: 3 }); G._debug.passTime(10); K.commit();
     return { dead: !!S.dead, cause: S.dead && S.dead.cause, why: (document.querySelector('[data-testid=epitaph-why]') || {}).textContent || '' };`);
   check('[死因 3] 餓死：墓誌銘除了死因，再列死前的警示與「最後一次吃東西是 N 小時前」', d.dead && d.cause === '餓死荒野' && /最後一次吃東西是 \d+ 小時前/.test(d.why) && /餓得發慌|有點餓了|命懸一線|傷得不輕/.test(d.why), d);
-  await page.screenshot({ path: path.join(SHOTS, 'devfeel-death-fx0.png') });
+  await shot('devfeel-death-fx0.png');
 
   // ================= 4. 好事也要有感覺：共用橫幅 =================
   await fresh(page, base, false);
@@ -140,20 +142,20 @@ async function fresh(page, base, fx) {
   check('[橫幅 4] 入會（route.join）與升階（route.rank）各出一條', b6.some((x) => /^入會：窯幫・/.test(x)) && b6.some((x) => /^升階：窯幫・/.test(x)), b6);
   const anim0 = await page.evaluate(() => getComputedStyle(document.querySelector('[data-testid=feel-banner]')).animationName);
   check('[演出] fx=0：橫幅沒有動畫，文字照出', anim0 === 'none', anim0);
-  await page.screenshot({ path: path.join(SHOTS, 'devfeel-banner-fx0.png') });
+  await shot('devfeel-banner-fx0.png');
 
   // ================= 截圖：危險狀態（fx=0 與有演出） =================
   await ev(page, `G.setTab(null); set({ food: 3, hp: Math.floor(G.maxHp() * 0.12), cold: 0 });`);
   await page.click('[data-a=explore]');
   const s0 = await ev(page, 'return st();');
-  await page.screenshot({ path: path.join(SHOTS, 'devfeel-danger-fx0.png') });
+  await shot('devfeel-danger-fx0.png');
   check('[截圖] fx=0：危險狀態＋確認框（截圖 devfeel-danger-fx0.png）', s0.ask, s0);
   await fresh(page, base, true);
   const fx1 = await ev(page, `const q = S.quests.find((x) => x.id === 'b_wolf'); q.prog = q.need - 1; K.questProgress('kill', 'wolf'); set({ food: 8, hp: Math.floor(G.maxHp() * 0.12) });
     return { anim: getComputedStyle(document.querySelector('[data-testid=feel-banner]')).animationName, bar: getComputedStyle(document.querySelector('[data-testid=food] .bar')).animationName, fx: document.documentElement.classList.contains('feel-fx') };`);
   check('[演出] 有演出：橫幅、危險條都有動畫', fx1.anim === 'flbanner' && fx1.bar === 'flpulse' && fx1.fx, fx1);
   await page.waitForTimeout(400);
-  await page.screenshot({ path: path.join(SHOTS, 'devfeel-danger-fx1.png') });
+  await shot('devfeel-danger-fx1.png');
 
   check('沒有頁面錯誤', errs.length === 0, errs.slice(0, 3));
   await browser.close(); srv.close();

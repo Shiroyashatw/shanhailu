@@ -272,6 +272,15 @@ window.SHL_NPC = (function () {
     die(p, 'old', null, d);
   }
 
+  // 一位潛在人口過世並立墳（u：呼叫端的世界擲骰，挑哪個年齡層）；沒有潛在人口回 null。時疫、DEV-FIX-PLAY 路倒沒人管（定案九 25）共用
+  function latentGone(town, d, cause, u) {
+    if (!ensure() || !NP().pop[town] || !latCount(town)) return null;
+    const L = NP().pop[town].lat, keys = Object.keys(L).sort(), c = pickW(keys.map((x) => [x, L[x]]), u);
+    if (!--L[c]) delete L[c];
+    const P = NP().pop[town], k = P.k++, p = Object.assign(genRaw(town, k), { pid: NP().next++, k, town, status: 'res', seat: null, met: 0, tie: false, bio: [] });
+    die(p, cause, null, d);
+    return p;
+  }
   // DEV-EVT-b 時疫的死者（SPEC-EVT 5.1.6，Q2 甲）：70% latent、25% 已實體化的居民（60 歲以上 ×2）、5% 有職位的人
   //   （o.seatOk 由時疫判：一次最多 1 位、該鎮死者 ≥ 6 之後；不挑 fixed 的職位）；挑不到就退回 latent。墳多一個 plague: true。
   //   SPEC-CHILD 的 NPC.canTarget 上線前不篩年齡；在了就先問（latent 沒有年齡，不問）
@@ -291,12 +300,8 @@ window.SHL_NPC = (function () {
     if (p && p.seat) { leave(SEATS[p.seat], p, 'death', d, { cause: 'plague' }); g = p.grave; }
     else if (p) { die(p, 'plague', null, d); g = p.grave; }
     else {
-      if (!latCount(town)) return null;
-      const L = NP().pop[town].lat, keys = Object.keys(L).sort(), c = pickW(keys.map((x) => [x, L[x]]), K.wrnd('npc:plague:c:' + town, d, o.i | 0));
-      if (!--L[c]) delete L[c];
-      const P = NP().pop[town], k = P.k++, raw = genRaw(town, k);
-      p = Object.assign(raw, { pid: NP().next++, k, town, status: 'res', seat: null, met: 0, tie: false, bio: [] });
-      die(p, 'plague', null, d); g = p.grave;
+      p = latentGone(town, d, 'plague', K.wrnd('npc:plague:c:' + town, d, o.i | 0)); if (!p) return null;
+      g = p.grave;
     }
     const gr = g && NP().graves.find((x) => x.id === g); if (gr) gr.plague = true;
     return p;
@@ -684,7 +689,7 @@ window.SHL_NPC = (function () {
   const api = {
     fields: (st) => build(st), load, split, wipe, enter, meet, tick, settle, ensure,
     label, labelText, vacant, canSign, fresh, faceId, seatOf, holderOf, callName, nickStr, ageOf, hasGrave,
-    kill, expose, bribe, recommend, plagueDeath, journalHtml, tabName: () => STR.tab,
+    kill, expose, bribe, recommend, plagueDeath, latentGone, journalHtml, tabName: () => STR.tab,
     canTarget, pickable, ageTier, actCls, isKid, checkActs, // SPEC-CHILD（孩童本身在 js/child.js）
     // 測試與模擬用
     _t: { genRaw, genPerson, materialize, encP, decP, encodeAll, popCount, latCount, stream, nameOk, fill, vacate, poolPick, people: () => PPL(), np: () => NP(), touch, emult, meetP, leave,

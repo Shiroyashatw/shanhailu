@@ -306,7 +306,7 @@ window.SHL_FEST = (function () {
   function fight(e, bid) {
     const B = e.d.br, o = B.L[B.A[1]], s = S();
     s.event = null;
-    K.startCombat(['fest_s' + o.s], { type: 'event', ext: 'fest', kind: 'duel', spar: true, node: s.loc, back: bid, e: e.id, foePid: o.pid || undefined });
+    K.startCombat(['fest_s' + o.s], { type: 'event', ext: 'fest', kind: 'duel', label: '比武', spar: true, node: s.loc, back: bid, e: e.id, foePid: o.pid || undefined });
     if (s.combat) s.combat.enemies[0].name = D.FEST_FOES[o.s][0] + ' ' + o.name;
   }
   function finishDuel(e) {
@@ -423,7 +423,7 @@ window.SHL_FEST = (function () {
   }
   function prelim(e, bid) {
     const T = TIERS[e.d.tid], s = S(); s.silver -= T.duel.fee; s.event = null;
-    K.startCombat(['fest_s' + T.duel.prelim.s], { type: 'event', ext: 'fest', kind: 'prelim', spar: true, node: s.loc, back: bid, e: e.id });
+    K.startCombat(['fest_s' + T.duel.prelim.s], { type: 'event', ext: 'fest', kind: 'prelim', label: '比武預選', spar: true, node: s.loc, back: bid, e: e.id });
   }
   function watch(e) {
     K.passTime(C.WATCH_H, { exposure: 'town' }); if (S().dead) return '';
@@ -528,7 +528,7 @@ window.SHL_FEST = (function () {
       choose(ev, k) {
         if (k === 'decline') { ev.result = CH.decline; ev.dyn.opts = []; K.log(CH.decline); return; }
         S().event = null;
-        K.startCombat(['fest_s' + ev.s], { type: 'event', node: ev.dest, then: ev.dest, dyn: true, ev: KEY, evObj: ev, spar: true, foePid: ev.pid });
+        K.startCombat(['fest_s' + ev.s], { type: 'event', label: '比武', node: ev.dest, then: ev.dest, dyn: true, ev: KEY, evObj: ev, spar: true, foePid: ev.pid });
         if (S().combat) S().combat.enemies[0].name = ev.who;
       },
       win(ev) { S().silver += C.CHAL.silver; if (FAME()) FAME().add('wu', C.CHAL.fame, { src: 'fest_chal' }); ev.result = tx(CH.win, { n: C.CHAL.silver }); ev.dyn.opts = []; K.log(ev.result, 'good'); },

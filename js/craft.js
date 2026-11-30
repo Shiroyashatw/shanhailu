@@ -697,8 +697,8 @@ window.SHL_CRAFT = (function () {
     Object.keys(u).forEach((k) => { if (FT[k]) out.push(FT[k].replace('{v}', u[k]).replace('{h}', Math.round((u.mins || 0) / 6) / 10)); else if (FX_TXT[k]) out.push(FX_TXT[k](u[k])); });
     const h = m.hit || {};
     if (h.poison) out.push('命中 ' + Math.round(h.poison * 100) + '% 使敵中毒，持續 ' + (h.poisonTurns || 3) + ' 息');
-    if (h.stag) out.push('命中 ' + Math.round(h.stag * 100) + '% 使敵失衡' + (h.stagTurns > 1 ? ' ' + h.stagTurns + ' 回合' : ''));
-    if (h.sleep) out.push('命中 ' + Math.round(h.sleep * 100) + '% 使敵昏睡 ' + (h.sleepTurns || 2) + ' 回合');
+    if (h.stag) out.push('命中 ' + Math.round(h.stag * 100) + '% 使敵失衡' + (h.stagTurns > 1 ? ' ' + h.stagTurns + ' 手' : ''));
+    if (h.sleep) out.push('命中 ' + Math.round(h.sleep * 100) + '% 使敵昏睡 ' + (h.sleepTurns || 2) + ' 手');
     return out;
   }
   function modeText(sk, m) {

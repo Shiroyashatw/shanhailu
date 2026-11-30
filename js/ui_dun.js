@@ -23,15 +23,15 @@
 
   // h：ui.js 給的小工具與門口的既有按鈕（{ logLines, scn, extra, explore }；extra＝傳聞、動態點、墳場，各自絕對定位）
   function sceneHtml(S, h) {
-    const id = S.loc, r = DUN.rec(id);
-    let o = '<div class="dun' + h.scn('dg_' + id) + '" data-testid="dungeon"><div class="dunshade"></div>';
+    const id = DUN.dunId(), r = DUN.rec(id); // DEV-FIX-PLAY：動態地城（遺跡、廢墟）的 id 不是 S.loc
+    let o = '<div class="dun' + h.scn(D.DUNGEONS[id].bg || 'dg_' + id) + '" data-testid="dungeon"><div class="dunshade"></div>';
     o += r.at ? inside(S, r, id) : door(S, r, id, h);
     o += '</div><div class="logbox" style="top:542px;height:160px" data-testid="log">' + h.logLines(S, 9) + '</div>';
     return o;
   }
   function headHtml(S, id, r) {
     const g = D.DUNGEONS[id], n = DUN.total(id);
-    let o = '<div class="stagehead dunhead"><span class="pill">' + D.NODES[id].name + '</span>';
+    let o = '<div class="stagehead dunhead"><span class="pill">' + DUN.nm(id) + '</span>';
     if (r.at) o += '<span class="pill" data-testid="dun-floor">' + tx(STR.head.floor, { size: STR.size[g.size], f: r.at.f + 1, n }) + '</span>';
     o += '<span class="pill' + riskCls(g.risk) + '" data-testid="head-risk">' + tx(STR.head.risk, { r: g.risk }) + '</span>';
     if (r.at) o += '<span class="pill" data-testid="dun-light">' + tx(STR.head.view, { l: DUN.lightOf(r), v: DUN.view() }) + '</span>';
@@ -42,7 +42,7 @@
   function door(S, r, id, h) {
     const g = D.DUNGEONS[id], n = DUN.total(id), Dd = STR.door;
     let o = headHtml(S, id, r);
-    o += '<div class="duncard" data-testid="dun-door"><b>' + D.NODES[id].name + '</b><span class="sub">' + STR.size[g.size] + '・' + esc(g.scene) + '</span>';
+    o += '<div class="duncard" data-testid="dun-door"><b>' + DUN.nm(id) + '</b><span class="sub">' + STR.size[g.size] + '・' + esc(g.scene) + '</span>';
     o += '<div>' + tx(r.deepest ? Dd.floors : Dd.floors0, { n, d: r.deepest }) + '</div>';
     o += '<div>' + tx(Dd.drops, { d: esc(g.drops || '') }) + '</div><div class="sub">' + Dd.note + '</div>';
     o += '</div>' + h.extra + '<div class="dunact">' + btn('start', Dd.enter, 'dun-enter');
@@ -171,7 +171,7 @@
       case 'disarm': return DUN.disarm();
       case 'rest': case 'fire': case 'sleep': return DUN.restAct(a);
       case 'scroll': return DUN.scroll();
-      case 'recall': return DUN.recall();
+      case 'recall': { const M = window.SHL_MAGIC; return M && typeof M.dunRecall !== 'function' ? M.fieldCast('yingui') : DUN.recall(); } // DEV-FIX-PLAY：引歸咒自己付氣、吟唱
     }
     return false;
   }

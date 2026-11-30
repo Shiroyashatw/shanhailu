@@ -1,6 +1,6 @@
 /* 《山海錄》DEV-GUIDE-a 引導框架與門路頁 — 驗收（Node + Playwright，headless Chromium）
- * 用法：node tests/e2e-devguide.js
- *   截圖（1280×720）存到 docs/evidence/shots-devguide-a/（可用環境變數 SHOTS_DIR 覆寫）
+ * 用法：node tests/e2e-devguide.js [--shots]
+ *   --shots  另存截圖（1280×720）存到 docs/evidence/shots-devguide-a/（可用環境變數 SHOTS_DIR 覆寫）
  * 依據：docs/specs/SPEC-GUIDE.md 第 3、4 節、第 8 節驗收 3、4（規則逐條）、5、6、7（跨局鑰匙）、9、11；4.6「登記即出現」與載入檢查給之後的包沿用。
  * 跨局鑰匙 localStorage「shanhailu.guide」：測完清掉。
  */
@@ -10,6 +10,7 @@ const path = require('path');
 const { chromium } = require('playwright');
 const { serve, ROOT } = require('./lib-serve');
 
+const WANT_SHOTS = process.argv.includes('--shots'); // DEV-FIX-PLAY：不帶就不覆寫版控裡的截圖（照 e2e-worldmap.js）
 const SHOTS = process.env.SHOTS_DIR ? path.resolve(ROOT, process.env.SHOTS_DIR) : path.join(ROOT, 'docs/evidence/shots-devguide-a');
 const SEED = 20261130;
 const results = [];
@@ -34,8 +35,8 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const errs = [];
   page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
   page.on('pageerror', (e) => errs.push(String(e)));
-  fs.mkdirSync(SHOTS, { recursive: true });
-  const shot = (n) => page.screenshot({ path: path.join(SHOTS, n) });
+  if (WANT_SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
+  const shot = (n) => (WANT_SHOTS ? page.screenshot({ path: path.join(SHOTS, n) }) : null);
   const URL = base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0';
   await page.goto(URL);
   await page.waitForSelector('[data-testid=town]');

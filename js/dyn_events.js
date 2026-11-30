@@ -29,7 +29,7 @@
   function winter(d) { return TM.seasonOf(tOfDay(d === undefined ? today() : d)) === 3; }
   function anyDebt() { const T = S().world.towns; return !!T && (T.huiyao.debt >= 1 || T.duyin.debt >= 1); }
   function evStart(key, town) { K.gameEvent('dyn.ev.start', { key, town: town || null }); X().x.evSeen = (X().x.evSeen || 0) + 1; }
-  function evEnd(key, result) { K.gameEvent('dyn.ev.end', { key, result }); }
+  function evEnd(key, result) { K.gameEvent('dyn.ev.end', { key, result, tier: (D.DYN_EVENTS.find((x) => x.id === key) || {}).tier }); } // DEV-FIX-PLAY：帶大小
   function saved(ev) { K.gameEvent('dyn.saved', { key: ev.h, dest: ev.dest }); } // DEV-NPC-B1：救下的人（商隊、迷路藥農、撿骨人）實體化、記救命
   function priceMod(bid, item, v, days) { DYN.addMod({ k: 'price', bid, item, v, until: today() + days - 1 }); }
 
@@ -141,7 +141,7 @@
     opts: () => (hasMed() ? ['med', 'carry', 'leave'] : ['carry', 'leave']),
     choose(ev, k) {
       const T = STR.road.ev_collapsed, R = E.ev_collapsed, town = nearTown(ev.dest);
-      if (k === 'leave') { if (K.wrnd('ev-ev_collapsed-seen', today(), X().x.roadN || 0) < R.seenP) favorAdd(town, R.neglect, '見死不救'); evEnd('ev_collapsed', 'left'); return res(ev, T.ignored); }
+      if (k === 'leave') { if (K.wrnd('ev-ev_collapsed-seen', today(), X().x.roadN || 0) < R.seenP) favorAdd(town, R.neglect, '見死不救'); if (window.SHL_NPC && window.SHL_NPC.latentGone && K.wrnd('ev-ev_collapsed-dead', today(), X().x.roadN || 0) < R.deadP) window.SHL_NPC.latentGone(town, today(), 'world', K.wrnd('ev-ev_collapsed-who', today(), X().x.roadN || 0)); evEnd('ev_collapsed', 'left'); return res(ev, T.ignored); }
       if (!window.SHL_NPC || window.SHL_NPC.canTarget('evt_aid', ev.who).ok) {
         if (k === 'med') { const m = hasMed(); if (!m) return res(ev, T.noMed); K.removeItem(m, 1); DYN.law('give_potion', { seen: false }); }
         else { K.passTime(R.carryH, { exposure: 'outdoor', fat: 8 }); if (S().dead) return; DYN.law('escort_done', { seen: false }); }

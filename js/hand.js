@@ -273,10 +273,10 @@ window.SHL_HAND = (function () {
     const fp = FV() && FV().placeOf(p.town); if (fp) FV().add(fp, C.RANSOM.favor, 'ransom');
     res(ev, tx(STR.ransomSent, { n, at: D.NODES[C.RANSOM.at].name }), '');
   }
-  // 交錢：當天黑夜在交錢點，人得在身邊（扛著或關在這裡）
+  // 交錢：當天黑夜在交錢點，人得在身邊（扛著或關在這裡）；凌晨 0–5 點開價的要等到當晚（DEV-FIX-PLAY）
   function ransomHere() {
     const s = S(), x = X(); if (!night()) return null;
-    return x.ransom.find((r) => r.at === s.loc && (day() === r.day || (day() === r.day + 1 && K.phaseOf(s.t) === 'night' && s.t % 1440 < 300)) && capOf(r.pid)) || null;
+    return x.ransom.find((r) => r.at === s.loc && ((day() === r.day && s.t % 1440 >= 300) || (day() === r.day + 1 && K.phaseOf(s.t) === 'night' && s.t % 1440 < 300)) && capOf(r.pid)) || null;
   }
   function payRansom() {
     const s = S(), r = ransomHere(); if (!r) return false;

@@ -332,7 +332,7 @@
         visit: { who: '一個攤主的夥計', at: 'road', line: '路邊一個人攔住你，眼睛看著你腰上的藥瓶：「這種的還有嗎？藥鋪給多少，岔口那邊多給三成。」', line2: '「岔口那邊還在收藥。話我帶到了。」' },
         rumor: ['岔口黑攤那個攤主，最近專收金創藥水，給的價藥鋪眼紅。'],
       },
-      done: { ev: 'guide.sell', at: 'heitan_0', where: { k: 'pot_hp' } }, // 規格寫 fence_sell：黑攤收藥記的是 aid_bandit，而且這個行為 id 不在善惡表裡（不發 law.deed）
+      done: { ev: 'guide.sell', at: 'heitan_0', where: { k: 'pot_hp' } }, // 規格寫 fence_sell；黑攤收藥記的是 aid_bandit（在 black_data.js 載入時補進善惡表，tests/e2e-devfixplay.js [26] 有驗），這裡直接聽成交
     },
     yi_mh: {
       life: 'yi', sys: 'craft', pack: P, dark: true,
