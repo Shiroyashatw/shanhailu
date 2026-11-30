@@ -143,6 +143,8 @@
     'ZZ-15': { look: 'gate', pack: 'REGION2', zhang: 0, attach: { to: 'zz22' },
       acts: [{ k: 'look', label: '看關', note: '南邊還沒開放', text: '關下的流民排成長龍，朱雀軍的兵在城頭點人頭，白虎軍的兵在關下收錢。' }] },
   });
+  // DEV-ART2-a（SPEC-ART2 3.3）：三個村離鎮西城 1–1.5 小時、各有攤與借宿，自成一區（不併進鎮西城）
+  ['ZZ-16', 'ZZ-17', 'ZZ-18'].forEach((pt) => { D.SITES[pt].area = null; D.SITES[pt].ic = 'n_site_hut'; }); // 圖示：村用棚屋（原本依類型推成採集的草）
   // 夜閉城門（5.4，Q4 甲）：22:00–05:00 往城裡走，到東口關就停下
   D.SITES['ZZ-13'].night = { into: 'zhenxi', from: 22, to: 5, bribe: 5, lodge: 'zz19',
     text: '關門已經上了閂，城頭的燈籠一盞一盞熄了。守門的兵隔著門縫說：「天亮再來。」' };

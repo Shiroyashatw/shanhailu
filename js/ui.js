@@ -622,6 +622,7 @@
       const mark = q && (q.status === 'hidden' || G.questReady(q)) ? '<i class="bmark">!</i>' : '';
       h += '<div class="fig' + (S.street === npc ? ' on' : '') + '" data-a="street" data-v="' + npc + '" data-testid="npc-' + npc + '" style="left:' + (sp[0] - 16) + 'px;top:' + (sp[1] - 32) + 'px">' + ico(NP.fig || 'fig_man', NP.name.slice(0, 1), 32) + '<span>' + NP.name + mark + '</span></div>';
     });
+    if (STX) h += STX.spotHtml(S); // DEV-ART2-a：小地點列（鎮外的棚戶、稅卡…）
     if (BKX) h += BKX.townHtml(S); // DEV-BLACK：後巷、扒錢袋
     if (HDX) h += HDX.townHtml(S); // DEV-HAND：對路人下手、扛著的人
     if (RLX) h += RLX.townHtml(S); // DEV-RENLU-W：人路（盯梢、攔截）
@@ -1005,6 +1006,7 @@
     if (SKX) h += SKX.wildHtml(S); // DEV-SICK：餓到警示階段時提醒可以生吃
     if (PDX) h += PDX.wildHtml(S); // DEV-SICK：流浪商人（到了才看得到）
     if (STX) h += STX.wildHtml(S); // DEV-NODE：新地點的建築與「看」的動作
+    if (STX) h += STX.spotHtml(S); // DEV-ART2-a：小地點列（區裡的小地點，點了區內走動）
     if (BKX) h += BKX.wildHtml(S); // DEV-BLACK：埋伏、回到街上
     if (HDX) h += HDX.wildHtml(S); // DEV-HAND：聚落夜裡下手、扛著的人、等交錢、救人
     if (RLX) h += RLX.wildHtml(S); // DEV-RENLU-W：人路（盯梢、攔截）
@@ -1064,7 +1066,7 @@
 
   // ---------- 地城 ----------
   function sceneDungeon(S) {
-    return DUNX.sceneHtml(S, { logLines, scn, extra: rumorChips(S) + (DYNX ? DYNX.nearHtml(S, 'dg') : '') + (GVX ? GVX.dungeonHtml(S) : ''), explore: exploreBtn(S) }); // DEV-DUN：地城一律新制（js/ui_dun.js）
+    return DUNX.sceneHtml(S, { logLines, scn, extra: rumorChips(S) + (DYNX ? DYNX.nearHtml(S, 'dg') : '') + (GVX ? GVX.dungeonHtml(S) : '') + (STX ? STX.spotHtml(S) : ''), explore: exploreBtn(S) }); // DEV-DUN：地城一律新制（js/ui_dun.js）
   }
 
   // ---------- 戰鬥 ----------
@@ -1617,6 +1619,7 @@
       case 'lookSky': return G.lookSky(); // DEV-WX
       case 'clearRoad': return G.clearRoad(); // DEV-WX
       case 'siteAct': return STX && STX.act(v); // DEV-NODE
+      case 'spot': return STX && STX.goSpot(v); // DEV-ART2-a
       case 'ward': return G.setWard(v); // DEV-REGION2
       case 'gather': return G.gather(v);
       case 'gpt': { const p = G.wildPoints(S.loc).find((x) => x.id === v); return G.gather(p.kind, v); }

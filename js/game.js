@@ -1397,7 +1397,7 @@ window.SHL = (function () {
     if (LAW && LAW.travelHook(from, to, p)) return commit();
     if (NPC && NPC.relTravel && NPC.relTravel(from, to, p)) return commit(); // DEV-NPC-B1：血仇找人攔路（沒有血仇時不擲骰）
     if (window.SHL_CASINO && window.SHL_CASINO.travelHook(from, to, p)) return commit(); // DEV-CASINO 7.1：大贏之後 3 日離開渡陰關被盯梢（世界擲骰）
-    if (rnd() < p.risk) { startEvent(to, p.edges); return commit(); }
+    if (!(SITES && SITES.areaWalk(from, p.edges)) && rnd() < p.risk) { startEvent(to, p.edges); return commit(); } // DEV-ART2-a（Q2 甲）：區內走動不擲路上事件
     arrive(to);
     commit();
   }
