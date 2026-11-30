@@ -2623,12 +2623,25 @@ window.SHL = (function () {
     if (ns.pts[p.id] <= 0) { log(p.label + '已採盡。', 'bad'); return emit(); }
     kind = p.kind;
     if (kind === 'track') return track(p);
-    const herb = kind === 'herb'; const sk = herb ? 'cai' : 'kuang';
+    const herb = kind === 'herb';
     const hours = herb ? 1 : 2;
     const fat = gatherFat(kind);
     passTime(hours, { fat });
     if (S.dead) return commit();
     ns.pts[p.id] -= 1;
+    gatherYield(p);
+    // 偶發：毒蟲遇襲／崩塌
+    const A = W.ambush;
+    if (A && A.on === kind && rnd() < A.p * (SEASON ? SEASON.ambushMul(A.enemy, S.loc, S.t) : 1) && !(A.enemy && perk('cai', 75))) { // DEV-SEASON：夏毒蟲 ×1.5、冬 ×0.5
+      if (A.enemy) { log('驚動了' + D.ENEMIES[A.enemy].name + '！', 'bad'); startCombat([A.enemy], { type: 'wild', node: S.loc }); }
+      else if (ROUTE && ROUTE.rockSafe()) log(D.ROUTE_STR.probe.rockSafe); // DEV-ROUTE：窯頭落石不傷（不擲傷害，亂數序列與現況相同）
+      else { const d = Math.ceil(ri(5, 9) * (perk('kuang', 25) ? 0.5 : 1)); S.hp -= d; log('坑道落石，生命 −' + d, 'bad'); checkDeath('礦坑崩塌'); }
+    }
+    commit();
+  }
+  // 採一個點的收成（份數、品級、熟練、日誌）；荒野與地城的採集點共用（DEV-DUN-c，SPEC-DUN 4b.5）
+  function gatherYield(p) {
+    const kind = p.kind, herb = kind === 'herb', sk = herb ? 'cai' : 'kuang';
     let n = herb ? (p.one ? 1 : ri(1, 2)) : 1; // DEV-CRAFT：條件採集點一次採 1 份
     const notes = [];
     if (herb && perk('cai', 50) && rnd() < 0.4) { n *= 2; notes.push('雙份'); }
@@ -2643,14 +2656,6 @@ window.SHL = (function () {
     gainProf(sk, herb ? 6 : 7, D.ITEMS[p.item].dl); S.stats.gathers++;
     TM.emit('gather.done', { loc: S.loc, kind, item: p.item, n, pt: p.id }); // DEV-ROUTE：功績計數（在哪挖到什麼）
     log((herb ? '採得' : '挖得') + D.ITEMS[p.item].name + ' ×' + n + (notes.length ? '（' + notes.join('、') + '）' : '') + (lost ? '，行囊滿，' + lost + ' 份落在地面' : ''));
-    // 偶發：毒蟲遇襲／崩塌
-    const A = W.ambush;
-    if (A && A.on === kind && rnd() < A.p * (SEASON ? SEASON.ambushMul(A.enemy, S.loc, S.t) : 1) && !(A.enemy && perk('cai', 75))) { // DEV-SEASON：夏毒蟲 ×1.5、冬 ×0.5
-      if (A.enemy) { log('驚動了' + D.ENEMIES[A.enemy].name + '！', 'bad'); startCombat([A.enemy], { type: 'wild', node: S.loc }); }
-      else if (ROUTE && ROUTE.rockSafe()) log(D.ROUTE_STR.probe.rockSafe); // DEV-ROUTE：窯頭落石不傷（不擲傷害，亂數序列與現況相同）
-      else { const d = Math.ceil(ri(5, 9) * (perk('kuang', 25) ? 0.5 : 1)); S.hp -= d; log('坑道落石，生命 −' + d, 'bad'); checkDeath('礦坑崩塌'); }
-    }
-    commit();
   }
   function gatherFat(kind) { return (kind === 'herb' ? 4 * (1 - profLv('cai') * 0.004) : 10 * (1 - profLv('kuang') * 0.004) * (countItem('pickaxe') > 0 ? CD.FORGE_N.pickaxeFat : 1)) * (ROUTE ? ROUTE.fatMult(kind) : 1); } // DEV-CRAFT2：帶礦鎬挖礦疲累 −15% // DEV-ROUTE：窯頭挖礦疲累 −20%
   function track(p) {
@@ -3753,7 +3758,7 @@ window.SHL = (function () {
     _attachBlack: (X) => { BLACK = X; }, markOf, // DEV-BLACK：js/black.js
     _k: { get S() { return S; }, log, rnd, ri, pick, clamp, r2, wrnd, passTime, emit, commit, save, startCombat, die, checkDeath, addItem, removeItem, countItem, padPack, newEq, eqBase,
       maxHp, attrVal, profLv, gainProf, repOf, repOk, addRep, townOf, enterNode, retreatChance, fullName, fmtTime, fmtClock, dayOf, phaseOf, bld, inBld, place, known, HOOKS,
-      canAdd, nodeState, gatherFat, perk, stackOf, // DEV-ROUTE 用；stackOf：DEV-BLACK
+      canAdd, nodeState, gatherFat, gatherYield, perk, stackOf, // DEV-ROUTE 用；stackOf：DEV-BLACK
       ext: (id, h) => { EXT[id] = h; }, boundIt, // DEV-MIL 用
       sleepToMorning, // DEV-NPC-B1：借宿
       cb: { hand: atbHand, settle: atbSettle, advance: () => AT.advance(S.combat.atb, ATB_H), kill: killEnemy, fx, hitChance }, // DEV-MAGIC-a：術的戰鬥結算

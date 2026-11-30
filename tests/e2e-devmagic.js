@@ -189,9 +189,10 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('[AC-MG-24] ' + v11.site + '一樣點不著', v11.siteQi === 30 && /火湊上去就滅了/.test(v11.siteLog), v11);
 
   // ================= 12. 引歸咒：地城接口在才出現 =================
-  const v12 = await ev(page, `reset(); S.spells.push('yingui'); S.prof.zhufa.lv = 20; S.qi = 30; S.profTab = 'shu'; K.emit(); const r = { shown0: !!document.querySelector('[data-testid=mg-cast-yingui]') };
-    const n0 = S.log.length; MG.fieldCast('yingui'); r.qi0 = S.qi; r.log0 = logs(n0);
+  const v12 = await ev(page, `reset(); S.spells.push('yingui'); S.prof.zhufa.lv = 20; S.qi = 30; S.profTab = 'shu';
     const X = window.SHL_DUN, keep = { channel: X.channel, recall: X.recall, cur: X.cur }; let ch = null, rec = 0;
+    delete X.channel; delete X.recall; K.emit(); const r = { shown0: !!document.querySelector('[data-testid=mg-cast-yingui]') }; // DEV-DUN-c 之後地城有這兩個接口了，先拿掉來驗「沒有時不出現」
+    const n0 = S.log.length; MG.fieldCast('yingui'); r.qi0 = S.qi; r.log0 = logs(n0);
     X.channel = (n, done, broke) => { ch = { n, done, broke }; }; X.recall = () => { rec++; }; X.cur = () => ({ at: {} });
     K.emit(); r.shown1 = !!document.querySelector('[data-testid=mg-cast-yingui]');
     MG.fieldCast('yingui'); r.n = ch && ch.n; r.qiPaid = S.qi; ch.broke(); r.refund = S.qi; MG.fieldCast('yingui'); ch.done(); r.rec = rec;

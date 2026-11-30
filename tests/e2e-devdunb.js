@@ -67,7 +67,7 @@ const PRE = 'const G = window.SHL, D = window.SHL_DATA, K = G._k, DU = window.SH
   + '  for (let x = 0; x < w; x++) { cell[x] = "2"; cell[2 * w + x] = "2"; if (x < w - 1) { link[x] |= 1; link[2 * w + x] |= 1; } }'
   + '  cell[2 * w - 1] = "2"; link[w - 1] |= 2; link[2 * w - 1] |= 2;'
   + '  f.cell = cell.join(""); f.link = link; f.seen = cell.map((c) => (c === "0" ? "0" : "1")).join(""); f.up = [0, 0]; f.down = [0, 2]; f.boss = null; f.next = null;'
-  + '  f.mons = []; f.marks = []; f.heard = null; f.rest = null; f.t = 0; R().at.x = 0; R().at.y = 0; R().light = { lit: false, lantern: 0, torch: 0, spell: 0 }; K.emit(); return f; };'
+  + '  f.mons = []; f.marks = []; f.traps = []; f.rooms = []; f.heard = null; f.rest = null; f.t = 0; R().at.x = 0; R().at.y = 0; R().light = { lit: false, lantern: 0, torch: 0, spell: 0 }; K.emit(); return f; };'
   + 'const mon = (foes, x, y, o) => { const m = Object.assign({ g: 50 + F().mons.length, foes, hp: null, x, y, home: [x, y], mode: "guard", route: null, ri: 0, st: "home", tgt: null, lost: 0, wait: 0, elite: false, boss: false }, o || {}); F().mons.push(m); return m; };'
   + 'const lit = () => { R().light = { lit: true, lantern: 48, torch: 0, spell: 0 }; };'
   + 'const pos = (m) => m.x + "," + m.y;'
@@ -98,14 +98,17 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('[4.2] 兩隻一群的移動用比較慢的那隻（窯屍＋狼＝慢）', a8.mv.join() === 'slow,fast', a8.mv);
 
   // ================= 4.3 感知的四項 =================
-  const a43 = await ev(page, `U(); const w = mon(['wolf'], 6, 2), c = mon(['corpse'], 5, 2), b = mon(['boar'], 4, 2), s = () => [DU.senseOf(R(), w), DU.senseOf(R(), c), DU.senseOf(R(), b)].join();
+  // DEV-DUN-c（2026-11-30 依製作人決定調整）：熄燈時還沒盯上你的怪另有減項，這四項量的是已經在追你的怪（不受那條影響）
+  const a43 = await ev(page, `U(); const ch = { st: 'chase', tgt: [0, 0] }; const w = mon(['wolf'], 6, 2, ch), c = mon(['corpse'], 5, 2, ch), b = mon(['boar'], 4, 2, ch), s = () => [DU.senseOf(R(), w), DU.senseOf(R(), c), DU.senseOf(R(), b)].join();
     const r = { dark: s() }; lit(); r.lit = s();
     const lb = K.loadBand; K.loadBand = () => ({ id: 'heavy' }); r.heavy = s(); /* 亮著＋沉重 */ K.loadBand = lb;
     R().light.lit = false; S.prof.tanyou.lv = 50; r.quiet = s(); S.prof.tanyou.lv = 0;
     const ov0 = D.DUN_MON.over.corpse; D.DUN_MON.over.corpse = Object.assign({}, ov0, { sense: 0 }); r.min = DU.senseOf(R(), c); D.DUN_MON.over.corpse = ov0; // 窯屍在資料裡已有覆寫（地城裡當慢的），測完放回去
+    [w, c, b].forEach((m) => { m.st = 'home'; m.tgt = null; }); r.darkHome = s(); lit(); r.litHome = s(); R().light.lit = false;
     return r;`);
   check('[4.2] 感知預設：狼（野獸）4、窯屍（慢）2、山豬（野獸）4', a43.dark === '4,2,4', a43);
   check('[AC-DUN-8] 感知照 4.3：亮著 +1、沉重以上 +1、探幽 50 −1、最少 1', a43.lit === '5,3,5' && a43.heavy === '6,4,6' && a43.quiet === '3,1,3' && a43.min === 1, a43);
+  check('[4.3 調整] 熄燈時還沒盯上你的怪感知再 −3、最低 0（狼、山豬 1，窯屍 0）；點著燈或已經在追的不受影響', a43.darkHome === '1,0,1' && a43.litHome === '5,3,5', a43);
 
   // ================= 4.2 行為：預設的守點／巡邏；巡邏路線（可重現） =================
   const ap = await ev(page, `const r = { mode: ['wolf', 'bug', 'boar', 'leech', 'corpse', 'bandit', 'deserter'].map((e) => DU.modeOf([e])).join() };
@@ -135,7 +138,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('[4.4] 巡邏：沿路線來回走（(6,2)↔(4,2)，快的每 2 步多走 1 格），沒發現你就一直巡', ap.walk.includes('4,2') && ap.walk.includes('6,2') && ap.walk.join('|') === '5,2|5,2|6,2|4,2|5,2|5,2' && ap.st === 'home', ap);
 
   // ================= 4.4 追擊、追丟回家；休息房的門 =================
-  const a44 = await ev(page, `U(); const w = mon(['wolf'], 4, 0); DU.wait(); const r = { st1: w.st, tgt: w.tgt && w.tgt.join() };
+  const a44 = await ev(page, `U(); lit(); const w = mon(['wolf'], 4, 0); DU.wait(); /* DEV-DUN-c：熄燈時沒盯上你的狼只感知 1 格，這裡點著燈量 */ const r = { st1: w.st, tgt: w.tgt && w.tgt.join() };
     // 門：你站在休息房（(0,0) 當休息房），牠追到門外 (1,0) 就進不來、感知不到你，找 4 步後回家
     U(); F().rest = [0, 0]; const v = mon(['wolf'], 3, 0, { st: 'chase', tgt: [1, 0] }); const seq = [];
     for (let i = 0; i < 9; i++) { DU.wait(); seq.push(v.st + '@' + pos(v)); }
@@ -156,7 +159,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     // 牠走進你的格、前一步看得到（點燈、視野 3）：一般開場
     U(); lit(); mon(['wolf'], 2, 0); DU.wait(); DU.wait(); r.seen = [S.combat && S.combat.ctx.open, S.combat && S.combat.stun, S.combat && S.combat.atb.you.b];
     // 前一步看不到（摸黑、視野 1）：快的狼一步走兩格撲上來＝被伏擊（你的條 0）
-    U(); mon(['wolf'], 3, 0); DU.wait(); r.mid = pos(F().mons[0]); DU.wait(); r.amb = [S.combat && S.combat.ctx.open]; r.ambLog = S.log.slice(-6).map((x) => x.text).join('｜');
+    U(); mon(['wolf'], 3, 0, { st: 'chase', tgt: [0, 0] }); DU.wait(); r.mid = pos(F().mons[0]); /* DEV-DUN-c：熄燈時沒盯上你的狼摸不到你，改成牠已經在黑暗裡追你 */ DU.wait(); r.amb = [S.combat && S.combat.ctx.open]; r.ambLog = S.log.slice(-6).map((x) => x.text).join('｜');
     S.combat = null; return r;`);
   check('[AC-DUN-9] 你走進沒發現你的怪群＝你先手（stun 1）', a9.stun.join() === 'stun,1', a9.stun);
   check('[AC-DUN-9] 你走進正在追你的怪群＝一般開場；走進王房＝一般開場', a9.chase.join() === 'normal,0' && a9.boss.join() === 'normal,0', a9);
@@ -189,7 +192,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     // 下夾子：3 步，扣一個
     U(); K.addItem({ k: 'trap', n: 1 }); n0 = K.countItem('trap'); t0 = S.t; DU.drop('trap'); r.trap = [S.t - t0, n0 - K.countItem('trap'), F().marks.map((k) => k.k).join()];
     // 夾住：夾子在 (2,0)，追來的狼踩到，受困 3 步；你趁機走過去＝你先手，牠開場失衡、少 15% 生命
-    U(); F().marks.push({ x: 2, y: 0, k: 'trap' }); const wt = mon(['wolf'], 4, 0); DU.wait(); DU.wait(); r.stuck = [wt.st, wt.wait, pos(wt)];
+    U(); F().marks.push({ x: 2, y: 0, k: 'trap' }); const wt = mon(['wolf'], 4, 0, { st: 'chase', tgt: [0, 0] }); DU.wait(); /* DEV-DUN-c：改成已經在追你的狼 */ DU.wait(); r.stuck = [wt.st, wt.wait, pos(wt)];
     DU.go(1, 0); r.stuck2 = wt.st; DU.go(2, 0); r.trapFight = S.combat && [S.combat.ctx.open, S.combat.enemies[0].hp, S.combat.enemies[0].max]; r.trapLog = S.log.slice(-4).map((x) => x.text).join('｜');
     S.combat = null; return r;`);
   check('[AC-DUN-10] 等：1 步 5 分鐘，怪物照動一格', a10.wait[0] === 5 && a10.wait[1] === 5, a10.wait);
@@ -234,14 +237,26 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('[AC-DUN-11] 上限 3：照明術跟提燈取一個，不疊', a11.cap === 3, a11.cap);
   check('[AC-DUN-11] 火把 12 步燒完：照明回 2', a11.torchOut[0] === 0 && a11.torchOut[1] === 2, a11.torchOut);
   check('[AC-DUN-11] 油燒乾：行囊有油就自動添一份（48 步），沒油了提燈熄、照明 0', a11.refill.join() === '48,0' && a11.out[0] === 0 && a11.out[1] === 0 && /燒乾/.test(a11.out[2]), a11);
-  check('[AC-DUN-10] 熄燈：不花時間、照明 0、視野 1、怪物感知 −1；剩下的油留著，再點要 1 步', a11.off.join() === '0,0,1,1,30' && a11.relight.join() === '5,2,30', a11);
+  check('[AC-DUN-10] 熄燈：不花時間、照明 0、視野 1、怪物感知 −1（還沒盯上你的再 −3，DEV-DUN-c）；剩下的油留著，再點要 1 步', a11.off.join() === '0,0,1,4,30' && a11.relight.join() === '5,2,30', a11);
 
   // ================= AC-DUN-12 自動走被追就停 =================
-  const a12 = await ev(page, `U(); const w = mon(['wolf'], 6, 1); DU.go(5, 0); return { at: [R().at.x, R().at.y].join(), st: w.st, combat: !!S.combat, log: S.log.slice(-1)[0].text };`);
+  // DEV-DUN-c：這一條量自動走被追就停，跟熄燈的感知減項無關，先把減項關掉（不然熄燈時沒盯上你的狼只感知 1 格，走到旁邊才發現你、也就看得到牠）
+  const a12 = await ev(page, `U(); const M = D.DUN_MON, d0 = [M.darkSub, M.darkBeast]; M.darkSub = M.darkBeast = 0; const w = mon(['wolf'], 6, 1); DU.go(5, 0); M.darkSub = d0[0]; M.darkBeast = d0[1]; return { at: [R().at.x, R().at.y].join(), st: w.st, combat: !!S.combat, log: S.log.slice(-1)[0].text };`);
   check('[AC-DUN-12] 自動走時有怪群開始追你就停下（摸黑看不到牠，日誌寫「黑暗裡有東西追來」）', a12.at === '3,0' && a12.st === 'chase' && !a12.combat && /追來/.test(a12.log), a12);
 
+  // ================= 2026-11-30 依製作人決定調整：熄燈摸上去、剛發現你的那一步不動 =================
+  const adj = await ev(page, `const r = {};
+    U(); const b = mon(['bandit'], 3, 0); DU.go(1, 0); DU.go(2, 0); r.bandit = [b.st, S.combat ? 1 : 0]; DU.go(3, 0); r.banditOpen = S.combat && [S.combat.ctx.open, S.combat.stun]; S.combat = null;
+    U(); const w = mon(['wolf'], 3, 0); DU.go(1, 0); DU.go(2, 0); r.wolf = w.st; DU.go(3, 0); r.wolfOpen = S.combat && S.combat.ctx.open; S.combat = null;
+    U(); lit(); const p = mon(['boar'], 3, 0); DU.wait(); r.spot = [p.st, pos(p)]; r.badge = (document.querySelector('[data-testid=dc-3-0] [data-testid=dun-badge]') || {}).innerText; r.side = document.querySelector('[data-testid=dun-side]').innerText;
+    DU.wait(); r.next = [p.st, pos(p)];
+    return r;`);
+  check('[4.5 調整] 熄燈摸到沒發現你的守點怪（劫匪）：走到牠隔壁牠也沒發現，走進去是你先手', adj.bandit.join() === 'home,0' && adj.banditOpen && adj.banditOpen.join() === 'stun,1', adj);
+  check('[4.3 調整] 嗅覺型的野獸（狼）熄燈也聞得到隔壁的你：走到旁邊就盯上你，走進去不是先手', adj.wolf === 'chase' && adj.wolfOpen === 'normal', adj);
+  check('[4.5 調整] 看得見的怪剛發現你的那一步不動，格子上標「?!」、側欄寫「剛發現你」；下一步才靠近', adj.spot.join() === 'chase,3,0' && adj.badge === '?!' && /剛發現你/.test(adj.side) && adj.next.join() === 'chase,2,0', adj);
+
   // ================= 畫面：怪群的狀態看得出來；點燈與摸黑對照；被追 =================
-  const ui = await ev(page, `reset(); T(51, 8); at('guyao'); DU.start(); const f = F(); f.mons = []; f.marks = [];
+  const ui = await ev(page, `reset(); T(51, 8); at('guyao'); DU.start(); const f = F(); f.mons = []; f.marks = []; f.traps = []; f.rooms = []; f.rest = null;
     K.addItem({ k: 'lantern', n: 1 }); K.addItem({ k: 'veg_oil', n: 1 }); K.addItem({ k: 'meat', n: 1 }); K.addItem({ k: 'trap', n: 1 }); K.addItem({ k: 'wood', n: 1 }); K.addItem({ k: 'tinder', n: 1 });
     const here = f.w * R().at.y + R().at.x, d = GEN.bfs(f, here), far = d.findIndex((v) => v === 3), mid = d.findIndex((v) => v === 2);
     const r = { darkN: document.querySelectorAll('.dunc.lit').length };
@@ -271,7 +286,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     return { n: f.mons.length, w: f.mons[0] && [pos(f.mons[0]), f.mons[0].st, f.mons[0].tgt].join('|') };`);
   check('[AC-DUN-13] 同一輪撤出再進：打死的那群沒回來；活的回到原位、忘了你', a13.n === 1 && a13.w === '6,2|home|', a13);
 
-  // ================= 5.2 提燈（上架留到合併時，見 js/dun_data.js） =================
+  // ================= 5.2 提燈（上架由 DEV-DUN-c 跟回程卷軸一起做，驗在 tests/e2e-devdunc.js） =================
   const shop = await ev(page, `const L = D.ITEMS.lantern; return { item: !!L && L.type === 'tool' && L.wt === 2 && L.stack === 1, price: D.PRICES.huiyao.lantern };`);
   check('[5.2] 提燈：工具、重 2、放行囊就能點（不佔裝備格）', shop.item && shop.price === 12, shop);
 

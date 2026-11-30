@@ -295,7 +295,8 @@ async function fresh(page, base) {
   check('[窯幫] 升窯頭：功績沒交不行、在會 29 日不行、30 日且功績交了才行', /功績還沒做/.test(c1.a) && /在會天數不足（29\/30 日）/.test(c1.b) && c1.c && c1.rank === 2 && c1.bog === 0, c1);
   const c2 = await ev(page, `S.prof.kuang = { lv: 0, xp: 0 }; return { fat: G.gatherFat('ore'), herb: G.gatherFat('herb') };`);
   check('[窯頭好處] 挖礦疲累 −20%（10 → 8）；採藥不受影響（4）', Math.abs(c2.fat - 8) < 1e-9 && Math.abs(c2.herb - 4) < 1e-9, c2);
-  const c3 = await ev(page, `wild('chishi'); let rocks = 0, hurt = 0; for (let i = 0; i < 80; i++) { S.nodes = {}; G.nodeState('chishi'); keep(); const n0 = S.log.length; G.gather('ore', 'm1'); const L = S.log.slice(n0).map((l) => l.text).join('|'); if (/讓開了/.test(L)) rocks++; if (/坑道落石/.test(L)) hurt++; if (S.combat || S.dead) break; }
+  // DEV-DUN-c：店裡多了提燈、回程卷軸兩列，前面買賣的日誌多到 200 行上限，用日誌長度切片會切到空的；先清掉日誌
+  const c3 = await ev(page, `wild('chishi'); S.log = []; let rocks = 0, hurt = 0; for (let i = 0; i < 80; i++) { S.nodes = {}; G.nodeState('chishi'); keep(); const n0 = S.log.length; G.gather('ore', 'm1'); const L = S.log.slice(n0).map((l) => l.text).join('|'); if (/讓開了/.test(L)) rocks++; if (/坑道落石/.test(L)) hurt++; if (S.combat || S.dead) break; }
     const x = S.ident.x.yaobang; x.probe.chishi = -99; x.veins.chishi = []; const hp0 = S.hp; stub([0.999, 0.0]); R.runAction('probe'); unstub(); return { rocks, hurt, probeRock: lastLog(), hp: S.hp >= hp0 - 0 };`);
   check('[窯頭好處] 落石不傷：挖礦 80 次遇落石都讓開、沒有一次受傷；探脈落石也不傷', c3.rocks >= 1 && c3.hurt === 0 && /讓開了/.test(c3.probeRock), c3);
   const c4 = await ev(page, `const x = S.ident.x.yaobang; x.probe.chishi = -99; stub([0, 0, 0.99]); R.runAction('probe'); unstub(); const v = x.veins.chishi.slice(-1)[0]; return { life: v.life, until: v.until - v.born };`);

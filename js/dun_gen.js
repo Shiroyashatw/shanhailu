@@ -10,7 +10,8 @@
  *   mainLen 入口到下樓梯（王層是王房）的步數；tries 用了第幾次（0 起）；short 五次都不到主線最短長度
  *   mons  怪群 { g, foes, hp, x, y, home, mode, route, ri, st, tgt, lost, wait, elite, boss }
  *         巡邏的 route＝[原位, 房…]（從原位出發，經過 4 步內 2–3 間房再回來；ri 是下一個要去的點）；4 步內不到 2 間房就改守點
- *   rooms／traps／marks  DEV-DUN-c、b 才填
+ *   rooms／traps／marks／rest  DEV-DUN-c、b 才填。o.content（DEV-DUN-c）給了才放房間內容與菁英，在怪群與巡邏路線之後才擲：
+ *     rest  [x, y] 休息房；rooms [{ x, y, k: 'chest'|'gather'|'event', done, d }]；traps [{ x, y, k, found, done }]；mons[].elite
  * 第 k 次重試用 i＋1000k（規格寫 +100；一層會用掉 100 個以上的數，避免前後兩次的數重疊）。
  */
 'use strict';
@@ -96,7 +97,75 @@
       while (route.length <= n && near.length) route.push(xy(near.splice(Math.floor(r() * near.length), 1)[0]));
       if (route.length >= 3) { m.mode = 'patrol'; m.route = route; m.ri = 1; }
     });
+    // 7.2–7.5 房間內容與菁英（DEV-DUN-c）：格局、怪群、巡邏路線都擲完之後才擲，前面的結果一個數都不變
+    if (o.content) content(o.content);
     return F;
+    function content(C) {
+      const adjK = (k) => nb(k).filter((j) => linked(k, j));
+      const ri = (a) => a[0] + Math.floor(r() * (a[1] - a[0] + 1));
+      const pickW = (wt) => { const ks = Object.keys(wt); let tot = 0; ks.forEach((k) => (tot += wt[k])); let u = r() * tot; for (const k of ks) { u -= wt[k]; if (u < 0) return k; } return ks[ks.length - 1]; };
+      const pickK = (list) => { let tw = 0; list.forEach((c) => (tw += c[1])); if (!tw) return -1; let u = r() * tw; for (const c of list) { u -= c[1]; if (u < 0) return c[0]; } return list[list.length - 1][0]; };
+      // 主線（入口到下樓梯或王房的最短路）與每格離主線幾步
+      const main = new Set([down]);
+      for (let k = down; k !== up;) { k = adjK(k).find((j) => dist[j] === dist[k] - 1); main.add(k); }
+      const dm = new Array(N).fill(-1), q = Array.from(main); q.forEach((k) => (dm[k] = 0));
+      while (q.length) { const k = q.shift(); adjK(k).forEach((j) => { if (dm[j] < 0) { dm[j] = dm[k] + 1; q.push(j); } }); }
+      const homes = new Set(F.mons.map((m) => m.home[1] * w + m.home[0]));
+      const used = new Set([up, down]);
+      const room = (k) => cell[k] === 2 && !used.has(k);
+      const all = []; for (let k = 0; k < N; k++) all.push(k);
+      // 休息房：主線上、離入口的步數最接近一半的房（沒有怪守著）
+      if (r() < C.rest) {
+        let best = -1; main.forEach((k) => { if (room(k) && !homes.has(k) && (best < 0 || Math.abs(dist[k] - far / 2) < Math.abs(dist[best] - far / 2))) best = k; });
+        if (best >= 0) { F.rest = xy(best); used.add(best); }
+      }
+      // 寶箱：第一個放在離主線最遠的死路（30% 用高一級的表）；其餘死路 ×3、離主線每遠一步 +1、有怪守著 ×2
+      for (let n = 0; n < C.chest; n++) {
+        let k = -1, top = false;
+        if (n === 0) {
+          all.forEach((j) => { if (room(j) && adjK(j).length === 1 && (k < 0 || dm[j] > dm[k])) k = j; });
+          if (k < 0) all.forEach((j) => { if (room(j) && (k < 0 || dm[j] > dm[k])) k = j; });
+          top = k >= 0 && r() < C.upP;
+        } else k = pickK(all.filter(room).map((j) => [j, (1 + dm[j]) * (adjK(j).length === 1 ? 3 : 1) * (homes.has(j) ? 2 : 1)]));
+        if (k < 0) break;
+        used.add(k);
+        const eq = r() < C.eqP;
+        F.rooms.push({ x: k % w, y: (k / w) | 0, k: 'chest', done: false, d: { lock: r() < C.lockP, silver: ri(C.silver), eq: eq ? pickW(top ? C.lootUp : C.loot) : null, mat: eq ? null : pickOf(C.mats), top } });
+      }
+      // 採集點、事件：剩下的、沒有怪守著的房
+      const freeRoom = () => { const c = all.filter((j) => room(j) && !homes.has(j)); return c.length ? c[Math.floor(r() * c.length)] : -1; };
+      for (let n = 0; n < C.gather; n++) {
+        const k = freeRoom(); if (k < 0) break; used.add(k);
+        const g = pickOf(C.gatherList);
+        F.rooms.push({ x: k % w, y: (k / w) | 0, k: 'gather', done: false, d: { kind: g.kind, item: g.item, left: g.max } });
+      }
+      const evLeft = C.events.slice();
+      for (let n = 0; n < C.event; n++) {
+        const k = freeRoom(); if (k < 0) break; used.add(k);
+        // 牆後的動靜要有一面實牆（不是往深層的那格）；沒有就換一件
+        const wall = nb(k).filter((j) => !cell[j] && !(F.next && j === F.next[1] * w + F.next[0]));
+        let ids = evLeft.filter((e) => e !== 'wall' || wall.length); if (!ids.length) ids = C.events.filter((e) => e !== 'wall' || wall.length);
+        const id = pickOf(ids), d = { id };
+        evLeft.splice(evLeft.indexOf(id), 1);
+        if (id === 'wall') { d.wall = xy(pickOf(wall)); d.mon = r() < 0.5 ? pickOf(o.pool).slice() : null; }
+        F.rooms.push({ x: k % w, y: (k / w) | 0, k: 'event', done: false, d });
+      }
+      // 陷阱：道權重 2、空房 1；不放在入口、樓梯、休息房、王房、有內容的房、怪群原位與入口旁邊一格
+      const nearUp = new Set(adjK(up));
+      for (let n = 0; n < C.trap; n++) {
+        const k = pickK(all.filter((j) => cell[j] && !used.has(j) && !homes.has(j) && !nearUp.has(j)).map((j) => [j, cell[j] === 1 ? 2 : 1]));
+        if (k < 0) break; used.add(k);
+        F.traps.push({ x: k % w, y: (k / w) | 0, k: pickOf(C.traps), found: false, done: false });
+      }
+      // 菁英：從怪群裡挑，守寶箱的 ×3、守點的 ×2
+      const chestAt = new Set(F.rooms.filter((x) => x.k === 'chest').map((x) => x.y * w + x.x));
+      for (let n = 0; n < C.elite; n++) {
+        const c = F.mons.filter((m) => !m.boss && !m.elite);
+        const g = pickK(c.map((m) => [m.g, (chestAt.has(m.home[1] * w + m.home[0]) ? 3 : 1) * (m.mode === 'guard' ? 2 : 1)]));
+        if (g < 0) break;
+        F.mons.find((m) => m.g === g).elite = true;
+      }
+    }
     function mon(gi, foes, k, boss) {
       const p = xy(k);
       return { g: gi, foes: foes.slice(), hp: null, x: p[0], y: p[1], home: p.slice(), mode: boss ? 'boss' : 'guard', route: null, ri: 0, st: 'home', tgt: null, lost: 0, wait: 0, elite: false, boss };
