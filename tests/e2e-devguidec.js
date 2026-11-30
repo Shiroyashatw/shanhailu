@@ -1,6 +1,6 @@
 /* 《山海錄》DEV-GUIDE-c 第一批 56 條門路 — 驗收（Node + Playwright，headless Chromium）
- * 用法：node tests/e2e-devguidec.js
- *   截圖（1280×720）存到 docs/evidence/shots-devguide-c/（可用環境變數 SHOTS_DIR 覆寫）
+ * 用法：node tests/e2e-devguidec.js [--shots]
+ *   --shots  另存截圖（1280×720）到 docs/evidence/shots-devguide-c/（可用環境變數 SHOTS_DIR 覆寫）
  * 依據：docs/specs/SPEC-GUIDE.md 5.1、5.2（56 條）、4.3（四個新事件）、4.5（載入檢查）、3.6（里程碑）、第 8 節驗收 9；
  *   DEV-GUIDE-b 留下的五個里程碑（roam_2、jiang_3、an_4、shang_1、shang_4）與守住獸潮（roam_5）。
  * 每一組至少一條實際走一遍：聽說（照它自己的來源）→ 門路頁點地名設目的地 → 做到 → 打勾。
@@ -12,6 +12,7 @@ const path = require('path');
 const { chromium } = require('playwright');
 const { serve, ROOT } = require('./lib-serve');
 
+const WANT_SHOTS = process.argv.includes('--shots'); // DEV-FIX-PLAY：不帶就不覆寫版控裡的截圖（照 e2e-worldmap.js）
 const SHOTS = process.env.SHOTS_DIR ? path.resolve(ROOT, process.env.SHOTS_DIR) : path.join(ROOT, 'docs/evidence/shots-devguide-c');
 const SEED = 20261202;
 const results = [];
@@ -43,8 +44,8 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const errs = [];
   page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
   page.on('pageerror', (e) => errs.push(String(e)));
-  fs.mkdirSync(SHOTS, { recursive: true });
-  const shot = (n) => page.screenshot({ path: path.join(SHOTS, n) });
+  if (WANT_SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
+  const shot = (n) => (WANT_SHOTS ? page.screenshot({ path: path.join(SHOTS, n) }) : null);
   await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0');
   await page.waitForSelector('[data-testid=town]');
   await ev(page, `G._debug.calmWx(true); G._debug.forceWeather('clear'); if (G._debug.noSick) G._debug.noSick(true);
