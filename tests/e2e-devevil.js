@@ -146,6 +146,12 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const a24 = await ev(page, `reset(); noon(); at('huiyao'); S.renlu = { tier: 0, sold: 2, rescued: 1 }; G._debug.die('測試'); K.commit(); return { grave: S.dead.epitaph.grave, sold: (document.querySelector('[data-testid=epitaph-renluSold]') || {}).textContent, res: (document.querySelector('[data-testid=epitaph-rescued]') || {}).textContent };`);
   check('[15-24] 墓誌銘：「經他手賣出的，有 2 人。」「經他手救回的，有 1 人。」；賣過散人的人沒有墓', a24.grave === false && /賣出的，有 2 人/.test(a24.sold) && /救回的，有 1 人/.test(a24.res), a24);
 
+  // ================= [合併] DEV-HAND 的搶、綁接上目擊者（4.7 ③） =================
+  const aH = await ev(page, `reset(); noon(); const o = {}; G.Time.emit('npc.rob', { pid: 1, seen: true }); o.out = !S.evil || S.evil.witness.length === 0;
+    qqOuter(); G.Time.emit('npc.rob', { pid: 1, seen: false }); o.unseen = S.evil.witness.length; G.Time.emit('npc.rob', { pid: 1, seen: true }); G.Time.emit('npc.kidnap', { pid: 2, knew: true }); G.Time.emit('npc.kidnap', { pid: 3, ransom: true });
+    o.wit = S.evil.witness.map((w) => w.pid + w.f).join(); return o;`);
+  check('[合併] 人在派裡時，被搶而看見你、被綁而認得你的人記成目擊者；不在派裡、沒看見、只是親屬知道的不記', aH.out && aH.unseen === 0 && aH.wit === '1qiongqi,2qiongqi', aH);
+
   check('[全程] 沒有 console 錯誤', errs.length === 0, errs.slice(0, 5));
   await browser.close(); srv.close();
   const fail = results.filter((r) => !r.ok).length;

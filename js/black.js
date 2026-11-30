@@ -406,7 +406,7 @@ window.SHL_BLACK = (function () {
     const A = AMB[s.loc], tab = A.road ? C.AMBUSH.road : C.AMBUSH.trail;
     let u = K.rnd(), who = tab[tab.length - 1][0];
     for (const [k, w] of tab) { if (u < w) { who = k; break; } u -= w; }
-    openAmb(who);
+    if (!(who === 'walker' && window.SHL_HAND && window.SHL_HAND.road(s.loc))) openAmb(who); // DEV-HAND：行人 30% 換成具名路人（世界擲骰，不多吃 S.rng）
     K.commit(); return who;
   }
   function openAmb(who) {

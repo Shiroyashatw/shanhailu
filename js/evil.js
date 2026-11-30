@@ -322,6 +322,10 @@ window.SHL_EVIL = (function () {
   TM.on('route.join', (e) => { if (!EV(e.f)) return; sync(e.f); if (EV(e.f).mark && EV(e.f).mark.at === 0) giveMark(e.f); });
   TM.on('route.rank', (e) => { if (!EV(e.f)) return; sync(e.f); if (EV(e.f).mark && EV(e.f).mark.at === e.rank) giveMark(e.f); });
   TM.on('route.leave', (e) => { if (!EV(e.f)) return; sync(e.f); onLeave(e.f); });
+  // DEV-HAND 接上（4.7 ③）：被你搶過、綁過而且認得你的鎮民是目擊者；只有人在派裡才記
+  const seenBy = (pid) => evilFs().forEach((f) => { if (RT.rankOf(f) >= 0) witness(pid, f); });
+  TM.on('npc.rob', (e) => { if (e.seen) seenBy(e.pid); });
+  TM.on('npc.kidnap', (e) => { if (e.knew) seenBy(e.pid); });
   TM.on('law.deed', (e) => {
     const o = X().oath;
     if (o) { const t = oathOf(o.f, o.alt); if (t.do && t.do[e.id]) o.done[e.id] = (o.done[e.id] || 0) + 1; }
