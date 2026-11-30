@@ -122,7 +122,8 @@
       // 存檔用這個陣列的序號：只能往尾端加，順序不能動。別的檔載入時的 push 都有 includes 檢查，這裡先列好就不會因為載入順序插到前面
       'casino_big', 'casino_pot',                          // DEV-CASINO（已上線，序號 14、15）
       'rescued', 'sent', 'vanish', 'noreturn', 'renqi',     // DEV-RENLU-W
-      'resign'],                                            // DEV-NPC-B3
+      'resign',                                             // DEV-NPC-B3
+      'debt', 'debtfree'],                                  // DEV-EVIL-HS（欠了黑水的帳、借據燒了）
     // SPEC-CHILD（DEV-CHILD）：孩童另外記帳（不占 POP_CAP、不進成人的人口帳）；canTarget 的動作分類
     AGE_KID: [6, 15], AGE_TIER: { youth: 16, adult: 18 },
     KID_CAP: { huiyao: 60, duyin: 30, poxiao: 5, yizhan: 9, other: 4 }, KID_CAP_ALL: 1200,

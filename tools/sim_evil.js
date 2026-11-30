@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 /* 《山海錄》邪派的待驗算（SPEC-EVIL 第 17 節）。DEV-EVIL-QQ 先放窮奇寨的兩段；黑水盟、九幽殿之後各加一個子指令。
  * 用法：node tools/sim_evil.js [qq-e1] [qq-e4] [--seeds=N] [--days=N]
+ *   hs     黑水盟（E-5 水票、E-1 差事時薪）：要開瀏覽器，放在 tools/sim_evil_hs.js，這裡只轉過去（node tools/sim_evil.js hs [--n=N]）
  *   qq-e1  E-1 窮奇寨差事的時薪：守卡照真的程式站班（策略：錢夠勒索就勒索、不夠照章、窮人放走、巡邏放行），
  *          列每班的錢、門功、善惡、評等分布；其餘差事用 D.QQ 與黑市的常數手算（劫道、銷贓、收刀、劫鏢）
  *   qq-e4  E-4 連續守卡 N 日（每日一班）對匪勢 B、人手、岔口一帶路險、B ≥ 40 的日數與世界綁票次數的影響，對照不守卡
  * 在 Node 裡照 tools/audit_lib.js 的清單載入（AUDIT_FULL＝照 index.html 全部載入），每個種子一局新的。
  */
 'use strict';
+if (process.argv.includes('hs')) return require('./sim_evil_hs.js');
 const fs = require('fs');
 const path = require('path');
 const A = require('./audit_lib');

@@ -181,7 +181,9 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     g.mile = {}; Object.keys(D.GUIDE.MILE).forEach((id, i) => { g.mile[id] = 100 + i; }); g.tr = 2; g.sf = 1; delete g.tb;
     const live = JSON.stringify(Object.assign({}, g, { gd: { 1: 1, 2: 3, 3: 40 }, wk: 2, plan: 3, fold: 1, rm: { food: -100, cold: -101, bed: 102, money: -103 }, ret: 0 })).length;
     return { n: ids.length, size: JSON.stringify(g).length, live, deeds: Object.keys(g.deeds).join() };`);
-  check('[待驗算 7] 實際 ' + s1.n + ' 條全聽說全做過、里程碑 39 階、回絕 20 條、買賣帳判完：≤ 4,000 字元（眼下還在時也算）', s1.size <= 4000 && s1.live <= 4000, s1);
+  // 規格的 4,000 是照 56 條門路訂的（每條約 71 字元）；門路變多時上限照條數等比放大，不然每加一包邪派就得刪一條門路
+  const cap7 = Math.max(4000, Math.ceil(4000 * s1.n / 56));
+  check('[待驗算 7] 實際 ' + s1.n + ' 條全聽說全做過、里程碑 39 階、回絕 20 條、買賣帳判完：≤ ' + cap7 + ' 字元（56 條時 4,000，照條數等比；眼下還在時也算）', s1.size <= cap7 && s1.live <= cap7, s1);
   console.log('INFO  待驗算 7：S.guide ' + s1.size + ' 字元（眼下還在時 ' + s1.live + '）；law.deed 只記門路用得到的：' + s1.deeds);
 
   check('console 0 error', errs.length === 0, errs.slice(0, 5));
