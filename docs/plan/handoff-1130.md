@@ -112,8 +112,25 @@
   - 押注（ARENA-c）：大會一屆的資料在 `SHL_FEST.lives()[i].d.br`；骰坊公開 `SHL_CASINO.deckSeed`、`why`、`open` 可沿用。
   - 魔法第五包（MAGIC-e）：比武開關可讀 `c.forbidUsed` 或在 `SHL_MAGIC.ask` 前攔下。
   - 首領第三包（NPC-B3）：窯首礦價的數字在 `D.LEAD.FX.seat_yb_head`，用 `leadOf('seat_yb_head')` 讀性情。
-- 各包留下、要製作人決定的 28 題在 `docs/plan/decisions-pending-1129.md` 第 22 節。
+- 各包留下的 28 題在 `docs/plan/decisions-pending-1129.md` 第 22 節，**已定案（全照建議）**，定案寫在各規格「待定題」末尾。
 - 還沒接的小交界：骰坊的同桌人選沒有排除「今晚下坑的鬥士」。
+
+### 3.2 DEV-FIX9：第九波定案要改程式的（一包，小）
+
+製作人 2026-11-30 回「照建議」之後要改的程式，收成一包，有空位就派（不必等別包）：
+
+| 題 | 改什麼 | 在哪 | 改完要驗 |
+| --- | --- | --- | --- |
+| 九 1 | 外地匠人基礎分 34–50、每屆成長 +1.5 | `js/evt_data.js`、`js/evt_fest.js` | 良品作品奪魁率約五成（第 1、5、10 屆） |
+| 九 2 | 第二區四種敵人的生命與傷害加約三成 | `js/region_zz.js` | `node tools/sim_atb.js region2`：單隻 70–90%、嘍囉兩隻 50–70% |
+| 九 3 | 勒贖交錢改成當天黑夜 | `js/hand_data.js`、`js/hand.js` | `node tools/sim_hand.js` 的勒贖段 |
+| 九 6 | 大會不算進大事件的「同時一件」 | `js/evt_fest.js` 或 `js/evt.js` | 大會期間時疫能生；時疫一年幾次 |
+| 九 7 | 契印交帳之後才消 | `js/evil.js` | 交帳後進城不再判通邪、正派不再拒 |
+| 九 17 | 黑攤的金創藥水、解毒丸只收自己煉的 | `js/route_heal.js` | 店貨賣不進黑攤 |
+| 九 20 | 大禮同一人十日一次 | `js/npcb2.js` | 十日內第二次按不了 |
+| 九 24 | 天星大集門檻降到灰窯繁榮 ≥ 40 | `js/dyn_town.js` | 一年幾次（目標每季約一次） |
+
+其餘的題不用改程式（維持現況），或另有歸屬：九 13 併進 DEV-ARENA-c；九 18、九 25 歸試玩前小修；九 5 留到數值精修。
 
 ---
 
