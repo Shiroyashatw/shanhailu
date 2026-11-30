@@ -366,7 +366,7 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
     const rows = G.shopRows(), i = rows.findIndex((r) => r.it.k === 'pot_hp'); out.tab = S.townTab; const c0 = G.countItem('pot_hp'), s0 = S.silver; if (i >= 0) { G.selectShop(i); G.buy(); } out.bought = G.countItem('pot_hp') - c0; out.paid = s0 - S.silver;
     return out;
   });
-  check('[FIX-SURV] 驛站的天星行商天天有金創藥水（常備 11 兩、3 瓶；輪換貨仍 5 樣＋常備 3 樣），連 8 日都在', fsPed.days.every((x) => x.pot === '11×3' && x.n === 8), fsPed.days);
+  check('[FIX-SURV] 驛站的天星行商天天有金創藥水（常備 11 兩、3 瓶；輪換貨仍 5 樣＋常備 4 樣：DEV-HAND 加麻布袋），連 8 日都在', fsPed.days.every((x) => x.pot === '11×3' && x.n === 9), fsPed.days);
   check('[FIX-SURV] 兇名照樣進得了驛站行商、買得到金創藥水（兇名加價）', fsPed.tab === 'yz_peddler' && fsPed.bought === 1 && fsPed.paid > 11, fsPed);
   const fsSleep = await run(() => {
     const G = window.SHL, S = G.state, out = {}; G._debug.forceWeather('clear'); S.loc = 'qingwu'; G.enterHere();
