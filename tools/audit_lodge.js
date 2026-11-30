@@ -21,9 +21,9 @@ class Lodger extends P.Player {
     pts.filter((x) => kinds.includes(x.kind) && x.item).forEach((x) => { if (!G._k.canAdd({ k: x.item, n: 2 })) this.freeSlotFor(x.item); });
     return super.gatherHere(kinds, untilHour);
   }
-  lodge() {
-    const G = this.G; if (this.S.loc !== 'shigu' || this.S.scene !== 'town') return false;
-    if (!this.enter('sg_tent')) return false;
+  lodge(node = 'shigu', bid = 'sg_tent') { // DEV-FAVOR-b：audit_surv.js 的 w2Grace 借宿在窯工棚戶（gd12）
+    const G = this.G; if (this.S.loc !== node || (this.S.scene !== 'town' && this.S.scene !== 'wild')) return false; // 聚落是野外畫面進建築
+    if (!this.enter(bid)) return false;
     const c = G.innCost().lodge; if (this.S.silver < c) { G.setTab(null); return false; }
     this.eat(50);
     const s0 = this.S.silver, t0 = this.S.t; G.service('lodge'); this.tag('spend', 'lodge', s0 - this.S.silver);

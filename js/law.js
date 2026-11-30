@@ -183,7 +183,7 @@ window.SHL_LAW = (function () {
     if (s.hunt.on && !free) return tx(STR.refuse.official, { name, why: STR.why.hunt });
     const jt = jurTierHere(s, bid);
     if (jt >= 3 && !free) return tx(STR.refuse.official, { name, why: jt >= 4 ? STR.why.t4 : STR.why.t3 });
-    if (jt === 2 && inn) return tx(STR.refuse.inn, { name, why: STR.why.t2 });
+    if (jt === 2 && inn && !(window.SHL_FAVOR && window.SHL_FAVOR.shelter(B))) return tx(STR.refuse.inn, { name, why: STR.why.t2 }); // DEV-FAVOR-b（Q5）：恩人的聚落收留通緝第 2 檔；兇名照舊不收
     if (s.karma.tier === 'xiong') {
       const why = STR.why.xiong;
       if (inn) return tx(STR.refuse.inn, { name, why });
