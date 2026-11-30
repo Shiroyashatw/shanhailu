@@ -30,6 +30,7 @@
   function anyDebt() { const T = S().world.towns; return !!T && (T.huiyao.debt >= 1 || T.duyin.debt >= 1); }
   function evStart(key, town) { K.gameEvent('dyn.ev.start', { key, town: town || null }); X().x.evSeen = (X().x.evSeen || 0) + 1; }
   function evEnd(key, result) { K.gameEvent('dyn.ev.end', { key, result }); }
+  function saved(ev) { K.gameEvent('dyn.saved', { key: ev.h, dest: ev.dest }); } // DEV-NPC-B1：救下的人（商隊、迷路藥農、撿骨人）實體化、記救命
   function priceMod(bid, item, v, days) { DYN.addMod({ k: 'price', bid, item, v, until: today() + days - 1 }); }
 
   // ================= 路上事件（10.4） =================
@@ -52,7 +53,7 @@
       if (k === 'escort') { K.passTime(R.reward.escortH, { exposure: 'outdoor' }); if (S().dead) return; S().silver += R.reward.escortSilver; DYN.law('escort_done', { seen: true }); return res(ev, T.escorted, 'good'); }
 
     },
-    win(ev) { const R = E.ev_caravan.reward; S().silver += R.silver; K.addRep('star', R.rep.star); ev.stage = 'won'; ev.result = null; reopen(ev, tx(STR.road.ev_caravan.win, { silver: R.silver }) + STR.road.ev_caravan.escortQ); },
+    win(ev) { const R = E.ev_caravan.reward; S().silver += R.silver; K.addRep('star', R.rep.star); saved(ev); ev.stage = 'won'; ev.result = null; reopen(ev, tx(STR.road.ev_caravan.win, { silver: R.silver }) + STR.road.ev_caravan.escortQ); },
   };
   function robbed(ev) { // R1 退走：商隊被劫
     const L = E.ev_caravan.lose, d = today(), town = nearTown(ev.dest);
@@ -108,10 +109,10 @@
     choose(ev, k) {
       const T = STR.road.ev_lost_herbalist, R = E.ev_lost_herbalist;
       const escort = () => { K.passTime(R.escortH, { exposure: 'outdoor' }); if (S().dead) return true; R.gift.forEach(([kk, n]) => K.addItem({ k: kk, n })); DYN.law('escort_done', { seen: true }); return false; };
-      if (k === 'escort') { if (escort()) return; return res(ev, T.escorted, 'good'); }
+      if (k === 'escort') { if (escort()) return; saved(ev); return res(ev, T.escorted, 'good'); }
       if (k === 'guide') {
-        if (K.profLv('zong') >= R.zong || K.rnd() < talkP()) { DYN.law('alms', { seen: true }); return res(ev, T.guided, 'good'); }
-        if (escort()) return; return res(ev, T.guideFail);
+        if (K.profLv('zong') >= R.zong || K.rnd() < talkP()) { DYN.law('alms', { seen: true }); saved(ev); return res(ev, T.guided, 'good'); }
+        if (escort()) return; saved(ev); return res(ev, T.guideFail);
       }
       if (k === 'leave') { if (K.wrnd('ev-ev_lost_herbalist', today(), 0) < R.ignoreP) priceMod('hy_apoth', 'herb_zx', R.priceMult, R.days); return res(ev, T.ignored); }
     },
@@ -126,7 +127,7 @@
       if (k === 'leave') return res(ev, T.ignored);
     },
     win(ev) {
-      X().x.boneFree = true; DYN.law('alms', { seen: true });
+      X().x.boneFree = true; DYN.law('alms', { seen: true }); saved(ev);
       const r = DYN.sites().find((s) => s.kind === 'relic' && s.block === 'sj' && s.known === 0 && DYN.live(s)); if (r) DYN.markKnown(r, 1, 'bonepicker');
       res(ev, STR.road.ev_bonepicker.saved + (r ? '他還說，獸徑那頭塌出了個洞。' : ''), 'good');
     },

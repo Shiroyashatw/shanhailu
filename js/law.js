@@ -159,12 +159,14 @@ window.SHL_LAW = (function () {
   function priceGroup(B) { return B.faction === 'star' ? 'star' : B.type === 'inn' ? 'inn' : ['apoth', 'smith', 'tea'].includes(B.type) ? 'shop' : null; }
   function priceMult(B) {
     const s = st(); const g = priceGroup(B); const fa = window.SHL_FAVOR ? window.SHL_FAVOR.priceAdd(B) : 0; // DEV-FAVOR 4.2：地方好感併進加法、下限 ×0.90
-    if (!g && !fa) return 1;
+    const NPC = window.SHL_NPC, pr = NPC && NPC.relPrice ? NPC.relPrice(B) : null; // DEV-NPC-B1：個人關係（仇家加價併進加法、熟人折扣再乘，總下限 ×0.90）
+    if (!g && !fa && !pr) return 1;
     const km = g ? L.PRICE[g][s.karma.tier] : null;
     let add = km === null || km === undefined ? 0 : km - 1;
     const jt = g ? jurTierHere(s) : 0;
     if (jt === 2) add += L.WANTED_ADD;
-    return clamp(1 + add + fa, D.FAVOR ? D.FAVOR.PRICE_FLOOR : 0, L.PRICE_CAP);
+    const m = clamp(1 + add + fa + (pr ? pr.add : 0), D.FAVOR ? D.FAVOR.PRICE_FLOOR : 0, L.PRICE_CAP);
+    return pr && pr.mul < 1 ? Math.min(m, Math.max(D.REL.PRICE_FLOOR, m * pr.mul)) : m;
   }
   function crowMult() { return st().karma.tier === 'bad' ? L.CROW_BAD : { price: 1, report: 1 }; }
   function jurTierHere(s, bid) {
@@ -411,7 +413,7 @@ window.SHL_LAW = (function () {
     return tier >= 4 ? p * S0.deathMult : p;
   }
   function fleeP() { const F = L.CHECK.flee; return clamp(F.a + F.kShen * (K.attrVal('shen') - 10) + F.kShan * K.profLv('shan') + (TM.phaseOf(S().t) === 'night' ? F.night : 0), F.lo, F.hi); }
-  function talkP(dw, felony) { const T = L.CHECK.talk; return clamp(T.a + T.kShuo * K.profLv('shuo') + T.kKou * (K.attrVal('kou') - 10) - T.kW * dw - (felony ? T.felony : 0), T.lo, T.hi); }
+  function talkP(dw, felony) { const T = L.CHECK.talk; const p = clamp(T.a + T.kShuo * K.profLv('shuo') + T.kKou * (K.attrVal('kou') - 10) - T.kW * dw - (felony ? T.felony : 0), T.lo, T.hi); return p + TM.modAdd('law.talkP', { p }); } // law.talkP：DEV-NPC-B1 作保（自己封頂 0.9）
   function gateFine(w) { return Math.round(L.GATE_FINE * BOUNTY(w)); }
 
   // 城門（7.1）：城鎮節點；回 true 表示城門接手（開了事件）
@@ -481,7 +483,8 @@ window.SHL_LAW = (function () {
 
   function choose(k) {
     const s = st(), ev = s.event; if (!ev || ev.result) return;
-    const res = (t, cls, after) => { ev.result = t; ev.after = after; ev.dyn.opts = []; K.log(t, cls); };
+    TM.emit('law.choose', { k, law: ev.law }); // DEV-NPC-B1：作保、偷店被抓又跑
+    const res =(t, cls, after) => { ev.result = t; ev.after = after; ev.dyn.opts = []; K.log(t, cls); };
     const G2 = STR.gate, C = STR.check, H = STR.hunter;
     const w = ev.jur ? wantedOf(ev.jur) : null;
     switch (k) {

@@ -221,7 +221,7 @@ window.SHL_NPC = (function () {
     touch();
   }
   // 死亡、遷出搬出活人表（有牽連者完整保留）
-  function archive(p) { if (!p.tie) delete PPL()[p.pid]; touch(); }
+  function archive(p) { TM.emit('npc.gone', { p }); if (!p.tie) delete PPL()[p.pid]; touch(); } // npc.gone：DEV-NPC-B1 關係的繼承（js/npcb.js）
 
   // ================= 死亡與墳（第 7 節） =================
   function hasGrave(p, cause) { return p.status !== 'merged' && cause !== 'taken_by_corpse_sect'; }
@@ -462,7 +462,7 @@ window.SHL_NPC = (function () {
   }
   function labelText(npc) {
     const L = label(npc); if (!L) return null;
-    return L.role + (L.full ? '　' + L.full : '') + (L.acting ? '（' + STR.acting + '）' : '') + (L.vacant ? '（' + STR.vacant + '）' : '') + (L.nick ? '・' + STR.nick.replace('{nick}', L.nick) : '');
+    return L.role + (L.full ? '　' + L.full : '') + (L.acting ? '（' + STR.acting + '）' : '') + (L.vacant ? '（' + STR.vacant + '）' : '') + (L.nick ? '・' + STR.nick.replace('{nick}', L.nick) : '') + (L.pid && api.relMark ? api.relMark(L.pid) : ''); // DEV-NPC-B1：熟、老、嫌、怨、仇
   }
   function vacant(npc) { const s = seatOf(npc); return !!(s && !s.fixed && S() && W().np && !seatHolder(s.id)); }
   function canSign(npc) { const s = seatOf(npc); return !(s && !s.fixed && S() && W().np && NP().seats[s.id].act); }
@@ -477,6 +477,7 @@ window.SHL_NPC = (function () {
     const d = today(); if (p.seen === d) return;
     if (!p.met) ensureStrict(p);
     p.met++; p.seen = d; touch();
+    TM.emit('npc.meet', { pid: p.pid }); // DEV-NPC-B1：見面算熟識
   }
   TM.on('bld.enter', (e) => { const B = D.BUILDINGS[e.bid]; if (B && B.npc) meet(B.npc); });
   // 4.5 親暱稱
@@ -532,7 +533,7 @@ window.SHL_NPC = (function () {
     const twn = p.town in TWI ? TWI[p.town] : 4;
     const o = { pid: p.pid, sd: p.k, sur: p.sur, gv: p.given, nk: p.nick ? [p.nick.word, FMI[p.nick.form], TRI[p.nick.tag]] : p.k !== undefined && p.k !== null ? 0 : null /* 有種子卻沒有綽號：寫 0，免得讀回時套上種子的綽號 */, rk: p.rank, sm: SMI[p.smell], pr: p.pres === 'f' ? 1 : 0,
       fc: p.face, tr: p.traits.map((t) => TRI[t]), bn: p.born, tw: twn, fa: p.faction, se: p.seat, st: STI[p.status], bio: p.bio.map((b) => [b[0], EVI[b[1]], b[2] in TWI ? TWI[b[2]] : 4]),
-      mt: p.met, tie: p.tie ? 1 : 0, kn: p.kin, gvz: p.grave, ls: p.seen, rf: p.ref ? 1 : 0, og: p.og ? 1 : 0, rc: p.rec ? 1 : 0 };
+      mt: p.met, tie: p.tie ? 1 : 0, kn: p.kin, gvz: p.grave, ls: p.seen, rf: p.ref ? 1 : 0, og: p.og ? 1 : 0, rc: p.rec ? 1 : 0, rl: p.rl }; // rl：個人關係（DEV-NPC-B1）
     // 輕記錄：有種子、沒深入互動的，只寫跟種子重算不同的欄位（3.1）；綽號與排行一起比
     if (p.k !== undefined && p.k !== null && p.met < 3 && !p.tie) {
       const r = encP(Object.assign(genRaw(C.TOWNS[twn], p.k), { pid: 0, bio: [], met: 0, born: 0, status: 'res' }));
@@ -553,7 +554,7 @@ window.SHL_NPC = (function () {
       smell: o.sm !== undefined ? C.SMELLS[o.sm] : b.smell, pres: o.pr !== undefined ? (o.pr ? 'f' : 'm') : o.sd !== undefined ? b.pres : 'm',
       face: o.fc !== undefined ? o.fc : b.face, traits: o.tr ? o.tr.map((i) => TRAITS[i]) : b.traits || [], born: o.bn || 0, town: tw, faction: o.fa || null, seat: o.se || null,
       status: C.STATUS[o.st || 0], bio: (o.bio || []).map((x) => [x[0], C.EVS[x[1]], C.TOWNS[x[2]]]), met: o.mt || 0, tie: !!o.tie, kin: o.kn || null, grave: o.gvz || null,
-      seen: o.ls || 0, ref: !!o.rf, og: o.og ? 1 : 0, rec: !!o.rc,
+      seen: o.ls || 0, ref: !!o.rf, og: o.og ? 1 : 0, rec: !!o.rc, rl: o.rl,
     };
   }
   const encC = (r) => [r.day, r.pid, r.name, r.seat, EVI[r.ev], r.cause, r.by];

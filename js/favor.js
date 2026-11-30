@@ -178,7 +178,7 @@ window.SHL_FAVOR = (function () {
     skip = id; K.log(STR.inform, 'bad');
     Lw.openCheck(id, jur, [], { title: tx(STR.informTitle, { place: nm(id) }), then: 'enter' });
   }
-  function personal() { return 0; } // 個人交情接口（第 6 節）：第一批一律 0
+  function personal(pid) { const N = window.SHL_NPC; return N && N.personal ? N.personal(pid) : 0; } // 個人交情接口（第 6 節）：DEV-NPC-B1 的關係（js/npcb.js）；沒載入時 0
 
   // ================= 顯示（2.4） =================
   const callOf = (p) => STR.call[tier(p)];

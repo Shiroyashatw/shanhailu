@@ -1347,6 +1347,7 @@ window.SHL = (function () {
     if (DYN) DYN.passed(p.edges.stops || [to]); // DEV-DYN 6.2：路線經過的近點判跡象（世界擲骰，不吃 S.rng）
     // SPEC-02 5.5／4.3：重犯以上先判賞金獵人、黑夜出城判黑水殺手（沒案時不擲骰、不動 S.rng）
     if (LAW && LAW.travelHook(from, to, p)) return commit();
+    if (NPC && NPC.relTravel && NPC.relTravel(from, to, p)) return commit(); // DEV-NPC-B1：血仇找人攔路（沒有血仇時不擲骰）
     if (rnd() < p.risk) { startEvent(to, p.edges); return commit(); }
     arrive(to);
     commit();
@@ -1435,7 +1436,9 @@ window.SHL = (function () {
   }
   function rowLocked(row) { return !!row.rep && Object.keys(row.rep).some((f) => !repOk(f, row.rep[f])); }
   // 台詞模板：{sur}＝玩家姓（S.name.sur；MVP 稱呼「{姓}客官」，製作人 17:04 (6)）
-  function fillLine(t) { return t ? String(t).replace(/\{sur\}/g, (S && S.name && S.name.sur) || '') : t; }
+  // DEV-NPC-B1（SPEC-NPC-B 第 8 節）：{np:np_*}＝該職位現任的稱呼（NPC.callName）；空缺或沒有 NPC 系統時換成職位名
+  function npName(id) { const p = NPC && NPC.holderOf(id), s = D.SEAT_OF && D.SEATS[D.SEAT_OF[id]]; return p ? NPC.callName(p) : s ? s.title : (D.NPCS[id] || {}).name || ''; }
+  function fillLine(t) { return t ? String(t).replace(/\{sur\}/g, (S && S.name && S.name.sur) || '').replace(/\{np:(\w+)\}/g, (m, id) => npName(id)) : t; }
   function npcLine(npc, kind) { const L = LORE().NPC[npc]; if (!L) return ''; const a = L[kind]; return fillLine(Array.isArray(a) ? (a.length ? pick(a) : '') : a || ''); }
   // 進建築（null＝回到街上）
   function setTab(t) {
@@ -1474,7 +1477,7 @@ window.SHL = (function () {
     if (rowLocked(row)) { log('這件貨不賣生客：' + Object.keys(row.rep).map((f) => D.FACTIONS[f].name + '聲望 ' + row.rep[f]).join('、') + '。', 'bad'); return emit(); }
     const qty = row.it.k === 'eq' ? 1 : Math.min(tr.qty, row.stock);
     const cost = buyPrice(row) * qty;
-    if (S.silver < cost) { log('銀兩不足。', 'bad'); return emit(); }
+    if (S.silver < cost && !(NPC && NPC.relCredit && NPC.relCredit(bld(), cost - S.silver))) { log('銀兩不足。', 'bad'); return emit(); } // DEV-NPC-B1：老交情的店可以賒帳
     if (row.it.k === 'eq') {
       const eq = row.it.eq;
       if (eqBase(eq).slot === 'bag') {
@@ -1499,6 +1502,7 @@ window.SHL = (function () {
       if (row.stock <= 0) { rows.splice(tr.idx, 1); S.trade = null; } else tr.qty = 1;
     }
     gainProf('yi', clamp(1 + cost / 12, 1, 6)); tradeRep(cost);
+    TM.emit('shop.trade', { bid: S.townTab, n: cost }); // DEV-NPC-B1：當天在他的店買賣過
     commit();
   }
   function sell(slot, qty) {
@@ -1525,6 +1529,7 @@ window.SHL = (function () {
     gainProf('yi', clamp(1 + got / 12, 1, 6)); tradeRep(got);
     S.stats.maxSilver = Math.max(S.stats.maxSilver, S.silver);
     S.trade = null;
+    TM.emit('shop.trade', { bid: S.townTab, n: got }); // DEV-NPC-B1
     commit();
   }
   function pay(n) { if (S.silver < n) { log('銀兩不足。', 'bad'); emit(); return false; } S.silver -= n; return true; }
@@ -1601,8 +1606,8 @@ window.SHL = (function () {
         gainProf(arg, 30); addRep('dawn', 0.5); log('在校場操練' + P.name + ' 4 小時。', 'good'); break;
       }
       case 'pozhen': if (!inBld('drill') || S.skills.includes('pozhen')) return;
-        if (!perkOk('dawn', 10)) { log('霍青：「先替軍團辦幾件事再說。」（破曉軍團聲望 10）', 'bad'); return emit(); } if (!pay(c.pozhen)) return;
-        passTime(4, { fat: 15 }); S.skills.push('pozhen'); log('霍青傳你〈破陣〉。', 'good'); break;
+        if (!perkOk('dawn', 10)) { log(D.NPCS.np_huo.name + '：「先替軍團辦幾件事再說。」（破曉軍團聲望 10）', 'bad'); return emit(); } if (!pay(c.pozhen)) return;
+        passTime(4, { fat: 15 }); S.skills.push('pozhen'); log(D.NPCS.np_huo.name + '傳你〈破陣〉。', 'good'); break;
       case 'offer': if (!inBld('shrine')) return;
         if (countItem('incense') < 1) { log('身上沒有線香。天星分號有賣。', 'bad'); return emit(); }
         removeItem('incense', 1); passTime(0.5, { fat: 0 });
@@ -1650,7 +1655,7 @@ window.SHL = (function () {
   function talk(npc) {
     const N = D.NPCS[npc]; const L = LORE().NPC[npc]; if (!N || S.scene !== 'town') return;
     const chat = (L && L.chat) || []; const i = S.talk[npc] || 0;
-    S.say = { npc, text: chat.length ? chat[i % chat.length] : '……' };
+    S.say = { npc, text: chat.length ? fillLine(chat[i % chat.length]) : '……' }; // DEV-NPC-B1：閒談也換 {np:…} 記號
     S.talk[npc] = i + 1;
     if (i < chat.length) gainProf('tan', 2);
     if (N.codex && i < N.codex.length) addCodex(N.codex[i], N.name);
@@ -1750,6 +1755,7 @@ window.SHL = (function () {
     if (q.status === 'open' || q.status === 'hidden') {
       const who = q.giver || (bld() && bld().npc); // DEV-NPC（SPEC-NPC 5.3）：代理期不簽新委託
       if (NPC && who && !NPC.canSign(who)) { log(D.NPC_STR.noSign.replace('{who}', D.NPCS[who].name), 'bad'); return emit(); }
+      if (NPC && who && NPC.relNoSign && NPC.relNoSign(who)) { log(D.REL_STR.rumorNo.replace('{who}', D.NPCS[who].name), 'bad'); return emit(); } // DEV-NPC-B1：仇家不簽委託給你
       if (q.kind === 'deliver') {
         if (S.silver < q.deposit) { log('押金不足（' + q.deposit + ' 兩）。', 'bad'); return emit(); }
         if (!canAdd({ k: 'parcel', n: 1 })) { log('行囊沒有空格放包裹。', 'bad'); return emit(); }
@@ -1827,11 +1833,13 @@ window.SHL = (function () {
     if (shopShut()) return;
     const fr = FAVOR() ? FAVOR().rumor(0) : null; // DEV-FAVOR 4.1：仇視不賣傳聞、冷淡取消每日免費那則
     if (fr && fr.none) { log(D.FAVOR_STR.noRumor.replace('{name}', D.NPCS[bld().npc].name), 'bad'); return emit(); }
-    const day = dayOf(S.t); const free = S.freeRumor[S.loc] !== day && (!fr || fr.free); const drink = S.fDrink && S.fDrink.loc === S.loc && S.fDrink.day === day; // DEV-CRAFT2 下酒：當天半價
+    const rr = NPC && NPC.relRumor ? NPC.relRumor(bld().npc) : null; // DEV-NPC-B1：仇家不賣傳聞；熟人茶攤主每日多一則免費
+    if (rr && rr.none) { log(D.REL_STR.rumorNo.replace('{who}', rr.who), 'bad'); return emit(); }
+    const day = dayOf(S.t); const xr = !!(rr && rr.extra && S.freeRumor[S.loc] === day); const free = (S.freeRumor[S.loc] !== day || xr) && (!fr || fr.free); const drink = S.fDrink && S.fDrink.loc === S.loc && S.fDrink.day === day; // DEV-CRAFT2 下酒：當天半價
     const cost = free ? 0 : drink ? Math.ceil(innCost().rumor / 2) : innCost().rumor;
     if (S.rumors.length >= D.RUMOR.max) { log('傳聞記得太多了，先去查證幾則再說。', 'bad'); return emit(); }
     if (S.silver < cost) { log('銀兩不足，請不起酒。', 'bad'); return emit(); }
-    S.silver -= cost; S.freeRumor[S.loc] = day;
+    S.silver -= cost; S.freeRumor[S.loc] = day; if (xr && free) NPC.relRumorUsed(bld().npc);
     const r = newRumor(truthW(D.RUMOR.truth));
     passTime(0.5, { food: 0, fat: 0 });
     gainProf('tan', 6);
@@ -1844,7 +1852,8 @@ window.SHL = (function () {
   function cheapRumor() {
     if (S.scene !== 'town' || !S.street || D.NPCS[S.street].act !== 'rumor') return;
     if (S.rumors.length >= D.RUMOR.max) { log('傳聞記得太多了，先去查證幾則再說。', 'bad'); return emit(); }
-    if (!pay(1)) return;
+    const rr = NPC && NPC.relRumor ? NPC.relRumor(S.street) : null; // DEV-NPC-B1：熟人乞兒每日一則不收錢
+    if (rr && rr.extra) NPC.relRumorUsed(S.street); else if (!pay(1)) return;
     const r = newRumor(truthW({ true: 20, guard: 20, strong: 10, gone: 35, bait: 15 }));
     gainProf('tan', 3);
     log('給了一文錢。' + D.NPCS[S.street].name + '說：' + r.text);
@@ -3661,6 +3670,7 @@ window.SHL = (function () {
       maxHp, attrVal, profLv, gainProf, repOf, repOk, addRep, townOf, enterNode, retreatChance, fullName, fmtTime, fmtClock, dayOf, phaseOf, bld, inBld, place, known, HOOKS,
       canAdd, nodeState, gatherFat, perk, stackOf, // DEV-ROUTE 用；stackOf：DEV-BLACK
       ext: (id, h) => { EXT[id] = h; }, boundIt, // DEV-MIL 用
+      sleepToMorning, // DEV-NPC-B1：借宿
       // DEV-DYN 用
       arrive, wri, pickW, gameEvent, itemName, lootEq, questProgress, riskR, walkMult, tideOn, inTide, townHurt, seasonOf, weatherAt, routeRisk, priceTable, avgPrice, localBeast, removeMat, newDay, worldTick, loadBand, buysHere, priceBonus }, // priceBonus：DEV-SICK 流浪商人
     _debug: { season: (on) => SEASON && SEASON.set(on), passTime, sleepFoodCost, addItem, die, startCombat, newEq, gainProf, addRumor, worldTick, lootEq, addRep, addCodex, addCorrupt,
