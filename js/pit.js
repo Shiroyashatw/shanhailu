@@ -123,10 +123,11 @@ window.SHL_PIT = (function () {
   }
   function nightly(d) { const r = pickF(d, 'n', []); if (r) beastBout(d, 'n' + d, r, beastFor(r.s), true); }
   function big(d) {
-    const x = X(), top = x.rank.filter((q) => q !== 0 && q !== busy()).slice(0, 4);
-    if (x.king === 0 && x.fought !== d) { x.king = null; x.me.title = null; K.log(STR.lostKing, 'bad'); }
+    const x = X(), top = x.rank.filter((q) => q !== 0 && q !== busy()).slice(0, 4), me = x.bigMe && x.bigMe.d === d ? x.bigMe : null;
+    if (x.king === 0 && !me && top.length >= 2) { x.king = null; x.me.title = null; K.log(STR.lostKing, 'bad'); } // 坑王要打人對人那一場（DEV-ARENA-c）
     const used = [];
-    if (top.length >= 2) {
+    if (me) used.push(me.a, me.b);   // 你挑了人對人那一場、已經打過（DEV-ARENA-c）：那兩位不再排獸場
+    else if (top.length >= 2) {
       const i = Math.floor(K.wrnd('pit-big', d, 0) * top.length); let j = Math.floor(K.wrnd('pit-big', d, 1) * (top.length - 1)); if (j >= i) j++;
       used.push(top[i], top[j]); manBout(d, 'b' + d + '-0', top[i], top[j], true);
     }
@@ -203,6 +204,7 @@ window.SHL_PIT = (function () {
     else { const i = R.indexOf(0); [i - 1, i + 1, i - 2, i + 2, i - 3, i + 3].forEach((j) => { if (out.length < 2 && R[j] !== undefined && R[j] !== 0) out.push({ kind: 'man', pid: R[j], s: entry(R[j]).s }); }); }
     const last = x.me.last || 1, B = P.beasts.filter((b) => !b[2]).sort((a, b) => Math.abs(a[1] - last) - Math.abs(b[1] - last) || a[1] - b[1])[0];
     out.push({ kind: 'beast', beast: B[0], s: B[1] });
+    const bo = bigOffer(x, d); if (bo) { if (x.king === 0) return [bo]; out.push(bo); } // DEV-ARENA-c：6.2 大場挑戰；坑王只能打這一場
     return out;
   }
   const foeId = (o) => (o.kind === 'beast' ? 'pit_' + o.beast : window.SHL_MAGIC ? window.SHL_MAGIC.pitFoe(o.pid, 'pit_s' + tierS(o.s)) : 'pit_s' + tierS(o.s)); // DEV-MAGIC-e：術者（js/magic.js pitFoe）
@@ -229,6 +231,7 @@ window.SHL_PIT = (function () {
     if (!fin && x.fought === d) { K.log(STR.fought, 'bad'); K.emit(); return false; }
     if (!o) return false;
     x.fought = d; s.overlay = null;
+    if (o.kind === 'big') x.bigMe = { d, a: o.pair[0], b: o.pair[1] }; // DEV-ARENA-c：開打就算替下了人對人那一場
     const id = foeId(o);
     K.startCombat([id], { type: 'event', ext: 'pit', node: P.node, noRetreat: true, foePid: o.pid, beast: o.beast, s: o.s, kind: o.kind, night: d, others: o.others });
     if (o.pid !== undefined && s.combat) {
@@ -258,7 +261,7 @@ window.SHL_PIT = (function () {
         K.log(tx(STR.winMan, { name: nm, fee: pay, eq: eqName }), 'good');
         if (kin || kinU) K.log(tx(STR.kin, { name: nm }));
         if (kin && N.relAdd) N.relAdd(kin, 'chou', P.kin.grudge, 'pit');
-        hist(d, (ctx.kind === 'man' ? 'p' : 'f') + d, 0, pid, 0);
+        hist(d, ctx.kind === 'big' ? 'b' + d + '-0' : (ctx.kind === 'man' ? 'p' : 'f') + d, 0, pid, 0);
         if (ctx.kind === 'semi') {
           const o = (ctx.others || []).filter((q) => alive(q) && entry(q));
           x.fin = { day: d, stage: 1, opp: o.length >= 2 ? manBout(d, 'f' + d + '-1', o[0], o[1], false) : o[0] };
@@ -310,6 +313,119 @@ window.SHL_PIT = (function () {
   }
   K.ext('pit', { combatEnd, after, choose() {}, done() {} });
 
+  // ================= 押注與大場挑戰（DEV-ARENA-c；SPEC-ARENA 6.7–6.8、6.2；定案：九 4 獸場輸率照 0.08、九 13 做） =================
+  // 只押銀兩、押場次的勝負，不新增任何對人的動作。存檔 S.pit.dy 多三格（舊檔讀到時補）：
+  //   bets:[{ bout, d, T, a, b, side, amt, ret, w }]（未結算的；bout 'self'＝押自己）, betN:[晚, 已押幾注], bigMe:{ d, a, b }（你替下了那晚大場的人對人）
+  // NPC 的場只開「下一個還沒打的排程點」那幾場：前一點打完，對手才排得出來。對手、勝負在下注當下照同一套世界擲骰
+  //   （wrnd('pit-' + 場 id, 日, 0)，跟 nightly／big／finals 同一個公式，沒有改）算好存進 w，押不押、押哪邊都不動擲骰。
+  //   到時對手換了（有人先死、被你打死、你替下了大場）就退錢：不會變成贏，所以「押了再去攪局」沒有好處。
+  // 你下場的那一場只能押自己（betSelf，上限＝出場費）；押對手的按鈕根本不存在。鬥王夜你在前四時，NPC 的場不開盤；決賽要等四強打完才知道對手，不開盤。
+  const BT = P.bet;
+  const back = (amt, ret) => Math.floor(amt * ret * 2) / 2;          // 往下取到 0.5 兩
+  const tierOf = (q) => { const F = FM(); return F && typeof q === 'number' && q > 0 ? F.tierOfV(F.npcFame(q)[0]) : 0; };
+  // 6.7：q＝min(0.97, p×(1＋σ))，σ 只往名氣大的那邊加；一賠 (1−抽成)÷q
+  function price(p, ta, tb) { const sg = clamp(BT.sigma * (ta - tb), 0, BT.sigmaCap), q = Math.min(BT.qCap, p * (1 + sg)), ret = (1 - BT.vig) / q; return { p, q, ret, back10: back(10, ret) }; }
+  function XB() { const x = X(); if (x) { if (!x.bets) x.bets = []; if (!x.betN || x.betN[0] !== night()) x.betN = [night(), 0]; } return x; }
+  const betCount = () => { const x = XB(); return x ? x.betN[1] : 0; };
+  // 大場人對人的兩位（跟 big() 同一個擲骰）
+  function bigPair(d) {
+    const top = X().rank.filter((q) => q !== 0 && q !== busy()).slice(0, 4); if (top.length < 2) return null;
+    const i = Math.floor(K.wrnd('pit-big', d, 0) * top.length); let j = Math.floor(K.wrnd('pit-big', d, 1) * (top.length - 1)); if (j >= i) j++;
+    return [top[i], top[j]];
+  }
+  // 6.2：有排名的玩家挑戰大場的人對人那一場（就算你今晚的那一場）：對上兩位裡排名高的那位，另一位這晚歇著
+  function bigOffer(x, d) {
+    if (!bigDay(d) || finalsDay(d) || !x.rank.includes(0) || x.fought === d || S().t >= at(d, P.big.at) || (x.bigMe && x.bigMe.d === d)) return null;
+    const pr = bigPair(d); if (!pr || !pr.every((q) => alive(q) && entry(q))) return null;
+    const opp = x.rank.indexOf(pr[0]) <= x.rank.indexOf(pr[1]) ? pr[0] : pr[1];
+    return { kind: 'big', pid: opp, s: entry(opp).s, pair: pr, other: opp === pr[0] ? pr[1] : pr[0] };
+  }
+  const points = (d) => [at(d, P.nightly.at)].concat(bigDay(d) || finalsDay(d) ? [at(d, P.big.at)] : []);
+  // 第 d 晚 T 那個排程點的場次（照 nightly／big／finals 的排法預先算；不動存檔）
+  function boutsAt(d, T) {
+    const x = X(), L = [], cap = T === at(d, P.nightly.at) ? BT.cap.night : BT.cap.big;
+    const beastB = (id, r, Bt) => L.push({ id, a: r.pid, b: Bt[0], pa: 1 - P.beastLose, w: K.wrnd('pit-' + id, d, 0) >= P.beastLose ? r.pid : Bt[0] });
+    const manB = (id, a, b) => { const ra = entry(a), rb = entry(b); if (!ra || !rb) return; const pa = winP(ra.s, rb.s); L.push({ id, a, b, pa, w: K.wrnd('pit-' + id, d, 0) < pa ? a : b }); };
+    if (T === at(d, P.nightly.at)) { const r = pickF(d, 'n', []); if (r) beastB('n' + d, r, beastFor(r.s)); }
+    else if (finalsDay(d)) {
+      if (x.rank.filter((q) => q === 0 || alive(q)).slice(0, P.finals.top).includes(0)) return null;
+      const top = x.rank.filter((q) => q !== 0 && q !== busy() && alive(q)).slice(0, P.finals.top);
+      if (top.length >= 4) manB('f' + d + '-0', top[0], top[3]);
+      if (top.length >= 3) manB('f' + d + '-1', top[1], top[2]);
+    } else {
+      const me = x.bigMe && x.bigMe.d === d ? x.bigMe : null, used = me ? [me.a, me.b] : bigPair(d) || [];
+      if (!me && used.length) manB('b' + d + '-0', used[0], used[1]);
+      const r1 = pickF(d, 'b1', used); if (r1) { used.push(r1.pid); beastB('b' + d + '-1', r1, beastFor(r1.s)); }
+      const R = x.roster.filter((r) => !used.includes(r.pid) && r.pid !== busy() && alive(r.pid)).sort((a, b) => b.s - a.s), bb = P.beasts.filter((b) => b[1] >= 5);
+      if (R.length) beastB('b' + d + '-2', R[0], bb[Math.floor(K.wrnd('pit-bb', d, 0) * bb.length)]);
+    }
+    L.forEach((o) => (o.cap = cap));
+    return { d, T, cap, bouts: L };
+  }
+  // 現在能押的場（20:00 補人之後、下一個還沒打的排程點）
+  function card() {
+    const x = X(); if (!x) return null;
+    const d = night(); if (x.upto < at(d, 1200)) return null;
+    const T = points(d).find((t) => t > x.upto), c = T ? boutsAt(d, T) : null;
+    if (c && x.oath !== null && bigOffer(x, d)) c.bouts = c.bouts.filter((o) => o.id !== 'b' + d + '-0'); // 你還能替下的那一場不開盤給你（6.7：你下場的那一場只能押自己）
+    return c;
+  }
+  function odds(bout, side) {
+    const c = card(), o = c && c.bouts.find((q) => q.id === bout); if (!o || (side !== o.a && side !== o.b)) return null;
+    return price(side === o.a ? o.pa : 1 - o.pa, tierOf(side), tierOf(side === o.a ? o.b : o.a));
+  }
+  function bet(bout, side, amt) {
+    const s = S(), x = XB(); if (!x || s.dead || s.combat || whyNot()) return false;
+    const c = card(), o = c && c.bouts.find((q) => q.id === bout); amt = Math.floor(+amt);
+    if (!o || (side !== o.a && side !== o.b) || !(amt >= 1) || amt > c.cap || amt > s.silver || x.betN[1] >= BT.perNight) return false;
+    const od = odds(bout, side); s.silver -= amt; x.betN[1]++;
+    x.bets.push({ bout, d: c.d, T: c.T, a: o.a, b: o.b, side, amt, ret: od.ret, w: o.w });
+    K.log(tx(STR.betDone, { name: who(side), amt, a: who(o.a), b: who(o.b) }));
+    K.commit(); return true;
+  }
+  // 押自己再下場（同一次 commit 存檔）；上限＝這一場的出場費
+  function betSelf(i, amt) {
+    const s = S(), x = XB(); if (!x || x.oath === null || s.dead || s.combat || whyNot()) return false;
+    const o = offer()[i], d = night(); amt = Math.floor(+amt);
+    if (!o || (o.kind !== 'semi' && o.kind !== 'final' && x.fought === d)) return false;
+    if (!(amt >= 1) || amt > fee(o.kind === 'beast' ? o.s : tierS(o.s), o.kind === 'beast') || amt > s.silver || x.betN[1] >= BT.perNight) return false;
+    const b = { bout: 'self', d, a: 0, b: o.pid !== undefined ? o.pid : o.beast, side: 0, amt, ret: selfOdds(o).ret };
+    s.silver -= amt; x.betN[1]++; x.bets.push(b); K.log(tx(STR.selfDone, { amt }));
+    if (fight(i)) return true;
+    s.silver += amt; x.betN[1]--; x.bets.pop(); return false;
+  }
+  function settle(b, w) {
+    const s = S(), v = { a: who(b.a), b: who(b.b), amt: b.amt };
+    if (w === undefined) { s.silver += b.amt; K.log(tx(STR.betVoid, v)); return; }
+    v.w = who(w); v.back = back(b.amt, b.ret);
+    if (w === b.side) { s.silver += v.back; s.stats.maxSilver = Math.max(s.stats.maxSilver, s.silver); K.log(tx(STR.betWin, v), 'good'); } else K.log(tx(STR.betLose, v), 'bad');
+  }
+  // 打完當下結算：NPC 的場用下注時存的 w（對手沒換的話跟實際一樣）；押自己的看你贏了沒（輸了就是死了）
+  TM.on('pit.bout', (ev) => {
+    const x = X(); if (!x || !x.bets || !x.bets.length) return;
+    x.bets = x.bets.filter((b) => {
+      const self = b.bout === 'self';
+      if (b.d !== ev.day || (self ? !(ev.a === 0 && ev.b === b.b) : b.bout !== ev.bout)) return true;
+      settle(b, self ? ev.win : ev.a === b.a && ev.b === b.b ? b.w : undefined);
+      return false;
+    });
+  });
+  // 排程點過了卻沒開打的（鬥士先死了）：退錢。押自己的那一場過了夜還在＝沒打成，一樣退（不會發生：死鬥只有贏或死）
+  K.ext('pitbet', { after() {
+    const x = X(); if (!x || !x.bets || !x.bets.length || S().combat) return;
+    x.bets = x.bets.filter((b) => { if (b.bout === 'self' ? b.d === night() : b.T > x.upto) return true; settle(b); return false; });
+  }, combatEnd() {}, choose() {}, done() {} });
+  // 給 DEV-CASINO-b：今晚有場次的鬥士 pid（打過的＋還沒打的；鬥坑還沒開始跑＝[]）。名字已約定
+  function tonight() {
+    const x = X(); if (!x) return [];
+    const d = night(), out = new Set(), add = (q) => { if (typeof q === 'number' && q > 0) out.add(q); };
+    x.hist.forEach((h) => { if (h[0] === d) { add(h[2]); add(h[3]); } });
+    points(d).forEach((T) => { if (T > x.upto) { const c = boutsAt(d, T); if (c) c.bouts.forEach((o) => { add(o.a); add(o.b); }); } });
+    if (finalsDay(d)) x.rank.filter((q) => q !== 0 && alive(q)).slice(0, P.finals.top).forEach(add);
+    return [...out];
+  }
+  const BET = { bet, betSelf, odds, card, price, back, betCount, tonight };
 
-  return { open: () => open(false), sign, offer, fight, watch, bury, fee, selfOdds, process, ensure, whyNot, X, entry, night, nameOf, who };
+
+  return Object.assign({ open: () => open(false), sign, offer, fight, watch, bury, fee, selfOdds, process, ensure, whyNot, X, entry, night, nameOf, who }, BET);
 })();
