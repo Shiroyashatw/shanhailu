@@ -7,7 +7,10 @@
  * DEV-DUN-b 做：每一步之後的怪物回合（巡邏、守點、感知、追擊、追丟回家、吃餌、受困、愣住）、先手判定（4.5 全表）、
  *   等、熄燈、點燈與火把、丟生肉、下夾子、側耳細聽、休息房的門（F.rest，房間由 c 放）、照明值與視野、自動走被追就停。
  *   r.light = { lit, lantern: 這份油剩幾步, torch: 火把剩幾步, spell: 照明術剩幾步 }；一層另記 F.t（這層走了幾步）、F.heard（偵察聽到的）。
- * 留給 DEV-DUN-c：rooms／traps、菁英、channel（可以用 spend() 一步一步過）；DEV-DUN-d：掉落層級、深層倍率、其他三座。
+ * DEV-DUN-c 做：房間內容（陷阱的察覺／觸發／拆、寶箱的開與撬、事件（處理器在 js/dun_events.js）、休息房的歇腳／生火／睡、採集點）、菁英（生命 ×1.5、
+ *   傷害 ×1.2、銀 ×2＋必掉一件）、回程卷軸、channel（吟唱 n 步）與回程術接口（SHL_MAGIC.dunRecall）。房間內容的擲骰一律世界擲骰（roll：這一輪、這一層固定）。
+ *   一趟另記 r.escort（帶著撿骨人）、r.blessed（供桌上過香）；一層另記 F.restFire（休息房的火燒到幾時）。
+ * 留給 DEV-DUN-d：掉落層級（箱子、菁英、王現在照舊表：地城 silver／loot，高一級＝王的 loot）、深層倍率、其他三座的搬遷。
  */
 'use strict';
 (function () {
@@ -36,15 +39,24 @@
   const cur = () => { const S = K.S, r = S && S.dun && on(S.loc) && S.dun[S.loc]; return r && r.at ? r : null; };
   function floorOf(id, f) {
     const r = rec(id);
-    if (!r.floors[f]) {
-      const g = DG(id), z = SZ(id), grid = g.grid || z.grid, n = total(id), cnt = Object.assign({}, D.DUN_COUNT[g.size], g.count);
-      const bossFloor = f === z.core - 1 || f === n - 1;
-      const tag = 'dun:' + id + ':' + (f + 1), d0 = cycleStart(id, r.cycle);
-      r.floors[f] = GEN.gen({ w: grid[0], h: grid[1], open: z.open, loop: z.loop, minMain: z.minMain, pool: poolOf(g, f), nMon: cnt.mon, minFromUp: D.DUN_MON.minFromUp,
-        boss: bossFloor ? g.boss.foes : null, next: bossFloor && f < n - 1, modeOf }, (i) => K.wrnd(tag, d0, i));
-    }
+    if (!r.floors[f]) { const tag = 'dun:' + id + ':' + (f + 1), d0 = cycleStart(id, r.cycle); r.floors[f] = GEN.gen(genOpts(id, f), (i) => K.wrnd(tag, d0, i)); }
     return r.floors[f];
   }
+  // 生成一層的參數（測試與模擬也用：拿掉 content 就是 DEV-DUN-b 的那一層，格局、怪群、巡邏路線完全一樣）
+  function genOpts(id, f) {
+    const g = DG(id), z = SZ(id), grid = g.grid || z.grid, n = total(id), cnt = Object.assign({}, D.DUN_COUNT[g.size], g.count);
+    const bossFloor = f === z.core - 1 || f === n - 1;
+    return { w: grid[0], h: grid[1], open: z.open, loop: z.loop, minMain: z.minMain, pool: poolOf(g, f), nMon: cnt.mon, minFromUp: D.DUN_MON.minFromUp,
+      boss: bossFloor ? g.boss.foes : null, next: bossFloor && f < n - 1, modeOf, content: contentOf(id, g, f, cnt) };
+  }
+  // 房間內容的數量與表（3.3、4b、9.2）：數量照 DUN_COUNT（地城可用 count 覆寫），菁英第 2 層起；小型的休息房是每層的機率
+  function contentOf(id, g, f, cnt) {
+    const T = theme(id), C = D.DUN_CHEST, deep = Math.max(0, f - SZ(id).core + 1), rest = Array.isArray(cnt.rest) ? cnt.rest[Math.min(f, cnt.rest.length - 1)] : cnt.rest;
+    return { chest: cnt.chest, event: cnt.event, gather: cnt.gather, trap: cnt.trap, elite: f >= 1 ? cnt.elite : 0, rest,
+      traps: g.traps || T.traps, events: g.events || T.events, gatherList: g.gather || T.gather, mats: T.mats,
+      lockP: C.lockP + deep * D.DUN_DEEP.lockAdd, upP: C.upP, eqP: C.eqP, loot: g.loot, lootUp: g.boss.loot, silver: g.silver };
+  }
+  const theme = (id) => D.DUN_THEMES[DG(id).theme] || D.DUN_THEMES.kiln;
   // pool 的鍵是 1 起的層；沒寫的層用前一層的
   function poolOf(g, f) { for (let k = f + 1; k > 0; k--) if (g.pool[k]) return g.pool[k]; return g.pool[Object.keys(g.pool)[0]]; }
 
@@ -62,6 +74,7 @@
     const d = sight(F, at); let s = F.seen.split('');
     d.forEach((v, k) => { if (v >= 0) s[k] = '1'; });
     F.seen = s.join('');
+    spot(F, d);
   }
   const monAt = (F, k) => F.mons.find((m) => idx(F, m.x, m.y) === k);
   const visibleMons = (F, at) => { const d = sight(F, at); return F.mons.filter((m) => d[idx(F, m.x, m.y)] >= 0); };
@@ -133,10 +146,21 @@
     const r = cur(), S = K.S, id = S.loc; if (!r || S.combat || S.dead) return false;
     if (!atStair(r).length) { K.log(STR.log.notStair, 'bad'); K.emit(); return false; }
     const h = STP.outH * (r.at.f + 1);
-    r.at = null; r.prev = null; r.carry = null;
+    leave(r);
     K.passTime(h);
     K.log(tx(STR.log.out, { name: D.NODES[id].name, m: Math.round(h * 60) }));
     K.commit(); return true;
+  }
+
+  // 出到地城外（樓梯撤出、回程卷軸、回程術共用）：帶出來的撿骨人在這時才算救出（4b.3）
+  function leave(r) {
+    r.at = null; r.prev = null; r.carry = null;
+    if (r.escort) {
+      r.escort = false;
+      if (window.SHL_FAVOR) window.SHL_FAVOR.add('shigu', 2, 'dun_bone');
+      if (window.SHL_DYN) window.SHL_DYN.law('alms', { seen: true });
+      K.log(STR.log.escortOut, 'good');
+    }
   }
 
   // ================= 走 =================
@@ -144,7 +168,7 @@
   function pathTo(r, k) {
     const F = r.floors[r.at.f], s = idx(F, r.at.x, r.at.y);
     if (F.seen[k] !== '1') return null;
-    const d = GEN.bfs(F, s, (j) => F.seen[j] === '1' && (j === k || !monAt(F, j)));
+    const d = GEN.bfs(F, s, (j) => F.seen[j] === '1' && (j === k || (!monAt(F, j) && !trapKnown(F, j))));
     if (d[k] < 0) return null;
     const path = [k];
     while (d[path[0]] > 1) { const c = path[0]; path.unshift(GEN.adj(F, c).find((j) => d[j] === d[c] - 1)); }
@@ -156,11 +180,12 @@
     const F = r.floors[r.at.f], path = pathTo(r, idx(F, x, y));
     if (!path) { K.log(STR.log.noPath, 'bad'); K.emit(); return false; }
     for (let i = 0; i < path.length; i++) {
-      const k = path[i], seen0 = visibleMons(F, r.at), ch0 = F.mons.filter((m) => m.st === 'chase');
+      const k = path[i], seen0 = visibleMons(F, r.at), ch0 = F.mons.filter((m) => m.st === 'chase'), tr0 = F.traps.filter((t) => t.found).length;
       const bm = i > 0 && i < path.length - 1 && monAt(F, k); // 自動走的路上被怪擋住（終點以外）：停
       if (bm) { K.log(tx(STR.log.blocked, { what: monName(bm) })); break; }
       step(r, F, k);
-      if (S.combat || S.dead || !r.at) break;
+      if (S.combat || S.dead || !r.at || S.event) break;
+      if (i < path.length - 1 && F.traps.filter((t) => t.found).length > tr0) { K.log(STR.log.stopTrap); break; } // 察覺陷阱就停（AC-DUN-12）
       const nw = visibleMons(F, r.at).filter((m) => !seen0.includes(m));
       if (nw.length) { K.log(tx(STR.log.stop, { what: monName(nw[0]) })); break; }
       const cw = F.mons.filter((m) => m.st === 'chase' && !ch0.includes(m));
@@ -177,7 +202,12 @@
     tick(r, 1); burn(r); if (S.dead) return;
     const m = monAt(F, k);
     if (m) return fight(r, F, m, m.boss || aware(m) ? 'normal' : 'stun'); // 你走進牠的格（4.5 第 1、2、5 列）
+    const t = trapAt(F, k);
+    if (t) { t.done = true; spring(r, t.k); if (S.dead) return; } // 沒察覺、或察覺了硬走（4b.1）
     monTurn(r, F, vis);
+    if (S.combat || S.dead || !r.at) return;
+    const rm = roomAt(F, k);
+    if (rm && rm.k === 'event' && !rm.done && !rm.met) openEvent(r, F, rm); // 事件房：走進去才知道是哪一件
   }
   // 原地過一步（等、點燈、丟肉…）：時間照走、怪物照動。被碰上回 false
   function pass(r, F) {
@@ -272,6 +302,9 @@
     if (lightOf(r) >= 1) s += LT.litSense;
     if (band === 'heavy' || band === 'over') s += MON.loadAdd;
     if (K.profLv('tanyou') >= MON.quietLv) s -= 1;
+    if (r.escort) s += 1; // 帶著撿骨人走（4b.3）
+    // 熄燈（照明 0）時，還沒盯上你的怪再 −darkSub，下限 darkMin（可以到 0：走到牠隔壁也不一定發現）；已經在追的不受影響（4.3，2026-11-30 依製作人決定調整）
+    if (!lightOf(r) && !aware(m)) return Math.max(MON.darkMin, s - (m.foes.some((e) => EN(e).beast) ? MON.darkBeast : MON.darkSub)); // 野獸靠鼻子，減得少
     return Math.max(1, s);
   }
   const aware = (m) => m.st === 'chase' || m.st === 'dazed';
@@ -281,10 +314,11 @@
   const hidden = (r, F) => !!(F.rest && F.rest[0] === r.at.x && F.rest[1] === r.at.y);
   // vis：這一步之前你看得到的怪群（決定牠撲上來時是不是伏擊）
   function monTurn(r, F, vis) {
-    const me = idx(F, r.at.x, r.at.y), hide = hidden(r, F);
+    const me = idx(F, r.at.x, r.at.y), hide = hidden(r, F), seeNow = sight(F, r.at);
     const t = (F.t = (F.t || 0) + 1);
     for (const m of F.mons.slice()) {
       if (m.boss) continue; // 首領不動，守在王房
+      if (m.react > 0) { m.react--; continue; } // 剛發現你：還在愣著（react 大於 1 步時）
       // 吃餌、受困、愣住：等完才動
       if (m.wait > 0) {
         if (--m.wait > 0) continue;
@@ -299,7 +333,13 @@
         // 餌：野獸只要肉在感知 +2 以內就先去吃（4.6）
         const meat = beast && F.marks.find((k) => k.k === 'meat' && dMe[idx(F, k.x, k.y)] >= 0 && dMe[idx(F, k.x, k.y)] <= sense + MON.baitAdd);
         if (meat) { m.st = 'lure'; m.tgt = [meat.x, meat.y]; }
-        else if (felt) { m.st = 'chase'; m.tgt = [r.at.x, r.at.y]; m.lost = 0; }
+        else if (felt) {
+          const fresh = m.st !== 'chase';
+          m.st = 'chase'; m.tgt = [r.at.x, r.at.y]; m.lost = 0;
+          // 剛發現你：看得見的怪這一步先不動，下一步才靠近，讓你來得及退開或繞路（4.5，2026-11-30 依製作人決定調整）；
+          //   你看不見的照舊直接撲過來（不然摸黑就沒有伏擊）。m.spot 記下是第幾步發現的（畫面標「剛發現你」）
+          if (fresh && MON.react > 0 && seeNow[here] >= 0) { m.spot = t; m.react = MON.react - 1; break; }
+        }
         else if (m.st === 'lure') m.st = 'back'; // 肉被別群吃掉了
         const goal = target(m);
         if (!goal) break;
@@ -344,7 +384,7 @@
   const OPEN = { stun: { stun: 1 }, ambush: { ambush: true }, normal: {}, seen: {} };
   function fight(r, F, m, open) {
     const id = K.S.loc;
-    const ctx = { type: 'dun', ext: 'dun', node: id, floor: r.at.f, label: floorName(id, r.at.f), g: m.g, boss: !!m.boss, open, at: [r.at.x, r.at.y] };
+    const ctx = { type: 'dun', ext: 'dun', node: id, floor: r.at.f, label: floorName(id, r.at.f), g: m.g, boss: !!m.boss, elite: !!m.elite, open, at: [r.at.x, r.at.y] };
     if (open === 'ambush') K.log(tx(STR.log.ambush, { what: monName(m) }), 'bad');
     else if (open === 'seen') K.log(tx(STR.log.seen, { what: monName(m) }));
     K.startCombat(m.foes, ctx, OPEN[open]);
@@ -353,7 +393,14 @@
   // 撤退過的怪群：開場生命照上次結束時
   TM.on('combat.start', (e) => {
     if (!e.ctx || e.ctx.type !== 'dun') return;
-    const { m } = ctxRec(e.ctx); if (!m) return;
+    const { r, m } = ctxRec(e.ctx); if (!m) return;
+    // 菁英：生命 ×1.5、傷害 ×1.2（同墓主不安的掛法，rollIntent 讀 dmgMul）
+    if (m.elite) e.enemies.forEach((en) => {
+      en.hp = en.max = Math.round(en.max * D.DUN_ELITE.hp); en.dmgMul = (en.dmgMul || 1) * D.DUN_ELITE.dmg;
+      if (en.intent && en.intent.range) en.intent.range = en.intent.range.map((x) => Math.round(x * D.DUN_ELITE.dmg));
+    });
+    // 供桌上過香：下一場對方開場站不穩（4b.3；規格寫會心 +10%，戰鬥段不歸這一包改，先用失衡代替）
+    if (r && r.blessed) { r.blessed = false; e.enemies.forEach((en) => { en.stag = Math.max(en.stag || 0, 1); en.charged = false; }); K.log(STR.log.blessed, 'good'); }
     if (m.hp) e.enemies.forEach((en, i) => { if (m.hp[i] !== undefined) en.hp = Math.max(1, Math.min(en.max, m.hp[i])); });
     // 踩過捕獸夾：開場失衡（同山獵盟的設陷），少 15% 生命（4.6）
     if (m.trapped) {
@@ -373,6 +420,10 @@
       gains.push(K.lootEq(K.pickW(B.loot)));
       if (B.extra) gains.push({ k: B.extra[0], n: B.extra[1] });
       if (B.codex) G._debug.addCodex(B.codex, D.NODES[ctx.node].name);
+    } else if (ctx.elite) {
+      // 菁英：銀 ×2＋必掉一件，照王的表（高一級；DEV-DUN-d 換甲1–甲6）
+      silver += 2 * K.ri(g.silver[0], g.silver[1]);
+      gains.push(K.lootEq(K.pickW(g.boss.loot)));
     } else {
       silver += K.ri(g.silver[0], g.silver[1]);
       if (K.rnd() < 0.6) gains.push(K.lootEq(K.pickW(g.loot)));
@@ -417,12 +468,195 @@
       K.log(STR.log.deep, 'good');
     } else F.down = F.boss.slice();
   }
-  K.ext('dun', { choose: () => {}, done: () => K.enterNode(K.S.loc), combatEnd });
+  K.ext('dun', { choose: (k, ev) => evChoose(k, ev), done: () => K.enterNode(K.S.loc), combatEnd });
+
+  // ================= 房間內容（4b；DEV-DUN-c） =================
+  const TR = D.DUN_TRAP, CH = D.DUN_CHEST, RS = D.DUN_REST, SICK = () => window.SHL_SICK;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  // 這一輪、這一層的世界擲骰（同一輪結果固定，讀檔重來也一樣；不吃 S.rng）
+  const roll = (r, tag, i) => K.wrnd('dunx:' + K.S.loc + ':' + (r.at.f + 1) + ':' + tag, cycleStart(K.S.loc, r.cycle), i || 0);
+  const trapAt = (F, k) => F.traps.find((t) => !t.done && idx(F, t.x, t.y) === k);
+  const trapKnown = (F, k) => { const t = trapAt(F, k); return !!(t && t.found); };
+  const roomAt = (F, k) => F.rooms.find((x) => idx(F, x.x, x.y) === k);
+  const here = (r) => { const F = r.floors[r.at.f], k = idx(F, r.at.x, r.at.y); return { F, k, rm: roomAt(F, k) }; };
+  const detP = (r) => clamp(TR.det0 + (K.attrVal('ling') - 10) * TR.detLing + K.profLv('tanyou') * TR.detTan + lightOf(r) * TR.detLight, TR.detMin, TR.detMax);
+  const disP = () => clamp(TR.dis0 + K.profLv('tanyou') * TR.disTan, TR.dis0, TR.disMax);
+  const pickP = () => Math.min(CH.pickMax, (K.countItem('pickaxe') ? CH.pickAxe : CH.pick0) + (K.attrVal('li') - 10) * CH.pickLi);
+  // 察覺：陷阱第一次進到視野 range 步內判一次（4b.1）；察覺了給探幽熟練
+  function spot(F, d) {
+    const r = cur(); if (!r) return;
+    F.traps.forEach((t, i) => {
+      const v = d[idx(F, t.x, t.y)]; if (t.done || t.found || t.rolled || v < 0 || v > TR.range) return;
+      t.rolled = true;
+      if (roll(r, 'det', i) < detP(r)) { t.found = true; K.gainProf('tanyou', 2); K.log(tx(STR.log.spot, { name: D.DUN_TRAPS[t.k].name }), 'good'); }
+    });
+  }
+  // 觸發一個陷阱（踩到、拆失敗、撬箱失敗）：照 D.DUN_TRAPS
+  function spring(r, kind) {
+    const T = D.DUN_TRAPS[kind], S = K.S, out = [];
+    const hp = (T.hpPct ? Math.round(K.maxHp() * T.hpPct) : 0) + (T.hp || 0);
+    if (hp) { S.hp -= hp; out.push(tx(STR.fx.hp, { n: hp })); }
+    if (T.fat) { S.fat = clamp(S.fat + T.fat, 0, 100); out.push(tx(STR.fx.fat, { n: T.fat })); }
+    if (T.dark && r.light.lit) { r.light.lit = false; out.push(STR.fx.dark); }
+    K.log(tx(STR.log.sprung, { name: T.name, fx: out.join('，') || STR.fx.none }), 'bad');
+    if (K.checkDeath(T.name)) return;
+    if (T.cor) G._debug.addCorrupt(T.cor);
+    if (T.wound && SICK() && SICK().woundCheck) SICK().woundCheck();
+    if (T.sick && SICK()) SICK().trigger(T.sick[0], 'dun', T.sick[1]);
+  }
+  // 相鄰、有接通、察覺了還沒拆的陷阱
+  function trapNear(r) { const { F, k } = here(r); return F.traps.find((t) => t.found && !t.done && GEN.adj(F, k).includes(idx(F, t.x, t.y))) || null; }
+  // 拆（3 步）：失敗照觸發；成敗都給探幽熟練
+  function disarm() {
+    const r = cur(); if (!r || K.S.combat || !trapNear(r)) return false;
+    return spend(STP.disarm, (r, F) => {
+      const t = trapNear(r); if (!t) return;
+      t.done = true; K.gainProf('tanyou', 3);
+      if (roll(r, 'dis', F.traps.indexOf(t)) < disP()) K.log(tx(STR.log.disarm, { name: D.DUN_TRAPS[t.k].name }), 'good');
+      else { K.log(STR.log.disarmFail, 'bad'); spring(r, t.k); }
+    });
+  }
+  // 寶箱：無鎖開 3 步；上鎖撬 6 步，失敗觸發箱上的機關（主題陷阱表抽、不判察覺），可以再撬（4b.2）
+  function chest() {
+    const r = cur(); if (!r || K.S.combat) return false;
+    const c = here(r).rm; if (!c || c.k !== 'chest' || c.done) return false;
+    if (!c.d.lock) return spend(STP.open, (r) => takeChest(r, c));
+    return spend(STP.pick, (r, F) => {
+      const ci = F.rooms.indexOf(c); c.tries = (c.tries || 0) + 1;
+      if (roll(r, 'pick:' + ci, c.tries) < pickP()) { K.log(STR.log.picked, 'good'); takeChest(r, c); return; }
+      const T = theme(K.S.loc).traps; K.log(STR.log.pickFail, 'bad');
+      spring(r, T[Math.floor(roll(r, 'pickTrap:' + ci, c.tries) * T.length)]);
+    });
+  }
+  function takeChest(r, c) {
+    const S = K.S, d = c.d, got = [];
+    c.done = true;
+    if (d.silver) { S.silver += d.silver; got.push(tx(STR.fx.silver, { n: d.silver })); if (r.run) r.run.silver += d.silver; }
+    const add = (it) => { const lost = K.addItem(it); got.push(K.itemName(it) + (it.n > 1 ? ' ×' + it.n : '') + (lost ? STR.fx.lost : '')); };
+    if (d.eq) { add(K.lootEq(d.eq)); if (r.run) r.run.eq++; }
+    if (d.mat) add({ k: d.mat[0], n: d.mat[1] });
+    K.log(tx(STR.log.chest, { what: got.join('、') }), 'good');
+  }
+  // 採集點（4b.5）：時間、疲累、收成照野外（採藥 12 步、挖礦 24 步；每步已給 0.25 疲累，差的做完補上）
+  function gather() {
+    const r = cur(); if (!r || K.S.combat) return false;
+    const c = here(r).rm; if (!c || c.k !== 'gather' || c.d.left <= 0) return false;
+    const n = STP[c.d.kind], extra = K.gatherFat(c.d.kind) * ((n * STP.min) / 60) - n * STP.fat;
+    return spend(n, () => {
+      c.d.left--; if (c.d.left <= 0) c.done = true;
+      K.S.fat = clamp(K.S.fat + extra, 0, 100);
+      K.gatherYield({ id: 'dun', kind: c.d.kind, item: c.d.item });
+    });
+  }
+  // 休息房（4b.4、5.5）：歇腳、生火、睡；門閂上時怪物進不來（hidden）
+  const inRest = (r) => hidden(r, r.floors[r.at.f]);
+  const fireOn = (F) => (F.restFire || 0) > K.S.t;
+  const fireOk = () => K.countItem('wood') >= 2 && K.countItem('tinder') >= 1;
+  function restAct(kind) {
+    const r = cur(); if (!r || K.S.combat || !inRest(r)) return false;
+    if (kind === 'rest') return spend(STP.rest, () => { K.S.fat = clamp(K.S.fat - RS.restFat, 0, 100); K.log(tx(STR.log.rest, { n: RS.restFat })); });
+    if (kind === 'fire') {
+      if (fireOn(r.floors[r.at.f]) || !fireOk()) return false;
+      return spend(STP.fire, (r, F) => { K.removeItem('wood', 2); K.removeItem('tinder', 1); F.restFire = K.S.t + RS.fireH * 60; K.gainProf('ying', 4); K.log(tx(STR.log.fire, { h: RS.fireH })); });
+    }
+    if (kind === 'sleep') {
+      // 睡 8 小時：時間一次過完（飽食照露宿每小時 2），之後怪物照走 96 步——你在閂上的門後，牠們進不來，醒來門外可能有怪
+      const S = K.S, F = r.floors[r.at.f], lit = fireOn(F), rec = RS.sleepRec * (lit ? 1 : D.CAMP.NOFIRE_REC) * (K.countItem('bedroll') ? D.WX.CAMP.BEDROLL_REC : 1);
+      const vis = visG(F, r.at);
+      if (SICK()) SICK().beginSleep('camp');
+      K.passTime(RS.sleepH, { food: 2 * RS.sleepH, fat: -rec });
+      if (SICK()) SICK().endSleep();
+      if (S.dead) return K.commit();
+      for (let i = 0; i < STP.sleep && !S.combat; i++) monTurn(r, F, vis);
+      K.gainProf('ying', 8);
+      K.log(tx(STR.log.sleep, { h: RS.sleepH, n: Math.round(rec) }) + (lit ? '' : STR.log.sleepCold));
+      K.commit(); return true;
+    }
+    return false;
+  }
+
+  // ================= 吟唱與回程（5.6） =================
+  // channel(n, onDone, onBreak)：吟唱 n 步（spend），每步怪物照動；被碰上就打斷、呼叫 onBreak（SPEC-MAGIC 的法術也走這裡）
+  function channel(n, onDone, onBreak) {
+    const ok = spend(n, onDone);
+    if (!ok && onBreak) onBreak();
+    return ok;
+  }
+  // 回程卷軸：讀 2 步，讀完才扣、立刻到地城外；被碰上就斷、不消耗
+  function scroll() {
+    const r = cur(); if (!r || K.S.combat || !K.countItem('scroll_back')) return false;
+    const id = K.S.loc;
+    return channel(STP.scroll, (r) => { K.removeItem('scroll_back', 1); leave(r); K.log(tx(STR.log.scroll, { name: D.NODES[id].name })); }, () => K.log(STR.log.scrollBreak, 'bad'));
+  }
+  // 回程術（接口，術本身在 DEV-MAGIC）：魔法包提供 SHL_MAGIC.dunRecall()——付 MP 等代價、能唸就回 true；之後吟唱 recall 步
+  //   （SHL_MAGIC.dunRecallSteps 可覆寫）；被打斷時呼叫 SHL_MAGIC.dunRecallBreak（有的話）。SHL_MAGIC 沒有 dunRecall 時這個選項不出現
+  const recallOk = () => !!(window.SHL_MAGIC && typeof window.SHL_MAGIC.dunRecall === 'function');
+  function recall() {
+    const r = cur(), M = window.SHL_MAGIC; if (!r || K.S.combat || !recallOk() || !M.dunRecall()) return false;
+    const id = K.S.loc;
+    return channel(M.dunRecallSteps || STP.recall, (r) => { leave(r); K.log(tx(STR.log.recall, { name: D.NODES[id].name })); }, () => { if (M.dunRecallBreak) M.dunRecallBreak(); K.log(STR.log.recallBreak, 'bad'); });
+  }
+
+  // ================= 事件（4b.3；SPEC-EVT 小事件的格式，處理器在 js/dun_events.js 登記進 SHL_DUN.EVENTS） =================
+  const EVENTS = {};
+  const EVS = () => D.DUN_EV_STR;
+  // 處理器拿到的 x：r、F、room、ev、id、theme、themeId、deep；roll(tag, i) 這一件的世界擲骰；spend(n, fn) 花 n 步再做（被碰上就斷、事件留著）；
+  //   res(text, cls, keep) 寫結果（keep＝還沒了結，之後站在這格還能再開）；reopen(text) 換說明重開選項
+  function evCtx(r, F, room, ev) {
+    const id = K.S.loc, ri = F.rooms.indexOf(room);
+    const show = () => { K.S.event = ev; K.S.scene = 'event'; };
+    return {
+      r, F, room, ev, id, theme: theme(id), themeId: DG(id).theme, deep: Math.max(0, r.at.f - SZ(id).core + 1),
+      roll: (tag, i) => roll(r, 'ev:' + ri + ':' + tag, i),
+      spend: (n, fn) => { K.S.event = null; K.S.scene = 'dungeon'; return spend(n, () => { show(); fn(); }); },
+      res: (text, cls, keep) => { show(); ev.result = text; ev.dyn.opts = []; if (!keep) room.done = true; K.log(text, cls); },
+      reopen: (text) => { show(); ev.dyn.text = text; ev.dyn.opts = optsOf(ev, r, F, room); },
+    };
+  }
+  function optsOf(ev, r, F, room) {
+    const E = EVENTS[ev.h], T = EVS()[ev.h], x = evCtx(r, F, room, ev);
+    return E.opts(x).map((k) => ({ k, label: T.opts[k][0], note: T.opts[k][1], off: E.off ? !!E.off(x, k) : false }));
+  }
+  function openEvent(r, F, room) {
+    const h = room.d.id; if (!EVENTS[h]) return false;
+    room.met = true;
+    const ev = { id: 'dun', ext: 'dun', dest: K.S.loc, h, ri: F.rooms.indexOf(room), result: null, dyn: { title: EVS()[h].title, text: EVS()[h].text, opts: [] } };
+    ev.dyn.opts = optsOf(ev, r, F, room);
+    K.S.event = ev; K.S.scene = 'event';
+    return true;
+  }
+  // 站在還沒了結的事件房：重開（目前格的鈕）
+  function eventHere() { const r = cur(); if (!r || K.S.combat) return false; const { F, rm } = here(r); if (!rm || rm.k !== 'event' || rm.done) return false; openEvent(r, F, rm); K.commit(); return true; }
+  function evChoose(k, ev) {
+    const r = cur(); if (!r) return;
+    const F = r.floors[r.at.f], room = F.rooms[ev.ri], E = EVENTS[ev.h]; if (!room || !E) return;
+    const x = evCtx(r, F, room, ev);
+    if (!E.opts(x).includes(k) || (E.off && E.off(x, k))) return;
+    E.choose(x, k);
+  }
+  // 事件用的小工具：在你旁邊冒出一群正在追你的怪（屍變）；把一面實牆打通（牆後的動靜）；這一層所有怪群都追你
+  function spawnNear(r, F, foes) {
+    const me = idx(F, r.at.x, r.at.y), k = GEN.adj(F, me).find((j) => !monAt(F, j)); if (k === undefined) return null;
+    const g = F.mons.reduce((a, m) => Math.max(a, m.g), 0) + 1, x = k % F.w, y = (k / F.w) | 0;
+    const m = { g, foes: foes.slice(), hp: null, x, y, home: [x, y], mode: 'guard', route: null, ri: 0, st: 'chase', tgt: [r.at.x, r.at.y], lost: 0, wait: 0, elite: false, boss: false };
+    F.mons.push(m); return m;
+  }
+  function openWall(r, F, p) {
+    const k = idx(F, p[0], p[1]), me = idx(F, r.at.x, r.at.y), lo = Math.min(k, me), hi = Math.max(k, me);
+    F.cell = F.cell.slice(0, k) + '2' + F.cell.slice(k + 1);
+    F.link[lo] |= hi === lo + 1 ? 1 : 2;
+    look(F, r.at);
+    return k;
+  }
+  const allChase = (r, F) => F.mons.forEach((m) => { if (!m.boss && !m.wait) { m.st = 'chase'; m.tgt = [r.at.x, r.at.y]; m.lost = 0; } });
 
   // 死亡地點「地城名・第 N 層」（5.7；game.js die 讀）
   function where() { const S = K.S, r = S && S.dun && on(S.loc) && S.dun[S.loc]; return r && r.at ? D.NODES[S.loc].name + '・第 ' + (r.at.f + 1) + ' 層' : null; }
 
   window.SHL_DUN = { on, enter, rec, cur, floorOf, total, cycleOf, cycleStart, daysLeft, floorName, sight, visibleMons, monAt, monName, pathTo, atStair, canDown, canUp, start, shortcut, go, down, up, out, where, idx,
     // DEV-DUN-b
-    view, lightOf, light, torch, dark, lightSpell, canLight, lampOk, torchOk, wait, drop, listen, hearOf, spend, senseOf, modeOf, mvOf, aware, combatEnd };
+    view, lightOf, light, torch, dark, lightSpell, canLight, lampOk, torchOk, wait, drop, listen, hearOf, spend, senseOf, modeOf, mvOf, aware, combatEnd,
+    // DEV-DUN-c
+    genOpts, roomAt, trapAt, trapNear, detP, disP, pickP, disarm, chest, gather, restAct, inRest, fireOn, fireOk, channel, scroll, recall, recallOk, eventHere, openEvent,
+    EVENTS, spawnNear, openWall, allChase, leave, spring, theme };
 })();

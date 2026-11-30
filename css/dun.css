@@ -43,3 +43,7 @@
 .dunc u.st-chase, .dunc u.st-dazed { color: var(--red); }
 .dunheard { position: absolute; width: 14px; height: 16px; font-size: 12px; line-height: 16px; font-style: normal; color: #c9b98a; opacity: .8; z-index: 3; pointer-events: none; text-align: center; }
 .dunmon.hot small { color: var(--red); }
+/* DEV-DUN-c：菁英角標、開過的箱子與採盡的採集點調暗 */
+.dunc s { position: absolute; right: 1px; top: -3px; font-size: 11px; font-weight: 700; text-decoration: none; color: var(--gold); }
+.dunc span.done { opacity: .35; }
+.dunc u.st-fresh { color: var(--gold); }

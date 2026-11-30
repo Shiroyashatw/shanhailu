@@ -343,6 +343,7 @@ window.SHL_SICK = (function () {
   }
 
   // ================= 戰後、看診 =================
+  // 戰後傷口判定；地城的落石、機關弩也用（SHL_SICK.woundCheck，DEV-DUN-c）
   function combatEnd() {
     const s = K.S; if (!s || s.dead || OFF) return;
     if (s.hp < K.maxHp() * C.woundHp && !(s.sick && s.sick.wound)) X(true).wound = { at: s.t, until: s.t + C.woundH * 60, om: false };
@@ -415,7 +416,7 @@ window.SHL_SICK = (function () {
   const api = {
     // 規則
     list, has, trigger, cure, chance, medOf, cureTier, treat, wouldTreat, medUsed, useOther, rawOf, rawFoods, drink, canDrink,
-    hpMult, speedMult, hitAdd, eatMult, travelBlock, combatEnd, patched, service, diagFee, beginSleep, endSleep, afterPass, morning,
+    hpMult, speedMult, hitAdd, eatMult, travelBlock, combatEnd, woundCheck: combatEnd, patched, service, diagFee, beginSleep, endSleep, afterPass, morning,
     walk: (on) => { WALK = !!on; }, X, fxOf, yiAdd, // yiAdd：時疫疫區的累積（給病人下藥一次算 1 小時，js/evt_plague.js）
     // 畫面
     chips, bldBtn, wildHtml, drinkBtn, tipHint, tabName, journalHtml, howText, uiAct,
