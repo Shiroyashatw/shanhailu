@@ -17,12 +17,13 @@
   const WO = window.SHL_WORLD, ST = window.SHL_STAGE, SD = window.SHL_STAGE_DATA;
   if (!WO || !WO.data || !ST || !SD) return;
   const MW = 796, MH = 560, HX = MW / 2, HY = MH / 2, TW = WO.W, TH = WO.H;
-  // DEV-MAP-INK 試作的層級規則（「只能看的點」在哪個倍率出現、遠看藏野徑）；js/ui_world.js 還在用，DEV-ART2-a 會換成整合規則
-  const TIER_Z = { 大城: 4, 城: 4, 鎮: 4, 總壇: 4, 聚落: 8, 村: 8, 關口: 8, 渡口: 8, 驛站: 8, 地標: 8, 廟壇: 8, 裂口: 8, 地城: 8 };
-  const NEAR_Z = 24, TRAIL_Z = 6;
+  const TRAIL_Z = 6;   // 水墨時遠看（倍率 6 以下）只畫官道、不畫野徑（js/ui_world.js 的路那一行在用）
 
-  // ======================= 取點的位置（合併 DEV-ART2-a 時換成它的顯示位置查詢，只換這一行） =======================
-  const posOf = (id) => { const n = window.SHL_DATA && window.SHL_DATA.NODES[id]; return n ? [n.x, n.y] : null; };
+  // ======================= 取點的位置：DEV-ART2-a 的輿圖顯示位置（小地點回傳所屬的區）；地形一律畫在這個位置底下 =======================
+  const posOf = (id) => { const S = window.SHL_SITES; if (S && S.posOf) return S.posOf(id); const n = window.SHL_DATA && window.SHL_DATA.NODES[id]; return n ? [n.x, n.y] : null; };
+  // 區裡的小地點（礦坑口）：照它在路網裡相對於區的位置，跟著區的顯示位置一起挪
+  const rawOf = (id) => { const n = window.SHL_DATA && window.SHL_DATA.NODES[id]; return n ? [n.x, n.y] : null; };
+  const inAreaAt = (id, aid) => { const q = rawOf(id), a = rawOf(aid), p = posOf(aid); return q && a && p ? [q[0] - a[0] + p[0], q[1] - a[1] + p[1]] : null; };
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   function rnd(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -511,7 +512,7 @@ void main() {
         scatter(p, A.r, 0.75, sd + 3, (x, y, d, R) => { if (d > 0.35 && R() < 0.5 && y > p[1]) add({ k: 'grave', x, y, s: 0.35, seed: sd + x * 3 + y, clr: 1 }, [12, 32]); });
         scatter(p, A.r, 1.3, sd + 4, (x, y, d, R) => { if (d > 0.3) add({ k: 'dry', x, y, s: 1.2, seed: sd + x + y, tone: 0.8, clr: 1 }, MIDN, 1); });
       } else if (k === 'mine') {
-        const pits = [[p[0] - 1.4, p[1] + 0.3]].concat((A.pits || []).map(posOf).filter(Boolean));
+        const pits = [[p[0] - 1.4, p[1] + 0.3]].concat((A.pits || []).map((q) => inAreaAt(q, id)).filter(Boolean));
         [[-2.8, -1.0, 3.4, 2.4], [2.4, -1.4, 2.8, 1.9], [-0.4, 2.6, 3.6, 2.2]].forEach((o, i) => add({ k: 'peak', x: p[0] + o[0], y: p[1] + o[1], w: o[2], h: o[3], ochre: 1, tone: 0.85, seed: sd + i }, [4, 32]));
         pits.forEach((q, i) => {
           const x = q[0] + (i ? 0 : 0), y = q[1];
@@ -609,8 +610,8 @@ void main() {
     I.folds.y.forEach((y) => add({ k: 'fold', x: TW / 2, y, v: 0, br: 999 }, ALL, 5));
     return out;
   }
-  // 點的圖示與名字底下留一塊乾淨的地（螢幕像素：圖示 38px、名字在下方）
-  function cleared(m, z) { for (let i = 0; i < CLEAR.length; i++) { const dx = (m.x - CLEAR[i][0]) * z, dy = (m.y - CLEAR[i][1]) * z - 12; if (dx * dx / 784 + dy * dy / 1296 < 1) return true; } return false; }
+  // 點的圖示與名字底下留一塊乾淨的地（螢幕像素：圖示 38px、名字與「→小地點」一行在下方）
+  function cleared(m, z) { for (let i = 0; i < CLEAR.length; i++) { const dx = (m.x - CLEAR[i][0]) * z, dy = (m.y - CLEAR[i][1]) * z - 16; if (dx * dx / 900 + dy * dy / 1764 < 1) return true; } return false; }
 
   // ======================= 算圖：兩張快取（目前的視角、整片大陸的遠景），分段算 =======================
   const MG = SD.PERF.margin;
@@ -736,7 +737,6 @@ void main() {
     why: () => ST.why(),
     toggle: () => ST.toggle(),
     ensure() { ST.ensure(); },
-    tierZ: (type) => (TIER_Z[type] || NEAR_Z),
     TRAIL_Z,
     mount(el) { EL = el; if (ST.ready()) ST.mount(el); },
     unmount() { EL = null; DRAWN = null; ST.unmount(); },

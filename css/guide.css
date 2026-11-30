@@ -2,8 +2,8 @@
 .sysbtns button { position: relative; }
 .gd-dot { position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--red); box-shadow: 0 0 3px var(--red); }
 
-.gd-grp { margin-bottom: 10px; }
-.gd-grp h3 { margin: 6px 0 4px; }
+.gd-grp, .gd-top { margin-bottom: 10px; }
+.gd-grp h3, .gd-top h3 { margin: 6px 0 4px; }
 .gd-way { display: grid; grid-template-columns: 18px 1fr auto; column-gap: 6px; padding: 4px 6px; border-bottom: 1px solid var(--line); }
 .gd-way > b { color: var(--gold); }
 .gd-way .gd-go { white-space: nowrap; color: var(--jade, #7fb89a); cursor: pointer; }
@@ -17,3 +17,31 @@
 .dextabs { display: flex; gap: 4px; margin-bottom: 6px; }
 .dextabs button { height: 22px; padding: 0 10px; border: 1px solid var(--line); background: #100f0c; color: var(--ink-2); font-size: 12px; }
 .dextabs button.on { border-color: var(--gold); color: var(--gold); }
+
+/* DEV-GUIDE-b 開局與里程碑（js/guide_now.js；SPEC-GUIDE 3.5、3.6） */
+/* 標題與取名頁：左右欄變暗（3.5.1） */
+#app:has(#col-center[data-scene="origin"]) #col-left, #app:has(#col-center[data-scene="origin"]) #col-right,
+#app:has(#col-center[data-scene="naming"]) #col-left, #app:has(#col-center[data-scene="naming"]) #col-right { opacity: .35; }
+.osub { top: 116px; line-height: 18px; }
+/* 右欄「眼下」：委託第三格的位置，兩行 */
+.gd-now { position: absolute; left: 8px; width: 204px; height: 32px; border: 1px solid var(--gold); background: var(--cell); display: flex; align-items: stretch; }
+.gd-now .gd-lab { width: 16px; font-size: 10px; line-height: 13px; color: var(--gold); text-align: center; padding-top: 3px; border-right: 1px solid var(--line); }
+.gd-now .gd-lns { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 4px; }
+.gd-ln { display: block; font-size: 11px; line-height: 14px; white-space: nowrap; color: var(--ink); cursor: pointer; }
+.gd-ln:hover { color: var(--gold); }
+.gd-ln.warn { color: var(--red); font-weight: 700; }
+.gd-fold { width: 18px; padding: 0; border: 0; border-left: 1px solid var(--line); background: transparent; color: var(--ink-3); font-size: 10px; }
+.gd-fold:hover { color: var(--gold); }
+.gd-unfold { cursor: pointer; color: var(--gold) !important; }
+/* 醒來面板：中欄右半，不蓋街中央的路人 */
+.overlay.gd-wake { left: 404px; top: 44px; width: 380px; height: auto; max-height: 500px; padding: 12px 14px; z-index: 30; }
+.gd-wake h2 { margin: 0 0 4px; font-size: 17px; }
+.gd-wake p { margin: 4px 0; font-size: 12px; line-height: 18px; }
+.gd-wake .gd-wh { margin: 8px 0 2px; color: var(--gold); }
+.gd-wi { display: block; font-size: 12px; line-height: 17px; padding: 2px 4px; border-bottom: 1px solid var(--line-soft); cursor: pointer; }
+.gd-wi:hover { background: var(--cell-2); }
+.gd-wi b { color: var(--gold); margin-right: 6px; }
+.gd-wi i { font-style: normal; color: var(--jade, #7fb89a); margin-left: 6px; white-space: nowrap; }
+.gd-wake .btn { margin-top: 6px; }
+.gd-mtag { margin: -2px 0 4px; color: var(--gold); }
+.feel-banner.mile { border-color: var(--gold); }

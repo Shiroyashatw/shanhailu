@@ -1173,3 +1173,17 @@ h4 { margin-top: 0; }
 .patb { top: 27px; height: 4px; }
 .eatb.full > i, .patb.full > i { background: var(--gold); box-shadow: 0 0 4px var(--gold); }
 .eatb.lag > i, .patb.lag > i { background: repeating-linear-gradient(135deg, var(--red) 0 3px, var(--red-d) 3px 6px); }
+/* DEV-ART2-a：地方場景的小地點列（區裡的小地點；目前所在的亮著）、輿圖上的動態地點小旗、目的地名牌的第二行、暗路虛線 */
+.spotrow { position: absolute; left: 6px; bottom: 30px; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; z-index: 3; }
+.plan .spotrow, .dun .spotrow { flex-direction: row; }
+.plan .spotrow { left: auto; right: 6px; bottom: 8px; }
+.plan:has(.sdlg) .spotrow { display: none; } /* 跟路人說話時對話框蓋在下緣，先收起來 */
+.dun .spotrow { bottom: auto; top: 440px; }
+.wildscene:has(.skraw) .spotrow { bottom: 58px; } /* 餓了「能生吃」的提示也在左下 */
+.spotrow .btn { height: 24px; font-size: 11px; padding: 0 6px; }
+.spotrow .btn.on { opacity: 1; cursor: default; }
+.wflag { position: absolute; height: 18px; padding: 0 4px 0 2px; display: flex; align-items: center; gap: 2px; background: rgba(16, 15, 12, .92); border: 1px solid var(--gold); color: var(--gold); font-size: 11px; font-weight: 700; z-index: 4; cursor: pointer; }
+.wflag .px { width: 14px; height: 14px; }
+.mlabel.two { height: 32px; flex-direction: column; align-items: flex-start; justify-content: center; line-height: 14px; }
+.mlabel.two em { font-style: normal; color: var(--gold); }
+.wr.dk { stroke-dasharray: 3 3; opacity: .6; }

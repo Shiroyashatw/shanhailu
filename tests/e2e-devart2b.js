@@ -2,7 +2,7 @@
  * 用法：node tests/e2e-devart2b.js [--shots]
  *   --shots  另存給製作人看的截圖（1280×720、deviceScaleFactor 2）至 docs/evidence/shots-devart2b-1130/
  * 涵蓋：?art=0 不載入 PixiJS、地圖除了切換鈕以外逐像素跟沒有舞台時相同；預設打開、只載一次、選單與工具列的開關、偏好存起來、?art=1 蓋過偏好；
- *       水墨模式下 node-*／wpt-* 都點得到、資訊卡與鍵盤照舊；試作的層級規則（各倍率出現哪些點、遠看不畫野徑）照舊；
+ *       水墨模式下 node-*／wpt-* 都點得到、資訊卡與鍵盤照舊；層級規則（DEV-ART2-a：只留城、總壇一級，水墨與否一樣；水墨時遠看不畫野徑）；
  *       每一區的筆墨畫在那一區的點底下（posOf）；時辰與天候調色（白天、黃昏、夜、雨）；fx=0 下同一個視角畫兩次逐像素相同；
  *       立牌（SHL_ICONS 的像素圖站上去、有影子）；退回：沒有 WebGL、PixiJS 載不到、算圖太慢（退回並提示）、偏慢（降級 level 1）；
  *       效能：底圖快取之後拖曳與縮放沒有超過 50ms 的一幀；SHL_STAGE.bench() 量一幀；PerspectiveMesh 拿像素圖的小實驗（只印）；console 0 error。 */
@@ -160,36 +160,33 @@ const canvasInfo = (page, pts) => page.evaluate((pts) => {
   await pm.click('[data-testid=node-qingwu]');
   check('點地點設目的地照舊（青霧藥林）', await pm.evaluate(() => window.SHL.state.dest === 'qingwu'));
   await pm.click('[data-testid=node-qingwu]');
-  await setView(pm, 160, 146, 32); await still(pm);
+  // DEV-ART2-a（SPEC-ART2 3.4）：只能看的點只留城、總壇這一級；灰窯原一帶沒有，改到北山看
+  await setView(pm, 212, 40, 8); await still(pm);
   const c2 = await clickable(pm, '.wmap .wpt[data-testid^=wpt-]'), okW = c2.filter((x) => x[1]);
-  check('拉到最近：只能看的點 wpt-* 點得到（' + okW.length + '／' + c2.length + '）', okW.length >= 3 && okW.length >= c2.length * 0.8, c2.filter((x) => !x[1]));
+  check('北山（倍率 8）：只能看的點 wpt-* 點得到（' + okW.length + '／' + c2.length + '）', okW.length >= 1 && okW.length >= c2.length * 0.8, c2.filter((x) => !x[1]));
   await pm.click('[data-testid=' + okW[0][0] + ']');
   const card = await pm.evaluate(() => { const c = document.querySelector('[data-testid=wcard]'); return c ? document.querySelector('[data-testid=wcard-name]').textContent : null; });
   check('點只能看的點：資訊卡照舊（' + card + '）', !!card && (await mapState(pm)).ink, card);
   await pm.click('[data-testid=wcard] .wclose');
   await pm.keyboard.press('-'); await still(pm);
-  check('鍵盤 － 拉遠一階（32 → 24）', (await view(pm)).z === 24);
+  check('鍵盤 － 拉遠一階（8 → 6）', (await view(pm)).z === 6);
   await pm.click('[data-testid=btn-zoom-in]'); await still(pm);
-  check('「＋」鈕拉近一階（24 → 32）', (await view(pm)).z === 32);
+  check('「＋」鈕拉近一階（6 → 8）', (await view(pm)).z === 8);
 
-  // ===== 4. 試作的層級規則（DEV-ART2-a 會換成不論水墨與否都生效的整合規則；這裡驗它在水墨下照舊） =====
-  const RULE = await pm.evaluate(() => { const I = window.SHL_WMAP_INK, o = {}; ['大城', '城', '鎮', '總壇', '聚落', '村', '關口', '渡口', '驛站', '地標', '廟壇', '裂口', '地城', '據點', '野外', '收贓點'].forEach((t) => { o[t] = I.tierZ(t); }); return o; });
-  check('層級規則：城鎮 4、聚落／關口／地標等 8、據點／野外／收贓點 24', RULE.城 === 4 && RULE.鎮 === 4 && RULE.聚落 === 8 && RULE.關口 === 8 && RULE.地標 === 8 && RULE.據點 === 24 && RULE.野外 === 24 && RULE.收贓點 === 24, RULE);
+  // ===== 4. 層級規則（DEV-ART2-a：不分水墨與否，只留城、總壇這一級；「遠看藏野徑」照舊只在水墨時） =====
   const tiers = {};
   for (const z of [4, 8, 12, 16, 24, 32]) {
     await setView(pm, 160, 146, z); await still(pm);
     const ti = await tierInfo(pm); tiers[z] = ti;
-    const bad = Object.keys(ti.types).filter((t) => (RULE[t] || 24) > z);
-    check('倍率 ' + z + '：出現的只能看的點都合規則（' + JSON.stringify(ti.types) + '）', bad.length === 0, bad);
+    const bad = Object.keys(ti.types).filter((t) => !['大城', '城', '總壇'].includes(t));
+    check('倍率 ' + z + '：出現的只能看的點只有城、總壇這一級（' + JSON.stringify(ti.types) + '）', bad.length === 0, bad);
   }
-  check('近（24）才出現據點／野外：16 沒有、24 有', !tiers[16].types.據點 && !tiers[16].types.野外 && (tiers[24].types.據點 || tiers[24].types.野外) > 0, { z16: tiers[16].types, z24: tiers[24].types });
-  check('中距離（8–16）出現聚落、關口或地標', ['聚落', '關口', '地標', '廟壇'].some((t) => tiers[12].types[t] || tiers[16].types[t]), tiers[12].types);
   check('遠（4）只畫官道與水：不畫野徑；中距離（12）野徑出來', tiers[4].trails === 0 && tiers[4].roads > 0 && tiers[12].trails > 0, { z4: tiers[4], z12: tiers[12].trails });
   check('可前往的地點各倍率都在', [12, 32].every((z) => tiers[z].nodes > 0), { 12: tiers[12].nodes, 32: tiers[32].nodes });
   await pm.click('[data-testid=btn-art]'); await idle(pm);
   await setView(pm, 160, 146, 16); await still(pm);
   const off16 = await tierInfo(pm);
-  check('關掉水墨：回到原本的層級（倍率 16 就有據點）', !(await mapState(pm)).ink && off16.types.據點 > 0, off16.types);
+  check('關掉水墨：像素地圖、倍率 16 的點跟水墨時一樣（層級規則不分水墨）', !(await mapState(pm)).ink && JSON.stringify(off16.types) === JSON.stringify(tiers[16].types) && off16.nodes === tiers[16].nodes, { off16: off16.types, on16: tiers[16].types });
   await pm.click('[data-testid=btn-art]'); await stReady(pm); await idle(pm);
 
   // ===== 5. 每一個點底下的地形跟它是什麼地方對得上（製作人：「點的位置也要修正」＝點跟底圖對不上；做法是底圖跟著點走） =====
@@ -228,7 +225,8 @@ const canvasInfo = (page, pts) => page.evaluate((pts) => {
     const M = window.SHL_WMAP_INK._t.marks(), I = window.SHL_WMAP_INK, d = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
     const minRiver = (p) => Math.min(...M.filter((m) => m.k === 'river').map((m) => Math.min(...m.p.map((q) => d(q, p)))));
     const water = (p) => Math.min(...M.filter((m) => m.k === 'pool' || m.k === 'river').map((m) => (m.k === 'pool' ? d([m.x, m.y], p) - m.s : Math.min(...m.p.map((q) => d(q, p))))));
-    return { bridge: Math.round(minRiver(I.posOf('gd22')) * 10) / 10, ferry: Math.round(water(I.posOf('zz22')) * 10) / 10, dukou: Math.round(water(I.posOf('dukou')) * 10) / 10 };
+    const raw = (id) => [window.SHL_DATA.NODES[id].x, window.SHL_DATA.NODES[id].y];   // 小地點（河橋、沼地渡口）進到區裡才分，用它在路網裡的位置
+    return { bridge: Math.round(minRiver(raw('gd22')) * 10) / 10, ferry: Math.round(water(I.posOf('zz22')) * 10) / 10, dukou: Math.round(water(raw('dukou')) * 10) / 10 };
   });
   check('河經過官道河橋（' + riv.bridge + ' 格）；瘴澤渡、沼地渡口在水邊（' + riv.ferry + '、' + riv.dukou + ' 格）', riv.bridge <= 1 && riv.ferry <= 1.5 && riv.dukou <= 2, riv);
   const lod = await pm.evaluate(() => { const M = window.SHL_WMAP_INK._t.marks(), at = (z) => M.filter((m) => z >= m.z0 && z <= m.z1 && Math.abs(m.x - 154) < 14 && Math.abs(m.y - 150) < 10); const k = (z) => { const o = {}; at(z).forEach((m) => { const t = m.k + (m.t ? ':' + m.t : ''); o[t] = (o[t] || 0) + 1; }); return o; }; return { far: k(4), mid: k(12), near: k(32) }; });

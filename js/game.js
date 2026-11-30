@@ -979,7 +979,8 @@ window.SHL = (function () {
       bounties: S.stats.bounties, skills: S.skills.map((k) => D.SKILLS[k].name),
       fame: window.SHL_FAME ? window.SHL_FAME.epitaph() : null, // DEV-FAME-a 9.3
       wu: MG() ? MG().epitaph() : null, // DEV-MAGIC-d：用過禁術
-      ident: ROUTE ? ROUTE.epitaph() : null, // DEV-ROUTE：最後的正式身分與階名、最高階的行會（SPEC-ROUTE 第 4 節）
+      ident: ROUTE ? ROUTE.epitaph() : null,
+      guide: window.SHL_GUIDE_NOW ? window.SHL_GUIDE_NOW.epitaph() : null, // DEV-GUIDE-b：一生走過的路、墓前句（SPEC-GUIDE 3.6） // DEV-ROUTE：最後的正式身分與階名、最高階的行會（SPEC-ROUTE 第 4 節）
     };
     S.combat = null; S.event = null; S.loot = null; S.overlay = null;
     S.scene = 'dead';
@@ -1397,7 +1398,7 @@ window.SHL = (function () {
     if (LAW && LAW.travelHook(from, to, p)) return commit();
     if (NPC && NPC.relTravel && NPC.relTravel(from, to, p)) return commit(); // DEV-NPC-B1：血仇找人攔路（沒有血仇時不擲骰）
     if (window.SHL_CASINO && window.SHL_CASINO.travelHook(from, to, p)) return commit(); // DEV-CASINO 7.1：大贏之後 3 日離開渡陰關被盯梢（世界擲骰）
-    if (rnd() < p.risk) { startEvent(to, p.edges); return commit(); }
+    if (!(SITES && SITES.areaWalk(from, p.edges)) && rnd() < p.risk) { startEvent(to, p.edges); return commit(); } // DEV-ART2-a（Q2 甲）：區內走動不擲路上事件
     arrive(to);
     commit();
   }

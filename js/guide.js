@@ -202,7 +202,7 @@ window.SHL_GUIDE = (function () {
     s.dest = go.node; s.destBld = go.bld || null;
     return true;
   }
-  const goText = (go) => (go ? [go.node && D.NODES[go.node] ? D.NODES[go.node].name : '', go.bld && D.BUILDINGS[go.bld] ? D.BUILDINGS[go.bld].name : ''].filter(Boolean).join('・') : '');
+  const goText = (go) => (go ? [go.node && D.NODES[go.node] ? (window.SHL_SITES ? window.SHL_SITES.fullName(go.node) : D.NODES[go.node].name) : '', go.bld && D.BUILDINGS[go.bld] ? D.BUILDINGS[go.bld].name : ''].filter(Boolean).join('・') : '');
   const busyBld = (bid) => { const DY = window.SHL_DYN; return !!(DY && DY.bldActs && DY.bldActs.some((f) => (f(bid) || []).length)); }; // 那棟今天有城內事件：不來
 
   // 走進建築：看見、說話框上門
@@ -349,14 +349,14 @@ window.SHL_GUIDE = (function () {
   const heardN = () => (S() && S().guide ? Object.keys(S().guide.h).filter((i) => W[i]).length : 0);
   function journalHtml() {
     const s = S(), g = X(); g.dot = 0; // 開過門路頁小點就消失
-    const ids = Object.keys(g.h).filter((i) => W[i]);
-    if (!ids.length) return '<p class="sub" data-testid="gd-empty">' + STR.empty + '</p>';
+    const ids = Object.keys(g.h).filter((i) => W[i]), NW = window.SHL_GUIDE_NOW; // DEV-GUIDE-b：頁頂的眼下、走過的路、起手；組標題後面的里程碑
+    if (!ids.length) return (NW ? NW.topHtml() : '') + '<p class="sub" data-testid="gd-empty">' + STR.empty + '</p>';
     const groups = Object.keys(C.LIFE).filter((k) => ids.some((i) => grp(i) === k));
     groups.sort((a, b) => (ids.some((i) => grp(i) === b && g.d[i]) ? 1 : 0) - (ids.some((i) => grp(i) === a && g.d[i]) ? 1 : 0));
-    let h = '';
+    let h = NW ? NW.topHtml() : '';
     groups.forEach((k) => {
       const mine = ids.filter((i) => grp(i) === k).sort((a, b) => (g.d[a] ? 1 : 0) - (g.d[b] ? 1 : 0) || g.h[a][0] - g.h[b][0]);
-      h += '<div class="gd-grp" data-testid="gd-grp-' + k + '"><h3>' + C.LIFE[k] + '</h3>';
+      h += '<div class="gd-grp" data-testid="gd-grp-' + k + '"><h3>' + C.LIFE[k] + '</h3>' + (NW ? NW.groupTag(k) : '');
       mine.forEach((i) => {
         const w = W[i], d = !!g.d[i], go = w.go && w.go.node && K.known(w.go.node);
         h += '<div class="gd-way' + (d ? ' done' : '') + '" data-testid="gd-way-' + i + '"><b>' + (d ? '✓' : '□') + '</b><span class="gd-t">' + esc(w.text) + (g.no[i] && !d ? '<i class="gd-no">' + STR.no + '</i>' : '') + '</span>'
@@ -386,5 +386,5 @@ window.SHL_GUIDE = (function () {
   }
 
   return { add, check, hear, done, ok, rumorOf, rumor, spread, talkLine, talked, FN, journalHtml, bldBtn, menuHtml, uiAct,
-    dot: () => !!(S() && S().guide && S().guide.dot), tabName: () => STR.tab + ' ' + heardN(), opt, key, X };
+    dot: () => !!(S() && S().guide && S().guide.dot), tabName: () => STR.tab + ' ' + heardN(), opt, key, X, goText, matchWhere }; // goText、matchWhere：DEV-GUIDE-b（js/guide_now.js）沿用
 })();

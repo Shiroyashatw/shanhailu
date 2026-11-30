@@ -224,15 +224,17 @@ const PAIRS = `G._debug.calmWx(true); G._debug.forceWeather('clear'); S.t = 3 * 
   await ui(page, `at('zhenxi'); G.toMap()`);
   await page.evaluate(() => window.SHL_WMAP.setView({ cx: 124, cy: 131, z: 32 }, 0)); await page.waitForTimeout(150);
   const a4m = await page.evaluate(() => ({ n: document.querySelectorAll('[data-testid^=snode-ZZ-]').length, z07: !!document.querySelector('[data-testid=snode-ZZ-07]') }));
-  check('[驗收 4] 鎮西城附近拉到最近一階，看得到 9 個城內別名', a4m.n === 9 && a4m.z07, a4m);
+  // DEV-ART2-a（SPEC-ART2 3.3、3.4）：城內別名不上輿圖（進城之後就是坊裡的建築）；輿圖上第二區是 10 個點
+  const a4p = await page.evaluate(() => window.SHL_WMAP.points().filter((p) => window.SHL_DATA.NODES[p.id].reg).length);
+  check('[驗收 4] 鎮西城附近拉到最近一階：城內別名不上輿圖；第二區輿圖上 10 個點', a4m.n === 0 && !a4m.z07 && a4p === 10, { a4m, a4p });
   await shot(page, 'devregion2-08-map-alias.png', true);
   await ui(page, `at('poxiao'); G.toMap()`);
   await page.evaluate(() => window.SHL_WMAP.setView({ cx: 124, cy: 131, z: 32 }, 0)); await page.waitForTimeout(150);
-  await page.click('[data-testid=snode-ZZ-07]');
+  await ev(page, `G.selectDest('ZZ-07'); K.emit();`); // DEV-ART2-a：別名改從門路頁、資訊卡（selectDest）走
   const a4d = await ev(page, `return { dest: S.dest, bld: S.destBld };`);
   await ev(page, `S.silver = 50; G.travel(); if (S.scene !== 'town') { S.event = null; S.combat = null; S.loc = 'zhenxi'; S.scene = 'map'; S.destBld = 'zx_forge'; G.enterHere(); } return true;`);
   const a4e = await ev(page, `return { loc: S.loc, tab: S.townTab, ward: G.place().ward };`);
-  check('[驗收 4] 點 ZZ-07 洪爐會總坊：前往鎮西城，直接打開總坊，畫面在南城', a4d.dest === 'zhenxi' && a4d.bld === 'zx_forge' && a4e.loc === 'zhenxi' && a4e.tab === 'zx_forge' && a4e.ward === 'nancheng', { a4d, a4e });
+  check('[驗收 4] selectDest(ZZ-07 洪爐會總坊)：前往鎮西城，直接打開總坊，畫面在南城', a4d.dest === 'zhenxi' && a4d.bld === 'zx_forge' && a4e.loc === 'zhenxi' && a4e.tab === 'zx_forge' && a4e.ward === 'nancheng', { a4d, a4e });
   await shot(page, 'devregion2-06b-forge-from-alias.png');
   await ui(page, `G.setTab(null); G.toMap()`);
   await page.evaluate(() => window.SHL_WMAP.setView({ cx: 135, cy: 133, z: 8 }, 0)); await page.waitForTimeout(250);
