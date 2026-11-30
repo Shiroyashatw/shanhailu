@@ -40,7 +40,8 @@
   function inService(f) { const x = X(), m = RT.I().main; return !!(x.f && (!f || x.f === f) && m && m.f === x.f && m.rank >= 1); }
   const rank = () => (inService() ? RT.rankOf(X().f) : -1);
   const onLeave = (d) => { const x = X(); return inService() && x.leave.to >= (d === undefined ? day() : d) && x.leave.from <= (d === undefined ? day() : d); };
-  function isDutyDay(d) { const x = X(); return inService() && !x.due && d > x.since && (d - x.since) % M.DUTY_EVERY === 0 && !onLeave(d); }
+  const centurion = () => !!(window.SHL_NPCB3 && window.SHL_NPCB3.holds('seat_dy_recruit')); // DEV-NPC-B3：當上百夫長不再每 3 日當值，改每 10 日點兵（SPEC-NPC-B 7.5）
+  function isDutyDay(d) { const x = X(); return inService() && !x.due && d > x.since && (d - x.since) % M.DUTY_EVERY === 0 && !onLeave(d) && !centurion(); }
   function nextDuty() { const x = X(); let d = day(); for (let i = 0; i < 40; i++, d++) if (isDutyDay(d)) return d; return null; }
   function campHere(f) { const s = K.S; return s.scene === 'town' && M.CAMP[f].includes(s.loc); }
   const fname = (f) => RT.fname(f);
@@ -160,7 +161,7 @@
     if (isDutyDay(d)) K.log(tx(STR.log.dutyDay, { name: fname(f) }), 'bad');
   }
   TM.on('time.newDay', (e) => newDay(e.day));
-  function payOf() { const x = X(); const n = M.PAY[rank()] || 0; return Math.round(n * (x.conscript ? M.CONSCRIPT_PAY : 1)); }
+  function payOf() { const x = X(); const n = centurion() ? D.LEAD.PAY.seat_dy_recruit : M.PAY[rank()] || 0; return Math.round(n * (x.conscript ? M.CONSCRIPT_PAY : 1)); } // DEV-NPC-B3：百夫長的俸取代什長軍餉
 
   // 軍糧：在營每日 2 餐
   TM.on('time.hour', (e) => {

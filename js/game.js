@@ -1427,8 +1427,10 @@ window.SHL = (function () {
     if (it.m) { const N = CR.K(it.m.sk).N; p = (it.m.named && p ? p : it.m.val) * D.RARITY[gradeOf(it)].mult * (it.m.named ? 1 : N.freePrice); }
     else if (it.q && it.q !== 'white' && p) p *= D.RARITY[it.q].mult;
     const dm = inShop && DYN ? DYN.sellMult(S.townTab, it.k) : 1, rm = (inShop && ROUTE ? ROUTE.sellMult(it, B) : 1) * dm * seasonMul(it, dm); // DEV-ROUTE：行會的收購價加成（只在自家店）；DEV-DYN：事件的收購加價
+    const lm = inShop ? TM.modMul('shop.sellMult', { bid: S.townTab, k: it.k }) : 1; // DEV-NPC-B3：窯首的礦價（石記鐵鋪，js/npcb3.js）
     if (!p) return 0;
     let v = Math.floor(p * bonus * m * rm * (isPotion(it.k) && tideOn() ? D.TIDE.potMult : 1));
+    if (lm !== 1) v = Math.round(v * lm); // 窯首礦價在取整之後四捨五入：便宜的礦不會因為 ×0.95 往下取整就少兩成
     if (inShop) { const cap = resaleCap(it); if (cap !== null) v = Math.min(v, cap); }
     return Math.max(1, v);
   }

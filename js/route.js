@@ -221,9 +221,10 @@ window.SHL_ROUTE = (function () {
     const r = R(f); if (!r || !r.entries.includes(e)) return [];
     const n = Math.max(0, Math.round(C.JOBS_PER_ENTRY * TM.modMul('route.jobCount', { f, entry: e, day: d })));
     const pool = templates(f, e).slice(), out = [], tag = 'route:' + f + ':' + e;
+    const wOf = (t) => (t.w || 1) * TM.modMul('route.jobW', { f, entry: e, tpl: t }); // DEV-NPC-B3：首領「派差事」的權重 ×2
     for (let i = 0; out.length < n && pool.length && i < 32; i++) {
-      const tot = pool.reduce((a, t) => a + (t.w || 1), 0); let u = K.wrnd(tag, d, i) * tot, k = 0;
-      for (; k < pool.length - 1; k++) { u -= pool[k].w || 1; if (u < 0) break; }
+      const tot = pool.reduce((a, t) => a + wOf(t), 0); let u = K.wrnd(tag, d, i) * tot, k = 0;
+      for (; k < pool.length - 1; k++) { u -= wOf(pool[k]); if (u < 0) break; }
       const tpl = pool.splice(k, 1)[0];
       const job = makeJob(f, e, tpl, d, K.wrnd(tag + ':x', d, i), f + ':' + e + ':' + d + ':' + out.length);
       if (job) out.push(job);
@@ -494,17 +495,20 @@ window.SHL_ROUTE = (function () {
   const labelFns = []; // DEV-MIL：沒有正式身分時，身分欄與墓誌銘可以換成別的字（逃兵）
   function labelHook(fn) { labelFns.push(fn); }
   function hookLabel() { for (const fn of labelFns) { const t = fn(); if (t) return t; } return null; }
-  function mainLabel() { const m = I().main; return m && R(m.f) ? (R(m.f).short || fname(m.f)) + rankName(m.f, m.rank) : hookLabel(); }
+  const seatFns = []; // DEV-NPC-B3：坐上首領位時，身分欄與墓誌銘的階名換成職位名（fn(f) → 職位名｜null）
+  function seatHook(fn) { seatFns.push(fn); }
+  function seatName(f) { for (const fn of seatFns) { const t = fn(f); if (t) return t; } return null; }
+  function mainLabel() { const m = I().main; if (m && R(m.f) && seatName(m.f)) return fname(m.f) + ' ' + seatName(m.f); return m && R(m.f) ? (R(m.f).short || fname(m.f)) + rankName(m.f, m.rank) : hookLabel(); }
   function guildList() {
     const id = I(), out = [];
-    Object.keys(id.guilds).filter(R).forEach((f) => out.push({ f, name: R(f).short || fname(f), rank: id.guilds[f].rank, rankName: rankName(f, id.guilds[f].rank) }));
+    Object.keys(id.guilds).filter(R).forEach((f) => out.push({ f, name: R(f).short || fname(f), rank: id.guilds[f].rank, rankName: seatName(f) || rankName(f, id.guilds[f].rank) }));
     Object.keys(id.outer).filter(R).forEach((f) => out.push({ f, name: R(f).short || fname(f), rank: 0, rankName: rankName(f, 0), outer: true }));
     return out;
   }
   // 墓誌銘：最後的正式身分與階名；行會列最高階的一個；註「平民出身」
   function epitaph() {
     const m = I().main, gs = guildList().filter((g) => !g.outer).sort((a, b) => b.rank - a.rank);
-    return { main: m ? fname(m.f) + rankName(m.f, m.rank) : hookLabel(), guild: gs.length ? gs[0].name + gs[0].rankName : null, origin: STR.epitaph.origin };
+    return { main: m ? fname(m.f) + (seatName(m.f) || rankName(m.f, m.rank)) : hookLabel(), guild: gs.length ? gs[0].name + gs[0].rankName : null, origin: STR.epitaph.origin };
   }
 
   // ================= 畫面（沿用現有面板樣式；字串都在 D.ROUTE_STR） =================
@@ -687,7 +691,7 @@ window.SHL_ROUTE = (function () {
     // 延伸接口
     jobKind, action, actionsAt, runAction, pointSource, KINDS, ACTS, view, openView, VIEWS, say, done,
     // 身分欄、墓誌銘
-    mainLabel, guildList, epitaph, labelHook, rankTag,
+    mainLabel, guildList, epitaph, labelHook, seatHook, rankTag,
     // 畫面
     bldBtn, npcBtns, guildLine, wildHtml, overlayHtml, uiAct, open, ui,
     ensure, I,
