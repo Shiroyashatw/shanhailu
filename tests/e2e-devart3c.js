@@ -162,7 +162,7 @@ const giveFire = (page) => page.evaluate(() => { const D = window.SHL._debug; D.
   // yk12：兩條礦脈（鐵、銅）擺在南坑旁
   await at(pg, 'yk12', 10);
   const y12 = await pg.evaluate(() => { const H = window.SHL_LOCAL3D._hit, o = H.objs(); return { g: Array.from(document.querySelectorAll('[data-testid=wild] .gpt[data-a=gpt]')).map((e) => [e.dataset.testid, e.dataset.o3, H.probe(e.dataset.o3).shown]), shown: Object.keys(o).filter((k) => o[k].g && o[k].g.visible).sort() }; });
-  check('換到南坑：只擺南坑的採集點（鐵、銅兩條礦脈）＋火塘、柴、獸跡；赤石廢礦的收起來', y12.g.length === 2 && y12.g.every((g) => /^yk12:/.test(g[1]) && g[2]) && y12.shown.every((k) => /^yk12:/.test(k)) && y12.shown.length === 5, y12);
+  check('換到南坑：只擺南坑的採集點（鐵、銅兩條礦脈）＋火塘、柴、翻找處、獸跡；赤石廢礦的收起來', y12.g.length === 2 && y12.g.every((g) => /^yk12:/.test(g[1]) && g[2]) && y12.shown.every((k) => /^yk12:/.test(k)) && y12.shown.length === 6, y12);   // DEV-ART3-g：多了翻找處（o3-look）
 
   // ===== 3. 點物件＝點按鈕：同一個種子，比結算後的狀態 =====
   const pA = await ctx.newPage(); watch(pA); await noProbe(pA); await open(pA, base + '&fx=0'); await s3Ready(pA);

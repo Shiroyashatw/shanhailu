@@ -631,7 +631,8 @@
   // ================== 鏡頭、投影 ==================
   function camAt(W, h, px, pz) {
     const A = W.A, c = A.cam, asp = VW / h, p = c.pitch * Math.PI / 180, th = Math.tan(c.fov * Math.PI / 360) * asp, Dd = c.width / (2 * th);
-    const tx0 = c.target[0] + (px - c.target[0]) * c.follow, tz0 = c.target[2] + (pz - c.target[2]) * c.follow;
+    const fo = (X.follow && X.follow(W)) || c.follow;   // DEV-ART3-g：野外小地點可以讓鏡頭多跟主角一點（SD.INTER 的 follow）
+    const tx0 = c.target[0] + (px - c.target[0]) * fo, tz0 = c.target[2] + (pz - c.target[2]) * fo;
     W.cam.aspect = asp; W.cam.position.set(tx0, Math.sin(p) * Dd, tz0 + Math.cos(p) * Dd); W.cam.lookAt(tx0, 0, tz0); W.cam.updateProjectionMatrix(); W.cam.updateMatrixWorld();
     W.h = h; W.tgt = [tx0, tz0];
     if (W.fogNF) { W.scene.fog.near = Dd + W.fogNF[0]; W.scene.fog.far = Dd + W.fogNF[1]; }
@@ -711,7 +712,9 @@
   }
   function loop(now) {
     raf = 0; if (!CUR || !MOUNTED || !S3.fx) return;
+    const busy = X.onFrame.reduce((q, f) => f(now) || q, false);   // DEV-ART3-g：採集、生火的演出（ui_local3d_hit.js）在播就每幀畫
     if (WALK) { stepWalk(now); draw(); }
+    else if (busy) { if (now - lastIdle > 100) { lastIdle = now; particles(CUR.W, now / 1000); } draw(); }
     else if (now - lastIdle > 100) { lastIdle = now; particles(CUR.W, now / 1000); draw(); }
     else if (dirty && now - lastDraw > 45) draw();
     raf = requestAnimationFrame(loop);
@@ -941,7 +944,7 @@
   LOC.walking = () => !!WALK || ORIG.walking();
 
   // DEV-ART3-c：互動（js/ui_local3d_hit.js）用的內部接口
-  const X = { onBuild: [], onLayout: [], T: () => T, cur: () => CUR, scr, rectOf, figRect, mesh, phong, tx, rep, boxU, crag, standee, approach, walking: () => !!WALK, VW,
+  const X = { onBuild: [], onLayout: [], onFrame: [], follow: null, T: () => T, cur: () => CUR, scr, rectOf, figRect, mesh, phong, tx, rep, boxU, crag, standee, approach, walking: () => !!WALK, VW,
     redraw: () => { if (!CUR || !MOUNTED) return; if (S3.fx && raf) dirty = true; else draw(); } };
   window.SHL_LOCAL3D = {
     on: () => !!CUR && MOUNTED, walking: () => !!WALK,
