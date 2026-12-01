@@ -10,7 +10,8 @@
  *   不播：?fx=0、系統要求減少動態、選單「趕路演出：不演」。
  * ・fx=0：只畫靜態一幀，不開動畫迴圈。畫面沒變時不重畫（閒置時每 0.1 秒更新一次煙與火光）。
  * ・退回：立體場景失敗（沒有 WebGL、載不到、太慢）→ 交回 js/ui_local.js。
- * ・DEV-ART3-f 大地方分區：cfgOf 照 SD.DISTRICT 把一個地點對到它那個分區的擺設表（渡陰關＝主街 duyin、後巷 houxiang）；出口與示意圖在 js/ui_local3d_exit.js。 */
+ * ・DEV-ART3-f 大地方分區：cfgOf 照 SD.DISTRICT 把一個地點對到它那個分區的擺設表（渡陰關＝主街 duyin、後巷 houxiang）；出口與示意圖在 js/ui_local3d_exit.js。
+ * ・DEV-ART3-j 地形：擺設表有坡與凹地（levels 的 k:'mound'）或水（water）時，地面是起伏的（hAt 加上連續的高度 W.hy）；水面、成片樹林、霧帶、光柱由 js/stage3d_terrain.js 造（W.anim 每次更新煙火時一起動）。 */
 'use strict';
 
 (function () {
@@ -366,20 +367,22 @@
   }
 
   // DEV-ART3-i 地面高低：A.levels＝[{ r: [x0, z0, x1, z1], h: 高 }…]；h 是 [低, 高] 的是台階（沿 ax＝'x'／'z' 從 r 的起點往終點升，steps 級）。回傳 (x, z) 站的高度
+  // DEV-ART3-j：加上連續的高低（levels 裡 k:'mound' 的坡與凹地、water 挖出的溪槽；W.hy，js/stage3d_terrain.js），地面跟著起伏；平台、台階照舊疊在上面
   function hAt(W, x, z) {
-    const L = W.A.levels; if (!L) return 0;
+    const L = W.A.levels, c = W.hy ? W.hy(x, z) : 0; if (!L) return c;
     let y = 0;
-    L.forEach((q) => { const r = q.r; if (x < r[0] || x > r[2] || z < r[1] || z > r[3]) return;
+    L.forEach((q) => { const r = q.r; if (q.k || x < r[0] || x > r[2] || z < r[1] || z > r[3]) return;
       if (!Array.isArray(q.h)) { y = Math.max(y, q.h); return; }
       const t = q.ax === 'z' ? (z - r[1]) / (r[3] - r[1]) : (x - r[0]) / (r[2] - r[0]), n = q.steps || 3, u = q.rev ? 1 - t : t;
       y = Math.max(y, q.h[0] + (q.h[1] - q.h[0]) * Math.min(n, Math.floor(u * n) + 1) / n); });
-    return y;
+    return y + c;
   }
   // 地面高低的樣子：平台＝頂面貼同一張地面圖（接得上）、四邊石砌；台階＝一級級的石塊
   function levelsOf(W, scene) {
     const A = W.A, Gd = A.ground, sm = matC(W, 'lvside', () => phong({ map: rep(W.St.plinth || 'stone', W.pal) })), G = new T.Group();
     W.grounds = [W.ground];
     (A.levels || []).forEach((q) => {
+      if (q.k) return;   // DEV-ART3-j：坡與凹地是地面本身的起伏（groundGeo），不另外砌
       const r = q.r, w = r[2] - r[0], d = r[3] - r[1];
       if (!Array.isArray(q.h)) {
         const g = new T.PlaneGeometry(w, d), uv = g.attributes.uv, P = g.attributes.position;
@@ -514,12 +517,13 @@
     if (!U) U = litU();
     // DEV-ART3-d：這個地方的樣子查風格表（SD.STYLE；牆、頂、瓦、色盤、地面、光的性格）。styleId 只給預覽（同一張擺設表換一筆風格）
     const St = SD.STYLE[styleId || A.style || a] || SD.STYLE.huiyao, pal = SD.PAL[St.pal];
-    const W = { a, A, St, style: St, pal, winMats: [], lampMats: [], lanterns: [], fires: [], flags: [], lights: [], boxes: {}, smoke: [], spotTop: {}, mats: {} };
+    const W = { a, A, St, style: St, pal, winMats: [], lampMats: [], lanterns: [], fires: [], flags: [], lights: [], boxes: {}, smoke: [], spotTop: {}, mats: {}, anim: [] };
     const scene = W.scene = new T.Scene(), Gd = A.ground;
-    // 地面
+    // 地面（DEV-ART3-j：擺設表有坡、凹地（levels 的 k:'mound'）或水（water）時地面有起伏，W.hy＝連續的高度；沒有＝原本那張平面）
+    W.hy = SD.TERRAIN ? SD.TERRAIN.field(A) : null;
     const gm = W.groundMat = phong({ map: tx(ART.groundTex(A, pal, St)) });
     W.wetMat = lit(new T.MeshPhongMaterial({ map: gm.map, color: 0xb0b0b0, specular: 0x5a6068, shininess: 36 }));
-    const ground = W.ground = mesh(new T.PlaneGeometry(Gd.w, Gd.d), gm, false, true); ground.rotation.x = -Math.PI / 2; ground.position.set(Gd.x0 + Gd.w / 2, 0, Gd.z0 + Gd.d / 2); scene.add(ground);
+    const ground = W.ground = mesh(W.hy ? SD.TERRAIN.groundGeo(T, A, W.hy) : new T.PlaneGeometry(Gd.w, Gd.d), gm, false, true); ground.rotation.x = -Math.PI / 2; ground.position.set(Gd.x0 + Gd.w / 2, 0, Gd.z0 + Gd.d / 2); scene.add(ground);
     levelsOf(W, scene);   // DEV-ART3-i：平台與台階（A.levels）
     // 積水的水面（下雨時才看得見，會反光）
     const pm = W.puddleMat = phong({ color: 0x3a424c, specular: 0xc0c8d0, shininess: 70, transparent: true, opacity: 0.9 });
@@ -604,6 +608,7 @@
     else (A.props || []).forEach((p, i) => scene.add(prop(W, A, pal, p, i + 1)));
     W.ownG = {}; Object.keys(A.owned || {}).forEach((id, j) => { const G = W.ownG[id] = new T.Group(); A.owned[id].forEach((p, i) => G.add(prop(W, A, pal, p, 300 + j * 20 + i))); scene.add(G); });   // DEV-ART3-f：那一棟開著才擺出來
     Object.keys(A.spots).forEach((id, i) => { const s = A.spots[id]; if (s.prop) { scene.add(prop(W, A, pal, [s.prop, s.at[0], s.at[1]], 50 + i)); W.spotTop[id] = s.prop === 'toll' ? 3.2 : 3.0; } else if (s.top) W.spotTop[id] = s.top; });
+    if (SD.TERRAIN) SD.TERRAIN.build(W, X);   // DEV-ART3-j：水面、成片樹林、貼地霧帶、光柱（js/stage3d_terrain.js）
     // 光
     W.hemi = new T.HemisphereLight(0xffffff, 0x444444, 0.5); scene.add(W.hemi);
     const sun = W.sun = new T.DirectionalLight(0xffffff, 1); sun.castShadow = true;
@@ -771,6 +776,7 @@
     W.lights.forEach((l, i) => { if (l.userData.flick) l.intensity = l.userData.base * (SD.MOOD[W.phase] || SD.MOOD.day).lamp * fl(i); });
     W.fk = fl(3);   // 爐火窯火的光池一起跳
     W.fires.forEach((m, i) => (m.emissiveIntensity = (0.6 + (SD.MOOD[W.phase] || SD.MOOD.day).lamp * 0.4) * fl(i + 3)));
+    W.anim.forEach((f) => f(t));   // DEV-ART3-j：水流、霧飄、草浪、光柱…（js/stage3d_terrain.js、各地的擺件）
   }
 
   // ================== 畫一幀 ==================
@@ -888,7 +894,7 @@
       if (!s) { b.style.left = px(250 + 96 * far++); b.style.top = px(C.h - (C.town ? 34 : 62)); return; }   // DEV-ART3-f：同一區、別的分區畫面上的小地點：收在左下
       let p;
       if (id === S.loc && !s.prop && !s.top) p = [here.x, pcr.y - 6];
-      else { const ht = W.spotTop[id] || 2.2, q = scr(W, s.at[0], ht, s.at[1]); p = [q[0], q[1] - 4]; }
+      else { const ht = (W.spotTop[id] || 2.2) + hAt(W, s.at[0], s.at[1]), q = scr(W, s.at[0], ht, s.at[1]); p = [q[0], q[1] - 4]; }
       const x = clamp(p[0], 44, VW - 44), y = clamp(p[1] - 26, top, C.h - 30); b.style.left = px(x); b.style.top = px(y); CUR.tags[id] = [x, y];
     });
     if (!C.town) {
