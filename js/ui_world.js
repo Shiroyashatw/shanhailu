@@ -405,7 +405,7 @@
     L.lms = [];
     if (geoOn() && window.SHL_INKLAND) {
       const lmCap = z >= 8 ? 9 : 6;
-      window.SHL_INKLAND.landmarks().filter((o) => z >= o.minZ && vis(o.x, o.y, 20)).forEach((o) => {
+      window.SHL_INKLAND.landmarks().filter((o) => o.name && z >= o.minZ && vis(o.x, o.y, 20)).forEach((o) => {   // DEV-ART2-h：沒有名字的地景只畫、不寫字
         if (L.lms.length >= lmCap) return;
         const fs = o.k === 'rivername' || o.k === 'rangename' ? 12 : 11, w = tw(o.name, fs) + 6, h = fs + 4, X = sx(o.x), Y = sy(o.y), S = Math.max(10, Math.min(34, 1.6 * z));
         const cand = o.k === 'rivername' || o.k === 'rangename' ? [[X - w / 2, Y - h / 2], [X - w / 2, Y - h - 6], [X - w / 2, Y + 6]] : [[X - w / 2, Y + 3], [X + S * 0.5 + 3, Y - S * 0.45 - h / 2], [X - S * 0.5 - w - 3, Y - S * 0.45 - h / 2], [X - w / 2, Y - S - h - 2]];

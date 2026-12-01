@@ -220,3 +220,6 @@
 .lc3mb small { font-size: 9px; line-height: 10px; max-width: 70px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .lc3fade { position: fixed; z-index: 50; pointer-events: none; background: #050608; opacity: 0; }
 .wildscene .lc3map { bottom: 36px; }
+
+/* 主對話合併 DEV-ART2-h 時補：視角飛行途中，聚合標記的數字徽章也要藏（css/style.css 的 .wmap.moving 只藏了它的字；tests/e2e.js「大陸圖：文字無溢出欄外」偶爾在飛行途中量到畫面外的數字） */
+.wmap.moving .wclu .wclu-n { visibility: hidden; }
