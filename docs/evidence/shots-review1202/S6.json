@@ -1,0 +1,1337 @@
+{
+  "item": "S6",
+  "note": "立體場景換張。時間 0＝在出口點擊框上按下滑鼠（pointerdown），之後每個 rAF 取樣：換張淡入淡出的幕（.lc3fade）的 computed opacity、SHL_LOCAL3D.state() 的 area、walking()、hold()。fullBlackMs＝幕 opacity ≥0.98 的持續時間（含建新那一張時主執行緒卡住的那一幀）；dimmedMs＝幕 opacity >0.02 的總時間；newSheetMountedMs＝state().area 換成新那一張；newSheetFullyVisibleMs＝新那一張掛上、幕退到 ≤0.01、演出放行（＝新畫面完整出現）；pcStandsStillMs＝主角走進來站定。measured＝不錄影時量的（主要數字）；recorded＝錄短片那一趟（較慢，對照）。 fromVideo＝從錄下的短片（25 fps，一格 40 ms）算場景區（796×480）的平均亮度：blackMs＝亮度 ≤8/255 的格數×40 ms（畫面實際全黑多久）、darkMs＝亮度低於換張前一半。rAF 取樣在主執行緒卡住的那 1 秒多沒有樣本，所以 measured 的 fullBlackMs 可能是 0；畫面實際黑多久請看 fromVideo。",
+  "env": {
+    "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+    "webdriver": false,
+    "cores": 4,
+    "dpr": 1,
+    "viewport": [
+      1280,
+      720
+    ],
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "search": "?seed=20261202&fresh=1&origin=drifter"
+  },
+  "measured": {
+    "marsh": {
+      "label": "腐骨沼甲（北岸與水寨）→乙（沼心與西岸）",
+      "exits": [
+        "exit-fz02:沼心與西岸 ↓點＝走過去"
+      ],
+      "clipFrom": 0,
+      "first": {
+        "fadeStartMs": 722,
+        "fullBlackFromMs": null,
+        "fullBlackToMs": null,
+        "fullBlackMs": 0,
+        "dimmedMs": 1862,
+        "newSheetMountedMs": 2413,
+        "newSheetFullyVisibleMs": 2584,
+        "pcStandsStillMs": 3340,
+        "maxFrameGapMs": 1419,
+        "maxFrameGapAtMs": 994,
+        "longFramesOver50ms": 4,
+        "frames": 77,
+        "opacityTrace": [
+          [
+            17,
+            0,
+            "fuzhao"
+          ],
+          [
+            678,
+            0.02,
+            "fuzhao"
+          ],
+          [
+            722,
+            0.14,
+            "fuzhao"
+          ],
+          [
+            770,
+            0.27,
+            "fuzhao"
+          ],
+          [
+            819,
+            0.39,
+            "fuzhao"
+          ],
+          [
+            862,
+            0.47,
+            "fuzhao"
+          ],
+          [
+            906,
+            0.6,
+            "fuzhao"
+          ],
+          [
+            953,
+            0.72,
+            "fuzhao"
+          ],
+          [
+            994,
+            0.8,
+            "fuzhao"
+          ],
+          [
+            2413,
+            0.93,
+            "fuzhaob"
+          ],
+          [
+            2584,
+            0,
+            "fuzhaob"
+          ]
+        ],
+        "label": "腐骨沼甲（北岸與水寨）→乙（沼心與西岸）（第 1 次，新那一張第一次建）",
+        "exit": "exit-fz02",
+        "clickAt": [
+          654,
+          447
+        ],
+        "gameMinutesSpent": 30,
+        "after": {
+          "area": "fuzhaob",
+          "here": "fz02",
+          "level": 0
+        }
+      },
+      "clipTo": 0,
+      "backExits": [
+        "exit-fz07"
+      ],
+      "back": {
+        "fadeStartMs": 575,
+        "fullBlackFromMs": 884,
+        "fullBlackToMs": 1015,
+        "fullBlackMs": 178,
+        "dimmedMs": 762,
+        "newSheetMountedMs": 884,
+        "newSheetFullyVisibleMs": 1337,
+        "pcStandsStillMs": 1738,
+        "maxFrameGapMs": 89,
+        "maxFrameGapAtMs": 884,
+        "longFramesOver50ms": 4,
+        "frames": 76,
+        "opacityTrace": [
+          [
+            18,
+            0,
+            "fuzhaob"
+          ],
+          [
+            575,
+            0.09,
+            "fuzhaob"
+          ],
+          [
+            619,
+            0.25,
+            "fuzhaob"
+          ],
+          [
+            663,
+            0.35,
+            "fuzhaob"
+          ],
+          [
+            708,
+            0.51,
+            "fuzhaob"
+          ],
+          [
+            748,
+            0.61,
+            "fuzhaob"
+          ],
+          [
+            788,
+            0.76,
+            "fuzhaob"
+          ],
+          [
+            826,
+            0.87,
+            "fuzhaob"
+          ],
+          [
+            884,
+            1,
+            "fuzhao"
+          ],
+          [
+            1062,
+            0.89,
+            "fuzhao"
+          ],
+          [
+            1109,
+            0.72,
+            "fuzhao"
+          ],
+          [
+            1153,
+            0.56,
+            "fuzhao"
+          ],
+          [
+            1198,
+            0.44,
+            "fuzhao"
+          ],
+          [
+            1241,
+            0.28,
+            "fuzhao"
+          ],
+          [
+            1289,
+            0.11,
+            "fuzhao"
+          ],
+          [
+            1337,
+            0,
+            "fuzhao"
+          ]
+        ],
+        "label": "走回來",
+        "exit": "exit-fz07",
+        "clickAt": [
+          666,
+          82
+        ],
+        "gameMinutesSpent": 60,
+        "after": {
+          "area": "fuzhao",
+          "here": "fz07",
+          "level": 0
+        }
+      },
+      "second": {
+        "fadeStartMs": 577,
+        "fullBlackFromMs": 874,
+        "fullBlackToMs": 1005,
+        "fullBlackMs": 174,
+        "dimmedMs": 775,
+        "newSheetMountedMs": 874,
+        "newSheetFullyVisibleMs": 1352,
+        "pcStandsStillMs": 1723,
+        "maxFrameGapMs": 88,
+        "maxFrameGapAtMs": 874,
+        "longFramesOver50ms": 6,
+        "frames": 71,
+        "opacityTrace": [
+          [
+            9,
+            0,
+            "fuzhao"
+          ],
+          [
+            577,
+            0.15,
+            "fuzhao"
+          ],
+          [
+            622,
+            0.25,
+            "fuzhao"
+          ],
+          [
+            665,
+            0.4,
+            "fuzhao"
+          ],
+          [
+            712,
+            0.56,
+            "fuzhao"
+          ],
+          [
+            756,
+            0.66,
+            "fuzhao"
+          ],
+          [
+            813,
+            0.87,
+            "fuzhao"
+          ],
+          [
+            874,
+            1,
+            "fuzhaob"
+          ],
+          [
+            1048,
+            0.89,
+            "fuzhaob"
+          ],
+          [
+            1088,
+            0.78,
+            "fuzhaob"
+          ],
+          [
+            1129,
+            0.61,
+            "fuzhaob"
+          ],
+          [
+            1173,
+            0.5,
+            "fuzhaob"
+          ],
+          [
+            1216,
+            0.33,
+            "fuzhaob"
+          ],
+          [
+            1261,
+            0.17,
+            "fuzhaob"
+          ],
+          [
+            1305,
+            0.06,
+            "fuzhaob"
+          ],
+          [
+            1352,
+            0,
+            "fuzhaob"
+          ]
+        ],
+        "label": "腐骨沼甲（北岸與水寨）→乙（沼心與西岸）（第 2 次，兩張都建過）",
+        "exit": "exit-fz02",
+        "clickAt": [
+          649,
+          408
+        ],
+        "gameMinutesSpent": 60,
+        "after": {
+          "area": "fuzhaob",
+          "here": "fz02",
+          "level": 0
+        }
+      }
+    },
+    "duyin": {
+      "label": "渡陰關主街→後巷",
+      "exits": [
+        "exit-houxiang:後巷 →進後巷・不花時間點＝走過去"
+      ],
+      "clipFrom": 0,
+      "first": {
+        "fadeStartMs": 405,
+        "fullBlackFromMs": null,
+        "fullBlackToMs": null,
+        "fullBlackMs": 0,
+        "dimmedMs": 1823,
+        "newSheetMountedMs": 1052,
+        "newSheetFullyVisibleMs": 2228,
+        "pcStandsStillMs": 2607,
+        "maxFrameGapMs": 1176,
+        "maxFrameGapAtMs": 1052,
+        "longFramesOver50ms": 4,
+        "frames": 57,
+        "opacityTrace": [
+          [
+            14,
+            0,
+            "duyin"
+          ],
+          [
+            405,
+            0.04,
+            "duyin"
+          ],
+          [
+            445,
+            0.19,
+            "duyin"
+          ],
+          [
+            482,
+            0.33,
+            "duyin"
+          ],
+          [
+            519,
+            0.55,
+            "duyin"
+          ],
+          [
+            557,
+            0.7,
+            "duyin"
+          ],
+          [
+            1052,
+            0.85,
+            "houxiang"
+          ],
+          [
+            2228,
+            0,
+            "houxiang"
+          ]
+        ],
+        "label": "渡陰關主街→後巷（第 1 次，新那一張第一次建）",
+        "exit": "exit-houxiang",
+        "clickAt": [
+          972,
+          249
+        ],
+        "gameMinutesSpent": 0,
+        "after": {
+          "area": "houxiang",
+          "here": "houxiang",
+          "level": 1
+        }
+      },
+      "clipTo": 0,
+      "backExits": [
+        "exit-duyin"
+      ],
+      "back": {
+        "fadeStartMs": 336,
+        "fullBlackFromMs": null,
+        "fullBlackToMs": null,
+        "fullBlackMs": 0,
+        "dimmedMs": 510,
+        "newSheetMountedMs": 514,
+        "newSheetFullyVisibleMs": 846,
+        "pcStandsStillMs": 1016,
+        "maxFrameGapMs": 112,
+        "maxFrameGapAtMs": 514,
+        "longFramesOver50ms": 5,
+        "frames": 58,
+        "opacityTrace": [
+          [
+            11,
+            0,
+            "houxiang"
+          ],
+          [
+            336,
+            0.07,
+            "houxiang"
+          ],
+          [
+            375,
+            0.35,
+            "houxiang"
+          ],
+          [
+            412,
+            0.54,
+            "houxiang"
+          ],
+          [
+            449,
+            0.72,
+            "houxiang"
+          ],
+          [
+            514,
+            0.91,
+            "duyin"
+          ],
+          [
+            626,
+            0.6,
+            "duyin"
+          ],
+          [
+            687,
+            0.45,
+            "duyin"
+          ],
+          [
+            719,
+            0.35,
+            "duyin"
+          ],
+          [
+            754,
+            0.25,
+            "duyin"
+          ],
+          [
+            783,
+            0.15,
+            "duyin"
+          ],
+          [
+            812,
+            0.05,
+            "duyin"
+          ],
+          [
+            846,
+            0,
+            "duyin"
+          ]
+        ],
+        "label": "走回來",
+        "exit": "exit-duyin",
+        "clickAt": [
+          259,
+          373
+        ],
+        "gameMinutesSpent": 0,
+        "after": {
+          "area": "duyin",
+          "here": "duyin",
+          "level": 1
+        }
+      },
+      "second": {
+        "fadeStartMs": 334,
+        "fullBlackFromMs": null,
+        "fullBlackToMs": null,
+        "fullBlackMs": 0,
+        "dimmedMs": 498,
+        "newSheetMountedMs": 479,
+        "newSheetFullyVisibleMs": 832,
+        "pcStandsStillMs": 940,
+        "maxFrameGapMs": 73,
+        "maxFrameGapAtMs": 479,
+        "longFramesOver50ms": 3,
+        "frames": 60,
+        "opacityTrace": [
+          [
+            10,
+            0,
+            "duyin"
+          ],
+          [
+            334,
+            0.07,
+            "duyin"
+          ],
+          [
+            366,
+            0.26,
+            "duyin"
+          ],
+          [
+            396,
+            0.44,
+            "duyin"
+          ],
+          [
+            427,
+            0.54,
+            "duyin"
+          ],
+          [
+            479,
+            0.82,
+            "houxiang"
+          ],
+          [
+            552,
+            0.72,
+            "houxiang"
+          ],
+          [
+            588,
+            0.63,
+            "houxiang"
+          ],
+          [
+            624,
+            0.54,
+            "houxiang"
+          ],
+          [
+            661,
+            0.41,
+            "houxiang"
+          ],
+          [
+            695,
+            0.32,
+            "houxiang"
+          ],
+          [
+            728,
+            0.23,
+            "houxiang"
+          ],
+          [
+            765,
+            0.14,
+            "houxiang"
+          ],
+          [
+            799,
+            0.05,
+            "houxiang"
+          ],
+          [
+            832,
+            0,
+            "houxiang"
+          ]
+        ],
+        "label": "渡陰關主街→後巷（第 2 次，兩張都建過）",
+        "exit": "exit-houxiang",
+        "clickAt": [
+          919,
+          247
+        ],
+        "gameMinutesSpent": 0,
+        "after": {
+          "area": "houxiang",
+          "here": "houxiang",
+          "level": 1
+        }
+      }
+    }
+  },
+  "recorded": {
+    "marsh": {
+      "label": "腐骨沼甲（北岸與水寨）→乙（沼心與西岸）",
+      "exits": [
+        "exit-fz02:沼心與西岸 ↓點＝走過去"
+      ],
+      "clipFrom": 11.513,
+      "first": {
+        "fadeStartMs": 749,
+        "fullBlackFromMs": 1112,
+        "fullBlackToMs": 3185,
+        "fullBlackMs": 2204,
+        "dimmedMs": 2863,
+        "newSheetMountedMs": 2746,
+        "newSheetFullyVisibleMs": 3612,
+        "pcStandsStillMs": 4097,
+        "maxFrameGapMs": 1634,
+        "maxFrameGapAtMs": 1112,
+        "longFramesOver50ms": 27,
+        "frames": 53,
+        "opacityTrace": [
+          [
+            18,
+            0,
+            "fuzhao"
+          ],
+          [
+            678,
+            0.02,
+            "fuzhao"
+          ],
+          [
+            749,
+            0.15,
+            "fuzhao"
+          ],
+          [
+            877,
+            0.47,
+            "fuzhao"
+          ],
+          [
+            991,
+            0.76,
+            "fuzhao"
+          ],
+          [
+            1112,
+            1,
+            "fuzhao"
+          ],
+          [
+            2746,
+            1,
+            "fuzhaob"
+          ],
+          [
+            3316,
+            0.78,
+            "fuzhaob"
+          ],
+          [
+            3445,
+            0.33,
+            "fuzhaob"
+          ],
+          [
+            3612,
+            0,
+            "fuzhaob"
+          ]
+        ],
+        "label": "腐骨沼甲（北岸與水寨）→乙（沼心與西岸）（第 1 次，新那一張第一次建）",
+        "exit": "exit-fz02",
+        "clickAt": [
+          654,
+          447
+        ],
+        "gameMinutesSpent": 30,
+        "after": {
+          "area": "fuzhaob",
+          "here": "fz02",
+          "level": 1
+        },
+        "fromVideo": {
+          "source": "S6_marsh_switch.mp4",
+          "fps": 25,
+          "stageMeanLumaBaseline": 52.1,
+          "blackFrames(luma<=8)": 53,
+          "blackMs": 2120,
+          "blackRunsSec": [
+            [
+              1.24,
+              3.36
+            ]
+          ],
+          "darkFrames(luma<=50%)": 58,
+          "darkMs": 2320,
+          "minLuma": 6.2,
+          "lumaTrace": [
+            52.9,
+            52.9,
+            52.9,
+            50.9,
+            50.9,
+            51.3,
+            51.6,
+            51.6,
+            52.4,
+            52.4,
+            52.4,
+            53.5,
+            53.6,
+            55.7,
+            58.0,
+            57.9,
+            58.0,
+            59.1,
+            59.1,
+            58.9,
+            58.2,
+            56.7,
+            55.3,
+            50.3,
+            45.0,
+            39.4,
+            32.4,
+            27.6,
+            22.6,
+            15.6,
+            11.2,
+            6.5,
+            6.4,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            19.1,
+            20.9,
+            28.5,
+            30.2,
+            34.2,
+            44.8,
+            50.3,
+            62.6,
+            63.5,
+            64.2,
+            63.7,
+            63.7,
+            63.5,
+            63.5,
+            63.1,
+            63.1,
+            63.1,
+            63.1,
+            62.6,
+            62.6,
+            62.6,
+            62.6,
+            62.8,
+            63.0,
+            63.0,
+            63.0,
+            63.0,
+            62.9,
+            62.9,
+            62.9,
+            62.8,
+            62.8,
+            62.7,
+            62.7,
+            62.6,
+            62.6,
+            62.6,
+            62.5,
+            62.5,
+            62.5,
+            62.5,
+            62.5,
+            62.6,
+            62.4,
+            62.4,
+            62.5,
+            62.5,
+            62.9,
+            63.3,
+            63.3,
+            63.3,
+            63.7,
+            63.7,
+            64.3,
+            64.2
+          ]
+        }
+      },
+      "clipTo": 16.45,
+      "backExits": [
+        "exit-fz07"
+      ],
+      "back": {
+        "fadeStartMs": 596,
+        "fullBlackFromMs": 984,
+        "fullBlackToMs": 1139,
+        "fullBlackMs": 227,
+        "dimmedMs": 945,
+        "newSheetMountedMs": 984,
+        "newSheetFullyVisibleMs": 1541,
+        "pcStandsStillMs": 1896,
+        "maxFrameGapMs": 155,
+        "maxFrameGapAtMs": 984,
+        "longFramesOver50ms": 25,
+        "frames": 48,
+        "opacityTrace": [
+          [
+            16,
+            0,
+            "fuzhaob"
+          ],
+          [
+            596,
+            0.09,
+            "fuzhaob"
+          ],
+          [
+            710,
+            0.45,
+            "fuzhaob"
+          ],
+          [
+            856,
+            0.92,
+            "fuzhaob"
+          ],
+          [
+            984,
+            1,
+            "fuzhao"
+          ],
+          [
+            1211,
+            0.94,
+            "fuzhao"
+          ],
+          [
+            1312,
+            0.61,
+            "fuzhao"
+          ],
+          [
+            1439,
+            0.17,
+            "fuzhao"
+          ],
+          [
+            1541,
+            0,
+            "fuzhao"
+          ]
+        ],
+        "label": "走回來",
+        "exit": "exit-fz07",
+        "clickAt": [
+          666,
+          82
+        ],
+        "gameMinutesSpent": 60,
+        "after": {
+          "area": "fuzhao",
+          "here": "fz07",
+          "level": 1
+        }
+      },
+      "second": {
+        "fadeStartMs": 618,
+        "fullBlackFromMs": 927,
+        "fullBlackToMs": 1133,
+        "fullBlackMs": 277,
+        "dimmedMs": 921,
+        "newSheetMountedMs": 1022,
+        "newSheetFullyVisibleMs": 1539,
+        "pcStandsStillMs": 2081,
+        "maxFrameGapMs": 204,
+        "maxFrameGapAtMs": 1714,
+        "longFramesOver50ms": 26,
+        "frames": 44,
+        "opacityTrace": [
+          [
+            13,
+            0,
+            "fuzhao"
+          ],
+          [
+            618,
+            0.15,
+            "fuzhao"
+          ],
+          [
+            796,
+            0.71,
+            "fuzhao"
+          ],
+          [
+            927,
+            1,
+            "fuzhao"
+          ],
+          [
+            1022,
+            1,
+            "fuzhaob"
+          ],
+          [
+            1204,
+            0.94,
+            "fuzhaob"
+          ],
+          [
+            1273,
+            0.72,
+            "fuzhaob"
+          ],
+          [
+            1424,
+            0.22,
+            "fuzhaob"
+          ],
+          [
+            1539,
+            0,
+            "fuzhaob"
+          ]
+        ],
+        "label": "腐骨沼甲（北岸與水寨）→乙（沼心與西岸）（第 2 次，兩張都建過）",
+        "exit": "exit-fz02",
+        "clickAt": [
+          649,
+          408
+        ],
+        "gameMinutesSpent": 60,
+        "after": {
+          "area": "fuzhaob",
+          "here": "fz02",
+          "level": 1
+        }
+      }
+    },
+    "duyin": {
+      "label": "渡陰關主街→後巷",
+      "exits": [
+        "exit-houxiang:後巷 →進後巷・不花時間點＝走過去"
+      ],
+      "clipFrom": 30.538,
+      "first": {
+        "fadeStartMs": 490,
+        "fullBlackFromMs": null,
+        "fullBlackToMs": null,
+        "fullBlackMs": 0,
+        "dimmedMs": 2097,
+        "newSheetMountedMs": 1588,
+        "newSheetFullyVisibleMs": 2587,
+        "pcStandsStillMs": 3054,
+        "maxFrameGapMs": 1028,
+        "maxFrameGapAtMs": 560,
+        "longFramesOver50ms": 15,
+        "frames": 42,
+        "opacityTrace": [
+          [
+            19,
+            0,
+            "duyin"
+          ],
+          [
+            490,
+            0.33,
+            "duyin"
+          ],
+          [
+            521,
+            0.48,
+            "duyin"
+          ],
+          [
+            560,
+            0.63,
+            "duyin"
+          ],
+          [
+            1588,
+            0.92,
+            "houxiang"
+          ],
+          [
+            2587,
+            0,
+            "houxiang"
+          ]
+        ],
+        "label": "渡陰關主街→後巷（第 1 次，新那一張第一次建）",
+        "exit": "exit-houxiang",
+        "clickAt": [
+          972,
+          249
+        ],
+        "gameMinutesSpent": 0,
+        "after": {
+          "area": "houxiang",
+          "here": "houxiang",
+          "level": 1
+        },
+        "fromVideo": {
+          "source": "S6_duyin_switch.mp4",
+          "fps": 25,
+          "stageMeanLumaBaseline": 72.7,
+          "blackFrames(luma<=8)": 48,
+          "blackMs": 1920,
+          "blackRunsSec": [
+            [
+              1.0,
+              2.92
+            ]
+          ],
+          "darkFrames(luma<=50%)": 51,
+          "darkMs": 2040,
+          "minLuma": 6.2,
+          "lumaTrace": [
+            72.7,
+            72.7,
+            72.7,
+            72.7,
+            72.7,
+            72.7,
+            72.7,
+            72.6,
+            72.6,
+            72.6,
+            72.6,
+            72.6,
+            72.3,
+            72.1,
+            72.1,
+            72.4,
+            72.4,
+            72.0,
+            72.0,
+            72.0,
+            72.1,
+            72.0,
+            72.0,
+            72.0,
+            11.9,
+            7.1,
+            7.1,
+            7.1,
+            7.2,
+            7.1,
+            7.1,
+            7.1,
+            7.1,
+            6.2,
+            6.3,
+            6.2,
+            6.3,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            6.2,
+            12.6,
+            12.6,
+            89.3,
+            89.3,
+            89.3,
+            89.3,
+            89.4,
+            89.3,
+            89.3,
+            89.3,
+            89.2,
+            89.2,
+            89.2,
+            89.2,
+            88.3,
+            88.3,
+            88.3,
+            88.3,
+            88.4,
+            88.3,
+            88.4,
+            88.4,
+            88.4,
+            88.4,
+            88.4,
+            88.4,
+            88.4,
+            88.4,
+            88.4,
+            88.4,
+            88.4,
+            89.3,
+            89.4,
+            89.5,
+            89.3,
+            89.3,
+            89.4,
+            89.4,
+            84.3,
+            77.9,
+            70.7,
+            62.8
+          ]
+        }
+      },
+      "clipTo": 34.571,
+      "backExits": [
+        "exit-duyin"
+      ],
+      "back": {
+        "fadeStartMs": 508,
+        "fullBlackFromMs": 659,
+        "fullBlackToMs": 795,
+        "fullBlackMs": 220,
+        "dimmedMs": 719,
+        "newSheetMountedMs": 659,
+        "newSheetFullyVisibleMs": 1227,
+        "pcStandsStillMs": 1227,
+        "maxFrameGapMs": 165,
+        "maxFrameGapAtMs": 343,
+        "longFramesOver50ms": 20,
+        "frames": 26,
+        "opacityTrace": [
+          [
+            14,
+            0,
+            "houxiang"
+          ],
+          [
+            508,
+            0.91,
+            "houxiang"
+          ],
+          [
+            659,
+            1,
+            "duyin"
+          ],
+          [
+            879,
+            0.89,
+            "duyin"
+          ],
+          [
+            971,
+            0.56,
+            "duyin"
+          ],
+          [
+            1071,
+            0.22,
+            "duyin"
+          ],
+          [
+            1227,
+            0,
+            "duyin"
+          ]
+        ],
+        "label": "走回來",
+        "exit": "exit-duyin",
+        "clickAt": [
+          259,
+          373
+        ],
+        "gameMinutesSpent": 0,
+        "after": {
+          "area": "duyin",
+          "here": "duyin",
+          "level": 1
+        }
+      },
+      "second": {
+        "fadeStartMs": 432,
+        "fullBlackFromMs": 625,
+        "fullBlackToMs": 696,
+        "fullBlackMs": 144,
+        "dimmedMs": 684,
+        "newSheetMountedMs": 625,
+        "newSheetFullyVisibleMs": 1116,
+        "pcStandsStillMs": 1213,
+        "maxFrameGapMs": 193,
+        "maxFrameGapAtMs": 432,
+        "longFramesOver50ms": 16,
+        "frames": 37,
+        "opacityTrace": [
+          [
+            10,
+            0,
+            "duyin"
+          ],
+          [
+            432,
+            0.35,
+            "duyin"
+          ],
+          [
+            625,
+            1,
+            "houxiang"
+          ],
+          [
+            769,
+            0.94,
+            "houxiang"
+          ],
+          [
+            874,
+            0.61,
+            "houxiang"
+          ],
+          [
+            961,
+            0.33,
+            "houxiang"
+          ],
+          [
+            1116,
+            0,
+            "houxiang"
+          ]
+        ],
+        "label": "渡陰關主街→後巷（第 2 次，兩張都建過）",
+        "exit": "exit-houxiang",
+        "clickAt": [
+          919,
+          247
+        ],
+        "gameMinutesSpent": 0,
+        "after": {
+          "area": "houxiang",
+          "here": "houxiang",
+          "level": 1
+        }
+      }
+    }
+  },
+  "videos": {
+    "marsh": {
+      "file": "S6_marsh_switch.mp4",
+      "bytes": 461138,
+      "seconds": 5.5
+    },
+    "duyin": {
+      "file": "S6_duyin_switch.mp4",
+      "bytes": 398314,
+      "seconds": 4.6
+    }
+  }
+}
