@@ -42,8 +42,8 @@
   }
   function cylU(r0, r1, h, n) { const g = new T.CylinderGeometry(r0, r1, h, n || 8), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * Math.PI * (r0 + r1) / 2, uv.getY(i) * h / 2); return g; }
   // DEV-ART3-c 岩體：分格的盒子把每個頂點照位置雜湊推開（同一點推同樣多，面不會裂），上窄下寬、頂上參差，lean＝往前傾；UV 照世界單位
-  function crag(w, h, d, seed, lean) {
-    const g = new T.BoxGeometry(w, h, d, Math.max(2, Math.round(w / 1.3)), Math.max(2, Math.round(h / 1.2)), 2), p = g.attributes.position, uv = g.attributes.uv, m = Math.min(w, d, 1.6);
+  function crag(w, h, d, seed, lean, far) {   // far：後排大多被擋住，分格少一點
+    const k = far ? 2 : 1, g = new T.BoxGeometry(w, h, d, Math.max(2, Math.round(w / 1.3 / k)), Math.max(2, Math.round(h / 1.2 / k)), 2), p = g.attributes.position, uv = g.attributes.uv, m = Math.min(w, d, 1.6);
     const hs = (a, b, c, k) => { const v = Math.sin(a * 12.9898 + b * 78.233 + c * 37.719 + k * 4.37 + seed * 1.13) * 43758.5453; return v - Math.floor(v) - 0.5; };
     for (let i = 0; i < p.count; i++) {
       const x0 = Math.round(p.getX(i) * 1000) / 1000, y0 = Math.round(p.getY(i) * 1000) / 1000, z0 = Math.round(p.getZ(i) * 1000) / 1000, t = y0 / h + 0.5;
@@ -242,7 +242,7 @@
     // 岩壁、礦坑口、礦車軌（赤石廢礦）。DEV-ART3-c：岩體是錯落的多面體（crag）、上窄下寬、可往前傾，腳下撒崩落的碎石
     const rubR = [], rubD = [], rockM = phong({ map: rep('rock', pal), flatShading: true, emissive: new T.Color(0x1e0804) }), darkM = phong({ map: rep('dark', pal), flatShading: true, emissive: new T.Color(0x06080c) });   // 背光面也留一點赭紅，不黑成一片
     (A.rocks || []).forEach((r, i) => {
-      const [x, z, w, d, h, kind, lean] = r, m = mesh(crag(w, h, d, i * 7 + 3, lean || 0), kind === 'dark' ? darkM : rockM);
+      const [x, z, w, d, h, kind, lean] = r, m = mesh(crag(w, h, d, i * 7 + 3, lean || 0, z < -11), kind === 'dark' ? darkM : rockM);
       m.position.set(x, h / 2, z); m.rotation.y = ((i * 37) % 9 - 4) * 0.03; scene.add(m);
       if (kind === 'dark') for (let k = 0; k < 4; k++) { const v = mesh(new T.BoxGeometry(0.06, 0.06, 0.02), phong({ color: 0x6f8aa6, emissive: new T.Color(0x6f8aa6), emissiveIntensity: 0.4 }), false); v.position.set(x + (k - 1.5) * w * 0.2, h * (0.3 + 0.15 * k), z + d / 2 + 0.02); scene.add(v); }
       if (z < -11) return;
@@ -253,7 +253,7 @@
         (kind === 'dark' ? rubD : rubR).push(new T.Matrix4().compose(new T.Vector3(bx, s * 0.45, bz), new T.Quaternion().setFromEuler(new T.Euler(rr() * 3, rr() * 3, 0)), new T.Vector3(s, s * 0.65, s)));
       }
     });
-    [[rubR, rockM], [rubD, darkM]].forEach(([L, M]) => { if (L.length) scene.add(mesh(merged(L.map((m4) => new T.DodecahedronGeometry(1, 0).applyMatrix4(m4))), M, true, true)); });
+    [[rubR, rockM], [rubD, darkM]].forEach(([L, M]) => { if (L.length) scene.add(mesh(merged(L.map((m4) => new T.DodecahedronGeometry(1, 0).applyMatrix4(m4))), M, false, true)); });
     (A.pits || []).forEach((p) => {
       const [x, z, w, h] = p, G = new T.Group(), wd = phong({ map: rep('timber', pal) });
       const hole = mesh(new T.BoxGeometry(w, h, 0.06), new T.MeshBasicMaterial({ color: 0x050403 }), false, false); hole.position.set(0, h / 2, 0.02); G.add(hole);

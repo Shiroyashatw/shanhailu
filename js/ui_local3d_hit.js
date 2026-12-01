@@ -181,7 +181,6 @@
     if (!C.C.town) {
       // 採集點：DOM 的 gpt-* 就是點擊框，挪到物件上
       const pts = window.SHL_DATA.WILDS[loc] ? G().wildPoints(loc) : [], ns = G().nodeState ? G().nodeState(loc) : { pts: {} }, used = { ore: 0, herb: 0, track: 0 };
-      let tracks = 0;
       el.querySelectorAll('.gpt[data-a=gpt]').forEach((e) => {
         const id = e.getAttribute('data-v'), p = pts.find((x) => x.id === id); if (!p) return;
         const kind = p.kind, key = loc + ':' + id + ':' + (p.item || p.enemy), slots = kind === 'track' ? (I.track || [I.track0]) : I[kind] || [], j = used[kind]++;
@@ -190,7 +189,6 @@
         if (!o) { o = kind === 'ore' ? vein(W, p.item, p.max, at, id.length * 13 + j * 7 + 5) : kind === 'herb' ? bush(W, p.max, at, j * 11 + 3) : prints(W, at, false); o.key = key; H.objs[key] = o; }
         const left = ns.pts[id] || 0;
         if (o.set) o.set(left);
-        if (kind === 'track' && left > 0) tracks++;
         show(o); tag(e, key, 'gpt'); e.setAttribute('aria-label', (p.label || '') + ' ' + left);
         if (left <= 0) e.setAttribute('aria-disabled', 'true'); else e.removeAttribute('aria-disabled');
         place(W, e, o.box);
@@ -209,22 +207,16 @@
         const key = loc + ':wood'; let o = H.objs[key]; if (!o) { o = woodObj(W, I.wood || [st[0] + 1.8, st[1] + 1.0], loc.length * 5 + 3); o.key = key; H.objs[key] = o; }
         show(o); place(W, hitBox(el, '', key, 'o3-wood', 'wood', { 'data-o3for': 'act-wood', 'aria-label': '柴' }), o.box, 44);
       }
-      if (q(el.parentNode, 'act-track')) {
+      if (q(el.parentNode, 'act-track') && !pts.some((p) => p.kind === 'track')) {   // 有獸跡點時，那些點本身就是獸跡
         const key = loc + ':track0'; let o = H.objs[key];
-        const anyTrack = pts.some((p) => p.kind === 'track');
-        if (!anyTrack) {
-          if (!o) { o = prints(W, I.track0 || [st[0] + 1.4, st[1] + 1.6], true); o.key = key; H.objs[key] = o; }
-          show(o); place(W, hitBox(el, '', key, 'o3-track', 'track', { 'data-o3for': 'act-track', 'aria-label': '獸跡', 'data-o3none': tracks ? '' : '1' }), o.box, 44);
-        }
+        if (!o) { o = prints(W, I.track0 || [st[0] + 1.4, st[1] + 1.6], true); o.key = key; H.objs[key] = o; }
+        show(o); place(W, hitBox(el, '', key, 'o3-track', 'track', { 'data-o3for': 'act-track', 'aria-label': '獸跡' }), o.box, 44);
       }
       // 小地點自己的建築（礦戶的矮屋、收料）
       Array.from(el.children).filter((e) => e.classList.contains('bld')).forEach((e, i) => {
         const b = I.blds && I.blds[i]; if (!b) return;
         const o = boxObj(W, 'bld:' + loc + ':' + i, b, [(b[0] + b[3]) / 2, b[5] + 0.5]); tag(e, o.key, 'bld'); place(W, e, b);
       });
-      // 主角＝探查
-      const pe = el.querySelector('.lc-pc');
-      if (pe && q(el.parentNode, 'btn-explore')) { tag(pe, 'pc', 'pc'); pe.setAttribute('data-o3for', 'btn-explore'); pe.setAttribute('aria-label', '主角（探查）'); H.objs.pc = H.objs.pc || { meshes: [W.pc], box: null }; }
       actList(el);
     } else {
       // 鎮上：房子、街上的人、路人
@@ -249,9 +241,10 @@
         const o = boxObj(W, 'obj:' + t.at, b, t.to ? [(b[0] + b[3]) / 2, b[5] + 0.5] : null);
         place(W, hitBox(el, '', o.key, 'o3-' + t.at, 'obj', Object.assign({ 'aria-label': t.k, 'data-o3name': t.k }, t.to ? { 'data-o3for': t.to } : {})), b, 36);
       });
-      const pe = el.querySelector('.lc-pc');
-      if (pe && q(el.parentNode, 'btn-explore')) { tag(pe, 'pc', 'pc'); pe.setAttribute('data-o3for', 'btn-explore'); pe.setAttribute('aria-label', '主角（探查）'); H.objs.pc = H.objs.pc || { meshes: [W.pc], box: null }; }
     }
+    // 主角＝探查
+    const pe = el.querySelector('.lc-pc');
+    if (pe && q(el.parentNode, 'btn-explore')) { tag(pe, 'pc', 'pc'); pe.setAttribute('data-o3for', 'btn-explore'); pe.setAttribute('aria-label', '主角（探查）'); H.objs.pc = H.objs.pc || { meshes: [W.pc], box: null }; }
     // 小地點：從別處看那個坑口／屋子（點＝走過去）；名牌本身也算同一個物件
     el.querySelectorAll('[data-a=spot]').forEach((b) => {
       const id = b.getAttribute('data-v'); if (id === loc) return;
@@ -312,7 +305,7 @@
     else {
       const I = btnInfo(q(all, h.getAttribute('data-o3for'))); if (I) { name = I.name; if (line(I)) rows.push(line(I)); if (I.bad.length) bad.push.apply(bad, I.bad); }
       if (k === 'pc') rows.push('點主角＝四處翻找');
-      if (k === 'track' && h.getAttribute('data-o3none') === '1') bad.push('附近已無獸跡');
+      if (k === 'track') bad.push('附近已無獸跡');   // 只有這裡沒有獸跡點時才有這一片舊獸跡
     }
     return { name, rows, bad };
   }
@@ -392,7 +385,7 @@
     stop(ev); h.click();
   }, true);
   document.addEventListener('pointerover', (ev) => { if (!X.cur()) return; const h = ev.target.closest && ev.target.closest('.lc3 [data-o3]'); hover(h || null); }, true);
-  document.addEventListener('focusin', (ev) => { if (!X.cur()) return; const h = ev.target.closest && ev.target.closest('.lc3 [data-o3]'); FOCUS = h ? h.getAttribute('data-testid') : null; if (h) hover(h); }, true);
+  document.addEventListener('focusin', (ev) => { if (!X.cur()) return; const h = ev.target.closest && ev.target.closest('.lc3 [data-o3]'), kb = h && h.matches(':focus-visible'); FOCUS = kb ? h.getAttribute('data-testid') : null; if (kb) hover(h); }, true);   // 只管鍵盤的焦點（滑鼠點了也會有焦點，不算）
   // 焦點離開：重畫拿掉的元素不算離開（之後還給新的那個）
   document.addEventListener('focusout', (ev) => { const t = ev.target; if (ev.relatedTarget) FOCUS = null; else setTimeout(() => { if (t.isConnected && document.activeElement !== t) FOCUS = null; }, 0); if (HLEL && ev.target === HLEL && !HLEL.matches(':hover')) hover(null); }, true);
 
