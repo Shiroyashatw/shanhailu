@@ -603,7 +603,7 @@
     W.fires.forEach((mt) => (mt.emissiveIntensity = 0.6 + m.lamp * 0.4));
     // 共用著色的數（draw 時交給 U）：燈、火、環境遮蔽；地面反光、輪廓光、貼地薄霧
     const sunI = W.sun.intensity, sc0 = W.sun.color;
-    W.lk = [m.lamp * (phase === 'dusk' ? 0.4 : phase === 'dawn' ? 0.5 : 1), 0.5 + m.lamp * 0.8, (Lt.ao || 1) * 0.3];
+    W.lk = [m.lamp * (phase === 'dusk' ? 0.4 : phase === 'dawn' ? 0.5 : 0.8), 0.4 + m.lamp * 0.45, (Lt.ao || 1) * 0.3];   // 燈、火的光池不要亮到發白：中心留著顏色
     W.bounce = new T.Color(SD.PAL[W.St.pal].bounce || 0x8a6a48).multiplyScalar(phase === 'night' ? 0 : 0.2 * sunI);
     W.rim = sc0.clone().multiplyScalar((phase === 'dusk' ? 0.55 : phase === 'dawn' ? 0.3 : phase === 'day' ? 0.06 : 0) * (x.sun || 1));
     const mist = (m.mist || 0) + (Lt.mist || 0) + (x.fog ? (1 - x.fog) * 0.35 : 0) + (x.rain ? 0.12 : 0);
@@ -624,7 +624,7 @@
     W.beams.forEach((b, i) => { b.visible = bo > 0; b.material.opacity = bo * (1 - i * 0.18); b.material.color.copy(sc0); });
     const g = A.grade, ct = Lt.contrast || 1;
     W.blobMat.opacity = phase === 'night' ? 0.3 : 0.18 + 0.2 * Math.min(1, sunI);
-    W.post = { bloom: m.post.bloom * (Lt.bloom || 1), th: m.post.th, lift: m.post.lift.map((v) => v - (ct - 1) * 0.03), gain: m.post.gain.map((v, i) => v * g.gain[i] * (1 + (ct - 1) * 0.6) * ((Lt.gain || [1, 1, 1])[i])), sat: m.post.sat * g.sat * (x.sat || 1) * (Lt.sat || 1), vig: 0.36, band: 0.32, dof: 0.6, focus: 0.5 };
+    W.post = { bloom: m.post.bloom * (Lt.bloom || 1), th: m.post.th, lift: m.post.lift.map((v) => v - (ct - 1) * 0.03), gain: m.post.gain.map((v, i) => v * g.gain[i] * (1 + (ct - 1) * 0.6) * ((Lt.gain || [1, 1, 1])[i])), sat: m.post.sat * g.sat * (x.sat || 1) * (phase === 'night' ? 1 : Lt.sat || 1), vig: 0.36, band: 0.32, dof: 0.6, focus: 0.5 };
     particles(W, 0);
   }
 

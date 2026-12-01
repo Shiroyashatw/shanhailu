@@ -65,6 +65,7 @@ const sample = (page, pts) => page.evaluate((pts) => {
     return { x, y, l: Math.round(l / n * 10) / 10, r: Math.round(r / n), b: Math.round(b / n) }; });
 }, pts);
 const hidePeople = (page) => page.evaluate(() => { const W = window.SHL_LOCAL3D._t.W(); [W.pc].concat(W.npcs, W.walkers).forEach((m) => (m.visible = false)); window.SHL_LOCAL3D._t.draw(); });
+const showPC = (page) => page.evaluate(() => { window.SHL_LOCAL3D._t.W().pc.visible = true; window.SHL._k.emit(); });   // 人藏過之後放回來（有名字的人、路人重排時自己會回來）
 const med = (a) => { const b = a.slice().sort((x, y) => x - y); return b[b.length >> 1]; };
 
 (async () => {
@@ -100,6 +101,7 @@ const med = (a) => { const b = a.slice().sort((x, y) => x - y); return b[b.lengt
   check('藥鋪正面：簷下（' + wall.top.toFixed(1) + '）與牆腳（' + wall.foot.toFixed(1) + '）都比牆面（' + wall.mid.toFixed(1) + '）暗', wall.top < wall.mid - 6 && wall.foot < wall.mid - 6, wall);
   // 地面：房子腳下那一圈（環境遮蔽）比空地暗——同一種地（街）上比
   const gr = await sample(pg, [[inn.x - 0.6, 0, inn.z + 0.3], [inn.x - 0.6, 0, inn.z + 1.0]]);
+  await showPC(pg);
   check('地面：緊貼藥鋪牆腳的地（' + gr[0].l + '）比離牆一段的（' + gr[1].l + '）暗', gr[0].l < gr[1].l - 4, gr);
 
   // ===== 4. 門窗有深度：側光（下午四點，太陽偏西）時門洞裡有零件投的影 =====
@@ -111,6 +113,7 @@ const med = (a) => { const b = a.slice().sort((x, y) => x - y); return b[b.lengt
   await pg.evaluate(() => { const W = window.SHL_LOCAL3D._t.W(); W.sun.castShadow = true; window.SHL_LOCAL3D._t.draw(); });
   const shaded = dOn.filter((p, i) => p.l < dOff[i].l - 6).length / door.length;
   check('門洞有深度：側光下門框、門楣、簷投在門上的影（影子開／關比對，門洞裡 ' + Math.round(shaded * 100) + '% 變暗）', shaded >= 0.25, { shaded, on: dOn.slice(0, 5).map((p) => p.l), off: dOff.slice(0, 5).map((p) => p.l) });
+  await showPC(pg);
   const parts = await pg.evaluate(() => { const W = window.SHL_LOCAL3D._t.W(); let tri = 0, calls = 0; const b = W.boxes.hy_apoth; W.scene.traverse((m) => { if (!m.isMesh || !m.visible || m.userData.o3ov || !m.geometry.attributes.position) return; m.geometry.computeBoundingBox(); const bb = m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld), c = bb.getCenter(new window.THREE.Vector3()); if (c.x > b[0] && c.x < b[3] && c.z > b[2] && c.z < b[5] && bb.max.x - bb.min.x < 12) { calls++; tri += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3; } }); return { tri: Math.round(tri), calls }; });
   check('一棟（藥鋪）：零件併批次後 ' + parts.calls + ' 個 mesh、' + parts.tri + ' 個三角形（幾百到一千出頭的量級）', parts.calls <= 14 && parts.tri >= 200 && parts.tri <= 1500, parts);
 
@@ -125,6 +128,7 @@ const med = (a) => { const b = a.slice().sort((x, y) => x - y); return b[b.lengt
   const add = lOn.map((p, i) => Math.round((p.l - lOff[i].l) * 10) / 10), warm = lOn[0].r - lOff[0].r > lOn[0].b - lOff[0].b + 4;
   check('夜裡燈下地面有光池：離燈 0.5／1.8／3.4／6.5 單位亮了 ' + add.join('／') + '（越遠越少）、光是暖的', add[0] > 12 && add[0] > add[1] && add[1] > add[2] && add[2] >= add[3] - 1 && add[3] < add[0] * 0.3 && warm, { add, warm, on: lOn, off: lOff });
 
+  await showPC(pg);
   // ===== 6. 三處都畫得出來 =====
   await at(pg, 'huiyao', 10); await pg.waitForTimeout(200);
   const csH = await canvasStat(pg);
