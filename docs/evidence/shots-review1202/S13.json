@@ -1,0 +1,114 @@
+{
+  "item": "S13",
+  "env": {
+    "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+    "webdriver": false,
+    "cores": 4,
+    "dpr": 1,
+    "viewport": [
+      1280,
+      720
+    ],
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "search": "?seed=20261202&fresh=1&origin=drifter"
+  },
+  "note": "灰窯鎮的天星分號（天星商會的分號；營業到 20:00）。捷徑：用 page.evaluate 直接把 S.t 設成當天 21:00（不經時間結算）。先拍街景，再點建築拍面板。",
+  "street": {
+    "clock": "第 1 日・黑夜 21:00 晴",
+    "bld-hy_market（建築點擊框）": {
+      "x": 376,
+      "y": 130,
+      "w": 126,
+      "h": 84,
+      "visible": true,
+      "text": "天星分號打烊",
+      "title": "天星分號：莊通寶・打烊・07:00 開門"
+    },
+    "shut-hy_market（打烊牌）": {
+      "x": 456,
+      "y": 112,
+      "w": 20,
+      "h": 14,
+      "visible": true,
+      "text": "打烊",
+      "title": ""
+    },
+    "shutSignsOnStreet": [
+      "shut-hy_market:打烊",
+      "shut-hy_apoth:打烊",
+      "shut-hy_smith:打烊",
+      "shut-hy_board:打烊",
+      "shut-hy_leather:打烊"
+    ],
+    "namedNpcTags": [
+      "npc-np_aman:賣傳聞的乞兒"
+    ],
+    "keeperNpcOnStreet": false,
+    "labs3d": [
+      "np_aman"
+    ],
+    "npcs3dVisible": 1,
+    "walkers3d": 2,
+    "file": "S13_street_2100.png"
+  },
+  "panel": {
+    "opened": true,
+    "bp-face（掌櫃頭像）present": true,
+    "faceHtml": "<button class=\"bpface\" data-a=\"talk\" data-v=\"np_qian\" data-testid=\"bp-face\" title=\"說話（T）\" tabindex=\"-1\"><i class=\"px ic-np_qian\" style=\"width:80px;height:80px\"></i></button>",
+    "facePx": [
+      90,
+      90
+    ],
+    "who": "天星分號掌櫃　莊通寶",
+    "shutBadge": "打烊・07:00 開門",
+    "say": "來來來，賣的放左邊，買的看右邊。",
+    "cards": [
+      {
+        "id": "bp-card-shop",
+        "text": "1秤買賣看貨、買、賣；行囊的東西可以拖到交易欄賣掉打烊・07:00 開門",
+        "disabled": true,
+        "cls": "bpcard dis"
+      },
+      {
+        "id": "bp-card-dark",
+        "text": "2暗暗處見不得光的事：偷東西",
+        "disabled": false,
+        "cls": "bpcard"
+      }
+    ],
+    "headerButtons": [
+      {
+        "id": "btn-talk",
+        "text": "說話T",
+        "disabled": false
+      },
+      {
+        "id": "btn-street",
+        "text": "回街上Esc",
+        "disabled": false
+      },
+      {
+        "id": "bp-st-fac",
+        "text": "天星商會 0",
+        "disabled": false
+      },
+      {
+        "id": "bp-st-place",
+        "text": "地方：客官",
+        "disabled": false
+      },
+      {
+        "id": "btn-law",
+        "text": "⚖ 官府",
+        "disabled": false
+      }
+    ],
+    "clickableCards": [
+      "2暗暗處見不得光的事：偷東西"
+    ],
+    "disabledCards": [
+      "1秤買賣看貨、買、賣；行囊的東西可以拖到交易欄賣掉打烊・07:00 開門"
+    ],
+    "file": "S13_panel_2100.png"
+  }
+}

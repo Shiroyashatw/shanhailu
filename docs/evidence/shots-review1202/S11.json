@@ -1,0 +1,134 @@
+{
+  "item": "S11",
+  "env": {
+    "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+    "webdriver": false,
+    "cores": 4,
+    "dpr": 1,
+    "viewport": [
+      1280,
+      720
+    ],
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "search": "?seed=20261202&fresh=1&origin=drifter"
+  },
+  "note": "灰窯鎮白天 08:00，天星分號（hy_market）。走法：點建築→首頁「暗處」卡→「偷東西」。第二張：真的偷一樣（點清單第一項；成敗由遊戲擲），處理完結果後再照同樣走法打開。",
+  "homeCards": [
+    "1秤買賣看貨、買、賣；行囊的東西可以拖到交易欄賣掉貨架 26 樣",
+    "2暗暗處見不得光的事：偷東西"
+  ],
+  "first": {
+    "panelRectViewport": {
+      "x": 293,
+      "y": 47,
+      "w": 716,
+      "h": 628
+    },
+    "centerColumnRect": {
+      "x": 252,
+      "y": 6,
+      "w": 796,
+      "h": 708
+    },
+    "panelYInCenterColumn": 41,
+    "panelXInCenterColumn": 41,
+    "itemCount": 12,
+    "itemsDisabled": 0,
+    "items": [
+      "布帽架上 9 兩",
+      "斗笠架上 7 兩",
+      "布手套架上 8 兩",
+      "行旅靴架上 14 兩",
+      "皮腰帶架上 12 兩",
+      "銅戒架上 26 兩",
+      "乾餅架上 3 兩",
+      "粗鹽架上 4 兩",
+      "生鐵架上 6 兩",
+      "線香架上 1 兩",
+      "柴架上 1 兩",
+      "火折子架上 2 兩"
+    ],
+    "disabledItemsHaveOwnReason": null,
+    "disabledItemTitleAttr": null,
+    "textsThatExplainWhy": [
+      "每棟一天一次・成功率 30%・被發現時盤查"
+    ],
+    "font": {
+      "title": "17px",
+      "note": "13px",
+      "itemName": "13px",
+      "itemPrice": "11px",
+      "drugRow": "13px"
+    },
+    "itemButtonPx": [
+      328,
+      38
+    ],
+    "allText": [
+      "關閉",
+      "偷・天星分號",
+      "每棟一天一次・成功率 30%・被發現時盤查",
+      "沒有蒙汗藥",
+      "布帽",
+      "架上 9 兩",
+      "斗笠",
+      "架上 7 兩"
+    ],
+    "shelfGoods": null,
+    "file": "S11_steal_first.png"
+  },
+  "shelfNote": "貨架有 26 樣（買賣頁分 2 頁），偷竊面板最多列 12 樣（js/black.js rows.slice(0, 12)）。",
+  "stealOutcome": {
+    "scene": "event",
+    "overlay": null,
+    "event": {
+      "title": "偷竊被發現",
+      "opts": [
+        "ev-c_accept:接受搜查沒收、記罪",
+        "ev-c_talk:說服成功率 28%",
+        "ev-c_bribe:賄賂9 兩，成功率 85%",
+        "ev-c_flee:拋貨逃走成功率 35%",
+        "ev-c_fight:動手入戰・巡邏兵 ×2"
+      ]
+    },
+    "log": [
+      "扒竊：善惡 −2（有人看見）。",
+      "灰窯鎮好感 −5（被看見偷東西）",
+      "被看見了。",
+      "天星分號掌櫃　莊通寶跟你嫌隙了。"
+    ],
+    "pack": null
+  },
+  "eventSteps": [
+    "ev-c_accept",
+    "btn-ev-done"
+  ],
+  "afterSteal": {
+    "scene": "town",
+    "loc": "huiyao",
+    "tab": null,
+    "lawstrip": "常人 王法嫌疑",
+    "log": [
+      "被看見了。",
+      "天星分號掌櫃　莊通寶跟你嫌隙了。",
+      "有人報了官：王法記下「偷竊」。",
+      "王法：你成了「嫌疑」。守衛多看了你兩眼。",
+      "東西被沒收了，罪也記上了。"
+    ]
+  },
+  "reenterNote": "偷完回到街上時，主角站在天星分號門口，「灰窯鎮」的此地名牌剛好蓋在建築點擊框的正中央，點正中央會點到名牌（＝探查）；這裡改點框內沒被蓋住的位置。",
+  "reentered": {
+    "scene": "town",
+    "tab": "hy_market",
+    "sub": "dark"
+  },
+  "second": {
+    "stealButton": {
+      "text": "偷東西",
+      "disabled": true,
+      "title": ""
+    },
+    "note": "偷過一次之後（這次被發現、接受搜查），再進天星分號→暗處：「偷東西」這顆鈕變灰、不能按，面板打不開；鈕上、鈕旁、title 都沒有寫原因（「每棟一天一次」只寫在打開後的面板裡）。見 S11_dark_subpage_after.png。",
+    "disabledReasonShown": false
+  }
+}

@@ -1,0 +1,368 @@
+{
+  "item": "S8",
+  "note": "灰窯鎮黑夜 22:00（用 page.evaluate 直接把 S.t 設到當天 22:00，不經時間結算）。流程全用滑鼠：右上小鈕展開→「對路人下手」→挑名單最後一個人→「動手」→戰鬥一路按第一個可用的攻擊→戰利品「繼續」→「殺」→「繼續」回街上。有沒有人看見是遊戲自己擲的（街上黑夜在場機率 0.6）；換種子重開到兩種各拿到一次，失敗的嘗試列在 attempts。時間 0＝「殺」那顆鈕的 click；MutationObserver 看整個 body 的 DOM 變化，feedback.firstDomChangeMs＝第一個變化、firstFrameAfterDomChangeMs＝那之後第一個 rAF（畫面上看得到的時刻）。changesOtherThanLog＝結算前後各區塊文字的差異（日誌以外）。",
+  "attempts": [
+    {
+      "seed": 20261210,
+      "fail": null,
+      "seen": true,
+      "seenAtPick": true,
+      "enemies": [
+        "townsman"
+      ],
+      "rounds": 4
+    },
+    {
+      "seed": 20261211,
+      "fail": null,
+      "seen": true,
+      "seenAtPick": true,
+      "enemies": [
+        "townsman"
+      ],
+      "rounds": 6
+    },
+    {
+      "seed": 20261212,
+      "fail": null,
+      "seen": true,
+      "seenAtPick": true,
+      "enemies": [
+        "townsman"
+      ],
+      "rounds": 4
+    },
+    {
+      "seed": 20261213,
+      "fail": null,
+      "seen": false,
+      "seenAtPick": false,
+      "enemies": [
+        "townsman"
+      ],
+      "rounds": 5
+    }
+  ],
+  "seen": {
+    "seed": 20261210,
+    "steps": [],
+    "clock": "第 1 日・黑夜 22:00 晴",
+    "targets": 2,
+    "seenAtPick": true,
+    "target": "下手・老礦工 姚窯",
+    "enemies": [
+      "townsman"
+    ],
+    "rounds": 4,
+    "seen": true,
+    "downOpts": [
+      "搜身拿走錢財，放他走",
+      "打昏昏 2 小時",
+      "殺殺良・重罪",
+      "走開讓他躺著"
+    ],
+    "clipFrom": 16.297,
+    "feedback": {
+      "firstDomChangeMs": 7,
+      "firstFrameAfterClickMs": 11,
+      "firstFrameAfterDomChangeMs": 11,
+      "lastDomChangeWithin3sMs": 7,
+      "mutationRegions": {
+        ".col": {
+          "firstMs": 7,
+          "lastMs": 7,
+          "n": 4
+        }
+      }
+    },
+    "resultText": "灰窯鎮 打倒了・姚窯 姚窯躺在地上，起不來了。 你殺了姚窯。 繼續",
+    "newLog": [
+      "善惡段：常人 → 惡名。",
+      "殺良：善惡 −75（有人看見）。",
+      "這件事暫時沒人報官。",
+      "灰窯鎮好感 −30（被看見殺人）",
+      "灰窯鎮的人現在當你是外人。",
+      "你殺了姚窯。"
+    ],
+    "law": {
+      "karma": {
+        "k": -75,
+        "tier": "bad"
+      },
+      "wanted": {}
+    },
+    "sceneAfter": "town",
+    "clipTo": 24.092,
+    "changesOtherThanLog": {
+      "lawstrip": {
+        "before": "常人 清白",
+        "after": "惡名 清白"
+      },
+      "karma-tier": {
+        "before": "常人",
+        "after": "惡名"
+      },
+      "event": {
+        "before": "灰窯鎮 打倒了・姚窯 姚窯躺在地上，起不來了。 搜身 拿走錢財，放他走 打昏 昏 2 小時 殺 殺良・重罪 走開 讓他躺著",
+        "after": "灰窯鎮 打倒了・姚窯 姚窯躺在地上，起不來了。 你殺了姚窯。 繼續"
+      },
+      "testidsAdded": [
+        "btn-ev-done"
+      ],
+      "testidsRemoved": [
+        "ev-kill",
+        "ev-knock",
+        "ev-search",
+        "ev-walk"
+      ],
+      "floaters": []
+    },
+    "changesBackOnStreet": {
+      "lawstrip": {
+        "before": "常人 清白",
+        "after": "惡名 清白"
+      },
+      "karma-tier": {
+        "before": "常人",
+        "after": "惡名"
+      },
+      "favor-note": {
+        "before": null,
+        "after": "當你是外人"
+      },
+      "citybar": {
+        "before": null,
+        "after": "城況 繁榮 平常 治安 尚可 財庫 尚無消息 探查（1 小時）"
+      },
+      "event": {
+        "before": "灰窯鎮 打倒了・姚窯 姚窯躺在地上，起不來了。 搜身 拿走錢財，放他走 打昏 昏 2 小時 殺 殺良・重罪 走開 讓他躺著",
+        "after": null
+      },
+      "log": {
+        "before": "你以普攻擊中鎮民，造成 5 傷害 你閃過了鎮民的攻擊。 你以普攻擊中鎮民，造成 5 傷害 鎮民倒下了。 戰鬥勝利",
+        "after": "善惡段：常人 → 惡名。 殺良：善惡 −75（有人看見）。 這件事暫時沒人報官。 灰窯鎮好感 −30（被看見殺人） 灰窯鎮的人現在當你是外人。 你殺了姚窯。"
+      },
+      "testidsAdded": [
+        "black-acts",
+        "black-pick",
+        "bld-gate",
+        "bld-hy_apoth",
+        "bld-hy_board",
+        "bld-hy_inn",
+        "bld-hy_leather",
+        "bld-hy_market",
+        "bld-hy_shrine",
+        "bld-hy_smith",
+        "btn-explore",
+        "btn-leave",
+        "city-order",
+        "city-prosperity",
+        "city-toggle",
+        "city-treasury",
+        "citybar",
+        "favor-note",
+        "hand-acts",
+        "hand-pass",
+        "local",
+        "local-pc",
+        "npc-np_aman",
+        "o3-acts",
+        "o3-board",
+        "o3-forge",
+        "o3-spot-gd11",
+        "o3-spot-gd12",
+        "o3-well",
+        "shut-hy_apoth",
+        "shut-hy_board",
+        "shut-hy_leather",
+        "shut-hy_market",
+        "shut-hy_smith",
+        "spot-gd11",
+        "spot-gd12",
+        "spot-huiyao",
+        "spots",
+        "stage3d",
+        "town",
+        "walker-anon",
+        "walker-patrol",
+        "walkers"
+      ],
+      "testidsRemoved": [
+        "ev-kill",
+        "ev-knock",
+        "ev-search",
+        "ev-walk",
+        "event"
+      ],
+      "floaters": []
+    },
+    "logBefore": "你以普攻擊中鎮民，造成 5 傷害 你閃過了鎮民的攻擊。 你以普攻擊中鎮民，造成 5 傷害 鎮民倒下了。 戰鬥勝利",
+    "logAfter": "殺良：善惡 −75（有人看見）。 這件事暫時沒人報官。 灰窯鎮好感 −30（被看見殺人） 灰窯鎮的人現在當你是外人。 你殺了姚窯。",
+    "video": {
+      "file": "S8_seen.mp4",
+      "bytes": 156645,
+      "seconds": 7.8
+    }
+  },
+  "unseen": {
+    "seed": 20261213,
+    "steps": [],
+    "clock": "第 1 日・黑夜 22:00 晴",
+    "targets": 2,
+    "seenAtPick": false,
+    "target": "下手・老礦工 鮑厚生",
+    "enemies": [
+      "townsman"
+    ],
+    "rounds": 5,
+    "seen": false,
+    "downOpts": [
+      "搜身拿走錢財，放他走",
+      "打昏昏 2 小時",
+      "殺殺良・重罪",
+      "走開讓他躺著"
+    ],
+    "clipFrom": 18.05,
+    "feedback": {
+      "firstDomChangeMs": 8,
+      "firstFrameAfterClickMs": 11,
+      "firstFrameAfterDomChangeMs": 11,
+      "lastDomChangeWithin3sMs": 8,
+      "mutationRegions": {
+        ".col": {
+          "firstMs": 8,
+          "lastMs": 8,
+          "n": 4
+        }
+      }
+    },
+    "resultText": "灰窯鎮 打倒了・鮑厚生 鮑厚生躺在地上，起不來了。 你殺了鮑厚生。 繼續",
+    "newLog": [
+      "鎮民倒下了。",
+      "戰鬥勝利",
+      "善惡段：常人 → 惡名。",
+      "殺良：善惡 −37.5（沒人看見）。",
+      "這件事暫時沒人報官。",
+      "你殺了鮑厚生。"
+    ],
+    "law": {
+      "karma": {
+        "k": -37.5,
+        "tier": "bad"
+      },
+      "wanted": {}
+    },
+    "sceneAfter": "town",
+    "clipTo": 25.829,
+    "changesOtherThanLog": {
+      "lawstrip": {
+        "before": "常人 清白",
+        "after": "惡名 清白"
+      },
+      "karma-tier": {
+        "before": "常人",
+        "after": "惡名"
+      },
+      "event": {
+        "before": "灰窯鎮 打倒了・鮑厚生 鮑厚生躺在地上，起不來了。 搜身 拿走錢財，放他走 打昏 昏 2 小時 殺 殺良・重罪 走開 讓他躺著",
+        "after": "灰窯鎮 打倒了・鮑厚生 鮑厚生躺在地上，起不來了。 你殺了鮑厚生。 繼續"
+      },
+      "testidsAdded": [
+        "btn-ev-done"
+      ],
+      "testidsRemoved": [
+        "ev-kill",
+        "ev-knock",
+        "ev-search",
+        "ev-walk"
+      ],
+      "floaters": []
+    },
+    "changesBackOnStreet": {
+      "lawstrip": {
+        "before": "常人 清白",
+        "after": "惡名 清白"
+      },
+      "karma-tier": {
+        "before": "常人",
+        "after": "惡名"
+      },
+      "favor-note": {
+        "before": null,
+        "after": "當你是客官"
+      },
+      "citybar": {
+        "before": null,
+        "after": "城況 繁榮 平常 治安 尚可 財庫 尚無消息 探查（1 小時）"
+      },
+      "event": {
+        "before": "灰窯鎮 打倒了・鮑厚生 鮑厚生躺在地上，起不來了。 搜身 拿走錢財，放他走 打昏 昏 2 小時 殺 殺良・重罪 走開 讓他躺著",
+        "after": null
+      },
+      "log": {
+        "before": "你以普攻擊中鎮民，造成 3 傷害 鎮民 蓄力：下一次出手必為重擊 你以普攻擊中鎮民，造成 3 傷害 鎮民倒下了。 戰鬥勝利",
+        "after": "鎮民倒下了。 戰鬥勝利 善惡段：常人 → 惡名。 殺良：善惡 −37.5（沒人看見）。 這件事暫時沒人報官。 你殺了鮑厚生。"
+      },
+      "testidsAdded": [
+        "black-acts",
+        "black-pick",
+        "bld-gate",
+        "bld-hy_apoth",
+        "bld-hy_board",
+        "bld-hy_inn",
+        "bld-hy_leather",
+        "bld-hy_market",
+        "bld-hy_shrine",
+        "bld-hy_smith",
+        "btn-explore",
+        "btn-leave",
+        "city-order",
+        "city-prosperity",
+        "city-toggle",
+        "city-treasury",
+        "citybar",
+        "favor-note",
+        "hand-acts",
+        "hand-pass",
+        "local",
+        "local-pc",
+        "npc-np_aman",
+        "o3-acts",
+        "o3-board",
+        "o3-forge",
+        "o3-spot-gd11",
+        "o3-spot-gd12",
+        "o3-well",
+        "shut-hy_apoth",
+        "shut-hy_board",
+        "shut-hy_leather",
+        "shut-hy_market",
+        "shut-hy_smith",
+        "spot-gd11",
+        "spot-gd12",
+        "spot-huiyao",
+        "spots",
+        "stage3d",
+        "town",
+        "walker-anon",
+        "walker-patrol",
+        "walkers"
+      ],
+      "testidsRemoved": [
+        "ev-kill",
+        "ev-knock",
+        "ev-search",
+        "ev-walk",
+        "event"
+      ],
+      "floaters": []
+    },
+    "logBefore": "你以普攻擊中鎮民，造成 3 傷害 鎮民 蓄力：下一次出手必為重擊 你以普攻擊中鎮民，造成 3 傷害 鎮民倒下了。 戰鬥勝利",
+    "logAfter": "戰鬥勝利 善惡段：常人 → 惡名。 殺良：善惡 −37.5（沒人看見）。 這件事暫時沒人報官。 你殺了鮑厚生。",
+    "video": {
+      "file": "S8_unseen.mp4",
+      "bytes": 162996,
+      "seconds": 7.8
+    }
+  }
+}
