@@ -5,6 +5,10 @@
  *   qq-e1  E-1 窮奇寨差事的時薪：守卡照真的程式站班（策略：錢夠勒索就勒索、不夠照章、窮人放走、巡邏放行），
  *          列每班的錢、門功、善惡、評等分布；其餘差事用 D.QQ 與黑市的常數手算（劫道、銷贓、收刀、劫鏢）
  *   qq-e4  E-4 連續守卡 N 日（每日一班）對匪勢 B、人手、岔口一帶路險、B ≥ 40 的日數與世界綁票次數的影響，對照不守卡
+ *   jy-e1   DEV-14：E-1 九幽殿殺手單的時薪（真的程式：抽目標、辦、被看見、通緝；往返照地圖時數）
+ *   jy-tier DEV-14：販人四階照真的程式跑 --days 日（人手池、派單、暴露），列名目時薪、日收入、暴露率（SPEC-03 9.4 第 2 項的名目那一半）
+ *   jy-e2   DEV-14：E-2 世界人路 --days 日（建議 240＝兩年）：帶走幾人、九尾樓累積幾人、渡陰關人口、難民棚（定案十一 17 乙：低於 60 才補）
+ *   jy-e3   DEV-14：E-3 九尾樓贖身每人實際虧多少（真的 redeem，含親屬謝禮與破曉回報）
  * 在 Node 裡照 tools/audit_lib.js 的清單載入（AUDIT_FULL＝照 index.html 全部載入），每個種子一局新的。
  */
 'use strict';
@@ -108,5 +112,92 @@ function e4() {
   console.log('  人手 ' + a.crew + ' → ' + b.crew + '；岔口→赤石廢礦的路險 ' + a.risk + ' → ' + b.risk + '；世界綁票（救人委託）每局 ' + a.snatch + ' → ' + b.snatch + ' 次');
 }
 
+// ---------- DEV-14 九幽殿、販人四階、九尾樓 ----------
+// 放進九幽殿某一階、人路某一階（略過投名狀；兇名）；之後每一步都清掉暴露開出的盤查，只記次數
+function jyAs(E, rk, tier) {
+  const S = E.S; E.R.ensure(); const rec = { rank: rk, since: -100, feats: [] };
+  if (rk === 0) S.ident.outer.jiuyou = rec; else S.ident.main = Object.assign({ f: 'jiuyou' }, rec);
+  E.E.XW().known.jiuyou = 1; E.E.sync('jiuyou'); S.karma.k = -150; S.karma.tier = 'xiong';
+  if (tier) { const r = E.W.SHL_JY.RX(); r.tier = tier; if (tier >= 3) r.ledgerHeld = true; }
+}
+const exposed = (E) => { const ev = E.S.event; const x = !!(ev && ev.jyCaught); if (ev) { E.S.event = null; E.S.scene = 'town'; } return x; };
+// E-1 九幽殿的殺手單：真的程式（抽目標、辦、被看見、通緝）；時間＝辦 0.5 小時＋後巷到他的鎮來回（照地圖的時數）
+function jyE1() {
+  const rows = [];
+  A.seeds(SEEDS).forEach((seed) => {
+    const E = setup(seed), J = E.W.SHL_JY, S = E.S; jyAs(E, 1);
+    for (let i = 0; i < 6; i++) {
+      S.t = (10 + i * 3) * 1440 + 10 * 60; keep(E); at(E, 'houxiang', E.D.JY.JH); const c = J.card(); if (c.st !== 'open' || !J.takeHit()) continue;
+      const k0 = S.karma.k, s0 = S.silver, w0 = (S.wanted.wang ? S.wanted.wang.w : 0) + (S.wanted.jun ? S.wanted.jun.w : 0);
+      at(E, c.town); const t0 = S.t; J.doHit(); exposed(E);
+      const way = E.G.travelPreview ? (S.scene = 'map', E.G.travelPreview('duyin')) : null; S.scene = 'town';
+      const dw = (S.wanted.wang ? S.wanted.wang.w : 0) + (S.wanted.jun ? S.wanted.jun.w : 0) - w0;
+      rows.push({ silver: S.silver - s0, dk: S.karma.k - k0, dw, h: (S.t - t0) / 60 + (c.town === 'duyin' ? 1 : 2 * ((way && way.hours) || 4)) });
+      S.wanted = {}; S.karma.k = -150; S.karma.tier = 'xiong';
+    }
+  });
+  const fine = A.mean(rows.map((r) => (r.dw > 0 ? 0.5 * r.dw * r.dw / 10 : 0)));
+  const sil = A.mean(rows.map((r) => r.silver)), h = A.mean(rows.map((r) => r.h));
+  console.log('E-1 九幽殿殺手單（' + rows.length + ' 張，' + SEEDS + ' 局）：每張 ' + r2(sil) + ' 兩、約 ' + r2(h) + ' 小時（含往返）→ 名目 ' + r2(sil / h) + ' 兩/小時（委託 9 的 ' + r2(sil / h / 9) + ' 倍）');
+  console.log('  被發現的比例 ' + A.pct(rows.filter((r) => r.dw > 0).length, rows.length) + '%；通緝平均 +' + r2(A.mean(rows.map((r) => r.dw))) + '；繳罰金消案的期望 ' + r2(fine) + ' 兩 → 扣風險 ' + r2((sil - fine) / h) + ' 兩/小時；善惡每張 ' + r2(A.mean(rows.map((r) => r.dk))));
+}
+// E-1／SPEC-03 9.4 第 2 項：販人四階照真的程式跑 DAYS 日（人手池、牙行當家派單、暴露都照真的），列名目時薪、日收入、每單位的暴露率、DAYS 日內至少暴露一次的比例
+function jyTier() {
+  const out = {};
+  [1, 2, 3, 4].forEach((tier) => {
+    const rows = [];
+    A.seeds(SEEDS).forEach((seed) => {
+      const E = setup(seed), J = E.W.SHL_JY, S = E.S, BY = E.D.RENLU.BUYERS; jyAs(E, tier >= 4 ? 2 : 1, tier);
+      let silver = 0, hours = 0, units = 0, exp = 0, first = -1, n = 0;
+      for (let d = 0; d < DAYS; d++) {
+        const day = 6 + d; S.t = day * 1440 + 9 * 60; keep(E); S.silver = 5000;
+        const s0 = S.silver;
+        const unit = (h) => { units++; hours += h; if (exposed(E)) { exp++; if (first < 0) first = d; } keep(E); };
+        if (tier === 1) { S.t = day * 1440 + 20 * 60 + 30; for (let i = 0; i < 3; i++) { at(E, 'houxiang'); J.panel(); J.choose('shift', S.event); if (S.event && S.event.id === 'jy' && S.event.dyn.opts.some((o) => o.k === 'sh_report')) J.choose('sh_report', S.event); unit(3); } }
+        if (tier === 2) J.pend().forEach((q, i) => { at(E, 'houxiang', E.D.JY.YH); if (!J.takeEsc(i)) return; const o = J.RX().esc.find((y) => y.stage === 'move'); if (!o) return; const h = BY[o.buyer].hand.loc; if (h !== 'houxiang') { E.G._debug.passTime(BY[o.buyer].h, {}); at(E, h); } J.hand(o.id); n++; unit(1 + BY[o.buyer].h); });
+        if (tier >= 3) { if (!E.W.SHL_RENLU.live().some((o) => o.stage === 'gather' && o.by === 'world' && !o.kept)) E.W.SHL_RENLU.newOrder(day); at(E, 'houxiang', E.D.JY.YH); J.keepable().slice(0, 3).forEach((o) => { if (J.keep(o.id)) { n++; unit(1); } }); }
+        if (tier === 4) { at(E, 'houxiang', E.D.JY.YH); const b = ['bing', 'jipin', 'huangu', 'qinglou'][d % 4]; if (J.own(b, 'hire')) { hours += 1; E.G._debug.passTime(36, {}); keep(E); J.settleHire(); n++; unit(0); } } // 雇人押：開單 1 小時，等押送的時間不算工時
+        silver += S.silver - s0;
+      }
+      rows.push({ silver, hours, units, exp, first, n });
+    });
+    const sil = A.mean(rows.map((r) => r.silver)), h = A.mean(rows.map((r) => r.hours)), u = A.mean(rows.map((r) => r.units)), e = A.mean(rows.map((r) => r.exp));
+    out[tier] = { perH: r2(sil / Math.max(1, h)), perDay: r2(sil / DAYS), units: r2(u / DAYS), expose: r2(e / Math.max(1, u)), any: A.pct(rows.filter((r) => r.exp > 0).length, rows.length), orders: r2(A.mean(rows.map((r) => r.n)) / DAYS) };
+  });
+  const nm = ['', '把風', '押手', '掌帳', '分櫃'];
+  console.log('販人四階（' + DAYS + ' 日 × ' + SEEDS + ' 局，人手池每 wday 補 3、上限 24；暴露照 S_pub 與 cover_guan）：');
+  [1, 2, 3, 4].forEach((t) => { const o = out[t]; console.log('  ' + nm[t] + '：名目 ' + o.perH + ' 兩/小時、每日 ' + o.perDay + ' 兩、每日 ' + o.units + ' 班/單；每班（單）暴露 ' + o.expose + '；' + DAYS + ' 日內至少暴露一次 ' + o.any + '%'); });
+}
+// E-2：世界人路兩年（不攔），九尾樓的人一直留在渡陰關（人契，狀態「下落不明」不算人口）；難民棚照定案十一 17 乙（低於 60 才補）
+function jyE2() {
+  const rows = [];
+  A.seeds(Math.min(SEEDS, 3)).forEach((seed) => {
+    const E = setup(seed), S = E.S, N = E.W.SHL_NPC, RL = E.W.SHL_RENLU; const pop0 = N._t.popCount('duyin');
+    let campMin = 999, campMax = 0;
+    for (let d = 0; d < DAYS; d++) { keep(E); E.G._debug.passTime(24, {}); const c = S.world.refugee.camp; campMin = Math.min(campMin, c); campMax = Math.max(campMax, c); }
+    const x = RL.X(); rows.push({ pop0, pop: N._t.popCount('duyin'), ql: x.held.filter((h) => h.buyer === 'qinglou').length, taken: S.world.refugee.soldTotal || 0, campMin, campMax, cap: E.D.NPC.CAP.duyin, O: S.world.towns.duyin.O, P: S.world.towns.duyin.P });
+  });
+  const m = (k) => r2(A.mean(rows.map((r) => r[k])));
+  console.log('E-2 世界人路 ' + DAYS + ' 日（' + rows.length + ' 局，不攔）：帶走 ' + m('taken') + ' 人；九尾樓累積 ' + m('ql') + ' 人（人契）；渡陰關人口 ' + m('pop0') + ' → ' + m('pop') + '（上限 ' + rows[0].cap + '）；難民棚 ' + m('campMin') + '–' + m('campMax') + '；渡陰 O ' + m('O') + '、P ' + m('P'));
+}
+// E-3：九尾樓贖身（每人 80／120 兩）實際虧多少：真的 SHL_JY.redeem（含親屬謝禮）＋破曉回報每人 10 兩
+function jyE3() {
+  const rows = [];
+  A.seeds(SEEDS).forEach((seed) => {
+    const E = setup(seed), S = E.S, J = E.W.SHL_JY, RL = E.W.SHL_RENLU;
+    for (let i = 0; i < 6; i++) {
+      S.t = (8 + i * 2) * 1440 + 21 * 60; keep(E); S.silver = 5000;
+      const o = RL.newOrder(E.K.dayOf(S.t), 'qinglou'); if (!o) continue; RL.take(o); RL.handoff(o);
+      at(E, 'houxiang', E.D.JY.QL); S.t = (8 + i * 2) * 1440 + 21 * 60;
+      o.pids.forEach((pid) => { const s0 = S.silver, k0 = S.karma.k; if (J.redeem(pid)) rows.push({ net: S.silver - s0 + E.D.RENLU.REWARD.silver, dk: S.karma.k - k0 }); });
+    }
+  });
+  console.log('E-3 九尾樓贖身（' + rows.length + ' 人）：每人淨 ' + r2(A.mean(rows.map((r) => r.net))) + ' 兩（贖價 80、親屬謝禮、破曉回報 10）；重善每季只計 2 件（善惡 +' + r2(A.mean(rows.map((r) => r.dk))) + '／人平均）');
+}
+
 if (want('qq-e1')) e1();
 if (want('qq-e4')) e4();
+if (want('jy-e1')) jyE1();
+if (want('jy-tier')) jyTier();
+if (want('jy-e2')) jyE2();
+if (want('jy-e3')) jyE3();
