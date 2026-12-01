@@ -460,6 +460,7 @@
         add(mesh(boxU(L, h, th), wm), 0, h / 2, 0); add(mesh(boxU(L + 0.1, 0.12, th + 0.16), cap), 0, h + 0.06, 0); break; }
       case 'stall': { add(mesh(boxU(1.5, 0.08, 0.7), wood), 0, 0.8, 0); [[-0.68, -0.3], [0.68, -0.3], [-0.68, 0.3], [0.68, 0.3]].forEach(([a, b]) => add(mesh(new T.BoxGeometry(0.07, 0.8, 0.07), wood), a, 0.4, b));
         add(mesh(new T.BoxGeometry(1.4, 0.04, 0.6), phong({ color: 0x2a2420 })), 0, 0.3, 0); break; }
+      default: if (SD.PROPS && SD.PROPS[k]) SD.PROPS[k]({ T, W, A, pal, p, seed, G, add, postM, wood, dark, tilt, mesh, phong, boxU, cylU, standee, tx, rep, lantern, roofGeo, matC, house });   // DEV-ART3-k（C 包）：外掛的擺件 SD.PROPS[種類]（N0；合併時統一成 A 包的外掛口）
     }
     return bake(G);
   }
