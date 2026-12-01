@@ -3,7 +3,7 @@
  *   --shots  另存給製作人看的截圖（1280×720、JPEG、每張 ≤300KB）至 docs/evidence/shots-devart3b-1201/
  * 涵蓋：人放大（畫面上人高 44–52px）；街＋鎮心空地看得到的地面比改之前多（量街與空地的可見像素占比）；7 棟＋牌樓＋井同一個畫面看得到；
  *   有名字的人依角色／所在的那棟分到站位、彼此腳底至少隔一個半人寬；20 人壓力測試：每個人都點得到、名牌不互相蓋住超過一半；
- *   路人只走主街與環井、同時最多 walkCap 個；主角走到房子後面時畫出剪影；閒置、走動、20 人時每幀 ≤50ms；赤石廢礦的人跟著放大、沒壞；console 0 error。 */
+ *   路人走在街上（DEV-ART3-e 起照行程走）、同時最多 walkCap 個；主角走到房子後面時畫出剪影；閒置、走動、20 人時每幀 ≤50ms；赤石廢礦的人跟著放大、沒壞；console 0 error。 */
 'use strict';
 const http = require('http');
 const fs = require('fs');
@@ -157,13 +157,14 @@ const crowdStat = (page) => page.evaluate(() => {
   await at(pw, 'huiyao', 10); await pw.waitForTimeout(400);
   const wk = await pw.evaluate(() => {
     const W = window.SHL_LOCAL3D._t.W(), A = W.A, st = window.SHL_LOCAL3D.state();
-    const ds = (px, pz, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], L = dx * dx + dz * dz || 1; let t = ((px - a[0]) * dx + (pz - a[1]) * dz) / L; t = Math.max(0, Math.min(1, t)); return Math.hypot(px - a[0] - t * dx, pz - a[1] - t * dz); };
-    const on = (m) => A.walks.some((r) => r.some((q, i) => i && ds(m.position.x, m.position.z, r[i - 1], q) < 0.05));
+    // DEV-ART3-e：路人改照行程走（js/stage3d_folk.js），不再沿 A.walks 來回；改成檢查「不穿進房子」
+    const on = (m) => !Object.values(A.blds).some((B) => Math.abs(m.position.x - B.x) < B.w / 2 && Math.abs(m.position.z - B.z) < B.d / 2);
     const dom = Array.from(document.querySelectorAll('[data-testid=town] .walker')), shown = dom.filter((e) => e.style.display !== 'none');
     return { total: dom.length, shown: shown.length, vis: st.walkers, cap: st.walkCap, onRoute: W.walkers.filter((m) => m.visible).every(on), kid: dom.filter((e) => e.classList.contains('kid')).every((e) => e.style.display !== 'none') };
   });
-  check('路人：同時最多 ' + wk.cap + ' 個（DOM ' + wk.total + ' 個、畫出 ' + wk.vis + ' 個），可點的孩子一定在', wk.cap > 0 && wk.vis <= wk.cap && wk.shown === wk.vis && wk.vis === Math.min(wk.total, wk.cap) && wk.kid, wk);
-  check('路人只走主街與環井的路線（每個都在 A.walks 上）', wk.onRoute && wk.vis > 0, wk);
+  // DEV-ART3-e：進了店、還沒進鎮的路人不畫（框也收起來），所以畫出來的不一定等於 min(DOM, 上限)
+  check('路人：同時最多 ' + wk.cap + ' 個（DOM ' + wk.total + ' 個、畫出 ' + wk.vis + ' 個），可點的孩子一定在', wk.cap > 0 && wk.vis <= wk.cap && wk.shown === wk.vis && wk.vis >= 1 && wk.kid, wk);
+  check('路人走在街上（畫出來的都不在房子的牆裡）', wk.onRoute && wk.vis > 0, wk);
   const idle = await frames(pw, 1500);
   check('閒置（路人在走）：每幀 ≤50ms（最長 ' + Math.round(Math.max(...idle)) + 'ms）', Math.max(...idle) <= 50, idle.filter((x) => x > 50).map(Math.round));
   await pw.evaluate(() => window.SHL_LOCAL3D._t.crowd(20)); await pw.waitForTimeout(300);
