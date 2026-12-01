@@ -2,6 +2,18 @@
  * 上：立繪、名字與身分、他說的話、右邊關係欄；下：五組（說話、打聽、交易、人情、下手）的選項，不能做的反灰寫原因。 */
 .sdlg.tkp { left: 6px; top: auto; bottom: 4px; width: 784px; height: auto; max-height: 302px; display: flex; flex-direction: column; padding: 0; z-index: 7; background: #131210; }
 .sdlg.tkp.inbld { top: 138px; bottom: auto; height: 498px; max-height: none; }
+.sdlg.tkp.up { bottom: auto; } /* DEV-UI2-f：蓋到點的那個人時挪到他頭頂上方（top 由 ui_talk.js 量了寫上） */
+/* DEV-UI2-f：街上的面板縮矮一點（立繪、說的話、選項、底列），少蓋一點街 */
+.sdlg.tkp:not(.inbld) .tkhead { height: 82px; }
+.sdlg.tkp:not(.inbld) .sface.tkface { top: 7px; width: 66px; height: 66px; }
+.sdlg.tkp:not(.inbld) .sface.tkface .px { width: 60px !important; height: 60px !important; }
+.sdlg.tkp:not(.inbld) .sname.tkname { left: 86px; top: 5px; }
+.sdlg.tkp:not(.inbld) .stext.tksay { left: 86px; top: 30px; width: 442px; height: 44px; padding: 2px 10px; }
+.sdlg.tkp:not(.inbld) .tkside { top: 6px; }
+.sdlg.tkp:not(.inbld) .tkrel { line-height: 17px; }
+.sdlg.tkp:not(.inbld) .btn.tki { height: 34px; }
+.sdlg.tkp:not(.inbld) .tkrow { margin-bottom: 4px; }
+.sdlg.tkp:not(.inbld) .tkfoot2 { height: 30px; } /* DEV-UI2-f：街上的人站在下半條街時，面板改到上半（右上角兩排鈕底下） */
 .tkp .tkhead { position: relative; flex: none; height: 104px; border-bottom: 1px solid var(--line-soft); background: linear-gradient(#1f1c17, #171512); }
 .tkp.inbld .tkhead { height: 136px; }
 .tkp .sface.tkface { left: 10px; top: 9px; width: 86px; height: 86px; border-color: var(--gold-d); }
@@ -47,4 +59,5 @@
 .o3menu .o3mi[aria-disabled=true] { cursor: not-allowed; border-style: dashed; }
 .btn.o3c:not(.o3open) { display: none; }
 .btn.o3list.o3t { position: relative; left: auto; top: auto; }
-#col-center:has(.tkp.inbld) .bpsay, #col-center:has(.tkp.inbld) .bsay { visibility: hidden; } /* 對話面板開著時他的話只寫一次（在面板裡） */
+#col-center:has(.tkp.inbld) .bpsay { visibility: hidden; } /* 對話面板開著時他的話只寫一次（在面板裡） */
+#col-center:has(.tkp.inbld) .bpbody { visibility: hidden; } /* DEV-UI2-f：面板底下的首頁卡不透出來（版面稽核也不會算它重疊） */

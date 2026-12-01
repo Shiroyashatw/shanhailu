@@ -3,13 +3,14 @@
  *   --shots  另存 1280×720 JPEG 至 docs/evidence/shots-devui2e-1201/（可用環境變數 SHOTS_DIR 覆寫）
  * 依據：docs/specs/SPEC-UI2.md 第 6 節（6.2 步驟、6.3 器具的畫、6.4 重播、6.5 配置差異、6.6 入口）、2.5 製作的現況、9.2 testid 保留、
  *       第 12 節驗收 4（規則不變）、5（動畫）、6（重播一致）、第 14 節待驗算 1（點幾下）、7（效能）；定案 Q1–Q9 甲。
- * 這一套不帶 bp=flat：真的點卡、點材料、拖材料。規則比對用 ?bp=0（舊浮層）對新工作台、同一個種子、同一串點擊。
+ * 這一套不帶 bp=flat：真的點卡、點材料、拖材料。規則比對原本用 ?bp=0（舊浮層）對新工作台；DEV-UI2-f 拿掉 bp=0，改成對拿掉前記下的指紋。
  */
 'use strict';
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { hash: HREC } = require('./lib-bp'); // DEV-UI2-f：結算指紋
 const { frameOk, frameTxt } = require('./lib-frames');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -119,22 +120,20 @@ const diff = (a, b, p) => { if (JSON.stringify(a) === JSON.stringify(b)) return 
   const browser = await chromium.launch();
   const allErrs = [];
 
-  // ================= 12-4 規則不變：舊浮層（bp=0）與新工作台，同一個種子、同一串點擊，各做一成一敗 =================
+  // ================= 12-4 規則不變：同一個種子、同一串點擊，各做一成一敗（DEV-UI2-f：舊浮層 ?bp=0 拿掉了；期望值是拿掉前舊浮層與新工作台都算出的指紋） =================
+  const FP = { duan: 'dd08cd8c:53703', fu: '75ea8d15:53068', peng: 'ffa629ad:53041', pi: '7a8000bc:53581' };
   for (const sk of Object.keys(KINDS)) {
     const K0 = KINDS[sk];
-    const pOld = await open(browser, base, '&fx=0&bp=0');
-    const rOld = await twoCrafts(pOld, sk);
-    const oldUi = await ev(pOld, 'return { bench: !!document.querySelector(".bench"), ov: !!document.querySelector(".overlay[data-testid=overlay-' + K0.ov + ']") };');
     const pNew = await open(browser, base, '&fx=0');
     const rNew = await twoCrafts(pNew, sk);
-    check('[12-4] ' + K0.name + '：?bp=0 照舊是浮層；同一串點擊（一成一敗）新工作台結算後的狀態完全相同', !oldUi.bench && oldUi.ov && rOld.st === rNew.st, oldUi.bench || !oldUi.ov ? oldUi : diff(JSON.parse(rOld.st), JSON.parse(rNew.st), 'S'));
+    check('[12-4] ' + K0.name + '：同一串點擊（一成一敗）結算後的狀態跟舊浮層（bp=0，UI2-f 拿掉前記下的指紋 ' + FP[sk] + '）完全相同', HREC(rNew.st) === FP[sk], HREC(rNew.st));
     const A = rNew.a, B = rNew.b;
     const failOk = sk === 'fu' ? B && B.out && B.out.name === '廢符' && !B.rid : B && B.ruined;
     check('[6.4] ' + K0.name + '：HOOKS.lastCraft 記了技能、器具、投料、' + '引、工法、成品；第二次確實失敗（' + (sk === 'fu' ? '廢符' : '打壞類') + '）', A && A.sk === sk && A.station && A.station.src === 'bld' && A.input.length && A.lead && A.method && A.out && A.out.name && !A.ruined && A.n + 1 === B.n && failOk, { a: A && [A.sk, A.out && A.out.name, A.ruined, A.rid], b: B && [B.out && B.out.name, B.ruined, B.rid] });
     check('[6.4] ' + K0.name + '：fx=0 按下去直接是結果卡；失敗的那張寫出原因', rNew.cardA && rNew.cardB.card && (sk === 'fu' ? /廢符/.test(rNew.cardB.txt) && /畫壞了/.test(rNew.cardB.txt) : /沒拿捏好|沒顧好|不夠勻/.test(rNew.cardB.txt)), rNew.cardB);
     if (WANT_SHOTS) await shot(pNew, 'devui2e-' + sk + '-05b-fail-result.jpg');
-    allErrs.push(...pOld.errs, ...pNew.errs);
-    await pOld.close(); await pNew.close();
+    allErrs.push(...pNew.errs);
+    await pNew.close();
   }
 
   // ================= 6.1 版面、Q9 拖與點、6.5 配置差異 =================
@@ -363,7 +362,7 @@ const diff = (a, b, p) => { if (JSON.stringify(a) === JSON.stringify(b)) return 
     await ctx.close();
   }
 
-  // ================= 待驗算 1：四種各做一次要點幾下（從街上起；改前 bp=0、改後；實測） =================
+  // ================= 待驗算 1：四種各做一次要點幾下（從街上起；改前＝UI2-f 拿掉 bp=0 前實測的數、改後實測） =================
   const clicks = {};
   let talkOpened = 0;
   const count = async (qs, sk, steps, prep) => {
@@ -377,7 +376,7 @@ const diff = (a, b, p) => { if (JSON.stringify(a) === JSON.stringify(b)) return 
   };
   for (const sk of Object.keys(KINDS)) {
     const K0 = KINDS[sk], steps = ['bld-' + K0.bid, K0.open].concat(K0.ok, ['btn-brew']);
-    const before = await count('&fx=0&bp=0', sk, steps);
+    const before = { n: { duan: 4, fu: 4, peng: 4, pi: 6 }[sk], got: 1 }; // 舊浮層：點建築、「打開」、料、做（UI2-f 拿掉 bp=0 前實測）
     const after = await count('&fx=0', sk, steps);
     const again = await count('&fx=0', sk, ['bld-' + K0.bid, 'bench-again-card'], 'G.setTab("' + K0.bid + '"); ' + (sk === 'fu' ? 'G.openCraft("fu"); CR.fill("fu", "r_dingpo");' : sk === 'duan' ? 'G.openCraft("duan"); CR.pick("duan", "p_blade_short");' : sk === 'peng' ? 'G.openCraft("peng"); CR.fill("peng", "r_ra");' : 'G.openCraft("pi"); CR.pick("pi", "v_boots"); CR.setLead("pi", "salt"); CR.setMethod("pi", "sheng");') + ' CR.brew("' + sk + '"); G.setOverlay(null); G.setTab(null);');
     clicks[sk] = { before: before.n, after: after.n, again: again.n, got: [before.got, after.got, again.got].join('/') };
@@ -413,7 +412,7 @@ const diff = (a, b, p) => { if (JSON.stringify(a) === JSON.stringify(b)) return 
     ]);
     // 改前（bp=0 浮層）改後（工作台）：同一件事，放好料
     for (const sk of Object.keys(KINDS)) {
-      for (const [qs, nm] of [['&fx=0&bp=0', 'a-before'], ['&fx=0', 'b-after']]) {
+      for (const [qs, nm] of [['&fx=0', 'b-after']]) { // 改前（舊浮層）那張在 UI2-e 的截圖裡；UI2-f 拿掉了舊浮層
         const p = await open(browser, base, qs);
         await openBench(p, sk); for (const t of KINDS[sk].ok) await click(p, t); if (sk === 'duan') await click(p, 'flead-water');
         await shot(p, 'devui2e-' + sk + '-12' + nm + '.jpg'); await p.close();

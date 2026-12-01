@@ -96,11 +96,11 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
   const srv = await serve();
   const base = 'http://127.0.0.1:' + srv.address().port + '/';
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2 });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2 }); require('./lib-bp').patch(page); // DEV-UI2-f：沒有 bp=flat 了，點建築裡的鈕之前先走到它所在的子頁
   const consoleErrors = [];
   page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
   page.on('pageerror', (e) => consoleErrors.push(String(e)));
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&bp=flat');
+  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0');
   await page.waitForSelector('[data-testid=town]');
   const run = async (fn, arg) => { await page.evaluate(RESET); return page.evaluate(fn, arg); };
   const ui = async (fn, arg) => { await page.evaluate(RESET); await page.evaluate(fn, arg); await page.waitForTimeout(60); };
@@ -162,7 +162,7 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
   // ===== [AC 3] 藥鋪、藥攤、傷兵帳營業時可以煉，不需要行腳藥爐 =====
   const ac3 = await run(() => {
     const G = window.SHL, S = G.state, out = {};
-    const tryAt = (loc, bid, hh) => { S.t = (40 - 1) * 1440 + hh * 60; S.loc = loc; G.enterHere(); G.setTab(bid); G._debug.addItem({ k: 'leaf_qx', n: 2 }); const n0 = G.countItem('pot_ft'); G.craft('r_ft');
+    const tryAt = (loc, bid, hh) => { S.t = (40 - 1) * 1440 + hh * 60; S.loc = loc; G.enterHere(); G.setTab(bid); if (G.stoveInfo().ok) G.openFurnace(); /* DEV-UI2-f：藥爐在工作台卡後面 */ G._debug.addItem({ k: 'leaf_qx', n: 2 }); const n0 = G.countItem('pot_ft'); G.craft('r_ft');
       return { ok: G.stoveInfo().ok, made: G.countItem('pot_ft') - n0, stove: G.countItem('stove'), panel: !!document.querySelector('[data-testid=furnace]') }; };
     out.hy = tryAt('huiyao', 'hy_apoth', 12); out.dy = tryAt('duyin', 'dy_apoth', 12); out.px = tryAt('poxiao', 'px_medic', 12);
     out.pxNight = tryAt('poxiao', 'px_medic', 23);
@@ -176,6 +176,7 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
 
   // ===== [AC 4] 投料對上已會的方子：預覽正確、煉完扣料與成品正確（含多材料方子） =====
   await ui(() => { const G = window.SHL, S = G.state; S.loc = 'huiyao'; G.enterHere(); G.setTab('hy_apoth'); G._debug.addItem({ k: 'herb_zx', n: 5 }); G._debug.addItem({ k: 'blood_moss', n: 2 }); G.furnaceAdd('herb_zx'); G.furnaceAdd('herb_zx'); });
+  await require('./lib-bp').reach(page, 'fpreview'); // DEV-UI2-f：點藥爐卡打開工作台
   const ac4a = await page.evaluate(() => { const G = window.SHL; const f = G.furnaceInfo(); return { mode: f.mode, rid: f.recipe && f.recipe.id, prev: document.querySelector('[data-testid=fpreview]').textContent, btn: document.querySelector('[data-testid=btn-brew]').textContent, out: document.querySelector('[data-testid=fout] .px') ? document.querySelector('[data-testid=fout] .px').className : '' }; });
   check('[AC 4] 投止血草 ×2：成品格顯示金創藥水、預覽「成品：金創藥水・命 +30」、按鈕「煉」', ac4a.mode === 'brew' && ac4a.rid === 'r_hp' && ac4a.prev === '成品：金創藥水・命 +30（1 小時）' && ac4a.btn === '煉' && /ic-pot_hp/.test(ac4a.out), ac4a);
   await shot(page, 'devcamp-02-furnace-known-apoth.png');
@@ -340,24 +341,24 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
   await page.evaluate(RESET);
   await page.evaluate(() => { const G = window.SHL, S = G.state; S.loc = 'qingwu'; G.enterHere(); S.fire = true; S.fireUntil = S.t + 180; G.save();
     const w = JSON.parse(localStorage.getItem(G.SAVE_KEY)); delete w.state.recipes; delete w.state.furnace; delete w.state.wardUntil; localStorage.setItem(G.SAVE_KEY, JSON.stringify(w)); });
-  await page.goto(base + 'index.html?fx=0&bp=flat');
+  await page.goto(base + 'index.html?fx=0');
   await page.waitForSelector('[data-testid=wild]');
   const ac13 = await page.evaluate(() => { const G = window.SHL, S = G.state; const r = { scene: S.scene, fire: S.fire, left: S.fireUntil - S.t, recipes: S.recipes.slice(), slots: S.furnace.slots.length, ward: S.wardUntil, label: document.querySelector('[data-testid=fire-left]').textContent };
     G._debug.passTime(2.5, { food: 0, fat: 0 }); r.after = S.fire; G._debug.passTime(1, { food: 0, fat: 0 }); r.out = !S.fire && S.log.some((l) => l.text === '營火熄了。'); return r; });
   check('[AC 13] 缺 recipes／furnace／wardUntil 的舊存檔讀得進來（開局 4 方、空投料格（DEV-CRAFT：存 5 格，依藥爐品級用前 3–5 格）、藥力 0）', ac13.scene === 'wild' && JSON.stringify(ac13.recipes) === JSON.stringify(['r_hp', 'r_ft', 'r_oil', 'r_anti']) && ac13.slots === 5 && ac13.ward === 0, ac13);
   check('[AC 13] 舊檔裡燒著的營火（剩 3 小時）照剩餘時間繼續燒：2.5 小時後還在、3 小時到就熄', ac13.fire && ac13.left === 180 && ac13.label === '營火・還能燒 3 小時' && ac13.after && ac13.out, ac13);
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&bp=flat');
+  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0');
   await page.waitForSelector('[data-testid=town]');
 
   // ===== FIX-SURV 野外活得下去：起手行囊 10 格、舊檔補格、驛站行商常備金創藥水、露宿睡到天亮 =====
   const fsBag = await page.evaluate(() => { const G = window.SHL, S = G.state; return { len: S.pack.length, bag: S.equip.bag.base, cap: G.bagCap(), travel: window.SHL_DATA.BASES.bag_travel.bag, items: S.pack.filter(Boolean).map((x) => x.k + x.n).join(',') }; });
   check('[FIX-SURV] 平民開局粗布小包 10 格（原 6）、金創藥水 ×2 與乾餅 ×2 照舊；行旅皮囊 14 格（買大包仍多 4 格）', fsBag.bag === 'bag_cloth' && fsBag.len === 10 && fsBag.cap === 10 && fsBag.travel === 14 && fsBag.items === 'pot_hp2,bread2', fsBag);
   await page.evaluate(() => { const G = window.SHL, S = G.state; G._debug.addItem({ k: 'wood', n: 3 }); G.save(); const w = JSON.parse(localStorage.getItem(G.SAVE_KEY)); w.state.pack = w.state.pack.slice(0, 6); localStorage.setItem(G.SAVE_KEY, JSON.stringify(w)); });
-  await page.goto(base + 'index.html?fx=0&bp=flat');
+  await page.goto(base + 'index.html?fx=0');
   await page.waitForSelector('[data-testid=town]');
   const fsOld = await page.evaluate(() => { const S = window.SHL.state; return { len: S.pack.length, items: S.pack.filter(Boolean).map((x) => x.k + x.n).join(',') }; });
   check('[FIX-SURV] 舊檔（粗布小包只存 6 格）讀進來補成 10 格，原本的東西都在', fsOld.len === 10 && fsOld.items === 'pot_hp2,bread2,wood3', fsOld);
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&bp=flat');
+  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0');
   await page.waitForSelector('[data-testid=town]');
   const fsPed = await run(() => {
     const G = window.SHL, S = G.state, out = { days: [] };

@@ -2,7 +2,7 @@
  * 用法：node tests/e2e-devui2a.js [--shots]
  *   --shots  另存 1280×720 JPEG 至 docs/evidence/shots-devui2a-1201/（可用環境變數 SHOTS_DIR 覆寫）
  * 依據：docs/specs/SPEC-UI2.md 第 4 節（三段式、入口卡、狀態列、子頁、鍵盤、打烊出缺）、5.2–5.3（藥鋪的入口、D.BP）、
- *       9.2（testid 保留、?bp=flat、?bp=0）、第 12 節驗收屬於 UI2-a 的；第 13 節定案 Q1、Q2、Q6、Q7 甲。
+ *       9.2（testid 保留）、第 12 節驗收屬於 UI2-a 的；第 13 節定案 Q1、Q2、Q6、Q7 甲（?bp=0、?bp=flat 在 DEV-UI2-f 拿掉，對照改成固定的期望值）。
  * 這一套不帶 bp=flat：真的點卡、點狀態列、按鍵盤（9.2 第 4 點）。
  */
 'use strict';
@@ -10,6 +10,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { hash: HREC } = require('./lib-bp'); // DEV-UI2-f：結算指紋
 
 const ROOT = path.resolve(__dirname, '..');
 const SHOTS = process.env.SHOTS_DIR ? path.resolve(ROOT, process.env.SHOTS_DIR) : path.join(ROOT, 'docs/evidence/shots-devui2a-1201');
@@ -221,51 +222,27 @@ async function open(browser, base, qs) {
   // 一幀被卡多久＝單一次開關或切頁的同步工作；rAF 間隔另列（機器忙時含排程延遲，只當參考）
   check('[效能] 開關建築、切子頁（fx=0）單一次都在 50ms 以內（不會卡出超過 50ms 的一幀）；平均每次 < 10ms', perf.one <= 50 && perf.per < 10, perf);
 
-  // ================= 規則不變：同一個種子，舊面板與新面板各做一遍買、賣、看診 =================
-  const pOld = await open(browser, base, '&bp=0'), pNew = await open(browser, base);
+  // ================= 規則不變：同一個種子，買、賣、看診（DEV-UI2-f：舊面板 ?bp=0 拿掉了；期望值是拿掉前舊面板與新面板都算出的指紋） =================
+  const pNew = await open(browser, base);
   const SETUP = `at('huiyao', 9, 10); sick('fuji'); give('herb_zx', 3); G.setTab('hy_apoth'); if (window.SHL_TALK) window.SHL_TALK.act('close')`; // DEV-UI2-c：藥師上門時對話面板自己打開，先收起來（只是畫面）
-  await ui(pNew, SETUP); await ui(pOld, SETUP);
-  await click(pOld, 'shop-0'); await click(pOld, 'btn-buy');
+  await ui(pNew, SETUP);
   await click(pNew, 'bp-card-shop'); await click(pNew, 'shop-0'); await click(pNew, 'btn-buy');
-  const sellI = await ev(pOld, `return S.pack.findIndex((x) => x && x.k === 'herb_zx');`);
-  await click(pOld, 'buyback-' + sellI); await click(pOld, 'btn-sell');
+  const sellI = await ev(pNew, `return S.pack.findIndex((x) => x && x.k === 'herb_zx');`);
   await click(pNew, 'buyback-' + sellI); await click(pNew, 'btn-sell');
-  await ev(pOld, `q('svc-diag').click(); return 1;`); // 舊面板的看診鈕被服務區蓋住（規格 2.6），只能直接觸發
   await click(pNew, 'bp-home'); await click(pNew, 'bp-card-diag'); await click(pNew, 'svc-diag');
   // meta.createdAt 是開局時刻；guide.h 是門路的「看見按鈕」（新面板要點開暗處才看得到偷東西），另外比
   const SNAP = `const o = JSON.parse(JSON.stringify(S)); delete o.say; delete o.trade; delete o.meta; const h = o.guide.h; delete o.guide.h; return JSON.stringify({ o, h: Object.keys(h).sort() });`;
-  const sNew = await ev(pNew, SNAP), sOld = await ev(pOld, SNAP);
-  const diffKeys = (() => { const a = JSON.parse(sNew), b = JSON.parse(sOld); return Object.keys(a).filter((k) => JSON.stringify(a[k]) !== JSON.stringify(b[k])); })();
+  const sNew = await ev(pNew, SNAP);
   const sum = await ev(pNew, `return { silver: S.silver, sick: Object.keys((S.sick && S.sick.cur) || {}), log: S.log.slice(-3).map((l) => l.text) };`);
-  const hN = JSON.parse(sNew).h, hO = JSON.parse(sOld).h;
-  check('[驗收 4] 同一個種子：買一樣、賣一樣、看診一次，舊面板與新面板結算後的 G.state 相同（門路的「看見」除外）', JSON.stringify(JSON.parse(sNew).o) === JSON.stringify(JSON.parse(sOld).o) && sum.sick.length === 0, { diffKeys, sum });
-  check('[驗收 4] 門路的差別只有「偷東西」要點開暗處才算看見（舊面板一進門就在標頭）', JSON.stringify(hO.filter((k) => !hN.includes(k))) === '["an_steal"]' && hN.every((k) => hO.includes(k)), { hN, hO });
-
-  // ================= ?bp=0：舊面板；沒登記的類型畫面跟舊的一樣 =================
-  const o0 = await ev(pOld, `return { bbtns: !!document.querySelector('.bbtns'), head: !!document.querySelector('.bphead'), strip: !!q('furnace-strip') };`);
-  check('[Q2 甲] ?bp=0 退回舊面板（右欄 .bbtns、快煉列都在，沒有新標頭）', o0.bbtns && o0.strip && !o0.head, o0);
-  const oldCov = await ev(pOld, `G.setTab(null); G.setTab('hy_apoth'); return (${'(() => {' + COVER + '})'})().filter((t) => !/^shop-|^buyback-/.test(t));`);
-  check('[2.6] 對照：舊面板（bp=0）右欄確實有被蓋住的鈕（新面板 0 顆）', oldCov.length >= 1, oldCov);
-  await shot(pOld, 'devui2a-10-before-bp0.jpg');
-  // DEV-UI2-d 把其餘類型都登記了：改成「每一種建築類型都走新面板，bp=0 都是舊面板」
+  const hN = JSON.parse(sNew).h, fp = HREC(JSON.stringify(JSON.parse(sNew).o));
+  check('[驗收 4] 同一個種子：買一樣、賣一樣、看診一次，結算後的 G.state 跟舊面板（bp=0，UI2-f 拿掉前記下的指紋 6b290ae6:52785）相同（門路的「看見」除外）', fp === '6b290ae6:52785' && sum.sick.length === 0, { fp, sum });
+  check('[驗收 4] 門路的「看見」：比舊面板只少了「偷東西」（要點開暗處才算；舊面板一進門就在標頭）', JSON.stringify(hN) === '["live_sick","yi_cai","yi_lu"]', hN);
+  // DEV-UI2-d 把其餘類型都登記了；UI2-f 拿掉舊面板：每一種建築類型都走新面板
   const same = [];
-  for (const bid of ['hy_market', 'hy_smith', 'hy_inn', 'hy_board', 'hy_shrine', 'hy_leather']) {
-    const H = `at('huiyao', 11, 10); G.setTab('${bid}'); return !!document.querySelector('.bphead');`;
-    same.push([bid, await ev(pNew, H), await ev(pOld, H)]);
-  }
-  check('[範圍] 天星分號、鐵鋪、客棧、鎮衙、窯神廟、皮匠鋪：新面板（DEV-UI2-d 登記了）；bp=0 是舊面板', same.every((x) => x[1] && !x[2]), same);
+  for (const bid of ['hy_market', 'hy_smith', 'hy_inn', 'hy_board', 'hy_shrine', 'hy_leather']) same.push([bid, await ev(pNew, `at('huiyao', 11, 10); G.setTab('${bid}'); return !!document.querySelector('.bphead');`)]);
+  check('[範圍] 天星分號、鐵鋪、客棧、鎮衙、窯神廟、皮匠鋪：新面板', same.every((x) => x[1]), same);
   if (pNew.errs.length) page.errs.push(...pNew.errs);
-  await pOld.context().close(); await pNew.context().close();
-
-  // ================= ?bp=flat：入口全部攤開，既有測試不用多點 =================
-  const pf = await open(browser, base, '&bp=flat');
-  await ui(pf, `at('huiyao', 12, 10); sick('fuji'); give('herb_zx', 2); G.setTab('hy_apoth')`);
-  const fl = await ev(pf, `const want = ['shop-0', 'trade', 'furnace-strip', 'btn-open-furnace', 'btn-brew', 'fslot-0', 'svc-diag', 'black-steal', 'route-open-xuanhu', 'btn-talk', 'btn-street', 'bld-name', 'say'];
-    const ids = Array.from(document.querySelectorAll('#col-center [data-testid]')).map((e) => e.getAttribute('data-testid')); const dup = ids.filter((t, i) => ids.indexOf(t) !== i);
-    return { miss: want.filter((t) => !q(t)), dup, cards: cards().length, cov: (${'(() => {' + COVER + '})'})(), frec: document.querySelectorAll('[data-testid^=frec-]').length };`);
-  check('[Q7 甲] ?bp=flat：沒有卡，舊面板的 testid 全都直接在畫面上、每個唯一', !fl.miss.length && !fl.dup.length && fl.cards === 0 && fl.frec > 0, fl);
-  check('[Q7 甲] ?bp=flat：每顆鈕都點得到（中心點是它自己）', !fl.cov.length, fl.cov);
-  await pf.context().close();
+  await pNew.context().close();
 
   // ================= 同類型的另外兩棟 =================
   for (const [loc, bid, file] of [['duyin', 'dy_apoth', 'devui2a-11-dy_apoth.jpg'], ['zhenxi', 'zx_apoth', 'devui2a-12-zx_apoth.jpg']]) {

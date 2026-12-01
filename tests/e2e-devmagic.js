@@ -66,9 +66,9 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const browser = await chromium.launch();
   const errs = [];
   const watch = (pg) => { pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); pg.on('pageerror', (e) => errs.push(String(e))); };
-  const URL = base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0&bp=flat';
+  const URL = base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0';
   const init = 'G._debug.dyn(false); if (G._debug.noSick) G._debug.noSick(true); G._debug.calmWx(true); G._debug.forceWeather("clear"); return true;';
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }); watch(page);
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }); require('./lib-bp').patch(page); // DEV-UI2-f：沒有 bp=flat 了，點建築裡的鈕之前先走到它所在的子頁 watch(page);
   await page.goto(URL); await page.waitForSelector('[data-testid=town]'); await ev(page, init);
   // 對照組：沒有魔法的兩個檔
   const page0 = await browser.newPage({ viewport: { width: 1280, height: 720 } }); watch(page0);
@@ -210,8 +210,8 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     K.emit(); const r = { lamp: !!document.querySelector('[data-testid=mg-learn-zhangdeng]'), recall: !!document.querySelector('[data-testid=mg-learn-yingui]') };
     r.lowProf = MG.teach('yizhuang', 'yingui'); S.prof.zhufa.lv = 15; S.yzGrudge = 1; r.grudge = MG.teach('yizhuang', 'yingui'); S.yzGrudge = 0; r.ok = MG.teach('yizhuang', 'yingui') && MG.teach('yizhuang', 'zhangdeng'); r.silver = S.silver;
     S.t = Math.floor(S.t / 1440) * 1440 + 22 * 60; r.night = MG.teachers('yizhuang').length;
-    town('hy_apoth'); S.spells = S.spells.filter((x) => x !== 'zhixue'); K.emit(); r.apoth0 = !!document.querySelector('[data-testid=mg-learn-zhixue]'); r.apothNo = MG.teach('hy_apoth', 'zhixue');
-    const RT = window.SHL_ROUTE, rk = RT.rankOf; RT.rankOf = (f) => (f === 'xuanhu' ? 1 : rk(f)); K.emit(); r.apoth = !!document.querySelector('[data-testid=mg-learn-zhixue]'); RT.rankOf = rk;
+    town('hy_apoth'); S.spells = S.spells.filter((x) => x !== 'zhixue'); window.SHL_BP.go('learn'); /* DEV-UI2-f：學藝子頁 */ r.apoth0 = !!document.querySelector('[data-testid=mg-learn-zhixue]'); r.apothNo = MG.teach('hy_apoth', 'zhixue');
+    const RT = window.SHL_ROUTE, rk = RT.rankOf; RT.rankOf = (f) => (f === 'xuanhu' ? 1 : rk(f)); window.SHL_BP.go('learn'); r.apoth = !!document.querySelector('[data-testid=mg-learn-zhixue]'); RT.rankOf = rk;
     reset(); return r;`);
   check('[8.4] 窯邊廬（白天）：掌燈祝 15 兩；引歸咒要祝法 15、義莊嫌隙 0，60 兩；夜裡沒人教', v14.lamp && v14.recall && v14.lowProf === false && v14.grudge === false && v14.ok && v14.silver === 125 && v14.night === 0, v14);
   check('[8.4] 回春藥鋪：懸壺社社徒才有止血祝的鈕；不是社徒看不到、學不到', v14.apoth && !v14.apoth0 && v14.apothNo === false, v14);
@@ -224,7 +224,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   await ev(page, `window.SHL_ROUTE.rankOf = window._rk; S.spells.push('zhixue'); reset(); return 1;`);
   // ================= 15. 存讀檔（AC-MG-25 的 a 部分） =================
   const before = await ev(page, `S.spells = ['zhuhuo', 'zhixue', 'zhangdeng']; S.qi = 17.5; S.magic.light = S.t + 60; G.save(); K.commit(); return JSON.stringify([S.spells, S.qi, S.magic, S.prof.zhufa]);`);
-  await page.goto(base + 'index.html?fx=0&walk=0&bp=flat'); await page.waitForSelector('#col-right');
+  await page.goto(base + 'index.html?fx=0&walk=0'); await page.waitForSelector('#col-right');
   const after = await ev(page, `return JSON.stringify([S.spells, S.qi, S.magic, S.prof.zhufa]);`);
   check('[AC-MG-25] 存讀檔：會的術、氣、照明、祝法都在', before === after, { before, after });
 

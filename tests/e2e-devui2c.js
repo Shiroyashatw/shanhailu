@@ -2,7 +2,7 @@
  * 用法：node tests/e2e-devui2c.js [--shots]
  *   --shots  另存 1280×720 JPEG 至 docs/evidence/shots-devui2c-1201/（可用環境變數 SHOTS_DIR 覆寫）
  * 依據：docs/specs/SPEC-UI2.md 第 7 節（一份清單、過濾、對話面板、面板版與場景版共用）、第 8 節、9.2、第 12 節驗收 7、8；
- *       第 13 節定案 Q2（?bp=0）、Q5（成功率只留現有的）、Q6（打點不離開建築）、Q7（?bp=flat）甲。
+ *       第 13 節定案 Q2（?bp=0）、Q5（成功率只留現有的）、Q6（打點不離開建築）、Q7（?bp=flat）甲；?bp=0、?bp=flat 在 DEV-UI2-f 拿掉，對照改成固定的期望值。
  * 這一套不帶 bp=flat：真的點說話、點人、點選單。
  */
 'use strict';
@@ -10,6 +10,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { hash: HREC } = require('./lib-bp'); // DEV-UI2-f：結算指紋
 
 const ROOT = path.resolve(__dirname, '..');
 const SHOTS = process.env.SHOTS_DIR ? path.resolve(ROOT, process.env.SHOTS_DIR) : path.join(ROOT, 'docs/evidence/shots-devui2c-1201');
@@ -235,29 +236,28 @@ async function open(browser, base, qs, fx) {
   await shot(page, 'devui2c-06-street-kid.jpg');
   await ui(page, `G.streetClose()`);
 
-  // ================= 規則不變：同一個種子，新面板點 vs 原本那顆鈕（?bp=0） =================
-  const pA = await open(browser, base), pB = await open(browser, base, '&walk=0&bp=0'); pages.push(pA, pB);
-  // 門路的「看見某顆鈕」（how.see.btn）看 DOM：新建築面板把暗處收進卡裡（DEV-UI2-a），兩邊先都當聽說過，只比這一包的差別
+  // ================= 規則不變：同一個種子，新面板點（DEV-UI2-f：舊對話框 ?bp=0 拿掉了；期望值是拿掉前舊對話框與新面板都算出的指紋） =================
+  const pA = await open(browser, base); pages.push(pA);
+  // 門路的「看見某顆鈕」（how.see.btn）看 DOM：新建築面板把暗處收進卡裡（DEV-UI2-a），先都當聽說過，只比這一包的差別
   const seeAll = `window.SHL_GUIDE.X(); Object.keys(D.GUIDE.WAYS).forEach((k) => { const w = D.GUIDE.WAYS[k]; if (w.how && w.how.see && w.how.see.btn && !S.guide.h[k]) S.guide.h[k] = [1, 'self']; })`;
-  await ui(pA, seeAll); await ui(pB, seeAll);
-  const same = async (name, setup, a, b, keepEv) => {
-    await ui(pA, setup); await ui(pB, setup);
+  await ui(pA, seeAll);
+  const same = async (name, setup, a, want, keepEv) => {
+    await ui(pA, setup);
     for (const s of a) { if (typeof s === 'string') await click(pA, s); else await ui(pA, s.js); }
-    for (const s of b) { if (typeof s === 'string') await click(pB, s); else await ui(pB, s.js); }
-    const sa = await ev(pA, `return snap(${!!keepEv});`), sb = await ev(pB, `return snap(${!!keepEv});`);
-    check('[驗收 4] 結算一樣：' + name, sa === sb, sa === sb ? '' : diff(sa, sb));
-    await ui(pA, `S.event = null; S.scene = 'town'; G.streetClose(); TK.act('close'); G.setTab(null)`); await ui(pB, `S.event = null; S.scene = 'town'; G.streetClose(); G.setTab(null)`);
+    const fp = HREC(await ev(pA, `return snap(${!!keepEv});`));
+    check('[驗收 4] 結算跟舊對話框（bp=0，UI2-f 拿掉前記下的指紋 ' + want + '）一樣：' + name, fp === want, fp);
+    await ui(pA, `S.event = null; S.scene = 'town'; G.streetClose(); TK.act('close'); G.setTab(null)`);
   };
-  check('[Q2] ?bp=0：街上照舊是舊對話框（沒有 .tkp）', await (async () => { await ui(pB, `at('huiyao', 3, 10)`); await click(pB, 'npc-np_story'); const r = await ev(pB, `return !!q('street-dialog') && !document.querySelector('.tkp');`); await shot(pB, 'devui2c-20-before-street.jpg'); await ui(pB, `G.streetClose()`); await ui(pA, `at('huiyao', 3, 10)`); await click(pA, 'npc-np_story'); await ui(pA, `G.streetClose()`); return r; })()); // 兩頁做一樣的事（打招呼會擲骰），之後才比
-  await same('說話（街上點說書人、點閒談）', `at('huiyao', 3, 10)`, ['npc-np_story', 'btn-talk'], ['npc-np_story', 'btn-talk']);
-  await same('打聽（乞兒、給一文錢）', `at('huiyao', 3, 11)`, ['npc-np_aman', 'btn-cheap-rumor'], ['npc-np_aman', 'btn-cheap-rumor']);
-  await same('人情（打點・送小禮；舊的在事件畫面）', `at('huiyao', 4, 10); G.setTab('hy_apoth')`, ['b2-open', 'ev-b2:gift:small'], ['b2-open', 'ev-b2:gift:small']);
-  await same('人情（還帳 rel-repay）', `const p = H('np_baizhu'); N._rel.X(true).credit[p.pid] = { n: 5, due: day() + 3 }; at('huiyao', 4, 11); G.setTab('hy_apoth')`, ['btn-talk', 'rel-repay'], ['btn-talk', { js: "q('rel-repay').click()" }]); // 舊面板右欄第 4 顆被主體蓋住（SPEC-UI2 2.6 第 6 條），只能用程式按
-  await same('下手的入口（街上點說書人、點下手：開同一個選單）', `at('huiyao', 4, 12)`, ['npc-np_story', 'hand-act'], ['npc-np_story', 'hand-act'], true);
+  await ui(pA, `at('huiyao', 3, 10)`); await click(pA, 'npc-np_story'); await ui(pA, `G.streetClose()`); // 先打一次招呼（會擲骰；記指紋時兩頁都做了這一步）
+  await same('說話（街上點說書人、點閒談）', `at('huiyao', 3, 10)`, ['npc-np_story', 'btn-talk'], 'b1efe9b9:59364');
+  await same('打聽（乞兒、給一文錢）', `at('huiyao', 3, 11)`, ['npc-np_aman', 'btn-cheap-rumor'], '73be9351:59475');
+  await same('人情（打點・送小禮；舊的在事件畫面）', `at('huiyao', 4, 10); G.setTab('hy_apoth')`, ['b2-open', 'ev-b2:gift:small'], '94f1e2a6:59637');
+  await same('人情（還帳 rel-repay）', `const p = H('np_baizhu'); N._rel.X(true).credit[p.pid] = { n: 5, due: day() + 3 }; at('huiyao', 4, 11); G.setTab('hy_apoth')`, ['btn-talk', 'rel-repay'], 'c7c4cd32:59725');
+  await same('下手的入口（街上點說書人、點下手：開同一個選單）', `at('huiyao', 4, 12)`, ['npc-np_story', 'hand-act'], '4f0f78ca:60201', true);
   const xp = await ev(pA, `const p = H('np_qian'); return p.pid;`);
   const exposeSetup = `const p = H('np_qian'); setTemper(p, 'tan'); N.relSet(p, (r) => { r[4] |= D.REL.FLAG.dirt; }, 'test', { quiet: true }); setRl(H('np_jia'), 15); at('duyin', 6, 10); G.setTab('dy_market'); wAs({ 'npcb2:expose': 0, 'npcb2:exposeTo': 0 })`;
-  await same('告發（天星關市告發分號掌櫃）', exposeSetup, ['b2-open', 'ev-b2:expose:' + xp], ['b2-open', 'ev-b2:expose:' + xp]);
-  await ui(pA, 'wReset()'); await ui(pB, 'wReset()');
+  await same('告發（天星關市告發分號掌櫃）', exposeSetup, ['b2-open', 'ev-b2:expose:' + xp], '759bd3e5:62610');
+  await ui(pA, 'wReset()');
   // 交易入口：從對話切到買賣子頁＝首頁點買賣卡
   await ui(pA, `at('huiyao', 7, 10); G.setTab('hy_apoth'); TK.open()`);
   await click(pA, 'talk-shop');
@@ -265,20 +265,7 @@ async function open(browser, base, qs, fx) {
   await ui(pA, `window.SHL_BP.go(null)`); await click(pA, 'bp-card-shop');
   const sh2 = await ev(pA, `return { sub: window.SHL_BP.sub(), s: snap() };`);
   check('[驗收 4] 交易入口：對話裡的「看貨・買賣」＝首頁的買賣卡（同一個子頁、狀態一樣）', sh1.sub === 'shop' && sh2.sub === 'shop' && sh1.s === sh2.s, [sh1.sub, sh2.sub]);
-  await ui(pB, `at('huiyao', 7, 10); G.setTab('hy_apoth')`); await click(pB, 'btn-talk');
-  check('[Q2] ?bp=0：建築裡點閒談不開對話面板（舊面板照舊）', await ev(pB, `return !q('talk-panel') && !!q('btn-talk');`));
-  await shot(pB, 'devui2c-21-before-bld.jpg');
   await ui(pA, `G.setTab(null); at('huiyao', 7, 10); G.setTab('hy_apoth')`); await click(pA, 'btn-talk'); await shot(pA, 'devui2c-22-after-bld.jpg');
-  await pB.close();
-
-  // ================= ?bp=flat：人情、打點、門路回話照舊攤開 =================
-  const pF = await open(browser, base, '&walk=0&bp=flat'); pages.push(pF);
-  await ui(pF, `const p = H('np_baizhu'); N._rel.X(true).credit[p.pid] = { n: 5, due: day() + 3 }; at('huiyao', 3, 10); G.setTab('hy_apoth'); window.SHL_GUIDE.X().pv = { id: 'yi_lu', bid: 'hy_apoth' }`);
-  const fl = { repay: await hit(pF, 'rel-repay'), b2: await hit(pF, 'b2-open'), gd: await hit(pF, 'gd-yes'), panel: await ev(pF, `return !!q('talk-panel');`) };
-  check('[Q7 甲] ?bp=flat：rel-repay、b2-open、gd-yes 不用開面板就在畫面上、點得到', fl.repay && fl.b2 && fl.gd && !fl.panel, fl);
-  await click(pF, 'b2-open');
-  check('[Q7 甲] ?bp=flat：b2-open 照舊切到事件畫面（既有測試不用改）', await ev(pF, `return S.scene === 'event' && S.event && S.event.ext === 'npcb2';`));
-  await pF.close();
 
   // ================= 立體場景（art=3）：點人的小選單 =================
   const p3 = await open(browser, base, '&art=3&walk=0'); pages.push(p3);

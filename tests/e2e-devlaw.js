@@ -99,7 +99,7 @@ const PRE = 'const G = window.SHL, L = window.SHL_LAW, D = window.SHL_DATA, K = 
 const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
 
 async function fresh(page, base) {
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&bp=flat');
+  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0');
   await page.waitForSelector('[data-testid=town]');
 }
 
@@ -107,7 +107,7 @@ async function fresh(page, base) {
   const srv = await serve();
   const base = 'http://127.0.0.1:' + srv.address().port + '/';
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }); require('./lib-bp').patch(page); // DEV-UI2-f：沒有 bp=flat 了，點建築裡的鈕之前先走到它所在的子頁
   const consoleErrors = [];
   page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
   page.on('pageerror', (e) => consoleErrors.push(String(e)));
@@ -116,7 +116,7 @@ async function fresh(page, base) {
   // ========== DEV-06 善惡值 ==========
   // 驗收 1：欄位、起手、存讀檔
   const a1 = await ev(page, `const k0 = { k: S.karma.k, tier: S.karma.tier }; L.act('alms', { seen: true }); L.act('escort_done', { seen: true }); G.save(); return { k0, k1: S.karma.k, strip: document.querySelector('[data-testid=lawstrip]') ? document.querySelector('[data-testid=lawstrip]').textContent : null };`);
-  await page.goto(base + 'index.html?fx=0&bp=flat'); await page.waitForSelector('[data-testid=town]');
+  await page.goto(base + 'index.html?fx=0'); await page.waitForSelector('[data-testid=town]');
   const a1b = await ev(page, 'return { k: S.karma.k, tier: S.karma.tier, log: S.karma.log.length };');
   check('[驗收 1] S.karma 起手 k=0、tier=normal；左欄顯示「常人／清白」', a1.k0.k === 0 && a1.k0.tier === 'normal' && a1.strip === '常人清白', a1);
   check('[驗收 1] 存檔讀檔不丟（施捨＋護送後 K=1.2，重讀仍 1.2）', a1.k1 === 1.2 && a1b.k === 1.2 && a1b.tier === 'normal' && a1b.log === 2, { a1, a1b });
@@ -533,7 +533,7 @@ async function fresh(page, base) {
   check('[畫面] 鎮衙：繳罰金 45 兩、自首', /45 兩/.test(await page.textContent('[data-testid=law-law_fine]')) && !!(await page.$('[data-testid=law-law_surr]')));
   await shot(page, 'devlaw-07-yamen-actions.png');
   // 8. DEV-BAL2：撿骨師的棚子「借宿」——兇名＋重犯也能點；點下去睡到早上（截圖另存 docs/evidence/shots-devbal2-1129/）
-  await ui(`G.setOverlay(null); reset(); S.karma.k = -150; S.karma.tier = 'xiong'; Object.assign(L.wantedOf('wang'), { w: 200, tier: 4, felony: true }); S.t = at(3, 21); S.loc = 'shigu'; G.enterHere(); G.setTab('sg_tent'); S.silver = 30; S.fat = 75; S.cold = 55; S.hp = 35`);
+  await ui(`G.setOverlay(null); reset(); S.karma.k = -150; S.karma.tier = 'xiong'; Object.assign(L.wantedOf('wang'), { w: 200, tier: 4, felony: true }); S.t = at(3, 21); S.loc = 'shigu'; G.enterHere(); G.setTab('sg_tent'); S.silver = 30; S.fat = 75; S.cold = 55; S.hp = 35; window.SHL_BP.go('stay')`); // DEV-UI2-f：借宿在住宿子頁
   const lg = await page.evaluate(() => { const b = document.querySelector('[data-testid=svc-lodge]'), n = document.querySelector('[data-testid=lodge-note]'); const r = b && b.getBoundingClientRect(), t = b && b.lastElementChild.getBoundingClientRect();
     return { has: !!b, text: b ? b.textContent : '', note: n ? n.textContent : '', dis: b ? b.classList.contains('dis') : null, fits: !!(r && t && t.right <= r.right + 0.5) }; });
   check('[畫面][DEV-BAL2] 撿骨師的棚子有「借宿」：6 兩、睡到幾點，效果寫在下方說明；字不超出按鈕框；兇名＋重犯可點', lg.has && !lg.dis && lg.fits && /借宿/.test(lg.text) && /6 兩/.test(lg.text) && /睡到/.test(lg.text) && /寒意歸 0/.test(lg.note) && /生命 \+30/.test(lg.note), lg);

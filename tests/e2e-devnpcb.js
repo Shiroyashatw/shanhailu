@@ -77,11 +77,11 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   const srv = await serve();
   const base = 'http://127.0.0.1:' + srv.address().port + '/';
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }); require('./lib-bp').patch(page); // DEV-UI2-f：沒有 bp=flat 了，點建築裡的鈕之前先走到它所在的子頁
   const consoleErrors = [];
   page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
   page.on('pageerror', (e) => consoleErrors.push(String(e)));
-  const fresh = async (seed) => { await page.goto(base + 'index.html?seed=' + (seed || SEED) + '&fresh=1&origin=drifter&fx=0&walk=0&bp=flat'); await page.waitForSelector('[data-testid=town]'); await ev(page, 'G._debug.dyn(false); if (G._debug.noSick) G._debug.noSick(true); G._debug.calmWx(true); S.silver = 5000; return true;'); };
+  const fresh = async (seed) => { await page.goto(base + 'index.html?seed=' + (seed || SEED) + '&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]'); await ev(page, 'G._debug.dyn(false); if (G._debug.noSick) G._debug.noSick(true); G._debug.calmWx(true); S.silver = 5000; return true;'); };
   await fresh();
 
   // ================= [驗收 1] 起手不變 =================
@@ -127,9 +127,9 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   // ================= [驗收 5] 花人情：引薦 =================
   const a5 = await ev(page, `const p = H('np_baizhu'); setRl(p, 15, 1); town('huiyao', 'hy_apoth'); K.commit();
     S.pack = S.pack.map(() => null); K.addItem({ k: 'herb_zx', n: 3 });
-    const btn = !!document.querySelector('[data-testid=rel-intro]'); const ok0 = RT.canJoin('xuanhu').ok;
+    window.SHL_TALK.open(); const btn = !!document.querySelector('[data-testid=rel-intro]'); const ok0 = RT.canJoin('xuanhu').ok;
     N.relAct('intro'); const after = rl(p), n1 = RT.canJoin('xuanhu');
-    setRl(p, 15, 1, 0, after.flags); K.commit(); const btn2 = !!document.querySelector('[data-testid=rel-intro]');
+    setRl(p, 15, 1, 0, after.flags); K.commit(); window.SHL_TALK.open(); const btn2 = !!document.querySelector('[data-testid=rel-intro]');
     RT.join('xuanhu'); const joined = RT.rankOf('xuanhu') === 0 && G.countItem('herb_zx') === 0;
     return { btn, ok0, n1: n1.trial && n1.trial.n, ok: n1.ok, qing: after.qing, flag: !!(after.flags & C.FLAG.intro), btn2, joined, pend: Object.keys(T.np().rel.intro).length, base: D.ROUTES.xuanhu.gates[0].trial.n };`);
   check('[驗收 5] 熟人＋人情 1 的藥師引薦：懸壺社入門考驗 6 份 → 3 份（帶 3 份就能入會）；人情變 0；第二次沒有引薦按鈕', a5.btn && !a5.ok0 && a5.base === 6 && a5.ok && a5.n1 === 3 && a5.qing === 0 && a5.flag && !a5.btn2 && a5.joined && a5.pend === 0, a5);
@@ -183,16 +183,16 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   // ================= 3.4 效果抽查：賒帳、借宿、傳方子、通風報信 =================
   await fresh();
   const e1 = await ev(page, `town('huiyao', 'hy_apoth'); const p = H('np_baizhu'); setRl(p, 30); S.silver = 0; const c = G.buyPrice(G.shopRows()[row0()]);
-    buy1(); const cr = T.np().rel && T.np().rel.credit[p.pid]; K.commit(); const btn = document.querySelector('[data-testid=rel-repay]');
+    buy1(); const cr = T.np().rel && T.np().rel.credit[p.pid]; K.commit(); window.SHL_TALK.open(); const btn = document.querySelector('[data-testid=rel-repay]');
     const d0 = day(); for (let d = d0 + 1; d <= d0 + 11; d++) R.daily(d);
     return { c, silver: S.silver, cr, btn: btn && btn.textContent, after: rl(p), left: !!T.np().rel.credit[p.pid] };`);
   check('[3.4 賒帳] 老交情的店銀兩不夠可記帳（≤10 兩、10 日內還）；有「還帳」按鈕；逾期：人情 −1、仇 +2、熟識 −10、帳勾銷', e1.c <= 10 && e1.cr && e1.cr.n === e1.c && e1.silver === 0 && /還帳/.test(e1.btn || '') && e1.after.qing === -1 && e1.after.chou === 2 && e1.after.fam === 20 && !e1.left, e1);
   const e2 = await ev(page, `toDay(day() + 1, 21); town('huiyao', 'hy_inn'); const p = H('np_liu'); setRl(p, 30); S.fat = 80; const s0 = S.silver, t0 = S.t;
     S.fat = 80; N.relAct('lodge'); const a = { fat: S.fat, paid: s0 - S.silver, slept: S.t - t0 >= 360 };
-    town('huiyao', 'hy_inn'); K.commit(); const again = !!document.querySelector('[data-testid=rel-lodge]');
+    town('huiyao', 'hy_inn'); K.commit(); window.SHL_TALK.open(); const again = !!document.querySelector('[data-testid=rel-lodge]');
     return Object.assign(a, { again });`);
   check('[3.4 借宿] 老交情的客棧老闆：睡一夜不收錢、疲累清零；3 日內不能再借', e2.fat === 0 && e2.paid === 0 && e2.slept && !e2.again, e2);
-  const e3 = await ev(page, `const p = H('np_baizhu'); setRl(p, 30, 2, 0, C.FLAG.master); town('huiyao', 'hy_apoth'); K.commit(); const btn = !!document.querySelector('[data-testid=rel-teach]');
+  const e3 = await ev(page, `const p = H('np_baizhu'); setRl(p, 30, 2, 0, C.FLAG.master); town('huiyao', 'hy_apoth'); K.commit(); window.SHL_TALK.open(); const btn = !!document.querySelector('[data-testid=rel-teach]');
     const kl = G.Craft.knownList('yao'), had = kl.includes('r_zx'); N.relAct('teach');
     return { btn, had, now: G.Craft.knownList('yao').includes('r_zx') || G.Craft.knownList('yao').includes('r_zhang'), qing: rl(p).qing, flag: !!(rl(p).flags & C.FLAG.taught) };`);
   check('[3.4 傳方子] 老交情＋師徒旗標＋花 2：藥師傳一張懸壺社社徒方子，人情 −2，一生一次', e3.btn && e3.now && e3.qing === 0 && e3.flag, e3);
@@ -245,7 +245,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   check('[驗收 22] 結怨的掌櫃名牌後加「怨」', /・怨$/.test(w22), w22);
   await shot(page, 'devnpcb-02-feud-plate.png');
   await ui(page, `town('huiyao', 'hy_inn')`);
-  const b22 = await ev(page, `return !!document.querySelector('[data-testid=rel-lodge]');`);
+  const b22 = await ev(page, `window.SHL_TALK.open(); return !!document.querySelector('[data-testid=rel-lodge]');`); // DEV-UI2-f：人情（借宿、引薦…）在對話面板
   check('[驗收 22] 熟人＋人情的客棧老闆：建築裡出現「借宿」按鈕', b22);
   await shot(page, 'devnpcb-03-lodge-btn.png');
   await ui(page, `G.setJournalTab('npc'); G.setOverlay('journal')`);

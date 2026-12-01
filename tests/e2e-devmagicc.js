@@ -69,9 +69,9 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const browser = await chromium.launch();
   const errs = [];
   const watch = (pg) => { pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); pg.on('pageerror', (e) => errs.push(String(e))); };
-  const URL = base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0&bp=flat';
+  const URL = base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0';
   const init = 'G._debug.dyn(false); if (G._debug.noSick) G._debug.noSick(true); G._debug.calmWx(true); G._debug.forceWeather("clear"); return true;';
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }); watch(page);
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }); require('./lib-bp').patch(page); // DEV-UI2-f：沒有 bp=flat 了，點建築裡的鈕之前先走到它所在的子頁 watch(page);
   await page.goto(URL); await page.waitForSelector('[data-testid=town]'); await ev(page, init);
   const page0 = await browser.newPage({ viewport: { width: 1280, height: 720 } }); watch(page0);
   await page0.route('**/js/craft_fu.js', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
@@ -92,7 +92,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   // ================= 2. 窯神廟（8.3、8.4、10.4）：賣符與料、教兩張符譜、符案 =================
   const v2 = await ev(page, `town('hy_shrine'); empty(); S.silver = 200; K.emit(); const r = {};
     r.rows = G.shopRows().map((x) => x.it.k + ':' + x.price + ':' + x.stock).join(); r.buys = !!D.BUILDINGS.hy_shrine.buys;
-    r.shopEl = !!document.querySelector('[data-testid=shrine-shop]'); r.btn = !!document.querySelector('[data-testid=btn-open-fu]');
+    window.SHL_BP.go('shop'); r.shopEl = !!document.querySelector('[data-testid=shrine-shop]'); window.SHL_BP.go(null); r.btn = !!document.querySelector('[data-testid=btn-open-fu]'); // DEV-UI2-f：貨架在買賣子頁、符案在首頁卡
     const i = G.shopRows().findIndex((x) => x.it.k === 'fu_dingpo'); G.selectShop(i); G.buy(); r.paid = 200 - S.silver; r.have = K.countItem('fu_dingpo');
     const slot = S.pack.findIndex((x) => x && x.k === 'fu_dingpo'); r.sellHere = G.sellPrice(S.pack[slot]);
     S.townTab = 'hy_market'; r.sellStar = G.sellPrice(S.pack[slot]); S.townTab = 'hy_shrine';

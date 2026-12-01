@@ -9,13 +9,12 @@
  * ・R＝再一爐（同樣的料、引、火候）；建築首頁的藥爐卡上有「再煉」捷徑（js/ui_bp.js）。
  * ・UI2-e：每種技能自己的段落狀態在 ST[sk]（鍛爐：燒紅、錘打、淬火；符案：鋪紙、研墨、落筆；灶：下料、煮烤燻醃；皮架：刷鞣料、刮、晾）；先選圖樣的技能圖樣在最上面；
  *   落款（btn-forge-sign）、硝皮（btn-tan）在工作台裡；器具被行會階級鎖住時給一顆連到行會子頁的鈕（bench-guild）；首頁卡的「再做」是 again:<sk>。
- * ・?bp=0 時不接手（舊浮層照舊）。接口：on(S)、sk(S)、html(S, U)、hold(S)、after(S)、act(v)、menuHtml()、state()（測試）。
+ * ・UI2-f：舊浮層（?bp=0）拿掉了，五種製作只有這一頁。接口：on(S)、sk(S)、html(S, U)、hold(S)、after(S)、act(v)、menuHtml()、state()（測試）。
  */
 'use strict';
 window.SHL_BENCH = (function () {
   const D = window.SHL_DATA, G = window.SHL, DR = () => window.SHL_BENCH_DRAW;
   const K = () => G._k, CR = () => G.Craft, STR = () => D.BENCH_STR;
-  const BP0 = new URLSearchParams(location.search).get('bp') === '0';
   const FX = window.SHL_STAGE ? window.SHL_STAGE.fx : !/[?&]fx=0/.test(location.search) && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const KEY = 'shl-bench', MODES = ['full', 'fast', 'off'];
   let mode = 'full';
@@ -28,7 +27,7 @@ window.SHL_BENCH = (function () {
 
   // ---------- 這一頁是哪個技能、開不開 ----------
   const skOf = (S) => (S.overlay === 'furnace' ? 'yao' : S.overlay ? G.craftSkOf(S.overlay) : null);
-  function on(S) { const sk = S && skOf(S), B = sk && D.BENCH[sk]; return !!(B && B.on && !BP0 && (S.scene === 'town' || S.scene === 'wild')); }
+  function on(S) { const sk = S && skOf(S), B = sk && D.BENCH[sk]; return !!(B && B.on && (S.scene === 'town' || S.scene === 'wild')); }
   const infoOf = (sk) => (sk === 'yao' ? G.furnaceInfo() : CR().info(sk));
   const brewOnce = (sk) => (sk === 'yao' ? G.furnaceBrew() : CR().brew(sk));
   const playable = () => FX && mode !== 'off';
@@ -130,7 +129,10 @@ window.SHL_BENCH = (function () {
       const sub = teach ? '學 ' + teach.cost + ' 兩' : lk.length ? '缺' + lk.map((l) => l.split(' ')[0]).join('、') : CR().condText(sk, Rx);
       h += '<div class="frec' + (lk.length || teach ? ' dim' : '') + (on ? ' on' : '') + '" data-a="' + act + '" data-v="' + sk + ':' + Rx.id + '" data-testid="' + (teach ? 'flearn-' : 'frec-') + Rx.id + '" tabindex="0" title="' + esc(Rx.name + '（' + T.recipeGrades[Rx.grade].name + '）：' + Rx.eff + '。條件：' + CR().condText(sk, Rx) + (lk.length ? '。缺：' + lk.join('、') : '')) + '" style="' + pos(x, y, pk ? 151 : 190, 36) + '"><b>' + Rx.name + '<i class="rg rg-' + Rx.grade + '">' + T.recipeGrades[Rx.grade].name + '</i></b><span>' + esc(sub) + '</span></div>';
     });
-    h += '</div></div></div>';
+    h += '</div>';
+    const ft = X.foot && X.foot[sk], XD = ft && CR().dex(sk); // UI2-f：先選圖樣的（鍛爐、皮架）整頁最底下原本空著：放原本鍛爐列、皮架列上的那兩行說明
+    if (ft && rows <= 2) h += '<div class="bn-foot" data-testid="bench-foot" style="top:' + (58 + 22 + rows * 40 + 248) + 'px"><p>' + esc(ft) + '</p><p>' + esc(tx(X.footDex[sk], { name: XD.name, rk: XD.recKnown, ra: XD.recAll, f: XD.found, a: XD.all })) + '</p></div>';
+    h += '</div></div>';
     return h;
   }
   // 行囊裡能用的材料（同 SHL_CRAFT.panel；多記行囊第幾格，給拖放用）
@@ -311,7 +313,7 @@ window.SHL_BENCH = (function () {
     if (L.sk !== 'yao') return Object.assign(ST[L.sk](L, t, seg.k, u, ub, target), { t, seg: seg.k, ub, smokeT: t, grade: L.station.grade || 'white', src: L.station.src === 'bld' ? 'bld' : 'wild', place: placeOf(L.station), kind: L.station.id, lead: L.lead, method: L.method }); // UI2-e
     const blown = L.blast && (seg.k === 'out' || (seg.k === 'boil' && ub >= 0.7));
     const o = { t, grade: L.station.grade || 'white', src: L.station.src === 'bld' ? 'bld' : 'wild', place: placeOf(L.station), fire: 0.12, lid: { dx: 0, dy: 0 }, broth: null, bubble: 0, steam: 0, smoke: 0, glow: null, glowA: 0, spark: 0, broken: blown, flash: 0, seg: seg.k, ub };
-    const lift = { dx: 22, dy: -13 };
+    const lift = { dx: 24, dy: -4 }; // UI2-f：掀開的爐蓋斜靠在爐口邊上（原本 dy −13 懸在半空）
     if (seg.k === 'feed') { const e = ease(t / 0.15); o.lid = { dx: lift.dx * e, dy: lift.dy * e }; o.broth = '#14100c'; }
     else if (seg.k === 'fire') { o.lid = lift; o.fire = lerp(0.12, lv, ease(u)); o.broth = mixHex('#14100c', target[1], u); o.bubble = 0.1; }
     else if (seg.k === 'boil') {

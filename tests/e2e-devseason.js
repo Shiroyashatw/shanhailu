@@ -38,10 +38,10 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const base = 'http://127.0.0.1:' + srv.address().port + '/';
   const browser = await chromium.launch();
   const errs = [];
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }); require('./lib-bp').patch(page); // DEV-UI2-f：沒有 bp=flat 了，點建築裡的鈕之前先走到它所在的子頁
   page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
   page.on('pageerror', (e) => errs.push(String(e)));
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0&bp=flat'); await page.waitForSelector('[data-testid=town]');
+  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
   await ev(page, `G._debug.calmWx(true); G._debug.forceWeather('clear'); S.silver = 5000; return true;`);
 
   // ================= 表的格式 =================
@@ -146,11 +146,11 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const a75 = await ev(page, `fresh(); S.loc = 'huiyao'; S.scene = 'town'; S.townTab = null; S.t = T(2, 30, 1380); G._debug.passTime(2); const lines = S.log.slice(-30).map((l) => l.text);
     const line = lines.find((x) => /^入冬了/.test(x)); return { line, s: TM.seasonOf(S.t), spring: SE.changeLine(0), summer: SE.changeLine(1) };`);
   check('[7.5] 入冬（冬第 1 日 00:00、人在鎮上）寫一行：漲價的類、藥叢少了、山豬沒了蹤影', a75.s === 3 && /^入冬了：藥價、皮價、柴價漲了；藥叢少了，.*山豬沒了蹤影/.test(a75.line || ''), a75);
-  await ev(page, `town('huiyao', 'hy_market', T(3, 10, 720)); K.commit(); return true;`);
+  await ev(page, `town('huiyao', 'hy_market', T(3, 10, 720)); window.SHL_BP.go('shop'); K.commit(); return true;`);
   const a75b = await page.evaluate(() => { const G = window.SHL, rows = G.shopRows(), i = rows.findIndex((r) => r.it.k === 'wood'), j = rows.findIndex((r) => r.it.k === 'bag_travel'), el = document.querySelector('[data-testid=shop-sz-' + i + ']'); return { tag: el && el.textContent, eq: !!document.querySelector('[data-testid=shop-sz-' + j + ']'), pr: (document.querySelector('[data-testid=shop-' + i + '] .pr') || {}).textContent }; });
   check('[7.5] 冬天天星分號：柴格子上寫「冬貴」、價 2；裝備不標', a75b.tag === '冬貴' && a75b.pr === '2' && !a75b.eq, a75b);
   await shot(page, 'devseason-01-winter-market.png');
-  await ev(page, `town('huiyao', 'hy_market', T(1, 10, 720)); K.commit(); return true;`);
+  await ev(page, `town('huiyao', 'hy_market', T(1, 10, 720)); window.SHL_BP.go('shop'); K.commit(); return true;`);
   const a75c = await page.evaluate(() => { const rows = window.SHL.shopRows(), i = rows.findIndex((r) => r.it.k === 'salt'); const el = document.querySelector('[data-testid=shop-sz-' + i + ']'); return el && el.textContent; });
   check('[7.5] 夏天天星分號：鹽寫「夏便宜」（糧不吃季節後，剩鹽的夏季是便宜的）', a75c === '夏便宜', a75c);
   await shot(page, 'devseason-02-summer-market.png');

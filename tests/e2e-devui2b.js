@@ -10,6 +10,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { hash: HREC } = require('./lib-bp'); // DEV-UI2-f：結算指紋
 
 const ROOT = path.resolve(__dirname, '..');
 const SHOTS = process.env.SHOTS_DIR ? path.resolve(ROOT, process.env.SHOTS_DIR) : path.join(ROOT, 'docs/evidence/shots-devui2b-1201');
@@ -100,22 +101,16 @@ async function threeBrews(page) {
   const base = 'http://127.0.0.1:' + srv.address().port + '/';
   const browser = await chromium.launch();
 
-  // ================= 規則不變：舊浮層（bp=0）與新工作台各煉同樣的三爐 =================
-  const pOld = await open(browser, base, '&fx=0&bp=0');
-  const rOld = await threeBrews(pOld);
-  const oldUi = await ev(pOld, 'return { bench: !!document.querySelector(".bench"), ov: !!document.querySelector(".overlay[data-testid=overlay-furnace]"), strip: !!q("furnace-strip") };');
+  // ================= 規則不變：同樣三爐（DEV-UI2-f：舊浮層 ?bp=0 拿掉了；期望值是拿掉前舊浮層與新工作台都算出的指紋） =================
   const pNew = await open(browser, base, '&fx=0');
   const rNew = await threeBrews(pNew);
-  check('[Q2] ?bp=0：藥爐照舊是浮層（沒有工作台），快煉列還在', !oldUi.bench && oldUi.ov && oldUi.strip, oldUi);
-  const diff = (a, b, p) => { if (JSON.stringify(a) === JSON.stringify(b)) return []; if (typeof a !== 'object' || !a || !b) return [p]; return Object.keys(Object.assign({}, a, b)).flatMap((k) => diff(a[k], b[k], p + '.' + k)).slice(0, 5); };
-  check('[12-4] 同一個種子、同樣三爐（成、煉壞、炸爐）：舊浮層與新工作台結算後的狀態完全相同', rOld.st === rNew.st, diff(JSON.parse(rOld.st), JSON.parse(rNew.st), 'S'));
+  check('[12-4] 同一個種子、同樣三爐（成、煉壞、炸爐）：結算後的狀態跟舊浮層（bp=0，UI2-f 拿掉前記下的指紋 e77474ba:52798）完全相同', HREC(rNew.st) === 'e77474ba:52798', HREC(rNew.st));
   check('[12-4] 三爐的結果確實是成、煉壞、炸爐', rNew.a && rNew.a.out && rNew.a.out.name === '金創藥水' && !rNew.a.ruined && rNew.b && rNew.b.ruined && rNew.c && rNew.c.blast && !rNew.c.out, { a: rNew.a && rNew.a.out, b: rNew.b && rNew.b.ruined, c: rNew.c && rNew.c.blast });
   const A = rNew.a;
   check('[6.4] HOOKS.lastCraft：sk、器具、投料、引、火候、時數、成品（名、數、品級）、圖譜、悟出／煉壞／炸爐／省料／雙產', A.sk === 'yao' && A.station.key === 'bld:hy_apoth' && A.station.grade === 'blue' && A.input.length === 1 && A.input[0].k === 'herb_zx' && A.input[0].n === 2 && A.lead === 'water' && A.method === 'wen' && A.hours === 1 && A.out.n === 1 && A.out.grade === 'white' && A.rid === 'r_hp' && A.learned === null && A.ruined === false && A.blast === false && A.saved === false && A.dbl === false && A.n + 2 === rNew.c.n && typeof A.rn === 'number', A);
   const cardBlast = await ev(pNew, 'return { card: !!q("bench-result"), txt: q("bench-result") && q("bench-result").textContent, repair: !!q("bench-repair"), again: !!q("bench-again"), log: S.log.slice(-1)[0].text };');
   check('[6.4] fx=0：按下去直接是結果卡；炸爐的卡寫受傷與修爐費、主要按鈕換成「修爐」', cardBlast.card && /炸爐/.test(cardBlast.txt) && /受傷 8/.test(cardBlast.txt) && /10 兩/.test(cardBlast.txt) && cardBlast.repair && !cardBlast.again, cardBlast);
   await shot(pNew, 'devui2b-05-blast-result.jpg');
-  await pOld.close();
 
   // ================= 6.1 整頁版面 =================
   const page = await open(browser, base, '&fx=0');
@@ -323,7 +318,7 @@ async function threeBrews(page) {
     const got = await ev(p, 'return G.countItem("pot_hp");') - p0;
     await p.close(); return { n, got };
   };
-  const before = await count('&fx=0&bp=0', ['bld-hy_apoth', 'frec-r_hp', 'btn-brew']);
+  const before = { n: 3, got: 1 }; // 改前（舊面板的快煉列：點藥鋪、點圖譜、煉）：UI2-f 拿掉 bp=0 前實測的數
   const after = await count('&fx=0', ['bld-hy_apoth', 'btn-open-furnace', 'frec-r_hp', 'btn-brew']);
   const again = await (async () => {
     const p = await open(browser, base, '&fx=0');
@@ -348,7 +343,7 @@ async function threeBrews(page) {
 
   // ================= 改前改後對照（同一件事：藥鋪裡放好金創藥水的料） =================
   if (WANT_SHOTS) {
-    for (const [qs, nm] of [['&fx=0&bp=0', 'devui2b-10a-before-overlay.jpg'], ['&fx=0', 'devui2b-10b-after-bench.jpg']]) {
+    for (const [qs, nm] of [['&fx=0', 'devui2b-10b-after-bench.jpg']]) { // 改前（舊浮層）那張在 UI2-b 的截圖裡，舊浮層 UI2-f 拿掉了
       const p = await open(browser, base, qs);
       await ui(p, 'apoth(); give("herb_zx", 6); give("leaf_qx", 2); G.openFurnace(); G.furnaceFill("r_hp")');
       await shot(p, nm); await p.close();

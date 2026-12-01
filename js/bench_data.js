@@ -18,7 +18,7 @@
     duan: { on: true, draw: 'duan', extra: ['teach', 'sign'], guild: 'honglu', main: 'hammer', feed: [72, 140], prod: [210, 136],
       steps: [{ k: 'pick', name: '選圖樣' }, { k: 'slots', name: '放料' }, { k: 'lead', name: '選淬火' }, { k: 'method', name: '選工法' }, { k: 'go', name: '打' }],
       segs: [seg('feed', 0.4), seg('heat', 0.6), seg('hammer', 1.0), seg('quench', 0.5), seg('out', 0.5)] },
-    fu: { on: true, draw: 'fu', extra: [], main: 'brush', feed: [164, 130], prod: [164, 96],
+    fu: { on: true, draw: 'fu', extra: [], main: 'brush', feed: [164, 130], prod: [262, 150], // UI2-f：成品從符紙右邊（案上）冒出來，不蓋住符紙上緣
       steps: [{ k: 'pick', name: '選符譜' }, { k: 'slots', name: '放紙與料' }, { k: 'lead', name: '選墨' }, { k: 'go', name: '畫' }],
       segs: [seg('feed', 0.3), seg('ink', 0.5), seg('brush', 1.2), seg('lift', 0.4), seg('out', 0.4)] },
     peng: { on: true, draw: 'peng', extra: [], main: 'cook', feed: [164, 100], prod: [164, 84],
@@ -32,6 +32,9 @@
     home: '‹ 收起', mats: '行囊的材料（點或拖）', matsTip: '點一下放一件；拖進器具放一整疊', noMats: '行囊裡沒有能用的材料。', taste: '嚐',
     recs: '已會的圖譜（點一下填料；缺料反灰）', batch: '連{verb} ×{n}', again: '再一{unit}', take: '收下', skip: '點一下、空白鍵或 Esc 跳過',
     unit: { yao: '爐', duan: '件', fu: '張', peng: '鍋', pi: '件' },
+    // DEV-UI2-f：鍛爐、皮架整頁最底下的兩行（原本鍛爐列、皮架列上的說明，列拿掉後搬到這裡）
+    foot: { duan: '照圖樣打（凡樣、良樣），或不選圖樣自由打。礦性決定比店裡的好在哪；自己打的不用鑑定。', pi: '照版型做（皮料＝熟皮、燻皮、完整獸皮、異獸皮）。熟鞣隔日才能取，生鞣當場拿但不出良品。' },
+    footDex: { duan: '{name}：會的圖樣 {rk}/{ra}・認出的礦性 {f}/{a}', pi: '{name}：會的版型 {rk}/{ra}・認出的皮性 {f}/{a}' },
     row: '第 {i} {unit}：{what}', stop: { blast: '炸爐，停下。', lack: '材料不夠，停下。', guard: '再{verb}下去會出事，停下。', dead: '' },
     blast: '炸爐了！材料全毀。', ruin: '煉壞了：藥力弱了三成。', learned: '悟出：{name}（已記進{dex}）', saved: '省下 1 份材料', dbl: '一爐雙產',
     delay: '第 {d} 日起到這裡取', againCard: '再煉',

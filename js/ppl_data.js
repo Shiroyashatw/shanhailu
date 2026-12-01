@@ -19,6 +19,7 @@
       ['black-pick', 'hand', 'pickpocket'], ['black-pickDrug', 'hand', 'pickpocket'], ['hand-pass', 'hand', 'rob'],
     ],
     NOTE: { 'hand-act': '搶、打昏、帶走…（點了再選）', 'btn-talk': '聽他說兩句', 'btn-cheap-rumor': '一文錢換一則傳聞' }, // 原本的鈕沒寫說明的，面板上補一行（只是字）
+    LABEL: { 'hand-act': '動手…' }, // DEV-UI2-f：原本的鈕字跟組名一樣（「下手／下手」），面板與場景選單上換個說法（鈕本身不改）
     OTHER: 'favor', // 表上沒有的（新外掛沒登記）：先放人情組，類別照 data-act 或 normal
     STR: {
       leave: '離開', leaveKey: 'Esc', more: '更多…', moreNote: '對話面板', talkOpen: '說話…',

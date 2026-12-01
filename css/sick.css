@@ -7,7 +7,6 @@
 .stc.skc.sk-severe i { color: var(--red); }
 .stc.skc.tight { padding: 0 2px; }
 /* 建築標頭的看診鈕（排在「閒談」「回到街上」下面） */
-.bbtns .btn.skdiag { height: 28px; font-size: 12px; padding: 0 4px; }
 /* 野外：生吃提醒、喝生水 */
 .skraw { position: absolute; left: 6px; bottom: 32px; padding: 2px 8px; white-space: nowrap; border: 1px solid #d8b84a; background: rgba(16, 15, 12, .92); color: #d8b84a; font-size: 12px; line-height: 17px; z-index: 3; }
 .btn.skdrink { position: absolute; right: 168px; top: 6px; height: 28px; padding: 0 8px; }

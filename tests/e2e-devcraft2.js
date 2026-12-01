@@ -118,7 +118,7 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
   const srv = await serve();
   const base = 'http://127.0.0.1:' + srv.address().port + '/';
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2 });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2 }); require('./lib-bp').patch(page); // DEV-UI2-f：沒有 bp=flat 了，點建築裡的鈕之前先走到它所在的子頁
   const consoleErrors = [];
   page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
   page.on('pageerror', (e) => consoleErrors.push(String(e)));
@@ -381,7 +381,7 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
   const old = await page.evaluate(() => { const G = window.SHL, S = G.state, CR = G.Craft; const e = S.pack.find((x) => x && x.k === 'eq' && x.eq.uid === 999);
     return { peng: !!S.crafts.peng, duan: !!S.crafts.duan, prof: JSON.stringify(S.prof.duan), known: CR.knownList('peng').join() + '|' + CR.knownList('duan').length, sess: CR.sess('duan').method + ':' + CR.sess('duan').pick, eq: JSON.stringify(G.eqBase(e.eq).dmg), wait: CR.rec('peng').wait.length }; });
   check('舊存檔讀得進來：缺 crafts.peng／duan、熟練度「打造」、增益表都以預設補；舊裝備照基底算', old.peng && old.duan && old.prof === '{"lv":0,"xp":0}' && old.known === 'r_ra|6' && old.sess === 'xi:null' && old.eq === '[7,11]' && old.wait === 0, old);
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&bp=flat');
+  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0');
   await page.waitForSelector('[data-testid=town]');
 
   // ================= 實機畫面（1280×720） =================
@@ -402,7 +402,7 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
   await shot(page, 'devcraft2-03-inn-stove.png');
   // 4. 鐵鋪的鍛爐列
   await ui(() => { const G = window.SHL; T.town('hy_smith'); T.add([['ore_fe', 3]]); });
-  check('畫面：石記鐵鋪有鍛爐列（爐火費 3 兩、打開鍛爐）', await page.evaluate(() => /爐火費 3 兩/.test(document.querySelector('[data-testid=forge-strip]').textContent) && !!document.querySelector('[data-testid=btn-open-forge]')));
+  check('畫面：石記鐵鋪有鍛爐列（爐火費 3 兩、打開鍛爐）', await page.evaluate(() => /爐火費 3 兩/.test(document.querySelector('[data-testid=btn-open-forge]').textContent) && !!document.querySelector('[data-testid=btn-open-forge]')));
   await shot(page, 'devcraft2-04-smith-strip.png');
   // 5. 鍛爐：照圖樣
   await ui(() => { const G = window.SHL, S = G.state; T.town('dy_smith'); T.add([['ore_fe', 5], ['ore_xs', 2], ['bog_iron', 2], ['wood_hard', 1], ['sinew', 1], ['veg_oil', 1], ['beast_blood', 1], ['snow_water', 1]]); G.Craft.knownList('duan').push('p_saber', 'p_mail'); G.Craft.pick('duan', 'p_mail'); G.openCraft('duan'); });

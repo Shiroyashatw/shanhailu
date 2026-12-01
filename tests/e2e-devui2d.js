@@ -2,7 +2,7 @@
  * 用法：node tests/e2e-devui2d.js [--shots]
  *   --shots  另存 1280×720 JPEG 至 docs/evidence/shots-devui2d-1201/（可用環境變數 SHOTS_DIR 覆寫）
  * 依據：docs/specs/SPEC-UI2.md 第 5 節（每一種建築的入口）、第 4 節（三段式、入口卡、狀態列、子頁、打烊拒絕出缺）、
- *       「行會、官府、地方搬進面板」、9.2（testid 保留、bp=flat、bp=0）、第 12 節驗收 1–4（逐棟稽核）；第 13 節 Q1–Q9 甲。
+ *       「行會、官府、地方搬進面板」、9.2（testid 保留）、第 12 節驗收 1–4（逐棟稽核）；第 13 節 Q1–Q9 甲（bp=flat、bp=0 在 DEV-UI2-f 拿掉，對照改成固定的期望值）。
  * 逐棟稽核用資料跑（D.BUILDINGS 全部，不寫死棟數）；不帶 bp=flat 的段落真的點卡、點狀態列。
  */
 'use strict';
@@ -10,6 +10,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { hash: HREC } = require('./lib-bp'); // DEV-UI2-f：結算指紋
 
 const ROOT = path.resolve(__dirname, '..');
 const SHOTS = process.env.SHOTS_DIR ? path.resolve(ROOT, process.env.SHOTS_DIR) : path.join(ROOT, 'docs/evidence/shots-devui2d-1201');
@@ -252,82 +253,47 @@ async function open(browser, base, qs) {
   check('[4.8／二十 11] 打烊：原本打烊時按不了的卡反灰（買賣、鍛爐），暗處照舊；標頭寫開門時間', sh2.shut && sh2.off.includes('shop') && sh2.on.includes('dark') && /開門/.test(sh2.tag), { sh, sh2 });
   await shot(page, 'devui2d-29-smith-shut.jpg');
 
-  // ================= 規則不變：每種類型挑一棟，舊面板與新面板各做一件事 =================
-  const pOld = await open(browser, base, '&bp=0'), pNew = await open(browser, base);
+  // ================= 規則不變：每種類型挑一棟做一件事（DEV-UI2-f：舊面板 ?bp=0 拿掉了；期望值是拿掉前舊面板與新面板都算出的指紋） =================
+  const pNew = await open(browser, base);
   // guide.h 是門路的「看見」、guide.dot 是「有新的」紅點：新面板要點開暗處才看得見偷東西（定案二十 10），另比
   const SNAP = `const o = JSON.parse(JSON.stringify(S)); delete o.say; delete o.trade; delete o.meta; delete o.guide.h; delete o.guide.dot; return JSON.stringify(o);`;
   const HEARD = `return Object.keys(S.guide.h).sort();`;
-  const CASES = [ // [類型, 建築, 時, 準備, 新面板要點的（卡）, 兩邊都點的]
-    ['market', 'hy_market', 10, '', ['bp-card-shop'], ['shop-0', 'btn-buy']],
-    ['bone', 'sg_tent', 10, '', ['bp-card-stay'], ['svc-lodge']],
-    ['apoth', 'dy_apoth', 10, '', ['bp-card-shop'], ['shop-0', 'btn-buy']],
-    ['medic', 'px_medic', 10, 'S.hp = Math.max(1, S.hp - 20)', ['bp-card-heal'], ['svc-heal']],
-    ['smith', 'dy_smith', 10, '', ['bp-card-shop'], ['shop-1', 'btn-buy']],
-    ['leather', 'hy_leather', 10, '', ['bp-card-shop'], ['shop-0', 'btn-buy']],
-    ['inn', 'hy_inn', 20, '', ['bp-card-stay'], ['inn-rest']],
-    ['tea', 'yz_tea', 10, 'S.fatigue = 40', ['bp-card-stay'], ['svc-tea']],
-    ['board', 'hy_board', 10, '', [], ['@bounty']],
-    ['shrine', 'hy_shrine', 10, 'give("incense", 1)', ['bp-card-pray'], ['svc-offer']],
-    ['tower', 'dy_tower', 10, '', [], ['svc-look']],
-    ['drill', 'px_drill', 10, '', [], ['drill-dao']],
-    ['crow', 'yc_nest', 10, 'S.codex.push(Object.keys(G.LORE().CODEX).find((k) => !S.codex.includes(k)))', ['bp-card-hear'], ['svc-report']],
-    ['dice', 'hx_dice', 22, '', [], ['casino-slot']],
-    ['den', 'luzhang_0', 10, '', [], ['@guild']],
-    ['qinglou', 'houxiang_4', 22, '', [], ['ql-ask']],
+  const CASES = [ // [類型, 建築, 時, 準備, 要點的（卡）, 要點的鈕, 舊面板記下的指紋]
+    ['market', 'hy_market', 10, '', ['bp-card-shop'], ['shop-0', 'btn-buy'], '107b9976:52049'],
+    ['bone', 'sg_tent', 10, '', ['bp-card-stay'], ['svc-lodge'], 'c8ed1f2a:52389'],
+    ['apoth', 'dy_apoth', 10, '', ['bp-card-shop'], ['shop-0', 'btn-buy'], '87c9ae89:54076'],
+    ['medic', 'px_medic', 10, 'S.hp = Math.max(1, S.hp - 20)', ['bp-card-heal'], ['svc-heal'], '63c5c490:54468'],
+    ['smith', 'dy_smith', 10, '', ['bp-card-shop'], ['shop-1', 'btn-buy'], '3d21f08d:54592'],
+    ['leather', 'hy_leather', 10, '', ['bp-card-shop'], ['shop-0', 'btn-buy'], '03a7b096:54846'],
+    ['inn', 'hy_inn', 20, '', ['bp-card-stay'], ['inn-rest'], '6a33703f:56413'],
+    ['tea', 'yz_tea', 10, 'S.fatigue = 40', ['bp-card-stay'], ['svc-tea'], '6670b148:56635'],
+    ['board', 'hy_board', 10, '', [], ['@bounty'], '7c3dd2c5:56787'],
+    ['shrine', 'hy_shrine', 10, 'give("incense", 1)', ['bp-card-pray'], ['svc-offer'], '875a8e24:56987'],
+    ['tower', 'dy_tower', 10, '', [], ['svc-look'], '989ebebf:57095'],
+    ['drill', 'px_drill', 10, '', [], ['drill-dao'], 'f0ac2568:57250'],
+    ['crow', 'yc_nest', 10, 'S.codex.push(Object.keys(G.LORE().CODEX).find((k) => !S.codex.includes(k)))', ['bp-card-hear'], ['svc-report'], '9a5213ff:57639'],
+    ['dice', 'hx_dice', 22, '', [], ['casino-slot'], '77850e4e:57969'],
+    ['den', 'luzhang_0', 10, '', [], ['bp-card-guild'], '1977afe2:58051'],
+    ['qinglou', 'houxiang_4', 22, '', [], ['ql-ask'], '2fa769fc:58938'],
   ];
   const same = [];
-  for (const [type, bid, hh, prep, cardsNew, both] of CASES) {
-    const SET = `G.setOverlay(null); go('${bid}', 10, ${hh}); ${prep}; K.commit(); return 1;`;
-    await ev(pOld, SET); await ev(pNew, SET);
+  for (const [type, bid, hh, prep, cardsNew, both, want] of CASES) {
+    await ev(pNew, `G.setOverlay(null); go('${bid}', 10, ${hh}); ${prep}; K.commit(); return 1;`);
     for (const t of cardsNew) await click(pNew, t);
     for (const t of both) {
-      if (t === '@bounty') { const id = await ev(pNew, `return Array.from(document.querySelectorAll('[data-testid^="bounty-"]')).map((e) => e.getAttribute('data-testid'))[0];`); await click(pNew, id); await ev(pOld, `q('${id}').click(); return 1;`); continue; }
-      if (t === '@guild') { await click(pNew, 'bp-card-guild'); await ev(pOld, `q('route-open-qiongqi').click(); return 1;`); continue; }
-      await click(pNew, t); await ev(pOld, `q('${t}').click(); return 1;`); // 舊面板有的鈕被蓋住（規格 2.6），直接觸發
+      if (t === '@bounty') { const id = await ev(pNew, `return Array.from(document.querySelectorAll('[data-testid^="bounty-"]')).map((e) => e.getAttribute('data-testid'))[0];`); await click(pNew, id); continue; }
+      await click(pNew, t);
     }
-    const a = await ev(pNew, SNAP), b = await ev(pOld, SNAP);
-    const diff = (() => { const x = JSON.parse(a), y = JSON.parse(b); return Object.keys(x).filter((k) => JSON.stringify(x[k]) !== JSON.stringify(y[k])).map((k) => (x[k] && typeof x[k] === 'object' ? k + ':' + Object.keys(x[k]).filter((j) => JSON.stringify(x[k][j]) !== JSON.stringify(y[k][j])).map((j) => j + '=' + JSON.stringify(x[k][j]) + '/' + JSON.stringify(y[k][j])).join(',') : k)); })();
-    same.push({ type, bid, same: a === b, diff });
+    const fp = HREC(await ev(pNew, SNAP));
+    same.push({ type, bid, same: fp === want, fp });
   }
-  const hN = await ev(pNew, HEARD), hO = await ev(pOld, HEARD);
-  check('[驗收 4] 16 種類型各一棟、同一個種子：舊面板（bp=0）與新面板各做一件代表性的事，結算後 G.state 相同（門路的「看見」另比）', same.every((x) => x.same), same.filter((x) => !x.same).concat([{ n: same.length }]));
-  check('[定案二十 10] 門路「看見」的差別只有偷東西（an_steal）：舊面板一進店就在標頭，新面板在暗處子頁', hO.filter((k) => !hN.includes(k)).every((k) => k === 'an_steal') && hN.every((k) => hO.includes(k)), { onlyOld: hO.filter((k) => !hN.includes(k)) });
+  const hN = await ev(pNew, HEARD);
+  check('[驗收 4] 16 種類型各一棟、同一個種子各做一件代表性的事：結算後 G.state 跟舊面板（bp=0，UI2-f 拿掉前記下的指紋）相同（門路的「看見」另比）', same.every((x) => x.same), same.filter((x) => !x.same).concat([{ n: same.length }]));
+  check('[定案二十 10] 門路「看見」：比舊面板只少了偷東西（an_steal；舊面板一進店就在標頭，新面板在暗處子頁）', JSON.stringify(hN) === '["an_bj","jun_tiger","lie_skin","live_bed","roam_board","roam_crow","shang_peddler"]', hN);
   const did = await ev(pNew, `return { silver: S.silver, log: S.log.slice(-2).map((l) => l.text) };`);
-  check('[驗收 4] 新面板那邊真的做了事（銀兩有動、日誌有字）', did.silver < 3000 && did.log.length === 2, did);
-  if (WANT_SHOTS) { // 改前改後對照（同一棟、同一刻）
-    for (const [bid, hh, n] of [['hy_board', 10, 30], ['hy_inn', 10, 31], ['hx_dice', 22, 32], ['luzhang_0', 10, 33]]) {
-      await ev(pOld, `G.setOverlay(null); go('${bid}', 11, ${hh}); return 1;`); await ev(pNew, `G.setOverlay(null); go('${bid}', 11, ${hh}); return 1;`);
-      await shot(pOld, 'devui2d-' + n + 'a-' + bid + '-before-bp0.jpg'); await shot(pNew, 'devui2d-' + n + 'b-' + bid + '-after.jpg');
-    }
-  }
-  // ?bp=0：舊面板
-  const o0 = [];
-  for (const bid of ['hy_market', 'hy_inn', 'hy_board', 'hx_dice', 'luzhang_0', 'px_medic', 'houxiang_4']) o0.push(await ev(pOld, `go('${bid}', 12, 22); return [!!document.querySelector('.bbtns'), !document.querySelector('.bphead')];`));
-  await ev(pOld, `go('hy_board', 12, 10); return 1;`); await click(pOld, 'btn-law');
-  const o1 = await ev(pOld, `const ov = document.querySelector('.overlay'); return ov && ov.className;`);
-  check('[Q2 甲] ?bp=0：每種類型都是舊面板（右欄 .bbtns），官府照舊是浮層', o0.every((x) => x[0] && x[1]) && o1 === 'overlay', { o0, o1 });
-  errs.push(...pOld.errs, ...pNew.errs);
-  await pOld.context().close(); await pNew.context().close();
-
-  // ================= ?bp=flat：全部建築的 testid 跟舊面板一樣點得到 =================
-  const po = await open(browser, base, '&bp=0'), pf = await open(browser, base, '&bp=flat');
-  const miss = [], covF = [];
-  for (const hh of [10, 22]) {
-    for (const bid of await ev(po, `return Object.keys(D.BUILDINGS);`)) {
-      const T = `go('${bid}', 13, ${hh}); return S.townTab ? Array.from(new Set(tids())) : [];`;
-      const a = await ev(po, T), b = await ev(pf, T);
-      const m = a.filter((t) => !b.includes(t)); if (m.length) miss.push([hh, bid, m]);
-      const c = await ev(pf, `return S.townTab ? { dup: dups(), cov: cover(true) } : { dup: [], cov: [] };`);
-      if (c.dup.length || c.cov.length) covF.push([hh, bid, c]);
-    }
-  }
-  check('[9.2／Q7 甲] bp=flat：每一棟（白天＋夜裡）舊面板的 testid 都在', !miss.length, miss.slice(0, 5));
-  check('[9.2／Q7 甲] bp=flat：每一棟的鈕捲到看得見時都點得到（中心點是它自己）、testid 不重複', !covF.length, covF.slice(0, 5));
-  await ev(pf, `go('hy_board', 14, 10); return 1;`); await click(pf, 'btn-law');
-  const f1 = await ev(pf, `const ov = document.querySelector('.overlay'); return { cls: ov && ov.className, ov: S.overlay };`);
-  check('[9.2] bp=flat：官府照舊是浮層（既有測試不用改）', f1.ov === 'law' && f1.cls === 'overlay', f1);
-  errs.push(...po.errs, ...pf.errs);
-  await po.context().close(); await pf.context().close();
+  check('[驗收 4] 真的做了事（銀兩有動、日誌有字）', did.silver < 3000 && did.log.length === 2, did);
+  errs.push(...pNew.errs);
+  await pNew.context().close();
 
   // ================= 收尾 =================
   errs.push(...page.errs);

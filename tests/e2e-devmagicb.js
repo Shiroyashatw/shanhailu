@@ -67,9 +67,9 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const browser = await chromium.launch();
   const errs = [];
   const watch = (pg) => { pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); pg.on('pageerror', (e) => errs.push(String(e))); };
-  const URL = base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0&bp=flat';
+  const URL = base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0';
   const init = 'G._debug.dyn(false); if (G._debug.noSick) G._debug.noSick(true); G._debug.calmWx(true); G._debug.forceWeather("clear"); return true;';
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }); watch(page);
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }); require('./lib-bp').patch(page); // DEV-UI2-f：沒有 bp=flat 了，點建築裡的鈕之前先走到它所在的子頁 watch(page);
   await page.goto(URL); await page.waitForSelector('[data-testid=town]'); await ev(page, init);
   const page0 = await browser.newPage({ viewport: { width: 1280, height: 720 } }); watch(page0);
   await page0.route('**/js/magic*.js', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
@@ -89,7 +89,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   await page0.close();
 
   // ================= 2. 學咒：老沼民（8.4）；lv 是學習門檻 =================
-  const v2 = await ev(page, `const r = {}; const B = D.BUILDINGS.fz06_1; r.bld = B && B.name; reset(); S.loc = B.place; S.scene = 'town'; S.townTab = 'fz06_1'; S.silver = 100; K.emit();
+  const v2 = await ev(page, `const r = {}; const B = D.BUILDINGS.fz06_1; r.bld = B && B.name; reset(); S.loc = B.place; S.scene = 'town'; S.townTab = 'fz06_1'; S.silver = 100; window.SHL_BP.go('learn'); /* DEV-UI2-f：學藝子頁 */ 
     r.btnL = !!document.querySelector('[data-testid=mg-learn-liegu]'); const bj = document.querySelector('[data-testid=mg-learn-jieming]'); r.btnJdis = bj && bj.classList.contains('dis'); r.btnJtip = bj && bj.title;
     r.noJ = MG.teach('fz06_1', 'jieming'); r.okL = MG.teach('fz06_1', 'liegu'); r.silver = S.silver; S.prof.zhoufa.lv = 10; r.okJ = MG.teach('fz06_1', 'jieming'); r.silver2 = S.silver; r.spells = S.spells.join();
     r.prof = D.PROFS.find((p) => p.id === 'zhoufa'); const q0 = MG.maxQi(); S.prof.zhoufa.lv = 50; r.qm = MG.maxQi() - q0; S.prof.zhoufa.lv = 10;
@@ -161,9 +161,9 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('[6.1] 咒法 15 反噬值 ×0.8（15→12）；25 立刻的反噬減半（生命 −2、疲累 +2）；50 發作門檻 120', v6.bk15 === 12 && v6.hp25 === 2 && v6.fat25 === 2 && v6.bk25 === 12 && v6.burst50 === 120 && v6.burst0 === 100, v6);
 
   // ================= 7. 凝神丸的方子、術頁的反噬列、對人（10.5） =================
-  const v7 = await ev(page, `clean(); town('hy_apoth'); S.silver = 100; K.emit(); const r = { no: !!document.querySelector('[data-testid=mg-learn-rx]') };
-    const RT = window.SHL_ROUTE, rk = RT.rankOf; RT.rankOf = (f) => (f === 'xuanhu' ? 1 : rk(f)); K.emit(); r.yes = !!document.querySelector('[data-testid=mg-learn-rx]');
-    r.ok = MG.learnRx('hy_apoth'); r.known = window.SHL_CRAFT.knownList('yao').includes('r_ning'); r.silver = S.silver; K.emit(); r.gone = !document.querySelector('[data-testid=mg-learn-rx]'); RT.rankOf = rk;
+  const v7 = await ev(page, `clean(); town('hy_apoth'); S.silver = 100; window.SHL_BP.go('learn'); /* DEV-UI2-f：學藝子頁 */ const r = { no: !!document.querySelector('[data-testid=mg-learn-rx]') };
+    const RT = window.SHL_ROUTE, rk = RT.rankOf; RT.rankOf = (f) => (f === 'xuanhu' ? 1 : rk(f)); window.SHL_BP.go('learn'); r.yes = !!document.querySelector('[data-testid=mg-learn-rx]');
+    r.ok = MG.learnRx('hy_apoth'); r.known = window.SHL_CRAFT.knownList('yao').includes('r_ning'); r.silver = S.silver; window.SHL_BP.go('learn'); r.gone = !document.querySelector('[data-testid=mg-learn-rx]'); RT.rankOf = rk;
     const keep = S.spells; S.spells = []; RT.rankOf = (f) => (f === 'xuanhu' ? 1 : rk(f)); r.noQi = MG.teachBtns('hy_apoth').includes('mg-learn-rx'); RT.rankOf = rk; S.spells = keep;
     const R = window.SHL_CRAFT.recipe('yao', 'r_ning'); r.rec = R && [R.main, R.min, R.subs.join(), R.src.learn].join();
     const CR = window.SHL_CRAFT, inp = [{ k: 'ye_vine', q: 'white', n: 2 }, { k: 'mush_stone', q: 'white', n: 1 }], res = CR.compute('yao', inp, 'honey', 'wen'); r.brew = (CR.matches('yao', res, inp)[0] || {}).id;
@@ -184,7 +184,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
 
   // ================= 8. 存讀檔（AC-MG-25 的 b 部分） =================
   const before = await ev(page, `S.curse = { bk: 37.5, lend: { v: -12, until: S.t + 300 } }; SK.give('zhoushang', 'curse'); S.prof.zhoufa.lv = 12; G.save(); K.commit(); return JSON.stringify([S.curse, S.prof.zhoufa, S.sick.cur.zhoushang, S.spells]);`);
-  await page.goto(base + 'index.html?fx=0&walk=0&bp=flat'); await page.waitForSelector('#col-right');
+  await page.goto(base + 'index.html?fx=0&walk=0'); await page.waitForSelector('#col-right');
   const after = await ev(page, `return JSON.stringify([S.curse, S.prof.zhoufa, S.sick.cur.zhoushang, S.spells]);`);
   check('[AC-MG-25] 存讀檔：反噬值、借命的上限、咒法、咒傷、會的咒都在', before === after, { before, after });
 

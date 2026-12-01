@@ -39,9 +39,9 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const base = 'http://127.0.0.1:' + srv.address().port + '/';
   const browser = await chromium.launch();
   const errs = [];
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }); require('./lib-bp').patch(page); // DEV-UI2-f：沒有 bp=flat 了，點建築裡的鈕之前先走到它所在的子頁
   page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); page.on('pageerror', (e) => errs.push(String(e)));
-  const fresh = async () => { await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0&bp=flat'); await page.waitForSelector('[data-testid=town]'); };
+  const fresh = async () => { await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]'); };
   await fresh();
 
   // ================= 沒碰黑水：存檔不變；資料與登記 =================
@@ -192,6 +192,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   // ================= 畫面：鬼市「黑水的帳」 =================
   await ev(page, `reset(); night(); hsAs(1); inB('houxiang', 'houxiang_0'); K.commit();`);
   // 標頭可能被門路的上門對話蓋住（水客第一次進鬼市會有人來講水票），直接點 DOM 上的鈕
+  await require('./lib-bp').reach(page, 'hs-ledger'); // DEV-UI2-f：黑水的帳在暗處子頁
   await page.evaluate(() => document.querySelector('[data-testid=hs-ledger]').click());
   const a15 = await ev(page, `return { view: !!document.querySelector('[data-testid=route-view-hs_ledger]'), lend: document.querySelectorAll('[data-testid^=hs-lend-]').length, none: /今天沒有人來借/.test(document.body.textContent) };`);
   if (a15.lend) await page.evaluate(() => document.querySelector('[data-testid^=hs-lend-]:not([disabled])').click());

@@ -4,13 +4,13 @@
  * 建築裡：點立繪、「說話」、T 打開，蓋在建築主體上（建築面板新舊版都一樣）；門路上門時自己打開（gd-yes／gd-no 在「說話」組第一列）。
  *   「打點」（b2-open）不再切到事件畫面，打開這個面板（Q6 甲）；打點的項目點了呼叫同一個 run()，回的話寫在清單上方。
  * 街上：點有名字的人＝這個面板（取代 ui.js streetDialog，testid 照舊 street-dialog、btn-street-close）；孩子也走這個面板（清單只剩照顧類）。
- * 開關：?bp=0 照舊用舊對話框；?bp=flat 時「打點」照舊切到事件畫面（測試用，Q7 甲）。面板開著是畫面狀態，不存檔。
+ * UI2-f：舊對話框（?bp=0）與攤開模式（?bp=flat）拿掉了。面板開著是畫面狀態，不存檔。
  * 鍵盤：1–9 選第 n 項、Tab 移動、Esc 離開。
  */
 'use strict';
 window.SHL_TALK = (function () {
   const D = window.SHL_DATA, G = window.SHL, TM = window.SHL_TIME;
-  const MODE = new URLSearchParams(location.search).get('bp'), ON = MODE !== '0', FLAT = MODE === 'flat';
+  const ON = true; // UI2-f：只剩這一個對話面板（on() 留著給立體場景的點人選單讀）
   const W = (k) => window[k] || null;
   const P = () => window.SHL_PPL, STR = () => D.PPL.STR;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -24,7 +24,7 @@ window.SHL_TALK = (function () {
     const day = G.dayOf(S.t);
     if (cur && (cur.bid !== S.townTab || cur.day !== day)) { cur = null; msg = null; }
     const pv = S.guide && S.guide.pv; // 門路上門：新面板的標頭不再放 gd-yes／gd-no，面板自己打開
-    if (!cur && pv && pv.bid === S.townTab && isBp(S) && !FLAT) cur = { bid: S.townTab, day, open: true };
+    if (!cur && pv && pv.bid === S.townTab && isBp(S)) cur = { bid: S.townTab, day, open: true };
     return !!(cur && cur.open);
   }
   if (TM) TM.on('bld.enter', () => { cur = null; msg = null; });
@@ -94,6 +94,14 @@ window.SHL_TALK = (function () {
   }
   function bldHtml(S) { if (!bldOpen(S)) return ''; return panel(S, G.bld().npc, { where: 'bld', bid: S.townTab }, 'talk-panel'); }
   function streetHtml(S) { return panel(S, S.street, { where: 'street' }, 'street-dialog'); }
+  // UI2-f：街上的面板蓋住點的那個人（他站在下半條街）時，整塊挪到他頭頂上方（排版後量，平面圖與地方場景的站位都算得到）；上面放不下（會蓋到右上角那兩排鈕）就留在原處
+  function after(root) {
+    const d = root && root.querySelector('.sdlg.tkp:not(.inbld)'), f = d && root.querySelector('[data-testid="npc-' + d.getAttribute('data-who') + '"]'), pl = d && d.offsetParent;
+    if (!f || !pl) return;
+    const a = d.getBoundingClientRect(), b = f.getBoundingClientRect(), P = pl.getBoundingClientRect(), top = Math.floor(b.top - P.top - 6 - a.height);
+    if (a.top >= b.bottom || a.bottom <= b.top || top < 64) return;
+    d.classList.add('up'); d.style.top = top + 'px';
+  }
 
   // ---------- 動作 ----------
   function focus(sel) { const f = () => { const el = document.querySelector(sel); if (el) el.focus({ preventScroll: true }); }; f(); setTimeout(f, 0); } // 重畫是同步的；按鍵觸發時那一下的預設動作之後再補一次
@@ -122,9 +130,9 @@ window.SHL_TALK = (function () {
     if (a === 'talk') { if (!cur || !cur.open || cur.bid !== S.townTab) msg = null; cur = { bid: S.townTab, day: G.dayOf(S.t), open: true }; }
     else if (a === 'bp' && el.closest('.tkp') && cur) cur.open = false;
   }, true);
-  // 「打點」：打開這個面板、焦點停在打點的第一項（bp=flat 照舊切到事件畫面）
+  // 「打點」：打開這個面板、焦點停在打點的第一項
   const N0 = W('SHL_NPC');
-  if (N0 && N0.relAct) { const base = N0.relAct; N0.relAct = (v) => (v === 'b2:open' && ON && !FLAT && G.state && G.state.townTab ? open('[data-testid^="ev-b2:"]') : base(v)); }
+  if (N0 && N0.relAct) { const base = N0.relAct; N0.relAct = (v) => (v === 'b2:open' && G.state && G.state.townTab ? open('[data-testid^="ev-b2:"]') : base(v)); }
   document.addEventListener('keydown', (ev) => {
     const S = G.state; if (!ON || !S || S.scene !== 'town' || S.overlay || S.combat || ev.ctrlKey || ev.altKey || ev.metaKey) return;
     const box = document.querySelector('.tkp'); if (!box) return;
@@ -133,5 +141,5 @@ window.SHL_TALK = (function () {
     if (/^[1-9]$/.test(ev.key)) { ev.preventDefault(); ev.stopImmediatePropagation(); const b = box.querySelectorAll('.tki')[+ev.key - 1]; if (b && !b.disabled) b.click(); }
   }, true);
 
-  return { on: () => ON, bldOpen, bldHtml, streetHtml, act, open, state: () => ({ open: !!(G.state && bldOpen(G.state)), msg: msg && msg.text }) };
+  return { on: () => ON, bldOpen, bldHtml, streetHtml, after, act, open, state: () => ({ open: !!(G.state && bldOpen(G.state)), msg: msg && msg.text }) };
 })();
