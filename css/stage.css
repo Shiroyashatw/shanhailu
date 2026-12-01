@@ -84,3 +84,45 @@
 .lc3 .lc-pc::before, .lc3 .lc-pc::after { display: none; }
 .lc3 .bld { z-index: auto; }
 .lc3 .bld > span { z-index: 3; } /* 立體場景裡前後的房子外框會疊：名牌一律在可點框之上 */
+/* DEV-ART2-e 輿圖地點改水墨小景：.mnode 是比小景略大的透明可點範圍（滑過泛一圈淡墨暈與朱線）；此地＝朱砂圈＋朱文小印、目的地＝朱色虛圈＋墨字印；
+ * 名字直接寫在紙上（深墨宋體、字外一圈紙色淡暈，夜裡反過來）；路是墨線（官道粗、野徑細而斷續、暗路點線）；趕路的是水墨小人 */
+.wmap.st .mnode { border-radius: 40% 40% 46% 46% / 36% 36% 50% 50%; }
+.wmap.st .mnode::after { left: -12%; right: -12%; bottom: -5px; height: 16%; min-height: 9px; border: none !important; border-radius: 0; background: none; }
+.wmap.st .mnode:not(.minor)::before { content: ''; position: absolute; inset: -4px -6px -2px; border-radius: 46%; pointer-events: none; opacity: 0; transition: opacity .12s; background: radial-gradient(ellipse at 50% 62%, rgba(24, 22, 20, .16), rgba(24, 22, 20, .07) 52%, rgba(24, 22, 20, 0) 72%); mix-blend-mode: multiply; }
+.wmap.st .mnode:not(.minor):hover::before, .wmap.st .mnode:not(.minor):focus-visible::before { opacity: 1; }
+.wmap.st .mnode:not(.minor):hover::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath d='M10 24 C 4 12, 34 4, 60 5 S 98 14, 92 26 S 50 40, 22 34' fill='none' stroke='%23b23422' stroke-opacity='.55' stroke-width='1.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.wmap.st .mnode.cur::after, .wmap.st .mnode.cur:not(.minor):hover::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath d='M12 27 C 2 14, 30 3, 58 4 S 99 12, 93 25 S 52 40, 26 36' fill='none' stroke='%23b23422' stroke-opacity='.9' stroke-width='2.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M22 35 C 12 33, 6 28, 8 20' fill='none' stroke='%23b23422' stroke-opacity='.6' stroke-width='1.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.wmap.st .mnode.dest::after, .wmap.st .mnode.dest:not(.minor):hover::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath d='M10 25 C 3 12, 32 4, 60 5 S 99 14, 92 26 S 50 39, 20 34' fill='none' stroke='%23b23422' stroke-opacity='.85' stroke-width='2' stroke-dasharray='7 5' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.wmap.st .mnode.rum::after, .wmap.st .mnode.tide::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath d='M10 25 C 3 12, 32 4, 60 5 S 99 14, 92 26 S 50 39, 20 34' fill='none' stroke='%23b23422' stroke-opacity='.7' stroke-width='1.6' stroke-dasharray='2 4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.wmap.st .mnode.minor { border-radius: 50%; }
+.wmap.st .mnode.minor:hover::before { box-shadow: 0 0 0 2px rgba(236, 229, 212, .85), 0 0 0 4px rgba(178, 52, 34, .5); }
+.wmap.st .mlabel { background: none; border: none; box-shadow: none; padding: 0 3px; height: auto; color: #1e1b17; font-family: var(--serif); font-weight: 700; letter-spacing: .5px; justify-content: center; text-shadow: 0 0 2px rgba(240, 234, 220, .95), 0 0 4px rgba(240, 234, 220, .9), 0 0 7px rgba(240, 234, 220, .7); }
+.wmap.st .mlabel:hover, .wmap.st .mlabel.hot { color: #000; text-shadow: 0 0 2px rgba(240, 234, 220, 1), 0 0 5px rgba(240, 234, 220, .95), 0 0 9px rgba(240, 234, 220, .8), .4px 0 0 #000; }
+.wmap.st .mlabel.curl { color: #9c2a1c; }
+.wmap.st .mlabel.two em { color: #9c2a1c; font-weight: 400; }
+.wmap.st .here { background: rgba(240, 234, 220, .5); color: #a8301f; border: 1.5px solid rgba(178, 52, 34, .9); border-radius: 2px; height: 17px; padding: 0 3px; font-family: var(--serif); font-weight: 700; font-size: 11px; letter-spacing: 1px; box-shadow: none; }
+.wmap.st .here.destl { background: rgba(240, 234, 220, .5); color: #1e1b17; border: 1.5px dashed rgba(178, 52, 34, .9); }
+.wmap.st .here.ruml, .wmap.st .here.tidel { background: rgba(240, 234, 220, .5); color: #a8301f; border-style: dotted; }
+.wmap.st[data-mood~=night] .mlabel { color: rgba(244, 238, 224, .95); text-shadow: 0 0 2px rgba(16, 15, 14, .95), 0 0 5px rgba(16, 15, 14, .85), 0 0 8px rgba(16, 15, 14, .6); }
+.wmap.st[data-mood~=night] .mlabel:hover, .wmap.st[data-mood~=night] .mlabel.hot { color: #fff; }
+.wmap.st[data-mood~=night] .mlabel.curl, .wmap.st[data-mood~=night] .mlabel.two em { color: #f0a088; }
+.wmap.st[data-mood~=night] .here { background: rgba(20, 18, 16, .45); color: #f0a088; border-color: rgba(230, 120, 96, .9); }
+.wmap.st[data-mood~=night] .here.destl { background: rgba(20, 18, 16, .45); color: #f4eee0; }
+.wmap.st .wr.rd { stroke: #24201b; stroke-width: 2.6; stroke-opacity: .82; }
+.wmap.st .wr.tr { stroke: #3e352b; stroke-width: 1.2; stroke-dasharray: 7 2.5 2.5 3; stroke-opacity: .78; }
+.wmap.st .wr.dk { stroke: #24201b; stroke-width: 1.7; stroke-dasharray: .1 4; stroke-linecap: round; opacity: .8; }
+.wmap.st .wr-cas.tr, .wmap.st .wr-cas.dk { stroke-opacity: .35; }
+.wmap.st .wr-glow { stroke: #b23422; stroke-opacity: .13; stroke-width: 11; }
+.wmap.st .wr.on.rd, .wmap.st .wr.on.tr { stroke: #1a1714; stroke-width: 3.2; stroke-opacity: .92; }
+.wmap.st .wr.on.tr { stroke-dasharray: 8 2.5; }
+.wmap.st .wr.on.t0 { stroke: #2e4a46; }
+.wmap.st .wr.on.t2 { stroke: #7a3c1c; }
+.wmap.st .wr.on.t3 { stroke: #a8301f; }
+.wmap.st .warr::before { border-left-color: #1a1714; }
+.wmap.st .warr::after { border-left-color: #efe8d6; }
+.wmap.st .wpt:not(.src) { filter: grayscale(1) sepia(.25) contrast(1.15); opacity: .72; background: none; border: none; }
+.wmap.st .wpt:not(.src) img { mix-blend-mode: multiply; }
+.wmap.st .wlbl, .wmap.st .wlbl.nb { background: none; border: none; font-family: var(--serif); color: #3a342c; text-shadow: 0 0 2px rgba(240, 234, 220, .95), 0 0 5px rgba(240, 234, 220, .8); }
+.trip-w.ink img { image-rendering: auto; }
+.trip-w.ink.night img { filter: brightness(1.15); }
+.trip-w.ink::before { background: radial-gradient(ellipse at center, rgba(20, 18, 16, .3), rgba(20, 18, 16, 0) 70%); }

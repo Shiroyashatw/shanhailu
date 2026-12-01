@@ -182,7 +182,7 @@
     o = o || {};
     const P = window.PIXI, t = typeof src === 'string' ? iconTex(src) : canvasTex(src);
     if (!t) return null;
-    t.source.scaleMode = 'nearest';
+    t.source.scaleMode = o.smooth ? 'linear' : 'nearest';   // DEV-ART2-e：水墨小景照原解析度畫好，要平滑
     const k = o.scale || 3, s = new P.Sprite(t); s.anchor.set(0.5, 1); s.scale.set(k); s.position.set(Math.round(x), Math.round(y)); s.zIndex = y;
     const sh = new P.Sprite(shadowTex()); sh.anchor.set(0.5, 0.5); sh.position.set(x, y);
     const sun = SD.SUN[o.phase || (mood.split('|')[0] || 'day')] || SD.SUN.day, wpx = t.width * k;
