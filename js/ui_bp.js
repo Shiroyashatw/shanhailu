@@ -1,22 +1,20 @@
 /* 《山海錄》DEV-UI2-a 建築面板的新版面（SPEC-UI2 第 4 節）
  * 三段：標頭（掌櫃、一句話、說話、回街上）／固定的狀態列（陣營・行會・地方・動靜・官府）／首頁的入口卡或子頁。
- * 只畫在 D.BP 有登記的建築類型（js/bp_data.js；DEV-UI2-d 起全部類型都登記了）；沒登記的照舊由 ui.js sceneBuilding 畫。規則一條不改：
+ * 每一棟建築都畫這個（ui.js sceneBuilding 只轉過來）；入口照 D.BP 的登記（js/bp_data.js），沒登記的類型首頁寫「沒有能做的事」。規則一條不改：
  * DEV-UI2-d：狀態列的行會格、官府格點了仍是 S.overlay＝'route'／'law'，但在建築裡畫成主體的子頁（ovHtml，ui.js overlay 交過來）。
  * 每個入口最後按的就是原本那顆鈕（同一個 data-a／data-testid）；外掛的鈕用「收集器」從各自的 bldBtn 輸出拆出來。
- * 網址開關（只給開發與測試）：?bp=0 退回舊面板；?bp=flat 首頁不出卡，所有入口攤開成跟舊面板一樣點得到（Q7 甲）。
+ * DEV-UI2-f：舊面板（?bp=0）與攤開模式（?bp=flat）拿掉了；測試照玩家的走法先點卡或 go(子頁)（tests/lib-bp.js）。
  * 接口：SHL_BP.on(B)、html(S, B, U)、go(sub)、sub()、act(v)（ui.js data-a="bp"）、key(ev, S)（ui.js keydown）。
  * 目前子頁只是畫面狀態（不存檔）：同一天回到同一棟回到上次的子頁，隔天或換建築從首頁開始（4.4）。
  */
 'use strict';
 window.SHL_BP = (function () {
   const D = window.SHL_DATA, G = window.SHL;
-  const MODE = new URLSearchParams(location.search).get('bp'); // '0'＝舊面板、'flat'＝攤開
-  const FLAT = MODE === 'flat';
   const P = () => D.BP, STR = () => D.BP.STR;
   const tx = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] === undefined ? m : o[k]));
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const W = (k) => window[k] || null; // 外掛都比本檔晚或早載入，一律用到時才讀
-  let U = null; // ui.js 傳進來的畫圖工具（npcFace、tabShop、furnacePanel、logLines）
+  let U = null; // ui.js 傳進來的畫圖工具（npcFace、tabShop、tabBounty、logLines…）
   let mem = { bid: null, day: -1, sub: null }, msg = null;
   const lastOf = (sk) => { const L = G._k.HOOKS.lastCraft; return L && L.sk === sk ? L : null; }; // UI2-b：上一爐（只畫畫面）；UI2-e：五種工作台都看
   const lastYao = () => lastOf('yao');
@@ -33,13 +31,12 @@ window.SHL_BP = (function () {
     const note = el.getAttribute('title') || '';
     return '<div class="bprow">' + el.outerHTML + (note ? '<span class="bpnote">' + esc(note) + '</span>' : '') + '</div>';
   }
-  // 跟掌櫃的人情（借宿、引薦…）與打點：在對話面板（js/ui_talk.js，DEV-UI2-c）；bp=flat 照舊攤在主體
-  const relEls = (S, B) => { const NP = W('SHL_NPC'); return pick(NP && NP.relBtn ? NP.relBtn(S, B) : '').concat(b2El(S, B)); };
+  // 跟掌櫃的人情（借宿、引薦…）與打點：在對話面板（js/ui_talk.js，DEV-UI2-c）；標頭只留「打點」那顆（點了打開對話面板）
   const b2El = (S, B) => { const DU = W('SHL_DYNUI'); return DU ? pick(DU.bldBtn(S, B), '[data-testid=b2-open]') : []; };
   const rows = (els) => (els.length ? els.map(row).join('') : '<p class="bpnone">' + STR().none + '</p>');
 
   // ---------- 入口（D.BP.ENTRY 的畫法） ----------
-  // btns＝收集來的鈕（有才出現）；has＝有東西才出現；html＝子頁（設了 h 就是舊的絕對定位內容，bp=flat 依 h 往下疊）；
+  // btns＝收集來的鈕（有才出現）；has＝有東西才出現；html＝子頁（設了 h 就是舊的絕對定位內容，子頁照 h 的高度排）；
   // av＝不開子頁、卡本身就是原本那顆鈕（[data-a, data-v]，testid 用 tid）；shut＝打烊時反灰（原本打烊時按不了的才設，定案二十 11）
   const svc = (k, g, name, sub, tid, dis) => '<div class="ibox' + (dis ? ' dis' : '') + '" data-a="svc" data-v="' + k + '" data-testid="' + (tid || 'svc-' + k.split(':')[0]) + '"><span class="ic">' + g + '</span><span><b>' + name + '</b>' + sub + '</span></div>';
   const irow = (inner, top) => '<div class="irow" style="left:0;top:' + (top || 8) + 'px">' + inner + '</div>';
@@ -53,8 +50,7 @@ window.SHL_BP = (function () {
   const ENTRY = {
     shop: { // 小地點的通鋪、廟沒貨就不出；後巷三棟沒到門檻只有偵察（暗處）
       shut: true, h: (S, B) => (B.type === 'shrine' ? 300 : 280),
-      has: (S, B) => (FLAT ? B.type === 'market' || B.type === 'bone' || G.shopRows().length > 0 // bp=flat：跟舊面板一樣，貨架照畫
-        : !(B.need && W('SHL_DARK') && !W('SHL_DARK').needOk(B.need)) && (B.type === 'market' || G.shopRows().length > 0)),
+      has: (S, B) => !(B.need && W('SHL_DARK') && !W('SHL_DARK').needOk(B.need)) && (B.type === 'market' || G.shopRows().length > 0),
       note: () => '貨架 ' + G.shopRows().length + ' 樣',
       html: (S, B) => (B.type === 'shrine' ? '<div style="position:absolute;left:0;top:0;width:784px;height:300px" data-testid="shrine-shop">' + U.tabShop(S, B, 0) + '</div>' : U.tabShop(S, B, 0)),
     },
@@ -101,7 +97,6 @@ window.SHL_BP = (function () {
       },
     },
     bench: { // 工作台卡＝原本那顆「打開」鈕（同一個 testid）：五種都開整頁工作台（UI2-b 藥爐、UI2-e 其他四種）
-      h: (S, B, arg) => ({ yao: 124, duan: 118, pi: 118, peng: 76 }[arg] || 0),
       shut: (arg) => arg === 'yao' || arg === 'peng', // 藥爐列、客棧的灶原本打烊時按不了；鍛爐、皮架、符案看器具自己的 st.ok
       tid: (arg) => ({ yao: 'btn-open-furnace', duan: 'btn-open-forge', pi: 'btn-open-leather', fu: 'btn-open-fu', peng: 'inn-stove' }[arg]),
       has: (S, B, arg) => (arg === 'fu' ? !!fuEl(S) : CRA().stationsHere(arg).length > 0),
@@ -119,27 +114,18 @@ window.SHL_BP = (function () {
         if (arg === 'peng') { const shut = isShut(S); return again.replace('left:' + (x + 12), 'left:' + (x + 140)) + '<button class="btn bpagain' + (shut ? ' dis" disabled' : '"') + ' data-a="svc" data-v="wood" data-testid="inn-wood" title="客棧賣柴，' + D.CAMP.INN_WOOD + ' 兩一根" style="left:' + (x + 12) + 'px;top:' + (y + 82) + 'px">買柴・持有 ' + G.countItem('wood') + '</button>'; }
         return again;
       },
-      html: (S, B, arg) => { // 只有 bp=flat 用：舊的快煉列、鍛爐列、皮架列、柴與灶
-        if (arg === 'yao') return U.furnacePanel(S, 0, 0, false);
-        if (arg === 'duan') return U.forgeStrip(S).replace('top:280px', 'top:0px');
-        if (arg === 'pi') return U.leatherStrip(S).replace('top:280px', 'top:0px');
-        if (arg === 'peng') return irow(svc('wood', U.ico('wood', '柴', 28), '買柴', D.CAMP.INN_WOOD + ' 兩一根・持有 ' + G.countItem('wood'), 'inn-wood') + '<div class="ibox" data-a="openCraft" data-v="peng" data-testid="inn-stove"><span class="ic">' + U.ico('pot_walk', '灶', 28) + '</span><span><b>借灶烹食</b>' + CRA().K('peng').stations.find((x) => x.bld === 'inn').fee + ' 兩一次・4 格・烤煮燻醃</span></div>', 0);
-        return '';
-      },
-      flatEls: (S, B, arg) => (arg === 'fu' ? [fuEl(S)] : []),
     },
     quest: { shut: true, h: 496, has: () => true, note: () => '委託 ' + G.questsHere().length + ' 張', html: (S) => U.tabBounty(S) },
     drill: { shut: true, h: 280, has: () => true, html: (S) => U.tabDrill(S, G.innCost()) },
     pray: { shut: true, h: 112, has: () => true, note: () => '線香 ' + G.countItem('incense'), html: () => irow(svc('offer', '香', '祭祀', '需要線香 ×1（持有 ' + G.countItem('incense') + '）')) + note('香爐是冷的。神像的臉裂成兩半。', 84) },
     look: { shut: true, h: 112, has: () => true, html: () => irow(svc('look', '望', '登樓遠望', '半小時・看得出獸潮還有幾天')) + note('關門三年沒開過。門外是紅霧起的方向。', 84) },
     game: { // 骰坊的牌桌、搖錢匣、鬥坑：卡＝原本那一格（casino-table／-slot／-pit）
-      shut: true, h: (S, B, arg) => (arg === 'bj' ? 110 : 0),
+      shut: true,
       tid: (arg) => 'casino-' + GAME[arg],
       has: (S, B, arg) => !!casinoEl(S, GAME[arg]),
       av: (arg) => ['casino', GAME[arg]],
       off: (S, arg) => { const el = casinoEl(S, GAME[arg]); return !el || el.classList.contains('dis'); },
       desc: (S, B, els, arg) => { const el = casinoEl(S, GAME[arg]), b = el && el.querySelector('b'); return el ? el.textContent.replace(b ? b.textContent : '', '').trim() : ''; },
-      html: (S, B, arg) => (arg === 'bj' ? W('SHL_CASINO_UI').panelHtml(S) : ''),
     },
     ql: { h: 300, has: () => !!W('SHL_JY'), html: (S) => W('SHL_JY').qlHtml(S) }, // 九尾樓（DEV-14）：打聽、留宿、贖身、交接
     learn: { // 學術、凝神丸方子；鴉巢學〈鴉影〉（符案的鈕在符案卡）
@@ -169,7 +155,7 @@ window.SHL_BP = (function () {
   const hOf = (E, S, B, arg) => (typeof E.h === 'function' ? E.h(S, B, arg) : E.h || 0);
   const isAct = (E) => !!E.av;
 
-  function on(B) { return !!(B && MODE !== '0' && P() && (P().BY_ID[G.state && G.state.townTab] || P().BY_TYPE[B.type])); }
+  function on(B) { return !!(B && P()); } // UI2-f：每一棟都走新面板（沒登記入口的類型首頁寫「沒有能做的事」）
   // 這棟的入口卡（照登記順序、有東西才出現、最多 MAX 張）
   function entries(S, B) {
     const ids = P().BY_ID[S.townTab] || P().BY_TYPE[B.type] || [];
@@ -197,10 +183,10 @@ window.SHL_BP = (function () {
   const isShut = (S) => !G.isOpen(S.townTab, S.t);
   const shutOf = (e) => (typeof e.E.shut === 'function' ? e.E.shut(e.arg) : !!e.E.shut);
   const cardOff = (S, e) => (shutOf(e) && isShut(S)) || !!(e.E.off && e.E.off(S, e.arg));
-  // 行會、官府（route／law 浮層）在新面板裡畫成子頁（4.3、4.4）：S.overlay 的值與開法照舊，只是畫在主體；bp=flat、bp=0 照舊是浮層
+  // 行會、官府（route／law 浮層）在新面板裡畫成子頁（4.3、4.4）：S.overlay 的值與開法照舊，只是畫在主體
   const OV = { route: 'guild', law: 'law' };
   const benchSk = (S) => { const BN = W('SHL_BENCH'); return BN && BN.on(S) ? BN.sk(S) : null; }; // 開著的整頁工作台（UI2-b 藥爐、UI2-e 其他四種）
-  const ovIn = (S) => !FLAT && !!OV[S.overlay] && S.scene === 'town' && !!S.townTab && on(G.bld());
+  const ovIn = (S) => !!OV[S.overlay] && S.scene === 'town' && !!S.townTab && on(G.bld());
 
   // ---------- 標頭（0–104） ----------
   function head(S, B, s) {
@@ -214,9 +200,9 @@ window.SHL_BP = (function () {
     h += '<div class="bpwho" data-testid="bld-who">' + esc((NPX && NPX.labelText(B.npc)) || NP.name + (NP.title ? '・' + NP.title : '')) + '</div>';
     h += isShut(S) ? '<div class="bphours"><span class="bshut" data-testid="shop-shut">' + G.closedTag(S.townTab) + '</span></div>'
       : '<div class="bphours" data-testid="bp-hours">' + (vac ? STR().vacant + '・' : '') + (hr && hr[1] - hr[0] < 1440 ? tx(STR().open, { t: clock(hr[1]) }) : STR().allDay) + '</div>';
-    // 門路上門的回話在對話面板「說話」組（DEV-UI2-c）；打點的鈕＝打開對話面板、停在打點那幾項（bp=flat 另加捐輸、還賒帳）
-    const TK = W('SHL_TALK'), talking = !FLAT && TK && TK.bldOpen(S); // 對話面板開著：閒談、打點都在面板裡，標頭不再畫一份（testid 不重複）
-    h += '<div class="bptalk">' + (talking ? '' : '<button class="btn" data-a="talk" data-v="' + B.npc + '" data-testid="btn-talk">' + STR().talk + '<small>T</small></button>' + b2El(S, B).concat(FLAT ? ENTRY.place.btns(S, B) : []).map((el) => { el.removeAttribute('style'); if (el.getAttribute('data-testid') === 'b2-open') el.className = 'btn gold'; return el.outerHTML; }).join('')) + '</div>';
+    // 門路上門的回話在對話面板「說話」組（DEV-UI2-c）；打點的鈕＝打開對話面板、停在打點那幾項
+    const TK = W('SHL_TALK'), talking = TK && TK.bldOpen(S); // 對話面板開著：閒談、打點都在面板裡，標頭不再畫一份（testid 不重複）
+    h += '<div class="bptalk">' + (talking ? '' : '<button class="btn" data-a="talk" data-v="' + B.npc + '" data-testid="btn-talk">' + STR().talk + '<small>T</small></button>' + b2El(S, B).map((el) => { el.removeAttribute('style'); if (el.getAttribute('data-testid') === 'b2-open') el.className = 'btn gold'; return el.outerHTML; }).join('')) + '</div>';
     h += '<div class="bpsay"' + (talking ? '' : ' data-testid="say"') + '>' + esc((S.say && S.say.text) || '……') + '</div>'; // 對話面板開著時 say 在面板裡
     h += '<button class="btn dark bpstreet" data-a="tab" data-v="" data-testid="btn-street">' + (D.PLACES[S.loc] ? STR().street : STR().out) + '<small>' + (s && !single(entries(S, B), s) ? '' : 'Esc') + '</small></button>';
     return h + '</div>';
@@ -234,10 +220,10 @@ window.SHL_BP = (function () {
     h += '<div class="bpslot" data-slot="guild">' + (gs.length ? gs.map((el) => { const t = label(el); el.textContent = '◇' + t + (t.includes('・') ? '' : '・' + STR().unjoined); el.className = 'bpcell'; return el.outerHTML; }).join('') : cell(STR().guild)) + '</div>';
     // 3 地方怎麼稱呼你（欠賒帳時一個紅點）
     const fp = FV && D.FAVOR && D.FAVOR.PLACES[S.loc], debt = fp && pick(FV.bldBtn(S, B), '[data-testid=favor-repay]').length;
-    h += '<div class="bpslot" data-slot="place">' + (fp ? cell(esc(tx(STR().place, { call: FV.callOf(S.loc) })) + (debt ? '<i class="bpdot" data-testid="bp-debt"></i>' : ''), FLAT ? '' : 'bp', 'go:place', 'bp-st-place') : cell(STR().noPlace)) + '</div>';
-    // 4 動靜（bp=flat 照舊切到事件畫面）
+    h += '<div class="bpslot" data-slot="place">' + (fp ? cell(esc(tx(STR().place, { call: FV.callOf(S.loc) })) + (debt ? '<i class="bpdot" data-testid="bp-debt"></i>' : ''), 'bp', 'go:place', 'bp-st-place') : cell(STR().noPlace)) + '</div>';
+    // 4 動靜
     const L = DY ? DY.bldList(S.townTab) : [];
-    h += '<div class="bpslot" data-slot="dyn">' + (L.length ? cell('⚑ ' + tx(STR().dyn, { n: L.length }) + (L.some((a) => a.off) ? '<small>・' + tx(STR().dynCan, { n: L.filter((a) => !a.off).length }) + '</small>' : ''), FLAT ? 'dyn' : 'bp', FLAT ? 'bld' : 'go:dyn', 'dyn-bld', L.some((a) => !a.off) ? ' hot' : '') : cell('⚑ ' + tx(STR().dyn, { n: 0 }))) + '</div>';
+    h += '<div class="bpslot" data-slot="dyn">' + (L.length ? cell('⚑ ' + tx(STR().dyn, { n: L.length }) + (L.some((a) => a.off) ? '<small>・' + tx(STR().dynCan, { n: L.filter((a) => !a.off).length }) + '</small>' : ''), 'bp', 'go:dyn', 'dyn-bld', L.some((a) => !a.off) ? ' hot' : '') : cell('⚑ ' + tx(STR().dyn, { n: 0 }))) + '</div>';
     // 5 官府（通緝時字變紅）
     const wanted = Object.keys(S.wanted || {}).some((j) => S.wanted[j] && S.wanted[j].w > 0);
     h += '<div class="bpslot" data-slot="law">' + (LW && LW.bldBtn(S, B) ? cell('⚖ ' + (wanted ? STR().lawWanted : STR().law), 'overlay', 'law', 'btn-law', wanted ? ' red' : '') : cell('⚖ ' + STR().law)) + '</div>';
@@ -285,27 +271,13 @@ window.SHL_BP = (function () {
     L.forEach((o) => (h += '<button class="evopt' + (o.off ? ' dis' : '') + '"' + (o.off ? ' disabled' : '') + ' data-a="bp" data-v="dyn:' + o.k + '" data-testid="ev-' + o.k + '">' + esc(o.label) + '<span>' + esc(o.note || '') + '</span></button>'));
     return h;
   }
-  // ---------- bp=flat：入口全部攤開（跟舊面板一樣的位置：貨架 0、快煉列 280，其餘的鈕排在下面） ----------
-  function flat(S, B, list) {
-    let h = '', y = 0, btn = [];
-    list.forEach((e) => {
-      const hh = hOf(e.E, S, B, e.arg);
-      if (hh) { h += '<div style="position:absolute;left:0;top:' + y + 'px;width:784px;height:' + hh + 'px">' + e.E.html(S, B, e.arg) + '</div>'; y += hh; }
-      else if (e.els) btn = btn.concat(e.els);
-      if (e.E.flatEls) btn = btn.concat(e.E.flatEls(S, B, e.arg).filter(Boolean));
-    });
-    const GD = W('SHL_GUIDE'); // 打點、捐輸在標頭（不佔主體，委託單那種滿版的子頁底下才不會疊到日誌）；門路上門的回話、人情排在這裡
-    btn = btn.concat(GD ? pick(GD.bldBtn(S, B)) : [], relEls(S, B).filter((el) => el.getAttribute('data-testid') !== 'b2-open'));
-    return h + '<div class="bpflat" style="top:' + y + 'px">' + btn.map((el) => { el.removeAttribute('style'); return el.outerHTML; }).join('') + '</div>';
-  }
-
   function html(S, B, u) {
     U = u;
-    const list = entries(S, B), s = FLAT ? null : cur(S, list), shut = isShut(S);
+    const list = entries(S, B), s = cur(S, list), shut = isShut(S);
     let h = head(S, B, s) + stat(S, B);
-    h += '<div class="tpanel bpbody' + (shut ? ' shut' : '') + (FLAT ? ' flat' : '') + '" data-testid="bp-body" data-sub="' + (s || 'home') + '">';
+    h += '<div class="tpanel bpbody' + (shut ? ' shut' : '') + '" data-testid="bp-body" data-sub="' + (s || 'home') + '">';
     const bench = !!benchSk(S) || ovIn(S); // UI2-b：工作台（UI2-d：行會、官府）蓋在主體上，底下不再畫一份首頁
-    h += FLAT && !benchSk(S) ? flat(S, B, list) : bench ? '' : s ? page(S, B, s, list) : home(S, B, list); // UI2-e：bp=flat 時工作台開著也不攤（落款、硝皮在工作台裡，testid 不重複）
+    h += bench ? '' : s ? page(S, B, s, list) : home(S, B, list);
     h += '</div><div class="logbox" style="top:642px;height:60px" data-testid="log">' + U.logLines(S, 3) + '</div>';
     return h;
   }
@@ -329,7 +301,7 @@ window.SHL_BP = (function () {
     G._k.emit();
     focus(mem.sub ? '.bpbody [data-bpf], .bppage button:not([disabled])' : from ? '.bpcard[data-bpk="' + from + '"]' : '.bpcard:not([disabled])');
   }
-  function sub() { const S = G.state; if (!S || S.scene !== 'town' || !S.townTab || !on(G.bld())) return null; return FLAT ? 'flat' : cur(S, entries(S, G.bld())) || 'home'; }
+  function sub() { const S = G.state; if (!S || S.scene !== 'town' || !S.townTab || !on(G.bld())) return null; return cur(S, entries(S, G.bld())) || 'home'; }
   function act(v) {
     const [a, b] = String(v).split(/:(.*)/);
     if (a === 'home') return go(null);
@@ -340,7 +312,7 @@ window.SHL_BP = (function () {
     }
   }
   function key(ev, S) {
-    if (S.scene !== 'town' || !S.townTab || S.overlay || S.combat || FLAT || !on(G.bld())) return false;
+    if (S.scene !== 'town' || !S.townTab || S.overlay || S.combat || !on(G.bld())) return false;
     if (ev.ctrlKey || ev.altKey || ev.metaKey) return false;
     if (ev.target && ev.target.closest && ev.target.closest('input,textarea,select')) return false;
     const B = G.bld(), list = entries(S, B), s = cur(S, list);
@@ -349,5 +321,5 @@ window.SHL_BP = (function () {
     if (!s && /^[1-6]$/.test(ev.key)) { const e = list[+ev.key - 1]; if (e && !cardOff(S, e)) { ev.preventDefault(); go(e.id); } return true; }
     return false;
   }
-  return { on, html, ovHtml, go, sub, act, key, entries: (S, B) => entries(S || G.state, B || G.bld()).map((e) => e.id), ENTRY, MODE };
+  return { on, html, ovHtml, go, sub, act, key, entries: (S, B) => entries(S || G.state, B || G.bld()).map((e) => e.id), ENTRY };
 })();

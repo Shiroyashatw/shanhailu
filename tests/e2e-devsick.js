@@ -113,11 +113,11 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   const srv = await serve();
   const base = 'http://127.0.0.1:' + srv.address().port + '/';
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }); require('./lib-bp').patch(page); // DEV-UI2-f：沒有 bp=flat 了，點建築裡的鈕之前先走到它所在的子頁
   const consoleErrors = [];
   page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
   page.on('pageerror', (e) => consoleErrors.push(String(e)));
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0&bp=flat');
+  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0');
   await page.waitForSelector('[data-testid=town]');
   await ev(page, 'G._debug.calmWx(true); G._debug.forceWeather("clear"); return true;');
 
@@ -323,7 +323,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   check('[驗收 6] 頻率：240 日裡至少有一處有商人的日子約一半（' + a6.any + '；規格「大約一半」，理論 0.44）', a6.any >= 0.3 && a6.any <= 0.6, a6.any);
   // 讀檔重算相同：存檔、重新載入，再算一次
   await ev(page, `G.save(); return true;`);
-  await page.goto(base + 'index.html?fx=0&walk=0&bp=flat'); await page.waitForSelector('#col-center');
+  await page.goto(base + 'index.html?fx=0&walk=0'); await page.waitForSelector('#col-center');
   const a6b = await ev(page, `const list = []; const t0 = S.t; for (let d = 1; d <= 60; d++) { S.t = (d - 1) * 1440 + 720; list.push(PD.today().join(',')); } S.t = t0; return { list, ped: S.ped === undefined || typeof S.ped === 'object', keys: Object.keys(JSON.parse(localStorage.getItem(G.SAVE_KEY)).state).filter((k) => /ped/.test(k)) };`);
   check('[驗收 6] 有沒有由種子決定、不存檔：重新讀檔後 60 日的名單完全相同', JSON.stringify(a6b.list) === JSON.stringify(a6.list), { a: a6.list.slice(0, 6), b: a6b.list.slice(0, 6) });
   await ev(page, 'G._debug.calmWx(true); G._debug.forceWeather("clear"); return true;');
@@ -354,7 +354,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   check('[驗收 7] 貨架畫面：兇名時貨郎照做生意（多算錢）', /照做/.test(a7ui.say || '') && a7ui.rows >= 4, a7ui);
 
   // ================= 驗收 8：兇名、野營 0、沒有火折子，靠生吃與流浪商人在野外活過 10 日 =================
-  await page.goto(base + 'index.html?seed=' + AC8_SEED + '&fresh=1&origin=drifter&fx=0&walk=0&bp=flat');
+  await page.goto(base + 'index.html?seed=' + AC8_SEED + '&fresh=1&origin=drifter&fx=0&walk=0');
   await page.waitForSelector('[data-testid=town]');
   const a8 = await ev(page, AGENT10 + `
     const kr = S.karma; kr.k = -150; kr.minK = -150; kr.tier = 'xiong';
@@ -366,7 +366,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   check('[驗收 8] 兇名、野營 0、沒有火折子，不進城：靠生吃與流浪商人在野外活過 10 日（固定種子 ' + AC8_SEED + '；多種子比例見 tools/sim_sick.js ac8）', a8.r0.tinder === 0 && a8.r0.ying === 0 && a8.r0.tier === 'xiong' && !a8.rec.dead && a8.rec.days >= 10 && (a8.rec.bought.tinder || 0) >= 1 && (a8.rec.raw > 0 || (a8.rec.bought.bread || 0) > 0), a8);
 
   // ================= 驗收 9：住鎮上、吃熟食、穿得夠的玩家，一季內得病不超過 1 次 =================
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0&bp=flat');
+  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0');
   await page.waitForSelector('[data-testid=town]');
   // 「穿得夠」：戴蓑衣斗笠（下雨不淋濕）；其餘照住鎮的作息
   const a9 = await ev(page, `G._debug.wxReset(); const on = []; TM.on('sick.onset', (e) => on.push(e.id + ':' + e.how + '@' + day())); S.silver = 999; S.equip.head = G._debug.newEq('straw').eq;
@@ -384,7 +384,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   check('[驗收 9] 住鎮上、吃熟食、穿得夠（蓑衣斗笠）、睡客棧、白天去岔口與藥林採藥 30 日（一季）：得病 ≤ 1 次（' + a9.on.length + '：' + a9.on.join('、') + '）', !a9.dead && a9.on.length <= 1, a9);
 
   // ================= 畫面：右欄病牌、預兆、記事「病」頁、治好、貨郎 =================
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0&bp=flat');
+  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0');
   await page.waitForSelector('[data-testid=town]');
   await ui(page, `G._debug.calmWx(true); G._debug.forceWeather('clear'); clean(); at('chakou', 20, 9); S.cold = 45; G._debug.passTime(2, { fat: 0 })`);
   const p1 = await ev(page, `return { log: S.log.slice(-4).map((l) => l.text), om: S.sick && S.sick.om };`);
@@ -445,7 +445,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
 
   // ================= 驗收 10：舊存檔讀得進來 =================
   const a10a = await ev(page, `sick('fuji'); G.save(); const w = JSON.parse(localStorage.getItem(G.SAVE_KEY)); const keep = { schema: w.schema, cur: w.state.sick && w.state.sick.cur }; delete w.state.sick; delete w.state.ped; localStorage.setItem(G.SAVE_KEY, JSON.stringify(w)); return keep;`);
-  await page.goto(base + 'index.html?fx=0&walk=0&bp=flat'); await page.waitForSelector('#col-center');
+  await page.goto(base + 'index.html?fx=0&walk=0'); await page.waitForSelector('#col-center');
   const a10 = await ev(page, `const out = { sick: S.sick, list: SK.list().length, mh: G.maxHp(), ped: S.ped }; at('chakou', day(), 10); S.food = 22; roomy(); give('meat', 1); K.commit(); out.hint = !!document.querySelector('[data-testid=raw-hint]'); G.useItem(idx((x) => x.k === 'meat')); out.after = S.food > 22; out.schema = JSON.parse(localStorage.getItem(G.SAVE_KEY) || '{}').schema; return out;`);
   check('[驗收 10] 存檔帶著病（S.sick）時照存；SCHEMA 不變（3）', a10a.schema === 3 && a10a.cur && a10a.cur.fuji, a10a);
   check('[驗收 10] 沒有 S.sick、S.ped 欄位的舊存檔讀得進來：沒病、照常玩；第一次需要時才建立欄位', a10.sick === undefined && a10.list === 0 && a10.ped === undefined && a10.hint && a10.after, a10);

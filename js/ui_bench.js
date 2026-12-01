@@ -9,13 +9,12 @@
  * ・R＝再一爐（同樣的料、引、火候）；建築首頁的藥爐卡上有「再煉」捷徑（js/ui_bp.js）。
  * ・UI2-e：每種技能自己的段落狀態在 ST[sk]（鍛爐：燒紅、錘打、淬火；符案：鋪紙、研墨、落筆；灶：下料、煮烤燻醃；皮架：刷鞣料、刮、晾）；先選圖樣的技能圖樣在最上面；
  *   落款（btn-forge-sign）、硝皮（btn-tan）在工作台裡；器具被行會階級鎖住時給一顆連到行會子頁的鈕（bench-guild）；首頁卡的「再做」是 again:<sk>。
- * ・?bp=0 時不接手（舊浮層照舊）。接口：on(S)、sk(S)、html(S, U)、hold(S)、after(S)、act(v)、menuHtml()、state()（測試）。
+ * ・UI2-f：舊浮層（?bp=0）拿掉了，五種製作只有這一頁。接口：on(S)、sk(S)、html(S, U)、hold(S)、after(S)、act(v)、menuHtml()、state()（測試）。
  */
 'use strict';
 window.SHL_BENCH = (function () {
   const D = window.SHL_DATA, G = window.SHL, DR = () => window.SHL_BENCH_DRAW;
   const K = () => G._k, CR = () => G.Craft, STR = () => D.BENCH_STR;
-  const BP0 = new URLSearchParams(location.search).get('bp') === '0';
   const FX = window.SHL_STAGE ? window.SHL_STAGE.fx : !/[?&]fx=0/.test(location.search) && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const KEY = 'shl-bench', MODES = ['full', 'fast', 'off'];
   let mode = 'full';
@@ -28,7 +27,7 @@ window.SHL_BENCH = (function () {
 
   // ---------- 這一頁是哪個技能、開不開 ----------
   const skOf = (S) => (S.overlay === 'furnace' ? 'yao' : S.overlay ? G.craftSkOf(S.overlay) : null);
-  function on(S) { const sk = S && skOf(S), B = sk && D.BENCH[sk]; return !!(B && B.on && !BP0 && (S.scene === 'town' || S.scene === 'wild')); }
+  function on(S) { const sk = S && skOf(S), B = sk && D.BENCH[sk]; return !!(B && B.on && (S.scene === 'town' || S.scene === 'wild')); }
   const infoOf = (sk) => (sk === 'yao' ? G.furnaceInfo() : CR().info(sk));
   const brewOnce = (sk) => (sk === 'yao' ? G.furnaceBrew() : CR().brew(sk));
   const playable = () => FX && mode !== 'off';

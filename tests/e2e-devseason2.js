@@ -41,7 +41,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const base = 'http://127.0.0.1:' + srv.address().port + '/';
   const browser = await chromium.launch();
   const errs = [];
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }); require('./lib-bp').patch(page); // DEV-UI2-f：沒有 bp=flat 了，點建築裡的鈕之前先走到它所在的子頁
   page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
   page.on('pageerror', (e) => errs.push(String(e)));
   await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
@@ -70,7 +70,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('[7.2] 開局那年的春 1 日（前面沒有歲除）照開；第二區（鎮西城）不休', a6c.y0 && a6c.zx, a6c);
   const a6d = await ev(page, `const p0 = N.holderOf('np_ge'); N.kill(p0.pid, { by: 'world', cause: 'old' }); fresh(); S.t = T(0, 1, 600); const r = { vac: N.vacant('np_ge'), open: G.isOpen('dy_inn', S.t) }; return r;`);
   check('[驗收 6] 職位出缺時照樣關（關下酒肆酒保死了，24 小時的店也不開）', a6d.vac && !a6d.open, a6d);
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0&bp=flat'); await page.waitForSelector('[data-testid=town]');
+  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
   await ev(page, `G._debug.calmWx(true); G._debug.forceWeather('clear'); S.silver = 5000; S.pack = S.pack.concat(new Array(10).fill(null)); return true;`);
 
   // 街上的人

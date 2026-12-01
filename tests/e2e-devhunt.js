@@ -70,11 +70,11 @@ const MISS = '{ grade: 0, up: 0.99, ruin: 0.99, blast: 0.99, all: 0.5 }';
   const srv = await serve();
   const base = 'http://127.0.0.1:' + srv.address().port + '/';
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }); require('./lib-bp').patch(page); // DEV-UI2-f：沒有 bp=flat 了，點建築裡的鈕之前先走到它所在的子頁
   const errs = [];
   page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
   page.on('pageerror', (e) => errs.push(String(e)));
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0&bp=flat');
+  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0');
   await page.waitForSelector('[data-testid=town]');
   await ev(page, `G._debug.craftForce(${MISS}); G._debug.dyn(false); S.silver = 3000; S.world.tide = null; S.world.next = 1e9; return true;`);
 
@@ -201,7 +201,7 @@ const MISS = '{ grade: 0, up: 0.99, ruin: 0.99, blast: 0.99, all: 0.5 }';
 
   // ================= 存檔 =================
   await ev(page, `roomy(); give('trap', 1); go('kugu'); R.runAction('sl_trap'); K.save(); return true;`);
-  await page.goto(base + 'index.html?fx=0&walk=0&bp=flat'); await page.waitForSelector('[data-testid=town], [data-testid=wild]');
+  await page.goto(base + 'index.html?fx=0&walk=0'); await page.waitForSelector('[data-testid=town], [data-testid=wild]');
   const v = await ev(page, `return { a: R.rankOf('shanlie'), b: R.rankOf('pijiang'), trap: H.X().traps.kugu !== undefined, pi: CR.knownList('pi').length };`);
   check('[存檔] 讀回來：老獵、老師傅、布下的陷阱、會的版型都在', v.a === 2 && v.b === 2 && v.trap && v.pi === 9, v);
   await ui(page, `go('liepeng', 'liepeng_0'); R.open('shanlie')`);

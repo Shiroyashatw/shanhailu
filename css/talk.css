@@ -47,4 +47,4 @@
 .o3menu .o3mi[aria-disabled=true] { cursor: not-allowed; border-style: dashed; }
 .btn.o3c:not(.o3open) { display: none; }
 .btn.o3list.o3t { position: relative; left: auto; top: auto; }
-#col-center:has(.tkp.inbld) .bpsay, #col-center:has(.tkp.inbld) .bsay { visibility: hidden; } /* 對話面板開著時他的話只寫一次（在面板裡） */
+#col-center:has(.tkp.inbld) .bpsay { visibility: hidden; } /* 對話面板開著時他的話只寫一次（在面板裡） */

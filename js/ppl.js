@@ -67,7 +67,7 @@ window.SHL_PPL = (function () {
     const L = btns((GD ? GD.bldBtn(S, B) : '') + talkBtn(B.npc) + (NX && NX.relBtn ? NX.relBtn(S, B) : '')).map(fromEl); // 門路上門的回話排最前面（他在等你回）
     if (B2) B2.acts(bid).forEach((o) => L.push(fromRun(o)));
     // 交易：建築面板有「買賣」入口時，從對話切過去（就是首頁那張卡，不是新功能）
-    if (BP && BP.on(B) && BP.MODE !== 'flat' && BP.entries(S, B).includes('shop')) {
+    if (BP && BP.on(B) && BP.entries(S, B).includes('shop')) {
       const shut = !G.isOpen(bid, S.t), St = T().STR;
       L.push(fromEl(btns('<button class="btn' + (shut ? ' dis" disabled' : '"') + ' data-a="bp" data-v="go:shop" data-testid="talk-shop" title="' + esc(shut ? '（' + G.closedTag(bid) + '）' : St.shopNote) + '">' + St.shop + '</button>')[0]));
     }
