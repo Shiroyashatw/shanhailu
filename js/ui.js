@@ -428,6 +428,7 @@
     if (window.SHL_LOCAL) window.SHL_LOCAL.after($C, S); // DEV-ART2-d：赤石廢礦、灰窯鎮的地方場景（在輿圖接回舞台之前）
     if (WUI && WUI.mount) WUI.mount($C); // DEV-MAP2：地圖的瓦片、滾輪與拖曳（不是地圖畫面時順便閒置預畫）
     if (TRX) TRX.after(); // DEV-ART2-c
+    if (window.SHL_BENCH) window.SHL_BENCH.after(S); // DEV-UI2-b：工作台的器具畫、剛放進爐口的料落下
     $C.setAttribute('data-scene', TRX && TRX.playing() ? 'trip' : S.scene);
   }
   // 探查鈕：每個地點都有
@@ -1303,6 +1304,7 @@
     return h + '</div>';
   }
   function overlay(S) {
+    if (window.SHL_BENCH && window.SHL_BENCH.on(S)) return window.SHL_BENCH.html(S, { ico, pos }); // DEV-UI2-b：藥爐改成中欄整頁的工作台（?bp=0 照舊浮層）
     let h = '<div class="overlay" data-testid="overlay-' + S.overlay + '"><button class="btn close" data-a="overlay" data-v="' + S.overlay + '">關閉</button>';
     if (S.overlay === 'furnace') {
       h += furnaceOverlay(S);
@@ -1408,6 +1410,7 @@
       if (window.SHL_STAGE) h += window.SHL_STAGE.menuHtml(); // DEV-ART2-b：水墨輿圖開關
       if (window.SHL_STAGE3D) h += window.SHL_STAGE3D.menuHtml(); // DEV-ART3-a：立體場景（試作）開關
       if (window.SHL_TRIP) h += window.SHL_TRIP.menuHtml(); // DEV-ART2-c：趕路演出（完整／快／不演）
+      if (window.SHL_BENCH) h += window.SHL_BENCH.menuHtml(); // DEV-UI2-b：製作演出（完整／快／不演）
       h += '<button class="btn" data-a="restartAsk" data-testid="btn-abandon" style="margin-top:12px">放棄此生並重開</button>';
     }
     return h + '</div>';
@@ -1503,6 +1506,7 @@
   function renderAll(S) { renderLeft(S); renderCenter(S); renderRight(S); }
   function render(S) {
     if (window.SHL_LOCAL3D && window.SHL_LOCAL3D.hold && window.SHL_LOCAL3D.hold()) return; // DEV-ART3-g：立體場景的採集、生火演出在播：演完才換成結算完的畫面
+    if (window.SHL_BENCH && window.SHL_BENCH.hold(S)) return; // DEV-UI2-b：工作台在重播這一爐：演完才換成結算完的畫面（行囊、日誌）
     const q = G.takeFx();
     if (fxBusy) { fxTimers.forEach(clearTimeout); fxTimers = []; fxBusy = false; }
     // 有演出、而且畫面上還是剛才那場戰鬥：先在舊畫面上演完，再換成新狀態
@@ -1674,6 +1678,7 @@
       case 'gnow': return GNX && GNX.uiAct(v); // DEV-GUIDE-b：眼下、醒來面板
       case 'guide': return GDX && GDX.uiAct(v); // DEV-GUIDE-a：上門回話、門路頁設目的地、引導三檔
       case 'bp': return BPX && BPX.act(v); // DEV-UI2-a：建築面板切子頁、動靜子頁的選項
+      case 'bench': return window.SHL_BENCH && window.SHL_BENCH.act(v); // DEV-UI2-b：連煉、再一爐、收下、製作演出
       case 'restart': return G.restart();
       case 'restartAsk': if (window.confirm('確定放棄此生？存檔將刪除。')) G.restart(); return;
       default: if (WUI && WUI.act(a, v, S, G)) return renderAll(G.state);   // 世界地圖資訊卡、勢力總覽

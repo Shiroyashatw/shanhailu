@@ -17,6 +17,7 @@ window.SHL_BP = (function () {
   const W = (k) => window[k] || null; // 外掛都比本檔晚或早載入，一律用到時才讀
   let U = null; // ui.js 傳進來的畫圖工具（npcFace、tabShop、furnacePanel、logLines）
   let mem = { bid: null, day: -1, sub: null }, msg = null;
+  const lastYao = () => { const L = G._k.HOOKS.lastCraft; return L && L.sk === 'yao' ? L : null; }; // UI2-b：上一爐（只畫畫面）
 
   // ---------- 收集器：把外掛吐的按鈕 HTML 拆成元素（外掛檔不用改，SPEC-UI2 5.3） ----------
   const tpl = document.createElement('template');
@@ -44,23 +45,21 @@ window.SHL_BP = (function () {
       btns: (S, B) => { const SK = W('SHL_SICK'); return SK ? pick(SK.bldBtn(S, B)) : []; },
       note: (S, B, els) => label(els[0]).split('・').slice(1).join('・'),
     },
-    bench: { // 這一包先接到現有的藥爐浮層；整頁工作台是 UI2-b
+    bench: { // 藥爐卡：打開整頁工作台（js/ui_bench.js，S.overlay 照舊是 'furnace'）；卡上帶「再煉」捷徑（UI2-b）
       shut: true, h: 124, tid: 'btn-open-furnace',
       has: (S, B, arg) => arg === 'yao',
       act: () => G.openFurnace(),
       off: () => { const st = G.stoveInfo(); return !(st.ok || st.broken); },
       desc: () => { const st = G.stoveInfo(); return (st.name || '') + (st.grade ? '・' + D.RARITY[st.grade].name + '・' + st.slots + ' 格' : '') + (st.ok ? '' : '（' + st.why + '）'); },
-      note: () => '煉藥 ' + G.profLv('yao') + '・會 ' + G.knownRecipes().filter((r) => r.kind === 'med').length + ' 方',
+      note: () => { const L = lastYao(); return L ? '上次：' + (L.blast ? '炸爐' : L.out.name) : '煉藥 ' + G.profLv('yao') + '・會 ' + G.knownRecipes().filter((r) => r.kind === 'med').length + ' 方'; },
+      extra: (S, x, y, off) => (lastYao() && !off ? '<button class="btn gold bpagain" data-a="bench" data-v="again:yao" data-testid="bench-again-card" title="同樣的料、藥引、火候再煉一爐" style="left:' + (x + 12) + 'px;top:' + (y + 82) + 'px">' + D.BENCH_STR.againCard + '</button>' : ''),
       html: (S) => U.furnacePanel(S, 0, 0, false), // 只有 bp=flat 用：舊的快煉列
     },
     learn: { btns: (S) => { const MG = W('SHL_MAGIC'); return MG ? pick(MG.teachBtns(S.townTab)) : []; } },
     dark: {
       btns: (S, B) => {
         const BK = W('SHL_BLACK'), HD = W('SHL_HAND');
-        const els = pick((BK ? BK.bldBtn(S, B) : '') + (HD ? HD.bldBtn(S, B) : ''));
-        // 摻水假藥原本在快煉列；攤開時快煉列還在，就不重複
-        if (!FLAT && B.type === 'apoth' && S.overlay !== 'furnace') els.push(...pick(U.furnacePanel(S, 0, 0, false), '[data-testid=btn-dilute]'));
-        return els;
+        return pick((BK ? BK.bldBtn(S, B) : '') + (HD ? HD.bldBtn(S, B) : '')); // 摻水假藥（btn-dilute）在藥爐工作台裡（UI2-b）
       },
     },
     rel: {
@@ -152,7 +151,8 @@ window.SHL_BP = (function () {
       const note = off && e.E.shut && isShut(S) ? G.closedTag(S.townTab) : e.E.note ? e.E.note(S, B, e.els) : e.els && e.els.length > 1 ? e.els.length + ' 項' : '';
       const a = e.E.act ? (e.k === 'bench' ? 'openFurnace' : 'bp') : 'bp', v = e.E.act ? '' : 'go:' + e.id;
       h += '<button class="bpcard' + (off ? ' dis' : '') + '"' + (off ? ' disabled' : '') + ' data-a="' + a + '" data-v="' + v + '" data-bpk="' + e.id + '" data-testid="' + (e.E.tid || 'bp-card-' + e.k) + '" style="left:' + (i % 3) * 264 + 'px;top:' + Math.floor(i / 3) * 124 + 'px">'
-        + '<span class="bpkey">' + (i + 1) + '</span><span class="bpg">' + esc(glyphOf(e.id)) + '</span><b>' + esc(nameOf(e.id)) + '</b><span class="bpd">' + esc(desc) + '</span><span class="bpn">' + esc(note) + '</span></button>';
+        + '<span class="bpkey">' + (i + 1) + '</span><span class="bpg">' + esc(glyphOf(e.id)) + '</span><b>' + esc(nameOf(e.id)) + '</b><span class="bpd">' + esc(desc) + '</span><span class="bpn">' + esc(note) + '</span></button>'
+        + (e.E.extra ? e.E.extra(S, (i % 3) * 264, Math.floor(i / 3) * 124, off) : ''); // 卡上的捷徑（4.2）：跟卡並排，不包在卡裡
     });
     if (!list.length) h += '<p class="bpnone">' + STR().none + '</p>';
     return h + '<div class="bpkeys">' + tx(STR().keys, { n: Math.max(1, list.length) }) + '</div>';
@@ -197,7 +197,8 @@ window.SHL_BP = (function () {
     const list = entries(S, B), s = FLAT ? null : cur(S, list), shut = isShut(S);
     let h = head(S, B, s) + stat(S, B);
     h += '<div class="tpanel bpbody' + (shut ? ' shut' : '') + (FLAT ? ' flat' : '') + '" data-testid="bp-body" data-sub="' + (s || 'home') + '">';
-    h += FLAT ? flat(S, B, list) : s ? page(S, B, s, list) : home(S, B, list);
+    const bench = S.overlay === 'furnace' && window.SHL_BENCH && window.SHL_BENCH.on(S); // UI2-b：工作台蓋在主體上，底下不再畫一份首頁
+    h += FLAT ? flat(S, B, list) : bench ? '' : s ? page(S, B, s, list) : home(S, B, list);
     h += '</div><div class="logbox" style="top:642px;height:60px" data-testid="log">' + U.logLines(S, 3) + '</div>';
     return h;
   }
