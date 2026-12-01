@@ -551,6 +551,7 @@ window.SHL_CRAFT = (function () {
       H.gainProf(T.prof, N.xp.blast);
       H.log(T.S.blast + '材料全毀，受傷 ' + N.blastHp + '，' + st.sname + '要修（' + (st.src === 'bld' ? '賠給店家 ' + N.repairBld : '到藥鋪修 ' + N.repairPack) + ' 兩）。', 'bad');
       H.fx({ t: 'p_text', text: '炸爐', bad: true });
+      note(sk, st, input, s, r, res, (M.hours != null ? M.hours : N.hours) * hm, { blast: true, out: null });
       return H.commit();
     }
     // 照圖譜：已會的優先；沒學過的（古方除外）＝悟出
@@ -603,10 +604,17 @@ window.SHL_CRAFT = (function () {
     if (ruined) H.log(T.S.ruin, 'bad');
     if (newly.length) H.log('記下了：' + newly.join('、') + '。');
     if (!R) { const h = hint(sk, res, input); if (h) H.log(h); }
+    note(sk, st, input, s, r, res, (M.hours != null ? M.hours : N.hours) * hm, { out: { k: it.k, n: nOut, name: outName, grade, tag, item: JSON.parse(JSON.stringify(it)) }, rid: R ? R.id : null, learned: learned ? learned.name : null, ruined, saved, dbl, delay: M.delay ? H.day() + M.delay : 0 });
     // 剩下的材料還夠再煉一爐就留著投料，不夠就清空
     if (s.slots.some((x) => x && H.countMat(x.k, x.q || 'white') < x.n)) s.slots = s.slots.map(() => null);
     H.commit();
     return it;
+  }
+  // DEV-UI2-b（SPEC-UI2 6.4）：這一爐的結果記在 HOOKS.lastCraft，只給工作台的畫面重播讀；不擲骰、不參與結算。rn＝這個技能的爐數（畫面用來認出被撤回的那一爐）
+  function note(sk, st, input, s, r, res, hours, o) {
+    const HK0 = window.SHL && window.SHL._k && window.SHL._k.HOOKS; if (!HK0) return;
+    HK0.lastCraft = Object.assign({ n: (HK0.lastCraft ? HK0.lastCraft.n : 0) + 1, sk, rn: r.n, station: { id: st.id, key: st.key, name: st.name, sname: st.sname, grade: st.grade, src: st.src }, input: input.map((x) => Object.assign({}, x)), lead: s.lead, method: s.method, hours, main: res.main, form: res.form, mixed: !!res.mixed,
+      out: null, rid: null, learned: null, ruined: false, blast: false, saved: false, dbl: false, delay: 0 }, o);
   }
   // 4.5 方向提示：沒學過的圖譜（古方除外）主性對了、只差一項
   function hint(sk, res, input) {

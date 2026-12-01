@@ -1,0 +1,374 @@
+/* 《山海錄》DEV-UI2-b 工作台（SPEC-UI2 第 6 節）：藥爐、鍛爐、符案、灶、皮架共用的整頁骨架；這一包只開藥爐（D.BENCH.yao.on）。
+ * ・整頁：畫在中欄主體 140–636（建築的標頭、狀態列、日誌留著）；外框仍是 data-testid="overlay-<key>"，S.overlay 的值與開法不變（G.openFurnace、G.openCraft）。
+ *   左：行囊裡能用的材料（點一下放一件、拖進爐口放一整疊、嚐）｜中：器具的畫（js/bench_draw.js）＋爐口上的投料格｜右：引、火候、預覽、引→成品、煉／清空／連煉／再一爐／修／摻水｜下：圖譜與請教。
+ *   testid 全照 SHL_CRAFT.panel（furnace、fslot-*、flead、flead-*、fmethod-*、fout、btn-brew、btn-fclear、fknown、fest、fpreview、fwarn、fherb-*、taste-*、frec-*、flearn-*、btn-teach、btn-repair、btn-collect），另有 btn-dilute。
+ * ・動畫是重播（6.4）：按「煉」照舊呼叫 G.furnaceBrew → SHL_CRAFT.brew，規則一次算完、結尾記 HOOKS.lastCraft；ui.js 整頁重繪前先問 hold()：
+ *   看到新的一爐就在「還沒重畫的舊畫面」上演 2.7 秒（行囊、日誌在演完才換），播完才重畫成結算完的樣子，停在結果卡（bench-result）。
+ *   點一下（整頁一層透明幕）、空白鍵、Esc 跳過；?fx=0、系統減少動態、選單「不演」直接是結果卡；選單「快」每段減半（localStorage shl-bench）。
+ * ・連煉 ×n（Q4 甲）：材料夠幾爐連幾爐、上限 10；每爐照規則各自結算；炸爐、材料不夠、再煉會出事（同 DEV-FEEL 的推算）就停；只演第一爐，結果卡逐爐列。
+ * ・R＝再一爐（同樣的料、引、火候）；建築首頁的藥爐卡上有「再煉」捷徑（js/ui_bp.js）。
+ * ・?bp=0 時不接手（舊浮層照舊）。接口：on(S)、html(S, U)、hold(S)、after(S)、act(v)、menuHtml()、state()（測試）。
+ */
+'use strict';
+window.SHL_BENCH = (function () {
+  const D = window.SHL_DATA, G = window.SHL, DR = () => window.SHL_BENCH_DRAW;
+  const K = () => G._k, CR = () => G.Craft, STR = () => D.BENCH_STR;
+  const BP0 = new URLSearchParams(location.search).get('bp') === '0';
+  const FX = window.SHL_STAGE ? window.SHL_STAGE.fx : !/[?&]fx=0/.test(location.search) && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const KEY = 'shl-bench', MODES = ['full', 'fast', 'off'];
+  let mode = 'full';
+  try { const v = localStorage.getItem(KEY); if (MODES.indexOf(v) >= 0) mode = v; } catch (e) { /* 私密視窗：照預設 */ }
+  const RAR_COL = { blue: '#5b8fc9', rare: '#d6b24a', legend: '#e07a2e' };
+  const tx = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] === undefined ? m : o[k]));
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let U = null, seen = 0, card = null, PLAY = null, raf = 0, batching = false, prevSlots = null;
+  const last = () => (K() && K().HOOKS.lastCraft) || null;
+
+  // ---------- 這一頁是哪個技能、開不開 ----------
+  const skOf = (S) => (S.overlay === 'furnace' ? 'yao' : S.overlay ? G.craftSkOf(S.overlay) : null);
+  function on(S) { const sk = S && skOf(S), B = sk && D.BENCH[sk]; return !!(B && B.on && !BP0 && (S.scene === 'town' || S.scene === 'wild')); }
+  const infoOf = (sk) => (sk === 'yao' ? G.furnaceInfo() : CR().info(sk));
+  const brewOnce = (sk) => (sk === 'yao' ? G.furnaceBrew() : CR().brew(sk));
+  const playable = () => FX && mode !== 'off';
+  const MUT = (m) => (m >= 0.15 ? '高' : m >= 0.08 ? '中' : '低');
+
+  // ---------- 畫面 ----------
+  function html(S, u) {
+    U = u;
+    const sk = skOf(S), T = CR().K(sk), BD = D.BENCH[sk], F = infoOf(sk), st = F.station, P = F.preview, X = STR();
+    const ico = U.ico, pos = U.pos, gName = CR().gName, DK = T.dropKey || T.sessKey || 'craft.' + sk;
+    const L = last(), cardOn = card && L && card.n === L.n && L.sk === sk;
+    let h = '<div class="overlay bench' + (S.scene === 'wild' ? ' wild' : '') + '" data-testid="overlay-' + S.overlay + '" data-sk="' + sk + '">';
+    h += '<div class="cpan bnch" data-testid="furnace" data-mode="' + P.mode + '" data-sk="' + sk + '">';
+    // 標題列：收起、器具名、熟練
+    const where = st.src === 'bld' ? st.name : st.sname || st.name || T.station;
+    h += '<div class="bn-top"><button class="btn bn-back" data-a="overlay" data-v="' + S.overlay + '" data-testid="bench-close">' + X.home + '<small>Esc</small></button>';
+    h += '<b class="bn-ttl">' + esc(T.station + '・' + where) + '</b><span class="bn-sub">' + esc([st.grade ? D.RARITY[st.grade].name : '', st.slots + ' 格', st.mut !== undefined ? '變異' + MUT(st.mut || 0) : '', T.name + ' ' + G.profLv(T.prof), T.dexName + '在「記事」'].filter(Boolean).join('・')) + '</span></div>';
+    // 步驟列：做到哪一步亮到哪
+    const done = { slots: F.total > 0, pick: !!F.pick, lead: !!F.lead, method: !!F.method, go: false };
+    const cur = BD.steps.findIndex((x) => !done[x.k]);
+    const hint = !st.ok ? tx(X.off, { why: st.why }) : cur === 0 ? '點左邊的材料（或把行囊的東西拖進爐口），或點下面的圖譜自動填料' : BD.steps[cur].k === 'lead' ? '選一種' + T.leadWord : '按「' + T.verb + '」' + (P.mode === 'free' ? '：自由配，做出來是無名的' : '');
+    h += '<div class="bn-steps" data-testid="bench-steps" data-step="' + cur + '">' + BD.steps.map((x, i) => '<span class="' + (i === cur ? 'cur' : i < cur || done[x.k] ? 'ok' : '') + '">' + '①②③④⑤'[i] + x.name + '</span>').join('<i>›</i>') + '<em data-testid="bench-hint">' + esc(hint) + '</em></div>';
+    // 左：行囊的材料
+    const mats = matsOf(sk);
+    h += '<div class="bn-mats" data-testid="bench-mats"><div class="cttl" style="left:0;top:0" title="' + X.matsTip + '">' + X.mats + '</div>';
+    mats.forEach((x, j) => {
+      const xx = (j % 4) * 42, yy = 16 + Math.floor(j / 4) * 58, left = x.n - x.used, unk = CR().unknownCount(sk, x.k);
+      const kp = CR().knownProps(sk, x.k).map((p) => T.props[p].name).join('、') + (unk ? '、？' : '');
+      const tid = x.k + (x.q === 'white' ? '' : '-' + x.q);
+      h += '<div class="cell click r-' + x.q + (left > 0 ? '' : ' fused') + '" data-a="crAdd" data-v="' + sk + ':' + x.k + ':' + x.q + '"' + (x.pi >= 0 && left > 0 ? ' data-drag="pack:' + x.pi + '"' : '') + ' data-testid="fherb-' + tid + '" tabindex="0" title="' + esc(D.ITEMS[x.k].name + (x.q !== 'white' ? '（' + gName(x.q) + '）' : '') + '：' + kp + '。點一下放一件，拖進爐口放一整疊') + '" style="' + pos(xx, yy, 40, 40) + '">' + ico(x.k, D.ITEMS[x.k].g, 32) + '<span class="n">' + left + '</span></div>';
+      if (!T.noTaste) h += '<button class="btn ctaste' + (unk ? '' : ' dis') + '" ' + (unk ? '' : 'disabled') + ' data-a="crTaste" data-v="' + sk + ':' + x.k + ':' + x.q + '" data-testid="taste-' + tid + '" title="' + (unk ? '嚐一口：馬上知道一種沒發現的' + T.propWord + '（耗 1 件；毒、迷、煞要付代價）' : '已經全認出來了') + '" style="' + pos(xx, yy + 42, 40, 14) + '">' + (unk ? X.taste : '—') + '</button>';
+    });
+    if (!mats.length) h += '<div class="sub" style="position:absolute;left:0;top:22px;white-space:normal">' + X.noMats + '</div>';
+    h += '</div>';
+    // 中：器具的畫＋爐口上的投料格（整塊也收拖放：放進第一個空格）
+    h += '<div class="bn-stage" data-drop="' + DK + ':-1" data-testid="bench-stage" data-seg="idle"><canvas width="' + DR().W + '" height="' + DR().H + '" data-testid="bench-canvas"></canvas>';
+    const n = F.slots.length, sx = 180 - (n * 44 - 4) / 2;
+    F.slots.forEach((x, i) => {
+      const css = pos(sx + i * 44, 8, 40, 40);
+      h += x ? '<div class="cell click bn-slot r-' + (x.q || 'white') + '" data-a="crTake" data-v="' + sk + ':' + i + '" data-drop="' + DK + ':' + i + '" data-testid="fslot-' + i + '" data-k="' + x.k + '" data-n="' + x.n + '" title="' + esc(D.ITEMS[x.k].name + (x.q && x.q !== 'white' ? '（' + gName(x.q) + '）' : '')) + '：點一下拿回一件" style="' + css + '">' + ico(x.k, D.ITEMS[x.k].g, 32) + '<span class="n">' + x.n + '</span></div>'
+        : '<div class="cell empty bn-slot" data-drop="' + DK + ':' + i + '" data-testid="fslot-' + i + '" style="' + css + '">投</div>';
+    });
+    h += '<div class="bn-cap">' + F.total + '/' + st.cap + ' 件' + (st.fee ? '・每次 ' + st.fee + ' 兩' : '') + '</div>';
+    if (!st.ok && !cardOn) h += '<div class="bn-off" data-testid="bench-off"><b>' + esc(tx(X.off, { why: st.why })) + '</b><span>' + esc(st.broken ? X.how.broken : /火/.test(st.why) ? X.how.fire : X.how.shut) + '</span></div>';
+    if (cardOn) h += cardHtml(sk, T);
+    h += '</div>';
+    // 右：這一爐
+    h += '<div class="bn-side">';
+    h += '<div class="cttl" style="left:0;top:0">' + T.leadWord + '</div>';
+    F.leads.forEach((x, j) => {
+      const LL = T.leads[x.id], how = LL.form && T.forms[LL.form] ? T.forms[LL.form].how : LL.desc || '';
+      h += '<button class="btn cchip' + (x.on ? ' on' : '') + (!x.ok ? ' off' : '') + '" data-a="crLead" data-v="' + sk + ':' + x.id + '" data-testid="flead-' + x.id + '" title="' + esc(x.name + (x.form ? '→' + x.form : '') + '：' + how) + '" style="' + pos(j * 47, 14, 44, 26) + '">' + x.name + '<span>' + (x.form ? x.form + '・' : '') + (x.free ? (x.ok ? '有' : '無') : x.n) + '</span></button>';
+    });
+    h += '<div class="cttl" style="left:0;top:44px">' + T.methodWord + '</div>';
+    F.methods.forEach((x, j) => { h += '<button class="btn cchip' + (x.on ? ' on' : '') + '" data-a="crMethod" data-v="' + sk + ':' + x.id + '" data-testid="fmethod-' + x.id + '" title="' + esc(x.name + (x.note ? '：' + x.note : '')) + '" style="' + pos(j * 60, 58, 56, 22) + '">' + x.name + '</button>'; });
+    // 預覽
+    const ks = T.order.filter((p) => P.pts[p]);
+    const sums = ks.map((p) => T.props[p].name + ' ' + Math.round(P.pts[p] * 10) / 10).join('・');
+    const PR = T.pickRecipe && F.pick ? CR().recipe(sk, F.pick) : null;
+    const est = !F.total ? '' : PR ? '圖樣：' + PR.name : P.main ? '預計：' + T.props[P.main].name + '為主（' + P.tier + '）' + (P.subs.length ? '・副性 ' + P.subs.map((p) => T.props[p].name).join('、') : '') + (P.form ? '・' + P.form : '') : '預計：沒有' + T.propWord + '達到 ' + T.mainMin + ' 點，會是一鍋' + T.S.mixed + (P.form || '湯');
+    const R = P.recipe, M = T.methods[F.method] || {}, hrs = M.hours != null ? M.hours : T.N.hours, tm = M.delay ? '隔日取' : hrs + ' 小時';
+    const line = !F.total ? '還沒放材料' : !F.lead ? T.S.noLead + '：選一種' + T.leadWord : R ? '成品：' + R.name + '・' + R.eff + '（' + tm + '）' : '自由配：無名' + (P.form || '') + '，效果少兩成半、賣七成（' + tm + '）';
+    const warn = []; if (!st.ok) warn.push(st.why);
+    if (F.lead && !F.leads.find((x) => x.id === F.lead).ok) warn.push(T.leads[F.lead].free ? T.S.noWater : '身上沒有' + T.leads[F.lead].name);
+    h += '<div class="cprev bn-prev"><div data-testid="fknown">已知' + T.propWord + '：' + (sums || (F.total ? '（看不出來）' : '—')) + (P.unknown ? '・<b class="gold">？</b>' : '') + '</div><div data-testid="fest">' + esc(est) + '</div>';
+    h += '<div class="fline' + (R ? ' jade' : P.mode === 'free' ? ' gold' : '') + '" data-testid="fpreview">' + esc(line) + '</div><div class="red" data-testid="fwarn">' + esc(warn.join('；')) + '</div></div>';
+    // 引 → 成品，主要按鈕
+    const Ld = F.lead && T.leads[F.lead];
+    h += '<div class="cell clead' + (Ld ? '' : ' empty') + '" data-testid="flead" title="' + T.leadWord + '" style="' + pos(0, 160, 40, 40) + '">' + (Ld ? (Ld.item ? ico(Ld.item, D.ITEMS[Ld.item].g, 32) : '<b class="cw">' + Ld.name + '</b>') : '引') + '</div><div class="carr" style="left:44px;top:170px">→</div>';
+    if (P.recipe) h += '<div class="cell fout" data-testid="fout" title="' + esc(P.recipe.name + '：' + P.recipe.eff) + '" style="' + pos(62, 160, 40, 40) + '">' + ico(CR().recipeIcon(T, P.recipe, null), P.recipe.g, 32) + '</div>';
+    else h += '<div class="cell empty fout' + (P.mode === 'free' ? ' q' : '') + '" data-testid="fout" style="' + pos(62, 160, 40, 40) + '">' + (P.mode === 'free' ? '？' : '成') + '</div>';
+    const can = st.ok && P.mode !== 'empty' && F.lead;
+    h += '<button class="btn cbrew' + (can ? ' dark' : ' dis') + '" ' + (can ? '' : 'disabled') + ' data-a="crBrew" data-v="' + sk + '" data-testid="btn-brew" style="' + pos(110, 160, 124, 40) + '">' + T.verb + '</button>';
+    h += '<div class="bn-row">';
+    h += '<button class="btn' + (F.total ? '' : ' dis') + '" ' + (F.total ? '' : 'disabled') + ' data-a="crClear" data-v="' + sk + '" data-testid="btn-fclear">清空</button>';
+    const bn = can ? batchN(sk) : 0;
+    if (bn > 1) h += '<button class="btn gold" data-a="bench" data-v="batch" data-testid="bench-batch" title="材料夠 ' + bn + ' ' + X.unit[sk] + '（上限 10）；每' + X.unit[sk] + '照規則各自結算，炸爐或會出事就停">' + tx(X.batch, { verb: T.verb, n: bn }) + '</button>';
+    if (!cardOn && L && L.sk === sk) h += againBtn(sk, '');
+    const rp = CR().repairInfo(sk);
+    if (rp.length) h += '<button class="btn gold" data-a="crRepair" data-v="' + sk + ':' + rp[0].key + '" data-testid="btn-repair">修' + esc(rp[0].name.replace(/的.*$/, '')) + ' ' + rp[0].cost + '兩</button>';
+    else { const wt = CR().waiting(sk).filter((w) => w.here); if (wt.length) { const rd = wt.filter((w) => w.ready); h += '<button class="btn' + (rd.length ? ' gold' : ' dis') + '" ' + (rd.length ? '' : 'disabled') + ' data-a="crCollect" data-v="' + sk + '" data-testid="btn-collect">' + (rd.length ? '取出' + esc(rd[0].name) : '第 ' + wt[0].ready + ' 日取') + '</button>'; } }
+    if (BD.extra.includes('dilute')) { const FKX = window.SHL_ROUTE && window.SHL_ROUTE.heal && window.SHL_ROUTE.heal.fake; if (FKX && S.pack.some(FKX.canDilute)) { const DL = T.dilute; h += '<button class="btn" data-a="black" data-v="dilute" data-testid="btn-dilute" title="' + esc(DL.S.note) + '">' + DL.S.btn + '</button>'; } } // DEV-DARK-b：摻水假藥（SPEC-UI2 5.1：屬於藥爐工作台）
+    h += '</div></div>';
+    // 下：圖譜（點一下填料）與這裡能學的；請教
+    h += '<div class="bn-recs"><div class="cttl" style="left:0;top:0">' + (T.pickRecipe ? '已會的圖樣（點一下選用）' : X.recs) + '</div>';
+    if (BD.extra.includes('teach') && st.src === 'bld' && !T.noTeach) h += '<button class="btn" data-a="crTeach" data-v="' + sk + '" data-testid="btn-teach" title="付 ' + T.N.teachCost + ' 兩，請店裡的人說出你身上一樣材料的一種沒發現的' + T.propWord + '" style="' + pos(664, 0, 116, 18) + '">請教' + T.propWord + ' ' + T.N.teachCost + '兩</button>';
+    const kl = CR().knownList(sk), pk = !!T.pickRecipe;
+    const cards = T.recipes.filter((Rx) => kl.includes(Rx.id)).map((Rx) => ({ Rx, teach: null })).concat(CR().teachable(sk).map((Rx) => ({ Rx, teach: Rx.src.teach })));
+    cards.forEach(({ Rx, teach }, j) => {
+      const lk = teach ? [] : CR().lack(sk, Rx), x = (j % 4) * 196, y = 22 + Math.floor(j / 4) * 40;
+      const on = pk ? F.pick === Rx.id : R && R.id === Rx.id, act = teach ? 'crLearn' : pk ? 'crPick' : 'crFill';
+      const sub = teach ? '學 ' + teach.cost + ' 兩' : lk.length ? '缺' + lk.map((l) => l.split(' ')[0]).join('、') : CR().condText(sk, Rx);
+      h += '<div class="frec' + (lk.length || teach ? ' dim' : '') + (on ? ' on' : '') + '" data-a="' + act + '" data-v="' + sk + ':' + Rx.id + '" data-testid="' + (teach ? 'flearn-' : 'frec-') + Rx.id + '" tabindex="0" title="' + esc(Rx.name + '（' + T.recipeGrades[Rx.grade].name + '）：' + Rx.eff + '。條件：' + CR().condText(sk, Rx) + (lk.length ? '。缺：' + lk.join('、') : '')) + '" style="' + pos(x, y, 190, 36) + '"><b>' + Rx.name + '<i class="rg rg-' + Rx.grade + '">' + T.recipeGrades[Rx.grade].name + '</i></b><span>' + esc(sub) + '</span></div>';
+    });
+    h += '</div></div></div>';
+    return h;
+  }
+  // 行囊裡能用的材料（同 SHL_CRAFT.panel；多記行囊第幾格，給拖放用）
+  function matsOf(sk) {
+    const S = K().S, sl = CR().sess(sk).slots, out = [];
+    S.pack.forEach((it, i) => {
+      if (!it || it.k === 'eq' || it.m || !CR().isMat(sk, it.k)) return;
+      const q = it.q || 'white', o = out.find((x) => x.k === it.k && x.q === q);
+      if (o) o.n += it.n; else out.push({ k: it.k, q, n: it.n, pi: i });
+    });
+    out.forEach((x) => { x.used = sl.reduce((a, y) => a + (y && y.k === x.k && (y.q || 'white') === x.q ? y.n : 0), 0); });
+    return out;
+  }
+  const againBtn = (sk, cls) => '<button class="btn' + cls + '" data-a="bench" data-v="again" data-testid="bench-again" title="同樣的料、' + CR().K(sk).leadWord + '、' + CR().K(sk).methodWord + '再一' + STR().unit[sk] + '（R）">' + STR().again.replace('{unit}', STR().unit[sk]) + '<small>R</small></button>';
+  // 一爐的結果寫成一行（連煉的逐爐列）
+  function rowText(L) {
+    if (L.blast) return '炸爐';
+    return L.out.name + (L.out.n > 1 ? ' ×' + L.out.n : '') + (L.out.grade !== 'white' ? '・' + CR().gName(L.out.grade) : '') + (L.ruined ? '・煉壞' : '') + (L.learned ? '・悟出' : '');
+  }
+  function cardHtml(sk, T) {
+    const X = STR(), list = card.list, L = list[0], N = T.N;
+    let h = '<div class="bn-card' + (L.blast ? ' blast' : ' g-' + L.out.grade) + '" data-testid="bench-result" data-n="' + list.length + '">';
+    if (L.blast) {
+      h += '<b class="bn-cname red">' + X.blast + '</b><p>受傷 ' + N.blastHp + '；' + esc(L.station.sname || L.station.name) + '要修（' + (L.station.src === 'bld' ? '賠給店家 ' + N.repairBld : '到藥鋪修 ' + N.repairPack) + ' 兩）。</p>';
+    } else {
+      const it = L.out.item, R = L.rid ? CR().recipe(sk, L.rid) : null;
+      const eff = R ? R.eff : it.m ? CR().fxLines(sk, it.m).join('・') : '';
+      h += '<div class="cell bn-cico ' + (L.out.grade !== 'white' ? 'r-' + L.out.grade : '') + '">' + U.ico(G.itemIcon(it), G.itemGlyph(it), 32) + (L.out.n > 1 ? '<span class="n">' + L.out.n + '</span>' : '') + '</div>';
+      h += '<b class="bn-cname g-' + L.out.grade + '" data-testid="bench-result-name">' + esc(L.out.name) + (L.out.n > 1 ? ' ×' + L.out.n : '') + '</b>';
+      const gn = CR().gName(L.out.grade); h += '<span class="bn-cgrade">' + esc(L.out.tag && L.out.tag.indexOf(gn) === 0 ? L.out.tag : [gn, L.out.tag].filter(Boolean).join('・')) + '</span>';
+      if (eff) h += '<p>' + esc(eff) + '</p>';
+      if (L.learned) h += '<p class="gold" data-testid="bench-learned">' + esc(tx(X.learned, { name: L.learned, dex: T.dexName })) + '</p>';
+      if (L.ruined) h += '<p class="red">' + X.ruin + '</p>';
+      if (L.saved) h += '<p class="jade">' + X.saved + '</p>';
+      if (L.dbl) h += '<p class="jade">' + X.dbl + '</p>';
+      if (L.delay) h += '<p>' + tx(X.delay, { d: L.delay }) + '</p>';
+    }
+    if (list.length > 1 || card.stop) {
+      h += '<ol class="bn-rows" data-testid="bench-rows">' + list.map((x, i) => '<li data-testid="bench-row-' + (i + 1) + '" style="animation-delay:' + (playable() ? i * 0.15 : 0) + 's">' + esc(tx(X.row, { i: i + 1, unit: X.unit[sk], what: rowText(x) })) + '</li>').join('') + '</ol>';
+      if (card.stop && X.stop[card.stop]) h += '<p class="red" data-testid="bench-stop">' + esc(tx(X.stop[card.stop], { verb: T.verb })) + '</p>';
+    }
+    const rp = L.blast ? CR().repairInfo(sk) : []; // 炸爐：主要按鈕換成「修爐」（同一個 crRepair）
+    h += '<div class="bn-cbtns">' + (rp.length ? '<button class="btn dark" data-a="crRepair" data-v="' + sk + ':' + rp[0].key + '" data-testid="bench-repair">修' + esc(rp[0].name.replace(/的.*$/, '')) + ' ' + rp[0].cost + '兩</button>' : againBtn(sk, ' dark')) + '<button class="btn" data-a="bench" data-v="take" data-testid="bench-take">' + X.take + '<small>Esc</small></button></div></div>';
+    return h;
+  }
+
+  // ---------- 連煉、再一爐 ----------
+  function batchN(sk) {
+    const F = infoOf(sk); if (F.mode === 'empty' || !F.lead) return 0;
+    let n = 10;
+    F.slots.forEach((x) => { if (x) n = Math.min(n, Math.floor(G.countMat(x.k, x.q || 'white') / x.n)); });
+    const ld = F.leads.find((x) => x.on); if (ld && !ld.free) n = Math.min(n, ld.n);
+    return Math.max(0, n);
+  }
+  // 再煉下去會不會出事（照 DEV-FEEL 的推算：飽食歸零扣到生命、或會死）
+  function risky(sk) {
+    const S = K().S; if (S.meta && S.meta.noGuard) return false;
+    const T = CR().K(sk), M = T.methods[CR().sess(sk).method] || {};
+    const pv = G.previewSurvival(M.hours != null ? M.hours : T.N.hours, { fat: M.fat != null ? M.fat : T.N.fat });
+    return pv.dead || (pv.food <= 0 && pv.hp < Math.round(S.hp));
+  }
+  function batch(sk) {
+    const n = batchN(sk); if (n < 2) return;
+    const list = []; let stop = null;
+    batching = true;
+    try {
+      for (let i = 0; i < n; i++) {
+        if (i > 0 && risky(sk)) { stop = 'guard'; break; }
+        if (i > 0 && infoOf(sk).mode === 'empty') { stop = 'lack'; break; }
+        const n0 = last() ? last().n : 0; brewOnce(sk);
+        const L = last(); if (!L || L.n === n0) { stop = 'lack'; break; }
+        list.push(L);
+        if (L.blast) { stop = 'blast'; break; }
+        if (K().S.dead) break;
+      }
+    } finally { batching = false; }
+    if (!list.length) return K().emit();
+    seen = list[list.length - 1].n; card = { list, stop, n: seen };
+    if (playable() && !K().S.dead && stageEl()) return begin(list[0]);
+    K().emit();
+  }
+  // 同樣的料、引、火候再一爐（材料不夠就說缺什麼，不動）
+  function again(sk) {
+    const L = last(); if (!L || L.sk !== sk) return;
+    const T = CR().K(sk), lackL = L.input.filter((x) => G.countMat(x.k, x.q) < x.n).map((x) => D.ITEMS[x.k].name + ' ' + G.countMat(x.k, x.q) + '/' + x.n);
+    if (!CR().leadInfo(sk, L.lead).ok) lackL.push(T.leads[L.lead].name);
+    if (lackL.length) { K().log('材料不足：' + lackL.join('、'), 'bad'); return K().emit(); }
+    card = null;
+    if (sk === 'yao') { G.furnaceClear(); L.input.forEach((x) => G.furnaceAdd(x.k, x.n, undefined, x.q)); G.furnaceLead(L.lead); G.furnaceMethod(L.method); }
+    else { CR().clear(sk); L.input.forEach((x) => CR().add(sk, x.k, x.n, undefined, x.q)); CR().setLead(sk, L.lead); CR().setMethod(sk, L.method); }
+    brewOnce(sk);
+  }
+  function act(v) {
+    const S = K().S, sk = skOf(S);
+    if (v === 'mode') { mode = MODES[(MODES.indexOf(mode) + 1) % MODES.length]; try { localStorage.setItem(KEY, mode); } catch (e) { /* 存不了就只在這次有效 */ } return K().emit(); }
+    if (v === 'again:yao') { if (S.overlay !== 'furnace') G.openFurnace(); if (S.overlay === 'furnace') again('yao'); return; } // 建築首頁藥爐卡上的「再煉」
+    if (!sk || !on(S)) return;
+    if (v === 'take') { card = null; return K().emit(); }
+    if (v === 'batch') return batch(sk);
+    if (v === 'again') return again(sk);
+  }
+
+  // ---------- 重播（6.4） ----------
+  const stageEl = () => document.querySelector('.bench .bn-stage');
+  function segsOf(sk) { let a = 0; return D.BENCH[sk].segs.map((s) => { const o = { k: s.k, a, b: a + s.s }; a += s.s; return o; }); }
+  // ui.js 整頁重繪前先問：有一爐要演（或正在演）就回 true，這一次不重畫（行囊、日誌留在煉之前的樣子）
+  function hold(S) {
+    if (batching) return true;
+    const L = last();
+    if (L && L.n !== seen) {
+      seen = L.n;
+      // 被 DEV-FEEL 撤回的那一爐（S 換回快照）不算；工作台要開著才有結果卡
+      if (CR().rec(L.sk).n === L.rn && on(S) && skOf(S) === L.sk) {
+        card = { list: [L], stop: null, n: L.n };
+        if (playable() && !S.dead && stageEl()) begin(L);
+      }
+    }
+    return !!PLAY;
+  }
+  function begin(L) {
+    const stage = stageEl(), cv = stage.querySelector('canvas');
+    stage.querySelectorAll('.bn-card, .bn-off').forEach((e) => e.remove()); // 上一爐的結果卡不留在這一爐的演出上
+    const segs = segsOf(L.sk), total = segs[segs.length - 1].b;
+    plays++;
+    PLAY = { L, t: 0, total, k: mode === 'fast' ? 2 : 1, last: performance.now(), stage, ctx: cv.getContext('2d'), segs, floats: [], fr: [] };
+    const v = document.createElement('div'); v.className = 'bench-veil'; v.setAttribute('data-testid', 'bench-veil'); v.title = STR().skip;
+    v.addEventListener('pointerdown', (e) => e.preventDefault());
+    v.addEventListener('pointerup', (e) => { e.preventDefault(); end(); }); // 放開才跳過（同趕路小人）：幕在 click 之前就拿掉，這一下不會落到底下的鈕
+    document.body.appendChild(v); PLAY.veil = v;
+    // 投料格裡的東西變成會飛的小圖；成品、悟出的字先放好
+    const scale = stage.getBoundingClientRect().width / 360 || 1, sr = stage.getBoundingClientRect();
+    stage.querySelectorAll('.bn-slot[data-k]').forEach((el) => {
+      const r = el.getBoundingClientRect(), f = document.createElement('div');
+      f.className = 'bn-float'; f.innerHTML = el.querySelector('.px') ? el.querySelector('.px').outerHTML : '';
+      f._x = (r.left - sr.left) / scale + 4; f._y = (r.top - sr.top) / scale + 4; stage.appendChild(f); PLAY.floats.push(f);
+      el.classList.add('fed');
+    });
+    if (L.out) {
+      const it = L.out.item, f = document.createElement('div'); f.className = 'bn-prod' + (L.out.grade !== 'white' ? ' r-' + L.out.grade : ''); f.setAttribute('data-testid', 'bench-prod');
+      f.innerHTML = U.ico(G.itemIcon(it), G.itemGlyph(it), 32); f.style.opacity = '0'; stage.appendChild(f); PLAY.prod = f;
+      const fo = document.querySelector('.bench [data-testid=fout]');
+      if (fo) { const r = fo.getBoundingClientRect(); PLAY.to = [(r.left - sr.left) / scale, (r.top - sr.top) / scale]; } else PLAY.to = [320, 190];
+    }
+    if (L.learned) { const t = document.createElement('div'); t.className = 'bn-learn'; t.textContent = tx(STR().learned, { name: L.learned, dex: CR().K(L.sk).dexName }); t.style.opacity = '0'; stage.appendChild(t); PLAY.learnEl = t; }
+    raf = requestAnimationFrame(tick);
+  }
+  function tick(now) {
+    raf = 0; const P = PLAY; if (!P) return;
+    const dt = Math.min(0.1, Math.max(0, (now - P.last) / 1000)); P.last = Math.max(P.last, now);
+    P.fr.push(dt); P.t += dt * P.k;
+    if (P.t >= P.total) { end(); return; }
+    frame(P);
+    raf = requestAnimationFrame(tick);
+  }
+  const lerp = (a, b, u) => a + (b - a) * u;
+  const ease = (u) => (u < 0 ? 0 : u > 1 ? 1 : u * u * (3 - 2 * u));
+  function mixHex(a, b, u) { u = Math.max(0, Math.min(1, u)); const p = (h, i) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16); let s = '#'; for (let i = 0; i < 3; i++) s += Math.round(lerp(p(a, i), p(b, i), u)).toString(16).padStart(2, '0'); return s; }
+  // 這一刻的畫面狀態（結果早就算好：炸爐、煉壞、品級、悟出在過程裡就露出來）
+  function stateAt(P) {
+    const L = P.L, t = P.t, sg = {}; P.segs.forEach((s) => (sg[s.k] = s));
+    const seg = P.segs.find((s) => t < s.b) || P.segs[P.segs.length - 1], u = (t - seg.a) / (seg.b - seg.a);
+    const ub = Math.max(0, Math.min(1, (t - sg.boil.a) / (sg.boil.b - sg.boil.a)));
+    const T = CR().K(L.sk), lv = L.method === 'wu' ? 1 : 0.6;
+    const target = L.main && !L.mixed && T.props[L.main] ? T.props[L.main].col : T.mixCol || ['#1c1a16', '#3a3630', '#6a6458', '#9c958a', '#d8cfbd'];
+    const blown = L.blast && (seg.k === 'out' || (seg.k === 'boil' && ub >= 0.7));
+    const o = { t, grade: L.station.grade || 'white', src: L.station.src === 'bld' ? 'bld' : 'wild', fire: 0.12, lid: { dx: 0, dy: 0 }, broth: null, bubble: 0, steam: 0, smoke: 0, glow: null, glowA: 0, spark: 0, broken: blown, flash: 0, seg: seg.k, ub };
+    const lift = { dx: 22, dy: -13 };
+    if (seg.k === 'feed') { const e = ease(t / 0.15); o.lid = { dx: lift.dx * e, dy: lift.dy * e }; o.broth = '#14100c'; }
+    else if (seg.k === 'fire') { o.lid = lift; o.fire = lerp(0.12, lv, ease(u)); o.broth = mixHex('#14100c', target[1], u); o.bubble = 0.1; }
+    else if (seg.k === 'boil') {
+      o.fire = lv; o.lid = lift;
+      o.broth = mixHex(target[1], target[2], ease(ub / 0.7)); o.bubbleCol = target[4]; o.bubble = 0.3 + 0.6 * ub; o.steam = Math.min(1, Math.max(0, (ub - 0.1) * 3)) * (0.5 + lv * 0.5);
+      if (L.ruined && ub >= 0.6) { o.fire = ub < 0.8 ? 0.2 : lv * 0.6; o.smoke = ub < 0.65 ? (ub - 0.6) * 20 : Math.max(0.3, 1 - (ub - 0.65) * 2); o.broth = mixHex(o.broth, '#2a2018', (ub - 0.6) * 2.5); }
+      if (L.blast && ub >= 0.4 && ub < 0.7) { o.bubble = 1.6; o.steam = 1; o.lid = ub < 0.5 ? { dx: lerp(lift.dx, 0, (ub - 0.4) * 10), dy: lerp(lift.dy, 0, (ub - 0.4) * 10) } : { dx: 0, dy: -1 - 6 * Math.abs(Math.sin(t * 26)) }; } // 泡變急、蓋子壓回去卻一直跳
+      if (blown) { o.fire = 0; o.lid = { off: true }; o.broth = '#0c0806'; o.bubble = 0; o.steam = 0; o.smoke = 1; o.flash = Math.max(0, 1 - (ub - 0.7) * 12); }
+      if (!L.blast && L.out && L.out.grade !== 'white' && ub >= 0.75) { o.glow = RAR_COL[L.out.grade]; o.glowA = (ub - 0.75) * 4; }
+      if (L.learned && ub >= 0.7) o.spark = (ub - 0.7) * 3.3;
+    } else { // out：開蓋、成品從爐口出來落到成品格（炸爐：只剩黑煙）
+      o.fire = L.blast ? 0 : lv * 0.7; o.lid = L.blast ? { off: true } : lift; o.broth = L.blast ? '#0c0806' : target[2]; o.bubbleCol = target[4]; o.bubble = L.blast ? 0 : 0.3; o.steam = L.blast ? 0 : 0.8;
+      if (L.blast) o.smoke = 1 - u * 0.4;
+      if (L.ruined) o.smoke = 0.3 * (1 - u);
+      if (!L.blast && L.out && L.out.grade !== 'white') { o.glow = RAR_COL[L.out.grade]; o.glowA = 1 - u * 0.5; }
+      if (L.learned) o.spark = 1;
+    }
+    o.smokeT = t;
+    return o;
+  }
+  function frame(P) {
+    const o = stateAt(P), st = P.stage;
+    DR()[D.BENCH[P.L.sk].draw](P.ctx, o);
+    if (st.getAttribute('data-seg') !== o.seg) st.setAttribute('data-seg', o.seg);
+    st.classList.toggle('shake', P.L.blast && o.seg === 'boil' && o.ub >= 0.7 && o.ub < 0.92);
+    // 投料：一樣樣從爐口上方落進爐裡；熬的時候在湯面上翻
+    P.floats.forEach((f, i) => {
+      if (o.seg === 'feed') { const u = ease((P.t - i * 0.05) / 0.35); f.style.transform = 'translate(' + lerp(f._x, 170, u) + 'px,' + lerp(f._y, 80, u) + 'px) scale(' + lerp(1, 0.45, u) + ')'; f.style.opacity = String(u > 0.9 ? (1 - u) * 10 : 1); }
+      else if ((o.seg === 'boil' || o.seg === 'fire') && !o.broken && i < 3) { const a = P.t * 3 + i * 2.1; f.style.transform = 'translate(' + (160 + Math.sin(a) * 30 + i * 4) + 'px,' + (78 + Math.cos(a * 1.3) * 2) + 'px) scale(.4) rotate(' + Math.round(Math.sin(a) * 40) + 'deg)'; f.style.opacity = o.seg === 'fire' ? '0' : String(Math.max(0, 0.85 - o.ub * 0.6)); }
+      else f.style.opacity = '0';
+    });
+    if (P.learnEl) P.learnEl.style.opacity = String(o.spark > 0 ? Math.min(1, o.spark) : 0);
+    if (P.prod) {
+      if (o.seg !== 'out') P.prod.style.opacity = '0';
+      else { const u = (P.t - P.segs[P.segs.length - 1].a) / (P.total - P.segs[P.segs.length - 1].a), up = ease(u / 0.4), go = ease((u - 0.4) / 0.6);
+        const x = lerp(164, P.to[0] + 4, go), y = lerp(lerp(84, 34, up), P.to[1] + 4, go) - Math.sin(go * Math.PI) * 30;
+        P.prod.style.transform = 'translate(' + x + 'px,' + y + 'px)'; P.prod.style.opacity = '1'; }
+    }
+  }
+  function end() {
+    const P = PLAY; if (!P) return;
+    PLAY = null; if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    if (P.veil) P.veil.remove();
+    lastPlay = { len: P.t, total: P.total, frames: P.fr.slice(1) };
+    K().emit(); // 換成結算完的畫面（結果卡、行囊、日誌）
+  }
+  let lastPlay = null, plays = 0;
+
+  // ---------- 每次重畫之後：畫靜止的器具、剛放進去的料落下 ----------
+  function after(S) {
+    const stage = !PLAY && on(S) ? stageEl() : null;
+    if (!stage) { prevSlots = null; if (!PLAY) card = null; return; } // 離開工作台：結果卡收掉
+    const sk = skOf(S), st = CR().station(sk), cv = stage.querySelector('canvas');
+    const lit = st.ok ? (CR().sess(sk).method === 'wu' ? 0.35 : 0.22) : 0;
+    DR()[D.BENCH[sk].draw](cv.getContext('2d'), { t: 0.3, grade: st.grade || 'white', src: st.src === 'bld' ? 'bld' : 'wild', fire: lit, lid: { dx: 0, dy: 0 }, broth: null, bubble: 0, steam: 0, smoke: 0, glowA: 0, spark: 0, broken: !!st.broken, flash: 0 });
+    const cur = Array.from(stage.querySelectorAll('.bn-slot')).map((el) => (el.getAttribute('data-k') ? el.getAttribute('data-k') + ':' + el.getAttribute('data-n') : ''));
+    if (prevSlots && prevSlots.sk === sk && playable()) cur.forEach((k, i) => { const p = prevSlots.v[i] || ''; if (k && k !== p && (!p || p.split(':')[0] !== k.split(':')[0] || +k.split(':')[1] > +p.split(':')[1])) { const el = stage.querySelectorAll('.bn-slot')[i]; el.classList.add('bn-in'); } });
+    prevSlots = { sk, v: cur };
+  }
+
+  // ---------- 鍵盤：演出中空白、Esc、Enter 跳過；結果卡 Esc 收下；R 再一爐 ----------
+  window.addEventListener('keydown', (e) => {
+    if (PLAY) { if (e.key === ' ' || e.key === 'Escape' || e.key === 'Enter' || e.key === 'Spacebar') end(); e.preventDefault(); e.stopImmediatePropagation(); return; }
+    const S = K() && K().S; if (!S || !on(S) || S.combat || e.ctrlKey || e.altKey || e.metaKey) return;
+    if (e.target && e.target.closest && e.target.closest('input,textarea,select')) return;
+    if (e.key === 'Escape' && card && last() && card.n === last().n) { e.preventDefault(); e.stopImmediatePropagation(); card = null; K().emit(); return; }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.bench [data-a][tabindex]')) { e.preventDefault(); e.target.click(); return; } // 材料、圖譜是 div：Enter／空白＝點一下（4.6）
+    if (e.key === 'r' || e.key === 'R') { const b = document.querySelector('.bench [data-testid=bench-again]'); if (b) { e.preventDefault(); e.stopImmediatePropagation(); b.click(); } }
+  }, true);
+  // 結果卡開著時點工作台別的地方＝收下（那一下照常做它的事）
+  document.addEventListener('click', (e) => {
+    if (!card || !e.target.closest) return;
+    if (e.target.closest('.bench') && !e.target.closest('.bn-card')) card = null;
+  }, true);
+
+  function menuHtml() { return '<p><button class="btn" data-a="bench" data-v="mode" data-testid="bench-mode">' + STR().mode + '：' + STR().modes[mode] + '</button> <span class="dim">' + STR().modeNote + '</span></p>'; }
+  // 測試用
+  function state() { return PLAY ? { playing: true, seg: stateAt(PLAY).seg, t: PLAY.t, total: PLAY.total, k: PLAY.k, ub: stateAt(PLAY).ub } : { playing: false, card: !!card, last: lastPlay }; }
+  // 測試、截圖用：停在第 t 秒（不再往前走）／接著播
+  const seek = (t) => { const P = PLAY; if (!P) return false; if (raf) { cancelAnimationFrame(raf); raf = 0; } P.t = t; frame(P); return true; };
+  const resume = () => { const P = PLAY; if (!P || raf) return; P.last = performance.now(); raf = requestAnimationFrame(tick); };
+  return { on, html, hold, after, act, menuHtml, state, mode: () => mode, batchN, plays: () => plays, _t: { setMode: (m) => { if (MODES.indexOf(m) >= 0) mode = m; }, stateAt, seek, resume } };
+})();
