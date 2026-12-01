@@ -140,21 +140,20 @@ const redFrac = (page) => page.evaluate(() => {
   const jd = (a, b) => { const A = JSON.parse(a), B = JSON.parse(b); return Object.keys(A).filter((k) => JSON.stringify(A[k]) !== JSON.stringify(B[k])).map((k) => [k, A[k], B[k]]); };
   const diff = res0.map((q, i) => (q[3] === res3[i][3] && res3[i][2] ? null : [q[0], q[1], res3[i][1], res3[i][2], jd(q[3], res3[i][3])])).filter(Boolean);
   check('點畫面上的物件，結算跟不帶 art=3 按原本的按鈕相同（看蹄痕、進獵棚、進馴獸棚、看霧牆、採清心葉、挖神骨、撿柴、追狼跡、從神骨堆走到裂口門口）', diff.length === 0, diff);
-  await at(pa, 'liekou', 10, 'clear', 1); await pa.evaluate(() => { window.SHL.state.combat = null; window.SHL._k.emit(); }); const door3 = await tids(pa); await press(pa, 'dun-enter'); await pa.waitForTimeout(60); const enter3 = await snap(pa);
-  check('裂口門口：art=3 時門口的按鈕一樣、按「進入」的結算一樣（進到第一層）', JSON.stringify(door0) === JSON.stringify(door3) && enter0 === enter3 && /"dun":true/.test(enter3), { door0, door3, d: jd(enter0, enter3), e: enter3.slice(-260) });
+  await at(pa, 'liekou', 10, 'clear', 1); await pa.evaluate(() => { window.SHL.state.combat = null; window.SHL._k.emit(); }); await pa.waitForTimeout(60); const door3 = await tids(pa), dst = await pa.evaluate(() => { const s = window.SHL_LOCAL3D.state(), e = document.querySelector('[data-testid=o3-riftgate]'); return { area: s && s.area, stage: s && s.stage, gate: !!e, for: e && e.dataset.o3for, ring: !!(e && window.SHL_LOCAL3D._hit.probe(e.dataset.o3).ring) }; }); const okc = await clickAt(pa, 'o3-riftgate'); await pa.waitForTimeout(80); const enter3 = await snap(pa);
+  check('裂口門口（DEV-ART3-o 的地城外景，SD.DUNGATE.liekou）：畫外景、門口的按鈕一樣；點棧道頂（o3-riftgate，有亮環）＝「進入」，結算一樣（進到第一層）', dst.area === 'liekou' && dst.stage && dst.gate && dst.for === 'dun-enter' && dst.ring && okc && door0.every((t) => door3.includes(t)) && enter0 === enter3 && /"dun":true/.test(enter3), { dst, door0, door3, d: jd(enter0, enter3), e: enter3.slice(-200) });
   await pa.close();
 
-  // ===== 4. 地城外景：入口物件（等 F 包的外景表；先用預覽 _t.preview('liekou') 驗） =====
-  await at(pg, 'sj10', 10, 'clear', 1); await pg.waitForTimeout(60);
+  // ===== 4. 地城外景：入口物件（站在裂口門口量） =====
+  await at(pg, 'liekou', 10, 'clear', 1); await pg.waitForTimeout(80);
   const gate = await pg.evaluate(() => {
-    const SD = window.SHL_STAGE3D_DATA, A = SD.AREA.liekou, I = SD.INTER.liekou.liekou, g = A.dunGate, o = I.objs[0];
-    const pv = window.SHL_LOCAL3D._t.preview('liekou', null, 10), X = window.SHL_LOCAL3D._x, W = X.cur().W; window.SHL_STAGE3D_DATA.RIFT.lay();
+    const SD = window.SHL_STAGE3D_DATA, A = SD.AREA.liekou, I = SD.INTER.liekou.liekou, g = A.dunGate, o = I.objs[0], X = window.SHL_LOCAL3D._x, C = X.cur(), W = C && C.W;
     const st = A.spots.liekou.stand, r = X.rectOf(W, g.box), f = X.figRectAt(W, st[0], st[1], X.hAt(W, st[0], st[1]));
-    const res = { pv: !!pv, to: o.to, ring: !!o.ring, reg: g.to, box: JSON.stringify(o.box) === JSON.stringify(g.box), gw: Math.round(r.w), gh: Math.round(r.h), fw: Math.round(f.w), fh: Math.round(f.h), area: Math.round(r.w * r.h / (f.w * f.h) * 10) / 10, inV: r.x > 0 && r.x + r.w < X.VW && r.y > 0 && r.y + r.h < W.h };
-    window.SHL_LOCAL3D._t.preview(); return res;
+    return { area3: W && W.a, reg: SD.DUNGATE && SD.DUNGATE.liekou, to: o.to, ring: !!o.ring, box: JSON.stringify(o.box) === JSON.stringify(g.box), gw: Math.round(r.w), gh: Math.round(r.h), fw: Math.round(f.w), fh: Math.round(f.h), area: Math.round(r.w * r.h / (f.w * f.h) * 10) / 10, inV: r.x > 0 && r.x + r.w < X.VW && r.y > 0 && r.y + r.h < W.h };
   });
-  check('裂口的地城入口：棧道頂的物件登記在 AREA.liekou.dunGate、INTER 的 objs 對到 dun-enter（有亮環）', gate.to === 'dun-enter' && gate.reg === 'dun-enter' && gate.ring && gate.box, gate);
-  check('分鏡驗收③：從裂口門口看，入口比主角大三倍以上（面積 ' + gate.area + ' 倍、高 ' + gate.gh + ' 對 ' + gate.fh + 'px），在畫面裡', gate.pv && gate.area >= 3 && gate.gh >= gate.fh * 1.5 && gate.inV, gate);
+  check('裂口的地城入口：登記在 SD.DUNGATE（liekou → 擺設表 liekou）、棧道頂的物件對到 dun-enter（有亮環）', gate.area3 === 'liekou' && gate.reg === 'liekou' && gate.to === 'dun-enter' && gate.ring && gate.box, gate);
+  check('分鏡驗收③：站在裂口門口，入口比主角大三倍以上（面積 ' + gate.area + ' 倍、高 ' + gate.gh + ' 對 ' + gate.fh + 'px），在畫面裡', gate.area >= 3 && gate.gh >= gate.fh * 1.5 && gate.inV, gate);
+  await at(pg, 'sj10', 10, 'clear', 1); await pg.waitForTimeout(60);
   const sp = await pg.evaluate(() => { const e = document.querySelector('[data-testid=o3-spot-liekou]'); return e && e.dataset.o3for; });
   check('站在神骨堆、霧牆前時，裂口的入口是「走過去」（o3-spot-liekou＝spot-liekou；結算見上一條）', sp === 'spot-liekou', sp);
 
@@ -272,8 +271,8 @@ const redFrac = (page) => page.evaluate(() => {
     await look('19-liekou-cultist', 'sj15', 10, -12.2, 2.4, 8);
     await look('20-liekou-bearers', 'sj10', 10, 9.0, 2.0, 10);
     await look('21-liekou-pit-closeup', 'sj10', 10, -1.4, -6.0, 15);
-    // 地城外景（預覽：裂口門口站的地方看過去；名牌與點擊框藏著）
-    for (const [n, hr] of [['11-liekou-gate-day', 10], ['12-liekou-gate-dusk', 18.5], ['13-liekou-gate-night', 22]]) { await at(pg, 'sj10', hr, 'clear', 1); await pg.waitForTimeout(80); await pg.evaluate((hr) => { window.SHL_LOCAL3D._t.preview('liekou', null, hr); window.SHL_STAGE3D_DATA.RIFT.lay(); }, hr); await pg.waitForTimeout(80); await shot('devart3p-' + n, pg); await pg.evaluate(() => window.SHL_LOCAL3D._t.preview()); }
+    // 地城外景：到了裂口門口（還沒下去）
+    for (const [n, hr] of [['11-liekou-gate-day', 10], ['12-liekou-gate-dusk', 18.5], ['13-liekou-gate-night', 22]]) { await at(pg, 'liekou', hr, 'clear', 1); await pg.waitForTimeout(150); await shot('devart3p-' + n, pg); }
     // 紅霧潮前後
     for (const [n, id] of [['22-kugu-redmist', 'kugu'], ['23-sj15-redmist', 'sj15']]) { await red(id, 1); await pg.waitForTimeout(150); await shot('devart3p-' + n, pg); }
     await red('kugu', 0);

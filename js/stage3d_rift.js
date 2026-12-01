@@ -16,8 +16,8 @@
  *   wraiths 霧裡列隊的亡卒剪影（人數, 間距, 轉向）｜redbanner 被霧染紅的破曉旗｜cairn0 一圈小石（拜裂教跪的地方）
  * ・背景人、照何時開關的擺件用 A 包的 crowd／timed；「何時」多的條件（SD.TAGS，只讀狀態、只影響畫面）：tide 獸潮正在（S.world.tide）、pretide 獸潮快來了、
  *   redmist 紅霧潮正打著、riftx 紅霧潮過後裂口異動（同 js/game.js aftermathInfo 的 rift）、clear 接了「裂口殘影」清窟委託、xun 知道馬獸棚了（隱藏地點）。
- * ・地城外景：酉神裂口是地城（到了是地城門口 dun-door，「進入」是 dun-enter）。這裡把外景照一般地點做好：AREA.liekou.dunGate 登記入口物件的位置與外框、對到 dun-enter；
- *   INTER.liekou.liekou.objs 的 riftgate 也對到 dun-enter（F 包的「地城門口外景」合進來後，在它的表登記 liekou → AREA.liekou 就接上）。站在 sj10、sj15 時，入口是「走過去」（o3-spot-liekou）。 */
+ * ・地城外景：酉神裂口是地城（到了是地城門口 dun-door，「進入」是 dun-enter）。照 DEV-ART3-o 的做法登記 SD.DUNGATE.liekou＝'liekou'：到了門口先畫這張外景；
+ *   INTER.liekou.liekou.objs 的 riftgate（棧道頂）＝dun-enter。AREA.liekou.dunGate 留著入口的位置與外框（測試量大小用）。站在 sj10、sj15 時，入口是「走過去」（o3-spot-liekou）。 */
 'use strict';
 
 (function () {
@@ -387,6 +387,7 @@
   SD.TAGS = SD.TAGS || {};
   AREAS.forEach((a) => { SD.TAGS[a] = (W, S, tag) => { const f = W.riftF = flags(S); Object.keys(f).forEach((k) => { if (f[k]) tag(k); }); }; });
   Object.assign(SD.AREA, { kugu: KUGU, liekou: LIEKOU });
+  SD.DUNGATE = SD.DUNGATE || {}; SD.DUNGATE.liekou = 'liekou';   // DEV-ART3-o 的地城外景：到了裂口門口（還沒下去）先畫這張；棧道頂＝dun-enter
 
   // ================== 互動物件（SD.INTER）：每個小地點身邊的營地、柴、翻找處、採集點；objs＝畫了、對到按鈕的東西 ==================
   SD.INTER.kugu = {
