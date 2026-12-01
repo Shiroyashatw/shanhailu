@@ -84,3 +84,30 @@
 .lc3 .lc-pc::before, .lc3 .lc-pc::after { display: none; }
 .lc3 .bld { z-index: auto; }
 .lc3 .bld > span { z-index: 3; } /* 立體場景裡前後的房子外框會疊：名牌一律在可點框之上 */
+/* DEV-ART3-c 立體場景的互動：物件就是按鈕。點擊框透明（高亮在 3D 裡做）；小卡、小選單；野外的行動列收成「行動清單」 */
+.wildscene.lc3 { height: 556px; }
+.lc3 .gpt, .lc3 .gpt:hover, .lc3 .gpt.fire, .lc3 .gpt.fire.lit, .lc3 .o3hit { background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+.lc3 .gpt > .px, .lc3 .gptl { visibility: hidden; }
+.lc3 .o3hit { position: absolute; z-index: 2; cursor: pointer; }
+.lc3 .gpt[aria-disabled=true] { cursor: default; }
+.lc3 [data-o3]:focus { outline: none; }
+.lc3 [data-o3]:focus-visible { outline: 1px dashed rgba(236, 229, 212, .7); outline-offset: 2px; }
+.lc3 .bld:hover { border-color: transparent; background: none; }
+.lc3 .lc-layer { z-index: 1; }
+.lc3 .lc-pc[data-o3] { pointer-events: auto; cursor: pointer; }
+.lc3 .walkers { z-index: 3; } /* 路人可點（扒錢袋、對路人下手）：在房子的點擊框之上 */
+.lc3 .walker.o3w { pointer-events: auto; cursor: pointer; }
+.lc3.lc-walk [data-o3], .lc3.lc-walk .o3card { visibility: hidden; }
+.o3card { position: absolute; z-index: 9; pointer-events: none; min-width: 96px; max-width: 220px; padding: 5px 9px 6px; background: rgba(236, 229, 212, .95); color: #1e1b17; border: 1px solid rgba(43, 38, 32, .6); box-shadow: 1px 2px 0 rgba(20, 18, 16, .35); font-size: 12px; line-height: 17px; display: flex; flex-direction: column; }
+.o3card b { font-family: var(--serif); font-size: 14px; line-height: 19px; }
+.o3card em { font-style: normal; color: #a8332a; font-weight: 700; }
+.o3menu { position: absolute; z-index: 10; display: flex; flex-direction: column; gap: 3px; padding: 5px; background: rgba(236, 229, 212, .96); border: 1px solid rgba(43, 38, 32, .7); box-shadow: 1px 2px 0 rgba(20, 18, 16, .35); }
+.o3menu .o3mi { height: 26px; justify-content: flex-start; text-align: left; white-space: nowrap; background: rgba(255, 252, 244, .9); color: #1e1b17; border-color: rgba(43, 38, 32, .45); font-size: 12px; }
+.o3menu .o3mi:hover, .o3menu .o3mi:focus { border-color: #a8332a; color: #a8332a; }
+.o3menu .o3mi.off { color: #7a7266; }
+.btn.o3list { position: absolute; left: 6px; top: 562px; width: 784px; height: 24px; font-size: 12px; justify-content: flex-start; padding: 0 10px; color: var(--ink-2); }
+.gbtns.o3c { display: none; }
+.gbtns.o3c.o3open { display: flex; top: 504px; z-index: 8; background: rgba(16, 15, 12, .92); padding: 3px; left: 3px; width: 790px; }
+.recipes.o3c { display: none; }
+.recipes.o3c.o3open { display: block; top: 432px; z-index: 8; background: rgba(16, 15, 12, .95); }
+.recipes .o3x { position: absolute; right: 4px; top: 4px; height: 20px; font-size: 11px; padding: 0 8px; z-index: 2; }
