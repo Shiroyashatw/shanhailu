@@ -5,6 +5,7 @@
  *   openBench(page, bid)：進建築、點工作台卡（原本那顆「打開」鈕）。
  *   talk(page, who)：建築裡＝打開對話面板；街上＝點那個人（npc-<who>）。
  *   hash(s)：結算結果的指紋（舊面板拿掉後，「新舊結算一樣」改成對固定的期望值）。
+ *   patch(page)：既有測試一行接上——page.click／waitForSelector／$eval…遇到 data-testid 時先 reach（不改斷言，只改走法）。
  * 子頁只是畫面狀態，切子頁不改規則；查表找不到時才逐頁找（逐頁會留下門路的「看見」，所以先查表）。 */
 'use strict';
 // testid → 所在子頁（照 SPEC-UI2 5.1 的入口定義）；'talk'＝對話面板

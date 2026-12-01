@@ -151,8 +151,10 @@ async function open(browser, base, qs) {
   const sp = await ev(page, `const ns = D.PLACES.huiyao.street.filter((n) => q('npc-' + n)); return ns.map((n) => { const r = q('npc-' + n).getBoundingClientRect(), c = document.querySelector('.plan').getBoundingClientRect(); return [n, Math.round(r.top - c.top)]; });`);
   const low = sp.slice().sort((a, b) => b[1] - a[1])[0];
   await click(page, 'npc-' + low[0]);
-  const st = await ev(page, `const d = q('street-dialog'), f = q('npc-${low[0]}'), r = f.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { up: d.classList.contains('up'), seen: !!h && (h === f || f.contains(h)) };`);
-  check('[UI2-f 版面] 街上的對話面板：人站在下半條街（' + low[0] + '）時面板貼上緣，點的那個人看得見', (low[1] <= 280 || st.up) && st.seen, { low, st });
+  const st = await ev(page, `const d = q('street-dialog'), f = q('npc-${low[0]}'), r = f.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); const pr = d.getBoundingClientRect(); return { up: d.classList.contains('up'), seen: !!h && (h === f || f.contains(h)), hit: h && (h.getAttribute('data-testid') || h.className), fig: [Math.round(r.top), Math.round(r.bottom)], panel: [Math.round(pr.top), Math.round(pr.bottom)] };`);
+  check('[UI2-f 版面] 街上的對話面板縮矮（高 ' + (st.panel[1] - st.panel[0]) + '，原本 234）；點站得最低的人（' + low[0] + '）時他看得見（蓋到時面板挪到他頭頂上方）', st.seen && st.panel[1] - st.panel[0] < 234, { low, st });
+  const st2 = await ev(page, `const f = q('npc-${low[0]}'); f.style.top = '440px'; TK.after(document.getElementById('col-center')); const d = q('street-dialog'), a = d.getBoundingClientRect(), r = f.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { up: d.classList.contains('up'), seen: !!h && (h === f || f.contains(h)), above: a.bottom <= r.top };`);
+  check('[UI2-f 版面] 人站在街的最下緣（把他挪到 440 再排一次）：面板挪到他頭頂上方，人看得見', st2.up && st2.seen && st2.above, st2);
   await shot(page, 'devui2f-t-street-' + low[0] + '.jpg');
   await ui(page, `G.streetClose()`);
   // 3f 里程碑橫幅不蓋建築標頭

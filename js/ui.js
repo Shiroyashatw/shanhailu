@@ -405,6 +405,8 @@
     if (WUI && WUI.mount) WUI.mount($C); // DEV-MAP2：地圖的瓦片、滾輪與拖曳（不是地圖畫面時順便閒置預畫）
     if (TRX) TRX.after(); // DEV-ART2-c
     if (window.SHL_BENCH) window.SHL_BENCH.after(S); // DEV-UI2-b：工作台的器具畫、剛放進爐口的料落下
+    if (BPX && BPX.after) BPX.after($C); // DEV-UI2-f：建築面板「這裡」那一塊寫不下的整行拿掉（不切半行）
+    if (window.SHL_TALK && window.SHL_TALK.after) window.SHL_TALK.after($C); // DEV-UI2-f：街上的對話面板蓋到點的那個人時，改到上半
     $C.setAttribute('data-scene', TRX && TRX.playing() ? 'trip' : S.scene);
   }
   // 探查鈕：每個地點都有
@@ -613,7 +615,7 @@
     if (HDX) h += HDX.townHtml(S); // DEV-HAND：對路人下手、扛著的人
     if (RLX) h += RLX.townHtml(S); // DEV-RENLU-W：人路（盯梢、攔截）
     h += walkersHtml(S, P.plan);
-    if (S.street && window.SHL_TALK) { const sp = spots[P.street.indexOf(S.street)]; h += window.SHL_TALK.streetHtml(S, !!(sp && sp[1] > 280)); } // DEV-UI2-c：對話面板（舊的 streetDialog 在 UI2-f 拿掉）；UI2-f：人站在下半條街時面板改貼上緣，不蓋住他
+    if (S.street && window.SHL_TALK) h += window.SHL_TALK.streetHtml(S); // DEV-UI2-c：對話面板（舊的 streetDialog 在 UI2-f 拿掉）
     h += '</div>';
     if (GNX) h += GNX.wakeHtml(S); // DEV-GUIDE-b：醒來面板（中欄右半，不蓋街中央）
     h += cityBar(S, hurt, td);

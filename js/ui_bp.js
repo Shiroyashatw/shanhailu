@@ -360,5 +360,13 @@ window.SHL_BP = (function () {
     if (!s && /^[1-6]$/.test(ev.key)) { const e = list[+ev.key - 1]; if (e && !cardOff(S, e)) { ev.preventDefault(); go(e.id); } return true; }
     return false;
   }
-  return { on, html, ovHtml, go, sub, act, key, entries: (S, B) => entries(S || G.state, B || G.bld()).map((e) => e.id), ENTRY };
+  // UI2-f：「這裡」那一塊放不下的整段拿掉（overflow 藏起來的字還算在版面上，會跟日誌疊在一起），最後一段若只剩標題也拿掉
+  function after(root) {
+    const box = root && root.querySelector('.bpinfo'); if (!box) return;
+    const lim = box.getBoundingClientRect().bottom + 0.5;
+    for (let el = box.lastElementChild; el && el.getBoundingClientRect().bottom > lim; el = box.lastElementChild) el.remove();
+    while (box.lastElementChild && box.lastElementChild.tagName === 'H4') box.lastElementChild.remove();
+    if (!box.children.length) box.remove();
+  }
+  return { on, html, ovHtml, after, go, sub, act, key, entries: (S, B) => entries(S || G.state, B || G.bld()).map((e) => e.id), ENTRY };
 })();

@@ -57,7 +57,7 @@ window.SHL_TALK = (function () {
     return '<button class="' + cls + '"' + (x.off ? ' disabled' : '') + at + ' data-testid="' + esc(x.tid) + '" data-grp="' + x.grp + '"' + (i < 9 ? ' data-n="' + (i + 1) + '"' : '') + (x.note ? ' title="' + esc(x.note) + '"' : '') + '>'
       + '<b>' + esc(x.label) + '</b>' + (sub ? '<small' + (x.off ? ' class="red"' : '') + '>' + esc(sub) + '</small>' : '') + '</button>';
   }
-  function panel(S, who, ctx, tid, up) {
+  function panel(S, who, ctx, tid) {
     const CH = W('SHL_CHILD'), N = W('SHL_NPC'), isKid = !!(CH && who === CH.NPC), St = STR(), GN = D.PPL.GNAME;
     const L = P().acts(who, ctx);
     const p = isKid ? CH.curKid() : N && N.holderOf ? N.holderOf(who) : null;
@@ -75,7 +75,7 @@ window.SHL_TALK = (function () {
     }
     const sayT = ctx.bid ? S.say && S.say.text : S.say && S.say.npc === who && S.say.text;
     const ico = isKid ? (W('SHL_ICONS') && W('SHL_ICONS').has('fig_child') ? '<i class="px ic-fig_child" style="width:112px;height:112px"></i>' : '<span class="gl nofc">孩</span>') : face(who, 112);
-    let h = '<div class="sdlg tkp' + (ctx.bid ? ' inbld' : '') + (up ? ' up' : '') + '" data-testid="' + tid + '" data-who="' + esc(who) + '"' + (isKid ? ' data-kid="' + (p ? p.pid : '') + '"' : '') + '>';
+    let h = '<div class="sdlg tkp' + (ctx.bid ? ' inbld' : '') + '" data-testid="' + tid + '" data-who="' + esc(who) + '"' + (isKid ? ' data-kid="' + (p ? p.pid : '') + '"' : '') + '>';
     h += '<div class="tkhead"><div class="sface tkface">' + ico + '</div><div class="sname tkname">' + name + '<span class="sub">' + sub + '</span></div>';
     h += '<div class="stext tksay" data-testid="say">' + esc(sayT || '……') + '</div>';
     h += '<div class="tkside" data-testid="talk-side">' + side(S, who, p) + '</div></div>';
@@ -93,7 +93,15 @@ window.SHL_TALK = (function () {
     return h + '</div>';
   }
   function bldHtml(S) { if (!bldOpen(S)) return ''; return panel(S, G.bld().npc, { where: 'bld', bid: S.townTab }, 'talk-panel'); }
-  function streetHtml(S, up) { return panel(S, S.street, { where: 'street' }, 'street-dialog', up); } // up：人站在下半條街，面板貼上緣（UI2-f）
+  function streetHtml(S) { return panel(S, S.street, { where: 'street' }, 'street-dialog'); }
+  // UI2-f：街上的面板蓋住點的那個人（他站在下半條街）時，整塊挪到他頭頂上方（排版後量，平面圖與地方場景的站位都算得到）；上面放不下（會蓋到右上角那兩排鈕）就留在原處
+  function after(root) {
+    const d = root && root.querySelector('.sdlg.tkp:not(.inbld)'), f = d && root.querySelector('[data-testid="npc-' + d.getAttribute('data-who') + '"]'), pl = d && d.offsetParent;
+    if (!f || !pl) return;
+    const a = d.getBoundingClientRect(), b = f.getBoundingClientRect(), P = pl.getBoundingClientRect(), top = Math.floor(b.top - P.top - 6 - a.height);
+    if (a.top >= b.bottom || a.bottom <= b.top || top < 64) return;
+    d.classList.add('up'); d.style.top = top + 'px';
+  }
 
   // ---------- 動作 ----------
   function focus(sel) { const f = () => { const el = document.querySelector(sel); if (el) el.focus({ preventScroll: true }); }; f(); setTimeout(f, 0); } // 重畫是同步的；按鍵觸發時那一下的預設動作之後再補一次
@@ -133,5 +141,5 @@ window.SHL_TALK = (function () {
     if (/^[1-9]$/.test(ev.key)) { ev.preventDefault(); ev.stopImmediatePropagation(); const b = box.querySelectorAll('.tki')[+ev.key - 1]; if (b && !b.disabled) b.click(); }
   }, true);
 
-  return { on: () => ON, bldOpen, bldHtml, streetHtml, act, open, state: () => ({ open: !!(G.state && bldOpen(G.state)), msg: msg && msg.text }) };
+  return { on: () => ON, bldOpen, bldHtml, streetHtml, after, act, open, state: () => ({ open: !!(G.state && bldOpen(G.state)), msg: msg && msg.text }) };
 })();
