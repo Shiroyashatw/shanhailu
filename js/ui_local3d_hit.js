@@ -126,10 +126,11 @@
     return o;
   }
   // 營地：踩平的一片空地、一圈石頭的火塘、坑裡的柴、後面一根當凳子的圓木、旁邊堆著身上帶的柴（最多 4 根）；生了火有火苗、煙、地上的暖色光池（光照到四周走 uP1：W.fireLight）
-  function firepit(W, at) {
+  function firepit(W, at, basin) {   // basin：城裡的營地＝破鐵盆加幾塊磚（DEV-ART3-i 後巷；不是野外的石圈）
     const Gp = new T.Group(); Gp.position.set(at[0], 0, at[1]);
-    const clear = X.mesh(new T.CircleGeometry(2.0, 20), mat({ map: itx('camp'), alphaTest: 0.5 }), false, true); clear.rotation.x = -Math.PI / 2; clear.position.y = 0.012; clear.scale.set(1.2, 0.95, 1); Gp.add(clear);
-    Gp.add(inst(new T.DodecahedronGeometry(0.2, 0), stoneMat(W), Array.from({ length: 12 }, (_, k) => { const a = k / 12 * Math.PI * 2; return [Math.cos(a) * 0.66, 0.12, Math.sin(a) * 0.52, k, k * 2, 0, 1, 0.7, 1]; })));
+    if (!basin) { const clear = X.mesh(new T.CircleGeometry(2.0, 20), mat({ map: itx('camp'), alphaTest: 0.5 }), false, true); clear.rotation.x = -Math.PI / 2; clear.position.y = 0.012; clear.scale.set(1.2, 0.95, 1); Gp.add(clear); }
+    if (basin) { const ir = mat({ color: 0x2c2420, specular: 0x333333, shininess: 20, flatShading: true }), b = X.mesh(new T.CylinderGeometry(0.62, 0.5, 0.3, 9, 1, true), ir); b.material.side = T.DoubleSide; b.position.y = 0.2; b.rotation.z = 0.06; Gp.add(b); Gp.add(inst(new T.BoxGeometry(0.34, 0.16, 0.18), mat({ map: X.rep('brick', W.pal) }), [[-0.45, 0.03, 0.42, 0, 0.3, 0], [0.5, 0.03, 0.38, 0, -0.4, 0], [0.05, 0.03, -0.55, 0, 0.1, 0], [-0.75, 0.08, -0.1, 0.3, 1.2, 0], [0.82, 0.03, -0.2, 0, 0.9, 0]])); }
+    else Gp.add(inst(new T.DodecahedronGeometry(0.2, 0), stoneMat(W), Array.from({ length: 12 }, (_, k) => { const a = k / 12 * Math.PI * 2; return [Math.cos(a) * 0.66, 0.12, Math.sin(a) * 0.52, k, k * 2, 0, 1, 0.7, 1]; })));
     const ashM = mat({ color: 0x4a4642, emissive: new T.Color(0xff5a1a), emissiveIntensity: 0 }), ash = X.mesh(new T.CircleGeometry(0.4, 10), ashM, false, true); ash.rotation.x = -Math.PI / 2; ash.position.y = 0.03; Gp.add(ash);
     const logM = mat({ color: 0x2e2018 }), logG = new T.CylinderGeometry(0.06, 0.07, 0.8, 6);
     Gp.add(inst(logG, logM, [[0, 0.1, 0, Math.PI / 2, 0, 0.5], [0, 0.12, 0, Math.PI / 2, 0, -0.6], [0, 0.16, 0, Math.PI / 2, 0, 1.6]]));
@@ -269,8 +270,8 @@
     o.g.scale.setScalar(k); o.box = [x + (b[0] - x) * k, 0, z + (b[2] - z) * k, x + (b[3] - x) * k, b[4] * k, z + (b[5] - z) * k]; if (o.stand) o.stand = [x + (o.stand[0] - x) * k, z + (o.stand[1] - z) * k];
     return o;
   }
-  // DEV-ART3-j：物件站在地面上（擺設表有高低時抬到地面高度；只抬一次，外框跟著抬）
-  function lift(W, o) { if (!W.hy || o.y !== undefined) return o; const y = o.y = W.hy(o.g.position.x, o.g.position.z); o.g.position.y += y; if (o.box) { o.box = o.box.slice(); o.box[1] += y; o.box[4] += y; } if (o.stand) o.stand = o.stand.slice(); return o; }
+  // DEV-ART3-j：物件站在地面上（X.hAt：坡、凹地、平台、台階；只抬一次，外框跟著抬）
+  function lift(W, o) { if (o.y !== undefined) return o; const y = o.y = X.hAt(W, o.g.position.x, o.g.position.z); if (!y) return o; o.g.position.y += y; if (o.box) { o.box = o.box.slice(); o.box[1] += y; o.box[4] += y; } if (o.stand) o.stand = o.stand.slice(); return o; }
   // 畫在場景裡、對到某顆按鈕的東西（鎮上：INTER.town；DEV-ART3-j 野外：INTER[區][小地點].objs）：{ id, k 名字, at（W.boxes 的鍵或擺設表 props 的種類）或 box [x0, y0, z0, x1, y1, z1], r, to 點了等於點哪個 testid, ring [rx, rz, cx, cz]＝腳下的亮環（那顆按鈕在、沒反灰、建築沒打烊才亮） }
   function objsOn(W, el, A, list, seen) {
     (list || []).forEach((t) => {
@@ -323,7 +324,7 @@
       const fe = el.querySelector('.gpt.fire');
       if (fe) {
         const key = loc + ':fire'; let o = H.objs[key];
-        if (!o) { o = grow(firepit(W, I.fire || [st[0], st[1] + 2.4]), I.scale); o.key = key; H.objs[key] = o; }
+        if (!o) { o = grow(firepit(W, I.fire || [st[0], st[1] + 2.4], I.basin), I.scale); o.key = key; H.objs[key] = o; }
         o.set(!!S.fire, woodN(), COOKOPEN); show(o); H.camp = o;
         const f = W.fireLight; f.position.set(o.g.position.x, o.g.position.y + 0.7, o.g.position.z); f.userData.base = S.fire ? 1.0 : 0; f.intensity = f.userData.base * (SD.MOOD[W.phase] || SD.MOOD.day).lamp;
         H.poolM.opacity = W.phase === 'night' ? 0.3 : W.phase === 'dusk' || W.phase === 'dawn' ? 0.38 : 0.42;

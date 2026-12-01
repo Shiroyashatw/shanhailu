@@ -1,6 +1,7 @@
 /* 《山海錄》DEV-ART3-j 立體場景的通用地形：地面高低（N4 坡與凹地）、水面與岸（N3 溪、河；沼之後在上面加顏色與冒泡）、成片樹林（N6）、貼地霧帶（N7）。
  * 須在 js/stage3d_data.js 之後、js/ui_local3d.js 之前載入；掛在 SHL_STAGE3D_DATA.TERRAIN。擺設表（SD.AREA[區]）多這幾欄，沒寫的地方一切照舊（地面是一整張平面）：
- *   terrain  [['mound', x, z, rx, rz, h, top], …]  一塊隆起（h>0：坡、土丘）或凹地（h<0）；rx、rz 半徑，top＝頂上平的那一圈（0–0.9，沒寫＝0）。幾塊疊加。
+ *   levels   （js/ui_local3d.js 的平台、台階那一欄）多一種：{ k: 'mound', at: [x, z], rr: [rx, rz], h, top }＝一塊隆起（h>0：坡、土丘）或凹地（h<0），
+ *            rr 半徑，top＝頂上平的那一圈（0–0.9，沒寫＝0）；幾塊疊加，地面照著起伏（hAt 的連續部分）。
  *   water    [{ pts: [[x, z], …], w: 寬, depth: 深, bank: 岸寬, kind: 'stream'|'river'|'marsh', flow: 流速（單位／秒，0＝不流）, col: [深, 淺] }]
  *            沿折線（自動圓滑）挖一道低槽、蓋一條會流的水面；岸是一圈濕泥（烘在地面貼圖裡）。wet(A, x, z) 判斷那一點在不在水裡（人不站進去）。
  *   forest   [{ zones: [[x, z, rx, rz], …], n: 棵數, kinds: [['grove', 寬, 高], …], size: [最小, 最大], gap: 間距, sway: 搖幅, seed, tint: [深, 淺] }]
@@ -49,16 +50,18 @@
 
   // ================== 高度 ==================
   function moundAt(t, x, z) {
-    const d = Math.hypot((x - t[1]) / t[3], (z - t[2]) / t[4]); if (d >= 1) return 0;
-    const top = t[6] || 0; return t[5] * (d <= top ? 1 : 0.5 + 0.5 * Math.cos(Math.PI * (d - top) / (1 - top)));
+    const d = Math.hypot((x - t.at[0]) / t.rr[0], (z - t.at[1]) / t.rr[1]); if (d >= 1) return 0;
+    const top = t.top || 0; return t.h * (d <= top ? 1 : 0.5 + 0.5 * Math.cos(Math.PI * (d - top) / (1 - top)));
   }
+  // 連續的高度（js/ui_local3d.js hAt 加在平台、台階上）：A.levels 裡的 { k: 'mound' } 疊加，再挖 water 的槽；兩樣都沒有＝null（地面照舊是平面）
   function field(A) {
-    if (!A.terrain && !A.water) return null;
+    const T = (A.levels || []).filter((q) => q.k === 'mound');
+    if (!T.length && !A.water) return null;
     if (A._hy) return A._hy;
-    const T = A.terrain || [], Ws = (A.water || []).map(prep);
+    const Ws = (A.water || []).map(prep);
     return (A._hy = (x, z) => {
       let h = 0;
-      for (let i = 0; i < T.length; i++) if (T[i][0] === 'mound') h += moundAt(T[i], x, z);
+      for (let i = 0; i < T.length; i++) h += moundAt(T[i], x, z);
       for (let i = 0; i < Ws.length; i++) { const s = Ws[i], d = dist(s, x, z); if (d < s.hw + s.bank) { const k = sm(s.hw + s.bank, s.hw * 0.6, d); h = h * (1 - k) - s.depth * k; } }
       return h;
     });
@@ -180,7 +183,7 @@
   }
   // N6 成片樹林：回傳 { trees: [[x, z, 寬, 高], …], meshes }
   function forest(W, X, f) {
-    const T = X.T(), A = W.A, r = ART.rng(f.seed || 17), hy = W.hy || (() => 0), pitch = A.cam.pitch * Math.PI / 180, clr = W.clear || (W.clear = clearOf(W));
+    const T = X.T(), A = W.A, r = ART.rng(f.seed || 17), hy = (x, z) => X.hAt(W, x, z), pitch = A.cam.pitch * Math.PI / 180, clr = W.clear || (W.clear = clearOf(W));
     const kinds = f.kinds || [['grove', 2.6, 3.6]], vars = f.vars || 3, gap = f.gap || 1.2, sz = f.size || [0.8, 1.25], zones = f.zones, area = zones.reduce((s, q) => s + q[2] * q[3], 0);
     const groups = [];
     kinds.forEach((kd, ki) => { for (let v = 0; v < vars; v++) groups.push({ kd, ki, cv: ART.standTex(kd[0], W.pal, (f.seed || 17) * 7 + ki * 31 + v * 13 + 1), list: [] }); });
@@ -245,7 +248,7 @@
     return c;
   }
   function fogband(W, X, f, i) {
-    const T = X.T(), hy = W.hy || (() => 0), clr = W.clear || (W.clear = clearOf(W)), nx = Math.max(2, Math.ceil(f.w / 0.5)), nz = Math.max(2, Math.ceil(f.d / 0.5));
+    const T = X.T(), hy = (x, z) => X.hAt(W, x, z), clr = W.clear || (W.clear = clearOf(W)), nx = Math.max(2, Math.ceil(f.w / 0.5)), nz = Math.max(2, Math.ceil(f.d / 0.5));
     const g = new T.PlaneGeometry(f.w, f.d, nx, nz), p = g.attributes.position, uv = g.attributes.uv, col = new Float32Array(p.count * 4), y0 = (f.y === undefined ? 0.35 : f.y) + hy(f.at[0], f.at[1]);
     for (let k = 0; k < p.count; k++) {
       const lx = p.getX(k), lz = -p.getY(k), x = f.at[0] + lx, z = f.at[1] + lz;
@@ -265,7 +268,7 @@
   }
   // 光柱：白天、天晴、從樹縫斜照下來（加法混色的長條，面向鏡頭）
   function shaft(W, X, s) {
-    const T = X.T(), hy = W.hy || (() => 0), m = new T.Mesh(new T.PlaneGeometry(s.w || 0.9, s.h || 7), new T.MeshBasicMaterial({ map: X.tx(ART.beamTex()), color: 0xfff0c8, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, fog: false, side: T.DoubleSide }));
+    const T = X.T(), hy = (x, z) => X.hAt(W, x, z), m = new T.Mesh(new T.PlaneGeometry(s.w || 0.9, s.h || 7), new T.MeshBasicMaterial({ map: X.tx(ART.beamTex()), color: 0xfff0c8, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, fog: false, side: T.DoubleSide }));
     m.position.set(s.at[0], (s.h || 7) / 2 * 0.8 + hy(s.at[0], s.at[1]), s.at[1]); m.rotation.set(-W.A.cam.pitch * Math.PI / 180 * 0.5, 0, -0.42); m.renderOrder = 4; m.userData.o3ov = 1; W.scene.add(m);
     W.anim.push((t) => { const on = W.phase === 'day' && !(W.wx && (W.wx.rain || W.wx.snow)); m.visible = on; m.material.opacity = on ? (s.k || 0.22) * (W.wx && W.wx.sun ? W.wx.sun : 1) * (0.85 + 0.15 * Math.sin(t * 0.5 + s.at[0])) : 0; });
     return m;

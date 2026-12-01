@@ -1,9 +1,9 @@
 /* 《山海錄》DEV-ART3-j 立體場景——荒野一：野徑岔口（chakou：岔路石 gd21、岔口小祠 yj02、岔口黑攤 heitan）、岔口路障（luzhang）、青霧藥林（qingwu：止血草叢 yj11、清心葉坡 yj12、藥林鐵脈 yj13、藥農棚 yj15）。
  * 須在 js/stage3d_terrain.js 之後、js/ui_local3d.js 之前載入；掛在 SHL_STAGE3D_DATA 的 PAL、STYLE、AREA、INTER、PROPS、FIGC。分鏡：docs/design/scene-boards-huiyao-v0.1.md 4.1、4.2、4.4。
  * ・地形用 js/stage3d_terrain.js 的通用欄位（terrain 坡與凹地、water 溪、forest 成片的樹與草、fog 霧帶、shafts 光柱、patches 地面的一片顏色）。
- * ・when(S, W)：日夜與「出事時」（只讀狀態、只影響畫面）→ 名字→看不看得見；decor（背景人）、owned（擺件）、lights 第 8 欄用這些名字。
+ * ・背景人（crowd）與照何時開關的擺件（timed）用 A 包的寫法（js/stage3d_kit.js）；「何時」多的條件在 SD.TAGS（只讀狀態、只影響畫面）：
  *   斷路幫搶地盤（SHL_DARK 的 gangUntil）、據點被端（世界的 region.crew < 1）、路障被拆（SHL_QQ.razed）、匪勢（region.B ≥ 50）、藥農被勒索（SHL_QQ.herbQ）、時疫（SHL_EVT 的 plague）、秋天（霧更濃）。
- * ・背景人（decor）純畫面、不可點、不進規則；換色與姿勢（FIGC）：藥農的蓑衣、斷路幫的雜色衣、頭目、老人；蹲（SHL_STAND.pose 的 crouch）、走、提燈；加畫背簍、膝上的刀。
+ * ・背景人純畫面、不可點、不進規則；姿勢用 SHL_STAND.person，換色補三種（farmer 蓑衣、farmerb 背背簍的藥農、thugk 膝上擱刀的斷路幫）與狼的剪影（beast:wolf）。
  * ・斷路幫窩（duanluwo）是隱藏地點：岔口的畫面不畫、不指它的方向。 */
 'use strict';
 
@@ -66,65 +66,44 @@
     tall: 1, density: '密：北邊岩壁、岩壁下一片濕林，林間一塊空地；溪從左上斜流到左下，溪邊一間藥農棚',
     landmarks: ['藥農棚與一排蓑衣（暖色）', '岩壁上往下淌的鏽痕', '南坡葉背翻銀的清心葉', '東緣貼地的紅莖草', '貼地的霧帶'], backdrop: 'wethills' };
 
-  // ================== 背景人：換色、姿勢（FIGC；js/ui_local3d.js figTex 先問這裡） ==================
-  // 名字：[換色]、'w:名'（走路那一幀）、'lamp:名'（提燈）、'p:crouch:名'（蹲／坐，側面；dir 2＝朝右）；後面可接 ':basket'（背簍）、':blade'（刀）。另有 'wolf'（狼的剪影）
-  const MAN = ['#4b4640', '#736d64', '#9c958a'];   // js/icons_stand.js 路人 man 的三個衣色（深、中、淺）
-  const VMAP = {
-    farmer: ['#4a3e20', '#7a6630', '#a88e48'], farmer2: ['#3e3a26', '#6a6236', '#968a50'],   // 藥農：蓑衣（黃褐）
-    bandit: ['#2a2622', '#5a3a2a', '#7a6a48'], bandit2: ['#262a2e', '#3e4e5a', '#8a3a2a'],   // 斷路幫：雜色、深
-    boss: ['#1e1c1a', '#6e2a1e', '#a8402e'], old: ['#5a5650', '#8a857c', '#b8b2a6'],
-  };
-  const key = (d, i) => (d[i] << 16) | (d[i + 1] << 8) | d[i + 2];
-  const pix = (c) => c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
-  let P2M = null;   // 主角的衣色 → 路人 man 的衣色（同一副圖、逐格比對出來）
-  function p2m(SS) {
-    if (P2M) return P2M; P2M = {};
-    [0, 1, 3].forEach((d) => { const a = pix(SS.fig(d, 0, false)), b = pix(SS.fig(d, 0, false, 'man')); for (let i = 0; i < a.length; i += 4) if (a[i + 3] && key(a, i) !== key(b, i)) P2M[key(a, i)] = key(b, i); });
-    return P2M;
-  }
+  // ================== 背景人的換色與狼（包住 SHL_STAND.person／animal；姿勢用 A 包的 SHL_STAND.PERSON） ==================
+  // 藥農（蓑衣、斗笠：黃褐）、farmerb＝藥農背著背簍（簍口一捆草）、thugk＝斷路幫刀擱在膝上（蹲、坐時）／垂在手邊（站時）；換色從路人 man 的衣色逐格換過來
+  const SS = window.SHL_STAND, MANC = { '#4b4640': '#4a3e20', '#736d64': '#7a6630', '#9c958a': '#a88e48', '#2b2723': '#2b2723' };
+  const key = (d, i) => '#' + [d[i], d[i + 1], d[i + 2]].map((v) => v.toString(16).padStart(2, '0')).join('');
   function recolor(src, map) {
     const c = ART.cnv(src.width, src.height), g = c.getContext('2d'); g.drawImage(src, 0, 0);
     const im = g.getImageData(0, 0, c.width, c.height), d = im.data;
-    for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; const v = map[key(d, i)]; if (v !== undefined) { d[i] = v >> 16; d[i + 1] = (v >> 8) & 255; d[i + 2] = v & 255; } }
+    for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; const v = map[key(d, i)]; if (v) { d[i] = parseInt(v.slice(1, 3), 16); d[i + 1] = parseInt(v.slice(3, 5), 16); d[i + 2] = parseInt(v.slice(5, 7), 16); } }
     g.putImageData(im, 0, 0); return c;
   }
-  const hexN = (s) => parseInt(s.slice(1), 16);
-  function wolf(flip) {   // 霧裡停下來的一隻狼：只有剪影（深灰、低頭、尾巴垂著）
-    const c = ART.cnv(16, 24), g = c.getContext('2d'), col = '#2a2e30';
-    R(g, 3, 15, 10, 4, col); R(g, 1, 13, 4, 4, col); R(g, 0, 15, 2, 2, col); R(g, 2, 12, 1, 1, col); R(g, 4, 12, 1, 1, col); R(g, 12, 15, 3, 2, col); R(g, 14, 16, 2, 3, col);
-    [3, 5, 10, 12].forEach((x) => R(g, x, 19, 1, 5, col)); R(g, 2, 14, 1, 1, '#c8b070');
-    if (flip) { const f = ART.cnv(16, 24), q = f.getContext('2d'); q.translate(16, 0); q.scale(-1, 1); q.drawImage(c, 0, 0); return f; }
-    return c;
+  const MYV = { farmer: ['man', MANC], farmerb: ['man', MANC, 'basket'], thugk: ['thug', null, 'blade'] }, PC = {};
+  if (SS && SS.person && !SS.person._j) {
+    const p0 = SS.person, a0 = SS.animal;
+    SS.person = function (name, v, fr, flip, head) {
+      const M = MYV[v]; if (!M) return p0(name, v, fr, flip, head);
+      const ck = [name, v, fr, flip, head].join(':'); if (PC[ck]) return PC[ck];
+      const c = M[1] ? recolor(p0(name, M[0], fr, flip, head), M[1]) : (() => { const s0 = p0(name, M[0], fr, flip, head), q = ART.cnv(s0.width, s0.height); q.getContext('2d').drawImage(s0, 0, 0); return q; })();
+      const g = c.getContext('2d'), mx = (x, w) => (flip ? c.width - x - w : x), side = /^(side|point|lift|squat|sit|reach|sweep)$/.test(name), low = /^(squat|sit|sitlow)$/.test(name);
+      if (M[2] === 'basket') { if (side) { const y0 = low ? 13 : 12; R(g, mx(10, 4), y0, 4, 6, '#6a5228'); R(g, mx(10, 4), y0, 4, 1, '#a8884a'); R(g, mx(10, 4), y0 + 3, 4, 1, '#8a6c38'); R(g, mx(11, 2), y0 - 2, 2, 2, '#4a8a3a'); } else { R(g, 3, 11, 10, 2, '#6a5228'); R(g, 3, 11, 10, 1, '#a8884a'); R(g, 5, 9, 2, 2, '#4a8a3a'); R(g, 9, 9, 2, 2, '#7ab84a'); } }
+      if (M[2] === 'blade') { if (low) { R(g, mx(1, 12), 19, 12, 1, '#c8ccd0'); R(g, mx(1, 12), 20, 12, 1, '#7a7e84'); R(g, mx(12, 3), 19, 3, 2, '#3a2418'); } else { R(g, mx(13, 1), 14, 1, 8, '#c8ccd0'); R(g, mx(13, 1), 13, 1, 2, '#3a2418'); } }
+      return (PC[ck] = c);
+    };
+    SS.person._j = 1;
+    SS.animal = function (id, flip) {   // 霧裡停下來的一隻狼：只有剪影（深灰、低頭、尾巴垂著）；24×16
+      if (id !== 'wolf') return a0(id, flip);
+      const ck = 'wolf:' + (flip ? 1 : 0); if (PC[ck]) return PC[ck];
+      const c = ART.cnv(24, 16), g = c.getContext('2d'), col = '#2a2e30', mx = (x, w) => (flip ? 24 - x - w : x);
+      R(g, mx(5, 14), 6, 14, 5, col); R(g, mx(2, 5), 4, 5, 5, col); R(g, mx(0, 3), 7, 3, 2, col); R(g, mx(3, 1), 3, 1, 1, col); R(g, mx(5, 1), 3, 1, 1, col); R(g, mx(18, 4), 7, 4, 2, col); R(g, mx(21, 2), 8, 2, 4, col);
+      [6, 8, 15, 17].forEach((x) => R(g, mx(x, 1), 11, 1, 5, col)); R(g, mx(3, 1), 5, 1, 1, '#c8b070');
+      return (PC[ck] = c);
+    };
+    if (SS.PERSON) { SS.PERSON.vars = SS.PERSON.vars.concat(Object.keys(MYV)); SS.PERSON.beasts = (SS.PERSON.beasts || []).concat(['wolf']); }
   }
-  const FC = {};
-  SD.FIGC = function (dir, k, lamp, v) {
-    if (typeof v !== 'string' || !/:|^(farmer2?|bandit2?|boss|old|wolf)$/.test(v)) return null;
-    const ck = dir + ':' + k + ':' + (lamp ? 1 : 0) + ':' + v; if (FC[ck]) return FC[ck];
-    const SS = window.SHL_STAND, t = v.split(':'); let i = 0, mode = 's';
-    if (t[0] === 'p' || t[0] === 'w' || t[0] === 'lamp') mode = t[i++];
-    const pose = mode === 'p' ? t[i++] : null, name = t[i++], extra = t.slice(i), flip = dir === 2;
-    if (name === 'wolf') return (FC[ck] = wolf(flip));
-    const V = VMAP[name], map = {};
-    if (V) MAN.forEach((m, j) => (map[hexN(m)] = hexN(V[j])));
-    let c;
-    if (pose) { const pm = p2m(SS), m2 = {}; Object.keys(pm).forEach((a) => { m2[a] = map[pm[a]] !== undefined ? map[pm[a]] : pm[a]; }); c = recolor(SS.pose(pose, flip), m2); }
-    else c = recolor(SS.fig(dir, mode === 'w' ? 1 : k, mode === 'lamp' || lamp, V ? 'man' : name), map);
-    const g = c.getContext('2d'), side = pose || dir === 1 || dir === 2, mx = (x, w) => (flip ? 16 - x - w : x);
-    extra.forEach((e) => {
-      if (e === 'basket') {   // 背簍：側面背在背後（朝左走＝在右邊），正面從肩上露出一圈；簍口冒一捆草
-        if (side) { const y0 = pose ? 11 : 8; R(g, mx(11, 4), y0, 4, 7, '#6a5228'); R(g, mx(11, 4), y0, 4, 1, '#a8884a'); for (let y = y0 + 2; y < y0 + 7; y += 2) R(g, mx(11, 4), y, 4, 1, '#8a6c38'); R(g, mx(12, 2), y0 - 2, 2, 2, '#4a8a3a'); R(g, mx(11, 1), y0 - 1, 1, 1, '#7ab84a'); }
-        else { R(g, 3, 6, 10, 3, '#6a5228'); R(g, 3, 6, 10, 1, '#a8884a'); R(g, 5, 4, 2, 2, '#4a8a3a'); R(g, 9, 4, 2, 2, '#7ab84a'); }
-      } else if (e === 'blade') {   // 刀：蹲著的擱在膝上，站著的垂在手邊
-        if (pose) { R(g, mx(1, 12), 17, 12, 1, '#c8ccd0'); R(g, mx(1, 12), 18, 12, 1, '#7a7e84'); R(g, mx(12, 3), 17, 3, 2, '#3a2418'); }
-        else { R(g, mx(13, 1), 12, 1, 9, '#c8ccd0'); R(g, mx(13, 1), 11, 1, 2, '#3a2418'); }
-      }
-    });
-    return (FC[ck] = c);
-  };
 
-  // ================== 擺件（SD.PROPS[種類]；js/ui_local3d.js prop() 的預設分支轉呼叫） ==================
+  // ================== 擺件（SD.PROPS[種類] = (kit, p, seed)；js/ui_local3d.js prop() 的外掛口，kit 見 kitOf） ==================
   SD.PROPS = SD.PROPS || {};
-  const PR = SD.PROPS, matOf = (c, k, make) => c.matC(c.W, k, make);
+  const PR = {};   // 這裡寫成 (c)：c＝kit 加上 p、seed
+
   // 供桌：一張矮木桌、上面兩盤野果（紅、黃）、一隻香爐（插著三炷香）
   PR.altar = (c) => {
     const { T, add, mesh, phong, wood } = c;
@@ -141,7 +120,7 @@
   };
   // 岔路石：一塊立起來的長石，正面刻一個箭頭（被磨平了一半）
   PR.waystone = (c) => {
-    const { T, add, mesh, phong } = c, st = phong({ map: c.rep('stone', c.pal), flatShading: true });
+    const { T, add, mesh, phong } = c, st = phong({ map: c.rep('stone'), flatShading: true });
     const m = add(mesh(new T.DodecahedronGeometry(0.5, 0), st), 0, 0.62, 0); m.scale.set(0.9, 1.4, 0.6); m.rotation.set(0.1, 0.4, 0.06);
     add(mesh(new T.DodecahedronGeometry(0.28, 0), st), 0.55, 0.14, 0.2).scale.y = 0.6; add(mesh(new T.DodecahedronGeometry(0.2, 0), st), -0.5, 0.1, 0.25).scale.y = 0.6;
     const cv = ART.cnv(12, 12), g = cv.getContext('2d'); R(g, 5, 3, 2, 8, '#2a2824'); R(g, 3, 5, 6, 1, '#2a2824'); R(g, 4, 4, 4, 1, '#2a2824'); R(g, 5, 2, 2, 1, 'rgba(42,40,36,.5)'); R(g, 6, 7, 1, 4, 'rgba(160,156,146,.6)');
@@ -152,12 +131,12 @@
     const { T, add, mesh, phong, dark } = c, cv = ART.cnv(40, 26), g = cv.getContext('2d');
     R(g, 0, 0, 40, 26, '#22283a'); R(g, 0, 0, 40, 1, '#c8bca0'); R(g, 0, 25, 40, 1, '#c8bca0'); R(g, 0, 0, 1, 26, '#c8bca0'); R(g, 39, 0, 1, 26, '#c8bca0'); for (let x = 4; x < 40; x += 7) R(g, x, 2, 1, 22, '#2e3650');
     const cl = add(mesh(new T.PlaneGeometry(2.5, 1.6), phong({ map: c.tx(cv) }), false), 0, 0.03, 0); cl.rotation.x = -Math.PI / 2; cl.rotation.z = 0.08;
-    add(mesh(new T.BoxGeometry(0.06, 1.8, 0.06), dark), 1.35, 0.9, -0.55).rotation.z = -0.12; c.lantern(c.W, c.G, 1.15, 1.75, -0.55, 1.1, c.pal);
+    add(mesh(new T.BoxGeometry(0.06, 1.8, 0.06), dark), 1.35, 0.9, -0.55).rotation.z = -0.12; c.lantern(c.G, 1.15, 1.75, -0.55, 1.1);
   };
   // 黑攤上亂七八糟的貨：箱、罈、一捆刀、布卷、一串銅錢、一隻鳥籠
   PR.stallgoods = (c) => {
     const { T, add, mesh, phong } = c, r = ART.rng(c.seed * 3 + 1);
-    add(mesh(c.boxU(0.4, 0.3, 0.3), phong({ map: c.rep('crate', c.pal) })), -0.8, 0.18, -0.3).rotation.y = 0.5;
+    add(mesh(c.boxU(0.4, 0.3, 0.3), phong({ map: c.rep('crate') })), -0.8, 0.18, -0.3).rotation.y = 0.5;
     add(mesh(new T.CylinderGeometry(0.12, 0.16, 0.34, 7), phong({ color: 0x4a3426 })), -0.3, 0.2, 0.3); add(mesh(new T.CylinderGeometry(0.1, 0.13, 0.28, 7), phong({ color: 0x5e4630 })), -0.05, 0.17, -0.35);
     for (let i = 0; i < 4; i++) { const b = add(mesh(new T.BoxGeometry(0.7, 0.03, 0.05), phong({ color: 0xa8acb0, specular: 0x888888, shininess: 40 })), 0.45, 0.05 + i * 0.03, -0.1 + i * 0.06); b.rotation.y = 0.3 + (r() - 0.5) * 0.3; }
     [[0xa8402e, 0.6, 0.45], [0x5e7a8a, 0.85, 0.3], [0xc9b48a, 0.2, 0.55]].forEach(([col, x, z]) => { const m = add(mesh(new T.CylinderGeometry(0.09, 0.09, 0.5, 7), phong({ color: col })), x, 0.09, z); m.rotation.z = Math.PI / 2; m.rotation.y = r(); });
@@ -180,7 +159,7 @@
   // 蒺藜橫木：一根原木架在兩副叉架上、綁滿尖刺（p[3]＝長、p[4]＝轉角、p[5]＝'down' 倒在路邊）
   PR.caltrop = (c) => {
     const { T, add, mesh, phong, wood, p, G } = c, L = p[3] || 4, down = p[5] === 'down', r = ART.rng(c.seed + 9), ir = phong({ color: 0x3a3c40, specular: 0x555555, shininess: 20, flatShading: true });
-    const log = add(mesh(c.cylU(0.17, 0.19, L, 8), phong({ map: c.rep('timber', c.pal) })), 0, down ? 0.18 : 0.95, 0); log.rotation.z = Math.PI / 2;
+    const log = add(mesh(c.cylU(0.17, 0.19, L, 8), phong({ map: c.rep('timber') })), 0, down ? 0.18 : 0.95, 0); log.rotation.z = Math.PI / 2;
     if (!down) [-L / 2 + 0.4, L / 2 - 0.4].forEach((x) => [-0.6, 0.6].forEach((a) => { const s = add(mesh(c.boxU(0.08, 1.4, 0.08), wood), x, 0.6, 0); s.rotation.x = a; }));
     const sp = new T.ConeGeometry(0.05, 0.28, 4);
     for (let i = 0; i < Math.round(L * 7); i++) { const x = -L / 2 + 0.15 + r() * (L - 0.3), a = r() * Math.PI * 2, s = add(mesh(sp, ir, false), x, (down ? 0.18 : 0.95) + Math.cos(a) * 0.26, Math.sin(a) * 0.26); s.rotation.set(a + Math.PI / 2, 0, (r() - 0.5) * 0.6); }
@@ -198,7 +177,7 @@
   };
   // 火堆：幾根燒著的柴、火苗、一圈石頭（夜裡棚前喝酒的那一堆）
   PR.bonfire = (c) => {
-    const { T, add, mesh, phong, W } = c, st = phong({ map: c.rep('stone', c.pal), flatShading: true });
+    const { T, add, mesh, phong, W } = c, st = phong({ map: c.rep('stone'), flatShading: true });
     for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2; add(mesh(new T.DodecahedronGeometry(0.15, 0), st), Math.cos(a) * 0.5, 0.08, Math.sin(a) * 0.4); }
     [0.4, -0.5, 1.6].forEach((r) => add(mesh(new T.CylinderGeometry(0.05, 0.06, 0.7, 5), phong({ color: 0x1a120c })), 0, 0.1, 0).rotation.set(Math.PI / 2, 0, r));
     const ft = c.tx(ART.standTex('flame', c.pal)), fm = phong({ map: ft, emissive: new T.Color(0xffffff), emissiveMap: ft, emissiveIntensity: 1, alphaTest: 0.5, side: T.DoubleSide });
@@ -223,15 +202,15 @@
     add(mesh(new T.ConeGeometry(0.2, 0.3, 6), phong({ color: 0x3e6a34, flatShading: true })), 0, 0.58, 0);
   };
   // 倒木：一截長了苔的圓木橫躺著
-  PR.log = (c) => { const { T, add, mesh, phong } = c; const m = add(mesh(c.cylU(0.26, 0.3, 2.4, 8), phong({ map: c.rep('timber', c.pal), color: 0x8a9a7a })), 0, 0.24, 0); m.rotation.set(0, c.p[3] || 0.4, Math.PI / 2); };
+  PR.log = (c) => { const { T, add, mesh, phong } = c; const m = add(mesh(c.cylU(0.26, 0.3, 2.4, 8), phong({ map: c.rep('timber'), color: 0x8a9a7a })), 0, 0.24, 0); m.rotation.set(0, c.p[3] || 0.4, Math.PI / 2); };
   // 鏽痕：岩壁上一道道往下淌的鏽色（貼在岩壁前的一片）；[種, x, z, 寬, 高, 離地]
   PR.rust = (c) => {
     const { T, add, mesh, phong, p } = c, w = p[3] || 1, h = p[4] || 2, cv = ART.cnv(Math.round(w * 12), Math.round(h * 12)), g = cv.getContext('2d'), r = ART.rng(c.seed + 3);
     for (let k = 0; k < w * 5; k++) { const x = r() * cv.width, L = cv.height * (0.4 + r() * 0.6); for (let y = 0; y < L; y++) R(g, x + Math.sin(y * 0.3) * 0.6, y, 1 + (y < 4 ? 1 : 0), 1, ['#6a2a14', '#8a3a1a', '#a85a2a'][Math.floor(r() * 3)]); }
     add(mesh(new T.PlaneGeometry(w, h), phong({ map: c.tx(cv), transparent: true, alphaTest: 0.3 }), false), 0, (p[5] || 0.5) + h / 2, 0);
   };
-  // 踏石：溪裡一排扁石（過溪的地方）
-  PR.stones = (c) => { const { T, add, mesh, phong, G, p } = c, st = phong({ map: c.rep('stone', c.pal), flatShading: true }); G.position.y = SD.TERRAIN.level(SD.TERRAIN.prep(c.A.water[0])) - 0.08; [[-0.7, -0.2], [0, 0.05], [0.7, 0.25]].forEach(([x, z], i) => { const m = add(mesh(new T.DodecahedronGeometry(0.28, 0), st), x, 0, z); m.scale.y = 0.45; m.rotation.y = i; }); G.rotation.y = p[3] || 0; };
+  // 踏石：溪裡一排扁石（過溪的地方；頂面在水面上一點，prop() 之後還會墊上地面高度，所以先扣掉）
+  PR.stones = (c) => { const { T, add, mesh, phong, G, p } = c, st = phong({ map: c.rep('stone'), flatShading: true }); G.position.y = SD.TERRAIN.level(SD.TERRAIN.prep(c.A.water[0])) - 0.08 - (c.W.hy ? c.W.hy(G.position.x, G.position.z) : 0); [[-0.7, -0.2], [0, 0.05], [0.7, 0.25]].forEach(([x, z], i) => { const m = add(mesh(new T.DodecahedronGeometry(0.28, 0), st), x, 0, z); m.scale.y = 0.45; m.rotation.y = i; }); G.rotation.y = p[3] || 0; };
   // 艾草：時疫時掛在藥農棚門口的一束
   PR.mugwort = (c) => { const { T, add, mesh, phong } = c; add(mesh(new T.BoxGeometry(0.02, 0.3, 0.02), phong({ color: 0x3a2a1e })), 0, 1.75, 0); const m = add(mesh(new T.ConeGeometry(0.12, 0.45, 6), phong({ color: 0x5a7a4a, flatShading: true })), 0, 1.4, 0); m.rotation.x = Math.PI; };
   // 螢火：夜裡溪邊幾點（加法混色的點，慢慢飄）
@@ -243,6 +222,8 @@
   // 一桿秤（藥農秤草）：一根橫桿、一頭吊著一捆草、一頭一顆秤砣
   PR.steelyard = (c) => { const { T, add, mesh, phong, dark } = c; add(mesh(new T.BoxGeometry(0.9, 0.03, 0.03), dark), 0, 1.15, 0).rotation.z = 0.12; add(mesh(new T.BoxGeometry(0.01, 0.3, 0.01), dark), -0.38, 0.97, 0); add(mesh(new T.ConeGeometry(0.14, 0.22, 6), phong({ color: 0x4a7a3a, flatShading: true })), -0.38, 0.78, 0); add(mesh(new T.SphereGeometry(0.06, 6, 4), phong({ color: 0x2c2e32 })), 0.4, 1.06, 0); };
 
+  Object.keys(PR).forEach((k) => { SD.PROPS[k] = (kit, p, seed) => PR[k](Object.assign({}, kit, { p, seed })); });
+
   // ================== 擺設表 ==================
   // ---------- 野徑岔口（chakou）：三條野路交在一堆熄掉的營火上；小祠在岔路正中（重心）；左下坡下凹地擺黑攤；右上枯樹林、右下一道溪 ----------
   const CHAKOU = {
@@ -251,7 +232,7 @@
     grade: { gain: [1.04, 1.0, 0.92], sat: 0.95, fill: 1.05 },
     blds: { yj02_0: { x: -2.0, z: -3.7, w: 1.7, d: 1.3, h: 1.2, wall: 'stone', base: 0.18, roof: ['pyramid', 0.85, 0.3], tile: 'tile', posts: 'wood', door: 'niche', wins: 0 } },
     marks: { heitan_0: [-10.2, -0.85, 3.8, -7.4, 0.7, 5.7] },
-    terrain: [['mound', -8.8, 4.8, 3.4, 2.6, -0.85, 0.3], ['mound', -14, -7, 6, 4, 0.9], ['mound', 13, -9, 8, 4, 1.2]],
+    levels: [{ k: 'mound', at: [-8.8, 4.8], rr: [3.4, 2.6], h: -0.85, top: 0.3 }, { k: 'mound', at: [-14, -7], rr: [6, 4], h: 0.9 }, { k: 'mound', at: [13, -9], rr: [8, 4], h: 1.2 }],
     water: [{ pts: [[18, -3.4], [13.2, -1.0], [10.0, 1.4], [8.8, 4.4], [9.8, 8.0], [11.2, 12.6]], w: 1.0, depth: 0.4, bank: 0.7, flow: 0.4, col: ['#3a4e48', '#56706a'] }],
     forest: [
       { zones: [[10.5, -7.2, 5, 2.4], [15, -3.6, 3, 2.6]], n: 16, kinds: [['deadtree', 2.5, 3.5]], size: [0.75, 1.3], gap: 1.3, seed: 21 },   // 枯樹林（鴉巢的方向；這裡只看到樹）
@@ -265,7 +246,7 @@
       ['ashheap', -0.1, 4.9, 0.4], ['armor', 0.7, 4.6], ['crows', 11, -6], ['rock', -5.6, -4.6, 0.35], ['rock', 6.4, -2.0, 0.45], ['rock', -12.6, 6.4, 0.5], ['rock', 3.6, -8.6, 0.3],
       ['deadtree', -5.8, -6.4], ['tuft', 1.8, -3.6], ['tuft', -4.6, 2.2],
     ],
-    owned: { stall: [['stallgoods', -8.8, 4.7]] },
+    timed: [['crew', [['stallgoods', -8.8, 4.7]]]],   // 據點被端：黑攤只剩一塊空布
     streets: [[[-10, -10.8], [6, -10.2], [24, -10.8]], [[0.3, 0.4], [-2.8, 0.0], [-6.4, -0.6], [-10.5, 0.2], [-16, -0.4], [-24, 0.2]], [[0.3, 0.4], [1.0, -2.6], [2.2, -5.6], [2.8, -8.2], [3.2, -10.4]], [[0.3, 0.4], [-1.6, 2.6], [-3.4, 4.6], [-4.8, 6.8], [-5.8, 9.6], [-6.4, 14]]]
       .map((p, i) => [p[0], p[p.length - 1], i ? 0.55 : 0.95, p]),
     puddles: [],
@@ -278,10 +259,10 @@
     hub: [0.4, 0.2],
     routes: { chakou: [[1.4, -1.0], [0.8, -0.2]], gd21: [[1.5, -6.0], [2.1, -5.4], [1.0, -2.6]], yj02: [[-0.9, -1.8], [-0.3, -0.6]], heitan: [[-6.9, 5.6], [-4.9, 6.6], [-3.4, 4.6], [-1.6, 2.6]] },
     reach: 1.3,
-    // 背景人 [x, z, 朝向, 樣子, 什麼時候在]：①藥農揹簍匆匆走過、攤主盯著他；②老婦在祠前擺野果；③兩個斷路幫的人蹲在坡上看路（搶地盤時多兩個拿刀站著的）
-    decor: [[-8.6, 3.95, 2, 'p:crouch:boss', 'stall'], [-4.6, -0.35, 1, 'w:farmer:basket', 'farmer'], [-2.0, -2.15, 3, 'old', 'day'],
-      [-10.7, 2.35, 2, 'p:crouch:bandit', 'slope'], [-11.7, 2.75, 2, 'p:crouch:bandit2', 'slope'], [-9.7, 2.0, 0, 'bandit:blade', 'gang'], [-12.6, 3.5, 2, 'bandit2:blade', 'gang']],
-    when: (S) => { const f = flags(S); return { day: !f.night, stall: f.crew, farmer: !f.night && f.B < 50, slope: !f.night && f.crew, gang: !f.night && f.crew && f.gang }; },
+    // 背景人（A 包的 crowd：[x, z, '姿勢:換色:翻面', 何時, 組, 動]）：攤主盤腿坐布後；①藥農揹簍匆匆往西走、攤主看著他；②老婦在祠前擺野果；③兩個斷路幫的人蹲在坡上看路（搶地盤時多兩個拿刀站著的）
+    crowd: [[-8.8, 3.95, 'sitlow:thug', 'crew', 'stall', [2200, 2]], [-4.6, -0.35, 'side:farmerb:0', '!night !hiB', 'farmer'], [-2.0, -2.15, 'back:crone', '!night', 'shrine'],
+      [-10.7, 2.35, 'squat:thug:1', '!night crew', 'slope', [1500, 2]], [-11.7, 2.75, 'squat:drunk:1', '!night crew', 'slope', [1900, 2]],
+      [-9.7, 2.0, 'stand:thugk', '!night crew gang', 'gang'], [-12.6, 3.5, 'armsfold:thug', '!night crew gang', 'gang']],
   };
 
   // ---------- 岔口路障（luzhang）：兩面灌木亂石坡夾一道溝，路從左下鑽往右上；最窄處一根蒺藜橫木、右邊坡腳一間守路棚、棚邊一面獨眼旗（重心：橫木＋旗） ----------
@@ -291,7 +272,7 @@
     grade: { gain: [1.0, 1.0, 0.96], sat: 0.92, fill: 1.0 },
     blds: { luzhang_0: { x: 3.6, z: -1.6, w: 2.6, d: 2.0, h: 1.65, wall: 'wood', roof: ['shed', 0.8, 0.35], tile: 'thatch', posts: 'wood', door: 'plain', wins: 1 } },
     shut: ['luzhang_0'],   // 據點被端（人手 0）時守路棚不開：門板上著、窗不亮
-    terrain: [['mound', -10, -3, 7, 7, 2.6, 0.3], ['mound', 11.2, -2, 6.2, 6, 2.4, 0.3], ['mound', 10, 8, 6, 3.6, 1.3], ['mound', 0, -13, 10, 4.4, 3.0, 0.2], ['mound', -11, 9, 4, 3, 0.8]],
+    levels: [{ k: 'mound', at: [-10, -3], rr: [7, 7], h: 2.6, top: 0.3 }, { k: 'mound', at: [11.2, -2], rr: [6.2, 6], h: 2.4, top: 0.3 }, { k: 'mound', at: [10, 8], rr: [6, 3.6], h: 1.3 }, { k: 'mound', at: [0, -13], rr: [10, 4.4], h: 3.0, top: 0.2 }, { k: 'mound', at: [-11, 9], rr: [4, 3], h: 0.8 }],
     forest: [
       { zones: [[-10, -3, 6, 6], [11.2, -2, 5.4, 5.2], [10, 8, 5, 3], [0, -12.4, 8.5, 3], [-11, 9, 3.4, 2.4]], n: 80, kinds: [['shrub', 1.6, 1.0]], size: [0.65, 1.4], gap: 0.95, sway: 0.035, seed: 31, vars: 4 },
       { zones: [[-9, -4, 5, 5], [11, -3, 4, 4], [0, -12, 7, 2.4]], n: 6, kinds: [['deadtree', 2.5, 3.5], ['tree', 2.5, 3.5]], size: [0.7, 1.0], gap: 2.4, seed: 33 },
@@ -301,27 +282,23 @@
     props: [
       ['rock', -6.6, -1.4, 0.8], ['rock', -8.4, 1.6, 0.6], ['rock', -5.2, -5.0, 1.0], ['rock', -12, -5.6, 1.2], ['rock', 7.4, 1.2, 0.7], ['rock', 8.2, -4.0, 1.1], ['rock', 12.6, 0.4, 0.9],
       ['rock', 6.8, 5.6, 0.6], ['rock', 2.2, -9.6, 1.0], ['rock', -3.4, -9.0, 0.8], ['scree', -6.0, 2.6], ['scree', 6.8, -6.0], ['rock', -3.4, 6.4, 0.4], ['rock', 3.0, 6.8, 0.35],
-      ['jar', 2.0, -0.4], ['woodpile', 5.4, -2.6], ['crate', 2.2, -2.8],
+      ['jar', 2.0, -0.4], ['woodpile', 5.4, -2.6], ['crate', 2.2, -2.8], ['stool', 2.35, 0.62],
     ],
-    owned: {
-      bar: [['caltrop', -2.8, 0.2, 4.3, 0]], flag: [['eyeflag', 1.2, -2.6]],   // 守著：橫木擋在路上、旗立著
-      bardown: [['caltrop', -6.2, 1.8, 4.0, 0.2, 'down']], flagdown: [['eyeflag', 1.4, -2.4, 'torn']],   // 被拆：橫木推倒在路邊；據點被端：旗也扯下
-      gang: [['caltrop', -1.8, -2.2, 3.6, 0.15]],   // 搶地盤：多一道橫木
-      nightM: [['bonfire', 4.8, 1.0]],
-    },
+    timed: [['up', [['caltrop', -2.8, 0.2, 4.3, 0]]], ['!up', [['caltrop', -6.2, 1.8, 4.0, 0.2, 'down']]],   // 守著：橫木擋在路上；被拆或被端：推倒在路邊
+      ['crew', [['eyeflag', 1.2, -2.6]]], ['!crew', [['eyeflag', 1.4, -2.4, 'torn']]],   // 據點被端：旗扯下
+      ['crew gang', [['caltrop', -1.8, -2.2, 3.6, 0.15]]], ['night crew', [['bonfire', 4.8, 1.0]]]],   // 搶地盤：多一道橫木；夜裡棚前一堆火
     streets: [[[-9.5, 9.0], [-6.6, 4.6], [-3.6, 1.6], [-1.6, -1.2], [0.6, -4.4], [2.6, -8.0], [4.0, -13]], [[2.6, -0.4], [3.6, 0.2], [4.8, 1.0]]].map((p, i) => [p[0], p[p.length - 1], i ? 0.5 : 0.62, p]),
     puddles: [],
-    lights: [[4.8, 0.8, 1.0, 0xff7a2a, 1.6, 6, 1, 'nightM']],
+    lights: [[4.8, 0.8, 1.0, 0xff7a2a, 1.6, 6, 1, 'luzhang_0']],
     smoke: [],
     spots: { luzhang: { at: [-2.8, 0.2], stand: [-2.4, 2.6], top: 2.0 } },
     hub: [-2.4, 2.6], routes: { luzhang: [[-2.4, 2.6], [-2.4, 2.6]] },
     reach: 1.3,
-    // ①兩個幫眾坐在橫木旁（一個削木頭、一個刀擱膝上）；②藥農在橫木前數銅錢；③坡上一個放哨的；頭目坐棚前。夜裡：火邊三人喝酒
-    decor: [[2.1, 0.6, 1, 'p:crouch:boss:blade', 'dayM'], [-5.5, 0.95, 2, 'p:crouch:bandit', 'dayM'], [-0.35, 0.95, 1, 'p:crouch:bandit2:blade', 'dayM'],
-      [-2.4, 1.25, 3, 'farmer:basket', 'farmer'], [-6.3, -3.4, 2, 'p:crouch:bandit', 'dayM'],
-      [4.0, 1.0, 2, 'p:crouch:bandit', 'nightM'], [5.6, 1.1, 1, 'p:crouch:bandit2', 'nightM'], [4.8, 0.05, 0, 'p:crouch:boss', 'nightM'],
-      [-0.9, -0.9, 0, 'bandit:blade', 'gang'], [-4.5, -0.6, 0, 'bandit2:blade', 'gang']],
-    when: (S) => { const f = flags(S), up = f.crew && !f.razed; return { dayM: !f.night && f.crew, nightM: f.night && f.crew, farmer: !f.night && f.crew && f.B < 50, gang: f.crew && f.gang, bar: up, bardown: !up, flag: f.crew, flagdown: !f.crew }; },
+    // 頭目坐棚前；①兩個幫眾坐在橫木旁（一個削木頭、一個刀擱膝上）；②藥農在橫木前數銅錢；③坡上一個放哨的趴著。夜裡：火邊三人喝酒。搶地盤：多兩個拿刀的
+    crowd: [[2.1, 0.6, 'sit:steward:0', '!night crew', 'boss', [2600, 2]], [-5.5, 0.95, 'squat:drunk:1', '!night crew', 'bar', [700, 2]], [-0.35, 0.95, 'sitlow:thugk', '!night crew', 'bar'],
+      [-2.4, 1.25, 'back:farmerb', '!night crew !hiB', 'toll'], [-6.3, -3.4, 'lie:thug', '!night crew', 'watch'],
+      [4.0, 1.0, 'sitlow:thug', 'night crew', 'fire', [1800, 2]], [5.6, 1.1, 'sitlow:drunk', 'night crew', 'fire', [1500, 2]], [4.8, 0.0, 'sit:steward:1', 'night crew', 'fire'],
+      [-0.9, -0.9, 'stand:thugk', 'crew gang', 'gang'], [-4.5, -0.6, 'armsfold:thug', 'crew gang', 'gang']],
   };
 
   // ---------- 青霧藥林（qingwu）：北邊岩壁（鐵脈）、岩壁下濕林；溪從左上斜流到左下；溪西藥農棚與一排蓑衣（重心）；林間空地；東緣紅莖草；南邊一面緩坡（清心葉） ----------
@@ -335,7 +312,7 @@
     },
     rocks: [[-12, -9.6, 6, 3, 4.8], [-6, -10.0, 6, 3.4, 5.4], [0, -9.8, 5.6, 3, 5.0], [6, -10.0, 6, 3.4, 5.6], [12, -9.6, 6, 3, 4.6], [-16, -6.8, 3, 3, 3.2], [16, -6.6, 3, 3, 3.4],
       [3.4, -7.6, 2.4, 1.4, 2.0, 0, 0.12], [-3.6, -7.9, 2.0, 1.2, 1.7, 0, 0.12]],
-    terrain: [['mound', 1.6, 7.8, 7.2, 3.4, 1.5, 0.2]],
+    levels: [{ k: 'mound', at: [1.6, 7.8], rr: [7.2, 3.4], h: 1.5, top: 0.2 }],
     water: [{ pts: [[-0.4, -6.6], [-1.6, -4.4], [-3.4, -2.2], [-4.8, 0.4], [-6.2, 3.2], [-7.6, 6.2], [-9.0, 9.6], [-10.2, 14]], w: 1.1, depth: 0.5, bank: 0.8, flow: 0.5, col: ['#2a4a44', '#4a7a70'] }],
     patches: [{ at: [8.6, 0.6], r: [2.8, 1.9], col: ['#5a1e1a', '#7a2a22', '#3e5a30'], k: 0.75 }, { at: [-1, -5.2], r: [7, 1.6], col: ['#2e4a2a', '#3e5e34', '#24382a'], k: 0.5 }, { at: [1.6, 7.6], r: [6.4, 2.8], col: ['#3e5a3e', '#56745a', '#2e4a32'], k: 0.55 }],
     forest: [
@@ -355,7 +332,7 @@
       ['capes', -9.9, 1.4], ['basket', -7.0, -0.1], ['basket', -10.8, 0.2], ['jar', -10.0, -0.1], ['steelyard', -7.4, 0.75], ['log', 4.0, 2.6, 0.3], ['stones', -5.1, 1.0, 0.5],
       ['fireflies', -5.6, 2.8], ['rock', -3.0, -6.6, 0.5], ['rock', 5.2, 4.2, 0.4], ['rock', -12.4, 6.0, 0.6], ['rock', 11.8, -4.4, 0.55],
     ],
-    owned: { plague: [['mugwort', -8.6, -0.02]] },
+    timed: [['plague', [['mugwort', -8.6, -0.02]]], ['night', [['hang', -7.7, 1.5, 0.45]]]],   // 時疫：棚門口掛艾草；夜裡棚下一盞燈
     streets: [[[0.4, 1.2], [-2.4, 0.9], [-5.0, 1.0], [-7.2, 1.4], [-9.2, 0.8]], [[0.4, 1.2], [3.6, 0.8], [6.4, 1.2]], [[0.4, 1.2], [0.8, 3.6], [1.2, 5.6]], [[0.4, 1.2], [1.6, -1.6], [2.4, -3.6]]].map((p) => [p[0], p[p.length - 1], 0.4, p]),
     puddles: [],
     lights: [[-8.2, 1.3, 0.2, 0xffb060, 1.1, 5, 1]],
@@ -367,11 +344,10 @@
     hub: [0.4, 1.0],
     routes: { qingwu: [[0.2, -0.2], [0.4, 0.8]], yj11: [[6.4, 1.2], [3.6, 0.8]], yj12: [[1.2, 5.6], [0.8, 3.6]], yj13: [[2.4, -3.6], [1.6, -1.6]], yj15: [[-7.0, 1.9], [-5.0, 1.0], [-2.4, 0.9]] },
     reach: 1.3,
-    // 藥農（yj15_0）蹲在溪邊洗藥、老娘坐棚下編簍；①藥農彎腰採葉（背簍露一捆草）；②兩個藥農在棚前秤草、爭兩句；③溪對岸霧裡一隻狼的剪影。夜裡：棚下一盞燈、一人守夜
-    decor: [[-6.95, 2.7, 2, 'p:crouch:farmer', 'day'], [-9.5, -0.1, 2, 'p:crouch:old', 'day'], [3.6, 6.0, 1, 'p:crouch:farmer2:basket', 'day'],
-      [-7.95, 0.7, 2, 'farmer', 'day'], [-6.85, 0.8, 1, 'farmer2', 'day'], [-10.6, -4.6, 2, 'wolf', 'wolf'], [-8.2, 0.55, 0, 'lamp:farmer', 'night'],
-      [-6.4, -0.4, 1, 'bandit', 'extort'], [-5.9, 0.3, 1, 'bandit2:blade', 'extort']],
-    when: (S, W) => { const f = flags(S); if (W) W.fogK = f.season === 2 ? 1.45 : f.rain ? 1.2 : 1; return { day: !f.night, night: f.night, wolf: !f.night, extort: !f.night && f.herbQ, plague: f.plague }; },
+    // 藥農（yj15_0）蹲在溪邊洗藥、老娘坐棚下編簍；①藥農彎腰採葉（背簍露一捆草）；②兩個藥農在棚前秤草、爭兩句；③溪對岸霧裡一隻狼的剪影。夜裡：一人守夜。勒索時：棚前兩個生面孔
+    crowd: [[-6.95, 2.7, 'squat:farmer:1', '!night', 'wash', [800, 2]], [-9.5, -0.1, 'sitlow:crone', '!night', 'weave', [1600, 2]], [3.6, 6.0, 'squat:farmerb:0', '!night', 'pick', [1100, 2]],
+      [-7.95, 0.7, 'point:farmer:1', '!night', 'weigh', [1200, 2]], [-6.85, 0.8, 'armsfold:farmer', '!night', 'weigh'], [-10.6, -4.6, 'beast:wolf:1', '!night', 'wolf'],
+      [-8.2, 0.55, 'stand:farmer', 'night', 'watch'], [-6.4, -0.4, 'stand:thug', '!night extort', 'extort'], [-5.9, 0.3, 'armsfold:thugk', '!night extort', 'extort']],
   };
 
   // 只讀狀態：日夜、斷路幫（搶地盤、人手、被拆）、匪勢、勒索、時疫、季節
@@ -384,6 +360,12 @@
   }
 
   SD.AREA.chakou = CHAKOU; SD.AREA.luzhang = LUZHANG; SD.AREA.qingwu = QINGWU;
+  // crowd／timed 的「何時」多幾個條件（js/stage3d_kit.js tagsOf）：crew 據點有人、gang 搶地盤、hiB 匪勢 ≥ 50、up 路障擋著、extort 藥農被勒索、plague 時疫；藥林秋天、下雨霧更濃（W.fogK）
+  SD.TAGS = SD.TAGS || {};
+  const common = (S, tag) => { const f = flags(S); if (f.crew) tag('crew'); if (f.gang) tag('gang'); if (f.B >= 50) tag('hiB'); return f; };
+  SD.TAGS.chakou = (W, S, tag) => { common(S, tag); };
+  SD.TAGS.luzhang = (W, S, tag) => { const f = common(S, tag); if (f.crew && !f.razed) tag('up'); };
+  SD.TAGS.qingwu = (W, S, tag) => { const f = common(S, tag); if (f.herbQ) tag('extort'); if (f.plague) tag('plague'); W.fogK = f.season === 2 ? 1.45 : f.rain ? 1.2 : 1; };
 
   // ================== 互動物件（js/ui_local3d_hit.js）：每個小地點身邊的營地、柴、翻找處、採集點；objs＝畫了、對到按鈕的東西（有亮環） ==================
   SD.INTER.chakou = {
