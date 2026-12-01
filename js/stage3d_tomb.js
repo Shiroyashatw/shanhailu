@@ -237,8 +237,8 @@
     for (let i = 0; i < 7; i++) { const a = r() * 6.28, d = rr * (0.5 + r() * 0.7), b = add(mesh(new T.DodecahedronGeometry(0.08 + r() * 0.08, 0), sm, false), Math.cos(a) * d, 0.05, Math.sin(a) * d * 0.7); b.rotation.set(r(), r(), r()); }
   };
   // 拖痕：[種, x, z, 長, 轉向]（兩道平行的深色刮痕，從坑邊往外拖）
-  PR.tbdrag = (c) => {
-    const { T, add, mesh, p } = c, L = p[3] || 2.4, m = c.matC('tbdrag', () => new T.MeshBasicMaterial({ color: 0x1e1610, transparent: true, opacity: 0.55, depthWrite: false }));
+  PR.tbtrail = (c) => {
+    const { T, add, mesh, p } = c, L = p[3] || 2.4, m = c.matC('tbtrail', () => new T.MeshBasicMaterial({ color: 0x1e1610, transparent: true, opacity: 0.55, depthWrite: false }));
     [-0.16, 0.16].forEach((o) => { const s = add(mesh(new T.PlaneGeometry(0.07, L), m, false, false), o, 0.03, 0); s.rotation.x = -Math.PI / 2; s.renderOrder = 1; });
     c.G.rotation.y = p[4] || 0;
   };
@@ -339,7 +339,7 @@
       ['tbkiln', 10.6, -8.2, 1.4, 'ok', 0, -0.35], ['tbkiln', -14.6, -9.2, 1.2, 'rubble', 0, 0.4], ['tbkiln', 14.6, -9.6, 1.1, 'crack', 0, -0.5],
       ['tbbricks', -3.7, -3.8, 12], ['tbbricks', 3.9, -4.0, 9], ['tbbricks', -8.6, -4.6, 8], ['tbbricks', 8.8, -4.8, 10], ['tbbricks', 12.4, -2.4, 6],
       ['tbboards', -6.4, -0.6, 16, 2.6, 1.8], ['tbboards', 5.8, -0.8, 14, 2.4, 1.6], ['tbboards', -2.6, 2.6, 6, 1.4, 0.8], ['tbboards', 9.6, 1.8, 6, 1.4, 1.0],
-      ['tbsherds', -4.4, 0.0], ['deadtree', -12.2, -3.2], ['deadtree', 12.8, -4.0], ['rock', 3.0, 3.6, 0.4], ['rock', -9.0, 3.2, 0.5],
+      ['tbsherds', -4.4, 0.0], ['deadtree', -12.2, -3.2], ['deadtree', 12.8, -4.0], ['rock', 3.0, 3.6, 0.4], ['rock', -12.6, 4.6, 0.5],
     ],
     timed: [['!redmist', [['crowpair', 0.5, -6.6], ['crows', 6.2, -7.2, [[-0.5, 2.95, 0.2], [0.3, 2.85, 0.5], [0.9, 2.5, 0.4]], 0, 2, 5], ['crows', -6.4, -7.4, [[0.2, 3.0, 0.1], [-0.5, 2.8, 0.4]], 0, 2, 5]]]],
     streets: [[[0, -3.4], [0.4, -1.0], [1.8, 1.2], [5.0, 2.6], [8.6, 3.4], [11.8, 5.0]], [[0.4, -1.0], [-3.0, 0.8], [-7.4, 1.6], [-12, 2.4], [-24, 2.0]]].map((p, i) => [p[0], p[p.length - 1], i ? 0.5 : 0.8, p]),
@@ -347,7 +347,7 @@
     spots: { guyao: { at: [0, -4.6], stand: [-1.8, 0.8], top: 4.6 } },
     hub: [-1.8, 0.8], routes: { guyao: [[-1.8, 0.8], [-1.8, 0.8]] }, reach: 1.3,
     // 地城入口（F 包的外景表登記這一筆）：窯口的外框、站位、對到的按鈕、亮環
-    dunGate: { id: 'kilnmouth', k: '窯口（進古窯）', at: [0, -2.9], box: [-1.3, 0, -3.9, 1.3, 2.5, -2.8], to: 'dun-enter', ring: [1.6, 0.85, 0, 0.95] },
+    dunGate: { id: 'kilnmouth', k: '窯口（進古窯）', at: [0, -2.9], box: [-2.9, 0, -9.2, 2.9, 4.0, -2.8], to: 'dun-enter', ring: [1.6, 0.85, 0, 3.5] },
     // 背景人：①拾荒的人蹲著翻碎瓷（一人一物）；②兩個破曉營的老卒在木牌間找名字（一個指著、一個背著手看）；③窯口往外吹灰（W.tbDust）、烏鴉
     crowd: [[-4.0, 0.55, 'squat:drunk:1:wrap', 'day|dusk|dawn', 'scav', [900, 2]], [5.0, -0.2, 'point:veteran:0', 'day|dawn', 'roster', [1600, 2]], [6.0, -1.3, 'back:veteran', 'day|dawn', 'roster']],
   };
@@ -389,7 +389,7 @@
     props: [
       ['tbstele', 0, 0, DECOR], ['tbkiln', -8.6, -13.0, 1.8, 'half', 0, 0.3], ['tbkiln', -2.4, -13.6, 2.2, 'ok', 0], ['tbkiln', 3.8, -13.2, 1.7, 'crack', 0, -0.2], ['tbkiln', 9.8, -12.8, 1.4, 'half', 0, -0.4], ['tbkiln', -13.8, -12.4, 1.2, 'rubble', 0, 0.2], ['tbkiln', 14.4, -12.6, 1.1, 'crack', 0, -0.3],
       ['tbcoffin', -7.5, 1.65, -0.25, 'lean'], ['tbcoffin', -6.8, 1.8, 0.12, 'lean'], ['tbcoffin', -11.8, 2.4, 1.45, 'flat'], ['tbcloth', -9.8, 1.52, 2.6, 1.75],
-      ['tburn', -12.6, -3.4], ['tbsoil', 12.2, -6.6, 0.7], ['deadtree', -15.0, -1.2], ['rock', 3.2, 1.6, 0.3], ['rock', -5.4, 4.6, 0.45], ['tbwisp', -6.2, -9.6, 0.9], ['tbwisp', 7.2, -10.2, 1.1],
+      ['tburn', -12.6, -3.4], ['tbsoil', 12.2, -6.6, 0.7], ['deadtree', -15.0, -1.2], ['rock', 3.2, 1.6, 0.3], ['rock', 1.6, 4.6, 0.45], ['tbwisp', -6.2, -9.6, 0.9], ['tbwisp', 7.2, -10.2, 1.1],
     ],
     timed: [
       ['!redmist', [['crowpair', -3, -9], ['crows', 12.2, -9.6, 5, 0, 2, 5]]],
@@ -397,7 +397,7 @@
       ['day !corpse', [['tbcoffin', -5.3, 0.25, 1.2, 'carry']]],   // ②義莊兩個人抬棺上坡
       ['alert', [['lamppost', -4.2, -10.4], ['lamppost', 5.4, -10.6]]],   // 警戒：坡上兩盞燈
       ['plague', [['tbmound', -12.2, -0.8, 0.2], ['tbmound', -4.4, 0.9, -0.3], ['tbmound', 4.2, 0.9, 0.25], ['tbmound', 11.0, -0.4, -0.15], ['tbmound', 12.4, -4.0, 0.1]]],   // 時疫：坡腳一排新墳
-      ['corpse', [['tbsoil', -4.2, -6.6, 0.9], ['tbsoil', 2.6, -9.6, 0.8], ['tbsoil', 6.0, -4.0, 0.7], ['tbdrag', -3.4, -4.6, 3.0, 0.5], ['tbdrag', 4.2, -2.6, 2.6, -0.7],
+      ['corpse', [['tbsoil', -4.2, -6.6, 0.9], ['tbsoil', 2.6, -9.6, 0.8], ['tbsoil', 6.0, -4.0, 0.7], ['tbtrail', -3.4, -4.6, 3.0, 0.5], ['tbtrail', 4.2, -2.6, 2.6, -0.7],
         ['tbstele', 0, 0, [[-1.6, -6.9, 0, 0, 0.3, 1], [5.0, -6.8, 1, 0, -0.4, 1], [-6.8, -3.9, 2, 0, 1.2, 1], [8.0, -9.6, 0, 0, 0.2, 1]]]]],   // 鬧屍：翻開的土、拖痕、倒的碑（霧在 W.fogK）
     ],
     streets: [[[0.4, 1.2], [-1.0, -1.4], [-0.4, -3.8], [0.8, -6.6], [0.2, -9.6], [0.6, -13]], [[0.4, 1.2], [-3.4, 1.4], [-7.0, 2.6], [-10.6, 3.0]], [[0.4, 1.2], [4.0, 2.2], [7.6, 3.0], [11.0, 4.0], [13.6, 6.0]]].map((p, i) => [p[0], p[p.length - 1], i ? 0.5 : 0.45, p]),
@@ -428,20 +428,20 @@
     ],
     fog: [{ at: [-9, 1], w: 12, d: 6, y: 0.3, k: 0.75, drift: [0.015, 0.003], seed: 31 }, { at: [9, 1.5], w: 12, d: 6, y: 0.3, k: 0.75, drift: [-0.014, 0.002], seed: 33 },
       { at: [0, -4.2], w: 26, d: 3, y: 0.55, k: 0.45, drift: [0.01, 0], seed: 35 }, { at: [0, 7], w: 30, d: 3, y: 0.3, k: 0.5, drift: [-0.01, 0], seed: 37 }],
-    clear: [[0, 0.6, 1.6], [0, 3.6, 1.2], [4.6, -6.0, 1.2], [-3.6, 1.4, 0.8]],
+    clear: [[0, 0.6, 1.6], [0, 3.6, 1.2], [-4.6, -6.0, 1.2], [-3.6, 1.4, 0.8]],
     props: [
       ['tbtombdoor', 0, -4.85, 3.0, 3.0], ['tbpath', 0, -4.0, 5.4, 2.4],
       ['tbweng', -2.9, -2.5, 0, 0.12], ['tbweng', -3.1, 0.2, 3, -0.05], ['tbweng', -2.8, 2.9, 5, 0.25], ['tbweng', 2.9, -2.6, 2, -0.15], ['tbweng', 2.7, -0.1, 1, 0.08], ['tbweng', 3.1, 2.6, 6, -0.3], ['tbweng', 3.0, 5.0, 4, 0.4],
-      ['tbrobhole', 4.8, -6.6, -0.35], ['tbsoil', -3.6, 1.4, 0.55], ['tbfarfire', -15.5, -8.6], ['rock', -5.0, -3.6, 0.5], ['rock', 5.4, -3.2, 0.4],
+      ['tbrobhole', -4.8, -6.6, 0.35], ['tbsoil', -3.6, 1.4, 0.55], ['tbfarfire', -15.5, -8.6], ['rock', -5.0, -3.6, 0.5], ['rock', 5.4, -3.2, 0.4],
     ],
     timed: [['!redmist', [['crowpair', 7, -8]]]],
     streets: [],   // 墓道是石板（tbpath），地上不畫車轍
     puddles: [], lights: [[-15.3, 0.6, -7.8, 0xff8a40, 0.6, 3, 1]], smoke: [],
     spots: { guzhong: { at: [0, -5.2], stand: [0, 3.8], top: 4.4 } },
     hub: [0, 3.8], routes: { guzhong: [[0, 3.8], [0, 3.8]] }, reach: 1.3,
-    dunGate: { id: 'tombdoor', k: '墓門（進古塚）', at: [0, -4.4], box: [-1.6, 0, -5.1, 1.6, 3.1, -4.4], to: 'dun-enter', ring: [1.9, 0.95, 0, 2.0] },
+    dunGate: { id: 'tombdoor', k: '墓門（進古塚）', at: [0, -4.4], box: [-2.4, 0, -5.4, 2.4, 4.0, -4.2], to: 'dun-enter', ring: [1.9, 0.95, 0, 1.9] },
     // 幾乎沒有人：白天只有盜洞旁丟著的鏟子、繩、熄了的燈；夜裡發丘門的摸金頭蹲在洞邊貼地聽，燈點上；遠處拾屍棚一點火
-    crowd: [[5.7, -5.5, 'squat:hatman:1', 'night', 'faqiu', [2200, 2]]],
+    crowd: [[-3.9, -5.6, 'squat:hatman:0', 'night', 'faqiu', [2200, 2]]],
   };
   SD.AREA.guyao = GUYAO; SD.AREA.fenchang = FENCHANG; SD.AREA.guzhong = GUZHONG;
 
@@ -453,14 +453,14 @@
   SD.DISTRICT = SD.DISTRICT || {};
   SD.DISTRICT.guyao = { name: '亂葬古窯',
     parts: { guyao: { area: 'guyao', name: '古窯口', at: [0, 0] }, fenchang: { area: 'fenchang', name: '窯外墳場', at: [1, 0] } },
-    exits: [{ from: 'guyao', to: 'fenchang', act: 'grave-yard', side: 'e', out: [0.8, 0.6], at: [9.8, 3.2], label: '窯外墳場', look: 'tb', down: 1 },
-      { from: 'fenchang', to: 'guyao', act: 'grave-back', side: 'e', out: [0.8, 0.6], at: [10.2, 2.4], label: '亂葬古窯', look: 'tb' }] };
+    exits: [{ from: 'guyao', to: 'fenchang', act: 'grave-yard', side: 'e', out: [0.8, 0.6], at: [8.6, 2.6], label: '窯外墳場', look: 'tb', down: 1 },
+      { from: 'fenchang', to: 'guyao', act: 'grave-back', side: 'e', out: [0.8, 0.6], at: [9.2, 1.4], label: '亂葬古窯', look: 'tb' }] };
 
   // ================== 互動物件（js/ui_local3d_hit.js）==================
   // 古窯口、古塚是地城門口：門口只有「進」「探查」（翻找）與墳場、盜洞的鈕，沒有營地、柴（資料沒有：不畫成可點的樣子）
   SD.INTER.guyao = { guyao: { look: [-4.8, 1.6], follow: 0.25, objs: [GUYAO.dunGate] } };
   SD.INTER.guzhong = { guzhong: { look: [-3.6, 1.4], follow: 0.2,
-    objs: [GUZHONG.dunGate, { id: 'robhole', k: '盜洞（發丘門探洞）', box: [4.0, 0, -7.2, 5.6, 1.4, -6.0], to: 'grave-hole', ring: [0.95, 0.6, 0, 0.5] }] } };
+    objs: [GUZHONG.dunGate, { id: 'robhole', k: '盜洞（發丘門探洞）', box: [-5.6, 0, -7.2, -4.0, 1.4, -6.0], to: 'grave-hole', ring: [0.95, 0.6, 0, 0.5] }] } };
   SD.INTER.fenchang = { fenchang: { fire: [2.9, 2.3], wood: [5.4, 1.4], look: [-3.0, 2.4], follow: 0.12,
     objs: [{ id: 'yzhut', k: '義莊窯邊廬（歸還）', at: 'yz_hut', to: 'grave-ret', ring: [1.3, 0.6, 0, 0.9] }] } };
 
@@ -526,7 +526,7 @@
     const T = X.T(), Gr = W.tbGr, s = GSLOT[i], y0 = X.hAt(W, s[0], s[1]), r = ART.rng(i * 37 + 11);
     const kind = k === 'fresh' ? 'fresh' : k === 'child' ? 'child' : k === 'nameless' ? 'nameless' : 'commoner';
     const st = X.mesh(Gr.GEO[kind][0], Gr.GEO[kind][1]); st.castShadow = true; W.scene.add(st);
-    const o = { key: 'grave:' + g.id, g: st, box: [s[0] - 0.6, y0, s[1] - 0.75, s[0] + 0.6, y0 + 1.1, s[1] + 0.55], stand: [s[0] + 0.2, s[1] + 1.25], meshes: [st], i, kind, tilt: (r() - 0.5) * 0.22, rot: (r() - 0.5) * 0.4, y0, s, hh: Gr.GEO[kind][2] };
+    const o = { key: 'grave:' + g.id, g: st, box: [s[0] - 0.6, y0, s[1] - 0.75, s[0] + 0.6, y0 + 1.1, s[1] + 0.55], stand: [s[0] + 1.25, s[1] + 0.85], meshes: [st], i, kind, tilt: (r() - 0.5) * 0.22, rot: (r() - 0.5) * 0.4, y0, s, hh: Gr.GEO[kind][2] };
     W.hit.objs[o.key] = o; Gr.by[g.id] = o; return o;
   }
   function graveSet(W, o, look, kind) {
@@ -654,6 +654,10 @@
     const W = C.W; if (!MINE[W.a] || W.A !== SD.AREA[W.a] || X.walking()) return;
     stateLook(W, C.S);
     if (W.a === 'fenchang') graves(C);
+    if (C.C.dun) {   // 地城門口：去墳場、盜洞的原鈕由畫面上的土階、盜洞代替（鈕留著、藏起來）；分區示意圖挪到左上（下方是門口的行動列）
+      ['grave-yard', 'grave-hole'].forEach((t) => { const b = C.el.querySelector('[data-testid=' + t + ']'); if (b) b.style.display = 'none'; });   // 墓主不安的字（grave-unrest）照舊
+      const m = C.el.querySelector('[data-testid=dmap]'); if (m) { m.style.top = '40px'; m.style.bottom = 'auto'; }
+    }
   });
 
   // ================== 盜墓的演出：按「挖」＝主角走到那座墳前、結算、揮鎬土飛、坑裡露出棺蓋 ==================
