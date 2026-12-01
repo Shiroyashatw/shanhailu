@@ -424,6 +424,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   await ui(page, `S.overlay = null`);
   // 看診鈕（藥鋪）
   await ui(page, `at('huiyao', 26, 10); sick('fuji'); G.setTab('hy_apoth')`);
+  await require('./lib-bp').reach(page, 'svc-diag'); // DEV-UI2-f：看診在看診子頁
   const p9 = await ev(page, `const b = document.querySelector('[data-testid=svc-diag]'); return { txt: b && b.textContent };`);
   check('[畫面・看診] 回春藥鋪標頭有「看診・8 兩」', /看診・8 兩/.test(p9.txt || ''), p9);
   await shot(page, 'devsick-11-diag-button.png');

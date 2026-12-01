@@ -281,6 +281,7 @@ async function exploreUntil(page, pred, max) {
   await audit(page, '建築・石記鐵鋪');
   await enter(page, 'hy_apoth');
   // DEV-CAMP（SPEC-CAMP 2.2、2.3）：配方卡改成藥爐面板；開局已會的 4 個藥方列在「已會的方子」，點方子自動填料、按「煉」
+  await require('./lib-bp').reach(page, 'frec-r_oil'); // DEV-UI2-f：快煉列拿掉了，點藥爐卡開工作台
   check('藥鋪：藥爐面板列出開局已會的 4 個藥方（含淬毒油、解毒丸）', (await page.$$('[data-testid^=frec-]')).length === 4 && (await has(page, 'frec-r_oil')) && (await has(page, 'frec-r_anti')));
   s = await st(page);
   await click(page, 'frec-r_hp');

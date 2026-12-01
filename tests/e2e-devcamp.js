@@ -162,7 +162,7 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
   // ===== [AC 3] 藥鋪、藥攤、傷兵帳營業時可以煉，不需要行腳藥爐 =====
   const ac3 = await run(() => {
     const G = window.SHL, S = G.state, out = {};
-    const tryAt = (loc, bid, hh) => { S.t = (40 - 1) * 1440 + hh * 60; S.loc = loc; G.enterHere(); G.setTab(bid); G._debug.addItem({ k: 'leaf_qx', n: 2 }); const n0 = G.countItem('pot_ft'); G.craft('r_ft');
+    const tryAt = (loc, bid, hh) => { S.t = (40 - 1) * 1440 + hh * 60; S.loc = loc; G.enterHere(); G.setTab(bid); if (G.stoveInfo().ok) G.openFurnace(); /* DEV-UI2-f：藥爐在工作台卡後面 */ G._debug.addItem({ k: 'leaf_qx', n: 2 }); const n0 = G.countItem('pot_ft'); G.craft('r_ft');
       return { ok: G.stoveInfo().ok, made: G.countItem('pot_ft') - n0, stove: G.countItem('stove'), panel: !!document.querySelector('[data-testid=furnace]') }; };
     out.hy = tryAt('huiyao', 'hy_apoth', 12); out.dy = tryAt('duyin', 'dy_apoth', 12); out.px = tryAt('poxiao', 'px_medic', 12);
     out.pxNight = tryAt('poxiao', 'px_medic', 23);
@@ -176,6 +176,7 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
 
   // ===== [AC 4] 投料對上已會的方子：預覽正確、煉完扣料與成品正確（含多材料方子） =====
   await ui(() => { const G = window.SHL, S = G.state; S.loc = 'huiyao'; G.enterHere(); G.setTab('hy_apoth'); G._debug.addItem({ k: 'herb_zx', n: 5 }); G._debug.addItem({ k: 'blood_moss', n: 2 }); G.furnaceAdd('herb_zx'); G.furnaceAdd('herb_zx'); });
+  await require('./lib-bp').reach(page, 'fpreview'); // DEV-UI2-f：點藥爐卡打開工作台
   const ac4a = await page.evaluate(() => { const G = window.SHL; const f = G.furnaceInfo(); return { mode: f.mode, rid: f.recipe && f.recipe.id, prev: document.querySelector('[data-testid=fpreview]').textContent, btn: document.querySelector('[data-testid=btn-brew]').textContent, out: document.querySelector('[data-testid=fout] .px') ? document.querySelector('[data-testid=fout] .px').className : '' }; });
   check('[AC 4] 投止血草 ×2：成品格顯示金創藥水、預覽「成品：金創藥水・命 +30」、按鈕「煉」', ac4a.mode === 'brew' && ac4a.rid === 'r_hp' && ac4a.prev === '成品：金創藥水・命 +30（1 小時）' && ac4a.btn === '煉' && /ic-pot_hp/.test(ac4a.out), ac4a);
   await shot(page, 'devcamp-02-furnace-known-apoth.png');
