@@ -765,6 +765,7 @@
         break;
       case 'drill': h += tabDrill(S, c); break;
       case 'dice': if (CSX) h += CSX.panelHtml(S); break; // DEV-CASINO
+      case 'qinglou': if (window.SHL_JY) h += window.SHL_JY.qlHtml(S); break; // DEV-14：九尾樓（打聽、留宿、贖身、交接）
       case 'crow': {
         const fresh = S.codex.filter((x) => !S.reported.includes(x)).length;
         const CW = D.WX.CROW; // DEV-WX（SPEC-WX 第 4 節）：鴉衛聲望夠可以問未來 3 日

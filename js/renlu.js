@@ -157,8 +157,9 @@ window.SHL_RENLU = (function () {
     const x = X(), R = s.world.refugee || (s.world.refugee = {}), np = N._t.np();
     // 7.3：npc.js 的安頓每日 floor(camp/20) 人，這裡把安頓的人數從 camp 扣掉；補入 +2、上限 120
     const st = np.stat.settled || 0; if (x.settled === null) x.settled = st;
-    R.camp = clamp((R.camp === undefined ? 60 : R.camp) - (st - x.settled) + C.CAMP.inflow, 0, C.CAMP.cap); x.settled = st;
-    R.inTotal = (R.inTotal || 0) + C.CAMP.inflow; R.soldYday = R.soldToday || 0; R.soldToday = 0;
+    const c0 = R.camp === undefined ? 60 : R.camp, inf = c0 < C.CAMP.floor ? C.CAMP.inflow : 0; // DEV-14 照定案十一 17 乙：難民棚低於 60 才補
+    R.camp = clamp(c0 - (st - x.settled) + inf, 0, C.CAMP.cap); x.settled = st;
+    R.inTotal = (R.inTotal || 0) + inf; R.soldYday = R.soldToday || 0; R.soldToday = 0;
     tick(s.t);
     x.held = x.held.filter((h) => { const p = P(h.pid); if (!p || p.status !== 'missing') return false; if (h.until !== null && d > h.until) { fate(h); return false; } return true; });
     x.posts = x.posts.filter((r) => { if (r.day > d) return true; post(r.pid, d); return false; });
@@ -328,7 +329,7 @@ window.SHL_RENLU = (function () {
     if (bid === 'yc_nest') x.frees.push({ day: d + E.delay, qing: true });
     if (bid !== 'hy_board') x.cold = true; // 九尾樓對你冷淡（SPEC-QL 再細分）
     let t = tx(STR.exposed, { n: E.silver });
-    if (x.pages >= 3 && !x.cut3) { x.cut3 = true; x.shutUntil = Math.max(x.shutUntil, d + E.shut3); t += STR.expose3; }
+    if (x.pages >= 3 && !x.cut3) { x.cut3 = true; x.shutUntil = Math.max(x.shutUntil, d + E.shut3); t += STR.expose3; TM.emit('renlu.exposed', { pages: x.pages }); } // DEV-14：玩家在人路上時，白虎軍切割、補辦通緝
     if (x.raid !== 'ready' && (x.pages - x.raidBase >= E.raid || x.exposed.length >= 2)) { x.raid = 'ready'; t += STR.exposeRaid; }
     K.log(t, 'good');
     return t;
@@ -349,12 +350,13 @@ window.SHL_RENLU = (function () {
     s.silver += R.silver; K.addRep('dawn', R.rep); if (FV()) FV().add('duyin', R.favor, 'renlu_raid');
     if (EVIL()) { EVIL().addPower('heishui', R.black); EVIL().leak('jiuyou'); }
     x.raid = 'done'; x.raidBase = x.pages; x.exposed = [];
+    TM.emit('renlu.raid', {}); // DEV-14：玩家是掌帳、分櫃時帳本被抄
     K.log(tx(STR.raidWon, { n: R.silver, r: R.rep }), 'good');
   }
 
   // ================= 建築的動靜（DYN.bldActs）：打聽、回報、揭發、端窩、窗口內救人、九尾樓贖身 =================
   const bidOf = (name) => Object.keys(D.BUILDINGS).find((b) => D.BUILDINGS[b].place === 'houxiang' && D.BUILDINGS[b].name === name);
-  const YH = bidOf('牙行'), HG = bidOf('換骨暗診');
+  const YH = bidOf('牙行'), HG = bidOf('換骨暗診'), QL = bidOf('九尾樓'); // DEV-14：九尾樓開棟後，贖身與樓裡的名冊改在樓裡辦（js/evil_jy.js）
   const redeemCost = (h) => (day() - h.d < BY.qinglou.ransomDay ? BY.qinglou.ransom[0] : BY.qinglou.ransom[1]);
   function ask() {
     const s = S(), A = C.ASK; if (s.silver < A.cost) return null;
@@ -379,14 +381,14 @@ window.SHL_RENLU = (function () {
       if (x.raid === 'ready') out.push({ k: 'rl_raid', label: A.raid, note: A.raidNote, off: false, run: () => { s.event = null; K.startCombat(C.RAID.waves[0].slice(), { type: 'event', ext: 'renlu', act: 'raid', wave: 0, node: s.loc, then: s.loc }); return ''; } });
     }
     if (C.EXPOSE.at.includes(bid) && K.countItem('ledger_page')) out.push({ k: 'rl_expose', label: A.expose, note: A.exposeNote, off: false, run: () => expose(bid) });
-    if (bid === YH) x.held.filter((h) => h.buyer === 'qinglou').forEach((h) => { const p = P(h.pid), c = redeemCost(h); if (p && N.canTarget('renlu_redeem', p).ok) out.push({ k: 'rl_redeem:' + h.pid, label: tx(A.redeem, { name: full(p) }), note: tx(A.redeemNote, { n: c }), off: s.silver < c, run: () => { s.silver -= c; rescue([h.pid], 'redeem'); return tx(A.redeemed, { n: c, name: full(p) }); } }); });
+    if (bid === YH && !QL) x.held.filter((h) => h.buyer === 'qinglou').forEach((h) => { const p = P(h.pid), c = redeemCost(h); if (p && N.canTarget('renlu_redeem', p).ok) out.push({ k: 'rl_redeem:' + h.pid, label: tx(A.redeem, { name: full(p) }), note: tx(A.redeemNote, { n: c }), off: s.silver < c, run: () => { s.silver -= c; rescue([h.pid], 'redeem'); return tx(A.redeemed, { n: c, name: full(p) }); } }); });
     if (bid === HG && x.held.some((h) => h.buyer === 'huangu')) out.push({ k: 'rl_storm', label: A.storm, note: A.stormNote, off: false, run: () => { s.event = null; K.startCombat(C.WINDOW.huanguFoes.slice(), { type: 'event', ext: 'renlu', act: 'storm', node: s.loc, then: s.loc }); return ''; } });
     return out;
   }
   function roster() { return X().held.filter((h) => h.buyer === 'qinglou').map((h) => h.pid); }
   if (DYN() && DYN().bldActs) {
     DYN().bldActs.push(bldActs);
-    DYN().bldTexts.push((bid) => { if (bid !== YH || !S().world || !N.ensure()) return ''; const L = roster(); return L.length ? tx(STR.roster, { names: names(L) }) : ''; });
+    DYN().bldTexts.push((bid) => { if (bid !== YH || QL || !S().world || !N.ensure()) return ''; const L = roster(); return L.length ? tx(STR.roster, { names: names(L) }) : ''; });
   }
 
   // ================= 每次 commit：時間到了推階段；祭窟最深處救人 =================
