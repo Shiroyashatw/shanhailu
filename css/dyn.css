@@ -40,3 +40,12 @@
 .dynfair .dfg.off, .dynfair .dfg[disabled] { opacity: .45; cursor: default; }
 /* 城內事件的告示（街上） */
 .dynnote { position: absolute; left: 200px; top: 36px; width: 396px; min-height: 22px; padding: 2px 8px; border: 1px solid #d8b84a; background: rgba(16, 15, 12, .92); color: #d8b84a; font-size: 12px; z-index: 4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* DEV-ART3-m 立體場景（?art=3）的動態點現場：疊加的小景在畫面中間，面板收到左上角、小一點、半透明 */
+.lc3.dynscene .dynpanel { left: 6px; top: 40px; width: 290px; padding: 6px 10px; background: rgba(23, 21, 18, .84); box-shadow: 0 4px 12px rgba(0, 0, 0, .5); }
+.lc3.dynscene .dynpanel .dph { gap: 8px; margin-bottom: 2px; }
+.lc3.dynscene .dynpanel .dph > .px, .lc3.dynscene .dynpanel .dph > .gl { width: 30px !important; height: 30px !important; }
+.lc3.dynscene .dynpanel h2 { font-size: 15px; letter-spacing: 1px; }
+.lc3.dynscene .dynpanel .pl { font-size: 12px; line-height: 17px; margin: 2px 0; }
+.wildscene.lc3.dynscene { height: 410px; } /* 現場的畫面跟原本一樣高：行動列、市集的貨架、日誌都照原本的位置 */
+.wildscene.lc3.dynscene ~ .logbox { top: 592px !important; height: 110px !important; }
+.lc3.dynscene .lc3map { display: none; } /* 城內示意圖：現場不在那個城的分區上，不畫 */
