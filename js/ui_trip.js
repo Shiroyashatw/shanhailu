@@ -189,8 +189,8 @@
   }, true);
   window.addEventListener('keyup', (e) => { if (PLAY && e.key === 'Shift') PLAY.shift = false; }, true);
 
-  // 24 幀（4 向 × 3 幀 × 提燈與否；像素與水墨各一套）先轉好、先解碼：第一趟走路時才轉會卡一兩幀
-  const warm = () => { const keep = []; for (let d = 0; d < 4; d++) for (let k = 0; k < 3; k++) [false, true].forEach((l) => [SS, window.SHL_INKVIG].forEach((F) => { if (!F) return; const im = new Image(); im.src = F.figUrl(d, k, l); keep.push(im); })); window.SHL_TRIP._warm = keep; };
+  // 24 幀（4 向 × 3 幀 × 提燈與否）；水墨小人用到才畫（一幀約 1ms，開局多畫 24 張會跟立體場景的試畫搶時間）先轉好、先解碼：第一趟走路時才轉會卡一兩幀
+  const warm = () => { const keep = []; for (let d = 0; d < 4; d++) for (let k = 0; k < 3; k++) [false, true].forEach((l) => { const im = new Image(); im.src = SS.figUrl(d, k, l); keep.push(im); }); window.SHL_TRIP._warm = keep; };
   setTimeout(() => (window.requestIdleCallback ? window.requestIdleCallback(warm) : warm()), 500);
 
   window.SHL_TRIP = {
