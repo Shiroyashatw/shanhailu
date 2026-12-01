@@ -24,7 +24,7 @@
     if (!S || !(S.scene === 'wild' || (S.scene === 'town' && !S.townTab))) return null;
     const ST = SITES(); if (!ST || !ST.areaOf) return null;
     const a = ST.areaOf(S.loc), A = SD.AREA[a]; if (!A || !A.spots[S.loc]) return null;
-    return { a, A, town: S.scene === 'town', h: S.scene === 'town' ? 520 : 404 };
+    return { a, A, town: S.scene === 'town', h: S.scene === 'town' ? 520 : 480 };   // DEV-ART3-c：野外的行動列收成清單，場景長高一點（原 404；再高就超過每幀 50ms）
   }
 
   // ================== 造景 ==================
@@ -42,6 +42,25 @@
     return g;
   }
   function cylU(r0, r1, h, n) { const g = new T.CylinderGeometry(r0, r1, h, n || 8), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * Math.PI * (r0 + r1) / 2, uv.getY(i) * h / 2); return g; }
+  // DEV-ART3-c 岩體：分格的盒子把每個頂點照位置雜湊推開（同一點推同樣多，面不會裂），上窄下寬、頂上參差，lean＝往前傾；UV 照世界單位
+  function crag(w, h, d, seed, lean, far) {   // far：後排大多被擋住，分格少一點
+    const k = far ? 2 : 1, g = new T.BoxGeometry(w, h, d, Math.max(2, Math.round(w / 1.3 / k)), Math.max(2, Math.round(h / 1.2 / k)), 2), p = g.attributes.position, uv = g.attributes.uv, m = Math.min(w, d, 1.6);
+    const hs = (a, b, c, k) => { const v = Math.sin(a * 12.9898 + b * 78.233 + c * 37.719 + k * 4.37 + seed * 1.13) * 43758.5453; return v - Math.floor(v) - 0.5; };
+    for (let i = 0; i < p.count; i++) {
+      const x0 = Math.round(p.getX(i) * 1000) / 1000, y0 = Math.round(p.getY(i) * 1000) / 1000, z0 = Math.round(p.getZ(i) * 1000) / 1000, t = y0 / h + 0.5;
+      const x = x0 * (1 - 0.3 * t * t) + hs(x0, y0, z0, 1) * m * 0.34, z = z0 * (1 - 0.24 * t) + hs(x0, y0, z0, 2) * m * 0.3 + t * h * lean, y = y0 + (t > 0.01 ? hs(x0, y0, z0, 3) * h * (t > 0.99 ? 0.4 : 0.2) : 0);
+      p.setXYZ(i, x, y, z); uv.setXY(i, (x + z * 0.8) / 2, (y + h / 2) / 2);
+    }
+    g.computeVertexNormals();
+    return g;
+  }
+  // 幾個幾何併成一個（不帶索引；位置、法線、UV 照接）
+  function merged(gs) {
+    const out = { position: [], normal: [], uv: [] };
+    gs.forEach((g0) => { const g = g0.index ? g0.toNonIndexed() : g0; Object.keys(out).forEach((k) => { const a = g.attributes[k]; if (a) out[k].push(...a.array); }); });
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(out.position, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(out.normal, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(out.uv, 2));
+    return g;
+  }
   // 屋頂的一片坡：eave(s)、ridge(s) 兩條邊之間鋪格子；lift＝簷角起翹、sag＝坡面下凹
   function sheet(B, eave, ridge, ns, nt, lift, sag) {
     const base = B.pos.length / 3;
@@ -221,20 +240,28 @@
       const bk = mesh(new T.CylinderGeometry(0.12, 0.1, 0.2, 6), wd); bk.position.set(0.2, 0.9, 0); G.add(bk);
       G.position.set(w.x, 0, w.z); scene.add(G); W.boxes.well = [w.x - 0.8, 0, w.z - 0.7, w.x + 0.8, 2.3, w.z + 0.7];
     }
-    // 岩壁、礦坑口、礦車軌（赤石廢礦）
+    // 岩壁、礦坑口、礦車軌（赤石廢礦）。DEV-ART3-c：岩體是錯落的多面體（crag）、上窄下寬、可往前傾，腳下撒崩落的碎石
+    const rubR = [], rubD = [], rockM = phong({ map: rep('rock', pal), flatShading: true, emissive: new T.Color(0x1e0804) }), darkM = phong({ map: rep('dark', pal), flatShading: true, emissive: new T.Color(0x06080c) });   // 背光面也留一點赭紅，不黑成一片
     (A.rocks || []).forEach((r, i) => {
-      const [x, z, w, d, h, kind] = r, m = mesh(boxU(w, h, d), phong({ map: rep(kind === 'dark' ? 'dark' : 'rock', pal), flatShading: true, emissive: new T.Color(kind === 'dark' ? 0x06080c : 0x1e0804) }));   // 背光面也留一點赭紅，不黑成一片
-      m.position.set(x, h / 2, z); m.rotation.y = ((i * 37) % 9 - 4) * 0.02; scene.add(m);
-      if (!kind && h > 1.5) { const cap = mesh(boxU(w * 0.7, h * 0.25, d * 0.7), phong({ map: rep('rock', pal), flatShading: true })); cap.position.set(x + ((i % 3) - 1) * w * 0.12, h + h * 0.12, z - d * 0.08); cap.rotation.y = 0.06 * ((i % 4) - 1.5); scene.add(cap); }
+      const [x, z, w, d, h, kind, lean] = r, m = mesh(crag(w, h, d, i * 7 + 3, lean || 0, z < -11), kind === 'dark' ? darkM : rockM);
+      m.position.set(x, h / 2, z); m.rotation.y = ((i * 37) % 9 - 4) * 0.03; scene.add(m);
       if (kind === 'dark') for (let k = 0; k < 4; k++) { const v = mesh(new T.BoxGeometry(0.06, 0.06, 0.02), phong({ color: 0x6f8aa6, emissive: new T.Color(0x6f8aa6), emissiveIntensity: 0.4 }), false); v.position.set(x + (k - 1.5) * w * 0.2, h * (0.3 + 0.15 * k), z + d / 2 + 0.02); scene.add(v); }
+      if (z < -11) return;
+      const rr = ART.rng(i * 31 + 9);
+      for (let k = 0; k < Math.round(w * 0.8); k++) {   // 碎石：避開坑口；全部併成一個 mesh（少畫幾次）
+        const bx = x + (rr() - 0.5) * w * 1.1, bz = z + d / 2 + 0.1 + rr() * 0.9, s = 0.1 + rr() * rr() * 0.4;
+        if ((A.pits || []).some((p) => Math.abs(p[0] - bx) < p[2] / 2 + 0.6 && Math.abs(p[1] - bz) < 1.4)) continue;
+        (kind === 'dark' ? rubD : rubR).push(new T.Matrix4().compose(new T.Vector3(bx, s * 0.45, bz), new T.Quaternion().setFromEuler(new T.Euler(rr() * 3, rr() * 3, 0)), new T.Vector3(s, s * 0.65, s)));
+      }
     });
+    [[rubR, rockM], [rubD, darkM]].forEach(([L, M]) => { if (L.length) scene.add(mesh(merged(L.map((m4) => new T.DodecahedronGeometry(1, 0).applyMatrix4(m4))), M, false, true)); });
     (A.pits || []).forEach((p) => {
       const [x, z, w, h] = p, G = new T.Group(), wd = phong({ map: rep('timber', pal) });
       const hole = mesh(new T.BoxGeometry(w, h, 0.06), new T.MeshBasicMaterial({ color: 0x050403 }), false, false); hole.position.set(0, h / 2, 0.02); G.add(hole);
       const in1 = mesh(new T.BoxGeometry(w * 0.8, 0.08, 0.04), phong({ color: 0x2a1e14 }), false); in1.position.set(0, h * 0.8, 0.06); G.add(in1);
       [-1, 1].forEach((s) => { const q = mesh(new T.BoxGeometry(0.2, h + 0.1, 0.24), wd); q.position.set(s * (w / 2 + 0.06), h / 2, 0.22); G.add(q); });
       const lin = mesh(new T.BoxGeometry(w + 0.6, 0.24, 0.3), wd); lin.position.set(0, h + 0.12, 0.22); G.add(lin);
-      const ov = mesh(boxU(w + 1.2, 0.5, 0.8), phong({ map: rep('rock', pal), flatShading: true })); ov.position.set(0, h + 0.5, -0.1); G.add(ov);
+      const ov = mesh(crag(w + 1.4, 0.7, 0.9, x * 3, 0.1), rockM); ov.position.set(0, h + 0.45, -0.1); G.add(ov);
       G.position.set(x, 0, z); scene.add(G);
     });
     (A.rails || []).forEach((pts) => {
@@ -278,6 +305,7 @@
     W.walkers = A.walks ? Array.from({ length: A.walkCap }, () => newFig(W)) : [];
     // 鏡頭
     W.cam = new T.PerspectiveCamera(A.cam.fov, VW / 520, 1, 140);
+    X.onBuild.forEach((f) => f(W));   // DEV-ART3-c：互動物件
     return W;
   }
 
@@ -426,7 +454,7 @@
     W.npcs.forEach((m, i) => {
       const e = figs[i]; m.visible = !!(e && at[i]); if (!m.visible) return;
       const np = D().NPCS[e.getAttribute('data-v')], v = SD.FIGV[np && np.fig] || 'man';
-      m.position.set(at[i][0], 0, at[i][1]); setFig(m, 0, 0, false, v);
+      m.position.set(at[i][0], 0, at[i][1]); setFig(m, 0, 0, false, v); e._m3 = m; // _m3：互動層（ui_local3d_hit.js）靠它找這個人的 3D 物件；下面會重排 DOM，不能照順序對
       const r = figRect(W, m), h = hitOf(r); box(e, h.x, h.y, h.w, h.h); rs.push([e, h, r]);
     });
     // 前面的人疊在後面的人上（同一個 z-index，DOM 順序在後的在上）；名牌：腳下，擠的時候上下錯開（往下一兩格，或放到頭頂），不疊成一團
@@ -494,6 +522,7 @@
     L.setAttribute('data-area', W.a); L.setAttribute('data-here', S.loc);
     const pe = L.firstChild; pe.style.width = px(pcr.w); pe.style.height = px(pcr.h); pe.style.transform = 'translate(' + px(pcr.x) + ',' + px(pcr.y) + ')';
     CUR.pcr = pcr;
+    X.onLayout.forEach((f) => f(CUR));   // DEV-ART3-c：點擊框、小卡、行動清單
   }
 
   // ================== 區內走動 ==================
@@ -505,12 +534,24 @@
     let L = 0; for (let i = 1; i < out.length; i++) L += Math.hypot(out[i][0] - out[i - 1][0], out[i][1] - out[i - 1][1]);
     return { pts: out, len: L };
   }
-  function startWalk(Tr) {
+  function startWalk(Tr, pa) {
     const A = CUR.W.A, P = pathOf(A, Tr.from, Tr.to), L = TRIP() && TRIP()._t ? TRIP()._t.lengthOf(Tr.hours) : clamp(0.9 * Tr.hours + 0.6, 1.2, 5);
+    if (pa && pa.loc === Tr.from) { P.len += Math.hypot(P.pts[0][0] - pa.p[0], P.pts[0][1] - pa.p[1]); P.pts.unshift(pa.p); }   // DEV-ART3-c：主角剛走到物件旁，從那裡出發
     WALK = { P, L, prog: 0, last: performance.now() };
+    veil();
+    stepWalk(performance.now()); kick();
+  }
+  function veil() {
     const v = document.createElement('div'); v.className = 'trip-veil'; v.setAttribute('data-testid', 'local-veil'); v.title = '點一下跳過';
     v.addEventListener('pointerup', endWalk); document.body.appendChild(v); WALK.veil = v;
-    stepWalk(performance.now()); kick();
+  }
+  // DEV-ART3-c：點了畫面上的物件，主角先走到物件旁再做（then＝做那件事）。fx=0、選單「不演」、近在身邊：直接站過去、馬上做
+  function approach(to, then) {
+    const W = CUR.W, a = [W.pc.position.x, W.pc.position.z], d = Math.hypot(to[0] - a[0], to[1] - a[1]), M = TRIP() ? TRIP().mode() : 'full';
+    W.pcAt = { loc: CUR.S.loc, p: to };
+    if (!S3.fx || M === 'off' || d < 0.3 || WALK) { then(); return; }
+    WALK = { P: { pts: [a, to], len: d }, L: clamp(d * 0.2, 0.35, 1.2) * (M === 'fast' ? 0.5 : 1), prog: 0, last: performance.now(), then };
+    veil(); stepWalk(performance.now()); kick();
   }
   function walkPos(P, u) {
     let d = u * P.len;
@@ -531,6 +572,7 @@
   function endWalk() {
     const Wk = WALK; if (!Wk) return;
     WALK = null; if (Wk.veil) Wk.veil.remove();
+    if (Wk.then) { Wk.then(); return; }
     const K0 = K(); if (K0) K0.emit();
   }
   function endWalkQuiet() { const Wk = WALK; WALK = null; if (Wk && Wk.veil) Wk.veil.remove(); }
@@ -557,14 +599,15 @@
     if (fresh && WALK) endWalkQuiet();
     CUR = { W, el, S, C };
     const md = moodNow(); if (!W.mood || W.mood.join() !== [md[0], md[1], Math.round(md[2] * 2) / 2].join()) applyMood(W, [md[0], md[1], Math.round(md[2] * 2) / 2]);
-    const st = standOf(W.A, S.loc), night = W.phase === 'night';
+    const pa = W.pcAt; if (pa && pa.loc !== S.loc) W.pcAt = null;   // DEV-ART3-c：主角站在剛點過的物件旁（換了小地點就回站位）
+    const st = W.pcAt ? W.pcAt.p : standOf(W.A, S.loc), night = W.phase === 'night';
     W.pc.position.set(st[0], 0, st[1]); setFig(W.pc, 0, 0, night); W.pcLamp.position.set(st[0], 1.4, st[1] + 0.3);
     camAt(W, C.h, st[0], st[1]);
     MOUNTED = S3.mount(el, VW, C.h);
     if (!MOUNTED) return;
     layout();
     const M = TRIP() ? TRIP().mode() : 'full';
-    if (fresh && S3.fx && M !== 'off' && Tr.to === S.loc && Tr.from !== Tr.to && W.A.spots[Tr.from] && W.A.routes[Tr.from] && SITES().areaWalk(Tr.from, Tr.edges)) startWalk(Tr);
+    if (fresh && S3.fx && M !== 'off' && Tr.to === S.loc && Tr.from !== Tr.to && W.A.spots[Tr.from] && W.A.routes[Tr.from] && SITES().areaWalk(Tr.from, Tr.edges)) startWalk(Tr, pa);
     particles(W, S3.fx ? performance.now() / 1000 : 0);
     draw();
     S3.probe(draw, (on) => { Object.values(WORLDS).forEach((w) => { w.sun.castShadow = on; }); });
@@ -597,6 +640,9 @@
   LOC.on = (S) => !!cfgOf(S) || ORIG.on(S);
   LOC.walking = () => !!WALK || ORIG.walking();
 
+  // DEV-ART3-c：互動（js/ui_local3d_hit.js）用的內部接口
+  const X = { onBuild: [], onLayout: [], T: () => T, cur: () => CUR, scr, rectOf, figRect, mesh, phong, tx, rep, boxU, crag, standee, approach, walking: () => !!WALK, VW,
+    redraw: () => { if (!CUR || !MOUNTED) return; if (S3.fx && raf) dirty = true; else draw(); } };
   window.SHL_LOCAL3D = {
     on: () => !!CUR && MOUNTED, walking: () => !!WALK,
     // 測試用：目前的場景（null＝沒有立體場景）
@@ -651,5 +697,6 @@
         G._k.emit(); return document.querySelectorAll('.lc3 .fig[data-a=street]').length;
       },
     },
+    _x: X,
   };
 })();

@@ -148,7 +148,7 @@ const crowdStat = (page) => page.evaluate(() => {
   await at(pg, 'chishi', 10); await pg.waitForTimeout(150);
   const ch = await pg.evaluate(() => { const st = window.SHL_LOCAL3D.state(), el = document.querySelector('[data-testid=wild]'), er = el.getBoundingClientRect(), pc = el.querySelector('[data-testid=local-pc]').getBoundingClientRect(); return { area: st.area, pc: st.pc, box: [Math.round(pc.left - er.left), Math.round(pc.top - er.top), Math.round(pc.width), Math.round(pc.height)], tags: Object.keys(st.tags).length }; });
   const cph = Math.round(ch.pc.h * 20 / 24);
-  check('赤石廢礦：主角跟著放大（' + cph + 'px）、可點框對得上、5 個名牌都在', ch.area === 'chishi' && cph >= 42 && cph <= 54 && Math.abs(ch.box[0] - ch.pc.x) <= 1 && Math.abs(ch.box[3] - ch.pc.h) <= 1 && ch.tags === 5, ch);
+  check('赤石廢礦：主角跟著放大（' + cph + 'px）、可點框對得上、5 個名牌都在', ch.area === 'chishi' && cph >= 42 && cph <= 70 && Math.abs(ch.box[0] - ch.pc.x) <= 1 && Math.abs(ch.box[3] - ch.pc.h) <= 1 && ch.tags === 5, ch);
   await pg.close();
 
   // ===== 7. 路人：路線與上限；效能 =====
