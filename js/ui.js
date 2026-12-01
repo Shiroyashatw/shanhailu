@@ -596,7 +596,7 @@
   })();
   function npcFace(npc, size) { const f = NPX ? NPX.faceId(npc) : npc; return IC.has(f) ? ico(f, '', size) : '<span class="gl nofc">' + D.NPCS[npc].name.slice(0, 1) + '</span>'; }
   function sceneTown(S) {
-    return S.townTab ? sceneBuilding(S) : sceneStreet(S);
+    return S.townTab ? sceneBuilding(S) + (window.SHL_TALK ? window.SHL_TALK.bldHtml(S) : '') : sceneStreet(S); // DEV-UI2-c：建築裡的對話面板蓋在主體上
   }
   function sceneStreet(S) {
     const P = G.place(); const N = D.NODES[S.loc];
@@ -694,6 +694,7 @@
   function rescueOn(v) { return !!(v && v.has && v.brief.rescueToday); }
   function streetDialog(S) {
     const npc = S.street;
+    if (window.SHL_TALK && window.SHL_TALK.on()) return window.SHL_TALK.streetHtml(S); // DEV-UI2-c：對話面板（?bp=0 照舊）
     if (CHX && npc === CHX.NPC) return CHX.dialogHtml(S, (RTX ? RTX.npcBtns(npc) : '') + (NPX && NPX.relBtn ? NPX.relBtn(S, null, npc) : '')); // DEV-CHILD：孩子的對話框
     const NP = D.NPCS[npc];
     const kidF = (x) => (CHX && NPX && NPX.ageTier(npc) !== 'adult' ? CHX.filterBtns(x, NPX.holderOf(npc)) : x); // DEV-CHILD：外掛按鈕先過 canTarget（孩童位的乞兒）
@@ -1673,6 +1674,7 @@
       case 'kid': return CHX && CHX.act(v); // DEV-CHILD
       case 'gnow': return GNX && GNX.uiAct(v); // DEV-GUIDE-b：眼下、醒來面板
       case 'guide': return GDX && GDX.uiAct(v); // DEV-GUIDE-a：上門回話、門路頁設目的地、引導三檔
+      case 'ppl': return window.SHL_TALK && window.SHL_TALK.act(v); // DEV-UI2-c：對話面板（打點的項目、離開）
       case 'bp': return BPX && BPX.act(v); // DEV-UI2-a：建築面板切子頁、動靜子頁的選項
       case 'restart': return G.restart();
       case 'restartAsk': if (window.confirm('確定放棄此生？存檔將刪除。')) G.restart(); return;

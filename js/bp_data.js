@@ -14,13 +14,12 @@
       bench: { name: '工作台', g: '爐', sk: { yao: { name: '藥爐', g: '爐' } } },
       learn: { name: '學藝', g: '學', desc: '這裡有人肯教' },
       dark: { name: '暗處', g: '暗', desc: '見不得光的事' },
-      rel: { name: '人情', g: '情', desc: '跟掌櫃的交情' }, // SPEC-UI2 10.1：對話面板（UI2-c）做好前，打點與借宿先放這張卡
       // 狀態列點進去的子頁（不佔卡）
       place: { name: '地方', g: '鄉' },
       dyn: { name: '動靜', g: '⚑' },
     },
     BY_TYPE: {
-      apoth: ['shop', 'diag', 'bench:yao', 'learn', 'dark', 'rel'], // 回春藥鋪、藥攤、懸壺總社
+      apoth: ['shop', 'diag', 'bench:yao', 'learn', 'dark'], // 人情（借宿、打點）在對話面板（DEV-UI2-c） // 回春藥鋪、藥攤、懸壺總社
     },
     BY_ID: {}, // 特例蓋過類型，例：hy_shrine: ['pray', 'shop', 'bench:fu']
     STR: {

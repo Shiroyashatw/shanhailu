@@ -131,8 +131,8 @@ const crowdStat = (page) => page.evaluate(() => {
   const k20b = await clickCheck(pg, '[data-testid=town] .bld > span, [data-testid=town] [data-testid^=spot-]');
   check('20 人：房子的名牌、小地點名牌照樣點得到', k20b.bad.length === 0 && k20b.n >= 11, k20b);
   const last = await pg.evaluate(() => { const e = Array.from(document.querySelectorAll('[data-testid=town] [data-testid^=npc-]')).pop(); return e.dataset.testid; });
-  await pg.click('[data-testid=' + last + ']');
-  check('20 人：點其中一個＝跟他說話（' + last + '）', await pg.evaluate((n) => window.SHL.state.street === n.replace('npc-', ''), last));
+  await pg.click('[data-testid=' + last + ']'); await pg.click('[data-testid=o3m-more]'); for (let i = 0; i < 80 && await pg.evaluate(() => window.SHL_LOCAL3D.walking()); i++) await pg.waitForTimeout(50);   // DEV-UI2-c：點人先彈小選單
+  check('20 人：點其中一個＝小選單「更多…」跟他說話（' + last + '）', await pg.evaluate((n) => window.SHL.state.street === n.replace('npc-', ''), last));
   await pg.evaluate(() => { window.SHL.state.street = null; window.SHL._k.emit(); });
   const st20 = await pg.evaluate(() => window.SHL_LOCAL3D.state().npcs.length);
   check('還原：crowd(0) 回到原本的人數', await pg.evaluate(() => window.SHL_LOCAL3D._t.crowd(0)) === s0.ids.length, st20);

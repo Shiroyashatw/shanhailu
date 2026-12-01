@@ -136,7 +136,7 @@ const walkCheck = (page) => page.evaluate(() => {
   await at(pa, 'huiyao', 20.5, undefined, 2); await pa.waitForTimeout(2300);
   await at(pa, 'huiyao', 8.5, undefined, 3); await pa.waitForTimeout(500);
   const mid = await pa.evaluate(() => { const e = document.querySelector('[data-testid=npc-np_story]'), r = e.getBoundingClientRect(), a = window.SHL_FOLK.state().acts.find((q) => q.id === 'np_story'); return { x: r.left + r.width / 2, y: r.top + r.height / 2, moving: !!a && !a.done }; });
-  await pa.mouse.click(mid.x, mid.y);
+  await pa.mouse.click(mid.x, mid.y); await pa.click('[data-testid=o3m-more]');   // DEV-UI2-c：點人先彈小選單（跟著他），選「更多…」才走過去開對話
   for (let i = 0; i < 60 && await pa.evaluate(() => window.SHL_LOCAL3D.walking()); i++) await pa.waitForTimeout(50);   // 會動時主角先走過去再說話（ui_local3d_hit.js）
   check('走動中點說書人：點到的就是他（跟他說話；演出不擋操作）', mid.moving && await pa.evaluate(() => window.SHL.state.street === 'np_story'), mid);
   await pa.evaluate(() => { window.SHL.state.street = null; window.SHL._k.emit(); });

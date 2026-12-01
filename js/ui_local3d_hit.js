@@ -342,8 +342,9 @@
         boxObj(W, 'bld:' + id, b, [(b[0] + b[3]) / 2, b[5] + 0.45]); tag(e, 'bld:' + id, 'bld');
       });
       const figs = el.querySelectorAll('.fig[data-a=street]');
-      figs.forEach((e, i) => { const m = e._m3 || W.npcs[i]; if (m) { e._m3 = m; tag(e, 'npc:' + i, 'npc'); } });
+      figs.forEach((e, i) => { const m = e._m3 || W.npcs[i]; if (m) { e._m3 = m; tag(e, 'npc:' + i, 'npc'); if (TALK()) e.setAttribute('data-o3menu', 'npc'); } });   // DEV-UI2-c：點人＝小選單（?bp=0 照舊直接說話）
       const menuOn = !!(q(el.parentNode, 'black-pick') || q(el.parentNode, 'hand-pass'));
+      foldTown(el.parentNode);
       el.querySelectorAll('.walker').forEach((e) => {
         if (!e._w3) return; e._m3 = e._w3;
         const ic = e.querySelector('.px'), kid = e.classList.contains('kid') || /ic-fig_child/.test(ic ? ic.className : '');
@@ -421,7 +422,7 @@
       rows.push('點開：生火／烹食／露宿');
     } else if (k === 'spot') { name = (q(root, 'spot-' + h.getAttribute('data-o3').slice(5)) || h).textContent.trim(); rows.push('點＝走過去'); }
     else if (k === 'bld') { const s = h.querySelector('span'), em = s && s.querySelector('em.shut'), ty = s && s.querySelector('em:not(.shut)'); name = s ? Array.from(s.childNodes).filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim() : ''; if (ty) rows.push(ty.textContent.trim()); rows.push('點＝進去'); if (em) bad.push(em.textContent); }
-    else if (k === 'npc') { const s = h.querySelector(':scope > span'); name = s ? s.textContent.trim() : '鎮民'; rows.push('點＝交談'); }
+    else if (k === 'npc') { const s = h.querySelector(':scope > span'); name = s ? s.textContent.trim() : '鎮民'; rows.push(h.hasAttribute('data-o3menu') ? '點＝交談與能做的事' : '點＝交談'); if (h.hasAttribute('data-o3menu')) menuItems('npc', all, h).slice(0, -1).forEach((it) => rows.push(it.grp + '：' + it.label)); }
     else if (k === 'kid') { name = h.getAttribute('title') || '孩子'; }
     else if (k === 'walker') { name = '路人'; menuItems('walker', all).forEach((it) => rows.push(it.label)); }
     else if (k === 'obj') { name = h.getAttribute('data-o3name'); const t = h.getAttribute('data-o3for'), b = t && q(all, t), s = b && b.querySelector('span'); if (s) rows.push('點＝' + Array.from(s.childNodes).filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim()); }
@@ -460,23 +461,54 @@
   }
 
   // ================== 小選單（火塘：生火／添柴、烹食、露宿；路人：扒錢袋、對路人下手） ==================
-  function menuItems(kind, all) {
+  // DEV-UI2-c：路人、有名字的人的選項讀 SHL_PPL.acts（跟對話面板同一份清單）；有名字的人每組取最前面一項＋「更多…」打開對話面板
+  const mtid = (tid) => 'o3m-' + tid.replace(/^(act|black|hand|btn)-/, '');
+  function menuItems(kind, all, h) {
     const out = [], add = (tid, go) => { const b = q(all, tid); if (!b) return; const I = btnInfo(b); out.push({ tid: 'o3m-' + tid.replace(/^(act|black|hand)-/, ''), go: go || tid, label: I.name + (line(I) ? '　' + line(I) : ''), off: I.off || b.classList.contains('dis') }); };
+    const PP = window.SHL_PPL, PS = window.SHL_DATA.PPL;
     if (kind === 'fire') { add('act-light'); add('act-addwood'); if (q(all, 'recipes')) out.push({ tid: 'o3m-cook', ui: 'cookopen', label: '烹食・配方' }); add('act-sleep'); }
+    else if (kind === 'npc' && PP && h) {
+      const npc = h.getAttribute('data-v'), L = PP.acts(npc, { where: 'scene' });
+      PS.GRP.forEach((g) => { const its = L.filter((x) => x.grp === g), x = its.find((y) => !y.off) || its[0]; if (x) out.push({ tid: mtid(x.tid), go: x.tid, npc, label: x.label, note: x.off ? x.why : x.note, off: x.off, grp: PS.GNAME[g] }); });
+      out.push({ tid: 'o3m-more', go: 'npc-' + npc, npc, label: PS.STR.more, note: L.length > out.length ? (L.length - out.length) + ' 項・' + PS.STR.moreNote : PS.STR.moreNote });
+    } else if (PP) PP.acts('walker', { where: 'scene' }).forEach((x) => out.push({ tid: mtid(x.tid), go: x.tid, label: x.label, off: x.off, note: x.off ? x.why : '' }));
     else { add('black-pick'); add('black-pickDrug'); add('hand-pass'); }
     return out;
   }
+  const TALK = () => window.SHL_TALK && window.SHL_TALK.on();
+  // art=3 的鎮上：右上的「扒錢袋」「對路人下手」併進路人的小選單；原本的鈕收進右上角的鍵盤小鈕（展開＝原本的鈕，testid 照舊）
+  function foldTown(root) {
+    const bs = ['black-pick', 'black-pickDrug', 'hand-pass'].map((t) => q(root, t)).filter(Boolean); if (!bs.length) return;
+    bs.forEach((b) => { b.classList.add('o3c'); b.classList.toggle('o3open', LISTOPEN); });
+    const box = bs[0].parentNode; let tg = q(root, 'o3-acts');
+    if (!tg || tg.parentNode !== box) { if (tg) tg.remove(); tg = document.createElement('button'); tg.className = 'btn o3list o3t'; tg.setAttribute('data-testid', 'o3-acts'); tg.setAttribute('data-o3ui', 'list'); tg.innerHTML = KBD; box.insertBefore(tg, box.firstChild); }
+    tg.setAttribute('aria-expanded', LISTOPEN ? 'true' : 'false'); tg.classList.toggle('on', LISTOPEN);
+    const lb = LISTOPEN ? '收起' : '扒錢袋、對路人下手（也可以直接點路人）'; tg.setAttribute('aria-label', lb); tg.title = lb;
+  }
   function openMenu(h, ev) {
     const C = X.cur(); if (!C) return; closeMenu();
-    const kind = h.getAttribute('data-o3menu'), its = menuItems(kind, C.el.parentNode);
+    const kind = h.getAttribute('data-o3menu'), its = menuItems(kind, C.el.parentNode, h);
     const m = MENU = document.createElement('div'); m.className = 'o3menu'; m.setAttribute('data-testid', 'o3-menu'); m.setAttribute('data-for', kind); m.setAttribute('role', 'menu');
-    m._from = h.getAttribute('data-o3'); m._obj = objOf(C.W, h); m._stand = (m._obj || {}).stand || null;
-    m.innerHTML = its.map((it) => '<button class="btn o3mi' + (it.off ? ' off' : '') + '" role="menuitem" data-testid="' + it.tid + '"' + (it.ui ? ' data-o3ui="' + it.ui + '"' : ' data-o3go="' + it.go + '"') + '>' + it.label.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</button>').join('');
+    m._from = h.getAttribute('data-o3'); m._obj = objOf(C.W, h); m._stand = (m._obj || {}).stand || null; m._h = kind === 'npc' || kind === 'walker' ? h : null;   // 人會走：選單跟著他
+    const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+    let mh = '';
+    if (kind === 'npc') { const s = h.querySelector(':scope > span'); mh = '<b class="o3mh">' + esc(s ? s.textContent.trim() : '') + '</b>'; }
+    else if (kind === 'walker' && window.SHL_DATA.PPL) mh = '<b class="o3mh">' + esc(window.SHL_DATA.PPL.STR.walker) + '</b>';
+    m.innerHTML = mh + its.map((it) => '<button class="btn o3mi' + (it.off ? ' off' : '') + (it.note ? ' two' : '') + '" role="menuitem" data-testid="' + it.tid + '"' + (it.off ? ' aria-disabled="true"' : '') + (it.npc ? ' data-o3npc="' + it.npc + '"' : '') + (it.ui ? ' data-o3ui="' + it.ui + '"' : ' data-o3go="' + it.go + '"') + '>'
+      + (it.grp ? '<i>' + esc(it.grp) + '</i>' : '') + '<span>' + esc(it.label) + '</span>' + (it.note ? '<small' + (it.off ? ' class="red"' : '') + '>' + esc(it.note) + '</small>' : '') + '</button>').join('');
     C.el.appendChild(m); card(null);
-    const er = C.el.getBoundingClientRect(), r = kind === 'walker' && ev && ev.clientX ? { left: ev.clientX - 4, right: ev.clientX + 4, top: ev.clientY - 10 } : h.getBoundingClientRect(), mw = m.offsetWidth;   // 在物件旁邊（路人會走：照點的位置）
+    const hr = h.getBoundingClientRect();
+    m._at = kind === 'walker' && ev && ev.clientX ? [ev.clientX - (hr.left + hr.width / 2), 0] : [0, 0];
+    placeMenu(m, h);
+    const f = m.querySelector('button'); if (f && ev && ev.detail === 0) f.focus();   // 鍵盤打開的：焦點移到第一項
+  }
+  // 在物件旁邊；人會走，每幀照他現在的框重擺（frame）
+  function placeMenu(m, h) {
+    const C = X.cur(); if (!C || !h || !h.isConnected) return;
+    const er = C.el.getBoundingClientRect(), r0 = h.getBoundingClientRect(), dx = (m._at || [0])[0], mw = m.offsetWidth;
+    const r = { left: r0.left + dx, right: r0.right + dx, top: r0.top };
     let x = r.right - er.left + 8; if (x + mw > er.width - 4) x = r.left - er.left - mw - 8;
     m.style.left = px(clamp(x, 4, er.width - mw - 4)); m.style.top = px(clamp(r.top - er.top, 36, er.height - m.offsetHeight - 4));
-    const f = m.querySelector('button'); if (f && ev && ev.detail === 0) f.focus();   // 鍵盤打開的：焦點移到第一項
   }
   function closeMenu() { if (MENU) { MENU.remove(); MENU = null; } }
 
@@ -602,6 +634,7 @@
     const C = X.cur(); if (!C || !C.W.hit) return false;
     const W = C.W, t = now / 1000;
     W.hit.ringM.opacity = 0.66 + 0.3 * Math.sin(t * 2.6);
+    if (MENU && MENU._h) placeMenu(MENU, MENU._h);
     if (!AN && now - (W.hit.ft || 0) > 90) { W.hit.ft = now; fireTick(W, t); }
     if (!AN) return false;
     const fz = AN.frozen, u = fz !== undefined && fz !== null ? fz : clamp((now - AN.t0) / (AN.L * 1000), 0, 1);
@@ -644,8 +677,16 @@
     const t = ev.target, C = X.cur();
     const u = t.closest('[data-o3ui]'); if (u && C) { stop(ev); closeMenu(); ui(u.getAttribute('data-o3ui')); return; }
     const mi = t.closest('[data-o3go]');
+    if (mi && MENU && mi.getAttribute('aria-disabled') === 'true') { stop(ev); return; }   // 反灰的：原因寫在項目上
+    if (mi && MENU && mi.hasAttribute('data-o3npc')) {   // DEV-UI2-c：有名字的人——走到他現在站的地方、打開跟他的對話（就是點 npc-*）、再按同一顆鈕
+      stop(ev); const go = mi.getAttribute('data-o3go'), npc = mi.getAttribute('data-o3npc'), h = MENU._h, m3 = h && h._m3; closeMenu();
+      const doIt = () => { press('npc-' + npc); if (go !== 'npc-' + npc) press(go); };
+      if (m3 && C) X.approach([m3.position.x + 0.75, m3.position.z + 0.25], doIt); else doIt();
+      return;
+    }
     if (mi && MENU) { stop(ev); const go = mi.getAttribute('data-o3go'), sd = MENU._stand, ob = MENU._obj; closeMenu(); if (sd && C) X.approach(sd, () => run(go, ob)); else press(go); return; }
     if (MENU && !t.closest('.o3menu')) closeMenu();
+    const fg = C && TALK() && t.closest('.lc3 .fig[data-a=street]'); if (fg) { fg.setAttribute('data-o3menu', 'npc'); stop(ev); openMenu(fg, ev); return; }   // DEV-UI2-c：重畫後還沒排版的人也一樣彈選單
     const h = t.closest('.lc3 [data-o3]'); if (!h || !C) return;
     if (h.getAttribute('aria-disabled') === 'true') { stop(ev); return; }   // 採完的：點不了
     if (h.hasAttribute('data-o3menu')) { stop(ev); openMenu(h, ev); return; }

@@ -30,6 +30,9 @@ window.SHL_BP = (function () {
     const note = el.getAttribute('title') || '';
     return '<div class="bprow">' + el.outerHTML + (note ? '<span class="bpnote">' + esc(note) + '</span>' : '') + '</div>';
   }
+  // 跟掌櫃的人情（借宿、引薦…）與打點：在對話面板（js/ui_talk.js，DEV-UI2-c）；bp=flat 照舊攤在主體
+  const relEls = (S, B) => { const NP = W('SHL_NPC'); return pick(NP && NP.relBtn ? NP.relBtn(S, B) : '').concat(b2El(S, B)); };
+  const b2El = (S, B) => { const DU = W('SHL_DYNUI'); return DU ? pick(DU.bldBtn(S, B), '[data-testid=b2-open]') : []; };
   const rows = (els) => (els.length ? els.map(row).join('') : '<p class="bpnone">' + STR().none + '</p>');
 
   // ---------- 入口（D.BP.ENTRY 的畫法）：btns＝收集來的鈕（有才出現）；html＝子頁；act＝不開子頁、直接做 ----------
@@ -61,12 +64,6 @@ window.SHL_BP = (function () {
         // 摻水假藥原本在快煉列；攤開時快煉列還在，就不重複
         if (!FLAT && B.type === 'apoth' && S.overlay !== 'furnace') els.push(...pick(U.furnacePanel(S, 0, 0, false), '[data-testid=btn-dilute]'));
         return els;
-      },
-    },
-    rel: {
-      btns: (S, B) => {
-        const NP = W('SHL_NPC'), DU = W('SHL_DYNUI');
-        return pick(NP && NP.relBtn ? NP.relBtn(S, B) : '').concat(DU ? pick(DU.bldBtn(S, B), '[data-testid=b2-open]') : []);
       },
     },
     place: { btns: (S, B) => { const FV = W('SHL_FAVOR'); return FV ? pick(FV.bldBtn(S, B)) : []; }, page: true },
@@ -113,8 +110,8 @@ window.SHL_BP = (function () {
     h += '<div class="bpwho" data-testid="bld-who">' + esc((NPX && NPX.labelText(B.npc)) || NP.name + (NP.title ? '・' + NP.title : '')) + '</div>';
     h += isShut(S) ? '<div class="bphours"><span class="bshut" data-testid="shop-shut">' + G.closedTag(S.townTab) + '</span></div>'
       : '<div class="bphours" data-testid="bp-hours">' + (vac ? STR().vacant + '・' : '') + (hr ? tx(STR().open, { t: clock(hr[1]) }) : STR().allDay) + '</div>';
-    const GD = W('SHL_GUIDE');
-    h += '<div class="bptalk"><button class="btn" data-a="talk" data-v="' + B.npc + '" data-testid="btn-talk">' + STR().talk + '<small>T</small></button>' + (GD ? GD.bldBtn(S, B) : '') + '</div>';
+    const GD = W('SHL_GUIDE'); // 門路上門的回話在對話面板「說話」組（DEV-UI2-c）；打點的鈕＝打開對話面板、停在打點那幾項
+    h += '<div class="bptalk"><button class="btn" data-a="talk" data-v="' + B.npc + '" data-testid="btn-talk">' + STR().talk + '<small>T</small></button>' + (FLAT ? (GD ? GD.bldBtn(S, B) : '') : b2El(S, B).map((el) => { el.removeAttribute('style'); el.className = 'btn gold'; return el.outerHTML; }).join('')) + '</div>';
     h += '<div class="bpsay" data-testid="say">' + esc((S.say && S.say.text) || '……') + '</div>';
     h += '<button class="btn dark bpstreet" data-a="tab" data-v="" data-testid="btn-street">' + (D.PLACES[S.loc] ? STR().street : STR().out) + '<small>' + (s && !single(entries(S, B), s) ? '' : 'Esc') + '</small></button>';
     return h + '</div>';
@@ -188,7 +185,7 @@ window.SHL_BP = (function () {
       if (e.E.h) { h += '<div style="position:absolute;left:0;top:' + y + 'px;width:784px;height:' + e.E.h + 'px">' + e.E.html(S, B) + '</div>'; y += e.E.h; }
       else if (e.els) btn = btn.concat(e.els);
     });
-    btn = btn.concat(ENTRY.place.btns(S, B));
+    btn = btn.concat(relEls(S, B), ENTRY.place.btns(S, B));
     return h + '<div class="bpflat" style="top:' + y + 'px">' + btn.map((el) => { el.removeAttribute('style'); return el.outerHTML; }).join('') + '</div>';
   }
 
@@ -229,7 +226,7 @@ window.SHL_BP = (function () {
     if (ev.target && ev.target.closest && ev.target.closest('input,textarea,select')) return false;
     const B = G.bld(), list = entries(S, B), s = cur(S, list);
     if (ev.key === 'Escape') { ev.preventDefault(); if (s && !single(list, s)) go(null); else G.setTab(null); return true; }
-    if (ev.key === 't' || ev.key === 'T') { G.talk(B.npc); return true; }
+    if (ev.key === 't' || ev.key === 'T') { if (W('SHL_TALK')) W('SHL_TALK').open(); G.talk(B.npc); return true; }
     if (!s && /^[1-6]$/.test(ev.key)) { const e = list[+ev.key - 1]; if (e && !cardOff(S, e)) go(e.id); return true; }
     return false;
   }
