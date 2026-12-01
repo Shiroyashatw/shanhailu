@@ -16,11 +16,16 @@
   let LIST = [], LIVE = [], VG = null;
   const scaleFor = (z) => (z >= 24 ? 3.2 : z >= 16 ? 2.5 : z >= 12 ? 2 : z >= 8 ? 1.4 : 1.1);
   const far = (z) => z <= 6;
+  // DEV-ART2-f：水墨輿圖拉開後（js/ink_geo.js）小景照規模分級放大縮小、城與村另有一幅；大片的地方（林、沼…）不畫小景，整片由底圖畫、整片可點
+  const IG = () => (window.SHL_INKGEO && window.SHL_INKGEO.on() ? window.SHL_INKGEO : null);
+  const artOf = (id) => (IG() && IG().art(id)) || SS.artFor(id);
+  const kOf = (id, z) => scaleFor(z) * (IG() ? IG().mult(id) : 1);
+  const isPatch = (id, z) => !far(z) && !!(IG() && IG().patch(id));
   // 這個點在這個倍率要不要小景（ui_world.js 也用它決定 DOM 要不要畫成小墨點）
-  const shows = (id, z) => !far(z) || !!SS.TOWN[SS.artFor(id)];
-  const size = (id, z) => IV.size(SS.artFor(id), scaleFor(z));
+  const shows = (id, z) => !isPatch(id, z) && (!far(z) || !!SS.TOWN[artOf(id)] || artOf(id) === 'st_city');
+  const size = (id, z) => IV.size(artOf(id), kOf(id, z));
   // 可點範圍：比小景的畫略大（左右各多 5px、上面多 4px；底邊＝腳底）
-  const box = (id, z) => { if (!shows(id, z)) return null; const k = scaleFor(z), s = size(id, z); return [Math.round(s[0] - 4 * k + 10), Math.round(s[1] + 4)]; };
+  const box = (id, z) => { if (!shows(id, z)) return null; const k = kOf(id, z), s = size(id, z); return [Math.round(s[0] - 4 * k + 10), Math.round(s[1] + 4)]; };
   function sync(marks) { LIST = marks; }
   function clear() { LIVE.forEach((o) => o.remove()); LIVE = []; if (VG && VG.parent) VG.parent.removeChild(VG); }   // 容器也拿下：地方場景共用「光」層
   // 小景的調色：同一張時辰與天候表，時辰只調 NIGHT_K（五成五）
@@ -41,7 +46,7 @@
     const f = moodFilter(key); VG.filters = f ? [f] : null;
     LIST.slice().sort((a, b) => a.y - b.y).forEach((m) => {   // 後面（北）的先畫，前面的蓋在上面
       if (!shows(m.id, V.z)) return;
-      const art = SS.artFor(m.id), c = IV.canvas(art, k, { lit, res }), w = c._css[0], h = c._css[1];
+      const art = artOf(m.id), km = kOf(m.id, V.z), c = IV.canvas(art, km, { lit, res }), w = c._css[0], h = c._css[1];
       const fx = Math.round((m.x - V.cx) * V.z + HX + m.ox), fy = Math.round((m.y - V.cy) * V.z + HY + m.oy + m.h / 2);
       const s = ST.stand(c, fx, fy, { scale: 1 / res, smooth: true }); if (!s) return;
       VG.addChild(s.sprite);
@@ -49,7 +54,7 @@
       const glows = [];
       if (lit) IV.lit(art).forEach((q) => {
         const g = new P.Sprite(ST.glow().texture); g.anchor.set(0.5); g.blendMode = 'add';
-        g.position.set(fx - w / 2 + q[0] * k, fy - h + q[1] * k); g.width = g.height = (ph === 'night' ? 8 : 6) * k; g.alpha = ph === 'night' ? 0.5 : 0.3;   // 光暈小一點：蓋太大會把屋頂的墨也提亮
+        g.position.set(fx - w / 2 + q[0] * km, fy - h + q[1] * km); g.width = g.height = (ph === 'night' ? 8 : 6) * km; g.alpha = ph === 'night' ? 0.5 : 0.3;   // 光暈小一點：蓋太大會把屋頂的墨也提亮
         ST.layer('light').addChild(g); glows.push(g);
       });
       LIVE.push({ id: m.id, art, x: fx - w / 2, y: fy - h, w, h, remove() { s.remove(); glows.forEach((g) => g.destroy()); } });
@@ -62,7 +67,7 @@
   }
   document.addEventListener('pointerover', (e) => { const n = e.target.closest && e.target.closest('.wmap.st .mnode'); hot(n ? n.dataset.v : null); });
   window.SHL_MAP_STAND = {
-    sync, place, clear, shows, scaleFor, box, size,
+    sync, place, clear, shows, scaleFor, box, size, isPatch, artOf, kOf,
     list: () => LIVE.map((o) => ({ id: o.id, art: o.art, ink: true, x: o.x, y: o.y, w: o.w, h: o.h })),   // 測試用：每幅小景在畫布上的位置（視角停下時＝地圖框內的座標）
   };
 })();

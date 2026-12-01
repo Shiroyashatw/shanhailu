@@ -155,3 +155,25 @@
 .trip-w.ink img { image-rendering: auto; }
 .trip-w.ink.night img { filter: brightness(1.15); }
 .trip-w.ink::before { background: radial-gradient(ellipse at center, rgba(20, 18, 16, .3), rgba(20, 18, 16, 0) 70%); }
+/* DEV-ART2-f 輿圖拉開：路退到背景（官道一道淡墨；滑過的那一條＋時數）、大片的地方整片可點、地名照規模、動態地點的水墨小記號 */
+.wmap.st .wr.rd.faint { stroke: #2b2620; stroke-width: 1.6; stroke-opacity: .2; stroke-dasharray: none; }
+.wmap.st[data-mood~=night] .wr.rd.faint { stroke: #e8e0cc; stroke-opacity: .16; }
+.wmap.st .wr.on.hov { stroke-opacity: .62; }
+.wmap.st .wr-cas.on.hov { stroke-opacity: .5; }
+.wmap .whovt { position: absolute; z-index: 5; height: 20px; line-height: 20px; text-align: center; font-family: var(--serif); font-size: 12px; font-weight: 700; color: #1e1b17; background: rgba(240, 234, 220, .82); border: 1px solid rgba(43, 38, 32, .45); border-radius: 2px; pointer-events: none; white-space: nowrap; }
+.wmap.st .mnode.patch { border-radius: 0; }
+.wmap.st .mnode.patch:not(.minor)::before { inset: 0; border-radius: 0; background: radial-gradient(ellipse at 50% 55%, rgba(24, 22, 20, .2), rgba(24, 22, 20, .1) 60%, rgba(24, 22, 20, .04)); }
+.wmap.st .mnode.patch::after, .wmap.st .mnode.patch:not(.minor):hover::after { inset: 0; height: auto; min-height: 0; background: none; opacity: .55; }
+.wmap.st .mnode.patch:not(.minor):hover::after { background: var(--rg) center / 100% 100% no-repeat; opacity: .5; }
+.wmap.st .mnode.patch.cur::after, .wmap.st .mnode.patch.cur:not(.minor):hover::after { background: var(--rg) center / 100% 100% no-repeat; opacity: 1; }
+.wmap.st .mnode.patch.dest::after, .wmap.st .mnode.patch.dest:not(.minor):hover::after { background: var(--rgd) center / 100% 100% no-repeat; opacity: 1; }
+.wmap.st .mlabel.t0 { letter-spacing: 3px; }
+.wmap.st .mlabel.inpatch { z-index: 4; }
+.wmap .wdyn { position: absolute; width: 26px; height: 26px; z-index: 4; cursor: pointer; border-radius: 50%; transition: filter .25s, transform .25s; }
+.wmap .wdyn svg { display: block; }
+.wmap .wdyn:hover, .wmap .wdyn.near { filter: drop-shadow(0 0 3px rgba(255, 214, 140, .95)) drop-shadow(0 0 6px rgba(178, 52, 34, .45)); transform: scale(1.18); }
+.wmap .wdynl { position: absolute; z-index: 4; display: flex; flex-direction: column; align-items: center; cursor: pointer; font-family: var(--serif); line-height: 14px; color: #1e1b17; text-shadow: 0 0 2px rgba(240, 234, 220, .95), 0 0 4px rgba(240, 234, 220, .85); white-space: nowrap; }
+.wmap .wdynl b { font-size: 12px; }
+.wmap .wdynl em { font-style: normal; font-size: 10px; color: #9c2a1c; }
+.wmap.st[data-mood~=night] .wdynl { color: rgba(244, 238, 224, .95); text-shadow: 0 0 2px rgba(16, 15, 14, .95), 0 0 5px rgba(16, 15, 14, .8); }
+.wmap.st[data-mood~=night] .wdynl em { color: #f0a088; }

@@ -21,9 +21,17 @@
 
   // ======================= 取點的位置：DEV-ART2-a 的輿圖顯示位置（小地點回傳所屬的區）；地形一律畫在這個位置底下 =======================
   const posOf = (id) => { const S = window.SHL_SITES; if (S && S.posOf) return S.posOf(id); const n = window.SHL_DATA && window.SHL_DATA.NODES[id]; return n ? [n.x, n.y] : null; };
-  // 區裡的小地點（礦坑口）：照它在路網裡相對於區的位置，跟著區的顯示位置一起挪
+  // DEV-ART2-f：底圖整張畫在水墨座標（js/ink_geo.js）上。地形格（原座標）取樣時反算回去；河、山、題字等原座標的東西經 XY 換過來
+  const IG = window.SHL_INKGEO, XY = (x, y) => (IG ? IG.xy(x, y) : [x, y]), INV = (x, y) => (IG ? IG.inv(x, y) : [x, y]);
+  const patchOf = (id) => (IG ? IG.patch(id) : null);
+  // 區裡的小地點（礦坑口）：照它在路網裡相對於區的位置（拉開的倍數照那一帶的折線），跟著區的顯示位置一起挪；大片的地方拉回片裡
   const rawOf = (id) => { const n = window.SHL_DATA && window.SHL_DATA.NODES[id]; return n ? [n.x, n.y] : null; };
-  const inAreaAt = (id, aid) => { const q = rawOf(id), a = rawOf(aid), p = posOf(aid); return q && a && p ? [q[0] - a[0] + p[0], q[1] - a[1] + p[1]] : null; };
+  const inAreaAt = (id, aid) => {
+    const q = rawOf(id), a = rawOf(aid), p = posOf(aid); if (!q || !a || !p) return null;
+    const k = IG ? IG.stretch(a[0], a[1]) : 1, P = patchOf(aid); let o = [p[0] + (q[0] - a[0]) * k, p[1] + (q[1] - a[1]) * k];
+    if (P) for (let i = 0; i < 4 && !IG.inPoly(P.poly, o[0], o[1]); i++) o = [(o[0] + P.cx) / 2, (o[1] + P.cy) / 2];
+    return o;
+  };
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   function rnd(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -45,46 +53,58 @@
     return d;
   }
   const N = TW * TH;
-  const T = WO.grid('terrain'), RG = WO.grid('regions'), Z = WO.grid('huiyao'), HYR = WO.data.regionNames.indexOf('灰窯原') + 1;
+  const T = WO.grid('terrain'), RG = WO.grid('regions'), HYR = WO.data.regionNames.indexOf('灰窯原') + 1;
   const pick = (f) => { const a = new Float32Array(N); for (let i = 0; i < N; i++) a[i] = f(i) ? 1 : 0; return a; };
   let OPEN = null, MASK = null;
   // 某一格底下是哪一種地（各區地色裡最濃的那一種）：測試與對照表用
   function groundAt(x, y) { if (!MASK) return null; const i = clamp(Math.floor(y), 0, TH - 1) * TW + clamp(Math.floor(x), 0, TW - 1); let b = null, v = 0.05; Object.keys(MASK).forEach((k) => { if (MASK[k][i] > v) { v = MASK[k][i]; b = k; } }); return b; }
   const openAt = (x, y) => (OPEN ? OPEN[clamp(Math.floor(y), 0, TH - 1) * TW + clamp(Math.floor(x), 0, TW - 1)] : 1);
-  // 某一種筆法的區：以點為中心的一塊（邊緣淡出），再加上它所在分區的一點底色
-  function areaMask(kinds, zones, zk) {
+  // 原座標的格資料 → 水墨座標（每一格反算回原座標、雙線性取樣）
+  function toInk(a) {
+    const o = new Float32Array(N), at = (x, y) => a[clamp(y, 0, TH - 1) * TW + clamp(x, 0, TW - 1)];
+    for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) {
+      const q = INV(x + 0.5, y + 0.5), fx = q[0] - 0.5, fy = q[1] - 0.5, x0 = Math.floor(fx), y0 = Math.floor(fy), u = fx - x0, v = fy - y0;
+      o[y * TW + x] = (at(x0, y0) * (1 - u) + at(x0 + 1, y0) * u) * (1 - v) + (at(x0, y0 + 1) * (1 - u) + at(x0 + 1, y0 + 1) * u) * v;
+    }
+    return o;
+  }
+  // 某一種筆法的區：以點為中心的一塊（邊緣淡出），大片的地方照它的範圍；外面再淡淡帶一圈同類的地色（取代原本照分區格上的底色：底圖跟著點走）
+  const HALO = { field: 0.2, ochre: 0.34, grove: 0.28, marsh: 0.32, bone: 0.34 };
+  function areaMask(kinds, halo) {
     const a = new Float32Array(N);
     Object.keys(SD.AREA).forEach((id) => {
       const A = SD.AREA[id], p = posOf(id); if (!p || kinds.indexOf(A.k) < 0) return;
-      const r = A.r * 1.15;
-      for (let y = Math.floor(p[1] - r - 1); y <= p[1] + r + 1; y++) for (let x = Math.floor(p[0] - r - 1); x <= p[0] + r + 1; x++) {
+      const P = patchOf(id), r = A.r * 1.15, R2 = (P ? Math.max(P.box[2] - P.box[0], P.box[3] - P.box[1]) / 2 : r) * 2.4, far = A.far ? 0.55 : 1;
+      for (let y = Math.floor(p[1] - R2 - 1); y <= p[1] + R2 + 1; y++) for (let x = Math.floor(p[0] - R2 - 1); x <= p[0] + R2 + 1; x++) {
         if (x < 0 || y < 0 || x >= TW || y >= TH) continue;
-        const d = Math.hypot(x + 0.5 - p[0], y + 0.5 - p[1]), v = clamp((r - d) / (r * 0.5), 0, 1) * (A.far ? 0.55 : 1);
-        if (v > a[y * TW + x]) a[y * TW + x] = v;
+        const cx = x + 0.5, cy = y + 0.5, d = P ? IG.polyDist(P.poly, cx, cy) : Math.hypot(cx - p[0], cy - p[1]) - r;   // 到範圍邊的距離（裡面為負）
+        const core = P ? clamp((1.2 - d) / 2.4, 0, 1) : clamp(-d / (r * 0.5), 0, 1), hl = halo ? clamp(1 - Math.max(0, d) / (R2 * 0.6), 0, 1) * halo : 0;
+        const v = Math.max(core, hl) * far; if (v > a[y * TW + x]) a[y * TW + x] = v;
       }
     });
-    if (zones) for (let i = 0; i < N; i++) { const z = zones.indexOf(Z[i]); if (z >= 0) a[i] = Math.max(a[i], zk[z]); }
     return blur(a, 1);
   }
   function dataTextures() {
-    const land = blur(pick((i) => T[i] > 1), 1);
-    const mtn = blur(height(pick((i) => T[i] >= 6 && T[i] <= 7 && RG[i] !== HYR)), 1);
-    const fst = blur(pick((i) => T[i] === 3), 1);
-    OPEN = blur(blur(pick((i) => RG[i] === HYR), 2), 2);
-    const vd = blur(pick((i) => T[i] === 1), 1), lava = blur(pick((i) => T[i] === 8), 2);
-    const ochre = areaMask(['mine', 'kiln', 'pass', 'mound', 'gate'], [3], [0.62]);
-    const grove = areaMask(['grove', 'heath', 'snag'], [2], [0.42]);
-    const swamp = pick((i) => T[i] === 4), marsh0 = areaMask(['marsh', 'abyss', 'ferry'], [4], [0.55]), marsh = new Float32Array(N);
+    const land = toInk(blur(pick((i) => T[i] > 1), 1));
+    const mtn = toInk(blur(height(pick((i) => T[i] >= 6 && T[i] <= 7 && RG[i] !== HYR)), 1));
+    const fst = toInk(blur(pick((i) => T[i] === 3), 1));
+    const OR = WO.openRegions ? WO.openRegions() : [HYR];   // DEV-ART2-f：鎮西也開了：跟灰窯原一樣畫細，不再蒙霧
+    OPEN = toInk(blur(blur(pick((i) => OR.indexOf(RG[i]) >= 0), 2), 2));
+    const vd = toInk(blur(pick((i) => T[i] === 1), 1)), lava = toInk(blur(pick((i) => T[i] === 8), 2));
+    const ochre = areaMask(['mine', 'kiln', 'pass', 'mound', 'gate'], HALO.ochre);
+    const grove = areaMask(['grove', 'heath', 'snag'], HALO.grove);
+    const swamp = toInk(pick((i) => T[i] === 4)), marsh0 = areaMask(['marsh', 'abyss', 'ferry'], HALO.marsh), marsh = new Float32Array(N);
     for (let i = 0; i < N; i++) marsh[i] = Math.max(marsh0[i], swamp[i] * 0.6);
-    const bone = areaMask(['bone', 'tomb'], [5], [0.6]), rift = areaMask(['rift'], null, null), field = areaMask(['field'], [1], [0.28]);
+    const bone = areaMask(['bone', 'tomb'], HALO.bone), rift = areaMask(['rift'], 0), field = areaMask(['field'], HALO.field);
     MASK = { field, ochre, grove, marsh, bone, rift };
     // 底圖跟著點走：每一處自己的範圍裡，別種地色退掉（例如鎮西的村子原本落在瘴澤的沼色上）
     const KM = { field: 'field', pass: 'ochre', gate: 'ochre', mine: 'ochre', kiln: 'ochre', mound: 'ochre', heath: 'grove', snag: 'grove', grove: 'grove', marsh: 'marsh', abyss: 'marsh', ferry: 'marsh', bone: 'bone', tomb: 'bone', rift: 'rift' };
     Object.keys(SD.AREA).forEach((id) => {
-      const A = SD.AREA[id], p = posOf(id), own = KM[A.k]; if (!p) return;
-      for (let y = Math.floor(p[1] - A.r); y <= p[1] + A.r; y++) for (let x = Math.floor(p[0] - A.r); x <= p[0] + A.r; x++) {
+      const A = SD.AREA[id], p = posOf(id), own = KM[A.k], P = patchOf(id); if (!p) return;
+      const R = P ? Math.max(P.box[2] - P.box[0], P.box[3] - P.box[1]) / 2 + 2 : A.r;
+      for (let y = Math.floor(p[1] - R - 3); y <= p[1] + R + 3; y++) for (let x = Math.floor(p[0] - R - 3); x <= p[0] + R + 3; x++) {
         if (x < 0 || y < 0 || x >= TW || y >= TH) continue;
-        const v = clamp((A.r - Math.hypot(x + 0.5 - p[0], y + 0.5 - p[1])) / (A.r * 0.5), 0, 1), i = y * TW + x;
+        const v = P ? clamp((1.5 - IG.polyDist(P.poly, x + 0.5, y + 0.5)) / 3, 0, 1) : clamp((A.r - Math.hypot(x + 0.5 - p[0], y + 0.5 - p[1])) / (A.r * 0.5), 0, 1), i = y * TW + x;
         Object.keys(MASK).forEach((k) => { if (k !== own && k !== 'rift') MASK[k][i] *= 1 - 0.85 * v; });
       }
     });
@@ -172,7 +192,7 @@ void main() {
   col = mix(col, vec3(0.74, 0.26, 0.17), rift * (0.6 + 0.4 * fbm(w * 0.8)) * 0.45);
   // 雲霧：區裡沒東西的地方用橫向的淡霧帶過；灰窯原以外整片蒙一層
   float any = clamp(field * 0.6 + ochre + grove + marsh + bone + rift, 0.0, 1.0);
-  col = mix(col, PAPER + 0.02, smoothstep(0.5, 0.72, fbm(vec2(w.x * 0.045, w.y * 0.16) + vec2(3.0, 1.0))) * (1.0 - any) * 0.6 * det);
+  col = mix(col, PAPER + 0.02, smoothstep(0.5, 0.72, fbm(vec2(w.x * 0.045, w.y * 0.16) + vec2(3.0, 1.0))) * (1.0 - any) * 0.38 * det);
   col = mix(col, PAPER + 0.015, (1.0 - det) * 0.38 * smoothstep(0.3, 0.7, fbm(vec2(w.x * 0.02, w.y * 0.07) + 11.0)));
   // 紙邊（大陸的四邊）
   float ed = min(min(w.x, TSZ.x - w.x), min(w.y, TSZ.y - w.y)) * z;
@@ -470,8 +490,19 @@ void main() {
     const out = [];
     const add = (o, zr, ord) => { o.z0 = zr[0]; o.z1 = zr[1]; o.ord = ord === undefined ? 2 : ord; if (o.tone === undefined) o.tone = 1; if (o.br === undefined) o.br = Math.max(o.s || 1, o.w || 0, o.h || 0) + 0.5; out.push(o); };
     // 某一區範圍內的隨機點（格點加抖動；邊緣用雜訊切成不規則的形，不是正圓）
+    // DEV-ART2-f：大片的地方（PATCH）改在它的多邊形裡撒（d＝離片心多遠，0 片心、1 邊上；r 只用來縮放撒的範圍：r＞1 往外多撒一點）
+    let POLY = null;
     const scatter = (p, r, sp, seed, fn) => {
       const R = rnd(seed), ph = R() * 6;
+      if (POLY) {
+        const P = POLY, k = r / P.r0, rm = Math.min(P.rx, P.ry), b = P.box, cx = P.cx, cy = P.cy;
+        for (let y = b[1] - 2; y <= b[3] + 2; y += sp) for (let x = b[0] - 2; x <= b[2] + 2; x += sp) {
+          const px = x + (R() - 0.5) * sp * 0.9, py = y + (R() - 0.5) * sp * 0.9, qx = cx + (px - cx) / k, qy = cy + (py - cy) / k, dd = IG.polyDist(P.poly, qx, qy);
+          if (dd > 0) continue;
+          fn(px, py, clamp(1 + dd / rm, 0, 1), R);
+        }
+        return;
+      }
       for (let y = -r; y <= r; y += sp) for (let x = -r; x <= r; x += sp) {
         const px = x + (R() - 0.5) * sp * 0.9, py = y + (R() - 0.5) * sp * 0.9, d = Math.hypot(px, py), a = Math.atan2(py, px);
         if (d > r * (0.72 + 0.18 * Math.sin(a * 3 + ph) + 0.1 * Math.sin(a * 5 + ph * 2))) continue;
@@ -481,9 +512,10 @@ void main() {
     CLEAR = [];
     // ---- 各區 ----
     Object.keys(SD.AREA).forEach((id) => {
-      const A = SD.AREA[id], p = posOf(id); if (!p) return;
+      const A = SD.AREA[id], P = patchOf(id); let p = posOf(id); if (!p) return;
       const sd = hash(id), tn = A.far ? 0.55 : 1, k = A.k;
-      CLEAR.push(p);
+      POLY = P ? Object.assign({ r0: A.r, rx: (P.box[2] - P.box[0]) / 2, ry: (P.box[3] - P.box[1]) / 2 }, P) : null;
+      if (P) p = [P.cx, P.cy]; else CLEAR.push([p[0], p[1], IG ? IG.mult(id) : 1]);   // 大片的地方本身就是畫，不留白
       if (k === 'field') {
         scatter(p, A.r, 2.6, sd, (x, y, d, R) => { if (d > 0.25 && R() < 0.75) add({ k: 'dikes', x, y, s: 2.0 + R() * 0.9, a: (R() - 0.5) * 0.5, seed: sd + x * 7, tone: tn, clr: 1 }, [12, 32], 1); });
         scatter(p, A.r * 1.1, 1.6, sd + 1, (x, y, d, R) => { if (R() < 0.35) add({ k: 'willow', x, y, s: 0.8 + R() * 0.3, seed: sd + y * 13, tone: tn, clr: 1 }, [12, 32]); });
@@ -514,18 +546,22 @@ void main() {
       } else if (k === 'mine') {
         const pits = [[p[0] - 1.4, p[1] + 0.3]].concat((A.pits || []).map((q) => inAreaAt(q, id)).filter(Boolean));
         [[-2.8, -1.0, 3.4, 2.4], [2.4, -1.4, 2.8, 1.9], [-0.4, 2.6, 3.6, 2.2]].forEach((o, i) => add({ k: 'peak', x: p[0] + o[0], y: p[1] + o[1], w: o[2], h: o[3], ochre: 1, tone: 0.85, seed: sd + i }, [4, 32]));
+        if (POLY) scatter(p, A.r, 2.9, sd + 6, (x, y, d, R) => { if (d > 0.18 && R() < 0.8) add({ k: 'peak', x, y, w: 2.4 + R() * 1.8, h: 1.3 + R() * 1.5 * (1 - d * 0.5), ochre: 1, tone: 0.6 + 0.3 * (1 - d), seed: sd + x * 13 + y }, [4, 32]); });   // 一整片禿嶺
         pits.forEach((q, i) => {
           const x = q[0] + (i ? 0 : 0), y = q[1];
-          add({ k: 'pit', x, y, s: i ? 0.55 : 0.85, seed: sd + 10 + i, clr: i ? 0 : 1 }, [6, 32]);
+          add({ k: 'pit', x, y, s: i ? 0.55 : POLY ? 1.1 : 0.85, seed: sd + 10 + i, clr: i || POLY ? 0 : 1 }, [6, 32]);
           if (i) add({ k: 'track', x: (x + p[0]) / 2, y: (y + p[1]) / 2, a: [p[0], p[1] + 0.4], b: [x, y], br: Math.hypot(x - p[0], y - p[1]) / 2 + 0.5 }, [16, 32], 1);
         });
         scatter(p, A.r, 1.2, sd + 5, (x, y, d, R) => { if (d > 0.3) add({ k: 'dry', x, y, s: 1.1, seed: sd + x * 7 + y, c: 'ink', tone: 0.7, clr: 1 }, MIDN, 1); });
       } else if (k === 'marsh') {
+        // DEV-ART2-f：一整片的沼：幾塊大的死水（中間）、小水窪、枯樹；水光只在水窪之間（不鋪滿）
+        if (POLY) scatter(p, A.r, 4.2, sd + 8, (x, y, d, R) => { if (d < 0.75 && R() < 0.7) add({ k: 'pool', x, y, s: 1.8 + R() * 1.8, seed: sd + x * 3 + y * 7 }, [4, 32], 0); });
         scatter(p, A.r, 1.6, sd, (x, y, d, R) => add({ k: 'pool', x, y, s: 0.7 + R() * 0.7, seed: sd + x + y * 3 }, [6, 32], 0));
-        scatter(p, A.r * 1.05, 0.7, sd + 1, (x, y, d, R) => { if (R() < 0.6) add({ k: 'shimmer', x, y, s: 1 + R() * 1.4, seed: sd + x * 5 + y, tone: tn }, MIDN, 1); });
+        scatter(p, A.r * 1.05, 0.7, sd + 1, (x, y, d, R) => { if (R() < (POLY ? 0.3 : 0.6)) add({ k: 'shimmer', x, y, s: 1 + R() * 1.4, seed: sd + x * 5 + y, tone: tn }, MIDN, 1); });
         scatter(p, A.r, 1.4, sd + 2, (x, y, d, R) => add({ k: 'shimmer', x, y, s: 2.6 + R() * 1.5, seed: sd + x + y * 9, tone: tn }, FARM, 1));
         scatter(p, A.r, 0.95, sd + 3, (x, y, d, R) => { if (R() < 0.7) add({ k: 'reed', x, y, s: 0.75, seed: sd + x * 11 + y, tone: tn, clr: 1 }, MID); });
         scatter(p, A.r, 0.48, sd + 4, (x, y, d, R) => { if (R() < 0.6) add({ k: 'reed', x, y, s: 0.5 + R() * 0.15, seed: sd + x * 13 + y * 5, tone: tn, clr: 1 }, NEAR); });
+        if (POLY) scatter(p, A.r, 2.4, sd + 7, (x, y, d, R) => { if (d > 0.12 && R() < 0.5) add({ k: 'snag', x, y, s: 1.1 + R() * 1.1, seed: sd + x * 17 + y, tone: 0.75 * tn }, [8, 32]); });   // 水澤裡的枯樹
       } else if (k === 'gate') {   // 關卡：路從兩座小山之間穿過，拉近有一排柵欄
         add({ k: 'peak', x: p[0] - 0.5, y: p[1] - 1.5, w: 2.4, h: 1.5, tone: 0.75 * tn, seed: sd }, [8, 32]);
         add({ k: 'peak', x: p[0] + 0.6, y: p[1] + 2.6, w: 2.6, h: 1.4, tone: 0.8 * tn, seed: sd + 1 }, [8, 32]);
@@ -556,21 +592,25 @@ void main() {
         scatter(p, A.r, 1.4, sd + 2, (x, y, d, R) => { if (d > 0.3) add({ k: 'dry', x, y, s: 1.2, seed: sd + x * 3 + y, c: 'ink', tone: 0.8, clr: 1 }, MIDN, 1); });
       }
     });
-    // ---- 分區裡、離各區點遠的地方：稀疏的同類筆觸，讓整個分區看得出是什麼地 ----
-    const nodesP = Object.keys(SD.AREA).map((id) => [posOf(id), SD.AREA[id].r]).filter((a) => a[0]);
+    // ---- 各區之間、離點遠的地方：稀疏的同類筆觸（照最近的那一區是什麼地），讓整片看得出是什麼地 ----
+    const ZK = { field: 1, pass: 1, gate: 1, grove: 2, heath: 2, snag: 2, mine: 3, kiln: 3, mound: 3, marsh: 4, abyss: 4, ferry: 4, bone: 5, tomb: 5, rift: 5 };
+    const nodesP = Object.keys(SD.AREA).map((id) => { const P = patchOf(id); return [P ? [P.cx, P.cy] : posOf(id), P ? Math.max(P.box[2] - P.box[0], P.box[3] - P.box[1]) / 2 : SD.AREA[id].r, ZK[SD.AREA[id].k], P, SD.AREA[id].far]; }).filter((a) => a[0]);
+    const bx = nodesP.reduce((b, a) => [Math.min(b[0], a[0][0]), Math.min(b[1], a[0][1]), Math.max(b[2], a[0][0]), Math.max(b[3], a[0][1])], [1e9, 1e9, -1e9, -1e9]);
     const R0 = rnd(97);
-    for (let y = 114; y < 182; y += 2.4) for (let x = 112; x < 198; x += 2.4) {
-      const px = x + (R0() - 0.5) * 2, py = y + (R0() - 0.5) * 2, zc = Z[Math.floor(py) * TW + Math.floor(px)], rr = R0();
-      if (!zc || nodesP.some((a) => Math.hypot(a[0][0] - px, a[0][1] - py) < a[1] + 1)) continue;
-      const s = hash(px + ',' + py);
-      if (zc === 3 && rr < 0.12) add({ k: 'peak', x: px, y: py, w: 2.6 + R0(), h: 0.7 + R0() * 0.4, ochre: 1, tone: 0.55, seed: s }, [8, 32]);
-      else if (zc === 5 && rr < 0.45) add({ k: rr < 0.15 ? 'hump' : 'dry', x: px, y: py, s: 1.6, seed: s, tone: 0.7, clr: 1 }, MIDN, 1);
-      else if (zc === 4 && rr < 0.45) add({ k: rr < 0.25 ? 'reed' : 'shimmer', x: px, y: py, s: rr < 0.25 ? 0.6 : 1.4, seed: s, tone: 0.8, clr: 1 }, MIDN, 1);
-      else if (zc === 2 && rr < 0.3) add({ k: 'tree', t: 'leaf', x: px, y: py, s: 0.8, seed: s, tone: 0.75, clr: 1 }, MIDN);
-      else if (zc === 1 && rr < 0.08) add({ k: 'grass', x: px, y: py, s: 0.3, seed: s, tone: 0.7, clr: 1 }, NEAR, 1);
+    for (let y = bx[1] - 12; y < bx[3] + 12; y += 2.4) for (let x = bx[0] - 12; x < bx[2] + 12; x += 2.4) {
+      const px = x + (R0() - 0.5) * 2, py = y + (R0() - 0.5) * 2, rr = R0();
+      let nb = null, nd = 1e9; nodesP.forEach((a) => { const d = Math.hypot(a[0][0] - px, a[0][1] - py) - a[1]; if (d < nd) { nd = d; nb = a; } });
+      if (!nb || nd < 1 || nd > 24 || (nb[3] && IG.inPoly(nb[3].poly, px, py))) continue;
+      const zc = nb[2], s = hash(px.toFixed(1) + ',' + py.toFixed(1)), tn = nb[4] ? 0.55 : 1;
+      if (zc === 3 && rr < 0.12) add({ k: 'peak', x: px, y: py, w: 2.6 + R0(), h: 0.7 + R0() * 0.4, ochre: 1, tone: 0.55 * tn, seed: s }, [8, 32]);
+      else if (zc === 5 && rr < 0.4) add({ k: rr < 0.13 ? 'hump' : 'dry', x: px, y: py, s: 1.6, seed: s, tone: 0.7 * tn, clr: 1 }, MIDN, 1);
+      else if (zc === 4 && rr < 0.4) add({ k: rr < 0.22 ? 'reed' : 'shimmer', x: px, y: py, s: rr < 0.22 ? 0.6 : 1.4, seed: s, tone: 0.8 * tn, clr: 1 }, MIDN, 1);
+      else if (zc === 2 && rr < 0.26) add({ k: 'tree', t: rr < 0.08 ? 'pine' : 'leaf', x: px, y: py, s: 0.8, seed: s, tone: 0.75 * tn, clr: 1 }, MIDN);
+      else if (zc === 1 && rr < 0.1) add({ k: 'grass', x: px, y: py, s: 0.3, seed: s, tone: 0.7 * tn, clr: 1 }, NEAR, 1);
     }
     // ---- 山脈：沿走向排峰，主峰最高；遠的一排淡；山腳一抹霧 ----
-    SD.RANGES.forEach((G) => {
+    // DEV-ART2-f：原本的山脈（原座標）換到水墨座標，再加上拉開後多出來的地方的山（RANGES_INK，水墨座標）
+    SD.RANGES.map((G) => Object.assign({}, G, { spine: G.spine.map((q) => XY(q[0], q[1])), main: XY(G.main[0], G.main[1]) })).concat(SD.RANGES_INK || []).forEach((G) => {
       const sp = G.spine, segs = []; let Ltot = 0;
       for (let i = 1; i < sp.length; i++) { const l = Math.hypot(sp[i][0] - sp[i - 1][0], sp[i][1] - sp[i - 1][1]); segs.push(l); Ltot += l; }
       const at = (t) => { let L = t * Ltot; for (let i = 0; i < segs.length; i++) { if (L <= segs[i] || i === segs.length - 1) { const u = Math.min(1, L / segs[i]); return [sp[i][0] + (sp[i + 1][0] - sp[i][0]) * u, sp[i][1] + (sp[i + 1][1] - sp[i][1]) * u]; } L -= segs[i]; } return sp[sp.length - 1]; };
@@ -584,34 +624,52 @@ void main() {
         if (i % 2 === 1 && !G.ochre) add({ k: 'mist', x, y: y + 0.3, rx: G.w * 1.1, ry: G.h * 0.16, a: 0.75, seed: i, br: G.w * 1.2 }, ALL);
       }
     });
+    // ---- DEV-ART2-f：溪流、雲霧、平野上零星的樹叢（離各區與片都遠的地方） ----
+    (SD.STREAMS || []).forEach((rv) => {
+      let p = []; rv.p.forEach((q, i) => { if (!i) { p.push(q.slice()); return; } const a = rv.p[i - 1], dx = q[0] - a[0], dy = q[1] - a[1], l = Math.hypot(dx, dy) || 1; for (let t = 1; t <= 4; t++) { const u = t / 4, m = Math.sin(u * Math.PI) * Math.sin(i * 2.1 + t * 1.7 + hash(rv.id) % 7) * l * 0.12; p.push([a[0] + dx * u - dy / l * m, a[1] + dy * u + dx / l * m]); } });   // 溪要彎：每段中間往兩側擺一點
+      for (let k = 0; k < 3; k++) { const o = [p[0]]; for (let i = 0; i < p.length - 1; i++) { const a = p[i], b = p[i + 1]; o.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]); } o.push(p[p.length - 1]); p = o; }
+      const xs = p.map((q) => q[0]), ys = p.map((q) => q[1]);
+      add({ k: 'river', x: (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2, y: (Math.min.apply(null, ys) + Math.max.apply(null, ys)) / 2, p, w: rv.w, seed: hash(rv.id), br: Math.max(Math.max.apply(null, xs) - Math.min.apply(null, xs), Math.max.apply(null, ys) - Math.min.apply(null, ys)) / 2 + 2 }, [4, 32], 0);
+    });
+    (SD.MISTS || []).forEach((q, i) => add({ k: 'mist', x: q[0], y: q[1], rx: q[2], ry: q[3], a: 0.8, seed: i, br: q[2] + 1 }, [4, 24], 3));
+    const cR = rnd(23);
+    for (let y = bx[1] - 6; y < bx[3] + 6; y += 11) for (let x = bx[0] - 6; x < bx[2] + 6; x += 13) {
+      const px = x + (cR() - 0.5) * 10, py = y + (cR() - 0.5) * 8, rr = cR();
+      if (rr > 0.24 || openAt(px, py) < 0.5 || nodesP.some((a) => Math.hypot(a[0][0] - px, a[0][1] - py) < a[1] + 5)) continue;
+      const n = 5 + Math.floor(cR() * 6), sd0 = hash('c' + px.toFixed(1) + py.toFixed(1));
+      for (let j = 0; j < n; j++) { const tx = px + (cR() - 0.5) * 4.4, ty = py + (cR() - 0.5) * 2; add({ k: 'tree', t: cR() < 0.35 ? 'pine' : 'leaf', x: tx, y: ty, s: 0.7 + cR() * 0.4, seed: sd0 + j, tone: 0.65 + cR() * 0.25 }, [8, 32]); }
+    }
     // ---- 灰窯原以外：岩山的淡墨遠山（稀疏） ----
     const hR = rnd(5), rock = height(pick((i) => T[i] >= 6 && T[i] <= 7));
     for (let y = 4; y < TH - 2; y += 7) for (let x = 4; x < TW - 2; x += 7) {
       const px = x + (hR() - 0.5) * 6, py = y + (hR() - 0.5) * 6, i = Math.floor(py) * TW + Math.floor(px), v = rock[i];
-      if (v < 0.4 || (px > 110 && px < 200 && py > 106 && py < 184) || hR() < 0.25) continue;
-      add({ k: 'peak', x: px, y: py, w: 5 + hR() * 3, h: (2.5 + hR() * 3) * v, tone: 0.32 + 0.12 * openAt(px, py), seed: i }, [2, 16]);
+      if (v < 0.4 || (px > 100 && px < 200 && py > 106 && py < 184) || hR() < 0.25) continue;
+      const q = XY(px, py), k = clamp(IG ? IG.stretch(px, py) : 1, 0.55, 1);   // 收窄的地方山也窄一點、矮一點
+      add({ k: 'peak', x: q[0], y: q[1], w: (5 + hR() * 3) * k, h: (2.5 + hR() * 3) * v * (0.5 + 0.5 * k), tone: 0.32 + 0.12 * openAt(q[0], q[1]), seed: i }, [2, 16]);
     }
     // ---- 河 ----
     WO.data.rivers.forEach((rv) => {
       let p = []; for (let i = 0; i < rv.p.length; i += 2) p.push([rv.p[i] + 0.5, rv.p[i + 1] + 0.5]);
       for (let k = 0; k < 3; k++) { const o = [p[0]]; for (let i = 0; i < p.length - 1; i++) { const a = p[i], b = p[i + 1]; o.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]); } o.push(p[p.length - 1]); p = o; }
+      p = p.map((q) => XY(q[0], q[1]));
       const xs = p.map((q) => q[0]), ys = p.map((q) => q[1]);
       add({ k: 'river', x: (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2, y: (Math.min.apply(null, ys) + Math.max.apply(null, ys)) / 2, p, w: rv.name === '黑水' ? 0.9 : 0.55, seed: hash(rv.name), br: Math.max(Math.max.apply(null, xs) - Math.min.apply(null, xs), Math.max.apply(null, ys) - Math.min.apply(null, ys)) / 2 + 2 }, ALL, 0);
     });
     // ---- 灰窯鎮北邊的湖：水紋 ----
     const wR = rnd(11);
-    for (let y = 108; y < 134; y += 1.6) for (let x = 160; x < 200; x += 2.2) { const px = x + (wR() - 0.5) * 1.6, py = y + (wR() - 0.5), i = Math.floor(py) * TW + Math.floor(px); if (T[i] === 0 && wR() < 0.55) add({ k: 'wave', x: px, y: py, s: 0.42, seed: i }, MIDN, 0); }
+    for (let y = 108; y < 134; y += 1.6) for (let x = 160; x < 200; x += 2.2) { const px = x + (wR() - 0.5) * 1.6, py = y + (wR() - 0.5), i = Math.floor(py) * TW + Math.floor(px); if (T[i] === 0 && wR() < 0.55) { const q = XY(px, py); add({ k: 'wave', x: q[0], y: q[1], s: 0.42, seed: i }, MIDN, 0); } }
     // ---- 題字、印、方位、摺痕 ----
-    const I = SD.INK;
-    add({ k: 'title', x: I.title.x, y: I.title.y, text: I.title.text, sub: I.title.sub, size: I.title.size, br: 12 }, [I.title.minZ, I.title.maxZ || 32], 4);   // DEV-ART2-c：中倍率以上改成 DOM 的角落題款（js/ui_world.js）
-    add({ k: 'seal', x: I.seal.x, y: I.seal.y, text: I.seal.text, size: I.seal.size, seed: 3, br: 2 }, [I.title.minZ, I.title.maxZ || 32], 4);
-    add({ k: 'compass', x: I.compass.x, y: I.compass.y, br: 2 }, [I.compass.minZ, I.compass.maxZ], 4);
-    I.folds.x.forEach((x) => add({ k: 'fold', x, y: TH / 2, v: 1, br: 999 }, ALL, 5));
-    I.folds.y.forEach((y) => add({ k: 'fold', x: TW / 2, y, v: 0, br: 999 }, ALL, 5));
+    const I = SD.INK, tq = XY(I.title.x, I.title.y), sq = XY(I.seal.x, I.seal.y), cq = XY(I.compass.x, I.compass.y);
+    add({ k: 'title', x: tq[0], y: tq[1], text: I.title.text, sub: I.title.sub, size: I.title.size, br: 12 }, [I.title.minZ, I.title.maxZ || 32], 4);   // DEV-ART2-c：中倍率以上改成 DOM 的角落題款（js/ui_world.js）
+    add({ k: 'seal', x: sq[0], y: sq[1], text: I.seal.text, size: I.seal.size, seed: 3, br: 2 }, [I.title.minZ, I.title.maxZ || 32], 4);
+    add({ k: 'compass', x: cq[0], y: cq[1], br: 2 }, [I.compass.minZ, I.compass.maxZ], 4);
+    I.folds.x.forEach((x) => add({ k: 'fold', x: XY(x, TH / 2)[0], y: TH / 2, v: 1, br: 999 }, ALL, 5));
+    I.folds.y.forEach((y) => add({ k: 'fold', x: TW / 2, y: XY(TW / 2, y)[1], v: 0, br: 999 }, ALL, 5));
     return out;
   }
   // 點的圖示與名字底下留一塊乾淨的地（螢幕像素：圖示 38px、名字與「→小地點」一行在下方）
-  function cleared(m, z) { for (let i = 0; i < CLEAR.length; i++) { const dx = (m.x - CLEAR[i][0]) * z, dy = (m.y - CLEAR[i][1]) * z - 16; if (dx * dx / 900 + dy * dy / 1764 < 1) return true; } return false; }
+  // DEV-ART2-f：留白跟著小景的規模（大城留一大塊、地標留一小塊）
+  function cleared(m, z) { const sc = z >= 24 ? 1.6 : z >= 16 ? 1.25 : z >= 12 ? 1 : 0.7; for (let i = 0; i < CLEAR.length; i++) { const k = CLEAR[i][2] * sc, dx = (m.x - CLEAR[i][0]) * z / k, dy = ((m.y - CLEAR[i][1]) * z - 16 * k) / k; if (dx * dx / 900 + dy * dy / 1764 < 1) return true; } return false; }
 
   // ======================= 算圖：兩張快取（目前的視角、整片大陸的遠景），分段算 =======================
   const MG = SD.PERF.margin;
@@ -628,7 +686,7 @@ void main() {
   function setup() {
     if (SHADER) return;
     P = window.PIXI; TEXS = dataTextures(); MARKS = genMarks();
-    const st = SD.INK.stains;
+    const st = SD.INK.stains.map((q) => { const c = XY(q[0], q[1]); return [c[0], c[1], q[2]]; });
     SHADER = P.Shader.from({ gl: { vertex: VS, fragment: FS }, resources: { inkU: { uView: { value: [199, 140, 2, 0], type: 'vec4<f32>' }, uHalf: { value: [HX, HY], type: 'vec2<f32>' }, uSt0: { value: st[0], type: 'vec3<f32>' }, uSt1: { value: st[1], type: 'vec3<f32>' }, uSt2: { value: st[2], type: 'vec3<f32>' } }, uData: TEXS[0].source, uData2: TEXS[1].source, uData3: TEXS[2].source, uData4: TEXS[3].source } });
     front = slot(MG); back = slot(MG); far = slot(0);
     const G = ST.layer('ground'); G.addChild(far.c, front.c, back.c);
@@ -746,6 +804,6 @@ void main() {
     busy: () => !!job || (ST.ready() && !!EL && !!LASTV && (!same(front && front.view, LASTV) || front.mood !== ST.moodKey())),   // 測試用：底圖還在畫
     posOf,
     drawn: () => DRAWN,                               // DEV-ART2-c：畫布上這一張是照哪個視角畫的（拖曳途中畫布用 CSS 移動，趕路小人照這個算畫布座標）
-    _t: { ground: groundAt, marks: () => MARKS, view: () => front && front.view, far: () => far && far.view },
+    _t: { ground: groundAt, marks: () => MARKS, view: () => front && front.view, far: () => far && far.view, cache: () => [front, back, far].filter(Boolean).map((q) => [q.w, q.h, q.res]) },   // cache：DEV-ART2-f 快取貼圖的大小（跟畫面一樣大＋邊，不隨大陸變大）
   };
 })();

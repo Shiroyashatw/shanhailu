@@ -132,18 +132,21 @@
     P.bangEl.classList.toggle('on', P.bang && pausing && !P.dead);
     if (P.bang) { P.bangEl.style.left = Math.round(sx + 6 * sc) + 'px'; P.bangEl.style.top = Math.round(sy - fh - 18) + 'px'; }
     P.path.pass.forEach((p, i) => { const el = P.passEl[i]; if (!el) return; const d = Math.abs(w.s - p.f) * P.path.L; el.style.opacity = clamp(1.6 - d / 1.2, 0, 1).toFixed(2); el.style.left = Math.round((p.at[0] - V.cx) * V.z + HX + 8) + 'px'; el.style.top = Math.round((p.at[1] - V.cy) * V.z + HY - 26) + 'px'; });
+    // DEV-ART2-f：走過動態地點旁邊時，那個記號輕輕亮一下（畫面距離 90px 內）
+    const el = M.mapEl(); if (el) el.querySelectorAll('.wdyn').forEach((d) => { const near = Math.hypot((+d.dataset.wx - V.cx) * V.z + HX - sx, (+d.dataset.wy - V.cy) * V.z + HY - sy) < 90; if (d.classList.contains('near') !== near) d.classList.toggle('near', near); });
     // 右欄的時鐘跟著補（只是顯示；S.t 已經是結束時刻）
     if (G && S && !P.rest) { const c = document.querySelector('[data-testid=clock]'); if (c) { const a = c.querySelector('.ckd'), b = c.querySelector('.ckp'), m = c.querySelector('.ckm'); if (a) a.textContent = '第 ' + G.dayOf(tNow) + ' 日・'; if (b) b.textContent = G.fmtPhase(tNow); if (m) m.textContent = ' ' + G.fmtClock(tNow); } }
     // 鏡頭：小人走出畫面中間那一塊就往前平移
     if (P.follow && !V.anim && (sx < MW * 0.22 || sx > MW * 0.78 || sy < MH * 0.25 || sy > MH * 0.75)) {
       const ahead = at(P.path, clamp(w.s + 0.12, 0, P.e));
-      M.setView({ cx: (x + ahead[0]) / 2, cy: (y + ahead[1]) / 2, z: V.z }, 520);
+      (M.look || M.setView)({ cx: (x + ahead[0]) / 2, cy: (y + ahead[1]) / 2, z: V.z }, 520);   // 畫面座標（DEV-ART2-f）
     }
   }
   function end() {
     const P = PLAY; if (!P) return;
     PLAY = null; if (raf) { cancelAnimationFrame(raf); raf = 0; }
     if (P.el) P.el.remove(); if (P.veil) P.veil.remove();
+    const mel = WM() && WM().mapEl(); if (mel) mel.querySelectorAll('.wdyn.near').forEach((d) => d.classList.remove('near'));
     if (P.enc && !P.rest) REST = { T: P.T, path: P.path, s: P.e, L: P.L };
     const K0 = K(); if (K0) K0.emit();   // 換成結算完的畫面
   }
