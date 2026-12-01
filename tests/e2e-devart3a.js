@@ -110,8 +110,8 @@ const walkOut = (page, maxMs) => page.evaluate((maxMs) => new Promise((res) => {
   await pg.evaluate(() => window.SHL.setTab(null));
   check('進建築時 3D 畫布拿下、回到街上接回', await pg.evaluate(() => !!document.querySelector('[data-testid=town] [data-testid=stage3d]') && window.SHL_LOCAL3D.state().here === 'huiyao'));
   const npc = h1.npcs[0][0];
-  await pg.click('[data-testid=' + npc + ']');
-  check('點街上的人＝跟他說話（' + npc + '）', await pg.evaluate((n) => window.SHL.state.street === n.replace('npc-', ''), npc));
+  await pg.click('[data-testid=' + npc + ']'); await pg.click('[data-testid=o3m-more]'); for (let i = 0; i < 80 && await pg.evaluate(() => window.SHL_LOCAL3D.walking()); i++) await pg.waitForTimeout(50);   // DEV-UI2-c：點人先彈小選單，「更多…」＝走過去開對話
+  check('點街上的人＝小選單「更多…」跟他說話（' + npc + '）', await pg.evaluate((n) => window.SHL.state.street === n.replace('npc-', ''), npc));
   await pg.evaluate(() => { window.SHL.state.street = null; window.SHL._k.emit(); });
   // 遮擋：主角走到客棧後面（DEV-ART3-b 房子縮小、人放大後，最高的客棧才擋得住整個人）
   const occ = await pg.evaluate(() => { const T = window.SHL_LOCAL3D._t; T.place(7.2, -8.0, 3); const a = T.vis(); T.place(1.7, 1.9, 0); const b = T.vis(); return { behind: a, open: b }; });

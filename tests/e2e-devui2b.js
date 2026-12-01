@@ -233,7 +233,7 @@ async function threeBrews(page) {
   await pf.keyboard.press('Escape');
   const kb5 = await ev(pf, 'return S.townTab;');
   check('[12-9] 只用鍵盤：卡號開藥爐、Enter 填圖譜、Enter 煉、空白跳過、Esc 收下、Esc 收起、Esc 回街上', kb1 === 'furnace' && kb2 === 'r_hp' && kb3.n === kb0.n + 1 && kb3.playing && !kb4.card && kb4.ov === null && kb4.tab === 'hy_apoth' && !kb5, { kb0, kb1, kb2, kb3, kb4, kb5 });
-  await ui(pf, 'G.setTab("hy_apoth")');
+  await ui(pf, 'G.setTab("hy_apoth"); if (window.SHL_TALK) window.SHL_TALK.act("close")'); // 合併 DEV-UI2-c 之後：藥師有話要說（門路上門）時對話面板會自己打開，先收起來再點卡（只是畫面）
 
   // ---- 首頁藥爐卡的「再煉」捷徑 ----
   const sc = await ev(pf, 'const b = q("bench-again-card"), c = q("btn-open-furnace"); return { b: !!b, note: c.textContent, n: LC().n };');
@@ -312,11 +312,14 @@ async function threeBrews(page) {
   check('[14-7] 切到工作台、放一件料：單一次操作的同步時間（中位數）≤ 60ms', perf.open <= 60 && perf.add <= 60, perf);
 
   // ================= 待驗算 1：做一次藥要點幾下（改前、改後，實測） =================
+  let talkOpened = 0;
   const count = async (qs, steps) => {
     const p = await open(browser, base, qs);
     await ui(p, 'G.setOverlay(null); S.overlay = null; S.pack = S.pack.map(() => null); give("herb_zx", 6); S.t = Math.floor(S.t / 1440) * 1440 + 600; K.enterNode("huiyao"); G.setTab(null)');
     const p0 = await ev(p, 'return G.countItem("pot_hp");');
-    let n = 0; for (const s of steps) { await click(p, s); n++; }
+    // 合併 DEV-UI2-c 之後：藥師有話要說（門路上門）時，一進門對話面板會自己打開、蓋住入口卡。這裡量的是「做藥本身要點幾下」，先把面板收起來；面板打開的次數另外記（INFO），不算進 n
+    const shut = async () => { if (await ev(p, 'return !!(window.SHL_TALK && window.SHL_TALK.state().open);')) { await ui(p, 'window.SHL_TALK.act("close")'); talkOpened++; } };
+    let n = 0; for (const s of steps) { await click(p, s); n++; await shut(); }
     const got = await ev(p, 'return G.countItem("pot_hp");') - p0;
     await p.close(); return { n, got };
   };
@@ -326,7 +329,7 @@ async function threeBrews(page) {
     const p = await open(browser, base, '&fx=0');
     await ui(p, 'G.setOverlay(null); S.overlay = null; S.pack = S.pack.map(() => null); give("herb_zx", 6); S.t = Math.floor(S.t / 1440) * 1440 + 600; K.enterNode("huiyao"); G.setTab("hy_apoth"); G.openFurnace(); G.furnaceFill("r_hp"); G.furnaceBrew(); G.setOverlay(null); G.setTab(null)');
     const p0 = await ev(p, 'return G.countItem("pot_hp");');
-    await click(p, 'bld-hy_apoth'); await click(p, 'bench-again-card');
+    await click(p, 'bld-hy_apoth'); if (await ev(p, 'return !!(window.SHL_TALK && window.SHL_TALK.state().open);')) { await ui(p, 'window.SHL_TALK.act("close")'); talkOpened++; } await click(p, 'bench-again-card');
     const got = await ev(p, 'return G.countItem("pot_hp");') - p0; await p.close(); return { n: 2, got };
   })();
   check('[14-1] 做一次藥（會的方子、料夠，從街上起）：改前 3 下、改後 4 下（＋演出可點一下跳過），再煉捷徑 2 下', before.n === 3 && before.got === 1 && after.n === 4 && after.got === 1 && again.got === 1, { before, after, again });

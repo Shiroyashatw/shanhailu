@@ -123,7 +123,7 @@ async function open(browser, base, qs) {
   check('[4.2／Q1 甲] 登記 8 個入口也只出 6 張卡（兩列三張，每張 248×112）', cap.n === 6 && cap.pos[0] === 248 && cap.pos[1] === 112 && cap.back === c1.cards.length, cap);
 
   // ================= 每張卡點進去是對的子頁，裡面的 testid 都在 =================
-  await ui(page, `sick('fuji'); give('herb_zx', 2); G.setTab(null); G.setTab('hy_apoth')`);
+  await ui(page, `sick('fuji'); give('herb_zx', 2); G.setTab(null); G.setTab('hy_apoth'); window.SHL_TALK.act('close')`); // DEV-UI2-c：帶著止血草進門，藥師上門（門路），對話面板自己打開；先收起來再點卡
   const subs = {};
   for (const [k, tids] of [['shop', ['shop-0', 'trade', 'buyback-0']], ['diag', ['svc-diag']], ['dark', ['black-steal']], ['rel', ['b2-open']], ['learn', []]]) {
     const has = await ev(page, `return cards().includes('${k}');`);
@@ -175,6 +175,7 @@ async function open(browser, base, qs) {
   const say0 = await ev(page, `return S.say && S.say.text;`);
   await page.keyboard.press('t');
   const say1 = await ev(page, `return { text: S.say && S.say.text, log: S.log.slice(-1)[0].text };`);
+  await page.keyboard.press('Escape'); // DEV-UI2-c：T 也打開對話面板，第一下 Esc 先收面板
   await page.keyboard.press('Escape');
   const k5 = await ev(page, `return { tab: S.townTab, scene: S.scene };`);
   check('[4.6] 首頁按 1 開第一張卡（買賣），焦點移到子頁的「‹ 首頁」', k1.sub === 'shop' && k1.focus === 'bp-home', k1);
@@ -222,7 +223,7 @@ async function open(browser, base, qs) {
 
   // ================= 規則不變：同一個種子，舊面板與新面板各做一遍買、賣、看診 =================
   const pOld = await open(browser, base, '&bp=0'), pNew = await open(browser, base);
-  const SETUP = `at('huiyao', 9, 10); sick('fuji'); give('herb_zx', 3); G.setTab('hy_apoth')`;
+  const SETUP = `at('huiyao', 9, 10); sick('fuji'); give('herb_zx', 3); G.setTab('hy_apoth'); if (window.SHL_TALK) window.SHL_TALK.act('close')`; // DEV-UI2-c：藥師上門時對話面板自己打開，先收起來（只是畫面）
   await ui(pNew, SETUP); await ui(pOld, SETUP);
   await click(pOld, 'shop-0'); await click(pOld, 'btn-buy');
   await click(pNew, 'bp-card-shop'); await click(pNew, 'shop-0'); await click(pNew, 'btn-buy');

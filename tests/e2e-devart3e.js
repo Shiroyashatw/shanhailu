@@ -127,7 +127,7 @@ const walkCheck = (page) => page.evaluate(() => {
   await at(pa, 'huiyao', 5.5, undefined, 2); await pa.waitForTimeout(2300);
   await at(pa, 'huiyao', 8.5, undefined, 2);
   const outs = [], dom = [];
-  for (let i = 0; i < 16; i++) { const s = await folk(pa), c = await npcCheck(pa); outs.push(s); dom.push(c.list.find((q) => q.id === 'np_story')); await pa.waitForTimeout(110); }
+  for (let i = 0; i < 24; i++) { const s = await folk(pa), c = await npcCheck(pa); outs.push(s); dom.push(c.list.find((q) => q.id === 'np_story')); await pa.waitForTimeout(110); }   // 合併 DEV-UI2-c 時由 16 改 24：這段路要走滿約 2 秒，16 次取樣（約 1.8 秒）剛好差一點看不到他到位；「整段約 1–2 秒」另有斷言
   const so = outs[0].acts.find((a) => a.id === 'np_story' && a.k === 'out');
   check('5:30 → 8:30：說書人從客棧門口出來（起點 ' + (so && so.from.join(',')) + '）、走到站位', so && so.door === 'hy_inn' && Math.hypot(so.from[0] - 7.2, so.from[1] + 4.75) < 0.05 && outs.some((s) => { const a = s.acts.find((q) => q.id === 'np_story'); return a && a.done; }), outs[0].acts);
   const mv = dom.filter((q) => q && q.x !== null), moved = new Set(mv.map((q) => q.x + ',' + q.z)).size;
@@ -136,7 +136,7 @@ const walkCheck = (page) => page.evaluate(() => {
   await at(pa, 'huiyao', 20.5, undefined, 2); await pa.waitForTimeout(2300);
   await at(pa, 'huiyao', 8.5, undefined, 3); await pa.waitForTimeout(500);
   const mid = await pa.evaluate(() => { const e = document.querySelector('[data-testid=npc-np_story]'), r = e.getBoundingClientRect(), a = window.SHL_FOLK.state().acts.find((q) => q.id === 'np_story'); return { x: r.left + r.width / 2, y: r.top + r.height / 2, moving: !!a && !a.done }; });
-  await pa.mouse.click(mid.x, mid.y);
+  await pa.mouse.click(mid.x, mid.y); await pa.click('[data-testid=o3m-more]');   // DEV-UI2-c：點人先彈小選單（跟著他），選「更多…」才走過去開對話
   for (let i = 0; i < 60 && await pa.evaluate(() => window.SHL_LOCAL3D.walking()); i++) await pa.waitForTimeout(50);   // 會動時主角先走過去再說話（ui_local3d_hit.js）
   check('走動中點說書人：點到的就是他（跟他說話；演出不擋操作）', mid.moving && await pa.evaluate(() => window.SHL.state.street === 'np_story'), mid);
   await pa.evaluate(() => { window.SHL.state.street = null; window.SHL._k.emit(); });
