@@ -97,7 +97,7 @@
   // ---------- 灰窯鎮 ----------
   // DEV-ART3-b：房子縮約兩成、街加寬、井邊拉出鎮心空地、鎮口直上鎮心一條主街（相對位置照舊）；人放大（FIG）；人站哪裡看 stations
   const HUIYAO = {
-    pal: 'huiyao', ground: { x0: -24, z0: -24, w: 48, d: 38 },
+    pal: 'huiyao', ground: { x0: -24, z0: -24, w: 48, d: 38 }, batch: 1,   // DEV-ART3-l：擺件多了，整批併（同材質一次畫）
     cam: { target: [0, 0, -3.0], pitch: 46, fov: 26, width: 28.5, follow: 0.2 },
     grade: { gain: [1.0, 0.99, 0.96], sat: 0.95 },
     // 7 棟建築＋鎮口＋井：body＝牆（中心 x、z，寬 w、深 d、高 h），roof＝頂（型、高、出簷），面的樣子（牆種、門、窗、柱）
@@ -128,11 +128,13 @@
       // 北坡窯場（柵外）：三座窯、灰堆
       ['kiln', -3.8, -10.2, 1.25], ['kiln', 3.6, -10.6, 1.4], ['kiln', 7.2, -10.0, 1.0], ['ashheap', -8.2, -10.4, 1.6], ['ashheap', 10.4, -10.8, 1.5], ['ashheap', 0.2, -9.9, 0.8],
       ['kiln', 8.4, 6.3, 1.0],
+      // DEV-ART3-l 北坡窯場有人在燒：窯口前的柴、一輛灰車（窯工在 crowd）；鎮外棚戶的煙囪比屋頂高、旁邊再一間矮棚；窯神廟爐前一把香
+      ['woodpile', 2.0, -8.3], ['woodpile', -4.3, -8.95], ['cart', -4.55, -6.5], ['chimney', -11.0, -6.2, 3.9], ['hut', -15.0, -6.3, 2.0, 1.6], ['chimney', -14.5, -7.0, 3.2], ['incense', -8.0, 1.85],
       // 柵外南邊：路邊的草、石、枯樹
       ['tuft', -6.0, 9.2], ['tuft', 4.6, 9.0], ['tuft', -9.0, 8.6], ['tuft', 8.0, 9.8], ['rock', -3.8, 9.4, 0.35], ['rock', 6.6, 8.8, 0.3], ['deadtree', -11.8, 8.8], ['tuft', -12.2, 3.0], ['tuft', 12.2, 2.0],
     ],
     fence: [   // 柵：[x1, z1, x2, z2, 高]
-      [-10.6, -8.6, 10.6, -8.6, 1.25], [-10.6, -8.6, -10.6, -4.8, 1.25], [-10.6, -2.3, -10.6, 7.9, 1.25], [10.6, -8.6, 10.6, -4.8, 1.25], [10.6, -2.3, 10.6, 7.9, 1.25],
+      [-10.6, -8.6, -4.6, -8.6, 1.25], [-3.0, -8.6, 2.8, -8.6, 1.25], [4.4, -8.6, 10.6, -8.6, 1.25], [-10.6, -8.6, -10.6, -4.8, 1.25],   // DEV-ART3-l：北柵在兩條上窯場的小路口留缺口 [-10.6, -2.3, -10.6, 7.9, 1.25], [10.6, -8.6, 10.6, -4.8, 1.25], [10.6, -2.3, 10.6, 7.9, 1.25],
       [-10.6, 7.9, -1.9, 7.9, 0.7], [1.9, 7.9, 10.6, 7.9, 0.7],
     ],
     // 街：[起, 迄, 半寬]；第一條是東西大街、第二條是鎮口直上鎮心的主街（車轍畫在這兩條）
@@ -141,9 +143,13 @@
     puddles: [[-2.2, 2.4, 0.7, 0.32], [3.0, -3.0, 0.9, 0.3], [-6.4, -3.2, 0.6, 0.25], [1.4, 5.8, 0.8, 0.3], [-11.6, 1.6, 1.0, 0.35]],
     // 點光（固定 8 盞，白天熄）：[x, y, z, 顏色, 強度, 距離, 閃]；距離另乘 reach（夜裡街面讀得出來）
     lights: [[7.2, 1.8, -4.3, 0xff9a50, 1.0, 7], [0, 1.9, -4.2, 0xff9a50, 0.8, 6], [-7.4, 1.6, -4.2, 0xffa060, 0.9, 6], [9.3, 0.9, 1.5, 0xff6a2a, 1.8, 7, 1],
-      [0, 2.0, 8.3, 0xff9a50, 0.8, 6], [3.6, 0.7, -9.1, 0xff7a30, 1.6, 8, 1], [-5.6, 0.8, 6.9, 0xff8a40, 0.8, 5, 1], [-8.0, 0.9, 1.6, 0xffa060, 0.6, 4, 1]],
+      [0, 2.0, 8.3, 0xff9a50, 0.8, 6], [3.6, 0.7, -9.1, 0xff7a30, 1.6, 8, 1], [-5.6, 0.8, 6.9, 0xff8a40, 0.8, 5, 1], [-8.0, 0.9, 1.6, 0xffa060, 1.3, 4, 1],
+      // DEV-ART3-l 夜裡不只客棧亮：鎮衙門口一盞燈、北坡另兩座窯的窯火（窯不熄）、棚戶窗裡一點灶火
+      [1.3, 1.7, -4.5, 0xffb060, 1.4, 4.5], [-3.8, 0.7, -8.7, 0xff7a30, 1.5, 7, 1], [7.2, 0.7, -8.8, 0xff7a30, 1.3, 6, 1], [-12.1, 0.9, -4.0, 0xffa060, 0.7, 3.5, 1], [-8.0, 1.2, 1.1, 0xffb070, 1.1, 3.2]],
+    glow: [[3.6, -8.5, 0xff7a30, 1.0, 3.2, 1], [-3.8, -8.3, 0xff7a30, 1.0, 3.0, 1], [7.2, -8.4, 0xff7a30, 0.8, 2.8, 1]],   // DEV-ART3-l 窯口的火光照到柵前的地上（會跳）
     // 煙：[x, y, z, 大小]（窯的煙囪口、鐵鋪的煙囪、客棧的灶）
-    smoke: [[3.9, 3.2, -10.6, 1.5], [-3.55, 2.9, -10.2, 1.3], [7.4, 2.3, -10.0, 1.0], [9.6, 3.4, 0.3, 0.8], [7.8, 3.9, -6.6, 0.6], [-5.6, 0.9, 6.9, 0.5], [8.6, 2.3, 6.3, 0.7]],
+    smoke: [[3.9, 3.2, -10.6, 1.5], [-3.55, 2.9, -10.2, 1.3], [7.4, 2.3, -10.0, 1.0], [9.6, 3.4, 0.3, 0.8], [7.8, 3.9, -6.6, 0.6], [-5.6, 0.9, 6.9, 0.5], [8.6, 2.3, 6.3, 0.7],
+      [-11.0, 4.0, -6.2, 0.6], [-14.5, 3.3, -7.0, 0.45]],   // DEV-ART3-l 棚戶的兩根煙囪
     backdrop: 'kilnhills',
     // 小地點：at＝擺件的位置；stand＝主角站哪；prop＝擺件
     spots: { gd12: { at: [-12.1, -5.4], stand: [-11.8, -2.6], prop: 'shack' }, huiyao: { at: [1.7, 1.9], stand: [1.7, 1.9] }, gd11: { at: [12.0, -5.0], stand: [11.8, -2.6], prop: 'toll' } },
@@ -154,19 +160,35 @@
     stations: {
       hy_market: [[-6.3, -3.95], [-8.5, -3.95]], hy_board: [[-0.75, -4.0], [0.75, -4.0]], hy_inn: [[6.4, -4.0], [8.0, -3.85]],
       hy_shrine: [[-6.8, 1.6], [-8.6, 2.6]], hy_smith: [[6.2, 2.7], [7.6, 3.0]], hy_apoth: [[-7.0, 6.6], [-8.3, 6.9]], hy_leather: [[-4.3, 6.6], [-3.0, 6.9]],
-      plaza: [[-2.7, 0.6], [-1.4, 2.6], [2.9, -0.5], [0.1, 3.0], [-2.4, -1.6]], well: [[-1.5, -0.6], [1.4, -1.2]],
+      plaza: [[3.6, 1.2], [-0.4, 2.8], [2.9, -0.5], [0.1, 3.0], [-2.4, -1.6]], well: [[-1.5, -0.6], [1.4, -1.2]],
       gate: [[-2.5, 7.1], [2.5, 7.1]], board: [[-4.4, -3.9], [-4.7, -2.9]],   // 站在委託板旁邊，不擋住板子（板子本身可點：ui_local3d_hit.js）
+      story: [[-2.7, 0.6]],   // DEV-ART3-l 說書人自己一個站位（鎮心西邊）：聽書的一圈圍著這一點（crowd 的 story 組）；plaza 第一個位子讓到東邊
     },
     // 有名字的人照角色站：說書人在鎮心、賣傳聞的乞兒在委託板前、老礦工在井邊；店裡的人站自己那棟的門口（js/ui_local3d.js 照 BUILDINGS 找）
-    roles: { np_story: 'plaza', np_aman: 'board', np_miner: 'well' },
+    roles: { np_story: 'story', np_aman: 'board', np_miner: 'well' },
     // 路人同時最多 walkCap 個在畫面上（DEV-ART3-e：怎麼走看 js/stage3d_folk.js 的 FOLK.huiyao）
     walkCap: 6,
     reach: 1.5,
+    // DEV-ART3-l 背景人（js/stage3d_kit.js；純畫面、不可點、都是成年人）：[x, z, '姿勢:換色:翻面', 何時, 組, 動]
+    crowd: [
+      // ① 說書人身邊圍一圈聽書的（說書人照規則在街上才有：SD.TAGS.huiyao 的 story）
+      [-4.1, 0.7, 'sitlow:elder', 'story', 'story', [2600, 2]], [-1.3, 0.95, 'squat:man:0', 'story', 'story'], [-3.95, 1.8, 'squat:woman:1', 'story', 'story'],
+      [-2.2, 2.1, 'back:man', 'story', 'story'], [-3.05, 2.35, 'back:woman', 'story', 'story'], [-1.2, 0.0, 'sit:man:0', 'story', 'story', [3100, 2]],
+      // ② 窯工挑著兩筐灰從北坡下來（夜裡窯照燒、挑灰的歇了）
+      [4.3, -6.7, 'pole:kiln:1', '!night', 'pole', [650, 2]],
+      // ③ 鐵鋪門口牽著跛腳的騾等釘掌
+      [8.35, 3.75, 'side:hatman:0', 'day|dusk', 'mule'], [9.75, 3.85, 'beast:mule:0', 'day|dusk', 'mule'],
+      // 北坡窯場（燒窯場 YK-10，背景不掛名）：兩個窯工在窯口添柴、一個推灰車；夜裡留一個看火
+      [3.0, -8.25, 'squat:kiln:1', '', 'kiln', [900, 2]], [-3.3, -8.25, 'carry:kiln', '!night', 'kiln'], [-3.55, -6.5, 'side:kiln:0', 'day|dusk', 'kiln'],
+      // 鎮外：稅卡兩個懶洋洋坐著的兵（夜裡一個睡倒）；棚戶門口晾衣的婦人
+      [10.75, -4.2, 'sitlow:soldier', '', 'toll', [2900, 2]], [13.25, -4.35, 'sit:soldier:0', '!night', 'toll'], [13.0, -4.1, 'lie:soldier', 'night', 'toll'],
+    ],
+    timed: [['story', [['stool', -1.2, 0.05]]], ['!night', [['stool', 13.25, -4.4]]]],
   };
 
   // ---------- 赤石廢礦 ----------
   const CHISHI = {
-    pal: 'chishi', ground: { x0: -22, z0: -22, w: 44, d: 34 },
+    pal: 'chishi', ground: { x0: -22, z0: -22, w: 44, d: 34 }, batch: 1,   // DEV-ART3-l
     cam: { target: [0, 0, -2.6], pitch: 40, fov: 26, width: 23, follow: 0.25 },   // DEV-ART3-c：野外畫面長高、物件要點得到——拉近一點
     grade: { gain: [1.04, 0.98, 0.92], sat: 0.95, fill: 1.1 },   // fill：天光倍數（岩壁背光面別黑成一片）
     // 岩壁：[x, z, 寬, 深, 高, 種, 斜]（後排是有高低的岩體；dark＝玄石；斜＝往前傾的弧度）。DEV-ART3-c：每塊是錯落的岩體（js/ui_local3d.js crag），不是盒子；腳下撒碎石
@@ -181,15 +203,27 @@
     props: [
       ['headframe', 1.4, -6.6], ['minecart', -3.0, -4.9], ['slag', 10.6, 2.8, 1.1], ['slag', -10.6, -5.0, 0.9], ['slag', -1.0, 6.6, 0.7],
       ['timber', -10.0, -3.8], ['timber', 3.8, -5.6], ['lamppost', -5.2, -5.6], ['lamppost', 0.4, -6.6], ['lamppost', 5.0, 2.8],
-      ['hut', -7.4, 1.9, 2.6, 2.0], ['hut', -4.8, 1.2, 2.0, 1.7], ['laundry', -6.4, 3.8], ['jar', -8.4, 3.2], ['tuft', -9.6, 4.2], ['tuft', -2.6, 4.6],
+      ['hut', -7.4, 1.9, 2.6, 2.0], ['hut', -4.8, 1.2, 2.0, 1.7], ['laundry', -9.9, 2.9], ['jar', -8.4, 3.2], ['tuft', -9.6, 4.2], ['tuft', -2.6, 4.6],
       ['tuft', 2.0, 5.0], ['tuft', -11.0, -1.0], ['tuft', 11.0, 4.6], ['tuft', -6.0, -1.0], ['tuft', 9.6, -3.8], ['deadtree', -10.6, 0.4], ['deadtree', 11.0, -2.4], ['deadtree', 1.0, 3.0],
       ['rock', -12.0, 1.2, 0.5], ['rock', 6.6, -1.8, 0.4], ['rock', -6.4, -2.0, 0.6], ['rock', 10.6, 1.0, 0.7], ['rock', -12.0, 3.4, 0.8], ['crate', -5.0, -5.6], ['barrel', 5.4, -4.6],
+      // DEV-ART3-l：井架垂下來的繩與吊桶；礦戶矮屋前收料的秤；南坑口剛推出來的礦車；千機閣分閣露在岩壁外的銅齒輪（背景、不掛名、不可點）
+      ['hoist', 1.4, -6.6], ['steelyard', -5.0, 3.55], ['minecart', 6.5, 2.85], ['gears', 12.3, -7.45],
+    ],
+    // DEV-ART3-l 背景人（純畫面、不可點、都是成年人；離可互動的東西至少一步）：[x, z, '姿勢:換色:翻面', 何時, 組, 動]
+    crowd: [
+      // ① 礦戶媳婦（YK-08「礦戶收料」的人）在矮屋前秤礦；② 老礦戶（「礦戶矮屋」的人）坐在門口抽菸
+      [-5.75, 3.6, 'lift:woman:1', '!night', 'scale'], [-7.25, 3.85, 'sitlow:elder', '', 'pipe', [2300, 2]],
+      // ③ 南坑口兩個窯幫的人推礦車出來（北坑塌了一半，沒人）
+      [7.35, 2.75, 'side:kiln:0', 'day|dusk|dawn', 'cart'], [5.55, 3.05, 'side:kiln:0', 'day|dusk|dawn', 'cart'],
+      // ④ 玄石脈的「爭」：玄石大岩兩邊各一撥人隔著岩對峙——西邊窯幫、東邊穿銅扣的千機閣
+      [5.25, -5.95, 'point:kiln:1', 'day|dusk|dawn', 'feud', [1400, 2]], [4.45, -6.45, 'armsfold:kiln', 'day|dusk|dawn', 'feud'],
+      [10.3, -6.05, 'side:qianji:0', 'day|dusk|dawn', 'feud'], [11.0, -6.6, 'armsfold:qianji', 'day|dusk|dawn', 'feud'],
     ],
     streets: [[[-6.0, 2.4], [-3.0, -1.0], [-1.4, -5.6]], [[-1.4, -5.6], [4.6, 3.4]], [[-1.4, -5.6], [6.4, -4.4]], [[-6.0, -5.2], [-5.0, 0.0]], [[-3.0, -1.0], [4.6, 3.4]]].map((p) => [p[0], p[p.length - 1], 0.6, p]),
     puddles: [[-2.6, -1.8, 0.7, 0.28], [2.6, 0.4, 0.8, 0.3], [-8.0, -3.6, 0.6, 0.25]],
     lights: [[-6.4, 1.6, -6.4, 0xff9a50, 1.2, 6], [-1.4, 1.8, -7.0, 0xff9a50, 1.3, 6], [6.6, 1.5, 2.8, 0xff9a50, 1.1, 6], [-7.4, 1.1, 3.0, 0xffa060, 0.9, 5, 1],
       [-5.2, 1.7, -5.2, 0xff9a50, 0.8, 5], [0.4, 1.7, -6.2, 0xff9a50, 0.8, 5], [5.0, 1.7, 3.2, 0xff9a50, 0.7, 5], [-4.8, 1.0, 2.2, 0xffa060, 0.6, 4, 1]],
-    smoke: [[-7.4, 3.2, 1.6, 0.5]],
+    smoke: [[-7.4, 3.2, 1.6, 0.5], [-7.0, 1.25, 3.9, 0.18]],   // DEV-ART3-l 第二股：老礦戶的菸
     backdrop: 'redcliffs',
     spots: { yk11: { at: [-6.4, -7.0], stand: [-5.0, -5.4], top: 3.6 }, chishi: { at: [-1.4, -7.7], stand: [0.2, -5.2], top: 4.2 }, yk06: { at: [8.0, -6.4], stand: [6.2, -4.6], top: 2.8 },
       yk08: { at: [-6.2, 1.6], stand: [-4.0, 3.4], top: 3.0 }, yk12: { at: [6.6, 1.0], stand: [4.4, 3.4], top: 3.2 } },
@@ -622,4 +656,36 @@
     art: { groundTex, face, roofTex, repTex, standTex, backdropTex, dotTex, cnv, rng, openings, plaque, beamTex },
   };
   window.SHL_STAGE3D_DATA.art.interTex = interTex;   // DEV-ART3-g
+
+  // ---------- DEV-ART3-l 回補：灰窯鎮、赤石廢礦自己的擺件（SD.PROPS 外掛口；js/stage3d_kit.js 載入時沿用這張表）與「何時」的條件 ----------
+  const R3 = (k, nm, c, o) => k.matC(nm, () => k.phong(Object.assign({ color: c }, o || {})));
+  window.SHL_STAGE3D_DATA.PROPS = {
+    // 棚戶的煙囪：[種, x, z, 高]（磚砌、比屋頂高，頂上一圈黑）
+    chimney: (k, p) => { const h = p[3] || 3.6; k.blk(k.G, 0.42, h, 0.42, 0, h / 2, 0, k.matC('chim', () => k.phong({ map: k.rep('brick') }))); k.blk(k.G, 0.54, 0.14, 0.54, 0, h, 0, k.dark); },
+    // 窯神廟爐前一把香：[種, x, z]（香頭是會跳的火點）
+    incense: (k) => { const T = k.T, em = k.matC('ember', () => { const m = k.phong({ color: 0x3a1408, emissive: new T.Color(0xff8a3a), emissiveIntensity: 1 }); k.W.fires.push(m); return m; });
+      k.blk(k.G, 0.3, 0.16, 0.3, 0, 0.08, 0, R3(k, 'ipot', 0x4a3a22)); [-0.07, 0, 0.07].forEach((x, i) => { k.blk(k.G, 0.02, 0.42, 0.02, x, 0.36, i * 0.02, R3(k, 'istick', 0x8a3a24), false); k.blk(k.G, 0.05, 0.05, 0.05, x, 0.58, i * 0.02, em, false); }); },
+    // 礦戶收料的秤：[種, x, z]：兩根柱一根橫木、吊著一桿秤（左秤盤盛著礦、右秤砣）；腳邊一筐礦
+    steelyard: (k) => { const T = k.T, ir = R3(k, 'iron2', 0x2c2e32), ore = R3(k, 'orech', 0x6a4a3a, { flatShading: true });
+      [-0.55, 0.55].forEach((x) => k.blk(k.G, 0.1, 1.9, 0.1, x, 0.95, -0.1, k.wood)); k.blk(k.G, 1.3, 0.1, 0.1, 0, 1.85, -0.1, k.wood);
+      k.blk(k.G, 0.02, 0.4, 0.02, 0, 1.6, -0.1, ir, false); const bm = k.blk(k.G, 1.0, 0.04, 0.04, 0.05, 1.4, -0.1, k.wood, false); bm.rotation.z = 0.12;
+      [[-0.35, 1.32], [-0.29, 1.32]].forEach(([x, y]) => k.blk(k.G, 0.015, 0.3, 0.015, x, y - 0.15, -0.1, ir, false));
+      const pan = k.mesh(new T.CylinderGeometry(0.2, 0.16, 0.06, 8), ir); pan.position.set(-0.32, 1.0, -0.1); k.G.add(pan);
+      [[-0.36, 0.05], [-0.26, -0.04], [-0.32, 0.0]].forEach(([x, z], i) => { const r = k.mesh(new T.DodecahedronGeometry(0.07 + i * 0.01, 0), ore); r.position.set(x, 1.07, z - 0.1); k.G.add(r); });
+      k.blk(k.G, 0.1, 0.12, 0.1, 0.5, 1.2, -0.1, ir); k.blk(k.G, 0.012, 0.12, 0.012, 0.5, 1.33, -0.1, ir, false);
+      const bk = k.mesh(new T.CylinderGeometry(0.3, 0.24, 0.42, 8), k.matC('basket', () => k.phong({ map: k.rep('thatchroll') }))); bk.position.set(0.6, 0.21, -0.5); k.G.add(bk);
+      [[0.53, -0.53], [0.67, -0.45], [0.6, -0.6]].forEach(([x, z]) => { const r = k.mesh(new T.DodecahedronGeometry(0.11, 0), ore); r.position.set(x, 0.44, z); k.G.add(r); }); },
+    // 千機閣分閣（YK-05，背景、不掛名）：岩壁上露出來的銅齒輪、一扇鐵框小窗、一根銅管：[種, x, z]
+    gears: (k) => { const T = k.T, cu = k.matC('copper', () => k.phong({ color: 0x8a5228, specular: 0x6a4a2a, shininess: 30 })), dk = R3(k, 'gdark', 0x1a1c20);
+      [[0, 2.4, 0.75], [0.95, 1.55, 0.5], [-0.75, 1.3, 0.42]].forEach(([x, y, r], i) => { const g = k.mesh(new T.CylinderGeometry(r, r, 0.16, 14), cu); g.rotation.x = Math.PI / 2; g.position.set(x, y, 0); k.G.add(g);
+        const hub = k.mesh(new T.CylinderGeometry(r * 0.3, r * 0.3, 0.2, 8), dk); hub.rotation.x = Math.PI / 2; hub.position.set(x, y, 0.03); k.G.add(hub);
+        for (let t = 0; t < 10; t++) { const a = t / 10 * Math.PI * 2 + i * 0.3, b = k.blk(k.G, 0.16, 0.14, 0.14, x + Math.cos(a) * (r + 0.05), y + Math.sin(a) * (r + 0.05), 0, cu, false); b.rotation.z = a; } });
+      k.blk(k.G, 0.7, 0.5, 0.08, -1.5, 2.6, 0.02, dk); k.blk(k.G, 0.78, 0.06, 0.1, -1.5, 2.88, 0.03, cu, false); k.blk(k.G, 0.78, 0.06, 0.1, -1.5, 2.32, 0.03, cu, false);
+      const pipe = k.mesh(new T.CylinderGeometry(0.07, 0.07, 1.6, 6), cu); pipe.position.set(1.6, 2.6, 0.05); pipe.rotation.z = 0.25; k.G.add(pipe); },
+    // 井架上垂下來的繩與吊桶：[種, x, z]（跟 headframe 放同一點）
+    hoist: (k) => { const T = k.T; k.blk(k.G, 0.03, 2.9, 0.03, -0.45, 2.75, 0, R3(k, 'rope2', 0x8a7a5a), false);
+      const b = k.mesh(new T.CylinderGeometry(0.24, 0.19, 0.36, 8), k.wood); b.position.set(-0.45, 1.1, 0); k.G.add(b); k.blk(k.G, 0.5, 0.04, 0.04, -0.45, 1.36, 0, k.dark, false); },
+  };
+  // 灰窯鎮：說書人照規則在街上（js/ui.js sceneStreet 畫出他的 .fig）才有聽書的一圈
+  window.SHL_STAGE3D_DATA.TAGS = { huiyao: (W, S, tag) => { const L = window.SHL_LOCAL3D, C = L && L._x && L._x.cur(); if (C && C.el.querySelector('.fig[data-a=street][data-v=np_story]')) tag('story'); } };
 })();

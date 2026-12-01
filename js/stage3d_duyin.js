@@ -15,7 +15,7 @@
   // ---------- 關城主街（duyin）：北邊城牆與關樓、關門；西北天星關市、東北關下酒肆、街心藥攤、西南軍械坊、東南破曉募兵處；營房在兩頭當背景 ----------
   const DUYIN = {
     style: 'duyin', pal: 'duyin', ground: { x0: -24, z0: -22, w: 48, d: 38 },
-    cam: { target: [0, 0, -2.6], pitch: 42, fov: 26, width: 28.5, follow: 0.2 },
+    cam: { target: [0, 0, -4.2], pitch: 42, fov: 26, width: 28.5, follow: 0.2 },   // DEV-ART3-l：往北多給一點，關樓與城牆壓在畫面上緣
     grade: { gain: [1, 1, 1], sat: 1 },
     blds: {
       dy_market: { x: -6.9, z: -3.4, w: 4.4, d: 2.3, h: 1.75, wall: 'wood', roof: ['overhang', 1.0, 0.32], tile: 'tile', posts: 'wood', door: 'shop', wins: 2, sign: '#2a3a5a' },
@@ -23,14 +23,24 @@
         upper: { w: 3.4, d: 1.8, h: 1.3, wall: 'wood', roof: ['gable', 0.9, 0.3], wins: 2 } },
       dy_smith: { x: -6.9, z: 3.7, w: 3.8, d: 2.3, h: 1.8, wall: 'ashlar', roof: ['hip', 1.05, 0.32], tile: 'tile', posts: 'wood', door: 'double', wins: 1 },
       dy_board: { x: 6.9, z: 3.7, w: 4.4, d: 2.4, h: 1.9, wall: 'bluebrick', base: 0.32, roof: ['xieshan', 1.25, 0.38], tile: 'tile', posts: 'red', door: 'gate', wins: 2, sign: '#24364e' },
-      // 營房（背景，不是建築：資料裡沒有這一棟；沒有點擊框）
-      barracks_w: { x: -12.6, z: -3.6, w: 3.6, d: 2.0, h: 1.45, roof: ['gable', 0.8, 0.28], posts: 'wood', door: 'plain', wins: 2 },
+      // 守關營房（GD-31，背景：資料裡沒有這一棟；沒有點擊框）。DEV-ART3-l：西邊這間往後退、前面圍成院子，老卒坐在院裡曬太陽
+      barracks_w: { x: -12.4, z: -5.0, w: 3.6, d: 1.8, h: 1.45, roof: ['gable', 0.8, 0.28], posts: 'wood', door: 'plain', wins: 2 },
       barracks_e: { x: 12.4, z: 3.6, w: 3.4, d: 1.9, h: 1.45, roof: ['gable', 0.8, 0.28], posts: 'wood', door: 'plain', wins: 2, flip: 1 },
     },
     // 畫成擺件的建築與關門：外框 [x0, y0, z0, x1, y1, z1]（點擊框對這一塊；W.boxes）
-    marks: { dy_tower: [-2.9, 3.4, -9.2, 2.9, 6.2, -6.9], gate: [-1.5, 0, -7.3, 1.5, 3.4, -6.6], dy_apoth: [-1.3, 0, 0.7, 1.3, 2.4, 2.6] },
+    marks: { dy_tower: [-2.9, 3.75, -9.2, 2.9, 6.55, -6.9], gate: [-1.5, 0, -7.3, 1.5, 3.4, -6.6], dy_apoth: [-1.3, 0, 0.7, 1.3, 2.4, 2.6] },   // DEV-ART3-l：城牆加高一成，關樓跟著坐高 0.35
     props: [
-      ['citywall', 0, -8.0, 26, 3.4, 2.4, 2.6], ['gatetower', 0, -8.0, 5.4, 2.4, 3.4],
+      ['citywall', 0, -8.0, 26, 3.75, 2.4, 2.6], ['gatetower', 0, -8.0, 5.4, 2.4, 3.75],
+      // DEV-ART3-l 北牆下：牆上貼滿名冊（關內難民棚 GD-33，背景、不掛名、不可點）、牆根一座破布棚
+      ['decal', -12.2, -6.77, 2.9, 'roster', 0, 0.6, 0.8], ['decal', -11.4, -6.77, 3.1, 'roster', 0, 0.6, 0.8], ['decal', -10.6, -6.77, 2.8, 'roster', 0, 0.6, 0.8], ['decal', -8.9, -6.77, 3.0, 'roster', 0, 0.6, 0.8],
+      ['decal', -8.1, -6.77, 2.75, 'roster', 0, 0.6, 0.8], ['decal', -7.3, -6.77, 3.15, 'roster', 0, 0.6, 0.8], ['decal', -6.5, -6.77, 2.9, 'roster', 0, 0.6, 0.8], ['decal', -5.7, -6.77, 3.05, 'roster', 0, 0.6, 0.8],
+      ['decal', -4.9, -6.77, 2.8, 'roster', 0, 0.6, 0.8], ['decal', -4.1, -6.77, 3.1, 'roster', 0, 0.6, 0.8], ['decal', -3.4, -6.77, 2.85, 'roster', 0, 0.6, 0.8], ['decal', -4.6, -6.77, 2.1, 'roster', 0, 0.6, 0.8],
+      ['decal', -3.7, -6.77, 1.95, 'roster', 0, 0.6, 0.8], ['decal', 3.3, -6.77, 2.0, 'roster', 0, 0.6, 0.8], ['decal', 4.0, -6.77, 2.15, 'roster', 0, 0.6, 0.8], ['decal', 3.6, -6.77, 2.9, 'roster', 0, 0.6, 0.8], ['decal', 4.4, -6.77, 2.95, 'roster', 0, 0.6, 0.8],
+      ['rshed', 3.75, -6.15],
+      // DEV-ART3-l 守關營房的院子：一道矮牆（留門）、兵器架、一條長凳
+      ['lanewall', -14.3, -2.4, 2.6, 0.9, 0.3], ['lanewall', -10.95, -2.4, 2.1, 0.9, 0.3], ['rack', -14.0, -4.0], ['bench', -11.0, -3.3],
+      // DEV-ART3-l 關門下排隊：稅兵在翻的那輛車、隊伍裡的另一輛
+      ['cart', 0.45, -5.15], ['cart', 1.45, -2.6],
       ['banner', -2.2, -6.4], ['banner', 2.2, -6.4], ['banner', -9.8, -6.5], ['banner', 9.8, -6.5],
       ['brazier', -1.9, -5.8], ['brazier', 1.9, -5.8], ['watchtower', -14.2, -6.2], ['watchtower', 14.2, -6.2],
       // 天星關市：攤子伸進街心
@@ -49,7 +59,7 @@
       ['pine', -15.4, 1.0], ['pine', 15.6, 3.6], ['pine', -11.6, 9.4], ['pine', 11.2, 9.6], ['tuft', -3.4, 3.4], ['tuft', 3.2, -4.8], ['tuft', -11.6, 6.4], ['tuft', 11.4, 7.0],
       ['rock', -5.0, 10.4, 0.4], ['rock', 9.8, 1.6, 0.35],
     ],
-    fence: [],
+    fence: [], batch: 1,   // DEV-ART3-l：名冊、院牆多了，擺件整批併（同材質一次畫）
     bounds: [-14.6, -6.6, 14.6, 9.0],   // 人站得到的範圍（沒有柵：js/ui_local3d.js seatAll）
     // 街：南北一條（關門到南邊的路）、東西一條（東頭是後巷的巷口）、兩條支路
     streets: [[[0, -6.9], [0, 14], 1.5], [[-24, -0.9], [24, -0.9], 1.2], [[-24, 6.4], [24, 6.4], 0.7]],
@@ -72,9 +82,72 @@
     reach: 1.4,
     // 不可點的背景人：關門兩邊站崗的兵（一直在）
     decor: [[-1.0, -6.75, 0, 'soldier'], [1.0, -6.75, 0, 'soldier']],
+    // DEV-ART3-l 背景人（js/stage3d_kit.js；純畫面、不可點、都是成年人）：[x, z, '姿勢:換色:翻面', 何時, 組, 動, 墊高]
+    crowd: [
+      // ① 關門下排隊過關：稅兵翻擔子（掀開車上的貨），貨主抱著手看；後面排著背對鏡頭、等著出關的人與一輛車
+      [1.55, -5.1, 'lift:soldier:0', '!night !tide', 'tax'], [-0.75, -5.0, 'armsfold:hatman', '!night !tide', 'tax'],
+      [-0.35, -4.0, 'back:man', '!night !tide', 'queue'], [0.3, -3.05, 'back:woman', '!night !tide', 'queue'], [2.45, -2.65, 'side:hatman:0', '!night !tide', 'queue'], [-0.55, -2.2, 'back:elder', '!night !tide', 'queue'],
+      // ② 守關營房的院子裡老卒坐著曬太陽（夜裡回屋）
+      [-13.2, -3.25, 'sitlow:veteran', 'day|dawn|dusk', 'yard', [2700, 2]], [-11.6, -3.4, 'sit:veteran:0', 'day|dawn|dusk', 'yard'], [-12.4, -3.95, 'lie:veteran', 'day', 'yard'],
+      // ③ 尋人的難民婦人（有名字，照規則站關門下）拿著一張紙在問一個剛進關的兵：兵只在她在街上時才有
+      [-3.95, -5.65, 'side:soldier:1', 'seek !tide', 'seek'],
+      // 北牆下的難民棚：坐著、躺著的人（背景）
+      [3.3, -5.65, 'sitlow:woman', '!tide', 'refugee', [3300, 2]], [4.35, -5.75, 'lie:elder', '!tide', 'refugee'],
+      // 獸潮（S.world.tide 在渡陰關）：城牆上站滿兵（面朝牆外）
+      [-11.8, -7.3, 'back:soldier', 'tide', 'wall', null, 3.75], [-10.3, -7.7, 'back:soldier', 'tide', 'wall', null, 3.75], [-7.6, -7.35, 'point:soldier:0', 'tide', 'wall', null, 3.75], [-6.5, -7.8, 'back:soldier', 'tide', 'wall', null, 3.75], [-4.4, -7.4, 'back:soldier', 'tide', 'wall', null, 3.75],
+      [4.3, -7.5, 'back:soldier', 'tide', 'wall', null, 3.75], [5.5, -7.25, 'side:soldier:1', 'tide', 'wall', null, 3.75], [7.4, -7.7, 'back:soldier', 'tide', 'wall', null, 3.75], [9.5, -7.35, 'point:soldier:1', 'tide', 'wall', null, 3.75], [11.6, -7.6, 'back:soldier', 'tide', 'wall', null, 3.75],
+      [-3.2, -7.3, 'armsfold:soldier', 'tide', 'wall', null, 3.75], [3.1, -7.35, 'armsfold:soldier', 'tide', 'wall', null, 3.75],
+    ],
+    timed: [
+      ['seek !tide', [['note', -2.45, -5.92]]],   // 她手上的那張紙
+      ['night !tide', [['patrol', 0, -0.9, 0], ['patrol', 0, 4.0, 1]]],   // 宵禁：兩盞巡邏燈籠在街上走
+      ['tide', [['gatedoor', 0, -6.76, 2.6, 2.4]]],   // 獸潮：城門關上
+    ],
   };
 
   SD.AREA.duyin = DUYIN;
+
+  // ---------- DEV-ART3-l 主街回補：自己的擺件（SD.PROPS 外掛口）、出事時的條件（SD.TAGS） ----------
+  // 獸潮在渡陰關（S.world.tide：town、start、end，照日；只讀）
+  const tideHere = () => { const G = window.SHL, st = G && G.state, td = st && st.world && st.world.tide, TM = window.SHL_TIME; if (!td || td.town !== 'duyin' || !TM) return false; const d = TM.dayOf(st.t); return d >= td.start && d <= td.end; };
+  SD.TAGS = SD.TAGS || {};
+  SD.TAGS.duyin = (W, S, tag) => {
+    if (tideHere()) tag('tide');
+    const L = window.SHL_LOCAL3D, C = L && L._x && L._x.cur(); if (C && C.el.querySelector('.fig[data-a=street][data-v=np_refugee]')) tag('seek');   // 尋人的難民照規則在街上
+  };
+  SD.PROPS = SD.PROPS || {};
+  // 難民棚：四根竹竿撐一塊補過的破布、底下鋪草蓆與包袱（背景）：[種, x, z]
+  SD.PROPS.rshed = (k) => {
+    const T = k.T, cl = k.matC('rshedc', () => k.phong({ color: 0x6a6252, side: T.DoubleSide })), pt = k.matC('rshedp', () => k.phong({ color: 0x8a5a3a, side: T.DoubleSide }));
+    [[-0.9, -0.5, 1.5], [0.9, -0.5, 1.5], [-0.9, 0.5, 1.0], [0.9, 0.5, 1.0]].forEach(([x, z, h]) => k.blk(k.G, 0.07, h, 0.07, x, h / 2, z, k.wood));
+    const c = k.mesh(new T.PlaneGeometry(2.0, 1.15), cl); c.rotation.x = -Math.PI / 2 + 0.45; c.position.set(0, 1.27, 0); k.G.add(c);
+    const q = k.mesh(new T.PlaneGeometry(0.6, 0.4), pt); q.rotation.x = -Math.PI / 2 + 0.45; q.position.set(0.4, 1.29, 0.1); k.G.add(q);
+    const mat = k.mesh(new T.PlaneGeometry(1.8, 0.9), k.matC('rshedm', () => k.phong({ map: k.rep('thatchroll') }))); mat.rotation.x = -Math.PI / 2; mat.position.set(0, 0.02, 0.05); k.G.add(mat);
+    [[-0.6, -0.3, 0x5e4a3a], [-0.25, -0.35, 0x4a5058]].forEach(([x, z, c0]) => k.blk(k.G, 0.35, 0.25, 0.3, x, 0.13, z, k.matC('bundle' + c0, () => k.phong({ color: c0 }))));
+  };
+  // 尋人的那張紙（拿在手上的高度）：[種, x, z]
+  SD.PROPS.note = (k) => { const m = k.mesh(new k.T.PlaneGeometry(0.26, 0.34), k.matC('note', () => k.phong({ color: 0xe8dcc0, emissive: new k.T.Color(0x3a3428), side: k.T.DoubleSide })), false, false); m.position.set(0, 1.05, 0.12); m.rotation.set(-0.4, 0.3, 0.1); k.G.add(m); };
+  // 城門（獸潮時關上）：[種, x, z, 寬, 高]：兩扇包鐵的木門、一排門釘
+  SD.PROPS.gatedoor = (k, p) => {
+    const [, , , w, h] = p, wd = k.matC('gdoor', () => k.phong({ map: k.rep('timber') })), ir = k.matC('gdiron', () => k.phong({ color: 0x24262a }));
+    [-1, 1].forEach((sx) => { k.blk(k.G, w / 2 - 0.02, h, 0.12, sx * w / 4, h / 2, 0, wd); [0.3, 0.7].forEach((f) => k.blk(k.G, w / 2 - 0.06, 0.08, 0.04, sx * w / 4, h * f, 0.07, ir, false));
+      for (let y = 0.2; y < h - 0.1; y += 0.32) for (let x = 0.15; x < w / 2 - 0.1; x += 0.28) k.blk(k.G, 0.05, 0.05, 0.03, sx * x, y, 0.075, ir, false); });
+  };
+  // 宵禁的巡邏：一個提燈籠的兵、腳下一圈燈光，沿街來回走：[種, x, z, 哪一條]（0＝東西大街、1＝南北的街）
+  const BEATS = [[[-10.5, -0.6], [10.5, -0.6]], [[0.7, 8.6], [0.7, -4.6]]];
+  SD.PROPS.patrol = (k, p) => {
+    const T = k.T, SS = window.SHL_STAND, FW = SD.FIG || 1, G = new T.Group(); G.userData.live = 1; k.G.add(G);
+    const mk = (fl) => { const m = k.standee(SS.person('side', 'soldier', 0, fl), FW, FW * 1.5, k.tilt); m.castShadow = false; m.material.emissiveMap = m.material.map; m.material.emissive = new T.Color(0xffffff); m.material.emissiveIntensity = 0.45; G.add(m); return m; };
+    const L = mk(false), R = mk(true);
+    k.lantern(G, 0.0, 1.25, 0.25, 1.2, '#e8902a');
+    const gl = new T.Mesh(new T.PlaneGeometry(3.2, 3.2), new T.MeshBasicMaterial({ map: k.tx(k.ART.dotTex('#ffffff', true)), color: 0xffa040, transparent: true, opacity: 0.55, blending: T.AdditiveBlending, depthWrite: false, fog: false }));
+    gl.rotation.x = -Math.PI / 2; gl.position.y = 0.03; gl.renderOrder = 2; gl.userData.o3ov = 1; G.add(gl);
+    const [a, b] = BEATS[p[3] || 0], len = Math.hypot(b[0] - a[0], b[1] - a[1]), sp = 0.9;
+    (k.W.blinks = k.W.blinks || []).push({ fn: (q, s) => {
+      const u = ((s * sp / len + (p[3] || 0) * 0.37) % 2 + 2) % 2, f = u < 1 ? u : 2 - u, back = u >= 1, dx = (b[0] - a[0]) * (back ? -1 : 1);
+      G.position.set(a[0] + (b[0] - a[0]) * f, 0, a[1] + (b[1] - a[1]) * f); L.visible = dx <= 0; R.visible = dx > 0;
+    } });
+  };
 
   // 互動物件：主街上畫了、而且對得到既有功能的（委託板、募兵的桌、軍械坊的爐）；後巷的營火位、柴、翻找處（野外畫面）
   SD.INTER.duyin = {
@@ -117,6 +190,7 @@
     home: { np_refugee: 'out' },
     face: { gate: [0, -7.5], board: [4.0, 5.6] },
     busy: { night: 0.2, dusk: 0.6, day: 1, dawn: [5, 0.2, 8, 1] },   // 宵禁：夜裡比灰窯鎮更少
+    still: tideHere,   // DEV-ART3-l 獸潮時街上沒有路人（巡邏照走；有名字的人照規則）
   };
 
   // 分區表：渡陰關＝關城主街＋後巷，巷口相連（東出西進）
@@ -126,7 +200,7 @@
     parts: { duyin: { name: '關城主街', area: 'duyin', at: [0, 0] }, houxiang: { name: '後巷', area: 'houxiang', at: [1, 0] } },
     exits: [
       { from: 'duyin', to: 'houxiang', side: 'e', at: [11.4, -2.4], out: [0, -1], look: 'lane', label: '後巷', act: 'black-alley' },
-      { from: 'houxiang', to: 'duyin', side: 'w', at: [-8.0, 0.9], look: 'arch', label: '關城主街', act: 'black-street' },
+      { from: 'houxiang', to: 'duyin', side: 'w', at: [-7.6, 2.0], look: 'arch', label: '關城主街', act: 'black-street' },   // DEV-ART3-l：拱門往南挪一點，出口牌不再蓋住牙行的白牆
     ],
   };
 })();
