@@ -150,7 +150,7 @@
     add(mesh(new T.CylinderGeometry(0.03, 0.03, 1.2, 5), wood), -0.4, 0.05, 0.25).rotation.set(0, 0.7, Math.PI / 2);
   };
   // 烏鴉：一兩隻在枯樹林上空繞（立牌、兩幀拍翅）
-  PR.crows = (c) => {
+  PR.crowpair = (c) => {
     const { T, mesh, W } = c, fr = [0, 1].map((k) => { const cv = ART.cnv(10, 6), g = cv.getContext('2d'); R(g, 3, 2, 4, 2, '#141210'); R(g, 7, 2, 2, 1, '#141210'); if (k) { R(g, 0, 0, 3, 1, '#141210'); R(g, 1, 1, 2, 1, '#141210'); R(g, 7, 0, 3, 1, '#141210'); } else { R(g, 0, 3, 3, 1, '#141210'); R(g, 7, 3, 3, 1, '#141210'); } return c.tx(cv); });
     const L = new T.Group(); L.userData.live = 1; c.G.add(L);   // 會動的一組：併批次時原樣留著
     const birds = [0, 1].map((i) => { const m = mesh(new T.PlaneGeometry(0.5, 0.3), new T.MeshBasicMaterial({ map: fr[0], transparent: true, alphaTest: 0.5, side: T.DoubleSide, fog: true }), false, false); m.userData.o3ov = 1; L.add(m); return m; });
@@ -243,7 +243,7 @@
     clear: [[0.4, 0.4, 2.0], [-2.0, -3.0, 1.6]],
     props: [
       ['altar', -2.0, -2.7], ['redcloth', -3.15, -2.95], ['redcloth', -0.85, -2.95], ['waystone', 0.2, -7.2], ['blackstall', -7.2, 3.6],
-      ['ashheap', -0.1, 4.9, 0.4], ['armor', 0.7, 4.6], ['crows', 11, -6], ['rock', -5.6, -4.6, 0.35], ['rock', 6.4, -2.0, 0.45], ['rock', -12.6, 6.4, 0.5], ['rock', 3.6, -8.6, 0.3],
+      ['ashheap', -0.1, 4.9, 0.4], ['armor', 0.7, 4.6], ['crowpair', 11, -6], ['rock', -5.6, -4.6, 0.35], ['rock', 6.4, -2.0, 0.45], ['rock', -12.6, 6.4, 0.5], ['rock', 3.6, -8.6, 0.3],
       ['deadtree', -5.8, -6.4], ['tuft', 1.8, -3.6], ['tuft', -4.6, 2.2],
     ],
     timed: [['crew', [['stallgoods', -7.2, 3.6]]]],   // 據點被端：黑攤只剩一塊空布
