@@ -1,7 +1,9 @@
 /* 《山海錄》DEV-ART3-j 立體場景的通用地形：地面高低（N4 坡與凹地）、水面與岸（N3 溪、河；沼之後在上面加顏色與冒泡）、成片樹林（N6）、貼地霧帶（N7）。
  * 須在 js/stage3d_data.js 之後、js/ui_local3d.js 之前載入；掛在 SHL_STAGE3D_DATA.TERRAIN。擺設表（SD.AREA[區]）多這幾欄，沒寫的地方一切照舊（地面是一整張平面）：
  *   levels   （js/ui_local3d.js 的平台、台階那一欄）多一種：{ k: 'mound', at: [x, z], rr: [rx, rz], h, top }＝一塊隆起（h>0：坡、土丘）或凹地（h<0），
- *            rr 半徑，top＝頂上平的那一圈（0–0.9，沒寫＝0）；幾塊疊加，地面照著起伏（hAt 的連續部分）。
+ *            rr 半徑，top＝頂上平的那一圈（0–0.9，沒寫＝0）；幾塊疊加，地面照著起伏（hAt 的連續部分）。rot＝橢圓轉的角度（DEV-ART3-p）。
+ *            DEV-ART3-p 加兩種：{ k: 'ridge', lines: [[[x, z], …], …], w: 脊頂半寬, fall: 兩側落下的寬, h: 落差, base: 脊外的地面高（負的＝脊頂在 0、兩邊往下掉） }＝山脊（主脊加支脊）；
+ *            { k: 'pit', at, rr, h（負）, top: 0.75–0.9（越大坑壁越陡）, rot, strata: [由上到下的地層色…], glow: 坑底的光色, pulse }＝深坑：朝鏡頭的坑壁蓋地層斷面、坑底一片會呼吸的光（W.pits）。
  *   water    [{ pts: [[x, z], …], w: 寬, depth: 深, bank: 岸寬, kind: 'stream'|'river'|'marsh', flow: 流速（單位／秒，0＝不流）, col: [深, 淺] }]
  *            沿折線（自動圓滑）挖一道低槽、蓋一條會流的水面；岸是一圈濕泥（烘在地面貼圖裡）。wet(A, x, z) 判斷那一點在不在水裡（人不站進去）。
  *   forest   [{ zones: [[x, z, rx, rz], …], n: 棵數, kinds: [['grove', 寬, 高], …], size: [最小, 最大], gap: 間距, sway: 搖幅, seed, tint: [深, 淺] }]
@@ -50,17 +52,25 @@
 
   // ================== 高度 ==================
   function moundAt(t, x, z) {
-    const d = Math.hypot((x - t.at[0]) / t.rr[0], (z - t.at[1]) / t.rr[1]); if (d >= 1) return 0;
+    let dx = x - t.at[0], dz = z - t.at[1]; if (t.rot) { const c = Math.cos(t.rot), s = Math.sin(t.rot), u = dx * c + dz * s; dz = -dx * s + dz * c; dx = u; }   // DEV-ART3-p：rot＝橢圓轉一個角（深坑斜著裂）
+    const d = Math.hypot(dx / t.rr[0], dz / t.rr[1]); if (d >= 1) return 0;
     const top = t.top || 0; return t.h * (d <= top ? 1 : 0.5 + 0.5 * Math.cos(Math.PI * (d - top) / (1 - top)));
   }
-  // 連續的高度（js/ui_local3d.js hAt 加在平台、台階上）：A.levels 裡的 { k: 'mound' } 疊加，再挖 water 的槽；兩樣都沒有＝null（地面照舊是平面）
+  // DEV-ART3-p 山脊：沿折線（lines 幾條＝主脊加支脊，取最近的一條）頂上平 w、兩側 fall 寬內落下 h；base＝脊外的地面（負的＝兩邊往下掉、脊頂留在 0）
+  function ridgeAt(q, x, z) {
+    const L = q._s || (q._s = (q.lines || [q.pts]).map((p) => prep({ pts: p, w: 2 * (q.w + q.fall), bank: 0 })));
+    let d = 99; for (let i = 0; i < L.length; i++) d = Math.min(d, dist(L[i], x, z));
+    return (q.base || 0) + q.h * (d <= q.w ? 1 : d >= q.w + q.fall ? 0 : 0.5 + 0.5 * Math.cos(Math.PI * (d - q.w) / q.fall));
+  }
+  // 連續的高度（js/ui_local3d.js hAt 加在平台、台階上）：A.levels 裡的 { k: 'mound' }（DEV-ART3-p 加 'pit' 深坑、'ridge' 山脊）疊加，再挖 water 的槽；都沒有＝null（地面照舊是平面）
   function field(A) {
-    const T = (A.levels || []).filter((q) => q.k === 'mound');
-    if (!T.length && !A.water) return null;
+    const T = (A.levels || []).filter((q) => q.k === 'mound' || q.k === 'pit'), Rg = (A.levels || []).filter((q) => q.k === 'ridge');
+    if (!T.length && !Rg.length && !A.water) return null;
     if (A._hy) return A._hy;
     const Ws = (A.water || []).map(prep);
     return (A._hy = (x, z) => {
       let h = 0;
+      for (let i = 0; i < Rg.length; i++) h += ridgeAt(Rg[i], x, z);
       for (let i = 0; i < T.length; i++) h += moundAt(T[i], x, z);
       for (let i = 0; i < Ws.length; i++) { const s = Ws[i], d = dist(s, x, z); if (d < s.hw + s.bank) { const k = sm(s.hw + s.bank, s.hw * 0.6, d); h = h * (1 - k) - s.depth * k; } }
       return h;
@@ -285,8 +295,44 @@
     return m;
   }
 
+  // DEV-ART3-p N4 深坑：levels 的 { k: 'pit', at, rr, h（負的、深）, top（坑底平的那一圈，越大壁越陡）, rot, strata: [由上到下的地層色…], glow: 坑底的光色, pulse: 一明一暗的快慢 }
+  //   地面照 moundAt 挖下去；朝鏡頭的那半圈坑壁（北壁）蓋一片地層斷面（一條條的色帶、裂紋，最底下一層自己發光）；坑底一片會呼吸的光（W.pits[i].glow；k 調亮暗）
+  function strataTex(q) {
+    const cols = (q.strata || ['#6a5e50', '#2a2622', '#8a5a32', '#4e4840', '#3a1e18']).map(hex), glow = hex(q.glow || '#d8462a'), n = cols.length + 1, [c, g] = cnv(16, 64), [e, ge] = cnv(16, 64), r = ART.rng(31);
+    for (let y = 0; y < 64; y++) {
+      const b = Math.min(n - 1, Math.floor(y / 64 * n + Math.sin(y * 0.7) * 0.15)), last = b === n - 1;
+      for (let x = 0; x < 16; x++) {
+        const v = BAY[(y & 3) * 4 + (x & 3)] * 0.12 + (h2(x, y) - 0.5) * 0.1, base = last ? glow.map((k) => k * (0.45 + 0.55 * (y / 64 - (n - 1) / n) * n)) : cols[b], k = 1 + v;
+        R(g, x, y, 1, 1, 'rgb(' + base.map((q0) => clamp(Math.round(q0 * k), 0, 255)).join(',') + ')');
+        R(ge, x, y, 1, 1, last ? 'rgb(' + glow.join(',') + ')' : '#000000');
+      }
+    }
+    for (let i = 0; i < 9; i++) { let x = r() * 16, y = r() * 50; for (let k = 0; k < 10; k++) { R(g, x, y, 1, 1, '#140e0c'); x += (r() - 0.5) * 1.6; y += 1; } }   // 裂紋
+    return [c, e];
+  }
+  function pit(W, X, q) {
+    const T = X.T(), hy = W.hy || (() => 0), rot = q.rot || 0, cr = Math.cos(rot), sr = Math.sin(rot), top = q.top || 0.8, NA = 40, NR = 6, pos = [], uv = [], idx = [];
+    const wp = (d, th) => { const lx = q.rr[0] * d * Math.cos(th), lz = q.rr[1] * d * Math.sin(th); return [q.at[0] + lx * cr - lz * sr, q.at[1] + lx * sr + lz * cr]; };
+    for (let j = 0; j <= NA; j++) {
+      const th = Math.PI - 0.3 + (Math.PI + 0.6) * j / NA;
+      for (let k = 0; k <= NR; k++) { const d = 1 - (1 - top) * k / NR - 0.05, p = wp(d, th), y = k === NR ? q.h + 0.02 : Math.max(q.h, hy(p[0], p[1])) + 0.03; pos.push(p[0], y, p[1]); uv.push(j / NA * q.rr[0] * 1.6, 1 - Math.min(1, -y / -q.h)); }
+      if (j) for (let k = 0; k < NR; k++) { const a = (j - 1) * (NR + 1) + k, b = a + NR + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); }
+    }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+    const [tc, te] = strataTex(q), tex = X.tx(tc), etx = X.tx(te); tex.wrapS = etx.wrapS = T.RepeatWrapping;
+    const mat = X.phong({ map: tex, emissive: new T.Color(0xffffff), emissiveMap: etx, emissiveIntensity: 0.6, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+    const wall = X.mesh(g, mat, false, true); wall.userData.strata = 1; W.scene.add(wall);
+    const gm = new T.MeshBasicMaterial({ color: new T.Color(q.glow || '#d8462a'), transparent: true, opacity: 0.8, depthWrite: false, fog: false }), gl = new T.Mesh(new T.CircleGeometry(1, 24), gm);
+    gl.rotation.x = -Math.PI / 2; gl.rotation.z = -rot; gl.scale.set(q.rr[0] * top, q.rr[1] * top, 1); gl.position.set(q.at[0], q.h + 0.06, q.at[1]); gl.renderOrder = 2; gl.userData.o3ov = 1; W.scene.add(gl);
+    const o = { wall, mat, glow: gl, gm, spec: q, k: 1 };
+    W.anim.push((t) => { const b = 0.5 + 0.5 * Math.sin(t * (q.pulse || 0.9)), n = W.phase === 'night' ? 1.25 : W.phase === 'dusk' ? 1.05 : 0.85; gm.opacity = clamp((0.45 + 0.3 * b) * n * o.k, 0, 1); mat.emissiveIntensity = (0.35 + 0.35 * b) * n * o.k; });
+    (W.pits = W.pits || []).push(o);
+    return o;
+  }
+
   function build(W, X) {
     const A = W.A; if (!W.anim) W.anim = [];
+    (A.levels || []).forEach((q) => { if (q.k === 'pit') pit(W, X, q); });   // DEV-ART3-p 深坑的斷面與坑底的光
     if (!W.swayT) { W.swayT = { value: 0 }; W.anim.push((t) => { W.swayT.value = t; }); }
     (A.water || []).forEach((w, i) => water(W, X, w, i));
     (A.forest || []).forEach((f) => forest(W, X, f));
@@ -294,5 +340,5 @@
     (A.shafts || []).forEach((s) => shaft(W, X, s));
   }
 
-  SD.TERRAIN = { field, wet, groundGeo, build, water, forest, fogband, shaft, sway, clearOf, covers, prep, dist, level, FLORA };
+  SD.TERRAIN = { field, wet, groundGeo, build, water, forest, fogband, shaft, sway, clearOf, covers, prep, dist, level, FLORA, pit, ridgeAt };
 })();
