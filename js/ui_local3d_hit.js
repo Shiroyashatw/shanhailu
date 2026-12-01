@@ -126,10 +126,11 @@
     return o;
   }
   // 營地：踩平的一片空地、一圈石頭的火塘、坑裡的柴、後面一根當凳子的圓木、旁邊堆著身上帶的柴（最多 4 根）；生了火有火苗、煙、地上的暖色光池（光照到四周走 uP1：W.fireLight）
-  function firepit(W, at) {
+  function firepit(W, at, basin) {   // basin：城裡的營地＝破鐵盆加幾塊磚（DEV-ART3-i 後巷；不是野外的石圈）
     const Gp = new T.Group(); Gp.position.set(at[0], 0, at[1]);
-    const clear = X.mesh(new T.CircleGeometry(2.0, 20), mat({ map: itx('camp'), alphaTest: 0.5 }), false, true); clear.rotation.x = -Math.PI / 2; clear.position.y = 0.012; clear.scale.set(1.2, 0.95, 1); Gp.add(clear);
-    Gp.add(inst(new T.DodecahedronGeometry(0.2, 0), stoneMat(W), Array.from({ length: 12 }, (_, k) => { const a = k / 12 * Math.PI * 2; return [Math.cos(a) * 0.66, 0.12, Math.sin(a) * 0.52, k, k * 2, 0, 1, 0.7, 1]; })));
+    if (!basin) { const clear = X.mesh(new T.CircleGeometry(2.0, 20), mat({ map: itx('camp'), alphaTest: 0.5 }), false, true); clear.rotation.x = -Math.PI / 2; clear.position.y = 0.012; clear.scale.set(1.2, 0.95, 1); Gp.add(clear); }
+    if (basin) { const ir = mat({ color: 0x2c2420, specular: 0x333333, shininess: 20, flatShading: true }), b = X.mesh(new T.CylinderGeometry(0.62, 0.5, 0.3, 9, 1, true), ir); b.material.side = T.DoubleSide; b.position.y = 0.2; b.rotation.z = 0.06; Gp.add(b); Gp.add(inst(new T.BoxGeometry(0.34, 0.16, 0.18), mat({ map: X.rep('brick', W.pal) }), [[-0.45, 0.03, 0.42, 0, 0.3, 0], [0.5, 0.03, 0.38, 0, -0.4, 0], [0.05, 0.03, -0.55, 0, 0.1, 0], [-0.75, 0.08, -0.1, 0.3, 1.2, 0], [0.82, 0.03, -0.2, 0, 0.9, 0]])); }
+    else Gp.add(inst(new T.DodecahedronGeometry(0.2, 0), stoneMat(W), Array.from({ length: 12 }, (_, k) => { const a = k / 12 * Math.PI * 2; return [Math.cos(a) * 0.66, 0.12, Math.sin(a) * 0.52, k, k * 2, 0, 1, 0.7, 1]; })));
     const ashM = mat({ color: 0x4a4642, emissive: new T.Color(0xff5a1a), emissiveIntensity: 0 }), ash = X.mesh(new T.CircleGeometry(0.4, 10), ashM, false, true); ash.rotation.x = -Math.PI / 2; ash.position.y = 0.03; Gp.add(ash);
     const logM = mat({ color: 0x2e2018 }), logG = new T.CylinderGeometry(0.06, 0.07, 0.8, 6);
     Gp.add(inst(logG, logM, [[0, 0.1, 0, Math.PI / 2, 0, 0.5], [0, 0.12, 0, Math.PI / 2, 0, -0.6], [0, 0.16, 0, Math.PI / 2, 0, 1.6]]));
@@ -308,7 +309,7 @@
       const fe = el.querySelector('.gpt.fire');
       if (fe) {
         const key = loc + ':fire'; let o = H.objs[key];
-        if (!o) { o = grow(firepit(W, I.fire || [st[0], st[1] + 2.4]), I.scale); o.key = key; H.objs[key] = o; }
+        if (!o) { o = grow(firepit(W, I.fire || [st[0], st[1] + 2.4], I.basin), I.scale); o.key = key; H.objs[key] = o; }
         o.set(!!S.fire, woodN(), COOKOPEN); show(o); H.camp = o;
         const f = W.fireLight; f.position.set(o.g.position.x, 0.7, o.g.position.z); f.userData.base = S.fire ? 1.0 : 0; f.intensity = f.userData.base * (SD.MOOD[W.phase] || SD.MOOD.day).lamp;
         H.poolM.opacity = W.phase === 'night' ? 0.3 : W.phase === 'dusk' || W.phase === 'dawn' ? 0.38 : 0.42;
