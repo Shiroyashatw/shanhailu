@@ -1279,7 +1279,7 @@
       if (FEELX) h += FEELX.menuHtml(S); // DEV-FEEL：危險行動先提醒的開關
       if (GDX) h += GDX.menuHtml(); // DEV-GUIDE-a：引導三檔（全開／安靜／只留頁）
       if (window.SHL_STAGE) h += window.SHL_STAGE.menuHtml(); // DEV-ART2-b：水墨輿圖開關
-      if (window.SHL_STAGE3D) h += window.SHL_STAGE3D.menuHtml(); // DEV-ART3-a：立體場景（試作）開關
+      if (window.SHL_STAGE3D) h += window.SHL_STAGE3D.menuHtml(); // DEV-ART3-a：立體場景開關
       if (window.SHL_TRIP) h += window.SHL_TRIP.menuHtml(); // DEV-ART2-c：趕路演出（完整／快／不演）
       if (window.SHL_BENCH) h += window.SHL_BENCH.menuHtml(); // DEV-UI2-b：製作演出（完整／快／不演）
       h += '<button class="btn" data-a="restartAsk" data-testid="btn-abandon" style="margin-top:12px">放棄此生並重開</button>';

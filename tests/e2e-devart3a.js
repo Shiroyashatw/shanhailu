@@ -75,13 +75,20 @@ const walkOut = (page, maxMs) => page.evaluate((maxMs) => new Promise((res) => {
   await at(p0, 'chishi', 10); await p0.waitForTimeout(400);
   await at(p0, 'huiyao', 10); await p0.waitForTimeout(400);
   const d0 = await p0.evaluate(() => ({ three: typeof window.THREE, s3: window.SHL_STAGE3D.status(), on: window.SHL_LOCAL3D.on(), c3: !!document.querySelector('[data-testid=stage3d]'), lc3: !!document.querySelector('.lc3'), st2: (window.SHL_LOCAL.state() || {}).stage, menu: document.querySelector('[data-testid=stage3d-art]') }));
-  check('預設不帶 art=3：three.js 沒被載入（沒有請求、沒有 window.THREE）、沒有 3D 畫布', d0.three === 'undefined' && d0.s3 === 'off' && !d0.on && !d0.c3 && !d0.lc3 && !req0.some((u) => /three/.test(u)), d0);
+  check('自動化測試不帶 art=3：three.js 沒被載入（沒有請求、沒有 window.THREE）、沒有 3D 畫布', d0.three === 'undefined' && d0.s3 === 'off' && !d0.on && !d0.c3 && !d0.lc3 && !req0.some((u) => /three/.test(u)), d0);
   check('預設：灰窯鎮照舊是 js/ui_local.js 的地方場景（PixiJS 舞台）', d0.st2 === true, d0.st2);
   await p0.click('[data-testid=btn-menu]').catch(() => {});
   await p0.evaluate(() => { window.SHL.state.overlay = 'menu'; window.SHL._k.emit(); });
   const mt = await p0.textContent('[data-testid=stage3d-art]').catch(() => '');
-  check('選單有「立體場景（試作）」一項，預設關', /立體場景（試作）：關/.test(mt), mt);
+  check('選單有「立體場景」一項；自動化測試沒指定時照舊不開', /立體場景：關/.test(mt), mt);
   await p0.close();
+  // 玩家的預設（不是自動化）：開；選單關掉後記住
+  const cx1 = await browser.newContext({ viewport: { width: 1280, height: 720 } }); await cx1.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
+  const p1 = await cx1.newPage(); watch(p1); await open(p1, root + '&fx=0');
+  check('玩家預設（不帶 art、沒存過選擇）：立體場景開、就緒', await p1.evaluate(() => window.SHL_STAGE3D.wanted()) && (await s3Ready(p1)) === 'ready');
+  await p1.evaluate(() => window.SHL_STAGE3D.toggle()); await open(p1, root + '&fx=0');
+  check('選單關掉後重開：記住不開', await p1.evaluate(() => !window.SHL_STAGE3D.wanted() && window.SHL_STAGE3D.status() === 'off'));
+  await cx1.close();
 
   // ===== 2. ?art=3、fx=0：灰窯鎮 =====
   const base = root + '&art=3';

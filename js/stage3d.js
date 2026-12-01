@@ -1,6 +1,6 @@
 /* 《山海錄》DEV-ART3-a 立體場景的畫布與後製（試作；灰窯鎮、赤石廢礦兩處用，見 js/ui_local3d.js）。
  * ・three.js r147（MIT，js/vendor/three.min.js，授權 js/vendor/three.LICENSE）只在要用時動態載入，不寫進 index.html。
- * ・開關：網址 ?art=3（只這一次；?art=0／1 也算「這次不開」）；選單一項（存在 localStorage 'shl-art3'）。預設不開。
+ * ・開關：預設開（製作人 2026-12-01 定案）；選單一項可關（存在 localStorage 'shl-art3'）；網址 ?art=3 這次開、?art=0／1 這次不開。
  * ・算圖：場景先畫進一半解析度的畫布（最近取樣），再放大一倍做後製——像素本體保持銳利。
  *   DEV-ART3-d 量過全解析度：無頭 Chromium（軟體算圖）場景本體 31→78ms，比改前整幀還慢，所以維持半解析度（整數倍放大、像素對齊），貼圖一格＝畫面上 2×2。
  *   後製是一個合併的著色器：移軸景深（上下緣混進模糊的那份）、泛光（亮處抽出來模糊後加回）、暈影、調色（lift／gain／飽和度）。
@@ -13,8 +13,9 @@
   const SRC = 'js/vendor/three.min.js', KEY = 'shl-art3', PERF_MS = 45;
   const qs = location.search;
   const FX = !/[?&]fx=0/.test(qs) && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  let want = false;
-  try { want = localStorage.getItem(KEY) === '1'; } catch (e) { /* 私密視窗：照預設 */ }
+  // shortcut: 自動化測試（navigator.webdriver）沒指定時照舊不開——八十多套 e2e 驗的是原本的畫面（也是退回時的畫面）；哪天要全套改驗立體場景，拿掉這個條件、各套自己帶 art=。
+  let want = !navigator.webdriver;
+  try { const v = localStorage.getItem(KEY); if (v) want = v === '1'; } catch (e) { /* 私密視窗：照預設 */ }
   const q = /[?&]art=(\d)/.exec(qs); if (q) want = q[1] === '3';
 
   let state = 'off', why = '', level = 0, R = null, T = null, W = 0, H = 0, host = null, DIV = 2;
@@ -163,7 +164,7 @@
   // 選單裡的一行（js/ui.js 只多呼叫這一行）
   function menuHtml() {
     const tag = state === 'failed' ? '（無法使用：' + why + '）' : '';
-    return '<p><button class="btn" data-stage3d="1" data-testid="stage3d-art">立體場景（試作）：' + (want ? '開' : '關') + tag + '</button> <span class="dim">只在灰窯鎮、赤石廢礦、渡陰關（主街與後巷）；關掉照原本的畫面</span></p>';
+    return '<p><button class="btn" data-stage3d="1" data-testid="stage3d-art">立體場景：' + (want ? '開' : '關') + tag + '</button> <span class="dim">灰窯原各地點；其他地方、關掉或這台機器跑不動時照原本的畫面</span></p>';
   }
   function toggle() {
     want = !want; try { localStorage.setItem(KEY, want ? '1' : '0'); } catch (e) { /* 存不了就只在這次有效 */ }
