@@ -82,7 +82,7 @@ async function shot(page, name) {
   console.log('SHOT  ' + path.relative(ROOT, path.join(SHOTS, name)));
 }
 async function fresh(page, base) {
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0');
+  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&bp=flat');
   await page.waitForSelector('[data-testid=town]');
 }
 const txt = (page, id) => page.textContent('[data-testid=' + id + ']').then((s) => (s || '').trim()).catch(() => null);

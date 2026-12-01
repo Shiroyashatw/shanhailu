@@ -41,7 +41,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
   page.on('pageerror', (e) => errs.push(String(e)));
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
+  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0&bp=flat'); await page.waitForSelector('[data-testid=town]');
   await ev(page, `G._debug.calmWx(true); G._debug.forceWeather('clear'); S.silver = 5000; return true;`);
 
   // ================= 表的格式 =================
