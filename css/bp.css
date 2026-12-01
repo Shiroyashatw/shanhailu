@@ -22,6 +22,7 @@
 .bpcell b { color: var(--ink); }
 button.bpcell { cursor: pointer; border-color: var(--gold-d); background: var(--cell); color: var(--gold); }
 button.bpcell:hover { border-color: var(--gold); background: var(--cell-2); }
+button.bpcell.hot { background: var(--red-d); border-color: var(--red); color: #f3dcc4; font-weight: 700; }
 button.bpcell.red { color: var(--red); border-color: var(--red); }
 .bpcell.off { border-style: dashed; }
 .bpdot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--red); }

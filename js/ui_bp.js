@@ -135,7 +135,7 @@ window.SHL_BP = (function () {
     h += '<div class="bpslot" data-slot="place">' + (fp ? cell(esc(tx(STR().place, { call: FV.callOf(S.loc) })) + (debt ? '<i class="bpdot" data-testid="bp-debt"></i>' : ''), FLAT ? '' : 'bp', 'go:place', 'bp-st-place') : cell(STR().noPlace)) + '</div>';
     // 4 動靜（bp=flat 照舊切到事件畫面）
     const L = DY ? DY.bldList(S.townTab) : [];
-    h += '<div class="bpslot" data-slot="dyn">' + (L.length ? cell('⚑ ' + tx(STR().dyn, { n: L.length }) + (L.some((a) => a.off) ? '<small>・' + tx(STR().dynCan, { n: L.filter((a) => !a.off).length }) + '</small>' : ''), FLAT ? 'dyn' : 'bp', FLAT ? 'bld' : 'go:dyn', 'dyn-bld', ' on') : cell('⚑ ' + tx(STR().dyn, { n: 0 }))) + '</div>';
+    h += '<div class="bpslot" data-slot="dyn">' + (L.length ? cell('⚑ ' + tx(STR().dyn, { n: L.length }) + (L.some((a) => a.off) ? '<small>・' + tx(STR().dynCan, { n: L.filter((a) => !a.off).length }) + '</small>' : ''), FLAT ? 'dyn' : 'bp', FLAT ? 'bld' : 'go:dyn', 'dyn-bld', L.some((a) => !a.off) ? ' hot' : '') : cell('⚑ ' + tx(STR().dyn, { n: 0 }))) + '</div>';
     // 5 官府（通緝時字變紅）
     const wanted = Object.keys(S.wanted || {}).some((j) => S.wanted[j] && S.wanted[j].w > 0);
     h += '<div class="bpslot" data-slot="law">' + (LW && LW.bldBtn(S, B) ? cell('⚖ ' + (wanted ? STR().lawWanted : STR().law), 'overlay', 'law', 'btn-law', wanted ? ' red' : '') : cell('⚖ ' + STR().law)) + '</div>';
@@ -147,7 +147,7 @@ window.SHL_BP = (function () {
     let h = '';
     list.forEach((e, i) => {
       const off = cardOff(S, e), N = P().ENTRY[e.k] || {};
-      const d0 = e.E.desc ? e.E.desc(S, B, e.els) : e.els && e.k !== 'diag' ? e.els.map(label).join('・') : N.desc || '';
+      const d0 = e.E.desc ? e.E.desc(S, B, e.els) : e.els && e.k !== 'diag' ? (N.desc ? N.desc + '：' : '') + e.els.map(label).join('・') : N.desc || '';
       const desc = d0.length > 30 ? d0.slice(0, 29) + '…' : d0; // 卡上兩行放得下 30 字（不靠 CSS 裁字，版面稽核才不會算它被裁）
       const note = off && e.E.shut && isShut(S) ? G.closedTag(S.townTab) : e.E.note ? e.E.note(S, B, e.els) : e.els && e.els.length > 1 ? e.els.length + ' 項' : '';
       const a = e.E.act ? (e.k === 'bench' ? 'openFurnace' : 'bp') : 'bp', v = e.E.act ? '' : 'go:' + e.id;

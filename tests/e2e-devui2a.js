@@ -39,6 +39,7 @@ async function shot(page, name) {
   if (!WANT_SHOTS) return;
   fs.mkdirSync(SHOTS, { recursive: true });
   await page.mouse.move(1270, 715);
+  await page.evaluate(() => document.querySelectorAll('.feel-banner').forEach((e) => e.remove())); // 里程碑的橫幅會蓋住標頭，截圖時拿掉
   await page.screenshot({ path: path.join(SHOTS, name), type: 'jpeg', quality: 82 });
 }
 
