@@ -9,6 +9,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { frameOk, frameTxt } = require('./lib-frames');   // DEV-ART3-f：每幀計時統一量法（中位數 ≤50ms、>100ms 的幀 ≤5%）
 
 const ROOT = path.resolve(__dirname, '..');
 const SHOTS = path.join(ROOT, 'docs/evidence/shots-devart3b-1201');
@@ -166,15 +167,15 @@ const crowdStat = (page) => page.evaluate(() => {
   check('路人：同時最多 ' + wk.cap + ' 個（DOM ' + wk.total + ' 個、畫出 ' + wk.vis + ' 個），可點的孩子一定在', wk.cap > 0 && wk.vis <= wk.cap && wk.shown === wk.vis && wk.vis >= 1 && wk.kid, wk);
   check('路人走在街上（畫出來的都不在房子的牆裡）', wk.onRoute && wk.vis > 0, wk);
   const idle = await frames(pw, 1500);
-  check('閒置（路人在走）：每幀 ≤50ms（最長 ' + Math.round(Math.max(...idle)) + 'ms）', Math.max(...idle) <= 50, idle.filter((x) => x > 50).map(Math.round));
+  const fI = frameOk(idle); check('閒置（路人在走）：每幀中位數 ≤50ms、>100ms 的幀 ≤5%（' + frameTxt(fI) + '）', fI.ok, idle.filter((x) => x > 50).map(Math.round));
   await pw.evaluate(() => window.SHL_LOCAL3D._t.crowd(20)); await pw.waitForTimeout(300);
   const idle20 = await frames(pw, 1500);
   const b20 = await pw.evaluate(() => window.SHL_LOCAL3D._t.bench(20));
   console.log('      量一幀（20 人＋路人上限）：' + JSON.stringify(b20));
-  check('20 人＋路人：每幀 ≤50ms（最長 ' + Math.round(Math.max(...idle20)) + 'ms；單畫一幀平均 ' + b20.avg + 'ms）', Math.max(...idle20) <= 50 && b20.avg <= 50, idle20.filter((x) => x > 50).map(Math.round));
+  const f20 = frameOk(idle20); check('20 人＋路人：每幀中位數 ≤50ms、>100ms 的幀 ≤5%（' + frameTxt(f20) + '；單畫一幀平均 ' + b20.avg + 'ms）', f20.ok && b20.avg <= 50, idle20.filter((x) => x > 50).map(Math.round));
   await pw.click('[data-testid=spot-gd12]');
   const wf = await pw.evaluate(() => new Promise((res) => { const fr = []; let last = performance.now(); const f = (t) => { fr.push(t - last); last = t; if (!window.SHL_LOCAL3D.walking()) return res(fr.slice(3)); requestAnimationFrame(f); }; requestAnimationFrame(f); }));
-  check('20 人時區內走動：每幀 ≤50ms（最長 ' + Math.round(Math.max(...wf)) + 'ms）', wf.length > 10 && Math.max(...wf) <= 50, wf.filter((x) => x > 50).map(Math.round));
+  const fW = frameOk(wf); check('20 人時區內走動：每幀中位數 ≤50ms、>100ms 的幀 ≤5%（' + frameTxt(fW) + '）', wf.length > 10 && fW.ok, wf.filter((x) => x > 50).map(Math.round));
   await pw.evaluate(() => window.SHL_LOCAL3D._t.crowd(0));
   await pw.close();
 

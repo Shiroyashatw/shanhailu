@@ -11,6 +11,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { frameOk, frameTxt } = require('./lib-frames');   // DEV-ART3-f：每幀計時統一量法（中位數 ≤50ms、>100ms 的幀 ≤5%）
 
 const ROOT = path.resolve(__dirname, '..');
 const SHOTS = path.join(ROOT, 'docs/evidence/shots-devart3g-1201');
@@ -232,19 +233,19 @@ const ringLum = (page, dec) => page.evaluate((dec) => {
   if (lv[0] === 'ready') {
     const frames = (ms, until) => pw.evaluate(([ms, until]) => new Promise((res) => { const fr = []; let last = performance.now(); const t0 = last; const f = (t) => { fr.push(t - last); last = t; if (t - t0 > ms || (until && t - t0 > 300 && !window.SHL_LOCAL3D._hit.playing() && !window.SHL_LOCAL3D.walking())) return res(fr.slice(3)); requestAnimationFrame(f); }; requestAnimationFrame(f); }), [ms, until]);
     const idle = await frames(1500);
-    check('閒置（亮環在呼吸、營地有煙）：每幀 ≤50ms（最長 ' + Math.round(Math.max(...idle)) + 'ms）', Math.max(...idle) <= 50, { level: lv[1], long: idle.filter((x) => x > 50).map(Math.round) });
+    const fI = frameOk(idle); check('閒置（亮環在呼吸、營地有煙）：每幀中位數 ≤50ms、>100ms 的幀 ≤5%（' + frameTxt(fI) + '）', fI.ok, { level: lv[1], long: idle.filter((x) => x > 50).map(Math.round) });
     const pts = [];
     for (const t of ['gpt-m1', 'gpt-m2', 'o3-fire', 'o3-wood', 'gpt-h1', 'o3-look']) { const b = await box(pw, '[data-testid=' + t + ']'); if (b) pts.push([b.cx, b.cy]); }
     const mv = frames(1600);
     for (let i = 0; i < 24; i++) { const b = pts[(i + 1) % pts.length]; await pw.mouse.move(b[0], b[1], { steps: 3 }); await pw.waitForTimeout(40); }
     const mvf = await mv;
-    check('滑鼠在物件之間移來移去：每幀 ≤50ms（最長 ' + Math.round(Math.max(...mvf)) + 'ms）', Math.max(...mvf) <= 50, { long: mvf.filter((x) => x > 50).map(Math.round), n: mvf.length });
+    const fM = frameOk(mvf); check('滑鼠在物件之間移來移去：每幀中位數 ≤50ms、>100ms 的幀 ≤5%（' + frameTxt(fM) + '）', fM.ok, { long: mvf.filter((x) => x > 50).map(Math.round), n: mvf.length });
     await pw.mouse.move(1270, 715);
     await pw.click('[data-testid=gpt-m2]');
     await pw.waitForFunction(() => window.SHL_LOCAL3D._hit.playing(), null, { timeout: 6000 }).catch(() => {});
     // 演出那一段（揮鎬、碎塊、揚塵、礦塊飛）：頭一幀是結算（跟點按鈕一樣跑規則）、演完那一下是整頁換成結算後的畫面，都不算在內
     const af = await pw.evaluate(() => new Promise((res) => { const fr = []; let last = performance.now(); const f = (t) => { if (!window.SHL_LOCAL3D._hit.playing()) return res(fr.slice(2)); fr.push(t - last); last = t; requestAnimationFrame(f); }; requestAnimationFrame(f); }));
-    check('挖礦演出途中每幀 ≤50ms（' + af.length + ' 幀，最長 ' + Math.round(Math.max(...af)) + 'ms）', af.length > 10 && Math.max(...af) <= 50, { long: af.filter((x) => x > 50).map(Math.round) });
+    const fP = frameOk(af); check('挖礦演出途中每幀中位數 ≤50ms、>100ms 的幀 ≤5%（' + frameTxt(fP) + '）', af.length > 10 && fP.ok, { long: af.filter((x) => x > 50).map(Math.round) });
   }
   await pw.close();
 

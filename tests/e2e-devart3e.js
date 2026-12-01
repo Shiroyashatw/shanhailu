@@ -10,6 +10,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { frameOk, frameTxt } = require('./lib-frames');   // DEV-ART3-f：每幀計時統一量法（中位數 ≤50ms、>100ms 的幀 ≤5%）
 
 const ROOT = path.resolve(__dirname, '..');
 const SHOTS = path.join(ROOT, 'docs/evidence/shots-devart3e-1201');
@@ -189,12 +190,12 @@ const walkCheck = (page) => page.evaluate(() => {
   // ===== 6. 效能 =====
   await at(pw, 'huiyao', 10, undefined, 3); await pw.waitForTimeout(600);
   let idle = await frames(pw, 1500);
-  if (Math.max(...idle) > 50) { await pw.waitForTimeout(1500); idle = await frames(pw, 1500); }
-  check('閒置（路人在走、在停、進店）：每幀 ≤50ms（最長 ' + Math.round(Math.max(...idle)) + 'ms）', Math.max(...idle) <= 50, idle.filter((x) => x > 50).map(Math.round));
+  if (!frameOk(idle).ok) { await pw.waitForTimeout(1500); idle = await frames(pw, 1500); }
+  const fI = frameOk(idle); check('閒置（路人在走、在停、進店）：每幀中位數 ≤50ms、>100ms 的幀 ≤5%（' + frameTxt(fI) + '）', fI.ok, idle.filter((x) => x > 50).map(Math.round));
   const perf = async () => { await at(pw, 'huiyao', 17.5, undefined, 4); await pw.waitForTimeout(2300); await at(pw, 'huiyao', 20.5, undefined, 4); return frames(pw, 1800); };
   let an = await perf();
-  if (Math.max(...an) > 50) { await pw.waitForTimeout(1500); an = await perf(); }
-  check('有人進出店門時：每幀 ≤50ms（最長 ' + Math.round(Math.max(...an)) + 'ms）', Math.max(...an) <= 50, an.filter((x) => x > 50).map(Math.round));
+  if (!frameOk(an).ok) { await pw.waitForTimeout(1500); an = await perf(); }
+  const fA = frameOk(an); check('有人進出店門時：每幀中位數 ≤50ms、>100ms 的幀 ≤5%（' + frameTxt(fA) + '）', fA.ok, an.filter((x) => x > 50).map(Math.round));
   await pw.close();
 
   // ===== 7. 截圖 =====

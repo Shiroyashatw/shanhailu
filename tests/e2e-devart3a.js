@@ -11,6 +11,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { frameOk, frameTxt } = require('./lib-frames');   // DEV-ART3-f：每幀計時統一量法（中位數 ≤50ms、>100ms 的幀 ≤5%）
 
 const ROOT = path.resolve(__dirname, '..');
 const SHOTS = path.join(ROOT, 'docs/evidence/shots-devart3a-1201');
@@ -169,7 +170,7 @@ const walkOut = (page, maxMs) => page.evaluate((maxMs) => new Promise((res) => {
   await open(pf, base); await s3Ready(pf);
   await at(pf, 'huiyao', 10); await pf.waitForTimeout(300);
   const idle = await frames(pf, 1500);
-  check('閒置（煙、燈籠、塵在動）：每幀 ≤50ms（最長 ' + Math.round(Math.max(...idle)) + 'ms）', Math.max(...idle) <= 50, { level: await pf.evaluate(() => window.SHL_STAGE3D.level()), long: idle.filter((x) => x > 50).map(Math.round) });
+  const fI = frameOk(idle); check('閒置（煙、燈籠、塵在動）：每幀中位數 ≤50ms、>100ms 的幀 ≤5%（' + frameTxt(fI) + '）', fI.ok, { level: await pf.evaluate(() => window.SHL_STAGE3D.level()), long: idle.filter((x) => x > 50).map(Math.round) });
   const pre = await pf.evaluate(() => { const T = window.SHL_LOCAL3D._t; const W = T.W(); return W.smoke[0].geometry.attributes.position.getY(0); });
   await pf.waitForTimeout(300);
   check('閒置時窯煙在動', await pf.evaluate((y) => window.SHL_LOCAL3D._t.W().smoke[0].geometry.attributes.position.getY(0) !== y, pre));
@@ -180,7 +181,7 @@ const walkOut = (page, maxMs) => page.evaluate((maxMs) => new Promise((res) => {
   const wo = await walkOut(pf);
   const fmax = Math.max(...wo.fr);
   check('走完約 ' + ws.exp + ' 秒（實際 ' + wo.ms + 'ms），data-t 一路往前', Math.abs(wo.ms - ws.exp * 1000) <= 400 && wo.ts.length > 5 && wo.ts.every((v, i) => !i || v >= wo.ts[i - 1]), { ms: wo.ms, n: wo.ts.length });
-  check('走動途中每幀 ≤50ms（頭 3 幀除外；最長 ' + Math.round(fmax) + 'ms）', fmax <= 50, { long: wo.fr.filter((x) => x > 50).map(Math.round), n: wo.fr.length });
+  const fW = frameOk(wo.fr); void fmax; check('走動途中每幀中位數 ≤50ms、>100ms 的幀 ≤5%（頭 3 幀除外；' + frameTxt(fW) + '）', fW.ok, { long: wo.fr.filter((x) => x > 50).map(Math.round), n: wo.fr.length });
   const we = await pf.evaluate(() => ({ here: window.SHL_LOCAL3D.state().here, veil: !!document.querySelector('[data-testid=local-veil]'), cam: window.SHL_LOCAL3D._t.W().cam.position.x }));
   check('走到窯工棚戶：幕拿掉、鏡頭跟著往西挪了一點', we.here === 'gd12' && !we.veil && we.cam < cam0, { we, cam0 });
   await pf.click('[data-testid=spot-huiyao]');

@@ -163,7 +163,7 @@
   // 選單裡的一行（js/ui.js 只多呼叫這一行）
   function menuHtml() {
     const tag = state === 'failed' ? '（無法使用：' + why + '）' : '';
-    return '<p><button class="btn" data-stage3d="1" data-testid="stage3d-art">立體場景（試作）：' + (want ? '開' : '關') + tag + '</button> <span class="dim">只在灰窯鎮與赤石廢礦；關掉照原本的畫面</span></p>';
+    return '<p><button class="btn" data-stage3d="1" data-testid="stage3d-art">立體場景（試作）：' + (want ? '開' : '關') + tag + '</button> <span class="dim">只在灰窯鎮、赤石廢礦、渡陰關（主街與後巷）；關掉照原本的畫面</span></p>';
   }
   function toggle() {
     want = !want; try { localStorage.setItem(KEY, want ? '1' : '0'); } catch (e) { /* 存不了就只在這次有效 */ }
