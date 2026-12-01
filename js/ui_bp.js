@@ -293,7 +293,7 @@ window.SHL_BP = (function () {
       if (k === 'place') { const FV = W('SHL_FAVOR'); if (FV && D.FAVOR.PLACES[S.loc]) h += '<p class="bpline">' + esc(FV.noteText(S.loc)) + '</p>'; }
       else if (N.desc) h += '<p class="bpline">' + esc(N.desc) + '</p>'; // UI2-f：看診、暗處、學藝這種只有幾顆鈕的子頁，先寫一句這裡是做什麼的
       h += rows(e ? e.els : E.btns(S, B));
-      if (one) h += info(S, B, [], -1);
+      h += info(S, B, [], -1); // 看診、暗處、學藝這種只有幾顆鈕的子頁：底下也放「這裡」（門路、陣營與身分、這一帶）
     }
     return h + '</div>';
   }

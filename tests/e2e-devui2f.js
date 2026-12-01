@@ -25,6 +25,7 @@ async function shot(page, name) {
   if (!WANT_SHOTS) return;
   fs.mkdirSync(SHOTS, { recursive: true });
   await page.mouse.move(1270, 715);
+  if (!/banner/.test(name)) await page.evaluate(() => document.querySelectorAll('.feel-banner').forEach((e) => e.remove())); // 里程碑橫幅會自己淡掉；逐棟的圖先拿掉（另有一張橫幅的圖）
   const f = path.join(SHOTS, name);
   await page.screenshot({ path: f, type: 'jpeg', quality: 72 });
   shotSizes.push([name, fs.statSync(f).size]);
@@ -116,9 +117,11 @@ async function open(browser, base, qs) {
   if (WANT_SHOTS) {
     for (const bid of bids) {
       const hh = await ev(page, `go('${bid}', 4, 10); return S.townTab && G.isOpen(S.townTab, S.t) ? 10 : 22;`);
-      const ok = await ev(page, `go('${bid}', 4, ${hh}); return !!S.townTab;`);
+      let ok = await ev(page, `go('${bid}', 4, ${hh}); return !!S.townTab;`);
+      if (!ok && bid === 'houxiang_0') ok = await ev(page, `const BK = window.SHL_BLACK, k0 = BK.X().known.guishi; BK.X().known.guishi = true; go('${bid}', 4, 22); window.__gs = k0; return !!S.townTab;`); // 鬼市要有人引薦才進得去：截圖時當作引薦過
       if (!ok) { shotList.push(bid + ':refused'); continue; }
       await shot(page, 'devui2f-b-' + bid + '.jpg'); shotList.push(bid);
+      if (bid === 'houxiang_0') await ev(page, `window.SHL_BLACK.X().known.guishi = window.__gs; G.setTab(null); return 1;`);
     }
   }
 
@@ -156,6 +159,7 @@ async function open(browser, base, qs) {
   await ui(page, `go('hy_apoth', 5, 10)`);
   const bn = await ev(page, `window.SHL_FEEL.banner('試：一生走過的路'); const a = document.querySelector('.feel-banner').getBoundingClientRect(), h = document.querySelector('.bphead').getBoundingClientRect(); return { hit: !(a.bottom <= h.top || a.top >= h.bottom || a.right <= h.left || a.left >= h.right), top: Math.round(a.top) };`);
   check('[UI2-f 版面] 里程碑橫幅出現時不蓋建築標頭（移到主體下緣）', !bn.hit, bn);
+  await shot(page, 'devui2f-x-banner.jpg');
   await ev(page, `document.querySelectorAll('.feel-banner').forEach((e) => e.remove()); return 1;`);
 
   // ================= 4. 規則不變：固定的期望值（舊面板 bp=0 拿掉前記下的指紋，同 e2e-devui2a） =================

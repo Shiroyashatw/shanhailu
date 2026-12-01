@@ -60,6 +60,7 @@ button.bpcell.red { color: var(--red); border-color: var(--red); }
 .bpbody .ttl { z-index: 1; } /* 貨架分頁鈕在標題列上，原本被下面的貨架蓋住（量出來的） */
 /* DEV-UI2-f：首頁卡片底下、只有一頁的小頁底下的「這裡」（每張卡的完整說明、你聽說過的門路、這一帶還有哪幾棟） */
 .bpinfo { position: absolute; left: 0; width: 784px; bottom: 22px; overflow: hidden; padding: 12px 12px 0; box-sizing: border-box; border-top: 1px solid var(--line-soft); }
+.bpinfo { -webkit-mask-image: linear-gradient(#000 calc(100% - 26px), transparent); mask-image: linear-gradient(#000 calc(100% - 26px), transparent); } /* 寫不下的最後一行淡出，不切半個字 */
 .bppage .bpinfo { bottom: 4px; }
 .bppage:not(.abs) .bpinfo { position: static; margin-top: 14px; }
 .bpinfo h4 { margin: 0 0 6px; font-family: var(--serif); font-size: 14px; font-weight: 400; color: var(--gold); letter-spacing: 1px; }
