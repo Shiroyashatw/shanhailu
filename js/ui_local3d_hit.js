@@ -207,7 +207,7 @@
     W.hit.soilM = mat({ color: 0x3a2618 });
     // 演出用的東西（全場一份）：碎塊（一批畫完）、塵／葉／火星（一團點）、飛向主角的礦塊、一捆柴、營火的煙
     const fx = W.hit.fx = {};
-    fx.shardM = mat({ color: 0xffffff, flatShading: true });
+    fx.shardM = new T.MeshBasicMaterial({ color: 0xd8d0c8 });   // 飛散的碎塊：不打光（一批、著色器最省）
     fx.shards = new T.InstancedMesh(new T.DodecahedronGeometry(0.17, 0), fx.shardM, 8); fx.shards.visible = false; fx.shards.castShadow = false; fx.shards.frustumCulled = false;
     for (let i = 0; i < 8; i++) fx.shards.setColorAt(i, new T.Color(0xffffff));
     // 礦鎬：一片面向鏡頭的立牌，掛在主角手邊的支點上轉（揮上去、砸下來）
@@ -280,7 +280,9 @@
       // 軟體算圖（SwiftShader）第一次真的畫到才編譯：擺在鏡頭中間畫一幀（之後馬上收起來、畫正式的那一幀）
       H.warm = 1; const F = H.fx, hid = Object.keys(F).filter((k) => F[k].isObject3D && !F[k].visible), tg = W.tgt || [0, 0];
       hid.forEach((k) => { F[k].visible = true; F[k].userData.p0 = F[k].position.clone(); F[k].position.set(tg[0], 0.4, tg[1]); });
-      try { S3.renderer().compile(W.scene, W.cam); L3._t.draw(); } catch (e) { /* 編不了就算了：第一次演慢一點 */ }
+      const pc = F.puff.geometry.attributes.color; pc.array.fill(1); pc.needsUpdate = true;
+      try { const R0 = S3.renderer(); ['swing', 'strike', 'crouch'].forEach((n) => [0, 1].forEach((f) => R0.initTexture(X.tx(SS.pose(n, f))))); R0.compile(W.scene, W.cam); L3._t.draw(); } catch (e) { /* 編不了就算了：第一次演慢一點 */ }
+      pc.array.fill(0); pc.needsUpdate = true;
       hid.forEach((k) => { F[k].visible = false; F[k].position.copy(F[k].userData.p0); });
     }
     const I = (SD.INTER[W.a] || {})[loc] || {}, sp = A.spots[loc], st = sp ? (sp.stand || sp.at) : [0, 0], seen = [];

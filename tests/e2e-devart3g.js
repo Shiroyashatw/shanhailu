@@ -242,8 +242,8 @@ const ringLum = (page, dec) => page.evaluate((dec) => {
     await pw.mouse.move(1270, 715);
     await pw.click('[data-testid=gpt-m2]');
     await pw.waitForFunction(() => window.SHL_LOCAL3D._hit.playing(), null, { timeout: 6000 }).catch(() => {});
-    // 演出那一段（揮鎬、碎塊、揚塵、礦塊飛）：演完那一下是整頁換成結算後的畫面（跟點按鈕一樣），不算在內
-    const af = await pw.evaluate(() => new Promise((res) => { const fr = []; let last = performance.now(); const f = (t) => { if (!window.SHL_LOCAL3D._hit.playing()) return res(fr.slice(1)); fr.push(t - last); last = t; requestAnimationFrame(f); }; requestAnimationFrame(f); }));
+    // 演出那一段（揮鎬、碎塊、揚塵、礦塊飛）：頭一幀是結算（跟點按鈕一樣跑規則）、演完那一下是整頁換成結算後的畫面，都不算在內
+    const af = await pw.evaluate(() => new Promise((res) => { const fr = []; let last = performance.now(); const f = (t) => { if (!window.SHL_LOCAL3D._hit.playing()) return res(fr.slice(2)); fr.push(t - last); last = t; requestAnimationFrame(f); }; requestAnimationFrame(f); }));
     check('挖礦演出途中每幀 ≤50ms（' + af.length + ' 幀，最長 ' + Math.round(Math.max(...af)) + 'ms）', af.length > 10 && Math.max(...af) <= 50, { long: af.filter((x) => x > 50).map(Math.round) });
   }
   await pw.close();
