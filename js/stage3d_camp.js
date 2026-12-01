@@ -2,12 +2,11 @@
  * 須在 js/ui_local3d_exit.js 之後載入（接 SHL_LOCAL3D._x 的 onBuild／onLayout／onFrame）；掛在 SHL_STAGE3D_DATA 的 AREA、STYLE、PAL、INTER、FOLK、PROPS、CAMP。
  * 三處照分鏡 docs/design/scene-boards-huiyao-v0.1.md 3.3、5.2、4.3；資料（js/data.js）三處都是城鎮畫面，gd49 是破曉營區裡的小地點（野外畫面）。
  *
- * ・新擺件（N0：SD.PROPS[種類] = (ctx) => …；js/ui_local3d.js prop() 的預設分支轉呼叫，ctx 帶 T、W、A、pal、p（擺設表那一列）、seed、G（群組）、add、postM、wood、dark、tilt、
- *   mesh、phong、boxU、cylU、standee、tx、rep、lantern、roofGeo、matC、house）。之後的包（驛站、稅卡、暗路、動態地點）直接在擺設表寫同樣的列：
+ * ・新擺件（N0，照 A 包定的外掛口：SD.PROPS[種類] = (kit, p, seed) => …；kit 由 js/ui_local3d.js kitOf 給）。之後的包（驛站、稅卡、暗路、動態地點）直接在擺設表寫同樣的列：
  *     ['tent', x, z, 種, 寬, 深, 高, 轉向, {選項}]   N5 帳篷。種＝army 軍帳（矮牆、屋脊、補丁、門簾捲起）｜torn 破帳（塌、破洞、歪桿）｜canvas 帆布棚（四根桿撐一片、四面通透）｜lean 披棚（一坡黑布斜靠在樹枝上）
  *                                         選項：cloth 布色、stripe 腰帶色（null＝沒有）、open 門開多大 0–1、bones 1＝骨架撐的棚、lamp 1＝棚角掛一盞軍燈、patch 補丁多寡 0–1
  *     ['animal', x, z, 種, 朝右?, 縮放]     N10 動物立牌。種＝horse 馬｜mule 騾（馱著貨）｜vulture 禿鷲（停著）｜crow 烏鴉（單隻，停著）
- *     ['crows', x, z, 停的點, 飛的隻數, 盤旋半徑, 盤旋高度]   N10 烏鴉群：停的點＝[[dx, 高, dz], …]（相對 x、z）或一個數字（在 x、z 上方一團樹冠裡隨機）；fx 開著會換枝、跳、整群盤旋；紅霧潮時（場景狀態 away）全飛走
+ *     ['crows', x, z, 停的點, 飛的隻數, 盤旋半徑, 盤旋高度]   N10 烏鴉群：停的點＝[[dx, 高, dz], …]（相對 x、z）或一個數字（在 x、z 上方一團樹冠裡隨機）；fx 開著會換枝、跳、整群盤旋；紅霧潮時（狀態 redmist）全飛走
  *     ['vultures', x, z, 隻數, 半徑, 高度]   N10 禿鷲在天上慢慢盤旋
  *     ['stockade', x1, z1, x2, z2, 高]     營柵（削尖的原木一根根排）
  *     ['bonerow', x, z, 種, 根數, 長, 轉向]  骨列（femur 長骨／rib 肋骨／skull 頭骨；照大小由大到小、間距一樣）
@@ -16,8 +15,9 @@
  *     ['cloths', x, z, 長, 轉向] 晾著的布（洗過還發紅）；['tagpole', x, z] 掛軍牌的桿；['boardrack', x, z] 軍令牌的木牌架；['weapons', x, z] 兵器堆；['gearcloth', x, z] 布上攤著的裝備
  *     ['totem', x, z] 羽飾圖騰柱；['mapskin', x, z] 地圖皮；['campfire', x, z] 裝飾用的營火（沒有亮環、不可點）；['mist', x, z, 寬, 高, 深] 紅霧（會飄）；['rags', x, 高, z, 長] 樹枝上的布條
  *     ['target', x, z] 箭靶；['medstove', x, z] 傷兵帳外的藥爐；['helmet', x, z] 地上的頭盔；['bonepile', x, z] 沒排的碎骨與破甲；['hitch', x, z, 長] 拴馬樁
- * ・人物換色（N2 補自己的）：SD.CAMP.fig(v, dir, k, 姿勢, flip)＝一張 16×24 的畫布；v＝dawn 破曉兵｜hurt 傷兵（白布）｜refugee 難民｜bone 撿骨師｜crow 鴉衛｜medic 醫者；姿勢＝swing／strike（換成棍）／crouch
- * ・擺設表多的欄：decor 第 6 欄＝{ npc（這是哪個有名字的人）、pose、alt（另一個姿勢：輪流換＝在動）、flip、y、when（'night'、'!night'、'muster'、'!muster'、'redmist'、'plague'… 用逗號並列＝都要成立）}；
+ * ・人物換色（N2 補自己的）：SD.CAMP.fig(v, dir, k, 姿勢, flip)＝一張 16×24 的畫布；v＝dawn 破曉兵｜hurt 傷兵（白布）｜refugee 難民｜bone 撿骨師｜crow 鴉衛｜medic 醫者（其餘照 icons_stand.js 的換色）；
+ *   姿勢＝A 包的 SHL_STAND.person 姿勢（sit、sitlow、squat、point、side、back、armsfold、lift…，拿 clerk 那一副換色）或 swing／strike（主角的揮鎬換成棍：操練）
+ * ・擺設表多的欄：decor 第 6 欄＝{ npc（這是哪個有名字的人）、pose、alt（另一個姿勢：輪流換＝在動）、anim（[每幀毫秒, 幀數]：姿勢的幀輪流）、flip、y、crow（肩上一隻烏鴉）、when（'night'、'!night'、'muster'、'!muster'、'redmist'、'plague'… 用逗號並列＝都要成立）}；
  *   cond＝[[when, [擺件…]]]：狀態成立才擺出來；movers（破曉營寫在 FOLK.poxiao.bg）＝會走的背景人 { v, path [[x, z(, y)]…], sp, loop, when, wait }。
  * ・狀態（只讀、只影響畫面）：夜／日（時辰）、muster（獸潮進行中，或從軍的人收到守線召集／正在守線：S.ident.x.mil.line）、plague（時疫在這一帶）、redmist（紅霧潮正打著）、crowrep（鴉衛聲望 ≥6）。 */
 'use strict';
@@ -273,7 +273,7 @@
 
   // 烏鴉群：停的點（Points 一批）＋盤旋的一小群（另一批，翅膀兩幀輪流）
   const crowTex = (fly, wing) => cv('crowpt:' + fly + wing, 8, 8, (g) => {
-    if (!fly) { [[2, 2, 2, 1], [1, 3, 5, 2], [2, 5, 3, 1], [0, 3, 1, 1]].forEach(([x, y, w, h]) => R(g, x, y, w, h, '#101014')); R(g, 2, 3, 1, 1, '#4a4a54'); R(g, 0, 3, 1, 1, '#5a5040'); return; }
+    if (!fly) { ['..11....', '.1111...', '..11111.', '..111111', '...111.1', '....1...'].forEach((r, y) => { for (let x = 0; x < 8; x++) if (r[x] === '1') R(g, x, y + 1, 1, 1, '#101014'); }); R(g, 0, 2, 1, 1, '#6a6050'); R(g, 2, 2, 1, 1, '#5a5a66'); R(g, 4, 3, 2, 1, '#2a2a34'); return; }   // 側面：頭、喙（左）、背、翹起的尾
     R(g, 3, 3, 2, 2, '#101014'); R(g, 2, 4, 1, 1, '#101014');
     if (wing) { R(g, 0, 2, 3, 1, '#101014'); R(g, 5, 2, 3, 1, '#101014'); R(g, 1, 3, 2, 1, '#18181e'); R(g, 5, 3, 2, 1, '#18181e'); } else { R(g, 0, 5, 3, 1, '#101014'); R(g, 5, 5, 3, 1, '#101014'); R(g, 1, 4, 2, 1, '#18181e'); R(g, 5, 4, 2, 1, '#18181e'); }
   });
@@ -411,7 +411,7 @@
     const { T, p, add, mesh, matC, W, phong } = c, cl = matC(W, 'camp:stcloth', () => phong({ color: 0xb0a890 })); c.G.rotation.y = p[3] || 0;
     [-0.32, 0.32].forEach((z) => add(mesh(c.boxU(2.1, 0.06, 0.06), c.wood), 0, 0.22, z)); [-0.75, 0.75].forEach((x) => [-0.3, 0.3].forEach((z) => add(mesh(new T.BoxGeometry(0.05, 0.22, 0.05), c.wood), x, 0.11, z)));
     add(mesh(new T.BoxGeometry(1.7, 0.03, 0.6), cl), 0, 0.24, 0);
-    if (p[4]) add(mesh(new T.BoxGeometry(1.4, 0.2, 0.42), matC(W, 'camp:shroud', () => phong({ color: 0xd8d0c0 }))), 0, 0.36, 0);   // 蓋著白布（不畫裡面）
+    if (p[4]) add(mesh(new T.BoxGeometry(1.4, 0.2, 0.42), matC(W, 'camp:shroud', () => phong({ color: 0x9a9284 }))), 0, 0.36, 0);   // 蓋著白布（不畫裡面）
   };
   PR.cloths = (c) => {
     const { T, p, add, mesh, matC, W, phong, postM } = c, L = p[3] || 3; c.G.rotation.y = p[4] || 0;
@@ -482,7 +482,7 @@
     // 帳篷都是擺件；點擊框對這幾塊（W.boxes）
     marks: {
       px_quarter: [-3.2, 0, -6.6, 0.8, 2.8, -3.4], px_board: [1.6, 0, -6.2, 5.0, 2.4, -3.6], px_medic: [-11.0, 0, -3.0, -7.6, 2.6, 0.2],
-      px_drill: [-4.8, 0, -2.2, 2.6, 1.9, -0.8], gate: [-2.0, 0, 4.6, 2.0, 2.8, 5.8],
+      px_drill: [-4.8, 0, -1.1, 2.4, 1.7, 0.3], gate: [-2.0, 0, 4.6, 2.0, 2.8, 5.8],
     },
     shut: ['px_drill', 'px_quarter', 'px_medic', 'px_board'],   // 照營業時辰：關著＝那一棟的人不在門口
     props: [
@@ -492,22 +492,22 @@
       ['banner', -2.1, 5.5], ['banner', 2.1, 5.5], ['watchtower', 10.6, -6.6],
       // 北排營帳（大小、前後、方向錯開；一頂破的）
       ['tent', -9.9, -5.9, 'army', 2.2, 2.4, 1.9, 0.06], ['tent', -7.3, -5.4, 'army', 2.0, 2.6, 1.75, -0.08], ['tent', -4.9, -6.0, 'army', 2.3, 2.2, 2.0, 0.04, { stripe: '#5a3a2a' }],
-      ['tent', 6.4, -5.8, 'army', 2.1, 2.4, 1.85, -0.05], ['tent', 8.8, -5.3, 'torn', 2.2, 2.5, 1.7, 0.1], ['tent', 10.2, -2.6, 'army', 1.7, 2.2, 1.6, -1.45, { open: 0.3 }],
+      ['tent', 6.4, -5.8, 'army', 2.1, 2.4, 1.85, -0.05], ['tent', 8.8, -5.3, 'torn', 2.2, 2.5, 1.7, 0.1], ['tent', 10.5, -0.2, 'army', 1.7, 2.2, 1.6, -1.45, { open: 0.3 }],
       // 軍需帳（大、門簾掀開看得到裡面）＋軍牌串；軍令牌：木牌架＋一片帆布棚
       ['tent', -1.2, -5.0, 'army', 3.6, 2.8, 2.5, 0, { open: 1, patch: 0.9 }], ['tagpole', 1.4, -3.7], ['crate', -3.6, -3.3, 0.55], ['crate', -3.3, -2.8, 0.45], ['barrel', -4.2, -3.0],
       ['tent', 3.3, -5.4, 'canvas', 2.6, 1.6, 2.1, 0, { cloth: '#8a8270' }], ['boardrack', 3.3, -3.7],
       // 校場：大旗（全場最高）、訓練樁一排（錯開、兩根只剩半截）
       ['dawnflag', 4.8, -1.8, 6.4],
-      ['dummy', -4.2, -1.6], ['dummy', -2.7, -1.2, 1], ['dummy', -1.2, -1.7], ['dummy', 0.3, -1.1, 1], ['dummy', 1.8, -1.5], ['rack', 7.0, -0.2],
+      ['dummy', -4.2, -0.6], ['dummy', -2.7, -0.2, 1], ['dummy', -1.2, -0.7], ['dummy', 0.3, -0.1, 1], ['dummy', 1.8, -0.5], ['rack', 7.0, -0.2],
       // 傷兵帳（西）：大帳、晾著還發紅的布、擔架、藥爐
       ['tent', -9.3, -1.4, 'army', 3.2, 2.8, 2.3, 0.12, { open: 0.9, cloth: '#c8c0ae' }], ['cloths', -9.2, 1.4, 3.0, 0.1], ['stretcher', -6.4, 0.5, 0.3], ['stretcher', -7.4, 2.5, -0.2], ['medstove', -6.2, -1.2],
       // 營裡的雜物：補給車與騾、拴馬樁與馬、柴、營火（裝飾：沒有亮環）
       ['cart', 8.2, -2.4], ['animal', 9.7, -2.3, 'mule', 0, 1], ['hitch', -5.4, 3.4, 2.6], ['animal', -6.2, 3.2, 'horse', 1, 1], ['animal', -4.6, 3.5, 'horse', 0, 0.95],
-      ['woodpile', 8.8, 2.2], ['campfire', 6.4, 2.8], ['barrel', 10.4, 1.0], ['crate', 10.0, 0.4, 0.5],
+      ['woodpile', 8.8, 2.2], ['campfire', 6.4, 2.8], ['barrel', 9.6, 3.6], ['crate', 10.2, 3.9, 0.5],
       // 營外：坡下的官道、射圃（背景：設定有、資料沒有）、關外難民營（gd49：灰布棚子連成一片、施粥棚）
       ['target', 14.2, -4.2], ['target', 15.0, -1.4], ['tuft', -13.6, 2.0], ['tuft', 13.6, 3.0], ['tuft', -8.0, 7.8], ['rock', -14.0, 7.4, 0.5], ['rock', 16.0, 5.2, 0.4],
       ['tent', 10.6, 7.6, 'canvas', 3.0, 2.0, 1.9, 0, { cloth: '#7a756a' }], ['cauldron', 10.6, 7.9], ['crate', 11.8, 7.2, 0.45],
-      ['tent', 7.3, 7.6, 'torn', 2.0, 2.2, 1.4, 0.4, { cloth: '#6e6a60', stripe: null }], ['tent', 14.2, 7.2, 'torn', 1.8, 2.0, 1.3, -0.5, { cloth: '#62605a', stripe: null }],
+      ['tent', 5.6, 9.8, 'torn', 2.0, 2.2, 1.4, 0.3, { cloth: '#6e6a60', stripe: null }], ['tent', 14.2, 7.2, 'torn', 1.8, 2.0, 1.3, -0.5, { cloth: '#62605a', stripe: null }],
       ['tent', 13.6, 9.8, 'canvas', 2.4, 1.6, 1.5, 0.2, { cloth: '#6a665e' }], ['woodpile', 15.2, 9.0],
     ],
     // 出事時（只讀狀態）：muster＝營門拉上、拒馬拉出來、校場上全披甲排隊；plague＝傷兵帳外多一排擔架、難民營掛白布
@@ -534,22 +534,22 @@
     walkCap: 0, reach: 1.4,
     // 不可點的背景人與門口的人 [x, z, 朝向, 換色, 屬於哪一棟（開著才在）, 選項]
     decor: [
-      [-0.4, -0.3, 0, 'dawn', 'px_drill', { npc: 'np_huo' }],                       // 霍青：校場邊
+      [2.9, -0.1, 0, 'dawn', 'px_drill', { npc: 'np_huo' }],                       // 霍青：校場邊
       [-8.0, 0.5, 2, 'medic', 'px_medic', { npc: 'np_wen' }],                      // 溫姑：傷兵帳門口，給傷兵換藥
       [-1.2, -3.9, 0, 'man', 'px_quarter', { npc: 'np_suanpan' }],                  // 算盤：軍需帳裡（門簾掀開）
       // ① 新兵兩人一組對練，一個被打倒坐在地上
-      [0.2, 0.6, 2, 'dawn', null, { pose: 'swing', alt: 'strike', flip: 1, when: '!night,!muster' }], [1.35, 0.6, 1, 'dawn', null, { pose: 'strike', alt: 'swing', when: '!night,!muster' }],
-      [-2.6, 1.3, 2, 'dawn', null, { pose: 'strike', alt: 'swing', flip: 1, when: '!night,!muster' }], [-1.5, 1.4, 1, 'hurt', null, { pose: 'sitlow', when: '!night,!muster' }],
+      [0.2, 1.3, 2, 'dawn', null, { pose: 'swing', alt: 'strike', flip: 1, when: '!night,!muster' }], [1.35, 1.3, 1, 'dawn', null, { pose: 'strike', alt: 'swing', when: '!night,!muster' }],
+      [-2.6, 1.9, 2, 'dawn', null, { pose: 'strike', alt: 'swing', flip: 1, when: '!night,!muster' }], [-1.5, 2.0, 1, 'hurt', null, { pose: 'sitlow', when: '!night,!muster' }],
       // ② 傷兵坐在帳外讓人換藥（只看到包紮的白布）
       [-7.0, 0.6, 1, 'hurt', null, { pose: 'sitlow' }], [-6.3, 0.75, 1, 'medic', null, { pose: 'squat', anim: [700, 2] }], [-7.6, 2.4, 1, 'hurt', null, { pose: 'sitlow', anim: [1400, 2], when: '!night' }],
       // ③ 傳令兵把木牌交給要出營的小隊（營門內）
       [-1.0, 3.5, 2, 'dawn', null, { pose: 'point', flip: 1, anim: [900, 2], when: '!night,!muster' }], [0.4, 3.7, 1, 'dawn', null, { pose: 'side', when: '!night,!muster' }], [1.2, 4.1, 1, 'dawn', null, { pose: 'side', when: '!night,!muster' }], [0.6, 4.5, 1, 'dawn', null, { pose: 'side', when: '!night,!muster' }],
       // ④ 關外難民營排隊領粥；施粥的老漢在鍋後
-      [8.0, 8.9, 2, 'refugee', null, { pose: 'side', flip: 1 }], [8.9, 9.2, 2, 'woman', null, { pose: 'side', flip: 1 }], [9.6, 8.8, 2, 'elder', null, { pose: 'side', flip: 1 }], [7.1, 9.3, 2, 'refugee', null, { pose: 'side', flip: 1, when: '!night' }], [10.9, 7.4, 0, 'elder', null, { pose: 'lift' }],
+      [8.4, 8.9, 2, 'refugee', null, { pose: 'side', flip: 1 }], [9.1, 9.2, 2, 'woman', null, { pose: 'side', flip: 1 }], [9.8, 8.8, 2, 'elder', null, { pose: 'side', flip: 1 }], [7.7, 9.3, 2, 'refugee', null, { pose: 'side', flip: 1, when: '!night' }], [10.9, 7.4, 0, 'elder', null, { pose: 'lift' }],
       // 夜裡：營火邊三四個人圍著
       [5.4, 2.4, 2, 'dawn', null, { pose: 'sitlow', when: 'night' }], [7.3, 2.6, 1, 'dawn', null, { pose: 'sitlow', anim: [1600, 2], when: 'night' }], [6.2, 3.7, 3, 'dawn', null, { pose: 'back', when: 'night' }], [6.6, 1.8, 0, 'hurt', null, { pose: 'sitlow', when: 'night' }],
       // 點兵、守線、獸潮：校場上全披甲排隊（三排，面向大旗與霍青）
-      ...[0, 1, 2].flatMap((r) => [0, 1, 2, 3, 4].map((k) => [-2.6 + k * 1.15 + (r % 2) * 0.3, 0.5 + r * 0.95, 3, 'dawn', null, { pose: 'back', when: 'muster' }])),
+      ...[0, 1, 2].flatMap((r) => [0, 1, 2, 3, 4].map((k) => [-2.6 + k * 1.15 + (r % 2) * 0.3, 1.0 + r * 0.9, 3, 'dawn', null, { pose: 'back', when: 'muster' }])),
     ],
   };
 
@@ -625,7 +625,7 @@
     walkCap: 0, reach: 1.2,
     decor: [
       [-1.9, -0.9, 2, 'crow', 'yc_nest', { npc: 'np_chiya', pose: 'sit', flip: 1, anim: [750, 2], crow: 1 }],   // 赤鴉坐在披棚下擦弓；① 一隻烏鴉落在她肩上
-      [1.9, -0.8, 1, 'crow', null, { pose: 'squat', anim: [850, 2], when: '!night' }],                            // ③ 樹下一人蹲著在地圖皮上畫記號
+      [1.0, -0.55, 1, 'crow', null, { pose: 'squat', flip: 1, anim: [850, 2], when: '!night' }],                            // ③ 樹下一人蹲著在地圖皮上畫記號
     ],
     // ② 鴉衛的人從樹上小屋順繩滑下來（滑到地上停一下、再從頭；fx 開著才會動）
     movers: [{ v: 'crow', path: [[1.72, -2.3, 2.7], [1.72, -2.3, 0]], sp: 0.9, wait: 2600, when: '!redmist' }],
@@ -703,7 +703,7 @@
       const mil = S.ident && S.ident.x && S.ident.x.mil, ln = mil && mil.line;
       f.muster = !!((K && K.tideOn && K.tideOn()) || (ln && (ln.state === 'call' || ln.state === 'on')));
       f.plague = !!(window.SHL_PLAGUE && window.SHL_PLAGUE.zone(W.a));
-      const ev = G && G.wxEventAt && G.wxEventAt(); f.redmist = !!(ev && ev.kind === 'redmist' && ev.phase === 'strike');
+      const TM = window.SHL_TIME, ev = TM && TM.wxEventAt && TM.wxEventAt(S.t); f.redmist = !!(ev && ev.kind === 'redmist' && ev.phase === 'strike');
       f.crowrep = ((S.rep && S.rep.crow) || 0) >= 6;
     } catch (e) { /* 狀態只影響畫面：讀不到就當平常 */ }
     return f;
@@ -718,7 +718,7 @@
     C.lamps.forEach((l) => (l.visible = f.crowrep));   // 鴉衛聲望高：樹上小屋的燈亮著（有人在）
     C.mist.forEach((M) => { M.k = f.night ? 0.45 : 1; M.mt.opacity = 0.66 * M.k; M.m.forEach((m) => (m.position.x = m.userData.x0 + (f.redmist ? 4 : 0))); });   // 紅霧潮：霧漫進營地邊緣；夜裡只剩暗光
   });
-  // 每幀：會走的人、操練的換手、烏鴉、禿鷲、紅霧（fx 開著才有；畫面有變就請它重畫）
+  // 每 0.1 秒：會走的人、操練的換手、烏鴉、禿鷲、紅霧（fx 開著才有）
   function moverStep(W, ms) {
     const C = camp(W), t = ms / 1000;
     (C.movers || []).forEach((q, i) => {
@@ -741,8 +741,8 @@
   }
   let lastMs = 0;
   X.onFrame.push((now) => {
-    const C = X.cur(); if (!C || !mine(C.W) || now - lastMs < 40) return false;
-    lastMs = now; moverStep(C.W, now); X.touch(); return false;
+    const C = X.cur(); if (!C || !mine(C.W) || now - lastMs < 100) return false;
+    lastMs = now; moverStep(C.W, now); return false;   // 不另外要求重畫：閒置時本來每 0.1 秒就畫一次（js/ui_local3d.js loop），跟著那一幀出去
   });
 
   // 給之後的包與測試：人物換色、動物貼圖、場景裡的烏鴉位置
