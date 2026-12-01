@@ -551,6 +551,7 @@ window.SHL_CRAFT = (function () {
       H.gainProf(T.prof, N.xp.blast);
       H.log(T.S.blast + '材料全毀，受傷 ' + N.blastHp + '，' + st.sname + '要修（' + (st.src === 'bld' ? '賠給店家 ' + N.repairBld : '到藥鋪修 ' + N.repairPack) + ' 兩）。', 'bad');
       H.fx({ t: 'p_text', text: '炸爐', bad: true });
+      note(sk, st, input, s, r, res, (M.hours != null ? M.hours : N.hours) * hm, { blast: true, out: null });
       return H.commit();
     }
     // 照圖譜：已會的優先；沒學過的（古方除外）＝悟出
@@ -595,6 +596,7 @@ window.SHL_CRAFT = (function () {
     md.n += it.n; if (gIdx(grade) > gIdx(md.best)) md.best = grade;
     H.gainProf(T.prof, learned ? N.xp.learn : N.xp.brew);
     H.S().stats.crafts++;
+    if (window.SHL_TIME) window.SHL_TIME.emit('craft.done', { sk, out: R ? R.id : it && it.k, q: grade, signed: !!(it && it.k === 'eq' && it.eq.sign && it.eq.sign.f && it.eq.sign.mark) }); // DEV-GUIDE-c（SPEC-GUIDE 4.3）：只發事件
     if (learned) { H.log(T.S.learn.replace('{name}', learned.name) + '（' + T.recipeGrades[learned.grade].name + '，已記進' + T.dexName + '）', 'good'); H.fx({ t: 'p_text', text: '悟出' }); }
     const tag = outTag !== null ? outTag : [grade !== 'white' ? gName(grade) : '', aff.map((a) => T.affixes[a].name).join('、'), uq ? T.unique[uq].name : ''].filter(Boolean).join('・');
     const nOut = items.reduce((a, x) => a + (x.n || 1), 0);
@@ -602,10 +604,17 @@ window.SHL_CRAFT = (function () {
     if (ruined) H.log(T.S.ruin, 'bad');
     if (newly.length) H.log('記下了：' + newly.join('、') + '。');
     if (!R) { const h = hint(sk, res, input); if (h) H.log(h); }
+    note(sk, st, input, s, r, res, (M.hours != null ? M.hours : N.hours) * hm, { out: { k: it.k, n: nOut, name: outName, grade, tag, item: JSON.parse(JSON.stringify(it)) }, rid: R ? R.id : null, learned: learned ? learned.name : null, ruined, saved, dbl, delay: M.delay ? H.day() + M.delay : 0 });
     // 剩下的材料還夠再煉一爐就留著投料，不夠就清空
     if (s.slots.some((x) => x && H.countMat(x.k, x.q || 'white') < x.n)) s.slots = s.slots.map(() => null);
     H.commit();
     return it;
+  }
+  // DEV-UI2-b（SPEC-UI2 6.4）：這一爐的結果記在 HOOKS.lastCraft，只給工作台的畫面重播讀；不擲骰、不參與結算。rn＝這個技能的爐數（畫面用來認出被撤回的那一爐）
+  function note(sk, st, input, s, r, res, hours, o) {
+    const HK0 = window.SHL && window.SHL._k && window.SHL._k.HOOKS; if (!HK0) return;
+    HK0.lastCraft = Object.assign({ n: (HK0.lastCraft ? HK0.lastCraft.n : 0) + 1, sk, rn: r.n, station: { id: st.id, key: st.key, name: st.name, sname: st.sname, grade: st.grade, src: st.src }, input: input.map((x) => Object.assign({}, x)), lead: s.lead, method: s.method, hours, main: res.main, form: res.form, mixed: !!res.mixed,
+      out: null, rid: null, learned: null, ruined: false, blast: false, saved: false, dbl: false, delay: 0 }, o);
   }
   // 4.5 方向提示：沒學過的圖譜（古方除外）主性對了、只差一項
   function hint(sk, res, input) {
@@ -696,8 +705,8 @@ window.SHL_CRAFT = (function () {
     Object.keys(u).forEach((k) => { if (FT[k]) out.push(FT[k].replace('{v}', u[k]).replace('{h}', Math.round((u.mins || 0) / 6) / 10)); else if (FX_TXT[k]) out.push(FX_TXT[k](u[k])); });
     const h = m.hit || {};
     if (h.poison) out.push('命中 ' + Math.round(h.poison * 100) + '% 使敵中毒，持續 ' + (h.poisonTurns || 3) + ' 息');
-    if (h.stag) out.push('命中 ' + Math.round(h.stag * 100) + '% 使敵失衡' + (h.stagTurns > 1 ? ' ' + h.stagTurns + ' 回合' : ''));
-    if (h.sleep) out.push('命中 ' + Math.round(h.sleep * 100) + '% 使敵昏睡 ' + (h.sleepTurns || 2) + ' 回合');
+    if (h.stag) out.push('命中 ' + Math.round(h.stag * 100) + '% 使敵失衡' + (h.stagTurns > 1 ? ' ' + h.stagTurns + ' 手' : ''));
+    if (h.sleep) out.push('命中 ' + Math.round(h.sleep * 100) + '% 使敵昏睡 ' + (h.sleepTurns || 2) + ' 手');
     return out;
   }
   function modeText(sk, m) {

@@ -158,7 +158,7 @@ async function fresh(page, base) {
   const jc = await page.textContent('[data-testid=route-confirm]');
   check('[窯幫入門] 入會要確認：寫明交出粗鐵 ×6、成為窯工（外圍）、行會可兼任', /交出粗鐵 ×6/.test(jc) && /窯工（外圍）/.test(jc) && /兼任/.test(jc), jc);
   await page.click('[data-testid=route-yes]');
-  const j1 = await ev(page, `return { rank: R.rankOf('yaobang'), fe: G.countItem('ore_fe'), rep: S.rep.yaobang || 0, ident: JSON.parse(JSON.stringify(S.ident)), log: lastLog(2) };`);
+  const j1 = await ev(page, `return { rank: R.rankOf('yaobang'), fe: G.countItem('ore_fe'), rep: S.rep.yaobang || 0, ident: JSON.parse(JSON.stringify(S.ident)), log: lastLog(4) };`); // DEV-GUIDE-b：入會後多了里程碑與小目標各一行
   check('[驗收 2] 過入門考驗成為外圍：rankOf=0、粗鐵扣 6、聲望從現值起算', j1.rank === 0 && j1.fe === 0 && j1.rep === 0 && j1.ident.guilds.yaobang.rank === 0 && /成為窯工（外圍）/.test(j1.log), j1);
   await ui(page, `G.setOverlay(null); S.overlay = null; town('huiyao')`);
   const j1b = await page.evaluate(() => ({ age: document.querySelector('[data-testid=age]').textContent, gl: (document.querySelector('[data-testid=ident-guilds]') || {}).textContent }));
@@ -273,7 +273,7 @@ async function fresh(page, base) {
   const pr2 = await ev(page, `const v = S.ident.x.yaobang.veins.chishi[0]; const n0 = G.countItem('ore_fe'); G.gather('ore', v.id); return { got: G.countItem('ore_fe') - n0, left: G.nodeState('chishi').pts[v.id] };`);
   check('[探脈・新礦脈] 挖得到', pr2.got >= 1 && pr2.left === 1, pr2);
   const pr3 = await ev(page, `const x = S.ident.x.yaobang; x.probe.chishi = -99; const n0 = G.countItem('ore_fe'); stub([0.5, 0.99]); R.runAction('probe'); unstub(); const scrap = { got: G.countItem('ore_fe') - n0, log: lastLog() };
-    x.probe.chishi = -99; let L0 = S.log.length; stub([0.999, 0.99]); R.runAction('probe'); unstub(); const miss = S.log.slice(L0).map((l) => l.text).join('｜');
+    S.log = []; x.probe.chishi = -99; let L0 = S.log.length; stub([0.999, 0.99]); R.runAction('probe'); unstub(); const miss = S.log.slice(L0).map((l) => l.text).join('｜'); // DEV-GUIDE-b：日誌滿 200 行後 slice(L0) 拿不到新行（里程碑多寫幾行就會滿），先清掉
     x.probe.chishi = -99; L0 = S.log.length; stub([0.999, 0.0]); R.runAction('probe'); unstub(); const rock = S.log.slice(L0).map((l) => l.text).join('｜');
     return { scrap, miss, rock, veins: x.veins.chishi.length };`);
   check('[探脈・碎礦] 只找到碎礦：粗鐵 ×1', pr3.scrap.got === 1 && /只找到碎礦：粗鐵 ×1/.test(pr3.scrap.log), pr3);
@@ -306,7 +306,7 @@ async function fresh(page, base) {
   check('[窯頭好處] 把礦脈位置賣給窯幫：聲望 +2、礦脈移除（只有窯頭看得到這個鈕）', c5.vis.includes('probe_sell') && c5.d === 2 && c5.n === -1, c5);
 
   // ================= 驗收 4：兩個行會同時在會（懸壺社只靠資料就多一個） =================
-  await ui(page, `roomy(); give('herb_zx', 6); give('ore_fe', 3); town('huiyao', 'hy_apoth')`);
+  await ui(page, `roomy(); give('herb_zx', 6); give('ore_fe', 3); town('huiyao', 'hy_apoth'); if (window.SHL_TALK) window.SHL_TALK.act('close')`); // DEV-UI2-c：帶止血草進藥鋪，藥師上門，對話面板自己打開；先收起來再截圖稽核
   check('[入口建築] 回春藥鋪標頭多一個「懸壺社」選項', !!(await page.$('[data-testid=route-open-xuanhu]')));
   await shot(page, 'devroute-06-entry-building.png');
   const x1 = await ev(page, `roomy(); give('herb_zx', 6); R.open('xuanhu'); R.uiAct('ask:join'); R.uiAct('yes:join');

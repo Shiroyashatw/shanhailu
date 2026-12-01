@@ -1,6 +1,5 @@
 /* DEV-ROUTE（SPEC-ROUTE）：身分與行會，沿用既有面板樣式（.overlay、.evopt、.btn、.jbody）。 */
 /* 建築標頭的行會小鈕（與善惡的小鈕同一排法） */
-.btitle .rtbtn { display: block; height: 22px; margin-top: 6px; padding: 0 8px; font-size: 12px; }
 /* 右欄：行會另列一行（在熟練度與委託之間） */
 .rtline { position: absolute; left: 8px; top: 392px; width: 204px; height: 16px; display: flex; align-items: center; gap: 6px; font-size: 11px; white-space: nowrap; overflow: hidden; cursor: pointer; }
 .rtline .rl { flex: none; color: var(--ink-3); }

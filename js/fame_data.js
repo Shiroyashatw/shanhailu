@@ -20,7 +20,7 @@
       hold_tide: ['wu', 1.5, 'S'], clear_camp: ['wu', 2, 'S'], beast_rare: ['wu', 2, 'S'],
       boss_s: ['wu', 0.5, 'S'], boss_m: ['wu', 1.5, 'S'], boss_l: ['wu', 3, 'S'], deep_m: ['wu', 3, 'L'], deep_l: ['wu', 8, 'L'],
       foe: ['wu', 0, 'L'],                                 // 打倒有名的人：值＝對方武名 × FOE.k，最多 FOE.max
-      forge_blue: ['jiang', 0.3, 'S'], forge_rare: ['jiang', 2, 'S'], order: ['jiang', 0.5, 'S'], order_q: ['jiang', 1, 'S'],
+      forge_blue: ['jiang', 0.3, 'S'], forge_rare: ['jiang', 2, 'S'], order: ['jiang', 0.5, 'S'], order_q: ['jiang', 1, 'S'], fu_sold: ['jiang', 0.1, 'S'], // fu_sold：DEV-FIX-PLAY 自己畫的符賣出，每張〔暫〕
       heal: ['yi', 0.2, 'S'], heal_sev: ['yi', 0.5, 'S'], plague_cure: ['yi', 0.3, 'S'], plague_held: ['yi', 15, 'L'], save_life: ['yi', 0.5, 'S'],
     },
     FOE: { min: 20, k: 0.1, max: 30 },
@@ -45,14 +45,14 @@
     // 3.5 名號：取該條累積最多的來源（暫名）
     TITLE: {
       hold_tide: '鐵壁', clear_camp: '平寇', beast_rare: '獵異', boss_s: '探窯', boss_m: '破塚', boss_l: '斬淵', deep_m: '深淵客', deep_l: '深淵客', foe: '踢館',
-      forge_blue: '好火候', forge_rare: '百煉手', order: '老字號', order_q: '老字號',
+      forge_blue: '好火候', forge_rare: '百煉手', order: '老字號', order_q: '老字號', fu_sold: '畫符匠',
       heal: '妙手', heal_sev: '回春手', plague_cure: '疫棚郎中', plague_held: '疫中郎中', save_life: '活人手',
     },
     TITLE_DEF: { wu: '好身手', jiang: '巧手', yi: '郎中' }, // 該條沒有記名的來源時（例如全是不落款的作品）
     // 小有名氣時別人說「你就是那個……的？」的那一段
     KNOWN: {
       hold_tide: '守過獸潮', clear_camp: '剿了匪寨', beast_rare: '獵過異獸', boss_s: '下過古窯', boss_m: '進過古塚', boss_l: '下過淵底', deep_m: '下過深層', deep_l: '下過深層', foe: '打倒過高手',
-      forge_blue: '打出好刀', forge_rare: '打出稀罕兵器', order: '接訂製單', order_q: '接訂製單',
+      forge_blue: '打出好刀', forge_rare: '打出稀罕兵器', order: '接訂製單', order_q: '接訂製單', fu_sold: '畫的符有人買',
       heal: '會看病', heal_sev: '救過重症', plague_cure: '在疫棚看病', plague_held: '壓住時疫', save_life: '救過人',
     },
     // ---- DEV-FAME-b 作者名（第 7 節、8.1）----

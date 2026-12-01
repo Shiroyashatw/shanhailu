@@ -81,7 +81,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   const srv = await serve();
   const base = 'http://127.0.0.1:' + srv.address().port + '/';
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }); require('./lib-bp').patch(page); // DEV-UI2-f：沒有 bp=flat 了，點建築裡的鈕之前先走到它所在的子頁
   const consoleErrors = [];
   page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
   page.on('pageerror', (e) => consoleErrors.push(String(e)));
@@ -114,7 +114,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   await shot(page, 'devnpcb2-01-night.png');
   await ui(page, `wAs({ 'npcb2:night': 0.99 })`);
   await page.click('[data-testid="ev-b2:night:kill"]');
-  const a11n = await ev(page, `const r = { scene: S.scene, log: lastLog(), res: S.event && S.event.result }; wReset(); G.eventDone(); return r;`);
+  const a11n = await ev(page, `const r = { scene: S.scene, log: lastLog(), res: S.event ? S.event.result : window.SHL_TALK.state().msg }; wReset(); if (S.event) G.eventDone(); return r;`); // DEV-UI2-f：打點不離開建築（Q6 甲），回的話在對話面板上
   check('[4.2] 他不在（在場機率擲輸）：不開打，面板與日誌「白跑了一趟」', a11n.scene !== 'combat' && /白跑/.test(a11n.log) && /白跑/.test(a11n.res), a11n);
   const a11 = await ev(page, `clean(); town('huiyao', 'hy_board'); const p = H('np_zhou'), clerk = H('seat_hy_clerk'), k0 = S.karma.k, g0 = T.np().graves.length;
     wAs({ 'npcb2:night': 0, 'npcb2:kill': 0 }); B2.night('kill'); const inCombat = S.scene === 'combat', foe = S.combat && S.combat.enemies[0].name;

@@ -300,6 +300,8 @@ window.SHL_FAME = (function () {
   }
   const worthNote = (eq) => { const m = worth(eq); return m > 1 ? tx(STR.worth, { m: m.toFixed(2) }) : ''; };
   // 賣出一件兵甲（game.js sell）：自己落款的作品記進「留在世上的作品」；店家認出作者時說一句（7.4②，只有文字）
+  // DEV-FIX-PLAY（SPEC-MAGIC 11.3）：自己畫的符賣給店家＝匠名（作者名寫在符紙上，m.use.by）
+  function soldFu(it, n) { const m = it && it.m; if (m && m.sk === 'fu' && m.use && m.use.by && m.use.by === G.fullName()) addSrc('fu_sold', { v: C.SRC.fu_sold[1] * n }); }
   function sold(eq, bid) {
     const A = author(eq), g = eq.sign, s = S(); if (!A || !s) return;
     if (A.kind === 'you' && !A.unsigned) {
@@ -333,5 +335,5 @@ window.SHL_FAME = (function () {
 
   return { add, addSrc, get, tier, tierOfV, top, effect, npcFame, repute, call, greet, tag, detectMult, hunterMult, daily, epitaph, journalHtml,
     titleName: () => titleName(), tabName: () => STR.tab, capped, F, LINES,
-    sign, author, worth, tipLines, worthNote, sold, ancientName, seatFame };
+    sign, author, worth, tipLines, worthNote, sold, soldFu, ancientName, seatFame };
 })();

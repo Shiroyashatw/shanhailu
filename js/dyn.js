@@ -67,7 +67,7 @@ window.SHL_DYN = (function () {
     return tx(STR.near, { near: nodeName(s.near), kind: k });
   }
   function townOfSite(s) { return K.townOf(s.town); }
-  function atSite(s) { const st = S(); return !!s && X().at === s.id && (st.scene === 'dynsite' || (st.combat && st.combat.ctx && st.combat.ctx.site === s.id) || (st.scene === 'loot' && st.loot && st.loot.ctx && st.loot.ctx.site === s.id) || (st.scene === 'event' && st.event && st.event.site === s.id)); }
+  function atSite(s) { const st = S(); return !!s && X().at === s.id && (st.dunAt === 'dn_' + s.id || st.scene === 'dynsite' || (st.combat && st.combat.ctx && st.combat.ctx.site === s.id) || (st.scene === 'loot' && st.loot && st.loot.ctx && st.loot.ctx.site === s.id) || (st.scene === 'event' && st.event && st.event.site === s.id)); }
 
   // ================= 暫時倍率（事件結局用：市集機率 ×0.5 十日、窯工落草 ×1.5…）=================
   function addMod(o) { X().mods.push(o); }
@@ -560,7 +560,8 @@ window.SHL_DYN = (function () {
     } else if (s.kind === 'den') { if (s.state === 'active' || s.state === 'held') b('clearDen', true); }
     else if (s.kind === 'fair') { b('trade', fairOpen(st.t), STR.fairShut); b('rob', true); }
     else if (s.kind === 'relic') { b('probe', s.state === 'active' && !s.probed, s.state === 'held' ? STR.owner.cult + '佔著' : '已探查過'); }
-    else if (s.kind === 'ruin') { b('scav', !s.scav, '已翻過'); b('bury', !s.buried, '已收過'); b('clean', true); }
+    else if (s.kind === 'ruin') { b('scav', !s.scav, '已翻過'); b('bury', !s.buried, '已收過'); }
+    if ((s.kind === 'relic' || s.kind === 'ruin') && C.enter === 'dun') b('enter', s.state === 'active', s.state === 'held' ? STR.owner.cult + '佔著' : '已清空'); // DEV-FIX-PLAY：SPEC-DUN 8.4
     if (API.siteEvActs) API.siteEvActs(s).forEach((a) => out.push(a)); // 掛在點上的勢力事件（F4 合獸門搶獵場）
     if (s.kind === 'altar') { b('help', K.countItem('incense') >= C.helpIncense && s.help !== today(), s.help === today() ? '今天已幫過' : '要線香 ×' + C.helpIncense); b('offer', K.countItem('incense') >= C.offerIncense && s.offer !== today(), s.offer === today() ? '今天已上過' : '要線香 ×' + C.offerIncense); }
     return out;
@@ -603,12 +604,26 @@ window.SHL_DYN = (function () {
       }
       case 'scav': { if (s.scav) return; if (!pass(C.scavH)) break; s.scav = true; const g = C.scav[Math.floor(K.rnd() * C.scav.length)]; K.addItem({ k: g[0], n: g[1] }); K.log('在廢墟裡翻出' + D.ITEMS[g[0]].name + ' ×' + g[1] + '。'); break; }
       case 'bury': { if (s.buried) return; if (!pass(C.buryH)) break; s.buried = true; law('bury_corpse', { seen: true }); K.log('你把幾具屍首收攏埋了。', 'good'); break; }
+      case 'enter': { // DEV-FIX-PLAY：進動態地城（SPEC-DUN 8.4）；人還在近點，S.dunAt 記在哪一座
+        if (s.state !== 'active' || C.enter !== 'dun') return; const DU = window.SHL_DUN, id = 'dn_' + s.id; if (!DU || !dunDef(id)) return;
+        st.dunAt = id; st.scene = 'dungeon'; DU.enter(id); DU.start(); break; }
       case 'clean': { K.log('廢墟裡有東西在啃屍首。', 'bad'); K.startCombat(C.cleanFoe.slice(), ctxOf(s, { act: 'clean' })); break; }
       case 'help': { if (s.help === today() || K.countItem('incense') < C.helpIncense) return; K.removeItem('incense', C.helpIncense); if (!pass(C.helpH)) break; s.help = today(); law('alms', { seen: true }); window.SHL_ROUTE.hookRep('shisi', 2); K.log('你幫祭社把野壇的祭禮辦完了。', 'good'); break; }
       case 'offer': { if (s.offer === today() || K.countItem('incense') < C.offerIncense) return; K.removeItem('incense', C.offerIncense); if (!pass(C.offerH)) break; s.offer = today(); law('alms', { seen: true }); K.log('你在野壇上了一炷香。', 'good'); break; }
       default: if (API.siteEvAct && API.siteEvAct(s, k)) break; return;
     }
     K.commit();
+  }
+  // ================= 動態地城（DEV-FIX-PLAY；SPEC-DUN 8.4）：js/dun.js 用 id 'dn_<點>' 查資料，這裡照點臨時補一筆 D.DUNGEONS =================
+  function dunDef(id) {
+    if (D.DUNGEONS[id]) return D.DUNGEONS[id];
+    const s = /^dn_/.test(id) && find(id.slice(3)), C = s && KD[s.kind] && KD[s.kind].dun; if (!C) return undefined;
+    const by = (C.by && C.by[s.block]) || {};
+    return (D.DUNGEONS[id] = { size: 's', core: C.core, deep: 0, reset: 1e6, loot: C.loot, theme: by.theme || C.theme, bg: by.bg || C.bg, name: siteName(s), near: s.near, scene: kindName(s),
+      pool: C.pool[s.block] || C.pool.all || C.pool[Object.keys(C.pool)[0]], boss: { foes: C.boss.slice() },
+      left: () => Math.max(1, s.until - today() + 1),
+      exit: () => { S().dunAt = null; enterSite(s); }, // 出來就回到點上（樓梯撤出、卷軸、回程術）
+      clear: () => { K.log(tx(STR.cleared, { name: siteName(s) }), 'good'); if (s.kind === 'ruin') { addPulse(s.town, KD.ruin.pulseClean); questDone('ruin', s); } s.state = 'cleared'; s.looted = true; gameEvent('dyn.cleared', { id: s.id, by: 'player' }); } });
   }
   // 戰鬥打完（game.js endCombat／lootDone 交過來）：回傳 true＝已接手
   function combatEnd(ctx, how) {
@@ -743,7 +758,7 @@ window.SHL_DYN = (function () {
     evWeights: (edges) => evWeights(edges), killed, combatEnd, choose, eventDone,
     afterRestock: () => { if (EV.afterRestock) EV.afterRestock(); }, priceMult: (bid, k) => (EV.priceMult ? EV.priceMult(bid, k) : 1),
     // 給 js/ui_dyn.js
-    sites, find, live, siteName, kindName, goInfo, canGo, go, leave, acts, act, fairOpen, fairBuyPrice, fairSellPrice, fairBuys, festOf, festState, festName, kilnRite,
+    dunDef, sites, find, live, siteName, kindName, goInfo, canGo, go, leave, acts, act, fairOpen, fairBuyPrice, fairSellPrice, fairBuys, festOf, festState, festName, kilnRite,
     bldList, openBld, X,
     setGoal: (id) => { const s = find(id); if (!s) return; X().goal = id; const st = S(); if (st.loc !== s.near) G.selectDest(s.near); else { st.dest = null; K.emit(); } },
     // 給 js/dyn_events.js

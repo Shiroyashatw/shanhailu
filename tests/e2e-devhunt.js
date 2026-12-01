@@ -70,7 +70,7 @@ const MISS = '{ grade: 0, up: 0.99, ruin: 0.99, blast: 0.99, all: 0.5 }';
   const srv = await serve();
   const base = 'http://127.0.0.1:' + srv.address().port + '/';
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }); require('./lib-bp').patch(page); // DEV-UI2-f：沒有 bp=flat 了，點建築裡的鈕之前先走到它所在的子頁
   const errs = [];
   page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
   page.on('pageerror', (e) => errs.push(String(e)));
@@ -89,7 +89,7 @@ const MISS = '{ grade: 0, up: 0.99, ruin: 0.99, blast: 0.99, all: 0.5 }';
   check('[地圖] 點 GD-10 皮匠鋪（鎮內點別名）：目的地＝灰窯鎮、到了直接打開皮匠鋪', m1.dest === 'huiyao' && m1.bld === 'hy_leather' && m1.st === '["huiyao","hy_leather"]' && m1.loc === 'huiyao' && m1.tab === 'hy_leather' && m1.name === '皮匠鋪', m1);
   await ui(page, `go('huiyao')`);
   await page.click('[data-testid=bld-hy_leather]');
-  const m2 = await ev(page, `return { tab: S.townTab, btn: !!document.querySelector('[data-testid=route-open-pijiang]'), strip: (document.querySelector('[data-testid=leather-strip]') || {}).textContent || '', open: (document.querySelector('[data-testid=btn-open-leather]') || {}).disabled, shop: G.shopRows().map((r) => r.it.k + ':' + r.price).join() };`);
+  const m2 = await ev(page, `return { tab: S.townTab, btn: !!document.querySelector('[data-testid=route-open-pijiang]'), strip: (document.querySelector('[data-testid=btn-open-leather]') || {}).textContent || '', open: (document.querySelector('[data-testid=btn-open-leather]') || {}).disabled, shop: G.shopRows().map((r) => r.it.k + ':' + r.price).join() };`);
   check('[皮匠鋪] 平面圖上點得進去；標頭有「皮匠行」；皮架列在、沒入會不能用；架上賣粗鹽、樹皮', m2.tab === 'hy_leather' && m2.btn && /皮匠以上/.test(m2.strip) && m2.open === true && m2.shop === 'salt:4,bark:2', m2);
   await shot(page, 'devhunt-01-tannery.png');
 
@@ -166,7 +166,7 @@ const MISS = '{ grade: 0, up: 0.99, ruin: 0.99, blast: 0.99, all: 0.5 }';
     return { n, tally: R.tallyOf('pj:hide'), c: c.ok, rank: R.rankOf('pijiang'), known: CR.knownList('pi').join(), ok: CR.station('pi').ok, fee: CR.station('pi').fee };`);
   check('[升皮匠] 供料差事交的皮也記功績；聲望 12＋累計 12 張皮 → 皮匠；教凡樣與皮手套、寬腰帶；皮架能用、每次 3 兩', p1.c && p1.rank === 1 && p1.tally >= 12 && p1.known === 'v_leather,v_boots,v_belt,v_bag_cloth,v_belt_wide,v_gloves' && p1.ok && p1.fee === 3, p1);
 
-  const tan = await ev(page, `roomy(); go('huiyao', 'hy_leather'); give('hide', 3); K.commit(); const btn = (document.querySelector('[data-testid=btn-tan]') || {}).textContent; const t0 = S.t; R.runAction('pj_tan'); return { btn, dt: S.t - t0, hide: K.countItem('hide'), lt: K.countItem('leather_t'), lack: R.ACTS.pj_tan.check().why };`);
+  const tan = await ev(page, `roomy(); go('huiyao', 'hy_leather'); give('hide', 3); K.commit(); G.openCraft('pi'); /* DEV-UI2-f：硝皮在皮架工作台裡 */ const btn = (document.querySelector('[data-testid=btn-tan]') || {}).textContent; G.setOverlay(null); const t0 = S.t; R.runAction('pj_tan'); return { btn, dt: S.t - t0, hide: K.countItem('hide'), lt: K.countItem('leather_t'), lack: R.ACTS.pj_tan.check().why };`);
   check('[硝皮] 皮匠：獸皮 ×3 → 熟皮 ×1，花 1 小時；皮架列有硝皮鈕；不夠三張不能硝', /硝皮/.test(tan.btn) && tan.dt === 60 && tan.hide === 0 && tan.lt === 1 && /0\/3/.test(tan.lack), tan);
 
   // ================= 皮件製作 =================

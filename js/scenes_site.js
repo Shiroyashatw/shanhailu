@@ -170,23 +170,26 @@ function lookHerb(r) {
   herbClump(a[0], a[1], 2.4, '#9a3a2e'); herbClump(a[0] - 34, a[1] + 3, 1.6, '#98b85a'); herbClump(a[0] + 30, a[1] + 1, 1.3, '#9a3a2e'); herbClump(d[0], d[1], 1.6, '#98b85a');   // 藥叢
   rock(b[0], b[1], 44, 20, ST.slice(1)); rock(b[0] + 26, b[1] + 3, 18, 9, ST); shadow(b[0] + 4, b[1] + 1, 18);           // 石塊
 }
-function lookOre(r) {
-  var c = SL[3], a = SL[1], b = SL[2], x, y;
-  // 岩壁礦脈：背景一面赭岩，銅綠與鐵鏽的脈
+// DEV-ART2-d：岩壁礦脈、坑口木架、礦渣拆成三件（lookOre 照舊三件疊起來；地方場景各取一件當立牌）
+function oreWall(c, r) {   // 岩壁礦脈：背景一面赭岩，銅綠與鐵鏽的脈
+  var x, y;
   rock(c[0], c[1], 120, 48, ['#22150d', '#3a2416', '#5a3a22']); rock(c[0] + 44, c[1] + 2, 50, 26, ['#1d120c', '#33200f', '#4d3220']);
   for (y = c[1] - 40; y < c[1] - 2; y += 6) for (x = c[0] - 44; x < c[0] + 36; x += 11) if (r() < 0.5) R(x + (y % 4), y, 6, 1, '#22150d');
   L(c[0] - 30, c[1] - 34, c[0] + 10, c[1] - 8, '#b26a3a'); L(c[0] - 26, c[1] - 34, c[0] + 14, c[1] - 9, '#6b3a1f'); L(c[0] + 6, c[1] - 30, c[0] + 26, c[1] - 14, '#5f9a7a');
   for (x = 0; x < 8; x++) P(c[0] - 28 + x * 5, c[1] - 32 + x * 3, '#dd9a5e');
-  // 坑口木架
+}
+function pitFrame(a) {     // 坑口木架
   R(a[0] - 22, a[1] - 40, 44, 40, '#0a0807'); E(a[0], a[1] - 40, 22, 6, '#0a0807');
   R(a[0] - 26, a[1] - 42, 5, 42, WD3); R(a[0] - 26, a[1] - 42, 1, 42, WD5); R(a[0] + 21, a[1] - 42, 5, 42, WD2);
   R(a[0] - 30, a[1] - 46, 60, 5, WD3); R(a[0] - 30, a[1] - 46, 60, 1, WD5); R(a[0] - 30, a[1] - 42, 60, 1, WD1);
   L(a[0] - 21, a[1] - 41, a[0] - 8, a[1] - 28, WD2, 2); P(a[0] + 10, a[1] - 20, '#e0863a'); P(a[0] + 10, a[1] - 21, '#f2c46a');   // 斜撐、坑裡一點燈
   R(a[0] - 18, a[1] - 3, 36, 3, '#1d1713'); L(a[0] - 40, a[1] + 2, a[0] + 40, a[1] + 2, '#2b2420');                                   // 軌枕
-  // 礦渣
-  for (x = 0; x < 30; x++) { var px = b[0] - 22 + fl(r() * 44), py = b[1] - fl(r() * (12 - abs(px - b[0]) * 0.45)); rock(px, py + 2, 3 + r() * 4, 2 + r() * 2, ['#131211', '#262321', '#3d3935']); }
+}
+function slag(b, r) {      // 礦渣
+  for (var x = 0; x < 30; x++) { var px = b[0] - 22 + fl(r() * 44), py = b[1] - fl(r() * (12 - abs(px - b[0]) * 0.45)); rock(px, py + 2, 3 + r() * 4, 2 + r() * 2, ['#131211', '#262321', '#3d3935']); }
   shadow(b[0], b[1] + 2, 24);
 }
+function lookOre(r) { oreWall(SL[3], r); pitFrame(SL[1]); slag(SL[2], r); }
 function bonePile(x, y, n, r) { for (var i = 0; i < n; i++) { var a = r() * PI, l = 4 + r() * 8, bx = x + (r() - 0.5) * n * 1.4, by = y - r() * n * 0.5; L(bx, by, bx + cos(a) * l, by - sin(a) * l * 0.5, r() < 0.5 ? BN2 : BN1); P(bx, by, BN3); } }
 function lookBone(r) {
   var a = SL[1], b = SL[2];
@@ -215,7 +218,9 @@ function hut(x, y, w, h, r, smoke) {   // 矮棚：草頂、土牆、門
 function lookHut(r) {
   hut(SL[1][0], SL[1][1], 70, 30, r, true);
   hut(SL[2][0] + 18, SL[2][1], 44, 22, r, false);
-  var x = SL[2][0] - 28, y = SL[2][1];   // 晾架：竹竿上晾著布與草
+  rack(SL[2][0] - 28, SL[2][1]);
+}
+function rack(x, y) {   // 晾架：竹竿上晾著布與草
   R(x - 14, y - 26, 2, 26, WD4); R(x + 14, y - 26, 2, 26, WD3); R(x - 16, y - 27, 34, 2, WD5);
   R(x - 11, y - 25, 7, 12, '#6f7566'); R(x - 2, y - 25, 6, 9, '#a59c88'); R(x + 6, y - 25, 6, 14, '#5e1f19'); shadow(x, y + 1, 16);
 }
@@ -291,12 +296,16 @@ function lookShrine(r) {
   R(b[0] + 12, b[1] - 18, 1, 6, '#a59c88'); P(b[0] + 12, b[1] - 19, '#e0863a');
 }
 function lookGate(r) {
-  var c = SL[3];   // 橫木
+  bar(SL[3]);
+  hut(SL[1][0] + 10, SL[1][1], 50, 26, r, false);   // 哨棚
+  flag(SL[2]);
+}
+function bar(c) {    // 橫木
   R(c[0] - 4, c[1] - 22, 6, 22, WD3); R(c[0] - 4, c[1] - 22, 1, 22, WD5); R(c[0] + 88, c[1] - 22, 6, 22, WD2);
   R(c[0] - 6, c[1] - 18, 100, 4, '#d8cfbd'); for (var i = 0; i < 6; i++) R(c[0] + 4 + i * 16, c[1] - 18, 8, 4, RD1); R(c[0] - 6, c[1] - 15, 100, 1, '#5e1f19');
   shadow(c[0] + 44, c[1] + 1, 50);
-  hut(SL[1][0] + 10, SL[1][1], 50, 26, r, false);   // 哨棚
-  var b = SL[2];   // 旗
+}
+function flag(b) {   // 旗
   R(b[0], b[1] - 64, 2, 64, WD4); shadow(b[0], b[1] + 1, 6);
   for (var y = 0; y < 16; y++) R(b[0] + 2, b[1] - 62 + y, 22 + rd(sin(y / 3) * 2), 1, y < 2 ? RED : RD1);
   R(b[0] + 8, b[1] - 57, 8, 6, '#d8cfbd'); R(b[0] + 10, b[1] - 55, 4, 2, RD2);   // 白虎軍的旗號
@@ -343,6 +352,30 @@ for (key in base) if (own.call(base, key)) out[key] = base[key];
 out.has = function (id) { return ids.indexOf(id) >= 0 || (typeof base.has === 'function' ? !!base.has(id) : false); };
 out.list = function () { var a = (typeof base.list === 'function') ? base.list().slice() : []; for (var i = 0; i < ids.length; i++) if (a.indexOf(ids[i]) < 0) a.push(ids[i]); return a; };
 out.size = function (id) { return ids.indexOf(id) >= 0 ? [W * 2, H * 2] : (typeof base.size === 'function' ? base.size(id) : null); };
+/* DEV-ART2-d（SPEC-ART2 5.4）：擺件拆成立牌。每件畫進自己的透明層、裁到外框，腳底（F）在畫布底邊的正中 */
+var F = [199, 190], PROPS = {
+  pit: function (r) { slag([F[0] + 40, F[1] + 2], r); pitFrame(F); },                                       // 廢礦主坑：坑口加一堆礦渣
+  pitOld: function (r) { pitFrame(F); for (var i = 0; i < 9; i++) rock(F[0] - 14 + i * 4 + fl(r() * 3), F[1] - 1 - (i % 3) * 3, 8 + r() * 6, 5 + r() * 5, ['#141310', '#2b2420', '#4a3e37']); },   // 北坑：塌了一半，石塊堵住坑口
+  pitNew: function (r) { pitFrame(F); R(F[0] - 26, F[1] - 42, 5, 42, WD4); R(F[0] - 30, F[1] - 46, 60, 2, WD5); R(F[0] + 30, F[1] - 10, 14, 3, WD4); R(F[0] + 32, F[1] - 13, 10, 3, WD5); },   // 南坑：木架是新的、旁邊一疊新木料
+  vein: function (r) { oreWall([F[0], F[1] + 2], r); },
+  hut: function (r) { hut(F[0] + 10, F[1], 56, 26, r, true); rack(F[0] - 34, F[1]); },                      // 礦戶：矮屋冒煙、晾架
+  shack: function (r) { hut(F[0] + 12, F[1], 64, 28, r, true); hut(F[0] - 34, F[1] + 2, 36, 18, r, false); },   // 窯工棚戶：兩間棚
+  toll: function (r) { bar([F[0] - 44, F[1]]); flag([F[0] - 52, F[1] - 2]); },
+};
+var PC = {};
+function prop(id) {
+  if (PC[id] !== undefined) return PC[id];
+  var fn = PROPS[id]; if (!fn) return (PC[id] = null);
+  var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  var ctx = cv.getContext('2d'), img = ctx.createImageData(W, H), x, y, x0 = W, x1 = -1, y0 = H, y1 = -1;
+  D = img.data; fn(rng(2600 + Object.keys(PROPS).indexOf(id)));
+  for (y = 0; y < H; y++) for (x = 0; x < W; x++) if (D[(y * W + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  D = null; ctx.putImageData(img, 0, 0);
+  var hw = max(F[0] - x0, x1 + 1 - F[0]), out = document.createElement('canvas'); out.width = hw * 2; out.height = y1 + 1 - y0;
+  out.getContext('2d').drawImage(cv, F[0] - hw, y0, hw * 2, out.height, 0, 0, hw * 2, out.height);
+  return (PC[id] = out);
+}
+out.prop = prop;
 out.siteRenderMs = now() - T0;
 window.SHL_SCENES = out;
 })();

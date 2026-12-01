@@ -69,13 +69,16 @@ window.SHL_ROUTE = (function () {
     Object.keys(id.outer).forEach((f) => { if (!out.includes(f)) out.push(f); });
     return out.filter((f) => R(f));
   }
-  function repOf(f) { return K.repOf(f); }
+  // DEV-EVIL-HS：repFrom 'black.rep'＝門功直接讀黑水聲望（SPEC-EVIL 4.1、5.2；只增不減，差事逾期不扣）
+  const blackRep = (f) => R(f) && R(f).repFrom === 'black.rep';
+  function repOf(f) { return blackRep(f) ? ((S() && S().black && S().black.rep) || 0) : K.repOf(f); }
   // 聲望：沿用 S.rep（題 6 ★甲）；新勢力各加一欄。D.FACTIONS 有的（破曉、天星、鴉衛）走原本的 addRep（門檻日誌照舊）
   function gainRep(f, n) {
-    if (!n) return;
+    if (!n || (blackRep(f) && n < 0)) return;
     const s = S(), from = repOf(f);
-    if (D.FACTIONS[f]) K.addRep(f, n); else s.rep[f] = r2(from + n);
-    K.log(tx(STR.log.rep, { name: fname(f), from: Math.floor(from * 100) / 100, to: s.rep[f] }), n > 0 ? 'good' : 'bad');
+    if (blackRep(f)) window.SHL_BLACK.addRep(n);
+    else if (D.FACTIONS[f]) K.addRep(f, n); else s.rep[f] = r2(from + n);
+    K.log(tx(STR.log.rep, { name: fname(f), from: Math.floor(from * 100) / 100, to: repOf(f) }), n > 0 ? 'good' : 'bad');
   }
   // DEV-DARK-a（SPEC-DARK 第 9 節、Q8）：勢力鉤子。成員直接加聲望；不是成員（或勢力還沒上線）記在 S.ident.pend[f]，入會那一刻補 min(pend, 6)
   function hookRep(f, n) {

@@ -128,8 +128,7 @@ window.SHL_FAVOR = (function () {
     if (id === 'dyn.ev.start' && d.town) F().evTown[d.key] = d.town;
     if (id === 'dyn.ev.end') {
       const f = F(), t = f.evTown[d.key]; delete f.evTown[d.key];
-      // shortcut: 現有動態事件都還沒有大小（tier 由 DEV-EVT-a 加），一律當小事件 +1；有 tier 後改看 EV[tier]
-      if (t && C.EV_OK.includes(d.result)) add(t, C.EV.s, 'ev');
+      if (t && C.EV_OK.includes(d.result)) add(t, C.EV[d.tier] || C.EV.s, 'ev'); // DEV-FIX-PLAY：小 +1、中 +2（dyn.ev.end 帶 tier）
     }
   });
 

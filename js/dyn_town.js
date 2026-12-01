@@ -32,7 +32,7 @@
   const bigIn = (tid) => !!(window.SHL_EVT && window.SHL_EVT.affects(tid)); // 大事件期間：該鎮小事件機率 ×0.5、不生新的中事件
   const pass = (h, o) => { K.passTime(h, Object.assign({ exposure: 'town' }, o || {})); return !S().dead; };
   function evStart(key, tid) { K.gameEvent('dyn.ev.start', { key, town: tid || null }); }
-  function evEnd(key, result) { K.gameEvent('dyn.ev.end', { key, result }); }
+  function evEnd(key, result) { K.gameEvent('dyn.ev.end', { key, result, tier: (DEF[key] || {}).tier }); } // DEV-FIX-PLAY：帶大小，地方好感照 SPEC-FAVOR（中 +2）
   function priceMod(bid, item, v, days) { DYN.addMod({ k: 'price', bid, item: item || null, v, until: today() + days - 1 }); }
   function hurtStart(tid, d) { return (X().x.hurtDay || {})[tid] === d; }
 

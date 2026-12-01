@@ -1,6 +1,7 @@
 /* 《山海錄》邪派共用框架（DEV-EVIL-a；依據 docs/specs/SPEC-EVIL.md v0.2 第 4、10.1、11 節）— 資料表
  * 載入時掛到 window.SHL_DATA（不改 data.js）：D.EVIL（共用數字）、D.EVIL_STR（字串），以及三派各一筆最小的 D.ROUTES（讓框架可測）。
  * 規則在 js/evil.js。各派的內容（差事、好處、專屬玩法、入口職位）由 DEV-EVIL-QQ、DEV-EVIL-HS、DEV-14 各自的檔補上。
+ * 黑水盟（DEV-EVIL-HS）已填：heishui 的 gates、rules、perks、jobs，以及 D.EVIL_HS（數字）、D.EVIL_HS_STR、四件委託物、三個行為、三條門路；規則在 js/evil_hs.js。
  *
  * ── 一個邪派＝一份 D.ROUTES[f]（格式見 js/route_data.js 檔頭）＋一個 evil 區塊 ──
  *   slot 'main'；leave.rejoin 'never'（4.8）；gates[0].trial 用 kind 'oath'（投名狀，4.3）：
@@ -81,16 +82,19 @@
       perks: [[], [], []],
       jobs: [],
     },
-    // 黑水盟（5.2）。門功直接讀黑水聲望（repFrom，DEV-EVIL-HS 接）
+    // 黑水盟（5.2）。門功直接讀黑水聲望（repFrom，js/route.js）；差事、水票、規矩在 js/evil_hs.js（DEV-EVIL-HS）
     heishui: {
       faction: 'heishui', slot: 'main', short: '黑水盟', repFrom: 'black.rep',
       ranks: ['跑腿', '水客', '水頭'],
       gates: [
-        { trial: { kind: 'oath', label: '一單一認：替鬼市銷一筆貨', do: { fence_sell: 1 }, give: {}, days: 2 }, karma: KG },
+        { trial: { kind: 'oath', label: '一單一認：把鬼市封好的水封包，2 日內送到鹽驢棚或驛站行商（不拆、不賣、不報官）', do: { hs_seal: 1 }, give: {}, days: 2 }, karma: KG },
         { rep: 12, feat: { id: 'hs_run', label: '押暗貨 3 趟無失手', count: { key: 'hs:run', n: 3 } }, karma: KG },
-        { rep: 36, days: 30, feat: { id: 'hs_bond', label: '鬼市管事與鹽頭都點頭', count: { key: 'hs:bond', n: 2 } }, karma: KN },
+        // 「兩個入口各交一趟核心差事」：核心差事要先是核心才接得到，改成兩個入口各交一趟正式（水客）差事（收帳、疏通人情）
+        { rep: 36, days: 30, feat: { id: 'hs_bond', label: '鬼市管事與鹽頭都點頭（兩個入口各交一趟水客的差事）', count: { key: 'hs:bond', n: 2 } }, karma: KN },
       ],
       entries: ['houxiang_0', 'yanlupeng_0'],
+      // 5.2.4 黑水規矩（RT.breakRule：除名＋追殺）；拆封、報官、碰人口
+      rules: [{ id: 'hs_seal', text: '不得拆封', punish: { expel: true } }, { id: 'hs_rat', text: '不得報官', punish: { expel: true } }, { id: 'hs_renlu', text: '不得碰人口', punish: { expel: true } }],
       enemies: ['jiuyou'],
       leave: { anytime: true, rejoin: 'never' },
       expireRep: 1,
@@ -102,8 +106,20 @@
         rescue: 'e_black',
         power: 'heishui',
       },
-      perks: [[], [], []],
-      jobs: [],
+      // 5.2.3（kind 'hs'＝效果在 js/evil_hs.js 的修正器，這裡只放好處欄的字）
+      perks: [
+        [{ kind: 'hs', id: 'cut', text: '鬼市收贓的抽成再少兩分' }, { kind: 'hs', id: 'toll', text: '私鹽道過路費每件 0.3 兩（原 0.5）' }],
+        [{ kind: 'hs', id: 'wash', text: '鬼市洗貨 1 日就好、費率少三分' }, { kind: 'hs', id: 'loan', text: '在鬼市、骰坊放水票' }],
+        [{ kind: 'hs', id: 'road', text: '管一截暗路：私鹽道的過路費由你定，每日分成' }],
+      ],
+      // 5.2.1（種類在 js/evil_hs.js 登記；水頭的「管一截暗路」是好處，不是差事）
+      jobs: [
+        { kind: 'hsrun', at: ['yanlupeng_0'], w: 2 },
+        { kind: 'hswatch', at: ['yanlupeng_0'] },
+        { kind: 'hswash', at: ['houxiang_0'] },
+        { kind: 'hscollect', min: 1 },
+        { kind: 'hsfix', min: 1 },
+      ],
     },
     // 九幽殿（5.3）。入口：後巷的牙行、寄魂鋪（現在是偵察；DEV-14 換成入口）
     jiuyou: {
@@ -132,6 +148,87 @@
       jobs: [],
     },
   });
+
+  // ================= 黑水盟（DEV-EVIL-HS；SPEC-EVIL 5.2、9.7、10.1）：數字與字串；規則在 js/evil_hs.js =================
+  D.EVIL_HS = {
+    SEAL: { item: 'hs_seal', to: ['yanlupeng_0', 'yz_peddler'], h: 30 },                       // 投名狀：拆了、報官＝壞規矩 H +30
+    RUN: { item: 'hs_goods', n: 8, to: 'houxiang_0', silver: 30, fail: 30, failH: 10 },        // 押暗貨：8 件封貨（算違禁）鹽驢棚 → 後巷；失手賠 30，不賠 H +10
+    WATCH: { at: 'duyin', hours: 3, silver: 15, days: 2, raid: 0.5 },                           // 盯稅卡：之後 2 日鬼市突查 ×0.5
+    WASH: { item: 'hs_bundle', to: 'yz_peddler', silver: 8 },                                   // 洗貨跑腿：抽 10%（一包約 80 兩的貨）
+    FIX: { item: 'hs_letter', to: 'dy_tower', silver: 15 },                                     // 疏通人情：跑關樓一趟，行賄輕惡
+    COLLECT: { cut: 0.2, hours: 1 },                                                           // 收帳：帳的 20%
+    REP: [1.5, 2, 3],                                                                          // 差事門功（D.EVIL.JOB.rep）
+    POWER_JOB: 0.3, HI: 70, LO: 30, LO_HOURS: [1320, 180],                                     // 10.1 勢頭：差事 +0.3；≥70 稅卡突查 ×LAW_WEAK；≤30 鬼市 22:00–03:00
+    PERK: { cut: -0.02, toll: 0.6, wash: -0.03, washDays: -1 },
+    ROAD: { fees: [0.3, 0.5, 0.7, 1.0], fee0: 1, flow: 20, share: 0.5 },                      // 管一截暗路：每日 流量 × 費 × 0.5（3–10 兩）
+    PART: 100,                                                                                 // 散夥錢：沒壞過規矩、付 100 兩 → 追殺值 0
+    // 5.2.2 水票。perDay、cap、actDay 是取值（規格只寫每 wday 0–2 個借戶）：同時最多 6 張、每日最多收 2 筆（收抵押、交給打手）
+    LOAN: { at: ['houxiang_0', 'hx_dice'], towns: ['huiyao', 'duyin'], per: 2, amts: [20, 30, 50], rate: 0.2, days: 10, cut: 0.3,
+      fail: 0.15, P0: 50, failCap: 0.95, grace: { days: 10, rate: 0.1, mul: 1.5 }, pawn: 0.5, seen: 0.5, O: -0.3, kinChou: 3, cap: 6, actDay: 2 },
+    DEBT: { per: 2, rate: 0.2 },                                                               // 盟裡自己的借據（收帳差事、替人還帳的對象），每 wday 0–2 張
+    PAYOFF: { h: 5, favor: 3, qing: 1 },                                                       // 9.7 替人還帳：中善、H +5、家鄉好感 +3、人情 +1
+    WHY: ['欠了藥鋪的錢', '在骰坊輸了一晚', '交不出這季的稅', '鋪子周轉不過來', '家裡辦喪事'],
+    PAWN: ['一匹布', '一口鐵鍋', '鋪子半個月的進帳', '一副銀鐲', '兩擔糧'],
+  };
+  D.EVIL_HS_STR = {
+    seal: '交水封包', sealGot: '牙郎把一包封得嚴嚴實實的水封包塞給你：「{to}收。封口別碰。」', sealFull: '行囊沒有空格放水封包。',
+    sealTake: '領水封包', sealDone: '收貨的人驗過封口，點點頭：「回去跟牙郎說，貨到了。」', sealGone: '投名狀作廢，水封包被黑水的人收了回去。',
+    open: '拆開水封包', openNote: '壞規矩・黑水追殺', opened: '你拆開了封口。裡面是什麼已經不重要了：黑水知道了。',
+    line: '水封包：{state}', inBag: '在身上', sent: '已送到', lost: '不在身上',
+    job: { run: '押 {n} 件封貨到{to}', watch: '在渡陰關城門外盯稅卡 {h} 小時', wash: '把洗好的貨送到{to}', fix: '替人疏通，跑{to}一趟', collect: '替盟裡上門收帳（帳的兩成）', collectWho: '替盟裡向{who}（{town}）收 {n} 兩' },
+    act: { watch: '盯稅卡', collect: '上門收帳' },
+    full: '行囊沒有空格。', runLack: '封貨少了：{have}/{n}。', wrong: '要送到{to}。', notTown: '要在{town}。', noDebt: '今天沒有到期的帳要收。',
+    runFail: '押暗貨失了手，黑水要你賠貨款 {n} 兩。', runFailH: '押暗貨失了手又賠不出錢，黑水記下了這筆（追殺值 +{n}）。',
+    watched: '你在城門外蹲了 {h} 個時辰，把查驗的時辰記在心裡。', collected: '{who}把欠黑水的 {n} 兩湊了出來。', collectGone: '{who}已經不在了，帳收不回來。',
+    ledger: '黑水的帳', ledgerNote: '水票・借據', where: '要在鬼市或骰坊。', shut: '還沒開門。',
+    offHead: '今天來借錢的', offNone: '今天沒有人來借。', offRank: '水客才能放水票。', lend: '借 {n} 兩',
+    mineHead: '你放出去的水票 {n}/{cap}', mineNone: '還沒放出水票。', due: '到期第 {d} 日', late: '到期沒還',
+    late4: { grace: '寬限 10 日', pawn: '收抵押', enforce: '交給打手', forgive: '銷帳' },
+    late4Note: { grace: '利息再加一成', pawn: '拿回本金一半', enforce: '拿回全額・傷人中惡', forgive: '認賠' },
+    debtHead: '牆上的借據', debtNone: '牆上沒有借據。', payoff: '替他還清 {n} 兩', payoffNote: '借據燒掉・黑水不高興',
+    lent: '你借給{who} {n} 兩，水票十日到期（{why}）。', repaid: '{who}還了水票：本利 {all} 兩，盟裡抽走 {cut} 兩，你拿到 {got} 兩。',
+    unpaid: '{who}的水票到期，還不出來。', loanGone: '{who}不在了，水票 {n} 兩收不回來。',
+    graced: '你給{who}寬限十日，利息再加一成。', pawned: '{who}拿{what}抵了帳，折銀 {n} 兩。', enforced: '打手上門走了一趟。{who}東拼西湊，把 {n} 兩還清了。',
+    forgiven: '你把{who}的水票撕了。他愣了半天，說會記著這份情。', paidOff: '你替{who}還清了 {n} 兩。借據當著你的面燒了。',
+    actCap: '今天已經收過 {n} 筆帳了。', capFull: '同時最多放 {n} 張水票。', noMoney: '銀兩不足。', cant: '這個人不行。',
+    renluBreak: '黑水的人找上門：「碰了人口的，盟裡不留。」', ratBreak: '黑水知道是你報的官。',
+    part: '散夥', partNote: '付 {n} 兩・好聚好散', partBroke: '壞過規矩的人，黑水不讓你好聚好散。', partH: '黑水還在追你。', parted: '你付了散夥錢。牙郎收起銀子：「以後見面，就當不認得。」',
+    road: '暗路過路費：每件 {fee} 兩', roadNote: '點一下換一檔', roadSet: '私鹽道的過路費定在每件 {fee} 兩。', roadPay: '管的那截暗路分成：{n} 兩。',
+    hostile: '黑水在追你（追殺值 {h}），不談。',
+  };
+  // 物品（12 節：沿用既有圖示）；委託物，不能賣
+  Object.assign(D.ITEMS, {
+    hs_seal: { name: '水封包', g: '封', ic: 'parcel', wt: 1, stack: 1, type: 'quest', desc: '黑水封好的一包貨，封口蓋著水紋印。規矩是不拆、不賣、不報官。' },
+    hs_goods: { name: '封貨', g: '貨', ic: 'parcel', wt: 1, stack: 8, type: 'quest', desc: '黑水從鹽驢棚發出的封貨，算違禁品。送到後巷的鬼市。' },
+    hs_bundle: { name: '洗好的貨', g: '貨', ic: 'parcel', wt: 2, stack: 1, type: 'quest', desc: '記號已經洗掉的一包貨。送到驛站的行商那裡賣掉。' },
+    hs_letter: { name: '打點的封包', g: '封', ic: 'parcel', wt: 0, stack: 1, type: 'quest', desc: '一封信夾著銀票。送到渡陰關關樓。' },
+  });
+  // 行為（SPEC-02 照既有格式；不改 law_data.js）
+  Object.assign(D.LAW.DEEDS, {
+    hs_bribe: { cls: 'evil', base: 1, play: '已接：黑水「疏通人情」跑關樓（js/evil_hs.js）' },
+    loan_forgive: { cls: 'good_light', base: 0.5, play: '已接：水票銷帳（js/evil_hs.js）' },
+    loan_payoff: { cls: 'good_mid', base: 1.5, play: '已接：替人還帳（SPEC-EVIL 9.7，js/evil_hs.js）' },
+  });
+  Object.assign(D.LAW_STR.deed, { hs_seal: '送到水封包', hs_bribe: '行賄', loan_forgive: '銷帳', loan_payoff: '替人還帳' });
+  Object.assign(D.ROUTE_STR.kind, { hsrun: '押暗貨', hswatch: '盯稅卡', hswash: '洗貨跑腿', hscollect: '收帳', hsfix: '疏通' });
+  // 門路（SPEC-GUIDE 4.6）：黑水盟一條暗的；替人還帳一條不是暗的。暗路只寫聽說與指向。只登兩條、id 取短：門路存檔有 4,000 字元的預算（e2e-devguidec 待驗算 7）
+  D.EVIL_HS_WAYS = {
+    an_hs: {
+      life: 'an', sys: 'evil', pack: 'DEV-EVIL-HS', dark: true,
+      text: '後巷鬼市的牙郎收跑腿的人，先替他送一包貨。', go: { node: 'houxiang', bld: 'houxiang_0' },
+      need: { known: 'houxiang' },
+      how: { rumor: ['鬼市在找手腳乾淨的人跑腿，規矩多，錢不多。'] },
+      done: { ev: 'route.join', where: { f: 'heishui' } },
+    },
+    roam_hspay: {
+      life: 'roam', sys: 'evil', pack: 'DEV-EVIL-HS',
+      text: '骰坊牆上釘著欠黑水錢的人的借據，有人替他還清，借據當場就燒。', go: { node: 'houxiang', bld: 'hx_dice' },
+      need: { known: 'houxiang' },
+      how: { rumor: ['骰坊牆上那排借據，欠的都是鎮上的人。'] },
+      done: { ev: 'hs.payoff' },
+    },
+  };
+  if (D.GUIDE && D.GUIDE.WAYS) Object.assign(D.GUIDE.WAYS, D.EVIL_HS_WAYS);
 
   D.EVIL_STR = {
     oathKind: '投名狀',

@@ -167,7 +167,7 @@ const frameStop = (page) => page.evaluate(() => { window.__fr.on = false; const 
   const perf = {};
 
   // ===== 0. 資料（地理資料不動） =====
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0');
+  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&art=0');   // DEV-ART2-b：這套驗像素地圖（瓦片、計時、版面）；水墨畫面在 e2e-devart2b
   await page.waitForSelector('[data-testid=town]');
   const data = await page.evaluate(() => {
     const WD = window.SHL_WORLD_DATA, WO = window.SHL_WORLD, D = window.SHL_DATA;
@@ -206,7 +206,8 @@ const frameStop = (page) => page.evaluate(() => { window.__fr.on = false; const 
   check('打開地圖：預設視野倍率 16、對準灰窯原（data-page 仍是 HY）、底圖由瓦片拼成', v0.z === 16 && map0.page === 'HY' && map0.bg && map0.tiles >= 2, { v0, map0 });
   check('打開地圖到可以操作 < 500ms（標記同步畫出，瓦片之後補）：' + perf.openMs + 'ms；預設視野瓦片補齊 ' + perf.tilesMs + 'ms', perf.openMs < 500 && perf.tilesMs < 4000, perf);
   const c13 = await clickable(page, TRAVEL_IDS.filter((x) => x !== 'yachao' && x !== 'guzhong'));
-  check('預設視野：13 個已知地點都是獨立大圖示、在畫面內、點得到（沒有被字或別的東西蓋住）', map0.nodes === 13 && c13.every((x) => x[1]) && !(await has(page, 'node-yachao')) && !(await has(page, 'node-guzhong')), c13.filter((x) => !x[1]));
+  // DEV-ART2-a（SPEC-ART2 3.1）：輿圖只畫區與關卡；3 道關卡在預設視野看得到：13 → 16
+  check('預設視野：13 個已知地點＋3 道關卡都是獨立大圖示、在畫面內、點得到（沒有被字或別的東西蓋住）', map0.nodes === 16 && c13.every((x) => x[1]) && !(await has(page, 'node-yachao')) && !(await has(page, 'node-guzhong')), c13.filter((x) => !x[1]));
   const lay0 = await layoutCheck(page);
   check('預設視野：字框兩兩不重疊、不蓋圖示、不出框（' + lay0.n + ' 個）', lay0.n >= 15 && !lay0.bad.length && !lay0.out.length, { bad: lay0.bad.slice(0, 4), out: lay0.out });
   await audit(page, '預設視野');
@@ -297,7 +298,8 @@ const frameStop = (page) => page.evaluate(() => { window.__fr.on = false; const 
   check('9 個倍率 × 4 個位置：字框兩兩不重疊、不蓋可前往圖示、不出框', layBad.length === 0, layBad.slice(0, 3));
   await setView(page, 175, 141, 32); await idle(page);
   const near = await tierInfo(page);
-  check('最近倍率（32）：村、地標、野外這些小點出現了（小而淡）', Object.keys(near.types).some((t) => PT_TIER[t] === undefined), near.types);
+  // DEV-ART2-a（SPEC-ART2 3.4）：只能看的點只留城、總壇這一級（PT_TIER 0），村、地標、野外小點不再出現
+  check('最近倍率（32）：只能看的點只留城、總壇這一級，村、地標、野外小點不再出現', Object.keys(near.types).every((t) => PT_TIER[t] === 0), near.types);
   await audit(page, '倍率 32');
 
   // ===== 5. 任何看得到的倍率都能直接設目的地、趕路 =====
@@ -351,23 +353,17 @@ const frameStop = (page) => page.evaluate(() => { window.__fr.on = false; const 
   await setView(page, 111, 104, 16); await idle(page); // DEV-NODE：灰礦坡稅卡開成地點了，改用鎮西東口關；DEV-REGION2：東口關也開了，改用鎮西北口關；DEV-REGION2-B：北口關也開了，改用窮奇寨前哨（只能看）
   await page.evaluate(() => { const e = document.querySelector('[data-testid=wpt-ZZ-27]'); if (e) e.scrollIntoView(); });
   const gd = await has(page, 'wpt-ZZ-27');
-  if (gd) { await page.hover('[data-testid=wpt-ZZ-27]'); }
-  const hov = await page.evaluate(() => { const t = document.querySelector('[data-testid=wpt-ZZ-27] .wtip'); return t ? [getComputedStyle(t).visibility, t.textContent] : null; });
-  check('只能看的點（窮奇寨前哨）小而淡，滑過才出名字', gd && !!hov && hov[0] === 'visible' && hov[1] === '窮奇寨前哨', hov);
-  await page.mouse.move(mb.x + 790, mb.y + 300);
-  if (gd) await click(page, 'wpt-ZZ-27');
-  const card = await page.evaluate(() => ({ name: (document.querySelector('[data-testid=wcard-name]') || {}).textContent, status: (document.querySelector('[data-testid=wcard-status]') || {}).textContent, txt: (document.querySelector('[data-testid=wcard]') || {}).textContent || '' }));
-  check('點只能看的點出資訊卡：名稱、類型、控制勢力、「尚未開放：不能設為目的地」', card.name === '窮奇寨前哨' && /據點/.test(card.txt) && /控制：/.test(card.txt) && /尚未開放/.test(card.status), card);
+  // DEV-ART2-a（SPEC-ART2 3.4）：窮奇寨前哨（據點）不是最高一級，不再畫；資訊卡改用下面北山的點驗
+  check('只能看的點只留最高一級：窮奇寨前哨（據點）不畫', !gd);
   await page.evaluate(() => window.SHL.selectDest('ZZ-27'));
   check('未開放點不能設為目的地（selectDest 也不行）、沒有「前往」', (await st(page)).dest === null && !(await has(page, 'btn-travel')));
-  await click(page, 'wpt-ZZ-27');
-  check('再點一次收起資訊卡', !(await has(page, 'wcard')));
   // 未開放大區的點：北山
   await setView(page, 212, 40, 8); await idle(page);
   const bs = await page.evaluate(() => { const e = document.querySelector('.wmap .wpt[data-testid^=wpt-BS]'); return e ? e.getAttribute('data-testid') : null; });
   if (bs) await click(page, bs);
   const bsc = await page.evaluate(() => (document.querySelector('[data-testid=wcard-status]') || {}).textContent || '');
-  check('未開放大區（北山）的點：資訊卡寫「尚未開放」', !!bs && /尚未開放/.test(bsc), { bs, bsc });
+  const bst = await page.evaluate(() => ({ name: (document.querySelector('[data-testid=wcard-name]') || {}).textContent, txt: (document.querySelector('[data-testid=wcard]') || {}).textContent || '' })); // DEV-ART2-a：資訊卡的名稱、控制勢力改在這裡驗
+  check('未開放大區（北山）的點：資訊卡寫名稱、控制勢力、「尚未開放」', !!bs && /尚未開放/.test(bsc) && !!bst.name && /控制：/.test(bst.txt), { bs, bsc, bst });
   await audit(page, '北山＋資訊卡');
   await shot(page, 'wm2-09-closed-card.png');
   if (bs) await click(page, bs);
@@ -382,7 +378,7 @@ const frameStop = (page) => page.evaluate(() => { window.__fr.on = false; const 
   await idle(page);
   const rd = await page.evaluate(() => {
     const G = window.SHL, D = window.SHL_DATA;
-    const known = D.EDGES.filter((e) => G.known(e.a) && G.known(e.b) && !(e.stub && window.SHL_WMAP.view().z < 32)); // DEV-NODE：末端點的短路跟新地點一起，拉到最近一階才畫
+    const ST = window.SHL_SITES, known = D.EDGES.filter((e) => G.known(e.a) && G.known(e.b) && !(e.stub && (!ST.onMap(e.a) || !ST.onMap(e.b))) && !e.dark); // DEV-ART2-a：通往小地點的短路不畫（小地點不上輿圖）、暗路平常不畫
     return { known: known.length, road: known.filter((e) => e.road).length, cores: document.querySelectorAll('.wsvg .wr').length, rd: document.querySelectorAll('.wsvg .wr.rd').length, tr: document.querySelectorAll('.wsvg .wr.tr').length, all: D.EDGES.length, nsvg: document.querySelectorAll('.wsvg').length,
       dash: getComputedStyle(document.querySelector('.wsvg .wr.tr')).strokeDasharray, solid: getComputedStyle(document.querySelector('.wsvg .wr.rd')).strokeDasharray,
       w: [getComputedStyle(document.querySelector('.wsvg .wr.rd')).strokeWidth, getComputedStyle(document.querySelector('.wsvg .wr.tr')).strokeWidth], nse: document.querySelector('.wsvg .wr').getAttribute('vector-effect') };
@@ -443,25 +439,25 @@ const frameStop = (page) => page.evaluate(() => { window.__fr.on = false; const 
     ]);
     window.SHL.state.dest = null; window.SHL.toMap();
   });
-  const ap0 = await page.evaluate(() => ({ s1: !!document.querySelector('[data-testid=snode-dyn1]') }));
+  const ap0 = await page.evaluate(() => ({ s1: !!document.querySelector('[data-testid=dflag-chishi]') && !document.querySelector('[data-testid=snode-dyn1]') })); // DEV-ART2-a（3.4）：可前往的外部點改成近點那一區旁的小旗
   await setView(page, 199, 140, 2); await still(page);
   const apc = await tierInfo(page);
   await setView(page, 166, 155, 16); await still(page);
-  const ap16 = await page.evaluate(() => ({ s1: !!document.querySelector('[data-testid=snode-dyn1]'), clu: Array.from(document.querySelectorAll('.wclu.dim')).map((e) => e.textContent), s2: !!document.querySelector('[data-testid=spt-dyn2]') }));
+  const ap16 = await page.evaluate(() => ({ s1: !!document.querySelector('[data-testid=dflag-chishi]'), clu: Array.from(document.querySelectorAll('.wclu.dim')).map((e) => e.textContent), s2: !!document.querySelector('[data-testid=spt-dyn2]') }));
   await setView(page, 166, 157, 32); await still(page);
   const ap32 = await page.evaluate(() => ({ s2: !!document.querySelector('[data-testid=spt-dyn2]'), s3: !!document.querySelector('[data-testid=spt-dyn3]') }));
   const nKnown = await page.evaluate(() => Object.keys(window.SHL_DATA.NODES).filter((id) => window.SHL.known(id) && window.SHL_DATA.NODES[id].kind !== 'site' && !window.SHL_DATA.NODES[id].reg).length); // DEV-REGION2：第二區不在灰窯原的聚合裡；DEV-NODE：新地點拉到最近一階才出現，全大陸的聚合只算原本的地點
-  check('addPointSource：可前往的外部點照常顯示、跟其他地點一起聚合（全大陸「灰窯原 ' + (nKnown + 1) + '」）', ap0.s1 && apc.clus.length === 1 && new RegExp('^' + (nKnown + 1) + '\\s*灰窯原$').test(apc.clus[0]), { ap0, clus: apc.clus });
+  check('addPointSource：可前往的外部點改成近點那一區（赤石廢礦）旁的小旗，不另算一點（全大陸「灰窯原 ' + nKnown + '」）', ap0.s1 && apc.clus.length === 1 && new RegExp('^' + nKnown + '\\s*灰窯原$').test(apc.clus[0]), { ap0, clus: apc.clus });
   check('addPointSource：只能看的外部點照分級出現，擠在一起時聚合成「2 處」、拉近散開', ap16.s1 && ap16.clu.some((t) => /2 處/.test(t)) && !ap16.s2 && ap32.s2 && ap32.s3, { ap16, ap32 });
   await click(page, 'spt-dyn2');
   const apcard = await page.evaluate(() => (document.querySelector('[data-testid=wcard]') || {}).textContent || '');
   check('addPointSource：點只能看的外部點出資訊卡（名字、說明）', /流民營/.test(apcard) && /破帳篷/.test(apcard), apcard);
   await click(page, 'spt-dyn2');
   await setView(page, 166, 150, 16); await still(page);
-  await click(page, 'snode-dyn1');
-  check('addPointSource：點可前往的外部點＝把它的節點設為目的地（赤石廢礦）', (await st(page)).dest === 'chishi' && (await has(page, 'route-tip')));
+  await click(page, 'dflag-chishi');
+  check('addPointSource：點可前往的外部點（小旗）＝把它的節點設為目的地（赤石廢礦）', (await st(page)).dest === 'chishi' && (await has(page, 'route-tip')));
   await page.evaluate(() => { window.__rmSrc(); window.SHL.state.dest = null; window.SHL.toMap(); });
-  check('addPointSource 回傳的函式可以把來源拿掉', !(await has(page, 'snode-dyn1')));
+  check('addPointSource 回傳的函式可以把來源拿掉', !(await has(page, 'dflag-chishi')));
 
   // ===== 11. 斷路：颶風過後那條野徑畫成斷開並標「斷」，路線繞開 =====
   const bt = await page.evaluate(() => { const G = window.SHL; for (let d = 1; d < 200; d++) { const t = d * 1440 + 9 * 60; const b = G.blockedEdge(t); if (b) return { t, b }; } return null; });
@@ -564,7 +560,7 @@ const frameStop = (page) => page.evaluate(() => { window.__fr.on = false; const 
   // ===== 15. 舊存檔的 mapView 讀得回來（不升存檔版本） =====
   const loadMV = async (mv) => {
     await page.evaluate((mv) => { const G = window.SHL; const w = G.readRaw(); w.state.loc = 'chakou'; w.state.known = { yachao: true }; w.state.mapView = mv; w.state.scene = 'map'; w.state.dest = null; w.state.overlay = null; w.state.combat = null; w.state.event = null; w.state.loot = null; localStorage.setItem(G.SAVE_KEY, JSON.stringify(w)); }, mv);
-    await page.goto(base + 'index.html?seed=' + SEED + '&fx=0');
+    await page.goto(base + 'index.html?seed=' + SEED + '&fx=0&art=0');   // DEV-ART2-b：同上
     await page.waitForSelector('[data-testid=worldmap]');
     return view(page);
   };

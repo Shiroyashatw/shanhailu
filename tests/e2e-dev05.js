@@ -132,7 +132,7 @@ function sameCity(dom, want) {
   const base = 'http://127.0.0.1:' + srv.address().port + '/';
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: WANT_SHOTS ? 2 : 1 });
-  const page = await ctx.newPage();
+  const page = await ctx.newPage(); require('./lib-bp').patch(page); // DEV-UI2-f：沒有 bp=flat 了，點建築裡的鈕之前先走到它所在的子頁
   const consoleErrors = [];
   page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
   page.on('pageerror', (e) => consoleErrors.push('pageerror: ' + e.message));
@@ -248,6 +248,7 @@ function sameCity(dom, want) {
   await fresh(page, base);
   await page.evaluate(() => { const G = window.SHL; G.toMap(); });
   await page.waitForSelector('[data-testid=worldmap]');
+  await page.evaluate(() => { const N = window.SHL_DATA.NODES.qingwu; window.SHL_WMAP.setView({ cx: N.x, cy: N.y, z: 12 }, 0); });   // DEV-ART2-f：輿圖拉開了，先對準青霧藥林
   await page.click('[data-testid=node-qingwu]');
   await page.waitForSelector('[data-testid=route-tip]');
   const mp = await page.evaluate(() => ({

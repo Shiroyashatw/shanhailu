@@ -93,6 +93,8 @@
           { type: 'market', black: 'yahang', name: '牙行', npc: { name: '牙行門房', title: '九幽殿' }, buys: 'all', stock: [], hours: [0, 1440], need: { blackRep: 10 }, scout: '門面乾淨，帳本上全是人名。門房看了你一眼：「今天不做生客。」', box: box(130, 92, 120, 100) },
           { type: 'market', black: 'jihun', name: '寄魂鋪', npc: { name: '寄魂鋪的老婦', title: '九幽殿' }, buys: 'all', stock: [], hours: [0, 1440], need: { carry: ['r_dc', 'beast_core'] }, scout: '貨架上擺著發紅的瓶子。老婦搖頭：「你身上沒有我要的東西。」', box: box(510, 92, 120, 100) },
           { type: 'market', black: 'huangu', name: '換骨暗診', npc: { name: '換骨樓的夥計', title: '換骨樓' }, buys: 'all', stock: [], hours: [0, 1440], need: { any: [{ carry: ['jigu'] }, { rank: ['honglu', 2] }] }, scout: '地下室傳出金屬聲。夥計擋在樓梯口：「樓下沒空。」', box: box(640, 120, 120, 90) },
+          // DEV-14（SPEC-EVIL 8.2、題 7 甲）：九尾樓開棟，沿用建築框、黑夜營業；打聽、留宿、贖身、交接在 js/evil_jy.js
+          { type: 'qinglou', name: '九尾樓', npc: { name: '樓裡的管事', title: '九尾樓' }, hours: [1200, 300], box: box(500, 236, 150, 96) },
         ] },
       'YJ-17': { id: 'yanlupeng', look: 'hut', ic: 'n_site_hut', jur: 'black', hidden: true, attach: { none: true }, risk: '中', visit: '一排鹽驢拴在棚下。鹽頭坐在鹽袋上數過路的人。',
         svc: [{ type: 'market', black: 'yanlu', name: '鹽驢棚', npc: { name: '鹽頭', title: '私鹽幫' }, buys: 'all', stock: [], hours: [0, 1440] }] },
@@ -103,7 +105,8 @@
       // SPEC-NODE Q3：岔口路障等劫道與買路錢一起開。照 Q3 乙的寫法收 3 兩買路錢；硬闖＝跟斷路幫打；據點被端（人手歸 0）後不收
       'YJ-04': { id: 'luzhang', look: 'gate', attach: { via: ['chakou', 'chishi'] },
         toll: { owner: '斷路幫', fee: 3, gang: true, ask: '橫木加蒺藜擋著路，旁邊坐著客氣的人：「過路的，買路錢 {fee} 兩。」你身上只有 {have} 兩。' },
-        acts: [{ k: 'look', label: '看路障', note: '半小時', text: '橫木上綁著蒺藜，守路的人笑嘻嘻的，刀就擱在膝上。' }] },
+        acts: [{ k: 'look', label: '看路障', note: '半小時', text: '橫木上綁著蒺藜，守路的人笑嘻嘻的，刀就擱在膝上。' }],
+        svc: [{ type: 'den', name: '守路棚', npc: { name: '守路頭目', title: '斷路幫' }, hours: [0, 1440] }] }, // DEV-EVIL-QQ：窮奇寨的入口（守卡、拆路障、護送藥農在 js/evil_qq.js）
     });
   }
 

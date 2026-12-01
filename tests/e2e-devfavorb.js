@@ -33,7 +33,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const base = 'http://127.0.0.1:' + srv.address().port + '/';
   const browser = await chromium.launch();
   const errs = [];
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }); require('./lib-bp').patch(page); // DEV-UI2-f：沒有 bp=flat 了，點建築裡的鈕之前先走到它所在的子頁
   page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); page.on('pageerror', (e) => errs.push(String(e)));
   await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
 
@@ -43,7 +43,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     setF('huiyao', 45); S.silver = 3; const price = G.buyPrice(G.shopRows().find((x) => x.it.k === 'pot_hp')); buyRow('pot_hp');
     r.kin = { silver: S.silver, debt: S.favor.debt.huiyao && Object.assign({}, S.favor.debt.huiyao), pots: G.countItem('pot_hp'), price, due: day() + 10 };
     buyRow('pot_hp'); buyRow('pot_hp'); r.over = { n: S.favor.debt.huiyao.n, pots: G.countItem('pot_hp') };
-    K.emit(); r.btn = (document.querySelector('[data-testid=favor-repay]') || {}).textContent || '';
+    window.SHL_BP.go('place'); K.emit(); r.btn = (document.querySelector('[data-testid=favor-repay]') || {}).textContent || '';
     G.setTab(null); G.setTab('hy_market'); S.silver = 0; const m0 = mark(); buyRow('bread'); r.star = { n: S.favor.debt.huiyao.n, msg: since(m0) };
     return r;`);
   check('[4.3] 生面：銀兩不夠就是買不了，不記帳', c1.plain.silver === 0 && !c1.plain.debt && c1.plain.pots === 0, c1.plain);
@@ -76,12 +76,12 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('[根因] 買得成時個人關係照舊先問（老交情優先），地方好感不重記', c4.relOk.given === 1 && c4.relOk.silver === 0 && c4.relOk.pots === 1, c4.relOk);
 
   // ================= 3.2 捐輸 =================
-  const d1 = await ev(page, `reset(); at('huiyao'); G.setTab('hy_board'); K.emit(); const r = { btn: (document.querySelector('[data-testid=favor-donate]') || {}).textContent || '' };
+  const d1 = await ev(page, `reset(); at('huiyao'); G.setTab('hy_board'); window.SHL_BP.go('place'); K.emit(); const r = { btn: (document.querySelector('[data-testid=favor-donate]') || {}).textContent || '' };
     const t0 = S.world.towns.huiyao.T, s0 = S.silver; for (let i = 0; i < 3; i++) document.querySelector('[data-testid=favor-donate]').click();
     r.v = F.of('huiyao'); r.paid = s0 - S.silver; r.T = Math.round((S.world.towns.huiyao.T - t0) * 100) / 100;
     setF('huiyao', 0); S.favor.day.huiyao = { d: wd(), gain: 2.5 }; F.donate(); r.cap = F.of('huiyao');
     T(21, 10); F.donate(); r.next = F.of('huiyao');
-    G.setTab(null); G.setTab('hy_apoth'); K.emit(); r.apothBtn = !!document.querySelector('[data-testid=favor-donate]');
+    G.setTab(null); G.setTab('hy_apoth'); window.SHL_BP.go('place'); K.emit(); r.apothBtn = !!document.querySelector('[data-testid=favor-donate]');
     G.setTab(null); at('duyin'); G.setTab('dy_tower'); F.donate(); r.duyin = F.of('duyin');
     S.silver = 5; const m0 = mark(); F.donate(); r.poor = since(m0); return r;`);
   check('[捐輸] 鎮衙有「捐輸 10 兩」；捐 3 次 30 兩進灰窯財庫，好感只 +2（每日從捐輸來的最多 +2）', d1.btn === '捐輸 10 兩' && d1.paid === 30 && d1.T === 30 && d1.v === 2, d1);

@@ -113,7 +113,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   const srv = await serve();
   const base = 'http://127.0.0.1:' + srv.address().port + '/';
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }); require('./lib-bp').patch(page); // DEV-UI2-f：沒有 bp=flat 了，點建築裡的鈕之前先走到它所在的子頁
   const consoleErrors = [];
   page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
   page.on('pageerror', (e) => consoleErrors.push(String(e)));
@@ -390,7 +390,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   const p1 = await ev(page, `return { log: S.log.slice(-4).map((l) => l.text), om: S.sick && S.sick.om };`);
   check('[畫面・預兆] 條件累積到一半（發冷 2 小時）日誌給預兆「打了個寒顫，鼻子有點塞」', p1.log.some((t) => /寒顫，鼻子有點塞/.test(t)), p1);
   await shot(page, 'devsick-03-omen-log.png');
-  await ui(page, `S.cold = 0; sick('fenghan')`);
+  await ui(page, `S.cold = 0; sick('fenghan')`); // DEV-FIX-PLAY：「烹食・營火」鈕移到卡片上緣、不再被日誌蓋住，原本為它清日誌的繞路拿掉
   const p2 = await ev(page, `const c = document.querySelector('[data-testid=st-sick-fenghan]'); return { txt: c && c.textContent, tip: c && c.title, cls: c && c.className };`);
   check('[畫面・病牌] 右欄病牌：「風寒・輕」，懸浮寫影響與治法', p2.txt === '風寒輕' && /疲累累積/.test(p2.tip) && /治法/.test(p2.tip) && /sk-light/.test(p2.cls), p2);
   await shot(page, 'devsick-01-chip-light.png');
@@ -424,6 +424,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   await ui(page, `S.overlay = null`);
   // 看診鈕（藥鋪）
   await ui(page, `at('huiyao', 26, 10); sick('fuji'); G.setTab('hy_apoth')`);
+  await require('./lib-bp').reach(page, 'svc-diag'); // DEV-UI2-f：看診在看診子頁
   const p9 = await ev(page, `const b = document.querySelector('[data-testid=svc-diag]'); return { txt: b && b.textContent };`);
   check('[畫面・看診] 回春藥鋪標頭有「看診・8 兩」', /看診・8 兩/.test(p9.txt || ''), p9);
   await shot(page, 'devsick-11-diag-button.png');

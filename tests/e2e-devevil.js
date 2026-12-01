@@ -22,7 +22,7 @@ const PRE = 'const G = window.SHL, D = window.SHL_DATA, K = G._k, R = window.SHL
   + 'const at = (loc) => { S.combat = null; S.event = null; S.overlay = null; S.townTab = null; K.enterNode(loc); };'
   + 'const inB = (loc, bid) => { at(loc); G.setTab(bid); return S.townTab === bid; };'
   + 'const noon = (d) => { S.t = (d || 6) * 1440 + 11 * 60; };'
-  + 'const qqOuter = () => { inB("heitan", "heitan_0"); S.black = null; BKX().stats.stall = 1; E.scan(); E.takeOath("qiongqi"); L.act("rob", { seen: false }); R.join("qiongqi"); };'
+  + 'const qqOuter = () => { inB("luzhang", "luzhang_0"); S.black = null; BKX().stats.stall = 1; E.scan(); E.takeOath("qiongqi"); L.act("rob", { seen: false }); R.join("qiongqi"); };'
   + 'const BKX = () => window.SHL_BLACK.X();'
   + 'G._debug.calmWx(true); G._debug.forceWeather("clear");';
 const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
@@ -44,8 +44,8 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('[4.8] 追殺表三列（窮奇寨、黑水沿用 black、九幽殿）', a1.hunts === 'qiongqi,black,jiuyou', a1.hunts);
 
   // ================= [15-2] 門路 =================
-  const a2 = await ev(page, `reset(); noon(); inB('heitan', 'heitan_0'); const o = {}; o.c0 = R.canJoin('qiongqi'); o.lbl = R.gateConds('qiongqi', 0).map((c) => c.txt).join('／');
-    const n0 = S.log.length; BKX().stats.stall = 1; G.setTab(null); G.setTab('heitan_0'); o.known = E.known('qiongqi'); o.log = logs(n0); o.c1 = R.canJoin('qiongqi'); return o;`);
+  const a2 = await ev(page, `reset(); noon(); inB('luzhang', 'luzhang_0'); const o = {}; o.c0 = R.canJoin('qiongqi'); o.lbl = R.gateConds('qiongqi', 0).map((c) => c.txt).join('／');
+    const n0 = S.log.length; BKX().stats.stall = 1; G.setTab(null); G.setTab('luzhang_0'); o.known = E.known('qiongqi'); o.log = logs(n0); o.c1 = R.canJoin('qiongqi'); return o;`);
   check('[15-2] 門路沒達成：不可加入並說明（沒有門路）；條件列出門路的種類', !a2.c0.ok && /沒有門路/.test(a2.c0.why) && /黑攤成交/.test(a2.lbl), a2);
   check('[15-2] 在黑攤成交過 → 進門時記下門路、日誌一行；接著卡在投名狀', a2.known && /多看你一眼/.test(a2.log) && !a2.c1.ok && /投名狀/.test(a2.c1.why), a2);
   await page.evaluate(() => { window.SHL._k.S.overlay = null; window.SHL_ROUTE.open('qiongqi'); });
@@ -74,7 +74,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
 
   // ================= [15-5] 互斥雙向、外圍就擋；黑水不收碰過人口的人 =================
   const a5 = await ev(page, `reset(); noon(); qqOuter(); const o = {}; inB('duyin', 'dy_board'); o.dawn = R.canJoin('dawn');
-    reset(); noon(); R.ensure(); S.ident.outer.dawn = { rank: 0, since: 1, feats: [] }; inB('heitan', 'heitan_0'); BKX().stats.stall = 1; E.scan(); o.qq = R.canJoin('qiongqi');
+    reset(); noon(); R.ensure(); S.ident.outer.dawn = { rank: 0, since: 1, feats: [] }; inB('luzhang', 'luzhang_0'); BKX().stats.stall = 1; E.scan(); o.qq = R.canJoin('qiongqi');
     reset(); noon(); const b = BKX(); b.known.guishi = true; b.rep = 5; S.renlu = { tier: 0, sold: 1 }; S.t = 6 * 1440 + 21 * 60; b.raidDay = G.Time.wdayOf(S.t); inB('houxiang', 'houxiang_0'); o.hsKnown = E.known('heishui'); o.hs = R.canJoin('heishui'); o.touched = L.renluTouched(); o.bkTier = window.SHL_BLACK.tierOf(); return o;`);
   check('[15-5] 互斥雙向、外圍就擋：窮奇寨嘍囉不能入破曉；破曉協勇不能入窮奇寨', !a5.dawn.ok && /窮奇寨/.test(a5.dawn.why) && !a5.qq.ok && /破曉/.test(a5.qq.why), a5);
   check('[6.5] renluTouched（賣過散人 sold ≥1 也算）：黑水不收、黑水聲望檔位歸 0', a5.hsKnown && !a5.hs.ok && /碰過人口/.test(a5.hs.why) && a5.touched && a5.bkTier === 0, a5);
@@ -120,11 +120,11 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   // ================= [15-9] 脫離：rejoin never、追殺值、殺手、死因；賠錢了結 =================
   const a9 = await ev(page, `reset(); noon(); qqOuter(); S.rep.qiongqi = 12; R.tally('qq:top', 1); R.rankUp('qiongqi'); const o = {};
     at('huiyao'); R.leave('qiongqi'); o.h = S.hostility.qiongqi; o.mark = S.evil.mark; o.sects = S.sects.qiqi === undefined; o.label = R.mainLabel(); o.resc = L.evilRescueOk('e_qiqi', S.sects.qiqi, false);
-    inB('heitan', 'heitan_0'); o.again = R.canJoin('qiongqi'); o.oath = E.canOath('qiongqi');
+    inB('luzhang', 'luzhang_0'); o.again = R.canJoin('qiongqi'); o.oath = E.canOath('qiongqi');
     const p = { hours: 3, edges: [{ a: 'huiyao', b: 'chakou' }, { a: 'chakou', b: 'heitan' }] }; at('huiyao'); wAs(0.5); o.p = E.hunts()[0].p; o.hit = L.travelHook('huiyao', 'heitan', p); o.foes = S.event && S.event.foes;
     S.event = null; S.rep.dawn = 10; o.cover = E.hunts()[0].p[1]; wAs(0.3); o.miss = L.travelHook('huiyao', 'heitan', p); S.event = null; wReset(); S.rep.dawn = 0;
     K.startCombat(['qq_hunter'], { type: 'law', kind: 'assassin', node: 'heitan', then: 'heitan' }); o.cause = L.deathCause('戰死'); S.combat = null;
-    inB('heitan', 'heitan_0'); S.silver = 1000; o.pay = E.payHunt('qiongqi'); o.left = S.silver; o.h2 = S.hostility.qiongqi; return o;`);
+    inB('luzhang', 'luzhang_0'); S.silver = 1000; o.pay = E.payHunt('qiongqi'); o.left = S.silver; o.h2 = S.hostility.qiongqi; return o;`);
   check('[15-9] 在入口以外脫離：追殺值 40 + 寨旗沒交回 10 = 50；寨旗收走；S.sects 刪鍵、e_qiqi 不再撈；身分欄寫「曾屬窮奇寨」', a9.h === 50 && a9.mark === null && a9.sects && a9.label === '曾屬窮奇寨' && !a9.resc, a9);
   check('[15-9] rejoin never：不能再入、也不能再立投名狀', !a9.again.ok && !a9.oath, a9.again);
   check('[15-9] 追殺 ≥30：野徑每段 0.25，兩段 1−0.75² ＝ 0.4375 → 擲 0.5 不中、檔位 ≥30 照表', JSON.stringify(a9.p) === '[0.25,0.4]' && a9.hit === false, a9);

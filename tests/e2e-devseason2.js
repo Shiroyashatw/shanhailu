@@ -41,7 +41,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const base = 'http://127.0.0.1:' + srv.address().port + '/';
   const browser = await chromium.launch();
   const errs = [];
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }); require('./lib-bp').patch(page); // DEV-UI2-f：沒有 bp=flat 了，點建築裡的鈕之前先走到它所在的子頁
   page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
   page.on('pageerror', (e) => errs.push(String(e)));
   await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
@@ -143,7 +143,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('[8.2] 十二神祭祭日：窯神廟前一攤祭市（遊方市集的貨池，6 樣、各 3 件），前一天、後一天都沒有；廟裡平日賣的符照樣在', a7b.fair14 === 0 && a7b.fair15.length === 6 && a7b.inPool && a7b.keep15 && a7b.fair16 === 0, a7b.fair15);
   check('[8.2] 十二神祭協助祭禮後拿到祭餘（春：野菜 ×2）', /祭餘/.test(a7b.out || '') && a7b.ye === 2, a7b);
   await ev(page, `roll(T(0, 15, 0)); town('huiyao', 'hy_shrine', T(0, 15, 600)); K.commit(); return true;`);
-  const a7b2 = await page.evaluate(() => ({ cells: document.querySelectorAll('[data-testid^=shop-]').length, offer: !!document.querySelector('[data-testid=svc-offer]') }));
+  const a7b2 = await page.evaluate(() => { const BP = window.SHL_BP; BP.go('shop'); const cells = document.querySelectorAll('[data-testid^=shop-]').length; BP.go('pray'); return { cells, offer: !!document.querySelector('[data-testid=svc-offer]') }; }); // DEV-UI2-f：貨架、祭祀各在自己的子頁
   check('[8.2] 祭日進窯神廟：貨架出現、祭祀照舊可按', a7b2.cells > 0 && a7b2.offer, a7b2);
   await shot(page, 'devseason2-04-fest-fair.png');
   const a7c = await ev(page, `const r = {}; [[1, '夏'], [2, '秋'], [3, '冬']].forEach(([s]) => { town('huiyao', 'hy_shrine', T(s, 15, 600)); give('incense', 2); r[s] = SF.leftover(); }); return r;`);

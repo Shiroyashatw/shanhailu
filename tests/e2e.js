@@ -165,8 +165,11 @@ async function settle(page) {
   }
   return (await st(page)).scene;
 }
+// DEV-ART2-f：水墨輿圖整張拉開，預設視野只框此地附近：要點的地點先對準它（setView 收原生座標）
+const mapShow = (page, id) => page.evaluate((id) => window.SHL_WMAP.setView({ cx: window.SHL_DATA.NODES[id].x, cy: window.SHL_DATA.NODES[id].y, z: 12 }, 0), id);
 async function travelTo(page, node) {
   await page.evaluate(() => window.SHL.toMap());
+  await mapShow(page, node);
   await click(page, 'node-' + node);
   await click(page, 'btn-travel');
   const scene = await settle(page);
@@ -190,7 +193,7 @@ async function exploreUntil(page, pred, max) {
   const base = 'http://127.0.0.1:' + srv.address().port + '/';
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
-  const page = await ctx.newPage();
+  const page = await ctx.newPage(); require('./lib-bp').patch(page); // DEV-UI2-f：沒有 bp=flat 了，點建築裡的鈕之前先走到它所在的子頁
   const consoleErrors = [];
   page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
   page.on('pageerror', (e) => consoleErrors.push('pageerror: ' + e.message));
@@ -198,6 +201,9 @@ async function exploreUntil(page, pred, max) {
 
   await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0');
   await page.waitForSelector('[data-testid=town]');
+  // DEV-GUIDE-c：第一批門路上線後，客棧傳聞多半先講門路（不佔 3 格）、路上事件池多了上門（權重 2）；這一套驗的是原本的走法與版面，
+  //   開頭先切引導「只留頁」（傳聞、路上事件跟沒有門路時逐則相同），標題與取名那段之前切回全開。引導本身在 e2e-devguide*.js 驗。
+  await page.evaluate(() => window.SHL_GUIDE && window.SHL_GUIDE.uiAct('opt:2'));
   let s = await st(page), s2;
 
   // ===== 1. 開局：城鎮平面圖（街上） =====
@@ -246,7 +252,7 @@ async function exploreUntil(page, pred, max) {
   // ===== 3. 建築：天星分號（市集） =====
   await click(page, 'bld-hy_market');
   s = await st(page);
-  check('#3 #6 點建築進去：老闆頭像、名字、招呼', s.townTab === 'hy_market' && (await page.textContent('[data-testid=bld-name]')) === '天星分號' && !!(await page.$('.bface .px')) && (await page.textContent('[data-testid=say]')).length > 2);
+  check('#3 #6 點建築進去：老闆頭像、名字、招呼', s.townTab === 'hy_market' && (await page.textContent('[data-testid=bld-name]')) === '天星分號' && !!(await page.$('.bface .px, .bpface .px')) && (await page.textContent('[data-testid=say]')).length > 2);
   await audit(page, '建築・天星分號');
   const bagIdx = await shopIndexOf(page, "row.it.k==='eq' && row.it.eq.base==='bag_travel'");
   await click(page, 'shop-' + bagIdx);
@@ -275,6 +281,7 @@ async function exploreUntil(page, pred, max) {
   await audit(page, '建築・石記鐵鋪');
   await enter(page, 'hy_apoth');
   // DEV-CAMP（SPEC-CAMP 2.2、2.3）：配方卡改成藥爐面板；開局已會的 4 個藥方列在「已會的方子」，點方子自動填料、按「煉」
+  await require('./lib-bp').reach(page, 'frec-r_oil'); // DEV-UI2-f：快煉列拿掉了，點藥爐卡開工作台
   check('藥鋪：藥爐面板列出開局已會的 4 個藥方（含淬毒油、解毒丸）', (await page.$$('[data-testid^=frec-]')).length === 4 && (await has(page, 'frec-r_oil')) && (await has(page, 'frec-r_anti')));
   s = await st(page);
   await click(page, 'frec-r_hp');
@@ -348,15 +355,20 @@ async function exploreUntil(page, pred, max) {
   await click(page, 'bld-gate');
   s = await st(page);
   check('點平面圖上的出口＝離鎮到地圖', s.scene === 'map');
-  check('地圖：13 個地點可見、2 個隱藏地點不在圖上', (await page.$$('.mnode')).length === 13 && !(await has(page, 'node-yachao')) && !(await has(page, 'node-guzhong')));
+  // DEV-ART2-a（SPEC-ART2 3.1）：輿圖只畫區與關卡，3 道關卡（關前稅卡、礦坡稅卡、岔口路障）在每個倍率都看得到：13 → 16
+  const mapIds = () => page.evaluate(() => window.SHL_WMAP.points().filter((p) => !window.SHL_DATA.NODES[p.id].reg).map((p) => p.id));   // DEV-ART2-f：輿圖拉開後一個畫面看不全，改數輿圖上有哪些點
+  const ids0 = await mapIds();
+  check('地圖：16 個點可見（13 個地點＋3 道關卡）、2 個隱藏地點不在圖上', ids0.length === 16 && !ids0.includes('yachao') && !ids0.includes('guzhong') && (await page.$$('.mnode')).length >= 4, ids0);
   // DEV-10：舊區域圖 map_region（程式水平鏡像）由三層世界地圖取代。DEV-10b：行旅頁由區域 Z1-2 改為灰窯原全圖 HY（場景 id wm_HY）
-  check('地圖底圖已載入', await page.evaluate(() => window.SHL_SCENES.has('wm_HY') && document.querySelector('.map').getAttribute('data-page') === 'HY' && getComputedStyle(document.querySelector('.map')).backgroundImage.startsWith('url')));
+  await page.waitForFunction(() => !window.SHL_STAGE || ['ready', 'failed', 'off'].includes(window.SHL_STAGE.status()));   // DEV-ART2-b：水墨輿圖預設打開，底圖是舞台畫布；像素地圖時照舊驗瓦片底紋
+  check('地圖底圖已載入', await page.evaluate(() => window.SHL_SCENES.has('wm_HY') && document.querySelector('.map').getAttribute('data-page') === 'HY' && (document.querySelector('.map.ink') ? !!document.querySelector('.map [data-testid=stage]') : getComputedStyle(document.querySelector('.map')).backgroundImage.startsWith('url'))));
   check('地圖上不再標探查次數，探查鈕也不顯示次數', (await page.$$('.exd')).length === 0 && !/\d+\/\d+/.test(await page.textContent('[data-testid=btn-explore]')));
   await click(page, 'btn-continent');
   check('大陸圖：中山、四山、海外、大荒與此地', (await has(page, 'continent')) && (await page.$$('.cchip')).length === 7 && !!(await page.$('.chere')));
   await audit(page, '大陸圖');
   await shot(page, '09-continent.png');
   await click(page, 'btn-region');
+  await mapShow(page, 'yizhan');
   await click(page, 'node-yizhan');
   const tipTxt = await page.textContent('[data-testid=route-tip]');
   // DEV-05：地點詳情縮寫改全名（UI-02-05、wording-map §1），斷言由「N 小時・食 −N・疲 +N・險 X」改為完整用詞
@@ -388,7 +400,7 @@ async function exploreUntil(page, pred, max) {
   check('探查找出隱藏地點「鴉巢」', await exploreUntil(page, () => !!window.SHL.state.known.yachao, 40));
   await settle(page);
   await page.evaluate(() => window.SHL.toMap());
-  check('鴉巢出現在地圖上，而且走得到', (await has(page, 'node-yachao')) && await page.evaluate(() => window.SHL.route('chakou', 'yachao').length === 1));
+  check('鴉巢出現在地圖上，而且走得到', (await mapIds()).includes('yachao') && await page.evaluate(() => window.SHL.route('chakou', 'yachao').length === 1));
   await refresh(page);
   await travelTo(page, 'yachao');
   await enter(page, 'yc_nest');
@@ -477,6 +489,7 @@ async function exploreUntil(page, pred, max) {
   await page.evaluate(() => { const G = window.SHL; G.state.combat = null; G.state.corrupt = 0; G.enterHere(); G.save(); });
 
   // ===== 11. 戰鬥演出（開啟動畫） =====
+  await page.evaluate(() => window.SHL_GUIDE && window.SHL_GUIDE.uiAct('opt:0')); // DEV-GUIDE-c：切回全開
   await page.goto(base + 'index.html');
   await page.waitForSelector('[data-testid=wild]');
   await page.evaluate(() => { const G = window.SHL; G.state.hp = G.maxHp(); G._debug.startCombat(['corpse'], { type: 'wild', node: 'qingwu' }); G.setOverlay(null); });

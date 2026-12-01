@@ -234,7 +234,7 @@ async function shot(page, name) {
     out.p2 = pt(); const L = DY.SLOTS[s.slot];
     // 設為目的地：人在灰窯 → 目的地是近點，route() 有路；到了近點才「前往」
     S.loc = 'huiyao'; G.enterHere(); G.toMap(); DY.setGoal(s.id); out.dest = S.dest; out.route = G.route('huiyao', S.dest).stops; out.slotXY = [L.x, L.y];
-    window.SHL_WMAP.setView({ cx: L.x, cy: L.y, z: 32 }, 0); out.dom = !!document.querySelector('[data-testid="snode-' + s.id + '"], [data-testid="wpt-' + s.id + '"]'); // 整合 DEV-MAP2：動態點經 SHL_WMAP.addPointSource 畫在連續縮放的地圖上
+    window.SHL_WMAP.setView({ cx: window.SHL_DATA.NODES.chakou.x, cy: window.SHL_DATA.NODES.chakou.y, z: 32 }, 0); /* DEV-ART2-f：小旗在近點旁，對準近點看 */ const fl = document.querySelector('[data-testid="dflag-chakou"]'); out.dom = !!fl && fl.dataset.ids.split(',').includes(s.id) && !document.querySelector('[data-testid="snode-' + s.id + '"]'); // 整合 DEV-MAP2：動態點經 SHL_WMAP.addPointSource 畫在連續縮放的地圖上；DEV-ART2-a（3.4）：已知的動態點改成近點那一區旁的小旗
     // 市集生成當日玩家在鎮上 → 日誌一行、known = 1
     S.loc = 'huiyao'; G.enterHere(); const n0 = S.log.length; const f = DY.force('fair', 'Z2-A2-S03'); out.fairKnown = f.known; out.fairLog = S.log.slice(n0).map((l) => l.text).join('｜');
     return out;
@@ -242,7 +242,7 @@ async function shot(page, name) {
   check('AC-DYN-13 新點 known = 0：地圖點來源（mapPoints）不回傳', a13.p0 === null, a13);
   check('AC-DYN-13 聽到 site 傳聞 → known 1：只回傳近點位置、state rumor、不能設為目的地', a13.k1 === 1 && a13.p1 && a13.p1.state === 'rumor' && a13.p1.travel === null && a13.p1.near === 'chakou' && /野徑岔口/.test(a13.rumorText || ''), a13.p1);
   check('AC-DYN-13 查探該傳聞 → known 2：回傳該格的 Z0 座標、state known、travel＝近點', a13.k2 === 2 && a13.p2 && a13.p2.state === 'known' && a13.p2.x === a13.slotXY[0] && a13.p2.y === a13.slotXY[1] && a13.p2.travel === 'chakou' && a13.p2.icon === 'n_dyn_camp', a13.p2);
-  check('6.3 設為目的地：目的地是近點（野徑岔口）、route() 走得到；新地圖（addPointSource）也畫出這個點', a13.dest === 'chakou' && a13.route && a13.route[a13.route.length - 1] === 'chakou' && a13.dom, a13);
+  check('6.3 設為目的地：目的地是近點（野徑岔口）、route() 走得到；新地圖（addPointSource）在野徑岔口旁畫一面小旗', a13.dest === 'chakou' && a13.route && a13.route[a13.route.length - 1] === 'chakou' && a13.dom, a13);
   check('AC-DYN-13 市集生成時玩家在鎮上 → 日誌一行、known = 1', a13.fairKnown === 1 && /遊方市集/.test(a13.fairLog), a13);
 
   // ================= AC-DYN-14 探查順序 =================
@@ -301,10 +301,10 @@ async function shot(page, name) {
   await reset();
   const a16 = await run(() => {
     const G = window.SHL, S = G.state, DY = window.SHL_DYN; const out = {};
-    ['relic', 'ruin'].forEach((k, i) => { const s = DY.force(k, i ? 'Z2-A4-S03' : 'Z2-A3-S04'); s.known = 2; S.loc = s.near; G.enterHere(); DY.go(s.id); if (S.scene === 'combat') { S.combat.enemies.forEach((e) => G._debug.killEnemy(e)); G._debug.victory(); G.lootDone(); } out[k] = { scene: S.scene, enter: Array.from(document.querySelectorAll('button')).filter((b) => /進入|深入/.test(b.textContent)).length, note: /進不去/.test(document.querySelector('[data-testid=dyn-panel]').textContent) }; DY.leave(); });
+    ['relic', 'ruin'].forEach((k, i) => { const s = DY.force(k, i ? 'Z2-A4-S03' : 'Z2-A3-S04'); s.known = 2; S.loc = s.near; G.enterHere(); DY.go(s.id); if (S.scene === 'combat') { S.combat.enemies.forEach((e) => G._debug.killEnemy(e)); G._debug.victory(); G.lootDone(); } out[k] = { scene: S.scene, enter: document.querySelectorAll('[data-testid=dyn-act-enter]').length, note: /進不去/.test(document.querySelector('[data-testid=dyn-panel]').textContent) }; DY.leave(); });
     return out;
   });
-  check('AC-DYN-16 遺跡、廢墟沒有「進入」鈕（第 6 期才有入口）', a16.relic.scene === 'dynsite' && a16.relic.enter === 0 && a16.ruin.enter === 0 && a16.relic.note && a16.ruin.note, a16);
+  check('AC-DYN-16（DEV-FIX-PLAY 改：SPEC-DUN 8.4 入口已開）遺跡、廢墟有「進去」鈕、不再寫「進不去」（進去之後的流程見 tests/e2e-devfixplay.js）', a16.relic.scene === 'dynsite' && a16.relic.enter === 1 && a16.ruin.enter === 1 && !a16.relic.note && !a16.ruin.note, a16);
 
   // ================= AC-DYN-17 存檔 =================
   await reset();
@@ -359,17 +359,19 @@ async function shot(page, name) {
     S.loc = 'huiyao'; G.enterHere(); G.toMap();
     const N = D.NODES[s.near], L = DY.SLOTS[s.slot]; window.SHL_WMAP.setView({ cx: N.x, cy: N.y, z: 16 }, 0);
     const p = DY.mapPoints().find((q) => q.id === s.id), c = document.querySelector('[data-testid="warea-' + s.id + '"]');
-    out.pt = p && { x: p.x, y: p.y, area: p.area, state: p.state }; out.node = [N.x, N.y]; out.slot = [L.x, L.y];
+    // DEV-ART2-f：水墨輿圖拉開了：圓心、空位都換成畫面上的位置再比（像素輿圖兩者相同）
+    const IG = window.SHL_INKGEO && window.SHL_INKGEO.on() ? window.SHL_INKGEO : null, disp = (k) => { const q = DY.SLOTS[k]; return IG ? IG.beside(q.near, q.x, q.y, q.h) : [q.x, q.y]; };
+    out.pt = p && { x: p.x, y: p.y, area: IG ? IG.nearR(s.near) : p.area, state: p.state }; out.node = window.SHL_SITES.posOf(s.near); out.slot = disp(s.slot);
     out.circle = c && { cx: +c.getAttribute('data-x'), cy: +c.getAttribute('data-y'), r: +c.getAttribute('data-r'), rings: c.querySelectorAll('circle').length };
-    out.slotIn = !!out.circle && Math.hypot(L.x - out.circle.cx, L.y - out.circle.cy) < out.circle.r;
+    out.slotIn = !!out.circle && Math.hypot(out.slot[0] - out.circle.cx, out.slot[1] - out.circle.cy) < out.circle.r;
     // 同一近點的所有空位都在圈裡（半徑不洩漏是哪一格）
-    out.allIn = !!out.circle && Object.keys(DY.SLOTS).filter((k) => DY.SLOTS[k].near === s.near).every((k) => Math.hypot(DY.SLOTS[k].x - out.circle.cx, DY.SLOTS[k].y - out.circle.cy) < out.circle.r);
+    out.allIn = !!out.circle && Object.keys(DY.SLOTS).filter((k) => DY.SLOTS[k].near === s.near).every((k) => Math.hypot(disp(k)[0] - out.circle.cx, disp(k)[1] - out.circle.cy) < out.circle.r);
     const br = c && c.getBoundingClientRect(); out.px = br ? Math.round(br.width) : 0;
     s.known = 2; G.toMap(); out.after = !!document.querySelector('[data-testid="warea-' + s.id + '"]');
     s.known = 1; G.toMap(); window.SHL_WMAP.setView({ cx: N.x, cy: N.y, z: 16 }, 0);
     return out;
   });
-  check('FIX-DYN 地圖：known 1 的點在近點一帶畫一圈模糊範圍（同心圓疊出濃淡、圓心＝近點、真正的格在圈內、同近點所有空位都在圈內、畫面上夠大）', !!ra.circle && ra.circle.cx === ra.node[0] && ra.circle.cy === ra.node[1] && ra.circle.r === ra.pt.area && ra.circle.rings >= 3 && ra.slotIn && ra.allIn && ra.px >= 40, ra);
+  check('FIX-DYN 地圖：known 1 的點在近點一帶畫一圈模糊範圍（同心圓疊出濃淡、圓心＝近點、真正的格在圈內、同近點所有空位都在圈內、畫面上夠大）', !!ra.circle && Math.abs(ra.circle.cx - ra.node[0]) < 0.06 && Math.abs(ra.circle.cy - ra.node[1]) < 0.06 && Math.abs(ra.circle.r - ra.pt.area) < 0.06 && ra.circle.rings >= 3 && ra.slotIn && ra.allIn && ra.px >= 40, ra);
   check('FIX-DYN 地圖：標上（known 2）以後範圍拿掉、改畫在該格', ra.after === false, ra);
   if (WANT_SHOTS || process.env.FIXDYN_SHOTS) {
     const dir = path.join(ROOT, 'docs/evidence/shots-fixdyn-1129'); fs.mkdirSync(dir, { recursive: true });

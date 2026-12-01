@@ -9,7 +9,6 @@
 .lawstrip .lw.warm { color: var(--gold); }
 .lawstrip .lw.hot { color: var(--red); font-weight: 700; }
 /* 建築標頭的小鈕 */
-.btitle .lawbtn { display: block; height: 22px; margin-top: 6px; padding: 0 8px; font-size: 12px; }
 /* 「善惡與通緝」總覽 */
 .lawpanel { height: 560px; overflow-y: auto; }
 .lawpanel h3 { margin: 12px 0 4px; font-size: 13px; color: var(--gold); }

@@ -66,7 +66,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     alias: [D.SITE_ALIAS['GD-31'].join(), D.SITE_ALIAS['GD-33'].join()].join('|'), job: D.ROUTES.dawn.jobs.filter((j) => j.op === 'renlu').map((j) => j.at.join() + ':' + D.MIL.OP_REP.renlu).join(),
     camp: S.world.refugee.camp, power: R.power() };`);
   check('[載入] 動作類別：販人 adult；提醒、贖身、救人 care；NEVER_CARE 不衝突', a0.rl && a0.acts === 'adult,care,care,care' && a0.bad === 0, a0);
-  check('[載入] 世間誌事件只接在尾端（DEV-HAND、casino 之後）；帳頁、牙行打手（劫匪數值）', a0.evs === 'returned,casino_big,casino_pot,rescued,sent,vanish,noreturn,renqi,resign' /* 順序定在 js/npc_data.js；已上線的 casino 兩個序號不能動 */ && a0.page === 'quest,parcel' && a0.thug === 'true,牙行打手', a0);
+  check('[載入] 世間誌事件只接在尾端（DEV-HAND、casino 之後）；帳頁、牙行打手（劫匪數值）', a0.evs.indexOf('returned,casino_big,casino_pot,rescued,sent,vanish,noreturn,renqi,resign') === 0 /* DEV-EVIL-HS：尾端可以再接（debt、debtfree）； 順序定在 js/npc_data.js；已上線的 casino 兩個序號不能動 */ && a0.page === 'quest,parcel' && a0.thug === 'true,牙行打手', a0);
   check('[載入] GD-31 守關營房 → 關樓、GD-33 關內難民棚 → 渡陰募兵處；破曉軍令「查人路」在渡陰募兵處、聲望 +2', a0.alias === 'duyin,dy_tower|duyin,dy_board' && a0.job === 'dy_board:2', a0);
   check('[驗收 1] 起手：難民棚 60、九幽殿勢頭 50', a0.camp === 60 && a0.power === 50, a0);
 
@@ -185,11 +185,12 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('[9.4 兵源] 渡陰關人路面板（守關營房）贖人 30 兩', a12.bing === '30,res', a12);
   check('[9.4 換骨] 闖換骨暗診地下室：夥計 ×2（逃兵數值），人救出、換骨樓記仇', a12.en === 'deserter,deserter' && /^(res,?)+$/.test(a12.hg) && a12.grudge === true, a12);
   check('[9.4 祭品] 祭窟打到最深一層才救得出；拜裂教勢頭 −5（送達時 +2）', /missing/.test(a12.notYet) && /^(res,?)+$/.test(a12.jp) && a12.cult === 47, a12);
-  const a13 = await ev(page, `reset(); const o = order('qinglou'); move(o); hand(o); at('houxiang'); const YH = Object.keys(D.BUILDINGS).find((b) => D.BUILDINGS[b].name === '牙行'); G.setTab(YH);
-    const [a, b] = o.pids; const L = R.bldActs(YH).map((x) => x.k + ':' + x.note).join('|'); const s0 = S.silver; act(YH, 'rl_redeem:' + a); const c1 = s0 - S.silver;
-    setT(day() + 31, 12); const s1 = S.silver; act(YH, 'rl_redeem:' + b); const c2 = s1 - S.silver;
+  // DEV-14 開棟（SPEC-EVIL 8.2、題 7 甲）：贖身從牙行搬進後巷的九尾樓（黑夜營業）；牙行不再列贖身
+  const a13 = await ev(page, `reset(); const o = order('qinglou'); move(o); hand(o); setT(day(), 21); at('houxiang'); const YH = Object.keys(D.BUILDINGS).find((b) => D.BUILDINGS[b].name === '牙行'), QL = D.JY.QL;
+    const [a, b] = o.pids; const L = R.bldActs(YH).filter((x) => /^rl_redeem/.test(x.k)).length; G.setTab(QL); const paid = () => +((S.log.slice(-4).map((l) => l.text).join('').match(/付了 (\\d+) 兩/) || [])[1]); window.SHL_JY.redeem(a); const c1 = paid();
+    setT(day() + 31, 21); at('houxiang'); G.setTab(QL); window.SHL_JY.redeem(b); const c2 = paid();
     return { L, c1, c2, st: [P(a).status, P(b).status, R.renqi(a)].join(), k: kLog() };`);
-  check('[9.4／8.2 九尾樓贖身] 開棟前在牙行辦：30 日內 80 兩、之後 120 兩；贖出去掉人契、算救下被賣的人', a13.c1 === 80 && a13.c2 === 120 && a13.st === 'res,res,false' && /rescue_sold/.test(a13.k), a13);
+  check('[9.4／8.2 九尾樓贖身] 開棟後在九尾樓辦（牙行不再列）：30 日內 80 兩、之後 120 兩；贖出去掉人契、算救下被賣的人', a13.L === 0 && a13.c1 === 80 && a13.c2 === 120 && a13.st === 'res,res,false' && /rescue_sold/.test(a13.k), a13);
 
   // ================= 揭發三段、端窩（9.5、9.6、驗收 22） =================
   const a14 = await ev(page, `reset(); X().shutUntil = -1; const b = order('bing'); move(b); hand(b); const q = order('qinglou'); move(q); hand(q); K.addItem({ k: 'ledger_page', n: 5 });

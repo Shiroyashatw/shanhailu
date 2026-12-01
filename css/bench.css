@@ -1,0 +1,81 @@
+/* DEV-UI2-b 工作台（js/ui_bench.js；SPEC-UI2 6.1）：中欄主體 140–636 一整頁，標頭、狀態列、日誌留著 */
+.overlay.bench { position: absolute; left: 6px; top: 140px; width: 784px; height: 496px; z-index: 30; background: #131210; padding: 0; border: 0; box-shadow: none; } /* 沿用 .overlay（各套版面稽核靠它認出「蓋在上面的那一層」），樣式蓋回整頁 */
+.bench.wild { border-top: 1px solid var(--gold-d); }
+.cpan.bnch { width: 784px; height: 496px; }
+.bn-top { position: absolute; left: 0; top: 0; width: 784px; height: 26px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line-soft); }
+.bnch .bn-back { position: static; height: 22px; padding: 0 8px; }
+.bn-back small, .bnch .btn small { margin-left: 5px; font-size: 10px; font-weight: 400; opacity: .7; }
+.bn-ttl { font-family: var(--serif); font-size: 16px; color: var(--gold); letter-spacing: 1px; white-space: nowrap; }
+.overlay.bench h2.bn-ttl { margin: 0; font-size: 16px; display: flex; align-items: center; gap: 10px; min-width: 0; overflow: hidden; }
+.bn-sub { font-family: "SHL Sans", "Noto Sans TC", sans-serif; letter-spacing: 0; font-weight: 400; font-size: 12px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bn-steps { position: absolute; left: 0; top: 29px; width: 784px; height: 16px; display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-3); white-space: nowrap; overflow: hidden; }
+.bn-steps span.ok { color: var(--jade); }
+.bn-steps span.cur { color: #1a1408; background: var(--gold); padding: 0 6px; font-weight: 700; }
+.bn-steps i { font-style: normal; color: var(--ink-3); }
+.bn-steps em { font-style: normal; margin-left: 10px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; }
+.bn-mats { position: absolute; left: 0; top: 50px; width: 172px; height: 240px; overflow-x: hidden; overflow-y: auto; }
+.bn-mats .cell { width: 40px; height: 40px; cursor: pointer; }
+.bn-mats .cttl { width: 168px; overflow: hidden; text-overflow: ellipsis; }
+.bn-stage { position: absolute; left: 180px; top: 50px; width: 360px; height: 240px; border: 1px solid var(--line); box-sizing: content-box; overflow: hidden; }
+.bn-stage canvas { position: absolute; left: 0; top: 0; width: 360px; height: 240px; image-rendering: pixelated; }
+.bn-stage .bn-slot { width: 40px; height: 40px; z-index: 2; background: rgba(16, 14, 11, .78); }
+.bn-stage .bn-slot.empty { background: rgba(16, 14, 11, .55); border-style: dashed; color: #6e6656; }
+.bn-stage .bn-slot.fed .px, .bn-stage .bn-slot.fed .n { visibility: hidden; }
+.bn-stage .bn-slot.fed { border-style: dashed; border-color: var(--line-soft); }
+.bn-stage .bn-slot.bn-in .px { animation: bn-drop .28s ease-in; }
+@keyframes bn-drop { from { transform: translateY(-34px) scale(.7); opacity: .2; } 70% { transform: translateY(2px); opacity: 1; } to { transform: none; } }
+.bn-cap { position: absolute; right: 6px; top: 4px; font-size: 11px; color: var(--ink-3); text-shadow: 0 0 2px #000; }
+.bn-stage.shake { animation: bn-shake .09s linear infinite; }
+@keyframes bn-shake { 0% { transform: translate(3px, -2px); } 50% { transform: translate(-3px, 2px); } 100% { transform: translate(2px, 1px); } }
+.bn-float, .bn-prod { position: absolute; left: 0; top: 0; width: 32px; height: 32px; z-index: 3; pointer-events: none; transform-origin: 16px 16px; }
+.bn-prod { width: 34px; height: 34px; border: 1px solid var(--line); background: var(--cell); display: flex; align-items: center; justify-content: center; z-index: 4; }
+.bn-prod.r-blue { border-color: var(--r-blue); box-shadow: 0 0 10px var(--r-blue); }
+.bn-prod.r-rare { border-color: var(--r-rare); box-shadow: 0 0 12px var(--r-rare); }
+.bn-prod.r-legend { border-color: var(--r-legend); box-shadow: 0 0 14px var(--r-legend); }
+.bn-learn { position: absolute; left: 70px; right: 70px; top: 54px; padding: 3px 0; text-align: center; font-family: var(--serif); font-size: 15px; font-weight: 700; color: #fff3c8; background: rgba(40, 30, 8, .82); border: 1px solid var(--gold); box-shadow: 0 0 12px #e8d080; z-index: 4; pointer-events: none; }
+.bn-off { position: absolute; left: 0; top: 0; width: 360px; height: 240px; z-index: 3; background: rgba(18, 17, 15, .72); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; }
+.bn-off b { font-size: 14px; color: var(--red); }
+.bn-off span { font-size: 12px; color: var(--ink-2); }
+.bn-side { position: absolute; left: 548px; top: 50px; width: 236px; height: 246px; }
+.bnch .bn-side .cchip { width: auto; }
+.bn-prev.cprev { position: absolute; left: 0; top: 84px; width: 236px; height: 72px; padding: 3px 6px; line-height: 16px; font-size: 11px; }
+.bnch .bn-prev > div { white-space: normal; max-height: 32px; overflow: hidden; }
+.bnch .bn-prev > div[data-testid=fknown], .bnch .bn-prev > div[data-testid=fest] { white-space: nowrap; text-overflow: ellipsis; }
+.bnch .cbrew { font-family: var(--serif); font-size: 18px; letter-spacing: 6px; }
+.bn-row { position: absolute; left: 0; top: 204px; width: 236px; display: flex; flex-wrap: wrap; gap: 4px; }
+.bnch .bn-row .btn, .bnch .bn-cbtns .btn { position: static; height: 22px; padding: 0 7px; font-size: 12px; }
+.bn-recs { position: absolute; left: 0; top: 298px; width: 784px; height: 198px; overflow-y: auto; overflow-x: hidden; border-top: 1px solid var(--line-soft); padding-top: 4px; box-sizing: border-box; }
+.bn-recs .cttl { top: 4px !important; }
+.bn-recs .btn { position: absolute; }
+.bn-card { position: absolute; left: 30px; right: 30px; bottom: 8px; max-height: 226px; overflow-y: auto; z-index: 5; background: rgba(16, 15, 12, .94); border: 2px solid var(--line); padding: 8px 10px 8px 58px; box-sizing: border-box; min-height: 92px; animation: bn-in .18s ease-out; }
+@keyframes bn-in { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+.bn-card.g-blue { border-color: var(--r-blue); } .bn-card.g-rare { border-color: var(--r-rare); } .bn-card.g-legend { border-color: var(--r-legend); box-shadow: 0 0 16px var(--r-legend); }
+.bn-card.blast { border-color: var(--red); padding-left: 10px; }
+.bn-card .bn-cico { left: 10px; top: 10px; width: 40px; height: 40px; }
+.bn-cname { display: block; font-family: var(--serif); font-size: 16px; color: var(--ink); }
+.bn-cname.g-blue { color: var(--r-blue); } .bn-cname.g-rare { color: var(--r-rare); } .bn-cname.g-legend { color: var(--r-legend); }
+.bn-card.blast .bn-cname { font-size: 18px; }
+.bn-cgrade { font-size: 11px; color: var(--ink-3); }
+.bn-card p { margin: 3px 0 0; font-size: 12px; line-height: 16px; color: var(--ink-2); white-space: normal; }
+.bn-card p.gold { color: var(--gold); font-weight: 700; } .bn-card p.red { color: var(--red); } .bn-card p.jade { color: var(--jade); }
+.bn-rows { margin: 4px 0 0; padding: 0 0 0 2px; list-style: none; font-size: 12px; line-height: 15px; color: var(--ink-2); }
+.bn-rows li { animation: bn-in .2s ease-out both; }
+.bn-cbtns { display: flex; gap: 6px; margin-top: 6px; }
+.bench-veil { position: fixed; inset: 0; z-index: 900; cursor: pointer; }
+.bnch .btn:focus-visible, .bnch .frec:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+/* DEV-UI2-e：先選圖樣的技能（鍛爐、皮架）：圖樣那塊在最上面，材料、器具、這一爐往下挪 */
+.bn-pk .bn-recs { top: 50px; height: var(--rh, 140px); border-top: 0; border-bottom: 1px solid var(--line-soft); padding-top: 0; }
+.bn-pk .bn-recs .cttl { top: 0 !important; }
+.bn-pk .bn-mats, .bn-pk .bn-stage, .bn-pk .bn-side { top: var(--rt, 196px); }
+.bn-card.bad { border-color: #8a3a2c; }
+.bn-off .btn { position: static; height: 24px; padding: 0 10px; font-size: 13px; }
+.bnch .bn-row .btn[data-testid=btn-forge-sign], .bnch .bn-row .btn[data-testid=btn-tan] { width: auto; }
+.bpagain { position: absolute; z-index: 2; height: 22px; padding: 0 8px; font-size: 12px; }
+/* DEV-UI2-f：結果卡縮小、半透明，看得出底下的器具；悟出的光加強；鍛爐、皮架最底下的兩行說明 */
+.bn-card { left: 56px; right: 56px; background: rgba(16, 15, 12, .8); min-height: 0; }
+.bn-learn { box-shadow: 0 0 10px 2px #f0d68a, 0 0 28px 8px rgba(240, 200, 90, .55); animation: bn-glow 1.1s ease-in-out infinite alternate; }
+@keyframes bn-glow { from { box-shadow: 0 0 8px 2px #f0d68a, 0 0 18px 4px rgba(240, 200, 90, .4); } to { box-shadow: 0 0 14px 4px #fff1b8, 0 0 36px 12px rgba(240, 200, 90, .7); } }
+.bn-card p.gold { text-shadow: 0 0 8px rgba(240, 200, 90, .8); }
+.bn-foot { position: absolute; left: 0; width: 784px; padding: 6px 0 0; border-top: 1px solid var(--line-soft); }
+.bn-foot p { margin: 0 0 3px; font-size: 12px; line-height: 17px; color: var(--ink-3); }
+@media (prefers-reduced-motion: reduce) { .bn-learn { animation: none; } }

@@ -1,0 +1,232 @@
+/* DEV-ART2-b 舞台與水墨輿圖（原 css/style.css 檔尾的 DEV-MAP-INK 區塊搬來這裡）。.wmap.ink 只在水墨輿圖打開時出現；工具列的「水墨」鈕兩種模式都有 */
+.wbtn.wink { padding: 0 6px; }
+.wbtn.wink.fail { opacity: .55; text-decoration: line-through; }
+.wm-ink { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; }
+.wmap.ink { background-color: #ece5d4; background-image: none !important; }
+.wmap.ink .wr-cas { stroke: #ece5d4; stroke-opacity: .7; }
+.wmap.ink .wr.rd { stroke: #2b2620; stroke-width: 2.4; stroke-opacity: .85; }
+.wmap.ink .wr.tr { stroke: #5a4a38; stroke-width: 1.3; stroke-dasharray: 5 3; stroke-opacity: .8; }
+.wmap.ink .wr.r2 { stroke: #8a5a2c; }
+.wmap.ink .wr.r3 { stroke: #a8332a; }
+.wmap.ink .wsvg.far .wr.rd:not(.on) { stroke-width: 1.4; }
+.wmap.ink .wr-glow { stroke: #a8332a; stroke-opacity: .16; }
+.wmap.ink .mnode { border: 1px solid #2b2620; background: rgba(236, 229, 212, .92); box-shadow: 0 0 0 1px rgba(236, 229, 212, .7), 1px 2px 0 rgba(43, 38, 32, .25); }
+.wmap.ink .mnode:hover { border-color: #a8332a; }
+.wmap.ink .mnode.cur { border: 2px solid #a8332a; box-shadow: 0 0 0 2px rgba(236, 229, 212, .85), 0 0 10px rgba(168, 51, 42, .45); }
+.wmap.ink .mnode.dest { border: 2px solid #1e1b17; background: #f6f0e2; }
+.wmap.ink .mlabel { background: rgba(236, 229, 212, .88); border: none; border-bottom: 1px solid rgba(43, 38, 32, .5); color: #1e1b17; font-family: var(--serif); }
+.wmap.ink .mlabel.curl, .wmap.ink .mlabel:hover { color: #a8332a; border-color: #a8332a; }
+.wmap.ink .here { background: #a8332a; color: #f6f0e2; font-family: var(--serif); }
+.wmap.ink .here.destl { background: #1e1b17; color: #f6f0e2; }
+.wmap.ink .wtitle { color: rgba(30, 27, 23, .55); text-shadow: 0 0 4px rgba(236, 229, 212, .9); }
+.wmap.ink .wclu { border: 1px solid #2b2620; background: rgba(236, 229, 212, .94); color: #1e1b17; box-shadow: 1px 2px 0 rgba(43, 38, 32, .25); }
+.wmap.ink .wclu .wclu-n { background: #a8332a; color: #f6f0e2; box-shadow: none; }
+.wmap.ink .wclu.dim { border-color: rgba(43, 38, 32, .4); color: #4a4238; background: rgba(236, 229, 212, .8); }
+.wmap.ink .wlbl, .wmap.ink .wlbl.nb { color: #3a342c; background: rgba(236, 229, 212, .8); border-color: rgba(43, 38, 32, .3); }
+.wmap.ink .wpt { opacity: .9; filter: sepia(.4) saturate(.7); background: rgba(246, 240, 226, .9); border: 1px solid rgba(43, 38, 32, .55); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.wmap.ink .wpt:hover, .wmap.ink .wpt.sel { border-color: #a8332a; }
+.wmap.ink .cchip { background: rgba(236, 229, 212, .9); color: #3a342c; border-color: rgba(43, 38, 32, .45); }
+.wmap.ink .cchip.on { color: #a8332a; border-color: #a8332a; }
+.wmap.ink .wbrk { background: #f6f0e2; color: #a8332a; border-color: #a8332a; }
+.stage-note { position: absolute; right: 8px; top: 44px; z-index: 30; max-width: 300px; padding: 4px 8px; background: rgba(16, 14, 11, .92); border: 1px solid #a8332a; color: #f3ecdb; font-size: 12px; line-height: 16px; pointer-events: none; }
+.wmap.ink[data-mood~=night] .wr-cas { stroke: #3b3c42; stroke-opacity: .6; }
+.wmap.ink[data-mood~=night] .wr.tr { stroke: #24221f; }
+/* DEV-ART2-c 輿圖立牌、裱框、角落題款、趕路小人。.wmap.st＝立牌畫在舞台上（DOM 的點變成透明的可點區，名牌與此地、目的地照舊） */
+.wmap.ink::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; border: 7px solid #2a2017; box-shadow: inset 0 0 0 1px #8a6a3c, inset 0 0 0 3px rgba(236, 229, 212, .35), inset 0 0 22px 4px rgba(70, 50, 28, .42); }
+.wmap.ink { box-shadow: 0 0 0 1px #0b0a08; }
+.wmap.st .mnode, .wmap.st .mnode:hover, .wmap.st .mnode.cur, .wmap.st .mnode.dest, .wmap.st .mnode.rum, .wmap.st .mnode.tide { background: transparent; border: none; box-shadow: none; }
+.wmap.st .mnode > * { visibility: hidden; }
+.wmap.st .mnode::after { content: ''; position: absolute; left: 6%; right: 6%; bottom: -4px; height: 9px; border-radius: 50%; pointer-events: none; }
+.wmap.st .mnode:hover::after { border: 1px solid rgba(168, 51, 42, .7); }
+.wmap.st .mnode.cur::after { border: 2px solid rgba(168, 51, 42, .85); }
+.wmap.st .mnode.dest::after { border: 2px dashed rgba(30, 27, 23, .8); }
+.wmap.st .mnode.rum::after, .wmap.st .mnode.tide::after { border: 2px dotted rgba(168, 51, 42, .8); }
+.wmap.st .mnode.minor::before { content: ''; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3px 0 0 -3px; border-radius: 50%; background: #2b2620; box-shadow: 0 0 0 2px rgba(236, 229, 212, .85); }
+.wmap.st .mnode.minor::after { display: none; }
+.wm-title { position: absolute; left: 14px; top: 12px; z-index: 3; pointer-events: none; display: flex; flex-direction: column; align-items: center; width: 30px; font-family: var(--serif); color: rgba(30, 27, 23, .82); text-shadow: 0 0 3px rgba(236, 229, 212, .9); }
+.wm-title b { display: block; width: 1em; font-size: 21px; line-height: 25px; word-break: break-all; text-align: center; }
+.wm-title span { display: block; width: 1em; font-size: 9px; line-height: 11px; word-break: break-all; color: rgba(30, 27, 23, .6); margin-top: 4px; }
+.wm-title i { display: block; width: 1em; word-break: break-all; text-align: center; font-style: normal; font-size: 10px; font-weight: 700; line-height: 12px; margin-top: 4px; padding: 3px 2px; background: rgba(178, 50, 34, .86); color: #f6f0e2; text-shadow: none; }
+.wmap[data-mood~=night] .wm-title { color: rgba(236, 229, 212, .78); text-shadow: 0 0 3px rgba(20, 18, 16, .9); }
+.wmap.trip .warr { display: none; }
+.trip-layer { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.trip-w { position: absolute; left: 0; top: 0; transform-origin: 50% 100%; }
+.trip-w img { position: relative; width: 100%; height: 100%; image-rendering: pixelated; display: block; }
+.trip-w::before { content: ''; position: absolute; left: -15%; right: -15%; bottom: -3px; height: 6px; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(20, 18, 16, .45), rgba(20, 18, 16, 0) 70%); }
+.trip-w.night img { filter: brightness(.62) saturate(.6); }
+.trip-w.night::after { content: ''; position: absolute; left: -110%; top: 0; width: 320%; height: 120%; border-radius: 50%; background: radial-gradient(circle at 50% 62%, rgba(255, 196, 120, .38), rgba(230, 150, 80, .12) 38%, rgba(200, 120, 60, 0) 64%); mix-blend-mode: screen; pointer-events: none; }
+.trip-bang { position: absolute; display: none; width: 18px; height: 18px; line-height: 18px; text-align: center; border-radius: 50%; background: #1e1b17; color: #f6f0e2; font-weight: 700; font-size: 13px; box-shadow: 0 0 0 2px rgba(236, 229, 212, .8); }
+.trip-bang.on { display: block; }
+.trip-pass { position: absolute; opacity: 0; padding: 0 5px; height: 16px; line-height: 16px; font-size: 11px; font-family: var(--serif); white-space: nowrap; color: #1e1b17; background: rgba(236, 229, 212, .85); border-bottom: 1px solid rgba(43, 38, 32, .5); }
+.trip-veil { position: fixed; inset: 0; z-index: 9000; cursor: progress; background: transparent; }
+.trip-bar .dhint { flex: 1; text-align: right; }
+/* DEV-ART2-d 地方場景（赤石廢礦、灰窯鎮）：.lc＝舞台畫在底下，DOM 的名牌、採集點、建築可點區疊在立牌上 */
+.wildscene.lc, .plan.lc { overflow: hidden; } /* 原本的背景留著（舞台還在載入時先看得到），畫布不透明、蓋滿上半部 */
+.lc .spotrow { position: absolute; inset: 0; display: block; pointer-events: none; z-index: 3; }
+.lc .spotrow .btn { position: absolute; transform: translateX(-50%); pointer-events: auto; white-space: nowrap; font-family: var(--serif); background: rgba(236, 229, 212, .9); color: #1e1b17; border-color: rgba(43, 38, 32, .6); }
+.lc .spotrow .btn.on { background: #a8332a; color: #f6f0e2; border-color: #a8332a; }
+.lc .scap { background: rgba(236, 229, 212, .88); color: #3a342c; border-color: rgba(43, 38, 32, .35); }
+.lc .gptl { background: rgba(236, 229, 212, .9); color: #1e1b17; border-color: rgba(43, 38, 32, .45); }
+.lc .gpt { background: rgba(246, 240, 226, .82); border-color: #8a6a3c; }
+.lc .gpt.done .px { opacity: .45; }
+.lc.lc-walk .gpt, .lc.lc-walk .gptl, .lc.lc-walk > .bld { visibility: hidden; }
+.lc .bld:hover { border-color: rgba(168, 51, 42, .55); }
+.lc-layer { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.lc .walker .px { display: none; }
+.lc .walker { transform-origin: 50% 100%; }
+.lc .walker img.lw { position: absolute; left: 0; bottom: 0; width: 32px; height: 48px; image-rendering: pixelated; filter: drop-shadow(0 2px 1px rgba(20, 18, 16, .35)); }
+.lc[data-mood~=night] .walker img.lw { filter: brightness(.62) saturate(.6); }
+/* DEV-ART3-a 立體場景（試作）：.lc3＝3D 畫布在底下，DOM 的名牌、可點框照投影對位；人與路人畫在 3D 裡，DOM 只留透明的可點框 */
+.s3d { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; image-rendering: pixelated; }
+.lc3 .fig > .px { visibility: hidden; }
+.lc3 .fig > span { top: calc(100% + 2px); }
+.lc3 .lc-pc { opacity: 0; }
+.lc3 .lc-pc::before, .lc3 .lc-pc::after { display: none; }
+.lc3 .bld { z-index: auto; }
+.lc3 .bld > span { z-index: 3; } /* 立體場景裡前後的房子外框會疊：名牌一律在可點框之上 */
+/* DEV-ART3-c 立體場景的互動：物件就是按鈕。點擊框透明（高亮在 3D 裡做）；小卡、小選單；野外的行動列收成「行動清單」 */
+.wildscene.lc3 { height: 480px; }
+.lc3 .gpt, .lc3 .gpt:hover, .lc3 .gpt.fire, .lc3 .gpt.fire.lit, .lc3 .o3hit { background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+.lc3 .gpt > .px, .lc3 .gptl { visibility: hidden; }
+.lc3 .o3hit { position: absolute; z-index: 2; cursor: pointer; }
+.lc3 .gpt[aria-disabled=true] { cursor: default; }
+.lc3 [data-o3]:focus { outline: none; }
+.lc3 [data-o3]:focus-visible { outline: 1px dashed rgba(236, 229, 212, .7); outline-offset: 2px; }
+.lc3 .bld:hover { border-color: transparent; background: none; }
+.lc3 .lc-layer { z-index: 1; }
+.lc3 .lc-pc[data-o3] { pointer-events: auto; cursor: pointer; }
+.lc3 .walkers { z-index: 3; } /* 路人可點（扒錢袋、對路人下手）：在房子的點擊框之上 */
+.lc3 .walker.o3w { pointer-events: auto; cursor: pointer; }
+.lc3.lc-walk [data-o3], .lc3.lc-walk .o3card { visibility: hidden; }
+.o3card { position: absolute; z-index: 9; pointer-events: none; min-width: 96px; max-width: 220px; padding: 5px 9px 6px; background: rgba(236, 229, 212, .95); color: #1e1b17; border: 1px solid rgba(43, 38, 32, .6); box-shadow: 1px 2px 0 rgba(20, 18, 16, .35); font-size: 12px; line-height: 17px; display: flex; flex-direction: column; }
+.o3card b { font-family: var(--serif); font-size: 14px; line-height: 19px; }
+.o3card em { font-style: normal; color: #a8332a; font-weight: 700; }
+.o3menu { position: absolute; z-index: 10; display: flex; flex-direction: column; gap: 3px; padding: 5px; background: rgba(236, 229, 212, .96); border: 1px solid rgba(43, 38, 32, .7); box-shadow: 1px 2px 0 rgba(20, 18, 16, .35); }
+.o3menu .o3mi { height: 26px; justify-content: flex-start; text-align: left; white-space: nowrap; background: rgba(255, 252, 244, .9); color: #1e1b17; border-color: rgba(43, 38, 32, .45); font-size: 12px; }
+.o3menu .o3mi:hover, .o3menu .o3mi:focus { border-color: #a8332a; color: #a8332a; }
+.o3menu .o3mi.off { color: #7a7266; }
+.btn.o3list { position: absolute; left: 6px; top: 486px; width: 784px; height: 24px; font-size: 12px; justify-content: flex-start; padding: 0 10px; color: var(--ink-2); }
+.gbtns.o3c { display: none; }
+.gbtns.o3c.o3open { display: flex; top: 426px; z-index: 8; background: rgba(16, 15, 12, .92); padding: 3px; left: 3px; width: 790px; }
+.wildscene.lc3 ~ .logbox { top: 516px !important; height: 186px !important; } /* 行動列收起來空出的位置給日誌 */
+.recipes.o3c { display: none; }
+.recipes.o3c.o3open { display: block; top: 360px; z-index: 8; background: rgba(16, 15, 12, .95); }
+.recipes .o3x { position: absolute; right: 4px; top: 4px; height: 20px; font-size: 11px; padding: 0 8px; z-index: 2; }
+
+/* DEV-ART2-e 輿圖地點改水墨小景：.mnode 是比小景略大的透明可點範圍（滑過泛一圈淡墨暈與朱線）；此地＝朱砂圈＋朱文小印、目的地＝朱色虛圈＋墨字印；
+ * 名字直接寫在紙上（深墨宋體、字外一圈紙色淡暈，夜裡反過來）；路是墨線（官道粗、野徑細而斷續、暗路點線）；趕路的是水墨小人 */
+.wmap.st .mnode { border-radius: 40% 40% 46% 46% / 36% 36% 50% 50%; }
+.wmap.st .mnode::after { left: -12%; right: -12%; bottom: -5px; height: 16%; min-height: 9px; border: none !important; border-radius: 0; background: none; }
+.wmap.st .mnode:not(.minor)::before { content: ''; position: absolute; inset: -4px -6px -2px; border-radius: 46%; pointer-events: none; opacity: 0; transition: opacity .12s; background: radial-gradient(ellipse at 50% 62%, rgba(24, 22, 20, .16), rgba(24, 22, 20, .07) 52%, rgba(24, 22, 20, 0) 72%); mix-blend-mode: multiply; }
+.wmap.st .mnode:not(.minor):hover::before, .wmap.st .mnode:not(.minor):focus-visible::before { opacity: 1; }
+.wmap.st .mnode:not(.minor):hover::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath d='M10 24 C 4 12, 34 4, 60 5 S 98 14, 92 26 S 50 40, 22 34' fill='none' stroke='%23b23422' stroke-opacity='.55' stroke-width='1.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.wmap.st .mnode.cur::after, .wmap.st .mnode.cur:not(.minor):hover::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath d='M12 27 C 2 14, 30 3, 58 4 S 99 12, 93 25 S 52 40, 26 36' fill='none' stroke='%23b23422' stroke-opacity='.9' stroke-width='2.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M22 35 C 12 33, 6 28, 8 20' fill='none' stroke='%23b23422' stroke-opacity='.6' stroke-width='1.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.wmap.st .mnode.dest::after, .wmap.st .mnode.dest:not(.minor):hover::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath d='M10 25 C 3 12, 32 4, 60 5 S 99 14, 92 26 S 50 39, 20 34' fill='none' stroke='%23b23422' stroke-opacity='.85' stroke-width='2' stroke-dasharray='7 5' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.wmap.st .mnode.rum::after, .wmap.st .mnode.tide::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath d='M10 25 C 3 12, 32 4, 60 5 S 99 14, 92 26 S 50 39, 20 34' fill='none' stroke='%23b23422' stroke-opacity='.7' stroke-width='1.6' stroke-dasharray='2 4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.wmap.st .mnode.minor { border-radius: 50%; }
+.wmap.st .mnode.minor:hover::before { box-shadow: 0 0 0 2px rgba(236, 229, 212, .85), 0 0 0 4px rgba(178, 52, 34, .5); }
+.wmap.st .mlabel { background: none; border: none; box-shadow: none; padding: 0 3px; height: auto; color: #1e1b17; font-family: var(--serif); font-weight: 700; letter-spacing: .5px; justify-content: center; text-shadow: 0 0 2px rgba(240, 234, 220, .95), 0 0 4px rgba(240, 234, 220, .9), 0 0 7px rgba(240, 234, 220, .7); }
+.wmap.st .mlabel:hover, .wmap.st .mlabel.hot { color: #000; text-shadow: 0 0 2px rgba(240, 234, 220, 1), 0 0 5px rgba(240, 234, 220, .95), 0 0 9px rgba(240, 234, 220, .8), .4px 0 0 #000; }
+.wmap.st .mlabel.curl { color: #9c2a1c; }
+.wmap.st .mlabel.two em { color: #9c2a1c; font-weight: 400; }
+.wmap.st .here { background: rgba(240, 234, 220, .5); color: #a8301f; border: 1.5px solid rgba(178, 52, 34, .9); border-radius: 2px; height: 17px; padding: 0 3px; font-family: var(--serif); font-weight: 700; font-size: 11px; letter-spacing: 1px; box-shadow: none; }
+.wmap.st .here.destl { background: rgba(240, 234, 220, .5); color: #1e1b17; border: 1.5px dashed rgba(178, 52, 34, .9); }
+.wmap.st .here.ruml, .wmap.st .here.tidel { background: rgba(240, 234, 220, .5); color: #a8301f; border-style: dotted; }
+.wmap.st[data-mood~=night] .mlabel { color: rgba(244, 238, 224, .95); text-shadow: 0 0 2px rgba(16, 15, 14, .95), 0 0 5px rgba(16, 15, 14, .85), 0 0 8px rgba(16, 15, 14, .6); }
+.wmap.st[data-mood~=night] .mlabel:hover, .wmap.st[data-mood~=night] .mlabel.hot { color: #fff; }
+.wmap.st[data-mood~=night] .mlabel.curl, .wmap.st[data-mood~=night] .mlabel.two em { color: #f0a088; }
+.wmap.st[data-mood~=night] .here { background: rgba(20, 18, 16, .45); color: #f0a088; border-color: rgba(230, 120, 96, .9); }
+.wmap.st[data-mood~=night] .here.destl { background: rgba(20, 18, 16, .45); color: #f4eee0; }
+.wmap.st .wr.rd { stroke: #24201b; stroke-width: 2.6; stroke-opacity: .82; }
+.wmap.st .wr.tr { stroke: #3e352b; stroke-width: 1.2; stroke-dasharray: 7 2.5 2.5 3; stroke-opacity: .78; }
+.wmap.st .wr.dk { stroke: #24201b; stroke-width: 1.7; stroke-dasharray: .1 4; stroke-linecap: round; opacity: .8; }
+.wmap.st .wr-cas.tr, .wmap.st .wr-cas.dk { stroke-opacity: .35; }
+.wmap.st .wr-glow { stroke: #b23422; stroke-opacity: .13; stroke-width: 11; }
+.wmap.st .wr.on.rd, .wmap.st .wr.on.tr { stroke: #1a1714; stroke-width: 3.2; stroke-opacity: .92; }
+.wmap.st .wr.on.tr { stroke-dasharray: 8 2.5; }
+.wmap.st .wr.on.t0 { stroke: #2e4a46; }
+.wmap.st .wr.on.t2 { stroke: #7a3c1c; }
+.wmap.st .wr.on.t3 { stroke: #a8301f; }
+.wmap.st .warr::before { border-left-color: #1a1714; }
+.wmap.st .warr::after { border-left-color: #efe8d6; }
+.wmap.st .wpt:not(.src) { filter: grayscale(1) sepia(.25) contrast(1.15); opacity: .72; background: none; border: none; }
+.wmap.st .wpt:not(.src) img { mix-blend-mode: multiply; }
+.wmap.st .wlbl, .wmap.st .wlbl.nb { background: none; border: none; font-family: var(--serif); color: #3a342c; text-shadow: 0 0 2px rgba(240, 234, 220, .95), 0 0 5px rgba(240, 234, 220, .8); }
+.trip-w.ink img { image-rendering: auto; }
+.trip-w.ink.night img { filter: brightness(1.15); }
+.trip-w.ink::before { background: radial-gradient(ellipse at center, rgba(20, 18, 16, .3), rgba(20, 18, 16, 0) 70%); }
+/* DEV-ART2-f 輿圖拉開：路退到背景（官道一道淡墨；滑過的那一條＋時數）、大片的地方整片可點、地名照規模、動態地點的水墨小記號 */
+.wmap.st .wr.rd.faint { stroke: #2b2620; stroke-width: 1.6; stroke-opacity: .2; stroke-dasharray: none; }
+.wmap.st[data-mood~=night] .wr.rd.faint { stroke: #e8e0cc; stroke-opacity: .16; }
+.wmap.st .wr.on.hov { stroke-opacity: .62; }
+.wmap.st .wr-cas.on.hov { stroke-opacity: .5; }
+.wmap .whovt { position: absolute; z-index: 5; height: 20px; line-height: 20px; text-align: center; font-family: var(--serif); font-size: 12px; font-weight: 700; color: #1e1b17; background: rgba(240, 234, 220, .82); border: 1px solid rgba(43, 38, 32, .45); border-radius: 2px; pointer-events: none; white-space: nowrap; }
+.wmap.st .mnode.patch { border-radius: 0; }
+.wmap.st .mnode.patch:not(.minor)::before { inset: 0; border-radius: 0; background: radial-gradient(ellipse at 50% 55%, rgba(24, 22, 20, .2), rgba(24, 22, 20, .1) 60%, rgba(24, 22, 20, .04)); }
+.wmap.st .mnode.patch::after, .wmap.st .mnode.patch:not(.minor):hover::after { inset: 0; height: auto; min-height: 0; background: none; opacity: .55; }
+.wmap.st .mnode.patch:not(.minor):hover::after { background: var(--rg) center / 100% 100% no-repeat; opacity: .5; }
+.wmap.st .mnode.patch.cur::after, .wmap.st .mnode.patch.cur:not(.minor):hover::after { background: var(--rg) center / 100% 100% no-repeat; opacity: 1; }
+.wmap.st .mnode.patch.dest::after, .wmap.st .mnode.patch.dest:not(.minor):hover::after { background: var(--rgd) center / 100% 100% no-repeat; opacity: 1; }
+.wmap.st .mlabel.t0 { letter-spacing: 3px; }
+.wmap.st .mlabel.inpatch { z-index: 4; }
+.wmap .wdyn { position: absolute; width: 26px; height: 26px; z-index: 4; cursor: pointer; border-radius: 50%; transition: filter .25s, transform .25s; }
+.wmap .wdyn svg { display: block; }
+.wmap .wdyn:hover, .wmap .wdyn.near { filter: drop-shadow(0 0 3px rgba(255, 214, 140, .95)) drop-shadow(0 0 6px rgba(178, 52, 34, .45)); transform: scale(1.18); }
+.wmap .wdynl { position: absolute; z-index: 4; display: flex; flex-direction: column; align-items: center; cursor: pointer; font-family: var(--serif); line-height: 14px; color: #1e1b17; text-shadow: 0 0 2px rgba(240, 234, 220, .95), 0 0 4px rgba(240, 234, 220, .85); white-space: nowrap; }
+.wmap .wdynl b { font-size: 12px; }
+.wmap .wdynl em { font-style: normal; font-size: 10px; color: #9c2a1c; }
+.wmap.st[data-mood~=night] .wdynl { color: rgba(244, 238, 224, .95); text-shadow: 0 0 2px rgba(16, 15, 14, .95), 0 0 5px rgba(16, 15, 14, .8); }
+.wmap.st[data-mood~=night] .wdynl em { color: #f0a088; }
+
+
+/* DEV-ART3-g 立體場景的互動所見即所得：行動列收成場景右下角的鍵盤小鈕（展開＝原本的行動列，浮在場景下緣）；收穫浮字；露宿漸暗 */
+.btn.o3list { left: 758px; top: 446px; width: 32px; height: 26px; padding: 0; justify-content: center; z-index: 9; background: rgba(16, 15, 12, .72); color: var(--ink-2); border-color: rgba(236, 229, 212, .35); }
+.btn.o3list.on, .btn.o3list:hover { color: #f4d58a; border-color: #c9a24a; }
+.gbtns.o3c.o3open { top: 384px; left: 3px; width: 750px; flex-wrap: wrap; }
+.wildscene.lc3 ~ .logbox { top: 492px !important; height: 210px !important; }
+.o3pop { position: absolute; z-index: 9; pointer-events: none; padding: 1px 8px; white-space: nowrap; font-size: 13px; font-weight: 700; color: #fff3d0; background: rgba(30, 22, 14, .72); border: 1px solid rgba(244, 213, 138, .6); animation: o3pop 1.6s ease-out forwards; }
+@keyframes o3pop { 0% { opacity: 0; transform: translateY(8px); } 15% { opacity: 1; transform: translateY(0); } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px); } }
+@media (prefers-reduced-motion: reduce) { .o3pop { animation: none; } }
+.o3dim { position: absolute; inset: 0; z-index: 8; pointer-events: none; background: #06070c; opacity: 0; }
+
+/* DEV-ART2-g 水墨大陸：路上的地景名（淡墨、比地點名小一級、不能點）、沒開放的大區名淡墨、只能看的點是水墨小記號 */
+.wmap .wlm { position: absolute; z-index: 2; height: 15px; line-height: 15px; text-align: center; font-family: var(--serif); color: rgba(40, 35, 29, .72); letter-spacing: 1px; white-space: nowrap; pointer-events: none; text-shadow: 0 0 2px rgba(240, 234, 220, .95), 0 0 4px rgba(240, 234, 220, .8); }
+.wmap .wlm.k-rivername { color: rgba(46, 74, 80, .8); font-style: italic; letter-spacing: 3px; }
+.wmap .wlm.k-rangename { color: rgba(40, 35, 29, .62); letter-spacing: 4px; }
+.wmap.st[data-mood~=night] .wlm { color: rgba(236, 228, 210, .7); text-shadow: 0 0 2px rgba(16, 15, 14, .95), 0 0 5px rgba(16, 15, 14, .8); }
+.wmap.ink .wtitle.off { color: rgba(30, 27, 23, .32); }
+.wmap.ink .wpt .winkpt { display: block; }
+.wmap.st .wpt:not(.src):has(.winkpt) { filter: none; opacity: .85; }
+
+/* 主對話合併 DEV-ART2-g 時補：視角飛行、拖曳途中，路上地景的名字跟其他名牌一樣先藏起來（css/style.css 的 .wmap.moving 那條沒列到新加的 .wlm；tests/e2e.js「大陸圖：文字無溢出欄外」會在飛行途中量到畫面外的字） */
+.wmap.moving .wlm { visibility: hidden; }
+
+/* DEV-ART3-f 大地方分區：畫面邊緣的出口（巷口、門洞；寫著通往哪裡）、城內示意圖、換分區的淡出淡入 */
+.lc3 .lc3ex { z-index: 4; }
+.lc3 .lc3ex > span:last-child { display: none; }
+.lc3exl { position: absolute; left: 50%; top: -4px; transform: translate(-50%, -100%); white-space: nowrap; padding: 2px 9px; font-family: var(--serif); font-size: 13px; line-height: 18px; color: #f6f0e2; background: rgba(30, 24, 18, .84); border: 1px solid rgba(244, 213, 138, .75); pointer-events: none; }
+.lc3exl b { font-weight: 700; }
+.lc3exl em { margin-left: 6px; font-style: normal; color: #ff9a8a; }
+.lc3ex.lock .lc3exl { color: #b8b0a2; border-color: rgba(184, 176, 162, .5); }
+.lc3ex:hover .lc3exl, .lc3ex:focus-visible .lc3exl { border-color: #f4d58a; color: #fff3d0; }
+.lc3map { position: absolute; left: 6px; bottom: 8px; z-index: 6; padding: 3px 6px 6px; background: rgba(16, 15, 12, .8); border: 1px solid rgba(236, 229, 212, .35); }
+.lc3map .lc3mt { display: block; font-size: 11px; line-height: 15px; color: var(--ink-2); font-family: var(--serif); font-weight: 400; margin-bottom: 3px; }
+.lc3mg { position: relative; }
+.lc3mg > i { position: absolute; background: rgba(236, 229, 212, .5); }
+.lc3mb { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 3px; font-size: 12px; line-height: 14px; font-family: var(--serif); color: #1e1b17; background: rgba(236, 229, 212, .92); border: 1px solid rgba(43, 38, 32, .6); cursor: pointer; }
+.lc3mb:hover { border-color: #a8332a; color: #a8332a; }
+.lc3mb.on { background: #a8332a; color: #f6f0e2; border-color: #a8332a; cursor: default; }
+.lc3mb.dis { background: rgba(120, 114, 104, .65); color: #2e2a24; cursor: not-allowed; }
+.lc3mb small { font-size: 9px; line-height: 10px; max-width: 70px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.lc3fade { position: fixed; z-index: 50; pointer-events: none; background: #050608; opacity: 0; }
+.wildscene .lc3map { bottom: 36px; }
+
+/* 主對話合併 DEV-ART2-h 時補：視角飛行途中，聚合標記的數字徽章也要藏（css/style.css 的 .wmap.moving 只藏了它的字；tests/e2e.js「大陸圖：文字無溢出欄外」偶爾在飛行途中量到畫面外的數字） */
+.wmap.moving .wclu .wclu-n { visibility: hidden; }
+
+/* DEV-ART3-o 地城外景（?art=3、到了地城門口還沒進去）：3D 畫在 .dun 裡（高 470）；門口的說明卡縮到右上角，「進入」等按鈕照舊在下方那一列 */
+.dun.lc3 { background: #0a0b0a; }
+.dun.lc3 .dunshade { display: none; }
+.dun.lc3 .duncard { left: auto; right: 8px; top: 40px; width: 250px; padding: 8px 10px; gap: 4px; font-size: 12px; background: rgba(16, 15, 12, .82); }
+.dun.lc3 .duncard b { font-size: 15px; }
+.dun.lc3 .duncard > div.sub { display: none; }

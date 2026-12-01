@@ -202,6 +202,7 @@ window.SHL_GRAVE = (function () {
     K.log(STR.opened);
     // 一座墳一件 grave_rob，在開棺那一刻結算（再開棺再算一次）
     const L = LAW(); if (L) L.act('grave_rob', { seen: !!cur.seen, victim: [vTag(tOf(g))], jur: 'none', loc: NODE });
+    TM.emit('grave.dig', { kind: 'yard', node: NODE }); // DEV-GUIDE-c（SPEC-GUIDE 4.3）：只發事件
     report(cur);
     window.SHL._debug.addCorrupt(O.cor);
     K.commit(); return true;
@@ -389,7 +390,9 @@ window.SHL_GRAVE = (function () {
     }
     ks.forEach((k) => K.addItem({ k, n: 1, mark: { o: 'tomb', day: wday(), g: 'fz09-' + which, t: C.T.ancient, c: 'grave_rob' } }));
     K.log(tx(STR.took, { what: ks.map((k) => D.ITEMS[k].name).join('、') }), 'good');
+    const dig1 = !r.robbed; // DEV-GUIDE-c：這一趟第一次動古塚的東西
     if (!r.robbed) { r.robbed = true; if (L) L.act('grave_rob', { seen: false, victim: ['g_ancient'], jur: 'none', loc: C.TOMB }); } // 每趟一件，地城裡沒人看見
+    if (dig1) TM.emit('grave.dig', { kind: 'tomb', node: C.TOMB }); // DEV-GUIDE-c（SPEC-GUIDE 4.3）：只發事件
     T.restock[which] = wday() + C.RESTOCK;
     if (which === 'main' && n > 2) {
       T.u = Math.min(C.U_MAX, T.u + (n - 2)); T.lastGreedDay = wday();
@@ -407,7 +410,7 @@ window.SHL_GRAVE = (function () {
     let h = '<div style="position:absolute;left:8px;top:40px;width:470px;display:flex;flex-wrap:wrap;gap:3px;z-index:4" data-testid="grave-list">';
     gs.forEach((g) => {
       const k = kindOf(g), empty = !g.slots.length, on = sel && sel.id === g.id;
-      h += '<button class="btn' + (on ? ' gold' : '') + '" style="width:54px;height:34px;padding:0;font-size:11px;line-height:1.1' + (empty ? ';opacity:.45' : g.state === 'open' ? ';color:#c55' : '') + '" data-a="grave" data-v="sel:' + g.id + '" data-testid="grave-tile-' + g.id + '" title="' + STR.kind[k] + '・' + (empty ? STR.state.empty : STR.state[g.state]) + '">' + TILE[k] + '<br>' + g.id.replace(/^yk02-/, '') + '</button>';
+      h += '<button class="btn' + (on ? ' gold' : '') + '" style="width:54px;height:34px;padding:0;font-size:11px;line-height:1.1' + (empty ? ';opacity:.45' : g.state === 'open' ? ';color:#c55' : '') + '" data-a="grave" data-v="sel:' + g.id + '" data-testid="grave-tile-' + g.id + '" title="' + STR.kind[k] + '・' + (empty ? STR.state.empty : STR.state[g.state]) + '">' + TILE[k] + '<br>' + esc(g.epitaph.name || '無名') + '</button>';
     });
     h += '</div>';
     // 右欄：選中的墳與步驟、義莊

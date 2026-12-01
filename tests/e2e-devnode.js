@@ -230,13 +230,15 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   await page.evaluate(() => window.SHL_WMAP.setView({ cx: 181, cy: 135, z: 32 }, 0));
   await page.waitForTimeout(150);
   const a6m = await page.evaluate(() => ({ gd03: !!document.querySelector('[data-testid=snode-GD-03]'), n: document.querySelectorAll('[data-testid^=snode-GD-0]').length }));
-  check('[驗收 6] 地圖拉近到灰窯鎮，鎮上 7 個鎮內點都看得到、可以點', a6m.gd03 && a6m.n === 7, a6m);
+  // DEV-ART2-a（SPEC-ART2 3.4）：鎮內別名不再上輿圖，進鎮之後就是那棟建築；從門路頁、資訊卡（selectDest）照舊「前往那個鎮並打開那棟」
+  const a6t = await ev(page, `at('huiyao'); K.commit(); const b = document.querySelector('[data-testid=bld-hy_inn]'); if (b) b.click(); const r = { tab: S.townTab }; G.setTab(null); at('yizhan'); G.toMap(); return r;`);
+  check('[驗收 6] 鎮內別名不上輿圖（拉近到灰窯鎮也沒有）；進鎮之後就是那棟建築（點老窯客棧打開客棧）', !a6m.gd03 && a6m.n === 0 && a6t.tab === 'hy_inn', { a6m, a6t });
   await shot(page, 'devnode-09-map-alias.png', true);
-  await page.click('[data-testid=snode-GD-03]');
+  await ev(page, `G.selectDest('GD-03'); K.emit();`);
   const a6a = await ev(page, `return { dest: S.dest, bld: S.destBld };`);
   await page.click('[data-testid=btn-travel]');
   let a6 = await ev(page, `if (S.scene === 'event') { S.event = null; S.loc = 'huiyao'; S.scene = 'map'; G.enterHere(); } if (S.combat) { S.combat = null; S.loc = 'huiyao'; S.scene = 'map'; G.enterHere(); } return { loc: S.loc, scene: S.scene, tab: S.townTab, name: (document.querySelector('[data-testid=bld-name]') || {}).textContent };`);
-  check('[驗收 6] 在地圖上點 GD-03 老窯客棧：目的地＝灰窯鎮；到了直接打開客棧', a6a.dest === 'huiyao' && a6a.bld === 'hy_inn' && a6.loc === 'huiyao' && a6.scene === 'town' && a6.tab === 'hy_inn', { a6a, a6 });
+  check('[驗收 6] selectDest(GD-03 老窯客棧)：目的地＝灰窯鎮；到了直接打開客棧', a6a.dest === 'huiyao' && a6a.bld === 'hy_inn' && a6.loc === 'huiyao' && a6.scene === 'town' && a6.tab === 'hy_inn', { a6a, a6 });
   // DEV-HUNT 接上了 GD-10 皮匠鋪，改用一樣沒有對應建築的 GD-16 驛站馬棚驗
   const a6b = await ev(page, `at('huiyao'); S.scene = 'map'; G.selectDest('GD-16'); const d1 = S.dest; window.SHL_WORLDUI.select('GD-16'); K.commit(); const st = (document.querySelector('[data-testid=wcard-status]') || {}).textContent; window.SHL_WORLDUI.select(null); return { d1, st, alias: !!D.SITE_ALIAS['GD-16'] };`);
   check('[驗收 6] 點 GD-16 驛站馬棚（沒有對應建築）：仍然不能設為目的地（資訊卡寫「不能設為目的地」）', a6b.d1 === null && !a6b.alias && /不能設為目的地/.test(a6b.st || ''), a6b);
@@ -259,12 +261,14 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   await ui(page, `at('gd12'); G.setTab('gd12_1')`); await shot(page, 'devnode-11-gd12-lodge.png');
   await ui(page, `G.setTab(null); at('huiyao'); G.toMap()`);
   await page.evaluate(() => window.SHL_WMAP.setView({ cx: 160, cy: 146, z: 16 }, 0)); await page.waitForTimeout(150);
-  const a8a = await page.evaluate(() => ({ marks: document.querySelectorAll('.mnode').length, base: Object.keys(window.SHL_DATA.NODES).filter((n) => window.SHL_DATA.NODES[n].kind !== 'site' && !window.SHL_DATA.NODES[n].reg && window.SHL.known(n)).length, site: !!document.querySelector('.mnode[data-testid^=node-][data-v^=gd], .mnode[data-v^=yj], .mnode[data-v^=yk], .mnode[data-v^=fz], .mnode[data-v^=sj]') }));
+  const a8a = await page.evaluate(() => ({ marks: window.SHL_WMAP.points().filter((p) => !window.SHL_DATA.NODES[p.id].reg).length /* DEV-ART2-f：水墨輿圖拉開了，倍率 16 一個畫面看不全灰窯原：改數輿圖上有哪些點 */, base: Object.keys(window.SHL_DATA.NODES).filter((n) => window.SHL_DATA.NODES[n].kind !== 'site' && !window.SHL_DATA.NODES[n].reg && window.SHL.known(n)).length, dl: window.SHL.known('duanluwo') ? 1 : 0 /* DEV-EVIL-QQ：黑攤成交過＝窮奇寨的門路，斷路幫窩聽說了就上輿圖 */, site: !!document.querySelector('.mnode[data-testid^=node-][data-v^=gd], .mnode[data-v^=yj], .mnode[data-v^=yk], .mnode[data-v^=fz], .mnode[data-v^=sj]') }));
   await shot(page, 'devnode-12-map-z16-base.png', true);
   await page.evaluate(() => window.SHL_WMAP.setView({ cx: 170, cy: 142, z: 32 }, 0)); await page.waitForTimeout(150);
   const a8 = await page.evaluate(() => ({ marks: document.querySelectorAll('.mnode').length, sites: Array.from(document.querySelectorAll('.mnode')).map((e) => e.getAttribute('data-v')).filter((v) => window.SHL_DATA.NODES[v] && window.SHL_DATA.NODES[v].kind === 'site') }));
-  check('[驗收 8] 地圖：預設倍率（16）只有原本的地點（新地點不擠掉鎮）；拉到最近一階（32）新地點出現', !a8a.site && a8a.marks === a8a.base && a8.sites.length >= 5, { a8a, a8 });
   await shot(page, 'devnode-13-map-new-sites-z32.png', true);
+  const a8s = await ev(page, `at('chakou'); K.commit(); return Array.from(document.querySelectorAll('[data-testid=spots] button')).map((b) => b.dataset.testid.slice(5)).join();`);
+  // DEV-ART2-a（SPEC-ART2 3.1）：小地點不上輿圖（任何倍率），併進所屬的區，在地方場景的小地點列（spot-*）裡；輿圖上只多了 3 道關卡
+  check('[驗收 8] 地圖：預設倍率（16）是原本的地點＋3 道關卡；拉到最近一階（32）小地點也不出現，改在地方場景的小地點列（野徑岔口：小祠、黑攤、岔路石）', a8a.marks === a8a.base + 3 + a8a.dl && a8.sites.every((v) => ['luzhang', 'yk09', 'gd40', 'duanluwo'].includes(v)) && a8s === 'chakou,gd21,yj02,heitan', { a8a, a8, a8s });
 
   // ================= 收尾 =================
   check('[全程] 沒有 console 錯誤', errs.length === 0, errs.slice(0, 5));
