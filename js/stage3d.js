@@ -2,9 +2,10 @@
  * ・three.js r147（MIT，js/vendor/three.min.js，授權 js/vendor/three.LICENSE）只在要用時動態載入，不寫進 index.html。
  * ・開關：網址 ?art=3（只這一次；?art=0／1 也算「這次不開」）；選單一項（存在 localStorage 'shl-art3'）。預設不開。
  * ・算圖：場景先畫進一半解析度的畫布（最近取樣），再放大一倍做後製——像素本體保持銳利。
+ *   DEV-ART3-d 量過全解析度：無頭 Chromium（軟體算圖）場景本體 31→78ms，比改前整幀還慢，所以維持半解析度（整數倍放大、像素對齊），貼圖一格＝畫面上 2×2。
  *   後製是一個合併的著色器：移軸景深（上下緣混進模糊的那份）、泛光（亮處抽出來模糊後加回）、暈影、調色（lift／gain／飽和度）。
  * ・退回：沒有 WebGL、three.js 載不到、初始化失敗、太慢 → status 'failed'，呼叫端退回原本的畫面，主控台說一聲。
- * ・自動降級：場景第一次畫好後量幾幀，平均超過 PERF_MS 先關景深、泛光與陰影（level 1），再超過就退回。
+ * ・自動降級：場景第一次畫好後量幾幀，平均超過 PERF_MS 先關景深、泛光與陰影（level 1），再超過就把場景改畫在三分之一解析度（level 2，DEV-ART3-d），還超過才退回。
  * ・fx=0（或系統要求減少動態）：呼叫端不開動畫迴圈，只畫靜態一幀。 */
 'use strict';
 
@@ -16,7 +17,7 @@
   try { want = localStorage.getItem(KEY) === '1'; } catch (e) { /* 私密視窗：照預設 */ }
   const q = /[?&]art=(\d)/.exec(qs); if (q) want = q[1] === '3';
 
-  let state = 'off', why = '', level = 0, R = null, T = null, W = 0, H = 0, host = null;
+  let state = 'off', why = '', level = 0, R = null, T = null, W = 0, H = 0, host = null, DIV = 2;
   const subs = [], RT = {}, M = {};
   let PS = null, PC = null, QUAD = null;
   const log = (m, e) => { if (window.console) console.warn('[立體場景] ' + m, e || ''); };
@@ -60,7 +61,12 @@
     T = window.THREE;
     R = new T.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
     R.setPixelRatio(1); R.autoClear = true;
-    R.shadowMap.enabled = true; R.shadowMap.type = T.BasicShadowMap;   // 一格一格的硬影子：跟像素畫同一種顆粒，也比較省
+    R.shadowMap.enabled = true; R.shadowMap.type = T.BasicShadowMap;   // 一格一格的影子：跟像素畫同一種顆粒，也比較省
+    // DEV-ART3-d：影子只在光或擋光的東西變了才重算（呼叫端 shadowNow()；人與路人不投真影、腳下另畫一團淡影），每幀省下整張陰影貼圖
+    R.shadowMap.autoUpdate = false;
+    // 影子邊緣：照螢幕像素 2×2 錯開取一格，邊上變成一格一格的半調（還是像素顆粒、看起來柔一點；仍只取一次）
+    T.ShaderChunk.shadowmap_pars_fragment = T.ShaderChunk.shadowmap_pars_fragment.replace('shadow = texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z );',
+      'vec2 shq = mod( floor( gl_FragCoord.xy ), 2.0 ); shadow = texture2DCompare( shadowMap, shadowCoord.xy + ( shq - 0.5 ) * ( 1.5 / shadowMapSize ), shadowCoord.z );');
     const cv = R.domElement; cv.className = 's3d'; cv.setAttribute('data-testid', 'stage3d'); cv.setAttribute('aria-hidden', 'true');
     PS = new T.Scene(); PC = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     QUAD = new T.Mesh(new T.PlaneGeometry(2, 2), null); QUAD.frustumCulled = false; PS.add(QUAD);
@@ -80,11 +86,11 @@
     const o = { minFilter: T.LinearFilter, magFilter: nearest ? T.NearestFilter : T.LinearFilter, depthBuffer: !!nearest, generateMipmaps: false };
     return new T.WebGLRenderTarget(Math.max(1, w), Math.max(1, h), o);
   }
-  function size(w, h) {
-    if (w === W && h === H) return;
+  function size(w, h, force) {
+    if (w === W && h === H && !force) return;
     W = w; H = h; R.setSize(w, h, false);
     Object.keys(RT).forEach((k) => RT[k].dispose());
-    RT.low = rt(w >> 1, h >> 1, true);           // 場景本體：半解析度、放大時最近取樣
+    RT.low = rt(Math.round(w / DIV), Math.round(h / DIV), true);   // 場景本體：半解析度（level 2：三分之一）、放大時最近取樣
     RT.a = rt(w >> 2, h >> 2); RT.b = rt(w >> 2, h >> 2);   // 景深用的模糊
     RT.g = rt(w >> 3, h >> 3); RT.g2 = rt(w >> 3, h >> 3);  // 泛光
   }
@@ -134,6 +140,10 @@
     if (shadows) shadows(false);
     fn(0); sync();
     a = avg(frames(fn, 6)); last = Math.round(a);
+    if (a <= PERF_MS) return;
+    level = 2; DIV = 3; size(W, H, true); log('還是偏慢（一幀約 ' + Math.round(a) + 'ms），場景改畫在三分之一解析度');
+    fn(0); sync();
+    a = avg(frames(fn, 6)); last = Math.round(a);
     if (a > PERF_MS) fail('這台電腦算圖太慢（一幀約 ' + Math.round(a) + 'ms）');
   }
   function bench(fn, n) {
@@ -176,6 +186,7 @@
     toggle, subscribe(f) { subs.push(f); }, fail,
     T: () => T, renderer: () => R, host: () => host,
     mount, unmount, draw, probe, bench, tex, menuHtml,
-    _t: { setLevel: (n) => { level = n; } },
+    shadowNow: () => { if (R) R.shadowMap.needsUpdate = true; },
+    _t: { setLevel: (n) => { level = n; const d = n >= 2 ? 3 : 2; if (d !== DIV && R) { DIV = d; size(W, H, true); } } },
   };
 })();

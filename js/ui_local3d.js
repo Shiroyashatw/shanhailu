@@ -1,8 +1,11 @@
 /* 《山海錄》DEV-ART3-a 立體場景（試作）：灰窯鎮、赤石廢礦兩處的地方場景改用真的 3D（js/stage3d.js 畫、js/stage3d_data.js 的擺設與貼圖）。
  * 須在 js/ui_local.js 之後、js/ui.js 之前載入。只在 SHL_STAGE3D 打開（?art=3 或選單）時接手；其他時候整個交給 js/ui_local.js（PixiJS 那套）。
  * ・接手的方式：包住 SHL_LOCAL.after／walker。DOM 照舊由 js/ui.js 畫；這裡把 spot-*、gpt-*、bld-*、npc-*、local-pc 用 3D 座標投影回螢幕對位。
- * ・場景：地面是一整張像素地磚的平面；房子是盒子＋斜面屋頂，每一面貼程式畫的像素圖；人是立牌（永遠面向鏡頭，會被房子擋住）。
- *   太陽照時辰繞、真的影子；燈籠、窗、窯火、爐火是點光；遠處有霧；窯煙、燈籠晃、飛塵、雨絲、火光閃。
+ * ・場景：地面是一整張像素地磚的平面；房子由零件組成（DEV-ART3-d：台基／勒腳、縮進的牆身、柱、枋、門框門檻、窗框窗台、支摘窗或雨搭、匾額、
+ *   八種屋頂＋封簷板、椽頭、正脊、垂脊、吻獸），每棟併成約十個 mesh；牆、頂、瓦、色盤、光的性格照 SD.STYLE（js/stage3d_style.js）的那一筆；
+ *   人是立牌（永遠面向鏡頭，會被房子擋住；腳下一團淡影）。
+ *   太陽照時辰繞、真的影子（只在光或擋光的東西變了才重算）；燈籠、窗、窯火、爐火的光池烘在一張俯視的燈光圖上（lit()）；
+ *   牆腳與簷下的暗、地面反光、黃昏的輪廓光與光束、清晨貼地的薄霧；遠處有霧；窯煙、燈籠晃、飛塵、雨絲、火光閃。
  * ・區內走動：結算完的 HOOKS.lastTrip 是區內走動時，主角沿街走過去（長度同趕路公式、選單「快」減半；點一下、空白鍵、Esc 跳過），鏡頭輕輕跟。
  *   不播：?fx=0、系統要求減少動態、選單「趕路演出：不演」。
  * ・fx=0：只畫靜態一幀，不開動畫迴圈。畫面沒變時不重畫（閒置時每 0.1 秒更新一次煙與火光）。
@@ -31,9 +34,63 @@
   const TEXC = new Map();
   const tx = (c, rep) => { let t = TEXC.get(c); if (!t) { t = S3.tex(c, rep); TEXC.set(c, t); } return t; };
   const REP = {};
-  const rep = (kind, pal) => REP[kind + pal.lantern] || (REP[kind + pal.lantern] = tx(ART.repTex(kind, pal), true));
-  // 一般表面用 Lambert（逐像素、比 Phong 省）；要反光的（金屬、濕地、積水）才用 Phong
-  const phong = (o) => (o.specular !== undefined ? new T.MeshPhongMaterial(o) : new T.MeshLambertMaterial(o));
+  const rep = (kind, pal) => REP[kind + pal.id] || (REP[kind + pal.id] = tx(ART.repTex(kind, pal), true));
+  // 一般表面用 Lambert（逐像素、比 Phong 省）；要反光的（金屬、濕地、積水）才用 Phong。DEV-ART3-d：每一種都接上 lit()（燈光圖、環境遮蔽…）
+  const phong = (o) => lit(o.specular !== undefined ? new T.MeshPhongMaterial(o) : new T.MeshLambertMaterial(o));
+  // ---- DEV-ART3-d 光：所有表面共用的一段著色 ----
+  // ・燈光圖（uLamp）：燈籠、窗、爐火、窯火的光池烘在一張俯視的小圖上（世界 xz），一次取樣就有衰減與顏色；不再用點光（點光逐像素算八盞太貴）。
+  //   RGB＝燈與窗（×uLK.x）、A＝爐火窯火（×uLK.y，會跳）；越高的面受光越少。主角的燈（uP0）、火塘（uP1）會動，另外算兩盞。
+  // ・環境遮蔽：立面貼地那一段變暗（uLK.z）；地面那一圈烘在地面貼圖裡（js/stage3d_data.js groundTex）。
+  // ・地面反光（uBounce）：立面下段帶一點暖；輪廓光（uRim）：朝著太陽的側面在黃昏亮一道；貼地薄霧（uMist：近清遠淡）。
+  // ・光階：燈光照 2×2 錯開量化成七階（像素畫的光暈一圈一圈）。
+  let U = null;
+  const LIT_V = '#include <fog_vertex>\n\tvW3 = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz; vN3 = mat3( modelMatrix ) * objectNormal;';
+  const LIT_H = 'varying vec3 vW3; varying vec3 vN3; uniform sampler2D uLamp; uniform vec4 uLR; uniform vec3 uLK; uniform vec4 uP0; uniform vec4 uP1; uniform vec3 uBounce; uniform vec3 uRim; uniform vec3 uSunD; uniform vec4 uMist; uniform vec2 uMistD;\n';
+  const LIT_F = '{ vec3 nW = normalize( vN3 ); float vert = 1.0 - abs( nW.y ); float hy = vW3.y;\n' +
+    ' vec2 q2 = mod( floor( gl_FragCoord.xy ), 2.0 ); float bay = ( q2.x * 2.0 + q2.y * 3.0 - 4.0 * q2.x * q2.y ) * 0.25;\n' +
+    ' float ao = 1.0 - uLK.z * vert * ( 1.0 - smoothstep( 0.0, 0.7, hy ) );\n' +
+    ' vec4 lm = texture2D( uLamp, ( vW3.xz - uLR.xy ) * uLR.zw );\n' +
+    ' vec3 lamp = ( lm.rgb * uLK.x + vec3( 1.0, 0.46, 0.16 ) * lm.a * uLK.y ) * ( 1.0 - smoothstep( 0.6, 4.0, hy ) * 0.75 );\n' +
+    ' vec3 d0 = uP0.xyz - vW3; lamp += vec3( 1.0, 0.7, 0.42 ) * uP0.w * pow( max( 0.0, 1.0 - length( d0 ) / 5.5 ), 2.0 );\n' +
+    ' vec3 d1 = uP1.xyz - vW3; lamp += vec3( 1.0, 0.52, 0.22 ) * uP1.w * pow( max( 0.0, 1.0 - length( d1 ) / 6.5 ), 2.0 );\n' +
+    ' lamp = floor( lamp * 7.0 + bay ) / 7.0;\n' +
+    ' vec3 V = normalize( cameraPosition - vW3 ); float rim = pow( 1.0 - abs( dot( nW, V ) ), 2.0 ) * max( 0.0, dot( nW, uSunD ) ) * vert;\n' +
+    ' outgoingLight = outgoingLight * ao + diffuseColor.rgb * ( lamp + uBounce * vert * ( 1.0 - smoothstep( 0.0, 1.8, hy ) ) + uRim * rim ); }\n';
+  const LIT_FOG = '#include <fog_fragment>\n\tgl_FragColor.rgb = mix( gl_FragColor.rgb, uMist.rgb, uMist.a * ( 1.0 - smoothstep( 0.0, 2.4, vW3.y ) ) * smoothstep( uMistD.x, uMistD.y, length( cameraPosition - vW3 ) ) );';
+  function lit(m) {
+    m.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, U);
+      sh.vertexShader = 'varying vec3 vW3; varying vec3 vN3;\n' + sh.vertexShader.replace('#include <fog_vertex>', LIT_V);
+      sh.fragmentShader = LIT_H + sh.fragmentShader.replace('#include <output_fragment>', LIT_F + '\t#include <output_fragment>').replace('#include <fog_fragment>', LIT_FOG);
+    };
+    m.customProgramCacheKey = () => 'shl3d-lit';
+    return m;
+  }
+  function litU() {
+    const lm = new T.DataTexture(new Uint8Array(4), 1, 1); lm.needsUpdate = true;
+    return { uLamp: { value: lm }, uLR: { value: new T.Vector4(0, 0, 1, 1) }, uLK: { value: new T.Vector3(0, 0, 0.4) }, uP0: { value: new T.Vector4() }, uP1: { value: new T.Vector4() },
+      uBounce: { value: new T.Color(0, 0, 0) }, uRim: { value: new T.Color(0, 0, 0) }, uSunD: { value: new T.Vector3(0, 1, 0) }, uMist: { value: new T.Vector4(0, 0, 0, 0) }, uMistD: { value: new T.Vector2(20, 40) } };
+  }
+  // 燈光圖：每單位 LPU 格，光池＝顏色×強度×(1−d/r)²；回傳 DataTexture（線性取樣，光暈連續，量化在著色器）
+  const LPU = 4;
+  function lampMap(W) {
+    const A = W.A, Gd = A.ground, w = Gd.w * LPU, h = Gd.d * LPU, F = new Float32Array(w * h * 4);
+    const pool = (x, z, col, k, r, ch) => {
+      const c = new T.Color(col), x0 = Math.max(0, Math.floor((x - r - Gd.x0) * LPU)), x1 = Math.min(w - 1, Math.ceil((x + r - Gd.x0) * LPU)), z0 = Math.max(0, Math.floor((z - r - Gd.z0) * LPU)), z1 = Math.min(h - 1, Math.ceil((z + r - Gd.z0) * LPU));
+      for (let j = z0; j <= z1; j++) for (let i = x0; i <= x1; i++) {
+        const d = Math.hypot(Gd.x0 + (i + 0.5) / LPU - x, Gd.z0 + (j + 0.5) / LPU - z) / r; if (d >= 1) continue;
+        const f = k * (1 - d) * (1 - d), o = (j * w + i) * 4;
+        if (ch === 3) F[o + 3] += f; else { F[o] += c.r * f; F[o + 1] += c.g * f; F[o + 2] += c.b * f; }
+      }
+    };
+    A.lights.forEach((l) => pool(l[0], l[2], l[3], l[4] * 0.55, l[5] * (A.reach || 1) * 0.8, l[6] ? 3 : 0));
+    Object.keys(A.blds || {}).forEach((id) => { const B = A.blds[id]; if (B.wins || B.door === 'shop' || B.door === 'double') [-0.3, 0.3].forEach((f) => pool(B.x + B.w * f, B.z + B.d / 2 + 0.7, 0xffa860, 0.28, 2.2, 0)); });
+    (A.glow || []).forEach((g) => pool(g[0], g[1], g[2], g[3], g[4], g[5] ? 3 : 0));
+    const b = new Uint8Array(w * h * 4); for (let i = 0; i < F.length; i++) b[i] = Math.min(255, Math.round(F[i] * 128));   // 存一半：著色器 ×2（uLK）
+    const t = new T.DataTexture(b, w, h); t.magFilter = T.LinearFilter; t.minFilter = T.LinearFilter; t.needsUpdate = true;
+    W.lampRect = [Gd.x0, Gd.z0, 1 / Gd.w, 1 / Gd.d];
+    return t;
+  }
   function mesh(geo, mat, cast, recv) { const m = new T.Mesh(geo, mat); m.castShadow = cast !== false; m.receiveShadow = recv !== false; return m; }
   // 盒子的 UV 換成世界單位（重複貼圖一張＝2 單位）
   function boxU(w, h, d) {
@@ -61,7 +118,7 @@
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(out.position, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(out.normal, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(out.uv, 2));
     return g;
   }
-  // 屋頂的一片坡：eave(s)、ridge(s) 兩條邊之間鋪格子；lift＝簷角起翹、sag＝坡面下凹
+  // 屋頂的一片坡：eave(s)、ridge(s) 兩條邊之間鋪格子；lift＝簷角起翹、sag＝坡面下凹（負的＝鼓起：草頂）
   function sheet(B, eave, ridge, ns, nt, lift, sag) {
     const base = B.pos.length / 3;
     for (let j = 0; j <= nt; j++) for (let i = 0; i <= ns; i++) {
@@ -72,58 +129,214 @@
     for (let j = 0; j < nt; j++) for (let i = 0; i < ns; i++) { const a = base + j * (ns + 1) + i, b = a + 1, c = a + ns + 1, d = c + 1; B.idx.push(a, b, d, a, d, c); }
     return [st, B.idx.length - st];
   }
-  // 屋頂幾何：gable 硬山（兩坡＋山牆三角）、hip 廡殿（四坡）、skirt 腰簷（前後各一片斜簷，上層另外蓋）
+  // 屋頂幾何。DEV-ART3-d：八種形式，另外回傳簷口線（封簷板、椽頭）、正脊、垂脊（脊）、正脊兩端（吻獸）、尖頂（寶頂）
+  //   gable 硬山：山牆齊頂、兩側不出挑；overhang 懸山：兩側出挑、山花縮在裡面；hip 廡殿：四坡；xieshan 歇山：下段四坡、上段兩坡夾山花；
+  //   pyramid 攢尖：四坡收到一點；thatch 草頂：兩坡鼓起、厚邊、沒有瓦脊；shed 板頂：一坡、前低後高；skirt 腰簷：前後各一片（上層另外蓋）
+  const ROOFS = ['gable', 'overhang', 'hip', 'xieshan', 'pyramid', 'thatch', 'shed', 'skirt'];
   function roofGeo(type, w, d, rh, o, inner) {
-    const B = { pos: [], uv: [], idx: [] }, W2 = w / 2 + o, D2 = d / 2 + o, lift = type === 'skirt' ? 0.1 : 0.22, sag = rh * 0.08, grp = [];
+    const B = { pos: [], uv: [], idx: [] }, W2 = w / 2 + o, D2 = d / 2 + o, grp = [], M = { eaves: [], ridge: null, hips: [], apex: null };
+    const lift = type === 'skirt' ? 0.1 : type === 'thatch' || type === 'shed' ? 0 : type === 'gable' || type === 'overhang' ? 0.12 : 0.24;
+    const sag = type === 'thatch' ? -rh * 0.1 : type === 'xieshan' || type === 'pyramid' || type === 'shed' ? 0 : rh * 0.08;
+    const L = (s) => lift * Math.pow(Math.abs(s - 0.5) * 2, 3);
+    const eaveLine = (f) => { const pts = []; for (let i = 0; i <= 6; i++) { const s = i / 6, p = f(s); pts.push([p[0], p[1] + L(s), p[2]]); } M.eaves.push(pts); };
+    const yAt = (z) => rh * (1 - Math.abs(z) / D2);   // 兩坡頂在 z 的高度（山牆收頂用）
+    const gableEnd = (x, top) => grp.push([sheet(B, (s) => [x, 0, d / 2 - d * s], top, 2, 1, 0, 0), 1]);
     if (type === 'skirt') {
       const zi = inner / 2;
       grp.push([sheet(B, (s) => [-W2 + 2 * W2 * s, 0, D2], (s) => [-W2 + 2 * W2 * s, rh, zi], 6, 1, lift, 0), 0]);
       grp.push([sheet(B, (s) => [W2 - 2 * W2 * s, 0, -D2], (s) => [W2 - 2 * W2 * s, rh, -zi], 6, 1, lift, 0), 0]);
-    } else {
-      const r = type === 'hip' ? Math.max(0, w - d) / 2 : W2;
+      eaveLine((s) => [-W2 + 2 * W2 * s, 0, D2]);
+    } else if (type === 'shed') {
+      grp.push([sheet(B, (s) => [-W2 + 2 * W2 * s, 0, D2], (s) => [-W2 + 2 * W2 * s, rh, -D2], 6, 2, 0, 0), 0]);
+      const yb = (z) => rh * (D2 - z) / (2 * D2);
+      [-1, 1].forEach((sx) => gableEnd(sx * w / 2, (s) => { const z = d / 2 - d * s; return [sx * w / 2, yb(z), z]; }));
+      grp.push([sheet(B, (s) => [-w / 2 + w * s, 0, -d / 2], (s) => [-w / 2 + w * s, yb(-d / 2), -d / 2], 2, 1, 0, 0), 1]);
+      eaveLine((s) => [-W2 + 2 * W2 * s, 0, D2]);
+      M.hips.push([[-W2, 0, D2], [-W2, rh, -D2]], [[W2, 0, D2], [W2, rh, -D2]]);
+    } else if (type === 'pyramid') {
+      const ap = () => [0, rh, 0];
+      grp.push([sheet(B, (s) => [-W2 + 2 * W2 * s, 0, D2], ap, 6, 3, lift, 0), 0], [sheet(B, (s) => [W2 - 2 * W2 * s, 0, -D2], ap, 6, 3, lift, 0), 0]);
+      grp.push([sheet(B, (s) => [-W2, 0, -D2 + 2 * D2 * s], ap, 6, 3, lift, 0), 0], [sheet(B, (s) => [W2, 0, D2 - 2 * D2 * s], ap, 6, 3, lift, 0), 0]);
+      eaveLine((s) => [-W2 + 2 * W2 * s, 0, D2]); eaveLine((s) => [-W2, 0, -D2 + 2 * D2 * s]); eaveLine((s) => [W2, 0, D2 - 2 * D2 * s]);
+      [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(([a, b]) => M.hips.push([[a * W2, lift, b * D2], [0, rh, 0]]));
+      M.apex = [0, rh, 0];
+    } else if (type === 'xieshan') {
+      const t0 = 0.45, xr = Math.max(w * 0.22, w / 2 - d * 0.3), x45 = W2 + (xr - W2) * t0, z45 = D2 * (1 - t0), y45 = rh * t0;
+      grp.push([sheet(B, (s) => [-W2 + 2 * W2 * s, 0, D2], (s) => [-xr + 2 * xr * s, rh, 0], 8, 4, lift, 0), 0]);
+      grp.push([sheet(B, (s) => [W2 - 2 * W2 * s, 0, -D2], (s) => [xr - 2 * xr * s, rh, 0], 8, 4, lift, 0), 0]);
+      [-1, 1].forEach((sx) => {
+        grp.push([sheet(B, (s) => [sx * W2, 0, sx * (-D2 + 2 * D2 * s)], (s) => [sx * x45, y45 + L(s) * (1 - t0), sx * (-z45 + 2 * z45 * s)], 4, 2, lift, 0), 0]);
+        grp.push([sheet(B, (s) => [sx * x45 * 0.98, y45, z45 - 2 * z45 * s], () => [sx * xr * 0.98, rh, 0], 2, 1, 0, 0), 1]);
+        M.hips.push([[sx * xr, rh, 0], [sx * x45, y45 + lift * (1 - t0), z45]], [[sx * xr, rh, 0], [sx * x45, y45 + lift * (1 - t0), -z45]]);
+        M.hips.push([[sx * x45, y45 + lift * (1 - t0), z45], [sx * W2, lift, D2]], [[sx * x45, y45 + lift * (1 - t0), -z45], [sx * W2, lift, -D2]]);
+      });
+      eaveLine((s) => [-W2 + 2 * W2 * s, 0, D2]); eaveLine((s) => [-W2, 0, -D2 + 2 * D2 * s]); eaveLine((s) => [W2, 0, D2 - 2 * D2 * s]);
+      M.ridge = [[-xr, rh, 0], [xr, rh, 0]];
+    } else if (type === 'hip') {
+      const r = Math.max(0, w - d) / 2;
       grp.push([sheet(B, (s) => [-W2 + 2 * W2 * s, 0, D2], (s) => [-r + 2 * r * s, rh, 0], 8, 3, lift, sag), 0]);
       grp.push([sheet(B, (s) => [W2 - 2 * W2 * s, 0, -D2], (s) => [r - 2 * r * s, rh, 0], 8, 3, lift, sag), 0]);
-      if (type === 'hip') {
-        grp.push([sheet(B, (s) => [-W2, 0, -D2 + 2 * D2 * s], () => [-r, rh, 0], 4, 3, lift, sag), 0]);
-        grp.push([sheet(B, (s) => [W2, 0, D2 - 2 * D2 * s], () => [r, rh, 0], 4, 3, lift, sag), 0]);
-      } else {
-        [-1, 1].forEach((sx) => grp.push([sheet(B, (s) => [sx * w / 2, 0, d / 2 - d * s], () => [sx * w / 2, rh * 0.96, 0], 2, 1, 0, 0), 1]));
-      }
+      grp.push([sheet(B, (s) => [-W2, 0, -D2 + 2 * D2 * s], () => [-r, rh, 0], 4, 3, lift, sag), 0]);
+      grp.push([sheet(B, (s) => [W2, 0, D2 - 2 * D2 * s], () => [r, rh, 0], 4, 3, lift, sag), 0]);
+      eaveLine((s) => [-W2 + 2 * W2 * s, 0, D2]); eaveLine((s) => [-W2, 0, -D2 + 2 * D2 * s]); eaveLine((s) => [W2, 0, D2 - 2 * D2 * s]);
+      [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(([a, b]) => M.hips.push([[a * r, rh, 0], [a * W2, lift, b * D2]]));
+      M.ridge = r > 0.05 ? [[-r, rh, 0], [r, rh, 0]] : null; if (!M.ridge) M.apex = [0, rh, 0];
+    } else {   // gable、overhang、thatch：兩坡
+      const Wg = type === 'gable' ? w / 2 + 0.08 : W2, xg = type === 'gable' ? w / 2 : w / 2 - 0.02;
+      grp.push([sheet(B, (s) => [-Wg + 2 * Wg * s, 0, D2], (s) => [-Wg + 2 * Wg * s, rh, 0], 8, 3, lift, sag), 0]);
+      grp.push([sheet(B, (s) => [Wg - 2 * Wg * s, 0, -D2], (s) => [Wg - 2 * Wg * s, rh, 0], 8, 3, lift, sag), 0]);
+      [-1, 1].forEach((sx) => gableEnd(sx * xg, (s) => { const z = d / 2 - d * s; return [sx * xg, yAt(z) * 0.98 - (type === 'thatch' ? 0 : sag * Math.sin(Math.PI * (1 - Math.abs(z) / D2)) * 0.9), z]; }));
+      eaveLine((s) => [-Wg + 2 * Wg * s, 0, D2]);
+      [-1, 1].forEach((sx) => M.hips.push([[sx * Wg, lift, D2], [sx * Wg, rh, 0]], [[sx * Wg, lift, -D2], [sx * Wg, rh, 0]]));
+      M.ridge = [[-Wg, rh, 0], [Wg, rh, 0]];
     }
     const g = new T.BufferGeometry();
     g.setAttribute('position', new T.Float32BufferAttribute(B.pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(B.uv, 2)); g.setIndex(B.idx);
     grp.forEach(([q, m]) => g.addGroup(q[0], q[1], m));
     g.computeVertexNormals();
+    g.userData.meta = M;
     return g;
   }
 
-  // 一棟房子：牆（四面各一張像素圖）、台基、屋頂、屋脊；回傳群組與外框
-  function house(W, B, pal, seed) {
-    const G = new T.Group(), base = B.base || 0, o = B.roof[2], rh = B.roof[1];
-    if (base) { const p = mesh(boxU(B.w + 0.5, base, B.d + 0.5), phong({ map: rep('stone', pal) })); p.position.y = base / 2; G.add(p); const st = mesh(boxU(1.6, base * 0.5, 0.5), phong({ map: rep('stone', pal) })); st.position.set(0, base * 0.25, B.d / 2 + 0.45); G.add(st); }
-    const body = (Bx, y0, sd) => {
+  // ---- DEV-ART3-d 零件：一根兩點之間的方料（脊、封簷板、欄杆…） ----
+  const V3a = () => new T.Vector3();
+  function beam(G, a, b, th, tw, mat, cast) {
+    const A0 = V3a().fromArray(a), B0 = V3a().fromArray(b), L = A0.distanceTo(B0); if (L < 1e-3) return null;
+    const m = mesh(new T.BoxGeometry(tw, th, L), mat, cast !== false); m.position.copy(A0).add(B0).multiplyScalar(0.5); m.lookAt(B0.x, B0.y, B0.z); G.add(m); return m;
+  }
+  function blk(G, w, h, d, x, y, z, mat, cast) { const m = mesh(boxU(w, h, d), mat, cast !== false); m.position.set(x, y, z); G.add(m); return m; }
+  // 材質快取：同一場景同一種只做一份（併批次時才併得起來）
+  function matC(W, key, make) { return W.mats[key] || (W.mats[key] = make()); }
+  // 併批次：群組裡同一材質（與投影設定）的 mesh 併成一個；會動的子樹（userData.live）原樣留著
+  function bake(G) {
+    G.updateMatrixWorld(true);
+    const inv = new T.Matrix4().copy(G.matrixWorld).invert(), by = new Map(), live = [], m4 = new T.Matrix4(), n3 = new T.Matrix3(), v = V3a();
+    const eat = (m) => {
+      m4.multiplyMatrices(inv, m.matrixWorld); n3.getNormalMatrix(m4);
+      const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry, P = g.attributes.position, N = g.attributes.normal, UV = g.attributes.uv, mats = Array.isArray(m.material) ? m.material : [m.material];
+      const grp = g.groups.length ? g.groups : [{ start: 0, count: P.count, materialIndex: 0 }];
+      grp.forEach((q) => {
+        const mt = Array.isArray(m.material) ? mats[q.materialIndex] : m.material; if (!mt) return;   // 單一材質的盒子也帶六個群組：全歸這個材質
+        const k = mt.uuid + (m.castShadow ? 'c' : '') + (m.receiveShadow ? 'r' : ''); let e = by.get(k);
+        if (!e) by.set(k, (e = { mt, cast: m.castShadow, recv: m.receiveShadow, p: [], n: [], uv: [] }));
+        for (let i = q.start; i < q.start + q.count; i++) {
+          v.fromBufferAttribute(P, i).applyMatrix4(m4); e.p.push(v.x, v.y, v.z);
+          if (N) { v.fromBufferAttribute(N, i).applyMatrix3(n3).normalize(); e.n.push(v.x, v.y, v.z); } else e.n.push(0, 1, 0);
+          if (UV) e.uv.push(UV.getX(i), UV.getY(i)); else e.uv.push(0, 0);
+        }
+      });
+    };
+    const walk = (o) => o.children.forEach((c) => { if (c.userData.live) { live.push(c); return; } if (c.isMesh) eat(c); walk(c); });
+    walk(G);
+    const out = new T.Group(); out.position.copy(G.position); out.rotation.copy(G.rotation);
+    by.forEach((e) => {
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(e.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(e.n, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(e.uv, 2));
+      out.add(mesh(g, e.mt, e.cast, e.recv));
+    });
+    live.forEach((c) => { c.updateMatrixWorld(true); m4.multiplyMatrices(inv, c.matrixWorld); c.parent.remove(c); m4.decompose(c.position, c.quaternion, c.scale); out.add(c); });
+    return out;
+  }
+
+  // 擺設表的一棟照風格表換成這裡的樣子：牆、頂、瓦、柱照對照表換；沒寫的照風格表的比例挑；高矮乘 tall
+  function styled(B, St, seed) {
+    const r = ART.rng(seed), pickW = (tbl) => { const ks = Object.keys(tbl || {}); let x = r() * ks.reduce((s, k) => s + tbl[k], 0); return ks.find((k) => (x -= tbl[k]) < 0) || ks[0]; };
+    const o = Object.assign({}, B), map = (m, k) => (m && m[k]) || k;
+    o.wall = map(St.wallMap, B.wall || pickW(St.walls));
+    const rt = B.roof ? B.roof[0] : pickW(St.roofs), rf = B.roof || [rt, 0.9, 0.28];
+    o.roof = [map(St.roofMap, rt), rf[1], rf[2]];
+    o.tile = map(St.tileMap, B.tile || pickW(St.tiles));
+    o.posts = map(St.postMap, B.posts || 'wood');
+    o.h = B.h * (St.tall || 1);
+    if (B.upper) o.upper = Object.assign({}, B.upper, { wall: map(St.wallMap, B.upper.wall || o.wall), roof: [map(St.roofMap, B.upper.roof[0]), B.upper.roof[1], B.upper.roof[2]], h: B.upper.h * (St.tall || 1) });
+    return o;
+  }
+
+  // 一棟房子（DEV-ART3-d 打磨）：台基或勒腳、牆身（正面往裡縮，柱、枋、門框、門檻、窗框、窗台凸出來）、匾額、支摘窗或雨搭、
+  // 屋頂（八種形式）＋封簷板、椽頭、正脊、垂脊、吻獸、寶頂；上層有欄杆。零件併批次（每棟約十個 draw call）。回傳群組與外框（外框照原本的算法，不跟著零件變）
+  const INSET = 0.07;
+  function house(W, B0, pal, seed) {
+    const St = W.style, B = styled(B0, St, seed), G = new T.Group(), base = B.base || 0, rank = B.posts === 'red' || B.door === 'gate' ? 2 : B.tile === 'thatch' || B.tile === 'plank' ? 0 : 1;
+    const stoneM = matC(W, 'plinth', () => phong({ map: rep(St.plinth || 'stone', pal) })), trim = matC(W, 'trim:' + B.posts, () => phong({ map: rep(B.posts === 'red' ? 'lacquer' : 'timber', pal) }));
+    const darkM = matC(W, 'dark', () => phong({ color: 0x1e1712 }));
+    if (base) {
+      blk(G, B.w + 0.6, base, B.d + 0.6, 0, base / 2, 0, stoneM);
+      const sw = Math.min(1.8, B.w * 0.5); blk(G, sw, base * 0.5, 0.3, 0, base * 0.25, B.d / 2 + 0.45, stoneM); blk(G, sw + 0.3, base * 0.08, 0.06, 0, base - 0.04, B.d / 2 + 0.31, darkM, false);
+    }
+    const body = (Bx, y0, sd, isUp) => {
       const F = ART.face(Bx, pal, 'front', sd), Sd = ART.face(Bx, pal, 'side', sd + 1), Bk = ART.face(Bx, pal, 'back', sd + 2);
       const m = (f) => { const mt = phong({ map: tx(f.map), emissiveMap: tx(f.emi), emissive: 0xffffff, emissiveIntensity: 0 }); W.winMats.push(mt); return mt; };
-      const top = phong({ color: 0x2a2420 });
-      const bx = mesh(new T.BoxGeometry(Bx.w, Bx.h, Bx.d), [m(Sd), m(Sd), top, top, m(F), m(Bk)]); bx.position.y = y0 + Bx.h / 2; G.add(bx);
+      const top = matC(W, 'top', () => phong({ color: 0x2a2420 })), w = Bx.w, h = Bx.h, d = Bx.d, fz = d / 2 - INSET;
+      const ms = m(Sd), bx = mesh(new T.BoxGeometry(w, h, d - INSET), [ms, ms, top, top, m(F), m(Bk)]); bx.position.set(0, y0 + h / 2, -INSET / 2); G.add(bx);
+      if (!base && !isUp) blk(G, w + 0.08, 0.32, d - INSET + 0.08, 0, 0.16, -INSET / 2, stoneM);   // 勒腳
+      // 柱：四角，紅柱的正面另加兩根；柱礎
+      const cx = [-w / 2 + 0.05, w / 2 - 0.05].concat(Bx.posts === 'red' ? [-w * 0.2, w * 0.2] : []);
+      cx.forEach((x) => { blk(G, 0.16, h, 0.16, x, y0 + h / 2, fz + 0.04, trim); if (!isUp) blk(G, 0.24, 0.1, 0.24, x, y0 + 0.05, fz + 0.04, stoneM); });
+      blk(G, w + 0.12, 0.15, 0.14, 0, y0 + h - 0.09, fz + 0.06, trim);   // 額枋
+      if (rank === 2) cx.forEach((x) => blk(G, 0.34, 0.08, 0.12, x, y0 + h - 0.2, fz + 0.08, trim));   // 雀替
+      // 門窗：位置跟貼圖同一張表（ART.openings）
+      ART.openings(Bx, 'front').forEach((q, i) => {
+        const x = q.x, yb = y0 + q.y, qw = q.w, qh = q.h;
+        if (q.k === 'door') {
+          [-1, 1].forEach((sx) => blk(G, 0.1, qh + 0.06, 0.22, x + sx * (qw / 2 + 0.05), yb + qh / 2, fz + 0.08, trim));   // 門框：凸出牆面約 0.18，側光時在門上投一道影
+          blk(G, qw + 0.3, 0.12, 0.22, x, yb + qh + 0.06, fz + 0.08, trim);
+          if (q.kind !== 'shop') blk(G, qw + 0.06, 0.1, 0.22, x, yb + 0.05, fz + 0.08, trim);   // 門檻
+          else blk(G, qw - 0.1, 0.42, 0.3, x, yb + 0.21, fz + 0.12, trim);   // 櫃台
+          if (Bx.sign && !isUp) {
+            const sw = Math.min(qw + 0.5, w * 0.62), c = matC(W, 'sign' + Bx.sign, () => phong({ map: tx(ART.plaque(Bx.sign, pal, Math.round(sw * PPU), Math.round(0.34 * PPU))) }));
+            const pq = mesh(new T.BoxGeometry(sw, 0.34, 0.06), [trim, trim, trim, trim, c, trim]); pq.position.set(x, Math.min(y0 + h - 0.36, yb + qh + 0.32), fz + 0.12); G.add(pq);
+          }
+        } else {
+          const z = fz + 0.04;
+          blk(G, qw + 0.1, 0.05, 0.12, x, yb + qh + 0.025, z, trim); blk(G, qw + 0.18, 0.05, 0.18, x, yb - 0.03, z + 0.03, trim);
+          [-1, 1].forEach((sx) => blk(G, 0.05, qh, 0.12, x + sx * (qw / 2 + 0.025), yb + qh / 2, z, trim));
+          const v = (sd + i * 3) % 3;
+          if (v === 0) { const a = blk(G, qw + 0.34, 0.035, 0.32, x, yb + qh + 0.12, z + 0.1, trim); a.rotation.x = 0.42; }   // 雨搭
+          else if (v === 1 && !isUp) { const p = new T.Group(); p.position.set(x, yb + qh, z + 0.04); p.rotation.x = -0.55; blk(p, qw, qh * 0.55, 0.035, 0, -qh * 0.275, 0, trim); G.add(p); }   // 支摘窗：上扇撐開
+        }
+      });
     };
     const roof = (Bx, y0, sd, inner) => {
-      const [type, h2, o2] = Bx.roof, kind = B.tile || 'tile', W2 = Bx.w + 2 * o2, sl = Math.hypot(Bx.d / 2 + o2, h2);
-      const rt = phong({ map: tx(ART.roofTex(kind, pal, Math.round(W2 * PPU), Math.round(sl * PPU), sd, B.broken)), side: T.DoubleSide });
-      const gc = phong({ map: tx(ART.face({ w: Bx.d, d: Bx.d, h: h2, wall: Bx.wall || B.wall, posts: B.posts }, pal, 'back', sd + 5).map), side: T.DoubleSide });
-      const r = mesh(roofGeo(type, Bx.w, Bx.d, h2, o2, inner), [rt, gc]); r.position.y = y0; G.add(r);
-      if (type !== 'skirt') {
-        const len = type === 'hip' ? Math.max(0.3, Bx.w - Bx.d) : Bx.w + 2 * o2, C = pal[kind] || pal.tile;
-        const cap = mesh(new T.BoxGeometry(len + 0.1, 0.16, 0.24), phong({ color: new T.Color(C[0]) })); cap.position.set(0, y0 + h2 + 0.02, 0); G.add(cap);
-        [-1, 1].forEach((sx) => { const e = mesh(new T.BoxGeometry(0.16, 0.34, 0.2), phong({ color: new T.Color(C[0]) })); e.position.set(sx * (len / 2 + 0.04), y0 + h2 + 0.14, 0); e.rotation.z = -sx * 0.35; G.add(e); });
+      const [type, h2, o2] = Bx.roof, kind = B.tile || 'tile', sl = Math.hypot(Bx.d / 2 + o2, h2);
+      const rt = phong({ map: tx(ART.roofTex(kind, pal, Math.round((Bx.w + 2 * o2) * PPU), Math.round(sl * PPU), sd, B.broken)), side: T.DoubleSide });
+      const gc = phong({ map: tx(ART.face({ w: Bx.d, d: Bx.d, h: h2, wall: Bx.wall || B.wall, posts: B.posts, gable: 1 }, pal, 'back', sd + 5).map), side: T.DoubleSide });
+      const geo = roofGeo(type, Bx.w, Bx.d, h2, o2, inner), M = geo.userData.meta, r = mesh(geo, [rt, gc]); r.position.y = y0; G.add(r);
+      const C = pal[kind] || pal.tile, ridgeM = matC(W, 'ridge:' + kind, () => phong({ map: rep(kind === 'thatch' ? 'thatchroll' : 'ridge', pal), color: kind === 'thatch' || kind === 'plank' ? 0xffffff : new T.Color(C[1]).multiplyScalar(2.2) }));
+      const up = (p, dy) => [p[0], p[1] + y0 + (dy || 0), p[2]], thick = kind === 'thatch' ? 0.2 : 0.1;
+      // 封簷板（簷口的厚度）、椽頭（正面一排）
+      M.eaves.forEach((pts, k) => {
+        for (let i = 2; i < pts.length; i += 2) beam(G, up(pts[i - 2], -thick / 2), up(pts[i], -thick / 2), thick, kind === 'thatch' ? 0.2 : 0.06, kind === 'thatch' ? ridgeM : trim);
+        if (k === 0 && kind !== 'thatch' && type !== 'shed') for (let i = 0; i < pts.length - 1; i++) for (let f = 0.25; f < 1; f += 0.5) {
+          const a = pts[i], b = pts[i + 1], p = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+          blk(G, 0.06, 0.06, 0.2, p[0], p[1] + y0 - thick - 0.03, p[2] - 0.1, darkM, false);
+        }
+      });
+      if (kind === 'thatch') { if (M.ridge) beam(G, up(M.ridge[0], 0.02), up(M.ridge[1], 0.02), 0.2, 0.32, ridgeM); return; }
+      if (M.ridge) {
+        const ra = up(M.ridge[0], 0.06), rb = up(M.ridge[1], 0.06); beam(G, ra, rb, rank ? 0.2 : 0.15, 0.22, ridgeM);
+        [ra, rb].forEach((p, k) => { const sx = k ? 1 : -1;   // 正脊兩端：大屋是吻獸（翹起的一截＋捲尾），小屋是翹頭
+          if (rank === 2) { blk(G, 0.16, 0.42, 0.2, p[0] - sx * 0.04, p[1] + 0.16, p[2], ridgeM).rotation.z = -sx * 0.18; blk(G, 0.22, 0.1, 0.18, p[0] + sx * 0.04, p[1] + 0.38, p[2], ridgeM); }
+          else blk(G, 0.14, 0.24, 0.18, p[0], p[1] + 0.08, p[2], ridgeM).rotation.z = -sx * 0.4; });
       }
+      M.hips.forEach((h, k) => {
+        const a = up(h[0], 0.04), b = up(h[1], 0.04); beam(G, a, b, 0.1, 0.13, ridgeM);
+        if (rank === 2 && h[1][1] < h[0][1]) for (let j = 1; j <= 2; j++) { const f = 0.78 + j * 0.06; blk(G, 0.08, 0.1, 0.08, a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f + 0.08, a[2] + (b[2] - a[2]) * f, ridgeM); }   // 脊獸
+      });
+      if (M.apex) { const p = up(M.apex); blk(G, 0.22, 0.14, 0.22, p[0], p[1] + 0.06, p[2], ridgeM); const f = mesh(new T.SphereGeometry(0.13, 6, 4), ridgeM); f.position.set(p[0], p[1] + 0.24, p[2]); G.add(f); }
     };
     body(B, base, seed);
     roof(B, base + B.h, seed + 3, B.upper ? B.upper.d : 0);
-    let top = base + B.h + rh;
-    if (B.upper) { const U = Object.assign({ posts: 'wood' }, B.upper); body(U, base + B.h, seed + 7); roof(U, base + B.h + U.h, seed + 9); top = base + B.h + U.h + U.roof[1]; }
-    G.position.set(B.x, 0, B.z);
-    return { g: G, box: [B.x - B.w / 2 - o, 0, B.z - B.d / 2 - o, B.x + B.w / 2 + o, top + 0.2, B.z + B.d / 2 + o] };
+    let top = base + B0.h + B0.roof[1];
+    if (B.upper) {
+      const U = Object.assign({ posts: 'wood' }, B.upper), y1 = base + B.h, zr = U.d / 2 + 0.22;
+      body(U, y1, seed + 7, true); roof(U, y1 + U.h, seed + 9);
+      // 上層欄杆（立在腰簷上）
+      const yb = y1 + B.roof[1] * 0.55;
+      [0.14, 0.42].forEach((y) => blk(G, U.w + 0.3, 0.05, 0.06, 0, yb + y, zr, trim));
+      for (let x = -U.w / 2 - 0.1; x <= U.w / 2 + 0.12; x += 0.36) blk(G, 0.05, 0.42, 0.05, x, yb + 0.21, zr, trim);
+      top = base + B0.h + B0.upper.h + B0.upper.roof[1];
+    }
+    const o = B0.roof[2], out = bake(G); out.position.set(B0.x, 0, B0.z);
+    return { g: out, box: [B0.x - B0.w / 2 - o, 0, B0.z - B0.d / 2 - o, B0.x + B0.w / 2 + o, top + 0.2, B0.z + B0.d / 2 + o] };
   }
 
   // 立牌：腳在原點、面向鏡頭（往後仰 pitch）
@@ -139,27 +352,27 @@
     const mt = phong({ color: new T.Color(pal.lantern), emissive: new T.Color(0xe04a28), emissiveIntensity: 0.1 });
     const b = mesh(new T.CylinderGeometry(0.15 * s, 0.15 * s, 0.34 * s, 6), mt, false); b.position.y = -0.4 * s; piv.add(b);
     const cap = mesh(new T.BoxGeometry(0.22 * s, 0.05 * s, 0.22 * s), phong({ color: 0x1a120c }), false); cap.position.y = -0.22 * s; piv.add(cap);
-    parent.add(piv); W.lanterns.push(piv); W.lampMats.push(mt);
+    piv.userData.live = 1; parent.add(piv); W.lanterns.push(piv); W.lampMats.push(mt);
     return piv;
   }
 
   // 擺件
   function prop(W, A, pal, p, seed) {
-    const [k, x, z] = p, G = new T.Group(); G.position.set(x, 0, z);
+    const [k0, x, z] = p, k = (W.style.propMap || {})[k0] || k0, G = new T.Group(); G.position.set(x, 0, z);   // DEV-ART3-d：風格表可以把擺件換成這裡的（樹→松、草→枯草…）
     const tilt = A.cam.pitch * Math.PI / 180, add = (m, px, py, pz) => { m.position.set(px || 0, py || 0, pz || 0); G.add(m); return m; };
-    const wood = phong({ map: rep('timber', pal) }), dark = phong({ color: 0x2a1e14 });
+    const wood = matC(W, 'wood', () => phong({ map: rep('timber', pal) })), dark = matC(W, 'dark2', () => phong({ color: 0x2a1e14 }));
     const postM = (h, px, pz, mt) => add(mesh(new T.BoxGeometry(0.14, h, 0.14), mt || wood), px, h / 2, pz);
     switch (k) {
       case 'awning': { const [w, d, c1, c2] = p.slice(3), c = ART.cnv(32, 16); const g = c.getContext('2d'); for (let i = 0; i < 32; i += 4) { g.fillStyle = (i / 4) % 2 ? c2 : c1; g.fillRect(i, 0, 4, 16); } g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(0, 14, 32, 2);
         const t = tx(c, true), pl = new T.PlaneGeometry(w, d); const uv = pl.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * w / 2);
         const a = add(mesh(pl, phong({ map: t, side: T.DoubleSide })), 0, 1.75, 0); a.rotation.x = -Math.PI / 2 + 0.42; postM(1.7, -w / 2 + 0.1, d / 2 - 0.05); postM(1.7, w / 2 - 0.1, d / 2 - 0.05); break; }
-      case 'flag': { postM(2.8, 0, 0); const f = add(standee(ART.standTex(p[3], pal), 0.875, 1.375), 0.5, 1.2, 0.02); W.flags.push(f); break; }
+      case 'flag': { postM(2.8, 0, 0); const f = add(standee(ART.standTex(p[3], pal), 0.875, 1.375), 0.5, 1.2, 0.02); f.userData.live = 1; W.flags.push(f); break; }
       case 'crate': { const s = p[3] || 0.6; add(mesh(boxU(s, s, s), phong({ map: rep('crate', pal) })), 0, s / 2, 0).rotation.y = (seed % 7) * 0.2; break; }
       case 'barrel': add(mesh(cylU(0.26, 0.24, 0.62, 8), phong({ map: rep('timber', pal) })), 0, 0.31, 0); break;
       case 'jar': add(mesh(new T.CylinderGeometry(0.16, 0.22, 0.48, 7), phong({ color: 0x4a3426 })), 0, 0.24, 0); break;
       case 'bench': add(mesh(boxU(1.2, 0.36, 0.34), wood), 0, 0.18, 0); break;
       case 'board': add(standee(ART.standTex('board', pal), 1.75, 1.25), 0, 0.2, 0); postM(1.4, -0.75, -0.05); postM(1.4, 0.75, -0.05); break;
-      case 'hang': lantern(W, G, 0, p[3], 0, 1.5, pal); G.position.set(x, 0, p[4]); break;
+      case 'hang': lantern(W, G, 0, p[2], 0, 1.5, pal); G.position.set(x, 0, p[3]); break;   // [種, x, 高, z]（DEV-ART3-d：原本讀錯欄，燈籠一直沒擺出來）
       case 'lamppost': { postM(2.6, 0, 0, dark); add(mesh(new T.BoxGeometry(0.56, 0.07, 0.07), dark), 0.24, 2.52, 0); lantern(W, G, 0.46, 2.5, 0, 1.5, pal); break; }
       case 'lion': { const st = phong({ map: rep('stone', pal) }); add(mesh(boxU(0.55, 0.3, 0.55), st), 0, 0.15, 0); add(mesh(boxU(0.4, 0.45, 0.4), st), 0, 0.52, 0); add(mesh(boxU(0.34, 0.3, 0.3), st), 0, 0.88, 0.04); break; }
       case 'stable': { [[-1, -0.9], [1, -0.9], [-1, 0.9], [1, 0.9]].forEach(([a, b]) => postM(1.7, a, b)); const r = add(mesh(roofGeo('gable', 2.2, 2.0, 0.6, 0.15), [phong({ map: tx(ART.roofTex('plank', pal, 40, 20, 5)), side: T.DoubleSide }), dark]), 0, 1.7, 0);
@@ -188,34 +401,65 @@
         add(mesh(cylU(r, r * 1.08, r * 0.8, 10), br), 0, r * 0.4, 0); add(mesh(new T.SphereGeometry(r, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), br), 0, r * 0.8, 0);
         add(mesh(cylU(0.18, 0.22, r * 0.9, 6), br), r * 0.2, r * 1.9, 0);
         const fm = phong({ color: 0x3a1408, emissive: new T.Color(0xff6a20), emissiveIntensity: 1 }); add(mesh(new T.BoxGeometry(r * 0.5, r * 0.4, 0.05), fm, false), 0, r * 0.24, r * 1.06); W.fires.push(fm); break; }
-      case 'shack': { const B = { w: 2.7, d: 2.1, h: 1.9, wall: 'wood', roof: ['gable', 0.9, 0.3], tile: 'plank', posts: 'wood', door: 'plain', wins: 1 }; const hs = house(W, Object.assign({ x: 0, z: 0 }, B), pal, seed); G.add(hs.g); add(standee(ART.standTex('laundry', pal), 2.4, 1.65), 2.1, 0, 0.8); break; }
+      case 'shack': { const B = { w: 2.7, d: 2.1, h: 1.9, wall: 'wood', roof: ['shed', 0.9, 0.3], tile: 'plank', posts: 'wood', door: 'plain', wins: 1 }; const hs = house(W, Object.assign({ x: 0, z: 0 }, B), pal, seed); G.add(hs.g); add(standee(ART.standTex('laundry', pal), 2.4, 1.65), 2.1, 0, 0.8); break; }
       case 'toll': { postM(1.2, -1.4, 0, dark); postM(1.2, 1.4, 0, dark); const c = ART.cnv(32, 4), g = c.getContext('2d'); for (let i = 0; i < 32; i += 4) { g.fillStyle = (i / 4) % 2 ? '#d8cdb5' : '#a8332a'; g.fillRect(i, 0, 4, 4); } add(mesh(new T.BoxGeometry(3.0, 0.16, 0.16), phong({ map: tx(c) })), 0, 1.1, 0);
-        const bt = { w: 2.0, d: 1.6, h: 2.0, wall: 'wood', roof: ['gable', 0.75, 0.25], tile: 'tile', posts: 'wood', door: 'plain', wins: 1 }, hs = house(W, Object.assign({ x: 0, z: 0 }, bt), pal, seed); hs.g.position.set(0.7, 0, -1.9); G.add(hs.g);
+        const bt = { w: 2.0, d: 1.6, h: 2.0, wall: 'wood', roof: ['overhang', 0.75, 0.25], tile: 'tile', posts: 'wood', door: 'plain', wins: 1 }, hs = house(W, Object.assign({ x: 0, z: 0 }, bt), pal, seed); hs.g.position.set(0.7, 0, -1.9); G.add(hs.g);
         postM(3.0, -1.6, -0.4, dark); add(standee(ART.standTex('star', pal), 1.1, 1.7), -1.0, 1.3, -0.38); break; }
       // 赤石廢礦
       case 'headframe': { [[-0.8, -0.6], [0.8, -0.6], [-0.8, 0.6], [0.8, 0.6]].forEach(([a, b]) => postM(4, a, b)); [1.4, 2.8, 3.9].forEach((y) => { add(mesh(new T.BoxGeometry(1.8, 0.12, 0.12), wood), 0, y, 0.6); add(mesh(new T.BoxGeometry(0.12, 0.12, 1.4), wood), -0.8, y, 0); add(mesh(new T.BoxGeometry(0.12, 0.12, 1.4), wood), 0.8, y, 0); });
         const wh = add(mesh(new T.CylinderGeometry(0.45, 0.45, 0.1, 12), dark), 0, 4.2, 0); wh.rotation.x = Math.PI / 2; add(mesh(new T.BoxGeometry(0.03, 2.6, 0.03), phong({ color: 0x8a8d90 })), 0.45, 2.9, 0); break; }
       case 'minecart': { const ir = phong({ color: 0x3a3c40, specular: 0x333333, shininess: 20 }); add(mesh(boxU(0.9, 0.5, 0.6), ir), 0, 0.45, 0).rotation.y = 0.6; add(mesh(new T.ConeGeometry(0.32, 0.26, 6), phong({ map: rep('slag', pal), flatShading: true })), 0, 0.78, 0); break; }
       case 'timber': for (let i = 0; i < 3; i++) add(mesh(boxU(1.6, 0.16, 0.16), wood), 0, 0.08 + i * 0.16, i * 0.1 - 0.1).rotation.y = i * 0.1; break;
-      case 'hut': { const B = { w: p[3], d: p[4], h: 1.6, wall: 'mud', roof: ['gable', 0.9, 0.3], tile: 'thatch', posts: 'wood', door: 'plain', wins: 1 }; const hs = house(W, Object.assign({ x: 0, z: 0 }, B), pal, seed); G.add(hs.g); break; }
+      case 'hut': { const B = { w: p[3], d: p[4], h: 1.6, wall: 'mud', roof: ['thatch', 0.9, 0.3], tile: 'thatch', posts: 'wood', door: 'plain', wins: 1 }; const hs = house(W, Object.assign({ x: 0, z: 0 }, B), pal, seed); G.add(hs.g); break; }
       case 'laundry': add(standee(ART.standTex('laundry', pal), 2, 1.375), 0, 0, 0); break;
       case 'rock': { const m = add(mesh(new T.DodecahedronGeometry(p[3], 0), phong({ map: rep(A.pal === 'chishi' ? 'rock' : 'stone', pal), flatShading: true })), 0, p[3] * 0.5, 0); m.rotation.set(seed, seed * 2, 0); m.scale.y = 0.7; break; }
+      // DEV-ART3-d 渡陰關（關城）：城牆（條石、垛口、門洞）、關樓、旗、松、火盆、拒馬、望樓
+      case 'citywall': {   // [種, x, z, 長, 高, 厚, 門洞寬]：沿 x 一段城牆，中間留門洞
+        const [L, h, th, gw] = [p[3], p[4], p[5], p[6] || 0], wm = matC(W, 'ashlar', () => phong({ map: rep('ashlar', pal) })), cap = matC(W, 'wallcap', () => phong({ map: rep('stone', pal) })), seg = (x0, x1) => {
+          const w = x1 - x0, cx = (x0 + x1) / 2; add(mesh(boxU(w, h, th), wm), cx, h / 2, 0); add(mesh(boxU(w + 0.04, 0.16, th + 0.2), cap), cx, h + 0.08, 0);
+          for (let x = x0 + 0.3; x < x1 - 0.2; x += 0.8) add(mesh(boxU(0.46, 0.5, 0.3), wm), x + 0.2, h + 0.4, th / 2 - 0.05);   // 垛口
+          add(mesh(boxU(w, 0.42, 0.3), wm), cx, h + 0.37, -th / 2 + 0.05);   // 女牆
+          add(mesh(boxU(w + 0.3, 0.5, th + 0.3), cap), cx, 0.25, 0); };   // 牆腳的一層寬石
+        if (gw) { seg(-L / 2, -gw / 2); seg(gw / 2, L / 2); const ah = Math.min(h - 0.7, 2.4);
+          add(mesh(boxU(gw, h - ah, th), wm), 0, ah + (h - ah) / 2, 0); add(mesh(boxU(gw + 0.04, 0.16, th + 0.2), cap), 0, h + 0.08, 0);
+          const hole = add(mesh(new T.BoxGeometry(gw, ah, th + 0.02), new T.MeshBasicMaterial({ color: 0x07080a }), false, false), 0, ah / 2, 0);
+          add(mesh(new T.BoxGeometry(gw + 0.36, 0.3, 0.1), cap), 0, ah + 0.15, th / 2 + 0.05); [-1, 1].forEach((sx) => add(mesh(boxU(0.18, ah, 0.12), cap), sx * (gw / 2 + 0.09), ah / 2, th / 2 + 0.04)); hole.userData.hole = 1; }
+        else seg(-L / 2, L / 2);
+        break; }
+      case 'gatetower': {   // [種, x, z, 寬, 深, 牆高]：關樓（兩層、歇山頂、紅柱），坐在城牆上
+        const B = { x: 0, z: 0, w: p[3], d: p[4], h: 1.7, wall: 'wood', base: 0, roof: ['skirt', 0.45, 0.34], tile: 'tile', posts: 'red', door: 'gate', wins: 2, sign: pal.accent || '#1e1a16',
+          upper: { w: p[3] - 0.6, d: p[4] - 0.5, h: 1.3, wall: 'wood', roof: ['xieshan', 1.15, 0.42], wins: 3 } };
+        const hs = house(W, B, pal, seed); hs.g.position.set(0, p[5], 0); G.add(hs.g); break; }
+      case 'banner': { add(mesh(new T.CylinderGeometry(0.05, 0.06, 3.6, 6), dark), 0, 1.8, 0); add(mesh(new T.BoxGeometry(0.9, 0.05, 0.05), dark), 0.4, 3.5, 0);
+        const f = add(standee(ART.standTex('banner', pal), 0.8, 2.0), 0.42, 1.5, 0.03); f.userData.live = 1; W.flags.push(f); break; }
+      case 'pine': add(standee(ART.standTex('pine', pal, seed), 2.4, 3.6, tilt * 0.6), 0, 0, 0); break;
+      case 'brazier': { [-0.18, 0.18].forEach((a) => add(mesh(new T.BoxGeometry(0.05, 0.8, 0.05), dark), a, 0.4, 0).rotation.z = a * 1.2); add(mesh(new T.BoxGeometry(0.05, 0.8, 0.05), dark), 0, 0.4, -0.18).rotation.x = 0.22;
+        add(mesh(new T.CylinderGeometry(0.32, 0.2, 0.22, 8), matC(W, 'iron', () => phong({ color: 0x2c2e32, specular: 0x444444, shininess: 30 }))), 0, 0.86, 0);
+        const fm = phong({ color: 0x3a1408, emissive: new T.Color(0xff7a2a), emissiveIntensity: 1 }); add(mesh(new T.ConeGeometry(0.22, 0.32, 6), fm, false), 0, 1.1, 0); W.fires.push(fm); break; }
+      case 'chevaux': { for (let i = -1; i <= 1; i++) { const a = add(mesh(boxU(0.09, 1.3, 0.09), wood), i * 0.55, 0.45, 0); a.rotation.x = 0.7; const b = add(mesh(boxU(0.09, 1.3, 0.09), wood), i * 0.55, 0.45, 0); b.rotation.x = -0.7; }
+        add(mesh(boxU(1.5, 0.1, 0.1), wood), 0, 0.5, 0); break; }
+      case 'watchtower': { [[-0.6, -0.6], [0.6, -0.6], [-0.6, 0.6], [0.6, 0.6]].forEach(([a, b]) => postM(3.2, a, b)); add(mesh(boxU(1.6, 0.12, 1.6), wood), 0, 3.0, 0);
+        [-0.75, 0.75].forEach((b) => add(mesh(boxU(1.6, 0.45, 0.06), wood), 0, 3.3, b)); add(mesh(roofGeo('pyramid', 1.6, 1.6, 0.8, 0.2), [phong({ map: tx(ART.roofTex('plank', pal, 40, 24, 9)), side: T.DoubleSide }), dark]), 0, 3.9, 0);
+        [[-0.6, 0.6], [0.6, 0.6]].forEach(([a, b]) => postM(0.9, a, b).position.y = 3.45); break; }
     }
-    return G;
+    return bake(G);
   }
 
-  function build(a, A) {
-    const pal = SD.PAL[A.pal], W = { a, A, pal, winMats: [], lampMats: [], lanterns: [], fires: [], flags: [], lights: [], boxes: {}, smoke: [], spotTop: {} };
+  function build(a, A, styleId) {
+    if (!U) U = litU();
+    // DEV-ART3-d：這個地方的樣子查風格表（SD.STYLE；牆、頂、瓦、色盤、地面、光的性格）。styleId 只給預覽（同一張擺設表換一筆風格）
+    const St = SD.STYLE[styleId || A.style || a] || SD.STYLE.huiyao, pal = SD.PAL[St.pal];
+    const W = { a, A, St, style: St, pal, winMats: [], lampMats: [], lanterns: [], fires: [], flags: [], lights: [], boxes: {}, smoke: [], spotTop: {}, mats: {} };
     const scene = W.scene = new T.Scene(), Gd = A.ground;
     // 地面
-    const gm = W.groundMat = phong({ map: tx(ART.groundTex(A)) });
-    W.wetMat = new T.MeshPhongMaterial({ map: gm.map, color: 0xb0b0b0, specular: 0x5a6068, shininess: 36 });
+    const gm = W.groundMat = phong({ map: tx(ART.groundTex(A, pal, St)) });
+    W.wetMat = lit(new T.MeshPhongMaterial({ map: gm.map, color: 0xb0b0b0, specular: 0x5a6068, shininess: 36 }));
     const ground = W.ground = mesh(new T.PlaneGeometry(Gd.w, Gd.d), gm, false, true); ground.rotation.x = -Math.PI / 2; ground.position.set(Gd.x0 + Gd.w / 2, 0, Gd.z0 + Gd.d / 2); scene.add(ground);
     // 積水的水面（下雨時才看得見，會反光）
     const pm = W.puddleMat = phong({ color: 0x3a424c, specular: 0xc0c8d0, shininess: 70, transparent: true, opacity: 0.9 });
     W.puddles = A.puddles.map((p) => { const m = mesh(new T.CircleGeometry(1, 12), pm, false, true); m.rotation.x = -Math.PI / 2; m.scale.set(p[2], p[3], 1); m.position.set(p[0], 0.012, p[1]); m.visible = false; scene.add(m); return m; });
     // 遠景
-    const bd = ART.backdropTex(A.backdrop, 70 * PPU, 14 * PPU), bm = new T.Mesh(new T.PlaneGeometry(70, 14), new T.MeshBasicMaterial({ map: tx(bd), transparent: true, alphaTest: 0.5, fog: true }));
+    const bd = ART.backdropTex(St.backdrop || A.backdrop, 70 * 16, 14 * 16), bm = new T.Mesh(new T.PlaneGeometry(70, 14), new T.MeshBasicMaterial({ map: tx(bd), transparent: true, alphaTest: 0.5, fog: true }));
     bm.position.set(0, 5.4, Gd.z0 + 1.5); scene.add(bm); W.backMat = bm.material;
     // 房子
     const blds = A.blds || {};
@@ -228,7 +472,7 @@
       const sgn = mesh(new T.BoxGeometry(1.5, 0.5, 0.08), [dk, dk, dk, dk, phong({ map: tx(sb) }), dk]); sgn.position.set(0, g.h - 0.75, 0.14); G.add(sgn);
       const rf = mesh(roofGeo('gable', g.w + 0.6, 0.7, 0.55, 0.2), [phong({ map: tx(ART.roofTex('tile', pal, 72, 12, 77)), side: T.DoubleSide }), dk]); rf.position.y = g.h - 0.38; G.add(rf);
       [-1, 1].forEach((s) => lantern(W, G, s * (g.w / 2 - 0.45), g.h - 1.12, 0.2, 1.6, pal));
-      G.position.set(g.x, 0, g.z); scene.add(G); W.boxes.gate = [g.x - g.w / 2 - 0.5, 0, g.z - 0.5, g.x + g.w / 2 + 0.5, g.h + 0.3, g.z + 0.5];
+      G.position.set(g.x, 0, g.z); scene.add(bake(G)); W.boxes.gate = [g.x - g.w / 2 - 0.5, 0, g.z - 0.5, g.x + g.w / 2 + 0.5, g.h + 0.3, g.z + 0.5];
     }
     if (A.well) { // 井
       const w = A.well, G = new T.Group(), st = phong({ map: rep('stone', pal) }), wd = phong({ map: rep('timber', pal) });
@@ -238,7 +482,7 @@
       const bar = mesh(new T.CylinderGeometry(0.06, 0.06, 1.5, 6), wd); bar.rotation.z = Math.PI / 2; bar.position.y = 1.35; G.add(bar);
       const rf = mesh(roofGeo('gable', 1.5, 0.8, 0.45, 0.15), [phong({ map: tx(ART.roofTex('tile', pal, 29, 10, 41)), side: T.DoubleSide }), wd]); rf.position.y = 1.7; G.add(rf);
       const bk = mesh(new T.CylinderGeometry(0.12, 0.1, 0.2, 6), wd); bk.position.set(0.2, 0.9, 0); G.add(bk);
-      G.position.set(w.x, 0, w.z); scene.add(G); W.boxes.well = [w.x - 0.8, 0, w.z - 0.7, w.x + 0.8, 2.3, w.z + 0.7];
+      G.position.set(w.x, 0, w.z); scene.add(bake(G)); W.boxes.well = [w.x - 0.8, 0, w.z - 0.7, w.x + 0.8, 2.3, w.z + 0.7];
     }
     // 岩壁、礦坑口、礦車軌（赤石廢礦）。DEV-ART3-c：岩體是錯落的多面體（crag）、上窄下寬、可往前傾，腳下撒崩落的碎石
     const rubR = [], rubD = [], rockM = phong({ map: rep('rock', pal), flatShading: true, emissive: new T.Color(0x1e0804) }), darkM = phong({ map: rep('dark', pal), flatShading: true, emissive: new T.Color(0x06080c) });   // 背光面也留一點赭紅，不黑成一片
@@ -262,16 +506,18 @@
       [-1, 1].forEach((s) => { const q = mesh(new T.BoxGeometry(0.2, h + 0.1, 0.24), wd); q.position.set(s * (w / 2 + 0.06), h / 2, 0.22); G.add(q); });
       const lin = mesh(new T.BoxGeometry(w + 0.6, 0.24, 0.3), wd); lin.position.set(0, h + 0.12, 0.22); G.add(lin);
       const ov = mesh(crag(w + 1.4, 0.7, 0.9, x * 3, 0.1), rockM); ov.position.set(0, h + 0.45, -0.1); G.add(ov);
-      G.position.set(x, 0, z); scene.add(G);
+      G.position.set(x, 0, z); scene.add(bake(G));
     });
+    const RG = new T.Group();
     (A.rails || []).forEach((pts) => {
       const ir = phong({ color: 0x3a3c40, specular: 0x555555, shininess: 30 }), wd = phong({ map: rep('timber', pal) });
       for (let i = 1; i < pts.length; i++) {
         const a = pts[i - 1], b = pts[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ang = Math.atan2(b[0] - a[0], b[1] - a[1]), mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
-        [-0.3, 0.3].forEach((o) => { const r = mesh(new T.BoxGeometry(0.06, 0.06, L), ir, false); r.position.set(mx + Math.cos(ang) * o, 0.1, mz - Math.sin(ang) * o); r.rotation.y = ang; scene.add(r); });
-        for (let s = 0.2; s < L; s += 0.5) { const t = mesh(new T.BoxGeometry(0.9, 0.06, 0.16), wd, false); t.position.set(a[0] + (b[0] - a[0]) * s / L, 0.04, a[1] + (b[1] - a[1]) * s / L); t.rotation.y = ang; scene.add(t); }
+        [-0.3, 0.3].forEach((o) => { const r = mesh(new T.BoxGeometry(0.06, 0.06, L), ir, false); r.position.set(mx + Math.cos(ang) * o, 0.1, mz - Math.sin(ang) * o); r.rotation.y = ang; RG.add(r); });
+        for (let s = 0.2; s < L; s += 0.5) { const t = mesh(new T.BoxGeometry(0.9, 0.06, 0.16), wd, false); t.position.set(a[0] + (b[0] - a[0]) * s / L, 0.04, a[1] + (b[1] - a[1]) * s / L); t.rotation.y = ang; RG.add(t); }
       }
     });
+    if (RG.children.length) scene.add(bake(RG));
     // 柵
     (A.fence || []).forEach((f) => {
       const [x1, z1, x2, z2, h] = f, L = Math.hypot(x2 - x1, z2 - z1), c = ART.standTex(h > 1 ? 'fence' : 'wattle', pal), g = new T.PlaneGeometry(L, h), uv = g.attributes.uv;
@@ -284,10 +530,19 @@
     // 光
     W.hemi = new T.HemisphereLight(0xffffff, 0x444444, 0.5); scene.add(W.hemi);
     const sun = W.sun = new T.DirectionalLight(0xffffff, 1); sun.castShadow = true;
-    sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 90 }); sun.shadow.bias = -0.0012; sun.shadow.normalBias = 0.05;   // 陰影貼圖一格約 0.033 單位（黃昏的長影子才不起鋸齒）：法線偏移一格半，斜照的岩壁才不會長斑
-    scene.add(sun); scene.add(sun.target);
-    A.lights.forEach((l) => { const p = new T.PointLight(l[3], 0, l[5] * (A.reach || 1), 1.2); p.position.set(l[0], l[1], l[2]); p.userData = { base: l[4], flick: !!l[6] }; scene.add(p); W.lights.push(p); });
-    W.pcLamp = new T.PointLight(0xffb070, 0, 6.5, 1.4); scene.add(W.pcLamp);
+    // DEV-ART3-d：太陽固定照著整片地（不跟鏡頭走），影子只在時辰、天候或擋光的東西變了才重算（draw 的 shadowSig）
+    sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 110 }); sun.shadow.bias = -0.0012; sun.shadow.normalBias = 0.04;   // 一格約 0.025 單位
+    W.sunAt = [Gd.x0 + Gd.w / 2, Gd.z0 + Gd.d / 2]; sun.target.position.set(W.sunAt[0], 0, W.sunAt[1]); scene.add(sun); scene.add(sun.target); sun.target.updateMatrixWorld();
+    // 點光只記強度（測試與火塘用）、不進場景的光：真正的燈光在燈光圖（lampMap）與兩盞會動的（主角的燈、火塘）
+    A.lights.forEach((l) => { const p = new T.PointLight(l[3], 0, l[5] * (A.reach || 1), 1.2); p.position.set(l[0], l[1], l[2]); p.userData = { base: l[4], flick: !!l[6] }; p.visible = false; scene.add(p); W.lights.push(p); });
+    W.pcLamp = new T.PointLight(0xffb070, 0, 6.5, 1.4); W.pcLamp.visible = false; scene.add(W.pcLamp);
+    W.lampTex = lampMap(W);
+    // 人腳下的一團淡影（人不投真影：影子貼圖不必每幀重算）
+    W.blobMat = new T.MeshBasicMaterial({ map: tx(ART.dotTex('#000000', true)), color: 0x000000, transparent: true, opacity: 0.42, depthWrite: false });
+    W.blobs = [];
+    // 黃昏、清晨斜射的光束：幾片加法混色的長條，順著太陽斜過畫面
+    W.beams = []; const bt = tx(ART.beamTex());
+    for (let i = 0; i < 4; i++) { const b = new T.Mesh(new T.PlaneGeometry(0.8 + (i % 2) * 0.6, 40), new T.MeshBasicMaterial({ map: bt, color: 0xffb070, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, fog: false, side: T.DoubleSide })); b.visible = false; b.renderOrder = 4; scene.add(b); W.beams.push(b); }
     scene.fog = new T.Fog(0xcfc6b4, 30, 90);
     // 煙、塵、雨、雪
     const pts = (n, col, size, soft) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('color', new T.Float32BufferAttribute(new Float32Array(n * 4).fill(1), 4)); const m = new T.Points(g, new T.PointsMaterial({ size, map: tx(ART.dotTex(col, soft)), transparent: true, depthWrite: false, vertexColors: true, alphaTest: 0.02 })); m.frustumCulled = false; scene.add(m); return m; };
@@ -306,6 +561,7 @@
     // 鏡頭
     W.cam = new T.PerspectiveCamera(A.cam.fov, VW / 520, 1, 140);
     X.onBuild.forEach((f) => f(W));   // DEV-ART3-c：互動物件
+    W.lights.forEach((l) => (l.visible = false));   // 火塘那盞也一樣：位置與強度交給 uP1
     return W;
   }
 
@@ -329,18 +585,29 @@
     return [G.phaseOf(S.t), G.weatherAt ? G.weatherAt(S.t) : 'clear', (S.t % 1440) / 60];
   }
   function applyMood(W, md) {
-    const [phase, wx, hour] = md, m = SD.MOOD[phase] || SD.MOOD.day, x = SD.WX[wx] || {}, A = W.A;
+    const [phase, wx, hour] = md, m = SD.MOOD[phase] || SD.MOOD.day, x = SD.WX[wx] || {}, A = W.A, Lt = W.St.light || {};
     W.mood = md; W.phase = phase; W.wx = x;
-    W.sun.color.setHex(m.sun[0]); W.sun.intensity = m.sun[1] * (x.sun || 1);
+    // DEV-ART3-d：太陽暖、天光冷（MOOD）；風格表的光的性格再推一把（tint 偏色、fog 霧濃淡、contrast 對比、mist 貼地薄霧）
+    W.sun.color.setHex(m.sun[0]); if (Lt.tint) W.sun.color.lerp(new T.Color(Lt.tint), Lt.tintK || 0.25);
+    W.sun.intensity = m.sun[1] * (x.sun || 1) * (Lt.sun || 1);
     W.sunDir = SD.sunDir(hour, phase);
-    W.hemi.color.setHex(m.hemi[0]); W.hemi.groundColor.setHex(m.hemi[1]); W.hemi.intensity = m.hemi[2] * (x.hemi || 1) * (A.grade.fill || 1);
-    const fc = new T.Color(m.fog[0]); if (x.grey) fc.lerp(new T.Color(x.grey).multiplyScalar(phase === 'night' ? 0.25 : phase === 'dusk' ? 0.7 : 1), 0.6);
-    const xf = x.fog || 1; W.fogNF = [m.fog[1] * xf - (1 - xf) * 14, m.fog[2] * xf]; W.scene.fog.color.copy(fc); W.scene.background = fc;
+    W.hemi.color.setHex(m.hemi[0]); W.hemi.groundColor.setHex(m.hemi[1]); if (Lt.sky) W.hemi.color.lerp(new T.Color(Lt.sky), Lt.skyK || 0.3);
+    W.hemi.intensity = m.hemi[2] * (x.hemi || 1) * (A.grade.fill || 1);
+    const sd = W.sunDir; W.sun.position.set(W.sunAt[0] + sd[0] * 50, sd[1] * 50, W.sunAt[1] + sd[2] * 50); S3.shadowNow();
+    const fc = new T.Color(m.fog[0]); if (Lt.fogC) fc.lerp(new T.Color(Lt.fogC), phase === 'night' ? 0.15 : 0.4); if (x.grey) fc.lerp(new T.Color(x.grey).multiplyScalar(phase === 'night' ? 0.25 : phase === 'dusk' ? 0.7 : 1), 0.6);
+    const xf = (x.fog || 1) * (Lt.fog || 1); W.fogNF = [m.fog[1] * xf - (1 - xf) * 14, m.fog[2] * xf]; W.scene.fog.color.copy(fc); W.scene.background = fc;
     W.lights.forEach((l) => (l.intensity = l.userData.base * m.lamp));
     W.pcLamp.intensity = phase === 'night' ? 1.1 : 0;
     W.winMats.forEach((mt) => (mt.emissiveIntensity = m.win));
     W.lampMats.forEach((mt) => (mt.emissiveIntensity = Math.min(1.15, 0.15 + m.lamp * 0.6)));   // 不要亮到發白：朱色留著，光暈交給泛光
     W.fires.forEach((mt) => (mt.emissiveIntensity = 0.6 + m.lamp * 0.4));
+    // 共用著色的數（draw 時交給 U）：燈、火、環境遮蔽；地面反光、輪廓光、貼地薄霧
+    const sunI = W.sun.intensity, sc0 = W.sun.color;
+    W.lk = [m.lamp * (phase === 'dusk' ? 0.4 : phase === 'dawn' ? 0.5 : 0.8), 0.4 + m.lamp * 0.45, (Lt.ao || 1) * 0.3];   // 燈、火的光池不要亮到發白：中心留著顏色
+    W.bounce = new T.Color(SD.PAL[W.St.pal].bounce || 0x8a6a48).multiplyScalar(phase === 'night' ? 0 : 0.2 * sunI);
+    W.rim = sc0.clone().multiplyScalar((phase === 'dusk' ? 0.55 : phase === 'dawn' ? 0.3 : phase === 'day' ? 0.06 : 0) * (x.sun || 1));
+    const mist = (m.mist || 0) + (Lt.mist || 0) + (x.fog ? (1 - x.fog) * 0.35 : 0) + (x.rain ? 0.12 : 0);
+    W.mist = [fc.r, fc.g, fc.b, Math.min(0.7, mist)];
     const wet = !!x.wet;
     W.ground.material = wet ? W.wetMat : W.groundMat;
     W.puddles.forEach((p, i) => { p.visible = wet; p.scale.set(A.puddles[i][2] * 1.4, A.puddles[i][3] * 1.4, 1); });
@@ -352,8 +619,12 @@
     const sk = phase === 'night' ? 1.15 : phase === 'dusk' ? 1.0 : 0.95; W.smoke.forEach((s) => s.material.color.setRGB(sk, 0.96 * sk, 0.92 * sk));   // 白天是深色的窯煙、夜裡被窯火映亮；濃淡在每一粒上（particles）
     W.dust.material.color.setRGB(0.85 * sc, 0.72 * sc, 0.55 * sc); W.dust.visible = !x.rain && !x.snow;
     W.backMat.color.setScalar(phase === 'night' ? 0.35 : phase === 'dusk' ? 0.8 : 1);
-    const g = A.grade;
-    W.post = { bloom: m.post.bloom, th: m.post.th, lift: m.post.lift, gain: m.post.gain.map((v, i) => v * g.gain[i]), sat: m.post.sat * g.sat * (x.sat || 1), vig: 0.34, band: 0.3, dof: 0.8, focus: 0.5 };
+    // 光束：黃昏、清晨、天晴才有
+    const bo = !x.rain && !x.snow && (x.sun || 1) > 0.5 ? (phase === 'dusk' ? 0.36 : phase === 'dawn' ? 0.24 : 0) : 0;
+    W.beams.forEach((b, i) => { b.visible = bo > 0; b.material.opacity = bo * (1 - i * 0.18); b.material.color.copy(sc0); });
+    const g = A.grade, ct = Lt.contrast || 1;
+    W.blobMat.opacity = phase === 'night' ? 0.3 : 0.18 + 0.2 * Math.min(1, sunI);
+    W.post = { bloom: m.post.bloom * (Lt.bloom || 1), th: m.post.th, lift: m.post.lift.map((v) => v - (ct - 1) * 0.03), gain: m.post.gain.map((v, i) => v * g.gain[i] * (1 + (ct - 1) * 0.6) * ((Lt.gain || [1, 1, 1])[i])), sat: m.post.sat * g.sat * (x.sat || 1) * (phase === 'night' ? 1 : Lt.sat || 1), vig: 0.36, band: 0.32, dof: 0.6, focus: 0.5 };
     particles(W, 0);
   }
 
@@ -364,7 +635,12 @@
     W.cam.aspect = asp; W.cam.position.set(tx0, Math.sin(p) * Dd, tz0 + Math.cos(p) * Dd); W.cam.lookAt(tx0, 0, tz0); W.cam.updateProjectionMatrix(); W.cam.updateMatrixWorld();
     W.h = h; W.tgt = [tx0, tz0];
     if (W.fogNF) { W.scene.fog.near = Dd + W.fogNF[0]; W.scene.fog.far = Dd + W.fogNF[1]; }
-    const s = W.sunDir || [0.3, 0.8, 0.4]; W.sun.position.set(tx0 + s[0] * 40, s[1] * 40, tz0 + s[2] * 40); W.sun.target.position.set(tx0, 0, tz0); W.sun.target.updateMatrixWorld();
+    W.Dd = Dd;
+    // 光束：順著太陽斜下來、面向鏡頭，擺在畫面中間偏太陽那一側
+    if (W.beams && W.sunDir) {
+      const ax = V3a().fromArray(W.sunDir).normalize().add(new T.Vector3(0, 0.9, 0)).normalize(), cd = V3a().subVectors(W.cam.position, new T.Vector3(tx0, 0, tz0)).normalize(), n = cd.sub(ax.clone().multiplyScalar(cd.dot(ax))).normalize(), xa = V3a().crossVectors(ax, n), M4 = new T.Matrix4().makeBasis(xa, ax, n);
+      W.beams.forEach((b, i) => { b.quaternion.setFromRotationMatrix(M4); const o = (i - 1.5) * 4.6 + (i % 2) * 1.3; b.position.set(tx0 + xa.x * o + ax.x * 6, ax.y * 6 + 0.5, tz0 + xa.z * o + ax.z * 6 - 1); });
+    }
   }
   const V3 = () => new T.Vector3();
   function scr(W, x, y, z) { const v = V3().set(x, y, z).project(W.cam); return [(v.x + 1) / 2 * VW, (1 - v.y) / 2 * W.h]; }
@@ -399,6 +675,7 @@
     W.flags.forEach((f, i) => (f.rotation.y = Math.sin(t * 1.3 + i) * 0.12));
     const fl = (k) => 0.82 + 0.18 * Math.sin(t * 13 + k) * Math.sin(t * 7.3 + k * 2);
     W.lights.forEach((l, i) => { if (l.userData.flick) l.intensity = l.userData.base * (SD.MOOD[W.phase] || SD.MOOD.day).lamp * fl(i); });
+    W.fk = fl(3);   // 爐火窯火的光池一起跳
     W.fires.forEach((m, i) => (m.emissiveIntensity = (0.6 + (SD.MOOD[W.phase] || SD.MOOD.day).lamp * 0.4) * fl(i + 3)));
   }
 
@@ -409,7 +686,28 @@
     const W = CUR.W, p = scr(W, W.pc.position.x, 0.8, W.pc.position.z);
     W.post.focus = 0.5 + (clamp(1 - p[1] / W.h, 0.2, 0.8) - 0.5) * 0.25;   // 移軸：中間清楚，稍微跟著主角
     const gh = W.ghost; gh.position.copy(W.pc.position); gh.visible = W.pc.visible; gh.material.map = W.pc.material.map;
+    shade(W);
     S3.draw(W.scene, W.cam, W.post); dirty = false; lastDraw = performance.now();
+  }
+  // DEV-ART3-d：畫之前——共用著色的數、人腳下的淡影、影子要不要重算（擋光的東西換了才算：數一數看得見的投影物）
+  function shade(W) {
+    const fk = W.fk === undefined ? 1 : W.fk, f = W.fireLight, p = W.pcLamp;
+    U.uLamp.value = W.lampTex; U.uLR.value.fromArray(W.lampRect); U.uLK.value.set(W.lk[0] * 2, W.lk[1] * 2 * fk, W.lk[2]);
+    U.uP0.value.set(p.position.x, p.position.y, p.position.z, p.intensity * 0.9);
+    U.uP1.value.set(f ? f.position.x : 0, f ? f.position.y : -99, f ? f.position.z : 0, f ? f.intensity * 0.6 : 0);
+    U.uBounce.value.copy(W.bounce); U.uRim.value.copy(W.rim); U.uSunD.value.fromArray(W.sunDir).normalize();
+    U.uMist.value.fromArray(W.mist); U.uMistD.value.set(W.Dd - 6, W.Dd + 14);
+    const figs = [W.pc].concat(W.npcs, W.walkers);
+    let n = 0;
+    figs.forEach((m) => {
+      m.castShadow = false; if (!m.visible) return;
+      let b = W.blobs[n]; if (!b) { b = new T.Mesh(new T.PlaneGeometry(1, 1), W.blobMat); b.rotation.x = -Math.PI / 2; b.renderOrder = 1; W.scene.add(b); W.blobs.push(b); }
+      b.visible = true; b.position.set(m.position.x - W.sunDir[0] * 0.12, 0.02, m.position.z - W.sunDir[2] * 0.12); b.scale.set(FW * 0.78, FW * 0.36, 1); n++;
+    });
+    for (let i = n; i < W.blobs.length; i++) W.blobs[i].visible = false;
+    let sig = 0; W.scene.traverseVisible((o) => { if (o.castShadow && o.isMesh) sig = (sig * 31 + o.id) % 1000000007; });
+    sig += W.sun.castShadow ? 1 : 0;
+    if (sig !== W.shSig) { W.shSig = sig; S3.shadowNow(); }
   }
   function loop(now) {
     raf = 0; if (!CUR || !MOUNTED || !S3.fx) return;
@@ -583,11 +881,13 @@
   }, true);
 
   // ================== 接上 js/ui.js ==================
+  let PREV = null; const PREVW = {};
   function leave() { if (WALK) endWalkQuiet(); if (MOUNTED) { S3.unmount(); MOUNTED = false; } CUR = null; }
   function after(root, S) {
     const C = cfgOf(S), H = K() && K().HOOKS, Tr = H && H.lastTrip;
     if (SEEN === undefined) SEEN = Tr ? Tr.n : 0;
     const fresh = Tr && Tr.n !== SEEN; if (fresh) SEEN = Tr.n;
+    if (PREV) { PREV = null; if (CUR) Array.from(CUR.el.children).forEach((e) => { if (e._pv !== undefined) { e.style.visibility = e._pv; delete e._pv; } }); }
     if (!C) { leave(); return ORIG.after(root, S); }
     S3.ensure();
     ORIG.after(root, { scene: '-' });   // js/ui_local.js（PixiJS 那套）先拿下
@@ -695,6 +995,22 @@
           while (SP0.length < P0.street.length) SP0.push([400, 300]);
         } else CROWD = null;
         G._k.emit(); return document.querySelectorAll('.lc3 .fig[data-a=street]').length;
+      },
+      // DEV-ART3-d 風格表的預覽（只給測試與截圖）：在目前的立體畫布上畫另一張擺設表（SD.PREVIEW 或 SD.AREA）、可換一筆風格；
+      // 名牌與點擊框先藏起來，畫面上沒有主角。preview() 不帶參數＝回到原本的場景（任何一次重畫也會回去）
+      preview(id, styleId, hour, wx) {
+        if (!CUR || !MOUNTED) return null;
+        const el = CUR.el;
+        if (!id) { if (PREV) { PREV = null; Array.from(el.children).forEach((e) => { if (e._pv !== undefined) { e.style.visibility = e._pv; delete e._pv; } }); const K0 = K(); if (K0) K0.emit(); } return null; }
+        const A = SD.PREVIEW[id] || SD.AREA[id]; if (!A) return null;
+        const key = id + ':' + (styleId || ''), W = PREVW[key] || (PREVW[key] = build(id, A, styleId));
+        const md = moodNow(); if (hour !== undefined) { md[0] = hour < 5 || hour >= 20 ? 'night' : hour < 7 ? 'dawn' : hour >= 17 ? 'dusk' : 'day'; md[2] = hour; } if (wx) md[1] = wx;
+        applyMood(W, [md[0], md[1], Math.round(md[2] * 2) / 2]);
+        if (!PREV) Array.from(el.children).forEach((e) => { if (!e.matches('[data-testid=stage3d]')) { e._pv = e.style.visibility; e.style.visibility = 'hidden'; } });
+        PREV = { W, real: CUR.W }; CUR.W = W; W.pc.visible = false;
+        camAt(W, CUR.C.h, A.cam.target[0], A.cam.target[2]); particles(W, 0); draw();
+        const kinds = Object.keys(A.blds || {}).map((b, i) => { const q = styled(A.blds[b], W.St, 101 + i * 17); return { id: b, wall: q.wall, roof: q.roof[0], tile: q.tile }; });
+        return { area: id, style: W.St.name, pal: W.St.pal, blds: kinds };
       },
     },
     _x: X,
