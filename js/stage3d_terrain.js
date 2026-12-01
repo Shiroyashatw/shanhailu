@@ -104,8 +104,19 @@
       });
     });
   }
+  // 坡的明暗烘進地面（像素畫的地形暈渲）：朝鏡頭的坡亮一點、背著的暗一點，坡腳一圈暗；看圖才分得出哪裡高
+  function relief(A, c) {
+    const hy = field(A), G = A.ground, PPU = SD.PPU, g = c.getContext('2d'), im = g.getImageData(0, 0, c.width, c.height), d = im.data, e = 0.3;
+    for (let y = 0; y < c.height; y += 2) for (let x = 0; x < c.width; x += 2) {
+      const wx = G.x0 + (x + 1) / PPU, wz = G.z0 + (y + 1) / PPU, h0 = hy(wx, wz), dx = (hy(wx + e, wz) - h0) / e, dz = (hy(wx, wz + e) - h0) / e;
+      if (Math.abs(dx) + Math.abs(dz) < 0.02) continue;
+      const k = 1 - 0.32 * clamp(dz * 0.7 + dx * 0.25, -1, 1);
+      for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) { const o = ((y + j) * c.width + x + i) * 4; if (o >= d.length) continue; const q = Math.round((k + BAY[((y + j) & 3) * 4 + ((x + i) & 3)] * 0.06) * 16) / 16; d[o] = clamp(d[o] * q, 0, 255); d[o + 1] = clamp(d[o + 1] * q, 0, 255); d[o + 2] = clamp(d[o + 2] * q, 0, 255); }
+    }
+    g.putImageData(im, 0, 0);
+  }
   const g0 = ART.groundTex;
-  ART.groundTex = function (A, pal, St) { const c = g0(A, pal, St); if (A.water || A.patches) paint(A, c); return c; };
+  ART.groundTex = function (A, pal, St) { const c = g0(A, pal, St); if (A.water || A.patches) paint(A, c); if (field(A)) relief(A, c); return c; };
 
   // ================== 植物的立牌（ART.standTex 多幾種） ==================
   function cnv(w, h) { const c = ART.cnv(w, h); return [c, c.getContext('2d')]; }
@@ -213,11 +224,11 @@
   }
 
   // N3 水面：沿折線一條帶子，貼圖是會流的水紋（深淺兩色＋亮的波光）；emissive 映著天色（白天青、黃昏橘、夜裡暗藍）
-  const SKY = { day: 0x34505a, dawn: 0x3a4a60, dusk: 0x5a3a2a, night: 0x0a1220 };
+  const SKY = { day: 0x16262c, dawn: 0x1c2636, dusk: 0x3a2418, night: 0x050a14 };
   function waterTex(w, seed) {
     const [c, g] = cnv(32, 32), r = ART.rng(seed), col = (w.col || ['#24403e', '#3a6664']).map(hex);
     for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) { const v = 0.5 + 0.5 * Math.sin(x * 0.4 + Math.sin(y * 0.5) * 1.6) * Math.cos(y * 0.3), k = v + BAY[(y & 3) * 4 + (x & 3)] * 0.5 > 0.55 ? 1 : 0, q = col[k]; R(g, x, y, 1, 1, 'rgb(' + q.join(',') + ')'); }
-    for (let i = 0; i < (w.kind === 'marsh' ? 4 : 14); i++) { const x = r() * 32, y = r() * 32, L = 2 + r() * 5; R(g, x, y, L, 1, i % 3 ? '#9cc4c0' : '#e8f4f0'); }   // 波光
+    for (let i = 0; i < (w.kind === 'marsh' ? 3 : 9); i++) { const x = r() * 32, y = r() * 32, L = 2 + r() * 4; R(g, x, y, L, 1, i % 3 ? '#7aa4a0' : '#d8ecea'); }   // 波光
     return c;
   }
   function water(W, X, w, i) {
@@ -230,7 +241,7 @@
       if (k) { const o = (k - 1) * 2; idx.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); }
     });
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
-    const tex = X.tx(waterTex(w, 41 + i * 7), true), mat = X.phong({ map: tex, specular: 0xd0e0e8, shininess: 70, emissive: new T.Color(SKY.day), transparent: true, opacity: w.kind === 'marsh' ? 0.95 : 0.88, side: T.DoubleSide });
+    const tex = X.tx(waterTex(w, 41 + i * 7), true), mat = X.phong({ map: tex, specular: 0x8090a0, shininess: 60, emissive: new T.Color(SKY.day), transparent: true, opacity: w.kind === 'marsh' ? 0.95 : 0.88, side: T.DoubleSide });
     const m = X.mesh(g, mat, false, true); m.renderOrder = 1; m.userData.water = 1; W.scene.add(m);
     const flow = w.flow === undefined ? 0.35 : w.flow;
     W.anim.push((t) => { tex.offset.x = -t * flow / 2; tex.offset.y = Math.sin(t * 0.7 + i) * 0.04; mat.emissive.setHex(SKY[W.phase] || SKY.day); });
@@ -240,7 +251,7 @@
   }
 
   // N7 貼地霧帶：一片躺平、分格的面（頂點透明度＝四邊淡出＋可互動物件四周淡開），貼圖是一團團的霧、慢慢飄
-  const FOG = { day: 0xcfe0d6, dawn: 0xd8dce8, dusk: 0xf0b49a, night: 0x5e78b0 };
+  const FOG = { day: 0xe8f2ec, dawn: 0xd8dce8, dusk: 0xf0b49a, night: 0x5e78b0 };
   function fogTex(seed) {
     const [c, g] = cnv(64, 32), r = ART.rng(seed), F = new Float32Array(64 * 32);
     for (let k = 0; k < 18; k++) { const bx = r() * 64, by = r() * 32, rx = 6 + r() * 12, ry = 3 + r() * 6; for (let y = 0; y < 32; y++) for (let x = 0; x < 64; x++) { const dx = Math.min(Math.abs(x - bx), 64 - Math.abs(x - bx)) / rx, dy = Math.min(Math.abs(y - by), 32 - Math.abs(y - by)) / ry, d = dx * dx + dy * dy; if (d < 1) F[y * 64 + x] += (1 - d) * 0.6; } }
