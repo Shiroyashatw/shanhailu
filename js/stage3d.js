@@ -60,7 +60,12 @@
     T = window.THREE;
     R = new T.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
     R.setPixelRatio(1); R.autoClear = true;
-    R.shadowMap.enabled = true; R.shadowMap.type = T.BasicShadowMap;   // 一格一格的硬影子：跟像素畫同一種顆粒，也比較省
+    R.shadowMap.enabled = true; R.shadowMap.type = T.BasicShadowMap;   // 一格一格的影子：跟像素畫同一種顆粒，也比較省
+    // DEV-ART3-d：影子只在光或擋光的東西變了才重算（呼叫端 shadowNow()；人與路人不投真影、腳下另畫一團淡影），每幀省下整張陰影貼圖
+    R.shadowMap.autoUpdate = false;
+    // 影子邊緣：照螢幕像素 2×2 錯開取一格，邊上變成一格一格的半調（還是像素顆粒、看起來柔一點；仍只取一次）
+    T.ShaderChunk.shadowmap_pars_fragment = T.ShaderChunk.shadowmap_pars_fragment.replace('shadow = texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z );',
+      'vec2 shq = mod( floor( gl_FragCoord.xy ), 2.0 ); shadow = texture2DCompare( shadowMap, shadowCoord.xy + ( shq - 0.5 ) * ( 1.5 / shadowMapSize ), shadowCoord.z );');
     const cv = R.domElement; cv.className = 's3d'; cv.setAttribute('data-testid', 'stage3d'); cv.setAttribute('aria-hidden', 'true');
     PS = new T.Scene(); PC = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     QUAD = new T.Mesh(new T.PlaneGeometry(2, 2), null); QUAD.frustumCulled = false; PS.add(QUAD);
@@ -176,6 +181,7 @@
     toggle, subscribe(f) { subs.push(f); }, fail,
     T: () => T, renderer: () => R, host: () => host,
     mount, unmount, draw, probe, bench, tex, menuHtml,
+    shadowNow: () => { if (R) R.shadowMap.needsUpdate = true; },
     _t: { setLevel: (n) => { level = n; } },
   };
 })();
