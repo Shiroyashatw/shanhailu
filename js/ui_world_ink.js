@@ -106,7 +106,8 @@
       g.putImageData(img, 0, 0);
       return window.PIXI.Texture.from(cv);
     };
-    return [tex(land, mtn, forest), tex(OPEN, vd, lava), tex(ochre, grove, marsh), tex(bone, rift, field), tex(swamp, desert, snow), tex(ash, setl, setl), tex(tint[0], tint[1], tint[2])];
+    const FX = LD.fields ? LD.fields() : null, z0 = new Float32Array(N), dgB = FX ? blur(FX.dg, 2) : z0;   // DEV-ART2-h：險惡度、紅霧、塚地
+    return [tex(land, mtn, forest), tex(OPEN, vd, lava), tex(ochre, grove, marsh), tex(bone, rift, field), tex(swamp, desert, snow), tex(ash, setl, setl), tex(tint[0], tint[1], tint[2]), tex(dgB, FX ? blur(FX.red, 2) : z0, FX ? blur(FX.tomb, 2) : z0)];
   }
 
   const VS = `#version 300 es
@@ -131,6 +132,7 @@ uniform sampler2D uData4;
 uniform sampler2D uData5;
 uniform sampler2D uData6;
 uniform sampler2D uData7;
+uniform sampler2D uData8;
 uniform vec4 uView;
 uniform vec2 uHalf;
 uniform vec2 uTsz;
@@ -150,7 +152,7 @@ void main() {
   vec2 w = uView.xy + (vPix - uHalf) / z;
   vec2 o = (vec2(fbm(w * 0.15), fbm(w * 0.15 + vec2(5.2, 1.3))) - 0.5) * 3.0;   // 墨暈的邊：取樣都扭一點（水墨格）
   vec2 uv = (w + o) / uTsz;
-  vec4 d = texture(uData, uv), e = texture(uData2, uv), k = texture(uData3, uv), m = texture(uData4, uv), q = texture(uData5, uv), r = texture(uData6, uv), tn = texture(uData7, uv);
+  vec4 d = texture(uData, uv), e = texture(uData2, uv), k = texture(uData3, uv), m = texture(uData4, uv), q = texture(uData5, uv), r = texture(uData6, uv), tn = texture(uData7, uv), hz = texture(uData8, uv);
   float land = d.r, mtn = d.g, fst = d.b, open = e.r, vd = e.g, lava = e.b, ochre = k.r, grove = k.g, marsh = k.b, bone = m.r, rift = m.g, field = m.b;
   float swamp = q.r, desert = q.g, snow = q.b, ash = r.r, setl = r.g;
   float det = smoothstep(0.08, 0.6, open), faint = mix(0.78, 1.0, det);
@@ -177,9 +179,9 @@ void main() {
   col = mix(col, INK, coast * 0.75 * faint * smoothstep(0.15, 0.5, vn(w * 0.8)));
   col = mix(col, vec3(0.50, 0.58, 0.60), smoothstep(0.5, 0.15, land) * smoothstep(0.0, 0.3, land) * 0.24 * faint);
   // 山：淡墨與石青（高處）；林：花青；熔岩：朱；荒漠：赭黃沙紋；雪：留白加冷灰；沼：墨綠；灰燼：乾灰
-  col = mix(col, INK, smoothstep(0.1, 0.9, mtn) * (0.55 + 0.45 * fbm(w * 0.13)) * 0.24 * faint);
+  col = mix(col, INK, smoothstep(0.1, 0.9, mtn) * (0.55 + 0.45 * fbm(w * 0.13)) * 0.29 * faint);   // DEV-ART2-h：山與林加重約兩成
   col = mix(col, vec3(0.36, 0.52, 0.52), smoothstep(0.55, 1.0, mtn) * 0.16 * faint);
-  col = mix(col, vec3(0.42, 0.52, 0.48), smoothstep(0.25, 0.8, fst) * (0.5 + 0.5 * fbm(w * 0.12 + 3.0)) * 0.24 * faint);
+  col = mix(col, vec3(0.36, 0.46, 0.42), smoothstep(0.25, 0.8, fst) * (0.5 + 0.5 * fbm(w * 0.12 + 3.0)) * 0.28 * faint);
   col = mix(col, vec3(0.66, 0.30, 0.20), lava * (0.6 + 0.4 * fbm(w * 0.23)) * 0.34 * faint);
   col = mix(col, vec3(0.86, 0.72, 0.46), desert * (0.55 + 0.45 * fbm(w * 0.09 + 1.0)) * 0.42 * faint);
   col = mix(col, vec3(0.62, 0.52, 0.34), desert * smoothstep(0.62, 0.74, vn(vec2(w.x * 0.2 + w.y * 0.05, w.y * 0.9))) * 0.22);
@@ -200,10 +202,18 @@ void main() {
   col = mix(col, vec3(0.70, 0.64, 0.52), bone * (0.5 + 0.5 * fbm(w * 0.16 + 5.0)) * 0.55);
   col = mix(col, vec3(0.45, 0.40, 0.33), smoothstep(0.62, 0.76, vn(vec2(pp.x * 0.012, pp.y * 0.28))) * smoothstep(0.3, 0.7, bone) * 0.2);
   col = mix(col, vec3(0.74, 0.26, 0.17), rift * (0.6 + 0.4 * fbm(w * 0.26)) * 0.45);
+  // DEV-ART2-h：險地的地色沉下去（焦褐、灰黑，斑駁）；塚地一層灰赭；紅霧是順著風向拉長的淡朱霧帶（越近裂口越濃）
+  float hzd = hz.r, hzr = hz.g, hzt = hz.b;
+  col = mix(col, vec3(0.55, 0.50, 0.42), smoothstep(0.25, 0.8, hzt) * (0.5 + 0.5 * fbm(w * 0.09 + 6.0)) * 0.2 * land);
+  col = mix(col, vec3(0.80, 0.38, 0.27), hzr * smoothstep(0.35, 0.78, fbm(vec2(w.x * 0.018, w.y * 0.07) + vec2(5.0, 2.0))) * 0.45 * land);
   // 雲霧：大片的橫霧帶（留白是安排出來的：只在區與區之間、水面上），沒開放的大區再淡淡蒙一層
   float any = clamp(field * 0.6 + ochre + grove + marsh + bone + rift + mtn + fst, 0.0, 1.0);
   col = mix(col, PAPER + 0.02, smoothstep(0.62, 0.8, fbm(vec2(w.x * 0.012, w.y * 0.045) + vec2(3.0, 1.0))) * (1.0 - any) * 0.4);
   col = mix(col, PAPER + 0.015, (1.0 - det) * land * 0.14 * smoothstep(0.3, 0.7, fbm(vec2(w.x * 0.006, w.y * 0.02) + 11.0)));
+  // DEV-ART2-h：險地整片沉下去（壓在雲霧之後，霧蓋不掉）；遠看（倍率 4 以下）整張再重一點
+  col *= 1.0 - smoothstep(0.3, 0.9, hzd) * (0.4 + 0.6 * fbm(w * 0.045 + 3.0)) * 0.3 * land;
+  col = mix(col, vec3(0.30, 0.25, 0.21), smoothstep(0.55, 0.95, hzd) * 0.12 * land);
+  col *= 1.0 - 0.07 * land * (1.0 - smoothstep(1.5, 4.0, z));
   // 紙邊（大陸的四邊）
   float ed = min(min(w.x, uTsz.x - w.x), min(w.y, uTsz.y - w.y)) * z;
   col = mix(col, vec3(0.55, 0.47, 0.36), (1.0 - smoothstep(0.0, 12.0 + 8.0 * vn(w * 0.3), ed)) * 0.5);
@@ -492,6 +502,7 @@ void main() {
     },
   };
   let VIEWB = null;   // 正在畫的那張的視角（posS 用）
+  const WS = { now: null };   // DEV-ART2-h：正在畫的那張的世界現況（季節等，畫法讀 WS.now）
   function posS(p, z) { return [(p[0] - VIEWB.cx) * z + VIEWB.hx, (p[1] - VIEWB.cy) * z + VIEWB.hy]; }
 
   // ======================= 筆墨：生成（固定種子；遠 2–4、中 6–16、近 24–32 各一套） =======================
@@ -529,7 +540,9 @@ void main() {
       if (P) p = [P.cx, P.cy]; else CLEAR.push([p[0], p[1], IG ? IG.mult(id) : 1]);   // 大片的地方本身就是畫，不留白
       if (k === 'field') {
         scatter(p, A.r, 2.6, sd, (x, y, d, R) => { if (d > 0.25 && R() < 0.75) add({ k: 'dikes', x, y, s: 2.0 + R() * 0.9, a: (R() - 0.5) * 0.5, seed: sd + x * 7, tone: tn, clr: 1 }, [12, 32], 1); });
-        scatter(p, A.r * 1.1, 1.6, sd + 1, (x, y, d, R) => { if (R() < 0.35) add({ k: 'willow', x, y, s: 0.8 + R() * 0.3, seed: sd + y * 13, tone: tn, clr: 1 }, [12, 32]); });
+        // DEV-ART2-h：不是柳岸水鄉——村鎮邊上是雜木與枯樹，外圍一圈柵與望樓、一處義塚（邊地的樣子）
+        scatter(p, A.r * 1.1, 1.6, sd + 1, (x, y, d, R) => { if (R() < 0.22) { const dead = R() < 0.35; add(dead ? { k: 'snag', x, y, s: 0.8 + R() * 0.3, seed: sd + y * 13, tone: tn * 0.85, clr: 1 } : { k: 'tree', t: 'leaf', x, y, s: 0.8 + R() * 0.3, seed: sd + y * 13, tone: tn, clr: 1 }, [12, 32]); } });
+        if (!P) [0.6, 2.2, 4.1].forEach((a, i) => add({ k: i === 1 ? 'yizhong' : 'palisade', x: p[0] + Math.cos(a + sd % 3) * A.r * 1.05, y: p[1] + Math.sin(a + sd % 3) * A.r * 0.8, s: Math.min(3, A.r * 0.3), seed: sd + 40 + i, tone: tn, clr: 1, br: 4 }, [8, 32]));
         scatter(p, A.r, 0.9, sd + 2, (x, y, d, R) => { if (R() < 0.4) add({ k: 'grass', x, y, s: 0.25, seed: sd + x * 3 + y, tone: tn, clr: 1 }, NEAR, 1); });
         if (A.smoke) [[-1.7, -0.6], [1.6, -1.1]].forEach((o, i) => add({ k: 'smoke', x: p[0] + o[0], y: p[1] + o[1], s: 1.2, seed: sd + i }, [6, 32], 3));
       } else if (k === 'pass') {
@@ -638,7 +651,7 @@ void main() {
       for (let i = 30; i < p.length - 30; i += 46) {   // 沙洲與兩岸的蘆葦、柳
         const a = p[i - 1], b = p[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, sd = (i >> 1) % 2 ? 1 : -1, nx = -dy / l * sd, ny = dx / l * sd;
         if ((i / 46 | 0) % 3 === 0) add({ k: 'bar', x: p[i][0] + nx * rv.w * 0.6, y: p[i][1] + ny * rv.w * 0.6, s: rv.w * 2.4, a: Math.atan2(dy, dx), seed: hash(rv.id + i) }, [8, 32], 1);
-        add({ k: (i / 46 | 0) % 2 ? 'willow' : 'reed', x: p[i][0] + nx * (rv.w + 1.6), y: p[i][1] + ny * (rv.w + 1.6), s: 0.8, seed: hash(rv.id + 'b' + i), tone: 0.8, clr: 1 }, [8, 32]);
+        add({ k: (i / 46 | 0) % 2 ? 'snag' : 'reed', x: p[i][0] + nx * (rv.w + 1.6), y: p[i][1] + ny * (rv.w + 1.6), s: 0.8, seed: hash(rv.id + 'b' + i), tone: 0.8, clr: 1 }, [8, 32]);   // DEV-ART2-h：岸邊是蘆葦與枯樹，不是柳
       }
     });
     // ---- 路上的地景（有名字、只能看；名字是 js/ui_world.js 的 DOM 小字）----
@@ -672,10 +685,12 @@ void main() {
     if (SHADER) return;
     P = window.PIXI; TEXS = dataTextures(); MARKS = genMarks();
     const st = SD.INK.stains.map((q) => { const c = XY(q[0], q[1]); return [c[0], c[1], q[2] * IG.K]; });
-    SHADER = P.Shader.from({ gl: { vertex: VS, fragment: FS }, resources: { inkU: { uView: { value: [IW / 2, IH / 2, 1, 0], type: 'vec4<f32>' }, uHalf: { value: [HX, HY], type: 'vec2<f32>' }, uTsz: { value: [TW * GS, TH * GS], type: 'vec2<f32>' }, uSt0: { value: st[0], type: 'vec3<f32>' }, uSt1: { value: st[1], type: 'vec3<f32>' }, uSt2: { value: st[2], type: 'vec3<f32>' } }, uData: TEXS[0].source, uData2: TEXS[1].source, uData3: TEXS[2].source, uData4: TEXS[3].source, uData5: TEXS[4].source, uData6: TEXS[5].source, uData7: TEXS[6].source } });
+    SHADER = P.Shader.from({ gl: { vertex: VS, fragment: FS }, resources: { inkU: { uView: { value: [IW / 2, IH / 2, 1, 0], type: 'vec4<f32>' }, uHalf: { value: [HX, HY], type: 'vec2<f32>' }, uTsz: { value: [TW * GS, TH * GS], type: 'vec2<f32>' }, uSt0: { value: st[0], type: 'vec3<f32>' }, uSt1: { value: st[1], type: 'vec3<f32>' }, uSt2: { value: st[2], type: 'vec3<f32>' } }, uData: TEXS[0].source, uData2: TEXS[1].source, uData3: TEXS[2].source, uData4: TEXS[3].source, uData5: TEXS[4].source, uData6: TEXS[5].source, uData7: TEXS[6].source, uData8: TEXS[7].source } });
     front = slot(MG); back = slot(MG); far = slot(0);
     const G = ST.layer('ground'); G.addChild(far.c, front.c, back.c);
   }
+  // DEV-ART2-h：世界的現況（匪勢、紅霧潮、獸潮、時疫、季節…，js/ui_world_ink3.js 讀）也算進「調色鍵」：狀態變了才重畫，沒變就用快取
+  const XS = () => window.SHL_INKSTATE || null, MK = () => ST.moodKey() + '#' + (XS() ? XS().key() : '');
   const same = (a, b) => !!a && !!b && Math.abs(a.cx - b.cx) < 1e-3 && Math.abs(a.cy - b.cy) < 1e-3 && Math.abs(a.z - b.z) < 1e-6;
   function place(s, V) {
     if (!s.view) { s.c.visible = false; return; }
@@ -693,7 +708,8 @@ void main() {
     // DEV-ART2-g：各區的筆墨（MARKS）＋整張大陸照地形分塊的筆畫（只取視野內的塊；沒算過的塊在 'gen' 那一段分幾幀算）
     const hw = (HX + s.m) / v.z + 4, hh = (HY + s.m) / v.z + 4, keys = LD.chunksIn(v.cx - hw, v.cy - hh, v.cx + hw, v.cy + hh + 3, v.z);
     const f = ST.moodFilter();
-    return { s, v, phase: 'gen', keys, ki: 0, acc: MARKS.filter(inV), inV, y: 0, rows: Math.round(48 / s.res), list: null, drawn: [], i: 0, ms: 0, t0: performance.now(), mood: ST.moodKey(), f, tgt: f ? SCR : s.rt };
+    const x = XS(), extra = x ? x.marks(v, inV) : [];   // DEV-ART2-h：照世界現況加的筆畫（只畫）
+    return { s, v, phase: 'gen', keys, ki: 0, acc: MARKS.filter(inV).concat(extra), inV, y: 0, rows: Math.round(48 / s.res), list: null, drawn: [], i: 0, ms: 0, t0: performance.now(), mood: MK(), ws: x ? x.ws() : null, f, tgt: f ? SCR : s.rt };
   }
   // 一段工作（約 chunkMs）：先著色器一條一條橫帶，再筆墨照順序畫，最後上傳貼圖、換上去
   function work(J, budget) {
@@ -717,7 +733,7 @@ void main() {
       return false;
     }
     if (J.phase === 'brush') {
-      const g = J.g, z = J.v.z; VIEWB = { cx: J.v.cx, cy: J.v.cy, hx: HX + s.m, hy: HY + s.m };
+      const g = J.g, z = J.v.z; VIEWB = { cx: J.v.cx, cy: J.v.cy, hx: HX + s.m, hy: HY + s.m }; WS.now = J.ws;
       while (J.i < J.list.length) {
         const m = J.list[J.i++];
         if (m.clr && cleared(m, z)) continue;
@@ -752,7 +768,7 @@ void main() {
       if (J.s !== far) { const t = front; front = back; back = t; front.c.visible = true; back.c.visible = false; back.view = null; ST.stats.base = J.ms; }
       if (LASTV && same(DRAWN, LASTV)) redraw();
       // 目前的視角畫好之後，空閒時把整片大陸的遠景也畫起來
-      if ((!far.view || far.mood !== ST.moodKey()) && J.s !== far) job = start(far, { cx: IW / 2, cy: IH / 2, z: ZFAR });
+      if ((!far.view || far.mood !== MK()) && J.s !== far) job = start(far, { cx: IW / 2, cy: IH / 2, z: ZFAR });
     }
     if (job) raf = requestAnimationFrame(pump);
   }
@@ -771,7 +787,7 @@ void main() {
     if (job && job.s === back && !same(job.v, LASTV)) job = null;     // 視角又動了：剛才那張不用畫完
     if (!rest && DRAWN) { cssMove(LASTV); return; }
     redraw();
-    if (rest && (!same(front.view, LASTV) || front.mood !== ST.moodKey()) && !(job && job.s === back)) { if (job && job.s === far) far.view = null; job = start(back, LASTV); }
+    if (rest && (!same(front.view, LASTV) || front.mood !== MK()) && !(job && job.s === back)) { if (job && job.s === far) far.view = null; job = start(back, LASTV); }
     if (job && !raf) raf = requestAnimationFrame(pump);
   }
 
@@ -793,8 +809,8 @@ void main() {
     mount(el) { EL = el; if (ST.ready()) ST.mount(el); },
     unmount() { EL = null; DRAWN = null; if (window.SHL_MAP_STAND) window.SHL_MAP_STAND.clear(); ST.unmount(); },
     frame, slowNote,
-    _k: { DRAW, brush, dab, puff, poly, line, quad, rnd, C, INKC, GREEN, OCHRE, WATER, VERM, PAPERC, BONEC, BROWN, openAt },   // DEV-ART2-g：js/ui_world_ink2.js 往 DRAW 加畫法用
-    busy: () => !!job || (ST.ready() && !!EL && !!LASTV && (!same(front && front.view, LASTV) || front.mood !== ST.moodKey())),   // 測試用：底圖還在畫
+    _k: { DRAW, brush, dab, puff, poly, line, quad, rnd, C, INKC, GREEN, OCHRE, WATER, VERM, PAPERC, BONEC, BROWN, openAt, WS, posS: (p, z) => posS(p, z) },   // DEV-ART2-g：js/ui_world_ink2.js 往 DRAW 加畫法用
+    busy: () => !!job || (ST.ready() && !!EL && !!LASTV && (!same(front && front.view, LASTV) || front.mood !== MK())),   // 測試用：底圖還在畫
     posOf,
     drawn: () => DRAWN,                               // DEV-ART2-c：畫布上這一張是照哪個視角畫的（拖曳途中畫布用 CSS 移動，趕路小人照這個算畫布座標）
     _t: { ground: groundAt, marks: () => MARKS, view: () => front && front.view, far: () => far && far.view, cache: () => [front, back, far].filter(Boolean).map((q) => [q.w, q.h, q.res]), drawn: () => (front && front.drawn) || [], kinds: DRAW },   // cache：DEV-ART2-f 快取貼圖的大小（跟畫面一樣大＋邊，不隨大陸變大）
