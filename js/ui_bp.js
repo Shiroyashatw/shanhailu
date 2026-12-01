@@ -1,6 +1,7 @@
 /* 《山海錄》DEV-UI2-a 建築面板的新版面（SPEC-UI2 第 4 節）
  * 三段：標頭（掌櫃、一句話、說話、回街上）／固定的狀態列（陣營・行會・地方・動靜・官府）／首頁的入口卡或子頁。
- * 只畫在 D.BP 有登記的建築類型（js/bp_data.js）；沒登記的照舊由 ui.js sceneBuilding 畫。規則一條不改：
+ * 只畫在 D.BP 有登記的建築類型（js/bp_data.js；DEV-UI2-d 起全部類型都登記了）；沒登記的照舊由 ui.js sceneBuilding 畫。規則一條不改：
+ * DEV-UI2-d：狀態列的行會格、官府格點了仍是 S.overlay＝'route'／'law'，但在建築裡畫成主體的子頁（ovHtml，ui.js overlay 交過來）。
  * 每個入口最後按的就是原本那顆鈕（同一個 data-a／data-testid）；外掛的鈕用「收集器」從各自的 bldBtn 輸出拆出來。
  * 網址開關（只給開發與測試）：?bp=0 退回舊面板；?bp=flat 首頁不出卡，所有入口攤開成跟舊面板一樣點得到（Q7 甲）。
  * 接口：SHL_BP.on(B)、html(S, B, U)、go(sub)、sub()、act(v)（ui.js data-a="bp"）、key(ev, S)（ui.js keydown）。
@@ -147,6 +148,8 @@ window.SHL_BP = (function () {
       h: (S, B) => (B.type === 'crow' ? 72 : 0),
       btns: (S, B) => { const MG = W('SHL_MAGIC'); return (MG ? pick(MG.teachBtns(S.townTab)) : []).filter((el) => el.getAttribute('data-testid') !== 'btn-open-fu'); },
       has: (S, B) => B.type === 'crow',
+      desc: (S, B, els) => (els && els.length ? '這裡有人肯教：' + els.map(label).join('・') : '學〈鴉影〉（鴉衛聲望 14）'),
+      note: (S, B) => (B.type === 'crow' && S.skills.includes('yaying') ? '已習得鴉影' : ''),
       html: (S, B) => { const c = G.innCost(), MG = W('SHL_MAGIC'), els = (MG ? pick(MG.teachBtns(S.townTab)) : []).filter((el) => el.getAttribute('data-testid') !== 'btn-open-fu'); return (B.type === 'crow' ? '<div class="bprow">' + svc('yaying', '影', '學〈鴉影〉', S.skills.includes('yaying') ? '已習得' : c.yaying + ' 兩・鴉衛聲望 14', null, S.skills.includes('yaying')) + '</div>' : '') + (els.length ? rows(els) : ''); },
     },
     dark: {
@@ -215,7 +218,7 @@ window.SHL_BP = (function () {
     // 門路上門的回話在對話面板「說話」組（DEV-UI2-c）；打點的鈕＝打開對話面板、停在打點那幾項（bp=flat 另加捐輸、還賒帳）
     const TK = W('SHL_TALK'), talking = !FLAT && TK && TK.bldOpen(S); // 對話面板開著：閒談、打點都在面板裡，標頭不再畫一份（testid 不重複）
     h += '<div class="bptalk">' + (talking ? '' : '<button class="btn" data-a="talk" data-v="' + B.npc + '" data-testid="btn-talk">' + STR().talk + '<small>T</small></button>' + b2El(S, B).concat(FLAT ? ENTRY.place.btns(S, B) : []).map((el) => { el.removeAttribute('style'); if (el.getAttribute('data-testid') === 'b2-open') el.className = 'btn gold'; return el.outerHTML; }).join('')) + '</div>';
-    h += '<div class="bpsay" data-testid="say">' + esc((S.say && S.say.text) || '……') + '</div>';
+    h += '<div class="bpsay"' + (talking ? '' : ' data-testid="say"') + '>' + esc((S.say && S.say.text) || '……') + '</div>'; // 對話面板開著時 say 在面板裡
     h += '<button class="btn dark bpstreet" data-a="tab" data-v="" data-testid="btn-street">' + (D.PLACES[S.loc] ? STR().street : STR().out) + '<small>' + (s && !single(entries(S, B), s) ? '' : 'Esc') + '</small></button>';
     return h + '</div>';
   }
