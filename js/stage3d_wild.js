@@ -158,10 +158,10 @@
   };
   // 蒺藜橫木：一根原木架在兩副叉架上、綁滿尖刺（p[3]＝長、p[4]＝轉角、p[5]＝'down' 倒在路邊）
   PR.caltrop = (c) => {
-    const { T, add, mesh, phong, wood, p, G } = c, L = p[3] || 4, down = p[5] === 'down', r = ART.rng(c.seed + 9), ir = phong({ color: 0x3a3c40, specular: 0x555555, shininess: 20, flatShading: true });
+    const { T, add, mesh, phong, wood, p, G } = c, L = p[3] || 4, down = p[5] === 'down', r = ART.rng(c.seed + 9), ir = phong({ color: 0x8a8e94, specular: 0x888888, shininess: 30, flatShading: true });
     const log = add(mesh(c.cylU(0.17, 0.19, L, 8), phong({ map: c.rep('timber') })), 0, down ? 0.18 : 0.95, 0); log.rotation.z = Math.PI / 2;
     if (!down) [-L / 2 + 0.4, L / 2 - 0.4].forEach((x) => [-0.6, 0.6].forEach((a) => { const s = add(mesh(c.boxU(0.08, 1.4, 0.08), wood), x, 0.6, 0); s.rotation.x = a; }));
-    const sp = new T.ConeGeometry(0.05, 0.28, 4);
+    const sp = new T.ConeGeometry(0.07, 0.4, 4);
     for (let i = 0; i < Math.round(L * 7); i++) { const x = -L / 2 + 0.15 + r() * (L - 0.3), a = r() * Math.PI * 2, s = add(mesh(sp, ir, false), x, (down ? 0.18 : 0.95) + Math.cos(a) * 0.26, Math.sin(a) * 0.26); s.rotation.set(a + Math.PI / 2, 0, (r() - 0.5) * 0.6); }
     [-0.3, 0.3].forEach((f) => add(mesh(new T.TorusGeometry(0.2, 0.025, 4, 8), phong({ color: 0x6a5a3a })), f * L, down ? 0.18 : 0.95, 0).rotation.y = Math.PI / 2);   // 綁繩
     G.rotation.y = p[4] || 0; if (down) G.rotation.y += 0.5;
@@ -260,7 +260,7 @@
     routes: { chakou: [[1.4, -1.0], [0.8, -0.2]], gd21: [[1.5, -6.0], [2.1, -5.4], [1.0, -2.6]], yj02: [[-0.9, -1.8], [-0.3, -0.6]], heitan: [[-5.6, 4.3], [-3.4, 4.6], [-1.6, 2.6]] },
     reach: 1.3,
     // 背景人（A 包的 crowd：[x, z, '姿勢:換色:翻面', 何時, 組, 動]）：攤主盤腿坐布後；①藥農揹簍匆匆往西走、攤主看著他；②老婦在祠前擺野果；③兩個斷路幫的人蹲在坡上看路（搶地盤時多兩個拿刀站著的）
-    crowd: [[-7.2, 2.85, 'sitlow:thug', 'crew', 'stall', [2200, 2]], [-4.6, -0.35, 'side:farmerb:0', '!night !hiB', 'farmer'], [-2.0, -2.15, 'back:crone', '!night', 'shrine'],
+    crowd: [[-7.2, 2.85, 'sitlow:thug', 'crew', 'stall', [2200, 2]], [-4.6, -0.35, 'side:farmerb:0', '!night !hiB', 'farmer'], [-0.95, -2.45, 'lift:crone:0', '!night', 'shrine'],
       [-9.5, 1.6, 'squat:thug:1', '!night crew', 'slope', [1500, 2]], [-10.4, 2.3, 'squat:drunk:1', '!night crew', 'slope', [1900, 2]],
       [-8.6, 1.2, 'stand:thugk', '!night crew gang', 'gang'], [-10.9, 3.6, 'armsfold:thug', '!night crew gang', 'gang']],
   };
@@ -295,9 +295,9 @@
     spots: { luzhang: { at: [-2.8, 0.2], stand: [-2.4, 2.6], top: 2.0 } },
     hub: [-2.4, 2.6], routes: { luzhang: [[-2.4, 2.6], [-2.4, 2.6]] },
     reach: 1.3,
-    // 頭目坐棚前；①兩個幫眾坐在橫木旁（一個削木頭、一個刀擱膝上）；②藥農在橫木前數銅錢；③坡上一個放哨的趴著。夜裡：火邊三人喝酒。搶地盤：多兩個拿刀的
+    // 頭目坐棚前；①兩個幫眾坐在橫木旁（一個削木頭、一個刀擱膝上）；②藥農在橫木前數銅錢；③坡上一個放哨的（分鏡寫趴著；趴的立牌從這個角度只剩一條線，先用蹲）。夜裡：火邊三人喝酒。搶地盤：多兩個拿刀的
     crowd: [[2.1, 0.6, 'sit:steward:0', '!night crew', 'boss', [2600, 2]], [-5.5, 0.95, 'squat:drunk:1', '!night crew', 'bar', [700, 2]], [-0.35, 0.95, 'sitlow:thugk', '!night crew', 'bar'],
-      [-3.7, 1.05, 'back:farmerb', '!night crew !hiB', 'toll'], [-6.3, -3.4, 'lie:thug', '!night crew', 'watch'],
+      [-3.7, 1.05, 'back:farmerb', '!night crew !hiB', 'toll'], [-6.3, -3.4, 'squat:thug:1', '!night crew', 'watch'],
       [4.0, 1.0, 'sitlow:thug', 'night crew', 'fire', [1800, 2]], [5.6, 1.1, 'sitlow:drunk', 'night crew', 'fire', [1500, 2]], [4.8, 0.0, 'sit:steward:1', 'night crew', 'fire'],
       [-0.9, -0.9, 'stand:thugk', 'crew gang', 'gang'], [-4.5, -0.6, 'armsfold:thug', 'crew gang', 'gang']],
   };

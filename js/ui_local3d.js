@@ -10,7 +10,8 @@
  *   不播：?fx=0、系統要求減少動態、選單「趕路演出：不演」。
  * ・fx=0：只畫靜態一幀，不開動畫迴圈。畫面沒變時不重畫（閒置時每 0.1 秒更新一次煙與火光）。
  * ・退回：立體場景失敗（沒有 WebGL、載不到、太慢）→ 交回 js/ui_local.js。
- * ・DEV-ART3-f 大地方分區：cfgOf 照 SD.DISTRICT 把一個地點對到它那個分區的擺設表（渡陰關＝主街 duyin、後巷 houxiang）；出口與示意圖在 js/ui_local3d_exit.js。 */
+ * ・DEV-ART3-f 大地方分區：cfgOf 照 SD.DISTRICT 把一個地點對到它那個分區的擺設表（渡陰關＝主街 duyin、後巷 houxiang）；出口與示意圖在 js/ui_local3d_exit.js。
+ * ・DEV-ART3-j 地形：擺設表有坡與凹地（levels 的 k:'mound'）或水（water）時，地面是起伏的（hAt 加上連續的高度 W.hy）；水面、成片樹林、霧帶、光柱由 js/stage3d_terrain.js 造（W.anim 每次更新煙火時一起動）。 */
 'use strict';
 
 (function () {

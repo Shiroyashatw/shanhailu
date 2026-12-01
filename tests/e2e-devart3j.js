@@ -54,6 +54,7 @@ const tids = (page) => page.evaluate(() => Array.from(document.querySelectorAll(
 const snap = (page) => page.evaluate(() => { const S = window.SHL.state; return JSON.stringify({ t: S.t, hp: S.hp, fat: S.fat, food: S.food, silver: S.silver, pack: S.pack, loc: S.loc, tab: S.townTab, scene: S.scene, ev: S.event && (S.event.title || S.event.kind || 1), log: S.log.slice(-3).map((l) => l.text), pts: window.SHL.nodeState(S.loc).pts }); });
 const press = (page, tid) => page.evaluate((tid) => { const b = document.querySelector('[data-testid="' + tid + '"]'); if (!b) return false; b.click(); return true; }, tid);
 const clickAt = async (page, tid) => { const c = await page.evaluate((tid) => { const e = document.querySelector('[data-testid="' + tid + '"]'); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, tid); if (!c) return false; await page.mouse.click(c[0], c[1]); await page.waitForTimeout(80); await page.mouse.move(1270, 715); return true; };
+const shot = async (name, page, clip) => { const f = path.join(SHOTS, name + '.jpg'); for (const q of [80, 70, 60, 50]) { await page.screenshot({ path: f, type: 'jpeg', quality: q, clip }); if (fs.statSync(f).size <= 300 * 1024) break; } };
 const ALL = { chakou: ['chakou', 'gd21', 'yj02', 'heitan'], luzhang: ['luzhang'], qingwu: ['qingwu', 'yj11', 'yj12', 'yj13', 'yj15'] };
 const SPOTS = [].concat(ALL.chakou, ALL.luzhang, ALL.qingwu);
 // 這些小地點「畫了、對到按鈕的東西」（INTER.objs）
@@ -275,7 +276,6 @@ const tollTrip = (page) => page.evaluate(() => { const G = window.SHL, S = G.sta
   // ===== 11. 截圖 =====
   if (WANT_SHOTS) {
     fs.mkdirSync(SHOTS, { recursive: true });
-    const shot = async (name, page, clip) => { const f = path.join(SHOTS, name + '.jpg'); for (const q of [80, 70, 60, 50]) { await page.screenshot({ path: f, type: 'jpeg', quality: q, clip }); if (fs.statSync(f).size <= 300 * 1024) break; } };
     const S = [['01-chakou-day', 'chakou', 10], ['02-chakou-dusk', 'chakou', 18.5], ['03-chakou-night', 'chakou', 22], ['07-luzhang-day', 'luzhang', 10], ['08-luzhang-night', 'luzhang', 22],
       ['12-qingwu-day', 'qingwu', 10], ['13-qingwu-dusk', 'qingwu', 18.5], ['14-qingwu-night', 'qingwu', 22], ['18-yj12-slope', 'yj12', 10], ['19-heitan-hollow', 'heitan', 10], ['20-yj15-shed', 'yj15', 10], ['21-qingwu-rain', 'qingwu', 10, 'rain']];
     for (const [n, id, hr, wx] of S) { await at(pg, id, hr, wx || 'clear', 1); await pg.waitForTimeout(150); await shot('devart3j-' + n, pg); }
