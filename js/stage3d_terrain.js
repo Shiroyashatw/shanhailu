@@ -1,4 +1,4 @@
-/* 《山海錄》DEV-ART3-j 立體場景的通用地形：地面高低（N4 坡與凹地）、水面與岸（N3 溪、河；沼之後在上面加顏色與冒泡）、成片樹林（N6）、貼地霧帶（N7）。
+/* 《山海錄》DEV-ART3-j 立體場景的通用地形（DEV-ART3-o 加沼水面的冒泡、浮骨、泡沫，與架在水上的棧道 decks；見檔尾 marsh／decks）：地面高低（N4 坡與凹地）、水面與岸（N3 溪、河；沼之後在上面加顏色與冒泡）、成片樹林（N6）、貼地霧帶（N7）。
  * 須在 js/stage3d_data.js 之後、js/ui_local3d.js 之前載入；掛在 SHL_STAGE3D_DATA.TERRAIN。擺設表（SD.AREA[區]）多這幾欄，沒寫的地方一切照舊（地面是一整張平面）：
  *   levels   （js/ui_local3d.js 的平台、台階那一欄）多一種：{ k: 'mound', at: [x, z], rr: [rx, rz], h, top }＝一塊隆起（h>0：坡、土丘）或凹地（h<0），
  *            rr 半徑，top＝頂上平的那一圈（0–0.9，沒寫＝0）；幾塊疊加，地面照著起伏（hAt 的連續部分）。
@@ -9,6 +9,8 @@
  *   fog      [{ at: [x, z], w, d, y: 離地, k: 濃淡, drift: [x, z] 每秒飄多少, seed }]  貼地的一層霧（貼圖慢慢飄；顏色照時辰：白天青灰、黃昏粉橘、夜裡發藍）；可互動物件四周自動淡開。
  *   shafts   [{ at: [x, z], w, h, k }]  白天從樹縫斜照下來的光柱（加法混色）。
  *   patches  [{ at: [x, z], r: [rx, rz], col: [色…], k: 密度 }]  地面上一片顏色（紅莖草、苔、落葉），烘在地面貼圖裡。
+ *   decks    [{ pts: [[x, z], …], w: 寬, y: 板面高 }]  DEV-ART3-o 架在水上的棧道（竹板＋樁）：人、擺件站在板面上（hAt），wet() 在棧道上回 false；地面本身照舊挖水槽。
+ *   water 的 kind:'marsh'（flow 寫 0）：DEV-ART3-o 黑、油光、冒泡（鼓起→破→漣漪）、浮骨、泡沫；多的欄 bubbles、bones、scum、seed（數量，沒寫照水面大小）。
  * 立牌貼圖多幾種植物（ART.standTex 的種類）：grove 濕林的闊葉樹、shrub 灌木、reed 蘆葦、fern 蕨、drygrass 枯草、redgrass 紅莖草、silverleaf 葉背泛銀的草。
  * 給 js/ui_local3d.js：field(A) 高度函式（沒有地形＝null）、groundGeo 起伏的地面、build(W, X) 造水面、樹林、霧、光柱（W.anim 每幀動）。 */
 'use strict';
@@ -45,8 +47,10 @@
     return best;
   }
   const level = (s) => -s.depth * 0.3;   // 水面高度（岸頂＝原本的地面）
-  // 那一點在不在水裡（margin：再往外留多少）
-  function wet(A, x, z, margin) { return (A.water || []).some((w) => { const s = prep(w); return dist(s, x, z) < s.hw + (margin === undefined ? 0.15 : margin); }); }
+  // DEV-ART3-o 棧道（A.decks）：那一點在不在棧道的板面上（回板面高度；不在＝null）
+  function deckAt(A, x, z) { let y = null; (A.decks || []).forEach((d) => { const s = prep(d); if (dist(s, x, z) < s.hw) y = Math.max(y === null ? -99 : y, d.y || 0.3); }); return y; }
+  // 那一點在不在水裡（margin：再往外留多少）；站在棧道上不算
+  function wet(A, x, z, margin) { if (A.decks && deckAt(A, x, z) !== null) return false; return (A.water || []).some((w) => { const s = prep(w); return dist(s, x, z) < s.hw + (margin === undefined ? 0.15 : margin); }); }
 
   // ================== 高度 ==================
   function moundAt(t, x, z) {
@@ -59,16 +63,21 @@
     if (!T.length && !A.water) return null;
     if (A._hy) return A._hy;
     const Ws = (A.water || []).map(prep);
-    return (A._hy = (x, z) => {
+    const base = (x, z) => {
       let h = 0;
       for (let i = 0; i < T.length; i++) h += moundAt(T[i], x, z);
       for (let i = 0; i < Ws.length; i++) { const s = Ws[i], d = dist(s, x, z); if (d < s.hw + s.bank) { const k = sm(s.hw + s.bank, s.hw * 0.6, d); h = h * (1 - k) - s.depth * k; } }
       return h;
-    });
+    };
+    if (!A.decks) return (A._hy = base);
+    // DEV-ART3-o：有棧道的地方，人、擺件的高度是板面（hy）；地面本身（groundGeo、暈渲）照 base
+    const hy = (x, z) => { const h = base(x, z), y = deckAt(A, x, z); return y === null ? h : Math.max(h, y); };
+    hy.base = base;
+    return (A._hy = hy);
   }
   // 起伏的地面（跟原本那張平面同一個擺法：躺平、中心在地面的中心）：每單位兩格，頂點照高度抬起
-  function groundGeo(T, A, hy) {
-    const G = A.ground, g = new T.PlaneGeometry(G.w, G.d, Math.round(G.w * 2), Math.round(G.d * 2)), p = g.attributes.position, cx = G.x0 + G.w / 2, cz = G.z0 + G.d / 2;
+  function groundGeo(T, A, hy0) {
+    const hy = hy0.base || hy0, G = A.ground, g = new T.PlaneGeometry(G.w, G.d, Math.round(G.w * 2), Math.round(G.d * 2)), p = g.attributes.position, cx = G.x0 + G.w / 2, cz = G.z0 + G.d / 2;
     for (let i = 0; i < p.count; i++) p.setZ(i, hy(cx + p.getX(i), cz - p.getY(i)));
     g.computeVertexNormals();
     return g;
@@ -106,7 +115,7 @@
   }
   // 坡的明暗烘進地面（像素畫的地形暈渲）：朝鏡頭的坡亮一點、背著的暗一點，坡腳一圈暗；看圖才分得出哪裡高
   function relief(A, c) {
-    const hy = field(A), G = A.ground, PPU = SD.PPU, g = c.getContext('2d'), im = g.getImageData(0, 0, c.width, c.height), d = im.data, e = 0.3;
+    const hy0 = field(A), hy = hy0.base || hy0, G = A.ground, PPU = SD.PPU, g = c.getContext('2d'), im = g.getImageData(0, 0, c.width, c.height), d = im.data, e = 0.3;
     for (let y = 0; y < c.height; y += 2) for (let x = 0; x < c.width; x += 2) {
       const wx = G.x0 + (x + 1) / PPU, wz = G.z0 + (y + 1) / PPU, h0 = hy(wx, wz), dx = (hy(wx + e, wz) - h0) / e, dz = (hy(wx, wz + e) - h0) / e;
       if (Math.abs(dx) + Math.abs(dz) < 0.02) continue;
@@ -229,6 +238,7 @@
     const [c, g] = cnv(32, 32), r = ART.rng(seed), col = (w.col || ['#24403e', '#3a6664']).map(hex);
     for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) { const v = 0.5 + 0.5 * Math.sin(x * 0.4 + Math.sin(y * 0.5) * 1.6) * Math.cos(y * 0.3), k = v + BAY[(y & 3) * 4 + (x & 3)] * 0.5 > 0.55 ? 1 : 0, q = col[k]; R(g, x, y, 1, 1, 'rgb(' + q.join(',') + ')'); }
     for (let i = 0; i < (w.kind === 'marsh' ? 3 : 9); i++) { const x = r() * 32, y = r() * 32, L = 2 + r() * 4; R(g, x, y, L, 1, i % 3 ? '#7aa4a0' : '#d8ecea'); }   // 波光
+    if (w.kind === 'marsh') for (let i = 0; i < 5; i++) { const x = r() * 28, y = r() * 32, L = 4 + r() * 6; ['#4a3a52', '#3a4a3a', '#5a5a3a'].forEach((q, j) => R(g, x + j * 2, y + (j % 2), L * (1 - j * 0.25), 1, q)); }   // DEV-ART3-o：油光（紫、綠、黃一抹一抹）
     return c;
   }
   function water(W, X, w, i) {
@@ -285,14 +295,84 @@
     return m;
   }
 
+  // ================== DEV-ART3-o：沼水面（water 的 kind:'marsh'）與棧道（A.decks） ==================
+  // 沼那一筆多的欄位（都可不寫）：bubbles 冒泡處幾個（沒寫＝照長度）、bones 浮骨幾根、scum 泡沫幾片、seed。
+  //   冒泡：水面鼓起一顆暗亮的泡、破掉、一圈漣漪往外散（每顆各自的週期；fx=0 時停在一格）；浮骨：半沉的長骨與頭骨（白）；泡沫：一片片灰白的浮沫。
+  //   W.marsh＝[{ spec, at: [[x, z, 週期, 相位], …], level }]（測試讀）。
+  function marshPts(A, s, n, r, keep) {   // 水面裡（離岸 ≥ keep）隨機 n 個點
+    const out = [];
+    for (let k = 0; out.length < n && k < n * 30; k++) {
+      const i = Math.floor(r() * (s.pts.length - 1)), p = s.pts[i], q = s.pts[i + 1], tx = q[0] - p[0], tz = q[1] - p[1], tl = Math.hypot(tx, tz) || 1, f = (r() * 2 - 1) * Math.max(0, s.hw - keep);
+      const x = p[0] - tz / tl * f, z = p[1] + tx / tl * f; if (deckAt(A, x, z) !== null || dist(s, x, z) > s.hw - keep) continue; out.push([x, z]);
+    }
+    return out;
+  }
+  function marsh(W, X, o, i) {
+    const T = X.T(), A = W.A, w = o.spec, s = prep(w), r = ART.rng((w.seed || 61) + i * 13), y = o.level, O = new T.Object3D(), len = s.pts.length * 0.35;
+    // 冒泡：鼓起的泡（半球，暗、亮點）＋漣漪（加法混色的圈，越散越淡）
+    const at = marshPts(A, s, w.bubbles === undefined ? Math.round(clamp(len * s.hw * 0.25, 4, 14)) : w.bubbles, r, 0.4).map((p) => [p[0], p[1], 2.2 + r() * 2.8, r() * 10]);
+    const dome = new T.InstancedMesh(new T.SphereGeometry(1, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2), X.phong({ color: 0x24261c, specular: 0xb8c0a8, shininess: 90 }), at.length);
+    const rg = new T.RingGeometry(0.82, 1, 18); rg.rotateX(-Math.PI / 2);
+    const ring = new T.InstancedMesh(rg, new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, blending: T.AdditiveBlending, depthWrite: false, fog: true }), at.length);
+    [dome, ring].forEach((m) => { m.castShadow = false; m.receiveShadow = false; m.frustumCulled = false; m.userData.o3ov = 1; m.renderOrder = 2; W.scene.add(m); });
+    for (let k = 0; k < at.length; k++) ring.setColorAt(k, new T.Color(0));
+    const put = (m, k, x, yy, z, sx, sy) => { O.position.set(x, yy, z); O.rotation.set(0, 0, 0); O.scale.set(sx, sy, sx); O.updateMatrix(); m.setMatrixAt(k, O.matrix); };
+    const step = (t) => {
+      const c = new T.Color(), b = (SD.MOOD[W.phase] || SD.MOOD.day).lamp > 0.5 ? 0.55 : 1;   // 夜裡漣漪暗一點
+      at.forEach((q, k) => {
+        const u = ((t + q[3]) / q[2]) % 1, g = sm(0, 0.42, u), up = u < 0.46 ? 0.04 + 0.16 * g : 0, ru = clamp((u - 0.46) / 0.54, 0, 1);
+        put(dome, k, q[0], y - 0.01, q[1], up || 0.0001, (up || 0.0001) * 0.8);
+        put(ring, k, q[0], y + 0.012, q[1], 0.12 + ru * 0.85, 1); ring.setColorAt(k, c.setScalar(u >= 0.46 ? (1 - ru) * 0.7 * b : 0));
+      });
+      dome.instanceMatrix.needsUpdate = true; ring.instanceMatrix.needsUpdate = true; ring.instanceColor.needsUpdate = true;
+    };
+    step(0); W.anim.push(step);
+    o.mat.specular.setHex(0x3a4038); W.anim.push(() => o.mat.emissive.multiplyScalar(0.3));   // 沼：比溪黑、反光收著（像油）
+    // 浮骨：半沉的長骨（兩頭圓）、露半顆的頭骨；泡沫：灰白的一片片（貼圖一張、一批畫完）
+    const bone = X.phong({ color: 0xd8d2bc }), nb = w.bones === undefined ? Math.round(clamp(len * 0.4, 2, 8)) : w.bones, bp = marshPts(A, s, nb, r, 0.5);
+    const G = new T.Group();
+    bp.forEach((p, k) => {
+      if (k % 3 === 2) { const m = X.mesh(new T.SphereGeometry(0.17, 7, 5, 0, Math.PI * 2, 0, Math.PI / 2), bone, false, false); m.position.set(p[0], y - 0.04, p[1]); m.scale.set(1, 0.85, 1.15); G.add(m); const e = X.mesh(new T.BoxGeometry(0.06, 0.03, 0.04), X.phong({ color: 0x1a1814 }), false, false); e.position.set(p[0] - 0.05, y + 0.1, p[1] + 0.15); G.add(e); const e2 = e.clone(); e2.position.x += 0.1; G.add(e2); return; }
+      const a = r() * Math.PI, L = 0.45 + r() * 0.35, m = X.mesh(new T.CylinderGeometry(0.035, 0.035, L, 5), bone, false, false); m.rotation.set(0, a, Math.PI / 2); m.position.set(p[0], y + 0.01, p[1]); G.add(m);
+      [-1, 1].forEach((f) => { const n = X.mesh(new T.SphereGeometry(0.06, 5, 4), bone, false, false); n.position.set(p[0] + Math.cos(a) * L / 2 * f, y + 0.02, p[1] - Math.sin(a) * L / 2 * f); G.add(n); });
+    });
+    const scv = ART.cnv(24, 16), sg = scv.getContext('2d');
+    for (let k = 0; k < 60; k++) { const a = r() * 6.28, d = Math.sqrt(r()), x = 12 + Math.cos(a) * d * 10, yy = 8 + Math.sin(a) * d * 6; R(sg, x, yy, 1 + (r() < 0.4 ? 1 : 0), 1, ['#4e5042', '#626452', '#7a7a64'][Math.floor(r() * 3)]); }
+    const sm2 = X.phong({ map: X.tx(scv), transparent: true, alphaTest: 0.3, depthWrite: false }), ns = w.scum === undefined ? Math.round(clamp(len * 0.25, 2, 6)) : w.scum;
+    marshPts(A, s, ns, r, 0.3).forEach((p) => { const m = X.mesh(new T.PlaneGeometry(1.4 + r(), 0.9 + r() * 0.5), sm2, false, true); m.rotation.set(-Math.PI / 2, 0, r() * 3); m.position.set(p[0], y + 0.006, p[1]); m.renderOrder = 1; G.add(m); });
+    G.children.forEach((m) => { m.userData.o3ov = 1; });
+    W.scene.add(G);
+    (W.marsh = W.marsh || []).push({ spec: w, at, level: y, dome, ring });
+  }
+  // 棧道：沿折線一塊塊橫鋪的竹板（高低、顏色錯一點），兩邊每隔一段一根樁插到水底
+  function decks(W, X) {
+    const T = X.T(), A = W.A, O = new T.Object3D(), pl = [], po = [], r = ART.rng(71);
+    (A.decks || []).forEach((d) => {
+      const s = prep(d), P = s.pts, y = d.y || 0.3; let acc = 0;
+      for (let i = 1; i < P.length; i++) {
+        const a = P[i - 1], b = P[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ang = Math.atan2(b[0] - a[0], b[1] - a[1]);
+        for (let u = 0; u < L; u += 0.26) { const x = a[0] + (b[0] - a[0]) * u / L, z = a[1] + (b[1] - a[1]) * u / L; pl.push([x, y - 0.03 + (r() - 0.5) * 0.03, z, ang + (r() - 0.5) * 0.08, s.hw * 2 * (0.9 + r() * 0.15), 0.6 + r() * 0.4]); }
+        for (acc += L; acc > 1.3; acc -= 1.3) [-1, 1].forEach((f) => { const nx = Math.cos(ang) * f * s.hw, nz = -Math.sin(ang) * f * s.hw; po.push([b[0] + nx, b[1] + nz, y]); });
+      }
+    });
+    if (!pl.length) return;
+    const pm = new T.InstancedMesh(new T.BoxGeometry(1, 0.05, 0.22), X.phong({ color: 0x8a7a4c }), pl.length);
+    pl.forEach((q, k) => { O.position.set(q[0], q[1], q[2]); O.rotation.set(0, q[3] + Math.PI / 2, 0); O.scale.set(q[4], 1, 1); O.updateMatrix(); pm.setMatrixAt(k, O.matrix); pm.setColorAt(k, new T.Color().setScalar(0.75 + q[5] * 0.3)); });
+    const sk = new T.InstancedMesh(new T.CylinderGeometry(0.06, 0.07, 1, 5), X.phong({ color: 0x3a2e1e }), po.length);
+    po.forEach((q, k) => { const bot = -1.2; O.position.set(q[0], (q[2] + 0.18 + bot) / 2, q[1]); O.rotation.set(0, 0, 0); O.scale.set(1, q[2] + 0.18 - bot, 1); O.updateMatrix(); sk.setMatrixAt(k, O.matrix); });
+    [pm, sk].forEach((m) => { m.castShadow = true; m.receiveShadow = true; m.userData.o3ov = 1; W.scene.add(m); });
+    W.decks = { planks: pl.length, posts: po.length };
+  }
+
   function build(W, X) {
     const A = W.A; if (!W.anim) W.anim = [];
     if (!W.swayT) { W.swayT = { value: 0 }; W.anim.push((t) => { W.swayT.value = t; }); }
-    (A.water || []).forEach((w, i) => water(W, X, w, i));
+    (A.water || []).forEach((w, i) => { const o = water(W, X, w, i); if (w.kind === 'marsh') marsh(W, X, o, i); });   // DEV-ART3-o：沼另加冒泡、浮骨、泡沫
+    if (A.decks) decks(W, X);
     (A.forest || []).forEach((f) => forest(W, X, f));
     (A.fog || []).forEach((f, i) => fogband(W, X, f, i));
     (A.shafts || []).forEach((s) => shaft(W, X, s));
   }
 
-  SD.TERRAIN = { field, wet, groundGeo, build, water, forest, fogband, shaft, sway, clearOf, covers, prep, dist, level, FLORA };
+  SD.TERRAIN = { field, wet, groundGeo, build, water, forest, fogband, shaft, sway, clearOf, covers, prep, dist, level, FLORA, deckAt, marsh };
 })();

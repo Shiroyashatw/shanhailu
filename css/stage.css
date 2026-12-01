@@ -223,3 +223,10 @@
 
 /* 主對話合併 DEV-ART2-h 時補：視角飛行途中，聚合標記的數字徽章也要藏（css/style.css 的 .wmap.moving 只藏了它的字；tests/e2e.js「大陸圖：文字無溢出欄外」偶爾在飛行途中量到畫面外的數字） */
 .wmap.moving .wclu .wclu-n { visibility: hidden; }
+
+/* DEV-ART3-o 地城外景（?art=3、到了地城門口還沒進去）：3D 畫在 .dun 裡（高 470）；門口的說明卡縮到右上角，「進入」等按鈕照舊在下方那一列 */
+.dun.lc3 { background: #0a0b0a; }
+.dun.lc3 .dunshade { display: none; }
+.dun.lc3 .duncard { left: auto; right: 8px; top: 40px; width: 250px; padding: 8px 10px; gap: 4px; font-size: 12px; background: rgba(16, 15, 12, .82); }
+.dun.lc3 .duncard b { font-size: 15px; }
+.dun.lc3 .duncard > div.sub { display: none; }

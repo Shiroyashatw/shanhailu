@@ -34,9 +34,10 @@
     guyao: { clear: [[-8.6, 2.4, 2.2, -8.6, 5.2]], fo: 0.5, far: [[-16.4, -3.0], [16.2, -2.4]] },   // DEV-ART3-q 古窯口：窯前木牌西邊、往西那條路旁
     fenchang: { clear: [[-5.8, 4.4, 1.8, -5.8, 6.8]], fo: 0.5, far: [[-15.6, -9.0]] },   // DEV-ART3-q 墳場：坡腳、窯邊廬東邊
     guzhong: { clear: [[2.2, 7.6, 1.6, 2.2, 9.6]], fo: 0.5, k: 0.8, far: [] },   // DEV-ART3-q 古塚：墓道尾端外的乾地（隱藏地點：NEAR 不對到這裡）
+    fuzhao: { clear: [[3.6, -5.4, 1.8, 3.6, -3.4]], fo: 0.5, k: 0.85, far: [[-14.0, -8.6]] },   // DEV-ART3-o 腐骨沼・甲：北岸土堤東邊的乾地（水寨的營地之北；沼裡只有這幾塊乾地）
   };
   // 近點 → 底（近點沒有立體場景的不列：退回原本的畫面）
-  const NEAR = { huiyao: 'huiyao', chishi: 'chishi', duyin: 'duyin', poxiao: 'poxiao', shigu: 'shigu', yachao: 'yachao', houxiang: 'houxiang', guyao: 'guyao' };   // DEV-ART3-q：古窯一帶的動態點疊在古窯口
+  const NEAR = { huiyao: 'huiyao', chishi: 'chishi', duyin: 'duyin', poxiao: 'poxiao', shigu: 'shigu', yachao: 'yachao', houxiang: 'houxiang', fuzhao: 'fuzhao', guyao: 'guyao' };   // DEV-ART3-o：fuzhao＝腐骨沼甲張；DEV-ART3-q：古窯一帶的動態點疊在古窯口
 
   // ================== 這裡才有的擺件 ==================
   const cv = (() => { const C = {}; return (key, w, h, draw) => C[key] || (C[key] = (() => { const c = ART.cnv(w, h); draw(c.getContext('2d')); return c; })()); })();

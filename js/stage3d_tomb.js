@@ -445,6 +445,10 @@
   };
   SD.AREA.guyao = GUYAO; SD.AREA.fenchang = FENCHANG; SD.AREA.guzhong = GUZHONG;
 
+  // 地城外景（DEV-ART3-o 的通用登記）：到了古窯、古塚門口（還沒進去）先畫這兩張；入口＝dunGate（INTER 的 objs 同一筆，點了＝dun-enter）
+  SD.DUNGATE = SD.DUNGATE || {};
+  SD.DUNGATE.guyao = 'guyao'; SD.DUNGATE.guzhong = 'guzhong';
+
   // ================== 大地方分區：古窯口 ↔ 墳場（js/ui_local3d_exit.js；出口照原本的按鈕 grave-yard／grave-back，畫成土階與「義莊」木牌） ==================
   SD.DISTRICT = SD.DISTRICT || {};
   SD.DISTRICT.guyao = { name: '亂葬古窯',
