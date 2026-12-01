@@ -31,9 +31,11 @@
     shigu: { clear: [[3.2, 4.8, 2.5, 3.2, 8.6]], fo: 0.6, far: [[9.2, -0.4], [-5.2, 2.8]] },   // 撿骨師營地：骨列南邊的空地
     yachao: { clear: [[2.8, 8.0, 2.4, 2.8, 11.8]], fo: 0.6, far: [[7.2, 2.0], [-7.2, 1.2]] },   // 鴉巢：林子南緣、來路旁
     houxiang: { clear: [[-12.0, 2.0, 1.8, -10.0, 2.4]], fo: 0.55, k: 0.75, far: [[-7.6, -8.0]] },   // 後巷：巷子西口外的空地（窄，疊上去的小景縮成四分之三；左上角看得到地面的盡頭，剛好被面板蓋住）
+    kugu: { clear: [[13.6, 6.9, 2.2, 13.6, 8.6]], fo: 0.5, far: [[-21.0, -10.8], [20.4, 10.4]] },   // DEV-ART3-p 枯骨獸徑：東段脊頂的路上（獸潮道口再往東）
+    liekou: { clear: [[11.6, 3.6, 2.4, 11.6, 6.4]], fo: 0.6, far: [[-8.0, 6.4], [15.6, -8.4]] },   // DEV-ART3-p 酉神裂口：神骨堆南邊、往撿骨師營地的路旁
   };
   // 近點 → 底（近點沒有立體場景的不列：退回原本的畫面）
-  const NEAR = { huiyao: 'huiyao', chishi: 'chishi', duyin: 'duyin', poxiao: 'poxiao', shigu: 'shigu', yachao: 'yachao', houxiang: 'houxiang' };
+  const NEAR = { huiyao: 'huiyao', chishi: 'chishi', duyin: 'duyin', poxiao: 'poxiao', shigu: 'shigu', yachao: 'yachao', houxiang: 'houxiang', kugu: 'kugu', liekou: 'liekou' };   // DEV-ART3-p：kugu、liekou
 
   // ================== 這裡才有的擺件 ==================
   const cv = (() => { const C = {}; return (key, w, h, draw) => C[key] || (C[key] = (() => { const c = ART.cnv(w, h); draw(c.getContext('2d')); return c; })()); })();

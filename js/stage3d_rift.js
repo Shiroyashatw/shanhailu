@@ -64,8 +64,21 @@
     if (kind !== 'riftsky') return bd0(kind, w, h);
     const c = ART.cnv(w, h), g = c.getContext('2d'), r = ART.rng(77);
     [['#5a2a24', 0.5, 34], ['#44201c', 0.66, 24], ['#2e1614', 0.82, 14]].forEach(([col, b, amp], j) => { const ph = r() * 10; for (let x = 0; x < w; x++) { const y = h * b - amp * (0.5 + 0.5 * Math.sin(x / (40 + j * 21) + ph)) - (x % (90 + j * 30) < 6 ? amp * 0.6 : 0); R(g, x, y, 1, h - y, col); } });
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const a = (0.3 + 0.7 * Math.min(1, y / (h * 0.75))) * (0.75 + 0.25 * Math.sin(x / 13 + y / 7)) * (x < w * 0.25 ? 1 : 0.7); if (a > 0.08 && (x + y) % 2 === 0) { g.fillStyle = 'rgba(206,60,40,' + (a * 0.55).toFixed(2) + ')'; g.fillRect(x, y, 1, 1); } }
+    const im = g.getImageData(0, 0, w, h), d = im.data;
+    for (let y = 0; y < h; y++) for (let x = (y & 1); x < w; x += 2) { const a = (0.3 + 0.7 * Math.min(1, y / (h * 0.75))) * (0.75 + 0.25 * Math.sin(x / 13 + y / 7)) * (x < w * 0.25 ? 1 : 0.7) * 0.55, o = (y * w + x) * 4; if (a < 0.05) continue; d[o] = d[o] * (1 - a) + 206 * a; d[o + 1] = d[o + 1] * (1 - a) + 60 * a; d[o + 2] = d[o + 2] * (1 - a) + 40 * a; d[o + 3] = Math.max(d[o + 3], Math.round(255 * Math.min(1, a * 2.2))); }
+    g.putImageData(im, 0, 0);
     return c;
+  };
+  // 地面越低越暗（擺設表 depthShade: { h: 落差, col: 低處的顏色, k: 濃淡 }）：山脊兩邊的坡下、深坑的周圍一眼看得出在下面
+  const gt0 = ART.groundTex;
+  ART.groundTex = function (A, pal, St) {
+    const c = gt0(A, pal, St), q = A.depthShade, hy = q && SD.TERRAIN.field(A); if (!hy) return c;
+    const G = A.ground, PPU = SD.PPU, g = c.getContext('2d'), im = g.getImageData(0, 0, c.width, c.height), d = im.data, col = P([q.col])[0];
+    for (let y = 0; y < c.height; y += 2) for (let x = 0; x < c.width; x += 2) {
+      const f = Math.min(1, Math.max(0, -hy(G.x0 + (x + 1) / PPU, G.z0 + (y + 1) / PPU) / q.h)) * q.k; if (f < 0.02) continue;
+      for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) { const o = ((y + j) * c.width + x + i) * 4; if (o >= d.length) continue; d[o] = d[o] * (1 - f) + col[0] * f; d[o + 1] = d[o + 1] * (1 - f) + col[1] * f; d[o + 2] = d[o + 2] * (1 - f) + col[2] * f; }
+    }
+    g.putImageData(im, 0, 0); return c;
   };
 
   // ================== 背景人的換色（包住 SHL_STAND.person；A 包的 crowd 用） ==================
@@ -111,7 +124,7 @@
   // 路邊亂掉的白骨：沿 (x, z)→(x2, z2) 一路，被獸群沖得歪歪扭扭：離線的遠近、大小、方向、疏密都亂（不是一條整齊的線）
   PR.r_bonestrew = (k, p, seed) => {
     const [, x0, z0, x1, z1, n] = p, r = ART.rng(seed * 13 + 7), hy = hyOf(k), y0 = hy(x0, z0), L = Math.hypot(x1 - x0, z1 - z0), nx = -(z1 - z0) / L, nz = (x1 - x0) / L;
-    for (let i = 0; i < (n || 12); i++) { const f = Math.min(1, Math.max(0, i / (n || 12) + (r() - 0.5) * 0.12)), o = (r() - 0.5) * 1.6 + Math.sin(f * 9 + seed) * 0.5, x = x0 + (x1 - x0) * f + nx * o, z = z0 + (z1 - z0) * f + nz * o; if (r() < 0.15) continue; bonePiece(k, k.G, r, x - x0, hy(x, z) - y0, z - z0, 0.7 + r() * 0.8); }
+    for (let i = 0; i < (n || 12); i++) { const f = Math.min(1, Math.max(0, i / (n || 12) + (r() - 0.5) * 0.12)), o = (r() - 0.5) * 1.6 + Math.sin(f * 9 + seed) * 0.5, x = x0 + (x1 - x0) * f + nx * o, z = z0 + (z1 - z0) * f + nz * o; if (r() < 0.15) continue; const sz = 1.5 + r() * 1.1; bonePiece(k, k.G, r, x - x0, hy(x, z) - y0, z - z0, sz); rift(k.W).bones.push([x, z, o, sz]); }   // bones：測試量「不是一條整齊的線」
   };
   // 巨獸骨架：一條脊椎、兩排往上彎的大肋骨、一顆大頭骨（全場最大的骨頭）
   PR.r_beastbones = (k, p, seed) => {
@@ -206,14 +219,20 @@
   // ---- N13 紅霧：霧牆與霧柱（貼圖往上翻湧；紅霧潮時濃、霧牆往前推） ----
   const mistTex = (kind) => cv('rmist' + kind, 32, 64, (g) => {
     const r = ART.rng(kind === 'col' ? 5 : 9);
-    for (let i = 0; i < 70; i++) { const x = r() * 32, y = r() * 64, rx = 3 + r() * 7, ry = 5 + r() * 10; for (let yy = -ry; yy < ry; yy++) for (let xx = -rx; xx < rx; xx++) { const d = (xx * xx) / (rx * rx) + (yy * yy) / (ry * ry); if (d < 1 && ((xx + yy + i) & 1)) { g.fillStyle = 'rgba(' + (kind === 'col' ? '230,90,56' : '200,58,40') + ',' + ((1 - d) * 0.35).toFixed(2) + ')'; g.fillRect(((x + xx) % 32 + 32) % 32, ((y + yy) % 64 + 64) % 64, 1, 1); } } }
+    for (let i = 0; i < 70; i++) { const x = r() * 32, y = r() * 64, rx = 3 + r() * 7, ry = 5 + r() * 10; for (let yy = -ry; yy < ry; yy++) for (let xx = -rx; xx < rx; xx++) { const d = (xx * xx) / (rx * rx) + (yy * yy) / (ry * ry); if (d < 1 && ((xx + yy + i) & 1)) { g.fillStyle = 'rgba(' + (kind === 'col' ? '230,90,56' : '200,58,40') + ',' + ((1 - d) * (kind === 'col' ? 0.35 : 0.6)).toFixed(2) + ')'; g.fillRect(((x + xx) % 32 + 32) % 32, ((y + yy) % 64 + 64) % 64, 1, 1); } } }
   });
-  const rift = (W) => W.rift || (W.rift = { walls: [], cols: [] });
+  // 一片四邊淡出的面（頂點透明度：左右 ex、上緣 ey 那一段淡掉；霧不要有硬邊）
+  function fade(T, w, h, ex, ey) {
+    const g = new T.PlaneGeometry(w, h, 8, 6), p = g.attributes.position, c = new Float32Array(p.count * 4), sm = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+    for (let i = 0; i < p.count; i++) { const u = p.getX(i) / w + 0.5, v = p.getY(i) / h + 0.5; c.set([1, 1, 1, sm(0, ex, u) * sm(0, ex, 1 - u) * sm(0, ey, 1 - v) * sm(0, 0.08, v)], i * 4); }
+    g.setAttribute('color', new T.Float32BufferAttribute(c, 4)); return g;
+  }
+  const rift = (W) => W.rift || (W.rift = { walls: [], cols: [], bones: [] });
   PR.r_mistwall = (k, p) => {
     const { T, G, W } = k, L = p[3] || 12, H = p[4] || 7, rw = rift(W); G.rotation.y = p[5] || 0;
     const ms = [0, 1, 2, 3].map((i) => {
       const t = k.tx(mistTex('wall')).clone(); t.needsUpdate = true; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(L / 6, 1);
-      const m = new T.Mesh(new T.PlaneGeometry(L, H * (1 - i * 0.1)), new T.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, opacity: 0.8, fog: false, side: T.DoubleSide, color: 0xffffff }));
+      const m = new T.Mesh(fade(T, L, H * (1 - i * 0.1), 0.12, 0.35), new T.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, opacity: 0.8, fog: false, side: T.DoubleSide, color: 0xffffff, vertexColors: true }));
       m.position.set(0, H * (1 - i * 0.1) / 2 - 0.2, (i - 1.5) * 0.7); m.renderOrder = 3; m.userData.live = 1; m.userData.o3ov = 1; m.castShadow = m.receiveShadow = false; G.add(m); return { m, t, i };
     });
     const o = { G, ms, x0: null, k: 1 }; rw.walls.push(o);
@@ -221,8 +240,8 @@
   };
   PR.r_mistcol = (k, p) => {
     const { T, G, W } = k, w = p[3] || 3, H = p[4] || 9, rw = rift(W), t = k.tx(mistTex('col')).clone(); t.needsUpdate = true; t.wrapS = t.wrapT = T.RepeatWrapping;
-    const mt = new T.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, opacity: 0.6, fog: false, side: T.DoubleSide, color: 0xffffff });
-    [0, Math.PI / 3, -Math.PI / 3].forEach((a) => { const m = new T.Mesh(new T.PlaneGeometry(w, H), mt); m.position.y = H / 2; m.rotation.y = a; m.renderOrder = 3; m.userData.live = 1; m.userData.o3ov = 1; m.castShadow = m.receiveShadow = false; G.add(m); });
+    const mt = new T.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, opacity: 0.6, fog: false, side: T.DoubleSide, color: 0xffffff, vertexColors: true });
+    [0, Math.PI / 3, -Math.PI / 3].forEach((a) => { const m = new T.Mesh(fade(T, w, H, 0.3, 0.45), mt); m.position.y = H / 2; m.rotation.y = a; m.renderOrder = 3; m.userData.live = 1; m.userData.o3ov = 1; m.castShadow = m.receiveShadow = false; G.add(m); });
     const o = { mt, k: 1 }; rw.cols.push(o);
     W.anim.push((tt) => { t.offset.y = -tt * 0.12; mt.opacity = Math.min(1, (0.42 + 0.12 * Math.sin(tt * 0.7)) * o.k * (W.phase === 'night' ? 0.8 : 1)); });
   };
@@ -234,11 +253,12 @@
   const RIDGE = [[24, 12.4], [15, 7.6], [8, 4.0], [1, 1.0], [-5, -1.6], [-11, -4.8], [-17, -8.2], [-26, -12.6]];
   const KUGU = {
     style: 'kugu', pal: 'kugu', ground: { x0: -26, z0: -22, w: 52, d: 40 },
-    cam: { target: [-1.6, 0, -1.4], pitch: 44, fov: 26, width: 25, follow: 0.3 },
+    cam: { target: [-1.6, 0, -1.4], pitch: 41, fov: 26, width: 27, follow: 0.3 },
     grade: { gain: [1.03, 1.0, 0.95], sat: 0.95, fill: 1.05 },
     blds: { liepeng_0: { x: -4.6, z: -7.2, w: 3.2, d: 2.0, h: 1.75, wall: 'wood', roof: ['shed', 0.85, 0.35], tile: 'thatch', posts: 'wood', door: 'shop', wins: 1 } },
     marks: { xunshou_0: [-17.6, 0, -12.6, -13.6, 1.8, -9.4] },
-    levels: [{ k: 'ridge', lines: [RIDGE, [[-3.4, -1.0], [-4.0, -4.6], [-4.8, -8.6]], [[-12.6, -5.6], [-15.0, -9.0], [-15.8, -12.4]]], w: 2.9, fall: 2.0, h: 3.4, base: -3.4 }],
+    levels: [{ k: 'ridge', lines: [RIDGE, { pts: [[-3.4, -1.0], [-4.2, -5.6]], w: 3.4 }, { pts: [[-12.6, -5.6], [-15.4, -10.4]], w: 3.2 }], w: 2.4, fall: 1.6, h: 3.6, base: -3.6 }],
+    depthShade: { h: 3.6, col: '#2e2a26', k: 0.62 },
     patches: [{ at: [-1, -1], r: [16, 3], col: ['#8e7c5a', '#7a6a4c', '#a69470'], k: 0.35 }],
     forest: [
       { zones: [[-8, -3, 4, 2], [6, 3, 4, 1.6], [12, 6, 3, 1.4], [-14, -6.2, 2.4, 1.6], [1, 0.4, 3, 1.4], [-4, -6, 2, 1.2]], n: 60, kinds: [['drygrass', 0.95, 0.62]], size: [0.6, 1.25], gap: 0.6, sway: 0.14, tilt: 1, lean: 0.12, shadow: false, seed: 61, vars: 3 },   // 風大：草全倒向一邊
@@ -248,28 +268,29 @@
     clear: [[1.2, 1.4, 2.2], [-4.6, -4.6, 1.6], [8.2, 5.8, 1.6], [-7.6, -2.4, 1.6]],
     props: [
       // 路邊的白骨（兩邊、被沖歪、疏密不一）
+      ['r_mistwall', -15.5, -15.0, 18, 7.5, 0.4],   // 西北遠處的紅霧（分鏡：遠景西邊是紅霧）
       ['r_bonestrew', -22, -12.4, -12, -7.6, 10], ['r_bonestrew', -10.6, -4.6, -5.6, -2.6, 7], ['r_bonestrew', -2, 1.6, 6, 5.2, 9], ['r_bonestrew', 9, 7.4, 18, 11.2, 8],
-      ['r_bonestrew', -20, -7.6, -13, -3.8, 8], ['r_bonestrew', -6, 1.6, -1, 3.4, 6], ['r_bonestrew', 4, -0.6, 12, 2.6, 9],
+      ['r_bonestrew', -20, -7.6, -13, -3.8, 8], ['r_bonestrew', -6.4, -0.6, -3.2, 0.6, 5], ['r_bonestrew', 4, 0.6, 12, 3.8, 9],
       ['r_beastbones', 11.6, 3.2, 0.42, 0.9],
       // 道口：兩塊爪痕岩夾一條溝（南緣往下）
       ['r_clawrock', 6.2, 8.8, 2.6, 2.8, 2.0, 0.2], ['r_clawrock', 10.6, 9.6, 2.4, 3.0, 1.8, -0.15], ['rock', 8.4, 10.6, 0.5], ['rock', 7.6, 11.4, 0.35],
       // 獵棚：棚前皮牙箭桿架、一堆小火（獵戶削箭）、柴
-      ['r_pelts', -1.6, -6.0, 0.15], ['campfire', -6.4, -4.8], ['woodpile', -7.4, -6.4], ['crate', -2.6, -6.8, 0.5],
+      ['r_pelts', -2.2, -4.2, 0.4], ['campfire', -6.4, -4.8], ['woodpile', -7.4, -6.4], ['crate', -2.6, -6.8, 0.5],
       // 獸群東逃路：一大片蹄印往東
       ['r_hoofs', -11.6, -3.4, -4.6, -0.6, 22], ['r_hoofs', -10.4, -4.8, -3.6, -1.8, 12],
       // 脊兩側的亂石（往下掉的坡）
       ['rock', -9.6, 3.4, 0.8], ['rock', -3.4, 5.4, 1.0], ['rock', 3.6, 7.6, 0.9], ['rock', 14.4, 12.4, 1.0], ['rock', 3.4, -4.6, 0.9], ['rock', 9.6, -1.8, 0.7], ['rock', -9.4, -9.8, 1.0], ['rock', -20.8, -4.6, 0.9],
       ['rock', -12.8, -11.4, 1.3], ['rock', -18.4, -13.8, 1.1], ['rock', 18, 5.4, 0.8],
       ['vultures', 1.0, -3.0, 3, 4.6, 8.2], ['animal', 12.6, 2.9, 'vulture', 0, 1.0], ['animal', -12.6, -6.0, 'crow', 1, 1], ['animal', 5.0, 4.6, 'crow', 0, 1],
-      ['r_sack', -9.6, -3.0],
+      ['r_sack', -9.6, -3.0], ['scree', -6.0, 4.6], ['scree', 6.6, 9.8], ['scree', -14.8, -2.2], ['scree', 2.0, -4.0], ['scree', 13.0, 1.6], ['scree', -18.6, -6.0],
     ],
     timed: [
       ['xun', [['r_xunpen', -15.6, -11.0, 2.2]]],   // 知道了才畫柵（不知道時岩後是空的）
       ['tide', [['r_hoofs', -22, -11.4, 20, 10.8, 40, 1], ['r_hoofs', -20, -9.4, 18, 8.8, 30, 1], ['r_hoofs', 8.4, 10.6, 8.4, 6.8, 6, 1]]],   // 獸潮：整條路新的蹄印
       ['pretide', [['r_hoofs', 8.6, 11.2, 8.0, 6.6, 8, 1]]],   // 獸潮快來了：道口的蹄印先新起來
     ],
-    redmist: { grade: 0.22, fog: 0.5, push: 0 },
-    fog: [{ at: [-20, -9], w: 14, d: 6, y: 0.6, k: 0.55, drift: [0.03, 0.004], seed: 21, red: 1 }, { at: [-12, 4], w: 16, d: 5, y: -2.4, k: 0.6, drift: [0.025, 0], seed: 23, red: 1, storm: 1 },
+    redmist: { grade: 0.32, fog: 0.5, push: 0 },
+    fog: [{ at: [-20, -9], w: 14, d: 6, y: 0.6, k: 0.55, drift: [0.03, 0.004], seed: 21, red: 1 }, { at: [-12, 4], w: 16, d: 5, y: 0.5, k: 0.6, drift: [0.025, 0], seed: 23, red: 1, storm: 1 },
       { at: [6, 7], w: 18, d: 4, y: 0.5, k: 0.5, drift: [0.03, 0.002], seed: 25, red: 1, storm: 1 }, { at: [-6, -3], w: 18, d: 4, y: 0.5, k: 0.45, drift: [0.025, 0], seed: 27, red: 1, storm: 1 }],
     streets: [[RIDGE.slice(), 1.3], [[[-3.6, -1.6], [-4.0, -3.6], [-4.2, -5.6]], 0.7], [[[-12.8, -5.6], [-14.2, -7.6]], 0.55]].map(([q, w]) => [q[0], q[q.length - 1], w, q]),
     puddles: [],
@@ -286,7 +307,7 @@
     crowd: [
       [-3.0, -5.6, 'sit:hunter:0', '!night', 'boss', [2400, 2]],
       [-7.2, -4.4, 'squat:hunter:0', '!night', 'arrow', [800, 2]], [-5.6, -4.3, 'squat:hunter:1', '!night', 'arrow', [950, 2]], [-6.5, -5.5, 'sitlow:hunter', '!night', 'arrow', [1300, 2]],
-      [-0.9, -2.5, 'side:hunter:0', '!night !tide', 'carry'], [1.5, -2.2, 'side:hunter:0', '!night !tide', 'carry'],
+      [-1.6, -1.6, 'side:hunter:0', '!night !tide', 'carry'], [0.8, -0.6, 'side:hunter:0', '!night !tide', 'carry'],
       [-10.4, -3.4, 'squat:bone:1', 'day|dusk', 'picker', [900, 2]],
       [-15.6, -10.4, 'beast:sewn:1', 'xun', 'beast'],
       [-7.2, -4.2, 'sitlow:hunter', 'night', 'fire', [1600, 2]], [-5.6, -4.2, 'sitlow:hunter:1', 'night', 'fire'], [-2.8, -4.6, 'stand:hunter', 'night', 'watch'],
@@ -294,51 +315,52 @@
       [-8.6, 1.4, 'beast:wraith:1', 'redmist', 'wraith'], [4.0, 6.4, 'beast:wraith:0', 'redmist', 'wraith'], [-14.6, -3.4, 'beast:wraith:1', 'redmist', 'wraith'],
     ],
   };
-  KUGU.props.push(['r_boarpole', 0.3, -2.35, 0]);
+  KUGU.props.push(['r_boarpole', -0.4, -1.1, -0.4]);
 
   // ---------- 酉神裂口：畫面中間一道斜裂的深坑（北壁地層一層層、坑底發紅光）；南沿棧道往下（地城入口）；左緣紅霧牆（sj15）、右邊神骨堆（sj10）；遠景霧裡列隊的影子 ----------
   const LIEKOU = {
     style: 'liekou', pal: 'liekou', ground: { x0: -26, z0: -22, w: 52, d: 38 },
-    cam: { target: [-0.8, 0, -1.6], pitch: 46, fov: 26, width: 26, follow: 0.3 },
+    cam: { target: [-0.8, 0, -3.0], pitch: 44, fov: 26, width: 28, follow: 0.3 },
     grade: { gain: [1.0, 1.0, 1.0], sat: 0.95, fill: 0.95 },
     blds: {},
     marks: { riftgate: [1.2, 0, -1.6, 4.8, 3.6, 0.6] },
-    levels: [{ k: 'pit', at: [-1.4, -6.2], rr: [11.5, 3.6], h: -7.5, top: 0.8, rot: 0.16, strata: ['#6e6254', '#2a2420', '#8e5e34', '#4e4640', '#6a5a4a', '#2e1a16'], glow: '#e04a2a', pulse: 0.8 },
+    levels: [{ k: 'pit', at: [-1.4, -6.6], rr: [11.5, 5.2], h: -5.2, top: 0.82, rot: 0.16, strata: ['#6e6254', '#2a2420', '#8e5e34', '#4e4640', '#6a5a4a', '#2e1a16'], glow: '#e04a2a', pulse: 0.8 },
       { k: 'mound', at: [14, -5], rr: [5, 4], h: 0.5 }],
+    depthShade: { h: 5.2, col: '#140c0a', k: 0.5 },
     patches: [{ at: [-14, 0], r: [6, 8], col: ['#4a1e18', '#5a2620', '#3a1814'], k: 0.6 }, { at: [12, -2], r: [3.4, 2.4], col: ['#8a8070', '#6a6058', '#a29888'], k: 0.45 }],
     forest: [{ zones: [[8, 4, 6, 2.6], [-6, 6, 7, 2.4], [16, 2, 4, 4]], n: 30, kinds: [['drygrass', 0.95, 0.62]], size: [0.5, 1.0], gap: 0.8, sway: 0.1, tilt: 1, lean: -0.1, shadow: false, seed: 71 }],
-    clear: [[3.0, -0.4, 2.6], [11.4, -2.4, 2.0], [-13.4, 0.4, 2.0], [6.0, 3.2, 1.8]],
+    clear: [[3.0, -0.4, 2.6], [11.4, -2.4, 2.0], [-14.4, 0.6, 2.2], [6.0, 3.2, 1.8]],
     props: [
       ['r_riftgate', 3.0, -1.0, 0.16, 6.0],
-      ['r_mistwall', -17.6, 0.0, 22, 8.5, Math.PI / 2 + 0.06], ['r_mistcol', -3.0, -6.4, 4.2, 12], ['r_mistcol', 3.6, -5.2, 2.8, 9],
+      ['r_mistwall', -19.0, 0.5, 18, 8.5, 0.6], ['r_mistcol', -3.0, -6.4, 4.2, 12], ['r_mistcol', 3.6, -5.2, 2.8, 9],
       ['r_featherpillar', -6.4, 0.6, 0.2],
       ['r_bonemound', 12.4, -3.4, 1.7], ['rock', 14.8, -2.0, 0.5], ['rock', 10.4, -4.8, 0.45],
       ['r_wraiths', -4.0, -15.6, 9, 1.0, 0.05], ['r_wraiths', 6.6, -15.2, 5, 1.05, -0.05],
       // 背景：破曉清窟前哨（柵、望樓、被霧染紅的旗）、赤鴉哨（枯樹上一個黑影）
       ['stockade', 12.6, -12.2, 18.8, -11.4, 1.6], ['watchtower', 17.0, -13.6], ['r_redbanner', 13.2, -11.6], ['r_redbanner', 15.8, -11.4],
-      ['deadtree', -10.2, -12.6], ['deadtree', 21, 2], ['r_cairn0', -12.2, 3.0],
+      ['deadtree', -10.2, -12.6], ['deadtree', 21, 2], ['r_cairn0', -15.9, 4.4],
       ['rock', -8.6, -0.4, 0.6], ['rock', 8.6, -1.8, 0.55], ['rock', -12.6, -3.6, 0.9], ['rock', 9.8, -9.4, 1.0], ['rock', -16.4, -10.4, 1.1], ['rock', 1.6, 5.4, 0.5], ['rock', 16.6, 5.4, 0.6],
       ['stretcher', 7.9, 4.6, 0.05, 1],
     ],
     timed: [],
     redmist: { grade: 0.3, fog: 0.55, push: 4 },
     fog: [{ at: [-4, -13], w: 30, d: 5, y: 0.8, k: 0.6, drift: [0.02, 0], seed: 31, red: 1 }, { at: [-12, 4], w: 12, d: 8, y: 0.4, k: 0.55, drift: [0.03, 0.003], seed: 33, red: 1 },
-      { at: [-1.4, -6.2], w: 22, d: 5, y: -5.0, k: 0.5, drift: [0.02, 0], seed: 35, red: 1 }, { at: [6, 3], w: 22, d: 6, y: 0.4, k: 0.5, drift: [0.03, 0], seed: 37, red: 1, storm: 1 }, { at: [-6, 4], w: 16, d: 5, y: 0.5, k: 0.5, drift: [0.03, 0], seed: 39, red: 1, storm: 1 }],
+      { at: [-1.4, -6.6], w: 22, d: 5, y: 0.6, k: 0.5, drift: [0.02, 0], seed: 35, red: 1 }, { at: [6, 3], w: 22, d: 6, y: 0.4, k: 0.5, drift: [0.03, 0], seed: 37, red: 1, storm: 1 }, { at: [-6, 4], w: 16, d: 5, y: 0.5, k: 0.5, drift: [0.03, 0], seed: 39, red: 1, storm: 1 }],
     streets: [[[[24, 4.6], [14, 2.6], [8, 1.4], [3.4, 0.2]], 1.2], [[[11.4, -1.0], [9.0, 0.6]], 0.6], [[[-12.6, 1.6], [-6, 2.0], [0, 1.2], [3.4, 0.2]], 0.6]].map(([q, w]) => [q[0], q[q.length - 1], w, q]),
     puddles: [],
     lights: [[-1.4, -5.0, -6.2, 0xff3a20, 1.6, 9, 0], [3.0, -5.0, -6.0, 0xff4a28, 1.2, 7, 0], [-8, -5.0, -6.8, 0xff3a20, 1.2, 7, 0], [4.3, 2.4, -0.8, 0xffb060, 0.35, 2.5, 1]],
     glow: [],
     smoke: [],
-    spots: { liekou: { at: [3.0, -1.0], stand: [4.8, 1.6], top: 4.0 }, sj10: { at: [12.4, -3.4], stand: [10.6, -1.0], top: 2.4 }, sj15: { at: [-16.6, 0.4], stand: [-12.8, 1.0], top: 4.6 } },
+    spots: { liekou: { at: [3.0, -1.0], stand: [4.8, 1.6], top: 4.0 }, sj10: { at: [12.4, -3.4], stand: [10.6, -1.0], top: 2.4 }, sj15: { at: [-16.6, -0.8], stand: [-14.8, 0.6], top: 4.6 } },
     hub: [6.0, 1.4],
-    routes: { liekou: [[4.8, 1.6], [6.0, 1.4]], sj10: [[10.6, -1.0], [8.6, 0.8], [6.0, 1.4]], sj15: [[-12.8, 1.0], [-6.0, 2.0], [0.0, 1.4], [6.0, 1.4]] },
+    routes: { liekou: [[4.8, 1.6], [6.0, 1.4]], sj10: [[10.6, -1.0], [8.6, 0.8], [6.0, 1.4]], sj15: [[-14.8, 0.6], [-12.6, 1.6], [-6.0, 2.0], [0.0, 1.4], [6.0, 1.4]] },
     reach: 1.4,
     // 沒有有名字的人。①一隊破曉兵在棧道頂點名、準備下去（獸潮時哨撤了；接了清窟多幾個）；②拜裂教的人遠遠跪在霧邊磕頭；③撿骨人在神骨堆那邊彎腰撿；④兩個撿骨人抬一副蓋著布的遺骸往營地（東）走
     crowd: [
-      [2.0, 0.9, 'point:dawn:1', '!night !tide', 'muster', [900, 2]], [3.4, 1.1, 'back:dawn', '!night !tide', 'muster'], [4.2, 0.9, 'back:dawn', '!night !tide', 'muster'], [3.8, 1.8, 'back:dawn', '!night !tide', 'muster'], [5.0, 1.5, 'back:dawn', '!night !tide', 'muster'],
-      [2.8, 2.4, 'back:dawn', 'clear !night !tide', 'squad'], [4.6, 2.5, 'back:dawn', 'clear !night !tide', 'squad'], [5.6, 2.2, 'side:dawn:0', 'clear !night !tide', 'squad'],
+      [1.0, 0.7, 'point:dawn:0', '!night !tide', 'muster', [900, 2]], [-0.2, 1.3, 'back:dawn', '!night !tide', 'muster'], [-1.1, 1.0, 'back:dawn', '!night !tide', 'muster'], [-0.6, 2.1, 'back:dawn', '!night !tide', 'muster'], [0.4, 2.2, 'back:dawn', '!night !tide', 'muster'],
+      [-1.6, 2.6, 'back:dawn', 'clear !night !tide', 'squad'], [-2.2, 1.6, 'back:dawn', 'clear !night !tide', 'squad'], [-0.2, 3.0, 'side:dawn:1', 'clear !night !tide', 'squad'],
       [4.0, 0.4, 'stand:dawn', 'night !tide', 'watch'],
-      [-12.2, 2.4, 'squat:cultist:0', '!night !redmist', 'cultist', [1400, 2]],
+      [-15.0, 4.6, 'squat:cultist:0', '!night !redmist', 'cultist', [1400, 2]],
       [11.0, -2.2, 'squat:bone:1', 'day|dusk', 'picker', [1000, 2]],
       [6.9, 4.6, 'side:bone:1', 'day|dusk', 'bearer'], [8.9, 4.7, 'side:bone:1', 'day|dusk', 'bearer'],
       [-9.8, -12.4, 'sit:crow:1', '', 'crowpost', null, 2.0],
@@ -367,21 +389,21 @@
 
   // ================== 互動物件（SD.INTER）：每個小地點身邊的營地、柴、翻找處、採集點；objs＝畫了、對到按鈕的東西 ==================
   SD.INTER.kugu = {
-    kugu: { herb: [[3.6, 2.6], [-0.8, 0.0], [4.4, 1.2]], track: [[-1.4, 2.2], [4.2, 3.8], [6.0, 2.6]], fire: [1.0, 3.0], wood: [-1.4, 3.6], look: [3.4, 4.6], follow: 0.3 },
-    sj02: { fire: [-9.2, -1.2], wood: [-10.8, -2.6], look: [-5.0, -0.4], track0: [-7.6, -2.2], follow: 0.5,
-      objs: [{ id: 'hoofs', k: '蹄痕（看蹄痕）', box: [-9.4, 0, -3.2, -6.4, 0.3, -1.6], to: 'site-tracks', ring: [1.6, 0.9] }], spot: [-11.0, 0, -4.2, -5.0, 0.6, -1.0] },
-    liepeng: { fire: [-1.8, -3.4], wood: [-6.6, -3.0], look: [-2.2, -2.4], follow: 0.5,
+    kugu: { herb: [[3.0, 2.8], [-0.4, 1.4], [5.6, 4.4]], track: [[-2.0, 1.0], [4.4, 3.8], [6.4, 2.0]], fire: [1.4, 3.0], wood: [-1.6, -1.6], look: [3.4, 0.0], follow: 0.3 },
+    sj02: { fire: [-10.2, -3.0], wood: [-6.0, -3.4], look: [-4.0, -2.6], track0: [-5.2, 0.2], follow: 0.5,
+      objs: [{ id: 'hoofs', k: '蹄痕（看蹄痕）', box: [-9.0, 0, -3.4, -7.0, 0.3, -2.2], to: 'site-tracks', ring: [1.4, 0.8] }], spot: [-10.0, 0, -3.8, -6.6, 0.6, -1.6] },
+    liepeng: { fire: [-2.4, -2.6], wood: [-1.0, -3.8], look: [-5.8, -2.4], follow: 0.5,
       objs: [{ id: 'huntshed', k: '山獵盟獵棚', box: [-5.4, 0, -6.4, -3.8, 1.2, -6.0], to: 'bld-liepeng_0', ring: [1.0, 0.6] }], spot: 'liepeng_0' },
-    sj05: { track: [[8.4, 7.4]], fire: [6.0, 4.2], wood: [10.6, 5.6], look: [5.2, 6.0], follow: 0.6, spot: [5.0, 0, 7.6, 11.8, 3.0, 10.4] },
-    xunshou: { fire: [-12.0, -7.6], wood: [-12.6, -9.6], look: [-16.4, -8.0], follow: 0.6,
+    sj05: { track: [[8.4, 7.2]], fire: [6.0, 4.2], wood: [10.6, 5.6], look: [4.2, 1.8], follow: 0.6, spot: [5.0, 0, 7.6, 11.8, 3.0, 10.4] },
+    xunshou: { fire: [-11.2, -7.0], wood: [-13.2, -6.4], look: [-12.6, -10.6], follow: 0.6,
       objs: [{ id: 'pen', k: '馴獸棚', box: [-16.4, 0, -9.4, -14.8, 1.2, -8.8], to: 'bld-xunshou_0', ring: [1.1, 0.6] }], spot: [-17.6, 0, -12.6, -13.6, 1.8, -9.4] },
   };
   SD.INTER.liekou = {
     // 地城門口（F 包接上外景之後）：棧道頂的入口＝dun-enter
     liekou: { follow: 0.3, objs: [{ id: 'riftgate', k: '酉神裂口（下去）', box: LIEKOU.dunGate.box, to: 'dun-enter', ring: [2.0, 1.1, 0, 0.3] }], spot: LIEKOU.dunGate.box },
     sj10: { ore: [[11.0, -3.8]], fire: [8.6, 1.0], wood: [13.4, -0.6], look: [9.4, -2.4], follow: 0.5, spot: [10.6, 0, -5.0, 14.2, 1.4, -1.8] },
-    sj15: { fire: [-11.0, 3.2], wood: [-9.6, 0.6], look: [-13.6, 3.0], follow: 0.6,
-      objs: [{ id: 'mistwall', k: '紅霧牆（看霧牆）', box: [-16.4, 0, -1.2, -15.0, 3.0, 1.4], to: 'site-mist', ring: [1.2, 1.5] }], spot: [-18.4, 0, -9.0, -15.4, 6.0, 9.0] },
+    sj15: { fire: [-12.4, 2.6], wood: [-11.0, 0.2], look: [-12.8, -1.4], follow: 0.6,
+      objs: [{ id: 'mistwall', k: '紅霧牆（看霧牆）', box: [-17.4, 0, -1.4, -15.8, 3.0, -0.2], to: 'site-mist', ring: [1.2, 0.9] }], spot: [-21.0, 0, -2.6, -15.8, 6.0, 1.6] },
   };
 
   // ================== 造景之後：紅霧帶的顏色、會動的禿鷲、紅霧潮的加重 ==================
@@ -395,9 +417,9 @@
     const V = W.camp && W.camp.vult; if (V && V.length) W.anim.push((t) => V.forEach((q) => q.m.forEach((m, i) => { const an = t * 0.18 + i * 6.283 / q.n; m.position.set(Math.cos(an) * q.rad, q.ht + i * 0.6, Math.sin(an) * q.rad * 0.5); })));   // js/stage3d_camp.js 的禿鷲只在它那三處會繞
   });
   // 紅霧潮（擺設表有 redmist 一欄的地方）：整張偏紅、霧拉近、霧牆往前推、紅霧帶濃；裂口異動：坑底更亮
-  X.onLayout.push((C) => {
+  const redLayout = (C) => {
     const W = C.W, A = W.A, M = A.redmist; if (!M) return;
-    const f = W.riftF || flags(C.S), on = !!f.redmist; W.redOn = on;
+    const f = W.riftF = flags(C.S), on = !!f.redmist; W.redOn = on;   // 這一層比 A 包的 tagsOf 先跑：自己讀一次
     const T = X.T();
     if (W._rmMood !== W.mood) { W._rmMood = W.mood; W._rmPost = W.post && { gain: W.post.gain.slice(), sat: W.post.sat }; W._rmFog = W.scene.fog.color.clone(); }
     if (W._rmPost && W.post) { W.post.gain = W._rmPost.gain.map((v, i) => v * (on ? [1 + M.grade, 1 - M.grade * 0.5, 1 - M.grade * 0.6][i] : 1)); }
@@ -406,9 +428,17 @@
     const rw = W.rift; if (rw) { rw.walls.forEach((o) => { if (o.x0 === null) o.x0 = o.G.position.x; o.G.position.x = o.x0 + (on ? M.push || 0 : 0); o.k = on ? 1.35 : 1; }); rw.cols.forEach((o) => { o.k = on ? 1.5 : f.riftx ? 1.3 : 1; }); }
     (W.pits || []).forEach((p) => { p.k = f.riftx ? 1.5 : on ? 1.2 : 1; });
     if (!S3fx()) (W.anim || []).forEach((fn) => fn(0));   // fx=0：靜態一幀也要套上
-  });
+  };
+  X.onLayout.push(redLayout);
   const S3fx = () => window.SHL_STAGE3D && window.SHL_STAGE3D.fx;
 
   // 測試用
-  SD.RIFT = { flags, AREAS: AREAS.slice(), dunGate: () => LIEKOU.dunGate };
+  // 預覽（_t.preview：地城門口的外景在 F 包接上之前用它看）不跑排版：背景人、照何時開關的擺件、紅霧照現在的狀態套一次
+  function lay() {
+    const C = X.cur(); if (!C || !X.tagsOf) return null; const W = C.W, t = X.tagsOf(W, C.S);
+    if (W.crowd) Object.keys(W.crowd.groups).forEach((k) => { const G = W.crowd.groups[k], v = X.when(G.when, t); G.mesh.visible = v; if (G.shadow) G.shadow.visible = v; });
+    (W.timed || []).forEach((B) => (B.visible = X.when(B.userData.when, t)));
+    redLayout(C); L3._t.draw(); return Object.keys(t);
+  }
+  SD.RIFT = { flags, AREAS: AREAS.slice(), dunGate: () => LIEKOU.dunGate, lay };
 })();

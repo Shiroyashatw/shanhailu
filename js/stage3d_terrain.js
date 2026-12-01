@@ -2,7 +2,7 @@
  * 須在 js/stage3d_data.js 之後、js/ui_local3d.js 之前載入；掛在 SHL_STAGE3D_DATA.TERRAIN。擺設表（SD.AREA[區]）多這幾欄，沒寫的地方一切照舊（地面是一整張平面）：
  *   levels   （js/ui_local3d.js 的平台、台階那一欄）多一種：{ k: 'mound', at: [x, z], rr: [rx, rz], h, top }＝一塊隆起（h>0：坡、土丘）或凹地（h<0），
  *            rr 半徑，top＝頂上平的那一圈（0–0.9，沒寫＝0）；幾塊疊加，地面照著起伏（hAt 的連續部分）。rot＝橢圓轉的角度（DEV-ART3-p）。
- *            DEV-ART3-p 加兩種：{ k: 'ridge', lines: [[[x, z], …], …], w: 脊頂半寬, fall: 兩側落下的寬, h: 落差, base: 脊外的地面高（負的＝脊頂在 0、兩邊往下掉） }＝山脊（主脊加支脊）；
+ *            DEV-ART3-p 加兩種：{ k: 'ridge', lines: [[[x, z], …] 或 { pts, w }, …], w: 脊頂半寬, fall: 兩側落下的寬, h: 落差, base: 脊外的地面高（負的＝脊頂在 0、兩邊往下掉） }＝山脊（主脊加支脊）；
  *            { k: 'pit', at, rr, h（負）, top: 0.75–0.9（越大坑壁越陡）, rot, strata: [由上到下的地層色…], glow: 坑底的光色, pulse }＝深坑：朝鏡頭的坑壁蓋地層斷面、坑底一片會呼吸的光（W.pits）。
  *   water    [{ pts: [[x, z], …], w: 寬, depth: 深, bank: 岸寬, kind: 'stream'|'river'|'marsh', flow: 流速（單位／秒，0＝不流）, col: [深, 淺] }]
  *            沿折線（自動圓滑）挖一道低槽、蓋一條會流的水面；岸是一圈濕泥（烘在地面貼圖裡）。wet(A, x, z) 判斷那一點在不在水裡（人不站進去）。
@@ -58,8 +58,8 @@
   }
   // DEV-ART3-p 山脊：沿折線（lines 幾條＝主脊加支脊，取最近的一條）頂上平 w、兩側 fall 寬內落下 h；base＝脊外的地面（負的＝兩邊往下掉、脊頂留在 0）
   function ridgeAt(q, x, z) {
-    const L = q._s || (q._s = (q.lines || [q.pts]).map((p) => prep({ pts: p, w: 2 * (q.w + q.fall), bank: 0 })));
-    let d = 99; for (let i = 0; i < L.length; i++) d = Math.min(d, dist(L[i], x, z));
+    const L = q._s || (q._s = (q.lines || [q.pts]).map((p) => { const w = p.w || q.w; return { s: prep({ pts: p.pts || p, w: 2 * (w + q.fall), bank: 0 }), dw: w - q.w }; }));   // 一條線可以寫 { pts, w }：那一段的脊頂寬一點（支脊上的平台）
+    let d = 99; for (let i = 0; i < L.length; i++) d = Math.min(d, dist(L[i].s, x, z) - L[i].dw);
     return (q.base || 0) + q.h * (d <= q.w ? 1 : d >= q.w + q.fall ? 0 : 0.5 + 0.5 * Math.cos(Math.PI * (d - q.w) / q.fall));
   }
   // 連續的高度（js/ui_local3d.js hAt 加在平台、台階上）：A.levels 裡的 { k: 'mound' }（DEV-ART3-p 加 'pit' 深坑、'ridge' 山脊）疊加，再挖 water 的槽；都沒有＝null（地面照舊是平面）
