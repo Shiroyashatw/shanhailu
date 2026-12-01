@@ -6,7 +6,8 @@
 .bnch .bn-back { position: static; height: 22px; padding: 0 8px; }
 .bn-back small, .bnch .btn small { margin-left: 5px; font-size: 10px; font-weight: 400; opacity: .7; }
 .bn-ttl { font-family: var(--serif); font-size: 16px; color: var(--gold); letter-spacing: 1px; white-space: nowrap; }
-.bn-sub { font-size: 12px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.overlay.bench h2.bn-ttl { margin: 0; font-size: 16px; display: flex; align-items: center; gap: 10px; min-width: 0; overflow: hidden; }
+.bn-sub { font-family: "SHL Sans", "Noto Sans TC", sans-serif; letter-spacing: 0; font-weight: 400; font-size: 12px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bn-steps { position: absolute; left: 0; top: 29px; width: 784px; height: 16px; display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-3); white-space: nowrap; overflow: hidden; }
 .bn-steps span.ok { color: var(--jade); }
 .bn-steps span.cur { color: #1a1408; background: var(--gold); padding: 0 6px; font-weight: 700; }
@@ -62,4 +63,11 @@
 .bn-cbtns { display: flex; gap: 6px; margin-top: 6px; }
 .bench-veil { position: fixed; inset: 0; z-index: 900; cursor: pointer; }
 .bnch .btn:focus-visible, .bnch .frec:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+/* DEV-UI2-e：先選圖樣的技能（鍛爐、皮架）：圖樣那塊在最上面，材料、器具、這一爐往下挪 */
+.bn-pk .bn-recs { top: 50px; height: var(--rh, 140px); border-top: 0; border-bottom: 1px solid var(--line-soft); padding-top: 0; }
+.bn-pk .bn-recs .cttl { top: 0 !important; }
+.bn-pk .bn-mats, .bn-pk .bn-stage, .bn-pk .bn-side { top: var(--rt, 196px); }
+.bn-card.bad { border-color: #8a3a2c; }
+.bn-off .btn { position: static; height: 24px; padding: 0 10px; font-size: 13px; }
+.bnch .bn-row .btn[data-testid=btn-forge-sign], .bnch .bn-row .btn[data-testid=btn-tan] { width: auto; }
 .bpagain { position: absolute; z-index: 2; height: 22px; padding: 0 8px; font-size: 12px; }

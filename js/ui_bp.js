@@ -18,7 +18,8 @@ window.SHL_BP = (function () {
   const W = (k) => window[k] || null; // 外掛都比本檔晚或早載入，一律用到時才讀
   let U = null; // ui.js 傳進來的畫圖工具（npcFace、tabShop、furnacePanel、logLines）
   let mem = { bid: null, day: -1, sub: null }, msg = null;
-  const lastYao = () => { const L = G._k.HOOKS.lastCraft; return L && L.sk === 'yao' ? L : null; }; // UI2-b：上一爐（只畫畫面）
+  const lastOf = (sk) => { const L = G._k.HOOKS.lastCraft; return L && L.sk === sk ? L : null; }; // UI2-b：上一爐（只畫畫面）；UI2-e：五種工作台都看
+  const lastYao = () => lastOf('yao');
 
   // ---------- 收集器：把外掛吐的按鈕 HTML 拆成元素（外掛檔不用改，SPEC-UI2 5.3） ----------
   const tpl = document.createElement('template');
@@ -99,7 +100,7 @@ window.SHL_BP = (function () {
         return irow('<div class="ibox" data-a="hearRumor" data-testid="inn-rumor"><span class="ic">聞</span><span><b>' + (B.type === 'tea' ? '聽過路人說' : '打聽傳聞') + '</b>' + rumorNote(S, c, B.type === 'tea' ? '請茶' : '請酒') + '</span></div>' + ask) + U.rumorList(S, 84);
       },
     },
-    bench: { // 工作台卡＝原本那顆「打開」鈕（同一個 testid）：藥爐開整頁工作台（UI2-b），其他四種照舊開浮層（UI2-e 再換）
+    bench: { // 工作台卡＝原本那顆「打開」鈕（同一個 testid）：五種都開整頁工作台（UI2-b 藥爐、UI2-e 其他四種）
       h: (S, B, arg) => ({ yao: 124, duan: 118, pi: 118, peng: 76 }[arg] || 0),
       shut: (arg) => arg === 'yao' || arg === 'peng', // 藥爐列、客棧的灶原本打烊時按不了；鍛爐、皮架、符案看器具自己的 st.ok
       tid: (arg) => ({ yao: 'btn-open-furnace', duan: 'btn-open-forge', pi: 'btn-open-leather', fu: 'btn-open-fu', peng: 'inn-stove' }[arg]),
@@ -110,16 +111,13 @@ window.SHL_BP = (function () {
       desc: (S, B, els, arg) => { if (arg === 'yao') { const st = G.stoveInfo(); return (st.name || '') + (st.grade ? '・' + D.RARITY[st.grade].name + '・' + st.slots + ' 格' : '') + (st.ok ? '' : '（' + st.why + '）'); } return benchDesc(arg); },
       note: (S, B, els, arg) => {
         if (arg === 'yao') { const L = lastYao(); return L ? '上次：' + (L.blast ? '炸爐' : L.out.name) : '煉藥 ' + G.profLv('yao') + '・會 ' + G.knownRecipes().filter((r) => r.kind === 'med').length + ' 方'; }
-        const T = CRA().K(arg), X = CRA().dex(arg); return T.name + ' ' + G.profLv(T.prof) + (X.recAll ? '・會 ' + X.recKnown + '/' + X.recAll : '');
+        const T = CRA().K(arg), X = CRA().dex(arg), L = lastOf(arg); return (L ? '上次：' + (L.out ? L.out.name : '') + '・' : '') + T.name + ' ' + G.profLv(T.prof) + (X.recAll ? '・會 ' + X.recKnown + '/' + X.recAll : '');
       },
-      extra: (S, x, y, off, arg) => { // 卡上的捷徑（4.2）：跟卡並排，不包在卡裡；呼叫的就是原本那顆鈕
-        const at = (el) => { el.removeAttribute('style'); el.classList.add('bpagain'); el.setAttribute('style', 'left:' + (x + 12) + 'px;top:' + (y + 82) + 'px'); return el.outerHTML; };
-        if (arg === 'yao') return lastYao() && !off ? '<button class="btn gold bpagain" data-a="bench" data-v="again:yao" data-testid="bench-again-card" title="同樣的料、藥引、火候再煉一爐" style="left:' + (x + 12) + 'px;top:' + (y + 82) + 'px">' + D.BENCH_STR.againCard + '</button>' : '';
-        const RT = W('SHL_ROUTE');
-        if (arg === 'duan' && RT && RT.forge) return pick(RT.forge.stripHtml()).map(at).join(''); // 落款開關
-        if (arg === 'pi' && RT && RT.leather) return pick(RT.leather.stripHtml()).map(at).join(''); // 硝皮
-        if (arg === 'peng') { const shut = isShut(S); return '<button class="btn bpagain' + (shut ? ' dis" disabled' : '"') + ' data-a="svc" data-v="wood" data-testid="inn-wood" title="客棧賣柴，' + D.CAMP.INN_WOOD + ' 兩一根" style="left:' + (x + 12) + 'px;top:' + (y + 82) + 'px">買柴・持有 ' + G.countItem('wood') + '</button>'; }
-        return '';
+      extra: (S, x, y, off, arg) => { // 卡上的捷徑（4.2）：跟卡並排，不包在卡裡；呼叫的就是原本那顆鈕（UI2-e：落款、硝皮搬進工作台）
+        const T = CRA().K(arg), U0 = D.BENCH_STR.unit[arg];
+        const again = lastOf(arg) && !off ? '<button class="btn gold bpagain" data-a="bench" data-v="again:' + arg + '" data-testid="bench-again-card" title="同樣的料、' + (T.leadWord || '引') + '、' + (T.methodWord || '火候') + '再' + T.verb + '一' + U0 + '" style="left:' + (x + 12) + 'px;top:' + (y + 82) + 'px">' + (arg === 'yao' ? D.BENCH_STR.againCard : '再' + T.verb) + '</button>' : '';
+        if (arg === 'peng') { const shut = isShut(S); return again.replace('left:' + (x + 12), 'left:' + (x + 140)) + '<button class="btn bpagain' + (shut ? ' dis" disabled' : '"') + ' data-a="svc" data-v="wood" data-testid="inn-wood" title="客棧賣柴，' + D.CAMP.INN_WOOD + ' 兩一根" style="left:' + (x + 12) + 'px;top:' + (y + 82) + 'px">買柴・持有 ' + G.countItem('wood') + '</button>'; }
+        return again;
       },
       html: (S, B, arg) => { // 只有 bp=flat 用：舊的快煉列、鍛爐列、皮架列、柴與灶
         if (arg === 'yao') return U.furnacePanel(S, 0, 0, false);
@@ -201,12 +199,13 @@ window.SHL_BP = (function () {
   const cardOff = (S, e) => (shutOf(e) && isShut(S)) || !!(e.E.off && e.E.off(S, e.arg));
   // 行會、官府（route／law 浮層）在新面板裡畫成子頁（4.3、4.4）：S.overlay 的值與開法照舊，只是畫在主體；bp=flat、bp=0 照舊是浮層
   const OV = { route: 'guild', law: 'law' };
+  const benchSk = (S) => { const BN = W('SHL_BENCH'); return BN && BN.on(S) ? BN.sk(S) : null; }; // 開著的整頁工作台（UI2-b 藥爐、UI2-e 其他四種）
   const ovIn = (S) => !FLAT && !!OV[S.overlay] && S.scene === 'town' && !!S.townTab && on(G.bld());
 
   // ---------- 標頭（0–104） ----------
   function head(S, B, s) {
     const NPX = W('SHL_NPC'), NP = D.NPCS[B.npc], vac = !!(NPX && NPX.vacant && NPX.vacant(B.npc));
-    const crumb = ovIn(S) ? nameOf(OV[S.overlay]) : s ? nameOf(s) : S.overlay === 'furnace' ? nameOf('bench:yao') : '';
+    const bsk = benchSk(S), crumb = ovIn(S) ? nameOf(OV[S.overlay]) : s ? nameOf(s) : bsk ? nameOf('bench:' + bsk) : S.overlay === 'furnace' ? nameOf('bench:yao') : '';
     const TM = W('SHL_TIME'), hr = TM && TM.hoursOf(B);
     const clock = (m) => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
     let h = '<div class="bphead" data-testid="town">';
@@ -305,8 +304,8 @@ window.SHL_BP = (function () {
     const list = entries(S, B), s = FLAT ? null : cur(S, list), shut = isShut(S);
     let h = head(S, B, s) + stat(S, B);
     h += '<div class="tpanel bpbody' + (shut ? ' shut' : '') + (FLAT ? ' flat' : '') + '" data-testid="bp-body" data-sub="' + (s || 'home') + '">';
-    const bench = (S.overlay === 'furnace' && window.SHL_BENCH && window.SHL_BENCH.on(S)) || ovIn(S); // UI2-b：工作台（UI2-d：行會、官府）蓋在主體上，底下不再畫一份首頁
-    h += FLAT ? flat(S, B, list) : bench ? '' : s ? page(S, B, s, list) : home(S, B, list);
+    const bench = !!benchSk(S) || ovIn(S); // UI2-b：工作台（UI2-d：行會、官府）蓋在主體上，底下不再畫一份首頁
+    h += FLAT && !benchSk(S) ? flat(S, B, list) : bench ? '' : s ? page(S, B, s, list) : home(S, B, list); // UI2-e：bp=flat 時工作台開著也不攤（落款、硝皮在工作台裡，testid 不重複）
     h += '</div><div class="logbox" style="top:642px;height:60px" data-testid="log">' + U.logLines(S, 3) + '</div>';
     return h;
   }
