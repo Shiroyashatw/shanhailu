@@ -10,7 +10,7 @@
  *     霧牆  ['r_mistwall', x, z, 長, 高, 轉向]：一堵站著的紅霧（幾層往上翻湧的帶子）；紅霧潮時往前推 W.rift.push（照擺設表 redmist.push）
  *     霧柱  ['r_mistcol', x, z, 寬, 高]：從坑底往上湧的一柱紅霧
  *     加重  擺設表 redmist: { grade, fog, push }：紅霧潮（SHL_TIME 的 redmist 正打著）時整張偏紅（後製 gain）、遠處的霧拉近（能見度掉）、紅霧帶濃 1.7 倍、霧牆往前推
- * ・其他擺件（SD.PROPS，格式 [種, x, z, …]）：bonestrew 路邊亂掉的白骨（x2, z2, 根數）｜beastbones 巨獸骨架（轉向, 縮放）｜clawrock 爪痕岩（寬, 高, 深, 轉向）｜
+ * ・其他擺件（SD.PROPS，格式 [種, x, z, …]；名字都加 r_ 字頭，例如 r_bonestrew）：bonestrew 路邊亂掉的白骨（x2, z2, 根數）｜beastbones 巨獸骨架（轉向, 縮放）｜clawrock 爪痕岩（寬, 高, 深, 轉向）｜
  *   pelts 獵棚的皮牙箭桿架（轉向）｜hoofs 蹄印一路（x2, z2, 個數, 新?）｜xunpen 馴獸棚的一圈木柵（半徑）｜boarpole 兩人抬的山豬（轉向）｜sack 撿骨人的袋子｜
  *   riftgate 裂口的地城入口（棧道頂兩根木樁、破曉的布條、一盞快熄的燈、往下的棧道與繩梯；轉向, 往下多深）｜featherpillar 斷掉的金色羽柱（轉向）｜bonemound 神骨堆（半徑）｜
  *   wraiths 霧裡列隊的亡卒剪影（人數, 間距, 轉向）｜redbanner 被霧染紅的破曉旗｜cairn0 一圈小石（拜裂教跪的地方）
@@ -310,6 +310,7 @@
       [-1.6, -1.6, 'side:hunter:0', '!night !tide', 'carry'], [0.8, -0.6, 'side:hunter:0', '!night !tide', 'carry'],
       [-10.4, -3.4, 'squat:bone:1', 'day|dusk', 'picker', [900, 2]],
       [-15.6, -10.4, 'beast:sewn:1', 'xun', 'beast'],
+      [-20.6, -10.2, 'beast:wolf:1', '!night !tide', 'farbeast'], [-21.6, -10.6, 'beast:wolf:1', '!night !tide', 'farbeast'],   // 遠處脊上兩隻狼的剪影
       [-7.2, -4.2, 'sitlow:hunter', 'night', 'fire', [1600, 2]], [-5.6, -4.2, 'sitlow:hunter:1', 'night', 'fire'], [-2.8, -4.6, 'stand:hunter', 'night', 'watch'],
       ...[[-18, -9.4], [-14, -6.6], [-10, -4.0], [-6, -1.8], [-2, 0.6], [2.6, 2.4], [6.6, 4.4], [10.6, 6.6], [14.6, 8.4], [-12, -5.8], [4.6, 3.8], [-16, -7.4]].map(([x, z], i) => [x, z + (i % 3 - 1) * 0.6, 'beast:wolf:1', 'tide', 'tide']),
       [-8.6, 1.4, 'beast:wraith:1', 'redmist', 'wraith'], [4.0, 6.4, 'beast:wraith:0', 'redmist', 'wraith'], [-14.6, -3.4, 'beast:wraith:1', 'redmist', 'wraith'],
