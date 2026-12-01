@@ -474,4 +474,122 @@
     return CACHE[key];
   }
   window.SHL_STAND.pose = pose;
+
+  // ---------------- DEV-ART3-i 背景人的姿勢與換色（立體場景的背景人用；一律成年人的身形，不畫孩童） ----------------
+  // person(姿勢, 換色, 幀, 翻面, 頭) → 畫布。頭（帽、髻、巾、方帽）與身子分開蓋：頭是 12×9 的章（上 6 列帽髮＋下 3 列臉），身子照姿勢一列列寫。
+  // 佔位字：z s S 衣（暗中亮）、J 頭髮、K M 頭巾或方帽（暗、中）、t B b 斗笠、e c 搬的箱子；換色只換這幾個字。側面一律朝左（翻面＝朝右）。
+  var TOP = {
+    hat: ['.....11.....', '....1tB1....', '...1tBBb1...', '.11tBBBBb11.', '1ttBBBBBbbn1', '111111111111'],
+    bun: ['............', '............', '.....11.....', '....1JJ1....', '...1JJJJ1...', '..1JJJJJJ1..'],
+    wrap: ['............', '............', '............', '...111111...', '..1KKMMKK1..', '..1KKKKKK1..'],
+    cap: ['............', '............', '...111111...', '...1KMMK1...', '..11111111..', '..1JJJJJJ1..'],
+  };
+  var FACE = {
+    front: ['..1xhhhhx1..', '..1h0hh0x1..', '...1hhhx1...'],
+    side: ['..1hhhxJ1...', '.1h0hxJJ1...', '..1hxJJ1....'],
+    back: ['..1JJJJJJ1..', '..1JJJJJJ1..', '...1JJJJ1...'],
+  };
+  var BODY = {
+    front: ['...1zsszzssz1...', '..1zsSszzsszz1..', '..1hzsszbzszh1..', '..1hzssbbbszh1..', '...1zsszzssz1...', '...1zszzzzsz1...', '...1zzzzzzzz1...'],
+    side: ['....1zsszz1.....', '...1zsSszz1.....', '...1hzsszz1.....', '....1zsszz1.....', '....1zsszz1.....', '....1zszzz1.....', '....1zzzzz1.....'],
+    back: ['...1zzzzzzzz1...', '..1zsSzzzzszz1..', '..1hzszzzzszh1..', '..1hzzzzzzzzh1..', '...1zzzzzzzz1...', '...1zszzzzsz1...', '...1zzzzzzzz1...'],
+  };
+  var LEGF = ['....1zz11zz1....', '....1zz11zz1....', '....1nn11nn1....', '....111..111....'], LEGS2 = ['.....1zz1z1.....', '.....1zz1z1.....', '.....1nn1n1.....', '....1nnn11......'];
+  var LEGUP = ['....1zz11zz1....', '....1zz1.1nn1...', '....1nn1..111...', '....111.........'];
+  // 姿勢：view＝臉朝哪、w×h＝畫布、hd＝頭的章蓋在哪（列、欄）、rows＝[起列, 字串…]、add＝每一幀另外蓋的（[[列, 欄, 字串]…]，'.'＝擦掉）
+  var PZ = {
+    stand: { view: 'front', hd: [4, 2], rows: [13].concat(BODY.front, LEGF) },
+    side: { view: 'side', hd: [4, 2], rows: [13].concat(BODY.side, LEGS2) },
+    back: { view: 'back', hd: [4, 2], rows: [13].concat(BODY.back, LEGF) },
+    armsfold: { view: 'front', hd: [4, 2], rows: [13, '...1zsszzssz1...', '..1zsSszzsszz1..', '..1zxhhhhhhxz1..', '..1zzzzzzzzzz1..', '...1zsszzssz1...', '...1zszzzzsz1...', '...1zzzzzzzz1...'].concat(LEGF) },
+    // 招手（朝鏡頭右邊舉手；兩幀＝手擺）
+    wave: { view: 'front', hd: [4, 2], rows: [13, '...1zsszzssz1z1.', '..1zsSszzsszzz1.', '..1hzsszbzssz1..', '..1hzssbbbsz1...', '...1zsszzssz1...', '...1zszzzzsz1...', '...1zzzzzzzz1...'].concat(LEGF),
+      add: [[[7, 12, '1hh1'], [8, 12, '1hh1'], [9, 13, '1z1'], [10, 13, '1z1'], [11, 13, '1z1'], [12, 12, '1zz1']], [[7, 13, '1hh1'], [8, 13, '1hh1'], [9, 13, '1z1'], [10, 13, '1z1'], [11, 13, '1z1'], [12, 12, '1zz1']]] },
+    // 指著人（側面、手平伸向前）
+    point: { view: 'side', hd: [4, 2], rows: [13, '....1zsszz1.....', '1hhhzsSszz1.....', '.111zsszzz1.....', '....1zsszz1.....', '....1zsszz1.....', '....1zszzz1.....', '....1zzzzz1.....'].concat(LEGS2),
+      add: [[], [[14, 0, '.1hh'], [13, 0, '1h..']]] },
+    // 掀（側面、手往前上舉：掀油布、掀蒸籠、撩簾子）
+    lift: { view: 'side', hd: [4, 2], rows: [11, '.1hh1', '..1z1', '...1zzsszz1.....', '...1zsSszz1.....', '....1zsszz1.....', '....1zsszz1.....', '....1zsszz1.....', '....1zszzz1.....', '....1zzzzz1.....'].concat(LEGS2) },
+    // 蹲（側面；兩幀＝擲骰：手落地、手揚起）
+    squat: { view: 'side', hd: [7, 2], rows: [16, '....1zsszz1.....', '...1zsSssz1.....', '...1zzsszz1.....', '...1zsszz11.....', '...1zzzzzz1.....', '..1zzzzzzz1.....', '..1nnz11nn1.....', '..111...111.....'],
+      add: [[[20, 0, '1hh1'], [21, 0, '1hh']], [[16, 1, '1hh1'], [17, 2, '1z']]] },
+    // 坐凳（側面、腿朝前；凳子另外擺）
+    sit: { view: 'side', hd: [6, 2], rows: [15, '....1zsszz1.....', '...1zsSszz1.....', '...1hzsszz1.....', '....1zsszz1.....', '.11111zzzz1.....', '1zzzzzzzzz1.....', '1nz1............', '1nz1............', '1nn11...........'],
+      add: [[], [[17, 2, '1hh'], [16, 2, '1h']]] },
+    // 坐門檻、坐地（正面、膝蓋拱起；第二幀＝手到嘴邊：剔牙、喝）
+    sitlow: { view: 'front', hd: [8, 2], rows: [17, '...1zsszzssz1...', '..1zsSszzsszz1..', '..1hzzsszzszh1..', '..1zzzzzzzzzz1..', '..1zz1zzzz1zz1..', '..1nn1....1nn1..', '..1111....1111..'],
+      add: [[], [[17, 9, '1h1'], [16, 9, 'hh'], [19, 11, 'z']]] },
+    // 躺（24×12，頭朝左；第二幀＝翻身、手甩上來）
+    lie: { view: 'none', w: 24, h: 12, rows: [4, '..111.........1111......', '.1JJh1.1111111zzzz1.....', '1JJhh11zsSsszzzzzz111...', '1Jhhhh1zssssszzzzzznn1..', '.1hhh11zzzzzzzzzzzznn1..', '..111.11111111111111111.'],
+      add: [[], [[3, 9, '1hh1'], [4, 9, '1zz1'], [5, 9, '1zz1']]] },
+    // 搬箱（正面、箱子抱在身前）
+    carry: { view: 'front', hd: [4, 2], rows: [13].concat(BODY.front, LEGF), add: [[[14, 2, '1heeeeeeeeh1'], [15, 2, '1ecceccecce1'], [16, 2, '1eeeeeeeeee1'], [17, 3, '1111111111']]] },
+    // 掃地（側面、掃帚斜在身前）
+    sweep: { view: 'side', hd: [4, 2], rows: [13].concat(BODY.side, LEGS2), add: [[[15, 2, 'hh'], [16, 2, 'o'], [17, 2, 'o'], [18, 1, 'o'], [19, 1, 'o'], [20, 1, 'o'], [21, 0, '1yy1'], [22, 0, 'yYyy'], [23, 0, '1111']], [[15, 3, 'hh'], [16, 3, 'o'], [17, 3, 'o'], [18, 2, 'o'], [19, 2, 'o'], [20, 2, 'o'], [21, 1, '1yy1'], [22, 1, 'yYyy'], [23, 1, '1111']]] },
+    // 舉竿（側面、兩手舉著頂上帶火的竿子：架梯點燈）
+    reach: { view: 'side', hd: [4, 2], rows: [13].concat(BODY.side, LEGS2), add: [[[0, 1, 'fF'], [1, 2, 'n'], [2, 2, 'n'], [3, 2, 'n'], [4, 2, 'n'], [5, 2, 'n'], [6, 1, '1n1'], [7, 1, '1h1'], [8, 1, '1h1'], [9, 1, '1z1'], [10, 1, '1z1'], [11, 1, '1z'], [12, 2, 'z'], [15, 3, 'z']]] },
+    // 被架著（正面、兩手被往兩邊拉、一腳離地；架人那一組用）
+    held: { view: 'front', hd: [3, 2], rows: [12, '..11zsszzssz11..', '.1hzsSszzsszzh1.', '..11zsszbzsz11..', '...1zssbbbsz1...', '...1zsszzssz1...', '...1zszzzzsz1...', '...1zzzzzzzz1...'].concat(LEGUP) },
+  };
+  // 換色：衣、髮、頭巾；hd＝預設的頭
+  var PV = {
+    thug: { z: '#1a1814', s: '#2b2723', S: '#4b4640', K: '#0d0c0a', M: '#2b2723', J: '#1a1612', hd: 'wrap' },
+    hatman: { z: '#40291a', s: '#75502f', S: '#a57a4a', t: '#4b4640', B: '#2b2723', b: '#1a1612', J: '#1a1612', hd: 'hat' },
+    clerk: { z: '#1d3a2c', s: '#2f5a45', S: '#5f9a7a', J: '#1a1612', hd: 'bun' },
+    teller: { z: '#3b2a4a', s: '#6d4c80', S: '#a384bc', K: '#0d0c0a', M: '#2b2723', J: '#9c958a', hd: 'cap' },
+    crone: { z: '#2b2723', s: '#4b4640', S: '#736d64', J: '#c6bfb1', hd: 'bun' },
+    gambler: { z: '#4b4640', s: '#736d64', S: '#9c958a', J: '#2b2723', hd: 'bun' },
+    cook: { z: '#9c958a', s: '#c6bfb1', S: '#f3ecdb', K: '#c6bfb1', M: '#f3ecdb', J: '#1a1612', hd: 'wrap' },
+    steward: { z: '#4a1610', s: '#6e2018', S: '#b5382c', J: '#1a1612', hd: 'bun' },
+    drunk: { z: '#40291a', s: '#75502f', S: '#9c958a', J: '#2b2723', hd: 'bun' },
+    man: { z: '#4b4640', s: '#736d64', S: '#9c958a', t: '#9c958a', B: '#736d64', b: '#4b4640', J: '#2b2723', hd: 'hat' },
+    woman: { z: '#6e2018', s: '#b5382c', S: '#dc6350', J: '#1a1612', hd: 'bun' },
+    elder: { z: '#736d64', s: '#c6bfb1', S: '#d8cfbd', t: '#c6bfb1', B: '#9c958a', b: '#736d64', J: '#9c958a', hd: 'hat' },
+    soldier: { z: '#6e2018', s: '#2b2723', S: '#4b4640', t: '#b5382c', B: '#6e2018', b: '#40291a', J: '#1a1612', hd: 'hat' },
+  };
+  var PDEF = { J: '#40291a', K: '#2b2723', M: '#4b4640', e: '#6b3a1f', c: '#b26a3a' };
+  function stamp(g, r, c, s, see) { for (var i = 0; i < s.length; i++) { var y = r, x = c + i, ch = s.charAt(i); if (see && ch === '.') continue; if (g[y] && x >= 0 && x < g[y].length) g[y][x] = ch; } }   // see：'.' 透過去（身子不擦掉頭）
+  function personRows(name, frame, head) {
+    var P = PZ[name] || PZ.stand, w = P.w || 16, h = P.h || 24, g = [], i;
+    for (i = 0; i < h; i++) g.push(new Array(w + 1).join('.').split(''));
+    if (P.view !== 'none') { var top = TOP[head] || TOP.bun, face = FACE[P.view]; top.concat(face).forEach(function (s, k) { stamp(g, P.hd[0] + k, P.hd[1], s); }); }
+    for (i = 1; i < P.rows.length; i++) stamp(g, P.rows[0] + i - 1, 0, P.rows[i], true);
+    var A = P.add && P.add[Math.min(frame || 0, P.add.length - 1)]; if (A) A.forEach(function (q) { stamp(g, q[0], q[1], q[2]); });
+    return g.map(function (r) { return r.join(''); });
+  }
+  function person(name, v, frame, flip, head) {
+    var V = PV[v] || PV.man, hd = head || V.hd, key = 'person:' + name + ':' + (v || '') + ':' + (frame || 0) + ':' + (flip ? 1 : 0) + ':' + hd;
+    if (!CACHE[key]) {
+      var rows = personRows(name, frame, hd), P = PZ[name] || PZ.stand, pal = {};
+      if (flip) rows = rows.map(function (r) { return r.split('').reverse().join(''); });
+      Object.keys(PDEF).forEach(function (k) { pal[k] = PDEF[k]; }); Object.keys(V).forEach(function (k) { if (k !== 'hd') pal[k] = V[k]; });
+      CACHE[key] = paint(rows, P.w || 16, P.h || 24, pal);
+    }
+    return CACHE[key];
+  }
+  // 架人：兩個打手（側面、手伸向中間）一左一右架著中間的人往外推；32×24 一張
+  function drag(v, mid, frame) {
+    var key = 'drag:' + v + ':' + mid + ':' + (frame || 0); if (CACHE[key]) return CACHE[key];
+    var c = document.createElement('canvas'); c.width = 32; c.height = 24; var g = c.getContext('2d');
+    g.drawImage(person('point', v, 0, true), 0, 0); g.drawImage(person('point', v, 0, false), 16, 0); g.drawImage(person('held', mid, 0, !!frame), 8, -1 - (frame ? 1 : 0));
+    return (CACHE[key] = c);
+  }
+  // 動物：鹽驢（24×16，側面朝左、背上兩袋鹽）
+  var BEAST = {
+    donkey: ['..11.1', '..1a11', '.1aa1', '1aAaa1', '1aaaa1111111111', '.1aa1aaaaaaaaaa1', '..1aaa1wWw1wWw1a1', '..1aaa1wWw1wWw1aa1', '...1aa1www1www1aa11', '...1aaa111a111aa1.1', '....1aaaaaaaaaaa1', '....1a1a1....1a1a1', '....1a1a1....1a1a1', '....1a1a1....1a1a1', '....121.21...121.21'],
+  };
+  function animal(id, flip) {
+    var key = 'beast:' + id + ':' + (flip ? 1 : 0); if (CACHE[key]) return CACHE[key];
+    var R = BEAST[id] || BEAST.donkey, w = 24, rows = R.map(function (r) { r = (r + new Array(w + 1).join('.')).slice(0, w); return flip ? r.split('').reverse().join('') : r; });
+    while (rows.length < 16) rows.unshift(new Array(w + 1).join('.'));
+    return (CACHE[key] = paint(rows, w, 16, {}));
+  }
+  window.SHL_STAND.person = person;
+  window.SHL_STAND.drag = drag;
+  window.SHL_STAND.animal = animal;
+  // 有哪些姿勢（幀數、畫布大小、臉朝哪）、換色、頭（給各包查；測試掃「沒有孩童」也讀這裡）
+  window.SHL_STAND.PERSON = {
+    poses: Object.keys(PZ).reduce(function (o, k) { var P = PZ[k]; o[k] = { w: P.w || 16, h: P.h || 24, frames: P.add ? P.add.length : 1, view: P.view }; return o; }, {}),
+    vars: Object.keys(PV), heads: Object.keys(TOP), beasts: Object.keys(BEAST),
+  };
 })();

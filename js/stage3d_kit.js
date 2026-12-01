@@ -1,0 +1,331 @@
+/* 《山海錄》DEV-ART3-i 立體場景的共用零件（只在 ?art=3；後巷先用，之後各地點直接用）。須在 js/ui_local3d.js 之後載入。
+ * ・擺件（SD.PROPS，js/ui_local3d.js prop() 的外掛口）：燈籠串 lstring、牆上貼片 decal、窗紙剪影 silh、晾衣繩 line、半沉的地下室門 cellar、
+ *   散攤 mstall（mat 地布／rack 木架／cart 推車／basket 背簍／covered 蓋布掀一角／tied 白天綁好）、遮光小燈 slamp、吃食攤 foodstall、鹽驢 donkey、
+ *   前景的屋簷黑影 backrow、偏廈 leanto、桌 table、凳 stool、門簾 curtain、紗簾 gauze、梯 ladder、招牌 sign（圖記＋一個大字）、排水溝 gutter、碎罈 shards、骰碗 bowl。
+ *   擺件的格式都是 [種類, x, z, …]；高度照地面高低（A.levels）自動墊。
+ * ・背景人（A.crowd）：[x, z, '姿勢:換色:翻面', 何時, 組, 動]；姿勢與換色見 SHL_STAND.PERSON（另有 'drag:打手換色:被架的換色' 三人一組、'beast:donkey:翻面'）。
+ *   全部畫成一批（一張圖集、每個「何時」一個 mesh），腳下的淡影也併成一批；動＝[每幀毫秒, 幀數]（只換圖集上的 UV，不多畫一幀：閒置時本來每 0.1 秒就畫一次）。
+ *   純畫面：不可點、不進存檔、不擲骰。
+ * ・何時（when）：空白分開的幾個條件都要成立；'a|b'＝其一；'!x'＝不是。條件有：時辰 day／dusk／night／dawn、wet（下雨）、open:<建築>（照 G.isOpen）、
+ *   lv0／lv1（效能等級：lv0＝沒降級才畫）；各地點可以在 SD.TAGS[擺設表] = (W, S, tag) => {…} 補自己的（後巷：pit、big、expose、hunt）。
+ * ・照何時開關的擺件（A.timed）：[[何時, [擺件…]], …]，每組併成一批。
+ * ・積水裡的燈影：每一盞燈（A.lights）對每一攤積水（A.puddles）算鏡像，落在水裡的就放一片加法混色的倒影（只有夜裡、黃昏，燈的主人開著才亮）。
+ * ・會閃的：W.blinks（壞燈一亮一滅、魂燈微閃、地下的火星、鬥坑樓梯口的光一陣一陣）。 */
+'use strict';
+
+(function () {
+  const L3 = window.SHL_LOCAL3D, X = L3 && L3._x, SD = window.SHL_STAGE3D_DATA, SS = window.SHL_STAND, S3 = window.SHL_STAGE3D;
+  if (!X || !SD || !SS) return;
+  const ART = SD.art;
+  SD.PROPS = SD.PROPS || {};
+  SD.TAGS = SD.TAGS || {};
+  const P = SD.PROPS;
+  const TXC = {};
+  // 小畫布（快取；同一種只畫一次）
+  function cv(key, w, h, draw) { if (TXC[key]) return TXC[key]; const c = ART.cnv(w, h), g = c.getContext('2d'); draw(g, w, h); return (TXC[key] = c); }
+  const R = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+  // 一個字畫成像素（字型畫到小畫布，再把半透明的格子收成實的：不留糊邊）
+  function glyph(g, ch, x, y, sz, col) {
+    const c = ART.cnv(sz, sz), q = c.getContext('2d'); q.fillStyle = '#000'; q.font = 'bold ' + Math.round(sz * 0.92) + 'px serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(ch, sz / 2, sz / 2 + 1);
+    const d = q.getImageData(0, 0, sz, sz).data; g.fillStyle = col;
+    for (let j = 0; j < sz; j++) for (let i = 0; i < sz; i++) if (d[(j * sz + i) * 4 + 3] > 110) g.fillRect(x + i, y + j, 1, 1);
+  }
+  const plane = (k, w, h, mt) => k.mesh(new k.T.PlaneGeometry(w, h), mt, false, true);
+
+  // ================== 擺件 ==================
+  // 燈籠串：[種, x, z, 頂高, 底高, 幾盞, 顏色, 大小]（一串併成一個會晃的物件）
+  P.lstring = (k, p) => {
+    const [, , , y0, y1, n, col, s0] = p, T = k.T, s = s0 || 1, c = col || k.pal.lantern, L = new T.Group();
+    const mt = k.matC('lant:' + c, () => { const m = k.phong({ color: new T.Color(c), emissive: new T.Color(c).multiplyScalar(1.2), emissiveIntensity: 0.1 }); k.W.lampMats.push(m); return m; });
+    const cap = k.matC('lantcap', () => k.phong({ color: 0x1a120c }));
+    const str = k.mesh(new T.BoxGeometry(0.025, y0 - y1 + 0.2, 0.025), cap, false); str.position.y = -(y0 - y1) / 2 + 0.1; L.add(str);
+    for (let i = 0; i < n; i++) { const y = -(y0 - y1) * (n > 1 ? i / (n - 1) : 0) - 0.2 * s, b = k.mesh(new T.CylinderGeometry(0.13 * s, 0.13 * s, 0.3 * s, 6), mt, false); b.position.y = y; L.add(b); const t = k.mesh(new T.BoxGeometry(0.18 * s, 0.04 * s, 0.18 * s), cap, false); t.position.y = y + 0.17 * s; L.add(t); }
+    const Lb = X.bake ? X.bake(L) : L; Lb.position.set(0, y0, 0); Lb.userData.live = 1; k.G.add(Lb); k.W.lanterns.push(Lb);
+  };
+  // 牆上貼片：[種, x, z, 離地高, 樣子, 轉向, 寬, 高]；樣子 water 三道水紋、wanted 通緝告示（字是看不清的墨塊）、torn 撕一半的、mech 機關手鐵牌、oil 地上的油漬、paper 踩爛的燈籠紙（後兩種平躺在地上）
+  const DECAL = {
+    water: (g) => { R(g, 0, 0, 16, 16, 'rgba(0,0,0,0)'); for (let r = 0; r < 3; r++) for (let x = 1; x < 15; x++) { const y = 4 + r * 4 + Math.round(Math.sin(x * 0.9) * 1.2); R(g, x, y, 1, 1, '#1c2c3c'); R(g, x, y + 1, 1, 1, '#2e4a62'); } },
+    wanted: (g) => { R(g, 0, 0, 12, 16, '#c9b893'); R(g, 0, 15, 12, 1, '#8a7a5a'); R(g, 3, 1, 6, 2, '#2b2723'); R(g, 3, 4, 6, 5, '#6e6250'); R(g, 4, 5, 4, 3, '#4b4640'); for (let y = 10; y < 15; y += 2) R(g, 2, y, 4 + (y % 3), 1, '#3a342c'); R(g, 9, 11, 2, 2, '#8c2230'); },
+    torn: (g) => { R(g, 0, 0, 12, 16, '#bfae88'); R(g, 3, 1, 6, 2, '#2b2723'); for (let y = 4; y < 9; y += 2) R(g, 2, y, 6, 1, '#4b4640'); for (let x = 0; x < 12; x++) { const cut = 8 + ((x * 7) % 5); for (let y = cut; y < 16; y++) R(g, x, y, 1, 1, 'rgba(0,0,0,0)'); g.clearRect(x, cut, 1, 16 - cut); } },
+    mech: (g) => { R(g, 0, 0, 14, 14, '#3a3c40'); R(g, 0, 0, 14, 1, '#6a6e74'); R(g, 0, 13, 14, 1, '#1c1e22'); [[1, 1], [12, 1], [1, 12], [12, 12]].forEach(([x, y]) => R(g, x, y, 1, 1, '#9a9ea4'));
+      R(g, 4, 9, 6, 3, '#b8a070'); [4, 6, 8].forEach((x) => R(g, x, 4, 1, 5, '#d8c090')); R(g, 10, 6, 1, 4, '#d8c090'); R(g, 4, 8, 7, 1, '#6a5a3a'); R(g, 6, 10, 2, 1, '#3a3c40'); },
+    oil: (g) => { for (let j = 0; j < 16; j++) for (let i = 0; i < 24; i++) { const d = Math.hypot((i - 12) / 12, (j - 8) / 7) + Math.sin(i * 1.7 + j) * 0.12; if (d < 1) R(g, i, j, 1, 1, d > 0.8 ? 'rgba(20,16,12,.55)' : 'rgba(12,10,8,.75)'); } R(g, 8, 6, 5, 1, 'rgba(120,110,160,.35)'); },
+    paper: (g) => { const c = ['#a8332a', '#c23a2a', '#6e2018']; for (let i = 0; i < 26; i++) { const x = (i * 7) % 20 + 2, y = (i * 5) % 12 + 2; R(g, x, y, 2 + (i % 3), 1 + (i % 2), c[i % 3]); } R(g, 9, 5, 6, 1, '#1a120c'); R(g, 11, 4, 1, 4, '#1a120c'); },
+  };
+  P.decal = (k, p) => {
+    const [, , , y, kind, rot, w, h] = p, flat = kind === 'oil' || kind === 'paper', sz = { water: [16, 16], wanted: [12, 16], torn: [12, 16], mech: [14, 14], oil: [24, 16], paper: [24, 16] }[kind] || [12, 16];
+    const c = cv('decal:' + kind, sz[0], sz[1], DECAL[kind] || DECAL.wanted), mt = k.matC('decal:' + kind, () => k.phong({ map: k.tx(c), alphaTest: 0.3, transparent: flat, depthWrite: !flat, side: k.T.DoubleSide }));
+    const m = plane(k, w || sz[0] / 16, h || sz[1] / 16, mt); m.castShadow = false;
+    if (flat) { m.rotation.x = -Math.PI / 2; m.rotation.z = rot || 0; m.position.set(0, 0.018, 0); m.renderOrder = 1; } else { m.rotation.y = rot || 0; m.position.set(0, y, 0); }
+    k.G.add(m);
+  };
+  // 窗紙剪影：[種, x, z, 離地高, 樣子, 寬, 高, 轉向, 主人]；樣子 drink 坐著舉杯、pipa 抱琵琶、peek 探頭往下看。夜裡（主人開著）窗紙亮、剪影黑；白天只是一片舊窗紙
+  const SIL = {
+    drink: (g) => { R(g, 6, 5, 4, 4, '#1a120c'); R(g, 5, 9, 6, 7, '#1a120c'); R(g, 4, 12, 9, 4, '#1a120c'); R(g, 10, 7, 3, 1, '#1a120c'); R(g, 12, 5, 2, 3, '#1a120c'); R(g, 17, 6, 4, 4, '#1a120c'); R(g, 16, 10, 6, 6, '#1a120c'); R(g, 15, 12, 8, 4, '#1a120c'); R(g, 14, 9, 3, 1, '#1a120c'); },
+    pipa: (g) => { R(g, 9, 3, 4, 4, '#1a120c'); R(g, 10, 1, 2, 2, '#1a120c'); R(g, 8, 7, 6, 9, '#1a120c'); R(g, 6, 12, 10, 4, '#1a120c'); R(g, 13, 8, 4, 5, '#2a1a10'); R(g, 15, 4, 1, 5, '#1a120c'); R(g, 16, 3, 2, 1, '#1a120c'); },
+    peek: (g) => { R(g, 8, 9, 5, 5, '#1a120c'); R(g, 7, 14, 8, 2, '#1a120c'); R(g, 7, 8, 7, 1, '#1a120c'); R(g, 12, 12, 2, 1, '#1a120c'); },
+  };
+  P.silh = (k, p) => {
+    const [, , , y, kind, w, h, rot, owner] = p, T = k.T;
+    const paper = cv('paper', 22, 16, (g) => { R(g, 0, 0, 22, 16, '#6a5a44'); for (let x = 0; x < 22; x += 5) R(g, x, 0, 1, 16, '#2a2018'); for (let yy = 0; yy < 16; yy += 5) R(g, 0, yy, 22, 1, '#2a2018'); });
+    const lit = cv('silh:' + kind, 22, 16, (g) => { R(g, 0, 0, 22, 16, '#f0b860'); R(g, 2, 2, 18, 12, '#ffd890'); (SIL[kind] || SIL.drink)(g); for (let x = 0; x < 22; x += 5) R(g, x, 0, 1, 16, '#3a2414'); for (let yy = 0; yy < 16; yy += 5) R(g, 0, yy, 22, 1, '#3a2414'); });
+    const mt = k.matC('silh:' + kind, () => { const m = k.phong({ map: k.tx(paper), emissiveMap: k.tx(lit), emissive: new T.Color(0xffffff), emissiveIntensity: 0 }); return m; });
+    (k.W.glows = k.W.glows || []).push({ mt, owner, k: { night: 1, dusk: 0.35 } });
+    const m = plane(k, w || 1.1, h || 0.8, mt); m.position.set(0, y, 0); m.rotation.y = rot || 0; k.G.add(m);
+  };
+  // 晾衣繩：[種, x, z, 高, x2, z2, 高2, 衣服幾件]（x、z 是起點；衣服只在白天的那一組放）
+  P.line = (k, p) => {
+    const [, x, z, y, x2, z2, y2, n] = p, T = k.T, rope = k.matC('rope', () => k.phong({ color: 0x3a3026 }));
+    k.beam(k.G, [0, y, 0], [x2 - x, y2, z2 - z], 0.025, 0.025, rope, false);
+    const cols = ['#8a8270', '#5e6a72', '#a89a7a', '#6e4a3a', '#c6bfb1'];
+    for (let i = 0; i < (n || 0); i++) {
+      const f = (i + 0.7) / (n + 0.4), cx = (x2 - x) * f, cz = (z2 - z) * f, cy = y + (y2 - y) * f - Math.sin(Math.PI * f) * 0.25, cl = cols[i % cols.length];
+      const c = cv('cloth:' + i % 5, 8, 10, (g) => { R(g, 0, 0, 8, 10, cl); R(g, 0, 0, 8, 1, '#2a2420'); R(g, 1, 3, 1, 7, 'rgba(0,0,0,.18)'); R(g, 6, 2, 1, 8, 'rgba(255,255,255,.12)'); if (i % 2) g.clearRect(0, 8, 3, 2); });
+      const m = plane(k, 0.5, 0.62, k.matC('cloth:' + i % 5, () => k.phong({ map: k.tx(c), alphaTest: 0.5, side: T.DoubleSide }))); m.position.set(cx, cy - 0.3, cz); m.rotation.y = Math.atan2(-(z2 - z), x2 - x); m.castShadow = true; k.G.add(m);
+    }
+  };
+  // 半沉的地下室門：[種, x, z, 寬, 深]：往下的石階（一級比一級暗）、兩邊矮欄、底下一道鐵柵門、旁邊地窗透白冷的光（夜裡）
+  P.cellar = (k, p) => {
+    const [, , , w0, d0] = p, T = k.T, w = w0 || 1.1, d = d0 || 1.4, st = k.matC('cellst', () => k.phong({ map: k.rep('stone') }));
+    const hole = k.mesh(new T.PlaneGeometry(w, d), k.matC('cellhole', () => new T.MeshBasicMaterial({ color: 0x050506 })), false, false); hole.rotation.x = -Math.PI / 2; hole.position.set(0, 0.012, 0); k.G.add(hole);
+    for (let i = 0; i < 4; i++) { const m = k.mesh(new T.BoxGeometry(w - 0.1, 0.04, d / 5), k.matC('cellstep' + i, () => k.phong({ color: new T.Color(0x6a6a70).multiplyScalar(1 - i * 0.22) })), false, true); m.position.set(0, 0.02, d / 2 - d / 5 * (i + 0.5)); k.G.add(m); }
+    [-1, 1].forEach((sx) => k.blk(k.G, 0.16, 0.34, d + 0.1, sx * (w / 2 + 0.08), 0.17, 0, st));
+    k.blk(k.G, w + 0.32, 0.34, 0.16, 0, 0.17, -d / 2 - 0.08, st);
+    const gr = cv('grate', 12, 12, (g) => { R(g, 0, 0, 12, 12, '#0a0a0c'); for (let x = 1; x < 12; x += 3) R(g, x, 0, 1, 12, '#4a4e54'); R(g, 0, 2, 12, 1, '#4a4e54'); R(g, 0, 9, 12, 1, '#4a4e54'); });
+    const gm = k.mesh(new T.PlaneGeometry(w - 0.1, 0.7), k.matC('grate', () => k.phong({ map: k.tx(gr) })), false, true); gm.position.set(0, 0.2, -d / 2 + 0.02); k.G.add(gm);
+    const wm = k.matC('cellwin', () => { const m = k.phong({ color: 0x223040, emissive: new T.Color(0xc8e4ff), emissiveIntensity: 0 }); (k.W.glows = k.W.glows || []).push({ mt: m, k: { night: 1, dusk: 0.6, day: 0.15, dawn: 0.3 } }); return m; });
+    const win = k.mesh(new T.BoxGeometry(0.6, 0.16, 0.04), wm, false, false); win.position.set(w / 2 + 0.55, 0.1, -d / 2 - 0.2); k.G.add(win);
+    const sp = k.matC('spark', () => { const m = new T.MeshBasicMaterial({ color: 0xa8d0ff, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false }); (k.W.blinks = k.W.blinks || []).push({ m, kind: 'spark' }); return m; });
+    const s = new T.Mesh(new T.PlaneGeometry(0.5, 0.5), sp); s.position.set(w / 2 + 0.55, 0.16, -d / 2 - 0.16); s.userData.o3ov = 1; s.userData.live = 1; k.G.add(s);
+  };
+  // 遮光小燈：[種, x, z, 高, 顏色]（只照下面的貨：一個帶罩的小燈盒）
+  P.slamp = (k, p) => {
+    const [, , , y, col] = p, T = k.T, c = col || '#e0a840';
+    const mt = k.matC('slamp:' + c, () => { const m = k.phong({ color: new T.Color(c), emissive: new T.Color(c), emissiveIntensity: 0.1 }); k.W.lampMats.push(m); return m; });
+    k.blk(k.G, 0.16, 0.14, 0.16, 0, (y || 0.9) + 0.07, 0, mt, false);
+    k.blk(k.G, 0.3, 0.04, 0.3, 0, (y || 0.9) + 0.16, 0, k.dark, false);
+  };
+  // 散攤：[種, x, z, 樣子, 轉向]；每攤自己的樣子＋一盞遮光小燈（tied＝白天綁好的，沒有燈）
+  const GOODS = ['#7a5a3a', '#5e6a72', '#8a3a2a', '#a89a6a', '#3a4a3a', '#6a4a6a'];
+  function goods(k, n, x0, z0, w, d, y, seed) {
+    const r = ART.rng(seed || 3);
+    for (let i = 0; i < n; i++) { const s = 0.12 + r() * 0.12, c = GOODS[Math.floor(r() * GOODS.length)], m = k.mesh(r() < 0.5 ? new k.T.BoxGeometry(s * 1.4, s, s) : new k.T.CylinderGeometry(s * 0.5, s * 0.6, s * 1.2, 6), k.matC('good:' + c, () => k.phong({ color: new k.T.Color(c) })), false, true); m.position.set(x0 + (r() - 0.5) * w, y + s / 2, z0 + (r() - 0.5) * d); m.rotation.y = r() * 3; k.G.add(m); }
+  }
+  P.mstall = (k, p, seed) => {
+    const [, , , kind, rot] = p, T = k.T, cloth = (c) => k.matC('cloth:' + c, () => k.phong({ color: new T.Color(c), side: T.DoubleSide }));
+    const G0 = k.G, G = new T.Group(); G.rotation.y = rot || 0; G0.add(G); k = Object.assign({}, k, { G });
+    if (kind === 'mat') { const m = plane(k, 1.4, 1.0, cloth('#3a3226')); m.rotation.x = -Math.PI / 2; m.position.y = 0.02; G.add(m); goods(k, 7, 0, 0, 1.1, 0.7, 0.02, seed); P.slamp(k, [0, 0, 0, 0.05, '#e0a840']); G.children[G.children.length - 2].position.set(0.55, 0.12, -0.35); G.children[G.children.length - 1].position.set(0.55, 0.21, -0.35); }
+    else if (kind === 'rack') { [[-0.6, -0.25], [0.6, -0.25], [-0.6, 0.25], [0.6, 0.25]].forEach(([a, b]) => k.blk(G, 0.07, 1.1, 0.07, a, 0.55, b, k.wood)); [0.45, 0.85].forEach((y) => k.blk(G, 1.3, 0.05, 0.55, 0, y, 0, k.wood)); goods(k, 5, 0, 0, 1.0, 0.4, 0.475, seed); goods(k, 4, 0, 0, 1.0, 0.4, 0.875, seed + 1); P.slamp(k, [0, 0, 0, 1.15]); }
+    else if (kind === 'cart') { k.blk(G, 1.3, 0.3, 0.75, 0, 0.55, 0, k.wood); [-0.42, 0.42].forEach((b) => { const w = k.mesh(new T.CylinderGeometry(0.3, 0.3, 0.06, 10), k.dark); w.rotation.x = Math.PI / 2; w.position.set(0, 0.3, b); G.add(w); }); k.blk(G, 0.9, 0.05, 0.05, 1.05, 0.55, 0.3, k.wood).rotation.z = 0.25; k.blk(G, 0.9, 0.05, 0.05, 1.05, 0.55, -0.3, k.wood).rotation.z = 0.25; goods(k, 6, 0, 0, 1.0, 0.5, 0.7, seed); P.slamp(k, [0, 0, 0, 0.95]); G.children[G.children.length - 2].position.x = -0.5; G.children[G.children.length - 1].position.x = -0.5; }
+    else if (kind === 'basket') { const b = k.mesh(new T.CylinderGeometry(0.28, 0.2, 0.6, 8), k.matC('basket', () => k.phong({ map: k.rep('thatchroll') }))); b.position.set(-0.4, 0.3, -0.1); G.add(b); const m = plane(k, 0.9, 0.7, cloth('#4a3e2c')); m.rotation.x = -Math.PI / 2; m.position.set(0.25, 0.02, 0.1); G.add(m); goods(k, 5, 0.25, 0.1, 0.7, 0.5, 0.02, seed); P.slamp(k, [0, 0, 0, 0.05]); G.children[G.children.length - 2].position.set(0.55, 0.12, -0.25); G.children[G.children.length - 1].position.set(0.55, 0.21, -0.25); }
+    else if (kind === 'covered' || kind === 'tied') {
+      goods(k, 4, 0, 0, 0.8, 0.5, 0.02, seed); k.blk(G, 1.1, 0.5, 0.7, 0, 0.25, 0, k.wood); const c = k.mesh(new T.BoxGeometry(1.2, 0.12, 0.8), cloth(kind === 'tied' ? '#3e3a30' : '#4a2a22')); c.position.y = 0.55; G.add(c); k.blk(G, 1.22, 0.4, 0.04, 0, 0.32, 0.4, cloth(kind === 'tied' ? '#3e3a30' : '#4a2a22'), false);
+      if (kind === 'covered') { const f = plane(k, 0.6, 0.5, cloth('#4a2a22')); f.position.set(0.45, 0.55, 0.3); f.rotation.set(-0.9, 0.4, 0.2); G.add(f); goods(k, 3, 0.5, 0.35, 0.4, 0.2, 0.02, seed + 2); P.slamp(k, [0, 0, 0, 0.05]); G.children[G.children.length - 2].position.set(-0.6, 0.12, 0.35); G.children[G.children.length - 1].position.set(-0.6, 0.21, 0.35); }
+      else [-0.3, 0.3].forEach((x) => k.blk(G, 0.04, 0.5, 1.0, x, 0.25, 0, k.matC('rope', () => k.phong({ color: 0x3a3026 })), false));
+    }
+  };
+  // 吃食攤：[種, x, z, 轉向, 布招的字]：磚灶（火口）、一疊蒸籠、湯鍋、長凳、布招
+  P.foodstall = (k, p) => {
+    const [, , , rot, txt] = p, T = k.T, G = new T.Group(); G.rotation.y = rot || 0; k.G.add(G);
+    k.blk(G, 1.1, 0.75, 0.75, 0, 0.375, 0, k.matC('stbrick', () => k.phong({ map: k.rep('brick') })));
+    const fm = k.matC('stfire', () => { const m = k.phong({ color: 0x3a1408, emissive: new T.Color(0xff6a20), emissiveIntensity: 1 }); k.W.fires.push(m); return m; });
+    k.blk(G, 0.4, 0.22, 0.04, -0.2, 0.25, 0.38, fm, false);
+    const bm = k.matC('steamer', () => k.phong({ map: k.rep('thatchroll'), color: 0xd8c8a0 }));
+    [0, 1, 2].forEach((i) => { const m = k.mesh(k.cylU(0.3, 0.3, 0.16, 10), bm); m.position.set(0.22, 0.83 + i * 0.17, 0); G.add(m); });
+    const lid = k.mesh(new T.ConeGeometry(0.31, 0.12, 10), bm); lid.position.set(0.22, 1.37, 0); G.add(lid);
+    const pot = k.mesh(new T.CylinderGeometry(0.24, 0.2, 0.22, 8), k.matC('pot', () => k.phong({ color: 0x2a2c30, specular: 0x444444, shininess: 25 }))); pot.position.set(-0.28, 0.86, 0); G.add(pot);
+    [[-1.4, 0.2], [0.2, 1.1]].forEach(([x, z], i) => { const b = k.blk(G, 1.1, 0.07, 0.3, x, 0.36, z, k.wood); b.rotation.y = i ? 0 : Math.PI / 2; [-0.45, 0.45].forEach((o) => k.blk(G, 0.06, 0.36, 0.26, x + (i ? o : 0), 0.18, z + (i ? 0 : o), k.wood)); });
+    k.blk(G, 0.06, 2.2, 0.06, 0.62, 1.1, -0.3, k.dark);
+    const c = cv('fsign:' + (txt || ''), 10, 26, (g) => { R(g, 0, 0, 10, 26, '#d8cdb5'); R(g, 0, 0, 10, 1, '#5a4a3a'); R(g, 0, 25, 10, 1, '#8a7a5a'); String(txt || '').split('').forEach((ch, i) => glyph(g, ch, 1, 1 + i * 8, 8, '#2b1a10')); });
+    const s = plane(k, 0.42, 1.1, k.matC('fsign:' + (txt || ''), () => k.phong({ map: k.tx(c), side: T.DoubleSide }))); s.position.set(0.88, 1.55, -0.3); s.castShadow = true; G.add(s);
+  };
+  // 鹽驢：[種, x, z, 翻面]（立牌）
+  P.donkey = (k, p) => { const m = k.standee(SS.animal('donkey', !!p[3]), 1.9, 1.27, k.tilt); k.G.add(m); };
+  // 前景：主街那排房子的後背，只露屋簷與牆頂的黑影：[種, x, z, 長, 高]（以 x 為中，沿 x 排一串高矮不一的屋）
+  P.backrow = (k, p) => {
+    const [, , , L, h] = p, T = k.T, wm = k.matC('backw', () => k.phong({ color: 0x1c1e22 })), rm = k.matC('backr', () => k.phong({ color: 0x14161a, side: T.DoubleSide })), r = ART.rng(7);
+    for (let x = -L / 2; x < L / 2;) { const w = 2.4 + r() * 1.8, hh = h * (0.8 + r() * 0.4), cx = x + w / 2; k.blk(k.G, w - 0.1, hh, 1.4, cx, hh / 2, 0.5, wm);
+      [-1, 1].forEach((s) => { const sl = k.mesh(new T.BoxGeometry(w + 0.3, 0.08, 1.1), rm); sl.position.set(cx, hh + 0.28, 0.5 + s * 0.48); sl.rotation.x = s * 0.55; k.G.add(sl); }); x += w; }
+  };
+  // 偏廈：[種, x, z, 寬, 深, 高]：板頂往巷子那邊斜下來、兩根柱
+  P.leanto = (k, p) => {
+    const [, , , w, d, h] = p, T = k.T;
+    k.blk(k.G, w, h, 0.12, 0, h / 2, d / 2, k.matC('ltwall', () => k.phong({ map: k.rep('timber') })));
+    [-1, 1].forEach((s) => k.blk(k.G, 0.1, h * 0.7, 0.1, s * (w / 2 - 0.1), h * 0.35, -d / 2 + 0.05, k.wood));
+    const rf = k.mesh(new T.BoxGeometry(w + 0.3, 0.06, d + 0.4), k.matC('ltroof', () => k.phong({ map: k.tx(ART.roofTex('plank', k.pal, 40, 24, 5)) }))); rf.position.set(0, h * 0.85, 0); rf.rotation.x = -0.32; k.G.add(rf);
+  };
+  P.table = (k, p) => { const [, , , w, d, h] = p; k.blk(k.G, w || 1.0, 0.07, d || 0.55, 0, h || 0.7, 0, k.wood); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => k.blk(k.G, 0.06, h || 0.7, 0.06, a * ((w || 1) / 2 - 0.06), (h || 0.7) / 2, b * ((d || 0.55) / 2 - 0.05), k.wood)); };
+  P.stool = (k) => { k.blk(k.G, 0.4, 0.06, 0.3, 0, 0.34, 0, k.wood); [-0.15, 0.15].forEach((a) => k.blk(k.G, 0.05, 0.34, 0.24, a, 0.17, 0, k.wood)); };
+  // 門簾：[種, x, z, 離地高, 寬, 高, 顏色, 縫裡透光]
+  P.curtain = (k, p) => {
+    const [, , , y, w, h, col, glow] = p, T = k.T;
+    const c = cv('curt:' + col + glow, 16, 20, (g) => { R(g, 0, 0, 16, 20, col); for (let x = 0; x < 16; x += 4) R(g, x, 0, 1, 20, 'rgba(0,0,0,.25)'); R(g, 0, 0, 16, 2, 'rgba(0,0,0,.35)'); if (glow) { g.clearRect(7, 3, 2, 17); } });
+    const m = plane(k, w, h, k.matC('curt:' + col + glow, () => k.phong({ map: k.tx(c), alphaTest: 0.5, side: T.DoubleSide }))); m.position.set(0, y + h / 2, 0); k.G.add(m);
+    if (glow) { const gm = k.matC('slit', () => { const m2 = k.phong({ color: 0x2a1a08, emissive: new T.Color(0xffc060), emissiveIntensity: 0 }); (k.W.glows = k.W.glows || []).push({ mt: m2, owner: glow, k: { night: 1.2, dusk: 0.4 } }); return m2; }); const s = plane(k, w * 0.16, h * 0.85, gm); s.position.set(0, y + h * 0.43, -0.03); k.G.add(s); }
+  };
+  // 紗簾：[種, x, z, 離地高, 寬, 高, 主人]：半透的暖光（夜裡）
+  P.gauze = (k, p) => {
+    const [, , , y, w, h, owner] = p, T = k.T;
+    const mt = k.matC('gauze', () => { const m = new T.MeshBasicMaterial({ color: 0xffb070, transparent: true, opacity: 0.2, depthWrite: false, side: T.DoubleSide }); (k.W.glows = k.W.glows || []).push({ mt: m, owner, basic: [0.18, 0.62] }); return m; });
+    const m = new T.Mesh(new T.PlaneGeometry(w, h), mt); m.position.set(0, y + h / 2, 0); m.renderOrder = 2; m.userData.o3ov = 1; k.G.add(m);
+  };
+  // 梯：[種, x, z, 高, 往後靠]
+  P.ladder = (k, p) => { const [, , , h, lean] = p, G = new k.T.Group(); G.rotation.x = -(lean || 0.25); k.G.add(G); [-0.22, 0.22].forEach((a) => k.blk(G, 0.06, h, 0.06, a, h / 2, 0, k.wood)); for (let y = 0.3; y < h; y += 0.32) k.blk(G, 0.44, 0.04, 0.04, 0, y, 0, k.wood); };
+  // 招牌：[種, x, z, 離地高, 字, 底色, 轉向, 直的]：一塊木匾（或直幅的布），一個大字（或兩三個字直寫）
+  P.sign = (k, p) => {
+    const [, , , y, txt, col, rot, vert] = p, T = k.T, n = String(txt).length, G = 14, w = vert ? G + 4 : 8 + G * n, h = vert ? 4 + G * n : G + 4;
+    const c = cv('sign:' + txt + col + (vert ? 1 : 0), w, h, (g) => { R(g, 0, 0, w, h, '#1a120c'); R(g, 1, 1, w - 2, h - 2, col || '#2a1e16'); R(g, 1, 1, w - 2, 1, 'rgba(255,255,255,.15)'); String(txt).split('').forEach((ch, i) => vert ? glyph(g, ch, 2, 2 + i * G, G, '#f0dca0') : glyph(g, ch, 4 + i * G, 2, G, '#f0dca0')); });
+    const m = k.mesh(new T.BoxGeometry(w / 16, h / 16, 0.05), [k.wood, k.wood, k.wood, k.wood, k.matC('sign:' + txt + col, () => k.phong({ map: k.tx(c) })), k.wood], true, true); m.position.set(0, y, 0); m.rotation.y = rot || 0; k.G.add(m);
+  };
+  // 排水溝：[種, x2, z2]（從 x、z 到 x2、z2 一道暗的水槽、兩邊壓邊石）
+  P.gutter = (k, p) => {
+    const [, x, z, x2, z2] = p, T = k.T, L = Math.hypot(x2 - x, z2 - z), a = Math.atan2(z2 - z, x2 - x);
+    const G = new T.Group(); G.rotation.y = -a; k.G.add(G);
+    const w = k.mesh(new T.PlaneGeometry(L, 0.3), k.matC('gutw', () => k.phong({ color: 0x0c1014, specular: 0x8090a0, shininess: 60 })), false, true); w.rotation.x = -Math.PI / 2; w.position.set(L / 2, 0.016, 0); G.add(w);
+    [-0.19, 0.19].forEach((o) => k.blk(G, L, 0.05, 0.08, L / 2, 0.025, o, k.matC('gute', () => k.phong({ map: k.rep('stone') })), false));
+  };
+  // 碎罈：[種, x, z]；骰碗：[種, x, z, 翻倒]
+  P.shards = (k, p, seed) => { const r = ART.rng(seed + 9), m = k.matC('shard', () => k.phong({ color: 0x4a3426, flatShading: true })); for (let i = 0; i < 6; i++) { const s = k.mesh(new k.T.CylinderGeometry(0.12, 0.16, 0.12, 5, 1, true, 0, 1.6 + r()), m, false); s.position.set((r() - 0.5) * 0.7, 0.05, (r() - 0.5) * 0.5); s.rotation.set(r() * 3, r() * 3, r() * 3); k.G.add(s); } };
+  P.bowl = (k, p) => { const T = k.T, b = k.mesh(new T.SphereGeometry(0.16, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2), k.matC('bowl', () => k.phong({ color: 0x6a4a34, side: T.DoubleSide })), false); b.position.y = p[3] ? 0.0 : 0.15; b.rotation.x = p[3] ? 0 : Math.PI; k.G.add(b);
+    const dm = k.matC('die', () => k.phong({ color: 0xe8e0cc })); [[0.25, 0.1], [0.32, -0.12], [-0.28, 0.16]].forEach(([a, c]) => k.blk(k.G, 0.07, 0.07, 0.07, a, 0.035, c, dm, false)); };
+
+  // ================== 何時：條件 ==================
+  function tagsOf(W, S) {
+    const t = { [W.phase]: 1 }, sh = W.shut || {};
+    if (W.wx && W.wx.rain) t.wet = 1;
+    Object.keys(sh).forEach((id) => { if (!sh[id]) t['open:' + id] = 1; });
+    const lv = S3 && S3.level ? S3.level() : 0; t['lv' + lv] = 1;
+    const f = SD.TAGS[W.a]; if (f) f(W, S, (k) => (t[k] = 1));
+    return t;
+  }
+  const when = (w, t) => !w || w.split(' ').every((q) => { if (!q) return true; const neg = q[0] === '!', b = (neg ? q.slice(1) : q).split('|').some((x) => !!t[x]); return neg ? !b : b; });
+
+  // ================== 背景人（一批畫完） ==================
+  function canvasOf(spec, fr) {
+    const q = spec.split(':');
+    if (q[0] === 'drag') return SS.drag(q[1], q[2], fr);
+    if (q[0] === 'beast') return SS.animal(q[1], q[2] === '1');
+    return SS.person(q[0], q[1], fr, q[2] === '1', q[3]);
+  }
+  function crowd(W) {
+    const A = W.A, T = X.T(), list = A.crowd || []; if (!list.length) return;
+    const FW = SD.FIG || 1, u = FW / 16, tilt = A.cam.pitch * Math.PI / 180;
+    // 圖集：每個用得到的（姿勢×幀）一格
+    const cells = [], idx = {};
+    const need = (spec, fr) => { const key = spec + '#' + fr; if (idx[key] === undefined) { idx[key] = cells.length; cells.push(canvasOf(spec, fr)); } return idx[key]; };
+    list.forEach((e) => { const n = e[5] ? e[5][1] : 1; for (let f = 0; f < n; f++) need(e[2], f); });
+    const AW = 512; let x = 0, y = 0, rh = 0; const pos = cells.map((c) => { if (x + c.width + 2 > AW) { x = 0; y += rh + 2; rh = 0; } const p = [x + 1, y + 1, c.width, c.height]; x += c.width + 2; rh = Math.max(rh, c.height); return p; });
+    let AH = 8; while (AH < y + rh + 2) AH *= 2;
+    const at = ART.cnv(AW, AH), g = at.getContext('2d'); cells.forEach((c, i) => g.drawImage(c, pos[i][0], pos[i][1]));
+    const mt = X.phong({ map: X.tx(at), emissiveMap: X.tx(at), emissive: new T.Color(0xffffff), emissiveIntensity: 0, alphaTest: 0.5, side: T.DoubleSide });
+    const uvOf = (ci) => { const p = pos[ci]; return [p[0] / AW, 1 - (p[1] + p[3]) / AH, (p[0] + p[2]) / AW, 1 - p[1] / AH]; };
+    const groups = {};
+    W.crowd = { groups, anims: [], list, mt };
+    list.forEach((e, i) => {
+      const w0 = e[3] || '', G = groups[w0] || (groups[w0] = { when: w0, pos: [], uv: [], blob: [], items: [] });
+      const ci = need(e[2], 0), p = pos[ci], w = p[2] * u, h = p[3] * u, x0 = e[0], z0 = e[1], y0 = X.hAt(W, x0, z0) + (e[6] || 0), lie = /^lie:/.test(e[2]), t = lie ? 1.25 : tilt;
+      const ct = Math.cos(t), st = Math.sin(t), q = G.pos.length / 3;
+      [[-w / 2, 0], [w / 2, 0], [-w / 2, h], [w / 2, h]].forEach(([a, b]) => G.pos.push(x0 + a, y0 + b * ct, z0 - b * st));
+      const r = uvOf(ci); G.uv.push(r[0], r[1], r[2], r[1], r[0], r[3], r[2], r[3]);
+      if (!lie) { const bw = w * 0.62, bd = FW * 0.3; [[-bw / 2, -bd / 2], [bw / 2, -bd / 2], [-bw / 2, bd / 2], [bw / 2, bd / 2]].forEach(([a, b]) => G.blob.push(x0 + a, y0 + 0.022, z0 + b)); }
+      G.items.push(e);
+      if (e[5]) W.crowd.anims.push({ G, q, e, frames: Array.from({ length: e[5][1] }, (_, f) => uvOf(need(e[2], f))), per: e[5][0], ph: i * 997, cur: 0 });
+    });
+    Object.keys(groups).forEach((k) => {
+      const G = groups[k], n = G.pos.length / 12, ix = [], bx = [];
+      for (let i = 0; i < n; i++) ix.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 2, i * 4 + 1, i * 4 + 3);
+      const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(G.pos, 3)); geo.setAttribute('uv', new T.Float32BufferAttribute(G.uv, 2)); geo.setIndex(ix); geo.computeVertexNormals();
+      const nrm = geo.attributes.normal; for (let i = 0; i < nrm.count; i++) nrm.setXYZ(i, 0, Math.sin(tilt), Math.cos(tilt));   // 法線朝鏡頭（跟立牌一樣受光）
+      G.mesh = new T.Mesh(geo, mt); G.mesh.castShadow = false; G.mesh.receiveShadow = false; G.mesh.userData.o3ov = 1; G.mesh.frustumCulled = false; W.scene.add(G.mesh);
+      const nb = G.blob.length / 12;
+      if (nb) { for (let i = 0; i < nb; i++) bx.push(i * 4, i * 4 + 2, i * 4 + 1, i * 4 + 1, i * 4 + 2, i * 4 + 3); const bg = new T.BufferGeometry(), buv = []; for (let i = 0; i < nb; i++) buv.push(0, 0, 1, 0, 0, 1, 1, 1); bg.setAttribute('position', new T.Float32BufferAttribute(G.blob, 3)); bg.setAttribute('uv', new T.Float32BufferAttribute(buv, 2)); bg.setIndex(bx); G.shadow = new T.Mesh(bg, W.blobMat); G.shadow.renderOrder = 1; G.shadow.userData.o3ov = 1; W.scene.add(G.shadow); }
+    });
+  }
+  function animate(W, now) {
+    const C = W.crowd; if (!C) return;
+    C.anims.forEach((a) => {
+      if (!a.G.mesh.visible) return;
+      const f = Math.floor((now + a.ph) / a.per) % a.frames.length; if (f === a.cur) return; a.cur = f;
+      const r = a.frames[f], uv = a.G.mesh.geometry.attributes.uv, o = a.q; uv.setXY(o, r[0], r[1]); uv.setXY(o + 1, r[2], r[1]); uv.setXY(o + 2, r[0], r[3]); uv.setXY(o + 3, r[2], r[3]); uv.needsUpdate = true;
+    });
+  }
+
+  // ================== 積水裡的燈影 ==================
+  function reflections(W) {
+    const A = W.A, T = X.T(), cam = W.cam.position, out = [];
+    const mt = {};
+    (A.puddles || []).forEach((pd, j) => {
+      const py = X.hAt(W, pd[0], pd[1]) + 0.02;
+      (A.lights || []).forEach((l) => {
+        // 鏡像點落在水面上的哪裡；燈離這攤水夠近（4 單位內）就算看得到，落在水外的拉回水邊（積水小、燈影拉長，近似就好）
+        if (Math.hypot(l[0] - pd[0], l[2] - pd[1]) > 4) return;
+        const M = [l[0], 2 * py - l[1], l[2]], k = (py - cam.y) / (M[1] - cam.y), P = [cam.x + (M[0] - cam.x) * k, cam.z + (M[2] - cam.z) * k];
+        let q = Math.hypot((P[0] - pd[0]) / pd[2], (P[1] - pd[1]) / pd[3]); if (q > 0.6) { P[0] = pd[0] + (P[0] - pd[0]) * 0.6 / q; P[1] = pd[1] + (P[1] - pd[1]) * 0.6 / q; }
+        const c = new T.Color(l[3]), key = c.getHexString(), m = mt[key] || (mt[key] = new T.MeshBasicMaterial({ map: X.tx(ART.dotTex('#ffffff', true)), color: c, transparent: true, opacity: 0.85, blending: T.AdditiveBlending, depthWrite: false, fog: false }));
+        const r = new T.Mesh(new T.PlaneGeometry(Math.min(pd[2], 0.3 + l[4] * 0.08), Math.min(pd[3] * 2.2, 0.5 + l[4] * 0.15)), m); r.rotation.x = -Math.PI / 2; r.position.set(P[0], py, P[1]); r.renderOrder = 3; r.userData = { o3ov: 1, owner: l[7], pd: j }; r.visible = false; W.scene.add(r); out.push(r);
+      });
+    });
+    W.refl = out;
+  }
+
+  // ================== 接上場景 ==================
+  X.onBuild.push((W) => {
+    crowd(W);
+    W.timed = (W.A.timed || []).map(([w, props], j) => { const T = X.T(), G = new T.Group(); props.forEach((p, i) => G.add(X.prop(W, p, 600 + j * 40 + i))); props.forEach((p, i) => { const y = X.hAt(W, p[1], p[0] === 'hang' ? p[3] : p[2]); G.children[i].position.y += y; }); const B = X.bake(G); B.userData.when = w; W.scene.add(B); return B; });
+  });
+  function onLayout(C) {
+    const W = C.W; if (!W.crowd && !W.timed && !W.glows && !W.A.puddles) return;
+    if (!W.refl && (W.St.wet || W.A.reflect)) reflections(W);   // 鏡頭第一次擺好才算（倒影跟著鏡頭的位置）
+    const t = tagsOf(W, C.S), sh = W.shut || {}, m = SD.MOOD[W.phase] || SD.MOOD.day; W.tags = t;
+    if (W.crowd) Object.keys(W.crowd.groups).forEach((k) => { const G = W.crowd.groups[k], v = when(G.when, t); G.mesh.visible = v; if (G.shadow) G.shadow.visible = v; });
+    (W.timed || []).forEach((B) => (B.visible = when(B.userData.when, t)));
+    const fe = W.phase === 'night' ? 0.34 : W.phase === 'dusk' ? 0.14 : 0;   // 夜裡的人：一點自亮（燈影裡看得出衣色與動作，不糊成一團黑）
+    if (W.crowd) { W.crowd.mt.emissiveIntensity = fe; }
+    (W.decor || []).forEach((m) => { const mt = m.material; if (!/^~/.test(m.userData.v || '')) return; if (mt.emissiveMap !== mt.map) { mt.emissiveMap = mt.map; mt.emissive.setHex(0xffffff); mt.needsUpdate = true; } mt.emissiveIntensity = fe; });
+    (W.glows || []).forEach((q) => { const on = !q.owner || !sh[q.owner], k = on ? (q.k ? q.k[W.phase] || 0 : W.phase === 'night' ? 1 : W.phase === 'dusk' ? 0.4 : 0) : 0; if (q.basic) q.mt.opacity = k ? q.basic[1] * k : q.basic[0]; else q.mt.emissiveIntensity = k; });
+    const lit = m.lamp > 0.5, wet = !!(W.wx && W.wx.wet || W.St.wet);
+    (W.refl || []).forEach((r) => (r.visible = lit && wet && !sh[r.userData.owner]));
+  }
+  X.onLayout.push(onLayout);
+  X.onFrame.push((now) => {
+    const C = X.cur(); if (!C) return false; const W = C.W;
+    animate(W, now);
+    (W.blinks || []).forEach((b) => {
+      const s = now / 1000, night = W.phase === 'night' || W.phase === 'dusk';
+      if (b.kind === 'spark') b.m.opacity = night && (Math.sin(s * 7.1) + Math.sin(s * 3.3)) > 1.6 ? 0.9 : 0;
+      else if (b.kind === 'broken') b.m.emissiveIntensity = night ? ((Math.floor(s * 3) * 7) % 11 < 4 ? 0 : 1.1) : 0.1;
+      else if (b.kind === 'soul') b.m.emissiveIntensity = (night ? 1 : 0.35) * (0.75 + 0.25 * Math.sin(s * 5.3) * Math.sin(s * 2.1));
+      else if (b.kind === 'pulse') b.m.opacity = b.on ? 0.3 + 0.3 * Math.max(0, Math.sin(s * 2.4)) : 0;
+    });
+    return false;
+  });
+  X.when = when; X.tagsOf = tagsOf;
+  // 測試用：背景人（現在看得見的：幾個人、哪幾組、姿勢）、照何時開關的擺件、積水裡的倒影
+  L3._kit = {
+    state() {
+      const C = X.cur(); if (!C) return null; const W = C.W, out = { people: 0, groups: {}, poses: [], vars: [], timed: [], refl: 0, tags: Object.keys(W.tags || {}) };
+      const add = (spec, grp) => { const q = spec.split(':'), n = q[0] === 'drag' ? 3 : q[0] === 'beast' ? 0 : 1; out.people += n; if (grp) out.groups[grp] = (out.groups[grp] || 0) + n; if (n) { out.poses.push(q[0]); out.vars.push(q[0] === 'drag' ? q[1] + '+' + q[2] : q[1]); } };
+      if (W.crowd) Object.keys(W.crowd.groups).forEach((k) => { const G = W.crowd.groups[k]; if (G.mesh.visible) G.items.forEach((e) => add(e[2], e[4])); });
+      (W.decor || []).forEach((m) => { if (m.visible && /^~/.test(m.userData.v || '')) add(m.userData.v.slice(1), m.userData.grp); else if (m.visible) add('stand:' + m.userData.v, m.userData.grp); });
+      (W.timed || []).forEach((B, i) => { if (B.visible) out.timed.push(i); });
+      out.refl = (W.refl || []).filter((r) => r.visible).length;
+      return out;
+    },
+    // 近看（截圖用）：鏡頭對準 (x, z)、寬 w；名牌與點擊框先藏起來。不帶參數＝回到原本（重畫一次）
+    look(x, z, w) {
+      const C = X.cur(); if (!C) return; const W = C.W, el = C.el;
+      if (x === undefined) { Array.from(el.children).forEach((e) => { if (e._lk !== undefined) { e.style.visibility = e._lk; delete e._lk; } }); const K0 = window.SHL && window.SHL._k; if (K0) K0.emit(); return; }
+      Array.from(el.children).forEach((e) => { if (!e.matches('[data-testid=stage3d]') && e._lk === undefined) { e._lk = e.style.visibility; e.style.visibility = 'hidden'; } });
+      const A = W.A, c = A.cam, p = c.pitch * Math.PI / 180, asp = X.VW / W.h, D = w / (2 * Math.tan(c.fov * Math.PI / 360) * asp), y = X.hAt(W, x, z) + 1.1;
+      W.cam.position.set(x, y + Math.sin(p) * D, z + Math.cos(p) * D); W.cam.lookAt(x, y, z); W.cam.updateMatrixWorld(); L3._t.draw();
+    },
+    // 讀像素：把場景（不經後製）畫到一張圖上，回傳世界座標各點投影處的顏色 [r, g, b]（hide＝先藏起來的東西）
+    px(pts, hide) {
+      const C = X.cur(); if (!C) return null; const W = C.W, T = X.T(), R = S3.renderer(), w = X.VW, h = W.h, rt = new T.WebGLRenderTarget(w, h);
+      (hide || []).forEach((o) => (o.visible = false));
+      R.setRenderTarget(rt); R.render(W.scene, W.cam); const b = new Uint8Array(w * h * 4); R.readRenderTargetPixels(rt, 0, 0, w, h, b); R.setRenderTarget(null); rt.dispose();
+      (hide || []).forEach((o) => (o.visible = true));
+      return pts.map((p) => { const q = X.scr(W, p[0], p[1], p[2]), x = Math.round(q[0]), y = Math.round(h - 1 - q[1]); let r = 0, g = 0, bl = 0, n = 0; for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const o = ((y + j) * w + x + i) * 4; if (o < 0 || o >= b.length) continue; r += b[o]; g += b[o + 1]; bl += b[o + 2]; n++; } return [Math.round(r / n), Math.round(g / n), Math.round(bl / n), Math.round(q[0]), Math.round(q[1])]; });
+    },
+  };
+})();
