@@ -44,8 +44,11 @@ const at = async (page, id, scene, hour, art3) => {
   await page.waitForTimeout(150);
 };
 async function open(page, url) {
-  await page.goto(url); await page.waitForSelector('[data-testid=town]');
-  if (/art=3/.test(url)) await s3Ready(page);
+  for (let i = 0; i < 6; i++) {   // 機器忙時立體場景偶爾判成「太慢」退回：重開（跟 e2e-devart3j 一樣）
+    await page.goto(url); await page.waitForSelector('[data-testid=town]');
+    if (!/art=3/.test(url) || (await s3Ready(page)) === 'ready') return;
+    console.log('      （立體場景退回了：' + await page.evaluate(() => window.SHL_STAGE3D.why()) + '，重開）');
+  }
 }
 const frames = (page, ms) => page.evaluate((ms) => new Promise((res) => { const fr = []; let last = performance.now(); const t0 = last; const f = (t) => { fr.push(t - last); last = t; if (t - t0 > ms) return res(fr.slice(3)); requestAnimationFrame(f); }; requestAnimationFrame(f); }), ms);
 const dupIds = (page) => page.evaluate(() => { const c = {}; document.querySelectorAll('[data-testid]').forEach((e) => { const k = e.getAttribute('data-testid'); c[k] = (c[k] || 0) + 1; }); return Object.keys(c).filter((k) => c[k] > 1); });
