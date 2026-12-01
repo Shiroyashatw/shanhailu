@@ -57,7 +57,7 @@ window.SHL_TALK = (function () {
     return '<button class="' + cls + '"' + (x.off ? ' disabled' : '') + at + ' data-testid="' + esc(x.tid) + '" data-grp="' + x.grp + '"' + (i < 9 ? ' data-n="' + (i + 1) + '"' : '') + (x.note ? ' title="' + esc(x.note) + '"' : '') + '>'
       + '<b>' + esc(x.label) + '</b>' + (sub ? '<small' + (x.off ? ' class="red"' : '') + '>' + esc(sub) + '</small>' : '') + '</button>';
   }
-  function panel(S, who, ctx, tid) {
+  function panel(S, who, ctx, tid, up) {
     const CH = W('SHL_CHILD'), N = W('SHL_NPC'), isKid = !!(CH && who === CH.NPC), St = STR(), GN = D.PPL.GNAME;
     const L = P().acts(who, ctx);
     const p = isKid ? CH.curKid() : N && N.holderOf ? N.holderOf(who) : null;
@@ -75,7 +75,7 @@ window.SHL_TALK = (function () {
     }
     const sayT = ctx.bid ? S.say && S.say.text : S.say && S.say.npc === who && S.say.text;
     const ico = isKid ? (W('SHL_ICONS') && W('SHL_ICONS').has('fig_child') ? '<i class="px ic-fig_child" style="width:112px;height:112px"></i>' : '<span class="gl nofc">孩</span>') : face(who, 112);
-    let h = '<div class="sdlg tkp' + (ctx.bid ? ' inbld' : '') + '" data-testid="' + tid + '" data-who="' + esc(who) + '"' + (isKid ? ' data-kid="' + (p ? p.pid : '') + '"' : '') + '>';
+    let h = '<div class="sdlg tkp' + (ctx.bid ? ' inbld' : '') + (up ? ' up' : '') + '" data-testid="' + tid + '" data-who="' + esc(who) + '"' + (isKid ? ' data-kid="' + (p ? p.pid : '') + '"' : '') + '>';
     h += '<div class="tkhead"><div class="sface tkface">' + ico + '</div><div class="sname tkname">' + name + '<span class="sub">' + sub + '</span></div>';
     h += '<div class="stext tksay" data-testid="say">' + esc(sayT || '……') + '</div>';
     h += '<div class="tkside" data-testid="talk-side">' + side(S, who, p) + '</div></div>';
@@ -93,7 +93,7 @@ window.SHL_TALK = (function () {
     return h + '</div>';
   }
   function bldHtml(S) { if (!bldOpen(S)) return ''; return panel(S, G.bld().npc, { where: 'bld', bid: S.townTab }, 'talk-panel'); }
-  function streetHtml(S) { return panel(S, S.street, { where: 'street' }, 'street-dialog'); }
+  function streetHtml(S, up) { return panel(S, S.street, { where: 'street' }, 'street-dialog', up); } // up：人站在下半條街，面板貼上緣（UI2-f）
 
   // ---------- 動作 ----------
   function focus(sel) { const f = () => { const el = document.querySelector(sel); if (el) el.focus({ preventScroll: true }); }; f(); setTimeout(f, 0); } // 重畫是同步的；按鍵觸發時那一下的預設動作之後再補一次

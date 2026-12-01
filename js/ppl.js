@@ -30,7 +30,7 @@ window.SHL_PPL = (function () {
     if (sm) sm.remove();
     const off = !!el.disabled || el.classList.contains('dis') || el.classList.contains('off');
     const dact = el.getAttribute('data-act');
-    return { k: tid, tid, grp: r ? r[1] : T().OTHER, act: dact || (r && r[2]) || 'normal', label: el.textContent.trim(), note, off, why: off ? whyOf(note) : '',
+    return { k: tid, tid, grp: r ? r[1] : T().OTHER, act: dact || (r && r[2]) || 'normal', label: (T().LABEL && T().LABEL[tid]) || el.textContent.trim(), note, off, why: off ? whyOf(note) : '',
       a: el.getAttribute('data-a'), v: el.getAttribute('data-v'), dact, gold: el.classList.contains('gold') };
   }
   // 打點（npcb2.acts）的一項：沒有鈕，testid 沿用事件畫面的 ev-<k>

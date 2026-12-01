@@ -28,6 +28,7 @@ html.feel-danger.feel-fx body::after { animation: flvig 1.6s ease-in-out infinit
 .epitaph .feel-why { font-size: 12px; color: var(--ink-2); line-height: 1.5; }
 
 /* 共用橫幅 */
+body:has(.bphead) #feel-banners { top: auto; bottom: 112px; } /* DEV-UI2-f：在建築裡時橫幅移到主體下緣（不蓋建築名與掌櫃的話） */
 #feel-banners { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 60; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
 .feel-banner { min-width: 260px; max-width: 640px; padding: 8px 22px; text-align: center; font-family: var(--serif); font-size: 17px; letter-spacing: 1px; color: var(--gold); background: linear-gradient(#2a251d, #171512); border: 3px double var(--gold-d); box-shadow: 0 4px 14px rgba(0, 0, 0, .6); }
 .feel-banner.quest { color: #9fd8b8; border-color: var(--jade); }

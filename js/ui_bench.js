@@ -129,7 +129,10 @@ window.SHL_BENCH = (function () {
       const sub = teach ? '學 ' + teach.cost + ' 兩' : lk.length ? '缺' + lk.map((l) => l.split(' ')[0]).join('、') : CR().condText(sk, Rx);
       h += '<div class="frec' + (lk.length || teach ? ' dim' : '') + (on ? ' on' : '') + '" data-a="' + act + '" data-v="' + sk + ':' + Rx.id + '" data-testid="' + (teach ? 'flearn-' : 'frec-') + Rx.id + '" tabindex="0" title="' + esc(Rx.name + '（' + T.recipeGrades[Rx.grade].name + '）：' + Rx.eff + '。條件：' + CR().condText(sk, Rx) + (lk.length ? '。缺：' + lk.join('、') : '')) + '" style="' + pos(x, y, pk ? 151 : 190, 36) + '"><b>' + Rx.name + '<i class="rg rg-' + Rx.grade + '">' + T.recipeGrades[Rx.grade].name + '</i></b><span>' + esc(sub) + '</span></div>';
     });
-    h += '</div></div></div>';
+    h += '</div>';
+    const ft = X.foot && X.foot[sk], XD = ft && CR().dex(sk); // UI2-f：先選圖樣的（鍛爐、皮架）整頁最底下原本空著：放原本鍛爐列、皮架列上的那兩行說明
+    if (ft && rows <= 2) h += '<div class="bn-foot" data-testid="bench-foot" style="top:' + (58 + 22 + rows * 40 + 248) + 'px"><p>' + esc(ft) + '</p><p>' + esc(tx(X.footDex[sk], { name: XD.name, rk: XD.recKnown, ra: XD.recAll, f: XD.found, a: XD.all })) + '</p></div>';
+    h += '</div></div>';
     return h;
   }
   // 行囊裡能用的材料（同 SHL_CRAFT.panel；多記行囊第幾格，給拖放用）
@@ -310,7 +313,7 @@ window.SHL_BENCH = (function () {
     if (L.sk !== 'yao') return Object.assign(ST[L.sk](L, t, seg.k, u, ub, target), { t, seg: seg.k, ub, smokeT: t, grade: L.station.grade || 'white', src: L.station.src === 'bld' ? 'bld' : 'wild', place: placeOf(L.station), kind: L.station.id, lead: L.lead, method: L.method }); // UI2-e
     const blown = L.blast && (seg.k === 'out' || (seg.k === 'boil' && ub >= 0.7));
     const o = { t, grade: L.station.grade || 'white', src: L.station.src === 'bld' ? 'bld' : 'wild', place: placeOf(L.station), fire: 0.12, lid: { dx: 0, dy: 0 }, broth: null, bubble: 0, steam: 0, smoke: 0, glow: null, glowA: 0, spark: 0, broken: blown, flash: 0, seg: seg.k, ub };
-    const lift = { dx: 22, dy: -13 };
+    const lift = { dx: 24, dy: -4 }; // UI2-f：掀開的爐蓋斜靠在爐口邊上（原本 dy −13 懸在半空）
     if (seg.k === 'feed') { const e = ease(t / 0.15); o.lid = { dx: lift.dx * e, dy: lift.dy * e }; o.broth = '#14100c'; }
     else if (seg.k === 'fire') { o.lid = lift; o.fire = lerp(0.12, lv, ease(u)); o.broth = mixHex('#14100c', target[1], u); o.bubble = 0.1; }
     else if (seg.k === 'boil') {

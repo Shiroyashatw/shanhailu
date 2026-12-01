@@ -2,6 +2,7 @@
  * 上：立繪、名字與身分、他說的話、右邊關係欄；下：五組（說話、打聽、交易、人情、下手）的選項，不能做的反灰寫原因。 */
 .sdlg.tkp { left: 6px; top: auto; bottom: 4px; width: 784px; height: auto; max-height: 302px; display: flex; flex-direction: column; padding: 0; z-index: 7; background: #131210; }
 .sdlg.tkp.inbld { top: 138px; bottom: auto; height: 498px; max-height: none; }
+.sdlg.tkp.up { top: 40px; bottom: auto; } /* DEV-UI2-f：街上的人站在下半條街時，面板改貼上緣（地名、離開鈕底下） */
 .tkp .tkhead { position: relative; flex: none; height: 104px; border-bottom: 1px solid var(--line-soft); background: linear-gradient(#1f1c17, #171512); }
 .tkp.inbld .tkhead { height: 136px; }
 .tkp .sface.tkface { left: 10px; top: 9px; width: 86px; height: 86px; border-color: var(--gold-d); }

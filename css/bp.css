@@ -58,3 +58,14 @@ button.bpcell.red { color: var(--red); border-color: var(--red); }
 .bpovb h2 { margin: 4px 0 8px; font-size: 15px; }
 .bpovb .jbody, .bpovb .rtpanel, .bpovb .lawpanel { flex: 1 1 auto; min-height: 0; height: auto; } /* 捲動的還是原本那一塊，只是高度跟著子頁 */
 .bpbody .ttl { z-index: 1; } /* 貨架分頁鈕在標題列上，原本被下面的貨架蓋住（量出來的） */
+/* DEV-UI2-f：首頁卡片底下、只有一頁的小頁底下的「這裡」（每張卡的完整說明、你聽說過的門路、這一帶還有哪幾棟） */
+.bpinfo { position: absolute; left: 0; width: 784px; bottom: 22px; overflow: hidden; padding: 12px 12px 0; box-sizing: border-box; border-top: 1px solid var(--line-soft); }
+.bppage .bpinfo { bottom: 4px; }
+.bppage:not(.abs) .bpinfo { position: static; margin-top: 14px; }
+.bpinfo h4 { margin: 0 0 6px; font-family: var(--serif); font-size: 14px; font-weight: 400; color: var(--gold); letter-spacing: 1px; }
+.bpinfo p { margin: 0 0 10px; font-size: 13px; line-height: 21px; color: var(--ink-2); }
+.bpinfo p b { margin-right: 10px; color: var(--ink); }
+.bpinfo p + h4 { margin-top: 14px; }
+.bpinfo .bpnear { color: var(--ink-3); }
+.bpov .bpovb > h2:first-child { display: none; } /* 標題已寫在上面那一條（不寫兩次） */
+.bpinfo p span { color: var(--ink-3); }

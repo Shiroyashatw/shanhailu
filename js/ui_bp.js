@@ -28,7 +28,7 @@ window.SHL_BP = (function () {
   const label = (el) => el.textContent.trim();
   function row(el) { // 子頁的一列：原本那顆鈕＋它的說明（title）
     el.removeAttribute('style'); el.classList.add('btn');
-    const note = el.getAttribute('title') || '';
+    const note = el.getAttribute('title') || STR().noteOf[el.getAttribute('data-testid')] || ''; // UI2-f：原本的鈕沒寫說明的（偵察），補一行
     return '<div class="bprow">' + el.outerHTML + (note ? '<span class="bpnote">' + esc(note) + '</span>' : '') + '</div>';
   }
   // 跟掌櫃的人情（借宿、引薦…）與打點：在對話面板（js/ui_talk.js，DEV-UI2-c）；標頭只留「打點」那顆（點了打開對話面板）
@@ -75,7 +75,7 @@ window.SHL_BP = (function () {
         if (B.type === 'inn') return irow(svc('rest', '宿', '歇一夜', c.rest + ' 兩・' + sl + '・侵蝕 −10', 'inn-rest') + svc('soup', '食', '熱湯', tx(D.TIME_STR.soupSub, { cost: c.soup, food: D.TIME.SOUP.food, cold: '−' + -D.TIME.SOUP.cold }), 'inn-soup'));
         if (B.type === 'tea') return irow(svc('tea', '茶', '粗茶', c.tea + ' 兩・疲累 −10、飽食 +10') + svc('nap', '歇', '歇腳', c.nap + ' 兩・2 小時・疲累 −20'));
         if (B.type === 'medic') return irow(svc('bunk', '鋪', '睡通鋪', (c.bunk ? c.bunk + ' 兩' : '免費') + '・' + sl));
-        return irow(svc('lodge', '宿', '借宿', c.lodge + ' 兩・' + sl, 'svc-lodge')) + '<div class="note" style="top:76px" data-testid="lodge-note">睡一夜：疲累清零、寒意歸 0、生命 +30。帳子角落有幾張草蓆，撿骨師不問你是誰，也不問你從哪來。</div>';
+        return irow(svc('lodge', '宿', '借宿', c.lodge + ' 兩・' + sl, 'svc-lodge')) + '<div class="note" style="top:76px" data-testid="lodge-note">' + esc(tx(STR().lodge[S.townTab === 'sg_tent' ? 'tent' : 'bunk'], { who: (D.NPCS[B.npc] && D.NPCS[B.npc].name) || '主人家' })) + '</div>'; // UI2-f：說明照所在地（原本每處都寫撿骨師）
       },
     },
     hear: { // 客棧、茶攤打聽傳聞（酒肆的黑話問路也在這）；鴉巢回報見聞、問天、辨傳聞
@@ -231,11 +231,43 @@ window.SHL_BP = (function () {
   }
 
   // ---------- 首頁：入口卡 248×112，一列三張 ----------
+  const descOf = (S, B, e) => { const N = P().ENTRY[e.k] || {}; return e.E.desc ? e.E.desc(S, B, e.els, e.arg) : e.els && e.k !== 'diag' ? (N.desc ? N.desc + '：' : '') + e.els.map(label).join('・') : N.desc || ''; };
+  // UI2-f：買賣卡底下列貨架上有什麼、工作台卡底下列會的圖譜（現有的資料，只讀；寫不下的用…）
+  const cut = (a, n) => (a.length > n ? a.slice(0, n).join('・') + '…' : a.join('・'));
+  function peek(e) {
+    if (e.k === 'shop') { const r = G.shopRows(); return (r.length ? STR().peekShop + cut(r.map((x) => G.itemName(x.it) + ' ' + G.buyPrice(x)), 12) + '\n' : '') + STR().peekBuy + U.buyWhat(G.bld()); }
+    const c = G.innCost(), X = STR();
+    if (e.k === 'stay') return ({ inn: '歇一夜 ' + c.rest + ' 兩・熱湯 ' + c.soup + ' 兩', tea: '粗茶 ' + c.tea + ' 兩・歇腳 ' + c.nap + ' 兩', bone: '借宿 ' + c.lodge + ' 兩一夜', medic: '睡通鋪 ' + (c.bunk ? c.bunk + ' 兩' : '免費') }[G.bld().type] || '');
+    if (e.k === 'hear') return G.bld().type === 'crow' ? '回報見聞 ' + c.report + ' 兩一條・辨傳聞 ' + c.judge + ' 兩一則' : X.peekRumor + (G.state.rumors.length ? G.state.rumors.map((r) => D.NODES[r.node].name + '的' + D.RUMOR.kinds[r.kind].name).join('・') : X.peekNoRumor);
+    if (e.k === 'learn' && G.bld().type === 'crow') return '學〈鴉影〉 ' + c.yaying + ' 兩・鴉衛聲望 14';
+    if (e.k === 'diag' && e.els) return e.els.map(label).join('・');
+    if (e.els) return e.els.filter((el) => el.getAttribute('title')).map((el) => label(el) + '：' + el.getAttribute('title')).join('\n'); // 暗處、學藝：有說明的鈕每顆一行（鈕自己的說明）
+    if (e.k === 'bench') { const ns = e.arg === 'yao' ? G.knownRecipes().filter((r) => r.kind === 'med').map((r) => r.name) : CRA().knownList(e.arg).map((id) => (CRA().recipe(e.arg, id) || {}).name).filter(Boolean); return ns.length ? STR().peekRec + cut(ns, 10) : ''; }
+    return '';
+  }
+  // UI2-f：卡片底下（或只有一頁的小頁底下）的「這裡」：每張卡一行完整說明、門路裡你聽說過而且指到這棟的事、這一帶還有哪幾棟（都是現有的字，只讀）
+  function info(S, B, list, top) {
+    const X = STR(), GW = D.GUIDE && D.GUIDE.WAYS, hd = (S.guide && S.guide.h) || {};
+    const heard = GW ? Object.keys(GW).filter((k) => hd[k] && GW[k].go && GW[k].go.bld === S.townTab && GW[k].text).map((k) => GW[k].text) : [];
+    const near = Object.keys(D.BUILDINGS).filter((b) => b !== S.townTab && D.BUILDINGS[b].place === B.place).map((b) => D.BUILDINGS[b].name);
+    let h = '';
+    if (list.length) h += '<h4>' + X.infoCan + '</h4>' + list.map((e) => '<p><b>' + esc(glyphOf(e.id) + ' ' + nameOf(e.id)) + '</b>' + esc(descOf(S, B, e)) + (peek(e) ? '<br><span>' + esc(peek(e)).replace(/\n/g, '<br>') + '</span>' : '') + '</p>').join('');
+    const RT = W('SHL_ROUTE'), F = B.faction && D.FACTIONS[B.faction], gs = RT ? RT.routesAt(S.townTab) : [];
+    const who = gs.map((f) => { const rk = RT.rankOf(f); return tx(X.infoGuild, { f: RT.fname(f), rk: rk >= 0 ? RT.rankName(f, rk) : X.unjoined }); }).concat(F ? [tx(X.infoFac, { f: F.name, n: Math.floor(G.repOf(B.faction)) })] : []);
+    const FV = W('SHL_FAVOR'); if (FV && D.FAVOR && D.FAVOR.PLACES[S.loc]) who.push(FV.noteText(S.loc)); // 地方那一格的說明
+    if (who.length) h += '<h4>' + X.infoWho + '</h4>' + who.map((t) => '<p>' + esc(t) + '</p>').join(''); // 陣營、行會與你的身分：狀態列頭兩格點進去是什麼
+    const DY = W('SHL_DYN'), dl = DY ? DY.bldList(S.townTab) : [];
+    if (dl.length) h += '<h4>' + X.infoDyn + '</h4><p>' + esc(dl.map((o) => o.label + (o.off ? '（' + (o.note || STR().shut) + '）' : '')).join('・')) + '</p>'; // 動靜那一格點進去有什麼（同一份清單）
+    if (heard.length) h += '<h4>' + X.infoHeard + '</h4>' + heard.slice(0, 3).map((t) => '<p>' + esc(t) + '</p>').join('');
+    const lore = (D.PLACES[B.place] && D.PLACES[B.place].desc) || ((G.LORE && G.LORE().VISIT[B.place]) || '').replace(/^來到[^。]*。/, ''); // 這一帶是什麼樣子（地點自己的說明：城鎮的 desc、小地點第一次來時那一句）
+    if (lore || near.length) h += '<h4>' + X.infoHere + '</h4>' + (lore ? '<p>' + esc(lore) + '</p>' : '') + (near.length ? '<p class="bpnear">' + esc(tx(X.infoNear, { list: near.join('・') })) + '</p>' : '');
+    return h ? '<div class="bpinfo" data-testid="bp-info"' + (top >= 0 ? ' style="top:' + top + 'px"' : '') + '>' + h + '</div>' : '';
+  }
   function home(S, B, list) {
     let h = '';
     list.forEach((e, i) => {
-      const off = cardOff(S, e), N = P().ENTRY[e.k] || {};
-      const d0 = e.E.desc ? e.E.desc(S, B, e.els, e.arg) : e.els && e.k !== 'diag' ? (N.desc ? N.desc + '：' : '') + e.els.map(label).join('・') : N.desc || '';
+      const off = cardOff(S, e);
+      const d0 = descOf(S, B, e);
       const desc = d0.length > 30 ? d0.slice(0, 29) + '…' : d0; // 卡上兩行放得下 30 字（不靠 CSS 裁字，版面稽核才不會算它被裁）
       const note = off && shutOf(e) && isShut(S) ? G.closedTag(S.townTab) : e.E.note ? e.E.note(S, B, e.els, e.arg) : e.els && e.els.length > 1 ? e.els.length + ' 項' : '';
       const [a, v] = isAct(e.E) ? e.E.av(e.arg, S) : ['bp', 'go:' + e.id], tid = e.E.tid ? e.E.tid(e.arg) : 'bp-card-' + e.k;
@@ -244,6 +276,7 @@ window.SHL_BP = (function () {
         + (e.E.extra ? e.E.extra(S, (i % 3) * 264, Math.floor(i / 3) * 124, off, e.arg) : ''); // 卡上的捷徑（4.2）：跟卡並排，不包在卡裡
     });
     if (!list.length) h += '<p class="bpnone">' + STR().none + '</p>';
+    h += info(S, B, list.length > 3 ? [] : list, Math.ceil(Math.max(1, list.length) / 3) * 124 + 4); // 兩列卡時底下只剩一點地方：只放門路與附近
     return h + '<div class="bpkeys">' + tx(STR().keys, { n: Math.max(1, list.length), out: D.PLACES[S.loc] ? STR().street : STR().out }) + '</div>';
   }
   // ---------- 子頁 ----------
@@ -252,11 +285,15 @@ window.SHL_BP = (function () {
     // 只有一個入口：不出首頁、不放「‹ 首頁」那一條，子頁佔滿主體（麵包屑在標頭）
     let h = one ? '' : '<div class="bpbar"><button class="btn bpback" data-a="bp" data-v="home" data-testid="bp-home" data-bpf="1">' + STR().back + '<small>Esc</small></button><b>' + esc(glyphOf(s)) + ' ' + esc(nameOf(s)) + '</b></div>';
     h += '<div class="bppage' + (hOf(E, S, B, arg) ? ' abs' : '') + (one ? ' one' : '') + '" data-testid="bp-sub-' + k + '">';
+    const hh = hOf(E, S, B, arg);
     if (k === 'dyn') h += dynPage(S);
-    else if (E.html) h += E.html(S, B, arg);
+    else if (E.html) h += E.html(S, B, arg) + (one && hh && hh <= 300 && k !== 'hear' ? info(S, B, [], hh + 12) : ''); // UI2-f：只有一頁的小頁（遠望、祭祀、通鋪…）底下也放「這裡」
     else {
+      const N = P().ENTRY[k] || {};
       if (k === 'place') { const FV = W('SHL_FAVOR'); if (FV && D.FAVOR.PLACES[S.loc]) h += '<p class="bpline">' + esc(FV.noteText(S.loc)) + '</p>'; }
+      else if (N.desc) h += '<p class="bpline">' + esc(N.desc) + '</p>'; // UI2-f：看診、暗處、學藝這種只有幾顆鈕的子頁，先寫一句這裡是做什麼的
       h += rows(e ? e.els : E.btns(S, B));
+      if (one) h += info(S, B, [], -1);
     }
     return h + '</div>';
   }
@@ -286,8 +323,10 @@ window.SHL_BP = (function () {
   function ovHtml(S) {
     if (!ovIn(S)) return '';
     const k = S.overlay, id = OV[k], RT = W('SHL_ROUTE'), LW = W('SHL_LAW');
-    return '<div class="overlay bpov" data-testid="overlay-' + k + '"><div class="bpbar"><button class="btn bpback" data-a="overlay" data-v="' + k + '" data-testid="bp-home" data-bpf="1">' + STR().back + '<small>Esc</small></button><b>' + esc(glyphOf(id)) + ' ' + esc(nameOf(id)) + '</b></div>'
-      + '<div class="bpovb">' + (k === 'route' ? (RT ? RT.overlayHtml(S) : '') : LW ? LW.overlayHtml(S) : '') + '</div></div>';
+    const body = k === 'route' ? (RT ? RT.overlayHtml(S) : '') : LW ? LW.overlayHtml(S) : '';
+    const t2 = pick(body, 'h2')[0], ttl = t2 ? t2.textContent : nameOf(id); // UI2-f：橫條就寫子頁自己的標題（官府＝「善惡與通緝」），底下那行 h2 收起來，不寫兩次
+    return '<div class="overlay bpov" data-testid="overlay-' + k + '"><div class="bpbar"><button class="btn bpback" data-a="overlay" data-v="' + k + '" data-testid="bp-home" data-bpf="1">' + STR().back + '<small>Esc</small></button><b>' + esc(glyphOf(id)) + ' ' + esc(ttl) + '</b></div>'
+      + '<div class="bpovb">' + body + '</div></div>';
   }
 
   // ---------- 切子頁、返回、鍵盤 ----------

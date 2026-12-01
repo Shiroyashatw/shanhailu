@@ -613,7 +613,7 @@
     if (HDX) h += HDX.townHtml(S); // DEV-HAND：對路人下手、扛著的人
     if (RLX) h += RLX.townHtml(S); // DEV-RENLU-W：人路（盯梢、攔截）
     h += walkersHtml(S, P.plan);
-    if (S.street && window.SHL_TALK) h += window.SHL_TALK.streetHtml(S); // DEV-UI2-c：對話面板（舊的 streetDialog 在 UI2-f 拿掉）
+    if (S.street && window.SHL_TALK) { const sp = spots[P.street.indexOf(S.street)]; h += window.SHL_TALK.streetHtml(S, !!(sp && sp[1] > 280)); } // DEV-UI2-c：對話面板（舊的 streetDialog 在 UI2-f 拿掉）；UI2-f：人站在下半條街時面板改貼上緣，不蓋住他
     h += '</div>';
     if (GNX) h += GNX.wakeHtml(S); // DEV-GUIDE-b：醒來面板（中欄右半，不蓋街中央）
     h += cityBar(S, hurt, td);
@@ -669,7 +669,7 @@
     return h + '</div>';
   }
   function rescueOn(v) { return !!(v && v.has && v.brief.rescueToday); }
-  function sceneBuilding(S) { return BPX.html(S, G.bld(), { npcFace, ico, tabShop, logLines, tabBounty, tabDrill, rumorList, sleepTxt, cut }); } // DEV-UI2-a～-f：建築面板（js/ui_bp.js）；舊面板與 ?bp=0 在 UI2-f 拿掉
+  function sceneBuilding(S) { return BPX.html(S, G.bld(), { npcFace, ico, tabShop, buyWhat, logLines, tabBounty, tabDrill, rumorList, sleepTxt, cut }); } // DEV-UI2-a～-f：建築面板（js/ui_bp.js）；舊面板與 ?bp=0 在 UI2-f 拿掉
   function rumorList(S, top) {
     let h = '<div class="ttl" style="left:0;top:' + top + 'px">記著的傳聞 ' + S.rumors.length + '/' + D.RUMOR.max + '</div>';
     if (!S.rumors.length) h += '<div class="note" style="top:' + (top + 18) + 'px">還沒聽到什麼。傳聞可能是真的、過時的，也可能是個餌。聽到就該動身。</div>';
@@ -687,6 +687,7 @@
     h += '<div class="ttl" style="left:0;top:194px">軍團傳授</div><div class="dcard wide" style="left:0;top:212px">' + ico('s_pozhen', '陣', 32) + '<span class="bt"><b>破陣</b><span class="sub">' + D.SKILLS.pozhen.desc + '需破曉軍團聲望 10（目前 ' + Math.floor(G.repOf('dawn')) + '）</span></span><button class="btn ' + (has ? 'dis' : 'gold') + '" ' + (has ? 'disabled' : '') + ' data-a="svc" data-v="pozhen" data-testid="svc-pozhen">' + (has ? '已習得' : '學（' + c.pozhen + ' 兩）') + '</button></div>';
     return h;
   }
+  function buyWhat(B) { return !B.buys ? '不收東西' : B.buys === 'all' ? '什麼都收' + (B.buyMult ? '（九折）' : '') : '只收' + (B.buyOnly ? B.buyOnly.map((k) => D.ITEMS[k].name) : B.buys.map((k) => ({ herb: '藥草', potion: '藥水', ore: '礦石', eq: '裝備', beast: '獸皮獸肉', tag: '軍牌', relic: '神骨' }[k]))).join('、') + (B.buyMult ? '（收購價 ×' + B.buyMult + '）' : '（加價 15%）'); } // DEV-UI2-f：首頁卡片底下也寫一次收什麼（同一句）
   function tabShop(S, B) {
     const shop = G.shopRows();
     // DEV-CRAFT2：貨架超過 18 樣時分頁（市集多了行腳鍋、醬、河魚）
@@ -705,7 +706,7 @@
     }
     h += '</div>';
     // DEV-NODE：小攤可以不收（窯工棚戶）、只收某幾樣（沼民水寨只收沼鐵）、或自訂收購倍率（藥農棚 ×0.9）
-    const what = !B.buys ? '不收東西' : B.buys === 'all' ? '什麼都收' + (B.buyMult ? '（九折）' : '') : '只收' + (B.buyOnly ? B.buyOnly.map((k) => D.ITEMS[k].name) : B.buys.map((k) => ({ herb: '藥草', potion: '藥水', ore: '礦石', eq: '裝備', beast: '獸皮獸肉', tag: '軍牌', relic: '神骨' }[k]))).join('、') + (B.buyMult ? '（收購價 ×' + B.buyMult + '）' : '（加價 15%）');
+    const what = buyWhat(B);
     h += '<div class="ttl" style="left:0;top:128px">收購（你的貨）・' + what + '</div>';
     let n = 0;
     S.pack.forEach((it, i) => {

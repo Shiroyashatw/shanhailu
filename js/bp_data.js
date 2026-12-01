@@ -1,6 +1,6 @@
 /* 《山海錄》DEV-UI2-a 建築面板的入口登記表（SPEC-UI2 5.3）
  * D.BP.BY_TYPE／BY_ID：每種建築類型（或單一建築）首頁的入口卡，照順序；'bench:yao' 的冒號後是參數。
- * 沒登記的類型照舊畫（ui.js sceneBuilding）。入口的畫法與「有東西才出現」在 js/ui_bp.js 的 ENTRY 表；
+ * 沒登記的類型首頁寫「這裡眼下沒有能做的事」（UI2-f 拿掉舊面板）。入口的畫法與「有東西才出現」在 js/ui_bp.js 的 ENTRY 表；
  * 新的入口在那裡加一個 { has, html, av… }，再在這裡登記名稱與圖示字。UI2-d 照 SPEC-UI2 5.2 填了全部類型。
  */
 'use strict';
@@ -55,6 +55,10 @@
       fac: '（無勢力）', guild: '（無行會）', place: '地方：{call}', noPlace: '（無地方）', dyn: '動靜 {n}', dynCan: '可做 {n}', law: '官府', lawWanted: '官府・你被通緝',
       unjoined: '未入會', shut: '打烊', none: '這裡眼下沒有能做的事。', dynNone: '這裡眼下沒什麼動靜。',
       keys: '1–{n} 開卡・Tab 移動・Esc {out}・T 說話',
+      // DEV-UI2-f：首頁卡片底下的「這裡」、通鋪的借宿說明（照所在地）、沒寫說明的鈕補一行
+      infoCan: '這裡能做的事', infoHeard: '你聽說過的', infoNear: '這一帶還有：{list}', peekShop: '貨架上：', peekRec: '會的圖譜：', peekBuy: '收購：', peekRumor: '記著的傳聞：', peekNoRumor: '還沒聽到什麼', infoDyn: '這裡的動靜（點狀態列的「動靜」）', infoWho: '陣營與身分（點狀態列）', infoGuild: '{f}・{rk}：入會、差事、升階、好處都在那一格', infoHere: '這一帶', infoFac: '這裡是{f}的地方：你的聲望 {n}',
+      lodge: { tent: '睡一夜：疲累清零、寒意歸 0、生命 +30。帳子角落有幾張草蓆，撿骨師不問你是誰，也不問你從哪來。', bunk: '睡一夜：疲累清零、寒意歸 0、生命 +30。屋裡有幾張空鋪，{who}收了錢就讓你睡。' },
+      noteOf: { 'black-scout': '還沒到能進門的時候：在門口看一眼（半小時）' },
     },
   };
 })();
