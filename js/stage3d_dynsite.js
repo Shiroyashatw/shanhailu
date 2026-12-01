@@ -31,9 +31,12 @@
     shigu: { clear: [[3.2, 4.8, 2.5, 3.2, 8.6]], fo: 0.6, far: [[9.2, -0.4], [-5.2, 2.8]] },   // 撿骨師營地：骨列南邊的空地
     yachao: { clear: [[2.8, 8.0, 2.4, 2.8, 11.8]], fo: 0.6, far: [[7.2, 2.0], [-7.2, 1.2]] },   // 鴉巢：林子南緣、來路旁
     houxiang: { clear: [[-12.0, 2.0, 1.8, -10.0, 2.4]], fo: 0.55, k: 0.75, far: [[-7.6, -8.0]] },   // 後巷：巷子西口外的空地（窄，疊上去的小景縮成四分之三；左上角看得到地面的盡頭，剛好被面板蓋住）
+    guyao: { clear: [[-8.6, 2.4, 2.2, -8.6, 5.2]], fo: 0.5, far: [[-16.4, -3.0], [16.2, -2.4]] },   // DEV-ART3-q 古窯口：窯前木牌西邊、往西那條路旁
+    fenchang: { clear: [[-5.8, 4.4, 1.8, -5.8, 6.8]], fo: 0.5, far: [[-15.6, -9.0]] },   // DEV-ART3-q 墳場：坡腳、窯邊廬東邊
+    guzhong: { clear: [[2.2, 7.6, 1.6, 2.2, 9.6]], fo: 0.5, k: 0.8, far: [] },   // DEV-ART3-q 古塚：墓道尾端外的乾地（隱藏地點：NEAR 不對到這裡）
   };
   // 近點 → 底（近點沒有立體場景的不列：退回原本的畫面）
-  const NEAR = { huiyao: 'huiyao', chishi: 'chishi', duyin: 'duyin', poxiao: 'poxiao', shigu: 'shigu', yachao: 'yachao', houxiang: 'houxiang' };
+  const NEAR = { huiyao: 'huiyao', chishi: 'chishi', duyin: 'duyin', poxiao: 'poxiao', shigu: 'shigu', yachao: 'yachao', houxiang: 'houxiang', guyao: 'guyao' };   // DEV-ART3-q：古窯一帶的動態點疊在古窯口
 
   // ================== 這裡才有的擺件 ==================
   const cv = (() => { const C = {}; return (key, w, h, draw) => C[key] || (C[key] = (() => { const c = ART.cnv(w, h); draw(c.getContext('2d')); return c; })()); })();
