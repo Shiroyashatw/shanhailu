@@ -1,7 +1,8 @@
 /* 《山海錄》DEV-ART3-i 立體場景的共用零件（只在 ?art=3；後巷先用，之後各地點直接用）。須在 js/ui_local3d.js 之後載入。
  * ・擺件（SD.PROPS，js/ui_local3d.js prop() 的外掛口）：燈籠串 lstring、牆上貼片 decal、窗紙剪影 silh、晾衣繩 line、半沉的地下室門 cellar、
  *   散攤 mstall（mat 地布／rack 木架／cart 推車／basket 背簍／covered 蓋布掀一角／tied 白天綁好）、遮光小燈 slamp、吃食攤 foodstall、鹽驢 donkey、
- *   前景的屋簷黑影 backrow、偏廈 leanto、桌 table、凳 stool、門簾 curtain、紗簾 gauze、梯 ladder、招牌 sign（圖記＋一個大字）、排水溝 gutter、碎罈 shards、骰碗 bowl。
+ *   前景的屋簷黑影 backrow、偏廈 leanto、桌 table、凳 stool、門簾 curtain、紗簾 gauze、梯 ladder、招牌 sign（圖記＋一個大字）、排水溝 gutter、碎罈 shards、骰碗 bowl；
+ *   DEV-ART3-m 加：騾車 mulecart、石壘（野壇）cairn、焦樑 charbeam、塌陷口與往下的石階 sinkhole、帆布攤 tarpstall、鹽袋堆 saltbags（格式寫在各自上面）。
  *   擺件的格式都是 [種類, x, z, …]；高度照地面高低（A.levels）自動墊。
  * ・背景人（A.crowd）：[x, z, '姿勢:換色:翻面', 何時, 組, 動]；姿勢與換色見 SHL_STAND.PERSON（另有 'drag:打手換色:被架的換色' 三人一組、'beast:donkey:翻面'）。
  *   全部畫成一批（一張圖集、每個「何時」一個 mesh），腳下的淡影也併成一批；動＝[每幀毫秒, 幀數]（只換圖集上的 UV，不多畫一幀：閒置時本來每 0.1 秒就畫一次）。
@@ -193,6 +194,68 @@
   P.shards = (k, p, seed) => { const r = ART.rng(seed + 9), m = k.matC('shard', () => k.phong({ color: 0x4a3426, flatShading: true })); for (let i = 0; i < 6; i++) { const s = k.mesh(new k.T.CylinderGeometry(0.12, 0.16, 0.12, 5, 1, true, 0, 1.6 + r()), m, false); s.position.set((r() - 0.5) * 0.7, 0.05, (r() - 0.5) * 0.5); s.rotation.set(r() * 3, r() * 3, r() * 3); k.G.add(s); } };
   P.bowl = (k, p) => { const T = k.T, b = k.mesh(new T.SphereGeometry(0.16, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2), k.matC('bowl', () => k.phong({ color: 0x6a4a34, side: T.DoubleSide })), false); b.position.y = p[3] ? 0.0 : 0.15; b.rotation.x = p[3] ? 0 : Math.PI; k.G.add(b);
     const dm = k.matC('die', () => k.phong({ color: 0xe8e0cc })); [[0.25, 0.1], [0.32, -0.12], [-0.28, 0.16]].forEach(([a, c]) => k.blk(k.G, 0.07, 0.07, 0.07, a, 0.035, c, dm, false)); };
+
+  // ---- DEV-ART3-m（H 包：暗路四點與動態地點）加的通用擺件 ----
+  const sub = (k, rot) => { const G = new k.T.Group(); G.rotation.y = rot || 0; k.G.add(G); return G; };
+  const burlap = (k) => k.matC('burlap', () => k.phong({ color: 0x9a8058, flatShading: true }));
+  // 騾車：[種, x, z, 轉向, 篷布色（null＝沒篷）, 套驢？]（車身沿 x，車轅朝 +x；套驢＝車轅前站一頭驢）
+  P.mulecart = (k, p) => {
+    const [, , , rot, cover, beast] = p, T = k.T, G = sub(k, rot);
+    k.blk(G, 1.6, 0.12, 0.9, 0, 0.62, 0, k.wood); [-0.42, 0.42].forEach((b) => k.blk(G, 1.6, 0.26, 0.06, 0, 0.8, b, k.wood));
+    [-0.48, 0.48].forEach((b) => { const w = k.mesh(new T.CylinderGeometry(0.36, 0.36, 0.07, 12), k.dark); w.rotation.x = Math.PI / 2; w.position.set(-0.1, 0.36, b); G.add(w); });
+    [-0.3, 0.3].forEach((b) => { const s = k.blk(G, 1.3, 0.06, 0.06, 1.35, 0.52, b, k.wood); s.rotation.z = 0.12; });
+    if (cover !== null) { const c = k.mesh(new T.CylinderGeometry(0.5, 0.5, 1.5, 8, 1, false, 0, Math.PI), k.matC('cartcov:' + (cover || ''), () => k.phong({ color: new T.Color(cover || '#a89a7a'), side: T.DoubleSide })));
+      c.rotation.z = Math.PI / 2; c.position.set(0, 0.7, 0); G.add(c); }
+    else { k.blk(G, 0.5, 0.36, 0.5, -0.35, 0.86, -0.1, k.matC('crate', () => k.phong({ map: k.rep('crate') }))); k.blk(G, 0.42, 0.3, 0.42, 0.25, 0.83, 0.15, burlap(k)); }
+    if (beast) { const d = k.standee(SS.animal('donkey', true), 1.9, 1.27, k.tilt); d.position.set(2.0, 0, 0.05); d.rotation.y = -(rot || 0); G.add(d); }
+  };
+  // 石壘（野壇）：[種, x, z, 高, 插香？]（扁石一層層往上收；香＝三支細香、頂上一點紅）
+  P.cairn = (k, p) => {
+    const [, , , h0, joss] = p, T = k.T, h = h0 || 1.1, st = k.matC('cairn', () => k.phong({ map: k.rep('stone'), flatShading: true })), r = ART.rng(11);
+    let y = 0; for (let i = 0; y < h; i++) { const s = 0.62 * (1 - y / (h * 1.25)), t = 0.16 + r() * 0.08, m = k.mesh(new T.CylinderGeometry(s * 0.9, s, t, 6), st); m.position.set((r() - 0.5) * 0.06, y + t / 2, (r() - 0.5) * 0.06); m.rotation.y = r() * 3; k.G.add(m); y += t * 0.92; }
+    if (joss) { const sm = k.matC('joss', () => k.phong({ color: 0x8a5a3a })), em = k.matC('jossTip', () => k.phong({ color: 0x3a0e06, emissive: new T.Color(0xff4a20), emissiveIntensity: 0.9 }));
+      [-0.07, 0, 0.07].forEach((a, i) => { k.blk(k.G, 0.02, 0.34, 0.02, a, y + 0.16, 0.02 * i, sm, false); k.blk(k.G, 0.03, 0.03, 0.03, a, y + 0.34, 0.02 * i, em, false); }); }
+  };
+  // 焦樑：[種, x, z, 長, 轉向, 一頭翹起的角度]（燒黑、裂開的方料；底下一撮灰）
+  P.charbeam = (k, p) => {
+    const [, , , L0, rot, lift] = p, T = k.T, G = sub(k, rot), L = L0 || 2.4, ch = k.matC('charred', () => k.phong({ color: 0x1e1a18, flatShading: true })), em = k.matC('ember', () => k.phong({ color: 0x2a1410, emissive: new T.Color(0x5a1a08), emissiveIntensity: 0.6 }));
+    const b = k.mesh(k.boxU(L, 0.22, 0.24), ch); b.position.set(0, 0.12 + Math.sin(lift || 0) * L / 2, 0); b.rotation.z = lift || 0; G.add(b);
+    k.blk(G, L * 0.3, 0.05, 0.25, -L * 0.25, 0.03, 0.05, em, false);
+    const a = k.mesh(new T.ConeGeometry(0.4, 0.18, 7), k.matC('ash', () => k.phong({ map: k.rep('ash'), flatShading: true }))); a.position.set(-L * 0.35, 0.09, 0.2); G.add(a);
+  };
+  // 塌陷口與往下的石階：[種, x, z, 半徑, 紅光？]（黑洞＋口沿碎石；石階一級級往洞心走、越裡越暗＝往下沒入黑裡；紅光＝裂隙從底下透出來）
+  P.sinkhole = (k, p) => {
+    const [, , , r0, red] = p, T = k.T, r = r0 || 1.3, rr = ART.rng(17);
+    const hole = k.mesh(new T.CircleGeometry(r, 14), k.matC('holeblk', () => new T.MeshBasicMaterial({ color: 0x050403 })), false, false); hole.rotation.x = -Math.PI / 2; hole.position.y = 0.015; k.G.add(hole);
+    if (red) { const g = k.mesh(new T.CircleGeometry(r * 0.75, 12), k.matC('holered', () => new T.MeshBasicMaterial({ color: 0xc8301c, transparent: true, opacity: 0.55, blending: T.AdditiveBlending, depthWrite: false })), false, false); g.rotation.x = -Math.PI / 2; g.position.y = 0.02; k.G.add(g); }
+    const st = k.matC('rubble', () => k.phong({ map: k.rep('stone'), flatShading: true }));
+    for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2 + rr() * 0.3, s = 0.14 + rr() * 0.2, m = k.mesh(new T.DodecahedronGeometry(s, 0), st); m.position.set(Math.cos(a) * (r + 0.1), s * 0.4, Math.sin(a) * (r + 0.05) * 0.9); m.rotation.set(rr() * 3, rr() * 3, 0); k.G.add(m); }
+    [-1, 1].forEach((sx) => k.blk(k.G, 0.14, 0.32, 0.5, sx * 0.72, 0.16, r - 0.05, st));   // 階口兩邊的石墩（看得出是人鑿的口）
+    for (let i = 0; i < 5; i++) {   // 石階：從前沿（+z）往洞心，五級，一級比一級暗、窄
+      const f = i / 5, c = new T.Color(0xb0a690).multiplyScalar(1 - f * 0.75), m = k.mesh(k.boxU(1.2 - f * 0.45, 0.1, 0.34), k.matC('step' + i, () => k.phong({ color: c })), false); m.position.set(0, 0.04 + (4 - i) * 0.02, r - 0.12 - i * 0.32); k.G.add(m);
+    }
+  };
+  // 帆布攤：[種, x, z, 轉向, 掀起（0–1）, 底下的貨（tags 軍牌串／goods 雜貨／null）, 布色, 縮放]（矮桌、帆布從桌面垂到地；前面那片掀起來搭到桌後，露出桌沿下一串串的貨）
+  P.tarpstall = (k, p) => {
+    const [, , , rot, lift, goods, col, sc] = p, T = k.T, G = sub(k, rot), cm = k.matC('tarp:' + (col || ''), () => k.phong({ color: new T.Color(col || '#7a7262'), side: T.DoubleSide }));
+    if (sc) G.scale.setScalar(sc);
+    k.blk(G, 1.3, 0.06, 0.7, 0, 0.56, 0, k.wood); [[-0.58, -0.28], [0.58, -0.28], [-0.58, 0.28], [0.58, 0.28]].forEach(([a, b]) => k.blk(G, 0.06, 0.56, 0.06, a, 0.28, b, k.wood));
+    const pl = (w, h, x, y, z, rx, ry) => { const m = k.mesh(new T.PlaneGeometry(w, h), cm); m.position.set(x, y, z); m.rotation.set(rx || 0, ry || 0, 0); G.add(m); return m; };
+    pl(1.4, 0.8, 0, 0.6, 0, -Math.PI / 2); pl(1.4, 0.58, 0, 0.3, -0.4); [-1, 1].forEach((sx) => pl(0.8, 0.58, sx * 0.7, 0.3, 0, 0, Math.PI / 2));
+    const up = lift === undefined ? 0.6 : lift;
+    if (up > 0.2) {   // 前面那片掀起來：一片斜搭在桌面上（翻起的布邊朝後）
+      const f = pl(1.4, 0.58, 0, 0.62 + 0.2 * up, 0.1 - 0.25 * up, -Math.PI / 2 + (1 - up) * 1.2); f.rotation.x = -0.35 - up * 0.6;
+      if (goods === 'tags') { const im = k.matC('tagiron', () => k.phong({ color: 0xb8b6ae, specular: 0x777777, shininess: 40 })), cd = k.matC('tagcord', () => k.phong({ color: 0x3a2a1e }));
+        for (let i = 0; i < 8; i++) { const x = -0.56 + i * 0.16, n = 2 + (i % 3); k.blk(G, 0.015, 0.06 + n * 0.08, 0.015, x, 0.53 - n * 0.04, 0.37, cd, false); for (let j = 0; j < n; j++) k.blk(G, 0.07, 0.06, 0.012, x, 0.48 - j * 0.08, 0.38, im, false); } }
+      else if (goods === 'goods') [[-0.35, '#8a6a3a'], [0.0, '#5e7a6a'], [0.35, '#9a8a6a']].forEach(([a, c]) => k.blk(G, 0.22, 0.2, 0.2, a, 0.38, 0.2, k.matC('gd:' + c, () => k.phong({ color: new T.Color(c) }))));
+    } else pl(1.4, 0.58, 0, 0.3, 0.4);
+  };
+  // 鹽袋堆：[種, x, z, 袋數, 草蓋？, 轉向]（麻袋堆成一座小丘；草蓋＝一層乾草蓋著、露出一兩個袋角）
+  P.saltbags = (k, p) => {
+    const [, , , n0, straw, rot] = p, T = k.T, G = sub(k, rot), n = n0 || 9, rr = ART.rng(23), bm = burlap(k), sg = new T.SphereGeometry(0.3, 7, 5);
+    let i = 0; for (let lv = 0; i < n; lv++) for (let j = 0; j < 4 - lv && i < n; j++, i++) { const m = k.mesh(sg, bm); m.scale.set(1.25, 0.6, 0.85); m.position.set((j - (3 - lv) / 2) * 0.62 + (rr() - 0.5) * 0.08, 0.17 + lv * 0.3, (rr() - 0.5) * 0.2 + (lv % 2) * 0.12); m.rotation.y = (rr() - 0.5) * 0.5; G.add(m); }
+    if (straw) { const sm = k.matC('strawcov', () => k.phong({ map: k.rep('thatchroll'), flatShading: true })), c = k.mesh(new T.SphereGeometry(1.25, 9, 5, 0, Math.PI * 2, 0, Math.PI / 2), sm); c.scale.set(1.15, 0.62, 0.72); c.position.set(-0.15, 0.02, 0); G.add(c); }
+  };
 
   // ================== 何時：條件 ==================
   function tagsOf(W, S) {
