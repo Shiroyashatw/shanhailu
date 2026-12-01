@@ -110,8 +110,8 @@ const replay = (page, patch) => page.evaluate((patch) => { const K = window.SHL.
     }
     return out;
   });
-  const TOWN = ['huiyao', 'yizhan', 'duyin', 'poxiao', 'shigu', 'zhenxi'];
-  check('遠看（倍率 6）：立牌只留城鎮級（' + farZ[6].L.join('、') + '）；其他點畫成小墨點、不放名牌（此地除外）', farZ[6].L.length > 0 && farZ[6].L.every((id) => TOWN.includes(id)) && farZ[6].minor.length > 0 && farZ[6].minor.every((id) => !farZ[6].labels.includes(id) || id === 'huiyao'), farZ[6]);
+  const TOWN = ['huiyao', 'yizhan', 'duyin', 'poxiao', 'shigu', 'zhenxi'], PATCH = ['qingwu', 'fuzhao', 'chishi', 'kugu', 'zhangze'];
+  check('遠看（倍率 6）：立牌只留城鎮級（' + farZ[6].L.join('、') + '）；其他點畫成小墨點、不放名牌（此地除外）', farZ[6].L.length > 0 && farZ[6].L.every((id) => TOWN.includes(id)) && farZ[6].minor.length > 0 && farZ[6].minor.every((id) => !farZ[6].labels.includes(id) || id === 'huiyao' || PATCH.includes(id)), farZ[6]);   // DEV-ART2-g：片狀地點遠看也寫片名（定案十四 15）
   check('拉近（倍率 24）：立牌放大 3 倍（最寬 ' + Math.max(...farZ[24].w) + 'px）', Math.max(...farZ[24].w) >= 72 && farZ[24].minor.length === 0, farZ[24].w);
   // 夜裡窗亮、影子跟時辰
   const sh = await pg.evaluate(async () => {

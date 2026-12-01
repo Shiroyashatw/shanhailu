@@ -162,7 +162,7 @@ const canvasInfo = (page, pts) => page.evaluate((pts) => {
   check('點地點設目的地照舊（野徑岔口）', await pm.evaluate(() => window.SHL.state.dest === 'chakou'));
   await pm.click('[data-testid=node-chakou]');
   // DEV-ART2-a（SPEC-ART2 3.4）：只能看的點只留城、總壇這一級；灰窯原一帶沒有，改到北山看
-  await setView(pm, 212, 40, 8); await still(pm);
+  await setView(pm, 198, 52, 8); await still(pm);   // DEV-ART2-g：水墨大陸放大 3.35 倍，倍率 8 一屏只看得到北山的一角：對準冰窟（總壇）
   const c2 = await clickable(pm, '.wmap .wpt[data-testid^=wpt-]'), okW = c2.filter((x) => x[1]);
   check('北山（倍率 8）：只能看的點 wpt-* 點得到（' + okW.length + '／' + c2.length + '）', okW.length >= 1 && okW.length >= c2.length * 0.8, c2.filter((x) => !x[1]));
   await pm.click('[data-testid=' + okW[0][0] + ']');

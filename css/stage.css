@@ -188,3 +188,15 @@
 @keyframes o3pop { 0% { opacity: 0; transform: translateY(8px); } 15% { opacity: 1; transform: translateY(0); } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px); } }
 @media (prefers-reduced-motion: reduce) { .o3pop { animation: none; } }
 .o3dim { position: absolute; inset: 0; z-index: 8; pointer-events: none; background: #06070c; opacity: 0; }
+
+/* DEV-ART2-g 水墨大陸：路上的地景名（淡墨、比地點名小一級、不能點）、沒開放的大區名淡墨、只能看的點是水墨小記號 */
+.wmap .wlm { position: absolute; z-index: 2; height: 15px; line-height: 15px; text-align: center; font-family: var(--serif); color: rgba(40, 35, 29, .72); letter-spacing: 1px; white-space: nowrap; pointer-events: none; text-shadow: 0 0 2px rgba(240, 234, 220, .95), 0 0 4px rgba(240, 234, 220, .8); }
+.wmap .wlm.k-rivername { color: rgba(46, 74, 80, .8); font-style: italic; letter-spacing: 3px; }
+.wmap .wlm.k-rangename { color: rgba(40, 35, 29, .62); letter-spacing: 4px; }
+.wmap.st[data-mood~=night] .wlm { color: rgba(236, 228, 210, .7); text-shadow: 0 0 2px rgba(16, 15, 14, .95), 0 0 5px rgba(16, 15, 14, .8); }
+.wmap.ink .wtitle.off { color: rgba(30, 27, 23, .32); }
+.wmap.ink .wpt .winkpt { display: block; }
+.wmap.st .wpt:not(.src):has(.winkpt) { filter: none; opacity: .85; }
+
+/* 主對話合併 DEV-ART2-g 時補：視角飛行、拖曳途中，路上地景的名字跟其他名牌一樣先藏起來（css/style.css 的 .wmap.moving 那條沒列到新加的 .wlm；tests/e2e.js「大陸圖：文字無溢出欄外」會在飛行途中量到畫面外的字） */
+.wmap.moving .wlm { visibility: hidden; }

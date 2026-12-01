@@ -53,6 +53,7 @@ async function idle(page) {
 async function stReady(page) { for (let i = 0; i < 300; i++) { const s = await page.evaluate(() => window.SHL_STAGE ? window.SHL_STAGE.status() : 'off'); if (s === 'ready' || s === 'failed' || s === 'off') return s; await page.waitForTimeout(40); } return 'timeout'; }
 const setView = async (page, cx, cy, z) => { await page.evaluate((v) => window.SHL_WMAP.setView(v, 0), { cx, cy, z }); await idle(page); };   // 原生座標
 const look = async (page, cx, cy, z) => { await page.evaluate((v) => window.SHL_WMAP.look(v, 0), { cx, cy, z }); await idle(page); };          // 水墨輿圖的畫面座標
+const O = [307, 322];   // DEV-ART2-g：水墨大陸放大後，DEV-ART2-f 的水墨座標整組平移 GEO.OLD（下面寫死的畫面座標都加上它）
 const at = (page, h, wx) => page.evaluate(([h, wx]) => { const S = window.SHL.state; S.t = Math.floor(S.t / 1440) * 1440 + h * 60; window.SHL_TIME._force(wx ? { wx } : {}); window.SHL._k.emit(); }, [h, wx]);
 async function open(page, url, pre) {
   await page.goto(url);
@@ -160,7 +161,7 @@ async function art0Hashes(browser, root) {
   const edge = await pg.evaluate(() => { const IG = window.SHL_INKGEO, P = IG.patch('fuzhao'), j = window.SHL_SITES.posOf('jiku'); return Math.round(IG.polyDist(P.poly, j[0], j[1]) * 10) / 10; });
   check('沉淵祭窟在腐骨沼邊上（離沼邊 ' + edge + ' 格：在外面、不到 6 格）', edge > 1.5 && edge < 6, edge);
   // 點片的範圍＝目的地設成那一區（行為不變）
-  await look(pg, 284, 182, 12);
+  await look(pg, 284 + O[0], 182 + O[1], 12);
   const fb = await pg.locator('[data-testid=node-fuzhao]').boundingBox();
   await pg.mouse.click(fb.x + fb.width * 0.45, fb.y + fb.height * 0.4); await idle(pg);
   const d1 = await pg.evaluate(() => ({ dest: window.SHL.state.dest, ring: getComputedStyle(document.querySelector('[data-testid=node-fuzhao]'), '::after').backgroundImage.slice(0, 20) }));
@@ -190,7 +191,7 @@ async function art0Hashes(browser, root) {
   check('點了＝目的地（行為不變），那一條路照舊亮著、旁邊有路程提示', sel.dest === 'chakou' && sel.on >= 1 && sel.tip, sel);
   // 過路費：滑過要經過稅卡的去處，時數旁寫過路費
   await pr.evaluate(() => { window.SHL.state.dest = null; window.SHL.state.loc = 'chishi'; window.SHL.state.mapView = 'region'; window.SHL._k.emit(); }); await idle(pr);
-  await look(pr, 258, 184, 8);
+  await look(pr, 258 + O[0], 184 + O[1], 8);
   const fz = await pr.evaluate(() => { const p = window.SHL.travelPreview('fuzhao'); return { toll: p.toll }; });
   const fb2 = await pr.locator('[data-testid=node-fuzhao]').boundingBox().catch(() => null);
   let tollTip = '';
@@ -258,17 +259,17 @@ async function art0Hashes(browser, root) {
     let n = 1; const nn = () => String(n++).padStart(2, '0');
     const shot = async (f, keepMouse) => { if (!keepMouse) await p.mouse.move(1270, 715); await p.waitForTimeout(200); const fp = path.join(SHOTS, 'devart2f-' + nn() + '-' + f + '.jpg'); await p.screenshot({ path: fp, type: 'jpeg', quality: 82 }); console.log('SHOT  ' + path.basename(fp) + '  ' + Math.round(fs.statSync(fp).size / 1024) + 'KB'); };
     await at(p, 10); await p.evaluate(() => window.SHL_WMAP.home()); await idle(p); await shot('day-home-z' + (await p.evaluate(() => window.SHL_WMAP.view().z)));
-    for (const [nm, x, y, z] of [['z06-whole', 196, 150, 6], ['z08-huiyao', 262, 160, 8], ['z16-huiyao', 276, 148, 16]]) { await look(p, x, y, z); await shot('day-' + nm); }
-    await look(p, 107, 112, 12); await shot('day-z12-zhenxi-city');
-    await look(p, 290, 178, 12); await shot('day-z12-fuzhao-jiku');
-    await look(p, 236, 178, 12); await shot('day-z12-qingwu-chishi');
+    for (const [nm, x, y, z] of [['z06-whole', 196, 150, 6], ['z08-huiyao', 262, 160, 8], ['z16-huiyao', 276, 148, 16]]) { await look(p, x + O[0], y + O[1], z); await shot('day-' + nm); }
+    await look(p, 107 + O[0], 112 + O[1], 12); await shot('day-z12-zhenxi-city');
+    await look(p, 290 + O[0], 178 + O[1], 12); await shot('day-z12-fuzhao-jiku');
+    await look(p, 236 + O[0], 178 + O[1], 12); await shot('day-z12-qingwu-chishi');
     await p.evaluate(() => window.SHL_WMAP.home()); await idle(p);
     const hb = await p.locator('[data-testid=node-chakou]').boundingBox(); await p.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2); await p.waitForTimeout(250); await shot('hover-route-chakou', true);
     await p.mouse.move(1270, 715);
     await p.evaluate(() => { const G = window.SHL; G.selectDest('yizhan'); G.travel(); }); await p.waitForTimeout(900); await shot('walker-past-camp'); await p.keyboard.press('Escape');
     await p.evaluate(() => window.SHL.toMap()); await idle(p);
     await at(p, 22); await p.evaluate(() => window.SHL_WMAP.home()); await idle(p); await shot('night-home');
-    await at(p, 10); await look(p, 196, 150, 4); await shot('day-z04-region');
+    await at(p, 10); await look(p, 196 + O[0], 150 + O[1], 4); await shot('day-z04-region');
     await cx.close();
     const ca = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
     const pa = await ca.newPage(); watch(pa);
