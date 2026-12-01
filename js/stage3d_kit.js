@@ -50,10 +50,11 @@
     mech: (g) => { R(g, 0, 0, 14, 14, '#3a3c40'); R(g, 0, 0, 14, 1, '#6a6e74'); R(g, 0, 13, 14, 1, '#1c1e22'); [[1, 1], [12, 1], [1, 12], [12, 12]].forEach(([x, y]) => R(g, x, y, 1, 1, '#9a9ea4'));
       R(g, 4, 9, 6, 3, '#b8a070'); [4, 6, 8].forEach((x) => R(g, x, 4, 1, 5, '#d8c090')); R(g, 10, 6, 1, 4, '#d8c090'); R(g, 4, 8, 7, 1, '#6a5a3a'); R(g, 6, 10, 2, 1, '#3a3c40'); },
     oil: (g) => { for (let j = 0; j < 16; j++) for (let i = 0; i < 24; i++) { const d = Math.hypot((i - 12) / 12, (j - 8) / 7) + Math.sin(i * 1.7 + j) * 0.12; if (d < 1) R(g, i, j, 1, 1, d > 0.8 ? 'rgba(20,16,12,.55)' : 'rgba(12,10,8,.75)'); } R(g, 8, 6, 5, 1, 'rgba(120,110,160,.35)'); },
+    roster: (g) => { R(g, 0, 0, 12, 16, '#d0c4a4'); R(g, 0, 15, 12, 1, '#8a7a5a'); R(g, 0, 0, 12, 1, '#a89a7a'); for (let x = 1; x < 11; x += 2) for (let y = 2; y < 14; y++) if ((x * 3 + y * 5) % 7) R(g, x, y, 1, 1, (x + y) % 3 ? '#3a342c' : '#5a5044'); R(g, 10, 1, 1, 2, '#8c2230'); },   // DEV-ART3-l 名冊：一行行直寫的名字（看不清的墨點）
     paper: (g) => { const c = ['#a8332a', '#c23a2a', '#6e2018']; for (let i = 0; i < 26; i++) { const x = (i * 7) % 20 + 2, y = (i * 5) % 12 + 2; R(g, x, y, 2 + (i % 3), 1 + (i % 2), c[i % 3]); } R(g, 9, 5, 6, 1, '#1a120c'); R(g, 11, 4, 1, 4, '#1a120c'); },
   };
   P.decal = (k, p) => {
-    const [, , , y, kind, rot, w, h] = p, flat = kind === 'oil' || kind === 'paper', sz = { water: [16, 16], wanted: [12, 16], torn: [12, 16], mech: [14, 14], oil: [24, 16], paper: [24, 16] }[kind] || [12, 16];
+    const [, , , y, kind, rot, w, h] = p, flat = kind === 'oil' || kind === 'paper', sz = { water: [16, 16], wanted: [12, 16], torn: [12, 16], roster: [12, 16], mech: [14, 14], oil: [24, 16], paper: [24, 16] }[kind] || [12, 16];
     const c = cv('decal:' + kind, sz[0], sz[1], DECAL[kind] || DECAL.wanted), mt = k.matC('decal:' + kind, () => k.phong({ map: k.tx(c), alphaTest: 0.3, transparent: flat, depthWrite: !flat, side: k.T.DoubleSide }));
     const m = plane(k, w || sz[0] / 16, h || sz[1] / 16, mt); m.castShadow = false;
     if (flat) { m.rotation.x = -Math.PI / 2; m.rotation.z = rot || 0; m.position.set(0, 0.018, 0); m.renderOrder = 1; } else { m.rotation.y = rot || 0; m.position.set(0, y, 0); }
@@ -166,16 +167,20 @@
   // 紗簾：[種, x, z, 離地高, 寬, 高, 主人]：半透的暖光（夜裡）
   P.gauze = (k, p) => {
     const [, , , y, w, h, owner] = p, T = k.T;
-    const mt = k.matC('gauze', () => { const m = new T.MeshBasicMaterial({ color: 0xffb070, transparent: true, opacity: 0.2, depthWrite: false, side: T.DoubleSide }); (k.W.glows = k.W.glows || []).push({ mt: m, owner, basic: [0.18, 0.62] }); return m; });
+    // DEV-ART3-l：紗上有一道道垂下的褶子、下緣一排流蘇，夜裡更透亮（遠看也認得出是簾子）
+    const c = cv('gauze', 16, 16, (g) => { for (let x = 0; x < 16; x++) R(g, x, 0, 1, 14, x % 4 === 0 ? 'rgba(255,255,255,1)' : x % 4 === 2 ? 'rgba(255,230,200,.55)' : 'rgba(255,240,220,.75)'); R(g, 0, 0, 16, 1, '#fff'); for (let x = 0; x < 16; x += 2) R(g, x, 14, 1, 2, '#fff'); });
+    const mt = k.matC('gauze', () => { const m = new T.MeshBasicMaterial({ map: k.tx(c, true), color: 0xffb878, transparent: true, opacity: 0.2, depthWrite: false, side: T.DoubleSide }); m.map.repeat.set(3, 1); (k.W.glows = k.W.glows || []).push({ mt: m, owner, basic: [0.24, 0.8] }); return m; });
     const m = new T.Mesh(new T.PlaneGeometry(w, h), mt); m.position.set(0, y + h / 2, 0); m.renderOrder = 2; m.userData.o3ov = 1; k.G.add(m);
   };
   // 梯：[種, x, z, 高, 往後靠]
   P.ladder = (k, p) => { const [, , , h, lean] = p, G = new k.T.Group(); G.rotation.x = -(lean || 0.25); k.G.add(G); [-0.22, 0.22].forEach((a) => k.blk(G, 0.06, h, 0.06, a, h / 2, 0, k.wood)); for (let y = 0.3; y < h; y += 0.32) k.blk(G, 0.44, 0.04, 0.04, 0, y, 0, k.wood); };
-  // 招牌：[種, x, z, 離地高, 字, 底色, 轉向, 直的]：一塊木匾（或直幅的布），一個大字（或兩三個字直寫）
+  // 招牌：[種, x, z, 離地高, 字, 底色, 轉向, 直的, 放大]：一塊木匾（或直幅的布），一個大字（或兩三個字直寫）。
+  // DEV-ART3-l：字另外自己發一點光（燈照過來也不被染糊、暗處也讀得出）；放大＝整塊匾放大（後巷 1.5）
   P.sign = (k, p) => {
-    const [, , , y, txt, col, rot, vert] = p, T = k.T, n = String(txt).length, G = 14, w = vert ? G + 4 : 8 + G * n, h = vert ? 4 + G * n : G + 4;
+    const [, , , y, txt, col, rot, vert, sc0] = p, T = k.T, n = String(txt).length, G = 14, w = vert ? G + 4 : 8 + G * n, h = vert ? 4 + G * n : G + 4, sc = sc0 || 1;
     const c = cv('sign:' + txt + col + (vert ? 1 : 0), w, h, (g) => { R(g, 0, 0, w, h, '#1a120c'); R(g, 1, 1, w - 2, h - 2, col || '#2a1e16'); R(g, 1, 1, w - 2, 1, 'rgba(255,255,255,.15)'); String(txt).split('').forEach((ch, i) => vert ? glyph(g, ch, 2, 2 + i * G, G, '#f0dca0') : glyph(g, ch, 4 + i * G, 2, G, '#f0dca0')); });
-    const m = k.mesh(new T.BoxGeometry(w / 16, h / 16, 0.05), [k.wood, k.wood, k.wood, k.wood, k.matC('sign:' + txt + col, () => k.phong({ map: k.tx(c) })), k.wood], true, true); m.position.set(0, y, 0); m.rotation.y = rot || 0; k.G.add(m);
+    const e = cv('signe:' + txt + (vert ? 1 : 0), w, h, (g) => { R(g, 0, 0, w, h, '#000'); String(txt).split('').forEach((ch, i) => vert ? glyph(g, ch, 2, 2 + i * G, G, '#4a4030') : glyph(g, ch, 4 + i * G, 2, G, '#4a4030')); });
+    const m = k.mesh(new T.BoxGeometry(w / 16 * sc, h / 16 * sc, 0.05), [k.wood, k.wood, k.wood, k.wood, k.matC('sign:' + txt + col, () => k.phong({ map: k.tx(c), emissiveMap: k.tx(e), emissive: new T.Color(0xffffff), emissiveIntensity: 1 })), k.wood], true, true); m.position.set(0, y, 0); m.rotation.y = rot || 0; k.G.add(m);
   };
   // 排水溝：[種, x2, z2]（從 x、z 到 x2、z2 一道暗的水槽、兩邊壓邊石）
   P.gutter = (k, p) => {
@@ -201,18 +206,80 @@
   const when = (w, t) => !w || w.split(' ').every((q) => { if (!q) return true; const neg = q[0] === '!', b = (neg ? q.slice(1) : q).split('|').some((x) => !!t[x]); return neg ? !b : b; });
 
   // ================== 背景人（一批畫完） ==================
+  // DEV-ART3-l 回補：只在這裡換的衣色（照 SHL_STAND 的換色改色、再釘幾顆扣子）、挑擔、跛腳的騾
+  const XV = {
+    qianji: { base: 'gambler', map: { '#4b4640': '#24303e', '#736d64': '#34485e', '#9c958a': '#56728e', '#2b2723': '#14181e' }, dots: '#d08a3a' },   // 千機閣：青灰短打、銅扣
+    kiln: { base: 'drunk', map: { '#40291a': '#3a3632', '#75502f': '#5e5850', '#9c958a': '#8a8278' }, head: 'wrap' },   // 窯幫：灰撲撲的短打、包頭
+    veteran: { base: 'soldier', map: { '#6e2018': '#4a3a30', '#b5382c': '#6a5446' }, head: 'wrap' },   // 老卒：褪色的號衣、不戴紅帽
+    watch: { base: 'soldier', map: { '#6e2018': '#4a3430', '#b5382c': '#7a5a52', '#40291a': '#2e2420' } },   // 後巷的巡兵：紅帽壓暗（前景不搶眼）
+  };
+  // 這幾種換色也從 SHL_STAND.person 拿得到（別包、擺設表的 decor 一樣用）；PERSON.vars 補上
+  const P0 = SS.person;
+  SS.person = (pose, v, fr, flip, head) => (XV[v] ? personX(pose, v, fr, flip, head) : P0(pose, v, fr, flip, head));
+  Object.keys(XV).forEach((v) => { if (SS.PERSON.vars.indexOf(v) < 0) SS.PERSON.vars.push(v); });
+  function recolor(c0, map, dots, view) {
+    const c = ART.cnv(c0.width, c0.height), g = c.getContext('2d'); g.drawImage(c0, 0, 0);
+    const im = g.getImageData(0, 0, c.width, c.height), d = im.data, M = {};
+    Object.keys(map).forEach((k) => (M[k.slice(1)] = [parseInt(map[k].slice(1, 3), 16), parseInt(map[k].slice(3, 5), 16), parseInt(map[k].slice(5, 7), 16)]));
+    for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; const h = ((1 << 24) | (d[i] << 16) | (d[i + 1] << 8) | d[i + 2]).toString(16).slice(1), t = M[h]; if (t) { d[i] = t[0]; d[i + 1] = t[1]; d[i + 2] = t[2]; } }
+    g.putImageData(im, 0, 0);
+    if (dots && view !== 'none' && view !== 'back') { const x = view === 'side' ? 6 : 7; [15, 18].forEach((y) => R(g, x, y, 1, 1, dots)); }
+    return c;
+  }
+  function personX(pose, v, fr, flip, head) {
+    const V = XV[v]; if (!V) return P0(pose, v, fr, flip, head);
+    const P = SS.PERSON.poses[pose] || {};
+    return cv('xv:' + pose + v + (fr || 0) + !!flip + head, P.w || 16, P.h || 24, (g) => g.drawImage(recolor(P0(pose, V.base, fr, flip, head || V.head), V.map, V.dots, P.view), 0, 0));
+  }
+  // 挑擔：側身走、肩上一根扁擔、兩頭各一筐灰（28×24；兩幀＝扁擔一上一下）
+  function pole(v, flip, fr) {
+    return cv('pole:' + v + flip + fr, 28, 24, (g) => {
+      g.drawImage(personX('side', v, 0, flip), 6, 0); const y = 14 + (fr ? 1 : 0);
+      R(g, 0, y, 28, 1, '#3a2414'); R(g, 1, y - 1, 26, 1, '#6a4a2a');
+      [[1, 4], [22, 25]].forEach(([a, b]) => { R(g, a + 1, y + 1, 1, 3, '#2a2018'); R(g, b, y + 1, 1, 3, '#2a2018'); R(g, a - 1, y + 4, 7, 5, '#5e4a2a'); R(g, a, y + 5, 5, 3, '#7a6438'); R(g, a, y + 4, 5, 1, '#9c968d'); R(g, a + 1, y + 3, 3, 1, '#b4aea4'); R(g, a - 1, y + 9, 7, 1, '#2a2018'); });
+    });
+  }
+  // 騾：鹽驢卸了鹽袋、一條後腿縮著不著地（等釘掌）
+  function mule(flip) {
+    return cv('mule:' + flip, 24, 16, (g) => {
+      const c0 = SS.animal('donkey', false), q = ART.cnv(24, 16), h = q.getContext('2d'); h.drawImage(c0, 0, 0);
+      const d = h.getImageData(0, 0, 24, 16).data, at = (x, y) => '#' + [0, 1, 2].map((k) => d[(y * 24 + x) * 4 + k].toString(16).padStart(2, '0')).join('');
+      const body = at(3, 8); h.fillStyle = body; h.fillRect(6, 7, 9, 4);   // 鹽袋那一塊塗回身子
+      const r = recolor(q, { [body]: '#6e5642', [at(2, 4)]: '#8a7058' }), k = r.getContext('2d');
+      k.clearRect(13, 13, 3, 3); R(k, 13, 13, 1, 1, '#1a1612'); R(k, 14, 12, 2, 1, '#6e5642'); R(k, 15, 13, 2, 1, '#2a2018');   // 縮起來的那條腿
+      if (flip) { g.translate(24, 0); g.scale(-1, 1); } g.drawImage(r, 0, 0);
+    });
+  }
+  // 黑衣打手：外緣一圈冷色的邊光（暗處不只剩剪影）
+  function rimOf(c0) {
+    const w = c0.width, h = c0.height, c = ART.cnv(w, h), g = c.getContext('2d'); g.drawImage(c0, 0, 0);
+    const im = g.getImageData(0, 0, w, h), d = im.data, on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && d[(y * w + x) * 4 + 3] > 127, out = [];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (on(x, y) && d[i] + d[i + 1] + d[i + 2] < 120 && (!on(x - 1, y) || !on(x, y - 1))) out.push(i); }   // 只亮左上兩邊（光從左上來）
+    out.forEach((i) => { d[i] = 0x3e; d[i + 1] = 0x46; d[i + 2] = 0x58; }); g.putImageData(im, 0, 0); return c;
+  }
   function canvasOf(spec, fr) {
     const q = spec.split(':');
+    if (q[1] === 'thug') { const k = 'rim:' + spec + fr; return TXC[k] || (TXC[k] = rimOf(canvasOf(spec.replace(':thug', ':thug0'), fr))); }
+    if (q[1] === 'thug0') q[1] = 'thug';
     if (q[0] === 'drag') return SS.drag(q[1], q[2], fr);
-    if (q[0] === 'beast') return SS.animal(q[1], q[2] === '1');
-    return SS.person(q[0], q[1], fr, q[2] === '1', q[3]);
+    if (q[0] === 'beast') return q[1] === 'mule' ? mule(q[2] === '1') : SS.animal(q[1], q[2] === '1');
+    if (q[0] === 'pole') return pole(q[1], q[2] === '1', fr);
+    return personX(q[0], q[1], fr, q[2] === '1', q[3]);
+  }
+  // DEV-ART3-l：每個背景人外面多描一圈暗邊（站在亮門、燈籠前被泛光吃掉時還留得住輪廓）；畫布四邊各寬一格
+  function ring(c0) {
+    const w = c0.width + 2, h = c0.height + 2, c = ART.cnv(w, h), g = c.getContext('2d'); g.drawImage(c0, 1, 1);
+    const d = g.getImageData(0, 0, w, h).data, on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && d[(y * w + x) * 4 + 3] > 127;
+    g.fillStyle = 'rgba(8,6,6,0.9)';
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (!on(x, y) && (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1))) g.fillRect(x, y, 1, 1);
+    return c;
   }
   function crowd(W) {
     const A = W.A, T = X.T(), list = A.crowd || []; if (!list.length) return;
     const FW = SD.FIG || 1, u = FW / 16, tilt = A.cam.pitch * Math.PI / 180;
     // 圖集：每個用得到的（姿勢×幀）一格
     const cells = [], idx = {};
-    const need = (spec, fr) => { const key = spec + '#' + fr; if (idx[key] === undefined) { idx[key] = cells.length; cells.push(canvasOf(spec, fr)); } return idx[key]; };
+    const need = (spec, fr) => { const key = spec + '#' + fr; if (idx[key] === undefined) { idx[key] = cells.length; cells.push(ring(canvasOf(spec, fr))); } return idx[key]; };
     list.forEach((e) => { const n = e[5] ? e[5][1] : 1; for (let f = 0; f < n; f++) need(e[2], f); });
     const AW = 512; let x = 0, y = 0, rh = 0; const pos = cells.map((c) => { if (x + c.width + 2 > AW) { x = 0; y += rh + 2; rh = 0; } const p = [x + 1, y + 1, c.width, c.height]; x += c.width + 2; rh = Math.max(rh, c.height); return p; });
     let AH = 8; while (AH < y + rh + 2) AH *= 2;
@@ -296,6 +363,7 @@
       else if (b.kind === 'broken') b.m.emissiveIntensity = night ? ((Math.floor(s * 3) * 7) % 11 < 4 ? 0 : 1.1) : 0.1;
       else if (b.kind === 'soul') b.m.emissiveIntensity = (night ? 1 : 0.35) * (0.75 + 0.25 * Math.sin(s * 5.3) * Math.sin(s * 2.1));
       else if (b.kind === 'pulse') b.m.opacity = b.on ? 0.3 + 0.3 * Math.max(0, Math.sin(s * 2.4)) : 0;
+      else if (b.fn) b.fn(b, s, W);   // DEV-ART3-l：各地點自己會動的（關城主街的巡邏燈籠）
     });
     return false;
   });

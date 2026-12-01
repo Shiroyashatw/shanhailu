@@ -140,6 +140,7 @@
   const clock = () => (S3.fx ? K0 + (performance.now() - KA) * KS : 0);
   function capOf(W) {
     const F = FOLK[W.a], b = F.busy, md = W.mood || ['day', 'clear', 10];
+    if (F.still && F.still(W)) return 0;   // DEV-ART3-l：出事時街上沒有路人（渡陰關的獸潮）
     let k = b[md[0]]; if (Array.isArray(k)) k = k[1] + (k[3] - k[1]) * Math.max(0, Math.min(1, (md[2] - k[0]) / (k[2] - k[0])));
     const wx = (D().WX && D().WX.CROWD) || {}, m = wx[md[1]];
     return Math.round((W.A.walkCap || 6) * (k === undefined ? 1 : k) * (m === undefined ? 1 : m));

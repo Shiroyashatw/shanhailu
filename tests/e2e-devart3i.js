@@ -213,7 +213,8 @@ const HX = ['houxiang_0', 'houxiang_1', 'houxiang_2', 'houxiang_3', 'hx_dice', '
   // ===== 5. 別處照舊 =====
   const other = [];
   for (const [id, h] of [['huiyao', 10], ['chishi', 11], ['duyin', 10]]) { await at(pg, id, h, 'clear', 3); await pg.waitForTimeout(80); other.push(await pg.evaluate(() => { const s = window.SHL_LOCAL3D.state(), k = window.SHL_LOCAL3D._kit.state(), W = window.SHL_LOCAL3D._t.W(); return [s.area, s.blds.length, W.crowd ? 1 : 0, k.refl, (W.timed || []).length]; })); }
-  check('灰窯鎮、赤石廢礦、關城主街照舊（建築數不變、沒有後巷的背景人與倒影）', other[0][0] === 'huiyao' && other[0][1] === 8 && other[1][0] === 'chishi' && other[2][0] === 'duyin' && other[2][1] === 7 && other.every((q) => q[2] === 0 && q[3] === 0 && q[4] === 0), other);
+  // DEV-ART3-l 起三處也有自己的背景人與照時辰開關的擺件（回補），這裡只看建築數不變、沒有後巷的積水倒影
+  check('灰窯鎮、赤石廢礦、關城主街照舊（建築數不變、沒有後巷的倒影）', other[0][0] === 'huiyao' && other[0][1] === 8 && other[1][0] === 'chishi' && other[2][0] === 'duyin' && other[2][1] === 7 && other.every((q) => q[3] === 0), other);
   // fx=0：只畫一幀（閒置一秒不再重畫）
   await at(pg, 'houxiang', 22, 'clear', 1); await pg.waitForTimeout(100);
   const still = await pg.evaluate(() => new Promise((res) => { const S3 = window.SHL_STAGE3D, f = S3.draw; let n = 0; S3.draw = function () { n++; return f.apply(this, arguments); }; setTimeout(() => { S3.draw = f; res(n); }, 1000); }));
