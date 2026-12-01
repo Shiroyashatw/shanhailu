@@ -1,0 +1,1220 @@
+{
+  "item": "S3",
+  "env": {
+    "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+    "webdriver": false,
+    "cores": 4,
+    "dpr": 1,
+    "viewport": [
+      1280,
+      720
+    ],
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "search": "?seed=20261202&fresh=1&origin=drifter"
+  },
+  "note": "z8。每一次先按「回到我這裡」，在地圖框中央按下滑鼠，以約 500 px/秒 拖 200／500 px；拖曳中約每 100 ms 截一張（實際時間見 tMs），拖到底停 300 ms 再放開，放開後連拍到底圖補齊。blankGeom＝由水墨畫布（.wm-ink，796×560，拖曳中只用 CSS 平移）的位移算出的未覆蓋面積比例；blankPixel＝截圖地圖框內顏色等於底紙色 rgb(236,229,212)（±3）的像素比例（由 PNG 算，存檔轉成 JPEG）。refillMs＝pointerup 到 SHL_WMAP_INK.busy() 變 false（頁內 rAF 量）；redrawnMs＝pointerup 到畫布平移歸零（＝新視角的第一張底圖畫上去）。",
+  "drags": [
+    {
+      "key": "left200",
+      "dir": "left",
+      "dragPx": 200,
+      "frames": [
+        {
+          "file": "S3_frames/S3_left200_00_drag.jpg",
+          "phase": "drag",
+          "tMs": 103,
+          "tAfterShotMs": 149,
+          "dx": -39.5,
+          "dy": 0,
+          "blankGeom": 0.05,
+          "busy": true,
+          "blankPixel": 0.02
+        },
+        {
+          "file": "S3_frames/S3_left200_01_drag.jpg",
+          "phase": "drag",
+          "tMs": 201,
+          "tAfterShotMs": 246,
+          "dx": -97,
+          "dy": 0,
+          "blankGeom": 0.122,
+          "busy": true,
+          "blankPixel": 0.085
+        },
+        {
+          "file": "S3_frames/S3_left200_02_drag.jpg",
+          "phase": "drag",
+          "tMs": 300,
+          "tAfterShotMs": 348,
+          "dx": -147.5,
+          "dy": 0,
+          "blankGeom": 0.185,
+          "busy": true,
+          "blankPixel": 0.131
+        },
+        {
+          "file": "S3_frames/S3_left200_03_drag.jpg",
+          "phase": "drag",
+          "tMs": 401,
+          "tAfterShotMs": 446,
+          "dx": -189.5,
+          "dy": 0,
+          "blankGeom": 0.238,
+          "busy": true,
+          "blankPixel": 0.189
+        },
+        {
+          "file": "S3_frames/S3_left200_04_hold.jpg",
+          "phase": "hold",
+          "tMs": 751,
+          "tAfterShotMs": 793,
+          "dx": -200,
+          "dy": 0,
+          "blankGeom": 0.251,
+          "busy": true,
+          "blankPixel": 0.19
+        },
+        {
+          "file": "S3_frames/S3_left200_05_after.jpg",
+          "phase": "after",
+          "tMs": 799,
+          "tAfterShotMs": 963,
+          "dx": 0,
+          "dy": 0,
+          "blankGeom": 0,
+          "busy": true,
+          "blankPixel": 0.0
+        },
+        {
+          "file": "S3_frames/S3_left200_06_after.jpg",
+          "phase": "after",
+          "tMs": 964,
+          "tAfterShotMs": 1121,
+          "dx": 0,
+          "dy": 0,
+          "blankGeom": 0,
+          "busy": true,
+          "blankPixel": 0.001
+        }
+      ],
+      "viewAtHold": {
+        "cx": 605.1666666666666,
+        "cy": 478.1666666666667,
+        "z": 12,
+        "anim": false,
+        "page": "HY"
+      },
+      "releasedAtMs": 799,
+      "refillMs": 294,
+      "redrawnMs": 4,
+      "rafFramesDuringRefill": 16,
+      "maxBlankGeom": 0.251,
+      "maxBlankPixel": 0.19,
+      "firstAfterShotBlankPixel": 0.0,
+      "lastAfterShotBlankPixel": 0.001
+    },
+    {
+      "key": "right200",
+      "dir": "right",
+      "dragPx": 200,
+      "frames": [
+        {
+          "file": "S3_frames/S3_right200_00_drag.jpg",
+          "phase": "drag",
+          "tMs": 102,
+          "tAfterShotMs": 149,
+          "dx": 39.5,
+          "dy": 0,
+          "blankGeom": 0.05,
+          "busy": true,
+          "blankPixel": 0.019
+        },
+        {
+          "file": "S3_frames/S3_right200_01_drag.jpg",
+          "phase": "drag",
+          "tMs": 200,
+          "tAfterShotMs": 248,
+          "dx": 90.5,
+          "dy": 0,
+          "blankGeom": 0.114,
+          "busy": true,
+          "blankPixel": 0.084
+        },
+        {
+          "file": "S3_frames/S3_right200_02_drag.jpg",
+          "phase": "drag",
+          "tMs": 304,
+          "tAfterShotMs": 363,
+          "dx": 139.5,
+          "dy": 0,
+          "blankGeom": 0.175,
+          "busy": true,
+          "blankPixel": 0.131
+        },
+        {
+          "file": "S3_frames/S3_right200_03_drag.jpg",
+          "phase": "drag",
+          "tMs": 405,
+          "tAfterShotMs": 458,
+          "dx": 190.5,
+          "dy": 0,
+          "blankGeom": 0.239,
+          "busy": true,
+          "blankPixel": 0.178
+        },
+        {
+          "file": "S3_frames/S3_right200_04_hold.jpg",
+          "phase": "hold",
+          "tMs": 765,
+          "tAfterShotMs": 818,
+          "dx": 200,
+          "dy": 0,
+          "blankGeom": 0.251,
+          "busy": true,
+          "blankPixel": 0.189
+        },
+        {
+          "file": "S3_frames/S3_right200_05_after.jpg",
+          "phase": "after",
+          "tMs": 826,
+          "tAfterShotMs": 948,
+          "dx": 0,
+          "dy": 0,
+          "blankGeom": 0,
+          "busy": true,
+          "blankPixel": 0.0
+        },
+        {
+          "file": "S3_frames/S3_right200_06_after.jpg",
+          "phase": "after",
+          "tMs": 966,
+          "tAfterShotMs": 1143,
+          "dx": 0,
+          "dy": 0,
+          "blankGeom": 0,
+          "busy": true,
+          "blankPixel": 0.0
+        },
+        {
+          "file": "S3_frames/S3_right200_07_after.jpg",
+          "phase": "after",
+          "tMs": 1178,
+          "tAfterShotMs": 1251,
+          "dx": 0,
+          "dy": 0,
+          "blankGeom": 0,
+          "busy": false,
+          "blankPixel": 0.0
+        }
+      ],
+      "viewAtHold": {
+        "cx": 571.8333333333334,
+        "cy": 478.1666666666667,
+        "z": 12,
+        "anim": false,
+        "page": "HY"
+      },
+      "releasedAtMs": 826,
+      "refillMs": 387,
+      "redrawnMs": 12,
+      "rafFramesDuringRefill": 19,
+      "maxBlankGeom": 0.251,
+      "maxBlankPixel": 0.189,
+      "firstAfterShotBlankPixel": 0.0,
+      "lastAfterShotBlankPixel": 0.0
+    },
+    {
+      "key": "up200",
+      "dir": "up",
+      "dragPx": 200,
+      "frames": [
+        {
+          "file": "S3_frames/S3_up200_00_drag.jpg",
+          "phase": "drag",
+          "tMs": 105,
+          "tAfterShotMs": 148,
+          "dx": 0,
+          "dy": -39.5,
+          "blankGeom": 0.071,
+          "busy": true,
+          "blankPixel": 0.04
+        },
+        {
+          "file": "S3_frames/S3_up200_01_drag.jpg",
+          "phase": "drag",
+          "tMs": 200,
+          "tAfterShotMs": 247,
+          "dx": 0,
+          "dy": -89,
+          "blankGeom": 0.159,
+          "busy": true,
+          "blankPixel": 0.122
+        },
+        {
+          "file": "S3_frames/S3_up200_02_drag.jpg",
+          "phase": "drag",
+          "tMs": 300,
+          "tAfterShotMs": 344,
+          "dx": 0,
+          "dy": -139.5,
+          "blankGeom": 0.249,
+          "busy": true,
+          "blankPixel": 0.178
+        },
+        {
+          "file": "S3_frames/S3_up200_03_drag.jpg",
+          "phase": "drag",
+          "tMs": 400,
+          "tAfterShotMs": 444,
+          "dx": 0,
+          "dy": -197.5,
+          "blankGeom": 0.353,
+          "busy": true,
+          "blankPixel": 0.279
+        },
+        {
+          "file": "S3_frames/S3_up200_04_hold.jpg",
+          "phase": "hold",
+          "tMs": 744,
+          "tAfterShotMs": 792,
+          "dx": 0,
+          "dy": -200,
+          "blankGeom": 0.357,
+          "busy": true,
+          "blankPixel": 0.279
+        },
+        {
+          "file": "S3_frames/S3_up200_05_after.jpg",
+          "phase": "after",
+          "tMs": 800,
+          "tAfterShotMs": 959,
+          "dx": 0,
+          "dy": 0,
+          "blankGeom": 0,
+          "busy": true,
+          "blankPixel": 0.0
+        },
+        {
+          "file": "S3_frames/S3_up200_06_after.jpg",
+          "phase": "after",
+          "tMs": 978,
+          "tAfterShotMs": 1177,
+          "dx": 0,
+          "dy": 0,
+          "blankGeom": 0,
+          "busy": true,
+          "blankPixel": 0.0
+        },
+        {
+          "file": "S3_frames/S3_up200_07_after.jpg",
+          "phase": "after",
+          "tMs": 1200,
+          "tAfterShotMs": 1248,
+          "dx": 0,
+          "dy": 0,
+          "blankGeom": 0,
+          "busy": false,
+          "blankPixel": 0.0
+        }
+      ],
+      "viewAtHold": {
+        "cx": 588.5,
+        "cy": 494.83333333333337,
+        "z": 12,
+        "anim": false,
+        "page": "HY"
+      },
+      "releasedAtMs": 800,
+      "refillMs": 406,
+      "redrawnMs": 5,
+      "rafFramesDuringRefill": 20,
+      "maxBlankGeom": 0.357,
+      "maxBlankPixel": 0.279,
+      "firstAfterShotBlankPixel": 0.0,
+      "lastAfterShotBlankPixel": 0.0
+    },
+    {
+      "key": "down200",
+      "dir": "down",
+      "dragPx": 200,
+      "frames": [
+        {
+          "file": "S3_frames/S3_down200_00_drag.jpg",
+          "phase": "drag",
+          "tMs": 103,
+          "tAfterShotMs": 191,
+          "dx": 0,
+          "dy": 40,
+          "blankGeom": 0.071,
+          "busy": true,
+          "blankPixel": 0.041
+        },
+        {
+          "file": "S3_frames/S3_down200_01_drag.jpg",
+          "phase": "drag",
+          "tMs": 202,
+          "tAfterShotMs": 248,
+          "dx": 0,
+          "dy": 85,
+          "blankGeom": 0.152,
+          "busy": true,
+          "blankPixel": 0.089
+        },
+        {
+          "file": "S3_frames/S3_down200_02_drag.jpg",
+          "phase": "drag",
+          "tMs": 302,
+          "tAfterShotMs": 354,
+          "dx": 0,
+          "dy": 147,
+          "blankGeom": 0.262,
+          "busy": true,
+          "blankPixel": 0.191
+        },
+        {
+          "file": "S3_frames/S3_down200_03_drag.jpg",
+          "phase": "drag",
+          "tMs": 404,
+          "tAfterShotMs": 446,
+          "dx": 0,
+          "dy": 183.5,
+          "blankGeom": 0.328,
+          "busy": true,
+          "blankPixel": 0.277
+        },
+        {
+          "file": "S3_frames/S3_down200_04_hold.jpg",
+          "phase": "hold",
+          "tMs": 752,
+          "tAfterShotMs": 792,
+          "dx": 0,
+          "dy": 200,
+          "blankGeom": 0.357,
+          "busy": true,
+          "blankPixel": 0.278
+        },
+        {
+          "file": "S3_frames/S3_down200_05_after.jpg",
+          "phase": "after",
+          "tMs": 808,
+          "tAfterShotMs": 969,
+          "dx": 0,
+          "dy": 0,
+          "blankGeom": 0,
+          "busy": true,
+          "blankPixel": 0.0
+        },
+        {
+          "file": "S3_frames/S3_down200_06_after.jpg",
+          "phase": "after",
+          "tMs": 985,
+          "tAfterShotMs": 1140,
+          "dx": 0,
+          "dy": 0,
+          "blankGeom": 0,
+          "busy": true,
+          "blankPixel": 0.0
+        }
+      ],
+      "viewAtHold": {
+        "cx": 588.5,
+        "cy": 461.5,
+        "z": 12,
+        "anim": false,
+        "page": "HY"
+      },
+      "releasedAtMs": 808,
+      "refillMs": 344,
+      "redrawnMs": 16,
+      "rafFramesDuringRefill": 17,
+      "maxBlankGeom": 0.357,
+      "maxBlankPixel": 0.278,
+      "firstAfterShotBlankPixel": 0.0,
+      "lastAfterShotBlankPixel": 0.0
+    },
+    {
+      "key": "left500",
+      "dir": "left",
+      "dragPx": 500,
+      "frames": [
+        {
+          "file": "S3_frames/S3_left500_00_drag.jpg",
+          "phase": "drag",
+          "tMs": 102,
+          "tAfterShotMs": 151,
+          "dx": -39.5,
+          "dy": 0,
+          "blankGeom": 0.05,
+          "busy": true,
+          "blankPixel": 0.029
+        },
+        {
+          "file": "S3_frames/S3_left500_01_drag.jpg",
+          "phase": "drag",
+          "tMs": 203,
+          "tAfterShotMs": 249,
+          "dx": -90,
+          "dy": 0,
+          "blankGeom": 0.113,
+          "busy": true,
+          "blankPixel": 0.084
+        },
+        {
+          "file": "S3_frames/S3_left500_02_drag.jpg",
+          "phase": "drag",
+          "tMs": 303,
+          "tAfterShotMs": 354,
+          "dx": -140.5,
+          "dy": 0,
+          "blankGeom": 0.177,
+          "busy": true,
+          "blankPixel": 0.123
+        },
+        {
+          "file": "S3_frames/S3_left500_03_drag.jpg",
+          "phase": "drag",
+          "tMs": 402,
+          "tAfterShotMs": 445,
+          "dx": -197.5,
+          "dy": 0,
+          "blankGeom": 0.248,
+          "busy": true,
+          "blankPixel": 0.186
+        },
+        {
+          "file": "S3_frames/S3_left500_04_drag.jpg",
+          "phase": "drag",
+          "tMs": 501,
+          "tAfterShotMs": 546,
+          "dx": -239.5,
+          "dy": 0,
+          "blankGeom": 0.301,
+          "busy": true,
+          "blankPixel": 0.243
+        },
+        {
+          "file": "S3_frames/S3_left500_05_drag.jpg",
+          "phase": "drag",
+          "tMs": 600,
+          "tAfterShotMs": 642,
+          "dx": -297.5,
+          "dy": 0,
+          "blankGeom": 0.374,
+          "busy": true,
+          "blankPixel": 0.298
+        },
+        {
+          "file": "S3_frames/S3_left500_06_drag.jpg",
+          "phase": "drag",
+          "tMs": 705,
+          "tAfterShotMs": 743,
+          "dx": -348,
+          "dy": 0,
+          "blankGeom": 0.437,
+          "busy": true,
+          "blankPixel": 0.364
+        },
+        {
+          "file": "S3_frames/S3_left500_07_drag.jpg",
+          "phase": "drag",
+          "tMs": 804,
+          "tAfterShotMs": 844,
+          "dx": -397,
+          "dy": 0,
+          "blankGeom": 0.499,
+          "busy": true,
+          "blankPixel": 0.419
+        },
+        {
+          "file": "S3_frames/S3_left500_08_drag.jpg",
+          "phase": "drag",
+          "tMs": 900,
+          "tAfterShotMs": 939,
+          "dx": -440.5,
+          "dy": 0,
+          "blankGeom": 0.553,
+          "busy": true,
+          "blankPixel": 0.458
+        },
+        {
+          "file": "S3_frames/S3_left500_09_drag.jpg",
+          "phase": "drag",
+          "tMs": 1000,
+          "tAfterShotMs": 1046,
+          "dx": -489.5,
+          "dy": 0,
+          "blankGeom": 0.615,
+          "busy": true,
+          "blankPixel": 0.523
+        },
+        {
+          "file": "S3_frames/S3_left500_10_hold.jpg",
+          "phase": "hold",
+          "tMs": 1350,
+          "tAfterShotMs": 1389,
+          "dx": -500,
+          "dy": 0,
+          "blankGeom": 0.628,
+          "busy": true,
+          "blankPixel": 0.525
+        },
+        {
+          "file": "S3_frames/S3_left500_11_after.jpg",
+          "phase": "after",
+          "tMs": 1395,
+          "tAfterShotMs": 1513,
+          "dx": 0,
+          "dy": 0,
+          "blankGeom": 0,
+          "busy": true,
+          "blankPixel": 0.0
+        },
+        {
+          "file": "S3_frames/S3_left500_12_after.jpg",
+          "phase": "after",
+          "tMs": 1528,
+          "tAfterShotMs": 1683,
+          "dx": 0,
+          "dy": 0,
+          "blankGeom": 0,
+          "busy": true,
+          "blankPixel": 0.0
+        }
+      ],
+      "viewAtHold": {
+        "cx": 630.1666666666666,
+        "cy": 478.1666666666667,
+        "z": 12,
+        "anim": false,
+        "page": "HY"
+      },
+      "releasedAtMs": 1395,
+      "refillMs": 291,
+      "redrawnMs": 6,
+      "rafFramesDuringRefill": 15,
+      "maxBlankGeom": 0.628,
+      "maxBlankPixel": 0.525,
+      "firstAfterShotBlankPixel": 0.0,
+      "lastAfterShotBlankPixel": 0.0
+    },
+    {
+      "key": "right500",
+      "dir": "right",
+      "dragPx": 500,
+      "frames": [
+        {
+          "file": "S3_frames/S3_right500_00_drag.jpg",
+          "phase": "drag",
+          "tMs": 102,
+          "tAfterShotMs": 146,
+          "dx": 39,
+          "dy": 0,
+          "blankGeom": 0.049,
+          "busy": true,
+          "blankPixel": 0.009
+        },
+        {
+          "file": "S3_frames/S3_right500_01_drag.jpg",
+          "phase": "drag",
+          "tMs": 202,
+          "tAfterShotMs": 245,
+          "dx": 96,
+          "dy": 0,
+          "blankGeom": 0.121,
+          "busy": true,
+          "blankPixel": 0.073
+        },
+        {
+          "file": "S3_frames/S3_right500_02_drag.jpg",
+          "phase": "drag",
+          "tMs": 302,
+          "tAfterShotMs": 350,
+          "dx": 138,
+          "dy": 0,
+          "blankGeom": 0.173,
+          "busy": true,
+          "blankPixel": 0.133
+        },
+        {
+          "file": "S3_frames/S3_right500_03_drag.jpg",
+          "phase": "drag",
+          "tMs": 401,
+          "tAfterShotMs": 442,
+          "dx": 189,
+          "dy": 0,
+          "blankGeom": 0.237,
+          "busy": true,
+          "blankPixel": 0.177
+        },
+        {
+          "file": "S3_frames/S3_right500_04_drag.jpg",
+          "phase": "drag",
+          "tMs": 503,
+          "tAfterShotMs": 565,
+          "dx": 239,
+          "dy": 0,
+          "blankGeom": 0.3,
+          "busy": true,
+          "blankPixel": 0.25
+        },
+        {
+          "file": "S3_frames/S3_right500_05_drag.jpg",
+          "phase": "drag",
+          "tMs": 605,
+          "tAfterShotMs": 645,
+          "dx": 271.5,
+          "dy": 0,
+          "blankGeom": 0.341,
+          "busy": true,
+          "blankPixel": 0.298
+        },
+        {
+          "file": "S3_frames/S3_right500_06_drag.jpg",
+          "phase": "drag",
+          "tMs": 702,
+          "tAfterShotMs": 743,
+          "dx": 338,
+          "dy": 0,
+          "blankGeom": 0.425,
+          "busy": true,
+          "blankPixel": 0.353
+        },
+        {
+          "file": "S3_frames/S3_right500_07_drag.jpg",
+          "phase": "drag",
+          "tMs": 804,
+          "tAfterShotMs": 841,
+          "dx": 380,
+          "dy": 0,
+          "blankGeom": 0.477,
+          "busy": true,
+          "blankPixel": 0.409
+        },
+        {
+          "file": "S3_frames/S3_right500_08_drag.jpg",
+          "phase": "drag",
+          "tMs": 903,
+          "tAfterShotMs": 937,
+          "dx": 446,
+          "dy": 0,
+          "blankGeom": 0.56,
+          "busy": true,
+          "blankPixel": 0.465
+        },
+        {
+          "file": "S3_frames/S3_right500_09_drag.jpg",
+          "phase": "drag",
+          "tMs": 1004,
+          "tAfterShotMs": 1038,
+          "dx": 495.5,
+          "dy": 0,
+          "blankGeom": 0.622,
+          "busy": true,
+          "blankPixel": 0.519
+        },
+        {
+          "file": "S3_frames/S3_right500_10_hold.jpg",
+          "phase": "hold",
+          "tMs": 1349,
+          "tAfterShotMs": 1386,
+          "dx": 500,
+          "dy": 0,
+          "blankGeom": 0.628,
+          "busy": true,
+          "blankPixel": 0.525
+        },
+        {
+          "file": "S3_frames/S3_right500_11_after.jpg",
+          "phase": "after",
+          "tMs": 1395,
+          "tAfterShotMs": 1563,
+          "dx": 0,
+          "dy": 0,
+          "blankGeom": 0,
+          "busy": true,
+          "blankPixel": 0.001
+        },
+        {
+          "file": "S3_frames/S3_right500_12_after.jpg",
+          "phase": "after",
+          "tMs": 1578,
+          "tAfterShotMs": 1723,
+          "dx": 0,
+          "dy": 0,
+          "blankGeom": 0,
+          "busy": true,
+          "blankPixel": 0.001
+        },
+        {
+          "file": "S3_frames/S3_right500_13_after.jpg",
+          "phase": "after",
+          "tMs": 1752,
+          "tAfterShotMs": 1832,
+          "dx": 0,
+          "dy": 0,
+          "blankGeom": 0,
+          "busy": false,
+          "blankPixel": 0.002
+        }
+      ],
+      "viewAtHold": {
+        "cx": 546.8333333333334,
+        "cy": 478.1666666666667,
+        "z": 12,
+        "anim": false,
+        "page": "HY"
+      },
+      "releasedAtMs": 1395,
+      "refillMs": 391,
+      "redrawnMs": 8,
+      "rafFramesDuringRefill": 18,
+      "maxBlankGeom": 0.628,
+      "maxBlankPixel": 0.525,
+      "firstAfterShotBlankPixel": 0.001,
+      "lastAfterShotBlankPixel": 0.002
+    },
+    {
+      "key": "up500",
+      "dir": "up",
+      "dragPx": 500,
+      "frames": [
+        {
+          "file": "S3_frames/S3_up500_00_drag.jpg",
+          "phase": "drag",
+          "tMs": 104,
+          "tAfterShotMs": 149,
+          "dx": 0,
+          "dy": -40,
+          "blankGeom": 0.071,
+          "busy": true,
+          "blankPixel": 0.041
+        },
+        {
+          "file": "S3_frames/S3_up500_01_drag.jpg",
+          "phase": "drag",
+          "tMs": 201,
+          "tAfterShotMs": 249,
+          "dx": 0,
+          "dy": -90,
+          "blankGeom": 0.161,
+          "busy": true,
+          "blankPixel": 0.097
+        },
+        {
+          "file": "S3_frames/S3_up500_02_drag.jpg",
+          "phase": "drag",
+          "tMs": 300,
+          "tAfterShotMs": 345,
+          "dx": 0,
+          "dy": -148,
+          "blankGeom": 0.264,
+          "busy": true,
+          "blankPixel": 0.193
+        },
+        {
+          "file": "S3_frames/S3_up500_03_drag.jpg",
+          "phase": "drag",
+          "tMs": 401,
+          "tAfterShotMs": 450,
+          "dx": 0,
+          "dy": -191,
+          "blankGeom": 0.341,
+          "busy": true,
+          "blankPixel": 0.264
+        },
+        {
+          "file": "S3_frames/S3_up500_04_drag.jpg",
+          "phase": "drag",
+          "tMs": 501,
+          "tAfterShotMs": 544,
+          "dx": 0,
+          "dy": -247.5,
+          "blankGeom": 0.442,
+          "busy": true,
+          "blankPixel": 0.37
+        },
+        {
+          "file": "S3_frames/S3_up500_05_drag.jpg",
+          "phase": "drag",
+          "tMs": 604,
+          "tAfterShotMs": 661,
+          "dx": 0,
+          "dy": -298,
+          "blankGeom": 0.532,
+          "busy": true,
+          "blankPixel": 0.452
+        },
+        {
+          "file": "S3_frames/S3_up500_06_drag.jpg",
+          "phase": "drag",
+          "tMs": 704,
+          "tAfterShotMs": 738,
+          "dx": 0,
+          "dy": -348,
+          "blankGeom": 0.621,
+          "busy": true,
+          "blankPixel": 0.537
+        },
+        {
+          "file": "S3_frames/S3_up500_07_drag.jpg",
+          "phase": "drag",
+          "tMs": 800,
+          "tAfterShotMs": 838,
+          "dx": 0,
+          "dy": -398,
+          "blankGeom": 0.711,
+          "busy": true,
+          "blankPixel": 0.606
+        },
+        {
+          "file": "S3_frames/S3_up500_08_drag.jpg",
+          "phase": "drag",
+          "tMs": 900,
+          "tAfterShotMs": 941,
+          "dx": 0,
+          "dy": -439.5,
+          "blankGeom": 0.785,
+          "busy": true,
+          "blankPixel": 0.701
+        },
+        {
+          "file": "S3_frames/S3_up500_09_drag.jpg",
+          "phase": "drag",
+          "tMs": 1001,
+          "tAfterShotMs": 1036,
+          "dx": 0,
+          "dy": -497.5,
+          "blankGeom": 0.888,
+          "busy": true,
+          "blankPixel": 0.769
+        },
+        {
+          "file": "S3_frames/S3_up500_10_hold.jpg",
+          "phase": "hold",
+          "tMs": 1342,
+          "tAfterShotMs": 1366,
+          "dx": 0,
+          "dy": -500,
+          "blankGeom": 0.893,
+          "busy": true,
+          "blankPixel": 0.773
+        },
+        {
+          "file": "S3_frames/S3_up500_11_after.jpg",
+          "phase": "after",
+          "tMs": 1377,
+          "tAfterShotMs": 1471,
+          "dx": 0,
+          "dy": 0,
+          "blankGeom": 0,
+          "busy": true,
+          "blankPixel": 0.0
+        },
+        {
+          "file": "S3_frames/S3_up500_12_after.jpg",
+          "phase": "after",
+          "tMs": 1483,
+          "tAfterShotMs": 1652,
+          "dx": 0,
+          "dy": 0,
+          "blankGeom": 0,
+          "busy": true,
+          "blankPixel": 0.0
+        },
+        {
+          "file": "S3_frames/S3_up500_13_after.jpg",
+          "phase": "after",
+          "tMs": 1675,
+          "tAfterShotMs": 1749,
+          "dx": 0,
+          "dy": 0,
+          "blankGeom": 0,
+          "busy": false,
+          "blankPixel": 0.0
+        }
+      ],
+      "viewAtHold": {
+        "cx": 588.5,
+        "cy": 519.8333333333334,
+        "z": 12,
+        "anim": false,
+        "page": "HY"
+      },
+      "releasedAtMs": 1377,
+      "refillMs": 330,
+      "redrawnMs": 13,
+      "rafFramesDuringRefill": 16,
+      "maxBlankGeom": 0.893,
+      "maxBlankPixel": 0.773,
+      "firstAfterShotBlankPixel": 0.0,
+      "lastAfterShotBlankPixel": 0.0
+    },
+    {
+      "key": "down500",
+      "dir": "down",
+      "dragPx": 500,
+      "frames": [
+        {
+          "file": "S3_frames/S3_down500_00_drag.jpg",
+          "phase": "drag",
+          "tMs": 102,
+          "tAfterShotMs": 154,
+          "dx": 0,
+          "dy": 40,
+          "blankGeom": 0.071,
+          "busy": true,
+          "blankPixel": 0.041
+        },
+        {
+          "file": "S3_frames/S3_down500_01_drag.jpg",
+          "phase": "drag",
+          "tMs": 205,
+          "tAfterShotMs": 252,
+          "dx": 0,
+          "dy": 90,
+          "blankGeom": 0.161,
+          "busy": true,
+          "blankPixel": 0.124
+        },
+        {
+          "file": "S3_frames/S3_down500_02_drag.jpg",
+          "phase": "drag",
+          "tMs": 302,
+          "tAfterShotMs": 347,
+          "dx": 0,
+          "dy": 141,
+          "blankGeom": 0.252,
+          "busy": true,
+          "blankPixel": 0.181
+        },
+        {
+          "file": "S3_frames/S3_down500_03_drag.jpg",
+          "phase": "drag",
+          "tMs": 402,
+          "tAfterShotMs": 445,
+          "dx": 0,
+          "dy": 190,
+          "blankGeom": 0.339,
+          "busy": true,
+          "blankPixel": 0.277
+        },
+        {
+          "file": "S3_frames/S3_down500_04_drag.jpg",
+          "phase": "drag",
+          "tMs": 504,
+          "tAfterShotMs": 542,
+          "dx": 0,
+          "dy": 248.5,
+          "blankGeom": 0.444,
+          "busy": true,
+          "blankPixel": 0.358
+        },
+        {
+          "file": "S3_frames/S3_down500_05_drag.jpg",
+          "phase": "drag",
+          "tMs": 603,
+          "tAfterShotMs": 642,
+          "dx": 0,
+          "dy": 289.5,
+          "blankGeom": 0.517,
+          "busy": true,
+          "blankPixel": 0.442
+        },
+        {
+          "file": "S3_frames/S3_down500_06_drag.jpg",
+          "phase": "drag",
+          "tMs": 700,
+          "tAfterShotMs": 743,
+          "dx": 0,
+          "dy": 331.5,
+          "blankGeom": 0.592,
+          "busy": true,
+          "blankPixel": 0.523
+        },
+        {
+          "file": "S3_frames/S3_down500_07_drag.jpg",
+          "phase": "drag",
+          "tMs": 800,
+          "tAfterShotMs": 837,
+          "dx": 0,
+          "dy": 390,
+          "blankGeom": 0.696,
+          "busy": true,
+          "blankPixel": 0.592
+        },
+        {
+          "file": "S3_frames/S3_down500_08_drag.jpg",
+          "phase": "drag",
+          "tMs": 903,
+          "tAfterShotMs": 938,
+          "dx": 0,
+          "dy": 447.5,
+          "blankGeom": 0.799,
+          "busy": true,
+          "blankPixel": 0.701
+        },
+        {
+          "file": "S3_frames/S3_down500_09_drag.jpg",
+          "phase": "drag",
+          "tMs": 1004,
+          "tAfterShotMs": 1037,
+          "dx": 0,
+          "dy": 481.5,
+          "blankGeom": 0.86,
+          "busy": true,
+          "blankPixel": 0.77
+        },
+        {
+          "file": "S3_frames/S3_down500_10_hold.jpg",
+          "phase": "hold",
+          "tMs": 1353,
+          "tAfterShotMs": 1384,
+          "dx": 0,
+          "dy": 500,
+          "blankGeom": 0.893,
+          "busy": true,
+          "blankPixel": 0.774
+        },
+        {
+          "file": "S3_frames/S3_down500_11_after.jpg",
+          "phase": "after",
+          "tMs": 1391,
+          "tAfterShotMs": 1464,
+          "dx": 0,
+          "dy": 0,
+          "blankGeom": 0,
+          "busy": true,
+          "blankPixel": 0.0
+        },
+        {
+          "file": "S3_frames/S3_down500_12_after.jpg",
+          "phase": "after",
+          "tMs": 1478,
+          "tAfterShotMs": 1543,
+          "dx": 0,
+          "dy": 0,
+          "blankGeom": 0,
+          "busy": true,
+          "blankPixel": 0.0
+        },
+        {
+          "file": "S3_frames/S3_down500_13_after.jpg",
+          "phase": "after",
+          "tMs": 1557,
+          "tAfterShotMs": 1716,
+          "dx": 0,
+          "dy": 0,
+          "blankGeom": 0,
+          "busy": true,
+          "blankPixel": 0.001
+        }
+      ],
+      "viewAtHold": {
+        "cx": 588.5,
+        "cy": 436.5,
+        "z": 12,
+        "anim": false,
+        "page": "HY"
+      },
+      "releasedAtMs": 1391,
+      "refillMs": 297,
+      "redrawnMs": 12,
+      "rafFramesDuringRefill": 15,
+      "maxBlankGeom": 0.893,
+      "maxBlankPixel": 0.774,
+      "firstAfterShotBlankPixel": 0.0,
+      "lastAfterShotBlankPixel": 0.001
+    }
+  ],
+  "summary": [
+    {
+      "key": "left200",
+      "dragPx": 200,
+      "dir": "left",
+      "maxBlankGeom": 0.251,
+      "maxBlankPixel": 0.19,
+      "refillMs": 294,
+      "redrawnMs": 4,
+      "firstAfterShotBlankPixel": 0.0,
+      "lastAfterShotBlankPixel": 0.001
+    },
+    {
+      "key": "right200",
+      "dragPx": 200,
+      "dir": "right",
+      "maxBlankGeom": 0.251,
+      "maxBlankPixel": 0.189,
+      "refillMs": 387,
+      "redrawnMs": 12,
+      "firstAfterShotBlankPixel": 0.0,
+      "lastAfterShotBlankPixel": 0.0
+    },
+    {
+      "key": "up200",
+      "dragPx": 200,
+      "dir": "up",
+      "maxBlankGeom": 0.357,
+      "maxBlankPixel": 0.279,
+      "refillMs": 406,
+      "redrawnMs": 5,
+      "firstAfterShotBlankPixel": 0.0,
+      "lastAfterShotBlankPixel": 0.0
+    },
+    {
+      "key": "down200",
+      "dragPx": 200,
+      "dir": "down",
+      "maxBlankGeom": 0.357,
+      "maxBlankPixel": 0.278,
+      "refillMs": 344,
+      "redrawnMs": 16,
+      "firstAfterShotBlankPixel": 0.0,
+      "lastAfterShotBlankPixel": 0.0
+    },
+    {
+      "key": "left500",
+      "dragPx": 500,
+      "dir": "left",
+      "maxBlankGeom": 0.628,
+      "maxBlankPixel": 0.525,
+      "refillMs": 291,
+      "redrawnMs": 6,
+      "firstAfterShotBlankPixel": 0.0,
+      "lastAfterShotBlankPixel": 0.0
+    },
+    {
+      "key": "right500",
+      "dragPx": 500,
+      "dir": "right",
+      "maxBlankGeom": 0.628,
+      "maxBlankPixel": 0.525,
+      "refillMs": 391,
+      "redrawnMs": 8,
+      "firstAfterShotBlankPixel": 0.001,
+      "lastAfterShotBlankPixel": 0.002
+    },
+    {
+      "key": "up500",
+      "dragPx": 500,
+      "dir": "up",
+      "maxBlankGeom": 0.893,
+      "maxBlankPixel": 0.773,
+      "refillMs": 330,
+      "redrawnMs": 13,
+      "firstAfterShotBlankPixel": 0.0,
+      "lastAfterShotBlankPixel": 0.0
+    },
+    {
+      "key": "down500",
+      "dragPx": 500,
+      "dir": "down",
+      "maxBlankGeom": 0.893,
+      "maxBlankPixel": 0.774,
+      "refillMs": 297,
+      "redrawnMs": 12,
+      "firstAfterShotBlankPixel": 0.0,
+      "lastAfterShotBlankPixel": 0.001
+    }
+  ],
+  "note2": "以 blankPixel（截圖實際像素）為準。blankGeom 把畫布位移直接當空白，會高估：底圖貼圖比畫面四邊各多畫約 64 px（快取 924×688 對畫面 796×560），所以實際露出的空白比位移少一圈。放開後：畫布平移在 pointerup 後 4–16 ms 歸零（redrawnMs），原本空白的那一塊先用一張很糊的低解析遠景底圖墊上（所以放開後第一張截圖 blankPixel 已是 0，但那一塊是糊的，見各組的第一張 _after.jpg），清楚的底圖在 refillMs（約 0.3–0.4 秒）補畫完、busy() 變 false。「補齊」請以 refillMs 為準。"
+}

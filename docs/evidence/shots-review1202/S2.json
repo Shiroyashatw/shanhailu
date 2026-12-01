@@ -1,0 +1,163 @@
+{
+  "item": "S2",
+  "zNote": "預設 z8；目的地不在畫面內時再按「－」縮小一階（各張的 view.z 有記）",
+  "env": {
+    "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+    "webdriver": false,
+    "cores": 4,
+    "dpr": 1,
+    "viewport": [
+      1280,
+      720
+    ],
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "search": "?seed=20261202&fresh=1&origin=drifter"
+  },
+  "note": "選了目的地、還沒按「前往」。z8。路線長度＝畫面上亮起的路線折線（svg polyline.wr.on，每段一條）逐點相加；直線距離＝第一段起點到最後一段終點；單位是輿圖座標（×倍率＝螢幕 px）。",
+  "routes": {
+    "fuzhao_2seg": {
+      "view": {
+        "cx": 588.5,
+        "cy": 478.125,
+        "z": 8,
+        "anim": false,
+        "page": ""
+      },
+      "segments": 2,
+      "warrCount": 2,
+      "warrVisibleInFrame": 2,
+      "warrSizePx": [
+        22,
+        22
+      ],
+      "routeLenMapUnits": 45.99,
+      "straightMapUnits": 43.55,
+      "ratio": 1.056,
+      "routeLenScreenPx": 368,
+      "straightScreenPx": 348,
+      "segDetail": [
+        {
+          "cls": "wr on tr t1",
+          "len": 34.71
+        },
+        {
+          "cls": "wr on tr t1",
+          "len": 11.28
+        }
+      ],
+      "dest": "fuzhao",
+      "label": "灰窯鎮→腐骨沼（清單舉的例子；main 上實際只有 2 段）",
+      "bar": "腐骨沼 經 野徑 路程 2 小時 飽食 −8 疲累 +6 風險 中 腳程 輕快 ×1.00 前往",
+      "file": "S2_route_fuzhao_2seg.png"
+    },
+    "jiku_3seg": {
+      "view": {
+        "cx": 588.5,
+        "cy": 478.125,
+        "z": 8,
+        "anim": false,
+        "page": ""
+      },
+      "segments": 3,
+      "warrCount": 3,
+      "warrVisibleInFrame": 3,
+      "warrSizePx": [
+        22,
+        22
+      ],
+      "routeLenMapUnits": 66.68,
+      "straightMapUnits": 33.8,
+      "ratio": 1.973,
+      "routeLenScreenPx": 533,
+      "straightScreenPx": 270,
+      "segDetail": [
+        {
+          "cls": "wr on tr t1",
+          "len": 34.71
+        },
+        {
+          "cls": "wr on tr t1",
+          "len": 11.28
+        },
+        {
+          "cls": "wr on tr t1",
+          "len": 20.69
+        }
+      ],
+      "dest": "jiku",
+      "label": "灰窯鎮→沉淵祭窟（經腐骨沼，3 段）",
+      "bar": "沉淵祭窟 經 腐骨沼 路程 3 小時 飽食 −12 疲累 +9 風險 中 腳程 輕快 ×1.00 前往",
+      "file": "S2_route_jiku_3seg.png"
+    },
+    "chishi_3seg": {
+      "view": {
+        "cx": 588.5,
+        "cy": 478.1666666666667,
+        "z": 6,
+        "anim": false,
+        "page": ""
+      },
+      "segments": 3,
+      "warrCount": 3,
+      "warrVisibleInFrame": 3,
+      "warrSizePx": [
+        22,
+        22
+      ],
+      "routeLenMapUnits": 79.04,
+      "straightMapUnits": 68.01,
+      "ratio": 1.162,
+      "routeLenScreenPx": 474,
+      "straightScreenPx": 408,
+      "segDetail": [
+        {
+          "cls": "wr on tr t1",
+          "len": 27.06
+        },
+        {
+          "cls": "wr on tr t1",
+          "len": 11.4
+        },
+        {
+          "cls": "wr on tr t1",
+          "len": 40.58
+        }
+      ],
+      "dest": "chishi",
+      "label": "灰窯鎮→赤石廢礦（經野徑岔口、岔口路障，3 段）",
+      "bar": "赤石廢礦 經 野徑岔口・過路費 3 兩 路程 3 小時 飽食 −12 疲累 +9 風險 中 腳程 輕快 ×1.00 前往",
+      "file": "S2_route_chishi_3seg.png"
+    },
+    "short_1seg": {
+      "view": {
+        "cx": 588.5,
+        "cy": 478.1666666666667,
+        "z": 6,
+        "anim": false,
+        "page": ""
+      },
+      "segments": 1,
+      "warrCount": 1,
+      "warrVisibleInFrame": 1,
+      "warrSizePx": [
+        22,
+        22
+      ],
+      "routeLenMapUnits": 27.06,
+      "straightMapUnits": 25.71,
+      "ratio": 1.052,
+      "routeLenScreenPx": 162,
+      "straightScreenPx": 154,
+      "segDetail": [
+        {
+          "cls": "wr on tr t1",
+          "len": 27.06
+        }
+      ],
+      "dest": "chakou",
+      "label": "灰窯鎮→野徑岔口（1 段）",
+      "bar": "野徑岔口 經 野徑 路程 1 小時 飽食 −4 疲累 +3 風險 中 腳程 輕快 ×1.00 前往",
+      "file": "S2_route_short_1seg.png"
+    }
+  }
+}

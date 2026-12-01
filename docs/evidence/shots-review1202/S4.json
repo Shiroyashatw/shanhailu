@@ -1,0 +1,662 @@
+{
+  "item": "S4",
+  "note": "世界地圖 FPS。FPS＝頁內 requestAnimationFrame 的間隔（avgFps＝幀數÷總時間；minFps1sWindow＝每 1 秒一窗的最低平均；minFpsInstant＝最長一幀換算；longFramesOver50ms＝間隔 >50 ms 的幀數）。fx_on＝預設（不帶 fx=0）、不錄影時量的，是主要數字；fx_off＝帶 ?fx=0 的對照；recorded＝錄短片那一趟同時量的（錄影本身吃 CPU，數字較低，僅供對照）。飛行＝輪流按「看全大陸」「回到我這裡」；縮放＝每 0.45 秒按一次 ＋／－（＋＋－－－－＋＋）；雨、雪＝用測試接口 SHL_TIME._force({wx}) 指定天況後閒置 10 秒。stats＝SHL_STAGE.stats（水墨舞台：base＝最近一次底圖重畫 ms）、SHL_WORLDMAP.stats()、SHL_INKLAND.stats()；bench＝SHL_STAGE.bench(30)。",
+  "fx_on": {
+    "fx": true,
+    "clips": {
+      "flight": [
+        0,
+        0
+      ],
+      "zoom": [
+        0,
+        0
+      ],
+      "rain": [
+        0,
+        0
+      ],
+      "snow": [
+        0,
+        0
+      ]
+    },
+    "env": {
+      "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "webdriver": false,
+      "cores": 4,
+      "dpr": 1,
+      "viewport": [
+        1280,
+        720
+      ],
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "search": "?seed=20261202&fresh=1&origin=drifter"
+    },
+    "statsAtOpen": {
+      "SHL_STAGE.stats": {
+        "base": 535.4000000001979
+      },
+      "SHL_WORLDMAP.stats()": {
+        "fields": 185
+      },
+      "SHL_INKLAND.stats()": {
+        "chunks": 105,
+        "marks": 4936,
+        "hit": 0,
+        "miss": 105,
+        "cap": 90000
+      },
+      "stageLevel": 0,
+      "inkStatus": "ready"
+    },
+    "flight": {
+      "durationMs": 9903,
+      "frames": 577,
+      "avgFps": 58.4,
+      "minFps1sWindow": 57.1,
+      "minFpsInstant": 20,
+      "maxFrameMs": 50.1,
+      "p95FrameMs": 16.8,
+      "longFramesOver50ms": 1,
+      "flights": [
+        {
+          "to": "看全大陸",
+          "animMs": 448,
+          "baseReadyMs": 714
+        },
+        {
+          "to": "回到我這裡（灰窯鎮）",
+          "animMs": 451,
+          "baseReadyMs": 772
+        },
+        {
+          "to": "看全大陸",
+          "animMs": 443,
+          "baseReadyMs": 721
+        },
+        {
+          "to": "回到我這裡（灰窯鎮）",
+          "animMs": 456,
+          "baseReadyMs": 765
+        },
+        {
+          "to": "看全大陸",
+          "animMs": 460,
+          "baseReadyMs": 710
+        },
+        {
+          "to": "回到我這裡（灰窯鎮）",
+          "animMs": 453,
+          "baseReadyMs": 755
+        },
+        {
+          "to": "看全大陸",
+          "animMs": 458,
+          "baseReadyMs": 714
+        },
+        {
+          "to": "回到我這裡（灰窯鎮）",
+          "animMs": 442,
+          "baseReadyMs": 745
+        }
+      ],
+      "stats": {
+        "SHL_STAGE.stats": {
+          "base": 217.39999999984866
+        },
+        "SHL_WORLDMAP.stats()": {
+          "fields": 185
+        },
+        "SHL_INKLAND.stats()": {
+          "chunks": 105,
+          "marks": 4936,
+          "hit": 420,
+          "miss": 105,
+          "cap": 90000
+        },
+        "stageLevel": 0,
+        "inkStatus": "ready"
+      }
+    },
+    "zoom": {
+      "durationMs": 10565,
+      "frames": 591,
+      "avgFps": 56.3,
+      "minFps1sWindow": 54.1,
+      "minFpsInstant": 20,
+      "maxFrameMs": 50,
+      "p95FrameMs": 33.3,
+      "longFramesOver50ms": 0,
+      "steps": 20,
+      "stats": {
+        "SHL_STAGE.stats": {
+          "base": 216.5999999999185
+        },
+        "SHL_WORLDMAP.stats()": {
+          "fields": 185
+        },
+        "SHL_INKLAND.stats()": {
+          "chunks": 255,
+          "marks": 14161,
+          "hit": 1494,
+          "miss": 255,
+          "cap": 90000
+        },
+        "stageLevel": 0,
+        "inkStatus": "ready"
+      }
+    },
+    "rainIdle": {
+      "durationMs": 10011,
+      "frames": 592,
+      "avgFps": 59.4,
+      "minFps1sWindow": 58.1,
+      "minFpsInstant": 20,
+      "maxFrameMs": 50,
+      "p95FrameMs": 16.8,
+      "longFramesOver50ms": 0,
+      "weatherLabel": " 雨",
+      "stats": {
+        "SHL_STAGE.stats": {
+          "base": 397.70000000018626
+        },
+        "SHL_WORLDMAP.stats()": {
+          "fields": 185
+        },
+        "SHL_INKLAND.stats()": {
+          "chunks": 255,
+          "marks": 14161,
+          "hit": 1641,
+          "miss": 255,
+          "cap": 90000
+        },
+        "stageLevel": 0,
+        "inkStatus": "ready"
+      }
+    },
+    "snowIdle": {
+      "durationMs": 10008,
+      "frames": 594,
+      "avgFps": 59.7,
+      "minFps1sWindow": 59,
+      "minFpsInstant": 29.9,
+      "maxFrameMs": 33.4,
+      "p95FrameMs": 16.8,
+      "longFramesOver50ms": 0,
+      "weatherLabel": " 雪",
+      "stats": {
+        "SHL_STAGE.stats": {
+          "base": 361.89999999990687
+        },
+        "SHL_WORLDMAP.stats()": {
+          "fields": 185
+        },
+        "SHL_INKLAND.stats()": {
+          "chunks": 255,
+          "marks": 14161,
+          "hit": 1746,
+          "miss": 255,
+          "cap": 90000
+        },
+        "stageLevel": 0,
+        "inkStatus": "ready"
+      }
+    },
+    "bench": {
+      "avg": 23,
+      "max": 26,
+      "frames": 30,
+      "level": 0,
+      "base": 362,
+      "dpr": 1,
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    }
+  },
+  "fx_off": {
+    "fx": false,
+    "clips": {
+      "flight": [
+        0,
+        0
+      ],
+      "zoom": [
+        0,
+        0
+      ],
+      "rain": [
+        0,
+        0
+      ],
+      "snow": [
+        0,
+        0
+      ]
+    },
+    "env": {
+      "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "webdriver": false,
+      "cores": 4,
+      "dpr": 1,
+      "viewport": [
+        1280,
+        720
+      ],
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "search": "?seed=20261202&fresh=1&origin=drifter&fx=0"
+    },
+    "statsAtOpen": {
+      "SHL_STAGE.stats": {
+        "base": 457
+      },
+      "SHL_WORLDMAP.stats()": {
+        "fields": 173
+      },
+      "SHL_INKLAND.stats()": {
+        "chunks": 105,
+        "marks": 4936,
+        "hit": 0,
+        "miss": 105,
+        "cap": 90000
+      },
+      "stageLevel": 0,
+      "inkStatus": "ready"
+    },
+    "flight": {
+      "durationMs": 10443,
+      "frames": 611,
+      "avgFps": 58.8,
+      "minFps1sWindow": 58,
+      "minFpsInstant": 20,
+      "maxFrameMs": 50,
+      "p95FrameMs": 16.8,
+      "longFramesOver50ms": 0,
+      "flights": [
+        {
+          "to": "看全大陸",
+          "animMs": 459,
+          "baseReadyMs": 786
+        },
+        {
+          "to": "回到我這裡（灰窯鎮）",
+          "animMs": 454,
+          "baseReadyMs": 823
+        },
+        {
+          "to": "看全大陸",
+          "animMs": 452,
+          "baseReadyMs": 799
+        },
+        {
+          "to": "回到我這裡（灰窯鎮）",
+          "animMs": 452,
+          "baseReadyMs": 817
+        },
+        {
+          "to": "看全大陸",
+          "animMs": 448,
+          "baseReadyMs": 785
+        },
+        {
+          "to": "回到我這裡（灰窯鎮）",
+          "animMs": 444,
+          "baseReadyMs": 815
+        },
+        {
+          "to": "看全大陸",
+          "animMs": 444,
+          "baseReadyMs": 789
+        },
+        {
+          "to": "回到我這裡（灰窯鎮）",
+          "animMs": 453,
+          "baseReadyMs": 819
+        }
+      ],
+      "stats": {
+        "SHL_STAGE.stats": {
+          "base": 205.0999999998603
+        },
+        "SHL_WORLDMAP.stats()": {
+          "fields": 173
+        },
+        "SHL_INKLAND.stats()": {
+          "chunks": 105,
+          "marks": 4936,
+          "hit": 420,
+          "miss": 105,
+          "cap": 90000
+        },
+        "stageLevel": 0,
+        "inkStatus": "ready"
+      }
+    },
+    "zoom": {
+      "durationMs": 10166,
+      "frames": 607,
+      "avgFps": 60,
+      "minFps1sWindow": 60,
+      "minFpsInstant": 59.5,
+      "maxFrameMs": 16.8,
+      "p95FrameMs": 16.8,
+      "longFramesOver50ms": 0,
+      "steps": 21,
+      "stats": {
+        "SHL_STAGE.stats": {
+          "base": 230.69999999983702
+        },
+        "SHL_WORLDMAP.stats()": {
+          "fields": 173
+        },
+        "SHL_INKLAND.stats()": {
+          "chunks": 255,
+          "marks": 14161,
+          "hit": 1566,
+          "miss": 255,
+          "cap": 90000
+        },
+        "stageLevel": 0,
+        "inkStatus": "ready"
+      }
+    },
+    "rainIdle": {
+      "durationMs": 10004,
+      "frames": 598,
+      "avgFps": 60,
+      "minFps1sWindow": 60,
+      "minFpsInstant": 59.5,
+      "maxFrameMs": 16.8,
+      "p95FrameMs": 16.8,
+      "longFramesOver50ms": 0,
+      "weatherLabel": " 雨",
+      "stats": {
+        "SHL_STAGE.stats": {
+          "base": 211
+        },
+        "SHL_WORLDMAP.stats()": {
+          "fields": 173
+        },
+        "SHL_INKLAND.stats()": {
+          "chunks": 255,
+          "marks": 14161,
+          "hit": 1713,
+          "miss": 255,
+          "cap": 90000
+        },
+        "stageLevel": 0,
+        "inkStatus": "ready"
+      }
+    },
+    "snowIdle": {
+      "durationMs": 10007,
+      "frames": 598,
+      "avgFps": 60,
+      "minFps1sWindow": 60,
+      "minFpsInstant": 59.5,
+      "maxFrameMs": 16.8,
+      "p95FrameMs": 16.7,
+      "longFramesOver50ms": 0,
+      "weatherLabel": " 雪",
+      "stats": {
+        "SHL_STAGE.stats": {
+          "base": 267.5000000001164
+        },
+        "SHL_WORLDMAP.stats()": {
+          "fields": 173
+        },
+        "SHL_INKLAND.stats()": {
+          "chunks": 255,
+          "marks": 14161,
+          "hit": 1818,
+          "miss": 255,
+          "cap": 90000
+        },
+        "stageLevel": 0,
+        "inkStatus": "ready"
+      }
+    },
+    "bench": {
+      "avg": 18.7,
+      "max": 29.3,
+      "frames": 30,
+      "level": 0,
+      "base": 268,
+      "dpr": 1,
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    }
+  },
+  "recorded": {
+    "fx": true,
+    "clips": {
+      "flight": [
+        6.443,
+        16.493
+      ],
+      "zoom": [
+        16.493,
+        27.365
+      ],
+      "rain": [
+        31.012,
+        41.019
+      ],
+      "snow": [
+        43.582,
+        53.587
+      ]
+    },
+    "env": {
+      "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "webdriver": false,
+      "cores": 4,
+      "dpr": 1,
+      "viewport": [
+        1280,
+        720
+      ],
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "search": "?seed=20261202&fresh=1&origin=drifter"
+    },
+    "statsAtOpen": {
+      "SHL_STAGE.stats": {
+        "base": 506.19999999995343
+      },
+      "SHL_WORLDMAP.stats()": {
+        "fields": 206
+      },
+      "SHL_INKLAND.stats()": {
+        "chunks": 105,
+        "marks": 4936,
+        "hit": 0,
+        "miss": 105,
+        "cap": 90000
+      },
+      "stageLevel": 0,
+      "inkStatus": "ready"
+    },
+    "flight": {
+      "durationMs": 10047,
+      "frames": 583,
+      "avgFps": 58.2,
+      "minFps1sWindow": 56.1,
+      "minFpsInstant": 20,
+      "maxFrameMs": 50,
+      "p95FrameMs": 16.8,
+      "longFramesOver50ms": 0,
+      "flights": [
+        {
+          "to": "看全大陸",
+          "animMs": 461,
+          "baseReadyMs": 730
+        },
+        {
+          "to": "回到我這裡（灰窯鎮）",
+          "animMs": 447,
+          "baseReadyMs": 744
+        },
+        {
+          "to": "看全大陸",
+          "animMs": 454,
+          "baseReadyMs": 749
+        },
+        {
+          "to": "回到我這裡（灰窯鎮）",
+          "animMs": 459,
+          "baseReadyMs": 798
+        },
+        {
+          "to": "看全大陸",
+          "animMs": 456,
+          "baseReadyMs": 763
+        },
+        {
+          "to": "回到我這裡（灰窯鎮）",
+          "animMs": 459,
+          "baseReadyMs": 779
+        },
+        {
+          "to": "看全大陸",
+          "animMs": 442,
+          "baseReadyMs": 708
+        },
+        {
+          "to": "回到我這裡（灰窯鎮）",
+          "animMs": 456,
+          "baseReadyMs": 766
+        }
+      ],
+      "stats": {
+        "SHL_STAGE.stats": {
+          "base": 227.69999999995343
+        },
+        "SHL_WORLDMAP.stats()": {
+          "fields": 206
+        },
+        "SHL_INKLAND.stats()": {
+          "chunks": 105,
+          "marks": 4936,
+          "hit": 420,
+          "miss": 105,
+          "cap": 90000
+        },
+        "stageLevel": 0,
+        "inkStatus": "ready"
+      }
+    },
+    "zoom": {
+      "durationMs": 10535,
+      "frames": 589,
+      "avgFps": 56.3,
+      "minFps1sWindow": 53.1,
+      "minFpsInstant": 20,
+      "maxFrameMs": 50,
+      "p95FrameMs": 33.3,
+      "longFramesOver50ms": 0,
+      "steps": 20,
+      "stats": {
+        "SHL_STAGE.stats": {
+          "base": 216.4000000002561
+        },
+        "SHL_WORLDMAP.stats()": {
+          "fields": 206
+        },
+        "SHL_INKLAND.stats()": {
+          "chunks": 255,
+          "marks": 14161,
+          "hit": 1494,
+          "miss": 255,
+          "cap": 90000
+        },
+        "stageLevel": 0,
+        "inkStatus": "ready"
+      }
+    },
+    "rainIdle": {
+      "durationMs": 10003,
+      "frames": 515,
+      "avgFps": 51.8,
+      "minFps1sWindow": 43,
+      "minFpsInstant": 15,
+      "maxFrameMs": 66.7,
+      "p95FrameMs": 33.4,
+      "longFramesOver50ms": 1,
+      "weatherLabel": " 雨",
+      "stats": {
+        "SHL_STAGE.stats": {
+          "base": 706.4999999998836
+        },
+        "SHL_WORLDMAP.stats()": {
+          "fields": 206
+        },
+        "SHL_INKLAND.stats()": {
+          "chunks": 255,
+          "marks": 14161,
+          "hit": 1641,
+          "miss": 255,
+          "cap": 90000
+        },
+        "stageLevel": 0,
+        "inkStatus": "ready"
+      }
+    },
+    "snowIdle": {
+      "durationMs": 10002,
+      "frames": 536,
+      "avgFps": 53.8,
+      "minFps1sWindow": 47,
+      "minFpsInstant": 20,
+      "maxFrameMs": 50,
+      "p95FrameMs": 33.3,
+      "longFramesOver50ms": 0,
+      "weatherLabel": " 雪",
+      "stats": {
+        "SHL_STAGE.stats": {
+          "base": 632.4999999998836
+        },
+        "SHL_WORLDMAP.stats()": {
+          "fields": 206
+        },
+        "SHL_INKLAND.stats()": {
+          "chunks": 255,
+          "marks": 14161,
+          "hit": 1746,
+          "miss": 255,
+          "cap": 90000
+        },
+        "stageLevel": 0,
+        "inkStatus": "ready"
+      }
+    },
+    "bench": {
+      "avg": 24.1,
+      "max": 54,
+      "frames": 30,
+      "level": 0,
+      "base": 632,
+      "dpr": 1,
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    }
+  },
+  "videos": {
+    "flight": {
+      "file": "S4_map_flight.mp4",
+      "bytes": 982914,
+      "seconds": 10.6
+    },
+    "zoom": {
+      "file": "S4_map_zoom.mp4",
+      "bytes": 1137564,
+      "seconds": 11.5
+    },
+    "rain": {
+      "file": "S4_map_rain.mp4",
+      "bytes": 705097,
+      "seconds": 10.6
+    },
+    "snow": {
+      "file": "S4_map_snow.mp4",
+      "bytes": 654698,
+      "seconds": 10.6
+    }
+  }
+}

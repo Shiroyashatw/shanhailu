@@ -1,0 +1,577 @@
+{
+  "item": "S1",
+  "env": {
+    "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+    "webdriver": false,
+    "cores": 4,
+    "dpr": 1,
+    "viewport": [
+      1280,
+      720
+    ],
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "search": "?seed=20261202&fresh=1&origin=drifter"
+  },
+  "note": "灰窯原，以灰窯鎮為中心（「回到我這裡」後按 －／＋ 到指定倍率），白天 08:00 晴。名字 DOM＝.mlabel（地點名）＋.wlm（地標字）＋.wtitle（區名）＋.here（此地牌）。畫在畫布（canvas）上的淡墨地名不是 DOM，沒有算進來。labelsUnderMapUi＝名字被地圖上的按鈕列／標題／圖例蓋到的數量（另外列，不算在名字互疊裡）。",
+  "zooms": {
+    "z4": {
+      "view": {
+        "cx": 588.5,
+        "cy": 478.25,
+        "z": 4,
+        "anim": false,
+        "page": ""
+      },
+      "mapFrame": {
+        "x": 253,
+        "y": 7,
+        "w": 796,
+        "h": 560
+      },
+      "labelsInDom": 17,
+      "labelsVisibleInFrame": 17,
+      "byClass": {
+        "wtitle": 1,
+        "wlm": 6,
+        "here": 1,
+        "mlabel": 9
+      },
+      "overlapPairs": 0,
+      "labelsInvolvedInOverlap": 0,
+      "overlapDetail": [],
+      "labelsUnderMapUi": 0,
+      "labelsUnderMapUiDetail": [],
+      "clippedByFrame": 0,
+      "clippedDetail": [],
+      "fullyOutsideFrame": 0,
+      "fontUnder16px": 16,
+      "fontSizes": {
+        "19px": 1,
+        "12px": 9,
+        "11px": 6,
+        "13px": 1
+      },
+      "labels": [
+        {
+          "cls": "wtitle",
+          "text": "灰窯原",
+          "fontPx": 19,
+          "x": 363,
+          "y": 339,
+          "w": 77,
+          "h": 24,
+          "frame": "inside"
+        },
+        {
+          "cls": "wlm k-rivername",
+          "text": "黑水",
+          "fontPx": 12,
+          "x": 329,
+          "y": 538,
+          "w": 30,
+          "h": 15,
+          "frame": "inside"
+        },
+        {
+          "cls": "wlm k-rivername",
+          "text": "灰溪",
+          "fontPx": 12,
+          "x": 414,
+          "y": 18,
+          "w": 30,
+          "h": 15,
+          "frame": "inside"
+        },
+        {
+          "cls": "wlm k-rangename",
+          "text": "銅嶺",
+          "fontPx": 12,
+          "x": 390,
+          "y": 473,
+          "w": 30,
+          "h": 15,
+          "frame": "inside"
+        },
+        {
+          "cls": "wlm k-rangename",
+          "text": "窯嶺",
+          "fontPx": 12,
+          "x": 322,
+          "y": 351,
+          "w": 30,
+          "h": 15,
+          "frame": "inside"
+        },
+        {
+          "cls": "wlm k-rangename",
+          "text": "關山",
+          "fontPx": 12,
+          "x": 426,
+          "y": 34,
+          "w": 30,
+          "h": 15,
+          "frame": "inside"
+        },
+        {
+          "cls": "wlm k-rangename",
+          "text": "饅頭丘",
+          "fontPx": 12,
+          "x": 356,
+          "y": 212,
+          "w": 42,
+          "h": 15,
+          "frame": "inside"
+        },
+        {
+          "cls": "here",
+          "text": "此地",
+          "fontPx": 11,
+          "x": 630,
+          "y": 191,
+          "w": 32,
+          "h": 17,
+          "frame": "inside"
+        },
+        {
+          "cls": "mlabel curl t1",
+          "text": "灰窯鎮",
+          "fontPx": 13,
+          "x": 629,
+          "y": 258,
+          "w": 45,
+          "h": 19,
+          "frame": "inside"
+        },
+        {
+          "cls": "mlabel t2",
+          "text": "官道驛站",
+          "fontPx": 12,
+          "x": 490,
+          "y": 227,
+          "w": 54,
+          "h": 18,
+          "frame": "inside"
+        },
+        {
+          "cls": "mlabel t2",
+          "text": "渡陰關",
+          "fontPx": 12,
+          "x": 348,
+          "y": 135,
+          "w": 42,
+          "h": 18,
+          "frame": "inside"
+        },
+        {
+          "cls": "mlabel t2",
+          "text": "破曉營",
+          "fontPx": 12,
+          "x": 257,
+          "y": 190,
+          "w": 42,
+          "h": 18,
+          "frame": "inside"
+        },
+        {
+          "cls": "mlabel t4",
+          "text": "青霧藥林",
+          "fontPx": 11,
+          "x": 476,
+          "y": 349,
+          "w": 50,
+          "h": 17,
+          "frame": "inside"
+        },
+        {
+          "cls": "mlabel t4",
+          "text": "枯骨獸徑",
+          "fontPx": 11,
+          "x": 336,
+          "y": 443,
+          "w": 50,
+          "h": 17,
+          "frame": "inside"
+        },
+        {
+          "cls": "mlabel t4",
+          "text": "赤石廢礦",
+          "fontPx": 11,
+          "x": 422,
+          "y": 431,
+          "w": 50,
+          "h": 17,
+          "frame": "inside"
+        },
+        {
+          "cls": "mlabel t4",
+          "text": "腐骨沼",
+          "fontPx": 11,
+          "x": 640,
+          "y": 425,
+          "w": 39,
+          "h": 17,
+          "frame": "inside"
+        },
+        {
+          "cls": "mlabel t3",
+          "text": "撿骨師營地",
+          "fontPx": 11,
+          "x": 259,
+          "y": 489,
+          "w": 61,
+          "h": 17,
+          "frame": "inside"
+        }
+      ],
+      "time": {
+        "t": 480,
+        "clock": "第 1 日・白天 08:00 晴",
+        "phase": "白天",
+        "weather": " 晴"
+      },
+      "file": "S1_map_z4.png"
+    },
+    "z8": {
+      "view": {
+        "cx": 588.5,
+        "cy": 478.125,
+        "z": 8,
+        "anim": false,
+        "page": ""
+      },
+      "mapFrame": {
+        "x": 253,
+        "y": 7,
+        "w": 796,
+        "h": 560
+      },
+      "labelsInDom": 18,
+      "labelsVisibleInFrame": 18,
+      "byClass": {
+        "wlm": 9,
+        "here": 1,
+        "mlabel": 8
+      },
+      "overlapPairs": 0,
+      "labelsInvolvedInOverlap": 0,
+      "overlapDetail": [],
+      "labelsUnderMapUi": 0,
+      "labelsUnderMapUiDetail": [],
+      "clippedByFrame": 0,
+      "clippedDetail": [],
+      "fullyOutsideFrame": 0,
+      "fontUnder16px": 18,
+      "fontSizes": {
+        "11px": 16,
+        "13px": 1,
+        "12px": 1
+      },
+      "labels": [
+        {
+          "cls": "wlm k-shrine",
+          "text": "窯神廟",
+          "fontPx": 11,
+          "x": 682,
+          "y": 103,
+          "w": 39,
+          "h": 15,
+          "frame": "inside"
+        },
+        {
+          "cls": "wlm k-stele",
+          "text": "十抽碑",
+          "fontPx": 11,
+          "x": 371,
+          "y": 215,
+          "w": 39,
+          "h": 15,
+          "frame": "inside"
+        },
+        {
+          "cls": "wlm k-ford",
+          "text": "藥簍渡",
+          "fontPx": 11,
+          "x": 262,
+          "y": 448,
+          "w": 39,
+          "h": 15,
+          "frame": "inside"
+        },
+        {
+          "cls": "wlm k-ford",
+          "text": "斷板橋",
+          "fontPx": 11,
+          "x": 257,
+          "y": 296,
+          "w": 39,
+          "h": 15,
+          "frame": "inside"
+        },
+        {
+          "cls": "wlm k-ford",
+          "text": "礦渣灘",
+          "fontPx": 11,
+          "x": 344,
+          "y": 548,
+          "w": 39,
+          "h": 15,
+          "frame": "inside"
+        },
+        {
+          "cls": "wlm k-pond",
+          "text": "鏽水塘",
+          "fontPx": 11,
+          "x": 484,
+          "y": 492,
+          "w": 39,
+          "h": 15,
+          "frame": "inside"
+        },
+        {
+          "cls": "wlm k-pond",
+          "text": "沉棺潭",
+          "fontPx": 11,
+          "x": 551,
+          "y": 548,
+          "w": 39,
+          "h": 15,
+          "frame": "inside"
+        },
+        {
+          "cls": "wlm k-shrine",
+          "text": "驛神祠",
+          "fontPx": 11,
+          "x": 452,
+          "y": 75,
+          "w": 39,
+          "h": 15,
+          "frame": "inside"
+        },
+        {
+          "cls": "wlm k-beacon",
+          "text": "窯北烽",
+          "fontPx": 11,
+          "x": 592,
+          "y": 62,
+          "w": 39,
+          "h": 15,
+          "frame": "inside"
+        },
+        {
+          "cls": "here",
+          "text": "此地",
+          "fontPx": 11,
+          "x": 630,
+          "y": 133,
+          "w": 32,
+          "h": 17,
+          "frame": "inside"
+        },
+        {
+          "cls": "mlabel curl t1",
+          "text": "灰窯鎮",
+          "fontPx": 13,
+          "x": 629,
+          "y": 209,
+          "w": 45,
+          "h": 19,
+          "frame": "inside"
+        },
+        {
+          "cls": "mlabel t2",
+          "text": "官道驛站",
+          "fontPx": 12,
+          "x": 356,
+          "y": 151,
+          "w": 54,
+          "h": 18,
+          "frame": "inside"
+        },
+        {
+          "cls": "mlabel t4",
+          "text": "野徑岔口",
+          "fontPx": 11,
+          "x": 442,
+          "y": 290,
+          "w": 50,
+          "h": 17,
+          "frame": "inside"
+        },
+        {
+          "cls": "mlabel inpatch t4",
+          "text": "青霧藥林",
+          "fontPx": 11,
+          "x": 329,
+          "y": 378,
+          "w": 50,
+          "h": 17,
+          "frame": "inside"
+        },
+        {
+          "cls": "mlabel inpatch t4",
+          "text": "腐骨沼",
+          "fontPx": 11,
+          "x": 675,
+          "y": 532,
+          "w": 39,
+          "h": 17,
+          "frame": "inside"
+        },
+        {
+          "cls": "mlabel t4",
+          "text": "沉淵祭窟",
+          "fontPx": 11,
+          "x": 781,
+          "y": 437,
+          "w": 50,
+          "h": 17,
+          "frame": "inside"
+        },
+        {
+          "cls": "mlabel t3",
+          "text": "岔口路障",
+          "fontPx": 11,
+          "x": 446,
+          "y": 364,
+          "w": 50,
+          "h": 17,
+          "frame": "inside"
+        },
+        {
+          "cls": "mlabel t3",
+          "text": "礦坡稅卡",
+          "fontPx": 11,
+          "x": 451,
+          "y": 538,
+          "w": 50,
+          "h": 17,
+          "frame": "inside"
+        }
+      ],
+      "time": {
+        "t": 480,
+        "clock": "第 1 日・白天 08:00 晴",
+        "phase": "白天",
+        "weather": " 晴"
+      },
+      "file": "S1_map_z8.png"
+    },
+    "z16": {
+      "view": {
+        "cx": 588.5,
+        "cy": 478.1875,
+        "z": 16,
+        "anim": false,
+        "page": "HY"
+      },
+      "mapFrame": {
+        "x": 253,
+        "y": 7,
+        "w": 796,
+        "h": 560
+      },
+      "labelsInDom": 7,
+      "labelsVisibleInFrame": 7,
+      "byClass": {
+        "wtitle": 1,
+        "wlm": 1,
+        "here": 1,
+        "mlabel": 4
+      },
+      "overlapPairs": 0,
+      "labelsInvolvedInOverlap": 0,
+      "overlapDetail": [],
+      "labelsUnderMapUi": 0,
+      "labelsUnderMapUiDetail": [],
+      "clippedByFrame": 0,
+      "clippedDetail": [],
+      "fullyOutsideFrame": 0,
+      "fontUnder16px": 6,
+      "fontSizes": {
+        "17px": 1,
+        "11px": 2,
+        "14px": 1,
+        "12px": 3
+      },
+      "labels": [
+        {
+          "cls": "wtitle zone",
+          "text": "野徑藥林",
+          "fontPx": 17,
+          "x": 321,
+          "y": 352,
+          "w": 92,
+          "h": 24,
+          "frame": "inside"
+        },
+        {
+          "cls": "wlm k-cairn",
+          "text": "窯渣堆",
+          "fontPx": 11,
+          "x": 895,
+          "y": 100,
+          "w": 39,
+          "h": 15,
+          "frame": "inside"
+        },
+        {
+          "cls": "here",
+          "text": "此地",
+          "fontPx": 11,
+          "x": 711,
+          "y": 59,
+          "w": 32,
+          "h": 17,
+          "frame": "inside"
+        },
+        {
+          "cls": "mlabel curl t1",
+          "text": "灰窯鎮",
+          "fontPx": 14,
+          "x": 627,
+          "y": 117,
+          "w": 48,
+          "h": 20,
+          "frame": "inside"
+        },
+        {
+          "cls": "mlabel t4",
+          "text": "野徑岔口",
+          "fontPx": 12,
+          "x": 256,
+          "y": 282,
+          "w": 54,
+          "h": 18,
+          "frame": "inside"
+        },
+        {
+          "cls": "mlabel t4",
+          "text": "沉淵祭窟",
+          "fontPx": 12,
+          "x": 949,
+          "y": 531,
+          "w": 54,
+          "h": 18,
+          "frame": "inside"
+        },
+        {
+          "cls": "mlabel t3",
+          "text": "岔口路障",
+          "fontPx": 12,
+          "x": 264,
+          "y": 430,
+          "w": 54,
+          "h": 18,
+          "frame": "inside"
+        }
+      ],
+      "time": {
+        "t": 480,
+        "clock": "第 1 日・白天 08:00 晴",
+        "phase": "白天",
+        "weather": " 晴"
+      },
+      "file": "S1_map_z16.png"
+    }
+  }
+}
