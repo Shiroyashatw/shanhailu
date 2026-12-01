@@ -66,7 +66,7 @@
       (Array.isArray(a) ? a : []).forEach((q) => { if (q && q.id != null && isFinite(q.x) && isFinite(q.y)) out.push(q); });
     });
     const SL = window.SHL_DYN && window.SHL_DYN.SLOTS;
-    return geoOn() ? out.map((q) => { const L = q.slot && SL && SL[q.slot], c = q.near && L ? IG().beside(q.near, q.x, q.y, L.h) : IG().xy(q.x, q.y); return Object.assign({}, q, { x: c[0], y: c[1], rx: q.x, ry: q.y, area: q.area ? q.area * IG().stretch(q.x, q.y) : q.area }); }) : out;   // DEV-ART2-f
+    return geoOn() ? out.map((q) => { const L = q.slot && SL && SL[q.slot], c = q.near && L ? IG().beside(q.near, q.x, q.y, L.h) : IG().xy(q.x, q.y); return Object.assign({}, q, { x: c[0], y: c[1], rx: q.x, ry: q.y, area: q.area ? (q.near ? IG().nearR(q.near) : q.area * IG().stretch(q.x, q.y)) : q.area }); }) : out;   // DEV-ART2-f
   }
 
   // ======================= 路（EDGES 的實際路徑） =======================
@@ -201,7 +201,11 @@
     return clampV({ cx, cy, z });
   }
   function viewFromMV(S, ctx) {
+    // DEV-ART2-f：水墨輿圖存的視野多一個「,i」（水墨座標）；舊的（原生座標）讀進來換到水墨座標；像素輿圖讀到水墨的就用預設視野
+    const mi = typeof S.mapView === 'string' && /^@[-\d.]+,[-\d.]+,[\d.]+,i$/.test(S.mapView) ? S.mapView.slice(1).split(',').map(Number) : null;
+    if (mi && geoOn()) return clampV({ cx: mi[0], cy: mi[1], z: snapZ(mi[2]) });
     const lv = WO.legacyView(S.mapView);
+    if (lv && geoOn()) { const q = P2(lv.cx, lv.cy); lv.cx = q[0]; lv.cy = q[1]; }
     if (!lv) return defaultView(S, ctx);
     lv.z = snapZ(lv.z);
     return clampV(lv);
@@ -245,7 +249,7 @@
     }
   }
   function layout(S, ctx) {
-    const { G, D, ico } = ctx, z = V.z, box = boxFor(z), ic = icoFor(z), dmin = box * 0.8;
+    const { G, D, ico } = ctx, z = V.z, box = boxFor(z), ic = icoFor(z), dmin = geoOn() && z <= 3 ? 90 : box * 0.8;   // DEV-ART2-f：拉開後看全大陸時，可前往的地點仍收成「灰窯原 N」一顆
     const here = areaOf(S.loc), destA = areaOf(ctx.dest); // DEV-ART2-a：此地、目的地標在所屬的區
     const L = { z, marks: [], clus: [], tags: [], labels: [], pts: [], titles: [], chips: [], here: null, occ: [], card: null };
     const occ = L.occ;
@@ -392,9 +396,10 @@
     });
     // ---- 最遠倍率：七大區名牌（尚未開放的寫明） ----
     if (z <= 3) CHIP.forEach(([nm, st, x0, y0]) => {
-      const [x, y] = P2(x0, y0).map(R1), w = 76, h = 34, r0 = [Math.round(sx(x) - w / 2), Math.round(sy(y) - h / 2), w, h];   // DEV-ART2-f：名牌跟著拉開後的大陸
+      const [x, y] = P2(x0, y0).map(R1), w = 76, h = 34, r0 = [Math.round(sx(x) - w / 2), Math.round(sy(y) - h / 2), w, h];   // DEV-ART2-f：名牌跟著拉開後的大陸（收窄的邊上的大區，名牌拉回框內）
+      if (geoOn()) { r0[0] = clamp(r0[0], 8, MW - w - 8); r0[1] = clamp(r0[1], 44, MH - h - 36); }
       if (!inMap(r0)) return;
-      const r = place(w, h, [[r0[0], r0[1]], [r0[0], r0[1] - 24], [r0[0], r0[1] + 24], [r0[0] - 40, r0[1]], [r0[0] + 40, r0[1]]]);
+      const r = place(w, h, [[r0[0], r0[1]], [r0[0], r0[1] - 24], [r0[0], r0[1] + 24], [r0[0] - 40, r0[1]], [r0[0] + 40, r0[1]]].concat(geoOn() ? [[r0[0] - 90, r0[1]], [r0[0] + 90, r0[1]]] : []));
       if (r) L.chips.push({ r, nm, st, x, y, open: RGS.length ? !!CHIP.find((c) => c[0] === nm)[4] : nm === '西山' });
     });
     // ---- 只能看的點（分級出現；小而淡；名字滑過才出，城以上有常駐的名字） ----
@@ -853,7 +858,7 @@
   // 停下來：吸附到整數像素、記進 S.mapView、重排標記與名字、要瓦片
   function settle(prebuilt) {
     snapV(); busy(false);
-    if (LAST && LAST.S) { LAST.S.mapView = '@' + R1(V.cx) + ',' + R1(V.cy) + ',' + V.z; lastMV = LAST.S.mapView; }
+    if (LAST && LAST.S) { LAST.S.mapView = '@' + R1(V.cx) + ',' + R1(V.cy) + ',' + V.z + (geoOn() ? ',i' : ''); lastMV = LAST.S.mapView; }
     if (EL) EL.classList.remove('moving');
     if (prebuilt) { OVL = null; applyFrame(true); syncTiles(true); } else rebuild();
   }

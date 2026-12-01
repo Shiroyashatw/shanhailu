@@ -40,6 +40,12 @@
     const dx = x - n.x, dy = y - n.y, l = Math.hypot(dx, dy); if (l < 0.05) return p;
     const d = Math.max(7, Math.min(15, (h || 1) * 10)) + (patch(near) ? 6 : 0); return [p[0] + dx / l * d, p[1] + dy / l * d];
   }
+  // 傳聞範圍（以近點為圓心）要蓋住這個近點所有空位畫出來的位置
+  function nearR(near) {
+    const SL = window.SHL_DYN_SLOTS || {}, p = pos(near); let m = 0;
+    Object.keys(SL).forEach((k) => { const L = SL[k]; if (L.near !== near) return; const q = beside(near, L.x, L.y, L.h); m = Math.max(m, Math.hypot(q[0] - p[0], q[1] - p[1])); });
+    return m + 3;
+  }
   function pos(id) { if (GEO.AT[id]) return GEO.AT[id].slice(); const n = window.SHL_DATA && window.SHL_DATA.NODES[id]; return n ? xy(n.x, n.y) : null; }
   // 某處折線拉開了幾倍（兩軸平均）：原座標的半徑換成水墨格用
   const stretch = (x, y) => ((wx(x + 1) - wx(x - 1)) + (wy(y + 1) - wy(y - 1))) / 4;
@@ -67,5 +73,5 @@
     for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[j], b = poly[i], dx = b[0] - a[0], dy = b[1] - a[1], u = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1))); m = Math.min(m, Math.hypot(a[0] + dx * u - x, a[1] + dy * u - y)); }
     return inPoly(poly, x, y) ? -m : m;
   }
-  window.SHL_INKGEO = { on, xy, inv, pos, beside, stretch, tier, mult, patch, inPoly, polyDist, patches: () => Object.keys(GEO.PATCH), art: (id) => GEO.ART[id] || null, TIERS: GEO.TIERS };
+  window.SHL_INKGEO = { on, xy, inv, pos, beside, nearR, stretch, tier, mult, patch, inPoly, polyDist, patches: () => Object.keys(GEO.PATCH), art: (id) => GEO.ART[id] || null, TIERS: GEO.TIERS };
 })();

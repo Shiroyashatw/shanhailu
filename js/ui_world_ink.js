@@ -549,18 +549,20 @@ void main() {
         if (POLY) scatter(p, A.r, 2.9, sd + 6, (x, y, d, R) => { if (d > 0.18 && R() < 0.8) add({ k: 'peak', x, y, w: 2.4 + R() * 1.8, h: 1.3 + R() * 1.5 * (1 - d * 0.5), ochre: 1, tone: 0.6 + 0.3 * (1 - d), seed: sd + x * 13 + y }, [4, 32]); });   // 一整片禿嶺
         pits.forEach((q, i) => {
           const x = q[0] + (i ? 0 : 0), y = q[1];
-          add({ k: 'pit', x, y, s: i ? 0.55 : POLY ? 1.1 : 0.85, seed: sd + 10 + i, clr: i || POLY ? 0 : 1 }, [6, 32]);
+          add({ k: 'pit', x, y, s: i ? (POLY ? 0.85 : 0.55) : POLY ? 1.6 : 0.85, seed: sd + 10 + i, clr: i || POLY ? 0 : 1 }, [6, 32]);
           if (i) add({ k: 'track', x: (x + p[0]) / 2, y: (y + p[1]) / 2, a: [p[0], p[1] + 0.4], b: [x, y], br: Math.hypot(x - p[0], y - p[1]) / 2 + 0.5 }, [16, 32], 1);
         });
         scatter(p, A.r, 1.2, sd + 5, (x, y, d, R) => { if (d > 0.3) add({ k: 'dry', x, y, s: 1.1, seed: sd + x * 7 + y, c: 'ink', tone: 0.7, clr: 1 }, MIDN, 1); });
       } else if (k === 'marsh') {
         // DEV-ART2-f：一整片的沼：幾塊大的死水（中間）、小水窪、枯樹；水光只在水窪之間（不鋪滿）
-        if (POLY) scatter(p, A.r, 4.2, sd + 8, (x, y, d, R) => { if (d < 0.75 && R() < 0.7) add({ k: 'pool', x, y, s: 1.8 + R() * 1.8, seed: sd + x * 3 + y * 7 }, [4, 32], 0); });
-        scatter(p, A.r, 1.6, sd, (x, y, d, R) => add({ k: 'pool', x, y, s: 0.7 + R() * 0.7, seed: sd + x + y * 3 }, [6, 32], 0));
+        const big = [], wet = (x, y) => big.some((q) => Math.hypot((x - q[0]) / q[2], (y - q[1]) / (q[2] * 0.4)) < 1.05);
+        const clump = (x, y) => (POLY ? Math.sin(x * 0.55 + sd % 7) * Math.sin(y * 0.8 + sd % 5) : 1);   // 蘆葦一叢一叢長，不鋪滿
+        if (POLY) scatter(p, A.r, 4.2, sd + 8, (x, y, d, R) => { if (d < 0.75 && R() < 0.7) { const s0 = 1.8 + R() * 1.8; big.push([x, y, s0]); add({ k: 'pool', x, y, s: s0, seed: sd + x * 3 + y * 7 }, [4, 32], 0); } });
+        scatter(p, A.r, 1.6, sd, (x, y, d, R) => { if (!wet(x, y)) add({ k: 'pool', x, y, s: 0.7 + R() * 0.7, seed: sd + x + y * 3 }, [6, 32], 0); });
         scatter(p, A.r * 1.05, 0.7, sd + 1, (x, y, d, R) => { if (R() < (POLY ? 0.3 : 0.6)) add({ k: 'shimmer', x, y, s: 1 + R() * 1.4, seed: sd + x * 5 + y, tone: tn }, MIDN, 1); });
         scatter(p, A.r, 1.4, sd + 2, (x, y, d, R) => add({ k: 'shimmer', x, y, s: 2.6 + R() * 1.5, seed: sd + x + y * 9, tone: tn }, FARM, 1));
-        scatter(p, A.r, 0.95, sd + 3, (x, y, d, R) => { if (R() < 0.7) add({ k: 'reed', x, y, s: 0.75, seed: sd + x * 11 + y, tone: tn, clr: 1 }, MID); });
-        scatter(p, A.r, 0.48, sd + 4, (x, y, d, R) => { if (R() < 0.6) add({ k: 'reed', x, y, s: 0.5 + R() * 0.15, seed: sd + x * 13 + y * 5, tone: tn, clr: 1 }, NEAR); });
+        scatter(p, A.r, 0.95, sd + 3, (x, y, d, R) => { if (R() < 0.7 && !wet(x, y) && (d > 0.6 || clump(x, y) > 0.2)) add({ k: 'reed', x, y, s: 0.75, seed: sd + x * 11 + y, tone: tn, clr: 1 }, MID); });
+        scatter(p, A.r, 0.48, sd + 4, (x, y, d, R) => { if (R() < 0.6 && !wet(x, y) && (d > 0.6 || clump(x, y) > 0.2)) add({ k: 'reed', x, y, s: 0.5 + R() * 0.15, seed: sd + x * 13 + y * 5, tone: tn, clr: 1 }, NEAR); });
         if (POLY) scatter(p, A.r, 2.4, sd + 7, (x, y, d, R) => { if (d > 0.12 && R() < 0.5) add({ k: 'snag', x, y, s: 1.1 + R() * 1.1, seed: sd + x * 17 + y, tone: 0.75 * tn }, [8, 32]); });   // 水澤裡的枯樹
       } else if (k === 'gate') {   // 關卡：路從兩座小山之間穿過，拉近有一排柵欄
         add({ k: 'peak', x: p[0] - 0.5, y: p[1] - 1.5, w: 2.4, h: 1.5, tone: 0.75 * tn, seed: sd }, [8, 32]);
@@ -600,13 +602,15 @@ void main() {
     for (let y = bx[1] - 12; y < bx[3] + 12; y += 2.4) for (let x = bx[0] - 12; x < bx[2] + 12; x += 2.4) {
       const px = x + (R0() - 0.5) * 2, py = y + (R0() - 0.5) * 2, rr = R0();
       let nb = null, nd = 1e9; nodesP.forEach((a) => { const d = Math.hypot(a[0][0] - px, a[0][1] - py) - a[1]; if (d < nd) { nd = d; nb = a; } });
-      if (!nb || nd < 1 || nd > 24 || (nb[3] && IG.inPoly(nb[3].poly, px, py))) continue;
+      if (!nb || nd < 1 || nd > 26 || (nb[3] && IG.inPoly(nb[3].poly, px, py))) continue;
       const zc = nb[2], s = hash(px.toFixed(1) + ',' + py.toFixed(1)), tn = nb[4] ? 0.55 : 1;
       if (zc === 3 && rr < 0.12) add({ k: 'peak', x: px, y: py, w: 2.6 + R0(), h: 0.7 + R0() * 0.4, ochre: 1, tone: 0.55 * tn, seed: s }, [8, 32]);
       else if (zc === 5 && rr < 0.4) add({ k: rr < 0.13 ? 'hump' : 'dry', x: px, y: py, s: 1.6, seed: s, tone: 0.7 * tn, clr: 1 }, MIDN, 1);
       else if (zc === 4 && rr < 0.4) add({ k: rr < 0.22 ? 'reed' : 'shimmer', x: px, y: py, s: rr < 0.22 ? 0.6 : 1.4, seed: s, tone: 0.8 * tn, clr: 1 }, MIDN, 1);
       else if (zc === 2 && rr < 0.26) add({ k: 'tree', t: rr < 0.08 ? 'pine' : 'leaf', x: px, y: py, s: 0.8, seed: s, tone: 0.75 * tn, clr: 1 }, MIDN);
       else if (zc === 1 && rr < 0.1) add({ k: 'grass', x: px, y: py, s: 0.3, seed: s, tone: 0.7 * tn, clr: 1 }, NEAR, 1);
+      else if (zc === 1 && rr < 0.2 && nd < 12) add({ k: 'dikes', x: px, y: py, s: 1.8 + R0() * 0.8, a: (R0() - 0.5) * 0.5, seed: s, tone: 0.7, clr: 1 }, [12, 32], 1);   // 城鎮外圍的田（離得越遠越少）
+      else if (zc === 1 && rr < 0.27) add({ k: 'willow', x: px, y: py, s: 0.8, seed: s, tone: 0.75 * tn, clr: 1 }, [12, 32]);
     }
     // ---- 山脈：沿走向排峰，主峰最高；遠的一排淡；山腳一抹霧 ----
     // DEV-ART2-f：原本的山脈（原座標）換到水墨座標，再加上拉開後多出來的地方的山（RANGES_INK，水墨座標）
