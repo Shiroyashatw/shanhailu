@@ -85,15 +85,15 @@ const replay = (page, patch) => page.evaluate((patch) => { const K = window.SHL.
   await setView(pg, 160, 146, 12); await idle(pg);
   const al = await pg.evaluate(() => {
     const L = window.SHL_MAP_STAND.list(), M = document.querySelector('.wmap').getBoundingClientRect(), out = [];
-    document.querySelectorAll('.wmap .mnode').forEach((e) => {
+    document.querySelectorAll('.wmap .mnode:not(.patch)').forEach((e) => {   // DEV-ART2-f：大片的地方（林、沼、礦坡、獸徑）整片由底圖畫，沒有小景
       const r = e.getBoundingClientRect(), id = e.dataset.v, s = L.find((q) => q.id === id);
       out.push({ id, has: !!s, dx: s ? Math.round(s.x + s.w / 2 - (r.left - M.left + r.width / 2)) : null, dy: s ? Math.round(s.y + s.h - (r.top - M.top + r.height)) : null, icon: getComputedStyle(e.firstElementChild || e).visibility, bg: getComputedStyle(e).backgroundColor });
     });
     return { out, st: document.querySelector('.wmap').classList.contains('st'), n: L.length };
   });
-  check('倍率 12：每個 DOM 點都有一張立牌（' + al.n + ' 張），腳底對齊可點區的底邊中點（誤差 ≤1px）', al.st && al.out.length >= 16 && al.out.every((o) => o.has && Math.abs(o.dx) <= 1 && Math.abs(o.dy) <= 1), al.out.filter((o) => !o.has || Math.abs(o.dx) > 1 || Math.abs(o.dy) > 1));
+  check('倍率 12：每個 DOM 點都有一張立牌（' + al.n + ' 張），腳底對齊可點區的底邊中點（誤差 ≤1px）', al.st && al.out.length >= 3 && al.out.every((o) => o.has && Math.abs(o.dx) <= 1 && Math.abs(o.dy) <= 1), al.out.filter((o) => !o.has || Math.abs(o.dx) > 1 || Math.abs(o.dy) > 1));
   check('新畫面下方框像素圖示不顯示、可點區透明', al.out.every((o) => o.icon === 'hidden' && /rgba\(0, 0, 0, 0\)|transparent/.test(o.bg)), al.out.slice(0, 2));
-  const clickable = await pg.evaluate(() => { const m = document.querySelector('.wmap').getBoundingClientRect(); return Array.from(document.querySelectorAll('.wmap .mnode')).map((e) => { const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; if (x < m.left || y < m.top || x > m.right || y > m.bottom) return null; const t = document.elementFromPoint(x, y); return [e.dataset.testid, !!t && t.closest('[data-testid]') === e]; }).filter((a) => a && !a[1]); });
+  const clickable = await pg.evaluate(() => { const m = document.querySelector('.wmap').getBoundingClientRect(); return Array.from(document.querySelectorAll('.wmap .mnode')).map((e) => { const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; if (x < m.left || y < m.top || x > m.right || y > m.bottom) return null; const t = document.elementFromPoint(x, y); if (t && t.closest('.wleg, .wm-ctl')) return null; return [e.dataset.testid, !!t && (t.closest('[data-testid]') === e || (e.classList.contains('patch') && !!t.closest('[data-v="' + e.dataset.v + '"]')))]; }).filter((a) => a && !a[1]); });   // DEV-ART2-f：片的正中可能是寫在片裡的地名（點了一樣）
   check('DOM 點（node-*）照樣點得到', clickable.length === 0, clickable);
   await pg.click('[data-testid=node-chishi]');
   check('點立牌所在的可點區＝設目的地（赤石廢礦）', await pg.evaluate(() => window.SHL.state.dest === 'chishi'));
@@ -103,7 +103,7 @@ const replay = (page, patch) => page.evaluate((patch) => { const K = window.SHL.
   const farZ = await pg.evaluate(async () => {
     const out = {};
     for (const z of [6, 24]) {
-      window.SHL_WMAP.setView({ cx: 160, cy: 146, z }, 0);
+      window.SHL_WMAP.setView(z === 24 ? { cx: 181, cy: 136, z } : { cx: 160, cy: 146, z }, 0);   // DEV-ART2-f：拉開後（160,146）一帶倍率 24 只看得到片，改看灰窯鎮
       for (let i = 0; i < 300 && window.SHL_WMAP_INK.busy(); i++) await new Promise((r) => setTimeout(r, 40));
       const L = window.SHL_MAP_STAND.list().map((q) => q.id), minor = Array.from(document.querySelectorAll('.wmap .mnode.minor')).map((e) => e.dataset.v), labels = Array.from(document.querySelectorAll('.wmap .mlabel')).map((e) => e.dataset.v);
       out[z] = { L, minor, labels, w: window.SHL_MAP_STAND.list().map((q) => q.w) };
@@ -122,7 +122,7 @@ const replay = (page, patch) => page.evaluate((patch) => { const K = window.SHL.
       for (let i = 0; i < 300 && window.SHL_WMAP_INK.busy(); i++) await new Promise((r) => setTimeout(r, 40));
       // DEV-ART2-e：立牌換成水墨小景（js/icons_ink.js），放在「光」層裡的 vign 容器；城鎮用點燈的那一版，比對的畫布跟著換
       const L = window.SHL_STAGE.layer('shadow').children, VG = window.SHL_STAGE.layer('light').children.find((c) => c.label === 'vign'), lt = window.SHL_STAGE.layer('light').children.filter((c) => c.visible && c !== VG), M = window.SHL_MAP_STAND;
-      const want = window.SHL_INKVIG.canvas('st_town', M.scaleFor(16), { lit: k === 'night' || k === 'dusk', res: window.SHL_STAGE.app().renderer.resolution });
+      const want = window.SHL_INKVIG.canvas('st_town', M.kOf ? M.kOf('huiyao', 16) : M.scaleFor(16) /* DEV-ART2-f：鎮照規模放大 */, { lit: k === 'night' || k === 'dusk', res: window.SHL_STAGE.app().renderer.resolution });
       const town = VG && VG.children.find((c) => c.texture && c.texture.source && c.texture.source.resource === want), s0 = M.list()[0];
       out[k] = { dx: L.length && s0 ? Math.round((L[0].x - (s0.x + s0.w / 2)) * 10) / 10 : null, lit: lt.length, town: !!town };
     }
@@ -265,7 +265,7 @@ const replay = (page, patch) => page.evaluate((patch) => { const K = window.SHL.
     if (init) await c.addInitScript(init);
     const p = await c.newPage(); watch(p);
     await open(p, root + q);
-    const before = await p.evaluate(() => ({ marks: Array.from(document.querySelectorAll('.wmap .mnode')).map((e) => e.dataset.v).sort().join(','), st: document.querySelector('.wmap').className }));
+    const before = await p.evaluate(() => ({ marks: window.SHL_WMAP.points().map((q) => q.id).sort().join(','), st: document.querySelector('.wmap').className }));   // DEV-ART2-f：水墨的預設視野框得比較近，比「輿圖上有哪些點」
     const g = await go(p, 'yizhan');
     const mid = await p.evaluate(() => { const w = document.querySelector('[data-testid=walker-pc]'), img = w && w.querySelector('img'); return { w: !!w, img: !!img && !!img.getAttribute('src') && getComputedStyle(img).visibility !== 'hidden' && img.naturalWidth > 0 }; });
     const pp = g.playing ? await playOut(p) : { ms: 0, scene: await p.evaluate(() => document.getElementById('col-center').dataset.scene) };

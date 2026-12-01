@@ -33,21 +33,21 @@ window.SHL_STAGE_DATA = {
   // 輿圖各區的筆法（原生格；位置一律從 ui_world_ink.js 的 posOf 取，不寫死座標）
   //   field 平野田埂、pass 關隘兩山、heath 荒草岔路、grove 藥林、snag 枯樹鴉巢、kiln 古窯墳丘、mine 禿嶺礦洞、
   //   marsh 水光蘆葦、abyss 沉淵深窟、mound 古塚、bone 枯骨荒坡、rift 朱與焦墨的裂口、gate 路上關卡、ferry 渡口、tomb 荒墳
-  AREA: {
-    huiyao: { k: 'field', r: 4.5, smoke: 1 }, yizhan: { k: 'field', r: 3.5 }, poxiao: { k: 'field', r: 3.5 }, duyin: { k: 'pass', r: 3 },
-    chakou: { k: 'heath', r: 2.6 }, yachao: { k: 'snag', r: 1.8 }, qingwu: { k: 'grove', r: 5 },
-    guyao: { k: 'kiln', r: 3.2 }, chishi: { k: 'mine', r: 4.2, pits: ['yk11', 'yk12', 'yk06'] },
-    fuzhao: { k: 'marsh', r: 5.5 }, jiku: { k: 'abyss', r: 2.2 }, guzhong: { k: 'mound', r: 2.2 },
-    kugu: { k: 'bone', r: 4.2 }, shigu: { k: 'bone', r: 2.6 }, liekou: { k: 'rift', r: 3.6 },
+  AREA: {   // DEV-ART2-f：r 改成水墨格（拉開之後一區佔的地方大了）；林、沼、礦坡、獸徑、瘴澤另有 GEO.PATCH 的範圍
+    huiyao: { k: 'field', r: 10, smoke: 1 }, yizhan: { k: 'field', r: 6.5 }, poxiao: { k: 'field', r: 6.5 }, duyin: { k: 'pass', r: 5.5 },
+    chakou: { k: 'heath', r: 4.6 }, yachao: { k: 'snag', r: 3.2 }, qingwu: { k: 'grove', r: 8 },
+    guyao: { k: 'kiln', r: 5.6 }, chishi: { k: 'mine', r: 7, pits: ['yk11', 'yk12', 'yk06'] },
+    fuzhao: { k: 'marsh', r: 9 }, jiku: { k: 'abyss', r: 3.6 }, guzhong: { k: 'mound', r: 3.6 },
+    kugu: { k: 'bone', r: 7 }, shigu: { k: 'bone', r: 4.4 }, liekou: { k: 'rift', r: 6 },
     // 路上關卡（輿圖上留著的 3 個）：路從兩山之間穿過、拉近有柵欄
-    gd40: { k: 'gate', r: 1.8 }, yk09: { k: 'gate', r: 1.8 }, luzhang: { k: 'gate', r: 1.6 },
-    // 第二區（顏色淡一點，far）：鎮西城與三村在平野、瘴澤是沼、瘴澤渡在水邊、亂葬崗是荒墳、三個城關卡在路上
-    zhenxi: { k: 'field', r: 4.5, far: 1 }, zhangze: { k: 'marsh', r: 6, far: 1 },
-    zz16: { k: 'field', r: 2.4, far: 1 }, zz17: { k: 'field', r: 2.4, far: 1 }, zz18: { k: 'field', r: 2.4, far: 1 },
-    zz22: { k: 'ferry', r: 2.6, far: 1 }, zz24: { k: 'tomb', r: 2.6, far: 1 },
-    zz13: { k: 'gate', r: 1.8, far: 1 }, zz14: { k: 'gate', r: 1.8, far: 1 }, zz15: { k: 'gate', r: 1.8, far: 1 },
+    gd40: { k: 'gate', r: 3 }, yk09: { k: 'gate', r: 3 }, luzhang: { k: 'gate', r: 2.8 },
+    // 第二區：鎮西城與三村在平野、瘴澤是沼、瘴澤渡在水邊、亂葬崗是荒墳、三個城關卡在路上（DEV-ART2-f：鎮西也開了，不再畫淡）
+    zhenxi: { k: 'field', r: 14, smoke: 1 }, zhangze: { k: 'marsh', r: 10 },
+    zz16: { k: 'field', r: 4.6 }, zz17: { k: 'field', r: 4.6 }, zz18: { k: 'field', r: 4.6 },
+    zz22: { k: 'ferry', r: 4.6 }, zz24: { k: 'tomb', r: 4.6 },
+    zz13: { k: 'gate', r: 3 }, zz14: { k: 'gate', r: 3 }, zz15: { k: 'gate', r: 3 },
   },
-  // 山脈：spine 走向（原生座標折線）、main 主峰、h 主峰高、w 峰寬、tone 墨色濃淡（遠山淡、近山濃）、ochre 赭石禿嶺
+  // 山脈：spine 走向（原生座標折線；DEV-ART2-f 起畫的時候經 SHL_INKGEO.xy 換到水墨座標）、main 主峰、h 主峰高、w 峰寬、tone 墨色濃淡（遠山淡、近山濃）、ochre 赭石禿嶺
   RANGES: [
     { id: 'dongling', spine: [[190, 110], [193.5, 118], [195, 126], [194, 133], [191.5, 140.5]], main: [194.5, 124], h: 6.5, w: 8, tone: 0.95 },
     { id: 'dongling-b', spine: [[196, 106], [198.5, 116], [199, 128], [197.5, 138]], main: [198.5, 119], h: 5.5, w: 7.5, tone: 0.5, back: 1 },
@@ -59,13 +59,67 @@ window.SHL_STAGE_DATA = {
     { id: 'chiling-e', spine: [[165, 155.5], [168.5, 156.8]], main: [166.5, 155.8], h: 2.6, w: 2.8, tone: 0.65, ochre: 1 },
     { id: 'yaoling', spine: [[148, 148.6], [151.5, 148.2]], main: [149.8, 148.3], h: 2.2, w: 2.4, tone: 0.6, ochre: 1 },
   ],
-  // 題字、印、方位、摺痕（原生座標；size 是字高，原生格）
+  // RANGES_INK（DEV-ART2-f）：拉開後多出來的地方的山，直接寫水墨座標（欄位同上）
+  RANGES_INK: [
+    { id: 'guanshan-w', spine: [[186, 99], [196, 101], [204, 105]], main: [195, 100], h: 4.4, w: 6, tone: 0.85 },        // 渡陰關兩側的關山（路從中間穿過）
+    { id: 'guanshan-e', spine: [[218, 104], [228, 98], [240, 97], [252, 103]], main: [229, 98], h: 5, w: 6.5, tone: 0.8 },
+    { id: 'guanshan-b', spine: [[192, 90], [214, 86], [238, 87]], main: [214, 86], h: 4.2, w: 7, tone: 0.42, back: 1 },
+    { id: 'xiling-n', spine: [[138, 72], [145, 86], [151, 101]], main: [144, 84], h: 5.6, w: 7, tone: 0.85 },             // 鎮西與灰窯原之間的西嶺：北段、南段，官道從中間的缺口過
+    { id: 'xiling-s', spine: [[152, 138], [149, 154], [143, 171], [136, 186]], main: [148, 156], h: 5.2, w: 7, tone: 0.8 },
+    { id: 'xiling-b', spine: [[130, 150], [126, 168], [118, 184]], main: [126, 166], h: 3.8, w: 6.5, tone: 0.4, back: 1 },
+    { id: 'zhongqiu', spine: [[206, 136], [214, 142], [220, 150]], main: [213, 141], h: 2.4, w: 5, tone: 0.55 },           // 驛站南邊的低丘
+    { id: 'kuqiu', spine: [[196, 170], [204, 174], [214, 176]], main: [205, 174], h: 2, w: 4.6, tone: 0.6, ochre: 1 },    // 古窯與獸徑之間的赭石低丘
+    { id: 'chiling-s', spine: [[238, 200], [248, 204], [260, 203], [268, 198]], main: [250, 204], h: 3.2, w: 5, tone: 0.75, ochre: 1 },
+    { id: 'zhang-n', spine: [[60, 58], [74, 52], [90, 52]], main: [74, 52], h: 4.6, w: 7, tone: 0.7 },                     // 瘴澤北邊的山
+    { id: 'zhang-s', spine: [[44, 160], [58, 168], [66, 182]], main: [56, 168], h: 3.6, w: 6, tone: 0.6 },
+  ],
+  // 溪流（DEV-ART2-f，水墨座標）：從山裡出來、流進沼與渡口，讓拉開後的平野有水的來處
+  STREAMS: [
+    { id: 'dongxi', p: [[303, 116], [298, 128], [293, 142], [291, 156], [288, 168], [286, 180]], w: 0.4 },
+    { id: 'beixi', p: [[232, 96], [236, 108], [233, 120], [236, 128]], w: 0.32 },
+    { id: 'xixi', p: [[98, 62], [92, 76], [88, 92], [84, 108], [79, 120]], w: 0.4 },
+    { id: 'nanxi', p: [[160, 196], [168, 206], [172, 214]], w: 0.28 },
+  ],
+  // 雲霧（DEV-ART2-f，水墨座標）：區與區之間的留白，一抹橫霧
+  MISTS: [[160, 124, 14, 2.4], [228, 124, 10, 1.8], [205, 162, 12, 2.2], [262, 196, 12, 2], [92, 140, 14, 2.4], [150, 196, 12, 2.2], [300, 196, 10, 2]],
+  // 題字、印、方位、摺痕（原生座標，畫的時候換到水墨座標；size 是字高，原生格）
   INK: {
     title: { text: '灰窯原', x: 133, y: 118.5, size: 2.6, minZ: 4, maxZ: 6, sub: '山海錄・輿圖' },   // maxZ（DEV-ART2-c）：倍率 8 以上題款會被畫面上緣切到，改由 DOM 的角落題款接手
     seal: { text: '山海', x: 136.4, y: 127.6, size: 2.2 },
     compass: { x: 189, y: 172, minZ: 4, maxZ: 16 },
     folds: { x: [199], y: [140] },
     stains: [[110, 166, 9], [214, 120, 12], [62, 70, 16]],
+  },
+  // DEV-ART2-f 水墨輿圖的顯示座標（js/ink_geo.js 讀；?art=0 的像素輿圖照 D.NODES 的 x、y、at，不受影響）。只改畫在哪，路網與時數不動。
+  //   AT：輿圖上每個點的位置（水墨格；整張大陸仍是 398×280 格）。由路網時數排出來（一小時約 18 格，相對方位不反），再逐點修。
+  //   WX、WY：其他東西（河、山、只能看的點、動態點、大區名）用的換算：每一軸一條單調折線 [原座標, 水墨座標]；灰窯原與鎮西拉開，
+  //     大陸其他地方相應收窄。表裡的點與折線算出來的差，用 SIGMA 格的高斯權重往外淡出（js/ink_geo.js 的 xy）。
+  //   TIER：規模分級（0 大城、1 鎮、2 關營驛、3 村寨營地與稅卡、4 單一地標；沒寫的是 4）；TIERS：各級小景放大幾倍、地名字級加減。
+  //   PATCH：大片的地方（林、沼、礦坡、獸徑、瘴澤）畫成一片有範圍的地景、整片可點：k 筆法、dx dy 片中心相對點的位置、rx ry 半徑、a 轉角（弧度）。
+  //   ART：水墨小景另外指定（城、村、渡口；其他照 SHL_STAND.artFor）。
+  GEO: {
+    AT: {
+      huiyao: [281.5, 142.5], yizhan: [248, 136], duyin: [211, 113], poxiao: [176, 127], chakou: [258.5, 154], qingwu: [244, 167], guyao: [184, 156.5],
+      kugu: [209, 190.5], chishi: [230.5, 187.5], fuzhao: [283.5, 186], jiku: [298, 172], shigu: [182, 201.5], liekou: [174, 217], yachao: [274, 158.5],
+      guzhong: [279.5, 207], gd40: [186.5, 126], shoupai: [186, 184.5], junpaizhan: [194.5, 199.5], luzhang: [259, 163.5], duanluwo: [258, 145],
+      yanlupeng: [232.5, 147], cangyan: [255.5, 175], yk09: [254, 188.5],
+      zhenxi: [107, 109.5], zhangze: [52.5, 77.5], zz13: [129.5, 111], zz16: [74.5, 96], zz17: [107.5, 90], zz18: [109.5, 125.5], zz22: [76.5, 124],
+      zz14: [104.5, 59.5], zz15: [78.5, 169.5], zz24: [54.5, 144.5],
+    },
+    WX: [[0, 0], [104, 45], [112, 66], [120, 90], [128, 113], [136, 162], [144, 187], [152, 210], [160, 234], [168, 251], [176, 272], [184, 295], [398, 398]],
+    WY: [[0, 0], [112, 45], [120, 74], [128, 103], [136, 133], [144, 159], [152, 190], [160, 216], [280, 280]],
+    PIN: { gd22: [228.4, 127.4] },   // 官道河橋：河要從橋下過（這個位置＝橋在拉開後的官道上的地方）
+    SIGMA: 14,
+    TIER: { zhenxi: 0, huiyao: 1, duyin: 2, poxiao: 2, yizhan: 2, zz13: 2, zz14: 2, zz15: 2, shigu: 3, yachao: 3, duanluwo: 3, gd40: 3, yk09: 3, luzhang: 3, zz16: 3, zz17: 3, zz18: 3, zz22: 3 },
+    TIERS: [{ name: '大城', mult: 1.1, fs: 3 }, { name: '鎮', mult: 1.3, fs: 1 }, { name: '關營驛', mult: 1, fs: 0 }, { name: '村寨營地', mult: 0.85, fs: -1 }, { name: '地標', mult: 0.78, fs: -1 }],
+    PATCH: {
+      qingwu: { k: 'grove', dx: 0, dy: -0.5, rx: 8, ry: 5.2, a: -0.15 },
+      fuzhao: { k: 'marsh', dx: 3, dy: -2.5, rx: 11, ry: 6.2, a: -0.6 },
+      chishi: { k: 'mine', dx: 0, dy: -0.8, rx: 6.8, ry: 4.4, a: 0.1 },
+      kugu: { k: 'bone', dx: -0.5, dy: 0, rx: 7.2, ry: 3.8, a: 0.2 },
+      zhangze: { k: 'marsh', dx: 0, dy: 0, rx: 10, ry: 6.5, a: 0.3 },
+    },
+    ART: { zhenxi: 'st_city', zz16: 'st_village', zz17: 'st_village', zz18: 'st_village', zz22: 'st_ferry' },
   },
   // 自動降級（SPEC-ART2 7.3）：量 frames 幀，平均超過 slowMs 就關景深與粒子；再量一次還超過就退回像素地圖
   // chunkMs：底圖分段算圖時一段的目標時間；margin：快取的底圖每邊多畫幾個像素（拖曳時邊緣不露白）

@@ -311,7 +311,7 @@ window.SHL_SITES = (function () {
   // 區裡的小地點（依 known 篩；鎮內的巷子不算，從街上進）
   const inArea = (aid) => Object.keys(D.NODES).filter((id) => id !== aid && areaOf(id) === aid && areaKind(id) === 'spot' && G().known(id));
   // 輿圖上的顯示位置（原生座標）：node.at 可另外指定，只影響畫在哪；小地點回傳所屬的區
-  const posOf = (id) => { const N = D.NODES[areaOf(id)] || D.NODES[id]; return N ? (N.at || [N.x, N.y]) : null; };
+  const posOf = (id) => { const IG = window.SHL_INKGEO; if (IG && IG.on() && D.NODES[id]) return IG.pos(D.NODES[areaOf(id)] ? areaOf(id) : id); const N = D.NODES[areaOf(id)] || D.NODES[id]; return N ? (N.at || [N.x, N.y]) : null; };   // DEV-ART2-f：水墨輿圖用拉開後的顯示座標
   const mapIds = () => Object.keys(D.NODES).filter((id) => onMap(id) && G().known(id));
   const fullName = (id) => { const a = areaOf(id); return D.NODES[id] ? (a !== id && D.NODES[a] ? D.NODES[a].name + '・' : '') + D.NODES[id].name : ''; };
   // Q2 甲：起點、終點與路線經過的點都在同一區＝區內走動（不擲路上事件）

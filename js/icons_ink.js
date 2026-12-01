@@ -213,6 +213,63 @@
       const sign = (y, d, l) => { const x0 = d > 0 ? 10.4 : 9.8, x1 = x0 + d * l; fill([[x0, y - 1], [x1 - d * 1, y - 1], [x1, y], [x1 - d * 1, y + 1], [x0, y + 1]], PAPER(0.92)); fill([[x0, y - 1], [x1 - d * 1, y - 1], [x1, y], [x1 - d * 1, y + 1], [x0, y + 1]], OCH(0.4)); ln([[x0, y - 1], [x1 - d * 1, y - 1], [x1, y], [x1 - d * 1, y + 1], [x0, y + 1]], 0.35, INK(0.8)); ln([[x0 + d * 1.2, y], [x1 - d * 1.6, y]], 0.25, INK(0.6)); };
       sign(b - 13, -1, 7); sign(b - 10, 1, 7.5); sign(b - 6.6, -1, 5.5);
     } },
+    // DEV-ART2-f 鎮西城（大城）：一圈城牆（前牆有垛口、正中城門與兩層城樓，兩角角樓）、牆裡三重坊市的屋頂由近而遠、正中一座鼓樓
+    st_city: { W: 74, H: 44, lit: [[37, 31.6], [20, 22.2], [52, 22.2], [30, 14.4], [46, 14.4]], draw(W, H, o) {
+      ground(W, H, OCH, 0.26); const b = H - 2, wt = b - 8, back = b - 27;
+      // 側牆與後牆（淡）
+      fill([[3, wt], [11, back], [W - 11, back], [W - 3, wt]], OCH(0.1));
+      br([[11, back], [W - 11, back]], 0.6, INK(0.45), 'both'); br([[3, wt], [11, back]], 0.6, INK(0.5), 'both'); br([[W - 3, wt], [W - 11, back]], 0.6, INK(0.5), 'both');
+      for (let x = 12; x < W - 12; x += 2.4) fill([[x, back], [x, back - 0.8], [x + 1, back - 0.8], [x + 1, back]], INK(0.4));
+      // 坊市：三重屋頂（遠淡近濃）
+      const row = (base, x0, x1, wd, wh, rh, a, gap) => { for (let x = x0; x + wd <= x1; x += wd + gap) house(x, x + wd, base, wh, rh, o.lit && a > 0.6, a); };
+      row(back + 5, 13, W - 13, 5.4, 2.2, 1.8, 0.42, 1.2);
+      row(back + 11, 9, W - 9, 6.4, 2.6, 2.2, 0.62, 1.4);
+      // 鼓樓（正中，高）
+      const tx = 37; fill([[tx - 4, wt - 7], [tx - 4, back - 2], [tx + 4, back - 2], [tx + 4, wt - 7]], PAPER(0.95)); fill([[tx - 4, wt - 7], [tx - 4, back - 2], [tx + 4, back - 2], [tx + 4, wt - 7]], OCH(0.2));
+      ln([[tx - 4, wt - 7], [tx - 4, back - 2]], 0.35, INK(0.75)); ln([[tx + 4, wt - 7], [tx + 4, back - 2]], 0.35, INK(0.75));
+      roof(tx - 6, tx + 6, back - 5.6, back - 1.6, 1); roof(tx - 5, tx + 5, back - 9.6, back - 6.2, 1); fill([[tx - 1, back + 1], [tx + 1, back + 1], [tx + 1, back - 0.8], [tx - 1, back - 0.8]], o.lit ? WARM(0.95) : INK(0.75));
+      row(wt - 0.4, 5, W - 5, 7.6, 3.2, 2.8, 0.9, 1.6);
+      // 前牆：牆面、垛口、磚縫、正中門洞
+      fill([[2, b], [3, wt], [W - 3, wt], [W - 2, b]], PAPER(0.92)); fill([[2, b], [3, wt], [W - 3, wt], [W - 2, b]], INK(0.16));
+      br([[3, wt], [W - 3, wt]], 0.8, INK(0.88), 'both'); ln([[2, b], [3, wt]], 0.45, INK(0.75)); ln([[W - 2, b], [W - 3, wt]], 0.45, INK(0.75));
+      for (let x = 3.6; x < W - 4; x += 2.2) fill([[x, wt], [x, wt - 1.2], [x + 1.1, wt - 1.2], [x + 1.1, wt]], INK(0.75));
+      for (let y = wt + 2; y < b; y += 2) ln([[3, y], [W - 3, y + 0.2]], 0.2, INK(0.16));
+      fill(quad(33.4, b, 37, b - 6.8, 40.6, b, 6), INK(0.92)); if (o.lit) dab(37, b - 1, 1.6, 0.7, 0, WARM(0.7));
+      // 城樓（兩層）與角樓
+      const gy = wt - 1; fill([[29, gy], [29, gy - 4], [45, gy - 4], [45, gy]], PAPER(0.95)); [29.3, 44.7].forEach((x) => br([[x, gy], [x, gy - 4]], 0.7, VER(0.8), 'head'));
+      [[33.4], [40.6]].forEach((q) => fill([[q[0] - 0.9, gy - 3.2], [q[0] + 0.9, gy - 3.2], [q[0] + 0.9, gy - 1.2], [q[0] - 0.9, gy - 1.2]], o.lit ? WARM(0.95) : INK(0.75)));
+      roof(27.4, 46.6, gy - 7.6, gy - 3.8, 1); roof(30.6, 43.4, gy - 11.2, gy - 8, 1);
+      [[4.5], [W - 4.5]].forEach((q) => { fill([[q[0] - 3, wt], [q[0] - 3, wt - 4], [q[0] + 3, wt - 4], [q[0] + 3, wt]], PAPER(0.92)); ln([[q[0] - 3, wt], [q[0] - 3, wt - 4]], 0.35, INK(0.7)); ln([[q[0] + 3, wt], [q[0] + 3, wt - 4]], 0.35, INK(0.7)); roof(q[0] - 4, q[0] + 4, wt - 7, wt - 3.8, 1); });
+      flag(27, gy - 1, 9, VER(0.88)); flag(46, gy - 1, 9, VER(0.88)); lantern(33.4, b - 7.6, o.lit); lantern(40.6, b - 7.6, o.lit);
+      smoke(15, back + 6, 8, 0.8); smoke(60, back + 9, 7, 0.7);
+      br([[37, b + 1.2], [37.5, b + 2], [36.4, H]], 1.2, C(150, 120, 80)(0.4), 'both');   // 出城的路
+    } },
+    // DEV-ART2-f 村：兩間茅屋（赭色茅頂、乾筆）、一棵樹、一段竹籬、炊煙
+    st_village: { W: 24, H: 16, lit: [[7.2, 11.4]], draw(W, H, o) {
+      ground(W, H, OCH, 0.18); const b = H - 2;
+      const hut = (x0, x1, wh, rh, a) => {
+        fill([[x0, b], [x0, b - wh], [x1, b - wh], [x1, b]], PAPER(0.95)); ln([[x0, b], [x0, b - wh]], 0.3, INK(0.7 * a)); ln([[x1, b], [x1, b - wh]], 0.3, INK(0.7 * a));
+        const m = (x0 + x1) / 2; fill([[m - 0.7, b], [m - 0.7, b - wh * 0.65], [m + 0.7, b - wh * 0.65], [m + 0.7, b]], INK(0.85 * a));
+        fill([[x0 - 1.4, b - wh + 0.3], [m, b - wh - rh], [x1 + 1.4, b - wh + 0.3]], OCH(0.66 * a)); br([[x0 - 1.8, b - wh + 0.4], [m, b - wh - rh - 0.3], [x1 + 1.8, b - wh + 0.4]], 0.7, INK(0.85 * a), 'both');
+        for (let i = 0; i < 4; i++) ln([[x0 + i * (x1 - x0) / 3.5, b - wh], [m - 0.5 + i * 0.4, b - wh - rh + 0.8]], 0.18, C(66, 46, 30)(0.55));
+      };
+      hut(13, 19, 2.6, 2.6, 0.6); hut(3.6, 11, 3.4, 3.4, 1);
+      if (o.lit) dab(7.2, b - 1.8, 0.7, 0.6, 0, WARM(0.95));
+      pine(21.5, b + 0.2, 9, 0.85);
+      for (let x = 12; x < 20; x += 1.1) br([[x, b + 1.4], [x, b - 0.6]], 0.35, INK(0.6), 'head'); ln([[12, b + 0.4], [20, b + 0.4]], 0.2, INK(0.5));
+      smoke(5.5, b - 6.4, 5, 0.8);
+    } },
+    // DEV-ART2-f 渡口：一灣水、伸進水裡的棧板、繫著的小船、掛燈的樁、蘆葦
+    st_ferry: { W: 26, H: 15, lit: [[6.6, 5]], draw(W, H, o) {
+      const b = H - 2.5;
+      wash(15, b + 0.2, 12, 2.6, BLUE(0.5), BLUE(0.05)); for (let i = 0; i < 3; i++) { const x = 9 + i * 4.6, y = b - 0.4 + i * 0.6; br([[x, y], [x + 2.4, y - 0.2], [x + 4, y]], 0.35, INK(0.4), 'both'); }
+      ground(W * 0.45, H, OCH, 0.2);
+      for (let i = 0; i < 7; i++) { const x = 4 + i * 1.3; ln([[x, b - 1.2], [x + 0.4, b + 0.4]], 0.45, C(66, 46, 30)(0.85)); } ln([[3.6, b - 1.2], [13.6, b - 1]], 0.3, C(66, 46, 30)(0.8));
+      br([[6.6, b + 0.6], [6.6, b - 8]], 0.55, INK(0.9), 'head'); lantern(7.6, b - 6.6, o.lit);
+      const bx = 18.4, by = b - 0.4; fill(quad(bx - 5, by - 1.2, bx, by + 1.2, bx + 5, by - 1.4, 6).concat([[bx + 4, by - 0.4], [bx - 4, by - 0.2]]), INK(0.8)); fill([[bx - 2, by - 1], [bx - 1.4, by - 3], [bx + 1.6, by - 3], [bx + 2.2, by - 1]], OCH(0.5));
+      dab(bx + 3.2, by - 2.8, 0.5, 0.5, 0, INK(0.9)); br([[bx + 3.2, by - 2.3], [bx + 3.2, by - 0.9]], 0.6, INK(0.9), 'head'); br([[bx + 3.6, by - 2.2], [bx + 5.8, by - 5.2]], 0.25, INK(0.85), 'both');
+      reeds(23.6, b + 0.4, 4, 5); reeds(1.6, b + 0.4, 3.4, 4);
+    } },
     // 路上關卡（稅卡、路障）：一道橫杆（朱墨相間）、杆邊小棚與旗
     st_toll: { W: 20, H: 15, lit: [[5, 9]], draw(W, H, o) {
       ground(W, H, INK, 0.2); const b = H - 2;

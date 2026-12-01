@@ -165,8 +165,11 @@ async function settle(page) {
   }
   return (await st(page)).scene;
 }
+// DEV-ART2-f：水墨輿圖整張拉開，預設視野只框此地附近：要點的地點先對準它（setView 收原生座標）
+const mapShow = (page, id) => page.evaluate((id) => window.SHL_WMAP.setView({ cx: window.SHL_DATA.NODES[id].x, cy: window.SHL_DATA.NODES[id].y, z: 12 }, 0), id);
 async function travelTo(page, node) {
   await page.evaluate(() => window.SHL.toMap());
+  await mapShow(page, node);
   await click(page, 'node-' + node);
   await click(page, 'btn-travel');
   const scene = await settle(page);
@@ -352,7 +355,9 @@ async function exploreUntil(page, pred, max) {
   s = await st(page);
   check('點平面圖上的出口＝離鎮到地圖', s.scene === 'map');
   // DEV-ART2-a（SPEC-ART2 3.1）：輿圖只畫區與關卡，3 道關卡（關前稅卡、礦坡稅卡、岔口路障）在每個倍率都看得到：13 → 16
-  check('地圖：16 個點可見（13 個地點＋3 道關卡）、2 個隱藏地點不在圖上', (await page.$$('.mnode')).length === 16 && !(await has(page, 'node-yachao')) && !(await has(page, 'node-guzhong')));
+  const mapIds = () => page.evaluate(() => window.SHL_WMAP.points().filter((p) => !window.SHL_DATA.NODES[p.id].reg).map((p) => p.id));   // DEV-ART2-f：輿圖拉開後一個畫面看不全，改數輿圖上有哪些點
+  const ids0 = await mapIds();
+  check('地圖：16 個點可見（13 個地點＋3 道關卡）、2 個隱藏地點不在圖上', ids0.length === 16 && !ids0.includes('yachao') && !ids0.includes('guzhong') && (await page.$$('.mnode')).length >= 4, ids0);
   // DEV-10：舊區域圖 map_region（程式水平鏡像）由三層世界地圖取代。DEV-10b：行旅頁由區域 Z1-2 改為灰窯原全圖 HY（場景 id wm_HY）
   await page.waitForFunction(() => !window.SHL_STAGE || ['ready', 'failed', 'off'].includes(window.SHL_STAGE.status()));   // DEV-ART2-b：水墨輿圖預設打開，底圖是舞台畫布；像素地圖時照舊驗瓦片底紋
   check('地圖底圖已載入', await page.evaluate(() => window.SHL_SCENES.has('wm_HY') && document.querySelector('.map').getAttribute('data-page') === 'HY' && (document.querySelector('.map.ink') ? !!document.querySelector('.map [data-testid=stage]') : getComputedStyle(document.querySelector('.map')).backgroundImage.startsWith('url'))));
@@ -362,6 +367,7 @@ async function exploreUntil(page, pred, max) {
   await audit(page, '大陸圖');
   await shot(page, '09-continent.png');
   await click(page, 'btn-region');
+  await mapShow(page, 'yizhan');
   await click(page, 'node-yizhan');
   const tipTxt = await page.textContent('[data-testid=route-tip]');
   // DEV-05：地點詳情縮寫改全名（UI-02-05、wording-map §1），斷言由「N 小時・食 −N・疲 +N・險 X」改為完整用詞
@@ -393,7 +399,7 @@ async function exploreUntil(page, pred, max) {
   check('探查找出隱藏地點「鴉巢」', await exploreUntil(page, () => !!window.SHL.state.known.yachao, 40));
   await settle(page);
   await page.evaluate(() => window.SHL.toMap());
-  check('鴉巢出現在地圖上，而且走得到', (await has(page, 'node-yachao')) && await page.evaluate(() => window.SHL.route('chakou', 'yachao').length === 1));
+  check('鴉巢出現在地圖上，而且走得到', (await mapIds()).includes('yachao') && await page.evaluate(() => window.SHL.route('chakou', 'yachao').length === 1));
   await refresh(page);
   await travelTo(page, 'yachao');
   await enter(page, 'yc_nest');

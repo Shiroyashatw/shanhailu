@@ -248,6 +248,7 @@ function sameCity(dom, want) {
   await fresh(page, base);
   await page.evaluate(() => { const G = window.SHL; G.toMap(); });
   await page.waitForSelector('[data-testid=worldmap]');
+  await page.evaluate(() => { const N = window.SHL_DATA.NODES.qingwu; window.SHL_WMAP.setView({ cx: N.x, cy: N.y, z: 12 }, 0); });   // DEV-ART2-f：輿圖拉開了，先對準青霧藥林
   await page.click('[data-testid=node-qingwu]');
   await page.waitForSelector('[data-testid=route-tip]');
   const mp = await page.evaluate(() => ({

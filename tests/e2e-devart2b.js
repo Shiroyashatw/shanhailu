@@ -156,10 +156,11 @@ const canvasInfo = (page, pts) => page.evaluate((pts) => {
   // ===== 3. 水墨模式下介面照舊 =====
   await pm.click('[data-testid=btn-region]'); await still(pm); await pm.waitForTimeout(100);
   const c1 = await clickable(pm, '.wmap .mnode');
-  check('預設視野：可前往地點 node-* 都是獨立圖示、點得到（' + c1.length + ' 個）', c1.length >= 13 && c1.every((x) => x[1]), c1.filter((x) => !x[1]));
-  await pm.click('[data-testid=node-qingwu]');
-  check('點地點設目的地照舊（青霧藥林）', await pm.evaluate(() => window.SHL.state.dest === 'qingwu'));
-  await pm.click('[data-testid=node-qingwu]');
+  // DEV-ART2-f：輿圖整張拉開，預設視野只框此地與兩小時內的去處（原本一眼看全灰窯原 13 個以上）
+  check('預設視野：可前往地點 node-* 都是獨立圖示、點得到（' + c1.length + ' 個）', c1.length >= 4 && c1.every((x) => x[1]), c1.filter((x) => !x[1]));
+  await pm.click('[data-testid=node-chakou]');
+  check('點地點設目的地照舊（野徑岔口）', await pm.evaluate(() => window.SHL.state.dest === 'chakou'));
+  await pm.click('[data-testid=node-chakou]');
   // DEV-ART2-a（SPEC-ART2 3.4）：只能看的點只留城、總壇這一級；灰窯原一帶沒有，改到北山看
   await setView(pm, 212, 40, 8); await still(pm);
   const c2 = await clickable(pm, '.wmap .wpt[data-testid^=wpt-]'), okW = c2.filter((x) => x[1]);
@@ -181,12 +182,14 @@ const canvasInfo = (page, pts) => page.evaluate((pts) => {
     const bad = Object.keys(ti.types).filter((t) => !['大城', '城', '總壇'].includes(t));
     check('倍率 ' + z + '：出現的只能看的點只有城、總壇這一級（' + JSON.stringify(ti.types) + '）', bad.length === 0, bad);
   }
-  check('遠（4）只畫官道與水：不畫野徑；中距離（12）野徑出來', tiers[4].trails === 0 && tiers[4].roads > 0 && tiers[12].trails > 0, { z4: tiers[4], z12: tiers[12].trails });
+  // DEV-ART2-f：路退到背景，水墨時任何倍率都不畫整張野徑網，只留官道一道淡墨（滑過、選了目的地才畫那一條，見 e2e-devart2f）
+  check('水墨時不畫整張野徑網（倍率 4、12 都是 0），官道留一道淡墨', tiers[4].trails === 0 && tiers[4].roads > 0 && tiers[12].trails === 0 && tiers[12].roads > 0, { z4: tiers[4], z12: tiers[12] });
   check('可前往的地點各倍率都在', [12, 32].every((z) => tiers[z].nodes > 0), { 12: tiers[12].nodes, 32: tiers[32].nodes });
   await pm.click('[data-testid=btn-art]'); await idle(pm);
   await setView(pm, 160, 146, 16); await still(pm);
   const off16 = await tierInfo(pm);
-  check('關掉水墨：像素地圖、倍率 16 的點跟水墨時一樣（層級規則不分水墨）', !(await mapState(pm)).ink && JSON.stringify(off16.types) === JSON.stringify(tiers[16].types) && off16.nodes === tiers[16].nodes, { off16: off16.types, on16: tiers[16].types });
+  // DEV-ART2-f：水墨輿圖拉開了，同一個倍率框到的地點不一樣多；只比只能看的點的層級
+  check('關掉水墨：像素地圖、倍率 16 的只能看的點層級跟水墨時一樣（層級規則不分水墨）', !(await mapState(pm)).ink && JSON.stringify(off16.types) === JSON.stringify(tiers[16].types) && off16.nodes > 0, { off16: off16.types, on16: tiers[16].types });
   await pm.click('[data-testid=btn-art]'); await stReady(pm); await idle(pm);
 
   // ===== 5. 每一個點底下的地形跟它是什麼地方對得上（製作人：「點的位置也要修正」＝點跟底圖對不上；做法是底圖跟著點走） =====
@@ -225,11 +228,19 @@ const canvasInfo = (page, pts) => page.evaluate((pts) => {
     const M = window.SHL_WMAP_INK._t.marks(), I = window.SHL_WMAP_INK, d = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
     const minRiver = (p) => Math.min(...M.filter((m) => m.k === 'river').map((m) => Math.min(...m.p.map((q) => d(q, p)))));
     const water = (p) => Math.min(...M.filter((m) => m.k === 'pool' || m.k === 'river').map((m) => (m.k === 'pool' ? d([m.x, m.y], p) - m.s : Math.min(...m.p.map((q) => d(q, p))))));
-    const raw = (id) => [window.SHL_DATA.NODES[id].x, window.SHL_DATA.NODES[id].y];   // 小地點（河橋、沼地渡口）進到區裡才分，用它在路網裡的位置
-    return { bridge: Math.round(minRiver(raw('gd22')) * 10) / 10, ferry: Math.round(water(I.posOf('zz22')) * 10) / 10, dukou: Math.round(water(raw('dukou')) * 10) / 10 };
+    const onRoad = (id) => { const e = window.SHL_DATA.EDGES.find((q) => q.b === id && q.oa), p = e && window.SHL_WMAP.edgePath(e); return p ? p[p.length - 1] : window.SHL_INKGEO.pos(id); };   // 小地點（河橋、沼地渡口）進到區裡才分；DEV-ART2-f：水墨時插在路上的小地點落在那條路上
+    const raw = (id) => (window.SHL_DATA.EDGES.some((q) => q.b === id && q.oa) ? onRoad(id) : window.SHL_INKGEO.pos(id));
+    // DEV-ART2-f：水墨時路是整條照兩端拉過去的、河照附近的點挪：量「官道（驛站—河橋—渡陰關）跟河交叉的地方離河橋多遠」
+    const road0 = [].concat(...window.SHL_DATA.EDGES.filter((q) => q.oa === 'yizhan' && q.ob === 'duyin').map((q) => window.SHL_WMAP.edgePath(q))), road = [];
+    road0.forEach((q, i) => { if (i) for (let k = 1; k <= 8; k++) road.push([road0[i - 1][0] + (q[0] - road0[i - 1][0]) * k / 8, road0[i - 1][1] + (q[1] - road0[i - 1][1]) * k / 8]); else road.push(q); });   // 折線加密，量得到交叉點
+    const x = road.reduce((b, q) => (minRiver(q) < minRiver(b) ? q : b), road[0]);
+    const seg = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], u = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(a[0] + dx * u - p[0], a[1] + dy * u - p[1]); };
+    const onRiver = (p) => Math.min(...M.filter((m) => m.k === 'river').map((m) => Math.min(...m.p.slice(1).map((q, i) => seg(p, m.p[i], q)))));
+    const bridge = onRiver(x) <= 0.8 ? d(x, raw('gd22')) : 99;
+    return { bridge: Math.round(bridge * 10) / 10, ferry: Math.round(water(I.posOf('zz22')) * 10) / 10, dukou: Math.round(water(raw('dukou')) * 10) / 10 };
   });
-  check('河經過官道河橋（' + riv.bridge + ' 格）；瘴澤渡、沼地渡口在水邊（' + riv.ferry + '、' + riv.dukou + ' 格）', riv.bridge <= 1 && riv.ferry <= 1.5 && riv.dukou <= 2, riv);
-  const lod = await pm.evaluate(() => { const M = window.SHL_WMAP_INK._t.marks(), at = (z) => M.filter((m) => z >= m.z0 && z <= m.z1 && Math.abs(m.x - 154) < 14 && Math.abs(m.y - 150) < 10); const k = (z) => { const o = {}; at(z).forEach((m) => { const t = m.k + (m.t ? ':' + m.t : ''); o[t] = (o[t] || 0) + 1; }); return o; }; return { far: k(4), mid: k(12), near: k(32) }; });
+  check('河經過官道河橋（官道過河的地方離河橋 ' + riv.bridge + ' 格）；瘴澤渡、沼地渡口在水邊（' + riv.ferry + '、' + riv.dukou + ' 格）', riv.bridge <= 4 && riv.ferry <= 1.5 && riv.dukou <= 2, riv);
+  const lod = await pm.evaluate(() => { const M = window.SHL_WMAP_INK._t.marks(), c = window.SHL_INKGEO.xy(154, 150), at = (z) => M.filter((m) => z >= m.z0 && z <= m.z1 && Math.abs(m.x - c[0]) < 30 && Math.abs(m.y - c[1]) < 22); /* DEV-ART2-f：同一塊地拉開後約大兩倍 */ const k = (z) => { const o = {}; at(z).forEach((m) => { const t = m.k + (m.t ? ':' + m.t : ''); o[t] = (o[t] || 0) + 1; }); return o; }; return { far: k(4), mid: k(12), near: k(32) }; });
   check('倍率分層：遠看沒有單棵的樹與骨頭，近看才有單棵的樹、骨頭、棧道等小筆（' + JSON.stringify({ far: Object.keys(lod.far).length, mid: Object.keys(lod.mid).length, near: Object.keys(lod.near).length }) + ' 種）',
     !lod.far['tree:leaf'] && !lod.far.bone && (lod.near['tree:leaf'] || 0) > (lod.mid['tree:leaf'] || 0) && lod.near.bone > 0 && !lod.near['tree:mass'], lod);
 

@@ -213,6 +213,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   await shot(page, 'devfavor-05-journal.png');
   await ev(page, `G.setOverlay(null); T(20, 10); at('duyin'); S.dest = null; G.toMap(); return 1;`);
   await page.waitForSelector('[data-testid=worldmap]');
+  await page.evaluate(() => { const N = window.SHL_DATA.NODES.huiyao; window.SHL_WMAP.setView({ cx: N.x, cy: N.y, z: 12 }, 0); });   // DEV-ART2-f：輿圖拉開了，從渡陰關看不到灰窯鎮：先對準它
   await page.click('[data-testid=node-huiyao]');
   await page.waitForSelector('[data-testid=route-tip]');
   const m1 = await page.evaluate(() => ({ tip: document.querySelector('[data-testid=route-tip]').textContent, fav: (document.querySelector('[data-testid=route-favor]') || {}).textContent, title: document.querySelector('[data-testid=node-huiyao]').title }));
