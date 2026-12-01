@@ -187,7 +187,7 @@ const contrast = (page) => page.evaluate(() => {
       return { ink: Array.from(ink), px: px.size, cls, fr: fr.slice(4), loc: G.state.loc };
     }, [to]);
   };
-  await pw.evaluate(() => window.SHL_WMAP.look({ cx: 270, cy: 148, z: 12 }, 0)); await idle(pw);   // DEV-ART2-f：拉開後灰窯鎮到赤石廢礦走出畫面（鏡頭會跟），改走灰窯鎮—野徑岔口（整條在畫面裡）   // 照 e2e-devart2c 的量法：整條路都在畫面裡、鏡頭不跟（跟的時候是底圖在重畫，不是小人）
+  await pw.evaluate(() => window.SHL_WMAP.look({ cx: 270 + 307, cy: 148 + 322, z: 12 }, 0)); await idle(pw);   // DEV-ART2-f：拉開後灰窯鎮到赤石廢礦走出畫面（鏡頭會跟），改走灰窯鎮—野徑岔口（整條在畫面裡）   // 照 e2e-devart2c 的量法：整條路都在畫面裡、鏡頭不跟（跟的時候是底圖在重畫，不是小人）
   const tDay = await trip(pw, 10, 'chakou');
   check('趕路（白天）：走的是水墨小人（' + tDay.ink.length + ' 種幀），沒有像素小人', tDay.ink.length >= 3 && tDay.px === 0 && /\bink\b/.test(tDay.cls) && tDay.ink.every((q) => /:0$/.test(q)) && tDay.loc === 'chakou', tDay);
   await pw.evaluate(() => window.SHL.toMap());
