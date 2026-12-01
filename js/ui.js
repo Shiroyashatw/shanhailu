@@ -1500,6 +1500,7 @@
   // ======================= 互動 =======================
   function renderAll(S) { renderLeft(S); renderCenter(S); renderRight(S); }
   function render(S) {
+    if (window.SHL_LOCAL3D && window.SHL_LOCAL3D.hold && window.SHL_LOCAL3D.hold()) return; // DEV-ART3-g：立體場景的採集、生火演出在播：演完才換成結算完的畫面
     const q = G.takeFx();
     if (fxBusy) { fxTimers.forEach(clearTimeout); fxTimers = []; fxBusy = false; }
     // 有演出、而且畫面上還是剛才那場戰鬥：先在舊畫面上演完，再換成新狀態

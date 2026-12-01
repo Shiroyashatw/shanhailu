@@ -451,4 +451,27 @@
     TOWN: { st_town: 1, st_station: 1, st_camp: 1, st_gate: 1, st_bonecamp: 1 },   // 遠看（倍率 6 以下）只留這幾種（城鎮、驛站、營）
     LIT: { st_town: [[3, 13], [11, 13], [19, 16]], st_station: [[3, 13], [11, 13]], st_gate: [[9, 5], [15, 5]], st_camp: [[11, 2]] },   // 夜裡亮的地方（原生格，給光暈用）
   };
+
+  // ---------------- DEV-ART3-g 主角做事的姿勢（立體場景的採集、生火演出用）：16×24，側面朝左（flip＝朝右） ----------------
+  // swing 鎬舉過頭、strike 鎬砸下去、crouch 蹲下（採藥、看獸跡、撿柴、生火、翻找）。鎬：柄 n、頭 3／4、輪廓 1
+  var POSE = {
+    swing: { base: 'side', add: [[11, 12, '1hh1'], [12, 12, '1h1'], [10, 14, 'n'], [9, 14, 'n'], [8, 14, 'n'], [7, 14, 'n'], [6, 14, 'n'], [5, 14, 'n'], [4, 14, 'n'], [3, 14, 'n'], [2, 6, '144433n1'], [1, 6, '11111'], [3, 5, '1']] },
+    strike: { base: 'side', add: [[15, 3, 'hh'], [16, 2, 'n'], [17, 2, 'n'], [18, 1, 'n'], [19, 1, 'n'], [20, 0, 'n'], [21, 0, '1443'], [22, 0, '11'], [20, 1, '3']] },
+    crouch: { base: 'crouch', add: [[20, 2, 'hh'], [21, 2, 'h']] },
+  };
+  function poseRows(name) {
+    var P = POSE[name] || POSE.crouch, rows;
+    if (P.base === 'crouch') rows = ['................', '................', '................', '................', '................', '................', '................']
+      .concat(HEAD.slice(4), SIDE.slice(HEAD.length, HEAD.length + 8), ['....1zzzzzz1....', '...1nnzz11nn1...', '...111....111...']);
+    else rows = figRows(1, 0, false);
+    rows = rows.map(function (r) { return r.split(''); });
+    P.add.forEach(function (q) { for (var i = 0; i < q[2].length; i++) if (rows[q[0]] && q[1] + i < 16) rows[q[0]][q[1] + i] = q[2].charAt(i); });
+    return rows.map(function (r) { return r.join(''); });
+  }
+  function pose(name, flip) {
+    var key = 'pose:' + name + ':' + (flip ? 1 : 0);
+    if (!CACHE[key]) { var rows = poseRows(name); if (flip) rows = rows.map(function (r) { return r.split('').reverse().join(''); }); CACHE[key] = paint(rows, 16, 24, {}); }
+    return CACHE[key];
+  }
+  window.SHL_STAND.pose = pose;
 })();
