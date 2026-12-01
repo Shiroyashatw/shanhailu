@@ -293,7 +293,7 @@ const toJiku = (page) => ev(page, () => { const G = window.SHL, S = G.state; S.e
 
   // ===== 9. 別處不受影響 =====
   const others = await ev(pg, () => { const SD = window.SHL_STAGE3D_DATA, out = {}; Object.keys(SD.AREA).filter((a) => !/^(fuzhao|fuzhaob|jiku)$/.test(a)).forEach((a) => { const A = SD.AREA[a]; if (A.decks || (A.water || []).some((w) => w.kind === 'marsh')) out[a] = 1; }); return { bad: Object.keys(out), gate: Object.keys(SD.DUNGATE), sheets: Object.keys(SD.DISTRICT).filter((d) => SD.DISTRICT[d].sheets) }; });
-  check('別處的擺設表沒有沼、沒有棧道；地城外景只登記祭窟；「分幾張」只有腐骨沼（渡陰關的分區照舊）', others.bad.length === 0 && others.gate.join() === 'jiku' && others.sheets.join() === 'fuzhao', others);
+  check('別處的擺設表沒有沼、沒有棧道；地城外景登記祭窟（DEV-ART3-p 另加酉神裂口）；「分幾張」只有腐骨沼（渡陰關的分區照舊）', others.bad.length === 0 && others.gate.filter((g) => g !== 'liekou').join() === 'jiku' && others.sheets.join() === 'fuzhao', others);
   await at(pg, 'houxiang', 10, 'clear'); await pg.waitForTimeout(60);
   const dy = await ev(pg, () => window.SHL_LOCAL3D._exit.state());
   check('渡陰關的分區照舊（後巷：示意圖兩塊、出口往關城主街）', dy && dy.district === '渡陰關' && dy.map.length === 2 && dy.exits.some((e) => e.to === 'duyin' && e.shown), dy);

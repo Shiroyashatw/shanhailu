@@ -158,8 +158,8 @@ const giveIncense = (page) => page.evaluate(() => { window.SHL._k.addItem({ k: '
     }, a));
   }
   await pg.evaluate(() => window.SHL_LOCAL3D._dyn.base(null));
-  check('七個底（' + BASES.join('、') + '）都疊得出來，空地不壓到底的可互動物件、房子、重心與大擺件', over.length === BASES.length && over.every((q) => q.on && q.inG && !q.hitI.length && !q.hitB.length && !q.hitP.length), over.filter((q) => !q.on || q.hitI.length || q.hitB.length || q.hitP.length || !q.inG));
-  check('七個底的現場：主角與空地都在畫面裡、鏡頭看不到地面的盡頭', over.every((q) => q.seen && !q.void3), over.map((q) => [q.a, q.seen, q.void3]));
+  check(BASES.length + ' 個底（' + BASES.join('、') + '）都疊得出來，空地不壓到底的可互動物件、房子、重心與大擺件', over.length === BASES.length && BASES.length >= 7 && over.every((q) => q.on && q.inG && !q.hitI.length && !q.hitB.length && !q.hitP.length), over.filter((q) => !q.on || q.hitI.length || q.hitB.length || q.hitP.length || !q.inG));
+  check('各個底的現場：主角與空地都在畫面裡、鏡頭看不到地面的盡頭', over.every((q) => q.seen && !q.void3), over.map((q) => [q.a, q.seen, q.void3]));
   // 鈕反灰（做不成）＝那個物件沒有亮環、點擊框標成不能點
   await dyn(pg, 'altar', 'poxiao'); await pg.evaluate(() => { const S = window.SHL.state; S.pack = S.pack.map((it) => (it && it.k === 'incense' ? null : it)); window.SHL._k.emit(); }); await pg.waitForTimeout(40);
   const off = await pg.evaluate(() => { const st = window.SHL_LOCAL3D._dyn.state(), e = document.querySelector('[data-testid=o3-dyn-offer]'), b = document.querySelector('[data-testid=dyn-act-offer]'); return { btn: !!(b && b.disabled), ring: (st.hits.find((h) => h.act === 'offer') || {}).ring, dis: e && e.getAttribute('aria-disabled') }; });
