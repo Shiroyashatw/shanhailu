@@ -284,7 +284,7 @@ const varsOf = (specs) => specs.map((s) => s.split(':')).map((q) => (q[0] === 'd
     await go('duyin', 10, 3, 'clear', 'tide'); dyE.push(await grab());
     await compose('devart3l-11-duyin-events.jpg', dyE, ['① 關門下排隊、稅兵翻車上的貨', '② 營房院子裡老卒曬太陽', '③ 尋人婦人拿著紙問剛進關的兵', '北牆下的難民棚、牆上貼滿名冊', '夜裡：兩盞巡邏燈籠在街上走', '獸潮：城門關、牆上站滿兵、街上沒人'], 3);
     await go('houxiang', 22, 1);
-    const hxE = [await look(1.4, 0.0, 6), await look(-6.4, 0.2, 7), await look(6.6, -2.6, 8), await look(-6.6, 1.6, 6)];
+    const hxE = [await look(1.4, 0.0, 6), await look(-6.6, -0.9, 6.5), await look(6.6, -3.0, 7), await look(-7.2, 1.8, 6)];
     await compose('devart3l-12-houxiang-fixes.jpg', hxE, ['亮門前的人描一圈暗邊、大字招牌放大', '牙行：白牆露出來（出口牌挪開）', '九尾樓：紗簾更透亮', '巷口的巡兵：紅帽壓暗'], 2);
     await compose('devart3l-13-huiyao-night-lights.jpg', [hyNt, A['hy-night']], ['夜裡：北坡窯火不熄、鎮衙門口一盞燈、窯神廟的香火', '灰窯鎮夜裡全景'], 2);
     // 改前改後（四處各一組：白天、夜裡）

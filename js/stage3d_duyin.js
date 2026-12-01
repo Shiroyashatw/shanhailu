@@ -200,7 +200,7 @@
     parts: { duyin: { name: '關城主街', area: 'duyin', at: [0, 0] }, houxiang: { name: '後巷', area: 'houxiang', at: [1, 0] } },
     exits: [
       { from: 'duyin', to: 'houxiang', side: 'e', at: [11.4, -2.4], out: [0, -1], look: 'lane', label: '後巷', act: 'black-alley' },
-      { from: 'houxiang', to: 'duyin', side: 'w', at: [-8.5, 2.8], look: 'arch', label: '關城主街', act: 'black-street' },   // DEV-ART3-l：拱門往南挪一點，出口牌不再蓋住牙行的白牆
+      { from: 'houxiang', to: 'duyin', side: 'w', at: [-7.6, 2.0], look: 'arch', label: '關城主街', act: 'black-street' },   // DEV-ART3-l：拱門往南挪一點，出口牌不再蓋住牙行的白牆
     ],
   };
 })();
