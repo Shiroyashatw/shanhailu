@@ -1,0 +1,54 @@
+/* DEV-UI2-a 建築面板的新版面（js/ui_bp.js；SPEC-UI2 4.1–4.7）：標頭 0–104、狀態列 106–134、主體 140–636、日誌 642 */
+.bphead { position: absolute; left: 0; top: 0; width: 796px; height: 104px; border-bottom: 1px solid var(--line-soft); background: linear-gradient(#1f1c17, #171512); }
+.bpface { position: absolute; left: 8px; top: 7px; width: 90px; height: 90px; padding: 0; border: 1px solid var(--gold-d); background: #100f0c; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.bpface:hover { border-color: var(--gold); }
+.bpface.vac .px, .bpface.vac .gl { filter: brightness(0); opacity: .6; }
+.bptitle { position: absolute; left: 110px; top: 6px; width: 284px; display: flex; align-items: baseline; gap: 8px; white-space: nowrap; overflow: hidden; }
+.bptitle b { font-family: var(--serif); font-size: 19px; color: var(--gold); letter-spacing: 2px; cursor: pointer; }
+.bpcrumb { font-family: var(--serif); font-size: 16px; color: var(--ink); letter-spacing: 1px; }
+.bpwho { position: absolute; left: 110px; top: 33px; width: 284px; font-size: 12px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bphours { position: absolute; left: 110px; top: 51px; font-size: 12px; color: var(--jade); }
+.bphours .bshut { display: inline-flex; align-items: center; height: 18px; padding: 0 8px; border: 1px solid var(--red); color: var(--red); font-weight: 700; }
+.bptalk { position: absolute; left: 110px; top: 72px; display: flex; gap: 6px; }
+.bptalk .btn { height: 24px; padding: 0 10px; }
+.bpsay { position: absolute; left: 404px; top: 8px; width: 272px; height: 88px; border: 1px solid var(--line); background: #100f0c; padding: 6px 10px; font-size: 13px; line-height: 19px; overflow: hidden; }
+.bpsay::before { content: ""; position: absolute; left: -7px; top: 22px; width: 12px; height: 12px; background: #100f0c; border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); transform: rotate(45deg); }
+.bpstreet { position: absolute; right: 8px; top: 8px; width: 100px; height: 40px; }
+.bphead .btn small, .bpbar .btn small { margin-left: 6px; font-size: 10px; font-weight: 400; opacity: .7; }
+
+.bpstat { position: absolute; left: 6px; top: 107px; width: 784px; height: 26px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.bpslot { display: flex; gap: 4px; min-width: 0; }
+.bpcell { flex: 1; min-width: 0; height: 26px; border: 1px solid var(--line-soft); background: transparent; color: var(--ink-3); padding: 0 8px; display: flex; align-items: center; gap: 4px; white-space: nowrap; overflow: hidden; font-size: 12px; }
+.bpcell b { color: var(--ink); }
+button.bpcell { cursor: pointer; border-color: var(--gold-d); background: var(--cell); color: var(--gold); }
+button.bpcell:hover { border-color: var(--gold); background: var(--cell-2); }
+button.bpcell.hot { background: var(--red-d); border-color: var(--red); color: #f3dcc4; font-weight: 700; }
+button.bpcell.red { color: var(--red); border-color: var(--red); }
+.bpcell.off { border-style: dashed; }
+.bpdot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--red); }
+
+.tpanel.bpbody { top: 140px; height: 496px; }
+.bpcard { position: absolute; width: 248px; height: 112px; padding: 0; border: 1px solid var(--line); background: var(--cell); color: var(--ink); text-align: left; cursor: pointer; }
+.bpcard:hover { border-color: var(--gold); background: var(--cell-2); }
+.bpcard.dis { opacity: .45; border-style: dashed; cursor: not-allowed; }
+.bpcard .bpg { position: absolute; left: 12px; top: 14px; width: 40px; height: 40px; border: 1px solid var(--gold-d); background: #100f0c; display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 22px; color: var(--gold); }
+.bpcard b { position: absolute; left: 64px; top: 14px; font-family: var(--serif); font-size: 17px; color: var(--gold); letter-spacing: 2px; }
+.bpcard .bpd { position: absolute; left: 64px; top: 40px; right: 10px; height: 34px; font-size: 12px; line-height: 17px; color: var(--ink-2); }
+.bpcard .bpn { position: absolute; right: 10px; bottom: 8px; left: 12px; text-align: right; font-size: 12px; color: var(--jade); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bpcard.dis .bpn { color: var(--red); }
+.bpcard .bpkey { position: absolute; right: 8px; top: 6px; font-size: 11px; color: var(--ink-3); }
+.bpkeys { position: absolute; left: 0; bottom: 2px; font-size: 11px; color: var(--ink-3); }
+.bpbar { position: absolute; left: 0; top: 0; width: 784px; height: 28px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--line-soft); }
+.bpbar b { font-family: var(--serif); font-size: 15px; color: var(--gold); letter-spacing: 1px; }
+.bpbar .bpback { height: 24px; padding: 0 10px; }
+.bppage { position: absolute; left: 0; top: 36px; width: 784px; height: 460px; overflow: auto; }
+.bppage.abs { overflow: visible; }
+.bprow { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.bprow .btn { flex: none; min-width: 168px; height: 34px; }
+.bpnote { font-size: 12px; color: var(--ink-2); }
+.bpline { margin: 0 0 8px; font-size: 13px; color: var(--ink-2); }
+.bpline.res { color: var(--jade); }
+.bpnone { margin: 8px 0; font-size: 12px; color: var(--ink-3); }
+.bppage .evopt { margin-top: 6px; }
+.bpflat { position: absolute; left: 0; width: 784px; display: flex; flex-wrap: wrap; gap: 6px; padding-top: 6px; }
+.bpcard:focus-visible, .bpcell:focus-visible, .bphead .btn:focus-visible, .bpbody .btn:focus-visible, .bpbody .evopt:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }

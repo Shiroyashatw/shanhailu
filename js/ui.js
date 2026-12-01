@@ -25,6 +25,7 @@
   const GNX = window.SHL_GUIDE_NOW || null; // DEV-GUIDE-b 開局與里程碑（js/guide_now.js）：醒來面板、右欄「眼下」、墓誌銘「一生走過的路」
   const FEELX = window.SHL_FEEL || null; // DEV-FEEL 回饋與警示（js/feel.js）：右欄條與牌的警示級、委託達成標記、墓誌銘的死因說明、危險行動的確認框
   const STX = window.SHL_SITES || null; // DEV-NODE 地點模板（js/sites.js）：野外畫面的建築列與「看」的按鈕
+  const BPX = window.SHL_BP || null; // DEV-UI2-a 建築面板的新版面（js/ui_bp.js）：D.BP 有登記的類型改畫三段式；?bp=0 退回舊面板
   // DEV-NODE：沒有手畫 wild_<id> 的新地點用組出來的 site_<id>
   const wildBg = (id) => (SC.has('wild_' + id) ? 'wild_' + id : SC.has('site_' + id) ? 'site_' + id : null);
   const Q = new URLSearchParams(location.search);
@@ -713,6 +714,7 @@
     return h;
   }
   function sceneBuilding(S) {
+    if (BPX && BPX.on(G.bld())) return BPX.html(S, G.bld(), { npcFace, ico, tabShop, furnacePanel, logLines }); // DEV-UI2-a
     const B = G.bld(); const NP = D.NPCS[B.npc]; const F = B.faction ? D.FACTIONS[B.faction] : null;
     let h = '<div class="bhead" data-testid="town"><div class="bface">' + npcFace(B.npc, 96) + '</div>';
     // SPEC-TIME 8.1／B7：打烊只停用服務、不踢人；標頭顯示「打烊・HH:MM 開門」，對話與回到街上照常
@@ -1671,6 +1673,7 @@
       case 'kid': return CHX && CHX.act(v); // DEV-CHILD
       case 'gnow': return GNX && GNX.uiAct(v); // DEV-GUIDE-b：眼下、醒來面板
       case 'guide': return GDX && GDX.uiAct(v); // DEV-GUIDE-a：上門回話、門路頁設目的地、引導三檔
+      case 'bp': return BPX && BPX.act(v); // DEV-UI2-a：建築面板切子頁、動靜子頁的選項
       case 'restart': return G.restart();
       case 'restartAsk': if (window.confirm('確定放棄此生？存檔將刪除。')) G.restart(); return;
       default: if (WUI && WUI.act(a, v, S, G)) return renderAll(G.state);   // 世界地圖資訊卡、勢力總覽
@@ -1709,6 +1712,7 @@
   document.addEventListener('keydown', (ev) => {
     const S = G.state; if (!S) return;
     if (ev.key === 'Escape' && S.overlay) return G.setOverlay(S.overlay);
+    if (BPX && BPX.key(ev, S)) return; // DEV-UI2-a：建築面板 1–6 開卡、Esc 退一層、T 說話
     if ((S.overlay === 'casino_bj' || S.overlay === 'casino_slot') && CSX && CSX.key(ev)) return; // DEV-CASINO：湊廿一 Enter／H／S／D／← →；搖錢匣 Space／R
     if (!S.combat || S.overlay) return;
     if (ev.shiftKey && /^Digit[1-9]$/.test(ev.code)) { ev.preventDefault(); flushFx(); G.setTarget(+ev.code.slice(5) - 1); return; } // Q-ATB-12 甲：Shift＋數字直選目標（編號 1–9）

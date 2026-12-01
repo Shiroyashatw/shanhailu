@@ -67,7 +67,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const browser = await chromium.launch();
   const errs = [];
   const watch = (pg) => { pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); pg.on('pageerror', (e) => errs.push(String(e))); };
-  const URL = base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0';
+  const URL = base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0&bp=flat';
   const init = 'G._debug.dyn(false); if (G._debug.noSick) G._debug.noSick(true); G._debug.calmWx(true); G._debug.forceWeather("clear"); return true;';
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }); watch(page);
   await page.goto(URL); await page.waitForSelector('[data-testid=town]'); await ev(page, init);
@@ -184,7 +184,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
 
   // ================= 8. 存讀檔（AC-MG-25 的 b 部分） =================
   const before = await ev(page, `S.curse = { bk: 37.5, lend: { v: -12, until: S.t + 300 } }; SK.give('zhoushang', 'curse'); S.prof.zhoufa.lv = 12; G.save(); K.commit(); return JSON.stringify([S.curse, S.prof.zhoufa, S.sick.cur.zhoushang, S.spells]);`);
-  await page.goto(base + 'index.html?fx=0&walk=0'); await page.waitForSelector('#col-right');
+  await page.goto(base + 'index.html?fx=0&walk=0&bp=flat'); await page.waitForSelector('#col-right');
   const after = await ev(page, `return JSON.stringify([S.curse, S.prof.zhoufa, S.sick.cur.zhoushang, S.spells]);`);
   check('[AC-MG-25] 存讀檔：反噬值、借命的上限、咒法、咒傷、會的咒都在', before === after, { before, after });
 

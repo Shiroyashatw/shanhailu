@@ -199,7 +199,7 @@ async function exploreUntil(page, pred, max) {
   page.on('pageerror', (e) => consoleErrors.push('pageerror: ' + e.message));
   page.on('requestfailed', (r) => consoleErrors.push('requestfailed: ' + r.url()));
 
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0');
+  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&bp=flat');
   await page.waitForSelector('[data-testid=town]');
   // DEV-GUIDE-c：第一批門路上線後，客棧傳聞多半先講門路（不佔 3 格）、路上事件池多了上門（權重 2）；這一套驗的是原本的走法與版面，
   //   開頭先切引導「只留頁」（傳聞、路上事件跟沒有門路時逐則相同），標題與取名那段之前切回全開。引導本身在 e2e-devguide*.js 驗。
@@ -508,7 +508,7 @@ async function exploreUntil(page, pred, max) {
     check('演出中再按：立刻收尾並執行下一步（不吃按鍵）', fast >= aft.round + 2 || fast === 99, { before: aft.round, after: fast });
   }
   await page.evaluate(() => { const G = window.SHL; G.state.combat = null; G.enterHere(); G.save(); });
-  await page.goto(base + 'index.html?fx=0');
+  await page.goto(base + 'index.html?fx=0&bp=flat');
   await page.waitForSelector('[data-testid=wild]');
   check('重新載入後讀回存檔（同局、同地點）', (await st(page)).loc === 'qingwu');
 
@@ -791,13 +791,13 @@ async function exploreUntil(page, pred, max) {
   const seedOrig = s.seed;
   const reloadWith = async (mut, seed) => {
     await page.evaluate(([m, sd]) => { const w = JSON.parse(localStorage.getItem('shanhailu.save')); if (m === 'string') w.state.name = '沈衡'; else if (m === 'other') w.state.name = '郝朔'; else delete w.state.name; if (sd != null) w.state.seed = sd; localStorage.setItem('shanhailu.save', JSON.stringify(w)); }, [mut, seed == null ? null : seed]);
-    await page.goto(base + 'index.html?fx=0'); await page.waitForSelector('[data-testid=town]'); await settle(page);
+    await page.goto(base + 'index.html?fx=0&bp=flat'); await page.waitForSelector('[data-testid=town]'); await settle(page);
     return page.evaluate(() => ({ name: window.SHL.state.name, saved: JSON.parse(localStorage.getItem('shanhailu.save')).state.name, right: document.querySelector('[data-testid=pname]').textContent }));
   };
   const SHEN = JSON.stringify({ sur: '沈', given: '衡' });
   let fb = await reloadWith('string');
   check('舊存檔（name 為字串）載入：後備名固定「沈衡」並寫回存檔、右欄顯示「沈衡」', JSON.stringify(fb.name) === SHEN && JSON.stringify(fb.saved) === SHEN && fb.right === expect[0] + expect[1], fb);
-  await page.goto(base + 'index.html?fx=0'); await page.waitForSelector('[data-testid=town]');
+  await page.goto(base + 'index.html?fx=0&bp=flat'); await page.waitForSelector('[data-testid=town]');
   const fb2 = await page.evaluate(() => window.SHL.state.name);
   fb = await reloadWith('missing');
   check('舊存檔後備名穩定：同一存檔重讀、或 name 欄整個不見，都得到「沈衡」', JSON.stringify(fb2) === SHEN && JSON.stringify(fb.name) === SHEN, fb.name);
@@ -808,7 +808,7 @@ async function exploreUntil(page, pred, max) {
   check('fallbackName() 固定回傳「沈衡」，且「沈衡」不在名池內', (await page.evaluate(() => [0, 1, 2].map((sd) => JSON.stringify(window.SHL.fallbackName(sd))))).every((x) => x === SHEN) && !pool.some((r) => r[0] + r[1] === '沈衡'));
   check('取名新規則（定稿 v1.0，只攔整名完全相同）：nameErrors 不攔「沈衡」，單字三、七、九、滿、衡在自訂名也不攔', await page.evaluate(() => window.SHL.nameErrors('沈', '衡').length === 0 && ['三', '七', '九', '滿', '衡'].every((c) => window.SHL.nameErrors('沈', c).length === 0)));
   await page.evaluate(() => { window.SHL.state.name = { sur: '歐陽', given: '明月' }; window.SHL.save(); });
-  await page.goto(base + 'index.html?fx=0'); await page.waitForSelector('[data-testid=town]'); await settle(page);
+  await page.goto(base + 'index.html?fx=0&bp=flat'); await page.waitForSelector('[data-testid=town]'); await settle(page);
   check('有姓名結構的存檔讀回不被改寫', JSON.stringify((await st(page)).name) === JSON.stringify({ sur: '歐陽', given: '明月' }));
 
   // ===== 19. 拖拉道具 =====
