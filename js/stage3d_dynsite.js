@@ -18,7 +18,7 @@
 (function () {
   const SD = window.SHL_STAGE3D_DATA, L3 = window.SHL_LOCAL3D, X = L3 && L3._x;
   if (!SD || !X || !SD.PROPS) return;
-  const ART = SD.art, SS = window.SHL_STAND, P = SD.PROPS, DY = () => window.SHL_DYN, G = () => window.SHL;
+  const ART = SD.art, P = SD.PROPS, DY = () => window.SHL_DYN, G = () => window.SHL;
   const R = (ry, p) => Object.assign(p, { ry });   // 擺件轉向（擺好之後轉）
 
   // ================== 可以當底的地點：可疊的空地與遠景的位置 ==================
@@ -170,7 +170,6 @@
     // 怪化者巢（接口，第一版不生成）：地上一灘不該在那裡的顏色、扭曲的枯樹；不畫人；散了：痕跡淡掉
     lair: { r: 2.2, props: (st) => [['oddground', 0, 0, 2.0, st.stage === 'after' ? 0.35 : 1, '#2a6a5a'], ['deadtree', -1.4, -1.0], ['deadtree', 1.2, -1.6]], figs: () => [], hits: {} },
   };
-  KINDS.camp.hits.loot = [4, 0.7, 0.55, 0.9];
   // 記號樁：[種, x, z]（山獵盟插在獵場邊的木樁，綁一條紅布）
   P.stake = (k) => { k.blk(k.G, 0.1, 1.3, 0.1, 0, 0.65, 0, k.wood).rotation.z = 0.12; const f = k.mesh(new k.T.PlaneGeometry(0.16, 0.5), k.matC('stakerag', () => k.phong({ color: 0xa8332a, side: k.T.DoubleSide })), false); f.position.set(0.12, 1.0, 0.02); k.G.add(f); };
   // 獸的影子（只是剪影：深色、扁平；不是敵人立牌）

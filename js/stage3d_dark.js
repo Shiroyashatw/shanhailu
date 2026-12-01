@@ -14,7 +14,7 @@
 (function () {
   const SD = window.SHL_STAGE3D_DATA, L3 = window.SHL_LOCAL3D, X = L3 && L3._x;
   if (!SD || !SD.STYLE || !X || !SD.PROPS) return;
-  const ART = SD.art, SS = window.SHL_STAND, P = SD.PROPS;
+  const ART = SD.art, P = SD.PROPS;
   const RGB = (a) => a.map((s) => [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)]);
   const IDS = ['yanlupeng', 'cangyan', 'shoupai', 'junpaizhan'];
 
