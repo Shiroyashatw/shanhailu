@@ -159,8 +159,8 @@ const walkOut = (page, maxMs) => page.evaluate((maxMs) => new Promise((res) => {
   const cs4 = await canvasStat(pg);
   check('赤石廢礦夜裡壓暗（' + cs3.mean + ' → ' + cs4.mean + '）', cs4.mean < cs3.mean * 0.6, cs4);
   // 其他地方照舊
-  await at(pg, 'yizhan', 10);
-  check('其他城鎮不動（驛站沒有立體場景）', await pg.evaluate(() => !document.querySelector('[data-testid=stage3d]') && !window.SHL_LOCAL3D.on() && !document.querySelector('.lc3')));
+  await at(pg, 'zz18', 10);   // DEV-ART3-n：驛站也有立體場景了，改看第二區的鹽井村
+  check('其他地方不動（第二區的鹽井村沒有立體場景）', await pg.evaluate(() => !document.querySelector('[data-testid=stage3d]') && !window.SHL_LOCAL3D.on() && !document.querySelector('.lc3')));
   const b1 = await pg.evaluate(() => { const S = window.SHL.state; S.loc = 'chishi'; S.scene = 'wild'; window.SHL._k.emit(); return window.SHL_LOCAL3D._t.bench(10); });
   console.log('      量一幀（fx=0、赤石廢礦）：' + JSON.stringify(b1));
   await pg.close();

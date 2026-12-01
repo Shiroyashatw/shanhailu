@@ -1,7 +1,8 @@
 /* 《山海錄》DEV-ART3-i 立體場景的共用零件（只在 ?art=3；後巷先用，之後各地點直接用）。須在 js/ui_local3d.js 之後載入。
  * ・擺件（SD.PROPS，js/ui_local3d.js prop() 的外掛口）：燈籠串 lstring、牆上貼片 decal、窗紙剪影 silh、晾衣繩 line、半沉的地下室門 cellar、
  *   散攤 mstall（mat 地布／rack 木架／cart 推車／basket 背簍／covered 蓋布掀一角／tied 白天綁好）、遮光小燈 slamp、吃食攤 foodstall、鹽驢 donkey、
- *   前景的屋簷黑影 backrow、偏廈 leanto、桌 table、凳 stool、門簾 curtain、紗簾 gauze、梯 ladder、招牌 sign（圖記＋一個大字）、排水溝 gutter、碎罈 shards、骰碗 bowl。
+ *   前景的屋簷黑影 backrow、偏廈 leanto、桌 table、凳 stool、門簾 curtain、紗簾 gauze、梯 ladder、招牌 sign（圖記＋一個大字）、排水溝 gutter、碎罈 shards、骰碗 bowl、
+ *   橋 bridge（DEV-ART3-n，N12：石拱橋／木板橋，架在水面上；橋面高度 SD.BRIDGE.y）。
  *   擺件的格式都是 [種類, x, z, …]；高度照地面高低（A.levels）自動墊。
  * ・背景人（A.crowd）：[x, z, '姿勢:換色:翻面', 何時, 組, 動]；姿勢與換色見 SHL_STAND.PERSON（另有 'drag:打手換色:被架的換色' 三人一組、'beast:donkey:翻面'）。
  *   全部畫成一批（一張圖集、每個「何時」一個 mesh），腳下的淡影也併成一批；動＝[每幀毫秒, 幀數]（只換圖集上的 UV，不多畫一幀：閒置時本來每 0.1 秒就畫一次）。
@@ -186,6 +187,33 @@
   };
   // 碎罈：[種, x, z]；骰碗：[種, x, z, 翻倒]
   P.shards = (k, p, seed) => { const r = ART.rng(seed + 9), m = k.matC('shard', () => k.phong({ color: 0x4a3426, flatShading: true })); for (let i = 0; i < 6; i++) { const s = k.mesh(new k.T.CylinderGeometry(0.12, 0.16, 0.12, 5, 1, true, 0, 1.6 + r()), m, false); s.position.set((r() - 0.5) * 0.7, 0.05, (r() - 0.5) * 0.5); s.rotation.set(r() * 3, r() * 3, r() * 3); k.G.add(s); } };
+  // N12 橋（DEV-ART3-n）：[種, x, z, 長, 寬, 拱高, 轉向, 樣子]；樣子 stone 石拱橋（拱圈、欄板、橋墩伸進水裡）／wood 木板橋（橋樁、扶欄）。
+  //   橋面沿本地 x（轉向＝繞 y 轉）；兩頭落在原本的地面高度（0），中間拱起；放在水槽上也一樣（不跟著槽底往下沉）。橋面的高度給背景人、會走的東西用：SD.BRIDGE.y(p, x, z)
+  const bridgeY = (L, r, u) => r * (1 - Math.min(1, (2 * u / L) * (2 * u / L))) + 0.12;
+  P.bridge = (k, p) => {
+    const [, x0, z0, L0, W0, r0, rot, look] = p, T = k.T, L = L0 || 6, Wd = W0 || 2, r = r0 === undefined ? 0.8 : r0, wood = look === 'wood', G = new T.Group(); G.rotation.y = rot || 0; k.G.add(G);
+    k.G.position.y = -(X.hAt ? X.hAt(k.W, x0, z0) : 0);   // prop() 之後會墊上中心那一點的地面（槽底）：先扣掉，兩頭才貼在岸上
+    const st = wood ? k.wood : k.matC('brstone', () => k.phong({ map: k.rep('ashlar') })), cap = wood ? k.dark : k.matC('brcap', () => k.phong({ map: k.rep('stone') })), n = 10;
+    for (let i = 0; i < n; i++) {   // 橋面：一段段順著拱
+      const u0 = -L / 2 + L * i / n, u1 = u0 + L / n, y0 = bridgeY(L, r, u0), y1 = bridgeY(L, r, u1), m = k.mesh(new T.BoxGeometry(Math.hypot(u1 - u0, y1 - y0) + 0.02, 0.2, Wd), st);
+      m.position.set((u0 + u1) / 2, (y0 + y1) / 2 - 0.1, 0); m.rotation.z = Math.atan2(y1 - y0, u1 - u0); G.add(m);
+      [-1, 1].forEach((s) => {   // 欄板（石）／扶欄（木）
+        if (wood) { if (i % 2 === 0) k.blk(G, 0.08, 0.7, 0.08, u0 + 0.05, y0 + 0.35, s * (Wd / 2 - 0.05), k.dark); const b = k.mesh(new T.BoxGeometry(Math.hypot(u1 - u0, y1 - y0) + 0.02, 0.06, 0.06), k.wood); b.position.set((u0 + u1) / 2, (y0 + y1) / 2 + 0.62, s * (Wd / 2 - 0.05)); b.rotation.z = m.rotation.z; G.add(b); }
+        else { const b = k.mesh(new T.BoxGeometry(Math.hypot(u1 - u0, y1 - y0) + 0.02, 0.36, 0.16), cap); b.position.set((u0 + u1) / 2, (y0 + y1) / 2 + 0.18, s * (Wd / 2 - 0.08)); b.rotation.z = m.rotation.z; G.add(b); if (i % 2 === 0) k.blk(G, 0.2, 0.5, 0.22, u0, y0 + 0.25, s * (Wd / 2 - 0.08), cap); }
+      });
+    }
+    if (wood) [-L * 0.3, 0, L * 0.3].forEach((u) => [-1, 1].forEach((s) => k.blk(G, 0.14, bridgeY(L, r, u) + 1.2, 0.14, u, (bridgeY(L, r, u) - 1.2) / 2, s * (Wd / 2 - 0.15), k.dark)));   // 橋樁插進水裡
+    else {
+      const ar = L * 0.28, ah = Math.max(0.3, r * 0.75);   // 拱圈：橋身兩側的牆在拱洞那一段只到拱頂；兩頭往下伸進岸裡
+      for (let i = 0; i < 14; i++) {
+        const u0 = -L / 2 + L * i / 14, u1 = u0 + L / 14, um = (u0 + u1) / 2, top = bridgeY(L, r, um) - 0.2, inA = Math.abs(um) < ar, bot = inA ? ah * Math.sqrt(1 - (um / ar) * (um / ar)) - 0.15 : -1.1;
+        if (top > bot) [-1, 1].forEach((s) => k.blk(G, u1 - u0 + 0.01, top - bot, 0.14, um, (top + bot) / 2, s * (Wd / 2 - 0.07), st));
+      }
+      [-1, 1].forEach((s) => { const a = k.mesh(new T.TorusGeometry(ar, 0.1, 4, 14, Math.PI), cap); a.scale.y = (ah + 0.05) / ar; a.position.set(0, -0.15, s * (Wd / 2 + 0.01)); G.add(a); });
+      [-1, 1].forEach((s) => k.blk(G, 0.5, 0.7, Wd + 0.3, s * (L / 2 - 0.2), 0.1, 0, cap));   // 橋頭的壓邊石
+    }
+  };
+  SD.BRIDGE = { y: (p, x, z) => { const [, x0, z0, L0, W0, r0, rot] = p, L = L0 || 6, c = Math.cos(rot || 0), s = Math.sin(rot || 0), dx = x - x0, dz = z - z0, u = dx * c - dz * s, v = dx * s + dz * c; return Math.abs(u) <= L / 2 && Math.abs(v) <= (W0 || 2) / 2 ? bridgeY(L, r0 === undefined ? 0.8 : r0, u) : null; } };
   P.bowl = (k, p) => { const T = k.T, b = k.mesh(new T.SphereGeometry(0.16, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2), k.matC('bowl', () => k.phong({ color: 0x6a4a34, side: T.DoubleSide })), false); b.position.y = p[3] ? 0.0 : 0.15; b.rotation.x = p[3] ? 0 : Math.PI; k.G.add(b);
     const dm = k.matC('die', () => k.phong({ color: 0xe8e0cc })); [[0.25, 0.1], [0.32, -0.12], [-0.28, 0.16]].forEach(([a, c]) => k.blk(k.G, 0.07, 0.07, 0.07, a, 0.035, c, dm, false)); };
 
