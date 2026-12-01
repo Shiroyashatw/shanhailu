@@ -213,7 +213,7 @@
     // 礦鎬：一片面向鏡頭的立牌，掛在主角手邊的支點上轉（揮上去、砸下來）
     fx.pick = new T.Group(); const pk = X.mesh(new T.PlaneGeometry(1.15, 1.15), new T.MeshBasicMaterial({ map: itx('pick'), alphaTest: 0.5, side: T.DoubleSide }), false, false); pk.position.set(0.36, 0.36, 0); fx.pick.add(pk); fx.pick.visible = false;
     const pts = (n, size) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('color', new T.Float32BufferAttribute(new Float32Array(n * 4), 4)); const m = new T.Points(g, new T.PointsMaterial({ size, map: X.tx(ART.dotTex('#ffffff', true)), transparent: true, depthWrite: false, vertexColors: true, alphaTest: 0.02 })); m.frustumCulled = false; m.visible = false; return m; };
-    fx.puff = pts(24, 0.6); fx.smoke = pts(14, 0.9);
+    fx.puff = pts(16, 0.7); fx.smoke = pts(14, 0.9);
     fx.nug = X.mesh(new T.OctahedronGeometry(0.2, 0), new T.MeshBasicMaterial({ color: 0xffffff }), false, false); fx.nug.visible = false;
     fx.bundle = inst(new T.CylinderGeometry(0.06, 0.07, 0.8, 5), mat({ color: 0x9a6a3c }), [[0, 0, -0.07, Math.PI / 2, 0, 0.2], [0, 0.08, 0.02, Math.PI / 2, 0, 0.1], [0, 0, 0.09, Math.PI / 2, 0, 0.25]], false); fx.bundle.visible = false; fx.bundle.frustumCulled = false;
     Object.keys(fx).forEach((k) => { if (fx[k].isObject3D) { fx[k].userData.o3ov = 1; W.scene.add(fx[k]); } });
@@ -277,8 +277,11 @@
     const W = C.W, el = C.el, S = C.S, A = W.A, H = W.hit, loc = S.loc;
     if (!H) return;
     if (!H.warm) {   // 先編好著色器（演出用的東西平常藏著，編的時候先亮出來；第一次演才不會卡一下）
-      H.warm = 1; const F = H.fx, hid = Object.keys(F).filter((k) => F[k].isObject3D && !F[k].visible);
-      hid.forEach((k) => (F[k].visible = true)); try { S3.renderer().compile(W.scene, W.cam); } catch (e) { /* 編不了就算了：第一次移上去慢一點 */ } hid.forEach((k) => (F[k].visible = false));
+      // 軟體算圖（SwiftShader）第一次真的畫到才編譯：擺在鏡頭中間畫一幀（之後馬上收起來、畫正式的那一幀）
+      H.warm = 1; const F = H.fx, hid = Object.keys(F).filter((k) => F[k].isObject3D && !F[k].visible), tg = W.tgt || [0, 0];
+      hid.forEach((k) => { F[k].visible = true; F[k].userData.p0 = F[k].position.clone(); F[k].position.set(tg[0], 0.4, tg[1]); });
+      try { S3.renderer().compile(W.scene, W.cam); L3._t.draw(); } catch (e) { /* 編不了就算了：第一次演慢一點 */ }
+      hid.forEach((k) => { F[k].visible = false; F[k].position.copy(F[k].userData.p0); });
     }
     const I = (SD.INTER[W.a] || {})[loc] || {}, sp = A.spots[loc], st = sp ? (sp.stand || sp.at) : [0, 0], seen = [];
     if (COOKLOC !== loc) { COOKOPEN = false; COOKLOC = loc; }
