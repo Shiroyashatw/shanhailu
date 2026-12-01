@@ -179,7 +179,7 @@
       case 'timber': for (let i = 0; i < 3; i++) add(mesh(boxU(1.6, 0.16, 0.16), wood), 0, 0.08 + i * 0.16, i * 0.1 - 0.1).rotation.y = i * 0.1; break;
       case 'hut': { const B = { w: p[3], d: p[4], h: 1.6, wall: 'mud', roof: ['gable', 0.9, 0.3], tile: 'thatch', posts: 'wood', door: 'plain', wins: 1 }; const hs = house(W, Object.assign({ x: 0, z: 0 }, B), pal, seed); G.add(hs.g); break; }
       case 'laundry': add(standee(ART.standTex('laundry', pal), 2, 1.375), 0, 0, 0); break;
-      case 'rock': { const m = add(mesh(new T.DodecahedronGeometry(p[3], 0), phong({ map: rep('rock', pal), flatShading: true })), 0, p[3] * 0.5, 0); m.rotation.set(seed, seed * 2, 0); m.scale.y = 0.7; break; }
+      case 'rock': { const m = add(mesh(new T.DodecahedronGeometry(p[3], 0), phong({ map: rep(A.pal === 'chishi' ? 'rock' : 'stone', pal), flatShading: true })), 0, p[3] * 0.5, 0); m.rotation.set(seed, seed * 2, 0); m.scale.y = 0.7; break; }
     }
     return G;
   }
@@ -222,7 +222,8 @@
     }
     // 岩壁、礦坑口、礦車軌（赤石廢礦）
     (A.rocks || []).forEach((r, i) => {
-      const [x, z, w, d, h, kind] = r, m = mesh(boxU(w, h, d), phong({ map: rep(kind === 'dark' ? 'dark' : 'rock', pal), flatShading: true, emissive: new T.Color(kind === 'dark' ? 0x06080c : 0x2a1006) }));   // 背光面也留一點赭紅，不黑成一片 m.position.set(x, h / 2, z); m.rotation.y = ((i * 37) % 9 - 4) * 0.02; scene.add(m);
+      const [x, z, w, d, h, kind] = r, m = mesh(boxU(w, h, d), phong({ map: rep(kind === 'dark' ? 'dark' : 'rock', pal), flatShading: true, emissive: new T.Color(kind === 'dark' ? 0x06080c : 0x1e0804) }));   // 背光面也留一點赭紅，不黑成一片
+      m.position.set(x, h / 2, z); m.rotation.y = ((i * 37) % 9 - 4) * 0.02; scene.add(m);
       if (!kind && h > 1.5) { const cap = mesh(boxU(w * 0.7, h * 0.25, d * 0.7), phong({ map: rep('rock', pal), flatShading: true })); cap.position.set(x + ((i % 3) - 1) * w * 0.12, h + h * 0.12, z - d * 0.08); cap.rotation.y = 0.06 * ((i % 4) - 1.5); scene.add(cap); }
       if (kind === 'dark') for (let k = 0; k < 4; k++) { const v = mesh(new T.BoxGeometry(0.06, 0.06, 0.02), phong({ color: 0x6f8aa6, emissive: new T.Color(0x6f8aa6), emissiveIntensity: 0.4 }), false); v.position.set(x + (k - 1.5) * w * 0.2, h * (0.3 + 0.15 * k), z + d / 2 + 0.02); scene.add(v); }
     });
@@ -255,7 +256,7 @@
     // 光
     W.hemi = new T.HemisphereLight(0xffffff, 0x444444, 0.5); scene.add(W.hemi);
     const sun = W.sun = new T.DirectionalLight(0xffffff, 1); sun.castShadow = true;
-    sun.shadow.mapSize.set(512, 512); Object.assign(sun.shadow.camera, { left: -19, right: 19, top: 19, bottom: -19, near: 1, far: 90 }); sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.03;
+    sun.shadow.mapSize.set(512, 512); Object.assign(sun.shadow.camera, { left: -19, right: 19, top: 19, bottom: -19, near: 1, far: 90 }); sun.shadow.bias = -0.0015; sun.shadow.normalBias = 0.1;   // 陰影貼圖一格約 0.07 單位：法線偏移一格，斜照的岩壁才不會長斑
     scene.add(sun); scene.add(sun.target);
     A.lights.forEach((l) => { const p = new T.PointLight(l[3], 0, l[5], 1.2); p.position.set(l[0], l[1], l[2]); p.userData = { base: l[4], flick: !!l[6] }; scene.add(p); W.lights.push(p); });
     W.pcLamp = new T.PointLight(0xffb070, 0, 4.5, 1.6); scene.add(W.pcLamp);
