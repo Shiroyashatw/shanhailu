@@ -121,11 +121,11 @@
     medic: { z: '#5e5a52', s: '#d8d0c0', S: '#efe8da', t: '#8e3426', B: '#4a3e34', b: '#2e2620', u: '#3e3a34' },
     staff: { 3: '#6a5238', 4: '#8a6e4a' },   // 姿勢的鎬頭換成棍（操練）
   };
-  function recolor(key, src, map) {
+  function recolor(key, src, map, base) {
     return TEX[key] || (TEX[key] = (() => {
       const c = ART.cnv(src.width, src.height), g = c.getContext('2d'); g.drawImage(src, 0, 0);
       const d = g.getImageData(0, 0, c.width, c.height), a = d.data, M = {};
-      Object.keys(map).forEach((k) => { if (BASEC[k]) M[BASEC[k].slice(1)] = map[k]; });
+      Object.keys(map).forEach((k) => { const B0 = base || BASEC; if (B0[k]) M[B0[k].slice(1)] = map[k]; });
       for (let i = 0; i < a.length; i += 4) {
         if (!a[i + 3]) continue;
         const h = ((1 << 24) | (a[i] << 16) | (a[i + 1] << 8) | a[i + 2]).toString(16).slice(1), to = M[h];
@@ -135,16 +135,30 @@
     })());
   }
   // 一張人物：v＝換色（VARS 的鍵；沒有的照 icons_stand.js 的路人色）；pose＝swing／strike／crouch（側面，flip＝朝右）
+  // A 包的人物姿勢（SHL_STAND.person：sit、sitlow、squat、point、armsfold、back、side…）：拿 clerk 那一副（衣色不跟別的字撞）＋斗笠，換成這裡的顏色
+  const BASEP = { z: '#1d3a2c', s: '#2f5a45', S: '#5f9a7a', t: '#cfa878', B: '#a57a4a', b: '#75502f' };
+  const PHEAD = { medic: 'bun', woman: 'bun' };
   function fig(v, dir, k, pose, flip) {
     const V = VARS[v];
+    if (pose && SS.person && SS.PERSON && SS.PERSON.poses[pose]) {
+      if (!V) return SS.person(pose, v, k || 0, flip);
+      const key = 'person:' + pose + ':' + v + ':' + (k || 0) + ':' + (flip ? 1 : 0), src = SS.person(pose, 'clerk', k || 0, flip, PHEAD[v] || 'hat');
+      const M = {}; Object.keys(BASEP).forEach((c) => { if (V[c]) M[c] = V[c]; });
+      return recolor(key, src, M, BASEP);
+    }
     if (pose) return recolor('pose:' + pose + ':' + (flip ? 1 : 0) + ':' + v, SS.pose(pose, flip), Object.assign({}, V || {}, pose !== 'crouch' ? VARS.staff : {}));
     if (!V) return SS.fig(dir || 0, k || 0, false, v);
     return recolor('fig:' + v + ':' + (dir || 0) + ':' + (k || 0), SS.fig(dir || 0, k || 0, false), V);
   }
   const setTex = (m, c) => { const t = X.tx(c); if (m.material.map !== t) { m.material.map = t; m.material.needsUpdate = true; } };
 
-  // ================== 擺件（N0：SD.PROPS） ==================
-  const PR = SD.PROPS = SD.PROPS || {};
+  // ================== 擺件（N0：SD.PROPS[種類] = (kit, p, seed)；kit 是 js/ui_local3d.js kitOf 給的零件） ==================
+  // 這個檔裡的擺件寫成 (c) => …：c＝kit 加上 p、seed、postM（一根方柱），matC／lantern／rep 照 ui_local3d.js 內部的寫法（多帶 W、pal）
+  const PR = {};
+  const ctxOf = (k, p, seed) => Object.assign({}, k, {
+    p, seed, matC: (W, key, f) => k.matC(key, f), rep: (kind) => k.rep(kind), lantern: (W, parent, x, y, z, s) => k.lantern(parent, x, y, z, s),
+    postM: (h, px, pz, mt) => k.add(k.mesh(new k.T.BoxGeometry(0.14, h, 0.14), mt || k.wood), px, h / 2, pz),
+  });
   const camp = (W) => W.camp || (W.camp = { birds: [], mist: [], lamps: [], vult: [] });
   const live = (o) => { o.userData.live = 1; return o; };
   // 帆布的貼圖（2×2 單位一張、重複貼）：底色抖動、補丁（換一個顏色、縫線一點一點）、破洞（透明）、腰帶
@@ -525,17 +539,17 @@
       [-1.2, -3.9, 0, 'man', 'px_quarter', { npc: 'np_suanpan' }],                  // 算盤：軍需帳裡（門簾掀開）
       // ① 新兵兩人一組對練，一個被打倒坐在地上
       [0.2, 0.6, 2, 'dawn', null, { pose: 'swing', alt: 'strike', flip: 1, when: '!night,!muster' }], [1.35, 0.6, 1, 'dawn', null, { pose: 'strike', alt: 'swing', when: '!night,!muster' }],
-      [-2.6, 1.3, 2, 'dawn', null, { pose: 'strike', alt: 'swing', flip: 1, when: '!night,!muster' }], [-1.5, 1.4, 1, 'hurt', null, { pose: 'crouch', when: '!night,!muster' }],
+      [-2.6, 1.3, 2, 'dawn', null, { pose: 'strike', alt: 'swing', flip: 1, when: '!night,!muster' }], [-1.5, 1.4, 1, 'hurt', null, { pose: 'sitlow', when: '!night,!muster' }],
       // ② 傷兵坐在帳外讓人換藥（只看到包紮的白布）
-      [-7.0, 0.6, 1, 'hurt', null, { pose: 'crouch' }], [-7.6, 2.4, 1, 'hurt', null, { pose: 'crouch', when: '!night' }],
+      [-7.0, 0.6, 1, 'hurt', null, { pose: 'sitlow' }], [-6.3, 0.75, 1, 'medic', null, { pose: 'squat', anim: [700, 2] }], [-7.6, 2.4, 1, 'hurt', null, { pose: 'sitlow', anim: [1400, 2], when: '!night' }],
       // ③ 傳令兵把木牌交給要出營的小隊（營門內）
-      [-1.0, 3.5, 2, 'dawn', null, { when: '!night,!muster' }], [0.4, 3.7, 1, 'dawn', null, { when: '!night,!muster' }], [1.2, 4.1, 1, 'dawn', null, { when: '!night,!muster' }], [0.6, 4.5, 1, 'dawn', null, { when: '!night,!muster' }],
+      [-1.0, 3.5, 2, 'dawn', null, { pose: 'point', flip: 1, anim: [900, 2], when: '!night,!muster' }], [0.4, 3.7, 1, 'dawn', null, { pose: 'side', when: '!night,!muster' }], [1.2, 4.1, 1, 'dawn', null, { pose: 'side', when: '!night,!muster' }], [0.6, 4.5, 1, 'dawn', null, { pose: 'side', when: '!night,!muster' }],
       // ④ 關外難民營排隊領粥；施粥的老漢在鍋後
-      [8.0, 8.9, 2, 'refugee', null, {}], [8.9, 9.2, 2, 'woman', null, {}], [9.6, 8.8, 2, 'elder', null, {}], [7.1, 9.3, 2, 'refugee', null, { when: '!night' }], [10.9, 7.4, 0, 'elder', null, {}],
+      [8.0, 8.9, 2, 'refugee', null, { pose: 'side', flip: 1 }], [8.9, 9.2, 2, 'woman', null, { pose: 'side', flip: 1 }], [9.6, 8.8, 2, 'elder', null, { pose: 'side', flip: 1 }], [7.1, 9.3, 2, 'refugee', null, { pose: 'side', flip: 1, when: '!night' }], [10.9, 7.4, 0, 'elder', null, { pose: 'lift' }],
       // 夜裡：營火邊三四個人圍著
-      [5.4, 2.4, 2, 'dawn', null, { when: 'night' }], [7.3, 2.6, 1, 'dawn', null, { when: 'night' }], [6.2, 3.7, 3, 'dawn', null, { when: 'night' }], [6.6, 1.8, 0, 'hurt', null, { pose: 'crouch', when: 'night' }],
+      [5.4, 2.4, 2, 'dawn', null, { pose: 'sitlow', when: 'night' }], [7.3, 2.6, 1, 'dawn', null, { pose: 'sitlow', anim: [1600, 2], when: 'night' }], [6.2, 3.7, 3, 'dawn', null, { pose: 'back', when: 'night' }], [6.6, 1.8, 0, 'hurt', null, { pose: 'sitlow', when: 'night' }],
       // 點兵、守線、獸潮：校場上全披甲排隊（三排，面向大旗與霍青）
-      ...[0, 1, 2].flatMap((r) => [0, 1, 2, 3, 4].map((k) => [-2.6 + k * 1.15 + (r % 2) * 0.3, 0.5 + r * 0.95, 3, 'dawn', null, { when: 'muster' }])),
+      ...[0, 1, 2].flatMap((r) => [0, 1, 2, 3, 4].map((k) => [-2.6 + k * 1.15 + (r % 2) * 0.3, 0.5 + r * 0.95, 3, 'dawn', null, { pose: 'back', when: 'muster' }])),
     ],
   };
 
@@ -548,7 +562,7 @@
     marks: { sg_tent: [-3.4, 0, -3.8, 1.0, 2.9, -1.0], gate: [8.4, 0, 2.2, 10.6, 2.0, 4.4] },
     shut: ['sg_tent'],
     props: [
-      ['tent', -1.2, -2.4, 'canvas', 4.0, 2.4, 2.5, 0, { bones: 1, lamp: 1, cloth: '#9a9284', patch: 1 }], ['helmet', -0.75, -1.2],
+      ['tent', -1.2, -2.4, 'canvas', 4.0, 2.4, 2.5, 0, { bones: 1, lamp: 1, cloth: '#9a9284', patch: 1 }], ['helmet', -0.75, -1.2], ['stool', -1.5, -1.5],
       // 骨列：長骨、肋骨、頭骨各一排（全灰窯原最整齊的東西）
       ['bonerow', 3.2, -0.6, 'femur', 9, 4.6, 0], ['bonerow', 3.2, 0.5, 'rib', 8, 4.6, 0], ['bonerow', 3.2, 1.6, 'skull', 9, 4.6, 0],
       ['weapons', 4.4, -2.8], ['gearcloth', 1.9, -1.2], ['bonepile', 7.0, -0.6], ['animal', 6.4, -3.2, 'mule', 1, 0.95], ['hitch', 6.4, -3.6, 1.6],
@@ -572,11 +586,11 @@
     stations: { sg_tent: [[-2.6, -0.4], [0.6, -0.4]], plaza: [[0.4, 2.6], [-0.6, 3.0]], gate: [[7.6, 3.0]], board: [[2.0, 2.6]], well: [[0.4, 2.6]] },
     walkCap: 0, reach: 1.4,
     decor: [
-      [-1.5, -1.45, 2, 'bone', 'sg_tent', { npc: 'np_bone', pose: 'crouch', flip: 1 }],   // 撿骨師坐在棚下，用布擦一頂頭盔
+      [-1.5, -1.45, 2, 'bone', 'sg_tent', { npc: 'np_bone', pose: 'sit', flip: 1, anim: [650, 2] }],   // 撿骨師坐在棚下，用布擦一頂頭盔
       // ① 兩個破曉兵抬一副遺骸進來（擔架上蓋白布）
-      [7.0, 3.0, 1, 'dawn', null, { when: '!night' }], [9.2, 3.1, 1, 'dawn', null, { when: '!night' }],
+      [7.0, 3.0, 1, 'dawn', null, { pose: 'side', when: '!night' }], [9.2, 3.1, 1, 'dawn', null, { pose: 'side', when: '!night' }],
       // ② 一個收牌的在營地邊等（撿骨師不理他）
-      [8.4, -1.8, 1, 'man', null, { when: '!redmist' }],
+      [8.4, -1.8, 1, 'hatman', null, { pose: 'armsfold', when: '!redmist' }],
     ],
   };
   SHIGU.props.push(['stretcher', 8.1, 3.05, 0, 1]);
@@ -591,7 +605,7 @@
     marks: { yc_nest: [-3.2, 0, -2.6, -0.2, 2.2, -0.6], gate: [7.6, 0, 4.2, 9.8, 1.8, 6.2] },
     shut: ['yc_nest'],
     props: [
-      ['bigtree', 0.6, -3.8, 5.8, 1], ['tent', -1.7, -1.9, 'canvas', 2.8, 1.7, 2.0, 0.08, { cloth: '#34343e', patch: 0.5 }], ['mapskin', 1.4, -1.2], ['campfire', 1.6, 1.0], ['totem', -5.4, -0.4],
+      ['bigtree', 0.6, -3.8, 5.8, 1], ['tent', -1.7, -1.9, 'canvas', 2.8, 1.7, 2.0, 0.08, { cloth: '#34343e', patch: 0.5 }], ['stool', -1.9, -0.95], ['mapskin', 1.4, -1.2], ['campfire', 1.6, 1.0], ['totem', -5.4, -0.4],
       ...TREES.map((t, i) => ['deadtree', t[0], t[1]]),
       ['rags', 2.6, 4.6, -3.6, 1.4], ['rags', -2.2, 4.2, -3.8, 1.2], ['rags', -9.6, 2.6, -1.8, 1.0], ['rags', 10.2, 2.4, -2.0, 0.9],
       ['crows', 0.6, -3.8, [], 9, 3.2, 6.8],   // 停的點在下面照大樹的枝補上
@@ -610,8 +624,8 @@
     stations: { yc_nest: [[-2.0, -0.2], [-0.6, 0.2]], plaza: [[2.4, 2.4], [-1.2, 2.6]], gate: [[7.0, 4.4]], board: [[2.4, 2.4]], well: [[2.4, 2.4]] },
     walkCap: 0, reach: 1.2,
     decor: [
-      [-1.9, -0.9, 2, 'crow', 'yc_nest', { npc: 'np_chiya', pose: 'crouch', flip: 1, crow: 1 }],   // 赤鴉坐在披棚下擦弓；① 一隻烏鴉落在她肩上
-      [1.9, -0.8, 1, 'crow', null, { pose: 'crouch', when: '!night' }],                            // ③ 樹下一人蹲著在地圖皮上畫記號
+      [-1.9, -0.9, 2, 'crow', 'yc_nest', { npc: 'np_chiya', pose: 'sit', flip: 1, anim: [750, 2], crow: 1 }],   // 赤鴉坐在披棚下擦弓；① 一隻烏鴉落在她肩上
+      [1.9, -0.8, 1, 'crow', null, { pose: 'squat', anim: [850, 2], when: '!night' }],                            // ③ 樹下一人蹲著在地圖皮上畫記號
     ],
     // ② 鴉衛的人從樹上小屋順繩滑下來（滑到地上停一下、再從頭；fx 開著才會動）
     movers: [{ v: 'crow', path: [[1.72, -2.3, 2.7], [1.72, -2.3, 0]], sp: 0.9, wait: 2600, when: '!redmist' }],
@@ -626,6 +640,8 @@
   const clothsOrig = PR.cloths;
   PR.cloths = (c) => { if (c.p[5] === 'white') { const { T, add, mesh, matC, W, phong, postM } = c, L = c.p[3] || 2; c.G.rotation.y = c.p[4] || 0; postM(1.9, -L / 2, 0, c.dark); postM(1.9, L / 2, 0, c.dark); for (let i = 0; i < 3; i++) add(mesh(new T.PlaneGeometry(0.5, 0.9), matC(W, 'camp:white', () => phong({ color: 0xe8e2d4, side: T.DoubleSide })), false), -L / 2 + 0.4 + i * (L - 0.8) / 2, 1.3, 0); return; } clothsOrig(c); };
 
+  SD.PROPS = SD.PROPS || {};
+  Object.keys(PR).forEach((name) => { SD.PROPS[name] = (k, p, seed) => PR[name](ctxOf(k, p, seed)); });
   Object.assign(SD.AREA, { poxiao: POXIAO, shigu: SHIGU, yachao: YACHAO });
 
   // ================== 互動物件（SD.INTER；DEV-ART3-g 的做法） ==================
@@ -715,7 +731,11 @@
       const moving = d < q.len && (mv.loop || u * sp < q.len), dir = (b[2] || 0) !== (a[2] || 0) ? 3 : X.dirOf(b[0] - a[0], b[1] - a[1]);
       setTex(m, fig(mv.v, moving ? dir : 0, moving && (b[2] || 0) === (a[2] || 0) ? (Math.floor(ms / 260) % 2 ? 1 : 2) : 0));
     });
-    W.decor.forEach((m) => { const o = m.userData.c; if (o && o.alt && m.visible) { const d = Math.floor(ms / 480) % 2 ? o.alt : o.pose; setTex(m, fig(m.userData.v, m.userData.dir, 0, d, o.flip)); } });
+    W.decor.forEach((m) => {
+      const o = m.userData.c; if (!o || !m.visible) return;
+      if (o.alt) { const d = Math.floor(ms / 480) % 2 ? o.alt : o.pose; setTex(m, fig(m.userData.v, m.userData.dir, 0, d, o.flip)); }
+      else if (o.anim) setTex(m, fig(m.userData.v, m.userData.dir, Math.floor((ms + (o.ph || 0)) / o.anim[0]) % o.anim[1], o.pose, o.flip));   // 擦頭盔、擦弓、畫記號：兩幀輪流
+    });
     C.birds.forEach((B) => birdStep(B, t)); C.vult.forEach((V) => vultStep(V, t));
     C.mist.forEach((M) => M.m.forEach((m, i) => { m.position.x += Math.sin(t * 0.3 + i) * 0.004; m.material.opacity = (0.66 + 0.08 * Math.sin(t * 0.5)) * (M.k || 1); }));
   }
