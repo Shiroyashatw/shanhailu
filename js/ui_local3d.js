@@ -21,6 +21,7 @@
   const ART = SD.art, PPU = SD.PPU, VW = 796;
   const FW = SD.FIG || 1, FH = 1.5 * FW;   // DEV-ART3-b：人物立牌的大小（全場景共用）
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const yOf = (W, x, z) => (W.hy ? W.hy(x, z) : 0);   // DEV-ART3-j：地面在 (x, z) 的高度（擺設表有 terrain／water 才有高低，js/stage3d_terrain.js）
   let T = null;
 
   function cfgOf(S) {
@@ -86,7 +87,7 @@
       }
     };
     const sh = W.shut || {};   // DEV-ART3-f：關著的店不透光
-    A.lights.forEach((l) => { if (!sh[l[7]]) pool(l[0], l[2], l[3], l[4] * 0.55, l[5] * (A.reach || 1) * 0.8, l[6] ? 3 : 0); });
+    A.lights.forEach((l) => { if (W.vis ? W.vis(l[7]) : !sh[l[7]]) pool(l[0], l[2], l[3], l[4] * 0.55, l[5] * (A.reach || 1) * 0.8, l[6] ? 3 : 0); });
     Object.keys(A.blds || {}).forEach((id) => { const B = A.blds[id]; if (!sh[id] && (B.wins || B.door === 'shop' || B.door === 'double')) [-0.3, 0.3].forEach((f) => pool(B.x + B.w * f, B.z + B.d / 2 + 0.7, 0xffa860, 0.28, 2.2, 0)); });
     (A.glow || []).forEach((g) => pool(g[0], g[1], g[2], g[3], g[4], g[5] ? 3 : 0));
     const b = new Uint8Array(w * h * 4); for (let i = 0; i < F.length; i++) b[i] = Math.min(255, Math.round(F[i] * 128));   // 存一半：著色器 ×2（uLK）
@@ -361,7 +362,7 @@
 
   // 擺件
   function prop(W, A, pal, p, seed) {
-    const [k0, x, z] = p, k = (W.style.propMap || {})[k0] || k0, G = new T.Group(); G.position.set(x, 0, z);   // DEV-ART3-d：風格表可以把擺件換成這裡的（樹→松、草→枯草…）
+    const [k0, x, z] = p, k = (W.style.propMap || {})[k0] || k0, G = new T.Group(); G.position.set(x, yOf(W, x, z), z);   // DEV-ART3-d：風格表可以把擺件換成這裡的（樹→松、草→枯草…）
     const tilt = A.cam.pitch * Math.PI / 180, add = (m, px, py, pz) => { m.position.set(px || 0, py || 0, pz || 0); G.add(m); return m; };
     const wood = matC(W, 'wood', () => phong({ map: rep('timber', pal) })), dark = matC(W, 'dark2', () => phong({ color: 0x2a1e14 }));
     const postM = (h, px, pz, mt) => add(mesh(new T.BoxGeometry(0.14, h, 0.14), mt || wood), px, h / 2, pz);
@@ -460,6 +461,7 @@
         add(mesh(boxU(L, h, th), wm), 0, h / 2, 0); add(mesh(boxU(L + 0.1, 0.12, th + 0.16), cap), 0, h + 0.06, 0); break; }
       case 'stall': { add(mesh(boxU(1.5, 0.08, 0.7), wood), 0, 0.8, 0); [[-0.68, -0.3], [0.68, -0.3], [-0.68, 0.3], [0.68, 0.3]].forEach(([a, b]) => add(mesh(new T.BoxGeometry(0.07, 0.8, 0.07), wood), a, 0.4, b));
         add(mesh(new T.BoxGeometry(1.4, 0.04, 0.6), phong({ color: 0x2a2420 })), 0, 0.3, 0); break; }
+      default: if (SD.PROPS && SD.PROPS[k]) SD.PROPS[k]({ W, A, pal, p, seed, G, T, add, mesh, phong, tx, rep, boxU, cylU, standee, lantern, house, matC, postM, wood, dark, tilt, roofGeo, ART });   // DEV-ART3-j（N0 暫用）：各包自己的擺件 SD.PROPS[種類]
     }
     return bake(G);
   }
@@ -468,12 +470,13 @@
     if (!U) U = litU();
     // DEV-ART3-d：這個地方的樣子查風格表（SD.STYLE；牆、頂、瓦、色盤、地面、光的性格）。styleId 只給預覽（同一張擺設表換一筆風格）
     const St = SD.STYLE[styleId || A.style || a] || SD.STYLE.huiyao, pal = SD.PAL[St.pal];
-    const W = { a, A, St, style: St, pal, winMats: [], lampMats: [], lanterns: [], fires: [], flags: [], lights: [], boxes: {}, smoke: [], spotTop: {}, mats: {} };
+    const W = { a, A, St, style: St, pal, winMats: [], lampMats: [], lanterns: [], fires: [], flags: [], lights: [], boxes: {}, smoke: [], spotTop: {}, mats: {}, anim: [] };
     const scene = W.scene = new T.Scene(), Gd = A.ground;
-    // 地面
+    // 地面（DEV-ART3-j：擺設表有 terrain／water 時有高低，W.hy＝高度；沒有＝原本那張平面）
+    W.hy = SD.TERRAIN ? SD.TERRAIN.field(A) : null;
     const gm = W.groundMat = phong({ map: tx(ART.groundTex(A, pal, St)) });
     W.wetMat = lit(new T.MeshPhongMaterial({ map: gm.map, color: 0xb0b0b0, specular: 0x5a6068, shininess: 36 }));
-    const ground = W.ground = mesh(new T.PlaneGeometry(Gd.w, Gd.d), gm, false, true); ground.rotation.x = -Math.PI / 2; ground.position.set(Gd.x0 + Gd.w / 2, 0, Gd.z0 + Gd.d / 2); scene.add(ground);
+    const ground = W.ground = mesh(W.hy ? SD.TERRAIN.groundGeo(T, A, W.hy) : new T.PlaneGeometry(Gd.w, Gd.d), gm, false, true); ground.rotation.x = -Math.PI / 2; ground.position.set(Gd.x0 + Gd.w / 2, 0, Gd.z0 + Gd.d / 2); scene.add(ground);
     // 積水的水面（下雨時才看得見，會反光）
     const pm = W.puddleMat = phong({ color: 0x3a424c, specular: 0xc0c8d0, shininess: 70, transparent: true, opacity: 0.9 });
     W.puddles = A.puddles.map((p) => { const m = mesh(new T.CircleGeometry(1, 12), pm, false, true); m.rotation.x = -Math.PI / 2; m.scale.set(p[2], p[3], 1); m.position.set(p[0], 0.012, p[1]); m.visible = false; scene.add(m); return m; });
@@ -556,6 +559,7 @@
     (A.props || []).forEach((p, i) => scene.add(prop(W, A, pal, p, i + 1)));
     W.ownG = {}; Object.keys(A.owned || {}).forEach((id, j) => { const G = W.ownG[id] = new T.Group(); A.owned[id].forEach((p, i) => G.add(prop(W, A, pal, p, 300 + j * 20 + i))); scene.add(G); });   // DEV-ART3-f：那一棟開著才擺出來
     Object.keys(A.spots).forEach((id, i) => { const s = A.spots[id]; if (s.prop) { scene.add(prop(W, A, pal, [s.prop, s.at[0], s.at[1]], 50 + i)); W.spotTop[id] = s.prop === 'toll' ? 3.2 : 3.0; } else if (s.top) W.spotTop[id] = s.top; });
+    if (SD.TERRAIN) SD.TERRAIN.build(W, X);   // DEV-ART3-j：水面、成片樹林、貼地霧帶、光柱（js/stage3d_terrain.js）
     // 光
     W.hemi = new T.HemisphereLight(0xffffff, 0x444444, 0.5); scene.add(W.hemi);
     const sun = W.sun = new T.DirectionalLight(0xffffff, 1); sun.castShadow = true;
@@ -587,7 +591,7 @@
     W.pc = newFig(W); W.pc.visible = true; W.ghost = ghostOf(W, W.pc);
     W.npcs = [];   // 有名字的人：要幾個生幾個（seat）
     W.walkers = [];   // 路人：要幾個生幾個（js/stage3d_folk.js walkersOn）
-    W.decor = (A.decor || []).map((d) => { const m = newFig(W); m.position.set(d[0], 0, d[1]); m.userData = { v: d[3], dir: d[2], owner: d[4], o3ov: 1 }; setFig(m, d[2], 0, false, d[3]); return m; });   // DEV-ART3-f：不可點的背景人
+    W.decor = (A.decor || []).map((d) => { const m = newFig(W); m.position.set(d[0], yOf(W, d[0], d[1]), d[1]); m.userData = { v: d[3], dir: d[2], owner: d[4], o3ov: 1 }; setFig(m, d[2], 0, false, d[3]); return m; });   // DEV-ART3-f：不可點的背景人
     // 鏡頭
     W.cam = new T.PerspectiveCamera(A.cam.fov, VW / 520, 1, 140);
     X.onBuild.forEach((f) => f(W));   // DEV-ART3-c：互動物件
@@ -660,16 +664,17 @@
 
   // DEV-ART3-f 營業時辰：關著的店門板上著、窗與燈熄、攤上不擺貨；夜裡的背景人跟著那一棟（照 G.isOpen，規則不在這裡）
   function openState(W, S) {
-    const A = W.A, G = window.SHL; if (!A.shut && !A.decor) return;
+    const A = W.A, G = window.SHL; if (!A.shut && !A.decor && !A.when) return;
     const sh = {}; (A.shut || []).forEach((id) => { sh[id] = !!(G && G.isOpen && !G.isOpen(id, S.t)); });
-    const sig = JSON.stringify(sh);
-    W.decor.forEach((m) => (m.visible = !m.userData.owner || !sh[m.userData.owner]));
+    const wn = A.when ? A.when(S, W) : {}, vis = W.vis = (o) => !o || (o in wn ? !!wn[o] : !sh[o]);   // DEV-ART3-j：擺設表的 when（日夜、出事時；只讀狀態）＝名字→看不看得見，跟營業時辰同一套 owner
+    const sig = JSON.stringify([sh, wn]);
+    W.decor.forEach((m) => (m.visible = vis(m.userData.owner)));
     if (sig === W.shutSig) return;
     W.shutSig = sig; W.shut = sh;
     Object.keys(W.shutters).forEach((id) => (W.shutters[id].visible = !!sh[id]));
-    Object.keys(W.ownG).forEach((id) => (W.ownG[id].visible = !sh[id]));
+    Object.keys(W.ownG).forEach((id) => (W.ownG[id].visible = vis(id)));
     const m = SD.MOOD[W.phase] || SD.MOOD.day; Object.keys(W.bwin).forEach((id) => W.bwin[id].forEach((mt) => (mt.emissiveIntensity = sh[id] ? 0 : m.win)));
-    if (A.shut) { if (W.lampTex) W.lampTex.dispose(); W.lampTex = lampMap(W); }
+    if (A.shut || A.when) { if (W.lampTex) W.lampTex.dispose(); W.lampTex = lampMap(W); }
   }
 
   // ================== 鏡頭、投影 ==================
@@ -694,14 +699,14 @@
     for (let i = 0; i < 8; i++) { const p = scr(W, i & 1 ? b[3] : b[0], i & 2 ? b[4] : b[1], i & 4 ? b[5] : b[2]); x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }
     return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
   }
-  function figRectAt(W, x, z) { const t = W.A.cam.pitch * Math.PI / 180, a = scr(W, x - FW / 2, 0, z), b = scr(W, x + FW / 2, FH * Math.cos(t), z - FH * Math.sin(t)); return { x: a[0], y: b[1], w: b[0] - a[0], h: a[1] - b[1] }; }
+  function figRectAt(W, x, z) { const t = W.A.cam.pitch * Math.PI / 180, y = yOf(W, x, z), a = scr(W, x - FW / 2, y, z), b = scr(W, x + FW / 2, y + FH * Math.cos(t), z - FH * Math.sin(t)); return { x: a[0], y: b[1], w: b[0] - a[0], h: a[1] - b[1] }; }
   function figRect(W, m) { return figRectAt(W, m.position.x, m.position.z); }
   // 立牌裡真的有人的那一塊（16×24 格裡的 2–13 欄、4–23 列）：可點框對這一塊
   const hitOf = (r) => ({ x: r.x + r.w * 2 / 16, y: r.y + r.h * 4 / 24, w: r.w * 12 / 16, h: r.h * 20 / 24 });
 
   // ================== 人 ==================
   const FIGT = {};
-  function figTex(dir, k, lamp, v) { const key = dir + ':' + k + ':' + (lamp ? 1 : 0) + ':' + (v || ''); return FIGT[key] || (FIGT[key] = tx(SS.fig(dir, k, lamp, v))); }
+  function figTex(dir, k, lamp, v) { const key = dir + ':' + k + ':' + (lamp ? 1 : 0) + ':' + (v || ''); return FIGT[key] || (FIGT[key] = tx((SD.FIGC && SD.FIGC(dir, k, lamp, v)) || SS.fig(dir, k, lamp, v))); }   // FIGC：DEV-ART3-j 背景人的換色與姿勢（js/stage3d_wild.js；A 包的 N1 合併後統一）
   function setFig(m, dir, k, lamp, v) { const t = figTex(dir, k, lamp, v); if (m.material.map !== t) { m.material.map = t; m.material.needsUpdate = true; } }
   function standOf(A, id) { const s = A.spots[id]; return s.stand || s.at; }
 
@@ -722,6 +727,7 @@
     W.lights.forEach((l, i) => { if (l.userData.flick) l.intensity = l.userData.base * (SD.MOOD[W.phase] || SD.MOOD.day).lamp * fl(i); });
     W.fk = fl(3);   // 爐火窯火的光池一起跳
     W.fires.forEach((m, i) => (m.emissiveIntensity = (0.6 + (SD.MOOD[W.phase] || SD.MOOD.day).lamp * 0.4) * fl(i + 3)));
+    W.anim.forEach((f) => f(t));   // DEV-ART3-j：水流、霧飄、草浪、光柱…（js/stage3d_terrain.js、各地的擺件）
   }
 
   // ================== 畫一幀 ==================
@@ -747,7 +753,7 @@
     figs.forEach((m) => {
       m.castShadow = false; if (!m.visible) return;
       let b = W.blobs[n]; if (!b) { b = new T.Mesh(new T.PlaneGeometry(1, 1), W.blobMat); b.rotation.x = -Math.PI / 2; b.renderOrder = 1; W.scene.add(b); W.blobs.push(b); }
-      b.visible = true; b.position.set(m.position.x - W.sunDir[0] * 0.12, 0.02, m.position.z - W.sunDir[2] * 0.12); b.scale.set(FW * 0.78, FW * 0.36, 1); n++;
+      b.visible = true; b.position.set(m.position.x - W.sunDir[0] * 0.12, m.position.y + 0.02, m.position.z - W.sunDir[2] * 0.12); b.scale.set(FW * 0.78, FW * 0.36, 1); n++;
     });
     for (let i = n; i < W.blobs.length; i++) W.blobs[i].visible = false;
     let sig = 0; W.scene.traverseVisible((o) => { if (o.castShadow && o.isMesh) sig = (sig * 31 + o.id) % 1000000007; });
@@ -839,7 +845,7 @@
       if (!s) { b.style.left = px(250 + 96 * far++); b.style.top = px(C.h - (C.town ? 34 : 62)); return; }   // DEV-ART3-f：同一區、別的分區畫面上的小地點：收在左下
       let p;
       if (id === S.loc && !s.prop && !s.top) p = [here.x, pcr.y - 6];
-      else { const ht = W.spotTop[id] || 2.2, q = scr(W, s.at[0], ht, s.at[1]); p = [q[0], q[1] - 4]; }
+      else { const ht = (W.spotTop[id] || 2.2) + yOf(W, s.at[0], s.at[1]), q = scr(W, s.at[0], ht, s.at[1]); p = [q[0], q[1] - 4]; }
       const x = clamp(p[0], 44, VW - 44), y = clamp(p[1] - 26, top, C.h - 30); b.style.left = px(x); b.style.top = px(y); CUR.tags[id] = [x, y];
     });
     if (!C.town) {
@@ -914,8 +920,8 @@
     Wk.prog += clamp((now - Wk.last) / 1000, 0, 0.1); Wk.last = Math.max(Wk.last, now);
     if (Wk.prog >= Wk.L) { endWalk(); return; }
     const u = clamp(Wk.prog / Wk.L, 0, 1), q = walkPos(Wk.P, u), W = CUR.W;
-    W.pc.position.set(q[0], 0, q[1]); setFig(W.pc, dirOf(q[2], q[3]), [1, 0, 2, 0][Math.floor(Wk.prog * 8) % 4], W.phase === 'night');
-    W.pcLamp.position.set(q[0], 1.4, q[1] + 0.3);
+    W.pc.position.set(q[0], yOf(W, q[0], q[1]), q[1]); setFig(W.pc, dirOf(q[2], q[3]), [1, 0, 2, 0][Math.floor(Wk.prog * 8) % 4], W.phase === 'night');
+    W.pcLamp.position.set(q[0], 1.4 + W.pc.position.y, q[1] + 0.3);
     camAt(W, CUR.C.h, q[0], q[1]);
     CUR.el.classList.add('lc-walk'); layout();
     const e = CUR.el.querySelector('.lc-pc'); if (e) { e.setAttribute('data-testid', 'walker-pc'); e.setAttribute('data-t', (Math.round(u * 1000) / 1000).toString()); }
@@ -956,7 +962,7 @@
     const en = X.entry; if (en) { X.entry = null; if (en.loc === S.loc) W.pcAt = { loc: S.loc, p: en.p }; }   // DEV-ART3-f：從別的分區走過來的，站在進來的那一邊
     const pa = W.pcAt; if (pa && pa.loc !== S.loc) W.pcAt = null;   // DEV-ART3-c：主角站在剛點過的物件旁（換了小地點就回站位）
     const st = W.pcAt ? W.pcAt.p : standOf(W.A, S.loc), night = W.phase === 'night';
-    W.pc.position.set(st[0], 0, st[1]); setFig(W.pc, 0, 0, night); W.pcLamp.position.set(st[0], 1.4, st[1] + 0.3);
+    W.pc.position.set(st[0], yOf(W, st[0], st[1]), st[1]); setFig(W.pc, 0, 0, night); W.pcLamp.position.set(st[0], 1.4 + W.pc.position.y, st[1] + 0.3);
     camAt(W, C.h, st[0], st[1]);
     MOUNTED = S3.mount(el, VW, C.h);
     if (!MOUNTED) return;
@@ -988,6 +994,7 @@
   const X = { onBuild: [], onLayout: [], onFrame: [], follow: null, T: () => T, cur: () => CUR, scr, rectOf, figRect, mesh, phong, tx, rep, boxU, crag, standee, approach, walking: () => !!WALK, VW,
     newFig, setFig, figRectAt, hitOf, box, dirOf, FH,   // DEV-ART3-e（js/stage3d_folk.js）
     walkPts, entry: null, prop: (W, p, seed) => prop(W, W.A, W.pal, p, seed), matC, worlds: () => WORLDS,   // DEV-ART3-f（js/ui_local3d_exit.js）
+    yOf,   // DEV-ART3-j：地面高度
     touch: () => { dirty = true; if (S3.fx) kick(); else if (!pend) pend = setTimeout(() => { pend = 0; draw(); }, 30); },
     redraw: () => { if (!CUR || !MOUNTED) return; if (S3.fx && raf) dirty = true; else draw(); } };
   window.SHL_LOCAL3D = {
@@ -1005,7 +1012,7 @@
     _t: {
       draw, layout: () => CUR && layout(),
       // 主角挪到 (x, z)（截圖與遮擋測試用；不動規則）
-      place(x, z, dir) { if (!CUR) return; const W = CUR.W; W.pc.position.set(x, 0, z); setFig(W.pc, dir || 0, 0, W.phase === 'night'); camAt(W, CUR.C.h, x, z); layout(); draw(); },
+      place(x, z, dir) { if (!CUR) return; const W = CUR.W; W.pc.position.set(x, yOf(W, x, z), z); setFig(W.pc, dir || 0, 0, W.phase === 'night'); camAt(W, CUR.C.h, x, z); layout(); draw(); },
       // 主角看得到幾成：跟拿掉主角的那一張比，有差的像素＝看得到的主角；再關深度測試畫一次當分母
       vis() {
         if (!CUR) return null;

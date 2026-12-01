@@ -51,7 +51,7 @@
   function ring(W, o, rx, rz, cx, cz) { o.ring = { visible: true, rx, rz, cx: cx || 0, cz: cz || 0 }; return o.ring; }
   function rings(W, list) {
     const RI = W.hit.rings; let n = 0;
-    list.forEach((o) => { const R = o.ring; if (!R || !R.visible || !o.g || !o.g.visible || n >= 16) return; const k = o.g.scale.x; setInst(RI, n++, [o.g.position.x + R.cx * k, 0.035, o.g.position.z + R.cz * k, -Math.PI / 2, 0, 0, R.rx * 2 * k, R.rz * 2 * k, 1]); });
+    list.forEach((o) => { const R = o.ring; if (!R || !R.visible || !o.g || !o.g.visible || n >= 16) return; const k = o.g.scale.x; setInst(RI, n++, [o.g.position.x + R.cx * k, o.g.position.y + 0.035, o.g.position.z + R.cz * k, -Math.PI / 2, 0, 0, R.rx * 2 * k, R.rz * 2 * k, 1]); });
     RI.count = n; RI.instanceMatrix.needsUpdate = true; RI.visible = n > 0;
   }
   // 一塊礦（礦脈上的、散在地上的同種小礦石、演出時掉出來的）：照礦種的形
@@ -269,6 +269,21 @@
     o.g.scale.setScalar(k); o.box = [x + (b[0] - x) * k, 0, z + (b[2] - z) * k, x + (b[3] - x) * k, b[4] * k, z + (b[5] - z) * k]; if (o.stand) o.stand = [x + (o.stand[0] - x) * k, z + (o.stand[1] - z) * k];
     return o;
   }
+  // DEV-ART3-j：物件站在地面上（擺設表有高低時抬到地面高度；只抬一次，外框跟著抬）
+  function lift(W, o) { if (!W.hy || o.y !== undefined) return o; const y = o.y = W.hy(o.g.position.x, o.g.position.z); o.g.position.y += y; if (o.box) { o.box = o.box.slice(); o.box[1] += y; o.box[4] += y; } if (o.stand) o.stand = o.stand.slice(); return o; }
+  // 畫在場景裡、對到某顆按鈕的東西（鎮上：INTER.town；DEV-ART3-j 野外：INTER[區][小地點].objs）：{ id, k 名字, at（W.boxes 的鍵或擺設表 props 的種類）或 box [x0, y0, z0, x1, y1, z1], r, to 點了等於點哪個 testid, ring [rx, rz, cx, cz]＝腳下的亮環（那顆按鈕在、沒反灰、建築沒打烊才亮） }
+  function objsOn(W, el, A, list, seen) {
+    (list || []).forEach((t) => {
+      let b = t.box || W.boxes[t.at];
+      if (!b) { const p = (A.props || []).find((x) => x[0] === t.at); if (!p) return; const r = t.r; b = [p[1] - r[0], 0, p[2] - r[2], p[1] + r[0], r[1], p[2] + r[2]]; }
+      const tb = t.to && q(el.parentNode, t.to); if (t.ring && t.to && !tb) return;   // 對到的按鈕不在（這裡沒有這件事）：不畫點擊框
+      const o = boxObj(W, 'obj:' + (t.id || t.at), b, t.to ? [(b[0] + b[3]) / 2, b[5] + 0.5] : null);
+      place(W, hitBox(el, '', o.key, 'o3-' + (t.id || t.at), 'obj', Object.assign({ 'aria-label': t.k, 'data-o3name': t.k }, t.to ? { 'data-o3for': t.to } : {})), b, t.ring ? MIN : 36, !!t.ring);
+      if (!t.ring) return;
+      if (!o.g) { o.g = new T.Object3D(); o.g.position.set((b[0] + b[3]) / 2, b[1], (b[2] + b[5]) / 2); o.ring = { visible: true, rx: t.ring[0], rz: t.ring[1], cx: t.ring[2] || 0, cz: t.ring[3] || 0 }; }
+      o.g.visible = true; o.ring.visible = !tb.disabled && !tb.classList.contains('off') && !tb.querySelector('.shut'); seen.push(o);
+    });
+  }
   function ringAt(st, j) { const a = 2.4 + j * 0.95; return [st[0] + Math.cos(a) * 2.6, st[1] + 1.2 - Math.abs(Math.sin(a)) * 1.6]; }
   const woodN = () => { const g = G(); return g && g.countItem ? g.countItem('wood') + g.countItem('wood_wet') : 0; };
 
@@ -287,7 +302,7 @@
     }
     const I = (SD.INTER[W.a] || {})[loc] || {}, sp = A.spots[loc], st = sp ? (sp.stand || sp.at) : [0, 0], seen = [];
     if (COOKLOC !== loc) { COOKOPEN = false; COOKLOC = loc; }
-    const show = (o) => { if (o && o.g) { o.g.visible = true; seen.push(o); } return o; };
+    const show = (o) => { if (o && o.g) { lift(W, o); o.g.visible = true; seen.push(o); } return o; };
     H.camp = null;
     if (!C.C.town) {
       // 採集點：DOM 的 gpt-* 就是點擊框，挪到物件上
@@ -310,7 +325,7 @@
         const key = loc + ':fire'; let o = H.objs[key];
         if (!o) { o = grow(firepit(W, I.fire || [st[0], st[1] + 2.4]), I.scale); o.key = key; H.objs[key] = o; }
         o.set(!!S.fire, woodN(), COOKOPEN); show(o); H.camp = o;
-        const f = W.fireLight; f.position.set(o.g.position.x, 0.7, o.g.position.z); f.userData.base = S.fire ? 1.0 : 0; f.intensity = f.userData.base * (SD.MOOD[W.phase] || SD.MOOD.day).lamp;
+        const f = W.fireLight; f.position.set(o.g.position.x, o.g.position.y + 0.7, o.g.position.z); f.userData.base = S.fire ? 1.0 : 0; f.intensity = f.userData.base * (SD.MOOD[W.phase] || SD.MOOD.day).lamp;
         H.poolM.opacity = W.phase === 'night' ? 0.3 : W.phase === 'dusk' || W.phase === 'dawn' ? 0.38 : 0.42;
         fireTick(W, 0);
         fe.setAttribute('data-testid', 'o3-fire'); fe.setAttribute('data-o3menu', 'fire'); tag(fe, key, 'fire'); fe.setAttribute('aria-label', '營地・火塘'); place(W, fe, o.box, MIN, true);
@@ -334,6 +349,7 @@
         const b = (I.blds && I.blds[i]) || W.boxes[e.getAttribute('data-v')]; if (!b) return;   // DEV-ART3-f：擺設表畫了的（後巷）照 W.boxes
         const o = boxObj(W, 'bld:' + loc + ':' + i, b, [(b[0] + b[3]) / 2, b[5] + 0.5]); tag(e, o.key, 'bld'); place(W, e, b);
       });
+      objsOn(W, el, A, I.objs, seen);   // DEV-ART3-j：畫了、對到按鈕的東西（岔路石＝看石、路障橫木＝看路障、建築門口的亮環）
       actList(el);
     } else {
       // 鎮上：房子、街上的人、路人
@@ -353,12 +369,7 @@
         tag(e, 'walker', 'walker', false); e.setAttribute('data-o3menu', 'walker'); e.classList.add('o3w');
       });
       // 鎮上畫了的東西：井、委託板、鐵匠爐
-      (SD.INTER[W.a] && SD.INTER[W.a].town || []).forEach((t) => {
-        let b = W.boxes[t.at];
-        if (!b) { const p = (A.props || []).find((x) => x[0] === t.at); if (!p) return; const r = t.r; b = [p[1] - r[0], 0, p[2] - r[2], p[1] + r[0], r[1], p[2] + r[2]]; }
-        const o = boxObj(W, 'obj:' + t.at, b, t.to ? [(b[0] + b[3]) / 2, b[5] + 0.5] : null);
-        place(W, hitBox(el, '', o.key, 'o3-' + t.at, 'obj', Object.assign({ 'aria-label': t.k, 'data-o3name': t.k }, t.to ? { 'data-o3for': t.to } : {})), b, 36);
-      });
+      objsOn(W, el, A, SD.INTER[W.a] && SD.INTER[W.a].town, seen);
     }
     // 主角＝探查（捷徑；看得見的入口是翻找處）
     const pe = el.querySelector('.lc-pc');

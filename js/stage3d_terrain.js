@@ -1,0 +1,284 @@
+/* 《山海錄》DEV-ART3-j 立體場景的通用地形：地面高低（N4 坡與凹地）、水面與岸（N3 溪、河；沼之後在上面加顏色與冒泡）、成片樹林（N6）、貼地霧帶（N7）。
+ * 須在 js/stage3d_data.js 之後、js/ui_local3d.js 之前載入；掛在 SHL_STAGE3D_DATA.TERRAIN。擺設表（SD.AREA[區]）多這幾欄，沒寫的地方一切照舊（地面是一整張平面）：
+ *   terrain  [['mound', x, z, rx, rz, h, top], …]  一塊隆起（h>0：坡、土丘）或凹地（h<0）；rx、rz 半徑，top＝頂上平的那一圈（0–0.9，沒寫＝0）。幾塊疊加。
+ *   water    [{ pts: [[x, z], …], w: 寬, depth: 深, bank: 岸寬, kind: 'stream'|'river'|'marsh', flow: 流速（單位／秒，0＝不流）, col: [深, 淺] }]
+ *            沿折線（自動圓滑）挖一道低槽、蓋一條會流的水面；岸是一圈濕泥（烘在地面貼圖裡）。wet(A, x, z) 判斷那一點在不在水裡（人不站進去）。
+ *   forest   [{ zones: [[x, z, rx, rz], …], n: 棵數, kinds: [['grove', 寬, 高], …], size: [最小, 最大], gap: 間距, sway: 搖幅, seed, tint: [深, 淺] }]
+ *            成片的立牌（同一種一批畫完），大小、左右、傾斜、深淺都不同；會自動讓開這一區的可互動物件、站位、小地點（不擋住它們）。
+ *   fog      [{ at: [x, z], w, d, y: 離地, k: 濃淡, drift: [x, z] 每秒飄多少, seed }]  貼地的一層霧（貼圖慢慢飄；顏色照時辰：白天青灰、黃昏粉橘、夜裡發藍）；可互動物件四周自動淡開。
+ *   shafts   [{ at: [x, z], w, h, k }]  白天從樹縫斜照下來的光柱（加法混色）。
+ *   patches  [{ at: [x, z], r: [rx, rz], col: [色…], k: 密度 }]  地面上一片顏色（紅莖草、苔、落葉），烘在地面貼圖裡。
+ * 立牌貼圖多幾種植物（ART.standTex 的種類）：grove 濕林的闊葉樹、shrub 灌木、reed 蘆葦、fern 蕨、drygrass 枯草、redgrass 紅莖草、silverleaf 葉背泛銀的草。
+ * 給 js/ui_local3d.js：field(A) 高度函式（沒有地形＝null）、groundGeo 起伏的地面、build(W, X) 造水面、樹林、霧、光柱（W.anim 每幀動）。 */
+'use strict';
+
+(function () {
+  const SD = window.SHL_STAGE3D_DATA; if (!SD || !SD.art) return;
+  const ART = SD.art, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), sm = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const hex = (s) => [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
+  const h2 = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+  const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => v / 16 - 0.47);
+
+  // ================== 水：折線圓滑、到折線的距離 ==================
+  function prep(w) {
+    if (w._s) return w._s;
+    const P = w.pts, out = [];
+    for (let i = 0; i < P.length - 1; i++) {
+      const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(P.length - 1, i + 2)], n = Math.max(2, Math.ceil(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / 0.35));
+      for (let k = 0; k < n; k++) {
+        const t = k / n, t2 = t * t, t3 = t2 * t, f = (a, b, c, d) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
+        out.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]);
+      }
+    }
+    out.push(P[P.length - 1].slice());
+    const xs = out.map((p) => p[0]), zs = out.map((p) => p[1]), m = (w.w || 1) / 2 + (w.bank === undefined ? 0.8 : w.bank) + 0.2;
+    return (w._s = { pts: out, hw: (w.w || 1) / 2, depth: w.depth || 0.45, bank: w.bank === undefined ? 0.8 : w.bank, bb: [Math.min(...xs) - m, Math.min(...zs) - m, Math.max(...xs) + m, Math.max(...zs) + m] });
+  }
+  function dist(s, x, z) {
+    if (x < s.bb[0] || x > s.bb[2] || z < s.bb[1] || z > s.bb[3]) return 99;
+    let best = 99; const P = s.pts;
+    for (let i = 1; i < P.length; i++) {
+      const a = P[i - 1], b = P[i], dx = b[0] - a[0], dz = b[1] - a[1], L = dx * dx + dz * dz || 1, t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / L, 0, 1);
+      const d = Math.hypot(x - a[0] - t * dx, z - a[1] - t * dz); if (d < best) best = d;
+    }
+    return best;
+  }
+  const level = (s) => -s.depth * 0.3;   // 水面高度（岸頂＝原本的地面）
+  // 那一點在不在水裡（margin：再往外留多少）
+  function wet(A, x, z, margin) { return (A.water || []).some((w) => { const s = prep(w); return dist(s, x, z) < s.hw + (margin === undefined ? 0.15 : margin); }); }
+
+  // ================== 高度 ==================
+  function moundAt(t, x, z) {
+    const d = Math.hypot((x - t[1]) / t[3], (z - t[2]) / t[4]); if (d >= 1) return 0;
+    const top = t[6] || 0; return t[5] * (d <= top ? 1 : 0.5 + 0.5 * Math.cos(Math.PI * (d - top) / (1 - top)));
+  }
+  function field(A) {
+    if (!A.terrain && !A.water) return null;
+    if (A._hy) return A._hy;
+    const T = A.terrain || [], Ws = (A.water || []).map(prep);
+    return (A._hy = (x, z) => {
+      let h = 0;
+      for (let i = 0; i < T.length; i++) if (T[i][0] === 'mound') h += moundAt(T[i], x, z);
+      for (let i = 0; i < Ws.length; i++) { const s = Ws[i], d = dist(s, x, z); if (d < s.hw + s.bank) { const k = sm(s.hw + s.bank, s.hw * 0.6, d); h = h * (1 - k) - s.depth * k; } }
+      return h;
+    });
+  }
+  // 起伏的地面（跟原本那張平面同一個擺法：躺平、中心在地面的中心）：每單位兩格，頂點照高度抬起
+  function groundGeo(T, A, hy) {
+    const G = A.ground, g = new T.PlaneGeometry(G.w, G.d, Math.round(G.w * 2), Math.round(G.d * 2)), p = g.attributes.position, cx = G.x0 + G.w / 2, cz = G.z0 + G.d / 2;
+    for (let i = 0; i < p.count; i++) p.setZ(i, hy(cx + p.getX(i), cz - p.getY(i)));
+    g.computeVertexNormals();
+    return g;
+  }
+
+  // ================== 地面貼圖：岸、水底、一片片的顏色（包住 ART.groundTex，只有寫了 water／patches 的擺設表才動） ==================
+  const BANK = { bed: ['#1e2420', '#262e28', '#2e3830'], mud: ['#2e261c', '#3a3024', '#463a2c', '#54463a'], peb: ['#8a857a', '#a29c90', '#6a655c'] };
+  function paint(A, c) {
+    const G = A.ground, PPU = SD.PPU, g = c.getContext('2d');
+    const box = (bb) => [clamp(Math.floor((bb[0] - G.x0) * PPU), 0, c.width), clamp(Math.floor((bb[1] - G.z0) * PPU), 0, c.height), clamp(Math.ceil((bb[2] - G.x0) * PPU), 0, c.width), clamp(Math.ceil((bb[3] - G.z0) * PPU), 0, c.height)];
+    const edit = (bb, fn) => {
+      const [x0, y0, x1, y1] = box(bb); if (x1 <= x0 || y1 <= y0) return;
+      const im = g.getImageData(x0, y0, x1 - x0, y1 - y0), d = im.data;
+      for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const o = ((y - y0) * (x1 - x0) + (x - x0)) * 4, col = fn(G.x0 + (x + 0.5) / PPU, G.z0 + (y + 0.5) / PPU, x, y, [d[o], d[o + 1], d[o + 2]]); if (col) { d[o] = col[0]; d[o + 1] = col[1]; d[o + 2] = col[2]; } }
+      g.putImageData(im, x0, y0);
+    };
+    const P = (a) => a.map(hex), pk = (pal, v, x, y) => pal[clamp(Math.floor((v + BAY[(y & 3) * 4 + (x & 3)] * 0.4) * pal.length), 0, pal.length - 1)];
+    (A.patches || []).forEach((q) => {
+      const cs = P(q.col), k = q.k === undefined ? 0.7 : q.k;
+      edit([q.at[0] - q.r[0], q.at[1] - q.r[1], q.at[0] + q.r[0], q.at[1] + q.r[1]], (wx, wz, x, y, c0) => {
+        const d = Math.hypot((wx - q.at[0]) / q.r[0], (wz - q.at[1]) / q.r[1]), n = h2(x * 0.37, y * 0.41); if (d > 1 || n > k * (1 - d * d * 0.8)) return null;
+        return pk(cs, h2(Math.floor(x / 2), Math.floor(y / 3)), x, y);
+      });
+    });
+    (A.water || []).forEach((w) => {
+      const s = prep(w), bed = P(BANK.bed), mud = P(BANK.mud), peb = P(BANK.peb);
+      edit(s.bb, (wx, wz, x, y, c0) => {
+        const d = dist(s, wx, wz), e = d - s.hw; if (e > s.bank + 0.15) return null;
+        if (e < -0.1) return pk(bed, 0.3 + h2(x, y) * 0.5, x, y);
+        if (h2(x * 1.3, y * 0.7) > 0.93) return pk(peb, h2(y, x), x, y);   // 岸上的卵石
+        if (e < s.bank * 0.45) return pk(mud, 0.15 + (e / s.bank) * 1.2 + h2(x, y) * 0.25, x, y);   // 濕泥：越近水越深
+        const k = 0.62 + 0.38 * sm(s.bank * 0.45, s.bank + 0.15, e); return [c0[0] * k, c0[1] * k, c0[2] * k];   // 潮濕的一圈：原本的地面壓暗
+      });
+    });
+  }
+  const g0 = ART.groundTex;
+  ART.groundTex = function (A, pal, St) { const c = g0(A, pal, St); if (A.water || A.patches) paint(A, c); return c; };
+
+  // ================== 植物的立牌（ART.standTex 多幾種） ==================
+  function cnv(w, h) { const c = ART.cnv(w, h); return [c, c.getContext('2d')]; }
+  const R = (g, x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+  const FLORA = {
+    grove(pal, r) {   // 濕林的闊葉樹：深色樹幹、一團團的葉冠（暗綠到青綠，頂上亮）
+      const [c, g] = cnv(44, 60), L = pal.leaf || ['#1a2a22', '#22382c', '#2e4a38', '#3e6048', '#5a7e5c'];
+      R(g, 20, 30, 4, 30, '#2a201a'); R(g, 20, 30, 1, 30, '#4a3a2c'); R(g, 23, 36, 1, 20, '#1a120c');
+      for (let k = 0; k < 7; k++) { const bx = 22 + (r() - 0.5) * 22, by = 10 + r() * 22, rr = 6 + r() * 6; for (let i = 0; i < rr * rr * 2.4; i++) { const a = r() * 6.28, d = Math.sqrt(r()) * rr, x = bx + Math.cos(a) * d, y = by + Math.sin(a) * d * 0.8, t = (y - by) / rr; R(g, x, y, 2, 2, L[clamp(Math.floor(r() * 1.6 + (t < -0.2 ? 3 : t < 0.3 ? 2 : 0.4)), 0, 4)]); } }
+      return c;
+    },
+    shrub(pal, r) {   // 灌木：低、寬、一叢叢，灰綠
+      const [c, g] = cnv(28, 18), L = pal.bush || ['#2a3226', '#3a4430', '#4e583c', '#68704a'];
+      for (let i = 0; i < 260; i++) { const x = 14 + (r() - 0.5) * 26 * (0.4 + r() * 0.6), y = 17 - r() * 15 * (1 - Math.abs(x - 14) / 18); R(g, x, y, 2, 1, L[clamp(Math.floor((17 - y) / 5 + r() * 1.2), 0, 3)]); }
+      for (let i = 0; i < 5; i++) R(g, 6 + i * 4, 15, 1, 3, '#2a1e14');
+      return c;
+    },
+    reed(pal, r) {   // 蘆葦：細長、頂上一撮穗
+      const [c, g] = cnv(16, 24);
+      for (let i = 0; i < 9; i++) { const x = 2 + r() * 12, h = 12 + r() * 11; R(g, x, 24 - h, 1, h, ['#4a5a34', '#6a7a44', '#8a8a54'][i % 3]); if (r() < 0.6) R(g, x - 1, 24 - h - 2, 2, 3, '#b8a878'); }
+      return c;
+    },
+    fern(pal, r) {   // 蕨：往兩邊垂的羽狀葉
+      const [c, g] = cnv(22, 14), L = ['#1e3a24', '#2e5232', '#447040', '#5e8a4e'];
+      for (let k = 0; k < 6; k++) { const a = -1.2 + k * 0.48 + (r() - 0.5) * 0.2; let x = 11, y = 13; for (let i = 0; i < 11; i++) { x += Math.sin(a) * 0.9; y -= Math.cos(a) * 0.75 - i * 0.06; R(g, x, y, 1, 1, L[1]); if (i % 2) { R(g, x - 1, y + 1, 1, 1, L[2]); R(g, x + 1, y + 1, 1, 1, L[i > 6 ? 3 : 2]); } } }
+      return c;
+    },
+    drygrass(pal, r) {   // 枯草：一叢高高低低的黃褐草，被風吹得歪向一邊
+      const [c, g] = cnv(18, 12), L = pal.dry || ['#6a5a30', '#8a7438', '#a88e48', '#c4aa62'];
+      for (let i = 0; i < 16; i++) { let x = 1 + r() * 16; const h = 4 + r() * 8, lean = 0.25 + r() * 0.2; for (let y = 12; y > 12 - h; y--) { R(g, x, y, 1, 1, L[clamp(Math.floor((12 - y) / h * 3.4), 0, 3)]); x += lean * (12 - y) / h; } }
+      return c;
+    },
+    redgrass(pal, r) {   // 紅莖草：貼地、暗紅的莖、小綠葉
+      const [c, g] = cnv(16, 8);
+      for (let i = 0; i < 14; i++) { const x = 1 + r() * 14, h = 2 + r() * 5; R(g, x, 8 - h, 1, h, ['#5a1e1a', '#7a2a22', '#943428'][i % 3]); if (r() < 0.7) R(g, x + 1, 8 - h, 1, 1, '#3e6a34'); }
+      return c;
+    },
+    silverleaf(pal, r) {   // 清心葉：寬葉，葉背翻起是銀白（風一吹整片閃）
+      const [c, g] = cnv(16, 12);
+      for (let i = 0; i < 7; i++) { const x = 1 + r() * 12, y = 2 + r() * 8; R(g, x, y, 3, 2, '#3a6a44'); R(g, x, y, 3, 1, r() < 0.55 ? '#d8e4e0' : '#7aa08a'); R(g, x + 1, y + 2, 1, 12 - y - 2, '#2a4a30'); }
+      return c;
+    },
+  };
+  const st0 = ART.standTex;
+  ART.standTex = function (kind, pal, seed) { return FLORA[kind] ? FLORA[kind](pal || {}, ART.rng(seed || 7)) : st0(kind, pal, seed); };
+
+  // ================== 造景（js/ui_local3d.js build 呼叫） ==================
+  // 這一區不能被樹擋住、不能有霧蓋住的點：可互動物件（SD.INTER 每個小地點的營地、柴、翻找處、採集點、建築、物件）、站位、小地點、擺設表的 clear
+  function clearOf(W) {
+    const A = W.A, I = SD.INTER[W.a] || {}, out = [];
+    const pt = (p, r) => { if (Array.isArray(p) && typeof p[0] === 'number') out.push([p[0], p[1], r]); };
+    const bx = (b) => { if (Array.isArray(b) && b.length >= 6) out.push([(b[0] + b[3]) / 2, (b[2] + b[5]) / 2, Math.max(b[3] - b[0], b[5] - b[2]) / 2 + 0.6]); };
+    Object.keys(I).forEach((k) => {
+      const q = I[k]; if (!q || Array.isArray(q)) return;
+      ['fire', 'wood', 'look', 'track0'].forEach((f) => pt(q[f], 1.5));
+      ['herb', 'ore', 'track'].forEach((f) => (q[f] || []).forEach((p) => pt(p, 1.4)));
+      (q.blds || []).forEach(bx); bx(q.spot); (q.objs || []).forEach((o) => { bx(o.box); pt(o.at, 1.2); });
+    });
+    Object.keys(A.spots || {}).forEach((k) => { pt(A.spots[k].at, 1.0); pt(A.spots[k].stand, 1.2); });
+    (A.clear || []).forEach((c) => out.push(c));
+    return out;
+  }
+  // 樹會不會擋住某一點：樹在那一點前面（z 大＝離鏡頭近），左右在樹寬裡、前後在樹高投下的那一段裡
+  function covers(t, p, pitch) {
+    const k = Math.cos(pitch * 0.4) / Math.sin(pitch);
+    return Math.abs(p[0] - t[0]) < t[2] / 2 * 0.85 + p[2] && p[1] < t[1] + p[2] * 0.5 && p[1] > t[1] - t[3] * k - p[2];
+  }
+  function sway(W, m, amp) {
+    const prev = m.onBeforeCompile, a = amp.toFixed(3);
+    m.onBeforeCompile = (sh) => {
+      prev(sh); sh.uniforms.uSwayT = W.swayT;
+      sh.vertexShader = 'uniform float uSwayT;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n\t{ float ph = 0.0;\n#ifdef USE_INSTANCING\n\tph = instanceMatrix[3].x * 0.55 + instanceMatrix[3].z * 0.3;\n#endif\n\ttransformed.x += sin( uSwayT * 1.6 + ph ) * ' + a + ' * position.y; }');
+    };
+    m.customProgramCacheKey = () => 'shl3d-lit-sway' + a;
+  }
+  // N6 成片樹林：回傳 { trees: [[x, z, 寬, 高], …], meshes }
+  function forest(W, X, f) {
+    const T = X.T(), A = W.A, r = ART.rng(f.seed || 17), hy = W.hy || (() => 0), pitch = A.cam.pitch * Math.PI / 180, clr = W.clear || (W.clear = clearOf(W));
+    const kinds = f.kinds || [['grove', 2.6, 3.6]], vars = f.vars || 3, gap = f.gap || 1.2, sz = f.size || [0.8, 1.25], zones = f.zones, area = zones.reduce((s, q) => s + q[2] * q[3], 0);
+    const groups = [];
+    kinds.forEach((kd, ki) => { for (let v = 0; v < vars; v++) groups.push({ kd, ki, cv: ART.standTex(kd[0], W.pal, (f.seed || 17) * 7 + ki * 31 + v * 13 + 1), list: [] }); });
+    const trees = [];
+    for (let tries = 0; trees.length < f.n && tries < f.n * 40; tries++) {
+      let u = r() * area, z0 = zones[0]; for (const q of zones) { u -= q[2] * q[3]; if (u <= 0) { z0 = q; break; } }
+      const a = r() * Math.PI * 2, d = Math.sqrt(r()), x = z0[0] + Math.cos(a) * d * z0[2], z = z0[1] + Math.sin(a) * d * z0[3];
+      const gi = Math.floor(r() * groups.length), G = groups[gi], s = sz[0] + r() * (sz[1] - sz[0]), w = G.kd[1] * s, h = G.kd[2] * s;
+      if (wet(A, x, z, 0.3) || trees.some((t) => Math.hypot(t[0] - x, (t[1] - z) * 1.3) < gap)) continue;
+      const t = [x, z, w, h]; if (clr.some((p) => covers(t, p, pitch) || Math.hypot(p[0] - x, p[1] - z) < p[2])) continue;
+      trees.push(t); G.list.push([x, z, s, r() < 0.5 ? -1 : 1, (r() - 0.5) * (f.lean === undefined ? 0.12 : f.lean), 0.82 + r() * 0.3]);
+    }
+    const tilt = (f.tilt === undefined ? 0.6 : f.tilt) * pitch, O = new T.Object3D(), meshes = [];
+    groups.forEach((G) => {
+      if (!G.list.length) return;
+      const geo = new T.PlaneGeometry(G.kd[1], G.kd[2]); geo.translate(0, G.kd[2] / 2, 0);
+      const m = X.phong({ map: X.tx(G.cv), alphaTest: 0.5, side: T.DoubleSide }); if (f.sway) sway(W, m, f.sway);
+      const im = new T.InstancedMesh(geo, m, G.list.length);
+      G.list.forEach((q, i) => {
+        O.position.set(q[0], hy(q[0], q[1]) - 0.04, q[1]); O.rotation.set(-tilt, 0, q[4]); O.scale.set(q[2] * q[3], q[2] * (0.92 + (q[5] - 0.82) * 0.4), 1); O.updateMatrix(); im.setMatrixAt(i, O.matrix);
+        im.setColorAt(i, new T.Color().setScalar(q[5]));
+      });
+      im.instanceMatrix.needsUpdate = true; im.castShadow = f.shadow !== false; im.receiveShadow = false; im.userData.o3ov = 1; W.scene.add(im); meshes.push(im);
+    });
+    (W.trees = W.trees || []).push(...trees);
+    return { trees, meshes };
+  }
+
+  // N3 水面：沿折線一條帶子，貼圖是會流的水紋（深淺兩色＋亮的波光）；emissive 映著天色（白天青、黃昏橘、夜裡暗藍）
+  const SKY = { day: 0x34505a, dawn: 0x3a4a60, dusk: 0x5a3a2a, night: 0x0a1220 };
+  function waterTex(w, seed) {
+    const [c, g] = cnv(32, 32), r = ART.rng(seed), col = (w.col || ['#24403e', '#3a6664']).map(hex);
+    for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) { const v = 0.5 + 0.5 * Math.sin(x * 0.4 + Math.sin(y * 0.5) * 1.6) * Math.cos(y * 0.3), k = v + BAY[(y & 3) * 4 + (x & 3)] * 0.5 > 0.55 ? 1 : 0, q = col[k]; R(g, x, y, 1, 1, 'rgb(' + q.join(',') + ')'); }
+    for (let i = 0; i < (w.kind === 'marsh' ? 4 : 14); i++) { const x = r() * 32, y = r() * 32, L = 2 + r() * 5; R(g, x, y, L, 1, i % 3 ? '#9cc4c0' : '#e8f4f0'); }   // 波光
+    return c;
+  }
+  function water(W, X, w, i) {
+    const T = X.T(), s = prep(w), P = s.pts, half = s.hw + s.bank * 0.7, y = level(s), pos = [], uv = [], idx = [];
+    let L = 0;
+    P.forEach((p, k) => {
+      const a = P[Math.max(0, k - 1)], b = P[Math.min(P.length - 1, k + 1)], tx0 = b[0] - a[0], tz0 = b[1] - a[1], tl = Math.hypot(tx0, tz0) || 1, nx = -tz0 / tl, nz = tx0 / tl;
+      if (k) L += Math.hypot(p[0] - P[k - 1][0], p[1] - P[k - 1][1]);
+      pos.push(p[0] + nx * half, y, p[1] + nz * half, p[0] - nx * half, y, p[1] - nz * half); uv.push(L / 2, 0, L / 2, half);
+      if (k) { const o = (k - 1) * 2; idx.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); }
+    });
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+    const tex = X.tx(waterTex(w, 41 + i * 7), true), mat = X.phong({ map: tex, specular: 0xd0e0e8, shininess: 70, emissive: new T.Color(SKY.day), transparent: true, opacity: w.kind === 'marsh' ? 0.95 : 0.88, side: T.DoubleSide });
+    const m = X.mesh(g, mat, false, true); m.renderOrder = 1; m.userData.water = 1; W.scene.add(m);
+    const flow = w.flow === undefined ? 0.35 : w.flow;
+    W.anim.push((t) => { tex.offset.x = -t * flow / 2; tex.offset.y = Math.sin(t * 0.7 + i) * 0.04; mat.emissive.setHex(SKY[W.phase] || SKY.day); });
+    const o = { mesh: m, mat, tex, spec: w, level: y };
+    (W.waters = W.waters || []).push(o);
+    return o;
+  }
+
+  // N7 貼地霧帶：一片躺平、分格的面（頂點透明度＝四邊淡出＋可互動物件四周淡開），貼圖是一團團的霧、慢慢飄
+  const FOG = { day: 0xcfe0d6, dawn: 0xd8dce8, dusk: 0xf0b49a, night: 0x5e78b0 };
+  function fogTex(seed) {
+    const [c, g] = cnv(64, 32), r = ART.rng(seed), F = new Float32Array(64 * 32);
+    for (let k = 0; k < 18; k++) { const bx = r() * 64, by = r() * 32, rx = 6 + r() * 12, ry = 3 + r() * 6; for (let y = 0; y < 32; y++) for (let x = 0; x < 64; x++) { const dx = Math.min(Math.abs(x - bx), 64 - Math.abs(x - bx)) / rx, dy = Math.min(Math.abs(y - by), 32 - Math.abs(y - by)) / ry, d = dx * dx + dy * dy; if (d < 1) F[y * 64 + x] += (1 - d) * 0.6; } }
+    for (let y = 0; y < 32; y++) for (let x = 0; x < 64; x++) { const a = Math.round(clamp(F[y * 64 + x] + BAY[(y & 3) * 4 + (x & 3)] * 0.25, 0, 1) * 4) / 4; if (a > 0) { g.globalAlpha = a; R(g, x, y, 1, 1, '#ffffff'); } }
+    return c;
+  }
+  function fogband(W, X, f, i) {
+    const T = X.T(), hy = W.hy || (() => 0), clr = W.clear || (W.clear = clearOf(W)), nx = Math.max(2, Math.ceil(f.w / 0.5)), nz = Math.max(2, Math.ceil(f.d / 0.5));
+    const g = new T.PlaneGeometry(f.w, f.d, nx, nz), p = g.attributes.position, uv = g.attributes.uv, col = new Float32Array(p.count * 4), y0 = (f.y === undefined ? 0.35 : f.y) + hy(f.at[0], f.at[1]);
+    for (let k = 0; k < p.count; k++) {
+      const lx = p.getX(k), lz = -p.getY(k), x = f.at[0] + lx, z = f.at[1] + lz;
+      let a = sm(0, 0.3, 0.5 - Math.abs(lx) / f.w) * sm(0, 0.3, 0.5 - Math.abs(lz) / f.d);
+      clr.forEach((q) => { a *= sm(q[2] * 0.7, q[2] * 1.5, Math.hypot(q[0] - x, q[1] - z)); });
+      col.set([1, 1, 1, a], k * 4); uv.setXY(k, uv.getX(k) * f.w / 8, uv.getY(k) * f.d / 8);
+    }
+    g.setAttribute('color', new T.Float32BufferAttribute(col, 4));
+    const tex = X.tx(fogTex(f.seed || 9 + i * 5), true), mat = new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, vertexColors: true, opacity: f.k || 0.5, fog: true, color: FOG.day });
+    tex.magFilter = T.LinearFilter;   // 霧是軟的（其他貼圖照舊一格一格）
+    const m = new T.Mesh(g, mat); m.rotation.x = -Math.PI / 2; m.position.set(f.at[0], y0, f.at[1]); m.renderOrder = 3; m.userData.o3ov = 1; m.userData.fog = 1; W.scene.add(m);
+    const dr = f.drift || [0.015, 0.004];
+    W.anim.push((t) => { tex.offset.set(t * dr[0], t * dr[1]); mat.color.setHex(FOG[W.phase] || FOG.day); mat.opacity = (f.k || 0.5) * (W.fogK || 1) * (W.phase === 'night' ? 0.8 : 1); });
+    const o = { mesh: m, mat, spec: f };
+    (W.fogs = W.fogs || []).push(o);
+    return o;
+  }
+  // 光柱：白天、天晴、從樹縫斜照下來（加法混色的長條，面向鏡頭）
+  function shaft(W, X, s) {
+    const T = X.T(), hy = W.hy || (() => 0), m = new T.Mesh(new T.PlaneGeometry(s.w || 0.9, s.h || 7), new T.MeshBasicMaterial({ map: X.tx(ART.beamTex()), color: 0xfff0c8, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, fog: false, side: T.DoubleSide }));
+    m.position.set(s.at[0], (s.h || 7) / 2 * 0.8 + hy(s.at[0], s.at[1]), s.at[1]); m.rotation.set(-W.A.cam.pitch * Math.PI / 180 * 0.5, 0, -0.42); m.renderOrder = 4; m.userData.o3ov = 1; W.scene.add(m);
+    W.anim.push((t) => { const on = W.phase === 'day' && !(W.wx && (W.wx.rain || W.wx.snow)); m.visible = on; m.material.opacity = on ? (s.k || 0.22) * (W.wx && W.wx.sun ? W.wx.sun : 1) * (0.85 + 0.15 * Math.sin(t * 0.5 + s.at[0])) : 0; });
+    return m;
+  }
+
+  function build(W, X) {
+    const A = W.A; if (!W.anim) W.anim = [];
+    if (!W.swayT) { W.swayT = { value: 0 }; W.anim.push((t) => { W.swayT.value = t; }); }
+    (A.water || []).forEach((w, i) => water(W, X, w, i));
+    (A.forest || []).forEach((f) => forest(W, X, f));
+    (A.fog || []).forEach((f, i) => fogband(W, X, f, i));
+    (A.shafts || []).forEach((s) => shaft(W, X, s));
+  }
+
+  SD.TERRAIN = { field, wet, groundGeo, build, water, forest, fogband, shaft, sway, clearOf, covers, prep, dist, level, FLORA };
+})();
