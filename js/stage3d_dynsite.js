@@ -33,10 +33,13 @@
     houxiang: { clear: [[-12.0, 2.0, 1.8, -10.0, 2.4]], fo: 0.55, k: 0.75, far: [[-7.6, -8.0]] },   // 後巷：巷子西口外的空地（窄，疊上去的小景縮成四分之三；左上角看得到地面的盡頭，剛好被面板蓋住）
     kugu: { clear: [[13.6, 6.9, 2.2, 13.6, 8.6]], fo: 0.5, far: [[-21.0, -10.8], [20.4, 10.4]] },   // DEV-ART3-p 枯骨獸徑：東段脊頂的路上（獸潮道口再往東）
     liekou: { clear: [[11.6, 3.6, 2.4, 11.6, 6.4]], fo: 0.6, far: [[-8.0, 6.4], [15.6, -8.4]] },   // DEV-ART3-p 酉神裂口：神骨堆南邊、往撿骨師營地的路旁
+    guyao: { clear: [[-8.6, 2.4, 2.2, -8.6, 5.2]], fo: 0.5, far: [[-16.4, -3.0], [16.2, -2.4]] },   // DEV-ART3-q 古窯口：窯前木牌西邊、往西那條路旁
+    fenchang: { clear: [[-5.8, 4.4, 1.8, -5.8, 6.8]], fo: 0.5, far: [[-15.6, -9.0]] },   // DEV-ART3-q 墳場：坡腳、窯邊廬東邊
+    guzhong: { clear: [[2.2, 7.6, 1.6, 2.2, 9.6]], fo: 0.5, k: 0.8, far: [] },   // DEV-ART3-q 古塚：墓道尾端外的乾地（隱藏地點：NEAR 不對到這裡）
     fuzhao: { clear: [[3.6, -5.4, 1.8, 3.6, -3.4]], fo: 0.5, k: 0.85, far: [[-14.0, -8.6]] },   // DEV-ART3-o 腐骨沼・甲：北岸土堤東邊的乾地（水寨的營地之北；沼裡只有這幾塊乾地）
   };
   // 近點 → 底（近點沒有立體場景的不列：退回原本的畫面）
-  const NEAR = { huiyao: 'huiyao', chishi: 'chishi', duyin: 'duyin', poxiao: 'poxiao', shigu: 'shigu', yachao: 'yachao', houxiang: 'houxiang', fuzhao: 'fuzhao', kugu: 'kugu', liekou: 'liekou' };   // DEV-ART3-o：fuzhao＝腐骨沼甲張；DEV-ART3-p：kugu、liekou
+  const NEAR = { huiyao: 'huiyao', chishi: 'chishi', duyin: 'duyin', poxiao: 'poxiao', shigu: 'shigu', yachao: 'yachao', houxiang: 'houxiang', fuzhao: 'fuzhao', kugu: 'kugu', liekou: 'liekou', guyao: 'guyao' };   // DEV-ART3-o：fuzhao＝腐骨沼甲張；DEV-ART3-p：kugu、liekou；DEV-ART3-q：古窯一帶的動態點疊在古窯口
 
   // ================== 這裡才有的擺件 ==================
   const cv = (() => { const C = {}; return (key, w, h, draw) => C[key] || (C[key] = (() => { const c = ART.cnv(w, h); draw(c.getContext('2d')); return c; })()); })();
