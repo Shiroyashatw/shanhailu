@@ -231,8 +231,12 @@ const canvasInfo = (page, pts) => page.evaluate((pts) => {
     const onRoad = (id) => { const e = window.SHL_DATA.EDGES.find((q) => q.b === id && q.oa), p = e && window.SHL_WMAP.edgePath(e); return p ? p[p.length - 1] : window.SHL_INKGEO.pos(id); };   // 小地點（河橋、沼地渡口）進到區裡才分；DEV-ART2-f：水墨時插在路上的小地點落在那條路上
     const raw = (id) => (window.SHL_DATA.EDGES.some((q) => q.b === id && q.oa) ? onRoad(id) : window.SHL_INKGEO.pos(id));
     // DEV-ART2-f：水墨時路是整條照兩端拉過去的、河照附近的點挪：量「官道（驛站—河橋—渡陰關）跟河交叉的地方離河橋多遠」
-    const road = [].concat(...window.SHL_DATA.EDGES.filter((q) => q.oa === 'yizhan' && q.ob === 'duyin').map((q) => window.SHL_WMAP.edgePath(q))), x = road.reduce((b, q) => (minRiver(q) < minRiver(b) ? q : b), road[0]);
-    const bridge = minRiver(x) <= 0.8 ? d(x, raw('gd22')) : 99;
+    const road0 = [].concat(...window.SHL_DATA.EDGES.filter((q) => q.oa === 'yizhan' && q.ob === 'duyin').map((q) => window.SHL_WMAP.edgePath(q))), road = [];
+    road0.forEach((q, i) => { if (i) for (let k = 1; k <= 8; k++) road.push([road0[i - 1][0] + (q[0] - road0[i - 1][0]) * k / 8, road0[i - 1][1] + (q[1] - road0[i - 1][1]) * k / 8]); else road.push(q); });   // 折線加密，量得到交叉點
+    const x = road.reduce((b, q) => (minRiver(q) < minRiver(b) ? q : b), road[0]);
+    const seg = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], u = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(a[0] + dx * u - p[0], a[1] + dy * u - p[1]); };
+    const onRiver = (p) => Math.min(...M.filter((m) => m.k === 'river').map((m) => Math.min(...m.p.slice(1).map((q, i) => seg(p, m.p[i], q)))));
+    const bridge = onRiver(x) <= 0.8 ? d(x, raw('gd22')) : 99;
     return { bridge: Math.round(bridge * 10) / 10, ferry: Math.round(water(I.posOf('zz22')) * 10) / 10, dukou: Math.round(water(raw('dukou')) * 10) / 10 };
   });
   check('河經過官道河橋（官道過河的地方離河橋 ' + riv.bridge + ' 格）；瘴澤渡、沼地渡口在水邊（' + riv.ferry + '、' + riv.dukou + ' 格）', riv.bridge <= 4 && riv.ferry <= 1.5 && riv.dukou <= 2, riv);
