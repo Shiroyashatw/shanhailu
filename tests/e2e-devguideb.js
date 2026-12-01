@@ -199,9 +199,11 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     g.h = {}; g.d = {}; g.no = {}; ids.forEach((id, i) => { g.h[id] = [120 + i, src(W[id])]; g.d[id] = 130 + i; if (i < 20) g.no[id] = [100 + i, 2]; });
     g.mile = {}; Object.keys(D.GUIDE.MILE).forEach((id, i) => { g.mile[id] = 100 + i; }); for (let i = Object.keys(g.mile).length; i < 40; i++) g.mile['x_' + i] = 200 + i;
     Object.assign(g, { gd: { 1: 1, 2: 3, 3: 40 }, wk: 2, plan: 3, fold: 1, rm: { food: -100, cold: -101, bed: 102, money: -103 } }); r.sizeLive = JSON.stringify(g).length;
-    at(121); K.commit(); r.size = JSON.stringify(g).length; r.keys = Object.keys(g).join(); r.nMile = Object.keys(D.GUIDE.MILE).length; return r;`);
+    at(121); K.commit(); r.size = JSON.stringify(g).length; r.keys = Object.keys(g).join(); r.n = ids.length; r.nMile = Object.keys(D.GUIDE.MILE).length; return r;`);
   check('[4.4] 缺本包欄位的舊存檔（第 20 日）讀得進來：跳過小目標 1、不出醒來面板', o3.gd && o3.gd[1] === 0 && !o3.goal.includes(1) && !o3.wake, o3);
-  check('[待驗算 7] 56 條全做過、40 筆里程碑、回絕 20 條，加上本包欄位：JSON.stringify(S.guide).length ≤ 4,000', o3.size <= 4000, o3.size);
+  // DEV-GUIDE-d：上限照條數等比（56 條 4,000，同 e2e-devguidec 待驗算 7；decisions-pending-1129 十三 6）
+  const cap7 = Math.max(4000, Math.ceil(4000 * o3.n / 56));
+  check('[待驗算 7] 實際 ' + o3.n + ' 條全做過、40 筆里程碑、回絕 20 條，加上本包欄位：JSON.stringify(S.guide).length ≤ ' + cap7 + '（56 條時 4,000，照條數等比）', o3.size <= cap7, o3.size);
   console.log('INFO  待驗算 7：S.guide 大小 ' + o3.size + ' 字元（退場後；眼下還在時 ' + o3.sizeLive + '；里程碑表 ' + o3.nMile + ' 階）');
 
   // ================= 10. 說明頁第一屏（6.3） =================
