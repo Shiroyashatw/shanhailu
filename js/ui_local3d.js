@@ -557,7 +557,7 @@
     // 人：主角、街上有名字的人、路人（立牌；材質各自一份，換幀只換貼圖）
     W.pc = newFig(W); W.pc.visible = true; W.ghost = ghostOf(W, W.pc);
     W.npcs = [];   // 有名字的人：要幾個生幾個（seat）
-    W.walkers = A.walks ? Array.from({ length: A.walkCap }, () => newFig(W)) : [];
+    W.walkers = [];   // 路人：要幾個生幾個（js/stage3d_folk.js walkersOn）
     // 鏡頭
     W.cam = new T.PerspectiveCamera(A.cam.fov, VW / 520, 1, 140);
     X.onBuild.forEach((f) => f(W));   // DEV-ART3-c：互動物件
@@ -697,7 +697,7 @@
     U.uP1.value.set(f ? f.position.x : 0, f ? f.position.y : -99, f ? f.position.z : 0, f ? f.intensity * 0.6 : 0);
     U.uBounce.value.copy(W.bounce); U.uRim.value.copy(W.rim); U.uSunD.value.fromArray(W.sunDir).normalize();
     U.uMist.value.fromArray(W.mist); U.uMistD.value.set(W.Dd - 6, W.Dd + 14);
-    const figs = [W.pc].concat(W.npcs, W.walkers);
+    const figs = [W.pc].concat(W.npcs, W.walkers, W.fkFigs || []);   // fkFigs：DEV-ART3-e 演進門的人
     let n = 0;
     figs.forEach((m) => {
       m.castShadow = false; if (!m.visible) return;
@@ -711,6 +711,7 @@
   }
   function loop(now) {
     raf = 0; if (!CUR || !MOUNTED || !S3.fx) return;
+    if (X.folk.step(now)) dirty = true;   // DEV-ART3-e：鎮民進出、門、站著的人
     if (WALK) { stepWalk(now); draw(); }
     else if (now - lastIdle > 100) { lastIdle = now; particles(CUR.W, now / 1000); draw(); }
     else if (dirty && now - lastDraw > 45) draw();
@@ -747,12 +748,12 @@
   function seat(W, el, S) {
     const figs = Array.from(el.querySelectorAll('.fig[data-a=street]'));
     while (W.npcs.length < figs.length) W.npcs.push(newFig(W));
-    const at = W.A.stations ? seatAll(W, figs.map((e) => e.getAttribute('data-v')), S.loc) : [];
+    const ids = figs.map((e) => e.getAttribute('data-v')), at = W.A.stations ? seatAll(W, ids, S.loc) : [], FK = X.folk.has(W);
     const rs = [];
     W.npcs.forEach((m, i) => {
       const e = figs[i]; m.visible = !!(e && at[i]); if (!m.visible) return;
-      const np = D().NPCS[e.getAttribute('data-v')], v = SD.FIGV[np && np.fig] || 'man';
-      m.position.set(at[i][0], 0, at[i][1]); setFig(m, 0, 0, false, v); e._m3 = m; // _m3：互動層（ui_local3d_hit.js）靠它找這個人的 3D 物件；下面會重排 DOM，不能照順序對
+      const np = D().NPCS[ids[i]], v = SD.FIGV[np && np.fig] || 'man', p = FK ? X.folk.posOf(W, ids[i], at[i]) : at[i];   // DEV-ART3-e：正從門裡走出來的人在半路
+      m.userData.v = v; m.position.set(p[0], 0, p[1]); setFig(m, 0, 0, false, v); e._m3 = m; // _m3：互動層（ui_local3d_hit.js）靠它找這個人的 3D 物件；下面會重排 DOM，不能照順序對
       const r = figRect(W, m), h = hitOf(r); box(e, h.x, h.y, h.w, h.h); rs.push([e, h, r]);
     });
     // 前面的人疊在後面的人上（同一個 z-index，DOM 順序在後的在上）；名牌：腳下，擠的時候上下錯開（往下一兩格，或放到頭頂），不疊成一團
@@ -775,14 +776,10 @@
     }
     CUR.labs = {};
     rs.forEach(([e, h]) => { const L = e._lab; if (L) CUR.labs[e.getAttribute('data-v')] = [Math.round(h.x + h.w / 2 - L[1] / 2), Math.round(h.y + h.h + 2 + L[0]), L[1], L[2]]; });
+    if (FK) X.folk.seat(W, S, ids, at, figs.map((e, i) => [e, W.npcs[i]]), ids.map((id, k) => groupOf(W.A, id, k, S.loc)));   // DEV-ART3-e：時間往前跳了就演進出
   }
-  // 路人：最多 walkCap 個（可點的孩子先、巡邏次之），其餘不畫、DOM 收起來
-  function walkersOn(W, el) {
-    const rank = (e) => (e.classList.contains('kid') ? 0 : e.classList.contains('patrol') ? 1 : 2);
-    const ws = Array.from(el.querySelectorAll('.walker')).sort((a, b) => rank(a) - rank(b));
-    ws.forEach((e, i) => { const m = W.walkers[i]; e.style.display = m ? '' : 'none'; if (!m) return; if (e._w3 !== m) m.visible = false; e._w3 = m; const ic = e.querySelector('.px'), mm = ic && /ic-(fig_\w+)/.exec(ic.className); m.userData.v = e.classList.contains('patrol') ? 'soldier' : (mm && SD.FIGV[mm[1]]) || 'man'; });
-    W.walkers.forEach((m, i) => { if (i >= ws.length) m.visible = false; });
-  }
+  // 路人：DEV-ART3-e 起照 js/stage3d_folk.js 的行程走（進店、停留、離開；同時在畫面上的人有上限）
+  const walkersOn = (W, el) => X.folk.walkersOn(W, el);
   function layout() {
     const { W, el, S, C } = CUR, A = W.A, top = 40;
     el.classList.add('lc', 'lc3'); el.setAttribute('data-local', W.a); el.setAttribute('data-mood', W.phase + (W.wx.rain ? ' rain' : ''));
@@ -917,22 +914,10 @@
   S3.subscribe(() => {
     if (S3.status() === 'ready' || S3.status() === 'failed' || !S3.wanted()) { const S = K() && K().S; if (S && (CUR || cfgOf(S) || S3.status() === 'failed')) { if (S3.status() !== 'ready') leave(); const K0 = K(); if (K0) K0.emit(); } }
   });
-  // js/ui.js walkerStyle：街上的路人。立體場景裡照自己的路線（主街、環井；A.walks）來回走，立牌挪到那一點，DOM（透明，可點的孩子要用）蓋在立牌上
-  // 路線用 ui.js 給的編號、速度（平面圖每秒幾格，÷36＝每秒幾單位）、起點；fx=0 只畫靜態一幀，路人停在起點
-  function walkAt(pts, sp, ph, ms) {
-    let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
-    let d = ((ph * L * 2 + sp * ms / 1000) % (2 * L) + 2 * L) % (2 * L); const back = d > L; if (back) d = 2 * L - d;
-    const q = walkPos({ pts, len: L }, L ? d / L : 0), k = back ? -1 : 1;
-    return [q[0], q[1], q[2] * k, q[3] * k, Math.floor(ms / 260) % 2];
-  }
+  // js/ui.js walkerStyle：街上的路人。立體場景裡照 js/stage3d_folk.js 的行程走，立牌挪到那一點，DOM（透明，可點的孩子要用）蓋在立牌上
   function walker(plan, p, el) {
-    if (!CUR || !CUR.C.town || !CUR.W.A.walks) return ORIG.walker(plan, p, el);
-    const W = CUR.W, m = el && el._w3, A = W.A;
-    const q = walkAt(A.walks[(+el.getAttribute('data-r') || 0) % A.walks.length], (+el.getAttribute('data-sp') || 18) / 36, +el.getAttribute('data-ph') || 0, S3.fx ? performance.now() : 0);
-    if (m) { m.visible = true; m.position.set(q[0], 0, q[1]); setFig(m, dirOf(q[2], q[3]), q[4] ? 1 : 2, W.phase === 'night', m.userData.v); dirty = true; if (S3.fx) kick(); else if (!pend) pend = setTimeout(() => { pend = 0; draw(); }, 30); }
-    const r = hitOf(figRectAt(W, q[0], q[1]));
-    if (el.style) { el.style.width = px(r.w); el.style.height = px(r.h); }
-    return 'translate(' + Math.round(r.x) + 'px,' + Math.round(r.y) + 'px)';
+    if (!CUR || !CUR.C.town || !X.folk.has(CUR.W)) return ORIG.walker(plan, p, el);
+    return X.folk.walker(el);
   }
 
   LOC.after = after;
@@ -942,6 +927,8 @@
 
   // DEV-ART3-c：互動（js/ui_local3d_hit.js）用的內部接口
   const X = { onBuild: [], onLayout: [], T: () => T, cur: () => CUR, scr, rectOf, figRect, mesh, phong, tx, rep, boxU, crag, standee, approach, walking: () => !!WALK, VW,
+    newFig, setFig, figRectAt, hitOf, box, dirOf, FH,   // DEV-ART3-e（js/stage3d_folk.js）
+    touch: () => { dirty = true; if (S3.fx) kick(); else if (!pend) pend = setTimeout(() => { pend = 0; draw(); }, 30); },
     redraw: () => { if (!CUR || !MOUNTED) return; if (S3.fx && raf) dirty = true; else draw(); } };
   window.SHL_LOCAL3D = {
     on: () => !!CUR && MOUNTED, walking: () => !!WALK,
