@@ -1,8 +1,11 @@
 /* 《山海錄》DEV-ART3-a 立體場景（試作）：灰窯鎮、赤石廢礦兩處的地方場景改用真的 3D（js/stage3d.js 畫、js/stage3d_data.js 的擺設與貼圖）。
  * 須在 js/ui_local.js 之後、js/ui.js 之前載入。只在 SHL_STAGE3D 打開（?art=3 或選單）時接手；其他時候整個交給 js/ui_local.js（PixiJS 那套）。
  * ・接手的方式：包住 SHL_LOCAL.after／walker。DOM 照舊由 js/ui.js 畫；這裡把 spot-*、gpt-*、bld-*、npc-*、local-pc 用 3D 座標投影回螢幕對位。
- * ・場景：地面是一整張像素地磚的平面；房子是盒子＋斜面屋頂，每一面貼程式畫的像素圖；人是立牌（永遠面向鏡頭，會被房子擋住）。
- *   太陽照時辰繞、真的影子；燈籠、窗、窯火、爐火是點光；遠處有霧；窯煙、燈籠晃、飛塵、雨絲、火光閃。
+ * ・場景：地面是一整張像素地磚的平面；房子由零件組成（DEV-ART3-d：台基／勒腳、縮進的牆身、柱、枋、門框門檻、窗框窗台、支摘窗或雨搭、匾額、
+ *   八種屋頂＋封簷板、椽頭、正脊、垂脊、吻獸），每棟併成約十個 mesh；牆、頂、瓦、色盤、光的性格照 SD.STYLE（js/stage3d_style.js）的那一筆；
+ *   人是立牌（永遠面向鏡頭，會被房子擋住；腳下一團淡影）。
+ *   太陽照時辰繞、真的影子（只在光或擋光的東西變了才重算）；燈籠、窗、窯火、爐火的光池烘在一張俯視的燈光圖上（lit()）；
+ *   牆腳與簷下的暗、地面反光、黃昏的輪廓光與光束、清晨貼地的薄霧；遠處有霧；窯煙、燈籠晃、飛塵、雨絲、火光閃。
  * ・區內走動：結算完的 HOOKS.lastTrip 是區內走動時，主角沿街走過去（長度同趕路公式、選單「快」減半；點一下、空白鍵、Esc 跳過），鏡頭輕輕跟。
  *   不播：?fx=0、系統要求減少動態、選單「趕路演出：不演」。
  * ・fx=0：只畫靜態一幀，不開動畫迴圈。畫面沒變時不重畫（閒置時每 0.1 秒更新一次煙與火光）。
@@ -263,20 +266,19 @@
       const F = ART.face(Bx, pal, 'front', sd), Sd = ART.face(Bx, pal, 'side', sd + 1), Bk = ART.face(Bx, pal, 'back', sd + 2);
       const m = (f) => { const mt = phong({ map: tx(f.map), emissiveMap: tx(f.emi), emissive: 0xffffff, emissiveIntensity: 0 }); W.winMats.push(mt); return mt; };
       const top = matC(W, 'top', () => phong({ color: 0x2a2420 })), w = Bx.w, h = Bx.h, d = Bx.d, fz = d / 2 - INSET;
-      const bx = mesh(new T.BoxGeometry(w, h, d - INSET), [m(Sd), m(Sd), top, top, m(F), m(Bk)]); bx.position.set(0, y0 + h / 2, -INSET / 2); G.add(bx);
+      const ms = m(Sd), bx = mesh(new T.BoxGeometry(w, h, d - INSET), [ms, ms, top, top, m(F), m(Bk)]); bx.position.set(0, y0 + h / 2, -INSET / 2); G.add(bx);
       if (!base && !isUp) blk(G, w + 0.08, 0.32, d - INSET + 0.08, 0, 0.16, -INSET / 2, stoneM);   // 勒腳
       // 柱：四角，紅柱的正面另加兩根；柱礎
       const cx = [-w / 2 + 0.05, w / 2 - 0.05].concat(Bx.posts === 'red' ? [-w * 0.2, w * 0.2] : []);
       cx.forEach((x) => { blk(G, 0.16, h, 0.16, x, y0 + h / 2, fz + 0.04, trim); if (!isUp) blk(G, 0.24, 0.1, 0.24, x, y0 + 0.05, fz + 0.04, stoneM); });
-      [-1, 1].forEach((sx) => blk(G, 0.15, h, 0.15, sx * (w / 2 - 0.05), y0 + h / 2, -d / 2 + 0.05, trim));
       blk(G, w + 0.12, 0.15, 0.14, 0, y0 + h - 0.09, fz + 0.06, trim);   // 額枋
       if (rank === 2) cx.forEach((x) => blk(G, 0.34, 0.08, 0.12, x, y0 + h - 0.2, fz + 0.08, trim));   // 雀替
       // 門窗：位置跟貼圖同一張表（ART.openings）
       ART.openings(Bx, 'front').forEach((q, i) => {
         const x = q.x, yb = y0 + q.y, qw = q.w, qh = q.h;
         if (q.k === 'door') {
-          [-1, 1].forEach((sx) => blk(G, 0.08, qh + 0.06, 0.15, x + sx * (qw / 2 + 0.04), yb + qh / 2, fz + 0.05, trim));
-          blk(G, qw + 0.26, 0.1, 0.16, x, yb + qh + 0.05, fz + 0.06, trim);
+          [-1, 1].forEach((sx) => blk(G, 0.1, qh + 0.06, 0.22, x + sx * (qw / 2 + 0.05), yb + qh / 2, fz + 0.08, trim));   // 門框：凸出牆面約 0.18，側光時在門上投一道影
+          blk(G, qw + 0.3, 0.12, 0.22, x, yb + qh + 0.06, fz + 0.08, trim);
           if (q.kind !== 'shop') blk(G, qw + 0.06, 0.1, 0.22, x, yb + 0.05, fz + 0.08, trim);   // 門檻
           else blk(G, qw - 0.1, 0.42, 0.3, x, yb + 0.21, fz + 0.12, trim);   // 櫃台
           if (Bx.sign && !isUp) {
@@ -285,9 +287,8 @@
           }
         } else {
           const z = fz + 0.04;
-          blk(G, qw + 0.1, 0.05, 0.1, x, yb + qh + 0.025, z, trim); blk(G, qw + 0.18, 0.05, 0.16, x, yb - 0.03, z + 0.03, trim);
-          [-1, 1].forEach((sx) => blk(G, 0.05, qh, 0.1, x + sx * (qw / 2 + 0.025), yb + qh / 2, z, trim));
-          blk(G, 0.03, qh, 0.05, x, yb + qh / 2, z, trim);
+          blk(G, qw + 0.1, 0.05, 0.12, x, yb + qh + 0.025, z, trim); blk(G, qw + 0.18, 0.05, 0.18, x, yb - 0.03, z + 0.03, trim);
+          [-1, 1].forEach((sx) => blk(G, 0.05, qh, 0.12, x + sx * (qw / 2 + 0.025), yb + qh / 2, z, trim));
           const v = (sd + i * 3) % 3;
           if (v === 0) { const a = blk(G, qw + 0.34, 0.035, 0.32, x, yb + qh + 0.12, z + 0.1, trim); a.rotation.x = 0.42; }   // 雨搭
           else if (v === 1 && !isUp) { const p = new T.Group(); p.position.set(x, yb + qh, z + 0.04); p.rotation.x = -0.55; blk(p, qw, qh * 0.55, 0.035, 0, -qh * 0.275, 0, trim); G.add(p); }   // 支摘窗：上扇撐開
@@ -303,8 +304,8 @@
       const up = (p, dy) => [p[0], p[1] + y0 + (dy || 0), p[2]], thick = kind === 'thatch' ? 0.2 : 0.1;
       // 封簷板（簷口的厚度）、椽頭（正面一排）
       M.eaves.forEach((pts, k) => {
-        for (let i = 1; i < pts.length; i++) beam(G, up(pts[i - 1], -thick / 2), up(pts[i], -thick / 2), thick, kind === 'thatch' ? 0.2 : 0.06, kind === 'thatch' ? ridgeM : trim);
-        if (k === 0 && kind !== 'thatch' && type !== 'shed') for (let i = 0; i < pts.length - 1; i++) for (let f = 0.17; f < 1; f += 0.33) {
+        for (let i = 2; i < pts.length; i += 2) beam(G, up(pts[i - 2], -thick / 2), up(pts[i], -thick / 2), thick, kind === 'thatch' ? 0.2 : 0.06, kind === 'thatch' ? ridgeM : trim);
+        if (k === 0 && kind !== 'thatch' && type !== 'shed') for (let i = 0; i < pts.length - 1; i++) for (let f = 0.25; f < 1; f += 0.5) {
           const a = pts[i], b = pts[i + 1], p = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
           blk(G, 0.06, 0.06, 0.2, p[0], p[1] + y0 - thick - 0.03, p[2] - 0.1, darkM, false);
         }
@@ -452,7 +453,7 @@
     const scene = W.scene = new T.Scene(), Gd = A.ground;
     // 地面
     const gm = W.groundMat = phong({ map: tx(ART.groundTex(A, pal, St)) });
-    W.wetMat = new T.MeshPhongMaterial({ map: gm.map, color: 0xb0b0b0, specular: 0x5a6068, shininess: 36 });
+    W.wetMat = lit(new T.MeshPhongMaterial({ map: gm.map, color: 0xb0b0b0, specular: 0x5a6068, shininess: 36 }));
     const ground = W.ground = mesh(new T.PlaneGeometry(Gd.w, Gd.d), gm, false, true); ground.rotation.x = -Math.PI / 2; ground.position.set(Gd.x0 + Gd.w / 2, 0, Gd.z0 + Gd.d / 2); scene.add(ground);
     // 積水的水面（下雨時才看得見，會反光）
     const pm = W.puddleMat = phong({ color: 0x3a424c, specular: 0xc0c8d0, shininess: 70, transparent: true, opacity: 0.9 });
@@ -541,7 +542,7 @@
     W.blobs = [];
     // 黃昏、清晨斜射的光束：幾片加法混色的長條，順著太陽斜過畫面
     W.beams = []; const bt = tx(ART.beamTex());
-    for (let i = 0; i < 4; i++) { const b = new T.Mesh(new T.PlaneGeometry(0.7 + (i % 2) * 0.5, 30), new T.MeshBasicMaterial({ map: bt, color: 0xffb070, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, fog: false, side: T.DoubleSide })); b.visible = false; b.renderOrder = 4; scene.add(b); W.beams.push(b); }
+    for (let i = 0; i < 4; i++) { const b = new T.Mesh(new T.PlaneGeometry(0.8 + (i % 2) * 0.6, 40), new T.MeshBasicMaterial({ map: bt, color: 0xffb070, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, fog: false, side: T.DoubleSide })); b.visible = false; b.renderOrder = 4; scene.add(b); W.beams.push(b); }
     scene.fog = new T.Fog(0xcfc6b4, 30, 90);
     // 煙、塵、雨、雪
     const pts = (n, col, size, soft) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('color', new T.Float32BufferAttribute(new Float32Array(n * 4).fill(1), 4)); const m = new T.Points(g, new T.PointsMaterial({ size, map: tx(ART.dotTex(col, soft)), transparent: true, depthWrite: false, vertexColors: true, alphaTest: 0.02 })); m.frustumCulled = false; scene.add(m); return m; };
@@ -619,7 +620,7 @@
     W.dust.material.color.setRGB(0.85 * sc, 0.72 * sc, 0.55 * sc); W.dust.visible = !x.rain && !x.snow;
     W.backMat.color.setScalar(phase === 'night' ? 0.35 : phase === 'dusk' ? 0.8 : 1);
     // 光束：黃昏、清晨、天晴才有
-    const bo = !x.rain && !x.snow && (x.sun || 1) > 0.5 ? (phase === 'dusk' ? 0.3 : phase === 'dawn' ? 0.18 : 0) : 0;
+    const bo = !x.rain && !x.snow && (x.sun || 1) > 0.5 ? (phase === 'dusk' ? 0.36 : phase === 'dawn' ? 0.24 : 0) : 0;
     W.beams.forEach((b, i) => { b.visible = bo > 0; b.material.opacity = bo * (1 - i * 0.18); b.material.color.copy(sc0); });
     const g = A.grade, ct = Lt.contrast || 1;
     W.blobMat.opacity = phase === 'night' ? 0.3 : 0.18 + 0.2 * Math.min(1, sunI);
@@ -637,7 +638,7 @@
     W.Dd = Dd;
     // 光束：順著太陽斜下來、面向鏡頭，擺在畫面中間偏太陽那一側
     if (W.beams && W.sunDir) {
-      const ax = V3a().fromArray(W.sunDir).normalize(), cd = V3a().subVectors(W.cam.position, new T.Vector3(tx0, 0, tz0)).normalize(), n = cd.sub(ax.clone().multiplyScalar(cd.dot(ax))).normalize(), xa = V3a().crossVectors(ax, n), M4 = new T.Matrix4().makeBasis(xa, ax, n);
+      const ax = V3a().fromArray(W.sunDir).normalize().add(new T.Vector3(0, 0.9, 0)).normalize(), cd = V3a().subVectors(W.cam.position, new T.Vector3(tx0, 0, tz0)).normalize(), n = cd.sub(ax.clone().multiplyScalar(cd.dot(ax))).normalize(), xa = V3a().crossVectors(ax, n), M4 = new T.Matrix4().makeBasis(xa, ax, n);
       W.beams.forEach((b, i) => { b.quaternion.setFromRotationMatrix(M4); const o = (i - 1.5) * 4.6 + (i % 2) * 1.3; b.position.set(tx0 + xa.x * o + ax.x * 6, ax.y * 6 + 0.5, tz0 + xa.z * o + ax.z * 6 - 1); });
     }
   }

@@ -24,7 +24,7 @@
     earth: P(['#3c3a38', '#47443f', '#524e48', '#5e5952', '#6a645c']),      // 凍土
     road: P(['#5a5e64', '#666a70', '#72767c', '#7e8288']),
     slab: P(['#4e555e', '#5c636c', '#6a717a', '#788089', '#8a929a']), mortar: '#2e3238',
-    snow: P(['#8e96a0', '#a4acb6', '#bcc4cc', '#d2d8de']),
+    snow: P(['#747c86', '#868e98', '#98a0aa', '#a8b0b8']),
     wild: P(['#3a3836', '#44413e', '#4e4a46', '#58534e']),
     grass: ['#5a5840', '#77744e', '#949060'], puddle: ['#22282e', '#2e363e', '#6e7a86'],
     tile: ['#14181e', '#222a32', '#2e3842', '#3c4854', '#566476'],
@@ -67,7 +67,7 @@
       tileMap: { thatch: 'tile', green: 'tile', clay: 'tile', plank: 'tile' }, tiles: { tile: 1 }, postMap: {}, plinth: 'ashlar',
       ground: 'slab', propMap: { tree: 'pine', deadtree: 'pine', kiln: 'watchtower', ashheap: 'chevaux', flag: 'banner', hides: 'rack', dryrack: 'rack', cauldron: 'brazier' },
       flora: ['pine', 'tuft'], props: ['banner', 'brazier', 'chevaux', 'rack', 'watchtower', 'crate'],
-      light: { tint: 0xc8d8ff, tintK: 0.3, sky: 0x8ea8d8, skyK: 0.45, fog: 0.72, fogC: 0x9eaabb, mist: 0.12, contrast: 1.2, sat: 0.7, gain: [0.95, 1.0, 1.08], ao: 1.25, bloom: 0.75 },
+      light: { tint: 0xc8d8ff, tintK: 0.3, sky: 0x8ea8d8, skyK: 0.45, fog: 0.72, fogC: 0x9eaabb, mist: 0.12, contrast: 1.2, sat: 0.8, gain: [0.95, 1.0, 1.08], ao: 1.25, bloom: 0.75 },
       tall: 1.08, density: '密而齊：營房成排、正對關門；城牆一道橫過北邊',
       landmarks: ['青石城牆與垛口、門洞（citywall）', '城上的關樓（gatetower：兩層、歇山、紅柱）', '破曉軍的長旗（banner）'], backdrop: 'passpeaks',
     },
@@ -77,7 +77,7 @@
   SD.PREVIEW = {
     duyin: {
       style: 'duyin', pal: 'duyin', ground: { x0: -22, z0: -22, w: 44, d: 36 },
-      cam: { target: [0, 0, -3.6], pitch: 44, fov: 26, width: 28.5, follow: 0.2 },
+      cam: { target: [0, 0, -4.4], pitch: 42, fov: 26, width: 28.5, follow: 0.2 },
       grade: { gain: [1, 1, 1], sat: 1 },
       blds: {
         dy_barracks_w: { x: -6.9, z: -2.0, w: 5.0, d: 2.2, h: 1.6, roof: ['gable', 0.95, 0.3], posts: 'wood', door: 'plain', wins: 3 },

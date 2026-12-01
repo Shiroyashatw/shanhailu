@@ -71,7 +71,7 @@
   // fog：霧色、離鏡頭焦點多遠開始、多遠全白（加在鏡頭距離上）
   // post：bloom 泛光、lift／gain 調色、sat 飽和度、th 泛光門檻
   const MOOD = {
-    dawn: { sun: [0xffd0a8, 0.72], hemi: [0x9aaccc, 0x5a4a40, 0.64], fog: [0xb4bac8, 2, 48], lamp: 0.35, win: 0.25, mist: 0.38, post: { bloom: 0.35, lift: [0.01, 0.01, 0.03], gain: [0.98, 0.98, 1.04], sat: 0.85, th: 0.78 } },
+    dawn: { sun: [0xffd0a8, 0.8], hemi: [0xa4b4d4, 0x5a4a40, 0.85], fog: [0xb4bac8, 2, 48], lamp: 0.35, win: 0.25, mist: 0.45, post: { bloom: 0.35, lift: [0.025, 0.03, 0.05], gain: [1.02, 1.04, 1.12], sat: 0.8, th: 0.78 } },
     day: { sun: [0xffecd0, 1.05], hemi: [0xbccbe0, 0x6e5c4c, 0.78], fog: [0xcfc6b4, 8, 70], lamp: 0, win: 0, mist: 0.05, post: { bloom: 0.28, lift: [0, 0, 0], gain: [1.04, 1.0, 0.94], sat: 0.92, th: 0.8 } },
     dusk: { sun: [0xff9048, 1.25], hemi: [0x7a7aa0, 0x5a3c2c, 0.5], fog: [0xc09070, 2, 50], lamp: 1.3, win: 0.75, mist: 0.1, post: { bloom: 0.6, lift: [0.02, 0.0, 0.0], gain: [1.08, 0.94, 0.82], sat: 0.95, th: 0.72 } },
     night: { sun: [0x7a90c8, 0.26], hemi: [0x24304c, 0x120e0c, 0.3], fog: [0x0c1220, 2, 40], lamp: 2.2, win: 1, mist: 0.14, post: { bloom: 1.1, lift: [0.0, 0.005, 0.02], gain: [0.78, 0.84, 1.0], sat: 0.8, th: 0.58 } },
@@ -271,7 +271,7 @@
         else col = pick(v > 0.62 ? pal.ash : pal.earth, v, x, y);
       } else if (gk === 'slab') {
         const sn = n1(x, y) * 0.75 + n2(x, y) * 0.25;
-        col = sn > 0.66 ? pick(pal.snow, (sn - 0.66) * 4 + 0.2, x, y, 0.2) : sn > 0.63 ? pal.snow[0] : pick(pal.earth, v, x, y);   // 凍土，一片片殘雪（邊上一圈髒雪）
+        col = sn > 0.7 ? pick(pal.snow, (sn - 0.7) * 5 + 0.25, x, y, 0.2) : sn > 0.675 ? pal.snow[0] : pick(pal.earth, v, x, y);   // 凍土，一片片殘雪（邊上一圈髒雪）
       } else {
         const nearPit = (A.pits || []).some((p) => Math.hypot(wx - p[0], (wz - p[1]) * 1.6) < 3.2);
         col = pick(nearPit && n2(x, y) > 0.42 ? pal.slag : (wz < -6 ? pal.wild : pal.earth), v, x, y);
@@ -351,9 +351,9 @@
       }
       if (!col) col = pick(C, v, x, y, 0.12);
       // 牆腳：水漬（往上一道道淡下去）、苔；簷下：煙燻與暗
-      const wet = Math.max(0, 1 - yb / (0.55 + n(x, 3) * 0.35)), soot = Math.max(0, 1 - yt / (0.4 + nf(x, 1) * 0.15));
+      const wet = Math.max(0, 1 - yb / (0.55 + n(x, 3) * 0.35)), soot = Math.pow(Math.max(0, 1 - yt / (0.95 + nf(x, 1) * 0.15)), 1.4);   // 簷下：出簷擋掉天光，往下一大段都暗（鏡頭從上往下看，貼著簷的那段本來就被簷擋住）
       const bq = BAYER[(y & 3) * 4 + (x & 3)];
-      const k = 1 - Math.round(wet * 3 + bq * 0.6) / 3 * 0.3 - Math.round(soot * 3 + bq * 0.6) / 3 * 0.4;   // 三階：像素畫的明暗一段一段
+      const k = 1 - Math.round(wet * 3 + bq * 0.6) / 3 * 0.3 - Math.round(soot * 4 + bq * 0.6) / 4 * 0.5;   // 三階：像素畫的明暗一段一段
       if (wet > 0.25 && nf(x, y) * mossK > 0.33) col = mixc(col, [74, 92, 52], 0.55);
       return shade(col, k);
     });
