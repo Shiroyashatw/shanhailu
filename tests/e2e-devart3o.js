@@ -226,7 +226,7 @@ const toJiku = (page) => ev(page, () => { const G = window.SHL, S = G.state; S.e
 
   // ===== 6. 分鏡驗收（看圖就能判斷的，寫成量得到的） =====
   const poles = async (id) => { await at(pg, id, 10, 'clear'); await pg.waitForTimeout(60); return pg.evaluate(() => {
-    const X = window.SHL_LOCAL3D._x, W = X.cur().W, A = W.A, P = (A.props || []).filter((p) => p[0] === 'pole'), D = window.SHL_STAGE3D_DATA.DISTRICT.fuzhao, ex = D.exits.find((e) => D.parts[e.from].area === W.a);
+    const X = window.SHL_LOCAL3D._x, W = X.cur().W, A = W.A, P = (A.props || []).filter((p) => p[0] === 'm_pole'), D = window.SHL_STAGE3D_DATA.DISTRICT.fuzhao, ex = D.exits.find((e) => D.parts[e.from].area === W.a);
     const on = P.filter((p) => { const s = X.scr(W, p[1], X.hAt(W, p[1], p[2]) + 1.2, p[2]); return s[0] > 0 && s[0] < X.VW && s[1] > 0 && s[1] < W.h; }).length;
     const road = A.streets.find((s) => s[3].some((q) => Math.hypot(q[0] - ex.at[0], q[1] - ex.at[1]) < 2.6)), R3 = road[3];
     const seg = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - a[0] - t * dx, z - a[1] - t * dz); };
@@ -243,12 +243,12 @@ const toJiku = (page) => ev(page, () => { const G = window.SHL, S = G.state; S.e
   });
   check('驗收③：乙張的骨層一層一層（' + bb.n + ' 層、頂面一層比一層高，亮度 ' + bb.lum.join('→') + ' 越上層越白），在畫面中間三分之一（重心）', bb.n >= 4 && bb.ys.every((y, i) => !i || y > bb.ys[i - 1] + 0.1) && bb.lum.every((l, i) => !i || l > bb.lum[i - 1]) && bb.at[0] > bb.VW / 3 && bb.at[0] < bb.VW * 2 / 3 && bb.at[1] > bb.h * 0.25 && bb.at[1] < bb.h * 0.8, bb);
   await at(pg, 'fuzhao', 22, 'clear'); await pg.waitForTimeout(60);
-  const warm = await ev(pg, () => { const X = window.SHL_LOCAL3D._x, W = X.cur().W, A = W.A, hs = (A.props || []).filter((p) => p[0] === 'stilthouse'), lit = W.winMats.filter((m) => m.emissiveIntensity > 0.3).length; return { houses: hs.length, lit, lights: A.lights.filter((l) => l[0] > 5 && l[2] < -2).length }; });
+  const warm = await ev(pg, () => { const X = window.SHL_LOCAL3D._x, W = X.cur().W, A = W.A, hs = (A.props || []).filter((p) => p[0] === 'm_stilthouse'), lit = W.winMats.filter((m) => m.emissiveIntensity > 0.3).length; return { houses: hs.length, lit, lights: A.lights.filter((l) => l[0] > 5 && l[2] < -2).length }; });
   check('甲張的重心是水寨的高腳屋：三棟高腳屋、夜裡窗透暖光（' + warm.lit + ' 扇）、水寨一串燈', warm.houses >= 3 && warm.lit >= 2 && warm.lights >= 2, warm);
   await at(pg, 'jiku', 10, 'clear', true); await pg.waitForTimeout(80);
   const jk = await ev(pg, () => {
     const X = window.SHL_LOCAL3D._x, W = X.cur().W, A = W.A, VW = X.VW, H = W.h, br = []; W.scene.traverse((m) => { if (m.userData && m.userData.when !== undefined && m.visible) br.push(m.userData.when); });
-    const tm = A.timed.find((t) => t[0] === '!cleared')[1].filter((p) => p[0] === 'brazier').map((p) => { const s = X.scr(W, p[1], X.hAt(W, p[1], p[2]) + 1.0, p[2]); return [Math.round(s[0]), Math.round(s[1])]; });
+    const tm = A.timed.find((t) => t[0] === '!cleared')[1].filter((p) => p[0] === 'm_brazier').map((p) => { const s = X.scr(W, p[1], X.hAt(W, p[1], p[2]) + 1.0, p[2]); return [Math.round(s[0]), Math.round(s[1])]; });
     const cave = window.SHL_LOCAL3D._hit.probe('obj:cave'), pc = X.figRectAt(W, W.pc.position.x, W.pc.position.z, W.pc.position.y);
     let deep = 0; W.scene.traverse((m) => { if (m.isMesh && m.material && m.material.color && m.material.type === 'MeshBasicMaterial' && m.material.color.getHex() === 0x020203) deep = Math.min(deep, new window.THREE.Box3().setFromObject(m).min.y); });
     return { br: tm, VW, H, cave: cave && cave.rect, caveRing: cave && cave.ring, pcH: Math.round(pc.h), pcA: Math.round(pc.h * pc.w), deep: +deep.toFixed(2), visible: br };

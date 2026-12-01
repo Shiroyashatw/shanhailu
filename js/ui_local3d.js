@@ -30,6 +30,7 @@
     // DEV-ART3-o 地城外景：登記在 SD.DUNGATE 的地城，到了門口（還沒進去）先畫外景；進去之後（S.dun[id].at）、動態地城（S.dunAt）照舊
     const dg = S && S.scene === 'dungeon' && !S.dunAt && SD.DUNGATE && SD.DUNGATE[S.loc];
     if (dg) { const A = SD.AREA[dg]; return A && A.spots[S.loc] && !(S.dun && S.dun[S.loc] && S.dun[S.loc].at) ? { a: dg, A, dun: true, h: 470 } : null; }
+    if (X.dyn) { const d = X.dyn(S); if (d !== undefined) return d; }   // DEV-ART3-m：動態點現場借近點的立體場景（js/stage3d_dynsite.js；近點沒有立體場景＝null，照原本的畫面）
     if (!S || !(S.scene === 'wild' || (S.scene === 'town' && !S.townTab))) return null;
     const ST = SITES(); if (!ST || !ST.areaOf) return null;
     const a0 = ST.areaOf(S.loc), dz = SD.DISTRICT && SD.DISTRICT[a0];   // DEV-ART3-f：大地方分區（一個分區一張擺設表）
