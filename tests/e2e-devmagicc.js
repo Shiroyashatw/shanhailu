@@ -92,7 +92,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   // ================= 2. 窯神廟（8.3、8.4、10.4）：賣符與料、教兩張符譜、符案 =================
   const v2 = await ev(page, `town('hy_shrine'); empty(); S.silver = 200; K.emit(); const r = {};
     r.rows = G.shopRows().map((x) => x.it.k + ':' + x.price + ':' + x.stock).join(); r.buys = !!D.BUILDINGS.hy_shrine.buys;
-    r.shopEl = !!document.querySelector('[data-testid=shrine-shop]'); r.btn = !!document.querySelector('[data-testid=btn-open-fu]');
+    window.SHL_BP.go('shop'); r.shopEl = !!document.querySelector('[data-testid=shrine-shop]'); window.SHL_BP.go(null); r.btn = !!document.querySelector('[data-testid=btn-open-fu]'); // DEV-UI2-f：貨架在買賣子頁、符案在首頁卡
     const i = G.shopRows().findIndex((x) => x.it.k === 'fu_dingpo'); G.selectShop(i); G.buy(); r.paid = 200 - S.silver; r.have = K.countItem('fu_dingpo');
     const slot = S.pack.findIndex((x) => x && x.k === 'fu_dingpo'); r.sellHere = G.sellPrice(S.pack[slot]);
     S.townTab = 'hy_market'; r.sellStar = G.sellPrice(S.pack[slot]); S.townTab = 'hy_shrine';

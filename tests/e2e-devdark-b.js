@@ -151,11 +151,11 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   // ================= [b-10] 摻水假藥 =================
   const b10 = await ev(page, `reset(); noon(); const o = {};
     // 店裡買的金創藥水（沒有 m）不能摻
-    K.addItem({ k: 'pot_hp', n: 2 }); inB('huiyao', 'hy_apoth'); o.shop = FK.dilute() === false && /不行/.test(lastLog()); o.btn0 = !document.querySelector('[data-testid=btn-dilute]');
+    K.addItem({ k: 'pot_hp', n: 2 }); inB('huiyao', 'hy_apoth'); G.openFurnace(); /* DEV-UI2-f：摻水鈕在藥爐工作台裡 */ o.shop = FK.dilute() === false && /不行/.test(lastLog()); o.btn0 = !document.querySelector('[data-testid=btn-dilute]');
     // 自己煉的（有 m 的湯）：半小時，得 2 份外觀相同、效果減半的摻水藥，掛在湯的底物品上
     K.addItem(BK.drug('r_hp', 1)); K.commit(); o.btn1 = !!document.querySelector('[data-testid=btn-dilute]');
     const real = S.pack[idx((it) => it.m && it.m.rid === 'r_hp')], t0 = S.t, name = G.itemName(Object.assign({}, real, { n: 1 }));
-    document.querySelector('[data-testid=btn-dilute]').click();
+    document.querySelector('[data-testid=btn-dilute]').click(); G.setOverlay(null);
     const f = S.pack[idx((it) => it.m && it.m.fake)]; o.h = (S.t - t0) / 60; o.n = f && f.n; o.k = f && f.k; o.same = f && G.itemName(Object.assign({}, f, { n: 1 })) === name; o.hp = f && f.m.use.hp; o.realGone = idx((it) => it.m && it.m.rid === 'r_hp' && !it.m.fake) < 0;
     // 行醫不列假藥；差事（數舊物品 id）不算假藥
     o.order = G.countItem('pot_hp') === 2;

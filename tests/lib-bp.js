@@ -23,7 +23,7 @@ const WHERE = [
   [/^ev-/, 'dyn'],
 ];
 const REACH = `(([tid, hint]) => {
-  const G = window.SHL, BP = window.SHL_BP, TK = window.SHL_TALK, S = G.state;
+  const G = window.SHL, BP = window.SHL_BP, TK = window.SHL_TALK, S = G && G.state;
   const vis = () => { const e = document.querySelector('[data-testid="' + tid + '"]'); if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
   if (vis()) return 'here';
   if (!S || S.scene !== 'town' || !S.townTab || S.overlay || !BP || !BP.on(G.bld())) return null;
@@ -36,7 +36,7 @@ const REACH = `(([tid, hint]) => {
   BP.go(null); return tryTalk() ? 'talk' : null;
 })`;
 const hintOf = (tid) => { const r = WHERE.find(([re]) => re.test(tid)); return r ? r[1] : ''; };
-const reach = (page, tid) => page.evaluate(REACH + '(' + JSON.stringify([tid, hintOf(tid)]) + ')');
+const reach = (page, tid) => page.evaluate(REACH + '(' + JSON.stringify([tid, hintOf(tid)]) + ')').catch(() => null); // 換頁中（goto 還沒載完）就當不用走
 async function tap(page, tid, opt) { await reach(page, tid); return page.click('[data-testid="' + tid + '"]', opt); }
 const enter = (page, bid, sub) => page.evaluate(([bid, sub]) => {
   const G = window.SHL; if (G.state.townTab !== bid) { G.setTab(null); G.setTab(bid); }
@@ -54,10 +54,13 @@ async function talk(page, who) {
   if (inBld) return page.evaluate(() => window.SHL_TALK.open());
   return page.click('[data-testid="npc-' + who + '"]');
 }
-// 既有測試一行接上：page.click('[data-testid=x]') 之前先 reach（其他選擇器照舊）
+// 既有測試一行接上：page.click('[data-testid=x]')、waitForSelector、$eval…之前先 reach（其他選擇器照舊；頁面裡自己 querySelector 的另外改）
+const TID = /\[data-testid="?([^"\]]+)"?\]/;
 function patch(page) {
-  const orig = page.click.bind(page);
-  page.click = async (sel, opt) => { const m = /data-testid="?([^"\]]+)"?\]$/.exec(sel); if (m) await reach(page, m[1]); return orig(sel, opt); };
+  for (const fn of ['click', 'dblclick', 'hover', 'waitForSelector', '$', '$eval', 'textContent', 'innerText', 'isVisible', 'isDisabled', 'getAttribute', 'dragAndDrop']) {
+    const orig = page[fn].bind(page);
+    page[fn] = async (sel, ...rest) => { const m = typeof sel === 'string' && TID.exec(sel); if (m) await reach(page, m[1]); return orig(sel, ...rest); };
+  }
   return page;
 }
 function hash(s) { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0') + ':' + s.length; }

@@ -192,6 +192,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   // ================= 畫面：鬼市「黑水的帳」 =================
   await ev(page, `reset(); night(); hsAs(1); inB('houxiang', 'houxiang_0'); K.commit();`);
   // 標頭可能被門路的上門對話蓋住（水客第一次進鬼市會有人來講水票），直接點 DOM 上的鈕
+  await require('./lib-bp').reach(page, 'hs-ledger'); // DEV-UI2-f：黑水的帳在暗處子頁
   await page.evaluate(() => document.querySelector('[data-testid=hs-ledger]').click());
   const a15 = await ev(page, `return { view: !!document.querySelector('[data-testid=route-view-hs_ledger]'), lend: document.querySelectorAll('[data-testid^=hs-lend-]').length, none: /今天沒有人來借/.test(document.body.textContent) };`);
   if (a15.lend) await page.evaluate(() => document.querySelector('[data-testid^=hs-lend-]:not([disabled])').click());

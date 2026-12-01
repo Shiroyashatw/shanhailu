@@ -48,3 +48,4 @@
 .btn.o3c:not(.o3open) { display: none; }
 .btn.o3list.o3t { position: relative; left: auto; top: auto; }
 #col-center:has(.tkp.inbld) .bpsay { visibility: hidden; } /* 對話面板開著時他的話只寫一次（在面板裡） */
+#col-center:has(.tkp.inbld) .bpbody { visibility: hidden; } /* DEV-UI2-f：面板底下的首頁卡不透出來（版面稽核也不會算它重疊） */
