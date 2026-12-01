@@ -120,9 +120,11 @@ const replay = (page, patch) => page.evaluate((patch) => { const K = window.SHL.
     for (const [k, h] of [['dawn', 6], ['day', 12], ['dusk', 18], ['night', 22]]) {
       S.t = Math.floor(S.t / 1440) * 1440 + h * 60; window.SHL._k.emit();
       for (let i = 0; i < 300 && window.SHL_WMAP_INK.busy(); i++) await new Promise((r) => setTimeout(r, 40));
-      const L = window.SHL_STAGE.layer('shadow').children, lt = window.SHL_STAGE.layer('light').children.filter((c) => c.visible);
-      const town = window.SHL_STAGE.layer('stand').children.find((c) => c.texture && c.texture.source && c.texture.source.resource && c.texture.source.resource === window.SHL_STAND.canvas('st_town', { night: k === 'night' || k === 'dusk' }));
-      out[k] = { dx: L.length ? Math.round((L[0].x - window.SHL_STAGE.layer('stand').children[0].x) * 10) / 10 : null, lit: lt.length, town: !!town };
+      // DEV-ART2-e：立牌換成水墨小景（js/icons_ink.js），放在「光」層裡的 vign 容器；城鎮用點燈的那一版，比對的畫布跟著換
+      const L = window.SHL_STAGE.layer('shadow').children, VG = window.SHL_STAGE.layer('light').children.find((c) => c.label === 'vign'), lt = window.SHL_STAGE.layer('light').children.filter((c) => c.visible && c !== VG), M = window.SHL_MAP_STAND;
+      const want = window.SHL_INKVIG.canvas('st_town', M.scaleFor(16), { lit: k === 'night' || k === 'dusk', res: window.SHL_STAGE.app().renderer.resolution });
+      const town = VG && VG.children.find((c) => c.texture && c.texture.source && c.texture.source.resource === want), s0 = M.list()[0];
+      out[k] = { dx: L.length && s0 ? Math.round((L[0].x - (s0.x + s0.w / 2)) * 10) / 10 : null, lit: lt.length, town: !!town };
     }
     S.t = Math.floor(S.t / 1440) * 1440 + 600; window.SHL._k.emit();
     return out;

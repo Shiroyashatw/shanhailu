@@ -6,7 +6,7 @@
  *   接著走完剩下的路。過路費不夠：走到稅卡停下（被通緝、夜閉城門本來就以那道關為終點）。死在路上：走到 60% 倒下。
  *   經過插在路中間的小地點（里碑、十里亭）名牌淡入淡出；大霧迷路在路線中段繞一小圈。
  * ・鏡頭：預設視角看得到整條路就不動；超出時跟著小人平移（用地圖原本的飛行：途中只用 CSS 移動畫布，停下才重畫底圖）。
- * ・畫：小人一律是 DOM 小圖（transform 移動，腳下一圈淡墨影子；夜裡提燈、身邊一圈暖光、整個人壓暗一點）。不放進舞台畫布：
+ * ・畫：小人一律是 DOM 小圖（水墨輿圖上是 js/icons_ink.js 的水墨小人，像素地圖上是 js/icons_stand.js 的像素小人）（transform 移動，腳下一圈淡墨影子；夜裡提燈、身邊一圈暖光、整個人壓暗一點）。不放進舞台畫布：
  *   路是 SVG、疊在畫布上面，小人放在畫布裡會被路線蓋住；DOM 也讓 ?art=0、沒有 WebGL 時走同一條路。
  *   元素 walker-pc（data-t＝走到第幾成）。播放中一層透明的幕擋住地圖與行動鈕。
  * ・不播：?fx=0、系統要求減少動態、選單選「不演」、區內走動（地方場景的事，DEV-ART2-d）。 */
@@ -84,7 +84,8 @@
       const box = document.createElement('div'); box.className = 'wm-keep trip-layer';
       box.innerHTML = '<div class="trip-w" data-testid="walker-pc" data-t="0"><img alt="" draggable="false"></div><div class="trip-bang" data-testid="trip-bang">！</div>'
         + P.path.pass.map((q, i) => '<div class="trip-pass" data-i="' + i + '" data-testid="trip-pass-' + esc(q.id) + '">' + esc(D.NODES[q.id].name) + '</div>').join('');
-      el.appendChild(box); el.classList.add('trip'); P.el = box; P.w = box.querySelector('.trip-w'); P.img = P.w.firstChild; P.bangEl = box.querySelector('.trip-bang'); P.passEl = Array.from(box.querySelectorAll('.trip-pass'));
+      el.appendChild(box); el.classList.add('trip'); P.el = box; P.ink = el.classList.contains('st') && !!window.SHL_INKVIG;   // DEV-ART2-e：水墨輿圖上是水墨小人
+      P.w = box.querySelector('.trip-w'); P.img = P.w.firstChild; P.bangEl = box.querySelector('.trip-bang'); P.passEl = Array.from(box.querySelectorAll('.trip-pass'));
     }
     if (P.follow === null) {   // 預設視角看得到整條路就不動
       const V = WM().view(), x = P.path.pts.map((q) => (q[0] - V.cx) * V.z + HX), y = P.path.pts.map((q) => (q[1] - V.cy) * V.z + HY);
@@ -125,8 +126,8 @@
     P.w.style.width = fw + 'px'; P.w.style.height = fh + 'px';
     P.w.style.transform = 'translate(' + Math.round(sx - fw / 2) + 'px,' + Math.round(sy - fh) + 'px)' + (fell ? ' rotate(90deg)' : '');
     P.w.setAttribute('data-t', (Math.round(w.s * 1000) / 1000).toString());
-    const src = SS.figUrl(dir, k, night); if (P.img.getAttribute('src') !== src) P.img.setAttribute('src', src);
-    P.w.classList.toggle('night', night);
+    const src = (P.ink ? window.SHL_INKVIG : SS).figUrl(dir, k, night); if (P.img.getAttribute('src') !== src) P.img.setAttribute('src', src);
+    P.w.classList.toggle('night', night); P.w.classList.toggle('ink', P.ink);
     // 「！」、經過的小地點名牌
     P.bangEl.classList.toggle('on', P.bang && pausing && !P.dead);
     if (P.bang) { P.bangEl.style.left = Math.round(sx + 6 * sc) + 'px'; P.bangEl.style.top = Math.round(sy - fh - 18) + 'px'; }
@@ -188,7 +189,7 @@
   }, true);
   window.addEventListener('keyup', (e) => { if (PLAY && e.key === 'Shift') PLAY.shift = false; }, true);
 
-  // 24 幀（4 向 × 3 幀 × 提燈與否）先轉好、先解碼：第一趟走路時才轉會卡一兩幀
+  // 24 幀（4 向 × 3 幀 × 提燈與否）；水墨小人用到才畫（一幀約 1ms，開局多畫 24 張會跟立體場景的試畫搶時間）先轉好、先解碼：第一趟走路時才轉會卡一兩幀
   const warm = () => { const keep = []; for (let d = 0; d < 4; d++) for (let k = 0; k < 3; k++) [false, true].forEach((l) => { const im = new Image(); im.src = SS.figUrl(d, k, l); keep.push(im); }); window.SHL_TRIP._warm = keep; };
   setTimeout(() => (window.requestIdleCallback ? window.requestIdleCallback(warm) : warm()), 500);
 

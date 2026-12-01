@@ -237,7 +237,7 @@
     const items = travelItems(S, ctx);
     const mk = (g) => {
       const x = g.reduce((a, o) => a + sx(o.x), 0) / g.length, y = g.reduce((a, o) => a + sy(o.y), 0) / g.length;
-      if (g.length === 1) { const o = g[0], bw = standOn() && z >= 24 ? 60 : box; return { one: o, x: sx(o.x), y: sy(o.y), x0: sx(o.x), y0: sy(o.y), w: bw, h: bw }; }   // DEV-ART2-c：拉近時立牌放大 3 倍，可點區跟著變大
+      if (g.length === 1) { const o = g[0], sb = standOn() && !o.src && MS().box(o.id, z); return { one: o, x: sx(o.x), y: sy(o.y), x0: sx(o.x), y0: sy(o.y), w: sb ? sb[0] : box, h: sb ? sb[1] : box }; }   // DEV-ART2-e：可點範圍比水墨小景略大（隨倍率）
       const blocks = Array.from(new Set(g.map((o) => o.block))), regs = Array.from(new Set(g.map((o) => o.region)));
       // 群名：幾乎全部都在這一群＝灰窯原；同一分區＝分區名；否則用群裡最重要的地點（城鎮優先）＋「一帶」
       const top = g.slice().sort((p, q) => nodeRank(p) - nodeRank(q) || p.x - q.x)[0];
@@ -343,9 +343,11 @@
     L.marks.slice().sort((a, b) => (a.one.id === here ? -1 : 0) - (b.one.id === here ? -1 : 0)).forEach((m) => {
       const id = m.one.id, nm = id === here && S.loc !== here ? ST().fullName(S.loc) : m.one.name, sub = id === destA && ctx.dest !== destA ? '→' + D.NODES[ctx.dest].name : '';
       if (minorAt(id, z) && id !== here && id !== destA) return;   // DEV-ART2-c：遠看只留城鎮級的名字，讓山川形勢看得到
-      const w = Math.max(tw(nm, 12), tw(sub, 11)) + 12, h = sub ? 32 : 18;
-      const r = place(w, h, [[m.x - w / 2, m.by + m.h + 2], [m.bx + m.w + 3, m.y - h / 2], [m.bx - w - 3, m.y - h / 2], [m.x - w / 2, m.by - h - 2], [m.bx + m.w + 2, m.by + m.h - 6], [m.bx - w - 2, m.by + m.h - 6]]);
-      if (r) L.labels.push({ r, txt: nm, sub, m, cls: (id === here ? ' curl' : '') + (sub ? ' two' : '') });
+      const fs = standOn() ? (z >= 24 ? 15 : z >= 12 ? 13 : 12) : 0;   // DEV-ART2-e：名字直接寫在紙上、在小景正下方，字級隨倍率
+      const w = Math.max(tw(nm, fs || 12), tw(sub, 11)) + (fs ? 6 : 12), h = sub ? 32 : fs ? fs + 6 : 18;
+      const below = [m.x - w / 2, m.by + m.h + (fs ? 6 : 2)], sides = [[m.bx + m.w + 3, m.y - h / 2], [m.bx - w - 3, m.y - h / 2], [m.x - w / 2, m.by - h - 2], [m.bx + m.w + 2, m.by + m.h - 6], [m.bx - w - 2, m.by + m.h - 6]];
+      const r = place(w, h, fs ? [below, [below[0] - w * 0.3, below[1]], [below[0] + w * 0.3, below[1]], [below[0], below[1] + 8], [below[0] - w * 0.45, below[1] + 4], [below[0] + w * 0.45, below[1] + 4], [below[0] - w * 0.6, below[1] + 4], [below[0] + w * 0.6, below[1] + 4], [below[0], below[1] + 16]].concat(sides) : [below].concat(sides));
+      if (r) L.labels.push({ r, txt: nm, sub, m, fs, cls: (id === here ? ' curl' : '') + (sub ? ' two' : '') });
     });
     // ---- 最遠倍率：七大區名牌（尚未開放的寫明） ----
     if (z <= 3) CHIP.forEach(([nm, st, x, y]) => {
@@ -449,7 +451,7 @@
       h += '<div class="mnode' + cl + '" data-a="dest" data-v="' + (o.alias || id) + '" data-testid="' + (src ? 'snode-' + esc(o.src.id) : 'node-' + id) + '" title="' + esc(o.name) + (!src && window.SHL_FAVOR && D.FAVOR.PLACES[id] ? '・' + window.SHL_FAVOR.callOf(id) : '') + (src && o.src.tip ? '：' + esc(o.src.tip) : '') + '"' + anch(o.x, o.y, m.bx, m.by) + ';width:' + m.w + 'px;height:' + m.h + 'px">' + (src && o.src.icon ? ico(o.src.icon, '', icoFor(V.z)) : ico(n.ic, n.g, icoFor(V.z))) + '</div>';
     });
     L.tags.forEach((t) => { const m = t.m, ax = m.one ? m.one.x : m.grp[0].x, ay = m.one ? m.one.y : m.grp[0].y; h += '<div class="here' + t.cls + '"' + anch(ax, ay, t.r[0], t.r[1]) + '">' + t.txt + '</div>'; });
-    L.labels.forEach((l) => { const o = l.m.one; h += '<div class="mlabel' + l.cls + '" data-a="dest" data-v="' + (o.alias || o.id) + '" data-testid="mlabel-' + o.id + '"' + anch(o.x, o.y, l.r[0], l.r[1]) + ';width:' + l.r[2] + 'px">' + (l.sub ? '<span>' + esc(l.txt) + '</span><em data-testid="mlabel-sub">' + esc(l.sub) + '</em>' : esc(l.txt)) + '</div>'; });
+    L.labels.forEach((l) => { const o = l.m.one; h += '<div class="mlabel' + l.cls + '" data-a="dest" data-v="' + (o.alias || o.id) + '" data-testid="mlabel-' + o.id + '"' + anch(o.x, o.y, l.r[0], l.r[1]) + ';width:' + l.r[2] + 'px' + (l.fs ? ';font-size:' + l.fs + 'px' + (l.sub ? '' : ';height:' + l.r[3] + 'px') : '') + '">' + (l.sub ? '<span>' + esc(l.txt) + '</span><em data-testid="mlabel-sub">' + esc(l.sub) + '</em>' : esc(l.txt)) + '</div>'; });
     (L.flags || []).forEach((f) => { const o = f.m.one || f.m.grp[0]; h += '<div class="wflag" data-a="dest" data-v="' + esc(f.g[0].travel) + '" data-testid="dflag-' + f.a + '" data-ids="' + esc(f.g.map((q) => q.id).join(',')) + '" title="' + esc(f.g.map((q) => q.tip || q.name).join('、')) + '"' + anch(o.x, o.y, f.r[0], f.r[1]) + ';width:' + f.r[2] + 'px">' + ico(f.g[0].icon, '旗', 14) + f.g.length + '</div>'; });
     return h;
   }
@@ -509,8 +511,7 @@
     // DEV-ART2-c：路畫在舞台畫布上面；立牌腳下那一塊把路遮掉（路走到房子腳下就停），不然墨線會從房子中間穿過去
     let mask = '', mk = '';
     if (L && standOn() && MS()) {
-      const k = MS().scaleFor(V.z), SSd = window.SHL_STAND;
-      L.marks.forEach((m) => { if (m.one.src || !MS().shows(m.one.id, V.z)) return; const a = SSd.size(SSd.artFor(m.one.id)), w = a[0] * k * 0.78 / V.z, h = a[1] * k * 0.72 / V.z, cx = m.one.x + (m.x - sx(m.one.x)) / V.z, by = m.one.y + (m.y - sy(m.one.y) + m.h / 2) / V.z; mk += '<rect x="' + R1(cx - w / 2) + '" y="' + R1(by - h) + '" width="' + R1(w) + '" height="' + R1(h) + '" rx="' + R1(w * 0.2) + '" fill="#000"/>'; });
+      L.marks.forEach((m) => { if (m.one.src || !MS().shows(m.one.id, V.z)) return; const a = MS().size(m.one.id, V.z), w = a[0] * 0.66 / V.z, h = a[1] * 0.62 / V.z, cx = m.one.x + (m.x - sx(m.one.x)) / V.z, by = m.one.y + (m.y - sy(m.one.y) + m.h / 2) / V.z; mk += '<rect x="' + R1(cx - w / 2) + '" y="' + R1(by - h) + '" width="' + R1(w) + '" height="' + R1(h) + '" rx="' + R1(w * 0.2) + '" fill="#000"/>'; });
       if (mk) { mask = '<mask id="wm-stmask" maskUnits="userSpaceOnUse" x="-20" y="-20" width="440" height="320"><rect x="-20" y="-20" width="440" height="320" fill="#fff"/>' + mk + '</mask>'; }
     }
     const svg = '<svg class="wsvg' + (on ? ' route-on' : '') + (V.z <= 3 ? ' far' : '') + '" width="' + MW + '" height="' + MH + '"><g class="wsvg-g" transform="' + gT() + '">' + mask + areas + (mask ? '<g mask="url(#wm-stmask)">' + base + top + '</g>' : base + top) + '</g></svg>';
