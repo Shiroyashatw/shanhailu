@@ -762,7 +762,7 @@
     else if (busy) { if (now - lastIdle > 100) { lastIdle = now; particles(CUR.W, now / 1000); } draw(); }
     else if (now - lastIdle > 100) { lastIdle = now; particles(CUR.W, now / 1000); draw(); }
     else if (dirty && now - lastDraw > 45) draw();
-    raf = requestAnimationFrame(loop);
+    if (!raf) raf = requestAnimationFrame(loop);   // DEV-ART3-f：迴圈中途（走完→重畫→kick）已經排過下一幀就不再排，免得多一條迴圈、每幀畫兩三次
   }
   function kick() { if (S3.fx && !raf) raf = requestAnimationFrame(loop); }
 

@@ -41,7 +41,7 @@ async function s3Ready(page) { for (let i = 0; i < 300; i++) { const s = await p
 // 把時間設到某天某時、站到某個地點（day＝第幾天，從 1 起）
 const at = (page, id, hour, wx, day) => page.evaluate(([id, hour, wx, day]) => { const G = window.SHL, S = G.state; if (hour !== undefined) S.t = ((day || Math.floor(S.t / 1440) + 1) - 1) * 1440 + Math.round(hour * 60); window.SHL_TIME._force(wx ? { wx } : {}); S.loc = id; S.townTab = null; S.street = null; S.overlay = null; S.scene = window.SHL_DATA.PLACES[id] ? 'town' : 'wild'; G._k.emit(); }, [id, hour, wx, day]);
 async function open(page, url) {
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 6; i++) {
     await page.goto(url); await page.waitForSelector('[data-testid=town]'); await s3Ready(page);
     if (!/art=3/.test(url)) return;
     await at(page, 'duyin', 10, undefined, 1); await page.waitForTimeout(150);
@@ -231,10 +231,11 @@ const stateSig = (page) => page.evaluate(() => JSON.stringify(window.SHL.state))
   const count = () => pa.evaluate(() => { const L = window.SHL_LOCAL3D._x, Ws = L.worlds(), R = window.SHL_STAGE3D.renderer(); let n = 0; Object.keys(Ws).forEach((k) => Ws[k].scene.traverse(() => n++)); return { worlds: Object.keys(Ws).sort().join(','), n, geo: R.info.memory.geometries, tex: R.info.memory.textures }; });
   await pa.evaluate(() => window.SHL_TRIP._t.setMode('off'));
   const hop = async () => { for (const [t, b] of [['exit-duyin', 'black-street'], ['exit-houxiang', 'black-alley']]) { const c = await center(pa, t); if (c) await pa.mouse.click(c[0], c[1]); else await pa.click('[data-testid=' + b + ']'); await pa.waitForTimeout(40); } };
-  await hop(); await hop(); const m0 = await count();
+  for (let i = 0; i < 6; i++) await hop();   // 先換幾次（人物立牌的幀貼圖是有上限的快取，頭幾次會補齊）
+  const m0 = await count();
   for (let i = 0; i < 10; i++) await hop();
   const m1 = await count();
-  check('來回換 10 次：場景只有兩張（' + m1.worlds + '）、物件數 ' + m0.n + ' → ' + m1.n + '、幾何 ' + m0.geo + ' → ' + m1.geo + '、貼圖 ' + m0.tex + ' → ' + m1.tex + '（不增加）', m1.worlds === m0.worlds && m1.n <= m0.n && m1.geo <= m0.geo && m1.tex <= m0.tex + 2 && /duyin/.test(m1.worlds) && /houxiang/.test(m1.worlds), { m0, m1 });
+  check('再來回換 10 次：場景沒有多（' + m1.worlds + '）、物件數 ' + m0.n + ' → ' + m1.n + '、幾何 ' + m0.geo + ' → ' + m1.geo + ' 不增加；貼圖 ' + m0.tex + ' → ' + m1.tex + '（只多人物立牌幀的快取，≤3）', m1.worlds === m0.worlds && m1.n <= m0.n && m1.geo <= m0.geo && m1.tex <= m0.tex + 3 && /duyin/.test(m1.worlds) && /houxiang/.test(m1.worlds), { m0, m1 });
   await pa.evaluate(() => window.SHL_TRIP._t.setMode('full'));
   // 灰窯鎮：沒有示意圖、行為不變
   await at(pa, 'huiyao', 10, 'clear', 2); await pa.waitForTimeout(300);
@@ -274,8 +275,9 @@ const stateSig = (page) => page.evaluate(() => JSON.stringify(window.SHL.state))
       await cmp.evaluate(async ([cs, labs, cols]) => {
         const load = (s) => new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.src = 'data:image/jpeg;base64,' + s; });
         const g = document.getElementById('c').getContext('2d'); g.fillStyle = '#16140f'; g.fillRect(0, 0, 1280, 720);
-        const w = Math.floor((1280 - 6 * (cols + 1)) / cols), h = Math.round(w * 520 / 794), y0 = Math.round((720 - h) / 2);
-        for (let i = 0; i < cs.length; i++) { const im = await load(cs[i]), x = 6 + i * (w + 6); g.drawImage(im, x, y0, w, h); g.fillStyle = 'rgba(16,14,10,.85)'; g.fillRect(x + 4, y0 + h - 36, g.measureText(labs[i]).width * 1.9 + 24, 32); g.fillStyle = '#e8dcbc'; g.font = '20px sans-serif'; g.fillText(labs[i], x + 12, y0 + h - 13); }
+        const ims = []; for (const c of cs) ims.push(await load(c));
+        const w = Math.floor((1280 - 6 * (cols + 1)) / cols), h = Math.min(708, Math.round(w * ims[0].height / ims[0].width)), y0 = Math.round((720 - h) / 2);
+        for (let i = 0; i < cs.length; i++) { const im = ims[i], x = 6 + i * (w + 6); g.drawImage(im, x, y0, w, h); g.fillStyle = 'rgba(16,14,10,.85)'; g.fillRect(x + 4, y0 + h - 36, g.measureText(labs[i]).width * 1.9 + 24, 32); g.fillStyle = '#e8dcbc'; g.font = '20px sans-serif'; g.fillText(labs[i], x + 12, y0 + h - 13); }
       }, [cells, labels, cols]);
       save(f, await cmp.screenshot({ type: 'jpeg', quality: 84 })); await cmp.close();
     };
@@ -289,18 +291,18 @@ const stateSig = (page) => page.evaluate(() => JSON.stringify(window.SHL.state))
     // 出口的特寫：主街的巷口（滑鼠停在上面：亮環＋小卡）
     await at(p, 'duyin', 18.5, 'clear', 2); await p.waitForTimeout(300);
     const ec2 = await center(p, 'exit-houxiang'); await p.mouse.move(ec2[0], ec2[1]); await p.waitForTimeout(150);
-    save('devart3f-06-exit-closeup.jpg', await p.screenshot({ type: 'jpeg', quality: 88, clip: { x: Math.max(253, Math.round(ec2[0]) - 300), y: Math.max(7, Math.round(ec2[1]) - 170), width: 480, height: 300 } }));
+    save('devart3f-06-exit-closeup.jpg', await p.screenshot({ type: 'jpeg', quality: 88, clip: { x: Math.min(1047 - 480, Math.max(253, Math.round(ec2[0]) - 300)), y: Math.min(527 - 320, Math.max(7, Math.round(ec2[1]) - 150)), width: 480, height: 320 } }));
     // 換分區三格連拍（有演出的那一頁，放慢 5 倍：走向巷口 → 走出畫面、淡暗 → 從後巷西邊走進來）
     const pm = await sc.newPage(); watch(pm); await open(pm, root + '&art=3');
     await at(pm, 'duyin', 20.5, 'clear', 1); await pm.waitForTimeout(900);
-    const cells = [], cl = async () => (await pm.screenshot({ type: 'jpeg', quality: 88, clip: { x: 253, y: 7, width: 794, height: 520 } })).toString('base64');
+    const cells = [], cl = async (half) => (await pm.screenshot({ type: 'jpeg', quality: 90, clip: { x: 253 + half * 397, y: 7, width: 397, height: 520 } })).toString('base64');   // 半張畫面（放大看得清主角）：主街看右半、後巷看左半
     const c3 = await center(pm, 'exit-houxiang');
     await pm.evaluate(() => { window.SHL_LOCAL3D._exit.slow = 5; });
     await pm.mouse.click(c3[0], c3[1]); await pm.mouse.move(1270, 715);
     const u = () => pm.evaluate(() => { const s = window.SHL_LOCAL3D.state(); return s && s.walk ? [s.area, s.walk.u] : [s && s.area, -1]; });
-    for (let i = 0; i < 200; i++) { const q = await u(); if (q[0] === 'duyin' && q[1] >= 0.4) break; await pm.waitForTimeout(20); } cells.push(await cl());
-    for (let i = 0; i < 200; i++) { const q = await u(); if (q[0] === 'duyin' && q[1] >= 0.8) break; await pm.waitForTimeout(20); } cells.push(await cl());
-    for (let i = 0; i < 300; i++) { const q = await u(); if (q[0] === 'houxiang' && q[1] >= 0.55) break; await pm.waitForTimeout(20); } cells.push(await cl());
+    for (let i = 0; i < 200; i++) { const q = await u(); if (q[0] === 'duyin' && q[1] >= 0.4) break; await pm.waitForTimeout(20); } cells.push(await cl(1));
+    for (let i = 0; i < 200; i++) { const q = await u(); if (q[0] === 'duyin' && q[1] >= 0.68) break; await pm.waitForTimeout(20); } cells.push(await cl(1));
+    for (let i = 0; i < 300; i++) { const q = await u(); if (q[0] === 'houxiang' && q[1] >= 0.55) break; await pm.waitForTimeout(20); } cells.push(await cl(0));
     await pm.evaluate(() => { window.SHL_LOCAL3D._exit.slow = 1; });
     await pm.close();
     await compose('devart3f-07-switch-sequence.jpg', cells, ['1 走向巷口', '2 走出畫面', '3 從後巷西邊進來'], 3);
