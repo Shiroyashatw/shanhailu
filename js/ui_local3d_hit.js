@@ -331,7 +331,7 @@
       }
       // 小地點自己的建築（礦戶的矮屋、收料）
       Array.from(el.children).filter((e) => e.classList.contains('bld')).forEach((e, i) => {
-        const b = I.blds && I.blds[i]; if (!b) return;
+        const b = (I.blds && I.blds[i]) || W.boxes[e.getAttribute('data-v')]; if (!b) return;   // DEV-ART3-f：擺設表畫了的（後巷）照 W.boxes
         const o = boxObj(W, 'bld:' + loc + ':' + i, b, [(b[0] + b[3]) / 2, b[5] + 0.5]); tag(e, o.key, 'bld'); place(W, e, b);
       });
       actList(el);
@@ -374,7 +374,7 @@
     // 不在這個小地點的採集物件收起來
     (H.cur || []).forEach((o) => { if (seen.indexOf(o) < 0 && o.g) o.g.visible = false; });
     H.cur = seen;
-    rings(W, seen);
+    rings(W, seen.concat(H.extra || []));   // extra：DEV-ART3-f 分區的出口（js/ui_local3d_exit.js）
     if (!H.camp) { H.fx.smoke.visible = false; W.fireLight.userData.base = 0; W.fireLight.intensity = 0; }
     // 重畫之後：還停在同一個東西上就把小卡補回來
     if (HLEL && !HLEL.isConnected) { const k = HLEL.getAttribute('data-o3'), n = k && el.querySelector('[data-o3="' + k + '"]'); HLEL = null; if (n && (n.matches(':hover') || n === document.activeElement)) hover(n); else hover(null); }

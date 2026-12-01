@@ -123,7 +123,7 @@
       ['forge', 9.3, 0.9], ['anvil', 8.6, 2.8], ['rack', 4.9, 2.2], ['coal', 10.0, 2.7], ['ore', 6.2, 4.7],
       ['dryrack', -9.6, 6.6], ['cauldron', -5.6, 6.9], ['jar', -10.1, 5.6], ['tuft', -10.1, 3.9],
       ['hides', -2.4, 5.0], ['vat', -2.2, 6.5],
-      ['woodpile', 9.4, -1.6], ['crate', 4.6, 6.4], ['barrel', 5.2, 6.2], ['deadtree', 3.4, 5.6], ['tree', 10.0, -1.0], ['tree', -9.8, 7.1],
+      ['cart', 9.4, -1.6], ['crate', 4.6, 6.4], ['barrel', 5.2, 6.2], ['deadtree', 3.4, 5.6], ['tree', 10.0, -1.0], ['tree', -9.8, 7.1],
       ['tuft', 1.7, 6.4], ['tuft', -1.7, 6.9], ['tuft', 9.2, 6.6], ['tuft', -4.4, 2.6], ['tuft', 4.2, -1.4],
       // 北坡窯場（柵外）：三座窯、灰堆
       ['kiln', -3.8, -10.2, 1.25], ['kiln', 3.6, -10.6, 1.4], ['kiln', 7.2, -10.0, 1.0], ['ashheap', -8.2, -10.4, 1.6], ['ashheap', 10.4, -10.8, 1.5], ['ashheap', 0.2, -9.9, 0.8],
@@ -510,7 +510,7 @@
     const f = {
       rock: (x, y) => { const s = Math.floor(y / 5 + n(x, y) * 1.5); return C('rock')[Math.max(0, Math.min(5, 1 + (s % 4) + (n(x * 2, y) > 0.7 ? 1 : 0) - ((y + Math.floor(x / 9)) % 5 === 4 ? 1 : 0)))]; },
       crag: (x, y) => { const s = Math.floor(y / 4 + n(x, y) * 2); return [[78, 72, 68], [96, 90, 84], [116, 108, 100], [136, 128, 118], [156, 148, 136]][Math.max(0, Math.min(4, 1 + (s % 3) + (n(x * 2, y) > 0.68 ? 1 : 0) - ((y + Math.floor(x / 7)) % 6 === 5 ? 1 : 0)))]; },   // DEV-ART3-c 礦脈露頭的母岩：灰的、有層理（再染礦色）
-      dark: (x, y) => { const v = n(x, y); return (r() < 0.012 ? C('dark')[4] : C('dark')[Math.floor(v * 3.99)]); },
+      dark: (x, y) => { const v = n(x, y); return (r() < 0.012 ? C('dark')[3] : C('dark')[Math.floor(v * 3.99)]); },
       slag: (x, y) => pick(C('slag') || PAL.chishi.slag, n(x, y) * 0.6 + r() * 0.4, x, y, 0.6),
       brick: (x, y) => { const row = Math.floor(y / 3), ox = (row % 2) * 3; if (y % 3 === 2 || (x + ox) % 6 === 0) return [44, 30, 22]; return C('brick')[1 + ((Math.floor((x + ox) / 6) + row * 2) % 3)]; },
       timber: (x, y) => C('wood')[(y % 4 === 0) ? 0 : 1 + ((Math.floor(x / 7) + y) % 3 === 0 ? 1 : 0) + (n(x, y) > 0.6 ? 1 : 0)],

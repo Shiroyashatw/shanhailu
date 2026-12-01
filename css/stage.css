@@ -200,3 +200,23 @@
 
 /* 主對話合併 DEV-ART2-g 時補：視角飛行、拖曳途中，路上地景的名字跟其他名牌一樣先藏起來（css/style.css 的 .wmap.moving 那條沒列到新加的 .wlm；tests/e2e.js「大陸圖：文字無溢出欄外」會在飛行途中量到畫面外的字） */
 .wmap.moving .wlm { visibility: hidden; }
+
+/* DEV-ART3-f 大地方分區：畫面邊緣的出口（巷口、門洞；寫著通往哪裡）、城內示意圖、換分區的淡出淡入 */
+.lc3 .lc3ex { z-index: 4; }
+.lc3 .lc3ex > span:last-child { display: none; }
+.lc3exl { position: absolute; left: 50%; top: -4px; transform: translate(-50%, -100%); white-space: nowrap; padding: 2px 9px; font-family: var(--serif); font-size: 13px; line-height: 18px; color: #f6f0e2; background: rgba(30, 24, 18, .84); border: 1px solid rgba(244, 213, 138, .75); pointer-events: none; }
+.lc3exl b { font-weight: 700; }
+.lc3exl em { margin-left: 6px; font-style: normal; color: #ff9a8a; }
+.lc3ex.lock .lc3exl { color: #b8b0a2; border-color: rgba(184, 176, 162, .5); }
+.lc3ex:hover .lc3exl, .lc3ex:focus-visible .lc3exl { border-color: #f4d58a; color: #fff3d0; }
+.lc3map { position: absolute; left: 6px; bottom: 8px; z-index: 6; padding: 3px 6px 6px; background: rgba(16, 15, 12, .8); border: 1px solid rgba(236, 229, 212, .35); }
+.lc3map .lc3mt { display: block; font-size: 11px; line-height: 15px; color: var(--ink-2); font-family: var(--serif); font-weight: 400; margin-bottom: 3px; }
+.lc3mg { position: relative; }
+.lc3mg > i { position: absolute; background: rgba(236, 229, 212, .5); }
+.lc3mb { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 3px; font-size: 12px; line-height: 14px; font-family: var(--serif); color: #1e1b17; background: rgba(236, 229, 212, .92); border: 1px solid rgba(43, 38, 32, .6); cursor: pointer; }
+.lc3mb:hover { border-color: #a8332a; color: #a8332a; }
+.lc3mb.on { background: #a8332a; color: #f6f0e2; border-color: #a8332a; cursor: default; }
+.lc3mb.dis { background: rgba(120, 114, 104, .65); color: #2e2a24; cursor: not-allowed; }
+.lc3mb small { font-size: 9px; line-height: 10px; max-width: 70px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.lc3fade { position: fixed; z-index: 50; pointer-events: none; background: #050608; opacity: 0; }
+.wildscene .lc3map { bottom: 36px; }

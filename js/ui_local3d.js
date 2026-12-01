@@ -9,7 +9,8 @@
  * ・區內走動：結算完的 HOOKS.lastTrip 是區內走動時，主角沿街走過去（長度同趕路公式、選單「快」減半；點一下、空白鍵、Esc 跳過），鏡頭輕輕跟。
  *   不播：?fx=0、系統要求減少動態、選單「趕路演出：不演」。
  * ・fx=0：只畫靜態一幀，不開動畫迴圈。畫面沒變時不重畫（閒置時每 0.1 秒更新一次煙與火光）。
- * ・退回：立體場景失敗（沒有 WebGL、載不到、太慢）→ 交回 js/ui_local.js。 */
+ * ・退回：立體場景失敗（沒有 WebGL、載不到、太慢）→ 交回 js/ui_local.js。
+ * ・DEV-ART3-f 大地方分區：cfgOf 照 SD.DISTRICT 把一個地點對到它那個分區的擺設表（渡陰關＝主街 duyin、後巷 houxiang）；出口與示意圖在 js/ui_local3d_exit.js。 */
 'use strict';
 
 (function () {
@@ -26,7 +27,8 @@
     if (!S3.wanted() || S3.status() === 'failed') return null;
     if (!S || !(S.scene === 'wild' || (S.scene === 'town' && !S.townTab))) return null;
     const ST = SITES(); if (!ST || !ST.areaOf) return null;
-    const a = ST.areaOf(S.loc), A = SD.AREA[a]; if (!A || !A.spots[S.loc]) return null;
+    const a0 = ST.areaOf(S.loc), dz = SD.DISTRICT && SD.DISTRICT[a0], pt = dz && dz.parts[S.loc];   // DEV-ART3-f：大地方分區（一個分區一張擺設表）
+    const a = pt ? pt.area : a0, A = SD.AREA[a]; if (!A || !A.spots[S.loc]) return null;
     return { a, A, town: S.scene === 'town', h: S.scene === 'town' ? 520 : 480 };   // DEV-ART3-c：野外的行動列收成清單，場景長高一點（原 404；再高就超過每幀 50ms）
   }
 
@@ -83,8 +85,9 @@
         if (ch === 3) F[o + 3] += f; else { F[o] += c.r * f; F[o + 1] += c.g * f; F[o + 2] += c.b * f; }
       }
     };
-    A.lights.forEach((l) => pool(l[0], l[2], l[3], l[4] * 0.55, l[5] * (A.reach || 1) * 0.8, l[6] ? 3 : 0));
-    Object.keys(A.blds || {}).forEach((id) => { const B = A.blds[id]; if (B.wins || B.door === 'shop' || B.door === 'double') [-0.3, 0.3].forEach((f) => pool(B.x + B.w * f, B.z + B.d / 2 + 0.7, 0xffa860, 0.28, 2.2, 0)); });
+    const sh = W.shut || {};   // DEV-ART3-f：關著的店不透光
+    A.lights.forEach((l) => { if (!sh[l[7]]) pool(l[0], l[2], l[3], l[4] * 0.55, l[5] * (A.reach || 1) * 0.8, l[6] ? 3 : 0); });
+    Object.keys(A.blds || {}).forEach((id) => { const B = A.blds[id]; if (!sh[id] && (B.wins || B.door === 'shop' || B.door === 'double')) [-0.3, 0.3].forEach((f) => pool(B.x + B.w * f, B.z + B.d / 2 + 0.7, 0xffa860, 0.28, 2.2, 0)); });
     (A.glow || []).forEach((g) => pool(g[0], g[1], g[2], g[3], g[4], g[5] ? 3 : 0));
     const b = new Uint8Array(w * h * 4); for (let i = 0; i < F.length; i++) b[i] = Math.min(255, Math.round(F[i] * 128));   // 存一半：著色器 ×2（uLK）
     const t = new T.DataTexture(b, w, h); t.magFilter = T.LinearFilter; t.minFilter = T.LinearFilter; t.needsUpdate = true;
@@ -441,6 +444,22 @@
       case 'watchtower': { [[-0.6, -0.6], [0.6, -0.6], [-0.6, 0.6], [0.6, 0.6]].forEach(([a, b]) => postM(3.2, a, b)); add(mesh(boxU(1.6, 0.12, 1.6), wood), 0, 3.0, 0);
         [-0.75, 0.75].forEach((b) => add(mesh(boxU(1.6, 0.45, 0.06), wood), 0, 3.3, b)); add(mesh(roofGeo('pyramid', 1.6, 1.6, 0.8, 0.2), [phong({ map: tx(ART.roofTex('plank', pal, 40, 24, 9)), side: T.DoubleSide }), dark]), 0, 3.9, 0);
         [[-0.6, 0.6], [0.6, 0.6]].forEach(([a, b]) => postM(0.9, a, b).position.y = 3.45); break; }
+      // DEV-ART3-f 渡陰關：藥攤的大傘、募兵的桌、官道的廢烽台、關外的亂石、後巷的牆、空攤架
+      case 'parasol': { const cl = ART.cnv(16, 8), cg = cl.getContext('2d'); for (let i = 0; i < 16; i += 2) { cg.fillStyle = (i / 2) % 2 ? '#7a3424' : '#b07a3a'; cg.fillRect(i, 0, 2, 8); } cg.fillStyle = 'rgba(0,0,0,.35)'; cg.fillRect(0, 7, 16, 1);
+        add(mesh(new T.CylinderGeometry(0.05, 0.05, 2.3, 5), dark), 0, 1.15, -0.2); const cn = add(mesh(new T.ConeGeometry(1.45, 0.55, 8, 1, true), phong({ map: tx(cl), side: T.DoubleSide })), 0, 2.2, -0.2); cn.rotation.y = 0.2;
+        add(mesh(boxU(1.7, 0.1, 0.8), wood), 0, 0.72, 0.15); [[-0.75, -0.2], [0.75, -0.2], [-0.75, 0.5], [0.75, 0.5]].forEach(([a, b]) => add(mesh(new T.BoxGeometry(0.08, 0.7, 0.08), wood), a, 0.35, b));
+        [[-0.5, '#c9b48a'], [-0.1, '#5e7a8a'], [0.3, '#7a8a5a'], [0.6, '#8e3426']].forEach(([a, c]) => add(mesh(new T.BoxGeometry(0.22, 0.16, 0.22), phong({ color: new T.Color(c) })), a, 0.85, 0.2)); break; }
+      case 'recruit': { const cl = phong({ color: new T.Color(pal.accent || '#24364e') }); add(mesh(boxU(2.0, 0.1, 0.8), wood), 0, 0.78, 0); add(mesh(new T.BoxGeometry(2.0, 0.55, 0.04), cl), 0, 0.5, 0.4);
+        [[-0.9, -0.35], [0.9, -0.35]].forEach(([a, b]) => add(mesh(new T.BoxGeometry(0.08, 0.75, 0.08), wood), a, 0.38, b)); add(mesh(new T.BoxGeometry(0.5, 0.03, 0.34), phong({ color: 0xd8cdb5 })), -0.3, 0.85, 0); add(mesh(new T.BoxGeometry(0.06, 0.2, 0.06), dark), 0.4, 0.92, 0.05);
+        add(mesh(boxU(0.5, 0.45, 0.4), wood), 0, 0.23, -0.8); break; }
+      case 'beacon': { const st = matC(W, 'ashlar', () => phong({ map: rep('ashlar', pal) })); add(mesh(boxU(2.4, 2.2, 2.2), st), 0, 1.1, 0); add(mesh(boxU(1.6, 0.9, 1.5), st), -0.3, 2.65, -0.2).rotation.y = 0.12;
+        add(mesh(boxU(0.9, 0.5, 0.8), st), 0.75, 2.35, 0.55).rotation.z = 0.3; add(mesh(new T.BoxGeometry(1.2, 0.12, 1.0), phong({ color: 0x1a1816 })), -0.3, 3.12, -0.2);
+        add(mesh(new T.BoxGeometry(0.1, 1.4, 0.1), dark), 0.2, 3.6, -0.3).rotation.z = 0.35; [[1.5, 0.9, 0.35], [-1.4, 1.0, 0.3], [0.9, -1.3, 0.25]].forEach(([a, b, r0]) => add(mesh(new T.DodecahedronGeometry(r0, 0), st), a, r0 * 0.5, b)); break; }
+      case 'scree': { const st = phong({ map: rep('stone', pal), flatShading: true }); [[0, 0, 0.9], [1.3, 0.6, 0.6], [-1.1, 0.5, 0.7], [0.5, -0.9, 0.5], [-0.4, 1.2, 0.4], [1.8, -0.4, 0.35]].forEach(([a, b, r0], i) => { const m = add(mesh(new T.DodecahedronGeometry(r0, 0), st), a, r0 * 0.45, b); m.rotation.set(i, i * 2, 0); m.scale.y = 0.7; }); break; }
+      case 'lanewall': { const [L, h, th] = [p[3], p[4], p[5]], wm = matC(W, 'lanewall', () => phong({ map: rep('brick', pal) })), cap = matC(W, 'wallcap', () => phong({ map: rep('stone', pal) }));
+        add(mesh(boxU(L, h, th), wm), 0, h / 2, 0); add(mesh(boxU(L + 0.1, 0.12, th + 0.16), cap), 0, h + 0.06, 0); break; }
+      case 'stall': { add(mesh(boxU(1.5, 0.08, 0.7), wood), 0, 0.8, 0); [[-0.68, -0.3], [0.68, -0.3], [-0.68, 0.3], [0.68, 0.3]].forEach(([a, b]) => add(mesh(new T.BoxGeometry(0.07, 0.8, 0.07), wood), a, 0.4, b));
+        add(mesh(new T.BoxGeometry(1.4, 0.04, 0.6), phong({ color: 0x2a2420 })), 0, 0.3, 0); break; }
     }
     return bake(G);
   }
@@ -463,7 +482,17 @@
     bm.position.set(0, 5.4, Gd.z0 + 1.5); scene.add(bm); W.backMat = bm.material;
     // 房子
     const blds = A.blds || {};
-    Object.keys(blds).forEach((id, i) => { const h = house(W, blds[id], pal, 101 + i * 17); scene.add(h.g); W.boxes[id] = h.box; });
+    W.bwin = {}; W.shutters = {};
+    Object.keys(blds).forEach((id, i) => { const n0 = W.winMats.length, h = house(W, blds[id], pal, 101 + i * 17); scene.add(h.g); W.boxes[id] = h.box; W.bwin[id] = W.winMats.slice(n0); });
+    // DEV-ART3-f：畫成擺件的建築與關門的外框（點擊框對這一塊）；會關門的店：門口一片門板（關著才看得見）
+    Object.assign(W.boxes, A.marks || {});
+    (A.shut || []).forEach((id) => {
+      const B0 = blds[id]; if (!B0) return;
+      const B = styled(B0, St, 0), q = ART.openings(B, 'front').find((o) => o.k === 'door'); if (!q) return;
+      const G = new T.Group(), wd = matC(W, 'shutter', () => phong({ map: rep('timber', pal) })), dk = matC(W, 'dark2', () => phong({ color: 0x2a1e14 }));
+      blk(G, q.w, q.h, 0.05, 0, q.h / 2, 0, wd, false); [0.25, 0.75].forEach((f) => blk(G, q.w + 0.02, 0.07, 0.07, 0, q.h * f, 0.04, dk, false));
+      G.position.set(B0.x + q.x, (B0.base || 0) + q.y, B0.z + B0.d / 2 - INSET + 0.05); G.visible = false; scene.add(G); W.shutters[id] = G;
+    });
     if (A.gate) { // 鎮口牌樓
       const g = A.gate, G = new T.Group(), red = phong({ color: 0x5a2418 }), dk = phong({ color: 0x2a1e14 });
       [-1, 1].forEach((s) => { const p = mesh(new T.BoxGeometry(0.3, g.h, 0.3), red); p.position.set(s * g.w / 2, g.h / 2, 0); G.add(p); const ft = mesh(boxU(0.5, 0.3, 0.5), phong({ map: rep('stone', pal) })); ft.position.set(s * g.w / 2, 0.15, 0); G.add(ft); });
@@ -489,7 +518,6 @@
     (A.rocks || []).forEach((r, i) => {
       const [x, z, w, d, h, kind, lean] = r, m = mesh(crag(w, h, d, i * 7 + 3, lean || 0, z < -11), kind === 'dark' ? darkM : rockM);
       m.position.set(x, h / 2, z); m.rotation.y = ((i * 37) % 9 - 4) * 0.03; scene.add(m);
-      if (kind === 'dark') for (let k = 0; k < 4; k++) { const v = mesh(new T.BoxGeometry(0.06, 0.06, 0.02), phong({ color: 0x6f8aa6, emissive: new T.Color(0x6f8aa6), emissiveIntensity: 0.4 }), false); v.position.set(x + (k - 1.5) * w * 0.2, h * (0.3 + 0.15 * k), z + d / 2 + 0.02); scene.add(v); }
       if (z < -11) return;
       const rr = ART.rng(i * 31 + 9);
       for (let k = 0; k < Math.round(w * 0.8); k++) {   // 碎石：避開坑口；全部併成一個 mesh（少畫幾次）
@@ -526,6 +554,7 @@
     });
     // 擺件與小地點的擺件
     (A.props || []).forEach((p, i) => scene.add(prop(W, A, pal, p, i + 1)));
+    W.ownG = {}; Object.keys(A.owned || {}).forEach((id, j) => { const G = W.ownG[id] = new T.Group(); A.owned[id].forEach((p, i) => G.add(prop(W, A, pal, p, 300 + j * 20 + i))); scene.add(G); });   // DEV-ART3-f：那一棟開著才擺出來
     Object.keys(A.spots).forEach((id, i) => { const s = A.spots[id]; if (s.prop) { scene.add(prop(W, A, pal, [s.prop, s.at[0], s.at[1]], 50 + i)); W.spotTop[id] = s.prop === 'toll' ? 3.2 : 3.0; } else if (s.top) W.spotTop[id] = s.top; });
     // 光
     W.hemi = new T.HemisphereLight(0xffffff, 0x444444, 0.5); scene.add(W.hemi);
@@ -558,6 +587,7 @@
     W.pc = newFig(W); W.pc.visible = true; W.ghost = ghostOf(W, W.pc);
     W.npcs = [];   // 有名字的人：要幾個生幾個（seat）
     W.walkers = [];   // 路人：要幾個生幾個（js/stage3d_folk.js walkersOn）
+    W.decor = (A.decor || []).map((d) => { const m = newFig(W); m.position.set(d[0], 0, d[1]); m.userData = { v: d[3], dir: d[2], owner: d[4], o3ov: 1 }; setFig(m, d[2], 0, false, d[3]); return m; });   // DEV-ART3-f：不可點的背景人
     // 鏡頭
     W.cam = new T.PerspectiveCamera(A.cam.fov, VW / 520, 1, 140);
     X.onBuild.forEach((f) => f(W));   // DEV-ART3-c：互動物件
@@ -586,7 +616,7 @@
   }
   function applyMood(W, md) {
     const [phase, wx, hour] = md, m = SD.MOOD[phase] || SD.MOOD.day, x = SD.WX[wx] || {}, A = W.A, Lt = W.St.light || {};
-    W.mood = md; W.phase = phase; W.wx = x;
+    W.mood = md; W.phase = phase; W.wx = x; W.shutSig = null;   // DEV-ART3-f：窗的亮度重設了，營業時辰要再套一次
     // DEV-ART3-d：太陽暖、天光冷（MOOD）；風格表的光的性格再推一把（tint 偏色、fog 霧濃淡、contrast 對比、mist 貼地薄霧）
     W.sun.color.setHex(m.sun[0]); if (Lt.tint) W.sun.color.lerp(new T.Color(Lt.tint), Lt.tintK || 0.25);
     W.sun.intensity = m.sun[1] * (x.sun || 1) * (Lt.sun || 1);
@@ -626,6 +656,20 @@
     W.blobMat.opacity = phase === 'night' ? 0.3 : 0.18 + 0.2 * Math.min(1, sunI);
     W.post = { bloom: m.post.bloom * (Lt.bloom || 1), th: m.post.th, lift: m.post.lift.map((v) => v - (ct - 1) * 0.03), gain: m.post.gain.map((v, i) => v * g.gain[i] * (1 + (ct - 1) * 0.6) * ((Lt.gain || [1, 1, 1])[i])), sat: m.post.sat * g.sat * (x.sat || 1) * (phase === 'night' ? 1 : Lt.sat || 1), vig: 0.36, band: 0.32, dof: 0.6, focus: 0.5 };
     particles(W, 0);
+  }
+
+  // DEV-ART3-f 營業時辰：關著的店門板上著、窗與燈熄、攤上不擺貨；夜裡的背景人跟著那一棟（照 G.isOpen，規則不在這裡）
+  function openState(W, S) {
+    const A = W.A, G = window.SHL; if (!A.shut && !A.decor) return;
+    const sh = {}; (A.shut || []).forEach((id) => { sh[id] = !!(G && G.isOpen && !G.isOpen(id, S.t)); });
+    const sig = JSON.stringify(sh);
+    W.decor.forEach((m) => (m.visible = !m.userData.owner || !sh[m.userData.owner]));
+    if (sig === W.shutSig) return;
+    W.shutSig = sig; W.shut = sh;
+    Object.keys(W.shutters).forEach((id) => (W.shutters[id].visible = !!sh[id]));
+    Object.keys(W.ownG).forEach((id) => (W.ownG[id].visible = !sh[id]));
+    const m = SD.MOOD[W.phase] || SD.MOOD.day; Object.keys(W.bwin).forEach((id) => W.bwin[id].forEach((mt) => (mt.emissiveIntensity = sh[id] ? 0 : m.win)));
+    if (A.shut) { if (W.lampTex) W.lampTex.dispose(); W.lampTex = lampMap(W); }
   }
 
   // ================== 鏡頭、投影 ==================
@@ -698,7 +742,7 @@
     U.uP1.value.set(f ? f.position.x : 0, f ? f.position.y : -99, f ? f.position.z : 0, f ? f.intensity * 0.6 : 0);
     U.uBounce.value.copy(W.bounce); U.uRim.value.copy(W.rim); U.uSunD.value.fromArray(W.sunDir).normalize();
     U.uMist.value.fromArray(W.mist); U.uMistD.value.set(W.Dd - 6, W.Dd + 14);
-    const figs = [W.pc].concat(W.npcs, W.walkers, W.fkFigs || []);   // fkFigs：DEV-ART3-e 演進門的人
+    const figs = [W.pc].concat(W.npcs, W.walkers, W.fkFigs || [], W.decor || []);   // fkFigs：DEV-ART3-e 演進門的人；decor：DEV-ART3-f 背景人
     let n = 0;
     figs.forEach((m) => {
       m.castShadow = false; if (!m.visible) return;
@@ -718,7 +762,7 @@
     else if (busy) { if (now - lastIdle > 100) { lastIdle = now; particles(CUR.W, now / 1000); } draw(); }
     else if (now - lastIdle > 100) { lastIdle = now; particles(CUR.W, now / 1000); draw(); }
     else if (dirty && now - lastDraw > 45) draw();
-    raf = requestAnimationFrame(loop);
+    if (!raf) raf = requestAnimationFrame(loop);   // DEV-ART3-f：迴圈中途（走完→重畫→kick）已經排過下一幀就不再排，免得多一條迴圈、每幀畫兩三次
   }
   function kick() { if (S3.fx && !raf) raf = requestAnimationFrame(loop); }
 
@@ -735,7 +779,7 @@
   }
   function seatAll(W, ids, loc) {
     const A = W.A, F = A.fence, xs = F.map((f) => [f[0], f[2]]).flat(), zs = F.map((f) => [f[1], f[3]]).flat();
-    const X0 = Math.min.apply(null, xs) + 0.4, X1 = Math.max.apply(null, xs) - 0.4, Z0 = Math.min.apply(null, zs) + 0.5, Z1 = Math.max.apply(null, zs) - 0.4;
+    const [X0, Z0, X1, Z1] = A.bounds || [Math.min.apply(null, xs) + 0.4, Math.min.apply(null, zs) + 0.5, Math.max.apply(null, xs) - 0.4, Math.max.apply(null, zs) - 0.4];   // DEV-ART3-f：沒有柵的地方照 bounds
     const sp = standOf(A, loc), pc = { x: sp[0], z: sp[1] }, taken = [[pc.x, pc.z]], out = [];   // 讓開主角站的那一點（走動時人不跟著跳）
     const ok = (x, z) => x > X0 && x < X1 && z > Z0 && z < Z1 && taken.every((t) => Math.hypot(t[0] - x, t[1] - z) >= GAP - 1e-6) &&
       !(Math.abs(x - pc.x) < GAP * 0.8 && z < pc.z && z > pc.z - 2.4 * GAP) &&   // 主角頭上有小地點的名牌：正後方不站人
@@ -789,8 +833,10 @@
     const pcr = figRect(W, W.pc), here = { x: pcr.x + pcr.w / 2, y: pcr.y + pcr.h };
     const row = el.querySelector('[data-testid=spots]');
     CUR.tags = {};
+    let far = 0;
     if (row) row.querySelectorAll('[data-a=spot]').forEach((b) => {
-      const id = b.getAttribute('data-v'), s = A.spots[id]; if (!s) return;
+      const id = b.getAttribute('data-v'), s = A.spots[id];
+      if (!s) { b.style.left = px(250 + 96 * far++); b.style.top = px(C.h - (C.town ? 34 : 62)); return; }   // DEV-ART3-f：同一區、別的分區畫面上的小地點：收在左下
       let p;
       if (id === S.loc && !s.prop && !s.top) p = [here.x, pcr.y - 6];
       else { const ht = W.spotTop[id] || 2.2, q = scr(W, s.at[0], ht, s.at[1]); p = [q[0], q[1] - 4]; }
@@ -851,6 +897,13 @@
     WALK = { P: { pts: [a, to], len: d }, L: clamp(d * 0.2, 0.35, 1.2) * (M === 'fast' ? 0.5 : 1), prog: 0, last: performance.now(), then };
     veil(); stepWalk(performance.now()); kick();
   }
+  // DEV-ART3-f：沿一串點走 L 秒（換分區時走出、走進畫面邊緣）；then＝走完做的事（沒有＝重畫）
+  function walkPts(pts, L, then) {
+    if (WALK) endWalkQuiet();
+    let len = 0; for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    WALK = { P: { pts, len }, L, prog: 0, last: performance.now(), then };
+    veil(); stepWalk(performance.now()); kick();
+  }
   function walkPos(P, u) {
     let d = u * P.len;
     for (let i = 1; i < P.pts.length; i++) { const a = P.pts[i - 1], b = P.pts[i], s = Math.hypot(b[0] - a[0], b[1] - a[1]); if (d <= s || i === P.pts.length - 1) { const f = s ? clamp(d / s, 0, 1) : 1; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, b[0] - a[0], b[1] - a[1]]; } d -= s; }
@@ -899,6 +952,8 @@
     if (fresh && WALK) endWalkQuiet();
     CUR = { W, el, S, C };
     const md = moodNow(); if (!W.mood || W.mood.join() !== [md[0], md[1], Math.round(md[2] * 2) / 2].join()) applyMood(W, [md[0], md[1], Math.round(md[2] * 2) / 2]);
+    openState(W, S);
+    const en = X.entry; if (en) { X.entry = null; if (en.loc === S.loc) W.pcAt = { loc: S.loc, p: en.p }; }   // DEV-ART3-f：從別的分區走過來的，站在進來的那一邊
     const pa = W.pcAt; if (pa && pa.loc !== S.loc) W.pcAt = null;   // DEV-ART3-c：主角站在剛點過的物件旁（換了小地點就回站位）
     const st = W.pcAt ? W.pcAt.p : standOf(W.A, S.loc), night = W.phase === 'night';
     W.pc.position.set(st[0], 0, st[1]); setFig(W.pc, 0, 0, night); W.pcLamp.position.set(st[0], 1.4, st[1] + 0.3);
@@ -908,6 +963,7 @@
     layout();
     const M = TRIP() ? TRIP().mode() : 'full';
     if (fresh && S3.fx && M !== 'off' && Tr.to === S.loc && Tr.from !== Tr.to && W.A.spots[Tr.from] && W.A.routes[Tr.from] && SITES().areaWalk(Tr.from, Tr.edges)) startWalk(Tr, pa);
+    else if (en && en.loc === S.loc && en.from && S3.fx && M !== 'off') walkPts([en.from, en.p], en.L);   // DEV-ART3-f：從畫面邊緣走進來
     particles(W, S3.fx ? performance.now() / 1000 : 0);
     draw();
     S3.probe(draw, (on) => { Object.values(WORLDS).forEach((w) => { w.sun.castShadow = on; }); });
@@ -931,6 +987,7 @@
   // DEV-ART3-c：互動（js/ui_local3d_hit.js）用的內部接口
   const X = { onBuild: [], onLayout: [], onFrame: [], follow: null, T: () => T, cur: () => CUR, scr, rectOf, figRect, mesh, phong, tx, rep, boxU, crag, standee, approach, walking: () => !!WALK, VW,
     newFig, setFig, figRectAt, hitOf, box, dirOf, FH,   // DEV-ART3-e（js/stage3d_folk.js）
+    walkPts, entry: null, prop: (W, p, seed) => prop(W, W.A, W.pal, p, seed), matC, worlds: () => WORLDS,   // DEV-ART3-f（js/ui_local3d_exit.js）
     touch: () => { dirty = true; if (S3.fx) kick(); else if (!pend) pend = setTimeout(() => { pend = 0; draw(); }, 30); },
     redraw: () => { if (!CUR || !MOUNTED) return; if (S3.fx && raf) dirty = true; else draw(); } };
   window.SHL_LOCAL3D = {

@@ -59,7 +59,7 @@
       tall: 1, density: '疏：岩壁圍成的谷地，屋子只有礦戶兩間，散在路邊',
       landmarks: ['井架（headframe）', '赭紅岩壁與礦坑口（rocks、pits）、玄石露頭'], backdrop: 'redcliffs',
     },
-    // 對照用：同一套零件、不同的樣子（js/ui_local3d.js _t.preview('duyin')；不是能玩的場景）
+    // 渡陰關：DEV-ART3-d 先做預覽（js/ui_local3d.js _t.preview('duyin')，擺設在下面的 PREVIEW）；DEV-ART3-f 起是能玩的場景（擺設表在 js/stage3d_duyin.js）
     duyin: {
       name: '渡陰關', pal: 'duyin',
       wallMap: { plaster: 'bluebrick', wood: 'ashlar', mud: 'bluebrick', stone: 'ashlar', red: 'bluebrick', brick: 'bluebrick' }, walls: { bluebrick: 3, ashlar: 2 },

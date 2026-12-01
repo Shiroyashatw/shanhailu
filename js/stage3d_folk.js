@@ -17,7 +17,7 @@
   const MAXA = 3;   // 一次最多演幾個人進出（多了畫面亂）
 
   // ================== 灰窯鎮的行程表 ==================
-  const FOLK = SD.FOLK = {
+  const FOLK = SD.FOLK = Object.assign(SD.FOLK || {}, {   // DEV-ART3-f：別的地方的表（js/stage3d_duyin.js）先掛上來，這裡併進去
     huiyao: {
       // 路網：街上的點 [x, z]；邊照街走、不穿房子
       nodes: {
@@ -61,7 +61,7 @@
       face: { board: [-3.1, -4.6], well: [0, 0.3] },   // 站在這一組站位的人面朝什麼
       busy: { night: 0.34, dusk: 0.85, day: 1, dawn: [5, 0.34, 8, 1] },   // 同時在畫面上的路人：walkCap × 這個（清晨照鐘點慢慢多起來）
     },
-  };
+  });
 
   // ================== 路網：最短路（Floyd，造景時算一次） ==================
   const NET = {};
@@ -106,7 +106,7 @@
       const K = F.kid; let p = st.last;
       for (let i = 0; i < 6; i++) {
         let q = null;
-        for (let k = 0; k < 12 && !q; k++) { const an = r() * 6.283, rd = Math.sqrt(r()); const c = [K.at[0] + Math.cos(an) * K.r[0] * rd, K.at[1] + Math.sin(an) * K.r[1] * rd]; if (Math.hypot(c[0] - W.A.well.x, c[1] - W.A.well.z) > K.well) q = c; }
+        for (let k = 0; k < 12 && !q; k++) { const an = r() * 6.283, rd = Math.sqrt(r()); const c = [K.at[0] + Math.cos(an) * K.r[0] * rd, K.at[1] + Math.sin(an) * K.r[1] * rd]; if (!W.A.well || Math.hypot(c[0] - W.A.well.x, c[1] - W.A.well.z) > K.well) q = c; }
         q = q || [K.at[0], K.at[1] + K.r[1]]; if (p) walk(seg(p, q), st.sp * 2.2); add('stop', 500 + r() * 1800, { at: q }); p = q;
       }
       st.last = p;
@@ -187,7 +187,7 @@
         fk.st.set(key, st);
       }
       if (!st.anon) res++;
-      m.userData.v = e.classList.contains('patrol') ? 'soldier' : SD.FIGV[fig] || 'man';
+      m.userData.v = e.classList.contains('patrol') ? 'soldier' : (F.kindV && F.kindV[st.kind]) || SD.FIGV[fig] || 'man';   // kindV：DEV-ART3-f 軍鎮裡有的路人是兵
       e._w3 = m; e._fk = st; m.visible = false; e.style.display = 'none'; st.vis = false;
     });
     fk.on = 0; fk.res = res; fk.cap = capOf(W); fk.els = ws; fk.fresh = false;
