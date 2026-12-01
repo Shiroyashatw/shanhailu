@@ -111,7 +111,7 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
   const consoleErrors = [];
   page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
   page.on('pageerror', (e) => consoleErrors.push(String(e)));
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0');
+  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&bp=flat');
   await page.waitForSelector('[data-testid=town]');
   const run = async (fn, arg) => { await page.evaluate(RESET); return page.evaluate(fn, arg); };
   const ui = async (fn, arg) => { await page.evaluate(RESET); await page.evaluate(fn, arg); await page.waitForTimeout(80); };
@@ -456,11 +456,11 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
   await page.evaluate(RESET);
   await page.evaluate(() => { const G = window.SHL, S = G.state; S.loc = 'huiyao'; G.enterHere(); G._debug.addItem({ k: 'herb_zx', n: 3 }); G._debug.addItem({ k: 'poison_oil', n: 1 }); G.save();
     const w = JSON.parse(localStorage.getItem(G.SAVE_KEY)); delete w.state.crafts; delete w.state.medfx; w.state.furnace = { slots: [null, null, null] }; localStorage.setItem(G.SAVE_KEY, JSON.stringify(w)); });
-  await page.goto(base + 'index.html?fx=0');
+  await page.goto(base + 'index.html?fx=0&bp=flat');
   await page.waitForSelector('[data-testid=town]');
   const old = await page.evaluate(() => { const G = window.SHL, S = G.state; return { herb: G.gradeOf(S.pack.find((x) => x && x.k === 'herb_zx')), oil: G.useOf(S.pack.find((x) => x && x.k === 'poison_oil')).aff.length, crafts: !!S.crafts.yao, slots: S.furnace.slots.length, lead: S.furnace.lead, method: S.furnace.method, medfx: Array.isArray(S.medfx), pot: G.sellPrice({ k: 'pot_hp', n: 1 }) }; });
   check('舊存檔讀得進來：舊材料當凡品、舊藥沒有詞綴、缺的欄位（crafts、medfx、藥引、火候、投料格）以預設補', old.herb === 'white' && old.oil === 0 && old.crafts && old.slots === 5 && old.lead === null && old.method === 'wen' && old.medfx, old);
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0');
+  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&bp=flat');
   await page.waitForSelector('[data-testid=town]');
 
   // ===== 實機畫面（1280×720） =====

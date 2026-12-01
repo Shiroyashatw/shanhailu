@@ -66,7 +66,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const browser = await chromium.launch();
   const errs = [];
   const watch = (pg) => { pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); pg.on('pageerror', (e) => errs.push(String(e))); };
-  const URL = base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0';
+  const URL = base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0&bp=flat';
   const init = 'G._debug.dyn(false); if (G._debug.noSick) G._debug.noSick(true); G._debug.calmWx(true); G._debug.forceWeather("clear"); return true;';
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }); watch(page);
   await page.goto(URL); await page.waitForSelector('[data-testid=town]'); await ev(page, init);
@@ -224,7 +224,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   await ev(page, `window.SHL_ROUTE.rankOf = window._rk; S.spells.push('zhixue'); reset(); return 1;`);
   // ================= 15. 存讀檔（AC-MG-25 的 a 部分） =================
   const before = await ev(page, `S.spells = ['zhuhuo', 'zhixue', 'zhangdeng']; S.qi = 17.5; S.magic.light = S.t + 60; G.save(); K.commit(); return JSON.stringify([S.spells, S.qi, S.magic, S.prof.zhufa]);`);
-  await page.goto(base + 'index.html?fx=0&walk=0'); await page.waitForSelector('#col-right');
+  await page.goto(base + 'index.html?fx=0&walk=0&bp=flat'); await page.waitForSelector('#col-right');
   const after = await ev(page, `return JSON.stringify([S.spells, S.qi, S.magic, S.prof.zhufa]);`);
   check('[AC-MG-25] 存讀檔：會的術、氣、照明、祝法都在', before === after, { before, after });
 
