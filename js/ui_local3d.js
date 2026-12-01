@@ -11,6 +11,7 @@
  * ・fx=0：只畫靜態一幀，不開動畫迴圈。畫面沒變時不重畫（閒置時每 0.1 秒更新一次煙與火光）。
  * ・退回：立體場景失敗（沒有 WebGL、載不到、太慢）→ 交回 js/ui_local.js。
  * ・DEV-ART3-f 大地方分區：cfgOf 照 SD.DISTRICT 把一個地點對到它那個分區的擺設表（渡陰關＝主街 duyin、後巷 houxiang）；出口與示意圖在 js/ui_local3d_exit.js。
+ * ・DEV-ART3-o：cfgOf 多兩種——同一個區分幾張（SD.DISTRICT[區].sheets：小地點畫在哪一張照各張擺設表的 spots）、地城外景（SD.DUNGATE[地城]＝擺設表；到了門口、還沒進去時畫，在 .dun 裡）。
  * ・DEV-ART3-j 地形：擺設表有坡與凹地（levels 的 k:'mound'）或水（water）時，地面是起伏的（hAt 加上連續的高度 W.hy）；水面、成片樹林、霧帶、光柱由 js/stage3d_terrain.js 造（W.anim 每次更新煙火時一起動）。 */
 'use strict';
 
@@ -26,10 +27,14 @@
 
   function cfgOf(S) {
     if (!S3.wanted() || S3.status() === 'failed') return null;
+    // DEV-ART3-o 地城外景：登記在 SD.DUNGATE 的地城，到了門口（還沒進去）先畫外景；進去之後（S.dun[id].at）、動態地城（S.dunAt）照舊
+    const dg = S && S.scene === 'dungeon' && !S.dunAt && SD.DUNGATE && SD.DUNGATE[S.loc];
+    if (dg) { const A = SD.AREA[dg]; return A && A.spots[S.loc] && !(S.dun && S.dun[S.loc] && S.dun[S.loc].at) ? { a: dg, A, dun: true, h: 470 } : null; }
     if (X.dyn) { const d = X.dyn(S); if (d !== undefined) return d; }   // DEV-ART3-m：動態點現場借近點的立體場景（js/stage3d_dynsite.js；近點沒有立體場景＝null，照原本的畫面）
     if (!S || !(S.scene === 'wild' || (S.scene === 'town' && !S.townTab))) return null;
     const ST = SITES(); if (!ST || !ST.areaOf) return null;
-    const a0 = ST.areaOf(S.loc), dz = SD.DISTRICT && SD.DISTRICT[a0], pt = dz && dz.parts[S.loc];   // DEV-ART3-f：大地方分區（一個分區一張擺設表）
+    const a0 = ST.areaOf(S.loc), dz = SD.DISTRICT && SD.DISTRICT[a0];   // DEV-ART3-f：大地方分區（一個分區一張擺設表）
+    const pt = dz && (dz.parts[S.loc] || (dz.sheets && Object.values(dz.parts).find((p) => SD.AREA[p.area] && SD.AREA[p.area].spots[S.loc])));   // DEV-ART3-o：同一個區分幾張（sheets）：小地點畫在哪一張
     const a = pt ? pt.area : a0, A = SD.AREA[a]; if (!A || !A.spots[S.loc]) return null;
     return { a, A, town: S.scene === 'town', h: S.scene === 'town' ? 520 : 480 };   // DEV-ART3-c：野外的行動列收成清單，場景長高一點（原 404；再高就超過每幀 50ms）
   }
@@ -1000,7 +1005,7 @@
     if (!C) { leave(); return ORIG.after(root, S); }
     S3.ensure();
     ORIG.after(root, { scene: '-' });   // js/ui_local.js（PixiJS 那套）先拿下
-    const el = root.querySelector(C.town ? '.plan' : '.wildscene');
+    const el = root.querySelector(C.dun ? '.dun' : C.town ? '.plan' : '.wildscene');   // DEV-ART3-o：地城門口畫在 .dun 裡
     if (S3.status() !== 'ready' || !el) { leave(); return; }   // 載入中：先照原本的像素畫面
     T = S3.T();
     if (!WORLDS[C.a]) { try { WORLDS[C.a] = build(C.a, C.A); } catch (e) { S3.fail('造景失敗', e); return; } }
@@ -1019,7 +1024,7 @@
     layout();
     const M = TRIP() ? TRIP().mode() : 'full';
     if (fresh && S3.fx && M !== 'off' && Tr.to === S.loc && Tr.from !== Tr.to && W.A.spots[Tr.from] && W.A.routes[Tr.from] && SITES().areaWalk(Tr.from, Tr.edges)) startWalk(Tr, pa);
-    else if (en && en.loc === S.loc && en.from && S3.fx && M !== 'off') walkPts([en.from, en.p], en.L);   // DEV-ART3-f：從畫面邊緣走進來
+    else if (en && en.loc === S.loc && en.from && S3.fx && M !== 'off') walkPts(en.pts || [en.from, en.p], en.L);   // DEV-ART3-f：從畫面邊緣走進來（DEV-ART3-o：換張時一路走到要去的小地點，en.pts）
     particles(W, S3.fx ? performance.now() / 1000 : 0);
     draw();
     S3.probe(draw, (on) => { Object.values(WORLDS).forEach((w) => { w.sun.castShadow = on; }); });

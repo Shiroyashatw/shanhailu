@@ -6,7 +6,10 @@
  * ・換分區的演出：先結算（點按鈕；js/ui.js 的重畫先擋著，hold()）→ 主角在舊畫面走到出口、走出畫面邊緣，畫面淡暗 → 放行重畫 → 新分區從對應的那一邊走進來站定、淡亮。
  *   約 1 秒；?fx=0、選單「趕路演出：不演」直接換（主角一樣站在進來的那一邊）；點一下、空白鍵、Esc 跳過。
  * ・城內示意圖：場景左上角一張小圖（DOM），分區的方塊、相接的線，所在的那一塊標出來；點方塊＝走那個出口（跨兩格以上直接過去，不演）。
- *   出口不在（沒聽說過）的方塊不畫；鎖著的方塊是灰的、寫原因。只有一個分區的地方（灰窯鎮）不顯示。 */
+ *   出口不在（沒聽說過）的方塊不畫；鎖著的方塊是灰的、寫原因。只有一個分區的地方（灰窯鎮）不顯示。
+ * ・DEV-ART3-o 同一個區分幾張（SD.DISTRICT[區].sheets: true；腐骨沼是第一個）：parts 的鍵＝那一張的門口小地點，area＝那一張的擺設表；小地點屬於哪一張照擺設表的 spots。
+ *   出口的 act 寫成門口小地點的 spot-*（點了＝照原本那顆鈕區內走動過去）；prop＝出口畫成擺件（標竿）、box＝點擊框、way＝從 hub 到出口沿路的點。
+ *   點另一張裡的小地點（spot-*、或 links 登記的按鈕→它會把人帶到哪個小地點）：先走到出口換張，再走到那個小地點；結算就是那顆按鈕，一行規則不改。 */
 'use strict';
 
 (function () {
@@ -17,11 +20,13 @@
   const btn = (tid) => document.querySelector('[data-testid="' + tid + '"]');
   const esc = (s) => String(s).replace(/[&<>"]/g, (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[x]);
   const SX = { e: [1, 0], w: [-1, 0], n: [0, -1], s: [0, 1] }, ARROW = { e: '→', w: '←', n: '↑', s: '↓' };
-  let HOLD = false;
+  let HOLD = false, PASS = false;
   const h0 = L3.hold; L3.hold = () => HOLD || !!(h0 && h0());   // 換分區時先結算、演完才重畫（跟 js/ui_local3d_hit.js 的演出同一個關卡）
 
+  // DEV-ART3-o 同一個區分幾張（d.sheets）：parts 的鍵是那一張的「門口」小地點（從別張進來先到這裡），一個小地點屬於哪一張照各張擺設表的 spots
+  const partOf = (d, loc) => (d.parts[loc] ? loc : d.sheets ? Object.keys(d.parts).find((p) => { const A = SD.AREA[d.parts[p].area]; return A && A.spots[loc]; }) || null : null);
   // 這個地點屬於哪一個分區表（不是分區的地點＝null）
-  const distOf = (loc) => { const ST = SITES(), d = ST && SD.DISTRICT[ST.areaOf(loc)]; return d && d.parts[loc] ? d : null; };
+  const distOf = (loc) => { const ST = SITES(), d = ST && SD.DISTRICT[ST.areaOf(loc)]; return d && partOf(d, loc) ? d : null; };
   // 出口的狀態：照原本那顆按鈕（不在＝null）
   const stateOf = (e) => { const b = btn(e.act); return b ? { b, lock: !!b.disabled || b.classList.contains('dis'), why: b.getAttribute('title') || '' } : null; };
   // 從 a 到 b 要走哪幾個出口（廣度優先；出口照資料，不看按鈕）
@@ -32,16 +37,27 @@
   }
   const backOf = (d, e) => d.exits.find((x) => x.from === e.to && x.to === e.from);
   // 進到新分區站哪：回程出口往裡兩步（from＝出口外一步，走進來的起點）
-  function entryOf(d, e, L) {
+  // DEV-ART3-o：換張時（dest＝要去的小地點）一路走到那個小地點的站位（經過那一張的 hub 與 routes）
+  function entryOf(d, e, L, dest) {
     const b = backOf(d, e); if (!b) return null;
-    const [sx, sz] = b.out || SX[b.side];
-    return { loc: e.to, p: [b.at[0] - sx * 2.4, b.at[1] - sz * 2.4], from: [b.at[0] + sx * 1.6, b.at[1] + sz * 1.6], L };
+    const [sx, sz] = b.out || SX[b.side], p = [b.at[0] - sx * 2.4, b.at[1] - sz * 2.4], from = [b.at[0] + sx * 1.6, b.at[1] + sz * 1.6];
+    if (!dest) return { loc: e.to, p, from, L };
+    const A = SD.AREA[d.parts[e.to].area], s = A.spots[dest], st = s.stand || s.at, pts = [from, b.at].concat(b.way ? b.way.slice().reverse() : [p]);   // way＝從 hub 到出口沿路的點（沼裡要沿著標竿路走，不踩進水）
+    if (dest !== e.to || Math.hypot(st[0] - p[0], st[1] - p[1]) > 1) (A.hub ? [A.hub] : []).concat((A.routes && A.routes[dest] ? A.routes[dest].slice().reverse() : [])).forEach((q) => pts.push(q));
+    pts.push(st);
+    return { loc: dest, p: st, from, pts: pts.filter((q, i) => !i || Math.hypot(q[0] - pts[i - 1][0], q[1] - pts[i - 1][1]) > 0.05), L: L ? L * 1.8 : L };
   }
 
   // ================== 出口的樣子：巷口／門洞 ==================
   // 在自己的座標裡蓋（+x＝往外、巷子往那邊延伸），再轉到 e.out（沒寫＝出口那一邊）：門口朝鏡頭的（out 朝北）看得進門洞
   function gateway(W, e) {
     const T = X.T(), Gp = new T.Group(), pal = W.pal, a = e.at, out = e.out || SX[e.side], th = Math.atan2(-out[1], out[0]), c = Math.cos(th);
+    if (e.prop) {   // DEV-ART3-o：出口的樣子是擺件（e.prop＝[種類, …其餘參數]，擺在 at；e.box＝點擊框，沒寫＝at 四周 2×3×2）
+      const y = X.hAt(W, a[0], a[1]); Gp.add(X.prop(W, [e.prop[0], 0, 0].concat(e.prop.slice(1)), 78)); Gp.position.set(a[0], y, a[1]); W.scene.add(Gp); Gp.updateMatrixWorld(true);
+      const box = e.box || [a[0] - 1, y, a[1] - 1, a[0] + 1, y + 3, a[1] + 1], o = { key: 'exit:' + e.to, g: Gp, box, stand: null, meshes: [], ring: { visible: false, rx: 1.25, rz: 1.0, cx: 0, cz: 0.3 }, ex: e };
+      Gp.traverse((m) => { if (m.isMesh) o.meshes.push(m); });
+      W.hit.objs[o.key] = o; return o;
+    }
     const near = Math.abs(c) < 0.3 ? 0 : c > 0 ? 1 : -1;   // 本地 z 的哪一邊離鏡頭近（那一邊的夾牆矮，看得進巷子）
     const brick = X.matC(W, 'lanewall', () => X.phong({ map: X.rep('brick', pal) })), cap = X.matC(W, 'wallcap', () => X.phong({ map: X.rep('stone', pal) }));
     const wood = X.matC(W, 'wood', () => X.phong({ map: X.rep('timber', pal) })), tile = X.matC(W, 'extile', () => X.phong({ color: 0x1e242c }));
@@ -80,9 +96,9 @@
   function onLayout(C) {
     const W = C.W, S = C.S, el = C.el, H = W.hit; if (!H || X.walking()) return;   // 走動時點擊框都藏著（.lc-walk）：不重排
     H.extra = [];
-    const d = distOf(S.loc), shown = {};
+    const d = distOf(S.loc), shown = {}, pt = d && partOf(d, S.loc);
     (W.exits || []).forEach((o) => {
-      const e = o.ex, here = !!d && e.from === S.loc, st = here ? stateOf(e) : null;
+      const e = o.ex, here = !!d && e.from === pt, st = here ? stateOf(e) : null;
       if (here || !d) { if (here || o.vis === undefined) o.vis = !!st; }   // 不在分區上（鎮外的小地點）時照上一次看到的（巷口不會一下有一下沒有）
       o.g.visible = !!o.vis; o.ring.visible = !!st && !st.lock;
       let h = el.querySelector('[data-testid="exit-' + e.to + '"]');
@@ -109,7 +125,7 @@
     let m = el.querySelector('[data-testid=dmap]');
     if (!d || Object.keys(d.parts).length < 2) { if (m) m.remove(); return; }
     if (!m) { m = document.createElement('div'); m.className = 'lc3map'; m.setAttribute('data-testid', 'dmap'); el.appendChild(m); }
-    const CW = 74, CH = 30, GX = 22, ids = Object.keys(d.parts), here = S.loc;
+    const CW = 74, CH = 30, GX = 22, ids = Object.keys(d.parts), here = partOf(d, S.loc);
     const xs = ids.map((p) => d.parts[p].at[0]), ys = ids.map((p) => d.parts[p].at[1]), x0 = Math.min(...xs), y0 = Math.min(...ys);
     const pos = (p) => [(d.parts[p].at[0] - x0) * (CW + GX), (d.parts[p].at[1] - y0) * (CH + GX)];
     let h = '<b class="lc3mt">' + esc(d.name) + '</b><div class="lc3mg" style="width:' + px((Math.max(...xs) - x0 + 1) * (CW + GX) - GX) + ';height:' + px((Math.max(...ys) - y0 + 1) * (CH + GX) - GX) + '">';
@@ -130,7 +146,7 @@
   }
 
   // ================== 換分區 ==================
-  function press(tid) { const b = btn(tid); if (b) b.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window })); }
+  function press(tid) { const b = btn(tid); if (!b) return; PASS = true; try { b.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window })); } finally { PASS = false; } }
   function fade(el, to, dur, delay, done) {
     let f = document.querySelector('.lc3fade');
     if (!f) { f = document.createElement('div'); f.className = 'lc3fade'; f.setAttribute('data-testid', 'exit-fade'); document.body.appendChild(f); }
@@ -139,24 +155,29 @@
     const an = f.animate([{ opacity: from }, { opacity: to }], { duration: dur * 1000, delay: (delay || 0) * 1000, fill: 'forwards' });
     if (done) an.onfinish = () => f.remove();
   }
-  function go(to) {
+  // via（DEV-ART3-o，換張）：{ loc 要去的小地點, act 點哪顆按鈕 }；沒有＝照出口表走到那一張的門口
+  function go(to, via) {
     const C = X.cur(), g = G(), S = g && g.state; if (!C || !S || HOLD || X.walking() || (L3.hold && L3.hold())) return false;
-    const d = distOf(S.loc); if (!d || to === S.loc || !d.parts[to]) return false;
-    const path = route(d, S.loc, to), st = path && path.length && stateOf(path[0]); if (!st || st.lock) return false;
+    const d = distOf(S.loc), here = d && partOf(d, S.loc); if (!d || to === here || !d.parts[to]) return false;
+    const path = route(d, here, to), st = path && path.length && stateOf(path[0]); if (!st || st.lock) return false;
+    const act = (e) => (via && e === path[path.length - 1] ? via.act : e.act), dest = (e) => (d.sheets ? (via && e === path[path.length - 1] ? via.loc : e.to) : undefined), tgt = (e) => dest(e) || e.to;
+    if (via && !btn(via.act)) return false;
     const k = (mode() === 'fast' ? 0.5 : 1) * (L3._exit.slow || 1), anim = S3.fx && mode() !== 'off' && path.length === 1;
     if (!anim) {   // 不演、跨兩格以上：直接過去（一格一格點原本的按鈕；哪一格不成就停）
-      for (const e of path) { if (g.state.loc !== e.from) break; const b = stateOf(e); if (!b || b.lock) break; X.entry = entryOf(d, e, 0); if (X.entry) X.entry.from = null; press(e.act); }
+      for (const e of path) { if (partOf(d, g.state.loc) !== e.from) break; const b = stateOf(e); if (!b || b.lock) break; X.entry = entryOf(d, e, 0, dest(e)); if (X.entry) X.entry.from = null; press(act(e)); }
       return true;
     }
     const e = path[0], W = C.W, pre = Object.assign({}, S);
     HOLD = true;
-    try { press(e.act); } catch (er) { HOLD = false; throw er; }
-    if (g.state.loc !== e.to) { HOLD = false; X.entry = null; const k0 = K(); if (k0) k0.emit(); return false; }   // 不成（規則擋下）：照原本按鈕的結果
+    try { press(act(e)); } catch (er) { HOLD = false; throw er; }
+    if (g.state.loc !== tgt(e)) { HOLD = false; X.entry = null; const k0 = K(); if (k0) k0.emit(); return false; }   // 不成（規則擋下）：照原本按鈕的結果
     C.S = pre;   // 舊畫面演完之前照舊排（js/ui_local3d.js layout 讀 CUR.S）
-    const [sx, sz] = e.out || SX[e.side], p0 = [W.pc.position.x, W.pc.position.z], out = [e.at[0] + sx * 3.4, e.at[1] + sz * 3.4], len = Math.hypot(e.at[0] - p0[0], e.at[1] - p0[1]) + 3.4, L = clamp(len * 0.045, 0.45, 0.7) * k;
+    const [sx, sz] = e.out || SX[e.side], p0 = [W.pc.position.x, W.pc.position.z], out = [e.at[0] + sx * 3.4, e.at[1] + sz * 3.4], len = Math.hypot(e.at[0] - p0[0], e.at[1] - p0[1]) + 3.4;
+    const A0 = W.A, wp = e.way ? [p0].concat(A0.routes && A0.routes[pre.loc] ? A0.routes[pre.loc] : [], A0.hub ? [A0.hub] : [], e.way, [e.at, out]) : [p0, e.at, out];   // DEV-ART3-o：沿路走出去（way）
+    const L = clamp(len * 0.045, 0.45, 0.7) * k * (e.way ? 1.8 : 1);
     fade(C.el, 1, L * 0.4, L * 0.6);
-    X.walkPts([p0, e.at, out], L, () => {
-      X.entry = entryOf(d, e, 0.45 * k);
+    X.walkPts(wp, L, () => {
+      X.entry = entryOf(d, e, 0.45 * k, dest(e));
       HOLD = false; const k0 = K(); if (k0) k0.emit();
       fade(null, 0, 0.3 * k, 0.05 * k, true);
     });
@@ -168,6 +189,16 @@
     if (t.getAttribute('aria-disabled') === 'true' || t.disabled) return;
     go(t.getAttribute('data-exit'));
   });
+  // DEV-ART3-o 換張：點了另一張裡的小地點（spot-*，或 d.links 登記的按鈕，例如渡口的船）——不管從哪裡點（原本的按鈕、畫面上的物件、名牌），
+  // 先在這一張走到出口、換到那一張，再照原本的按鈕走過去（規則就是那顆按鈕：區內走動花的時間、不擲路上事件都照舊）
+  document.addEventListener('click', (ev) => {
+    if (PASS || !ev.target.closest) return;
+    const C = X.cur(), S = C && C.S, d = S && distOf(S.loc); if (!d || !d.sheets) return;
+    const b = ev.target.closest('[data-testid]'), tid = b && b.getAttribute('data-testid'); if (!tid || b.disabled || b.classList.contains('dis')) return;
+    const loc = /^spot-/.test(tid) ? tid.slice(5) : (d.links || {})[tid], p = loc && partOf(d, loc); if (!p || p === partOf(d, S.loc)) return;
+    ev.preventDefault(); ev.stopImmediatePropagation();
+    go(p, { loc, act: tid });
+  }, true);
 
   X.onLayout.unshift(onLayout);   // 排在互動層前面：出口的亮環跟其他物件同一批（W.hit.extra）
   L3._exit = {
