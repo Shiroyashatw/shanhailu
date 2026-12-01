@@ -306,7 +306,7 @@ async function fresh(page, base) {
   check('[窯頭好處] 把礦脈位置賣給窯幫：聲望 +2、礦脈移除（只有窯頭看得到這個鈕）', c5.vis.includes('probe_sell') && c5.d === 2 && c5.n === -1, c5);
 
   // ================= 驗收 4：兩個行會同時在會（懸壺社只靠資料就多一個） =================
-  await ui(page, `roomy(); give('herb_zx', 6); give('ore_fe', 3); town('huiyao', 'hy_apoth')`);
+  await ui(page, `roomy(); give('herb_zx', 6); give('ore_fe', 3); town('huiyao', 'hy_apoth'); if (window.SHL_TALK) window.SHL_TALK.act('close')`); // DEV-UI2-c：帶止血草進藥鋪，藥師上門，對話面板自己打開；先收起來再截圖稽核
   check('[入口建築] 回春藥鋪標頭多一個「懸壺社」選項', !!(await page.$('[data-testid=route-open-xuanhu]')));
   await shot(page, 'devroute-06-entry-building.png');
   const x1 = await ev(page, `roomy(); give('herb_zx', 6); R.open('xuanhu'); R.uiAct('ask:join'); R.uiAct('yes:join');
