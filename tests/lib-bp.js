@@ -19,6 +19,7 @@ const WHERE = [
   [/^svc-offer$/, 'pray'], [/^svc-look$/, 'look'],
   [/^(black-|hand-loose-|evil-confess-|hs-)/, 'dark'],
   [/^favor-/, 'place'],
+  [/^btn-forge-sign$/, 'bench:duan'], [/^btn-tan$/, 'bench:pi'], [/^btn-dilute$/, 'bench:yao'], // 落款、硝皮、摻水在工作台裡（點工作台卡）
   [/^(rel-|gd-|ev-b2:|talk-)/, 'talk'],
   [/^ev-/, 'dyn'],
 ];
@@ -30,7 +31,7 @@ const REACH = `(([tid, hint]) => {
   if (TK && TK.state().open) { TK.act('close'); if (vis()) return 'here'; }
   const subs = BP.entries().filter((id) => !BP.ENTRY[id.split(':')[0]].av).concat(['place', 'dyn']);
   const tryTalk = () => { TK.open(); if (vis()) return true; TK.act('close'); return false; };
-  for (const h of (hint || '').split('|').filter(Boolean)) { if (h === 'talk') { if (tryTalk()) return 'talk'; continue; } if (subs.includes(h)) { BP.go(h); if (vis()) return h; } }
+  for (const h of (hint || '').split('|').filter(Boolean)) { if (h === 'talk') { if (tryTalk()) return 'talk'; continue; } if (/^bench:/.test(h)) { BP.go(h); if (vis()) return h; continue; } if (subs.includes(h)) { BP.go(h); if (vis()) return h; } }
   BP.go(null); if (vis()) return 'home';
   for (const id of subs) { BP.go(id); if (vis()) return id; }
   BP.go(null); return tryTalk() ? 'talk' : null;

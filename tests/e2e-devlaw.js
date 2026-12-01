@@ -533,7 +533,7 @@ async function fresh(page, base) {
   check('[畫面] 鎮衙：繳罰金 45 兩、自首', /45 兩/.test(await page.textContent('[data-testid=law-law_fine]')) && !!(await page.$('[data-testid=law-law_surr]')));
   await shot(page, 'devlaw-07-yamen-actions.png');
   // 8. DEV-BAL2：撿骨師的棚子「借宿」——兇名＋重犯也能點；點下去睡到早上（截圖另存 docs/evidence/shots-devbal2-1129/）
-  await ui(`G.setOverlay(null); reset(); S.karma.k = -150; S.karma.tier = 'xiong'; Object.assign(L.wantedOf('wang'), { w: 200, tier: 4, felony: true }); S.t = at(3, 21); S.loc = 'shigu'; G.enterHere(); G.setTab('sg_tent'); S.silver = 30; S.fat = 75; S.cold = 55; S.hp = 35`);
+  await ui(`G.setOverlay(null); reset(); S.karma.k = -150; S.karma.tier = 'xiong'; Object.assign(L.wantedOf('wang'), { w: 200, tier: 4, felony: true }); S.t = at(3, 21); S.loc = 'shigu'; G.enterHere(); G.setTab('sg_tent'); S.silver = 30; S.fat = 75; S.cold = 55; S.hp = 35; window.SHL_BP.go('stay')`); // DEV-UI2-f：借宿在住宿子頁
   const lg = await page.evaluate(() => { const b = document.querySelector('[data-testid=svc-lodge]'), n = document.querySelector('[data-testid=lodge-note]'); const r = b && b.getBoundingClientRect(), t = b && b.lastElementChild.getBoundingClientRect();
     return { has: !!b, text: b ? b.textContent : '', note: n ? n.textContent : '', dis: b ? b.classList.contains('dis') : null, fits: !!(r && t && t.right <= r.right + 0.5) }; });
   check('[畫面][DEV-BAL2] 撿骨師的棚子有「借宿」：6 兩、睡到幾點，效果寫在下方說明；字不超出按鈕框；兇名＋重犯可點', lg.has && !lg.dis && lg.fits && /借宿/.test(lg.text) && /6 兩/.test(lg.text) && /睡到/.test(lg.text) && /寒意歸 0/.test(lg.note) && /生命 \+30/.test(lg.note), lg);

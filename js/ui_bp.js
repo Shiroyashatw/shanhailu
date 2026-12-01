@@ -44,7 +44,7 @@ window.SHL_BP = (function () {
   const rumorNote = (S, c, k) => (S.freeRumor[S.loc] !== G.dayOf(S.t) ? '今日第一則免費' : k + ' ' + c.rumor + ' 兩');
   const CRA = () => G.Craft;
   const station = (sk) => CRA().station(sk);
-  const benchDesc = (sk) => { const st = station(sk), d = (st.sname || st.name || '') + (st.grade ? '・' + D.RARITY[st.grade].name + '・' + st.slots + ' 格' : '') + (st.fee ? '・' + st.fee + ' 兩一次' : ''); return st.ok ? d : st.why.replace(/（.*$/, '') + '・' + d; }; // 不能用時原因寫在最前面（卡上只放得下 30 字）
+  const benchDesc = (sk) => { const st = station(sk), d = (st.sname || st.name || '') + (st.grade ? '・' + D.RARITY[st.grade].name + '・' + st.slots + ' 格' : '') + (st.fee ? (sk === 'duan' ? '・爐火費 ' + st.fee + ' 兩' : '・' + st.fee + ' 兩一次') : ''); return st.ok ? d : st.why.replace(/（.*$/, '') + '・' + d; }; // 不能用時原因寫在最前面（卡上只放得下 30 字）
   const casinoEl = (S, v) => { const CU = W('SHL_CASINO_UI'); return CU ? pick(CU.panelHtml(S), '[data-v="' + v + '"]')[0] : null; };
   const GAME = { bj: 'table', slot: 'slot', pit: 'pit' };
   const ENTRY = {
