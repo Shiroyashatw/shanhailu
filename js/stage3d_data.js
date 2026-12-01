@@ -97,7 +97,7 @@
   // ---------- 灰窯鎮 ----------
   // DEV-ART3-b：房子縮約兩成、街加寬、井邊拉出鎮心空地、鎮口直上鎮心一條主街（相對位置照舊）；人放大（FIG）；人站哪裡看 stations
   const HUIYAO = {
-    pal: 'huiyao', ground: { x0: -24, z0: -24, w: 48, d: 38 },
+    pal: 'huiyao', ground: { x0: -24, z0: -24, w: 48, d: 38 }, batch: 1,   // DEV-ART3-l：擺件多了，整批併（同材質一次畫）
     cam: { target: [0, 0, -3.0], pitch: 46, fov: 26, width: 28.5, follow: 0.2 },
     grade: { gain: [1.0, 0.99, 0.96], sat: 0.95 },
     // 7 棟建築＋鎮口＋井：body＝牆（中心 x、z，寬 w、深 d、高 h），roof＝頂（型、高、出簷），面的樣子（牆種、門、窗、柱）
@@ -188,7 +188,7 @@
 
   // ---------- 赤石廢礦 ----------
   const CHISHI = {
-    pal: 'chishi', ground: { x0: -22, z0: -22, w: 44, d: 34 },
+    pal: 'chishi', ground: { x0: -22, z0: -22, w: 44, d: 34 }, batch: 1,   // DEV-ART3-l
     cam: { target: [0, 0, -2.6], pitch: 40, fov: 26, width: 23, follow: 0.25 },   // DEV-ART3-c：野外畫面長高、物件要點得到——拉近一點
     grade: { gain: [1.04, 0.98, 0.92], sat: 0.95, fill: 1.1 },   // fill：天光倍數（岩壁背光面別黑成一片）
     // 岩壁：[x, z, 寬, 深, 高, 種, 斜]（後排是有高低的岩體；dark＝玄石；斜＝往前傾的弧度）。DEV-ART3-c：每塊是錯落的岩體（js/ui_local3d.js crag），不是盒子；腳下撒碎石
