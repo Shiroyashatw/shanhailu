@@ -99,7 +99,7 @@ const PRE = 'const G = window.SHL, L = window.SHL_LAW, D = window.SHL_DATA, K = 
 const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
 
 async function fresh(page, base) {
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0');
+  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&bp=flat');
   await page.waitForSelector('[data-testid=town]');
 }
 
@@ -116,7 +116,7 @@ async function fresh(page, base) {
   // ========== DEV-06 善惡值 ==========
   // 驗收 1：欄位、起手、存讀檔
   const a1 = await ev(page, `const k0 = { k: S.karma.k, tier: S.karma.tier }; L.act('alms', { seen: true }); L.act('escort_done', { seen: true }); G.save(); return { k0, k1: S.karma.k, strip: document.querySelector('[data-testid=lawstrip]') ? document.querySelector('[data-testid=lawstrip]').textContent : null };`);
-  await page.goto(base + 'index.html?fx=0'); await page.waitForSelector('[data-testid=town]');
+  await page.goto(base + 'index.html?fx=0&bp=flat'); await page.waitForSelector('[data-testid=town]');
   const a1b = await ev(page, 'return { k: S.karma.k, tier: S.karma.tier, log: S.karma.log.length };');
   check('[驗收 1] S.karma 起手 k=0、tier=normal；左欄顯示「常人／清白」', a1.k0.k === 0 && a1.k0.tier === 'normal' && a1.strip === '常人清白', a1);
   check('[驗收 1] 存檔讀檔不丟（施捨＋護送後 K=1.2，重讀仍 1.2）', a1.k1 === 1.2 && a1b.k === 1.2 && a1b.tier === 'normal' && a1b.log === 2, { a1, a1b });

@@ -381,7 +381,7 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
   const old = await page.evaluate(() => { const G = window.SHL, S = G.state, CR = G.Craft; const e = S.pack.find((x) => x && x.k === 'eq' && x.eq.uid === 999);
     return { peng: !!S.crafts.peng, duan: !!S.crafts.duan, prof: JSON.stringify(S.prof.duan), known: CR.knownList('peng').join() + '|' + CR.knownList('duan').length, sess: CR.sess('duan').method + ':' + CR.sess('duan').pick, eq: JSON.stringify(G.eqBase(e.eq).dmg), wait: CR.rec('peng').wait.length }; });
   check('舊存檔讀得進來：缺 crafts.peng／duan、熟練度「打造」、增益表都以預設補；舊裝備照基底算', old.peng && old.duan && old.prof === '{"lv":0,"xp":0}' && old.known === 'r_ra|6' && old.sess === 'xi:null' && old.eq === '[7,11]' && old.wait === 0, old);
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0');
+  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&bp=flat');
   await page.waitForSelector('[data-testid=town]');
 
   // ================= 實機畫面（1280×720） =================

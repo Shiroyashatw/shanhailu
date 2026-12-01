@@ -252,7 +252,7 @@ async function exploreUntil(page, pred, max) {
   // ===== 3. 建築：天星分號（市集） =====
   await click(page, 'bld-hy_market');
   s = await st(page);
-  check('#3 #6 點建築進去：老闆頭像、名字、招呼', s.townTab === 'hy_market' && (await page.textContent('[data-testid=bld-name]')) === '天星分號' && !!(await page.$('.bface .px')) && (await page.textContent('[data-testid=say]')).length > 2);
+  check('#3 #6 點建築進去：老闆頭像、名字、招呼', s.townTab === 'hy_market' && (await page.textContent('[data-testid=bld-name]')) === '天星分號' && !!(await page.$('.bface .px, .bpface .px')) && (await page.textContent('[data-testid=say]')).length > 2);
   await audit(page, '建築・天星分號');
   const bagIdx = await shopIndexOf(page, "row.it.k==='eq' && row.it.eq.base==='bag_travel'");
   await click(page, 'shop-' + bagIdx);

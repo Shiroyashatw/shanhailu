@@ -247,13 +247,13 @@ async function open(browser, base, qs) {
   const oldCov = await ev(pOld, `G.setTab(null); G.setTab('hy_apoth'); return (${'(() => {' + COVER + '})'})().filter((t) => !/^shop-|^buyback-/.test(t));`);
   check('[2.6] 對照：舊面板（bp=0）右欄確實有被蓋住的鈕（新面板 0 顆）', oldCov.length >= 1, oldCov);
   await shot(pOld, 'devui2a-10-before-bp0.jpg');
+  // DEV-UI2-d 把其餘類型都登記了：改成「每一種建築類型都走新面板，bp=0 都是舊面板」
   const same = [];
   for (const bid of ['hy_market', 'hy_smith', 'hy_inn', 'hy_board', 'hy_shrine', 'hy_leather']) {
-    const H = `at('huiyao', 11, 10); G.setTab('${bid}'); return document.getElementById('col-center').innerHTML.replace(/data-testid="say">[^<]*/, '');`; // 掌櫃招呼語是隨機的一句
-    const a = await ev(pNew, H), b = await ev(pOld, H);
-    same.push([bid, a === b]);
+    const H = `at('huiyao', 11, 10); G.setTab('${bid}'); return !!document.querySelector('.bphead');`;
+    same.push([bid, await ev(pNew, H), await ev(pOld, H)]);
   }
-  check('[範圍] 沒在 D.BP 登記的類型（天星分號、鐵鋪、客棧、鎮衙、窯神廟、皮匠鋪）畫面跟舊面板一字不差', same.every((x) => x[1]), same);
+  check('[範圍] 天星分號、鐵鋪、客棧、鎮衙、窯神廟、皮匠鋪：新面板（DEV-UI2-d 登記了）；bp=0 是舊面板', same.every((x) => x[1] && !x[2]), same);
   if (pNew.errs.length) page.errs.push(...pNew.errs);
   await pOld.context().close(); await pNew.context().close();
 

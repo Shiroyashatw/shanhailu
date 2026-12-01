@@ -1,7 +1,7 @@
 /* 《山海錄》DEV-UI2-a 建築面板的入口登記表（SPEC-UI2 5.3）
  * D.BP.BY_TYPE／BY_ID：每種建築類型（或單一建築）首頁的入口卡，照順序；'bench:yao' 的冒號後是參數。
  * 沒登記的類型照舊畫（ui.js sceneBuilding）。入口的畫法與「有東西才出現」在 js/ui_bp.js 的 ENTRY 表；
- * 新的入口在那裡加一個 { has, card, html }，再在這裡登記名稱與圖示字。UI2-d 照 SPEC-UI2 5.2 填其餘類型。
+ * 新的入口在那裡加一個 { has, html, av… }，再在這裡登記名稱與圖示字。UI2-d 照 SPEC-UI2 5.2 填了全部類型。
  */
 'use strict';
 (function () {
@@ -11,23 +11,50 @@
     ENTRY: {
       shop: { name: '買賣', g: '秤', desc: '看貨、買、賣；行囊的東西可以拖到交易欄賣掉' },
       diag: { name: '看診', g: '治', desc: '大夫把脈開藥，當場治好' },
-      bench: { name: '工作台', g: '爐', sk: { yao: { name: '藥爐', g: '爐' } } },
+      heal: { name: '治傷', g: '治' },
+      stay: { name: '住宿', g: '宿' },
+      hear: { name: '打聽', g: '聞' },
+      bench: { name: '工作台', g: '爐', sk: { yao: { name: '藥爐', g: '爐' }, duan: { name: '鍛爐', g: '砧' }, fu: { name: '符案', g: '案' }, peng: { name: '灶', g: '灶' }, pi: { name: '皮架', g: '架' } } },
+      quest: { name: '委託', g: '榜', desc: '委託單：目標、地點、報酬、時限、風險' },
       learn: { name: '學藝', g: '學', desc: '這裡有人肯教' },
+      drill: { name: '學藝', g: '學', desc: '武藝操練、軍團傳授' },
+      pray: { name: '祭祀', g: '香', desc: '上一炷香' },
+      look: { name: '遠望', g: '望', desc: '登樓遠望，看得出獸潮還有幾天' },
+      game: { name: '牌桌', g: '骰', sk: { bj: { name: '牌桌', g: '牌' }, slot: { name: '搖錢匣', g: '匣' }, pit: { name: '鬥坑', g: '坑' } } },
       dark: { name: '暗處', g: '暗', desc: '見不得光的事' },
-      // 狀態列點進去的子頁（不佔卡）
+      ql: { name: '樓裡', g: '樓', desc: '打聽、留宿、贖身、交接' },
+      guild: { name: '行會', g: '◇' },
+      // 狀態列點進去的子頁（不佔卡；den 的動靜做成卡）
       place: { name: '地方', g: '鄉' },
       dyn: { name: '動靜', g: '⚑' },
+      law: { name: '官府', g: '⚖' },
     },
+    // SPEC-UI2 5.2：照順序；學藝、暗處、看診有東西才出現，所以每一類都掛在後面（外掛吐的鈕都有地方去）
     BY_TYPE: {
       apoth: ['shop', 'diag', 'bench:yao', 'learn', 'dark'], // 人情（借宿、打點）在對話面板（DEV-UI2-c） // 回春藥鋪、藥攤、懸壺總社
+      market: ['shop', 'dark', 'learn'], // 天星系、小攤、黑市（後巷三棟沒到門檻只有暗處的偵察）
+      bone: ['shop', 'stay', 'learn', 'dark'], // 撿骨師的棚子、小地點的通鋪（水寨竹樓有學藝）
+      medic: ['heal', 'bench:yao', 'stay', 'learn', 'dark'], // 傷兵帳、鎮西破曉分營（快煉列拿掉，藥爐卡開工作台）
+      smith: ['shop', 'bench:duan', 'learn', 'dark'], // 鍛爐只有石記鐵鋪、軍械坊、洪爐會總坊有
+      leather: ['shop', 'bench:pi', 'learn', 'dark'],
+      inn: ['stay', 'hear', 'bench:peng', 'learn', 'dark'],
+      tea: ['stay', 'hear', 'learn', 'dark'],
+      board: ['quest', 'learn', 'dark'], // 平常只有委託一個 → 不出首頁
+      shrine: ['pray', 'shop', 'bench:fu', 'learn', 'dark'], // 窯神廟有貨架與符案
+      tower: ['look', 'learn', 'dark'],
+      drill: ['drill', 'learn', 'dark'],
+      crow: ['hear', 'learn', 'dark'], // 學〈鴉影〉在學藝；問動靜、回報遺跡在動靜
+      dice: ['game:bj', 'game:slot', 'game:pit', 'dark'],
+      den: ['guild', 'dyn', 'dark'], // 守路棚、幫主屋：沒有自己的入口 → 行會與動靜做成卡（4.2）
+      qinglou: ['ql', 'dark'], // 九尾樓（DEV-14，規格之後才加的建築）
     },
-    BY_ID: {}, // 特例蓋過類型，例：hy_shrine: ['pray', 'shop', 'bench:fu']
+    BY_ID: {}, // 特例蓋過類型
     STR: {
       home: '首頁', back: '‹ 首頁', street: '回街上', out: '出來', talk: '說話', esc: 'Esc',
       open: '營業到 {t}', allDay: '日夜都開', vacant: '掌櫃出缺',
       fac: '（無勢力）', guild: '（無行會）', place: '地方：{call}', noPlace: '（無地方）', dyn: '動靜 {n}', dynCan: '可做 {n}', law: '官府', lawWanted: '官府・你被通緝',
       unjoined: '未入會', shut: '打烊', none: '這裡眼下沒有能做的事。', dynNone: '這裡眼下沒什麼動靜。',
-      keys: '1–{n} 開卡・Tab 移動・Esc 回街上・T 說話',
+      keys: '1–{n} 開卡・Tab 移動・Esc {out}・T 說話',
     },
   };
 })();
