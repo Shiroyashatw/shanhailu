@@ -23,7 +23,7 @@
     if (!S || !(S.scene === 'wild' || (S.scene === 'town' && !S.townTab))) return null;
     const ST = SITES(); if (!ST || !ST.areaOf) return null;
     const a = ST.areaOf(S.loc), A = SD.AREA[a]; if (!A || !A.spots[S.loc]) return null;
-    return { a, A, town: S.scene === 'town', h: S.scene === 'town' ? 520 : 556 };   // DEV-ART3-c：野外的行動列收成清單，場景長高（原 404）
+    return { a, A, town: S.scene === 'town', h: S.scene === 'town' ? 520 : 480 };   // DEV-ART3-c：野外的行動列收成清單，場景長高一點（原 404；再高就超過每幀 50ms）
   }
 
   // ================== 造景 ==================

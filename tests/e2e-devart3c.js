@@ -70,6 +70,7 @@ const giveFire = (page) => page.evaluate(() => { const D = window.SHL._debug; D.
   await open(p0, root + '&fx=0'); await at(p0, 'chishi', 10);
   const d0 = await p0.evaluate(() => ({ acts: getComputedStyle(document.querySelector('[data-testid=wild-acts]')).display, rec: getComputedStyle(document.querySelector('[data-testid=recipes]')).display, o3: document.querySelectorAll('[data-testid^=o3-], [data-o3]').length, ic: getComputedStyle(document.querySelector('[data-testid=gpt-m1] .px')).visibility, h: document.querySelector('[data-testid=wild]').offsetHeight }));
   check('預設不帶 art=3：行動列、配方面板、圓形圖示照舊，沒有 o3-* 點擊框，野外畫面高 404', d0.acts === 'flex' && d0.rec !== 'none' && d0.o3 === 0 && d0.ic === 'visible' && d0.h === 404, d0);
+  await p0.close();
 
   // ===== 2. ?art=3、fx=0：赤石廢礦的物件 =====
   const pg = await ctx.newPage(); watch(pg); await noProbe(pg);
@@ -89,7 +90,7 @@ const giveFire = (page) => page.evaluate(() => { const D = window.SHL._debug; D.
   }, HITS);
   check('採集點（鐵脈、銅脈、玄石、藥叢）、火塘、柴、獸跡、探查（主角）各有一個點擊框；gpt-*、act-*、spot-*、o3-* 沒有重複的 testid', c1.hits.every((h) => !h.none && h.k) && c1.dup.length === 0, { miss: c1.hits.filter((h) => h.none || !h.k).map((h) => h.t), dup: c1.dup });
   check('點擊框蓋在投影出來的物件上（框的中心＝物件外框的中心 ±2px、框不比物件小）、物件看得見', c1.hits.filter((h) => h.p).every((h) => h.shown && Math.abs(h.x + h.w / 2 - (h.p.x + h.p.w / 2)) <= 2 && Math.abs(h.y + h.h / 2 - (h.p.y + h.p.h / 2)) <= 2 && h.w >= h.p.w - 1 && h.h >= h.p.h - 1), c1.hits.map((h) => [h.t, [h.x, h.y, h.w, h.h], h.p && [h.p.x, h.p.y, h.p.w, h.p.h]]));
-  check('沒有圓形圖示（圖示與數字牌都藏起來）；下方行動列收起（DOM 照舊 6 個 act-*）、配方面板收起；野外場景長高到 556', c1.icons && c1.acts === 'none' && c1.rec === 'none' && c1.nActs === 6 && c1.h === 556, c1);
+  check('沒有圓形圖示（圖示與數字牌都藏起來）；下方行動列收起（DOM 照舊 6 個 act-*）、配方面板收起；野外場景長高到 480', c1.icons && c1.acts === 'none' && c1.rec === 'none' && c1.nActs === 6 && c1.h === 480, c1);
   const k1 = await clickCheck(pg, '[data-testid=wild] [data-o3], [data-testid=o3-acts]');
   check('畫面上每個可點的東西（物件框、名牌、行動清單鈕）點中心點得到自己', k1.bad.length === 0 && k1.n >= 14, k1);
   // 小卡＝按鈕上的字
@@ -221,7 +222,7 @@ const giveFire = (page) => page.evaluate(() => { const D = window.SHL._debug; D.
   await pD.click('[data-testid=black-pick]');
   const pcs = await snap(pC), pds = await snap(pD);
   check('扒錢袋：從路人的小選單做，結算跟點右上的鈕一樣', pcs === pds, pcs === pds ? '' : [pcs, pds]);
-  await pC.close(); await pD.close();
+  await pC.close(); await pD.close(); await pg.close();   // 量效能時別的頁都關掉
 
   // ===== 5. 走過去再做（不帶 fx=0；不做開場降級，量功能）=====
   const pv = await ctx.newPage(); watch(pv); await noProbe(pv);

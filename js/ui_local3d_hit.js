@@ -252,6 +252,8 @@
       const o = boxObj(W, 'spot:' + id, sb, null); tag(b, o.key, 'spot');
       place(W, hitBox(el, '', o.key, 'o3-spot-' + id, 'spot', { 'data-o3for': 'spot-' + id, 'aria-label': b.textContent }), sb, 44);
     });
+    // 加亮那一層先做好（藏著；移上去時只切換，不在滑鼠移動時建東西）
+    Object.keys(H.objs).forEach((k) => ovOf(W, H.objs[k]));
     // 不在這個小地點的採集物件收起來
     (H.cur || []).forEach((o) => { if (seen.indexOf(o) < 0 && o.g) o.g.visible = false; });
     H.cur = seen;

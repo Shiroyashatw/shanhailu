@@ -85,7 +85,7 @@
 .lc3 .bld { z-index: auto; }
 .lc3 .bld > span { z-index: 3; } /* 立體場景裡前後的房子外框會疊：名牌一律在可點框之上 */
 /* DEV-ART3-c 立體場景的互動：物件就是按鈕。點擊框透明（高亮在 3D 裡做）；小卡、小選單；野外的行動列收成「行動清單」 */
-.wildscene.lc3 { height: 556px; }
+.wildscene.lc3 { height: 480px; }
 .lc3 .gpt, .lc3 .gpt:hover, .lc3 .gpt.fire, .lc3 .gpt.fire.lit, .lc3 .o3hit { background: transparent; border: 0; border-radius: 0; box-shadow: none; }
 .lc3 .gpt > .px, .lc3 .gptl { visibility: hidden; }
 .lc3 .o3hit { position: absolute; z-index: 2; cursor: pointer; }
@@ -105,9 +105,10 @@
 .o3menu .o3mi { height: 26px; justify-content: flex-start; text-align: left; white-space: nowrap; background: rgba(255, 252, 244, .9); color: #1e1b17; border-color: rgba(43, 38, 32, .45); font-size: 12px; }
 .o3menu .o3mi:hover, .o3menu .o3mi:focus { border-color: #a8332a; color: #a8332a; }
 .o3menu .o3mi.off { color: #7a7266; }
-.btn.o3list { position: absolute; left: 6px; top: 562px; width: 784px; height: 24px; font-size: 12px; justify-content: flex-start; padding: 0 10px; color: var(--ink-2); }
+.btn.o3list { position: absolute; left: 6px; top: 486px; width: 784px; height: 24px; font-size: 12px; justify-content: flex-start; padding: 0 10px; color: var(--ink-2); }
 .gbtns.o3c { display: none; }
-.gbtns.o3c.o3open { display: flex; top: 504px; z-index: 8; background: rgba(16, 15, 12, .92); padding: 3px; left: 3px; width: 790px; }
+.gbtns.o3c.o3open { display: flex; top: 426px; z-index: 8; background: rgba(16, 15, 12, .92); padding: 3px; left: 3px; width: 790px; }
+.wildscene.lc3 ~ .logbox { top: 516px !important; height: 186px !important; } /* 行動列收起來空出的位置給日誌 */
 .recipes.o3c { display: none; }
-.recipes.o3c.o3open { display: block; top: 432px; z-index: 8; background: rgba(16, 15, 12, .95); }
+.recipes.o3c.o3open { display: block; top: 360px; z-index: 8; background: rgba(16, 15, 12, .95); }
 .recipes .o3x { position: absolute; right: 4px; top: 4px; height: 20px; font-size: 11px; padding: 0 8px; z-index: 2; }
