@@ -15,6 +15,7 @@
   const ORIG = { after: LOC.after, walker: LOC.walker, on: LOC.on, walking: LOC.walking };
   const K = () => window.SHL && window.SHL._k, SITES = () => window.SHL_SITES, TRIP = () => window.SHL_TRIP, D = () => window.SHL_DATA;
   const ART = SD.art, PPU = SD.PPU, VW = 796;
+  const FW = SD.FIG || 1, FH = 1.5 * FW;   // DEV-ART3-b：人物立牌的大小（全場景共用）
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   let T = null;
 
@@ -139,8 +140,8 @@
       case 'jar': add(mesh(new T.CylinderGeometry(0.16, 0.22, 0.48, 7), phong({ color: 0x4a3426 })), 0, 0.24, 0); break;
       case 'bench': add(mesh(boxU(1.2, 0.36, 0.34), wood), 0, 0.18, 0); break;
       case 'board': add(standee(ART.standTex('board', pal), 1.75, 1.25), 0, 0.2, 0); postM(1.4, -0.75, -0.05); postM(1.4, 0.75, -0.05); break;
-      case 'hang': lantern(W, G, 0, p[3], 0, 1.2, pal); G.position.set(x, 0, p[4]); break;
-      case 'lamppost': { postM(2.2, 0, 0, dark); add(mesh(new T.BoxGeometry(0.5, 0.06, 0.06), dark), 0.22, 2.12, 0); lantern(W, G, 0.42, 2.1, 0, 1.2, pal); break; }
+      case 'hang': lantern(W, G, 0, p[3], 0, 1.5, pal); G.position.set(x, 0, p[4]); break;
+      case 'lamppost': { postM(2.6, 0, 0, dark); add(mesh(new T.BoxGeometry(0.56, 0.07, 0.07), dark), 0.24, 2.52, 0); lantern(W, G, 0.46, 2.5, 0, 1.5, pal); break; }
       case 'lion': { const st = phong({ map: rep('stone', pal) }); add(mesh(boxU(0.55, 0.3, 0.55), st), 0, 0.15, 0); add(mesh(boxU(0.4, 0.45, 0.4), st), 0, 0.52, 0); add(mesh(boxU(0.34, 0.3, 0.3), st), 0, 0.88, 0.04); break; }
       case 'stable': { [[-1, -0.9], [1, -0.9], [-1, 0.9], [1, 0.9]].forEach(([a, b]) => postM(1.7, a, b)); const r = add(mesh(roofGeo('gable', 2.2, 2.0, 0.6, 0.15), [phong({ map: tx(ART.roofTex('plank', pal, 40, 20, 5)), side: T.DoubleSide }), dark]), 0, 1.7, 0);
         add(mesh(boxU(1.2, 0.3, 0.4), wood), 0, 0.15, 0.6); break; }
@@ -168,10 +169,10 @@
         add(mesh(cylU(r, r * 1.08, r * 0.8, 10), br), 0, r * 0.4, 0); add(mesh(new T.SphereGeometry(r, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), br), 0, r * 0.8, 0);
         add(mesh(cylU(0.18, 0.22, r * 0.9, 6), br), r * 0.2, r * 1.9, 0);
         const fm = phong({ color: 0x3a1408, emissive: new T.Color(0xff6a20), emissiveIntensity: 1 }); add(mesh(new T.BoxGeometry(r * 0.5, r * 0.4, 0.05), fm, false), 0, r * 0.24, r * 1.06); W.fires.push(fm); break; }
-      case 'shack': { const B = { w: 2.0, d: 1.6, h: 1.5, wall: 'wood', roof: ['gable', 0.7, 0.25], tile: 'plank', posts: 'wood', door: 'plain', wins: 0 }; const hs = house(W, Object.assign({ x: 0, z: 0 }, B), pal, seed); G.add(hs.g); add(standee(ART.standTex('laundry', pal), 2, 1.375), 1.6, 0, 0.6); break; }
-      case 'toll': { postM(1.2, -1.4, 0, dark); postM(1.2, 1.4, 0, dark); const c = ART.cnv(32, 4), g = c.getContext('2d'); for (let i = 0; i < 32; i += 4) { g.fillStyle = (i / 4) % 2 ? '#d8cdb5' : '#a8332a'; g.fillRect(i, 0, 4, 4); } add(mesh(new T.BoxGeometry(3.0, 0.14, 0.14), phong({ map: tx(c) })), 0, 1.05, 0);
-        const bt = { w: 1.4, d: 1.2, h: 1.6, wall: 'wood', roof: ['gable', 0.6, 0.2], tile: 'tile', posts: 'wood', door: 'plain', wins: 0 }, hs = house(W, Object.assign({ x: 0, z: 0 }, bt), pal, seed); hs.g.position.set(0.6, 0, -1.6); G.add(hs.g);
-        postM(2.6, -1.6, -0.4, dark); add(standee(ART.standTex('star', pal), 0.875, 1.375), -1.1, 1.3, -0.38); break; }
+      case 'shack': { const B = { w: 2.7, d: 2.1, h: 1.9, wall: 'wood', roof: ['gable', 0.9, 0.3], tile: 'plank', posts: 'wood', door: 'plain', wins: 1 }; const hs = house(W, Object.assign({ x: 0, z: 0 }, B), pal, seed); G.add(hs.g); add(standee(ART.standTex('laundry', pal), 2.4, 1.65), 2.1, 0, 0.8); break; }
+      case 'toll': { postM(1.2, -1.4, 0, dark); postM(1.2, 1.4, 0, dark); const c = ART.cnv(32, 4), g = c.getContext('2d'); for (let i = 0; i < 32; i += 4) { g.fillStyle = (i / 4) % 2 ? '#d8cdb5' : '#a8332a'; g.fillRect(i, 0, 4, 4); } add(mesh(new T.BoxGeometry(3.0, 0.16, 0.16), phong({ map: tx(c) })), 0, 1.1, 0);
+        const bt = { w: 2.0, d: 1.6, h: 2.0, wall: 'wood', roof: ['gable', 0.75, 0.25], tile: 'tile', posts: 'wood', door: 'plain', wins: 1 }, hs = house(W, Object.assign({ x: 0, z: 0 }, bt), pal, seed); hs.g.position.set(0.7, 0, -1.9); G.add(hs.g);
+        postM(3.0, -1.6, -0.4, dark); add(standee(ART.standTex('star', pal), 1.1, 1.7), -1.0, 1.3, -0.38); break; }
       // 赤石廢礦
       case 'headframe': { [[-0.8, -0.6], [0.8, -0.6], [-0.8, 0.6], [0.8, 0.6]].forEach(([a, b]) => postM(4, a, b)); [1.4, 2.8, 3.9].forEach((y) => { add(mesh(new T.BoxGeometry(1.8, 0.12, 0.12), wood), 0, y, 0.6); add(mesh(new T.BoxGeometry(0.12, 0.12, 1.4), wood), -0.8, y, 0); add(mesh(new T.BoxGeometry(0.12, 0.12, 1.4), wood), 0.8, y, 0); });
         const wh = add(mesh(new T.CylinderGeometry(0.45, 0.45, 0.1, 12), dark), 0, 4.2, 0); wh.rotation.x = Math.PI / 2; add(mesh(new T.BoxGeometry(0.03, 2.6, 0.03), phong({ color: 0x8a8d90 })), 0.45, 2.9, 0); break; }
@@ -207,7 +208,7 @@
       const sb = ART.cnv(24, 8), sg = sb.getContext('2d'); sg.fillStyle = '#1a120c'; sg.fillRect(0, 0, 24, 8); sg.fillStyle = '#2e3e5c'; sg.fillRect(1, 1, 22, 6); sg.fillStyle = '#c9a24a'; [5, 11, 17].forEach((x) => { sg.fillRect(x, 2, 2, 4); sg.fillRect(x - 1, 3, 4, 1); });
       const sgn = mesh(new T.BoxGeometry(1.5, 0.5, 0.08), [dk, dk, dk, dk, phong({ map: tx(sb) }), dk]); sgn.position.set(0, g.h - 0.75, 0.14); G.add(sgn);
       const rf = mesh(roofGeo('gable', g.w + 0.6, 0.7, 0.55, 0.2), [phong({ map: tx(ART.roofTex('tile', pal, 72, 12, 77)), side: T.DoubleSide }), dk]); rf.position.y = g.h - 0.38; G.add(rf);
-      [-1, 1].forEach((s) => lantern(W, G, s * (g.w / 2 - 0.45), g.h - 1.12, 0.2, 1.3, pal));
+      [-1, 1].forEach((s) => lantern(W, G, s * (g.w / 2 - 0.45), g.h - 1.12, 0.2, 1.6, pal));
       G.position.set(g.x, 0, g.z); scene.add(G); W.boxes.gate = [g.x - g.w / 2 - 0.5, 0, g.z - 0.5, g.x + g.w / 2 + 0.5, g.h + 0.3, g.z + 0.5];
     }
     if (A.well) { // 井
@@ -252,18 +253,18 @@
     });
     // 擺件與小地點的擺件
     (A.props || []).forEach((p, i) => scene.add(prop(W, A, pal, p, i + 1)));
-    Object.keys(A.spots).forEach((id, i) => { const s = A.spots[id]; if (s.prop) { scene.add(prop(W, A, pal, [s.prop, s.at[0], s.at[1]], 50 + i)); W.spotTop[id] = s.prop === 'toll' ? 2.7 : 2.4; } else if (s.top) W.spotTop[id] = s.top; });
+    Object.keys(A.spots).forEach((id, i) => { const s = A.spots[id]; if (s.prop) { scene.add(prop(W, A, pal, [s.prop, s.at[0], s.at[1]], 50 + i)); W.spotTop[id] = s.prop === 'toll' ? 3.2 : 3.0; } else if (s.top) W.spotTop[id] = s.top; });
     // 光
     W.hemi = new T.HemisphereLight(0xffffff, 0x444444, 0.5); scene.add(W.hemi);
     const sun = W.sun = new T.DirectionalLight(0xffffff, 1); sun.castShadow = true;
-    sun.shadow.mapSize.set(512, 512); Object.assign(sun.shadow.camera, { left: -19, right: 19, top: 19, bottom: -19, near: 1, far: 90 }); sun.shadow.bias = -0.0015; sun.shadow.normalBias = 0.1;   // 陰影貼圖一格約 0.07 單位：法線偏移一格，斜照的岩壁才不會長斑
+    sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 90 }); sun.shadow.bias = -0.0012; sun.shadow.normalBias = 0.05;   // 陰影貼圖一格約 0.033 單位（黃昏的長影子才不起鋸齒）：法線偏移一格半，斜照的岩壁才不會長斑
     scene.add(sun); scene.add(sun.target);
-    A.lights.forEach((l) => { const p = new T.PointLight(l[3], 0, l[5], 1.2); p.position.set(l[0], l[1], l[2]); p.userData = { base: l[4], flick: !!l[6] }; scene.add(p); W.lights.push(p); });
-    W.pcLamp = new T.PointLight(0xffb070, 0, 4.5, 1.6); scene.add(W.pcLamp);
+    A.lights.forEach((l) => { const p = new T.PointLight(l[3], 0, l[5] * (A.reach || 1), 1.2); p.position.set(l[0], l[1], l[2]); p.userData = { base: l[4], flick: !!l[6] }; scene.add(p); W.lights.push(p); });
+    W.pcLamp = new T.PointLight(0xffb070, 0, 6.5, 1.4); scene.add(W.pcLamp);
     scene.fog = new T.Fog(0xcfc6b4, 30, 90);
     // 煙、塵、雨、雪
     const pts = (n, col, size, soft) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('color', new T.Float32BufferAttribute(new Float32Array(n * 4).fill(1), 4)); const m = new T.Points(g, new T.PointsMaterial({ size, map: tx(ART.dotTex(col, soft)), transparent: true, depthWrite: false, vertexColors: true, alphaTest: 0.02 })); m.frustumCulled = false; scene.add(m); return m; };
-    A.smoke.forEach((s, i) => { const m = pts(18, '#ffffff', 1.3 * s[3], true); m.material.fog = false; m.userData = { at: s, seed: i * 1.7 }; W.smoke.push(m); });
+    A.smoke.forEach((s, i) => { const m = pts(30, '#ffffff', 2.4 * Math.pow(s[3], 1.5), true); m.material.fog = false; m.userData = { at: s, seed: i * 1.7 }; W.smoke.push(m); });
     W.dust = pts(40, '#ffffff', 0.12, false); W.dust.userData = { seed: 3 };
     const rg = new T.BufferGeometry(); rg.setAttribute('position', new T.Float32BufferAttribute(new Float32Array(360 * 6), 3));
     W.rain = new T.LineSegments(rg, new T.LineBasicMaterial({ color: 0xc0ccd8, transparent: true, opacity: 0.55 })); W.rain.frustumCulled = false; W.rain.visible = false; scene.add(W.rain);
@@ -272,14 +273,25 @@
     W.drops = Array.from({ length: 360 }, () => [W.rnd() * 32 - 16, W.rnd() * 12, W.rnd() * 26 - 15]);
     W.flakes = Array.from({ length: 220 }, () => [W.rnd() * 32 - 16, W.rnd() * 10, W.rnd() * 26 - 15]);
     // 人：主角、街上有名字的人、路人（立牌；材質各自一份，換幀只換貼圖）
-    const tilt = A.cam.pitch * Math.PI / 180;
-    const fig = () => { const g = new T.PlaneGeometry(1, 1.5); g.translate(0, 0.75, 0); const m = mesh(g, phong({ alphaTest: 0.5, side: T.DoubleSide, map: tx(SS.fig(0, 0, false)) }), true, false); m.rotation.x = -tilt; m.visible = false; scene.add(m); return m; };
-    W.pc = fig(); W.pc.visible = true;
-    W.npcs = (A.npcs || []).map(fig);
-    W.walkers = A.npcs ? Array.from({ length: 10 }, fig) : [];
+    W.pc = newFig(W); W.pc.visible = true; W.ghost = ghostOf(W, W.pc);
+    W.npcs = [];   // 有名字的人：要幾個生幾個（seat）
+    W.walkers = A.walks ? Array.from({ length: A.walkCap }, () => newFig(W)) : [];
     // 鏡頭
     W.cam = new T.PerspectiveCamera(A.cam.fov, VW / 520, 1, 140);
     return W;
+  }
+
+  // 人的立牌（腳在原點、往後仰 pitch 面向鏡頭）
+  function newFig(W) {
+    const g = new T.PlaneGeometry(FW, FH); g.translate(0, FH / 2, 0);
+    const m = mesh(g, phong({ alphaTest: 0.5, side: T.DoubleSide, map: tx(SS.fig(0, 0, false)) }), true, false);
+    m.rotation.x = -W.A.cam.pitch * Math.PI / 180; m.visible = false; W.scene.add(m); return m;
+  }
+  // DEV-ART3-b 被房子擋住時的淡色剪影：同一個立牌、只畫在「比擋在前面的東西還深」的地方（GreaterDepth），平塗一色、半透明
+  function ghostOf(W, m) {
+    const mt = new T.MeshBasicMaterial({ color: 0xf0e2c0, map: m.material.map, transparent: true, opacity: 0.6, alphaTest: 0.3, depthWrite: false, depthFunc: T.GreaterDepth, side: T.DoubleSide, fog: false });
+    mt.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\n\tdiffuseColor.rgb = diffuse;'); };
+    const g = new T.Mesh(m.geometry, mt); g.rotation.x = m.rotation.x; g.renderOrder = 5; g.castShadow = false; g.receiveShadow = false; W.scene.add(g); return g;
   }
 
   // ================== 時辰、天候 ==================
@@ -307,8 +319,9 @@
     W.puddleMat.emissive.setHex(phase === 'night' ? 0x080a10 : 0x3a4450);   // 積水映著天光
     W.rain.visible = !!x.rain; W.rain.material.opacity = 0.3 + (x.rain || 0) * 0.35;
     W.snow.visible = !!x.snow;
-    const sc = phase === 'night' ? 0.6 : phase === 'dusk' ? 0.85 : 1;   // 窯煙：灰褐，比霧深，才看得出來
-    W.smoke.forEach((s) => s.material.color.setRGB(0.46 * sc, 0.43 * sc, 0.41 * sc));
+    const sc = phase === 'night' ? 0.6 : phase === 'dusk' ? 0.85 : 1;   // 飛塵跟著暗
+    W.ghost.material.color.setHex(phase === 'night' ? 0xa8b8d8 : 0xf0e2c0);
+    const sk = phase === 'night' ? 1.15 : phase === 'dusk' ? 1.0 : 0.95; W.smoke.forEach((s) => s.material.color.setRGB(sk, 0.96 * sk, 0.92 * sk));   // 白天是深色的窯煙、夜裡被窯火映亮；濃淡在每一粒上（particles）
     W.dust.material.color.setRGB(0.85 * sc, 0.72 * sc, 0.55 * sc); W.dust.visible = !x.rain && !x.snow;
     W.backMat.color.setScalar(phase === 'night' ? 0.35 : phase === 'dusk' ? 0.8 : 1);
     const g = A.grade;
@@ -332,7 +345,10 @@
     for (let i = 0; i < 8; i++) { const p = scr(W, i & 1 ? b[3] : b[0], i & 2 ? b[4] : b[1], i & 4 ? b[5] : b[2]); x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }
     return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
   }
-  function figRect(W, m) { const p = m.position, a = scr(W, p.x - 0.5, p.y, p.z), b = scr(W, p.x + 0.5, p.y + 1.5 * Math.cos(W.A.cam.pitch * Math.PI / 180), p.z - 1.5 * Math.sin(W.A.cam.pitch * Math.PI / 180)); return { x: a[0], y: b[1], w: b[0] - a[0], h: a[1] - b[1] }; }
+  function figRectAt(W, x, z) { const t = W.A.cam.pitch * Math.PI / 180, a = scr(W, x - FW / 2, 0, z), b = scr(W, x + FW / 2, FH * Math.cos(t), z - FH * Math.sin(t)); return { x: a[0], y: b[1], w: b[0] - a[0], h: a[1] - b[1] }; }
+  function figRect(W, m) { return figRectAt(W, m.position.x, m.position.z); }
+  // 立牌裡真的有人的那一塊（16×24 格裡的 2–13 欄、4–23 列）：可點框對這一塊
+  const hitOf = (r) => ({ x: r.x + r.w * 2 / 16, y: r.y + r.h * 4 / 24, w: r.w * 12 / 16, h: r.h * 20 / 24 });
 
   // ================== 人 ==================
   const FIGT = {};
@@ -345,7 +361,7 @@
     const r = (i, k) => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
     W.smoke.forEach((s) => {
       const [x, y, z, sz] = s.userData.at, pos = s.geometry.attributes.position, col = s.geometry.attributes.color, n = pos.count;
-      for (let i = 0; i < n; i++) { const u = ((t * 0.18 + i / n + s.userData.seed) % 1); pos.setXYZ(i, x + u * u * 2.2 * sz + Math.sin(u * 6 + i) * 0.15, y + u * 3.6 * sz, z - u * 0.6); col.setW(i, (1 - u) * Math.min(1, u * 6) * 0.75); }
+      for (let i = 0; i < n; i++) { const u = ((t * 0.07 + i / n + s.userData.seed) % 1); pos.setXYZ(i, x + u * (0.6 + u * 2.2) * sz + Math.sin(u * 5 + i) * 0.12 * sz * u, y + u * (2.2 - u * 0.6) * sz, z + u * 0.4); const g = 0.22 + u * 0.36; col.setXYZW(i, g, g * 0.97, g * 0.94, (1 - u * u) * Math.min(1, u * 4) * 0.95); }   // 慢慢往東斜飄、團大：煙留在畫面裡看得清
       pos.needsUpdate = true; col.needsUpdate = true;
     });
     const d = W.dust.geometry.attributes.position; for (let i = 0; i < d.count; i++) { const u = (t * 0.05 + r(i, 1)) % 1; d.setXYZ(i, W.tgt ? W.tgt[0] - 12 + 24 * ((r(i, 2) + u) % 1) : 0, 0.3 + r(i, 3) * 2.5 + Math.sin(t + i) * 0.2, (W.tgt ? W.tgt[1] : 0) - 8 + 16 * r(i, 4)); } d.needsUpdate = true;
@@ -364,6 +380,7 @@
     if (!CUR || !MOUNTED) return;
     const W = CUR.W, p = scr(W, W.pc.position.x, 0.8, W.pc.position.z);
     W.post.focus = 0.5 + (clamp(1 - p[1] / W.h, 0.2, 0.8) - 0.5) * 0.25;   // 移軸：中間清楚，稍微跟著主角
+    const gh = W.ghost; gh.position.copy(W.pc.position); gh.visible = W.pc.visible; gh.material.map = W.pc.material.map;
     S3.draw(W.scene, W.cam, W.post); dirty = false; lastDraw = performance.now();
   }
   function loop(now) {
@@ -378,6 +395,68 @@
   // ================== DOM：名牌、採集點、建築可點區、街上的人 ==================
   const px = (v) => Math.round(v) + 'px';
   function box(e, x, y, w, h) { e.style.left = px(x); e.style.top = px(y); if (w !== undefined) { e.style.width = px(w); e.style.height = px(h); } }
+  // ---- DEV-ART3-b 站位：有名字的人依「在哪棟、做什麼」分到站位；站位滿了往旁邊排，腳底中心至少隔 GAP（一個半人寬） ----
+  const GAP = FW * 0.75 * 1.5;
+  const NEAR = (() => { const o = []; for (let i = -8; i <= 8; i++) for (let j = -5; j <= 5; j++) if (i || j) o.push([i * GAP / 2, j * GAP * 0.6]); return o.sort((p, q) => (p[0] * p[0] + 4 * p[1] * p[1]) - (q[0] * q[0] + 4 * q[1] * q[1])); })();   // 先往左右（沿街）排，再往前後
+  function groupOf(A, id, k, loc) {
+    if (A.roles && A.roles[id]) return A.roles[id];
+    const BS = D().BUILDINGS, b = Object.keys(BS).find((q) => BS[q].npc === id && BS[q].place === loc && A.stations[q]);
+    return b || ['plaza', 'well', 'gate', 'board'][k % 4];
+  }
+  function seatAll(W, ids, loc) {
+    const A = W.A, F = A.fence, xs = F.map((f) => [f[0], f[2]]).flat(), zs = F.map((f) => [f[1], f[3]]).flat();
+    const X0 = Math.min.apply(null, xs) + 0.4, X1 = Math.max.apply(null, xs) - 0.4, Z0 = Math.min.apply(null, zs) + 0.5, Z1 = Math.max.apply(null, zs) - 0.4;
+    const sp = standOf(A, loc), pc = { x: sp[0], z: sp[1] }, taken = [[pc.x, pc.z]], out = [];   // 讓開主角站的那一點（走動時人不跟著跳）
+    const ok = (x, z) => x > X0 && x < X1 && z > Z0 && z < Z1 && taken.every((t) => Math.hypot(t[0] - x, t[1] - z) >= GAP - 1e-6) &&
+      !(Math.abs(x - pc.x) < GAP * 0.8 && z < pc.z && z > pc.z - 2.4 * GAP) &&   // 主角頭上有小地點的名牌：正後方不站人
+      !Object.keys(W.boxes).some((k) => { const b = W.boxes[k]; return x > b[0] - 0.3 && x < b[3] + 0.3 && z > b[2] - 0.3 && z < b[5] + 0.3; });
+    ids.forEach((id, k) => {
+      const st = A.stations[groupOf(A, id, k, loc)];
+      let p = st.find((q) => ok(q[0], q[1]));
+      for (let i = 0; !p && i < NEAR.length; i++) { const q = [st[0][0] + NEAR[i][0], st[0][1] + NEAR[i][1]]; if (ok(q[0], q[1])) p = q; }
+      p = p || st[0]; taken.push(p); out.push(p);
+    });
+    return out;
+  }
+  function seat(W, el, S) {
+    const figs = Array.from(el.querySelectorAll('.fig[data-a=street]'));
+    while (W.npcs.length < figs.length) W.npcs.push(newFig(W));
+    const at = W.A.stations ? seatAll(W, figs.map((e) => e.getAttribute('data-v')), S.loc) : [];
+    const rs = [];
+    W.npcs.forEach((m, i) => {
+      const e = figs[i]; m.visible = !!(e && at[i]); if (!m.visible) return;
+      const np = D().NPCS[e.getAttribute('data-v')], v = SD.FIGV[np && np.fig] || 'man';
+      m.position.set(at[i][0], 0, at[i][1]); setFig(m, 0, 0, false, v);
+      const r = figRect(W, m), h = hitOf(r); box(e, h.x, h.y, h.w, h.h); rs.push([e, h, r]);
+    });
+    // 前面的人疊在後面的人上（同一個 z-index，DOM 順序在後的在上）；名牌：腳下，擠的時候上下錯開（往下一兩格，或放到頭頂），不疊成一團
+    // 換一批人（ui.js 重畫）才重排；走動時每幀只挪框，名牌跟著框走、不再量字寬
+    if (rs.some(([e]) => e._lab === undefined)) {
+      const tail = rs.reduce((t, q) => (q[0].compareDocumentPosition(t) & 4 ? t : q[0]), rs[0][0]).nextSibling;
+      rs.slice().sort((p, q) => p[1].y + p[1].h - (q[1].y + q[1].h)).forEach((q) => el.insertBefore(q[0], tail));
+      const er = el.getBoundingClientRect(), placed = Array.from(el.querySelectorAll('.bld > span')).map((b) => { const r = b.getBoundingClientRect(); return { x: r.left - er.left, y: r.top - er.top, w: r.width, h: r.height }; });
+      const ov = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+      rs.slice().sort((p, q) => q[1].y + q[1].h - (p[1].y + p[1].h)).forEach(([e, h]) => {
+        const sp = e.querySelector(':scope > span'); e._lab = null; if (!sp || !sp.offsetWidth) return;
+        const lw = sp.offsetWidth, lh = sp.offsetHeight, cx = h.x + h.w / 2, base = h.h + 2;
+        let best = null;
+        [0, lh + 1, 2 * (lh + 1), -(h.h + lh + 4), 3 * (lh + 1)].some((dy) => {
+          const q = { x: cx - lw / 2, y: h.y + base + dy, w: lw, h: lh, dy }, c = placed.reduce((s2, o) => s2 + ov(q, o), 0);
+          if (!best || c < best.c) best = Object.assign(q, { c }); return c === 0;
+        });
+        sp.style.top = px(base + best.dy); placed.push(best); e._lab = [best.dy, lw, lh];
+      });
+    }
+    CUR.labs = {};
+    rs.forEach(([e, h]) => { const L = e._lab; if (L) CUR.labs[e.getAttribute('data-v')] = [Math.round(h.x + h.w / 2 - L[1] / 2), Math.round(h.y + h.h + 2 + L[0]), L[1], L[2]]; });
+  }
+  // 路人：最多 walkCap 個（可點的孩子先、巡邏次之），其餘不畫、DOM 收起來
+  function walkersOn(W, el) {
+    const rank = (e) => (e.classList.contains('kid') ? 0 : e.classList.contains('patrol') ? 1 : 2);
+    const ws = Array.from(el.querySelectorAll('.walker')).sort((a, b) => rank(a) - rank(b));
+    ws.forEach((e, i) => { const m = W.walkers[i]; e.style.display = m ? '' : 'none'; if (!m) return; if (e._w3 !== m) m.visible = false; e._w3 = m; const ic = e.querySelector('.px'), mm = ic && /ic-(fig_\w+)/.exec(ic.className); m.userData.v = e.classList.contains('patrol') ? 'soldier' : (mm && SD.FIGV[mm[1]]) || 'man'; });
+    W.walkers.forEach((m, i) => { if (i >= ws.length) m.visible = false; });
+  }
   function layout() {
     const { W, el, S, C } = CUR, A = W.A, top = 40;
     el.classList.add('lc', 'lc3'); el.setAttribute('data-local', W.a); el.setAttribute('data-mood', W.phase + (W.wx.rain ? ' rain' : ''));
@@ -406,17 +485,8 @@
         const e = el.querySelector('[data-testid="bld-' + id + '"]'); if (!e) return;
         const b = W.boxes[id], r = rectOf(W, [b[0], b[1], (b[2] + b[5]) / 2, b[3], b[4], b[5]]); box(e, r.x, r.y, r.w, r.h); CUR.blds[id] = r;
       });
-      // 有名字的人：照順序站到廣場四周，DOM 是透明的可點框（名字在腳下）
-      const figs = Array.from(el.querySelectorAll('.fig[data-a=street]'));
-      W.npcs.forEach((m, i) => {
-        const e = figs[i]; m.visible = !!e; if (!e) return;
-        const np = D().NPCS[e.getAttribute('data-v')], v = SD.FIGV[np && np.fig] || 'man';
-        m.position.set(A.npcs[i][0], 0, A.npcs[i][1]); setFig(m, 0, 0, false, v);
-        const r = figRect(W, m); box(e, r.x - 2, r.y - 2, r.w + 4, r.h + 4);
-      });
-      // 路人：立牌對到 DOM 的路人（js/ui.js 的迴圈每幀問 walker()）
-      const ws = Array.from(el.querySelectorAll('.walker'));
-      W.walkers.forEach((m, i) => { const e = ws[i]; if (!e) { m.visible = false; return; } if (e._w3 !== m) { m.userData.at = null; m.visible = false; } e._w3 = m; const ic = e.querySelector('.px'), mm = ic && /ic-(fig_\w+)/.exec(ic.className); m.userData.v = e.classList.contains('patrol') ? 'soldier' : (mm && SD.FIGV[mm[1]]) || 'man'; });
+      seat(W, el, S);
+      walkersOn(W, el);
     }
     // 主角：DOM 的可點框（透明；testid 照舊）
     let L = el.querySelector('.lc-layer');
@@ -427,7 +497,7 @@
   }
 
   // ================== 區內走動 ==================
-  let SEEN, WALK = null;
+  let SEEN, WALK = null, CROWD = null;
   const dirOf = (dx, dz) => (Math.abs(dx) >= Math.abs(dz) * 0.8 ? (dx > 0 ? 2 : 1) : (dz > 0 ? 0 : 3));
   function pathOf(A, from, to) {
     const p = A.routes[from].concat([A.hub], A.routes[to].slice().reverse()), out = [];
@@ -504,15 +574,22 @@
   S3.subscribe(() => {
     if (S3.status() === 'ready' || S3.status() === 'failed' || !S3.wanted()) { const S = K() && K().S; if (S && (CUR || cfgOf(S) || S3.status() === 'failed')) { if (S3.status() !== 'ready') leave(); const K0 = K(); if (K0) K0.emit(); } }
   });
-  // js/ui.js walkerStyle：街上的路人。立體場景裡把立牌挪到那一點，DOM（透明，可點的孩子要用）挪到投影的位置
+  // js/ui.js walkerStyle：街上的路人。立體場景裡照自己的路線（主街、環井；A.walks）來回走，立牌挪到那一點，DOM（透明，可點的孩子要用）蓋在立牌上
+  // 路線用 ui.js 給的編號、速度（平面圖每秒幾格，÷36＝每秒幾單位）、起點；fx=0 只畫靜態一幀，路人停在起點
+  function walkAt(pts, sp, ph, ms) {
+    let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    let d = ((ph * L * 2 + sp * ms / 1000) % (2 * L) + 2 * L) % (2 * L); const back = d > L; if (back) d = 2 * L - d;
+    const q = walkPos({ pts, len: L }, L ? d / L : 0), k = back ? -1 : 1;
+    return [q[0], q[1], q[2] * k, q[3] * k, Math.floor(ms / 260) % 2];
+  }
   function walker(plan, p, el) {
-    if (!CUR || !CUR.C.town) return ORIG.walker(plan, p, el);
-    const W = CUR.W, m = el && el._w3;
-    let q = W.A.plan(p[0], p[1]);
-    if (m && !S3.fx && m.userData.at) q = m.userData.at;   // fx=0：只畫靜態一幀，路人停在第一次的位置
-    else if (m) { m.userData.at = q; m.visible = true; m.position.set(q[0], 0, q[1]); setFig(m, p[2] ? 1 : 2, p[3] ? 1 : 2, W.phase === 'night', m.userData.v); dirty = true; if (S3.fx) kick(); else if (!pend) pend = setTimeout(() => { pend = 0; draw(); }, 30); }
-    const s = scr(W, q[0], 0, q[1]);
-    return 'translate(' + Math.round(s[0] - 16) + 'px,' + Math.round(s[1] - 32) + 'px)';
+    if (!CUR || !CUR.C.town || !CUR.W.A.walks) return ORIG.walker(plan, p, el);
+    const W = CUR.W, m = el && el._w3, A = W.A;
+    const q = walkAt(A.walks[(+el.getAttribute('data-r') || 0) % A.walks.length], (+el.getAttribute('data-sp') || 18) / 36, +el.getAttribute('data-ph') || 0, S3.fx ? performance.now() : 0);
+    if (m) { m.visible = true; m.position.set(q[0], 0, q[1]); setFig(m, dirOf(q[2], q[3]), q[4] ? 1 : 2, W.phase === 'night', m.userData.v); dirty = true; if (S3.fx) kick(); else if (!pend) pend = setTimeout(() => { pend = 0; draw(); }, 30); }
+    const r = hitOf(figRectAt(W, q[0], q[1]));
+    if (el.style) { el.style.width = px(r.w); el.style.height = px(r.h); }
+    return 'translate(' + Math.round(r.x) + 'px,' + Math.round(r.y) + 'px)';
   }
 
   LOC.after = after;
@@ -528,7 +605,9 @@
       const W = CUR.W, r = (q) => q && { x: Math.round(q.x), y: Math.round(q.y), w: Math.round(q.w), h: Math.round(q.h) };
       const fc = (id) => { const b = W.boxes[id], p = scr(W, (b[0] + b[3]) / 2, b[4] * 0.45, b[5]); return [Math.round(p[0]), Math.round(p[1])]; };
       return { area: W.a, here: CUR.S.loc, view: CUR.C.town ? 'town' : 'wild', stage: MOUNTED, level: S3.level(), mood: W.mood, pc: r(CUR.pcr), tags: CUR.tags,
-        blds: CUR.blds ? Object.keys(CUR.blds).map((id) => Object.assign({ id, c: fc(id) }, r(CUR.blds[id]))) : [], walk: WALK ? { u: clamp(WALK.prog / WALK.L, 0, 1), L: WALK.L } : null };
+        blds: CUR.blds ? Object.keys(CUR.blds).map((id) => Object.assign({ id, c: fc(id) }, r(CUR.blds[id]))) : [], walk: WALK ? { u: clamp(WALK.prog / WALK.L, 0, 1), L: WALK.L } : null,
+        // DEV-ART3-b：有名字的人站在哪（世界座標）、名牌（畫面座標）、畫得出來的路人幾個
+        npcs: W.npcs.filter((m) => m.visible).map((m) => [Math.round(m.position.x * 100) / 100, Math.round(m.position.z * 100) / 100]), labs: CUR.labs || {}, walkers: W.walkers.filter((m) => m.visible).length, walkCap: W.A.walkCap || 0 };
     },
     _t: {
       draw, layout: () => CUR && layout(),
@@ -547,6 +626,30 @@
       },
       bench: (n) => S3.bench((i) => { if (CUR) { particles(CUR.W, i * 0.05); draw(); } }, n),
       worlds: () => Object.keys(WORLDS), W: () => CUR && CUR.W,
+      // 剪影看得到多少：主角留著，比對剪影開／關兩張的差
+      ghost() {
+        if (!CUR) return null;
+        const W = CUR.W, R = S3.renderer(), w = VW >> 1, h = CUR.C.h >> 1, rt = new T.WebGLRenderTarget(w, h);
+        const shot = () => { R.setRenderTarget(rt); R.render(W.scene, W.cam); const b = new Uint8Array(w * h * 4); R.readRenderTargetPixels(rt, 0, 0, w, h, b); return b; };
+        let n = 0; draw(); W.ghost.visible = false; const a = shot(); W.ghost.visible = true; const b = shot();
+        for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 6) n++;
+        R.setRenderTarget(null); rt.dispose(); draw(); return n;
+      },
+      // DEV-ART3-b 壓力測試（只給測試用）：鎮上街頭換成 n 個有名字的人（原本的人在前，再從名冊補不是孩子、這時在場的人）；crowd(0) 還原
+      crowd(n) {
+        const G = window.SHL, S = G && G.state, D0 = D(), P = S && D0.PLACES[S.loc], SP = P && window.SHL_SCENES.spots[P.plan]; if (!SP) return 0;
+        if (!CROWD) CROWD = { loc: S.loc, street: P.street.slice(), sp: SP.length };
+        const P0 = D0.PLACES[CROWD.loc], SP0 = window.SHL_SCENES.spots[P0.plan];
+        P0.street.length = 0; CROWD.street.forEach((q) => P0.street.push(q)); SP0.length = CROWD.sp;
+        if (n) {
+          const NX = window.SHL_NPC, SE = window.SHL_SEASON, LW = window.SHL_LAW;
+          const sk = (q) => (NX && NX.vacant && NX.vacant(q)) || (SE && !SE.present(q, S.t)) || (D0.NPCS[q].fig === 'fig_child' && LW && LW.avoid && LW.avoid());   // 跟 js/ui.js 不上街的條件一樣
+          const more = Object.keys(D0.NPCS).filter((id) => !P0.street.includes(id) && D0.NPCS[id].name && D0.NPCS[id].fig !== 'fig_child' && !sk(id));
+          more.slice(0, Math.max(0, n - P0.street.filter((q) => !sk(q)).length)).forEach((q) => P0.street.push(q));
+          while (SP0.length < P0.street.length) SP0.push([400, 300]);
+        } else CROWD = null;
+        G._k.emit(); return document.querySelectorAll('.lc3 .fig[data-a=street]').length;
+      },
     },
   };
 })();

@@ -112,9 +112,9 @@ const walkOut = (page, maxMs) => page.evaluate((maxMs) => new Promise((res) => {
   await pg.click('[data-testid=' + npc + ']');
   check('點街上的人＝跟他說話（' + npc + '）', await pg.evaluate((n) => window.SHL.state.street === n.replace('npc-', ''), npc));
   await pg.evaluate(() => { window.SHL.state.street = null; window.SHL._k.emit(); });
-  // 遮擋：主角走到窯神廟後面
-  const occ = await pg.evaluate(() => { const T = window.SHL_LOCAL3D._t; T.place(-8.0, -2.0, 3); const a = T.vis(); T.place(1.3, 1.7, 0); const b = T.vis(); return { behind: a, open: b }; });
-  check('主角走到窯神廟後面：完全被房子擋住（看得到的像素 ' + occ.behind.seen + '／' + occ.behind.all + '）', occ.behind.all > 60 && occ.behind.seen === 0, occ.behind);
+  // 遮擋：主角走到客棧後面（DEV-ART3-b 房子縮小、人放大後，最高的客棧才擋得住整個人）
+  const occ = await pg.evaluate(() => { const T = window.SHL_LOCAL3D._t; T.place(7.2, -8.0, 3); const a = T.vis(); T.place(1.7, 1.9, 0); const b = T.vis(); return { behind: a, open: b }; });
+  check('主角走到客棧後面：完全被房子擋住（看得到的像素 ' + occ.behind.seen + '／' + occ.behind.all + '）', occ.behind.all > 60 && occ.behind.seen === 0, occ.behind);
   check('主角站在井邊空地：整個看得到（' + occ.open.seen + '／' + occ.open.all + '）', occ.open.all > 60 && occ.open.frac > 0.95, occ.open);
   // 夜、雨
   await at(pg, 'huiyao', 22); await pg.waitForTimeout(150);
