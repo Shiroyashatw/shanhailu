@@ -52,3 +52,11 @@ button.bpcell.red { color: var(--red); border-color: var(--red); }
 .bppage .evopt { margin-top: 6px; }
 .bpflat { position: absolute; left: 0; width: 784px; display: flex; flex-wrap: wrap; gap: 6px; padding-top: 6px; }
 .bpcard:focus-visible, .bpcell:focus-visible, .bphead .btn:focus-visible, .bpbody .btn:focus-visible, .bpbody .evopt:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+/* DEV-UI2-d：只有一個入口時子頁佔滿主體；bp=flat 攤開後超過一頁可以捲；行會、官府子頁（沿用 .overlay 讓版面稽核認得「蓋在上面的那一層」） */
+.bppage.one { top: 0; height: 496px; }
+.tpanel.bpbody.flat { overflow-y: auto; overflow-x: hidden; }
+.overlay.bpov { left: 6px; top: 140px; width: 784px; height: 496px; z-index: 30; padding: 0; border: 0; box-shadow: none; background: #131210; }
+.bpovb { position: absolute; left: 0; top: 36px; width: 784px; height: 460px; overflow-y: auto; padding: 0 8px; box-sizing: border-box; }
+.bpovb h2 { margin: 4px 0 8px; font-size: 15px; }
+.bpovb .jbody, .bpovb .rtpanel, .bpovb .lawpanel { height: auto; overflow: visible; }
+.bpbody .ttl { z-index: 1; } /* 貨架分頁鈕在標題列上，原本被下面的貨架蓋住（量出來的） */

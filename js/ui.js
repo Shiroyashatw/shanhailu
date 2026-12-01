@@ -716,7 +716,7 @@
     return h;
   }
   function sceneBuilding(S) {
-    if (BPX && BPX.on(G.bld())) return BPX.html(S, G.bld(), { npcFace, ico, tabShop, furnacePanel, logLines }); // DEV-UI2-a
+    if (BPX && BPX.on(G.bld())) return BPX.html(S, G.bld(), { npcFace, ico, tabShop, furnacePanel, logLines, forgeStrip, leatherStrip, tabBounty, tabDrill, rumorList, sleepTxt, cut }); // DEV-UI2-a；UI2-d 其餘類型的子頁
     const B = G.bld(); const NP = D.NPCS[B.npc]; const F = B.faction ? D.FACTIONS[B.faction] : null;
     let h = '<div class="bhead" data-testid="town"><div class="bface">' + npcFace(B.npc, 96) + '</div>';
     // SPEC-TIME 8.1／B7：打烊只停用服務、不踢人；標頭顯示「打烊・HH:MM 開門」，對話與回到街上照常
@@ -1306,6 +1306,7 @@
   }
   function overlay(S) {
     if (window.SHL_BENCH && window.SHL_BENCH.on(S)) return window.SHL_BENCH.html(S, { ico, pos }); // DEV-UI2-b：藥爐改成中欄整頁的工作台（?bp=0 照舊浮層）
+    if (BPX && BPX.ovHtml(S)) return BPX.ovHtml(S); // DEV-UI2-d：在建築裡，行會、官府畫成建築面板的子頁（?bp=0、bp=flat 照舊浮層）
     let h = '<div class="overlay" data-testid="overlay-' + S.overlay + '"><button class="btn close" data-a="overlay" data-v="' + S.overlay + '">關閉</button>';
     if (S.overlay === 'furnace') {
       h += furnaceOverlay(S);
