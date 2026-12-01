@@ -76,3 +76,11 @@
 .lc .walker { transform-origin: 50% 100%; }
 .lc .walker img.lw { position: absolute; left: 0; bottom: 0; width: 32px; height: 48px; image-rendering: pixelated; filter: drop-shadow(0 2px 1px rgba(20, 18, 16, .35)); }
 .lc[data-mood~=night] .walker img.lw { filter: brightness(.62) saturate(.6); }
+/* DEV-ART3-a 立體場景（試作）：.lc3＝3D 畫布在底下，DOM 的名牌、可點框照投影對位；人與路人畫在 3D 裡，DOM 只留透明的可點框 */
+.s3d { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; image-rendering: pixelated; }
+.lc3 .fig > .px { visibility: hidden; }
+.lc3 .fig > span { top: calc(100% + 2px); }
+.lc3 .lc-pc { opacity: 0; }
+.lc3 .lc-pc::before, .lc3 .lc-pc::after { display: none; }
+.lc3 .bld { z-index: auto; }
+.lc3 .bld > span { z-index: 3; } /* 立體場景裡前後的房子外框會疊：名牌一律在可點框之上 */

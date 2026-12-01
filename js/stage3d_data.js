@@ -1,0 +1,405 @@
+/* 《山海錄》DEV-ART3-a 立體場景的資料與貼圖（試作）：灰窯鎮、赤石廢礦兩處的擺設表、調色盤、時辰與天候的光，以及畫貼圖的小函式。
+ * 只用 Canvas 2D 一格一格畫（shanhai-pixel-art 的規矩：程式畫、不下載圖檔）；不靠 three.js，沒有 WebGL 也載得起來。
+ * 座標：世界單位，x 往右、z 往鏡頭（南）、y 往上；一個單位＝PPU 格像素（人、房子、地面同一種像素大小）。
+ * 灰窯鎮的位置照平面圖的相對位置：x＝(平面圖 x − 199) / 18、z＝(平面圖 y − 142) / 14（原生格；js/scenes_town.js planHuiyao）。 */
+'use strict';
+
+(function () {
+  const PPU = 16;
+  // ---------- 小工具 ----------
+  function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function cnv(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
+  const hex = (s) => [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => v / 16 - 0.47);
+  // 值噪聲（0–1），cell＝一格幾像素
+  function field(w, h, seed, cell) {
+    const r = rng(seed), gw = Math.ceil(w / cell) + 2, gh = Math.ceil(h / cell) + 2, G = new Float32Array(gw * gh);
+    for (let i = 0; i < G.length; i++) G[i] = r();
+    return (x, y) => {
+      const fx = x / cell, fy = y / cell, ix = fx | 0, iy = fy | 0, tx = fx - ix, ty = fy - iy, sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty);
+      const a = G[iy * gw + ix], b = G[iy * gw + ix + 1], c = G[(iy + 1) * gw + ix], d = G[(iy + 1) * gw + ix + 1];
+      return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
+    };
+  }
+  // 一格一格填：fn(x, y) 回傳 [r, g, b] 或 null（透明）
+  function fill(c, fn) {
+    const g = c.getContext('2d'), im = g.createImageData(c.width, c.height), d = im.data;
+    for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) { const v = fn(x, y), i = (y * c.width + x) * 4; if (!v) continue; d[i] = v[0]; d[i + 1] = v[1]; d[i + 2] = v[2]; d[i + 3] = 255; }
+    g.putImageData(im, 0, 0); return c;
+  }
+  // 調色盤上取一色（帶 4×4 抖動，像素畫的漸層）
+  const pick = (pal, v, x, y, k) => pal[Math.max(0, Math.min(pal.length - 1, Math.floor((v + BAYER[(y & 3) * 4 + (x & 3)] * (k || 0.35)) * pal.length)))];
+  const P = (pal) => pal.map(hex);
+  function R(g, x, y, w, h, col) { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
+
+  // ---------- 調色盤（一個場景一套） ----------
+  const PAL = {
+    huiyao: {
+      earth: P(['#4c3f33', '#5a4a3b', '#665443', '#725f4b', '#7e6a54']),      // 赭土：院子、空地
+      road: P(['#76644e', '#827058', '#8e7b62', '#9a876c']),                  // 夯土：街
+      ash: P(['#5f5b56', '#6e6a64', '#7e7972', '#8e8880', '#9c968d']),        // 窯灰
+      wild: P(['#47403a', '#524a42', '#5e554b', '#6a6054']),                  // 柵外
+      slab: P(['#6a655d', '#77716a', '#837d74', '#8f887e']), mortar: '#47423c',
+      grass: ['#5c5430', '#7a6e3c', '#968848'], puddle: ['#363c44', '#444c56', '#7e8a94'],
+      tile: ['#1b2128', '#2c3640', '#3a4652', '#4a5866', '#62748a'],             // 黛瓦
+      green: ['#18241e', '#26382e', '#33493c', '#42604c', '#5f8068'],
+      clay: ['#2e1c14', '#4a2c1e', '#5e3826', '#704634', '#8a5a40'],
+      thatch: ['#3e3420', '#54482a', '#665834', '#7a6a3c', '#8c7a44'],
+      plank: ['#2e2218', '#3c2c1e', '#4a3726', '#5a442e'],
+      plaster: ['#8f8370', '#a0937e', '#ada08a', '#b9ac95'], wood: ['#3a2a1e', '#4a3626', '#5a442e', '#6a5238'],
+      stone: ['#55524c', '#625e57', '#6f6a62', '#7c766d'], mud: ['#6e4e36', '#7e5c40', '#8c684a', '#9a7454'],
+      red: ['#5a1e16', '#7a2a20', '#8e3426', '#a8402e'], brick: ['#4a2a1e', '#5e3424', '#70402c', '#80503a'],
+      lantern: '#c23a2a', glow: '#ffb060',
+    },
+    chishi: {
+      earth: P(['#5a3c28', '#674630', '#745038', '#805a40', '#8c6648']),     // 赭土地面（比岩壁淺、偏黃）
+      road: P(['#8a6a4a', '#957454', '#a07e5c', '#aa8864']),
+      slag: P(['#2a2a2c', '#38383a', '#47474a', '#58585a']),                  // 鐵灰
+      wild: P(['#583624', '#64402c', '#704a34', '#7c543c']),
+      grass: ['#6e6232', '#9c8a46', '#c4ae62'], puddle: ['#3a2420', '#4a2e26', '#8a6a5a'],
+      rock: ['#3a140c', '#521c12', '#6c2618', '#86321e', '#a04026', '#b85434'], dark: ['#15161a', '#1f2126', '#2c2f36', '#3c414a', '#6f8aa6'],
+      thatch: ['#3e3420', '#54482a', '#665834', '#7a6a3c', '#8c7a44'], plank: ['#2e2218', '#3c2c1e', '#4a3726', '#5a442e'],
+      mud: ['#6a3a26', '#7a4630', '#88523a', '#965e44'], wood: ['#3a2a1e', '#4a3626', '#5a442e', '#6a5238'], tile: ['#1b2128', '#2c3640', '#3a4652', '#4a5866', '#62748a'],
+      plaster: ['#8a6e5a', '#987a64', '#a6866e', '#b49278'], lantern: '#c23a2a', glow: '#ffb060',
+    },
+  };
+
+  // ---------- 時辰與天候的光（世界的調子；後製的調色也在這裡） ----------
+  // sun：太陽（夜裡是月）的顏色與強度；hemi：天光／地光；fog：霧色、近、遠；lamp：燈、窗、火的強度倍數；win：窗亮多少；
+  // fog：霧色、離鏡頭焦點多遠開始、多遠全白（加在鏡頭距離上）
+  // post：bloom 泛光、lift／gain 調色、sat 飽和度、th 泛光門檻
+  const MOOD = {
+    dawn: { sun: [0xffd6b8, 0.75], hemi: [0xaab4c8, 0x5a4a40, 0.5], fog: [0xb8b8c0, 2, 48], lamp: 0.35, win: 0.25, post: { bloom: 0.35, lift: [0.01, 0.01, 0.03], gain: [0.98, 0.98, 1.04], sat: 0.85, th: 0.78 } },
+    day: { sun: [0xfff0d8, 1.25], hemi: [0xd4d8dc, 0x6e5c4c, 0.42], fog: [0xcfc6b4, 8, 70], lamp: 0, win: 0, post: { bloom: 0.28, lift: [0, 0, 0], gain: [1.04, 1.0, 0.94], sat: 0.92, th: 0.8 } },
+    dusk: { sun: [0xff9450, 1.2], hemi: [0x8a7c96, 0x5a3c2c, 0.36], fog: [0xc09070, 2, 50], lamp: 1.3, win: 0.75, post: { bloom: 0.6, lift: [0.02, 0.0, 0.0], gain: [1.08, 0.94, 0.82], sat: 0.95, th: 0.72 } },
+    night: { sun: [0x7a90c8, 0.26], hemi: [0x24304c, 0x120e0c, 0.3], fog: [0x0e121c, 2, 44], lamp: 2.2, win: 1, post: { bloom: 1.1, lift: [0.0, 0.005, 0.02], gain: [0.78, 0.84, 1.0], sat: 0.8, th: 0.58 } },
+  };
+  // 天候疊在時辰上：sun／hemi 強度倍數、霧拉近、wet 地面濕（積水反光）、rain 雨絲、snow 雪點
+  const WX = {
+    clear: null,
+    overcast: { sun: 0.6, hemi: 1.1, fog: 0.85, sat: 0.85 },
+    rain: { sun: 0.42, hemi: 1.05, fog: 0.6, sat: 0.78, wet: 1, rain: 0.7, grey: 0x8a8e94 },
+    downpour: { sun: 0.3, hemi: 1.0, fog: 0.45, sat: 0.7, wet: 1, rain: 1, grey: 0x7a7e86 },
+    fog: { sun: 0.55, hemi: 1.15, fog: 0.32, sat: 0.75, grey: 0xc8c6c0 },
+    heavyfog: { sun: 0.45, hemi: 1.2, fog: 0.2, sat: 0.65, grey: 0xd0cec8 },
+    snow: { sun: 0.6, hemi: 1.2, fog: 0.6, sat: 0.7, snow: 0.6, grey: 0xd8dce2 },
+    blizzard: { sun: 0.4, hemi: 1.25, fog: 0.35, sat: 0.6, snow: 1, grey: 0xe0e4ea },
+  };
+  // 太陽：照時辰繞（6 點東邊低、正午偏南高、18 點西邊低）；回傳從地面指向太陽的方向
+  function sunDir(hour, phase) {
+    if (phase === 'night') return [-0.35, 0.85, 0.4];
+    const t = Math.max(0, Math.min(1, (hour - 5.5) / 13)), az = Math.PI * t, el = 0.14 + Math.sin(Math.PI * t) * 0.62;
+    return [Math.cos(az) * Math.cos(el), Math.sin(el), 0.35 * Math.cos(el) + 0.12];
+  }
+
+  // ---------- 灰窯鎮 ----------
+  const X = (px) => (px - 199) / 18, Z = (py) => (py - 142) / 14;
+  const HUIYAO = {
+    pal: 'huiyao', ground: { x0: -22, z0: -24, w: 44, d: 36 },
+    cam: { target: [0, 0, -2.2], pitch: 40, fov: 26, width: 28, follow: 0.2 },
+    grade: { gain: [1.0, 0.99, 0.96], sat: 0.95 },
+    // 7 棟建築＋鎮口＋井：body＝牆（中心 x、z，寬 w、深 d、高 h），roof＝頂（型、高、出簷），面的樣子（牆種、門、窗、柱）
+    blds: {
+      hy_market: { x: -7.8, z: -5.3, w: 4.2, d: 2.6, h: 2.1, wall: 'wood', roof: ['gable', 1.25, 0.35], tile: 'tile', posts: 'wood', door: 'shop', wins: 2, sign: '#2a3a5a' },
+      hy_board: { x: -0.4, z: -4.9, w: 4.6, d: 3.0, h: 2.5, wall: 'plaster', base: 0.35, roof: ['hip', 1.6, 0.45], tile: 'tile', posts: 'red', door: 'gate', wins: 2, sign: '#1e1a16' },
+      hy_inn: { x: 6.3, z: -5.0, w: 5.0, d: 3.0, h: 2.1, wall: 'plaster', roof: ['skirt', 0.6, 0.4], tile: 'tile', posts: 'wood', door: 'double', wins: 2,
+        upper: { w: 4.2, d: 2.3, h: 1.7, wall: 'wood', roof: ['hip', 1.3, 0.4], wins: 3 } },
+      hy_shrine: { x: -8.2, z: 0.4, w: 3.4, d: 2.4, h: 2.0, wall: 'red', base: 0.25, roof: ['hip', 1.3, 0.4], tile: 'clay', broken: 1, posts: 'red', door: 'niche', wins: 0 },
+      hy_smith: { x: 6.2, z: 2.3, w: 3.0, d: 2.4, h: 2.0, wall: 'stone', roof: ['gable', 1.1, 0.3], tile: 'plank', posts: 'wood', door: 'plain', wins: 1 },
+      hy_apoth: { x: -7.0, z: 5.0, w: 3.2, d: 2.2, h: 2.0, wall: 'plaster', roof: ['gable', 1.1, 0.35], tile: 'green', posts: 'wood', door: 'plain', wins: 1, sign: '#6e4a1e' },
+      hy_leather: { x: -2.9, z: 4.5, w: 2.3, d: 1.9, h: 1.7, wall: 'mud', roof: ['gable', 0.9, 0.3], tile: 'thatch', posts: 'wood', door: 'plain', wins: 0 },
+    },
+    gate: { x: 0, z: 7.4, w: 3.4, h: 3.0 },
+    well: { x: 0, z: -0.1 },
+    // 擺件：[種類, x, z, 參數…]
+    props: [
+      ['awning', -7.8, -3.45, 4.4, 1.1, '#2e3e5c', '#d8cdb5'], ['flag', -10.3, -3.7, 'star'], ['crate', -9.2, -3.2], ['crate', -8.8, -2.9, 0.5], ['barrel', -6.0, -3.3], ['barrel', -5.6, -3.0],
+      ['hang', 4.7, 2.0, -3.25], ['hang', 7.9, 2.0, -3.25], ['hang', 5.4, 3.7, -3.6], ['hang', 7.2, 3.7, -3.6], ['hang', -1.7, 2.3, -3.25], ['hang', 0.9, 2.3, -3.25], ['hang', -9.7, 1.8, -3.0], ['hang', -6.0, 1.8, -3.9],
+      ['board', -2.7, -2.9], ['lamppost', 2.0, -3.1], ['lion', -1.6, -3.0], ['lion', 0.8, -3.0],
+      ['flag', 3.3, -3.6, 'wine'], ['stable', 9.8, -4.9], ['jar', 3.9, -3.2], ['jar', 4.2, -3.0], ['bench', 7.6, -3.0],
+      ['censer', -8.2, 2.2], ['statue', -6.7, 2.2], ['tuft', -9.6, 2.0], ['tuft', -6.4, 1.7], ['deadtree', -5.6, -1.0],
+      ['forge', 8.7, 2.6], ['anvil', 7.6, 4.2], ['rack', 4.4, 3.6], ['coal', 9.4, 4.4], ['ore', 5.0, 4.6],
+      ['dryrack', -4.9, 5.2], ['cauldron', -5.2, 6.6], ['jar', -8.9, 6.4], ['tuft', -9.8, 5.0],
+      ['hides', -1.4, 4.5], ['vat', -2.0, 6.0],
+      ['cart', -4.0, -0.6], ['woodpile', 3.8, 1.2], ['crate', 4.4, 6.6], ['barrel', 5.0, 6.4], ['deadtree', 3.6, 5.6], ['tree', 9.8, -1.0], ['tree', -9.6, 6.9],
+      ['tuft', 1.6, 6.2], ['tuft', -1.6, 6.7], ['tuft', 9.2, 6.4], ['tuft', -4.2, 2.6],
+      // 北坡窯場（柵外）：三座窯、灰堆
+      ['kiln', -3.7, -10.0, 1.2], ['kiln', 2.6, -10.4, 1.35], ['kiln', 5.6, -9.8, 0.95], ['ashheap', -8.0, -10.0, 1.6], ['ashheap', 9.6, -10.6, 1.5], ['ashheap', 0.0, -9.6, 0.8],
+      ['kiln', 8.4, 6.6, 1.0],
+      // 柵外南邊：路邊的草、石、枯樹
+      ['tuft', -6.0, 9.0], ['tuft', 4.6, 8.8], ['tuft', -9.0, 8.4], ['tuft', 8.0, 9.6], ['rock', -3.8, 9.2, 0.35], ['rock', 6.6, 8.6, 0.3], ['deadtree', -11.6, 8.6], ['tuft', -12.0, 4.0], ['tuft', 12.0, 3.0],
+    ],
+    fence: [   // 柵：[x1, z1, x2, z2, 高]
+      [-10.6, -8.4, 10.6, -8.4, 1.25], [-10.6, -8.4, -10.6, -2.9, 1.25], [-10.6, -1.1, -10.6, 7.6, 1.25], [10.6, -8.4, 10.6, -2.9, 1.25], [10.6, -1.1, 10.6, 7.6, 1.25],
+      [-10.6, 7.6, -1.9, 7.6, 0.7], [1.9, 7.6, 10.6, 7.6, 0.7],
+    ],
+    streets: [[[-22, -2.0], [22, -2.0], 0.85], [[0, -2.0], [0, 12], 0.95], [[-3.7, -2.0], [-3.7, -9.5], 0.5], [[2.6, -2.0], [2.6, -9.5], 0.5], [[-5.0, -2.0], [-5.0, 4.0], 0.5], [[0, 3.6], [9.5, 4.8], 0.5]],
+    plaza: [0, -0.1, 2.8, 2.0],
+    puddles: [[-2.4, 1.6, 0.7, 0.32], [3.2, -2.4, 0.9, 0.3], [-6.4, -1.7, 0.6, 0.25], [1.4, 5.6, 0.8, 0.3], [-11.6, 3.0, 1.0, 0.35]],
+    // 點光（固定 8 盞，白天熄）：[x, y, z, 顏色, 強度, 距離, 閃]
+    lights: [[6.3, 1.9, -3.2, 0xff9a50, 1.3, 7], [-0.4, 2.0, -3.0, 0xff9a50, 1.0, 6], [-7.8, 1.7, -3.2, 0xffa060, 0.9, 6], [8.7, 0.9, 2.6, 0xff6a2a, 1.8, 7, 1],
+      [0, 2.0, 7.9, 0xff9a50, 0.8, 6], [2.6, 0.7, -9.0, 0xff7a30, 1.6, 8, 1], [-5.2, 0.8, 6.6, 0xff8a40, 0.8, 5, 1], [-8.2, 0.9, 2.2, 0xffa060, 0.6, 4, 1]],
+    smoke: [[2.6, 1.9, -10.4, 1.2], [-3.7, 1.7, -10.0, 1], [5.6, 1.4, -9.8, 0.8], [9.0, 2.9, 2.0, 0.9], [7.4, 4.2, -5.6, 0.6], [-5.2, 0.9, 6.6, 0.5], [8.4, 1.4, 6.6, 0.7]],
+    backdrop: 'kilnhills',
+    // 小地點：at＝擺件的位置；stand＝主角站哪；prop＝擺件
+    spots: { gd12: { at: [-12.0, -2.6], stand: [-11.4, -0.9], prop: 'shack' }, huiyao: { at: [1.3, 1.7], stand: [1.3, 1.7] }, gd11: { at: [12.0, -2.0], stand: [11.4, -0.9], prop: 'toll' } },
+    // 區內走動：每個小地點到街上的路（之後接到 hub）
+    hub: [0.0, -2.0],
+    routes: { gd12: [[-11.4, -0.9], [-11.0, -2.0]], huiyao: [[1.3, 1.7], [1.3, -2.0]], gd11: [[11.4, -0.9], [11.0, -2.0]] },
+    npcs: [[-2.1, 1.3], [2.2, -1.3], [3.4, 0.9], [-1.4, 2.9], [-3.6, -0.9], [2.6, 3.0]],
+    plan: (x, y) => [X(x / 2), Z(y / 2)],   // ui.js 街上路人的座標（796×520）→ 世界
+  };
+
+  // ---------- 赤石廢礦 ----------
+  const CHISHI = {
+    pal: 'chishi', ground: { x0: -22, z0: -22, w: 44, d: 34 },
+    cam: { target: [0, 0, -2.4], pitch: 40, fov: 26, width: 27, follow: 0.2 },
+    grade: { gain: [1.04, 0.98, 0.92], sat: 0.95, fill: 1.4 },   // fill：天光倍數（岩壁背光面別黑成一片）
+    // 岩壁：[x, z, 寬, 深, 高, 種]（後排是有高低的岩體；dark＝玄石）
+    rocks: [[-11.5, -9.6, 5.0, 4.0, 4.2], [-6.4, -9.2, 5.4, 4.4, 3.4], [-1.6, -9.8, 4.2, 4.2, 4.6], [3.0, -9.6, 5.0, 4.4, 3.8], [8.4, -9.4, 5.8, 4.2, 4.4], [12.6, -9.6, 3.6, 4.0, 5.0],
+      [-9.0, -7.2, 3.0, 1.2, 1.6], [-3.8, -7.4, 2.4, 1.0, 1.2], [5.4, -7.3, 2.6, 1.2, 1.6], [-13.0, -6.8, 3.0, 2.0, 2.4], [13.4, -6.6, 2.4, 2.4, 2.8],
+      [-1.6, -11.8, 6, 3, 6.2], [-8.0, -12.0, 6, 3, 5.4], [6.0, -12.0, 7, 3, 6.0],
+      [7.6, -6.0, 2.4, 1.4, 1.5, 'dark'], [8.8, -6.6, 1.6, 1.4, 2.4, 'dark'], [6.6, -6.7, 1.2, 1.0, 1.1, 'dark'],
+      [6.6, 1.0, 3.6, 2.4, 2.1], [8.2, 0.6, 2.0, 2.0, 2.8], [5.0, 1.4, 1.4, 1.6, 1.2]],
+    // 礦坑口：凹進岩壁的洞（x、z＝洞口面、寬、高）
+    pits: [[-6.4, -7.0, 1.7, 1.9, 'yk11'], [-1.4, -7.7, 2.0, 2.2, 'chishi'], [6.6, 2.2, 1.5, 1.7, 'yk12']],
+    rails: [[[-6.4, -6.6], [-4.0, -4.8], [-1.4, -5.8], [-1.4, -7.3]], [[-1.4, -5.8], [2.0, -3.0], [4.4, -0.4], [6.0, 2.2]]],
+    props: [
+      ['headframe', 1.4, -6.6], ['minecart', -3.0, -4.9], ['slag', -3.8, -6.2, 1.2], ['slag', 2.4, -7.0, 1.0], ['slag', 9.4, 2.6, 1.1], ['slag', -8.6, -5.6, 0.9], ['slag', 3.6, 3.4, 0.7],
+      ['timber', -8.2, -6.4], ['timber', 3.8, -5.6], ['lamppost', -4.8, -6.4], ['lamppost', 0.4, -6.6], ['lamppost', 5.0, 2.8],
+      ['hut', -7.4, 1.9, 2.6, 2.0], ['hut', -4.8, 1.2, 2.0, 1.7], ['laundry', -6.0, 3.6], ['jar', -8.4, 3.2], ['woodpile', -3.6, 2.6], ['tuft', -9.6, 4.2], ['tuft', -2.6, 4.6],
+      ['tuft', 2.0, 5.0], ['tuft', -11.0, -1.0], ['tuft', 11.0, 4.6], ['tuft', -1.0, -2.0], ['tuft', 9.6, -3.8], ['deadtree', -10.6, 0.4], ['deadtree', 11.0, -2.4], ['deadtree', 1.0, 3.0],
+      ['rock', -1.6, 0.6, 0.5], ['rock', 3.4, -1.6, 0.4], ['rock', -6.4, -2.0, 0.6], ['rock', 10.6, 1.0, 0.7], ['rock', -12.0, 3.4, 0.8], ['crate', -5.0, -5.6], ['barrel', 5.4, -4.6],
+    ],
+    streets: [[[-6.0, 2.4], [-3.0, -1.0], [-1.4, -5.6]], [[-1.4, -5.6], [4.6, 3.4]], [[-1.4, -5.6], [6.4, -4.4]], [[-6.0, -5.2], [-5.0, 0.0]], [[-3.0, -1.0], [4.6, 3.4]]].map((p) => [p[0], p[p.length - 1], 0.6, p]),
+    puddles: [[-2.6, -1.8, 0.7, 0.28], [2.6, 0.4, 0.8, 0.3], [-8.0, -3.6, 0.6, 0.25]],
+    lights: [[-6.4, 1.6, -6.4, 0xff9a50, 1.2, 6], [-1.4, 1.8, -7.0, 0xff9a50, 1.3, 6], [6.6, 1.5, 2.8, 0xff9a50, 1.1, 6], [-7.4, 1.1, 3.0, 0xffa060, 0.9, 5, 1],
+      [-4.8, 1.7, -6.0, 0xff9a50, 0.8, 5], [0.4, 1.7, -6.2, 0xff9a50, 0.8, 5], [5.0, 1.7, 3.2, 0xff9a50, 0.7, 5], [-4.8, 1.0, 2.2, 0xffa060, 0.6, 4, 1]],
+    smoke: [[-7.4, 3.2, 1.6, 0.5]],
+    backdrop: 'redcliffs',
+    spots: { yk11: { at: [-6.4, -7.0], stand: [-5.0, -5.4], top: 3.6 }, chishi: { at: [-1.4, -7.7], stand: [0.2, -5.2], top: 4.2 }, yk06: { at: [8.0, -6.4], stand: [6.2, -4.6], top: 2.8 },
+      yk08: { at: [-6.2, 1.6], stand: [-4.0, 3.4], top: 3.0 }, yk12: { at: [6.6, 1.0], stand: [4.4, 3.4], top: 3.2 } },
+    hub: [0.0, -1.6],
+    routes: { yk11: [[-5.0, -5.4], [-3.0, -3.0]], chishi: [[0.2, -5.2], [0.2, -3.2]], yk06: [[6.2, -4.6], [3.6, -3.2]], yk08: [[-4.0, 3.4], [-2.6, 0.6]], yk12: [[4.4, 3.4], [2.6, 0.6]] },
+  };
+
+  // ================== 貼圖 ==================
+  // 地面：一整張（每單位 PPU 格），街、廣場石板、車轍、草、積水、窯灰
+  function distSeg(px, pz, a, b) { const dx = b[0] - a[0], dz = b[1] - a[1], L = dx * dx + dz * dz || 1; let t = ((px - a[0]) * dx + (pz - a[1]) * dz) / L; t = Math.max(0, Math.min(1, t)); return Math.hypot(px - a[0] - t * dx, pz - a[1] - t * dz); }
+  function streetD(A, x, z) {
+    let best = 99;
+    A.streets.forEach((s) => { const pts = s[3] || [s[0], s[1]]; for (let i = 1; i < pts.length; i++) best = Math.min(best, distSeg(x, z, pts[i - 1], pts[i]) - s[2]); });
+    return best;
+  }
+  function groundTex(A) {
+    const pal = PAL[A.pal], G = A.ground, w = G.w * PPU, h = G.d * PPU, c = cnv(w, h);
+    const n1 = field(w, h, 11, 28), n2 = field(w, h, 12, 7), r = rng(13), town = A.pal === 'huiyao';
+    fill(c, (x, y) => {
+      const wx = G.x0 + x / PPU, wz = G.z0 + y / PPU, v = n1(x, y) * 0.65 + n2(x, y) * 0.35, sd = streetD(A, wx, wz);
+      if (sd < 0) return pick(pal.road, 0.35 + n2(x, y) * 0.5 + (sd > -0.12 ? -0.3 : 0), x, y);
+      if (town) {
+        if (wz < -8.5) return pick(v > 0.45 ? pal.ash : pal.wild, v, x, y);
+        if (Math.abs(wx) > 10.7 || wz > 7.7) return pick(pal.wild, v, x, y);
+        return pick(v > 0.62 ? pal.ash : pal.earth, v, x, y);
+      }
+      const nearPit = A.pits.some((p) => Math.hypot(wx - p[0], (wz - p[1]) * 1.6) < 3.2);
+      return pick(nearPit && n2(x, y) > 0.42 ? pal.slag : (wz < -6 ? pal.wild : pal.earth), v, x, y);
+    });
+    const g = c.getContext('2d'), T = (wx, wz) => [(wx - G.x0) * PPU, (wz - G.z0) * PPU];
+    // 廣場石板（灰窯鎮的井邊）
+    if (A.plaza) {
+      const [cx, cz, rx, rz] = A.plaza, [x0, y0] = T(cx - rx, cz - rz), [x1, y1] = T(cx + rx, cz + rz);
+      for (let y = Math.floor(y0); y < y1; y += 5) for (let x = Math.floor(x0) - ((y / 5) % 2) * 4; x < x1; x += 8) {
+        const mx = (x + 4 - (x0 + x1) / 2) / ((x1 - x0) / 2), my = (y + 2 - (y0 + y1) / 2) / ((y1 - y0) / 2);
+        if (mx * mx + my * my > 1 || r() < 0.06) continue;
+        const col = pal.slab[Math.floor(r() * pal.slab.length)];
+        R(g, x, y, 8, 5, pal.mortar); R(g, x + 1, y + 1, 7, 4, 'rgb(' + col.join(',') + ')'); R(g, x + 1, y + 1, 7, 1, 'rgba(255,255,255,.08)');
+      }
+    }
+    // 車轍：沿第一、二條街
+    A.streets.slice(0, 2).forEach((s) => { const pts = s[3] || [s[0], s[1]]; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L; for (let k = 0; k < L * PPU; k++) { if (r() < 0.12) continue; [-0.32, 0.32].forEach((o) => { const [x, y] = T(a[0] + (b[0] - a[0]) * k / (L * PPU) + nx * o, a[1] + (b[1] - a[1]) * k / (L * PPU) + nz * o); R(g, x, y, 1, 1, 'rgba(30,22,16,.35)'); }); } } });
+    // 碎石、草叢
+    for (let i = 0; i < 900; i++) {
+      const wx = G.x0 + r() * G.w, wz = G.z0 + r() * G.d, [x, y] = T(wx, wz), on = streetD(A, wx, wz) < 0;
+      if (r() < 0.55) { R(g, x, y, 1 + (r() < 0.3), 1, r() < 0.5 ? 'rgba(20,16,12,.45)' : 'rgba(255,240,220,.12)'); continue; }
+      if (on) continue;
+      const gc = pal.grass; R(g, x, y, 1, 2, gc[0]); R(g, x + 1, y - 1, 1, 3, gc[1]); R(g, x + 2, y, 1, 2, gc[2]); if (r() < 0.5) R(g, x - 1, y + 1, 1, 1, gc[1]);
+    }
+    if (!town) A.rails.forEach((pts) => { for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let k = 0; k < L * PPU; k += 1) { const [x, y] = T(a[0] + (b[0] - a[0]) * k / (L * PPU), a[1] + (b[1] - a[1]) * k / (L * PPU)); R(g, x - 6, y - 1, 12, 3, 'rgba(30,20,14,.22)'); } } });
+    // 積水（底色；下雨時另外疊一片會反光的水面）
+    A.puddles.forEach((p) => { const [cx, cy] = T(p[0], p[1]), rx = p[2] * PPU, ry = p[3] * PPU; for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++) { const q = (x * x) / (rx * rx) + (y * y) / (ry * ry); if (q > 1) continue; R(g, cx + x, cy + y, 1, 1, q > 0.7 ? pal.puddle[0] : pal.puddle[1]); } R(g, cx - rx * 0.4, cy - ry * 0.5, rx * 0.5, 1, pal.puddle[2]); });
+    return c;
+  }
+
+  // 牆面一整面（w×h 格）：底色、柱、門、窗、招牌；另一張發光圖（夜裡窗亮）
+  function wallBase(g, kind, pal, w, h, r) {
+    const n = field(w, h, (r() * 1e6) | 0, 6);
+    const P2 = pal[kind] || pal.plaster, cols = P2.map(hex);
+    fill(g.canvas, (x, y) => {
+      if (kind === 'wood') return hex(P2[(Math.floor(x / 3) * 7 + 3) % 4 === 0 ? 0 : ((Math.floor(x / 3) * 5) % 3) + 1]).map((v) => v - (x % 3 === 2 ? 14 : 0) + (n(x, y) * 10 | 0));
+      if (kind === 'stone' || kind === 'mud' || kind === 'brick') {
+        const bw = kind === 'stone' ? 6 : 5, bh = kind === 'stone' ? 4 : 3, row = Math.floor(y / bh), ox = (row % 2) * (bw >> 1);
+        if (y % bh === bh - 1 || (x + ox) % bw === 0) return hex(P2[0]).map((v) => v - 6);
+        return cols[1 + ((Math.floor((x + ox) / bw) * 7 + row * 3) % (cols.length - 1))];
+      }
+      return pick(cols, 0.3 + n(x, y) * 0.6, x, y, 0.4);
+    });
+    if (kind === 'plaster' || kind === 'red' || kind === 'mud') { for (let i = 0; i < w * h / 90; i++) R(g, r() * w, r() * (h - 4), 1, 1 + (r() < 0.4), 'rgba(40,30,22,.25)'); R(g, 0, h - 3, w, 3, 'rgba(50,36,24,.35)'); }
+    R(g, 0, 0, w, 2, 'rgba(10,8,6,.4)');
+  }
+  function post(g, x, h, col, top) { R(g, x, top || 0, 2, h, col[0]); R(g, x, top || 0, 1, h, col[1]); }
+  function win(g, e, x, y, w, h, pal) {
+    R(g, x - 1, y - 1, w + 2, h + 2, '#2a1e14'); R(g, x, y, w, h, '#1c1612');
+    for (let i = 1; i < w; i += 2) R(g, x + i, y, 1, h, '#5a442e');
+    for (let j = 1; j < h; j += 2) R(g, x, y + j, w, 1, '#5a442e');
+    if (e) { for (let j = 0; j < h; j += 2) for (let i = 0; i < w; i += 2) R(e, x + i, y + j, 1, 1, '#ffb060'); R(e, x, y + h - 1, w, 1, 'rgba(255,150,70,.6)'); }
+    R(g, x - 1, y + h + 1, w + 2, 1, '#6a5238');
+  }
+  function door(g, x, y, w, h, kind) {
+    const D = kind === 'gate' ? ['#4a1a12', '#6e2a1c'] : ['#2e2016', '#4a3626'];
+    R(g, x - 1, y - 1, w + 2, h + 1, '#1e1610'); R(g, x, y, w, h, D[0]);
+    for (let i = 1; i < w; i += 3) R(g, x + i, y, 1, h, D[1]);
+    R(g, x + (w >> 1), y, 1, h, '#140e0a');
+    if (kind === 'gate') for (let j = 2; j < h - 1; j += 3) for (let i = 1; i < w - 1; i += 3) R(g, x + i, y + j, 1, 1, '#c9a24a');
+    else { R(g, x + (w >> 1) - 2, y + (h >> 1), 1, 1, '#9c7a4a'); R(g, x + (w >> 1) + 1, y + (h >> 1), 1, 1, '#9c7a4a'); }
+  }
+  function face(B, pal, side, seed) {
+    const r = rng(seed), wide = side === 'front' || side === 'back', W = Math.round((wide ? B.w : B.d) * PPU), H = Math.round(B.h * PPU);
+    const c = cnv(W, H), g = c.getContext('2d'), ec = cnv(W, H), e = ec.getContext('2d');
+    R(e, 0, 0, W, H, '#000');
+    wallBase(g, B.wall, pal, W, H, r);
+    const pc = B.posts === 'red' ? ['#5a1a12', '#8e3426'] : ['#2a1e14', '#4a3626'];
+    post(g, 0, H, pc); post(g, W - 2, H, pc);
+    if (side === 'front') {
+      if (B.posts === 'red') { post(g, Math.round(W * 0.3), H, pc); post(g, Math.round(W * 0.7) - 2, H, pc); }
+      R(g, 0, 2, W, 2, pc[0]); R(g, 0, 4, W, 1, 'rgba(0,0,0,.25)');
+      const dw = B.door === 'gate' ? 14 : B.door === 'double' ? 12 : B.door === 'shop' ? Math.round(W * 0.5) : B.door === 'niche' ? 14 : 8;
+      const dh = B.door === 'shop' ? Math.round(H * 0.5) : Math.min(H - 8, B.door === 'gate' ? 24 : 20), dx = Math.round((W - dw) / 2);
+      if (B.door === 'shop') {   // 店面：櫃台、架上的貨
+        R(g, dx, H - dh - 6, dw, dh, '#1c1612'); for (let i = 0; i < dw; i += 3) R(g, dx + i, H - dh - 4 + ((i * 7) % 3), 2, 2, ['#9c7a3a', '#5e7a8a', '#8e3426', '#c9b48a'][i % 4]);
+        R(g, dx + 2, H - dh, dw - 4, 1, '#5a442e'); for (let i = 1; i < dw; i += 4) R(g, dx + i, H - dh + 2, 2, 2, ['#c9b48a', '#7a8a5a', '#9c7a3a'][i % 3]);
+        R(g, dx - 2, H - 7, dw + 4, 7, '#4a3626'); R(g, dx - 2, H - 7, dw + 4, 1, '#7a5a3c');
+        R(e, dx, H - dh - 6, dw, dh, 'rgba(255,150,70,.35)');
+      } else if (B.door === 'niche') {   // 窯神廟：空龕、香案
+        R(g, dx, H - 18, dw, 18, '#120e0c'); R(g, dx + 3, H - 12, dw - 6, 6, '#2a2420'); R(g, dx + 4, H - 16, dw - 8, 4, '#1c1816'); R(e, dx + 5, H - 8, 4, 2, '#ff9a50');
+        for (let i = 0; i < 9; i++) R(g, r() * W, H - 4 - r() * 10, 1, 3, 'rgba(10,8,6,.5)');
+      } else door(g, dx, H - dh, dw, dh, B.door);
+      const nw = B.wins || 0;
+      for (let i = 0; i < nw; i++) { const x = nw === 1 ? (dx > W / 2 ? 6 : W - 14) : (i ? W - 14 : 6); win(g, e, x, Math.round(H * 0.35), 8, 6, pal); }
+      if (B.sign) { R(g, dx - 4, 5, dw + 8, 6, '#1a120c'); R(g, dx - 3, 6, dw + 6, 4, B.sign); for (let i = 2; i < dw + 4; i += 4) R(g, dx - 3 + i, 7, 2, 2, '#c9a24a'); }
+      if (B.door === 'gate') { R(g, dx - 3, H - 2, dw + 6, 2, '#6a655d'); }
+    } else if (side !== 'back' && B.wins) win(g, e, Math.round(W / 2) - 3, Math.round(H * 0.38), 6, 5, pal);
+    return { map: c, emi: ec };
+  }
+
+  // 屋頂（w＝沿簷格數、h＝沿坡格數；簷在下緣）
+  function roofTex(kind, pal, w, h, seed, broken) {
+    const r = rng(seed), c = cnv(w, h), g = c.getContext('2d'), C = pal[kind] || pal.tile;
+    const n = field(w, h, seed, 5);
+    fill(c, (x, y) => {
+      const t = y / h;   // 0＝屋脊、1＝簷
+      if (kind === 'thatch') return pick(C.map(hex), 0.25 + n(x, y) * 0.5 + ((x + y * 2) % 7 === 0 ? -0.25 : 0) + t * 0.15, x, y);
+      if (kind === 'plank') { const row = Math.floor(y / 3); return hex(C[(y % 3 === 2) ? 0 : 1 + ((row + Math.floor((x + row * 5) / 9)) % 3)]); }
+      const k = x % 4, base = k === 0 ? 0 : k === 2 ? 3 : 2;
+      let i = base - (t < 0.15 ? 1 : 0) + (n(x, y) > 0.7 ? 1 : 0);
+      if (y >= h - 2) i = (x % 4 === 2) ? 4 : 0;   // 瓦當
+      return hex(C[Math.max(0, Math.min(C.length - 1, i))]);
+    });
+    if (kind !== 'thatch' && kind !== 'plank') for (let y = 0; y < h - 2; y += 3) R(g, 0, y, w, 1, 'rgba(0,0,0,.14)');
+    if (broken) {   // 破瓦：漏洞、青苔
+      for (let i = 0; i < 4; i++) { const x = r() * (w - 8), y = r() * (h - 6); R(g, x, y, 4 + r() * 5, 2 + r() * 3, '#0b0908'); R(g, x + 1, y + 1, 1, 2, '#5a442e'); }
+      for (let i = 0; i < w * h / 40; i++) R(g, r() * w, r() * h, 1 + (r() < 0.4), 1, r() < 0.5 ? '#3a4a2a' : '#4e5e34');
+    }
+    R(g, 0, 0, w, 1, 'rgba(0,0,0,.4)');
+    return c;
+  }
+
+  // 重複的小貼圖（一單位＝16 格；箱子、岩壁等用世界單位的 UV）
+  function repTex(kind, pal) {
+    const c = cnv(PPU * 2, PPU * 2), r = rng(kind.length * 97 + 5), n = field(32, 32, kind.length * 31, 6);
+    const C = (k) => (pal[k] || PAL.huiyao[k] || PAL.chishi[k]).map((v) => (typeof v === 'string' ? hex(v) : v));
+    const f = {
+      rock: (x, y) => { const s = Math.floor(y / 5 + n(x, y) * 1.5); return C('rock')[Math.max(0, Math.min(5, 1 + (s % 4) + (n(x * 2, y) > 0.7 ? 1 : 0) - ((y + Math.floor(x / 9)) % 5 === 4 ? 1 : 0)))]; },
+      dark: (x, y) => { const v = n(x, y); return (r() < 0.012 ? C('dark')[4] : C('dark')[Math.floor(v * 3.99)]); },
+      slag: (x, y) => pick(C('slag') || PAL.chishi.slag, n(x, y) * 0.6 + r() * 0.4, x, y, 0.6),
+      brick: (x, y) => { const row = Math.floor(y / 3), ox = (row % 2) * 3; if (y % 3 === 2 || (x + ox) % 6 === 0) return [44, 30, 22]; return C('brick')[1 + ((Math.floor((x + ox) / 6) + row * 2) % 3)]; },
+      timber: (x, y) => C('wood')[(y % 4 === 0) ? 0 : 1 + ((Math.floor(x / 7) + y) % 3 === 0 ? 1 : 0) + (n(x, y) > 0.6 ? 1 : 0)],
+      crate: (x, y) => { const e = x % 16 < 2 || x % 16 > 13 || y % 16 < 2 || y % 16 > 13; return C('wood')[e ? 0 : (y % 4 === 3 ? 1 : 2 + (n(x, y) > 0.6 ? 1 : 0))]; },
+      stone: (x, y) => { const row = Math.floor(y / 4), ox = (row % 2) * 3; if (y % 4 === 3 || (x + ox) % 6 === 0) return [60, 56, 50]; return C('stone')[1 + ((Math.floor((x + ox) / 6) * 5 + row) % 3)]; },
+      ash: (x, y) => pick(PAL.huiyao.ash, n(x, y) * 0.7 + 0.15, x, y),
+      log: (x, y) => { const cx = (x % 8) - 3.5, cy = (y % 8) - 3.5, d = Math.hypot(cx, cy); return d > 3.6 ? [40, 28, 18] : d > 2.8 ? [90, 64, 40] : d > 1.6 ? [176, 140, 96] : d > 0.9 ? [150, 116, 78] : [176, 140, 96]; },
+      cloth: (x, y) => (Math.floor(x / 4) % 2 ? [216, 205, 181] : [60, 74, 100]),
+    }[kind];
+    return fill(c, f);
+  }
+
+  // 立牌（不規則的平面圖：樹、草、旗、柵、毛皮…）；回傳畫布，下緣中心是腳
+  function standTex(kind, pal, seed) {
+    const r = rng(seed || 7);
+    let c, g;
+    const make = (w, h) => { c = cnv(w, h); g = c.getContext('2d'); };
+    if (kind === 'deadtree' || kind === 'tree') {
+      make(40, 56);
+      const br = (x, y, a, len, wd) => { for (let i = 0; i < len; i++) { R(g, x, y, wd, 1, '#2e241c'); R(g, x, y, 1, 1, '#4a3a2c'); x += Math.sin(a) * 0.9 + (r() - 0.5) * 0.6; y -= Math.cos(a) * 0.9; if (r() < 0.07 && len - i > 5) br(x, y, a + (r() < 0.5 ? -0.8 : 0.8), (len - i) * 0.6, Math.max(1, wd - 1)); } return [x, y]; };
+      br(19, 55, 0, 22, 3); br(20, 46, -0.6, 16, 2); br(20, 42, 0.7, 16, 2); br(19, 36, -0.2, 14, 1);
+      if (kind === 'tree') for (let i = 0; i < 160; i++) { const a = r() * 6.28, d = Math.sqrt(r()) * 15, x = 20 + Math.cos(a) * d * 1.2, y = 22 + Math.sin(a) * d * 0.8; R(g, x, y, 2, 2, ['#2e3a22', '#3f4a2a', '#56623a', '#6e7a46'][Math.min(3, Math.floor(r() * 2 + (y < 20 ? 2 : 0)))]); }
+    } else if (kind === 'tuft') {
+      make(12, 8); const gc = pal.grass || PAL.huiyao.grass;
+      for (let i = 0; i < 9; i++) { const x = 1 + r() * 10, h = 3 + r() * 5; R(g, x, 8 - h, 1, h, gc[Math.floor(r() * 3)]); }
+    } else if (kind === 'fence' || kind === 'wattle') {
+      make(32, kind === 'fence' ? 20 : 12);
+      if (kind === 'fence') for (let x = 0; x < 32; x += 4) { const h = 17 + ((x * 7) % 4); R(g, x, 20 - h, 3, h, '#4a3626'); R(g, x, 20 - h, 1, h, '#6a5238'); R(g, x + 1, 20 - h - 1, 1, 1, '#4a3626'); R(g, x + 2, 20 - h, 1, h, '#2e2016'); }
+      else for (let x = 0; x < 32; x += 5) R(g, x, 0, 2, 12, '#4a3626');
+      R(g, 0, kind === 'fence' ? 6 : 3, 32, 1, '#2e2016'); R(g, 0, kind === 'fence' ? 13 : 8, 32, 1, '#2e2016');
+    } else if (kind === 'star' || kind === 'wine') {
+      make(14, 22); const bg = kind === 'star' ? '#2e3e5c' : '#d8cdb5';
+      R(g, 0, 0, 14, 20, bg); R(g, 0, 0, 14, 1, '#1a120c'); for (let i = 0; i < 14; i += 3) R(g, i, 20, 2, 2, kind === 'star' ? '#c9a24a' : '#b5382c');
+      if (kind === 'star') { R(g, 6, 5, 2, 8, '#ecd684'); R(g, 3, 8, 8, 2, '#ecd684'); R(g, 5, 7, 4, 4, '#c9a24a'); }
+      else { R(g, 1, 1, 12, 1, '#b5382c'); R(g, 4, 5, 6, 1, '#2b2723'); R(g, 6, 4, 2, 11, '#2b2723'); R(g, 3, 9, 8, 1, '#2b2723'); R(g, 4, 13, 6, 1, '#2b2723'); }
+    } else if (kind === 'board') {
+      make(28, 20); R(g, 0, 0, 28, 16, '#3a2a1e'); R(g, 1, 1, 26, 14, '#5a442e');
+      for (let i = 0; i < 5; i++) { const x = 2 + i * 5, y = 2 + (i % 2) * 2; R(g, x, y, 4, 9, '#d8cdb5'); for (let k = 1; k < 8; k += 2) R(g, x + 1, y + k, 2, 1, '#6e6250'); }
+      R(g, 4, 2, 1, 1, '#b5382c'); R(g, 18, 3, 1, 1, '#b5382c'); R(g, 2, 16, 2, 4, '#2e2016'); R(g, 24, 16, 2, 4, '#2e2016');
+    } else if (kind === 'hides') {
+      make(26, 22); R(g, 0, 2, 26, 1, '#5a442e'); R(g, 0, 0, 2, 22, '#4a3626'); R(g, 24, 0, 2, 22, '#4a3626');
+      [[3, '#7a5232'], [10, '#5f4630'], [17, '#8a6a42']].forEach(([x, col]) => { R(g, x, 3, 6, 11, col); R(g, x + 1, 14, 4, 2, col); R(g, x, 3, 6, 1, '#a87a4e'); R(g, x + 2, 6, 1, 4, 'rgba(0,0,0,.25)'); });
+    } else if (kind === 'rack') {
+      make(24, 22); R(g, 0, 20, 24, 2, '#2e2016'); R(g, 0, 4, 24, 1, '#4a3626'); R(g, 0, 12, 24, 1, '#4a3626'); R(g, 1, 2, 2, 20, '#4a3626'); R(g, 21, 2, 2, 20, '#4a3626');
+      for (let i = 0; i < 4; i++) { const x = 5 + i * 4; R(g, x, 0, 1, 18, '#8a8d90'); R(g, x, 0, 1, 2, '#c6bfb1'); R(g, x - 1, 13, 3, 1, '#5a442e'); }
+    } else if (kind === 'laundry') {
+      make(32, 22); R(g, 0, 2, 32, 1, '#2e2016'); R(g, 0, 0, 2, 22, '#4a3626'); R(g, 30, 0, 2, 22, '#4a3626');
+      [[4, '#8a7a5a', 8], [13, '#5e7080', 10], [23, '#a8402e', 6]].forEach(([x, col, h]) => { R(g, x, 3, 6, h, col); R(g, x, 3, 6, 1, 'rgba(255,255,255,.2)'); });
+    } else if (kind === 'dryrack') {
+      make(32, 18); R(g, 0, 16, 32, 2, '#2e2016'); R(g, 1, 2, 2, 16, '#4a3626'); R(g, 29, 2, 2, 16, '#4a3626');
+      [4, 10].forEach((y) => { R(g, 2, y, 28, 3, '#5a442e'); for (let x = 3; x < 29; x += 2) R(g, x, y - 1 + (x % 3 === 0), 2, 2, ['#5f8068', '#7a8a5a', '#9c8a46', '#42604c'][(x + y) % 4]); });
+    } else if (kind === 'statue') {
+      make(20, 12); R(g, 0, 6, 16, 6, '#3a3835'); R(g, 0, 6, 16, 1, '#5c5852'); R(g, 3, 7, 1, 4, '#262524'); R(g, 8, 8, 4, 1, '#262524'); R(g, 15, 4, 5, 5, '#45423e'); R(g, 15, 4, 5, 1, '#66625b'); R(g, 17, 6, 1, 1, '#1f1e1d');
+    }
+    return c;
+  }
+
+  // 遠景（一張長條：山與窯場的剪影；灰窯鎮是灰窯原的禿坡與窯煙，赤石廢礦是赭紅的斷崖）
+  function backdropTex(kind, w, h) {
+    const c = cnv(w, h), g = c.getContext('2d'), r = rng(kind.length * 13);
+    const layers = kind === 'kilnhills' ? [['#6e6a66', 0.55, 30], ['#57524c', 0.72, 22], ['#47403a', 0.86, 14]] : [['#7a4a3a', 0.45, 40], ['#6a3a2a', 0.62, 30], ['#57301f', 0.8, 18]];
+    layers.forEach(([col, base, amp], j) => {
+      const ph = r() * 10;
+      for (let x = 0; x < w; x++) {
+        let y = h * base - amp * (0.5 + 0.5 * Math.sin(x / (40 + j * 17) + ph)) - amp * 0.4 * Math.sin(x / (13 + j * 5) + ph * 2);
+        if (kind === 'redcliffs' && j === 2) y = Math.round(y / 6) * 6;   // 斷崖：一階一階
+        R(g, x, y, 1, h - y, col);
+        if (j === 2 && x % 3 === 0) R(g, x, y, 1, 1, kind === 'kilnhills' ? '#6e665e' : '#a0583a');
+      }
+    });
+    if (kind === 'kilnhills') for (let i = 0; i < 7; i++) { const x = 30 + r() * (w - 60), y = h * 0.6 + r() * 20; R(g, x, y - 18, 4, 18, '#3a2a22'); R(g, x - 3, y - 4, 10, 6, '#47403a'); }
+    return c;
+  }
+  // 小圓點貼圖（煙、塵、雪）
+  function dotTex(col, soft) { const c = cnv(8, 8), g = c.getContext('2d'); for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const d = Math.hypot(x - 3.5, y - 3.5); if (d < (soft ? 3.8 : 2.2)) { g.fillStyle = col; g.globalAlpha = soft ? Math.max(0, 1 - d / 3.8) * 0.9 : 1; g.fillRect(x, y, 1, 1); } } return c; }
+
+  window.SHL_STAGE3D_DATA = {
+    PPU, PAL, MOOD, WX, AREA: { huiyao: HUIYAO, chishi: CHISHI }, sunDir,
+    FIGV: { fig_man: 'man', fig_woman: 'woman', fig_elder: 'elder', fig_child: 'child', fig_soldier: 'soldier' },
+    art: { groundTex, face, roofTex, repTex, standTex, backdropTex, dotTex, cnv, rng },
+  };
+})();
