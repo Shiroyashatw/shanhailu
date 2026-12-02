@@ -337,7 +337,7 @@ const noProbe = () => { let v; Object.defineProperty(window, 'SHL_STAGE3D', { co
     await until(q, () => !window.SHL_LOCAL3D._shop.g2().on, 3000);
     const r2 = await ev(q, () => ({ g: window.SHL_LOCAL3D._shop.g2(), pc: window.SHL_LOCAL3D._move.pcCell() }));
     const same = JSON.stringify(r2.g.walked) === JSON.stringify(opt2.lp.P) && r2.pc.join() === opt2.lp.P[opt2.lp.P.length - 1].join();
-    check('G2 ②：自動走 L≤4.0 格（≤0.88 s）、輸入鎖定、實際路徑與預覽逐格相同、成功＝疑心 max(…,0.30)', lock && opt2.lp.L <= 4.0 + 1e-9 && r2.g.walkMs <= 0.88 * 1000 * 1.25 && Math.abs(r2.g.walkMs - opt2.lp.L * 220) < 220 && same && r2.g.sus.apprentice >= 0.29, { L: opt2.lp.L, ms: Math.round(r2.g.walkMs), same, sus: r2.g.sus, c0g });
+    check('G2 ②：自動走 L≤4.0 格（≤0.88 s）、輸入鎖定、實際路徑與預覽逐格相同、成功＝疑心 max(…,0.30)', lock && opt2.lp.L <= 4.0 + 1e-9 && r2.g.walkMs <= 0.88 * 1000 * 1.25 && Math.abs(r2.g.walkMs - opt2.lp.L * 220) < 220 && same && r2.g.leaveSus.apprentice >= 0.30 - 1e-9, { L: opt2.lp.L, ms: Math.round(r2.g.walkMs), same, leaveSus: r2.g.leaveSus, susNow: r2.g.sus, c0g, walked: r2.g.walked, P: opt2.lp.P, end: r2.g.walkEnd, pc: r2.pc });   // 成功當下取樣：之後照 §0#19 每幀衰減
   } else check('G2 ②：（此站位選項 2 停用，原因）' + opt2.opt2, true, opt2.opt2);
   // ① 放回：0 遊戲秒、SUS +0.30
   await inShop(q); await ev(q, () => window.SHL_LOCAL3D._shop.g2Reset());
