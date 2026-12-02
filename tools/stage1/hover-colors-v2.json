@@ -1,0 +1,3488 @@
+{
+ "version": "2.0",
+ "date": "2026-12-02 19:49 Asia/Taipei",
+ "title": "山海錄 第 1 段 hover 外框色 v2",
+ "method": {
+  "contrast": "WCAG 相對亮度（sRGB 線性化後 Y＝0.2126R+0.7152G+0.0722B；比值 (maxY+0.05)/(minY+0.05)）。與 stage1/tools/contrast_calc.py、scale-eval/tools/v2_calc.py 相同。",
+  "two_tone": "外圈 1 px 深色、內圈 1 px 亮色；對比取兩者對該底色較大的那個。",
+  "overlay": "hover 色不受光（不乘情境係數）；底色乘 1.00／0.70／0.55／0.22。",
+  "deltaE": "CIE76 ΔE（D65 Lab），門檻 ≥10。",
+  "threshold": "所有地面／牆面底色 × 四種情境，最差對比 ≥3:1。"
+ },
+ "grounds": {
+  "named": 50,
+  "unique": 33,
+  "note": "含 palette.scene 的 earth／ash／slab_floor／paper_plaster／floor_smith／wall_smith／wood／plank／stone／wood_dark／plank_light，加上北牆亮階 #898278、街面 road[2] #8e7b62、牆帽 #aea48f、灰漿 #47423c。不含 wb_* 除錯色，也不含爐火等自發光。",
+  "unique_list": [
+   {
+    "hex": "#4c3f33",
+    "Y": 0.0533,
+    "names": [
+     "earth[0] #4c3f33"
+    ]
+   },
+   {
+    "hex": "#5a4a3b",
+    "Y": 0.0739,
+    "names": [
+     "earth[1] #5a4a3b"
+    ]
+   },
+   {
+    "hex": "#665443",
+    "Y": 0.0957,
+    "names": [
+     "earth[2] #665443"
+    ]
+   },
+   {
+    "hex": "#725f4b",
+    "Y": 0.1227,
+    "names": [
+     "earth[3] #725f4b"
+    ]
+   },
+   {
+    "hex": "#7e6a54",
+    "Y": 0.1538,
+    "names": [
+     "earth[4] #7e6a54"
+    ]
+   },
+   {
+    "hex": "#5f5b56",
+    "Y": 0.1059,
+    "names": [
+     "ash[0] #5f5b56"
+    ]
+   },
+   {
+    "hex": "#6e6a64",
+    "Y": 0.1454,
+    "names": [
+     "ash[1] #6e6a64"
+    ]
+   },
+   {
+    "hex": "#7e7972",
+    "Y": 0.1933,
+    "names": [
+     "ash[2] #7e7972"
+    ]
+   },
+   {
+    "hex": "#8e8880",
+    "Y": 0.2492,
+    "names": [
+     "ash[3] #8e8880"
+    ]
+   },
+   {
+    "hex": "#9c968d",
+    "Y": 0.308,
+    "names": [
+     "ash[4] #9c968d"
+    ]
+   },
+   {
+    "hex": "#6a655d",
+    "Y": 0.1316,
+    "names": [
+     "slab_floor[0] #6a655d"
+    ]
+   },
+   {
+    "hex": "#77716a",
+    "Y": 0.1677,
+    "names": [
+     "slab_floor[1] #77716a",
+     "floor_smith[3] #77716a"
+    ]
+   },
+   {
+    "hex": "#837d74",
+    "Y": 0.2075,
+    "names": [
+     "slab_floor[2] #837d74"
+    ]
+   },
+   {
+    "hex": "#8f887e",
+    "Y": 0.2495,
+    "names": [
+     "slab_floor[3] #8f887e"
+    ]
+   },
+   {
+    "hex": "#8f8370",
+    "Y": 0.2324,
+    "names": [
+     "paper_plaster[0] #8f8370"
+    ]
+   },
+   {
+    "hex": "#a0937e",
+    "Y": 0.2985,
+    "names": [
+     "paper_plaster[1] #a0937e"
+    ]
+   },
+   {
+    "hex": "#ada08a",
+    "Y": 0.3586,
+    "names": [
+     "paper_plaster[2] #ada08a"
+    ]
+   },
+   {
+    "hex": "#b9ac95",
+    "Y": 0.4199,
+    "names": [
+     "paper_plaster[3] #b9ac95"
+    ]
+   },
+   {
+    "hex": "#47423c",
+    "Y": 0.0556,
+    "names": [
+     "floor_smith[0] #47423c",
+     "mortar_grout #47423c"
+    ]
+   },
+   {
+    "hex": "#625e57",
+    "Y": 0.1129,
+    "names": [
+     "floor_smith[1] #625e57",
+     "floor_smith[2] #625e57",
+     "wall_smith[1] #625e57",
+     "stone[1] #625e57"
+    ]
+   },
+   {
+    "hex": "#55524c",
+    "Y": 0.0849,
+    "names": [
+     "wall_smith[0] #55524c",
+     "stone[0] #55524c"
+    ]
+   },
+   {
+    "hex": "#6f6a62",
+    "Y": 0.1457,
+    "names": [
+     "wall_smith[2] #6f6a62",
+     "stone[2] #6f6a62"
+    ]
+   },
+   {
+    "hex": "#7c766d",
+    "Y": 0.1835,
+    "names": [
+     "wall_smith[3] #7c766d",
+     "stone[3] #7c766d"
+    ]
+   },
+   {
+    "hex": "#3a2a1e",
+    "Y": 0.0265,
+    "names": [
+     "wood[0] #3a2a1e",
+     "wood_dark[1] #3a2a1e"
+    ]
+   },
+   {
+    "hex": "#4a3626",
+    "Y": 0.0423,
+    "names": [
+     "wood[1] #4a3626",
+     "wood_dark[2] #4a3626",
+     "wood_dark[3] #4a3626"
+    ]
+   },
+   {
+    "hex": "#5a442e",
+    "Y": 0.0651,
+    "names": [
+     "wood[2] #5a442e",
+     "plank[3] #5a442e",
+     "plank_light[2] #5a442e",
+     "plank_light[3] #5a442e"
+    ]
+   },
+   {
+    "hex": "#6a5238",
+    "Y": 0.0938,
+    "names": [
+     "wood[3] #6a5238"
+    ]
+   },
+   {
+    "hex": "#2e2218",
+    "Y": 0.0179,
+    "names": [
+     "plank[0] #2e2218",
+     "wood_dark[0] #2e2218"
+    ]
+   },
+   {
+    "hex": "#3c2c1e",
+    "Y": 0.0286,
+    "names": [
+     "plank[1] #3c2c1e",
+     "plank_light[0] #3c2c1e"
+    ]
+   },
+   {
+    "hex": "#4a3726",
+    "Y": 0.0433,
+    "names": [
+     "plank[2] #4a3726",
+     "plank_light[1] #4a3726"
+    ]
+   },
+   {
+    "hex": "#898278",
+    "Y": 0.2264,
+    "names": [
+     "stone[4] #898278（北牆亮階）"
+    ]
+   },
+   {
+    "hex": "#8e7b62",
+    "Y": 0.208,
+    "names": [
+     "road[2] #8e7b62"
+    ]
+   },
+   {
+    "hex": "#aea48f",
+    "Y": 0.3753,
+    "names": [
+     "wallcap / edge #aea48f"
+    ]
+   }
+  ]
+ },
+ "cases": [
+  {
+   "name": "白天受光",
+   "mul": 1.0
+  },
+  {
+   "name": "白天影中 70%",
+   "mul": 0.7
+  },
+  {
+   "name": "室內 0.55",
+   "mul": 0.55
+  },
+  {
+   "name": "夜 0.22",
+   "mul": 0.22
+  }
+ ],
+ "reserved": {
+  "unique": 92,
+  "groups": [
+   "素材色票",
+   "角色調色盤",
+   "視野格",
+   "燈光與亮圈"
+  ],
+  "note": "素材色票＝palette_stage1.json；角色調色盤＝icons_stand.js 47 色（含立牌 y #c9a24a、g #5f9a7a）；視野格三組；燈光 #ffb060、爐核 #f2c46a、夜間腳底亮圈 #b9ac95。"
+ },
+ "pairs": {
+  "person": {
+   "id": "person",
+   "name": "青玉",
+   "name_en": "jade-cyan",
+   "dark": "#022c23",
+   "light": "#71f4da",
+   "usage": "人物 hover：沿不透明輪廓的 2 px 雙色描邊（外深內亮）",
+   "Y_dark": 0.0194,
+   "Y_light": 0.7327,
+   "C_star_dark": 17.0,
+   "C_star_light": 42.3,
+   "L_star_dark": 15.1,
+   "L_star_light": 88.6,
+   "h_lab_dark": 173.8,
+   "h_lab_light": 177.9,
+   "worst_contrast": 3.366,
+   "worst_at": {
+    "case": "白天受光",
+    "ground": "wall_smith[3] #7c766d",
+    "ground_hex": "#7c766d",
+    "contrast": 3.366,
+    "winner": "deep",
+    "contrast_dark": 3.366,
+    "contrast_light": 3.353
+   },
+   "nearest_deltaE": {
+    "pair_min": 17.94,
+    "closer": "dark",
+    "dark": {
+     "dE": 17.94,
+     "hex": "#2b2723",
+     "label": "素材.metal_D[0]",
+     "group": "素材色票",
+     "also": [
+      "立牌 1",
+      "立牌 N"
+     ]
+    },
+    "light": {
+     "dE": 23.58,
+     "hex": "#93c9a8",
+     "label": "立牌 G",
+     "group": "角色調色盤"
+    }
+   },
+   "nearest_deltaE_top5_dark": [
+    {
+     "dE": 17.94,
+     "hex": "#2b2723",
+     "label": "素材.metal_D[0]",
+     "group": "素材色票",
+     "also": [
+      "立牌 1",
+      "立牌 N"
+     ]
+    },
+    {
+     "dE": 18.06,
+     "hex": "#1b2128",
+     "label": "素材.banned_cool[3]",
+     "group": "素材色票"
+    },
+    {
+     "dE": 18.43,
+     "hex": "#3f443a",
+     "label": "立牌 q",
+     "group": "角色調色盤"
+    },
+    {
+     "dE": 18.65,
+     "hex": "#2e3238",
+     "label": "素材.banned_cool[2]",
+     "group": "素材色票"
+    },
+    {
+     "dE": 19.12,
+     "hex": "#2c2f36",
+     "label": "素材.banned_cool[0]",
+     "group": "素材色票"
+    }
+   ],
+   "nearest_deltaE_top5_light": [
+    {
+     "dE": 23.58,
+     "hex": "#93c9a8",
+     "label": "立牌 G",
+     "group": "角色調色盤"
+    },
+    {
+     "dE": 34.8,
+     "hex": "#5f9a7a",
+     "label": "立牌 g",
+     "group": "角色調色盤"
+    },
+    {
+     "dE": 40.33,
+     "hex": "#8fb0bc",
+     "label": "立牌 S",
+     "group": "角色調色盤"
+    },
+    {
+     "dE": 42.57,
+     "hex": "#fffbea",
+     "label": "立牌 9",
+     "group": "角色調色盤"
+    },
+    {
+     "dE": 42.76,
+     "hex": "#f4efe4",
+     "label": "視野格斜線亮",
+     "group": "視野格"
+    }
+   ]
+  },
+  "goods": {
+   "id": "goods",
+   "name": "洋紅",
+   "name_en": "magenta",
+   "dark": "#4e044e",
+   "light": "#fac6fa",
+   "usage": "貨品 hover：沿點擊框的 2 px 雙色外框（外深內亮）",
+   "Y_dark": 0.0226,
+   "Y_light": 0.6761,
+   "C_star_dark": 47.6,
+   "C_star_light": 32.7,
+   "L_star_dark": 16.8,
+   "L_star_light": 85.8,
+   "h_lab_dark": 328.1,
+   "h_lab_light": 325.6,
+   "worst_contrast": 3.217,
+   "worst_at": {
+    "case": "白天受光",
+    "ground": "wall_smith[3] #7c766d",
+    "ground_hex": "#7c766d",
+    "contrast": 3.217,
+    "winner": "deep",
+    "contrast_dark": 3.217,
+    "contrast_light": 3.11
+   },
+   "nearest_deltaE": {
+    "pair_min": 26.51,
+    "closer": "dark",
+    "dark": {
+     "dE": 26.51,
+     "hex": "#6d4c80",
+     "label": "立牌 p",
+     "group": "角色調色盤"
+    },
+    "light": {
+     "dE": 27.12,
+     "hex": "#a384bc",
+     "label": "立牌 P",
+     "group": "角色調色盤"
+    }
+   },
+   "nearest_deltaE_top5_dark": [
+    {
+     "dE": 26.51,
+     "hex": "#6d4c80",
+     "label": "立牌 p",
+     "group": "角色調色盤"
+    },
+    {
+     "dE": 26.69,
+     "hex": "#3b2a4a",
+     "label": "立牌 v",
+     "group": "角色調色盤"
+    },
+    {
+     "dE": 38.78,
+     "hex": "#3a1014",
+     "label": "立牌 m",
+     "group": "角色調色盤"
+    },
+    {
+     "dE": 44.79,
+     "hex": "#2c2f36",
+     "label": "素材.banned_cool[0]",
+     "group": "素材色票"
+    },
+    {
+     "dE": 45.65,
+     "hex": "#1b2128",
+     "label": "素材.banned_cool[3]",
+     "group": "素材色票"
+    }
+   ],
+   "nearest_deltaE_top5_light": [
+    {
+     "dE": 27.12,
+     "hex": "#a384bc",
+     "label": "立牌 P",
+     "group": "角色調色盤"
+    },
+    {
+     "dE": 35.35,
+     "hex": "#ffc8b8",
+     "label": "視野格朱亮",
+     "group": "視野格"
+    },
+    {
+     "dE": 37.57,
+     "hex": "#f4efe4",
+     "label": "視野格斜線亮",
+     "group": "視野格"
+    },
+    {
+     "dE": 38.66,
+     "hex": "#c6bfb1",
+     "label": "素材.metal_D[4]",
+     "group": "素材色票",
+     "also": [
+      "立牌 5"
+     ]
+    },
+    {
+     "dE": 39.32,
+     "hex": "#d8cfbd",
+     "label": "立牌 w",
+     "group": "角色調色盤"
+    }
+   ]
+  }
+ },
+ "mutual": {
+  "light_deltaE": 72.21,
+  "dark_deltaE": 63.33,
+  "light_contrast": 1.08,
+  "hue_lab_diff": 147.7,
+  "note": "人物與貨品必須分得開：亮色互比 CIE76 ΔE 72.2、深色 63.3；形狀也不同（輪廓描邊 vs 矩形框）。"
+ },
+ "old_placeholders": {
+  "person_single_#6aa585": {
+   "worst": 1.024,
+   "at": {
+    "case": "白天受光",
+    "ground": "ash[4] #9c968d",
+    "ground_hex": "#9c968d",
+    "contrast": 1.024
+   }
+  },
+  "goods_single_#c9a24a": {
+   "worst": 1.029,
+   "at": {
+    "case": "白天受光",
+    "ground": "wallcap / edge #aea48f",
+    "ground_hex": "#aea48f",
+    "contrast": 1.029
+   }
+  },
+  "person_twotone_#1a1612_#6aa585": {
+   "dark": "#1a1612",
+   "light": "#6aa585",
+   "worst": 2.517,
+   "at": {
+    "case": "白天受光",
+    "ground": "earth[2] #665443",
+    "ground_hex": "#665443",
+    "contrast": 2.517
+   }
+  },
+  "goods_twotone_#1a1612_#c9a24a": {
+   "dark": "#1a1612",
+   "light": "#c9a24a",
+   "worst": 2.775,
+   "at": {
+    "case": "白天影中 70%",
+    "ground": "earth[4] #7e6a54",
+    "ground_hex": "#7e6a54",
+    "contrast": 2.775
+   }
+  }
+ },
+ "contrast_person": [
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "earth[0] #4c3f33",
+   "ground_hex": "#4c3f33",
+   "ground_Y_eff": 0.0533,
+   "contrast_dark": 1.489,
+   "contrast_light": 7.577,
+   "contrast": 7.577,
+   "winner": "light"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "earth[1] #5a4a3b",
+   "ground_hex": "#5a4a3b",
+   "ground_Y_eff": 0.0739,
+   "contrast_dark": 1.786,
+   "contrast_light": 6.319,
+   "contrast": 6.319,
+   "winner": "light"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "earth[2] #665443",
+   "ground_hex": "#665443",
+   "ground_Y_eff": 0.0957,
+   "contrast_dark": 2.101,
+   "contrast_light": 5.372,
+   "contrast": 5.372,
+   "winner": "light"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "earth[3] #725f4b",
+   "ground_hex": "#725f4b",
+   "ground_Y_eff": 0.1227,
+   "contrast_dark": 2.49,
+   "contrast_light": 4.532,
+   "contrast": 4.532,
+   "winner": "light"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "earth[4] #7e6a54",
+   "ground_hex": "#7e6a54",
+   "ground_Y_eff": 0.1538,
+   "contrast_dark": 2.939,
+   "contrast_light": 3.84,
+   "contrast": 3.84,
+   "winner": "light"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "ash[0] #5f5b56",
+   "ground_hex": "#5f5b56",
+   "ground_Y_eff": 0.1059,
+   "contrast_dark": 2.247,
+   "contrast_light": 5.022,
+   "contrast": 5.022,
+   "winner": "light"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "ash[1] #6e6a64",
+   "ground_hex": "#6e6a64",
+   "ground_Y_eff": 0.1454,
+   "contrast_dark": 2.818,
+   "contrast_light": 4.005,
+   "contrast": 4.005,
+   "winner": "light"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "ash[2] #7e7972",
+   "ground_hex": "#7e7972",
+   "ground_Y_eff": 0.1933,
+   "contrast_dark": 3.507,
+   "contrast_light": 3.218,
+   "contrast": 3.507,
+   "winner": "deep"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "ash[3] #8e8880",
+   "ground_hex": "#8e8880",
+   "ground_Y_eff": 0.2492,
+   "contrast_dark": 4.314,
+   "contrast_light": 2.616,
+   "contrast": 4.314,
+   "winner": "deep"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "ash[4] #9c968d",
+   "ground_hex": "#9c968d",
+   "ground_Y_eff": 0.308,
+   "contrast_dark": 5.162,
+   "contrast_light": 2.186,
+   "contrast": 5.162,
+   "winner": "deep"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "slab_floor[0] #6a655d",
+   "ground_hex": "#6a655d",
+   "ground_Y_eff": 0.1316,
+   "contrast_dark": 2.619,
+   "contrast_light": 4.31,
+   "contrast": 4.31,
+   "winner": "light"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "slab_floor[1] #77716a",
+   "ground_hex": "#77716a",
+   "ground_Y_eff": 0.1677,
+   "contrast_dark": 3.139,
+   "contrast_light": 3.595,
+   "contrast": 3.595,
+   "winner": "light"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "slab_floor[2] #837d74",
+   "ground_hex": "#837d74",
+   "ground_Y_eff": 0.2075,
+   "contrast_dark": 3.713,
+   "contrast_light": 3.039,
+   "contrast": 3.713,
+   "winner": "deep"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "slab_floor[3] #8f887e",
+   "ground_hex": "#8f887e",
+   "ground_Y_eff": 0.2495,
+   "contrast_dark": 4.319,
+   "contrast_light": 2.613,
+   "contrast": 4.319,
+   "winner": "deep"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "paper_plaster[0] #8f8370",
+   "ground_hex": "#8f8370",
+   "ground_Y_eff": 0.2324,
+   "contrast_dark": 4.072,
+   "contrast_light": 2.772,
+   "contrast": 4.072,
+   "winner": "deep"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "paper_plaster[1] #a0937e",
+   "ground_hex": "#a0937e",
+   "ground_Y_eff": 0.2985,
+   "contrast_dark": 5.024,
+   "contrast_light": 2.246,
+   "contrast": 5.024,
+   "winner": "deep"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "paper_plaster[2] #ada08a",
+   "ground_hex": "#ada08a",
+   "ground_Y_eff": 0.3586,
+   "contrast_dark": 5.891,
+   "contrast_light": 1.916,
+   "contrast": 5.891,
+   "winner": "deep"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "paper_plaster[3] #b9ac95",
+   "ground_hex": "#b9ac95",
+   "ground_Y_eff": 0.4199,
+   "contrast_dark": 6.775,
+   "contrast_light": 1.666,
+   "contrast": 6.775,
+   "winner": "deep"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "floor_smith[0] #47423c",
+   "ground_hex": "#47423c",
+   "ground_Y_eff": 0.0556,
+   "contrast_dark": 1.523,
+   "contrast_light": 7.411,
+   "contrast": 7.411,
+   "winner": "light"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "floor_smith[1] #625e57",
+   "ground_hex": "#625e57",
+   "ground_Y_eff": 0.1129,
+   "contrast_dark": 2.349,
+   "contrast_light": 4.805,
+   "contrast": 4.805,
+   "winner": "light"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "wall_smith[0] #55524c",
+   "ground_hex": "#55524c",
+   "ground_Y_eff": 0.0849,
+   "contrast_dark": 1.945,
+   "contrast_light": 5.803,
+   "contrast": 5.803,
+   "winner": "light"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "wall_smith[2] #6f6a62",
+   "ground_hex": "#6f6a62",
+   "ground_Y_eff": 0.1457,
+   "contrast_dark": 2.822,
+   "contrast_light": 4.0,
+   "contrast": 4.0,
+   "winner": "light"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "wall_smith[3] #7c766d",
+   "ground_hex": "#7c766d",
+   "ground_Y_eff": 0.1835,
+   "contrast_dark": 3.366,
+   "contrast_light": 3.353,
+   "contrast": 3.366,
+   "winner": "deep"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "wood[0] #3a2a1e",
+   "ground_hex": "#3a2a1e",
+   "ground_Y_eff": 0.0265,
+   "contrast_dark": 1.103,
+   "contrast_light": 10.233,
+   "contrast": 10.233,
+   "winner": "light"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "wood[1] #4a3626",
+   "ground_hex": "#4a3626",
+   "ground_Y_eff": 0.0423,
+   "contrast_dark": 1.331,
+   "contrast_light": 8.477,
+   "contrast": 8.477,
+   "winner": "light"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "wood[2] #5a442e",
+   "ground_hex": "#5a442e",
+   "ground_Y_eff": 0.0651,
+   "contrast_dark": 1.659,
+   "contrast_light": 6.803,
+   "contrast": 6.803,
+   "winner": "light"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "wood[3] #6a5238",
+   "ground_hex": "#6a5238",
+   "ground_Y_eff": 0.0938,
+   "contrast_dark": 2.074,
+   "contrast_light": 5.442,
+   "contrast": 5.442,
+   "winner": "light"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "plank[0] #2e2218",
+   "ground_hex": "#2e2218",
+   "ground_Y_eff": 0.0179,
+   "contrast_dark": 1.021,
+   "contrast_light": 11.526,
+   "contrast": 11.526,
+   "winner": "light"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "plank[1] #3c2c1e",
+   "ground_hex": "#3c2c1e",
+   "ground_Y_eff": 0.0286,
+   "contrast_dark": 1.133,
+   "contrast_light": 9.964,
+   "contrast": 9.964,
+   "winner": "light"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "plank[2] #4a3726",
+   "ground_hex": "#4a3726",
+   "ground_Y_eff": 0.0433,
+   "contrast_dark": 1.345,
+   "contrast_light": 8.391,
+   "contrast": 8.391,
+   "winner": "light"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "stone[4] #898278（北牆亮階）",
+   "ground_hex": "#898278",
+   "ground_Y_eff": 0.2264,
+   "contrast_dark": 3.985,
+   "contrast_light": 2.832,
+   "contrast": 3.985,
+   "winner": "deep"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "road[2] #8e7b62",
+   "ground_hex": "#8e7b62",
+   "ground_Y_eff": 0.208,
+   "contrast_dark": 3.72,
+   "contrast_light": 3.034,
+   "contrast": 3.72,
+   "winner": "deep"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "wallcap / edge #aea48f",
+   "ground_hex": "#aea48f",
+   "ground_Y_eff": 0.3753,
+   "contrast_dark": 6.133,
+   "contrast_light": 1.84,
+   "contrast": 6.133,
+   "winner": "deep"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "earth[0] #4c3f33",
+   "ground_hex": "#4c3f33",
+   "ground_Y_eff": 0.0373,
+   "contrast_dark": 1.259,
+   "contrast_light": 8.965,
+   "contrast": 8.965,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "earth[1] #5a4a3b",
+   "ground_hex": "#5a4a3b",
+   "ground_Y_eff": 0.0517,
+   "contrast_dark": 1.466,
+   "contrast_light": 7.696,
+   "contrast": 7.696,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "earth[2] #665443",
+   "ground_hex": "#665443",
+   "ground_Y_eff": 0.067,
+   "contrast_dark": 1.687,
+   "contrast_light": 6.69,
+   "contrast": 6.69,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "earth[3] #725f4b",
+   "ground_hex": "#725f4b",
+   "ground_Y_eff": 0.0859,
+   "contrast_dark": 1.959,
+   "contrast_light": 5.76,
+   "contrast": 5.76,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "earth[4] #7e6a54",
+   "ground_hex": "#7e6a54",
+   "ground_Y_eff": 0.1077,
+   "contrast_dark": 2.274,
+   "contrast_light": 4.964,
+   "contrast": 4.964,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "ash[0] #5f5b56",
+   "ground_hex": "#5f5b56",
+   "ground_Y_eff": 0.0741,
+   "contrast_dark": 1.789,
+   "contrast_light": 6.307,
+   "contrast": 6.307,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "ash[1] #6e6a64",
+   "ground_hex": "#6e6a64",
+   "ground_Y_eff": 0.1018,
+   "contrast_dark": 2.189,
+   "contrast_light": 5.156,
+   "contrast": 5.156,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "ash[2] #7e7972",
+   "ground_hex": "#7e7972",
+   "ground_Y_eff": 0.1353,
+   "contrast_dark": 2.671,
+   "contrast_light": 4.225,
+   "contrast": 4.225,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "ash[3] #8e8880",
+   "ground_hex": "#8e8880",
+   "ground_Y_eff": 0.1744,
+   "contrast_dark": 3.236,
+   "contrast_light": 3.488,
+   "contrast": 3.488,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "ash[4] #9c968d",
+   "ground_hex": "#9c968d",
+   "ground_Y_eff": 0.2156,
+   "contrast_dark": 3.83,
+   "contrast_light": 2.947,
+   "contrast": 3.83,
+   "winner": "deep"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "slab_floor[0] #6a655d",
+   "ground_hex": "#6a655d",
+   "ground_Y_eff": 0.0921,
+   "contrast_dark": 2.049,
+   "contrast_light": 5.507,
+   "contrast": 5.507,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "slab_floor[1] #77716a",
+   "ground_hex": "#77716a",
+   "ground_Y_eff": 0.1174,
+   "contrast_dark": 2.414,
+   "contrast_light": 4.676,
+   "contrast": 4.676,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "slab_floor[2] #837d74",
+   "ground_hex": "#837d74",
+   "ground_Y_eff": 0.1453,
+   "contrast_dark": 2.816,
+   "contrast_light": 4.008,
+   "contrast": 4.008,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "slab_floor[3] #8f887e",
+   "ground_hex": "#8f887e",
+   "ground_Y_eff": 0.1747,
+   "contrast_dark": 3.24,
+   "contrast_light": 3.484,
+   "contrast": 3.484,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "paper_plaster[0] #8f8370",
+   "ground_hex": "#8f8370",
+   "ground_Y_eff": 0.1627,
+   "contrast_dark": 3.067,
+   "contrast_light": 3.68,
+   "contrast": 3.68,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "paper_plaster[1] #a0937e",
+   "ground_hex": "#a0937e",
+   "ground_Y_eff": 0.2089,
+   "contrast_dark": 3.733,
+   "contrast_light": 3.023,
+   "contrast": 3.733,
+   "winner": "deep"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "paper_plaster[2] #ada08a",
+   "ground_hex": "#ada08a",
+   "ground_Y_eff": 0.251,
+   "contrast_dark": 4.34,
+   "contrast_light": 2.6,
+   "contrast": 4.34,
+   "winner": "deep"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "paper_plaster[3] #b9ac95",
+   "ground_hex": "#b9ac95",
+   "ground_Y_eff": 0.2939,
+   "contrast_dark": 4.959,
+   "contrast_light": 2.276,
+   "contrast": 4.959,
+   "winner": "deep"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "floor_smith[0] #47423c",
+   "ground_hex": "#47423c",
+   "ground_Y_eff": 0.0389,
+   "contrast_dark": 1.282,
+   "contrast_light": 8.801,
+   "contrast": 8.801,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "floor_smith[1] #625e57",
+   "ground_hex": "#625e57",
+   "ground_Y_eff": 0.079,
+   "contrast_dark": 1.86,
+   "contrast_light": 6.066,
+   "contrast": 6.066,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "wall_smith[0] #55524c",
+   "ground_hex": "#55524c",
+   "ground_Y_eff": 0.0594,
+   "contrast_dark": 1.578,
+   "contrast_light": 7.154,
+   "contrast": 7.154,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "wall_smith[2] #6f6a62",
+   "ground_hex": "#6f6a62",
+   "ground_Y_eff": 0.102,
+   "contrast_dark": 2.191,
+   "contrast_light": 5.15,
+   "contrast": 5.15,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "wall_smith[3] #7c766d",
+   "ground_hex": "#7c766d",
+   "ground_Y_eff": 0.1284,
+   "contrast_dark": 2.573,
+   "contrast_light": 4.387,
+   "contrast": 4.387,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "wood[0] #3a2a1e",
+   "ground_hex": "#3a2a1e",
+   "ground_Y_eff": 0.0185,
+   "contrast_dark": 1.012,
+   "contrast_light": 11.419,
+   "contrast": 11.419,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "wood[1] #4a3626",
+   "ground_hex": "#4a3626",
+   "ground_Y_eff": 0.0296,
+   "contrast_dark": 1.148,
+   "contrast_light": 9.829,
+   "contrast": 9.829,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "wood[2] #5a442e",
+   "ground_hex": "#5a442e",
+   "ground_Y_eff": 0.0455,
+   "contrast_dark": 1.377,
+   "contrast_light": 8.193,
+   "contrast": 8.193,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "wood[3] #6a5238",
+   "ground_hex": "#6a5238",
+   "ground_Y_eff": 0.0657,
+   "contrast_dark": 1.668,
+   "contrast_light": 6.766,
+   "contrast": 6.766,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "plank[0] #2e2218",
+   "ground_hex": "#2e2218",
+   "ground_Y_eff": 0.0125,
+   "contrast_dark": 1.109,
+   "contrast_light": 12.517,
+   "contrast": 12.517,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "plank[1] #3c2c1e",
+   "ground_hex": "#3c2c1e",
+   "ground_Y_eff": 0.02,
+   "contrast_dark": 1.009,
+   "contrast_light": 11.184,
+   "contrast": 11.184,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "plank[2] #4a3726",
+   "ground_hex": "#4a3726",
+   "ground_Y_eff": 0.0303,
+   "contrast_dark": 1.158,
+   "contrast_light": 9.748,
+   "contrast": 9.748,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "stone[4] #898278（北牆亮階）",
+   "ground_hex": "#898278",
+   "ground_Y_eff": 0.1585,
+   "contrast_dark": 3.006,
+   "contrast_light": 3.755,
+   "contrast": 3.755,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "road[2] #8e7b62",
+   "ground_hex": "#8e7b62",
+   "ground_Y_eff": 0.1456,
+   "contrast_dark": 2.82,
+   "contrast_light": 4.002,
+   "contrast": 4.002,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "wallcap / edge #aea48f",
+   "ground_hex": "#aea48f",
+   "ground_Y_eff": 0.2627,
+   "contrast_dark": 4.509,
+   "contrast_light": 2.503,
+   "contrast": 4.509,
+   "winner": "deep"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "earth[0] #4c3f33",
+   "ground_hex": "#4c3f33",
+   "ground_Y_eff": 0.0293,
+   "contrast_dark": 1.144,
+   "contrast_light": 9.868,
+   "contrast": 9.868,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "earth[1] #5a4a3b",
+   "ground_hex": "#5a4a3b",
+   "ground_Y_eff": 0.0406,
+   "contrast_dark": 1.307,
+   "contrast_light": 8.637,
+   "contrast": 8.637,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "earth[2] #665443",
+   "ground_hex": "#665443",
+   "ground_Y_eff": 0.0526,
+   "contrast_dark": 1.48,
+   "contrast_light": 7.626,
+   "contrast": 7.626,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "earth[3] #725f4b",
+   "ground_hex": "#725f4b",
+   "ground_Y_eff": 0.0675,
+   "contrast_dark": 1.694,
+   "contrast_light": 6.663,
+   "contrast": 6.663,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "earth[4] #7e6a54",
+   "ground_hex": "#7e6a54",
+   "ground_Y_eff": 0.0846,
+   "contrast_dark": 1.941,
+   "contrast_light": 5.815,
+   "contrast": 5.815,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "ash[0] #5f5b56",
+   "ground_hex": "#5f5b56",
+   "ground_Y_eff": 0.0582,
+   "contrast_dark": 1.56,
+   "contrast_light": 7.232,
+   "contrast": 7.232,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "ash[1] #6e6a64",
+   "ground_hex": "#6e6a64",
+   "ground_Y_eff": 0.08,
+   "contrast_dark": 1.874,
+   "contrast_light": 6.022,
+   "contrast": 6.022,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "ash[2] #7e7972",
+   "ground_hex": "#7e7972",
+   "ground_Y_eff": 0.1063,
+   "contrast_dark": 2.253,
+   "contrast_light": 5.008,
+   "contrast": 5.008,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "ash[3] #8e8880",
+   "ground_hex": "#8e8880",
+   "ground_Y_eff": 0.137,
+   "contrast_dark": 2.697,
+   "contrast_light": 4.185,
+   "contrast": 4.185,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "ash[4] #9c968d",
+   "ground_hex": "#9c968d",
+   "ground_Y_eff": 0.1694,
+   "contrast_dark": 3.164,
+   "contrast_light": 3.567,
+   "contrast": 3.567,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "slab_floor[0] #6a655d",
+   "ground_hex": "#6a655d",
+   "ground_Y_eff": 0.0724,
+   "contrast_dark": 1.765,
+   "contrast_light": 6.395,
+   "contrast": 6.395,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "slab_floor[1] #77716a",
+   "ground_hex": "#77716a",
+   "ground_Y_eff": 0.0923,
+   "contrast_dark": 2.051,
+   "contrast_light": 5.503,
+   "contrast": 5.503,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "slab_floor[2] #837d74",
+   "ground_hex": "#837d74",
+   "ground_Y_eff": 0.1141,
+   "contrast_dark": 2.367,
+   "contrast_light": 4.769,
+   "contrast": 4.769,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "slab_floor[3] #8f887e",
+   "ground_hex": "#8f887e",
+   "ground_Y_eff": 0.1372,
+   "contrast_dark": 2.7,
+   "contrast_light": 4.18,
+   "contrast": 4.18,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "paper_plaster[0] #8f8370",
+   "ground_hex": "#8f8370",
+   "ground_Y_eff": 0.1278,
+   "contrast_dark": 2.564,
+   "contrast_light": 4.402,
+   "contrast": 4.402,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "paper_plaster[1] #a0937e",
+   "ground_hex": "#a0937e",
+   "ground_Y_eff": 0.1642,
+   "contrast_dark": 3.088,
+   "contrast_light": 3.655,
+   "contrast": 3.655,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "paper_plaster[2] #ada08a",
+   "ground_hex": "#ada08a",
+   "ground_Y_eff": 0.1972,
+   "contrast_dark": 3.565,
+   "contrast_light": 3.166,
+   "contrast": 3.565,
+   "winner": "deep"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "paper_plaster[3] #b9ac95",
+   "ground_hex": "#b9ac95",
+   "ground_Y_eff": 0.2309,
+   "contrast_dark": 4.051,
+   "contrast_light": 2.786,
+   "contrast": 4.051,
+   "winner": "deep"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "floor_smith[0] #47423c",
+   "ground_hex": "#47423c",
+   "ground_Y_eff": 0.0306,
+   "contrast_dark": 1.162,
+   "contrast_light": 9.712,
+   "contrast": 9.712,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "floor_smith[1] #625e57",
+   "ground_hex": "#625e57",
+   "ground_Y_eff": 0.0621,
+   "contrast_dark": 1.616,
+   "contrast_light": 6.983,
+   "contrast": 6.983,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "wall_smith[0] #55524c",
+   "ground_hex": "#55524c",
+   "ground_Y_eff": 0.0467,
+   "contrast_dark": 1.394,
+   "contrast_light": 8.096,
+   "contrast": 8.096,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "wall_smith[2] #6f6a62",
+   "ground_hex": "#6f6a62",
+   "ground_Y_eff": 0.0801,
+   "contrast_dark": 1.876,
+   "contrast_light": 6.015,
+   "contrast": 6.015,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "wall_smith[3] #7c766d",
+   "ground_hex": "#7c766d",
+   "ground_Y_eff": 0.1009,
+   "contrast_dark": 2.176,
+   "contrast_light": 5.187,
+   "contrast": 5.187,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "wood[0] #3a2a1e",
+   "ground_hex": "#3a2a1e",
+   "ground_Y_eff": 0.0146,
+   "contrast_dark": 1.074,
+   "contrast_light": 12.122,
+   "contrast": 12.122,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "wood[1] #4a3626",
+   "ground_hex": "#4a3626",
+   "ground_Y_eff": 0.0233,
+   "contrast_dark": 1.057,
+   "contrast_light": 10.68,
+   "contrast": 10.68,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "wood[2] #5a442e",
+   "ground_hex": "#5a442e",
+   "ground_Y_eff": 0.0358,
+   "contrast_dark": 1.237,
+   "contrast_light": 9.125,
+   "contrast": 9.125,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "wood[3] #6a5238",
+   "ground_hex": "#6a5238",
+   "ground_Y_eff": 0.0516,
+   "contrast_dark": 1.465,
+   "contrast_light": 7.703,
+   "contrast": 7.703,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "plank[0] #2e2218",
+   "ground_hex": "#2e2218",
+   "ground_Y_eff": 0.0098,
+   "contrast_dark": 1.159,
+   "contrast_light": 13.078,
+   "contrast": 13.078,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "plank[1] #3c2c1e",
+   "ground_hex": "#3c2c1e",
+   "ground_Y_eff": 0.0157,
+   "contrast_dark": 1.056,
+   "contrast_light": 11.913,
+   "contrast": 11.913,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "plank[2] #4a3726",
+   "ground_hex": "#4a3726",
+   "ground_Y_eff": 0.0238,
+   "contrast_dark": 1.064,
+   "contrast_light": 10.606,
+   "contrast": 10.606,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "stone[4] #898278（北牆亮階）",
+   "ground_hex": "#898278",
+   "ground_Y_eff": 0.1245,
+   "contrast_dark": 2.516,
+   "contrast_light": 4.485,
+   "contrast": 4.485,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "road[2] #8e7b62",
+   "ground_hex": "#8e7b62",
+   "ground_Y_eff": 0.1144,
+   "contrast_dark": 2.37,
+   "contrast_light": 4.761,
+   "contrast": 4.761,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "wallcap / edge #aea48f",
+   "ground_hex": "#aea48f",
+   "ground_Y_eff": 0.2064,
+   "contrast_dark": 3.697,
+   "contrast_light": 3.052,
+   "contrast": 3.697,
+   "winner": "deep"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "earth[0] #4c3f33",
+   "ground_hex": "#4c3f33",
+   "ground_Y_eff": 0.0117,
+   "contrast_dark": 1.124,
+   "contrast_light": 12.681,
+   "contrast": 12.681,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "earth[1] #5a4a3b",
+   "ground_hex": "#5a4a3b",
+   "ground_Y_eff": 0.0163,
+   "contrast_dark": 1.047,
+   "contrast_light": 11.815,
+   "contrast": 11.815,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "earth[2] #665443",
+   "ground_hex": "#665443",
+   "ground_Y_eff": 0.0211,
+   "contrast_dark": 1.025,
+   "contrast_light": 11.016,
+   "contrast": 11.016,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "earth[3] #725f4b",
+   "ground_hex": "#725f4b",
+   "ground_Y_eff": 0.027,
+   "contrast_dark": 1.11,
+   "contrast_light": 10.166,
+   "contrast": 10.166,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "earth[4] #7e6a54",
+   "ground_hex": "#7e6a54",
+   "ground_Y_eff": 0.0338,
+   "contrast_dark": 1.209,
+   "contrast_light": 9.336,
+   "contrast": 9.336,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "ash[0] #5f5b56",
+   "ground_hex": "#5f5b56",
+   "ground_Y_eff": 0.0233,
+   "contrast_dark": 1.057,
+   "contrast_light": 10.68,
+   "contrast": 10.68,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "ash[1] #6e6a64",
+   "ground_hex": "#6e6a64",
+   "ground_Y_eff": 0.032,
+   "contrast_dark": 1.182,
+   "contrast_light": 9.546,
+   "contrast": 9.546,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "ash[2] #7e7972",
+   "ground_hex": "#7e7972",
+   "ground_Y_eff": 0.0425,
+   "contrast_dark": 1.334,
+   "contrast_light": 8.461,
+   "contrast": 8.461,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "ash[3] #8e8880",
+   "ground_hex": "#8e8880",
+   "ground_Y_eff": 0.0548,
+   "contrast_dark": 1.511,
+   "contrast_light": 7.468,
+   "contrast": 7.468,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "ash[4] #9c968d",
+   "ground_hex": "#9c968d",
+   "ground_Y_eff": 0.0678,
+   "contrast_dark": 1.698,
+   "contrast_light": 6.646,
+   "contrast": 6.646,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "slab_floor[0] #6a655d",
+   "ground_hex": "#6a655d",
+   "ground_Y_eff": 0.029,
+   "contrast_dark": 1.138,
+   "contrast_light": 9.914,
+   "contrast": 9.914,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "slab_floor[1] #77716a",
+   "ground_hex": "#77716a",
+   "ground_Y_eff": 0.0369,
+   "contrast_dark": 1.253,
+   "contrast_light": 9.007,
+   "contrast": 9.007,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "slab_floor[2] #837d74",
+   "ground_hex": "#837d74",
+   "ground_Y_eff": 0.0457,
+   "contrast_dark": 1.379,
+   "contrast_light": 8.183,
+   "contrast": 8.183,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "slab_floor[3] #8f887e",
+   "ground_hex": "#8f887e",
+   "ground_Y_eff": 0.0549,
+   "contrast_dark": 1.512,
+   "contrast_light": 7.462,
+   "contrast": 7.462,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "paper_plaster[0] #8f8370",
+   "ground_hex": "#8f8370",
+   "ground_Y_eff": 0.0511,
+   "contrast_dark": 1.458,
+   "contrast_light": 7.74,
+   "contrast": 7.74,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "paper_plaster[1] #a0937e",
+   "ground_hex": "#a0937e",
+   "ground_Y_eff": 0.0657,
+   "contrast_dark": 1.668,
+   "contrast_light": 6.767,
+   "contrast": 6.767,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "paper_plaster[2] #ada08a",
+   "ground_hex": "#ada08a",
+   "ground_Y_eff": 0.0789,
+   "contrast_dark": 1.858,
+   "contrast_light": 6.073,
+   "contrast": 6.073,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "paper_plaster[3] #b9ac95",
+   "ground_hex": "#b9ac95",
+   "ground_Y_eff": 0.0924,
+   "contrast_dark": 2.053,
+   "contrast_light": 5.498,
+   "contrast": 5.498,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "floor_smith[0] #47423c",
+   "ground_hex": "#47423c",
+   "ground_Y_eff": 0.0122,
+   "contrast_dark": 1.114,
+   "contrast_light": 12.577,
+   "contrast": 12.577,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "floor_smith[1] #625e57",
+   "ground_hex": "#625e57",
+   "ground_Y_eff": 0.0248,
+   "contrast_dark": 1.079,
+   "contrast_light": 10.459,
+   "contrast": 10.459,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "wall_smith[0] #55524c",
+   "ground_hex": "#55524c",
+   "ground_Y_eff": 0.0187,
+   "contrast_dark": 1.01,
+   "contrast_light": 11.398,
+   "contrast": 11.398,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "wall_smith[2] #6f6a62",
+   "ground_hex": "#6f6a62",
+   "ground_Y_eff": 0.0321,
+   "contrast_dark": 1.183,
+   "contrast_light": 9.539,
+   "contrast": 9.539,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "wall_smith[3] #7c766d",
+   "ground_hex": "#7c766d",
+   "ground_Y_eff": 0.0404,
+   "contrast_dark": 1.303,
+   "contrast_light": 8.662,
+   "contrast": 8.662,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "wood[0] #3a2a1e",
+   "ground_hex": "#3a2a1e",
+   "ground_Y_eff": 0.0058,
+   "contrast_dark": 1.242,
+   "contrast_light": 14.021,
+   "contrast": 14.021,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "wood[1] #4a3626",
+   "ground_hex": "#4a3626",
+   "ground_Y_eff": 0.0093,
+   "contrast_dark": 1.169,
+   "contrast_light": 13.196,
+   "contrast": 13.196,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "wood[2] #5a442e",
+   "ground_hex": "#5a442e",
+   "ground_Y_eff": 0.0143,
+   "contrast_dark": 1.078,
+   "contrast_light": 12.171,
+   "contrast": 12.171,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "wood[3] #6a5238",
+   "ground_hex": "#6a5238",
+   "ground_Y_eff": 0.0206,
+   "contrast_dark": 1.019,
+   "contrast_light": 11.08,
+   "contrast": 11.08,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "plank[0] #2e2218",
+   "ground_hex": "#2e2218",
+   "ground_Y_eff": 0.0039,
+   "contrast_dark": 1.286,
+   "contrast_light": 14.511,
+   "contrast": 14.511,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "plank[1] #3c2c1e",
+   "ground_hex": "#3c2c1e",
+   "ground_Y_eff": 0.0063,
+   "contrast_dark": 1.232,
+   "contrast_light": 13.907,
+   "contrast": 13.907,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "plank[2] #4a3726",
+   "ground_hex": "#4a3726",
+   "ground_Y_eff": 0.0095,
+   "contrast_dark": 1.165,
+   "contrast_light": 13.15,
+   "contrast": 13.15,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "stone[4] #898278（北牆亮階）",
+   "ground_hex": "#898278",
+   "ground_Y_eff": 0.0498,
+   "contrast_dark": 1.439,
+   "contrast_light": 7.843,
+   "contrast": 7.843,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "road[2] #8e7b62",
+   "ground_hex": "#8e7b62",
+   "ground_Y_eff": 0.0458,
+   "contrast_dark": 1.381,
+   "contrast_light": 8.174,
+   "contrast": 8.174,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "wallcap / edge #aea48f",
+   "ground_hex": "#aea48f",
+   "ground_Y_eff": 0.0826,
+   "contrast_dark": 1.911,
+   "contrast_light": 5.904,
+   "contrast": 5.904,
+   "winner": "light"
+  }
+ ],
+ "contrast_goods": [
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "earth[0] #4c3f33",
+   "ground_hex": "#4c3f33",
+   "ground_Y_eff": 0.0533,
+   "contrast_dark": 1.424,
+   "contrast_light": 7.029,
+   "contrast": 7.029,
+   "winner": "light"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "earth[1] #5a4a3b",
+   "ground_hex": "#5a4a3b",
+   "ground_Y_eff": 0.0739,
+   "contrast_dark": 1.707,
+   "contrast_light": 5.862,
+   "contrast": 5.862,
+   "winner": "light"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "earth[2] #665443",
+   "ground_hex": "#665443",
+   "ground_Y_eff": 0.0957,
+   "contrast_dark": 2.008,
+   "contrast_light": 4.984,
+   "contrast": 4.984,
+   "winner": "light"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "earth[3] #725f4b",
+   "ground_hex": "#725f4b",
+   "ground_Y_eff": 0.1227,
+   "contrast_dark": 2.38,
+   "contrast_light": 4.205,
+   "contrast": 4.205,
+   "winner": "light"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "earth[4] #7e6a54",
+   "ground_hex": "#7e6a54",
+   "ground_Y_eff": 0.1538,
+   "contrast_dark": 2.809,
+   "contrast_light": 3.562,
+   "contrast": 3.562,
+   "winner": "light"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "ash[0] #5f5b56",
+   "ground_hex": "#5f5b56",
+   "ground_Y_eff": 0.1059,
+   "contrast_dark": 2.148,
+   "contrast_light": 4.659,
+   "contrast": 4.659,
+   "winner": "light"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "ash[1] #6e6a64",
+   "ground_hex": "#6e6a64",
+   "ground_Y_eff": 0.1454,
+   "contrast_dark": 2.693,
+   "contrast_light": 3.716,
+   "contrast": 3.716,
+   "winner": "light"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "ash[2] #7e7972",
+   "ground_hex": "#7e7972",
+   "ground_Y_eff": 0.1933,
+   "contrast_dark": 3.352,
+   "contrast_light": 2.985,
+   "contrast": 3.352,
+   "winner": "deep"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "ash[3] #8e8880",
+   "ground_hex": "#8e8880",
+   "ground_Y_eff": 0.2492,
+   "contrast_dark": 4.123,
+   "contrast_light": 2.427,
+   "contrast": 4.123,
+   "winner": "deep"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "ash[4] #9c968d",
+   "ground_hex": "#9c968d",
+   "ground_Y_eff": 0.308,
+   "contrast_dark": 4.934,
+   "contrast_light": 2.028,
+   "contrast": 4.934,
+   "winner": "deep"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "slab_floor[0] #6a655d",
+   "ground_hex": "#6a655d",
+   "ground_Y_eff": 0.1316,
+   "contrast_dark": 2.503,
+   "contrast_light": 3.998,
+   "contrast": 3.998,
+   "winner": "light"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "slab_floor[1] #77716a",
+   "ground_hex": "#77716a",
+   "ground_Y_eff": 0.1677,
+   "contrast_dark": 3.0,
+   "contrast_light": 3.335,
+   "contrast": 3.335,
+   "winner": "light"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "slab_floor[2] #837d74",
+   "ground_hex": "#837d74",
+   "ground_Y_eff": 0.2075,
+   "contrast_dark": 3.549,
+   "contrast_light": 2.82,
+   "contrast": 3.549,
+   "winner": "deep"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "slab_floor[3] #8f887e",
+   "ground_hex": "#8f887e",
+   "ground_Y_eff": 0.2495,
+   "contrast_dark": 4.128,
+   "contrast_light": 2.424,
+   "contrast": 4.128,
+   "winner": "deep"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "paper_plaster[0] #8f8370",
+   "ground_hex": "#8f8370",
+   "ground_Y_eff": 0.2324,
+   "contrast_dark": 3.892,
+   "contrast_light": 2.571,
+   "contrast": 3.892,
+   "winner": "deep"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "paper_plaster[1] #a0937e",
+   "ground_hex": "#a0937e",
+   "ground_Y_eff": 0.2985,
+   "contrast_dark": 4.802,
+   "contrast_light": 2.084,
+   "contrast": 4.802,
+   "winner": "deep"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "paper_plaster[2] #ada08a",
+   "ground_hex": "#ada08a",
+   "ground_Y_eff": 0.3586,
+   "contrast_dark": 5.631,
+   "contrast_light": 1.777,
+   "contrast": 5.631,
+   "winner": "deep"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "paper_plaster[3] #b9ac95",
+   "ground_hex": "#b9ac95",
+   "ground_Y_eff": 0.4199,
+   "contrast_dark": 6.475,
+   "contrast_light": 1.545,
+   "contrast": 6.475,
+   "winner": "deep"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "floor_smith[0] #47423c",
+   "ground_hex": "#47423c",
+   "ground_Y_eff": 0.0556,
+   "contrast_dark": 1.456,
+   "contrast_light": 6.875,
+   "contrast": 6.875,
+   "winner": "light"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "floor_smith[1] #625e57",
+   "ground_hex": "#625e57",
+   "ground_Y_eff": 0.1129,
+   "contrast_dark": 2.245,
+   "contrast_light": 4.458,
+   "contrast": 4.458,
+   "winner": "light"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "wall_smith[0] #55524c",
+   "ground_hex": "#55524c",
+   "ground_Y_eff": 0.0849,
+   "contrast_dark": 1.859,
+   "contrast_light": 5.384,
+   "contrast": 5.384,
+   "winner": "light"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "wall_smith[2] #6f6a62",
+   "ground_hex": "#6f6a62",
+   "ground_Y_eff": 0.1457,
+   "contrast_dark": 2.697,
+   "contrast_light": 3.711,
+   "contrast": 3.711,
+   "winner": "light"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "wall_smith[3] #7c766d",
+   "ground_hex": "#7c766d",
+   "ground_Y_eff": 0.1835,
+   "contrast_dark": 3.217,
+   "contrast_light": 3.11,
+   "contrast": 3.217,
+   "winner": "deep"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "wood[0] #3a2a1e",
+   "ground_hex": "#3a2a1e",
+   "ground_Y_eff": 0.0265,
+   "contrast_dark": 1.054,
+   "contrast_light": 9.493,
+   "contrast": 9.493,
+   "winner": "light"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "wood[1] #4a3626",
+   "ground_hex": "#4a3626",
+   "ground_Y_eff": 0.0423,
+   "contrast_dark": 1.273,
+   "contrast_light": 7.864,
+   "contrast": 7.864,
+   "winner": "light"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "wood[2] #5a442e",
+   "ground_hex": "#5a442e",
+   "ground_Y_eff": 0.0651,
+   "contrast_dark": 1.585,
+   "contrast_light": 6.311,
+   "contrast": 6.311,
+   "winner": "light"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "wood[3] #6a5238",
+   "ground_hex": "#6a5238",
+   "ground_Y_eff": 0.0938,
+   "contrast_dark": 1.982,
+   "contrast_light": 5.048,
+   "contrast": 5.048,
+   "winner": "light"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "plank[0] #2e2218",
+   "ground_hex": "#2e2218",
+   "ground_Y_eff": 0.0179,
+   "contrast_dark": 1.069,
+   "contrast_light": 10.693,
+   "contrast": 10.693,
+   "winner": "light"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "plank[1] #3c2c1e",
+   "ground_hex": "#3c2c1e",
+   "ground_Y_eff": 0.0286,
+   "contrast_dark": 1.083,
+   "contrast_light": 9.243,
+   "contrast": 9.243,
+   "winner": "light"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "plank[2] #4a3726",
+   "ground_hex": "#4a3726",
+   "ground_Y_eff": 0.0433,
+   "contrast_dark": 1.285,
+   "contrast_light": 7.784,
+   "contrast": 7.784,
+   "winner": "light"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "stone[4] #898278（北牆亮階）",
+   "ground_hex": "#898278",
+   "ground_Y_eff": 0.2264,
+   "contrast_dark": 3.809,
+   "contrast_light": 2.627,
+   "contrast": 3.809,
+   "winner": "deep"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "road[2] #8e7b62",
+   "ground_hex": "#8e7b62",
+   "ground_Y_eff": 0.208,
+   "contrast_dark": 3.555,
+   "contrast_light": 2.815,
+   "contrast": 3.555,
+   "winner": "deep"
+  },
+  {
+   "case": "白天受光",
+   "mul": 1.0,
+   "ground": "wallcap / edge #aea48f",
+   "ground_hex": "#aea48f",
+   "ground_Y_eff": 0.3753,
+   "contrast_dark": 5.861,
+   "contrast_light": 1.707,
+   "contrast": 5.861,
+   "winner": "deep"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "earth[0] #4c3f33",
+   "ground_hex": "#4c3f33",
+   "ground_Y_eff": 0.0373,
+   "contrast_dark": 1.203,
+   "contrast_light": 8.316,
+   "contrast": 8.316,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "earth[1] #5a4a3b",
+   "ground_hex": "#5a4a3b",
+   "ground_Y_eff": 0.0517,
+   "contrast_dark": 1.402,
+   "contrast_light": 7.139,
+   "contrast": 7.139,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "earth[2] #665443",
+   "ground_hex": "#665443",
+   "ground_Y_eff": 0.067,
+   "contrast_dark": 1.612,
+   "contrast_light": 6.207,
+   "contrast": 6.207,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "earth[3] #725f4b",
+   "ground_hex": "#725f4b",
+   "ground_Y_eff": 0.0859,
+   "contrast_dark": 1.873,
+   "contrast_light": 5.344,
+   "contrast": 5.344,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "earth[4] #7e6a54",
+   "ground_hex": "#7e6a54",
+   "ground_Y_eff": 0.1077,
+   "contrast_dark": 2.173,
+   "contrast_light": 4.605,
+   "contrast": 4.605,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "ash[0] #5f5b56",
+   "ground_hex": "#5f5b56",
+   "ground_Y_eff": 0.0741,
+   "contrast_dark": 1.71,
+   "contrast_light": 5.851,
+   "contrast": 5.851,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "ash[1] #6e6a64",
+   "ground_hex": "#6e6a64",
+   "ground_Y_eff": 0.1018,
+   "contrast_dark": 2.092,
+   "contrast_light": 4.783,
+   "contrast": 4.783,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "ash[2] #7e7972",
+   "ground_hex": "#7e7972",
+   "ground_Y_eff": 0.1353,
+   "contrast_dark": 2.553,
+   "contrast_light": 3.919,
+   "contrast": 3.919,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "ash[3] #8e8880",
+   "ground_hex": "#8e8880",
+   "ground_Y_eff": 0.1744,
+   "contrast_dark": 3.093,
+   "contrast_light": 3.236,
+   "contrast": 3.236,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "ash[4] #9c968d",
+   "ground_hex": "#9c968d",
+   "ground_Y_eff": 0.2156,
+   "contrast_dark": 3.66,
+   "contrast_light": 2.734,
+   "contrast": 3.66,
+   "winner": "deep"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "slab_floor[0] #6a655d",
+   "ground_hex": "#6a655d",
+   "ground_Y_eff": 0.0921,
+   "contrast_dark": 1.959,
+   "contrast_light": 5.109,
+   "contrast": 5.109,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "slab_floor[1] #77716a",
+   "ground_hex": "#77716a",
+   "ground_Y_eff": 0.1174,
+   "contrast_dark": 2.307,
+   "contrast_light": 4.338,
+   "contrast": 4.338,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "slab_floor[2] #837d74",
+   "ground_hex": "#837d74",
+   "ground_Y_eff": 0.1453,
+   "contrast_dark": 2.691,
+   "contrast_light": 3.719,
+   "contrast": 3.719,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "slab_floor[3] #8f887e",
+   "ground_hex": "#8f887e",
+   "ground_Y_eff": 0.1747,
+   "contrast_dark": 3.096,
+   "contrast_light": 3.232,
+   "contrast": 3.232,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "paper_plaster[0] #8f8370",
+   "ground_hex": "#8f8370",
+   "ground_Y_eff": 0.1627,
+   "contrast_dark": 2.931,
+   "contrast_light": 3.414,
+   "contrast": 3.414,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "paper_plaster[1] #a0937e",
+   "ground_hex": "#a0937e",
+   "ground_Y_eff": 0.2089,
+   "contrast_dark": 3.568,
+   "contrast_light": 2.804,
+   "contrast": 3.568,
+   "winner": "deep"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "paper_plaster[2] #ada08a",
+   "ground_hex": "#ada08a",
+   "ground_Y_eff": 0.251,
+   "contrast_dark": 4.148,
+   "contrast_light": 2.412,
+   "contrast": 4.148,
+   "winner": "deep"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "paper_plaster[3] #b9ac95",
+   "ground_hex": "#b9ac95",
+   "ground_Y_eff": 0.2939,
+   "contrast_dark": 4.739,
+   "contrast_light": 2.111,
+   "contrast": 4.739,
+   "winner": "deep"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "floor_smith[0] #47423c",
+   "ground_hex": "#47423c",
+   "ground_Y_eff": 0.0389,
+   "contrast_dark": 1.226,
+   "contrast_light": 8.165,
+   "contrast": 8.165,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "floor_smith[1] #625e57",
+   "ground_hex": "#625e57",
+   "ground_Y_eff": 0.079,
+   "contrast_dark": 1.778,
+   "contrast_light": 5.628,
+   "contrast": 5.628,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "wall_smith[0] #55524c",
+   "ground_hex": "#55524c",
+   "ground_Y_eff": 0.0594,
+   "contrast_dark": 1.508,
+   "contrast_light": 6.637,
+   "contrast": 6.637,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "wall_smith[2] #6f6a62",
+   "ground_hex": "#6f6a62",
+   "ground_Y_eff": 0.102,
+   "contrast_dark": 2.094,
+   "contrast_light": 4.778,
+   "contrast": 4.778,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "wall_smith[3] #7c766d",
+   "ground_hex": "#7c766d",
+   "ground_Y_eff": 0.1284,
+   "contrast_dark": 2.459,
+   "contrast_light": 4.07,
+   "contrast": 4.07,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "wood[0] #3a2a1e",
+   "ground_hex": "#3a2a1e",
+   "ground_Y_eff": 0.0185,
+   "contrast_dark": 1.059,
+   "contrast_light": 10.594,
+   "contrast": 10.594,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "wood[1] #4a3626",
+   "ground_hex": "#4a3626",
+   "ground_Y_eff": 0.0296,
+   "contrast_dark": 1.097,
+   "contrast_light": 9.118,
+   "contrast": 9.118,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "wood[2] #5a442e",
+   "ground_hex": "#5a442e",
+   "ground_Y_eff": 0.0455,
+   "contrast_dark": 1.317,
+   "contrast_light": 7.601,
+   "contrast": 7.601,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "wood[3] #6a5238",
+   "ground_hex": "#6a5238",
+   "ground_Y_eff": 0.0657,
+   "contrast_dark": 1.594,
+   "contrast_light": 6.277,
+   "contrast": 6.277,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "plank[0] #2e2218",
+   "ground_hex": "#2e2218",
+   "ground_Y_eff": 0.0125,
+   "contrast_dark": 1.16,
+   "contrast_light": 11.612,
+   "contrast": 11.612,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "plank[1] #3c2c1e",
+   "ground_hex": "#3c2c1e",
+   "ground_Y_eff": 0.02,
+   "contrast_dark": 1.037,
+   "contrast_light": 10.375,
+   "contrast": 10.375,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "plank[2] #4a3726",
+   "ground_hex": "#4a3726",
+   "ground_Y_eff": 0.0303,
+   "contrast_dark": 1.107,
+   "contrast_light": 9.043,
+   "contrast": 9.043,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "stone[4] #898278（北牆亮階）",
+   "ground_hex": "#898278",
+   "ground_Y_eff": 0.1585,
+   "contrast_dark": 2.873,
+   "contrast_light": 3.483,
+   "contrast": 3.483,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "road[2] #8e7b62",
+   "ground_hex": "#8e7b62",
+   "ground_Y_eff": 0.1456,
+   "contrast_dark": 2.695,
+   "contrast_light": 3.713,
+   "contrast": 3.713,
+   "winner": "light"
+  },
+  {
+   "case": "白天影中 70%",
+   "mul": 0.7,
+   "ground": "wallcap / edge #aea48f",
+   "ground_hex": "#aea48f",
+   "ground_Y_eff": 0.2627,
+   "contrast_dark": 4.31,
+   "contrast_light": 2.322,
+   "contrast": 4.31,
+   "winner": "deep"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "earth[0] #4c3f33",
+   "ground_hex": "#4c3f33",
+   "ground_Y_eff": 0.0293,
+   "contrast_dark": 1.093,
+   "contrast_light": 9.155,
+   "contrast": 9.155,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "earth[1] #5a4a3b",
+   "ground_hex": "#5a4a3b",
+   "ground_Y_eff": 0.0406,
+   "contrast_dark": 1.249,
+   "contrast_light": 8.012,
+   "contrast": 8.012,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "earth[2] #665443",
+   "ground_hex": "#665443",
+   "ground_Y_eff": 0.0526,
+   "contrast_dark": 1.414,
+   "contrast_light": 7.075,
+   "contrast": 7.075,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "earth[3] #725f4b",
+   "ground_hex": "#725f4b",
+   "ground_Y_eff": 0.0675,
+   "contrast_dark": 1.619,
+   "contrast_light": 6.181,
+   "contrast": 6.181,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "earth[4] #7e6a54",
+   "ground_hex": "#7e6a54",
+   "ground_Y_eff": 0.0846,
+   "contrast_dark": 1.855,
+   "contrast_light": 5.394,
+   "contrast": 5.394,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "ash[0] #5f5b56",
+   "ground_hex": "#5f5b56",
+   "ground_Y_eff": 0.0582,
+   "contrast_dark": 1.491,
+   "contrast_light": 6.709,
+   "contrast": 6.709,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "ash[1] #6e6a64",
+   "ground_hex": "#6e6a64",
+   "ground_Y_eff": 0.08,
+   "contrast_dark": 1.791,
+   "contrast_light": 5.586,
+   "contrast": 5.586,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "ash[2] #7e7972",
+   "ground_hex": "#7e7972",
+   "ground_Y_eff": 0.1063,
+   "contrast_dark": 2.154,
+   "contrast_light": 4.646,
+   "contrast": 4.646,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "ash[3] #8e8880",
+   "ground_hex": "#8e8880",
+   "ground_Y_eff": 0.137,
+   "contrast_dark": 2.578,
+   "contrast_light": 3.882,
+   "contrast": 3.882,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "ash[4] #9c968d",
+   "ground_hex": "#9c968d",
+   "ground_Y_eff": 0.1694,
+   "contrast_dark": 3.024,
+   "contrast_light": 3.309,
+   "contrast": 3.309,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "slab_floor[0] #6a655d",
+   "ground_hex": "#6a655d",
+   "ground_Y_eff": 0.0724,
+   "contrast_dark": 1.687,
+   "contrast_light": 5.933,
+   "contrast": 5.933,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "slab_floor[1] #77716a",
+   "ground_hex": "#77716a",
+   "ground_Y_eff": 0.0923,
+   "contrast_dark": 1.96,
+   "contrast_light": 5.105,
+   "contrast": 5.105,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "slab_floor[2] #837d74",
+   "ground_hex": "#837d74",
+   "ground_Y_eff": 0.1141,
+   "contrast_dark": 2.262,
+   "contrast_light": 4.424,
+   "contrast": 4.424,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "slab_floor[3] #8f887e",
+   "ground_hex": "#8f887e",
+   "ground_Y_eff": 0.1372,
+   "contrast_dark": 2.58,
+   "contrast_light": 3.878,
+   "contrast": 3.878,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "paper_plaster[0] #8f8370",
+   "ground_hex": "#8f8370",
+   "ground_Y_eff": 0.1278,
+   "contrast_dark": 2.451,
+   "contrast_light": 4.083,
+   "contrast": 4.083,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "paper_plaster[1] #a0937e",
+   "ground_hex": "#a0937e",
+   "ground_Y_eff": 0.1642,
+   "contrast_dark": 2.951,
+   "contrast_light": 3.391,
+   "contrast": 3.391,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "paper_plaster[2] #ada08a",
+   "ground_hex": "#ada08a",
+   "ground_Y_eff": 0.1972,
+   "contrast_dark": 3.407,
+   "contrast_light": 2.937,
+   "contrast": 3.407,
+   "winner": "deep"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "paper_plaster[3] #b9ac95",
+   "ground_hex": "#b9ac95",
+   "ground_Y_eff": 0.2309,
+   "contrast_dark": 3.872,
+   "contrast_light": 2.585,
+   "contrast": 3.872,
+   "winner": "deep"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "floor_smith[0] #47423c",
+   "ground_hex": "#47423c",
+   "ground_Y_eff": 0.0306,
+   "contrast_dark": 1.111,
+   "contrast_light": 9.01,
+   "contrast": 9.01,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "floor_smith[1] #625e57",
+   "ground_hex": "#625e57",
+   "ground_Y_eff": 0.0621,
+   "contrast_dark": 1.545,
+   "contrast_light": 6.478,
+   "contrast": 6.478,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "wall_smith[0] #55524c",
+   "ground_hex": "#55524c",
+   "ground_Y_eff": 0.0467,
+   "contrast_dark": 1.332,
+   "contrast_light": 7.511,
+   "contrast": 7.511,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "wall_smith[2] #6f6a62",
+   "ground_hex": "#6f6a62",
+   "ground_Y_eff": 0.0801,
+   "contrast_dark": 1.793,
+   "contrast_light": 5.58,
+   "contrast": 5.58,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "wall_smith[3] #7c766d",
+   "ground_hex": "#7c766d",
+   "ground_Y_eff": 0.1009,
+   "contrast_dark": 2.08,
+   "contrast_light": 4.812,
+   "contrast": 4.812,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "wood[0] #3a2a1e",
+   "ground_hex": "#3a2a1e",
+   "ground_Y_eff": 0.0146,
+   "contrast_dark": 1.124,
+   "contrast_light": 11.246,
+   "contrast": 11.246,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "wood[1] #4a3626",
+   "ground_hex": "#4a3626",
+   "ground_Y_eff": 0.0233,
+   "contrast_dark": 1.01,
+   "contrast_light": 9.908,
+   "contrast": 9.908,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "wood[2] #5a442e",
+   "ground_hex": "#5a442e",
+   "ground_Y_eff": 0.0358,
+   "contrast_dark": 1.182,
+   "contrast_light": 8.465,
+   "contrast": 8.465,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "wood[3] #6a5238",
+   "ground_hex": "#6a5238",
+   "ground_Y_eff": 0.0516,
+   "contrast_dark": 1.4,
+   "contrast_light": 7.146,
+   "contrast": 7.146,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "plank[0] #2e2218",
+   "ground_hex": "#2e2218",
+   "ground_Y_eff": 0.0098,
+   "contrast_dark": 1.212,
+   "contrast_light": 12.133,
+   "contrast": 12.133,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "plank[1] #3c2c1e",
+   "ground_hex": "#3c2c1e",
+   "ground_Y_eff": 0.0157,
+   "contrast_dark": 1.104,
+   "contrast_light": 11.051,
+   "contrast": 11.051,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "plank[2] #4a3726",
+   "ground_hex": "#4a3726",
+   "ground_Y_eff": 0.0238,
+   "contrast_dark": 1.017,
+   "contrast_light": 9.839,
+   "contrast": 9.839,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "stone[4] #898278（北牆亮階）",
+   "ground_hex": "#898278",
+   "ground_Y_eff": 0.1245,
+   "contrast_dark": 2.405,
+   "contrast_light": 4.161,
+   "contrast": 4.161,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "road[2] #8e7b62",
+   "ground_hex": "#8e7b62",
+   "ground_Y_eff": 0.1144,
+   "contrast_dark": 2.265,
+   "contrast_light": 4.417,
+   "contrast": 4.417,
+   "winner": "light"
+  },
+  {
+   "case": "室內 0.55",
+   "mul": 0.55,
+   "ground": "wallcap / edge #aea48f",
+   "ground_hex": "#aea48f",
+   "ground_Y_eff": 0.2064,
+   "contrast_dark": 3.534,
+   "contrast_light": 2.832,
+   "contrast": 3.534,
+   "winner": "deep"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "earth[0] #4c3f33",
+   "ground_hex": "#4c3f33",
+   "ground_Y_eff": 0.0117,
+   "contrast_dark": 1.176,
+   "contrast_light": 11.764,
+   "contrast": 11.764,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "earth[1] #5a4a3b",
+   "ground_hex": "#5a4a3b",
+   "ground_Y_eff": 0.0163,
+   "contrast_dark": 1.095,
+   "contrast_light": 10.96,
+   "contrast": 10.96,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "earth[2] #665443",
+   "ground_hex": "#665443",
+   "ground_Y_eff": 0.0211,
+   "contrast_dark": 1.021,
+   "contrast_light": 10.219,
+   "contrast": 10.219,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "earth[3] #725f4b",
+   "ground_hex": "#725f4b",
+   "ground_Y_eff": 0.027,
+   "contrast_dark": 1.061,
+   "contrast_light": 9.431,
+   "contrast": 9.431,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "earth[4] #7e6a54",
+   "ground_hex": "#7e6a54",
+   "ground_Y_eff": 0.0338,
+   "contrast_dark": 1.155,
+   "contrast_light": 8.661,
+   "contrast": 8.661,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "ash[0] #5f5b56",
+   "ground_hex": "#5f5b56",
+   "ground_Y_eff": 0.0233,
+   "contrast_dark": 1.01,
+   "contrast_light": 9.908,
+   "contrast": 9.908,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "ash[1] #6e6a64",
+   "ground_hex": "#6e6a64",
+   "ground_Y_eff": 0.032,
+   "contrast_dark": 1.13,
+   "contrast_light": 8.856,
+   "contrast": 8.856,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "ash[2] #7e7972",
+   "ground_hex": "#7e7972",
+   "ground_Y_eff": 0.0425,
+   "contrast_dark": 1.275,
+   "contrast_light": 7.849,
+   "contrast": 7.849,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "ash[3] #8e8880",
+   "ground_hex": "#8e8880",
+   "ground_Y_eff": 0.0548,
+   "contrast_dark": 1.444,
+   "contrast_light": 6.928,
+   "contrast": 6.928,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "ash[4] #9c968d",
+   "ground_hex": "#9c968d",
+   "ground_Y_eff": 0.0678,
+   "contrast_dark": 1.623,
+   "contrast_light": 6.166,
+   "contrast": 6.166,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "slab_floor[0] #6a655d",
+   "ground_hex": "#6a655d",
+   "ground_Y_eff": 0.029,
+   "contrast_dark": 1.088,
+   "contrast_light": 9.197,
+   "contrast": 9.197,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "slab_floor[1] #77716a",
+   "ground_hex": "#77716a",
+   "ground_Y_eff": 0.0369,
+   "contrast_dark": 1.198,
+   "contrast_light": 8.356,
+   "contrast": 8.356,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "slab_floor[2] #837d74",
+   "ground_hex": "#837d74",
+   "ground_Y_eff": 0.0457,
+   "contrast_dark": 1.318,
+   "contrast_light": 7.591,
+   "contrast": 7.591,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "slab_floor[3] #8f887e",
+   "ground_hex": "#8f887e",
+   "ground_Y_eff": 0.0549,
+   "contrast_dark": 1.446,
+   "contrast_light": 6.922,
+   "contrast": 6.922,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "paper_plaster[0] #8f8370",
+   "ground_hex": "#8f8370",
+   "ground_Y_eff": 0.0511,
+   "contrast_dark": 1.394,
+   "contrast_light": 7.18,
+   "contrast": 7.18,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "paper_plaster[1] #a0937e",
+   "ground_hex": "#a0937e",
+   "ground_Y_eff": 0.0657,
+   "contrast_dark": 1.594,
+   "contrast_light": 6.278,
+   "contrast": 6.278,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "paper_plaster[2] #ada08a",
+   "ground_hex": "#ada08a",
+   "ground_Y_eff": 0.0789,
+   "contrast_dark": 1.776,
+   "contrast_light": 5.634,
+   "contrast": 5.634,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "paper_plaster[3] #b9ac95",
+   "ground_hex": "#b9ac95",
+   "ground_Y_eff": 0.0924,
+   "contrast_dark": 1.962,
+   "contrast_light": 5.1,
+   "contrast": 5.1,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "floor_smith[0] #47423c",
+   "ground_hex": "#47423c",
+   "ground_Y_eff": 0.0122,
+   "contrast_dark": 1.166,
+   "contrast_light": 11.667,
+   "contrast": 11.667,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "floor_smith[1] #625e57",
+   "ground_hex": "#625e57",
+   "ground_Y_eff": 0.0248,
+   "contrast_dark": 1.031,
+   "contrast_light": 9.703,
+   "contrast": 9.703,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "wall_smith[0] #55524c",
+   "ground_hex": "#55524c",
+   "ground_Y_eff": 0.0187,
+   "contrast_dark": 1.057,
+   "contrast_light": 10.574,
+   "contrast": 10.574,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "wall_smith[2] #6f6a62",
+   "ground_hex": "#6f6a62",
+   "ground_Y_eff": 0.0321,
+   "contrast_dark": 1.131,
+   "contrast_light": 8.85,
+   "contrast": 8.85,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "wall_smith[3] #7c766d",
+   "ground_hex": "#7c766d",
+   "ground_Y_eff": 0.0404,
+   "contrast_dark": 1.245,
+   "contrast_light": 8.036,
+   "contrast": 8.036,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "wood[0] #3a2a1e",
+   "ground_hex": "#3a2a1e",
+   "ground_Y_eff": 0.0058,
+   "contrast_dark": 1.3,
+   "contrast_light": 13.007,
+   "contrast": 13.007,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "wood[1] #4a3626",
+   "ground_hex": "#4a3626",
+   "ground_Y_eff": 0.0093,
+   "contrast_dark": 1.223,
+   "contrast_light": 12.242,
+   "contrast": 12.242,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "wood[2] #5a442e",
+   "ground_hex": "#5a442e",
+   "ground_Y_eff": 0.0143,
+   "contrast_dark": 1.128,
+   "contrast_light": 11.291,
+   "contrast": 11.291,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "wood[3] #6a5238",
+   "ground_hex": "#6a5238",
+   "ground_Y_eff": 0.0206,
+   "contrast_dark": 1.027,
+   "contrast_light": 10.279,
+   "contrast": 10.279,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "plank[0] #2e2218",
+   "ground_hex": "#2e2218",
+   "ground_Y_eff": 0.0039,
+   "contrast_dark": 1.345,
+   "contrast_light": 13.462,
+   "contrast": 13.462,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "plank[1] #3c2c1e",
+   "ground_hex": "#3c2c1e",
+   "ground_Y_eff": 0.0063,
+   "contrast_dark": 1.289,
+   "contrast_light": 12.902,
+   "contrast": 12.902,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "plank[2] #4a3726",
+   "ground_hex": "#4a3726",
+   "ground_Y_eff": 0.0095,
+   "contrast_dark": 1.219,
+   "contrast_light": 12.2,
+   "contrast": 12.2,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "stone[4] #898278（北牆亮階）",
+   "ground_hex": "#898278",
+   "ground_Y_eff": 0.0498,
+   "contrast_dark": 1.375,
+   "contrast_light": 7.275,
+   "contrast": 7.275,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "road[2] #8e7b62",
+   "ground_hex": "#8e7b62",
+   "ground_Y_eff": 0.0458,
+   "contrast_dark": 1.32,
+   "contrast_light": 7.583,
+   "contrast": 7.583,
+   "winner": "light"
+  },
+  {
+   "case": "夜 0.22",
+   "mul": 0.22,
+   "ground": "wallcap / edge #aea48f",
+   "ground_hex": "#aea48f",
+   "ground_Y_eff": 0.0826,
+   "contrast_dark": 1.827,
+   "contrast_light": 5.477,
+   "contrast": 5.477,
+   "winner": "light"
+  }
+ ],
+ "implementation": {
+  "layer": "overlay／UI 色盤，與視野格同層（後製之後、滿解析）。不受光。不要畫進 RT.low，以免被夜景泛光或乘上 lit。",
+  "width": "總寬 2 輸出 px（外 1 + 內 1）。若畫在 RT.low 內，最細是 3 輸出 px，與現行 2 px 規格不合。",
+  "person": "沿立牌不透明輪廓（alpha≥0.5）向外擴。",
+  "goods": "沿點擊框（不是貨品輪廓）。",
+  "retired": [
+   "#6aa585",
+   "#c9a24a"
+  ],
+  "night_footglow_ban_update": "light-shadow-spec 夜間亮圈禁用色原列舊 hover #c9a24a／#6aa585，請改列本檔兩組新色。"
+ }
+}
