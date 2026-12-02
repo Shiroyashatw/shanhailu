@@ -90,11 +90,12 @@ const RECTS = (sel) => { const lc = document.querySelector('.lc3'), er = lc.getB
   check('R10（P1 答覆 3）：點下去那一幀 hover 菱形藏起來、只剩目的地標記', !afterClick.hover && afterClick.dest, afterClick);
   check('目的地標記：填 12%、不透明度 1；墊一圈暗外環（--hl-dest-dark，線寬 9＝虛線 3＋兩側各 3 px）', afterClick.fillOp === '0.12' && afterClick.op === '1' && afterClick.ring && afterClick.ringW === '9px' && /rgb\(17, 17, 17\)/.test(afterClick.ringStroke), afterClick);
   // 暗外環像素：沿虛線往外 3 px 那一圈是暗的（量目的地菱形頂點往上 4 px）
+  await until(p, () => !window.SHL_LOCAL3D._move.state().moving, 5000); await ev(p, (c) => window.SHL_LOCAL3D._move.setDest(c), [tgt[0] - 2, tgt[1]]); await p.waitForTimeout(100);
   const darkPx = await ev(p, () => { const d = document.querySelector('[data-testid=e3m-dest]'), pts = d.getAttribute('points').split(' ').map((q) => q.split(',').map(Number)), top = pts.reduce((a, b) => (b[1] < a[1] ? b : a)); return top; });
   const png = await p.screenshot({ clip: { x: cv.x + darkPx[0] - 1, y: cv.y + darkPx[1] - 4, width: 3, height: 3 } });
   const dpx = await ev(p, async (u) => { const i = new Image(); await new Promise((r) => { i.onload = r; i.src = u; }); const c = document.createElement('canvas'); c.width = 3; c.height = 3; const g = c.getContext('2d'); g.drawImage(i, 0, 0); const d = g.getImageData(1, 1, 1, 1).data; return [d[0], d[1], d[2]]; }, 'data:image/png;base64,' + png.toString('base64'));
   check('目的地標記：頂點外 3 px（暗環 1.5–4.5 px 的中間）是暗外環的像素（各通道 ≤60）', dpx.every((v) => v <= 60), dpx);
-  await until(p, () => !window.SHL_LOCAL3D._move.state().moving, 5000);
+  await ev(p, () => window.SHL_LOCAL3D._move.clearDest());
   // 換格才重現
   const tgt2 = await floorAt(tgt[0], tgt[1], 2, 3), tq2 = await cellXY(...tgt2); await p.mouse.move(cv.x + tq2[0], cv.y + tq2[1]); await p.waitForTimeout(150);
   const back = await ev(p, () => document.querySelector('[data-testid=e3-walk] svg').style.display === 'block');
@@ -214,7 +215,7 @@ const RECTS = (sel) => { const lc = document.querySelector('.lc3'), er = lc.getB
   const re = await ev(q, async (id) => { const S = window.SHL_LOCAL3D._shop, H = window.SHL_LOCAL3D._hint, M = window.SHL_LOCAL3D._move, D = S.data; const a = H.state().p1; let moved = null;
     for (const c of D.walk.cells) { const cell = [D.door.cell_grid[0] - D.door.cell_local[0] + c[0], D.door.cell_grid[1] - D.door.cell_local[1] + c[1]]; M.teleport(cell[0], cell[1]); const st = S.standOf(id); if (st && 'dest:' + st.join(',') !== a) { moved = cell; break; } }
     const t0 = performance.now(); while (performance.now() - t0 < 400) { await new Promise((r) => setTimeout(r, 10)); if (H.state().p1 !== a) return { a, b: H.state().p1, ms: Math.round(performance.now() - t0), moved }; } return { a, b: H.state().p1, ms: null, moved }; }, furn.id);
-  check('R10（P1 答覆 5）：主角換位置、滑鼠沒動＝站位菱形 ≤100 ms 內重算', re.ms !== null && re.ms <= 120, re);
+  check('R10（P1 答覆 5）：主角換位置、滑鼠沒動＝站位菱形 ≤100 ms 內重算', re.ms !== null && re.ms <= 100, re);
   await q.mouse.down(); await q.mouse.up(); await q.waitForTimeout(40);
   const fClick = await ev(q, () => !document.querySelector('.e3h-p1 g.k-dest'));
   check('R10（P1 答覆 3）：點架那一幀 hover 菱形藏起來', fClick, fClick);
@@ -226,7 +227,7 @@ const RECTS = (sel) => { const lc = document.querySelector('.lc3'), er = lc.getB
   for (let i = 0; i < 12; i++) {
     await tp(w, 33, 40 + (i % 2)); await w.waitForTimeout(250);
     const r = ev(w, () => new Promise((res) => { const M = window.SHL_LOCAL3D._move, W = window.SHL_LOCAL3D._t.W(), p0 = [W.pc.position.x, W.pc.position.z]; const t0 = performance.now();
-      window.addEventListener('keydown', function h(e) { if (e.key !== 'w') return; window.removeEventListener('keydown', h); const ts = e.timeStamp; const f = () => { const p = W.pc.position; if (Math.abs(p.x - p0[0]) + Math.abs(p.z - p0[1]) > 1e-4) { res({ logic: M.state().firstStepAt - ts, frame: performance.now() - ts }); return; } if (performance.now() - t0 > 1500) { res({ logic: null, frame: null }); return; } requestAnimationFrame(f); }; requestAnimationFrame(f); }); }));
+      setTimeout(() => res({ logic: null, frame: null, timeout: 1 }), 3000); window.addEventListener('keydown', function h(e) { if (e.key !== 'w') return; window.removeEventListener('keydown', h, true); const ts = e.timeStamp; const f = () => { const p = W.pc.position; if (Math.abs(p.x - p0[0]) + Math.abs(p.z - p0[1]) > 1e-4) { res({ logic: M.state().firstStepAt - ts, frame: performance.now() - ts }); return; } if (performance.now() - t0 > 1500) { res({ logic: null, frame: null }); return; } requestAnimationFrame(f); }; requestAnimationFrame(f); }, true); }));
     await w.waitForTimeout(50); await w.keyboard.down('w'); const r1 = await r; await w.waitForTimeout(60); await w.keyboard.up('w'); await w.waitForTimeout(300);
     lat.push(r1);
   }
