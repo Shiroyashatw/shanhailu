@@ -1,0 +1,18 @@
+e2e exit=0 結果：462/462 PASS
+e2e-dev01b exit=0 結果：81/81 PASS
+e2e-dev02 exit=0 結果：109/109 PASS
+e2e-dev03 exit=0 結果：38/38 PASS
+e2e-dev04 exit=0 結果：92/92 PASS
+e2e-dev05 exit=0 結果：103/103 PASS
+e2e-fpsprobe exit=0 15/15 通過
+e2e-stage0cam exit=0 17/17 通過
+e2e-stage1b1 exit=0 35/35 通過
+e2e-stage1b2 exit=0 29/29 通過
+e2e-stage1b2b exit=0 33/33 通過
+e2e-v2pre exit=0 10/10 通過
+v2pre-rules exit=0 9/9 通過
+PASS  不帶 3e・灰窯鎮白天：整頁 1280×720 跟 main 逐像素一樣
+PASS  不帶 3e・灰窯鎮白天：場景畫布跟 main 逐像素一樣
+PASS  不帶 3e・灰窯鎮夜裡：整頁 1280×720 跟 main 逐像素一樣
+PASS  不帶 3e・灰窯鎮夜裡：場景畫布跟 main 逐像素一樣
+PASS  不帶 3e・25 個立體場景的畫布全部跟 main 逐像素一樣  — {"same":25,"diff":[]}
