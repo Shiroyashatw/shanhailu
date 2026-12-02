@@ -484,7 +484,7 @@
     render(C);
     untangle(C);
   });
-  X.onFrame.push((t) => { const C = cur(); if (!C || !LAY || t - (ST.lastF || 0) < CFG.frameMs) return false; ST.lastF = t; fixTag(C); const p = C.W.pc.position, s = p.x.toFixed(3) + p.z.toFixed(3) + (C.W.tgt || []).join() + (ST.preview > now()); if (s !== ST.pf || BUB.p1 || BUB.p2 || BUB.p3 || (ST.hover && ST.hover.kind === 'person')) { ST.pf = s; render(C); } return false; });
+  X.onFrame.push((t) => { const C = cur(); if (!C || !LAY || t - (ST.lastF || 0) < CFG.frameMs) return false; ST.lastF = t; fixTag(C); const p = C.W.pc.position, s = p.x.toFixed(3) + p.z.toFixed(3) + (C.W.tgt || []).join() + (ST.preview > now()); if (s !== ST.pf || BUB.p1 || BUB.p2 || BUB.p3 || (ST.hover && ST.hover.kind === 'person')) { const mv = s !== ST.pf; ST.pf = s; if (mv) { untangle(C); if (DH.x >= 0 && shopOpen()) { const e = document.elementFromPoint(DH.x, DH.y); if (e && C.el.contains(e)) destHover(C, e, DH.x, DH.y); } } render(C); } return false; });   // 主角／鏡頭動了：牌重新避讓（R1–R4 跟著鏡頭）、站位菱形重算（P1 答覆 5）
 
   // ================== 大關②：P2「發現你」擴到鐵鋪室內以外（鎮上的店：面板裡偷被抓＝那棟的人頭上 P2 泡泡＋日誌） ==================
   if (window.SHL_BLACK && window.SHL_BLACK.uiAct && !window.SHL_BLACK._p2) {
