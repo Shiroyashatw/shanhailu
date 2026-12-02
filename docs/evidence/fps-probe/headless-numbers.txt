@@ -1,15 +1,22 @@
 ※ 雲端 headless Chromium（軟體算圖 SwiftShader），只當對照，不代表真顯卡。站著不動約 10 秒。
 
 山海錄 FPS 量測（?fps=1）
-場景：huiyao　畫質降級：1（已自動降級）
-目前 FPS：38.7
-平均 FPS：35.9　平均幀時間：27.8 ms
-最低 FPS：7.5　1% low：11.4　最慢一幀：133.2 ms
-draw call（整幀各 pass 合計）：268　最多 271
-三角形（整幀合計）：9619　最多 9625
-場景重畫：19.4 次/秒　draw() CPU：平均 2.8 ms、最長 44.1 ms（206 次）
-量測經過：10.6 秒（381 幀）
-進場景耗時：3484 ms　頁面開啟到首次進場景：4262 ms
+場景：huiyao
+畫質降級：1（已自動降級）
+目前 FPS：35.6
+平均 FPS：33.8
+平均幀時間：29.6 ms
+最低 FPS：7.5
+1% low：12.0
+最慢一幀：133.3 ms
+draw call（整幀合計）：268（最多 271）
+三角形（整幀合計）：9619（最多 9625）
+場景重畫：20.6 次/秒（共 204 次）
+draw() CPU：平均 2.9、最長 22.2 ms
+量測經過：10.7 秒（362 幀）
+進場景耗時：3568 ms
+開頁到首次進場景：4462 ms
 顯卡：ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
-畫布：796×520　devicePixelRatio：1　視窗：1280×720
+畫布：796×520　視窗：1280×720
+devicePixelRatio：1
 UA：Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36
