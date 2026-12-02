@@ -1,0 +1,35 @@
+== v2 大關② 第二輪（shanhailu-v2-move2，2026-12-02）全部套件 ==
+雲端 headless Chromium、SwiftShader（無顯卡）、1280×720；依序跑、不平行。程式＝最後一次程式改動 ae03ff8 的工作樹（之後只加證據與這個檔）。
+
+e2e exit=0 462/462 PASS
+e2e-dev01b exit=0 81/81 PASS
+e2e-dev02 exit=0 109/109 PASS
+e2e-dev03 exit=0 38/38 PASS（時間敏感；這一輪兩次整批都第一次就過，沒有重跑）
+e2e-dev04 exit=0 92/92 PASS
+e2e-dev05 exit=0 103/103 PASS
+e2e-fpsprobe：整批那一次 exit=1 10/15（面板全是 0：沒認到進場景；那時前一個證據腳本的瀏覽器還在收尾、搶 CPU）→ 單獨重跑兩次 exit=0 15/15、exit=0 15/15。上一次整批（6b8939e 前）exit=0 15/15。
+e2e-stage0cam exit=0 17/17（含不帶 3e：灰窯鎮白天／夜裡整頁＋25 個立體場景畫布跟 main 6b3a9a6 逐像素一樣）
+e2e-stage1b1 exit=0 35/35
+e2e-stage1b2 exit=0 29/29
+e2e-stage1b2b exit=0 33/33
+e2e-v2pre exit=0 10/10
+v2pre-rules exit=0 9/9
+e2e-v2pre2 exit=0 32/32
+e2e-v2hints exit=0 52/52
+e2e-v2move（PR #58 上一輪新增）exit=0 70/70
+e2e-v2move2（本輪新增）exit=0 36/36
+
+e2e-v2move 這一輪的經過（照實寫）：
+・第一次整批（6b8939e 前）69/70：G2 ② 那項。拆兩半：(1) 成功後才去讀 SUS，這時已照 §0#19 每幀衰減成 0.289 → 改成記「成功當下」的 SUS（斷言門檻不變，仍 ≥0.30）；(2) 自動走完後主角又多走一格——測試在輸入鎖定時按 D，無顯卡機上 Playwright 送鍵晚到走完之後 → 改成按 2 的同一個 tick 送 D（斷言不變）。
+・重跑時 M4「路被擋 >1.0 s 停下」失敗 3 次：查出是程式的問題——每一步起步前判斷下一格被不被佔用的是 ≤250 ms 前的佔格表，剛被佔的格會走進去 → 改成每一步起步前用當下的佔格（js/stage3d_e3_move.js advance）。測試另把「這一步終點格」的四周也封住（原本只封目前格四周，走完這步就能繞路）。之後 70/70。
+・舊斷言隨規則改：「被偷者在場」兩項改照 ALIGN §8 23:25（掌櫃不是被偷者；被偷者在場只停用 ②），不是放寬。
+
+W7（WASD 按鍵事件 → 開始移動；e2e-v2move2 每次 12 次，keydown 的 e.timeStamp 起算）：
+・邏輯起步（到第一步開始）：中位數 9.7 ms、最大 25.4 ms；畫面起步（到主角位置第一次改變的那一幀）：中位數 12.4 ms、最大 29.2 ms（最後一次整批）
+・同一測試另兩次：中位數 8.8／12.2 ms、最大 52.6／54.9 ms；中位數 48.7／51.4 ms、最大 53.8／56.5 ms（--shots 那次）
+・全部 ≤100 ms（W7 門檻）；目標 ≤50 ms：中位數三次都 ≤50 的只有邏輯起步，畫面起步最大值有兩次 >50（落在幀的哪個位置決定，SwiftShader 一幀 33–50 ms）
+
+lint／build：repo 沒有 lint 設定、沒有 build 步驟。node --check js/*.js＋tests/*.js 274 支：0 失敗。
+stage1 資料 CI：bash tools/ci/stage1-data.sh exit=0（TA check_data.py「通過（0 項錯）」；10 個舊檔＝TA f8d88ae；66×54 版面檔、鐵鋪室內 v2＝TA 277b816 逐位元相同）。
+
+效能：perf.txt、fps_1pct_low_frames.txt。亮圈：ring_measure.txt、ring_color_search.txt。P6：p6_gray_wall.txt。其他證據說明：evidence_notes.txt。
