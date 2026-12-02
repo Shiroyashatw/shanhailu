@@ -154,4 +154,51 @@
 
 repo 沒有 lint 設定（沒有 package.json、eslint 或 prettier），也沒有 CI 設定，所以 lint 沒有可以跑的東西。測試在 `tests/e2e*.js`，共 102 個，每個都用 `node` 跑（Playwright）。全部在這個分支上跑過，結果在下面。
 
-<!-- TESTS -->
+**第一輪**：102 個全部跑一遍，3 個平行（`xargs -P3`，4 核容器，Chromium headless，Playwright 用預裝的版本）。
+- **91 個 exit 0**。
+- **11 個 exit 不是 0**：8 個 exit 1，3 個 exit 2。
+- 有結果行的 99 個檔，合計 **5181／5190** 項 PASS。
+- 另外 3 個檔中途丟出例外，沒有結果行：
+  - `e2e-devart3a`：讀立體場景時拿到 null（`blds`）；
+  - `e2e-devart3e`：TimeoutError；
+  - `e2e-devart3f`：讀到 null（`'0'`）。
+
+**第二輪**：失敗的 11 個一次一個單獨重跑，不平行。
+- **10 個 exit 0，全部 PASS**。
+- **`e2e-devart3b` 還是 exit 1**，24／25。沒過的那項是「20 人時區內走動：每幀中位數 ≤50ms、>100ms 的幀 ≤5%」。量到中位數 42ms、>100ms 的幀 2／16（12.5%，超過 5%）、最長 117ms。
+
+| 測試 | 第一輪 exit | 第一輪結果 | 單獨重跑 exit | 單獨重跑結果 |
+|---|---|---|---|---|
+| e2e-devart2c | 1 | 37/38 PASS，1 FAIL | 0 | 38/38 PASS |
+| e2e-devart2e | 1 | 24/26 PASS，2 FAIL | 0 | 26/26 PASS |
+| e2e-devart3a | 2 | （中途例外，沒有結果行） | 0 | 46/46 PASS |
+| e2e-devart3b | 1 | 24/25 PASS，1 FAIL | 1 | 24/25 PASS，1 FAIL |
+| e2e-devart3c | 1 | 39/40 PASS，1 FAIL | 0 | 43/43 PASS |
+| e2e-devart3e | 2 | （中途例外，沒有結果行） | 0 | 28/28 PASS |
+| e2e-devart3f | 2 | （中途例外，沒有結果行） | 0 | 40/40 PASS |
+| e2e-devart3g | 1 | 29/30 PASS，1 FAIL | 0 | 33/33 PASS |
+| e2e-devart3i | 1 | 37/38 PASS，1 FAIL | 0 | 38/38 PASS |
+| e2e-devart3l | 1 | 41/42 PASS，1 FAIL | 0 | 42/42 PASS |
+| e2e-devui2c | 1 | 56/57 PASS | 0 | 57/57 PASS |
+
+**解讀**：
+- 失敗的都是美術、UI 的效能和立體場景測試：每幀耗時門檻、three.js 場景有沒有開起來、逾時。改成一次跑一個以後，只剩 `e2e-devart3b` 有一項每幀耗時沒過。
+- 這個分支只在 `docs/numbers/` 和 `evidence/num-align-v2/` 加了檔案。`js/`、`tests/`、`index.html` 和 `main` @ 6b3a9a6 完全一樣，所以這些失敗不是這次改動造成的。
+- 我推測原因是這台雲端容器沒有 GPU，只能用 CPU 畫圖，而且第一輪是 3 個平行跑。這只是推測：沒有在別台機器上確認，也沒有在 `main` 上另外跑一次對照。
+- 其餘 91 個第一輪就 exit 0，每個檔的結果行都是全部 PASS。例如：e2e 462／462、e2e-dev02 109／109、e2e-devlaw 162／162、e2e-devwx 176／176、e2e-devnpcb2 38／38。
+- 每個測試的 log 太大，沒有放進 repo。102 個測試的 exit code 和結果行全部列在 `csv/TESTS.csv`。
+
+
+## 怎麼重跑
+在 repo 根目錄執行：
+
+```
+node evidence/num-align-v2/scripts/v2_wrnd_key.js
+node evidence/num-align-v2/scripts/v13_passtime.js
+node evidence/num-align-v2/scripts/v4_route.js
+node evidence/num-align-v2/scripts/v9_rscan.js
+node evidence/num-align-v2/scripts/chk1_load_order.js
+node evidence/num-align-v2/scripts/chk2_official_kill.js
+```
+
+六支都 exit 0，結果會重寫 `csv/`。V2 約 15 秒，V13 約 10 秒，`chk1_load_order.js` 要用 Playwright。
