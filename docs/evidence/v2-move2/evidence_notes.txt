@@ -1,0 +1,4 @@
+N2／N3 搜尋（修前 be93681）：null
+R7：切到慢動作（右鍵選單開）那一刻到開始截圖 124 ms、截完 334 ms（邊框 on＝true）；選單真實項目：["賣傳聞的乞兒","說話","閒談","聽他說兩句","打聽","給一文錢"]；slowmo_edge_flash.png（CDP 直接截）、slowmo_after_flash.png（+300 ms）
+R8：鐵鋪 12×10（格 c47–58、r29–38）跟隨鏡頭兩張：主角站 [[48,30],[57,35]]；smith_interior_12x10_west／east.png ＋ _grid.png（青色＝室內格，邊上數字＝本地欄／列）；原 v2-move/smith_interior_12x10.png 改名 town_p2_markers.png
+uPcC.w＝0 檢查圖：夜 22:00、主角站 (8,8)（看得到 43%、腳下暗格亮圈 ringK 1）；uPcC_w1_fade_on.png（淡出圈開，uPcR＝(30.1, 36.1) 低解析 px）、uPcC_w0_fade_off.png（uPcC.w＝0：建築不淡，看亮圈被蓋多少）

@@ -259,7 +259,12 @@
     Rr.setRenderTarget(null); Rr.setClearColor(cc, ca);
     const u = GL.mat.uniforms; u.tM.value = GL.rt.texture; u.tP.value = GL.rtP.texture; u.px.value.set(1 / low.width, 1 / low.height); u.cIn.value.copy(rgb(T, css('--hl-person'))); u.cOut.value.copy(rgb(T, css('--hl-person-dark'))); u.cPc.value.copy(rgb(T, PC_LINE));
     ST.pcLine = pcOn;
-    Rr.autoClear = false; Rr.render(GL.ps, GL.pc); Rr.autoClear = ac;
+    // 外框只會落在描邊人物的框外 2 低解析 px 內：剪裁到這些人的螢幕框（＋邊），全螢幕那一道（每像素 34 次取樣）只算這一小塊
+    const W0 = C && C.W, el = Rr.domElement, sx = el.width / VW, sy = el.height / (C ? C.C.h || 520 : 520), m = 3 * (S3.divNow ? S3.divNow() || 3 : 3) + 2;
+    const boxes = list.concat(pcOn ? [W0.pc] : []).map((f) => W0 && X.figRect(W0, f)).filter(Boolean);
+    if (boxes.length) { const x0 = Math.min(...boxes.map((r) => r.x)) - m, y0 = Math.min(...boxes.map((r) => r.y)) - m, x1 = Math.max(...boxes.map((r) => r.x + r.w)) + m, y1 = Math.max(...boxes.map((r) => r.y + r.h)) + m;
+      Rr.setScissorTest(true); Rr.setScissor(Math.floor(x0 * sx), Math.floor(el.height - y1 * sy), Math.ceil((x1 - x0) * sx), Math.ceil((y1 - y0) * sy)); }
+    Rr.autoClear = false; Rr.render(GL.ps, GL.pc); Rr.autoClear = ac; Rr.setScissorTest(false);
     ST.drawn = (ST.drawn || 0) + 1;
   }
 
@@ -487,11 +492,13 @@
   // 主角／鏡頭動了（每幀比對，不等 66 ms 節流）：牌重新避讓（R1–R4 跟著鏡頭）、站位菱形重算（P1 答覆 5）；其餘（泡泡、標記）照 66 ms 節流重畫
   X.onFrame.push((t) => {
     const C = cur(); if (!C || !LAY) return false;
-    const p = C.W.pc.position, s = p.x.toFixed(3) + p.z.toFixed(3) + (C.W.tgt || []).join() + (ST.preview > now()), mv = s !== ST.pf;
-    if (!mv && t - (ST.lastF || 0) < CFG.frameMs) return false;
+    const p = C.W.pc.position, s = p.x.toFixed(3) + p.z.toFixed(3) + (C.W.tgt || []).join() + (ST.preview > now());
+    if (s !== ST.pf) { ST.pf = s; ST.dirty = true; if (DH.x >= 0 && shopOpen()) { const e = document.elementFromPoint(DH.x, DH.y); if (e && C.el.contains(e)) destHover(C, e, DH.x, DH.y); } }   // 站位菱形：主角一動當幀重算（P1 答覆 5）
+    if (t - (ST.lastF || 0) < CFG.frameMs) return false;
     ST.lastF = t; fixTag(C);
-    if (mv) { ST.pf = s; untangle(C); if (DH.x >= 0 && shopOpen()) { const e = document.elementFromPoint(DH.x, DH.y); if (e && C.el.contains(e)) destHover(C, e, DH.x, DH.y); } }
-    if (mv || BUB.p1 || BUB.p2 || BUB.p3 || (ST.hover && ST.hover.kind === 'person')) render(C);
+    if (ST.dirty) untangle(C);   // 牌的避讓（R1–R4 跟著鏡頭）：DOM 量測貴，最多每 66 ms 一次；停下後那一次也會補到
+    if (ST.dirty || BUB.p1 || BUB.p2 || BUB.p3 || (ST.hover && ST.hover.kind === 'person')) render(C);
+    ST.dirty = false;
     return false;
   });
 
