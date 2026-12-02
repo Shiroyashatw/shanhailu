@@ -191,7 +191,7 @@ def build_smith(L, I, coll, roof=False):
         bx = fu['box_local']; cx = X0 + (bx['x0'] + bx['x1']) / 2; cz = Z0 + (bx['z0'] + bx['z1']) / 2
         objs += place_part(fu['part'], coll, (cx, 0.0, cz), fu['rotY_deg'], prefix=fu['id'] + '_')
     # 貨品佔位（色塊：直立立牌面向鏡頭；矛＝沿架平貼）
-    PAL = {'錘': 'iron', '短刃': 'fire_core', '盾': 'wood', '皮甲': 'plank_light', '矛': 'iron'}
+    PAL = {'錘': 'iron', '短刃': 'fire_core', '盾': 'wood', '皮甲': 'plank_light', '矛': 'iron', '鐵鎚': 'iron', '鐵鎚（直）': 'iron', '木盾': 'wood', '長槍': 'iron'}
     for gd in I['goods']:
         x, y, z = gd['anchor_world']; wu, hu = gd['size_units']
         if gd['kind'] == 'decal_along_shelf':

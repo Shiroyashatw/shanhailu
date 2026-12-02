@@ -2,12 +2,50 @@
 """寫出 stage1/params/stage1-params.json（TA 參數交接；不是遊戲程式）。估＝TA 估值，src＝出處。"""
 import json, math, os
 OUT = os.path.join(os.path.dirname(__file__), '..', 'params', 'stage1-params.json')
+# ---- 色值單一出處：AD 色票檔（改色只改那個檔，或改下面 PALETTE，再重跑本腳本 → 所有 JSON／Blender 腳本／對比計算都跟著變）
+AD_PAL_PATH = '/workspace/shanhailu-art/stage1-trial/src/palette_stage1.json'
+try:
+    AP = json.load(open(AD_PAL_PATH))
+except Exception:
+    AP = {}
+def ap(k, d): return AP.get(k, d)
+_acc = ap('accent', {})
+SCENE_PAL = {   # 場景材質（每種 4 色：暗→亮）；有 AD 色票的直接讀 AD 檔
+    'stone': ap('stone', ['#55524c', '#625e57', '#6f6a62', '#7c766d']), 'stone_dark': ['#47423c', '#55524c', '#625e57', '#6f6a62'],
+    'soot': ['#1f2126', '#2e2218', '#2e2218', '#3c414a'], 'fire': ['#e0863a', '#e0863a', '#f2c46a', '#f2c46a'], 'fire_core': ['#f2c46a'] * 4,
+    'iron': ['#1f2126', '#2c2e32', '#2c2e32', '#3c414a'], 'wood': ap('wood', ['#3a2a1e', '#4a3626', '#5a442e', '#6a5238']),
+    'wood_dark': ['#2e2218', '#3a2a1e', '#4a3626', '#4a3626'], 'plank': ap('plank', ['#2e2218', '#3c2c1e', '#4a3726', '#5a442e']),
+    'plank_light': ['#3c2c1e', '#4a3726', '#5a442e', '#5a442e'], 'water': ['#363c44', '#444c56', '#444c56', '#7e8a94'],
+    'floor_smith': ['#47423c', '#625e57', '#625e57', '#77716a'], 'wall_smith': ap('stone', ['#55524c', '#6f6a62', '#6f6a62', '#7c766d']),
+    'wallcap': [_acc.get('edge_highlight', '#aea48f')] * 4, 'smokeband': ['#2e2218'] * 4, 'beam': ['#3a2a1e'] * 4,
+    'grout': [ap('mortar_grout', '#47423c')] * 4,
+    'wb_ground': ['#fbfaf7'] * 4, 'wb_street': ['#d3d2cb'] * 4, 'wb_plaza': ['#c4c3bb'] * 4, 'wb_lane': ['#eceae4'] * 4,
+    'wb_terrace': ['#f1f0ec'] * 4, 'wb_cliff': ['#c5c4be'] * 4, 'wb_wall': ['#e4e4e1'] * 4, 'wb_roof': ['#ffffff'] * 4,
+    'wb_wallB': ['#cfcfcb'] * 4, 'wb_roofB': ['#e9e9e6'] * 4, 'wb_rep': ['#1f6fd1'] * 4, 'wb_prop': ['#cbcbc6'] * 4,
+    'wb_fence': ['#3a3a36'] * 4, 'wb_door': ['#2b2b29'] * 4, 'wb_lamp': ['#f0a800'] * 4, 'wb_stair': ['#d6d5cf'] * 4,
+    'wb_skirt': ['#e6e4de'] * 4, 'wb_rail': ['#3a3a36'] * 4,
+}
+SCENE_PAL.update({'earth': ap('earth', ['#4c3f33', '#5a4a3b', '#665443', '#725f4b', '#7e6a54']), 'ash': ap('ash', ['#5f5b56', '#6e6a64', '#7e7972', '#8e8880', '#9c968d']),
+                  'slab_floor': ap('slab_floor', ['#6a655d', '#77716a', '#837d74', '#8f887e']), 'paper_plaster': ap('paper_plaster', ['#8f8370', '#a0937e', '#ada08a', '#b9ac95'])})
+# 材質槽：JSON 裡每個物件引用的槽名 → 來源。palette＝本檔色票產生 32×32 程式佔位；game_texture＝遊戲既有程式貼圖（stage3d_data.js），之後都可換 AD 貼圖
+GAME_TEX = {'mud': '土牆', 'plaster': '白灰牆', 'red': '紅牆', 'thatch': '草頂', 'tile': '瓦頂', 'green': '綠瓦', 'clay': '陶瓦', 'road': '街', 'lane': '後巷', 'plaza': '廣場', 'lamp_glow': '燈籠自發光'}
+MATERIAL_SLOTS = {k: dict(kind='palette', colors=v, texture='32×32 程式佔位（色票＋雜訊＋Bayer 4×4），NearestFilter、Repeat；之後換 AD 貼圖') for k, v in SCENE_PAL.items()}
+MATERIAL_SLOTS.update({k: dict(kind='game_texture', name=v, texture='沿用 stage3d_data.js 既有程式貼圖（32×32，2×2 單位）；之後換 AD 貼圖') for k, v in GAME_TEX.items()})
+SCENE_ACCENT = {'edge_highlight': _acc.get('edge_highlight', '#aea48f'), 'door_slit_glow': _acc.get('glow_emissive_only', '#ffb060'),
+                'night_lamp': '#ffb060', 'forge_outer': '#e0863a', 'forge_core': '#f2c46a', 'smoke_hood': '#2e2218', 'grout': ap('mortar_grout', '#47423c')}
+# A7：雙色外框與 hover 用另一套 overlay／UI 調色盤（不和場景共用）；全部「色值待 AD 定」
+OVERLAY_UI_PAL = {
+    'vision_red': {'dark': '#4a0e08', 'light': '#ffc8b8', 'line': 'solid'},
+    'vision_amber': {'dark': '#3a2200', 'light': '#ffe08a', 'line': 'dashed'},
+    'vision_hatch': {'dark': '#111111', 'light': '#f4efe4', 'line': 'hatch'},
+    'hover_person': '#6aa585', 'hover_goods': '#c9a24a',
+    'status': '佔位，色值待 AD 定（A7）；朱／琥珀／斜線 UIUX U8 已接受形狀；hover 色出自 UIUX U7'}
 yaw, pitch = 45, 30
 HH = 5.745; LRW, LRH = 265, 173; DIV = 3
 px_u = LRH * DIV / (2 * HH)                     # 45.17
 cam_dir = (round(math.sin(math.radians(yaw)) * math.cos(math.radians(pitch)), 4), round(math.sin(math.radians(pitch)), 4), round(math.cos(math.radians(yaw)) * math.cos(math.radians(pitch)), 4))
 P = {
- 'schema': 'shl-stage1-params/1', 'version': '1.0', 'date': '2026-12-02（台北）',
+ 'schema': 'shl-stage1-params/1', 'version': '1.1', 'date': '2026-12-02（台北）',
  'legend': {'估': 'TA 估值，切片量測後再調', 'src': '出處檔案:行'},
  'coords': {'grid': '44×36；c 往東、r 往南', 'world': 'x=c-22、z=r-18（格西北角）；y 上；1 格=1 單位', 'level_h': 0.54},
  'camera': {
@@ -33,10 +71,15 @@ P = {
    'ground_plane': '60×52（c-8..52、r-8..44，地圖外 8 格補地皮）', 'rule': '畫面四角落地點必須落在地皮內；地圖外 8 格只畫地皮＋遠景色，不可走'},
  'standee': {'size_units': [1.06, 1.59], 'sprite_px': [48, 72], 'src': 'e3-slice-spec.md:15；engineer-estimate.md:2045',
    'orientation': 'rotation.order=YXZ；rotation.y=yaw(45°)；rotation.x=-pitch(30°) 後仰正對鏡頭 → 48×72 一比一（1.06×45.17、1.59×45.17）',
-   'thin_planes': '直立薄片（旗、板、架、晾衣、告示）只 rotation.y=yaw，不後仰；垂直方向會壓成 0.866，貼圖高度要 ×1/0.866 繪或接受',
+   'thin_planes': 'AD A5：自由立牌向鏡頭傾斜正對；貼牆薄面（招牌、門片、牆上掛件）照 0.866 不補；細節見 thin_planes_rule',
+   'thin_planes_rule': {'rule': 'AD A5（2026-12-02）：貼圖一律照原尺寸畫，不預先拉高',
+     'free_standing': '自由立牌（旗、委託板、告示立牌、晾衣架等落地、不貼牆的）：rotation.order=YXZ、y=yaw、x=-pitch，向鏡頭傾斜正對鏡頭 → 一比一',
+     'wall_mounted': '掛牆薄片（招牌、匾、牆上告示）：只 rotation.y＝牆向，不傾斜；垂直壓成 0.866，AD 接受'},
+   'lowres_rule': '立牌、貨品和場景一起畫進低解析 RT（265×173），再 nearest ×3（DIV=3）放大：1 貼圖 px＝1 低解析 px＝螢幕 3×3 輸出 px',
+   'source_px': {'person': [16, 24], 'person_screen': [48, 72], 'goods_long_side': 8, 'goods_screen': 24, 'spear': [20, 3], 'spear_screen': [60, 9], 'small_item_min': 6, 'small_item_screen_min': 18},
    'anchor': '腳底中心＝格中心；螢幕位置吸整數低解析 px', 'alpha': 'alphaTest 0.5；不寫半透明', 'foot_shadow': '腳影一張貼片（橢圓 0.7×0.35 單位，乘 0.6），不進陰影圖',
-   'occluded_silhouette': '只主角：被擋時畫剪影（沿用 ghostOf），其他人不畫'},
- 'goods_billboard': {'orientation': '直立平面，rotation.y=yaw，不後仰', 'px_per_unit_v': round(px_u * math.cos(math.radians(pitch)), 2),
+   'occluded_silhouette': '只主角：被擋時畫剪影（沿用 ghostOf），其他人不畫；牌坊柱（4.20）擋到主角時也只畫剪影，不淡出整座牌坊（UIUX U3）'},
+ 'goods_billboard': {'orientation': '直立平面，rotation.y=yaw，不後仰；平面高度已 ×1/0.866（24 px＝0.613 單位），在正交鏡頭下和「傾斜正對」一樣一比一（A5 等效）', 'source_px_long_side': 12, 'spear_source_px': [20, 5], 'shelf_icon_src_px': '約 12–14（含 1 px 描邊）；直立高度 M ≤9、W ≤11；櫃檯、平放不限', 'detail_view': {'size_px': [48, 24], 'trigger': 'hover 或點擊', 'layer': '大圖走 UI 層，不進 RT.low', 'render_cost': '約 0', 'display': 'UIUX 定', 'long_side_24_rule': '「長邊 ≥24 px」只適用大圖，已從場景規則拿掉'}, 'decision': '已定（mumi D 案，2026-12-02 17:59）：架上小圖原圖約 12–14 px（仍受直立高度 M ≤9、W ≤11），hover 或點擊跳 48×24 大圖；大圖走 UI 層，不進 RT.low，渲染成本約 0', 'px_per_unit_v': round(px_u * math.cos(math.radians(pitch)), 2),
    'height_24px_units': round(24 / (px_u * math.cos(math.radians(pitch))), 3), 'ref': 'interior/gd05-smith-interior.json → goods'},
  'post': {
    'passes': [
@@ -72,14 +115,38 @@ P = {
    'tiers': {'朱': 'A≥0.30', '琥珀': '0<A<0.30', '斜線': 'A=0'}, 'src': 'crime-formula.md:133；NOTES.md:149-152',
    'outline_old': {'朱': '#8a1f12', '琥珀': '#5e3a06', '斜線': '#222222', 'result': '3D 灰窯地面上最高只有 2.26:1（朱）→ 不過 3:1'},
    'outline_new_two_tone': {'rule': '外 1 低解析 px 深色＋內 1 低解析 px 亮色；對比取兩者較大者',
-     '朱': ['#4a0e08', '#ffc8b8'], '琥珀': ['#3a2200', '#ffe08a'], '斜線': ['#111111', '#f4efe4'],
+     '朱': [OVERLAY_UI_PAL['vision_red']['dark'], OVERLAY_UI_PAL['vision_red']['light']], '琥珀': [OVERLAY_UI_PAL['vision_amber']['dark'], OVERLAY_UI_PAL['vision_amber']['light']],
+     '斜線': [OVERLAY_UI_PAL['vision_hatch']['dark'], OVERLAY_UI_PAL['vision_hatch']['light']],
      'worst_ratio': {'朱': 3.48, '琥珀': 3.66, '斜線': 4.49}, 'ref': 'contrast-results.json；tools/contrast_calc.py'},
-   'stairs': '階梯格貼高度（照 heightmap）'},
+   'stairs': '階梯格貼高度（照 heightmap）',
+   'line_style': {'src': 'UIUX U8（2026-12-02）：只靠顏色分不出朱／琥珀（亮色互比 1.15:1；在夜燈 #ffb060、爐核 #f2c46a 上只剩 1.22／1.26）→ 加形狀',
+     '朱': '實線（雙色框連續）', '琥珀': '虛線：沿格邊量，實 5 px／空 4 px（輸出 px；格邊螢幕長 35.7 px＝每邊 4 段）；段心對準格角，角上成 L 形；雙色兩圈同相位',
+     'amber_dash_px': [5, 4], 'amber_dash_per_cell_edge': 4, 'amber_dash_shader': '沿邊參數 t∈[0,1)：fract(4t+0.28) < 0.56 才畫（=段心在格角）', '斜線': '維持斜線填充＋雙色外框'},
+   'palette_ref': 'palette.overlay_ui（A7：另一套 overlay／UI 色盤）', 'status': '色值待 AD 定；夜景實圖未驗'},
+ 'interaction': {
+   'src': 'UIUX U7、U10、U11（2026-12-02）；NOTES.md:449',
+   'click_priority': ['人物', '貨品', '架子／櫃檯', '腳下格'],
+   'person_hit': {'rule': '點擊範圍＝立牌不透明像素（alpha ≥0.5）∪ 軀幹最小框；透明區讓給貨品；玩家自己的立牌不接點擊',
+     'torso_box_px': [24, 40], 'torso_box_center_above_foot_px': 44, 'torso_note': '起點：輸出 px，框心在腳底上方 44 px（軀幹約原圖 8×13 px）；未驗實際立牌'},
+   'hover': {'person': '玉色 2 px 描邊（沿不透明輪廓）＋頭上名牌', 'goods': '金色 2 px 框（沿點擊框）', 'one_at_a_time': '同一像素只亮目前選到的那一個',
+     'colors_ref': 'palette.overlay_ui.hover_person／hover_goods（色值待 AD 定）'},
+   'goods_hit': {'min_px': 32, 'center_dist_min_px': 32, 'box_rule': '寬＝max(32, 圖寬)、高＝max(32, 圖高)，底邊貼層板／櫃面往上長（2026-12-02；置中會讓 M 架上下層互疊）', 'size_status': '已定（mumi D 案，2026-12-02 17:59）：架上小圖原圖約 12–14 px（仍受直立高度 M ≤9、W ≤11），hover 或點擊跳 48×24 大圖；大圖走 UI 層，不進 RT.low，渲染成本約 0', 'ref': 'interior.goods[].click_poly_px'},
+   'roof_lift_front_rows': {'rule': '掀頂時，前兩排（j=2、3）高於 0.6 的物件（W 架 1.52、櫃檯 0.80）若擋到人物或貨品，淡到 0.32；貨品本身不淡、仍可點', 'alpha': 0.32,
+     'click_through_below_alpha': 0.5, 'ref': 'interior.roof_lift.front_row_fade'},
+   'blocked_cells_keep': '(32,22) 全擋測試格保留（M 架北牆伸到 j=1，不算前兩排）'},
  'dimensions': {'wall_thickness': 0.375, 'wall_h_1f': 2.61, 'wall_h_1f_px': 102, 'door_h': 2.07, 'door_h_px': 81, 'door_clear_w': 1.0, 'door_leaf_thick': 0.06,
-   'door_states_deg': {'closed': 0, 'half': 50, 'open': 100}, 'hinge_default': '南門西框、東門北框；石記鐵鋪改東框（見 questions）',
-   'roof_lift': {'buildings': ['hy_smith'], 'roof_alpha': 0, 'cut_walls': ['S', 'E'], 'cut_h': 0.54, 'fade_s': 0.25, 'door_leaf_cut': 0.54},
+   'door_states_deg': {'closed': 0, 'half': 50, 'open': 100}, 'door_half_note': '半開 50° 純畫面；判定固定規則縫 0.5 置中（數值 N5）。AD 偏好 60°，由 UIUX 定（A2 待定）',
+   'hinge_default': '南門西框、東門北框；石記鐵鋪改東框（AD A3 同意），門片貼圖左右鏡像',
+   'roof_lift': {'buildings': ['hy_smith'], 'roof_alpha': 0, 'cut_walls': ['S', 'E'], 'cut_h': 0.54, 'fade_s': 0.25, 'door_leaf_cut': 0.54, 'door_leaf_cap': '掀頂時門片頂面沿用牆帽材質 wallcap（佔位 #aea48f，AD A4）'},
    'fade_others': {'alpha': 0.32, 'max_at_once': 2, 'click_through_below_alpha': 0.5},
    'src': 'art-refs-e3-stage1.md:222-263；NOTES.md:387-436'},
+ 'material_slots': MATERIAL_SLOTS,
+ 'palette': {'note': 'AD：調色盤可能變（灰漿、陰影偏暖）→ 色值集中在這裡；shl_geom.py、contrast_calc.py 都讀這一節，改色只改一處再重跑',
+   'ad_source': AD_PAL_PATH, 'ad_source_loaded': bool(AP), 'scene': SCENE_PAL, 'scene_accent': SCENE_ACCENT, 'overlay_ui': OVERLAY_UI_PAL,
+   'ad_banned_cool_conflict': '注意：AD 色票 banned_cool 含 #2e2218（鐵鋪牆地木不准用），A1 卻指定煙罩佔位 #2e2218；煙罩是煙／鐵器、不算牆地木，先照 A1，請 AD 確認'},
+ 'masonry_texture': {'src': 'AD 2026-12-02', 'master_px': 32, 'course_h_px_allowed': [4, 8, 16], 'stone_widths_sum_per_course': 32,
+   'grout': ap('mortar_grout', '#47423c'), 'grout_ref': AD_PAL_PATH + ' → mortar_grout（色值有變就以該檔為準）',
+   'whitebox_impl': 'shl_geom.tex_pixels：wall_smith 用層高 8、每層石寬 [12,10,10]／[6,12,10,4] 交錯，縫 1 px'},
  'performance': {
    'fps': {'real_gpu_avg': 60, 'no_gpu': '能玩：平均 ≥30、最低 ≥20（e3-slice-spec.md:87）', 'frame_ms_soft': 22},
    'baseline_stage0': {'yaw45_soft_avg_fps': 14.0, 'min_fps': 3.8, 'calls': 239, 'tris': 8521, 'src': 'engineer-estimate.md:2084；stage0/measure.txt'},
@@ -87,11 +154,15 @@ P = {
      '地皮＋街＋廣場（合併）': 3, '階地＋石階（合併）': 2, '13 棟外殼（跨棟同材質合併：牆 4、屋頂 3、門窗框 3、匾額 1）': 11,
      '門扇（13 片，Instanced）': 1, '道具（窯 3、井、牌坊、稅卡、爐棚、橫木、委託板，同材質合併）': 8, '柵欄（Instanced）': 1,
      '燈柱＋燈籠（Instanced）': 2, '光池貼片（合併）': 1, '人物立牌（圖集合批）': 3, '腳影（Instanced）': 1, '樹／薄片立牌（Instanced）': 4,
-     '石記鐵鋪室內': 12, '陰影 pass（靜態，不每幀重畫）': 0, '後製': 4, '視野格': 1, '保留給 UI／特效': 20},
-   'draw_calls_est_total': 74, 'triangles_max': 30000, 'triangles_est': '12k–18k（白模 2.6k＋細節，估）',
+     '石記鐵鋪室內': 5, '陰影 pass（靜態，不每幀重畫）': 0, '後製': 4, '視野格': 1, '保留給 UI／特效': 20},
+   'draw_calls_est_total': 67, 'triangles_max': 30000, 'triangles_est': '12k–18k（白模 2.8k＋細節，估）',
+   'measured_pr50': {'src': 'PR #50（e6aafe3）雲端 Blender 4.2.23 Cycles；工程師回報', 'town_tris': 2594, 'interior_tris': 586, 'textures': '30 張 32×32，約 120 KB',
+     'interior_primitives': 54, 'interior_materials': 16, 'town_primitives': 257, 'town_primitives_merged_est': 30, 'note': '室內 54 primitive 超過 12 call 上限 → v1.1 改 atlas'},
+   'expected_v11': {'src': 'three.js 直建合併後的目標（第 1 段不用 Blender，mumi 2026-12-02 17:44 決定）；三角形照 furniture-parts.json＋layout 算',  'interior_tris': 596, 'interior_primitives': 5, 'interior_calls_target': 8, 'town_calls_target_merged': 30, 'interior_textures': '4 張：floor_smith、wall_smith 32×32＋atlas_props 256×128＋atlas_emit 256×64（GPU 約 200 KB）',
+     'town_tris': 2796, 'town_primitives_unmerged': 330, 'town_primitives_merged': 20, 'delta': '+202 三角：T2 欄杆／坡邊約 +130、街道改不重疊頂面、門片牆帽 +10；call：室內 54→目標 ≤8（atlas 估 5），全鎮 257→目標 ≈30（估 20）'},
    'textures_max': {'count': 150, 'mb': 20, 'src': 'e3-slice-spec.md:87'}, 'render_targets_mb_est': {'shadow_2048_depth': 16, 'lowres_rt_halffloat': 0.37, 'quarter_x2': 0.05},
    'part_tri_max': {'forge_v1': 160, 'anvil_v1': 96, 'shelf_v1_3tier': 120, 'shelf_v1_2tier': 100, 'counter_v1': 72, 'bucket_v1': 96, 'building_shell_each': 600, 'standee': 2, 'door_leaf': 12},
-   'smith_interior': {'calls_max': 12, 'tris_max': 1500, 'whitebox_tris': 586},
+   'smith_interior': {'calls_max': 12, 'calls_target': 8, 'tris_max': 1500, 'whitebox_tris': 596},
    'measure': '同機、同鏡位、走動 20 秒；renderer.info 分類 call（e3-slice-spec.md:82,87）'},
 }
 os.makedirs(os.path.dirname(OUT), exist_ok=True)

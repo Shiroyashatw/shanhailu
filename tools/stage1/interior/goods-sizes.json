@@ -1,0 +1,140 @@
+{
+ "_說明": "貨品原圖尺寸表（1 原圖 px＝1 低解析 px＝螢幕 3×3）。改這裡後跑 python3 tools/relayout_goods.py 一鍵重算貨位、點擊框、遮擋，再跑 make_docs_tables.py。",
+ "version": "2026-12-02 17:5x（AD 定案 goods-final-sizes.md）",
+ "rules": {
+  "long_side_max_src_px": 12,
+  "upright_height_max_src_px": {
+   "M": 9,
+   "W": 11,
+   "C": null,
+   "flat": null
+  },
+  "upright_height_note": "直立高度受層板淨高限制：M 架淨高 0.74（≤9 px）、W 架下層淨高 1.07（≤11 px，AD 依 v1.1 加高後的架算）；櫃檯與平放不限。「橫放」＝寬大於高的直立立牌（landscape），長槍是平放貼片",
+  "wide_clickbox": "寬 >10 原圖 px（>30 螢幕 px）的貨，點擊框放大到蓋住整件（max(32, 螢幕寬)×max(32, 螢幕高)）；相鄰框仍不重疊",
+  "small_min_src_px": 6,
+  "long_side_note": "「長邊 ≥24 px」只適用 48×24 大圖，已從場景規則拿掉（mumi D 案）"
+ },
+ "items": {
+  "鐵鎚": {
+   "src": [
+    12,
+    6
+   ],
+   "kind": "billboard",
+   "status": "AD 定案（橫放，M1）"
+  },
+  "短刃": {
+   "src": [
+    12,
+    5
+   ],
+   "kind": "billboard",
+   "status": "AD 定案（橫放，M2；已有實圖）"
+  },
+  "木盾": {
+   "src": [
+    12,
+    9
+   ],
+   "kind": "billboard",
+   "status": "AD 定案（橫放，M3）"
+  },
+  "皮甲": {
+   "src": [
+    11,
+    11
+   ],
+   "kind": "billboard",
+   "status": "AD 定案（直立，W1）"
+  },
+  "長槍": {
+   "src": [
+    20,
+    5
+   ],
+   "kind": "decal_along_shelf",
+   "status": "AD 定案（平放，W2；已有實圖）"
+  },
+  "鐵鎚（直）": {
+   "src": [
+    7,
+    12
+   ],
+   "kind": "billboard",
+   "status": "AD 定案（直立，櫃檯）"
+  }
+ },
+ "names": "名稱照 data.js：hammer 鐵鎚、blade_short 短刃、buckler 木盾、leather 皮甲、spear 長槍（GD-05 舊簡稱 錘／短刃／盾／皮甲／矛）",
+ "assign_default": [
+  {
+   "shelf": "M",
+   "tier": 1,
+   "items": [
+    "鐵鎚",
+    "鐵鎚"
+   ]
+  },
+  {
+   "shelf": "M",
+   "tier": 2,
+   "items": [
+    "短刃",
+    "短刃"
+   ]
+  },
+  {
+   "shelf": "M",
+   "tier": 3,
+   "items": [
+    "木盾",
+    "木盾"
+   ]
+  },
+  {
+   "shelf": "W",
+   "tier": 1,
+   "items": [
+    "皮甲",
+    "皮甲"
+   ]
+  },
+  {
+   "shelf": "W",
+   "tier": 2,
+   "items": [
+    "長槍"
+   ]
+  },
+  {
+   "shelf": "C",
+   "tier": null,
+   "items": [
+    "鐵鎚（直）"
+   ]
+  }
+ ],
+ "slots": {
+  "M1": [
+   0.5,
+   1.63
+  ],
+  "M2": [
+   0.5,
+   1.63
+  ],
+  "M3": [
+   0.5,
+   1.63
+  ],
+  "W1": [
+   2.3,
+   3.35
+  ],
+  "C": [
+   4.55,
+   2.4
+  ]
+ },
+ "slots_note": "貨位（局部 z；櫃檯為 [x,z]）。2026-12-02 照 AD 定案尺寸重排：M 架 0.55／1.60→0.50／1.63（36 px 寬框才不互疊）；W1-b 3.40→3.35（離南牆切口，免被擋）；C1 (4.70,2.80)→(4.55,2.40)（免和 M1-b 框互疊）。W1-a 2.30 的圖邊超出架端 0.01 單位（<1 px），可接受",
+ "decision": "已定（mumi D 案，2026-12-02 17:59）：架上小圖原圖約 12–14 px（仍受直立高度 M ≤9、W ≤11），hover 或點擊跳 48×24 大圖；大圖走 UI 層，不進 RT.low，渲染成本約 0"
+}

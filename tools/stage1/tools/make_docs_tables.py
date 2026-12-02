@@ -9,9 +9,9 @@ SN = {'full': '全擋', 'half': '半擋 ×0.6', 'none': '不擋'}
 for f in I['furniture']:
     b = f['box_local']; s = f['size']
     o.append('| %s | %s | `%s` | %s | %.4g–%.4g × %.4g–%.4g | %.3g×%.3g×%.3g | **%.2f** | %s | %s / %d° | %s |' % (f['id'], f['name'], f['part'], '、'.join('(%d,%d)' % tuple(c) for c in f['cells_grid']), b['x0'], b['x1'], b['z0'], b['z1'], s['w'], s['d'], s['h'], f['height'], SN[f['sight']], f['facing'], f['rotY_deg'], f['note']))
-o.append('\n### 貨品表（10 件）\n\n| id | 貨 | 放在 | 層 | 錨點 world (x,y,z) | 圖 px | 大小（單位） | 螢幕長邊 px | 可點的站格 (c,r) |\n|---|---|---|---|---|---|---|---|---|')
+o.append('\n### 貨品表（10 件）\n\n| id | 貨 | 放在 | 層 | 錨點 world (x,y,z) | 原圖 px | 螢幕 px | 大小（單位） | 螢幕長邊 px | 可點的站格 (c,r) |\n|---|---|---|---|---|---|---|---|---|---|')
 for g in I['goods']:
-    o.append('| %s | %s | %s | %s | (%.3f, %.2f, %.3f) | %d×%d | %.3f×%.3f | %.1f | %s |' % (g['id'], g['item'], g['on'], g['tier'] or '櫃面', *g['anchor_world'], *g['sprite_px'], *g['size_units'], g['screen_long_px'], '、'.join('(%d,%d)' % tuple(c) for c in g['pick_cells_grid'])))
+    o.append('| %s | %s | %s | %s | (%.3f, %.2f, %.3f) | %d×%d | %d×%d | %.3f×%.3f | %.1f | %s |' % (g['id'], g['item'], g['on'], g['tier'] or '櫃面', *g['anchor_world'], *g['source_px'], *g['sprite_px'], *g['size_units'], g['screen_long_px'], '、'.join('(%d,%d)' % tuple(c) for c in g['pick_cells_grid'])))
 # 視線測試
 WK = list(I['sight_tests'][0]['results'].keys())
 short = {'掌櫃 面西（看店）': '掌櫃 W', '掌櫃 面南（接客）': '掌櫃 S', '學徒 面北（打鐵）': '學徒 N', '窗外路人 c36 r24 面西': '窗外 (36,24)',

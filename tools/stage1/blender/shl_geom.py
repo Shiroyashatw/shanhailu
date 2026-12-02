@@ -79,7 +79,7 @@ PARTS_SPEC = {
     'forge_v1':        dict(name='爐（含風箱、煙罩）', size=(0.8125, 2.61, 0.8125), tri_max=160, cells=(1, 1), sight='full', h_class='≥1.2 全擋'),
     'anvil_v1':        dict(name='砧', size=(0.55, 0.55, 0.35), tri_max=96, cells=(1, 1), sight='none', h_class='≤0.6 不擋'),
     'shelf_v1_3tier':  dict(name='貨架 3 層（長 1.8125）', size=(1.8125, 2.00, 0.60), tri_max=120, cells=(2, 1), sight='full', h_class='≥1.2 全擋'),
-    'shelf_v1_2tier':  dict(name='貨架 2 層（長 1.7625）', size=(1.7625, 1.34, 0.60), tri_max=100, cells=(2, 1), sight='full', h_class='≥1.2 全擋'),
+    'shelf_v1_2tier':  dict(name='貨架 2 層（長 1.7625）', size=(1.7625, 1.52, 0.60), tri_max=100, cells=(2, 1), sight='full', h_class='≥1.2 全擋'),
     'counter_v1':      dict(name='櫃檯', size=(0.7625, 0.80, 0.70), tri_max=72, cells=(1, 1), sight='half', h_class='0.6–1.2 半擋'),
     'bucket_v1':       dict(name='淬火桶', size=(0.554, 0.50, 0.554), tri_max=96, cells=(1, 1), sight='none', h_class='≤0.6 不擋'),
 }
@@ -100,7 +100,7 @@ def part_meshes(pid, origin=(0, 0, 0)):
         M.append(box('anvil_face', 'iron', -0.24, 0.43, -0.12, 0.24, 0.55, 0.12, o))
         M.append(box('anvil_horn', 'iron', 0.24, 0.46, -0.06, 0.31, 0.54, 0.06, o, skip=('w',)))
     elif pid in ('shelf_v1_3tier', 'shelf_v1_2tier'):
-        L, H, D = PARTS_SPEC[pid]['size']; tiers = [0.34, 1.17, 2.00] if pid.endswith('3tier') else [0.36, 1.34]
+        L, H, D = PARTS_SPEC[pid]['size']; tiers = [0.34, 1.17, 2.00] if pid.endswith('3tier') else [0.36, 1.52]
         hx, hz = L / 2, D / 2
         M.append(box('shelf_back', 'wood_dark', -hx, 0, -hz, hx, H, -hz + 0.06, o, skip=('n', 'bottom')))
         for s in (-1, 1):
@@ -142,12 +142,24 @@ MATERIALS = {
     'wb_fence': ['#3a3a36'] * 4, 'wb_door': ['#2b2b29'] * 4, 'wb_lamp': ['#f0a800'] * 4, 'wb_stair': ['#d6d5cf'] * 4,
     'wb_skirt': ['#e6e4de'] * 4,
 }
+MATERIALS.update({'grout': ['#47423c'] * 4, 'wb_rail': ['#3a3a36'] * 4})
+# 色值單一出處：params/stage1-params.json → palette.scene（由 tools/make_params.py 從 AD 色票產生）。有就覆蓋上面的備用值。
+import os as _os, json as _json
+_PARAMS = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'params', 'stage1-params.json')
+try:
+    _P = _json.load(open(_PARAMS, encoding='utf-8'))
+    MATERIALS.update(_P.get('palette', {}).get('scene', {}))
+    MASONRY = _P.get('masonry_texture', {})
+except Exception:
+    MASONRY = {}
+PALETTE_FROM_PARAMS = bool(MASONRY)
 EMISSIVE = {'fire': 1.6, 'fire_core': 2.2, 'wb_lamp': 1.0}
 TEX = 32   # 每種材質一張 32×32（＝2×2 單位）母檔，NEAREST、REPEAT
 
 def tex_pixels(mat, size=TEX, seed=7):
     """色票內雜訊（同現有 repTex 作法）：回傳 RGBA 0–1 平面陣列（列優先、由下往上）。"""
     pal = MATERIALS[mat]; rgb = [tuple(int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)) for h in pal]
+    gh = MATERIALS['grout'][0]; grout = tuple(int(gh[i:i + 2], 16) / 255 for i in (1, 3, 5))
     px = []; s = (hash(mat) ^ seed) & 0xffffffff
     for y in range(size):
         for x in range(size):
@@ -155,8 +167,129 @@ def tex_pixels(mat, size=TEX, seed=7):
             k = 2 if r < 70 else (1 if r < 85 else (3 if r < 95 else 0))
             if mat.startswith('wood') or mat.startswith('plank'):
                 k = 0 if y % 8 == 0 else k                   # 木板縫
+            if mat == 'wall_smith' and _is_grout(x, y, size):
+                px += [*grout, 1.0]; continue
             px += [*rgb[k], 1.0]
     return px
+
+# 磚縫（AD 2026-12-02）：母檔 32×32；層高 4／8／16 皆可，這裡用 8；每層石寬和＝32；縫 1 px（色 grout＝AD mortar_grout）
+COURSE_H = 8
+COURSE_WIDTHS = [[12, 10, 10], [6, 12, 10, 4]]   # 每層和都是 32，交錯排
+def _is_grout(x, y, size=32):
+    if y % COURSE_H == 0: return True
+    row = (y // COURSE_H) % len(COURSE_WIDTHS); acc = 0
+    for wdt in COURSE_WIDTHS[row]:
+        if x == acc % size: return True
+        acc += wdt
+    return False
+assert all(sum(r) == 32 for r in COURSE_WIDTHS) and COURSE_H in (4, 8, 16)
+
+# ---------------- 台基邊（UIUX U6）：坡邊（楔形）與欄杆
+def wedge(name, mat, x0, z0, x1, z1, h, down, origin=(0, 0, 0)):
+    """坡邊：在 [x0,x1]×[z0,z1] 內，高 h 往 down 方向（'w','e','n','s'）斜降到 0。斜面＋兩端三角＋背面（貼台地那側）省略。"""
+    m = Mesh(name, mat)
+    if down == 'w':   a, b, c, d = (x0, 0, z1), (x1, h, z1), (x1, h, z0), (x0, 0, z0); tri1 = [(x0, 0, z1), (x1, 0, z1), (x1, h, z1)]; tri2 = [(x1, 0, z0), (x0, 0, z0), (x1, h, z0)]
+    elif down == 'n': a, b, c, d = (x0, h, z1), (x1, h, z1), (x1, 0, z0), (x0, 0, z0); tri1 = [(x0, 0, z0), (x0, 0, z1), (x0, h, z1)]; tri2 = [(x1, 0, z1), (x1, 0, z0), (x1, h, z1)]
+    elif down == 'e': a, b, c, d = (x0, h, z1), (x1, 0, z1), (x1, 0, z0), (x0, h, z0); tri1 = [(x0, 0, z1), (x1, 0, z1), (x0, h, z1)]; tri2 = [(x1, 0, z0), (x0, 0, z0), (x0, h, z0)]
+    else:             a, b, c, d = (x0, 0, z1), (x1, 0, z1), (x1, h, z0), (x0, h, z0); tri1 = [(x0, 0, z0), (x0, 0, z1), (x0, h, z0)]; tri2 = [(x1, 0, z1), (x1, 0, z0), (x1, h, z0)]
+    add_quad(m, a, b, c, d, origin)
+    for tri in (tri1, tri2):
+        i = len(m.v); m.v += tri; m.f.append((i, i + 1, i + 2)); m.uv.append([((p[0] + p[2] + origin[0] + origin[2]) * PPU, (p[1] + origin[1]) * PPU) for p in tri])
+    return m
+
+def railing(name, mat, p0, p1, y0, h=0.60, post=0.08, rail=0.06, spacing=1.0, origin=(0, 0, 0)):
+    """欄杆：沿 p0→p1（x,z，軸對齊）每 spacing 一根柱＋頂橫木＋中橫木。回傳 Mesh 列表。"""
+    (ax, az), (bx, bz) = p0, p1; L = math.hypot(bx - ax, bz - az); n = max(1, round(L / spacing)); M = []
+    ux, uz = (bx - ax) / L, (bz - az) / L; hp = post / 2; hr = rail / 2
+    for k in range(n + 1):
+        x, z = ax + ux * L * k / n, az + uz * L * k / n
+        M.append(box(name + '_post%d' % k, mat, x - hp, y0, z - hp, x + hp, y0 + h, z + hp, origin, skip=('bottom',)))
+    for yy in (h - rail, h * 0.45):
+        if abs(ux) > 0.5: M.append(box(name + '_rail', mat, min(ax, bx), y0 + yy, az - hr, max(ax, bx), y0 + yy + rail, az + hr, origin, skip=('w', 'e')))
+        else: M.append(box(name + '_rail', mat, ax - hr, y0 + yy, min(az, bz), ax + hr, y0 + yy + rail, max(az, bz), origin, skip=('n', 's')))
+    return M
+
+def terrace_edge_meshes(t, level_h, gx=lambda c: c - 22, gz=lambda r: r - 18):
+    """依 layout terraces[].edge_treatment 產生坡邊與欄杆（世界座標）。台地本體由呼叫端照 edge_treatment.body_inset 縮進後再建。"""
+    et = t.get('edge_treatment');  M = []
+    if not et: return M
+    h = t['level'] * level_h; c0, r0, c1, r1 = t['c0'], t['r0'], t['c0'] + t['w'], t['r0'] + t['d']; s = et['slope_run']
+    for side in et['slope_sides']:
+        if side == 'W': M.append(wedge('t2_slope_W', 'wb_terrace', gx(c0), gz(r0), gx(c0) + s, gz(r1), h, 'w'))
+        if side == 'N': M.append(wedge('t2_slope_N', 'wb_terrace', gx(c0) + (s if 'W' in et['slope_sides'] else 0), gz(r0), gx(c1), gz(r0) + s, h, 'n'))
+    for seg in et['railings']:
+        (xa, za), (xb, zb) = seg['from_world'], seg['to_world']
+        M += railing('t2_rail_' + seg['side'], 'wb_fence', (xa, za), (xb, zb), h, et['railing_h'])
+    return M
+
+def door_leaf_cap(leaf_w=1.0, thick=0.06, y=0.54, cap=0.02):
+    """掀頂時門片頂面牆帽（AD A4）：門片座標（樞軸在原點、往 −x 長 leaf_w）。"""
+    return box('door_leaf_cap', 'wallcap', -leaf_w, y, -thick / 2, 0, y + cap, thick / 2, skip=('bottom',))
+
+# ---------------- 室內 atlas（工程決定 2026-12-02：室內 ≤8 call）
+# 重複鋪滿的大面（地板 floor_smith、牆 wall_smith）保留各自材質（NEAREST 的 atlas 不能 repeat）；
+# 小件（家具、門片、窗框、煙罩、牆帽、貨品佔位）合成 ATLAS_PROPS；自發光（爐火、爐核、燈、門縫）合成 ATLAS_EMIT。
+# 每格 32×32 母檔＋四周 2 px 複製邊（36×36）；UV 改成「每面從格原點起算」的非 repeat UV，超過 32 px 的面等比壓進格內（報告會列出）。
+REPEAT_MATS = ('floor_smith', 'wall_smith')
+EMIT_MATS = ('fire', 'fire_core', 'wb_lamp', 'door_slit')
+ATLAS_PAD = 2
+MATERIALS.setdefault('door_slit', ['#ffb060'] * 4)
+EMISSIVE.setdefault('door_slit', 1.2)
+def atlas_group(mat):
+    if mat in REPEAT_MATS: return mat
+    if mat in EMIT_MATS: return 'atlas_emit'
+    if mat.startswith('wb_'): return mat          # 全鎮白模材質不進室內 atlas
+    return 'atlas_props'
+
+def _pow2(n):
+    p = 1
+    while p < n: p *= 2
+    return p
+
+def build_atlas(mats, cell=TEX, pad=ATLAS_PAD, max_w=256):
+    """回傳 dict(w,h,pixels(RGBA 0–1，列優先、由下往上),rects={mat:(x0,y0) 母檔左下角 px})。純 Python，可本機測。"""
+    step = cell + 2 * pad; cols = max(1, min(len(mats), max_w // step)); rows = (len(mats) + cols - 1) // cols
+    W, H = _pow2(cols * step), _pow2(rows * step)
+    buf = [0.0] * (W * H * 4); rects = {}
+    for k, m in enumerate(mats):
+        cx, cy = (k % cols) * step, (k // cols) * step
+        tp = tex_pixels(m, cell)
+        for y in range(-pad, cell + pad):
+            for x in range(-pad, cell + pad):
+                sx, sy = min(max(x, 0), cell - 1), min(max(y, 0), cell - 1)     # 複製邊
+                si = (sy * cell + sx) * 4; di = ((cy + pad + y) * W + (cx + pad + x)) * 4
+                buf[di:di + 4] = tp[si:si + 4]
+        rects[m] = (cx + pad, cy + pad)
+    return dict(w=W, h=H, pixels=buf, rects=rects, cell=cell, pad=pad)
+
+def atlas_face_uv(uvs, rect, atlas_w, atlas_h, cell=TEX, inset=0.5):
+    """uvs：一個面的貼圖 px 座標（世界對齊）。改成從格原點起算、不跨格；回傳 (0–1 UV 列表, 縮放比)。"""
+    us = [u for u, _ in uvs]; vs = [v for _, v in uvs]; u0, v0 = min(us), min(vs)
+    ext = max(max(us) - u0, max(vs) - v0, 1e-9); room = cell - 2 * inset
+    k = min(1.0, room / ext)
+    out = [((rect[0] + inset + (u - u0) * k) / atlas_w, (rect[1] + inset + (v - v0) * k) / atlas_h) for u, v in uvs]
+    return out, k
+
+def atlas_self_test():
+    mats = sorted({m.mat for pid in PARTS_SPEC for m in part_meshes(pid)} | {'wallcap', 'smokeband', 'plank', 'iron'})
+    props = [m for m in mats if atlas_group(m) == 'atlas_props']; emit = [m for m in mats + ['wb_lamp', 'door_slit'] if atlas_group(m) == 'atlas_emit']
+    A = build_atlas(props); E = build_atlas(sorted(set(emit)))
+    worst = 1.0; n = 0
+    for pid in PARTS_SPEC:
+        for m in part_meshes(pid):
+            if atlas_group(m.mat) != 'atlas_props': continue
+            for uv in m.uv:
+                out, k = atlas_face_uv(uv, A['rects'][m.mat], A['w'], A['h']); worst = min(worst, k); n += 1
+                x0, y0 = A['rects'][m.mat]
+                for u, v in out:
+                    assert x0 / A['w'] - 1e-9 <= u <= (x0 + TEX) / A['w'] + 1e-9 and y0 / A['h'] - 1e-9 <= v <= (y0 + TEX) / A['h'] + 1e-9, (pid, m.name)
+    # 複製邊檢查：pad 區像素＝相鄰邊像素
+    for m, (x0, y0) in A['rects'].items():
+        W = A['w']; px = A['pixels']
+        for y in range(TEX):
+            assert px[((y0 + y) * W + x0 - 1) * 4:((y0 + y) * W + x0 - 1) * 4 + 4] == px[((y0 + y) * W + x0) * 4:((y0 + y) * W + x0) * 4 + 4]
+    return dict(props_atlas=[A['w'], A['h']], props_mats=props, emit_atlas=[E['w'], E['h']], emit_mats=sorted(set(emit)), faces_checked=n, worst_scale=round(worst, 3),
+                bytes_rgba8=A['w'] * A['h'] * 4 + E['w'] * E['h'] * 4)
 
 def self_test():
     out = {}
@@ -180,4 +313,5 @@ def self_test():
     return out
 
 if __name__ == '__main__':
-    import json; print(json.dumps(self_test(), ensure_ascii=False, indent=1))
+    import json; r = self_test(); r['_atlas'] = atlas_self_test(); r['_palette_from_params'] = PALETTE_FROM_PARAMS
+    print(json.dumps(r, ensure_ascii=False, indent=1))
