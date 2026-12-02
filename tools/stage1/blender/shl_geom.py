@@ -1,0 +1,183 @@
+# -*- coding: utf-8 -*-
+"""《山海錄》第 1 段：純 Python 幾何（不依賴 bpy，可在本機單測）。
+座標用 three.js 慣例：x 東、y 上、z 南；1 單位＝1 格。Blender 端再轉 (X=x, Y=-z, Z=y)。
+UV：世界對齊平面投影，PPU 16（1 單位＝16 貼圖像素），u,v 以「貼圖像素」為單位回傳，貼圖尺寸由材質決定後再除。
+"""
+import math
+PPU = 16
+
+class Mesh:
+    def __init__(self, name, mat):
+        self.name, self.mat = name, mat
+        self.v, self.f, self.uv = [], [], []      # uv：每個面一組（貼圖像素）
+    def tris(self): return sum(len(f) - 2 for f in self.f)
+    def bbox(self):
+        xs, ys, zs = zip(*self.v); return (min(xs), min(ys), min(zs), max(xs), max(ys), max(zs))
+
+def _uv_for(p, n, origin):
+    x, y, z = (p[0] + origin[0], p[1] + origin[1], p[2] + origin[2])   # 世界座標對齊（零件放好後連續）
+    ax = max(range(3), key=lambda k: abs(n[k]))
+    if ax == 0: return (z * PPU * (-1 if n[0] > 0 else 1), y * PPU)
+    if ax == 2: return (x * PPU * (1 if n[2] > 0 else -1), y * PPU)
+    return (x * PPU, -z * PPU)
+
+def add_quad(m, a, b, c, d, origin=(0, 0, 0)):
+    i = len(m.v); m.v += [a, b, c, d]
+    ux, uy, uz = (b[k] - a[k] for k in range(3)); vx, vy, vz = (d[k] - a[k] for k in range(3))
+    n = (uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx)
+    m.f.append((i, i + 1, i + 2, i + 3)); m.uv.append([_uv_for(p, n, origin) for p in (a, b, c, d)])
+
+def box(name, mat, x0, y0, z0, x1, y1, z1, origin=(0, 0, 0), skip=()):
+    """六面方塊；skip 可省略看不到的面（'bottom','top','n','s','e','w'）。面朝外、逆時針。"""
+    m = Mesh(name, mat)
+    P = lambda x, y, z: (x, y, z)
+    faces = {
+        'top':    (P(x0, y1, z1), P(x1, y1, z1), P(x1, y1, z0), P(x0, y1, z0)),
+        'bottom': (P(x0, y0, z0), P(x1, y0, z0), P(x1, y0, z1), P(x0, y0, z1)),
+        's':      (P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1)),
+        'n':      (P(x1, y0, z0), P(x0, y0, z0), P(x0, y1, z0), P(x1, y1, z0)),
+        'e':      (P(x1, y0, z1), P(x1, y0, z0), P(x1, y1, z0), P(x1, y1, z1)),
+        'w':      (P(x0, y0, z0), P(x0, y0, z1), P(x0, y1, z1), P(x0, y1, z0)),
+    }
+    for k, q in faces.items():
+        if k not in skip: add_quad(m, *q, origin=origin)
+    return m
+
+def cylinder(name, mat, cx, cz, r, y0, y1, seg=8, origin=(0, 0, 0), caps=True):
+    m = Mesh(name, mat)
+    pts = [(cx + r * math.cos(2 * math.pi * k / seg + math.pi / seg), cz + r * math.sin(2 * math.pi * k / seg + math.pi / seg)) for k in range(seg)]
+    for k in range(seg):
+        (ax, az), (bx, bz) = pts[k], pts[(k + 1) % seg]
+        add_quad(m, (bx, y0, bz), (ax, y0, az), (ax, y1, az), (bx, y1, bz), origin)
+    if caps:
+        i = len(m.v); m.v += [(x, y1, z) for x, z in pts][::-1]; m.f.append(tuple(range(i, i + seg)))
+        m.uv.append([((x + origin[0]) * PPU, -(z + origin[2]) * PPU) for x, z in pts][::-1])
+    return m
+
+def gable_roof(name, mat, x0, z0, x1, z1, y, rise, over=0.25, ridge_axis='x', origin=(0, 0, 0)):
+    """雙坡屋頂（白模用）：兩坡面＋兩山牆三角。"""
+    m = Mesh(name, mat)
+    x0 -= over; x1 += over; z0 -= over; z1 += over
+    if ridge_axis == 'x':
+        zm = (z0 + z1) / 2
+        add_quad(m, (x0, y, z1), (x1, y, z1), (x1, y + rise, zm), (x0, y + rise, zm), origin)
+        add_quad(m, (x1, y, z0), (x0, y, z0), (x0, y + rise, zm), (x1, y + rise, zm), origin)
+        for xx, s in ((x0, -1), (x1, 1)):
+            i = len(m.v); tri = [(xx, y, z0), (xx, y, z1), (xx, y + rise, zm)] if s < 0 else [(xx, y, z1), (xx, y, z0), (xx, y + rise, zm)]
+            m.v += tri; m.f.append((i, i + 1, i + 2)); m.uv.append([((p[2] + origin[2]) * PPU, (p[1] + origin[1]) * PPU) for p in tri])
+    else:
+        xm = (x0 + x1) / 2
+        add_quad(m, (x1, y, z1), (x1, y, z0), (xm, y + rise, z0), (xm, y + rise, z1), origin)
+        add_quad(m, (x0, y, z0), (x0, y, z1), (xm, y + rise, z1), (xm, y + rise, z0), origin)
+        for zz, s in ((z0, -1), (z1, 1)):
+            i = len(m.v); tri = [(x1, y, zz), (x0, y, zz), (xm, y + rise, zz)] if s < 0 else [(x0, y, zz), (x1, y, zz), (xm, y + rise, zz)]
+            m.v += tri; m.f.append((i, i + 1, i + 2)); m.uv.append([((p[0] + origin[0]) * PPU, (p[1] + origin[1]) * PPU) for p in tri])
+    return m
+
+# ---------------- 家具零件（零件座標：原點＝底面中心；前面朝 +z（南）；放置時 rotation.y＝rotY）
+PARTS_SPEC = {
+    'forge_v1':        dict(name='爐（含風箱、煙罩）', size=(0.8125, 2.61, 0.8125), tri_max=160, cells=(1, 1), sight='full', h_class='≥1.2 全擋'),
+    'anvil_v1':        dict(name='砧', size=(0.55, 0.55, 0.35), tri_max=96, cells=(1, 1), sight='none', h_class='≤0.6 不擋'),
+    'shelf_v1_3tier':  dict(name='貨架 3 層（長 1.8125）', size=(1.8125, 2.00, 0.60), tri_max=120, cells=(2, 1), sight='full', h_class='≥1.2 全擋'),
+    'shelf_v1_2tier':  dict(name='貨架 2 層（長 1.7625）', size=(1.7625, 1.34, 0.60), tri_max=100, cells=(2, 1), sight='full', h_class='≥1.2 全擋'),
+    'counter_v1':      dict(name='櫃檯', size=(0.7625, 0.80, 0.70), tri_max=72, cells=(1, 1), sight='half', h_class='0.6–1.2 半擋'),
+    'bucket_v1':       dict(name='淬火桶', size=(0.554, 0.50, 0.554), tri_max=96, cells=(1, 1), sight='none', h_class='≤0.6 不擋'),
+}
+def part_meshes(pid, origin=(0, 0, 0)):
+    o = origin; M = []
+    if pid == 'forge_v1':
+        w, d = 0.8125, 0.8125; hx, hz = w / 2, d / 2
+        M.append(box('forge_base', 'stone_dark', -hx, 0, -hz, hx, 0.16, hz, o, skip=('bottom',)))
+        M.append(box('forge_body', 'stone', -hx + 0.03, 0.16, -hz + 0.03, hx - 0.03, 0.95, hz - 0.03, o, skip=('bottom',)))
+        M.append(box('forge_coal', 'fire', -hx + 0.14, 0.95, -hz + 0.14, hx - 0.14, 1.00, hz - 0.14, o, skip=('bottom',)))
+        M.append(box('forge_mouth', 'fire_core', -0.18, 0.40, hz - 0.03, 0.18, 0.62, hz - 0.02, o, skip=('bottom', 'n')))
+        M.append(box('forge_hood', 'stone_dark', -hx, 1.60, -hz, hx, 1.95, 0.15, o, skip=('n',)))
+        M.append(box('forge_flue', 'soot', -0.22, 1.95, -hz, 0.22, 2.61, -0.05, o, skip=('n', 'bottom')))
+        M.append(box('bellows', 'wood', hx - 0.20, 0.20, -0.18, hx + 0.0, 0.42, 0.18, o, skip=('bottom', 'w')))
+    elif pid == 'anvil_v1':
+        M.append(box('anvil_stump', 'wood', -0.175, 0, -0.175, 0.175, 0.35, 0.175, o, skip=('bottom',)))
+        M.append(box('anvil_waist', 'iron', -0.10, 0.35, -0.08, 0.10, 0.43, 0.08, o, skip=('bottom',)))
+        M.append(box('anvil_face', 'iron', -0.24, 0.43, -0.12, 0.24, 0.55, 0.12, o))
+        M.append(box('anvil_horn', 'iron', 0.24, 0.46, -0.06, 0.31, 0.54, 0.06, o, skip=('w',)))
+    elif pid in ('shelf_v1_3tier', 'shelf_v1_2tier'):
+        L, H, D = PARTS_SPEC[pid]['size']; tiers = [0.34, 1.17, 2.00] if pid.endswith('3tier') else [0.36, 1.34]
+        hx, hz = L / 2, D / 2
+        M.append(box('shelf_back', 'wood_dark', -hx, 0, -hz, hx, H, -hz + 0.06, o, skip=('n', 'bottom')))
+        for s in (-1, 1):
+            x0 = -hx if s < 0 else hx - 0.06
+            M.append(box('shelf_post', 'wood', x0, 0, -hz, x0 + 0.06, H, -hz + 0.15, o, skip=('bottom',)))
+        for t in tiers:
+            M.append(box('shelf_board', 'wood', -hx, t - 0.09, -hz + 0.06, hx, t, hz, o, skip=('n',)))
+    elif pid == 'counter_v1':
+        w, h, d = PARTS_SPEC[pid]['size']; hx, hz = w / 2, d / 2
+        M.append(box('counter_kick', 'wood_dark', -hx + 0.04, 0, -hz + 0.04, hx - 0.04, 0.08, hz - 0.04, o, skip=('bottom', 'top')))
+        M.append(box('counter_body', 'plank', -hx + 0.02, 0.08, -hz + 0.02, hx - 0.02, h - 0.06, hz - 0.02, o, skip=('bottom', 'top')))
+        M.append(box('counter_top', 'plank_light', -hx, h - 0.06, -hz, hx, h, hz, o))
+    elif pid == 'bucket_v1':
+        M.append(cylinder('bucket_body', 'wood_dark', 0, 0, 0.28, 0, 0.46, 8, o, caps=False))
+        M.append(cylinder('bucket_water', 'water', 0, 0, 0.26, 0.40, 0.40, 8, o, caps=True))
+        M.append(cylinder('bucket_hoop', 'iron', 0, 0, 0.30, 0.30, 0.36, 8, o, caps=False))
+        M.append(cylinder('bucket_rim', 'iron', 0, 0, 0.30, 0.44, 0.50, 8, o, caps=False))
+    else:
+        raise KeyError(pid)
+    return M
+
+def rot_y(p, deg):
+    a = math.radians(deg); c, s = math.cos(a), math.sin(a); x, y, z = p
+    return (x * c + z * s, y, -x * s + z * c)
+
+# 佔位材質（AD 色票，art-refs-e3-stage1.md:145-191、stage3d_data.js:36-62；第 1 段不新增色）
+MATERIALS = {
+    'stone': ['#55524c', '#625e57', '#6f6a62', '#7c766d'], 'stone_dark': ['#47423c', '#55524c', '#625e57', '#6f6a62'],
+    'soot': ['#1f2126', '#2c2f36', '#2c2f36', '#3c414a'], 'fire': ['#e0863a', '#e0863a', '#f2c46a', '#f2c46a'], 'fire_core': ['#f2c46a'] * 4,
+    'iron': ['#1f2126', '#2c2e32', '#2c2e32', '#3c414a'], 'wood': ['#3a2a1e', '#4a3626', '#5a442e', '#6a5238'],
+    'wood_dark': ['#2e2218', '#3a2a1e', '#4a3626', '#4a3626'], 'plank': ['#2e2218', '#3c2c1e', '#4a3726', '#5a442e'],
+    'plank_light': ['#3c2c1e', '#4a3726', '#5a442e', '#5a442e'], 'water': ['#363c44', '#444c56', '#444c56', '#7e8a94'],
+    'floor_smith': ['#47423c', '#625e57', '#625e57', '#77716a'], 'wall_smith': ['#55524c', '#6f6a62', '#6f6a62', '#7c766d'],
+    'wallcap': ['#aea48f'] * 4, 'smokeband': ['#2c2f36'] * 4, 'beam': ['#3a2a1e'] * 4,
+    # 白模（灰階，照 UIUX 草稿 gen_huiyao.py:34-40, 93-96）
+    'wb_ground': ['#fbfaf7'] * 4, 'wb_street': ['#d3d2cb'] * 4, 'wb_plaza': ['#c4c3bb'] * 4, 'wb_lane': ['#eceae4'] * 4,
+    'wb_terrace': ['#f1f0ec'] * 4, 'wb_cliff': ['#c5c4be'] * 4, 'wb_wall': ['#e4e4e1'] * 4, 'wb_roof': ['#ffffff'] * 4,
+    'wb_wallB': ['#cfcfcb'] * 4, 'wb_roofB': ['#e9e9e6'] * 4, 'wb_rep': ['#1f6fd1'] * 4, 'wb_prop': ['#cbcbc6'] * 4,
+    'wb_fence': ['#3a3a36'] * 4, 'wb_door': ['#2b2b29'] * 4, 'wb_lamp': ['#f0a800'] * 4, 'wb_stair': ['#d6d5cf'] * 4,
+    'wb_skirt': ['#e6e4de'] * 4,
+}
+EMISSIVE = {'fire': 1.6, 'fire_core': 2.2, 'wb_lamp': 1.0}
+TEX = 32   # 每種材質一張 32×32（＝2×2 單位）母檔，NEAREST、REPEAT
+
+def tex_pixels(mat, size=TEX, seed=7):
+    """色票內雜訊（同現有 repTex 作法）：回傳 RGBA 0–1 平面陣列（列優先、由下往上）。"""
+    pal = MATERIALS[mat]; rgb = [tuple(int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)) for h in pal]
+    px = []; s = (hash(mat) ^ seed) & 0xffffffff
+    for y in range(size):
+        for x in range(size):
+            s = (1103515245 * s + 12345) & 0x7fffffff; r = (s >> 8) % 100
+            k = 2 if r < 70 else (1 if r < 85 else (3 if r < 95 else 0))
+            if mat.startswith('wood') or mat.startswith('plank'):
+                k = 0 if y % 8 == 0 else k                   # 木板縫
+            px += [*rgb[k], 1.0]
+    return px
+
+def self_test():
+    out = {}
+    for pid, spec in PARTS_SPEC.items():
+        ms = part_meshes(pid); t = sum(m.tris() for m in ms)
+        bb = [min(m.bbox()[k] for m in ms) for k in range(3)] + [max(m.bbox()[k + 3] for m in ms) for k in range(3)]
+        sz = (round(bb[3] - bb[0], 4), round(bb[4] - bb[1], 4), round(bb[5] - bb[2], 4))
+        assert t <= spec['tri_max'], (pid, t)
+        # UV 密度：每個面的 uv 邊長／世界邊長 ＝ 16
+        checked = 0
+        for m in ms:
+            for f, uv in zip(m.f, m.uv):
+                n = len(f)
+                for k in range(n):
+                    a, b = m.v[f[k]], m.v[f[(k + 1) % n]]; d = [b[i] - a[i] for i in range(3)]
+                    nz = [i for i in range(3) if abs(d[i]) > 1e-9]
+                    if len(nz) == 1 and nz[0] == 1:          # 垂直邊：任何側面投影都該是 16 px／單位
+                        ul = math.dist(uv[k], uv[(k + 1) % n]); assert abs(ul / abs(d[1]) - PPU) < 1e-6, (pid, m.name); checked += 1
+        assert checked > 0
+        out[pid] = dict(tris=t, tri_max=spec['tri_max'], bbox_size=sz, pieces=len(ms), materials=sorted({m.mat for m in ms}))
+    return out
+
+if __name__ == '__main__':
+    import json; print(json.dumps(self_test(), ensure_ascii=False, indent=1))
