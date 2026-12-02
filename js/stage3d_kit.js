@@ -436,7 +436,7 @@
   // ================== 接上場景 ==================
   X.onBuild.push((W) => {
     crowd(W);
-    W.timed = (W.A.timed || []).map(([w, props], j) => { const T = X.T(), G = new T.Group(); props.forEach((p, i) => G.add(X.prop(W, p, 600 + j * 40 + i))); props.forEach((p, i) => { const y = X.hAt(W, p[1], p[0] === 'hang' ? p[3] : p[2]); G.children[i].position.y += y; }); const B = X.bake(G); B.userData.when = w; W.scene.add(B); return B; });
+    W.timed = (W.A.timed || []).map(([w, props], j) => { const T = X.T(), G = new T.Group(); props.forEach((p, i) => G.add(X.prop(W, p, 600 + j * 40 + i))); props.forEach((p, i) => { const y = X.hAt(W, p[1], p[0] === 'hang' ? p[3] : p[2]); G.children[i].position.y += y; }); const B = X.bake(G); B.userData.when = w; if (X.sun && W.A.cam.ortho) B.traverse((m) => (m.castShadow = false)); W.scene.add(B); return B; });   // v2 前置 2（?art=3e）：照時辰開關的小擺件（凳子）不投影，陰影圖一天只在換時段重畫
   });
   function onLayout(C) {
     const W = C.W; if (!W.crowd && !W.timed && !W.glows && !W.A.puddles) return;

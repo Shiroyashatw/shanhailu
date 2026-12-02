@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 第 1 段資料自檢（CI 與本機都能跑）：TA d384f9c 的 check_data.py 要過；data/stage1 的複本要跟 TA 原檔逐位元相同（來源表 data/stage1/SOURCE.md）。
 set -euo pipefail
-TA=d384f9c76091fff9eb13c9bb5c26a2abdfad4e7a
+TA=f8d88ae16eb814354a1d88ac6a186d4fd0f0479c
 git cat-file -e "$TA^{commit}" 2>/dev/null || git fetch -q origin assets/stage1-ta-2026-12-02
 D=$(mktemp -d); trap 'rm -rf "$D"' EXIT
 git archive "$TA" tools/stage1 | tar -x -C "$D"
@@ -18,5 +18,7 @@ goods-placement.json interior/goods-placement.json
 furniture-parts.json specs/furniture-parts.json
 wall-light-multipliers.json lighting/wall-light-multipliers.json
 textures/S1-WALL-E-03_proc_32x32_N.png textures/S1-WALL-E-03_proc_32x32_N.png
+atlas/resident_atlas.json atlas/resident_atlas.json
+atlas/resident_atlas_rgba.png atlas/resident_atlas_rgba.png
 LIST
-echo "data/stage1：8 個檔跟 TA $TA 相同"
+echo "data/stage1：10 個檔跟 TA $TA 相同"

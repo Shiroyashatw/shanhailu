@@ -62,12 +62,14 @@
     // 門：門洞（暗）＋門片（以左緣為軸往外轉）。大小照立面上畫的那扇門（js/stage3d_data.js openings），跟著房子加高
     const q = ART.openings(X.styled(B0, W.St, 0), 'front').find((o) => o.k === 'door');
     const dw = q.w, dh = q.h * hk, dx = B0.x + q.x;
-    const hole = new T.Mesh(new T.PlaneGeometry(dw, dh), new T.MeshBasicMaterial({ color: 0x0c0806 })); hole.position.set(dx, dh / 2, zF + 0.012); hole.visible = false; W.scene.add(hole);
+    const hole = new T.Mesh(new T.PlaneGeometry(dw, dh), new T.MeshBasicMaterial({ color: X.sun ? 0x3a2c20 : 0x0c0806 })); hole.position.set(dx, dh / 2, zF + 0.012); hole.visible = false; W.scene.add(hole);   // v2 前置 2（E4）：門洞不再近黑（掀頂時看得到屋裡，門洞只剩門檻上那一條）
     const leafM = X.phong({ map: X.rep('timber', W.pal) }), piv = new T.Group(); piv.position.set(dx - dw / 2, 0, zF + 0.03);
-    X.blk(piv, dw, dh, 0.05, dw / 2, dh / 2, 0.025, leafM, false);
+    const leaf = X.blk(piv, dw, dh, 0.05, dw / 2, dh / 2, 0.025, leafM, false);
+    if (X.sun) { const uv = leaf.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, -uv.getX(i)); }   // E4：門片貼圖左右鏡像（照門軸在西）
+    const cap = X.sun ? X.blk(piv, dw + 0.02, 0.05, 0.08, dw / 2, dh, 0.025, X.phong({ color: 0xaea48f }), false) : null; if (cap) cap.visible = false;   // E4：掀頂時削到 0.54，頂面牆帽 #aea48f
     X.blk(piv, dw + 0.02, 0.06, 0.07, dw / 2, dh * 0.25, 0.05, X.matC(W, 'dark2', () => X.phong({ color: 0x2a1e14 })), false); X.blk(piv, dw + 0.02, 0.06, 0.07, dw / 2, dh * 0.75, 0.05, W.mats.dark2, false);
     W.scene.add(piv);
-    Object.assign(S, { hole, piv, dw, dx, doorAt: [dx, zF + 0.55], inPt: [dx, (S.inside[1] + S.inside[3]) / 2] });
+    Object.assign(S, { hole, piv, cap, dh, dw, dx, doorAt: [dx, zF + 0.55], inPt: [dx, (S.inside[1] + S.inside[3]) / 2] });
     if (W.A.lay44) { S.inside = [B0.x - B0.w / 2 + WALL, B0.z - B0.d / 2 + WALL, B0.x + B0.w / 2 - WALL, zF - 0.05]; S.inPt = [dx, S.inside[3] - 1.5]; }   // B2：室內格到牆內面（門格算室內）；走進來站在門內第二格
     // 屋裡的地板比勒腳高（勒腳的頂面在 0.32）：主角站在屋裡就站在地板上
     S.fl = W.A.lay44 ? 0.32 * hk + 0.012 : 0.34;   // B2：勒腳（0.32）跟著房子加高到 0.448，地板要在它上面
@@ -113,6 +115,7 @@
     S.k.value = dt === null ? S.want : S.k.value + clamp(S.want - S.k.value, -dt / FADE, dt / FADE);
     S.ang = dt === null ? tg : S.ang + clamp(tg - S.ang, -dt * 6, dt * 6);
     S.piv.rotation.y = -S.ang; S.hole.visible = S.ang > 0.01;
+    if (S.cap) { const cut = S.k.value > 0.01, f = cut ? CUTY / S.dh : 1; S.piv.scale.y = f; S.cap.visible = cut; S.cap.scale.y = 1 / f; S.hole.scale.y = f; S.hole.position.y = S.dh * f / 2; }   // E4：門片、門洞跟著牆削到 0.54
     if (S.inner) { const ph = W.phase, I = ph === 'night' ? 1.4 : ph === 'dusk' || ph === 'dawn' ? 1.0 : 0.55; S.inner.userData.inU.value.w = I * (W.fk === undefined ? 1 : W.fk); S.inner.visible = S.k.value > 0 || st.inside; }
     return S.k.value !== k0 || S.ang !== a0;
   }

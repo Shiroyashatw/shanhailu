@@ -1,4 +1,4 @@
-# 第 1 段資料自檢：跑 TA 交付 v2.1（d384f9c）的 tools/stage1/tools/check_data.py，並確認 data/stage1 的複本跟 TA 原檔一樣。
+# 第 1 段資料自檢：跑 TA 交付 v2（f8d88ae）的 tools/stage1/tools/check_data.py，並確認 data/stage1 的複本跟 TA 原檔一樣。
 # 不用任何金鑰；只讀這個 repo。
 name: stage1-data
 on: [push, pull_request]

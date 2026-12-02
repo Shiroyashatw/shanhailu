@@ -125,15 +125,25 @@
   function draw4(scene, cam, fx) {
     R.setRenderTarget(RT.low); R.render(scene, cam);
     const on = level === 0 && fx.post !== false, u = M.final4.uniforms;
-    if (on) { M.copy.uniforms.t.value = RT.low.texture; pass(M.copy, RT.b); blur(RT.b, RT.a, RT.b); }
-    u.tS.value = RT.low.texture; u.tB.value = RT.b.texture;
+    const B0 = fx.low ? RT.g : RT.b, B1 = fx.low ? RT.g2 : RT.a;   // v2 前置 2（?art=3e）：景深／泛光的模糊改在 1/8 解析度（原 1/4），三道全螢幕 pass 的填充少 3/4
+    if (on) { M.copy.uniforms.t.value = RT.low.texture; pass(M.copy, B0); blur(B0, B1, B0); }
+    u.tS.value = RT.low.texture; u.tB.value = B0.texture;
     u.focus.value = fx.focus; u.band.value = fx.band; u.dof.value = on ? fx.dof : 0; u.bloom.value = on ? fx.bloom : 0; u.th.value = fx.th || 0.8;
     const off = fx.post === false; u.vig.value = off ? 0 : fx.vig; u.sat.value = off ? 1 : fx.sat;
     if (off) { u.lift.value.set(0, 0, 0); u.gain.value.set(1, 1, 1); } else { u.lift.value.fromArray(fx.lift); u.gain.value.fromArray(fx.gain); }
     if (fx.clear) R.setClearColor(fx.clear, 1);
-    pass(M.final4, null);
+    if (fx.low && blitOK()) {   // v2 前置 2（?art=3e）：合成也畫在低解析（場景同大小），再整數倍最近取樣 blit 到畫布——省掉全解析那一道著色（無顯卡機器瓶頸在填充）
+      if (!RT.fin || RT.fin.width !== RT.low.width || RT.fin.height !== RT.low.height) { if (RT.fin) RT.fin.dispose(); RT.fin = rt(RT.low.width, RT.low.height, true); RT.fin.depthBuffer = false; }
+      pass(M.final4, RT.fin);
+      const gl = R.getContext(), n = DIV; R.setRenderTarget(null); R.clear();
+      R.state.bindFramebuffer(gl.READ_FRAMEBUFFER, R.properties.get(RT.fin).__webglFramebuffer); R.state.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
+      gl.blitFramebuffer(0, 0, RT.fin.width, RT.fin.height, 0, 0, RT.fin.width * n, RT.fin.height * n, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+      R.state.bindFramebuffer(gl.READ_FRAMEBUFFER, null); R.setRenderTarget(null);
+    } else pass(M.final4, null);
     if (fx.clear) R.setClearColor(0x000000, 1);
   }
+  let BLIT = null;
+  const blitOK = () => (BLIT === null ? (BLIT = !!(R.capabilities.isWebGL2 && R.getContext().blitFramebuffer)) : BLIT);
 
   // ---------- 掛上與拿下 ----------
   function mount(el, w, h) {

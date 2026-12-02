@@ -1,6 +1,6 @@
 # data/stage1 的來源
 
-以下檔案從 TA 交付 v2.1 原樣複製（分支 `assets/stage1-ta-2026-12-02`，commit `d384f9c76091fff9eb13c9bb5c26a2abdfad4e7a`，路徑 `tools/stage1/`）。只讀複製，不要在這裡改；TA 改了就重新複製。
+以下檔案從 TA 交付原樣複製（分支 `assets/stage1-ta-2026-12-02`，路徑 `tools/stage1/`）。v2-pre2 起來源是 commit `f8d88ae16eb814354a1d88ac6a186d4fd0f0479c`（TA v2 handoff＋人物圖集）：`interior/*.json` 三檔換成 v1.5／v1.6（M 貨位 0.48／1.73、W2 `decal_anchor`），新加人物圖集；其餘檔在 d384f9c 與 f8d88ae 相同。只讀複製，不要在這裡改；TA 改了就重新複製。
 
 | 這裡 | TA 原路徑 |
 |---|---|
@@ -12,6 +12,8 @@
 | furniture-parts.json | specs/furniture-parts.json |
 | wall-light-multipliers.json | lighting/wall-light-multipliers.json |
 | textures/S1-WALL-E-03_proc_32x32_N.png | textures/S1-WALL-E-03_proc_32x32_N.png |
+| atlas/resident_atlas.json | atlas/resident_atlas.json |
+| atlas/resident_atlas_rgba.png | atlas/resident_atlas_rgba.png |
 
 `forge-config.json` 不是 TA 的檔：是工程佔位設定（偷的成功率、罰則、字樣、音效事件名），見 PR #52。
 執行期不讀 `contrast-results.json`（TA README：驗收報告）。

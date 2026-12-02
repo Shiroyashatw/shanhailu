@@ -181,6 +181,7 @@
       if (!st) {
         const seed = hash(key), kind = e.classList.contains('patrol') ? 'patrol' : e.classList.contains('kid') ? 'kid' : (F.byFig[fig] || ['shopper'])[seed % (F.byFig[fig] || ['shopper']).length];
         st = { kind, seed, c: 0, sp: (+e.getAttribute('data-sp') || 18) / 24, q: [0, 0, 0, 1], vis: false, anon: kind !== 'patrol' && kind !== 'kid', mate: null };
+        if (X.sun && W.A.cam.ortho) st.sp = kind === 'patrol' ? X.sun.CFG.SPEED.patrol : X.sun.CFG.SPEED.walker / ((F.kinds[kind] && F.kinds[kind].pace) || 1);   // v2 前置 2：路人 0.75、巡邏 0.92 格／秒（抵掉各種類的 pace）
         plan(W, st);
         // 起點：fx=0 站在第一個停留點；時辰剛跳過（fresh）走在去第一站的路上（看得出往店門走）；其餘散在這一圈的任一處
         const ph = +e.getAttribute('data-ph') || 0, first = st.legs.findIndex((L) => L.k === 'stop'), w0 = st.legs.findIndex((L) => L.k === 'walk'), L0 = st.legs[w0];
@@ -217,7 +218,8 @@
       m.position.set(q[0], 0, q[1]);
       const f = L.k === 'stop' ? st.mate || L.face : null;
       const dir = L.k === 'walk' ? X.dirOf(q[2], q[3]) : f ? X.dirOf(f[0] - q[0], f[1] - q[1]) : 0;
-      X.setFig(m, dir, L.k === 'walk' ? (Math.floor(ms / 260) % 2 ? 1 : 2) : 0, W.phase === 'night', m.userData.v);
+      if (X.sun && W.A.cam.ortho) X.sun.walkFrame(W, m, st, L, ms, dir);   // v2 前置 2：路人照 TA 圖集、相位由走過的距離推進、畫面外不更新
+      else X.setFig(m, dir, L.k === 'walk' ? (Math.floor(ms / 260) % 2 ? 1 : 2) : 0, W.phase === 'night', m.userData.v);
     }
     if (vis !== was || vis && (m.material.map !== mp || m.position.x !== px || m.position.z !== pz)) X.touch();   // 沒動就不重畫（fx=0 只畫靜態一幀）
     const r = X.hitOf(X.figRectAt(W, q[0], q[1]));
@@ -338,8 +340,16 @@
       g.fillStyle = '#4a3a2a'; [3, 5, 7].forEach((x) => g.fillRect(x + 0.5, 3, 1, 1));
       BUBT = X.tx(c);
     }
-    const m = new T.Mesh(new T.PlaneGeometry(0.8, 0.6), new T.MeshBasicMaterial({ map: BUBT, transparent: true, alphaTest: 0.5, depthWrite: false }));
-    m.rotation.x = -W.A.cam.pitch * Math.PI / 180; X.face(m, W.A.cam.yaw); m.renderOrder = 6; m.castShadow = m.receiveShadow = false; m.visible = false; W.scene.add(m); return m;
+    const B = X.sun && W.A.cam.ortho && (W.bubI || (W.bubI = bubBatch(W, T)));   // v2 前置 2（?art=3e）：說話泡泡一批（人多幾個都是 1 個 draw call）
+    const m = B ? new T.Mesh(B.im.geometry, B.im.material) : new T.Mesh(new T.PlaneGeometry(0.8, 0.6), new T.MeshBasicMaterial({ map: BUBT, transparent: true, alphaTest: 0.5, depthWrite: false }));
+    m.rotation.x = -W.A.cam.pitch * Math.PI / 180; X.face(m, W.A.cam.yaw); m.renderOrder = 6; m.castShadow = m.receiveShadow = false; m.visible = false; W.scene.add(m);
+    if (B) { m.layers.disableAll(); B.list.push(m); }
+    return m;
+  }
+  function bubBatch(W, T) {
+    const im = new T.InstancedMesh(new T.PlaneGeometry(0.8, 0.6), new T.MeshBasicMaterial({ map: BUBT, transparent: true, alphaTest: 0.5, depthWrite: false }), 64);
+    im.count = 0; im.renderOrder = 6; im.frustumCulled = false; im.castShadow = im.receiveShadow = false; im.userData.o3ov = 1; W.scene.add(im);
+    const B = { im, list: [] }; (W.inst || (W.inst = [])).push(B); return B;
   }
 
   // ================== 門：有人進出時門洞亮一下、門簾掀一下 ==================

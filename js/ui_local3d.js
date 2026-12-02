@@ -82,7 +82,7 @@
   const LIT_V = '#include <fog_vertex>\n\tvW3 = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz; vN3 = mat3( modelMatrix ) * objectNormal;';
   const LIT_VI = '#include <fog_vertex>\n\tvW3 = ( modelMatrix * instanceMatrix * vec4( transformed, 1.0 ) ).xyz; vN3 = mat3( modelMatrix ) * mat3( instanceMatrix ) * objectNormal;';
   const LIT_H = 'varying vec3 vW3; varying vec3 vN3; uniform sampler2D uLamp; uniform vec4 uLR; uniform vec3 uLK; uniform vec4 uP0; uniform vec4 uP1; uniform vec3 uBounce; uniform vec3 uRim; uniform vec3 uSunD; uniform vec4 uMist; uniform vec2 uMistD;\n' +
-    (E3 ? 'uniform vec4 uCutB; uniform float uCutK; uniform vec4 uIn; uniform float uCutOn; uniform vec4 uPcC; uniform vec2 uPcR; uniform vec4 uFdA; uniform vec4 uFdB; uniform vec4 uFdK;\n' : '');
+    (E3 ? 'uniform vec4 uCutB; uniform float uCutK; uniform vec4 uIn; uniform float uCutOn; uniform sampler2D uLit; uniform vec4 uLitR; uniform float uLitK; uniform vec4 uPcC; uniform vec2 uPcR; uniform vec4 uFdA; uniform vec4 uFdB; uniform vec4 uFdK;\n' : '');
   // B1（?art=3e，只在正交鏡頭：isOrthographic）：
   //  ・淡出（4×4 網點、低解析像素一格一點）：uCutK＞0 的材質（目前只有 hy_smith）屋頂與蓋板（y ≥ uCutB.z）、近側牆（x ≥ uCutB.x 或 z ≥ uCutB.y）高過 uCutB.w 的部分；
   //    主角被擋時：比主角近、在主角螢幕位置一圈裡（uPcC.xy 低解析像素、uPcR 半徑）、離地 0.3 以上的面淡掉 uPcC.w（人、立牌 uCutOn＝0 不淡）
@@ -97,36 +97,41 @@
     '   cut = max( cut, uFdK.y * step( uFdB.x, p.x ) * step( p.x, uFdB.z ) * step( uFdB.y, p.y ) * step( p.y, uFdB.w ) * step( uFdK.w, vW3.y ) ); }\n' +   // B2：擋住主角的別棟（最多 2 棟）整棟淡到 0.32（uFdA／uFdB：地面範圍；uFdK：淡多少、從多高起）
     '  if ( cut > b4 ) discard; }\n';
   const LIT_Q = !E3 ? ' lamp = floor( lamp * 7.0 + bay ) / 7.0;\n' :
-    ' if ( isOrthographic ) { lamp += vec3( 1.0, 0.55, 0.25 ) * uIn.w * pow( max( 0.0, 1.0 - length( uIn.xyz - vW3 ) / 2.0 ), 2.0 );\n' +
-    '  float lq = max( lamp.r, max( lamp.g, lamp.b ) ); lamp = lq > 0.0 ? lamp / lq * ( step( ' + LT[0] + ', lq ) + step( ' + LT[1] + ', lq ) ) * ' + LT[2] + ' : vec3( 0.0 ); }\n' +
+    ' if ( isOrthographic ) { lamp += vec3( 1.0, 0.55, 0.25 ) * uIn.w * pow( max( 0.0, 1.0 - length( uIn.xyz - vW3 ) / 2.0 ), 2.0 ) * step( uLitK, 0.0 );\n' +
+    '  float lq = max( lamp.r, max( lamp.g, lamp.b ) ); lamp = lq > 0.0 ? lamp / lq * ( step( ' + LT[0] + ', lq ) + step( ' + LT[1] + ', lq ) ) * ' + LT[2] + ' : vec3( 0.0 );\n' +
+    // v2 前置 2（E6）：室內 lit 三級表（uLit：室內 5×4 格＋外圍 1 格，線性取樣）。格內平塗；格邊 0.25 格寬的帶內用 2×2 有序抖色（閾值 1/8、5/8、7/8、3/8，低解析 px）混相鄰兩級
+    '  if ( uLitK > 0.0 ) { vec2 pc = vW3.xz - uLitR.xy, en = floor( pc + 0.5 ), pq = en + clamp( ( pc - en ) * 4.0, -0.5, 0.5 ); float lv = texture2D( uLit, pq * uLitR.zw ).r;\n' +
+    '   float th = ( q2.x * 2.0 + q2.y * 3.0 - 4.0 * q2.x * q2.y ) * 0.25 + 0.125, lt = floor( lv * 2.0 + th ) * 0.5; lamp += vec3( 1.0, 0.55, 0.25 ) * ( step( 0.75, lt ) * 1.1 + step( 0.25, lt ) * step( lt, 0.75 ) * 0.55 ) * uLitK; } }\n' +
     ' else lamp = floor( lamp * 7.0 + bay ) / 7.0;\n';
   const LIT_F = '{ vec3 nW = normalize( vN3 ); float vert = 1.0 - abs( nW.y ); float hy = vW3.y;\n' + LIT_E3 +
     ' vec2 q2 = mod( floor( gl_FragCoord.xy ), 2.0 ); float bay = ( q2.x * 2.0 + q2.y * 3.0 - 4.0 * q2.x * q2.y ) * 0.25;\n' +
     ' float ao = 1.0 - uLK.z * vert * ( 1.0 - smoothstep( 0.0, 0.7, hy ) );\n' +
     ' vec4 lm = texture2D( uLamp, ( vW3.xz - uLR.xy ) * uLR.zw );\n' +
     ' vec3 lamp = ( lm.rgb * uLK.x + vec3( 1.0, 0.46, 0.16 ) * lm.a * uLK.y ) * ( 1.0 - smoothstep( 0.6, 4.0, hy ) * 0.75 );\n' +
-    ' vec3 d0 = uP0.xyz - vW3; lamp += vec3( 1.0, 0.7, 0.42 ) * uP0.w * pow( max( 0.0, 1.0 - length( d0 ) / 5.5 ), 2.0 );\n' +
-    ' vec3 d1 = uP1.xyz - vW3; lamp += vec3( 1.0, 0.52, 0.22 ) * uP1.w * pow( max( 0.0, 1.0 - length( d1 ) / 6.5 ), 2.0 );\n' +
+    (E3 ? ' if ( uP0.w > 0.0 ) {' : '') + ' vec3 d0 = uP0.xyz - vW3; lamp += vec3( 1.0, 0.7, 0.42 ) * uP0.w * pow( max( 0.0, 1.0 - length( d0 ) / 5.5 ), 2.0 );' + (E3 ? ' }' : '') + '\n' +
+    (E3 ? ' if ( uP1.w > 0.0 ) {' : '') + ' vec3 d1 = uP1.xyz - vW3; lamp += vec3( 1.0, 0.52, 0.22 ) * uP1.w * pow( max( 0.0, 1.0 - length( d1 ) / 6.5 ), 2.0 );' + (E3 ? ' }' : '') + '\n' +   // v2 前置 2：沒開的燈整段跳過（同一幀所有像素同一條路，無顯卡機器省一點填充）
     LIT_Q +
     ' vec3 V = ' + (E3 ? 'isOrthographic ? normalize( vec3( viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2] ) ) : ' : '') + 'normalize( cameraPosition - vW3 ); float rim = pow( 1.0 - abs( dot( nW, V ) ), 2.0 ) * max( 0.0, dot( nW, uSunD ) ) * vert;\n' +
     ' outgoingLight = outgoingLight * ao + diffuseColor.rgb * ( lamp + uBounce * vert * ( 1.0 - smoothstep( 0.0, 1.8, hy ) ) + uRim * rim ); }\n';
   const LIT_FOG = '#include <fog_fragment>\n\tgl_FragColor.rgb = mix( gl_FragColor.rgb, uMist.rgb, uMist.a * ( 1.0 - smoothstep( 0.0, 2.4, vW3.y ) ) * smoothstep( uMistD.x, uMistD.y, ' + (E3 ? 'isOrthographic ? vFogDepth : ' : '') + 'length( cameraPosition - vW3 ) ) );';
   function lit(m) {
+
     m.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, U);
-      if (E3) { const d = m.userData; sh.uniforms.uCutB = d.uCutB || CUT0.b; sh.uniforms.uCutK = d.uCutK || CUT0.k; sh.uniforms.uIn = d.uIn || CUT0.i; sh.uniforms.uCutOn = d.uCutOn || CUT0.on; }   // B1：每個材質自己的淡出、室內燈（沒有＝不淡、不照）
+      if (E3) { const d = m.userData; sh.uniforms.uCutB = d.uCutB || CUT0.b; sh.uniforms.uCutK = d.uCutK || CUT0.k; sh.uniforms.uIn = d.uIn || CUT0.i; sh.uniforms.uCutOn = d.uCutOn || CUT0.on; sh.uniforms.uLit = d.uLit || CUT0.lit; sh.uniforms.uLitR = d.uLitR || CUT0.litR; sh.uniforms.uLitK = d.uLitK || CUT0.k; }   // B1：每個材質自己的淡出、室內燈（沒有＝不淡、不照）
       sh.vertexShader = 'varying vec3 vW3; varying vec3 vN3;\n' + sh.vertexShader.replace('#include <fog_vertex>', LIT_V);
       if (E3 && m.defines && m.defines.SHL_INST) sh.vertexShader = 'attribute vec4 uvR;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n\tvUv = uvR.xy + uv * uvR.zw;').replace(LIT_V, LIT_VI);   // B1 人一批：圖集裡的那一塊、世界座標要乘上每個人的矩陣
       sh.fragmentShader = LIT_H + sh.fragmentShader.replace('#include <output_fragment>', LIT_F + '\t#include <output_fragment>').replace('#include <fog_fragment>', LIT_FOG);
+      if (E3 && X.shPars) sh.fragmentShader = sh.fragmentShader.replace('#include <shadowmap_pars_fragment>', X.shPars());   // v2 前置 2：陰影 R1–R3（js/stage3d_e3_sun.js）
     };
     m.customProgramCacheKey = () => 'shl3d-lit';
     return m;
   }
   function litU() {
     const lm = new T.DataTexture(new Uint8Array(4), 1, 1); lm.needsUpdate = true;
-    if (E3) CUT0 = { b: { value: new T.Vector4(1e9, 1e9, 1e9, 1e9) }, k: { value: 0 }, i: { value: new T.Vector4(0, 0, 0, 0) }, on: { value: 1 }, off: { value: 0 } };
+    if (E3) CUT0 = { b: { value: new T.Vector4(1e9, 1e9, 1e9, 1e9) }, k: { value: 0 }, i: { value: new T.Vector4(0, 0, 0, 0) }, on: { value: 1 }, off: { value: 0 }, lit: { value: lm }, litR: { value: new T.Vector4(0, 0, 1, 1) } };
     return { uLamp: { value: lm }, uLR: { value: new T.Vector4(0, 0, 1, 1) }, uLK: { value: new T.Vector3(0, 0, 0.4) }, uP0: { value: new T.Vector4() }, uP1: { value: new T.Vector4() },
-      uBounce: { value: new T.Color(0, 0, 0) }, uRim: { value: new T.Color(0, 0, 0) }, uSunD: { value: new T.Vector3(0, 1, 0) }, uMist: { value: new T.Vector4(0, 0, 0, 0) }, uMistD: { value: new T.Vector2(20, 40) }, ...(E3 ? { uPcC: { value: new T.Vector4() }, uPcR: { value: new T.Vector2(1, 1) }, uFdA: { value: new T.Vector4() }, uFdB: { value: new T.Vector4() }, uFdK: { value: new T.Vector4() } } : {}) };
+      uBounce: { value: new T.Color(0, 0, 0) }, uRim: { value: new T.Color(0, 0, 0) }, uSunD: { value: new T.Vector3(0, 1, 0) }, uMist: { value: new T.Vector4(0, 0, 0, 0) }, uMistD: { value: new T.Vector2(20, 40) }, ...(E3 ? { uPcC: { value: new T.Vector4() }, uPcR: { value: new T.Vector2(1, 1) }, uFdA: { value: new T.Vector4() }, uFdB: { value: new T.Vector4() }, uFdK: { value: new T.Vector4() }, uShK: { value: new T.Vector4(1, 0, 0, 0) }, uShG: { value: lm }, uShGR: { value: new T.Vector4(0, 0, 1, 1) } } : {}) };   // uSh*：v2 前置 2 陰影規則（js/stage3d_e3_sun.js；預設＝不改）
   }
   // 燈光圖：每單位 LPU 格，光池＝顏色×強度×(1−d/r)²；回傳 DataTexture（線性取樣，光暈連續，量化在著色器）
   const LPU = 4;
@@ -146,7 +151,7 @@
     (A.glow || []).forEach((g) => pool(g[0], g[1], g[2], g[3], g[4], g[5] ? 3 : 0));
     const b = new Uint8Array(w * h * 4); for (let i = 0; i < F.length; i++) b[i] = Math.min(255, Math.round(F[i] * 128));   // 存一半：著色器 ×2（uLK）
     const t = new T.DataTexture(b, w, h); t.magFilter = T.LinearFilter; t.minFilter = T.LinearFilter; t.needsUpdate = true;
-    W.lampRect = [Gd.x0, Gd.z0, 1 / Gd.w, 1 / Gd.d];
+    W.lampRect = [Gd.x0, Gd.z0, 1 / Gd.w, 1 / Gd.d]; W.lampF = F; W.lampWH = [w, h];   // lampF：v2 前置 2 人在腳底取一次燈光（CPU）
     return t;
   }
   function mesh(geo, mat, cast, recv) { const m = new T.Mesh(geo, mat); m.castShadow = cast !== false; m.receiveShadow = recv !== false; return m; }
@@ -497,7 +502,7 @@
   }
   function syncInst(W) {
     const shown = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
-    (W.inst || []).forEach(({ im, list }) => { let n = 0; list.forEach((m) => { if (!m.parent || !shown(m.parent)) return; m.updateWorldMatrix(true, false); im.setMatrixAt(n++, m.matrixWorld); }); im.count = n; im.instanceMatrix.needsUpdate = true; });
+    (W.inst || []).forEach(({ im, list }) => { let n = 0; list.forEach((m) => { if (!m.visible || !m.parent || !shown(m.parent) || n >= im.instanceMatrix.count) return; m.updateWorldMatrix(true, false); im.setMatrixAt(n++, m.matrixWorld); }); im.count = n; im.instanceMatrix.needsUpdate = true; });
   }
 
   // DEV-ART3-i 地面高低：A.levels＝[{ r: [x0, z0, x1, z1], h: 高 }…]；h 是 [低, 高] 的是台階（沿 ax＝'x'／'z' 從 r 的起點往終點升，steps 級）。回傳 (x, z) 站的高度
@@ -764,7 +769,7 @@
     else if (A.batch) { const PG = new T.Group(); (A.props || []).forEach((p, i) => PG.add(prop(W, A, pal, p, i + 1))); scene.add(bake(PG)); }   // DEV-ART3-i：擺件多的地方整批併（同材質一次畫）
     else (A.props || []).forEach((p, i) => scene.add(prop(W, A, pal, p, i + 1)));
     if (HG.children.length) scene.add(bake(HG, true));
-    W.ownG = {}; Object.keys(A.owned || {}).forEach((id, j) => { let G = new T.Group(); A.owned[id].forEach((p, i) => G.add(prop(W, A, pal, p, 300 + j * 20 + i))); if (O3) G = bake(G); W.ownG[id] = G; scene.add(G); });   // DEV-ART3-f：那一棟開著才擺出來
+    W.ownG = {}; Object.keys(A.owned || {}).forEach((id, j) => { let G = new T.Group(); A.owned[id].forEach((p, i) => G.add(prop(W, A, pal, p, 300 + j * 20 + i))); if (O3) G = bake(G); if (O3 && X.sun) G.traverse((m) => (m.castShadow = false)); W.ownG[id] = G; scene.add(G); });   // v2 前置 2：攤上的貨不投影（開關店不觸發陰影重畫；一天只在換時段重畫 4 次）   // DEV-ART3-f：那一棟開著才擺出來
     Object.keys(A.spots).forEach((id, i) => { const s = A.spots[id]; if (s.prop) { scene.add(prop(W, A, pal, [s.prop, s.at[0], s.at[1]], 50 + i)); W.spotTop[id] = s.prop === 'toll' ? 3.2 : 3.0; } else if (s.top) W.spotTop[id] = s.top; });
     DEDUP = null;
     if (ATL) { const sw = (L) => [...new Set(L.map((m) => ATL.swap.get(m) || m))]; W.winMats = sw(W.winMats); Object.keys(W.bwin).forEach((id) => (W.bwin[id] = sw(W.bwin[id]))); ATL = null; }   // 圖集換掉的窗材質：窗光、打烊照樣調得到
@@ -790,6 +795,13 @@
     // 煙、塵、雨、雪
     const pts = (n, col, size, soft) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('color', new T.Float32BufferAttribute(new Float32Array(n * 4).fill(1), 4)); const m = new T.Points(g, new T.PointsMaterial({ size, map: tx(ART.dotTex(col, soft)), transparent: true, depthWrite: false, vertexColors: true, alphaTest: 0.02 })); m.frustumCulled = false; scene.add(m); return m; };
     A.smoke.forEach((s, i) => { const m = pts(30, '#ffffff', 2.4 * Math.pow(s[3], 1.5), true); m.material.fog = false; m.userData = { at: s, seed: i * 1.7 }; W.smoke.push(m); });
+    if (O3 && X.sun && W.smoke.length > 1) {   // v2 前置 2：煙併成一批（每團一個 draw call → 一個；點的大小改成每點一個值）。原本的煙留著算位置（不畫），畫之前抄進來
+      const n = W.smoke.length * 30, sm = pts(n, '#ffffff', 1, true), sz = new Float32Array(n); sm.material.fog = false;
+      W.smoke.forEach((m, i) => { m.layers.disableAll(); sz.fill(m.material.size, i * 30, i * 30 + 30); });
+      sm.geometry.setAttribute('psz', new T.Float32BufferAttribute(sz, 1));
+      sm.material.onBeforeCompile = (sh) => { sh.vertexShader = 'attribute float psz;\n' + sh.vertexShader.replace('gl_PointSize = size;', 'gl_PointSize = size * psz;'); };
+      W.smokeM = sm;
+    }
     W.dust = pts(40, '#ffffff', 0.12, false); W.dust.userData = { seed: 3 };
     const rg = new T.BufferGeometry(); rg.setAttribute('position', new T.Float32BufferAttribute(new Float32Array(360 * 6), 3));
     W.rain = new T.LineSegments(rg, new T.LineBasicMaterial({ color: 0xc0ccd8, transparent: true, opacity: 0.55 })); W.rain.frustumCulled = false; W.rain.visible = false; scene.add(W.rain);
@@ -814,43 +826,62 @@
   // 人的立牌（腳在原點、往後仰 pitch 面向鏡頭）
   function newFig(W, solo) {   // solo：主角（自己一個 mesh：剪影、看得到幾成要用）；B1 正交那一區其他人是代理，畫在 W.figI 那一批裡
     const g = new T.PlaneGeometry(FW, FH); g.translate(0, FH / 2, 0);
-    const m = mesh(g, phong({ alphaTest: 0.5, side: T.DoubleSide, map: tx(SS.fig(0, 0, false)) }), true, false);
+    const m = mesh(g, solo && W.figK !== 1 && X.sun ? X.sun.figMat(tx(SS.fig(0, 0, false)), false, W.figI && ((c) => figCell(W.figI, c)), W.figI && W.figI.t) : phong({ alphaTest: 0.5, side: T.DoubleSide, map: tx(SS.fig(0, 0, false)) }), true, false);   // v2 前置 2：主角用人物著色器（不受場景燈）
     m.rotation.x = -W.A.cam.pitch * Math.PI / 180; face(m, W.A.cam.yaw); m.visible = false; W.scene.add(m);
     if (W.figK !== 1) { m.scale.setScalar(W.figK); m.material.userData.uCutOn = CUT0.off; if (!solo && W.figI) { m.layers.disableAll(); W.figI.list.push(m); } }
     return m;
   }
   // B1：人一批畫（InstancedMesh）。貼圖收進一張圖集（每格 32×32，用到才畫進去）；每個人一組 uvR（在圖集裡的那一塊）
   function figBatch(W) {
-    const AW = 1024, AH = 512, cv = ART.cnv(AW, AH), t = S3.tex(cv), N = 96;
+    const SN = X.sun, AW = 1024, AH = 512, cv = ART.cnv(AW, AH), t = S3.tex(cv), N = SN ? SN.CFG.INSTANCE_MAX : 96;   // v2 前置 2：實例緩衝 64（≥硬上限 40）
     const g = new T.PlaneGeometry(FW, FH); g.translate(0, FH / 2, 0);
-    const mt = phong({ alphaTest: 0.5, side: T.DoubleSide, map: t }); mt.defines = { SHL_INST: 1 }; mt.userData.uCutOn = CUT0.off; mt.customProgramCacheKey = () => 'shl3d-lit-inst';
-    const im = new T.InstancedMesh(g, mt, N), uv = new T.InstancedBufferAttribute(new Float32Array(N * 4), 4); uv.setUsage(T.DynamicDrawUsage); g.setAttribute('uvR', uv);
+    let mt; if (SN) mt = SN.figMat(t, true); else { mt = phong({ alphaTest: 0.5, side: T.DoubleSide, map: t }); mt.defines = { SHL_INST: 1 }; mt.userData.uCutOn = CUT0.off; mt.customProgramCacheKey = () => 'shl3d-lit-inst'; }
+    const dyn = (k) => { const a = new T.InstancedBufferAttribute(new Float32Array(N * k), k); a.setUsage(T.DynamicDrawUsage); return a; };
+    const im = new T.InstancedMesh(g, mt, N), uv = dyn(4), fx = dyn(4), fxa = dyn(3); g.setAttribute('uvR', uv); if (SN) { g.setAttribute('fx', fx); g.setAttribute('fxa', fxa); }   // fx＝(B, alpha, hl, sil)、fxa＝燈光加色
     im.count = 0; im.castShadow = false; im.receiveShadow = false; im.frustumCulled = false; im.userData.o3ov = 1; W.scene.add(im);
-    const bm = new T.InstancedMesh(new T.PlaneGeometry(1, 1), W.blobMat, N); bm.count = 0; bm.renderOrder = 1; bm.frustumCulled = false; bm.userData.o3ov = 1; W.scene.add(bm);
-    W.figI = { im, uv, cv, t, cells: new Map(), list: [], bm, N, AW, AH };
+    const bm = new T.InstancedMesh(new T.PlaneGeometry(1, 1), SN ? SN.blobMat(W) : W.blobMat, N); bm.count = 0; bm.renderOrder = 1; bm.frustumCulled = false; bm.userData.o3ov = 1; W.scene.add(bm);
+    W.figI = { im, uv, fx, fxa, cv, t, cells: new Map(), list: [], bm, N, AW, AH };
+    if (SN && SN.ta) SN.ta(W.figI);   // TA 人物圖集（路人）畫進這張圖集的右下角
   }
   function figCell(F, c) {
     let k = F.cells.get(c);
     if (k === undefined) {
-      if (F.cells.size >= (F.AW / 32) * (F.AH / 32)) { F.cells.clear(); F.cv.getContext('2d').clearRect(0, 0, F.AW, F.AH); }   // 滿了就整張重來（用到的下一幀補畫）
+      const rows = F.taRows || F.AH / 32; if (F.cells.size >= (F.AW / 32) * rows) { F.cells.clear(); F.cv.getContext('2d').clearRect(0, 0, F.AW, rows * 32); }   // 滿了就整張重來（用到的下一幀補畫；taRows：v2 前置 2 下面留給 TA 圖集）
       k = F.cells.size; F.cells.set(c, k);
-      const x = (k % (F.AW / 32)) * 32, y = Math.floor(k / (F.AW / 32)) * 32; F.cv.getContext('2d').drawImage(c, x, y); F.t.needsUpdate = true;
+      const x = (k % (F.AW / 32)) * 32, y = Math.floor(k / (F.AW / 32)) * 32; F.cv.getContext('2d').drawImage(c, x, y); if (!(X.sun && subUp(F, c, x, y))) F.t.needsUpdate = true;
     }
     const x = (k % (F.AW / 32)) * 32, y = Math.floor(k / (F.AW / 32)) * 32;
     return [x / F.AW, 1 - (y + c.height) / F.AH, c.width / F.AW, c.height / F.AH];
   }
+  const FXV = new Float32Array(8);
+  // v2 前置 2：新的一格只上傳那一塊（texSubImage2D），不重傳整張 1024×512（無顯卡機器上一次約幾十 ms，是走路時掉幀的來源）
+  function subUp(F, c, x, y) {
+    const R = S3.renderer(), p = R && R.properties.get(F.t), tex = p && p.__webglTexture; if (!tex || F.t.version !== p.__version) return false;
+    const gl = R.getContext(); R.state.bindTexture(gl.TEXTURE_2D, tex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, x, F.AH - y - c.height, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    return true;
+  }
   function syncFigs(W) {
     const F = W.figI; if (!F) return;
     let n = 0;
+    const SN = X.sun, fx = SN && FXV;
     F.list.forEach((m) => {
       if (!m.visible || n >= F.N || !m.parent) return;
+      if (SN && SN.offscreen(W, m)) { m.userData.off = 1; return; }   // v2 前置 2：畫面外（含 6 格邊）只跑模擬，不寫實例
+      m.userData.off = 0;
       m.updateMatrix(); F.im.setMatrixAt(n, m.matrix);
-      const r = figCell(F, m.material.map.image); F.uv.setXYZW(n, r[0], r[1], r[2], r[3]); n++;
+      const r = m.userData.taCell ? SN.taUV(F, m.userData.taCell) : figCell(F, m.material.map.image); F.uv.setXYZW(n, r[0], r[1], r[2], r[3]);
+      if (SN) { SN.figFx(W, m.position.x, m.position.z, fx); F.fx.setXYZW(n, fx[0], m.userData.alpha === undefined ? 1 : m.userData.alpha, 0, 0); F.fxa.setXYZ(n, fx[4], fx[5], fx[6]); SN.stats.writes++; }
+      n++;
     });
     F.im.count = n; F.im.instanceMatrix.needsUpdate = true; F.uv.needsUpdate = true;
+    if (SN) { [F.uv, F.fx].forEach((a) => (a.updateRange.count = n * 4)); F.fxa.updateRange.count = n * 3; F.im.instanceMatrix.updateRange.count = n * 16; F.fx.needsUpdate = true; F.fxa.needsUpdate = true;
+      const pc = W.pc, u = pc.material.uniforms; if (u && u.uFx) { SN.figFx(W, pc.position.x, pc.position.z, fx); u.uFx.value.set(fx[0], 1, 0, 0); u.uFxa.value.set(fx[4], fx[5], fx[6]); } }
   }
   // DEV-ART3-b 被房子擋住時的淡色剪影：同一個立牌、只畫在「比擋在前面的東西還深」的地方（GreaterDepth），平塗一色、半透明
   function ghostOf(W, m) {
+    if (m.material.userData.fig && X.sun) { const g = new T.Mesh(m.geometry, X.sun.ghostMat(m.material)); g.rotation.copy(m.rotation); g.scale.copy(m.scale); g.renderOrder = 5; g.castShadow = false; g.receiveShadow = false; W.scene.add(g); return g; }   // v2 前置 2：主角畫在人物圖集裡，剪影跟著同一塊 uv
     const mt = new T.MeshBasicMaterial({ color: 0xf0e2c0, map: m.material.map, transparent: true, opacity: 0.6, alphaTest: 0.3, depthWrite: false, depthFunc: T.GreaterDepth, side: T.DoubleSide, fog: false });
     mt.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\n\tdiffuseColor.rgb = diffuse;'); };
     const g = new T.Mesh(m.geometry, mt); g.rotation.copy(m.rotation); g.scale.copy(m.scale); g.renderOrder = 5; g.castShadow = false; g.receiveShadow = false; W.scene.add(g); return g;
@@ -864,14 +895,15 @@
   }
   function applyMood(W, md) {
     const [phase, wx, hour] = md, m = SD.MOOD[phase] || SD.MOOD.day, x = SD.WX[wx] || {}, A = W.A, Lt = W.St.light || {};
+    const SN = X.sun && A.cam.ortho, pre = SN && W.mood ? X.sun.grab(W) : null;   // v2 前置 2（?art=3e 正交）：太陽 4 時段與過場（js/stage3d_e3_sun.js）
     W.mood = md; W.phase = phase; W.wx = x; W.shutSig = null;   // DEV-ART3-f：窗的亮度重設了，營業時辰要再套一次
     // DEV-ART3-d：太陽暖、天光冷（MOOD）；風格表的光的性格再推一把（tint 偏色、fog 霧濃淡、contrast 對比、mist 貼地薄霧）
     W.sun.color.setHex(m.sun[0]); if (Lt.tint) W.sun.color.lerp(new T.Color(Lt.tint), Lt.tintK || 0.25);
     W.sun.intensity = m.sun[1] * (x.sun || 1) * (Lt.sun || 1);
-    W.sunDir = SD.sunDir(hour, phase);
+    W.sunDir = SN ? X.sun.dir(phase) : SD.sunDir(hour, phase);
     W.hemi.color.setHex(m.hemi[0]); W.hemi.groundColor.setHex(m.hemi[1]); if (Lt.sky) W.hemi.color.lerp(new T.Color(Lt.sky), Lt.skyK || 0.3);
     W.hemi.intensity = m.hemi[2] * (x.hemi || 1) * (A.grade.fill || 1);
-    const sd = W.sunDir; W.sun.position.set(W.sunAt[0] + sd[0] * 50, sd[1] * 50, W.sunAt[1] + sd[2] * 50); S3.shadowNow();
+    const sd = W.sunDir; if (!SN) { W.sun.position.set(W.sunAt[0] + sd[0] * 50, sd[1] * 50, W.sunAt[1] + sd[2] * 50); S3.shadowNow(); }   // 正交：只在換時段（天候）時重畫（X.sun.after）
     const fc = new T.Color(m.fog[0]); if (Lt.fogC) fc.lerp(new T.Color(Lt.fogC), phase === 'night' ? 0.15 : 0.4); if (x.grey) fc.lerp(new T.Color(x.grey).multiplyScalar(phase === 'night' ? 0.25 : phase === 'dusk' ? 0.7 : 1), 0.6);
     const xf = (x.fog || 1) * (Lt.fog || 1); W.fogNF = [m.fog[1] * xf - (1 - xf) * 14, m.fog[2] * xf]; W.scene.fog.color.copy(fc); W.scene.background = fc;
     W.lights.forEach((l) => (l.intensity = l.userData.base * m.lamp));
@@ -903,7 +935,8 @@
     const g = A.grade, ct = Lt.contrast || 1;
     W.blobMat.opacity = phase === 'night' ? 0.3 : 0.18 + 0.2 * Math.min(1, sunI);
     W.post = { bloom: m.post.bloom * (Lt.bloom || 1), th: m.post.th, lift: m.post.lift.map((v) => v - (ct - 1) * 0.03), gain: m.post.gain.map((v, i) => v * g.gain[i] * (1 + (ct - 1) * 0.6) * ((Lt.gain || [1, 1, 1])[i])), sat: m.post.sat * g.sat * (x.sat || 1) * (phase === 'night' ? 1 : Lt.sat || 1), vig: 0.36, band: 0.32, dof: 0.6, focus: 0.5 };
-    if (A.cam.ortho) Object.assign(W.post, { four: true, dof: 0.22, band: 0.4, bloom: W.post.bloom * 0.5, th: (W.post.th || 0.72) + 0.12, clear: fc.getHex(), post: !W.flat });   // B1：後製 4 道、景深減弱、泛光只暈燈池外緣；上緣、右緣沒畫到的 1px 用霧色填
+    if (A.cam.ortho) Object.assign(W.post, { four: true, dof: 0.22, band: 0.4, bloom: W.post.bloom * 0.5, th: (W.post.th || 0.72) + 0.12, clear: fc.getHex(), post: !W.flat, low: !!X.sun });   // low：v2 前置 2 合成畫在低解析再 blit（js/stage3d.js draw4）   // B1：後製 4 道、景深減弱、泛光只暈燈池外緣；上緣、右緣沒畫到的 1px 用霧色填
+    if (SN) X.sun.after(W, pre, W.moodHard);
     particles(W, 0);
   }
 
@@ -975,6 +1008,7 @@
       for (let i = 0; i < n; i++) { const u = ((t * 0.07 + i / n + s.userData.seed) % 1); pos.setXYZ(i, x + u * (0.6 + u * 2.2) * sz + Math.sin(u * 5 + i) * 0.12 * sz * u, y + u * (2.2 - u * 0.6) * sz, z + u * 0.4); const g = 0.22 + u * 0.36; col.setXYZW(i, g, g * 0.97, g * 0.94, (1 - u * u) * Math.min(1, u * 4) * 0.95); }   // 慢慢往東斜飄、團大：煙留在畫面裡看得清
       pos.needsUpdate = true; col.needsUpdate = true;
     });
+    if (W.smokeM) { const P = W.smokeM.geometry.attributes.position, Cc = W.smokeM.geometry.attributes.color; W.smoke.forEach((s, i) => { P.array.set(s.geometry.attributes.position.array, i * 90); Cc.array.set(s.geometry.attributes.color.array, i * 120); }); P.needsUpdate = true; Cc.needsUpdate = true; W.smokeM.material.color.copy(W.smoke[0].material.color); }
     const d = W.dust.geometry.attributes.position; for (let i = 0; i < d.count; i++) { const u = (t * 0.05 + r(i, 1)) % 1; d.setXYZ(i, W.tgt ? W.tgt[0] - 12 + 24 * ((r(i, 2) + u) % 1) : 0, 0.3 + r(i, 3) * 2.5 + Math.sin(t + i) * 0.2, (W.tgt ? W.tgt[1] : 0) - 8 + 16 * r(i, 4)); } d.needsUpdate = true;
     if (W.rain.visible) { const p = W.rain.geometry.attributes.position, sp = 14; W.drops.forEach((q, i) => { const y = ((q[1] - t * sp) % 12 + 12) % 12, x = q[0] + (W.tgt ? W.tgt[0] : 0) + y * 0.12, z = q[2] + (W.tgt ? W.tgt[1] : 0); p.setXYZ(i * 2, x, y, z); p.setXYZ(i * 2 + 1, x - 0.06, y - 0.5, z); }); p.needsUpdate = true; }
     if (W.snow.visible) { const p = W.snow.geometry.attributes.position; W.flakes.forEach((q, i) => { const y = ((q[1] - t * 0.8) % 10 + 10) % 10; p.setXYZ(i, q[0] + Math.sin(t + i) * 0.3 + (W.tgt ? W.tgt[0] : 0), y, q[2] + (W.tgt ? W.tgt[1] : 0)); }); p.needsUpdate = true; }
@@ -1028,9 +1062,12 @@
       b.visible = true; b.position.set(m.position.x - W.sunDir[0] * 0.12, m.position.y + 0.02, m.position.z - W.sunDir[2] * 0.12); b.scale.set(FW * 0.78, FW * 0.36, 1); n++;
     });
     for (let i = n; i < W.blobs.length; i++) W.blobs[i].visible = false;
+    if (W.figI && X.sun) W.figI.bm.count = X.sun.blobs(W, W.figI.bm, W.figI.bm.count, figs);   // v2 前置 2：腳影＋主角夜間亮圈
+    if (X.sun && W.A.cam.ortho && !W.casterDirty) return;   // v2 前置 2：施影者集合只在狀態變了（after）時數，不每幀走訪
+    W.casterDirty = false;
     let sig = 0; W.scene.traverseVisible((o) => { if (o.castShadow && o.isMesh) sig = (sig * 31 + o.id) % 1000000007; });
     sig += W.sun.castShadow ? 1 : 0;
-    if (sig !== W.shSig) { W.shSig = sig; S3.shadowNow(); }
+    if (sig !== W.shSig) { const f = W.shSig !== undefined; W.shSig = sig; S3.shadowNow(); if (f && X.sun && W.A.cam.ortho) X.sun.stats.redraw++; }
   }
   function loop(now) {
     raf = 0; if (!CUR || !MOUNTED || !S3.fx) return;
@@ -1123,6 +1160,7 @@
       else { const ht = (W.spotTop[id] || 2.2) + hAt(W, s.at[0], s.at[1]), q = scr(W, s.at[0], ht, s.at[1]); p = [q[0], q[1] - 4]; }
       const x = clamp(p[0], 44, VW - 44); let y = clamp(p[1] - 26, top, C.h - 30);
       if (E3 && A.lay44) while (Object.values(CUR.tags).some((t) => Math.abs(t[0] - x) < 76 && Math.abs(t[1] - y) < 26)) y += 28;   // B2b：夹到畫面邊的名牌疊在一起時往下排（點得到回鎮的鈕）
+      if (E3 && A.lay44 && X.sun && id !== S.loc && x + 40 > pcr.x && x - 40 < pcr.x + pcr.w && y + 14 > pcr.y && y < pcr.y + pcr.h) y = pcr.y + pcr.h + 4;   // v2 前置 2（E10）：別處的名牌剛好投影在主角身上（V12 稅卡）＝挪到主角腳下外面，不疊在身上
       b.style.left = px(x); b.style.top = px(y); CUR.tags[id] = [x, y];
     });
     if (!C.town) {
@@ -1201,9 +1239,12 @@
     const Wk = WALK; if (!Wk || !CUR) return;
     const dt = clamp((now - Wk.last) / 1000, 0, 0.1); Wk.prog += dt; Wk.last = Math.max(Wk.last, now);
     if (Wk.prog >= Wk.L) { endWalk(); return; }
-    const u = clamp(Wk.prog / Wk.L, 0, 1), q = walkPos(Wk.P, u), W = CUR.W, O = W.A.cam.ortho, fi = Math.floor(Wk.prog * 8) % 4;
+    const u = clamp(Wk.prog / Wk.L, 0, 1), q = walkPos(Wk.P, u), W = CUR.W, O = W.A.cam.ortho, SN = O && X.sun;
+    Wk.dist = (Wk.dist || 0) + Math.hypot(q[0] - W.pc.position.x, q[1] - W.pc.position.z);
+    const fi = SN ? Math.floor(Wk.dist / SN.CFG.CYCLE_CELLS * 4) % 4 : Math.floor(Wk.prog * 8) % 4;   // v2 前置 2：相位由走過的距離推進（CYCLE_CELLS＝2 格一個 4 幀循環）
     W.pc.position.set(q[0], hAt(W, q[0], q[1]), q[1]);
-    if (O) { setFigC(W.pc, X.walkSrc(dirOf(q[2], q[3]), fi, W.phase === 'night')); W.bob = WBOB[fi] / PLv(W.A.cam); }   // B1：4 幀＋身子上下晃 1 低解析像素
+    if (SN) { setFigC(W.pc, SN.bobbed(X.walkSrc(dirOf(q[2], q[3]), fi, W.phase === 'night'), WBOB[fi])); W.bob = 0; }   // 上下晃畫在圖裡，quad 不動（TA P11）
+    else if (O) { setFigC(W.pc, X.walkSrc(dirOf(q[2], q[3]), fi, W.phase === 'night')); W.bob = WBOB[fi] / PLv(W.A.cam); }   // B1：4 幀＋身子上下晃 1 低解析像素
     else setFig(W.pc, dirOf(q[2], q[3]), [1, 0, 2, 0][fi], W.phase === 'night');
     W.pcLamp.position.set(q[0], 1.4, q[1] + 0.3);
     camAt(W, CUR.C.h, q[0], q[1], O ? dt : undefined);
@@ -1246,6 +1287,12 @@
     W.scene.traverse((o) => { if (o.shadow && o.shadow.map) { o.shadow.map.dispose(); o.shadow.map = null; } if (o.geometry) o.geometry.dispose(); [].concat(o.material || []).forEach((m) => { if (seen.has(m)) return; seen.add(m); Object.values(m).forEach(free); m.dispose(); }); });
     free(W.lampTex);
   }
+  // v2 前置 2（?art=3e）：剛造好的一區先整個畫一次（不裁切、畫進 8×8）——幾何、貼圖第一次上傳都在進場景時做完，走路時不會因為新東西進畫面掉一幀
+  function warm(W) {
+    const R = S3.renderer(), off = []; W.scene.traverse((o) => { if (o.frustumCulled) { o.frustumCulled = false; off.push(o); } });
+    const rt = new T.WebGLRenderTarget(8, 8); R.setRenderTarget(rt); R.render(W.scene, W.cam); R.setRenderTarget(null); rt.dispose();
+    off.forEach((o) => (o.frustumCulled = true));
+  }
   function leave() { if (WALK) endWalkQuiet(); if (MOUNTED) { S3.unmount(); MOUNTED = false; } CUR = null; }
   function after(root, S) {
     const C = cfgOf(S), H = K() && K().HOOKS, Tr = H && H.lastTrip;
@@ -1259,10 +1306,11 @@
     if (S3.status() !== 'ready' || !el) { leave(); return; }   // 載入中：先照原本的像素畫面
     T = S3.T();
     if (E3) Object.keys(WORLDS).forEach((k) => { if (k !== C.a) { drop(WORLDS[k]); delete WORLDS[k]; } });   // v2 前置 E2（?art=3e）：離開的那一區整個回收（幾何、材質、貼圖），回來再造
-    if (!WORLDS[C.a]) { try { WORLDS[C.a] = build(C.a, C.A); } catch (e) { DEDUP = null; S3.fail('造景失敗', e); return; } }
+    if (!WORLDS[C.a]) { try { WORLDS[C.a] = build(C.a, C.A); } catch (e) { DEDUP = null; S3.fail('造景失敗', e); return; } WORLDS[C.a].warm = !(E3 && X.sun && C.A.cam.ortho); }
     const W = WORLDS[C.a];
     if (fresh && WALK) endWalkQuiet();
     if (!CUR || CUR.W !== W) W.camT = null;   // B1：剛進來＝主角放正中
+    W.moodHard = !CUR || CUR.W !== W || Math.abs(S.t - (W.moodT === undefined ? S.t : W.moodT)) > 180; W.moodT = S.t; W.casterDirty = true;   // v2 前置 2：進場景、跳時間（睡覺、載入）＝太陽硬切；施影者只在狀態變了時數
     CUR = { W, el, S, C };
     const md = moodNow(); if (!W.mood || W.mood.join() !== [md[0], md[1], Math.round(md[2] * 2) / 2].join()) applyMood(W, [md[0], md[1], Math.round(md[2] * 2) / 2]);
     openState(W, S);
@@ -1273,6 +1321,7 @@
     camAt(W, C.h, st[0], st[1], S3.fx ? 0 : undefined);   // B1（正交）：這一下不挪，鏡頭在迴圈裡緩動跟上；fx=0 一次到位
     MOUNTED = S3.mount(el, VW, C.h);
     if (!MOUNTED) return;
+    if (!W.warm) { W.warm = true; warm(W); }
     layout();
     const M = TRIP() ? TRIP().mode() : 'full';
     if (fresh && S3.fx && M !== 'off' && Tr.to === S.loc && Tr.from !== Tr.to && W.A.spots[Tr.from] && W.A.routes[Tr.from] && SITES().areaWalk(Tr.from, Tr.edges)) startWalk(Tr, pa);
@@ -1301,7 +1350,7 @@
   const X = { onBuild: [], onLayout: [], onFrame: [], follow: null, T: () => T, cur: () => CUR, scr, rectOf, figRect, mesh, phong, tx, rep, boxU, crag, standee, approach, walking: () => !!WALK, VW, snap, face,
     walkSrc: (dir, i, lamp, v) => SS.fig(dir, [1, 0, 2, 0][i], lamp, v), shell: null, terrace: null, PLh, PLv, E3, blk, INSET, styled,   // B1（js/stage3d_e3.js）
     newFig, setFig, figRectAt, hitOf, box, dirOf, FH,   // DEV-ART3-e（js/stage3d_folk.js）
-    walkPts, entry: null, fade: (a, b) => { if (!U || !U.uFdA) return; const k = (q) => (q ? q.k : 0), y = (q) => (q ? q.y : 0); if (a) U.uFdA.value.fromArray(a.r); if (b) U.uFdB.value.fromArray(b.r); U.uFdK.value.set(k(a), k(b), y(a), y(b)); },   // B2（js/stage3d_e3_shop.js）
+    U: () => U, walkPts, entry: null, fade: (a, b) => { if (!U || !U.uFdA) return; const k = (q) => (q ? q.k : 0), y = (q) => (q ? q.y : 0); if (a) U.uFdA.value.fromArray(a.r); if (b) U.uFdB.value.fromArray(b.r); U.uFdK.value.set(k(a), k(b), y(a), y(b)); },   // B2（js/stage3d_e3_shop.js）
  prop: (W, p, seed) => prop(W, W.A, W.pal, p, seed, true), matC, hAt, bake, lantern: (W, parent, x, y, z, s, col) => lantern(W, parent, x, y, z, s, W.pal, col), worlds: () => WORLDS,   // DEV-ART3-f（js/ui_local3d_exit.js）
     touch: () => { dirty = true; if (S3.fx) kick(); else if (!pend) pend = setTimeout(() => { pend = 0; draw(); }, 30); },
     redraw: () => { if (!CUR || !MOUNTED) return; if (S3.fx && raf) dirty = true; else draw(); } };

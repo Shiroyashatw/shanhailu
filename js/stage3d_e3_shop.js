@@ -161,7 +161,7 @@
     FL = S.fl || FL0;
     const T = X.T(), G0 = new T.Group(), o = IN.coords.world_origin, wl = IN.coords.wall_thickness, B0 = S.B0, hk = W.htK || 1, wallTop = B0.h * hk;
     const inU = { value: new T.Vector4(o[0] + IN.lights[0].pos_local[0], FL + IN.lights[0].pos_local[1], o[2] + IN.lights[0].pos_local[2], 0) };
-    const noCut = { value: 0 }, mk = (q) => { const m = X.phong(q); m.userData.uIn = inU; m.userData.uCutOn = noCut; return m; };   // 室內零件不吃「主角被擋」的淡出圈（不然地板會被挖掉）
+    const noCut = { value: 0 }, RL = X.sun && X.sun.roomLit(W), mk = (q) => { const m = X.phong(q); m.userData.uIn = inU; m.userData.uCutOn = noCut; if (RL) Object.assign(m.userData, RL); return m; };   // RL：v2 前置 2（E6）室內 lit 三級表   // 室內零件不吃「主角被擋」的淡出圈（不然地板會被挖掉）
     const rt = (c) => { const t = X.tx(c); t.wrapS = t.wrapT = T.RepeatWrapping; return t; };
     // 地板 floor_smith、牆：北內牆 wall_smith_N（AD 貼圖 S1-WALL-E-03_proc_32x32_N.png；載入前先用色票佔位）、西內牆 wall_smith（TA wall_materials）
     const WM = IN.wall_materials, nTex = rt(slotCanvas(WM.N_inner));
@@ -258,8 +258,8 @@
     const a = g.anchor_world, y = FL + a[1];
     if (g.kind === 'decal_along_shelf') {
       const [w, h] = g.size_units, P = [[a[0] - h, a[2] - w / 2], [a[0], a[2] - w / 2], [a[0], a[2] + w / 2], [a[0] - h, a[2] + w / 2]].map((q) => X.scr(W, q[0], y, q[1]));
-      // TA：沿架長方向的平行四邊形、高 32——底邊＝貼片中線在螢幕上的那一段，往上 32（DOM 框是外接矩形＋clip-path）
-      const m = [X.scr(W, a[0] - h / 2, y, a[2] - w / 2), X.scr(W, a[0] - h / 2, y, a[2] + w / 2)], poly = [m[0], m[1], [m[1][0], m[1][1] - 32], [m[0][0], m[0][1] - 32]];
+      // TA E11（f8d88ae decal_anchor）：沿架長方向的平行四邊形、高 32——底邊＝貼片前緣線（x＝anchor）在螢幕上的那一段，往上 32（DOM 框是外接矩形＋clip-path）
+      const m = [X.scr(W, a[0], y, a[2] - w / 2), X.scr(W, a[0], y, a[2] + w / 2)], poly = [m[0], m[1], [m[1][0], m[1][1] - 32], [m[0][0], m[0][1] - 32]];
       const xs = poly.map((q) => q[0]), ys = poly.map((q) => q[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), bw = Math.max(...xs) - x0, bh = Math.max(...ys) - y0;
       return { x: x0, y: y0, w: bw, h: bh, cx: x0 + bw / 2, cy: y0 + bh / 2, poly };
     }
