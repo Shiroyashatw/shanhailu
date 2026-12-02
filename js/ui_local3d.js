@@ -82,7 +82,7 @@
   const LIT_V = '#include <fog_vertex>\n\tvW3 = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz; vN3 = mat3( modelMatrix ) * objectNormal;';
   const LIT_VI = '#include <fog_vertex>\n\tvW3 = ( modelMatrix * instanceMatrix * vec4( transformed, 1.0 ) ).xyz; vN3 = mat3( modelMatrix ) * mat3( instanceMatrix ) * objectNormal;';
   const LIT_H = 'varying vec3 vW3; varying vec3 vN3; uniform sampler2D uLamp; uniform vec4 uLR; uniform vec3 uLK; uniform vec4 uP0; uniform vec4 uP1; uniform vec3 uBounce; uniform vec3 uRim; uniform vec3 uSunD; uniform vec4 uMist; uniform vec2 uMistD;\n' +
-    (E3 ? 'uniform vec4 uCutB; uniform float uCutK; uniform vec4 uIn; uniform float uCutOn; uniform vec4 uPcC; uniform vec2 uPcR;\n' : '');
+    (E3 ? 'uniform vec4 uCutB; uniform float uCutK; uniform vec4 uIn; uniform float uCutOn; uniform vec4 uPcC; uniform vec2 uPcR; uniform vec4 uFdA; uniform vec4 uFdB; uniform vec4 uFdK;\n' : '');
   // B1（?art=3e，只在正交鏡頭：isOrthographic）：
   //  ・淡出（4×4 網點、低解析像素一格一點）：uCutK＞0 的材質（目前只有 hy_smith）屋頂與蓋板（y ≥ uCutB.z）、近側牆（x ≥ uCutB.x 或 z ≥ uCutB.y）高過 uCutB.w 的部分；
   //    主角被擋時：比主角近、在主角螢幕位置一圈裡（uPcC.xy 低解析像素、uPcR 半徑）、離地 0.3 以上的面淡掉 uPcC.w（人、立牌 uCutOn＝0 不淡）
@@ -93,6 +93,8 @@
     '  float b4 = ( 4.0 * ( c1.x * 2.0 + c1.y * 3.0 - 4.0 * c1.x * c1.y ) + ( c2.x * 2.0 + c2.y * 3.0 - 4.0 * c2.x * c2.y ) + 0.5 ) / 16.0;\n' +
     '  float cut = 0.0; if ( uCutK > 0.0 ) cut = max( step( uCutB.z, vW3.y ), max( step( uCutB.x, vW3.x ), step( uCutB.y, vW3.z ) ) * step( uCutB.w, vW3.y ) ) * uCutK;\n' +
     '  if ( uCutOn > 0.5 && uPcC.w > 0.0 && vW3.y > 0.3 && gl_FragCoord.z < uPcC.z ) { vec2 dq = ( gl_FragCoord.xy - uPcC.xy ) / uPcR; cut = max( cut, uPcC.w * smoothstep( 1.0, 0.55, length( dq ) ) ); }\n' +
+    '  if ( uCutOn > 0.5 ) { vec2 p = vW3.xz; cut = max( cut, uFdK.x * step( uFdA.x, p.x ) * step( p.x, uFdA.z ) * step( uFdA.y, p.y ) * step( p.y, uFdA.w ) * step( uFdK.z, vW3.y ) );\n' +
+    '   cut = max( cut, uFdK.y * step( uFdB.x, p.x ) * step( p.x, uFdB.z ) * step( uFdB.y, p.y ) * step( p.y, uFdB.w ) * step( uFdK.w, vW3.y ) ); }\n' +   // B2：擋住主角的別棟（最多 2 棟）整棟淡到 0.32（uFdA／uFdB：地面範圍；uFdK：淡多少、從多高起）
     '  if ( cut > b4 ) discard; }\n';
   const LIT_Q = !E3 ? ' lamp = floor( lamp * 7.0 + bay ) / 7.0;\n' :
     ' if ( isOrthographic ) { lamp += vec3( 1.0, 0.55, 0.25 ) * uIn.w * pow( max( 0.0, 1.0 - length( uIn.xyz - vW3 ) / 2.0 ), 2.0 );\n' +
@@ -124,7 +126,7 @@
     const lm = new T.DataTexture(new Uint8Array(4), 1, 1); lm.needsUpdate = true;
     if (E3) CUT0 = { b: { value: new T.Vector4(1e9, 1e9, 1e9, 1e9) }, k: { value: 0 }, i: { value: new T.Vector4(0, 0, 0, 0) }, on: { value: 1 }, off: { value: 0 } };
     return { uLamp: { value: lm }, uLR: { value: new T.Vector4(0, 0, 1, 1) }, uLK: { value: new T.Vector3(0, 0, 0.4) }, uP0: { value: new T.Vector4() }, uP1: { value: new T.Vector4() },
-      uBounce: { value: new T.Color(0, 0, 0) }, uRim: { value: new T.Color(0, 0, 0) }, uSunD: { value: new T.Vector3(0, 1, 0) }, uMist: { value: new T.Vector4(0, 0, 0, 0) }, uMistD: { value: new T.Vector2(20, 40) }, ...(E3 ? { uPcC: { value: new T.Vector4() }, uPcR: { value: new T.Vector2(1, 1) } } : {}) };
+      uBounce: { value: new T.Color(0, 0, 0) }, uRim: { value: new T.Color(0, 0, 0) }, uSunD: { value: new T.Vector3(0, 1, 0) }, uMist: { value: new T.Vector4(0, 0, 0, 0) }, uMistD: { value: new T.Vector2(20, 40) }, ...(E3 ? { uPcC: { value: new T.Vector4() }, uPcR: { value: new T.Vector2(1, 1) }, uFdA: { value: new T.Vector4() }, uFdB: { value: new T.Vector4() }, uFdK: { value: new T.Vector4() } } : {}) };
   }
   // 燈光圖：每單位 LPU 格，光池＝顏色×強度×(1−d/r)²；回傳 DataTexture（線性取樣，光暈連續，量化在著色器）
   const LPU = 4;
@@ -140,7 +142,7 @@
     };
     const sh = W.shut || {};   // DEV-ART3-f：關著的店不透光
     A.lights.forEach((l) => { if (!sh[l[7]]) pool(l[0], l[2], l[3], l[4] * 0.55, l[5] * (A.reach || 1) * 0.8, l[6] ? 3 : 0); });
-    Object.keys(A.blds || {}).forEach((id) => { const B = A.blds[id]; if (!sh[id] && (B.wins || B.door === 'shop' || B.door === 'double')) [-0.3, 0.3].forEach((f) => pool(B.x + B.w * f, B.z + B.d / 2 + 0.7, 0xffa860, 0.28, 2.2, 0)); });
+    Object.keys(A.blds || {}).forEach((id) => { const B = A.blds[id]; if (!sh[id] && (B.wins || B.door === 'shop' || B.door === 'double')) [-0.3, 0.3].forEach((f) => (B.rot ? pool(B.x + B.d / 2 + 0.7, B.z - B.w * f, 0xffa860, 0.28, 2.2, 0) : pool(B.x + B.w * f, B.z + B.d / 2 + 0.7, 0xffa860, 0.28, 2.2, 0))); });
     (A.glow || []).forEach((g) => pool(g[0], g[1], g[2], g[3], g[4], g[5] ? 3 : 0));
     const b = new Uint8Array(w * h * 4); for (let i = 0; i < F.length; i++) b[i] = Math.min(255, Math.round(F[i] * 128));   // 存一半：著色器 ×2（uLK）
     const t = new T.DataTexture(b, w, h); t.magFilter = T.LinearFilter; t.minFilter = T.LinearFilter; t.needsUpdate = true;
@@ -624,8 +626,9 @@
     const HG = new T.Group();   // B1：正交那一區的房子併成一批（共用的材質——柱、枋、台基、脊——幾棟一起畫；各棟自己的牆面、屋頂貼圖照舊一棟一個）
     Object.keys(blds).forEach((id, i) => {
       const cut = O3 && X.shell && X.shell[id], mats0 = W.mats, dd0 = DEDUP; if (cut) { W.mats = {}; DEDUP = new Map(); }   // B1：會淡出的那一棟用自己的材質（淡出只套在它身上）
-      const n0 = W.winMats.length, h = house(W, blds[id], pal, 101 + i * 17), y = hAt(W, blds[id].x, blds[id].z + blds[id].d / 2 + 0.2);
+      const B1 = blds[id], n0 = W.winMats.length, h = house(W, B1, pal, 101 + i * 17), y = B1.rot ? hAt(W, B1.x + B1.d / 2 + 0.2, B1.z) : hAt(W, B1.x, B1.z + B1.d / 2 + 0.2);
       if (cut) { W.mats = mats0; DEDUP = dd0; }
+      if (B1.rot) { const o = B1.roof[2], b = h.box; h.g.rotation.y = B1.rot; h.box = [B1.x - B1.d / 2 - o, b[1], B1.z - B1.w / 2 - o, B1.x + B1.d / 2 + o, b[4], B1.z + B1.w / 2 + o]; }   // B2：門朝東的房子（44×36 佈局，?art=3e）：轉 90°、外框換軸
       h.g.position.y = y; h.g.scale.y = W.htK; h.box[4] = h.box[1] + (h.box[4] - h.box[1]) * W.htK; h.box[1] += y; h.box[4] += y; (O3 && !cut ? HG : scene).add(h.g); W.boxes[id] = h.box; W.bwin[id] = W.winMats.slice(n0);
       if (cut) cut(W, id, h.g);
     });   // DEV-ART3-i：房子坐在門口那塊地的高度上
@@ -637,7 +640,9 @@
       const B = styled(B0, St, 0), q = ART.openings(B, 'front').find((o) => o.k === 'door'); if (!q) return;
       const G = new T.Group(), wd = matC(W, 'shutter', () => phong({ map: rep('timber', pal) })), dk = matC(W, 'dark2', () => phong({ color: 0x2a1e14 }));
       blk(G, q.w, q.h, 0.05, 0, q.h / 2, 0, wd, false); [0.25, 0.75].forEach((f) => blk(G, q.w + 0.02, 0.07, 0.07, 0, q.h * f, 0.04, dk, false));
-      G.position.set(B0.x + q.x, ((B0.base || 0) + q.y) * W.htK + hAt(W, B0.x, B0.z + B0.d / 2 + 0.2), B0.z + B0.d / 2 - INSET + 0.05); G.scale.y = W.htK; G.visible = false; scene.add(G); W.shutters[id] = G;
+      G.position.set(B0.x + q.x, ((B0.base || 0) + q.y) * W.htK + hAt(W, B0.x, B0.z + B0.d / 2 + 0.2), B0.z + B0.d / 2 - INSET + 0.05); G.scale.y = W.htK;
+      if (B0.rot) { G.position.set(B0.x + B0.d / 2 - INSET + 0.05, ((B0.base || 0) + q.y) * W.htK + hAt(W, B0.x + B0.d / 2 + 0.2, B0.z), B0.z - q.x); G.rotation.y = B0.rot; }   // B2：門朝東
+      G.visible = false; scene.add(G); W.shutters[id] = G;
     });
     if (A.gate) { // 鎮口牌樓
       const g = A.gate, G = new T.Group(), red = phong({ color: 0x5a2418 }), dk = phong({ color: 0x2a1e14 });
@@ -1122,10 +1127,10 @@
     veil(); stepWalk(performance.now()); kick();
   }
   // DEV-ART3-f：沿一串點走 L 秒（換分區時走出、走進畫面邊緣）；then＝走完做的事（沒有＝重畫）
-  function walkPts(pts, L, then) {
+  function walkPts(pts, L, then, esc) {   // esc：B2 走路途中按 Esc＝取消（不做 then）；沒給＝照舊（Esc 跳到終點）
     if (WALK) endWalkQuiet();
     let len = 0; for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
-    WALK = { P: { pts, len }, L, prog: 0, last: performance.now(), then };
+    WALK = { P: { pts, len }, L, prog: 0, last: performance.now(), then, esc };
     veil(); stepWalk(performance.now()); kick();
   }
   function walkPos(P, u) {
@@ -1170,7 +1175,8 @@
   }
   window.addEventListener('keydown', (e) => {
     if (!WALK) return;
-    if (e.key === ' ' || e.key === 'Escape' || e.key === 'Spacebar') endWalk();
+    if (e.key === 'Escape' && WALK.esc) { const f = WALK.esc; endWalkQuiet(); f(); }
+    else if (e.key === ' ' || e.key === 'Escape' || e.key === 'Spacebar') endWalk();
     e.preventDefault(); e.stopImmediatePropagation();
   }, true);
 
@@ -1230,7 +1236,8 @@
   const X = { onBuild: [], onLayout: [], onFrame: [], follow: null, T: () => T, cur: () => CUR, scr, rectOf, figRect, mesh, phong, tx, rep, boxU, crag, standee, approach, walking: () => !!WALK, VW, snap, face,
     walkSrc: (dir, i, lamp, v) => SS.fig(dir, [1, 0, 2, 0][i], lamp, v), shell: null, terrace: null, PLh, PLv, E3, blk, INSET, styled,   // B1（js/stage3d_e3.js）
     newFig, setFig, figRectAt, hitOf, box, dirOf, FH,   // DEV-ART3-e（js/stage3d_folk.js）
-    walkPts, entry: null, prop: (W, p, seed) => prop(W, W.A, W.pal, p, seed, true), matC, hAt, bake, lantern: (W, parent, x, y, z, s, col) => lantern(W, parent, x, y, z, s, W.pal, col), worlds: () => WORLDS,   // DEV-ART3-f（js/ui_local3d_exit.js）
+    walkPts, entry: null, fade: (a, b) => { if (!U || !U.uFdA) return; const k = (q) => (q ? q.k : 0), y = (q) => (q ? q.y : 0); if (a) U.uFdA.value.fromArray(a.r); if (b) U.uFdB.value.fromArray(b.r); U.uFdK.value.set(k(a), k(b), y(a), y(b)); },   // B2（js/stage3d_e3_shop.js）
+ prop: (W, p, seed) => prop(W, W.A, W.pal, p, seed, true), matC, hAt, bake, lantern: (W, parent, x, y, z, s, col) => lantern(W, parent, x, y, z, s, W.pal, col), worlds: () => WORLDS,   // DEV-ART3-f（js/ui_local3d_exit.js）
     touch: () => { dirty = true; if (S3.fx) kick(); else if (!pend) pend = setTimeout(() => { pend = 0; draw(); }, 30); },
     redraw: () => { if (!CUR || !MOUNTED) return; if (S3.fx && raf) dirty = true; else draw(); } };
   window.SHL_LOCAL3D = {

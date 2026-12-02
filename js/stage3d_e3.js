@@ -13,9 +13,9 @@
   const A = SD.AREA.huiyao, ART = SD.art, K = () => window.SHL && window.SHL._k;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   // 鏡頭中心可以到的範圍（世界 x0, z0, x1, z1；假設：柵內再往外 1.4，44×36 佈局定了再改）
-  A.camBox = [-12, -9.5, 12, 8.5];
+  if (!A.lay44) A.camBox = [-12, -9.5, 12, 8.5];   // B2：44×36 佈局的夹邊在 js/stage3d_e3_town.js
   // 階地測試：酒旗（4.6, -5.0）後方、上窯場小路西側（鎮衙東牆外）。高度表一列一列從北往南，三階往街降（假設：位置與高度等佈局）
-  A.terrace = [{ x0: 2.35, z0: -7.6, cell: 0.25, h: [[0.9, 0.9, 0.9], [0.9, 0.9, 0.9], [0.6, 0.6, 0.6], [0.6, 0.6, 0.6], [0.3, 0.3, 0.3]] }];
+  if (!A.lay44) A.terrace = [{ x0: 2.35, z0: -7.6, cell: 0.25, h: [[0.9, 0.9, 0.9], [0.9, 0.9, 0.9], [0.6, 0.6, 0.6], [0.6, 0.6, 0.6], [0.3, 0.3, 0.3]] }];
   const WALL = 0.375, CUTY = 0.54, FADE = 0.25;   // 牆厚、近側牆切到多高、淡出幾秒
   const DOOR = { closed: 0, half: 50, open: 100 };
 
@@ -68,12 +68,15 @@
     X.blk(piv, dw + 0.02, 0.06, 0.07, dw / 2, dh * 0.25, 0.05, X.matC(W, 'dark2', () => X.phong({ color: 0x2a1e14 })), false); X.blk(piv, dw + 0.02, 0.06, 0.07, dw / 2, dh * 0.75, 0.05, W.mats.dark2, false);
     W.scene.add(piv);
     Object.assign(S, { hole, piv, dw, dx, doorAt: [dx, zF + 0.55], inPt: [dx, (S.inside[1] + S.inside[3]) / 2] });
+    if (W.A.lay44) { S.inside = [B0.x - B0.w / 2 + WALL, B0.z - B0.d / 2 + WALL, B0.x + B0.w / 2 - WALL, zF - 0.05]; S.inPt = [dx, S.inside[3] - 1.5]; }   // B2：室內格到牆內面（門格算室內）；走進來站在門內第二格
     // 屋裡的地板比勒腳高（勒腳的頂面在 0.32）：主角站在屋裡就站在地板上
-    W.A.levels = (W.A.levels || []).concat([{ r: S.inside, h: 0.34 }]);
+    S.fl = W.A.lay44 ? 0.32 * hk + 0.012 : 0.34;   // B2：勒腳（0.32）跟著房子加高到 0.448，地板要在它上面
+    W.A.levels = (W.A.levels || []).filter((q) => !q.smith).concat([{ r: S.inside, h: S.fl, smith: 1 }]);   // B2：每次造景只留一份（原本重建一次多一層，地板跟平台頂面打架）
   }
   X.shell = { hy_smith: shell };
 
   function interior(W, S) {
+    if (X.e3Interior) return X.e3Interior(W, S);   // B2：照 data/stage1/gd05-smith-interior.json（js/stage3d_e3_shop.js）
     const T = X.T(), B0 = S.B0, hk = W.htK || 1, G = new T.Group(), r = S.inside, x0 = B0.x - B0.w / 2 + WALL, x1 = B0.x + B0.w / 2 - WALL, z0 = B0.z - B0.d / 2 + WALL, z1 = S.zF - WALL;
     const inU = { value: new T.Vector4(x0 + 0.45, 0.8, z0 + 0.4, 0) };
     const mk = (o) => { const m = X.phong(o); m.userData.uIn = inU; return m; };

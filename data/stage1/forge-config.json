@@ -1,0 +1,32 @@
+{
+  "schema": "shl.forge-config.v0",
+  "note": "第 1 段 B2 石記鐵鋪室內直接點貨買／偷的佔位設定（全部可換；待數值設計師、聲音）。犯罪公式仍是 v0.1.2：這裡不算 D、L、X、AL，也不接全鎮犯罪（第 2 段）。",
+  "crime_formula": "v0.1.2",
+  "steal": {
+    "ok_rate": 0.85,
+    "penalty": { "fine": 10, "note": "被看見：東西沒拿到，罰 fine 文（不夠就全扣）；不加通緝、不開盤查（佔位）" },
+    "suspect_ms": 300,
+    "suspect_note": "被看見後 suspect_ms 內按「放回」只算起疑（不罰）"
+  },
+  "text": {
+    "short": "差 {n} 文",
+    "walk_first": "先走過去",
+    "steal_seen": "偷（會被{who}看見）",
+    "steal_maybe": "偷（{who}可能看見）",
+    "steal_none": "偷（沒人看見）",
+    "cant_buy": "買不起：還差 {n} 文",
+    "seen_log": "{who}看見你",
+    "put_back": "放回"
+  },
+  "sfx": { "buy": "buy_ok", "steal": "steal_ok", "seen": "steal_seen", "steal_vol": 0.6, "buy_vol": 1.0 },
+  "sight": { "radius_cells": 6, "cone_deg": 50, "core_deg": 25, "core_f": 1.0, "outer_f": 0.6, "half_mul": 0.6, "max_half": 2, "slit_w": 0.5 },
+  "witness": {
+    "keeper": { "cell": [35, 22], "face": "W", "face_alt": "S", "alt_cells": [[34, 24], [35, 24]], "label": "掌櫃", "where": "櫃後" },
+    "apprentice": { "cell": [31, 22], "face": "N", "label": "學徒", "where": "爐旁" },
+    "window": { "cell": [36, 24], "face": "W", "label": "路人", "where": "東窗外", "phases": ["day", "dusk"] },
+    "door": { "cell": [33, 27], "face": "N", "label": "路人", "where": "門外", "phases": [] }
+  },
+  "ms": { "fly": 300, "fade": 200, "shake": 120, "pop": 150, "flash": 400, "eye": 4000 },
+  "fade_other": { "alpha": 0.32, "max": 2 },
+  "goods_kind": { "錘": "hammer", "短刃": "blade_short", "盾": "buckler", "皮甲": "leather", "矛": "spear" }
+}

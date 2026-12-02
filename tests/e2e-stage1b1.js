@@ -35,7 +35,7 @@ function serve(rev) {
   });
 }
 const noProbe = () => { let v; Object.defineProperty(window, 'SHL_STAGE3D', { configurable: true, get: () => v, set: (x) => { x.probe = () => {}; v = x; } }); };
-const Q = '?seed=7&fresh=1&origin=drifter';
+const Q = '?seed=7&fresh=1&origin=drifter&lay=b1';   // B2 起 ?art=3e 預設是 44×36 佈局；這份測 B1，斷言綁 B1 的舊佈局座標 → &lay=b1（不帶 3e 時沒作用）
 const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G.state; S.t = Math.floor(S.t / 1440) * 1440 + hour * 60; window.SHL_TIME._force({ wx: 'clear' }); S.loc = 'huiyao'; S.townTab = null; S.street = null; S.overlay = null; S.scene = 'town'; G._k.emit(); }, hour);
 const canvas = (page) => page.evaluate(() => { window.SHL_LOCAL3D._t.draw(); return document.querySelector('[data-testid=stage3d]').toDataURL(); });
 // 畫布上幾個點的顏色（畫布座標，左上原點）

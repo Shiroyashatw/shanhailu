@@ -444,14 +444,15 @@
     if (side !== 'front') { if (B.wins && side === 'side') out.push({ k: 'win', x: 0, y: hh * 0.42, w: 0.4, h: 0.34 }); return out; }
     let dw = 0;
     if (B.door) {
-      const D = { gate: [0.95, Math.min(hh - 0.45, 1.5)], double: [0.85, Math.min(hh - 0.4, 1.3)], shop: [w * 0.5, Math.min(hh - 0.3, hh * 0.66)], niche: [0.9, Math.min(hh - 0.4, 1.15)], plain: [0.56, Math.min(hh - 0.4, 1.2)] }[B.door] || [0.56, 1.2];
-      dw = D[0]; out.push({ k: 'door', kind: B.door, x: 0, y: 0, w: D[0], h: D[1] });
+      let D = { gate: [0.95, Math.min(hh - 0.45, 1.5)], double: [0.85, Math.min(hh - 0.4, 1.3)], shop: [w * 0.5, Math.min(hh - 0.3, hh * 0.66)], niche: [0.9, Math.min(hh - 0.4, 1.15)], plain: [0.56, Math.min(hh - 0.4, 1.2)] }[B.door] || [0.56, 1.2];
+      if (B.dwh) D = B.dwh;   // B2：門的寬高照佈局（石記鐵鋪淨寬 1.0）
+      dw = D[0]; out.push({ k: 'door', kind: B.door, x: B.dx || 0, y: 0, w: D[0], h: D[1] });   // dx：門不在正中（B2 44×36 佈局才有）
     }
     const n = B.wins || 0, ww = 0.5, wh = 0.38, y = Math.min(hh * 0.42, hh - wh - 0.32), lim = w / 2 - ww / 2 - 0.22;
     if (n === 1) out.push({ k: 'win', x: Math.min(lim, Math.max(dw / 2 + 0.5, w * 0.28)) * (B.flip ? -1 : 1), y, w: ww, h: wh });
     else if (n === 2) [-1, 1].forEach((s) => out.push({ k: 'win', x: s * Math.min(lim, Math.max(dw / 2 + 0.45, w * 0.32)), y, w: ww, h: wh }));
     else for (let i = 0; i < n; i++) out.push({ k: 'win', x: (i - (n - 1) / 2) * Math.min(w / n, 1.1), y, w: ww, h: wh });
-    return out.filter((q) => q.k === 'door' || Math.abs(q.x) + q.w / 2 < w / 2 - 0.05 && (!dw || Math.abs(q.x) - q.w / 2 > dw / 2 + 0.12));
+    return out.filter((q) => q.k === 'door' || Math.abs(q.x) + q.w / 2 < w / 2 - 0.05 && (!dw || Math.abs(q.x - (B.dx || 0)) - q.w / 2 > dw / 2 + 0.12));
   }
   // 窗：窗洞往裡暗（上緣、左緣的內影烘進來），窗櫺（方格、步步錦、冰裂三種），夜裡從格子透光
   function win(g, e, x, y, w, h, pal, v) {
