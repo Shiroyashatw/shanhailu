@@ -98,6 +98,8 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
   const ringK = await H(() => { const g = document.querySelector('[data-testid=e3h-p1] g'); return g && { k: g.dataset.k, tag: g.firstChild.tagName, box: g.dataset.box }; });
   check('形狀線索：人＝腳下橢圓環 48×24', ringK && ringK.k === 'person' && ringK.tag === 'ellipse' && /,48,24$/.test(ringK.box), ringK);
   await shot('hover_person.png');
+  const RECTS = {};
+  if (SHOTS) RECTS.person = await H(() => { const L = window.SHL_LOCAL3D, m = document.querySelector('[data-testid=npc-np_story]')._m3, r = L._x.figRect(L._t.W(), m), s = document.querySelector('[data-testid=stage3d]').getBoundingClientRect(); return [r.x + s.left, r.y + s.top, r.w, r.h]; });
   await curShot('cursor_talk.png', npcPt, 'talk');
 
   // hover 門（建築）
@@ -106,6 +108,7 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
   const hd = await st(), dk = await H(() => Array.from(document.querySelectorAll('[data-testid=e3h-p1] g')).map((g) => ({ k: g.dataset.k, n: g.children.length, box: g.dataset.box })));
   check('hover 門：P1＝門、游標 cursor-door、門檻線 32×3＋門框（雙色）', /^door:/.test(hd.p1) && hd.cursor === 'door' && dk[0] && dk[0].k === 'door' && dk[0].n >= 4 && /,32,3$/.test(dk[0].box), { s: hd.p1, cursor: hd.cursor, g: dk });
   await shot('hover_door.png');
+  if (SHOTS) RECTS.door = await H(() => { const g = document.querySelector('[data-testid=e3h-p1] g'), s = document.querySelector('[data-testid=stage3d]').getBoundingClientRect(), b = g.dataset.box.split(',').map(Number); return [b[0] + s.left, b[1] + s.top, b[2], b[3]]; });
   await curShot('cursor_door.png', bldPt, 'door');
   // 地上：可走格＝walk；走不到＝blocked
   const walkPt = await H(() => { const L = window.SHL_LOCAL3D, r = document.querySelector('[data-testid=stage3d]').getBoundingClientRect(); for (let y = 200; y < 500; y += 7) for (let x = 100; x < 700; x += 7) { const e = document.elementFromPoint(r.left + x, r.top + y); if (!e || !e.closest('.e3-walk')) continue; const q = L._e3.hoverAt(x, y); if (q && q.shown) return [r.left + x, r.top + y]; } return null; });
@@ -168,6 +171,7 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
   const gs = await H(() => { const e = document.querySelector('.e3s-good.hl'), s = e && getComputedStyle(e), g = window.SHL_LOCAL3D._shop.goods().find((q) => q.id === 'M3-a'); return e && { ow: s.outlineWidth, oc: s.outlineColor, off: s.outlineOffset, bs: s.boxShadow, w: e.offsetWidth, h: e.offsetHeight, box: [Math.round(g.rect[2]), Math.round(g.rect[3])], cur: window.SHL_LOCAL3D._hint.state().cursor, corners: document.querySelectorAll('[data-testid=e3h-p1] g[data-k=goods] rect').length }; });
   check('hover 貨（DIV 3）：outline 3px #fac6fa、offset 0、box-shadow 6px #4e044e、沿點擊框（≥32×32，尺寸不變）、四角 L 形、游標 cursor-buy', gs && gs.ow === '3px' && gs.oc === 'rgb(250, 198, 250)' && gs.off === '0px' && /rgb\(78, 4, 78\) 0px 0px 0px 6px/.test(gs.bs) && gs.w >= 32 && gs.h >= 32 && Math.abs(gs.w - gs.box[0]) <= 1 && Math.abs(gs.h - gs.box[1]) <= 1 && gs.corners === 8 && gs.cur === 'buy', gs);
   await shot('hover_goods.png');
+  if (SHOTS) RECTS.goods = await H(() => { const e = document.querySelector('.e3s-good.hl').getBoundingClientRect(); return [e.left, e.top, e.width, e.height]; });
   await curShot('cursor_buy.png', gp, 'buy');
   const d2 = await H(() => { const S3 = window.SHL_STAGE3D, f = S3.divNow; S3.divNow = () => 2; window.SHL_LOCAL3D._hint.render(); const e = document.querySelector('.e3s-good.hl'), s = getComputedStyle(e), o = { ow: s.outlineWidth, bs: s.boxShadow, w: getComputedStyle(document.documentElement).getPropertyValue('--hl-w').trim() }; S3.divNow = f; window.SHL_LOCAL3D._hint.render(); return o; });
   check('DIV＝2 時描邊跟著變：--hl-w 2px、outline 2px、box-shadow 4px（各 1 低解析 px）', d2.w === '2px' && d2.ow === '2px' && /0px 0px 0px 4px/.test(d2.bs), d2);
@@ -238,6 +242,7 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
     await m.evaluate(() => { const L = window.SHL_LOCAL3D; L._t.place(2.5, 1.5, 0); L._t.W().pcAt = { loc: 'huiyao', p: [2.5, 1.5] }; L._e3.settle(); L._shop.sync(); L._hint.p2(true); });
     await m.waitForTimeout(200); await m.screenshot({ path: path.join(OUT, 'mobile_390x844_p2.png') });
   }
+  if (SHOTS) fs.writeFileSync(path.join(OUT, 'rects.json'), JSON.stringify(RECTS, null, 1) + '\n');
   check('console 0 error', errs.length === 0, errs.slice(0, 3));
   await browser.close(); srv.close();
   const n = results.filter(Boolean).length; console.log(n + '/' + results.length + ' 通過'); process.exit(n === results.length ? 0 : 1);
