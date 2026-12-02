@@ -1,4 +1,5 @@
 /* 《山海錄》v2 大關② 第三輪（PR #58；TA ta.md §11.10、light-shadow-spec v1.6）：uFigGain、V10b 的 vFx.x、亮圈後製前色參數、P6 著色空間量法。
+ * 第四輪（TA 02:59、light-shadow-spec v1.7、stage1-params v1.2）：B＝min(1, max(S×T×uTint, 0.35)×uFigGain)；CFG 的 uFigGain／亮圈 k／#e6b045 從 params 讀。
  * 用法：node tests/e2e-v2move3.js   （Node + Playwright，headless Chromium／SwiftShader，1280×720、?art=3e）
  * 3e 關閉與 main 逐像素一致由 tests/e2e-stage0cam.js 的 switch-off 比對負責。 */
 'use strict';
@@ -20,15 +21,22 @@ const near = (a, b, e) => Math.abs(a - b) <= (e || 1e-3);
 
   // ---- 參數（具名常數）＋原始碼裡不再有 #edcd95 ----
   const p = await open('&fx=0');
-  const C = await p.evaluate(() => { const c = window.SHL_LOCAL3D._sun.CFG; return { g: c.FIG_GAIN, w: c.TINTC_WARM, ring: c.RING.color, fin: c.RING.final, floor: c.FLOOR }; });
+  const C = await p.evaluate(() => { const c = window.SHL_LOCAL3D._sun.CFG; return { g: c.FIG_GAIN, w: c.TINTC_WARM, ring: c.RING.color, fin: c.RING.final, floor: c.FLOOR, k: c.RING.k }; });
   check('uFigGain 參數：黃昏 1.86、黎明／白天／夜 1.00', C.g && C.g.dusk === 1.86 && C.g.dawn === 1 && C.g.day === 1 && C.g.night === 1, C.g);
   check('TINTC_WARM 黃昏維持 0.40', C.w.dusk === 0.4, C.w);
   check('亮圈後製前色（實作參數）＝#e6b045、最終色 #b9ac95', C.ring === 0xe6b045 && C.fin === 0xb9ac95, '#' + C.ring.toString(16));
+  // ---- params：data/stage1/stage1-params.json＝TA v1.2（9232eed）逐位元；CFG 的 uFigGain／k／後製前色從 params 讀，原始碼不另寫一份 ----
+  const PJ = fs.readFileSync(path.join(ROOT, 'data/stage1/stage1-params.json')), FL = JSON.parse(PJ).figure_light_v2;
+  let TA12 = null; try { TA12 = require('child_process').execSync('git show 9232eed7b4cb4a60911f6f65b287a9d76bb72eb4:tools/stage1/params/stage1-params-v1.2.json', { cwd: ROOT, maxBuffer: 1 << 24 }); } catch (e) { TA12 = null; }
+  check('data/stage1/stage1-params.json 與 TA stage1-params-v1.2.json（9232eed）逐位元相同', TA12 && Buffer.compare(TA12, PJ) === 0, TA12 ? PJ.length + ' bytes' : '讀不到 9232eed（先 git fetch origin assets/stage1-ta-2026-12-02）');
+  check('CFG 從 params 讀：FIG_GAIN＝figure_light_v2.uFigGain、RING.k＝night_ring.k、RING.color＝night_ring.color_prepost', ['dawn', 'day', 'dusk', 'night'].every((k) => C.g[k] === FL.uFigGain[k]) && C.k === FL.night_ring.k && '#' + C.ring.toString(16).padStart(6, '0') === FL.night_ring.color_prepost.toLowerCase(), { g: C.g, k: C.k, ring: '#' + C.ring.toString(16) });
+  const SRC = fs.readFileSync(path.join(ROOT, 'js/stage3d_e3_sun.js'), 'utf8');
+  check('js/stage3d_e3_sun.js 沒有另寫 uFigGain 1.86、k 0.30、0xe6b045', !/1\.86/.test(SRC.replace(/\/\/.*|\/\*[\s\S]*?\*\//g, '')) && !/e6b045/i.test(SRC) && !/k: 0\.3/.test(SRC), '');
   const scan = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? scan(path.join(d, e.name)) : /\.(js|json|html)$/.test(e.name) ? [path.join(d, e.name)] : []));
-  const bad = scan(path.join(ROOT, 'js')).concat(scan(path.join(ROOT, 'data')), [path.join(ROOT, 'index.html')]).filter((f) => /edcd95/i.test(fs.readFileSync(f, 'utf8')));
+  const bad = scan(path.join(ROOT, 'js')).concat(scan(path.join(ROOT, 'data')), [path.join(ROOT, 'index.html')]).filter((f) => /edcd95/i.test(fs.readFileSync(f, 'utf8').replace(/"color_prepost_note": "[^"]*#edcd95 作廢"/g, '')));   // 第四輪：TA params v1.2 自己在 color_prepost_note 寫「#edcd95 作廢」（逐位元複本不能改），只略過這一句
   check('程式與 params 裡沒有 #edcd95（已作廢）', bad.length === 0, bad.map((f) => path.relative(ROOT, f)));
 
-  // ---- 黃昏：V10b (−0.5,1.5) 暗格、(−0.5,3.5) 亮燈格，vFx.x＝0.35×1.86 ----
+  // ---- 黃昏：V10b (−0.5,1.5)（S＝1，但 T＜1：S×T×0.49＜0.35）＝暗格 0.35×1.86；(−0.5,3.5) 亮燈格 S×T＝1＝亮格 0.49×1.86 ----
   await at(p, 18);
   const D = await p.evaluate(() => { const L = window.SHL_LOCAL3D, X = L._x, W = L._t.W(), G = L._sun.grid(), [OX, OZ] = window.SHL_STAGE3D_DATA.AREA.huiyao.gO, S = (x, z) => G.g[(Math.floor(z + OZ) - G.r0) * G.w + Math.floor(x + OX) - G.c0];
     const one = (x, z) => { L._t.place(x, z, 0); L._t.draw(); return { S: S(x, z), fx: Array.from(X.sun.shadeOf(W, x, z)), vfx: W.pc.material.uniforms.uFx.value.x, alpha: W.pc.material.uniforms.uFx.value.y }; };
@@ -36,10 +44,14 @@ const near = (a, b, e) => Math.abs(a - b) <= (e || 1e-3);
   check('黃昏 uFigGain＝1.86', near(D.st.figGain, 1.86), D.st.figGain);
   check('V10b 暗格：S＝1、alpha＝1、S×T＜1（暗格）', D.dark.S === 1 && D.dark.alpha === 1 && D.dark.fx[7] < 0.99, D.dark);
   check('V10b 暗格 vFx.x＝0.35×1.86（0.651）', near(D.dark.vfx, 0.651), D.dark.vfx);
-  check('亮燈格 (−0.5,3.5)：S×T＝1、vFx.x＝0.651', near(D.lit.fx[7], 1) && near(D.lit.vfx, 0.651), D.lit);
+  check('亮格 (−0.5,3.5)：S×T＝1、vFx.x＝0.49×1.86（0.911）', near(D.lit.fx[7], 1) && near(D.lit.vfx, 0.9114), D.lit);
+  check('黃昏亮格÷暗格 ≥1.3（預期 1.40）', D.lit.vfx / D.dark.vfx >= 1.3, D.lit.vfx / D.dark.vfx);
+  const M = await p.evaluate(() => { const L = window.SHL_LOCAL3D, W = L._t.W(), g = W.figGain; W.figGain = 5; const b = L._x.sun.shadeOf(W, -0.5, 3.5)[0]; W.figGain = g; return b; });
+  check('B 上限 1（min(1, …)）：uFigGain 5 時亮格 B＝1', M === 1, M);
 
   // ---- 其他時段 uFigGain＝1.00；夜裡地板仍 0.35 ----
-  for (const [h, n] of [[6, '黎明'], [10, '白天'], [22, '夜']]) { await at(p, h); const s = await p.evaluate(() => window.SHL_LOCAL3D._sun.state()); check(n + ' uFigGain＝1.00', near(s.figGain, 1), s.figGain); }
+  for (const [h, n] of [[6, '黎明'], [10, '白天'], [22, '夜']]) { await at(p, h); const s = await p.evaluate(() => { const L = window.SHL_LOCAL3D, W = L._t.W(), st = L._sun.state(); return { st, b: [[-0.5, 1.5], [-0.5, 3.5], [-20.5, -11]].map(([x, z]) => { const f = L._x.sun.shadeOf(W, x, z); return [f[0], Math.max(f[7] * st.tint, 0.35)]; }) }; });
+    check(n + ' uFigGain＝1.00、B＝max(S×T×uTint, 0.35)（不變）', near(s.st.figGain, 1) && s.b.every((q) => near(q[0], q[1], 1e-6)), s.b); }
   const N = await p.evaluate(() => { const L = window.SHL_LOCAL3D, W = L._t.W(); L._t.place(-20.5, -11, 0); L._t.draw(); return { fx: Array.from(L._x.sun.shadeOf(W, -20.5, -11)), vfx: W.pc.material.uniforms.uFx.value.x }; });
   check('夜 V06 暗格：B＝0.35（地板沒被抬）', near(N.vfx, 0.35) && N.fx[7] < 0.3, N);
 

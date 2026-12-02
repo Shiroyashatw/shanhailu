@@ -12,7 +12,6 @@ while read -r here there; do
 done <<'LIST'
 huiyao-44x36-layout.json layout/huiyao-44x36-layout.json
 gd05-smith-interior.json interior/gd05-smith-interior.json
-stage1-params.json params/stage1-params.json
 goods-sizes.json interior/goods-sizes.json
 goods-placement.json interior/goods-placement.json
 furniture-parts.json specs/furniture-parts.json
@@ -21,7 +20,7 @@ textures/S1-WALL-E-03_proc_32x32_N.png textures/S1-WALL-E-03_proc_32x32_N.png
 atlas/resident_atlas.json atlas/resident_atlas.json
 atlas/resident_atlas_rgba.png atlas/resident_atlas_rgba.png
 LIST
-echo "data/stage1：10 個檔跟 TA $TA 相同"
+echo "data/stage1：9 個檔跟 TA $TA 相同"
 # v2 大關②：66×54 版面檔與鐵鋪室內 v2（TA 277b816，只新增檔）
 TA2=277b8163bf0d8520ef1cbb0ddb85a4029eae3cd8
 git cat-file -e "$TA2^{commit}" 2>/dev/null || git fetch -q origin assets/stage1-ta-2026-12-02
@@ -29,3 +28,8 @@ for f in layout/tanyao-66x54-layout.json interior/gd05-smith-interior-v2.json; d
   git show "$TA2:tools/stage1/$f" | cmp - "data/stage1/$(basename $f)" || { echo "data/stage1/$(basename $f) 跟 TA $TA2 $f 不同"; exit 1; }
 done
 echo "data/stage1：66×54 版面檔、鐵鋪室內 v2 跟 TA $TA2 相同"
+# v2 大關② 第四輪：stage1-params.json 換成 TA v1.2（9232eed，只新增檔：新路徑 params/stage1-params-v1.2.json；舊路徑仍是舊版）
+TA3=9232eed7b4cb4a60911f6f65b287a9d76bb72eb4
+git cat-file -e "$TA3^{commit}" 2>/dev/null || git fetch -q origin assets/stage1-ta-2026-12-02
+git show "$TA3:tools/stage1/params/stage1-params-v1.2.json" | cmp - data/stage1/stage1-params.json || { echo "data/stage1/stage1-params.json 跟 TA $TA3 params/stage1-params-v1.2.json 不同"; exit 1; }
+echo "data/stage1：stage1-params.json 跟 TA $TA3 params/stage1-params-v1.2.json 相同"

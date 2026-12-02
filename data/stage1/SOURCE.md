@@ -6,7 +6,6 @@
 |---|---|
 | huiyao-44x36-layout.json | layout/huiyao-44x36-layout.json |
 | gd05-smith-interior.json | interior/gd05-smith-interior.json |
-| stage1-params.json | params/stage1-params.json |
 | goods-sizes.json | interior/goods-sizes.json |
 | goods-placement.json | interior/goods-placement.json |
 | furniture-parts.json | specs/furniture-parts.json |
@@ -22,6 +21,14 @@ v2 大關②（2026-12-02）另從 commit `277b8163bf0d8520ef1cbb0ddb85a4029eae3
 | tanyao-66x54-layout.json | layout/tanyao-66x54-layout.json |
 | gd05-smith-interior-v2.json | interior/gd05-smith-interior-v2.json |
 | tanyao-66x54-layout.md、.png；gd05-smith-interior-v2.md | 同上路徑的說明與預覽（只供人讀，執行期不讀） |
+
+v2 大關② 第四輪（2026-12-03）`stage1-params.json` 改從 commit `9232eed7b4cb4a60911f6f65b287a9d76bb72eb4`（同分支，只新增檔）原樣複製 TA v1.2（新增 `figure_light_v2`；R3 的 impl 文字改成距離遮罩）。TA 是 add-only，所以 v1.2 放在新路徑；舊路徑 `params/stage1-params.json` 仍是 v1.1，不再用：
+
+| 這裡 | TA 原路徑 |
+|---|---|
+| stage1-params.json | params/stage1-params-v1.2.json |
+
+執行期：`js/stage3d_e3_sun.js` 的 CFG 從這份讀 uFigGain、亮圈 k、亮圈後製前色（只在 `?art=3e`）。
 
 `forge-config.json` 不是 TA 的檔：是工程佔位設定（偷的成功率、罰則、字樣、音效事件名），見 PR #52。
 執行期不讀 `contrast-results.json`（TA README：驗收報告）。

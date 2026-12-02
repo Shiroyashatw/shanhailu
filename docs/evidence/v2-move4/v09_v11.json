@@ -1,0 +1,88 @@
+{
+ "V09": {
+  "orig": {
+   "world": [
+    26.65,
+    17.5
+   ],
+   "cell": [
+    59,
+    44
+   ],
+   "occ": "A",
+   "h": "0",
+   "walkable": false,
+   "row": "AAAA..f"
+  },
+  "alt": {
+   "world": [
+    27.5,
+    17.5
+   ],
+   "cell": [
+    60,
+    44
+   ],
+   "occ": ".",
+   "h": "0",
+   "walkable": true,
+   "row": "AAA..f."
+  },
+  "alt_in_move3_json": [
+   27.5,
+   17.5
+  ],
+  "want_cell": [
+   60.5,
+   44.5
+  ],
+  "target_cell": [
+   59.65,
+   44.5
+  ],
+  "clamped": true
+ },
+ "V11": {
+  "orig": {
+   "world": [
+    26.65,
+    20.65
+   ],
+   "cell": [
+    59,
+    47
+   ],
+   "occ": "A",
+   "h": "0",
+   "walkable": false,
+   "row": "AAAA..f"
+  },
+  "alt": {
+   "world": [
+    27.5,
+    20.5
+   ],
+   "cell": [
+    60,
+    47
+   ],
+   "occ": ".",
+   "h": "0",
+   "walkable": true,
+   "row": "AAA..f."
+  },
+  "alt_in_move3_json": [
+   27.5,
+   20.5
+  ],
+  "want_cell": [
+   59.65,
+   47.65
+  ],
+  "target_cell": [
+   59.65,
+   47.65
+  ],
+  "clamped": false
+ }
+}

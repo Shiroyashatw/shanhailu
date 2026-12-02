@@ -1,0 +1,62 @@
+{
+ "v10b": {
+  "at": [
+   -0.5,
+   1.5
+  ],
+  "S": 1,
+  "ST": 0.61,
+  "T": 0.61,
+  "STxTint": 0.299,
+  "alpha": 1,
+  "vFx_x": 0.651,
+  "figGain": 1.86
+ },
+ "bright": {
+  "at": [
+   -0.5,
+   3.5
+  ],
+  "S": 1,
+  "ST": 1,
+  "T": 1,
+  "STxTint": 0.49,
+  "alpha": 1,
+  "vFx_x": 0.911,
+  "figGain": 1.86
+ },
+ "shadow": {
+  "at": [
+   -3.5,
+   2.5
+  ],
+  "S": 0.699999988079071,
+  "ST": 0.427,
+  "T": 0.61,
+  "STxTint": 0.209,
+  "alpha": 1,
+  "vFx_x": 0.651,
+  "figGain": 1.86
+ },
+ "day_v10b_vFx_x": 1,
+ "clothRatio": 0.405,
+ "clothN": 388,
+ "faceDay": [
+  111,
+  84,
+  55
+ ],
+ "faceDusk": [
+  89,
+  50,
+  29
+ ],
+ "faceN": 108,
+ "hsvDusk": [
+  21.2,
+  0.68,
+  0.349
+ ],
+ "hueDiff": 9.6,
+ "ratio_bright_over_v10b": 1.399
+}

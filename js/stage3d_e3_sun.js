@@ -5,7 +5,7 @@
  *   G2 面板、暫停（P）時過場也停：L3._sun.pause()／resume()（G2／P 之後接線）；右鍵選單 0.2× 照現實秒跑。載入、睡覺、跳時間、進場景＝硬切。
  * ・陰影 4 條：R1 門前格與外一格下限 0.85（DataTexture G 通道）、R2 地面影下限 0.70（線性光，影中總亮度＝max(計算值, 0.70×受光值)）、
  *   R3 影長 ≤3 格（光空間深度差×cos 仰角＝地面距離，fade＝1−smoothstep(2.75, 3.0)）、R4 東門門框 1 低解析 px 亮邊 #aea48f、夜裡門縫 #ffb060×0.5。
- * ・人：B＝max(S×T×uTint, 0.35×uFigGain)（uFigGain：黃昏 1.86、其他 1.00，只乘人物；S：腳下格在影裡＝0.70／門前 0.85；T＝lerp(1, tier(lit), TIME.DARK)；uTint：0.71／1.00／0.49／0.14），乘在貼圖上、燈光加色之前；
+ * ・人：B＝min(1, max(S×T×uTint, 0.35)×uFigGain)（light-shadow-spec v1.7；uFigGain 乘在 max 外面：黃昏 1.86、其他 1.00，只乘人物；S：腳下格在影裡＝0.70／門前 0.85；T＝lerp(1, tier(lit), TIME.DARK)；uTint：0.71／1.00／0.49／0.14），乘在貼圖上、燈光加色之前；
  *   人物用自己的 ShaderMaterial（不受場景燈、specular＝0）。夜間主角腳下格 S×T＜0.30：腳底亮圈 #b9ac95、半徑 0.7、軟邊、300 ms 淡入出（跟腳影同一批）。
  * 假設：牆面倍率表（每時段 4 組）是 Lambert 的預估結果——這裡照新向量用 three 的 Lambert 實算，不再額外乘倍率（不然會乘兩次）；亮圈強度是調出來的起點值。 */
 'use strict';
@@ -14,6 +14,7 @@
   const L3 = window.SHL_LOCAL3D, X = L3 && L3._x, SD = window.SHL_STAGE3D_DATA, S3 = window.SHL_STAGE3D;
   if (!X || !X.E3 || !SD || !SD.AREA.huiyao.lay44 || !window.SHL_E3_JSON) return;
   const LY = SD.AREA.huiyao.lay44, IN = window.SHL_E3_JSON(SD.AREA.huiyao.lay66 ? 'data/stage1/gd05-smith-interior-v2.json' : 'data/stage1/gd05-smith-interior.json'), ATL = window.SHL_E3_JSON('data/stage1/atlas/resident_atlas.json');
+  const PRM = window.SHL_E3_JSON('data/stage1/stage1-params.json'), FL = PRM.figure_light_v2;   // TA stage1-params v1.2（9232eed）：uFigGain、亮圈 k 與後製前色從這裡讀
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, f) => a + (b - a) * f;
   // ---- 開關／常數（TA §10.2、§10.4；走這張表，不寫死在各處） ----
   const CFG = {
@@ -22,10 +23,11 @@
     SPEED: { walker: 0.75, patrol: 0.92, alert: 2.2, chase: 5.0, player: 4.55 },   // 格／秒
     FLOOR: 0.35, SHADOW_FLOOR: 0.70, DOOR_FLOOR: 0.85, MAX_REACH: 3.0,
     TIER: { 1: 1.0, 0.5: 0.55, 0: 0.22 }, DARK: { dawn: 0.25, day: 0, dusk: 0.5, night: 1 },
-    // 亮圈（light-shadow-spec v1.6 E8）：k＝0.30；final＝AD 的最終色（只鎖色相）。color＝實作參數（後製前色，實機反推、TA v1.4 驗收過），不是 AD 的色
-    RING: { color: 0xe6b045, final: 0xb9ac95, r: 0.7, fade_ms: 300, on_below: 0.30, k: 0.30 },
+    // 亮圈（params figure_light_v2.night_ring）：k、color＝後製前色（實作參數）從 params 讀；final＝AD 的最終色（只鎖色相）
+    RING: { color: parseInt(FL.night_ring.color_prepost.slice(1), 16), final: 0xb9ac95, r: 0.7, fade_ms: 300, on_below: 0.30, k: FL.night_ring.k },
+    // TINTC_WARM：黃昏立牌染色（AD 22:26）：人物光色＝lerp(白, 場景光色, TINTC_WARM)；過場隨 3.0 s 插值；輪廓不吃染色
     TINTC_WARM: { dawn: 1.0, day: 1.0, dusk: 0.40, night: 1.0 },
-    FIG_GAIN: { dawn: 1.0, day: 1.0, dusk: 1.86, night: 1.0 },   // uFigGain（spec v1.6 黃昏 (d)）：人物亮度地板＝FLOOR×uFigGain（黃昏 0.35→0.65）；只乘人物 B，不乘燈光加色、輪廓、亮圈；過場與 TINTC_WARM 同步插值   // 黃昏立牌染色（AD 22:26）：人物光色＝lerp(白, 場景光色, TINTC_WARM)；過場隨 3.0 s 插值；輪廓不吃染色
+    FIG_GAIN: { dawn: FL.uFigGain.dawn, day: FL.uFigGain.day, dusk: FL.uFigGain.dusk, night: FL.uFigGain.night },   // uFigGain（params figure_light_v2）：B＝min(1, max(S×T×uTint, FLOOR)×uFigGain)；只乘人物 B，不乘燈光加色、輪廓、亮圈；過場與 TINTC_WARM 同步插值
     PC_FADE: { r: [2.0, 2.4], up: 13 },   // 淡出圈 uPcR＝(2.0, 2.4) 單位×45.17／DIV（DIV3＝(30,36) 低解析 px）、圓心在腳上方 +13 低解析 px（DIV3）
   };
   const SUN = {
@@ -100,10 +102,10 @@
   }
   // 室內 lit 表：打烊照遊戲的營業時辰（44×36 佈局的 A.shut 沒列鐵鋪）
   function roomTable(W) { const G = window.SHL, sh = G && G.isOpen && G.state ? !G.isOpen('hy_smith', G.state.t) : W.shut && W.shut.hy_smith; return W.phase === 'night' ? (sh ? 'night_closed' : 'dusk') : W.phase === 'dusk' ? 'dusk' : W.phase === 'dawn' ? 'dusk' : 'day'; }
-  // 人：S、T、B（B＝max(S×T×uTint, 0.35)）與燈光加色（照 LIT_Q 的三級量化，在腳底 0.8 高取一次）
+  // 人：S、T、B（B＝min(1, max(S×T×uTint, 0.35)×uFigGain)）與燈光加色（照 LIT_Q 的三級量化，在腳底 0.8 高取一次）
   function figFx(W, x, z, out) {
     const S = W.shGrid ? bil(W.shGrid, x, z) : 1, lit = litAt(W, x, z), dk = W.sunDark === undefined ? CFG.DARK[W.phase] || 0 : W.sunDark;
-    const T = lerp(1, CFG.TIER[lit] !== undefined ? CFG.TIER[lit] : CFG.TIER[0], dk), B = Math.max(S * T * (W.sunTint || 1), CFG.FLOOR * (W.figGain === undefined ? CFG.FIG_GAIN[W.phase] || 1 : W.figGain));
+    const T = lerp(1, CFG.TIER[lit] !== undefined ? CFG.TIER[lit] : CFG.TIER[0], dk), B = Math.min(1, Math.max(S * T * (W.sunTint || 1), CFG.FLOOR) * (W.figGain === undefined ? CFG.FIG_GAIN[W.phase] || 1 : W.figGain));
     let r = 0, g = 0, b = 0;
     const F = W.lampF, lk = W.lk || [0, 0, 0], fk = W.fk === undefined ? 1 : W.fk;
     if (F) {
@@ -277,7 +279,7 @@
 
   // ---- R4：6 棟東門的門框亮邊（1 低解析 px #aea48f）、夜裡門縫 #ffb060×0.5 ----
   function eastDoors(W) {
-    const T = X.T(), ids = (window.SHL_E3_JSON('data/stage1/stage1-params.json') || {}).shadow_rules.R4_east_door.applies_to, px = 1 / X.PLh(W.A.cam), hk = W.htK || 1;
+    const T = X.T(), ids = PRM.shadow_rules.R4_east_door.applies_to, px = 1 / X.PLh(W.A.cam), hk = W.htK || 1;
     const eg = [], sg = [];
     const box = (L, x, y, z, w, h, d) => { const g = new T.BoxGeometry(w, h, d); g.translate(x, y, z); L.push(g); };
     LY.buildings.filter((b) => ids.includes(b.id)).forEach((b) => {

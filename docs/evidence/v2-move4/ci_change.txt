@@ -1,0 +1,17 @@
+第四輪 CI 變更（tools/ci/stage1-data.sh；.github/workflows/stage1-data.yml 沒動）
+
+原因：data/stage1/stage1-params.json 改成 TA v1.2 的逐位元複本。TA 分支是 add-only，v1.2 放在新路徑
+tools/stage1/params/stage1-params-v1.2.json（commit 9232eed7b4cb4a60911f6f65b287a9d76bb72eb4）；舊路徑 params/stage1-params.json 仍是 v1.1。
+
+改了什麼（最小幅度，照「v2 大關②」那段的做法）：
+1. 從 f8d88ae 的逐位元清單拿掉 `stage1-params.json params/stage1-params.json` 一行（10 個檔 → 9 個檔；訊息字樣跟著改）。
+2. 檔尾新增一段釘 TA3=9232eed…：
+   git show "$TA3:tools/stage1/params/stage1-params-v1.2.json" | cmp - data/stage1/stage1-params.json
+check_data.py：照舊用 f8d88ae 封存裡的 check_data.py 與它自己的資料（它讀的是封存裡的 params/stage1-params.json＝v1.1，不讀 data/stage1）。沒有放寬。
+另外手動（不進 CI）把 v1.2 放進 f8d88ae 封存的 params 路徑再跑一次 check_data.py：「通過（0 項錯）」exit 0——它對 v1.2 的新欄位沒有意見。
+
+bash tools/ci/stage1-data.sh：exit 0
+  TA check_data.py 通過（0 項錯）
+  data/stage1：9 個檔跟 TA f8d88ae… 相同
+  data/stage1：66×54 版面檔、鐵鋪室內 v2 跟 TA 277b816… 相同
+  data/stage1：stage1-params.json 跟 TA 9232eed… params/stage1-params-v1.2.json 相同

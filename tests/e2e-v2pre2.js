@@ -97,9 +97,10 @@ const HELP = () => {
       let best = null; for (let r = 2; r < 34 && !best; r++) for (let c = 2; c < 42; c++) if (OCC[r][c] === '.' && OCC[r][c + 1] === '.' && v(c, r) !== v(c + 1, r) && v(c, r - 1) === v(c, r) && v(c, r + 1) === v(c, r) && v(c + 1, r - 1) === v(c + 1, r) && v(c + 1, r + 1) === v(c + 1, r) && Math.abs(L._sun.fx(c - 21.5, r - 17.5)[0] - L._sun.fx(c - 20.5, r - 17.5)[0]) > 0.01) { best = [c, r]; break; }
       if (!best) { out[ph] = 'no edge'; continue; } const ys = []; for (let k = 0; k <= 10; k++) ys.push(L._sun.fx(best[0] - 21.5 + k * 0.1, best[1] - 17.5)[0]);   // 從這一格的格心走到隔壁格心（1 格）
       const dif = ys.slice(1).map((x, i) => x - ys[i]), mono = dif.every((d) => d >= -1e-6) || dif.every((d) => d <= 1e-6);
-      out[ph] = { at: best, from: Math.round(ys[0] * 100) / 100, to: Math.round(ys[10] * 100) / 100, mono, maxStep: Math.round(Math.max(...dif.map(Math.abs)) * 1000) / 1000 }; }
+      out[ph] = { at: best, from: Math.round(ys[0] * 100) / 100, to: Math.round(ys[10] * 100) / 100, mono, maxStep: Math.round(Math.max(...dif.map(Math.abs)) * 1000) / 1000, ratio: Math.round(Math.max(ys[0], ys[10]) / Math.min(ys[0], ys[10]) * 1000) / 1000 }; }
     return out; });
-  check('§10.3：3 個時段走過影邊（相鄰兩格心，1 格），人的亮度單調、在 1 格內完成、每 0.1 格最大一步 <0.05（無跳變）', Object.values(edge).every((e) => e.mono && e.from !== e.to && e.maxStep < 0.05), edge);
+  // light-shadow-spec v1.7（TA 02:59）：B＝min(1, max(S×T×uTint, 0.35)×uFigGain)；黃昏另要影邊兩側比 ≥1.3（預期 0.911／0.651＝1.40），其他時段照舊
+  check('§10.3：3 個時段走過影邊（相鄰兩格心，1 格），人的亮度單調、在 1 格內完成、每 0.1 格最大一步 <0.05（無跳變）；黃昏兩側比 ≥1.3', Object.values(edge).every((e) => e.mono && e.from !== e.to && e.maxStep < 0.05) && edge.dusk.ratio >= 1.3, edge);
   // 夜：暗格 B＝下限 0.35；亮圈 300 ms 淡入、燈下沒有
   await at(p, 22);
   const nt = await p.evaluate(() => { const L = window.SHL_LOCAL3D; L._t.place(-15.5, 7.5, 0); const a = L._sun.fx(-15.5, 7.5), s = L._sun.state(); return { B: a[0], ST: a[7], ring: s.ringK }; });
