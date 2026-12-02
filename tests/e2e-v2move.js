@@ -123,7 +123,8 @@ const noProbe = () => { let v; Object.defineProperty(window, 'SHL_STAGE3D', { co
   check('W7：WASD 按下 100 ms 內開始移動（目標 ≤50 ms）', s.moving && lat >= 0 && lat < 100, { lat: Math.round(lat * 10) / 10 });
   await p.waitForTimeout(500); await p.keyboard.up('w'); await p.waitForTimeout(300);
   const w1 = await pc(p);
-  check('W1：W＝畫面上＝格的 −x−z 對角', w1[0] < 33 && w1[1] < 40 && (33 - w1[0]) === (40 - w1[1]), w1);
+  const st1 = s.path && s.path[1];   // 第一步（之後碰到擋角會照 W1 改走一軸，所以只看第一步）
+  check('W1：W＝畫面上＝格的 −x−z 對角（第一步）；放開後停在格心', st1 && st1[0] === 32 && st1[1] === 39 && w1[0] < 33 && w1[1] < 40, { first: st1, end: w1 });
   // 點地中按 W：同一幀清路徑與標記
   await tp(p, 33, 45); await p.waitForTimeout(1200);
   const far2 = await cellXY(p, ...(await floorAt(p, 33, 45, 5, 8)));
