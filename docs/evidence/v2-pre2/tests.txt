@@ -1,0 +1,21 @@
+※ 在 HEAD 程式（c307bd3）上依序實跑（雲端 headless Chromium 158、SwiftShader）。
+e2e exit=0 結果：462/462 PASS (46s)
+e2e-dev01b exit=0 結果：81/81 PASS (3s)
+e2e-dev02 exit=0 結果：109/109 PASS (87s)
+e2e-dev03 exit=0 結果：38/38 PASS (45s)
+e2e-dev04 exit=0 結果：92/92 PASS (29s)
+e2e-dev05 exit=0 結果：103/103 PASS (24s)
+e2e-fpsprobe exit=0 15/15 通過 (15s)
+e2e-stage0cam exit=0 17/17 通過 (62s)
+e2e-stage1b1 exit=0 35/35 通過 (71s)
+e2e-stage1b2 exit=0 29/29 通過 (19s)
+e2e-stage1b2b exit=0 33/33 通過 (43s)
+e2e-v2pre exit=0 10/10 通過 (32s)
+v2pre-rules exit=0 9/9 通過 (1s)
+e2e-v2pre2 exit=0 32/32 通過 (42s)
+註：第一次全套（aa39850）時 e2e-fpsprobe 10/15（面板沒量到幀，跑在負載下）；單獨重跑 15/15，最終這次 15/15。e2e-v2pre 在 aa39850 時 9/10（離開再回來 textures +1／趟），c307bd3 修好後 10/10。
+PASS  1/3 解析度整數倍放大：最後畫進 795×519（265×173 ×3），畫布仍 796×520  — [795,519]
+PASS  吸到低解析像素：地面點投影落在像素正中（兩種 yaw）  — [[0.5,0.5],[0.5,0.5]]
+PASS  鏡頭跟著主角：主角在畫面正中（±3px）  — [397,397]
+PASS  帶 3e：其他場景（赤石廢礦）照舊是 PerspectiveCamera
+PASS  console 0 error  — []
