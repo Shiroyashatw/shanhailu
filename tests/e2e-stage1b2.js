@@ -226,7 +226,7 @@ const toPage = (page, x, y) => page.evaluate(([x, y]) => { const r = document.qu
     fs.mkdirSync(OUT, { recursive: true });
     let txt = '※ 量測環境：雲端 headless Chromium（' + (await browser.version()) + '）、軟體算圖 SwiftShader（無顯卡），畫布 796×520、視窗 1280×720、devicePixelRatio 1。只當參考，不代表真顯卡；真顯卡數字：未量到。\n' +
       '※ 每組：灰窯鎮白天，主角沿東西大街來回走 20 秒（walkPts，每趟 4 秒；鏡頭跟著、每幀重畫）；畫質固定最高（不自動降級）。draw call／三角形是整幀各 pass 加總（?fps=1 面板）。\n' +
-      '※ B1 走它自己的東西大街（z＝−3.5、x −9..9）；HEAD 是 44×36 佈局的東西大街（z＝1.5、x −9..9）。另記鐵鋪室內站定時的 renderer.info（一幀）。\n';
+      '※ B1 走它自己的東西大街（z＝−3.5、x −9..9）；HEAD 是 44×36 佈局的東西大街（z＝1.5、x −9..9）。另記鐵鋪室內站定時的 renderer.info（站定後第三幀；移動後陰影圖重算那一幀不算）。\n';
     const SETS = [['B1 5d4f86b（art=3e）', srvB1, -3.5], ['本分支 HEAD（art=3e）', srv, 1.5]];
     for (const [label, s, z] of SETS) {
       const m = await open(url(s) + '&art=3e&fps=1', false);
@@ -236,7 +236,7 @@ const toPage = (page, x, y) => page.evaluate(([x, y]) => { const r = document.qu
         const X = window.SHL_LOCAL3D._x, leg = (k) => { if ((performance.now() - t0) / 1000 >= 20) return res(window.SHL_FPS.text()); X.walkPts(k % 2 ? [[9, z], [-9, z]] : [[-9, z], [9, z]], 4, () => leg(k + 1)); };
         window.SHL_LOCAL3D._t.place(-9, z, 0); leg(0);
       }), z);
-      const info = await m.evaluate(() => { const L = window.SHL_LOCAL3D, sh = L._e3.shell(); L._t.place(sh.inPt[0], sh.inPt[1], 0); L._e3.settle(); if (L._shop) L._shop.sync(); const R = window.SHL_STAGE3D.renderer(); R.info.autoReset = false; R.info.reset(); L._t.draw(); const o = { calls: R.info.render.calls, tris: R.info.render.triangles, geo: R.info.memory.geometries, tex: R.info.memory.textures, prog: R.info.programs.length }; R.info.autoReset = true; return o; });
+      const info = await m.evaluate(() => { const L = window.SHL_LOCAL3D, sh = L._e3.shell(); L._t.place(sh.inPt[0], sh.inPt[1], 0); L._e3.settle(); if (L._shop) L._shop.sync(); L._t.draw(); L._t.draw(); /* 先畫兩幀：移動後陰影圖重算那一幀不算 */ const R = window.SHL_STAGE3D.renderer(); R.info.autoReset = false; R.info.reset(); L._t.draw(); const o = { calls: R.info.render.calls, tris: R.info.render.triangles, geo: R.info.memory.geometries, tex: R.info.memory.textures, prog: R.info.programs.length }; R.info.autoReset = true; return o; });
       const gg = (re) => (re.exec(t) || [])[1];
       console.log('量測 ' + label + '：平均 ' + gg(/平均 FPS：([\d.]+)/) + '、最低 ' + gg(/最低 FPS：([\d.]+)/) + '、1% low ' + gg(/1% low：([\d.]+)/) + '、draw call ' + gg(/draw call（整幀合計）：(\d+)/) + '、三角形 ' + gg(/三角形（整幀合計）：(\d+)/) + '；鐵鋪室內一幀 ' + JSON.stringify(info));
       txt += '\n===== ' + label + '（&art=3e&fps=1） =====\n' + t + '\n鐵鋪室內站定一幀 renderer.info：draw call ' + info.calls + '、三角形 ' + info.tris + '、geometries ' + info.geo + '、textures ' + info.tex + '、programs ' + info.prog + '\n';
