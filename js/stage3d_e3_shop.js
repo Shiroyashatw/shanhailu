@@ -770,6 +770,7 @@
     floorCell: (x, y) => { const C = cur(); return C && floorCell(C.W, x, y); },
     standable, standOf, talk: (id, right) => { const C = cur(); if (C) talk(C, id, right); },   // v2 大關②
     steal66, g2: () => ({ on: G2.on, opt1: G2.opt1 || null, opt2: G2.opt2 || null, lp: G2.lp && { L: G2.lp.L, P: G2.lp.P, half: G2.lp.half, why: G2.lp.why }, pick: G2.pick, walkMs: G2.walkMs, advMs: G2.advMs, advGs: G2.advGs, walked: G2.walked, sus: Object.assign({}, G2.sus), t0: G2.t0 }), g2Pick, g2Open: (id, ids) => { const C = cur(), g = IN.goods.find((q) => q.id === id); const s = seenBy(C.W, pcCell(C.W), 'open'), hits = ids ? witnesses(C.W, pcCell(C.W)).filter((w) => ids.includes(w.id)).map((w) => ({ w, F: 1, r: '看得到' })) : s; return g2Open(C, g, info(g), hits); }, g2Reset: () => { G2.used.clear(); G2.sus = {}; },
+    rowOf: (id) => bind()[id],
     ready: () => SH.ready && Object.assign({}, SH.ready), readyEnd: () => SH.readyEnd, lastD: () => SH.lastD, lastRoll: () => SH.lastRoll, dOf: (id) => { const C = cur(); return C && dOf(C.W, IN.goods.find((q) => q.id === id)); }, leavePlan: (ids) => { const C = cur(); const hits = witnesses(C.W, pcCell(C.W)).filter((w) => ids.includes(w.id)).map((w) => ({ w })); return leavePlan(C.W, hits); },
   };
 })();

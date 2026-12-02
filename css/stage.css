@@ -352,7 +352,7 @@
 .e3m-kt.person { outline-color: var(--hl-person); box-shadow: 0 0 0 calc(var(--hl-w) * 2) var(--hl-person-dark); }
 .e3m-kt.door { outline-color: var(--hl-door); box-shadow: 0 0 0 calc(var(--hl-w) * 2) var(--hl-door-dark); }
 .e3m-ekey { position: absolute; display: none; min-width: 24px; padding: 0 6px; text-align: center; font: bold 16px/24px var(--serif); color: #f6f0e2; background: rgba(17, 17, 17, .9); border: 1px solid #f6f0e2; }   /* W4：「E」鍵位提示 ≥16 px、底板 */
-.lc.cursor-blocked, .lc.cursor-blocked * { cursor: not-allowed !important; }
+html.e3-blocked .lc, html.e3-blocked .lc * { cursor: not-allowed !important; }   /* M7：cursor-blocked */
 .e3m-confirm { position: absolute; z-index: 11; box-sizing: border-box; max-width: 260px; min-height: 48px; padding: 6px 8px; background: rgba(24, 19, 14, .95); border: 3px solid var(--hl-danger); font-family: var(--serif); font-size: 16px; line-height: 22px; color: #f6f0e2; pointer-events: auto; }
 .e3m-confirm .t { margin-bottom: 4px; }
 .e3m-confirm .b { display: flex; gap: 8px; }
@@ -390,3 +390,4 @@ html.art3e .plan .pname2 { font-size: 16px; height: 32px; }
 html.art3e .plan [data-testid=favor-note] { font-size: 16px !important; }
 html.art3e .plan .btn.leave, html.art3e .plan .btn.o3list, html.art3e .plan .gbtns .btn, html.art3e .plan .btn.o3c { font-size: 16px; min-height: 32px; height: auto; }
 html.art3e .plan .btn.leave { height: 32px; }
+html.art3e .plan > div[style*="right:96px"] { right: 114px !important; }   /* N1：「離開・地圖」變 16 px 後變寬（約 102 px），左邊那一列（黑市／扒錢袋、鍵盤小鈕，js/black.js 寫死 right:96px）讓開 */

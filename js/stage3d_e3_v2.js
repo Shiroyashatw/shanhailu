@@ -86,11 +86,12 @@
   function tick() {
     const t = now(), dt = Math.min(0.25, (t - ST.last) / 1000); ST.last = t;
     const C = C3(); if (!C) { if (X.folk.worldScale) X.folk.worldScale(1); return; }
+    const sc0 = ST.scale;   // 這段經過的時間照「上一刻」的倍率算（剛解除暫停的那一下不補算暫停期間）
     const why = ST.why = pauseWhy(); slowStep(why.length ? 0 : dt);
     let sc = ST.scale = why.length ? 0 : slowScale();
     if (ST.adv) { sc = ST.scale = 1; const g = Math.min(ST.adv.left, dt * CFG.clock.rate); ST.adv.left -= g; ST.pend += g; X.folk.worldScale(1); hud(); if (ST.adv.left <= 1e-9) { const f = ST.adv.cb; ST.adv = null; if (f) f(); } return; }   // G2 ③：世界 1× 推進剛好 N 遊戲秒（不吃暫停）
     X.folk.worldScale(sc);
-    ST.pend += dt * sc * CFG.clock.rate;
+    ST.pend += dt * sc0 * CFG.clock.rate;
     const B = CFG.clock.batchMin * 60;
     if (ST.pend >= B && !menuOpen() && !ST.g2 && !document.querySelector('.e3m-confirm')) { ST.pend -= B; const k = K(); if (k) { k.passTime(CFG.clock.batchMin / 60); k.commit(); } }   // 批次結算（選單、確認條、G2 開著時延後到關掉，免得重畫把它們關掉）
     hud();

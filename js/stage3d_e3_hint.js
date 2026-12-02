@@ -329,6 +329,7 @@
     if (!BL) return; const B = CFG.bubble, H = C.C.h || 520, placed = [], pcr = X.figRect(C.W, C.W.pc), avoid = [{ x: pcr.x, y: pcr.y, w: pcr.w, h: pcr.h }], er = C.el.getBoundingClientRect();
     // P3 不遮住玩家、被點（hover）的貨與它的大圖、右鍵選單
     C.el.querySelectorAll('.e3s-good.hl, .e3s-tag, .e3s-menu, .o3menu').forEach((e) => { if (getComputedStyle(e).display === 'none') return; const q = e.getBoundingClientRect(); if (q.width) avoid.push({ x: q.left - er.left, y: q.top - er.top, w: q.width, h: q.height }); });
+    const fixR = Array.from(C.el.querySelectorAll('[data-a=spot].e3fix')).map((e) => e.getBoundingClientRect()).filter((q) => q.width).map((q) => ({ x: q.left - er.left - 4, y: q.top - er.top - 4, w: q.width + 8, h: q.height + 8 })); avoid.push(...fixR);
     BL.querySelectorAll('.e3h-edge').forEach((e) => e.remove());
     ['p1', 'p2', 'p3'].forEach((kind) => {
       const b = BUB[kind]; if (!b) return; const e = b.el, m = b.fig;
@@ -347,7 +348,7 @@
       const sideR = { side: 'right', x: Math.round(r.x + r.w + B.tail[1]), y: Math.round(r.y + r.h * 0.2) }, sideL = { side: 'left', x: Math.round(r.x - B.tail[1] - w), y: Math.round(r.y + r.h * 0.2) };
       C0.push(...(rightFirst ? [sideL, sideR] : [sideR, sideL]));
       const fits = (q) => q.y >= B.top && q.x >= B.pad && q.x + w <= VW - B.pad && q.y + h <= H - B.pad;
-      const free = (q) => { const a = { x: q.x, y: q.y, w, h }; return placed.every((p) => !ov(a, p)) && (kind !== 'p3' || avoid.every((p) => !ov(a, p))); };
+      const free = (q) => { const a = { x: q.x, y: q.y, w, h }; return placed.every((p) => !ov(a, p)) && (kind !== 'p3' ? fixR.every((p) => !ov(a, p)) : avoid.every((p) => !ov(a, p))); };   // N3：泡泡也不蓋固定在上緣的地名牌
       let pick = C0.find((q) => fits(q) && free(q));
       if (!pick && kind === 'p1') pick = C0.find(fits) || C0[0];   // P1 永不讓位
       if (!pick) { e.style.display = 'none'; b.hidden = true; return; }   // 擠：淡出讓位
@@ -431,6 +432,12 @@
       if (dy) { q.e.style.translate = q.e.matches('[data-a=spot]:not(.e3fix)') ? 'var(--cx, 0px) calc(var(--cy, 0px) + ' + Math.round(dy) + 'px)' : '0 ' + Math.round(dy) + 'px'; q.e._n2 = dy; moved++; }   // 小地點牌本身吃鏡頭平移（--cx／--cy），要疊上去
       placed.push({ x: q.x, y: q.y + dy, w: q.w, h: q.h });
     });
+    const fx = C.el.querySelector('[data-a=spot].e3fix');   // N3：所在地的地名牌固定在上緣；碰到人的點擊框（hover 外框範圍）就沿上緣左右讓開
+    if (fx && vis(fx)) {
+      fx.style.translate = ''; const r0 = fx.getBoundingClientRect(), figs = Array.from(C.el.querySelectorAll('.fig[data-a=street], .e3s-npc')).map((e) => e.getBoundingClientRect()).filter((r) => r.width), hitF = (dx) => figs.some((r) => r.left < r0.right + dx + TAGGAP && r0.left + dx - TAGGAP < r.right && r.top < r0.bottom + TAGGAP && r0.top - TAGGAP < r.bottom);
+      let dx = 0; for (let k = 1; hitF(dx) && k < 24; k++) { const d = Math.ceil(k / 2) * 24 * (k % 2 ? 1 : -1); if (r0.left - er.left + d >= 4 && r0.right - er.left + d <= er.width - 4) dx = d; }
+      if (dx) fx.style.translate = dx + 'px 0'; ST.n3 = dx;
+    }
     ST.n2 = { tags: R.length, moved };
   }
   X.onLayout.push((C0) => {

@@ -21,7 +21,7 @@
   const roomOk = (c, r) => !!SHP() && !!SHP().standable && SHP().standable(c, r);
   const okCell = (c, r) => townOk(c, r) || roomOk(c, r);
   const passable = (a, b) => (townOk(a[0], a[1]) && townOk(b[0], b[1]) ? E().pass(a, b) : true);
-  let DYN = new Set();   // 這一刻被 NPC 佔的格（動態障礙）
+  let DYN = new Set(); const EXTRA = new Set();   // 這一刻被 NPC 佔的格（動態障礙）
   const freeOk = (c, r) => okCell(c, r) && !DYN.has(key(c, r));
   // 能不能從 a 走一步 (dx, dz)：斜走要兩個相鄰的正交格都可走（不切牆角）——點地 A* 與 WASD 共用
   function canStep(a, dx, dz, ok) {
@@ -56,6 +56,7 @@
     const out = new Set(), add = (m) => { if (m && m.visible) { const q = cellOf(m.position.x, m.position.z); out.add(key(q[0], q[1])); } };
     (C.W.npcs || []).forEach(add); (C.W.walkers || []).forEach(add);
     if (SHP() && SHP().figs) SHP().figs().forEach((f) => add(SHP().fig(f.id)));
+    EXTRA.forEach((k) => out.add(k));   // 測試用的額外障礙
     return out;
   }
   const pcCell = (W) => cellOf(W.pc.position.x, W.pc.position.z);
@@ -91,7 +92,7 @@
   function note(t, cls) { const k = K(); if (k) { k.log(t, cls); k.emit(); } }
   function unreach(cell) {
     MK.bad = cell; MK.badUntil = now() + CFG.pathing.unreachFlashMs; drawMarks(); setTimeout(drawMarks, CFG.pathing.unreachFlashMs + 10);
-    const C = C3(); if (C) { C.el.classList.add('cursor-blocked'); setTimeout(() => C.el.classList.remove('cursor-blocked'), CFG.pathing.unreachFlashMs); }
+    const H = document.documentElement; H.classList.add('e3-blocked'); clearTimeout(ST.curT); ST.curT = setTimeout(() => H.classList.remove('e3-blocked'), CFG.pathing.unreachFlashMs);   // 游標 cursor-blocked（掛在 html：重畫不會洗掉）
     ST.unreach++; note(CFG.txt.unreach);
   }
 
@@ -135,10 +136,16 @@
     const C = C3(); if (!C) return false;
     keyFrame(C, t);
     if (!MV) { drawMarksMaybe(t); return false; }
-    const sc = MV.lock ? 1 : CL().scale(), dt = dt0 * sc;
+    const sc = MV.lock ? 1 : CL().scale();
     if (sc === 0) return false;   // 暫停中不走
+    let left = dt0 * sc;   // 這一幀可走的時間；走完一格剩下的帶到下一格（不因幀邊界變慢）
+    while (MV && left > 1e-6) { left = advance(C, t, left, dt0); if (left < 0) break; }
+    drawMarks(); return true;
+  }
+  // 推進 dt 秒；回傳剩下的秒數（<0＝這一幀停在這裡：等人讓路、到了）
+  function advance(C, t, dt, dt0) {
     if (!MV.seg) {
-      if (MV.i >= MV.path.length) { arrive(); return true; }
+      if (MV.i >= MV.path.length) { arrive(); return -1; }
       const n = MV.path[MV.i];
       if (!MV.lock && (t - MV.plan >= CFG.pathing.replanMs || DYN.has(key(n[0], n[1])))) {   // M4：每 ≤250 ms 或下一格被佔時重算
         DYN = dynCells(C); MV.plan = t;
@@ -148,15 +155,15 @@
       if (!MV.lock && DYN.has(key(n2[0], n2[1]))) {
         MV.blockT += dt0 * 1000;
         if (MV.blockT > CFG.pathing.blockedMs) { ST.blocked++; const m = MV; MV = null; idlePose(); clearDest(); note(CFG.txt.blocked); if (m.onCancel) m.onCancel('blocked'); }
-        return true;
+        return -1;
       }
       MV.blockT = 0; startSeg(C, n2);
     }
-    const s = MV.seg; s.t += dt; const u = Math.min(1, s.t / s.dur), x = s.from[0] + (s.to[0] - s.from[0]) * u, z = s.from[1] + (s.to[1] - s.from[1]) * u;
+    const s = MV.seg, rest = s.t + dt - s.dur; s.t = Math.min(s.dur, s.t + dt); const u = s.t / s.dur, x = s.from[0] + (s.to[0] - s.from[0]) * u, z = s.from[1] + (s.to[1] - s.from[1]) * u;
     const W = C.W, moved = Math.hypot(x - W.pc.position.x, z - W.pc.position.z); ST.dist += moved;
     X.pcPose(x, z, ST.dir[0], ST.dir[1], ST.dist, dt0);
-    if (u >= 1) { MV.seg = null; MV.i++; if (MV.kind === 'key') { if (MV.i >= MV.path.length) { MV = null; keyNext(C); if (!MV) idlePose(); } } else if (MV.i >= MV.path.length) arrive(); }
-    drawMarks(); return true;
+    if (u >= 1) { MV.seg = null; MV.i++; if (MV.kind === 'key') { if (MV.i >= MV.path.length) { MV = null; keyNext(C); if (!MV) { idlePose(); return -1; } } } else if (MV.i >= MV.path.length) { arrive(); return -1; } return rest; }
+    return -1;
   }
   let lastMk = 0; function drawMarksMaybe(t) { if (t - lastMk > 66) { lastMk = t; drawMarks(); } }
   X.onFrame.push(frame);
@@ -369,6 +376,6 @@
       keyStartAt: ST.keyStartAt, firstStepAt: ST.firstStepAt, moveStartAt: ST.moveStartAt, held: Array.from(held.keys()), gate, kt: KT.cur && { kind: KT.cur.kind, id: KT.cur.id }, kts: KT.list.map((o) => o.kind + ':' + o.id), confirm: CF && { text: CF.text, flashes: CF.flashes } }),
     candidates: () => { const C = C3(); return C ? candidates(C).map((o) => o.kind + ':' + o.id) : []; },
     teleport: (c, r) => { const C = C3(); if (!C) return; cancel(true); X.pcPose(cx(c), cz(r), ST.dir[0], ST.dir[1], null, 0); C.W.pcAt = { loc: C.S.loc, p: [cx(c), cz(r)] }; },
-    confirmOk: okConfirm,
+    confirmOk: okConfirm, block: (cells) => { EXTRA.clear(); (cells || []).forEach((q) => EXTRA.add(key(q[0], q[1]))); },
   });
 })();
