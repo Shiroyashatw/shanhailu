@@ -1,0 +1,37 @@
+v2 大關⑤ 可互動提示層（?art=3e）測試紀錄 — 雲端 headless Chromium 158、SwiftShader（無顯卡）、1280×720
+分支 feat/v2-hints-2026-12-02（從 83df9601061d904ec990edd8f06263848957e0a8 開出）
+
+== 全部套件（程式改完後、節流前 commit c2804a9 的工作樹；依序跑、不平行） ==
+e2e exit=0 結果：462/462 PASS
+e2e-dev01b exit=0 結果：81/81 PASS
+e2e-dev02 exit=0 結果：109/109 PASS
+e2e-dev03 exit=0 結果：38/38 PASS
+e2e-dev04 exit=0 結果：92/92 PASS
+e2e-dev05 exit=0 結果：103/103 PASS
+e2e-fpsprobe exit=0 15/15 通過
+e2e-stage0cam exit=0 17/17 通過
+e2e-stage1b1 exit=0 35/35 通過
+e2e-stage1b2 exit=0 29/29 通過
+e2e-stage1b2b exit=0 33/33 通過
+e2e-v2pre exit=0 10/10 通過
+v2pre-rules exit=0 9/9 通過
+e2e-v2hints exit=0 38/38 通過
+預期件數全數相符（e2e 462、dev01b 81、dev02 109、dev03 38、dev04 92、dev05 103、fpsprobe 15、stage0cam 17、stage1b1 35、stage1b2 29、stage1b2b 33、e2e-v2pre 10、v2pre-rules 9）＋新增 e2e-v2hints 38。
+dev03（時間敏感）：第一次就 38/38，沒有重跑。
+stage0cam 17/17 含「不帶 3e：灰窯鎮白天／夜裡整頁＋25 個立體場景畫布跟 main 逐像素一樣」。
+
+== 節流（CFG.frameMs 66）之後重跑會走 3e 的套件 ==
+（見下方，跑完補上）
+
+== lint／build ==
+repo 沒有 lint 設定、沒有 build 步驟（純靜態 HTML/CSS/JS）。以 node --check 檢查 js/*.js 與 tests/*.js 共 264 支：0 失敗。
+有改的 JS 各自 node --check：js/stage3d_e3_hint.js、js/stage3d_e3_shop.js、js/stage3d.js、js/ui_local3d_hit.js、tests/e2e-v2hints.js：全過。
+
+== FPS（tests/e2e-stage1b2b.js --measure：灰窯鎮白天，主角沿東西大街來回走 20 秒，?fps=1；SwiftShader） ==
+改前 83df960 第 1 次：平均 36.3、1% low 17.8
+改前 83df960 第 2 次：平均 30.3、1% low 16.1
+改後（未節流）    ：平均 30.0、1% low 16.1
+改後（節流）第 1 次：平均 29.4、1% low 12.9
+改後（節流）第 2 次：平均 29.9、1% low 16.1
+draw call 改前改後都是 83。改前兩次差 6 FPS（軟體算圖抖動）；改後 29.4–30.0 落在改前第 2 次（30.3）附近、低於第 1 次（36.3）。真顯卡未量到。
+是否「達標」：本輪交辦沒有給 FPS 門檻；只能說在 SwiftShader 上量不出超過抖動的差，不宣稱無影響。

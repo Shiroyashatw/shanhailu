@@ -98,6 +98,7 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
   const ringK = await H(() => { const g = document.querySelector('[data-testid=e3h-p1] g'); return g && { k: g.dataset.k, tag: g.firstChild.tagName, box: g.dataset.box }; });
   check('形狀線索：人＝腳下橢圓環 48×24', ringK && ringK.k === 'person' && ringK.tag === 'ellipse' && /,48,24$/.test(ringK.box), ringK);
   await shot('hover_person.png');
+  if (SHOTS) { await H(() => { document.querySelector('[data-testid=e3-hint]').style.visibility = 'hidden'; }); await shot('hover_person_canvas.png'); await H(() => { document.querySelector('[data-testid=e3-hint]').style.visibility = ''; }); }
   const RECTS = {};
   if (SHOTS) RECTS.person = await H(() => { const L = window.SHL_LOCAL3D, m = document.querySelector('[data-testid=npc-np_story]')._m3, r = L._x.figRect(L._t.W(), m), s = document.querySelector('[data-testid=stage3d]').getBoundingClientRect(); return [r.x + s.left, r.y + s.top, r.w, r.h]; });
   await curShot('cursor_talk.png', npcPt, 'talk');
