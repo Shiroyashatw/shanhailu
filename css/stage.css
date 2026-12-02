@@ -181,7 +181,8 @@
 
 /* DEV-ART3-g 立體場景的互動所見即所得：行動列收成場景右下角的鍵盤小鈕（展開＝原本的行動列，浮在場景下緣）；收穫浮字；露宿漸暗 */
 .btn.o3list { left: 758px; top: 446px; width: 32px; height: 26px; padding: 0; justify-content: center; z-index: 9; background: rgba(16, 15, 12, .72); color: var(--ink-2); border-color: rgba(236, 229, 212, .35); }
-.btn.o3list.on, .btn.o3list:hover { color: #f4d58a; border-color: #c9a24a; }
+:root { --ui-hover-accent: #c9a24a; }   /* 介面按鈕的 hover 強調色（只給介面按鈕；不是場景裡人／貨／門的提示色） */
+.btn.o3list.on, .btn.o3list:hover { color: #f4d58a; border-color: var(--ui-hover-accent); }
 .gbtns.o3c.o3open { top: 384px; left: 3px; width: 750px; flex-wrap: wrap; }
 .wildscene.lc3 ~ .logbox { top: 492px !important; height: 210px !important; }
 .o3pop { position: absolute; z-index: 9; pointer-events: none; padding: 1px 8px; white-space: nowrap; font-size: 13px; font-weight: 700; color: #fff3d0; background: rgba(30, 22, 14, .72); border: 1px solid rgba(244, 213, 138, .6); animation: o3pop 1.6s ease-out forwards; }
@@ -241,7 +242,7 @@
 .e3s-floor { z-index: 1; cursor: pointer; }
 .e3s-furn { z-index: 2; cursor: pointer; }
 .e3s-good { z-index: 3; width: 32px; height: 32px; cursor: pointer; box-sizing: border-box; }
-.e3s-good.hl, .e3s-good.p2 { outline: var(--hl-w) solid var(--hl-goods); outline-offset: 0; box-shadow: 0 0 0 calc(var(--hl-w) * 2) var(--hl-goods-dark); }   /* v2 大關⑤（uiux §9.8）：亮內圈＋深外圈各 1 低解析 px（＝DIV，DIV 3 時 3／6 px，js/stage3d_e3_hint.js 同步 --hl-w） */
+.e3s-good.hl { outline: var(--hl-w) solid var(--hl-goods); outline-offset: 0; box-shadow: 0 0 0 calc(var(--hl-w) * 2) var(--hl-goods-dark); }   /* v2 大關⑤（uiux §9.8）：亮內圈＋深外圈各 1 低解析 px（＝DIV，DIV 3 時 3／6 px，js/stage3d_e3_hint.js 同步 --hl-w）；只在 hover 時畫（P2 全部標示只畫內側 L 角標） */
 .e3s-npc { z-index: 4; cursor: pointer; }
 .e3s-tag { z-index: 7; white-space: nowrap; padding: 6px 10px; font-family: var(--serif); font-size: 16px; line-height: 20px; color: #f6f0e2; background: rgba(30, 24, 18, .92); border: 1px solid rgba(232, 193, 90, .8); pointer-events: none; display: none; text-align: center; }
 /* B2b 大圖彈窗（D 案）：48×24 原圖 2× 顯示（96×48，不糊）；品名 16 px；不接點擊（穿透） */
@@ -305,7 +306,10 @@
   --hl-void: #b8b0a2; --hl-void-dark: #1e1b17;          /* 暫定（等 AD） */
   --p3-base: var(--hl-person); --p3-base-dark: var(--hl-person-dark);   /* 暫定（等 AD）：P3 人腳下環；貨、門的 P3 用自己那組 */
 }
-.e3h { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 5; pointer-events: none; }   /* 在店裡的點擊框層（.e3s z 6：名牌、彈窗、右鍵選單）下面 */
+.e3h { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 2; pointer-events: none; }   /* 環／角標／門框：在名牌（.fig、.bld 名牌 z 3）與店裡的點擊框層（.e3s z 6）下面 */
+.e3h-bubs { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 5; pointer-events: none; }   /* 泡泡：鎮上在名牌之上、卡片（z 9）／選單（z 10）之下 */
+.e3s > .e3h-bubs { z-index: 8; }   /* 店裡：在貨框（z 3）、彈窗（z 7）之上，右鍵選單（z 9）之下 */
+.e3h-bubs * { pointer-events: none; }
 .e3h * { pointer-events: none; }
 .e3h svg { position: absolute; left: 0; top: 0; overflow: visible; }
 .e3h .k-person .o { stroke: var(--hl-person-dark); } .e3h .k-person .i { stroke: var(--hl-person); } .e3h .k-person .f { fill: var(--hl-person); }
@@ -318,9 +322,17 @@
 .e3h-p2on { position: absolute; right: 10px; top: 46px; padding: 3px 10px; font-family: var(--serif); font-size: 16px; line-height: 22px; color: #f6f0e2; background: rgba(24, 19, 14, .85); border: 1px solid var(--hl-person); display: none; }
 .e3h-p2on.on { display: block; }
 .e3h-bub { position: absolute; width: max-content; max-width: 240px; box-sizing: border-box; padding: 8px 10px; font-family: var(--serif); font-size: 16px; line-height: 22px; color: #f6f0e2; background: rgba(30, 24, 18, .88); border: 1px solid rgba(232, 193, 90, .8); border-radius: 6px; white-space: normal; word-break: break-all; transition: opacity .15s; }
-.e3h-bub .nm { display: block; font-size: 14px; line-height: 18px; color: #e8c15a; }
+.e3h-bub .nm { display: block; font-size: 16px; line-height: 22px; color: #e8c15a; }
 .e3h-bub::after { content: ''; position: absolute; left: var(--tx, 50%); top: 100%; margin-left: -6px; border: 6px solid transparent; border-top: 8px solid rgba(232, 193, 90, .8); border-bottom: 0; }
 .e3h-bub[data-side=right]::after { left: -8px; top: var(--ty, 50%); margin: -6px 0 0; border: 6px solid transparent; border-right: 8px solid rgba(232, 193, 90, .8); border-left: 0; }
 .e3h-bub[data-side=left]::after { left: 100%; top: var(--ty, 50%); margin: -6px 0 0; border: 6px solid transparent; border-left: 8px solid rgba(232, 193, 90, .8); border-right: 0; }
 .e3h-bub.out { opacity: 0; }
 .e3h-edge { position: absolute; padding: 2px 8px; font-family: var(--serif); font-size: 16px; line-height: 20px; color: #f6f0e2; background: rgba(30, 24, 18, .88); border: 1px solid rgba(232, 193, 90, .8); white-space: nowrap; }
+/* F4（只在 ?art=3e）：名牌、地標牌、人物說明卡 16 px（PR #55 UIUX 審查） */
+.lc3e .fig > span { height: 24px; font-size: 16px; }   /* 名牌位置（框底＋18）在 js/ui_local3d.js seat() 的 TAGY */
+.lc3e .bld span { top: -28px; height: 26px; font-size: 16px; }
+.lc3e .bld em { font-size: 16px; }
+.lc3e .fig .bmark, .lc3e .bld .bmark { width: 18px; height: 18px; font-size: 16px; }
+.lc3e .spotrow .btn { font-size: 16px; }
+.lc3e .o3card { font-size: 16px; line-height: 22px; }
+.lc3e .o3card b { font-size: 16px; line-height: 22px; }

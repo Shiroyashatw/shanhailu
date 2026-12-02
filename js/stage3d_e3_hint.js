@@ -30,10 +30,11 @@
     frameMs: 66,              // 走路／鏡頭緩動時標記與泡泡跟位置的更新間隔（約 15 次／秒；hover 本身是同步的）          // hover 回應上限（驗收值；實作是同步的）
     visMin: 0.5,              // 可見度（被淡出／剪影）低於這個：不亮、不出閒話
     bubble: { base: 1.5, perChar: 0.2, min: 2.0, max: 7.0, maxW: 240, headGap: 8, tail: [12, 8], edge: 44, top: 8, pad: 12, stackPx: 26, stackMax: 2, fadeMs: 150, maxChars: 30 },
-    shape: { ring: [48, 24], corner: 9, dot: 9, sill: [32, 3] },
+    shape: { ring: [48, 24], corner: 9, cornerIn: 2, cornerGap: 4, dot: 9, sill: [32, 3] },
     txt: {
       p2on: '全部標示', short: '差',
       spot: ['喂！你手裡拿的是什麼？'],                        // P2「發現你」——暫定（等文案）
+      anon: '路人',                                           // 沒名字的路人、孩子：泡泡第一行
       idle: ['今天窯口的煙又往東飄。', '聽說北邊的路不太平。', '這鍋粥再熬就糊了。', '鐵鋪的火一夜沒熄。'],   // 路人閒話——暫定（等文案）
     },
     // —— 以下屬大關②，本輪不實作，只先集中宣告（之後不要再散落寫死） ——
@@ -57,15 +58,20 @@
     if (!LAY) {
       LAY = document.createElement('div'); LAY.className = 'e3h'; LAY.setAttribute('data-testid', 'e3-hint');
       LAY.innerHTML = '<svg class="e3h-p1" data-testid="e3h-p1" width="796" height="520" shape-rendering="crispEdges"></svg><svg class="e3h-p3" data-testid="e3h-p3" width="796" height="520" shape-rendering="crispEdges"></svg>' +
-        '<div class="e3h-bubs" data-testid="e3h-bubs"></div><div class="e3h-p2on" data-testid="e3h-p2on"></div>';
-      SV1 = LAY.children[0]; SV3 = LAY.children[1]; BL = LAY.children[2]; HUD = LAY.children[3]; HUD.textContent = CFG.txt.p2on;
+        '<div class="e3h-p2on" data-testid="e3h-p2on"></div>';
+      SV1 = LAY.children[0]; SV3 = LAY.children[1]; HUD = LAY.children[2]; HUD.textContent = CFG.txt.p2on;
+      // 泡泡另成一層（F1／F2 層級：場景 < 環／外框（.e3h z 2）< 名牌（z 3）< 泡泡 < 選單）：鎮上掛在舞台（z 5），店裡掛進 .e3s（z 8，在貨框之上、右鍵選單 z 9 之下）
+      BL = document.createElement('div'); BL.className = 'e3h-bubs'; BL.setAttribute('data-testid', 'e3h-bubs');
     }
     if (LAY.parentNode !== C.el) C.el.appendChild(LAY);
+    const host = (shopOpen() && C.el.querySelector('.e3s')) || C.el; if (BL.parentNode !== host) host.appendChild(BL);
     return LAY;
   }
   // 低解析像素格：畫布左下對齊（796×520 → 265×173 ×3＝795×519，上、右各空 1px），座標吸到格上
   function grid(C) { const d = divNow(), h = C.C.h || 520; return { d, oy: h - Math.round(h / d) * d }; }   // 跟 js/stage3d.js size()／div() 同一個算法
   const snapX = (g, x) => Math.round(x / g.d) * g.d, snapY = (g, y) => g.oy + Math.round((y - g.oy) / g.d) * g.d;
+  const inX = (g, x) => Math.ceil(x / g.d) * g.d, inY = (g, y) => g.oy + Math.ceil((y - g.oy) / g.d) * g.d;     // 往框內吸格（左、上）
+  const outX = (g, x) => Math.floor(x / g.d) * g.d, outY = (g, y) => g.oy + Math.floor((y - g.oy) / g.d) * g.d; // 往框內吸格（右、下）
 
   // ================== 可見度（被淡出 <0.5、剪影、畫面外的不亮） ==================
   // 人：立牌上 5 點各往鏡頭打一條線，碰到沒淡出的房子（外框）就算擋住；可見度＝沒擋的比例。人在那棟裡面（鐵鋪室內）不算那棟
@@ -132,16 +138,27 @@
   // 雙色框（外暗內亮，各 w）：外框 (x, y, w0, h0) 是整個標記的外緣
   function ring2(g, x, y, w0, h0, w) { g.appendChild(svgEl('rect', { x: x + w / 2, y: y + w / 2, width: w0 - w, height: h0 - w, 'stroke-width': w }, 'o')); g.appendChild(svgEl('rect', { x: x + w * 1.5, y: y + w * 1.5, width: w0 - 3 * w, height: h0 - 3 * w, 'stroke-width': w }, 'i')); }
   function ellipse2(g, cx, cy, W0, H0, w) { g.appendChild(svgEl('ellipse', { cx, cy, rx: W0 / 2 - w / 2, ry: H0 / 2 - w / 2, 'stroke-width': w }, 'o')); g.appendChild(svgEl('ellipse', { cx, cy, rx: W0 / 2 - 1.5 * w, ry: H0 / 2 - 1.5 * w, 'stroke-width': w }, 'i')); }
+  // F2：貨的 L 角標框＝點擊框各邊往內縮 cornerIn；兩格貨（點擊框本身可能互疊，例如牆上的大件）的框間距 <cornerGap 時，沿要退得少的那一軸、兩邊各退一半。之後再往框內吸格，間距只會變大
+  function cornerBoxes(gs) {
+    const k = CFG.shape.cornerIn, gp = CFG.shape.cornerGap, B = gs.map((o) => [o.rect.x + k, o.rect.y + k, o.rect.x + o.rect.w - k, o.rect.y + o.rect.h - k]);
+    for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) {
+      const a = B[i], b = B[j], nx = gp - Math.max(b[0] - a[2], a[0] - b[2]), ny = gp - Math.max(b[1] - a[3], a[1] - b[3]);
+      if (nx <= 0 || ny <= 0) continue;
+      const ax = nx <= ny ? 0 : 1, n = Math.min(nx, ny) / 2, [lo, hi] = a[ax] + a[ax + 2] <= b[ax] + b[ax + 2] ? [a, b] : [b, a];
+      lo[ax + 2] -= n; hi[ax] += n;
+    }
+    return B;
+  }
   function draw(C, sv, o, mode) {   // mode：'p1' hover、'p2' 鎖定、'p3' 常駐
     const G = grid(C), w = G.d, SH = CFG.shape, g = svgEl('g', { 'data-k': o.kind, 'data-key': o.key, 'data-mode': mode }, 'k-' + (mode === 'p3' && o.kind === 'person' ? 'p3' : o.kind));
     if (o.kind === 'person') {   // 腳下橢圓環 48×24（P1／P2／P3 同形；P3 用 --p3-base）
       const p = X.scr(C.W, o.m.position.x, o.m.position.y, o.m.position.z), cx = snapX(G, p[0]), cy = snapY(G, p[1]);
       ellipse2(g, cx, cy, SH.ring[0], SH.ring[1], w); g.dataset.box = [cx - SH.ring[0] / 2, cy - SH.ring[1] / 2, SH.ring[0], SH.ring[1]].join(',');
     } else if (o.kind === 'goods') {
-      const r = o.rect, x0 = snapX(G, r.x), y0 = snapY(G, r.y), x1 = snapX(G, r.x + r.w), y1 = snapY(G, r.y + r.h), c = SH.corner, dd = SH.dot;
+      const r = o.rect, x0 = snapX(G, r.x), y0 = snapY(G, r.y), x1 = snapX(G, r.x + r.w), c = SH.corner, dd = SH.dot;
       if (mode === 'p3') { g.appendChild(R(x1 - dd, y0, dd, dd, 'fo')); g.appendChild(R(x1 - dd + w, y0 + w, dd - 2 * w, dd - 2 * w, 'f')); g.dataset.box = [x1 - dd, y0, dd, dd].join(','); }
-      else {   // 四角 L 形 9×9（亮、1 低解析 px 粗），貼在描邊外緣（外框＋6）外面
-        const e = 3 * w, X0 = x0 - e, Y0 = y0 - e, X1 = x1 + e, Y1 = y1 + e;
+      else {   // 四角 L 形 9×9（亮、1 低解析 px 粗），畫在點擊框內側（F2）：四邊各往內縮 ≥cornerIn px 再往內吸格，緊貼的兩格貨之間角標也隔 ≥2×cornerIn
+        const b = (ST.cb && ST.cb.get(o.key)) || cornerBoxes([o])[0], X0 = inX(G, b[0]), Y0 = inY(G, b[1]), X1 = outX(G, b[2]), Y1 = outY(G, b[3]);
         [[X0, Y0, 1, 1], [X1, Y0, -1, 1], [X0, Y1, 1, -1], [X1, Y1, -1, -1]].forEach(([x, y, sx, sy]) => {
           const ax = sx > 0 ? x : x - c, ay = sy > 0 ? y : y - c;
           g.appendChild(R(ax, sy > 0 ? y : y - w, c, w, 'f')); g.appendChild(R(sx > 0 ? x : x - w, ay, w, c, 'f'));
@@ -187,15 +204,15 @@
       if (h.vis < CFG.visMin) h = null;
     }
     // P2（鎖定或新場景預覽）：全部（≤12）；否則 P3：視線內 ≤6 格的（人只給可說話者），合計 ≤12
+    const gl = list.filter((o) => o.kind === 'goods'); if (h && h.kind === 'goods' && !gl.some((o) => o.key === h.key)) gl.push(h);
+    const cb = cornerBoxes(gl); ST.cb = new Map(gl.map((o, i) => [o.key, cb[i]]));
     const marks = (p2 ? list : list.filter((o) => o.d <= CFG.p3RangeCells && (o.kind !== 'person' || o.talk))).slice(0, CFG.markerCap);
     const mode = p2 ? 'p2' : 'p3';
     SV3.classList.toggle('pulse', ST.pulseUntil > now());
     marks.forEach((o) => { if (!(h && h.key === o.key)) draw(C, SV3, o, mode); if (mode === 'p2' && o.kind === 'person') out.push(o.m); });
     if (h) { draw(C, SV1, h, 'p1'); if (h.kind === 'person') out.push(h.m); if (h.kind === 'door' && h.rect) { /* 門框已在 draw */ } }
     if (h && h.kind === 'dest') { /* 已畫 */ }
-    // 貨的 DOM 描邊：P1 由店裡的 .hl；P2 加 .p2
-    C.el.querySelectorAll('.e3s-good.p2').forEach((e) => e.classList.remove('p2'));
-    if (mode === 'p2') marks.forEach((o) => { if (o.kind === 'goods' && o.el) o.el.classList.add('p2'); });
+    // 貨的完整雙色框只在 hover（店裡的 .hl）時畫；P2 全部標示只畫內側 L 角標（F2）
     HUD.classList.toggle('on', !!ST.p2);
     ST.marks = marks.map((o) => o.key); ST.mode = mode; ST.p1 = h ? h.key : null;
     const sig = out.map((m) => m.id).join();
@@ -285,8 +302,16 @@
   function mkBub(kind, fig, text, o) {
     const e = document.createElement('div'); e.className = 'e3h-bub'; e.setAttribute('data-testid', 'e3h-bub-' + kind); e.dataset.kind = kind;
     const t = [...String(text)].slice(0, kind === 'p3' ? CFG.bubble.maxChars : 999).join('');
-    e.innerHTML = (kind !== 'p3' && o && o.name ? '<b class="nm">' + o.name + '</b>' : '') + '<span></span>'; e.lastChild.textContent = t;
-    return { kind, fig, text: t, name: o && o.name, key: o && o.key, el: e, life: kind === 'p3' ? stayOf(t) : Infinity, alive: 0, out: false };
+    const name = nameOf(fig) || (o && o.name) || CFG.txt.anon;   // 每個泡泡第一行都是說話者（F3；格式「石敢（掌櫃）」）
+    e.innerHTML = '<b class="nm"></b><span></span>'; e.firstChild.textContent = name; e.lastChild.textContent = t;
+    return { kind, fig, text: t, name, key: o && o.key, el: e, life: kind === 'p3' ? stayOf(t) : Infinity, alive: 0, out: false };
+  }
+  // 說話者名字：店裡掌櫃「石敢（掌櫃）」、學徒；鎮上有名字的人「名字（身分）」（沒身分就只有名字）；其餘路人
+  function nameOf(fig) {
+    const S = SHOP(), N = (window.SHL_DATA && window.SHL_DATA.NPCS) || {};
+    if (S && S.fig) { if (fig === S.fig('keeper')) return N.np_shigan ? N.np_shigan.name + '（掌櫃）' : '掌櫃'; if (fig === S.fig('apprentice')) return '學徒'; }
+    const e = Array.from(document.querySelectorAll('.lc3e .fig[data-a=street]')).find((q) => q._m3 === fig), n = e && N[e.getAttribute('data-v')];
+    return n ? n.name + (n.title && n.title !== n.name ? '（' + n.title + '）' : '') : null;   // 名字就是身分（例：賣傳聞的乞兒）時不重複
   }
   function drop(kind) { const b = BUB[kind]; if (!b) return; BUB[kind] = null; b.el.classList.add('out'); setTimeout(() => b.el.remove(), CFG.bubble.fadeMs); }
   function say(kind, fig, text, o) {
@@ -400,14 +425,14 @@
     cfg: CFG, cursorKinds: CURSOR_KINDS, cursorURL: (k) => CURSOR['cursor-' + k], stayOf, clock,
     // 店裡的掛點：P1 玩家主動對話（固定、不計時、Esc／點一下關）、P2 被看見
     talk: (fig, text, name) => say('p1', fig, text, { name }),
-    spot: (fig, name, where) => say('p2', fig, CFG.txt.spot[0], { name, log: name + '（' + where + '）：「' + CFG.txt.spot[0] + '」' }),
+    spot: (fig, name, where) => { const n = nameOf(fig) || name; return say('p2', fig, CFG.txt.spot[0], { name: n, log: n + '（' + where + '）：「' + CFG.txt.spot[0] + '」' }); },
     say: (kind, fig, text, o) => say(kind, fig, text, o || {}), drop,
     p2: (on) => { ST.p2 = on === undefined ? !ST.p2 : !!on; const C = cur(); if (C) render(C); return ST.p2; },
     hover: (el) => { const C = cur(); if (!C) return; ST.hover = el ? hoverItem(C, el) : null; render(C); return ST.p1; },
     render: () => { const C = cur(); if (C) render(C); },
     idle: (t) => { if (t !== undefined) ST.lastIn = t; return { lastIn: ST.lastIn, pulses: ST.pulses || 0, pulsing: ST.pulseUntil > now() }; },
     count: () => { const C = cur(); return C ? items(C).length : 0; }, ranked: () => { const C = cur(); return C ? items(C).sort(rank).map((o) => o.key) : []; },
-    tick: idleTick, resetIdle: () => { COOL.clear(); lastIdle = -1e9; },
+    nameOf, tick: idleTick, resetIdle: () => { COOL.clear(); lastIdle = -1e9; },
     state: () => ({ p2: ST.p2, preview: ST.preview > now(), mode: ST.mode, marks: ST.marks.slice(), p1: ST.p1, outline: ST.outline.length, drawn: ST.drawn || 0, cursor: ST.cursor, w: divNow(),
       bubbles: ['p1', 'p2', 'p3'].filter((k) => BUB[k] && !BUB[k].hidden).length, bub: ['p1', 'p2', 'p3'].map((k) => BUB[k] && { kind: k, text: BUB[k].text, life: BUB[k].life, alive: BUB[k].alive, hidden: !!BUB[k].hidden }) }),
   };

@@ -5,7 +5,12 @@
  *   DIV 改 2 時 DOM 框各 2 px；泡泡同時 ≤3；標記（P2＋P3）≤12；六種游標狀態（＋買不起「差」）、每種 CSS cursor: url() 32×32；
  *   css/stage.css 指定行字級 ≥16 px；P2：H 切換、HUD「全部標示」16 px、新場景自動預覽 1.5 s；P3 空閒 3 s 脈動一次、15 s 內不重複；
  *   形狀線索（人＝橢圓、貨＝方點／L 角、門＝門檻線）；hover 回應 ≤100 ms；閒話停留公式、冷卻、全場間隔、暫停凍結、倍率 >1× 不產生；
- *   暫定 token 對比（亮對暗 ≥3:1、P3 暗環對腳底亮圈色 #b9ac95 ≥3:1）；console 0 error。 */
+ *   暫定 token 對比（亮對暗 ≥3:1、P3 暗環對腳底亮圈色 #b9ac95 ≥3:1）；console 0 error。
+ * PR #55 UIUX 審查（stage1/review/pr55-review.md）修正輪另外鎖：
+ *   F1 層級 場景 < P3 環／hover 外框 < 名牌 < 泡泡 < 選單，名牌頂距 P3 環底 ≥4 px、hover 外框下緣不被名牌蓋（白天、hover、夜間各量一次）；
+ *   F2 P2 全部標示時貨品只畫點擊框內側的 9×9 L 角標、相鄰兩格角標間距 ≥4 px、沒有 hover 的貨不畫完整框；泡泡層在所有提示之上；
+ *   F3 沒有開發用字、每個泡泡第一行是說話者名字（「名字（身分）」）；F4 名牌、地標牌、人物說明卡 computed font-size ≥16 px（--shots 時寫字級表 fonts.txt）；
+ *   第 9 項 token 值＝AD hex；第 10 項 .btn.o3list:hover 用 --ui-hover-accent（不是 --hl-goods）。--shots 另出灰階 p2_shop_gray.png、p2_town_gray.png。 */
 'use strict';
 const fs = require('fs'), http = require('http'), path = require('path');
 const { chromium } = require('playwright');
@@ -30,6 +35,13 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
   check('停用色 #6aa585、#c9a24a 不再出現在 hover／提示相關的 CSS 與 JS', hintFiles.every(([, t]) => !/#6aa585|#c9a24a/i.test(t)), hintFiles.filter(([, t]) => /#6aa585|#c9a24a/i.test(t)).map(([f]) => f));
   check('.e3s-good.hl 改成 outline var(--hl-w) solid var(--hl-goods)、offset 0、box-shadow 2×--hl-w var(--hl-goods-dark)', /\.e3s-good\.hl[^{]*\{ outline: var\(--hl-w\) solid var\(--hl-goods\); outline-offset: 0; box-shadow: 0 0 0 calc\(var\(--hl-w\) \* 2\) var\(--hl-goods-dark\); \}/.test(cssTxt));
 
+  // 第 10 項：介面按鈕 hover 用介面 token，不借貨品色；#c9a24a 在 stage.css 只剩 --ui-hover-accent 的定義
+  const o3r = (cssTxt.match(/[^}\n]*\.btn\.o3list:hover[^{]*\{[^}]*\}/) || [''])[0], c9 = cssTxt.split('\n').filter((l) => /#c9a24a/i.test(l));
+  check('第 10 項：.btn.o3list:hover 的 border-color＝var(--ui-hover-accent)（不是 --hl-goods）；--ui-hover-accent＝#c9a24a；stage.css 裡 #c9a24a 只出現在這個 token 定義', /border-color: var\(--ui-hover-accent\)/.test(o3r) && !/--hl-/.test(o3r) && /--ui-hover-accent: #c9a24a;/.test(cssTxt) && c9.length === 1 && /^:root \{ --ui-hover-accent: #c9a24a; \}/.test(c9[0]), { rule: o3r, c9 });
+  check('F2：CSS 不再有 .e3s-good.p2（P2 不畫完整貨框）', !/\.e3s-good\.p2/.test(cssTxt));
+  const devLine = ['再一句也還是', '只有一個閒話泡泡'].join('');
+  check('F3：js/ 底下沒有開發用字「' + devLine + '」', fs.readdirSync(path.join(ROOT, 'js')).filter((f) => f.endsWith('.js')).every((f) => !fs.readFileSync(path.join(ROOT, 'js', f), 'utf8').includes(devLine)));
+
   const srv = await serve(), base = 'http://127.0.0.1:' + srv.address().port + '/index.html?seed=7&fresh=1&origin=drifter&art=3e&fx=0';
   const browser = await chromium.launch(), errs = [];
   const open = async (vp) => {
@@ -49,11 +61,33 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
   // 游標看不到（截圖不含系統游標）：截圖時在滑鼠位置疊一張同一個 data URL 的圖
   const curShot = async (file, xy, kind) => { if (!SHOTS) return; await H(([x, y, k]) => { const u = window.SHL_LOCAL3D._hint.cursorURL(k), A = window.SHL_LOCAL3D._hint.cfg; const i = document.createElement('img'); i.id = 'cur-ov'; i.src = u; const hot = k === 'default' ? 2 : 16; Object.assign(i.style, { position: 'fixed', left: (x - hot) + 'px', top: (y - hot) + 'px', width: '32px', height: '32px', zIndex: 99999, pointerEvents: 'none', imageRendering: 'pixelated' }); document.body.appendChild(i); return A ? 1 : 0; }, [xy[0], xy[1], kind]); await p.waitForTimeout(80); await p.screenshot({ path: path.join(OUT, file) }); await H(() => { const i = document.getElementById('cur-ov'); if (i) i.remove(); }); };
   const shot = async (file) => { if (SHOTS) await p.screenshot({ path: path.join(OUT, file) }); };
+  const grayShot = async (file) => { if (!SHOTS) return; await H(() => { document.documentElement.style.filter = 'grayscale(1)'; }); await p.waitForTimeout(80); await shot(file); await H(() => { document.documentElement.style.filter = ''; }); };
+  // F1：每個有名牌的人——名牌頂 − 腳下環底（P1 或 P3 的環） ≥4 px，名牌也不碰環
+  const tagGap = () => H(() => {
+    const st = document.querySelector('[data-testid=stage3d]').getBoundingClientRect(), out = [];
+    document.querySelectorAll('.lc3e > .fig[data-a=street]').forEach((f) => {
+      const t = f.querySelector(':scope > span'); if (!t || !t.getClientRects().length) return;
+      const g = document.querySelector('[data-testid=e3h-p1] g[data-key="npc:' + f.dataset.v + '"], [data-testid=e3h-p3] g[data-key="npc:' + f.dataset.v + '"]'); if (!g) return;
+      const b = g.dataset.box.split(',').map(Number), r = t.getBoundingClientRect(), tr = [r.left - st.left, r.top - st.top, r.width, r.height];
+      const hit = tr[0] < b[0] + b[2] && tr[0] + tr[2] > b[0] && tr[1] < b[1] + b[3] && tr[1] + tr[3] > b[1];
+      out.push({ v: f.dataset.v, mode: g.dataset.mode, tagTop: Math.round(tr[1] * 10) / 10, ringBottom: b[1] + b[3], gap: Math.round((tr[1] - b[1] - b[3]) * 10) / 10, hit, fs: getComputedStyle(t).fontSize });
+    });
+    return out;
+  });
+  // F1／F2 層級：同一個疊放情境裡的 z-index 鏈
+  const zChain = () => H(() => {
+    const z = (e) => (e ? +getComputedStyle(e).zIndex || 0 : null), C = document.querySelector('.lc3e'), sh = C.querySelector('.e3s'), bubs = document.querySelector('[data-testid=e3h-bubs]');
+    const town = { hint: z(C.querySelector(':scope > .e3h')), figTag: z(C.querySelector(':scope > .fig')), bldTag: z(C.querySelector(':scope > .bld > span')), bubs: bubs && bubs.parentNode === C ? z(bubs) : null };
+    const mk = (par, cls) => { const e = document.createElement('div'); e.className = cls; e.style.display = 'none'; par.appendChild(e); const v = z(e); e.remove(); return v; };
+    town.card = mk(C, 'o3card'); town.menu = mk(C, 'o3menu');
+    const shop = sh && getComputedStyle(sh).display !== 'none' ? { hint: town.hint, e3s: z(sh), good: z(sh.querySelector('.e3s-good')), tag: z(sh.querySelector('.e3s-tag')), bubs: bubs && bubs.parentNode === sh ? z(bubs) : null, menu: mk(sh, 'e3s-menu') } : null;
+    return { town, shop, bubsIn: bubs && bubs.parentNode && bubs.parentNode.className };
+  });
 
   await at(p, 10); await leave(); await p.waitForTimeout(100);
   // ===== 1. token＝§9.8；暫定 token 對比 =====
   const tok = await H(() => { const s = getComputedStyle(document.documentElement), g = (k) => s.getPropertyValue(k).trim().toLowerCase(); return { person: g('--hl-person'), personD: g('--hl-person-dark'), goods: g('--hl-goods'), goodsD: g('--hl-goods-dark'), door: g('--hl-door'), doorD: g('--hl-door-dark'), dest: g('--hl-dest'), destD: g('--hl-dest-dark'), danger: g('--hl-danger'), dangerD: g('--hl-danger-dark'), voidC: g('--hl-void'), voidD: g('--hl-void-dark'), w: g('--hl-w') }; });
-  check('token：--hl-person #71f4da／--hl-person-dark #022c23、--hl-goods #fac6fa／--hl-goods-dark #4e044e、門沿用貨品這組', tok.person === '#71f4da' && tok.personD === '#022c23' && tok.goods === '#fac6fa' && tok.goodsD === '#4e044e' && /hl-goods|#fac6fa/.test(tok.door) && /hl-goods-dark|#4e044e/.test(tok.doorD), tok);
+  check('第 9 項 token＝AD hex：--hl-person #71f4da／--hl-person-dark #022c23、--hl-goods #fac6fa／--hl-goods-dark #4e044e、門沿用貨品這組', tok.person === '#71f4da' && tok.personD === '#022c23' && tok.goods === '#fac6fa' && tok.goodsD === '#4e044e' && /hl-goods|#fac6fa/.test(tok.door) && /hl-goods-dark|#4e044e/.test(tok.doorD), tok);
   const pairs = { person: ['#71f4da', '#022c23'], goods: ['#fac6fa', '#4e044e'], dest: [tok.dest, tok.destD], danger: [tok.danger, tok.dangerD], void: [tok.voidC, tok.voidD] }, cr = {};
   Object.keys(pairs).forEach((k) => (cr[k] = Math.round(ratio(pairs[k][0], pairs[k][1]) * 100) / 100));
   check('每組亮環對暗環 ≥3:1（含暫定的 --hl-dest／--hl-danger／--hl-void）', Object.values(cr).every((v) => v >= 3), cr);
@@ -98,6 +132,32 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
   const ringK = await H(() => { const g = document.querySelector('[data-testid=e3h-p1] g'); return g && { k: g.dataset.k, tag: g.firstChild.tagName, box: g.dataset.box }; });
   check('形狀線索：人＝腳下橢圓環 48×24', ringK && ringK.k === 'person' && ringK.tag === 'ellipse' && /,48,24$/.test(ringK.box), ringK);
   await shot('hover_person.png');
+  const g1h = await tagGap(), zt = await zChain();
+  check('F1（hover 說書人＋白天 P3）：名牌頂 − 腳下環底 ≥4 px、名牌不碰環', g1h.length >= 2 && g1h.some((q) => q.mode === 'p1') && g1h.every((q) => q.gap >= 4 && !q.hit), g1h);
+  check('F1 層級（鎮上，同一疊放情境）：環／外框（.e3h）< 名牌（人、房）< 泡泡 < 說明卡 < 選單', zt.town.bubs !== null && zt.town.hint < zt.town.figTag && zt.town.hint < zt.town.bldTag && zt.town.figTag < zt.town.bubs && zt.town.bldTag < zt.town.bubs && zt.town.bubs < zt.town.card && zt.town.card < zt.town.menu, zt);
+  // hover 外框（畫布）下緣：說書人立牌附近最低一列暗／亮外框色，要在名牌頂之上
+  const ob = await H(() => {
+    const L = window.SHL_LOCAL3D, W = L._t.W(); L._t.draw();
+    const f = document.querySelector('[data-testid=npc-np_story]'), m = f._m3, cv = document.querySelector('[data-testid=stage3d]');
+    const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; const g = c.getContext('2d'); g.drawImage(cv, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data;
+    const r = L._x.figRect(W, m), st = cv.getBoundingClientRect(), t = f.querySelector(':scope > span').getBoundingClientRect(); let low = -1;
+    for (let y = Math.round(r.y); y < Math.min(c.height, Math.round(r.y + r.h + 40)); y++) for (let x = Math.max(0, Math.round(r.x - 8)); x < Math.min(c.width, Math.round(r.x + r.w + 8)); x++) { const i = (y * c.width + x) * 4, h = [d[i], d[i + 1], d[i + 2]].join(); if (h === '2,44,35' || h === '113,244,218') low = y; }
+    return { outlineBottom: low, tagTop: Math.round((t.top - st.top) * 10) / 10 };
+  });
+  check('F1：hover 外框下緣（畫布實量）在名牌頂之上，不被名牌蓋', ob.outlineBottom > 0 && ob.outlineBottom < ob.tagTop, ob);
+  // F4：名牌、地標牌、人物說明卡 computed font-size（說明卡＝hover 說書人時的 .o3card）
+  const FONTS = await H(() => {
+    const out = [], C = document.querySelector('.lc3e'), add = (grp, sel, e) => { if (!e) return; const t = (e.childNodes[0] && e.childNodes[0].nodeType === 3 ? e.childNodes[0].textContent : e.textContent).trim(); if (!t || !e.getClientRects().length) return; out.push({ grp, sel, text: t.slice(0, 14), px: parseFloat(getComputedStyle(e).fontSize) }); };
+    C.querySelectorAll(':scope > .fig > span').forEach((e) => add('名牌', '.lc3e .fig > span', e));
+    C.querySelectorAll(':scope > .bld > span').forEach((e) => add('地標牌', '.lc3e .bld span', e));
+    C.querySelectorAll(':scope > .bld > span > em').forEach((e) => add('地標牌', '.lc3e .bld em', e));
+    C.querySelectorAll('.spotrow .btn').forEach((e) => add('地標牌', '.lc3e .spotrow .btn', e));
+    const cd = C.querySelector('.o3card'); if (cd) { add('人物說明卡', '.lc3e .o3card b', cd.querySelector('b')); cd.querySelectorAll('span, em').forEach((e) => add('人物說明卡', '.lc3e .o3card ' + e.tagName.toLowerCase(), e)); }
+    const other = [];
+    [['.pname2', '場景名'], ['.pname2 > span', '場景名副標'], ['[data-testid=btn-leave]', '離開・地圖'], ['.o3c', '場景按鈕列'], ['.btn.o3list', '動作清單鈕']].forEach(([sel, nm]) => { const e = C.querySelector(sel); if (e && e.getClientRects().length) other.push({ grp: nm, sel, text: (e.textContent || '').trim().slice(0, 10), px: parseFloat(getComputedStyle(e).fontSize) }); });
+    return { out, other, card: !!cd };
+  });
+  check('F4：名牌、地標牌、人物說明卡 computed font-size 全部 ≥16 px（' + FONTS.out.length + ' 個）', FONTS.card && FONTS.out.some((q) => q.grp === '名牌') && FONTS.out.some((q) => q.grp === '地標牌') && FONTS.out.filter((q) => q.grp === '人物說明卡').length >= 2 && FONTS.out.every((q) => q.px >= 16), FONTS.out.filter((q) => q.px < 16).concat(FONTS.out.length ? [] : ['（沒量到）']));
   if (SHOTS) { await H(() => { document.querySelector('[data-testid=e3-hint]').style.visibility = 'hidden'; }); await shot('hover_person_canvas.png'); await H(() => { document.querySelector('[data-testid=e3-hint]').style.visibility = ''; }); }
   const RECTS = {};
   if (SHOTS) RECTS.person = await H(() => { const L = window.SHL_LOCAL3D, m = document.querySelector('[data-testid=npc-np_story]')._m3, r = L._x.figRect(L._t.W(), m), s = document.querySelector('[data-testid=stage3d]').getBoundingClientRect(); return [r.x + s.left, r.y + s.top, r.w, r.h]; });
@@ -128,6 +188,11 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
   const cdef = await H(() => { const C = document.querySelector('.lc3e'), ev = new PointerEvent('pointerover', { bubbles: true }); C.dispatchEvent(ev); return window.SHL_LOCAL3D._hint.state().cursor; });
   check('游標：沒有可互動物＝cursor-default（箭頭）', cdef === 'default', { cursor: cdef, at: cd });
   await curShot('cursor_default.png', [S0[0] + 300, S0[1] + 60], 'default');
+  const o3b = await H(() => { const e = document.querySelector('.lc3e .btn.o3list'); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  if (o3b) await p.mouse.move(o3b[0], o3b[1]);
+  const o3c = o3b && await H(() => { const e = document.querySelector('.lc3e .btn.o3list'); return { hover: e.matches(':hover'), bc: getComputedStyle(e).borderTopColor, tok: getComputedStyle(document.documentElement).getPropertyValue('--ui-hover-accent').trim() }; });
+  check('第 10 項（實機）：滑到 .btn.o3list 上，邊框色＝--ui-hover-accent #c9a24a（rgb(201, 162, 74)），不是貨品洋紅', o3c && o3c.hover && o3c.bc === 'rgb(201, 162, 74)' && o3c.tok === '#c9a24a', o3c);
+  await p.mouse.move(S0[0] + 400, S0[1] + 600);
   // CSS：六種 + 差 都是 cursor: url(...) hotspot、32×32
   const curCss = await H(async () => {
     const s = document.getElementById('e3h-cursor').textContent, L = window.SHL_LOCAL3D._hint, out = {};
@@ -140,7 +205,7 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
   await p.keyboard.press('h');
   const p2 = await st(), hud = await H(() => { const e = document.querySelector('[data-testid=e3h-p2on]'), s = getComputedStyle(e); return { txt: e.textContent, px: s.fontSize, on: s.display !== 'none' }; });
   check('P2：按 H 切換鎖定，HUD 角落「全部標示」（≤6 字、16 px）', p2.p2 && p2.mode === 'p2' && hud.on && hud.txt === '全部標示' && [...hud.txt].length <= 6 && parseFloat(hud.px) >= 16, { p2: p2.p2, hud });
-  await shot('p2_town.png');
+  await shot('p2_town.png'); await grayShot('p2_town_gray.png');
   await p.keyboard.press('h');
   check('P2：再按 H 關掉', !(await st()).p2);
   await at(p, 14); await enter();
@@ -151,7 +216,7 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
   await H(() => window.SHL_LOCAL3D._hint.p2(true));
   const p2in = await st();
   check('室內 P2：人＋貨全部標示（≤12）', p2in.marks.length > 0 && p2in.marks.length <= 12, p2in.marks);
-  await shot('p2_shop.png');
+  await shot('p2_shop.png'); await grayShot('p2_shop_gray.png');
   // 上限：現有內容同畫面最多 12 個可互動物（鎮上 10：2 個有名字的人＋路人＋7 道門；鐵鋪 12：10 個貨位補滿＋2 個人），上限 12 不會被觸發。
   //   ① 補滿貨位：12 個全標、DOM ≤12；② 機制：markerCap 暫改 8（設定值，不是斷言）→ 只標 8，且取的是距主角最近的 8 個
   const cap = await H(() => { const L = window.SHL_LOCAL3D, S = window.SHL.state, R = S.shops.hy_smith, CF = L._shop.cfg, t0 = R.find((r) => r.it.k === 'eq');
@@ -160,6 +225,24 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
     L._hint.cfg.markerCap = 8; L._hint.render(); const s8 = L._hint.state(), near = L._hint.ranked().slice(0, 8); L._hint.cfg.markerCap = 12; L._hint.render();
     return { marks: s.marks.length, dom, all, goodsP2: document.querySelectorAll('.e3s-good.p2').length, cap8: s8.marks.length, near8: s8.marks.every((k) => near.includes(k)) }; });
   check('標記上限 12：鐵鋪貨位補滿（可互動 ' + cap.all + ' 個）P2 全標 ≤12；上限機制（cap 8）只標最近的 8 個', cap.all === 12 && cap.marks <= 12 && cap.dom <= 12 && cap.cap8 === 8 && cap.near8, cap);
+  await p.mouse.move(S0[0] + 400, S0[1] + 600); await H(() => window.SHL_LOCAL3D._hint.render());
+  const f2 = await H(() => {
+    const S = window.SHL_LOCAL3D._shop, gs = S.goods().filter((g) => g.shown && g.rect), out = [];
+    document.querySelectorAll('[data-testid=e3h-p3] > g[data-k=goods]').forEach((g) => {
+      const id = g.dataset.key.slice(5), q = gs.find((x) => x.id === id), r = q.rect, rs = Array.from(g.children).map((e) => ['x', 'y', 'width', 'height'].map((k) => +e.getAttribute(k)));
+      const bb = [Math.min(...rs.map((a) => a[0])), Math.min(...rs.map((a) => a[1])), Math.max(...rs.map((a) => a[0] + a[2])), Math.max(...rs.map((a) => a[1] + a[3]))];
+      out.push({ id, mode: g.dataset.mode, n: rs.length, inside: bb[0] >= r[0] && bb[1] >= r[1] && bb[2] <= r[0] + r[2] && bb[3] <= r[1] + r[3], bb, legs: rs.every((a) => (a[2] === 9 && a[3] <= 3) || (a[3] === 9 && a[2] <= 3)) });
+    });
+    const gap = (a, b) => Math.max(b[0] - a[2], a[0] - b[2], b[1] - a[3], a[1] - b[3]); let minGap = 1e9, pair = null;
+    out.forEach((a, i) => out.forEach((b, j) => { if (j <= i) return; const v = gap(a.bb, b.bb); if (v < minGap) { minGap = v; pair = [a.id, b.id]; } }));
+    const frames = Array.from(document.querySelectorAll('.e3s-good')).filter((e) => { const c = getComputedStyle(e); return c.outlineStyle !== 'none' || c.boxShadow !== 'none'; }).map((e) => e.dataset.v);
+    const rgap = []; gs.forEach((a, i) => gs.forEach((b, j) => { if (j <= i) return; rgap.push(gap([a.rect[0], a.rect[1], a.rect[0] + a.rect[2], a.rect[1] + a.rect[3]], [b.rect[0], b.rect[1], b.rect[0] + b.rect[2], b.rect[1] + b.rect[3]])); }));
+    return { goods: out.length, allP2: out.every((q) => q.mode === 'p2'), inside: out.every((q) => q.inside), legs: out.every((q) => q.n === 8 && q.legs), minGap, pair, frames, clickMinGap: Math.round(Math.min(...rgap) * 10) / 10, p2cls: document.querySelectorAll('.e3s-good.p2').length };
+  });
+  check('F2：P2 全部標示時每格貨只有 4 個 9×9 L 角標（8 段、1 低解析 px 粗）、都在點擊框內側；沒有 hover 的貨不畫完整框', f2.goods >= 10 && f2.allP2 && f2.legs && f2.inside && f2.frames.length === 0 && f2.p2cls === 0, f2);
+  check('F2：相鄰兩格貨的角標間距 ≥4 px（點擊框本身最近 ' + f2.clickMinGap + ' px）', f2.minGap >= 4, { minGap: f2.minGap, pair: f2.pair });
+  const zs = await zChain();
+  check('F2 層級（店裡）：提示（.e3h）在店裡的點擊框層下面；泡泡掛在 .e3s 裡、在貨框與彈窗之上、右鍵選單之下', zs.shop && zs.shop.bubs !== null && zs.shop.hint < zs.shop.e3s && zs.shop.good < zs.shop.bubs && zs.shop.tag < zs.shop.bubs && zs.shop.bubs < zs.shop.menu, zs);
   await shot('p2_shop_full12.png');
   await H(() => { const L = window.SHL_LOCAL3D, S = window.SHL.state; S.shops.hy_smith.splice(S.shops.hy_smith.length - L._shop.data.goods.length); L._shop.sync(); L._hint.p2(false); });
   const p3in = await st(), p3k = await H(() => Array.from(document.querySelectorAll('[data-testid=e3h-p3] > g')).map((g) => g.dataset.k + ':' + g.firstChild.tagName + ':' + g.dataset.box.split(',').slice(2).join('x')));
@@ -197,11 +280,15 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
   const gap = await H(() => { const L = window.SHL_LOCAL3D._hint; L.drop('p3'); L.tick(); return L.state().bub[2]; });
   check('全場閒話至少間隔 4 s：剛說完、馬上不再出', !gap, gap);
   await p.waitForTimeout(200);
-  await H(() => { const L = window.SHL_LOCAL3D._hint, S = window.SHL_LOCAL3D._shop; L.say('p3', S.fig('apprentice'), '鐵鋪的火一夜沒熄。'); L.spot(S.fig('keeper'), '石敢（掌櫃）', '櫃後'); L.talk(S.fig('keeper'), '看中什麼直接拿起來看，價錢寫在上面。', '石敢（掌櫃）'); L.say('p3', S.fig('apprentice'), '再一句也還是只有一個閒話泡泡。'); });
+  // 第二句閒話（同一個 P3 槽）換掉第一句：證明閒話泡泡只會有 1 個。文字都用 CFG 的正式佔位閒話（等本地化編輯）
+  await H(() => { const L = window.SHL_LOCAL3D._hint, S = window.SHL_LOCAL3D._shop, I = L.cfg.txt.idle; L.say('p3', S.fig('apprentice'), I[3]); L.spot(S.fig('keeper'), '掌櫃', '櫃後'); L.talk(S.fig('keeper'), '看中什麼直接拿起來看，價錢寫在上面。', '掌櫃'); L.say('p3', S.fig('apprentice'), I[2]); });
   await p.waitForTimeout(50);
   const b3 = await H(() => ({ s: window.SHL_LOCAL3D._hint.state(), dom: Array.from(document.querySelectorAll('.e3h-bub')).filter((e) => !e.classList.contains('out') && getComputedStyle(e).display !== 'none').map((e) => { const r = e.getBoundingClientRect(); return { k: e.dataset.kind, x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height), fs: getComputedStyle(e).fontSize }; }) }));
   const noOv = b3.dom.every((a, i) => b3.dom.every((b, j) => i === j || a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y));
   check('泡泡同時 ≤3（玩家對話＋發現＋閒話各 1）、互不重疊、字 16 px、寬 ≤240', b3.s.bubbles <= 3 && b3.dom.length <= 3 && b3.dom.length === 3 && noOv && b3.dom.every((q) => q.fs === '16px' && q.w <= 240), b3.dom);
+  const f3 = await H((dev) => { const L = window.SHL_LOCAL3D._hint, S = window.SHL_LOCAL3D._shop, kn = L.nameOf(S.fig('keeper'));
+    return { kn, b: Array.from(document.querySelectorAll('.e3h-bub')).filter((e) => !e.classList.contains('out') && getComputedStyle(e).display !== 'none').map((e) => ({ k: e.dataset.kind, first: e.firstElementChild && e.firstElementChild.className, name: e.firstElementChild && e.firstElementChild.textContent, nfs: e.firstElementChild && getComputedStyle(e.firstElementChild).fontSize, line1y: e.firstElementChild && e.firstElementChild.getBoundingClientRect().top < e.lastElementChild.getBoundingClientRect().top, text: e.lastElementChild.textContent, dev: e.textContent.includes(dev) })) }; }, devLine);
+  check('F3：三個泡泡都沒有開發用字；第一行都是說話者名字（16 px），掌櫃「' + f3.kn + '」、學徒「學徒」', /^.+（掌櫃）$/.test(f3.kn) && f3.b.length === 3 && f3.b.every((q) => q.first === 'nm' && q.name && q.line1y && q.nfs === '16px' && !q.dev) && f3.b.filter((q) => q.k !== 'p3').every((q) => q.name === f3.kn) && f3.b.find((q) => q.k === 'p3').name === '學徒', f3);
   await shot('bubbles_3.png');
   const fr = await H(async () => { const L = window.SHL_LOCAL3D._hint, a = L.state().bub[2].alive; await new Promise((r) => setTimeout(r, 600)); L.tick(); return { paused: L.clock().paused, a0: a, a1: L.state().bub[2].alive }; });
   check('固定對話（P1）開著＝時鐘暫停：閒話計時凍結', fr.paused && fr.a1 === fr.a0, fr);
@@ -237,13 +324,27 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
   await at(p, 22); await leave(); await p.waitForTimeout(100);
   const ng = await H(() => ({ s: window.SHL_LOCAL3D._hint.state(), glow: !!(window.SHL_LOCAL3D._t.W().pcGlow || window.SHL_LOCAL3D._t.W().glow) }));
   check('夜間 P3 照常（硬邊、帶暗外環）', ng.s.marks.length > 0 && ng.s.marks.length <= 12, ng);
+  const gn = await tagGap();
+  check('F1（夜間 P3）：名牌頂 − 腳下環底 ≥4 px、名牌不碰環', gn.length >= 1 && gn.every((q) => q.gap >= 4 && !q.hit), gn);
   await shot('night_p3.png');
+  const tn = await H(() => { const L = window.SHL_LOCAL3D._hint, f = document.querySelector('.lc3e .fig[data-v=np_aman]'), w = Array.from(document.querySelectorAll('.lc3e .walker[data-o3k=walker]')).find((e) => e._m3); const out = {};
+    const N = window.SHL_DATA.NPCS.np_aman; out.want = N.name + (N.title && N.title !== N.name ? '（' + N.title + '）' : ''); out.tag = f && f.querySelector(':scope > span').firstChild.textContent;
+    if (f) { L.say('p3', f._m3, L.cfg.txt.idle[0]); const e = document.querySelector('[data-testid=e3h-bub-p3]:not(.out)'); out.npc = e && e.firstElementChild.textContent; L.drop('p3'); }
+    if (w) { L.say('p3', w._m3, L.cfg.txt.idle[1]); const e = document.querySelector('[data-testid=e3h-bub-p3]:not(.out)'); out.walker = e && e.firstElementChild.textContent; L.drop('p3'); }
+    return out; });
+  check('F3（鎮上）：有名字的人泡泡第一行＝名牌上的名字（有另外的身分才加「（身分）」）；沒名字的路人＝「路人」', tn.npc && tn.npc === tn.want && tn.npc.startsWith(tn.tag) && tn.walker === '路人', tn);
   if (SHOTS) {   // 390×844：本專案沒有直式版面——這是 1280×720 畫面縮放＋裁切的結果，不是目標版面
     const m = await open({ width: 390, height: 844 }); await at(m, 10);
     await m.evaluate(() => { const L = window.SHL_LOCAL3D; L._t.place(2.5, 1.5, 0); L._t.W().pcAt = { loc: 'huiyao', p: [2.5, 1.5] }; L._e3.settle(); L._shop.sync(); L._hint.p2(true); });
     await m.waitForTimeout(200); await m.screenshot({ path: path.join(OUT, 'mobile_390x844_p2.png') });
   }
   if (SHOTS) fs.writeFileSync(path.join(OUT, 'rects.json'), JSON.stringify(RECTS, null, 1) + '\n');
+  if (SHOTS) {   // F4 字級表（computed font-size；1280×720、?art=3e、灰窯鎮白天、hover 灰窯說書人時）
+    const row = (q) => [q.grp, q.sel, q.text, q.px + ' px', q.px >= 16 ? '≥16' : '<16'].join('\t');
+    fs.writeFileSync(path.join(OUT, 'fonts.txt'), 'F4 字級表（tests/e2e-v2hints.js --shots 量的 computed font-size；1280×720、?art=3e、灰窯鎮白天 10:00、滑鼠停在灰窯說書人上）\n' +
+      '類別\t選擇器\t文字\t字級\t判定\n' + FONTS.out.map(row).join('\n') + '\n\n' +
+      '審查（F4）列的是人物說明卡、名牌、地標牌；以下同畫面其他介面字不在 F4 範圍、本輪沒改，只列出供參考：\n' + FONTS.other.map(row).join('\n') + '\n');
+  }
   check('console 0 error', errs.length === 0, errs.slice(0, 3));
   await browser.close(); srv.close();
   const n = results.filter(Boolean).length; console.log(n + '/' + results.length + ' 通過'); process.exit(n === results.length ? 0 : 1);
