@@ -265,7 +265,7 @@
   function doorTex(W) {
     const T = X.T(), d = new Uint8Array(GW * GH * 4); for (let i = 0; i < GW * GH; i++) d[i * 4 + 1] = DOORF[i] ? 255 : 0;
     const t = new T.DataTexture(d, GW, GH); t.magFilter = t.minFilter = T.NearestFilter; t.needsUpdate = true;
-    const u = U(); u.uShG.value = t; u.uShGR.value.set(GD.c0 - 22, GD.r0 - 18, 1 / GW, 1 / GH);
+    const u = U(); if (u.uShG.value && u.uShG.value.isDataTexture && u.uShG.value.image.width === GW) u.uShG.value.dispose(); u.uShG.value = t;   // 換區重造：舊的那張先收 u.uShGR.value.set(GD.c0 - 22, GD.r0 - 18, 1 / GW, 1 / GH);
   }
 
   // ---- R4：6 棟東門的門框亮邊（1 低解析 px #aea48f）、夜裡門縫 #ffb060×0.5 ----

@@ -1284,8 +1284,8 @@
   let PREV = null; const PREVW = {};
   function drop(W) {
     const seen = new Set(), free = (t) => { if (t && t.isTexture && !seen.has(t)) { seen.add(t); t.dispose(); } };
-    W.scene.traverse((o) => { if (o.shadow && o.shadow.map) { o.shadow.map.dispose(); o.shadow.map = null; } if (o.geometry) o.geometry.dispose(); [].concat(o.material || []).forEach((m) => { if (seen.has(m)) return; seen.add(m); Object.values(m).forEach(free); m.dispose(); }); });
-    free(W.lampTex);
+    W.scene.traverse((o) => { if (o.shadow && o.shadow.map) { o.shadow.map.dispose(); o.shadow.map = null; } if (o.geometry) o.geometry.dispose(); [].concat(o.material || []).forEach((m) => { if (seen.has(m)) return; seen.add(m); Object.values(m).forEach(free); if (m.uniforms) Object.values(m.uniforms).forEach((u) => free(u && u.value)); m.dispose(); }); });   // uniforms：v2 前置 2 人物著色器的圖集
+    free(W.lampTex); if (U && U.uLamp.value === W.lampTex) U.uLamp.value = null;   // v2 前置 2：共用的燈光圖 uniform 別再指著收掉的那張（進新一區先畫的 warm／陰影探測會把它再傳一次）
   }
   // v2 前置 2（?art=3e）：剛造好的一區先整個畫一次（不裁切、畫進 8×8）——幾何、貼圖第一次上傳都在進場景時做完，走路時不會因為新東西進畫面掉一幀
   function warm(W) {

@@ -49,7 +49,7 @@ const fullStock = (page) => page.evaluate(() => {
     const cand = []; for (let r = 17; r <= 30; r++) for (let c = 4; c <= 16; c++) if (E.walkable(c, r)) cand.push([c - 21.5, r - 17.5]);
     const P = [[-15, 2], [-10, 2], [-15, 7], [-10, 7]], mid = [-12.5, 4.5];
     cand.sort((a, b) => Math.hypot(a[0] - mid[0], a[1] - mid[1]) - Math.hypot(b[0] - mid[0], b[1] - mid[1]));
-    for (const p of cand) { L._t.place(p[0], p[1], 0); const ok = P.every((q) => { const s = X.scr(W, q[0], 0.54, q[1]); return s[0] > 20 && s[0] < 776 && s[1] > 20 && s[1] < 500; }); const U = X.U(); if (ok && U.uFdK.value.x === 0 && U.uFdK.value.y === 0) return p; }
+    for (const p of cand) { L._t.place(p[0], p[1], 0); const ok = P.every((q) => { const s = X.scr(W, q[0], 0.54, q[1]); return s[0] > 20 && s[0] < 776 && s[1] > 20 && s[1] < 500; }); const U = X.U && X.U(); if (ok && (!U || (U.uFdK.value.x === 0 && U.uFdK.value.y === 0))) return p; }   // 舊版沒有 X.U：只看四角
     return [-9.5, 4.5]; });
   const lap = async (png) => {
     const rows = [];
