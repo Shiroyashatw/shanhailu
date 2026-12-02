@@ -214,7 +214,7 @@ const RECTS = (sel) => { const lc = document.querySelector('.lc3'), er = lc.getB
   // 主角走動、滑鼠不動：站位格每 ≤100 ms 重算
   const re = await ev(q, async (id) => { const S = window.SHL_LOCAL3D._shop, H = window.SHL_LOCAL3D._hint, M = window.SHL_LOCAL3D._move, D = S.data; const a = H.state().p1; let moved = null;
     for (const c of D.walk.cells) { const cell = [D.door.cell_grid[0] - D.door.cell_local[0] + c[0], D.door.cell_grid[1] - D.door.cell_local[1] + c[1]]; M.teleport(cell[0], cell[1]); const st = S.standOf(id); if (st && 'dest:' + st.join(',') !== a) { moved = cell; break; } }
-    const t0 = performance.now(); while (performance.now() - t0 < 400) { await new Promise((r) => setTimeout(r, 10)); if (H.state().p1 !== a) return { a, b: H.state().p1, ms: Math.round(performance.now() - t0), moved }; } return { a, b: H.state().p1, ms: null, moved }; }, furn.id);
+    const t0 = performance.now(); return await new Promise((res) => { const sv = document.querySelector('.e3h-p1'), ob = new MutationObserver(() => { if (H.state().p1 !== a) { ob.disconnect(); res({ a, b: H.state().p1, ms: Math.round(performance.now() - t0), moved }); } }); ob.observe(sv, { childList: true, subtree: true }); setTimeout(() => { ob.disconnect(); res({ a, b: H.state().p1, ms: null, moved }); }, 400); }); }, furn.id);
   check('R10（P1 答覆 5）：主角換位置、滑鼠沒動＝站位菱形 ≤100 ms 內重算', re.ms !== null && re.ms <= 100, re);
   await q.mouse.down(); await q.mouse.up(); await q.waitForTimeout(40);
   const fClick = await ev(q, () => !document.querySelector('.e3h-p1 g.k-dest'));
@@ -226,9 +226,9 @@ const RECTS = (sel) => { const lc = document.querySelector('.lc3'), er = lc.getB
   const lat = [];
   for (let i = 0; i < 12; i++) {
     await tp(w, 33, 40 + (i % 2)); await w.waitForTimeout(250);
-    const r = ev(w, () => new Promise((res) => { const M = window.SHL_LOCAL3D._move, W = window.SHL_LOCAL3D._t.W(), p0 = [W.pc.position.x, W.pc.position.z]; const t0 = performance.now();
-      setTimeout(() => res({ logic: null, frame: null, timeout: 1 }), 3000); window.addEventListener('keydown', function h(e) { if (e.key !== 'w') return; window.removeEventListener('keydown', h, true); const ts = e.timeStamp; const f = () => { const p = W.pc.position; if (Math.abs(p.x - p0[0]) + Math.abs(p.z - p0[1]) > 1e-4) { res({ logic: M.state().firstStepAt - ts, frame: performance.now() - ts }); return; } if (performance.now() - t0 > 1500) { res({ logic: null, frame: null }); return; } requestAnimationFrame(f); }; requestAnimationFrame(f); }, true); }));
-    await w.waitForTimeout(50); await w.keyboard.down('w'); const r1 = await r; await w.waitForTimeout(60); await w.keyboard.up('w'); await w.waitForTimeout(300);
+    await ev(w, () => { window.__w7 = new Promise((res) => { const M = window.SHL_LOCAL3D._move, W = window.SHL_LOCAL3D._t.W(), p0 = [W.pc.position.x, W.pc.position.z]; const t0 = performance.now();
+      setTimeout(() => res({ logic: null, frame: null, timeout: 1 }), 3000); window.addEventListener('keydown', function h(e) { if (e.key !== 'w') return; window.removeEventListener('keydown', h, true); const ts = e.timeStamp; const f = () => { const p = W.pc.position; if (Math.abs(p.x - p0[0]) + Math.abs(p.z - p0[1]) > 1e-4) { res({ logic: M.state().firstStepAt - ts, frame: performance.now() - ts }); return; } if (performance.now() - t0 > 1500) { res({ logic: null, frame: null }); return; } requestAnimationFrame(f); }; requestAnimationFrame(f); }, true); }); });
+    await w.waitForTimeout(50); await w.keyboard.down('w'); const r1 = await ev(w, () => window.__w7); await w.waitForTimeout(60); await w.keyboard.up('w'); await w.waitForTimeout(300);
     lat.push(r1);
   }
   const med = (a) => { const s = a.slice().sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; }, L1 = lat.map((x) => x.logic), L2 = lat.map((x) => x.frame);
@@ -245,7 +245,7 @@ const RECTS = (sel) => { const lc = document.querySelector('.lc3'), er = lc.getB
   const tw = await ev(w, () => { const s = window.SHL_LOCAL3D._sun.state(); return { warm: s.warm, sc: s.tintScene, fig: s.tintFig, phase: s.phase }; });
   const lerpOk = tw.sc && tw.fig && tw.fig.every((v, i) => Math.abs(v - (1 + (tw.sc[i] - 1) * 0.4)) < 1e-6);
   check('黃昏立牌染色：uTintC_fig＝lerp((1,1,1), uTintC_scene, 0.40)', tw.phase === 'dusk' && tw.warm === 0.4 && lerpOk, tw);
-  const fadeR = await ev(w, () => { const L = window.SHL_LOCAL3D; L._t.draw(); const U = L._t.W().scene; let u = null; U.traverse((o) => { if (!u && o.material && o.material.uniforms && o.material.uniforms.uPcR) u = o.material.uniforms; }); return u && { r: [u.uPcR.value.x, u.uPcR.value.y], c: [u.uPcC.value.x, u.uPcC.value.y], div: window.SHL_STAGE3D.divNow() }; });
+  const fadeR = await ev(w, () => { const L = window.SHL_LOCAL3D; L._t.draw(); const u = L._x.U(); return u && { r: [u.uPcR.value.x, u.uPcR.value.y], c: [u.uPcC.value.x, u.uPcC.value.y], div: window.SHL_STAGE3D.divNow() }; });
   check('uPcR＝(2.0, 2.4)×45.17／DIV（DIV3＝(30.1, 36.1) 低解析 px）', fadeR && Math.abs(fadeR.r[0] - 2 * 45.17 / fadeR.div) < 1e-6 && Math.abs(fadeR.r[1] - 2.4 * 45.17 / fadeR.div) < 1e-6, fadeR);
   await w.context().close();
 

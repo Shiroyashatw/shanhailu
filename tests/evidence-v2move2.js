@@ -127,7 +127,7 @@ const Q = '/index.html?seed=7&fresh=1&origin=drifter&art=3e';
       await p.evaluate((s) => { const L = window.SHL_LOCAL3D; L._t.place(s.x, s.z, 0); L._x.pcFadeOff = false; L._t.draw(); }, spot); await p.waitForTimeout(200);
       await p.evaluate(() => window.SHL_LOCAL3D._t.draw()); await p.screenshot({ path: path.join(OUT, 'uPcC_w1_fade_on.png') });
       await p.evaluate(() => { const L = window.SHL_LOCAL3D; L._x.pcFadeOff = true; L._t.draw(); }); await p.screenshot({ path: path.join(OUT, 'uPcC_w0_fade_off.png') });
-      const u = await p.evaluate(() => { const L = window.SHL_LOCAL3D, W = L._t.W(); let U = null; W.scene.traverse((o) => { if (!U && o.material && o.material.uniforms && o.material.uniforms.uPcR) U = o.material.uniforms; }); const r = { w: U.uPcC.value.w, R: [U.uPcR.value.x, U.uPcR.value.y] }; L._x.pcFadeOff = false; L._t.draw(); return r; });
+      const u = await p.evaluate(() => { const L = window.SHL_LOCAL3D, W = L._t.W(); const U = L._x.U(); const r = { w: U.uPcC.value.w, R: [U.uPcR.value.x, U.uPcR.value.y] }; L._x.pcFadeOff = false; L._t.draw(); return r; });
       notes.push('uPcC.w＝0 檢查圖：夜 22:00、主角站 (' + spot.cell.join(',') + ')（看得到 ' + Math.round(spot.vis.frac * 100) + '%、腳下暗格亮圈 ringK 1）；uPcC_w1_fade_on.png（淡出圈開，uPcR＝(' + u.R.map((v) => Math.round(v * 10) / 10).join(', ') + ') 低解析 px）、uPcC_w0_fade_off.png（uPcC.w＝0：建築不淡，看亮圈被蓋多少）');
     } else notes.push('uPcC.w＝0 檢查圖：找不到「被擋 15–70% 且腳下有亮圈」的格（未拍）');
     await p.context().close();
