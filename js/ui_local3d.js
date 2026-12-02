@@ -1110,6 +1110,8 @@
     });
     return out;
   }
+  // 名牌在框底下多遠：?art=3e 要讓出 P3 腳下環（48×24，環心＝框底）：環半高 12＋間距 4＋吸格 2（PR #55 UIUX 審查 F1）；其他照舊 2
+  const TAGY = E3 ? 18 : 2;
   function seat(W, el, S) {
     const figs = Array.from(el.querySelectorAll('.fig[data-a=street]'));
     while (W.npcs.length < figs.length) W.npcs.push(newFig(W));
@@ -1130,9 +1132,9 @@
       const ov = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
       rs.slice().sort((p, q) => q[1].y + q[1].h - (p[1].y + p[1].h)).forEach(([e, h]) => {
         const sp = e.querySelector(':scope > span'); e._lab = null; if (!sp || !sp.offsetWidth) return;
-        const lw = sp.offsetWidth, lh = sp.offsetHeight, cx = h.x + h.w / 2, base = h.h + 2;
+        const lw = sp.offsetWidth, lh = sp.offsetHeight, cx = h.x + h.w / 2, base = h.h + TAGY;
         let best = null;
-        [0, lh + 1, 2 * (lh + 1), -(h.h + lh + 4), 3 * (lh + 1)].some((dy) => {
+        [0, lh + 1, 2 * (lh + 1), -(base + lh + 2), 3 * (lh + 1)].some((dy) => {
           const q = { x: cx - lw / 2, y: h.y + base + dy, w: lw, h: lh, dy }, c = placed.reduce((s2, o) => s2 + ov(q, o), 0);
           if (!best || c < best.c) best = Object.assign(q, { c }); return c === 0;
         });
@@ -1140,7 +1142,7 @@
       });
     }
     CUR.labs = {};
-    rs.forEach(([e, h]) => { const L = e._lab; if (L) CUR.labs[e.getAttribute('data-v')] = [Math.round(h.x + h.w / 2 - L[1] / 2), Math.round(h.y + h.h + 2 + L[0]), L[1], L[2]]; });
+    rs.forEach(([e, h]) => { const L = e._lab; if (L) CUR.labs[e.getAttribute('data-v')] = [Math.round(h.x + h.w / 2 - L[1] / 2), Math.round(h.y + h.h + TAGY + L[0]), L[1], L[2]]; });
     if (FK) X.folk.seat(W, S, ids, at, figs.map((e, i) => [e, W.npcs[i]]), ids.map((id, k) => groupOf(W.A, id, k, S.loc)));   // DEV-ART3-e：時間往前跳了就演進出
   }
   // 路人：DEV-ART3-e 起照 js/stage3d_folk.js 的行程走（進店、停留、離開；同時在畫面上的人有上限）

@@ -245,7 +245,7 @@
     const C = X.cur(); if (!C || o === HLOBJ) return;
     if (HLOBJ && HLOBJ.ov) HLOBJ.ov.forEach((m) => (m.visible = false));
     HLOBJ = o;
-    if (o) ovOf(C.W, o).forEach((m, i) => { const src = o.meshes[i]; if (m.material !== C.W.hit.hlm && m.material.map !== src.material.map) m.material.map = src.material.map; if (src.isInstancedMesh) m.count = src.count; m.visible = true; });   // 人換幀時貼圖會換：跟上
+    if (o) ovOf(C.W, o).forEach((m, i) => { const src = o.meshes[i]; if (m.material !== C.W.hit.hlm && m.material.map !== src.material.map) m.material.map = src.material.map; if (src.isInstancedMesh) m.count = src.count; m.visible = !(X.E3 && o.box === null); });   // v2 大關⑤（?art=3e）：人改用後製後的雙色外框（js/stage3d_e3_hint.js），不再疊加亮   // 人換幀時貼圖會換：跟上
     X.redraw();
   }
   // 點擊框對到的物件：元素上掛了 _m3（人、路人）就用那個；否則照 data-o3 查表

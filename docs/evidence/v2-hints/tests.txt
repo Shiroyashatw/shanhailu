@@ -1,0 +1,74 @@
+== PR #55 UIUX 審查修正輪（shanhailu-v2-hints2，2026-12-02）：依據 stage1/review/pr55-review.md（UIUX，21:0x 台北，審查 HEAD 79348d6）==
+程式在 commit a2621167397a4b2504c8607539026212976f8bd8（與跑測時工作樹相同）；雲端 headless Chromium、SwiftShader、1280×720；依序跑、不平行
+e2e exit=0 結果：462/462 PASS
+e2e-dev01b exit=0 結果：81/81 PASS
+e2e-dev02 exit=0 結果：109/109 PASS
+e2e-dev03 exit=0 結果：38/38 PASS（時間敏感；第一次就過，沒有重跑）
+e2e-dev04 exit=0 結果：92/92 PASS
+e2e-dev05 exit=0 結果：103/103 PASS
+e2e-fpsprobe exit=0 15/15 通過
+e2e-stage0cam exit=0 17/17 通過（含不帶 3e：灰窯鎮白天／夜裡整頁＋25 個立體場景畫布跟 main 6b3a9a6 逐像素一樣）
+e2e-stage1b1 exit=0 35/35 通過
+e2e-stage1b2 exit=0 29/29 通過
+e2e-stage1b2b exit=0 33/33 通過
+e2e-v2pre exit=0 10/10 通過
+v2pre-rules exit=0 9/9 通過
+e2e-v2hints exit=0 52/52 通過（上一輪 38 項全保留、斷言沒放寬；新增 14 項）
+lint／build：repo 沒有 lint 設定、沒有 build 步驟。node --check js/*.js＋tests/*.js 264 支：0 失敗；有改的 js/stage3d_e3_hint.js、js/ui_local3d.js、tests/e2e-v2hints.js 各自過。
+
+e2e-v2hints 新增項（對應審查）：
+F1  hover 說書人＋白天 P3：名牌頂 − 腳下環底 +5／+6 px（≥4）、不碰環；夜間 P3 +6 px；hover 外框下緣（畫布實量）120 < 名牌頂 132
+F1  層級 z：環／外框 .e3h 2 < 名牌（人 3、房 3）< 泡泡 5 < 說明卡 9 < 選單 10
+F2  P2 全部標示（10 格貨）：每格只有 4 個 9×9 L 角標、都在點擊框內側、沒有 hover 的貨 0 個完整框、.e3s-good.p2 0 個、CSS 無 .e3s-good.p2
+F2  相鄰兩格角標最近 6 px（≥4；點擊框本身最近 −7.7 px，W1-a／W2 互疊）
+F2  店裡層級 z：提示 .e3h 2 < .e3s 6；.e3s 內 貨框 3 < 彈窗 7 < 泡泡 8 < 右鍵選單 9
+F3  js/ 無開發用字；bubbles_3 三個泡泡第一行都是說話者名字（16 px）：掌櫃「（名字）（掌櫃）」、學徒「學徒」；鎮上有名字的人＝名牌上的名字（身分與名字相同時不重複），路人「路人」
+F4  名牌、地標牌、人物說明卡 computed font-size 24 個全部 16 px（字級表 fonts.txt）
+第 9 項  token：--hl-person #71f4da、--hl-person-dark #022c23、--hl-goods #fac6fa、--hl-goods-dark #4e044e、門沿用貨品這組（＝AD hex，computed 值鎖定）
+第 10 項 .btn.o3list:hover border-color＝var(--ui-hover-accent)（不是 --hl-goods）；--ui-hover-accent #c9a24a；stage.css 內 #c9a24a 只剩這個 token 定義；實機滑上去邊框 rgb(201, 162, 74)
+
+
+== 以下為上一輪（79348d6 以前）紀錄，保留 ==
+v2 大關⑤ 可互動提示層（?art=3e）測試紀錄 — 雲端 headless Chromium 158、SwiftShader（無顯卡）、1280×720
+分支 feat/v2-hints-2026-12-02（從 83df9601061d904ec990edd8f06263848957e0a8 開出）
+
+== 全部套件（程式改完後、節流前 commit c2804a9 的工作樹；依序跑、不平行） ==
+e2e exit=0 結果：462/462 PASS
+e2e-dev01b exit=0 結果：81/81 PASS
+e2e-dev02 exit=0 結果：109/109 PASS
+e2e-dev03 exit=0 結果：38/38 PASS
+e2e-dev04 exit=0 結果：92/92 PASS
+e2e-dev05 exit=0 結果：103/103 PASS
+e2e-fpsprobe exit=0 15/15 通過
+e2e-stage0cam exit=0 17/17 通過
+e2e-stage1b1 exit=0 35/35 通過
+e2e-stage1b2 exit=0 29/29 通過
+e2e-stage1b2b exit=0 33/33 通過
+e2e-v2pre exit=0 10/10 通過
+v2pre-rules exit=0 9/9 通過
+e2e-v2hints exit=0 38/38 通過
+預期件數全數相符（e2e 462、dev01b 81、dev02 109、dev03 38、dev04 92、dev05 103、fpsprobe 15、stage0cam 17、stage1b1 35、stage1b2 29、stage1b2b 33、e2e-v2pre 10、v2pre-rules 9）＋新增 e2e-v2hints 38。
+dev03（時間敏感）：第一次就 38/38，沒有重跑。
+stage0cam 17/17 含「不帶 3e：灰窯鎮白天／夜裡整頁＋25 個立體場景畫布跟 main 逐像素一樣」。
+
+== 節流（CFG.frameMs 66）之後重跑會走 3e 的套件 ==
+e2e-stage0cam exit=0 17/17 通過
+e2e-stage1b1 exit=0 35/35 通過
+e2e-stage1b2 exit=0 29/29 通過
+e2e-stage1b2b exit=0 33/33 通過
+e2e-v2pre exit=0 10/10 通過
+v2pre-rules exit=0 9/9 通過
+e2e-v2hints exit=0 38/38 通過（節流後、--shots 那次）
+
+== lint／build ==
+repo 沒有 lint 設定、沒有 build 步驟（純靜態 HTML/CSS/JS）。以 node --check 檢查 js/*.js 與 tests/*.js 共 264 支：0 失敗。
+有改的 JS 各自 node --check：js/stage3d_e3_hint.js、js/stage3d_e3_shop.js、js/stage3d.js、js/ui_local3d_hit.js、tests/e2e-v2hints.js：全過。
+
+== FPS（tests/e2e-stage1b2b.js --measure：灰窯鎮白天，主角沿東西大街來回走 20 秒，?fps=1；SwiftShader） ==
+改前 83df960 第 1 次：平均 36.3、1% low 17.8
+改前 83df960 第 2 次：平均 30.3、1% low 16.1
+改後（未節流）    ：平均 30.0、1% low 16.1
+改後（節流）第 1 次：平均 29.4、1% low 12.9
+改後（節流）第 2 次：平均 29.9、1% low 16.1
+draw call 改前改後都是 83。改前兩次差 6 FPS（軟體算圖抖動）；改後 29.4–30.0 落在改前第 2 次（30.3）附近、低於第 1 次（36.3）。真顯卡未量到。
+是否「達標」：本輪交辦沒有給 FPS 門檻；只能說在 SwiftShader 上量不出超過抖動的差，不宣稱無影響。

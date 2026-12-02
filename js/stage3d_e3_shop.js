@@ -400,7 +400,9 @@
   function talk(C, id, right) {
     const np = D().NPCS.np_shigan, who = id === 'keeper' ? (np ? np.name + '（掌櫃）' : '掌櫃') : '學徒';
     if (id === 'keeper' && right) { const k = G(); closeMenu(); k.setTab(BID); return; }   // 右鍵掌櫃：照原本開石記鐵鋪（賣貨、鍛爐還在面板裡；買、偷不走面板）
-    note(who + '：「' + (id === 'keeper' ? '看中什麼直接拿起來看，價錢寫在上面。' : '師傅在櫃後，要買找他。') + '」');
+    const line = id === 'keeper' ? '看中什麼直接拿起來看，價錢寫在上面。' : '師傅在櫃後，要買找他。';
+    note(who + '：「' + line + '」');
+    if (L3._hint) L3._hint.talk(SH.figs[id], line, who);   // v2 大關⑤：P1 玩家主動對話的固定泡泡（js/stage3d_e3_hint.js）
     const k = K(); if (k) k.emit();
   }
   function note(t, cls) { const k = K(); if (k) k.log(t, cls); SH.log.push(t); }
@@ -473,6 +475,7 @@
   function caught(C, g, I, s) {
     const W = C.W, who = s.map((q) => q.w.label + '（' + q.w.where + '）'), L = ensure(C);
     emitSfx(CFG.sfx.seen, 1);
+    const sp = s.find((q) => SH.figs[q.w.id]); if (sp && L3._hint) L3._hint.spot(SH.figs[sp.w.id], sp.w.label, sp.w.where);   // v2 大關⑤：P2「發現你」泡泡（看得到的人裡第一個在屋裡的）
     s.forEach((q) => { const p = X.scr(W, ccx(q.w.cell[0]), FL + 1.75, ccz(q.w.cell[1])), e = el('div', 'e3s-bang', 'e3-bang', '！'); e.style.left = px(p[0] - 16); e.style.top = px(p[1] - 32); L.appendChild(e); setTimeout(() => e.remove(), 1800); });
     const f = L.querySelector('.e3s-flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); setTimeout(() => f.classList.remove('on'), CFG.ms.flash);
     SH.eye = { names: who, until: performance.now() + CFG.ms.eye }; eye(); if (POP.g) popRender(W);   // 被看見：彈窗不關，眼睛轉紅
@@ -588,6 +591,7 @@
     hit: (x, y) => { const C = cur(); if (!C) return null; const r = C.el.querySelector('[data-testid=stage3d]').getBoundingClientRect(), e = document.elementFromPoint(r.left + x, r.top + y); if (!e) return null; const q = e.closest('[data-testid]'); return q && q.getAttribute('data-testid'); },
     figs: () => { const C = cur(); return C ? Object.keys(SH.figs).map((id) => { const h = X.hitOf(X.figRect(C.W, SH.figs[id])); return { id, rect: [h.x, h.y, h.w, h.h] }; }) : []; },
     cellPt: (c, r) => { const C = cur(); return C && X.scr(C.W, ccx(c), FL, ccz(r)); },
+    fig: (id) => SH.figs[id],   // v2 大關⑤：提示層要人的 3D 物件（外框遮罩、腳下環、泡泡錨點）
     floorCell: (x, y) => { const C = cur(); return C && floorCell(C.W, x, y); },
   };
 })();

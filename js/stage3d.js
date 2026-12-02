@@ -141,6 +141,7 @@
       R.state.bindFramebuffer(gl.READ_FRAMEBUFFER, null); R.setRenderTarget(null);
     } else pass(M.final4, null);
     if (fx.clear) R.setClearColor(0x000000, 1);
+    if (fx.after) fx.after(R, cam, RT.low, DIV);   // v2 大關⑤（js/stage3d_e3_hint.js）：後製之後的 overlay（人物 hover 外框；不受光、不吃景深泛光暗角）
   }
   let BLIT = null;
   const blitOK = () => (BLIT === null ? (BLIT = !!(R.capabilities.isWebGL2 && R.getContext().blitFramebuffer)) : BLIT);
@@ -218,6 +219,7 @@
     mount, unmount, draw, probe, bench, tex, menuHtml,
     shadowNow: () => { if (R) R.shadowMap.needsUpdate = true; },
     // ?art=3e（js/ui_local3d.js 正交鏡頭才呼叫）：場景本體畫在 1/n、最後只畫進整數倍的那一塊（796×520 → 265×173 ×3＝795×519，右、上各空 1px）；n＝0 還原
+    divNow: () => DIV,   // v2 大關⑤：描邊寬＝當下 DIV（1 個低解析像素）；只讀，不改切換邏輯
     div: (n) => { if (!R) return; const d = n || (level >= 2 ? 3 : 2); if (d !== DIV) { DIV = d; size(W, H, true); } R.setViewport(0, 0, n ? RT.low.width * n : W, n ? RT.low.height * n : H); },
     _t: { setLevel: (n) => { level = n; const d = n >= 2 ? 3 : 2; if (d !== DIV && R) { DIV = d; size(W, H, true); } } },
   };
