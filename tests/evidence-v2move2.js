@@ -1,12 +1,12 @@
 /* 《山海錄》v2 大關② 第二輪證據：FPS 兩次（HEAD 與 be93681 同環境）＋1% low 逐幀紀錄、自動降級探針、N2／N3 修前修後、R7 慢動作邊框閃、
  * R8 鐵鋪 12×10 室內＋格線、uPcC.w＝0 檢查圖、P6 50% 灰牆。
- * 用法：node tests/evidence-v2move2.js <be93681 的 worktree> [--only=fps,n3,r7,r8,pc,p6]
+ * 用法：node tests/evidence-v2move2.js <be93681 的 worktree> <239773e 的 worktree（N2／N3 修前）> [--only=fps,n3,r7,r8,pc,p6]
  * 寫到 docs/evidence/v2-move2/。SwiftShader 無頭、1280×720、?art=3e。 */
 'use strict';
 const fs = require('fs'), http = require('http'), path = require('path');
 const { chromium } = require('playwright');
 const HERE = path.resolve(__dirname, '..'), OUT = path.join(HERE, 'docs/evidence/v2-move2');
-const OLD = path.resolve(process.argv[2] || '.'), ONLY = ((process.argv.find((a) => a.startsWith('--only=')) || '').slice(7) || 'fps,n3,r7,r8,pc,p6').split(',');
+const OLD = path.resolve(process.argv[2] || '.'), PRE = path.resolve(process.argv[3] && !process.argv[3].startsWith('--') ? process.argv[3] : OLD), ONLY = ((process.argv.find((a) => a.startsWith('--only=')) || '').slice(7) || 'fps,n3,r7,r8,pc,p6').split(',');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.json': 'application/json' };
 const serve = (root) => new Promise((res) => { const s = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html'; fs.readFile(path.join(root, p), (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream' }); r.end(b); }); }); s.listen(0, '127.0.0.1', () => res(s)); });
 const noProbe = () => { let v; Object.defineProperty(window, 'SHL_STAGE3D', { configurable: true, get: () => v, set: (x) => { x.probe = () => {}; v = x; } }); };
@@ -58,25 +58,26 @@ const Q = '/index.html?seed=7&fresh=1&origin=drifter&art=3e';
 
   // ===== N2／N3：修前（be93681）／修後（HEAD）同一鎮畫面、紅色地名牌確實和人物 hover 框相疊的那一格 =====
   if (ONLY.includes('n3')) {
-    const OVL = () => { const lc = document.querySelector('.lc3'), er = lc.getBoundingClientRect(), fx = document.querySelector('[data-a=spot].e3fix'); if (!fx || getComputedStyle(fx).opacity === '0') return null; const a = fx.getBoundingClientRect();
+    const sPre = await serve(PRE);
+    const OVL = () => { const lc = document.querySelector('.lc3'), er = lc.getBoundingClientRect(), fx = document.querySelector('[data-testid=spot-huiyao]'); if (!fx || getComputedStyle(fx).opacity === '0') return null; const a = fx.getBoundingClientRect();
       const boxes = Array.from(document.querySelectorAll('.e3h-p1 > g, .lc3 .fig[data-a=street]')).map((e) => e.getBoundingClientRect()).filter((r) => r.width);
       return boxes.some((r) => r.left < a.right && a.left < r.right && r.top < a.bottom && a.top < r.bottom); };
-    const pa = await open(sOld, '&fx=0');
+    const pa = await open(sPre, '&fx=0');
     // 在修前版找：主角站哪一格、hover 哪個人時，地名牌與 hover 框（腳下環＋立牌點擊框）相疊
-    const found = await pa.evaluate((ovs) => { const OVL = new Function('return (' + ovs + ')()'), M = window.SHL_LOCAL3D._move, H = window.SHL_LOCAL3D._hint, E = window.SHL_LOCAL3D._e3;
-      for (let r = 20; r <= 50; r++) for (let c = 10; c <= 60; c++) { if (!E.walkable(c, r)) continue; M.teleport(c, r); window.SHL_LOCAL3D._t.layout();
+    const found = await pa.evaluate((ovs) => { const OVL = new Function('return (' + ovs + ')()'), H = window.SHL_LOCAL3D._hint, E = window.SHL_LOCAL3D._e3, [OX, OZ] = window.SHL_STAGE3D_DATA.AREA.huiyao.gO || [22, 18];
+      for (let r = 0; r < 36; r++) for (let c = 0; c < 44; c++) { if (!E.walkable(c, r)) continue; window.SHL_LOCAL3D._t.place(c - OX + 0.5, r - OZ + 0.5, 0);
         const figs = Array.from(document.querySelectorAll('.lc3 .fig[data-a=street]')).filter((e) => { const b = e.getBoundingClientRect(), lc = document.querySelector('.lc3').getBoundingClientRect(); return b.width && b.top - lc.top < 90 && b.bottom - lc.top > 0 && e._m3 && e._m3.visible; });
-        for (const f of figs) { H.hover(f); if (OVL()) return { cell: [c, r], fig: f.getAttribute('data-v') }; H.hover(null); } }
+        for (const f of figs) { H.hover(f); if (OVL()) return { cell: [c, r], at: [c - OX + 0.5, r - OZ + 0.5], fig: f.getAttribute('data-v') }; H.hover(null); } }
       return null; }, OVL.toString());
-    notes.push('N2／N3 搜尋（修前 be93681）：' + JSON.stringify(found));
+    notes.push('N2／N3 搜尋（修前 239773e，#53＋#55 合併、N3 修之前）：' + JSON.stringify(found));
     if (found) {
-      const pb = await open(sNew, '&fx=0');
-      const setup = (pg) => pg.evaluate((f) => { window.SHL_LOCAL3D._move.teleport(f.cell[0], f.cell[1]); window.SHL_LOCAL3D._t.layout(); const e = document.querySelector('.lc3 .fig[data-a=street][data-v="' + f.fig + '"]'); window.SHL_LOCAL3D._hint.hover(e); window.SHL_LOCAL3D._hint.untangle(); if (window.SHL_LOCAL3D._hint.fixTag) window.SHL_LOCAL3D._hint.fixTag(); }, found);
+      const pb = await open(sNew, '&lay=44&fx=0');   // 同一個鎮畫面：修前 239773e 是 44×36，修後用 &lay=44（同 docs/evidence/v2-move 的 N1–N3 對照）
+      const setup = (pg) => pg.evaluate((f) => { window.SHL_LOCAL3D._t.place(f.at[0], f.at[1], 0); const e = document.querySelector('.lc3 .fig[data-a=street][data-v="' + f.fig + '"]'); window.SHL_LOCAL3D._hint.hover(e); if (window.SHL_LOCAL3D._hint.untangle) window.SHL_LOCAL3D._hint.untangle(); if (window.SHL_LOCAL3D._hint.fixTag) window.SHL_LOCAL3D._hint.fixTag(); }, found);
       await setup(pa); await setup(pb); await pa.waitForTimeout(300); await pb.waitForTimeout(300); await setup(pa); await setup(pb);
       const ovA = await pa.evaluate(OVL), ovB = await pb.evaluate(OVL);
       await pa.screenshot({ path: path.join(OUT, 'n2n3_town_hover_before.png') }); await pb.screenshot({ path: path.join(OUT, 'n2n3_town_hover_after.png') });
       const n3b = await pb.evaluate(() => window.SHL_LOCAL3D._hint.n3());
-      notes.push('N2／N3 前後：格 (' + found.cell.join(',') + ')、hover ' + found.fig + '；修前相疊＝' + ovA + '、修後相疊＝' + ovB + '（修後地名牌處理：' + JSON.stringify(n3b) + '）；檔案 n2n3_town_hover_before.png（be93681）／n2n3_town_hover_after.png（HEAD）');
+      notes.push('N2／N3 前後：格 (' + found.cell.join(',') + ')、hover ' + found.fig + '；修前相疊＝' + ovA + '、修後相疊＝' + ovB + '（修後地名牌處理：' + JSON.stringify(n3b) + '）；檔案 n2n3_town_hover_before.png（239773e）／n2n3_town_hover_after.png（HEAD &lay=44）');
       await pb.context().close();
     }
     await pa.context().close();
