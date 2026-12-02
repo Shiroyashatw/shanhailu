@@ -1,0 +1,28 @@
+== v2 大關② 第四輪（shanhailu-v2-move4）全部套件 ==
+雲端 headless Chromium、SwiftShader（無顯卡）、1280×720；依序跑、不平行。程式＝提交 6b06929 的工作樹（之後只加證據）。
+
+e2e exit=0 結果：462/462 PASS fails=0
+e2e-dev01b exit=0 結果：81/81 PASS fails=0
+e2e-dev02 exit=0 結果：109/109 PASS fails=0
+e2e-dev03 exit=0 結果：38/38 PASS fails=0
+e2e-dev04 exit=0 結果：92/92 PASS fails=0
+e2e-dev05 exit=0 結果：103/103 PASS fails=0
+e2e-fpsprobe exit=0 15/15 通過 fails=0
+e2e-stage0cam exit=0 17/17 通過 fails=0
+e2e-stage1b1 exit=0 35/35 通過 fails=0
+e2e-stage1b2 exit=0 29/29 通過 fails=0
+e2e-stage1b2b exit=0 33/33 通過 fails=0
+e2e-v2pre exit=0 10/10 通過 fails=0
+v2pre-rules exit=0 9/9 通過 fails=0
+e2e-v2pre2 exit=0 32/32 通過 fails=0
+e2e-v2hints exit=0 52/52 通過 fails=0
+e2e-v2move exit=0 結果：70/70 PASS fails=0
+e2e-v2move2 exit=0 結果：36/36 PASS fails=0
+e2e-v2move3 exit=0 25/25 passed fails=0
+
+e2e-dev03（時間敏感）：這次整批第一次就過，沒有重跑。
+e2e-v2pre2 §10.3 影邊：{"dawn":{"at":[4,2],"from":0.4,"to":0.57,"mono":true,"maxStep":0.017,"ratio":1.429},"day":{"at":[38,2],"from":1,"to":0.7,"mono":true,"maxStep":0.03,"ratio":1.429},"dusk":{"at":[23,16],"from":0.65,"to":0.91,"mono":true,"maxStep":0.027,"ratio":1.4}}
+e2e-v2move3：20 → 25 項（新增 params 逐位元、CFG 從 params 讀、原始碼不另寫值、黃昏亮格 0.911／比 ≥1.3、B 上限 1；黎明／白天／夜 B＝max(S×T×uTint,0.35) 不變；亮燈格 0.651→0.911 改為新公式值；#edcd95 掃描略過 TA params 自己的「#edcd95 作廢」註記一句）。
+
+lint／build：repo 沒有 lint 設定、沒有 build 步驟。node --check js/*.js＋tests/*.js 278 支：0 失敗。
+stage1 資料 CI：bash tools/ci/stage1-data.sh exit=0（見 ci_change.txt）。
