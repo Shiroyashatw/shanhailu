@@ -111,8 +111,8 @@ const noProbe = () => { let v; Object.defineProperty(window, 'SHL_STAGE3D', { co
   const m4 = await ev(p, async () => { const M = window.SHL_LOCAL3D._move, wait = (ms) => new Promise((r) => setTimeout(r, ms));
     M.block([[33, 37]]); M.floorDown({ button: 0 }, [33, 37]); const o = { dest: M.state().dest }; await wait(1200); o.pc1 = M.pcCell();
     M.block([]); M.goTo([[33, 33]]); await wait(60); const c = M.pcCell(), ring = []; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (i || j) ring.push([c[0] + i, c[1] + j]);
-    const b0 = M.state().blocked; await wait(250); const c2 = M.pcCell(); const ring2 = []; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (i || j) ring2.push([c2[0] + i, c2[1] + j]); M.block(ring2); const t0 = performance.now();
-    await new Promise((r) => { const f = () => (M.state().moving && performance.now() - t0 < 3000 ? setTimeout(f, 20) : r()); f(); }); o.stopMs = Math.round(performance.now() - t0); o.blocked = M.state().blocked - b0; o.log = window.SHL.state.log.slice(-1)[0]; M.block([]); return o; });
+    const b0 = M.state().blocked; await wait(250); const c2 = M.pcCell(), S2 = M.state(), nx = S2.path && S2.path[S2.i] ? S2.path[S2.i] : c2, keep = [c2.join(), nx.join()], ring2 = []; for (const cc of [c2, nx]) for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const q = [cc[0] + i, cc[1] + j]; if (!keep.includes(q.join())) ring2.push(q); } M.block(ring2); /* 走到一半：這一步的終點格四周也封住（不然走完這步就能繞路） */ const t0 = performance.now();
+    await new Promise((r) => { const f = () => (M.state().moving && performance.now() - t0 < 3000 ? setTimeout(f, 20) : r()); f(); }); o.stopMs = Math.round(performance.now() - t0); o.end = M.pcCell(); o.c2 = c2; o.nx = nx; o.path = S2.path; o.blocked = M.state().blocked - b0; o.log = window.SHL.state.log.slice(-1)[0]; M.block([]); return o; });
   check('M4：點被佔的格＝走到最近的空鄰格', m4.dest && m4.dest.join() !== '33,37' && Math.max(Math.abs(m4.pc1[0] - 33), Math.abs(m4.pc1[1] - 37)) === 1, m4);
   check('M4：路被擋 >1.0 s＝停下、日誌「被擋住了」', m4.blocked === 1 && m4.stopMs >= 1000 && m4.stopMs < 1800 && /被擋住了/.test(m4.log.text), m4);
 
@@ -331,9 +331,9 @@ const noProbe = () => { let v; Object.defineProperty(window, 'SHL_STAGE3D', { co
   const opt2 = await ev(q, () => window.SHL_LOCAL3D._shop.g2());
   if (!opt2.opt2) {
     const c0g = await ev(q, () => window.SHL_LOCAL3D._move.pcCell());
-    const t0w = Date.now(); await q.keyboard.press('2'); await q.waitForTimeout(40);
-    const lock = await ev(q, () => window.SHL_LOCAL3D._move.state().lock);
-    await q.keyboard.down('d'); await q.waitForTimeout(100); await q.keyboard.up('d');
+    const t0w = Date.now();
+    // 按 2、同一個 tick 裡按住 D（一定落在輸入鎖定的自動走期間；Playwright 送鍵在無顯卡機上可能晚到走完之後），100 ms 後放開
+    const lock = await ev(q, () => { const k = (key, t) => window.dispatchEvent(new KeyboardEvent(t || 'keydown', { key, bubbles: true })); k('2'); const l = window.SHL_LOCAL3D._move.state().lock; k('d'); setTimeout(() => k('d', 'keyup'), 100); return l; });
     await until(q, () => !window.SHL_LOCAL3D._shop.g2().on, 3000);
     const r2 = await ev(q, () => ({ g: window.SHL_LOCAL3D._shop.g2(), pc: window.SHL_LOCAL3D._move.pcCell() }));
     const same = JSON.stringify(r2.g.walked) === JSON.stringify(opt2.lp.P) && r2.pc.join() === opt2.lp.P[opt2.lp.P.length - 1].join();

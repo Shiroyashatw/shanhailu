@@ -154,8 +154,9 @@
     if (!MV.seg) {
       if (MV.i >= MV.path.length) { arrive(); return -1; }
       const n = MV.path[MV.i];
+      if (!MV.lock) DYN = dynCells(C);   // 每一步起步前用當下的佔格判斷下一格（舊的 DYN 可能是 250 ms 前的，會走進剛被佔的格）
       if (!MV.lock && (t - MV.plan >= CFG.pathing.replanMs || DYN.has(key(n[0], n[1])))) {   // M4：每 ≤250 ms 或下一格被佔時重算
-        DYN = dynCells(C); MV.plan = t;
+        MV.plan = t;
         if (DYN.has(key(n[0], n[1])) && MV.kind !== 'key') { const P = astar(pcCell(C.W), MV.goals.filter((q) => !DYN.has(key(q[0], q[1]))), freeOk); if (P && P.length > 1) { MV.path = P; MV.i = 1; } }
       }
       const n2 = MV.path[MV.i];
