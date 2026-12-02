@@ -352,7 +352,7 @@
     Object.keys(F.doors).forEach((id) => {
       const B = A.blds[id]; if (!B) return;
       const q = ART.openings(Object.assign({}, B, { h: B.h * tall }), 'front').find((o) => o.k === 'door'); if (!q) return;
-      const x = B.x + q.x, y0 = (B.base || 0) + q.y, z = B.z + B.d / 2 - 0.02, w = Math.min(q.w, 1.4) * 0.9, h = q.h * 0.94;
+      const hk = W.htK || 1, x = B.x + q.x, y0 = ((B.base || 0) + q.y) * hk, z = B.z + B.d / 2 - 0.02, w = Math.min(q.w, 1.4) * 0.9, h = q.h * 0.94 * hk;   // htK：B1 房子加高（?art=3e 正交）
       const gm = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: 0x160e0a, transparent: true, opacity: 0, depthWrite: false }));
       gm.position.set(x, y0 + h / 2, z); gm.renderOrder = 2;
       if (!cloth) { const c = ART.cnv(8, 8), g = c.getContext('2d'); g.fillStyle = '#2e3e5c'; g.fillRect(0, 0, 8, 8); g.fillStyle = '#26324a'; [1, 4, 7].forEach((k) => g.fillRect(k, 0, 1, 8)); g.fillStyle = '#d8cdb5'; g.fillRect(3, 3, 2, 2); cloth = X.tx(c); }

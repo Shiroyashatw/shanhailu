@@ -368,7 +368,7 @@
   }
   function crowd(W) {
     const A = W.A, T = X.T(), list = A.crowd || []; if (!list.length) return;
-    const FW = SD.FIG || 1, u = FW / 16, tilt = A.cam.pitch * Math.PI / 180, yw = A.cam.yaw || 0, cy = Math.cos(yw), sy = Math.sin(yw);   // yaw：?art=3e 的斜 45° 鏡頭（js/ui_local3d.js），人面向鏡頭
+    const FW = (SD.FIG || 1) * (W.figK || 1), u = FW / 16, tilt = A.cam.pitch * Math.PI / 180, yw = A.cam.yaw || 0, cy = Math.cos(yw), sy = Math.sin(yw);   // yaw：?art=3e 的斜 45° 鏡頭（js/ui_local3d.js），人面向鏡頭
     // 圖集：每個用得到的（姿勢×幀）一格
     const cells = [], idx = {};
     const need = (spec, fr) => { const key = spec + '#' + fr; if (idx[key] === undefined) { idx[key] = cells.length; cells.push(ring(canvasOf(spec, fr))); } return idx[key]; };
@@ -382,7 +382,7 @@
     W.crowd = { groups, anims: [], list, mt };
     list.forEach((e, i) => {
       const w0 = e[3] || '', G = groups[w0] || (groups[w0] = { when: w0, pos: [], uv: [], blob: [], items: [] });
-      const ci = need(e[2], 0), p = pos[ci], w = p[2] * u, h = p[3] * u, [x0, z0] = X.snap(A, e[0], e[1]), y0 = X.hAt(W, x0, z0) + (e[6] || 0), lie = /^lie:/.test(e[2]), t = lie ? 1.25 : tilt;
+      const ci = need(e[2], 0), p = pos[ci], w = p[2] * u, h = p[3] * u, [x0, z0] = X.snap(A, e[0], e[1], W.figK > 0 && W.figK !== 1 ? 0.5 : 0), y0 = X.hAt(W, x0, z0) + (e[6] || 0), lie = /^lie:/.test(e[2]), t = lie ? 1.25 : tilt;
       const ct = Math.cos(t), st = Math.sin(t), q = G.pos.length / 3;
       [[-w / 2, 0], [w / 2, 0], [-w / 2, h], [w / 2, h]].forEach(([a, b]) => G.pos.push(x0 + a * cy - b * st * sy, y0 + b * ct, z0 - a * sy - b * st * cy));
       const r = uvOf(ci); G.uv.push(r[0], r[1], r[2], r[1], r[0], r[3], r[2], r[3]);

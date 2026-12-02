@@ -58,6 +58,9 @@
     ' vec2 p = vUv - 0.5; c *= 1.0 - vig * dot(p, p) * 1.8;\n' +
     ' gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0); }';
 
+  // ?art=3e（第 1 段 B1）：後製 7 道收成 4 道——①場景降採樣 ②③景深模糊 H／V ④合成；泛光改從 ②③ 的模糊圖取亮部（不另外抽亮部、不另外模糊兩道）。
+  //   泛光門檻抬高、強度壓低，只在燈池外緣暈一點，燈池的光階不被洗掉。只有 fx.four 才走（js/ui_local3d.js 正交鏡頭）
+  const FS_FINAL4 = FS_FINAL.replace('c += texture2D(tG, vUv).rgb * bloom;', 'vec3 bq = texture2D(tB, vUv).rgb; c += bq * smoothstep(th, th + 0.22, max(bq.r, max(bq.g, bq.b))) * bloom;').replace('uniform float sat;', 'uniform float sat; uniform float th;');
   function init() {
     T = window.THREE;
     R = new T.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
@@ -75,6 +78,7 @@
     M.blur = sm(FS_BLUR, { t: { value: null }, dir: { value: new T.Vector2() } });
     M.copy = sm(FS_COPY, { t: { value: null } });
     M.bright = sm(FS_BRIGHT, { t: { value: null }, th: { value: 0.7 } });
+    M.final4 = sm(FS_FINAL4, { tS: { value: null }, tB: { value: null }, tG: { value: null }, focus: { value: 0.5 }, band: { value: 0.16 }, dof: { value: 1 }, bloom: { value: 0.4 }, vig: { value: 0.35 }, lift: { value: new T.Vector3() }, gain: { value: new T.Vector3(1, 1, 1) }, sat: { value: 1 }, th: { value: 0.8 } });
     M.final = sm(FS_FINAL, { tS: { value: null }, tB: { value: null }, tG: { value: null }, focus: { value: 0.5 }, band: { value: 0.16 }, dof: { value: 1 }, bloom: { value: 0.4 }, vig: { value: 0.35 }, lift: { value: new T.Vector3() }, gain: { value: new T.Vector3(1, 1, 1) }, sat: { value: 1 } });
     // 驅動有問題時 three.js 只記錯：畫一個朱色方塊讀回來，讀不到就當失敗
     size(64, 64);
@@ -104,6 +108,7 @@
   // 一整幀：場景 → 半解析度 → （景深模糊、泛光）→ 合成到畫布。fx＝{ focus, band, dof, bloom, vig, lift, gain, sat }
   function draw(scene, cam, fx) {
     if (state !== 'ready') return;
+    if (fx.four) return draw4(scene, cam, fx);
     R.setRenderTarget(RT.low); R.render(scene, cam);
     const u = M.final.uniforms, on = level === 0;
     if (on) {
@@ -114,6 +119,20 @@
     u.focus.value = fx.focus; u.band.value = fx.band; u.dof.value = on ? fx.dof : 0; u.bloom.value = on ? fx.bloom : 0; u.vig.value = fx.vig;
     u.lift.value.fromArray(fx.lift); u.gain.value.fromArray(fx.gain); u.sat.value = fx.sat;
     pass(M.final, null);
+  }
+
+  // 4 道的那一版（fx.four）。fx.post＝false：整個後製關掉（場景原樣放大，平地補測用）；fx.clear：畫布上沒畫到的 1px 邊用這個色填（霧色）
+  function draw4(scene, cam, fx) {
+    R.setRenderTarget(RT.low); R.render(scene, cam);
+    const on = level === 0 && fx.post !== false, u = M.final4.uniforms;
+    if (on) { M.copy.uniforms.t.value = RT.low.texture; pass(M.copy, RT.b); blur(RT.b, RT.a, RT.b); }
+    u.tS.value = RT.low.texture; u.tB.value = RT.b.texture;
+    u.focus.value = fx.focus; u.band.value = fx.band; u.dof.value = on ? fx.dof : 0; u.bloom.value = on ? fx.bloom : 0; u.th.value = fx.th || 0.8;
+    const off = fx.post === false; u.vig.value = off ? 0 : fx.vig; u.sat.value = off ? 1 : fx.sat;
+    if (off) { u.lift.value.set(0, 0, 0); u.gain.value.set(1, 1, 1); } else { u.lift.value.fromArray(fx.lift); u.gain.value.fromArray(fx.gain); }
+    if (fx.clear) R.setClearColor(fx.clear, 1);
+    pass(M.final4, null);
+    if (fx.clear) R.setClearColor(0x000000, 1);
   }
 
   // ---------- 掛上與拿下 ----------

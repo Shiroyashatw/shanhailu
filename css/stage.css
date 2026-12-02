@@ -230,3 +230,7 @@
 .dun.lc3 .duncard { left: auto; right: 8px; top: 40px; width: 250px; padding: 8px 10px; gap: 4px; font-size: 12px; background: rgba(16, 15, 12, .82); }
 .dun.lc3 .duncard b { font-size: 15px; }
 .dun.lc3 .duncard > div.sub { display: none; }
+/* 第 1 段 B1（?art=3e 的正交灰窯鎮，.lc3e）：走路、鏡頭緩動時框與名牌整片平移（js/ui_local3d.js walkLayout）；壓在主角身上的名牌淡掉 */
+.lc3e > .fig, .lc3e > .bld, .lc3e [data-a=spot] { translate: var(--cx, 0px) var(--cy, 0px); }
+.lc3e .o3-dodge { opacity: .22; transition: opacity .15s; }
+.lc3e.o3-flat > :not(canvas) { visibility: hidden; }
