@@ -28,5 +28,5 @@
   },
   "ms": { "fly": 300, "fade": 200, "shake": 120, "pop": 150, "flash": 400, "eye": 4000 },
   "fade_other": { "alpha": 0.32, "max": 2 },
-  "goods_kind": { "錘": "hammer", "短刃": "blade_short", "盾": "buckler", "皮甲": "leather", "矛": "spear" }
+  "goods_kind": { "鐵鎚": "hammer", "短刃": "blade_short", "木盾": "buckler", "皮甲": "leather", "長槍": "spear", "鐵鎚（直）": "hammer" }
 }

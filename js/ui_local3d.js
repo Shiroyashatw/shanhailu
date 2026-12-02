@@ -55,7 +55,7 @@
     const dg = S && S.scene === 'dungeon' && !S.dunAt && SD.DUNGATE && SD.DUNGATE[S.loc];
     if (dg) { const A = SD.AREA[dg]; return A && A.spots[S.loc] && !(S.dun && S.dun[S.loc] && S.dun[S.loc].at) ? { a: dg, A, dun: true, h: 470 } : null; }
     if (X.dyn) { const d = X.dyn(S); if (d !== undefined) return d; }   // DEV-ART3-m：動態點現場借近點的立體場景（js/stage3d_dynsite.js；近點沒有立體場景＝null，照原本的畫面）
-    if (!S || !(S.scene === 'wild' || (S.scene === 'town' && !S.townTab))) return null;
+    if (!S || !(S.scene === 'wild' || (S.scene === 'town' && (!S.townTab || (X.inPlace && X.inPlace(S)))))) return null;   // B2b：原地開的建築面板（js/stage3d_e3.js inPlace）底下照畫
     const ST = SITES(); if (!ST || !ST.areaOf) return null;
     const a0 = ST.areaOf(S.loc), dz = SD.DISTRICT && SD.DISTRICT[a0];   // DEV-ART3-f：大地方分區（一個分區一張擺設表）
     const pt = dz && (dz.parts[S.loc] || (dz.sheets && Object.values(dz.parts).find((p) => SD.AREA[p.area] && SD.AREA[p.area].spots[S.loc])));   // DEV-ART3-o：同一個區分幾張（sheets）：小地點畫在哪一張
@@ -1052,7 +1052,7 @@
   // 路人：DEV-ART3-e 起照 js/stage3d_folk.js 的行程走（進店、停留、離開；同時在畫面上的人有上限）
   const walkersOn = (W, el) => X.folk.walkersOn(W, el);
   function layout() {
-    const { W, el, S, C } = CUR, A = W.A, top = 40;
+    const { W, el, S, C } = CUR, A = W.A, top = E3 && A.lay44 && !C.town ? 84 : 40;   // B2b：鎮內小地點（稅卡、棚戶）上方是地點名與「看稅卡」兩列，回鎮的鈕排在它們下面
     el.classList.add('lc', 'lc3'); el.setAttribute('data-local', W.a); el.setAttribute('data-mood', W.phase + (W.wx.rain ? ' rain' : ''));
     const pcr = figRect(W, W.pc), here = { x: pcr.x + pcr.w / 2, y: pcr.y + pcr.h };
     const row = el.querySelector('[data-testid=spots]');
@@ -1064,10 +1064,12 @@
       let p;
       if (id === S.loc && !s.prop && !s.top) p = [here.x, pcr.y - 6];
       else { const ht = (W.spotTop[id] || 2.2) + hAt(W, s.at[0], s.at[1]), q = scr(W, s.at[0], ht, s.at[1]); p = [q[0], q[1] - 4]; }
-      const x = clamp(p[0], 44, VW - 44), y = clamp(p[1] - 26, top, C.h - 30); b.style.left = px(x); b.style.top = px(y); CUR.tags[id] = [x, y];
+      const x = clamp(p[0], 44, VW - 44); let y = clamp(p[1] - 26, top, C.h - 30);
+      if (E3 && A.lay44) while (Object.values(CUR.tags).some((t) => Math.abs(t[0] - x) < 76 && Math.abs(t[1] - y) < 26)) y += 28;   // B2b：夹到畫面邊的名牌疊在一起時往下排（點得到回鎮的鈕）
+      b.style.left = px(x); b.style.top = px(y); CUR.tags[id] = [x, y];
     });
     if (!C.town) {
-      W.npcs.concat(W.walkers).forEach((m) => (m.visible = false));
+      if (!(E3 && A.lay44)) W.npcs.concat(W.walkers).forEach((m) => (m.visible = false));   // B2b：44×36 灰窯鎮的稅卡、棚戶算鎮內：鎮上的人留著
       const pts = Array.from(el.children).filter((e) => e.classList.contains('gpt')), n = pts.length, gap = 80;
       const cx = clamp(here.x, 40 + n * gap / 2, VW - 40 - n * gap / 2), y = clamp(here.y + 10, top, C.h - 80);
       pts.forEach((e, i) => { const x = cx + (i - (n - 1) / 2) * gap, l = e.nextElementSibling; box(e, x - 22, y); if (l && l.classList.contains('gptl')) { if (parseFloat(l.style.width) > 92) l.style.width = '92px'; const lw = parseFloat(l.style.width || 68); l.style.left = px(clamp(x - lw / 2, 4, VW - 4 - lw)); l.style.top = px(y + 48); } });

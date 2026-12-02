@@ -145,7 +145,7 @@ const toPage = (page, x, y) => page.evaluate(([x, y]) => { const r = document.qu
   await at(p, 14); await enter(p);
   const g0 = await p.evaluate(() => { const S = window.SHL.state; return { silver: S.silver, pack: S.pack.filter(Boolean).length, sfx: window.SHL_LOCAL3D._shop.sfx.length }; });
   { const r = await p.evaluate(() => window.SHL_LOCAL3D._shop.goods().find((q) => q.id === 'M3-a').rect), q = await toPage(p, r[0] + 16, r[1] + 16);
-    await p.mouse.move(q[0], q[1]); await p.waitForTimeout(80);
+    await p.mouse.move(q[0], q[1]); await p.waitForTimeout(250);   // B2b：大圖只靠 hover、停 200 ms 才出現（D 案）
     const tag = await p.evaluate(() => { const t = document.querySelector('[data-testid=e3-tag]'), vis = (e) => getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0; return { show: vis(t), txt: t.textContent, hl: !!document.querySelector('.e3s-good.hl'), go: /先走過去/.test(t.textContent), tg: vis(document.querySelector('[data-testid=e3-target]')), px: getComputedStyle(t).fontSize }; });
     check('hover：金框、名牌（16 px）寫名稱與價格；離超過 1 格：「先走過去」＋目標格虛線', tag.show && tag.px === '16px' && tag.hl && /木盾/.test(tag.txt) && /18 兩/.test(tag.txt) && tag.go && tag.tg, tag);
     await p.mouse.click(q[0], q[1]); await p.waitForTimeout(150); }
@@ -153,8 +153,8 @@ const toPage = (page, x, y) => page.evaluate(([x, y]) => { const r = document.qu
   check('左鍵買：先走到可站格 (34,21)/(34,22)、扣 18 兩、木盾進行囊、架上空了、音效 buy_ok、日誌一行；不開 2D 面板', g0.silver - g1.silver === 18 && g1.pack.includes('木盾') && !g1.shown && g1.sfx.slice(-1)[0] === 'buy_ok' && /買下木盾/.test(g1.log) && g1.tab === null && !g1.panel && g1.cell[0] === 34 && (g1.cell[1] === 21 || g1.cell[1] === 22), g1);
   // 買不起
   await p.evaluate(() => { window.SHL.state.silver = 12; window.SHL._k.emit(); window.SHL_LOCAL3D._shop.sync(); });
-  { const r = await p.evaluate(() => window.SHL_LOCAL3D._shop.goods().find((q) => q.id === 'W2').rect), q = await toPage(p, r[0] + 16, r[1] + 16), c0 = await p.evaluate(() => window.SHL_LOCAL3D._t.W().pc.position.toArray());
-    await p.mouse.move(q[0], q[1]); await p.waitForTimeout(60); await p.mouse.click(q[0], q[1]); await p.waitForTimeout(60);
+  { const r = await p.evaluate(() => window.SHL_LOCAL3D._shop.goods().find((q) => q.id === 'W2').rect), q = await toPage(p, r[0] + r[2] / 2, r[1] + r[3] / 2),   /* B2b：長槍的框改成 TA 的平行四邊形（外接矩形＋clip-path），取框中心 */ c0 = await p.evaluate(() => window.SHL_LOCAL3D._t.W().pc.position.toArray());
+    await p.mouse.move(q[0], q[1]); await p.waitForTimeout(250); await p.mouse.click(q[0], q[1]); await p.waitForTimeout(60);   // B2b：停 200 ms 大圖才出現
     const s = await p.evaluate((c0) => { const pr = document.querySelector('[data-testid=e3-price]'), W = window.SHL_LOCAL3D._t.W(); return { cls: pr.className, color: getComputedStyle(pr).color, txt: pr.textContent, silver: window.SHL.state.silver, moved: W.pc.position.toArray().join() !== c0.join(), shake: !!document.querySelector('.e3s .shake') }; }, c0);
     check('買不起：價格字改朱色、寫「差 28 文」；左鍵不走路、不扣錢，名牌搖一下', /short/.test(s.cls) && s.color === 'rgb(226, 85, 63)' && /差 28 文/.test(s.txt) && s.silver === 12 && !s.moved && s.shake, s);
     await p.mouse.click(q[0], q[1], { button: 'right' }); await p.waitForTimeout(60);

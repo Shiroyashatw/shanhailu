@@ -1,5 +1,5 @@
 /* 《山海錄》第 1 段 B2（只有 ?art=3e、44×36 佈局才生效；&lay=b1 不生效）：石記鐵鋪 GD-05 室內——直接點貨買／偷與屋主視線。
- * 規則原文：docs/design/forge-interior-NOTES-438-480.md（NOTES.md 第 438–480 行）。擺設：data/stage1/gd05-smith-interior.json（TA 86210103）。
+ * 規則原文：docs/design/forge-interior-NOTES-438-480.md（NOTES.md 第 438–480 行）。擺設：data/stage1/gd05-smith-interior.json、家具零件 furniture-parts.json、貨品尺寸 goods-sizes.json（TA v2.1 d384f9c，來源見 data/stage1/SOURCE.md）；貨品大圖彈窗規則 docs/design/goods-popup-D.md。
  * 佔位設定（可換）：data/stage1/forge-config.json——偷的成功率與罰則、300 ms 起疑、「差 N 文」等字、音效事件名 buy_ok／steal_ok／steal_seen、目擊者、視線參數。
  * ・室內：家具照 JSON 用 box 組（同材質併成一個 mesh）；貨品一批（InstancedMesh，圖集用遊戲的物品圖示）；掌櫃、學徒畫在人的那一批裡。
  * ・點擊：DOM 點擊框疊在畫面上，層次就是優先序——人（48×72 的可點框）→ 貨品（32×32）→ 架子／櫃檯 → 腳下格。主角自己的框在屋裡不接點擊（TA Q-U7）。
@@ -14,6 +14,8 @@
   const L3 = window.SHL_LOCAL3D, X = L3 && L3._x, SD = window.SHL_STAGE3D_DATA, S3 = window.SHL_STAGE3D;
   if (!X || !X.E3 || !SD || !SD.AREA.huiyao.lay44 || !window.SHL_E3_JSON) return;
   const IN = window.SHL_E3_JSON('data/stage1/gd05-smith-interior.json'), CFG = window.SHL_E3_JSON('data/stage1/forge-config.json'); if (!IN || !CFG) return;
+  // B2b：TA v2.1（d384f9c）的參數（材質槽）、零件幾何、貨品尺寸表
+  const PRM = window.SHL_E3_JSON('data/stage1/stage1-params.json'), PARTS = window.SHL_E3_JSON('data/stage1/furniture-parts.json'), GSZ = window.SHL_E3_JSON('data/stage1/goods-sizes.json'); if (!PRM || !PARTS || !GSZ) return;
   const A = SD.AREA.huiyao, G = () => window.SHL, K = () => window.SHL && window.SHL._k, D = () => window.SHL_DATA;
   const BID = IN.building, FL0 = 0.46, px = (v) => Math.round(v) + 'px', clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const fmt = (t, o) => String(t).replace(/\{(\w+)\}/g, (m, k) => (o[k] === undefined ? m : o[k]));
@@ -77,42 +79,119 @@
     if (I) I.rows.forEach((row, y) => { for (let x = 0; x < row.length; x++) { const ch = row[x]; if (ch === '.' || !I.palette[ch]) continue; g.fillStyle = I.palette[ch]; g.fillRect(x, y, 1, 1); } });
     return (ITX[id] = c);
   }
+  // ---- B2b 材質槽：每槽一張 32×32 程式佔位（色票＋雜訊＋Bayer 4×4；NearestFilter、Repeat），之後換 AD 貼圖 ----
+  const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  const SLOTC = {};
+  function slotCanvas(name) {
+    if (SLOTC[name]) return SLOTC[name];
+    const sl = PRM.material_slots[name], cols = (sl && sl.colors) || ['#6a5e50'], c = SD.art.cnv(32, 32), g = c.getContext('2d');
+    for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
+      const n = Math.abs(Math.sin((x + 1) * 12.9898 + (y + 1) * 78.233 + name.length * 3.1) * 43758.5453) % 1;
+      g.fillStyle = cols[Math.min(cols.length - 1, Math.floor((n * 0.7 + BAY[(y & 3) * 4 + (x & 3)] / 16 * 0.3) * cols.length))]; g.fillRect(x, y, 1, 1);
+    }
+    return (SLOTC[name] = c);
+  }
+  const EMIT = { fire: 1, fire_core: 1 };
+  // 小件 atlas：每格 36 px＝32＋四邊各 2 px（照貼圖重複複製），UV 不 repeat；自發光另一張
+  function atlas(names) {
+    const n = names.length, cols = Math.min(n, 4), rows = Math.ceil(n / cols), c = SD.art.cnv(cols * 36, rows * 36), g = c.getContext('2d'), at = {};
+    names.forEach((nm, i) => {
+      const x = (i % cols) * 36, y = Math.floor(i / cols) * 36, t = slotCanvas(nm);
+      g.save(); g.beginPath(); g.rect(x, y, 36, 36); g.clip(); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) g.drawImage(t, x + 2 + a * 32, y + 2 + b * 32); g.restore();
+      at[nm] = [x + 2, y + 2];
+    });
+    return { c, at, w: c.width, h: c.height };
+  }
+  // 零件（furniture-parts.json）→ 一組三角形，UV 落在 atlas 那一格（世界對齊 PPU 16，超過 2 單位的面拉伸——佔位）
+  const FACES = { e: [[1, 0, 0], [0, 0, -1], [0, 1, 0]], w: [[-1, 0, 0], [0, 0, 1], [0, 1, 0]], top: [[0, 1, 0], [1, 0, 0], [0, 0, -1]], bottom: [[0, -1, 0], [1, 0, 0], [0, 0, 1]], s: [[0, 0, 1], [1, 0, 0], [0, 1, 0]], n: [[0, 0, -1], [-1, 0, 0], [0, 1, 0]] };
+  function partTris(pieces, AT, put) {   // put(mat, pos[], nrm[], uv[])；FACES 每面 [N, U, V]，U×V＝N（從外面看逆時針）
+    const uvOf = (mat, u, v, du, dv) => { const A0 = AT.at[mat] || [2, 2]; return [(A0[0] + u * Math.min(32, du * 16)) / AT.w, 1 - (A0[1] + (1 - v) * Math.min(32, dv * 16)) / AT.h]; };
+    pieces.forEach((q) => {
+      if (q.type === 'box') {
+        const [cx, cy, cz] = q.center, [sx, sy, sz] = q.size, hs = [sx / 2, sy / 2, sz / 2], dim = [sx, sy, sz];
+        Object.keys(FACES).forEach((f) => {
+          if ((q.skip || []).includes(f)) return;
+          const [N, U, V] = FACES[f], ax = (vec) => vec.findIndex((x) => x !== 0), du = dim[ax(U)], dv = dim[ax(V)];
+          const P = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [0, 1, 2].map((k) => [cx, cy, cz][k] + N[k] * hs[k] + U[k] * a * hs[k] + V[k] * b * hs[k]));
+          const T0 = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([a, b]) => uvOf(q.mat, a, b, du, dv));
+          [0, 1, 2, 0, 2, 3].forEach((i) => put(q.mat, P[i], N, T0[i]));
+        });
+      } else if (q.type === 'mesh') {
+        q.faces.forEach((f) => {
+          const P = f.map((i) => q.verts[i]), e1 = [0, 1, 2].map((k) => P[1][k] - P[0][k]), e2 = [0, 1, 2].map((k) => P[2][k] - P[0][k]);
+          let N = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]]; const l = Math.hypot(...N) || 1; N = N.map((x) => x / l);
+          const tri = f.length === 4 ? [0, 1, 2, 0, 2, 3] : [0, 1, 2];
+          tri.forEach((i) => put(q.mat, P[i], N, uvOf(q.mat, ((P[i][0] + P[i][2]) % 2 + 2) % 2 / 2, (P[i][1] % 2) / 2, 2, 2)));
+        });
+      }
+    });
+  }
+  // 一批零件 → 每種材質（atlas／自發光）一個 mesh
+  function partMeshes(list, mats) {   // list: [{ pieces, m4 }]；mats: { atlas, emit, AT, AE }
+    const T = X.T(), buf = { atlas: { p: [], n: [], uv: [] }, emit: { p: [], n: [], uv: [] } }, v = new T.Vector3(), nv = new T.Vector3();
+    list.forEach(({ pieces, m4 }) => {
+      const n3 = new T.Matrix3().getNormalMatrix(m4);
+      partTris(pieces.filter((q) => !EMIT[q.mat]), mats.AT, (mat, P, N, uv) => { v.fromArray(P).applyMatrix4(m4); nv.fromArray(N).applyMatrix3(n3).normalize(); buf.atlas.p.push(v.x, v.y, v.z); buf.atlas.n.push(nv.x, nv.y, nv.z); buf.atlas.uv.push(uv[0], uv[1]); });
+      partTris(pieces.filter((q) => EMIT[q.mat]), mats.AE, (mat, P, N, uv) => { v.fromArray(P).applyMatrix4(m4); nv.fromArray(N).applyMatrix3(n3).normalize(); buf.emit.p.push(v.x, v.y, v.z); buf.emit.n.push(nv.x, nv.y, nv.z); buf.emit.uv.push(uv[0], uv[1]); });
+    });
+    return ['atlas', 'emit'].filter((k) => buf[k].p.length).map((k) => {
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(buf[k].p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(buf[k].n, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(buf[k].uv, 2));
+      const m = X.mesh(g, mats[k], false, false); m.userData.part = k; return m;
+    });
+  }
+  const PART_SLOTS = [...new Set(Object.values(PARTS.parts).concat(Object.values(PARTS.extra)).flatMap((p) => p.pieces.map((q) => q.mat)))];
+  const ATN = PART_SLOTS.filter((n) => !EMIT[n]), ATE = PART_SLOTS.filter((n) => EMIT[n]);
+  let AT0 = null, AE0 = null;
+  const atlases = () => { if (!AT0) { AT0 = atlas(ATN); AE0 = atlas(ATE); } return { AT: AT0, AE: AE0 }; };
+
+  // 架上小圖：遊戲的物品圖示縮進 AD 定的原圖尺寸（佔位；保持比例、置中）；大圖 48×24 同一張圖示放大（佔位，正式圖未到）
+  const KINDS = Object.keys(GSZ.items), SRC = (k) => GSZ.items[k].src, CW = 20, CH = 12;
+  function spriteCanvas(k, w, h) {
+    const c = SD.art.cnv(w, h), g = c.getContext('2d'), ic = iconCanvas(D().BASES[CFG.goods_kind[k]].ic), sc = Math.min(w / 16, h / 16), dw = Math.max(1, Math.round(16 * sc)), dh = Math.max(1, Math.round(16 * sc));
+    g.imageSmoothingEnabled = false; g.drawImage(ic, Math.round((w - dw) / 2), Math.round((h - dh) / 2), dw, dh); return c;
+  }
+  const BIGC = {};
+  function bigCanvas(k) {
+    if (BIGC[k]) return BIGC[k];
+    const c = SD.art.cnv(48, 24), g = c.getContext('2d'); g.fillStyle = '#2a2219'; g.fillRect(0, 0, 48, 24); g.strokeStyle = '#5a4a36'; g.strokeRect(0.5, 0.5, 47, 23);
+    g.imageSmoothingEnabled = false; g.drawImage(iconCanvas(D().BASES[CFG.goods_kind[k]].ic), 16, 4, 16, 16); return (BIGC[k] = c);
+  }
+
   function interior(W, S) {
     FL = S.fl || FL0;
     const T = X.T(), G0 = new T.Group(), o = IN.coords.world_origin, wl = IN.coords.wall_thickness, B0 = S.B0, hk = W.htK || 1, wallTop = B0.h * hk;
     const inU = { value: new T.Vector4(o[0] + IN.lights[0].pos_local[0], FL + IN.lights[0].pos_local[1], o[2] + IN.lights[0].pos_local[2], 0) };
     const noCut = { value: 0 }, mk = (q) => { const m = X.phong(q); m.userData.uIn = inU; m.userData.uCutOn = noCut; return m; };   // 室內零件不吃「主角被擋」的淡出圈（不然地板會被挖掉）
-    const plank = mk({ map: X.rep('timber', W.pal) }), wall = mk({ color: 0x6a5e50 }), brick = mk({ map: X.rep('brick', W.pal) }), iron = mk({ color: 0x2c2e32 }), wood = mk({ map: X.rep('timber', W.pal), color: 0xb09070 });
+    const rt = (c) => { const t = X.tx(c); t.wrapS = t.wrapT = T.RepeatWrapping; return t; };
+    // 地板 floor_smith、牆：北內牆 wall_smith_N（AD 貼圖 S1-WALL-E-03_proc_32x32_N.png；載入前先用色票佔位）、西內牆 wall_smith（TA wall_materials）
+    const WM = IN.wall_materials, nTex = rt(slotCanvas(WM.N_inner));
+    const nImg = new Image(); nImg.onload = () => { nTex.image = nImg; nTex.needsUpdate = true; X.touch(); }; nImg.src = 'data/stage1/textures/S1-WALL-E-03_proc_32x32_N.png';
+    const plank = mk({ map: rt(slotCanvas('floor_smith')) }), wallN = mk({ map: nTex }), wallW = mk({ map: rt(slotCanvas(WM.W_inner)) });
     const x0 = o[0] + wl, x1 = o[0] + 5 - wl, z0 = o[2] + wl, z1 = o[2] + 4;
-    const fl = X.mesh(new T.PlaneGeometry(x1 - x0, z1 - z0), plank, false, true); fl.rotation.x = -Math.PI / 2; fl.position.set((x0 + x1) / 2, FL + 0.004, (z0 + z1) / 2); G0.add(fl);
-    const wn = X.mesh(new T.PlaneGeometry(x1 - x0, wallTop - FL), wall, false, true); wn.position.set((x0 + x1) / 2, FL + (wallTop - FL) / 2, z0); G0.add(wn);
-    const ww = X.mesh(new T.PlaneGeometry(z1 - z0, wallTop - FL), wall, false, true); ww.rotation.y = Math.PI / 2; ww.position.set(x0, FL + (wallTop - FL) / 2, (z0 + z1) / 2); G0.add(ww);
-    const bx = (f, w, h, d, cx, y, cz, m) => X.blk(G0, w, h, d, cx, FL + y, cz, m, false);
-    IN.furniture.forEach((f) => {
-      const b = f.box_local, X0 = o[0] + b.x0, X1 = o[0] + b.x1, Z0 = o[2] + b.z0, Z1 = o[2] + b.z1, w = X1 - X0, d = Z1 - Z0, cx = (X0 + X1) / 2, cz = (Z0 + Z1) / 2, H = f.height;
-      if (f.id === 'F') { bx(f, w, 0.95, d, cx, 0.475, cz, brick); bx(f, w * 0.62, H - 0.95, d * 0.62, cx - w * 0.1, 0.95 + (H - 0.95) / 2, cz - d * 0.1, brick); }
-      else if (f.id === 'A') { bx(f, 0.34, 0.35, 0.3, cx, 0.175, cz, wood); bx(f, w, 0.2, d, cx, 0.45, cz, iron); }
-      else if (f.id === 'M' || f.id === 'W') {   // 貨架：只有後柱（靠牆那一邊）；層板頂照 JSON 備註
-        const tops = f.id === 'M' ? [0.34, 1.17, 2.0] : [0.36, 1.34];
-        [Z0 + 0.05, Z1 - 0.05].forEach((z) => bx(f, 0.08, H, 0.08, X0 + 0.04, H / 2, z, wood));
-        tops.forEach((t) => bx(f, w, 0.09, d, cx, t - 0.045, cz, wood));
-      } else if (f.id === 'C') { bx(f, w, H, d, cx, H / 2, cz, wood); bx(f, w + 0.04, 0.05, d + 0.04, cx, H - 0.025, cz, iron); }
-      else if (f.id === 'Q') { const m = X.mesh(new T.CylinderGeometry(0.28, 0.25, H, 8), wood, false); m.position.set(cx, FL + H / 2, cz); G0.add(m); }
-      else bx(f, w, H, d, cx, H / 2, cz, wood);
-    });
+    const plane = (w, h, mat) => { const g = new T.PlaneGeometry(w, h), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / 2, uv.getY(i) * h / 2); return X.mesh(g, mat, false, true); };   // 世界對齊：一張 32×32＝2 單位
+    const fl = plane(x1 - x0, z1 - z0, plank); fl.rotation.x = -Math.PI / 2; fl.position.set((x0 + x1) / 2, FL + 0.004, (z0 + z1) / 2); G0.add(fl);
+    const wn = plane(x1 - x0, wallTop - FL, wallN); wn.position.set((x0 + x1) / 2, FL + (wallTop - FL) / 2, z0); G0.add(wn);
+    const ww = plane(z1 - z0, wallTop - FL, wallW); ww.rotation.y = Math.PI / 2; ww.position.set(x0, FL + (wallTop - FL) / 2, (z0 + z1) / 2); G0.add(ww);
+    // 家具：照 furniture-parts.json 的零件拼（box／mesh＋材質槽＋省略的面），小件共用一張 atlas、爐火另一張自發光
+    const { AT, AE } = atlases(), mats = { AT, AE, atlas: mk({ map: X.tx(AT.c) }), emit: mk({ color: 0x000000, emissive: new T.Color(0xffffff), emissiveMap: X.tx(AE.c), map: X.tx(AE.c), emissiveIntensity: 1 }) };
+    const FR = IN.roof_lift.front_row_fade, frontIds = FR.objects.map((q) => q.id);
+    const listOf = (keep) => IN.furniture.filter((f) => keep(frontIds.includes(f.id))).map((f) => { const b = f.box_local, m4 = new T.Matrix4().makeRotationY(f.rotY_deg * Math.PI / 180).setPosition(o[0] + (b.x0 + b.x1) / 2, FL, o[2] + (b.z0 + b.z1) / 2); return { pieces: PARTS.parts[f.part].pieces, m4 }; });
     const G = X.bake(G0);
-    // 爐口（亮）：自己一片（會跳的火）
-    const fm = mk({ color: 0x3a1408, emissive: new T.Color(0xff6a20), emissiveIntensity: 1 }), F = IN.furniture[0], b = F.box_local;
-    const mouth = X.mesh(new T.PlaneGeometry(0.42, 0.26), fm, false, false); mouth.position.set(o[0] + (b.x0 + b.x1) / 2, FL + 0.42, o[2] + b.z1 + 0.012); G.add(mouth); W.fires.push(fm);
-    // 貨品：一批（InstancedMesh；圖集 128×16，每格 16×16 一種物品圖示）
-    const kinds = Object.keys(CFG.goods_kind), at = SD.art.cnv(16 * kinds.length, 16), ag = at.getContext('2d');
-    kinds.forEach((k, i) => ag.drawImage(iconCanvas(D().BASES[CFG.goods_kind[k]].ic), i * 16, 0));
-    const tex = X.tx(at), gm = X.phong({ map: tex, alphaTest: 0.5, side: T.DoubleSide, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.35 });   // 室內暗：貨品自己亮一點，讀得出來 gm.defines = { SHL_INST: 1 }; gm.customProgramCacheKey = () => 'shl3d-lit-inst'; gm.userData.uIn = inU; gm.userData.uCutOn = { value: 0 };
-    const sz = IN.goods[0].size_units[1], pg = new T.PlaneGeometry(sz, sz); pg.translate(0, sz / 2, 0);
+    partMeshes(listOf((fr) => !fr), mats).forEach((m) => G.add(m)); W.fires.push(mats.emit);
+    // 前兩排（W 架、櫃檯）自己一個 mesh：掀頂時擋到人或貨就淡到 0.32（TA U10；貨品不淡、仍可點）
+    const frontM = mk({ map: X.tx(AT.c), transparent: true, opacity: 1 });
+    partMeshes(listOf((fr) => fr), Object.assign({}, mats, { atlas: frontM })).forEach((m) => { m.renderOrder = 2; G.add(m); });
+    SH.front = { mat: frontM, ids: frontIds, alpha: FR.alpha };
+    // 貨品：一批（InstancedMesh；圖集每格 20×12，照 AD 原圖尺寸畫）；直立立牌 rotation.y＝yaw，長槍平放在 W 架上層（decal_along_shelf）
+    const at = SD.art.cnv(CW * KINDS.length, CH), ag = at.getContext('2d');
+    KINDS.forEach((k, i) => { const [w, h] = SRC(k); ag.drawImage(spriteCanvas(k, w, h), i * CW, 0); });
+    const tex = X.tx(at), gm = X.phong({ map: tex, alphaTest: 0.5, side: T.DoubleSide, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.35 });   // 室內暗：貨品自己亮一點，讀得出來
+    gm.defines = { SHL_INST: 1 }; gm.customProgramCacheKey = () => 'shl3d-lit-inst'; gm.userData.uIn = inU; gm.userData.uCutOn = { value: 0 };
+    const pg = new T.PlaneGeometry(1, 1); pg.translate(0, 0.5, 0);
     const im = new T.InstancedMesh(pg, gm, IN.goods.length), uv = new T.InstancedBufferAttribute(new Float32Array(IN.goods.length * 4), 4); pg.setAttribute('uvR', uv);
     im.castShadow = false; im.receiveShadow = false; im.frustumCulled = false; G.add(im);
-    IN.goods.forEach((g, i) => { const k = kinds.indexOf(g.item); uv.setXYZW(i, k / kinds.length, 0, 1 / kinds.length, 1); });
-    SH.im = im; SH.kinds = kinds;
+    IN.goods.forEach((g, i) => { const k = KINDS.indexOf(g.item), [w, h] = SRC(g.item); uv.setXYZW(i, k * CW / at.width, 1 - h / CH, w / at.width, h / CH); });
+    SH.im = im;
     G.traverse((m) => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = false; } });   // 室內不收屋頂的影（掀頂時屋頂仍投影到屋外）
     G.userData.inU = inU; W.scene.add(G);
     people(W);
@@ -142,7 +221,10 @@
     const im = SH.im; if (!im) return; const T = X.T(), o = new T.Object3D(), B = bind(), yw = W.A.cam.yaw || 0;
     IN.goods.forEach((g, i) => {
       const a = g.anchor_world, f = SH.fadeK[g.id], s = !B[g.id] ? 0 : f === undefined ? 1 : f;
-      o.position.set(a[0], FL + a[1], a[2]); o.rotation.set(0, yw, 0); o.scale.setScalar(Math.max(1e-4, s)); o.updateMatrix(); im.setMatrixAt(i, o.matrix);
+      const [w, h] = g.size_units, k = Math.max(1e-4, s);
+      if (g.kind === 'decal_along_shelf') { o.position.set(a[0] - h / 2, FL + a[1] + 0.006, a[2]); o.rotation.set(-Math.PI / 2, 0, -Math.PI / 2); o.scale.set(w * k, h * k, 1); }   // 平放：長邊沿 z、置中在錨點（貼片本地 x→z、y→x）
+      else { o.position.set(a[0], FL + a[1], a[2]); o.rotation.set(0, yw, 0); o.scale.set(w * k, h * k, 1); }
+      o.updateMatrix(); im.setMatrixAt(i, o.matrix);
     });
     im.instanceMatrix.needsUpdate = true;
   }
@@ -167,11 +249,23 @@
     LAY.appendChild(el('div', 'e3s-tag', 'e3-tag')); LAY.appendChild(el('div', 'e3s-target', 'e3-target', '<svg width="80" height="40"><polygon points="" /></svg>'));
     LAY.appendChild(el('div', 'e3s-eye', 'e3-eye')); LAY.appendChild(el('div', 'e3s-flash', 'e3-flash'));
     LAY.addEventListener('pointerdown', down, true); LAY.addEventListener('contextmenu', (e) => e.preventDefault());
-    LAY.addEventListener('pointermove', move); LAY.addEventListener('pointerleave', () => hover(null));
+    LAY.insertBefore(el('div', 'e3s-visw', '', '<svg class="e3s-vis" data-testid="e3-vision" width="796" height="520"></svg>'), LAY.firstChild);
+    LAY.addEventListener('pointermove', move); LAY.addEventListener('pointerleave', () => { hover(null); leaveGood(); });
     return LAY;
   }
-  const rectAt = (W, x, y, z, w, h) => { const p = X.scr(W, x, y, z); return { x: p[0] - w / 2, y: p[1] - h / 2, w, h, cx: p[0], cy: p[1] }; };
-  function goodRect(W, g) { const a = g.anchor_world, s = IN.goods[0].size_units[1]; return rectAt(W, a[0], FL + a[1] + s / 2, a[2], 32, 32); }
+  // 點擊框（TA A3）：max(32, 圖寬)×max(32, 圖高)，底邊貼層板／櫃面往上長；長槍（平放）：框住整條的外接矩形，高至少 32、底邊貼它
+  function goodRect(W, g) {
+    const a = g.anchor_world, y = FL + a[1];
+    if (g.kind === 'decal_along_shelf') {
+      const [w, h] = g.size_units, P = [[a[0] - h, a[2] - w / 2], [a[0], a[2] - w / 2], [a[0], a[2] + w / 2], [a[0] - h, a[2] + w / 2]].map((q) => X.scr(W, q[0], y, q[1]));
+      // TA：沿架長方向的平行四邊形、高 32——底邊＝貼片中線在螢幕上的那一段，往上 32（DOM 框是外接矩形＋clip-path）
+      const m = [X.scr(W, a[0] - h / 2, y, a[2] - w / 2), X.scr(W, a[0] - h / 2, y, a[2] + w / 2)], poly = [m[0], m[1], [m[1][0], m[1][1] - 32], [m[0][0], m[0][1] - 32]];
+      const xs = poly.map((q) => q[0]), ys = poly.map((q) => q[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), bw = Math.max(...xs) - x0, bh = Math.max(...ys) - y0;
+      return { x: x0, y: y0, w: bw, h: bh, cx: x0 + bw / 2, cy: y0 + bh / 2, poly };
+    }
+    const p = X.scr(W, a[0], y, a[2]), bw = Math.max(32, g.sprite_px[0]), bh = Math.max(32, g.sprite_px[1]);
+    return { x: p[0] - bw / 2, y: p[1] - bh, w: bw, h: bh, cx: p[0], cy: p[1] - bh / 2 };
+  }
   function cellPoly(W, c, r) { return [[c - 22, r - 18], [c - 21, r - 18], [c - 21, r - 17], [c - 22, r - 17]].map((q) => X.scr(W, q[0], FL, q[1])); }
   function place(C) {
     const W = C.W, on = SH.open, L = ensure(C); L.style.display = on ? '' : 'none'; if (!on) return;
@@ -183,24 +277,81 @@
       const b = f.box_local, o = IN.coords.world_origin, r = X.rectOf(W, [o[0] + b.x0, FL, o[2] + b.z0, o[0] + b.x1, FL + f.height, o[2] + b.z1]);
       X.box(L.querySelector('[data-testid="furn-' + f.id + '"]'), r.x, r.y, r.w, r.h);
     });
-    IN.goods.forEach((g) => { const e = L.querySelector('[data-testid="good-' + g.id + '"]'), r = goodRect(W, g); X.box(e, r.x, r.y, 32, 32); e.style.display = B[g.id] ? '' : 'none'; e.dataset.short = (info(g) || {}).short || 0; });
+    IN.goods.forEach((g) => { const e = L.querySelector('[data-testid="good-' + g.id + '"]'), r = goodRect(W, g); X.box(e, r.x, r.y, r.w, r.h); if (r.poly) e.style.clipPath = 'polygon(' + r.poly.map((q) => (q[0] - r.x).toFixed(1) + 'px ' + (q[1] - r.y).toFixed(1) + 'px').join(',') + ')'; e.style.display = B[g.id] ? '' : 'none'; e.dataset.short = (info(g) || {}).short || 0; });
     Object.keys(SH.figs).forEach((id) => { const m = SH.figs[id], h = X.hitOf(X.figRect(W, m)); X.box(L.querySelector('[data-testid="shopnpc-' + id + '"]'), h.x, h.y, h.w, h.h); });
-    if (SH.hover) tag(W, SH.hover.g, SH.hover.mode);
+    if (POP.g) popRender(W); else hideTarget();
+    vision(W);
   }
-  // 名牌：名稱、價格（買不起：朱色＋差 N 文）；離超過 1 格：第二行「先走過去」、目標格畫虛線
-  function tag(W, g, mode) {
-    const L = LAY, t = L.querySelector('.e3s-tag'), tg = L.querySelector('.e3s-target'), I = info(g);
-    if (!I) { t.style.display = 'none'; tg.style.display = 'none'; return; }
-    const r = goodRect(W, g), plan = planFor(W, g), far = plan && plan.path.length > 1;
-    const D0 = D().BASES[CFG.goods_kind[g.item]], detail = mode === 'look' ? '<div class="e3s-card">' + [D0.dmg ? '傷害 ' + D0.dmg.join('–') : '', D0.armor ? '護甲 ' + D0.armor : '', D0.wt ? '重 ' + D0.wt : ''].filter(Boolean).join('　') + '</div>' : '';
-    t.innerHTML = '<b>' + I.name + '</b> <span class="e3s-price' + (I.short ? ' short' : '') + '" data-testid="e3-price">' + I.price + ' 兩' + (I.short ? '　' + fmt(CFG.text.short, { n: I.short }) : '') + '</span>' + (far ? '<div class="e3s-go">' + CFG.text.walk_first + '</div>' : '') + detail;
-    t.style.display = 'block'; t.style.left = px(r.cx); t.style.top = px(r.y - 4);
+  // ================== 貨品大圖彈窗（D 案；規則原文 docs/design/goods-popup-D.md） ==================
+  // 只靠 hover：停在框內 200 ms 出現、鄰件立刻切換、離開框 150 ms 後關；左鍵一律買（彈窗出現前也買）；彈窗不接點擊（穿透）。
+  // 位置：預設在貨上方，離小圖、點擊框、主角 ≥8 px；碰到場景框（796×520）翻到下、左、右，夾在框內縮 8 px；跟著貨的畫面座標走，貨出了場景框就關。
+  // 走路去買：留在目標貨上，走到（買完）或 Esc 再關。右鍵選單開著時留在原位。「檢視」釘住：Esc、點非貨處只關；點另一件貨＝關掉、同一下照樣買或開選單。
+  // 「會不會被看見」只在犯罪視野顯示時（右鍵選單開著＝偷的預先提示在畫面上，或按 V 打開視野格）加小眼睛和一行字；被看見時不關，眼睛轉紅。
+  const MS = { show: 200, hide: 150, gap: 8, frame: [796, 520] };
+  const POP = { g: null, pin: false, walk: false, showG: null, showT: 0, hideT: 0, crime: false };
+  const BIGURL = {};
+  const bigUrl = (k) => BIGURL[k] || (BIGURL[k] = bigCanvas(k).toDataURL());
+  const crimeOn = () => !!SH.menu || POP.crime;
+  function clearT() { clearTimeout(POP.showT); clearTimeout(POP.hideT); POP.showT = POP.hideT = 0; POP.showG = null; }
+  function popShow(g, o) { clearT(); POP.pin = !!(o && o.pin); POP.walk = !!(o && o.walk); POP.g = g; const C = cur(); if (C && LAY) popRender(C.W); }
+  function popHide() { clearT(); POP.g = null; POP.pin = POP.walk = false; if (!LAY) return; LAY.querySelector('.e3s-tag').style.display = 'none'; hideTarget(); }
+  function hideTarget() { if (LAY) LAY.querySelector('.e3s-target').style.display = 'none'; }
+  function popRender(W) {
+    const g = POP.g, t = LAY.querySelector('.e3s-tag'), tg = LAY.querySelector('.e3s-target'), I = info(g), r = I && goodRect(W, g), [FW, FH] = MS.frame;
+    if (!I || r.x + r.w < 0 || r.y + r.h < 0 || r.x > FW || r.y > FH) { popHide(); return; }   // 貨出了場景框就關
+    const plan = planFor(W, g), far = plan && plan.path.length > 1, D0 = D().BASES[CFG.goods_kind[g.item]];
+    const detail = POP.pin ? '<div class="e3s-card">' + [D0.dmg ? '傷害 ' + D0.dmg.join('–') : '', D0.armor ? '護甲 ' + D0.armor : '', D0.wt ? '重 ' + D0.wt : ''].filter(Boolean).join('　') + '</div>' : '';
+    let eyeRow = '';
+    if (crimeOn() || (SH.eye && SH.eye.until > performance.now())) {
+      const E = SH.eye && SH.eye.until > performance.now() ? SH.eye : null, pv = preview(W, g), who = pv.who.filter((q) => q.F > 0);
+      const open = !!E || who.length > 0, txt = E ? '被看見：' + E.names.join('、') : who.length ? '會被' + who.map((q) => q.label).join('、') + '看見' : '沒人看見';
+      eyeRow = '<div class="e3s-peye" data-testid="e3-pop-eye" data-state="' + (open ? 'open' : 'closed') + '"><i class="' + (open ? 'open' : '') + '"></i>' + txt + '</div>';
+    }
+    t.innerHTML = '<img class="e3s-big" data-testid="e3-pop-img" width="96" height="48" alt="" src="' + bigUrl(g.item) + '"><div class="e3s-pn" data-testid="e3-pop-name">' + I.name + '</div>' +
+      '<div class="e3s-price' + (I.short ? ' short' : '') + '" data-testid="e3-price">' + I.price + ' 兩' + (I.short ? '　' + fmt(CFG.text.short, { n: I.short }) : '') + '</div>' +
+      (far ? '<div class="e3s-go">' + CFG.text.walk_first + '</div>' : '') + eyeRow + detail;
+    t.dataset.g = g.id; t.dataset.pin = POP.pin ? '1' : ''; t.style.display = 'block';
+    const w = t.offsetWidth, h = t.offsetHeight, G8 = MS.gap, pr = X.figRect(W, W.pc);
+    const avoid = [[r.x - G8, r.y - G8, r.x + r.w + G8, r.y + r.h + G8], [pr.x - G8, pr.y - G8, pr.x + pr.w + G8, pr.y + pr.h + G8]];
+    const fits = (x, y) => x >= G8 && y >= G8 && x + w <= FW - G8 && y + h <= FH - G8;
+    const clear = (x, y) => avoid.every((a) => x + w <= a[0] || x >= a[2] || y + h <= a[1] || y >= a[3]);
+    const C4 = [['up', r.cx - w / 2, r.y - G8 - h], ['down', r.cx - w / 2, r.y + r.h + G8], ['left', r.x - G8 - w, r.cy - h / 2], ['right', r.x + r.w + G8, r.cy - h / 2]];
+    const pick = C4.find((q) => fits(q[1], q[2]) && clear(q[1], q[2])) || C4.find((q) => fits(q[1], q[2])) || C4[0];
+    const rd = { up: [Math.round, Math.floor], down: [Math.round, Math.ceil], left: [Math.floor, Math.round], right: [Math.ceil, Math.round] }[pick[0]];   // 取整往遠離貨的那邊（≥8 px 不被四捨五入吃掉）
+    const x = clamp(rd[0](pick[1]), G8, FW - G8 - w), y = clamp(rd[1](pick[2]), G8, FH - G8 - h);
+    t.style.left = px(x); t.style.top = px(y); t.dataset.side = pick[0];
     if (far) { const q = plan.path[plan.path.length - 1], P = cellPoly(W, q[0], q[1]), x0 = Math.min(...P.map((p) => p[0])), y0 = Math.min(...P.map((p) => p[1]));
       tg.style.display = 'block'; X.box(tg, x0, y0); tg.querySelector('polygon').setAttribute('points', P.map((p) => (p[0] - x0).toFixed(1) + ',' + (p[1] - y0).toFixed(1)).join(' ')); tg.dataset.cell = q.join(','); }
     else tg.style.display = 'none';
   }
-  function hover(g, mode) { SH.hover = g ? { g, mode } : null; const C = cur(); if (!C || !LAY) return; LAY.querySelectorAll('.e3s-good').forEach((e) => e.classList.toggle('hl', !!g && e.dataset.v === g.id)); if (g) tag(C.W, g, mode); else { LAY.querySelector('.e3s-tag').style.display = 'none'; LAY.querySelector('.e3s-target').style.display = 'none'; } }
-  function move(ev) { if (SH.menu) return; const e = ev.target.closest('.e3s-good'); const g = e && IN.goods.find((q) => q.id === e.dataset.v); if ((SH.hover && SH.hover.g) !== g) hover(g); }
+  // hover 金框（沿整個點擊框）：立刻；大圖照上面的時序
+  function hover(g) { SH.hover = g ? { g } : null; if (!LAY) return; LAY.querySelectorAll('.e3s-good').forEach((e) => e.classList.toggle('hl', !!g && e.dataset.v === g.id)); }
+  function overGood(g) {
+    if ((SH.hover && SH.hover.g) !== g) hover(g);
+    if (!g) return leaveGood();
+    clearTimeout(POP.hideT); POP.hideT = 0;
+    if (POP.g === g) return;
+    if (POP.g && !POP.pin && !POP.walk) return popShow(g);   // 鄰件：立刻切換
+    if (POP.g) return;   // 釘住或走路去買：不換
+    if (POP.showG !== g) { clearTimeout(POP.showT); POP.showG = g; POP.showT = setTimeout(() => { POP.showT = 0; POP.showG = null; if (SH.hover && SH.hover.g === g) popShow(g); }, MS.show); }
+  }
+  function leaveGood() {
+    clearTimeout(POP.showT); POP.showT = 0; POP.showG = null;
+    if (POP.g && !POP.pin && !POP.walk && !SH.menu && !POP.hideT) POP.hideT = setTimeout(() => { POP.hideT = 0; if (!(SH.hover && SH.hover.g === POP.g)) popHide(); }, MS.hide);
+  }
+  function move(ev) { const e = ev.target.closest('.e3s-good'); overGood(e ? IN.goods.find((q) => q.id === e.dataset.v) : null); }
+
+  // ================== 視野格（犯罪視野顯示時）：A≥0.30 朱實線、0<A<0.30 琥珀虛線 5／4、A＝0 斜線；都是雙色框（外深內亮） ==================
+  function vision(W) {
+    const sv = LAY.querySelector('.e3s-vis'), on = crimeOn() && SH.open; sv.style.display = on ? 'block' : 'none'; if (!on) return;
+    const door = (W.shell && W.shell.door) || 'open', out = [];
+    STAND.forEach((k) => {
+      const q = k.split(',').map(Number), A0 = seenBy(W, q, door).reduce((m, x) => Math.max(m, x.F), 0), tier = A0 >= 0.3 ? 'zhu' : A0 > 0 ? 'amber' : 'hatch';
+      const P = cellPoly(W, q[0], q[1]).map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+      out.push('<g class="v-' + tier + '" data-cell="' + k + '" data-a="' + A0 + '">' + (tier === 'hatch' ? '<polygon class="vf" points="' + P + '"/>' : '') + '<polygon class="vo" points="' + P + '"/><polygon class="vi" points="' + P + '"/></g>');
+    });
+    sv.innerHTML = '<defs><pattern id="e3hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="rgba(17,17,17,.35)"/><line x1="0" y1="0" x2="0" y2="6" stroke="#f4efe4" stroke-width="2"/></pattern></defs>' + out.join('');
+  }
 
   // ================== 走路（室內格的 4 向最短路） ==================
   function bfs(from, goals) {
@@ -221,7 +372,7 @@
     const W = C.W, done = () => { const q = plan.pts[plan.pts.length - 1]; W.pcAt = { loc: C.S.loc, p: q }; then(); };
     if (plan.path.length <= 1 || !S3.fx) { const q = plan.pts[plan.pts.length - 1]; W.pc.position.set(q[0], FL, q[1]); W.pcAt = { loc: C.S.loc, p: q }; X.redraw(); then(); return; }
     let len = 0; for (let i = 1; i < plan.pts.length; i++) len += Math.hypot(plan.pts[i][0] - plan.pts[i - 1][0], plan.pts[i][1] - plan.pts[i - 1][1]);
-    SH.walking = true; X.walkPts(plan.pts, clamp(len * 0.28, 0.3, 2.0), () => { SH.walking = false; done(); }, () => { SH.walking = false; W.pcAt = { loc: C.S.loc, p: [W.pc.position.x, W.pc.position.z] }; note('取消了。'); const k = K(); if (k) k.emit(); });
+    SH.walking = true; X.walkPts(plan.pts, clamp(len * 0.28, 0.3, 2.0), () => { SH.walking = false; done(); }, () => { SH.walking = false; W.pcAt = { loc: C.S.loc, p: [W.pc.position.x, W.pc.position.z] }; popHide(); note('取消了。'); const k = K(); if (k) k.emit(); });
   }
 
   // ================== 點擊（優先序：人 → 貨品 → 架子／櫃檯 → 腳下格） ==================
@@ -233,6 +384,8 @@
     const npc = t.closest('.e3s-npc'), gd = t.closest('.e3s-good'), fu = t.closest('.e3s-furn'), fl = t.closest('.e3s-floor');
     if (!npc && !gd && !fu && !fl) return;
     ev.preventDefault(); ev.stopPropagation();
+    if (POP.pin && !gd) { popHide(); return; }   // 釘住的大圖：點非貨處只關
+    if (POP.pin && gd && gd.dataset.v !== POP.g.id) popHide();   // 點另一件貨：關掉，同一下照樣做
     if (npc) return talk(C, npc.dataset.v, right);
     if (gd) { const g = IN.goods.find((q) => q.id === gd.dataset.v); return right ? menu(C, g) : buy(g.id); }
     if (fu) { const f = IN.furniture.find((q) => q.id === fu.dataset.v), goals = []; f.cells_grid.forEach((q) => [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dz]) => { if (STAND.has(key(q[0] + dx, q[1] + dz))) goals.push([q[0] + dx, q[1] + dz]); })); const p = planTo(C.W, goals); if (p) walk(p, () => K().emit()); return; }
@@ -256,7 +409,7 @@
   function shake(id) { const e = LAY && LAY.querySelector('[data-testid="good-' + id + '"]'); const t = LAY && LAY.querySelector('.e3s-tag'); [e, t].forEach((q) => { if (!q) return; q.classList.remove('shake'); void q.offsetWidth; q.classList.add('shake'); setTimeout(() => q.classList.remove('shake'), CFG.ms.shake); }); }
   function buy(id) {
     const C = cur(), g = IN.goods.find((q) => q.id === id), I = g && info(g); if (!C || !I) return { ok: false, why: 'none' };
-    if (I.short > 0) { hover(g); shake(id); return { ok: false, why: 'short', short: I.short }; }   // 買不起：不走路、不扣錢，名牌搖一下
+    if (I.short > 0) { hover(g); shake(id); return { ok: false, why: 'short', short: I.short }; }   // 買不起：不走路、不扣錢，名牌（彈窗開著時）搖一下
     const plan = planFor(C.W, g); if (!plan) return { ok: false, why: 'path' };
     const go = () => {
       const I2 = info(g); if (!I2) return;
@@ -266,7 +419,9 @@
       if (ok) { emitSfx(CFG.sfx.buy, CFG.sfx.buy_vol); fly(C, g, r0); SH.last = { kind: 'buy', id, ok: true, cost: s0 - G().state.silver }; }
       K().emit();
       if (ok) coin(s0 - G().state.silver);
+      popHide();   // 買完關
     };
+    if (POP.g === g) POP.walk = plan.path.length > 1;   // 走路去買：大圖留在目標貨上
     walk(plan, go);
     return { ok: true, walk: plan.path.length > 1 };
   }
@@ -305,11 +460,11 @@
     walk(plan, () => {
       const W = C.W, at = pcCell(W), s = seenBy(W, at, (W.shell && W.shell.door) || 'open'), I2 = info(g); if (!I2) return;
       if (s.length) return caught(C, g, I2, s);
-      if (Math.random() >= CFG.steal.ok_rate) { note('手一滑，沒拿到' + I2.name + '。'); SH.last = { kind: 'steal', id, ok: false, seen: [] }; K().emit(); return; }
+      if (Math.random() >= CFG.steal.ok_rate) { note('手一滑，沒拿到' + I2.name + '。'); SH.last = { kind: 'steal', id, ok: false, seen: [] }; popHide(); K().emit(); return; }
       const it = I2.row.it; if (!K().canAdd(it)) { note('行囊放不下。', 'bad'); K().emit(); return; }
       SH.fadeK[g.id] = 1; const t0 = performance.now();
       const fade = () => { const u = clamp((performance.now() - t0) / CFG.ms.fade, 0, 1); SH.fadeK[g.id] = 1 - u; syncGoods(W); X.redraw(); if (u < 1 && S3.fx) requestAnimationFrame(fade); else finish(); };
-      const finish = () => { delete SH.fadeK[g.id]; K().addItem(it); const R = rows(), i = R.indexOf(I2.row); if (i >= 0) R.splice(i, 1); note('偷到' + I2.name + '（沒人看見）。'); emitSfx(CFG.sfx.steal, CFG.sfx.steal_vol); SH.last = { kind: 'steal', id, ok: true, seen: [] }; K().commit(); };
+      const finish = () => { delete SH.fadeK[g.id]; K().addItem(it); const R = rows(), i = R.indexOf(I2.row); if (i >= 0) R.splice(i, 1); note('偷到' + I2.name + '（沒人看見）。'); emitSfx(CFG.sfx.steal, CFG.sfx.steal_vol); SH.last = { kind: 'steal', id, ok: true, seen: [] }; popHide(); K().commit(); };
       fade();
     });
     return { ok: true, walk: plan.path.length > 1 };
@@ -320,11 +475,11 @@
     emitSfx(CFG.sfx.seen, 1);
     s.forEach((q) => { const p = X.scr(W, ccx(q.w.cell[0]), FL + 1.75, ccz(q.w.cell[1])), e = el('div', 'e3s-bang', 'e3-bang', '！'); e.style.left = px(p[0] - 16); e.style.top = px(p[1] - 32); L.appendChild(e); setTimeout(() => e.remove(), 1800); });
     const f = L.querySelector('.e3s-flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); setTimeout(() => f.classList.remove('on'), CFG.ms.flash);
-    SH.eye = { names: who, until: performance.now() + CFG.ms.eye }; eye();
+    SH.eye = { names: who, until: performance.now() + CFG.ms.eye }; eye(); if (POP.g) popRender(W);   // 被看見：彈窗不關，眼睛轉紅
     note(fmt(CFG.text.seen_log, { who: who.join('、') }), 'bad');
     const r = goodRect(W, g), pb = el('button', 'e3s-put', 'e3-putback', CFG.text.put_back); pb.style.left = px(r.cx - 24); pb.style.top = px(r.y + 34); L.appendChild(pb);
     const held = SH.held = { id: g.id, t: performance.now(), who, done: false };
-    const fine = () => { if (held.done) return; held.done = true; pb.remove(); const S = G().state, n = Math.min(S.silver, CFG.steal.penalty.fine); S.silver -= n; note('東西被按住了，罰 ' + n + ' 文（佔位罰則）。', 'bad'); SH.last = { kind: 'steal', id: g.id, ok: false, seen: who, fine: n }; K().commit(); };
+    const fine = () => { if (held.done) return; held.done = true; pb.remove(); const S = G().state, n = Math.min(S.silver, CFG.steal.penalty.fine); S.silver -= n; note('東西被按住了，罰 ' + n + ' 文（佔位罰則）。', 'bad'); SH.last = { kind: 'steal', id: g.id, ok: false, seen: who, fine: n }; popHide(); K().commit(); };
     pb.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); putBack(); });
     held.timer = setTimeout(fine, CFG.steal.suspect_ms); held.fine = fine;
     SH.last = { kind: 'steal', id: g.id, ok: false, seen: who, pending: true };
@@ -334,7 +489,7 @@
     const h = SH.held; if (!h || h.done) return false;
     if (performance.now() - h.t > CFG.steal.suspect_ms) { h.fine(); return false; }
     clearTimeout(h.timer); h.done = true; const b = LAY && LAY.querySelector('[data-testid=e3-putback]'); if (b) b.remove();
-    note(h.who.join('、') + '起了疑心，盯著你把東西放回去。'); SH.last = { kind: 'steal', id: h.id, ok: false, seen: h.who, suspect: true }; K().emit(); return true;
+    popHide(); note(h.who.join('、') + '起了疑心，盯著你把東西放回去。'); SH.last = { kind: 'steal', id: h.id, ok: false, seen: h.who, suspect: true }; K().emit(); return true;
   }
   function eye() {
     if (!LAY) return; const e = LAY.querySelector('.e3s-eye'), E = SH.eye && SH.eye.until > performance.now() ? SH.eye : null;
@@ -347,16 +502,17 @@
     const m = el('div', 'e3s-menu', 'e3-menu');
     m.innerHTML = '<button data-a="buy"' + (I.short ? ' disabled title="' + fmt(CFG.text.cant_buy, { n: I.short }) + '"' : '') + '>買　' + I.price + ' 兩' + (I.short ? '<em>' + fmt(CFG.text.short, { n: I.short }) + '</em>' : '') + '</button>' +
       '<button data-a="steal" data-testid="e3-menu-steal">' + pv.text + '</button><button data-a="look">檢視</button>';
-    m.style.left = px(r.cx + 20); m.style.top = px(r.y); L.appendChild(m); SH.menu = { g, el: m, pv };
+    m.style.left = px(r.cx + 20); m.style.top = px(r.y); L.appendChild(m); SH.menu = { g, el: m, pv }; refreshCrime();
     m.addEventListener('pointerdown', (e) => {
       const b = e.target.closest('button'); e.preventDefault(); e.stopPropagation(); if (!b) return;
       const a = b.dataset.a; if (a === 'buy' && b.disabled) return;
-      closeMenu(); if (a === 'buy') buy(g.id); else if (a === 'steal') steal(g.id); else hover(g, 'look');
+      closeMenu(); if (a === 'buy') buy(g.id); else if (a === 'steal') steal(g.id); else popShow(g, { pin: true });   // 檢視＝釘住
     });
     hover(g);
     return { text: pv.text, who: pv.who, buy: !I.short };
   }
-  function closeMenu() { if (SH.menu) { SH.menu.el.remove(); SH.menu = null; } }
+  function closeMenu() { if (SH.menu) { SH.menu.el.remove(); SH.menu = null; refreshCrime(); } }
+  function refreshCrime() { const C = cur(); if (!C || !LAY) return; if (POP.g) popRender(C.W); vision(C.W); }   // 犯罪視野開關：視野格與彈窗的小眼睛跟著換
 
   // ================== (b) 別棟淡到 0.32、點擊穿透 ==================
   function fadeOthers(W) {
@@ -375,6 +531,18 @@
     X.fade(on[0], on[1]); SH.faded = on.map((q) => q.id).filter((id) => id !== 'front');
     return on;
   }
+  // 前兩排擋到東西：物件的螢幕框蓋到比它遠（x＋z 小）的人或貨（貨不算放在它自己身上的那幾件）
+  function frontFade(C) {
+    const W = C.W, F = SH.front; if (!F) return;
+    const o = IN.coords.world_origin, ov = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h, B = bind();
+    const tg = [{ r: X.figRect(W, W.pc), d: W.pc.position.x + W.pc.position.z }];   // 假設：「人」只算主角（掌櫃、學徒固定站在自己的櫃、爐後，算進去的話櫃檯會一直半透明、點不到）
+    IN.goods.forEach((g) => { if (B[g.id]) tg.push({ r: goodRect(W, g), d: g.anchor_world[0] + g.anchor_world[2], on: g.on }); });
+    const faded = F.ids.filter((id) => { const f = IN.furniture.find((q) => q.id === id), b = f.box_local, r = X.rectOf(W, [o[0] + b.x0, FL, o[2] + b.z0, o[0] + b.x1, FL + f.height, o[2] + b.z1]), d = o[0] + o[2] + (b.x0 + b.x1 + b.z0 + b.z1) / 2;
+      return SH.open && tg.some((t) => t.on !== id && t.d < d && ov(r, t.r)); });
+    const k = faded.length ? F.alpha : 1; if (F.mat.opacity !== k) { F.mat.opacity = k; F.mat.depthWrite = k === 1; X.touch(); }   // shortcut: W 架與櫃檯共用一個材質，一個擋到就兩個一起淡；要分開淡就拆成兩個 mesh（多 1 call）
+    SH.frontFaded = faded;
+    if (LAY) F.ids.forEach((id) => { const e = LAY.querySelector('[data-testid="furn-' + id + '"]'); if (e) e.classList.toggle('e3-pass', k < 0.5); });   // 透明度 <0.5：點擊穿透
+  }
   function passThrough(C) {
     const W = C.W, S = W.shell, k = (id) => (id === BID ? (S ? S.k.value : 0) : SH.faded && SH.faded.includes(id) ? 1 - CFG.fade_other.alpha : 0);
     Object.keys(W.A.blds).forEach((id) => { const e = C.el.querySelector('[data-testid="bld-' + id + '"]'); if (e) e.classList.toggle('e3-pass', 1 - k(id) < 0.5); });   // 透明度 <0.5：點擊穿透
@@ -382,28 +550,40 @@
   }
 
   // ================== 接上 ==================
+  // B2b：窯神廟台基 T2 的邊（TA edge_treatment）：南、東欄杆 0.60＋西、北坡邊（furniture-parts.json extra.T2_edge，世界座標）；跟室內家具同一張 atlas，一個 draw call
+  X.onBuild.push((W) => {
+    if (W.a !== 'huiyao' || !W.A.lay44) return;
+    const T = X.T(), { AT, AE } = atlases(), m = X.phong({ map: X.tx(AT.c), side: T.DoubleSide });
+    partMeshes([{ pieces: PARTS.extra.T2_edge.pieces, m4: new T.Matrix4() }], { AT, AE, atlas: m }).forEach((me) => { me.castShadow = true; me.receiveShadow = true; me.userData.t2edge = 1; W.scene.add(me); });
+  });
   X.e3Interior = interior;
   let lastSig = '';
   function sync(C) {
     const W = C.W, was = SH.open; SH.open = inside(W) && !!W.shell.inner;
-    if (!SH.open) { closeMenu(); if (SH.hover) hover(null); }
+    if (!SH.open) { closeMenu(); if (SH.hover) hover(null); if (POP.g) popHide(); }
     if (W.shell.inner) syncGoods(W);
     const sig = fadeOthers(W).map((q) => q.id).join();
     if (sig !== lastSig) { lastSig = sig; X.touch(); }
-    passThrough(C); place(C); eye();
+    passThrough(C); place(C); frontFade(C); eye();
     return was !== SH.open;
   }
   X.onLayout.push((C) => { if (C.W.shell && C.W.a === 'huiyao') sync(C); });
   X.onFrame.push(() => { const C = cur(); if (!C) return false; const p = C.W.pc.position, s = p.x.toFixed(3) + p.z.toFixed(3) + C.W.tgt.join(); if (s !== SH.pf || SH.eye) { SH.pf = s; sync(C); } return false; });
-  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && SH.menu) { closeMenu(); e.preventDefault(); } });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && SH.menu) { closeMenu(); e.preventDefault(); }
+    else if (e.key === 'Escape' && POP.g && (POP.pin || POP.walk)) { popHide(); e.preventDefault(); }
+    else if ((e.key === 'v' || e.key === 'V') && SH.open && !(e.target && e.target.closest && e.target.closest('input,textarea'))) { POP.crime = !POP.crime; const C = cur(); if (C) sync(C); }   // V：犯罪視野（視野格＋彈窗的小眼睛）
+  });
 
   // 測試用
   L3._shop = {
-    cfg: CFG, data: IN, sfx, state: () => ({ open: SH.open, faded: SH.faded, last: SH.last, eye: SH.eye ? SH.eye.names : null, menu: !!SH.menu, walking: !!SH.walking }),
-    goods: () => { const C = cur(); return IN.goods.map((g) => { const I = info(g), r = C ? goodRect(C.W, g) : null; return { id: g.id, item: g.item, shown: !!I, price: I && I.price, short: I && I.short, rect: r && [r.x, r.y, 32, 32] }; }); },
+    cfg: CFG, data: IN, sfx, state: () => ({ open: SH.open, faded: SH.faded, front: SH.frontFaded, frontA: SH.front && SH.front.mat.opacity, last: SH.last, eye: SH.eye ? SH.eye.names : null, menu: !!SH.menu, walking: !!SH.walking }),
+    goods: () => { const C = cur(); return IN.goods.map((g) => { const I = info(g), r = C ? goodRect(C.W, g) : null; return { id: g.id, item: g.item, shown: !!I, price: I && I.price, short: I && I.short, rect: r && [r.x, r.y, r.w, r.h], poly: r && r.poly }; }); },
     sight: (w, t, door) => sight(w, t, door), seenBy: (at, door) => { const C = cur(); return seenBy(C && C.W, at, door); }, witnesses: (at) => { const C = cur(); return witnesses(C && C.W, at); },
     buy, steal, putBack, menu: (id) => { const C = cur(); return C && menu(C, IN.goods.find((q) => q.id === id)); }, closeMenu, preview: (id) => { const C = cur(); return C && preview(C.W, IN.goods.find((q) => q.id === id)); },
-    hover: (id, mode) => hover(id ? IN.goods.find((q) => q.id === id) : null, mode), sync: () => { const C = cur(); if (C) sync(C); },
+    hover: (id, pin) => { const g = id ? IN.goods.find((q) => q.id === id) : null; hover(g); if (g) popShow(g, { pin: !!pin }); else popHide(); }, sync: () => { const C = cur(); if (C) sync(C); },
+    pop: () => { const t = LAY && LAY.querySelector('.e3s-tag'), on = !!(t && t.style.display === 'block'); return { on, g: on ? POP.g.id : null, pin: POP.pin, walk: POP.walk, side: t && t.dataset.side, rect: on ? [t.offsetLeft, t.offsetTop, t.offsetWidth, t.offsetHeight] : null }; },
+    crime: (on) => { POP.crime = !!on; const C = cur(); if (C) sync(C); },
     // 畫面座標（場景左上原點）上最上面那一個點擊框是什麼
     hit: (x, y) => { const C = cur(); if (!C) return null; const r = C.el.querySelector('[data-testid=stage3d]').getBoundingClientRect(), e = document.elementFromPoint(r.left + x, r.top + y); if (!e) return null; const q = e.closest('[data-testid]'); return q && q.getAttribute('data-testid'); },
     figs: () => { const C = cur(); return C ? Object.keys(SH.figs).map((id) => { const h = X.hitOf(X.figRect(C.W, SH.figs[id])); return { id, rect: [h.x, h.y, h.w, h.h] }; }) : []; },

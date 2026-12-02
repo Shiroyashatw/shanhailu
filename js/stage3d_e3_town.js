@@ -1,5 +1,5 @@
 /* 《山海錄》第 1 段 B2（只有網址帶 ?art=3e 才載入，見 index.html）：灰窯鎮換成 44×36 佈局。
- * 資料：data/stage1/huiyao-44x36-layout.json（3D 技術美術 86210103 原樣複製）。座標 x＝c−22、z＝r−18（格西北角），格中心 (c−21.5, r−17.5)，1 格＝1 單位。
+ * 資料：data/stage1/huiyao-44x36-layout.json（3D 技術美術 v2.1 d384f9c 原樣複製，見 data/stage1/SOURCE.md）。座標 x＝c−22、z＝r−18（格西北角），格中心 (c−21.5, r−17.5)，1 格＝1 單位。
  * 這裡只把佈局換算成 SD.AREA.huiyao 的欄位（13 棟、台地、石階、街、柵、燈、道具、站位、小地點、路人路網），房子怎麼畫仍是 js/ui_local3d.js 那一套。
  * &lay=b1：保留 B1 的舊佈局（給 tests/e2e-stage1b1.js：它的斷言綁舊座標）。
  * 假設（PR 已列）：牆高 2.61＝B.h×加高 1.4；外觀（牆種、屋頂、門型、窗、招牌）沿用舊表；屋頂高照舊；民宅的外觀自取；路網、站位、擺件位置自取（佈局 JSON 沒給）。 */
@@ -27,7 +27,8 @@
     B.roof = o.roof ? [o.roof[0] === b.roof ? o.roof[0] : b.roof, o.roof[1], o.roof[2]] : [b.roof, ROOF[b.roof] || 0.9, 0.26];
     B.dx = E ? B.z - dc[1] : dc[0] - B.x;   // 門在牆面上的位置（轉 90° 之後：本地 +x＝世界 −z）
     if (E) B.rot = Math.PI / 2;
-    if (b.id === 'hy_smith') { B.dwh = [b.door.clear_width, b.door.height / HK]; B.wins = 0; }   // 鐵鋪：門淨寬 1.0、高 2.07；正面不開窗（東窗在室內 JSON）
+    if (b.door.clear_width) B.dwh = [b.door.clear_width, b.door.height / HK];   // B2b：13 棟的門都照佈局淨寬（第 1 段 1.0）、高 2.07（B2 只有鐵鋪）
+    if (b.id === 'hy_smith') B.wins = 0;   // 鐵鋪正面不開窗（東窗在室內 JSON）
     if (b.floors > 1 && o.upper) B.upper = Object.assign({}, o.upper, { w: w - 0.6, d: d - 0.8, h: B.h });
     blds[b.id] = B;
   });
@@ -35,7 +36,8 @@
 
   // ---------- 地面、台地、石階、街 ----------
   const G = LY.coords.ground; A.ground = { x0: wx(G.c0), z0: wz(G.r0), w: G.w, d: G.d };
-  A.levels = LY.terraces.map((t) => ({ r: rectOf(t), h: t.level * LH }));
+  // B2b：有 edge_treatment 的台地（T2）本體照 body_inset 往內縮（西、北各 0.5），外緣讓給坡邊（js/stage3d_e3_shop.js）
+  A.levels = LY.terraces.map((t) => { const r = rectOf(t), bi = t.edge_treatment && t.edge_treatment.body_inset; if (bi) { r[0] += bi.W || 0; r[1] += bi.N || 0; } return { r, h: t.level * LH }; });
   LY.stairs.forEach((s) => {
     const cs = s.cells.map((q) => q[0]), rs = s.cells.map((q) => q[1]), r = [wx(Math.min(...cs)), wz(Math.min(...rs)), wx(Math.max(...cs) + 1), wz(Math.max(...rs) + 1)];
     const hi = s.connects[1] * LH, ax = s.dir === 'N' || s.dir === 'S' ? 'z' : 'x', rev = s.dir === 'N' || s.dir === 'W';
@@ -43,6 +45,7 @@
   });
   const St = LY.streets, line = (q) => { const [a, b, c, d] = rectOf(q); return q.w >= q.d ? [[a, (b + d) / 2], [c, (b + d) / 2], q.d / 2] : [[(a + c) / 2, b], [(a + c) / 2, d], q.w / 2]; };
   A.streets = [line(St.main), line(St.axis), line(St.L1), line(St.L2), line(St.R1), line(St.S3)].map((s) => [s[0], s[1], Math.min(s[2], 1.5)]);
+  A.gmat = LY.ground_material;   // B2b：地面每格一種材質（js/stage3d_data.js groundTex）；A.streets 照舊給路人、車轍用
   const pz = rectOf(St.plaza); A.plaza = [(pz[0] + pz[2]) / 2, (pz[1] + pz[3]) / 2, (pz[2] - pz[0]) / 2, (pz[3] - pz[1]) / 2];
   A.puddles = [[-5.2, 1.2, 0.8, 0.3], [4.6, 1.0, 0.9, 0.3], [-8.4, 7.0, 0.6, 0.25], [-1.0, 9.5, 0.8, 0.3], [9.0, 8.2, 0.7, 0.28]];
   // 柵：佔格表上連成一條的 f 格 → 一段柵（畫在格中心線上）

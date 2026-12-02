@@ -120,6 +120,74 @@
   // fx=0（沒有動畫迴圈）：排版時一次到位
   X.onLayout.push((C) => { const S = C.W.shell; if (S && !S3.fx) tick(C.W, S, null); });
 
+  // ---------- B2b：另外 6 棟走到門口、面板原地打開（不卸下立體場景；關閉＝按鈕或 Esc，回到街上接著走） ----------
+  const IN_PLACE = ['hy_market', 'hy_inn', 'hy_apoth', 'hy_board', 'hy_shrine', 'hy_leather'];
+  if (A.lay44) X.inPlace = (S) => S.scene === 'town' && S.loc === 'huiyao' && IN_PLACE.includes(S.townTab);
+  window.addEventListener('click', (ev) => {
+    const C = X.cur(), b = A.lay44 && C && C.C.town && ev.target.closest && ev.target.closest('[data-a=tab][data-testid^="bld-"]');
+    const bid = b && b.getAttribute('data-v'), dr = bid && IN_PLACE.includes(bid) && SD.FOLK && SD.FOLK.huiyao.doors[bid];
+    if (!dr || X.walking()) return;
+    ev.preventDefault(); ev.stopImmediatePropagation();
+    X.approach(dr.at, () => window.SHL.setTab(bid));   // 先走到門口（fx=0、近在身邊：直接站過去）
+  }, true);
+
+  // ---------- B2b：鎮上的走格（佔格表 occupancy：. 與 s 可走；e 台基邊、建築、物件、柵不可走，hover 也不出走格） ----------
+  // 點擊優先序最低（人 → 貨 → 架／櫃 → 腳下格）：這一層插在畫布正後面，其他點擊框都疊在它上面。4 向最短路；相鄰兩格高度不同且都不是石階＝崖面不通（move_rule）。
+  const LY = A.lay44, OCC = LY && LY.occupancy, HM = LY && LY.heightmap.map((row) => Array.from(String(row), (ch) => (ch >= '0' && ch <= '9' ? +ch : -1))), LH = LY && LY.coords.level_h;   // 高度表的石階 s＝−1
+  const okCell = (c, r) => !!OCC && r >= 0 && r < OCC.length && c >= 0 && c < OCC[0].length && (OCC[r][c] === '.' || OCC[r][c] === 's');
+  const pass = (a, b) => HM[a[1]][a[0]] === HM[b[1]][b[0]] || OCC[a[1]][a[0]] === 's' || OCC[b[1]][b[0]] === 's';
+  function gridPath(from, to) {
+    const k = (q) => q[0] + ',' + q[1], prev = new Map([[k(from), null]]), Q = [from];
+    while (Q.length) {
+      const p = Q.shift(); if (p[0] === to[0] && p[1] === to[1]) { const out = []; for (let q = p; q; q = prev.get(k(q))) out.unshift(q); return out; }
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dz]) => { const q = [p[0] + dx, p[1] + dz]; if (!prev.has(k(q)) && okCell(q[0], q[1]) && pass(p, q)) { prev.set(k(q), p); Q.push(q); } });
+    }
+    return null;
+  }
+  const cellOf = (x, z) => [Math.floor(x + 22), Math.floor(z + 18)];
+  function nearOk(c) { for (let d = 0; d < 4; d++) for (let i = -d; i <= d; i++) for (let j = -d; j <= d; j++) if (okCell(c[0] + i, c[1] + j)) return [c[0] + i, c[1] + j]; return null; }
+  const LVMAX = HM ? Math.max(...HM.map((row) => Math.max(...row))) : 0;
+  function screenCell(W, h, sx, sy) {   // 畫面一點 → 格：從最高一級往下打，第一個高度對得上的格（台地擋在前面的先算）
+    const T = X.T(), v = new T.Vector3(sx / X.VW * 2 - 1, 1 - sy / h * 2, -1).unproject(W.cam), d = new T.Vector3(0, 0, -1).transformDirection(W.cam.matrixWorld);
+    const hit = (y) => { const t = (y - v.y) / d.y; return cellOf(v.x + d.x * t, v.z + d.z * t); };
+    for (let lv = LVMAX; lv > 0; lv--) { const c = hit(lv * LH); if (HM[c[1]] && HM[c[1]][c[0]] === lv) return c; }
+    return hit(0);
+  }
+  function cellPoly(W, c, r) { const y = Math.max(0, (HM[r] && HM[r][c]) || 0) * LH; return [[c - 22, r - 18], [c - 21, r - 18], [c - 21, r - 17], [c - 22, r - 17]].map((q) => X.scr(W, q[0], y, q[1])); }
+  let WL = null;
+  function walkLayer(C) {
+    const el = C.el, on = C.C.town && C.S.loc === 'huiyao' && !(C.W.shell && stateOf(C.W, C.W.shell).inside);
+    if (!WL || WL.parentNode !== el) {
+      WL = document.createElement('div'); WL.className = 'e3-walk'; WL.setAttribute('data-testid', 'e3-walk');
+      WL.innerHTML = '<svg class="e3-walkcell" data-testid="e3-walkcell"><polygon points="" /></svg>';
+      WL.addEventListener('pointermove', (ev) => hoverCell(ev)); WL.addEventListener('pointerleave', () => showCell(null));
+      WL.addEventListener('click', (ev) => clickCell(ev));
+    }
+    const cv = el.querySelector('[data-testid=stage3d]'); if (cv && cv.nextSibling !== WL) el.insertBefore(WL, cv.nextSibling);
+    WL.style.display = on ? '' : 'none'; WL.style.height = C.C.h + 'px';
+  }
+  const evCell = (ev) => { const C = X.cur(), r = WL.getBoundingClientRect(); return C && screenCell(C.W, C.C.h, ev.clientX - r.left, ev.clientY - r.top); };
+  function showCell(c) {
+    const C = X.cur(), sv = WL && WL.querySelector('svg'); if (!sv) return;
+    if (!C || !c || !okCell(c[0], c[1])) { sv.style.display = 'none'; WL.dataset.cell = ''; return; }
+    const P = cellPoly(C.W, c[0], c[1]), x0 = Math.min(...P.map((q) => q[0])), y0 = Math.min(...P.map((q) => q[1]));
+    sv.style.display = 'block'; sv.style.left = x0 + 'px'; sv.style.top = y0 + 'px'; sv.setAttribute('width', 80); sv.setAttribute('height', 40);
+    sv.querySelector('polygon').setAttribute('points', P.map((q) => (q[0] - x0).toFixed(1) + ',' + (q[1] - y0).toFixed(1)).join(' ')); WL.dataset.cell = c.join(',');
+  }
+  function hoverCell(ev) { if (!X.walking()) showCell(evCell(ev)); }
+  function walkTo(to) {
+    const C = X.cur(), W = C && C.W; if (!W || X.walking() || !okCell(to[0], to[1])) return null;
+    const p = W.pc.position, from = nearOk(cellOf(p.x, p.z)), path = from && gridPath(from, to); if (!path) return null;
+    const pts = [[p.x, p.z]].concat(path.slice(1).map((q) => [q[0] - 21.5, q[1] - 17.5])), end = pts[pts.length - 1];
+    W.pcAt = { loc: C.S.loc, p: end };
+    if (!S3.fx || pts.length < 2) { const k = K(); if (k) k.emit(); return path; }
+    let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    X.walkPts(pts, clamp(L * 0.22, 0.3, 4), () => { const k = K(); if (k) k.emit(); }, () => { W.pcAt = { loc: C.S.loc, p: [W.pc.position.x, W.pc.position.z] }; const k = K(); if (k) k.emit(); });
+    return path;
+  }
+  function clickCell(ev) { const c = evCell(ev); if (c && okCell(c[0], c[1])) { ev.preventDefault(); walkTo(c); } }
+  if (OCC) X.onLayout.push((C) => { if (C.W.A.lay44) walkLayer(C); });
+
   // ---------- 點鐵鋪：在外面＝走進屋裡；在屋裡＝照原本（開面板） ----------
   window.addEventListener('click', (ev) => {
     const C = X.cur(), W = C && C.W, S = W && W.shell, b = ev.target.closest && ev.target.closest('[data-testid="bld-' + (S && S.id) + '"]');
@@ -134,6 +202,8 @@
 
   // 測試用
   L3._e3 = {
+    occ: (c, r) => OCC && OCC[r] && OCC[r][c], walkable: okCell, path: (a, b) => gridPath(a, b), walkTo, hoverAt: (x, y) => { const C = X.cur(); if (!C || !WL) return null; const c = screenCell(C.W, C.C.h, x, y); showCell(c); return { cell: c, shown: WL.querySelector('svg').style.display === 'block' }; },
+    cellPt: (c, r) => { const C = X.cur(); return C && X.scr(C.W, c - 21.5, Math.max(0, (HM[r] && HM[r][c]) || 0) * LH, r - 17.5); },
     shell: () => { const C = X.cur(), S = C && C.W.shell; if (!S) return null; const st = stateOf(C.W, S); return { k: S.k.value, door: S.door, ang: Math.round(S.ang * 180 / Math.PI), inside: st.inside, inner: !!S.inner, inPt: S.inPt, doorAt: S.doorAt }; },
     // 門強制某一態（截圖用；null＝照主角的位置）、淡出強制某一值
     door: (st) => { const C = X.cur(), S = C && C.W.shell; if (!S) return; S.force = st || null; tick(C.W, S, null); X.redraw(); },

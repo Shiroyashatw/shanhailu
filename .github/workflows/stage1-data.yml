@@ -1,0 +1,13 @@
+# 第 1 段資料自檢：跑 TA 交付 v2.1（d384f9c）的 tools/stage1/tools/check_data.py，並確認 data/stage1 的複本跟 TA 原檔一樣。
+# 不用任何金鑰；只讀這個 repo。
+name: stage1-data
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: TA check_data.py ＋ data/stage1 與 TA 原檔一致
+        run: bash tools/ci/stage1-data.sh

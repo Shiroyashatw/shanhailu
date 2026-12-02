@@ -313,7 +313,10 @@
 
   // 地面：一整張（每單位 PPU 格），街、廣場石板、車轍、草、積水、窯灰；房子、井、大擺件腳下一圈暗（環境遮蔽，烘進來）
   function distSeg(px, pz, a, b) { const dx = b[0] - a[0], dz = b[1] - a[1], L = dx * dx + dz * dz || 1; let t = ((px - a[0]) * dx + (pz - a[1]) * dz) / L; t = Math.max(0, Math.min(1, t)); return Math.hypot(px - a[0] - t * dx, pz - a[1] - t * dz); }
+  // 第 1 段 B2b（只有 44×36 灰窯鎮，A.gmat＝TA ground_material）：每格一種地面（. 地皮、m 街、l 後巷、p 廣場），不再用街的矩形疊（同平面互疊＝PR #50 黑方塊）
+  const gmAt = (A, x, z) => { const row = A.gmat[Math.floor(z + 18)]; return (row && row[Math.floor(x + 22)]) || '.'; };
   function streetD(A, x, z) {
+    if (A.gmat) return gmAt(A, x, z) === '.' ? 1 : -1;
     let best = 99;
     A.streets.forEach((s) => { const pts = s[3] || [s[0], s[1]]; for (let i = 1; i < pts.length; i++) best = Math.min(best, distSeg(x, z, pts[i - 1], pts[i]) - s[2]); });
     return best;
@@ -350,11 +353,23 @@
         const nearPit = (A.pits || []).some((p) => Math.hypot(wx - p[0], (wz - p[1]) * 1.6) < 3.2);
         col = pick(nearPit && n2(x, y) > 0.42 ? pal.slag : (wz < -6 ? pal.wild : pal.earth), v, x, y);
       }
-      return k < 0.995 ? shade(col, k) : col;
+      const kl = A.gmat && gmAt(A, wx, wz) === 'l' ? k * 0.8 : k;   // 後巷比街暗一階
+      return kl < 0.995 ? shade(col, kl) : col;
     });
     const g = c.getContext('2d'), T = (wx, wz) => [(wx - G.x0) * PPU, (wz - G.z0) * PPU], S = PPU / 16;
     // 廣場石板（灰窯鎮的井邊）
-    if (A.plaza) {
+    if (A.gmat) {   // B2b：廣場石板只鋪在 p 格裡（裁在格內）
+      g.save(); g.beginPath();
+      A.gmat.forEach((row, rr) => { for (let cc = 0; cc < row.length; cc++) if (row[cc] === 'p') { const [x0, y0] = T(cc - 22, rr - 18); g.rect(x0, y0, PPU, PPU); } }); g.clip();
+      const bw = Math.round(8 * S), bh = Math.round(5 * S);
+      for (let y = 0; y < h; y += bh) for (let x = -((y / bh) % 2) * (bw >> 1); x < w; x += bw) {
+        if (gmAt(A, G.x0 + (x + bw / 2) / PPU, G.z0 + (y + bh / 2) / PPU) !== 'p' && gmAt(A, G.x0 + x / PPU, G.z0 + y / PPU) !== 'p') continue;
+        if (r() < 0.06) continue;
+        const col = pal.slab[Math.floor(r() * pal.slab.length)], a = 1 - ao(G.x0 + x / PPU, G.z0 + y / PPU) * 0.4;
+        R(g, x, y, bw, bh, pal.mortar); R(g, x + 1, y + 1, bw - 1, bh - 1, css(shade(col, a))); R(g, x + 1, y + 1, bw - 1, 1, 'rgba(255,255,255,.1)'); R(g, x + bw - 1, y + 1, 1, bh - 1, 'rgba(0,0,0,.12)');
+      }
+      g.restore();
+    } else if (A.plaza) {
       const [cx, cz, rx, rz] = A.plaza, [x0, y0] = T(cx - rx, cz - rz), [x1, y1] = T(cx + rx, cz + rz), bw = Math.round(8 * S), bh = Math.round(5 * S);
       for (let y = Math.floor(y0); y < y1; y += bh) for (let x = Math.floor(x0) - ((y / bh) % 2) * (bw >> 1); x < x1; x += bw) {
         const mx = (x + bw / 2 - (x0 + x1) / 2) / ((x1 - x0) / 2), my = (y + bh / 2 - (y0 + y1) / 2) / ((y1 - y0) / 2);

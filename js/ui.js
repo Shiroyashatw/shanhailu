@@ -575,6 +575,8 @@
   })();
   function npcFace(npc, size) { const f = NPX ? NPX.faceId(npc) : npc; return IC.has(f) ? ico(f, '', size) : '<span class="gl nofc">' + D.NPCS[npc].name.slice(0, 1) + '</span>'; }
   function sceneTown(S) {
+    const L3X = window.SHL_LOCAL3D && window.SHL_LOCAL3D._x;   // 第 1 段 B2b（只在 ?art=3e）：灰窯鎮那 6 棟原地開面板，街景（立體場景）留在底下
+    if (S.townTab && L3X && L3X.inPlace && L3X.inPlace(S)) return sceneStreet(S) + '<div class="e3-bldwin" data-testid="e3-bldwin"><button class="btn e3-bldx" data-a="tab" data-v="" data-testid="e3-bldwin-close" title="關閉（Esc）">✕ 關閉</button><div class="e3-bldin">' + sceneBuilding(S) + (window.SHL_TALK ? window.SHL_TALK.bldHtml(S) : '') + '</div></div>';
     return S.townTab ? sceneBuilding(S) + (window.SHL_TALK ? window.SHL_TALK.bldHtml(S) : '') : sceneStreet(S); // DEV-UI2-c：建築裡的對話面板蓋在主體上
   }
   function sceneStreet(S) {

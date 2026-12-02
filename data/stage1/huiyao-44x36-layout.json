@@ -1,7 +1,7 @@
 {
  "schema": "shl.layout.v1",
- "version": "1.0.0",
- "generated": "2026-12-02 TA",
+ "version": "1.1.0",
+ "generated": "2026-12-02 17:3x TA（UIUX U1–U13、AD A1–A7 套用）",
  "basis": [
   "/workspace/shanhailu_review_mockups/gridmap/NOTES.md:387-480",
   ".../src/hy_layout.py",
@@ -887,7 +887,117 @@
    "r0": 20,
    "w": 5,
    "d": 5,
-   "level": 1
+   "level": 1,
+   "edge_treatment": {
+    "src": "UIUX U6（2026-12-02）：13 格可以走不到，但不能看起來像走得到；西側不補石階",
+    "cells": {
+     "railing": [
+      [
+       7,
+       24
+      ],
+      [
+       8,
+       24
+      ],
+      [
+       9,
+       24
+      ],
+      [
+       10,
+       24
+      ],
+      [
+       11,
+       24
+      ],
+      [
+       11,
+       20
+      ]
+     ],
+     "slope": [
+      [
+       7,
+       20
+      ],
+      [
+       7,
+       21
+      ],
+      [
+       7,
+       22
+      ],
+      [
+       7,
+       23
+      ],
+      [
+       8,
+       20
+      ],
+      [
+       9,
+       20
+      ],
+      [
+       10,
+       20
+      ]
+     ]
+    },
+    "rule": "朝鏡頭的南、東外緣做欄杆（高 0.60，≤0.6 不擋視）；背鏡頭的西、北外緣做坡邊（格外側 0.5 由 +1 斜降到地面）。(7,24) 西坡邊＋南欄杆；(11,20) 北坡邊＋東欄杆",
+    "slope_sides": [
+     "W",
+     "N"
+    ],
+    "slope_run": 0.5,
+    "railing_h": 0.6,
+    "railings": [
+     {
+      "side": "S",
+      "from_world": [
+       -14.5,
+       7
+      ],
+      "to_world": [
+       -10,
+       7
+      ]
+     },
+     {
+      "side": "E_n",
+      "from_world": [
+       -10,
+       2.5
+      ],
+      "to_world": [
+       -10,
+       3
+      ]
+     },
+     {
+      "side": "E_s",
+      "from_world": [
+       -10,
+       6
+      ],
+      "to_world": [
+       -10,
+       7
+      ]
+     }
+    ],
+    "body_inset": {
+     "W": 0.5,
+     "N": 0.5
+    },
+    "occupancy_code": "e",
+    "hover": "不出現走格",
+    "sight": "不擋（欄杆 0.60、坡邊 ≤0.54）"
+   }
   },
   {
    "id": "T3",
@@ -1070,6 +1180,10 @@
    "blocks_move": true,
    "facing": "S",
    "rotY_deg": 0,
+   "mat_slots": {
+    "body": "stone",
+    "top": "ash"
+   },
    "note": null,
    "src": "hy_layout.py:32"
   },
@@ -1097,6 +1211,10 @@
    "blocks_move": true,
    "facing": "S",
    "rotY_deg": 0,
+   "mat_slots": {
+    "body": "stone",
+    "top": "ash"
+   },
    "note": null,
    "src": "hy_layout.py:32"
   },
@@ -1124,6 +1242,10 @@
    "blocks_move": true,
    "facing": "S",
    "rotY_deg": 0,
+   "mat_slots": {
+    "body": "stone",
+    "top": "ash"
+   },
    "note": null,
    "src": "hy_layout.py:32"
   },
@@ -1151,6 +1273,10 @@
    "blocks_move": true,
    "facing": "S",
    "rotY_deg": 0,
+   "mat_slots": {
+    "wall": "mud",
+    "roof": "thatch"
+   },
    "note": "門南 c4（gen_huiyao.py:73 off 4.5）；GD-12",
    "src": "hy_layout.py:37"
   },
@@ -1178,7 +1304,11 @@
    "blocks_move": true,
    "facing": "S",
    "rotY_deg": 0,
-   "note": "GD-11；差役視野 10 格",
+   "mat_slots": {
+    "body": "wood",
+    "roof": "tile"
+   },
+   "note": "GD-11；差役視野 10 格；名稱「灰窯稅卡」UIUX U5 同意，待本地化編輯確認",
    "src": "hy_layout.py:37"
   },
   {
@@ -1205,7 +1335,12 @@
    "blocks_move": true,
    "facing": "S",
    "rotY_deg": 0,
-   "note": "現有可點「鐵匠爐」（stage3d_data.js:255）；不掀頂",
+   "mat_slots": {
+    "post": "wood",
+    "roof": "plank",
+    "fire": "fire"
+   },
+   "note": "S7 現況可點「鐵匠爐」（stage3d_data.js:255）；不掀頂；FORGE_OUT 光兼照後巷 R3（UIUX U4：兩座爐都留）",
    "src": "hy_layout.py:37"
   },
   {
@@ -1232,6 +1367,10 @@
    "blocks_move": true,
    "facing": "S",
    "rotY_deg": 0,
+   "mat_slots": {
+    "body": "stone",
+    "water": "water"
+   },
    "note": null,
    "src": "hy_layout.py:37"
   },
@@ -1259,7 +1398,12 @@
    "blocks_move": false,
    "facing": "S",
    "rotY_deg": 0,
-   "note": "柱在格邊 x=-3.0 與 x=+1.0（c19 西緣、c22 東緣），中間 4 格可走＝入口／出鎮口；見 questions Q-U3",
+   "mat_slots": {
+    "post": "wood",
+    "beam": "wood",
+    "sign": "plank"
+   },
+   "note": "柱在格邊 x=-3.0 與 x=+1.0（c19 西緣、c22 東緣），中間 4 格可走；柱高 4.20 擋到主角時只畫主角剪影（ghostOf），不淡出整座牌坊（UIUX U3）",
    "src": "gen_huiyao.py:119-121"
   },
   {
@@ -1286,6 +1430,9 @@
    "blocks_move": true,
    "facing": "E",
    "rotY_deg": 90,
+   "mat_slots": {
+    "body": "wood"
+   },
    "note": null,
    "src": "gen_huiyao.py:123"
   },
@@ -1313,8 +1460,12 @@
    "blocks_move": true,
    "facing": "S",
    "rotY_deg": 0,
-   "note": "TA 補位：GD-06「門口釘著委託板」；草稿未標座標",
-   "src": "TA"
+   "mat_slots": {
+    "board": "plank",
+    "post": "wood"
+   },
+   "note": "GD-06「門口釘著委託板」；(22,15) UIUX U12 同意；自由立牌（A5：向鏡頭傾斜正對）；名牌 16 px 不和鎮衙名牌擠",
+   "src": "TA＋UIUX U12"
   }
  ],
  "fences": [
@@ -2085,7 +2236,12 @@
    "radius": 3.0,
    "color": "#e0863a",
    "night_lit": 1.0,
-   "note": "戶外爐棚火；room=0，不寫進鐵鋪室內格"
+   "note": "戶外爐棚火；room=0，不寫進鐵鋪室內格",
+   "lights_back_lane_R3": {
+    "cells_lit": 7,
+    "cells_walkable": 18,
+    "pct": 38.9
+   }
   }
  ],
  "heightmap": [
@@ -2147,11 +2303,11 @@
   "..f.................pp..................pf..",
   "..f.................pp..................pf..",
   "..f.....................................pf..",
-  "..f...................................pp.f..",
-  "..f.....AAAAs..................iiiii..pp.f..",
-  "..f.....AAAAs..........AAAA....iiiiipp...f..",
-  "..f.....AAAAs..AAAA....AAAA....iiiiipp...f..",
-  "..f............AAAA....AAAA....iiiii.....f..",
+  "..f....eeeee..........................pp.f..",
+  "..f....eAAAAs..................iiiii..pp.f..",
+  "..f....eAAAAs..........AAAA....iiiiipp...f..",
+  "..f....eAAAAs..AAAA....AAAA....iiiiipp...f..",
+  "..f....eeeee...AAAA....AAAA....iiiii.....f..",
   "..f.....AAAA...AAAA......................f..",
   "..f.....AAAA.............................f..",
   "..f.....AAAA........................AAAA.f..",
@@ -2171,7 +2327,8 @@
   "p": "物件擋走",
   "f": "木柵",
   "s": "石階（可走）",
-  "i": "鐵鋪室內格（細表見 gd05-smith-interior.json）"
+  "i": "鐵鋪室內格（細表見 gd05-smith-interior.json）",
+  "e": "台基邊（坡邊／欄杆，不可走、hover 不出走格；UIUX U6）"
  },
  "move_rule": "相鄰兩格高度不同且都不是石階 → 不可通行（崖面）；石階格可與兩側任一級相通",
  "night_lit": [
@@ -2212,6 +2369,77 @@
   "00000000000000000001001000000000000000000000",
   "00000000000000000000000000000000000000000000"
  ],
+ "material_slots_note": "每個物件的材質槽名都要在 params/stage1-params.json → material_slots 裡（tools/check_data.py 會查）",
+ "building_slots": {
+  "wall": "wall_mat 欄",
+  "roof": "tile 欄",
+  "door": "plank",
+  "wallcap": "wallcap",
+  "frame": "wood"
+ },
+ "fence_mat": "wood",
+ "lamp_mats": {
+  "post": "iron",
+  "lantern": "lamp_glow"
+ },
+ "terrace_mats": {
+  "top": "earth",
+  "cliff": "stone",
+  "stair": "stone",
+  "railing": "wood",
+  "slope": "stone"
+ },
+ "ground_slots": {
+  ".": "earth",
+  "m": "road",
+  "l": "lane",
+  "p": "plaza"
+ },
+ "ground_material": [
+  "............................................",
+  "............................................",
+  "............................................",
+  "............................................",
+  "............................................",
+  "............................................",
+  "............................................",
+  "............................................",
+  "............................................",
+  "...llllllllllllllllllllllllllllllllllllll...",
+  "...llllllllllllllllllllllllllllllllllllll...",
+  "............mmm............mmm..............",
+  "............mmm............mmm..............",
+  "............mmm............mmm..............",
+  "............mmm............mmm..............",
+  "............mmm.pppppppppp.mmm..............",
+  "............mmm.pppppppppp.mmm..............",
+  "...mmmmmmmmmmmmmppppppppppmmmmmmmmmmmmmmm...",
+  "...mmmmmmmmmmmmmppppppppppmmmmmmmmmmmmmmm...",
+  "...mmmmmmmmmmmmmppppppppppmmmmmmmmmmmmmmm...",
+  "............mmm.pppppppppp.mmm..............",
+  "............mmm.pppppppppp.mmm..............",
+  "............mmm....mmmm....mmm..............",
+  "............mmm....mmmm....mmm..............",
+  "............mmm....mmmm....mmm..............",
+  "............mmm....mmmmmmmmmmmmmmmmmmmmmm...",
+  "............mmm....mmmmmmmmmmmmmmmmmmmmmm...",
+  "............mmm....mmmm....mmm..............",
+  "............mmm....mmmm....mmm..............",
+  "............mmm....mmmm....mmm..............",
+  "............mmm....mmmm....mmm..............",
+  "............mmm....mmmm....mmm..............",
+  "...................mmmm.....................",
+  "...................mmmm.....................",
+  "...................mmmm.....................",
+  "...................mmmm....................."
+ ],
+ "ground_material_legend": {
+  ".": "地皮 ground",
+  "m": "街 street",
+  "l": "後巷 lane（R1）",
+  "p": "廣場 plaza"
+ },
+ "ground_material_note": "街道矩形（streets）彼此重疊；建地面時請用這張不重疊的格表（每格一種材質，廣場＞主街／中軸＞其他），按材質合併成一個 mesh。PR #50 白模的黑方塊就是重疊街道共面造成",
  "camera_clamp": {
   "view_radius_cells": 14.35,
   "ground": {
@@ -2256,7 +2484,7 @@
     11.5
    ],
    "mood": "day",
-   "check": "草稿畫面框 1×；看牌坊、中軸街、皮匠鋪東門、H3；名牌不擠"
+   "check": "草稿畫面框 1×；看牌坊（柱擋主角只剪影）、中軸街、皮匠鋪東門、H3；名牌不擠"
   },
   {
    "id": "V02",
@@ -2322,21 +2550,21 @@
    "id": "V05",
    "name": "石記鐵鋪室內（白天營業）",
    "want_cell": [
-    33.5,
-    22.5
+    32.5,
+    23.0
    ],
    "target_cell": [
-    33.5,
-    22.5
+    32.5,
+    23.0
    ],
    "clamped": false,
    "target_world": [
-    11.5,
+    10.5,
     0.0,
-    4.5
+    5.0
    ],
    "mood": "day",
-   "check": "貨品 ≥24 px、框 ≥32 px 不互疊；視野格對比 ≥3:1（影中）"
+   "check": "貨品框 ≥32 px、中心距 ≥32 不互疊；hover 跳 48×24 大圖（UI 層）；視野格對比 ≥3:1（影中）"
   },
   {
    "id": "V06",
@@ -2436,7 +2664,7 @@
     4.5
    ],
    "mood": "dusk",
-   "check": "台基 +1、台階前門格；回春藥鋪東門"
+   "check": "台基 +1、台階前門格；南／東欄杆、西／北坡邊看起來走不上去（U6）；回春藥鋪東門"
   },
   {
    "id": "V11",
@@ -2476,7 +2704,7 @@
     -4.0
    ],
    "mood": "day",
-   "check": "客棧二樓留位不蓋；B 型門 2 格寬問題（Q-U2）"
+   "check": "客棧二樓留位不蓋；B 型門第 1 段淨寬 1.0（Q-U2 製作人第 2 段再定）"
   }
  ],
  "self_check": {
@@ -2613,64 +2841,9 @@
    }
   ],
   "reachable_from_gate": 1190,
-  "walkable": 1203,
-  "unreachable_sample": [
-   [
-    7,
-    20
-   ],
-   [
-    7,
-    21
-   ],
-   [
-    7,
-    22
-   ],
-   [
-    7,
-    23
-   ],
-   [
-    7,
-    24
-   ],
-   [
-    8,
-    20
-   ],
-   [
-    8,
-    24
-   ],
-   [
-    9,
-    20
-   ],
-   [
-    9,
-    24
-   ],
-   [
-    10,
-    20
-   ],
-   [
-    10,
-    24
-   ],
-   [
-    11,
-    20
-   ],
-   [
-    11,
-    24
-   ]
-  ],
-  "unreachable_count": 13,
-  "unreachable_groups": {
-   "T2": 13
-  }
+  "walkable": 1190,
+  "unreachable_sample": [],
+  "unreachable_count": 0,
+  "unreachable_groups": {}
  }
 }

@@ -241,9 +241,23 @@
 .e3s-floor { z-index: 1; cursor: pointer; }
 .e3s-furn { z-index: 2; cursor: pointer; }
 .e3s-good { z-index: 3; width: 32px; height: 32px; cursor: pointer; box-sizing: border-box; }
-.e3s-good.hl { outline: 2px solid #e8c15a; outline-offset: -2px; }
+.e3s-good.hl { outline: 2px solid #c9a24a; outline-offset: -2px; }   /* B2b：TA hover_goods 佔位色，框住整個點擊框 */
 .e3s-npc { z-index: 4; cursor: pointer; }
-.e3s-tag { z-index: 7; transform: translate(-50%, -100%); white-space: nowrap; padding: 2px 8px; font-family: var(--serif); font-size: 16px; line-height: 20px; color: #f6f0e2; background: rgba(30, 24, 18, .88); border: 1px solid rgba(232, 193, 90, .8); pointer-events: none; display: none; }
+.e3s-tag { z-index: 7; white-space: nowrap; padding: 6px 10px; font-family: var(--serif); font-size: 16px; line-height: 20px; color: #f6f0e2; background: rgba(30, 24, 18, .92); border: 1px solid rgba(232, 193, 90, .8); pointer-events: none; display: none; text-align: center; }
+/* B2b 大圖彈窗（D 案）：48×24 原圖 2× 顯示（96×48，不糊）；品名 16 px；不接點擊（穿透） */
+.e3s-big { display: block; width: 96px; height: 48px; margin: 0 auto 4px; image-rendering: pixelated; }
+.e3s-pn { font-size: 16px; font-weight: 700; }
+.e3s-peye { font-size: 13px; color: #d8cdb5; margin-top: 2px; }
+.e3s-peye i { display: inline-block; width: 18px; height: 10px; margin-right: 5px; vertical-align: -1px; border-radius: 50%; border-bottom: 3px solid #5fbf6a; }
+.e3s-peye i.open { border: 3px solid #e2553f; background: radial-gradient(circle, #e2553f 0 2px, transparent 3px); }
+/* 視野格（TA vision_overlay：雙色框；琥珀虛線 5／4 段心對準格角） */
+.e3s-visw { z-index: 0; pointer-events: none; }
+.e3s-vis { position: absolute; left: 0; top: 0; pointer-events: none; display: none; overflow: visible; }
+.e3s-vis polygon { fill: none; stroke-linejoin: miter; }
+.e3s-vis .vo { stroke-width: 6; } .e3s-vis .vi { stroke-width: 2; }
+.e3s-vis .v-zhu .vo { stroke: #4a0e08; } .e3s-vis .v-zhu .vi { stroke: #ffc8b8; }
+.e3s-vis .v-amber polygon { stroke-dasharray: 5 4; stroke-dashoffset: 2.5; } .e3s-vis .v-amber .vo { stroke: #3a2200; } .e3s-vis .v-amber .vi { stroke: #ffe08a; }
+.e3s-vis .v-hatch .vf { fill: url(#e3hatch); stroke: none; } .e3s-vis .v-hatch .vo { stroke: #111111; } .e3s-vis .v-hatch .vi { stroke: #f4efe4; }
 .e3s-price.short { color: #e2553f; }
 .e3s-go { font-size: 13px; color: #d8cdb5; }
 .e3s-card { font-size: 13px; color: #d8cdb5; margin-top: 2px; }
@@ -269,3 +283,11 @@
 .e3s-fly { position: fixed; z-index: 60; width: 32px; height: 32px; image-rendering: pixelated; pointer-events: none; }
 .e3s-coin { position: fixed; z-index: 60; font: 700 15px/18px var(--serif); color: #e2553f; pointer-events: none; animation: e3coin .9s ease-out forwards; }
 @keyframes e3coin { 0% { transform: translateY(0); } 25% { transform: translateY(-8px); } 100% { transform: translateY(-14px); opacity: 0; } }
+
+/* 第 1 段 B2b（只在 ?art=3e）：灰窯鎮 6 棟的面板原地打開——縮成 0.7 倍靠右，左邊與下方看得到街景（版面待 UIUX） */
+.e3-bldwin { position: absolute; right: 0; top: 0; width: 557px; height: 491px; overflow: hidden; z-index: 30; background: #171512; border-left: 2px solid var(--line-soft, #3a342c); border-bottom: 2px solid var(--line-soft, #3a342c); box-shadow: -6px 6px 18px rgba(0,0,0,.6); }
+.e3-bldin { position: absolute; left: 0; top: 0; width: 796px; height: 702px; transform: scale(.7); transform-origin: 0 0; }
+.e3-bldx { position: absolute; right: 6px; top: 6px; z-index: 40; height: 26px; font-weight: 700; }
+.e3-walk { position: absolute; left: 0; top: 0; width: 796px; cursor: pointer; }
+.e3-walkcell { position: absolute; display: none; pointer-events: none; overflow: visible; }
+.e3-walkcell polygon { fill: rgba(240, 230, 200, .14); stroke: #efe4c4; stroke-width: 1.5; }
