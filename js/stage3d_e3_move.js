@@ -1,0 +1,374 @@
+/* 《山海錄》v2 大關②（只在 ?art=3e、66×54 佈局；&lay=44 舊版面回歸模式不生效）：點地移動＋WASD＋目的地／意圖標記＋互動目標＋確認條。
+ * 依據：ALIGN-v2 §14 ②-4／②-5、uiux.md §9.2.1／9.2.2／9.2.4／9.7／9.10（2026-12-02）。
+ * ・尋路：八向 A*，斜走成本 1.414；不切牆角＝斜走時兩個相鄰的正交格都要可走（canStep，WASD 與點地共用同一個函式）。
+ * ・格：鎮上照佈局 occupancy（. 與 s）＋高度規則（js/stage3d_e3.js pass）；鐵鋪室內照室內 JSON 的可站格與門格（js/stage3d_e3_shop.js standable）。兩者同一張全域格。
+ * ・主角 0.22 秒／格（斜 ×1.414），動畫每幀 110 ms（4 幀＝2 格）；移動不經遮罩（M8）。NPC 是移動障礙：每 ≤250 ms 或下一格被佔時重算，被擋 >1.0 s 停下寫「被擋住了」。
+ * ・取消：右鍵地板、Esc、再點地板、點別的目標、鍵盤移動；最後一次輸入贏。選單開著時：點地只關選單；WASD 第一下只關選單、按住 150 ms 後才走。 */
+'use strict';
+
+(function () {
+  const L3 = window.SHL_LOCAL3D, X = L3 && L3._x, SD = window.SHL_STAGE3D_DATA, S3 = window.SHL_STAGE3D;
+  if (!X || !X.E3 || !SD || !SD.AREA.huiyao.lay66 || !X.v2) return;
+  const CFG = X.v2.CFG, A = SD.AREA.huiyao, [OX, OZ] = A.gO, G = () => window.SHL, K = () => window.SHL && window.SHL._k, now = () => performance.now();
+  const E = () => L3._e3, SHP = () => L3._shop, CL = () => X.v2.clock;
+  const key = (c, r) => c + ',' + r, cx = (c) => c - OX + 0.5, cz = (r) => r - OZ + 0.5, cellOf = (x, z) => [Math.floor(x + OX), Math.floor(z + OZ)];
+  const fmt = (t, o) => String(t).replace(/\{(\w+)\}/g, (m, k) => (o[k] === undefined ? m : o[k]));
+  const C3 = () => { const C = X.cur(); return C && C.W && C.W.a === 'huiyao' && C.W.A.lay66 && C.C.town !== undefined ? C : null; };
+  const px = (v) => Math.round(v) + 'px';
+
+  // ================== 格與尋路 ==================
+  const townOk = (c, r) => !!E() && E().walkable(c, r);
+  const roomOk = (c, r) => !!SHP() && !!SHP().standable && SHP().standable(c, r);
+  const okCell = (c, r) => townOk(c, r) || roomOk(c, r);
+  const passable = (a, b) => (townOk(a[0], a[1]) && townOk(b[0], b[1]) ? E().pass(a, b) : true);
+  let DYN = new Set();   // 這一刻被 NPC 佔的格（動態障礙）
+  const freeOk = (c, r) => okCell(c, r) && !DYN.has(key(c, r));
+  // 能不能從 a 走一步 (dx, dz)：斜走要兩個相鄰的正交格都可走（不切牆角）——點地 A* 與 WASD 共用
+  function canStep(a, dx, dz, ok) {
+    ok = ok || okCell; const b = [a[0] + dx, a[1] + dz];
+    if (!ok(b[0], b[1]) || !passable(a, b)) return false;
+    if (dx && dz) { const p = [a[0] + dx, a[1]], q = [a[0], a[1] + dz]; if (!ok(p[0], p[1]) || !ok(q[0], q[1]) || !passable(a, p) || !passable(a, q) || !passable(p, b) || !passable(q, b)) return false; }
+    return true;
+  }
+  const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+  const stepCost = (dx, dz) => (dx && dz ? CFG.move.diagCost : 1);
+  // 八向 A*：goals 一串格；ok 可換（動態障礙）；回傳含起點的格列，或 null
+  function astar(from, goals, ok, maxCost) {
+    ok = ok || okCell; if (!goals.length) return null;
+    const GS = new Set(goals.map((q) => key(q[0], q[1]))), D2 = CFG.move.diagCost - 1;
+    const h = (c, r) => goals.reduce((m, q) => { const dx = Math.abs(q[0] - c), dz = Math.abs(q[1] - r); return Math.min(m, Math.max(dx, dz) + D2 * Math.min(dx, dz)); }, 1e9);
+    const g = new Map([[key(from[0], from[1]), 0]]), prev = new Map([[key(from[0], from[1]), null]]), open = [[h(from[0], from[1]), 0, from[0], from[1]]];
+    let seq = 0; const closed = new Set();
+    while (open.length) {
+      let bi = 0; for (let i = 1; i < open.length; i++) { const a = open[i], b = open[bi]; if (a[0] < b[0] - 1e-9 || (Math.abs(a[0] - b[0]) < 1e-9 && a[1] < b[1])) bi = i; }
+      const [, , c, r] = open[bi]; open.splice(bi, 1); const k = key(c, r); if (closed.has(k)) continue; closed.add(k);
+      if (GS.has(k)) { const out = []; for (let q = [c, r]; q; q = prev.get(key(q[0], q[1]))) out.unshift(q); return out; }
+      DIRS.forEach(([dx, dz]) => {
+        const n = [c + dx, r + dz], nk = key(n[0], n[1]); if (closed.has(nk) || !canStep([c, r], dx, dz, ok)) return;
+        const ng = g.get(k) + stepCost(dx, dz); if (maxCost !== undefined && ng > maxCost + 1e-9) return;
+        if (!g.has(nk) || ng < g.get(nk) - 1e-9) { g.set(nk, ng); prev.set(nk, [c, r]); open.push([ng + h(n[0], n[1]), ++seq, n[0], n[1]]); }
+      });
+    }
+    return null;
+  }
+  const pathLen = (P) => { let L = 0; for (let i = 1; i < P.length; i++) L += stepCost(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); return L; };
+  function dynCells(C) {
+    const out = new Set(), add = (m) => { if (m && m.visible) { const q = cellOf(m.position.x, m.position.z); out.add(key(q[0], q[1])); } };
+    (C.W.npcs || []).forEach(add); (C.W.walkers || []).forEach(add);
+    if (SHP() && SHP().figs) SHP().figs().forEach((f) => add(SHP().fig(f.id)));
+    return out;
+  }
+  const pcCell = (W) => cellOf(W.pc.position.x, W.pc.position.z);
+
+  // ================== 標記層（目的地菱形、意圖標籤、不可達閃、互動目標、E 鍵提示） ==================
+  let LAY = null;
+  function ensure(C) {
+    if (LAY && LAY.parentNode === C.el) return LAY;
+    LAY = document.createElement('div'); LAY.className = 'e3m'; LAY.setAttribute('data-testid', 'e3m');
+    LAY.innerHTML = '<svg class="e3m-sv" width="796" height="520"><polygon class="e3m-dest" data-testid="e3m-dest" points=""/><polygon class="e3m-bad" data-testid="e3m-bad" points=""/></svg>' +
+      '<div class="e3m-lab" data-testid="e3m-lab"></div><div class="e3m-kt" data-testid="e3m-kt"></div><div class="e3m-ekey" data-testid="e3m-ekey">E</div>';
+    C.el.appendChild(LAY); return LAY;
+  }
+  function cellPoly(C, c, r) { const y = X.hAt(C.W, cx(c), cz(r)); return [[c - OX, r - OZ], [c - OX + 1, r - OZ], [c - OX + 1, r - OZ + 1], [c - OX, r - OZ + 1]].map((q) => X.scr(C.W, q[0], y, q[1])); }
+  const ptsOf = (P) => P.map((q) => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ');
+  const MK = { dest: null, intent: null, voidUntil: 0, bad: null, badUntil: 0, fadeUntil: 0 };
+  function drawMarks() {
+    const C = C3(); if (!C) return; const L = ensure(C), d = L.querySelector('.e3m-dest'), lab = L.querySelector('.e3m-lab'), b = L.querySelector('.e3m-bad'), t = now();
+    if (MK.dest && (MK.fadeUntil === 0 || t < MK.fadeUntil)) {
+      const P = cellPoly(C, MK.dest[0], MK.dest[1]); d.setAttribute('points', ptsOf(P)); d.style.display = '';
+      d.classList.toggle('void', t < MK.voidUntil); d.classList.toggle('fade', MK.fadeUntil > 0); d.dataset.cell = MK.dest.join(',');
+      if (MK.intent) { lab.style.display = 'block'; lab.textContent = (MK.intent.danger ? '⚠ ' : '') + MK.intent.text; lab.classList.toggle('danger', !!MK.intent.danger); lab.classList.toggle('void', t < MK.voidUntil); const xs = P.map((q) => q[0]), ys = P.map((q) => q[1]); lab.style.left = px((Math.min(...xs) + Math.max(...xs)) / 2 - lab.offsetWidth / 2); lab.style.top = px(Math.min(...ys) - lab.offsetHeight - 6); }
+      else lab.style.display = 'none';
+    } else { d.style.display = 'none'; d.dataset.cell = ''; lab.style.display = 'none'; if (MK.fadeUntil && t >= MK.fadeUntil) { MK.dest = null; MK.intent = null; MK.fadeUntil = 0; } }
+    if (MK.bad && t < MK.badUntil) { b.setAttribute('points', ptsOf(cellPoly(C, MK.bad[0], MK.bad[1]))); b.style.display = ''; } else { b.style.display = 'none'; MK.bad = null; }
+    drawKT(C);
+  }
+  function setDest(cell, intent) { MK.dest = cell; MK.intent = intent || null; MK.fadeUntil = 0; MK.voidUntil = 0; drawMarks(); }
+  function clearDest() { MK.dest = null; MK.intent = null; MK.fadeUntil = 0; drawMarks(); }
+  function fadeDest() { if (MK.dest) { MK.fadeUntil = now() + CFG.pathing.markerFadeMs; setTimeout(drawMarks, CFG.pathing.markerFadeMs + 10); } drawMarks(); }
+  // 條件改變：轉灰、換原因字、1.5 s 後移除、不執行
+  function voidDest(why) { if (!MK.dest) return; MK.intent = { text: why }; MK.voidUntil = now() + 1500; MK.fadeUntil = now() + 1500; drawMarks(); setTimeout(drawMarks, 1520); }
+  function note(t, cls) { const k = K(); if (k) { k.log(t, cls); k.emit(); } }
+  function unreach(cell) {
+    MK.bad = cell; MK.badUntil = now() + CFG.pathing.unreachFlashMs; drawMarks(); setTimeout(drawMarks, CFG.pathing.unreachFlashMs + 10);
+    const C = C3(); if (C) { C.el.classList.add('cursor-blocked'); setTimeout(() => C.el.classList.remove('cursor-blocked'), CFG.pathing.unreachFlashMs); }
+    ST.unreach++; note(CFG.txt.unreach);
+  }
+
+  // ================== 主角移動 ==================
+  // MV：{ path, i（下一格索引）, seg, goal（目標格集合）, then, kind: 'click'|'key'|'auto', lock（G2 自動走：輸入鎖定、世界 1×）, plan（上次規劃時間）, blockT }
+  let MV = null; const ST = { last: now(), dir: [0, 1], dist: 0, unreach: 0, blocked: 0, keyStartAt: 0, moveStartAt: 0 };
+  const moving = () => !!MV;
+  function cancel(quiet) { if (!MV) { if (!quiet) clearDest(); return; } const m = MV; MV = null; if (m.seg) { snapTo(m.seg.to); } if (!quiet) clearDest(); if (m.onCancel) m.onCancel(); idlePose(); }
+  function snapTo(p) { const C = C3(); if (C) X.pcPose(p[0], p[1], ST.dir[0], ST.dir[1], null, 0); }
+  function idlePose() { const C = C3(); if (!C) return; const p = C.W.pc.position; X.pcPose(p.x, p.z, ST.dir[0], ST.dir[1], null, 0); }
+  // goTo：走到 goals 任一格；o.then（到了做）、o.intent（意圖標記標籤）、o.dest（菱形標在哪格；預設路徑終點）、o.lock、o.kind
+  function goTo(goals, o) {
+    o = o || {}; const C = C3(); if (!C) return null;
+    const from = MV && MV.seg ? MV.path[MV.i] : pcCell(C.W);
+    if (MV && !o.keep) { const m = MV; MV = null; if (m.onCancel) m.onCancel(); }
+    DYN = dynCells(C);
+    const gs = o.path ? [o.path[o.path.length - 1]] : goals.filter((q) => okCell(q[0], q[1]));
+    let path = o.path || astar(from, gs.filter((q) => !DYN.has(key(q[0], q[1]))), freeOk) || astar(from, gs);
+    if (!path) return null;
+    const cur = MV;   // 走到一半：先走完這一步（新路徑從這一步的終點開始）
+    MV = { path, i: 1, seg: null, goals: gs, then: o.then, onCancel: o.onCancel, kind: o.kind || 'click', lock: !!o.lock, plan: now(), blockT: 0, dist: ST.dist };
+    if (cur && cur.seg) { MV.path = [pcCell(C.W)].concat(path); MV.seg = cur.seg; MV.i = 1; }
+    const dest = o.dest || path[path.length - 1];
+    if (o.marker !== false) setDest(dest, o.intent); else clearDest();
+    if (path.length <= 1 && !MV.seg) { arrive(); return path; }
+    ST.moveStartAt = now(); X.redraw();
+    return path;
+  }
+  function arrive() {
+    const m = MV; MV = null; idlePose(); fadeDest();
+    const k = K(); if (m && m.then) m.then(); else if (k) k.emit();
+  }
+  function startSeg(C, n) {
+    const p = C.W.pc.position, dx = Math.sign(cx(n[0]) - p.x), dz = Math.sign(cz(n[1]) - p.z), cur = cellOf(p.x, p.z);
+    const ddx = n[0] - cur[0], ddz = n[1] - cur[1];
+    MV.seg = { from: [p.x, p.z], to: [cx(n[0]), cz(n[1])], dur: CFG.move.secPerCell * stepCost(ddx, ddz), t: 0 };
+    if (dx || dz) ST.dir = [dx, dz];
+  }
+  function frame(t) {
+    const dt0 = Math.min(0.25, (t - ST.last) / 1000); ST.last = t;   // 無顯卡掉幀時照現實時間走（上限 0.25 s，免得分頁切回來一步跳很遠）
+    const C = C3(); if (!C) return false;
+    keyFrame(C, t);
+    if (!MV) { drawMarksMaybe(t); return false; }
+    const sc = MV.lock ? 1 : CL().scale(), dt = dt0 * sc;
+    if (sc === 0) return false;   // 暫停中不走
+    if (!MV.seg) {
+      if (MV.i >= MV.path.length) { arrive(); return true; }
+      const n = MV.path[MV.i];
+      if (!MV.lock && (t - MV.plan >= CFG.pathing.replanMs || DYN.has(key(n[0], n[1])))) {   // M4：每 ≤250 ms 或下一格被佔時重算
+        DYN = dynCells(C); MV.plan = t;
+        if (DYN.has(key(n[0], n[1])) && MV.kind !== 'key') { const P = astar(pcCell(C.W), MV.goals.filter((q) => !DYN.has(key(q[0], q[1]))), freeOk); if (P && P.length > 1) { MV.path = P; MV.i = 1; } }
+      }
+      const n2 = MV.path[MV.i];
+      if (!MV.lock && DYN.has(key(n2[0], n2[1]))) {
+        MV.blockT += dt0 * 1000;
+        if (MV.blockT > CFG.pathing.blockedMs) { ST.blocked++; const m = MV; MV = null; idlePose(); clearDest(); note(CFG.txt.blocked); if (m.onCancel) m.onCancel('blocked'); }
+        return true;
+      }
+      MV.blockT = 0; startSeg(C, n2);
+    }
+    const s = MV.seg; s.t += dt; const u = Math.min(1, s.t / s.dur), x = s.from[0] + (s.to[0] - s.from[0]) * u, z = s.from[1] + (s.to[1] - s.from[1]) * u;
+    const W = C.W, moved = Math.hypot(x - W.pc.position.x, z - W.pc.position.z); ST.dist += moved;
+    X.pcPose(x, z, ST.dir[0], ST.dir[1], ST.dist, dt0);
+    if (u >= 1) { MV.seg = null; MV.i++; if (MV.kind === 'key') { if (MV.i >= MV.path.length) { MV = null; keyNext(C); if (!MV) idlePose(); } } else if (MV.i >= MV.path.length) arrive(); }
+    drawMarks(); return true;
+  }
+  let lastMk = 0; function drawMarksMaybe(t) { if (t - lastMk > 66) { lastMk = t; drawMarks(); } }
+  X.onFrame.push(frame);
+
+  // ================== 點地（M1／M3／M5／M7） ==================
+  function closeMenus() { const S = SHP(); if (S && S.closeMenu) S.closeMenu(); document.querySelectorAll('.o3menu').forEach((m) => m.remove()); }
+  const menuOpen = () => !!document.querySelector('.o3menu, .e3s-menu');
+  const blockedUI = () => !!(CL().why().some((w) => w !== 'key') || document.querySelector('.e3m-confirm') || (G2 && G2()));
+  // 地板按下：右鍵＝取消路徑；左鍵：選單開著＝只關選單；可走格＝規劃走過去（被佔＝最近空鄰格）；不可走＝不可達回饋
+  function floorDown(ev, cell) {
+    const C = C3(); if (!C) return false;
+    if (G2 && G2()) return true;
+    if (ev.button === 2) { cancel(); return true; }
+    if (menuOpen()) { closeMenus(); return true; }
+    if (blockedUI()) return true;   // M9：面板、戰鬥、對話開著
+    if (!cell || !okCell(cell[0], cell[1])) { unreach(cell || pcCell(C.W)); cancel(); return true; }
+    DYN = dynCells(C);
+    let goals = [cell];
+    if (DYN.has(key(cell[0], cell[1]))) goals = DIRS.map(([dx, dz]) => [cell[0] + dx, cell[1] + dz]).filter((q) => freeOk(q[0], q[1])).sort((a, b) => Math.hypot(a[0] - cell[0], a[1] - cell[1]) - Math.hypot(b[0] - cell[0], b[1] - cell[1])).slice(0, 1);
+    if (!goTo(goals, { dest: goals[0] })) { unreach(cell); cancel(); }
+    return true;
+  }
+
+  // ================== M2：按下前 150 ms 規則（剛闖進游標下的人不搶點擊） ==================
+  const DW = { x: -1, y: -1, since: new Map() };
+  const PERSON = '.fig[data-a=street], .e3s-npc, .o3w, [data-o3k=npc]';
+  function dwellScan() {
+    if (DW.x < 0) return; const t = now(), hit = new Set();
+    document.elementsFromPoint(DW.x, DW.y).forEach((e) => { const p = e.closest && e.closest(PERSON); if (p) hit.add(p); });
+    hit.forEach((p) => { if (!DW.since.has(p)) DW.since.set(p, t); });
+    Array.from(DW.since.keys()).forEach((p) => { if (!hit.has(p)) DW.since.delete(p); });
+  }
+  document.addEventListener('pointermove', (ev) => { DW.x = ev.clientX; DW.y = ev.clientY; dwellScan(); }, true);
+  setInterval(dwellScan, CFG.pathing.dwellRecalcMs);   // 游標靜止也每 ≤100 ms 重算（人走進走出）
+  const dwelled = (p) => DW.since.has(p) && now() - DW.since.get(p) >= CFG.pathing.dwellMs;
+  window.addEventListener('pointerdown', (ev) => {
+    const C = C3(); if (!C || !C.el.contains(ev.target) || ev._e3m) return;
+    if (G2 && G2() && !ev.target.closest('.e3m-g2')) { ev.preventDefault(); ev.stopImmediatePropagation(); return; }   // G2：只接 G2 的選項
+    const p = ev.target.closest && ev.target.closest(PERSON);
+    if (!p || dwelled(p)) return;
+    // 沒停滿 150 ms：落到下面那一層（貨、架、地板）
+    const under = document.elementsFromPoint(ev.clientX, ev.clientY).find((e) => !(e.closest && e.closest(PERSON)) && e.closest && e.closest('.e3s-good, .e3s-furn, .e3s-floor, .e3-walk, [data-testid=stage3d]'));
+    ev.preventDefault(); ev.stopImmediatePropagation(); ST.dwellSkip = (ST.dwellSkip || 0) + 1;
+    if (!under) return;
+    const q = new PointerEvent('pointerdown', { bubbles: true, cancelable: true, clientX: ev.clientX, clientY: ev.clientY, button: ev.button, buttons: ev.buttons }); q._e3m = 1;
+    if (under.closest('[data-testid=stage3d]') && !under.closest('.e3s-good, .e3s-furn, .e3s-floor')) { const r = C.el.querySelector('[data-testid=stage3d]').getBoundingClientRect(); floorDown(ev, E().screenCell(ev.clientX - r.left, ev.clientY - r.top)); return; }
+    under.dispatchEvent(q);
+  }, true);
+  // 走路中點別的東西（人、門、建築）＝取消路徑（最後一次輸入贏）
+  window.addEventListener('click', (ev) => { const C = C3(); if (!C || !MV || MV.lock) return; if (ev.target.closest && ev.target.closest('.lc3 [data-o3], .lc3 .bld, .lc3 .fig')) cancel(); }, true);
+
+  // ================== WASD（9.7 W1–W7、9.10） ==================
+  const KM = CFG.KEYMAP, held = new Map();   // key → 按下時間
+  let gate = 0;   // 選單開著時按下的那一次：按住 menuHoldMs 後才開始走（gate＝按下時間；0＝沒擋）
+  const dirKey = (k) => (KM.up.includes(k) ? 'up' : KM.down.includes(k) ? 'down' : KM.left.includes(k) ? 'left' : KM.right.includes(k) ? 'right' : null);
+  const isArrow = (k) => k.indexOf('arrow') === 0;
+  function screenBasis(C) {
+    const T = X.T(), m = C.W.cam.matrixWorld, r = new T.Vector3().setFromMatrixColumn(m, 0), f = new T.Vector3().setFromMatrixColumn(m, 2).negate();
+    const up = [f.x, f.z], rt = [r.x, r.z], n = (v) => { const l = Math.hypot(v[0], v[1]) || 1; return [v[0] / l, v[1] / l]; };
+    return { up: n(up), rt: n(rt) };
+  }
+  function heldDir(C) {
+    let u = 0, r = 0; held.forEach((t, k) => { const d = dirKey(k); if (d === 'up') u++; if (d === 'down') u--; if (d === 'right') r++; if (d === 'left') r--; });
+    if (!u && !r) return null;
+    const B = screenBasis(C), v = [B.up[0] * u + B.rt[0] * r, B.up[1] * u + B.rt[1] * r], a = Math.atan2(v[1], v[0]), k = Math.round(a / (Math.PI / 4));
+    const d = [Math.round(Math.cos(k * Math.PI / 4)), Math.round(Math.sin(k * Math.PI / 4))];
+    return { d, v };
+  }
+  function keyBlocked() {
+    const S = G() && G().state; if (!S) return true;
+    return !!(S.overlay || S.combat || S.event || S.townTab || CL().pauseKey() || (G2 && G2()) || document.querySelector('.e3m-confirm') || (L3._hint && L3._hint.p1open && L3._hint.p1open()));
+  }
+  function keyNext(C) {
+    if (!held.size || keyBlocked() || (gate && now() - gate < CFG.move.menuHoldMs)) return;
+    const h = heldDir(C); if (!h) return;
+    const c = pcCell(C.W); let d = h.d;
+    if (!canStep(c, d[0], d[1], freeOk)) {
+      if (d[0] && d[1]) { const alt = [[d[0], 0], [0, d[1]]].sort((p, q) => (q[0] * h.v[0] + q[1] * h.v[1]) - (p[0] * h.v[0] + p[1] * h.v[1])).find((q) => canStep(c, q[0], q[1], freeOk)); if (!alt) { ST.dir = d; idlePose(); return; } d = alt; }
+      else { ST.dir = d; idlePose(); return; }
+    }
+    MV = { path: [c, [c[0] + d[0], c[1] + d[1]]], i: 1, seg: null, goals: [], kind: 'key', plan: now(), blockT: 0 };
+    startSeg(C, MV.path[1]); ST.dir = d;
+    if (!ST.firstStepAt) ST.firstStepAt = now();
+  }
+  function keyFrame(C, t) { if (!MV && held.size) keyNext(C); }
+  window.addEventListener('keydown', (e) => {
+    const C = C3(); if (!C || (e.target && e.target.closest && e.target.closest('input,textarea,select'))) return;
+    const k = (e.key || '').toLowerCase(), d = dirKey(k);
+    if (G2 && G2()) return;   // G2：由 G2 的處理器吃鍵
+    if (d) {
+      if (menuOpen()) { if (isArrow(k)) return; if (!e.repeat) { closeMenus(); gate = now(); held.set(k, now()); } e.preventDefault(); return; }   // 選單開著：方向鍵只導覽；WASD 第一下只關選單
+      if (keyBlocked()) return;
+      e.preventDefault(); if (e.repeat && held.has(k)) return;
+      held.set(k, now()); ST.keyStartAt = now(); ST.firstStepAt = 0;
+      if (MV && MV.kind !== 'key') { if (MV.lock) return; const m = MV; clearDest(); if (m.seg) { MV = { path: [m.path[m.i - 1], m.path[m.i]], i: 1, seg: m.seg, goals: [], kind: 'key', plan: now(), blockT: 0 }; } else { MV = null; } if (m.onCancel) m.onCancel(); }   // 點地中按 W：同一幀清路徑與標記；在兩格之間就先走完這一步
+      if (!MV) keyNext(C);
+      return;
+    }
+    if (keyBlocked() || menuOpen()) return;
+    if (KM.interact.includes(k)) { e.preventDefault(); interact(C, false); }
+    else if (KM.menu.includes(k)) { e.preventDefault(); interact(C, true); }
+    else if (KM.cycle.includes(k) && KT.list.length > 1) { e.preventDefault(); KT.pick = (KT.pick + 1) % KT.list.length; drawKT(C, true); }
+    else if (k === 'escape' && MV && !MV.lock) { cancel(); }
+  }, true);
+  window.addEventListener('keyup', (e) => { const k = (e.key || '').toLowerCase(); held.delete(k); if (!held.size) gate = 0; });
+  window.addEventListener('blur', () => { held.clear(); gate = 0; });
+
+  // ================== 互動目標（W4）＋E／F（W5） ==================
+  const KT = { list: [], pick: 0, cur: null };
+  const PRI = { person: 0, goods: 1, shelf: 2, door: 3 };
+  function candidates(C) {
+    const W = C.W, c = pcCell(W), out = [], near = (q) => Math.max(Math.abs(q[0] - c[0]), Math.abs(q[1] - c[1])) <= 1 && !(q[0] === c[0] && q[1] === c[1]);
+    const S = SHP(), inShop = S && S.state && S.state().open;
+    if (inShop) {
+      S.figs().forEach((f) => { const m = S.fig(f.id), q = cellOf(m.position.x, m.position.z); if (near(q)) out.push({ kind: 'person', id: f.id, cell: q, el: C.el.querySelector('[data-testid="shopnpc-' + f.id + '"]') }); });
+      S.data.goods.forEach((g) => { const sh = (S.goods().find((x) => x.id === g.id) || {}).shown; if (sh && (near(g.cell_grid) || g.pick_cells_grid.some((q) => q[0] === c[0] && q[1] === c[1]))) out.push({ kind: 'goods', id: g.id, cell: g.cell_grid, el: C.el.querySelector('[data-testid="good-' + g.id + '"]') }); });
+    } else {
+      C.el.querySelectorAll('.fig[data-a=street]').forEach((e) => { const m = e._m3; if (!m || !m.visible) return; const q = cellOf(m.position.x, m.position.z); if (near(q)) out.push({ kind: 'person', id: e.getAttribute('data-v'), cell: q, el: e }); });
+      (A.lay44.buildings || []).forEach((b) => { const f = b.door.cell_front, dc = b.door.cell_inside; if ((f[0] === c[0] && f[1] === c[1]) || near(dc)) { const e = C.el.querySelector('[data-testid="bld-' + b.id + '"]'); if (e) out.push({ kind: 'door', id: b.id, cell: dc, el: e }); } });
+    }
+    const f = [c[0] + ST.dir[0], c[1] + ST.dir[1]];
+    out.forEach((o) => { o.face = o.cell[0] === f[0] && o.cell[1] === f[1] ? 0 : 1; o.d = Math.hypot(o.cell[0] - c[0], o.cell[1] - c[1]); o.ang = Math.atan2(o.cell[1] - c[1], o.cell[0] - c[0]); });
+    return out.sort((a, b) => a.face - b.face || a.d - b.d || PRI[a.kind] - PRI[b.kind]);
+  }
+  function drawKT(C, keepPick) {
+    const L = LAY; if (!L) return; const kt = L.querySelector('.e3m-kt'), ek = L.querySelector('.e3m-ekey');
+    const list = keepPick ? KT.list : candidates(C);
+    if (!keepPick) { const id = KT.cur && KT.cur.kind + KT.cur.id; KT.list = list.slice(); if (KT.cycled) KT.list.sort((a, b) => a.ang - b.ang); const i = KT.list.findIndex((o) => o.kind + o.id === id); KT.pick = KT.cycled && i >= 0 ? i : 0; }
+    else KT.cycled = true;
+    const o = KT.cur = KT.list[KT.pick] || null;
+    if (!o || !o.el || MV) { kt.style.display = 'none'; ek.style.display = 'none'; kt.dataset.v = ''; return; }
+    const er = C.el.getBoundingClientRect(), r = o.el.getBoundingClientRect();
+    kt.style.display = 'block'; kt.className = 'e3m-kt ' + o.kind; kt.dataset.v = o.kind + ':' + o.id; X.box(kt, r.left - er.left, r.top - er.top, r.width, r.height);
+    ek.style.display = 'block'; ek.style.left = px(r.left - er.left + r.width / 2 - ek.offsetWidth / 2); ek.style.top = px(r.top - er.top - ek.offsetHeight - 4);
+  }
+  function interact(C, menu) {
+    drawKT(C, KT.cycled); const o = KT.cur; if (!o) return false;
+    const S = SHP();
+    if (o.kind === 'goods') { if (menu) S.menu(o.id); else S.buy(o.id); return true; }   // 左鍵／E 永不偷搶打
+    if (o.kind === 'person' && S && S.state().open) { S.talk(o.id, menu); return true; }
+    o.el.click(); return true;   // 鎮上的人、門：等同左鍵（人＝小選單；門＝走到並進）
+  }
+  X.onLayout.push(() => { KT.cycled = false; const C = C3(); if (C) drawMarks(); });
+
+  // ================== 確認條（Q11 X2；9.2.4） ==================
+  // show({ anchor: () => 矩形, text: () => 預告字, onOk, onCancel, check: () => null|原因 })
+  let CF = null;
+  function confirmBar(o) {
+    const C = C3(); if (!C) return null; closeConfirm();
+    const e = document.createElement('div'); e.className = 'e3m-confirm'; e.setAttribute('data-testid', 'e3m-confirm');
+    e.innerHTML = '<div class="t" data-testid="e3m-confirm-text"></div><div class="b"><button data-a="ok" data-testid="e3m-ok">' + CFG.txt.ok + '</button><button data-a="no" data-testid="e3m-no">' + CFG.txt.cancel + '</button></div>';
+    const fr = document.createElement('div'); fr.className = 'e3m-crimebox'; fr.setAttribute('data-testid', 'e3m-crimebox');
+    C.el.appendChild(fr); C.el.appendChild(e);
+    CF = Object.assign({ el: e, fr, t0: now(), text: null, flashes: 0 }, o);
+    e.addEventListener('pointerdown', (ev) => { const b = ev.target.closest('button'); ev.preventDefault(); ev.stopPropagation(); if (!b) return; if (b.dataset.a === 'ok') okConfirm(); else closeConfirm('cancel'); });
+    CF.iv = setInterval(updConfirm, CFG.crime.previewRecalcMs); updConfirm();
+    return CF;
+  }
+  function updConfirm() {
+    const C = C3(), f = CF; if (!f || !C) return;
+    const why = f.check && f.check(); if (why) { closeConfirm('void', why); return; }
+    if (now() - f.t0 > CFG.crime.confirmTimeoutSec * 1000) { closeConfirm('timeout'); return; }
+    const t = f.text0 = f.textOf(), tx = f.el.querySelector('.t');
+    if (f.text !== null && t !== f.text && (f.rank ? f.rank() > f.rk : true)) { f.flashes++; f.el.classList.remove('flash'); void f.el.offsetWidth; f.el.classList.add('flash'); setTimeout(() => f.el && f.el.classList.remove('flash'), CFG.crime.flashMs); }
+    f.rk = f.rank ? f.rank() : 0; f.text = t; tx.textContent = t;
+    const r = f.anchor(), er = { w: 796, h: C.C.h || 520 }, w = f.el.offsetWidth, h = f.el.offsetHeight;
+    X.box(f.fr, r.x, r.y, r.w, r.h);
+    let y = r.y + r.h + 6; if (y + h > er.h - 8) y = r.y - h - 6;
+    f.el.style.left = px(Math.max(8, Math.min(er.w - 8 - w, r.x + r.w / 2 - w / 2))); f.el.style.top = px(Math.max(8, Math.min(er.h - 8 - h, y)));
+  }
+  function okConfirm() { const f = CF; if (!f) return; closeConfirm(null); if (f.onOk) f.onOk(); }
+  function closeConfirm(why, reason) {
+    const f = CF; if (!f) return; CF = null; clearInterval(f.iv); f.el.remove(); f.fr.remove();
+    if (why === 'timeout') note(CFG.txt.timeout); else if (why === 'void') note(reason); else if (why === 'cancel') note(CFG.txt.timeout);
+    if (why && f.onCancel) f.onCancel(why, reason);
+  }
+  window.addEventListener('keydown', (e) => {
+    if (!CF) return; const k = (e.key || '').toLowerCase();
+    if (KM.confirm.includes(k)) { e.preventDefault(); e.stopImmediatePropagation(); okConfirm(); }
+    else if (KM.cancel.includes(k)) { e.preventDefault(); e.stopImmediatePropagation(); closeConfirm('cancel'); }
+  }, true);
+
+  // ================== 鎮上右鍵／小選單的危險項（偷、搶、下手、扒）：走到目標旁停下 → 確認條（Q11） ==================
+  const DANGER = /偷|搶|下手|扒|劫/;
+  window.addEventListener('click', (ev) => {
+    const C = C3(), mi = ev.target.closest && ev.target.closest('.o3menu .o3mi'); if (!C || !mi || mi.getAttribute('aria-disabled') === 'true' || !DANGER.test(mi.textContent)) return;
+    ev.preventDefault(); ev.stopImmediatePropagation();
+    const menu = mi.closest('.o3menu'), go = mi.getAttribute('data-o3go'), npc = mi.getAttribute('data-o3npc'), h = menu._h, m3 = h && h._m3, label = mi.querySelector('span') ? mi.querySelector('span').textContent : mi.textContent;
+    menu.remove();
+    const press = (tid) => { const b = document.querySelector('[data-testid="' + tid + '"]'); if (b) b.click(); };
+    const run = () => { if (npc) { press('npc-' + npc); if (go !== 'npc-' + npc) press(go); } else press(go); };
+    const at = m3 ? cellOf(m3.position.x, m3.position.z) : pcCell(C.W);
+    const goals = DIRS.map(([dx, dz]) => [at[0] + dx, at[1] + dz]).filter((q) => okCell(q[0], q[1]));
+    const show = () => confirmBar({ anchor: () => (h && h.isConnected ? (() => { const er = C.el.getBoundingClientRect(), r = h.getBoundingClientRect(); return { x: r.left - er.left, y: r.top - er.top, w: r.width, h: r.height }; })() : { x: 380, y: 200, w: 32, h: 48 }),
+      textOf: () => label, check: () => (m3 && Math.max(Math.abs(cellOf(m3.position.x, m3.position.z)[0] - pcCell(C.W)[0]), Math.abs(cellOf(m3.position.x, m3.position.z)[1] - pcCell(C.W)[1])) > CFG.crime.farCells ? CFG.txt.void.far : null), onOk: run });
+    const kind = /搶/.test(label) ? 'rob' : /下手/.test(label) ? 'hit' : 'steal';
+    const near = goals.some((q) => q[0] === pcCell(C.W)[0] && q[1] === pcCell(C.W)[1]);
+    if (near || !goals.length) show(); else if (!goTo(goals, { then: show, intent: { text: CFG.txt.intent[kind], danger: true } })) show();
+  }, true);
+
+  // ================== 對外 ==================
+  let G2 = null;   // G2 是否開著（js/stage3d_e3_shop.js 設定）
+  X.move = {
+    CFG, okCell, canStep, astar, pathLen, goTo, cancel, moving, floorDown, setDest, clearDest, voidDest, confirmBar, closeConfirm, cellOf, cx, cz, pcCell: () => { const C = C3(); return C && pcCell(C.W); },
+    dyn: () => { const C = C3(); if (C) DYN = dynCells(C); return DYN; }, freeOk, menuOpen, closeMenus, note, setG2Probe: (f) => { G2 = f; },
+    drawMarks,
+  };
+  L3._move = Object.assign({}, X.move, {
+    state: () => ({ moving: !!MV, kind: MV && MV.kind, lock: MV && MV.lock, path: MV && MV.path.slice(), i: MV && MV.i, dest: MK.dest, intent: MK.intent && MK.intent.text, dir: ST.dir.slice(), unreach: ST.unreach, blocked: ST.blocked, dwellSkip: ST.dwellSkip || 0,
+      keyStartAt: ST.keyStartAt, firstStepAt: ST.firstStepAt, moveStartAt: ST.moveStartAt, held: Array.from(held.keys()), gate, kt: KT.cur && { kind: KT.cur.kind, id: KT.cur.id }, kts: KT.list.map((o) => o.kind + ':' + o.id), confirm: CF && { text: CF.text, flashes: CF.flashes } }),
+    candidates: () => { const C = C3(); return C ? candidates(C).map((o) => o.kind + ':' + o.id) : []; },
+    teleport: (c, r) => { const C = C3(); if (!C) return; cancel(true); X.pcPose(cx(c), cz(r), ST.dir[0], ST.dir[1], null, 0); C.W.pcAt = { loc: C.S.loc, p: [cx(c), cz(r)] }; },
+    confirmOk: okConfirm,
+  });
+})();

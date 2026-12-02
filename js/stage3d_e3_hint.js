@@ -35,7 +35,8 @@
       p2on: '全部標示', short: '差',
       spot: ['喂！你手裡拿的是什麼？'],                        // P2「發現你」——暫定（等文案）
       anon: '路人',                                           // 沒名字的路人、孩子：泡泡第一行
-      idle: ['今天窯口的煙又往東飄。', '聽說北邊的路不太平。', '這鍋粥再熬就糊了。', '鐵鋪的火一夜沒熄。'],   // 路人閒話——暫定（等文案）
+      idle: ['今天窯口的煙又往東飄。', '聽說北邊的路不太平。', '這鍋粥再熬就糊了。', '鐵鋪的火一夜沒熄。', '石記的鐵鎚這兩天便宜些。'],   // 路人閒話——暫定（等文案）
+      idleLog: ['聽說北邊的路不太平。', '石記的鐵鎚這兩天便宜些。'],   // 帶線索／任務／價格情報的閒話＝log:true，同步一行日誌（uiux §4、§9.3.4；大關② 併入）
     },
     // —— 以下屬大關②，本輪不實作，只先集中宣告（之後不要再散落寫死） ——
     dwellMs: 150, replanMs: 250, blockedMs: 1000, readyIdleSec: 10, confirmTimeoutSec: 5, graceTimeoutRealSec: 3, graceAdvanceGameSec: 15,
@@ -99,6 +100,7 @@
 
   // ================== 可互動物件清單（人、貨、門） ==================
   const SHOP = () => L3._shop, shopOpen = () => !!(SHOP() && SHOP().state().open);
+  const GO = SD.AREA.huiyao.gO || [22, 18];   // v2 大關②：格原點
   const DOORS = {}; ((SD.AREA.huiyao.lay44 || {}).buildings || []).forEach((b) => { DOORS[b.id] = b; });
   // 門框（世界外框）：門在牆面上，面南＝沿 x、面東＝沿 z
   function doorBox(C, id) {
@@ -112,7 +114,7 @@
       ['keeper', 'apprentice'].forEach((id) => { const m = S.fig && S.fig(id); if (m) out.push({ kind: 'person', key: 'shop:' + id, m, talk: true, act: true, x: m.position.x, z: m.position.z }); });
       S.goods().forEach((g) => { if (!g.shown || !g.rect) return; const e = C.el.querySelector('[data-testid="good-' + g.id + '"]'); out.push({ kind: 'goods', key: 'good:' + g.id, g, el: e, rect: { x: g.rect[0], y: g.rect[1], w: g.rect[2], h: g.rect[3] }, act: !(g.short > 0), x: null, z: null, d: null }); });
       // 貨的距離：用框心反查地板格（近似）
-      out.forEach((o) => { if (o.kind !== 'goods') return; const f = S.floorCell(o.rect.x + o.rect.w / 2, o.rect.y + o.rect.h); o.x = f ? f[0] - 21.5 : W.pc.position.x; o.z = f ? f[1] - 17.5 : W.pc.position.z; });
+      out.forEach((o) => { if (o.kind !== 'goods') return; const f = S.floorCell(o.rect.x + o.rect.w / 2, o.rect.y + o.rect.h); o.x = f ? f[0] - GO[0] + 0.5 : W.pc.position.x; o.z = f ? f[1] - GO[1] + 0.5 : W.pc.position.z; });
     } else {
       C.el.querySelectorAll('.fig[data-a=street]').forEach((e) => { const m = e._m3; if (m && m.visible) out.push({ kind: 'person', key: 'npc:' + e.getAttribute('data-v'), m, el: e, talk: true, act: true, x: m.position.x, z: m.position.z, id: e.getAttribute('data-v') }); });
       C.el.querySelectorAll('.walker').forEach((e) => { const m = e._m3, k = e.getAttribute('data-o3k'); if (m && m.visible && (k === 'walker' || k === 'kid')) out.push({ kind: 'person', key: k + ':' + m.id, m, el: e, talk: false, act: true, x: m.position.x, z: m.position.z }); });   // 路人、孩子：可互動（P2 會標）但不是可說話者（P3 不給）
@@ -319,6 +321,7 @@
     if (BUB[kind]) { BUB[kind].el.remove(); BUB[kind] = null; }
     const b = BUB[kind] = mkBub(kind, fig, text, o); BL.appendChild(b.el);
     if (kind === 'p2' && o && o.log) { const k = window.SHL && window.SHL._k; if (k) k.log(o.log); }   // P2：同步一行日誌（名字＋地點）
+    if (kind === 'p3' && o && o.log === true) { const k = window.SHL && window.SHL._k; if (k) { k.log(b.name + '：「' + b.text + '」'); ST.gossipLogged = (ST.gossipLogged || 0) + 1; } }   // 閒話 log:true：進日誌（不 emit，不打斷畫面）
     placeBubbles(C); return b;
   }
   const ov = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -373,7 +376,7 @@
     const q = ok[0]; if (!q) return;
     const L = q.id && window.SHL_LORE && window.SHL_LORE.NPC[q.id], lines = ((L && L.greet) || CFG.txt.idle).filter((s) => [...s].length <= CFG.bubble.maxChars);
     const text = (lines.length ? lines : CFG.txt.idle)[idleN++ % (lines.length || CFG.txt.idle.length)];
-    COOL.set(q.key, t); lastIdle = t; say('p3', q.m, text, { key: q.key });
+    COOL.set(q.key, t); lastIdle = t; say('p3', q.m, text, { key: q.key, log: CFG.txt.idleLog.includes(text) });
   }
   setInterval(idleTick, CFG.idleBubbleTickMs);
   // 滑鼠停在泡泡上（泡泡不接點擊：用座標判斷）
@@ -391,6 +394,8 @@
   document.addEventListener('pointermove', (ev) => {
     const C = cur(); if (!C || !C.el.contains(ev.target)) return;
     setCursor(C, cursorOf(C, ev.target, ev));
+    const fu = ev.target.closest && ev.target.closest('.e3s-furn');   // v2 大關②：架／櫃檯＝將站的菱形格（站位格）
+    if (fu && SHOP() && SHOP().standOf) { const c = SHOP().standOf(fu.dataset.v), k = c ? 'dest:' + c.join(',') : null; if (k !== (ST.hover && ST.hover.key)) { ST.hover = c ? { kind: 'dest', key: k, poly: [[c[0], c[1]], [c[0] + 1, c[1]], [c[0] + 1, c[1] + 1], [c[0], c[1] + 1]].map((q) => SHOP().cellPt(q[0] - 0.5, q[1] - 0.5)) } : null; render(C); } return; }
     const fl = ev.target.closest && ev.target.closest('.e3s-floor');   // 室內地板：將站的菱形格
     if (fl && SHOP()) { const r = C.el.getBoundingClientRect(), c = SHOP().floorCell(ev.clientX - r.left, ev.clientY - r.top); const k = c ? 'dest:' + c.join(',') : null; if (k !== (ST.hover && ST.hover.key)) { ST.hover = c ? { kind: 'dest', key: k, poly: [[c[0], c[1]], [c[0] + 1, c[1]], [c[0] + 1, c[1] + 1], [c[0], c[1] + 1]].map((q) => SHOP().cellPt(q[0] - 0.5, q[1] - 0.5)) } : null; render(C); } }
   }, true);
@@ -410,6 +415,24 @@
   }, 250);
 
   // ================== 掛上排版與每幀 ==================
+  // PR #55 複審 N2（併入大關②）：名牌（人）、地標牌（房子、小地點）互相避讓，間距 ≥4 px；被擋到的（較下面那一個）往下推。地標牌也讓開 P3 腳下環
+  const TAGGAP = 4;
+  function untangle(C) {
+    const er = C.el.getBoundingClientRect(), vis = (e) => { const cs = getComputedStyle(e); return cs.display !== 'none' && cs.visibility !== 'hidden' && e.offsetWidth; };
+    const tags = Array.from(C.el.querySelectorAll('.bld > span, [data-a=spot], .fig[data-a=street] > span')).filter(vis);
+    tags.forEach((e) => { if (e._n2) { e.style.translate = ''; e._n2 = 0; } });
+    const rings = SV3 ? Array.from(SV3.querySelectorAll('ellipse')).map((q) => q.getBoundingClientRect()).filter((r) => r.width).map((r) => ({ x: r.left - er.left, y: r.top - er.top, w: r.width, h: r.height })) : [];
+    const R = tags.map((e) => { const r = e.getBoundingClientRect(); return { e, x: r.left - er.left, y: r.top - er.top, w: r.width, h: r.height, land: !e.closest('.fig') }; }).sort((a, b) => a.y - b.y || a.x - b.x);
+    const hit = (a, b) => a.x < b.x + b.w + TAGGAP && b.x < a.x + a.w + TAGGAP && a.y < b.y + b.h + TAGGAP && b.y < a.y + a.h + TAGGAP;
+    const placed = []; let moved = 0;
+    R.forEach((q) => {
+      let dy = 0;
+      for (let k = 0; k < 12; k++) { const r = { x: q.x, y: q.y + dy, w: q.w, h: q.h }, o = placed.find((p) => hit(r, p)) || (q.land && rings.find((p) => hit(r, p))); if (!o) break; dy = o.y + o.h + TAGGAP - q.y; }
+      if (dy) { q.e.style.translate = q.e.matches('[data-a=spot]:not(.e3fix)') ? 'var(--cx, 0px) calc(var(--cy, 0px) + ' + Math.round(dy) + 'px)' : '0 ' + Math.round(dy) + 'px'; q.e._n2 = dy; moved++; }   // 小地點牌本身吃鏡頭平移（--cx／--cy），要疊上去
+      placed.push({ x: q.x, y: q.y + dy, w: q.w, h: q.h });
+    });
+    ST.n2 = { tags: R.length, moved };
+  }
   X.onLayout.push((C0) => {
     const C = cur(); if (!C || C !== C0) { if (LAY) LAY.style.display = 'none'; return; }
     C.W.post.after = after;
@@ -417,8 +440,23 @@
     if (!ST.seen.has(sk)) { ST.seen.add(sk); ST.preview = now() + CFG.p2PreviewSec * 1000; setTimeout(() => { const C2 = cur(); if (C2) render(C2); }, CFG.p2PreviewSec * 1000 + 20); }
     if (ST.hover && ST.hover.el && !ST.hover.el.isConnected) ST.hover = null;
     render(C);
+    untangle(C);
   });
   X.onFrame.push((t) => { const C = cur(); if (!C || !LAY || t - (ST.lastF || 0) < CFG.frameMs) return false; ST.lastF = t; const p = C.W.pc.position, s = p.x.toFixed(3) + p.z.toFixed(3) + (C.W.tgt || []).join() + (ST.preview > now()); if (s !== ST.pf || BUB.p1 || BUB.p2 || BUB.p3 || (ST.hover && ST.hover.kind === 'person')) { ST.pf = s; render(C); } return false; });
+
+  // ================== 大關②：P2「發現你」擴到鐵鋪室內以外（鎮上的店：面板裡偷被抓＝那棟的人頭上 P2 泡泡＋日誌） ==================
+  if (window.SHL_BLACK && window.SHL_BLACK.uiAct && !window.SHL_BLACK._p2) {
+    const B0 = window.SHL_BLACK, st0 = B0.uiAct; B0._p2 = 1;   // 面板的偷／扒走 black.js uiAct('steal:N'／'pick'）：包一層，被抓（回傳 ok＝false）才出泡泡
+    B0.uiAct = function (v) {
+      const S = window.SHL && window.SHL.state, bid = S && S.townTab, r = st0.apply(this, arguments);
+      const C = cur(); if (!C || !/^(steal|pick)/.test(String(v)) || !r || typeof r !== 'object' || r.ok) return r;
+      const D = window.SHL_DATA, npc = bid && D.BUILDINGS[bid] && D.BUILDINGS[bid].npc, e = npc ? C.el.querySelector('.fig[data-a=street][data-v="' + npc + '"]') : null, fig = e && e._m3;
+      const where = bid ? D.BUILDINGS[bid].name : D.NODES[S.loc].name, name = fig ? nameOf(fig) : (npc && D.NPCS[npc] ? D.NPCS[npc].name : CFG.txt.anon);
+      if (fig) say('p2', fig, CFG.txt.spot[0], { name, log: name + '（' + where + '）：「' + CFG.txt.spot[0] + '」' });
+      else { const k = window.SHL._k; k.log(name + '（' + where + '）：「' + CFG.txt.spot[0] + '」'); }
+      ST.p2spots = (ST.p2spots || 0) + 1; return r;
+    };
+  }
 
   // ================== 對外（店裡掛點、測試） ==================
   L3._hint = {
@@ -432,6 +470,8 @@
     render: () => { const C = cur(); if (C) render(C); },
     idle: (t) => { if (t !== undefined) ST.lastIn = t; return { lastIn: ST.lastIn, pulses: ST.pulses || 0, pulsing: ST.pulseUntil > now() }; },
     count: () => { const C = cur(); return C ? items(C).length : 0; }, ranked: () => { const C = cur(); return C ? items(C).sort(rank).map((o) => o.key) : []; },
+    p1open: () => !!BUB.p1, p2spots: () => ST.p2spots || 0, gossipLogged: () => ST.gossipLogged || 0,
+    untangle: () => { const C = cur(); if (C) untangle(C); return ST.n2; }, n2: () => ST.n2,
     nameOf, tick: idleTick, resetIdle: () => { COOL.clear(); lastIdle = -1e9; },
     state: () => ({ p2: ST.p2, preview: ST.preview > now(), mode: ST.mode, marks: ST.marks.slice(), p1: ST.p1, outline: ST.outline.length, drawn: ST.drawn || 0, cursor: ST.cursor, w: divNow(),
       bubbles: ['p1', 'p2', 'p3'].filter((k) => BUB[k] && !BUB[k].hidden).length, bub: ['p1', 'p2', 'p3'].map((k) => BUB[k] && { kind: k, text: BUB[k].text, life: BUB[k].life, alive: BUB[k].alive, hidden: !!BUB[k].hidden }) }),

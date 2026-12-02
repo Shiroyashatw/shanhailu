@@ -137,7 +137,9 @@
   }
   const hidden = (L) => L.k === 'off' || L.k === 'in';
   let K0 = 0, KA = 0, KS = 1;   // 測試用的快轉：時鐘＝K0 + (now − KA)×KS
-  const clock = () => (S3.fx ? K0 + (performance.now() - KA) * KS : 0);
+  let WS = 1;   // v2 大關②（?art=3e，js/stage3d_e3_v2.js）：世界倍率（暫停＝0、右鍵選單慢動作 0.2／0.5）；換倍率時重設起點，位置不跳
+  const clock = () => (S3.fx ? K0 + (performance.now() - KA) * KS * WS : 0);
+  const worldScale = (s) => { if (s === WS) return; const now = performance.now(); K0 = clock(); KA = now; WS = s; };
   function capOf(W) {
     const F = FOLK[W.a], b = F.busy, md = W.mood || ['day', 'clear', 10];
     if (F.still && F.still(W)) return 0;   // DEV-ART3-l：出事時街上沒有路人（渡陰關的獸潮）
@@ -376,7 +378,7 @@
     });
   });
 
-  X.folk = { walkersOn, walker, seat, posOf, step, has };
+  X.folk = { walkersOn, walker, seat, posOf, step, has, worldScale, clock };
   // 測試用（SHL_FOLK.state()：路人每人一列、上限、進出的演出；speed(k)：路人的時鐘快轉 k 倍）
   window.SHL_FOLK = {
     data: FOLK, stats,
@@ -392,5 +394,6 @@
       };
     },
     speed(k) { const now = performance.now(); K0 = clock(); KA = now; KS = k || 1; },
+    worldScale: () => WS,
   };
 })();

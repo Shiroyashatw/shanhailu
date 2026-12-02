@@ -42,7 +42,7 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
   const devLine = ['再一句也還是', '只有一個閒話泡泡'].join('');
   check('F3：js/ 底下沒有開發用字「' + devLine + '」', fs.readdirSync(path.join(ROOT, 'js')).filter((f) => f.endsWith('.js')).every((f) => !fs.readFileSync(path.join(ROOT, 'js', f), 'utf8').includes(devLine)));
 
-  const srv = await serve(), base = 'http://127.0.0.1:' + srv.address().port + '/index.html?seed=7&fresh=1&origin=drifter&art=3e&fx=0';
+  const srv = await serve(), base = 'http://127.0.0.1:' + srv.address().port + '/index.html?seed=7&fresh=1&origin=drifter&art=3e&lay=44&fx=0';   // v2 大關②：釘在 44×36（斷言綁舊座標）
   const browser = await chromium.launch(), errs = [];
   const open = async (vp) => {
     const ctx = await browser.newContext({ viewport: vp || { width: 1280, height: 720 } }); await ctx.addInitScript(noProbe);

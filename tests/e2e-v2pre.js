@@ -16,7 +16,7 @@ const noProbe = () => { let v; Object.defineProperty(window, 'SHL_STAGE3D', { co
 const at = (page, hour, loc) => page.evaluate(([hour, loc]) => { const G = window.SHL, S = G.state; S.t = Math.floor(S.t / 1440) * 1440 + hour * 60; window.SHL_TIME._force({ wx: 'clear' }); S.loc = loc || 'huiyao'; S.townTab = null; S.street = null; S.overlay = null; S.scene = window.SHL_DATA.PLACES[S.loc] ? 'town' : 'wild'; G._k.emit(); }, [hour, loc]);
 
 (async () => {
-  const srv = await serve(), url = 'http://127.0.0.1:' + srv.address().port + '/index.html?seed=7&fresh=1&origin=drifter&art=3e&fx=0';
+  const srv = await serve(), url = 'http://127.0.0.1:' + srv.address().port + '/index.html?seed=7&fresh=1&origin=drifter&art=3e&lay=44&fx=0';   // v2 大關②：釘在 44×36（斷言綁舊座標）
   const browser = await chromium.launch(), errs = [];
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }); await ctx.addInitScript(noProbe);
   const p = await ctx.newPage(); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); p.on('pageerror', (e) => errs.push(String(e)));

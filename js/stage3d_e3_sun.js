@@ -13,7 +13,7 @@
 (function () {
   const L3 = window.SHL_LOCAL3D, X = L3 && L3._x, SD = window.SHL_STAGE3D_DATA, S3 = window.SHL_STAGE3D;
   if (!X || !X.E3 || !SD || !SD.AREA.huiyao.lay44 || !window.SHL_E3_JSON) return;
-  const LY = SD.AREA.huiyao.lay44, IN = window.SHL_E3_JSON('data/stage1/gd05-smith-interior.json'), ATL = window.SHL_E3_JSON('data/stage1/atlas/resident_atlas.json');
+  const LY = SD.AREA.huiyao.lay44, IN = window.SHL_E3_JSON(SD.AREA.huiyao.lay66 ? 'data/stage1/gd05-smith-interior-v2.json' : 'data/stage1/gd05-smith-interior.json'), ATL = window.SHL_E3_JSON('data/stage1/atlas/resident_atlas.json');
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, f) => a + (b - a) * f;
   // ---- 開關／常數（TA §10.2、§10.4；走這張表，不寫死在各處） ----
   const CFG = {
@@ -32,18 +32,19 @@
   const stats = { redraw: 0, bake: 0, fades: 0, hard: 0, phaseUpd: 0, writes: 0, lastBakeMs: 0 };
 
   // ---- 地面格（佈局的 60×52 地面，格 = 1 單位；x＝c−22、z＝r−18） ----
-  const GD = LY.coords.ground, GW = GD.w, GH = GD.d, gx = (x) => Math.floor(x + 22) - GD.c0, gz = (z) => Math.floor(z + 18) - GD.r0;
+  const [OX, OZ] = LY.O || [22, 18];   // v2 大關②：格原點從佈局讀
+  const GD = LY.coords.ground, GW = GD.w, GH = GD.d, gx = (x) => Math.floor(x + OX) - GD.c0, gz = (z) => Math.floor(z + OZ) - GD.r0;
   const DOORF = new Uint8Array(GW * GH);
   LY.buildings.forEach((b) => [b.door.cell_front, b.door.cell_front_out].forEach((q) => { if (q) { const i = q[0] - GD.c0, j = q[1] - GD.r0; if (i >= 0 && j >= 0 && i < GW && j < GH) DOORF[j * GW + i] = 1; } }));
   const LIT = new Float32Array(GW * GH);   // 屋外 night_lit（佈局 44×36：'1'＝1.0、'0'＝0）
   LY.night_lit.forEach((row, r) => { for (let c = 0; c < row.length; c++) { const i = c - GD.c0, j = r - GD.r0; if (i >= 0 && j >= 0 && i < GW && j < GH) LIT[j * GW + i] = +row[c] ? 1 : 0; } });
-  const ROOM = { c0: 31, r0: 21 };   // 鐵鋪室內 5×4（gd05 lit_map）
+  const ROOM = IN ? { c0: IN.door.cell_grid[0] - IN.door.cell_local[0], r0: IN.door.cell_grid[1] - IN.door.cell_local[1], w: IN.grid[0].length, h: IN.grid.length } : { c0: 31, r0: 21, w: 5, h: 4 };   // 鐵鋪室內（lit_map；v1 5×4、v2 12×10）
 
   // 施影者高度場（佈局的牆、窯堆、台地；家具與人不投影）
   function heightAt(W, x, z) {
     let h = X.hAt(W, x, z);
     LY.buildings.forEach((b) => { if (x >= b.world_min[0] && x <= b.world_max[0] && z >= b.world_min[1] && z <= b.world_max[1]) h = Math.max(h, (b.base_y || 0) + b.wall_h); });
-    LY.props.forEach((p) => { if (!/^kiln/.test(p.id)) return; const f = p.footprint, x0 = f.c0 - 22, z0 = f.r0 - 18; if (x >= x0 && x <= x0 + f.w && z >= z0 && z <= z0 + f.d) h = Math.max(h, p.height); });
+    LY.props.forEach((p) => { if (!/^kiln/.test(p.id)) return; const f = p.footprint, x0 = f.c0 - OX, z0 = f.r0 - OZ; if (x >= x0 && x <= x0 + f.w && z >= z0 && z <= z0 + f.d) h = Math.max(h, p.height); });
     return h;
   }
   // CPU 陰影格表：每格 1（受光）或下限（影內 0.70、門前 0.85）。只在換時段、天候、建場景時重建。
@@ -52,10 +53,10 @@
   let PRB = null;
   function gpuBake(W) {
     const T = X.T(), R = S3.renderer(); if (!R || !W.grounds || !W.cam || !W.cam.isOrthographicCamera) return null;
-    const t0 = performance.now(), PW = 800, PH = 520, x0 = GD.c0 - 22, z0 = GD.r0 - 18;
+    const t0 = performance.now(), PW = 800, PH = 520, x0 = GD.c0 - OX, z0 = GD.r0 - OZ;
     if (!PRB) { PRB = { rt: new T.WebGLRenderTarget(PW, PH), a: new Uint8Array(PW * PH * 4), b: new Uint8Array(PW * PH * 4) }; PRB.rt.texture.generateMipmaps = false; }
     // 探測鏡頭＝主鏡頭的複本（同一個斜 45° 正交方向），拉遠到看得到整片地面；只畫第 4 層（地面＋台地頂面、太陽、天光）
-    const c = W.A.cam, p = c.pitch * Math.PI / 180, yw = c.yaw || 0, cx = x0 + GW / 2, cz = z0 + GH / 2, hw = 44, hh = hw * PH / PW, cam = new T.OrthographicCamera(-hw, hw, hh, -hh, 1, 300);   // 跟主鏡頭同一個方向（camAt）
+    const c = W.A.cam, p = c.pitch * Math.PI / 180, yw = c.yaw || 0, cx = x0 + GW / 2, cz = z0 + GH / 2, hw = Math.max(44, GW * 0.73), hh = hw * PH / PW, cam = new T.OrthographicCamera(-hw, hw, hh, -hh, 1, 300);   // 跟主鏡頭同一個方向（camAt）
     cam.position.set(cx + Math.sin(yw) * Math.cos(p) * 120, Math.sin(p) * 120, cz + Math.cos(yw) * Math.cos(p) * 120); cam.lookAt(cx, 0, cz); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     if (R.shadowMap.needsUpdate) { R.setRenderTarget(PRB.rt); R.render(W.scene, W.cam); }   // 陰影圖先用主鏡頭（第 0 層）重畫：three 照「這次 render 的鏡頭」的層挑施影者
     W.grounds.concat([W.sun, W.hemi]).forEach((o) => o.layers.enable(4)); cam.layers.set(4);
@@ -75,7 +76,7 @@
   function bake(W, dir) {
     const t0 = performance.now(), G = new Float32Array(GW * GH), hl = Math.hypot(dir[0], dir[2]) || 1, hx = dir[0] / hl, hz = dir[2] / hl, sl = dir[1] / hl;
     for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
-      const x = GD.c0 + i - 21.5, z = GD.r0 + j - 17.5, y0 = X.hAt(W, x, z);
+      const x = GD.c0 + i - OX + 0.5, z = GD.r0 + j - OZ + 0.5, y0 = X.hAt(W, x, z);
       let sh = false;
       for (let s = 0.1; s <= CFG.MAX_REACH && !sh; s += 0.1) if (heightAt(W, x + hx * s, z + hz * s) > y0 + s * sl + 0.02) sh = true;
       G[j * GW + i] = sh ? (DOORF[j * GW + i] ? CFG.DOOR_FLOOR : CFG.SHADOW_FLOOR) : 1;
@@ -85,12 +86,12 @@
   }
   const cellV = (A, i, j) => A[clamp(j, 0, GH - 1) * GW + clamp(i, 0, GW - 1)];
   function bil(A, x, z) {   // 雙線性（格心），人走過影邊在 1 格內漸變
-    const u = x + 22 - GD.c0 - 0.5, v = z + 18 - GD.r0 - 0.5, i = Math.floor(u), j = Math.floor(v), fu = u - i, fv = v - j;
+    const u = x + OX - GD.c0 - 0.5, v = z + OZ - GD.r0 - 0.5, i = Math.floor(u), j = Math.floor(v), fu = u - i, fv = v - j;
     return lerp(lerp(cellV(A, i, j), cellV(A, i + 1, j), fu), lerp(cellV(A, i, j + 1), cellV(A, i + 1, j + 1), fu), fv);
   }
   function litAt(W, x, z) {
-    const c = Math.floor(x + 22), r = Math.floor(z + 18), i = c - ROOM.c0, j = r - ROOM.r0;
-    if (IN && i >= 0 && j >= 0 && i < 5 && j < 4 && W.shell && z < W.shell.zF) return IN.lit_map[roomTable(W)][j][i];
+    const c = Math.floor(x + OX), r = Math.floor(z + OZ), i = c - ROOM.c0, j = r - ROOM.r0;
+    if (IN && i >= 0 && j >= 0 && i < ROOM.w && j < ROOM.h && W.shell && z < W.shell.zF) return IN.lit_map[roomTable(W)][j][i];
     return cellV(LIT, c - GD.c0, r - GD.r0);
   }
   // 室內 lit 表：打烊照遊戲的營業時辰（44×36 佈局的 A.shut 沒列鐵鋪）
@@ -265,7 +266,7 @@
   function doorTex(W) {
     const T = X.T(), d = new Uint8Array(GW * GH * 4); for (let i = 0; i < GW * GH; i++) d[i * 4 + 1] = DOORF[i] ? 255 : 0;
     const t = new T.DataTexture(d, GW, GH); t.magFilter = t.minFilter = T.NearestFilter; t.needsUpdate = true;
-    const u = U(); if (u.uShG.value && u.uShG.value.isDataTexture && u.uShG.value.image.width === GW) u.uShG.value.dispose(); u.uShG.value = t;   // 換區重造：舊的那張先收 u.uShGR.value.set(GD.c0 - 22, GD.r0 - 18, 1 / GW, 1 / GH);
+    const u = U(); if (u.uShG.value && u.uShG.value.isDataTexture && u.uShG.value.image.width === GW) u.uShG.value.dispose(); u.uShG.value = t; u.uShGR.value.set(GD.c0 - OX, GD.r0 - OZ, 1 / GW, 1 / GH);   // 換區重造：舊的那張先收（v2 大關②：uShGR 這句原本被併進註解、沒執行，補回）
   }
 
   // ---- R4：6 棟東門的門框亮邊（1 低解析 px #aea48f）、夜裡門縫 #ffb060×0.5 ----
@@ -326,20 +327,21 @@
   const LITK = { night: 1.0, dusk: 0.8, dawn: 0.5, day: 0.3 };   // 假設：各時段爐火／油燈加光的強度（lit 表只給級數）
   function roomLit(W) {
     const T = X.T();
-    if (!RL.uLit.value) { const t = new T.DataTexture(new Uint8Array(7 * 6 * 4), 7, 6); t.magFilter = t.minFilter = T.LinearFilter; RL.uLit.value = t; const o = IN.coords.world_origin; RL.uLitR.value = new T.Vector4(o[0] - 1, o[2] - 1, 1 / 7, 1 / 6); }
+    const TW = ROOM.w + 2, TH = ROOM.h + 2;   // v2 大關②：室內格數從 JSON 讀（v1 5×4→7×6、v2 12×10→14×12）
+    if (!RL.uLit.value) { const t = new T.DataTexture(new Uint8Array(TW * TH * 4), TW, TH); t.magFilter = t.minFilter = T.LinearFilter; RL.uLit.value = t; const o = IN.coords.world_origin; RL.uLitR.value = new T.Vector4(o[0] - 1, o[2] - 1, 1 / TW, 1 / TH); }
     RL.key = ''; litUpd(W); return { uLit: RL.uLit, uLitR: RL.uLitR, uLitK: RL.uLitK };
   }
   function litUpd(W) {
     const tb = roomTable(W), key = tb + W.phase; if (!RL.uLit.value || key === RL.key) return; RL.key = key;
     const L = IN.lit_map[tb], d = RL.uLit.value.image.data;
-    for (let j = 0; j < 6; j++) for (let i = 0; i < 7; i++) { const v = L[clamp(j - 1, 0, 3)][clamp(i - 1, 0, 4)]; d[(j * 7 + i) * 4] = Math.round(v * 255); d[(j * 7 + i) * 4 + 3] = 255; }
+    const TW = ROOM.w + 2, TH = ROOM.h + 2; for (let j = 0; j < TH; j++) for (let i = 0; i < TW; i++) { const v = L[clamp(j - 1, 0, ROOM.h - 1)][clamp(i - 1, 0, ROOM.w - 1)]; d[(j * TW + i) * 4] = Math.round(v * 255); d[(j * TW + i) * 4 + 3] = 255; }
     RL.uLit.value.needsUpdate = true; RL.uLitK.value = LITK[W.phase] || 0.3;
   }
   X.onLayout.push((C) => { if (C.W.shell) litUpd(C.W); });
 
   X.onBuild.push((W) => { if (W.A.lay44 && W.A.cam.ortho) { eastDoors(W); doorTex(W); } });
   X.onLayout.push((C) => { const E = C.W.eastDoor; if (E) E.slit.visible = C.W.phase === 'night'; });
-  X.sun = { heightAt, ghostMat, roomLit, ta, taUV, walkFrame, offscreen, bobbed, CFG, SUN, dir: (ph) => (SUN[ph] || SUN.day).d.slice(), grab, after, figMat, blobMat, blobs, figFx, bake, stats, shadeOf: (W, x, z) => figFx(W, x, z, new Float32Array(8)), busy: () => !!FADE };
+  X.sun = { atlas: ATL, heightAt, ghostMat, roomLit, ta, taUV, walkFrame, offscreen, bobbed, CFG, SUN, dir: (ph) => (SUN[ph] || SUN.day).d.slice(), grab, after, figMat, blobMat, blobs, figFx, bake, stats, shadeOf: (W, x, z) => figFx(W, x, z, new Float32Array(8)), busy: () => !!FADE };
   L3._sun = {
     CFG, SUN, stats,
     pause: () => { PAUSE = true; }, resume: () => { PAUSE = false; LAST = performance.now(); },   // G2 面板、暫停（P）之後接線

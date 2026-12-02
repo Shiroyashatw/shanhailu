@@ -22,3 +22,10 @@ atlas/resident_atlas.json atlas/resident_atlas.json
 atlas/resident_atlas_rgba.png atlas/resident_atlas_rgba.png
 LIST
 echo "data/stage1：10 個檔跟 TA $TA 相同"
+# v2 大關②：66×54 版面檔與鐵鋪室內 v2（TA 277b816，只新增檔）
+TA2=277b8163bf0d8520ef1cbb0ddb85a4029eae3cd8
+git cat-file -e "$TA2^{commit}" 2>/dev/null || git fetch -q origin assets/stage1-ta-2026-12-02
+for f in layout/tanyao-66x54-layout.json interior/gd05-smith-interior-v2.json; do
+  git show "$TA2:tools/stage1/$f" | cmp - "data/stage1/$(basename $f)" || { echo "data/stage1/$(basename $f) 跟 TA $TA2 $f 不同"; exit 1; }
+done
+echo "data/stage1：66×54 版面檔、鐵鋪室內 v2 跟 TA $TA2 相同"

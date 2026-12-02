@@ -27,7 +27,7 @@ function serve() {
   });
 }
 const noProbe = () => { let v; Object.defineProperty(window, 'SHL_STAGE3D', { configurable: true, get: () => v, set: (x) => { x.probe = () => {}; v = x; } }); };
-const Q = '?seed=7&fresh=1&origin=drifter&art=3e';
+const Q = '?seed=7&fresh=1&origin=drifter&art=3e&lay=44';   // v2 大關②：3e 預設改 66×54；這份的斷言綁 44×36 → &lay=44（同 &lay=b1 的做法）
 const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G.state; S.t = Math.floor(S.t / 1440) * 1440 + hour * 60; window.SHL_TIME._force({ wx: 'clear' }); S.loc = 'huiyao'; S.townTab = null; S.street = null; S.overlay = null; S.scene = 'town'; G._k.emit(); }, hour);
 const enter = (page) => page.evaluate(() => { const L = window.SHL_LOCAL3D, sh = L._e3.shell(); L._t.place(sh.inPt[0], sh.inPt[1], 0); L._t.W().pcAt = { loc: 'huiyao', p: sh.inPt }; L._e3.settle(); L._shop.sync(); return L._shop.state(); });
 const toPage = (page, x, y) => page.evaluate(([x, y]) => { const r = document.querySelector('[data-testid=stage3d]').getBoundingClientRect(); return [r.left + x, r.top + y]; }, [x, y]);

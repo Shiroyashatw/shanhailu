@@ -13,18 +13,22 @@
 (function () {
   const L3 = window.SHL_LOCAL3D, X = L3 && L3._x, SD = window.SHL_STAGE3D_DATA, S3 = window.SHL_STAGE3D;
   if (!X || !X.E3 || !SD || !SD.AREA.huiyao.lay44 || !window.SHL_E3_JSON) return;
-  const IN = window.SHL_E3_JSON('data/stage1/gd05-smith-interior.json'), CFG = window.SHL_E3_JSON('data/stage1/forge-config.json'); if (!IN || !CFG) return;
+  const IN = window.SHL_E3_JSON(SD.AREA.huiyao.lay66 ? 'data/stage1/gd05-smith-interior-v2.json' : 'data/stage1/gd05-smith-interior.json')   // v2 大關②：66×54 用鐵鋪室內 v2（12×10）
+  , CFG = window.SHL_E3_JSON('data/stage1/forge-config.json'); if (!IN || !CFG) return;
   // B2b：TA v2.1（d384f9c）的參數（材質槽）、零件幾何、貨品尺寸表
   const PRM = window.SHL_E3_JSON('data/stage1/stage1-params.json'), PARTS = window.SHL_E3_JSON('data/stage1/furniture-parts.json'), GSZ = window.SHL_E3_JSON('data/stage1/goods-sizes.json'); if (!PRM || !PARTS || !GSZ) return;
   const A = SD.AREA.huiyao, G = () => window.SHL, K = () => window.SHL && window.SHL._k, D = () => window.SHL_DATA;
+  const V66 = !!SD.AREA.huiyao.lay66;   // v2 大關②：66×54 才走新規則（Q10／Q11／G2、八向尋路）；&lay=44＝舊版面回歸模式照 B2
   const BID = IN.building, FL0 = 0.46, px = (v) => Math.round(v) + 'px', clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const fmt = (t, o) => String(t).replace(/\{(\w+)\}/g, (m, k) => (o[k] === undefined ? m : o[k]));
   let FL = FL0;
-  const ccx = (c) => c - 21.5, ccz = (r) => r - 17.5, key = (c, r) => c + ',' + r;
-  const cellAt = (x, z) => [Math.floor(x + 22), Math.floor(z + 18)];
-  const ROOM = { c0: 31, r0: 21, c1: 35, r1: 24 }, inRoom = (c, r) => c >= ROOM.c0 && c <= ROOM.c1 && r >= ROOM.r0 && r <= ROOM.r1;
+  const [OX, OZ] = SD.AREA.huiyao.gO || [22, 18];   // v2 大關②：格原點、室內範圍都從 JSON 讀
+  const ccx = (c) => c - OX + 0.5, ccz = (r) => r - OZ + 0.5, key = (c, r) => c + ',' + r;
+  const cellAt = (x, z) => [Math.floor(x + OX), Math.floor(z + OZ)];
+  const GW = IN.grid[0].length, GH = IN.grid.length, RC0 = IN.door.cell_grid[0] - IN.door.cell_local[0], RR0 = IN.door.cell_grid[1] - IN.door.cell_local[1];
+  const ROOM = { c0: RC0, r0: RR0, c1: RC0 + GW - 1, r1: RR0 + GH - 1 }, inRoom = (c, r) => c >= ROOM.c0 && c <= ROOM.c1 && r >= ROOM.r0 && r <= ROOM.r1;
   const FURN = {}; IN.furniture.forEach((f) => f.cells_grid.forEach((q) => (FURN[key(q[0], q[1])] = f)));
-  const STAND = new Set(IN.walk.cells.map(([i, j]) => key(31 + i, 21 + j)));
+  const STAND = new Set(IN.walk.cells.map(([i, j]) => key(ROOM.c0 + i, ROOM.r0 + j)));
   const DOOR = IN.door.cell_grid, WIN = IN.window.cell_grid, WOUT = IN.window.outside_grid;
   const sfx = [];   // 測試看：送出的音效事件
   const emitSfx = (id, vol) => { sfx.push({ id, vol, t: performance.now() }); try { window.dispatchEvent(new CustomEvent('shl:sfx', { detail: { id, vol } })); } catch (e) { /* 沒有 CustomEvent 也不影響 */ } };
@@ -48,19 +52,25 @@
     const Fc = ang <= S.core_deg ? S.core_f : S.outer_f, halves = new Set(), full = new Set(), cells = losCells([ex, ez], [tx, tz]);
     cells.delete(key(eye[0], eye[1])); cells.delete(key(tg[0], tg[1]));
     cells.forEach((k) => { const q = k.split(',').map(Number), fu = FURN[key(q[0] + ROOM.c0, q[1] + ROOM.r0)]; if (!fu) return; if (fu.height >= 1.2) full.add(fu.id); else if (fu.height > 0.6) halves.add(fu.id); });
-    if (w.out === 'window' && vx !== 0) { const zc = ez + vz * ((5 - ex) / vx); if (Math.floor(zc) === 3) halves.add('東窗'); else full.add('東牆'); }
+    if (w.out === 'window' && vx !== 0) { const zc = ez + vz * ((GW - ex) / vx); if (Math.floor(zc) === IN.window.cell_local[1]) halves.add('東窗'); else full.add('東牆'); }
     if (w.out === 'door') {
-      const xc = ex + vx * (vz ? (4 - ez) / vz : 1e9);
-      if (!(xc >= 2 && xc <= 3)) full.add('南牆'); else if (door === 'closed') full.add('門（關）');
-      else if (door === 'half') { if (Math.abs(xc - 2.5) <= S.slit_w / 2) halves.add('門縫（半開）'); else full.add('門片（半開，縫外）'); }
+      const xc = ex + vx * (vz ? (GH - ez) / vz : 1e9), [dx0, dx1] = IN.door.span_x;
+      if (!(xc >= dx0 && xc <= dx1)) full.add('南牆'); else if (door === 'closed') full.add('門（關）');
+      else if (door === 'half') { if (Math.abs(xc - (dx0 + dx1) / 2) <= S.slit_w / 2) halves.add('門縫（半開）'); else full.add('門片（半開，縫外）'); }
     }
     if (full.size) return { r: '全擋', F: 0, by: [...full].sort() };
     const F = Math.round(Fc * Math.pow(S.half_mul, Math.min(halves.size, S.max_half)) * 1000) / 1000;
     return { r: halves.size ? '半擋' : '看得到', F, by: [...halves].sort() };
   }
   // 現在有哪些目擊者（掌櫃、學徒一直在；窗外、門外的路人照時辰——佔位）
+  // v2 大關②：室內 v2 的目擊者位置從室內 JSON 推（掌櫃、學徒照 npcs；接客格＝櫃檯西側；窗外＝window.outside_grid；門外＝門外兩格）。v1 照 forge-config.json
+  const WIT = IN.npcs.length && IN.version >= '2' ? (() => {
+    const npc = (id) => IN.npcs.find((q) => q.id === id), kp = npc('np_shigan'), ap = npc('np_apprentice'), cc = IN.furniture.find((f) => f.id === 'C'), F = IN.door.front_out_grid;
+    return Object.assign({}, CFG.witness, { keeper: Object.assign({}, CFG.witness.keeper, { cell: kp.cell_grid, face: kp.facing_default, face_alt: kp.facing_alt, alt_cells: cc.cells_grid.map((q) => [q[0] - 1, q[1]]) }),
+      apprentice: Object.assign({}, CFG.witness.apprentice, { cell: ap.cell_grid, face: ap.facing_default }), window: Object.assign({}, CFG.witness.window, { cell: IN.window.outside_grid }), door: Object.assign({}, CFG.witness.door, { cell: [F[0], F[1] + 1] }) });
+  })() : CFG.witness;
   function witnesses(W, at) {
-    const C = CFG.witness, ph = (W && W.phase) || 'day', out = [], np = D() && D().NPCS.np_shigan;
+    const C = WIT, ph = (W && W.phase) || 'day', out = [], np = D() && D().NPCS.np_shigan;
     const kp = Object.assign({ id: 'keeper', name: (np && np.name) || C.keeper.label }, C.keeper);
     if (at && C.keeper.alt_cells.some((q) => q[0] === at[0] && q[1] === at[1])) kp.face = C.keeper.face_alt;   // 接客時面南（佔位：你站在櫃前兩格）
     out.push(kp, Object.assign({ id: 'apprentice', name: C.apprentice.label }, C.apprentice));
@@ -167,7 +177,7 @@
     const WM = IN.wall_materials, nTex = rt(slotCanvas(WM.N_inner));
     const nImg = new Image(); nImg.onload = () => { nTex.image = nImg; nTex.needsUpdate = true; X.touch(); }; nImg.src = 'data/stage1/textures/S1-WALL-E-03_proc_32x32_N.png';
     const plank = mk({ map: rt(slotCanvas('floor_smith')) }), wallN = mk({ map: nTex }), wallW = mk({ map: rt(slotCanvas(WM.W_inner)) });
-    const x0 = o[0] + wl, x1 = o[0] + 5 - wl, z0 = o[2] + wl, z1 = o[2] + 4;
+    const x0 = o[0] + wl, x1 = o[0] + GW - wl, z0 = o[2] + wl, z1 = o[2] + GH;
     const plane = (w, h, mat) => { const g = new T.PlaneGeometry(w, h), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / 2, uv.getY(i) * h / 2); return X.mesh(g, mat, false, true); };   // 世界對齊：一張 32×32＝2 單位
     const fl = plane(x1 - x0, z1 - z0, plank); fl.rotation.x = -Math.PI / 2; fl.position.set((x0 + x1) / 2, FL + 0.004, (z0 + z1) / 2); G0.add(fl);
     const wn = plane(x1 - x0, wallTop - FL, wallN); wn.position.set((x0 + x1) / 2, FL + (wallTop - FL) / 2, z0); G0.add(wn);
@@ -230,7 +240,7 @@
   }
   // 屋裡的人：掌櫃、學徒（畫在人的那一批）
   function people(W) {
-    const C = CFG.witness, np = D().NPCS.np_shigan, v = SD.FIGV[np && np.fig] || 'man', dirOf = { W: 1, E: 2, N: 3, S: 0 };
+    const C = WIT, np = D().NPCS.np_shigan, v = SD.FIGV[np && np.fig] || 'man', dirOf = { W: 1, E: 2, N: 3, S: 0 };
     [['keeper', v], ['apprentice', 'man']].forEach(([id, vv]) => {
       const q = C[id], m = X.newFig(W); m.position.set(ccx(q.cell[0]), FL, ccz(q.cell[1])); m.userData = { v: vv, dir: dirOf[q.face], o3ov: 1 }; X.setFig(m, dirOf[q.face], 0, W.phase === 'night', vv); m.visible = true; SH.figs[id] = m;
     });
@@ -266,7 +276,7 @@
     const p = X.scr(W, a[0], y, a[2]), bw = Math.max(32, g.sprite_px[0]), bh = Math.max(32, g.sprite_px[1]);
     return { x: p[0] - bw / 2, y: p[1] - bh, w: bw, h: bh, cx: p[0], cy: p[1] - bh / 2 };
   }
-  function cellPoly(W, c, r) { return [[c - 22, r - 18], [c - 21, r - 18], [c - 21, r - 17], [c - 22, r - 17]].map((q) => X.scr(W, q[0], FL, q[1])); }
+  function cellPoly(W, c, r) { return [[c - OX, r - OZ], [c - OX + 1, r - OZ], [c - OX + 1, r - OZ + 1], [c - OX, r - OZ + 1]].map((q) => X.scr(W, q[0], FL, q[1])); }
   function place(C) {
     const W = C.W, on = SH.open, L = ensure(C); L.style.display = on ? '' : 'none'; if (!on) return;
     const B = bind();
@@ -363,12 +373,14 @@
     return null;
   }
   function planTo(W, goals) {
+    if (V66 && X.move) { const c = pcCell(W), path = X.move.astar(c, goals); return path && { path, goals, pts: path.map((q) => [ccx(q[0]), ccz(q[1])]) }; }   // v2 大關②：八向 A*、不切牆角（js/stage3d_e3_move.js）
     const c = pcCell(W), from = inRoom(c[0], c[1]) ? c : DOOR, path = bfs(from, goals); if (!path) return null;
     return { path, pts: (inRoom(c[0], c[1]) ? [] : [[W.pc.position.x, W.pc.position.z]]).concat(path.map((q) => [ccx(q[0]), ccz(q[1])])) };
   }
   const planFor = (W, g) => planTo(W, g.pick_cells_grid);
-  function walk(plan, then) {
+  function walk(plan, then, intent) {
     const C = cur(); if (!C) return;
+    if (V66 && X.move) { SH.walking = true; X.move.goTo(plan.goals || [plan.path[plan.path.length - 1]], { then: () => { SH.walking = false; then(); }, onCancel: () => { SH.walking = false; popHide(); }, intent }); return; }
     const W = C.W, done = () => { const q = plan.pts[plan.pts.length - 1]; W.pcAt = { loc: C.S.loc, p: q }; then(); };
     if (plan.path.length <= 1 || !S3.fx) { const q = plan.pts[plan.pts.length - 1]; W.pc.position.set(q[0], FL, q[1]); W.pcAt = { loc: C.S.loc, p: q }; X.redraw(); then(); return; }
     let len = 0; for (let i = 1; i < plan.pts.length; i++) len += Math.hypot(plan.pts[i][0] - plan.pts[i - 1][0], plan.pts[i][1] - plan.pts[i - 1][1]);
@@ -380,12 +392,21 @@
     const C = cur(); if (!C || !SH.open) return;
     const t = ev.target, right = ev.button === 2;
     if (t.closest('.e3s-menu')) return;
+    if (V66 && G2.on) { ev.preventDefault(); ev.stopPropagation(); return; }   // G2：只接 G2 的選項
+    const hadMenu = !!SH.menu || !!document.querySelector('.o3menu');
     closeMenu();
     const npc = t.closest('.e3s-npc'), gd = t.closest('.e3s-good'), fu = t.closest('.e3s-furn'), fl = t.closest('.e3s-floor');
     if (!npc && !gd && !fu && !fl) return;
     ev.preventDefault(); ev.stopPropagation();
     if (POP.pin && !gd) { popHide(); return; }   // 釘住的大圖：點非貨處只關
     if (POP.pin && gd && gd.dataset.v !== POP.g.id) popHide();   // 點另一件貨：關掉，同一下照樣做
+    if (V66 && X.move && !npc && !gd && (fu || fl)) {   // v2 大關②：右鍵地板／架＝取消路徑；選單開著＝只關選單；架／櫃檯＝走到將站的菱形格；地板＝點地
+      if (right) { X.move.cancel(); return; }
+      if (hadMenu) { X.move.closeMenus(); return; }
+      if (fu) { const st = standOf(fu.dataset.v); if (st) X.move.goTo([st], { dest: st }); return; }
+      const r = C.el.querySelector('[data-testid=stage3d]').getBoundingClientRect(); X.move.floorDown(ev, floorCell(C.W, ev.clientX - r.left, ev.clientY - r.top)); return;
+    }
+    if (V66 && SH.ready && !(gd && gd.dataset.v === SH.ready.id)) endReady(null);   // 點別處＝取消 ready
     if (npc) return talk(C, npc.dataset.v, right);
     if (gd) { const g = IN.goods.find((q) => q.id === gd.dataset.v); return right ? menu(C, g) : buy(g.id); }
     if (fu) { const f = IN.furniture.find((q) => q.id === fu.dataset.v), goals = []; f.cells_grid.forEach((q) => [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dz]) => { if (STAND.has(key(q[0] + dx, q[1] + dz))) goals.push([q[0] + dx, q[1] + dz]); })); const p = planTo(C.W, goals); if (p) walk(p, () => K().emit()); return; }
@@ -412,6 +433,7 @@
   function buy(id) {
     const C = cur(), g = IN.goods.find((q) => q.id === id), I = g && info(g); if (!C || !I) return { ok: false, why: 'none' };
     if (I.short > 0) { hover(g); shake(id); return { ok: false, why: 'short', short: I.short }; }   // 買不起：不走路、不扣錢，名牌（彈窗開著時）搖一下
+    if (V66 && X.move) return buy66(C, g, I);
     const plan = planFor(C.W, g); if (!plan) return { ok: false, why: 'path' };
     const go = () => {
       const I2 = info(g); if (!I2) return;
@@ -504,18 +526,170 @@
     const I = info(g); if (!I) return null; const L = ensure(C), W = C.W, r = goodRect(W, g), pv = preview(W, g);
     const m = el('div', 'e3s-menu', 'e3-menu');
     m.innerHTML = '<button data-a="buy"' + (I.short ? ' disabled title="' + fmt(CFG.text.cant_buy, { n: I.short }) + '"' : '') + '>買　' + I.price + ' 兩' + (I.short ? '<em>' + fmt(CFG.text.short, { n: I.short }) + '</em>' : '') + '</button>' +
-      '<button data-a="steal" data-testid="e3-menu-steal">' + pv.text + '</button><button data-a="look">檢視</button>';
+      '<button data-a="steal" data-testid="e3-menu-steal" class="' + (V66 ? 'danger' : '') + '">' + (V66 ? '⚠ ' : '') + pv.text + '</button><button data-a="look">檢視</button>';
     m.style.left = px(r.cx + 20); m.style.top = px(r.y); L.appendChild(m); SH.menu = { g, el: m, pv }; refreshCrime();
     m.addEventListener('pointerdown', (e) => {
       const b = e.target.closest('button'); e.preventDefault(); e.stopPropagation(); if (!b) return;
       const a = b.dataset.a; if (a === 'buy' && b.disabled) return;
-      closeMenu(); if (a === 'buy') buy(g.id); else if (a === 'steal') steal(g.id); else popShow(g, { pin: true });   // 檢視＝釘住
+      closeMenu(); if (a === 'buy') buy(g.id); else if (a === 'steal') (V66 && X.move ? steal66(g.id) : steal(g.id)); else popShow(g, { pin: true });   // 檢視＝釘住；v2 大關②：偷＝走到停下再確認（Q11）
     });
     hover(g);
     return { text: pv.text, who: pv.who, buy: !I.short };
   }
   function closeMenu() { if (SH.menu) { SH.menu.el.remove(); SH.menu = null; refreshCrime(); } }
   function refreshCrime() { const C = cur(); if (!C || !LAY) return; if (POP.g) popRender(C.W); vision(C.W); }   // 犯罪視野開關：視野格與彈窗的小眼睛跟著換
+
+  // ================== v2 大關②（66×54）：Q10 買、Q11 偷的確認條、G2 待證暫停 ==================
+  const V2C = () => X.v2.CFG, MV = () => X.move;
+  const standable = (c, r) => STAND.has(key(c, r)) || (c === DOOR[0] && r === DOOR[1]);
+  // 架／櫃檯的站位格：家具四向相鄰的可站格裡，離主角最近（8 向 A* 步數）的那一格
+  function standOf(fid) {
+    const C = cur(), f = IN.furniture.find((q) => q.id === fid); if (!C || !f) return null; const goals = [];
+    f.cells_grid.forEach((q) => [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dz]) => { if (STAND.has(key(q[0] + dx, q[1] + dz))) goals.push([q[0] + dx, q[1] + dz]); }));
+    const P = MV() && MV().astar(pcCell(C.W), goals); return P ? P[P.length - 1] : goals[0] || null;
+  }
+  // Q10 格距 d＝主角所在格到該貨可點站格的 4 向 BFS 步數（在 pointerdown 當下算；不在店裡＝很遠）
+  function dOf(W, g) { const c = pcCell(W); if (!standable(c[0], c[1])) return 99; const P = bfs(c, g.pick_cells_grid); return P ? P.length - 1 : 99; }
+  const shopOpenNow = () => { const g = G(), t = X.v2.clock ? X.v2.clock.now() : g.state.t; return !g.isOpen || g.isOpen(BID, t); };
+  function why(g, price0) { const I = info(g); if (!I) return V2C().txt.void.gone; if (price0 !== undefined && I.price !== price0) return V2C().txt.void.price; if (I.short > 0) return V2C().txt.void.short; if (!shopOpenNow()) return V2C().txt.void.closed; return null; }
+  function doBuy(C, g) {
+    const I2 = info(g); if (!I2) return false;
+    const r0 = goodRect(C.W, g), s0 = G().state.silver, n0 = rows().length;
+    withShop((S) => { S.trade = { mode: 'buy', idx: rows().indexOf(I2.row), qty: 1 }; G().buy(); });
+    const ok = rows().length < n0 && G().state.silver < s0;
+    if (ok) { emitSfx(CFG.sfx.buy, CFG.sfx.buy_vol); fly(C, g, r0); SH.last = { kind: 'buy', id: g.id, ok: true, cost: s0 - G().state.silver }; }
+    K().emit(); if (ok) coin(s0 - G().state.silver); popHide(); return ok;
+  }
+  function buy66(C, g, I) {
+    const W = C.W, d = dOf(W, g), Q = V2C();
+    if (SH.ready && SH.ready.id === g.id) { const c = pcCell(W); if (c[0] === SH.ready.cell[0] && c[1] === SH.ready.cell[1]) { const w = why(g); endReady(w); if (w) { note(w); return { ok: false, why: w }; } return { ok: doBuy(C, g), ready: true }; } }   // ready：再點一次＝買
+    const price0 = I.price, intent = { text: fmt(Q.txt.intent.buy, { price: I.price }) };
+    const plan = planFor(W, g); if (!plan) return { ok: false, why: 'path' };
+    SH.lastD = d;
+    if (d <= Q.buy.directCells) {   // ≤2 格：走過去自動買（到達時重驗）
+      if (POP.g === g) POP.walk = plan.path.length > 1;
+      walk(plan, () => { const w = why(g, price0); if (w) { MV().voidDest(w); note(w); SH.last = { kind: 'buy', id: g.id, ok: false, why: w }; return; } doBuy(C, g); }, intent);
+      return { ok: true, walk: plan.path.length > 1, d };
+    }
+    walk(plan, () => setReady(C, g), intent);   // >2 格：走到最近可點站格停下、貨進 ready（不扣錢）
+    return { ok: true, walk: true, d, ready: 'pending' };
+  }
+  function setReady(C, g) {
+    const I = info(g); if (!I) { MV().voidDest(V2C().txt.void.gone); return; }
+    SH.ready = { id: g.id, cell: pcCell(C.W), t: performance.now(), price: I.price };
+    const L = ensure(C), e = L.querySelector('[data-testid="good-' + g.id + '"]'); if (e) e.classList.add('ready');
+    let lb = L.querySelector('.e3s-ready'); if (!lb) { lb = el('div', 'e3s-ready', 'e3s-ready'); L.appendChild(lb); }
+    lb.textContent = fmt(V2C().txt.ready, { price: I.price }); placeReady(C);
+  }
+  function placeReady(C) { const R0 = SH.ready, lb = LAY && LAY.querySelector('.e3s-ready'); if (!R0 || !lb) return; const g = IN.goods.find((q) => q.id === R0.id), r = goodRect(C.W, g); lb.style.left = px(r.cx - lb.offsetWidth / 2); lb.style.top = px(r.y - lb.offsetHeight - 6); }
+  function endReady(reason) { const R0 = SH.ready; if (!R0) return; SH.ready = null; if (LAY) { const e = LAY.querySelector('[data-testid="good-' + R0.id + '"]'); if (e) e.classList.remove('ready'); const lb = LAY.querySelector('.e3s-ready'); if (lb) lb.remove(); } if (reason) { note(reason); SH.readyEnd = reason; } else SH.readyEnd = 'done'; }
+  function readyCheck(C) {
+    const R0 = SH.ready; if (!R0) return; const g = IN.goods.find((q) => q.id === R0.id), c = pcCell(C.W), Q = V2C();
+    if (c[0] !== R0.cell[0] || c[1] !== R0.cell[1]) return endReady(Q.txt.void.far);
+    if (performance.now() - R0.t > Q.buy.readyIdleSec * 1000) return endReady(Q.txt.timeout);
+    const w = why(g, R0.price); if (w) return endReady(w);
+    placeReady(C);
+  }
+  // ---- Q11：偷＝走到該貨可點站格停下 → 確認條（Enter／1 確認、Esc／2 取消；預告每 ≤100 ms 以當下占格重算） ----
+  function steal66(id) {
+    const C = cur(), g = IN.goods.find((q) => q.id === id); if (!C || !g || !info(g)) return { ok: false, why: 'none' };
+    if (SH.held && !SH.held.done) return { ok: false, why: 'held' };
+    const at = stealFrom(C.W, g), c = pcCell(C.W), show = () => confirmSteal(C, g);
+    if (c[0] === at[0] && c[1] === at[1]) { show(); return { ok: true, walk: false }; }   // 已在貨旁也確認（製作人 19:49）
+    MV().goTo([at], { then: show, intent: { text: V2C().txt.intent.steal, danger: true } });
+    return { ok: true, walk: true };
+  }
+  const seenHere = (W) => seenBy(W, pcCell(W), (W.shell && W.shell.door) || 'open');
+  function confirmSteal(C, g) {
+    const W = C.W, txtOf = () => { const s = seenHere(W), sure = s.filter((q) => inRoom(q.w.cell[0], q.w.cell[1])), maybe = s.filter((q) => !inRoom(q.w.cell[0], q.w.cell[1]));
+      return sure.length ? fmt(CFG.text.steal_seen, { who: sure.map((q) => q.w.label).join('、') }) : maybe.length ? fmt(CFG.text.steal_maybe, { who: maybe.map((q) => q.w.where + q.w.label).join('、') }) : CFG.text.steal_none; };
+    const rank = () => seenHere(W).reduce((m, q) => m + 1 + q.F, 0);
+    SH.confirm = MV().confirmBar({ anchor: () => goodRect(W, g), textOf: txtOf, rank,
+      check: () => { if (!info(g)) return V2C().txt.void.gone; const c = pcCell(W); return g.pick_cells_grid.some((q) => Math.max(Math.abs(q[0] - c[0]), Math.abs(q[1] - c[1])) <= V2C().crime.farCells) ? null : V2C().txt.void.far; },
+      onOk: () => { SH.confirm = null; doSteal66(C, g); }, onCancel: () => { SH.confirm = null; } });
+  }
+  // 確認當幀：位置吸格、面向凍結、用當幀擲（動作原子）。目擊者 wrnd 命中（u＜F）＝待證 → G2；沒命中＝照舊（手滑／放不下／成功）
+  function doSteal66(C, g) {
+    const W = C.W, I2 = info(g); if (!I2) return;
+    const s = seenHere(W), order = witnesses(W, pcCell(W)).map((w) => w.id), U = K().crimeU('steal', g.id, order.length);
+    const hits = s.filter((q) => U[order.indexOf(q.w.id)] < q.F);
+    SH.lastRoll = { u: U.slice(), order, F: s.map((q) => [q.w.id, q.F]), hits: hits.map((q) => q.w.id) };
+    if (hits.length) return g2Open(C, g, I2, hits);
+    if (Math.random() >= CFG.steal.ok_rate) { note('手一滑，沒拿到' + I2.name + '。'); SH.last = { kind: 'steal', id: g.id, ok: false, seen: [] }; popHide(); K().emit(); return; }
+    takeIt(C, g, I2, '偷到' + I2.name + '（沒人看見）。');
+  }
+  function takeIt(C, g, I2, msg) {
+    const W = C.W, it = I2.row.it; if (!K().canAdd(it)) { note('行囊放不下。', 'bad'); K().emit(); return false; }
+    delete SH.fadeK[g.id]; K().addItem(it); const R = rows(), i = R.indexOf(I2.row); if (i >= 0) R.splice(i, 1); note(msg); emitSfx(CFG.sfx.steal, CFG.sfx.steal_vol); SH.last = { kind: 'steal', id: g.id, ok: true, seen: [] }; popHide(); syncGoods(W); K().commit(); return true;
+  }
+  // ---- G2：待證暫停（ALIGN-v2 ②-6／②-7、uiux 9.2.5） ----
+  const G2 = { on: false, used: new Set(), sus: {} };
+  const VICTIM = 'keeper';   // 被偷者＝掌櫃。「被偷者在場」取「掌櫃在待證者裡」（假設，PR 已列待確認）
+  function hiddenFrom(W, cell, hits) { const door = (W.shell && W.shell.door) || 'open'; let half = false; for (const q of hits) { const r = sight(q.w, cell, door); if (r.F > 0) return r.r === '半擋' ? 'half' : 'seen'; if (r.r === '半擋') half = true; } return half ? 'half' : 'hidden'; }
+  function leavePlan(W, hits) {
+    const Q = V2C().g2, c = pcCell(W), M = MV(), cands = [];
+    if (hits.some((q) => q.w.id === VICTIM)) return { why: 'victim' };
+    let anyHidden = false, anyHalf = false;
+    for (let dr = -4; dr <= 4; dr++) for (let dc = -4; dc <= 4; dc++) {
+      const q = [c[0] + dc, c[1] + dr]; if ((!dc && !dr) || !M.okCell(q[0], q[1])) continue;
+      const h = hiddenFrom(W, q, hits); if (h === 'half') anyHalf = true; if (h !== 'hidden') continue; anyHidden = true;
+      const P = M.astar(c, [q], M.freeOk, Q.leaveMaxCells); if (!P) continue;
+      const L = M.pathLen(P), exp = P.slice(1).filter((p) => hiddenFrom(W, p, hits) !== 'hidden').length;
+      cands.push({ P, L, exp, q, half: P.slice(1).map((p) => hiddenFrom(W, p, hits) === 'half') });
+    }
+    if (!cands.length) return { why: anyHidden ? 'blocked' : anyHalf ? 'half' : 'none4' };
+    cands.sort((a, b) => a.L - b.L || a.exp - b.exp || a.q[1] - b.q[1] || a.q[0] - b.q[0]);
+    return cands[0];
+  }
+  function g2Open(C, g, I2, hits) {
+    const W = C.W, Q = V2C(), k = 'steal:' + g.id + ':' + (G().state.crimeK && G().state.crimeK[g.id] ? G().state.crimeK[g.id].steal : 0);
+    if (G2.used.has(k)) return caught(C, g, I2, hits); G2.used.add(k);
+    const c = pcCell(W), back = g.pick_cells_grid.some((q) => Math.max(Math.abs(q[0] - c[0]), Math.abs(q[1] - c[1])) <= Q.g2.putbackCells);
+    const victim = hits.some((q) => q.w.id === VICTIM), lp = leavePlan(W, hits), who = hits.map((q) => q.w.label).join('、');
+    Object.assign(G2, { on: 'open', C, g, I2, hits, lp, t0: G().state.t, opt1: victim ? 'victim' : back ? null : 'far', opt2: lp.why || null });
+    SH.fadeK[g.id] = 0; syncGoods(W);   // 東西在手上（還沒進行囊）
+    X.v2.clock.setG2(true); C.el.classList.add('e3m-g2on');
+    const L = ensure(C), P = el('div', 'e3m-g2', 'e3m-g2'), why = Q.txt.grace.why;
+    const btn = (n, a, lab, dis) => '<button data-n="' + n + '" data-a="' + a + '" data-testid="e3m-g2-' + a + '"' + (dis ? ' disabled class="off"' : '') + '><b>' + n + '</b> ' + (dis ? '🔒 ' : '') + lab + (dis ? '<small data-testid="e3m-g2-why-' + a + '">' + why[dis] + '</small>' : '') + '</button>';
+    const sv = lp.P ? (() => { const pts = lp.P.map((q) => MV().cellOf ? X.scr(W, ccx(q[0]), FL, ccz(q[1])) : [0, 0]); let seg = ''; for (let i = 1; i < pts.length; i++) seg += '<line class="' + (lp.half[i - 1] ? 'half' : '') + '" x1="' + pts[i - 1][0].toFixed(1) + '" y1="' + pts[i - 1][1].toFixed(1) + '" x2="' + pts[i][0].toFixed(1) + '" y2="' + pts[i][1].toFixed(1) + '"/>';
+      const d = lp.P[lp.P.length - 1], dp = cellPoly(W, d[0], d[1]).map((q) => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' '); return seg + '<polygon class="dest" points="' + dp + '"/><text class="foot" x="' + pts[pts.length - 1][0].toFixed(1) + '" y="' + (pts[pts.length - 1][1] + 5).toFixed(1) + '">👣</text>'; })() : '';
+    const prev = lp.P ? fmt(Q.txt.grace.leavePrev, { L: (Math.round(lp.L * 100) / 100).toString(), s: (lp.L * Q.move.secPerCell).toFixed(1), who }) : '';
+    P.innerHTML = '<svg class="e3m-g2path" data-testid="e3m-g2path" width="796" height="520">' + sv + '</svg><div class="pv" data-testid="e3m-g2prev">' + prev + '</div><div class="bar"><div class="tt"><b data-testid="e3m-g2-title">' + Q.txt.grace.title + '</b><span>' + Q.txt.grace.hint + '</span></div><div class="bs">' +
+      btn(1, 'putback', Q.txt.grace.putback, G2.opt1) + btn(2, 'leave', Q.txt.grace.leave, G2.opt2) + btn(3, 'other', Q.txt.grace.other, null) + '</div></div>';
+    P.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); const b = e.target.closest('button'); if (b && !b.disabled) g2Pick(b.dataset.a); });
+    const pv = (on) => P.classList.toggle('prev', on && !G2.opt2); const b2 = P.querySelector('[data-a=leave]');
+    b2.addEventListener('pointerenter', () => pv(true)); b2.addEventListener('pointerleave', () => pv(false)); b2.addEventListener('focus', () => pv(true)); b2.addEventListener('blur', () => pv(false));
+    L.appendChild(P); G2.el = P;
+    hits.forEach((q) => { const p = X.scr(W, ccx(q.w.cell[0]), FL + 1.75, ccz(q.w.cell[1])), e = el('div', 'e3s-q g2', 'e3s-q', '？'); e.style.left = px(p[0] - 16); e.style.top = px(p[1] - 40); L.appendChild(e); });
+    SH.last = { kind: 'steal', id: g.id, ok: false, g2: true, seen: hits.map((q) => q.w.label) };
+    return true;
+  }
+  function g2Close() { const C = G2.C; if (G2.el) G2.el.remove(); G2.el = null; if (C) C.el.classList.remove('e3m-g2on'); if (LAY) LAY.querySelectorAll('.e3s-q.g2').forEach((e) => e.remove()); X.v2.clock.setG2(false); G2.on = false; }
+  function susUp(hits, add, floor) { hits.forEach((q) => { const v = G2.sus[q.w.id] || 0; G2.sus[q.w.id] = floor !== undefined ? Math.max(v, floor) : v + add; }); G2.susT = performance.now(); }
+  function g2Pick(a) {
+    if (G2.on !== 'open') return false; const { C, g, I2, hits, lp } = G2, Q = V2C(), W = C.W;
+    if ((a === 'putback' && G2.opt1) || (a === 'leave' && G2.opt2)) return false;
+    G2.pick = a;
+    if (a === 'putback') { g2Close(); delete SH.fadeK[g.id]; syncGoods(W); susUp(hits, Q.g2.putbackSus); note(hits.map((q) => q.w.label).join('、') + '起了疑心，你把東西放回去。'); SH.last = { kind: 'steal', id: g.id, ok: false, g2: 'putback' }; K().emit(); return true; }   // ①：0 遊戲秒
+    if (a === 'leave') {   // ②：世界 1×、主角自動走（輸入鎖定、不判定），抵達即成功
+      G2.on = 'walk'; if (G2.el) G2.el.remove(); X.v2.clock.setG2(false); C.el.classList.remove('e3m-g2on');
+      G2.walk0 = performance.now(); G2.walked = lp.P.slice();
+      MV().goTo(null, { path: lp.P, lock: true, marker: false, then: () => { G2.walkMs = performance.now() - G2.walk0; g2Close(); susUp(hits, 0, Q.g2.susFloor); takeIt(C, g, I2, '你閃出視線，帶走了' + I2.name + '。'); SH.last = { kind: 'steal', id: g.id, ok: true, g2: 'leave', seen: [] }; } });
+      return true;
+    }
+    G2.on = 'advance'; if (G2.el) G2.el.remove(); C.el.classList.remove('e3m-g2on');   // ③：世界推進 15 遊戲秒（0.40 現實秒）後轉發現
+    G2.adv0 = performance.now(); G2.advP0 = X.v2.clock.pending();
+    X.v2.clock.advance(Q.g2.advanceGameSec, () => { G2.advMs = performance.now() - G2.adv0; G2.advGs = X.v2.clock.pending() - G2.advP0; g2Close(); delete SH.fadeK[g.id]; syncGoods(W); caught(C, g, I2, hits); });   // 15 遊戲秒＝0.40 現實秒（世界 1×；G2 仍算開著，輸入鎖定）
+    return true;
+  }
+  window.addEventListener('keydown', (e) => {
+    if (!G2.on) return; const k = (e.key || '').toLowerCase();
+    e.preventDefault(); e.stopImmediatePropagation();   // G2：Esc／P／空白／WASD 一律無作用；只吃 1／2／3
+    if (G2.on === 'open' && V2C().KEYMAP.g2[k]) g2Pick(V2C().KEYMAP.g2[k]);
+  }, true);
+  // 疑心衰減：−0.04／遊戲分（時鐘暫停時不衰減）
+  setInterval(() => { const ks = Object.keys(G2.sus); if (!ks.length || !X.v2.clock) return; const d = 0.25 * X.v2.clock.scale() * V2C().clock.rate / 60 * V2C().g2.susDecayPerGameMin; ks.forEach((k) => { G2.sus[k] = Math.max(0, G2.sus[k] - d); if (!G2.sus[k]) delete G2.sus[k]; }); }, 250);
+  if (V66) setTimeout(() => X.move && X.move.setG2Probe(() => !!G2.on), 0);
 
   // ================== (b) 別棟淡到 0.32、點擊穿透 ==================
   function fadeOthers(W) {
@@ -530,7 +704,7 @@
     list.sort((a, b) => a.d - b.d);
     const on = list.slice(0, CFG.fade_other.max).map((q) => Object.assign(q, { k: 1 - CFG.fade_other.alpha }));
     // 人在鋪裡：鋪子鏡頭那一側（南、東 2.5 格內：燈柱、戶外爐棚）也淡到 0.32（佔第二格；不然擋住室內）。人物不淡
-    if (inside(W) && on.length < 2) { const o = IN.coords.world_origin; on.push({ id: 'front', r: [o[0] - 0.5, o[2] - 0.5, o[0] + 7.5, o[2] + 6.5], y: 0.6, k: 1 - CFG.fade_other.alpha }); }   // 室內零件不吃這個（uCutOn＝0）
+    if (inside(W) && on.length < 2) { const o = IN.coords.world_origin; on.push({ id: 'front', r: [o[0] - 0.5, o[2] - 0.5, o[0] + GW + 2.5, o[2] + GH + 2.5], y: 0.6, k: 1 - CFG.fade_other.alpha }); }   // 室內零件不吃這個（uCutOn＝0）
     X.fade(on[0], on[1]); SH.faded = on.map((q) => q.id).filter((id) => id !== 'front');
     return on;
   }
@@ -568,6 +742,7 @@
     const sig = fadeOthers(W).map((q) => q.id).join();
     if (sig !== lastSig) { lastSig = sig; X.touch(); }
     passThrough(C); place(C); frontFade(C); eye();
+    if (V66) readyCheck(C);
     return was !== SH.open;
   }
   X.onLayout.push((C) => { if (C.W.shell && C.W.a === 'huiyao') sync(C); });
@@ -593,5 +768,8 @@
     cellPt: (c, r) => { const C = cur(); return C && X.scr(C.W, ccx(c), FL, ccz(r)); },
     fig: (id) => SH.figs[id],   // v2 大關⑤：提示層要人的 3D 物件（外框遮罩、腳下環、泡泡錨點）
     floorCell: (x, y) => { const C = cur(); return C && floorCell(C.W, x, y); },
+    standable, standOf, talk: (id, right) => { const C = cur(); if (C) talk(C, id, right); },   // v2 大關②
+    steal66, g2: () => ({ on: G2.on, opt1: G2.opt1 || null, opt2: G2.opt2 || null, lp: G2.lp && { L: G2.lp.L, P: G2.lp.P, half: G2.lp.half, why: G2.lp.why }, pick: G2.pick, walkMs: G2.walkMs, advMs: G2.advMs, advGs: G2.advGs, walked: G2.walked, sus: Object.assign({}, G2.sus), t0: G2.t0 }), g2Pick, g2Open: (id, ids) => { const C = cur(), g = IN.goods.find((q) => q.id === id); const s = seenBy(C.W, pcCell(C.W), 'open'), hits = ids ? witnesses(C.W, pcCell(C.W)).filter((w) => ids.includes(w.id)).map((w) => ({ w, F: 1, r: '看得到' })) : s; return g2Open(C, g, info(g), hits); }, g2Reset: () => { G2.used.clear(); G2.sus = {}; },
+    ready: () => SH.ready && Object.assign({}, SH.ready), readyEnd: () => SH.readyEnd, lastD: () => SH.lastD, lastRoll: () => SH.lastRoll, dOf: (id) => { const C = cur(); return C && dOf(C.W, IN.goods.find((q) => q.id === id)); }, leavePlan: (ids) => { const C = cur(); const hits = witnesses(C.W, pcCell(C.W)).filter((w) => ids.includes(w.id)).map((w) => ({ w })); return leavePlan(C.W, hits); },
   };
 })();

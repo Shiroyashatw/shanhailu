@@ -65,7 +65,7 @@ const toPage = (page, x, y) => page.evaluate(([x, y]) => { const r = document.qu
   }
 
   // ===== 1. 佈局 =====
-  const p = await open(url(srv) + '&art=3e&fx=0'); await at(p, 14); await p.waitForTimeout(300);
+  const p = await open(url(srv) + '&art=3e&lay=44&fx=0'); await at(p, 14); await p.waitForTimeout(300);
   const ly = await p.evaluate(() => {
     const W = window.SHL_LOCAL3D._t.W(), LY = W.A.lay44, out = { n: Object.keys(W.A.blds).length, bad: [], east: 0 };
     LY.buildings.forEach((b) => {
@@ -204,7 +204,7 @@ const toPage = (page, x, y) => page.evaluate(([x, y]) => { const r = document.qu
   // ===== 8. 截圖 =====
   if (process.argv.includes('--shots')) {
     fs.mkdirSync(OUT, { recursive: true });
-    const q = await open(url(srv) + '&art=3e&fx=0', false), sv = (n) => q.screenshot({ path: path.join(OUT, n + '.png') });
+    const q = await open(url(srv) + '&art=3e&lay=44&fx=0', false), sv = (n) => q.screenshot({ path: path.join(OUT, n + '.png') });
     const spot = async (hour, x, z) => { await at(q, hour); await q.waitForTimeout(250); await q.evaluate(([x, z]) => { const L = window.SHL_LOCAL3D; L._t.place(x, z, 0); L._t.W().pcAt = { loc: 'huiyao', p: [x, z] }; L._e3.settle(); L._shop.sync(); }, [x, z]); await q.waitForTimeout(150); };   // pcAt：重畫時主角留在這裡
     // 全鎮：同一個場景（立牌照正式鏡頭的大小造好）只把正交鏡頭拉遠來拍總覽；拍完還原（正式鏡頭不縮放）
     const over = async (hour, name) => { await spot(hour, -1, 0); await q.evaluate(() => { const A = window.SHL_STAGE3D_DATA.AREA.huiyao; A._o = A.cam.ortho; A._b = A.camBox; A.cam.ortho = 22; A.camBox = null; window.SHL_LOCAL3D._t.place(-1, 0.5, 0); }); await sv(name); await q.evaluate(() => { const A = window.SHL_STAGE3D_DATA.AREA.huiyao; A.cam.ortho = A._o; A.camBox = A._b; window.SHL_LOCAL3D._t.place(2.5, 1.5, 0); }); };
@@ -229,7 +229,7 @@ const toPage = (page, x, y) => page.evaluate(([x, y]) => { const r = document.qu
       '※ B1 走它自己的東西大街（z＝−3.5、x −9..9）；HEAD 是 44×36 佈局的東西大街（z＝1.5、x −9..9）。另記鐵鋪室內站定時的 renderer.info（站定後第三幀；移動後陰影圖重算那一幀不算）。\n';
     const SETS = [['B1 5d4f86b（art=3e）', srvB1, -3.5], ['本分支 HEAD（art=3e）', srv, 1.5]];
     for (const [label, s, z] of SETS) {
-      const m = await open(url(s) + '&art=3e&fps=1', false);
+      const m = await open(url(s) + '&art=3e&lay=44&fps=1', false);
       await at(m, 10); await m.waitForTimeout(1500);
       const t = await m.evaluate((z) => new Promise((res) => {
         const t0 = performance.now(); window.SHL_FPS.reset();

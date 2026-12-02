@@ -78,8 +78,9 @@ const canvas = (page) => page.evaluate(() => { window.SHL_LOCAL3D._t.draw(); ret
     return { type: c.type, dx: +(c.position.x - W.tgt[0]).toFixed(3), dz: +(c.position.z - W.tgt[1]).toFixed(3), y: +c.position.y.toFixed(3), right: c.right, top: +c.top.toFixed(4), vp: [vp.z, vp.w], cv: [cv.width, cv.height],
       frac: [+(u % 1).toFixed(3), +(w % 1).toFixed(3)], pcx: pc.x + pc.w / 2, figYaw: W.pc.rotation.y, figOrder: W.pc.rotation.order, other: (L._t.preview('chishi'), L._t.W().cam.type) };
   });
-  const p45 = await open(url(srv) + '&art=3e'), i45 = await info(p45);
-  const p0 = await open(url(srv) + '&art=3e&yaw=0'), i0 = await info(p0);
+  // v2 大關②：3e 預設改 66×54（進鎮起點在南門、鏡頭夾邊不同）；這段的斷言綁 44×36 的起點 → &lay=44
+  const p45 = await open(url(srv) + '&art=3e&lay=44'), i45 = await info(p45);
+  const p0 = await open(url(srv) + '&art=3e&lay=44&yaw=0'), i0 = await info(p0);
   check('帶 3e：灰窯鎮是 OrthographicCamera（yaw=0、預設都是）', i45.type === 'OrthographicCamera' && i0.type === 'OrthographicCamera');
   check('帶 3e：正交半寬 8.8、半高照畫布比例（≈5.75）', i0.right === 8.8 && Math.abs(i0.top - 5.75) < 0.01, i0.top);
   check('帶 3e：俯角 30°（鏡頭高＝距離的一半）', Math.abs(i0.y / Math.hypot(i0.dx, i0.y, i0.dz) - 0.5) < 1e-3 && Math.abs(i45.y - i0.y) < 1e-3);
@@ -93,7 +94,7 @@ const canvas = (page) => page.evaluate(() => { window.SHL_LOCAL3D._t.draw(); ret
   await p45.context().close(); await p0.context().close();
 
   // ===== 3. 截圖：三個鏡位 × 現況／不轉／斜 45°（固定時辰、固定主角位置、fx=0） =====
-  const MODES = [['persp', '&art=3', '現況（透視）'], ['yaw0', '&art=3e&yaw=0', '正交・不轉 yaw=0'], ['yaw45', '&art=3e&yaw=45', '正交・斜 45°']];
+  const MODES = [['persp', '&art=3', '現況（透視）'], ['yaw0', '&art=3e&lay=44&yaw=0', '正交・不轉 yaw=0'], ['yaw45', '&art=3e&lay=44&yaw=45', '正交・斜 45°']];
   const SPOTS = [['day_street', 10, 0, -3.5, '白天主街'], ['night_lamps', 22, 4.0, -3.4, '夜景燈池'], ['dense_houses', 14, -5.6, 3.0, '房子密集處']];
   if (process.argv.includes('--shots')) {
     fs.mkdirSync(OUT, { recursive: true });

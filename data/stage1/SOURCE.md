@@ -15,5 +15,13 @@
 | atlas/resident_atlas.json | atlas/resident_atlas.json |
 | atlas/resident_atlas_rgba.png | atlas/resident_atlas_rgba.png |
 
+v2 大關②（2026-12-02）另從 commit `277b8163bf0d8520ef1cbb0ddb85a4029eae3cd8`（同分支，只新增檔）原樣複製兩個檔；`?art=3e` 預設用它們，`&lay=44` 仍用上面 44×36 那一組：
+
+| 這裡 | TA 原路徑 |
+|---|---|
+| tanyao-66x54-layout.json | layout/tanyao-66x54-layout.json |
+| gd05-smith-interior-v2.json | interior/gd05-smith-interior-v2.json |
+| tanyao-66x54-layout.md、.png；gd05-smith-interior-v2.md | 同上路徑的說明與預覽（只供人讀，執行期不讀） |
+
 `forge-config.json` 不是 TA 的檔：是工程佔位設定（偷的成功率、罰則、字樣、音效事件名），見 PR #52。
 執行期不讀 `contrast-results.json`（TA README：驗收報告）。

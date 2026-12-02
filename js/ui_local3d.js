@@ -665,6 +665,7 @@
     const St = SD.STYLE[styleId || A.style || a] || SD.STYLE.huiyao, pal = SD.PAL[St.pal];
     const W = { a, A, St, style: St, pal, winMats: [], lampMats: [], lanterns: [], fires: [], flags: [], lights: [], boxes: {}, smoke: [], spotTop: {}, mats: {}, anim: [] };
     W.figK = O3 ? 16 / PLh(A.cam) / FW : 1;   // B1：人 16×24 貼圖＝16×24 低解析像素（1.06×1.59 單位）
+    const AQ = O3 && E3 && X.sun && X.sun.atlas && X.sun.atlas.quad_units; if (AQ) { W.figK = AQ[0] / FW; W.figKy = AQ[1] / FH; }   // v2 大關②：quad 尺寸由圖集 JSON（resident_atlas.json quad_units）決定，不寫死（最終 64×96 換 JSON 就好）
     const scene = W.scene = new T.Scene(), Gd = A.ground;
     // 地面（DEV-ART3-j：擺設表有坡、凹地（levels 的 k:'mound'）或水（water）時地面有起伏，W.hy＝連續的高度；沒有＝原本那張平面）
     W.hy = SD.TERRAIN ? SD.TERRAIN.field(A) : null;
@@ -828,7 +829,7 @@
     const g = new T.PlaneGeometry(FW, FH); g.translate(0, FH / 2, 0);
     const m = mesh(g, solo && W.figK !== 1 && X.sun ? X.sun.figMat(tx(SS.fig(0, 0, false)), false, W.figI && ((c) => figCell(W.figI, c)), W.figI && W.figI.t) : phong({ alphaTest: 0.5, side: T.DoubleSide, map: tx(SS.fig(0, 0, false)) }), true, false);   // v2 前置 2：主角用人物著色器（不受場景燈）
     m.rotation.x = -W.A.cam.pitch * Math.PI / 180; face(m, W.A.cam.yaw); m.visible = false; W.scene.add(m);
-    if (W.figK !== 1) { m.scale.setScalar(W.figK); m.material.userData.uCutOn = CUT0.off; if (!solo && W.figI) { m.layers.disableAll(); W.figI.list.push(m); } }
+    if (W.figK !== 1) { m.scale.set(W.figK, W.figKy || W.figK, W.figK); m.material.userData.uCutOn = CUT0.off; if (!solo && W.figI) { m.layers.disableAll(); W.figI.list.push(m); } }
     return m;
   }
   // B1：人一批畫（InstancedMesh）。貼圖收進一張圖集（每格 32×32，用到才畫進去）；每個人一組 uvR（在圖集裡的那一塊）
@@ -988,7 +989,7 @@
     for (let i = 0; i < 8; i++) { const p = scr(W, i & 1 ? b[3] : b[0], i & 2 ? b[4] : b[1], i & 4 ? b[5] : b[2]); x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }
     return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
   }
-  function figRectAt(W, x, z, y) { const k = W.figK || 1, fw = FW * k, fh = FH * k, t = W.A.cam.pitch * Math.PI / 180, y0 = y || 0, yw = W.A.cam.yaw || 0, cs = Math.cos(yw), sn = Math.sin(yw), dz = -fh * Math.sin(t), a = scr(W, x - fw / 2 * cs, y0, z + fw / 2 * sn), b = scr(W, x + fw / 2 * cs + dz * sn, y0 + fh * Math.cos(t), z - fw / 2 * sn + dz * cs); return { x: a[0], y: b[1], w: b[0] - a[0], h: a[1] - b[1] }; }   // figK：B1 正交那一區的人小一點（48×72 px）
+  function figRectAt(W, x, z, y) { const k = W.figK || 1, fw = FW * k, fh = FH * (W.figKy || k), t = W.A.cam.pitch * Math.PI / 180, y0 = y || 0, yw = W.A.cam.yaw || 0, cs = Math.cos(yw), sn = Math.sin(yw), dz = -fh * Math.sin(t), a = scr(W, x - fw / 2 * cs, y0, z + fw / 2 * sn), b = scr(W, x + fw / 2 * cs + dz * sn, y0 + fh * Math.cos(t), z - fw / 2 * sn + dz * cs); return { x: a[0], y: b[1], w: b[0] - a[0], h: a[1] - b[1] }; }   // figK：B1 正交那一區的人小一點（48×72 px）
   function figRect(W, m) { return figRectAt(W, m.position.x, m.position.z, m.position.y); }
   // 立牌裡真的有人的那一塊（16×24 格裡的 2–13 欄、4–23 列）：可點框對這一塊
   const hitOf = (r) => ({ x: r.x + r.w * 2 / 16, y: r.y + r.h * 4 / 24, w: r.w * 12 / 16, h: r.h * 20 / 24 });
@@ -1158,12 +1159,12 @@
       const id = b.getAttribute('data-v'), s = A.spots[id];
       if (!s) { b.style.left = px(250 + 96 * far++); b.style.top = px(C.h - (C.town ? 34 : 62)); return; }   // DEV-ART3-f：同一區、別的分區畫面上的小地點：收在左下
       let p;
-      if (id === S.loc && !s.prop && !s.top) p = [here.x, pcr.y - 6];
+      if (id === S.loc && !s.prop && !s.top) p = E3 && A.cam.ortho && A.lay44 ? [VW / 2, 0] : [here.x, pcr.y - 6];   // PR #55 複審 N3（?art=3e）：所在地的紅色地名牌固定在畫面上緣正中，不疊人物 hover 外框
       else { const ht = (W.spotTop[id] || 2.2) + hAt(W, s.at[0], s.at[1]), q = scr(W, s.at[0], ht, s.at[1]); p = [q[0], q[1] - 4]; }
       const x = clamp(p[0], 44, VW - 44); let y = clamp(p[1] - 26, top, C.h - 30);
       if (E3 && A.lay44) while (Object.values(CUR.tags).some((t) => Math.abs(t[0] - x) < 76 && Math.abs(t[1] - y) < 26)) y += 28;   // B2b：夹到畫面邊的名牌疊在一起時往下排（點得到回鎮的鈕）
       if (E3 && A.lay44 && X.sun && id !== S.loc && x + 40 > pcr.x && x - 40 < pcr.x + pcr.w && y + 14 > pcr.y && y < pcr.y + pcr.h) y = pcr.y + pcr.h + 4;   // v2 前置 2（E10）：別處的名牌剛好投影在主角身上（V12 稅卡）＝挪到主角腳下外面，不疊在身上
-      b.style.left = px(x); b.style.top = px(y); CUR.tags[id] = [x, y];
+      b.style.left = px(x); b.style.top = px(y); CUR.tags[id] = [x, y]; if (E3) b.classList.toggle('e3fix', id === S.loc && !s.prop && !s.top && !!(A.cam.ortho && A.lay44));   // N3：固定在畫面邊緣的那一塊走路時不跟鏡頭平移
     });
     if (!C.town) {
       if (!(E3 && A.lay44)) W.npcs.concat(W.walkers).forEach((m) => (m.visible = false));   // B2b：44×36 灰窯鎮的稅卡、棚戶算鎮內：鎮上的人留著
@@ -1259,6 +1260,15 @@
     if (Wk.then) { Wk.then(); return; }
     const K0 = K(); if (K0) K0.emit();
   }
+  // v2 大關②（?art=3e，js/stage3d_e3_move.js）：主角逐格移動——不經 WALK／遮罩（拿掉「點一下跳過」，uiux 9.2.1 M8）。dist＝這一段走過的格數（null＝站著）
+  function pcPose(x, z, dx, dz, dist, dt) {
+    if (!CUR) return; const W = CUR.W, O = W.A.cam.ortho, SN = O && X.sun, night = W.phase === 'night', dir = dirOf(dx, dz);
+    W.pc.position.set(x, hAt(W, x, z), z);
+    if (dist === null) setFig(W.pc, dir, 0, night);
+    else { const fi = SN ? Math.floor(dist / SN.CFG.CYCLE_CELLS * 4) % 4 : Math.floor(dist * 2) % 4; if (SN) { setFigC(W.pc, SN.bobbed(X.walkSrc(dir, fi, night), WBOB[fi])); W.bob = 0; } else setFigC(W.pc, X.walkSrc(dir, fi, night)); }
+    W.pcLamp.position.set(x, 1.4, z + 0.3); W.pcAt = { loc: CUR.S.loc, p: [x, z] };
+    camAt(W, CUR.C.h, x, z, dt); if (O) walkLayout(); else layout();
+  }
   function endWalkQuiet() { const Wk = WALK; WALK = null; if (Wk && Wk.veil) Wk.veil.remove(); if (CUR) CUR.W.bob = 0; }
   // B1 走路的幀：來源可以換（正式 GAD 48×72＝16×24 貼圖的幀來了，換掉 X.walkSrc 就好）。佔位：跨、站、跨、站（照舊的小人幀），站的那兩幀身子高 1 像素
   const WBOB = [0, 1, 0, 1];
@@ -1352,7 +1362,7 @@
   const X = { onBuild: [], onLayout: [], onFrame: [], follow: null, T: () => T, cur: () => CUR, scr, rectOf, figRect, mesh, phong, tx, rep, boxU, crag, standee, approach, walking: () => !!WALK, VW, snap, face,
     walkSrc: (dir, i, lamp, v) => SS.fig(dir, [1, 0, 2, 0][i], lamp, v), shell: null, terrace: null, PLh, PLv, E3, blk, INSET, styled,   // B1（js/stage3d_e3.js）
     newFig, setFig, figRectAt, hitOf, box, dirOf, FH,   // DEV-ART3-e（js/stage3d_folk.js）
-    U: () => U, walkPts, entry: null, fade: (a, b) => { if (!U || !U.uFdA) return; const k = (q) => (q ? q.k : 0), y = (q) => (q ? q.y : 0); if (a) U.uFdA.value.fromArray(a.r); if (b) U.uFdB.value.fromArray(b.r); U.uFdK.value.set(k(a), k(b), y(a), y(b)); },   // B2（js/stage3d_e3_shop.js）
+    U: () => U, walkPts, pcPose, entry: null, fade: (a, b) => { if (!U || !U.uFdA) return; const k = (q) => (q ? q.k : 0), y = (q) => (q ? q.y : 0); if (a) U.uFdA.value.fromArray(a.r); if (b) U.uFdB.value.fromArray(b.r); U.uFdK.value.set(k(a), k(b), y(a), y(b)); },   // B2（js/stage3d_e3_shop.js）
  prop: (W, p, seed) => prop(W, W.A, W.pal, p, seed, true), matC, hAt, bake, lantern: (W, parent, x, y, z, s, col) => lantern(W, parent, x, y, z, s, W.pal, col), worlds: () => WORLDS,   // DEV-ART3-f（js/ui_local3d_exit.js）
     touch: () => { dirty = true; if (S3.fx) kick(); else if (!pend) pend = setTimeout(() => { pend = 0; draw(); }, 30); },
     redraw: () => { if (!CUR || !MOUNTED) return; if (S3.fx && raf) dirty = true; else draw(); } };

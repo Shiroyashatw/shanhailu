@@ -314,7 +314,7 @@
   // 地面：一整張（每單位 PPU 格），街、廣場石板、車轍、草、積水、窯灰；房子、井、大擺件腳下一圈暗（環境遮蔽，烘進來）
   function distSeg(px, pz, a, b) { const dx = b[0] - a[0], dz = b[1] - a[1], L = dx * dx + dz * dz || 1; let t = ((px - a[0]) * dx + (pz - a[1]) * dz) / L; t = Math.max(0, Math.min(1, t)); return Math.hypot(px - a[0] - t * dx, pz - a[1] - t * dz); }
   // 第 1 段 B2b（只有 44×36 灰窯鎮，A.gmat＝TA ground_material）：每格一種地面（. 地皮、m 街、l 後巷、p 廣場），不再用街的矩形疊（同平面互疊＝PR #50 黑方塊）
-  const gmAt = (A, x, z) => { const row = A.gmat[Math.floor(z + 18)]; return (row && row[Math.floor(x + 22)]) || '.'; };
+  const gmAt = (A, x, z) => { const o = A.gO || [22, 18], row = A.gmat[Math.floor(z + o[1])]; return (row && row[Math.floor(x + o[0])]) || '.'; };   // A.gO：格原點（v2 大關② 66×54＝33、27）
   function streetD(A, x, z) {
     if (A.gmat) return gmAt(A, x, z) === '.' ? 1 : -1;
     let best = 99;
@@ -360,7 +360,7 @@
     // 廣場石板（灰窯鎮的井邊）
     if (A.gmat) {   // B2b：廣場石板只鋪在 p 格裡（裁在格內）
       g.save(); g.beginPath();
-      A.gmat.forEach((row, rr) => { for (let cc = 0; cc < row.length; cc++) if (row[cc] === 'p') { const [x0, y0] = T(cc - 22, rr - 18); g.rect(x0, y0, PPU, PPU); } }); g.clip();
+      A.gmat.forEach((row, rr) => { for (let cc = 0; cc < row.length; cc++) if (row[cc] === 'p') { const o = A.gO || [22, 18], [x0, y0] = T(cc - o[0], rr - o[1]); g.rect(x0, y0, PPU, PPU); } }); g.clip();
       const bw = Math.round(8 * S), bh = Math.round(5 * S);
       for (let y = 0; y < h; y += bh) for (let x = -((y / bh) % 2) * (bw >> 1); x < w; x += bw) {
         if (gmAt(A, G.x0 + (x + bw / 2) / PPU, G.z0 + (y + bh / 2) / PPU) !== 'p' && gmAt(A, G.x0 + x / PPU, G.z0 + y / PPU) !== 'p') continue;
