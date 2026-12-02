@@ -278,6 +278,32 @@ node evidence/num-align-v2/scripts/chk2_official_kill.js
 - 80×60「26.8 遊戲分」一項照決策 2 刪除，不再算。v1 的 `csv/V9-rscan.csv` 保留當紀錄。
 - CSV：`csv/V9b-rscan.csv`。
 
+## 專案測試（v2b 重跑）
+
+和 v1 同一套做法：repo 沒有 lint 設定（沒有 package.json、eslint、prettier），也沒有 CI，lint 沒有東西可跑。`tests/e2e*.js` 共 102 個，每個用 `node` 跑（Playwright、預裝 Chromium headless、4 核容器）。`js/`、`tests/`、`index.html` 和 v1 開跑時（45fb655）完全一樣；這一輪只多了 `docs/`、`evidence/` 的檔。
+
+**第一輪**（102 個，3 個平行，`xargs -P3`）：
+- **80 個 exit 0**，22 個 exit 不是 0（exit 1：15 個；exit 2：7 個）。
+- 有結果行的 89 個檔合計 **4768／4779** PASS；13 個檔中途丟例外、沒有結果行（e2e-devart3a、3b、3e、3f、3j、3k、3l、3m、3n、3o、3p、3q、e2e-devui2c）。
+- 失敗的 22 個全是美術／UI／立體場景測試（e2e-devart2c、2e、2g、3a–3c、3e–3g、3i–3q、e2e-devui2a、2c、2e、e2e-worldmap）。v1 第一輪是 11 個失敗；這一輪更多，程式碼沒有變。
+
+**第二輪**（失敗的 22 個，一次一個單獨重跑）：
+- **18 個 exit 0，全部 PASS。**
+- **4 個還是不過：**
+
+| 測試 | 第一輪 | 單獨重跑 exit | 單獨重跑結果 | 沒過的項 |
+|---|---|---|---|---|
+| e2e-devart3b | exit 2（例外） | 1 | 24/25 PASS | 20 人走動每幀：中位數 58ms（標準 ≤50）、>100ms 3/14 幀（標準 ≤5%）、最長 150ms |
+| e2e-devart3e | exit 2（例外） | 1 | 27/28 PASS | 黃昏井邊話泡「有冒有停」：12 次取樣都是 1（沒有停） |
+| e2e-devart3f | exit 2（例外） | 2 | （例外，沒有結果行） | `TypeError: Cannot read properties of null (reading '0')`（e2e-devart3f.js:95） |
+| e2e-devui2a | exit 1 | 1 | 40/41 PASS | [效能] 開關建築單次 ≤50ms、平均 <10ms：單次最長 45.2ms、平均 11.7ms、rafMax 67 |
+
+**解讀**：
+- v1 單獨重跑後只剩 e2e-devart3b 一項幀時間沒過；這一輪剩 4 個。這次的改動只有文件和驗算腳本，沒有碰遊戲碼或測試，所以不是這次改動造成的。
+- 推測（未證實）：雲端容器沒有 GPU、CPU 繪圖，負載不同時幀時間和計時相依的測試會浮動。沒有在別台機器或 `main` 上另跑對照，也沒有第三次重跑去湊通過。斷言沒有放寬。
+- 其餘 80 個第一輪就 exit 0，例如 e2e 462／462、e2e-dev02 109／109、e2e-devlaw 162／162、e2e-devwx 176／176。
+- 全部 102 個的 exit code 與結果行：`csv/TESTS-v2b.csv`（v1 的 `csv/TESTS.csv` 保留不動）。
+
 ## 怎麼重跑（v2b）
 
 ```

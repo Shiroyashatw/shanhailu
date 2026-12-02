@@ -1,0 +1,103 @@
+test,run1_exit,run1_seconds,run1_result,rerun_exit,rerun_result
+e2e,0,54,462/462 PASS,,
+e2e-dev01b,0,4,81/81 PASS,,
+e2e-dev02,0,105,109/109 PASS,,
+e2e-dev03,0,58,38/38 PASS,,
+e2e-dev04,0,41,92/92 PASS,,
+e2e-dev05,0,37,103/103 PASS,,
+e2e-dev14,0,4,52/52 PASS,,
+e2e-devart2a,0,33,23/23 PASS,,
+e2e-devart2b,0,72,42/42 PASS,,
+e2e-devart2c,1,105,37/38 PASS，1 FAIL,0,38/38 PASS
+e2e-devart2d,0,31,42/42 PASS,,
+e2e-devart2e,1,68,24/26 PASS，2 FAIL,0,26/26 PASS
+e2e-devart2f,0,40,24/24 PASS,,
+e2e-devart2g,1,60,21/22 PASS，1 FAIL,0,22/22 PASS
+e2e-devart2h,0,74,25/25 PASS,,
+e2e-devart3a,2,49,(中途例外，無結果行),0,46/46 PASS
+e2e-devart3b,2,24,(中途例外，無結果行),1,24/25 PASS，1 FAIL
+e2e-devart3c,1,65,39/40 PASS，1 FAIL,0,43/43 PASS
+e2e-devart3d,0,45,18/18 PASS,,
+e2e-devart3e,2,26,(中途例外，無結果行),1,27/28 PASS，1 FAIL
+e2e-devart3f,2,48,(中途例外，無結果行),2,(中途例外，無結果行)
+e2e-devart3g,1,50,29/30 PASS，1 FAIL,0,33/33 PASS
+e2e-devart3i,1,101,36/38 PASS，2 FAIL,0,38/38 PASS
+e2e-devart3j,1,46,(中途例外，無結果行),0,38/38 PASS
+e2e-devart3k,2,48,(中途例外，無結果行),0,46/46 PASS
+e2e-devart3l,2,83,(中途例外，無結果行),0,42/42 PASS
+e2e-devart3m,2,46,(中途例外，無結果行),0,46/46 PASS
+e2e-devart3n,1,176,(中途例外，無結果行),0,43/43 PASS
+e2e-devart3o,1,61,(中途例外，無結果行),0,39/39 PASS
+e2e-devart3p,1,46,(中途例外，無結果行),0,35/35 PASS
+e2e-devart3q,1,47,(中途例外，無結果行),0,40/40 PASS
+e2e-devatb,0,33,47/47 PASS,,
+e2e-devatb2,0,8,37/37 PASS,,
+e2e-devblack,0,12,45/45 PASS,,
+e2e-devcamp,0,39,123/123 PASS,,
+e2e-devcasino,0,14,57/57 PASS,,
+e2e-devchild,0,17,33/33 PASS,,
+e2e-devcraft,0,19,140/140 PASS,,
+e2e-devcraft2,0,77,130/130 PASS,,
+e2e-devdark,0,2,23/23 PASS,,
+e2e-devdark-b,0,4,21/21 PASS,,
+e2e-devdark-c,0,3,20/20 PASS,,
+e2e-devdark-d,0,4,18/18 PASS,,
+e2e-devdark-e,0,3,18/18 PASS,,
+e2e-devdun,0,6,55/55 PASS,,
+e2e-devdunb,0,6,53/53 PASS,,
+e2e-devdunc,0,5,54/54 PASS,,
+e2e-devdund,0,5,38/38 PASS,,
+e2e-devdyn,0,178,59/59 PASS,,
+e2e-devevil,0,5,33/33 PASS,,
+e2e-devevilhs,0,8,41/41 PASS,,
+e2e-devevilqq,0,6,42/42 PASS,,
+e2e-devevt,0,106,21/21 PASS,,
+e2e-devevtd,0,2,24/24 PASS,,
+e2e-devfame,0,4,26/26 PASS,,
+e2e-devfameb,0,8,31/31 PASS,,
+e2e-devfavor,0,9,34/34 PASS,,
+e2e-devfavorb,0,4,17/17 PASS,,
+e2e-devfeel,0,12,30/30 PASS,,
+e2e-devfest,0,3,31/31 PASS,,
+e2e-devfixplay,0,11,23/23 PASS,,
+e2e-devforge,0,7,52/52 PASS,,
+e2e-devgrave,0,9,43/43 PASS,,
+e2e-devguide,0,15,42/42 PASS,,
+e2e-devguideb,0,24,37/37 PASS,,
+e2e-devguidec,0,10,30/30 PASS,,
+e2e-devguided,0,13,31/31 PASS,,
+e2e-devhand,0,6,42/42 PASS,,
+e2e-devheal,0,20,94/94 PASS,,
+e2e-devhunt,0,7,39/39 PASS,,
+e2e-devlaw,0,26,162/162 PASS,,
+e2e-devmagic,0,9,43/43 PASS,,
+e2e-devmagicb,0,8,33/33 PASS,,
+e2e-devmagicc,0,7,31/31 PASS,,
+e2e-devmagicd,0,11,37/37 PASS,,
+e2e-devmagice,0,3,15/15 PASS,,
+e2e-devmil,0,18,60/60 PASS,,
+e2e-devnode,0,17,75/75 PASS,,
+e2e-devnpc,0,21,48/48 PASS,,
+e2e-devnpcb,0,11,34/34 PASS,,
+e2e-devnpcb2,0,8,38/38 PASS,,
+e2e-devnpcb3,0,5,31/31 PASS,,
+e2e-devpit,0,7,27/27 PASS,,
+e2e-devpitc,0,24,27/27 PASS,,
+e2e-devplague,0,8,35/35 PASS,,
+e2e-devprops,0,0,1/1 PASS,,
+e2e-devregion2,0,25,39/39 PASS,,
+e2e-devregion2b,0,8,26/26 PASS,,
+e2e-devrenlu,0,4,47/47 PASS,,
+e2e-devroute,0,25,122/122 PASS,,
+e2e-devseason,0,214,21/21 PASS,,
+e2e-devseason2,0,7,43/43 PASS,,
+e2e-devsick,0,33,110/110 PASS,,
+e2e-devtime,0,28,142/142 PASS,,
+e2e-devui2a,1,12,40/41 PASS，1 FAIL,1,40/41 PASS，1 FAIL
+e2e-devui2b,0,24,41/41 PASS,,
+e2e-devui2c,1,49,(中途例外，無結果行),0,57/57 PASS
+e2e-devui2d,0,18,41/41 PASS,,
+e2e-devui2e,1,101,80/81 PASS,0,81/81 PASS
+e2e-devui2f,0,25,20/20 PASS,,
+e2e-devwx,0,22,176/176 PASS,,
+e2e-worldmap,1,50,92/93 PASS，1 FAIL,0,93/93 PASS
