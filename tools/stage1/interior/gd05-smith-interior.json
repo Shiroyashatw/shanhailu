@@ -527,12 +527,12 @@
    "anchor_local": [
     2.69,
     0.34,
-    0.5
+    0.45
    ],
    "anchor_world": [
     11.69,
     0.34,
-    3.5
+    3.45
    ],
    "cell_local": [
     2,
@@ -622,12 +622,12 @@
    "anchor_local": [
     2.69,
     0.34,
-    1.63
+    1.7
    ],
    "anchor_world": [
     11.69,
     0.34,
-    4.63
+    4.7
    ],
    "cell_local": [
     2,
@@ -725,12 +725,12 @@
    "anchor_local": [
     2.69,
     1.17,
-    0.5
+    0.45
    ],
    "anchor_world": [
     11.69,
     1.17,
-    3.5
+    3.45
    ],
    "cell_local": [
     2,
@@ -820,12 +820,12 @@
    "anchor_local": [
     2.69,
     1.17,
-    1.63
+    1.7
    ],
    "anchor_world": [
     11.69,
     1.17,
-    4.63
+    4.7
    ],
    "cell_local": [
     2,
@@ -923,12 +923,12 @@
    "anchor_local": [
     2.69,
     2.0,
-    0.5
+    0.45
    ],
    "anchor_world": [
     11.69,
     2.0,
-    3.5
+    3.45
    ],
    "cell_local": [
     2,
@@ -1018,12 +1018,12 @@
    "anchor_local": [
     2.69,
     2.0,
-    1.63
+    1.7
    ],
    "anchor_world": [
     11.69,
     2.0,
-    4.63
+    4.7
    ],
    "cell_local": [
     2,
@@ -2680,5 +2680,13 @@
   ],
   "玩家@(35, 24)": [],
   "玩家@(34, 24)": []
+ },
+ "wall_materials": {
+  "N_inner": "wall_smith_N",
+  "W_inner": "wall_smith",
+  "E_inner": "wall_smith",
+  "S_inner": "wall_smith",
+  "outer": "wall_smith",
+  "note": "2026-12-02 18:1x mumi 定：北內牆換亮一階貼圖；燈光倍率不改"
  }
 }

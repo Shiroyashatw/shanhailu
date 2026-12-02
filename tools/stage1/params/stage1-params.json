@@ -902,6 +902,17 @@
    "kind": "game_texture",
    "name": "燈籠自發光",
    "texture": "沿用 stage3d_data.js 既有程式貼圖（32×32，2×2 單位）；之後換 AD 貼圖"
+  },
+  "wall_smith_N": {
+   "kind": "palette",
+   "colors": [
+    "#625e57",
+    "#6f6a62",
+    "#7c766d",
+    "#898278"
+   ],
+   "texture": "AD 貼圖 /workspace/shanhailu-art/stage1-trial/S1-WALL-E-03/v2_proc/S1-WALL-E-03_proc_32x32_N.png（32×32，NearestFilter、Repeat；種子同東牆，4 階上移一階，平均 L* 43.5）",
+   "use": "只給 GD05 北內牆內面；其他牆仍用 wall_smith"
   }
  },
  "palette": {
