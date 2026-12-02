@@ -3,6 +3,7 @@
 
 window.SHL = (function () {
   const D = window.SHL_DATA;
+  const V2 = typeof location !== 'undefined' && /[?&]art=3e/.test(location.search);   // v2 前置（D12 飽食疲累累加器、連偷擲骰序號）只在 ?art=3e：不帶時規則與 main 一模一樣
   const CR = window.SHL_CRAFT, CD = window.SHL_CRAFT_DATA; // DEV-CRAFT：生活系統引擎與資料表（js/craft.js、js/craft_data.js）
   const SAVE_KEY = 'shanhailu.save';
   const SCHEMA = 3;
@@ -77,6 +78,12 @@ window.SHL = (function () {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   }
   const wri = (tag, day, i, a, b) => a + Math.floor(wrnd(tag, day, i) * (b - a + 1));
+  // numbers.md 3（v2 前置，只在 ?art=3e 由 js/black.js 用）：被發現的世界擲骰，鍵＝'sight:'＋罪名＋目標＋k（k＝這個目標被犯這條罪的第幾次，記在 S.crimeK[目標][罪名]，舊存檔沒有＝0）；
+  //   日序、目擊者另帶。同一分鐘連犯也是各自一個 u（舊的 (標籤, S.t, 目擊者) 會共用）。一次行動 k 只加一；回傳 n 個目擊者各一個 u
+  function crimeU(cid, tid, n) {
+    const R = S.crimeK || (S.crimeK = {}), o = R[tid] || (R[tid] = {}), k = o[cid] || 0; o[cid] = k + 1;
+    const out = []; for (let i = 0; i < (n || 1); i++) out.push(wrnd('sight:' + cid + ':' + tid + ':' + k, dayOf(S.t), i)); return out;
+  }
 
   // ================= 時間：一律 24 小時制 =================
   function fmtClock(t) {
@@ -819,12 +826,16 @@ window.SHL = (function () {
     if (GUARD) guardCheck(hours, opts); // DEV-FEEL：危險行動先攔
     timeFields(S);
     const t0 = S.t;
+    if (V2 && S.frac) { S.food += S.frac.food || 0; S.fat += S.frac.fat || 0; }   // D12：上一次四捨五入留下的餘數加回來
     WXACC = { camp: 0, storm: 0, mist: 0 };
     settle(S, mins, opts, true);
     const acc = WXACC; WXACC = null;
     S.stats.hours += (S.t - t0) / 60;
     // 內部數值切片中保留小數，passTime 結束才四捨五入存回（6.2 裁定：飽食整數儲存，P-01 低優先不處理）
+    const f0 = S.food, a0 = S.fat;
     S.food = Math.round(S.food); S.fat = Math.round(S.fat); S.cold = Math.round(S.cold); S.hp = Math.round(S.hp);
+    // D12（v2 前置，只在 ?art=3e）：小數累加器——飽食、疲累照舊整數存，捨掉的餘數記在 S.frac（舊存檔沒有＝0）；切片結果剛好卡在 0 或 100（被夾住）就清掉，不讓餘數拖慢見底／滿格
+    if (V2) S.frac = { food: f0 > 0 && f0 < 100 ? f0 - S.food : 0, fat: a0 > 0 && a0 < 100 ? a0 - S.fat : 0 };
     if (S.cause) { S.stats.cause = S.cause; delete S.cause; }
     delete S.deadAt;
     wxAfterPass(acc); // DEV-WX：烤乾濕柴、紅霧潮侵蝕、雷擊（只在那種天候裡才擲 S.rng）
@@ -3792,7 +3803,7 @@ window.SHL = (function () {
     _attachDyn: (X) => { DYN = X; }, // DEV-DYN：js/dyn.js
     _attachNpc: (X) => { NPC = X; }, // DEV-NPC：js/npc.js
     _attachBlack: (X) => { BLACK = X; }, markOf, // DEV-BLACK：js/black.js
-    _k: { get S() { return S; }, log, rnd, ri, pick, clamp, r2, wrnd, passTime, emit, commit, save, startCombat, die, checkDeath, addItem, removeItem, countItem, padPack, newEq, eqBase,
+    _k: { get S() { return S; }, log, rnd, ri, pick, clamp, r2, wrnd, crimeU, v2: V2, passTime, emit, commit, save, startCombat, die, checkDeath, addItem, removeItem, countItem, padPack, newEq, eqBase,
       maxHp, attrVal, profLv, gainProf, repOf, repOk, addRep, townOf, enterNode, retreatChance, fullName, fmtTime, fmtClock, dayOf, phaseOf, bld, inBld, place, known, HOOKS,
       canAdd, nodeState, gatherFat, gatherYield, perk, stackOf, // DEV-ROUTE 用；stackOf：DEV-BLACK
       ext: (id, h) => { EXT[id] = h; }, boundIt, // DEV-MIL 用

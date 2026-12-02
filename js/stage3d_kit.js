@@ -41,6 +41,12 @@
     const [, , , y0, y1, n, col, s0] = p, T = k.T, s = s0 || 1, c = col || k.pal.lantern, L = new T.Group();
     const mt = k.matC('lant:' + c, () => { const m = k.phong({ color: new T.Color(c), emissive: new T.Color(c).multiplyScalar(1.2), emissiveIntensity: 0.1 }); k.W.lampMats.push(m); return m; });
     const cap = k.matC('lantcap', () => k.phong({ color: 0x1a120c }));
+    if (k.W.A.cam.ortho) {   // v2 前置（?art=3e 正交那一區）：同一份單位幾何、大小用縮放，不先併——js/ui_local3d.js instOf 把全鎮的燈籠串收成幾批 InstancedMesh
+      const G = k.W.lantG || (k.W.lantG = { s: new T.BoxGeometry(0.025, 1, 0.025), b: new T.CylinderGeometry(0.13, 0.13, 0.3, 6), c: new T.BoxGeometry(0.18, 0.04, 0.18) });
+      const str = k.mesh(G.s, cap, false); str.scale.y = y0 - y1 + 0.2; str.position.y = -(y0 - y1) / 2 + 0.1; L.add(str);
+      for (let i = 0; i < n; i++) { const y = -(y0 - y1) * (n > 1 ? i / (n - 1) : 0) - 0.2 * s, b = k.mesh(G.b, mt, false); b.scale.setScalar(s); b.position.y = y; L.add(b); const t = k.mesh(G.c, cap, false); t.scale.setScalar(s); t.position.y = y + 0.17 * s; L.add(t); }
+      L.position.set(0, y0, 0); L.userData.live = 1; k.G.add(L); k.W.lanterns.push(L); return;
+    }
     const str = k.mesh(new T.BoxGeometry(0.025, y0 - y1 + 0.2, 0.025), cap, false); str.position.y = -(y0 - y1) / 2 + 0.1; L.add(str);
     for (let i = 0; i < n; i++) { const y = -(y0 - y1) * (n > 1 ? i / (n - 1) : 0) - 0.2 * s, b = k.mesh(new T.CylinderGeometry(0.13 * s, 0.13 * s, 0.3 * s, 6), mt, false); b.position.y = y; L.add(b); const t = k.mesh(new T.BoxGeometry(0.18 * s, 0.04 * s, 0.18 * s), cap, false); t.position.y = y + 0.17 * s; L.add(t); }
     const Lb = X.bake ? X.bake(L) : L; Lb.position.set(0, y0, 0); Lb.userData.live = 1; k.G.add(Lb); k.W.lanterns.push(Lb);

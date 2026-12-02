@@ -1,0 +1,21 @@
+※ 灰窯鎮白天，主角沿東西大街（z＝1.5、x −9..9）來回走 20 秒，每趟 4 秒，鏡頭跟著、每幀重畫（量法同 tests/e2e-stage1b2b.js --measure）。
+山海錄 FPS 量測（?fps=1）
+場景：huiyao
+畫質降級：0（無）
+目前 FPS：28.0
+平均 FPS：27.7
+平均幀時間：36.0 ms
+最低 FPS：5.5
+1% low：10.9
+最慢一幀：183.4 ms
+draw call（整幀合計）：128（最多 140）
+三角形（整幀合計）：10477（最多 11079）
+場景重畫：28.0 次/秒（共 561 次）
+draw() CPU：平均 2.3、最長 13.7 ms
+量測經過：20.1 秒（559 幀）
+進場景耗時：17 ms
+開頁到首次進場景：5331 ms
+顯卡：ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
+畫布：796×520　視窗：1280×720
+devicePixelRatio：1
+UA：Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36

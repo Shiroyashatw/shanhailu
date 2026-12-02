@@ -69,7 +69,7 @@
   const REP = {};
   const rep = (kind, pal) => REP[kind + pal.id] || (REP[kind + pal.id] = tx(ART.repTex(kind, pal), true));
   // 一般表面用 Lambert（逐像素、比 Phong 省）；要反光的（金屬、濕地、積水）才用 Phong。DEV-ART3-d：每一種都接上 lit()（燈光圖、環境遮蔽…）
-  const mkMat = (o) => lit(o.specular !== undefined ? new T.MeshPhongMaterial(o) : new T.MeshLambertMaterial(o));
+  const mkMat = (o) => { const m = lit(o.specular !== undefined ? new T.MeshPhongMaterial(o) : new T.MeshLambertMaterial(o)); m.userData.src = o; return m; };   // src：圖集（atlasMat）照原參數重做一份
   const phong = (o) => { if (!DEDUP) return mkMat(o); const k = matKey(o); let m = DEDUP.get(k); if (!m) DEDUP.set(k, (m = mkMat(o))); return m; };
   // ---- DEV-ART3-d 光：所有表面共用的一段著色 ----
   // ・燈光圖（uLamp）：燈籠、窗、爐火、窯火的光池烘在一張俯視的小圖上（世界 xz），一次取樣就有衰減與顏色；不再用點光（點光逐像素算八盞太貴）。
@@ -265,6 +265,54 @@
   function blk(G, w, h, d, x, y, z, mat, cast) { const m = mesh(boxU(w, h, d), mat, cast !== false); m.position.set(x, y, z); G.add(m); return m; }
   // 材質快取：同一場景同一種只做一份（併批次時才併得起來）
   function matC(W, key, make) { return W.mats[key] || (W.mats[key] = make()); }
+  // v2 前置 E1／E2（只在 ?art=3e 正交那一區造景時，ATL 才有）：bake 把小張、不平鋪的貼圖收進一張 1024² 圖集（每塊外加 2px 邊複製、UV 改指那一塊），
+  //   參數一樣的材質就併成一個 draw call、貼圖也只剩一張；有 emissiveMap 的（窗）另一張同版面的圖集。alphaTest 的立牌（樹、草）不收：它們吸在低解析像素上，取樣點剛好落在貼圖格線上，換到圖集裡的浮點捨入會翻到隔壁格。換掉的材質記在 ATL.swap（造完把 W.winMats／W.bwin 換過去）
+  let ATL = null, WTAG = '';   // WTAG：會打烊的那一棟的窗材質帶上棟名（各棟窗光分開關）
+  const AS = 1024;
+  function atlasPad(cv, im, r) {
+    const g = cv.getContext('2d'), [x, y, w, h] = r; g.imageSmoothingEnabled = false;
+    g.drawImage(im, x + 2, y + 2); g.drawImage(im, 0, 0, w, 1, x + 2, y, w, 2); g.drawImage(im, 0, h - 1, w, 1, x + 2, y + h + 2, w, 2);
+    g.drawImage(cv, x + 2, y, 1, h + 4, x, y, 2, h + 4); g.drawImage(cv, x + w + 1, y, 1, h + 4, x + w + 2, y, 2, h + 4);
+  }
+  function atlasMat(mt, unit) {   // unit：這一塊的 UV 都在 0..1（平鋪的貼圖也收得進來）
+    const src = mt.userData.src; if (!ATL || !src) return null;
+    if (!src.map) return colorMat(mt, src);
+    const t = mt.map, e = mt.emissiveMap, im = t && t.image;
+    if (!im || t.userData.atl || (t.wrapS === T.RepeatWrapping && !unit) || im.width > 256 || im.height > 256 || src.alphaMap || src.alphaTest || (e && (e.image.width !== im.width || e.image.height !== im.height))) return null;
+    const k = t.uuid + (e ? e.uuid : '');
+    let r = ATL.rect.get(k);
+    if (r === undefined) {
+      const P = ATL.p || (ATL.p = { cv: ART.cnv(AS, AS), ce: ART.cnv(AS, AS), x: 0, y: 0, row: 0 });
+      if (P.x + im.width + 4 > AS) { P.x = 0; P.y += P.row; P.row = 0; }
+      if (P.y + im.height + 4 > AS) r = null;   // shortcut: 一張圖集放不下的就不收（照舊自己一張）；要收更多再開第二張
+      else { r = [P.x, P.y, im.width, im.height]; P.x += im.width + 4; P.row = Math.max(P.row, im.height + 4); atlasPad(P.cv, im, r); if (e) atlasPad(P.ce, e.image, r); }
+      ATL.rect.set(k, r);
+    }
+    if (!r) return null;
+    let n = ATL.swap.get(mt);
+    if (!n) {
+      if (!ATL.t) { ATL.t = S3.tex(ATL.p.cv); ATL.te = S3.tex(ATL.p.ce); ATL.t.userData.atl = ATL.te.userData.atl = 1; }
+      const o = Object.assign({}, src, { map: ATL.t }); if (e) o.emissiveMap = ATL.te;
+      n = atlasSame(o); ATL.swap.set(mt, n);
+    }
+    return { m: n, r };
+  }
+  function atlasSame(o) { const key = matKey(o); let n = ATL.mats.get(key); if (!n) ATL.mats.set(key, (n = mkMat(o))); return n; }
+  // 純色、不發光、不透明的材質：圖集裡畫一塊 4×4 的那個顏色、材質改白（r147 沒開色彩管理：貼圖與 Color 一樣是原值，畫出來同色）；UV 全指那一塊的中心
+  function colorMat(mt, src) {
+    if (src.emissive !== undefined || src.emissiveMap || src.transparent || src.vertexColors || src.alphaTest || src.color === undefined || !mt.isMeshLambertMaterial && !mt.isMeshPhongMaterial) return null;
+    const hex = mt.color.getHex(), k = 'c' + hex; let r = ATL.rect.get(k);
+    if (r === undefined) {
+      const P = ATL.p || (ATL.p = { cv: ART.cnv(AS, AS), ce: ART.cnv(AS, AS), x: 0, y: 0, row: 0 });
+      if (P.x + 4 > AS) { P.x = 0; P.y += P.row; P.row = 0; }
+      if (P.y + 4 > AS) r = null; else { r = [P.x, P.y, 0, 0]; const g = P.cv.getContext('2d'); g.fillStyle = '#' + mt.color.getHexString(); g.fillRect(P.x, P.y, 4, 4); P.x += 4; P.row = Math.max(P.row, 4); }
+      ATL.rect.set(k, r);
+    }
+    if (!r) return null;
+    let n = ATL.swap.get(mt);
+    if (!n) { if (!ATL.t) { ATL.t = S3.tex(ATL.p.cv); ATL.te = S3.tex(ATL.p.ce); ATL.t.userData.atl = ATL.te.userData.atl = 1; } n = atlasSame(Object.assign({}, src, { map: ATL.t, color: 0xffffff })); ATL.swap.set(mt, n); }
+    return { m: n, r, c: 1 };
+  }
   // 併批次：群組裡同一材質（與投影設定）的 mesh 併成一個；會動的子樹（userData.live）原樣留著
   function bake(G, keepScale) {   // keepScale：B1 正交那一區才把群組自己的縮放帶過去（原本會丟掉：別的場景照舊）
     G.updateMatrixWorld(true);
@@ -274,13 +322,19 @@
       const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry, P = g.attributes.position, N = g.attributes.normal, UV = g.attributes.uv, mats = Array.isArray(m.material) ? m.material : [m.material];
       const grp = g.groups.length ? g.groups : [{ start: 0, count: P.count, materialIndex: 0 }];
       grp.forEach((q) => {
-        const mt = Array.isArray(m.material) ? mats[q.materialIndex] : m.material; if (!mt) return;   // 單一材質的盒子也帶六個群組：全歸這個材質
+        const mt0 = Array.isArray(m.material) ? mats[q.materialIndex] : m.material; if (!mt0) return;   // 單一材質的盒子也帶六個群組：全歸這個材質
+        let unit = !!UV; if (UV) for (let i = q.start; i < q.start + q.count && unit; i++) { const u = UV.getX(i), w = UV.getY(i); unit = u > -1e-4 && u < 1.0001 && w > -1e-4 && w < 1.0001; }
+        const am = atlasMat(mt0, unit), mt = am ? am.m : mt0, r = am && am.r, pc = am && am.c, cl = (u) => Math.min(1, Math.max(0, u));
         const k = mt.uuid + (m.castShadow ? 'c' : '') + (m.receiveShadow ? 'r' : ''); let e = by.get(k);
-        if (!e) by.set(k, (e = { mt, cast: m.castShadow, recv: m.receiveShadow, p: [], n: [], uv: [] }));
+        if (!e) by.set(k, (e = { mt, cast: m.castShadow, recv: m.receiveShadow, p: [], n: [], uv: [], parts: [] }));
+        const pt = [e.p.length / 3, q.count, 1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; e.parts.push(pt);   // 合併後每個原件一段（頂點起點、數量、外框）：hover 照外框挑回單一物件（js/ui_local3d_hit.js boxObj）
         for (let i = q.start; i < q.start + q.count; i++) {
           v.fromBufferAttribute(P, i).applyMatrix4(m4); e.p.push(v.x, v.y, v.z);
+          pt[2] = Math.min(pt[2], v.x); pt[3] = Math.min(pt[3], v.y); pt[4] = Math.min(pt[4], v.z); pt[5] = Math.max(pt[5], v.x); pt[6] = Math.max(pt[6], v.y); pt[7] = Math.max(pt[7], v.z);
           if (N) { v.fromBufferAttribute(N, i).applyMatrix3(n3).normalize(); e.n.push(v.x, v.y, v.z); } else e.n.push(0, 1, 0);
-          if (UV) e.uv.push(UV.getX(i), UV.getY(i)); else e.uv.push(0, 0);
+          if (pc) e.uv.push((r[0] + 2) / AS, 1 - (r[1] + 2) / AS);   // 純色那一塊（4×4）的中心
+          else if (UV && r) e.uv.push((r[0] + 2 + cl(UV.getX(i)) * r[2]) / AS, 1 - (r[1] + 2 + (1 - cl(UV.getY(i))) * r[3]) / AS);   // 圖集：canvas 貼圖 flipY，v＝1 是圖的第一列
+          else if (UV) e.uv.push(UV.getX(i), UV.getY(i)); else e.uv.push(0, 0);
         }
       });
     };
@@ -289,7 +343,7 @@
     const out = new T.Group(); out.position.copy(G.position); out.rotation.copy(G.rotation); if (keepScale) out.scale.copy(G.scale);
     by.forEach((e) => {
       const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(e.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(e.n, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(e.uv, 2));
-      out.add(mesh(g, e.mt, e.cast, e.recv));
+      g.userData.parts = e.parts; out.add(mesh(g, e.mt, e.cast, e.recv));
     });
     live.forEach((c) => { c.updateMatrixWorld(true); m4.multiplyMatrices(inv, c.matrixWorld); c.parent.remove(c); m4.decompose(c.position, c.quaternion, c.scale); out.add(c); });
     return out;
@@ -324,7 +378,7 @@
     }
     const body = (Bx, y0, sd, isUp) => {
       const F = ART.face(Bx, pal, 'front', sd), Sd = ART.face(Bx, pal, 'side', sd + 1), Bk = ART.face(Bx, pal, 'back', sd + 2);
-      const m = (f) => { const mt = phong({ map: tx(f.map), emissiveMap: tx(f.emi), emissive: 0xffffff, emissiveIntensity: 0 }); W.winMats.push(mt); return mt; };
+      const m = (f) => { const mt = phong(Object.assign({ map: tx(f.map), emissiveMap: tx(f.emi), emissive: 0xffffff, emissiveIntensity: 0 }, WTAG ? { name: WTAG } : {})); W.winMats.push(mt); return mt; };
       const top = matC(W, 'top', () => phong({ color: 0x2a2420 })), w = Bx.w, h = Bx.h, d = Bx.d, fz = d / 2 - INSET;
       const ms = m(Sd), bx = mesh(new T.BoxGeometry(w, h, d - INSET), [ms, ms, top, top, m(F), m(Bk)]); bx.position.set(0, y0 + h / 2, -INSET / 2); G.add(bx);
       if (!base && !isUp) blk(G, w + 0.08, 0.32, d - INSET + 0.08, 0, 0.16, -INSET / 2, stoneM);   // 勒腳
@@ -601,7 +655,7 @@
   function build(a, A, styleId) {
     if (!U) U = litU();
     BY = A.cam.yaw || 0;
-    const O3 = !!A.cam.ortho; DEDUP = O3 ? new Map() : null;   // B1：正交那一區造景時材質共用（人、互動物件不共用：下面造人之前關掉）
+    const O3 = !!A.cam.ortho; DEDUP = O3 ? new Map() : null; ATL = O3 ? { rect: new Map(), swap: new Map(), mats: new Map() } : null;   // B1：正交那一區造景時材質共用（人、互動物件不共用：下面造人之前關掉）
     // DEV-ART3-d：這個地方的樣子查風格表（SD.STYLE；牆、頂、瓦、色盤、地面、光的性格）。styleId 只給預覽（同一張擺設表換一筆風格）
     const St = SD.STYLE[styleId || A.style || a] || SD.STYLE.huiyao, pal = SD.PAL[St.pal];
     const W = { a, A, St, style: St, pal, winMats: [], lampMats: [], lanterns: [], fires: [], flags: [], lights: [], boxes: {}, smoke: [], spotTop: {}, mats: {}, anim: [] };
@@ -625,14 +679,14 @@
     W.htK = O3 ? HT : 1;   // B1：房子加高
     const HG = new T.Group();   // B1：正交那一區的房子併成一批（共用的材質——柱、枋、台基、脊——幾棟一起畫；各棟自己的牆面、屋頂貼圖照舊一棟一個）
     Object.keys(blds).forEach((id, i) => {
-      const cut = O3 && X.shell && X.shell[id], mats0 = W.mats, dd0 = DEDUP; if (cut) { W.mats = {}; DEDUP = new Map(); }   // B1：會淡出的那一棟用自己的材質（淡出只套在它身上）
+      const cut = O3 && X.shell && X.shell[id], mats0 = W.mats, dd0 = DEDUP, at0 = ATL; if (cut) { W.mats = {}; DEDUP = new Map(); ATL = null; }   // B1：會淡出的那一棟用自己的材質（淡出只套在它身上；不進圖集）
+      WTAG = O3 && (A.shut || []).includes(id) ? 'win:' + id : '';
       const B1 = blds[id], n0 = W.winMats.length, h = house(W, B1, pal, 101 + i * 17), y = B1.rot ? hAt(W, B1.x + B1.d / 2 + 0.2, B1.z) : hAt(W, B1.x, B1.z + B1.d / 2 + 0.2);
-      if (cut) { W.mats = mats0; DEDUP = dd0; }
+      if (cut) { W.mats = mats0; DEDUP = dd0; ATL = at0; } WTAG = '';
       if (B1.rot) { const o = B1.roof[2], b = h.box; h.g.rotation.y = B1.rot; h.box = [B1.x - B1.d / 2 - o, b[1], B1.z - B1.w / 2 - o, B1.x + B1.d / 2 + o, b[4], B1.z + B1.w / 2 + o]; }   // B2：門朝東的房子（44×36 佈局，?art=3e）：轉 90°、外框換軸
       h.g.position.y = y; h.g.scale.y = W.htK; h.box[4] = h.box[1] + (h.box[4] - h.box[1]) * W.htK; h.box[1] += y; h.box[4] += y; (O3 && !cut ? HG : scene).add(h.g); W.boxes[id] = h.box; W.bwin[id] = W.winMats.slice(n0);
       if (cut) cut(W, id, h.g);
     });   // DEV-ART3-i：房子坐在門口那塊地的高度上
-    if (HG.children.length) scene.add(bake(HG, true));
     // DEV-ART3-f：畫成擺件的建築與關門的外框（點擊框對這一塊）；會關門的店：門口一片門板（關著才看得見）
     Object.assign(W.boxes, A.marks || {});
     (A.shut || []).forEach((id) => {
@@ -652,7 +706,7 @@
       const sgn = mesh(new T.BoxGeometry(1.5, 0.5, 0.08), [dk, dk, dk, dk, phong({ map: tx(sb) }), dk]); sgn.position.set(0, g.h - 0.75, 0.14); G.add(sgn);
       const rf = mesh(roofGeo('gable', g.w + 0.6, 0.7, 0.55, 0.2), [phong({ map: tx(ART.roofTex('tile', pal, 72, 12, 77)), side: T.DoubleSide }), dk]); rf.position.y = g.h - 0.38; G.add(rf);
       [-1, 1].forEach((s) => lantern(W, G, s * (g.w / 2 - 0.45), g.h - 1.12, 0.2, 1.6, pal));
-      G.position.set(g.x, 0, g.z); scene.add(bake(G)); W.boxes.gate = [g.x - g.w / 2 - 0.5, 0, g.z - 0.5, g.x + g.w / 2 + 0.5, g.h + 0.3, g.z + 0.5];
+      G.position.set(g.x, 0, g.z); if (O3) HG.add(G); else scene.add(bake(G)); W.boxes.gate = [g.x - g.w / 2 - 0.5, 0, g.z - 0.5, g.x + g.w / 2 + 0.5, g.h + 0.3, g.z + 0.5];
     }
     if (A.well) { // 井
       const w = A.well, G = new T.Group(), st = phong({ map: rep('stone', pal) }), wd = phong({ map: rep('timber', pal) });
@@ -662,7 +716,7 @@
       const bar = mesh(new T.CylinderGeometry(0.06, 0.06, 1.5, 6), wd); bar.rotation.z = Math.PI / 2; bar.position.y = 1.35; G.add(bar);
       const rf = mesh(roofGeo('gable', 1.5, 0.8, 0.45, 0.15), [phong({ map: tx(ART.roofTex('tile', pal, 29, 10, 41)), side: T.DoubleSide }), wd]); rf.position.y = 1.7; G.add(rf);
       const bk = mesh(new T.CylinderGeometry(0.12, 0.1, 0.2, 6), wd); bk.position.set(0.2, 0.9, 0); G.add(bk);
-      G.position.set(w.x, 0, w.z); scene.add(bake(G)); W.boxes.well = [w.x - 0.8, 0, w.z - 0.7, w.x + 0.8, 2.3, w.z + 0.7];
+      G.position.set(w.x, 0, w.z); if (O3) HG.add(G); else scene.add(bake(G)); W.boxes.well = [w.x - 0.8, 0, w.z - 0.7, w.x + 0.8, 2.3, w.z + 0.7];
     }
     // 岩壁、礦坑口、礦車軌（赤石廢礦）。DEV-ART3-c：岩體是錯落的多面體（crag）、上窄下寬、可往前傾，腳下撒崩落的碎石
     const rubR = [], rubD = [], rockM = phong({ map: rep('rock', pal), flatShading: true, emissive: new T.Color(0x1e0804) }), darkM = phong({ map: rep('dark', pal), flatShading: true, emissive: new T.Color(0x06080c) });   // 背光面也留一點赭紅，不黑成一片
@@ -706,11 +760,14 @@
     });
     if (FG.children.length) scene.add(bake(FG, true));
     // 擺件與小地點的擺件
-    if (A.batch) { const PG = new T.Group(); (A.props || []).forEach((p, i) => PG.add(prop(W, A, pal, p, i + 1))); scene.add(bake(PG)); }   // DEV-ART3-i：擺件多的地方整批併（同材質一次畫）
+    if (A.batch && O3) (A.props || []).forEach((p, i) => HG.add(prop(W, A, pal, p, i + 1)));   // v2 前置：正交那一區房子、牌樓、井、擺件一起併（跨棟同材質一份）
+    else if (A.batch) { const PG = new T.Group(); (A.props || []).forEach((p, i) => PG.add(prop(W, A, pal, p, i + 1))); scene.add(bake(PG)); }   // DEV-ART3-i：擺件多的地方整批併（同材質一次畫）
     else (A.props || []).forEach((p, i) => scene.add(prop(W, A, pal, p, i + 1)));
-    W.ownG = {}; Object.keys(A.owned || {}).forEach((id, j) => { const G = W.ownG[id] = new T.Group(); A.owned[id].forEach((p, i) => G.add(prop(W, A, pal, p, 300 + j * 20 + i))); scene.add(G); });   // DEV-ART3-f：那一棟開著才擺出來
+    if (HG.children.length) scene.add(bake(HG, true));
+    W.ownG = {}; Object.keys(A.owned || {}).forEach((id, j) => { let G = new T.Group(); A.owned[id].forEach((p, i) => G.add(prop(W, A, pal, p, 300 + j * 20 + i))); if (O3) G = bake(G); W.ownG[id] = G; scene.add(G); });   // DEV-ART3-f：那一棟開著才擺出來
     Object.keys(A.spots).forEach((id, i) => { const s = A.spots[id]; if (s.prop) { scene.add(prop(W, A, pal, [s.prop, s.at[0], s.at[1]], 50 + i)); W.spotTop[id] = s.prop === 'toll' ? 3.2 : 3.0; } else if (s.top) W.spotTop[id] = s.top; });
     DEDUP = null;
+    if (ATL) { const sw = (L) => [...new Set(L.map((m) => ATL.swap.get(m) || m))]; W.winMats = sw(W.winMats); Object.keys(W.bwin).forEach((id) => (W.bwin[id] = sw(W.bwin[id]))); ATL = null; }   // 圖集換掉的窗材質：窗光、打烊照樣調得到
     if (A.terrace && X.terrace) A.terrace.forEach((t) => scene.add(X.terrace(W, t)));   // B1：階地（js/stage3d_terrace.js）
     if (SD.TERRAIN) SD.TERRAIN.build(W, X);   // DEV-ART3-j：水面、成片樹林、貼地霧帶、光柱（js/stage3d_terrain.js）
     // 光
@@ -1184,6 +1241,11 @@
 
   // ================== 接上 js/ui.js ==================
   let PREV = null; const PREVW = {};
+  function drop(W) {
+    const seen = new Set(), free = (t) => { if (t && t.isTexture && !seen.has(t)) { seen.add(t); t.dispose(); } };
+    W.scene.traverse((o) => { if (o.shadow && o.shadow.map) { o.shadow.map.dispose(); o.shadow.map = null; } if (o.geometry) o.geometry.dispose(); [].concat(o.material || []).forEach((m) => { if (seen.has(m)) return; seen.add(m); Object.values(m).forEach(free); m.dispose(); }); });
+    free(W.lampTex);
+  }
   function leave() { if (WALK) endWalkQuiet(); if (MOUNTED) { S3.unmount(); MOUNTED = false; } CUR = null; }
   function after(root, S) {
     const C = cfgOf(S), H = K() && K().HOOKS, Tr = H && H.lastTrip;
@@ -1196,6 +1258,7 @@
     const el = root.querySelector(C.dun ? '.dun' : C.town ? '.plan' : '.wildscene');   // DEV-ART3-o：地城門口畫在 .dun 裡
     if (S3.status() !== 'ready' || !el) { leave(); return; }   // 載入中：先照原本的像素畫面
     T = S3.T();
+    if (E3) Object.keys(WORLDS).forEach((k) => { if (k !== C.a) { drop(WORLDS[k]); delete WORLDS[k]; } });   // v2 前置 E2（?art=3e）：離開的那一區整個回收（幾何、材質、貼圖），回來再造
     if (!WORLDS[C.a]) { try { WORLDS[C.a] = build(C.a, C.A); } catch (e) { DEDUP = null; S3.fail('造景失敗', e); return; } }
     const W = WORLDS[C.a];
     if (fresh && WALK) endWalkQuiet();

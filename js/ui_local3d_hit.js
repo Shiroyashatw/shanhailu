@@ -187,10 +187,18 @@
       if (!m.isMesh || m.isInstancedMesh || skip.has(m) || m.userData.o3ov || m.material.type === 'MeshBasicMaterial' && m.material.transparent) return;
       if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
       bb.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld); bb.getCenter(c); bb.getSize(sz);
-      if (sz.x > 12 || sz.z > 12) return;
-      if (c.x > box[0] && c.x < box[3] && c.y >= box[1] - 0.05 && c.y < box[4] && c.z > box[2] && c.z < box[5]) o.meshes.push(m);
+      const inBox = () => c.x > box[0] && c.x < box[3] && c.y >= box[1] - 0.05 && c.y < box[4] && c.z > box[2] && c.z < box[5];
+      if (sz.x > 12 || sz.z > 12) { const pr = proxyOf(m, (pt) => { bb.min.set(pt[2], pt[3], pt[4]); bb.max.set(pt[5], pt[6], pt[7]); bb.applyMatrix4(m.matrixWorld); bb.getCenter(c); return inBox(); }); if (pr) o.meshes.push(pr); return; }   // 合批的大 mesh：只挑外框中心在框裡的那幾段
+      if (inBox()) o.meshes.push(m);
     });
     return o;
+  }
+  // v2 前置：合批後的 hit-proxy——大 mesh 裡屬於這個物件的那幾段（js/ui_local3d.js bake 記的 geometry.userData.parts）抄成一個小 mesh，掛在原 mesh 底下、自己不畫（layers 關掉），加亮層疊在它身上
+  function proxyOf(m, want) {
+    const parts = m.geometry.userData.parts, A = m.geometry.attributes; if (!parts) return null;
+    const pick = parts.filter(want); if (!pick.length) return null;
+    const g = new T.BufferGeometry(); ['position', 'uv'].forEach((k) => { const a = A[k], n = a.itemSize, out = []; pick.forEach((pt) => { for (let i = pt[0]; i < pt[0] + pt[1]; i++) for (let j = 0; j < n; j++) out.push(a.array[i * n + j]); }); g.setAttribute(k, new T.Float32BufferAttribute(out, n)); });
+    const pr = new T.Mesh(g, m.material); pr.layers.disableAll(); pr.castShadow = pr.receiveShadow = false; pr.userData.o3ov = 1; m.add(pr); return pr;
   }
   function onBuild(W) {
     T = X.T();
