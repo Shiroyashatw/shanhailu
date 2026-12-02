@@ -1,0 +1,74 @@
+{
+ "engine": "CYCLES",
+ "blender": "4.2.23 LTS",
+ "parts": {
+  "forge_v1": {
+   "tris": 64,
+   "tri_max": 160,
+   "ok": true,
+   "size": [
+    0.8125,
+    2.61,
+    0.8125
+   ],
+   "sight": "full"
+  },
+  "anvil_v1": {
+   "tris": 42,
+   "tri_max": 96,
+   "ok": true,
+   "size": [
+    0.55,
+    0.55,
+    0.35
+   ],
+   "sight": "none"
+  },
+  "shelf_v1_3tier": {
+   "tris": 58,
+   "tri_max": 120,
+   "ok": true,
+   "size": [
+    1.8125,
+    2.0,
+    0.6
+   ],
+   "sight": "full"
+  },
+  "shelf_v1_2tier": {
+   "tris": 48,
+   "tri_max": 100,
+   "ok": true,
+   "size": [
+    1.7625,
+    1.34,
+    0.6
+   ],
+   "sight": "full"
+  },
+  "counter_v1": {
+   "tris": 28,
+   "tri_max": 72,
+   "ok": true,
+   "size": [
+    0.7625,
+    0.8,
+    0.7
+   ],
+   "sight": "half"
+  },
+  "bucket_v1": {
+   "tris": 70,
+   "tri_max": 96,
+   "ok": true,
+   "size": [
+    0.554,
+    0.5,
+    0.554
+   ],
+   "sight": "none"
+  }
+ },
+ "interior_tris": 586,
+ "town_tris": 2594
+}

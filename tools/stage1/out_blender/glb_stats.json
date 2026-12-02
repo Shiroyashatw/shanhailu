@@ -1,0 +1,546 @@
+{
+ "gd05_smith_interior.glb": {
+  "file_bytes": 90968,
+  "nodes": 54,
+  "meshes": 54,
+  "primitives": 54,
+  "materials": 16,
+  "materials_used": 16,
+  "triangles": 586,
+  "textures": [
+   {
+    "name": "tex_floor_smith",
+    "w": 32,
+    "h": 32,
+    "bytes": 852,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_wall_smith",
+    "w": 32,
+    "h": 32,
+    "bytes": 890,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_smokeband",
+    "w": 32,
+    "h": 32,
+    "bytes": 287,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_wallcap",
+    "w": 32,
+    "h": 32,
+    "bytes": 287,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_plank",
+    "w": 32,
+    "h": 32,
+    "bytes": 978,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_stone_dark",
+    "w": 32,
+    "h": 32,
+    "bytes": 1000,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_stone",
+    "w": 32,
+    "h": 32,
+    "bytes": 993,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_fire",
+    "w": 32,
+    "h": 32,
+    "bytes": 788,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_fire_core",
+    "w": 32,
+    "h": 32,
+    "bytes": 287,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_soot",
+    "w": 32,
+    "h": 32,
+    "bytes": 851,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_wood",
+    "w": 32,
+    "h": 32,
+    "bytes": 1038,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_iron",
+    "w": 32,
+    "h": 32,
+    "bytes": 842,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_wood_dark",
+    "w": 32,
+    "h": 32,
+    "bytes": 873,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_plank_light",
+    "w": 32,
+    "h": 32,
+    "bytes": 861,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_water",
+    "w": 32,
+    "h": 32,
+    "bytes": 865,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_wb_lamp",
+    "w": 32,
+    "h": 32,
+    "bytes": 286,
+    "rgba8_bytes": 4096
+   }
+  ],
+  "tex_gpu_rgba8_bytes": 65536
+ },
+ "parts/anvil_v1.glb": {
+  "file_bytes": 8576,
+  "nodes": 4,
+  "meshes": 4,
+  "primitives": 4,
+  "materials": 2,
+  "materials_used": 2,
+  "triangles": 42,
+  "textures": [
+   {
+    "name": "tex_wood",
+    "w": 32,
+    "h": 32,
+    "bytes": 1038,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_iron",
+    "w": 32,
+    "h": 32,
+    "bytes": 842,
+    "rgba8_bytes": 4096
+   }
+  ],
+  "tex_gpu_rgba8_bytes": 8192
+ },
+ "parts/bucket_v1.glb": {
+  "file_bytes": 11348,
+  "nodes": 4,
+  "meshes": 4,
+  "primitives": 4,
+  "materials": 3,
+  "materials_used": 3,
+  "triangles": 70,
+  "textures": [
+   {
+    "name": "tex_wood_dark",
+    "w": 32,
+    "h": 32,
+    "bytes": 873,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_water",
+    "w": 32,
+    "h": 32,
+    "bytes": 865,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_iron",
+    "w": 32,
+    "h": 32,
+    "bytes": 842,
+    "rgba8_bytes": 4096
+   }
+  ],
+  "tex_gpu_rgba8_bytes": 12288
+ },
+ "parts/counter_v1.glb": {
+  "file_bytes": 8164,
+  "nodes": 3,
+  "meshes": 3,
+  "primitives": 3,
+  "materials": 3,
+  "materials_used": 3,
+  "triangles": 28,
+  "textures": [
+   {
+    "name": "tex_wood_dark",
+    "w": 32,
+    "h": 32,
+    "bytes": 873,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_plank",
+    "w": 32,
+    "h": 32,
+    "bytes": 978,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_plank_light",
+    "w": 32,
+    "h": 32,
+    "bytes": 861,
+    "rgba8_bytes": 4096
+   }
+  ],
+  "tex_gpu_rgba8_bytes": 12288
+ },
+ "parts/forge_v1.glb": {
+  "file_bytes": 16492,
+  "nodes": 7,
+  "meshes": 7,
+  "primitives": 7,
+  "materials": 6,
+  "materials_used": 6,
+  "triangles": 64,
+  "textures": [
+   {
+    "name": "tex_stone_dark",
+    "w": 32,
+    "h": 32,
+    "bytes": 1000,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_stone",
+    "w": 32,
+    "h": 32,
+    "bytes": 993,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_fire",
+    "w": 32,
+    "h": 32,
+    "bytes": 788,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_fire_core",
+    "w": 32,
+    "h": 32,
+    "bytes": 287,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_soot",
+    "w": 32,
+    "h": 32,
+    "bytes": 851,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_wood",
+    "w": 32,
+    "h": 32,
+    "bytes": 1038,
+    "rgba8_bytes": 4096
+   }
+  ],
+  "tex_gpu_rgba8_bytes": 24576
+ },
+ "parts/shelf_v1_2tier.glb": {
+  "file_bytes": 9624,
+  "nodes": 5,
+  "meshes": 5,
+  "primitives": 5,
+  "materials": 2,
+  "materials_used": 2,
+  "triangles": 48,
+  "textures": [
+   {
+    "name": "tex_wood_dark",
+    "w": 32,
+    "h": 32,
+    "bytes": 873,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_wood",
+    "w": 32,
+    "h": 32,
+    "bytes": 1038,
+    "rgba8_bytes": 4096
+   }
+  ],
+  "tex_gpu_rgba8_bytes": 8192
+ },
+ "parts/shelf_v1_3tier.glb": {
+  "file_bytes": 10752,
+  "nodes": 6,
+  "meshes": 6,
+  "primitives": 6,
+  "materials": 2,
+  "materials_used": 2,
+  "triangles": 58,
+  "textures": [
+   {
+    "name": "tex_wood_dark",
+    "w": 32,
+    "h": 32,
+    "bytes": 873,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_wood",
+    "w": 32,
+    "h": 32,
+    "bytes": 1038,
+    "rgba8_bytes": 4096
+   }
+  ],
+  "tex_gpu_rgba8_bytes": 8192
+ },
+ "town_whitebox_44x36.glb": {
+  "file_bytes": 360148,
+  "nodes": 257,
+  "meshes": 257,
+  "primitives": 257,
+  "materials": 30,
+  "materials_used": 30,
+  "triangles": 2594,
+  "textures": [
+   {
+    "name": "tex_wb_skirt",
+    "w": 32,
+    "h": 32,
+    "bytes": 287,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_wb_ground",
+    "w": 32,
+    "h": 32,
+    "bytes": 286,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_wb_street",
+    "w": 32,
+    "h": 32,
+    "bytes": 286,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_wb_lane",
+    "w": 32,
+    "h": 32,
+    "bytes": 287,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_wb_plaza",
+    "w": 32,
+    "h": 32,
+    "bytes": 286,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_wb_terrace",
+    "w": 32,
+    "h": 32,
+    "bytes": 286,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_wb_stair",
+    "w": 32,
+    "h": 32,
+    "bytes": 286,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_wb_wall",
+    "w": 32,
+    "h": 32,
+    "bytes": 285,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_wb_roof",
+    "w": 32,
+    "h": 32,
+    "bytes": 281,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_wb_door",
+    "w": 32,
+    "h": 32,
+    "bytes": 285,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_wb_wallB",
+    "w": 32,
+    "h": 32,
+    "bytes": 286,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_wb_roofB",
+    "w": 32,
+    "h": 32,
+    "bytes": 285,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_wb_prop",
+    "w": 32,
+    "h": 32,
+    "bytes": 286,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_wb_fence",
+    "w": 32,
+    "h": 32,
+    "bytes": 286,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_wb_lamp",
+    "w": 32,
+    "h": 32,
+    "bytes": 286,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_floor_smith",
+    "w": 32,
+    "h": 32,
+    "bytes": 852,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_wall_smith",
+    "w": 32,
+    "h": 32,
+    "bytes": 890,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_smokeband",
+    "w": 32,
+    "h": 32,
+    "bytes": 287,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_plank",
+    "w": 32,
+    "h": 32,
+    "bytes": 978,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_wb_rep",
+    "w": 32,
+    "h": 32,
+    "bytes": 287,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_stone_dark",
+    "w": 32,
+    "h": 32,
+    "bytes": 1000,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_stone",
+    "w": 32,
+    "h": 32,
+    "bytes": 993,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_fire",
+    "w": 32,
+    "h": 32,
+    "bytes": 788,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_fire_core",
+    "w": 32,
+    "h": 32,
+    "bytes": 287,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_soot",
+    "w": 32,
+    "h": 32,
+    "bytes": 851,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_wood",
+    "w": 32,
+    "h": 32,
+    "bytes": 1038,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_iron",
+    "w": 32,
+    "h": 32,
+    "bytes": 842,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_wood_dark",
+    "w": 32,
+    "h": 32,
+    "bytes": 873,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_plank_light",
+    "w": 32,
+    "h": 32,
+    "bytes": 861,
+    "rgba8_bytes": 4096
+   },
+   {
+    "name": "tex_water",
+    "w": 32,
+    "h": 32,
+    "bytes": 865,
+    "rgba8_bytes": 4096
+   }
+  ],
+  "tex_gpu_rgba8_bytes": 122880
+ }
+}
