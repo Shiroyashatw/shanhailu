@@ -105,6 +105,14 @@ const fullStock = (page) => page.evaluate(() => {
     await at(q, 22); await q.waitForTimeout(150);
     extra.ringDark = await q.evaluate(() => { const L = window.SHL_LOCAL3D, E = L._e3; for (const p of [[-12.5, -6.0], [-15.65, 8.0]]) { L._t.place(p[0], p[1], 0); L._t.draw(); const s = L._sun.state(); if (s.ringK > 0.99) return { p, s }; } return null; });
     await q.screenshot({ path: path.join(OUT, 'night_hero_ring_dark.png') });
+    // 亮圈對比（WCAG 相對亮度）：V06／V08 主角站位，圈內 6 點（腳邊、避開立牌）對圈外 4 點（1.3 格外）；主角輪廓（立牌中段）對圈內
+    extra.ringWCAG = await q.evaluate(() => { const L = window.SHL_LOCAL3D, X = L._x, out = {}, cv = document.querySelector('[data-testid=stage3d]');
+      const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+      for (const [k, p] of [['V06', [-12.5, -7.5]], ['V08', [-15.5, 7.5]]]) { L._t.place(p[0], p[1], 0); L._t.draw(); const W = L._t.W(), c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; const g = c.getContext('2d'); g.drawImage(cv, 0, 0);
+        const at = (dx, dz, dy) => { const s = X.scr(W, p[0] + dx, (dy || 0) + W.pc.position.y, p[1] + dz); return lum(g.getImageData(Math.round(s[0]), Math.round(s[1]), 1, 1).data); }, av = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+        const inn = av([[0.5, 0.15], [-0.5, -0.15], [0.35, 0.4], [-0.35, -0.4], [0.45, -0.3], [-0.45, 0.3]].map((q) => at(q[0], q[1]))), outer = av([[1.3, 0], [-1.3, 0], [0, 1.3], [0, -1.3]].map((q) => at(q[0], q[1]))), hero = av([0.6, 0.8, 1.0].map((y) => at(0, 0, y)));
+        out[k] = { ring: L._sun.state().ringK, inOut: Math.round((inn + 0.05) / (outer + 0.05) * 100) / 100, heroIn: Math.round((Math.max(hero, inn) + 0.05) / (Math.min(hero, inn) + 0.05) * 100) / 100 }; }
+      return out; });
     extra.ringLamp = await q.evaluate(() => { const L = window.SHL_LOCAL3D, X = L._x, W = L._t.W(); for (const l of window.SHL_STAGE3D_DATA.AREA.huiyao.lay44.lamps) { if (l.id === 'FORGE_OUT') continue; L._t.place(l.world[0] + 0.5, l.world[1] + 0.5, 0); L._t.draw(); const s = L._sun.state(); if (s.ringK === 0) return { p: [l.world[0] + 0.5, l.world[1] + 0.5], s }; } return null; });
     await q.screenshot({ path: path.join(OUT, 'night_hero_ring_lamp.png') });
   }
