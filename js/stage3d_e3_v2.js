@@ -19,7 +19,7 @@
     buy: { directCells: 2, readyIdleSec: 10, readyPulseHz: 1 },   // Q10（9.2.3）
     crime: { confirmTimeoutSec: 5, previewRecalcMs: 100, farCells: 2, flashMs: 150 },   // Q11（9.2.4）
     slow: { menu: 0.2, spent: 0.5, budgetMax: 6, budgetStart: 6, regenSec: 1, regenEverySec: 10, reenterMin: 1, flashMs: 150, auto: 0.25, autoSec: 2.0, autoCooldownSec: 10 },   // ②-9
-    g2: { putbackCells: 2, putbackSus: 0.30, leaveMaxCells: 4.0, advanceGameSec: 15, susFloor: 0.30, susDecayPerGameMin: 0.04, desat: 0.15, qScale: 1.25 },   // ②-6／②-7
+    g2: { putbackCells: 2, putbackSus: 0.30, leaveMaxCells: 4.0, advanceGameSec: 15, susFloor: 0.30, qHideBelow: 0.15, desat: 0.15, qScale: 1.25 },   // ②-6／②-7（衰減照 detect：視線內 −0.02、斷視線 −0.04／遊戲分；「？」在 SUS＜0.15 消失）
     detect: { susDecayPerGameMin: 0.02, susDecayBrokenPerGameMin: 0.04, omenMinSec: 1.0, robOmenSec: 1.5 },   // ②-8（V2 已驗；本輪只放入口）
     shop: { warnMin: 30, urgeMin: 5, stayGraceMin: 5 },   // ②-10
     crowd: { N_NORMAL: 14, N_HARD: 24, bandGuard: 8, bandAdult: 6, cullBandCells: 6 },   // §15.5：一屏常態／硬上限（舊 24／40 作廢）；人數規則屬③，本輪只集中成常數
@@ -29,7 +29,7 @@
     KEYMAP: { up: ['w', 'arrowup'], down: ['s', 'arrowdown'], left: ['a', 'arrowleft'], right: ['d', 'arrowright'], interact: ['e'], menu: ['f'], cycle: ['tab', 'q'], pause: ['p'], confirm: ['enter', '1'], cancel: ['escape', '2'], g2: { '1': 'putback', '2': 'leave', '3': 'other' } },
     txt: { blocked: '被擋住了', unreach: '過不去', paused: '暫停', ready: '點一下買 {price} 文', timeout: '已取消', ok: '確認', cancel: '取消',
       intent: { buy: '買 {price} 文', talk: '說話', door: '開門', steal: '偷', rob: '搶', hit: '下手' },
-      grace: { title: '被盯上了', putback: '放回', leave: '離開視線', other: '不處理', hint: '不處理會被發現', leavePrev: '走 {L} 格，約 {s} 秒；{who} 會起疑',
+      grace: { title: '被盯上了', putback: '放回', leave: '離開視線', other: '不處理', hint: '不處理會被發現', leavePrev: '走 {L} 格，約 {s} 秒；{who}會起疑',
         why: { victim: '被偷者在場', none4: '4 格內沒有全擋處', blocked: '路被擋住了', half: '只有半遮擋，躲不掉', forbid: '只能躲進禁區', far: '離原處太遠' } },
       void: { gone: '貨沒了', price: '價錢變了', short: '錢不夠', closed: '打烊了', far: '目標走遠了' } },
   };

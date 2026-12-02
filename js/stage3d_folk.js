@@ -139,7 +139,9 @@
   let K0 = 0, KA = 0, KS = 1;   // 測試用的快轉：時鐘＝K0 + (now − KA)×KS
   let WS = 1;   // v2 大關②（?art=3e，js/stage3d_e3_v2.js）：世界倍率（暫停＝0、右鍵選單慢動作 0.2／0.5）；換倍率時重設起點，位置不跳
   const clock = () => (S3.fx ? K0 + (performance.now() - KA) * KS * WS : 0);
-  const worldScale = (s) => { if (s === WS) return; const now = performance.now(); K0 = clock(); KA = now; WS = s; };
+  // 進出門的演出、門洞亮光用的世界時間（現實 ms×WS；WS 一直是 1 時＝performance.now()，3e 關閉時畫面不變）
+  let T0 = 0, TA = 0; const wnow = (t) => T0 + ((t === undefined ? performance.now() : t) - TA) * WS;
+  const worldScale = (s) => { if (s === WS) return; const now = performance.now(); K0 = clock(); KA = now; T0 = wnow(); TA = now; WS = s; };
   function capOf(W) {
     const F = FOLK[W.a], b = F.busy, md = W.mood || ['day', 'clear', 10];
     if (F.still && F.still(W)) return 0;   // DEV-ART3-l：出事時街上沒有路人（渡陰關的獸潮）
@@ -251,7 +253,7 @@
     (W.fkActs || []).forEach((a) => a.m && a.k === 'in' && (a.m.visible = false));
     W.fkActs = [];
     if (S3.fx && (!TRIP() || TRIP().mode() !== 'off')) {
-      const now = performance.now(), go = (id, k, p, v) => {
+      const now = wnow(), go = (id, k, p, v) => {
         if (W.fkActs.length >= MAXA) return;
         const h = homeOf(F, id), d = F.doors[h] || F.doors[F.gate], j = N.ix[d.node], i = near(N, p);
         const P = k === 'in' ? path(N, p, i, j, d.at) : path(N, d.at, j, i, p);
@@ -260,7 +262,7 @@
       ids.forEach((id) => { if (pos[id] && !prev.pos[id]) go(id, 'out', pos[id]); });
       Object.keys(prev.pos).forEach((id) => { if (!pos[id]) { const np = D().NPCS[id]; go(id, 'in', prev.pos[id], SD.FIGV[np && np.fig] || 'man'); } });
       W.fkActs.forEach((a) => { stats.acts++; if (a.k === 'out') door(W, a.door); else { a.m.visible = true; X.setFig(a.m, 0, 0, false, a.v); } });
-      step(now);
+      step(performance.now());
     }
     idle(W, clock());
   }
@@ -268,9 +270,9 @@
   function posOf(W, id, p) { const a = (W.fkActs || []).find((x) => x.id === id && x.k === 'out' && !x.done); return a ? a.cur || a.P.pts[0] : p; }
 
   // ================== 每幀：進出的演出、門、站著的人 ==================
-  function step(now) {
+  function step(now0) {
     const C = X.cur(); if (!C || !has(C.W)) return false;
-    const W = C.W; let moved = false;
+    const W = C.W, now = wnow(now0); let moved = false;
     (W.fkActs || []).forEach((a) => {
       if (a.done) return;
       const u = Math.min(1, (now - a.t0) / a.dur), q = along(a.P, u * a.P.len, a.q), E = a.k === 'out' && W.fkEl && W.fkEl.get(a.id);
@@ -295,7 +297,7 @@
       d.glow.material.color.setHex(night ? 0xffc878 : 0x160e0a); d.glow.material.opacity = s * (night ? 1 : 0.75);
       d.spill.material.opacity = s; d.cur.rotation.x = -Math.sin(Math.PI * Math.min(1, u * 1.6)) * 1.1;   // 門簾先掀起再落下；門內的光留久一點
     });
-    if (!W.fkIdle || now - W.fkIdle > 150) { if (idle(W, clock())) moved = true; W.fkIdle = now; }
+    if (!W.fkIdle || now0 - W.fkIdle > 150) { if (idle(W, clock())) moved = true; W.fkIdle = now0; }
     return moved;
   }
   function place(W, e, p) { const h = X.hitOf(X.figRectAt(W, p[0], p[1])); X.box(e, h.x, h.y, h.w, h.h); }
@@ -355,7 +357,7 @@
   }
 
   // ================== 門：有人進出時門洞亮一下、門簾掀一下 ==================
-  function door(W, id) { const d = W.fkDoors && W.fkDoors[id]; if (d && S3.fx) { d.t = performance.now(); X.touch(); } }
+  function door(W, id) { const d = W.fkDoors && W.fkDoors[id]; if (d && S3.fx) { d.t = wnow(); X.touch(); } }
   X.onBuild.push((W) => {
     if (!has(W)) return;
     const T = X.T(), F = FOLK[W.a], A = W.A, tall = W.St.tall || 1;
@@ -388,8 +390,8 @@
       return {
         cap: fk.cap, res: fk.res, on: fk.on,
         walkers: (fk.els || []).map((e) => { const st = e._fk; return st && { kind: st.kind, leg: st.leg ? st.leg.k : null, vis: st.vis, x: Math.round(st.q[0] * 100) / 100, z: Math.round(st.q[1] * 100) / 100, shown: e.style.display !== 'none', door: st.leg && st.leg.door || null, nx: (st.legs[st.li + 1] || {}).k || null, first: st.legs.findIndex((L) => L.k === 'walk') === st.li }; }).filter(Boolean),
-        acts: (W.fkActs || []).map((a) => ({ id: a.id, k: a.k, door: a.door, done: !!a.done, u: Math.round(Math.min(1, (performance.now() - a.t0) / a.dur) * 1000) / 1000, x: a.cur ? Math.round(a.cur[0] * 100) / 100 : null, z: a.cur ? Math.round(a.cur[1] * 100) / 100 : null, from: a.P.pts[0], to: a.P.pts[a.P.pts.length - 1], vis: a.k === 'in' ? !!(a.m && a.m.visible) : true })),
-        doors: Object.keys(W.fkDoors || {}).filter((k) => W.fkDoors[k].t >= 0),
+        acts: (W.fkActs || []).map((a) => ({ id: a.id, k: a.k, door: a.door, done: !!a.done, u: Math.round(Math.min(1, (wnow() - a.t0) / a.dur) * 1000) / 1000, x: a.cur ? Math.round(a.cur[0] * 100) / 100 : null, z: a.cur ? Math.round(a.cur[1] * 100) / 100 : null, from: a.P.pts[0], to: a.P.pts[a.P.pts.length - 1], vis: a.k === 'in' ? !!(a.m && a.m.visible) : true })),
+        doors: Object.keys(W.fkDoors || {}).filter((k) => W.fkDoors[k].t >= 0), doorT: Object.keys(W.fkDoors || {}).filter((k) => W.fkDoors[k].t >= 0).map((k) => Math.round(wnow() - W.fkDoors[k].t)),
         bubbles: (W.fkBub || []).filter((m) => m.visible).length,
       };
     },

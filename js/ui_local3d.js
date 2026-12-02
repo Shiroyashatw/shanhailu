@@ -1054,8 +1054,11 @@
       const bm = W.figI.bm, o = W.figI.o || (W.figI.o = new T.Object3D()), k = W.figK;
       figs.forEach((m) => { m.castShadow = false; if (!m.visible || n >= W.figI.N) return; o.position.set(m.position.x - W.sunDir[0] * 0.12, m.position.y + 0.02, m.position.z - W.sunDir[2] * 0.12); o.rotation.set(-Math.PI / 2, 0, 0); o.scale.set(FW * 0.78 * k, FW * 0.36 * k, 1); o.updateMatrix(); bm.setMatrixAt(n++, o.matrix); });
       bm.count = n; bm.instanceMatrix.needsUpdate = true;
-      const pc = W.pc, v = V3().set(pc.position.x, pc.position.y, pc.position.z).project(W.cam), lw = Math.round(VW / 3), lh = Math.round(W.h / 3);
-      U.uPcC.value.set((v.x + 1) / 2 * lw, (v.y + 1) / 2 * lh + 12, (v.z + 1) / 2 - 0.002, pc.visible && !W.flat ? 1 : 0); U.uPcR.value.set(15, 21);
+      const pc = W.pc, v = V3().set(pc.position.x, pc.position.y, pc.position.z).project(W.cam), PF = X.sun && X.sun.CFG.PC_FADE;
+      if (PF) {   // v2（light-shadow-spec v1.3 E8 補充）：uPcR＝(2.0, 2.4) 單位×45.17／DIV、圓心在腳上方 +13 低解析 px（DIV3；其他 DIV 照比例）；X.pcFadeOff＝量測用（uPcC.w＝0）
+        const d = S3.divNow ? S3.divNow() || 3 : 3, k = 45.17 / d, lw = Math.round(VW / d), lh = Math.round(W.h / d);
+        U.uPcC.value.set((v.x + 1) / 2 * lw, (v.y + 1) / 2 * lh + PF.up * 3 / d, (v.z + 1) / 2 - 0.002, pc.visible && !W.flat && !X.pcFadeOff ? 1 : 0); U.uPcR.value.set(PF.r[0] * k, PF.r[1] * k);
+      } else { const lw = Math.round(VW / 3), lh = Math.round(W.h / 3); U.uPcC.value.set((v.x + 1) / 2 * lw, (v.y + 1) / 2 * lh + 12, (v.z + 1) / 2 - 0.002, pc.visible && !W.flat ? 1 : 0); U.uPcR.value.set(15, 21); }
       n = 0;
     } else figs.forEach((m) => {
       m.castShadow = false; if (!m.visible) return;

@@ -293,6 +293,8 @@
 .e3-walk { position: absolute; left: 0; top: 0; width: 796px; cursor: pointer; }
 .e3-walkcell { position: absolute; display: none; pointer-events: none; overflow: visible; }
 .e3-walkcell polygon { fill: rgba(240, 230, 200, .14); stroke: var(--hl-dest); stroke-width: 1.5; stroke-dasharray: 5 4; }
+html.art3e .e3-walkcell { overflow: visible; }
+html.art3e .e3-walkcell polygon { fill: none; stroke-width: 3; stroke-dasharray: 9 6; opacity: .6; }   /* P1 答覆 2（R10）：hover 菱形 3 px、dash 9／gap 6、不透明度 0.6、無填色 */
 
 /* ===== v2 大關⑤（只在 ?art=3e：.e3h 層與 .lc3e 才有）：可互動提示 token、P1／P2／P3 標記、NPC 泡泡、游標（js/stage3d_e3_hint.js；規格 uiux §9.3、§9.8、§4）=====
  * 人／貨／門三組定色＝§9.8（AD 19:53）；--hl-dest、--hl-danger、--hl-void、--p3-base 尚未定色：值為「暫定」，之後只改這裡。
@@ -341,7 +343,9 @@
 /* ===== v2 大關②（?art=3e、66×54；js/stage3d_e3_v2.js、js/stage3d_e3_move.js、js/stage3d_e3_shop.js）：顏色只引用 token ===== */
 .e3m { position: absolute; left: 0; top: 0; width: 796px; height: 520px; pointer-events: none; z-index: 7; }
 .e3m-sv { position: absolute; left: 0; top: 0; overflow: visible; }
-.e3m-dest { fill: none; stroke: var(--hl-dest); stroke-width: 3; stroke-dasharray: 9 6; filter: drop-shadow(0 0 0 var(--hl-dest-dark)); paint-order: stroke; }   /* M6：3 px 虛線 dash 9／gap 6 */
+.e3m-dest { fill: var(--hl-dest); fill-opacity: .12; stroke: var(--hl-dest); stroke-width: 3; stroke-dasharray: 9 6; }   /* M6：3 px 虛線 dash 9／gap 6；P1 答覆 2：目的地＝不透明度 1.0、填 12% */
+.e3m-dest-o { fill: none; stroke: var(--hl-dest-dark); stroke-width: 9; stroke-linejoin: round; }   /* §9.2.2：虛線外側 3 px 暗外環（9＝3 暗＋3 線＋3 暗，墊在虛線下） */
+.e3m-dest-o.fade { opacity: 0; transition: opacity .15s linear; }
 .e3m-dest.void { stroke: var(--hl-void); }
 .e3m-dest.fade { opacity: 0; transition: opacity .15s linear; }
 .e3m-bad { fill: none; stroke: var(--hl-danger); stroke-width: 3; }   /* M7：不可達閃一次 300 ms（單次，不閃爍） */
@@ -387,6 +391,14 @@ html.e3-blocked .lc, html.e3-blocked .lc * { cursor: not-allowed !important; }  
 .e3v-pause { position: absolute; left: 50%; top: 76px; transform: translateX(-50%); z-index: 13; padding: 2px 12px; font: 16px/24px var(--serif); color: #f6f0e2; background: rgba(17, 17, 17, .9); border: 1px solid #f6f0e2; pointer-events: none; }
 /* PR #55 快速複審 N1（併入大關②；只在 ?art=3e：html.art3e 由 js/stage3d_e3_town.js 加）：場景名 15→16、副標／離開・地圖／動作清單鈕 12→16，按鈕高 ≥32 */
 html.art3e .plan .pname2 { font-size: 16px; height: 32px; }
+/* R6（PR #58 UIUX 第一輪）：鎮上舊右鍵選單、說明卡、浮標、出口牌在 3e 下 ≥16 px、選單項高 ≥32、項間距 4 */
+html.art3e .o3menu { gap: 4px; }
+html.art3e .o3menu .o3mi { font-size: 16px; min-height: 32px; height: auto; }
+html.art3e .o3menu .o3mh, html.art3e .o3menu .o3mi i, html.art3e .o3menu .o3mi small { font-size: 16px; line-height: 20px; }   /* 選單標題、分組字、說明字（10／14 px）一併 16 */
+html.art3e .o3card b, html.art3e .o3pop, html.art3e .lc3exl { font-size: 16px; line-height: 22px; }
+/* R2：所在地的地名牌讓不開 hover／目標框／確認條時 150 ms 淡出 */
+.lc3e [data-a=spot].e3fix { transition: opacity .15s linear; }
+.lc3e [data-a=spot].e3fix.e3fade { opacity: 0; pointer-events: none; }
 html.art3e .plan [data-testid=favor-note] { font-size: 16px !important; }
 html.art3e .plan .btn.leave, html.art3e .plan .btn.o3list, html.art3e .plan .gbtns .btn, html.art3e .plan .btn.o3c { font-size: 16px; min-height: 32px; height: auto; }
 html.art3e .plan .btn.leave { height: 32px; }

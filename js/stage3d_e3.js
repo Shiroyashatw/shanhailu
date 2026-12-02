@@ -131,7 +131,7 @@
     const bid = b && b.getAttribute('data-v'), dr = bid && IN_PLACE.includes(bid) && SD.FOLK && SD.FOLK.huiyao.doors[bid];
     if (!dr || X.walking()) return;
     ev.preventDefault(); ev.stopImmediatePropagation();
-    if (A.lay66 && X.move) { const bb = LY.buildings.find((q) => q.id === bid), f = bb && bb.door.cell_front; if (f && X.move.goTo([f], { then: () => window.SHL.setTab(bid), intent: { text: X.v2.CFG.txt.intent.door } })) return; }   // v2 大關②：走到門前格（M10）
+    if (A.lay66 && X.move) { const bb = LY.buildings.find((q) => q.id === bid), f = bb && bb.door.cell_front; if (f && X.move.doorGo(bid, f, () => window.SHL.setTab(bid))) return; }   // v2 大關②：走到門前格；打烊／上鎖＝停在門前（M10）
     X.approach(dr.at, () => window.SHL.setTab(bid));   // 先走到門口（fx=0、近在身邊：直接站過去）
   }, true);
 
@@ -165,22 +165,31 @@
     if (!WL || WL.parentNode !== el) {
       WL = document.createElement('div'); WL.className = 'e3-walk'; WL.setAttribute('data-testid', 'e3-walk');
       WL.innerHTML = '<svg class="e3-walkcell" data-testid="e3-walkcell"><polygon points="" /></svg>';
-      WL.addEventListener('pointermove', (ev) => hoverCell(ev)); WL.addEventListener('pointerleave', () => showCell(null));
+      WL.addEventListener('pointermove', (ev) => hoverCell(ev)); WL.addEventListener('pointerleave', () => { HOV.x = -1; showCell(null); });
       WL.addEventListener('click', (ev) => { if (!A.lay66) clickCell(ev); });
-      WL.addEventListener('pointerdown', (ev) => { if (A.lay66 && X.move) { ev.preventDefault(); X.move.floorDown(ev, evCell(ev)); } });   // v2 大關②：只用 pointerdown（M1）；右鍵＝取消路徑（M5）
+      WL.addEventListener('pointerdown', (ev) => { if (A.lay66 && X.move) { ev.preventDefault(); HOV.hide = evCell(ev); showCell(HOV.hide); X.move.floorDown(ev, evCell(ev)); } });   // R10：點下去那一幀藏 hover 菱形，滑鼠移到別格才重現   // v2 大關②：只用 pointerdown（M1）；右鍵＝取消路徑（M5）
       WL.addEventListener('contextmenu', (ev) => { if (A.lay66) ev.preventDefault(); });
     }
     const cv = el.querySelector('[data-testid=stage3d]'); if (cv && cv.nextSibling !== WL) el.insertBefore(WL, cv.nextSibling);
     WL.style.display = on ? '' : 'none'; WL.style.height = C.C.h + 'px';
   }
-  const evCell = (ev) => { const C = X.cur(), r = WL.getBoundingClientRect(); return C && screenCell(C.W, C.C.h, ev.clientX - r.left, ev.clientY - r.top); };
-  function showCell(c) {
-    const C = X.cur(), sv = WL && WL.querySelector('svg'); if (!sv) return;
-    if (!C || !c || !okCell(c[0], c[1])) { sv.style.display = 'none'; WL.dataset.cell = ''; return; }
+  const evCell = (ev) => { const C = X.cur(), r = WL.getBoundingClientRect(); HOV.x = ev.clientX; HOV.y = ev.clientY; return C && screenCell(C.W, C.C.h, ev.clientX - r.left, ev.clientY - r.top); };
+  // v2 大關②（66×54）P1 答覆 3–5：hover 菱形畫在「最後會站的格」（被佔＝最近空鄰格）；點下去藏起來直到滑鼠換格；主角在走時每 100 ms 重算
+  const HOV = { hide: null, x: -1, y: -1 };
+  function showCell(c0) {
+    const C = X.cur(), sv = WL && WL.querySelector('svg'); if (!sv) return 'none';
+    let c = c0;
+    if (A.lay66 && X.move && c0) {
+      if (HOV.hide && HOV.hide[0] === c0[0] && HOV.hide[1] === c0[1]) { sv.style.display = 'none'; WL.dataset.cell = ''; return 'hidden'; }
+      HOV.hide = null; c = X.move.standCell(c0);
+    }
+    if (!C || !c || !okCell(c[0], c[1])) { sv.style.display = 'none'; WL.dataset.cell = ''; return 'none'; }
     const P = cellPoly(C.W, c[0], c[1]), x0 = Math.min(...P.map((q) => q[0])), y0 = Math.min(...P.map((q) => q[1]));
     sv.style.display = 'block'; sv.style.left = x0 + 'px'; sv.style.top = y0 + 'px'; sv.setAttribute('width', 80); sv.setAttribute('height', 40);
     sv.querySelector('polygon').setAttribute('points', P.map((q) => (q[0] - x0).toFixed(1) + ',' + (q[1] - y0).toFixed(1)).join(' ')); WL.dataset.cell = c.join(',');
+    return 'shown';
   }
+  if (A.lay66) setInterval(() => { if (!WL || WL.style.display === 'none' || HOV.x < 0) return; const e = document.elementFromPoint(HOV.x, HOV.y); if (e === WL) showCell(evCell({ clientX: HOV.x, clientY: HOV.y })); }, 100);
   function hoverCell(ev) { if (!X.walking()) showCell(evCell(ev)); }
   function walkTo(to) {
     const C = X.cur(), W = C && C.W; if (!W || X.walking() || !okCell(to[0], to[1])) return null;
@@ -200,7 +209,7 @@
     const C = X.cur(), W = C && C.W, S = W && W.shell, b = ev.target.closest && ev.target.closest('[data-testid="bld-' + (S && S.id) + '"]');
     if (!b || !C.C.town || X.walking() || stateOf(W, S).inside) return;
     ev.preventDefault(); ev.stopImmediatePropagation();
-    if (A.lay66 && X.move) { const bb = LY.buildings.find((q) => q.id === S.id), d = bb.door.cell_inside; X.move.goTo([[d[0], d[1] - 1]], { intent: { text: X.v2.CFG.txt.intent.door } }); return; }   // v2 大關②：走進門內一格
+    if (A.lay66 && X.move) { const bb = LY.buildings.find((q) => q.id === S.id), d = bb.door.cell_inside; X.move.doorGo(S.id, bb.door.cell_front, () => X.move.goTo([[d[0], d[1] - 1]], { intent: { text: X.v2.CFG.txt.intent.door } })); return; }   // v2 大關②：先到門前格（打烊／上鎖＝停在門前，M10），開著才走進門內一格
     const p = W.pc.position, go = () => { W.pcAt = { loc: C.S.loc, p: S.inPt }; const k = K(); if (k) k.emit(); };
     if (!S3.fx) { W.pcAt = { loc: C.S.loc, p: S.inPt }; go(); return; }
     W.pcAt = { loc: C.S.loc, p: S.inPt };
@@ -210,7 +219,7 @@
 
   // 測試用
   L3._e3 = {
-    occ: (c, r) => OCC && OCC[r] && OCC[r][c], walkable: okCell, pass: (a, b) => pass(a, b), screenCell: (x, y) => { const C = X.cur(); return C && screenCell(C.W, C.C.h, x, y); }, path: (a, b) => gridPath(a, b), walkTo, hoverAt: (x, y) => { const C = X.cur(); if (!C || !WL) return null; const c = screenCell(C.W, C.C.h, x, y); showCell(c); return { cell: c, shown: WL.querySelector('svg').style.display === 'block' }; },
+    occ: (c, r) => OCC && OCC[r] && OCC[r][c], walkable: okCell, pass: (a, b) => pass(a, b), screenCell: (x, y) => { const C = X.cur(); return C && screenCell(C.W, C.C.h, x, y); }, path: (a, b) => gridPath(a, b), walkTo, hoverAt: (x, y) => { const C = X.cur(); if (!C || !WL) return null; const c = screenCell(C.W, C.C.h, x, y), r = showCell(c); return { cell: c, shown: r !== 'none', drawn: WL.dataset.cell || null }; },
     cellPt: (c, r) => { const C = X.cur(); return C && X.scr(C.W, c - OX + 0.5, Math.max(0, (HM[r] && HM[r][c]) || 0) * LH, r - OZ + 0.5); },
     shell: () => { const C = X.cur(), S = C && C.W.shell; if (!S) return null; const st = stateOf(C.W, S); return { k: S.k.value, door: S.door, ang: Math.round(S.ang * 180 / Math.PI), inside: st.inside, inner: !!S.inner, inPt: S.inPt, doorAt: S.doorAt }; },
     // 門強制某一態（截圖用；null＝照主角的位置）、淡出強制某一值

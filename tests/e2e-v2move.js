@@ -6,7 +6,7 @@
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const { serve } = require('./lib-serve');
-const ROOT = path.resolve(__dirname, '..'), OUT = path.join(ROOT, 'docs/evidence/v2-move'), SHOTS = process.argv.includes('--shots');
+const ROOT = path.resolve(__dirname, '..'), OUT = process.env.SHOT_DIR ? path.resolve(process.env.SHOT_DIR) : path.join(ROOT, 'docs/evidence/v2-move'), SHOTS = process.argv.includes('--shots');
 const results = [];
 const check = (name, ok, detail) => { results.push(!!ok); console.log((ok ? 'PASS' : 'FAIL') + '  ' + name + (detail !== undefined ? '  — ' + (typeof detail === 'string' ? detail : JSON.stringify(detail)) : '')); };
 const noProbe = () => { let v; Object.defineProperty(window, 'SHL_STAGE3D', { configurable: true, get: () => v, set: (x) => { x.probe = () => {}; v = x; } }); };
@@ -236,7 +236,7 @@ const noProbe = () => { let v; Object.defineProperty(window, 'SHL_STAGE3D', { co
   await p.waitForTimeout(300);
   const so = await ev(p, () => ({ why: window.SHL_LOCAL3D._x.v2.clock.why(), mv: window.SHL_LOCAL3D._move.state(), open: window.SHL_LOCAL3D._shop.state().open, pc: window.SHL_LOCAL3D._move.pcCell(), goods: window.SHL_LOCAL3D._shop.goods().filter((g) => g.shown).map((g) => g.id) }));
   check('走進鐵鋪（門→門內）：室內開、貨在架上', so.open && so.goods.length >= 5, so);
-  await shot(p, 'smith_interior_12x10');
+  await shot(p, 'town_p2_markers');   // R8：這張其實是鎮上街景（P2 標示），原名 smith_interior_12x10 改掉；鐵鋪室內見 tests/evidence-v2move2.js
   await ev(p, () => { window.SHL.state.silver = 2000; window.SHL._k.emit(); });
   // Q10：d≤2 一次點擊就買
   const findD = (want) => ev(p, (want) => { const S = window.SHL_LOCAL3D._shop, D = S.data, M = window.SHL_LOCAL3D._move; const ids = S.goods().filter((g) => g.shown).map((g) => g.id);
@@ -354,11 +354,12 @@ const noProbe = () => { let v; Object.defineProperty(window, 'SHL_STAGE3D', { co
   check('G2：同一動作不重複觸發（③ 之後 G2 已關）', !once);
   // 選項 2 停用的 5 種原因：被偷者在場（掌櫃是待證者）；其餘照室內實際站位掃
   const why5 = await ev(q, () => { const S = window.SHL_LOCAL3D._shop, M = window.SHL_LOCAL3D._move, D = S.data, found = {}; const ids = [['keeper'], ['apprentice'], ['window'], ['apprentice', 'window']];
-    for (const c of D.walk.cells) { const cell = [D.door.cell_grid[0] - D.door.cell_local[0] + c[0], D.door.cell_grid[1] - D.door.cell_local[1] + c[1]]; M.teleport(cell[0], cell[1]); ids.forEach((w) => { const r = S.leavePlan(w); if (r.why && !found[r.why]) found[r.why] = cell.join() + '／' + w.join('+'); }); } return found; });
-  check('G2 選項 2 停用原因：被偷者在場（掌櫃在待證者裡）可重現', !!why5.victim, why5);
+    for (const c of D.walk.cells) { const cell = [D.door.cell_grid[0] - D.door.cell_local[0] + c[0], D.door.cell_grid[1] - D.door.cell_local[1] + c[1]]; M.teleport(cell[0], cell[1]); ids.forEach((w) => { const r = S.leavePlan(w); if (r.why && !found[r.why]) found[r.why] = cell.join() + '／' + w.join('+'); const v = S.leavePlan(w, w[0]); if (v.why && !found['ctx:' + v.why]) found['ctx:' + v.why] = cell.join() + '／' + w.join('+') + '（被偷者＝' + w[0] + '）'; }); } return found; });
+  // §8 23:25：掌櫃（貨架、櫃檯的主人）不是被偷者；被偷者＝身上物品被扒的人（g2Open 的 ctx.victim）
+  check('G2 選項 2 停用原因：被偷者在場（被偷者是待證者之一）可重現；掌櫃本身不算被偷者', !!why5['ctx:victim'] && !why5.victim, why5);
   console.log('INFO  G2 停用原因在鐵鋪 12×10 實際站位掃到的：' + JSON.stringify(why5) + '（禁區：室內 JSON 沒有禁區資料，⑤ 無法在現有資料重現）');
-  const vic = await ev(q, () => { const S = window.SHL_LOCAL3D._shop; S.g2Reset(); const id = S.goods().filter((g) => g.shown)[0].id; S.g2Open(id, ['keeper']); const r = { g: S.g2(), w1: (document.querySelector('[data-testid=e3m-g2-why-putback]') || {}).textContent, w2: (document.querySelector('[data-testid=e3m-g2-why-leave]') || {}).textContent, dis: Array.from(document.querySelectorAll('.e3m-g2 button[disabled]')).map((b) => b.dataset.a) }; window.dispatchEvent(new KeyboardEvent('keydown', { key: '2', bubbles: true })); r.after = S.g2().on; window.dispatchEvent(new KeyboardEvent('keydown', { key: '3', bubbles: true })); return r; });
-  check('G2：被偷者在場＝①②停用（灰＋鎖＋原因字「被偷者在場」）、按 2 無效', vic.dis.join() === 'putback,leave' && vic.w1 === '被偷者在場' && vic.w2 === '被偷者在場' && vic.after === 'open', vic);
+  const vic = await ev(q, () => { const S = window.SHL_LOCAL3D._shop; S.g2Reset(); const id = S.goods().filter((g) => g.shown)[0].id; S.g2Open(id, ['keeper'], 'keeper'); const r = { g: S.g2(), w1: (document.querySelector('[data-testid=e3m-g2-why-putback]') || {}).textContent, w2: (document.querySelector('[data-testid=e3m-g2-why-leave]') || {}).textContent, dis: Array.from(document.querySelectorAll('.e3m-g2 button[disabled]')).map((b) => b.dataset.a) }; window.dispatchEvent(new KeyboardEvent('keydown', { key: '2', bubbles: true })); r.after = S.g2().on; window.dispatchEvent(new KeyboardEvent('keydown', { key: '3', bubbles: true })); return r; });
+  check('G2：被偷者在場＝只停用 ②（灰＋鎖＋原因字「被偷者在場」只在 ②）、按 2 無效；① 不因被偷者停用（§8 23:25）', vic.dis.indexOf('leave') >= 0 && vic.w2 === '被偷者在場' && vic.w1 !== '被偷者在場' && vic.g.opt1 !== 'victim' && vic.after === 'open', vic);
   await q.waitForTimeout(800);
 
   // ===== P2「發現你」擴到店內以外、閒話進日誌 =====

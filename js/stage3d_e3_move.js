@@ -60,13 +60,20 @@
     return out;
   }
   const pcCell = (W) => cellOf(W.pc.position.x, W.pc.position.z);
+  // 點這格最後會站在哪：可走且沒人＝這格；被佔（M3）＝最近的空鄰格；都不行＝null。點地與 hover 菱形共用（P1 答覆 4）
+  function standCell(cell, fresh) {
+    const C = C3(); if (!C || !cell || !okCell(cell[0], cell[1])) return null;
+    if (fresh !== false) DYN = dynCells(C);
+    if (!DYN.has(key(cell[0], cell[1]))) return cell;
+    return DIRS.map(([dx, dz]) => [cell[0] + dx, cell[1] + dz]).filter((q) => freeOk(q[0], q[1])).sort((a, b) => Math.hypot(a[0] - cell[0], a[1] - cell[1]) - Math.hypot(b[0] - cell[0], b[1] - cell[1]))[0] || null;
+  }
 
   // ================== 標記層（目的地菱形、意圖標籤、不可達閃、互動目標、E 鍵提示） ==================
   let LAY = null;
   function ensure(C) {
     if (LAY && LAY.parentNode === C.el) return LAY;
     LAY = document.createElement('div'); LAY.className = 'e3m'; LAY.setAttribute('data-testid', 'e3m');
-    LAY.innerHTML = '<svg class="e3m-sv" width="796" height="520"><polygon class="e3m-dest" data-testid="e3m-dest" points=""/><polygon class="e3m-bad" data-testid="e3m-bad" points=""/></svg>' +
+    LAY.innerHTML = '<svg class="e3m-sv" width="796" height="520"><polygon class="e3m-dest-o" data-testid="e3m-dest-o" points=""/><polygon class="e3m-dest" data-testid="e3m-dest" points=""/><polygon class="e3m-bad" data-testid="e3m-bad" points=""/></svg>' +
       '<div class="e3m-lab" data-testid="e3m-lab"></div><div class="e3m-kt" data-testid="e3m-kt"></div><div class="e3m-ekey" data-testid="e3m-ekey">E</div>';
     C.el.appendChild(LAY); return LAY;
   }
@@ -74,13 +81,13 @@
   const ptsOf = (P) => P.map((q) => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ');
   const MK = { dest: null, intent: null, voidUntil: 0, bad: null, badUntil: 0, fadeUntil: 0 };
   function drawMarks() {
-    const C = C3(); if (!C) return; const L = ensure(C), d = L.querySelector('.e3m-dest'), lab = L.querySelector('.e3m-lab'), b = L.querySelector('.e3m-bad'), t = now();
+    const C = C3(); if (!C) return; const L = ensure(C), d = L.querySelector('.e3m-dest'), dO = L.querySelector('.e3m-dest-o'), lab = L.querySelector('.e3m-lab'), b = L.querySelector('.e3m-bad'), t = now();
     if (MK.dest && (MK.fadeUntil === 0 || t < MK.fadeUntil)) {
-      const P = cellPoly(C, MK.dest[0], MK.dest[1]); d.setAttribute('points', ptsOf(P)); d.style.display = '';
-      d.classList.toggle('void', t < MK.voidUntil); d.classList.toggle('fade', MK.fadeUntil > 0); d.dataset.cell = MK.dest.join(',');
+      const P = cellPoly(C, MK.dest[0], MK.dest[1]); [d, dO].forEach((e) => { e.setAttribute('points', ptsOf(P)); e.style.display = ''; e.classList.toggle('fade', MK.fadeUntil > 0 && MK.fadeUntil - t <= CFG.pathing.markerFadeMs + 1); });   // 只在最後 150 ms 淡出（voidDest 的灰標記留 1.5 s）   // dO：3 px 暗外環（§9.2.2）
+      d.classList.toggle('void', t < MK.voidUntil); d.dataset.cell = MK.dest.join(',');
       if (MK.intent) { lab.style.display = 'block'; lab.textContent = (MK.intent.danger ? '⚠ ' : '') + MK.intent.text; lab.classList.toggle('danger', !!MK.intent.danger); lab.classList.toggle('void', t < MK.voidUntil); const xs = P.map((q) => q[0]), ys = P.map((q) => q[1]); lab.style.left = px((Math.min(...xs) + Math.max(...xs)) / 2 - lab.offsetWidth / 2); lab.style.top = px(Math.min(...ys) - lab.offsetHeight - 6); }
       else lab.style.display = 'none';
-    } else { d.style.display = 'none'; d.dataset.cell = ''; lab.style.display = 'none'; if (MK.fadeUntil && t >= MK.fadeUntil) { MK.dest = null; MK.intent = null; MK.fadeUntil = 0; } }
+    } else { d.style.display = 'none'; dO.style.display = 'none'; d.dataset.cell = ''; lab.style.display = 'none'; if (MK.fadeUntil && t >= MK.fadeUntil) { MK.dest = null; MK.intent = null; MK.fadeUntil = 0; } }
     if (MK.bad && t < MK.badUntil) { b.setAttribute('points', ptsOf(cellPoly(C, MK.bad[0], MK.bad[1]))); b.style.display = ''; } else { b.style.display = 'none'; MK.bad = null; }
     drawKT(C);
   }
@@ -88,7 +95,7 @@
   function clearDest() { MK.dest = null; MK.intent = null; MK.fadeUntil = 0; drawMarks(); }
   function fadeDest() { if (MK.dest) { MK.fadeUntil = now() + CFG.pathing.markerFadeMs; setTimeout(drawMarks, CFG.pathing.markerFadeMs + 10); } drawMarks(); }
   // 條件改變：轉灰、換原因字、1.5 s 後移除、不執行
-  function voidDest(why) { if (!MK.dest) return; MK.intent = { text: why }; MK.voidUntil = now() + 1500; MK.fadeUntil = now() + 1500; drawMarks(); setTimeout(drawMarks, 1520); }
+  function voidDest(why) { if (!MK.dest) return; MK.intent = { text: why }; MK.voidUntil = now() + 1500; MK.fadeUntil = now() + 1500; drawMarks(); setTimeout(drawMarks, 1500 - CFG.pathing.markerFadeMs); setTimeout(drawMarks, 1520); }
   function note(t, cls) { const k = K(); if (k) { k.log(t, cls); k.emit(); } }
   function unreach(cell) {
     MK.bad = cell; MK.badUntil = now() + CFG.pathing.unreachFlashMs; drawMarks(); setTimeout(drawMarks, CFG.pathing.unreachFlashMs + 10);
@@ -180,10 +187,8 @@
     if (menuOpen()) { closeMenus(); return true; }
     if (blockedUI()) return true;   // M9：面板、戰鬥、對話開著
     if (!cell || !okCell(cell[0], cell[1])) { unreach(cell || pcCell(C.W)); cancel(); return true; }
-    DYN = dynCells(C);
-    let goals = [cell];
-    if (DYN.has(key(cell[0], cell[1]))) goals = DIRS.map(([dx, dz]) => [cell[0] + dx, cell[1] + dz]).filter((q) => freeOk(q[0], q[1])).sort((a, b) => Math.hypot(a[0] - cell[0], a[1] - cell[1]) - Math.hypot(b[0] - cell[0], b[1] - cell[1])).slice(0, 1);
-    if (!goTo(goals, { dest: goals[0] })) { unreach(cell); cancel(); }
+    const g = standCell(cell);
+    if (!g || !goTo([g], { dest: g })) { unreach(cell); cancel(); }
     return true;
   }
 
@@ -257,7 +262,7 @@
       if (menuOpen()) { if (isArrow(k)) return; if (!e.repeat) { closeMenus(); gate = now(); held.set(k, now()); } e.preventDefault(); return; }   // 選單開著：方向鍵只導覽；WASD 第一下只關選單
       if (keyBlocked()) return;
       e.preventDefault(); if (e.repeat && held.has(k)) return;
-      held.set(k, now()); ST.keyStartAt = now(); ST.firstStepAt = 0;
+      held.set(k, now()); ST.keyStartAt = now(); ST.keyEvAt = e.timeStamp; ST.firstStepAt = 0;   // keyEvAt：瀏覽器收到按鍵的時間（W7 量測從這裡起算）
       if (MV && MV.kind !== 'key') { if (MV.lock) return; const m = MV; clearDest(); if (m.seg) { MV = { path: [m.path[m.i - 1], m.path[m.i]], i: 1, seg: m.seg, goals: [], kind: 'key', plan: now(), blockT: 0 }; } else { MV = null; } if (m.onCancel) m.onCancel(); }   // 點地中按 W：同一幀清路徑與標記；在兩格之間就先走完這一步
       if (!MV) keyNext(C);
       return;
@@ -297,7 +302,12 @@
     if (!o || !o.el || MV) { kt.style.display = 'none'; ek.style.display = 'none'; kt.dataset.v = ''; return; }
     const er = C.el.getBoundingClientRect(), r = o.el.getBoundingClientRect();
     kt.style.display = 'block'; kt.className = 'e3m-kt ' + o.kind; kt.dataset.v = o.kind + ':' + o.id; X.box(kt, r.left - er.left, r.top - er.top, r.width, r.height);
-    ek.style.display = 'block'; ek.style.left = px(r.left - er.left + r.width / 2 - ek.offsetWidth / 2); ek.style.top = px(r.top - er.top - ek.offsetHeight - 4);
+    // R3：E 小牌放在目標上方 4 px；上緣 <8 或碰到名牌／地標牌（間距 <4）＝翻到目標框下方
+    ek.style.display = 'block'; const ew = ek.offsetWidth, eh = ek.offsetHeight, ex = Math.max(8, Math.min(788 - ew, r.left - er.left + r.width / 2 - ew / 2));
+    let ey = r.top - er.top - eh - 4; const tags = Array.from(C.el.querySelectorAll('.bld > span, [data-a=spot], .fig[data-a=street] > span')).map((e) => e.getBoundingClientRect()).filter((q) => q.width).map((q) => ({ x: q.left - er.left, y: q.top - er.top, w: q.width, h: q.height }));
+    const near = (y) => tags.some((q) => ex < q.x + q.w + 4 && q.x < ex + ew + 4 && y < q.y + q.h + 4 && q.y < y + eh + 4);
+    if (ey < 8 || near(ey)) ey = r.bottom - er.top + 4;
+    ek.style.left = px(ex); ek.style.top = px(ey); ek.dataset.flip = ey > r.top - er.top ? '1' : '';
   }
   function interact(C, menu) {
     drawKT(C, KT.cycled); const o = KT.cur; if (!o) return false;
@@ -364,18 +374,26 @@
     if (near || !goals.length) show(); else if (!goTo(goals, { then: show, intent: { text: CFG.txt.intent[kind], danger: true } })) show();
   }, true);
 
+  // ================== M10 打烊鎖：走到門前格；點門時或走到門前時店已打烊／上鎖＝停在門前、標記轉灰（--hl-void）、寫「打烊了」 ==================
+  // ST.doorClosed：測試用的上鎖（店的營業時間照 game.js isOpen(bid, 時鐘 now)）
+  const shopClosed = (bid) => { const g = G(); return !!(ST.doorClosed && ST.doorClosed.has(bid)) || !!(g && g.isOpen && !g.isOpen(bid, CL().now())); };
+  function doorGo(bid, front, enter) {
+    return goTo([front], { intent: { text: CFG.txt.intent.door }, then: () => { if (shopClosed(bid)) { voidDest(CFG.txt.void.closed); note(CFG.txt.void.closed); ST.closedHit = (ST.closedHit || 0) + 1; return; } enter(); } });
+  }
+
   // ================== 對外 ==================
   let G2 = null;   // G2 是否開著（js/stage3d_e3_shop.js 設定）
   X.move = {
-    CFG, okCell, canStep, astar, pathLen, goTo, cancel, moving, floorDown, setDest, clearDest, voidDest, confirmBar, closeConfirm, cellOf, cx, cz, pcCell: () => { const C = C3(); return C && pcCell(C.W); },
+    CFG, okCell, canStep, astar, pathLen, goTo, cancel, moving, floorDown, standCell, doorGo, shopClosed, setDest, clearDest, voidDest, confirmBar, closeConfirm, cellOf, cx, cz, pcCell: () => { const C = C3(); return C && pcCell(C.W); },
     dyn: () => { const C = C3(); if (C) DYN = dynCells(C); return DYN; }, freeOk, menuOpen, closeMenus, note, setG2Probe: (f) => { G2 = f; },
     drawMarks,
   };
   L3._move = Object.assign({}, X.move, {
     state: () => ({ moving: !!MV, kind: MV && MV.kind, lock: MV && MV.lock, path: MV && MV.path.slice(), i: MV && MV.i, dest: MK.dest, intent: MK.intent && MK.intent.text, dir: ST.dir.slice(), unreach: ST.unreach, blocked: ST.blocked, dwellSkip: ST.dwellSkip || 0,
-      keyStartAt: ST.keyStartAt, firstStepAt: ST.firstStepAt, moveStartAt: ST.moveStartAt, held: Array.from(held.keys()), gate, kt: KT.cur && { kind: KT.cur.kind, id: KT.cur.id }, kts: KT.list.map((o) => o.kind + ':' + o.id), confirm: CF && { text: CF.text, flashes: CF.flashes } }),
+      keyStartAt: ST.keyStartAt, keyEvAt: ST.keyEvAt, firstStepAt: ST.firstStepAt, moveStartAt: ST.moveStartAt, held: Array.from(held.keys()), gate, kt: KT.cur && { kind: KT.cur.kind, id: KT.cur.id }, kts: KT.list.map((o) => o.kind + ':' + o.id), confirm: CF && { text: CF.text, flashes: CF.flashes } }),
     candidates: () => { const C = C3(); return C ? candidates(C).map((o) => o.kind + ':' + o.id) : []; },
     teleport: (c, r) => { const C = C3(); if (!C) return; cancel(true); X.pcPose(cx(c), cz(r), ST.dir[0], ST.dir[1], null, 0); C.W.pcAt = { loc: C.S.loc, p: [cx(c), cz(r)] }; },
+    closedHit: () => ST.closedHit || 0, lockDoor: (bid, on) => { ST.doorClosed = ST.doorClosed || new Set(); if (on) ST.doorClosed.add(bid); else ST.doorClosed.delete(bid); },
     confirmOk: okConfirm, block: (cells) => { EXTRA.clear(); (cells || []).forEach((q) => EXTRA.add(key(q[0], q[1]))); },
   });
 })();

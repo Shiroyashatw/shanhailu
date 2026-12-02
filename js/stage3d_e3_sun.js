@@ -22,7 +22,10 @@
     SPEED: { walker: 0.75, patrol: 0.92, alert: 2.2, chase: 5.0, player: 4.55 },   // 格／秒
     FLOOR: 0.35, SHADOW_FLOOR: 0.70, DOOR_FLOOR: 0.85, MAX_REACH: 3.0,
     TIER: { 1: 1.0, 0.5: 0.55, 0: 0.22 }, DARK: { dawn: 0.25, day: 0, dusk: 0.5, night: 1 },
-    RING: { color: 0xb9ac95, r: 0.7, fade_ms: 300, on_below: 0.30, k: 0.75 },   // k：調出來的起點（V08 開闊地面圈內／圈外 ≈1.65:1）
+    // 亮圈（light-shadow-spec v1.3 E8，AD 22:26）：k＝0.30；#b9ac95 是後製之後的最終色，進後製前先抵掉夜間調色（gain (0.78,0.84,1.0)、sat 0.8）——color＝實機反推的後製前色（tests/measure-v2move2.js --search；粗估 ÷gain＝#edcd95 實測最終仍是冷灰藍，改 #e6b045：V06／V08 最終 H 40°、S 0.18–0.22、圈內／圈外 1.63／1.67）
+    RING: { color: 0xe6b045, final: 0xb9ac95, r: 0.7, fade_ms: 300, on_below: 0.30, k: 0.30 },
+    TINTC_WARM: { dawn: 1.0, day: 1.0, dusk: 0.40, night: 1.0 },   // 黃昏立牌染色（AD 22:26）：人物光色＝lerp(白, 場景光色, TINTC_WARM)；過場隨 3.0 s 插值；輪廓不吃染色
+    PC_FADE: { r: [2.0, 2.4], up: 13 },   // 淡出圈 uPcR＝(2.0, 2.4) 單位×45.17／DIV（DIV3＝(30,36) 低解析 px）、圓心在腳上方 +13 低解析 px（DIV3）
   };
   const SUN = {
     dawn: { d: [0.814, 0.5, 0.297], tint: 0.71 }, day: { d: [-0.664, 0.707, 0.242], tint: 1.0 },
@@ -185,7 +188,7 @@
     return { sc: W.sun.color.clone(), si: W.sun.intensity, hc: W.hemi.color.clone(), hg: W.hemi.groundColor.clone(), hi: W.hemi.intensity, fog: W.scene.fog.color.clone(),
       lk: W.lk.slice(), bo: W.bounce.clone(), rim: W.rim.clone(), mist: W.mist.slice(), blob: W.blobMat.opacity, back: W.backMat.color.clone(),
       post: { bloom: W.post.bloom, th: W.post.th, lift: W.post.lift.slice(), gain: W.post.gain.slice(), sat: W.post.sat },
-      win: W.winMats.map((m) => m.emissiveIntensity), lamp: W.lampMats.map((m) => m.emissiveIntensity), tint: W.sunTint === undefined ? SUN[W.phase].tint : W.sunTint, dark: W.sunDark === undefined ? CFG.DARK[W.phase] : W.sunDark, dir: W.sunDir.slice(), wx: W.mood && W.mood[1] };
+      win: W.winMats.map((m) => m.emissiveIntensity), lamp: W.lampMats.map((m) => m.emissiveIntensity), warm: W.tintWarm === undefined ? CFG.TINTC_WARM[W.phase] : W.tintWarm, tint: W.sunTint === undefined ? SUN[W.phase].tint : W.sunTint, dark: W.sunDark === undefined ? CFG.DARK[W.phase] : W.sunDark, dir: W.sunDir.slice(), wx: W.mood && W.mood[1] };
   }
   function put(W, a, b, f) {
     W.sun.color.copy(a.sc).lerp(b.sc, f); W.sun.intensity = lerp(a.si, b.si, f); W.hemi.color.copy(a.hc).lerp(b.hc, f); W.hemi.groundColor.copy(a.hg).lerp(b.hg, f); W.hemi.intensity = lerp(a.hi, b.hi, f);
@@ -194,12 +197,14 @@
     W.blobMat.opacity = lerp(a.blob, b.blob, f); W.backMat.color.copy(a.back).lerp(b.back, f);
     Object.assign(W.post, { bloom: lerp(a.post.bloom, b.post.bloom, f), th: lerp(a.post.th, b.post.th, f), lift: a.post.lift.map((v, i) => lerp(v, b.post.lift[i], f)), gain: a.post.gain.map((v, i) => lerp(v, b.post.gain[i], f)), sat: lerp(a.post.sat, b.post.sat, f) });
     W.winMats.forEach((m, i) => (m.emissiveIntensity = lerp(a.win[i] || 0, b.win[i] || 0, f))); W.lampMats.forEach((m, i) => (m.emissiveIntensity = lerp(a.lamp[i] || 0, b.lamp[i] || 0, f)));
-    W.sunTint = lerp(a.tint, b.tint, f); W.sunDark = lerp(a.dark, b.dark, f); tintC(W);
+    W.sunTint = lerp(a.tint, b.tint, f); W.sunDark = lerp(a.dark, b.dark, f); W.tintWarm = lerp(a.warm, b.warm, f); tintC(W);
   }
   function tintC(W) {   // 人的光色：太陽＋天光的色（亮度正規化成 1），換時段時跟著插值
     const T = X.T(), c = W.sun.color.clone().multiplyScalar(W.sun.intensity).add(W.hemi.color.clone().multiplyScalar(W.hemi.intensity)), l = lum(c) || 1;
     if (!TINTC.value) TINTC.value = new T.Color(1, 1, 1);
-    TINTC.value.copy(c.multiplyScalar(1 / l));
+    const w = W.tintWarm === undefined ? CFG.TINTC_WARM[W.phase] || 1 : W.tintWarm;
+    TINTC.value.copy(c.multiplyScalar(1 / l)); TINTC.value.setRGB(lerp(1, TINTC.value.r, w), lerp(1, TINTC.value.g, w), lerp(1, TINTC.value.b, w));   // uTintC_fig＝lerp((1,1,1), uTintC_scene, TINTC_WARM)
+    W.tintScene = c.toArray(); W.tintFig = TINTC.value.toArray();
   }
   function aim(W, dir) {   // 換主光向量：位置、R3 的深度換算、陰影圖重畫一次、CPU 格表重建
     W.sunDir = dir.slice(); W.sun.position.set(W.sunAt[0] + dir[0] * 50, dir[1] * 50, W.sunAt[1] + dir[2] * 50);
@@ -211,7 +216,7 @@
   // applyMood（js/ui_local3d.js）的頭尾：pre＝套之前的樣子（沒有＝第一次）
   function after(W, pre, hard) {
     const ph = W.phase, sd = SUN[ph] || SUN.day, tgt = sd.d;
-    W.sunTint = sd.tint; W.sunDark = CFG.DARK[ph] || 0; tintC(W);
+    W.sunTint = sd.tint; W.sunDark = CFG.DARK[ph] || 0; W.tintWarm = CFG.TINTC_WARM[ph]; tintC(W);
     if (!W.shU) W.shU = U().uShK;
     if (pre && FADE && FADE.W === W) { if (FADE.b.dir.join() === tgt.join() && !hard) { const to = grab(W); FADE.b = Object.assign(to, { dir: tgt }); put(W, FADE.a, FADE.b, clamp(FADE.t / CFG.SUN_FADE_S, 0, 1)); const d = FADE.swapped ? tgt : FADE.a.dir; W.sunDir = d.slice(); W.sun.position.set(W.sunAt[0] + d[0] * 50, d[1] * 50, W.sunAt[1] + d[2] * 50); fl(W); return; } }   // 過場中又 emit：同一個目標＝接著跑；換了目標＝從現在的樣子重新開始
     const same = pre && pre.dir.join() === tgt.join(), wxc = pre && pre.wx !== W.mood[1];
@@ -345,7 +350,7 @@
   L3._sun = {
     CFG, SUN, stats,
     pause: () => { PAUSE = true; }, resume: () => { PAUSE = false; LAST = performance.now(); },   // G2 面板、暫停（P）之後接線
-    state: () => { const C = X.cur(), W = C && C.W; return W && { phase: W.phase, dir: W.sunDir && W.sunDir.slice(), fading: !!FADE, t: FADE ? FADE.t : null, swapT: FADE ? FADE.swapT : LASTSWAP, paused: PAUSE, str: W.shU ? W.shU.value.x : 1, tint: W.sunTint, dark: W.sunDark, redraw: W.shRedraw || 0, ringK: W.ringK || 0, floors: W.shU ? [W.shU.value.z, W.shU.value.w] : null }; },
+    state: () => { const C = X.cur(), W = C && C.W; return W && { warm: W.tintWarm, tintScene: W.tintScene, tintFig: W.tintFig, phase: W.phase, dir: W.sunDir && W.sunDir.slice(), fading: !!FADE, t: FADE ? FADE.t : null, swapT: FADE ? FADE.swapT : LASTSWAP, paused: PAUSE, str: W.shU ? W.shU.value.x : 1, tint: W.sunTint, dark: W.sunDark, redraw: W.shRedraw || 0, ringK: W.ringK || 0, floors: W.shU ? [W.shU.value.z, W.shU.value.w] : null }; },
     rebake: () => { const C = X.cur(); if (C) aim(C.W, C.W.sunDir); },   // 測試用：施影者改了，重畫陰影圖、重烘格表
     probe: () => PRB && { w: PRB.rt.width, h: PRB.rt.height, a: Array.from(PRB.a), b: Array.from(PRB.b) },   // 測試／除錯：最近一次陰影格表的兩張探測圖（影開／關）
     grid: () => { const C = X.cur(); return C && C.W.shGrid ? { w: GW, h: GH, c0: GD.c0, r0: GD.r0, g: Array.from(C.W.shGrid) } : null; },

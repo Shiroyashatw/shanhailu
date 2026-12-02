@@ -301,7 +301,7 @@
   const POP = { g: null, pin: false, walk: false, showG: null, showT: 0, hideT: 0, crime: false };
   const BIGURL = {};
   const bigUrl = (k) => BIGURL[k] || (BIGURL[k] = bigCanvas(k).toDataURL());
-  const crimeOn = () => !!SH.menu || POP.crime;
+  const crimeOn = () => !!SH.menu || POP.crime || G2.on === 'open';   // R13：G2 開著也顯示視線格
   function clearT() { clearTimeout(POP.showT); clearTimeout(POP.hideT); POP.showT = POP.hideT = 0; POP.showG = null; }
   function popShow(g, o) { clearT(); POP.pin = !!(o && o.pin); POP.walk = !!(o && o.walk); POP.g = g; const C = cur(); if (C && LAY) popRender(C.W); }
   function popHide() { clearT(); POP.g = null; POP.pin = POP.walk = false; if (!LAY) return; LAY.querySelector('.e3s-tag').style.display = 'none'; hideTarget(); }
@@ -614,7 +614,7 @@
     const s = seenHere(W), order = witnesses(W, pcCell(W)).map((w) => w.id), U = K().crimeU('steal', g.id, order.length);
     const hits = s.filter((q) => U[order.indexOf(q.w.id)] < q.F);
     SH.lastRoll = { u: U.slice(), order, F: s.map((q) => [q.w.id, q.F]), hits: hits.map((q) => q.w.id) };
-    if (hits.length) return g2Open(C, g, I2, hits);
+    if (hits.length) return g2Open('steal', { C, g, I2, hits });   // 貨架的貨：沒有「被偷者」（掌櫃＝一般目擊者，§8 23:25）
     if (Math.random() >= CFG.steal.ok_rate) { note('手一滑，沒拿到' + I2.name + '。'); SH.last = { kind: 'steal', id: g.id, ok: false, seen: [] }; popHide(); K().emit(); return; }
     takeIt(C, g, I2, '偷到' + I2.name + '（沒人看見）。');
   }
@@ -622,13 +622,15 @@
     const W = C.W, it = I2.row.it; if (!K().canAdd(it)) { note('行囊放不下。', 'bad'); K().emit(); return false; }
     delete SH.fadeK[g.id]; K().addItem(it); const R = rows(), i = R.indexOf(I2.row); if (i >= 0) R.splice(i, 1); note(msg); emitSfx(CFG.sfx.steal, CFG.sfx.steal_vol); SH.last = { kind: 'steal', id: g.id, ok: true, seen: [] }; popHide(); syncGoods(W); K().commit(); return true;
   }
-  // ---- G2：待證暫停（ALIGN-v2 ②-6／②-7、uiux 9.2.5） ----
-  const G2 = { on: false, used: new Set(), sus: {} };
-  const VICTIM = 'keeper';   // 被偷者＝掌櫃。「被偷者在場」取「掌櫃在待證者裡」（假設，PR 已列待確認）
+  // ---- G2：待證暫停（ALIGN-v2 §8／②-6／②-7、uiux 9.2.5） ----
+  // 單一入口 g2Open(kind, ctx)：kind＝'steal'（現在只有鐵鋪偷貨；撬鎖、闖禁區之後只呼叫這裡，不複製面板）；ctx＝{ C, g, I2, hits, victim }
+  // 被偷者（§8 23:25）＝身上物品被扒的那個人（ctx.victim）；貨架、櫃檯、箱櫃、屋內物品的主人（掌櫃、屋主）不算，只當一般目擊者。
+  // 被偷者在場＝他是本次待證者之一 → 只停用 ②（原因只寫在 ② 上）；① 放回對所有人都可用。
+  const G2 = { on: false, used: new Set(), sus: {}, susW: {} };
   function hiddenFrom(W, cell, hits) { const door = (W.shell && W.shell.door) || 'open'; let half = false; for (const q of hits) { const r = sight(q.w, cell, door); if (r.F > 0) return r.r === '半擋' ? 'half' : 'seen'; if (r.r === '半擋') half = true; } return half ? 'half' : 'hidden'; }
-  function leavePlan(W, hits) {
+  function leavePlan(W, hits, victim) {
     const Q = V2C().g2, c = pcCell(W), M = MV(), cands = [];
-    if (hits.some((q) => q.w.id === VICTIM)) return { why: 'victim' };
+    if (victim && hits.some((q) => q.w.id === victim)) return { why: 'victim' };
     let anyHidden = false, anyHalf = false;
     for (let dr = -4; dr <= 4; dr++) for (let dc = -4; dc <= 4; dc++) {
       const q = [c[0] + dc, c[1] + dr]; if ((!dc && !dr) || !M.okCell(q[0], q[1])) continue;
@@ -641,17 +643,17 @@
     cands.sort((a, b) => a.L - b.L || a.exp - b.exp || a.q[1] - b.q[1] || a.q[0] - b.q[0]);
     return cands[0];
   }
-  function g2Open(C, g, I2, hits) {
-    const W = C.W, Q = V2C(), k = 'steal:' + g.id + ':' + (G().state.crimeK && G().state.crimeK[g.id] ? G().state.crimeK[g.id].steal : 0);
+  function g2Open(kind, ctx) {
+    const { C, g, I2, hits } = ctx, victim = ctx.victim || null, W = C.W, Q = V2C(), k = kind + ':' + g.id + ':' + (G().state.crimeK && G().state.crimeK[g.id] ? G().state.crimeK[g.id][kind] || 0 : 0);
     if (G2.used.has(k)) return caught(C, g, I2, hits); G2.used.add(k);
     const c = pcCell(W), back = g.pick_cells_grid.some((q) => Math.max(Math.abs(q[0] - c[0]), Math.abs(q[1] - c[1])) <= Q.g2.putbackCells);
-    const victim = hits.some((q) => q.w.id === VICTIM), lp = leavePlan(W, hits), who = hits.map((q) => q.w.label).join('、');
-    Object.assign(G2, { on: 'open', C, g, I2, hits, lp, t0: G().state.t, opt1: victim ? 'victim' : back ? null : 'far', opt2: lp.why || null });
+    const lp = leavePlan(W, hits, victim), who = hits.map((q) => q.w.label).join('、');
+    Object.assign(G2, { on: 'open', kind, C, g, I2, hits, victim, lp, t0: G().state.t, opt1: back ? null : 'far', opt2: lp.why || null });
     SH.fadeK[g.id] = 0; syncGoods(W);   // 東西在手上（還沒進行囊）
     X.v2.clock.setG2(true); C.el.classList.add('e3m-g2on');
     const L = ensure(C), P = el('div', 'e3m-g2', 'e3m-g2'), why = Q.txt.grace.why;
     const btn = (n, a, lab, dis) => '<button data-n="' + n + '" data-a="' + a + '" data-testid="e3m-g2-' + a + '"' + (dis ? ' disabled class="off"' : '') + '><b>' + n + '</b> ' + (dis ? '🔒 ' : '') + lab + (dis ? '<small data-testid="e3m-g2-why-' + a + '">' + why[dis] + '</small>' : '') + '</button>';
-    const sv = lp.P ? (() => { const pts = lp.P.map((q) => MV().cellOf ? X.scr(W, ccx(q[0]), FL, ccz(q[1])) : [0, 0]); let seg = ''; for (let i = 1; i < pts.length; i++) seg += '<line class="' + (lp.half[i - 1] ? 'half' : '') + '" x1="' + pts[i - 1][0].toFixed(1) + '" y1="' + pts[i - 1][1].toFixed(1) + '" x2="' + pts[i][0].toFixed(1) + '" y2="' + pts[i][1].toFixed(1) + '"/>';
+    const sv = lp.P ? (() => { const pts = lp.P.map((q) => X.scr(W, ccx(q[0]), FL, ccz(q[1]))); let seg = ''; for (let i = 1; i < pts.length; i++) seg += '<line class="' + (lp.half[i - 1] ? 'half' : '') + '" x1="' + pts[i - 1][0].toFixed(1) + '" y1="' + pts[i - 1][1].toFixed(1) + '" x2="' + pts[i][0].toFixed(1) + '" y2="' + pts[i][1].toFixed(1) + '"/>';
       const d = lp.P[lp.P.length - 1], dp = cellPoly(W, d[0], d[1]).map((q) => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' '); return seg + '<polygon class="dest" points="' + dp + '"/><text class="foot" x="' + pts[pts.length - 1][0].toFixed(1) + '" y="' + (pts[pts.length - 1][1] + 5).toFixed(1) + '">👣</text>'; })() : '';
     const prev = lp.P ? fmt(Q.txt.grace.leavePrev, { L: (Math.round(lp.L * 100) / 100).toString(), s: (lp.L * Q.move.secPerCell).toFixed(1), who }) : '';
     P.innerHTML = '<svg class="e3m-g2path" data-testid="e3m-g2path" width="796" height="520">' + sv + '</svg><div class="pv" data-testid="e3m-g2prev">' + prev + '</div><div class="bar"><div class="tt"><b data-testid="e3m-g2-title">' + Q.txt.grace.title + '</b><span>' + Q.txt.grace.hint + '</span></div><div class="bs">' +
@@ -660,12 +662,13 @@
     const pv = (on) => P.classList.toggle('prev', on && !G2.opt2); const b2 = P.querySelector('[data-a=leave]');
     b2.addEventListener('pointerenter', () => pv(true)); b2.addEventListener('pointerleave', () => pv(false)); b2.addEventListener('focus', () => pv(true)); b2.addEventListener('blur', () => pv(false));
     L.appendChild(P); G2.el = P;
-    hits.forEach((q) => { const p = X.scr(W, ccx(q.w.cell[0]), FL + 1.75, ccz(q.w.cell[1])), e = el('div', 'e3s-q g2', 'e3s-q', '？'); e.style.left = px(p[0] - 16); e.style.top = px(p[1] - 40); L.appendChild(e); });
+    hits.forEach((q) => { G2.susW[q.w.id] = q.w; const p = X.scr(W, ccx(q.w.cell[0]), FL + 1.75, ccz(q.w.cell[1])), e = el('div', 'e3s-q g2', 'e3s-q', '？'); e.style.left = px(p[0] - 16); e.style.top = px(p[1] - 40); L.appendChild(e); });
+    vision(W);   // R13：待證者的視線格（犯罪視野）在 G2 開著時保留
     SH.last = { kind: 'steal', id: g.id, ok: false, g2: true, seen: hits.map((q) => q.w.label) };
     return true;
   }
-  function g2Close() { const C = G2.C; if (G2.el) G2.el.remove(); G2.el = null; if (C) C.el.classList.remove('e3m-g2on'); if (LAY) LAY.querySelectorAll('.e3s-q.g2').forEach((e) => e.remove()); X.v2.clock.setG2(false); G2.on = false; }
-  function susUp(hits, add, floor) { hits.forEach((q) => { const v = G2.sus[q.w.id] || 0; G2.sus[q.w.id] = floor !== undefined ? Math.max(v, floor) : v + add; }); G2.susT = performance.now(); }
+  function g2Close() { const C = G2.C; if (G2.el) G2.el.remove(); G2.el = null; if (C) C.el.classList.remove('e3m-g2on'); if (LAY) LAY.querySelectorAll('.e3s-q.g2').forEach((e) => e.remove()); X.v2.clock.setG2(false); G2.on = false; if (C && LAY) vision(C.W); }
+  function susUp(hits, add, floor) { hits.forEach((q) => { G2.susW[q.w.id] = q.w; const v = G2.sus[q.w.id] || 0; G2.sus[q.w.id] = floor !== undefined ? Math.max(v, floor) : v + add; }); G2.susT = performance.now(); }
   function g2Pick(a) {
     if (G2.on !== 'open') return false; const { C, g, I2, hits, lp } = G2, Q = V2C(), W = C.W;
     if ((a === 'putback' && G2.opt1) || (a === 'leave' && G2.opt2)) return false;
@@ -687,8 +690,26 @@
     e.preventDefault(); e.stopImmediatePropagation();   // G2：Esc／P／空白／WASD 一律無作用；只吃 1／2／3
     if (G2.on === 'open' && V2C().KEYMAP.g2[k]) g2Pick(V2C().KEYMAP.g2[k]);
   }, true);
-  // 疑心衰減：−0.04／遊戲分（時鐘暫停時不衰減）
-  setInterval(() => { const ks = Object.keys(G2.sus); if (!ks.length || !X.v2.clock) return; const d = 0.25 * X.v2.clock.scale() * V2C().clock.rate / 60 * V2C().g2.susDecayPerGameMin; ks.forEach((k) => { G2.sus[k] = Math.max(0, G2.sus[k] - d); if (!G2.sus[k]) delete G2.sus[k]; }); }, 250);
+  // 疑心衰減（§0#19、②-7）：主角在這人視線內 −0.02／遊戲分、斷開 −0.04／遊戲分（時鐘暫停＝不衰減）；每幀算（「？」在 SUS＜0.15 那一幀消失）
+  // 不在鐵鋪裡＝視線斷開。G2 開著（凍結）時 scale＝0。
+  const inSight = (W, w) => SH.open && sight(w, pcCell(W), (W.shell && W.shell.door) || 'open').F > 0;
+  function susFrame(t) {
+    const ks = Object.keys(G2.sus), dt = Math.min(0.25, (t - (G2.susLast || t)) / 1000); G2.susLast = t;
+    if (!ks.length || !X.v2.clock) return false;
+    const C = cur(), Q = V2C(), gm = dt * X.v2.clock.scale() * Q.clock.rate / 60, out = [];
+    ks.forEach((k) => { const w = G2.susW[k], seen = C && w && inSight(C.W, w); G2.sus[k] = Math.max(0, G2.sus[k] - gm * (seen ? Q.detect.susDecayPerGameMin : Q.detect.susDecayBrokenPerGameMin)); if (G2.sus[k] < Q.g2.qHideBelow && !G2.qGone[k]) G2.qGone[k] = t; if (!G2.sus[k]) delete G2.sus[k]; });
+    if (C) qMarks(C);
+    return false;
+  }
+  G2.qGone = {};
+  // 疑態「？」：SUS ≥0.15 的人頭上（G2 面板開著時另有放大的那一顆）
+  function qMarks(C) {
+    if (!LAY) return; const W = C.W, Q = V2C(), want = SH.open && G2.on !== 'open' ? Object.keys(G2.sus).filter((k) => G2.sus[k] >= Q.g2.qHideBelow && G2.susW[k]) : [];
+    LAY.querySelectorAll('.e3s-q.sus').forEach((e) => { if (!want.includes(e.dataset.v)) e.remove(); });
+    want.forEach((k) => { let e = LAY.querySelector('.e3s-q.sus[data-v="' + k + '"]'); if (!e) { e = el('div', 'e3s-q sus', 'e3s-sus-' + k, '？'); e.dataset.v = k; LAY.appendChild(e); delete G2.qGone[k]; } const w = G2.susW[k], p = X.scr(W, ccx(w.cell[0]), FL + 1.75, ccz(w.cell[1])); e.style.left = px(p[0] - 16); e.style.top = px(p[1] - 40); });
+  }
+  X.onFrame.push(susFrame);
+  X.g2Open = g2Open;   // 其他店、其他可逆動作（撬鎖、闖禁區）之後只呼叫這個入口
   if (V66) setTimeout(() => X.move && X.move.setG2Probe(() => !!G2.on), 0);
 
   // ================== (b) 別棟淡到 0.32、點擊穿透 ==================
@@ -769,8 +790,8 @@
     fig: (id) => SH.figs[id],   // v2 大關⑤：提示層要人的 3D 物件（外框遮罩、腳下環、泡泡錨點）
     floorCell: (x, y) => { const C = cur(); return C && floorCell(C.W, x, y); },
     standable, standOf, talk: (id, right) => { const C = cur(); if (C) talk(C, id, right); },   // v2 大關②
-    steal66, g2: () => ({ on: G2.on, opt1: G2.opt1 || null, opt2: G2.opt2 || null, lp: G2.lp && { L: G2.lp.L, P: G2.lp.P, half: G2.lp.half, why: G2.lp.why }, pick: G2.pick, walkMs: G2.walkMs, advMs: G2.advMs, advGs: G2.advGs, walked: G2.walked, sus: Object.assign({}, G2.sus), t0: G2.t0 }), g2Pick, g2Open: (id, ids) => { const C = cur(), g = IN.goods.find((q) => q.id === id); const s = seenBy(C.W, pcCell(C.W), 'open'), hits = ids ? witnesses(C.W, pcCell(C.W)).filter((w) => ids.includes(w.id)).map((w) => ({ w, F: 1, r: '看得到' })) : s; return g2Open(C, g, info(g), hits); }, g2Reset: () => { G2.used.clear(); G2.sus = {}; },
+    steal66, g2: () => ({ on: G2.on, opt1: G2.opt1 || null, opt2: G2.opt2 || null, lp: G2.lp && { L: G2.lp.L, P: G2.lp.P, half: G2.lp.half, why: G2.lp.why }, pick: G2.pick, walkMs: G2.walkMs, advMs: G2.advMs, advGs: G2.advGs, walked: G2.walked, sus: Object.assign({}, G2.sus), t0: G2.t0 }), g2Pick, g2Open: (id, ids, victim) => { const C = cur(), g = IN.goods.find((q) => q.id === id); const s = seenBy(C.W, pcCell(C.W), 'open'), hits = ids ? witnesses(C.W, pcCell(C.W)).filter((w) => ids.includes(w.id)).map((w) => ({ w, F: 1, r: '看得到' })) : s; return g2Open('steal', { C, g, I2: info(g), hits, victim }); }, g2Reset: () => { G2.used.clear(); G2.sus = {}; G2.qGone = {}; }, susSet: (id, v) => { const C = cur(), w = witnesses(C.W, pcCell(C.W)).find((q) => q.id === id); G2.susW[id] = w; G2.sus[id] = v; delete G2.qGone[id]; G2.susLast = performance.now(); }, qGone: () => Object.assign({}, G2.qGone), inSight: (id) => { const C = cur(), w = witnesses(C.W, pcCell(C.W)).find((q) => q.id === id); return !!(C && w && inSight(C.W, w)); },
     rowOf: (id) => bind()[id],
-    ready: () => SH.ready && Object.assign({}, SH.ready), readyEnd: () => SH.readyEnd, lastD: () => SH.lastD, lastRoll: () => SH.lastRoll, dOf: (id) => { const C = cur(); return C && dOf(C.W, IN.goods.find((q) => q.id === id)); }, leavePlan: (ids) => { const C = cur(); const hits = witnesses(C.W, pcCell(C.W)).filter((w) => ids.includes(w.id)).map((w) => ({ w })); return leavePlan(C.W, hits); },
+    ready: () => SH.ready && Object.assign({}, SH.ready), readyEnd: () => SH.readyEnd, lastD: () => SH.lastD, lastRoll: () => SH.lastRoll, dOf: (id) => { const C = cur(); return C && dOf(C.W, IN.goods.find((q) => q.id === id)); }, leavePlan: (ids, victim) => { const C = cur(); const hits = witnesses(C.W, pcCell(C.W)).filter((w) => ids.includes(w.id)).map((w) => ({ w })); return leavePlan(C.W, hits, victim); },
   };
 })();
