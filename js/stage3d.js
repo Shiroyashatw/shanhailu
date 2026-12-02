@@ -188,6 +188,8 @@
     T: () => T, renderer: () => R, host: () => host,
     mount, unmount, draw, probe, bench, tex, menuHtml,
     shadowNow: () => { if (R) R.shadowMap.needsUpdate = true; },
+    // ?art=3e（js/ui_local3d.js 正交鏡頭才呼叫）：場景本體畫在 1/n、最後只畫進整數倍的那一塊（796×520 → 265×173 ×3＝795×519，右、上各空 1px）；n＝0 還原
+    div: (n) => { if (!R) return; const d = n || (level >= 2 ? 3 : 2); if (d !== DIV) { DIV = d; size(W, H, true); } R.setViewport(0, 0, n ? RT.low.width * n : W, n ? RT.low.height * n : H); },
     _t: { setLevel: (n) => { level = n; const d = n >= 2 ? 3 : 2; if (d !== DIV && R) { DIV = d; size(W, H, true); } } },
   };
 })();

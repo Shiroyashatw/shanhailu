@@ -368,7 +368,7 @@
   }
   function crowd(W) {
     const A = W.A, T = X.T(), list = A.crowd || []; if (!list.length) return;
-    const FW = SD.FIG || 1, u = FW / 16, tilt = A.cam.pitch * Math.PI / 180;
+    const FW = SD.FIG || 1, u = FW / 16, tilt = A.cam.pitch * Math.PI / 180, yw = A.cam.yaw || 0, cy = Math.cos(yw), sy = Math.sin(yw);   // yaw：?art=3e 的斜 45° 鏡頭（js/ui_local3d.js），人面向鏡頭
     // 圖集：每個用得到的（姿勢×幀）一格
     const cells = [], idx = {};
     const need = (spec, fr) => { const key = spec + '#' + fr; if (idx[key] === undefined) { idx[key] = cells.length; cells.push(ring(canvasOf(spec, fr))); } return idx[key]; };
@@ -382,9 +382,9 @@
     W.crowd = { groups, anims: [], list, mt };
     list.forEach((e, i) => {
       const w0 = e[3] || '', G = groups[w0] || (groups[w0] = { when: w0, pos: [], uv: [], blob: [], items: [] });
-      const ci = need(e[2], 0), p = pos[ci], w = p[2] * u, h = p[3] * u, x0 = e[0], z0 = e[1], y0 = X.hAt(W, x0, z0) + (e[6] || 0), lie = /^lie:/.test(e[2]), t = lie ? 1.25 : tilt;
+      const ci = need(e[2], 0), p = pos[ci], w = p[2] * u, h = p[3] * u, [x0, z0] = X.snap(A, e[0], e[1]), y0 = X.hAt(W, x0, z0) + (e[6] || 0), lie = /^lie:/.test(e[2]), t = lie ? 1.25 : tilt;
       const ct = Math.cos(t), st = Math.sin(t), q = G.pos.length / 3;
-      [[-w / 2, 0], [w / 2, 0], [-w / 2, h], [w / 2, h]].forEach(([a, b]) => G.pos.push(x0 + a, y0 + b * ct, z0 - b * st));
+      [[-w / 2, 0], [w / 2, 0], [-w / 2, h], [w / 2, h]].forEach(([a, b]) => G.pos.push(x0 + a * cy - b * st * sy, y0 + b * ct, z0 - a * sy - b * st * cy));
       const r = uvOf(ci); G.uv.push(r[0], r[1], r[2], r[1], r[0], r[3], r[2], r[3]);
       if (!lie) { const bw = w * 0.62, bd = FW * 0.3; [[-bw / 2, -bd / 2], [bw / 2, -bd / 2], [-bw / 2, bd / 2], [bw / 2, bd / 2]].forEach(([a, b]) => G.blob.push(x0 + a, y0 + 0.022, z0 + b)); }
       G.items.push(e);
@@ -394,7 +394,7 @@
       const G = groups[k], n = G.pos.length / 12, ix = [], bx = [];
       for (let i = 0; i < n; i++) ix.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 2, i * 4 + 1, i * 4 + 3);
       const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(G.pos, 3)); geo.setAttribute('uv', new T.Float32BufferAttribute(G.uv, 2)); geo.setIndex(ix); geo.computeVertexNormals();
-      const nrm = geo.attributes.normal; for (let i = 0; i < nrm.count; i++) nrm.setXYZ(i, 0, Math.sin(tilt), Math.cos(tilt));   // 法線朝鏡頭（跟立牌一樣受光）
+      const nrm = geo.attributes.normal; for (let i = 0; i < nrm.count; i++) nrm.setXYZ(i, Math.cos(tilt) * sy, Math.sin(tilt), Math.cos(tilt) * cy);   // 法線朝鏡頭（跟立牌一樣受光）
       G.mesh = new T.Mesh(geo, mt); G.mesh.castShadow = false; G.mesh.receiveShadow = false; G.mesh.userData.o3ov = 1; G.mesh.frustumCulled = false; W.scene.add(G.mesh);
       const nb = G.blob.length / 12;
       if (nb) { for (let i = 0; i < nb; i++) bx.push(i * 4, i * 4 + 2, i * 4 + 1, i * 4 + 1, i * 4 + 2, i * 4 + 3); const bg = new T.BufferGeometry(), buv = []; for (let i = 0; i < nb; i++) buv.push(0, 0, 1, 0, 0, 1, 1, 1); bg.setAttribute('position', new T.Float32BufferAttribute(G.blob, 3)); bg.setAttribute('uv', new T.Float32BufferAttribute(buv, 2)); bg.setIndex(bx); G.shadow = new T.Mesh(bg, W.blobMat); G.shadow.renderOrder = 1; G.shadow.userData.o3ov = 1; W.scene.add(G.shadow); }

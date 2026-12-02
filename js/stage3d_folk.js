@@ -317,13 +317,13 @@
       X.setFig(E.m, dir, 0, false, E.v);
     });
     // 話泡：每對一個，輪流講、講一陣停一下
-    const B = W.fkBub || (W.fkBub = []), tl = W.A.cam.pitch * Math.PI / 180, top = X.FH + 0.18;
+    const B = W.fkBub || (W.fkBub = []), tl = W.A.cam.pitch * Math.PI / 180, top = X.FH + 0.18, yw = W.A.cam.yaw || 0, cy = Math.cos(yw), sy = Math.sin(yw), bz = -top * Math.sin(tl);
     let n = 0;
     talk.forEach(([a, b], k) => {
       const sp = Math.floor((ms + k * 700) / 1900) % 2 ? b : a, on = !S3.fx || Math.floor((ms + k * 700) / 950) % 4 !== 3;
       if (!on) return;
       let m = B[n]; if (!m) { m = bubble(W); B.push(m); }
-      m.visible = true; m.position.set(sp[0] + 0.3, top * Math.cos(tl), sp[1] - top * Math.sin(tl)); n++;
+      m.visible = true; m.position.set(sp[0] + 0.3 * cy + bz * sy, top * Math.cos(tl), sp[1] - 0.3 * sy + bz * cy); n++;
     });
     let ch = n !== W.fkBn; W.fkBn = n;
     for (let i = n; i < B.length; i++) { if (B[i].visible) ch = true; B[i].visible = false; }
@@ -339,7 +339,7 @@
       BUBT = X.tx(c);
     }
     const m = new T.Mesh(new T.PlaneGeometry(0.8, 0.6), new T.MeshBasicMaterial({ map: BUBT, transparent: true, alphaTest: 0.5, depthWrite: false }));
-    m.rotation.x = -W.A.cam.pitch * Math.PI / 180; m.renderOrder = 6; m.castShadow = m.receiveShadow = false; m.visible = false; W.scene.add(m); return m;
+    m.rotation.x = -W.A.cam.pitch * Math.PI / 180; X.face(m, W.A.cam.yaw); m.renderOrder = 6; m.castShadow = m.receiveShadow = false; m.visible = false; W.scene.add(m); return m;
   }
 
   // ================== 門：有人進出時門洞亮一下、門簾掀一下 ==================

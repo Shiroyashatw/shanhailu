@@ -24,6 +24,19 @@
   const FW = SD.FIG || 1, FH = 1.5 * FW;   // DEV-ART3-b：人物立牌的大小（全場景共用）
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   let T = null;
+  // 第 0 段對照圖 ?art=3e（&yaw=0／45，預設 45）：灰窯鎮換成正交、固定不轉的鏡頭（規格是 TA e3-slice-spec 的假設值：俯角 30°、半寬 8.8 單位、場景畫在 1/3 解析度、鏡頭與立牌吸到低解析像素）。
+  // 全部走 cam.ortho／cam.yaw 這兩欄：沒帶旗標＝兩欄都沒有＝原本的每一行。
+  const E3 = /[?&]art=3e/.test(location.search);
+  if (E3) Object.assign(SD.AREA.huiyao.cam, { ortho: 8.8, pitch: 30, yaw: /[?&]yaw=0(&|$)/.test(location.search) ? 0 : Math.PI / 4 });
+  let BY = 0;   // 正在造的這一區鏡頭的 yaw（立牌轉過去面向鏡頭）
+  const face = (m, yw) => { if (yw) { m.rotation.order = 'YXZ'; m.rotation.y = yw; } return m; };
+  // 地面上的點吸到低解析像素格：螢幕 U（橫）、V（縱）都落在整數格；高度不吸。不是正交鏡頭＝原樣
+  function snap(A, x, z) {
+    const c = A.cam; if (!c.ortho) return [x, z];
+    const P = Math.round(VW / 3) / (2 * c.ortho), Pv = P * Math.sin(c.pitch * Math.PI / 180), cs = Math.cos(c.yaw), sn = Math.sin(c.yaw);
+    const u = Math.round((x * cs - z * sn) * P) / P, g = Math.round((x * sn + z * cs) * Pv) / Pv;
+    return [u * cs + g * sn, g * cs - u * sn];
+  }
 
   function cfgOf(S) {
     if (!S3.wanted() || S3.status() === 'failed') return null;
@@ -63,9 +76,9 @@
     ' vec3 d0 = uP0.xyz - vW3; lamp += vec3( 1.0, 0.7, 0.42 ) * uP0.w * pow( max( 0.0, 1.0 - length( d0 ) / 5.5 ), 2.0 );\n' +
     ' vec3 d1 = uP1.xyz - vW3; lamp += vec3( 1.0, 0.52, 0.22 ) * uP1.w * pow( max( 0.0, 1.0 - length( d1 ) / 6.5 ), 2.0 );\n' +
     ' lamp = floor( lamp * 7.0 + bay ) / 7.0;\n' +
-    ' vec3 V = normalize( cameraPosition - vW3 ); float rim = pow( 1.0 - abs( dot( nW, V ) ), 2.0 ) * max( 0.0, dot( nW, uSunD ) ) * vert;\n' +
+    ' vec3 V = ' + (E3 ? 'isOrthographic ? normalize( vec3( viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2] ) ) : ' : '') + 'normalize( cameraPosition - vW3 ); float rim = pow( 1.0 - abs( dot( nW, V ) ), 2.0 ) * max( 0.0, dot( nW, uSunD ) ) * vert;\n' +
     ' outgoingLight = outgoingLight * ao + diffuseColor.rgb * ( lamp + uBounce * vert * ( 1.0 - smoothstep( 0.0, 1.8, hy ) ) + uRim * rim ); }\n';
-  const LIT_FOG = '#include <fog_fragment>\n\tgl_FragColor.rgb = mix( gl_FragColor.rgb, uMist.rgb, uMist.a * ( 1.0 - smoothstep( 0.0, 2.4, vW3.y ) ) * smoothstep( uMistD.x, uMistD.y, length( cameraPosition - vW3 ) ) );';
+  const LIT_FOG = '#include <fog_fragment>\n\tgl_FragColor.rgb = mix( gl_FragColor.rgb, uMist.rgb, uMist.a * ( 1.0 - smoothstep( 0.0, 2.4, vW3.y ) ) * smoothstep( uMistD.x, uMistD.y, ' + (E3 ? 'isOrthographic ? vFogDepth : ' : '') + 'length( cameraPosition - vW3 ) ) );';
   function lit(m) {
     m.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, U);
@@ -359,7 +372,7 @@
   function standee(c, w, h, tilt) {
     const g = new T.PlaneGeometry(w, h); g.translate(0, h / 2, 0);
     const m = mesh(g, phong({ map: tx(c), alphaTest: 0.5, side: T.DoubleSide }), true, false);
-    if (tilt) m.rotation.x = -tilt;
+    if (tilt) { m.rotation.x = -tilt; face(m, BY); }   // 往後仰的（人、樹、草）才轉向鏡頭；直立的旗、板、架照街擺
     return m;
   }
   function lantern(W, parent, x, y, z, s, pal, col) {   // col：燈籠的顏色（DEV-ART3-i：青、昏黃；不給＝朱紅）
@@ -414,7 +427,7 @@
 
   // 擺件
   function prop(W, A, pal, p, seed, flat) {   // flat：不墊地面高低（別的物件裡的零件，座標是自己的）
-    const [k0, x, z] = p, k = (W.style.propMap || {})[k0] || k0, G = new T.Group(); G.position.set(x, 0, z);   // DEV-ART3-d：風格表可以把擺件換成這裡的（樹→松、草→枯草…）
+    const [k0] = p, [x, z] = snap(A, p[1], p[2]), k = (W.style.propMap || {})[k0] || k0, G = new T.Group(); G.position.set(x, 0, z);   // DEV-ART3-d：風格表可以把擺件換成這裡的（樹→松、草→枯草…）
     const tilt = A.cam.pitch * Math.PI / 180, add = (m, px, py, pz) => { m.position.set(px || 0, py || 0, pz || 0); G.add(m); return m; };
     const wood = matC(W, 'wood', () => phong({ map: rep('timber', pal) })), dark = matC(W, 'dark2', () => phong({ color: 0x2a1e14 }));
     const postM = (h, px, pz, mt) => add(mesh(new T.BoxGeometry(0.14, h, 0.14), mt || wood), px, h / 2, pz);
@@ -521,6 +534,7 @@
 
   function build(a, A, styleId) {
     if (!U) U = litU();
+    BY = A.cam.yaw || 0;
     // DEV-ART3-d：這個地方的樣子查風格表（SD.STYLE；牆、頂、瓦、色盤、地面、光的性格）。styleId 只給預覽（同一張擺設表換一筆風格）
     const St = SD.STYLE[styleId || A.style || a] || SD.STYLE.huiyao, pal = SD.PAL[St.pal];
     const W = { a, A, St, style: St, pal, winMats: [], lampMats: [], lanterns: [], fires: [], flags: [], lights: [], boxes: {}, smoke: [], spotTop: {}, mats: {}, anim: [] };
@@ -646,9 +660,9 @@
     W.pc = newFig(W); W.pc.visible = true; W.ghost = ghostOf(W, W.pc);
     W.npcs = [];   // 有名字的人：要幾個生幾個（seat）
     W.walkers = [];   // 路人：要幾個生幾個（js/stage3d_folk.js walkersOn）
-    W.decor = (A.decor || []).map((d) => { const m = newFig(W); m.position.set(d[0], hAt(W, d[0], d[1]), d[1]); m.userData = { v: d[3], dir: d[2], owner: d[4], grp: d[5], o3ov: 1 }; setFig(m, d[2], 0, false, d[3]); return m; });   // DEV-ART3-f：不可點的背景人
+    W.decor = (A.decor || []).map((d) => { const m = newFig(W), q = snap(A, d[0], d[1]); m.position.set(q[0], hAt(W, d[0], d[1]), q[1]); m.userData = { v: d[3], dir: d[2], owner: d[4], grp: d[5], o3ov: 1 }; setFig(m, d[2], 0, false, d[3]); return m; });   // DEV-ART3-f：不可點的背景人
     // 鏡頭
-    W.cam = new T.PerspectiveCamera(A.cam.fov, VW / 520, 1, 140);
+    W.cam = A.cam.ortho ? new T.OrthographicCamera(-1, 1, 1, -1, 1, 140) : new T.PerspectiveCamera(A.cam.fov, VW / 520, 1, 140);
     X.onBuild.forEach((f) => f(W));   // DEV-ART3-c：互動物件
     W.lights.forEach((l) => (l.visible = false));   // 火塘那盞也一樣：位置與強度交給 uP1
     return W;
@@ -658,13 +672,13 @@
   function newFig(W) {
     const g = new T.PlaneGeometry(FW, FH); g.translate(0, FH / 2, 0);
     const m = mesh(g, phong({ alphaTest: 0.5, side: T.DoubleSide, map: tx(SS.fig(0, 0, false)) }), true, false);
-    m.rotation.x = -W.A.cam.pitch * Math.PI / 180; m.visible = false; W.scene.add(m); return m;
+    m.rotation.x = -W.A.cam.pitch * Math.PI / 180; face(m, W.A.cam.yaw); m.visible = false; W.scene.add(m); return m;
   }
   // DEV-ART3-b 被房子擋住時的淡色剪影：同一個立牌、只畫在「比擋在前面的東西還深」的地方（GreaterDepth），平塗一色、半透明
   function ghostOf(W, m) {
     const mt = new T.MeshBasicMaterial({ color: 0xf0e2c0, map: m.material.map, transparent: true, opacity: 0.6, alphaTest: 0.3, depthWrite: false, depthFunc: T.GreaterDepth, side: T.DoubleSide, fog: false });
     mt.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\n\tdiffuseColor.rgb = diffuse;'); };
-    const g = new T.Mesh(m.geometry, mt); g.rotation.x = m.rotation.x; g.renderOrder = 5; g.castShadow = false; g.receiveShadow = false; W.scene.add(g); return g;
+    const g = new T.Mesh(m.geometry, mt); g.rotation.copy(m.rotation); g.renderOrder = 5; g.castShadow = false; g.receiveShadow = false; W.scene.add(g); return g;
   }
 
   // ================== 時辰、天候 ==================
@@ -734,9 +748,10 @@
   // ================== 鏡頭、投影 ==================
   function camAt(W, h, px, pz) {
     const A = W.A, c = A.cam, asp = VW / h, p = c.pitch * Math.PI / 180, th = Math.tan(c.fov * Math.PI / 360) * asp, Dd = c.width / (2 * th);
-    const fo = (X.follow && X.follow(W)) || c.follow;   // DEV-ART3-g：野外小地點可以讓鏡頭多跟主角一點（SD.INTER 的 follow）
-    const tx0 = c.target[0] + (px - c.target[0]) * fo, tz0 = c.target[2] + (pz - c.target[2]) * fo;
-    W.cam.aspect = asp; W.cam.position.set(tx0, Math.sin(p) * Dd, tz0 + Math.cos(p) * Dd); W.cam.lookAt(tx0, 0, tz0); W.cam.updateProjectionMatrix(); W.cam.updateMatrixWorld();
+    const o = c.ortho, yw = c.yaw || 0, fo = o ? 1 : (X.follow && X.follow(W)) || c.follow;   // 正交：視野只有 17.6 單位寬，鏡頭整個跟著主角； DEV-ART3-g：野外小地點可以讓鏡頭多跟主角一點（SD.INTER 的 follow）
+    const [tx0, tz0] = snap(A, c.target[0] + (px - c.target[0]) * fo, c.target[2] + (pz - c.target[2]) * fo);
+    if (o) { const hh = o * Math.round(h / 3) / Math.round(VW / 3); W.cam.left = -o; W.cam.right = o; W.cam.top = hh; W.cam.bottom = -hh; }   // 低解析像素是正方的：半高照畫布比例（520 高＝5.745）
+    W.cam.aspect = asp; W.cam.position.set(tx0 + Math.sin(yw) * Math.cos(p) * Dd, Math.sin(p) * Dd, tz0 + Math.cos(yw) * Math.cos(p) * Dd); W.cam.lookAt(tx0, 0, tz0); W.cam.updateProjectionMatrix(); W.cam.updateMatrixWorld();
     W.h = h; W.tgt = [tx0, tz0];
     if (W.fogNF) { W.scene.fog.near = Dd + W.fogNF[0]; W.scene.fog.far = Dd + W.fogNF[1]; }
     W.Dd = Dd;
@@ -753,7 +768,7 @@
     for (let i = 0; i < 8; i++) { const p = scr(W, i & 1 ? b[3] : b[0], i & 2 ? b[4] : b[1], i & 4 ? b[5] : b[2]); x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }
     return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
   }
-  function figRectAt(W, x, z, y) { const t = W.A.cam.pitch * Math.PI / 180, y0 = y || 0, a = scr(W, x - FW / 2, y0, z), b = scr(W, x + FW / 2, y0 + FH * Math.cos(t), z - FH * Math.sin(t)); return { x: a[0], y: b[1], w: b[0] - a[0], h: a[1] - b[1] }; }
+  function figRectAt(W, x, z, y) { const t = W.A.cam.pitch * Math.PI / 180, y0 = y || 0, yw = W.A.cam.yaw || 0, cs = Math.cos(yw), sn = Math.sin(yw), dz = -FH * Math.sin(t), a = scr(W, x - FW / 2 * cs, y0, z + FW / 2 * sn), b = scr(W, x + FW / 2 * cs + dz * sn, y0 + FH * Math.cos(t), z - FW / 2 * sn + dz * cs); return { x: a[0], y: b[1], w: b[0] - a[0], h: a[1] - b[1] }; }
   function figRect(W, m) { return figRectAt(W, m.position.x, m.position.z, m.position.y); }
   // 立牌裡真的有人的那一塊（16×24 格裡的 2–13 欄、4–23 列）：可點框對這一塊
   const hitOf = (r) => ({ x: r.x + r.w * 2 / 16, y: r.y + r.h * 4 / 24, w: r.w * 12 / 16, h: r.h * 20 / 24 });
@@ -791,9 +806,14 @@
     if (!CUR || !MOUNTED) return;
     const W = CUR.W, p = scr(W, W.pc.position.x, 0.8, W.pc.position.z);
     W.post.focus = 0.5 + (clamp(1 - p[1] / W.h, 0.2, 0.8) - 0.5) * 0.25;   // 移軸：中間清楚，稍微跟著主角
+    // 正交：會動的立牌（主角、有名字的人、路人）只在畫的這一刻吸到像素格，畫完放回去（走路的進度不能被四捨五入吃掉）
+    const figs = W.A.cam.ortho ? [W.pc].concat(W.npcs, W.walkers) : [], at = figs.map((m) => [m.position.x, m.position.z]);
+    figs.forEach((m, i) => { const q = snap(W.A, at[i][0], at[i][1]); m.position.x = q[0]; m.position.z = q[1]; });
+    if (E3) S3.div(W.A.cam.ortho ? 3 : 0);
     const gh = W.ghost; gh.position.copy(W.pc.position); gh.visible = W.pc.visible; gh.material.map = W.pc.material.map;
     shade(W);
     S3.draw(W.scene, W.cam, W.post); dirty = false; lastDraw = performance.now();
+    figs.forEach((m, i) => { m.position.x = at[i][0]; m.position.z = at[i][1]; });
   }
   // DEV-ART3-d：畫之前——共用著色的數、人腳下的淡影、影子要不要重算（擋光的東西換了才算：數一數看得見的投影物）
   function shade(W) {
@@ -1046,7 +1066,7 @@
   LOC.walking = () => !!WALK || ORIG.walking();
 
   // DEV-ART3-c：互動（js/ui_local3d_hit.js）用的內部接口
-  const X = { onBuild: [], onLayout: [], onFrame: [], follow: null, T: () => T, cur: () => CUR, scr, rectOf, figRect, mesh, phong, tx, rep, boxU, crag, standee, approach, walking: () => !!WALK, VW,
+  const X = { onBuild: [], onLayout: [], onFrame: [], follow: null, T: () => T, cur: () => CUR, scr, rectOf, figRect, mesh, phong, tx, rep, boxU, crag, standee, approach, walking: () => !!WALK, VW, snap, face,
     newFig, setFig, figRectAt, hitOf, box, dirOf, FH,   // DEV-ART3-e（js/stage3d_folk.js）
     walkPts, entry: null, prop: (W, p, seed) => prop(W, W.A, W.pal, p, seed, true), matC, hAt, bake, lantern: (W, parent, x, y, z, s, col) => lantern(W, parent, x, y, z, s, W.pal, col), worlds: () => WORLDS,   // DEV-ART3-f（js/ui_local3d_exit.js）
     touch: () => { dirty = true; if (S3.fx) kick(); else if (!pend) pend = setTimeout(() => { pend = 0; draw(); }, 30); },
