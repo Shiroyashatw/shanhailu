@@ -149,8 +149,9 @@ for gd in G:
 def click_poly(gd):
     x, y, z = gd['anchor_local']
     if gd['kind'] == 'decal_along_shelf':
-        p0 = scr((X0 + x, y, Z0 + z - 0.86)); p1 = scr((X0 + x, y, Z0 + z + 0.86))
-        return [p0, p1, (p1[0], p1[1] - 32), (p0[0], p0[1] - 32)]           # 沿架 2 格寬、往上 32 px 的平行四邊形
+        hl = gd['size_units'][0] / 2                                          # 半長＝貼片半長（v1.6：原本寫死 ±0.86，和貼片 1.68 差 0.04）
+        p0 = scr((X0 + x, y, Z0 + z - hl)); p1 = scr((X0 + x, y, Z0 + z + hl))   # 底邊＝貼片「前緣」那條線（x＝anchor_local[0]），不是貼片中線
+        return [p0, p1, (p1[0], p1[1] - 32), (p0[0], p0[1] - 32)]           # 沿架長方向、往上 32 px 的平行四邊形
     # 點擊框：寬＝max(32, 圖寬)、高＝max(32, 圖高)，底邊貼貨品底（層板／櫃面），往上長（2026-12-02：矮件置中會讓上下層框互疊）
     x, y, z = gd['anchor_local']; bx, by = scr((X0 + x, y, Z0 + z)); hw = max(32, gd['sprite_px'][0]) / 2; hh = max(32, gd['sprite_px'][1])
     return [(bx - hw, by - hh), (bx + hw, by - hh), (bx + hw, by), (bx - hw, by)]
@@ -163,6 +164,9 @@ def sat(P, Q):
     return True
 for gd in G:
     gd['click_poly_px'] = [(round(a, 1), round(b, 1)) for a, b in click_poly(gd)]
+    if gd['kind'] == 'decal_along_shelf':   # v1.6：把貼片錨點寫清楚，免得兩邊各自解讀
+        gd['decal_anchor'] = dict(rule='anchor_local＝貼片「前緣中點」：貼片在層板上佔 x∈[anchor_x−size_units[1], anchor_x]、z∈[anchor_z±size_units[0]/2]，貼片中心＝(anchor_x−size_units[1]/2, anchor_z)',
+                                  click_baseline='點擊框底邊＝前緣線（x＝anchor_x），不是中線；往上 32 px', size_units_axes='size_units＝[沿架長度, 貼片深度]')
     _xs = [p[0] for p in gd['click_poly_px']]; _ys = [p[1] for p in gd['click_poly_px']]
     gd['click_center_px'] = (round((min(_xs) + max(_xs)) / 2, 1), round((min(_ys) + max(_ys)) / 2, 1))
 pairs = []
