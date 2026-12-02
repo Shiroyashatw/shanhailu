@@ -26,7 +26,8 @@
     p2KeyAlt: null,
     p3RangeCells: 6,          // P3 只給視線內且 ≤6 格的
     idleBubbleCooldownSec: 30, idleBubbleGapSec: 4, idleBubbleRangeCells: 6, idleBubbleTickMs: 250,
-    hoverMaxMs: 100,          // hover 回應上限（驗收值；實作是同步的）
+    hoverMaxMs: 100,
+    frameMs: 66,              // 走路／鏡頭緩動時標記與泡泡跟位置的更新間隔（約 15 次／秒；hover 本身是同步的）          // hover 回應上限（驗收值；實作是同步的）
     visMin: 0.5,              // 可見度（被淡出／剪影）低於這個：不亮、不出閒話
     bubble: { base: 1.5, perChar: 0.2, min: 2.0, max: 7.0, maxW: 240, headGap: 8, tail: [12, 8], edge: 44, top: 8, pad: 12, stackPx: 26, stackMax: 2, fadeMs: 150, maxChars: 30 },
     shape: { ring: [48, 24], corner: 9, dot: 9, sill: [32, 3] },
@@ -392,7 +393,7 @@
     if (ST.hover && ST.hover.el && !ST.hover.el.isConnected) ST.hover = null;
     render(C);
   });
-  X.onFrame.push(() => { const C = cur(); if (!C || !LAY) return false; const p = C.W.pc.position, s = p.x.toFixed(3) + p.z.toFixed(3) + (C.W.tgt || []).join() + (ST.preview > now()); if (s !== ST.pf || BUB.p1 || BUB.p2 || BUB.p3 || (ST.hover && ST.hover.kind === 'person')) { ST.pf = s; render(C); } return false; });
+  X.onFrame.push((t) => { const C = cur(); if (!C || !LAY || t - (ST.lastF || 0) < CFG.frameMs) return false; ST.lastF = t; const p = C.W.pc.position, s = p.x.toFixed(3) + p.z.toFixed(3) + (C.W.tgt || []).join() + (ST.preview > now()); if (s !== ST.pf || BUB.p1 || BUB.p2 || BUB.p3 || (ST.hover && ST.hover.kind === 'person')) { ST.pf = s; render(C); } return false; });
 
   // ================== 對外（店裡掛點、測試） ==================
   L3._hint = {
