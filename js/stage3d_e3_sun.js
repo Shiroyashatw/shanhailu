@@ -5,7 +5,7 @@
  *   G2 面板、暫停（P）時過場也停：L3._sun.pause()／resume()（G2／P 之後接線）；右鍵選單 0.2× 照現實秒跑。載入、睡覺、跳時間、進場景＝硬切。
  * ・陰影 4 條：R1 門前格與外一格下限 0.85（DataTexture G 通道）、R2 地面影下限 0.70（線性光，影中總亮度＝max(計算值, 0.70×受光值)）、
  *   R3 影長 ≤3 格（光空間深度差×cos 仰角＝地面距離，fade＝1−smoothstep(2.75, 3.0)）、R4 東門門框 1 低解析 px 亮邊 #aea48f、夜裡門縫 #ffb060×0.5。
- * ・人：B＝max(S×T×uTint, 0.35)（S：腳下格在影裡＝0.70／門前 0.85；T＝lerp(1, tier(lit), TIME.DARK)；uTint：0.71／1.00／0.49／0.14），乘在貼圖上、燈光加色之前；
+ * ・人：B＝max(S×T×uTint, 0.35×uFigGain)（uFigGain：黃昏 1.86、其他 1.00，只乘人物；S：腳下格在影裡＝0.70／門前 0.85；T＝lerp(1, tier(lit), TIME.DARK)；uTint：0.71／1.00／0.49／0.14），乘在貼圖上、燈光加色之前；
  *   人物用自己的 ShaderMaterial（不受場景燈、specular＝0）。夜間主角腳下格 S×T＜0.30：腳底亮圈 #b9ac95、半徑 0.7、軟邊、300 ms 淡入出（跟腳影同一批）。
  * 假設：牆面倍率表（每時段 4 組）是 Lambert 的預估結果——這裡照新向量用 three 的 Lambert 實算，不再額外乘倍率（不然會乘兩次）；亮圈強度是調出來的起點值。 */
 'use strict';
@@ -22,9 +22,10 @@
     SPEED: { walker: 0.75, patrol: 0.92, alert: 2.2, chase: 5.0, player: 4.55 },   // 格／秒
     FLOOR: 0.35, SHADOW_FLOOR: 0.70, DOOR_FLOOR: 0.85, MAX_REACH: 3.0,
     TIER: { 1: 1.0, 0.5: 0.55, 0: 0.22 }, DARK: { dawn: 0.25, day: 0, dusk: 0.5, night: 1 },
-    // 亮圈（light-shadow-spec v1.3 E8，AD 22:26）：k＝0.30；#b9ac95 是後製之後的最終色，進後製前先抵掉夜間調色（gain (0.78,0.84,1.0)、sat 0.8）——color＝實機反推的後製前色（tests/measure-v2move2.js --search；粗估 ÷gain＝#edcd95 實測最終仍是冷灰藍，改 #e6b045：V06／V08 最終 H 40°、S 0.18–0.22、圈內／圈外 1.63／1.67）
+    // 亮圈（light-shadow-spec v1.6 E8）：k＝0.30；final＝AD 的最終色（只鎖色相）。color＝實作參數（後製前色，實機反推、TA v1.4 驗收過），不是 AD 的色
     RING: { color: 0xe6b045, final: 0xb9ac95, r: 0.7, fade_ms: 300, on_below: 0.30, k: 0.30 },
-    TINTC_WARM: { dawn: 1.0, day: 1.0, dusk: 0.40, night: 1.0 },   // 黃昏立牌染色（AD 22:26）：人物光色＝lerp(白, 場景光色, TINTC_WARM)；過場隨 3.0 s 插值；輪廓不吃染色
+    TINTC_WARM: { dawn: 1.0, day: 1.0, dusk: 0.40, night: 1.0 },
+    FIG_GAIN: { dawn: 1.0, day: 1.0, dusk: 1.86, night: 1.0 },   // uFigGain（spec v1.6 黃昏 (d)）：人物亮度地板＝FLOOR×uFigGain（黃昏 0.35→0.65）；只乘人物 B，不乘燈光加色、輪廓、亮圈；過場與 TINTC_WARM 同步插值   // 黃昏立牌染色（AD 22:26）：人物光色＝lerp(白, 場景光色, TINTC_WARM)；過場隨 3.0 s 插值；輪廓不吃染色
     PC_FADE: { r: [2.0, 2.4], up: 13 },   // 淡出圈 uPcR＝(2.0, 2.4) 單位×45.17／DIV（DIV3＝(30,36) 低解析 px）、圓心在腳上方 +13 低解析 px（DIV3）
   };
   const SUN = {
@@ -102,7 +103,7 @@
   // 人：S、T、B（B＝max(S×T×uTint, 0.35)）與燈光加色（照 LIT_Q 的三級量化，在腳底 0.8 高取一次）
   function figFx(W, x, z, out) {
     const S = W.shGrid ? bil(W.shGrid, x, z) : 1, lit = litAt(W, x, z), dk = W.sunDark === undefined ? CFG.DARK[W.phase] || 0 : W.sunDark;
-    const T = lerp(1, CFG.TIER[lit] !== undefined ? CFG.TIER[lit] : CFG.TIER[0], dk), B = Math.max(S * T * (W.sunTint || 1), CFG.FLOOR);
+    const T = lerp(1, CFG.TIER[lit] !== undefined ? CFG.TIER[lit] : CFG.TIER[0], dk), B = Math.max(S * T * (W.sunTint || 1), CFG.FLOOR * (W.figGain === undefined ? CFG.FIG_GAIN[W.phase] || 1 : W.figGain));
     let r = 0, g = 0, b = 0;
     const F = W.lampF, lk = W.lk || [0, 0, 0], fk = W.fk === undefined ? 1 : W.fk;
     if (F) {
@@ -188,7 +189,7 @@
     return { sc: W.sun.color.clone(), si: W.sun.intensity, hc: W.hemi.color.clone(), hg: W.hemi.groundColor.clone(), hi: W.hemi.intensity, fog: W.scene.fog.color.clone(),
       lk: W.lk.slice(), bo: W.bounce.clone(), rim: W.rim.clone(), mist: W.mist.slice(), blob: W.blobMat.opacity, back: W.backMat.color.clone(),
       post: { bloom: W.post.bloom, th: W.post.th, lift: W.post.lift.slice(), gain: W.post.gain.slice(), sat: W.post.sat },
-      win: W.winMats.map((m) => m.emissiveIntensity), lamp: W.lampMats.map((m) => m.emissiveIntensity), warm: W.tintWarm === undefined ? CFG.TINTC_WARM[W.phase] : W.tintWarm, tint: W.sunTint === undefined ? SUN[W.phase].tint : W.sunTint, dark: W.sunDark === undefined ? CFG.DARK[W.phase] : W.sunDark, dir: W.sunDir.slice(), wx: W.mood && W.mood[1] };
+      win: W.winMats.map((m) => m.emissiveIntensity), lamp: W.lampMats.map((m) => m.emissiveIntensity), warm: W.tintWarm === undefined ? CFG.TINTC_WARM[W.phase] : W.tintWarm, gain: W.figGain === undefined ? CFG.FIG_GAIN[W.phase] : W.figGain, tint: W.sunTint === undefined ? SUN[W.phase].tint : W.sunTint, dark: W.sunDark === undefined ? CFG.DARK[W.phase] : W.sunDark, dir: W.sunDir.slice(), wx: W.mood && W.mood[1] };
   }
   function put(W, a, b, f) {
     W.sun.color.copy(a.sc).lerp(b.sc, f); W.sun.intensity = lerp(a.si, b.si, f); W.hemi.color.copy(a.hc).lerp(b.hc, f); W.hemi.groundColor.copy(a.hg).lerp(b.hg, f); W.hemi.intensity = lerp(a.hi, b.hi, f);
@@ -197,7 +198,7 @@
     W.blobMat.opacity = lerp(a.blob, b.blob, f); W.backMat.color.copy(a.back).lerp(b.back, f);
     Object.assign(W.post, { bloom: lerp(a.post.bloom, b.post.bloom, f), th: lerp(a.post.th, b.post.th, f), lift: a.post.lift.map((v, i) => lerp(v, b.post.lift[i], f)), gain: a.post.gain.map((v, i) => lerp(v, b.post.gain[i], f)), sat: lerp(a.post.sat, b.post.sat, f) });
     W.winMats.forEach((m, i) => (m.emissiveIntensity = lerp(a.win[i] || 0, b.win[i] || 0, f))); W.lampMats.forEach((m, i) => (m.emissiveIntensity = lerp(a.lamp[i] || 0, b.lamp[i] || 0, f)));
-    W.sunTint = lerp(a.tint, b.tint, f); W.sunDark = lerp(a.dark, b.dark, f); W.tintWarm = lerp(a.warm, b.warm, f); tintC(W);
+    W.sunTint = lerp(a.tint, b.tint, f); W.sunDark = lerp(a.dark, b.dark, f); W.tintWarm = lerp(a.warm, b.warm, f); W.figGain = lerp(a.gain, b.gain, f); tintC(W);
   }
   function tintC(W) {   // 人的光色：太陽＋天光的色（亮度正規化成 1），換時段時跟著插值
     const T = X.T(), c = W.sun.color.clone().multiplyScalar(W.sun.intensity).add(W.hemi.color.clone().multiplyScalar(W.hemi.intensity)), l = lum(c) || 1;
@@ -216,7 +217,7 @@
   // applyMood（js/ui_local3d.js）的頭尾：pre＝套之前的樣子（沒有＝第一次）
   function after(W, pre, hard) {
     const ph = W.phase, sd = SUN[ph] || SUN.day, tgt = sd.d;
-    W.sunTint = sd.tint; W.sunDark = CFG.DARK[ph] || 0; W.tintWarm = CFG.TINTC_WARM[ph]; tintC(W);
+    W.sunTint = sd.tint; W.sunDark = CFG.DARK[ph] || 0; W.tintWarm = CFG.TINTC_WARM[ph]; W.figGain = CFG.FIG_GAIN[ph]; tintC(W);
     if (!W.shU) W.shU = U().uShK;
     if (pre && FADE && FADE.W === W) { if (FADE.b.dir.join() === tgt.join() && !hard) { const to = grab(W); FADE.b = Object.assign(to, { dir: tgt }); put(W, FADE.a, FADE.b, clamp(FADE.t / CFG.SUN_FADE_S, 0, 1)); const d = FADE.swapped ? tgt : FADE.a.dir; W.sunDir = d.slice(); W.sun.position.set(W.sunAt[0] + d[0] * 50, d[1] * 50, W.sunAt[1] + d[2] * 50); fl(W); return; } }   // 過場中又 emit：同一個目標＝接著跑；換了目標＝從現在的樣子重新開始
     const same = pre && pre.dir.join() === tgt.join(), wxc = pre && pre.wx !== W.mood[1];
@@ -350,7 +351,7 @@
   L3._sun = {
     CFG, SUN, stats,
     pause: () => { PAUSE = true; }, resume: () => { PAUSE = false; LAST = performance.now(); },   // G2 面板、暫停（P）之後接線
-    state: () => { const C = X.cur(), W = C && C.W; return W && { warm: W.tintWarm, tintScene: W.tintScene, tintFig: W.tintFig, phase: W.phase, dir: W.sunDir && W.sunDir.slice(), fading: !!FADE, t: FADE ? FADE.t : null, swapT: FADE ? FADE.swapT : LASTSWAP, paused: PAUSE, str: W.shU ? W.shU.value.x : 1, tint: W.sunTint, dark: W.sunDark, redraw: W.shRedraw || 0, ringK: W.ringK || 0, floors: W.shU ? [W.shU.value.z, W.shU.value.w] : null }; },
+    state: () => { const C = X.cur(), W = C && C.W; return W && { warm: W.tintWarm, figGain: W.figGain, tintScene: W.tintScene, tintFig: W.tintFig, phase: W.phase, dir: W.sunDir && W.sunDir.slice(), fading: !!FADE, t: FADE ? FADE.t : null, swapT: FADE ? FADE.swapT : LASTSWAP, paused: PAUSE, str: W.shU ? W.shU.value.x : 1, tint: W.sunTint, dark: W.sunDark, redraw: W.shRedraw || 0, ringK: W.ringK || 0, floors: W.shU ? [W.shU.value.z, W.shU.value.w] : null }; },
     rebake: () => { const C = X.cur(); if (C) aim(C.W, C.W.sunDir); },   // 測試用：施影者改了，重畫陰影圖、重烘格表
     probe: () => PRB && { w: PRB.rt.width, h: PRB.rt.height, a: Array.from(PRB.a), b: Array.from(PRB.b) },   // 測試／除錯：最近一次陰影格表的兩張探測圖（影開／關）
     grid: () => { const C = X.cur(); return C && C.W.shGrid ? { w: GW, h: GH, c0: GD.c0, r0: GD.r0, g: Array.from(C.W.shGrid) } : null; },

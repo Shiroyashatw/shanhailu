@@ -1,0 +1,67 @@
+第 1 次走路 textures 變化（TA §11.10.4 ②：HEAD 6、基準 0）——量法同 perf：白天 10:00、站定第 3 幀後開始記，主角沿主街 x −9..9 來回走 20 秒（同 perf 的路線）；
+「textures 變化」照 move2 的定義＝每次 draw() 前後 renderer.info.memory.textures 差的絕對值加總（建立 +1、釋放 −1 都算 1）。
+點名法：包 three 的 EventDispatcher.prototype.addEventListener（type＝dispose 且對象是 Texture／WebGLRenderTarget＝第一次上 GPU）與 Texture.prototype.dispose（釋放），記名稱、尺寸、時間、呼叫堆疊（只列 js/ 底下、非 vendor 的幾層）。
+
+[8a4fb66] 走路前 textures 61 → 走完 20 秒 67；每次 draw 的 |Δtextures| 加總＝6；事件 6 筆：
+  1. +0 s 上 GPU：Texture 16×24 HTMLCanvasElement id 242
+     Object.after (js/stage3d_e3_hint.js:258:58)
+     draw4 (js/stage3d.js:144:22)
+     Object.draw (js/stage3d.js:111:25)
+     S3.draw (js/fps_probe.js:35:26)
+  2. +0 s 上 GPU：Texture 16×24 HTMLCanvasElement id 243
+     Object.after (js/stage3d_e3_hint.js:258:58)
+     draw4 (js/stage3d.js:144:22)
+     Object.draw (js/stage3d.js:111:25)
+     S3.draw (js/fps_probe.js:35:26)
+  3. +0.2 s 上 GPU：Texture 16×24 HTMLCanvasElement id 244
+     Object.after (js/stage3d_e3_hint.js:258:58)
+     draw4 (js/stage3d.js:144:22)
+     Object.draw (js/stage3d.js:111:25)
+     S3.draw (js/fps_probe.js:35:26)
+  4. +4.1 s 上 GPU：Texture 16×24 HTMLCanvasElement id 251
+     Object.after (js/stage3d_e3_hint.js:258:58)
+     draw4 (js/stage3d.js:144:22)
+     Object.draw (js/stage3d.js:111:25)
+     S3.draw (js/fps_probe.js:35:26)
+  5. +4.2 s 上 GPU：Texture 16×24 HTMLCanvasElement id 252
+     Object.after (js/stage3d_e3_hint.js:258:58)
+     draw4 (js/stage3d.js:144:22)
+     Object.draw (js/stage3d.js:111:25)
+     S3.draw (js/fps_probe.js:35:26)
+  6. +4.3 s 上 GPU：Texture 16×24 HTMLCanvasElement id 253
+     Object.after (js/stage3d_e3_hint.js:258:58)
+     draw4 (js/stage3d.js:144:22)
+     Object.draw (js/stage3d.js:111:25)
+     S3.draw (js/fps_probe.js:35:26)
+
+[HEAD] 走路前 textures 61 → 走完 20 秒 67；每次 draw 的 |Δtextures| 加總＝6；事件 6 筆：
+  1. +0 s 上 GPU：Texture 16×24 HTMLCanvasElement id 243
+     Object.after (js/stage3d_e3_hint.js:258:58)
+     draw4 (js/stage3d.js:144:22)
+     Object.draw (js/stage3d.js:111:25)
+     S3.draw (js/fps_probe.js:35:26)
+  2. +0.1 s 上 GPU：Texture 16×24 HTMLCanvasElement id 244
+     Object.after (js/stage3d_e3_hint.js:258:58)
+     draw4 (js/stage3d.js:144:22)
+     Object.draw (js/stage3d.js:111:25)
+     S3.draw (js/fps_probe.js:35:26)
+  3. +0.2 s 上 GPU：Texture 16×24 HTMLCanvasElement id 245
+     Object.after (js/stage3d_e3_hint.js:258:58)
+     draw4 (js/stage3d.js:144:22)
+     Object.draw (js/stage3d.js:111:25)
+     S3.draw (js/fps_probe.js:35:26)
+  4. +4.1 s 上 GPU：Texture 16×24 HTMLCanvasElement id 252
+     Object.after (js/stage3d_e3_hint.js:258:58)
+     draw4 (js/stage3d.js:144:22)
+     Object.draw (js/stage3d.js:111:25)
+     S3.draw (js/fps_probe.js:35:26)
+  5. +4.2 s 上 GPU：Texture 16×24 HTMLCanvasElement id 253
+     Object.after (js/stage3d_e3_hint.js:258:58)
+     draw4 (js/stage3d.js:144:22)
+     Object.draw (js/stage3d.js:111:25)
+     S3.draw (js/fps_probe.js:35:26)
+  6. +4.3 s 上 GPU：Texture 16×24 HTMLCanvasElement id 254
+     Object.after (js/stage3d_e3_hint.js:258:58)
+     draw4 (js/stage3d.js:144:22)
+     Object.draw (js/stage3d.js:111:25)
+     S3.draw (js/fps_probe.js:35:26)
