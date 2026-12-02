@@ -5,19 +5,19 @@
 山海錄 FPS 量測（?fps=1）
 場景：huiyao
 畫質降級：0（無）
-目前 FPS：22.0
-平均 FPS：21.1
-平均幀時間：47.3 ms
-最低 FPS：3.5
-1% low：9.1
-最慢一幀：283.3 ms
+目前 FPS：20.0
+平均 FPS：20.7
+平均幀時間：48.4 ms
+最低 FPS：3.0
+1% low：8.3
+最慢一幀：333.3 ms
 draw call（整幀合計）：261（最多 273）
 三角形（整幀合計）：9305（最多 9595）
-場景重畫：22.0 次/秒（共 430 次）
-draw() CPU：平均 2.1、最長 9.0 ms
-量測經過：20.2 秒（428 幀）
-進場景耗時：13 ms
-開頁到首次進場景：3611 ms
+場景重畫：20.0 次/秒（共 423 次）
+draw() CPU：平均 2.2、最長 6.9 ms
+量測經過：20.4 秒（421 幀）
+進場景耗時：11 ms
+開頁到首次進場景：4149 ms
 顯卡：ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
 畫布：796×520　視窗：1280×720
 devicePixelRatio：1
@@ -27,19 +27,19 @@ UA：Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Head
 山海錄 FPS 量測（?fps=1）
 場景：huiyao
 畫質降級：0（無）
-目前 FPS：31.0
-平均 FPS：27.6
-平均幀時間：36.2 ms
-最低 FPS：4.0
-1% low：12.0
-最慢一幀：250.0 ms
+目前 FPS：32.0
+平均 FPS：26.3
+平均幀時間：38.1 ms
+最低 FPS：3.5
+1% low：10.3
+最慢一幀：283.3 ms
 draw call（整幀合計）：153（最多 242）
 三角形（整幀合計）：5892（最多 8719）
-場景重畫：31.0 次/秒（共 561 次）
-draw() CPU：平均 1.8、最長 7.7 ms
-量測經過：20.3 秒（560 幀）
-進場景耗時：891 ms
-開頁到首次進場景：2316 ms
+場景重畫：32.0 次/秒（共 534 次）
+draw() CPU：平均 2.3、最長 6.5 ms
+量測經過：20.3 秒（533 幀）
+進場景耗時：985 ms
+開頁到首次進場景：2342 ms
 顯卡：ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
 畫布：796×520　視窗：1280×720
 devicePixelRatio：1
@@ -49,19 +49,19 @@ UA：Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Head
 山海錄 FPS 量測（?fps=1）
 場景：huiyao
 畫質降級：0（無）
-目前 FPS：27.1
+目前 FPS：28.0
 平均 FPS：26.0
-平均幀時間：38.5 ms
-最低 FPS：7.5
-1% low：14.4
-最慢一幀：133.4 ms
+平均幀時間：38.4 ms
+最低 FPS：8.6
+1% low：15.0
+最慢一幀：116.7 ms
 draw call（整幀合計）：119（最多 155）
-三角形（整幀合計）：8171（最多 9174）
-場景重畫：27.1 次/秒（共 525 次）
-draw() CPU：平均 1.5、最長 6.9 ms
+三角形（整幀合計）：8161（最多 9164）
+場景重畫：28.0 次/秒（共 525 次）
+draw() CPU：平均 1.6、最長 8.1 ms
 量測經過：20.1 秒（523 幀）
-進場景耗時：18 ms
-開頁到首次進場景：4139 ms
+進場景耗時：15 ms
+開頁到首次進場景：4301 ms
 顯卡：ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
 畫布：796×520　視窗：1280×720
 devicePixelRatio：1
