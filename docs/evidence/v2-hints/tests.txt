@@ -21,7 +21,13 @@ dev03（時間敏感）：第一次就 38/38，沒有重跑。
 stage0cam 17/17 含「不帶 3e：灰窯鎮白天／夜裡整頁＋25 個立體場景畫布跟 main 逐像素一樣」。
 
 == 節流（CFG.frameMs 66）之後重跑會走 3e 的套件 ==
-（見下方，跑完補上）
+e2e-stage0cam exit=0 17/17 通過
+e2e-stage1b1 exit=0 35/35 通過
+e2e-stage1b2 exit=0 29/29 通過
+e2e-stage1b2b exit=0 33/33 通過
+e2e-v2pre exit=0 10/10 通過
+v2pre-rules exit=0 9/9 通過
+e2e-v2hints exit=0 38/38 通過（節流後、--shots 那次）
 
 == lint／build ==
 repo 沒有 lint 設定、沒有 build 步驟（純靜態 HTML/CSS/JS）。以 node --check 檢查 js/*.js 與 tests/*.js 共 264 支：0 失敗。
