@@ -690,7 +690,8 @@
   function steal66(id) {
     const C = cur(), g = IN.goods.find((q) => q.id === id); if (!C || !g || !info(g)) return { ok: false, why: 'none' };
     if (SH.held && !SH.held.done) return { ok: false, why: 'held' };
-    const at = stealFrom(C.W, g), c = pcCell(C.W), show = () => confirmSteal(C, g);
+    // gdtown：一件貨可有好幾個可偷站位（JSON pick_cells）；已站在其中一格＝已在貨旁，就地確認，不換到別格
+    const c = pcCell(C.W), at = pickOf(g).some((q) => q[0] === c[0] && q[1] === c[1]) ? c : stealFrom(C.W, g), show = () => confirmSteal(C, g);
     if (c[0] === at[0] && c[1] === at[1]) { show(); return { ok: true, walk: false }; }   // 已在貨旁也確認（製作人 19:49）
     MV().goTo([at], { then: show, intent: { text: V2C().txt.intent.steal, danger: true } });
     return { ok: true, walk: true };
