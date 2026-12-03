@@ -1,0 +1,4 @@
+tag,strat,seeds,dead30,errors,alive30,incMed,expMed,netMed,incMean,expMean,netMean,s30Med,yecai30Mean,herbzx30Mean,quest30Mean
+base,town,200,0,0,200,24.83,14.13,8.53,24.91,14.24,8.48,316,61.84,546.03,16.74
+base,wild,200,139,0,61,28.57,14.77,10.63,28.05,14.88,10.42,379,26.82,308.1,82.49
+base,naive,200,37,0,160,25.2,12.83,9.47,25.15,12.93,9.34,344,15.36,201.73,0

@@ -1,0 +1,5 @@
+newC2 tou0 exp thr 46s
+newC2 tou25 exp thr 92s
+newC2 tou80 exp thr 176s
+newC2 tou92 exp thr 266s
+{"N":200,"DAYS":30,"RULES":["newC2"],"decay":"0.5","patch":["q6","stealC2","decay"],"seeds":"lib.js seeds(200, 6505)","rows":800,"ms":266121}

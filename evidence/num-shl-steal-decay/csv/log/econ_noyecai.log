@@ -1,0 +1,70 @@
+noyecai town 91s
+noyecai wild 137s
+noyecai naive 204s
+{
+ "patch": [
+  "q6",
+  "stealC2"
+ ],
+ "decay": null,
+ "N": 200,
+ "DAYS": 31,
+ "sellAll": false,
+ "out": [
+  {
+   "tag": "noyecai",
+   "strat": "town",
+   "seeds": 200,
+   "dead30": 0,
+   "errors": 0,
+   "alive30": 200,
+   "incMed": 20.6,
+   "expMed": 14.13,
+   "netMed": 4.4,
+   "incMean": 20.7,
+   "expMean": 14.24,
+   "netMean": 4.47,
+   "s30Med": 192,
+   "yecai30Mean": 0,
+   "herbzx30Mean": 492.55,
+   "quest30Mean": 31.92
+  },
+  {
+   "tag": "noyecai",
+   "strat": "wild",
+   "seeds": 200,
+   "dead30": 125,
+   "errors": 0,
+   "alive30": 75,
+   "incMed": 23.53,
+   "expMed": 14.73,
+   "netMed": 5.9,
+   "incMean": 23.65,
+   "expMean": 14.84,
+   "netMean": 6.01,
+   "s30Med": 237,
+   "yecai30Mean": 0,
+   "herbzx30Mean": 278,
+   "quest30Mean": 79.55
+  },
+  {
+   "tag": "noyecai",
+   "strat": "naive",
+   "seeds": 200,
+   "dead30": 33,
+   "errors": 0,
+   "alive30": 165,
+   "incMed": 22.37,
+   "expMed": 12.67,
+   "netMed": 7.03,
+   "incMean": 22.33,
+   "expMean": 12.74,
+   "netMean": 6.84,
+   "s30Med": 271,
+   "yecai30Mean": 0,
+   "herbzx30Mean": 188.22,
+   "quest30Mean": 0
+  }
+ ],
+ "ms": 203582
+}

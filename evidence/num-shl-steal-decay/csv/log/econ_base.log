@@ -1,0 +1,70 @@
+base town 91s
+base wild 133s
+base naive 201s
+{
+ "patch": [
+  "q6",
+  "stealC2"
+ ],
+ "decay": null,
+ "N": 200,
+ "DAYS": 31,
+ "sellAll": false,
+ "out": [
+  {
+   "tag": "base",
+   "strat": "town",
+   "seeds": 200,
+   "dead30": 0,
+   "errors": 0,
+   "alive30": 200,
+   "incMed": 24.83,
+   "expMed": 14.13,
+   "netMed": 8.53,
+   "incMean": 24.91,
+   "expMean": 14.24,
+   "netMean": 8.48,
+   "s30Med": 316,
+   "yecai30Mean": 61.84,
+   "herbzx30Mean": 546.03,
+   "quest30Mean": 16.74
+  },
+  {
+   "tag": "base",
+   "strat": "wild",
+   "seeds": 200,
+   "dead30": 139,
+   "errors": 0,
+   "alive30": 61,
+   "incMed": 28.57,
+   "expMed": 14.77,
+   "netMed": 10.63,
+   "incMean": 28.05,
+   "expMean": 14.88,
+   "netMean": 10.42,
+   "s30Med": 379,
+   "yecai30Mean": 26.82,
+   "herbzx30Mean": 308.1,
+   "quest30Mean": 82.49
+  },
+  {
+   "tag": "base",
+   "strat": "naive",
+   "seeds": 200,
+   "dead30": 37,
+   "errors": 0,
+   "alive30": 160,
+   "incMed": 25.2,
+   "expMed": 12.83,
+   "netMed": 9.47,
+   "incMean": 25.15,
+   "expMean": 12.93,
+   "netMean": 9.34,
+   "s30Med": 344,
+   "yecai30Mean": 15.36,
+   "herbzx30Mean": 201.73,
+   "quest30Mean": 0
+  }
+ ],
+ "ms": 200785
+}

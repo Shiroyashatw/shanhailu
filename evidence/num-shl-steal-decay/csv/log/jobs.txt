@@ -1,0 +1,12 @@
+node econ.js 200 31 base > ../csv/log/econ_base.log 2>&1
+AGENT_SELL_ALL=1 node econ.js 200 31 sellall > ../csv/log/econ_sellall.log 2>&1
+AGENT_NO_YECAI=1 node econ.js 200 31 noyecai > ../csv/log/econ_noyecai.log 2>&1
+SHL_DECAY=main node steal.js 200 30 newC2 0,25,80,92 exp thr > ../csv/log/steal_kmain.log 2>&1
+SHL_DECAY=0 node steal.js 200 30 newC2 0,25,80,92 exp thr > ../csv/log/steal_k0.log 2>&1
+SHL_DECAY=0.5 node steal.js 200 30 newC2 0,25,80,92 exp thr > ../csv/log/steal_k0.5.log 2>&1
+SHL_DECAY=1 node steal.js 200 30 newC2 0,25,80,92 exp thr > ../csv/log/steal_k1.log 2>&1
+SHL_DECAY=1.5 node steal.js 200 30 newC2 0,25,80,92 exp thr > ../csv/log/steal_k1.5.log 2>&1
+SHL_DECAY=2 node steal.js 200 30 newC2 0,25,80,92 exp thr > ../csv/log/steal_k2.log 2>&1
+SHL_DECAY=2.5 node steal.js 200 30 newC2 0,25,80,92 exp thr > ../csv/log/steal_k2.5.log 2>&1
+SHL_DECAY=3 node steal.js 200 30 newC2 0,25,80,92 exp thr > ../csv/log/steal_k3.log 2>&1
+SHL_DECAY=4 node steal.js 200 30 newC2 0,25,80,92 exp thr > ../csv/log/steal_k4.log 2>&1
