@@ -14,7 +14,7 @@ const { execSync } = require('child_process');
 const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'docs/evidence/stage1-b1');
-const BASE = '6b3a9a6269ae516c0076908026ccc5170fb6d9e7';   // main：開關關掉時要跟它一模一樣
+const BASE = require('./lib-base').baseTree();   // layout80 (A)：基準換成 main（6b3a9a6）＋刪說書人／乞兒的 e943e5d；差異只來自刪除（原基準＝main）
 const STAGE0 = '1a6bb4b4fe58baecd782846f532b78dac303480c';  // 第 0 段（PR #49）
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png' };
 const results = [];

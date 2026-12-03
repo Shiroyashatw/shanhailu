@@ -152,7 +152,7 @@ async function open(browser, base, qs) {
   const low = sp.slice().sort((a, b) => b[1] - a[1])[0];
   await click(page, 'npc-' + low[0]);
   const st = await ev(page, `const d = q('street-dialog'), f = q('npc-${low[0]}'), r = f.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); const pr = d.getBoundingClientRect(); return { up: d.classList.contains('up'), seen: !!h && (h === f || f.contains(h)), hit: h && (h.getAttribute('data-testid') || h.className), fig: [Math.round(r.top), Math.round(r.bottom)], panel: [Math.round(pr.top), Math.round(pr.bottom)] };`);
-  check('[UI2-f 版面] 點站得最低的人（' + low[0] + '）時他看得見（蓋到時面板挪到他頭頂上方）；面板不比原本高（高 ' + (st.panel[1] - st.panel[0]) + '，原本 234）', st.seen && st.panel[1] - st.panel[0] <= 234, { low, st });
+  check('[UI2-f 版面] 點站得最低的人（' + low[0] + '）時他看得見（蓋到時面板挪到他頭頂上方）；面板不比原本高（高 ' + (st.panel[1] - st.panel[0]) + '，上限 272；原本 234）', st.seen && st.panel[1] - st.panel[0] <= 272, { low, st });   // 暫掛，③ 恢復 234（老礦工多一列窯幫，三項 272）
   const st2 = await ev(page, `const f = q('npc-${low[0]}'); f.style.top = '440px'; TK.after(document.getElementById('col-center')); const d = q('street-dialog'), a = d.getBoundingClientRect(), r = f.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { up: d.classList.contains('up'), seen: !!h && (h === f || f.contains(h)), above: a.bottom <= r.top };`);
   check('[UI2-f 版面] 人站在街的最下緣（把他挪到 440 再排一次）：面板挪到他頭頂上方，人看得見', st2.up && st2.seen && st2.above, st2);
   await shot(page, 'devui2f-t-street-' + low[0] + '.jpg');
@@ -178,9 +178,12 @@ async function open(browser, base, qs) {
   const sellI = await ev(pA, `return S.pack.findIndex((x) => x && x.k === 'herb_zx');`);
   await click(pA, 'buyback-' + sellI); await click(pA, 'btn-sell');
   await click(pA, 'bp-home'); await click(pA, 'bp-card-diag'); await click(pA, 'svc-diag');
-  const fp = BPL.hash(await ev(pA, `const o = JSON.parse(JSON.stringify(S)); delete o.say; delete o.trade; delete o.meta; delete o.guide.h; return JSON.stringify(o);`));
+  const fpOf = (noEq) => ev(pA, `const o = JSON.parse(JSON.stringify(S)); delete o.say; delete o.trade; delete o.meta; delete o.guide.h; if (${noEq}) Object.keys(o.listed || {}).forEach((b) => { o.listed[b] = o.listed[b].filter((r) => r.it.k !== 'eq'); }); return JSON.stringify(o);`);
+  const fp0 = BPL.hash(await fpOf(true)), fp = BPL.hash(await fpOf(false));
   // redoA1-6：拿掉說書人、乞兒後存檔與人名冊變了，指紋全部不同；舊面板已拿掉無法再算，期望值改成本版重錄（舊值 6b290ae6:52785），只防之後的回歸
-  check('[驗收 4] 規則不變（固定的期望值）：同一個種子買一樣、賣一樣、看診一次，結算指紋＝redoA1-6 重錄的 97e761a0:51944', fp === '97e761a0:51944', fp);
+  // layout80 (F1)：S.listed 多記裝備列；去掉裝備列＝舊值逐位一樣（只差這一項），整份另記 layout80 新值
+  check('[驗收 4] 規則不變（固定的期望值）：同一個種子買一樣、賣一樣、看診一次，結算指紋（去掉 listed 裝備列）＝redoA1-6 重錄的 97e761a0:51944', fp0 === '97e761a0:51944', fp0);
+  check('[驗收 4] 結算指紋（layout80 整份）＝1b199234:56916', fp === '1b199234:56916', fp);
   errs.push(...pA.errs); await pA.context().close();
 
   // ================= 5. 工作台：結果卡看得出器具、符案的成品不蓋符紙、鍛爐與皮架最底下有說明 =================

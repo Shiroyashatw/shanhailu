@@ -59,7 +59,7 @@ const PRE = 'const G = window.SHL, D = window.SHL_DATA, K = G._k, N = window.SHL
   + 'const setTemper = (p, t) => { for (let f = 1; f < 5000; f++) { p.face = f; if (N.temper(p) === t) return true; } return false; };'
   + 'const setAge = (p, a) => { p.born = day() - a * 120; };'
   + 'const actsOf = (who, bid) => PPL.acts(who, bid ? { where: "bld", bid } : { where: "street" });'
-  + 'const snap = (keepEv) => { K.commit(); const s = JSON.parse(JSON.stringify(G.state)); ["say", "log", "street", "meta", "scene", "townTab", "trade"].concat(keepEv ? [] : ["event"]).forEach((k) => delete s[k]); return JSON.stringify(s) + "|" + localStorage.getItem(G.SAVE_KEY + ".people"); };';
+  + 'const snap = (keepEv, noEq) => { K.commit(); const s = JSON.parse(JSON.stringify(G.state)); ["say", "log", "street", "meta", "scene", "townTab", "trade"].concat(keepEv ? [] : ["event"]).forEach((k) => delete s[k]); if (noEq) Object.keys(s.listed || {}).forEach((b) => { s.listed[b] = s.listed[b].filter((r) => r.it.k !== "eq"); }); return JSON.stringify(s) + "|" + localStorage.getItem(G.SAVE_KEY + ".people"); };';
 const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
 const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
 // 兩份狀態第一個不一樣的地方（前後各 80 字）
@@ -247,24 +247,26 @@ async function open(browser, base, qs, fx) {
   await ui(pA, seeAll);
   // redoA1-6：拿掉說書人、乞兒（兩個職位與坐位子的人）後，存檔與人名冊整個變了，指紋（整個 state＋名冊的雜湊）全部不同；
   //   舊對話框在 UI2-f 已拿掉、無法再算一次，期望值改成本版（舊值 b1efe9b9／94f1e2a6／c7c4cd32／4f0f78ca／759bd3e5）重錄，只防之後的回歸
-  const same = async (name, setup, a, want, keepEv) => {
+  // layout80 (F1)：S.listed 多記裝備列（同店轉賣上限也套裝備），整個 state 的指紋跟著變；拿掉 listed 裡的裝備列＝跟 redoA1-6 的舊值逐位一樣（證明只差這一項），整份另記 layout80 新值
+  const same = async (name, setup, a, want, keepEv, want80) => {
     await ui(pA, setup);
     for (const s of a) { if (typeof s === 'string') await click(pA, s); else await ui(pA, s.js); }
-    const fp = HREC(await ev(pA, `return snap(${!!keepEv});`));
-    check('[驗收 4] 結算指紋（redoA1-6 重錄 ' + want + '）不變：' + name, fp === want, fp);
+    const fp0 = HREC(await ev(pA, `return snap(${!!keepEv}, true);`)), fp = HREC(await ev(pA, `return snap(${!!keepEv});`));
+    check('[驗收 4] 結算指紋（redoA1-6 重錄 ' + want + '；去掉 listed 裝備列）不變：' + name, fp0 === want, fp0);
+    check('[驗收 4] 結算指紋（layout80 整份 ' + want80 + '）：' + name, fp === want80, fp);
     await ui(pA, `S.event = null; S.scene = 'town'; G.streetClose(); TK.act('close'); G.setTab(null)`);
   };
   await ui(pA, `at('huiyao', 3, 18)`); await click(pA, 'npc-np_miner'); await ui(pA, `G.streetClose()`); // 先打一次招呼（會擲骰；記指紋時兩頁都做了這一步）
-  await same('說話（街上點老礦工、點閒談）', `at('huiyao', 3, 18)`, ['npc-np_miner', 'btn-talk'], '927c2758:58207');
+  await same('說話（街上點老礦工、點閒談）', `at('huiyao', 3, 18)`, ['npc-np_miner', 'btn-talk'], '927c2758:58207', false, '52c4a1d8:63179');
   // redoA1-6：「打聽（乞兒、給一文錢）」只有乞兒有，乞兒拿掉了：街上點不到他、也沒有一文錢的鈕
   await ui(pA, `at('huiyao', 3, 18)`);
   check('[驗收 4] 沒有乞兒：灰窯街上沒有 npc-np_aman、沒有 btn-cheap-rumor', await ev(pA, `return !q('npc-np_aman') && !q('btn-cheap-rumor') && !!q('npc-np_miner');`));
-  await same('人情（打點・送小禮；舊的在事件畫面）', `at('huiyao', 4, 10); G.setTab('hy_apoth')`, ['b2-open', 'ev-b2:gift:small'], '2868d921:58375');
-  await same('人情（還帳 rel-repay）', `const p = H('np_baizhu'); N._rel.X(true).credit[p.pid] = { n: 5, due: day() + 3 }; at('huiyao', 4, 11); G.setTab('hy_apoth')`, ['btn-talk', 'rel-repay'], '874cfb38:58461');
-  await same('下手的入口（街上點老礦工、點下手：開同一個選單）', `at('huiyao', 4, 18.5)`, ['npc-np_miner', 'hand-act'], '129228fb:58933', true);
+  await same('人情（打點・送小禮；舊的在事件畫面）', `at('huiyao', 4, 10); G.setTab('hy_apoth')`, ['b2-open', 'ev-b2:gift:small'], '2868d921:58375', false, 'ac438db5:63347');
+  await same('人情（還帳 rel-repay）', `const p = H('np_baizhu'); N._rel.X(true).credit[p.pid] = { n: 5, due: day() + 3 }; at('huiyao', 4, 11); G.setTab('hy_apoth')`, ['btn-talk', 'rel-repay'], '874cfb38:58461', false, '530b6dc8:63433');
+  await same('下手的入口（街上點老礦工、點下手：開同一個選單）', `at('huiyao', 4, 18.5)`, ['npc-np_miner', 'hand-act'], '129228fb:58933', true, '19c03177:63905');
   const xp = await ev(pA, `const p = H('np_qian'); return p.pid;`);
   const exposeSetup = `const p = H('np_qian'); setTemper(p, 'tan'); N.relSet(p, (r) => { r[4] |= D.REL.FLAG.dirt; }, 'test', { quiet: true }); setRl(H('np_jia'), 15); at('duyin', 6, 10); G.setTab('dy_market'); wAs({ 'npcb2:expose': 0, 'npcb2:exposeTo': 0 })`;
-  await same('告發（天星關市告發分號掌櫃）', exposeSetup, ['b2-open', 'ev-b2:expose:' + xp], '558a99b8:61322');
+  await same('告發（天星關市告發分號掌櫃）', exposeSetup, ['b2-open', 'ev-b2:expose:' + xp], '558a99b8:61322', false, '390354f4:66294');
   await ui(pA, 'wReset()');
   // 交易入口：從對話切到買賣子頁＝首頁點買賣卡
   await ui(pA, `at('huiyao', 7, 10); G.setTab('hy_apoth'); TK.open()`);
