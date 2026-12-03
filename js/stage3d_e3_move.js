@@ -347,7 +347,7 @@
     const S = SHP(), inShop = S && S.state && S.state().open;
     if (inShop) {
       S.figs().forEach((f) => { const m = S.fig(f.id), q = cellOf(m.position.x, m.position.z); if (near(q)) out.push({ kind: 'person', id: f.id, cell: q, el: C.el.querySelector('[data-testid="shopnpc-' + f.id + '"]') }); });
-      S.data.goods.forEach((g) => { const sh = (S.goods().find((x) => x.id === g.id) || {}).shown; if (sh && (near(g.cell_grid) || g.pick_cells_grid.some((q) => q[0] === c[0] && q[1] === c[1]))) out.push({ kind: 'goods', id: g.id, cell: g.cell_grid, el: C.el.querySelector('[data-testid="good-' + g.id + '"]') }); });
+      S.data.goods.forEach((g) => { const sh = (S.goods().find((x) => x.id === g.id) || {}).shown; if (sh && (near(g.cell_grid) || (S.pick ? S.pick(g.id) : g.pick_cells_grid).some((q) => q[0] === c[0] && q[1] === c[1]))) out.push({ kind: 'goods', id: g.id, cell: g.cell_grid, el: C.el.querySelector('[data-testid="good-' + g.id + '"]') }); });
     } else {
       C.el.querySelectorAll('.fig[data-a=street]').forEach((e) => { const m = e._m3; if (!m || !m.visible) return; const q = cellOf(m.position.x, m.position.z); if (near(q)) out.push({ kind: 'person', id: e.getAttribute('data-v'), cell: q, el: e }); });
       (A.lay44.buildings || []).forEach((b) => { const f = b.door.cell_front, dc = b.door.cell_inside; if ((f[0] === c[0] && f[1] === c[1]) || near(dc)) { const e = C.el.querySelector('[data-testid="bld-' + b.id + '"]'); if (e) out.push({ kind: 'door', id: b.id, cell: dc, el: e }); } });
