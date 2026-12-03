@@ -862,7 +862,7 @@
   // ================== 接上 ==================
   // B2b：窯神廟台基 T2 的邊（TA edge_treatment）：南、東欄杆 0.60＋西、北坡邊（furniture-parts.json extra.T2_edge，世界座標）；跟室內家具同一張 atlas，一個 draw call
   // layout80c：80×96 照 town-v2-80x96.json v2.0.5 terraces.T2.edge_treatment.railings 的 from_world／to_world 建欄杆（柱徑 0.08、橫木 0.06、高 railing_h）；
-  // 坡邊 JSON 只有文字（cells.slope 空、沒有座標）→ 80×96 不畫坡邊。視覺件：不登記擋格、不改 occupancy
+  // tafix：v2.0.7 的 slopes（西、北坡邊 verts／faces，世界座標）原樣併進同一份 pieces＝同一 mesh、同一 call；柱數讀 railings[].posts。視覺件：不登記擋格、不改 occupancy
   const RAIL_POST = 0.08, RAIL_BAR = 0.06, RAIL_MAT = 'wb_fence';
   function t2Rails(E, y0) {
     const H = E.railing_h, out = [];
@@ -871,6 +871,7 @@
       for (let i = 0; i < n; i++) out.push({ type: 'box', name: nm + '_post' + i, mat: RAIL_MAT, center: [x0 + (x1 - x0) * i / (n - 1), y0 + H / 2, z0 + (z1 - z0) * i / (n - 1)], size: [RAIL_POST, H, RAIL_POST], skip: ['bottom'] });
       [y0 + H / 2, y0 + H - RAIL_BAR / 2].forEach((y) => out.push({ type: 'box', name: nm + '_rail', mat: RAIL_MAT, center: [cx, y, cz], size: alongX ? [L, RAIL_BAR, RAIL_BAR] : [RAIL_BAR, RAIL_BAR, L], skip: alongX ? ['e', 'w'] : ['n', 's'] }));
     });
+    (E.slopes || []).forEach((q) => out.push({ type: 'mesh', name: 't2_slope_' + q.side, mat: q.mat, verts: q.verts, faces: q.faces }));
     return out;
   }
   X.onBuild.push((W) => {
