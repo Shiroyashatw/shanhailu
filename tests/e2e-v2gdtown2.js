@@ -71,12 +71,17 @@ const SEEDS = Array.from({ length: 12 }, (_, i) => i + 1);
   GT.acts().concat(GT.acts2()).forEach((a) => {
     const rs = SEEDS.map((sd) => GT.compare(a, sd)); all.push(...rs);
     if (!/cookstove|medstove/.test(a.id)) return;   // 舊 19 動作的逐條在 e2e-v2gdtown；這裡只彙整
-    const bad = rs.filter((r) => !(r.ok && r.logSame && r.rngSame && !r.diff.length)), backOk = rs.every((r) => r.end.town[0] === 'town' && r.end.town[1] === 'huiyao' && r.end.wild[1] === a.site);
+    const backOk = rs.every((r) => r.end.town[0] === 'town' && r.end.town[1] === 'huiyao' && r.end.wild[1] === a.site);
+    // stoveC：C 之後鎮內＝設施（不用火、藥爐、水囊），這 4 項鎮內本來就跟野外不同；逐項（野外對 f06b75e、鎮內扣項）在 e2e-v2stoveC
+    if (a.c) return check('(3) ' + a.id + '：stoveC 後鎮內與野外不同（鎮內能用）；種子 1–12 鎮內入口成功、關面板後回到灰窯街上', rs.every((r) => r.ok && (!r.logSame || r.diff.length)) && backOk, { wild: rs[0].logs.join(' / '), town: rs[0].townLogs.join(' / '), diff: rs[0].diff.map((d) => d.k).slice(0, 4) });
+    const bad = rs.filter((r) => !(r.ok && r.logSame && r.rngSame && !r.diff.length));
     check('(3) ' + a.id + '：種子 1–12 荒野＝鎮內（日誌字、狀態差、S.rng 取值序列；排除 ' + GT.EXCL.join('／') + '）；關面板後回到灰窯街上', !bad.length && backOk, bad.length ? bad.map((r) => ({ seed: r.seed, ok: r.ok, log: r.logSame, rng: r.rngSame, diff: r.diff.slice(0, 3) })) : { rng: rs.map((r) => r.nRng[0]).join(','), changed: rs[0].changed, log: rs[0].logs.join(' / ').slice(0, 120) });
   });
   const old = all.filter((r) => !/cookstove|medstove/.test(r.id)), exK = new Set(all.flatMap((r) => r.excluded.map((x) => x.k)));
   check('(3) gdtown 既有動作 ' + old.length + ' 次（19 動作 × 12）仍全部一致', old.length === 228 && old.every((r) => r.ok && r.logSame && r.rngSame && !r.diff.length));
-  check('(3) 全部 ' + all.length + ' 次只有排除欄位有差（' + Array.from(exK).sort().join('、') + '）', all.length === 360 && all.every((r) => !r.diff.length) && Array.from(exK).every((k) => GT.EXCL.some((e) => k === e || k.startsWith(e + '.'))));
+  // stoveC：舊斷言「全部 360 次」→ 扣掉 C 刻意不同的 4 項 × 12＝312 次
+  const cIds = new Set(GT.acts2().filter((a) => a.c).map((a) => a.id)), same = all.filter((r) => !cIds.has(r.id));
+  check('(3) C 不影響的 ' + same.length + ' 次只有排除欄位有差（' + Array.from(exK).sort().join('、') + '）', same.length === 312 && same.every((r) => !r.diff.length) && Array.from(exK).every((k) => GT.EXCL.some((e) => k === e || k.startsWith(e + '.'))));
   if (EVID) {
     fs.writeFileSync(path.join(EV, 'wild_vs_town.json'), JSON.stringify(all.map((r) => ({ id: r.id, seed: r.seed, ok: r.ok, logSame: r.logSame, rngSame: r.rngSame, nRng: r.nRng, fought: r.fought, diff: r.diff, excluded: r.excluded, end: r.end, changed: r.changed, logs: r.logs })), null, 1));
     const L = ['# 荒野 vs 鎮內（tests/lib-gdtown.js acts＋acts2；種子 1–12；起始第 1 日 18:00、晴；排除 ' + GT.EXCL.join('、') + '）', '# 欄：動作｜種子｜鎮內入口成功｜日誌一樣｜亂數序列一樣（荒野／鎮內取值次數）｜非排除欄位差｜狀態變了幾欄｜結束場景（荒野→鎮內）｜日誌'];
