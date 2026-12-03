@@ -845,10 +845,25 @@
 
   // ================== 接上 ==================
   // B2b：窯神廟台基 T2 的邊（TA edge_treatment）：南、東欄杆 0.60＋西、北坡邊（furniture-parts.json extra.T2_edge，世界座標）；跟室內家具同一張 atlas，一個 draw call
+  // layout80c：80×96 照 town-v2-80x96.json v2.0.5 terraces.T2.edge_treatment.railings 的 from_world／to_world 建欄杆（柱徑 0.08、橫木 0.06、高 railing_h）；
+  // 坡邊 JSON 只有文字（cells.slope 空、沒有座標）→ 80×96 不畫坡邊。視覺件：不登記擋格、不改 occupancy
+  const RAIL_POST = 0.08, RAIL_BAR = 0.06, RAIL_MAT = 'wb_fence';
+  function t2Rails(E, y0) {
+    const H = E.railing_h, out = [];
+    E.railings.forEach((r) => {
+      const [x0, z0] = r.from_world, [x1, z1] = r.to_world, n = r.posts || 2, alongX = z0 === z1, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, L = Math.hypot(x1 - x0, z1 - z0), nm = 't2_rail_' + r.side;
+      for (let i = 0; i < n; i++) out.push({ type: 'box', name: nm + '_post' + i, mat: RAIL_MAT, center: [x0 + (x1 - x0) * i / (n - 1), y0 + H / 2, z0 + (z1 - z0) * i / (n - 1)], size: [RAIL_POST, H, RAIL_POST], skip: ['bottom'] });
+      [y0 + H / 2, y0 + H - RAIL_BAR / 2].forEach((y) => out.push({ type: 'box', name: nm + '_rail', mat: RAIL_MAT, center: [cx, y, cz], size: alongX ? [L, RAIL_BAR, RAIL_BAR] : [RAIL_BAR, RAIL_BAR, L], skip: alongX ? ['e', 'w'] : ['n', 's'] }));
+    });
+    return out;
+  }
   X.onBuild.push((W) => {
-    if (W.a !== 'huiyao' || !W.A.lay44 || W.A.lay80) return;   // layout80：這組欄杆是 44×36 的世界座標，80×96 沒有對應資料，先不畫
+    if (W.a !== 'huiyao' || !W.A.lay44) return;
+    const T2 = W.A.lay80 && (W.A.lay44.terraces || []).find((t) => t.id === 'T2'), E = T2 && T2.edge_treatment;
+    if (W.A.lay80 && !(E && E.railings)) return;
+    const pieces = W.A.lay80 ? t2Rails(E, T2.level * W.A.lay44.coords.level_h) : PARTS.extra.T2_edge.pieces;
     const T = X.T(), { AT, AE } = atlases(), m = X.phong({ map: X.tx(AT.c), side: T.DoubleSide });
-    partMeshes([{ pieces: PARTS.extra.T2_edge.pieces, m4: new T.Matrix4() }], { AT, AE, atlas: m }).forEach((me) => { me.castShadow = true; me.receiveShadow = true; me.userData.t2edge = 1; W.scene.add(me); });
+    partMeshes([{ pieces, m4: new T.Matrix4() }], { AT, AE, atlas: m }).forEach((me) => { me.castShadow = true; me.receiveShadow = true; me.userData.t2edge = 1; me.userData.pieces = pieces; W.scene.add(me); });
   });
   X.e3Interior = interior;
   let lastSig = '';
