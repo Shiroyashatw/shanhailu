@@ -99,7 +99,7 @@ const serveBy = (get) => new Promise((res) => { const cache = {}; const s = http
   check('(b)／L2 夜裡（20:10 打烊）站門前：E 目標框是 door:hy_smith、只涵蓋門矩形（差 ≤4 px）、畫成門框線', kt.v === 'door:hy_smith' && kt.show === 'block' && inside(kt.kt, kt.door, 4) && kt.kt[2] <= kt.door[2] + 8 && kt.line, kt);
   await shot(p, 'b_L2_night_smith_after');
   await tp(p, 69, 51); await p.waitForTimeout(400);
-  const hv0 = await ev(p, () => { const r = document.querySelector('[data-testid=bld-hy_smith]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * 0.4]; });   // layout80：門下 40% 被戶外爐棚的點擊框（o3-forge）蓋住（PR 留言列為待決），hover 點改門的上半
+  const hv0 = await ev(p, () => { const r = document.querySelector('[data-testid=bld-hy_smith]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * 0.6]; });
   await p.mouse.move(hv0[0], hv0[1]); await p.waitForTimeout(300);
   const hv = await ev(p, () => { const L = window.SHL_LOCAL3D, X = L._x, C = X.cur(), er = C.el.getBoundingClientRect(), g = document.querySelector('.e3h g[data-k=door][data-mode=p1]'), d = X.rectOf(C.W, X.doorBox(C.W, 'hy_smith'));
     if (!g) return null; const r = g.getBoundingClientRect(); return { key: g.dataset.key, g: [r.left - er.left, r.top - er.top, r.width, r.height].map(Math.round), door: [d.x, d.y, d.w, d.h].map(Math.round) }; });

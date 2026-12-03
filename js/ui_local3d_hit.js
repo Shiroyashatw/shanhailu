@@ -287,11 +287,19 @@
       if (!b) { const p = (A.props || []).find((x) => x[0] === t.at); if (!p) return; const r = t.r; b = [p[1] - r[0], 0, p[2] - r[2], p[1] + r[0], r[1], p[2] + r[2]]; }
       const tb = t.to && q(el.parentNode, t.to); if (t.ring && t.to && !tb) return;   // 對到的按鈕不在（這裡沒有這件事）：不畫點擊框
       const o = boxObj(W, 'obj:' + (t.id || t.at), b, t.to ? [(b[0] + b[3]) / 2, b[5] + 0.5] : null);
-      place(W, hitBox(el, '', o.key, 'o3-' + (t.id || t.at), 'obj', Object.assign({ 'aria-label': t.k, 'data-o3name': t.k }, t.to ? { 'data-o3for': t.to } : {})), b, t.ring ? MIN : 36, !!t.ring);
+      const hb = hitBox(el, '', o.key, 'o3-' + (t.id || t.at), 'obj', Object.assign({ 'aria-label': t.k, 'data-o3name': t.k }, t.to ? { 'data-o3for': t.to } : {}));
+      place(W, hb, b, t.ring ? MIN : 36, !!t.ring);
+      if (A.lay80 && t.to && /^bld-/.test(t.to) && X.doorBox) noDoor(W, hb, t.to.slice(4));   // layout80b：80×96 戶外爐棚的框（程式的 r 1.3×2.6×1.1＋最小 36 px）蓋到鐵鋪門下緣 → 框頂往下收到門底
       if (!t.ring) return;
       if (!o.g) { o.g = new T.Object3D(); o.g.position.set((b[0] + b[3]) / 2, b[1], (b[2] + b[5]) / 2); o.ring = { visible: true, rx: t.ring[0], rz: t.ring[1], cx: t.ring[2] || 0, cz: t.ring[3] || 0 }; }
       o.g.visible = true; o.ring.visible = !tb.disabled && !tb.classList.contains('off') && !tb.querySelector('.shut'); seen.push(o);
     });
+  }
+  // 物件的點擊框不蓋門：橫向重疊、又蓋到門矩形時，把框頂移到門底（框只往下縮，不動位置與寬）
+  function noDoor(W, e, bid) {
+    const db = X.doorBox(W, bid); if (!db) return; const d = X.rectOf(W, db), x = parseFloat(e.style.left), y = parseFloat(e.style.top), w = parseFloat(e.style.width), h = parseFloat(e.style.height), dB = d.y + d.h;
+    if (x >= d.x + d.w || x + w <= d.x || y >= dB || y + h <= d.y) return;
+    e.style.top = px(dB); e.style.height = px(Math.max(0, y + h - dB));
   }
   function ringAt(st, j) { const a = 2.4 + j * 0.95; return [st[0] + Math.cos(a) * 2.6, st[1] + 1.2 - Math.abs(Math.sin(a)) * 1.6]; }
   const woodN = () => { const g = G(); return g && g.countItem ? g.countItem('wood') + g.countItem('wood_wet') : 0; };
