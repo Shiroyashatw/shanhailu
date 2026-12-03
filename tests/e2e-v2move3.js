@@ -25,10 +25,13 @@ const near = (a, b, e) => Math.abs(a - b) <= (e || 1e-3);
   check('uFigGain 參數：黃昏 1.86、黎明／白天／夜 1.00', C.g && C.g.dusk === 1.86 && C.g.dawn === 1 && C.g.day === 1 && C.g.night === 1, C.g);
   check('TINTC_WARM 黃昏維持 0.40', C.w.dusk === 0.4, C.w);
   check('亮圈後製前色（實作參數）＝#e6b045、最終色 #b9ac95', C.ring === 0xe6b045 && C.fin === 0xb9ac95, '#' + C.ring.toString(16));
-  // ---- params：data/stage1/stage1-params.json＝TA v1.2（9232eed）逐位元；CFG 的 uFigGain／k／後製前色從 params 讀，原始碼不另寫一份 ----
-  const PJ = fs.readFileSync(path.join(ROOT, 'data/stage1/stage1-params.json')), FL = JSON.parse(PJ).figure_light_v2;
-  let TA12 = null; try { TA12 = require('child_process').execSync('git show 9232eed7b4cb4a60911f6f65b287a9d76bb72eb4:tools/stage1/params/stage1-params-v1.2.json', { cwd: ROOT, maxBuffer: 1 << 24 }); } catch (e) { TA12 = null; }
-  check('data/stage1/stage1-params.json 與 TA stage1-params-v1.2.json（9232eed）逐位元相同', TA12 && Buffer.compare(TA12, PJ) === 0, TA12 ? PJ.length + ' bytes' : '讀不到 9232eed（先 git fetch origin assets/stage1-ta-2026-12-02）');
+  // ---- params：data/stage1/stage1-params.json＝TA 1.2.5（layout80c，17c1023）逐位元；CFG 的 uFigGain／k／後製前色從 params 讀，原始碼不另寫一份 ----
+  // layout80c 改：原本比對 9232eed 的 v1.2；1.2.5 只新增鍵（decor_unlit、plank_dark…），遊戲讀的鍵跟 v1.2 一樣——兩件都驗
+  const PJ = fs.readFileSync(path.join(ROOT, 'data/stage1/stage1-params.json')), FL = JSON.parse(PJ).figure_light_v2, sh = (c) => { try { return require('child_process').execSync('git show ' + c, { cwd: ROOT, maxBuffer: 1 << 24 }); } catch (e) { return null; } };
+  const TA125 = sh('17c1023229d5e2fbe38f5cc0875cf39bfb4be489:tools/stage1/layout80c/stage1-params-v1.2.5.json'), TA12 = sh('9232eed7b4cb4a60911f6f65b287a9d76bb72eb4:tools/stage1/params/stage1-params-v1.2.json');
+  check('data/stage1/stage1-params.json 與 TA stage1-params-v1.2.5.json（17c1023）逐位元相同', TA125 && Buffer.compare(TA125, PJ) === 0, TA125 ? PJ.length + ' bytes' : '讀不到 17c1023（先 git fetch origin assets/stage1-ta-2026-12-02）');
+  { const a = TA12 && JSON.parse(TA12), b = JSON.parse(PJ), J = JSON.stringify, ms = (o) => J(Object.fromEntries(Object.entries(o.material_slots).filter(([k]) => k !== 'plank_dark')));
+    check('遊戲讀的 params 鍵跟 TA v1.2（9232eed）相同：uFigGain、night_ring、shadow_rules.R4_east_door、material_slots（plank_dark 是新槽）', a && J(a.figure_light_v2.uFigGain) === J(FL.uFigGain) && J(a.figure_light_v2.night_ring) === J(FL.night_ring) && J(a.shadow_rules.R4_east_door) === J(b.shadow_rules.R4_east_door) && ms(a) === ms(b)); }
   check('CFG 從 params 讀：FIG_GAIN＝figure_light_v2.uFigGain、RING.k＝night_ring.k、RING.color＝night_ring.color_prepost', ['dawn', 'day', 'dusk', 'night'].every((k) => C.g[k] === FL.uFigGain[k]) && C.k === FL.night_ring.k && '#' + C.ring.toString(16).padStart(6, '0') === FL.night_ring.color_prepost.toLowerCase(), { g: C.g, k: C.k, ring: '#' + C.ring.toString(16) });
   const SRC = fs.readFileSync(path.join(ROOT, 'js/stage3d_e3_sun.js'), 'utf8');
   check('js/stage3d_e3_sun.js 沒有另寫 uFigGain 1.86、k 0.30、0xe6b045', !/1\.86/.test(SRC.replace(/\/\/.*|\/\*[\s\S]*?\*\//g, '')) && !/e6b045/i.test(SRC) && !/k: 0\.3/.test(SRC), '');

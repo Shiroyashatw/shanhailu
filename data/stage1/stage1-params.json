@@ -1,6 +1,6 @@
 {
   "schema": "shl-stage1-params/1",
-  "version": "1.2",
+  "version": "1.2.5",
   "date": "2026-12-03（台北）",
   "legend": {
     "估": "TA 估值，切片量測後再調",
@@ -314,7 +314,8 @@
     "R3_max_reach": {
       "cells": 3.0,
       "impl": "CPU 距離遮罩：每格到牆腳距離 run（格）→ fade=1-smoothstep(2.75,3.0,run)；淡出不硬切，接觸影保留（pre2 審查 22:31 定）",
-      "note": "太陽固定 45°：單層牆影 2.61 格、本來就 <3；只有客棧二層 5.22 會被截"
+      "note": "太陽固定 45°：單層牆影 2.61 格、本來就 <3；只有客棧二層 5.22 會被截",
+      "impl_status": "規格已定，程式仍為陰影圖深度差，③ 實作"
     },
     "R4_east_door": {
       "edge": "東門門框兩側＋門楣 1 低解析 px 亮邊 #aea48f",
@@ -913,6 +914,17 @@
       ],
       "texture": "AD 貼圖 /workspace/shanhailu-art/stage1-trial/S1-WALL-E-03/v2_proc/S1-WALL-E-03_proc_32x32_N.png（32×32，NearestFilter、Repeat；種子同東牆，4 階上移一階，平均 L* 43.5）",
       "use": "只給 GD05 北內牆內面；其他牆仍用 wall_smith"
+    },
+    "plank_dark": {
+      "kind": "palette",
+      "colors": [
+        "#2e2218",
+        "#2e2218",
+        "#3a2a1e",
+        "#3c2c1e"
+      ],
+      "src": "v1.11（AD 16:37 要求金屬對台面 ≥3:1）：只用既有 plank／wood_dark 色值，不加新色；只給台面頂",
+      "texture": "32×32 程式佔位（色票＋雜訊＋Bayer 4×4），NearestFilter、Repeat；之後換 AD 貼圖"
     }
   },
   "palette": {
@@ -1155,6 +1167,12 @@
         "#a0937e",
         "#ada08a",
         "#b9ac95"
+      ],
+      "plank_dark": [
+        "#2e2218",
+        "#2e2218",
+        "#3a2a1e",
+        "#3c2c1e"
       ]
     },
     "scene_accent": {
@@ -1289,7 +1307,7 @@
     "measure": "同機、同鏡位、走動 20 秒；renderer.info 分類 call（e3-slice-spec.md:82,87）"
   },
   "figure_light_v2": {
-    "src": "ta.md §11.10–11.10.9；light-shadow-spec v1.6（AD／UIUX 2026-12-03 02:23）",
+    "src": "ta.md §11.10–11.10.12；light-shadow-spec v1.8（AD／UIUX 2026-12-03 02:23；公式 03:00；NPC 邊光 09:58）；v1.9 採集物夜間亮邊（UIUX 12:21）；v1.11 2D 裝飾貼片不打光（AD 2026-12-03 16:37 來信；TA 實測 calc/decor_light/）",
     "figure_brightness": {
       "formula": "B=min(1, max(S×T×uTint, FLOOR)×uFigGain)",
       "FLOOR": 0.35,
@@ -1355,7 +1373,8 @@
       "coverage": "連續涵蓋頭頂＋朝光側肩，輪廓周長 40–50%",
       "stage": "P12 後製後 overlay",
       "when": "夜間且 ringK>0；白天、站燈下不畫",
-      "npc": "可有同樣邊光；NPC 無主角描邊"
+      "npc": "不畫邊光（主角專用，AD 12-03 09:58）；NPC 無主角描邊",
+      "impl_status": "未實作，③ 第一輪"
     },
     "night_accept": [
       "邊光對圈內／圈外地面 ≥3:1",
@@ -1379,10 +1398,14 @@
         -26.65,
         13.0
       ],
-      "V10b": [
-        -0.5,
-        1.5
-      ],
+      "V10b": {
+        "pos": [
+          -0.5,
+          1.5
+        ],
+        "case": "黃昏暗格（S=1、T=0.61、lit 0）",
+        "expect_vFx_x": 0.651
+      },
       "V04_V05_V12_sub": [
         [
           20.5,
@@ -1393,7 +1416,104 @@
           -6.5
         ]
       ],
-      "note": "44×36 舊值只在 &lay=44 回歸用"
+      "note": "44×36 舊值只在 &lay=44 回歸用",
+      "V09": [
+        27.5,
+        17.5
+      ],
+      "V11": [
+        27.5,
+        20.5
+      ],
+      "V10c": {
+        "pos": [
+          -0.5,
+          3.5
+        ],
+        "case": "黃昏亮格（S×T=1）",
+        "expect_vFx_x": 0.911
+      },
+      "dusk_face_accept": "(b)(c) 兩格都要過；P12 後量"
+    },
+    "gather_rim": {
+      "status": "定案",
+      "src": "light-shadow-spec v1.10；UIUX 12:21；AD 12:29 定色",
+      "when": "只限 kind gather，只在夜間；夜間條件成立就畫，與 ringK 無關",
+      "width_texel_max": 1,
+      "side": "朝光側：最近一盞 lit≥0.5 燈的方向，沒有就用月光方向",
+      "bloom": false,
+      "cast_light": false,
+      "note": "不會變成發光物：不畫泛光、不投光到地上",
+      "stage": "P12 後製後 overlay（與主角邊光同一階段，色值＝最終色，不乘夜間 gain）",
+      "accept_post": {
+        "rim_vs_surrounding_ground_min": 3.0,
+        "rim_vs_adjacent_body_px_min": 3.0,
+        "body_mid_vs_inner_ground_min": 1.4,
+        "hue_diff_vs_hero_rim_min_deg": 120
+      },
+      "hover": {
+        "spec": "UIUX §9.8 雙環外框",
+        "stage": "夜間也畫在 P12 之後 overlay，不乘夜間 gain，不會被壓暗"
+      },
+      "uiux_accept": "工程師提供含整個採集帶的夜間灰階截圖，並排主角與採集物；UIUX 1 秒一眼測試，要能看出最近的 3 個採集點",
+      "impl_status": "未實作，大關③第 1 輪 P12",
+      "color": "#a8bccc"
+    },
+    "decor_unlit": {
+      "src": "light-shadow-spec v1.11「2D 裝飾貼片光照」；TA 本機以 SwiftShader 重跑 PR #58 鐵鋪三張截圖實測（calc/decor_light/，補丁 decor-unlit-v1.11.diff）",
+      "scope": [
+        "A1",
+        "A2",
+        "A4",
+        "A5",
+        "A7（_t1／_t2 共 6 片）"
+      ],
+      "scope_next": "A6 與全部貨品走 goods InstancedMesh（貼圖 atlas＋phong 自發光 0.35），本版未動；下一版改用人物 FIG shader 的 instanced 版（已有 uvR，加 fx 屬性）",
+      "shader": "ShaderMaterial；gl_FragColor＝vec4(tex.rgb×(aB×uTintC), 1)；aB＝每片一個常數（頂點屬性 float）；uTintC＝人物同一個 uniform（TINTC，已做過 lerp(1, 場景光色, TINTC_WARM)）；alphaTest 0.5 不變；不吃 hemi／sun／AO／bounce／mist／rim／lamp 加色／uIn／Bayer 抖色／陰影",
+      "B": "min(1, max(T×uTint, 0.35)×uFigGain)，S 固定 1；T＝室內 lit 三級（TIER{1:1.0,0.5:0.55,0:0.22}）以 DARK[phase] 內插；取點＝貼片中心貼地點往屋內 0.3 格（A4／A7 取立片所在格）",
+      "A5_open_B": 1.0,
+      "A5_open_B_note": "牌匣營業中（window.SHL.isOpen('hy_smith')）固定 B＝1.0，不看 phase；打烊走公式。黃昏西牆 lit＝0 → 公式 B＝0.651，字對牌底只有 2.20:1；B＝0.911（tier 1.0）2.96:1；B＝1.0 3.22:1。這就是「牌匣燈」，用 B 做、不加真光源",
+      "recompute_on": "營業狀態／phase／sunTint／sunDark／figGain 變更時（11 片，不逐幀算）",
+      "new_lights": 0,
+      "new_draw_calls": 0,
+      "new_textures": 0,
+      "new_shader_programs": 1,
+      "accept": {
+        "day_10_00": {
+          "metal_vs_tabletop_A4_A7_min": 3.0,
+          "metal_vs_hanging_board_A1_A2_min": 3.0,
+          "A5_text_vs_base_min": 3.0,
+          "metal_def": "#9c958a（A4 帳本另有 #ada08a）",
+          "table_def": "貼片金屬像素同位置、不含貼片時的台面像素中位數（同機同鏡位 visible=false 對照）",
+          "also_report": "金屬對台面最亮 10% 像素≥3.0（實測 3.05）"
+        },
+        "dusk_open_19_30": {
+          "A5_text_vs_base_min": 3.0
+        },
+        "closed_20_30": {
+          "A5": "不要求"
+        },
+        "colors": {
+          "def": "貼片內部像素（邊界各剝 2 px）去重 RGB 數；類內 ΔE76 對該類中位 p90",
+          "max_distinct_over_source": "定稿色數 + 8（全域色調＋後製漸層）",
+          "dE_p90_max": 2.0,
+          "measured_day": {
+            "A2": "8→14（現況 41）",
+            "A1": "6→16（現況 21）",
+            "A7": "3–4 色貼片→2–8（現況 4–12）"
+          }
+        },
+        "screens": [
+          "smith_day.png",
+          "smith_night.png（19:30 黃昏營業；檔名沿用）",
+          "smith_closed.png",
+          "smith_day_nodecor.png",
+          "smith_night_nodecor.png",
+          "smith_north_day.png（站 (68,41)，看得到 A1）",
+          "smith_north_night.png"
+        ]
+      },
+      "table_top_slot": "台面頂（展示台 display_2x3_v1／2x2_v1 的 dt_top、櫃檯 counter_v1 的 counter_top）由 plank_light 改 plank_dark；身體、踢腳不動"
     }
   }
 }

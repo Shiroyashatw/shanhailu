@@ -31,8 +31,10 @@ echo "data/stage1：66×54 版面檔、鐵鋪室內 v2 跟 TA $TA2 相同"
 # v2 大關② 第四輪：stage1-params.json 換成 TA v1.2（9232eed，只新增檔：新路徑 params/stage1-params-v1.2.json；舊路徑仍是舊版）
 TA3=9232eed7b4cb4a60911f6f65b287a9d76bb72eb4
 git cat-file -e "$TA3^{commit}" 2>/dev/null || git fetch -q origin assets/stage1-ta-2026-12-02
-git show "$TA3:tools/stage1/params/stage1-params-v1.2.json" | cmp - data/stage1/stage1-params.json || { echo "data/stage1/stage1-params.json 跟 TA $TA3 params/stage1-params-v1.2.json 不同"; exit 1; }
-echo "data/stage1：stage1-params.json 跟 TA $TA3 params/stage1-params-v1.2.json 相同"
+# layout80c 起 data/stage1/stage1-params.json 換成 1.2.5（見 TA6 段）；v1.2 這裡只確認 TA 那份還讀得到、遊戲讀的鍵沒變
+git show "$TA3:tools/stage1/params/stage1-params-v1.2.json" > "$D/p12.json" || { echo "讀不到 TA $TA3 params/stage1-params-v1.2.json"; exit 1; }
+python3 -c "import json,sys;a,b=json.load(open('$D/p12.json')),json.load(open('data/stage1/stage1-params.json'));f=lambda o:(o['figure_light_v2']['uFigGain'],o['figure_light_v2']['night_ring'],o['shadow_rules']['R4_east_door'],{k:v for k,v in o['material_slots'].items() if k!='plank_dark'});sys.exit(0 if f(a)==f(b) else 'params 遊戲讀的鍵跟 v1.2 不同')"
+echo "data/stage1：stage1-params.json 遊戲讀的鍵（uFigGain、night_ring、R4_east_door、material_slots）跟 TA $TA3 v1.2 相同"
 # v2 大關② layout80：灰窯 80×96 版面（v2.0.4）與鐵鋪室內 v2.2（TA 89beabd，add-only）
 TA4=89beabd044ad7d1cdf70a4a1901aa19a348a909f
 git cat-file -e "$TA4^{commit}" 2>/dev/null || git fetch -q origin assets/stage1-ta-2026-12-02
@@ -61,6 +63,7 @@ TA6=17c1023229d5e2fbe38f5cc0875cf39bfb4be489 TA7=7e46b12047dc087faad906caaf7070e
 git cat-file -e "$TA7^{commit}" 2>/dev/null || git fetch -q origin assets/stage1-ta-2026-12-02
 P6=tools/stage1/layout80c
 git show "$TA6:$P6/town-v2-80x96.json" | cmp - data/stage1/town-v2-80x96.json || { echo "data/stage1/town-v2-80x96.json 跟 TA $TA6 不同"; exit 1; }
+git show "$TA6:$P6/stage1-params-v1.2.5.json" | cmp - data/stage1/stage1-params.json || { echo "data/stage1/stage1-params.json 跟 TA $TA6 stage1-params-v1.2.5.json 不同"; exit 1; }
 for f in HANDOFF-engineer.md town-v2-validate.json town-v2-paths.csv town-v2-whistle18.csv town-v2-80x96.png t2_edge.json light-shadow-spec-v1.11.md; do
   git show "$TA6:$P6/$f" | cmp - "docs/handoff/layout80c/$f" || { echo "docs/handoff/layout80c/$f 跟 TA $TA6 不同"; exit 1; }
 done
@@ -68,5 +71,5 @@ for f in $(git ls-tree -r --name-only "$TA6" "$P6/decor_light/" | sed "s#^$P6/##
   git show "$TA6:$P6/$f" | cmp - "docs/handoff/layout80c/$f" || { echo "docs/handoff/layout80c/$f 跟 TA $TA6 不同"; exit 1; }
 done
 for f in INTERIOR-DRESSING.md; do git show "$TA7:$P6/v2.2.1/$f" | cmp - "docs/handoff/layout80c/$f" || { echo "docs/handoff/layout80c/$f 跟 TA $TA7 v2.2.1 不同"; exit 1; }; done
-python3 -c "import json,sys;v=json.load(open('data/stage1/town-v2-80x96.json'))['version'];sys.exit(0 if v=='2.0.5' else 'town-v2-80x96.json version '+v)"
-echo "data/stage1：80×96 v2.0.5 跟 TA $TA6 相同"
+python3 -c "import json,sys;v=[json.load(open(f))['version'] for f in ('data/stage1/town-v2-80x96.json','data/stage1/stage1-params.json')];sys.exit(0 if v==['2.0.5','1.2.5'] else 'versions '+str(v))"
+echo "data/stage1：80×96 v2.0.5、params 1.2.5 跟 TA $TA6 相同"
