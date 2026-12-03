@@ -532,6 +532,76 @@
     {
      "type": "box",
      "name": "counter_top",
+     "mat": "plank_light",
+     "center": [
+      0.0,
+      0.77,
+      0.0
+     ],
+     "size": [
+      0.7625,
+      0.06,
+      0.7
+     ],
+     "skip": [],
+     "tris": 12
+    }
+   ]
+  },
+  "counter_v1_dark": {
+   "name": "櫃檯",
+   "size": [
+    0.7625,
+    0.8,
+    0.7
+   ],
+   "tri_max": 72,
+   "tris": 28,
+   "sight": "half",
+   "pieces": [
+    {
+     "type": "box",
+     "name": "counter_kick",
+     "mat": "wood_dark",
+     "center": [
+      0.0,
+      0.04,
+      0.0
+     ],
+     "size": [
+      0.6825,
+      0.08,
+      0.62
+     ],
+     "skip": [
+      "bottom",
+      "top"
+     ],
+     "tris": 8
+    },
+    {
+     "type": "box",
+     "name": "counter_body",
+     "mat": "plank",
+     "center": [
+      0.0,
+      0.41,
+      0.0
+     ],
+     "size": [
+      0.7225,
+      0.66,
+      0.66
+     ],
+     "skip": [
+      "bottom",
+      "top"
+     ],
+     "tris": 8
+    },
+    {
+     "type": "box",
+     "name": "counter_top",
      "mat": "plank_dark",
      "center": [
       0.0,

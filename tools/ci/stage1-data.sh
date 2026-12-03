@@ -76,11 +76,13 @@ done
 for f in INTERIOR-DRESSING.md; do git show "$TA7:$P6/v2.2.1/$f" | cmp - "docs/handoff/layout80c/$f" || { echo "docs/handoff/layout80c/$f 跟 TA $TA7 v2.2.1 不同"; exit 1; }; done
 git show "$TA7:$P6/v2.2.1/interior-smith-v2.2.json" | cmp - docs/handoff/layout80c/ref/interior-smith-v2.2.json || { echo "ref/interior-smith-v2.2.json 跟 TA $TA7 v2.2.1 不同"; exit 1; }
 # 1e（light-shadow-spec v1.11）：data 版跟 TA 原版（ref/）只差列出的 mat 欄位——展示台、櫃檯的台面頂 plank_light→plank_dark
+# tafix 3b（light-shadow-spec v1.12）：共用 counter_v1 回到 TA 原版（plank_light，不列＝必須相等）；新增 counter_v1_dark＝counter_v1 的複本、只有 counter_top 是 plank_dark；只有 80×96 鐵鋪的櫃檯 C（furniture/4）指向它
 python3 tools/ci/json-only-diff.py docs/handoff/layout80c/ref/interior-smith-v2.2.json data/stage1/interior-smith-v2.2.json \
-  parts_new/display_2x3_v1/pieces/2/mat=plank_dark parts_new/display_2x2_v1/pieces/2/mat=plank_dark
-python3 tools/ci/json-only-diff.py docs/handoff/layout80c/ref/furniture-parts.json data/stage1/furniture-parts.json parts/counter_v1/pieces/2/mat=plank_dark
+  parts_new/display_2x3_v1/pieces/2/mat=plank_dark parts_new/display_2x2_v1/pieces/2/mat=plank_dark furniture/4/part=counter_v1_dark
+DARK=$(python3 -c "import json;c=json.load(open('docs/handoff/layout80c/ref/furniture-parts.json'))['parts']['counter_v1'];assert c['pieces'][2]['name']=='counter_top';c['pieces'][2]['mat']='plank_dark';print(json.dumps(c,ensure_ascii=False))")
+python3 tools/ci/json-only-diff.py docs/handoff/layout80c/ref/furniture-parts.json data/stage1/furniture-parts.json "parts/counter_v1_dark=$DARK"
 python3 -c "import json,sys;v=[json.load(open(f))['version'] for f in ('data/stage1/town-v2-80x96.json','docs/handoff/layout80c/ref/town-v2-80x96.json','data/stage1/stage1-params.json','data/stage1/interior-smith-v2.2.json')];sys.exit(0 if v==['2.0.7','2.0.5','1.2.6','2.2.1'] else 'versions '+str(v))"
-echo "docs/handoff/layout80c/ref：80×96 v2.0.5、params 1.2.5 跟 TA $TA6 相同；鐵鋪室內 v2.2.1 跟 TA $TA7 相同、furniture-parts 跟 f8d88ae 相同（兩檔只差台面頂 mat）"
+echo "docs/handoff/layout80c/ref：80×96 v2.0.5、params 1.2.5 跟 TA $TA6 相同；鐵鋪室內 v2.2.1 跟 TA $TA7 相同、furniture-parts 跟 f8d88ae 相同（只多 counter_v1_dark）；室內只差展示台台面頂 mat、櫃檯 C 指向 counter_v1_dark"
 # v2 大關② gdtown2：灰窯 80×96 v2.0.6（營地 8 件佔地／高度／投影；稅卡灶台、藥爐）。TA ae8a9ec（gdtown2/，add-only）
 TA8=ae8a9ece8422431b8e101a4fa7dcb2f0ff4d666f
 git cat-file -e "$TA8^{commit}" 2>/dev/null || git fetch -q origin assets/stage1-ta-2026-12-02

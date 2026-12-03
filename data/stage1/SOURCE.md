@@ -82,3 +82,10 @@ v2 大關② tafix（2026-12-03，TA 19:02 定案）從 commit `37e6c3e8ea51a616
 | stage1-params.json | tafix/stage1-params-v1.2.6.json（1.2.6） | 逐位元；1.2.5 舊版複本移到 `docs/handoff/layout80c/ref/stage1-params.json` |
 
 CI：`tools/ci/stage1-data.sh` 的 TA9 段逐位元比對；TA6 段的 params、TA8 段的 v2.0.6 改比對 ref/ 複本。參考資料（執行期不讀）放 `docs/handoff/tafix/`：HANDOFF-engineer.md、town-v2-validate.json、town-v2-paths.csv、town-v2-80x96.png、stage1-params-v1.2.6.json、light-shadow-spec-v1.12.md、SHA256SUMS（其中 town-v2-80x96.json 那行對應 `data/stage1/town-v2-80x96.json`）。
+
+tafix 3b（light-shadow-spec v1.12；TA 沒有更新這兩檔，工程師最小改動）：
+
+| 這裡 | 跟 TA 原版（`docs/handoff/layout80c/ref/`）的差 |
+|---|---|
+| furniture-parts.json | 只多 `parts.counter_v1_dark`＝`counter_v1` 的複本、`counter_top` 用 `plank_dark`；共用 `counter_v1` 回到原版（`plank_light`） |
+| interior-smith-v2.2.json | 展示台 `dt_top` 仍 `plank_dark`（v1.11）；櫃檯 C（`furniture[4].part`）改指向 `counter_v1_dark`。`gd05-smith-interior.json`／v2 維持 `counter_v1`（逐位元＝TA） |

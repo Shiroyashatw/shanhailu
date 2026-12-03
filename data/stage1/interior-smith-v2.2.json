@@ -358,7 +358,7 @@
     {
       "id": "C",
       "name": "櫃檯",
-      "part": "counter_v1",
+      "part": "counter_v1_dark",
       "cells_local": [
         [
           11,
