@@ -208,9 +208,11 @@
     A.timed = [['dawn|dusk', [['stool'].concat(gp('post_toll_2'))]]];
     // 鎮外那兩處的互動物件（js/ui_local3d_hit.js）：位置照 JSON interactables
     const I = SD.INTER.huiyao, bx = (id) => { const q = PR[id]; return [q.r[0], 0, q.r[1], q.r[2], q.p.height || 2.8, q.r[3]]; };
+    // gdtown2：營地 8 件照 v2.0.6 interactables 的 footprint（位置）、height（點擊框高）、cast_shadow（投不投影）；blocks_move 都是 false＝occupancy 照舊「.」（走路只看 occupancy）
+    const camp = (s) => { const o = { j3: {} }; ['fire', 'wood', 'look', 'track0'].forEach((k) => { const q = LY.interactables.find((x) => x.id === s + ':' + k), f = q.footprint; o[k] = at([f.c0, f.r0]); o.j3[k] = { h: q.height, cs: q.cast_shadow }; }); return o; };
     SD.INTER.huiyao = Object.assign({}, I, {
-      gd12: Object.assign({}, I.gd12, { fire: ia('gd12:fire'), wood: ia('gd12:wood'), look: ia('gd12:look'), track0: ia('gd12:track0'), blds: [bx('hut_gd12_stall'), bx('hut_gd12')], spot: bx('hut_gd12') }),
-      gd11: Object.assign({}, I.gd11, { fire: ia('gd11:fire'), wood: ia('gd11:wood'), look: ia('gd11:look'), track0: ia('gd11:track0'), spot: bx('taxbooth') }),
+      gd12: Object.assign({}, I.gd12, camp('gd12'), { blds: [bx('hut_gd12_stall'), bx('hut_gd12')], spot: bx('hut_gd12') }),
+      gd11: Object.assign({}, I.gd11, camp('gd11'), { spot: bx('taxbooth') }),
     });
     // 路人路網（js/stage3d_folk.js）：街心線上的點（格）；門＝JSON 門前格；巡邏＝JSON guards.patrol（方案 C 環線）
     const F0 = SD.FOLK && SD.FOLK.huiyao; if (!F0) return;

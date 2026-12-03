@@ -405,7 +405,8 @@
       // 點擊框與動作在 js/stage3d_e3_camp.js（借那個地點的野外情境，SHL_SITES.atSite）。火只在生的那一處亮（S.fireAt）；燈光用 JSON 既有的 CAMP_GD12／CAMP_GD11，不另加
       if (A.lay80 && W.a === 'huiyao') ['gd12', 'gd11'].forEach((id) => { const J = (SD.INTER.huiyao || {})[id], sp = A.spots[id]; if (!J || !sp) return;
         const T3 = H.town3 = H.town3 || {}; T3[id] = {};
-        Object.keys(CAMP).forEach((k) => { const o = show(baked(W, campObj(W, id, k, J, sp.stand), k)); T3[id][k] = o; if (k === 'fire') o.set(!!S.fire && S.fireAt === id, 0, false); }); });
+        Object.keys(CAMP).forEach((k) => { const o = show(baked(W, campObj(W, id, k, J, sp.stand), k)), j = J.j3 && J.j3[k]; T3[id][k] = o; if (k === 'fire') o.set(!!S.fire && S.fireAt === id, 0, false);
+          if (j) { o.box[4] = o.box[1] + j.h; if (!j.cs) o.g.traverse((m) => { if (m.isMesh) m.castShadow = false; }); } }); });   // gdtown2：點擊框高、投不投影照 JSON（v2.0.6 height／cast_shadow）
     }
     // 主角＝探查（捷徑；看得見的入口是翻找處）
     const pe = el.querySelector('.lc-pc');
