@@ -65,3 +65,11 @@ v2 大關② layout80c（2026-12-03）從 commit `17c1023229d5e2fbe38f5cc0875cf3
 | furniture-parts.json | （f8d88ae specs/furniture-parts.json） | **只改了一個 mat**：`parts.counter_v1` 的 `counter_top` 由 `plank_light` 改 `plank_dark`（v1.11）；TA 原版放 `docs/handoff/layout80c/ref/` |
 
 CI：`tools/ci/stage1-data.sh` 的 TA6 段逐位元比對；改過 mat 的兩個檔用 `tools/ci/json-only-diff.py` 檢查跟 ref/ 只差列出的欄位。參考資料（執行期不讀）放 `docs/handoff/layout80c/`：HANDOFF-engineer.md、town-v2-validate.json、town-v2-paths.csv、town-v2-whistle18.csv、town-v2-80x96.png、t2_edge.json、light-shadow-spec-v1.11.md、INTERIOR-DRESSING.md（v2.2.1 版）、decor_light/（TA 的補丁與量測腳本）。
+
+v2 大關② gdtown2（2026-12-03）從 commit `ae8a9ece8422431b8e101a4fa7dcb2f0ff4d666f`（`tools/stage1/gdtown2/`，同分支 add-only 快轉提交；複製前後用同目錄 `SHA256SUMS` 驗過）：
+
+| 這裡 | TA 原路徑 | 備註 |
+|---|---|---|
+| town-v2-80x96.json | gdtown2/town-v2-80x96.json（v2.0.6） | 逐位元；v2.0.5 舊版複本移到 `docs/handoff/layout80c/ref/town-v2-80x96.json` |
+
+CI：`tools/ci/stage1-data.sh` 的 TA8 段逐位元比對；TA6 段改比對 ref/ 的 v2.0.5 複本。參考資料（執行期不讀）放 `docs/handoff/gdtown2/`：HANDOFF-engineer.md、town-v2-validate.json、town-v2-paths.csv（48 列）、town-v2-80x96.png、SHA256SUMS。

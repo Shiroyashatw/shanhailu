@@ -19,7 +19,7 @@ const results = [];
 const check = (name, ok, detail) => { results.push(!!ok); console.log((ok ? 'PASS' : 'FAIL') + '  ' + name + (detail !== undefined ? '  — ' + (typeof detail === 'string' ? detail : JSON.stringify(detail)) : '')); };
 const noProbe = () => { let v; Object.defineProperty(window, 'SHL_STAGE3D', { configurable: true, get: () => v, set: (x) => { x.probe = () => {}; v = x; } }); };
 const J = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
-const LY = J('data/stage1/town-v2-80x96.json'), OLD = J('docs/handoff/layout80/town-v2-80x96.json'), IN = J('data/stage1/interior-smith-v2.2.json'), PRM = J('data/stage1/stage1-params.json');
+const LY = J('docs/handoff/layout80c/ref/town-v2-80x96.json'), OLD = J('docs/handoff/layout80/town-v2-80x96.json'), IN = J('data/stage1/interior-smith-v2.2.json'), PRM = J('data/stage1/stage1-params.json');
 const E = LY.terraces.find((t) => t.id === 'T2').edge_treatment, eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const OUT = {};   // 證據用的數字（SHL_EVID 時寫檔）
 

@@ -14,8 +14,8 @@
   "dyn_bases",
   "decor"
  ],
- "version": "2.0.5",
- "generated": "2026-12-03 TA（灰窯 80×96 逐格實排 v2.0.5；T2_edge 欄杆改為 80×96 世界座標，不佔格）",
+ "version": "2.0.6",
+ "generated": "2026-12-03 TA（灰窯 80×96 逐格實排 v2.0.6；營地 8 件寫入佔地／高度／投影；稅卡補灶台、藥爐，各 1×1 擋走）",
  "basis": [
   "scale-eval/GATE2-REDO-PLAN.md",
   "scale-eval/town-layout-v2/TOWN-LAYOUT-V2-GATE1.md",
@@ -29,7 +29,8 @@
   "AD 12:12：行商 p3／p4／p5 各加擺位小燈籠（r=2，kind lantern_stall，不立柱）",
   "UIUX 12:21：採集帶夜間可讀性 → L_GUIDE；light-shadow-spec v1.9 採集物夜間亮邊",
   "數值設計師 12:45 吹哨方案 C 定版（製作人 11:54；numbers/num-shl-v2-layout d86ae38，issue #59；mumi 可推翻）",
-  "PR #58 layout80b（HEAD 0392f18）：T2_edge 80×96 座標寫入 terraces.T2.edge_treatment"
+  "PR #58 layout80b（HEAD 0392f18）：T2_edge 80×96 座標寫入 terraces.T2.edge_treatment",
+  "PR #58 gdtown（HEAD 1de5e6b）：8 件營地 3D 的 footprint／height／cast_shadow 寫入；稅卡新灶台 (70,89)＋藥爐 (67,92)。8 件不擋路。"
  ],
  "coords": {
   "grid": "c 往東(+x)、r 往南(+z)；80×96",
@@ -2327,6 +2328,405 @@
     91
    ],
    "role": "gather"
+  },
+  {
+   "id": "gd12-fire",
+   "name": "營地・火塘（棚戶）",
+   "kind": "camp_fire",
+   "footprint": {
+    "c0": 5,
+    "r0": 9,
+    "w": 1,
+    "d": 1
+   },
+   "world_min": [
+    -35,
+    -39
+   ],
+   "world_max": [
+    -34,
+    -38
+   ],
+   "level": 2,
+   "base_y": 1.08,
+   "height": 1.56,
+   "blocks_move": false,
+   "castShadow": true,
+   "interact_id": "gd12:fire",
+   "site": "gd12",
+   "scale": 1.3,
+   "mesh_size": [
+    2.34,
+    1.56,
+    1.95
+   ],
+   "tris_unlit": 562,
+   "role": "camp_3d",
+   "note": "INTER scale 1.3。佔地寫 1×1 但不擋路（互動格＝物件格，玩家站在這格上）。mesh 約 2.34×1.95，視覺會溢出格外。"
+  },
+  {
+   "id": "gd12-wood",
+   "name": "柴（棚戶）",
+   "kind": "camp_wood",
+   "footprint": {
+    "c0": 2,
+    "r0": 9,
+    "w": 1,
+    "d": 1
+   },
+   "world_min": [
+    -38,
+    -39
+   ],
+   "world_max": [
+    -37,
+    -38
+   ],
+   "level": 2,
+   "base_y": 1.08,
+   "height": 1.04,
+   "blocks_move": false,
+   "castShadow": true,
+   "interact_id": "gd12:wood",
+   "site": "gd12",
+   "scale": 1.3,
+   "mesh_size": [
+    2.21,
+    1.04,
+    1.365
+   ],
+   "tris_unlit": 248,
+   "role": "camp_3d",
+   "note": "INTER scale 1.3。不擋路。"
+  },
+  {
+   "id": "gd12-look",
+   "name": "翻找（探查，棚戶）",
+   "kind": "camp_look",
+   "footprint": {
+    "c0": 9,
+    "r0": 9,
+    "w": 1,
+    "d": 1
+   },
+   "world_min": [
+    -31,
+    -39
+   ],
+   "world_max": [
+    -30,
+    -38
+   ],
+   "level": 2,
+   "base_y": 1.08,
+   "height": 1.105,
+   "blocks_move": false,
+   "castShadow": true,
+   "interact_id": "gd12:look",
+   "site": "gd12",
+   "scale": 1.3,
+   "mesh_size": [
+    2.145,
+    1.105,
+    1.495
+   ],
+   "tris_unlit": 97,
+   "role": "camp_3d",
+   "note": "INTER scale 1.3。不擋路。翻找時箱子留 live，其餘已 bake。tris 半球面【算】約 97。"
+  },
+  {
+   "id": "gd12-track0",
+   "name": "獸跡（棚戶）",
+   "kind": "camp_track0",
+   "footprint": {
+    "c0": 12,
+    "r0": 10,
+    "w": 1,
+    "d": 1
+   },
+   "world_min": [
+    -28,
+    -38
+   ],
+   "world_max": [
+    -27,
+    -37
+   ],
+   "level": 2,
+   "base_y": 1.08,
+   "height": 0.39,
+   "blocks_move": false,
+   "castShadow": false,
+   "interact_id": "gd12:track0",
+   "site": "gd12",
+   "scale": 1.3,
+   "mesh_size": [
+    2.6,
+    0.39,
+    1.43
+   ],
+   "tris_unlit": 10,
+   "role": "camp_3d",
+   "note": "INTER scale 1.3。平面爪印，不投影、不擋路；必要時用腳底接觸陰影。"
+  },
+  {
+   "id": "gd11-fire",
+   "name": "營地・火塘（稅卡）",
+   "kind": "camp_fire",
+   "footprint": {
+    "c0": 68,
+    "r0": 90,
+    "w": 1,
+    "d": 1
+   },
+   "world_min": [
+    28,
+    42
+   ],
+   "world_max": [
+    29,
+    43
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "height": 1.56,
+   "blocks_move": false,
+   "castShadow": true,
+   "interact_id": "gd11:fire",
+   "site": "gd11",
+   "scale": 1.3,
+   "mesh_size": [
+    2.34,
+    1.56,
+    1.95
+   ],
+   "tris_unlit": 562,
+   "role": "camp_3d",
+   "note": "同 gd12:fire。CAMP_GD11 掛在此格，r=3。"
+  },
+  {
+   "id": "gd11-wood",
+   "name": "柴（稅卡）",
+   "kind": "camp_wood",
+   "footprint": {
+    "c0": 66,
+    "r0": 90,
+    "w": 1,
+    "d": 1
+   },
+   "world_min": [
+    26,
+    42
+   ],
+   "world_max": [
+    27,
+    43
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "height": 1.04,
+   "blocks_move": false,
+   "castShadow": true,
+   "interact_id": "gd11:wood",
+   "site": "gd11",
+   "scale": 1.3,
+   "mesh_size": [
+    2.21,
+    1.04,
+    1.365
+   ],
+   "tris_unlit": 248,
+   "role": "camp_3d",
+   "note": "同 gd12:wood。"
+  },
+  {
+   "id": "gd11-look",
+   "name": "翻找（探查，稅卡）",
+   "kind": "camp_look",
+   "footprint": {
+    "c0": 71,
+    "r0": 91,
+    "w": 1,
+    "d": 1
+   },
+   "world_min": [
+    31,
+    43
+   ],
+   "world_max": [
+    32,
+    44
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "height": 1.105,
+   "blocks_move": false,
+   "castShadow": true,
+   "interact_id": "gd11:look",
+   "site": "gd11",
+   "scale": 1.3,
+   "mesh_size": [
+    2.145,
+    1.105,
+    1.495
+   ],
+   "tris_unlit": 97,
+   "role": "camp_3d",
+   "note": "同 gd12:look。"
+  },
+  {
+   "id": "gd11-track0",
+   "name": "獸跡（稅卡）",
+   "kind": "camp_track0",
+   "footprint": {
+    "c0": 76,
+    "r0": 90,
+    "w": 1,
+    "d": 1
+   },
+   "world_min": [
+    36,
+    42
+   ],
+   "world_max": [
+    37,
+    43
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "height": 0.39,
+   "blocks_move": false,
+   "castShadow": false,
+   "interact_id": "gd11:track0",
+   "site": "gd11",
+   "scale": 1.3,
+   "mesh_size": [
+    2.6,
+    0.39,
+    1.43
+   ],
+   "tris_unlit": 10,
+   "role": "camp_3d",
+   "note": "同 gd12:track0。距 CAMP_GD11 約 8，在燈半徑外。"
+  },
+  {
+   "id": "gd11_cookstove",
+   "name": "灶台（稅卡，烹食）",
+   "kind": "cookstove",
+   "footprint": {
+    "c0": 70,
+    "r0": 89,
+    "w": 1,
+    "d": 1
+   },
+   "world_min": [
+    30,
+    41
+   ],
+   "world_max": [
+    31,
+    42
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "height": 0.78,
+   "blocks_move": true,
+   "castShadow": true,
+   "facing": "S",
+   "approach": [
+    70,
+    88
+   ],
+   "role": "camp_craft",
+   "tris": 68,
+   "scale": 1.0,
+   "lamp": "沿用 CAMP_GD11（r=3）；物件中心距燈 2.24，互動格距燈 2.83。不加新燈、不加 PointLight。",
+   "note": "製作人補點。1×1 擋走；互動格在北側 (70,88)，可站。未移動既有 8 件或稅卡／官道。官道 r85–87 不動，r88 整排可走。",
+   "parts": [
+    {
+     "geo": "Box",
+     "size": [
+      0.85,
+      0.5,
+      0.7
+     ],
+     "mat": "brick",
+     "y": 0.25,
+     "note": "座身；沿用 forge／kiln 的 rep(brick)"
+    },
+    {
+     "geo": "Box",
+     "size": [
+      0.85,
+      0.28,
+      0.18
+     ],
+     "mat": "brick",
+     "y": 0.64,
+     "z": -0.26,
+     "note": "後擋"
+    },
+    {
+     "geo": "Cylinder",
+     "args": [
+      0.24,
+      0.18,
+      0.28,
+      8
+     ],
+     "mat": "iron",
+     "y": 0.64,
+     "note": "鍋；同 firepit kettle"
+    },
+    {
+     "geo": "Box",
+     "size": [
+      0.28,
+      0.16,
+      0.04
+     ],
+     "mat": "emissive #ff6a20",
+     "y": 0.22,
+     "z": 0.36,
+     "castShadow": false,
+     "note": "火口；同 medstove／forge 縫火，不加點光"
+    }
+   ]
+  },
+  {
+   "id": "gd11_medstove",
+   "name": "藥爐（稅卡）",
+   "kind": "medstove",
+   "footprint": {
+    "c0": 67,
+    "r0": 92,
+    "w": 1,
+    "d": 1
+   },
+   "world_min": [
+    27,
+    44
+   ],
+   "world_max": [
+    28,
+    45
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "height": 0.92,
+   "blocks_move": true,
+   "castShadow": true,
+   "facing": "S",
+   "approach": [
+    68,
+    92
+   ],
+   "role": "camp_craft",
+   "tris": 124,
+   "scale": 1.0,
+   "lamp": "沿用 CAMP_GD11；物件中心距燈 2.24，互動格距燈 2.00。不加新燈、不加 PointLight。",
+   "note": "製作人補點。1×1 擋走；互動格在東側 (68,92)，可站。風格與破曉營傷兵帳藥爐同一件。",
+   "parts": "沿用既有 PR.medstove（stage3d_camp.js）：黏土圓筒座 Cylinder(0.42,0.5,0.6,8)＋鐵鍋 Cylinder(0.3,0.22,0.32,8)＋縫火 Box(0.24,0.16,0.04, emissive, 不投影)＋藥罐 Cylinder(0.1,0.12,0.26,6)×2。高 0.92。"
   }
  ],
  "fences": [
@@ -4507,7 +4907,23 @@
     -38.5
    ],
    "kind": "camp",
-   "src": "ui_local3d_hit.js:333"
+   "src": "ui_local3d_hit.js:333",
+   "footprint": {
+    "c0": 5,
+    "r0": 9,
+    "w": 1,
+    "d": 1
+   },
+   "height": 1.56,
+   "cast_shadow": true,
+   "blocks_move": false,
+   "scale": 1.3,
+   "mesh_size": [
+    2.34,
+    1.56,
+    1.95
+   ],
+   "tris_unlit": 562
   },
   {
    "id": "gd12:wood",
@@ -4521,7 +4937,23 @@
     -38.5
    ],
    "kind": "camp",
-   "src": "ui.js:928"
+   "src": "ui.js:928",
+   "footprint": {
+    "c0": 2,
+    "r0": 9,
+    "w": 1,
+    "d": 1
+   },
+   "height": 1.04,
+   "cast_shadow": true,
+   "blocks_move": false,
+   "scale": 1.3,
+   "mesh_size": [
+    2.21,
+    1.04,
+    1.365
+   ],
+   "tris_unlit": 248
   },
   {
    "id": "gd12:look",
@@ -4535,7 +4967,23 @@
     -38.5
    ],
    "kind": "camp",
-   "src": "ui.js:927"
+   "src": "ui.js:927",
+   "footprint": {
+    "c0": 9,
+    "r0": 9,
+    "w": 1,
+    "d": 1
+   },
+   "height": 1.105,
+   "cast_shadow": true,
+   "blocks_move": false,
+   "scale": 1.3,
+   "mesh_size": [
+    2.145,
+    1.105,
+    1.495
+   ],
+   "tris_unlit": 97
   },
   {
    "id": "gd12:track0",
@@ -4549,7 +4997,23 @@
     -37.5
    ],
    "kind": "camp",
-   "src": "ui.js:926"
+   "src": "ui.js:926",
+   "footprint": {
+    "c0": 12,
+    "r0": 10,
+    "w": 1,
+    "d": 1
+   },
+   "height": 0.39,
+   "cast_shadow": false,
+   "blocks_move": false,
+   "scale": 1.3,
+   "mesh_size": [
+    2.6,
+    0.39,
+    1.43
+   ],
+   "tris_unlit": 10
   },
   {
    "id": "gd11:fire",
@@ -4563,7 +5027,23 @@
     42.5
    ],
    "kind": "camp",
-   "src": "ui_local3d_hit.js:333"
+   "src": "ui_local3d_hit.js:333",
+   "footprint": {
+    "c0": 68,
+    "r0": 90,
+    "w": 1,
+    "d": 1
+   },
+   "height": 1.56,
+   "cast_shadow": true,
+   "blocks_move": false,
+   "scale": 1.3,
+   "mesh_size": [
+    2.34,
+    1.56,
+    1.95
+   ],
+   "tris_unlit": 562
   },
   {
    "id": "gd11:wood",
@@ -4577,7 +5057,23 @@
     42.5
    ],
    "kind": "camp",
-   "src": "ui.js:928"
+   "src": "ui.js:928",
+   "footprint": {
+    "c0": 66,
+    "r0": 90,
+    "w": 1,
+    "d": 1
+   },
+   "height": 1.04,
+   "cast_shadow": true,
+   "blocks_move": false,
+   "scale": 1.3,
+   "mesh_size": [
+    2.21,
+    1.04,
+    1.365
+   ],
+   "tris_unlit": 248
   },
   {
    "id": "gd11:look",
@@ -4591,7 +5087,23 @@
     43.5
    ],
    "kind": "camp",
-   "src": "ui.js:927"
+   "src": "ui.js:927",
+   "footprint": {
+    "c0": 71,
+    "r0": 91,
+    "w": 1,
+    "d": 1
+   },
+   "height": 1.105,
+   "cast_shadow": true,
+   "blocks_move": false,
+   "scale": 1.3,
+   "mesh_size": [
+    2.145,
+    1.105,
+    1.495
+   ],
+   "tris_unlit": 97
   },
   {
    "id": "gd11:track0",
@@ -4605,7 +5117,89 @@
     42.5
    ],
    "kind": "camp",
-   "src": "ui.js:926"
+   "src": "ui.js:926",
+   "footprint": {
+    "c0": 76,
+    "r0": 90,
+    "w": 1,
+    "d": 1
+   },
+   "height": 0.39,
+   "cast_shadow": false,
+   "blocks_move": false,
+   "scale": 1.3,
+   "mesh_size": [
+    2.6,
+    0.39,
+    1.43
+   ],
+   "tris_unlit": 10
+  },
+  {
+   "id": "gd11:cookstove",
+   "name": "灶台（稅卡，烹食）",
+   "cell": [
+    70,
+    88
+   ],
+   "world": [
+    30.5,
+    40.5
+   ],
+   "kind": "camp",
+   "src": "製作人 2026-12-03：gd11／gd12 進鎮後補烹食灶台",
+   "footprint": {
+    "c0": 70,
+    "r0": 89,
+    "w": 1,
+    "d": 1
+   },
+   "height": 0.78,
+   "cast_shadow": true,
+   "blocks_move": true,
+   "approach": [
+    70,
+    88
+   ],
+   "facing": "S",
+   "part": "cookstove",
+   "tris": 68,
+   "scale": 1.0,
+   "lamp": "CAMP_GD11",
+   "prop": "gd11_cookstove"
+  },
+  {
+   "id": "gd11:medstove",
+   "name": "藥爐（稅卡）",
+   "cell": [
+    68,
+    92
+   ],
+   "world": [
+    28.5,
+    44.5
+   ],
+   "kind": "camp",
+   "src": "製作人 2026-12-03：gd11／gd12 進鎮後補藥爐",
+   "footprint": {
+    "c0": 67,
+    "r0": 92,
+    "w": 1,
+    "d": 1
+   },
+   "height": 0.92,
+   "cast_shadow": true,
+   "blocks_move": true,
+   "approach": [
+    68,
+    92
+   ],
+   "facing": "S",
+   "part": "medstove（PR.medstove）",
+   "tris": 124,
+   "scale": 1.0,
+   "lamp": "CAMP_GD11",
+   "prop": "gd11_medstove"
   },
   {
    "id": "gd11:act_look",
@@ -6713,6 +7307,136 @@
     "y0": 0,
     "y1": 1.25,
     "note": "柵沿外框"
+   },
+   {
+    "id": "gd12-fire",
+    "kind": "camp_fire",
+    "castShadow": true,
+    "box": [
+     5,
+     9,
+     1,
+     1
+    ],
+    "y0": 1.08,
+    "y1": 2.64
+   },
+   {
+    "id": "gd12-wood",
+    "kind": "camp_wood",
+    "castShadow": true,
+    "box": [
+     2,
+     9,
+     1,
+     1
+    ],
+    "y0": 1.08,
+    "y1": 2.12
+   },
+   {
+    "id": "gd12-look",
+    "kind": "camp_look",
+    "castShadow": true,
+    "box": [
+     9,
+     9,
+     1,
+     1
+    ],
+    "y0": 1.08,
+    "y1": 2.185
+   },
+   {
+    "id": "gd12-track0",
+    "kind": "camp_track0",
+    "castShadow": false,
+    "box": [
+     12,
+     10,
+     1,
+     1
+    ],
+    "y0": 1.08,
+    "y1": 1.4700000000000002
+   },
+   {
+    "id": "gd11-fire",
+    "kind": "camp_fire",
+    "castShadow": true,
+    "box": [
+     68,
+     90,
+     1,
+     1
+    ],
+    "y0": 0.0,
+    "y1": 1.56
+   },
+   {
+    "id": "gd11-wood",
+    "kind": "camp_wood",
+    "castShadow": true,
+    "box": [
+     66,
+     90,
+     1,
+     1
+    ],
+    "y0": 0.0,
+    "y1": 1.04
+   },
+   {
+    "id": "gd11-look",
+    "kind": "camp_look",
+    "castShadow": true,
+    "box": [
+     71,
+     91,
+     1,
+     1
+    ],
+    "y0": 0.0,
+    "y1": 1.105
+   },
+   {
+    "id": "gd11-track0",
+    "kind": "camp_track0",
+    "castShadow": false,
+    "box": [
+     76,
+     90,
+     1,
+     1
+    ],
+    "y0": 0.0,
+    "y1": 0.39
+   },
+   {
+    "id": "gd11_cookstove",
+    "kind": "cookstove",
+    "castShadow": true,
+    "box": [
+     70,
+     89,
+     1,
+     1
+    ],
+    "y0": 0.0,
+    "y1": 0.78
+   },
+   {
+    "id": "gd11_medstove",
+    "kind": "medstove",
+    "castShadow": true,
+    "box": [
+     67,
+     92,
+     1,
+     1
+    ],
+    "y0": 0.0,
+    "y1": 0.92
    }
   ],
   "mode": "single 2048² static, one fixed square frustum for all 4 phases (mumi: 採集區樹石投影 → 全圖涵蓋)",
@@ -6953,10 +7677,10 @@
   "..........................................................................txxxxx",
   "..........................................................................txxxxx",
   "..................................p........pp...................................",
-  ".........pp.....................................................................",
+  ".........pp...........................................................p.........",
   ".........pp................................................p....................",
   "................................................................................",
-  "................................................................................",
+  "...................................................................p............",
   "................................................................................",
   "................................................................................",
   "................................................................................"
@@ -7240,6 +7964,20 @@
    "bfs_enter_trigger": 47,
    "old_value_was": 46,
    "reason": "舊表 46 不是從 (39,74) 起算，而是 reach() 把不可走的觸發格 occupancy t 改量到相鄰可走格 (73,85)（曼哈頓 34+12＝46），少算踩上橫木的 1 格。正確值是踩上最近橫木格 (74,85) 的 4 向步數＝47。進城點↔出生點仍是 46（(39,73)↔(72,86)，33+13）。"
+  }
+ },
+ "camp_3d": {
+  "scale_existing": 1.3,
+  "src": "js/ui_local3d_hit.js campObj；INTER.huiyao.gd11／gd12 scale 1.3",
+  "shadow_rule": "高的件投影（火塘、柴、翻找、灶台、藥爐）；獸跡不投影（平面爪印，必要時腳底接觸陰影）。關掉全部營地影可省 7 call，不建議。",
+  "batch": "翻找、獸跡已 bake；火塘、柴有動畫／InstancedMesh 不併。主街預算仍夠，可接受。",
+  "lamp": "既有 CAMP_GD12／CAMP_GD11，不加新燈。灶台／藥爐火口用 emissive，吃既有 uLamp。",
+  "draw_calls": {
+   "main_street_before_shadow_decision": 59,
+   "cap": 76,
+   "after_keep_7_shadows": 59,
+   "after_plus_cook_med_est": "61–63（影 +2，若進主街鏡頭再 +2～4 色）【推估】",
+   "if_all_camp_shadows_off": 52
   }
  }
 }

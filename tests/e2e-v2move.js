@@ -40,7 +40,7 @@ const noProbe = () => { let v; Object.defineProperty(window, 'SHL_STAGE3D', { co
     const LY = A.lay44; w = LY.occupancy[0].length; h = LY.occupancy.length;
     return { n, w, h, gO: A.gO, cam: A.camBox, lay66: A.lay66, cfg: window.SHL_LOCAL3D._x.v2.CFG.map, crowd: window.SHL_LOCAL3D._x.v2.CFG.crowd };
   });
-  check('版面檔（layout80）：總格 80×96、可走格＝6161（. 與 s，town-v2-validate.json）＋稅卡換場景格 t 3 格＝6164', L.w === 80 && L.h === 96 && L.n === 6164 && L.lay66 && L.cfg.walkable === 6161, L);
+  check('版面檔（layout80）：總格 80×96、可走格＝6159（v2.0.6 occupancy 的 . 與 s，town-v2-validate.json）＋稅卡換場景格 t 3 格＝6162', L.w === 80 && L.h === 96 && L.n === 6162 && L.lay66 && L.cfg.walkable === 6159, L);
   check('版面檔（layout80）：原點 (40,48)、鏡頭夾邊 c 6.35–73.65、r 6.35–89.65（x∈±33.65、z∈±41.65）', L.gO[0] === 40 && L.gO[1] === 48 && L.cam.join() === '-33.65,-41.65,33.65,41.65', { gO: L.gO, cam: L.cam });
   check('進鎮起點 spawn＝(72,86)（layout80 JSON spawn）', (await pc(p)).join() === '72,86', await pc(p));
   check('設定常數：一屏 N_NORMAL 14／N_HARD 24、外擴帶守衛 8／成人 6（§15.5；人數規則屬③，本輪只集中成常數）', L.crowd.N_NORMAL === 14 && L.crowd.N_HARD === 24 && L.crowd.bandGuard === 8 && L.crowd.bandAdult === 6, L.crowd);

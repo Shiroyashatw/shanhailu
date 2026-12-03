@@ -10,7 +10,7 @@
   const SD = window.SHL_STAGE3D_DATA; if (!SD || /[?&]lay=b1(&|$)/.test(location.search)) return;
   // 同步讀 JSON（只在 ?art=3e；要用 http(s) 開，file:// 讀不到就照舊佈局）
   const json = (p) => { try { const x = new XMLHttpRequest(); x.open('GET', p, false); x.send(); return x.status === 200 || (x.status === 0 && x.responseText) ? JSON.parse(x.responseText) : null; } catch (e) { return null; } };
-  // layout80：預設 80×96（TA town-v2-80x96.json v2.0.5（layout80c；v2.0.4→2.0.5 只加 T2_edge 座標），直接讀格座標；66×54 與 44→66 映射已拿掉）；&lay=44 保留 44×36（舊測試的斷言綁舊座標，同 &lay=b1 的做法）
+  // layout80：預設 80×96（TA town-v2-80x96.json v2.0.6（gdtown2；v2.0.5→2.0.6 加營地 8 件佔地／高度／投影、稅卡灶台／藥爐），直接讀格座標；66×54 與 44→66 映射已拿掉）；&lay=44 保留 44×36（舊測試的斷言綁舊座標，同 &lay=b1 的做法）
   const L44 = /[?&]lay=44(&|$)/.test(location.search), LY = json(L44 ? 'data/stage1/huiyao-44x36-layout.json' : 'data/stage1/town-v2-80x96.json'); if (!LY) return;
   window.SHL_E3_JSON = json;
   // 格原點：x＝c−OX、z＝r−OZ（44×36：22、18；80×96：40、48），從佈局 JSON 的建築推，不寫死
