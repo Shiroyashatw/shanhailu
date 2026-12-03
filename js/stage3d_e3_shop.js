@@ -36,9 +36,11 @@
   const APP_SEG_MIN = 4;   // C-1：每 4 遊戲分抽一次朝向（3–6 分範圍內取 4；wrnd 鍵 'smith_app_face'＋日＋段）
   const AL = { keeper: 1.2, apprentice: 1.0 };   // C-1 目擊倍率（掌櫃 1.2、學徒 1.0）；遊戲內擲骰仍照 v0.1.2 只看 F，AL 只給 crime-formula 量測鉤子
   const NONEQ = { '鐵鏟': 'shovel' };   // C-3：非裝備貨位對到哪一種店貨（鐵鏟＝js/grave_data.js 的 shovel，hy_smith 庫存 3）
-  // C-6 嚴格：可偷站位＝貨位格四向相鄰的可站格（同格不同層共用），扣掉掌櫃、學徒站的格；JSON goods[].pick_cells 是同家具寬鬆讀法（N 架那幾件還是架格本身），v2.2 不用
+  // gdtown（數值 2026-12-03 16:23）：可偷站位照 JSON goods[].pick_cells；layout80b 的 C-6 嚴格站位作廢（C1 又能從 (11,7) 偷）
+  // shortcut: N1／N2 的 pick_cells 是架格本身（站不上去），照字面就偷不到；這兩架先維持 layout80b 的四向相鄰（扣 NPC 格），等數值／TA 定了再改
   const NPC_CELLS = new Set(IN.npcs.map((q) => key(q.cell_grid[0], q.cell_grid[1])));
-  const PICK = {}; IN.goods.forEach((g) => (PICK[g.id] = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dz]) => [g.cell_grid[0] + dx, g.cell_grid[1] + dz]).filter((q) => STAND.has(key(q[0], q[1])) && !NPC_CELLS.has(key(q[0], q[1])))));
+  const PICK = {}; IN.goods.forEach((g) => (PICK[g.id] = g.pick_cells_grid.every((q) => STAND.has(key(q[0], q[1]))) ? g.pick_cells_grid
+    : [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dz]) => [g.cell_grid[0] + dx, g.cell_grid[1] + dz]).filter((q) => STAND.has(key(q[0], q[1])) && !NPC_CELLS.has(key(q[0], q[1])))));
   const pickOf = (g) => (V22 ? PICK[g.id] : g.pick_cells_grid);
   const sfx = [];   // 測試看：送出的音效事件
   const emitSfx = (id, vol) => { sfx.push({ id, vol, t: performance.now() }); try { window.dispatchEvent(new CustomEvent('shl:sfx', { detail: { id, vol } })); } catch (e) { /* 沒有 CustomEvent 也不影響 */ } };

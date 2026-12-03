@@ -135,9 +135,9 @@ function tollPath() {
   // C-5：視錐外＝Chebyshev 6；(9,1) 學徒面東 F 0.6 但 D＝0 → A＝0；(10,1) 錐外
   const ap91 = tab.out['9,1'].per.find((q) => q.id === 'apprentice').faces.E, c5 = await ev(s, () => { const Sh = window.SHL_LOCAL3D._shop, ap = Sh.witnesses([69, 45]).find((w) => w.id === 'apprentice'); return Sh.sight(Object.assign({}, ap, { face: 'E' }), [73, 39], 'open').r; });
   check('(1) C-5：(9,1) 對學徒面東 F 0.6、D＝0 → A＝0；(10,1) 面東＝視錐外（Chebyshev 7 > 6）', ap91.F === 0.6 && ap91.D === 0 && ap91.B === 0 && c5 === '視錐外', { ap91, c5 });
-  // C-6：嚴格站位
+  // C-6：gdtown（數值 16:23）嚴格站位作廢，改照 JSON pick_cells；N1／N2 的 pick_cells 是架格（站不上去），先維持 layout80b 四向相鄰（待定，見 PR）
   const pk = Object.fromEntries(tab.slots.map((q) => [q.id, q.pick.map((c) => (c[0] - 63) + ',' + (c[1] - 38)).join(' ')]));
-  check('(1) C-6：可偷站位只取貨位格四向相鄰（同格不同層共用）：N1-a／N1-c (6,1)、N1-b (7,1)、N2-a／N2-b (9,1)、W1-a (1,2)、W2 (1,3)、C1 (10,5)；(11,7) 偷不到 C1', pk['N1-a'] === '6,1' && pk['N1-c'] === '6,1' && pk['N1-b'] === '7,1' && pk['N2-a'] === '9,1' && pk['N2-b'] === '9,1' && pk['W1-a'] === '1,2' && pk['W2'] === '1,3' && pk['C1'] === '10,5', pk);
+  check('(1) C-6（16:23 改）：可偷站位照 JSON pick_cells：C1 (10,5)(10,6)(11,7)、W1-a／W2 (1,2)…(1,5)；N1／N2 架格站不上去，維持 N1-a／N1-c (6,1)、N1-b (7,1)、N2-a／N2-b (9,1)', pk['N1-a'] === '6,1' && pk['N1-c'] === '6,1' && pk['N1-b'] === '7,1' && pk['N2-a'] === '9,1' && pk['N2-b'] === '9,1' && pk['W1-a'] === '1,2 1,3 1,4 1,5' && pk['W2'] === '1,2 1,3 1,4 1,5' && pk['C1'] === '10,5 10,6 11,7', pk);
   // C-7：窗外路人只算 (11,9) 開口；12 站位都看不到
   const c7 = await ev(s, (cells) => { const Sh = window.SHL_LOCAL3D._shop, w = Object.assign({ id: 'window', out: 'window' }, Sh.cfg.witness.window, { cell: Sh.data.window.outside_grid, face: 'W' }); return cells.filter((k) => { const [i, j] = k.split(',').map(Number); return Sh.sight(w, [63 + i, 38 + j], 'open').F > 0; }); }, STAND12);
   check('(1) C-7：窗外路人（(12,9) 面西、只開 (11,9) 窗）12 站位全看不到', !c7.length, c7);
