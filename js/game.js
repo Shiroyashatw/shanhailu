@@ -492,8 +492,8 @@ window.SHL = (function () {
   // 貨架：每棟有貨的建築各自補貨；行商每天換貨；撿骨師賣未鑑定的撿來裝備
   function stockRow(row) {
     const [k, price, extra, rep] = row;
-    if (D.BASES[k]) return { it: newEq(k, typeof extra === 'string' ? extra : 'white'), price, stock: 1, rep: rep || null };
-    return { it: { k, n: 1 }, price, stock: extra || 5, rep: rep || null };
+    if (D.BASES[k]) return { it: newEq(k, typeof extra === 'string' ? extra : 'white'), price, stock: 1, max: 1, rep: rep || null };
+    return { it: { k, n: 1 }, price, stock: extra || 5, max: extra || 5, rep: rep || null }; // UIC-T1：max＝日上限（stockMax）
   }
   function restockShops() {
     const fill = (bid) => {
@@ -520,6 +520,7 @@ window.SHL = (function () {
     ids.filter((bid) => D.BUILDINGS[bid].reg).forEach(fill);
     S.uidR = S.uid; S.uid = u0; S.rng = r0;
     if (SEASON) ids.forEach((bid) => SEASON.stockAdd(bid, S.t).forEach((row) => (S.shops[bid] = S.shops[bid] || []).push(stockRow(row)))); // DEV-SEASON-2：季節貨架（棉襖），加在貨架最後
+    S.shopDeg = null; degSync(); // UIC-T1：降級店補到降級後上限（貨架剛從基準重建，旗標重算一次＝只乘一次 0.7）
     if (DYN) DYN.afterRestock(); // DEV-DYN：事件的少上架（失竊沒追回）
     // DEV-BAL2：記下今天每家店上架過哪些貨（只記非裝備的 k、品級、標價），賣光之後收購價上限仍照算（見 resaleCap）
     S.listed = {};
@@ -1526,7 +1527,7 @@ window.SHL = (function () {
     if (t && LAW) { const why = LAW.refuse(t); if (why) { log(why, 'bad'); return emit(); } LAW.pickpocket(); }
     if (fromWild) S.scene = 'town';
     const WP = t && D.PLACES[S.loc] && D.PLACES[S.loc].wards; if (WP) S.ward = (WP.find((w) => w.buildings.includes(t)) || WP[0]).id; // DEV-REGION2：別名打開的建築先切到它所在的坊
-    S.townTab = t || null; S.trade = null; S.street = null;
+    S.townTab = t || null; S.trade = null; S.street = null; if (S.overlay === 'trade') S.overlay = null; // UIC-T1：離開建築＝買賣視窗關掉
     S.say = t ? { npc: D.BUILDINGS[t].npc, text: npcLine(D.BUILDINGS[t].npc, 'greet') } : null;
     if (t) omenSay(D.BUILDINGS[t].npc); // DEV-WX：前兆日茶攤、客棧主動講
     if (t) TM.emit('bld.enter', { bid: t }); // DEV-SICK：進店的掛點（流浪商人的傳聞）；處理器只記日誌
@@ -1613,6 +1614,128 @@ window.SHL = (function () {
     commit();
   }
   function pay(n) { if (S.silver < n) { log('銀兩不足。', 'bad'); emit(); return false; } S.silver -= n; return true; }
+  // ================= UIC-T1：買賣視窗的引擎（SPEC-UI-C v1.0 §4、§5；數值設計師 ask-uiux-dev-shop／ask-dev-steal） =================
+  // 視窗只呼叫這裡；價錢、稅、賒帳一律走既有的 buyPrice／sellPrice／tradeTax／relCredit／FAVOR.credit，不另算一份。
+  const UIC_SHOPS = ['hy_market', 'hy_apoth', 'hy_smith', 'hy_leather', 'gd12_0'];   // 灰窯有買賣視窗的店（客棧是服務窗，下輪）
+  const DEG = { stock: 0.7, close: 120 };   // 降級（定版 mumi 11:31）：非裝備列 max(1, floor(基準×0.7))、打烊提前 2 小時；價格不變
+  const withTab = (bid, f) => { const t = S.townTab; S.townTab = bid; try { return f(); } finally { S.townTab = t; } };
+  // 櫃檯：掌櫃在＝keeper；掌櫃位子空了、學徒代理＝app（同掌櫃規則，交情算店主本人）；都沒有＝none（店裡沒人）
+  function shopStaff(bid) {
+    const B = D.BUILDINGS[bid], sid = B && D.SEAT_OF && D.SEAT_OF[B.npc], s = sid && D.SEATS[sid], L = NPC && s && NPC.label(B.npc);
+    const np = (B && D.NPCS[B.npc]) || {};
+    if (!L) return { who: 'keeper', name: np.name || '', role: np.title || '', two: false, n: 1 };   // 沒有職位（棚戶小攤）或沒有人事系統：照掌櫃
+    const dep = s.deputy ? NPC.holderOf(s.deputy) : null, kp = !L.vacant && !L.acting;
+    const who = kp ? 'keeper' : L.acting ? 'app' : 'none', ds = s.deputy && D.SEATS[s.deputy];
+    return { who, name: who === 'app' ? dep.sur + dep.given : L.full || L.role, role: who === 'app' ? ds.short : s.short, two: !!s.deputy, n: (kp ? 1 : 0) + (dep ? 1 : 0) };
+  }
+  // 降級＝S 內旗標（來源：兩人店少了一個人）。只照人手數重算布林，不累乘（庫存上限每次從基準算）
+  function degSync() {
+    if (!S) return; const was = S.shopDeg || {}, now = {};
+    UIC_SHOPS.concat('hy_inn').forEach((bid) => { const st = shopStaff(bid); if (st.two && st.n === 1) now[bid] = true; });
+    S.shopDeg = now;
+    Object.keys(now).forEach((bid) => { if (!was[bid]) (S.shops[bid] || []).forEach((r) => { if (r.it.k !== 'eq') { r.max = degMax(r.max || r.stock); r.stock = Math.min(r.stock, r.max); } }); });
+  }
+  const degMax = (base) => Math.max(1, Math.floor(base * DEG.stock));
+  // npc.death／npc.gone 在 vacate（學徒代理）之前就發，當下看不到少一人；改在每次 commit（存檔前）與整點對一次（degSync 只在新轉成降級時壓一次）
+  TM.on('time.hour', () => degSync());
+  // 降級店提前 2 小時打烊（客棧全天，不動）
+  TM.mod('shopHours', (c) => { if (!c.open || !S || !S.shopDeg || !S.shopDeg[c.bid]) return undefined; const h = TM.hoursOf(D.BUILDINGS[c.bid]); return h && minOfDay(c.t) >= h[1] - DEG.close ? false : undefined; });
+  function shopInfo(bid) {
+    const B = D.BUILDINGS[bid]; if (!B) return null;
+    const h = TM.hoursOf(B), deg = !!(S.shopDeg && S.shopDeg[bid]), st = shopStaff(bid);
+    return { bid, name: B.name, staff: st, degraded: deg, openTier: h ? { open: h[0], close: h[1] - (deg ? DEG.close : 0) } : null, open: isOpen(bid),
+      shelf: !!(BLACK && BLACK.shelfShut && BLACK.shelfShut(bid)), rows: (S.shops[bid] || []).map((r) => ({ stock: r.stock, stockMax: r.max || r.stock })) };
+  }
+  // 賒帳預覽（不改狀態）：先店主（老交情，本店 10）、再地方（自己人 20／恩人 50）；天星、破曉不賒
+  function creditPreview(bid, short) {
+    const B = D.BUILDINGS[bid], no = { ok: false, n: short, due: null, used: 0, limit: 0, parts: [] };
+    if (!B || short <= 0 || B.faction === 'star' || B.faction === 'dawn') return no;
+    const a = NPC && NPC.relCreditInfo ? NPC.relCreditInfo(B) : null, b = FAVOR() && FAVOR().creditInfo ? FAVOR().creditInfo(B) : null, parts = [];
+    let left = short;
+    [a, b].forEach((x) => { if (!x || left <= 0) return; const c = Math.min(left, x.limit - x.used); if (c > 0) { parts.push(Object.assign({ c }, x)); left -= c; } });
+    if (left > 0) return Object.assign(no, { used: (a ? a.used : 0) + (b ? b.used : 0), limit: (a ? a.limit : 0) + (b ? b.limit : 0) });
+    return { ok: true, n: short, due: Math.min.apply(null, parts.map((x) => x.due)), used: parts.reduce((s, x) => s + x.used, 0), limit: parts.reduce((s, x) => s + x.limit, 0), parts };
+  }
+  // 賣不了的原因：nosell（任何店都不收：任務物、制式裝備）、stolen（贓物）、kind（這家不收）
+  function sellWhy(it) {
+    if (it.k !== 'eq' && D.ITEMS[it.k].type === 'quest') return 'nosell';
+    if (boundIt(it)) return 'nosell';
+    if (markOf(it)) return 'stolen';
+    return sellPrice(it) > 0 ? null : 'kind';
+  }
+  const lineKey = (it) => (it.k === 'eq' ? 'eq:' + it.eq.base : it.k);
+  // 籃（純函式，不改狀態）：basket＝{ buy: [{ i 貨架列, n }], sell: [{ slot 行囊格, n }] }
+  function canBasket(bid, basket) {
+    return withTab(bid, () => {
+      const B = D.BUILDINGS[bid], rows = S.shops[bid] || [], reasons = [], bl = basket.buy || [], sl = basket.sell || [];
+      const info = shopInfo(bid);
+      if (!info.open) reasons.push({ k: 'closed' });
+      if (info.staff.who === 'none') reasons.push({ k: 'nobody' });
+      if (info.shelf) reasons.push({ k: 'shelf' });
+      let buyTotal = 0, sellTotal = 0, gear = false;
+      const keys = {};
+      bl.forEach((l) => { const r = rows[l.i]; if (!r) return reasons.push({ k: 'gone' }); const n = r.it.k === 'eq' ? 1 : l.n; if (n > r.stock) reasons.push({ k: 'stock' }); if (rowLocked(r)) reasons.push({ k: 'locked' });
+        if (r.it.k === 'eq') gear = true; buyTotal += buyPrice(r) * n; keys[lineKey(r.it)] = 1; });
+      sl.forEach((l) => { const it = S.pack[l.slot]; if (!it) return reasons.push({ k: 'gone' }); const why = sellWhy(it); if (why) return reasons.push({ k: why });
+        if (keys[lineKey(it)]) reasons.push({ k: 'samekey' });
+        const n = it.k === 'eq' ? 1 : Math.min(l.n, it.n); sellTotal += sellPrice(it) * (BLACK ? BLACK.capQty(it, n) : n); });
+      const tax = tradeTax(sellTotal, true), net = buyTotal - (sellTotal - tax), short = net - S.silver;
+      const credit = short > 0 ? creditPreview(bid, short) : null;
+      if (short > 0 && !credit.ok) reasons.push({ k: 'money', n: short });
+      const missingSlots = packMiss(rows, bl, sl);
+      if (missingSlots > 0) reasons.push({ k: 'full', n: missingSlots });
+      const any = bl.length + sl.length > 0;
+      return { ok: any && !reasons.length, reasons, buyTotal, sellTotal, tax, net, pay: Math.max(0, net), recv: Math.max(0, -net), before: S.silver, after: short > 0 && credit && credit.ok ? 0 : S.silver - net,
+        missingSlots, credit, confirm: gear ? 'gear' : buyTotal >= 50 ? 'big' : null };
+    });
+  }
+  // 缺格：在行囊副本上先賣（清掉的格空出來）、再買（先補既有堆疊、再佔空格）；背簍換上時舊的要一格
+  function packMiss(rows, bl, sl) {
+    const P = S.pack.map((x) => (x ? Object.assign({}, x) : null));
+    sl.forEach((l) => { const x = P[l.slot]; if (!x) return; if (x.k === 'eq') P[l.slot] = null; else { x.n -= Math.min(l.n, x.n); if (x.n <= 0) P[l.slot] = null; } });
+    let miss = 0;
+    bl.forEach((l) => { const r = rows[l.i]; if (!r) return;
+      if (r.it.k === 'eq') { if (eqBase(r.it.eq).slot === 'bag' && !S.equip.bag) return; const i = P.indexOf(null); if (i >= 0) P[i] = { k: 'eq' }; else miss++; return; }
+      const it = { k: r.it.k, n: l.n }; if (D.ITEMS[it.k].grade) it.q = D.ITEMS[it.k].grade;
+      const st = D.ITEMS[it.k].stack; let left = it.n;
+      P.forEach((x) => { if (left > 0 && sameStack(x, it) && x.n < st) { const m = Math.min(st - x.n, left); x.n += m; left -= m; } });
+      for (let i = 0; i < P.length && left > 0; i++) if (!P[i]) { const m = Math.min(st, left); P[i] = stackOf(it, m); left -= m; }
+      while (left > 0) { miss++; left -= st; } });
+    return miss;
+  }
+  // 成交：先賣後買，只賒差額；稅照整籃賣出合計算一次。回傳「剛才」那一行要的資料（日誌寫同一句，字由視窗給）
+  function dealBasket(bid, basket, fmt) {
+    if (S.townTab !== bid || S.dead || S.combat) return null;
+    const c = canBasket(bid, basket); if (!c.ok) return null;
+    const B = bld(), rows = shopRows(), sold = [], bought = [];
+    for (const l of basket.sell || []) { const it = S.pack[l.slot]; if (BLACK) { const r = BLACK.beforeSell(it, B); if (r) { if (r === 'emit') emit(); else commit(); return null; } } }
+    let got = 0;
+    (basket.sell || []).slice().sort((a, b) => b.slot - a.slot).forEach((l) => {
+      const it = S.pack[l.slot], p = sellPrice(it);
+      if (it.k === 'eq') { S.pack[l.slot] = null; got += p; sold.push({ it, n: 1 }); if (BLACK) BLACK.afterSell(it, 1, p, B); if (window.SHL_FAME) window.SHL_FAME.sold(it.eq, S.townTab); }
+      else { const n = BLACK ? BLACK.capQty(it, Math.min(l.n, it.n)) : Math.min(l.n, it.n); it.n -= n; if (it.n <= 0) S.pack[l.slot] = null; got += p * n; sold.push({ it, n });
+        if (it.k === 'dogtag' && B.faction === 'dawn') addRep('dawn', n); if (BLACK) BLACK.afterSell(it, n, p * n, B); if (window.SHL_FAME && it.m) window.SHL_FAME.soldFu(it, n); }
+    });
+    const tax = tradeTax(got); S.silver += got - tax;
+    if (got) { gainProf('yi', clamp(1 + got / 12, 1, 6)); tradeRep(got); TM.emit('shop.trade', { bid: S.townTab, n: got }); }
+    const cost = c.buyTotal, short = cost - S.silver, cr = [];
+    if (short > 0) c.credit.parts.forEach((x) => { const ok = x.src === 'npc' ? NPC.relCredit(B, x.c) : FAVOR().credit(B, x.c); if (ok) cr.push({ src: x.src, who: x.who, c: x.c, due: x.due }); });
+    (basket.buy || []).slice().sort((a, b) => b.i - a.i).forEach((l) => {
+      const row = rows[l.i], qty = row.it.k === 'eq' ? 1 : l.n, p = buyPrice(row) * qty;
+      if (row.it.k === 'eq') {
+        const eq = row.it.eq;
+        if (eqBase(eq).slot === 'bag') { const old = S.equip.bag; S.equip.bag = eq; padPack(); if (old) addItem({ k: 'eq', eq: old }); } else addItem(row.it);
+        if (window.SHL_FAME) window.SHL_FAME.sign(eq, { bid: S.townTab });
+        row.stock = 0; if (DYN) DYN.bought(S.townTab, row); rows.splice(l.i, 1);
+      } else { const it = { k: row.it.k, n: qty }; if (D.ITEMS[it.k].grade) it.q = D.ITEMS[it.k].grade; addItem(it); row.stock -= qty; if (row.stock <= 0) rows.splice(l.i, 1); }
+      S.silver -= p; bought.push({ it: row.it, n: qty });
+      gainProf('yi', clamp(1 + p / 12, 1, 6)); tradeRep(p); TM.emit('shop.trade', { bid: S.townTab, n: p });
+    });
+    S.stats.maxSilver = Math.max(S.stats.maxSilver, S.silver); S.trade = null;
+    const out = { bought: bought.reverse(), sold, buyTotal: cost, got, tax, net: c.net, credit: cr };
+    if (fmt) log(fmt(out));
+    commit(); return out;
+  }
   // 歇息起床時刻（SPEC-TIME v0.4 §11 B1、§12 E11；Q-T7 乙）：wake = min(max(now+6h, 下一個 08:00), now+13h)
   // 舊式 dayOf(now)*1440+480 的 dayOf 從 1 起算，永遠是「次日」08:00（00:00 就寢睡 32 小時）。
   // 假設：「下一個 08:00」含當下（恰 08:00 就寢＝08:00 本身），對齊 sim/lib/time.js 的 wakeNew（n8 < now 才加一天）。
@@ -1643,6 +1766,13 @@ window.SHL = (function () {
     const FV = FAVOR(), lg = (n) => (FV ? FV.lodge(n) : n); // DEV-FAVOR 4.1：借宿依地方好感（仇視 ×1.5、熟面以上 −1 兩）
     return { rest: lg(r((B && B.rest ? B.rest : 8) * m * mi)), soup: r(3 * m * mi), rumor: FV ? FV.rumor(perk('tan', 50) ? Math.ceil(D.RUMOR.cost / 2) : D.RUMOR.cost).cost : perk('tan', 50) ? Math.ceil(D.RUMOR.cost / 2) : D.RUMOR.cost, tea: r((B && B.tea !== undefined ? B.tea : 2) * mt), nap: r(2 * mt), heal: ROUTE ? Math.ceil(6 * ROUTE.svcMult('heal')) : 6, cleanse: 15, bunk: repOk('dawn', 5) ? 0 : 4, lodge: FV && FV.freeLodge(B) ? 0 : lg(B && B.lodge ? B.lodge : D.BUILDINGS.sg_tent.lodge), drill: 15, pozhen: 30, judge: r(8 * mc.price), yaying: r(40 * mc.price), report: 8 * mc.report };
   }
+  // UIC-T1：降級的客棧熱湯、柴各每日 10 份（定版 mumi 11:31）；賣完回 true（已記日誌）
+  function innSold(k, cost) {
+    if (!S.shopDeg || !S.shopDeg[S.townTab] || S.silver < cost) return false; // 錢不夠照原本由 pay 擋
+    const d = dayOf(S.t); if (!S.innDay || S.innDay.d !== d) S.innDay = { d, soup: 0, wood: 0 };
+    if (S.innDay[k] >= 10) { log((k === 'soup' ? '熱湯' : '柴') + '售完。', 'bad'); emit(); return true; }
+    S.innDay[k]++; return false;
+  }
   // 建築服務：一律先檢查人在不在那種建築裡
   function service(k, arg) {
     if (S.scene !== 'town' || S.dead) return;
@@ -1656,9 +1786,9 @@ window.SHL = (function () {
         if (SICK) SICK.endSleep();
         log('歇了一夜，疲累清零、生命回滿。', 'good'); break;
       // DEV-CAMP（SPEC-CAMP 3）：兩間客棧賣柴，1 兩 1 根
-      case 'wood': if (!inBld('inn')) return; if (!canAdd({ k: 'wood', n: 1 })) { log('行囊放不下。', 'bad'); return emit(); } const iw = Math.max(1, Math.round(D.CAMP.INN_WOOD * seasonMul('wood'))); if (!pay(iw)) return; // DEV-SEASON：冬天柴價
+      case 'wood': if (!inBld('inn')) return; if (!canAdd({ k: 'wood', n: 1 })) { log('行囊放不下。', 'bad'); return emit(); } const iw = Math.max(1, Math.round(D.CAMP.INN_WOOD * seasonMul('wood'))); if (innSold('wood', iw) || !pay(iw)) return; // DEV-SEASON：冬天柴價
         addItem({ k: 'wood', n: 1 }); log('跟掌櫃買了 1 根柴，' + iw + ' 兩。'); break;
-      case 'soup': if (!inBld('inn') || !pay(c.soup)) return;
+      case 'soup': if (!inBld('inn') || innSold('soup', c.soup) || !pay(c.soup)) return;
         // Q3：熱湯 +30 → +35（價格不變）；10.2：寒意 −15
         S.food = clamp(S.food + D.TIME.SOUP.food, 0, 100); S.cold = clamp((S.cold || 0) + D.TIME.SOUP.cold, 0, 100); passTime(0.5, { food: 0, fat: 0 }); log('喝了碗熱湯，飽食 +' + D.TIME.SOUP.food + '、寒意 ' + D.TIME.SOUP.cold); break;
       case 'tea': if (!inBld('tea') || !pay(c.tea)) return;
@@ -2323,10 +2453,10 @@ window.SHL = (function () {
     commit();
   }
   // 交易稅（§4.3、§5.7，Q1 乙）：只在賣出時扣，floor(得銀 × 5%) 進該鎮 T；買價與 sellPrice 顯示值不變
-  function tradeTax(got) {
+  function tradeTax(got, peek) { // UIC-T1：peek＝只算不記（買賣視窗預覽）
     const t = townOf(S.loc); if (!t) return 0; // 假設：只有兩鎮（灰窯、渡陰）課稅；破曉營等非鎮地點不課
     const x = Math.floor(got * D.WORLD.TRADE_TAX);
-    if (x > 0) { t.T = r2(t.T + x); t.acc.tax += x; }
+    if (x > 0 && !peek) { t.T = r2(t.T + x); t.acc.tax += x; }
     return x;
   }
   // ================= 城況簡報（DEV-05；SPEC-01 §7） =================
@@ -3756,7 +3886,7 @@ window.SHL = (function () {
   }
 
   // ================= 更新通知 =================
-  function commit() { if (LAW) LAW.afterAction(); Object.keys(EXT).forEach((k) => EXT[k].after && EXT[k].after()); save(); emit(); } // DEV-MIL：EXT.after
+  function commit() { degSync(); if (LAW) LAW.afterAction(); Object.keys(EXT).forEach((k) => EXT[k].after && EXT[k].after()); save(); emit(); } // DEV-MIL：EXT.after
   function emit() {
     if (SITES && SITES.back && SITES.back()) return; // gdtown：鎮內入口——動作做到一半不重畫（畫面不閃到野外）、做完回到鎮上；沒用過鎮內入口時什麼都不做
     if (S && S.overlay === 'furnace' && !furnaceOpenable()) S.overlay = null; // DEV-CRAFT：離開有藥爐的地方，藥爐面板跟著關
@@ -3776,6 +3906,7 @@ window.SHL = (function () {
     init, on, restart, save, wipeSave, readRaw, SAVE_KEY,
     fmtTime, fmtClock, fmtDate, dayOf, isNight, seasonOf, ageOf, wakeTime, garrisonName, sPub, riskR, crowd, cityView, questRisk, questTier, briefDanger, dangerMult, phaseOf, paceMult, paceName, wakeLabel, longLeft, onEvent,
     // DEV-TIME（SPEC-TIME 第 1 節共用介面）
+    UIC_SHOPS, shopInfo, shopStaff, creditPreview, canBasket, dealBasket, sellWhy, tradeTax, // UIC-T1：買賣視窗（js/ui_trade.js）
     Time: TM, weatherAt, isOpen, nextOpen, closedTag, fmtPhase, fmtStamp, minOfDay, dayOfSeason, dayOfYear, yearOf, previewSurvival, stageOf, waitUntil, campRisk, edgeMult, walkHours, walkHoursOf,
     maxHp, carryCap, totalWt, loadBand, speedMult, armor, weaponDmg, weaponType, hitChance, dodgeChance, critChance, bagCap,
     attrVal, attrProgress, profLv, profProgress, perk,

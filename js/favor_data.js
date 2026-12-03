@@ -55,7 +55,7 @@
     // DEV-FAVOR-b
     credit: '掌櫃擺擺手：「先記在{place}的帳上，第 {due} 日前還就行。」（賒 {n} 兩）',
     repay: '還清了{place}的帳 {n} 兩。',
-    late: '{place}的帳過了期沒還，街坊都知道了。帳一筆勾銷。',
+    late: '欠{place}的帳沒還，好感下降', lateTier: '欠{place}的帳沒還，好感降為{tier}',   // UIC-T1：B25d／B25c（STRINGS-UI-C）
     debt: '{place}欠帳 {n} 兩，第 {due} 日前在這裡任何一家店還清',
     donate: '捐了 {n} 兩給{place}，記進鎮上的公帳。',
     donateSub: '一次 {n} 兩，錢進鎮上的財庫；每 10 兩好感 +1（每日從捐輸來的最多 +2）',

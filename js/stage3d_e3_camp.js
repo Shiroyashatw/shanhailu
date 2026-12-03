@@ -42,8 +42,7 @@
   // 做：借那個地點的野外情境（js/sites.js atSite）
   function act(it, k) {
     const run = it.bld ? (g) => g.setTab(it.bld) : it.act ? () => SX().act(it.act) : DO[k || it.k];
-    const pin = X.move.pcCell(), ok = SX().atSite(it.site, run, it.fac);
-    if (ok && G().state.siteHome) out.pin = pin;   // gdtown2：面板開著時畫的是那個地點（主角擺到地點站位）；回到鎮上時放回原本站的互動格
+    const ok = SX().atSite(it.site, run, it.fac);   // UIC-T1：主角一直站在原互動格（js/ui_local3d.js after 不把 siteHome 當換地點）
     out.last = { id: it.id, k: k || it.k || it.bld || it.act, ok };
     return ok;
   }
@@ -77,7 +76,6 @@
   }
   X.onLayout.push((C) => {
     if (!C3()) { closeMenu(); return; }
-    if (out.pin) { const q = out.pin; out.pin = null; L3._move.teleport(q[0], q[1]); }
     const W = C.W, el = C.el;
     ITEMS.forEach((it) => {
       const b = boxOf(W, it); if (!b) return;

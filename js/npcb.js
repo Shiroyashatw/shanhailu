@@ -248,7 +248,8 @@ window.SHL_NPCB = (function () {
     if (cr) Object.keys(cr).forEach((pid) => {
       if (cr[pid].due >= d) return;
       const p = find(+pid); delete cr[pid];
-      if (p) { K.log(tx(STR.log.late, { who: nameOf(p) }), 'bad'); change(p, (x) => { x[1] -= 1; x[2] += C.BAD.creditLate[0]; x[0] += C.BAD.creditLate[1]; }, 'creditLate'); }
+      if (p) { const t0 = famTier(rlOf(p)[0]); change(p, (x) => { x[1] -= 1; x[2] += C.BAD.creditLate[0]; x[0] += C.BAD.creditLate[1]; }, 'creditLate'); const t1 = famTier(rlOf(p)[0]);
+        K.log(tx(t1 !== t0 ? STR.log.lateTier : STR.log.late, { name: full(p), tier: STR.tier[t1] }), 'bad'); }   // UIC-T1：B25 勾帳一句（事件記錄＝吐司同一句）
     });
     checkInh();
   }
@@ -288,6 +289,12 @@ window.SHL_NPCB = (function () {
     X(true).credit[p.pid] = { n, due }; S().silver += short;
     K.log(tx(STR.log.credit, { who: nameOf(p), n: short, due }), '');
     return true;
+  }
+  // UIC-T1：賒帳預覽用（不改狀態）：這家店的老交情還能賒多少
+  function relCreditInfo(B) {
+    const p = B && B.npc && find(B.npc); if (!isOld(p)) return null;
+    const cr = X().credit[p.pid];
+    return { src: 'npc', who: full(p), used: cr ? cr.n : 0, limit: C.CREDIT.n, due: cr ? cr.due : today() + C.CREDIT.days };
   }
   function repay(p) {
     const cr = X().credit[p.pid]; if (!cr || S().silver < cr.n) return false;
@@ -449,7 +456,7 @@ window.SHL_NPCB = (function () {
     return h + '</div>';
   }
 
-  const api = { rel, relAdd, relSpend, relSet: change, personal, relPrice, relNoSign, relRumor, relRumorUsed, relCredit, relBtn, relAct, relMark, relHtml, relTravel,
+  const api = { rel, relAdd, relSpend, relSet: change, personal, relPrice, relNoSign, relRumor, relRumorUsed, relCredit, relCreditInfo, relBtn, relAct, relMark, relHtml, relTravel,
     voucher, famTier, chouTier, _rel: { X, daily, capCheck, checkInh, inform } };
   Object.assign(N, api);
   return api;

@@ -1357,7 +1357,7 @@
     const md = moodNow(); if (!W.mood || W.mood.join() !== [md[0], md[1], Math.round(md[2] * 2) / 2].join()) applyMood(W, [md[0], md[1], Math.round(md[2] * 2) / 2]);
     openState(W, S);
     const en = X.entry; if (en) { X.entry = null; if (en.loc === S.loc) W.pcAt = { loc: S.loc, p: en.p }; }   // DEV-ART3-f：從別的分區走過來的，站在進來的那一邊
-    const pa = W.pcAt; if (pa && pa.loc !== S.loc) W.pcAt = null;   // DEV-ART3-c：主角站在剛點過的物件旁（換了小地點就回站位）
+    const pa = W.pcAt; if (pa && pa.loc !== (S.siteHome ? S.siteHome.home : S.loc)) W.pcAt = null;   // DEV-ART3-c：主角站在剛點過的物件旁（換了小地點就回站位）；UIC-T1：鎮內借地點情境（siteHome）不算換地點，主角留在原互動格
     const st = W.pcAt ? W.pcAt.p : standOf(W.A, S.loc), night = W.phase === 'night';
     W.pc.position.set(st[0], hAt(W, st[0], st[1]), st[1]); setFig(W.pc, 0, 0, night); W.pcLamp.position.set(st[0], 1.4, st[1] + 0.3);
     camAt(W, C.h, st[0], st[1], S3.fx ? 0 : undefined);   // B1（正交）：這一下不挪，鏡頭在迴圈裡緩動跟上；fx=0 一次到位

@@ -97,7 +97,8 @@
     h += '</div>';
     if (LAWX && S.karma) h += LAWX.stripHtml(S); // SPEC-02：善惡段與通緝檔（點開看「善惡與通緝」）
     const cap = G.bagCap(); const used = S.pack.filter(Boolean).length;
-    h += '<div class="lhead" style="top:200px"><span class="lbl"><b>行囊 ' + used + '/' + cap + '</b></span><span class="sub">可拖拉</span></div>';
+    const TRD = window.SHL_TRADE && window.SHL_TRADE.isOn(S) ? window.SHL_TRADE : null; // UIC-T1：買賣視窗開著時表頭只寫 B21a、不能賣的格標 ⊘（B20f）
+    h += '<div class="lhead" style="top:200px"><span class="lbl"><b>行囊 ' + used + '/' + cap + '</b></span>' + (TRD ? '' : '<span class="sub">可拖拉</span>') + '</div>';
     const retreat = S.combat && S.combat.retreatOpen;
     h += '<div class="packgrid" data-testid="pack">';
     for (let i = 0; i < 24; i++) {
@@ -108,7 +109,7 @@
       const sel = (S.trade && S.trade.mode === 'sell' && S.trade.slot === i) ? ' sel' : '';
       const drop = retreat && S.retreatSel.includes(i) ? ' drop' : '';
       const act = retreat ? 'toggleDrop' : 'pack';
-      h += '<div class="cell click' + rcls(it) + sel + drop + '" data-a="' + act + '" data-v="' + i + '" data-tip="pack:' + i + '" data-drag="pack:' + i + '" data-drop="pack:' + i + '" data-testid="pack-' + i + '" style="' + pos(x, y, 40, 40) + '">' + itIco(it) + (it.k !== 'eq' && it.n > 1 ? '<span class="n">' + it.n + '</span>' : '') + '</div>';
+      h += '<div class="cell click' + rcls(it) + sel + drop + '" data-a="' + act + '" data-v="' + i + '" data-tip="pack:' + i + '" data-drag="pack:' + i + '" data-drop="pack:' + i + '" data-testid="pack-' + i + '" style="' + pos(x, y, 40, 40) + '">' + itIco(it) + (it.k !== 'eq' && it.n > 1 ? '<span class="n">' + it.n + '</span>' : '') + (TRD && TRD.packMark(it) ? '<span class="nosell" data-testid="nosell-' + i + '">⊘</span>' : '') + '</div>';
     }
     h += '</div>';
     const gr = S.ground.node === S.loc ? S.ground.items : [];
@@ -257,13 +258,15 @@
     } else if (kind === 'pack' || kind === 'ground') {
       const it = kind === 'pack' ? S.pack[+v] : S.ground.items[+v];
       if (!it) return;
-      if (it.k === 'eq') { html = eqTipHtml(it.eq, cmpFor(it.eq), priceLineFor(it)); rc = RAR_CLS[it.eq.rarity]; if (kind === 'ground') html = html.replace(/點＝(裝備|鑑定)/, '點＝撿起'); }
+      const th = kind === 'pack' && window.SHL_TRADE ? window.SHL_TRADE.packHint(it) : null; // UIC-T1：B21b「點擊入籃」、不能賣的原因
+      if (it.k === 'eq') { html = eqTipHtml(it.eq, cmpFor(it.eq), priceLineFor(it)); rc = RAR_CLS[it.eq.rarity]; if (kind === 'ground') html = html.replace(/點＝(裝備|鑑定)/, '點＝撿起'); if (th) html = html.replace(/點＝[^<]*/, th); }
       else {
         const I = D.ITEMS[it.k];
         let hint = I.type === 'use' ? '點＝使用' : I.type === 'scroll' ? '點＝研讀' : (SKX && SKX.tipHint(it)) || ''; // DEV-SICK：生吃、讀抄本
         if (kind === 'ground') hint = '點＝撿起';
         if (kind === 'pack' && S.scene === 'town' && G.bld() && G.bld().buys) hint = '點＝選取・右鍵＝賣';
         if (kind === 'pack' && S.combat) hint = I.type === 'use' ? '點＝使用（花一次出手）' : '';
+        if (th) hint = th;
         html = itemTipHtml(it, priceLineFor(it), hint); rc = RAR_CLS[G.gradeOf(it)];
       }
     }
@@ -292,7 +295,7 @@
     let h = '<div class="portrait">' + (IC.has(face) ? ico(face, '', 56) : (O || '無名')) + '</div><div class="pname" data-testid="pname-block"><span class="pfull" data-testid="pname">' + esc(nm) + '</span><span class="page" data-testid="age">' + (O ? O + '・' : '') + G.ageOf(S.t) + '歲</span></div>';
     const ftag = FMX ? FMX.tag() : ''; // DEV-FAME-a 3.4：聲名小有名氣以上時，頭像底下一塊名牌（身分那行已滿）；滑過看全文
     if (ftag) h += '<div data-testid="fame-tag" title="' + D.FAME_STR.tab + '：' + ftag + '" style="position:absolute;left:9px;top:54px;width:60px;height:14px;line-height:14px;font-size:10px;text-align:center;color:var(--gold);background:rgba(0,0,0,.72);white-space:nowrap;overflow:hidden;cursor:pointer" data-a="journal" data-v="favor"><b style="color:var(--ink);margin-right:2px">' + D.FAME.SHORT[FMX.top().line] + '</b>' + D.FAME.TIERS[FMX.top().tier][1] + '</div>';
-    h += '<div class="pill" style="left:76px;top:35px;width:82px" data-testid="loc">' + D.NODES[S.loc].name + '</div>';
+    h += '<div class="pill" style="left:76px;top:35px;width:82px" data-testid="loc">' + D.NODES[S.siteHome ? S.siteHome.home : S.loc].name + '</div>'; // UIC-T1：鎮內借地點情境＝人還在鎮上
     const td = G.tideInfo();
     h += '<div class="pill date' + (td ? ' hot' : '') + '" style="left:162px;top:35px;width:50px" data-testid="date"' + (td ? ' title="獸潮・' + D.NODES[td.town].name + '，剩 ' + td.left + ' 天"' : '') + '>' + (td ? '獸潮' : G.fmtDate(S.t)) + '</div>';
     h += '<div class="silver">' + ico('ui_coin', '銀', 16) + '<span data-testid="silver">' + S.silver + '</span></div>';
@@ -879,8 +882,9 @@
   function sceneWild(S) {
     const W = D.WILDS[S.loc]; const ns = G.nodeState(S.loc);
     let h = '<div class="wildscene' + scn(wildBg(S.loc) || 'wild_' + S.loc) + '" data-testid="wild">';
-    h += '<div class="stagehead"><span class="pill">' + D.NODES[S.loc].name + '</span><span class="pill' + riskCls(W.risk) + '" data-testid="head-risk">' + tx(TX.siteRisk, { tier: W.risk }) + '</span>' + (FVX && D.FAVOR.PLACES[S.loc] ? '<span class="pill" data-testid="favor-note" title="' + FVX.noteText(S.loc) + '">當你是' + FVX.callOf(S.loc) + '</span>' : '') + (G.tideInfo() ? '<span class="pill hot">獸潮</span>' : '') + '</div>';
-    h += '<button class="btn" style="position:absolute;right:6px;top:6px;font-weight:700" data-a="toMap" data-testid="btn-leave">離開・地圖</button>';
+    const inTown = !!S.siteHome;   // UIC-T1：鎮內借地點情境開的面板（灶台、藥爐）＝人還在鎮上：不畫稅卡標頭、地點列、「離開・地圖」
+    if (!inTown) h += '<div class="stagehead"><span class="pill">' + D.NODES[S.loc].name + '</span><span class="pill' + riskCls(W.risk) + '" data-testid="head-risk">' + tx(TX.siteRisk, { tier: W.risk }) + '</span>' + (FVX && D.FAVOR.PLACES[S.loc] ? '<span class="pill" data-testid="favor-note" title="' + FVX.noteText(S.loc) + '">當你是' + FVX.callOf(S.loc) + '</span>' : '') + (G.tideInfo() ? '<span class="pill hot">獸潮</span>' : '') + '</div>'
+      + '<button class="btn" style="position:absolute;right:6px;top:6px;font-weight:700" data-a="toMap" data-testid="btn-leave">離開・地圖</button>';
     // DEV-WX（SPEC-WX 第 4 節）：看天色（不花時間）；颶風過後的斷路在這一端時可以清路
     const XS = D.WX_STR, WS = G.wxStatus();
     h += '<button class="btn skyb" style="position:absolute;right:92px;top:6px" data-a="lookSky" data-testid="btn-sky" title="' + XS.skyTip + '">' + ico('wx_' + WS.weather, '天', 16) + XS.sky + '</button>';
@@ -894,8 +898,8 @@
     if (DYNX) h += DYNX.nearHtml(S, 'wild'); // DEV-DYN：近點的「前往〔點名〕」
     if (SKX) h += SKX.wildHtml(S); // DEV-SICK：餓到警示階段時提醒可以生吃
     if (PDX) h += PDX.wildHtml(S); // DEV-SICK：流浪商人（到了才看得到）
-    if (STX) h += STX.wildHtml(S); // DEV-NODE：新地點的建築與「看」的動作
-    if (STX) h += STX.spotHtml(S); // DEV-ART2-a：小地點列（區裡的小地點，點了區內走動）
+    if (STX && !inTown) h += STX.wildHtml(S); // DEV-NODE：新地點的建築與「看」的動作
+    if (STX && !inTown) h += STX.spotHtml(S); // DEV-ART2-a：小地點列（區裡的小地點，點了區內走動）
     if (BKX) h += BKX.wildHtml(S); // DEV-BLACK：埋伏、回到街上
     if (HDX) h += HDX.wildHtml(S); // DEV-HAND：聚落夜裡下手、扛著的人、等交錢、救人
     if (RLX) h += RLX.wildHtml(S); // DEV-RENLU-W：人路（盯梢、攔截）
@@ -1180,6 +1184,7 @@
     return h + '</div>';
   }
   function overlay(S) {
+    if (S.overlay === 'trade') { const T = window.SHL_TRADE; return T && T.isOn(S) ? T.html(S, { itIco, ico, pos }) : ''; } // UIC-T1：買賣視窗（js/ui_trade.js）
     if (window.SHL_BENCH && window.SHL_BENCH.sk(S)) return window.SHL_BENCH.on(S) ? window.SHL_BENCH.html(S, { ico, pos }) : ''; // DEV-UI2-b／-e：五種製作都是中欄整頁的工作台（舊浮層在 UI2-f 拿掉；只開在城鎮與野外）
     if (BPX && BPX.ovHtml(S)) return BPX.ovHtml(S); // DEV-UI2-d：在建築裡，行會、官府畫成建築面板的子頁
     let h = '<div class="overlay" data-testid="overlay-' + S.overlay + '"><button class="btn close" data-a="overlay" data-v="' + S.overlay + '">關閉</button>';
@@ -1455,7 +1460,8 @@
       }
       case 'nameConfirm': syncNaming(); return G.confirmName(nameDraft.sur, nameDraft.given);
       case 'unequip': return G.unequip(v);
-      case 'pack': return G.clickPack(+v);
+      case 'pack': if (window.SHL_TRADE && window.SHL_TRADE.pack(+v)) return; return G.clickPack(+v); // UIC-T1：買賣視窗開著＝放進賣出區
+      case 'trade': return v === 'open' ? window.SHL_TRADE.open() : window.SHL_TRADE.act(v);
       case 'pickup': return G.pickupGround(+v);
       case 'toggleDrop': return G.toggleDrop(+v);
       case 'dest': return G.selectDest(v);

@@ -314,6 +314,7 @@ window.SHL_CRAFT = (function () {
   //          needFire 要營火、fee 每次的費用、methods 能用的工法（沒填＝都能用）
   // stoveC：鎮上 gd11 灶台（peng）／藥爐（yao）的家具入口（js/sites.js atSite 記在 siteHome.fac）；野外 siteHome 是空的
   const facHere = (sk) => { const h = H.S().siteHome; return !!h && h.fac === sk; };
+  const facKey = () => 'fac:' + H.S().siteHome.id;
   function stationsHere(sk) {
     const T = K(sk), f = H.facts(), X = D.CAMP_STR || {}, out = [];
     const broken = (st, key) => !!rec(sk).broken[key || st.id];
@@ -329,7 +330,8 @@ window.SHL_CRAFT = (function () {
       const fac = facHere(sk), fire = f.fire || fac, has = (s) => (s.item && H.count(s.item) > 0) || s.fire;
       const base = fac && !T.stations.some(has) ? T.stations.filter((s) => s.item).pop() : null;
       T.stations.filter((s) => has(s) || s === base).forEach((st) => {
-        const key = st.item ? 'item:' + st.item : 'fire', br = broken(st, key), needF = st.needFire || st.fire;
+        // UIC-T1：鎮上家具有自己的壞損記號（fac:地點），炸了不寫到行囊的器具（item:stove）
+        const key = fac ? facKey() : st.item ? 'item:' + st.item : 'fire', br = broken(st, key), needF = st.needFire || st.fire;
         out.push(Object.assign({}, st, { src: st.item ? 'pack' : 'fire', key, sname: st.name, ok: (!needF || fire) && !br, broken: br, why: br ? T.S.broken : needF && !fire ? SX(T, 'needFire', X.needFire) : '' }));
       });
     }
@@ -675,6 +677,8 @@ window.SHL_CRAFT = (function () {
     const T = K(sk), r = rec(sk), f = H.facts(), st = station(sk), out = [];
     if (st.src === 'bld' && st.broken) out.push({ key: st.key, name: st.name, cost: T.N.repairBld });
     if (f.scene === 'town' && st.src === 'bld') T.stations.filter((x) => x.item && r.broken['item:' + x.item] && H.count(x.item) > 0).forEach((x) => out.push({ key: 'item:' + x.item, name: x.name, cost: T.N.repairPack }));
+    // UIC-T1：鎮上家具（fac:地點）照原本炸爐訊息「到藥鋪修 repairPack」：在藥鋪修，不用帶器具；名稱寫「本鎮名＋藥爐」（假設：gd11 是稅卡節點，名字對玩家沒意義）
+    if (f.scene === 'town' && st.src === 'bld') Object.keys(r.broken).filter((k) => /^fac:/.test(k) && r.broken[k]).forEach((k) => out.push({ key: k, name: D.NODES[H.S().loc].name + T.station, cost: T.N.repairPack }));
     return out;
   }
   function repair(sk, key) {

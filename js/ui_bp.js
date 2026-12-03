@@ -52,6 +52,7 @@ window.SHL_BP = (function () {
       shut: true, h: (S, B) => (B.type === 'shrine' ? 300 : 280),
       has: (S, B) => !(B.need && W('SHL_DARK') && !W('SHL_DARK').needOk(B.need)) && (B.type === 'market' || G.shopRows().length > 0),
       note: () => '貨架 ' + G.shopRows().length + ' 樣',
+      av: () => ['trade', 'open'], avOn: (S) => { const T = W('SHL_TRADE'); return !!(T && G._k.v2 && T.has(S.townTab)); },
       html: (S, B) => (B.type === 'shrine' ? '<div style="position:absolute;left:0;top:0;width:784px;height:300px" data-testid="shrine-shop">' + U.tabShop(S, B, 0) + '</div>' : U.tabShop(S, B, 0)),
     },
     diag: {
@@ -153,7 +154,7 @@ window.SHL_BP = (function () {
   };
   const fuEl = (S) => { const MG = W('SHL_MAGIC'); return MG ? pick(MG.teachBtns(S.townTab), '[data-testid=btn-open-fu]')[0] || null : null; };
   const hOf = (E, S, B, arg) => (typeof E.h === 'function' ? E.h(S, B, arg) : E.h || 0);
-  const isAct = (E) => !!E.av;
+  const isAct = (E) => !!E.av && (!E.avOn || E.avOn(G.state));   // UIC-T1：買賣卡在灰窯 v2 直接開買賣視窗（avOn），其他店照舊開子頁
 
   function on(B) { return !!(B && P()); } // UI2-f：每一棟都走新面板（沒登記入口的類型首頁寫「沒有能做的事」）
   // 這棟的入口卡（照登記順序、有東西才出現、最多 MAX 張）

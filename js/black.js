@@ -42,7 +42,7 @@ window.SHL_BLACK = (function () {
   function X() {
     const s = S();
     if (!s.black || typeof s.black !== 'object') s.black = {};
-    const b = s.black, d = { rep: 0, known: { stall: false, guishi: false, yanlu: false }, stats: { deals: 0, stall: 0, fenceDay: -1, fenceValueToday: 0 }, wash: [], recvDay: -1, raidDay: -1, exposeUntil: -1, stole: {}, aidDay: -99 };
+    const b = s.black, d = { rep: 0, known: { stall: false, guishi: false, yanlu: false }, stats: { deals: 0, stall: 0, fenceDay: -1, fenceValueToday: 0 }, wash: [], recvDay: -1, raidDay: -1, exposeUntil: -1, stole: {}, shelf: {}, aidDay: -99 };
     Object.keys(d).forEach((k) => { if (b[k] === undefined) b[k] = d[k]; });
     return b;
   }
@@ -310,7 +310,19 @@ window.SHL_BLACK = (function () {
   let drugOn = false;
   function stealP(drugged) { const St = C.STEAL; const p = clamp(St.a + St.kShen * (K.attrVal('shen') - 10) + St.kTou * K.profLv('tou'), St.lo, St.hi); return drugged ? Math.min(0.95, p + St.drug) : p; }
   function stealKey() { const s = S(); return s.townTab || 'street:' + s.loc; }
-  function stealDone() { return X().stole[stealKey()] === wday(); }
+  function stealDone() { return X().stole[stealKey()] === wday(); }   // UIC-T1（ask-dev-steal 定版）：只剩扒錢袋每街每日 1 次；店鋪不限次
+  // 店主收架：該店一被發現（不論偷成不成），貨架關到次日 00:00（收架不是關店）
+  function shelfShut(bid) { return X().shelf[bid] === TM.dayOf(S().t); }   // 收架到當天 00:00 為止（不是 wday 的 05:00）
+  function shelfClose(bid) { X().shelf[bid] = TM.dayOf(S().t); }
+  // 店鋪偷東西此刻不行的原因（B17a–d）；null＝可以
+  function stealWhy(B) {
+    const bid = S().townTab;
+    if (!G.isOpen(bid)) return tx(STR.dis.closed, { t: G.nextOpen(bid) === null ? '—' : K.fmtClock(G.nextOpen(bid)) });
+    if (shelfShut(bid)) return STR.dis.shelf;
+    if (!stealRows().length) return tx(STR.dis.cheap, { max: C.STEAL.maxPrice });
+    if (!K.canAdd({ k: 'eq' })) return tx(STR.dis.full, { n: 1 });
+    return null;
+  }
   function stealRows() { if (!S().townTab) return []; return G.shopRows().map((row, i) => ({ row, i, price: G.buyPrice(row) })).filter((o) => o.row.stock > 0 && o.price <= C.STEAL.maxPrice && !G.rowLocked(o.row)); }
   function canStealShop(B) { return !!B && !B.black && C.STEAL.types.includes(B.type) && G.shopRows().length > 0; }
   // target：貨架第幾列（數字）或 'street'
@@ -320,12 +332,13 @@ window.SHL_BLACK = (function () {
     const s = S(), L = LAW(); if (s.dead || s.combat || !L || !canT(target === 'street' ? 'pickpocket' : 'steal') || (wantDrug && !canT('drug'))) return false;
     const bid = s.townTab, B = bid ? D.BUILDINGS[bid] : null;
     if (target === 'street' ? !(s.scene === 'town' && !bid && C.STEAL.towns.includes(s.loc)) : !(s.scene === 'town' && canStealShop(B) && G.isOpen(bid))) return false;
-    if (stealDone()) { K.log(STR.stoleDone, 'bad'); K.emit(); return false; }
+    if (target === 'street' && stealDone()) { K.log(STR.stoleDone, 'bad'); K.emit(); return false; }
+    if (target !== 'street' && shelfShut(bid)) { K.log(STR.dis.shelf, 'bad'); K.emit(); return false; }
     let row = null, idx = -1;
-    if (target !== 'street') { const o = stealRows().find((x) => x.i === +target); if (!o) { K.log(STR.stoleNone, 'bad'); K.emit(); return false; } row = o.row; idx = o.i; }
+    if (target !== 'street') { const o = stealRows().find((x) => x.i === +target); if (!o) { K.log(tx(STR.dis.cheap, { max: C.STEAL.maxPrice }), 'bad'); K.emit(); return false; } row = o.row; idx = o.i; }
     if (row && !K.canAdd(row.it.k === 'eq' ? row.it : { k: row.it.k, n: 1 })) { K.log('行囊滿了。', 'bad'); K.emit(); return false; }
     const drugged = !!wantDrug && takeDrug();
-    X().stole[stealKey()] = wday();
+    if (target === 'street') X().stole[stealKey()] = wday();
     K.passTime(C.STEAL.hours, { fat: 2 }); if (s.dead) return K.commit(); // 下手、等時機：半小時（規格沒寫，取值）
     const ok = K.rnd() < stealP(drugged);
     let what = '';
@@ -344,6 +357,7 @@ window.SHL_BLACK = (function () {
     // v2 前置（?art=3e）：改用 K.crimeU 的世界擲骰（罪名＋目標＋第幾次），照樣先抽掉一個 S.rng（後面的擲骰序列跟原本一樣）；公式不變
     const det = !ok || (K.v2 ? (K.rnd(), K.crimeU('steal', stealKey(), 1)[0]) : K.rnd()) < L.pDetect({ loc: s.loc, stealOk: true }) * (drugged ? C.STEAL.drugDetect : 1);
     if (det) {
+      if (bid) shelfClose(bid);   // UIC-T1：被發現＝這家今天收架（加派仍是 stealAfter 的事件，偵測公式不加倍率）
       // 善惡照偷竊（輕惡）只在被發現時算（mumi 12:55／Q-STEAL C：沒被發現不扣善惡）；通緝不在這裡加，被發現時走盤查（說服、賄賂、逃跑、動手、認罪）
       L.act('steal', { jur: 'none', bld: bid || undefined });
       if (drugged) { L.act('drug_spiked', { jur: 'none', seen: true }); rule('xh_poison'); }
@@ -559,7 +573,7 @@ window.SHL_BLACK = (function () {
     if (B.black === 'guishi') h += b('open', STR.panel, false, 'black-panel');
     if (B.type === 'scout' || (B.need && DK() && !DK().needOk(B.need))) h += b('scout', STR.scout, false, 'black-scout'); // DEV-DARK-b：後巷三棟沒開門時照舊偵察
     if (B.black === 'stall' && gangN() > 0) h += b('tribute', STR.gang.tribute, false, 'black-tribute');
-    if (canStealShop(B)) h += b('open', STR.stealBtn, stealDone(), 'black-steal');
+    if (canStealShop(B)) h += b('open', STR.stealBtn, false, 'black-steal');
     if (bid === 'px_quarter' && famTags()) h += b('ret', STR.ret, false, 'black-ret');
     if (bid === 'dy_inn' && !x.known.yanlu) h += b('ask', STR.ask, false, 'black-ask');
     if ((bid === 'hy_board' || bid === 'yc_nest') && x.known.guishi) h += b('expose', STR.expose, x.exposeUntil >= wday(), 'black-expose');
@@ -579,11 +593,12 @@ window.SHL_BLACK = (function () {
     // 偷東西
     let h = '<h2 data-testid="black-title">' + tx(STR.stealTitle, { name: B.name }) + '</h2><div class="jbody">';
     const n = drugN();
-    h += '<p class="sub">' + tx(STR.stealNote, { p: pct(stealP(drugOn && n > 0)) }) + '・被發現時盤查</p>';
+    const why = stealWhy(B);
+    h += '<p class="sub" data-testid="steal-hint">' + STR.stealNote + '</p>';   // UIC-T1：偷提示行固定 B19f，不寫任何 %
+    if (why) h += '<p class="sub red" data-testid="steal-why">' + esc(why) + '</p>';
     h += '<div class="lawacts">' + (n ? '<button class="evopt' + (drugOn ? ' gold' : '') + '" data-a="black" data-v="drug" data-testid="black-drug">' + (drugOn ? tx(STR.drugOn, { n }) : STR.drugOff) + '<span>點一下切換</span></button>' : '<button class="evopt dis" disabled>' + STR.drugNone + '<span></span></button>') + '</div>';
     const rows = stealRows();
-    if (!rows.length) h += '<p class="sub">' + STR.stoleNone + '</p>';
-    h += '<div class="lawacts">' + rows.slice(0, 12).map((o) => '<button class="evopt' + (stealDone() ? ' dis' : '') + '"' + (stealDone() ? ' disabled' : '') + ' data-a="black" data-v="steal:' + o.i + '" data-testid="black-steal-' + o.i + '">' + esc(G.itemName(o.row.it)) + '<span>架上 ' + o.price + ' 兩</span></button>').join('') + '</div>';
+    h += '<div class="lawacts">' + rows.slice(0, 12).map((o) => '<button class="evopt' + (why ? ' dis' : '') + '"' + (why ? ' disabled' : '') + ' data-a="black" data-v="steal:' + o.i + '" data-testid="black-steal-' + o.i + '">' + esc(G.itemName(o.row.it)) + '<span>架上 ' + o.price + ' 兩</span></button>').join('') + '</div>';
     return h + '</div>';
   }
   function guishiHtml(st, B) {
@@ -641,7 +656,7 @@ window.SHL_BLACK = (function () {
 
   const api = {
     C, X, AMB, markOf, dirty, isDark, isContra, cargo, mkItem, loot, countMark, takeMark, seizeContra, baseVal, settle, tierOf,
-    buysHere, capQty, beforeSell, afterSell, darkPrice, addRep, peddlerSold, depart, arrive, toMap, enterBld, noSale, checkP, stealP, steal, ambush, openAmb, choose,
+    buysHere, capQty, beforeSell, afterSell, darkPrice, shelfShut, shelfClose, stealWhy, addRep, peddlerSold, depart, arrive, toMap, enterBld, noSale, checkP, stealP, steal, ambush, openAmb, choose,
     jailBtn, jailEscape, washIn, washOut, buyRecipe, payH, job, fixBlack, expose, returnTags, askYanlu, scout, toAlley, toStreet, unlockYanlu, rule,
     townHtml, bldBtn, wildHtml, overlayHtml, uiAct, drug, lastP: null,
   };
