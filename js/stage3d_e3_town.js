@@ -179,6 +179,7 @@
       else if (k === 'standee') out.push(['board', q.x, q.z]);
       else if (k === 'booth') out.push(['booth', q.x, q.z]);
       else if (k === 'barrier') out.push(['barrier', q.x, q.z]);
+      else if (k === 'cookstove' || k === 'medstove') out.push([k, q.x, q.z]);   // gdtown2：稅卡灶台（js/stage3d_e3_camp.js SD.PROPS.cookstove）、藥爐（js/stage3d_camp.js PR.medstove）；面南＝零件本來的方向
     });
     (LY.shacks || []).forEach((q) => out.push(['shack', PR[q.id].x, PR[q.id].z]));
     out.push(['ore'].concat(dc('hy_smith', -2.9, 0.6)), ['lion'].concat(dc('hy_board', -1.2, 0.5)), ['lion'].concat(dc('hy_board', 1.2, 0.5)),

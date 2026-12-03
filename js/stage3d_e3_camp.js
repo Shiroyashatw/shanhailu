@@ -9,6 +9,14 @@
   const L3 = window.SHL_LOCAL3D, X = L3 && L3._x, SD = window.SHL_STAGE3D_DATA;
   if (!X || !X.E3 || !SD || !SD.AREA.huiyao.lay80 || !X.move) return;
   const A = SD.AREA.huiyao, LY = A.lay44, G = () => window.SHL, SX = () => window.SHL_SITES;
+  // gdtown2：稅卡灶台（v2.0.6 props.gd11_cookstove.parts；現有幾何：座身、後擋＝爐棚的磚，鍋＝火塘 kettle，火口＝藥爐縫火、不投影、不加光）。面南（火口在 +z）
+  const CSTOVE = { body: [0.85, 0.5, 0.7, 0.25], back: [0.85, 0.28, 0.18, 0.64, -0.26], pot: [0.24, 0.18, 0.28, 8, 0.64], mouth: [0.28, 0.16, 0.04, 0.22, 0.36], fire: 0xff6a20 };
+  SD.PROPS.cookstove = (c) => {
+    const { T, add, mesh, matC, phong, W } = c, br = matC("cook:brick", () => phong({ map: c.rep("brick") })), K = CSTOVE;
+    add(mesh(c.boxU(K.body[0], K.body[1], K.body[2]), br), 0, K.body[3], 0); add(mesh(c.boxU(K.back[0], K.back[1], K.back[2]), br), 0, K.back[3], K.back[4]);
+    add(mesh(new T.CylinderGeometry(K.pot[0], K.pot[1], K.pot[2], K.pot[3]), matC('cook:kettle', () => phong({ color: 0x2a2c30, specular: 0x444444, shininess: 25 }))), 0, K.pot[4], 0);
+    const fm = phong({ color: 0x3a1408, emissive: new T.Color(K.fire), emissiveIntensity: 1 }); add(mesh(new T.BoxGeometry(K.mouth[0], K.mouth[1], K.mouth[2]), fm, false), 0, K.mouth[3], K.mouth[4]); W.fires.push(fm);
+  };
   const cell = (id) => (LY.interactables.find((q) => q.id === id) || {}).cell;
   // 每一件：id（JSON interactables）、site、做什麼（camp 件看 kind；建築看 bld；看稅卡看 act）
   const ITEMS = [];
