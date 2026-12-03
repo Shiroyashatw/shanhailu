@@ -17,12 +17,14 @@
     add(mesh(new T.CylinderGeometry(K.pot[0], K.pot[1], K.pot[2], K.pot[3]), matC('cook:kettle', () => phong({ color: 0x2a2c30, specular: 0x444444, shininess: 25 }))), 0, K.pot[4], 0);
     const fm = phong({ color: 0x3a1408, emissive: new T.Color(K.fire), emissiveIntensity: 1 }); add(mesh(new T.BoxGeometry(K.mouth[0], K.mouth[1], K.mouth[2]), fm, false), 0, K.mouth[3], K.mouth[4]); W.fires.push(fm);
   };
-  const cell = (id) => (LY.interactables.find((q) => q.id === id) || {}).cell;
   // 每一件：id（JSON interactables）、site、做什麼（camp 件看 kind；建築看 bld；看稅卡看 act）
   const ITEMS = [];
   ['gd12', 'gd11'].forEach((site) => ['fire', 'wood', 'look', 'track0'].forEach((k) => ITEMS.push({ id: site + ':' + k, site, k })));
   ITEMS.push({ id: 'hut_gd12_stall:market', site: 'gd12', bld: 'gd12_0', box: 0 }, { id: 'hut_gd12:bone', site: 'gd12', bld: 'gd12_1', box: 1 }, { id: 'gd11:act_look', site: 'gd11', act: 'look' });
-  ITEMS.forEach((it) => { it.cell = cell(it.id); it.name = (LY.interactables.find((q) => q.id === it.id) || {}).name; });
+  // gdtown2：稅卡灶台＝野外營火的烹食面板（openCraft peng）、藥爐＝野外的藥爐面板（openFurnace）；條件照野外（營火、身上的藥爐）。站 JSON 互動格（approach）才做
+  ITEMS.push({ id: 'gd11:cookstove', site: 'gd11', k: 'cookstove' }, { id: 'gd11:medstove', site: 'gd11', k: 'medstove' });
+  ITEMS.forEach((it) => { const q = LY.interactables.find((x) => x.id === it.id) || {}, P = q.prop && LY.props.find((x) => x.id === q.prop); it.cell = q.cell; it.name = q.name;
+    if (P) { const f = P.footprint, x0 = f.c0 - LY.O[0], z0 = f.r0 - LY.O[1]; it.fb = [x0, P.base_y, z0, x0 + f.w, P.base_y + P.height, z0 + f.d]; } });   // 點擊框＝JSON 佔地×高
   // 火塘的小選單（同荒野火塘選單的四件：生火／添柴、烹食、露宿；烹食＝營火的烤肉乾糧，跟荒野行動列下方那張卡同一個 craft）
   const COOK = 'r_ra';
   const lit = (site) => { const S = G().state; return !!S.fire && S.fireAt === site; };
@@ -32,14 +34,15 @@
       { k: 'cook', label: R.name, note: lit(site) ? R.eff : '需營火', off: !lit(site) || G().countItem(R.mat) < R.n }, { k: 'campSleep', label: '露宿', note: lit(site) ? '夜警' : '沒有火・回復減半' }];
   }
   const DO = { lightFire: (g) => g.lightFire(), addWood: (g) => g.addWood(1), campSleep: (g) => g.campSleep(), cook: (g) => g.craft(COOK),
-    wood: (g) => g.gatherWood(), look: (g) => g.explore(), track0: (g) => g.gather('track') };
+    wood: (g) => g.gatherWood(), look: (g) => g.explore(), track0: (g) => g.gather('track'), cookstove: (g) => g.openCraft('peng'), medstove: (g) => g.openFurnace() };
 
   const C3 = () => { const C = X.cur(); return C && C.W && C.W.a === 'huiyao' && C.W.A.lay80 && C.S.scene === 'town' && C.S.loc === 'huiyao' && !C.S.townTab ? C : null; };
   const out = { items: ITEMS, last: null };
   // 做：借那個地點的野外情境（js/sites.js atSite）
   function act(it, k) {
     const run = it.bld ? (g) => g.setTab(it.bld) : it.act ? () => SX().act(it.act) : DO[k || it.k];
-    const ok = SX().atSite(it.site, run);
+    const pin = X.move.pcCell(), ok = SX().atSite(it.site, run);
+    if (ok && G().state.siteHome) out.pin = pin;   // gdtown2：面板開著時畫的是那個地點（主角擺到地點站位）；回到鎮上時放回原本站的互動格
     out.last = { id: it.id, k: k || it.k || it.bld || it.act, ok };
     return ok;
   }
@@ -67,11 +70,13 @@
   // 點擊框：每一件一個 DOM 框（蓋在物件的螢幕矩形上；跟著鏡頭 --cx／--cy 平移，同採集點）
   function boxOf(W, it) {
     const H = W.hit, J = SD.INTER.huiyao[it.site];
+    if (it.fb) return it.fb;
     if (it.k) { const o = H && H.town3 && H.town3[it.site] && H.town3[it.site][it.k]; return o && o.box; }
     return it.bld ? J.blds[it.box] : J.spot;
   }
   X.onLayout.push((C) => {
     if (!C3()) { closeMenu(); return; }
+    if (out.pin) { const q = out.pin; out.pin = null; L3._move.teleport(q[0], q[1]); }
     const W = C.W, el = C.el;
     ITEMS.forEach((it) => {
       const b = boxOf(W, it); if (!b) return;

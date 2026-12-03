@@ -83,4 +83,24 @@ function acts() {
   );
   return L;
 }
-module.exports = { acts, compare, runOne, EXCL };
+// ---- gdtown2：稅卡灶台（野外營火的烹食面板）、藥爐（野外的藥爐面板）。面板開著時鎮內入口不回鎮（sites.js back），面板裡的動作照野外那條；關面板才回 ----
+// 條件照野外：烹食要營火（行腳鍋要營火＋鍋）、藥爐要身上帶藥爐＋營火。after 裡是面板上的按鈕（ui.js crAdd／crMethod／crBrew／crTaste／furnFill／furnBrew…呼叫的同一個函式），最後關面板
+function acts2() {
+  const site = 'gd11', fire = (ctx, w) => { lit(ctx); if (w === 'town') ctx.S.fireAt = site; };
+  const close = (G) => { if (G.state.overlay) G.setOverlay(G.state.overlay); };
+  const CR = (G) => G.Craft;
+  return [
+    { id: 'gd11:cookstove 烹食面板（沒火：開了也做不了）', site, prep: (ctx) => give(ctx.G, 'meat', 1), run: (G) => G.openCraft('peng'), after: (G) => { CR(G).add('peng', 'meat', 1); CR(G).brew('peng'); close(G); } },
+    { id: 'gd11:cookstove 放料＋工法烤＋做', site, prep: (ctx, w) => { give(ctx.G, 'meat', 2); fire(ctx, w); }, run: (G) => G.openCraft('peng'), after: (G) => { CR(G).add('peng', 'meat', 2); CR(G).setLead('peng', 'none'); CR(G).setMethod('peng', 'kao'); CR(G).brew('peng'); close(G); } },
+    { id: 'gd11:cookstove 點食單自動填（烤肉乾糧）＋做', site, prep: (ctx, w) => { give(ctx.G, 'meat', 1); fire(ctx, w); }, run: (G) => G.openCraft('peng'), after: (G) => { CR(G).fill('peng', 'r_ra'); CR(G).brew('peng'); close(G); } },
+    { id: 'gd11:cookstove 燻（調味鹽）', site, prep: (ctx, w) => { give(ctx.G, 'meat', 3); give(ctx.G, 'salt', 1); fire(ctx, w); }, run: (G) => G.openCraft('peng'), after: (G) => { CR(G).add('peng', 'meat', 3); CR(G).setLead('peng', 'salt'); CR(G).setMethod('peng', 'xun'); CR(G).brew('peng'); close(G); } },
+    { id: 'gd11:cookstove 行腳鍋煮（山藥＋肉）', site, prep: (ctx, w) => { give(ctx.G, 'pot_walk', 1); give(ctx.G, 'yam', 2); give(ctx.G, 'meat', 1); fire(ctx, w); }, run: (G) => G.openCraft('peng'), after: (G) => { CR(G).setMethod('peng', 'zhu'); CR(G).add('peng', 'yam', 2); CR(G).add('peng', 'meat', 1); CR(G).brew('peng'); close(G); } },
+    { id: 'gd11:cookstove 拿回、清空、嚐一口', site, prep: (ctx, w) => { give(ctx.G, 'meat', 3); give(ctx.G, 'yam', 1); fire(ctx, w); }, run: (G) => G.openCraft('peng'), after: (G) => { CR(G).add('peng', 'meat', 2); CR(G).take('peng', 0); CR(G).add('peng', 'yam', 1); CR(G).clear('peng'); CR(G).taste('peng', 'yam', 'white'); close(G); } },
+    { id: 'gd11:medstove 打開（身上沒藥爐）', site, prep: (ctx, w) => fire(ctx, w), run: (G) => G.openFurnace() },
+    { id: 'gd11:medstove 行腳藥爐沒火', site, prep: (ctx) => give(ctx.G, 'stove', 1), run: (G) => G.openFurnace(), after: close },
+    { id: 'gd11:medstove 點圖譜填料（金創藥水，藥引水＝身上的水囊）＋煉', site, prep: (ctx, w) => { give(ctx.G, 'stove', 1); give(ctx.G, 'herb_zx', 2); give(ctx.G, 'waterskin', 1); fire(ctx, w); }, run: (G) => G.openFurnace(), after: (G) => { G.furnaceFill('r_hp'); G.furnaceBrew(); close(G); } },
+    { id: 'gd11:medstove 自由配（放料＋藥引＋火候＋煉）', site, prep: (ctx, w) => { give(ctx.G, 'stove', 1); give(ctx.G, 'leaf_qx', 1); give(ctx.G, 'blood_moss', 1); give(ctx.G, 'honey', 1); fire(ctx, w); }, run: (G) => G.openFurnace(), after: (G) => { G.furnaceAdd('leaf_qx', 1); G.furnaceAdd('blood_moss', 1); G.furnaceLead('honey'); G.furnaceMethod(Object.keys(G.Craft.K('yao').methods)[0]); G.furnaceBrew(); close(G); } },
+    { id: 'gd11:medstove 拿回、清空、嚐一口', site, prep: (ctx, w) => { give(ctx.G, 'stove', 1); give(ctx.G, 'vine_du', 3); fire(ctx, w); }, run: (G) => G.openFurnace(), after: (G) => { G.furnaceAdd('vine_du', 2); G.furnaceTake(0); G.furnaceAdd('vine_du', 1); G.furnaceClear(); G.furnaceTaste('vine_du', 'white'); close(G); } },
+  ];
+}
+module.exports = { acts, acts2, compare, runOne, EXCL };

@@ -347,6 +347,7 @@ window.SHL_SITES = (function () {
     const s = S(), h = s && s.siteHome; if (!h) return false;
     if (s.loc !== h.id) { s.siteHome = null; return false; }   // 去了別處（地圖、趕路）：不再拉回
     if (s.scene !== 'wild' || s.dead || s.event || s.loot) return false;   // 建築面板、仗、事件還沒完
+    if (s.overlay && (s.overlay === 'furnace' || G().craftSkOf(s.overlay))) return false;   // gdtown2：灶台的烹食面板、藥爐面板開著（面板裡放料、煉都照野外那條），關了才回
     s.scene = 'town'; s.loc = h.home; s.siteHome = null; return false;
   }
 
