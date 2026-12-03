@@ -549,6 +549,16 @@
 
   // 擺件
   const TUFT = {};
+  // layout80：燈柱（JSON lamps post:true）一種一個 InstancedMesh：方柱 2.6、橫臂 0.56；燈籠掛在臂端（lantern → 正交區的 instOf）
+  function postsI(W, A, pal) {
+    const dark = matC(W, 'dark2', () => phong({ color: 0x2a1e14 })), P = A.posts, m4 = new T.Matrix4();
+    [[new T.BoxGeometry(0.14, 2.6, 0.14), 0, 1.3], [new T.BoxGeometry(0.56, 0.07, 0.07), 0.24, 2.52]].forEach(([g, dx, y]) => {
+      const im = new T.InstancedMesh(g, dark, P.length); im.castShadow = true; im.receiveShadow = true;
+      P.forEach((q, i) => { const s = snap(A, q[0], q[1]); im.setMatrixAt(i, m4.makeTranslation(s[0] + dx, hAt(W, q[0], q[1]) + y, s[1])); });
+      im.instanceMatrix.needsUpdate = true; im.userData.posts = 1; W.scene.add(im);
+    });
+    P.forEach((q) => { const s = snap(A, q[0], q[1]); lantern(W, W.scene, s[0] + 0.46, hAt(W, q[0], q[1]) + 2.5, s[1], 1.5, pal); });
+  }
   function prop(W, A, pal, p, seed, flat) {   // flat：不墊地面高低（別的物件裡的零件，座標是自己的）
     const [k0] = p, [x, z] = snap(A, p[1], p[2]), k = (W.style.propMap || {})[k0] || k0, G = new T.Group(); G.position.set(x, 0, z);   // DEV-ART3-d：風格表可以把擺件換成這裡的（樹→松、草→枯草…）
     const tilt = A.cam.pitch * Math.PI / 180, add = (m, px, py, pz) => { m.position.set(px || 0, py || 0, pz || 0); G.add(m); return m; };
@@ -594,6 +604,8 @@
         add(mesh(cylU(0.18, 0.22, r * 0.9, 6), br), r * 0.2, r * 1.9, 0);
         const fm = phong({ color: 0x3a1408, emissive: new T.Color(0xff6a20), emissiveIntensity: 1 }); add(mesh(new T.BoxGeometry(r * 0.5, r * 0.4, 0.05), fm, false), 0, r * 0.24, r * 1.06); W.fires.push(fm); break; }
       case 'shack': { const B = { w: 2.7, d: 2.1, h: 1.9, wall: 'wood', roof: ['shed', 0.9, 0.3], tile: 'plank', posts: 'wood', door: 'plain', wins: 1 }; const hs = house(W, Object.assign({ x: 0, z: 0 }, B), pal, seed); G.add(hs.g); const ld = add(standee(ART.standTex('laundry', pal), 2.4, 1.65), 2.1, 0, 0.8); if (A.cam.ortho) { ld.rotation.y = BY; ld.scale.set(16 / PLh(A.cam), 16 / PLv(A.cam), 1); } break; }
+      case 'barrier': { postM(1.2, 0, -1.4, dark); postM(1.2, 0, 1.4, dark); const c = ART.cnv(32, 4), g = c.getContext('2d'); for (let i = 0; i < 32; i += 4) { g.fillStyle = (i / 4) % 2 ? '#d8cdb5' : '#a8332a'; g.fillRect(i, 0, 4, 4); } add(mesh(new T.BoxGeometry(0.12, 0.12, 3.2), phong({ map: tx(c, true) })), 0, 1.0, 0); break; }   // layout80：稅卡橫木（南北向，JSON tax_barrier）
+      case 'booth': { const bt = { w: 2.6, d: 2.4, h: 2.0, wall: 'wood', roof: ['overhang', 0.75, 0.25], tile: 'tile', posts: 'wood', door: 'plain', wins: 1 }, hs = house(W, Object.assign({ x: 0, z: 0 }, bt), pal, seed); G.add(hs.g); postM(3.0, -1.6, 1.0, dark); add(standee(ART.standTex('star', pal), 1.1, 1.7), -1.0, 1.3, 1.02); break; }   // layout80：稅卡小屋（JSON taxbooth）
       case 'toll': { postM(1.2, -1.4, 0, dark); postM(1.2, 1.4, 0, dark); const c = ART.cnv(32, 4), g = c.getContext('2d'); for (let i = 0; i < 32; i += 4) { g.fillStyle = (i / 4) % 2 ? '#d8cdb5' : '#a8332a'; g.fillRect(i, 0, 4, 4); } add(mesh(new T.BoxGeometry(3.0, 0.16, 0.16), phong({ map: tx(c) })), 0, 1.1, 0);
         const bt = { w: 2.0, d: 1.6, h: 2.0, wall: 'wood', roof: ['overhang', 0.75, 0.25], tile: 'tile', posts: 'wood', door: 'plain', wins: 1 }, hs = house(W, Object.assign({ x: 0, z: 0 }, bt), pal, seed); hs.g.position.set(0.7, 0, -1.9); G.add(hs.g);
         postM(3.0, -1.6, -0.4, dark); add(standee(ART.standTex('star', pal), 1.1, 1.7), -1.0, 1.3, -0.38); break; }
@@ -772,6 +784,8 @@
     else if (A.batch) { const PG = new T.Group(); (A.props || []).forEach((p, i) => PG.add(prop(W, A, pal, p, i + 1))); scene.add(bake(PG)); }   // DEV-ART3-i：擺件多的地方整批併（同材質一次畫）
     else (A.props || []).forEach((p, i) => scene.add(prop(W, A, pal, p, i + 1)));
     if (HG.children.length) scene.add(bake(HG, true));
+    if (A.posts) postsI(W, A, pal);   // layout80：燈柱 InstancedMesh（柱、臂各一個；燈籠照舊走 instOf）
+    (A.stallLamps || []).forEach((q) => lantern(W, scene, q[0], hAt(W, q[0], q[1]) + 1.5, q[1], 1.2, pal));   // 行商擺位燈籠：只掛燈籠、不立柱
     W.ownG = {}; Object.keys(A.owned || {}).forEach((id, j) => { let G = new T.Group(); A.owned[id].forEach((p, i) => G.add(prop(W, A, pal, p, 300 + j * 20 + i))); if (O3) G = bake(G); if (O3 && X.sun) G.traverse((m) => (m.castShadow = false)); W.ownG[id] = G; scene.add(G); });   // v2 前置 2：攤上的貨不投影（開關店不觸發陰影重畫；一天只在換時段重畫 4 次）   // DEV-ART3-f：那一棟開著才擺出來
     Object.keys(A.spots).forEach((id, i) => { const s = A.spots[id]; if (s.prop) { scene.add(prop(W, A, pal, [s.prop, s.at[0], s.at[1]], 50 + i)); W.spotTop[id] = s.prop === 'toll' ? 3.2 : 3.0; } else if (s.top) W.spotTop[id] = s.top; });
     DEDUP = null;
@@ -783,11 +797,12 @@
     const sun = W.sun = new T.DirectionalLight(0xffffff, 1); sun.castShadow = true;
     // DEV-ART3-d：太陽固定照著整片地（不跟鏡頭走），影子只在時辰、天候或擋光的東西變了才重算（draw 的 shadowSig）
     sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 110 }); sun.shadow.bias = -0.0012; sun.shadow.normalBias = 0.04;   // 一格約 0.025 單位
+    const SC = A.shadowCam; if (SC) { Object.assign(sun.shadow.camera, { left: -SC.half, right: SC.half, top: SC.half, bottom: -SC.half, near: SC.near, far: SC.far }); sun.shadow.bias = SC.bias; sun.shadow.normalBias = SC.nb; W.sunDist = SC.dist; }   // layout80：光相機照 JSON shadow（整張 80×96）
     W.sunAt = [Gd.x0 + Gd.w / 2, Gd.z0 + Gd.d / 2]; sun.target.position.set(W.sunAt[0], 0, W.sunAt[1]); scene.add(sun); scene.add(sun.target); sun.target.updateMatrixWorld();
     // 點光只記強度（測試與火塘用）、不進場景的光：真正的燈光在燈光圖（lampMap）與兩盞會動的（主角的燈、火塘）
     A.lights.forEach((l) => { const p = new T.PointLight(l[3], 0, l[5] * (A.reach || 1), 1.2); p.position.set(l[0], l[1], l[2]); p.userData = { base: l[4], flick: !!l[6] }; p.visible = false; scene.add(p); W.lights.push(p); });
     W.pcLamp = new T.PointLight(0xffb070, 0, 6.5, 1.4); W.pcLamp.visible = false; scene.add(W.pcLamp);
-    W.lampTex = lampMap(W);
+    const t0 = performance.now(); W.lampTex = lampMap(W); W.lampMs = [performance.now() - t0];   // layout80：量 uLamp 烘圖時間（建場景；關店重烘的另記在 lampMs）
     // 人腳下的一團淡影（人不投真影：影子貼圖不必每幀重算）
     W.blobMat = new T.MeshBasicMaterial({ map: tx(ART.dotTex('#000000', true)), color: 0x000000, transparent: true, opacity: 0.42, depthWrite: false });
     W.blobs = [];
@@ -954,7 +969,7 @@
     Object.keys(W.shutters).forEach((id) => (W.shutters[id].visible = !!sh[id]));
     Object.keys(W.ownG).forEach((id) => (W.ownG[id].visible = !sh[id]));
     const m = SD.MOOD[W.phase] || SD.MOOD.day; Object.keys(W.bwin).forEach((id) => W.bwin[id].forEach((mt) => (mt.emissiveIntensity = sh[id] ? 0 : m.win)));
-    if (A.shut) { if (W.lampTex) W.lampTex.dispose(); W.lampTex = lampMap(W); }
+    if (A.shut) { if (W.lampTex) W.lampTex.dispose(); const t0 = performance.now(); W.lampTex = lampMap(W); (W.lampMs || (W.lampMs = [])).push(performance.now() - t0); }   // layout80：關店重烘也量
   }
 
   // ================== 鏡頭、投影 ==================
@@ -1086,6 +1101,7 @@
     raf = 0; if (!CUR || !MOUNTED || !S3.fx) return;
     if (X.folk.step(now)) dirty = true;   // DEV-ART3-e：鎮民進出、門、站著的人
     const busy = X.onFrame.reduce((q, f) => f(now) || q, false);   // DEV-ART3-g：採集、生火的演出（ui_local3d_hit.js）在播就每幀畫
+    if (!CUR) return;   // layout80：走到後開面板（砧→製作）或踩稅卡去地圖＝這一幀裡就離開了畫面
     const W = CUR.W, O = W.A.cam.ortho;
     if (O && !WALK && W.camGo) { camAt(W, CUR.C.h, W.pc.position.x, W.pc.position.z, clamp((now - (W.camLast || now)) / 1000, 0, 0.1)); if (W.camGo) walkLayout(); else layout(); dirty = true; }   // B1：走完了鏡頭還在緩動
     W.camLast = now;

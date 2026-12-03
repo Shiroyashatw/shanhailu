@@ -23,7 +23,7 @@
     detect: { susDecayPerGameMin: 0.02, susDecayBrokenPerGameMin: 0.04, omenMinSec: 1.0, robOmenSec: 1.5 },   // ②-8（V2 已驗；本輪只放入口）
     shop: { warnMin: 30, urgeMin: 5, stayGraceMin: 5 },   // ②-10
     crowd: { N_NORMAL: 14, N_HARD: 24, bandGuard: 8, bandAdult: 6, cullBandCells: 6 },   // §15.5：一屏常態／硬上限（舊 24／40 作廢）；人數規則屬③，本輪只集中成常數
-    map: { walkable: 2140, w: 66, h: 54, whistleR: 18, doorToCounter: 7, guardToCounterSec: 6.74 },   // ②-12（驗收對照值）
+    map: SD.AREA.huiyao.lay80 ? { walkable: 6161, w: 80, h: 96, whistleR: 18, doorToCounter: 7, guardToCounterSec: 6.74 } : { walkable: 2140, w: 66, h: 54, whistleR: 18, doorToCounter: 7, guardToCounterSec: 6.74 },   // layout80：可走 6,161（town-v2-validate.json）   // ②-12（驗收對照值）
     pace: { walker: 0.75, patrol: 0.92, chase: 5.0, alert: 2.2 },   // ②-4 路人／巡邏／追擊／警戒 格／秒（③④ 用；本輪只宣告）
     // 9.7 W6：移動與互動鍵集中一張表（之後設定頁可重綁）
     KEYMAP: { up: ['w', 'arrowup'], down: ['s', 'arrowdown'], left: ['a', 'arrowleft'], right: ['d', 'arrowright'], interact: ['e'], menu: ['f'], cycle: ['tab', 'q'], pause: ['p'], confirm: ['enter', '1'], cancel: ['escape', '2'], g2: { '1': 'putback', '2': 'leave', '3': 'other' } },

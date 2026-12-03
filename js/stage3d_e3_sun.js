@@ -13,7 +13,7 @@
 (function () {
   const L3 = window.SHL_LOCAL3D, X = L3 && L3._x, SD = window.SHL_STAGE3D_DATA, S3 = window.SHL_STAGE3D;
   if (!X || !X.E3 || !SD || !SD.AREA.huiyao.lay44 || !window.SHL_E3_JSON) return;
-  const LY = SD.AREA.huiyao.lay44, IN = window.SHL_E3_JSON(SD.AREA.huiyao.lay66 ? 'data/stage1/gd05-smith-interior-v2.json' : 'data/stage1/gd05-smith-interior.json'), ATL = window.SHL_E3_JSON('data/stage1/atlas/resident_atlas.json');
+  const LY = SD.AREA.huiyao.lay44, IN = window.SHL_E3_JSON(SD.AREA.huiyao.lay80 ? 'data/stage1/interior-smith-v2.2.json' : 'data/stage1/gd05-smith-interior.json'), ATL = window.SHL_E3_JSON('data/stage1/atlas/resident_atlas.json');
   const PRM = window.SHL_E3_JSON('data/stage1/stage1-params.json'), FL = PRM.figure_light_v2;   // TA stage1-params v1.2（9232eed）：uFigGain、亮圈 k 與後製前色從這裡讀
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, f) => a + (b - a) * f;
   // ---- 開關／常數（TA §10.2、§10.4；走這張表，不寫死在各處） ----
@@ -210,7 +210,7 @@
     W.tintScene = c.toArray(); W.tintFig = TINTC.value.toArray();
   }
   function aim(W, dir) {   // 換主光向量：位置、R3 的深度換算、陰影圖重畫一次、CPU 格表重建
-    W.sunDir = dir.slice(); W.sun.position.set(W.sunAt[0] + dir[0] * 50, dir[1] * 50, W.sunAt[1] + dir[2] * 50);
+    W.sunDir = dir.slice(); W.sun.position.set(W.sunAt[0] + dir[0] * (W.sunDist || 50), dir[1] * (W.sunDist || 50), W.sunAt[1] + dir[2] * (W.sunDist || 50));
     const c = W.sun.shadow.camera, U = W.shU; if (U) U.value.y = (c.far - c.near) * Math.sqrt(1 - dir[1] * dir[1]);
     S3.shadowNow(); stats.redraw++; W.shRedraw = (W.shRedraw || 0) + 1;
     if (FADE && FADE.W === W) W.bakeDue = dir; else if (!gpuBake(W)) bake(W, dir);   // 過場中：格表下一幀再烘（陰影圖重畫那一幀不再加探測）
@@ -221,7 +221,7 @@
     const ph = W.phase, sd = SUN[ph] || SUN.day, tgt = sd.d;
     W.sunTint = sd.tint; W.sunDark = CFG.DARK[ph] || 0; W.tintWarm = CFG.TINTC_WARM[ph]; W.figGain = CFG.FIG_GAIN[ph]; tintC(W);
     if (!W.shU) W.shU = U().uShK;
-    if (pre && FADE && FADE.W === W) { if (FADE.b.dir.join() === tgt.join() && !hard) { const to = grab(W); FADE.b = Object.assign(to, { dir: tgt }); put(W, FADE.a, FADE.b, clamp(FADE.t / CFG.SUN_FADE_S, 0, 1)); const d = FADE.swapped ? tgt : FADE.a.dir; W.sunDir = d.slice(); W.sun.position.set(W.sunAt[0] + d[0] * 50, d[1] * 50, W.sunAt[1] + d[2] * 50); fl(W); return; } }   // 過場中又 emit：同一個目標＝接著跑；換了目標＝從現在的樣子重新開始
+    if (pre && FADE && FADE.W === W) { if (FADE.b.dir.join() === tgt.join() && !hard) { const to = grab(W); FADE.b = Object.assign(to, { dir: tgt }); put(W, FADE.a, FADE.b, clamp(FADE.t / CFG.SUN_FADE_S, 0, 1)); const d = FADE.swapped ? tgt : FADE.a.dir; W.sunDir = d.slice(); W.sun.position.set(W.sunAt[0] + d[0] * (W.sunDist || 50), d[1] * (W.sunDist || 50), W.sunAt[1] + d[2] * (W.sunDist || 50)); fl(W); return; } }   // 過場中又 emit：同一個目標＝接著跑；換了目標＝從現在的樣子重新開始
     const same = pre && pre.dir.join() === tgt.join(), wxc = pre && pre.wx !== W.mood[1];
     if (!pre || hard || !S3.fx || CFG.SUN_FADE_S <= 0 || same) {   // 硬切（或同一時段：只有天候變了才重畫一次）
       if (FADE && FADE.W === W) FADE = null;
@@ -231,7 +231,7 @@
     }
     const to = grab(W); to.dir = tgt;
     FADE = { W, a: pre, b: to, t: 0, swapped: false }; stats.fades++;
-    W.sunDir = pre.dir.slice(); put(W, pre, to, 0); W.sun.position.set(W.sunAt[0] + pre.dir[0] * 50, pre.dir[1] * 50, W.sunAt[1] + pre.dir[2] * 50);
+    W.sunDir = pre.dir.slice(); put(W, pre, to, 0); W.sun.position.set(W.sunAt[0] + pre.dir[0] * (W.sunDist || 50), pre.dir[1] * (W.sunDist || 50), W.sunAt[1] + pre.dir[2] * (W.sunDist || 50));
     LAST = performance.now(); fl(W); X.touch();
   }
   function fl(W) { const f = floors(W); W.shU.value.z = f[0]; W.shU.value.w = f[1]; }
@@ -340,10 +340,11 @@
     RL.key = ''; litUpd(W); return { uLit: RL.uLit, uLitR: RL.uLitR, uLitK: RL.uLitK };
   }
   function litUpd(W) {
-    const tb = roomTable(W), key = tb + W.phase; if (!RL.uLit.value || key === RL.key) return; RL.key = key;
+    const tb = roomTable(W), key = tb + W.phase; if (!RL.uLit.value || key === RL.key) return; RL.key = key; const t0 = performance.now();
     const L = IN.lit_map[tb], d = RL.uLit.value.image.data;
     const TW = ROOM.w + 2, TH = ROOM.h + 2; for (let j = 0; j < TH; j++) for (let i = 0; i < TW; i++) { const v = L[clamp(j - 1, 0, ROOM.h - 1)][clamp(i - 1, 0, ROOM.w - 1)]; d[(j * TW + i) * 4] = Math.round(v * 255); d[(j * TW + i) * 4 + 3] = 255; }
     RL.uLit.value.needsUpdate = true; RL.uLitK.value = LITK[W.phase] || 0.3;
+    (stats.litMs || (stats.litMs = [])).push([tb, W.phase, performance.now() - t0]);   // layout80：量 uLit 烘圖時間（建場景、換時段、打烊各一筆）
   }
   X.onLayout.push((C) => { if (C.W.shell) litUpd(C.W); });
 

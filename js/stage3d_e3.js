@@ -138,7 +138,7 @@
   // ---------- B2b：鎮上的走格（佔格表 occupancy：. 與 s 可走；e 台基邊、建築、物件、柵不可走，hover 也不出走格） ----------
   // 點擊優先序最低（人 → 貨 → 架／櫃 → 腳下格）：這一層插在畫布正後面，其他點擊框都疊在它上面。4 向最短路；相鄰兩格高度不同且都不是石階＝崖面不通（move_rule）。
   const LY = A.lay44, OCC = LY && LY.occupancy, HM = LY && LY.heightmap.map((row) => Array.from(String(row), (ch) => (ch >= '0' && ch <= '9' ? +ch : -1))), LH = LY && LY.coords.level_h;   // 高度表的石階 s＝−1
-  const okCell = (c, r) => !!OCC && r >= 0 && r < OCC.length && c >= 0 && c < OCC[0].length && (OCC[r][c] === '.' || OCC[r][c] === 's');
+  const okCell = (c, r) => !!OCC && r >= 0 && r < OCC.length && c >= 0 && c < OCC[0].length && (OCC[r][c] === '.' || OCC[r][c] === 's' || OCC[r][c] === 't');   // layout80：t＝稅卡橫木換場景格（可走，踩上去去地圖）
   const pass = (a, b) => HM[a[1]][a[0]] === HM[b[1]][b[0]] || OCC[a[1]][a[0]] === 's' || OCC[b[1]][b[0]] === 's';
   function gridPath(from, to) {
     const k = (q) => q[0] + ',' + q[1], prev = new Map([[k(from), null]]), Q = [from];

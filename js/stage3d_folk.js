@@ -111,11 +111,13 @@
       }
       st.last = p;
     } else if (st.kind === 'patrol') {
-      const L = F.patrol.loop, i = (st.seed + st.c) % (L.length - 1);   // 圈的頭尾是同一點
+      // layout80（ring：方案 C 環線）：每圈都從同一點起（舊寫法 i＝seed＋c 每圈往前挪一格＝圈頭瞬移一段）；停留秒數照 JSON；兩人的亂數同一串（只看第幾圈）→ 每圈一樣長，半圈的相位差不會漂掉
+      const L = F.patrol.loop, ring = !!F.patrol.ring, i = ring ? 0 : (st.seed + st.c) % (L.length - 1), rp = ring ? ART.rng(st.c * 131 + 7) : r;   // 圈的頭尾是同一點
       for (let k = 0; k < L.length - 1; k++) {
         const a = N.ix[L[(i + k) % (L.length - 1)]], b = N.ix[L[(i + k + 1) % (L.length - 1)]];
         walk(seg(N.P[a], N.P[b]), st.sp);
-        const f = F.patrol.stops[N.ids[b]]; if (f) add('stop', 1500 + r() * 1500, { face: f, at: N.P[b] });
+        const f = F.patrol.stops[N.ids[b]], dw = ring && F.patrol.dwell && F.patrol.dwell[N.ids[b]];
+        if (f) add('stop', dw ? dw[0] + (dw.length > 1 ? rp() * (dw[1] - dw[0]) : 0) : 1500 + r() * 1500, { face: f, at: N.P[b] });
       }
     } else {
       const K = F.kinds[st.kind], ex = F.exits, from = N.ix[ex[Math.floor(r() * ex.length)]], to = N.ix[ex[Math.floor(r() * ex.length)]], sp = st.sp * (K.pace || 1);
@@ -190,6 +192,7 @@
         // 起點：fx=0 站在第一個停留點；時辰剛跳過（fresh）走在去第一站的路上（看得出往店門走）；其餘散在這一圈的任一處
         const ph = +e.getAttribute('data-ph') || 0, first = st.legs.findIndex((L) => L.k === 'stop'), w0 = st.legs.findIndex((L) => L.k === 'walk'), L0 = st.legs[w0];
         st.t0 = ms - (!S3.fx ? (first >= 0 ? st.legs[first].t0 + 400 : 0) : fk.fresh && st.anon && L0 ? L0.t0 + (0.3 + 0.6 * ph) * (L0.t1 - L0.t0) : ph * st.T);
+        if (kind === 'patrol' && F.patrol.ring && S3.fx) { const ps = ws.filter((q) => q.classList.contains('patrol')); st.t0 = ms - ps.indexOf(e) / ps.length * st.T; st.ring = 1; }   // layout80：巡邏員照第幾個錯開（2 人＝相差半圈；不用 key 雜湊）
         fk.st.set(key, st);
       }
       if (!st.anon) res++;
@@ -249,7 +252,7 @@
     const prev = W.fkPrev, pos = {}; ids.forEach((id, i) => { if (at[i]) pos[id] = at[i]; });
     W.fkKey = key; W.fkPrev = { loc: S.loc, t: S.t, pos };
     if (!prev || prev.loc !== S.loc || S.t <= prev.t) { idle(W, clock()); return; }
-    if (W.fkw) { W.fkw.st.clear(); W.fkw.on = 0; W.fkw.fresh = true; }   // 過了幾個時辰：街上換一批路人（剛進鎮、往第一站走）
+    if (W.fkw) { W.fkw.st.forEach((v, k) => { if (!v.ring) W.fkw.st.delete(k); }); W.fkw.on = 0; W.fkw.fresh = true; }   // 過了幾個時辰：街上換一批路人（剛進鎮、往第一站走）；layout80 環線巡邏照走、不重來（不瞬移）
     (W.fkActs || []).forEach((a) => a.m && a.k === 'in' && (a.m.visible = false));
     W.fkActs = [];
     if (S3.fx && (!TRIP() || TRIP().mode() !== 'off')) {

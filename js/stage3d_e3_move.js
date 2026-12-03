@@ -209,6 +209,7 @@
   function frame(t) {
     const dt0 = Math.min(0.25, (t - ST.last) / 1000); ST.last = t;   // 無顯卡掉幀時照現實時間走（上限 0.25 s，免得分頁切回來一步跳很遠）
     const C = C3(); if (!C) return false;
+    if (C.S.scene === 'town' && E().occ(...pcCell(C.W)) === 't') { const m = MV; MV = null; clearDest(); if (m && m.onCancel) m.onCancel('toll'); G().toMap(); return false; }   // layout80：踩到稅卡橫木格（74,85–87）＝唯一換場景處，去世界地圖
     TESTP.forEach((q) => { if (q.v && (q.t -= dt0) > 0) { q.m.position.x += q.v[0] * dt0; q.m.position.z += q.v[1] * dt0; } });   // 測試用的路人：等速走 t 秒
     if (!MV || MV.kind === 'key') { if (keyMove(C, dt0)) { shove(C, dt0); drawMarks(); return true; } drawMarksMaybe(t); return shove(C, dt0) || TESTP.length > 0; }
     const sc = MV.lock ? 1 : CL().scale();
