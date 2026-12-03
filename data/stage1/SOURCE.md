@@ -41,3 +41,16 @@ v2 大關② layout80（2026-12-03）從 commit `89beabd044ad7d1cdf70a4a1901aa19
 | interior-smith-v2.2.json（blob ba141e2） | town-layout-v2/interior-smith-v2.2.json |
 
 參考資料（只供人讀，執行期不讀）放 `docs/handoff/layout80/`：HANDOFF-engineer.md、town-v2-validate.json、town-v2-80x96.png、interior-smith-dressing-12x10-v2.2.png、INTERIOR-DRESSING.md、ask-dev-gather.txt、loc-gd11-v0.1.md／.csv（同路徑原樣）。
+
+v2 大關② layout80b（2026-12-03）從 commit `b0149326142acb7894f1935011a6941c20c13164`（同分支，add-only 快轉提交）原樣複製 AD 的鐵鋪 2D 裝飾定稿（`tools/stage1/smith-interior-2d/final/`）。放 `textures/`，因為鐵鋪室內現有貼圖（`S1-WALL-E-03_proc_32x32_N.png`）就在這裡。複製前後都用 `SHA256SUMS` 驗過：
+
+| 這裡 | TA 原路徑（`tools/stage1/smith-interior-2d/final/`） |
+|---|---|
+| textures/smith_a1_tools_1.png、smith_a1_tools_2.png（44×13） | 同名 |
+| textures/smith_a2_rack.png（39×16） | 同名 |
+| textures/smith_a4_ledger_abacus.png（9×6） | 同名 |
+| textures/smith_a5_plaque.png（30×13） | 同名 |
+| textures/smith_a6_shovel.png（12×6） | 同名 |
+| textures/smith_a7_t1_{bar_bundle,blade_blank,sword_blank}.png、smith_a7_t2_{同三件}.png | 同名 |
+
+`SHA256SUMS` 與 12 張 `@4x.png`（給人看的放大版，遊戲不用）放 `docs/handoff/layout80b/smith-2d/`。CI：`tools/ci/stage1-data.sh` 的 TA5 段逐位元比對 24 檔。

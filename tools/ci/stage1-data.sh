@@ -44,3 +44,16 @@ for f in HANDOFF-engineer.md town-v2-validate.json town-v2-80x96.png interior-sm
 done
 python3 -c "import json,sys;v=json.load(open('data/stage1/town-v2-80x96.json'))['version'];sys.exit(0 if v=='2.0.4' else 'town-v2-80x96.json version '+v)"
 echo "data/stage1：80×96 版面 v2.0.4、鐵鋪室內 v2.2 跟 TA $TA4 相同"
+# v2 大關② layout80b：鐵鋪 2D 裝飾定稿（AD smith-interior-2d/final；b014932，add-only）。遊戲用原尺寸 12 張；@4x 與 SHA256SUMS 只供人看
+TA5=b0149326142acb7894f1935011a6941c20c13164
+git cat-file -e "$TA5^{commit}" 2>/dev/null || git fetch -q origin assets/stage1-ta-2026-12-02
+P5=tools/stage1/smith-interior-2d/final
+git show "$TA5:$P5/SHA256SUMS" | cmp - docs/handoff/layout80b/smith-2d/SHA256SUMS || { echo "SHA256SUMS 跟 TA $TA5 不同"; exit 1; }
+n5=0
+while read -r _ f; do
+  case "$f" in *@4x.png) here="docs/handoff/layout80b/smith-2d/$f" ;; *) here="data/stage1/textures/$f" ;; esac
+  git show "$TA5:$P5/$f" | cmp - "$here" || { echo "$here 跟 TA $TA5 $P5/$f 不同"; exit 1; }
+  n5=$((n5+1))
+done < docs/handoff/layout80b/smith-2d/SHA256SUMS
+[ "$n5" = 24 ] || { echo "鐵鋪 2D 應有 24 檔，比對了 $n5"; exit 1; }
+echo "data/stage1/textures：鐵鋪 2D 裝飾 12 張（＋@4x 12 張）跟 TA $TA5 相同"
