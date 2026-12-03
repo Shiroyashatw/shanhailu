@@ -327,6 +327,28 @@ window.SHL_SITES = (function () {
   const still = (to) => { const L = window.SHL_LOCAL3D, X = L && L._x, C = X && X.E3 && L.on() && X.cur(); return !!(C && C.W.A.lay66 && C.W.A.routes[to]); };
   function goSpot(id) { const s = S(); if (id === s.loc || areaOf(id) !== areaOf(s.loc) || !G().known(id) || still(id)) return; if (!inScene(s.loc, id)) G().toMap(); G().selectDest(id); G().travel(); }
 
+  // ---------- gdtown（製作人 2026-12-03 15:04）：鎮內入口 ----------
+  // 80×96 灰窯把棚戶 GD-12、稅卡 GD-11 畫在鎮上同一張圖裡。在鎮上點那兩處的營地件、小攤、通鋪、看稅卡＝借那個地點的野外情境（scene wild、loc＝那個地點）
+  // 跑原本那個動作（規則、數字、亂數一律是原本那條），做完回到鎮上；開著的建築面板、打起來的仗、跳出的事件結束後才回（back，game.js emit 呼叫）。
+  // 不走路、不經 enterNode（不記到訪、不擲進場的事）。營火只算在生的那一處：換一處用、或離鎮（travel 本來就熄）就不算數（S.fireAt）。
+  let busy = false;
+  function atSite(id, fn) {
+    const s = S(), I = INFO[id], home = s.loc;
+    if (!I || !I.attach || I.attach.to !== home || s.scene !== 'town' || s.townTab || s.dead || s.combat || s.siteHome) return false;
+    if (s.fire && s.fireAt !== id) s.fire = false;
+    s.siteHome = { id, home }; s.scene = 'wild'; s.loc = id; G().nodeState(id);
+    busy = true;
+    try { fn(G()); } finally { busy = false; if (s.fire) s.fireAt = id; back(); }
+    K().save(); K().emit();   // 動作裡的 commit 存的是野外情境；回到鎮上再存一次
+    return true;
+  }
+  function back() {
+    const s = S(), h = s && s.siteHome; if (!h || busy) return;   // 動作做到一半的 emit 不拉回
+    if (s.loc !== h.id) { s.siteHome = null; return; }   // 去了別處（地圖、趕路）：不再拉回
+    if (s.scene !== 'wild' || s.dead || s.event || s.loot) return;   // 建築面板、仗、事件還沒完
+    s.scene = 'town'; s.loc = h.home; s.siteHome = null;
+  }
+
   // ---------- 畫面：野外畫面多一條建築列與「看」的按鈕（ui.js 呼叫） ----------
   // DEV-REGION2（F13）：瘴氣濃度（0 沒有、1 沼邊、2 深處）；野外畫面標一顆藥丸
   function zhangLv(id) { const SK = window.SHL_SICK_DATA, Z = SK && SK.COND && SK.COND.zhangLv; return (Z && Z[id]) || 0; }
@@ -351,5 +373,5 @@ window.SHL_SITES = (function () {
     return h;
   }
 
-  return { areaOf, areaKind, inArea, onMap, posOf, mapIds, fullName, areaWalk, spotHtml, goSpot, LIST, INFO, PT, SCENE, zhangLv, siteId, blockOf, isSite, wildW, origCount, ptMax, tollFee, tollsOn, tollTotal, beforeTravel, paid, choose, arrived, eventDone, acts, act, wildHtml, splitHours, stubHours, BSLOT, GSLOT };
+  return { areaOf, areaKind, inArea, onMap, posOf, mapIds, fullName, areaWalk, spotHtml, goSpot, LIST, INFO, PT, SCENE, zhangLv, siteId, blockOf, isSite, wildW, origCount, ptMax, tollFee, tollsOn, tollTotal, beforeTravel, paid, choose, arrived, eventDone, acts, act, atSite, back, wildHtml, splitHours, stubHours, BSLOT, GSLOT };
 })();
