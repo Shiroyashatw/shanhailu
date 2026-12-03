@@ -1628,10 +1628,10 @@ window.SHL = (function () {
     const who = kp ? 'keeper' : L.acting ? 'app' : 'none', ds = s.deputy && D.SEATS[s.deputy];
     return { who, name: who === 'app' ? dep.sur + dep.given : L.full || L.role, role: who === 'app' ? ds.short : s.short, two: !!s.deputy, n: (kp ? 1 : 0) + (dep ? 1 : 0) };
   }
-  // 降級＝S 內旗標（來源：兩人店少了一個人）。只照人手數重算布林，不累乘（庫存上限每次從基準算）
+  // 降級＝S 內旗標（來源：兩人店的掌櫃不在、學徒／夥計代理；SHOP-PRICES §6「掌櫃死了…升正並降級」）。學徒座空著、掌櫃在＝不降級
   function degSync() {
     if (!S) return; const was = S.shopDeg || {}, now = {};
-    UIC_SHOPS.concat('hy_inn').forEach((bid) => { const st = shopStaff(bid); if (st.two && st.n === 1) now[bid] = true; });
+    UIC_SHOPS.concat('hy_inn').forEach((bid) => { const st = shopStaff(bid); if (st.two && st.who === 'app') now[bid] = true; });
     S.shopDeg = now;
     Object.keys(now).forEach((bid) => { if (!was[bid]) (S.shops[bid] || []).forEach((r) => { if (r.it.k !== 'eq') { r.max = degMax(r.max || r.stock); r.stock = Math.min(r.stock, r.max); } }); });
   }
