@@ -691,7 +691,7 @@
     h += '<div class="ttl" style="left:0;top:194px">軍團傳授</div><div class="dcard wide" style="left:0;top:212px">' + ico('s_pozhen', '陣', 32) + '<span class="bt"><b>破陣</b><span class="sub">' + D.SKILLS.pozhen.desc + '需破曉軍團聲望 10（目前 ' + Math.floor(G.repOf('dawn')) + '）</span></span><button class="btn ' + (has ? 'dis' : 'gold') + '" ' + (has ? 'disabled' : '') + ' data-a="svc" data-v="pozhen" data-testid="svc-pozhen">' + (has ? '已習得' : '學（' + c.pozhen + ' 兩）') + '</button></div>';
     return h;
   }
-  function buyWhat(B) { return !B.buys ? '不收東西' : B.buys === 'all' ? '什麼都收' + (B.buyMult ? '（九折）' : '') : '只收' + (B.buyOnly ? B.buyOnly.map((k) => D.ITEMS[k].name) : B.buys.map((k) => ({ herb: '藥草', potion: '藥水', ore: '礦石', eq: '裝備', beast: '獸皮獸肉', tag: '軍牌', relic: '神骨' }[k]))).join('、') + (B.buyMult ? '（收購價 ×' + B.buyMult + '）' : '（加價 15%）'); } // DEV-UI2-f：首頁卡片底下也寫一次收什麼（同一句）
+  function buyWhat(B) { if (B.buyText) return B.buyText; return !B.buys ? '不收東西' : B.buys === 'all' ? '什麼都收' + (B.buyMult ? '（九折）' : '') : '只收' + (B.buyOnly ? B.buyOnly.map((k) => D.ITEMS[k].name) : B.buys.map((k) => ({ herb: '藥草', potion: '藥水', ore: '礦石', eq: '裝備', beast: '獸皮獸肉', tag: '軍牌', relic: '神骨' }[k]))).join('、') + (B.buyMult ? '（收購價 ×' + B.buyMult + '）' : '（加價 15%）'); } // DEV-UI2-f：首頁卡片底下也寫一次收什麼（同一句）
   function tabShop(S, B) {
     const shop = G.shopRows();
     // DEV-CRAFT2：貨架超過 18 樣時分頁（市集多了行腳鍋、醬、河魚）

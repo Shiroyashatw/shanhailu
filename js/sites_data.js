@@ -57,10 +57,12 @@
       acts: [{ k: 'look', label: '看稅卡', note: '半小時', text: '稅兵坐在橫木這頭，破曉軍團的護民哨站在對面。兩邊隔著一條路對看，誰也不先開口。' }] },
     'YK-09': { look: 'gate', wood: '少', jur: 'wang', toll: { owner: '白虎軍', fee: 2, check: true }, // 稅兵查的是王法的案（窯礦坡本身不在管轄內）
       acts: [{ k: 'look', label: '看稅卡', note: '半小時', text: '稅兵坐在礦車旁數錢，數一枚咬一枚。' }] },
-    'GD-11': { look: 'gate', acts: [{ k: 'look', label: '看稅卡', note: '第一批不收（Q4 甲）', text: '一根橫木、兩個兵。往東沒有路可去，稅兵也懶得起身。' }] },
+    'GD-11': { look: 'gate', acts: [{ k: 'look', label: '看稅卡', note: '第一批不收（Q4 甲）', text: '一根橫木、兩個兵，攔在城外官道上。過了卡就上大路，稅兵也懶得起身' }] },
   };
 
   // 3.7 鎮內點別名（21）
+  // layout80 A6（loc-gd11-v0.1）：穿過灰礦坡稅卡進灰窯時，風味與系統字並列顯示（不拼成一句；js/stage3d_e3_outside.js）
+  D.STR_A6 = { 'gd11.enter_flavor': '穿過灰礦坡稅卡，灰窯的窯煙從官道那頭浮上來', 'sys.autosave': '已存檔', 'sys.travel_time': '自{from}出發，經{via}，{t} 小時後抵達{to}' };
   D.SITE_ALIAS = {
     'GD-02': ['huiyao', 'hy_market'], 'GD-03': ['huiyao', 'hy_inn'], 'GD-04': ['huiyao', 'hy_apoth'], 'GD-05': ['huiyao', 'hy_smith'],
     'GD-06': ['huiyao', 'hy_board'], 'GD-07': ['huiyao', 'hy_shrine'], 'GD-09': ['huiyao', null],

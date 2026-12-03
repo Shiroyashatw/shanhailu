@@ -1398,7 +1398,7 @@ window.SHL = (function () {
     // DEV-WX：大霧裡走野徑可能迷路，多走 1–2 小時（只在大霧時擲 S.rng）
     if (!S.dead && p.lostP && rnd() < p.lostP) { const h = ri(D.WX.HEAVYFOG.LOST_H[0], D.WX.HEAVYFOG.LOST_H[1]); passTime(h, { exposure: 'outdoor' }); log(wxTx(D.WX_STR.lost, { h }), 'bad'); }
     enRoute = null;
-    HOOKS.lastTrip = { n: tripN(), from, to, edges: p.edges, stops: p.edges.stops || [to], hours: p.hours, t0, t1: S.t, tollStop: toll && toll.stop ? toll.stop : null }; // DEV-ART2-c（SPEC-ART2 6.1）：只給畫面重播，不參與結算；遇事、死在路上由畫面照結算完的狀態判斷
+    HOOKS.lastTrip = { n: tripN(), from, to, edges: p.edges, stops: p.edges.stops || [to], hours: p.hours, t0, t1: S.t, tollStop: toll && toll.stop ? toll.stop : null, fromName, via: p.via };   // fromName、via：layout80 A6 進場旅行時間（只給畫面） // DEV-ART2-c（SPEC-ART2 6.1）：只給畫面重播，不參與結算；遇事、死在路上由畫面照結算完的狀態判斷
     if (S.dead) return commit();
     S.loc = to; S.ground = { node: to, items: [] };
     gainProf('jiao', 3 * p.hours);
@@ -3811,7 +3811,7 @@ window.SHL = (function () {
     _attachBlack: (X) => { BLACK = X; }, markOf, // DEV-BLACK：js/black.js
     _k: { get S() { return S; }, log, rnd, ri, pick, clamp, r2, wrnd, crimeU, v2: V2, passTime, emit, commit, save, startCombat, die, checkDeath, addItem, removeItem, countItem, padPack, newEq, eqBase,
       maxHp, attrVal, profLv, gainProf, repOf, repOk, addRep, townOf, enterNode, retreatChance, fullName, fmtTime, fmtClock, dayOf, phaseOf, bld, inBld, place, known, HOOKS,
-      canAdd, nodeState, gatherFat, gatherYield, perk, stackOf, // DEV-ROUTE 用；stackOf：DEV-BLACK
+      canAdd, nodeState, gatherFat, gatherYield, perk, stackOf, gradeItem, // DEV-ROUTE 用；stackOf：DEV-BLACK；gradeItem：layout80 城外採集（js/stage3d_e3_outside.js）
       ext: (id, h) => { EXT[id] = h; }, boundIt, // DEV-MIL 用
       sleepToMorning, // DEV-NPC-B1：借宿
       cb: { hand: atbHand, settle: atbSettle, advance: () => AT.advance(S.combat.atb, ATB_H), kill: killEnemy, fx, hitChance, end: endCombat }, // DEV-MAGIC-a：術的戰鬥結算；end：DEV-MAGIC-e 比武用禁術判輸

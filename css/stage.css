@@ -232,7 +232,13 @@
 .dun.lc3 .duncard b { font-size: 15px; }
 .dun.lc3 .duncard > div.sub { display: none; }
 /* 第 1 段 B1（?art=3e 的正交灰窯鎮，.lc3e）：走路、鏡頭緩動時框與名牌整片平移（js/ui_local3d.js walkLayout）；壓在主角身上的名牌淡掉 */
-.lc3e > .fig, .lc3e > .bld, .lc3e [data-a=spot] { translate: var(--cx, 0px) var(--cy, 0px); }
+.lc3e > .fig, .lc3e > .bld, .lc3e [data-a=spot], .lc3e > .e3g { translate: var(--cx, 0px) var(--cy, 0px); }
+.lc3 > .e3g { position: absolute; cursor: pointer; z-index: 3; }   /* layout80 城外採集點的點擊框（透明） */
+.lc3 > .e3g.done { cursor: default; }
+.lc3 > .e3a6 { position: absolute; left: 50%; top: 56px; transform: translateX(-50%); z-index: 6; pointer-events: none; text-align: center; background: rgba(20, 16, 12, 0.78); border: 1px solid #5a4a36; padding: 8px 16px; transition: opacity 0.6s; }   /* layout80 A6 進場：風味＋系統字分行 */
+.lc3 > .e3a6.out { opacity: 0; }
+.lc3 > .e3a6 .a6-flavor { font-size: 16px; color: #e8dcc4; }
+.lc3 > .e3a6 .a6-save, .lc3 > .e3a6 .a6-travel { font-size: 16px; color: #a89c88; margin-top: 4px; }
 .lc3e [data-a=spot].e3fix { translate: none; }   /* PR #55 複審 N3：所在地的地名牌固定在畫面上緣，不跟鏡頭平移 */
 .lc3e .o3-dodge { opacity: .22; transition: opacity .15s; }
 .lc3e.o3-flat > :not(canvas) { visibility: hidden; }
