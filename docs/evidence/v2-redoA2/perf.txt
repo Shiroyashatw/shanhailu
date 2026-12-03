@@ -1,0 +1,17 @@
+redoA2 效能（SwiftShader 無頭 Chromium、1280×720、?art=3e、灰窯鎮白天 10:00；同一台雲端機器、依序量、每組 2 次；量法同 docs/evidence/v2-move3/perf.txt）
+
+[27582ab（redoA1）] 第 1 次：draw calls 51、triangles 10902、textures 61（走完 67）、geometries 101；FPS 平均 36.9、最低 20.0、1% low 20.0；走路中 draw call 最多 66；畫質降級 level 0（DIV 3）
+
+[27582ab（redoA1）] 第 2 次：draw calls 51、triangles 10902、textures 61（走完 67）、geometries 101；FPS 平均 37.7、最低 12.0、1% low 17.1；走路中 draw call 最多 66；畫質降級 level 0（DIV 3）
+
+[HEAD（redoA2）] 第 1 次：draw calls 51、triangles 10902、textures 61（走完 67）、geometries 101；FPS 平均 39.0、最低 15.0、1% low 18.4；走路中 draw call 最多 66；畫質降級 level 0（DIV 3）
+
+[HEAD（redoA2）] 第 2 次：draw calls 51、triangles 10902、textures 61（走完 67）、geometries 101；FPS 平均 38.8、最低 3.0、1% low 10.2；走路中 draw call 最多 66；畫質降級 level 0（DIV 3）
+
+--- 補量（同環境、緊接著再跑一輪；因為上面 HEAD 第 2 次出現一次最低 3 FPS 的卡頓，看會不會重現）---
+[27582ab（redoA1）] 第 1 次：draw calls 51、triangles 10902、textures 61（走完 67）、geometries 101；FPS 平均 38.6、最低 20.0、1% low 20.9；走路中 draw call 最多 66；畫質降級 level 0（DIV 3）
+[27582ab（redoA1）] 第 2 次：draw calls 51、triangles 10902、textures 61（走完 67）、geometries 101；FPS 平均 36.8、最低 20.0、1% low 20.0；走路中 draw call 最多 66；畫質降級 level 0（DIV 3）
+[HEAD（redoA2）] 第 1 次：draw calls 51、triangles 10902、textures 61（走完 67）、geometries 101；FPS 平均 36.5、最低 20.0、1% low 20.0；走路中 draw call 最多 66；畫質降級 level 0（DIV 3）
+[HEAD（redoA2）] 第 2 次：draw calls 51、triangles 10902、textures 61（走完 67）、geometries 101；FPS 平均 36.5、最低 20.0、1% low 20.0；走路中 draw call 最多 66；畫質降級 level 0（DIV 3）
+
+結論：draw calls／triangles／textures／geometries 兩版完全一樣（51／10902／61→67／101）。FPS 平均兩版都在 36.5–39.0 之間。HEAD 第 2 次的最低 3 FPS／1% low 10.2 補量時沒有重現（補量兩次都是最低 20、1% low 20.0）；SwiftShader 單幀卡頓，原因沒查。
