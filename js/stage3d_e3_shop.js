@@ -867,7 +867,7 @@
   function t2Rails(E, y0) {
     const H = E.railing_h, out = [];
     E.railings.forEach((r) => {
-      const [x0, z0] = r.from_world, [x1, z1] = r.to_world, n = r.posts || 2, alongX = z0 === z1, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, L = Math.hypot(x1 - x0, z1 - z0), nm = 't2_rail_' + r.side;
+      const [x0, z0] = r.from_world, [x1, z1] = r.to_world, n = r.posts, alongX = z0 === z1, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, L = Math.hypot(x1 - x0, z1 - z0), nm = 't2_rail_' + r.side;
       for (let i = 0; i < n; i++) out.push({ type: 'box', name: nm + '_post' + i, mat: RAIL_MAT, center: [x0 + (x1 - x0) * i / (n - 1), y0 + H / 2, z0 + (z1 - z0) * i / (n - 1)], size: [RAIL_POST, H, RAIL_POST], skip: ['bottom'] });
       [y0 + H / 2, y0 + H - RAIL_BAR / 2].forEach((y) => out.push({ type: 'box', name: nm + '_rail', mat: RAIL_MAT, center: [cx, y, cz], size: alongX ? [L, RAIL_BAR, RAIL_BAR] : [RAIL_BAR, RAIL_BAR, L], skip: alongX ? ['e', 'w'] : ['n', 's'] }));
     });
