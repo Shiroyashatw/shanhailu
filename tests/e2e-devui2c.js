@@ -108,7 +108,7 @@ async function open(browser, base, qs, fx) {
   const has = (l, t) => l.some((x) => x[0] === t), grpOf = (l, t) => (l.find((x) => x[0] === t) || [])[1];
   check('[7.1] 掌櫃（回春藥鋪，白天）：說話＝閒談、交易＝看貨・買賣、人情＝送小禮／大禮；照五組的順序排', okGrp(L.shop) && grpOf(L.shop, 'btn-talk') === 'talk' && grpOf(L.shop, 'talk-shop') === 'trade' && grpOf(L.shop, 'ev-b2:gift:small') === 'favor' && has(L.shop, 'ev-b2:gift:big'), L.shop);
   check('[7.1] 街上有名字的人（老礦工）：閒談在說話組、下手（hand-act）在下手組', okGrp(L.miner) && grpOf(L.miner, 'btn-talk') === 'talk' && grpOf(L.miner, 'hand-act') === 'hand', { miner: L.miner });
-  check('[7.1] 沒有乞兒阿滿、說書人（redoA1-6）：NPCS 查不到；沒有任何人有「給一文錢」（act: rumor）', L.gone.length === 0 && L.rumorNpc.length === 0, { gone: L.gone, rumorNpc: L.rumorNpc });
+  check('[7.1] 沒有乞兒阿滿、說書人（redoA1-6）：NPCS 查不到；「給一文錢」（act: rumor）只在老礦工身上（redoA2 (d) 暫掛）', L.gone.length === 0 && L.rumorNpc.join() === 'np_miner', { gone: L.gone, rumorNpc: L.rumorNpc });
   check('[7.1] 路人：扒錢袋（black-pick）、對路人下手（hand-pass）都在下手組', has(L.walker, 'black-pick') && has(L.walker, 'hand-pass') && L.walker.every((x) => x[1] === 'hand'), L.walker);
   check('[7.1] 兵（破曉營的 ' + L.solN + '）：有清單、照五組', okGrp(L.sol) && has(L.sol, 'btn-talk'), L.sol);
   check('[7.1] 首領（里正）：白天人情組有送禮；夜裡（23:00）下手組有夜裡上門的三項（下手、搶櫃、迷昏帶走）', has(L.headDay, 'ev-b2:gift:small') && ['kill', 'till', 'drug'].every((k) => grpOf(L.headNight, 'ev-b2:night:' + k) === 'hand'), { d: L.headDay, n: L.headNight });
@@ -155,10 +155,11 @@ async function open(browser, base, qs, fx) {
   const t1 = await ev(page, `return { n: S.talk.np_miner, open: !!q('street-dialog'), say: q('say').textContent };`);
   check('[7.3] 面板裡點「閒談」：老礦工講下一句，面板還開著', t1.n === t0 + 1 && t1.open, t1);
   // redoA1-6：說書人的面板是 閒談、動手 兩項（按 2）；老礦工多一列窯幫（閒談、窯幫、動手），動手在第 3 項
+  // redoA2 (d)：老礦工暫掛一文錢傳聞（act: rumor）多一項，動手在第 4 項
   const hk = String(s1.items.indexOf('hand-act') + 1);
   await page.keyboard.press(hk);
   const t2 = await ev(page, `return { scene: S.scene, ev: S.event && (S.event.ext || S.event.id) };`);
-  check('[鍵盤] 街上的面板按 ' + hk + '＝第 ' + hk + ' 項（下手：開下手的選單）', hk === '3' && t2.scene === 'event' && !!t2.ev, t2);
+  check('[鍵盤] 街上的面板按 ' + hk + '＝第 ' + hk + ' 項（下手：開下手的選單）', hk === '4' && t2.scene === 'event' && !!t2.ev, t2);
   await ui(page, `S.event = null; S.scene = 'town'; G.streetTalk('np_miner')`);
   await page.keyboard.press('Escape');
   check('[鍵盤] 街上的對話面板按 Esc 離開', await ev(page, `return !S.street && !q('street-dialog');`));
