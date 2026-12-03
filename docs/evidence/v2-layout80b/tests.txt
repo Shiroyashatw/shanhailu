@@ -1,0 +1,47 @@
+layout80b 套件（2026-12-03，雲端 SwiftShader；4 支並行跑，perf 敏感的 fpsprobe／devart3b 另外單獨跑；件數＝PASS 行數）
+suite | 通過/總數 | exit | 備註
+devguidec | 30/30 | 0 | 
+devhand | 42/42 | 0 | 
+devguideb | 37/37 | 0 | 
+devchild | 33/33 | 0 | 
+devnpcb2 | 38/38 | 0 | 
+devseason2 | 43/43 | 0 | 
+devart3l | 42/42 | 0 | 
+devnpc | 48/48 | 0 | 
+devui2f | 22/22 | 0 | 
+stage1b2 | 29/29 | 0 | 
+devart3e | 28/28 | 0 | 
+devui2c | 62/62 | 0 | 
+v2hints | 52/52 | 0 | 
+stage1b2b | 33/33 | 0 | 
+v2pre | 10/10 | 0 | 
+dev01b | 81/81 | 0 | 
+v2move3 | 25/25 | 0 | 
+devevt | 21/21 | 0 | 
+v2pre2 | 32/32 | 0 | 
+dev03 | 38/38 | 0 | 
+stage0cam | 17/17 | 0 | 
+devdyn | 59/59 | 0 | 
+dev04 | 92/92 | 0 | 
+stage1b1 | 35/35 | 0 | 
+dev05 | 103/103 | 0 | 
+e2e | 461/461 | 0 | 
+v2move | 39/39 | 2 | 並行時 N1 讀「離開・地圖」崩潰（(5D) 拿掉了）→ 改測試後單獨重跑 70/70
+dev02 | 109/109 | 0 | 
+v2move2 | 35/36 | 1 | R1 失敗；單獨重跑一樣 35/36；97fc83c 單獨跑也失敗（多一項碰「離開・地圖」）＝原本就有
+v2redoA1 | 28/31 | 1 | #2 牌樓框（(5D) 藏起來）→ 改測試；#2 人物框 ±3 px、#4 速度＝並行掉幀；單獨重跑 31/31
+v2redoA2 | 22/23 | 1 | (b) 點門中心滑鼠下 null＝並行；單獨重跑 23/23
+v2layout80 | 44/44 | 0 | 
+v2layout80b | 38/38 | 0 | 
+fpsprobe | 15/15 | 0 | 單獨
+devart3b | 24/25 | 1 | 單獨跑 2 次都是「20 人時區走動 >100ms 幀 ≤5%」差 1 幀（1/17、1/14）；97fc83c 單獨跑同一項也失敗（1/18）＝這台機器
+v2pre-rules | 9/9 | 0 | node tests/v2pre-rules.js
+bash tools/ci/stage1-data.sh | 通過 | 0 | 加釘 b014932 鐵鋪 2D 裝飾 12＋12 張
+node --check js/*.js tests/*.js tools/*.js | 334 檔 0 錯 | 0 |
+lint／build | 無（repo 沒有）| — |
+
+單獨重跑：
+v2move | 70/70
+v2move2 | 35/36
+v2redoA1 | 31/31
+v2redoA2 | 23/23
