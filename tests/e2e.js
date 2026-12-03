@@ -770,6 +770,13 @@ async function exploreUntil(page, pred, max) {
   await shot(page, '24-wake-log-right.png');
   // 製作人 17:04 (6) 的「{姓}客官」只有灰窯說書人在用；redoA1-6 拿掉說書人：資料、台詞、街上都沒有他
   check('沒有說書人：NPCS、lore.js 都沒有 np_story，醒來街上點不到他；lore.js 沒有「{sur}客官」台詞', await page.evaluate(() => window.SHL_DATA.NPCS.np_story === undefined && window.SHL_LORE.NPC.np_story === undefined && !document.querySelector('[data-testid=npc-np_story]')) && !fs.readFileSync(path.join(ROOT, 'js/lore.js'), 'utf8').includes('{sur}客官'));
+  // redoA1-6：原本在說書人對話時跑的版面檢查（兩行名字、audit）改在老礦工對話時跑（季節暫關，他才在街上）
+  await page.evaluate(() => { window.SHL._debug.season(false); window.SHL._k.emit(); });
+  await click(page, 'npc-np_miner');
+  await twoLine('路人對話時', '歐陽明月');
+  await audit(page, '路人對話（老礦工）');
+  await click(page, 'btn-street-close');
+  await page.evaluate(() => { window.SHL._debug.season(true); window.SHL._k.emit(); });
   await click(page, 'sys-log');
   check('日誌 overlay：醒來句寫自取名字', (await page.textContent('[data-testid=overlay-log]')).includes('歐陽明月（平民）在灰窯鎮醒來。'));
   await noOrigin('日誌 overlay');
