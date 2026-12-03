@@ -1,0 +1,211 @@
+{
+ "pw": "1.63.0",
+ "noprobe": false,
+ "runs": {
+  "A_default_noparam": {
+   "url": "http://127.0.0.1:8765/index.html",
+   "console": [],
+   "inter": false,
+   "state": {
+    "scene": "origin",
+    "loc": "huiyao",
+    "town": false,
+    "txt": "冠\n符\n刃\n甲\n盾\n手\n戒\n帶\n戒\n靴\n10\n常人\n清白\n行囊 0/10\n可拖拉\n地面\n拖到這裡丟下\n勢力 3\n點開看全部\n破曉軍團\n0\n天星商會\n0\n鴉衛\n0\n1/80\n腳程 輕快 ×1.00\n山海錄\n天裂後第三年。\n你只有一條命，這一輩子最後會刻成一塊墓碑。\n世界不等你。每條路都有另一面。\n身分\n平民\n什麼都不會，什麼都能學。\n素質全 10\n無起手熟練度\n鏽刃、布衣・60 兩\n無名\n20歲\n灰"
+   }
+  },
+  "B_default_town": {
+   "url": "http://127.0.0.1:8765/index.html?seed=7&fresh=1&origin=drifter",
+   "console": [
+    "warning: [.WebGL-0x12b40244a600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels @ http://127.0.0.1:8765/index.html?seed=7&fresh=1&origin=drifter",
+    "warning: [.WebGL-0x12b40244a600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels @ http://127.0.0.1:8765/index.html?seed=7&fresh=1&origin=drifter",
+    "warning: [.WebGL-0x12b40244a600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels @ http://127.0.0.1:8765/index.html?seed=7&fresh=1&origin=drifter",
+    "warning: [.WebGL-0x12b40244a600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat) @ http://127.0.0.1:8765/index.html?seed=7&fresh=1&origin=drifter"
+   ],
+   "inter": false,
+   "local3d": false,
+   "state": {
+    "scene": "town",
+    "loc": "huiyao",
+    "move": false,
+    "cell": null,
+    "canvas": 1
+   }
+  },
+  "C_art3e_town": {
+   "url": "http://127.0.0.1:8765/index.html?seed=7&fresh=1&origin=drifter&art=3e",
+   "console": [],
+   "inter": false,
+   "local3d": true,
+   "state": {
+    "scene": "town",
+    "loc": "huiyao",
+    "move": true,
+    "cell": [
+     72,
+     86
+    ],
+    "canvas": 1
+   }
+  },
+  "D_toll": {
+   "url": "http://127.0.0.1:8765/index.html?seed=7&fresh=1&origin=drifter&art=3e",
+   "console": [],
+   "inter": false,
+   "local3d": true,
+   "state": {
+    "scene": "town",
+    "loc": "huiyao",
+    "move": true,
+    "cell": [
+     72,
+     86
+    ],
+    "canvas": 1
+   },
+   "before": {
+    "scene": "town",
+    "cell": [
+     73,
+     86
+    ]
+   },
+   "ok": true,
+   "after": {
+    "scene": "map",
+    "loc": "huiyao"
+   }
+  },
+  "E_smith": {
+   "url": "http://127.0.0.1:8765/index.html?seed=7&fresh=1&origin=drifter&art=3e",
+   "console": [],
+   "inter": false,
+   "local3d": true,
+   "state": {
+    "scene": "town",
+    "loc": "huiyao",
+    "move": true,
+    "cell": [
+     72,
+     86
+    ],
+    "canvas": 1
+   },
+   "door": {
+    "at": [
+     876,
+     153
+    ],
+    "top": "bld-hy_smith",
+    "open": true
+   },
+   "ok": true,
+   "after": {
+    "shop": {
+     "open": true,
+     "faded": [],
+     "front": [],
+     "frontA": 1,
+     "eye": null,
+     "menu": false,
+     "walking": false
+    },
+    "scene": "town",
+    "loc": "huiyao"
+   }
+  },
+  "F_cookstove": {
+   "url": "http://127.0.0.1:8765/index.html?seed=7&fresh=1&origin=drifter&art=3e",
+   "console": [],
+   "inter": false,
+   "local3d": true,
+   "state": {
+    "scene": "town",
+    "loc": "huiyao",
+    "move": true,
+    "cell": [
+     72,
+     86
+    ],
+    "canvas": 1
+   },
+   "box": {
+    "x": 455,
+    "y": 232,
+    "width": 72,
+    "height": 71
+   },
+   "reached": true,
+   "after": {
+    "last": {
+     "id": "gd11:cookstove",
+     "k": "cookstove",
+     "ok": true
+    },
+    "scene": "wild",
+    "loc": "gd11",
+    "ov": "cook",
+    "bench": true,
+    "panel": "‹ 收起Esc\n灶・營火\n凡品・2 格・變異低・烹食 0・食單在「記事」\n①下料\n›\n②調味\n›\n③工法\n›\n④做\n點左邊的材料下鍋（或拖進鍋裡），或點下面的食單\n行囊的材料（點或拖）\n2\n—\n投\n投\n0/4 件\n調味\n無\n有\n鹽\n0\n酒\n0\n蜜\n0\n醬\n0\n工法\n烤\n燻\n已知味性：—\n還沒放材料\n引\n→\n成\n做\n清空",
+    "fire": false,
+    "stove": 0,
+    "water": 0,
+    "cellAtOpen": [
+     72,
+     84
+    ]
+   },
+   "ok": true
+  },
+  "F_medstove": {
+   "url": "http://127.0.0.1:8765/index.html?seed=7&fresh=1&origin=drifter&art=3e",
+   "console": [],
+   "inter": false,
+   "local3d": true,
+   "state": {
+    "scene": "town",
+    "loc": "huiyao",
+    "move": true,
+    "cell": [
+     72,
+     86
+    ],
+    "canvas": 1
+   },
+   "box": {
+    "x": 402,
+    "y": 197,
+    "width": 72,
+    "height": 76
+   },
+   "reached": true,
+   "after": {
+    "last": {
+     "id": "gd11:medstove",
+     "k": "medstove",
+     "ok": true
+    },
+    "scene": "wild",
+    "loc": "gd11",
+    "ov": "furnace",
+    "bench": true,
+    "panel": "‹ 收起Esc\n藥爐・行腳藥爐\n凡品・3 格・變異低・煉藥 0・藥典在「記事」\n①投料\n›\n②選藥引\n›\n③選火候\n›\n④煉\n點左邊的材料（或把行囊的東西拖進爐口），或點下面的圖譜自動填料\n行囊的材料（點或拖）\n行囊裡沒有能用的材料。\n投\n投\n投\n0/6 件\n藥引\n水\n湯・有\n酒\n酒劑・0\n油\n油・0\n蜜\n丸・0\n鹽\n",
+    "fire": false,
+    "stove": 0,
+    "water": 0,
+    "cellAtOpen": [
+     72,
+     84
+    ]
+   },
+   "ok": true
+  }
+ },
+ "chromium": "158.0.8127.36",
+ "start": "2026-12-03T15:21:24.021Z",
+ "gate": {
+  "shown": false,
+  "text": "冠\n符\n刃\n甲\n盾\n手\n戒\n帶\n戒\n靴\n10\n常人\n清白\n行囊 0/10\n可拖拉\n地面\n拖到這裡丟下\n勢力 3\n點開看全部\n破曉軍團\n0\n天星商會\n0\n鴉衛\n0\n1/80\n腳程 輕快 ×1.00\n山海錄\n天裂後第三年。\n你只有一條命，這一輩子最後會刻成一塊墓碑。\n世界不等你。每條路都有另一面。\n身分\n平民\n什麼都不會，什麼都能學。\n素質全 10\n無起手熟練度\n鏽刃、布衣・60 兩\n無名\n20歲\n灰窯鎮\n元年春\n60\n第 1 日・\n白天\n 08:00\n晴\n80/80\n80/100\n10/100\n無風\n護甲 0・傷 1–3\n體\n10\n膂\n10\n身\n10\n靈\n10\n心\n10\n悟\n10\n口\n10\n武藝\n山野\n百工\n行走\n採藥\n0\n→25\n挖礦\n0\n→25\n追蹤\n0\n→25\n剝皮\n0\n→25\n野營\n0\n→25\n探幽\n0\n→25\n委託 0\n點開看全部\n（無）到委託板接榜\n傳聞 0/3\n點開看全文\n（無",
+  "cookieNames": []
+ },
+ "end": "2026-12-03T15:23:49.516Z"
+}

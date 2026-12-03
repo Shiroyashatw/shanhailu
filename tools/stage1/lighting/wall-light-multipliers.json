@@ -1,0 +1,149 @@
+{
+ "model": "室內牆面／地面受光倍數（2026-12-02）。照遊戲 three r147 Lambert（legacy lights）：\n亮度＝Σ 方向光 I×色亮度×max(0,N·L) ＋ 天光 mix(地色, 天色, 0.5·n.y+0.5)×I ＋ 點光 I×N·L×(1−d/dist)^decay。\n色亮度用 Rec.709 係數。數值來源：src/js/stage3d_data.js MOOD（day/night）、params main_light、interior lights。輸出 lighting/wall-light-multipliers.json。",
+ "dir_to_light": [
+  -0.664,
+  0.707,
+  0.242
+ ],
+ "moods": {
+  "day": {
+   "floor": {
+    "NdotL": 0.707,
+    "hemi": 0.616,
+    "sun": 0.693,
+    "lit": 1.309,
+    "in_shadow": 0.916,
+    "vs_floor_lit": 1.0,
+    "vs_floor_shadow": 1.0
+   },
+   "N_wall_inner(朝南)": {
+    "NdotL": 0.242,
+    "hemi": 0.453,
+    "sun": 0.237,
+    "lit": 0.69,
+    "in_shadow": 0.453,
+    "vs_floor_lit": 0.53,
+    "vs_floor_shadow": 0.49
+   },
+   "W_wall_inner(朝東)": {
+    "NdotL": 0.0,
+    "hemi": 0.453,
+    "sun": 0.0,
+    "lit": 0.453,
+    "in_shadow": 0.453,
+    "vs_floor_lit": 0.35,
+    "vs_floor_shadow": 0.49
+   },
+   "S_wall_inner(朝北，削到0.54)": {
+    "NdotL": 0.0,
+    "hemi": 0.453,
+    "sun": 0.0,
+    "lit": 0.453,
+    "in_shadow": 0.453,
+    "vs_floor_lit": 0.35,
+    "vs_floor_shadow": 0.49
+   },
+   "E_wall_inner(朝西，削到0.54)": {
+    "NdotL": 0.664,
+    "hemi": 0.453,
+    "sun": 0.651,
+    "lit": 1.103,
+    "in_shadow": 0.453,
+    "vs_floor_lit": 0.84,
+    "vs_floor_shadow": 0.49
+   },
+   "top_face(牆帽／檯面)": {
+    "NdotL": 0.707,
+    "hemi": 0.616,
+    "sun": 0.693,
+    "lit": 1.309,
+    "in_shadow": 0.616,
+    "vs_floor_lit": 1.0,
+    "vs_floor_shadow": 0.67
+   }
+  },
+  "night": {
+   "floor": {
+    "NdotL": 0.707,
+    "hemi": 0.056,
+    "sun": 0.103,
+    "lit": 0.159,
+    "in_shadow": 0.111,
+    "vs_floor_lit": 1.0,
+    "vs_floor_shadow": 1.0
+   },
+   "N_wall_inner(朝南)": {
+    "NdotL": 0.242,
+    "hemi": 0.037,
+    "sun": 0.035,
+    "lit": 0.072,
+    "in_shadow": 0.037,
+    "vs_floor_lit": 0.45,
+    "vs_floor_shadow": 0.33
+   },
+   "W_wall_inner(朝東)": {
+    "NdotL": 0.0,
+    "hemi": 0.037,
+    "sun": 0.0,
+    "lit": 0.037,
+    "in_shadow": 0.037,
+    "vs_floor_lit": 0.23,
+    "vs_floor_shadow": 0.33
+   },
+   "S_wall_inner(朝北，削到0.54)": {
+    "NdotL": 0.0,
+    "hemi": 0.037,
+    "sun": 0.0,
+    "lit": 0.037,
+    "in_shadow": 0.037,
+    "vs_floor_lit": 0.23,
+    "vs_floor_shadow": 0.33
+   },
+   "E_wall_inner(朝西，削到0.54)": {
+    "NdotL": 0.664,
+    "hemi": 0.037,
+    "sun": 0.097,
+    "lit": 0.134,
+    "in_shadow": 0.037,
+    "vs_floor_lit": 0.84,
+    "vs_floor_shadow": 0.33
+   },
+   "top_face(牆帽／檯面)": {
+    "NdotL": 0.707,
+    "hemi": 0.056,
+    "sun": 0.103,
+    "lit": 0.159,
+    "in_shadow": 0.056,
+    "vs_floor_lit": 1.0,
+    "vs_floor_shadow": 0.5
+   }
+  }
+ },
+ "night_forge_geom": {
+  "ref": "爐下東 1 格地面＝1.0",
+  "pos_local": [
+   0.55,
+   0.7,
+   0.75
+  ],
+  "dist": 2.0,
+  "decay": 1.2,
+  "faces": {
+   "floor": {
+    "max": 2.9,
+    "mean_lit_part": 1.24,
+    "lit_share": 0.25
+   },
+   "N_wall_inner(朝南)": {
+    "max": 3.53,
+    "mean_lit_part": 1.2,
+    "lit_share": 0.46
+   },
+   "W_wall_inner(朝東)": {
+    "max": 4.06,
+    "mean_lit_part": 1.06,
+    "lit_share": 0.65
+   }
+  }
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "afterOrigin": {
+  "scene": "naming",
+  "town": false,
+  "txt": ""
+ },
+ "town": true,
+ "state": {
+  "scene": "town",
+  "loc": "huiyao",
+  "local3d": false,
+  "url": "https://raw.githack.com/Shiroyashatw/shanhailu/0da2e00ecd6a24ff74b175a8502b37376bdf3c9d/index.html"
+ },
+ "console": []
+}
