@@ -1,0 +1,10 @@
+layout80b (5C) 套利列舉交叉核對
+本分支：docs/evidence/v2-layout80b/arb_enum.csv（numbers/num-shl-shop-econ2 @ 82cecad 的 scripts/arb.js 對本分支 js 跑，SHL_PATCH=none；種子 1129、第 1 日正午、80 情境）
+對照：82cecad evidence/num-shl-shop-econ2/csv/arb_same_shop_post.csv（harness 覆寫後）
+鍵＝(scen, buyShop, item)
+- 本分支 2272 組、82cecad 2192 組
+- 兩邊都有的 2192 組：buy、sell、profit 逐列 0 差
+- 只在本分支：80 組＝hy_leather 樹皮 × 80 情境（layout80 (C) 定版：皮匠收樹皮）；profit 全 ≤0
+- 只在 82cecad：0 組
+- profit > 0：本分支 0 組（通過判準：>0 的組合數為 0；總數不必是 53）
+- 遊戲內 buy()／sell() 抽驗 120 組，與公式值 0 組不一致（arb_result.json verify）

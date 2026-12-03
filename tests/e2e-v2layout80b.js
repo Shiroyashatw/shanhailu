@@ -1,0 +1,178 @@
+/* 《山海錄》v2 大關② layout80b（PR #58；?art=3e、80×96）驗收：鐵鋪 v2.2 視線／偷竊 C-1…C-7、鐵鏟貨位、經濟修正、出口收斂（Node＋Playwright，headless Chromium／SwiftShader，1280×720）。
+ * 用法：node tests/e2e-v2layout80b.js　（SHL_EVID=1 另把鐵鋪被發現機率表、套利列舉寫進 docs/evidence/v2-layout80b/）
+ * 依據：ask-producer-smith-v22-code.txt（C-1…C-7）、SMITH-SIGHT-METHOD.md §3A、ALIGN-v2 §13.2／§17.7、mumi 13:40 經濟決定、製作人／數值 15:0x 補充 A–D。 */
+'use strict';
+const fs = require('fs'), os = require('os'), path = require('path');
+const { execSync } = require('child_process');
+const { chromium } = require('playwright');
+const { serve, ROOT } = require('./lib-serve');
+const PRE = '97fc83c898fe2bed118356c1f5ff2dfd159a80f0', OLD = '978a60e99b3ee9dec854d72231f227e13a4f8159';
+const EV = path.join(ROOT, 'docs/evidence/v2-layout80b'), EVID = !!process.env.SHL_EVID;
+if (EVID) fs.mkdirSync(EV, { recursive: true });
+const results = [];
+const check = (name, ok, detail) => { results.push(!!ok); console.log((ok ? 'PASS' : 'FAIL') + '  ' + name + (detail !== undefined ? '  — ' + (typeof detail === 'string' ? detail : JSON.stringify(detail)) : '')); };
+const noProbe = () => { let v; Object.defineProperty(window, 'SHL_STAGE3D', { configurable: true, get: () => v, set: (x) => { x.probe = () => {}; v = x; } }); };
+
+// SMITH-SIGHT-METHOD §3A.3 手算表（白天；神偷／高手／中等／熟手／新手，%）
+const HAND = { '6,1': [15.3, 22.3, 40.2, 52.2, 70.6], '7,1': [15.9, 22.8, 40.6, 52.5, 72.1], '8,1': [16.5, 23.3, 41.0, 52.8, 73.4], '9,1': [15.0, 22.0, 40.0, 52.0, 70.0], '10,1': [15.0, 22.0, 40.0, 52.0, 70.0],
+  '1,2': [16.7, 23.6, 41.2, 53.5, 74.0], '1,3': [16.9, 23.8, 41.4, 53.1, 74.5], '1,4': [15.4, 22.4, 40.3, 52.2, 70.9], '1,5': [15.3, 22.2, 40.2, 52.1, 70.6], '10,5': [17.2, 24.0, 41.6, 53.2, 75.2], '10,6': [16.8, 23.7, 41.3, 53.0, 74.3], '11,7': [15.0, 22.0, 40.0, 52.0, 70.0] };
+const TIERS = ['神偷', '高手', '中等', '熟手', '新手'];
+
+// ===================== (2) 經濟（不開瀏覽器；tools/audit_lib.js＋地方好感）=====================
+{
+  process.env.AUDIT_FAVOR = '1';
+  const WT = { pre: fs.mkdtempSync(path.join(os.tmpdir(), 'shl-l80b-')), old: fs.mkdtempSync(path.join(os.tmpdir(), 'shl-l80b-')) };
+  execSync('git worktree add -q --detach ' + WT.pre + ' ' + PRE, { cwd: ROOT, stdio: 'ignore' }); execSync('git worktree add -q --detach ' + WT.old + ' ' + OLD, { cwd: ROOT, stdio: 'ignore' });
+  try {
+    Object.defineProperty(global, 'location', { configurable: true, get: () => ({ search: '?art=3e' }), set() {} });
+    const lib = (root) => require(path.join(root, 'tools/audit_lib'));
+    // (a) 背簍：b 1.4、平民、名望 0、天星
+    { const { G, W } = lib(ROOT).fresh(7), S = G.state, D = W.SHL_DATA; S.attr.kou = 50; S.scene = 'town'; S.loc = 'huiyao'; S.townTab = 'hy_market';
+      const row = G.shopRows().find((r) => r.it.k === 'eq' && r.it.eq.base === 'bag_trade'), buy = G.buyPrice(row), eq = JSON.parse(JSON.stringify(row.it.eq)), sell = G.sellPrice({ k: 'eq', eq }), tax = Math.floor(sell * D.WORLD.TRADE_TAX);
+      // 玩家自帶的同款同品級（不同編號、沒在這家買過）也受限
+      const mine = Object.assign(JSON.parse(JSON.stringify(eq)), { uid: 987654 }), sellMine = G.sellPrice({ k: 'eq', eq: mine });
+      check('(2a) 天星背簍（係數 1.4、平民、名望 0）：買 69、封頂 floor(69×0.8)＝55、稅 2、實得 53；玩家自帶同款同品級（另一個編號）也封頂 55', buy === 69 && sell === 55 && tax === 2 && sell - tax === 53 && sellMine === 55, { buy, sell, tax, net: sell - tax, sellMine }); }
+    // (b) 偷竊：種子 1–12 × 身法 10／40；成敗、發現與改前（97fc83c、978a60e）一樣；沒被發現：善惡、好感不變、law.deed(steal, seen:false) 照發；被發現照扣
+    const steal = (root, seed, shen) => {
+      const { G, W } = lib(root).fresh(seed), S = G.state, C = W.SHL_DATA.BLACK.STEAL, L = W.SHL_LAW, TM = W.SHL_TIME, F = W.SHL_FAVOR;
+      G._debug.calmWx(true); G._debug.forceWeather('clear'); S.t = Math.floor(S.t / 1440) * 1440 + 600; S.loc = 'huiyao'; S.scene = 'town'; S.townTab = 'hy_market'; S.attr.shen = shen;
+      const deeds = [], acts = [], a0 = L.act; L.act = function (k) { acts.push(k); return a0.apply(this, arguments); }; TM.on('law.deed', (e) => { if (e.id === 'steal') deeds.push(!!e.seen); });
+      const fv = () => JSON.stringify((S.favor && S.favor.v) || {}), k0 = S.karma.k, f0 = fv();
+      const i = G.shopRows().findIndex((r) => r.stock > 0 && G.buyPrice(r) <= C.maxPrice && !G.rowLocked(r)), r = W.SHL_BLACK.uiAct('steal:' + i);
+      return { ok: !!(r && r.ok), det: !!(r && r.det), act: acts.filter((k) => k === 'steal').length, deeds, dk: +(S.karma.k - k0).toFixed(2), fav: fv() !== f0, F: !!F };
+    };
+    const runs = []; for (let sd = 1; sd <= 12; sd++) for (const shen of [10, 40]) runs.push({ sd, shen, now: steal(ROOT, sd, shen), pre: steal(WT.pre, sd, shen), old: steal(WT.old, sd, shen) });
+    const und = runs.filter((q) => q.now.ok && !q.now.det), det = runs.filter((q) => q.now.det);
+    check('(2b) 種子 1–12 × 身法 10／40（24 局）：成敗、發現與 97fc83c、978a60e 一樣', runs.every((q) => q.now.ok === q.pre.ok && q.now.det === q.pre.det && q.now.ok === q.old.ok && q.now.det === q.old.det), runs.map((q) => [q.sd, q.shen, q.now.ok ? 1 : 0, q.now.det ? 1 : 0].join('')).join(' '));
+    check('(2b) 沒被發現（' + und.length + ' 局）：善惡不變、地方好感不變、不叫 L.act；law.deed(steal, seen:false) 照發 1 次（evil.js 誓約／世界計數照算）。對照 97fc83c：連 law.deed 都沒發', und.length > 0 && und.every((q) => q.now.dk === 0 && !q.now.fav && q.now.act === 0 && q.now.deeds.join() === 'false' && q.pre.deeds.length === 0 && q.old.dk < 0), und.slice(0, 2));
+    check('(2b) 被發現（' + det.length + ' 局）：照舊 L.act(steal) 1 次、善惡扣、好感扣、law.deed seen:true（與 978a60e 同扣法）', det.length > 0 && det.every((q) => q.now.act === 1 && q.now.dk < 0 && q.now.dk === q.old.dk && q.now.fav && q.now.deeds.join() === 'true'), det.slice(0, 2));
+  } finally { execSync('git worktree remove --force ' + WT.pre, { cwd: ROOT, stdio: 'ignore' }); execSync('git worktree remove --force ' + WT.old, { cwd: ROOT, stdio: 'ignore' }); delete process.env.AUDIT_FAVOR; }
+}
+
+(async () => {
+  const srv = await serve(), browser = await chromium.launch(), errs = [];
+  const open = async (h, q) => {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }); await ctx.addInitScript(noProbe);
+    const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(String(e))); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+    await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html?seed=7&fresh=1&origin=drifter&art=3e' + (q || '')); await p.waitForSelector('[data-testid=town]');
+    await p.waitForFunction(() => window.SHL_LOCAL3D.on() && window.SHL_LOCAL3D._move, null, { timeout: 30000 });
+    await p.evaluate((h) => { const S = window.SHL.state; S.t = Math.floor(S.t / 1440) * 1440 + Math.round(h * 60); window.SHL_TIME._force({ wx: 'clear' }); window.SHL._k.emit(); }, h); await p.waitForTimeout(500);
+    return p;
+  };
+  const ev = (p, f, a) => p.evaluate(f, a);
+  const until = async (p, f, ms, a) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await p.evaluate(f, a)) return true; await p.waitForTimeout(100); } return false; };
+  const tp = (p, c, r) => ev(p, ([c, r]) => window.SHL_LOCAL3D._move.teleport(c, r), [c, r]);
+  const enterSmith = async (p) => { await tp(p, 69, 48); await p.waitForTimeout(200); await ev(p, () => window.SHL_LOCAL3D._move.goTo([[69, 45]])); await until(p, () => !window.SHL_LOCAL3D._move.state().moving && window.SHL_LOCAL3D._shop.state().open, 8000); await p.waitForTimeout(400); };
+
+  // ===================== (1) 鐵鋪 v2.2 視線與偷竊 C-1…C-7 ＋ (5B) 鐵鏟 =====================
+  const s = await open(10); await enterSmith(s);
+  // C-1 (a)：長跑取樣（營業時段每段 1 次，600 日）四向比例；打烊照 JSON facing_default
+  const c1 = await ev(s, () => {
+    const Sh = window.SHL_LOCAL3D._shop, G = window.SHL, n = { W: 0, S: 0, E: 0, N: 0 }, seg = Sh.appCfg.segMin; let tot = 0, closedOther = 0, d0 = Math.floor(G.state.t / 1440);
+    for (let d = d0; d < d0 + 600; d++) for (let m = 0; m < 1440; m += seg) { const t = d * 1440 + m, f = Sh.appFace(t); if (G.isOpen('hy_smith', t)) { n[f]++; tot++; } else if (f !== 'N') closedOther++; }
+    return { pct: Object.fromEntries(Object.entries(n).map(([k, v]) => [k, +(100 * v / tot).toFixed(2)])), tot, closedOther, seg, AL: Sh.appCfg.AL };
+  });
+  const want = { W: 65, S: 25, E: 7, N: 3 };
+  check('(1) C-1(a)：學徒朝向長跑（營業時段、每 ' + c1.seg + ' 遊戲分一段、' + c1.tot + ' 段）西／南／東／北落在 65／25／7／3 ±3 個百分點；打烊時一律 N（facing_default）', Object.keys(want).every((k) => Math.abs(c1.pct[k] - want[k]) <= 3) && c1.closedOther === 0 && c1.seg >= 3 && c1.seg <= 6, c1);
+  check('(1) C-1：AL 學徒 1.0、掌櫃 1.2（掛在目擊者上）', c1.AL.apprentice === 1 && c1.AL.keeper === 1.2 && (await ev(s, () => window.SHL_LOCAL3D._shop.witnesses([69, 45]).filter((w) => w.al).map((w) => w.id + ':' + w.al).join())) === 'keeper:1.2,apprentice:1');
+  // C-1 (b)：面南／西／東／北時各格 F（用遊戲的 sight()）
+  const STAND12 = ['6,1', '7,1', '8,1', '9,1', '10,1', '1,2', '1,3', '1,4', '1,5', '10,5', '10,6', '11,7'];
+  const Fap = await ev(s, (cells) => { const Sh = window.SHL_LOCAL3D._shop, ap = Sh.witnesses([69, 45]).find((w) => w.id === 'apprentice'), o = {};
+    ['W', 'S', 'E', 'N'].forEach((f) => { o[f] = {}; cells.forEach((k) => { const [i, j] = k.split(',').map(Number); o[f][k] = Sh.sight(Object.assign({}, ap, { face: f }), [63 + i, 38 + j], 'open').F; }); }); return o; }, STAND12);
+  const nz = (f) => STAND12.filter((k) => Fap[f][k] > 0).map((k) => k + '=' + Fap[f][k]).join(' ');
+  check('(1) C-1(b)：學徒面南 (1,3)(1,4)(1,5) F＝0.6；面西 (1,2)(1,3) 0.6；面東 (6,1)(7,1)(8,1) 0.6（磨刀石半擋）＋(9,1) 0.6；面北全無', nz('S') === '1,3=0.6 1,4=0.6 1,5=0.6' && nz('W') === '1,2=0.6 1,3=0.6' && nz('E') === '6,1=0.6 7,1=0.6 8,1=0.6 9,1=0.6' && nz('N') === '', { S: nz('S'), W: nz('W'), E: nz('E'), N: nz('N') });
+  // crime-formula 量測鉤子：F 用遊戲的 sight()、掌櫃轉向用遊戲的 witnesses()；D＝1−d/6（歐氏）、L＝0.75＋0.25×lit（lit_map.day）、X＝0.6、AL 從目擊者讀；A＝0.15B（熟手 max(0.15B, B−0.155)、新手 A＝B）
+  const tab = await ev(s, (cells) => {
+    const Sh = window.SHL_LOCAL3D._shop, IN = Sh.data, lit = IN.lit_map.day, X6 = 0.6, FAIL = [0.15, 0.22, 0.40, 0.52, 0.70], R = 6;
+    const At = (B) => [0.15 * B, 0.15 * B, 0.15 * B, Math.max(0.15 * B, B - 0.155), B];
+    const out = {};
+    cells.forEach((k) => {
+      const [i, j] = k.split(',').map(Number), at = [63 + i, 38 + j], L = 0.75 + 0.25 * lit[j][i], ws = Sh.witnesses(at), per = [];
+      const one = (w, face) => { const r = Sh.sight(Object.assign({}, w, face ? { face } : {}), at, 'open'), dx = (w.cell[0] - at[0]), dz = (w.cell[1] - at[1]), D = Math.max(0, 1 - Math.hypot(dx, dz) / R); return { F: r.F, r: r.r, D, B: r.F * D * L * X6 * (w.al || 1) }; };
+      const A = [0, 1, 2, 3, 4].map(() => []);
+      ws.forEach((w) => {
+        if (w.id === 'apprentice') { const Ab = [0, 0, 0, 0, 0], fx = {}; Sh.appCfg.P.forEach(([f, p]) => { const o = one(w, f); fx[f] = o; At(o.B).forEach((a, t) => (Ab[t] += p * a)); }); Ab.forEach((a, t) => A[t].push(a)); per.push({ id: w.id, faces: fx, A: Ab[0] }); }
+        else { const o = one(w); At(o.B).forEach((a, t) => A[t].push(a)); per.push({ id: w.id, face: w.face, F: o.F, r: o.r, D: o.D, A: At(o.B)[0] }); }
+      });
+      out[k] = { L, per, whole: A.map((L0, t) => 100 * (FAIL[t] + (1 - FAIL[t]) * (1 - L0.reduce((m, a) => m * (1 - a), 1)))) };
+    });
+    return { out, slots: IN.goods.map((g) => ({ id: g.id, item: g.item, cell: g.cell_grid, pick: Sh.pick(g.id), loose: (IN.sight_v22.stand_cells[g.on] || []).map((q) => q.grid) })) };
+  }, STAND12);
+  const dif = STAND12.map((k) => [k, tab.out[k].whole.map((v, t) => +(v - HAND[k][t]).toFixed(2))]), big = dif.filter((q) => q[1].some((d) => Math.abs(d) > 1));
+  const st = (k) => +tab.out[k].whole[0].toFixed(1);
+  check('(1) C-1(c)：神偷整次被發現 (1,5) 約 15.3%、(10,5) 約 17.2%（白天；遊戲 sight()＋§3A 公式）', st('1,5') === 15.3 && st('10,5') === 17.2, { '1,5': st('1,5'), '10,5': st('10,5') });
+  check('(1) 證據：12 站位 × 5 熟練檔與 §3A.3 手算表逐格差 ≤ 1 個百分點', !big.length, { maxAbs: Math.max(...dif.flatMap((q) => q[1].map(Math.abs))), big });
+  // C-2：8 個貨位；T1／T2 旁站位選不到偷的目標
+  const c2 = await ev(s, () => { const Sh = window.SHL_LOCAL3D._shop, IN = Sh.data, T = IN.furniture.filter((f) => f.id === 'T1' || f.id === 'T2'), adj = [];
+    T.forEach((f) => f.cells_grid.forEach((q) => [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => { const c = [q[0] + a, q[1] + b]; if (Sh.standable(c[0], c[1])) adj.push(c); })));
+    const ids = IN.goods.map((g) => g.id), hit = IN.goods.filter((g) => Sh.pick(g.id).some((p) => adj.some((c) => c[0] === p[0] && c[1] === p[1]))).map((g) => g.id);
+    return { ids: ids.slice().sort().join(' '), adj: adj.length, hit, onT: IN.goods.filter((g) => /^T/.test(g.on)).length };
+  });
+  check('(1) C-2：貨位 8 個＝C1 N1-a N1-b N1-c N2-a N2-b W1-a W2；T1／T2 上沒有貨位，站在 T1／T2 旁（' + c2.adj + ' 格）選不到任何偷的目標', c2.ids === 'C1 N1-a N1-b N1-c N2-a N2-b W1-a W2' && c2.onT === 0 && c2.adj > 0 && !c2.hit.length, c2);
+  // C-4：掌櫃只在玩家站 (10,5)(10,6) 轉南
+  const c4 = await ev(s, () => { const Sh = window.SHL_LOCAL3D._shop; return [[73, 43], [73, 44], [74, 45], [72, 43]].map((q) => Sh.witnesses(q).find((w) => w.id === 'keeper').face).join(''); });
+  check('(1) C-4：掌櫃預設面西；玩家站 (10,5)(10,6) 轉南；(11,7)、(9,5) 不轉', c4 === 'SSWW', c4);
+  // C-5：視錐外＝Chebyshev 6；(9,1) 學徒面東 F 0.6 但 D＝0 → A＝0；(10,1) 錐外
+  const ap91 = tab.out['9,1'].per.find((q) => q.id === 'apprentice').faces.E, c5 = await ev(s, () => { const Sh = window.SHL_LOCAL3D._shop, ap = Sh.witnesses([69, 45]).find((w) => w.id === 'apprentice'); return Sh.sight(Object.assign({}, ap, { face: 'E' }), [73, 39], 'open').r; });
+  check('(1) C-5：(9,1) 對學徒面東 F 0.6、D＝0 → A＝0；(10,1) 面東＝視錐外（Chebyshev 7 > 6）', ap91.F === 0.6 && ap91.D === 0 && ap91.B === 0 && c5 === '視錐外', { ap91, c5 });
+  // C-6：嚴格站位
+  const pk = Object.fromEntries(tab.slots.map((q) => [q.id, q.pick.map((c) => (c[0] - 63) + ',' + (c[1] - 38)).join(' ')]));
+  check('(1) C-6：可偷站位只取貨位格四向相鄰（同格不同層共用）：N1-a／N1-c (6,1)、N1-b (7,1)、N2-a／N2-b (9,1)、W1-a (1,2)、W2 (1,3)、C1 (10,5)；(11,7) 偷不到 C1', pk['N1-a'] === '6,1' && pk['N1-c'] === '6,1' && pk['N1-b'] === '7,1' && pk['N2-a'] === '9,1' && pk['N2-b'] === '9,1' && pk['W1-a'] === '1,2' && pk['W2'] === '1,3' && pk['C1'] === '10,5', pk);
+  // C-7：窗外路人只算 (11,9) 開口；12 站位都看不到
+  const c7 = await ev(s, (cells) => { const Sh = window.SHL_LOCAL3D._shop, w = Object.assign({ id: 'window', out: 'window' }, Sh.cfg.witness.window, { cell: Sh.data.window.outside_grid, face: 'W' }); return cells.filter((k) => { const [i, j] = k.split(',').map(Number); return Sh.sight(w, [63 + i, 38 + j], 'open').F > 0; }); }, STAND12);
+  check('(1) C-7：窗外路人（(12,9) 面西、只開 (11,9) 窗）12 站位全看不到', !c7.length, c7);
+  // (5B)＋C-3：鐵鏟 3 件＝N1-a N1-b N2-a 三位有鏟；降級 3→2 空 N2-a；偷一件空被偷的位；00:00 補回
+  const c3 = await ev(s, async () => {
+    const L = window.SHL_LOCAL3D, Sh = L._shop, G = window.SHL, S = G.state, row = () => S.shops.hy_smith.find((r) => r.it.k === 'shovel'), shown = () => Sh.goods().filter((g) => g.shown).map((g) => g.id).join(' ');
+    const r = { item: !!window.SHL_DATA.ITEMS.shovel, stock0: row() && row().stock, all8: shown() };
+    row().stock = 2; r.degrade = shown();
+    row().stock = 3; return r;
+  });
+  check('(5B) 鐵鏟：js/grave_data.js 的 shovel 在 hy_smith 庫存 3；N1-a、N1-b、N2-a 三位有鏟，8 位全有貨', c3.item && c3.stock0 === 3 && c3.all8 === 'C1 N1-a N1-b N1-c N2-a N2-b W1-a W2', c3);
+  check('(5B)／C-3：降級 3→2（非裝備 ×0.7 取整）＝空 N2-a（最後一個鐵鏟位），其他 7 位不變', c3.degrade === 'C1 N1-a N1-b N1-c N2-b W1-a W2', c3.degrade);
+  // 偷鐵鏟兩次：用遊戲的偷竊（steal66 → 確認條 → doSteal66）；目擊擲骰改成不命中、手不滑，只驗庫存與貨位
+  const stealOnce = (id) => ev(s, async (id) => {
+    const L = window.SHL_LOCAL3D, Sh = L._shop, K = window.SHL._k, o = Math.random, cu = K.crimeU; Math.random = () => 0; K.crimeU = (a, b, n) => Array(n).fill(0.9999);
+    try { Sh.steal66(id); const t0 = performance.now(); while (performance.now() - t0 < 8000 && !document.querySelector('.e3m-confirm, [data-testid=e3m-confirm]')) await new Promise((r) => setTimeout(r, 50));
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })); await new Promise((r) => setTimeout(r, 300)); } finally { Math.random = o; K.crimeU = cu; }
+    const S = window.SHL.state, row = S.shops.hy_smith.find((r) => r.it.k === 'shovel');
+    return { last: Sh.state().last, stock: row ? row.stock : 0, shown: Sh.goods().filter((g) => g.shown).map((g) => g.id).join(' '), taken: Sh.taken(), pack: S.pack.filter((x) => x && x.k === 'shovel').reduce((a, x) => a + x.n, 0) };
+  }, id);
+  await ev(s, () => { const S = window.SHL.state; S.shops.hy_smith.find((r) => r.it.k === 'shovel').stock = 2; });   // 降級後
+  const t1 = await stealOnce('N1-a'), t2 = await stealOnce('N1-b');
+  check('(5B)／C-3：降級後（庫存 2）仍可偷 2 次；偷 N1-a 那一位變空（N2-a 仍空）、庫存 2→1；再偷 N1-b → 庫存 0、三位全空', t1.pack === 1 && t1.stock === 1 && t1.shown === 'C1 N1-b N1-c N2-b W1-a W2' && t1.taken.join() === 'N1-a' && t2.stock === 0 && t2.shown === 'C1 N1-c N2-b W1-a W2' && t2.pack === 2, { t1, t2 });
+  const rs = await ev(s, () => { const G = window.SHL, S = G.state; S.t = Math.floor(S.t / 1440) * 1440 + 1430; G._debug.passTime(10.5); G._k.emit(); return null; });
+  await s.waitForTimeout(300);
+  const rs2 = await ev(s, () => { const Sh = window.SHL_LOCAL3D._shop, S = window.SHL.state; return { day: S.shopDay, shown: Sh.goods().filter((g) => g.shown).map((g) => g.id).join(' '), stock: (S.shops.hy_smith.find((r) => r.it.k === 'shovel') || {}).stock, taken: Sh.taken() }; });
+  check('(5B)／C-3：過 00:00 補貨＝鐵鏟庫存回 3、三位補回、被偷紀錄清掉', rs2.stock === 3 && rs2.shown === 'C1 N1-a N1-b N1-c N2-a N2-b W1-a W2' && !rs2.taken.length, rs2);
+  check('(5B)：沒有新增物品、沒有換貨（hy_smith 店貨＝data.js 五件裝備＋grave_data.js 鐵鏟）', (await ev(s, () => window.SHL_DATA.BUILDINGS.hy_smith.stock.map((q) => q[0]).join())) === 'blade_short,hammer,spear,buckler,leather,shovel');
+  if (EVID) {
+    const H = ['stand_local', 'stand_grid', 'slot', 'item', 'strict_ok', 'loose_ok', ...TIERS.map((t) => 'engine_' + t), ...TIERS.map((t) => 'hand_' + t), ...TIERS.map((t) => 'diff_pp_' + t)], rows = [H.join(',')];
+    STAND12.forEach((k) => { const [i, j] = k.split(',').map(Number), g = [63 + i, 38 + j]; tab.slots.forEach((sl) => { const has = (L) => L.some((c) => c[0] === g[0] && c[1] === g[1]) ? 1 : 0;
+      rows.push(['"(' + k + ')"', '"(' + g + ')"', sl.id, sl.item, has(sl.pick), has(sl.loose), ...tab.out[k].whole.map((v) => v.toFixed(2)), ...HAND[k].map(String), ...tab.out[k].whole.map((v, t) => (v - HAND[k][t]).toFixed(2))].join(',')); }); });
+    fs.writeFileSync(path.join(EV, 'smith_sight_12x8.csv'), rows.join('\n') + '\n');
+    const fr = ['stand_local,face,F_apprentice,keeper_face,F_keeper,D_keeper,A_keeper_shentou,L'];
+    STAND12.forEach((k) => { const o = tab.out[k], kp = o.per.find((q) => q.id === 'keeper'), ap = o.per.find((q) => q.id === 'apprentice'); ['W', 'S', 'E', 'N'].forEach((f) => fr.push(['"(' + k + ')"', f, ap.faces[f].F, kp.face, kp.F, kp.D.toFixed(3), kp.A.toFixed(4), o.L].join(','))); });
+    fs.writeFileSync(path.join(EV, 'smith_sight_faces.csv'), fr.join('\n') + '\n');
+  }
+  await s.context().close();
+
+  // (2b) 實機：沒被發現的偷店會讓 evil.js 的誓約計數 +1（暫時把某派入門誓約加一條 do.steal：99，不會做完）；善惡、好感不變
+  const o2 = await open(10);
+  const ev2 = await ev(o2, () => {
+    const W = window, G = W.SHL, S = G.state, D = W.SHL_DATA, E = W.SHL_EVIL, f = Object.keys(D.ROUTES).find((f) => D.ROUTES[f].evil && D.ROUTES[f].gates && D.ROUTES[f].gates[0].trial && D.ROUTES[f].gates[0].trial.kind === 'oath');
+    const tr = D.ROUTES[f].gates[0].trial, d0 = tr.do; tr.do = Object.assign({}, d0, { steal: 99 }); E.XW().oath = { f, alt: false, done: {}, deadline: 1e9 };
+    let r = null, n = 0, k0, f0; S.attr.shen = 60;
+    try { for (; n < 40; n++) { S.scene = 'town'; S.loc = 'huiyao'; S.overlay = null; S.event = null; G.setTab('hy_market'); k0 = S.karma.k; f0 = JSON.stringify((S.favor && S.favor.v) || {}); const i = G.shopRows().findIndex((q) => q.stock > 0 && G.buyPrice(q) <= D.BLACK.STEAL.maxPrice && !G.rowLocked(q)); const d1 = (E.X().oath.done.steal || 0); r = W.SHL_BLACK.uiAct('steal:' + i); if (r && r.ok && !r.det) return { f, n, done: (E.X().oath.done.steal || 0) - d1, dk: S.karma.k - k0, fav: JSON.stringify((S.favor && S.favor.v) || {}) === f0 }; if (S.overlay) { S.overlay = null; S.event = null; } } }
+    finally { tr.do = d0; }
+    return { f, n, none: true };
+  });
+  check('(2b) 實機：沒被發現的偷店＝誓約計數 +1（evil.js）、善惡 0、地方好感不變', ev2.done === 1 && ev2.dk === 0 && ev2.fav, ev2);
+  await o2.context().close();
+
+  check('整段沒有頁面錯誤', !errs.length, errs.slice(0, 5));
+  await browser.close(); srv.close();
+  const fail = results.filter((r) => !r).length;
+  console.log((results.length - fail) + '/' + results.length + ' 通過');
+  process.exit(fail ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });
