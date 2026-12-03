@@ -3758,7 +3758,7 @@ window.SHL = (function () {
   // ================= 更新通知 =================
   function commit() { if (LAW) LAW.afterAction(); Object.keys(EXT).forEach((k) => EXT[k].after && EXT[k].after()); save(); emit(); } // DEV-MIL：EXT.after
   function emit() {
-    if (SITES && SITES.back) SITES.back(); // gdtown：鎮內入口做完回到鎮上（沒用過鎮內入口時什麼都不做）
+    if (SITES && SITES.back && SITES.back()) return; // gdtown：鎮內入口——動作做到一半不重畫（畫面不閃到野外）、做完回到鎮上；沒用過鎮內入口時什麼都不做
     if (S && S.overlay === 'furnace' && !furnaceOpenable()) S.overlay = null; // DEV-CRAFT：離開有藥爐的地方，藥爐面板跟著關
     if (S && craftSkOf(S.overlay) && !CR.stationsHere(craftSkOf(S.overlay)).length) S.overlay = null; // DEV-CRAFT2：烹食、打造面板同理
     listeners.forEach((f) => f(S));

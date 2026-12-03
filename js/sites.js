@@ -343,10 +343,11 @@ window.SHL_SITES = (function () {
     return true;
   }
   function back() {
-    const s = S(), h = s && s.siteHome; if (!h || busy) return;   // 動作做到一半的 emit 不拉回
-    if (s.loc !== h.id) { s.siteHome = null; return; }   // 去了別處（地圖、趕路）：不再拉回
-    if (s.scene !== 'wild' || s.dead || s.event || s.loot) return;   // 建築面板、仗、事件還沒完
-    s.scene = 'town'; s.loc = h.home; s.siteHome = null;
+    if (busy) return true;   // 動作做到一半的 emit：不拉回、也不重畫（atSite 做完自己 emit）
+    const s = S(), h = s && s.siteHome; if (!h) return false;
+    if (s.loc !== h.id) { s.siteHome = null; return false; }   // 去了別處（地圖、趕路）：不再拉回
+    if (s.scene !== 'wild' || s.dead || s.event || s.loot) return false;   // 建築面板、仗、事件還沒完
+    s.scene = 'town'; s.loc = h.home; s.siteHome = null; return false;
   }
 
   // ---------- 畫面：野外畫面多一條建築列與「看」的按鈕（ui.js 呼叫） ----------
