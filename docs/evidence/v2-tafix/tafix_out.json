@@ -1,0 +1,143 @@
+{
+ "townDiff": [
+  "/version",
+  "/generated",
+  "/basis/14",
+  "/terraces/1/edge_treatment/railings/1/note",
+  "/terraces/1/edge_treatment/railings/1/posts",
+  "/terraces/1/edge_treatment/railings/2/note",
+  "/terraces/1/edge_treatment/railings/2/posts",
+  "/terraces/1/edge_treatment/post_rule",
+  "/terraces/1/edge_treatment/slopes",
+  "/terraces/1/edge_treatment/slopes_budget",
+  "/terraces/1/edge_treatment/slopes_why_draw",
+  "/self_check/walkable"
+ ],
+ "paramsDiff": [
+  "/version",
+  "/performance/shader_programs_max",
+  "/performance/shader_programs",
+  "/figure_light_v2/decor_unlit/table_top_slot"
+ ],
+ "t2": {
+  "meshes": 1,
+  "tris": 166,
+  "railTris": 158,
+  "slopeTris": 8,
+  "slopePieces": [
+   "t2_slope_W",
+   "t2_slope_N"
+  ],
+  "diff_day": {
+   "px": 108,
+   "bbox": [
+    475,
+    119,
+    916,
+    161
+   ]
+  },
+  "sw_day": {
+   "sw": [
+    474,
+    124
+   ],
+   "crop": [
+    434,
+    84,
+    514,
+    154
+   ]
+  },
+  "diff_night": {
+   "px": 108,
+   "bbox": [
+    475,
+    119,
+    916,
+    161
+   ]
+  },
+  "sw_night": {
+   "sw": [
+    474,
+    124
+   ],
+   "crop": [
+    434,
+    84,
+    514,
+    154
+   ]
+  }
+ },
+ "smithPrograms": {
+  "prog": 54
+ },
+ "lay44": {
+  "counterPart": "counter_v1",
+  "self": {
+   "px": 0,
+   "bbox": null,
+   "box": [
+    684,
+    236,
+    735,
+    296
+   ],
+   "inBox": 0
+  },
+  "vs1de5e6b": {
+   "px": 0,
+   "bbox": null,
+   "box": [
+    684,
+    236,
+    735,
+    296
+   ],
+   "inBox": 0
+  },
+  "vs1f004d4": {
+   "px": 531,
+   "bbox": [
+    685,
+    239,
+    733,
+    263
+   ],
+   "box": [
+    684,
+    236,
+    735,
+    296
+   ],
+   "inBox": 531
+  }
+ },
+ "smith80": {
+  "counterPart": "counter_v1_dark",
+  "self": {
+   "px": 0,
+   "bbox": null,
+   "box": [
+    844,
+    237,
+    928,
+    313
+   ],
+   "inBox": 0
+  },
+  "vs1f004d4": {
+   "px": 0,
+   "bbox": null,
+   "box": [
+    844,
+    237,
+    928,
+    313
+   ],
+   "inBox": 0
+  }
+ }
+}
