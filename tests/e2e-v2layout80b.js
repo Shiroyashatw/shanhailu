@@ -171,10 +171,10 @@ function tollPath() {
   const d3 = await ev(s, () => {
     const L = window.SHL_LOCAL3D, X = L._x, W = X.cur().W, Sh = L._shop, d = Sh.decor(); let g = null; W.scene.traverse((o) => { if (!g && o.isGroup && o.userData.inU && o.children.some((m) => m.isInstancedMesh)) g = o; });
     let calls = 0, tris = 0, dm = 0; g.traverse((m) => { if (!m.isMesh || !m.visible) return; calls++; if (m.userData.decor) dm++; const geo = m.geometry, n = geo.index ? geo.index.count : geo.attributes.position.count; tris += n / 3 * (m.isInstancedMesh ? m.count : 1); });
-    let mat = null; g.traverse((m) => { if (m.userData.decor) mat = m.material; });
+    let mat = null; g.traverse((m) => { if (m.userData.decor) mat = m.material; });   // layout80c：v1.11 改 ShaderMaterial，alpha 0.5 在 shader 裡 discard、貼圖在 uniforms.map
     const q = d.quads.map((q) => { const s = q.P.map((v) => X.scr(W, v[0], v[1], v[2])), xs = s.map((p) => p[0]); return { id: q.id, img: q.img, px: q.px, colW: +((Math.max(...xs) - Math.min(...xs)) / 3).toFixed(2), vH: +(Math.hypot(s[1][0] - s[2][0], s[1][1] - s[2][1]) / 3).toFixed(2), P: q.P }; });
     const hitA7 = d.quads.filter((x) => /^A7/.test(x.id)).map((x) => { const c = X.scr(W, (x.P[0][0] + x.P[2][0]) / 2, (x.P[0][1] + x.P[2][1]) / 2, (x.P[0][2] + x.P[2][2]) / 2); return Sh.hit(c[0], c[1]); });
-    return { loaded: d.loaded, a6: d.a6, a1: d.a1, calls, tris, dm, alphaTest: mat.alphaTest, depthWrite: mat.depthWrite, nearest: mat.map.magFilter === X.T().NearestFilter, q, hitA7, ids: d.quads.map((x) => x.id) };
+    return { loaded: d.loaded, a6: d.a6, a1: d.a1, calls, tris, dm, alphaTest: mat.alphaTest || (/c\.a < 0\.5 \) discard/.test(mat.fragmentShader || '') ? 0.5 : 0), depthWrite: mat.depthWrite, nearest: (mat.map || mat.uniforms.map.value).magFilter === X.T().NearestFilter, q, hitA7, ids: d.quads.map((x) => x.id) };
   });
   check('(3) 2D 裝飾 10 片（A1 一款、A2、A5、A4、T1／T2 各 3 件 A7）併成一個 mesh；atlas 11 張（含 A1 兩款）＋A6 鐵鏟都載入；A1 只掛一款', d3.dm === 1 && d3.q.length === 10 && d3.loaded === 11 && d3.a6 && d3.ids.filter((x) => x === 'A1').length === 1 && /smith_a1_tools_[12]/.test(d3.a1), { ids: d3.ids, a1: d3.a1, loaded: d3.loaded });
   check('(3) 材質：alphaTest 0.5、NearestFilter、depthWrite 開', d3.alphaTest === 0.5 && d3.nearest && d3.depthWrite !== false, d3);
