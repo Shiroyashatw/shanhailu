@@ -304,6 +304,14 @@
   function ringAt(st, j) { const a = 2.4 + j * 0.95; return [st[0] + Math.cos(a) * 2.6, st[1] + 1.2 - Math.abs(Math.sin(a)) * 1.6]; }
   const woodN = () => { const g = G(); return g && g.countItem ? g.countItem('wood') + g.countItem('wood_wet') : 0; };
 
+  // 營地件（火塘、柴、翻找處、舊獸跡）：荒野的小地點與 80×96 鎮上（gdtown）共用同一份——同 key、同模型、同大小（INTER 的 scale）
+  const CAMP = { fire: (W, I, st) => firepit(W, I.fire || [st[0], st[1] + 2.4], I.basin), wood: (W, I, st, loc) => woodObj(W, I.wood || [st[0] - 2.6, st[1] + 1.6], loc.length * 5 + 3),
+    look: (W, I, st, loc) => lookObj(W, I.look || [st[0] + 2.4, st[1] + 2.4], loc.length * 3 + 1), track0: (W, I, st) => prints(W, I.track0 || [st[0] + 1.4, st[1] + 3.6], true) };
+  function campObj(W, loc, k, I, st) {
+    const key = loc + ':' + k, H = W.hit; let o = H.objs[key];
+    if (!o) { o = grow(CAMP[k](W, I, st, loc), I.scale); o.key = key; H.objs[key] = o; }
+    return o;
+  }
   function onLayout(C) {
     if (X.walking()) return;
     const W = C.W, el = C.el, S = C.S, A = W.A, H = W.hit, loc = S.loc;
@@ -339,8 +347,7 @@
       // 營地與火塘：原本的營火位（.gpt.fire）當點擊框
       const fe = el.querySelector('.gpt.fire');
       if (fe) {
-        const key = loc + ':fire'; let o = H.objs[key];
-        if (!o) { o = grow(firepit(W, I.fire || [st[0], st[1] + 2.4], I.basin), I.scale); o.key = key; H.objs[key] = o; }
+        const key = loc + ':fire', o = campObj(W, loc, 'fire', I, st);
         o.set(!!S.fire, woodN(), COOKOPEN); show(o); H.camp = o;
         const f = W.fireLight; f.position.set(o.g.position.x, o.g.position.y + 0.7, o.g.position.z); f.userData.base = S.fire ? 1.0 : 0; f.intensity = f.userData.base * (SD.MOOD[W.phase] || SD.MOOD.day).lamp;
         H.poolM.opacity = W.phase === 'night' ? 0.3 : W.phase === 'dusk' || W.phase === 'dawn' ? 0.38 : 0.42;
@@ -349,16 +356,15 @@
       }
       // 柴、翻找處（點＝探查）、舊獸跡（這裡沒有獸跡點時；點＝追蹤）
       if (q(el.parentNode, 'act-wood')) {
-        const key = loc + ':wood'; let o = H.objs[key]; if (!o) { o = grow(woodObj(W, I.wood || [st[0] - 2.6, st[1] + 1.6], loc.length * 5 + 3), I.scale); o.key = key; H.objs[key] = o; }
+        const key = loc + ':wood', o = campObj(W, loc, 'wood', I, st);
         show(o); place(W, hitBox(el, '', key, 'o3-wood', 'wood', { 'data-o3for': 'act-wood', 'aria-label': '柴' }), o.box, MIN, true);
       }
       if (q(el.parentNode, 'btn-explore')) {
-        const key = loc + ':look'; let o = H.objs[key]; if (!o) { o = grow(lookObj(W, I.look || [st[0] + 2.4, st[1] + 2.4], loc.length * 3 + 1), I.scale); o.key = key; H.objs[key] = o; }
+        const key = loc + ':look', o = campObj(W, loc, 'look', I, st);
         show(o); place(W, hitBox(el, '', key, 'o3-look', 'look', { 'data-o3for': 'btn-explore', 'aria-label': '翻找（探查）' }), o.box, MIN, true);
       }
       if (q(el.parentNode, 'act-track') && !pts.some((p) => p.kind === 'track')) {   // 有獸跡點時，那些點本身就是獸跡
-        const key = loc + ':track0'; let o = H.objs[key];
-        if (!o) { o = grow(prints(W, I.track0 || [st[0] + 1.4, st[1] + 3.6], true), I.scale); o.key = key; H.objs[key] = o; }
+        const key = loc + ':track0', o = campObj(W, loc, 'track0', I, st);
         show(o); place(W, hitBox(el, '', key, 'o3-track', 'track', { 'data-o3for': 'act-track', 'aria-label': '獸跡' }), o.box, 44);
       }
       // 小地點自己的建築（礦戶的矮屋、收料）
@@ -387,6 +393,11 @@
       });
       // 鎮上畫了的東西：井、委託板、鐵匠爐
       objsOn(W, el, A, SD.INTER[W.a] && SD.INTER[W.a].town, seen);
+      // gdtown（layout80b 延後 8）：80×96 灰窯鎮上也畫棚戶 GD-12、稅卡 GD-11 的營地件（位置＝JSON interactables，經 js/stage3d_e3_town.js 寫進 INTER）；
+      // 點擊框與動作在 js/stage3d_e3_camp.js（借那個地點的野外情境，SHL_SITES.atSite）。火只在生的那一處亮（S.fireAt）；燈光用 JSON 既有的 CAMP_GD12／CAMP_GD11，不另加
+      if (A.lay80 && W.a === 'huiyao') ['gd12', 'gd11'].forEach((id) => { const J = (SD.INTER.huiyao || {})[id], sp = A.spots[id]; if (!J || !sp) return;
+        const T3 = H.town3 = H.town3 || {}; T3[id] = {};
+        Object.keys(CAMP).forEach((k) => { const o = show(campObj(W, id, k, J, sp.stand)); T3[id][k] = o; if (k === 'fire') o.set(!!S.fire && S.fireAt === id, 0, false); }); });
     }
     // 主角＝探查（捷徑；看得見的入口是翻找處）
     const pe = el.querySelector('.lc-pc');
