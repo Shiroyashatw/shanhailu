@@ -1,0 +1,81 @@
+scen,b,star,karma,wanted,refused,sameWin,crossWin,tripMax,tripQfree,tripRows
+b0.7/star0/yi/無,0.7,0,yi,0,,0,0,10,10,粗鹽@hy_market→dy_market ×8 +6; 生鐵@hy_market→dy_smith ×6 +4
+b0.7/star0/yi/通緝,0.7,0,yi,1,,0,0,0,0,
+b0.7/star0/good/無,0.7,0,good,0,,0,0,0,0,
+b0.7/star0/good/通緝,0.7,0,good,1,,0,0,0,0,
+b0.7/star0/normal/無,0.7,0,normal,0,,0,0,0,0,
+b0.7/star0/normal/通緝,0.7,0,normal,1,,0,0,0,0,
+b0.7/star0/bad/無,0.7,0,bad,0,,0,0,0,0,
+b0.7/star0/bad/通緝,0.7,0,bad,1,,0,0,0,0,
+b0.7/star0/xiong/無,0.7,0,xiong,0,hy_apoth hy_smith,0,0,0,0,
+b0.7/star0/xiong/通緝,0.7,0,xiong,1,hy_apoth hy_smith,0,0,0,0,
+b0.7/star10/yi/無,0.7,10,yi,0,,0,0,10,10,粗鹽@hy_market→dy_market ×8 +6; 生鐵@hy_market→dy_smith ×6 +4
+b0.7/star10/yi/通緝,0.7,10,yi,1,,0,0,0,0,
+b0.7/star10/good/無,0.7,10,good,0,,0,0,10,10,粗鹽@hy_market→dy_market ×8 +6; 生鐵@hy_market→dy_smith ×6 +4
+b0.7/star10/good/通緝,0.7,10,good,1,,0,0,0,0,
+b0.7/star10/normal/無,0.7,10,normal,0,,0,0,10,10,粗鹽@hy_market→dy_market ×8 +6; 生鐵@hy_market→dy_smith ×6 +4
+b0.7/star10/normal/通緝,0.7,10,normal,1,,0,0,0,0,
+b0.7/star10/bad/無,0.7,10,bad,0,,0,0,0,0,
+b0.7/star10/bad/通緝,0.7,10,bad,1,,0,0,0,0,
+b0.7/star10/xiong/無,0.7,10,xiong,0,hy_apoth hy_smith,0,0,0,0,
+b0.7/star10/xiong/通緝,0.7,10,xiong,1,hy_apoth hy_smith,0,0,0,0,
+b1/star0/yi/無,1,0,yi,0,,0,0,132,86,粗鹽@hy_market→dy_market ×8 +37; 生鐵@hy_market→dy_smith ×6 +39; 粗鹽@hy_leather→dy_market ×8 +37; 粗鹽@gd12_0→dy_market ×4 +19
+b1/star0/yi/通緝,1,0,yi,1,,0,0,126,80,粗鹽@hy_market→dy_market ×8 +37; 生鐵@hy_market→dy_smith ×6 +33; 粗鹽@hy_leather→dy_market ×8 +37; 粗鹽@gd12_0→dy_market ×4 +19
+b1/star0/good/無,1,0,good,0,,0,0,126,80,粗鹽@hy_market→dy_market ×8 +37; 生鐵@hy_market→dy_smith ×6 +33; 粗鹽@hy_leather→dy_market ×8 +37; 粗鹽@gd12_0→dy_market ×4 +19
+b1/star0/good/通緝,1,0,good,1,,0,0,126,80,粗鹽@hy_market→dy_market ×8 +37; 生鐵@hy_market→dy_smith ×6 +33; 粗鹽@hy_leather→dy_market ×8 +37; 粗鹽@gd12_0→dy_market ×4 +19
+b1/star0/normal/無,1,0,normal,0,,0,0,126,80,粗鹽@hy_market→dy_market ×8 +37; 生鐵@hy_market→dy_smith ×6 +33; 粗鹽@hy_leather→dy_market ×8 +37; 粗鹽@gd12_0→dy_market ×4 +19
+b1/star0/normal/通緝,1,0,normal,1,,0,0,126,80,粗鹽@hy_market→dy_market ×8 +37; 生鐵@hy_market→dy_smith ×6 +33; 粗鹽@hy_leather→dy_market ×8 +37; 粗鹽@gd12_0→dy_market ×4 +19
+b1/star0/bad/無,1,0,bad,0,,0,0,126,80,粗鹽@hy_market→dy_market ×8 +37; 生鐵@hy_market→dy_smith ×6 +33; 粗鹽@hy_leather→dy_market ×8 +37; 粗鹽@gd12_0→dy_market ×4 +19
+b1/star0/bad/通緝,1,0,bad,1,,0,0,112,74,粗鹽@hy_market→dy_market ×8 +29; 生鐵@hy_market→dy_smith ×6 +27; 粗鹽@hy_leather→dy_market ×8 +37; 粗鹽@gd12_0→dy_market ×4 +19
+b1/star0/xiong/無,1,0,xiong,0,hy_apoth hy_smith,0,0,106,71,粗鹽@hy_market→dy_market ×8 +29; 生鐵@hy_market→dy_market ×6 +21; 粗鹽@hy_leather→dy_market ×8 +37; 粗鹽@gd12_0→dy_market ×4 +19
+b1/star0/xiong/通緝,1,0,xiong,1,hy_apoth hy_smith,0,0,106,71,粗鹽@hy_market→dy_market ×8 +29; 生鐵@hy_market→dy_market ×6 +21; 粗鹽@hy_leather→dy_market ×8 +37; 粗鹽@gd12_0→dy_market ×4 +19
+b1/star10/yi/無,1,10,yi,0,,0,0,132,86,粗鹽@hy_market→dy_market ×8 +37; 生鐵@hy_market→dy_smith ×6 +39; 粗鹽@hy_leather→dy_market ×8 +37; 粗鹽@gd12_0→dy_market ×4 +19
+b1/star10/yi/通緝,1,10,yi,1,,0,0,132,86,粗鹽@hy_market→dy_market ×8 +37; 生鐵@hy_market→dy_smith ×6 +39; 粗鹽@hy_leather→dy_market ×8 +37; 粗鹽@gd12_0→dy_market ×4 +19
+b1/star10/good/無,1,10,good,0,,0,0,132,86,粗鹽@hy_market→dy_market ×8 +37; 生鐵@hy_market→dy_smith ×6 +39; 粗鹽@hy_leather→dy_market ×8 +37; 粗鹽@gd12_0→dy_market ×4 +19
+b1/star10/good/通緝,1,10,good,1,,0,0,126,80,粗鹽@hy_market→dy_market ×8 +37; 生鐵@hy_market→dy_smith ×6 +33; 粗鹽@hy_leather→dy_market ×8 +37; 粗鹽@gd12_0→dy_market ×4 +19
+b1/star10/normal/無,1,10,normal,0,,0,0,132,86,粗鹽@hy_market→dy_market ×8 +37; 生鐵@hy_market→dy_smith ×6 +39; 粗鹽@hy_leather→dy_market ×8 +37; 粗鹽@gd12_0→dy_market ×4 +19
+b1/star10/normal/通緝,1,10,normal,1,,0,0,126,80,粗鹽@hy_market→dy_market ×8 +37; 生鐵@hy_market→dy_smith ×6 +33; 粗鹽@hy_leather→dy_market ×8 +37; 粗鹽@gd12_0→dy_market ×4 +19
+b1/star10/bad/無,1,10,bad,0,,0,0,126,80,粗鹽@hy_market→dy_market ×8 +37; 生鐵@hy_market→dy_smith ×6 +33; 粗鹽@hy_leather→dy_market ×8 +37; 粗鹽@gd12_0→dy_market ×4 +19
+b1/star10/bad/通緝,1,10,bad,1,,0,0,118,80,粗鹽@hy_market→dy_market ×8 +29; 生鐵@hy_market→dy_smith ×6 +33; 粗鹽@hy_leather→dy_market ×8 +37; 粗鹽@gd12_0→dy_market ×4 +19
+b1/star10/xiong/無,1,10,xiong,0,hy_apoth hy_smith,0,0,106,71,粗鹽@hy_market→dy_market ×8 +29; 生鐵@hy_market→dy_market ×6 +21; 粗鹽@hy_leather→dy_market ×8 +37; 粗鹽@gd12_0→dy_market ×4 +19
+b1/star10/xiong/通緝,1,10,xiong,1,hy_apoth hy_smith,0,0,106,71,粗鹽@hy_market→dy_market ×8 +29; 生鐵@hy_market→dy_market ×6 +21; 粗鹽@hy_leather→dy_market ×8 +37; 粗鹽@gd12_0→dy_market ×4 +19
+b1.15/star0/yi/無,1.15,0,yi,0,,0,0,191,126,粗鹽@hy_market→dy_market ×8 +52; 生鐵@hy_market→dy_smith ×6 +50; 止血草@hy_apoth→dy_apoth ×6 +11; 粗鹽@hy_leather→dy_market ×8 +52; 粗鹽@gd12_0→dy_market ×4 +26
+b1.15/star0/yi/通緝,1.15,0,yi,1,,0,0,177,120,粗鹽@hy_market→dy_market ×8 +44; 生鐵@hy_market→dy_smith ×6 +50; 止血草@hy_apoth→dy_apoth ×6 +5; 粗鹽@hy_leather→dy_market ×8 +52; 粗鹽@gd12_0→dy_market ×4 +26
+b1.15/star0/good/無,1.15,0,good,0,,0,0,191,126,粗鹽@hy_market→dy_market ×8 +52; 生鐵@hy_market→dy_smith ×6 +50; 止血草@hy_apoth→dy_apoth ×6 +11; 粗鹽@hy_leather→dy_market ×8 +52; 粗鹽@gd12_0→dy_market ×4 +26
+b1.15/star0/good/通緝,1.15,0,good,1,,0,0,177,120,粗鹽@hy_market→dy_market ×8 +44; 生鐵@hy_market→dy_smith ×6 +50; 止血草@hy_apoth→dy_apoth ×6 +5; 粗鹽@hy_leather→dy_market ×8 +52; 粗鹽@gd12_0→dy_market ×4 +26
+b1.15/star0/normal/無,1.15,0,normal,0,,0,0,191,126,粗鹽@hy_market→dy_market ×8 +52; 生鐵@hy_market→dy_smith ×6 +50; 止血草@hy_apoth→dy_apoth ×6 +11; 粗鹽@hy_leather→dy_market ×8 +52; 粗鹽@gd12_0→dy_market ×4 +26
+b1.15/star0/normal/通緝,1.15,0,normal,1,,0,0,177,120,粗鹽@hy_market→dy_market ×8 +44; 生鐵@hy_market→dy_smith ×6 +50; 止血草@hy_apoth→dy_apoth ×6 +5; 粗鹽@hy_leather→dy_market ×8 +52; 粗鹽@gd12_0→dy_market ×4 +26
+b1.15/star0/bad/無,1.15,0,bad,0,,0,0,177,120,粗鹽@hy_market→dy_market ×8 +44; 生鐵@hy_market→dy_smith ×6 +50; 止血草@hy_apoth→dy_apoth ×6 +5; 粗鹽@hy_leather→dy_market ×8 +52; 粗鹽@gd12_0→dy_market ×4 +26
+b1.15/star0/bad/通緝,1.15,0,bad,1,,0,0,171,114,粗鹽@hy_market→dy_market ×8 +44; 生鐵@hy_market→dy_smith ×6 +44; 止血草@hy_apoth→dy_apoth ×6 +5; 粗鹽@hy_leather→dy_market ×8 +52; 粗鹽@gd12_0→dy_market ×4 +26
+b1.15/star0/xiong/無,1.15,0,xiong,0,hy_apoth hy_smith,0,0,155,100,粗鹽@hy_market→dy_market ×8 +44; 生鐵@hy_market→dy_market ×6 +33; 粗鹽@hy_leather→dy_market ×8 +52; 粗鹽@gd12_0→dy_market ×4 +26
+b1.15/star0/xiong/通緝,1.15,0,xiong,1,hy_apoth hy_smith,0,0,147,100,粗鹽@hy_market→dy_market ×8 +36; 生鐵@hy_market→dy_market ×6 +33; 粗鹽@hy_leather→dy_market ×8 +52; 粗鹽@gd12_0→dy_market ×4 +26
+b1.15/star10/yi/無,1.15,10,yi,0,,0,1,197,132,粗鹽@hy_market→dy_market ×8 +52; 生鐵@hy_market→dy_smith ×6 +56; 止血草@hy_apoth→dy_apoth ×6 +11; 粗鹽@hy_leather→dy_market ×8 +52; 粗鹽@gd12_0→dy_market ×4 +26
+b1.15/star10/yi/通緝,1.15,10,yi,1,,0,0,185,120,粗鹽@hy_market→dy_market ×8 +52; 生鐵@hy_market→dy_smith ×6 +50; 止血草@hy_apoth→dy_apoth ×6 +5; 粗鹽@hy_leather→dy_market ×8 +52; 粗鹽@gd12_0→dy_market ×4 +26
+b1.15/star10/good/無,1.15,10,good,0,,0,0,191,126,粗鹽@hy_market→dy_market ×8 +52; 生鐵@hy_market→dy_smith ×6 +50; 止血草@hy_apoth→dy_apoth ×6 +11; 粗鹽@hy_leather→dy_market ×8 +52; 粗鹽@gd12_0→dy_market ×4 +26
+b1.15/star10/good/通緝,1.15,10,good,1,,0,0,177,120,粗鹽@hy_market→dy_market ×8 +44; 生鐵@hy_market→dy_smith ×6 +50; 止血草@hy_apoth→dy_apoth ×6 +5; 粗鹽@hy_leather→dy_market ×8 +52; 粗鹽@gd12_0→dy_market ×4 +26
+b1.15/star10/normal/無,1.15,10,normal,0,,0,0,191,126,粗鹽@hy_market→dy_market ×8 +52; 生鐵@hy_market→dy_smith ×6 +50; 止血草@hy_apoth→dy_apoth ×6 +11; 粗鹽@hy_leather→dy_market ×8 +52; 粗鹽@gd12_0→dy_market ×4 +26
+b1.15/star10/normal/通緝,1.15,10,normal,1,,0,0,177,120,粗鹽@hy_market→dy_market ×8 +44; 生鐵@hy_market→dy_smith ×6 +50; 止血草@hy_apoth→dy_apoth ×6 +5; 粗鹽@hy_leather→dy_market ×8 +52; 粗鹽@gd12_0→dy_market ×4 +26
+b1.15/star10/bad/無,1.15,10,bad,0,,0,0,177,120,粗鹽@hy_market→dy_market ×8 +44; 生鐵@hy_market→dy_smith ×6 +50; 止血草@hy_apoth→dy_apoth ×6 +5; 粗鹽@hy_leather→dy_market ×8 +52; 粗鹽@gd12_0→dy_market ×4 +26
+b1.15/star10/bad/通緝,1.15,10,bad,1,,0,0,177,120,粗鹽@hy_market→dy_market ×8 +44; 生鐵@hy_market→dy_smith ×6 +50; 止血草@hy_apoth→dy_apoth ×6 +5; 粗鹽@hy_leather→dy_market ×8 +52; 粗鹽@gd12_0→dy_market ×4 +26
+b1.15/star10/xiong/無,1.15,10,xiong,0,hy_apoth hy_smith,0,0,155,100,粗鹽@hy_market→dy_market ×8 +44; 生鐵@hy_market→dy_market ×6 +33; 粗鹽@hy_leather→dy_market ×8 +52; 粗鹽@gd12_0→dy_market ×4 +26
+b1.15/star10/xiong/通緝,1.15,10,xiong,1,hy_apoth hy_smith,0,0,155,100,粗鹽@hy_market→dy_market ×8 +44; 生鐵@hy_market→dy_market ×6 +33; 粗鹽@hy_leather→dy_market ×8 +52; 粗鹽@gd12_0→dy_market ×4 +26
+b1.4/star0/yi/無,1.4,0,yi,0,,0,10,318,232,行旅皮囊@hy_market→dy_smith ×1 +5; 商旅背簍@hy_market→dy_smith ×1 +11; 銅戒@hy_market→dy_market ×1 +5; 粗鹽@hy_market→dy_market ×8 +68; 生鐵@hy_market→dy_smith ×6 +73; 蓑衣斗笠@hy_market→dy_smith ×1 +1; 金創藥水@hy_apoth→dy_market ×6 +10; 解毒丸@hy_apoth→dy_market ×4 +11; 止血草@hy_apoth→dy_apoth ×6 +28; 鐵鏟@hy_smith→dy_market ×3 +4; 粗鹽@hy_leather→dy_market ×8 +68; 粗鹽@gd12_0→dy_market ×4 +34
+b1.4/star0/yi/通緝,1.4,0,yi,1,,0,7,286,201,行旅皮囊@hy_market→dy_smith ×1 +2; 商旅背簍@hy_market→dy_smith ×1 +4; 銅戒@hy_market→dy_market ×1 +3; 粗鹽@hy_market→dy_market ×8 +68; 生鐵@hy_market→dy_smith ×6 +73; 金創藥水@hy_apoth→dy_market ×6 +4; 解毒丸@hy_apoth→dy_market ×4 +7; 止血草@hy_apoth→dy_apoth ×6 +22; 鐵鏟@hy_smith→dy_market ×3 +1; 粗鹽@hy_leather→dy_market ×8 +68; 粗鹽@gd12_0→dy_market ×4 +34
+b1.4/star0/good/無,1.4,0,good,0,,0,9,302,217,行旅皮囊@hy_market→dy_smith ×1 +4; 商旅背簍@hy_market→dy_smith ×1 +7; 銅戒@hy_market→dy_market ×1 +4; 粗鹽@hy_market→dy_market ×8 +68; 生鐵@hy_market→dy_smith ×6 +73; 蓑衣斗笠@hy_market→dy_smith ×1 +1; 金創藥水@hy_apoth→dy_market ×6 +10; 解毒丸@hy_apoth→dy_market ×4 +7; 止血草@hy_apoth→dy_apoth ×6 +22; 鐵鏟@hy_smith→dy_market ×3 +4; 粗鹽@hy_leather→dy_market ×8 +68; 粗鹽@gd12_0→dy_market ×4 +34
+b1.4/star0/good/通緝,1.4,0,good,1,,0,5,280,195,商旅背簍@hy_market→dy_smith ×1 +1; 銅戒@hy_market→dy_market ×1 +3; 粗鹽@hy_market→dy_market ×8 +68; 生鐵@hy_market→dy_smith ×6 +73; 金創藥水@hy_apoth→dy_market ×6 +4; 解毒丸@hy_apoth→dy_market ×4 +7; 止血草@hy_apoth→dy_apoth ×6 +22; 粗鹽@hy_leather→dy_market ×8 +68; 粗鹽@gd12_0→dy_market ×4 +34
+b1.4/star0/normal/無,1.4,0,normal,0,,0,9,302,217,行旅皮囊@hy_market→dy_smith ×1 +4; 商旅背簍@hy_market→dy_smith ×1 +7; 銅戒@hy_market→dy_market ×1 +4; 粗鹽@hy_market→dy_market ×8 +68; 生鐵@hy_market→dy_smith ×6 +73; 蓑衣斗笠@hy_market→dy_smith ×1 +1; 金創藥水@hy_apoth→dy_market ×6 +10; 解毒丸@hy_apoth→dy_market ×4 +7; 止血草@hy_apoth→dy_apoth ×6 +22; 鐵鏟@hy_smith→dy_market ×3 +4; 粗鹽@hy_leather→dy_market ×8 +68; 粗鹽@gd12_0→dy_market ×4 +34
+b1.4/star0/normal/通緝,1.4,0,normal,1,,0,5,280,195,商旅背簍@hy_market→dy_smith ×1 +1; 銅戒@hy_market→dy_market ×1 +3; 粗鹽@hy_market→dy_market ×8 +68; 生鐵@hy_market→dy_smith ×6 +73; 金創藥水@hy_apoth→dy_market ×6 +4; 解毒丸@hy_apoth→dy_market ×4 +7; 止血草@hy_apoth→dy_apoth ×6 +22; 粗鹽@hy_leather→dy_market ×8 +68; 粗鹽@gd12_0→dy_market ×4 +34
+b1.4/star0/bad/無,1.4,0,bad,0,,0,4,276,191,商旅背簍@hy_market→dy_smith ×1 +1; 銅戒@hy_market→dy_market ×1 +3; 粗鹽@hy_market→dy_market ×8 +68; 生鐵@hy_market→dy_smith ×6 +73; 金創藥水@hy_apoth→dy_market ×6 +4; 解毒丸@hy_apoth→dy_market ×4 +3; 止血草@hy_apoth→dy_apoth ×6 +22; 粗鹽@hy_leather→dy_market ×8 +68; 粗鹽@gd12_0→dy_market ×4 +34
+b1.4/star0/bad/通緝,1.4,0,bad,1,,0,3,263,178,銅戒@hy_market→dy_market ×1 +1; 粗鹽@hy_market→dy_market ×8 +68; 生鐵@hy_market→dy_smith ×6 +67; 解毒丸@hy_apoth→dy_market ×4 +3; 止血草@hy_apoth→dy_apoth ×6 +22; 粗鹽@hy_leather→dy_market ×8 +68; 粗鹽@gd12_0→dy_market ×4 +34
+b1.4/star0/xiong/無,1.4,0,xiong,0,hy_apoth hy_smith,0,0,218,141,粗鹽@hy_market→dy_market ×8 +60; 生鐵@hy_market→dy_market ×6 +56; 粗鹽@hy_leather→dy_market ×8 +68; 粗鹽@gd12_0→dy_market ×4 +34
+b1.4/star0/xiong/通緝,1.4,0,xiong,1,hy_apoth hy_smith,0,0,218,141,粗鹽@hy_market→dy_market ×8 +60; 生鐵@hy_market→dy_market ×6 +56; 粗鹽@hy_leather→dy_market ×8 +68; 粗鹽@gd12_0→dy_market ×4 +34
+b1.4/star10/yi/無,1.4,10,yi,0,,0,11,327,242,行旅皮囊@hy_market→dy_smith ×1 +7; 商旅背簍@hy_market→dy_smith ×1 +14; 行旅靴@hy_market→dy_market ×1 +1; 銅戒@hy_market→dy_market ×1 +6; 粗鹽@hy_market→dy_market ×8 +68; 生鐵@hy_market→dy_smith ×6 +73; 蓑衣斗笠@hy_market→dy_smith ×1 +2; 歸途符@hy_market→dy_market ×1 +1; 金創藥水@hy_apoth→dy_market ×6 +10; 解毒丸@hy_apoth→dy_market ×4 +11; 止血草@hy_apoth→dy_apoth ×6 +28; 鐵鏟@hy_smith→dy_market ×3 +4; 粗鹽@hy_leather→dy_market ×8 +68; 粗鹽@gd12_0→dy_market ×4 +34
+b1.4/star10/yi/通緝,1.4,10,yi,1,,0,8,294,209,行旅皮囊@hy_market→dy_smith ×1 +4; 商旅背簍@hy_market→dy_smith ×1 +8; 銅戒@hy_market→dy_market ×1 +4; 粗鹽@hy_market→dy_market ×8 +68; 生鐵@hy_market→dy_smith ×6 +73; 蓑衣斗笠@hy_market→dy_smith ×1 +1; 金創藥水@hy_apoth→dy_market ×6 +4; 解毒丸@hy_apoth→dy_market ×4 +7; 止血草@hy_apoth→dy_apoth ×6 +22; 鐵鏟@hy_smith→dy_market ×3 +1; 粗鹽@hy_leather→dy_market ×8 +68; 粗鹽@gd12_0→dy_market ×4 +34
+b1.4/star10/good/無,1.4,10,good,0,,0,9,308,222,行旅皮囊@hy_market→dy_smith ×1 +5; 商旅背簍@hy_market→dy_smith ×1 +11; 銅戒@hy_market→dy_market ×1 +5; 粗鹽@hy_market→dy_market ×8 +68; 生鐵@hy_market→dy_smith ×6 +73; 蓑衣斗笠@hy_market→dy_smith ×1 +1; 金創藥水@hy_apoth→dy_market ×6 +10; 解毒丸@hy_apoth→dy_market ×4 +7; 止血草@hy_apoth→dy_apoth ×6 +22; 鐵鏟@hy_smith→dy_market ×3 +4; 粗鹽@hy_leather→dy_market ×8 +68; 粗鹽@gd12_0→dy_market ×4 +34
+b1.4/star10/good/通緝,1.4,10,good,1,,0,7,287,202,行旅皮囊@hy_market→dy_smith ×1 +2; 商旅背簍@hy_market→dy_smith ×1 +4; 銅戒@hy_market→dy_market ×1 +4; 粗鹽@hy_market→dy_market ×8 +68; 生鐵@hy_market→dy_smith ×6 +73; 蓑衣斗笠@hy_market→dy_smith ×1 +1; 金創藥水@hy_apoth→dy_market ×6 +4; 解毒丸@hy_apoth→dy_market ×4 +7; 止血草@hy_apoth→dy_apoth ×6 +22; 粗鹽@hy_leather→dy_market ×8 +68; 粗鹽@gd12_0→dy_market ×4 +34
+b1.4/star10/normal/無,1.4,10,normal,0,,0,9,308,222,行旅皮囊@hy_market→dy_smith ×1 +5; 商旅背簍@hy_market→dy_smith ×1 +11; 銅戒@hy_market→dy_market ×1 +5; 粗鹽@hy_market→dy_market ×8 +68; 生鐵@hy_market→dy_smith ×6 +73; 蓑衣斗笠@hy_market→dy_smith ×1 +1; 金創藥水@hy_apoth→dy_market ×6 +10; 解毒丸@hy_apoth→dy_market ×4 +7; 止血草@hy_apoth→dy_apoth ×6 +22; 鐵鏟@hy_smith→dy_market ×3 +4; 粗鹽@hy_leather→dy_market ×8 +68; 粗鹽@gd12_0→dy_market ×4 +34
+b1.4/star10/normal/通緝,1.4,10,normal,1,,0,7,287,202,行旅皮囊@hy_market→dy_smith ×1 +2; 商旅背簍@hy_market→dy_smith ×1 +4; 銅戒@hy_market→dy_market ×1 +4; 粗鹽@hy_market→dy_market ×8 +68; 生鐵@hy_market→dy_smith ×6 +73; 蓑衣斗笠@hy_market→dy_smith ×1 +1; 金創藥水@hy_apoth→dy_market ×6 +4; 解毒丸@hy_apoth→dy_market ×4 +7; 止血草@hy_apoth→dy_apoth ×6 +22; 粗鹽@hy_leather→dy_market ×8 +68; 粗鹽@gd12_0→dy_market ×4 +34
+b1.4/star10/bad/無,1.4,10,bad,0,,0,6,283,198,行旅皮囊@hy_market→dy_smith ×1 +2; 商旅背簍@hy_market→dy_smith ×1 +4; 銅戒@hy_market→dy_market ×1 +4; 粗鹽@hy_market→dy_market ×8 +68; 生鐵@hy_market→dy_smith ×6 +73; 蓑衣斗笠@hy_market→dy_smith ×1 +1; 金創藥水@hy_apoth→dy_market ×6 +4; 解毒丸@hy_apoth→dy_market ×4 +3; 止血草@hy_apoth→dy_apoth ×6 +22; 粗鹽@hy_leather→dy_market ×8 +68; 粗鹽@gd12_0→dy_market ×4 +34
+b1.4/star10/bad/通緝,1.4,10,bad,1,,0,3,270,182,銅戒@hy_market→dy_market ×1 +2; 粗鹽@hy_market→dy_market ×8 +68; 生鐵@hy_market→dy_smith ×6 +73; 解毒丸@hy_apoth→dy_market ×4 +3; 止血草@hy_apoth→dy_apoth ×6 +22; 粗鹽@hy_leather→dy_market ×8 +68; 粗鹽@gd12_0→dy_market ×4 +34
+b1.4/star10/xiong/無,1.4,10,xiong,0,hy_apoth hy_smith,0,1,227,142,銅戒@hy_market→dy_market ×1 +1; 粗鹽@hy_market→dy_market ×8 +68; 生鐵@hy_market→dy_market ×6 +56; 粗鹽@hy_leather→dy_market ×8 +68; 粗鹽@gd12_0→dy_market ×4 +34
+b1.4/star10/xiong/通緝,1.4,10,xiong,1,hy_apoth hy_smith,0,0,218,141,粗鹽@hy_market→dy_market ×8 +60; 生鐵@hy_market→dy_market ×6 +56; 粗鹽@hy_leather→dy_market ×8 +68; 粗鹽@gd12_0→dy_market ×4 +34

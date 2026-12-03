@@ -1,0 +1,118 @@
+{
+ "patch": [],
+ "seed": 1129,
+ "day": 1,
+ "scenarios": 80,
+ "sameRows": 2192,
+ "crossRows": 1616,
+ "sameWin": 53,
+ "crossWin": 114,
+ "sameMax": {
+  "scen": "b1.4/star10/yi/無",
+  "b": 1.4,
+  "star": 10,
+  "karma": "yi",
+  "wanted": 0,
+  "buyShop": "hy_market",
+  "sellShop": "hy_market",
+  "item": "商旅背簍",
+  "k": "eq",
+  "buy": 62,
+  "sell": 80,
+  "sellNet": 76,
+  "profit": 14,
+  "same": 1
+ },
+ "crossWinList": [
+  {
+   "k": "hy_market>hy_smith:生鐵",
+   "n": 17,
+   "max": 3,
+   "min": 1
+  },
+  {
+   "k": "hy_market>hy_smith:行旅皮囊",
+   "n": 11,
+   "max": 7,
+   "min": 2
+  },
+  {
+   "k": "hy_market>hy_smith:商旅背簍",
+   "n": 14,
+   "max": 14,
+   "min": 1
+  },
+  {
+   "k": "hy_market>hy_smith:銅戒",
+   "n": 16,
+   "max": 6,
+   "min": 1
+  },
+  {
+   "k": "hy_market>hy_smith:蓑衣斗笠",
+   "n": 10,
+   "max": 2,
+   "min": 1
+  },
+  {
+   "k": "hy_market>hy_leather:河魚",
+   "n": 17,
+   "max": 1,
+   "min": 1
+  },
+  {
+   "k": "hy_apoth>hy_market:金創藥水",
+   "n": 6,
+   "max": 1,
+   "min": 1
+  },
+  {
+   "k": "hy_apoth>hy_market:解毒丸",
+   "n": 12,
+   "max": 2,
+   "min": 1
+  },
+  {
+   "k": "hy_apoth>hy_market:止血草",
+   "n": 2,
+   "max": 1,
+   "min": 1
+  },
+  {
+   "k": "hy_smith>hy_market:鐵鏟",
+   "n": 8,
+   "max": 2,
+   "min": 1
+  },
+  {
+   "k": "hy_market>hy_smith:行旅靴",
+   "n": 1,
+   "max": 1,
+   "min": 1
+  }
+ ],
+ "tripMax": 327,
+ "tripQfreeMax": 242,
+ "tripMaxScen": {
+  "scen": "b1.4/star10/yi/無",
+  "b": 1.4,
+  "star": 10,
+  "karma": "yi",
+  "wanted": 0,
+  "refused": "",
+  "sameWin": 5,
+  "crossWin": 11,
+  "tripMax": 327,
+  "tripQfree": 242,
+  "tripRows": "行旅皮囊@hy_market→dy_market ×1 +7; 商旅背簍@hy_market→dy_market ×1 +14; 行旅靴@hy_market→dy_market ×1 +1; 銅戒@hy_market→dy_market ×1 +6; 粗鹽@hy_market→dy_market ×8 +68; 生鐵@hy_market→dy_smith ×6 +73; 蓑衣斗笠@hy_market→dy_market ×1 +2; 歸途符@hy_market→dy_market ×1 +1; 金創藥水@hy_apoth→dy_market ×6 +10; 解毒丸@hy_apoth→dy_market ×4 +11; 止血草@hy_apoth→dy_apoth ×6 +28; 鐵鏟@hy_smith→dy_market ×3 +4; 粗鹽@hy_leather→dy_market ×8 +68; 粗鹽@gd12_0→dy_market ×4 +34"
+ },
+ "refused": [
+  "xiong:hy_apoth hy_smith",
+  "xiong+通緝:hy_apoth hy_smith"
+ ],
+ "verify": {
+  "n": 116,
+  "mismatch": 0,
+  "sample": []
+ }
+}
