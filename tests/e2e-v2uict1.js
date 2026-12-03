@@ -168,25 +168,25 @@ const stateSig = (W, G) => { const S = G.state; return JSON.stringify({ silver: 
 {
   const { W, G, S } = boot(7), NB = W.SHL_NPC;
   at(G, 'hy_market');
-  const base = G.shopRows().map((r) => r.max);
+  const base = G.shopInfo('hy_market').rows.map((x) => x.stockMax);
   const kp = NB.holderOf('np_qian');
   NB.kill(kp.pid, { cause: 'old', by: null });   // 掌櫃死 → 夥計代理（兩人店少一人）
   G._k.commit();
-  const i1 = G.shopInfo('hy_market'), m1 = G.shopRows().map((r) => r.max);
+  const i1 = G.shopInfo('hy_market'), m1 = G.shopInfo('hy_market').rows.map((x) => x.stockMax);
   const want = G.shopRows().map((r, i) => (r.it.k === 'eq' ? base[i] : Math.max(1, Math.floor(base[i] * 0.7))));
   check('(N5) 掌櫃死：degraded、學徒顧店（app）、非裝備列上限＝max(1, floor(基準×0.7))、裝備列不動、打烊 20:00→18:00', i1.degraded && i1.staff.who === 'app' && JSON.stringify(m1) === JSON.stringify(want) && i1.openTier.close === 1080, { i1: { deg: i1.degraded, staff: i1.staff, tier: i1.openTier }, base, m1 });
   G._k.commit(); W.SHL_TIME.emit('time.hour', {});   // 再觸發一次
-  const m2 = G.shopRows().map((r) => r.max);
+  const m2 = G.shopInfo('hy_market').rows.map((x) => x.stockMax);
   check('(N5) 降級來源再觸發一次：上限不變（0.7 不會變 0.49）', JSON.stringify(m2) === JSON.stringify(m1), m2);
   S.t = Math.floor(S.t / 1440) * 1440 + 18 * 60 + 30; check('(N5) 18:30 降級店已打烊（isOpen false）；原本 20:00 才打烊', !G.isOpen('hy_market'));
   // 存讀檔
   const st = clone(S); const ctx2 = boot(7); ctx2.W.SHL.state; Object.keys(ctx2.G.state).forEach((k) => delete ctx2.G.state[k]); Object.assign(ctx2.G.state, st);
   ctx2.G._k.commit(); at(ctx2.G, 'hy_market');
-  const m3 = ctx2.G.shopRows().map((r) => r.max), i3 = ctx2.G.shopInfo('hy_market');
+  const m3 = ctx2.G.shopInfo('hy_market').rows.map((x) => x.stockMax), i3 = ctx2.G.shopInfo('hy_market');
   check('(N5) 存讀檔後再觸發：上限與打烊時間不變', JSON.stringify(m3) === JSON.stringify(m1) && i3.openTier.close === 1080 && i3.degraded, { m3, close: i3.openTier.close });
   // 換日補貨：補到降級上限（不再乘）
   S.t = Math.floor(S.t / 1440) * 1440 + 600; G._debug.passTime(24, { food: 0, fat: 0 }); at(G, 'hy_market');
-  const m4 = G.shopRows().map((r) => r.max), s4 = G.shopRows().map((r) => r.stock);
+  const m4 = G.shopInfo('hy_market').rows.map((x) => x.stockMax), s4 = G.shopRows().map((r) => r.stock);
   check('(N5) 換日 00:00 補貨：降級店補到降級上限（不再乘 0.7）', JSON.stringify(m4) === JSON.stringify(m1) && JSON.stringify(s4) === JSON.stringify(m1), { m4, s4 });
   // 客棧：降級時熱湯、柴各每日 10 份
   const ik = NB.holderOf('np_liu'); NB.kill(ik.pid, { cause: 'old', by: null }); G._k.commit(); at(G, 'hy_inn'); S.silver = 999; S.food = 0;
@@ -353,7 +353,7 @@ const stateSig = (W, G) => { const S = G.state; return JSON.stringify({ silver: 
 
   // (B8) 最寬值：銀兩 99,999、籃量 20、合計 2,880
   await openShop('hy_market');
-  await ev(() => { const G = window.SHL, S = G.state; S.silver = 99999; const R = G.shopRows(); const i = R.findIndex((r) => r.it.k !== 'eq' && r.stock >= 1); R[i].stock = 20; R[i].max = 20; R[i].price = 144 * 0 + R[i].price; for (let k = 0; k < 20; k++) window.SHL_TRADE.act('buy:' + i); });
+  await ev(() => { const G = window.SHL, S = G.state; S.silver = 99999; const R = G.shopRows(); const i = R.findIndex((r) => r.it.k !== 'eq' && r.stock >= 1); R[i].stock = 20; R[i].price = 144 * 0 + R[i].price; for (let k = 0; k < 20; k++) window.SHL_TRADE.act('buy:' + i); });
   await p.waitForTimeout(150);
   const wd = await ev(() => { const o = Array.from(document.querySelectorAll('[data-testid=trade-win] *')).filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'auto' && getComputedStyle(e).overflowY !== 'auto' && !/tw-nm|tw-last/.test(e.className)).map((e) => e.className + ':' + e.innerText.slice(0, 20)); return { o, silver: document.querySelector('[data-testid=trade-silver]').innerText }; });
   await shot('state_widest');
@@ -409,15 +409,6 @@ const stateSig = (W, G) => { const S = G.state; return JSON.stringify({ silver: 
   await p.waitForTimeout(500); await shot('stove_after_town_blast_wild');
   check('(B12) 鎮內藥爐炸一次（fac:gd11）→ 野外打開行囊的行腳藥爐：可用（item:stove 沒壞）', bl.br['fac:gd11'] && !bl.br['item:stove'] && bl.ok && bl.key === 'item:stove' && bl.stove === 1, bl);
 
-  // (B13) 3D 鐵鋪室內偷（steal66）也照定版：收架時被拒「店主收了貨架」；被看見＝收架
-  await setT(10); await p.waitForTimeout(300);
-  await ev(() => { window.SHL_LOCAL3D._move.teleport(69, 48); }); await p.waitForTimeout(200);
-  await ev(() => window.SHL_LOCAL3D._move.goTo([[69, 45]]));
-  for (let i = 0; i < 80 && !(await ev(() => !window.SHL_LOCAL3D._move.state().moving && window.SHL_LOCAL3D._shop.state().open)); i++) await p.waitForTimeout(100);
-  await p.waitForTimeout(400);
-  const sm = await ev(() => { const Sh = window.SHL_LOCAL3D._shop, BK = window.SHL_BLACK, S = window.SHL.state, n0 = S.log.length;
-    const inside = Sh.state().open; BK.shelfClose('hy_smith'); const r = Sh.steal66('N1-a'); return { inside, r, msg: S.log.slice(n0).map((x) => x.text) }; });
-  check('(B13) 3D 鐵鋪室內：收架時 steal66 被拒並寫「店主收了貨架」（被看見→收架接在 caught()，本檔未實機驗）', sm.inside && sm.r && sm.r.why === 'shelf' && sm.msg.includes('店主收了貨架'), sm);
   check('(B) 沒有頁面錯誤', !errs.length, errs.slice(0, 3));
   await browser.close(); srv.close();
   if (EVID) fs.writeFileSync(path.join(EV, 'uict1_out.json'), JSON.stringify(OUT, null, 1));

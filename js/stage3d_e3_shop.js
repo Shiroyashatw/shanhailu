@@ -578,12 +578,8 @@
     const text = sure.length ? fmt(CFG.text.steal_seen, { who: nm(sure) }) : maybe.length ? fmt(CFG.text.steal_maybe, { who: maybe.map((q) => q.w.where.replace(/外$/, '外') + q.w.label).join('、') }) : CFG.text.steal_none;
     return { text, at, who: s.map((q) => ({ id: q.w.id, label: q.w.label, where: q.w.where, F: q.F, r: q.r })) };
   }
-  // UIC-T1（ask-dev-steal 定版）：被發現＝這家今天收架；收架時不能偷
-  const BK = () => window.SHL_BLACK;
-  const shelfNo = () => { const b = BK(); if (!b || !b.shelfShut || !b.shelfShut(BID)) return false; note(window.SHL_DATA.BLACK_STR.dis.shelf, 'bad'); K().emit(); return true; };
   function steal(id) {
     const C = cur(), g = IN.goods.find((q) => q.id === id), I = g && info(g); if (!C || !I) return { ok: false, why: 'none' };
-    if (shelfNo()) return { ok: false, why: 'shelf' };
     if (SH.held && !SH.held.done) return { ok: false, why: 'held' };
     SH.eye = null; eye();   // 新的一次：上一次的紅眼收掉（沒人看見就不跳警示）
     const plan = planTo(C.W, [stealFrom(C.W, g)]); if (!plan) return { ok: false, why: 'path' };
@@ -602,7 +598,6 @@
   // 被看見：「！」、紅暈、HUD 眼睛轉紅、日誌寫誰從哪裡看到；suspect_ms 內放回只算起疑
   function caught(C, g, I, s) {
     const W = C.W, who = s.map((q) => q.w.label + '（' + q.w.where + '）'), L = ensure(C);
-    if (BK() && BK().shelfClose) BK().shelfClose(BID);   // UIC-T1：被看見＝這家今天收架
     emitSfx(CFG.sfx.seen, 1);
     const sp = s.find((q) => SH.figs[q.w.id]); if (sp && L3._hint) L3._hint.spot(SH.figs[sp.w.id], sp.w.label, sp.w.where);   // v2 大關⑤：P2「發現你」泡泡（看得到的人裡第一個在屋裡的）
     s.forEach((q) => { const p = X.scr(W, ccx(q.w.cell[0]), FL + 1.75, ccz(q.w.cell[1])), e = el('div', 'e3s-bang', 'e3-bang', '！'); e.style.left = px(p[0] - 16); e.style.top = px(p[1] - 32); L.appendChild(e); setTimeout(() => e.remove(), 1800); });
@@ -708,7 +703,6 @@
   function steal66(id) {
     const C = cur(), g = IN.goods.find((q) => q.id === id); if (!C || !g || !info(g)) return { ok: false, why: 'none' };
     if (SH.held && !SH.held.done) return { ok: false, why: 'held' };
-    if (shelfNo()) return { ok: false, why: 'shelf' };
     // gdtown：一件貨可有好幾個可偷站位（JSON pick_cells）；已站在其中一格＝已在貨旁，就地確認，不換到別格
     const c = pcCell(C.W), at = pickOf(g).some((q) => q[0] === c[0] && q[1] === c[1]) ? c : stealFrom(C.W, g), show = () => confirmSteal(C, g);
     if (c[0] === at[0] && c[1] === at[1]) { show(); return { ok: true, walk: false }; }   // 已在貨旁也確認（製作人 19:49）

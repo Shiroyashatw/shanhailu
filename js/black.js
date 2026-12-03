@@ -42,7 +42,7 @@ window.SHL_BLACK = (function () {
   function X() {
     const s = S();
     if (!s.black || typeof s.black !== 'object') s.black = {};
-    const b = s.black, d = { rep: 0, known: { stall: false, guishi: false, yanlu: false }, stats: { deals: 0, stall: 0, fenceDay: -1, fenceValueToday: 0 }, wash: [], recvDay: -1, raidDay: -1, exposeUntil: -1, stole: {}, shelf: {}, aidDay: -99 };
+    const b = s.black, d = { rep: 0, known: { stall: false, guishi: false, yanlu: false }, stats: { deals: 0, stall: 0, fenceDay: -1, fenceValueToday: 0 }, wash: [], recvDay: -1, raidDay: -1, exposeUntil: -1, stole: {}, aidDay: -99 };
     Object.keys(d).forEach((k) => { if (b[k] === undefined) b[k] = d[k]; });
     return b;
   }
@@ -312,8 +312,8 @@ window.SHL_BLACK = (function () {
   function stealKey() { const s = S(); return s.townTab || 'street:' + s.loc; }
   function stealDone() { return X().stole[stealKey()] === wday(); }   // UIC-T1（ask-dev-steal 定版）：只剩扒錢袋每街每日 1 次；店鋪不限次
   // 店主收架：該店一被發現（不論偷成不成），貨架關到次日 00:00（收架不是關店）
-  function shelfShut(bid) { return X().shelf[bid] === TM.dayOf(S().t); }   // 收架到當天 00:00 為止（不是 wday 的 05:00）
-  function shelfClose(bid) { X().shelf[bid] = TM.dayOf(S().t); }
+  function shelfShut(bid) { return !!X().shelf && X().shelf[bid] === TM.dayOf(S().t); }   // 收架到當天 00:00 為止（不是 wday 的 05:00）
+  function shelfClose(bid) { const b = X(); (b.shelf = b.shelf || {})[bid] = TM.dayOf(S().t); }   // 用到才寫進存檔
   // 店鋪偷東西此刻不行的原因（B17a–d）；null＝可以
   function stealWhy(B) {
     const bid = S().townTab;

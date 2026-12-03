@@ -492,8 +492,8 @@ window.SHL = (function () {
   // 貨架：每棟有貨的建築各自補貨；行商每天換貨；撿骨師賣未鑑定的撿來裝備
   function stockRow(row) {
     const [k, price, extra, rep] = row;
-    if (D.BASES[k]) return { it: newEq(k, typeof extra === 'string' ? extra : 'white'), price, stock: 1, max: 1, rep: rep || null };
-    return { it: { k, n: 1 }, price, stock: extra || 5, max: extra || 5, rep: rep || null }; // UIC-T1：max＝日上限（stockMax）
+    if (D.BASES[k]) return { it: newEq(k, typeof extra === 'string' ? extra : 'white'), price, stock: 1, rep: rep || null };
+    return { it: { k, n: 1 }, price, stock: extra || 5, rep: rep || null };
   }
   function restockShops() {
     const fill = (bid) => {
@@ -520,7 +520,7 @@ window.SHL = (function () {
     ids.filter((bid) => D.BUILDINGS[bid].reg).forEach(fill);
     S.uidR = S.uid; S.uid = u0; S.rng = r0;
     if (SEASON) ids.forEach((bid) => SEASON.stockAdd(bid, S.t).forEach((row) => (S.shops[bid] = S.shops[bid] || []).push(stockRow(row)))); // DEV-SEASON-2：季節貨架（棉襖），加在貨架最後
-    S.shopDeg = null; degSync(); // UIC-T1：降級店補到降級後上限（貨架剛從基準重建，旗標重算一次＝只乘一次 0.7）
+    delete S.shopDeg; degSync(); // UIC-T1：降級店補到降級後上限（貨架剛從基準重建，旗標重算一次＝只乘一次 0.7）
     if (DYN) DYN.afterRestock(); // DEV-DYN：事件的少上架（失竊沒追回）
     // DEV-BAL2：記下今天每家店上架過哪些貨（只記非裝備的 k、品級、標價），賣光之後收購價上限仍照算（見 resaleCap）
     S.listed = {};
@@ -1630,12 +1630,21 @@ window.SHL = (function () {
   }
   // 降級＝S 內旗標（來源：兩人店的掌櫃不在、學徒／夥計代理；SHOP-PRICES §6「掌櫃死了…升正並降級」）。學徒座空著、掌櫃在＝不降級
   function degSync() {
-    if (!S) return; const was = S.shopDeg || {}, now = {};
-    UIC_SHOPS.concat('hy_inn').forEach((bid) => { const st = shopStaff(bid); if (st.two && st.who === 'app') now[bid] = true; });
-    S.shopDeg = now;
-    Object.keys(now).forEach((bid) => { if (!was[bid]) (S.shops[bid] || []).forEach((r) => { if (r.it.k !== 'eq') { r.max = degMax(r.max || r.stock); r.stock = Math.min(r.stock, r.max); } }); });
+    // 直接讀人事存檔（seats[座].act＝學徒／夥計代理中），不經 NPC.label：label 會跑 ensure() 寫存檔（野外動作的結束狀態要跟舊版逐字相同，e2e-v2stoveC (1)）
+    if (!S) return; const was = S.shopDeg || {}, now = {}, seats = S.world && S.world.np && S.world.np.seats;
+    if (seats) UIC_SHOPS.concat('hy_inn').forEach((bid) => { const sid = D.SEAT_OF && D.SEAT_OF[(D.BUILDINGS[bid] || {}).npc], s = sid && D.SEATS[sid]; if (s && s.deputy && seats[sid] && seats[sid].act) now[bid] = true; });
+    if (Object.keys(now).length) S.shopDeg = now; else delete S.shopDeg;   // 沒有降級店就不寫進存檔
+    Object.keys(now).forEach((bid) => { if (!was[bid]) (S.shops[bid] || []).forEach((r) => { r.stock = Math.min(r.stock, rowMax(bid, r)); }); });
   }
   const degMax = (base) => Math.max(1, Math.floor(base * DEG.stock));
+  // 日上限（stockMax）：不存檔，從店的貨單推（裝備＝1、其他＝第 3 欄或 5）；降級店非裝備列再壓 0.7。找不到貨單（季節貨、撿骨師）＝照裝備 1／其他 5
+  const rowKey = (r) => (r.it.k === 'eq' ? r.it.eq.base : r.it.k);
+  function rowMax(bid, r) {
+    if (r.it.k === 'eq') return 1;
+    const B = D.BUILDINGS[bid] || {}, k = rowKey(r), def = [].concat(B.stock || [], B.pool || [], B.fixed || []).find((x) => x[0] === k);
+    const base = (def && typeof def[2] === 'number' && def[2]) || 5;
+    return S.shopDeg && S.shopDeg[bid] ? degMax(base) : base;
+  }
   // npc.death／npc.gone 在 vacate（學徒代理）之前就發，當下看不到少一人；改在每次 commit（存檔前）與整點對一次（degSync 只在新轉成降級時壓一次）
   TM.on('time.hour', () => degSync());
   // 降級店提前 2 小時打烊（客棧全天，不動）
@@ -1644,7 +1653,7 @@ window.SHL = (function () {
     const B = D.BUILDINGS[bid]; if (!B) return null;
     const h = TM.hoursOf(B), deg = !!(S.shopDeg && S.shopDeg[bid]), st = shopStaff(bid);
     return { bid, name: B.name, staff: st, degraded: deg, openTier: h ? { open: h[0], close: h[1] - (deg ? DEG.close : 0) } : null, open: isOpen(bid),
-      shelf: !!(BLACK && BLACK.shelfShut && BLACK.shelfShut(bid)), rows: (S.shops[bid] || []).map((r) => ({ stock: r.stock, stockMax: r.max || r.stock })) };
+      shelf: !!(BLACK && BLACK.shelfShut && BLACK.shelfShut(bid)), rows: (S.shops[bid] || []).map((r) => ({ stock: r.stock, stockMax: rowMax(bid, r) })) };
   }
   // 賒帳預覽（不改狀態）：先店主（老交情，本店 10）、再地方（自己人 20／恩人 50）；天星、破曉不賒
   function creditPreview(bid, short) {
@@ -3906,7 +3915,7 @@ window.SHL = (function () {
     init, on, restart, save, wipeSave, readRaw, SAVE_KEY,
     fmtTime, fmtClock, fmtDate, dayOf, isNight, seasonOf, ageOf, wakeTime, garrisonName, sPub, riskR, crowd, cityView, questRisk, questTier, briefDanger, dangerMult, phaseOf, paceMult, paceName, wakeLabel, longLeft, onEvent,
     // DEV-TIME（SPEC-TIME 第 1 節共用介面）
-    UIC_SHOPS, shopInfo, shopStaff, creditPreview, canBasket, dealBasket, sellWhy, tradeTax, // UIC-T1：買賣視窗（js/ui_trade.js）
+    UIC_SHOPS, shopInfo, shopStaff, rowMax, creditPreview, canBasket, dealBasket, sellWhy, tradeTax, // UIC-T1：買賣視窗（js/ui_trade.js）
     Time: TM, weatherAt, isOpen, nextOpen, closedTag, fmtPhase, fmtStamp, minOfDay, dayOfSeason, dayOfYear, yearOf, previewSurvival, stageOf, waitUntil, campRisk, edgeMult, walkHours, walkHoursOf,
     maxHp, carryCap, totalWt, loadBand, speedMult, armor, weaponDmg, weaponType, hitChance, dodgeChance, critChance, bagCap,
     attrVal, attrProgress, profLv, profProgress, perk,

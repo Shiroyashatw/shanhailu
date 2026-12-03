@@ -101,7 +101,7 @@ window.SHL_TRADE = (function () {
   function cardHtml(U) {
     const s = S(); if (!hov) return '<div class="tw-card tw-dim" data-testid="trade-card"></div>';
     let it = null, price = '', stock = '';
-    if (hov.side === 'buy') { const r = rows()[hov.i]; if (!r) return ''; it = r.it; price = '買價 ' + G.buyPrice(r) + ' 兩'; stock = '剩 ' + r.stock + '/' + (r.max || r.stock); }
+    if (hov.side === 'buy') { const r = rows()[hov.i]; if (!r) return ''; it = r.it; price = '買價 ' + G.buyPrice(r) + ' 兩'; stock = '剩 ' + r.stock + '/' + G.rowMax(S().townTab, r); }
     else { it = s.pack[hov.slot]; if (!it) return ''; const w = why(it); price = w ? w.join('・') : '賣價 ' + G.sellPrice(it) + ' 兩'; }
     const nm = G.itemName(it), I = it.k === 'eq' ? null : D.ITEMS[it.k];
     let h = '<div class="tw-card" data-testid="trade-card"><b>' + esc(nm) + '</b><div>' + esc(it.k === 'eq' ? (D.SLOT_NAMES[G.eqBase(it.eq).slot] || '裝備') : (I.desc || '')) + '</div><div class="tw-p">' + esc(price) + '</div>' + (stock ? '<div>' + stock + '</div>' : '') + '</div>';
@@ -123,7 +123,7 @@ window.SHL_TRADE = (function () {
       const inB = b.buy.find((l) => l.i === i), lock = G.rowLocked(r), out = r.stock <= 0, x = (i % 4) * 64, y = Math.floor(i / 4) * 64;
       const sea = window.SHL_SEASON && window.SHL_SEASON.tag ? window.SHL_SEASON.tag(r.it, s.loc, s.t) : '';
       h += '<div class="tw-cell' + (lock || out || shut ? ' off' : '') + '" style="left:' + x + 'px;top:' + y + 'px" data-a="trade" data-v="buy:' + i + '" data-h="buy:' + i + '" data-testid="trade-good-' + i + '">'
-        + U.itIco(r.it, 36) + '<span class="tw-st">' + r.stock + '/' + (r.max || r.stock) + '</span>' + (inB ? '<span class="tw-q">' + inB.n + '</span>' : '')
+        + U.itIco(r.it, 36) + '<span class="tw-st">' + r.stock + '/' + G.rowMax(s.townTab, r) + '</span>' + (inB ? '<span class="tw-q">' + inB.n + '</span>' : '')
         + (out ? '<span class="tw-sold">' + STR.sold + '</span>' : '') + (sea ? '<span class="tw-sea" title="' + esc(sea) + '">' + (/貴$/.test(sea) ? '↑' : '↓') + '</span>' : '') + '<span class="tw-pr">' + G.buyPrice(r) + '</span></div>';
     });
     if (shut) h += '<div class="tw-shut" data-testid="trade-shut">' + (I.shelf ? STR.shelf : st.who === 'none' ? STR.nobody : G.closedTag(s.townTab)) + '</div>';
