@@ -1352,6 +1352,8 @@
     if (!CUR || CUR.W !== W) W.camT = null;   // B1：剛進來＝主角放正中
     W.moodHard = !CUR || CUR.W !== W || Math.abs(S.t - (W.moodT === undefined ? S.t : W.moodT)) > 180; W.moodT = S.t; W.casterDirty = true;   // v2 前置 2：進場景、跳時間（睡覺、載入）＝太陽硬切；施影者只在狀態變了時數
     CUR = { W, el, S, C };
+    // layout80b (D)（製作人 15:0x）：80×96 灰窯唯一出口＝踩稅卡橫木（js/stage3d_e3_move.js）；拿掉「離開・地圖」，牌樓只是景（不可點、不換場景）
+    if (C.town && C.A.lay80) { const bl = el.querySelector('[data-testid=btn-leave]'), g = el.querySelector('[data-testid=bld-gate]'); if (bl) bl.remove(); if (g) { g.removeAttribute('data-a'); g.style.pointerEvents = 'none'; } }
     const md = moodNow(); if (!W.mood || W.mood.join() !== [md[0], md[1], Math.round(md[2] * 2) / 2].join()) applyMood(W, [md[0], md[1], Math.round(md[2] * 2) / 2]);
     openState(W, S);
     const en = X.entry; if (en) { X.entry = null; if (en.loc === S.loc) W.pcAt = { loc: S.loc, p: en.p }; }   // DEV-ART3-f：從別的分區走過來的，站在進來的那一邊

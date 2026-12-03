@@ -371,7 +371,7 @@
     } else {
       // 鎮上：房子、街上的人、路人
       el.querySelectorAll('.bld[data-testid^=bld-]').forEach((e) => {
-        const id = e.getAttribute('data-testid').slice(4), b = W.boxes[id]; if (!b) return;
+        const id = e.getAttribute('data-testid').slice(4), b = W.boxes[id]; if (!b || (W.A.lay80 && id === 'gate')) return;   // layout80b (D)：80×96 牌樓只是景
         boxObj(W, 'bld:' + id, b, [(b[0] + b[3]) / 2, b[5] + 0.45]); tag(e, 'bld:' + id, 'bld');
       });
       const figs = el.querySelectorAll('.fig[data-a=street]');
