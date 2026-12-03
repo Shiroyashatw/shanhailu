@@ -264,8 +264,17 @@
     return LAY;
   }
   // 點擊框（TA A3）：max(32, 圖寬)×max(32, 圖高)，底邊貼層板／櫃面往上長；長槍（平放）：框住整條的外接矩形，高至少 32、底邊貼它
+  // redoA1（66×54）：命中框＝貨品實際畫出來那張片（billboard 立片／沿架貼片）四角投影到螢幕的外接矩形，再撐到至少 HIT_MIN×HIT_MIN（可大於圖）
+  const HIT_MIN = 24;
   function goodRect(W, g) {
     const a = g.anchor_world, y = FL + a[1];
+    if (V66) {
+      const [w, h] = g.size_units, yw = W.A.cam.yaw || 0, c = Math.cos(yw), s = Math.sin(yw);
+      const P = g.kind === 'decal_along_shelf' ? [[a[0] - h, y, a[2] - w / 2], [a[0], y, a[2] - w / 2], [a[0], y, a[2] + w / 2], [a[0] - h, y, a[2] + w / 2]] : [[-1, 0], [1, 0], [1, 1], [-1, 1]].map(([u, v]) => [a[0] + u * w / 2 * c, y + v * h, a[2] - u * w / 2 * s]);
+      const q = P.map((p) => X.scr(W, p[0], p[1], p[2])), xs = q.map((p) => p[0]), ys = q.map((p) => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), sw = Math.max(...xs) - x0, sh = Math.max(...ys) - y0;
+      const bw = Math.max(HIT_MIN, sw), bh = Math.max(HIT_MIN, sh), cx = x0 + sw / 2, cy = y0 + sh / 2;
+      return { x: cx - bw / 2, y: cy - bh / 2, w: bw, h: bh, cx, cy, sprite: [x0, y0, sw, sh] };
+    }
     if (g.kind === 'decal_along_shelf') {
       const [w, h] = g.size_units, P = [[a[0] - h, a[2] - w / 2], [a[0], a[2] - w / 2], [a[0], a[2] + w / 2], [a[0] - h, a[2] + w / 2]].map((q) => X.scr(W, q[0], y, q[1]));
       // TA E11（f8d88ae decal_anchor）：沿架長方向的平行四邊形、高 32——底邊＝貼片前緣線（x＝anchor）在螢幕上的那一段，往上 32（DOM 框是外接矩形＋clip-path）
@@ -777,7 +786,7 @@
   // 測試用
   L3._shop = {
     cfg: CFG, data: IN, sfx, state: () => ({ open: SH.open, faded: SH.faded, front: SH.frontFaded, frontA: SH.front && SH.front.mat.opacity, last: SH.last, eye: SH.eye ? SH.eye.names : null, menu: !!SH.menu, walking: !!SH.walking }),
-    goods: () => { const C = cur(); return IN.goods.map((g) => { const I = info(g), r = C ? goodRect(C.W, g) : null; return { id: g.id, item: g.item, shown: !!I, price: I && I.price, short: I && I.short, rect: r && [r.x, r.y, r.w, r.h], poly: r && r.poly }; }); },
+    goods: () => { const C = cur(); return IN.goods.map((g) => { const I = info(g), r = C ? goodRect(C.W, g) : null; return { id: g.id, item: g.item, shown: !!I, price: I && I.price, short: I && I.short, rect: r && [r.x, r.y, r.w, r.h], poly: r && r.poly, sprite: r && r.sprite }; }); },
     sight: (w, t, door) => sight(w, t, door), seenBy: (at, door) => { const C = cur(); return seenBy(C && C.W, at, door); }, witnesses: (at) => { const C = cur(); return witnesses(C && C.W, at); },
     buy, steal, putBack, menu: (id) => { const C = cur(); return C && menu(C, IN.goods.find((q) => q.id === id)); }, closeMenu, preview: (id) => { const C = cur(); return C && preview(C.W, IN.goods.find((q) => q.id === id)); },
     hover: (id, pin) => { const g = id ? IN.goods.find((q) => q.id === id) : null; hover(g); if (g) popShow(g, { pin: !!pin }); else popHide(); }, sync: () => { const C = cur(); if (C) sync(C); },

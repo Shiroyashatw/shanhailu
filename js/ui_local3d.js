@@ -27,7 +27,9 @@
   // 第 0 段對照圖 ?art=3e（&yaw=0／45，預設 45）：灰窯鎮換成正交、固定不轉的鏡頭（規格是 TA e3-slice-spec 的假設值：俯角 30°、半寬 8.8 單位、場景畫在 1/3 解析度、鏡頭與立牌吸到低解析像素）。
   // 全部走 cam.ortho／cam.yaw 這兩欄：沒帶旗標＝兩欄都沒有＝原本的每一行。
   const E3 = /[?&]art=3e/.test(location.search);
-  if (E3) Object.assign(SD.AREA.huiyao.cam, { ortho: 8.8, pitch: 30, yaw: /[?&]yaw=0(&|$)/.test(location.search) ? 0 : Math.PI / 4 });
+  // redoA1 第 7 項：&zoom=k 鏡頭拉遠 k 倍（正交半高 8.8×k；人、房子在螢幕上變成 1/k）；只給 mumi 挑檔用，不帶參數＝原本 8.8
+  const ZOOM = Math.min(3, Math.max(1, +((/[?&]zoom=([\d.]+)/.exec(location.search) || [])[1]) || 1));
+  if (E3) Object.assign(SD.AREA.huiyao.cam, { ortho: 8.8 * ZOOM, pitch: 30, yaw: /[?&]yaw=0(&|$)/.test(location.search) ? 0 : Math.PI / 4 });
   let BY = 0;   // 正在造的這一區鏡頭的 yaw（立牌轉過去面向鏡頭）
   const face = (m, yw) => { if (yw) { m.rotation.order = 'YXZ'; m.rotation.y = yw; } return m; };
   // 地面上的點吸到低解析像素格：螢幕 U（橫）、V（縱）都落在整數格；高度不吸。不是正交鏡頭＝原樣
@@ -992,7 +994,8 @@
   function figRectAt(W, x, z, y) { const k = W.figK || 1, fw = FW * k, fh = FH * (W.figKy || k), t = W.A.cam.pitch * Math.PI / 180, y0 = y || 0, yw = W.A.cam.yaw || 0, cs = Math.cos(yw), sn = Math.sin(yw), dz = -fh * Math.sin(t), a = scr(W, x - fw / 2 * cs, y0, z + fw / 2 * sn), b = scr(W, x + fw / 2 * cs + dz * sn, y0 + fh * Math.cos(t), z - fw / 2 * sn + dz * cs); return { x: a[0], y: b[1], w: b[0] - a[0], h: a[1] - b[1] }; }   // figK：B1 正交那一區的人小一點（48×72 px）
   function figRect(W, m) { return figRectAt(W, m.position.x, m.position.z, m.position.y); }
   // 立牌裡真的有人的那一塊（16×24 格裡的 2–13 欄、4–23 列）：可點框對這一塊
-  const hitOf = (r) => ({ x: r.x + r.w * 2 / 16, y: r.y + r.h * 4 / 24, w: r.w * 12 / 16, h: r.h * 20 / 24 });
+  // redoA1（66×54）：人的命中框＝立牌本身的螢幕矩形（立牌大小已由 resident_atlas.json quad_units 決定），不再寫死 16×24 裡縮 12×20；44×36 照舊
+  const hitOf = (r) => (CUR && CUR.W.A.lay66 ? { x: r.x, y: r.y, w: r.w, h: r.h } : { x: r.x + r.w * 2 / 16, y: r.y + r.h * 4 / 24, w: r.w * 12 / 16, h: r.h * 20 / 24 });
 
   // ================== 人 ==================
   const FIGT = {};
@@ -1153,7 +1156,7 @@
   const walkersOn = (W, el) => X.folk.walkersOn(W, el);
   function layout() {
     const { W, el, S, C } = CUR, A = W.A, top = E3 && A.lay44 && !C.town ? 84 : 40;   // B2b：鎮內小地點（稅卡、棚戶）上方是地點名與「看稅卡」兩列，回鎮的鈕排在它們下面
-    el.classList.add('lc', 'lc3'); el.setAttribute('data-local', W.a); el.setAttribute('data-mood', W.phase + (W.wx.rain ? ' rain' : ''));
+    el.classList.add('lc', 'lc3'); el.classList.toggle('lc66', !!(E3 && A.lay66)); el.setAttribute('data-local', W.a); el.setAttribute('data-mood', W.phase + (W.wx.rain ? ' rain' : ''));
     const pcr = figRect(W, W.pc), here = { x: pcr.x + pcr.w / 2, y: pcr.y + pcr.h };
     const row = el.querySelector('[data-testid=spots]');
     CUR.tags = {};

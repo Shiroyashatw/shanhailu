@@ -118,13 +118,14 @@ const noProbe = () => { let v; Object.defineProperty(window, 'SHL_STAGE3D', { co
 
   // ===== WASD（W1–W7） =====
   await tp(p, 33, 40); await p.waitForTimeout(120);
+  const wp = () => ev(p, () => { const q = window.SHL_LOCAL3D._x.cur().W.pc.position; return [q.x, q.z]; }), w0 = await wp();
   await p.keyboard.down('w'); await p.waitForTimeout(30); s = await st(p);
   const lat = s.firstStepAt - s.keyStartAt;
   check('W7：WASD 按下 100 ms 內開始移動（目標 ≤50 ms）', s.moving && lat >= 0 && lat < 100, { lat: Math.round(lat * 10) / 10 });
-  await p.waitForTimeout(500); await p.keyboard.up('w'); await p.waitForTimeout(300);
-  const w1 = await pc(p);
-  const st1 = s.path && s.path[1];   // 第一步（之後碰到擋角會照 W1 改走一軸，所以只看第一步）
-  check('W1：W＝畫面上＝格的 −x−z 對角（第一步）；放開後停在格心', st1 && st1[0] === 32 && st1[1] === 39 && w1[0] < 33 && w1[1] < 40, { first: st1, end: w1 });
+  await p.waitForTimeout(500); await p.keyboard.up('w'); const w1 = await wp(); await p.waitForTimeout(300); const w2 = await wp();
+  // redoA1 改規則（子格連續移動）：舊斷言是「第一步走到格 (32,39)、放開後停在格心」；現在不逐格、不吸格心，改量移動方向與放開後停在原地
+  const wd = [w1[0] - w0[0], w1[1] - w0[1]];
+  check('W1：W＝畫面上＝世界 −x−z 對角（dx、dz 都 <0、|dx|≈|dz|）；放開就停在原地（不再吸回格心）', wd[0] < -0.5 && wd[1] < -0.5 && Math.abs(Math.abs(wd[0]) - Math.abs(wd[1])) < 0.15 && Math.hypot(w2[0] - w1[0], w2[1] - w1[1]) < 0.2, { d: wd, after: [w2[0] - w1[0], w2[1] - w1[1]] });
   // 點地中按 W：同一幀清路徑與標記
   await tp(p, 33, 45); await p.waitForTimeout(1200);
   const far2 = await cellXY(p, ...(await floorAt(p, 33, 45, 5, 8)));

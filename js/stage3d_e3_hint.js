@@ -345,6 +345,8 @@
     C.el.querySelectorAll('.e3s-good.hl, .e3s-tag, .e3s-menu, .o3menu, .e3s-ready, .e3m-lab, .e3m-confirm').forEach((e) => { if (getComputedStyle(e).display === 'none') return; const q = e.getBoundingClientRect(); if (q.width) avoid.push({ x: q.left - er.left, y: q.top - er.top, w: q.width, h: q.height }); });
     const fixR = Array.from(C.el.querySelectorAll('[data-a=spot].e3fix, .e3s-ready, .e3m-lab, .e3m-confirm')).filter((e) => getComputedStyle(e).display !== 'none').map((e) => e.getBoundingClientRect()).filter((q) => q.width).map((q) => ({ x: q.left - er.left - 4, y: q.top - er.top - 4, w: q.width + 8, h: q.height + 8 })); avoid.push(...fixR);   // R5：就緒標籤、意圖標籤、確認條也是泡泡一定要讓的（標籤不動，泡泡往上疊 → 翻側）
     BL.querySelectorAll('.e3h-edge').forEach((e) => e.remove());
+    // pr58 L3：名牌（人、房子、小地點）也是泡泡要讓的；碰到就往上疊（+stackPx 26），疊不下翻側
+    const tagR = C.W.A.lay66 ? Array.from(C.el.querySelectorAll('.bld > span, [data-a=spot], .fig[data-a=street] > span')).filter((e) => getComputedStyle(e).display !== 'none' && e.offsetWidth).map((e) => e.getBoundingClientRect()).map((q) => ({ x: q.left - er.left, y: q.top - er.top, w: q.width, h: q.height })) : [];
     ['p1', 'p2', 'p3'].forEach((kind) => {
       const b = BUB[kind]; if (!b) return; const e = b.el, m = b.fig;
       const vis = visOf(C, m), r = X.figRect(C.W, m), off = !onScreen(C, r);
@@ -362,7 +364,7 @@
       const sideR = { side: 'right', x: Math.round(r.x + r.w + B.tail[1]), y: Math.round(r.y + r.h * 0.2) }, sideL = { side: 'left', x: Math.round(r.x - B.tail[1] - w), y: Math.round(r.y + r.h * 0.2) };
       C0.push(...(rightFirst ? [sideL, sideR] : [sideR, sideL]));
       const fits = (q) => q.y >= B.top && q.x >= B.pad && q.x + w <= VW - B.pad && q.y + h <= H - B.pad;
-      const free = (q) => { const a = { x: q.x, y: q.y, w, h }; return placed.every((p) => !ov(a, p)) && (kind !== 'p3' ? fixR.every((p) => !ov(a, p)) : avoid.every((p) => !ov(a, p))); };   // N3：泡泡也不蓋固定在上緣的地名牌
+      const free = (q) => { const a = { x: q.x, y: q.y, w, h }; return placed.every((p) => !ov(a, p)) && tagR.every((p) => !ov(a, p)) && (kind !== 'p3' ? fixR.every((p) => !ov(a, p)) : avoid.every((p) => !ov(a, p))); };   // N3：泡泡也不蓋固定在上緣的地名牌
       let pick = C0.find((q) => fits(q) && free(q));
       if (!pick && kind === 'p1') pick = C0.find(fits) || C0[0];   // P1 永不讓位
       if (!pick) { e.style.display = 'none'; b.hidden = true; return; }   // 擠：淡出讓位
@@ -456,11 +458,15 @@
     const hit = (a, b) => a.x < b.x + b.w + TAGGAP && b.x < a.x + a.w + TAGGAP && a.y < b.y + b.h + TAGGAP && b.y < a.y + a.h + TAGGAP;
     const placed = chrome(C, er); let moved = 0;   // R1：HUD 眼睛、舞台標題列、右上的鈕先當禁區（牌碰到就往下推）
     const VWs = er.width || VW, Hs = C.C.h || 520;
+    // pr58 L1（66×54）：名牌與目標框（E 鍵互動目標、確認條的目標框）間距 ≥4 px：名牌往上推到框上方 4 px；上緣夾不進 y ≥8 就翻到框下方
+    const tgt = C.W.A.lay66 ? Array.from(C.el.querySelectorAll('.e3m-kt, .e3m-crimebox')).filter(vis).map((e) => e.getBoundingClientRect()).filter((r) => r.width).map((r) => ({ x: r.left - er.left, y: r.top - er.top, w: r.width, h: r.height })) : [];
     R.forEach((q) => {
-      if (q.x + q.w <= 0 || q.x >= VWs || q.y + q.h <= 0 || q.y >= Hs) { placed.push(q); return; }   // 整塊在舞台外：不拉進來
-      const dx = Math.max(EDGE, Math.min(VWs - EDGE - q.w, q.x)) - q.x;   // R4：x 夾在 [8, 796−8−牌寬]
-      let dy = Math.max(0, EDGE - q.y);   // R3：上緣 y ≥8
-      for (let k = 0; k < 12; k++) { const r = { x: q.x + dx, y: q.y + dy, w: q.w, h: q.h }, o = placed.find((p) => hit(r, p)) || (q.land && rings.find((p) => hit(r, p))); if (!o) break; dy = o.y + o.h + TAGGAP - q.y; }
+      const off = q.x + q.w <= 0 || q.x >= VWs || q.y + q.h <= 0 || q.y >= Hs;   // 整塊在舞台外：不拉進來（但彼此照樣避讓，走進畫面時不會疊著）
+      const dx = off ? 0 : Math.max(EDGE, Math.min(VWs - EDGE - q.w, q.x)) - q.x;   // R4：x 夾在 [8, 796−8−牌寬]
+      let dy = off ? 0 : Math.max(0, EDGE - q.y);   // R3：上緣 y ≥8
+      const T0 = tgt.find((p) => hit({ x: q.x + dx, y: q.y + dy, w: q.w, h: q.h }, p));
+      if (T0) dy = T0.y - TAGGAP - q.h - q.y >= EDGE - q.y ? T0.y - TAGGAP - q.h - q.y : T0.y + T0.h + TAGGAP - q.y;
+      for (let k = 0; k < 12; k++) { const r = { x: q.x + dx, y: q.y + dy, w: q.w, h: q.h }, o = placed.find((p) => hit(r, p)) || tgt.find((p) => hit(r, p)) || (q.land && rings.find((p) => hit(r, p))); if (!o) break; dy = o.y + o.h + TAGGAP - q.y; }
       if (dy || dx) { q.e.style.translate = q.e.matches('[data-a=spot]') ? 'calc(var(--cx, 0px) + ' + Math.round(dx) + 'px) calc(var(--cy, 0px) + ' + Math.round(dy) + 'px)' : Math.round(dx) + 'px ' + Math.round(dy) + 'px'; q.e._n2 = 1; moved++; }   // 小地點牌本身吃鏡頭平移（--cx／--cy），要疊上去
       placed.push({ x: q.x + dx, y: q.y + dy, w: q.w, h: q.h });
     });

@@ -384,7 +384,7 @@
     const pe = el.querySelector('.lc-pc');
     if (pe && q(el.parentNode, 'btn-explore')) { tag(pe, 'pc', 'pc'); pe.setAttribute('data-o3for', 'btn-explore'); pe.setAttribute('aria-label', '主角（探查）'); H.objs.pc = H.objs.pc || { meshes: [W.pc], box: null }; }
     // 小地點：從別處看那個坑口／屋子（點＝走過去）；名牌本身也算同一個物件
-    el.querySelectorAll('[data-a=spot]').forEach((b) => {
+    if (!W.A.lay66) el.querySelectorAll('[data-a=spot]').forEach((b) => {   // redoA1：66×54 不再有「點小地點＝走過去」的框
       const id = b.getAttribute('data-v'); if (id === loc) return;
       const J = (SD.INTER[W.a] || {})[id], sb = J && (typeof J.spot === 'string' ? W.boxes[J.spot] : J.spot); if (!sb) return;
       const o = boxObj(W, 'spot:' + id, sb, null); tag(b, o.key, 'spot');

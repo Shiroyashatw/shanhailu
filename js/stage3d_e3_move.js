@@ -20,7 +20,10 @@
   const townOk = (c, r) => !!E() && E().walkable(c, r);
   const roomOk = (c, r) => !!SHP() && !!SHP().standable && SHP().standable(c, r);
   const okCell = (c, r) => townOk(c, r) || roomOk(c, r);
-  const passable = (a, b) => (townOk(a[0], a[1]) && townOk(b[0], b[1]) ? E().pass(a, b) : true);
+  // 鎮格↔室內格（鐵鋪外牆在外框四條邊線上）：只有版面檔的門（cell_inside↔cell_front）過得去；redoA1 前這裡一律放行＝穿牆
+  const DOORS = (A.lay44.buildings || []).filter((b) => b.roof_lift).map((b) => [b.door.cell_inside, b.door.cell_front]);
+  const isDoor = (a, b) => DOORS.some(([i, f]) => (i[0] === a[0] && i[1] === a[1] && f[0] === b[0] && f[1] === b[1]) || (i[0] === b[0] && i[1] === b[1] && f[0] === a[0] && f[1] === a[1]));
+  const passable = (a, b) => { const ta = townOk(a[0], a[1]), tb = townOk(b[0], b[1]); return ta && tb ? E().pass(a, b) : (ta && roomOk(b[0], b[1])) || (tb && roomOk(a[0], a[1])) ? isDoor(a, b) : true; };
   let DYN = new Set(); const EXTRA = new Set();   // 這一刻被 NPC 佔的格（動態障礙）
   const freeOk = (c, r) => okCell(c, r) && !DYN.has(key(c, r));
   // 能不能從 a 走一步 (dx, dz)：斜走要兩個相鄰的正交格都可走（不切牆角）——點地 A* 與 WASD 共用
@@ -52,10 +55,12 @@
     return null;
   }
   const pathLen = (P) => { let L = 0; for (let i = 1; i < P.length; i++) L += stepCost(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); return L; };
+  // redoA1 第 5 項：只有畫得出來的人才算擋路（在場景裡、可見、有圖：人那一批畫的 figI 或自己有貼圖）；沒有圖的不算、不留碰撞
+  const drawn = (W, m) => !!(m && m.visible && m.parent && m.position.y > -10 && ((W.figI && W.figI.list.includes(m)) || (m.material && m.material.map)));
   function dynCells(C) {
-    const out = new Set(), add = (m) => { if (m && m.visible) { const q = cellOf(m.position.x, m.position.z); out.add(key(q[0], q[1])); } };
+    const out = new Set(), add = (m) => { if (drawn(C.W, m)) { const q = cellOf(m.position.x, m.position.z); out.add(key(q[0], q[1])); } };
     (C.W.npcs || []).forEach(add); (C.W.walkers || []).forEach(add);
-    if (SHP() && SHP().figs) SHP().figs().forEach((f) => add(SHP().fig(f.id)));
+    if (SHP() && SHP().figs && SHP().state().open) SHP().figs().forEach((f) => add(SHP().fig(f.id)));   // 鐵鋪裡的人：只有掀頂（看得到）時才擋路
     EXTRA.forEach((k) => out.add(k));   // 測試用的額外障礙
     return out;
   }
@@ -103,28 +108,57 @@
     ST.unreach++; note(CFG.txt.unreach);
   }
 
-  // ================== 主角移動 ==================
-  // MV：{ path, i（下一格索引）, seg, goal（目標格集合）, then, kind: 'click'|'key'|'auto', lock（G2 自動走：輸入鎖定、世界 1×）, plan（上次規劃時間）, blockT }
+  // ================== 主角移動（redoA1：子格連續移動、可斜走、撞到就沿牆滑；0.22 s／格＝每秒 4.55 格，斜走同速） ==================
+  // 身體＝半徑 RAD 的方框：中心換格要過 canStep（NPC 佔格、崖、牆、門只開一格），身體四角蓋到的鄰格要從中心格走得過去（不切牆角）
+  const RAD = 0.25, SUB = 0.2, speed = () => 1 / CFG.move.secPerCell;
+  const CORN = [[-RAD, -RAD], [RAD, -RAD], [-RAD, RAD], [RAD, RAD]];
+  function fits(x, z, from, was) {   // was：移動前的位置——原本就壓到的格不再擋（被擠進牆邊時還能退出來）
+    const c = cellOf(x, z), bad = !okCell(from[0], from[1]);   // bad：站在不可走格上（瞬移、舊站位）＝先讓他走出來
+    if (c[0] !== from[0] || c[1] !== from[1]) { if (Math.abs(c[0] - from[0]) > 1 || Math.abs(c[1] - from[1]) > 1 || !canStep(from, c[0] - from[0], c[1] - from[1], freeOk)) return false; }
+    else if (!bad && !okCell(c[0], c[1])) return false;
+    if (bad) return true;
+    const old = was ? CORN.map(([ex, ez]) => key(...cellOf(was[0] + ex, was[1] + ez))) : [];
+    for (const [ex, ez] of CORN) { const q = cellOf(x + ex, z + ez), dx = q[0] - c[0], dz = q[1] - c[1]; if ((dx || dz) && !canStep(c, dx, dz) && !old.includes(key(q[0], q[1]))) return false; }
+    return true;
+  }
+  // 從 p 往 (vx, vz) 推 dt 秒；整步過不去就只走過得去的那一軸（滑牆）；nudge＝鍵盤直推卡在門框邊時往格心靠（進一格寬的門）
+  function slide(p, vx, vz, dt, nudge) {
+    const n = Math.max(1, Math.ceil(Math.hypot(vx, vz) * dt / SUB)), sx = vx * dt / n, sz = vz * dt / n; let x = p[0], z = p[1];
+    for (let i = 0; i < n; i++) {
+      const f = cellOf(x, z), w = [x, z];
+      if (fits(x + sx, z + sz, f, w)) { x += sx; z += sz; continue; }
+      if (sx && fits(x + sx, z, f, w)) { x += sx; continue; }
+      if (sz && fits(x, z + sz, f, w)) { z += sz; continue; }
+      if (!nudge) break;
+      const ax = Math.abs(sx) > Math.abs(sz), d = ax ? Math.sign(sx) : Math.sign(sz), g = ax ? cz(f[1]) - z : cx(f[0]) - x, st = Math.min(Math.abs(g), Math.hypot(sx, sz));
+      if (st < 1e-4 || !canStep(f, ax ? d : 0, ax ? 0 : d, freeOk)) break;
+      if (ax) z += Math.sign(g) * st; else x += Math.sign(g) * st;
+    }
+    return [x, z];
+  }
+  // 直線 a→b 身體一路放得下（點地路徑拉直用）
+  function clearLine(a, b) { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(L / 0.1)); let f = cellOf(a[0], a[1]); for (let i = 1; i <= n; i++) { const x = a[0] + (b[0] - a[0]) * i / n, z = a[1] + (b[1] - a[1]) * i / n; if (!fits(x, z, f, i === 1 ? a : null)) return false; f = cellOf(x, z); } return true; }
+  // 格路徑 → 轉折點：從身上看得到的最遠一個格心直接走過去（不再一格一格停）
+  function waypoints(p, path) { const P = path.slice(1).map((q) => [cx(q[0]), cz(q[1])]), out = []; let a = p, i = 0; while (i < P.length) { let j = P.length - 1; while (j > i && !clearLine(a, P[j])) j--; out.push(P[j]); a = P[j]; i = j + 1; } return out; }
+  // MV：{ path（格）, wp（轉折點）, i（下一個轉折點）, goals, then, kind: 'click'|'key', lock（G2 自動走：輸入鎖定、世界 1×）, plan（上次規劃時間）, blockT }
   let MV = null; const ST = { last: now(), dir: [0, 1], dist: 0, unreach: 0, blocked: 0, keyStartAt: 0, moveStartAt: 0 };
   const moving = () => !!MV;
-  function cancel(quiet) { if (!MV) { if (!quiet) clearDest(); return; } const m = MV; MV = null; if (m.seg) { snapTo(m.seg.to); } if (!quiet) clearDest(); if (m.onCancel) m.onCancel(); idlePose(); }
-  function snapTo(p) { const C = C3(); if (C) X.pcPose(p[0], p[1], ST.dir[0], ST.dir[1], null, 0); }
+  function cancel(quiet) { const m = MV; MV = null; if (!quiet) clearDest(); if (m && m.onCancel) m.onCancel(); if (m) idlePose(); }
   function idlePose() { const C = C3(); if (!C) return; const p = C.W.pc.position; X.pcPose(p.x, p.z, ST.dir[0], ST.dir[1], null, 0); }
-  // goTo：走到 goals 任一格；o.then（到了做）、o.intent（意圖標記標籤）、o.dest（菱形標在哪格；預設路徑終點）、o.lock、o.kind
+  const posOf = (W) => [W.pc.position.x, W.pc.position.z];
+  // goTo：走到 goals 任一格；o.then（到了做）、o.intent（意圖標記標籤）、o.dest（菱形標在哪格；預設路徑終點）、o.lock、o.kind、o.path（指定格路徑）
   function goTo(goals, o) {
     o = o || {}; const C = C3(); if (!C) return null;
-    const from = MV && MV.seg ? MV.path[MV.i] : pcCell(C.W);
-    if (MV && !o.keep) { const m = MV; MV = null; if (m.onCancel) m.onCancel(); }
+    if (MV) { const m = MV; MV = null; if (m.onCancel) m.onCancel(); }
     DYN = dynCells(C);
-    const gs = o.path ? [o.path[o.path.length - 1]] : goals.filter((q) => okCell(q[0], q[1]));
-    let path = o.path || astar(from, gs.filter((q) => !DYN.has(key(q[0], q[1]))), freeOk) || astar(from, gs);
+    const from = pcCell(C.W), gs = o.path ? [o.path[o.path.length - 1]] : goals.filter((q) => okCell(q[0], q[1]));
+    const path = o.path || astar(from, gs.filter((q) => !DYN.has(key(q[0], q[1]))), freeOk) || astar(from, gs);
     if (!path) return null;
-    const cur = MV;   // 走到一半：先走完這一步（新路徑從這一步的終點開始）
-    MV = { path, i: 1, seg: null, goals: gs, then: o.then, onCancel: o.onCancel, kind: o.kind || 'click', lock: !!o.lock, plan: now(), blockT: 0, dist: ST.dist };
-    if (cur && cur.seg) { MV.path = [pcCell(C.W)].concat(path); MV.seg = cur.seg; MV.i = 1; }
+    MV = { path, wp: o.lock ? path.slice(1).map((q) => [cx(q[0]), cz(q[1])]) : waypoints(posOf(C.W), path), i: 0, goals: gs, then: o.then, onCancel: o.onCancel, kind: o.kind || 'click', lock: !!o.lock, plan: now(), blockT: 0 };
+    if (path.length > 1 || o.path) MV.wp.length || MV.wp.push([cx(path[path.length - 1][0]), cz(path[path.length - 1][1])]);
     const dest = o.dest || path[path.length - 1];
     if (o.marker !== false) setDest(dest, o.intent); else clearDest();
-    if (path.length <= 1 && !MV.seg) { arrive(); return path; }
+    if (!MV.wp.length) { arrive(); return path; }
     ST.moveStartAt = now(); X.redraw();
     return path;
   }
@@ -132,46 +166,36 @@
     const m = MV; MV = null; idlePose(); fadeDest();
     const k = K(); if (m && m.then) m.then(); else if (k) k.emit();
   }
-  function startSeg(C, n) {
-    const p = C.W.pc.position, dx = Math.sign(cx(n[0]) - p.x), dz = Math.sign(cz(n[1]) - p.z), cur = cellOf(p.x, p.z);
-    const ddx = n[0] - cur[0], ddz = n[1] - cur[1];
-    MV.seg = { from: [p.x, p.z], to: [cx(n[0]), cz(n[1])], dur: CFG.move.secPerCell * stepCost(ddx, ddz), t: 0 };
-    if (dx || dz) ST.dir = [dx, dz];
-  }
+  function face(vx, vz) { const l = Math.hypot(vx, vz) || 1, q = (v) => (Math.abs(v / l) > 0.38 ? Math.sign(v) : 0); const d = [q(vx), q(vz)]; if (d[0] || d[1]) ST.dir = d; }
+  function put(C, p, dt0) { const W = C.W, d = Math.hypot(p[0] - W.pc.position.x, p[1] - W.pc.position.z); ST.dist += d; ST.speed = dt0 > 0 ? d / dt0 : 0; ST.track && ST.track.push([now(), p[0], p[1]]); X.pcPose(p[0], p[1], ST.dir[0], ST.dir[1], ST.dist, dt0); return d; }
   function frame(t) {
     const dt0 = Math.min(0.25, (t - ST.last) / 1000); ST.last = t;   // 無顯卡掉幀時照現實時間走（上限 0.25 s，免得分頁切回來一步跳很遠）
     const C = C3(); if (!C) return false;
-    keyFrame(C, t);
-    if (!MV) { drawMarksMaybe(t); return false; }
+    if (!MV || MV.kind === 'key') { if (keyMove(C, dt0)) { drawMarks(); return true; } drawMarksMaybe(t); return false; }
     const sc = MV.lock ? 1 : CL().scale();
     if (sc === 0) return false;   // 暫停中不走
-    let left = dt0 * sc;   // 這一幀可走的時間；走完一格剩下的帶到下一格（不因幀邊界變慢）
-    while (MV && left > 1e-6) { left = advance(C, t, left, dt0); if (left < 0) break; }
-    drawMarks(); return true;
-  }
-  // 推進 dt 秒；回傳剩下的秒數（<0＝這一幀停在這裡：等人讓路、到了）
-  function advance(C, t, dt, dt0) {
-    if (!MV.seg) {
-      if (MV.i >= MV.path.length) { arrive(); return -1; }
-      const n = MV.path[MV.i];
-      if (!MV.lock) DYN = dynCells(C);   // 每一步起步前用當下的佔格判斷下一格（舊的 DYN 可能是 250 ms 前的，會走進剛被佔的格）
-      if (!MV.lock && (t - MV.plan >= CFG.pathing.replanMs || DYN.has(key(n[0], n[1])))) {   // M4：每 ≤250 ms 或下一格被佔時重算
-        MV.plan = t;
-        if (DYN.has(key(n[0], n[1])) && MV.kind !== 'key') { const P = astar(pcCell(C.W), MV.goals.filter((q) => !DYN.has(key(q[0], q[1]))), freeOk); if (P && P.length > 1) { MV.path = P; MV.i = 1; } }
+    let left = dt0 * sc; const p0 = posOf(C.W); let p = p0;
+    if (!MV.lock) {   // M4：每 ≤250 ms 或前面的格被佔時重算
+      DYN = dynCells(C);
+      if (t - MV.plan >= CFG.pathing.replanMs || !clearLine(p, MV.wp[MV.i])) {
+        MV.plan = t; const P = astar(pcCell(C.W), MV.goals.filter((q) => !DYN.has(key(q[0], q[1]))), freeOk);
+        if (P && P.length > 1) { MV.path = P; MV.wp = waypoints(p, P); MV.i = 0; }
       }
-      const n2 = MV.path[MV.i];
-      if (!MV.lock && DYN.has(key(n2[0], n2[1]))) {
-        MV.blockT += dt0 * 1000;
-        if (MV.blockT > CFG.pathing.blockedMs) { ST.blocked++; const m = MV; MV = null; idlePose(); clearDest(); note(CFG.txt.blocked); if (m.onCancel) m.onCancel('blocked'); }
-        return -1;
-      }
-      MV.blockT = 0; startSeg(C, n2);
     }
-    const s = MV.seg, rest = s.t + dt - s.dur; s.t = Math.min(s.dur, s.t + dt); const u = s.t / s.dur, x = s.from[0] + (s.to[0] - s.from[0]) * u, z = s.from[1] + (s.to[1] - s.from[1]) * u;
-    const W = C.W, moved = Math.hypot(x - W.pc.position.x, z - W.pc.position.z); ST.dist += moved;
-    X.pcPose(x, z, ST.dir[0], ST.dir[1], ST.dist, dt0);
-    if (u >= 1) { MV.seg = null; MV.i++; if (MV.kind === 'key') { if (MV.i >= MV.path.length) { MV = null; keyNext(C); if (!MV) { idlePose(); return -1; } } } else if (MV.i >= MV.path.length) { arrive(); return -1; } return rest; }
-    return -1;
+    while (MV && left > 1e-6 && MV.i < MV.wp.length) {   // 走完一段剩下的時間帶到下一段（不因轉折點停）
+      const w = MV.wp[MV.i], dx = w[0] - p[0], dz = w[1] - p[1], L = Math.hypot(dx, dz), go = Math.min(L, left * speed());
+      if (L < 1e-4) { MV.i++; continue; }
+      face(dx, dz); const q = slide(p, dx / L * speed(), dz / L * speed(), go / speed(), false); left -= go / speed();
+      if (Math.hypot(q[0] - p[0], q[1] - p[1]) < go * 0.5) { p = q; break; }   // 被擋：留在這裡
+      p = q; if (Math.hypot(w[0] - p[0], w[1] - p[1]) < 1e-3) { p = w; MV.i++; }
+    }
+    const d = put(C, p, dt0);
+    if (MV.i >= MV.wp.length) { arrive(); drawMarks(); return true; }
+    if (d < dt0 * sc * speed() * 0.3) {   // 卡住（NPC 擋路）＞1.0 s：停下、寫「被擋住了」
+      MV.blockT += dt0 * 1000;
+      if (MV.blockT > CFG.pathing.blockedMs) { ST.blocked++; const m = MV; MV = null; idlePose(); clearDest(); note(CFG.txt.blocked); if (m.onCancel) m.onCancel('blocked'); }
+    } else MV.blockT = 0;
+    drawMarks(); return true;
   }
   let lastMk = 0; function drawMarksMaybe(t) { if (t - lastMk > 66) { lastMk = t; drawMarks(); } }
   X.onFrame.push(frame);
@@ -242,19 +266,17 @@
     const S = G() && G().state; if (!S) return true;
     return !!(S.overlay || S.combat || S.event || S.townTab || CL().pauseKey() || (G2 && G2()) || document.querySelector('.e3m-confirm') || (L3._hint && L3._hint.p1open && L3._hint.p1open()));
   }
-  function keyNext(C) {
-    if (!held.size || keyBlocked() || (gate && now() - gate < CFG.move.menuHoldMs)) return;
-    const h = heldDir(C); if (!h) return;
-    const c = pcCell(C.W); let d = h.d;
-    if (!canStep(c, d[0], d[1], freeOk)) {
-      if (d[0] && d[1]) { const alt = [[d[0], 0], [0, d[1]]].sort((p, q) => (q[0] * h.v[0] + q[1] * h.v[1]) - (p[0] * h.v[0] + p[1] * h.v[1])).find((q) => canStep(c, q[0], q[1], freeOk)); if (!alt) { ST.dir = d; idlePose(); return; } d = alt; }
-      else { ST.dir = d; idlePose(); return; }
-    }
-    MV = { path: [c, [c[0] + d[0], c[1] + d[1]]], i: 1, seg: null, goals: [], kind: 'key', plan: now(), blockT: 0 };
-    startSeg(C, MV.path[1]); ST.dir = d;
-    if (!ST.firstStepAt) ST.firstStepAt = now();
+  // 按住方向鍵：每一幀照螢幕方向連續走（不吸格、不逐格停）；放開就停在原地
+  function keyMove(C, dt0) {
+    if (!held.size || keyBlocked() || (gate && now() - gate < CFG.move.menuHoldMs)) { if (MV && MV.kind === 'key') { MV = null; idlePose(); } return false; }
+    const h = heldDir(C); if (!h) { if (MV) { MV = null; idlePose(); } return false; }
+    const sc = CL().scale(); if (!MV) MV = { kind: 'key', path: [], wp: [], i: 0, goals: [] };
+    if (sc === 0) return false;
+    DYN = dynCells(C); ST.dir = h.d;
+    const l = Math.hypot(h.v[0], h.v[1]) || 1, p = posOf(C.W), q = slide(p, h.v[0] / l * speed(), h.v[1] / l * speed(), dt0 * sc, true);
+    if (put(C, q, dt0) > 0 && !ST.firstStepAt) ST.firstStepAt = now();
+    return true;
   }
-  function keyFrame(C, t) { if (!MV && held.size) keyNext(C); }
   window.addEventListener('keydown', (e) => {
     const C = C3(); if (!C || (e.target && e.target.closest && e.target.closest('input,textarea,select'))) return;
     const k = (e.key || '').toLowerCase(), d = dirKey(k);
@@ -264,8 +286,8 @@
       if (keyBlocked()) return;
       e.preventDefault(); if (e.repeat && held.has(k)) return;
       held.set(k, now()); ST.keyStartAt = now(); ST.keyEvAt = e.timeStamp; ST.firstStepAt = 0;   // keyEvAt：瀏覽器收到按鍵的時間（W7 量測從這裡起算）
-      if (MV && MV.kind !== 'key') { if (MV.lock) return; const m = MV; clearDest(); if (m.seg) { MV = { path: [m.path[m.i - 1], m.path[m.i]], i: 1, seg: m.seg, goals: [], kind: 'key', plan: now(), blockT: 0 }; } else { MV = null; } if (m.onCancel) m.onCancel(); }   // 點地中按 W：同一幀清路徑與標記；在兩格之間就先走完這一步
-      if (!MV) keyNext(C);
+      if (MV && MV.kind !== 'key') { if (MV.lock) return; const m = MV; MV = null; clearDest(); if (m.onCancel) m.onCancel(); }   // 點地中按 W：同一幀清路徑與標記，從原地接著用鍵盤走
+      if (!MV) MV = { kind: 'key', path: [], wp: [], i: 0, goals: [] };
       return;
     }
     if (keyBlocked() || menuOpen()) return;
@@ -385,7 +407,7 @@
   // ================== 對外 ==================
   let G2 = null;   // G2 是否開著（js/stage3d_e3_shop.js 設定）
   X.move = {
-    CFG, okCell, canStep, astar, pathLen, goTo, cancel, moving, floorDown, standCell, doorGo, shopClosed, setDest, clearDest, voidDest, confirmBar, closeConfirm, cellOf, cx, cz, pcCell: () => { const C = C3(); return C && pcCell(C.W); },
+    CFG, okCell, canStep, astar, drawn, pathLen, goTo, cancel, moving, floorDown, standCell, doorGo, shopClosed, setDest, clearDest, voidDest, confirmBar, closeConfirm, cellOf, cx, cz, pcCell: () => { const C = C3(); return C && pcCell(C.W); },
     dyn: () => { const C = C3(); if (C) DYN = dynCells(C); return DYN; }, freeOk, menuOpen, closeMenus, note, setG2Probe: (f) => { G2 = f; },
     drawMarks,
   };
@@ -395,6 +417,9 @@
     candidates: () => { const C = C3(); return C ? candidates(C).map((o) => o.kind + ':' + o.id) : []; },
     teleport: (c, r) => { const C = C3(); if (!C) return; cancel(true); X.pcPose(cx(c), cz(r), ST.dir[0], ST.dir[1], null, 0); C.W.pcAt = { loc: C.S.loc, p: [cx(c), cz(r)] }; },
     closedHit: () => ST.closedHit || 0, lockDoor: (bid, on) => { ST.doorClosed = ST.doorClosed || new Set(); if (on) ST.doorClosed.add(bid); else ST.doorClosed.delete(bid); },
+    // redoA1 測試：用鍵盤同一個 slide 推主角（每步 1/60 s）；track＝逐幀 [時間, x, z] 紀錄（null 關掉）
+    push: (vx, vz, sec, nudge) => { const C = C3(); if (!C) return null; DYN = dynCells(C); let p = posOf(C.W); for (let t = 0; t < sec; t += 1 / 60) p = slide(p, vx * speed(), vz * speed(), 1 / 60, nudge !== false); X.pcPose(p[0], p[1], ST.dir[0], ST.dir[1], null, 0); return p; },
+    track: (on) => { const t = ST.track; ST.track = on ? [] : null; return t; }, fits: (x, z) => fits(x, z, cellOf(x, z)), speed: () => ST.speed || 0, isDoor,
     confirmOk: okConfirm, block: (cells) => { EXTRA.clear(); (cells || []).forEach((q) => EXTRA.add(key(q[0], q[1]))); },
   });
 })();

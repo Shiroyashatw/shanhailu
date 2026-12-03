@@ -323,7 +323,9 @@ window.SHL_SITES = (function () {
   }
   // 第 1 段 B2b（只在 ?art=3e）：立體場景裡兩頭都在同一張擺設表（routes）上＝鎮內走過去，不回輿圖、不卸下立體場景（js/ui_local3d.js startWalk 演）
   const inScene = (from, to) => { const L = window.SHL_LOCAL3D, X = L && L._x, C = X && X.E3 && L.on() && X.cur(); return !!(C && C.W.A.routes[from] && C.W.A.routes[to]); };
-  function goSpot(id) { const s = S(); if (id === s.loc || areaOf(id) !== areaOf(s.loc) || !G().known(id)) return; if (!inScene(s.loc, id)) G().toMap(); G().selectDest(id); G().travel(); }
+  // redoA1：66×54 灰窯（?art=3e）的小地點是同一張圖上的實體，點名牌不再改 S.loc（以前會經 travel→enterNode 把 S.scene 改成 'wild'＝換場景、走到舊站位、生成那一處的物件）
+  const still = (to) => { const L = window.SHL_LOCAL3D, X = L && L._x, C = X && X.E3 && L.on() && X.cur(); return !!(C && C.W.A.lay66 && C.W.A.routes[to]); };
+  function goSpot(id) { const s = S(); if (id === s.loc || areaOf(id) !== areaOf(s.loc) || !G().known(id) || still(id)) return; if (!inScene(s.loc, id)) G().toMap(); G().selectDest(id); G().travel(); }
 
   // ---------- 畫面：野外畫面多一條建築列與「看」的按鈕（ui.js 呼叫） ----------
   // DEV-REGION2（F13）：瘴氣濃度（0 沒有、1 沼邊、2 深處）；野外畫面標一顆藥丸
