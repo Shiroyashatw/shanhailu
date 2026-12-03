@@ -1,0 +1,309 @@
+{
+ "patch": [
+  "q6",
+  "stealC"
+ ],
+ "N": 200,
+ "DAYS": 61,
+ "seeds": "tools/audit_lib.js seeds(200)",
+ "gather": {
+  "rows": [
+   {
+    "k": "herb_zx",
+    "n": 2,
+    "note": "藥叢 ×2：止血草 ×1／點",
+    "shop": "hy_market",
+    "unit": 3,
+    "sub": 6
+   },
+   {
+    "k": "ore_fe",
+    "n": 1,
+    "note": "石 ×1：粗鐵 ×1",
+    "shop": "hy_smith",
+    "unit": 5,
+    "sub": 5
+   },
+   {
+    "k": "bark",
+    "n": 1,
+    "note": "老樹：樹皮 ×1",
+    "shop": "hy_market",
+    "unit": 1,
+    "sub": 1
+   }
+  ],
+  "total": 12
+ },
+ "shelf": {
+  "normal": {
+   "stove": 45,
+   "spear": 40,
+   "bag": 96
+  },
+  "xiong": {
+   "stove": null,
+   "spear": null,
+   "bag": 120
+  }
+ },
+ "sum": [
+  {
+   "strat": "town",
+   "seeds": 200,
+   "dead30": 0,
+   "dead60": 0,
+   "errors": 0,
+   "net30med": 4.4,
+   "net30mean": 4.47,
+   "inc30mean": 20.7,
+   "net30gmed": 16.4,
+   "net30gmean": 16.47,
+   "s30med": 192,
+   "s60med": 157,
+   "s30gmed": 552,
+   "s60gmed": 877,
+   "stove": {
+    "n": 200,
+    "never": 0,
+    "p10": 1,
+    "med": 1,
+    "p90": 1,
+    "in3to7": 0
+   },
+   "spear": {
+    "n": 200,
+    "never": 0,
+    "p10": 1,
+    "med": 1,
+    "p90": 1,
+    "in3to7": 0
+   },
+   "bag": {
+    "n": 200,
+    "never": 0,
+    "p10": 8,
+    "med": 13,
+    "p90": 20,
+    "in3to7": 18
+   },
+   "stoveG": {
+    "n": 200,
+    "never": 0,
+    "p10": 1,
+    "med": 1,
+    "p90": 1,
+    "in3to7": 0
+   },
+   "spearG": {
+    "n": 200,
+    "never": 0,
+    "p10": 1,
+    "med": 1,
+    "p90": 1,
+    "in3to7": 0
+   },
+   "bagG": {
+    "n": 200,
+    "never": 0,
+    "p10": 3,
+    "med": 4,
+    "p90": 6,
+    "in3to7": 197
+   }
+  },
+  {
+   "strat": "wild",
+   "seeds": 200,
+   "dead30": 125,
+   "dead60": 128,
+   "errors": 0,
+   "net30med": 5.9,
+   "net30mean": 6.01,
+   "inc30mean": 23.65,
+   "net30gmed": 17.9,
+   "net30gmean": 18.01,
+   "s30med": 237,
+   "s60med": 179,
+   "s30gmed": 597,
+   "s60gmed": 899,
+   "stove": {
+    "n": 200,
+    "never": 0,
+    "p10": 1,
+    "med": 1,
+    "p90": 1,
+    "in3to7": 0
+   },
+   "spear": {
+    "n": 200,
+    "never": 0,
+    "p10": 1,
+    "med": 1,
+    "p90": 1,
+    "in3to7": 0
+   },
+   "bag": {
+    "n": 101,
+    "never": 99,
+    "p10": 4,
+    "med": 7,
+    "p90": 14,
+    "in3to7": 57
+   },
+   "stoveG": {
+    "n": 200,
+    "never": 0,
+    "p10": 1,
+    "med": 1,
+    "p90": 1,
+    "in3to7": 0
+   },
+   "spearG": {
+    "n": 200,
+    "never": 0,
+    "p10": 1,
+    "med": 1,
+    "p90": 1,
+    "in3to7": 0
+   },
+   "bagG": {
+    "n": 112,
+    "never": 88,
+    "p10": 3,
+    "med": 4,
+    "p90": 5,
+    "in3to7": 111
+   }
+  },
+  {
+   "strat": "naive",
+   "seeds": 200,
+   "dead30": 33,
+   "dead60": 47,
+   "errors": 0,
+   "net30med": 7.03,
+   "net30mean": 6.84,
+   "inc30mean": 22.33,
+   "net30gmed": 19.03,
+   "net30gmean": 18.84,
+   "s30med": 271,
+   "s60med": 190,
+   "s30gmed": 631,
+   "s60gmed": 910,
+   "stove": {
+    "n": 200,
+    "never": 0,
+    "p10": 1,
+    "med": 1,
+    "p90": 1,
+    "in3to7": 0
+   },
+   "spear": {
+    "n": 200,
+    "never": 0,
+    "p10": 1,
+    "med": 1,
+    "p90": 1,
+    "in3to7": 0
+   },
+   "bag": {
+    "n": 187,
+    "never": 13,
+    "p10": 3,
+    "med": 5,
+    "p90": 8,
+    "in3to7": 161
+   },
+   "stoveG": {
+    "n": 200,
+    "never": 0,
+    "p10": 1,
+    "med": 1,
+    "p90": 1,
+    "in3to7": 0
+   },
+   "spearG": {
+    "n": 200,
+    "never": 0,
+    "p10": 1,
+    "med": 1,
+    "p90": 1,
+    "in3to7": 0
+   },
+   "bagG": {
+    "n": 191,
+    "never": 9,
+    "p10": 2,
+    "med": 3,
+    "p90": 6,
+    "in3to7": 168
+   }
+  },
+  {
+   "strat": "xiong",
+   "seeds": 200,
+   "dead30": 177,
+   "dead60": 189,
+   "errors": 0,
+   "net30med": 3.07,
+   "net30mean": 2.56,
+   "inc30mean": 24.68,
+   "net30gmed": 15.07,
+   "net30gmean": 14.56,
+   "s30med": 152,
+   "s60med": 64,
+   "s30gmed": 512,
+   "s60gmed": 784,
+   "stove": {
+    "n": 0,
+    "never": 200,
+    "p10": null,
+    "med": null,
+    "p90": null,
+    "in3to7": 0
+   },
+   "spear": {
+    "n": 0,
+    "never": 200,
+    "p10": null,
+    "med": null,
+    "p90": null,
+    "in3to7": 0
+   },
+   "bag": {
+    "n": 32,
+    "never": 168,
+    "p10": 12,
+    "med": 16,
+    "p90": 23,
+    "in3to7": 0
+   },
+   "stoveG": {
+    "n": 0,
+    "never": 200,
+    "p10": null,
+    "med": null,
+    "p90": null,
+    "in3to7": 0
+   },
+   "spearG": {
+    "n": 0,
+    "never": 200,
+    "p10": null,
+    "med": null,
+    "p90": null,
+    "in3to7": 0
+   },
+   "bagG": {
+    "n": 156,
+    "never": 44,
+    "p10": 6,
+    "med": 8,
+    "p90": 9,
+    "in3to7": 77
+   }
+  }
+ ],
+ "ms": 269220
+}
