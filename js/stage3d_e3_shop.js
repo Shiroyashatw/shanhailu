@@ -13,7 +13,7 @@
 (function () {
   const L3 = window.SHL_LOCAL3D, X = L3 && L3._x, SD = window.SHL_STAGE3D_DATA, S3 = window.SHL_STAGE3D;
   if (!X || !X.E3 || !SD || !SD.AREA.huiyao.lay44 || !window.SHL_E3_JSON) return;
-  const IN = window.SHL_E3_JSON(SD.AREA.huiyao.lay66 ? 'data/stage1/gd05-smith-interior-v2.json' : 'data/stage1/gd05-smith-interior.json')   // v2 大關②：66×54 用鐵鋪室內 v2（12×10）
+  const IN = window.SHL_E3_JSON(SD.AREA.huiyao.lay80 ? 'data/stage1/interior-smith-v2.2.json' : 'data/stage1/gd05-smith-interior.json')   // layout80：80×96 用鐵鋪室內 v2.2（12×10，全域格已是 80×96）
   , CFG = window.SHL_E3_JSON('data/stage1/forge-config.json'); if (!IN || !CFG) return;
   // B2b：TA v2.1（d384f9c）的參數（材質槽）、零件幾何、貨品尺寸表
   const PRM = window.SHL_E3_JSON('data/stage1/stage1-params.json'), PARTS = window.SHL_E3_JSON('data/stage1/furniture-parts.json'), GSZ = window.SHL_E3_JSON('data/stage1/goods-sizes.json'); if (!PRM || !PARTS || !GSZ) return;
@@ -94,7 +94,7 @@
   const SLOTC = {};
   function slotCanvas(name) {
     if (SLOTC[name]) return SLOTC[name];
-    const sl = PRM.material_slots[name], cols = (sl && sl.colors) || ['#6a5e50'], c = SD.art.cnv(32, 32), g = c.getContext('2d');
+    const sl = (IN.material_slots_new || {})[name] || (IN.material_slots_changed || {})[name] || PRM.material_slots[name], cols = (sl && sl.colors) || ['#6a5e50'], c = SD.art.cnv(32, 32), g = c.getContext('2d');   // v2.2：新槽與 AD 12-03 改色先讀室內檔
     for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
       const n = Math.abs(Math.sin((x + 1) * 12.9898 + (y + 1) * 78.233 + name.length * 3.1) * 43758.5453) % 1;
       g.fillStyle = cols[Math.min(cols.length - 1, Math.floor((n * 0.7 + BAY[(y & 3) * 4 + (x & 3)] / 16 * 0.3) * cols.length))]; g.fillRect(x, y, 1, 1);
@@ -149,13 +149,16 @@
       const m = X.mesh(g, mats[k], false, false); m.userData.part = k; return m;
     });
   }
-  const PART_SLOTS = [...new Set(Object.values(PARTS.parts).concat(Object.values(PARTS.extra)).flatMap((p) => p.pieces.map((q) => q.mat)))];
+  // v2.2：新零件（parts_new）照室內檔；bucket_v1 原是 cylinder、partTris 不畫（實機確認沒畫出來）→ 照 parts_fix_suggested 換成同尺寸 mesh
+  const FIX = IN.parts_fix_suggested || {}, PT = Object.assign({}, PARTS.parts, IN.parts_new || {}, FIX.bucket_v1 ? { bucket_v1: Object.assign({}, PARTS.parts.bucket_v1, { pieces: FIX.bucket_v1.pieces }) } : {});
+  const PART_SLOTS = [...new Set(Object.values(PT).concat(Object.values(PARTS.extra)).flatMap((p) => p.pieces.map((q) => q.mat)))];
   const ATN = PART_SLOTS.filter((n) => !EMIT[n]), ATE = PART_SLOTS.filter((n) => EMIT[n]);
   let AT0 = null, AE0 = null;
   const atlases = () => { if (!AT0) { AT0 = atlas(ATN); AE0 = atlas(ATE); } return { AT: AT0, AE: AE0 }; };
 
   // 架上小圖：遊戲的物品圖示縮進 AD 定的原圖尺寸（佔位；保持比例、置中）；大圖 48×24 同一張圖示放大（佔位，正式圖未到）
-  const KINDS = Object.keys(GSZ.items), SRC = (k) => GSZ.items[k].src, CW = 20, CH = 12;
+  const KINDS = Object.keys(GSZ.items), SRC = (k) => GSZ.items[GSZ.items[k] ? k : '鐵鎚'].src,   // v2.2 鐵鏟：repo 沒圖也沒這件貨，照室內檔暫用鐵鎚佔位（不綁庫存＝畫空位）
+  CW = 20, CH = 12;
   function spriteCanvas(k, w, h) {
     const c = SD.art.cnv(w, h), g = c.getContext('2d'), ic = iconCanvas(D().BASES[CFG.goods_kind[k]].ic), sc = Math.min(w / 16, h / 16), dw = Math.max(1, Math.round(16 * sc)), dh = Math.max(1, Math.round(16 * sc));
     g.imageSmoothingEnabled = false; g.drawImage(ic, Math.round((w - dw) / 2), Math.round((h - dh) / 2), dw, dh); return c;
@@ -185,7 +188,7 @@
     // 家具：照 furniture-parts.json 的零件拼（box／mesh＋材質槽＋省略的面），小件共用一張 atlas、爐火另一張自發光
     const { AT, AE } = atlases(), mats = { AT, AE, atlas: mk({ map: X.tx(AT.c) }), emit: mk({ color: 0x000000, emissive: new T.Color(0xffffff), emissiveMap: X.tx(AE.c), map: X.tx(AE.c), emissiveIntensity: 1 }) };
     const FR = IN.roof_lift.front_row_fade, frontIds = FR.objects.map((q) => q.id);
-    const listOf = (keep) => IN.furniture.filter((f) => keep(frontIds.includes(f.id))).map((f) => { const b = f.box_local, m4 = new T.Matrix4().makeRotationY(f.rotY_deg * Math.PI / 180).setPosition(o[0] + (b.x0 + b.x1) / 2, FL, o[2] + (b.z0 + b.z1) / 2); return { pieces: PARTS.parts[f.part].pieces, m4 }; });
+    const listOf = (keep) => IN.furniture.filter((f) => keep(frontIds.includes(f.id))).map((f) => { const b = f.box_local, m4 = new T.Matrix4().makeRotationY(f.rotY_deg * Math.PI / 180).setPosition(o[0] + (b.x0 + b.x1) / 2, FL, o[2] + (b.z0 + b.z1) / 2); return { pieces: PT[f.part].pieces, m4 }; });
     const G = X.bake(G0);
     partMeshes(listOf((fr) => !fr), mats).forEach((m) => G.add(m)); W.fires.push(mats.emit);
     // 前兩排（W 架、櫃檯）自己一個 mesh：掀頂時擋到人或貨就淡到 0.32（TA U10；貨品不淡、仍可點）
@@ -200,7 +203,7 @@
     const pg = new T.PlaneGeometry(1, 1); pg.translate(0, 0.5, 0);
     const im = new T.InstancedMesh(pg, gm, IN.goods.length), uv = new T.InstancedBufferAttribute(new Float32Array(IN.goods.length * 4), 4); pg.setAttribute('uvR', uv);
     im.castShadow = false; im.receiveShadow = false; im.frustumCulled = false; G.add(im);
-    IN.goods.forEach((g, i) => { const k = KINDS.indexOf(g.item), [w, h] = SRC(g.item); uv.setXYZW(i, k * CW / at.width, 1 - h / CH, w / at.width, h / CH); });
+    IN.goods.forEach((g, i) => { const k = Math.max(0, KINDS.indexOf(g.item)), [w, h] = SRC(g.item); uv.setXYZW(i, k * CW / at.width, 1 - h / CH, w / at.width, h / CH); });
     SH.im = im;
     G.traverse((m) => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = false; } });   // 室內不收屋頂的影（掀頂時屋頂仍投影到屋外）
     G.userData.inU = inU; W.scene.add(G);
@@ -412,6 +415,7 @@
     if (V66 && X.move && !npc && !gd && (fu || fl)) {   // v2 大關②：右鍵地板／架＝取消路徑；選單開著＝只關選單；架／櫃檯＝走到將站的菱形格；地板＝點地
       if (right) { X.move.cancel(); return; }
       if (hadMenu) { X.move.closeMenus(); return; }
+      if (fu && craftGo(fu.dataset.v)) return;   // v2.2：點砧＝走到打造點、開「製作」
       if (fu) { const st = standOf(fu.dataset.v); if (st) X.move.goTo([st], { dest: st }); return; }
       const r = C.el.querySelector('[data-testid=stage3d]').getBoundingClientRect(); X.move.floorDown(ev, floorCell(C.W, ev.clientX - r.left, ev.clientY - r.top)); return;
     }
@@ -550,6 +554,13 @@
 
   // ================== v2 大關②（66×54）：Q10 買、Q11 偷的確認條、G2 待證暫停 ==================
   const V2C = () => X.v2.CFG, MV = () => X.move;
+  // v2.2 interactions.craft_point：點觸發家具（砧）＝走到 stand_grid（面北）再 setTab＋openCraft('duan')；openCraft 內建營業時間、資格檢查
+  const CP = IN.interactions && IN.interactions.craft_point;
+  function craftGo(fid) {
+    if (!CP || fid !== CP.trigger_furniture || !X.move) return false;
+    const go = () => { const g = G(); g.setTab(BID); g.openCraft('duan'); };
+    return !!X.move.goTo([CP.stand_grid], { dest: CP.stand_grid, intent: { text: CP.label }, then: go });
+  }
   const standable = (c, r) => STAND.has(key(c, r)) || (c === DOOR[0] && r === DOOR[1]);
   // 架／櫃檯的站位格：家具四向相鄰的可站格裡，離主角最近（8 向 A* 步數）的那一格
   function standOf(fid) {
@@ -759,7 +770,7 @@
   // ================== 接上 ==================
   // B2b：窯神廟台基 T2 的邊（TA edge_treatment）：南、東欄杆 0.60＋西、北坡邊（furniture-parts.json extra.T2_edge，世界座標）；跟室內家具同一張 atlas，一個 draw call
   X.onBuild.push((W) => {
-    if (W.a !== 'huiyao' || !W.A.lay44) return;
+    if (W.a !== 'huiyao' || !W.A.lay44 || W.A.lay80) return;   // layout80：這組欄杆是 44×36 的世界座標，80×96 沒有對應資料，先不畫
     const T = X.T(), { AT, AE } = atlases(), m = X.phong({ map: X.tx(AT.c), side: T.DoubleSide });
     partMeshes([{ pieces: PARTS.extra.T2_edge.pieces, m4: new T.Matrix4() }], { AT, AE, atlas: m }).forEach((me) => { me.castShadow = true; me.receiveShadow = true; me.userData.t2edge = 1; W.scene.add(me); });
   });
@@ -788,7 +799,7 @@
     cfg: CFG, data: IN, sfx, state: () => ({ open: SH.open, faded: SH.faded, front: SH.frontFaded, frontA: SH.front && SH.front.mat.opacity, last: SH.last, eye: SH.eye ? SH.eye.names : null, menu: !!SH.menu, walking: !!SH.walking }),
     goods: () => { const C = cur(); return IN.goods.map((g) => { const I = info(g), r = C ? goodRect(C.W, g) : null; return { id: g.id, item: g.item, shown: !!I, price: I && I.price, short: I && I.short, rect: r && [r.x, r.y, r.w, r.h], poly: r && r.poly, sprite: r && r.sprite }; }); },
     sight: (w, t, door) => sight(w, t, door), seenBy: (at, door) => { const C = cur(); return seenBy(C && C.W, at, door); }, witnesses: (at) => { const C = cur(); return witnesses(C && C.W, at); },
-    buy, steal, putBack, menu: (id) => { const C = cur(); return C && menu(C, IN.goods.find((q) => q.id === id)); }, closeMenu, preview: (id) => { const C = cur(); return C && preview(C.W, IN.goods.find((q) => q.id === id)); },
+    buy, steal, putBack, craftGo, menu: (id) => { const C = cur(); return C && menu(C, IN.goods.find((q) => q.id === id)); }, closeMenu, preview: (id) => { const C = cur(); return C && preview(C.W, IN.goods.find((q) => q.id === id)); },
     hover: (id, pin) => { const g = id ? IN.goods.find((q) => q.id === id) : null; hover(g); if (g) popShow(g, { pin: !!pin }); else popHide(); }, sync: () => { const C = cur(); if (C) sync(C); },
     pop: () => { const t = LAY && LAY.querySelector('.e3s-tag'), on = !!(t && t.style.display === 'block'); return { on, g: on ? POP.g.id : null, pin: POP.pin, walk: POP.walk, side: t && t.dataset.side, rect: on ? [t.offsetLeft, t.offsetTop, t.offsetWidth, t.offsetHeight] : null }; },
     crime: (on) => { POP.crime = !!on; const C = cur(); if (C) sync(C); },
