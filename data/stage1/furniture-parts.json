@@ -532,7 +532,7 @@
     {
      "type": "box",
      "name": "counter_top",
-     "mat": "plank_light",
+     "mat": "plank_dark",
      "center": [
       0.0,
       0.77,

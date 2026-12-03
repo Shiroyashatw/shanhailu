@@ -4705,7 +4705,7 @@
         {
           "type": "box",
           "name": "dt_top",
-          "mat": "plank_light",
+          "mat": "plank_dark",
           "center": [
             0,
             0.77,
@@ -4777,7 +4777,7 @@
         {
           "type": "box",
           "name": "dt_top",
-          "mat": "plank_light",
+          "mat": "plank_dark",
           "center": [
             0,
             0.77,

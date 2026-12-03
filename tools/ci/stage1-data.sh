@@ -8,7 +8,8 @@ git archive "$TA" tools/stage1 | tar -x -C "$D"
 python3 "$D/tools/stage1/tools/check_data.py"
 S="$D/tools/stage1"
 while read -r here there; do
-  cmp "data/stage1/$here" "$S/$there" || { echo "data/stage1/$here 跟 TA $there 不同"; exit 1; }
+  f="data/stage1/$here"; [ "$here" = furniture-parts.json ] && f=docs/handoff/layout80c/ref/furniture-parts.json   # layout80c：data 版改了 counter_top 的 mat（TA6 段檢查只差那一欄）
+  cmp "$f" "$S/$there" || { echo "$f 跟 TA $there 不同"; exit 1; }
 done <<'LIST'
 huiyao-44x36-layout.json layout/huiyao-44x36-layout.json
 gd05-smith-interior.json interior/gd05-smith-interior.json
@@ -72,6 +73,9 @@ for f in $(git ls-tree -r --name-only "$TA6" "$P6/decor_light/" | sed "s#^$P6/##
 done
 for f in INTERIOR-DRESSING.md; do git show "$TA7:$P6/v2.2.1/$f" | cmp - "docs/handoff/layout80c/$f" || { echo "docs/handoff/layout80c/$f 跟 TA $TA7 v2.2.1 不同"; exit 1; }; done
 git show "$TA7:$P6/v2.2.1/interior-smith-v2.2.json" | cmp - docs/handoff/layout80c/ref/interior-smith-v2.2.json || { echo "ref/interior-smith-v2.2.json 跟 TA $TA7 v2.2.1 不同"; exit 1; }
-cmp docs/handoff/layout80c/ref/interior-smith-v2.2.json data/stage1/interior-smith-v2.2.json || { echo "data/stage1/interior-smith-v2.2.json 跟 TA $TA7 v2.2.1 不同"; exit 1; }
+# 1e（light-shadow-spec v1.11）：data 版跟 TA 原版（ref/）只差列出的 mat 欄位——展示台、櫃檯的台面頂 plank_light→plank_dark
+python3 tools/ci/json-only-diff.py docs/handoff/layout80c/ref/interior-smith-v2.2.json data/stage1/interior-smith-v2.2.json \
+  parts_new/display_2x3_v1/pieces/2/mat=plank_dark parts_new/display_2x2_v1/pieces/2/mat=plank_dark
+python3 tools/ci/json-only-diff.py docs/handoff/layout80c/ref/furniture-parts.json data/stage1/furniture-parts.json parts/counter_v1/pieces/2/mat=plank_dark
 python3 -c "import json,sys;v=[json.load(open(f))['version'] for f in ('data/stage1/town-v2-80x96.json','data/stage1/stage1-params.json','data/stage1/interior-smith-v2.2.json')];sys.exit(0 if v==['2.0.5','1.2.5','2.2.1'] else 'versions '+str(v))"
-echo "data/stage1：80×96 v2.0.5、params 1.2.5 跟 TA $TA6 相同；鐵鋪室內 v2.2.1 跟 TA $TA7 相同"
+echo "data/stage1：80×96 v2.0.5、params 1.2.5 跟 TA $TA6 相同；鐵鋪室內 v2.2.1 跟 TA $TA7 相同、furniture-parts 跟 f8d88ae 相同（兩檔只差台面頂 mat）"
