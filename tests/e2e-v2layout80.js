@@ -133,10 +133,10 @@ const noProbe = () => { let v; Object.defineProperty(window, 'SHL_STAGE3D', { co
     const G = window.SHL, S = G.state, F = window.SHL_FOLK; S.world.towns.huiyao.Geff = g; S.t = Math.floor(S.t / 1440) * 1440 + 22 * 60; window.SHL_TIME._force({ wx: 'clear' }); S.scene = 'map'; G._k.emit(); await new Promise((r) => setTimeout(r, 400)); S.scene = 'town'; G._k.emit(); await new Promise((r) => setTimeout(r, 1500));
     F.speed(20); let n = 0, hit = 0; const t0 = performance.now();
     while (performance.now() - t0 < 12000) { const w = F.state().walkers.filter((q) => q.kind === 'patrol'); n++; if (w.some((q) => Math.hypot(q.x - 29.5, q.z + 16.5) <= 18)) hit++; await new Promise((r) => setTimeout(r, 50)); }
-    F.speed(1); return { g, n, P: +(hit / n).toFixed(3) };
+    F.speed(1); return { g, n, P: +(hit / n).toFixed(3), patrol: G.crowd('huiyao').patrol };
   }, g);
   const P1 = await cover(1), P2 = await cover(2);
-  console.log('INFO  夜間（22:00）吹哨覆蓋 P（假設：客棧門前格 (69,31) 18 格內有巡邏員的時間比例；快轉 20× 量 12 秒≈1.1 圈）：Geff 1＝' + P1.P + '、Geff 2＝' + P2.P + '（種子 7 的灰窯 Geff＝1）');
+  console.log('INFO  夜間（22:00）吹哨覆蓋 P（假設：客棧門前格 (69,31) 18 格內有巡邏員的時間比例；快轉 20× 量 12 秒≈1.1 圈）：Geff 1＝' + P1.P + '（' + P1.patrol + ' 人）、Geff 2＝' + P2.P + '（' + P2.patrol + ' 人；layout80b (5A) 起 80×96 固定 2 人、不跟 Geff）（種子 7 的灰窯 Geff＝1）');
   check('(B) 夜間吹哨覆蓋 P ≥ 0.40（Geff 2＝方案 C 的 2 人巡邏）', P2.P >= 0.4, { P1, P2 });
   await p.context().close();
 

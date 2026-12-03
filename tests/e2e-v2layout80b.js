@@ -49,7 +49,19 @@ const TIERS = ['神偷', '高手', '中等', '熟手', '新手'];
   } finally { execSync('git worktree remove --force ' + WT.pre, { cwd: ROOT, stdio: 'ignore' }); execSync('git worktree remove --force ' + WT.old, { cwd: ROOT, stdio: 'ignore' }); delete process.env.AUDIT_FAVOR; }
 }
 
+// (4) 稅卡路徑長：從 JSON occupancy／heightmap 照 move_rule 做 4 向 BFS（t 格可踩上、不能穿過）；path_notes 寫 47
+function tollPath() {
+  const LY = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/stage1/town-v2-80x96.json'), 'utf8')), O = LY.occupancy, H = LY.heightmap;
+  const bfs = (s) => { const d = new Map([[s.join(), 0]]), q = [s]; while (q.length) { const [c, r] = q.shift(); if (O[r][c] === 't') continue; for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = [c + dc, r + dr], k = n.join(); if (n[0] < 0 || n[1] < 0 || n[0] >= O[0].length || n[1] >= O.length || d.has(k) || !'.st'.includes(O[n[1]][n[0]])) continue; const h0 = H[r][c], h1 = H[n[1]][n[0]]; if (h0 !== h1 && h0 !== 's' && h1 !== 's') continue; d.set(k, d.get(c + ',' + r) + 1); q.push(n); } } return d; };
+  const bar = LY.triggers.find((t) => t.id === 'toll_exit').cells, out = {};
+  for (const s of [[39, 73], [72, 86]]) { const d = bfs(s); out[s] = bar.map((c) => d.get(c.join())); }
+  console.log('INFO  (4) 稅卡橫木最短步數（4 向 BFS）：(39,73)→(74,85／86／87)＝' + out['39,73'].join('／') + '；(72,86)→' + out['72,86'].join('／'));
+  check('(4) 進城點 (39,73) 到最近橫木格 (74,85) ＝ 47 步（JSON path_notes.gate_to_toll_bar.bfs_enter_trigger）', Math.min(...out['39,73']) === 47 && LY.path_notes.gate_to_toll_bar.bfs_enter_trigger === 47, out);
+  return out;
+}
+
 (async () => {
+  tollPath();
   const srv = await serve(), browser = await chromium.launch(), errs = [];
   const open = async (h, q) => {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }); await ctx.addInitScript(noProbe);
@@ -60,6 +72,14 @@ const TIERS = ['神偷', '高手', '中等', '熟手', '新手'];
     return p;
   };
   const ev = (p, f, a) => p.evaluate(f, a);
+  const open44 = async (h) => {   // &lay=44：沒有 80×96 的走路模組（_move），只等立體場景
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }); await ctx.addInitScript(noProbe);
+    const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(String(e)));
+    await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html?seed=7&fresh=1&origin=drifter&art=3e&lay=44'); await p.waitForSelector('[data-testid=town]');
+    await p.waitForFunction(() => window.SHL_LOCAL3D.on(), null, { timeout: 30000 });
+    await p.evaluate((h) => { const S = window.SHL.state; S.t = Math.floor(S.t / 1440) * 1440 + Math.round(h * 60); window.SHL._k.emit(); }, h); await p.waitForTimeout(500);
+    return p;
+  };
   const until = async (p, f, ms, a) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await p.evaluate(f, a)) return true; await p.waitForTimeout(100); } return false; };
   const tp = (p, c, r) => ev(p, ([c, r]) => window.SHL_LOCAL3D._move.teleport(c, r), [c, r]);
   const enterSmith = async (p) => { await tp(p, 69, 48); await p.waitForTimeout(200); await ev(p, () => window.SHL_LOCAL3D._move.goTo([[69, 45]])); await until(p, () => !window.SHL_LOCAL3D._move.state().moving && window.SHL_LOCAL3D._shop.state().open, 8000); await p.waitForTimeout(400); };
@@ -187,6 +207,68 @@ const TIERS = ['神偷', '高手', '中等', '熟手', '新手'];
   });
   check('(2b) 實機：沒被發現的偷店＝誓約計數 +1（evil.js）、善惡 0、地方好感不變', ev2.done === 1 && ev2.dk === 0 && ev2.fav, ev2);
   await o2.context().close();
+
+  // ===================== (5A) 灰窯巡邏固定 2 人 =====================
+  // 種子 7 的灰窯 Geff＝1（不改 Geff）；P＝客棧門前格 (69,31) 18 格內有巡邏員的時間比例，路人時鐘快轉 40× 量 15 秒（約 2.7 圈）
+  const pa = await open(22);
+  const PA = {};
+  for (const h of [2, 6, 10, 14, 18, 22]) {
+    PA[h] = await ev(pa, async (h) => {
+      const G = window.SHL, S = G.state, F = window.SHL_FOLK, D = window.SHL_DATA, X = window.SHL_LOCAL3D._x, IN = [69 - 40 + 0.5, 31 - 48 + 0.5], R = 18;
+      S.t = Math.floor(S.t / 1440) * 1440 + h * 60; window.SHL_TIME._force({ wx: 'clear' }); S.scene = 'map'; G._k.emit(); await new Promise((r) => setTimeout(r, 400)); S.scene = 'town'; G._k.emit(); await new Promise((r) => setTimeout(r, 1500));
+      const C = G.crowd('huiyao'), sts = () => (X.cur().W.fkw.els || []).map((e) => e._fk).filter((st) => st && st.kind === 'patrol');
+      const ends = (st) => { const w = st.legs.filter((L) => L.k === 'walk'); return [w[0].P.pts[0], w[w.length - 1].P.pts[w[w.length - 1].P.pts.length - 1]]; };
+      F.speed(40); let n = 0, hit = 0, gap = 0, loops = 0, jump = 0, prev = null; const c0 = new Map(), e0 = new Map(), dph = [], t0 = performance.now();
+      while (performance.now() - t0 < 15000) {
+        const w = F.state().walkers.filter((q) => q.kind === 'patrol'), now = performance.now(); n++; if (w.some((q) => Math.hypot(q.x - IN[0], q.z - IN[1]) <= R)) hit++;
+        { const ps = sts(); if (ps.length === 2 && ps[0].c === ps[1].c) dph.push(Math.abs(ps[0].t0 - ps[1].t0) / ps[0].T); }   // 相位差用兩人這一圈的起點時刻（state().ph 用沒快轉的時鐘，speed(40) 下不準）
+        if (prev && w.length === prev.w.length) w.forEach((q, k) => { jump = Math.max(jump, Math.hypot(q.x - prev.w[k].x, q.z - prev.w[k].z) / ((now - prev.t) * 40 / 1000)); });
+        prev = { w, t: now };
+        sts().forEach((st) => { if (c0.has(st) && st.c !== c0.get(st)) { loops++; const s0 = ends(st)[0], e = e0.get(st); gap = Math.max(gap, Math.hypot(s0[0] - e[0], s0[1] - e[1])); } c0.set(st, st.c); e0.set(st, ends(st)[1]); });
+        await new Promise((r) => setTimeout(r, 50));
+      }
+      F.speed(1);
+      return { h, Geff: C.Geff, patrol: C.patrol, n, P: +(hit / n).toFixed(3), dph: dph.length ? [Math.min(...dph), Math.max(...dph)].map((v) => +v.toFixed(3)) : null, loops, gap: +gap.toFixed(3), jump: +jump.toFixed(2), fixed: D.WORLD.PATROL_FIXED };
+    }, h);
+  }
+  console.log('INFO  (5A) 巡邏各時辰：' + Object.values(PA).map((q) => q.h + ':00 人數 ' + q.patrol + '（Geff ' + q.Geff + '）P＝' + q.P + ' 相位差 ' + (q.dph || []).join('–') + ' 換圈 ' + q.loops + ' 次、圈頭圈尾差 ' + q.gap + ' 格、最快 ' + q.jump + ' 格／秒').join('；'));
+  check('(5A) 種子 7（灰窯 Geff＝1）：每個時辰巡邏都是 2 人（G.crowd patrol＝2，不跟 Geff）', Object.values(PA).every((q) => q.patrol === 2 && q.Geff === 1), Object.values(PA).map((q) => [q.h, q.patrol, q.Geff]));
+  check('(5A) 種子 7 夜間 22:00 吹哨覆蓋 P ≥ 0.40', PA[22].P >= 0.4, PA[22]);
+  check('(5A) 2 人相差半圈（同一圈的起點時刻差÷圈長＝0.5 ± 0.05，全程）', Object.values(PA).every((q) => q.dph && Math.abs(q.dph[0] - 0.5) <= 0.05 && Math.abs(q.dph[1] - 0.5) <= 0.05), Object.values(PA).map((q) => q.dph));
+  check('(5A) 「每圈跳一格」的修正還在：換圈時新一圈的起點＝上一圈的終點（差 < 0.01 格；換圈 ≥ 4 次），全程速度 ≤ 2 格／秒', Object.values(PA).every((q) => q.loops >= 4 && q.gap < 0.01 && q.jump <= 2), Object.values(PA).map((q) => [q.h, q.loops, q.gap, q.jump]));
+  const P44 = await (async () => { const q = await open44(22); const r = await ev(q, () => ({ patrol: window.SHL.crowd('huiyao').patrol, Geff: window.SHL.state.world.towns.huiyao.Geff, fixed: window.SHL_DATA.WORLD.PATROL_FIXED || null })); await q.context().close(); return r; })();
+  check('(5A) &lay=44 照舊：巡邏人數＝Geff（不設固定人數）', P44.patrol === P44.Geff && !P44.fixed, P44);
+  if (EVID) fs.writeFileSync(path.join(EV, 'patrol_seed7.json'), JSON.stringify(PA, null, 1) + '\n');
+  await pa.context().close();
+
+  // ===================== (4) 點鐵鋪門下緣＝進鐵鋪（爐棚框不蓋門） =====================
+  const dd = await open(10); await tp(dd, 69, 52); await dd.waitForTimeout(1200);
+  const dq = await ev(dd, () => { const d = document.querySelector('[data-testid=bld-hy_smith]').getBoundingClientRect(), f = document.querySelector('[data-testid^=o3-][data-o3for=bld-hy_smith]'), fr = f && f.getBoundingClientRect(), x = d.left + d.width / 2, y = d.bottom - 2, top = document.elementFromPoint(x, y);
+    return { door: [d.left, d.top, d.width, d.height].map(Math.round), forge: fr && [fr.left, fr.top, fr.width, fr.height].map(Math.round), forgeId: f && f.getAttribute('data-testid'), at: [Math.round(x), Math.round(y)], top: top && (top.getAttribute('data-testid') || top.className) }; });
+  await dd.mouse.click(dq.at[0], dq.at[1]);
+  const dIn = await until(dd, () => window.SHL_LOCAL3D._shop.state().open, 10000);
+  check('(4) 鐵鋪門下緣（門框底上 2 px）點下去最上層是鐵鋪門、不是爐棚框；點了走到門口進鐵鋪', dq.top === 'bld-hy_smith' && dIn && (!dq.forge || dq.forge[1] >= dq.door[1] + dq.door[3] - 1), Object.assign(dq, { open: dIn }));
+  await dd.context().close();
+
+  // ===================== (5D) 出口：只有稅卡橫木 =====================
+  const xd = await open(10);
+  const btn = async () => ev(xd, () => ({ scene: window.SHL.state.scene, leave: !!document.querySelector('[data-testid=btn-leave]'), txt: document.body.innerText.includes('離開・地圖'), gateA: (document.querySelector('[data-testid=bld-gate]') || {}).getAttribute ? document.querySelector('[data-testid=bld-gate]').getAttribute('data-a') : 'none' }));
+  const b0 = await btn();
+  check('(5D-i) 80×96 灰窯街上沒有「離開・地圖」（按鈕、字都沒有）；牌樓的 DOM 不帶 toMap', b0.scene === 'town' && !b0.leave && !b0.txt && !b0.gateA, b0);
+  const gt = await ev(xd, () => { const W = window.SHL_LOCAL3D._x.cur().W, b = W.boxes.gate; return { b, c: [Math.floor((b[0] + b[3]) / 2 + 40), Math.floor(b[5] + 48 + 1)] }; });
+  await tp(xd, gt.c[0], gt.c[1]); await xd.waitForTimeout(600);
+  const gp = await ev(xd, () => { const X = window.SHL_LOCAL3D._x, W = X.cur().W, b = W.boxes.gate, r = X.rectOf(W, b), er = X.cur().el.getBoundingClientRect(); return [er.left + r.x + r.w / 2, er.top + r.y + r.h * 0.4]; });
+  await xd.mouse.click(gp[0], gp[1]); await xd.waitForTimeout(2500);
+  const b1 = await btn(), ht = await ev(xd, () => Array.from(document.querySelectorAll('[data-o3]')).map((e) => e.getAttribute('data-testid')).filter((t) => /gate/.test(t || '')));
+  check('(5D-ii) 走到牌樓下（' + gt.c + '）、點牌樓：場景不換（還在鎮上），也沒有牌樓的點擊框', b1.scene === 'town' && !ht.length, { b1, gp, ht });
+  for (const r of [85, 86, 87]) {
+    await ev(xd, () => { const S = window.SHL.state; S.scene = 'town'; S.loc = 'huiyao'; window.SHL._k.emit(); }); await xd.waitForTimeout(800);
+    await tp(xd, 73, r); await xd.waitForTimeout(300); await ev(xd, (r) => window.SHL_LOCAL3D._move.goTo([[74, r]]), r);
+    await until(xd, () => window.SHL.state.scene === 'map', 6000);
+    const b2 = await btn();
+    check('(5D-iii) 從 (73,' + r + ') 踩上稅卡橫木 (74,' + r + ')：換到世界地圖', b2.scene === 'map', b2);
+  }
+  await xd.context().close();
 
   check('整段沒有頁面錯誤', !errs.length, errs.slice(0, 5));
   await browser.close(); srv.close();
