@@ -2455,7 +2455,7 @@ window.SHL = (function () {
     shopShut: () => shopShut(),
     open: () => { if (S.overlay !== 'furnace') S.overlay = 'furnace'; },
     freeLead: (kind) => kind === 'water' && hasWater(),
-    facts: () => { const B = bld(); return { scene: S.scene, bld: B && B.place === S.loc ? B : null, bid: S.townTab, open: !!(B && isOpen(S.townTab)), fire: !!S.fire }; },
+    facts: () => { const B = bld(); return { scene: S.scene, bld: B && B.place === S.loc ? B : null, bid: S.townTab, open: !!(B && isOpen(S.townTab)), fire: !!S.fire, fac: S.siteHome ? S.siteHome.fac : undefined }; }, // stoveC：fac＝鎮上 gd11 灶台／藥爐入口（js/sites.js atSite）
     mats: (sk) => { const out = []; S.pack.forEach((it) => { if (it && it.k !== 'eq' && !it.m && CR.isMat(sk, it.k)) { const q = it.q || 'white'; const o = out.find((x) => x.k === it.k && x.q === q); if (o) o.n += it.n; else out.push({ k: it.k, q, n: it.n }); } }); return out; },
   });
   // 水（3.3）：城鎮設施一律有；野外看地點的 water 欄（沒標的當作沒有），或身上帶水囊
