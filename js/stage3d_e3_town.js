@@ -20,6 +20,7 @@
   const cx = (c) => c - OX + 0.5, cz = (r) => r - OZ + 0.5, wx = (c) => c - OX, wz = (r) => r - OZ, at = (q) => [cx(q[0]), cz(q[1])];
   A.gO = [OX, OZ];
   A.lay66 = !L44; A.lay80 = !L44;
+  const HY_PATROL_N = 2;   // layout80b (A)：80×96 灰窯巡邏固定人數
   const rectOf = (q) => [wx(q.c0), wz(q.r0), wx(q.c0 + q.w), wz(q.r0 + q.d)];
 
   // ---------- 13 棟 ----------
@@ -237,6 +238,9 @@
       face: { board: [nb.x, nb.z], well: [PR.well.x, PR.well.z] },
     });
     const P = SD.FOLK.huiyao.patrol, PS = LY.guards.patrol.stops;
+    // layout80b (A)（數值 15:0x）：灰窯巡邏固定 2 人，不跟 Geff（Geff 照舊給 pDetect、盤查人數等其他用途）
+    // shortcut: 遊戲沒有「灰窯守衛個人死亡／缺勤」的狀態，所以一直是 2；有了那個狀態再改成 2 − 缺的人數
+    const D0 = window.SHL_DATA; if (D0 && D0.WORLD) D0.WORLD.PATROL_FIXED = Object.assign({}, D0.WORLD.PATROL_FIXED, { huiyao: HY_PATROL_N });
     Object.keys(PS).forEach((k) => { const c = PS[k].cell, fz = k === 'g' ? [c[0], c[1] + 2] : [c[0], c[1] - 2]; P.stops['p_' + k] = at(fz); P.dwell['p_' + k] = [].concat(PS[k].dwell_s).map((v) => v * 1000); });
   }
 })();

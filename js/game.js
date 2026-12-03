@@ -2134,7 +2134,7 @@ window.SHL = (function () {
     const t = townOf(tid); const PL = D.PLACES[tid];
     if (!t || !PL) return null;
     const named = PL.street.length;
-    const patrol = clamp(t.Geff | 0, 0, 3);
+    const pf = D.WORLD.PATROL_FIXED && D.WORLD.PATROL_FIXED[tid], patrol = pf !== undefined ? pf : clamp(t.Geff | 0, 0, 3);   // layout80b (A)：80×96 灰窯夜巡固定人數（js/stage3d_e3_town.js 設）；其他鎮、其他版面照 Geff
     // DEV-WX：壞天氣路人變少（颶風來襲全躲起來；D.WX.CROWD）
     const anon = Math.max(0, Math.round(Math.min(Math.round(t.P / 10), CROWD_MAX - named - patrol) * wxCrowdMult()));
     return { P: t.P, Geff: t.Geff, named, patrol, anon, total: named + patrol + anon };
