@@ -226,9 +226,25 @@
     const T = X.T(), Q = decorQuads(W), p = [], n = [], uv = [];
     Q.forEach((q) => { const U = decorUV(q.img); [0, 1, 2, 0, 2, 3].forEach((i) => { p.push(...q.P[i]); n.push(...q.N); uv.push(...U[i]); }); });
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
-    const c = SD.art.cnv(DEC_AT[0], DEC_AT[1]), cg = c.getContext('2d'), tex = X.tx(c), mat = mk({ map: tex, alphaTest: 0.5, side: T.DoubleSide });
+    const c = SD.art.cnv(DEC_AT[0], DEC_AT[1]), cg = c.getContext('2d'), tex = X.tx(c), SN = X.sun;
+    // v1.11：不再走 mk()／lit()（Lambert＋AO＋bounce＋mist＋dither），改成跟人物同一套的不打光著色器：色＝貼圖×(B×uTintC)；B 每片一個常數（頂點屬性 aB）；uTintC 與人物共用同一個 uniform
+    if (!SN.TINTC.value) SN.TINTC.value = new T.Color(1, 1, 1);
+    const aB = new T.Float32BufferAttribute(new Float32Array(Q.length * 6).fill(1), 1); g.setAttribute('aB', aB);
+    const mat = new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { map: { value: tex }, uTintC: SN.TINTC },
+      vertexShader: 'attribute float aB; varying vec2 vUv; varying float vB; void main(){ vUv = uv; vB = aB; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
+      fragmentShader: 'uniform sampler2D map; uniform vec3 uTintC; varying vec2 vUv; varying float vB; void main(){ vec4 c = texture2D( map, vUv ); if ( c.a < 0.5 ) discard; gl_FragColor = vec4( c.rgb * ( vB * uTintC ), 1.0 ); }' });
     Object.keys(DEC).forEach((img) => { const im = new Image(); im.onload = () => { SH.decN = (SH.decN || 0) + 1; cg.drawImage(im, DEC[img][1][0], DEC[img][1][1]); tex.needsUpdate = true; X.touch(); }; im.src = DEC_DIR + img + '.png'; });
-    const m = X.mesh(g, mat, false, false); m.userData.decor = 1; G0.add(m); SH.decor = { m, Q, a1: Q[0].img };
+    const m = X.mesh(g, mat, false, false); m.userData.decor = 1; G0.add(m); SH.decor = { m, Q, a1: Q[0].img, aB, key: '' };
+  }
+  // v1.11：每片的 B。取點＝貼片中心貼地點往屋內推 0.3 格（A4／A7 取立片所在格）；階段、sunTint、figGain、營業狀態一變才重算（11 片，不逐幀算）
+  // A5 牌匣：營業中固定 B＝DECOR_UNLIT.A5_open_B（黃昏西牆 lit 三級＝0，公式只有 0.65，字對牌底 2.2:1）；打烊走公式
+  const DU = (PRM.figure_light_v2 && PRM.figure_light_v2.decor_unlit) || { A5_open_B: 1.0 };
+  function decorFx(W) {
+    const d = SH.decor; if (!d || !d.m.parent || !X.sun) return;
+    const open = window.SHL.isOpen('hy_smith', window.SHL.state.t), key = [open, W.phase, W.sunTint, W.sunDark, W.figGain].join('|'); if (key === d.key) return; d.key = key;
+    d.Q.forEach((q, i) => { let cx = 0, cz = 0; q.P.forEach((p) => { cx += p[0] / 4; cz += p[2] / 4; }); cx += q.N[0] * 0.3; cz += q.N[2] * 0.3; if (q.at) { cx = IN.coords.world_origin[0] + q.at[0]; cz = IN.coords.world_origin[2] + q.at[1]; }
+      const B = q.id === 'A5' && open ? DU.A5_open_B : X.sun.decorB(W, cx, cz); for (let k = 0; k < 6; k++) d.aB.setX(i * 6 + k, B); });
+    d.aB.needsUpdate = true; X.touch();
   }
   // A1 輪替：換日時只改那一片的 UV
   function decorDay() { const d = SH.decor; if (!d || !d.m.parent) return; const img = a1Of(gameT()); if (img === d.a1) return; d.a1 = img; const U = decorUV(img), a = d.m.geometry.attributes.uv; [0, 1, 2, 0, 2, 3].forEach((i, k) => a.setXY(k, U[i][0], U[i][1])); a.needsUpdate = true; d.Q[0].img = img; X.touch(); }
@@ -880,7 +896,7 @@
   X.onLayout.push((C) => { if (C.W.shell && C.W.a === 'huiyao') sync(C); });
   // C-1：學徒立牌跟著朝向轉（換段時才重設）
   function appFig(W) { const m = SH.figs.apprentice; if (!V22 || !m) return; const f = appFace(); if (m.userData.face === f) return; m.userData.face = f; const d = { W: 1, E: 2, N: 3, S: 0 }[f]; m.userData.dir = d; X.setFig(m, d, 0, W.phase === 'night', 'man'); X.touch(); }
-  X.onFrame.push(() => { const C = cur(); if (!C) return false; if (SH.open) { appFig(C.W); decorDay(); } const p = C.W.pc.position, s = p.x.toFixed(3) + p.z.toFixed(3) + C.W.tgt.join(); if (s !== SH.pf || SH.eye) { SH.pf = s; sync(C); } return false; });
+  X.onFrame.push(() => { const C = cur(); if (!C) return false; if (SH.open) { appFig(C.W); decorDay(); decorFx(C.W); } const p = C.W.pc.position, s = p.x.toFixed(3) + p.z.toFixed(3) + C.W.tgt.join(); if (s !== SH.pf || SH.eye) { SH.pf = s; sync(C); } return false; });
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && SH.menu) { closeMenu(); e.preventDefault(); }
     else if (e.key === 'Escape' && POP.g && (POP.pin || POP.walk)) { popHide(); e.preventDefault(); }

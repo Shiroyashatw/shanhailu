@@ -117,6 +117,13 @@
     return out;
   }
 
+  // v1.11 2D 裝飾貼片（鐵鋪 A1/A2/A4/A5/A6/A7）：不吃場景光與陰影，每片一個常數 B（同人物公式 B＝min(1, max(S×T×uTint, FLOOR)×uFigGain)，S 固定 1）
+  function decorB(W, x, z) {
+    const lit = litAt(W, x, z), dk = W.sunDark === undefined ? CFG.DARK[W.phase] || 0 : W.sunDark;
+    const T = lerp(1, CFG.TIER[lit] !== undefined ? CFG.TIER[lit] : CFG.TIER[0], dk);
+    return Math.min(1, Math.max(T * (W.sunTint || 1), CFG.FLOOR) * (W.figGain === undefined ? CFG.FIG_GAIN[W.phase] || 1 : W.figGain));
+  }
+
   // ---- 人物著色器（一批：InstancedMesh；主角：一般 mesh、同一段著色） ----
   const FIG_V = 'attribute vec4 uvR; attribute vec4 fx; attribute vec3 fxa; varying vec2 vUv; varying vec4 vFx; varying vec3 vAdd;\n' +
     '#ifndef USE_INSTANCING\n uniform vec4 uUvR; uniform vec4 uFx; uniform vec3 uFxa;\n#endif\n' +
@@ -350,7 +357,7 @@
 
   X.onBuild.push((W) => { if (W.A.lay44 && W.A.cam.ortho) { eastDoors(W); doorTex(W); } });
   X.onLayout.push((C) => { const E = C.W.eastDoor; if (E) E.slit.visible = C.W.phase === 'night'; });
-  X.sun = { atlas: ATL, heightAt, ghostMat, roomLit, ta, taUV, walkFrame, offscreen, bobbed, CFG, SUN, dir: (ph) => (SUN[ph] || SUN.day).d.slice(), grab, after, figMat, blobMat, blobs, figFx, bake, stats, shadeOf: (W, x, z) => figFx(W, x, z, new Float32Array(8)), busy: () => !!FADE };
+  X.sun = { decorB, TINTC, atlas: ATL, heightAt, ghostMat, roomLit, ta, taUV, walkFrame, offscreen, bobbed, CFG, SUN, dir: (ph) => (SUN[ph] || SUN.day).d.slice(), grab, after, figMat, blobMat, blobs, figFx, bake, stats, shadeOf: (W, x, z) => figFx(W, x, z, new Float32Array(8)), busy: () => !!FADE };
   L3._sun = {
     CFG, SUN, stats,
     pause: () => { PAUSE = true; }, resume: () => { PAUSE = false; LAST = performance.now(); },   // G2 面板、暫停（P）之後接線
