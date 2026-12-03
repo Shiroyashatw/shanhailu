@@ -523,7 +523,8 @@ window.SHL = (function () {
     if (DYN) DYN.afterRestock(); // DEV-DYN：事件的少上架（失竊沒追回）
     // DEV-BAL2：記下今天每家店上架過哪些貨（只記非裝備的 k、品級、標價），賣光之後收購價上限仍照算（見 resaleCap）
     S.listed = {};
-    Object.keys(S.shops).forEach((bid) => { S.listed[bid] = (S.shops[bid] || []).filter((r) => r.it.k !== 'eq').map((r) => ({ it: { k: r.it.k, q: r.it.q }, price: r.price, rep: r.rep })); });
+    // 裝備也記（mumi 12:55 Q6：同店轉賣上限也套裝備）：只記裝備身分 base＋品級，不記編號
+    Object.keys(S.shops).forEach((bid) => { S.listed[bid] = (S.shops[bid] || []).map((r) => ({ it: r.it.k === 'eq' ? { k: 'eq', eq: { base: r.it.eq.base, rarity: r.it.eq.rarity } } : { k: r.it.k, q: r.it.q }, price: r.price, rep: r.rep })); });
     S.shopDay = dayOf(S.t);
   }
   function townHurt(tid) { return (S.world.hurt[tid] || 0) >= dayOf(S.t); }
@@ -1458,7 +1459,11 @@ window.SHL = (function () {
     const m = inShop ? buysHere(it) : 1; if (!m) return 0;
     if (inShop && BLACK && BLACK.darkPrice) { const dp = BLACK.darkPrice(it, B); if (dp !== null) return dp; } // DEV-DARK-a：黑買主的固定黑價
     const bonus = priceBonus();
-    if (it.k === 'eq') return Math.max(1, Math.floor(eqValue(it.eq) * 0.6 * bonus * m * (inShop && ROUTE ? ROUTE.sellMult(it, B) : 1))); // DEV-FORGE：落款的價差（js/route_forge.js）
+    if (it.k === 'eq') { // DEV-FORGE：落款的價差（js/route_forge.js）；mumi 12:55：同店轉賣上限也套裝備（F4）
+      const ve = Math.floor(eqValue(it.eq) * 0.6 * bonus * m * (inShop && ROUTE ? ROUTE.sellMult(it, B) : 1));
+      const ce = inShop ? resaleCap(it) : null;
+      return Math.max(1, ce === null ? ve : Math.min(ve, ce));
+    }
     let p = priceTable()[it.k];
     // DEV-CRAFT（第 9 節物價）：材料與成品乘品級倍率 RARITY.mult；無名成品（自由配）以效果估價、只值七成
     if (it.m) { const N = CR.K(it.m.sk).N; p = (it.m.named && p ? p : it.m.val) * D.RARITY[gradeOf(it)].mult * (it.m.named ? 1 : N.freePrice); }
@@ -1476,14 +1481,15 @@ window.SHL = (function () {
   // 「這件貨」＝同一種東西（同 k），且賣的這件品級不高於架上那件（架上是凡品時，良品以上的自煉成品不受限）；
   // 今天上架過但已賣光的也算（S.listed，restockShops 記下），否則買光最後一件就能原價賣回。沒上架的貨不受影響。
   const RESALE_CAP = 0.8;
-  function shelfGrade(row) { return row.it.q || D.ITEMS[row.it.k].grade || 'white'; }
+  // 裝備：同一件＝同裝備身分（eq.base，貨架上可能叫 bag_trade 之類），架上品級不低於賣的這件
+  function shelfGrade(row) { return row.it.k === 'eq' ? row.it.eq.rarity : row.it.q || D.ITEMS[row.it.k].grade || 'white'; }
   function resaleCap(it) {
-    if (it.k === 'eq' || !S.townTab) return null;
+    if (!S.townTab) return null;
     const listed = (S.listed && S.listed[S.townTab]) || [], rows = shopRows().concat(listed);
     const g = D.RARITY[gradeOf(it)].mult;
     let cap = null;
     rows.forEach((row) => {
-      if (!row || !row.it || row.it.k !== it.k || D.RARITY[shelfGrade(row)].mult < g) return;
+      if (!row || !row.it || row.it.k !== it.k || (it.k === 'eq' && (!row.it.eq || row.it.eq.base !== it.eq.base)) || D.RARITY[shelfGrade(row)].mult < g) return;
       const c = Math.floor(buyPrice(row) * RESALE_CAP);
       cap = cap === null ? c : Math.min(cap, c);
     });

@@ -341,11 +341,11 @@ window.SHL_BLACK = (function () {
       K.gainProf('tou', 5, 20);
       K.log(tx(STR.stole, { what }), 'bad');
     } else K.log(STR.stoleFail, 'bad');
-    // 善惡照偷竊（輕惡）；通緝不在這裡加，被發現時走盤查（說服、賄賂、逃跑、動手、認罪）
-    L.act('steal', { jur: 'none', bld: bid || undefined });
     // v2 前置（?art=3e）：改用 K.crimeU 的世界擲骰（罪名＋目標＋第幾次），照樣先抽掉一個 S.rng（後面的擲骰序列跟原本一樣）；公式不變
     const det = !ok || (K.v2 ? (K.rnd(), K.crimeU('steal', stealKey(), 1)[0]) : K.rnd()) < L.pDetect({ loc: s.loc, stealOk: true }) * (drugged ? C.STEAL.drugDetect : 1);
     if (det) {
+      // 善惡照偷竊（輕惡）只在被發現時算（mumi 12:55／Q-STEAL C：沒被發現不扣善惡）；通緝不在這裡加，被發現時走盤查（說服、賄賂、逃跑、動手、認罪）
+      L.act('steal', { jur: 'none', bld: bid || undefined });
       if (drugged) { L.act('drug_spiked', { jur: 'none', seen: true }); rule('xh_poison'); }
       const jur = L.jurAt(s.loc, bid);
       if ((jur === 'wang' || jur === 'jun') && LD.CHARGES.steal[jur]) { K.log(STR.seen, 'bad'); L.openCheck(s.loc, jur, [{ id: 'steal' }], { title: STR.caughtTitle, then: 'enter' }); }
