@@ -312,6 +312,14 @@
     if (!o) { o = grow(CAMP[k](W, I, st, loc), I.scale); o.key = key; H.objs[key] = o; }
     return o;
   }
+  // gdtown：鎮上的翻找處、舊獸跡併批次（X.bake，同材質一次畫；翻找時會轉的箱子留成 live）；火塘、柴有會動／InstancedMesh 的零件，不併。荒野不走這裡
+  const BAKE = { look: 1, track0: 1 };
+  function baked(W, o, k) {
+    if (o.bk || !BAKE[k]) return o;
+    if (o.crate) o.crate.userData.live = 1;
+    const B = X.bake(o.g, true); W.scene.remove(o.g); W.scene.add(B); o.g = B; o.meshes = []; B.traverse((m) => { if (m.isMesh) o.meshes.push(m); }); o.bk = 1;
+    return o;
+  }
   function onLayout(C) {
     if (X.walking()) return;
     const W = C.W, el = C.el, S = C.S, A = W.A, H = W.hit, loc = S.loc;
@@ -397,7 +405,7 @@
       // 點擊框與動作在 js/stage3d_e3_camp.js（借那個地點的野外情境，SHL_SITES.atSite）。火只在生的那一處亮（S.fireAt）；燈光用 JSON 既有的 CAMP_GD12／CAMP_GD11，不另加
       if (A.lay80 && W.a === 'huiyao') ['gd12', 'gd11'].forEach((id) => { const J = (SD.INTER.huiyao || {})[id], sp = A.spots[id]; if (!J || !sp) return;
         const T3 = H.town3 = H.town3 || {}; T3[id] = {};
-        Object.keys(CAMP).forEach((k) => { const o = show(campObj(W, id, k, J, sp.stand)); T3[id][k] = o; if (k === 'fire') o.set(!!S.fire && S.fireAt === id, 0, false); }); });
+        Object.keys(CAMP).forEach((k) => { const o = show(baked(W, campObj(W, id, k, J, sp.stand), k)); T3[id][k] = o; if (k === 'fire') o.set(!!S.fire && S.fireAt === id, 0, false); }); });
     }
     // 主角＝探查（捷徑；看得見的入口是翻找處）
     const pe = el.querySelector('.lc-pc');
