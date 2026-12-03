@@ -1,0 +1,30 @@
+{
+ "runs": [
+  {
+   "aborted": 45,
+   "abortedJson": [],
+   "abortedWithout200": [],
+   "contentTypes": {
+    "html 200 text/html": 1,
+    "css 200 text/css": 13,
+    "js 200 application/javascript": 181,
+    "json 200 application/json": 11,
+    "png 301 text/html": 14,
+    "png 200 image/png": 14
+   }
+  },
+  {
+   "aborted": 18,
+   "abortedJson": [],
+   "abortedWithout200": [],
+   "contentTypes": {
+    "html 200 text/html": 1,
+    "css 200 text/css": 13,
+    "js 200 application/javascript": 180,
+    "json 200 application/json": 10,
+    "png 301 text/html": 14,
+    "png 200 image/png": 14
+   }
+  }
+ ]
+}

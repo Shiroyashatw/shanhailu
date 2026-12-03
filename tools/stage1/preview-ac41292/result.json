@@ -1,0 +1,590 @@
+{
+ "pw": "1.63.0",
+ "runs": {
+  "1a_ui_default": {
+   "url": "https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/index.html",
+   "console": [
+    "warning: [.WebGL-0x14540334e600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels @ https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/index.html",
+    "warning: [.WebGL-0x14540334e600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels @ https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/index.html",
+    "warning: [.WebGL-0x14540334e600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels @ https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/index.html",
+    "warning: [.WebGL-0x14540334e600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat) @ https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/index.html"
+   ],
+   "interstitial": false,
+   "shotTitle": "1a_ui_default_title.png",
+   "name": "奚",
+   "local3d": false,
+   "state": {
+    "scene": "town",
+    "loc": "huiyao",
+    "cell": null
+   },
+   "shot": "1a_ui_default_town.png",
+   "ok": true
+  },
+  "1b_ui_art3e": {
+   "url": "https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/index.html?art=3e",
+   "console": [
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/ui_local3d_exit.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d_houxiang.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d_duyin.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d_data.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/ui_trip.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/ink_names.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/ui_world.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/evil_hs.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/dark_hunt.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/dark.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/npcb3.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/npcb.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/favor.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/grave.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/dun_events.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/peddler.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/evil_jy_data.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/renlu_data.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/casino.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/evt.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/dyn_events.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/route_leather.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/route_hunt.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/route_heal.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/sick.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/law.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/game.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/magic_data.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/atb.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/scenes_world.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/pit_data.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/hand_data.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/child_data.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/npcb_data.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/npc_names.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/season_data.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/dun_gen.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/dun_data.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/grave_data.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/evil_qq_data.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/black_data.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/sites_hunt.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/sick_data.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/craft.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/craft_fu.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/craft_forge.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/craft_data.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/time.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/scenes_map.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/scenes.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/icons_more.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/world.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/dyn_slots.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/world_data.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/evt_data.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/evil_data.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/fame_data.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/law_data.js net::ERR_ABORTED",
+    "error: THREE.WebGLState: SecurityError: Failed to execute 'texSubImage2D' on 'WebGL2RenderingContext': Tainted canvases may not be loaded.\n    at Object.texSubImage2D (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:335502)\n    at Q (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:347113)\n    at Gs.Y [as setTexture2D] (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:341168)\n    at Qr.Rr [as setValue] (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:286013)\n    at ss.upload (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:290233)\n    at https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:391196\n    at Ks.renderBufferDirect (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:391796)\n    at zt (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:395631)\n    at Nt (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:395244)\n    at Dt (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:394889) @ https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js"
+   ],
+   "interstitial": false,
+   "shotTitle": "1b_ui_art3e_title.png",
+   "name": "芮",
+   "local3d": true,
+   "state": {
+    "scene": "town",
+    "loc": "huiyao",
+    "cell": [
+     72,
+     86
+    ]
+   },
+   "shot": "1b_ui_art3e_town.png",
+   "ok": true
+  },
+  "1c_direct": {
+   "url": "https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/index.html?seed=7&fresh=1&origin=drifter&art=3e",
+   "console": [
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/ui_talk.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/ppl.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/ui_bench.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/bench_data.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/feel.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/magic.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/evt_fest.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/ui_dun.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d_dynsite.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d_dark.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d_camp.js net::ERR_ABORTED",
+    "error: THREE.WebGLState: SecurityError: Failed to execute 'texSubImage2D' on 'WebGL2RenderingContext': Tainted canvases may not be loaded.\n    at Object.texSubImage2D (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:335502)\n    at Q (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:347113)\n    at Gs.Y [as setTexture2D] (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:341168)\n    at Qr.Rr [as setValue] (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:286013)\n    at ss.upload (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:290233)\n    at https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:391196\n    at Ks.renderBufferDirect (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:391796)\n    at zt (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:395631)\n    at Nt (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:395244)\n    at Dt (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:394889) @ https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js"
+   ],
+   "interstitial": false,
+   "local3d": true,
+   "state": {
+    "scene": "town",
+    "loc": "huiyao",
+    "cell": [
+     72,
+     86
+    ]
+   },
+   "shot": "1c_direct_town.png",
+   "ok": true
+  },
+  "2_toll": {
+   "url": "https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/index.html?seed=7&fresh=1&origin=drifter&art=3e",
+   "console": [
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/ui.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/ui_trade.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/evt_fest.js net::ERR_ABORTED",
+    "error: THREE.WebGLState: SecurityError: Failed to execute 'texSubImage2D' on 'WebGL2RenderingContext': Tainted canvases may not be loaded.\n    at Object.texSubImage2D (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:335502)\n    at Q (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:347113)\n    at Gs.Y [as setTexture2D] (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:341168)\n    at Qr.Rr [as setValue] (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:286013)\n    at ss.upload (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:290233)\n    at https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:391196\n    at Ks.renderBufferDirect (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:391796)\n    at zt (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:395631)\n    at Nt (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:395244)\n    at Dt (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:394889) @ https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js"
+   ],
+   "interstitial": false,
+   "local3d": true,
+   "state": {
+    "scene": "town",
+    "loc": "huiyao",
+    "cell": [
+     72,
+     86
+    ]
+   },
+   "before": {
+    "scene": "town",
+    "loc": "huiyao",
+    "cell": [
+     72,
+     86
+    ]
+   },
+   "shotBefore": "2_toll_before.png",
+   "goTo": true,
+   "ok": false,
+   "after": {
+    "scene": "town",
+    "loc": "huiyao"
+   },
+   "shotAfter": "2_toll_after_map.png"
+  },
+  "3_smith": {
+   "url": "https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/index.html?seed=7&fresh=1&origin=drifter&art=3e",
+   "console": [
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/ui_local3d_hit.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d_houxiang.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d_rift.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d_terrain.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d_data.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/ui_local.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/ui_trip.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/ui_world_stand.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/ui_world_ink.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/ink_land.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/ink_names.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/ink_geo.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage_data.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/evil_jy.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/evil_qq.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/dark_hunt.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/child.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/npcb3.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/npcb2.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/dun_events.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/evil_jy_data.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/renlu_data.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/casino.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/black.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/evt.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/evil.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/mil.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/route_leather.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/route_kiln.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/route.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/law.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/game.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/atb.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/scenes_world.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/hand_data.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/child_data.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/npc_data.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/season_data.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/sites.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/favor_data.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/grave_data.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/casino_data.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/evil_qq_data.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/sites_hunt.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/craft.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/craft_fu.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/craft_leather.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/craft_forge.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/craft_cook.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/scenes_map.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/scenes_town.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/icons_npc.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/lore.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/world.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/dyn_slots.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/evt_data.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/dyn_data.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/mil_data.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/law_data.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/regions.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/ui.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/ppl.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/ppl_data.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/ui_trade.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/ui_bench.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/bench_draw.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/bench_data.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/ui_bp.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/bp_data.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/guide_now.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/guide_data2.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/ui_pit.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/pit.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/ui_casino.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/magic.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/fame.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/evt_plague.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/ui_dun.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/ui_dyn.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d_tomb.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d_dark.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d_road.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d_camp.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d_e3_camp.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d_e3_v2.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d_e3_hint.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/data/stage1/stage1-params.json net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/data/stage1/interior-smith-v2.2.json net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d_e3_shop.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d_e3.js net::ERR_ABORTED",
+    "error: THREE.WebGLState: SecurityError: Failed to execute 'texSubImage2D' on 'WebGL2RenderingContext': Tainted canvases may not be loaded.\n    at Object.texSubImage2D (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:335502)\n    at Q (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:347113)\n    at Gs.Y [as setTexture2D] (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:341168)\n    at Qr.Rr [as setValue] (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:286013)\n    at ss.upload (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:290233)\n    at https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:391196\n    at Ks.renderBufferDirect (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:391796)\n    at zt (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:395631)\n    at Nt (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:395244)\n    at Dt (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:394889) @ https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js",
+    "error: THREE.WebGLState: SecurityError: Failed to execute 'texSubImage2D' on 'WebGL2RenderingContext': The image element contains cross-origin data, and may not be loaded.\n    at Object.texSubImage2D (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:335502)\n    at Q (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:347113)\n    at Gs.Y [as setTexture2D] (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:341168)\n    at Qr.Rr [as setValue] (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:286013)\n    at ss.upload (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:290233)\n    at https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:391196\n    at Ks.renderBufferDirect (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:391796)\n    at zt (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:395631)\n    at Nt (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:395244)\n    at Dt (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:394889) @ https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js",
+    "error: THREE.WebGLState: SecurityError: Failed to execute 'texSubImage2D' on 'WebGL2RenderingContext': Tainted canvases may not be loaded.\n    at Object.texSubImage2D (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:335502)\n    at Q (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:347113)\n    at Gs.Y [as setTexture2D] (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:341168)\n    at Qr.Rr [as setValue] (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:286013)\n    at ss.upload (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:290233)\n    at https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:391196\n    at Ks.renderBufferDirect (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:391796)\n    at zt (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:395631)\n    at Nt (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:395244)\n    at Dt (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:394889) @ https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js",
+    "error: THREE.WebGLState: SecurityError: Failed to execute 'texSubImage2D' on 'WebGL2RenderingContext': Tainted canvases may not be loaded.\n    at Object.texSubImage2D (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:335502)\n    at Q (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:347113)\n    at Gs.Y [as setTexture2D] (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:341168)\n    at Qr.Rr [as setValue] (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:286013)\n    at ss.upload (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:290233)\n    at https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:391196\n    at Ks.renderBufferDirect (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:391796)\n    at zt (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:395631)\n    at Nt (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:395244)\n    at Dt (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:394889) @ https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js",
+    "error: THREE.WebGLState: SecurityError: Failed to execute 'texSubImage2D' on 'WebGL2RenderingContext': Tainted canvases may not be loaded.\n    at Object.texSubImage2D (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:335502)\n    at Q (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:347113)\n    at Gs.Y [as setTexture2D] (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:341168)\n    at Qr.Rr [as setValue] (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:286013)\n    at ss.upload (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:290233)\n    at https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:391196\n    at Ks.renderBufferDirect (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:391796)\n    at zt (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:395631)\n    at Nt (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:395244)\n    at Dt (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:394889) @ https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js",
+    "error: THREE.WebGLState: SecurityError: Failed to execute 'texSubImage2D' on 'WebGL2RenderingContext': Tainted canvases may not be loaded.\n    at Object.texSubImage2D (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:335502)\n    at Q (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:347113)\n    at Gs.Y [as setTexture2D] (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:341168)\n    at Qr.Rr [as setValue] (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:286013)\n    at ss.upload (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:290233)\n    at https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:391196\n    at Ks.renderBufferDirect (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:391796)\n    at zt (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:395631)\n    at Nt (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:395244)\n    at Dt (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:394889) @ https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js"
+   ],
+   "interstitial": false,
+   "local3d": true,
+   "state": {
+    "scene": "town",
+    "loc": "huiyao",
+    "cell": [
+     72,
+     86
+    ]
+   },
+   "door": {
+    "at": [
+     876,
+     153
+    ],
+    "open": true
+   },
+   "ok": true,
+   "after": {
+    "shop": {
+     "open": true,
+     "faded": [],
+     "front": [],
+     "frontA": 1,
+     "eye": null,
+     "menu": false,
+     "walking": false
+    },
+    "scene": "town",
+    "loc": "huiyao"
+   },
+   "shot": "3_smith_interior.png"
+  },
+  "4_cookstove": {
+   "url": "https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/index.html?seed=7&fresh=1&origin=drifter&art=3e",
+   "console": [
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/guide.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/feel.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/ui_pit.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/magic.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/fame.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/evt_fest.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d_dynsite.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d_road.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d_camp.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d_e3_camp.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d_e3_move.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d_kit.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d_marsh.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d_duyin.js net::ERR_ABORTED",
+    "error: THREE.WebGLState: SecurityError: Failed to execute 'texSubImage2D' on 'WebGL2RenderingContext': Tainted canvases may not be loaded.\n    at Object.texSubImage2D (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:335502)\n    at Q (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:347113)\n    at Gs.Y [as setTexture2D] (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:341168)\n    at Qr.Rr [as setValue] (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:286013)\n    at ss.upload (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:290233)\n    at https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:391196\n    at Ks.renderBufferDirect (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:391796)\n    at zt (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:395631)\n    at Nt (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:395244)\n    at Dt (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:394889) @ https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js"
+   ],
+   "interstitial": false,
+   "local3d": true,
+   "state": {
+    "scene": "town",
+    "loc": "huiyao",
+    "cell": [
+     72,
+     86
+    ]
+   },
+   "start": [
+    73,
+    88
+   ],
+   "box": {
+    "x": 455,
+    "y": 232,
+    "width": 72,
+    "height": 71
+   },
+   "reached": true,
+   "open": {
+    "last": {
+     "id": "gd11:cookstove",
+     "k": "cookstove",
+     "ok": true
+    },
+    "scene": "wild",
+    "loc": "gd11",
+    "ov": "cook",
+    "bench": true,
+    "leave": false,
+    "risk": false,
+    "toll": false,
+    "txtHasLeaveOrToll": false,
+    "locLabel": "灰窯鎮",
+    "cell": [
+     70,
+     88
+    ],
+    "panel": "‹ 收起Esc\n灶・營火\n凡品・2 格・變異低・烹食 0・食單在「記事」\n①下料\n›\n②調味\n›\n③工法\n›\n④做\n點左邊的材料下鍋（或拖進鍋裡），或點下面的食單\n行囊的材料（點或拖）\n2\n—\n投\n投\n0/4 件\n調味\n無\n有\n鹽\n0\n酒\n0\n蜜\n0\n醬\n0\n工法\n烤\n燻\n已知味性：—\n還沒放材料\n引\n→\n成\n做\n清空"
+   },
+   "shotPanel": "4_cookstove_panel.png",
+   "closed": {
+    "ov": null,
+    "scene": "town",
+    "loc": "huiyao",
+    "cell": [
+     70,
+     88
+    ]
+   },
+   "shotClosed": "6_cookstove_closed.png",
+   "walk": true,
+   "afterStep": [
+    71,
+    88
+   ],
+   "shotStep": "6_cookstove_step.png",
+   "ok_panel": true,
+   "ok_back": true
+  },
+  "5_medstove": {
+   "url": "https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/index.html?seed=7&fresh=1&origin=drifter&art=3e",
+   "console": [
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/bench_draw.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/guide_now.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/feel.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/pit.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/ui_casino.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/evt_plague.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/ui_dun.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d_tomb.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d_dynsite.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/ui_local3d_exit.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d_houxiang.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d.js net::ERR_ABORTED",
+    "error: THREE.WebGLState: SecurityError: Failed to execute 'texSubImage2D' on 'WebGL2RenderingContext': Tainted canvases may not be loaded.\n    at Object.texSubImage2D (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:335502)\n    at Q (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:347113)\n    at Gs.Y [as setTexture2D] (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:341168)\n    at Qr.Rr [as setValue] (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:286013)\n    at ss.upload (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:290233)\n    at https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:391196\n    at Ks.renderBufferDirect (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:391796)\n    at zt (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:395631)\n    at Nt (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:395244)\n    at Dt (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:394889) @ https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js"
+   ],
+   "interstitial": false,
+   "local3d": true,
+   "state": {
+    "scene": "town",
+    "loc": "huiyao",
+    "cell": [
+     72,
+     86
+    ]
+   },
+   "start": [
+    71,
+    92
+   ],
+   "box": {
+    "x": 402,
+    "y": 197,
+    "width": 72,
+    "height": 76
+   },
+   "reached": true,
+   "open": {
+    "last": {
+     "id": "gd11:medstove",
+     "k": "medstove",
+     "ok": true
+    },
+    "scene": "wild",
+    "loc": "gd11",
+    "ov": "furnace",
+    "bench": true,
+    "leave": false,
+    "risk": false,
+    "toll": false,
+    "txtHasLeaveOrToll": false,
+    "locLabel": "灰窯鎮",
+    "cell": [
+     68,
+     92
+    ],
+    "panel": "‹ 收起Esc\n藥爐・行腳藥爐\n凡品・3 格・變異低・煉藥 0・藥典在「記事」\n①投料\n›\n②選藥引\n›\n③選火候\n›\n④煉\n點左邊的材料（或把行囊的東西拖進爐口），或點下面的圖譜自動填料\n行囊的材料（點或拖）\n行囊裡沒有能用的材料。\n投\n投\n投\n0/6 件\n藥引\n水\n湯・有\n酒\n酒劑・0\n油\n油・0\n蜜\n丸・0\n鹽\n"
+   },
+   "shotPanel": "5_medstove_panel.png",
+   "closed": {
+    "ov": null,
+    "scene": "town",
+    "loc": "huiyao",
+    "cell": [
+     68,
+     92
+    ]
+   },
+   "shotClosed": "6_medstove_closed.png",
+   "walk": true,
+   "afterStep": [
+    69,
+    92
+   ],
+   "shotStep": "6_medstove_step.png",
+   "ok_panel": true,
+   "ok_back": true
+  },
+  "7_trade": {
+   "url": "https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/index.html?seed=7&fresh=1&origin=drifter&art=3e",
+   "console": [
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/ppl_data.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/ui_trade.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/ui_bench.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/bench_draw.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/bench_data.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/bp_data.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/guide_data2.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/guide.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/ui_pit.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/pit.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/fame.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/evt_plague.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/ui_dyn.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d_tomb.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d_dark.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d_road.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d_camp.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d_e3_outside.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d_e3_move.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d_e3_v2.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d_e3_hint.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d_e3_shop.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d_e3.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/ui_local3d_exit.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/ui_local3d_hit.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d_houxiang.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d_rift.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d_marsh.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/stage3d.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/ink_names.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/evil_jy.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/evil_hs.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/renlu.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/hand.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/dark_hunt.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/dark.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/npcb3.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/npcb2.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/npc.js net::ERR_ABORTED",
+    "requestfailed: https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/casino.js net::ERR_ABORTED",
+    "error: THREE.WebGLState: SecurityError: Failed to execute 'texSubImage2D' on 'WebGL2RenderingContext': Tainted canvases may not be loaded.\n    at Object.texSubImage2D (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:335502)\n    at Q (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:347113)\n    at Gs.Y [as setTexture2D] (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:341168)\n    at Qr.Rr [as setValue] (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:286013)\n    at ss.upload (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:290233)\n    at https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:391196\n    at Ks.renderBufferDirect (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:391796)\n    at zt (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:395631)\n    at Nt (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:395244)\n    at Dt (https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js:6:394889) @ https://raw.githack.com/Shiroyashatw/shanhailu/ac41292fe054bba541e4e395fd98b5124aa2c2d4/js/vendor/three.min.js"
+   ],
+   "interstitial": false,
+   "local3d": true,
+   "state": {
+    "scene": "town",
+    "loc": "huiyao",
+    "cell": [
+     72,
+     86
+    ]
+   },
+   "tab": {
+    "tab": "hy_market",
+    "open": true,
+    "keeper": "{\"who\":\"keeper\",\"name\":\"甘渡岸\",\"role\":\"掌櫃\",\"two\":true,\"n\":2}",
+    "card": "1\n秤\n買賣\n看貨、買、賣；行囊的東西可以拖到交易欄賣掉\n貨架 26 樣"
+   },
+   "shotCard": "7a_shop_card.png",
+   "s0": {
+    "ov": "trade",
+    "silver": 60,
+    "bi": 8,
+    "stock": 10,
+    "price": 3,
+    "bread": 2,
+    "basket": "{\"bid\":\"hy_market\",\"buy\":[],\"sell\":[]}",
+    "pay": "應付\n0",
+    "deal": "成交",
+    "last": "",
+    "keeper": "甘渡岸",
+    "win": true,
+    "cellTxt": "10/10\n3",
+    "basketTxt": "天星分號\n甘渡岸\n07:00–20:00\n✕\n1/1\n48\n1/1\n96\n1/1\n9\n1/1\n7\n1/1\n8\n1/1\n14\n1/1\n12\n1/1\n26\n10/10\n3\n8/8\n4\n6/6\n↑\n6\n5/5\n1\n10/10\n1\n5/5\n2\n1/1\n10\n2/2\n18\n2/2\n12\n5/5\n4\n5/5\n3\n5/5\n3\n2/2\n8\n2/2\n20\n5/5\n3\n4/4\n4\n燈\n2/2\n24\n歸\n1/1\n60\n銀兩 60 兩\n賣東西：點擊左側行囊的物品\n購物籃\n0 樣\n應付\n0\n銀兩\n60 → 60\n清空籃\n成交"
+   },
+   "shotOpen": "7b_trade_open.png",
+   "s1": {
+    "ov": "trade",
+    "silver": 60,
+    "bi": 8,
+    "stock": 10,
+    "price": 3,
+    "bread": 2,
+    "basket": "{\"bid\":\"hy_market\",\"buy\":[{\"i\":8,\"n\":1}],\"sell\":[]}",
+    "pay": "應付\n3",
+    "deal": "成交",
+    "last": "",
+    "keeper": "甘渡岸",
+    "win": true,
+    "cellTxt": "10/10\n1\n3",
+    "basketTxt": "天星分號\n甘渡岸\n07:00–20:00\n✕\n1/1\n48\n1/1\n96\n1/1\n9\n1/1\n7\n1/1\n8\n1/1\n14\n1/1\n12\n1/1\n26\n10/10\n1\n3\n8/8\n4\n6/6\n↑\n6\n5/5\n1\n10/10\n1\n5/5\n2\n1/1\n10\n2/2\n18\n2/2\n12\n5/5\n4\n5/5\n3\n5/5\n3\n2/2\n8\n2/2\n20\n5/5\n3\n4/4\n4\n燈\n2/2\n24\n歸\n1/1\n60\n銀兩 60 兩\n賣東西：點擊左側行囊的物品\n乾餅\n飽食 +20。\n買價 3 兩\n剩 10/10\n購物籃\n1 樣\n買入\n乾餅\n−\n1\n＋\n3\n買入合計\n3\n應付\n3\n銀兩\n60 → 57\n清空籃\n成交"
+   },
+   "shotBasket": "7c_trade_basket.png",
+   "dealBtnAfter1": "成交",
+   "s2": {
+    "ov": "trade",
+    "silver": 57,
+    "bi": 8,
+    "stock": 9,
+    "price": 3,
+    "bread": 3,
+    "basket": "{\"bid\":\"hy_market\",\"buy\":[],\"sell\":[]}",
+    "pay": "應付\n3",
+    "deal": "成交",
+    "last": "剛才：買了 乾餅 ×1，花 3 兩",
+    "keeper": "甘渡岸",
+    "win": true,
+    "cellTxt": "9/10\n1\n3",
+    "basketTxt": "天星分號\n甘渡岸\n07:00–20:00\n✕\n1/1\n48\n1/1\n96\n1/1\n9\n1/1\n7\n1/1\n8\n1/1\n14\n1/1\n12\n1/1\n26\n9/10\n1\n3\n8/8\n4\n6/6\n↑\n6\n5/5\n1\n10/10\n1\n5/5\n2\n1/1\n10\n2/2\n18\n2/2\n12\n5/5\n4\n5/5\n3\n5/5\n3\n2/2\n8\n2/2\n20\n5/5\n3\n4/4\n4\n燈\n2/2\n24\n歸\n1/1\n60\n銀兩 57 兩\n賣東西：點擊左側行囊的物品\n乾餅\n飽食 +20。\n買價 3 兩\n剩 9/10\n購物籃\n1 樣\n買入\n乾餅\n−\n1\n＋\n3\n買入合計\n3\n應付\n3\n銀兩\n57 → 54\n清空籃\n成交\n剛才：買了 乾餅 ×1，花 3 兩"
+   },
+   "lastLog": "剛才：買了 乾餅 ×1，花 3 兩",
+   "shotDone": "7d_trade_done.png",
+   "ok": true
+  }
+ },
+ "chromium": "158.0.8127.36",
+ "start": "2026-12-03T18:10:51.270Z",
+ "gate": {
+  "shown": true,
+  "text": " rawgit.hack\nStatus Source code Report abuse\n\nOne more step\nThis HTML page is hosted on raw.githubusercontent.com and proxied as-is.\nrawgit.hack does not review third-party content.\n\nYou're going to open: \nOpen the page\nGo to homepage\n\nNot sure about the source? Avoid entering passwords, personal de",
+  "cookieNames": [
+   "raw.githack.com:__Http-phish"
+  ]
+ },
+ "end": "2026-12-03T18:15:09.970Z"
+}
