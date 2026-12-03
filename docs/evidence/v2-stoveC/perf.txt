@@ -1,0 +1,4 @@
+stoveC 主街 draw call（SwiftShader 無頭 Chromium、1280×720、?art=3e&fps=1、seed 7、灰窯鎮白天 10:00 晴、出生點站定第 3 幀 renderer.info；量法同 tests/evidence-v2tafix-perf.js 的 info()）
+HEAD：draw calls 61、triangles 15755、shader programs 51
+對照：f06b75e（tafix）61、15,755；1f004d4（gdtown2）61、15,755（docs/evidence/v2-tafix/perf.txt）。上限 76。
+本輪沒動 3D／版面／燈／陰影，只改合成引擎與入口參數。

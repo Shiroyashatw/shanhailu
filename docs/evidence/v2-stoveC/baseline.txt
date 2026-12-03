@@ -1,0 +1,7 @@
+(3) 像素基準：不帶 3e（&art=3&fx=0）灰窯鎮整頁 1280×720；基準 tree 3c2ea2b47adea6e8d14d9837485dc84e024e9a4b（tests/lib-base.js）
+時刻 | HEAD 對基準（差幾 px）
+dawn（6:00 clear）| 0
+day（10:00 clear）| 0
+dusk（18:00 clear）| 0
+night（22:00 clear）| 0
+rain（10:00 rain）| 0
