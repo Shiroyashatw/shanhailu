@@ -164,8 +164,10 @@ const FOOT = { c0: 47, r0: 29, c1: 58, r1: 38 }, inFoot = (q) => q[0] >= FOOT.c0
   const fontsAll = [];
   const scan = async (label) => { const r = await ev(p, FONTS); fontsAll.push([label, r.n, r.bad]); return r; };
   await ev(p, () => window.SHL_LOCAL3D._move.cancel()); await tp(p, 31, 27); await p.waitForTimeout(600); await scan('鎮上白天');
+  await ev(p, () => { window.SHL._debug.season(false); window.SHL._k.emit(); }); await p.waitForTimeout(600);   // 鎮上有名字的只剩老礦工（春天白天在下礦）：量 hover／右鍵選單時季節暫關
   const fig = await ev(p, () => { const e = Array.from(document.querySelectorAll('.lc3 .fig[data-a=street]')).find((q) => q._m3 && q._m3.visible && getComputedStyle(q).display !== 'none'); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
   if (fig) { await p.mouse.move(fig[0], fig[1]); await p.waitForTimeout(400); await scan('hover 街上的人（說明卡）'); await p.mouse.click(fig[0], fig[1], { button: 'right' }); await p.waitForTimeout(400); await scan('右鍵選單'); await shot(p, 'a8_town_menu'); await p.keyboard.press('Escape'); await ev(p, () => document.querySelectorAll('.o3menu').forEach((m) => m.remove())); }
+  await ev(p, () => { window.SHL._debug.season(true); window.SHL._k.emit(); });
   await inShop(p); await scan('鐵鋪室內');
   const gid = await ev(p, () => { const S = window.SHL_LOCAL3D._shop; const g = S.goods().find((q) => q.shown); S.hover(g.id, true); return g.id; }); await p.waitForTimeout(400); await scan('貨品大圖'); await ev(p, () => window.SHL_LOCAL3D._shop.hover(null));
   const last = await ev(p, () => { const S = window.SHL_LOCAL3D._shop, ids = S.goods().filter((g) => g.shown).map((g) => g.id); return ids[ids.length - 1]; });
@@ -201,7 +203,7 @@ const FOOT = { c0: 47, r0: 29, c1: 58, r1: 38 }, inFoot = (q) => q[0] >= FOOT.c0
   check('8 N2：鎮上 5 個站位，畫面內名牌／地標牌兩兩間距 ≥4 px', n23.every((q) => q.worst >= 3.5), n23);
   check('8 N3：hover 每個街上的人時，紅色地名牌「灰窯鎮」不與人的框相疊（間距 ≥4 px，讓不開就淡出）', n23.every((q) => q.n3hits === 0), n23.map((q) => [q.at, q.figs, q.n3hits]));
   const fbad = fontsAll.filter((q) => q[2].length);
-  check('8 N1：所有可見文字 ≥16 px（鎮上、hover 說明卡、右鍵選單、鐵鋪室內、貨品大圖、偷的確認條；共 ' + fontsAll.reduce((s, q) => s + q[1], 0) + ' 段文字）', fbad.length === 0 && fontsAll.every((q) => q[1] > 0), fbad.length ? fbad : fontsAll.map((q) => [q[0], q[1]]));
+  check('8 N1：所有可見文字 ≥16 px（鎮上、hover 說明卡、右鍵選單、鐵鋪室內、貨品大圖、偷的確認條；共 ' + fontsAll.reduce((s, q) => s + q[1], 0) + ' 段文字）', fbad.length === 0 && fontsAll.length === 6 && fontsAll.every((q) => q[1] > 0), fbad.length ? fbad : fontsAll.map((q) => [q[0], q[1]]));
   if (SHOTS) fs.writeFileSync(path.join(OUT, 'fonts.txt'), 'redoA1 N1 字級掃描（tests/e2e-v2redoA1.js；1280×720、?art=3e、66×54；每段可見文字的 computed font-size，<16 列出）\n' + fontsAll.map((q) => q[0] + '：' + q[1] + ' 段' + (q[2].length ? '，<16：' + JSON.stringify(q[2]) : '，全部 ≥16')).join('\n') + '\n');
   await p.context().close();
 
