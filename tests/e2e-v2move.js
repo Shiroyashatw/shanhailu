@@ -33,40 +33,40 @@ const noProbe = () => { let v; Object.defineProperty(window, 'SHL_STAGE3D', { co
 
   const p = await open();
 
-  // ===== 地圖 66×54（ALIGN-v2 ②-12） =====
+  // ===== 地圖 80×96（layout80；原 66×54）（ALIGN-v2 ②-12） =====
   const L = await ev(p, () => {
     const E = window.SHL_LOCAL3D._e3, A = window.SHL_STAGE3D_DATA.AREA.huiyao; let n = 0, w = 0, h = 0;
-    for (let r = 0; r < 54; r++) for (let c = 0; c < 66; c++) if (E.walkable(c, r)) n++;
+    for (let r = 0; r < 96; r++) for (let c = 0; c < 80; c++) if (E.walkable(c, r)) n++;   // layout80：80×96
     const LY = A.lay44; w = LY.occupancy[0].length; h = LY.occupancy.length;
     return { n, w, h, gO: A.gO, cam: A.camBox, lay66: A.lay66, cfg: window.SHL_LOCAL3D._x.v2.CFG.map, crowd: window.SHL_LOCAL3D._x.v2.CFG.crowd };
   });
-  check('版面檔：總格 66×54、可走格＝2140（不是 2134）', L.w === 66 && L.h === 54 && L.n === 2140 && L.lay66, L);
-  check('版面檔：原點 (33,27)、鏡頭夾邊 x∈±26.65、z∈±20.65', L.gO[0] === 33 && L.gO[1] === 27 && L.cam.join() === '-26.65,-20.65,26.65,20.65', { gO: L.gO, cam: L.cam });
-  check('進鎮起點 gate_start＝(32,51)', (await pc(p)).join() === '32,51', await pc(p));
+  check('版面檔（layout80）：總格 80×96、可走格＝6161（. 與 s，town-v2-validate.json）＋稅卡換場景格 t 3 格＝6164', L.w === 80 && L.h === 96 && L.n === 6164 && L.lay66 && L.cfg.walkable === 6161, L);
+  check('版面檔（layout80）：原點 (40,48)、鏡頭夾邊 c 6.35–73.65、r 6.35–89.65（x∈±33.65、z∈±41.65）', L.gO[0] === 40 && L.gO[1] === 48 && L.cam.join() === '-33.65,-41.65,33.65,41.65', { gO: L.gO, cam: L.cam });
+  check('進鎮起點 spawn＝(72,86)（layout80 JSON spawn）', (await pc(p)).join() === '72,86', await pc(p));
   check('設定常數：一屏 N_NORMAL 14／N_HARD 24、外擴帶守衛 8／成人 6（§15.5；人數規則屬③，本輪只集中成常數）', L.crowd.N_NORMAL === 14 && L.crowd.N_HARD === 24 && L.crowd.bandGuard === 8 && L.crowd.bandAdult === 6, L.crowd);
   const IN2 = await ev(p, () => { const S = window.SHL_LOCAL3D._shop, D = S.data; const ok = (c, r) => S.standable(c, r); const door = D.door.cell_grid, goal = D.furniture.find((f) => f.id === 'C').cells_grid; const G = new Set(); goal.forEach((q) => [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => { if (ok(q[0] + a, q[1] + b)) G.add((q[0] + a) + ',' + (q[1] + b)); }));
     const seen = new Map([[door.join(), 0]]), Q = [door]; let d = -1; while (Q.length) { const x = Q.shift(); if (G.has(x.join())) { d = seen.get(x.join()); break; } [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => { const y = [x[0] + a, x[1] + b]; if (!seen.has(y.join()) && ok(y[0], y[1])) { seen.set(y.join(), seen.get(x.join()) + 1); Q.push(y); } }); }
-    return { g: [D.grid[0].length, D.grid.length], d, v: D.version, walk: D.walk.cells.length, wit: S.witnesses([58, 34]).map((w) => [w.id, w.cell.join()]) }; });
-  check('鐵鋪室內 v2：12×10、門到櫃檯 7 格（4 向 BFS）、可站 99 格', IN2.g.join() === '12,10' && IN2.d === 7 && IN2.walk === 99, IN2);
+    return { g: [D.grid[0].length, D.grid.length], d, v: D.version, walk: D.walk.cells.length, wit: S.witnesses([74, 43]).map((w) => [w.id, w.cell.join()]) }; });
+  check('鐵鋪室內 v2.2：12×10、門到櫃檯 7 格（4 向 BFS）、可站 68 格（v2.2 walk.cells；v2.0.0 是 99）', IN2.g.join() === '12,10' && IN2.d === 7 && IN2.v === '2.2.0' && IN2.walk === 68, IN2);
 
   // ===== 尋路：八向 A*、斜 1.414、不切牆角（與 WASD 同一個 canStep） =====
   const AS = await ev(p, () => {
     const M = window.SHL_LOCAL3D._move, E = window.SHL_LOCAL3D._e3, ok = (c, r) => M.okCell(c, r);
     let corners = 0, cut = 0, sample = null;
     for (let r = 1; r < 53; r++) for (let c = 1; c < 65; c++) { if (!ok(c, r)) continue; [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([dx, dz]) => { if (ok(c + dx, r + dz) && (!ok(c + dx, r) !== !ok(c, r + dz))) { corners++; if (M.canStep([c, r], dx, dz)) cut++; else if (!sample) sample = [c, r, dx, dz]; } }); }
-    const P = M.astar([32, 51], [[53, 39]]);
+    const P = M.astar([72, 86], [[69, 48]]);
     let bad = 0, diag = 0; for (let i = 1; i < P.length; i++) { const dx = P[i][0] - P[i - 1][0], dz = P[i][1] - P[i - 1][1]; if (dx && dz) { diag++; if (!ok(P[i - 1][0] + dx, P[i - 1][1]) || !ok(P[i - 1][0], P[i - 1][1] + dz)) bad++; } }
     return { corners, cut, sample, len: Math.round(M.pathLen(P) * 1000) / 1000, steps: P.length - 1, diag, bad, cost: M.CFG.move.diagCost };
   });
   check('不切牆角：所有「斜角一側被擋」的組合 canStep 都拒絕（點地與 WASD 共用）', AS.corners > 0 && AS.cut === 0, AS);
-  check('八向 A*：gate_start→鐵鋪門前 (53,39) 路徑有斜走、斜走成本 1.414、沒有切角', AS.diag > 0 && AS.bad === 0 && AS.cost === 1.414, AS);
+  check('八向 A*：spawn→鐵鋪門前 (69,48) 路徑有斜走、斜走成本 1.414、沒有切角', AS.diag > 0 && AS.bad === 0 && AS.cost === 1.414, AS);
 
   // ===== 點地移動（M3／M5／M6／M7） =====
   const box = await stage(p);
   await p.waitForTimeout(1200);   // 鏡頭緩動停下
   const floorAt = (pg, c0, r0, dmin, dmax) => ev(pg, ([c0, r0, dmin, dmax]) => { const E = window.SHL_LOCAL3D._e3, cv = document.querySelector('[data-testid=stage3d]').getBoundingClientRect();
     for (let d = dmin; d <= dmax; d++) for (let i = -d; i <= d; i++) for (let j = -d; j <= d; j++) { if (Math.max(Math.abs(i), Math.abs(j)) !== d) continue; const c = c0 + i, r = r0 + j; if (!E.walkable(c, r)) continue; const q = E.cellPt(c, r); if (q[0] < 20 || q[1] < 60 || q[0] > 776 || q[1] > 500) continue; const e = document.elementFromPoint(cv.left + q[0], cv.top + q[1]); if (e && e.getAttribute('data-testid') === 'e3-walk') return [c, r]; } return null; }, [c0, r0, dmin, dmax]);   // 畫面上最上層是地板（不是建築、人的點擊框）的可走格
-  const target = await floorAt(p, 32, 51, 5, 7); let tq = await cellXY(p, ...target);
+  const target = await floorAt(p, 72, 86, 5, 7); let tq = await cellXY(p, ...target);
   await p.mouse.move(box.x + tq[0], box.y + tq[1]); await p.waitForTimeout(250); tq = await cellXY(p, ...target); await p.mouse.move(box.x + tq[0], box.y + tq[1]);
   await p.mouse.down(); await p.mouse.up();
   await p.waitForTimeout(80);
@@ -80,12 +80,12 @@ const noProbe = () => { let v; Object.defineProperty(window, 'SHL_STAGE3D', { co
   await p.waitForTimeout(250);
   check('M6：到達 150 ms 後標記淡出', !(await ev(p, () => document.querySelector('[data-testid=e3m-dest]').style.display !== 'none')));
   // 速度：直走 4 格（東西向）量時間
-  await tp(p, 30, 27); await p.waitForTimeout(100);
-  const sp = await ev(p, async () => { const M = window.SHL_LOCAL3D._move, t0 = performance.now(); M.goTo([[36, 27]]); await new Promise((r) => { const f = () => (M.state().moving ? setTimeout(f, 10) : r()); f(); }); return performance.now() - t0; });
+  await tp(p, 42, 38); await p.waitForTimeout(100);
+  const sp = await ev(p, async () => { const M = window.SHL_LOCAL3D._move, t0 = performance.now(); M.goTo([[48, 38]]); await new Promise((r) => { const f = () => (M.state().moving ? setTimeout(f, 10) : r()); f(); }); return performance.now() - t0; });
   check('②-4：主角 0.22 s／格（6 格直走 1.32 s，±20%）', sp > 1320 * 0.8 && sp < 1320 * 1.2, Math.round(sp));
   // 右鍵地板＝取消（不開選單）
-  await tp(p, 33, 45); await p.waitForTimeout(1200);
-  const farC = await floorAt(p, 33, 45, 5, 8), far = await cellXY(p, ...farC);
+  await tp(p, 45, 40); await p.waitForTimeout(1200);
+  const farC = await floorAt(p, 45, 40, 5, 8), far = await cellXY(p, ...farC);
   await p.mouse.click(box.x + far[0], box.y + far[1]); await p.waitForTimeout(150);
   const rc = await floorAt(p, ...(await pc(p)), 2, 5), rq = await cellXY(p, ...rc);
   await ev(p, ([x, y]) => { const W = document.querySelector('[data-testid=e3-walk]'), r = W.getBoundingClientRect(); W.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, clientX: r.left + x, clientY: r.top + y, button: 2, buttons: 2 })); W.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left + x, clientY: r.top + y, button: 2 })); }, rq); await p.waitForTimeout(60);   // 走路中鏡頭在動：直接對地板層送右鍵
@@ -96,7 +96,7 @@ const noProbe = () => { let v; Object.defineProperty(window, 'SHL_STAGE3D', { co
   await p.mouse.click(box.x + far3[0], box.y + far3[1]); await p.waitForTimeout(120); await p.keyboard.press('Escape'); await p.waitForTimeout(60);
   s = await st(p); check('M5：Esc 取消並清除標記', !s.moving && !s.dest, s.dest);
   // 不可走格
-  const u0 = (await st(p)).unreach, before = await pc(p), wall = await ev(p, () => { const E = window.SHL_LOCAL3D._e3; for (let r = 30; r < 45; r++) for (let c = 22; c < 30; c++) if (!E.walkable(c, r) && E.occ(c, r) !== 'e') return [c, r]; return null; });
+  const u0 = (await st(p)).unreach, before = await pc(p), wall = await ev(p, () => { const E = window.SHL_LOCAL3D._e3; for (let r = 34; r < 47; r++) for (let c = 30; c < 41; c++) if (!E.walkable(c, r) && E.occ(c, r) !== 'e') return [c, r]; return null; });
   const wq = await cellXY(p, ...wall);
   await ev(p, ([x, y]) => { const W = document.querySelector('[data-testid=e3-walk]'), r = W.getBoundingClientRect(); W.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: r.left + x, clientY: r.top + y, button: 0 })); }, wq);
   await p.waitForTimeout(40);
@@ -107,17 +107,17 @@ const noProbe = () => { let v; Object.defineProperty(window, 'SHL_STAGE3D', { co
   check('M7：閃一次 300 ms 後消失（單次）', !(await ev(p, () => document.querySelector('[data-testid=e3m-bad]').style.display !== 'none')));
 
   // ===== M4：NPC 是移動障礙（被佔格＝停鄰格；被擋 >1.0 s 停下寫「被擋住了」） =====
-  await tp(p, 33, 40); await p.waitForTimeout(150);
+  await tp(p, 47, 42); await p.waitForTimeout(150);
   const m4 = await ev(p, async () => { const M = window.SHL_LOCAL3D._move, wait = (ms) => new Promise((r) => setTimeout(r, ms));
-    M.block([[33, 37]]); M.floorDown({ button: 0 }, [33, 37]); const o = { dest: M.state().dest }; await wait(1200); o.pc1 = M.pcCell();
-    M.block([]); M.goTo([[33, 33]]); await wait(60); const c = M.pcCell(), ring = []; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (i || j) ring.push([c[0] + i, c[1] + j]);
+    M.block([[47, 39]]); M.floorDown({ button: 0 }, [47, 39]); const o = { dest: M.state().dest }; await wait(1200); o.pc1 = M.pcCell();
+    M.block([]); M.goTo([[47, 35]]); await wait(60); const c = M.pcCell(), ring = []; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (i || j) ring.push([c[0] + i, c[1] + j]);
     const b0 = M.state().blocked; await wait(250); const c2 = M.pcCell(), S2 = M.state(), nx = S2.path && S2.path[S2.i] ? S2.path[S2.i] : c2, keep = [c2.join(), nx.join()], ring2 = []; for (const cc of [c2, nx]) for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const q = [cc[0] + i, cc[1] + j]; if (!keep.includes(q.join())) ring2.push(q); } M.block(ring2); /* 走到一半：這一步的終點格四周也封住（不然走完這步就能繞路） */ const t0 = performance.now();
     await new Promise((r) => { const f = () => (M.state().moving && performance.now() - t0 < 3000 ? setTimeout(f, 20) : r()); f(); }); o.stopMs = Math.round(performance.now() - t0); o.end = M.pcCell(); o.c2 = c2; o.nx = nx; o.path = S2.path; o.blocked = M.state().blocked - b0; o.log = window.SHL.state.log.slice(-1)[0]; M.block([]); return o; });
-  check('M4：點被佔的格＝走到最近的空鄰格', m4.dest && m4.dest.join() !== '33,37' && Math.max(Math.abs(m4.pc1[0] - 33), Math.abs(m4.pc1[1] - 37)) === 1, m4);
+  check('M4：點被佔的格＝走到最近的空鄰格', m4.dest && m4.dest.join() !== '47,39' && Math.max(Math.abs(m4.pc1[0] - 47), Math.abs(m4.pc1[1] - 39)) === 1, m4);
   check('M4：路被擋 >1.0 s＝停下、日誌「被擋住了」', m4.blocked === 1 && m4.stopMs >= 1000 && m4.stopMs < 1800 && /被擋住了/.test(m4.log.text), m4);
 
   // ===== WASD（W1–W7） =====
-  await tp(p, 33, 40); await p.waitForTimeout(120);
+  await tp(p, 47, 42); await p.waitForTimeout(120);
   const wp = () => ev(p, () => { const q = window.SHL_LOCAL3D._x.cur().W.pc.position; return [q.x, q.z]; }), w0 = await wp();
   await p.keyboard.down('w'); await p.waitForTimeout(30); s = await st(p);
   const lat = s.firstStepAt - s.keyStartAt;
@@ -127,15 +127,15 @@ const noProbe = () => { let v; Object.defineProperty(window, 'SHL_STAGE3D', { co
   const wd = [w1[0] - w0[0], w1[1] - w0[1]];
   check('W1：W＝畫面上＝世界 −x−z 對角（dx、dz 都 <0、|dx|≈|dz|）；放開就停在原地（不再吸回格心）', wd[0] < -0.5 && wd[1] < -0.5 && Math.abs(Math.abs(wd[0]) - Math.abs(wd[1])) < 0.15 && Math.hypot(w2[0] - w1[0], w2[1] - w1[1]) < 0.2, { d: wd, after: [w2[0] - w1[0], w2[1] - w1[1]] });
   // 點地中按 W：同一幀清路徑與標記
-  await tp(p, 33, 45); await p.waitForTimeout(1200);
-  const far2 = await cellXY(p, ...(await floorAt(p, 33, 45, 5, 8)));
+  await tp(p, 45, 40); await p.waitForTimeout(1200);
+  const far2 = await cellXY(p, ...(await floorAt(p, 45, 40, 5, 8)));
   await p.mouse.click(box.x + far2[0], box.y + far2[1]); await p.waitForTimeout(150);
   const same = await ev(p, () => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'w', bubbles: true })); const s2 = window.SHL_LOCAL3D._move.state(), d = document.querySelector('[data-testid=e3m-dest]'); return { kind: s2.kind, dest: s2.dest, shown: d.style.display !== 'none' }; });
   await ev(p, () => window.dispatchEvent(new KeyboardEvent('keyup', { key: 'w', bubbles: true })));
   check('W3：點地中按 W，路徑與目的地／意圖標記同一幀清掉，改鍵盤控制', same.kind === 'key' && !same.dest && !same.shown, same);
   await p.waitForTimeout(400);
   // 選單開著：WASD 第一下只關選單；按住 150 ms 後才走
-  await tp(p, 33, 40); await p.waitForTimeout(100);
+  await tp(p, 47, 42); await p.waitForTimeout(100);
   await ev(p, () => { const m = document.createElement('div'); m.className = 'o3menu'; m.setAttribute('data-testid', 'o3-menu'); document.querySelector('.lc3').appendChild(m); });
   const c0 = await pc(p); await p.keyboard.down('d'); await p.waitForTimeout(80);
   const m1 = await ev(p, () => ({ menu: document.querySelectorAll('.o3menu').length, mv: window.SHL_LOCAL3D._move.state().moving }));
@@ -210,7 +210,7 @@ const noProbe = () => { let v; Object.defineProperty(window, 'SHL_STAGE3D', { co
   check('②-9：0.2× 期間額度照現實秒扣（開 1 s 少約 1 s）', ds > 4.7 && ds < 5.2, ds);
 
   // ===== N1–N3（PR #55 快速複審） =====
-  await tp(p, 31, 27); await p.waitForTimeout(300);
+  await tp(p, 45, 33); await p.waitForTimeout(300);
   const n1 = await ev(p, () => { const f = (q) => { const e = document.querySelector(q); return e ? [parseFloat(getComputedStyle(e).fontSize), Math.round(e.getBoundingClientRect().height)] : null; }; return { name: f('.plan .pname2'), sub: f('[data-testid=favor-note]'), leave: f('[data-testid=btn-leave]'), acts: f('[data-testid=o3-acts]') }; });
   check('N1：場景名 16 px；副標、「離開・地圖」、動作清單鈕 16 px；按鈕高 ≥32', n1.name[0] === 16 && n1.sub[0] === 16 && n1.leave[0] === 16 && n1.leave[1] >= 32 && (!n1.acts || (n1.acts[0] === 16 && n1.acts[1] >= 32)), n1);
   const n1b = await ev(p, () => { const a = document.querySelector('[data-testid=btn-leave]').getBoundingClientRect(), k = document.querySelector('[data-testid=o3-acts]'); if (!k) return { gap: 99 }; const b = k.getBoundingClientRect(); return { gap: Math.round(a.left - b.right) }; });
@@ -231,8 +231,8 @@ const noProbe = () => { let v; Object.defineProperty(window, 'SHL_STAGE3D', { co
   check('圖集 JSON：e3 的 quad 由 X.sun.atlas.quad_units 設定（程式裡沒有 1.063／1.594／18×26 寫死）', /quad_units/.test(src) && !/1\.063|1\.594/.test(src));
 
   // ===== 鐵鋪：Q10、Q11、G2 =====
-  await tp(p, 53, 39); await p.waitForTimeout(200);
-  await ev(p, () => { const M = window.SHL_LOCAL3D._move; M.goTo([[53, 36]]); });
+  await tp(p, 69, 48); await p.waitForTimeout(200);
+  await ev(p, () => { const M = window.SHL_LOCAL3D._move; M.goTo([[69, 45]]); });
   await until(p, () => !window.SHL_LOCAL3D._move.state().moving && window.SHL_LOCAL3D._shop.state().open, 5000);
   await p.waitForTimeout(300);
   const so = await ev(p, () => ({ why: window.SHL_LOCAL3D._x.v2.clock.why(), mv: window.SHL_LOCAL3D._move.state(), open: window.SHL_LOCAL3D._shop.state().open, pc: window.SHL_LOCAL3D._move.pcCell(), goods: window.SHL_LOCAL3D._shop.goods().filter((g) => g.shown).map((g) => g.id) }));
@@ -259,7 +259,7 @@ const noProbe = () => { let v; Object.defineProperty(window, 'SHL_STAGE3D', { co
   check('Q10：ready 再點一次＝扣錢買下', (await ev(p, () => window.SHL.state.silver)) < sv0 && !(await ev(p, () => window.SHL_LOCAL3D._shop.ready())));
   // 新開一頁做偷與 G2（貨補滿）
   const q = await open();
-  const inShop = async (pg) => { await pg.evaluate(() => window.SHL_LOCAL3D._move.teleport(53, 37)); await pg.waitForTimeout(300); await pg.evaluate(() => window.SHL_LOCAL3D._shop.sync()); await pg.waitForTimeout(150); };
+  const inShop = async (pg) => { await pg.evaluate(() => window.SHL_LOCAL3D._move.teleport(69, 46)); await pg.waitForTimeout(300); await pg.evaluate(() => window.SHL_LOCAL3D._shop.sync()); await pg.waitForTimeout(150); };
   await inShop(q);
   { const f3q = await ev(q, () => { const S = window.SHL_LOCAL3D._shop, D = S.data, M = window.SHL_LOCAL3D._move; const ids = S.goods().filter((g) => g.shown).map((g) => g.id);
       for (const c of D.walk.cells) { const cell = [D.door.cell_grid[0] - D.door.cell_local[0] + c[0], D.door.cell_grid[1] - D.door.cell_local[1] + c[1]]; M.teleport(cell[0], cell[1]); for (const id of ids) { const d = S.dOf(id); if (d >= 3 && d < 99) return { cell, id }; } } return null; });
@@ -271,7 +271,7 @@ const noProbe = () => { let v; Object.defineProperty(window, 'SHL_STAGE3D', { co
   // Q11：遠處選偷＝走到停下，不會在確認前執行；Esc 取消不扣東西
   const g0 = await ev(q, () => window.SHL_LOCAL3D._shop.goods().filter((g) => g.shown).map((g) => g.id));
   const target2 = g0[g0.length - 1];
-  await ev(q, () => window.SHL_LOCAL3D._move.teleport(52, 38)); await q.waitForTimeout(100);
+  await ev(q, () => window.SHL_LOCAL3D._move.teleport(68, 47)); await q.waitForTimeout(100);
   const ss = await ev(q, (id) => window.SHL_LOCAL3D._shop.steal66(id), target2);
   await until(q, () => !window.SHL_LOCAL3D._move.state().moving, 4000); await q.waitForTimeout(250);
   const cf = await ev(q, (id) => ({ bar: !!document.querySelector('[data-testid=e3m-confirm]'), still: window.SHL_LOCAL3D._shop.goods().find((g) => g.id === id).shown, txt: (document.querySelector('[data-testid=e3m-confirm-text]') || {}).textContent, box: !!document.querySelector('[data-testid=e3m-crimebox]'), btn: Array.from(document.querySelectorAll('.e3m-confirm button')).map((b) => [b.offsetWidth, b.offsetHeight]), sz: (() => { const e = document.querySelector('.e3m-confirm'); return e ? [e.offsetWidth, e.offsetHeight] : null; })() }), target2);
@@ -301,7 +301,7 @@ const noProbe = () => { let v; Object.defineProperty(window, 'SHL_STAGE3D', { co
   await ev(q, () => window.SHL_LOCAL3D._hint.drop('p1'));
   check('M2：游標剛移到人身上 30 ms 就按＝落到下面（不對話）；停滿 150 ms 再按＝對話', !m2a.p1 && m2a.skip >= 1 && m2b, { m2a, m2b });
   // 架／櫃檯＝走到將站的菱形格
-  const fz = await ev(q, async () => { const S = window.SHL_LOCAL3D._shop, M = window.SHL_LOCAL3D._move, st = S.standOf('M2'), e = document.querySelector('[data-testid=furn-M2]'), r = e.getBoundingClientRect(); e.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, button: 0 })); const d = M.state().dest; await new Promise((res) => { const f = () => (M.state().moving ? setTimeout(f, 30) : res()); f(); }); return { st, d, pc: M.pcCell() }; });
+  const fz = await ev(q, async () => { const S = window.SHL_LOCAL3D._shop, M = window.SHL_LOCAL3D._move, st = S.standOf('N1'), e = document.querySelector('[data-testid=furn-N1]')   /* v2.2：M1–M3 拿掉，改北牆 N1 */, r = e.getBoundingClientRect(); e.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, button: 0 })); const d = M.state().dest; await new Promise((res) => { const f = () => (M.state().moving ? setTimeout(f, 30) : res()); f(); }); return { st, d, pc: M.pcCell() }; });
   check('層架／櫃檯：點架＝走到站位格（菱形標在那格、到了停在那格）', fz.st && fz.d && fz.d.join() === fz.st.join() && fz.pc.join() === fz.st.join(), fz);
   await ev(q, (id) => { const S = window.SHL_LOCAL3D._shop, g = S.data.goods.find((x) => x.id === id), c = g.pick_cells_grid[0]; window.SHL_LOCAL3D._move.teleport(c[0], c[1]); }, target2); await q.waitForTimeout(200);
   // E＝買（相鄰）

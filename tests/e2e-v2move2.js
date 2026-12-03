@@ -31,7 +31,7 @@ const RECTS = (sel) => { const lc = document.querySelector('.lc3'), er = lc.getB
   const tp = (p, c, r) => ev(p, ([c, r]) => window.SHL_LOCAL3D._move.teleport(c, r), [c, r]);
   const until = async (p, f, ms, a) => { const t0 = Date.now(); while (Date.now() - t0 < (ms || 5000)) { if (await ev(p, f, a)) return true; await p.waitForTimeout(40); } return false; };
   const shot = async (p, n) => { if (SHOTS) await p.screenshot({ path: path.join(OUT, n + '.png') }); };
-  const inShop = async (pg) => { await tp(pg, 53, 37); await pg.waitForTimeout(300); await ev(pg, () => window.SHL_LOCAL3D._shop.sync()); await pg.waitForTimeout(200); };
+  const inShop = async (pg) => { await tp(pg, 69, 46); await pg.waitForTimeout(300); await ev(pg, () => window.SHL_LOCAL3D._shop.sync()); await pg.waitForTimeout(200); };
   const setT = (p, h) => ev(p, (h) => { const S = window.SHL.state; S.t = Math.floor(S.t / 1440) * 1440 + Math.round(h * 60); window.SHL._k.emit(); }, h);
   const relayout = (p) => ev(p, () => { window.SHL_LOCAL3D._t.layout(); window.SHL_LOCAL3D._hint.untangle(); window.SHL_LOCAL3D._hint.fixTag(); });
   // 舞台上的牌：R1 不碰固定 UI（間距 ≥4）、R3 上緣 ≥8、R4 x∈[8, 788−寬]（只看有一部分在舞台上的牌）
@@ -47,11 +47,11 @@ const RECTS = (sel) => { const lc = document.querySelector('.lc3'), er = lc.getB
   const p = await open();
   await p.waitForTimeout(1200);
   // R1／R3／R4：幾個站位（起點、廣場、東邊稅卡附近、鐵鋪門前）
-  const spots = [[32, 51], [30, 29], [58, 45], [53, 39], [12, 16]];
+  const spots = [[72, 86], [32, 44], [66, 86], [69, 48], [30, 10]];   // layout80：起點、老礦工旁廣場、稅卡西側、鐵鋪門前、北坡
   let tagBad = [], tagN = 0;
   for (const s0 of spots) { await tp(p, ...s0); await p.waitForTimeout(900); await relayout(p); const r = await tagCheck(p); tagN += r.n; tagBad = tagBad.concat(r.bad.map((b) => [s0.join(',')].concat(b))); }
   check('R1／R3／R4：鎮上 5 個站位，地標牌／名牌不碰標題列、右上鈕、HUD 眼睛（間距 ≥4）、上緣 ≥8、x 夾在 [8, 796−8−牌寬]', tagN > 10 && !tagBad.length, { tagN, bad: tagBad.slice(0, 6) });
-  await tp(p, 58, 45); await p.waitForTimeout(900); await relayout(p);
+  await tp(p, 66, 86); await p.waitForTimeout(900); await relayout(p);
   const gd11 = await ev(p, () => { const e = document.querySelector('[data-testid=spot-gd11]'), lc = document.querySelector('.lc3').getBoundingClientRect(), r = e.getBoundingClientRect(); return { x: r.left - lc.left, w: r.width, right: r.right - lc.left }; });
   check('R4：「灰礦坡稅卡」不被右緣切（右緣 ≤788）', gd11.right <= 788.5, gd11);
 
@@ -59,7 +59,7 @@ const RECTS = (sel) => { const lc = document.querySelector('.lc3'), er = lc.getB
   const SCAN = () => { const bad = []; document.querySelectorAll('.lc *').forEach((e) => { const t = Array.from(e.childNodes).filter((n) => n.nodeType === 3 && n.textContent.trim()).map((n) => n.textContent.trim()).join(''); if (!t) return; let a = e; while (a) { const c = getComputedStyle(a); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity === 0) return; a = a.parentElement; } const r = e.getBoundingClientRect(); if (!r.width) return; const f = parseFloat(getComputedStyle(e).fontSize); if (f < 16) bad.push([String(e.className && e.className.baseVal === undefined ? e.className : e.tagName), f, t.slice(0, 8)]); }); return bad; };
   // redoA1-6：說書人、乞兒拿掉後，鎮上有名字的只剩老礦工（春天白天在下礦）：這一段季節關掉，讓他站上街
   await ev(p, () => { window.SHL._debug.season(false); window.SHL._k.emit(); });
-  await tp(p, 30, 29); await p.waitForTimeout(1200);
+  await tp(p, 32, 44); await p.waitForTimeout(1200);
   const menus = [];
   for (const sel of ['.fig[data-a=street]', '.walker.o3w']) {
     const at = await ev(p, (sel) => { const f = Array.from(document.querySelectorAll(sel)).find((e) => { const r = e.getBoundingClientRect(); return r.width && r.left > 300 && r.right < 1000 && r.top > 40 && r.bottom < 500 && e._m3 && e._m3.visible; }); if (!f) return null; const r = f.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, sel);
@@ -77,7 +77,7 @@ const RECTS = (sel) => { const lc = document.querySelector('.lc3'), er = lc.getB
   await ev(p, () => { window.SHL._debug.season(true); window.SHL._k.emit(); });
 
   // .e3m-dest：真的 3 px 暗外環＋填 12%；R10：點下去那一幀藏 hover 菱形、換格才重現；hover 菱形 3 px／9 6／0.6／無填色
-  await tp(p, 32, 45); await p.waitForTimeout(1200);
+  await tp(p, 45, 40); await p.waitForTimeout(1200);
   const cv = await p.locator('[data-testid=stage3d]').boundingBox();
   const cellXY = (c, r) => ev(p, ([c, r]) => window.SHL_LOCAL3D._e3.cellPt(c, r), [c, r]);
   const floorAt = (c0, r0, dmin, dmax) => ev(p, ([c0, r0, dmin, dmax]) => { const E = window.SHL_LOCAL3D._e3, cv = document.querySelector('[data-testid=stage3d]').getBoundingClientRect();
@@ -109,28 +109,28 @@ const RECTS = (sel) => { const lc = document.querySelector('.lc3'), er = lc.getB
   check('R10（P1 答覆 4）：hover 被佔格＝菱形畫在最近空鄰格（不是滑鼠下那格）；九宮格全佔＝不畫（游標 blocked）', occ.h1.shown && occ.h1.drawn && occ.h1.drawn !== tgt.join() && !occ.h2.shown, occ);
 
   // M10 打烊鎖：點鐵鋪門時已打烊（20:10）＝走到門前停、標記灰、日誌「打烊了」、沒進門
-  await setT(p, 20 + 10 / 60); await tp(p, 50, 42); await p.waitForTimeout(1000);
+  await setT(p, 20 + 10 / 60); await tp(p, 66, 51); await p.waitForTimeout(1000);
   const clickBld = (id) => ev(p, (id) => { const b = document.querySelector('[data-testid="bld-' + id + '"]'); b.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); }, id);
   await clickBld('hy_smith');
   const m10a = await until(p, () => { const s = window.SHL_LOCAL3D._move.state(); return !s.moving && s.dest === null || (!s.moving && document.querySelector('[data-testid=e3m-dest]').classList.contains('void')); }, 6000);
   const m10 = await ev(p, () => ({ pc: window.SHL_LOCAL3D._move.pcCell(), void: document.querySelector('[data-testid=e3m-dest]').classList.contains('void'), stroke: getComputedStyle(document.querySelector('[data-testid=e3m-dest]')).stroke, voidC: getComputedStyle(document.documentElement).getPropertyValue('--hl-void').trim(), lab: document.querySelector('[data-testid=e3m-lab]').textContent, log: window.SHL.state.log.slice(-1)[0], shop: window.SHL_LOCAL3D._shop.state().open, hit: window.SHL_LOCAL3D._move.closedHit() }));
   await shot(p, 'm10_closed_door');
-  check('M10：點門時店已打烊（20:10）＝走到門前格 (53,39) 停下、標記轉 --hl-void、寫「打烊了」、沒進門', m10a && m10.pc.join() === '53,39' && m10.void && /打烊了/.test(m10.lab) && JSON.stringify(m10.log).includes('打烊了') && !m10.shop && m10.hit === 1, m10);
+  check('M10：點門時店已打烊（20:10）＝走到門前格 (69,48) 停下、標記轉 --hl-void、寫「打烊了」、沒進門', m10a && m10.pc.join() === '69,48' && m10.void && /打烊了/.test(m10.lab) && JSON.stringify(m10.log).includes('打烊了') && !m10.shop && m10.hit === 1, m10);
   // 走路途中轉打烊（19:59 點、途中設 20:01）＝到門前停、同樣處理
-  await setT(p, 19 + 58 / 60); await tp(p, 48, 44); await p.waitForTimeout(900);
+  await setT(p, 19 + 58 / 60); await tp(p, 64, 53); await p.waitForTimeout(900);
   await clickBld('hy_smith'); await p.waitForTimeout(200);
   const mid = await st(p); await setT(p, 20 + 1 / 60);
   await until(p, () => !window.SHL_LOCAL3D._move.state().moving, 6000); await p.waitForTimeout(100);
   const m10b = await ev(p, () => ({ pc: window.SHL_LOCAL3D._move.pcCell(), void: document.querySelector('[data-testid=e3m-dest]').classList.contains('void'), shop: window.SHL_LOCAL3D._shop.state().open, hit: window.SHL_LOCAL3D._move.closedHit() }));
-  check('M10：走路途中轉打烊＝到門前停、標記灰、不進門', mid.moving && m10b.pc.join() === '53,39' && m10b.void && !m10b.shop && m10b.hit === 2, { mid: mid.moving, m10b });
+  check('M10：走路途中轉打烊＝到門前停、標記灰、不進門', mid.moving && m10b.pc.join() === '69,48' && m10b.void && !m10b.shop && m10b.hit === 2, { mid: mid.moving, m10b });
   // 開著的時候照常走進門內
-  await setT(p, 10); await tp(p, 50, 42); await p.waitForTimeout(800); await clickBld('hy_smith');
+  await setT(p, 10); await tp(p, 66, 51); await p.waitForTimeout(800); await clickBld('hy_smith');
   await until(p, () => window.SHL_LOCAL3D._shop.state().open && !window.SHL_LOCAL3D._move.state().moving, 8000);
   const m10c = await ev(p, () => ({ pc: window.SHL_LOCAL3D._move.pcCell(), shop: window.SHL_LOCAL3D._shop.state().open }));
-  check('M10：營業時間點門＝經門前格走進門內一格', m10c.shop && m10c.pc.join() === '53,37', m10c);
+  check('M10：營業時間點門＝經門前格走進門內一格', m10c.shop && m10c.pc.join() === '69,46', m10c);
 
   // 路人進出門的短場景：P 暫停 1.2 s 內位置與計時不變（7:50 → 8:00 觸發進出）
-  await tp(p, 30, 29); await p.waitForTimeout(600);
+  await tp(p, 32, 44); await p.waitForTimeout(600);
   const startActs = async (pg) => { await setT(pg, 7 + 50 / 60); await pg.waitForTimeout(150); await setT(pg, 8); return until(pg, () => window.SHL_FOLK.state().acts.some((a) => !a.done && a.u < 0.4), 2000); };
   const snapA = (pg) => ev(pg, () => { const f = window.SHL_FOLK.state(); return { acts: f.acts.filter((a) => !a.done).map((a) => [a.id, a.k, a.u, a.x, a.z]), doors: f.doors, doorT: f.doorT, ws: window.SHL_FOLK.worldScale() }; });
   const okA = await startActs(p);
