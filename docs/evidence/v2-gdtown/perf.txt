@@ -1,22 +1,22 @@
 gdtown 效能（SwiftShader 無頭 Chromium、1280×720、?art=3e、灰窯鎮白天 10:00；同一台雲端機器、依序量；量法同 docs/evidence/v2-redoA2/perf.txt，路線改走各自的主街）
 
-[0392f18（layout80b 結束，80×96）] 第 1 次（2026-12-03T08:42:18.831Z）：draw calls 44、triangles 13926、textures 62（走完 68）、geometries 93；FPS 平均 59.2、最低 20、1% low 27.7；走路中 draw call 最多 55；畫質降級 level 0（DIV 3）
+[0392f18（layout80b 結束，80×96）] 第 1 次（2026-12-03T08:50:46.598Z）：draw calls 44、triangles 13926、textures 62（走完 68）、geometries 93；FPS 平均 59.5、最低 20、1% low 31.3；走路中 draw call 最多 55；畫質降級 level 0（DIV 3）
+    最慢一幀：第 0.08 秒、50 ms、主角 (-8.6, -13.5)、遊戲時刻 10:00；前後 300 ms 內的 30 分批次結算：無（這 20 秒共 0 次批次，在  ms）
+
+[0392f18（layout80b 結束，80×96）] 第 2 次（2026-12-03T08:51:13.722Z）：draw calls 44、triangles 13926、textures 62（走完 68）、geometries 93；FPS 平均 59、最低 20、1% low 28.8；走路中 draw call 最多 55；畫質降級 level 0（DIV 3）
+    最慢一幀：第 0.08 秒、50 ms、主角 (-8.6, -13.5)、遊戲時刻 10:00；前後 300 ms 內的 30 分批次結算：無（這 20 秒共 0 次批次，在  ms）
+
+[0392f18（layout80b 結束，80×96）] 第 3 次（2026-12-03T08:51:40.425Z）：draw calls 44、triangles 13926、textures 62（走完 68）、geometries 93；FPS 平均 59.2、最低 15、1% low 27.7；走路中 draw call 最多 55；畫質降級 level 0（DIV 3）
+    最慢一幀：第 0.10 秒、67 ms、主角 (-8.5, -13.5)、遊戲時刻 10:00；前後 300 ms 內的 30 分批次結算：無（這 20 秒共 0 次批次，在  ms）
+
+[HEAD（gdtown，80×96）] 第 1 次（2026-12-03T08:52:07.570Z）：draw calls 59、triangles 15575、textures 65（走完 71）、geometries 114；FPS 平均 59.1、最低 20、1% low 28.8；走路中 draw call 最多 62；畫質降級 level 0（DIV 3）
+    最慢一幀：第 0.08 秒、50 ms、主角 (-8.6, -13.5)、遊戲時刻 10:00；前後 300 ms 內的 30 分批次結算：無（這 20 秒共 0 次批次，在  ms）
+
+[HEAD（gdtown，80×96）] 第 2 次（2026-12-03T08:52:35.021Z）：draw calls 59、triangles 15575、textures 65（走完 71）、geometries 114；FPS 平均 58.2、最低 20、1% low 28.8；走路中 draw call 最多 62；畫質降級 level 0（DIV 3）
     最慢一幀：第 0.09 秒、50 ms、主角 (-8.6, -13.5)、遊戲時刻 10:00；前後 300 ms 內的 30 分批次結算：無（這 20 秒共 0 次批次，在  ms）
 
-[0392f18（layout80b 結束，80×96）] 第 2 次（2026-12-03T08:42:45.649Z）：draw calls 44、triangles 13926、textures 62（走完 68）、geometries 93；FPS 平均 58.9、最低 20、1% low 28.8；走路中 draw call 最多 55；畫質降級 level 0（DIV 3）
-    最慢一幀：第 0.09 秒、50 ms、主角 (-8.6, -13.5)、遊戲時刻 10:00；前後 300 ms 內的 30 分批次結算：無（這 20 秒共 0 次批次，在  ms）
-
-[0392f18（layout80b 結束，80×96）] 第 3 次（2026-12-03T08:43:12.510Z）：draw calls 44、triangles 13926、textures 62（走完 68）、geometries 93；FPS 平均 59.6、最低 20、1% low 34.2；走路中 draw call 最多 55；畫質降級 level 0（DIV 3）
-    最慢一幀：第 0.09 秒、50 ms、主角 (-8.6, -13.5)、遊戲時刻 10:00；前後 300 ms 內的 30 分批次結算：無（這 20 秒共 0 次批次，在  ms）
-
-[HEAD（gdtown，80×96）] 第 1 次（2026-12-03T08:43:39.292Z）：draw calls 63、triangles 15575、textures 65（走完 71）、geometries 118；FPS 平均 59.6、最低 15、1% low 35.9；走路中 draw call 最多 62；畫質降級 level 0（DIV 3）
-    最慢一幀：第 0.10 秒、67 ms、主角 (-8.6, -13.5)、遊戲時刻 10:00；前後 300 ms 內的 30 分批次結算：無（這 20 秒共 0 次批次，在  ms）
-
-[HEAD（gdtown，80×96）] 第 2 次（2026-12-03T08:44:06.570Z）：draw calls 63、triangles 15575、textures 65（走完 71）、geometries 118；FPS 平均 59.5、最低 20、1% low 32.7；走路中 draw call 最多 62；畫質降級 level 0（DIV 3）
-    最慢一幀：第 0.09 秒、50 ms、主角 (-8.6, -13.5)、遊戲時刻 10:00；前後 300 ms 內的 30 分批次結算：無（這 20 秒共 0 次批次，在  ms）
-
-[HEAD（gdtown，80×96）] 第 3 次（2026-12-03T08:44:33.654Z）：draw calls 63、triangles 15575、textures 65（走完 71）、geometries 118；FPS 平均 59.3、最低 20、1% low 28.8；走路中 draw call 最多 62；畫質降級 level 0（DIV 3）
-    最慢一幀：第 0.09 秒、50 ms、主角 (-8.6, -13.5)、遊戲時刻 10:00；前後 300 ms 內的 30 分批次結算：無（這 20 秒共 0 次批次，在  ms）
+[HEAD（gdtown，80×96）] 第 3 次（2026-12-03T08:53:02.317Z）：draw calls 59、triangles 15575、textures 65（走完 71）、geometries 114；FPS 平均 58.9、最低 20、1% low 28.8；走路中 draw call 最多 62；畫質降級 level 0（DIV 3）
+    最慢一幀：第 0.08 秒、50 ms、主角 (-8.6, -13.5)、遊戲時刻 10:00；前後 300 ms 內的 30 分批次結算：無（這 20 秒共 0 次批次，在  ms）
 
 --- 分區（站定第 3 幀 renderer.info；走 6 格時 ?fps=1 的整幀最多；上限 76）---
 0392f18・北坡（窯場） (39,10)：站定 draw calls 42、triangles 13842；走路中 draw call 最多 42、三角形最多 13842
@@ -25,18 +25,18 @@ gdtown 效能（SwiftShader 無頭 Chromium、1280×720、?art=3e、灰窯鎮白
 0392f18・gd12 棚戶營地 (7,11)：站定 draw calls 45、triangles 13860；走路中 draw call 最多 45、三角形最多 13862
 0392f18・gd11 稅卡營地 (70,88)：站定 draw calls 45、triangles 13928；走路中 draw call 最多 46、三角形最多 13936
 HEAD・北坡（窯場） (39,10)：站定 draw calls 49、triangles 15294；走路中 draw call 最多 49、三角形最多 15294
-HEAD・稅卡 (68,86)：站定 draw calls 64、triangles 15577；走路中 draw call 最多 65、三角形最多 15585
+HEAD・稅卡 (68,86)：站定 draw calls 60、triangles 15577；走路中 draw call 最多 61、三角形最多 15585
 HEAD・採集區 (17,82)：站定 draw calls 44、triangles 15008；走路中 draw call 最多 45、三角形最多 15014
-HEAD・gd12 棚戶營地 (7,11)：站定 draw calls 64、triangles 15509；走路中 draw call 最多 64、三角形最多 15511
-HEAD・gd11 稅卡營地 (70,88)：站定 draw calls 64、triangles 15577；走路中 draw call 最多 65、三角形最多 15585
+HEAD・gd12 棚戶營地 (7,11)：站定 draw calls 60、triangles 15509；走路中 draw call 最多 60、三角形最多 15511
+HEAD・gd11 稅卡營地 (70,88)：站定 draw calls 60、triangles 15577；走路中 draw call 最多 61、三角形最多 15585
 
 --- 陰影重畫（同一幀有／沒有 shadowMap 更新，各 10 次）---
-有：中位數 21.7 ms；沒有：中位數 11.8 ms；差＝陰影重畫約 9.9 ms
+有：中位數 23.0 ms；沒有：中位數 11.9 ms；差＝陰影重畫約 11.1 ms
 
 --- 燈（48 盞進 A.lights）---
-uLamp（lampMap）建場景：10.1 ms；強制重烘 5 次（＝關店重烘同一函式）：8.0、17.6、11.3、11.8、4.2 ms
+uLamp（lampMap）建場景：7.3 ms；強制重烘 5 次（＝關店重烘同一函式）：7.9、17.8、12.2、12.5、4.5 ms
 uLit（litUpd）：本輪沒有觸發（只在鐵鋪室內 shell 有）
 
 --- 鐵鋪室內（站定第 3 幀 renderer.info；站 10 秒 ?fps=1）---
-0392f18：draw calls 70、triangles 15391、textures 73、geometries 105；FPS 平均 53.9、最低 29.9、1% low 29.9
-HEAD：draw calls 77、triangles 16843、textures 76、geometries 130；FPS 平均 53.5、最低 29.9、1% low 29.9
+0392f18：draw calls 70、triangles 15391、textures 73、geometries 105；FPS 平均 51.9、最低 29.9、1% low 29.9
+HEAD：draw calls 77、triangles 16843、textures 76、geometries 126；FPS 平均 55.3、最低 29.9、1% low 29.9
