@@ -332,11 +332,12 @@ window.SHL_SITES = (function () {
   // 跑原本那個動作（規則、數字、亂數一律是原本那條），做完回到鎮上；開著的建築面板、打起來的仗、跳出的事件結束後才回（back，game.js emit 呼叫）。
   // 不走路、不經 enterNode（不記到訪、不擲進場的事）。營火只算在生的那一處：換一處用、或離鎮（travel 本來就熄）就不算數（S.fireAt）。
   let busy = false;
-  function atSite(id, fn) {
+  // stoveC：fac＝這次是鎮上 gd11 灶台（'peng'）／藥爐（'yao'）家具的入口；記在 siteHome，面板開著時合成引擎當設施看（js/craft.js stationsHere）
+  function atSite(id, fn, fac) {
     const s = S(), I = INFO[id], home = s.loc;
     if (!I || !I.attach || I.attach.to !== home || s.scene !== 'town' || s.townTab || s.dead || s.combat || s.siteHome) return false;
     if (s.fire && s.fireAt !== id) s.fire = false;
-    s.siteHome = { id, home }; s.scene = 'wild'; s.loc = id; G().nodeState(id);
+    s.siteHome = fac ? { id, home, fac } : { id, home }; s.scene = 'wild'; s.loc = id; G().nodeState(id);
     busy = true;
     try { fn(G()); } finally { busy = false; if (s.fire) s.fireAt = id; back(); }
     K().save(); K().emit();   // 動作裡的 commit 存的是野外情境；回到鎮上再存一次

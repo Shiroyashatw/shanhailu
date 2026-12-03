@@ -21,8 +21,9 @@
   const ITEMS = [];
   ['gd12', 'gd11'].forEach((site) => ['fire', 'wood', 'look', 'track0'].forEach((k) => ITEMS.push({ id: site + ':' + k, site, k })));
   ITEMS.push({ id: 'hut_gd12_stall:market', site: 'gd12', bld: 'gd12_0', box: 0 }, { id: 'hut_gd12:bone', site: 'gd12', bld: 'gd12_1', box: 1 }, { id: 'gd11:act_look', site: 'gd11', act: 'look' });
-  // gdtown2：稅卡灶台＝野外營火的烹食面板（openCraft peng）、藥爐＝野外的藥爐面板（openFurnace）；條件照野外（營火、身上的藥爐）。站 JSON 互動格（approach）才做
-  ITEMS.push({ id: 'gd11:cookstove', site: 'gd11', k: 'cookstove' }, { id: 'gd11:medstove', site: 'gd11', k: 'medstove' });
+  // gdtown2：稅卡灶台＝野外營火的烹食面板（openCraft peng）、藥爐＝野外的藥爐面板（openFurnace）。站 JSON 互動格（approach）才做
+  // stoveC（mumi 2026-12-03 20:43 選 C）：站上就能用——fac 讓引擎把這兩件當設施（不用先生火、不用帶藥爐與水囊）；材料照扣，柴水不扣
+  ITEMS.push({ id: 'gd11:cookstove', site: 'gd11', k: 'cookstove', fac: 'peng' }, { id: 'gd11:medstove', site: 'gd11', k: 'medstove', fac: 'yao' });
   ITEMS.forEach((it) => { const q = LY.interactables.find((x) => x.id === it.id) || {}, P = q.prop && LY.props.find((x) => x.id === q.prop); it.cell = q.cell; it.name = q.name;
     if (P) { const f = P.footprint, x0 = f.c0 - LY.O[0], z0 = f.r0 - LY.O[1]; it.fb = [x0, P.base_y, z0, x0 + f.w, P.base_y + P.height, z0 + f.d]; } });   // 點擊框＝JSON 佔地×高
   // 火塘的小選單（同荒野火塘選單的四件：生火／添柴、烹食、露宿；烹食＝營火的烤肉乾糧，跟荒野行動列下方那張卡同一個 craft）
@@ -41,7 +42,7 @@
   // 做：借那個地點的野外情境（js/sites.js atSite）
   function act(it, k) {
     const run = it.bld ? (g) => g.setTab(it.bld) : it.act ? () => SX().act(it.act) : DO[k || it.k];
-    const pin = X.move.pcCell(), ok = SX().atSite(it.site, run);
+    const pin = X.move.pcCell(), ok = SX().atSite(it.site, run, it.fac);
     if (ok && G().state.siteHome) out.pin = pin;   // gdtown2：面板開著時畫的是那個地點（主角擺到地點站位）；回到鎮上時放回原本站的互動格
     out.last = { id: it.id, k: k || it.k || it.bld || it.act, ok };
     return ok;
