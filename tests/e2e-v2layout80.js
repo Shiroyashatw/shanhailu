@@ -206,7 +206,7 @@ const noProbe = () => { let v; Object.defineProperty(window, 'SHL_STAGE3D', { co
     let calls = 0, tris = 0; if (g) g.traverse((m) => { if (!m.isMesh || !m.visible) return; calls++; const geo = m.geometry, n = geo.index ? geo.index.count : geo.attributes.position.count; tris += n / 3 * (m.isInstancedMesh ? m.count : 1); });
     const goods = Sh.goods(); return { v: IN.version, calls, tris, n: goods.length, empty: goods.filter((x) => !x.shown).map((x) => x.id + ':' + x.item), shown: goods.filter((x) => x.shown).length, cyl: (IN.parts_fix_suggested.bucket_v1.pieces || []).filter((pc) => /cyl/i.test(JSON.stringify(pc))).length, menu: !!Sh.menu(goods.find((x) => x.shown).id) };
   });
-  check('(E) 室內 v2.2：貨位 8 個；layout80b (5B)：鐵鏟綁 grave_data.js 的 shovel（庫存 3）＝8 位全有貨（layout80 時是 3 個空位）', e0.v === '2.2.0' && e0.n === 8 && e0.empty.length === 0 && e0.shown === 8, e0);
+  check('(E) 室內 v2.2：貨位 8 個；layout80b (5B)：鐵鏟綁 grave_data.js 的 shovel（庫存 3）＝8 位全有貨（layout80 時是 3 個空位）', e0.v === '2.2.1' && e0.n === 8 && e0.empty.length === 0 && e0.shown === 8, e0);
   check('(E) 室內三角形 ≤ 1500、draw call ≤ 12（室內群組的網格，含貨品一批）', e0.tris > 0 && e0.tris <= 1500 && e0.calls <= 12, { tris: e0.tris, calls: e0.calls });
   check('(E) 淬火桶：照 parts_fix_suggested 換成 mesh（零件裡沒有 cylinder）', e0.cyl === 0 && /FIX\.bucket_v1/.test(fs.readFileSync(path.join(ROOT, 'js/stage3d_e3_shop.js'), 'utf8')));
   check('(E) 右鍵貨品面板照舊（menu 開得出來）', e0.menu);

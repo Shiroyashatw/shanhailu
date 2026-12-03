@@ -47,7 +47,7 @@ const noProbe = () => { let v; Object.defineProperty(window, 'SHL_STAGE3D', { co
   const IN2 = await ev(p, () => { const S = window.SHL_LOCAL3D._shop, D = S.data; const ok = (c, r) => S.standable(c, r); const door = D.door.cell_grid, goal = D.furniture.find((f) => f.id === 'C').cells_grid; const G = new Set(); goal.forEach((q) => [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => { if (ok(q[0] + a, q[1] + b)) G.add((q[0] + a) + ',' + (q[1] + b)); }));
     const seen = new Map([[door.join(), 0]]), Q = [door]; let d = -1; while (Q.length) { const x = Q.shift(); if (G.has(x.join())) { d = seen.get(x.join()); break; } [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => { const y = [x[0] + a, x[1] + b]; if (!seen.has(y.join()) && ok(y[0], y[1])) { seen.set(y.join(), seen.get(x.join()) + 1); Q.push(y); } }); }
     return { g: [D.grid[0].length, D.grid.length], d, v: D.version, walk: D.walk.cells.length, wit: S.witnesses([74, 43]).map((w) => [w.id, w.cell.join()]) }; });
-  check('鐵鋪室內 v2.2：12×10、門到櫃檯 7 格（4 向 BFS）、可站 68 格（v2.2 walk.cells；v2.0.0 是 99）', IN2.g.join() === '12,10' && IN2.d === 7 && IN2.v === '2.2.0' && IN2.walk === 68, IN2);
+  check('鐵鋪室內 v2.2：12×10、門到櫃檯 7 格（4 向 BFS）、可站 68 格（v2.2 walk.cells；v2.0.0 是 99）', IN2.g.join() === '12,10' && IN2.d === 7 && IN2.v === '2.2.1' && IN2.walk === 68, IN2);
 
   // ===== 尋路：八向 A*、斜 1.414、不切牆角（與 WASD 同一個 canStep） =====
   const AS = await ev(p, () => {

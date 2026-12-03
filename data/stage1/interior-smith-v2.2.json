@@ -3,7 +3,7 @@
   "building": "hy_smith",
   "gd": "GD-05",
   "name": "石記鐵鋪",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "basis": [
     "NOTES.md:438-480",
     "NOTES.md:417-425",
@@ -17,7 +17,9 @@
     "立牌 32×48 紙娃娃尺度待 §11，門淨寬維持 1.0",
     "mumi 12-03 12:43 鐵鋪室內定案（密度 42–45%、通道 ≥2、三角形 ≤1,500、draw call ≤12）",
     "AD 12-03 12:41 材質槽色票（ore／coal／straw）；AD 定案 iron／soot／water",
-    "town-v2-80x96.json hy_smith footprint (63,38,12,10) door.cell_front (69,48)"
+    "town-v2-80x96.json hy_smith footprint (63,38,12,10) door.cell_front (69,48)",
+    "AD 2026-12-03：A7 展示台半成品定案（T1／T2 各刃胚 12×5、劍胚 12×4、鐵條束 10×6；鐵鏟 12×6 不變）；鐮刀胚／馬蹄鐵／鎚頭取消",
+    "v2.2.1（2026-12-03 17:36 台北）：工程師 PR #58 1de5e6b 回報 N 架 pick_cells 是架格、人站不上去；改成 stand_cells＝四向相鄰可走格。N2＝(9,1)(10,1)（(11,1) 是木箱 k6）。視線 per_cell 不變（sight_v22.stand_cells 本來就是架前格）。"
   ],
   "coords": {
     "local": "i 往東 0..11、j 往南 0..9；全域 c=63+i、r=38+j（80×96）",
@@ -1863,29 +1865,29 @@
       "pick_cells_local": [
         [
           6,
-          0
+          1
         ],
         [
           7,
-          0
+          1
         ],
         [
           8,
-          0
+          1
         ]
       ],
       "pick_cells_grid": [
         [
           69,
-          38
+          39
         ],
         [
           70,
-          38
+          39
         ],
         [
           71,
-          38
+          39
         ]
       ],
       "size_status": "待 AD：repo 沒有鐵鏟貼圖；暫用鐵鎚 36×18 佔位（只是佔位，不是 AD 尺寸）",
@@ -1896,7 +1898,7 @@
         "buy_via_keeper": true,
         "status": "定案（mumi 12-03 12:47）：貨架和展示台只看和偷，不能買；購買只走櫃檯掌櫃"
       },
-      "v22": "v2.2 橫放北牆架：貨朝南；x 沿架長，z＝架前緣內 0.06"
+      "v22": "v2.2 橫放北牆架：貨朝南；x 沿架長，z＝架前緣內 0.06；v2.2.1：pick_cells 改為架前可走格（不再寫架格本身）"
     },
     {
       "kind": "billboard",
@@ -1942,29 +1944,29 @@
       "pick_cells_local": [
         [
           6,
-          0
+          1
         ],
         [
           7,
-          0
+          1
         ],
         [
           8,
-          0
+          1
         ]
       ],
       "pick_cells_grid": [
         [
           69,
-          38
+          39
         ],
         [
           70,
-          38
+          39
         ],
         [
           71,
-          38
+          39
         ]
       ],
       "size_status": "待 AD：repo 沒有鐵鏟貼圖；暫用鐵鎚 36×18 佔位（只是佔位，不是 AD 尺寸）",
@@ -1975,7 +1977,7 @@
         "buy_via_keeper": true,
         "status": "定案（mumi 12-03 12:47）：貨架和展示台只看和偷，不能買；購買只走櫃檯掌櫃"
       },
-      "v22": "v2.2 橫放北牆架：貨朝南；x 沿架長，z＝架前緣內 0.06"
+      "v22": "v2.2 橫放北牆架：貨朝南；x 沿架長，z＝架前緣內 0.06；v2.2.1：pick_cells 改為架前可走格（不再寫架格本身）"
     },
     {
       "kind": "billboard",
@@ -2021,29 +2023,29 @@
       "pick_cells_local": [
         [
           6,
-          0
+          1
         ],
         [
           7,
-          0
+          1
         ],
         [
           8,
-          0
+          1
         ]
       ],
       "pick_cells_grid": [
         [
           69,
-          38
+          39
         ],
         [
           70,
-          38
+          39
         ],
         [
           71,
-          38
+          39
         ]
       ],
       "size_status": "沿用既有 2D（短刃 36×15）",
@@ -2054,7 +2056,7 @@
         "buy_via_keeper": true,
         "status": "定案（mumi 12-03 12:47）：貨架和展示台只看和偷，不能買；購買只走櫃檯掌櫃"
       },
-      "v22": "v2.2 橫放北牆架：貨朝南；x 沿架長，z＝架前緣內 0.06"
+      "v22": "v2.2 橫放北牆架：貨朝南；x 沿架長，z＝架前緣內 0.06；v2.2.1：pick_cells 改為架前可走格（不再寫架格本身）"
     },
     {
       "kind": "billboard",
@@ -2100,29 +2102,21 @@
       "pick_cells_local": [
         [
           9,
-          0
+          1
         ],
         [
           10,
-          0
-        ],
-        [
-          11,
-          0
+          1
         ]
       ],
       "pick_cells_grid": [
         [
           72,
-          38
+          39
         ],
         [
           73,
-          38
-        ],
-        [
-          74,
-          38
+          39
         ]
       ],
       "size_status": "待 AD：repo 沒有鐵鏟貼圖；暫用鐵鎚 36×18 佔位（只是佔位，不是 AD 尺寸）",
@@ -2133,7 +2127,7 @@
         "buy_via_keeper": true,
         "status": "定案（mumi 12-03 12:47）：貨架和展示台只看和偷，不能買；購買只走櫃檯掌櫃"
       },
-      "v22": "v2.2 橫放北牆架：貨朝南；x 沿架長，z＝架前緣內 0.06"
+      "v22": "v2.2 橫放北牆架：貨朝南；x 沿架長，z＝架前緣內 0.06；v2.2.1：pick_cells 改為架前可走格（不再寫架格本身）"
     },
     {
       "kind": "billboard",
@@ -2179,29 +2173,21 @@
       "pick_cells_local": [
         [
           9,
-          0
+          1
         ],
         [
           10,
-          0
-        ],
-        [
-          11,
-          0
+          1
         ]
       ],
       "pick_cells_grid": [
         [
           72,
-          38
+          39
         ],
         [
           73,
-          38
-        ],
-        [
-          74,
-          38
+          39
         ]
       ],
       "size_status": "沿用既有 2D（木盾 36×27）",
@@ -2212,7 +2198,7 @@
         "buy_via_keeper": true,
         "status": "定案（mumi 12-03 12:47）：貨架和展示台只看和偷，不能買；購買只走櫃檯掌櫃"
       },
-      "v22": "v2.2 橫放北牆架：貨朝南；x 沿架長，z＝架前緣內 0.06"
+      "v22": "v2.2 橫放北牆架：貨朝南；x 沿架長，z＝架前緣內 0.06；v2.2.1：pick_cells 改為架前可走格（不再寫架格本身）"
     },
     {
       "id": "W1-a",
@@ -3219,8 +3205,8 @@
       45
     ]
   },
-  "status": "草稿：未經 mumi 同意，先不交工程師。mumi 13:0x「貨架橫過來靠牆」＋製作人 13:11「貨位對庫存」＋12:47 購買走向定案＋AD 牆貼／色票定案。",
-  "supersedes": "2.1.0／2.1.1（貨架巷維持 1 格作廢）；2.0.0（66×54，repo 現行）",
+  "status": "草稿：未經 mumi 同意，先不交工程師。mumi 13:0x「貨架橫過來靠牆」＋製作人 13:11「貨位對庫存」＋12:47 購買走向定案＋AD 牆貼／色票定案。 AD 展示台 A7 已寫入（仍是裝飾，不是貨位）。v2.2.1：N1／N2 的 pick_cells 改成貨位格四向相鄰、可走的架前格（工程師 PR #58 1de5e6b 回報；C1、W1-a、W2 不動）。仍是草稿，未經 mumi 同意。",
+  "supersedes": "2.2.0（N 架 pick_cells 誤寫成架格本身）；2.1.0／2.1.1（貨架巷維持 1 格作廢）；2.0.0（66×54，repo 現行）",
   "grid_basis": "80×96（town-v2-80x96.json v2.0.3）",
   "goods_by_stock": {
     "source": "SHOP-PRICES-draft.md §3.3 石記鐵鋪（13:08 版；/workspace/shanhailu_gridmap_eval/scale-eval/）；庫存每日 00:00 補到基準",
@@ -3663,8 +3649,12 @@
       "id": "A6",
       "name": "鐵鏟（貨位貼圖，新）",
       "where": "N1-a、N1-b、N2-a 三個貨位共用一張",
-      "canvas_px": "待 AD 定（TA 暫用鐵鎚 36×18 佔位）",
-      "status": "v2.2 新增：庫存 3 件，repo 沒有貼圖；待 AD 估"
+      "canvas_px": [
+        12,
+        6
+      ],
+      "status": "AD 定案 12×6。layout80b 已套用 smith_a6_shovel.png（取代鐵鎚佔位）。貨位貼圖，不是展示台件。",
+      "note": "鐵鏟尺寸不變（12×6）。N1-a、N1-b、N2-a 三個貨位共用。"
     },
     {
       "id": "A5",
@@ -3688,8 +3678,99 @@
     },
     {
       "id": "A3",
-      "name": "展示台台面小物 4 種（半成品）",
-      "status": "AD 定案：取消"
+      "name": "展示台台面小物（舊 4 種草案：含鐮刀胚、馬蹄鐵、鎚頭的那一版）",
+      "status": "AD 定案：取消。改由 A7 三類半成品（每台 3 件）取代。"
+    },
+    {
+      "id": "A7",
+      "name": "展示台半成品（裝飾，不是貨位）",
+      "status": "AD 定案（2026-12-03）：T1、T2 各 3 件，同類不同款，尺寸相同。鐮刀胚、馬蹄鐵、鎚頭已取消。",
+      "channels": {
+        "look": false,
+        "steal": false,
+        "buy": false,
+        "note": "裝飾；不影響庫存和貨位"
+      },
+      "tables": {
+        "T1": {
+          "items": [
+            {
+              "id": "A7-T1-blade_blank",
+              "item": "刃胚",
+              "canvas_px": [
+                12,
+                5
+              ],
+              "variant": "t1"
+            },
+            {
+              "id": "A7-T1-sword_blank",
+              "item": "劍胚",
+              "canvas_px": [
+                12,
+                4
+              ],
+              "variant": "t1"
+            },
+            {
+              "id": "A7-T1-bar_bundle",
+              "item": "鐵條束",
+              "canvas_px": [
+                10,
+                6
+              ],
+              "variant": "t1"
+            }
+          ]
+        },
+        "T2": {
+          "items": [
+            {
+              "id": "A7-T2-blade_blank",
+              "item": "刃胚",
+              "canvas_px": [
+                12,
+                5
+              ],
+              "variant": "t2",
+              "note": "另一款，尺寸與 T1 相同"
+            },
+            {
+              "id": "A7-T2-sword_blank",
+              "item": "劍胚",
+              "canvas_px": [
+                12,
+                4
+              ],
+              "variant": "t2",
+              "note": "另一款，尺寸與 T1 相同"
+            },
+            {
+              "id": "A7-T2-bar_bundle",
+              "item": "鐵條束",
+              "canvas_px": [
+                10,
+                6
+              ],
+              "variant": "t2",
+              "note": "另一款，尺寸與 T1 相同"
+            }
+          ]
+        }
+      },
+      "layout": {
+        "facing": "鏡頭（stand 立片，不乘 cos45°）",
+        "spacing_centers": 0.85,
+        "along": "螢幕水平（yaw 45° 的 (cos,−sin)）",
+        "y": "台面頂 +0.005",
+        "fit_2x3": "放得下：3 件中心跨 1.70，最寬 12 px＝12/15.057＝0.80，端到端約 2.50；台面 box 1.8×2.8。實機已按此排（layout80b shop.js A7_GAP＝0.85；smith_decor_dev 中心在台內）。"
+      },
+      "cancelled": [
+        "鐮刀胚",
+        "馬蹄鐵",
+        "鎚頭"
+      ],
+      "src": "AD 最新定案；layout80b 已畫 atlas mesh，本次寫回 JSON。"
     }
   ],
   "wall_quad_rule": {
@@ -5495,7 +5576,10 @@
             "tris": 10
           }
         ]
-      }
+      },
+      "recommended_W_length": 3.625,
+      "recommended_W_part": "shelf_v1_2tier_L",
+      "recommended_note": "W 佔 j=2–5 共 4 格（格長 4.0）。長度 3.625＝4−兩端各 0.1875，與 N1／N2 的 2.625＝3−2×0.1875 同一套邊距，並與現有 box_local 對齊。不要把舊零件 1.7625 拉長（partMeshes 無縮放；硬拉伸會變形）。layout80b 尚未套用此修正，W.part 仍是 shelf_v1_2tier。v2.2 未經 mumi 同意。"
     },
     "bucket_v1": {
       "note": "repo 現行 bucket_v1 全是 type=cylinder，shop.js partTris() 不畫；改成同尺寸 mesh 即可（只換 type，其餘不動）",
@@ -9858,5 +9942,30 @@
       }
     ],
     "conclusion": "v2.2 沒有貨架貼南牆或東牆（N1、N2 在北牆、W 在西牆），所有 8 個貨位射線檢查都看得到。C1 在櫃檯上（靠東牆，貨在 0.8 高的檯面上，比削後的牆 0.54 高）。假設情況【算】：貨架貼南／東牆時貨朝北／朝西、背對鏡頭，下兩層（0.34、1.17）被架子自己的背板（高 2.0）擋住，只有頂層（2.0）看得到；被削到 0.54 的牆本身不是擋的那個（射線在牆頂以上穿過）。所以南、東牆不排貨架。"
+  },
+  "pick_cells_v221": {
+    "date": "2026-12-03 17:36（台北）",
+    "source": "工程師 PR #58 1de5e6b；數值設計師要求修正",
+    "rule": "pick_cells＝該貨位所屬家具格的四向相鄰、可走格（架前）。座標：局部 i 往東 0..11、j 往南 0..9；全域 c=63+i、r=38+j。",
+    "changed": [
+      "N1-a",
+      "N1-b",
+      "N1-c",
+      "N2-a",
+      "N2-b"
+    ],
+    "unchanged": [
+      "C1",
+      "W1-a",
+      "W2"
+    ],
+    "walk_ok": true,
+    "reachable_from_door": true,
+    "door_to_counter": {
+      "steps": 7,
+      "width_min": 2,
+      "unchanged": true
+    },
+    "sight_v22": "stand_cells 與 per_cell 本來就是架前格，無需重算，盲點不變"
   }
 }

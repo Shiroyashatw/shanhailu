@@ -37,11 +37,8 @@
   const AL = { keeper: 1.2, apprentice: 1.0 };   // C-1 目擊倍率（掌櫃 1.2、學徒 1.0）；遊戲內擲骰仍照 v0.1.2 只看 F，AL 只給 crime-formula 量測鉤子
   const NONEQ = { '鐵鏟': 'shovel' };   // C-3：非裝備貨位對到哪一種店貨（鐵鏟＝js/grave_data.js 的 shovel，hy_smith 庫存 3）
   // gdtown（數值 2026-12-03 16:23）：可偷站位照 JSON goods[].pick_cells；layout80b 的 C-6 嚴格站位作廢（C1 又能從 (11,7) 偷）
-  // shortcut: N1／N2 的 pick_cells 是架格本身（站不上去），照字面就偷不到；這兩架先維持 layout80b 的四向相鄰（扣 NPC 格），等數值／TA 定了再改
-  const NPC_CELLS = new Set(IN.npcs.map((q) => key(q.cell_grid[0], q.cell_grid[1])));
-  const PICK = {}; IN.goods.forEach((g) => (PICK[g.id] = g.pick_cells_grid.every((q) => STAND.has(key(q[0], q[1]))) ? g.pick_cells_grid
-    : [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dz]) => [g.cell_grid[0] + dx, g.cell_grid[1] + dz]).filter((q) => STAND.has(key(q[0], q[1])) && !NPC_CELLS.has(key(q[0], q[1])))));
-  const pickOf = (g) => (V22 ? PICK[g.id] : g.pick_cells_grid);
+  // layout80c：室內 v2.2.1 的 N1／N2 pick_cells 改成架前可走格（製作人／數值 17:3x），8 個貨位全部直接讀 JSON
+  const pickOf = (g) => g.pick_cells_grid;
   const sfx = [];   // 測試看：送出的音效事件
   const emitSfx = (id, vol) => { sfx.push({ id, vol, t: performance.now() }); try { window.dispatchEvent(new CustomEvent('shl:sfx', { detail: { id, vol } })); } catch (e) { /* 沒有 CustomEvent 也不影響 */ } };
 

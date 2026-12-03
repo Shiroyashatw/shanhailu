@@ -131,7 +131,7 @@ const SEEDS = Array.from({ length: 12 }, (_, i) => i + 1);
   const J = Object.fromEntries(IN.goods.map((g) => [g.id, g.pick_cells_grid]));
   const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   check('(3) C1、W1-a、W2 的可偷站位＝JSON pick_cells（C1 (10,5)(10,6)(11,7)；W (1,2)…(1,5)）', ['C1', 'W1-a', 'W2'].every((id) => eq(pk[id], J[id])), { C1: pk.C1, W2: pk.W2 });
-  check('(3) N1／N2 的 JSON pick_cells 是架格（站不上去）：維持 layout80b 四向相鄰（待定，PR 列出）', ['N1-a', 'N1-b', 'N1-c', 'N2-a', 'N2-b'].every((id) => J[id].every((q) => !IN.walk.cells.some(([i, j]) => i + 63 === q[0] && j + 38 === q[1])) && pk[id].length === 1), { N: ['N1-a', 'N1-b', 'N1-c', 'N2-a', 'N2-b'].map((id) => id + ':' + pk[id].map((q) => (q[0] - 63) + ',' + (q[1] - 38)).join(' ')).join(' ') });
+  check('(3) N1／N2 的可偷站位＝JSON pick_cells（layout80c：v2.2.1 改成架前可走格，N1 (6–8,1)、N2 (9,1)(10,1)）', ['N1-a', 'N1-b', 'N1-c', 'N2-a', 'N2-b'].every((id) => eq(pk[id], J[id]) && J[id].every((q) => IN.walk.cells.some(([i, j]) => i + 63 === q[0] && j + 38 === q[1]))), { N: ['N1-a', 'N1-b', 'N1-c', 'N2-a', 'N2-b'].map((id) => id + ':' + pk[id].map((q) => (q[0] - 63) + ',' + (q[1] - 38)).join(' ')).join(' ') });
   // 站在每一格：互動目標（E 鍵、選單用的同一份 candidates）裡有沒有那件貨；不在 pick 也不在貨旁＝偷不到
   const STD = IN.walk.cells.map(([i, j]) => [63 + i, 38 + j]), rows = [], gids = IN.goods.map((g) => g.id), near = (g, c) => Math.max(Math.abs(g.cell_grid[0] - c[0]), Math.abs(g.cell_grid[1] - c[1])) <= 1 && !(g.cell_grid[0] === c[0] && g.cell_grid[1] === c[1]);
   let okIn = true, okOut = true, c11 = null;
@@ -148,7 +148,7 @@ const SEEDS = Array.from({ length: 12 }, (_, i) => i + 1);
   const c2 = await ev(s, () => { const Sh = window.SHL_LOCAL3D._shop, IN = Sh.data, adj = []; IN.furniture.filter((f) => f.id === 'T1' || f.id === 'T2').forEach((f) => f.cells_grid.forEach((q) => [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => { const c = [q[0] + a, q[1] + b]; if (Sh.standable(c[0], c[1])) adj.push(c); })));
     return { ids: IN.goods.map((g) => g.id).sort().join(' '), onT: IN.goods.filter((g) => /^T/.test(g.on)).length, hit: IN.goods.filter((g) => Sh.pick(g.id).some((p) => adj.some((c) => c[0] === p[0] && c[1] === p[1]))).map((g) => g.id) }; });
   check('(3) C-2：8 個貨位 id 不變；T1／T2 上沒有貨位、T1／T2 旁的站位選不到任何偷的目標', c2.ids === 'C1 N1-a N1-b N1-c N2-a N2-b W1-a W2' && c2.onT === 0 && !c2.hit.length, c2);
-  if (EVID) fs.writeFileSync(path.join(EV, 'smith_pick_cells.csv'), ['# 鐵鋪 v2.2：每個可站格（walk.cells）× 8 貨位，1＝這格在那件貨的可偷站位（遊戲 Sh.pick，照 JSON pick_cells；N1／N2 架格站不上去，維持 layout80b 四向相鄰）', 'local,grid,' + gids.join(',')].concat(rows).join('\n') + '\n');
+  if (EVID) fs.writeFileSync(path.join(EV, 'smith_pick_cells.csv'), ['# 鐵鋪 v2.2：每個可站格（walk.cells）× 8 貨位，1＝這格在那件貨的可偷站位（遊戲 Sh.pick，照 JSON pick_cells；layout80c 起 N1／N2 也照 JSON v2.2.1）', 'local,grid,' + gids.join(',')].concat(rows).join('\n') + '\n');
 
   check('沒有頁面錯誤', !errs.length, errs.slice(0, 5));
   await browser.close(); srv.close();

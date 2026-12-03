@@ -71,5 +71,7 @@ for f in $(git ls-tree -r --name-only "$TA6" "$P6/decor_light/" | sed "s#^$P6/##
   git show "$TA6:$P6/$f" | cmp - "docs/handoff/layout80c/$f" || { echo "docs/handoff/layout80c/$f 跟 TA $TA6 不同"; exit 1; }
 done
 for f in INTERIOR-DRESSING.md; do git show "$TA7:$P6/v2.2.1/$f" | cmp - "docs/handoff/layout80c/$f" || { echo "docs/handoff/layout80c/$f 跟 TA $TA7 v2.2.1 不同"; exit 1; }; done
-python3 -c "import json,sys;v=[json.load(open(f))['version'] for f in ('data/stage1/town-v2-80x96.json','data/stage1/stage1-params.json')];sys.exit(0 if v==['2.0.5','1.2.5'] else 'versions '+str(v))"
-echo "data/stage1：80×96 v2.0.5、params 1.2.5 跟 TA $TA6 相同"
+git show "$TA7:$P6/v2.2.1/interior-smith-v2.2.json" | cmp - docs/handoff/layout80c/ref/interior-smith-v2.2.json || { echo "ref/interior-smith-v2.2.json 跟 TA $TA7 v2.2.1 不同"; exit 1; }
+cmp docs/handoff/layout80c/ref/interior-smith-v2.2.json data/stage1/interior-smith-v2.2.json || { echo "data/stage1/interior-smith-v2.2.json 跟 TA $TA7 v2.2.1 不同"; exit 1; }
+python3 -c "import json,sys;v=[json.load(open(f))['version'] for f in ('data/stage1/town-v2-80x96.json','data/stage1/stage1-params.json','data/stage1/interior-smith-v2.2.json')];sys.exit(0 if v==['2.0.5','1.2.5','2.2.1'] else 'versions '+str(v))"
+echo "data/stage1：80×96 v2.0.5、params 1.2.5 跟 TA $TA6 相同；鐵鋪室內 v2.2.1 跟 TA $TA7 相同"
