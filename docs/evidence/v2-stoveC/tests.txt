@@ -1,0 +1,55 @@
+stoveC 套件（2026-12-03，雲端 SwiftShader 無頭 Chromium；全部循序、一次一支、不並行；HEAD 76b01f9）
+起跑 2026-12-03T14:15:07Z；跑到 v2layout80b 時容器重啟，從 v2layout80b 起照原順序續跑（14:31:35Z 起、14:47:45Z 完）
+件數＝PASS 行數／PASS+FAIL 行數；exit＝程序結束碼
+suite | 通過/總數 | exit | 備註
+e2e | 461/461 | 0 | 
+dev01b | 81/81 | 0 | 
+dev02 | 109/109 | 0 | 
+dev03 | 38/38 | 0 | 
+dev04 | 92/92 | 0 | 
+dev05 | 103/103 | 0 | 
+fpsprobe | 15/15 | 0 | 
+stage0cam | 17/17 | 0 | 
+stage1b1 | 35/35 | 0 | 
+stage1b2 | 29/29 | 0 | 
+stage1b2b | 33/33 | 0 | 
+v2pre | 10/10 | 0 | 
+v2pre-rules | 9/9 | 0 | 
+v2pre2 | 32/32 | 0 | 
+v2hints | 52/52 | 0 | 
+v2move | 70/70 | 0 | 
+v2move2 | 36/36 | 0 | gdtown2 那輪也是 36/36；tafix 35/36（R1 x<8）。這次整套 36/36
+v2move3 | 26/26 | 0 | 
+v2redoA1 | 31/31 | 0 | 
+v2redoA2 | 23/23 | 0 | 
+v2layout80 | 44/44 | 0 | tafix 整套 43/44、單跑 44/44；這次整套 44/44
+v2layout80b | 38/38 | 0 | 
+v2layout80c | 43/43 | 0 | 
+v2gdtown | 47/47 | 0 | 
+v2gdtown2 | 61/61 | 0 | 本輪改過 (3)，見 README／PR 說明
+v2tafix | 25/26 | 1 | 見下：(3b) HEAD 對 HEAD 自己兩次差 2790 px（人物區，bbox [751,26,958,275] 碰到櫃檯框）；HEAD 對 1f004d4 每次都 0 px
+v2stoveC | 23/23 | 0 | 本輪新套件
+devart3b | 24/25 | 1 | 已知既有：20 人走動幀時間，最長 133ms
+devart3e | 28/28 | 0 | 
+devart3l | 42/42 | 0 | 
+devchild | 33/33 | 0 | 
+devguideb | 37/37 | 0 | 
+devguidec | 30/30 | 0 | 
+devhand | 42/42 | 0 | 
+devnpc | 48/48 | 0 | 
+devnpcb2 | 38/38 | 0 | 
+devseason2 | 43/43 | 0 | 
+devui2c | 62/62 | 0 | 
+devui2f | 22/22 | 0 | 
+devdyn | 59/59 | 0 | 
+devevt | 21/21 | 0 | 
+
+v2tafix 另外單跑（同一個 HEAD 76b01f9，機器閒）：第 1 次 25/26、第 2 次 25/26、第 3 次 26/26（HEAD 對 HEAD 0 px）。
+用 f06b75e 的 js/ 跑一次：26/26。同一份 HEAD 程式也會過，本輪只改合成器具判斷（siteHome.fac），不碰鐵鋪畫面；判定為既有不穩定（tafix 的 295bb8c 說明過同一個 2790 px）。未證實根因。
+
+另：第一次整套（HEAD a144a24，當時 game.js 還有 facts().fac）v2layout80c (1c) 42/43（game.js 跟 1de5e6b 不同）→ 76b01f9 把 fac 移到 craft.js、game.js 回到 f06b75e，之後 43/43；
+  同一次 v2move3 24/26、v2tafix 24/26 是因為雲端沒有 TA 分支 37e6c3e（git fetch origin assets/stage1-ta-2026-12-02 後兩支都正常），v2pre-rules 0/0 是我跑錯檔名（tests/v2pre-rules.js）。
+
+bash tools/ci/stage1-data.sh：通過（exit 0）
+node --check：git ls-files js/ tests/ tools/ 的 .js 共 348 檔，0 錯（tafix 347＋本輪 tests/e2e-v2stoveC.js）
+lint／build：沒有（repo 沒有 package.json、eslint 設定）
