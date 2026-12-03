@@ -350,7 +350,7 @@ window.SHL_BLACK = (function () {
       const jur = L.jurAt(s.loc, bid);
       if ((jur === 'wang' || jur === 'jun') && LD.CHARGES.steal[jur]) { K.log(STR.seen, 'bad'); L.openCheck(s.loc, jur, [{ id: 'steal' }], { title: STR.caughtTitle, then: 'enter' }); }
       else K.log(STR.seenNoLaw, 'bad');
-    }
+    } else TM.emit('law.deed', { id: 'steal', seen: false, dk: 0, loc: s.loc, bld: bid || null, road: null, victim: null });   // mumi 13:40：沒被發現＝不叫 L.act（善惡不扣）；照發 law.deed 但 seen:false——favor.js 只算 seen（好感不扣），evil.js 誓約／世界計數不看 seen（照算）
     TM.emit('black.steal', { bid: bid || null, ok, det, drug: drugged }); // DEV-NPC-B1：偷店被看見，店的現任記仇；DEV-GUIDE-c：drug（下藥再偷，門路 yi_xia）
     stealAfter(s.loc, ok, det); // DEV-DARK-b：治安脈衝、鎮衙加派
     s.overlay = null; drugOn = false;
