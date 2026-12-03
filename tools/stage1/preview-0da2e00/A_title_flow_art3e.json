@@ -1,0 +1,17 @@
+{
+ "afterOrigin": {
+  "scene": "naming",
+  "town": false,
+  "txt": ""
+ },
+ "town": true,
+ "state": {
+  "scene": "town",
+  "loc": "huiyao",
+  "local3d": true,
+  "url": "https://raw.githack.com/Shiroyashatw/shanhailu/0da2e00ecd6a24ff74b175a8502b37376bdf3c9d/index.html?art=3e"
+ },
+ "console": [
+  "error: THREE.WebGLState: SecurityError: Failed to execute 'texSubImage2D' on 'WebGL2RenderingContext': Tainted canvases may not be loaded."
+ ]
+}
