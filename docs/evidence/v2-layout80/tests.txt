@@ -1,0 +1,50 @@
+layout80 套件（2026-12-03，雲端 SwiftShader；4 支並行跑，perf 敏感的 devart3b／fpsprobe 另跑；件數＝PASS 行數）
+suite | 通過/總數 | exit | 備註
+devguidec | 30/30 | 0 |
+devhand | 42/42 | 0 |
+devguideb | 37/37 | 0 |
+devchild | 33/33 | 0 |
+devnpcb2 | 38/38 | 0 |
+devseason2 | 43/43 | 0 |
+devart3l | 42/42 | 0 |
+devnpc | 48/48 | 0 |
+devui2f | 22/22 | 0 |
+stage1b2 | 29/29 | 0 |
+devart3e | 12 項後中斷（共 28） | 2 | 並行時逾時，單獨重跑 28/28
+devui2c | 62/62 | 0 |
+v2hints | 52/52 | 0 |
+stage1b2b | 33/33 | 0 |
+v2pre | 10/10 | 0 |
+dev01b | 81/81 | 0 |
+v2move3 | 25/25 | 0 |
+devevt | 21/21 | 0 |
+v2pre2 | 32/32 | 0 |
+dev03 | 38/38 | 0 |
+stage0cam | 17/17 | 0 |
+devdyn | 59/59 | 0 |
+dev04 | 92/92 | 0 |
+stage1b1 | 35/35 | 0 |
+dev05 | 103/103 | 0 |
+e2e | 461/461 | 0 |
+v2move | 70/70 | 0 |
+dev02 | 109/109 | 0 |
+v2move2 | 35/36 | 1 |
+v2redoA1 | 30/31 | 1 |
+v2redoA2 | 23/23 | 0 |
+v2layout80 | 44/44 | 0 |
+fpsprobe | 15/15 | 0 |
+devart3b | 25/25 | 0 |
+v2pre-rules | 9/9 | 0 | node tests/v2pre-rules.js
+bash tools/ci/stage1-data.sh | 通過（0 項錯）| 0 | 新增 89beabd 釘：80×96 v2.0.4、鐵鋪 v2.2 逐位元相同
+node --check js/*.js tests/*.js tools/*.js | 331 檔 0 錯 | 0 |
+lint／build | 無（repo 沒有）| — |
+
+重跑（單獨跑，並行時失敗的 3 支）：
+v2move2 | 36/36 | 0 | 單獨跑
+v2redoA1 | 31/31 | 0 | 單獨跑
+devart3e | 28/28 | 0 | 單獨跑
+
+並行時的失敗（單獨重跑都過）：
+- devart3e：exit 2，第 151 行等 [data-testid=o3m-more] 逾時 30 s（12 項後中斷）。
+- v2move2：FAIL  R1／R3／R4：鎮上 5 個站位，地標牌／名牌不碰標題列、右上鈕、HUD 眼睛（間距 ≥4）、上緣 ≥8、x 夾在 [8, 796−8−牌寬]  — {"tagN":17,"bad":[["69,48","x","灰礦坡稅卡",5,94],["69,48","x","窯工棚戶",5,78]]}
+- v2redoA1：FAIL  2：鎮上每個看得到的人（街上的人、路人）點擊框＝立牌的螢幕矩形（±1.5 px；不再縮成 16×24 裡的 12×20）  — {"n":6,"bad":[["walker patrol",[-186,-330,48,72],[-186,-327,48,72]],["walker anon o3w",[913,542,48,72],[913,545,48,72]],["walker anon o3w",[323,45,

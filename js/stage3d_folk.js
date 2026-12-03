@@ -392,7 +392,7 @@
       const W = C.W, fk = W.fkw || { els: [] };
       return {
         cap: fk.cap, res: fk.res, on: fk.on,
-        walkers: (fk.els || []).map((e) => { const st = e._fk; return st && { kind: st.kind, leg: st.leg ? st.leg.k : null, vis: st.vis, x: Math.round(st.q[0] * 100) / 100, z: Math.round(st.q[1] * 100) / 100, shown: e.style.display !== 'none', door: st.leg && st.leg.door || null, nx: (st.legs[st.li + 1] || {}).k || null, first: st.legs.findIndex((L) => L.k === 'walk') === st.li }; }).filter(Boolean),
+        walkers: (fk.els || []).map((e) => { const st = e._fk; return st && { kind: st.kind, leg: st.leg ? st.leg.k : null, vis: st.vis, x: Math.round(st.q[0] * 100) / 100, z: Math.round(st.q[1] * 100) / 100, shown: e.style.display !== 'none', door: st.leg && st.leg.door || null, nx: (st.legs[st.li + 1] || {}).k || null, first: st.legs.findIndex((L) => L.k === 'walk') === st.li, ph: st.ring ? (((wnow() - st.t0) % st.T) + st.T) % st.T / st.T : null }; }).filter(Boolean),   // ph：layout80 環線巡邏在這一圈的第幾成（測試看半圈錯開）
         acts: (W.fkActs || []).map((a) => ({ id: a.id, k: a.k, door: a.door, done: !!a.done, u: Math.round(Math.min(1, (wnow() - a.t0) / a.dur) * 1000) / 1000, x: a.cur ? Math.round(a.cur[0] * 100) / 100 : null, z: a.cur ? Math.round(a.cur[1] * 100) / 100 : null, from: a.P.pts[0], to: a.P.pts[a.P.pts.length - 1], vis: a.k === 'in' ? !!(a.m && a.m.visible) : true })),
         doors: Object.keys(W.fkDoors || {}).filter((k) => W.fkDoors[k].t >= 0), doorT: Object.keys(W.fkDoors || {}).filter((k) => W.fkDoors[k].t >= 0).map((k) => Math.round(wnow() - W.fkDoors[k].t)),
         bubbles: (W.fkBub || []).filter((m) => m.visible).length,
