@@ -1,5 +1,7 @@
 # SPEC-UI-FX：操作回饋（動效、數字跳出、設定）
 
+> **部分被取代（superseded in part；2026-12-03）：** FX-05 買賣畫面與流程以 [`../gate2c/SPEC-UI-C.md`](../gate2c/SPEC-UI-C.md) 第 5 節（UI-C v1.0）為準；動效時間與數字跳出規則（M01–M04、X 系列）仍有效。
+
 **狀態：定稿（mumi OK 18:18）**｜2026-11-28（台北時間 UTC+8）｜UIUX設計師｜文件只供開發與本地化對照，**不推 repo、不派工**。
 
 ## 最終 PNG（`/workspace/shanhailu-batch1/UI-FX/colour/`）

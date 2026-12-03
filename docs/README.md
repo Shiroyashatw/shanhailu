@@ -32,6 +32,7 @@ docs/
 ├─ loc/                 本地化產出（命名、用詞、對照表、名稱表）
 ├─ plan/                排期、拍板清單、製作人裁決、交辦單
 ├─ ui/batch1/           UIUX 第一批定稿規格與彩稿
+├─ ui/gate2c/           UI-C 互動選單與買賣／打鐵／服務 v1.0（定稿規格、彩稿 K1–K9、AD 圖示摘要、審查清單）
 ├─ art/                 美術成品暫存（世界地圖 v1 資料、聚落平面圖規格）
 ├─ archive/             舊版與作廢內容
 └─ evidence/            開發驗收證據（既有，不動）
@@ -141,6 +142,20 @@ docs/
 | `ui/batch1/colour-fix-1727.md` | 17:27 彩色稿修正要求（歷史） | 已結案（歷史） |
 | `ui/batch1/UI-01/、UI-02/、UI-FX/、UI-DROP/` | 定稿彩稿 PNG（每張兩份：含圖例的審稿版與 -stage1280 純舞台版）、各包 README、CHECK-1727 檢查表、FX-LIST；UI-DROP 另有灰階 README 與欄位規則衝突紀錄 | 定案（mumi 18:18 OK） |
 | `ui/batch1/UI-ATB-draft/` | 行動條跑道與指令列灰階草稿（README、CHECK-ATB、11 張 -stage1280） | 待定（暫定草稿；ATB 暫停） |
+
+### UI-C 互動選單與買賣／打鐵／服務（ui/gate2c/）
+
+| 檔案 | 用途 | 狀態 |
+|---|---|---|
+| `ui/gate2c/INDEX.md` | UI-C v1.0 總索引（檔案、取代關係、後續） | 定案（mumi 2026-12-03 17:59 核准 r2） |
+| `ui/gate2c/SPEC-UI-C.md` | **UI-C 互動選單與買賣／打鐵／服務視窗 v1.0**：互動環、買賣窗、打鐵窗、服務窗、實作範圍、不做、佔位清單、待 G2、驗收方式 | 定案（v1.0；待 G2 的項目見檔內第 11 節） |
+| `ui/gate2c/REVIEW-CHECKLIST.md` | 審查清單 r2（含 C-17 交 AD 看色、C-18 下手×搶 24px） | 定案 |
+| `ui/gate2c/STRINGS-UI-C.csv` | 本規格用字（取自本地化 `loc-gate2c-v0.2`） | 定案（使用／作廢／待 G2／下輪已標） |
+| `ui/gate2c/CHANGES.md`、`CHECK-UI-C.md` | 改版記錄（r1→r2→v1.0）、樣稿四步檢查 | 記錄 |
+| `ui/gate2c/colour/` | 彩色樣稿 K1–K9（全頁含圖例＋舞台 1280×720 疊圖版，共 20 檔） | 定案 |
+| `ui/gate2c/ad-icons/` | AD 定稿互動圖示 14 個（44 檔圖示 PNG、manifest、總表、使用規則） | 定案（美術暫停；無佔位的互動圖示） |
+| `specs/SPEC-UI2.md` | 原有檔（建築面板、對話面板、製作工作台）；§5 買賣入口、§6 打鐵、§7 場景互動已**被 SPEC-UI-C 取代**（原地標註，未搬） | 部分被取代 |
+| `ui/batch1/SPEC-UI-FX.md` | 原有檔；FX-05 買賣畫面與流程已**被 SPEC-UI-C 第 5 節取代**（原地標註，未搬）；動效規則仍有效 | 部分被取代 |
 
 ### 封存與既有（archive/、evidence/）
 

@@ -1,0 +1,274 @@
+[
+ {
+  "name": "talk",
+  "zh": "對話",
+  "layer": 1,
+  "series": "general",
+  "size": 32,
+  "recommended": "A",
+  "files": {
+   "normal": [
+    "icon_talk_normal.png"
+   ],
+   "hover": [
+    "icon_talk_hover.png"
+   ],
+   "disabled": [
+    "icon_talk_disabled.png"
+   ]
+  }
+ },
+ {
+  "name": "trade",
+  "zh": "交易",
+  "layer": 1,
+  "series": "general",
+  "size": 32,
+  "recommended": "A",
+  "files": {
+   "normal": [
+    "icon_trade_normal.png"
+   ],
+   "hover": [
+    "icon_trade_hover.png"
+   ],
+   "disabled": [
+    "icon_trade_disabled.png"
+   ]
+  }
+ },
+ {
+  "name": "look",
+  "zh": "查看",
+  "layer": 1,
+  "series": "general",
+  "size": 32,
+  "recommended": "A",
+  "files": {
+   "normal": [
+    "icon_look_normal.png"
+   ],
+   "hover": [
+    "icon_look_hover.png"
+   ],
+   "disabled": [
+    "icon_look_disabled.png"
+   ]
+  }
+ },
+ {
+  "name": "hand",
+  "zh": "下手",
+  "layer": 1,
+  "series": "danger",
+  "size": 32,
+  "recommended": "A",
+  "files": {
+   "normal": [
+    "icon_hand_normal.png"
+   ],
+   "hover": [
+    "icon_hand_hover.png"
+   ],
+   "disabled": [
+    "icon_hand_disabled.png"
+   ]
+  }
+ },
+ {
+  "name": "steal",
+  "zh": "偷",
+  "layer": 2,
+  "series": "danger",
+  "size": 32,
+  "recommended": "A",
+  "files": {
+   "normal": [
+    "icon_steal_normal.png"
+   ],
+   "hover": [
+    "icon_steal_hover.png"
+   ],
+   "disabled": [
+    "icon_steal_disabled.png"
+   ]
+  }
+ },
+ {
+  "name": "rob",
+  "zh": "搶",
+  "layer": 2,
+  "series": "danger",
+  "size": 32,
+  "recommended": "A",
+  "files": {
+   "normal": [
+    "icon_rob_normal.png"
+   ],
+   "hover": [
+    "icon_rob_hover.png"
+   ],
+   "disabled": [
+    "icon_rob_disabled.png"
+   ]
+  }
+ },
+ {
+  "name": "attack",
+  "zh": "攻擊",
+  "layer": 2,
+  "series": "danger",
+  "size": 32,
+  "recommended": "A",
+  "files": {
+   "normal": [
+    "icon_attack_normal.png"
+   ],
+   "hover": [
+    "icon_attack_hover.png"
+   ],
+   "disabled": [
+    "icon_attack_disabled.png"
+   ]
+  }
+ },
+ {
+  "name": "back",
+  "zh": "返回",
+  "layer": 0,
+  "series": "general",
+  "size": 24,
+  "recommended": "B",
+  "files": {
+   "normal": [
+    "icon_back_normal.png"
+   ],
+   "hover": [
+    "icon_back_hover.png"
+   ],
+   "disabled": [
+    "icon_back_disabled.png"
+   ]
+  }
+ },
+ {
+  "name": "close",
+  "zh": "關閉",
+  "layer": 0,
+  "series": "general",
+  "size": 24,
+  "recommended": "A",
+  "files": {
+   "normal": [
+    "icon_close_normal.png"
+   ],
+   "hover": [
+    "icon_close_hover.png"
+   ],
+   "disabled": [
+    "icon_close_disabled.png"
+   ]
+  }
+ },
+ {
+  "name": "craft",
+  "zh": "製作",
+  "layer": 1,
+  "series": "general",
+  "size": 32,
+  "recommended": "A",
+  "files": {
+   "normal": [
+    "icon_craft_normal.png"
+   ],
+   "hover": [
+    "icon_craft_hover.png"
+   ],
+   "disabled": [
+    "icon_craft_disabled.png"
+   ]
+  }
+ },
+ {
+  "name": "service",
+  "zh": "服務",
+  "layer": 1,
+  "series": "general",
+  "size": 32,
+  "recommended": "A",
+  "files": {
+   "normal": [
+    "icon_service_normal.png"
+   ],
+   "hover": [
+    "icon_service_hover.png"
+   ],
+   "disabled": [
+    "icon_service_disabled.png"
+   ]
+  }
+ },
+ {
+  "name": "enter",
+  "zh": "進入",
+  "layer": 1,
+  "series": "general",
+  "size": 32,
+  "recommended": "A",
+  "files": {
+   "normal": [
+    "icon_enter_normal.png"
+   ],
+   "hover": [
+    "icon_enter_hover.png"
+   ],
+   "disabled": [
+    "icon_enter_disabled.png"
+   ]
+  }
+ },
+ {
+  "name": "pick",
+  "zh": "撬鎖",
+  "layer": 2,
+  "series": "danger",
+  "size": 32,
+  "recommended": "B",
+  "files": {
+   "normal": [
+    "icon_pick_normal.png"
+   ],
+   "hover": [
+    "icon_pick_hover.png"
+   ],
+   "disabled": [
+    "icon_pick_disabled.png"
+   ]
+  }
+ },
+ {
+  "name": "drug",
+  "zh": "蒙汗藥",
+  "layer": 2,
+  "series": "danger",
+  "size": 32,
+  "recommended": "A",
+  "files": {
+   "normal": [
+    "icon_drug_normal.png"
+   ],
+   "hover": [
+    "icon_drug_hover.png"
+   ],
+   "disabled": [
+    "icon_drug_disabled.png"
+   ],
+   "on": [
+    "icon_drug_on.png"
+   ],
+   "on_hover": [
+    "icon_drug_on_hover.png"
+   ]
+  }
+ }
+]
