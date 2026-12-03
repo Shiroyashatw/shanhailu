@@ -405,7 +405,7 @@
       // 點擊框與動作在 js/stage3d_e3_camp.js（借那個地點的野外情境，SHL_SITES.atSite）。火只在生的那一處亮（S.fireAt）；燈光用 JSON 既有的 CAMP_GD12／CAMP_GD11，不另加
       if (A.lay80 && W.a === 'huiyao') ['gd12', 'gd11'].forEach((id) => { const J = (SD.INTER.huiyao || {})[id], sp = A.spots[id]; if (!J || !sp) return;
         const T3 = H.town3 = H.town3 || {}; T3[id] = {};
-        Object.keys(CAMP).forEach((k) => { const o = show(baked(W, campObj(W, id, k, J, sp.stand), k)), j = J.j3 && J.j3[k]; T3[id][k] = o; if (k === 'fire') o.set(!!S.fire && S.fireAt === id, 0, false);
+        Object.keys(CAMP).forEach((k) => { const o = show(baked(W, campObj(W, id, k, J, sp.stand), k)), j = J.j3 && J.j3[k]; T3[id][k] = o; if (k === 'fire') { o.set(!!S.fire && S.fireAt === id, 0, false); if (S.fire && S.fireAt === id) H.camp = o; }   // gdtown2：生了火的那一處＝H.camp（fireTick 只動火苗、煙）
           if (j) { o.box[4] = o.box[1] + j.h; if (!j.cs) o.g.traverse((m) => { if (m.isMesh) m.castShadow = false; }); } }); });   // gdtown2：點擊框高、投不投影照 JSON（v2.0.6 height／cast_shadow）
     }
     // 主角＝探查（捷徑；看得見的入口是翻找處）
@@ -424,7 +424,7 @@
     (H.cur || []).forEach((o) => { if (seen.indexOf(o) < 0 && o.g) o.g.visible = false; });
     H.cur = seen;
     rings(W, seen.concat(H.extra || []));   // extra：DEV-ART3-f 分區的出口（js/ui_local3d_exit.js）
-    if (!H.camp) { H.fx.smoke.visible = false; W.fireLight.userData.base = 0; W.fireLight.intensity = 0; }
+    if (!H.camp || C.C.town) { if (!H.camp) H.fx.smoke.visible = false; W.fireLight.userData.base = 0; W.fireLight.intensity = 0; }   // gdtown2：鎮上的營火不開 W.fireLight／uP1（燈光只有 JSON 的 CAMP 燈烘進 uLamp）
     // 重畫之後：還停在同一個東西上就把小卡補回來
     if (HLEL && !HLEL.isConnected) { const k = HLEL.getAttribute('data-o3'), n = k && el.querySelector('[data-o3="' + k + '"]'); HLEL = null; if (n && (n.matches(':hover') || n === document.activeElement)) hover(n); else hover(null); }
     if (MENU && !MENU.isConnected) MENU = null;
