@@ -43,8 +43,6 @@
     seat_hy_inn: { lodge: 'bunk' },
     seat_yz_tea: { inform: 'rumor', lodge: 'nap' },
     seat_hy_shrine: { lodge: 'bunk' },
-    seat_hy_story: { inform: 'rumor' },
-    seat_hy_beggar: { inform: 'rumor' },
   };
   Object.keys(GIVE).forEach((id) => { if (D.SEATS[id]) D.SEATS[id].relGive = GIVE[id]; });
 

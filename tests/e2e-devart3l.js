@@ -2,7 +2,7 @@
  * 用法：node tests/e2e-devart3l.js [--shots]
  *   --shots  另存給製作人看的截圖（1280×720、JPEG、每張 ≤300KB）至 docs/evidence/shots-devart3l-1201/
  * 涵蓋（分鏡 docs/design/scene-boards-huiyao-v0.1.md 第 8 節，寫成量得到的）：
- *   灰窯鎮：聽書的一圈（只在說書人照規則在街上時）、窯工挑灰、鐵鋪門口等釘掌的騾、北坡燒窯的人、棚戶的煙囪比屋頂高、稅卡兩個坐著的兵；夜裡至少三處有光（讀像素）。
+ *   灰窯鎮：（redoA1-6 拿掉說書人與聽書的一圈：驗它們不在）、窯工挑灰、鐵鋪門口等釘掌的騾、北坡燒窯的人、棚戶的煙囪比屋頂高、稅卡兩個坐著的兵；夜裡至少三處有光（讀像素）。
  *   赤石廢礦：礦戶媳婦秤礦、老礦戶抽菸、南坑口推礦車的兩人、北坑沒人、玄石脈兩撥人對峙（窯幫／千機閣）、千機閣的銅齒輪（背景）、井架的繩與吊桶；人離可互動的東西至少一步。
  *   關城主街：城牆加高一成、鏡頭往北、點擊框仍對得上；關門下排隊與稅兵翻擔子、營房院子的老卒、北牆下的難民棚與名冊、尋人婦人問兵（她照規則在街上才有）、夜裡兩盞巡邏燈籠在走、獸潮時城門關、牆上站滿兵、街上沒人。
  *   後巷收尾：夜裡暗處的亮度基準、人在亮門前留得住輪廓（讀像素）、大字招牌放大一成半、牙行的白牆不被出口牌蓋住、紗簾更透亮、巡兵紅帽壓暗。
@@ -101,18 +101,19 @@ const varsOf = (specs) => specs.map((s) => s.split(':')).map((q) => (q[0] === 'd
 
   // ===== 1. 灰窯鎮 =====
   await at(pg, 'huiyao', 10, 'clear', 3); await pg.waitForTimeout(120);
-  const hy = await kit(pg), hyStory = await onStreet(pg, 'np_story'), hyC = await crowdNow(pg);
-  check('灰窯鎮白天：說書人照規則在街上（' + hyStory + '），身邊圍一圈聽書的 ' + (hy.groups.story || 0) + ' 人（≥5；蹲、坐、站著背對鏡頭）', hyStory && (hy.groups.story || 0) >= 5 && hyC.filter((e) => e[3] === 'story').some((e) => /^(squat|sitlow|sit):/.test(e[2])), hy.groups);
+  const hy = await kit(pg), hyStory = await onStreet(pg, 'np_story'), hyC = await crowdNow(pg), hyT = await timedOn(pg);
+  // redoA1-6：灰窯說書人拿掉了，只為他存在的聽書一圈、說書站位、說書板凳、SD.TAGS.huiyao 的 story 也拿掉
+  check('灰窯鎮白天：沒有說書人（' + hyStory + '）、沒有聽書的一圈（story 組 ' + (hy.groups.story || 0) + ' 人）、沒有說書站位與板凳、沒有 story 條件', !hyStory && !hy.groups.story && !hyC.some((e) => e[3] === 'story') && !hyT.some((q) => q[0] === 'story') && await pg.evaluate(() => { const SD = window.SHL_STAGE3D_DATA, A = SD.AREA.huiyao; return !('story' in A.stations) && !('np_story' in A.roles) && !('np_aman' in A.roles) && !A.crowd.some((c) => c[3] === 'story' || c[4] === 'story') && !(SD.TAGS && SD.TAGS.huiyao); }), { groups: hy.groups, hyT });
   check('灰窯鎮：窯工挑著兩筐灰從北坡下來（pole）、鐵鋪門口牽著跛腳的騾等釘掌（一人一騾）', (hy.groups.pole || 0) === 1 && hyC.some((e) => e[3] === 'mule' && /^beast:mule/.test(e[2])) && (hy.groups.mule || 0) === 1, hy.groups);
   check('北坡窯場有人在燒（窯口添柴、搬柴、推灰車 ' + (hy.groups.kiln || 0) + ' 人）；稅卡兩個懶洋洋坐著的兵', (hy.groups.kiln || 0) >= 3 && (hy.groups.toll || 0) === 2 && hyC.filter((e) => e[3] === 'toll').every((e) => /^(sit|sitlow|lie):soldier/.test(e[2])), hy.groups);
   const hyA = await pg.evaluate(() => { const A = window.SHL_STAGE3D_DATA.AREA.huiyao, sh = A.spots.gd12, ch = A.props.filter((p) => p[0] === 'chimney'); return { ch: ch.map((p) => [p[3], Math.hypot(p[1] - sh.at[0], p[2] - sh.at[1])]), roof: 1.9 + 0.9 }; });
   check('鎮外棚戶（gd12）的煙囪比屋頂高（' + hyA.ch.map((q) => q[0]).join('、') + ' > 屋頂 ' + hyA.roof + '），就在棚戶上', hyA.ch.length >= 2 && hyA.ch.every((q) => q[0] > hyA.roof + 0.4 && q[1] < 3.5), hyA);
   const hyClick = await noClick(pg);
-  check('灰窯鎮的背景人點不到（' + hyClick.n + ' 個逐一點身上那一點，最上面都不是人）', hyClick.n >= 8 && hyClick.bad.length === 0, hyClick);
-  // 說書人不在街上（夜裡回客棧）：聽書的散了
+  check('灰窯鎮的背景人點不到（' + hyClick.n + ' 個逐一點身上那一點，最上面都不是人）', hyClick.n >= 7 && hyClick.bad.length === 0, hyClick);
+  // 夜裡：窯照燒、挑灰的歇了（redoA1-6：說書人與聽書的一圈拿掉了，夜裡也不在）
   await at(pg, 'huiyao', 22, 'clear', 3); await pg.waitForTimeout(120);
   const hyN = await kit(pg), hyNStory = await onStreet(pg, 'np_story');
-  check('夜裡說書人照規則不在街上（' + hyNStory + '）→ 聽書的一圈不在；窯照燒、有人看火；挑灰的歇了', !hyNStory && !hyN.groups.story && (hyN.groups.kiln || 0) >= 1 && !hyN.groups.pole, hyN.groups);
+  check('夜裡沒有說書人（' + hyNStory + '）、沒有聽書的一圈；窯照燒、有人看火；挑灰的歇了', !hyNStory && !hyN.groups.story && (hyN.groups.kiln || 0) >= 1 && !hyN.groups.pole, hyN.groups);
   // 夜裡至少三處有光（不經後製讀像素：窯神廟、鎮衙門口、北坡兩座窯口，比暗處亮、而且偏暖）
   const lit = await pg.evaluate(() => {
     const X = window.SHL_LOCAL3D._x, W = X.cur().W, hide = [W.pc].concat(Object.values(W.crowd.groups).map((g) => g.mesh), W.npcs, W.walkers);
@@ -273,7 +274,7 @@ const varsOf = (specs) => specs.map((s) => s.split(':')).map((q) => (q[0] === 'd
     // 正在發生的事近看
     await go('huiyao', 10, 3);
     const hyE = [await look(-2.7, 1.0, 7), await look(4.0, -7.2, 6.5), await look(9.0, 3.4, 5.5), await look(-3.2, -7.4, 6.5), await look(12.0, -4.8, 7), await look(-12.6, -5.6, 8)];
-    await compose('devart3l-09-huiyao-events.jpg', hyE, ['① 說書人身邊圍一圈聽書的', '② 窯工挑兩筐灰下坡、窯口添柴', '③ 牽著跛腳的騾等釘掌', '北坡窯場：搬柴、推灰車', '稅卡：一根橫木、兩個坐著的兵', '棚戶：煙囪比屋頂高'], 3);
+    await compose('devart3l-09-huiyao-events.jpg', hyE, ['① 鎮心西邊（說書人與聽書的一圈已拿掉）', '② 窯工挑兩筐灰下坡、窯口添柴', '③ 牽著跛腳的騾等釘掌', '北坡窯場：搬柴、推灰車', '稅卡：一根橫木、兩個坐著的兵', '棚戶：煙囪比屋頂高'], 3);
     await go('chishi', 11, 3);
     const csE = [await look(-6.0, 3.4, 7), await look(6.3, 2.6, 6.5), await look(7.8, -6.2, 9.5), await look(1.4, -6.0, 6.5)];
     await go('huiyao', 22, 3); const hyNt = await look(0, -7.5, 16);

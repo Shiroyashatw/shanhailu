@@ -162,18 +162,14 @@
       hy_shrine: [[-6.8, 1.6], [-8.6, 2.6]], hy_smith: [[6.2, 2.7], [7.6, 3.0]], hy_apoth: [[-7.0, 6.6], [-8.3, 6.9]], hy_leather: [[-4.3, 6.6], [-3.0, 6.9]],
       plaza: [[3.6, 1.2], [-0.4, 2.8], [2.9, -0.5], [0.1, 3.0], [-2.4, -1.6]], well: [[-1.5, -0.6], [1.4, -1.2]],
       gate: [[-2.5, 7.1], [2.5, 7.1]], board: [[-4.4, -3.9], [-4.7, -2.9]],   // 站在委託板旁邊，不擋住板子（板子本身可點：ui_local3d_hit.js）
-      story: [[-2.7, 0.6]],   // DEV-ART3-l 說書人自己一個站位（鎮心西邊）：聽書的一圈圍著這一點（crowd 的 story 組）；plaza 第一個位子讓到東邊
     },
-    // 有名字的人照角色站：說書人在鎮心、賣傳聞的乞兒在委託板前、老礦工在井邊；店裡的人站自己那棟的門口（js/ui_local3d.js 照 BUILDINGS 找）
-    roles: { np_story: 'story', np_aman: 'board', np_miner: 'well' },
+    // 有名字的人照角色站：老礦工在井邊；店裡的人站自己那棟的門口（js/ui_local3d.js 照 BUILDINGS 找）
+    roles: { np_miner: 'well' },
     // 路人同時最多 walkCap 個在畫面上（DEV-ART3-e：怎麼走看 js/stage3d_folk.js 的 FOLK.huiyao）
     walkCap: 6,
     reach: 1.5,
     // DEV-ART3-l 背景人（js/stage3d_kit.js；純畫面、不可點、都是成年人）：[x, z, '姿勢:換色:翻面', 何時, 組, 動]
     crowd: [
-      // ① 說書人身邊圍一圈聽書的（說書人照規則在街上才有：SD.TAGS.huiyao 的 story）
-      [-4.1, 0.7, 'sitlow:elder', 'story', 'story', [2600, 2]], [-1.3, 0.95, 'squat:man:0', 'story', 'story'], [-3.95, 1.8, 'squat:woman:1', 'story', 'story'],
-      [-2.2, 2.1, 'back:man', 'story', 'story'], [-3.05, 2.35, 'back:woman', 'story', 'story'], [-1.2, 0.0, 'sit:man:0', 'story', 'story', [3100, 2]],
       // ② 窯工挑著兩筐灰從北坡下來（夜裡窯照燒、挑灰的歇了）
       [4.3, -6.7, 'pole:kiln:1', '!night', 'pole', [650, 2]],
       // ③ 鐵鋪門口牽著跛腳的騾等釘掌
@@ -183,7 +179,7 @@
       // 鎮外：稅卡兩個懶洋洋坐著的兵（夜裡一個睡倒）；棚戶門口晾衣的婦人
       [10.75, -4.2, 'sitlow:soldier', '', 'toll', [2900, 2]], [13.25, -4.35, 'sit:soldier:0', '!night', 'toll'], [13.0, -4.1, 'lie:soldier', 'night', 'toll'],
     ],
-    timed: [['story', [['stool', -1.2, 0.05]]], ['!night', [['stool', 13.25, -4.4]]]],
+    timed: [['!night', [['stool', 13.25, -4.4]]]],
   };
 
   // ---------- 赤石廢礦 ----------
@@ -702,6 +698,4 @@
     hoist: (k) => { const T = k.T; k.blk(k.G, 0.03, 2.9, 0.03, -0.45, 2.75, 0, R3(k, 'rope2', 0x8a7a5a), false);
       const b = k.mesh(new T.CylinderGeometry(0.24, 0.19, 0.36, 8), k.wood); b.position.set(-0.45, 1.1, 0); k.G.add(b); k.blk(k.G, 0.5, 0.04, 0.04, -0.45, 1.36, 0, k.dark, false); },
   };
-  // 灰窯鎮：說書人照規則在街上（js/ui.js sceneStreet 畫出他的 .fig）才有聽書的一圈
-  window.SHL_STAGE3D_DATA.TAGS = { huiyao: (W, S, tag) => { const L = window.SHL_LOCAL3D, C = L && L._x && L._x.cur(); if (C && C.el.querySelector('.fig[data-a=street][data-v=np_story]')) tag('story'); } };
 })();

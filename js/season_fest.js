@@ -83,8 +83,8 @@ window.SHL_SEASON_FEST = (function () {
     if (!SE.isOn()) return; const t = (d - 1) * 1440, c = C.newyear;
     if (TM.seasonOf(t) === 0 && TM.dayOfSeason(t) <= c.days && X().sf_ny_watch === TM.yearOf(t) - 1) ['huiyao', 'duyin'].forEach((town) => add({ town, P: c.P }));
   });
-  // 歲除施捨：街上的乞兒、難民
-  const ALMS = ['np_aman', 'np_refugee'];
+  // 歲除施捨：街上的難民
+  const ALMS = ['np_refugee'];
   function streetBtns(npc) {
     if (!ALMS.includes(npc) || !live('fest_newyear')) return '';
     const c = C.newyear, n = almsN();

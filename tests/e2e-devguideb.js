@@ -64,8 +64,10 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     // 每一件都點得下去：地點在地圖上、路沒斷、建築在那裡
     r.reach = D.GUIDE.WAKE.worry.concat(D.GUIDE.WAKE.lives).map((x) => reach({ go: x.go }));
     r.heard = ['yi_cai', 'jiang_ore'].map((i) => S.guide.h[i] && S.guide.h[i][1]);
-    const sc = document.getElementById('npc-np_story') || document.querySelector('[data-testid=npc-np_story]'); const wk = q('gd-wake').getBoundingClientRect(); const st = sc.getBoundingClientRect();
-    r.clear = st.right <= wk.left || st.bottom <= wk.top; r.wk = S.guide.wk; r.goal = NW.goalsOpen();
+    // redoA1-6：原本量說書人（灰窯街中央）；說書人拿掉了，街上有名字的只剩老礦工（開局春天白天在下礦）：季節先關掉讓他上街再量，量完開回來
+    G._debug.season(false); K.emit(); r.wake2 = !!q('gd-wake'); r.noStory = !document.querySelector('[data-testid=npc-np_story]');
+    const sc = document.querySelector('[data-testid=npc-np_miner]'); const wk = q('gd-wake').getBoundingClientRect(); const st = sc.getBoundingClientRect();
+    r.clear = st.right <= wk.left || st.bottom <= wk.top; G._debug.season(true); K.emit(); r.wk = S.guide.wk; r.goal = NW.goalsOpen();
     return r;`);
   await shot('devguideb-02-wake.png');
   check('[3.5.2] 取名確定後中欄出「醒來」面板：你是誰、在哪、身上有什麼（從存檔讀）', /第 1 日/.test(w1.head) && /沈衡/.test(w1.who) && /平民/.test(w1.who) && /灰窯鎮/.test(w1.who) && /60兩/.test(w1.who.replace(/\s/g, '')) && /乾餅 ×2/.test(w1.who) && /金創藥水 ×2/.test(w1.who), w1.who);
@@ -73,7 +75,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('[8 驗收 1] 醒來面板每一件都指得到、去得了（地點已知、路沒斷、建築在那裡）', w1.reach.every((x) => x === 'ok'), w1.reach);
   check('[3.5.2、硬性規定] 醒來面板沒有暗路、沒有孩童字', !w1.dark && !w1.kid, w1.all.slice(0, 80));
   check('[3.5.2] 不點也記成聽說，來源「醒來時想到的」（已登記的 yi_cai、jiang_ore）', w1.heard.every((x) => x === 'wake'), w1.heard);
-  check('[3.5.2] 面板在中欄右半，不蓋住街中央的路人；開局後左右欄恢復', w1.clear && w1.dim === '1', w1);
+  check('[3.5.2] 面板在中欄右半，不蓋住街上有名字的人（老礦工）；開局後左右欄恢復', w1.clear && w1.wake2 && w1.noStory && w1.dim === '1', w1);
   // 點一條活法：記成打算、設目的地、打開地圖
   const w2 = await ev(page, `q('gd-life-0').click(); const r = { plan: S.guide.plan, dest: S.dest, scene: S.scene, wk: S.guide.wk };
     K.enterNode('huiyao'); K.commit(); r.again = !!q('gd-wake'); r.lines = lines(); return r;`);

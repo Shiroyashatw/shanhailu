@@ -48,6 +48,9 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
     const ctx = await browser.newContext({ viewport: vp || { width: 1280, height: 720 } }); await ctx.addInitScript(noProbe);
     const p = await ctx.newPage(); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); p.on('pageerror', (e) => errs.push(String(e)));
     await p.goto(base); await p.waitForSelector('[data-testid=town]'); await p.waitForFunction(() => window.SHL_LOCAL3D.on() && window.SHL_LOCAL3D._hint, null, { timeout: 30000 });
+    // redoA1-6：說書人、乞兒拿掉後灰窯街上有名字的只剩老礦工。季節關掉，他白天、夜裡都在街上（春天白天本來在下礦）；
+    //   他照角色站井邊，在 art=3e 的井邊被擋住（hover 判看不見、P1 不亮），這一套量的是 hover 與名牌，測試頁把他的站位改到鎮心（plaza，原本說書人那一帶）
+    await p.evaluate(() => { window.SHL_STAGE3D_DATA.AREA.huiyao.roles.np_miner = 'plaza'; window.SHL._debug.season(false); window.SHL._k.emit(); });
     return p;
   };
   const p = await open();
@@ -102,18 +105,18 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
   check('閒話停留 t＝clamp(1.5＋0.2×字數, 2.0, 7.0)：24 字 6.3 s、30 字 7.0 s、1 字 2.0 s', Math.abs(cf.s24 - 6.3) < 1e-9 && cf.s30 === 7 && cf.s1 === 2, [cf.s24, cf.s30, cf.s1]);
 
   // ===== 3. 鎮上：hover 人（外框量寬、腳下環、游標 talk、≤100 ms） =====
-  const npcPt = await center('npc-np_story');
+  const npcPt = await center('npc-np_miner');
   const t0 = await H(() => performance.now());
   await p.mouse.move(npcPt[0], npcPt[1]);
   const hv = await H((t0) => { const s = window.SHL_LOCAL3D._hint.state(); return { s, dt: performance.now() - t0 }; }, t0);
-  check('hover 人：P1 亮這一個、游標 cursor-talk、外框 1 人', hv.s.p1 === 'npc:np_story' && hv.s.cursor === 'talk' && hv.s.outline >= 1, hv.s);
-  const lat = await H((tid) => { const e = document.querySelector('[data-testid="' + tid + '"]'), L = window.SHL_LOCAL3D._hint; L.hover(null); const a = performance.now(); L.hover(e); const b = performance.now(); return { ms: b - a, p1: L.state().p1 }; }, 'npc-np_story');
-  check('hover 回應 ≤100 ms（同步）', lat.ms <= 100 && lat.p1 === 'npc:np_story', lat);
-  await H((tid) => window.SHL_LOCAL3D._hint.hover(document.querySelector('[data-testid="' + tid + '"]')), 'npc-np_story');
+  check('hover 人：P1 亮這一個、游標 cursor-talk、外框 1 人', hv.s.p1 === 'npc:np_miner' && hv.s.cursor === 'talk' && hv.s.outline >= 1, hv.s);
+  const lat = await H((tid) => { const e = document.querySelector('[data-testid="' + tid + '"]'), L = window.SHL_LOCAL3D._hint; L.hover(null); const a = performance.now(); L.hover(e); const b = performance.now(); return { ms: b - a, p1: L.state().p1 }; }, 'npc-np_miner');
+  check('hover 回應 ≤100 ms（同步）', lat.ms <= 100 && lat.p1 === 'npc:np_miner', lat);
+  await H((tid) => window.SHL_LOCAL3D._hint.hover(document.querySelector('[data-testid="' + tid + '"]')), 'npc-np_miner');
   // 畫布上量：沿立牌中線往左掃，人物外側應是 暗 3 px、亮 3 px（DIV 3）
   const edge = await H(() => {
     const L = window.SHL_LOCAL3D, W = L._t.W(); L._t.draw();
-    const e = document.querySelector('[data-testid=npc-np_story]'), m = e._m3, cv = document.querySelector('[data-testid=stage3d]');
+    const e = document.querySelector('[data-testid=npc-np_miner]'), m = e._m3, cv = document.querySelector('[data-testid=stage3d]');
     const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; const g = c.getContext('2d'); g.drawImage(cv, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data;
     const r = L._x.figRect(W, m), hex = (x, y) => { const i = (y * c.width + x) * 4; return '#' + [d[i], d[i + 1], d[i + 2]].map((v) => v.toString(16).padStart(2, '0')).join(''); };
     const out = [];
@@ -133,19 +136,19 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
   check('形狀線索：人＝腳下橢圓環 48×24', ringK && ringK.k === 'person' && ringK.tag === 'ellipse' && /,48,24$/.test(ringK.box), ringK);
   await shot('hover_person.png');
   const g1h = await tagGap(), zt = await zChain();
-  check('F1（hover 說書人＋白天 P3）：名牌頂 − 腳下環底 ≥4 px、名牌不碰環', g1h.length >= 2 && g1h.some((q) => q.mode === 'p1') && g1h.every((q) => q.gap >= 4 && !q.hit), g1h);
+  check('F1（hover 老礦工，白天）：名牌頂 − 腳下環底 ≥4 px、名牌不碰環', g1h.length >= 1 && g1h.length === (await H(() => Array.from(document.querySelectorAll('.lc3e > .fig[data-a=street]')).filter((f) => { const t = f.querySelector(':scope > span'); return t && t.getClientRects().length; }).length)) && g1h.some((q) => q.mode === 'p1') && g1h.every((q) => q.gap >= 4 && !q.hit), g1h);
   check('F1 層級（鎮上，同一疊放情境）：環／外框（.e3h）< 名牌（人、房）< 泡泡 < 說明卡 < 選單', zt.town.bubs !== null && zt.town.hint < zt.town.figTag && zt.town.hint < zt.town.bldTag && zt.town.figTag < zt.town.bubs && zt.town.bldTag < zt.town.bubs && zt.town.bubs < zt.town.card && zt.town.card < zt.town.menu, zt);
-  // hover 外框（畫布）下緣：說書人立牌附近最低一列暗／亮外框色，要在名牌頂之上
+  // hover 外框（畫布）下緣：老礦工立牌附近最低一列暗／亮外框色，要在名牌頂之上
   const ob = await H(() => {
     const L = window.SHL_LOCAL3D, W = L._t.W(); L._t.draw();
-    const f = document.querySelector('[data-testid=npc-np_story]'), m = f._m3, cv = document.querySelector('[data-testid=stage3d]');
+    const f = document.querySelector('[data-testid=npc-np_miner]'), m = f._m3, cv = document.querySelector('[data-testid=stage3d]');
     const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; const g = c.getContext('2d'); g.drawImage(cv, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data;
     const r = L._x.figRect(W, m), st = cv.getBoundingClientRect(), t = f.querySelector(':scope > span').getBoundingClientRect(); let low = -1;
     for (let y = Math.round(r.y); y < Math.min(c.height, Math.round(r.y + r.h + 40)); y++) for (let x = Math.max(0, Math.round(r.x - 8)); x < Math.min(c.width, Math.round(r.x + r.w + 8)); x++) { const i = (y * c.width + x) * 4, h = [d[i], d[i + 1], d[i + 2]].join(); if (h === '2,44,35' || h === '113,244,218') low = y; }
     return { outlineBottom: low, tagTop: Math.round((t.top - st.top) * 10) / 10 };
   });
   check('F1：hover 外框下緣（畫布實量）在名牌頂之上，不被名牌蓋', ob.outlineBottom > 0 && ob.outlineBottom < ob.tagTop, ob);
-  // F4：名牌、地標牌、人物說明卡 computed font-size（說明卡＝hover 說書人時的 .o3card）
+  // F4：名牌、地標牌、人物說明卡 computed font-size（說明卡＝hover 老礦工時的 .o3card）
   const FONTS = await H(() => {
     const out = [], C = document.querySelector('.lc3e'), add = (grp, sel, e) => { if (!e) return; const t = (e.childNodes[0] && e.childNodes[0].nodeType === 3 ? e.childNodes[0].textContent : e.textContent).trim(); if (!t || !e.getClientRects().length) return; out.push({ grp, sel, text: t.slice(0, 14), px: parseFloat(getComputedStyle(e).fontSize) }); };
     C.querySelectorAll(':scope > .fig > span').forEach((e) => add('名牌', '.lc3e .fig > span', e));
@@ -160,7 +163,7 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
   check('F4：名牌、地標牌、人物說明卡 computed font-size 全部 ≥16 px（' + FONTS.out.length + ' 個）', FONTS.card && FONTS.out.some((q) => q.grp === '名牌') && FONTS.out.some((q) => q.grp === '地標牌') && FONTS.out.filter((q) => q.grp === '人物說明卡').length >= 2 && FONTS.out.every((q) => q.px >= 16), FONTS.out.filter((q) => q.px < 16).concat(FONTS.out.length ? [] : ['（沒量到）']));
   if (SHOTS) { await H(() => { document.querySelector('[data-testid=e3-hint]').style.visibility = 'hidden'; }); await shot('hover_person_canvas.png'); await H(() => { document.querySelector('[data-testid=e3-hint]').style.visibility = ''; }); }
   const RECTS = {};
-  if (SHOTS) RECTS.person = await H(() => { const L = window.SHL_LOCAL3D, m = document.querySelector('[data-testid=npc-np_story]')._m3, r = L._x.figRect(L._t.W(), m), s = document.querySelector('[data-testid=stage3d]').getBoundingClientRect(); return [r.x + s.left, r.y + s.top, r.w, r.h]; });
+  if (SHOTS) RECTS.person = await H(() => { const L = window.SHL_LOCAL3D, m = document.querySelector('[data-testid=npc-np_miner]')._m3, r = L._x.figRect(L._t.W(), m), s = document.querySelector('[data-testid=stage3d]').getBoundingClientRect(); return [r.x + s.left, r.y + s.top, r.w, r.h]; });
   await curShot('cursor_talk.png', npcPt, 'talk');
 
   // hover 門（建築）
@@ -322,13 +325,15 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
 
   // ===== 8. 夜間：P3 與腳底亮圈（亮圈 TA 尚未實作：只拍 P3） =====
   await at(p, 22); await leave(); await p.waitForTimeout(100);
+  // redoA1-6：原本靠站在委託板前的乞兒（離主角 ≤6 格，P3 會標）；乞兒拿掉了，主角改站到老礦工身邊（P3 只標 ≤6 格內的人）
+  await H(() => { const L = window.SHL_LOCAL3D, m = document.querySelector('[data-testid=npc-np_miner]')._m3, q = [m.position.x + 0.5, m.position.z + 2.0]; L._t.place(q[0], q[1], 0); L._t.W().pcAt = { loc: 'huiyao', p: q }; L._e3.settle(); L._shop.sync(); L._hint.render(); }); await p.waitForTimeout(100);
   const ng = await H(() => ({ s: window.SHL_LOCAL3D._hint.state(), glow: !!(window.SHL_LOCAL3D._t.W().pcGlow || window.SHL_LOCAL3D._t.W().glow) }));
   check('夜間 P3 照常（硬邊、帶暗外環）', ng.s.marks.length > 0 && ng.s.marks.length <= 12, ng);
   const gn = await tagGap();
   check('F1（夜間 P3）：名牌頂 − 腳下環底 ≥4 px、名牌不碰環', gn.length >= 1 && gn.every((q) => q.gap >= 4 && !q.hit), gn);
   await shot('night_p3.png');
-  const tn = await H(() => { const L = window.SHL_LOCAL3D._hint, f = document.querySelector('.lc3e .fig[data-v=np_aman]'), w = Array.from(document.querySelectorAll('.lc3e .walker[data-o3k=walker]')).find((e) => e._m3); const out = {};
-    const N = window.SHL_DATA.NPCS.np_aman; out.want = N.name + (N.title && N.title !== N.name ? '（' + N.title + '）' : ''); out.tag = f && f.querySelector(':scope > span').firstChild.textContent;
+  const tn = await H(() => { const L = window.SHL_LOCAL3D._hint, f = document.querySelector('.lc3e .fig[data-v=np_miner]'), w = Array.from(document.querySelectorAll('.lc3e .walker[data-o3k=walker]')).find((e) => e._m3); const out = {};
+    const N = window.SHL_DATA.NPCS.np_miner; out.want = N.name + (N.title && N.title !== N.name ? '（' + N.title + '）' : ''); out.tag = f && f.querySelector(':scope > span').firstChild.textContent;
     if (f) { L.say('p3', f._m3, L.cfg.txt.idle[0]); const e = document.querySelector('[data-testid=e3h-bub-p3]:not(.out)'); out.npc = e && e.firstElementChild.textContent; L.drop('p3'); }
     if (w) { L.say('p3', w._m3, L.cfg.txt.idle[1]); const e = document.querySelector('[data-testid=e3h-bub-p3]:not(.out)'); out.walker = e && e.firstElementChild.textContent; L.drop('p3'); }
     return out; });
@@ -339,9 +344,9 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
     await m.waitForTimeout(200); await m.screenshot({ path: path.join(OUT, 'mobile_390x844_p2.png') });
   }
   if (SHOTS) fs.writeFileSync(path.join(OUT, 'rects.json'), JSON.stringify(RECTS, null, 1) + '\n');
-  if (SHOTS) {   // F4 字級表（computed font-size；1280×720、?art=3e、灰窯鎮白天、hover 灰窯說書人時）
+  if (SHOTS) {   // F4 字級表（computed font-size；1280×720、?art=3e、灰窯鎮白天、hover 老礦工時）
     const row = (q) => [q.grp, q.sel, q.text, q.px + ' px', q.px >= 16 ? '≥16' : '<16'].join('\t');
-    fs.writeFileSync(path.join(OUT, 'fonts.txt'), 'F4 字級表（tests/e2e-v2hints.js --shots 量的 computed font-size；1280×720、?art=3e、灰窯鎮白天 10:00、滑鼠停在灰窯說書人上）\n' +
+    fs.writeFileSync(path.join(OUT, 'fonts.txt'), 'F4 字級表（tests/e2e-v2hints.js --shots 量的 computed font-size；1280×720、?art=3e、灰窯鎮白天 10:00、滑鼠停在老礦工上）\n' +
       '類別\t選擇器\t文字\t字級\t判定\n' + FONTS.out.map(row).join('\n') + '\n\n' +
       '審查（F4）列的是人物說明卡、名牌、地標牌；以下同畫面其他介面字不在 F4 範圍、本輪沒改，只列出供參考：\n' + FONTS.other.map(row).join('\n') + '\n');
   }

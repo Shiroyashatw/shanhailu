@@ -213,7 +213,8 @@ async function exploreUntil(page, pred, max) {
   check('城鎮平面圖：7 棟建築（DEV-HUNT 加了皮匠鋪）＋出口都可點', (await page.$$('.plan .bld')).length === 8 && (await has(page, 'bld-gate')));
   check('建築的點擊範圍來自平面圖場景（不是後備排版）', await page.evaluate(() => { const b = window.SHL_SCENES.buildings.plan_huiyao; return !!b && ['hy_market', 'hy_inn', 'hy_apoth', 'hy_smith', 'hy_board', 'hy_shrine', 'gate'].every((k) => Array.isArray(b[k]) && b[k].length === 4); }));
   await page.evaluate(() => { window.SHL._debug.season(false); window.SHL._k.emit(); }); // DEV-SEASON-2：開局是春天白天，老礦工在下礦（作息），這一段季節關掉
-  check('街上有 3 個路人', (await page.$$('.plan .fig')).length === 3);
+  // redoA1-6：灰窯說書人、賣傳聞的乞兒拿掉了，街上有名字的只剩老礦工
+  check('街上有 1 個路人（老礦工）；沒有說書人、乞兒', (await page.$$('.plan .fig')).length === 1 && (await has(page, 'npc-np_miner')) && !(await page.$('[data-testid=npc-np_story]')) && !(await page.$('[data-testid=npc-np_aman]')));
   await page.evaluate(() => { window.SHL._debug.season(true); window.SHL._k.emit(); });
   check('#5 城鎮沒有分頁列', !(await page.$('.tabs')));
   check('#1 左下小地圖已移除，改為勢力聲望（開局知道 3 個）', !(await page.$('.minimap')) && (await page.$$('[data-testid^=rep-]')).length === 3);
@@ -235,19 +236,19 @@ async function exploreUntil(page, pred, max) {
   check('存檔 schema 3，預留永久死亡／城鎮檢查點雙模式', save0 && save0.schema === 3 && save0.saveMode === 'permadeath' && 'checkpoint' in save0);
 
   // ===== 2. 路人 =====
-  await click(page, 'npc-np_story');
+  // redoA1-6：路人改用老礦工（開局春天白天他在下礦，這一段季節關掉）
+  await page.evaluate(() => { window.SHL._debug.season(false); window.SHL._k.emit(); });
+  await click(page, 'npc-np_miner');
   check('#6 點路人出現對話框（頭像、名字、招呼）', (await has(page, 'street-dialog')) && (await page.textContent('[data-testid=say]')).length > 2);
   await click(page, 'btn-talk');
   s = await st(page);
-  check('路人閒談：台詞換了、見聞錄 +1', s.codex.includes('c_geo') && (await page.textContent('[data-testid=say]')).length > 10, s.codex);
+  check('路人閒談：台詞換了、見聞錄 +1', s.codex.includes('c_fall') && (await page.textContent('[data-testid=say]')).length > 10, s.codex);
   await audit(page, '街上・路人對話');
   await shot(page, '02-street-npc.png');
   await click(page, 'btn-street-close');
-  await click(page, 'npc-np_aman');
-  await click(page, 'btn-cheap-rumor');
-  s2 = await st(page);
-  check('乞兒：一文錢一則傳聞', s2.silver === s.silver - 1 && s2.rumors.length === 1, s2.rumors[0] && s2.rumors[0].text);
-  await click(page, 'btn-street-close');
+  await page.evaluate(() => { window.SHL._debug.season(true); window.SHL._k.emit(); });
+  // redoA1-6：賣傳聞的乞兒拿掉了：資料裡沒有他、街上點不到、沒有「給一文錢」
+  check('沒有乞兒：NPCS 沒有 np_aman、街上沒有他、沒有一文錢傳聞鈕、身上沒有傳聞', await page.evaluate(() => window.SHL_DATA.NPCS.np_aman === undefined && !document.querySelector('[data-testid=npc-np_aman]') && !document.querySelector('[data-testid=btn-cheap-rumor]')) && s.rumors.length === 0);
 
   // ===== 3. 建築：天星分號（市集） =====
   await click(page, 'bld-hy_market');
@@ -300,11 +301,11 @@ async function exploreUntil(page, pred, max) {
   check('客棧熱湯：銀 −3、飽食上升', s2.silver === s.silver - 3 && s2.food > s.food);
   await click(page, 'inn-rumor');
   s = await st(page);
-  check('客棧打聽：每日第一則免費', s.rumors.length === 2 && s.silver === s2.silver);
+  check('客棧打聽：每日第一則免費', s.rumors.length === 1 && s.silver === s2.silver);
   await click(page, 'inn-rumor');
   s2 = await st(page);
-  check('客棧打聽：第二則請酒 5 兩', s2.rumors.length === 3 && s2.silver === s.silver - 5);
-  check('#2 右欄傳聞每則兩行', (await page.$$('.jent.rum')).length === 3 && await page.evaluate(() => document.querySelector('.jent.rum .js').textContent.length > 3));
+  check('客棧打聽：第二則請酒 5 兩', s2.rumors.length === 2 && s2.silver === s.silver - 5);
+  check('#2 右欄傳聞每則兩行', (await page.$$('.jent.rum')).length === 2 && await page.evaluate(() => document.querySelector('.jent.rum .js').textContent.length > 3));
   check('傳聞真相不外露於畫面', !(await page.evaluate(() => document.body.innerText)).match(/\b(true|guard|strong|gone|bait)\b/));
   await audit(page, '建築・老窯客棧');
   await shot(page, '05-building-inn.png');
@@ -328,7 +329,7 @@ async function exploreUntil(page, pred, max) {
   await page.click('.jhead');
   check('#2 點右欄委託開啟記事面板', await has(page, 'overlay-journal'));
   await click(page, 'jtab-rumor');
-  check('記事・傳聞：全文', (await page.$$('.overlay .jrow')).length === 3);
+  check('記事・傳聞：全文', (await page.$$('.overlay .jrow')).length === 2);
   await click(page, 'jtab-codex');
   const cx = await page.evaluate(() => ({ known: document.querySelectorAll('.cx:not(.unk)').length, unk: document.querySelectorAll('.cx.unk').length }));
   check('記事・見聞錄：26 條（DEV-REGION2-B 加遠征軍舊營），已知的顯示全文、未知的是 ？？？', cx.known === 2 && cx.unk === 24, cx);
@@ -767,16 +768,8 @@ async function exploreUntil(page, pred, max) {
   await noOrigin('醒來街上');
   await check24h(page, '醒來街上');
   await shot(page, '24-wake-log-right.png');
-  // 製作人 17:04 (6)：灰窯說書人用玩家姓稱「{姓}客官」（UI-01 圖 02）。用非常見姓「歐陽」，不是預設「沈」
-  await click(page, 'npc-np_story');
-  const storySay = await page.textContent('[data-testid=say]');
-  const storyName = await page.textContent('[data-testid=street-dialog] .sname b');
-  check('說書人對白帶玩家姓：「歐陽客官，要在鎮裡聽段舊事嗎？」（名牌「灰窯說書人」）', storySay === '歐陽客官，要在鎮裡聽段舊事嗎？' && storyName === '灰窯說書人' && !(await page.textContent('[data-testid=street-dialog]')).includes('{sur}'), { storySay, storyName });
-  check('說書人對白模板放在資料檔 lore.js（ui.js 不寫死整句）', (await page.evaluate(() => window.SHL_LORE.NPC.np_story.greet.join('|'))) === '{sur}客官，要在鎮裡聽段舊事嗎？' && !fs.readFileSync(path.join(ROOT, 'js/ui.js'), 'utf8').includes('要在鎮裡聽段舊事'));
-  await twoLine('說書人對話時', '歐陽明月');
-  await audit(page, '說書人對話（歐陽客官）');
-  await shot(page, '31-storyteller-surname.png');
-  await click(page, 'btn-street-close');
+  // 製作人 17:04 (6) 的「{姓}客官」只有灰窯說書人在用；redoA1-6 拿掉說書人：資料、台詞、街上都沒有他
+  check('沒有說書人：NPCS、lore.js 都沒有 np_story，醒來街上點不到他；lore.js 沒有「{sur}客官」台詞', await page.evaluate(() => window.SHL_DATA.NPCS.np_story === undefined && window.SHL_LORE.NPC.np_story === undefined && !document.querySelector('[data-testid=npc-np_story]')) && !fs.readFileSync(path.join(ROOT, 'js/lore.js'), 'utf8').includes('{sur}客官'));
   await click(page, 'sys-log');
   check('日誌 overlay：醒來句寫自取名字', (await page.textContent('[data-testid=overlay-log]')).includes('歐陽明月（平民）在灰窯鎮醒來。'));
   await noOrigin('日誌 overlay');

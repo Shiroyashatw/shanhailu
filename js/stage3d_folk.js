@@ -57,7 +57,7 @@
       kid: { at: [0, 0.6], r: [3.4, 2.2], well: 1.2 },   // 可點的孩子在鎮心空地（橢圓）裡跑，避開井
       patrol: { loop: ['c', 'pne', 'pse', 'ps', 's', 'g', 's', 'ps', 'psw', 'pnw', 'lw', 'mk', 'lw', 'bdn', 'c', 'in', 'c'], stops: { g: [0, 12], in: [7.2, -6], mk: [-7.4, -6] } },
       // 有名字的人不在街上時在哪：棟的 id 或 'out'（出牌樓）。沒寫的：開店的回自己那棟，其餘出牌樓
-      home: { np_story: 'hy_inn', np_aman: 'hy_shrine', np_miner: 'out' },
+      home: { np_miner: 'out' },
       face: { board: [-3.1, -4.6], well: [0, 0.3] },   // 站在這一組站位的人面朝什麼
       busy: { night: 0.34, dusk: 0.85, day: 1, dawn: [5, 0.34, 8, 1] },   // 同時在畫面上的路人：walkCap × 這個（清晨照鐘點慢慢多起來）
     },

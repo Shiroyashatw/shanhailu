@@ -77,15 +77,15 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const a6e = await ev(page, `const p = (n, t) => SE.present(n, t);
     return { miner: [p('np_miner', T(0, 10, 600)), p('np_miner', T(3, 10, 600)), p('np_miner', T(1, 10, 330)), p('np_miner', T(1, 10, 1080)), p('np_miner', T(1, 10, 1300))],
       recruit: [p('np_recruit', T(1, 10, 600)), p('np_recruit', T(1, 10, 330)), p('np_recruit', T(1, 10, 1080))], wounded: [p('np_wounded', T(1, 10, 600)), p('np_wounded', T(1, 10, 1300))],
-      story: [p('np_story', T(1, 10, 330)), p('np_story', T(1, 10, 600)), p('np_story', T(1, 10, 1300))], aman: p('np_aman', T(1, 10, 1300)), refugee: p('np_refugee', T(1, 10, 1300)),
-      newyear: ['np_miner', 'np_story', 'np_recruit', 'np_wounded'].every((n) => p(n, T(3, 30, 1300))), nyAfter: p('np_miner', T(4, 1, 1300)) };`);
+      gone: ['np_story', 'np_aman'].filter((n) => n in D.SEASON.STREET), refugee: p('np_refugee', T(1, 10, 1300)), refugeeDawn: p('np_refugee', T(1, 10, 330)), // redoA1-6：說書人、乞兒拿掉了
+      newyear: ['np_miner', 'np_recruit', 'np_wounded'].every((n) => p(n, T(3, 30, 1300))), nyAfter: p('np_miner', T(4, 1, 1300)) };`);
   check('[驗收 6] 老礦工：春夏秋白天不在、冬天白天在；清晨、黃昏在，黑夜不在', JSON.stringify(a6e.miner) === '[false,true,true,true,false]', a6e.miner);
-  check('[7.3] 新兵白天不在（清晨、黃昏在）；傷兵夜裡回帳；說書人白天、黃昏在；乞兒、難民全天在', JSON.stringify(a6e.recruit) === '[false,true,true]' && JSON.stringify(a6e.wounded) === '[true,false]' && JSON.stringify(a6e.story) === '[false,true,false]' && a6e.aman && a6e.refugee, a6e);
+  check('[7.3] 新兵白天不在（清晨、黃昏在）；傷兵夜裡回帳；難民全天在（沒列作息的全天都在）；作息表沒有說書人、乞兒', JSON.stringify(a6e.recruit) === '[false,true,true]' && JSON.stringify(a6e.wounded) === '[true,false]' && a6e.gone.length === 0 && a6e.refugee && a6e.refugeeDawn, a6e);
   check('[7.3] 歲除夜（冬 30 日 17:00–24:00）全部在街上；過了那晚照作息', a6e.newyear && !a6e.nyAfter, a6e);
   await ev(page, `town('huiyao', null, T(0, 10, 600)); K.commit(); return true;`);
-  const a6f = await page.evaluate(() => ({ miner: !!document.querySelector('[data-testid=npc-np_miner]'), aman: !!document.querySelector('[data-testid=npc-np_aman]') }));
+  const a6f = await page.evaluate(() => ({ miner: !!document.querySelector('[data-testid=npc-np_miner]'), aman: !!document.querySelector('[data-testid=npc-np_aman]'), story: !!document.querySelector('[data-testid=npc-np_story]'), town: !!document.querySelector('[data-testid=town]') }));
   const a6g = await ev(page, `G.streetTalk('np_miner'); const r = S.street; S.street = null; return r;`);
-  check('[驗收 6] 春天 10:00 灰窯街上沒有老礦工（平面圖不畫、找不到他說話），乞兒在', !a6f.miner && a6f.aman && a6g === null, { a6f, a6g });
+  check('[驗收 6] 春天 10:00 灰窯街上沒有老礦工（平面圖不畫、找不到他說話）；街景照畫、也沒有說書人、乞兒（redoA1-6 拿掉）', !a6f.miner && a6f.town && !a6f.aman && !a6f.story && a6g === null, { a6f, a6g });
   await shot(page, 'devseason2-02-spring-street-no-miner.png');
   await ev(page, `town('huiyao', null, T(3, 10, 600)); K.commit(); return true;`);
   const a6h = await page.evaluate(() => !!document.querySelector('[data-testid=npc-np_miner]'));
@@ -184,12 +184,13 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const a7g = await ev(page, `const P = (d) => { const o = {}; DY.offHooks.forEach((f) => f(d, (q) => { if (q.P) o[q.town] = (o[q.town] || 0) + q.P; })); return o; };
     const d0 = 120 + 1; return { s1: P(d0), s3: P(d0 + 2), s4: P(d0 + 3) };`);
   check('[8.2] 守歲後春 1–3 日兩鎮 ΔP* +1，第 4 日起沒有', a7g.s1.huiyao >= 1 && a7g.s1.duyin >= 1 && a7g.s3.huiyao >= 1 && !(a7g.s4.duyin >= 1), a7g);
-  const a7h = await ev(page, `town('huiyao', null, T(3, 30, 1100)); G.streetTalk('np_aman'); const btn = SF.streetBtns('np_aman'); const s0 = S.silver; SF.alms(); SF.alms(); SF.alms(); const paid = s0 - S.silver;
-    const full = SF.streetBtns('np_aman'); const off = SF.streetBtns('np_story'); S.street = null; S.say = null; return { btn: /btn-sf-alms/.test(btn), paid, full: /disabled/.test(full), off };`);
-  check('[8.2] 歲除施捨：街上乞兒有「施捨」、1 兩一次、同一晚最多 2 次；說書人沒有', a7h.btn && a7h.paid === 2 && a7h.full && a7h.off === '', a7h);
-  await ev(page, `town('huiyao', null, T(3, 30, 1100)); G.streetTalk('np_aman'); K.commit(); return true;`);
+  // redoA1-6：原本對灰窯的乞兒施捨；乞兒拿掉了，改對渡陰關的尋人難民（施捨名單只剩她），「沒有施捨」的對照改老礦工
+  const a7h = await ev(page, `town('duyin', null, T(3, 30, 1100)); G.streetTalk('np_refugee'); const st0 = S.street; const btn = SF.streetBtns('np_refugee'); const s0 = S.silver; SF.alms(); SF.alms(); SF.alms(); const paid = s0 - S.silver;
+    const full = SF.streetBtns('np_refugee'); const off = SF.streetBtns('np_miner'), offAman = SF.streetBtns('np_aman'); S.street = null; S.say = null; return { st0, btn: /btn-sf-alms/.test(btn), paid, full: /disabled/.test(full), off, offAman };`);
+  check('[8.2] 歲除施捨：街上難民有「施捨」、1 兩一次、同一晚最多 2 次；老礦工沒有；乞兒拿掉了也沒有', a7h.st0 === 'np_refugee' && a7h.btn && a7h.paid === 2 && a7h.full && a7h.off === '' && a7h.offAman === '', a7h);
+  await ev(page, `town('duyin', null, T(3, 30, 1100)); G.streetTalk('np_refugee'); K.commit(); return true;`);
   const a7h2 = await page.evaluate(() => !!document.querySelector('[data-testid=btn-sf-alms]'));
-  check('[8.2] 歲除夜街上：乞兒的對話框有施捨鈕', a7h2, a7h2);
+  check('[8.2] 歲除夜街上：難民的對話框有施捨鈕', a7h2, a7h2);
   await ev(page, `S.street = null; S.say = null; town('huiyao', 'hy_inn', T(3, 30, 1100)); K.commit(); return true;`);
   await shot(page, 'devseason2-06-newyear-inn.png');
   const snap1 = await ev(page, `return JSON.stringify({ a: S.attrs, sk: S.skills, fx: (S.medfx || []).map((x) => x.k).filter((k) => k !== 'f_warm') });`);

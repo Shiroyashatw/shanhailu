@@ -1193,7 +1193,7 @@
         if (!list.length) h += '<p class="sub">手上沒有委託。到城鎮的委託板接榜，或和街上的人聊聊。</p>';
         list.forEach((q) => (h += '<div class="jrow' + (q.status === 'done' ? ' done' : '') + '">' + ico(q.ic, q.g, 32) + '<div><b>' + q.title + '</b>　<span class="gold">' + G.questReward(q) + ' 兩</span>' + (q.status === 'done' ? '　<span class="jade">已達成，回去交付</span>' : '') + '<p>' + G.questWhere(q) + '・發自' + D.NODES[q.town].name + (q.giver ? '的' + D.NPCS[q.giver].name : '') + '・' + (q.due ? '第 ' + q.due + ' 日前（剩 ' + Math.max(0, q.due - day) + ' 天）' : '長期') + (q.kind === 'kill' || q.kind === 'tide' || q.kind === 'clear' ? '・進度 ' + q.prog + '/' + q.need : q.kind === 'collect' ? '・持有 ' + G.countItem(q.item) + '/' + q.need : '') + '</p></div></div>'));
       } else if (tab === 'rumor') {
-        if (!S.rumors.length) h += '<p class="sub">沒有記著的傳聞。客棧每天第一則免費；街上的乞兒一文錢一則。</p>';
+        if (!S.rumors.length) h += '<p class="sub">沒有記著的傳聞。客棧每天第一則免費。</p>';
         S.rumors.forEach((r) => (h += '<div class="jrow">' + ico(D.NODES[r.node].ic, D.NODES[r.node].g, 32) + '<div><b>【' + D.RUMOR.kinds[r.kind].name + '】' + D.NODES[r.node].name + '</b>　<span class="sub">第 ' + r.day + ' 日聽聞・剩 ' + (D.RUMOR.days - (day - r.day)) + ' 天</span><p>' + esc(r.text) + '</p>' + (r.hint ? '<p class="jade">判斷：' + r.hint + '</p>' : '') + (r.traced ? '<p class="jade">痕跡：' + D.RUMOR.trace[r.truth] + '</p>' : '') + '</div></div>'));
         h += '<p class="sub">傳聞可能屬實、有人盤踞、強敵鎮守、已被取走，或根本是餌。屬實的每過一天有兩成被人取走。</p>';
       } else if (tab === 'way' && GDX) {

@@ -75,15 +75,16 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     const k15 = mk('huiyao', 15), y17 = mk('huiyao', 17), ad = mk('huiyao', 30); S.world.np.scene.pids.push(k15.pid, y17.pid, ad.pid);
     const st = HD.streetList('rob'), sk = HD.streetList('knockout');
     const scanR = N.scanList('rob', () => HD.streetList('rob'), 50), scanK = N.scanList('knockout', () => HD.streetList('knockout'), 50), scanB = N.scanList('kidnap', () => HD.streetList('kidnap'), 50);
-    const kidH = N.holderOf('np_aman'); const bone = mk('other', 40); bone.seat = 'seat_sg_bone'; // 劇情固定職位（fixed）
-    S.street = 'np_aman'; K.commit(); const begBtn = !!document.querySelector('[data-testid=hand-act]');
+    // redoA1-6：原本的孩童位（乞兒）拿掉了；改成把老礦工那個街頭位的人暫時改成 15 歲（孩子坐街頭位），看對話框有沒有下手鈕，量完改回
+    const kidH = N.holderOf('np_miner'), born0 = kidH.born; kidH.born = day() - 15 * 120 - 60; const kidTier = N.ageTier(kidH); const bone = mk('other', 40); bone.seat = 'seat_sg_bone'; // 劇情固定職位（fixed）
+    S.street = 'np_miner'; K.commit(); const begBtn = !!document.querySelector('[data-testid=hand-act]'); kidH.born = born0;
     S.street = 'np_miner'; K.commit(); const minerBtn = !!document.querySelector('[data-testid=hand-act]'); S.street = null;
     window.__p = { k15: k15.pid, y17: y17.pid, ad: ad.pid };
     return { rob: [st.includes(k15.pid), st.includes(y17.pid), st.includes(ad.pid)].join(), ko: [sk.includes(k15.pid), sk.includes(y17.pid), sk.includes(ad.pid)].join(),
-      scan: [scanR.ok, scanR.kids, scanK.ok, scanK.youth, scanB.ok].join(), kid: kidH ? N.ageTier(kidH) : null, begBtn, minerBtn, bone: [HD.pick('rob', [bone.pid]).length, HD.pick('kill', [bone.pid]).length, N.holderOf('np_bone')].join() + (bone.seat = null, ''), btn: !!document.querySelector('[data-testid=hand-pass]') };`);
+      scan: [scanR.ok, scanR.kids, scanK.ok, scanK.youth, scanB.ok].join(), kid: kidTier, begBtn, noBeggar: D.NPCS.np_aman === undefined && !N.holderOf('np_aman'), minerBtn, bone: [HD.pick('rob', [bone.pid]).length, HD.pick('kill', [bone.pid]).length, N.holderOf('np_bone')].join() + (bone.seat = null, ''), btn: !!document.querySelector('[data-testid=hand-pass]') };`);
   check('[街上] 名單（搶）：15 歲不在、17 歲在（16 歲以上可搶）；迷昏名單 15、17 歲都不在', a1.rob === 'false,true,true' && a1.ko === 'false,false,true', a1);
   check('[街上] scanList：搶的名單孩童 0；迷昏、綁的名單孩童 0、16–17 歲 0', a1.scan === 'true,0,true,0,true', a1.scan);
-  check('[街上] 孩童位（乞兒）的對話框沒有下手鈕；成年街頭角色有；街上有「對路人下手」', a1.kid === 'child' && !a1.begBtn && a1.minerBtn && a1.btn, a1);
+  check('[街上] 街頭位坐的是孩子（老礦工位暫改 15 歲）時對話框沒有下手鈕；成年街頭角色有；街上有「對路人下手」；沒有乞兒', a1.kid === 'child' && !a1.begBtn && a1.minerBtn && a1.btn && a1.noBeggar, a1);
   check('[硬性] 劇情固定人物（撿骨師）不在任何下手名單', a1.bone === '0,0,', a1.bone);
   if (WANT_SHOTS) { await ev(page, `S.street = 'np_miner'; K.commit(); return 1;`); await shot(page, 'devhand-01-street.png'); await ev(page, `S.street = null; K.commit(); return 1;`); }
 

@@ -215,7 +215,8 @@ window.SHL_NPC = (function () {
   function ensure() {
     const st = S(); if (!st || !st.world) return false;
     if (!st.world.np || !st.world.people) build(st);
-    else if (SEAT_IDS.some((id) => !st.world.np.seats[id]) || C.TOWNS.some((t) => !st.world.np.pop[t])) fillAll(st.world, K.dayOf(st.t));
+    Object.keys(st.world.np.seats).forEach((id) => { if (SEATS[id]) return; const p = PPL()[st.world.np.seats[id].p]; if (p && p.seat === id) { p.seat = null; p.status = 'res'; } delete st.world.np.seats[id]; }); // 舊存檔裡已拿掉的職位（灰窯說書人、乞兒）：坐的人改當居民
+    if (SEAT_IDS.some((id) => !st.world.np.seats[id]) || C.TOWNS.some((t) => !st.world.np.pop[t])) fillAll(st.world, K.dayOf(st.t));
     // 開局時還沒取名：取名後補查一次與玩家同名（4.8）
     if (!NP().pn && st.name) { NP().pn = true; const P = PPL(); for (const id in P) if (alive(P[id]) && full(P[id]) === K.fullName()) rename(P[id], 'player'); }
     return true;

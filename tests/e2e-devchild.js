@@ -1,7 +1,7 @@
 /* 《山海錄》DEV-CHILD 鎮上的孩童與共用判定 — 驗收（Node + Playwright，headless Chromium）
  * 用法：node tests/e2e-devchild.js [--shots]
  *   --shots  另存 1280×720 實機截圖至 docs/evidence/shots-devchild-1130/（可用環境變數 SHOTS_DIR 覆寫）
- * 依據：docs/specs/SPEC-CHILD.md 第 7 節驗收 1–12（逐條寫成「[驗收 N]」斷言），另加 3.3 對話框與小事件 K1–K5、3.4 收留者、Q3 乞兒位、
+ * 依據：docs/specs/SPEC-CHILD.md 第 7 節驗收 1–12（逐條寫成「[驗收 N]」斷言），另加 3.3 對話框與小事件 K1–K5、3.4 收留者、Q3 乞兒位（redoA1-6 拿掉乞兒：驗沒有孩童職位）、
  *   既有對人入口接上判定（npc.js 四個、grave.js、black.js、npcb.js）、第二區孩童數。
  * 「沒有本包」的對照：同一個種子另開一頁、擋掉 js/child.js（孩童帳、長大都在那裡）；與舊 commit 的逐位對照在回報（compare 腳本）。
  */
@@ -112,10 +112,10 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
 
   // ================= [驗收 4] 孩童不死 =================
   const a4 = await ev(page, `const dead = []; TM.on("npc.death", (e) => { const p = P()[e.pid]; if (p && N.ageOf(p) < 16) dead.push(e.pid); });
-    const k0 = kids("huiyao").filter((p) => !p.seat)[0]; const kr = N.kill(k0.pid); const kb = N.kill("np_aman");
+    const k0 = kids("huiyao").filter((p) => !p.seat)[0]; const kr = N.kill(k0.pid); const k1 = kids("huiyao").filter((p) => !p.seat)[1]; const kb = N.kill(k1.pid); // redoA1-6：原本殺乞兒（孩童位），乞兒拿掉了，改殺第二個街上的孩子
     let pk = 0; for (let i = 0; i < 1000; i++) { const p = N.plagueDeath("huiyao", day(), { i, seatOk: true }); if (p && N.isKid(p)) pk++; }
-    jump(240); return { kr, kb, pk, dead: dead.length, alive: k0.status, kids: kids().length };`);
-  check('[驗收 4] kill 對孩子回 false（街上的孩子、乞兒）；plagueDeath 1,000 次沒有孩子；跑 240 日沒有孩子死亡', !a4.kr && !a4.kb && !a4.pk && !a4.dead && a4.alive !== 'dead', a4);
+    jump(240); return { kr, kb, pk, dead: dead.length, alive: k0.status, alive1: k1.status, kids: kids().length };`);
+  check('[驗收 4] kill 對孩子回 false（兩個街上的孩子）；plagueDeath 1,000 次沒有孩子；跑 240 日沒有孩子死亡', !a4.kr && !a4.kb && !a4.pk && !a4.dead && a4.alive !== 'dead' && a4.alive1 !== 'dead', a4);
 
   // ================= [驗收 5] canTarget 兩層 =================
   const a5 = await ev(page, `const t = (act, age) => N.canTarget(act, { age }).ok; const acts = ["talk", "give_food", "heal", "kill", "steal", "rob", "kidnap", "traffic", "qiuwei", "hit_order", "arena", "no_such_act"];
@@ -203,10 +203,9 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   check('[驗收 11] 有缺額的鎮：長大的孩子頂外來名額（外來少算、總補人數不超過缺額）；多的出外謀生；人口不超過上限', a11.gw1 >= 3 && a11.inN >= 1 && a11.inN <= 2 && a11.inN + a11.outN === a11.gw1 && a11.pop <= a11.cap && !a11.gw, a11);
   check('[驗收 11] met ≥ 1 的孩子滿 16 留下成居民（makeRoom，不超過上限）', a11.stay && a11.hp, a11);
 
-  // ================= [Q3] 乞兒位 =================
-  const q3 = await ev(page, `const b = H("np_aman"); const age = N.ageOf(b); const face = N.faceId("np_aman"); b.born = day() - 16 * 120; jump(1);
-    const nb = H("np_aman"); return { age, face, left: b.status, seat: b.seat, nb: nb && nb.pid !== b.pid, nbAge: nb && N.ageOf(nb), nbKid: nb && N.isKid(nb), pop: T.popCount("huiyao") <= C.CAP.huiyao };`);
-  check('[Q3] 乞兒是 10–15 歲的孩童位；滿 16 離開街頭成居民（不算死亡），位子由該鎮 10 歲以上的孩子補', q3.age >= 10 && q3.age <= 15 && q3.left === 'res' && !q3.seat && q3.nb && q3.nbKid && q3.nbAge >= 10 && q3.pop, q3);
+  // ================= [Q3] 乞兒位：redoA1-6 製作人裁決拿掉賣傳聞的乞兒（阿滿），也不留成孩童職位 =================
+  const q3 = await ev(page, `return { seat: D.SEATS.seat_hy_beggar, npc: D.NPCS.np_aman, h: H("np_aman"), kidSeats: Object.keys(D.SEATS).filter((id) => D.SEATS[id].kid), held: Object.keys(T.np().seats).filter((id) => !D.SEATS[id]), street: D.PLACES.huiyao.street.slice() };`);
+  check('[Q3] 沒有乞兒：沒有 seat_hy_beggar、NPCS 沒有 np_aman、找不到坐這個位子的人、沒有任何孩童職位、存檔的職位表也沒有它、灰窯街上沒有他', q3.seat === undefined && q3.npc === undefined && !q3.h && q3.kidSeats.length === 0 && q3.held.length === 0 && !q3.street.includes('np_aman'), q3);
 
   // ================= 小事件 K1–K5 =================
   const kev = await ev(page, `S.loc = "huiyao"; S.scene = "town"; const d = day(); const run = (bid, key, k) => { const a = DYN.bldList(bid).find((x) => x.k.endsWith(":" + k) && DYN.X().ev.some((e) => e.key === key && x.k.startsWith(e.id + ":"))); return a ? a.run() : "（沒有 " + key + ":" + k + "）"; };

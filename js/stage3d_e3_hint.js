@@ -327,7 +327,7 @@
     const S = SHOP(), N = (window.SHL_DATA && window.SHL_DATA.NPCS) || {};
     if (S && S.fig) { if (fig === S.fig('keeper')) return N.np_shigan ? N.np_shigan.name + '（掌櫃）' : '掌櫃'; if (fig === S.fig('apprentice')) return '學徒'; }
     const e = Array.from(document.querySelectorAll('.lc3e .fig[data-a=street]')).find((q) => q._m3 === fig), n = e && N[e.getAttribute('data-v')];
-    return n ? n.name + (n.title && n.title !== n.name ? '（' + n.title + '）' : '') : null;   // 名字就是身分（例：賣傳聞的乞兒）時不重複
+    return n ? n.name + (n.title && n.title !== n.name ? '（' + n.title + '）' : '') : null;   // 名字就是身分時不重複
   }
   function drop(kind) { const b = BUB[kind]; if (!b) return; BUB[kind] = null; b.el.classList.add('out'); setTimeout(() => b.el.remove(), CFG.bubble.fadeMs); }
   function say(kind, fig, text, o) {

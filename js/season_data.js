@@ -49,7 +49,6 @@
     CLOSED: [{ fest: 'rit_kiln', bid: ['hy_smith'], day: true }, { fest: 'fest_newyear', types: ['market', 'apoth', 'smith', 'leather', 'tea', 'board'] }],
     // 7.3 街上的人 × 時段 × 季：away＝不在街上的條件（phase、season 都寫時兩個都要符合）；沒列的職位全天都在
     STREET: {
-      np_story: { away: [{ phase: ['dawn', 'night'] }] },                          // 說書人白天、黃昏開講
       np_miner: { away: [{ phase: ['day'], season: [0, 1, 2] }, { phase: ['night'] }] }, // 老礦工春夏秋白天下礦；冬閒整個白天都在
       np_wounded: { away: [{ phase: ['night'] }] },                                // 傷兵夜裡回帳
       np_recruit: { away: [{ phase: ['day', 'night'] }] },                          // 新兵白天在校場

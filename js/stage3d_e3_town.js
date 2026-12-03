@@ -113,14 +113,12 @@
   A.stations = {
     hy_market: [R('hy_market', -11.4, -2.3), R('hy_market', -13.6, -2.3)], hy_board: [R('hy_board', -2.4, -2.2), R('hy_board', -0.6, -2.2)], hy_inn: [R('hy_inn', 11.6, -1.3), R('hy_inn', 13.4, -1.3)], hy_shrine: [R('hy_shrine', -9.3, 5.5), R('hy_shrine', -9.3, 3.6)],
     hy_smith: [R('hy_smith', 10.4, 7.8), R('hy_smith', 12.7, 7.8)], hy_apoth: [R('hy_apoth', -9.3, 12.4), R('hy_apoth', -9.3, 10.6)], hy_leather: [R('hy_leather', -2.3, 12.4), R('hy_leather', -2.3, 10.6)],
-    plaza: [M(2.4, -1.6), M(-4.4, -1.6), M(3.2, 3.2), M(-4.0, 3.2), M(2.0, -2.6)], well: [R('well', -2.7, -0.3), R('well', 0.7, -0.6)], gate: [R('paifang', -3.6, 13.5), R('paifang', 1.6, 13.5)], board: [R('notice_board', 1.6, -2.2), R('notice_board', 1.8, -1.2)], story: [M(-4.6, -0.6)],
+    plaza: [M(2.4, -1.6), M(-4.4, -1.6), M(3.2, 3.2), M(-4.0, 3.2), M(2.0, -2.6)], well: [R('well', -2.7, -0.3), R('well', 0.7, -0.6)], gate: [R('paifang', -3.6, 13.5), R('paifang', 1.6, 13.5)], board: [R('notice_board', 1.6, -2.2), R('notice_board', 1.8, -1.2)],
   };
-  const sh = (L, dx, dz) => L.map((c) => [c[0] + dx, c[1] + dz].concat(c.slice(2)));
-  A.crowd = sh(A.crowd.filter((c) => c[4] === 'story'), -1.9, -1.2).map((c) => M(c[0], c[1]).concat(c.slice(2)))
-    .concat([R('forgeshed', 15.4, 8.0).concat(['side:hatman:0', 'day|dusk', 'mule']), R('forgeshed', 16.8, 8.1).concat(['beast:mule:0', 'day|dusk', 'mule']),
-      [k2.x + 1.0, k2.z + 2.1, 'squat:kiln:1', '', 'kiln', [900, 2]], [k1.x + 1.2, k1.z + 2.2, 'carry:kiln', '!night', 'kiln'], M(6.6, -9.6).concat(['pole:kiln:1', '!night', 'pole', [650, 2]]),
-      [tb.x - 1.3, tb.z + 1.5, 'sitlow:soldier', '', 'toll', [2900, 2]], [tb.x + 1.2, tb.z + 1.5, 'sit:soldier:0', '!night', 'toll'], [tb.x + 1.0, tb.z + 1.7, 'lie:soldier', 'night', 'toll']]);
-  A.timed = [['story', [['stool'].concat(M(-3.1, -1.15))]], ['!night', [['stool', tb.x + 1.2, tb.z + 1.45]]]];
+  A.crowd = [R('forgeshed', 15.4, 8.0).concat(['side:hatman:0', 'day|dusk', 'mule']), R('forgeshed', 16.8, 8.1).concat(['beast:mule:0', 'day|dusk', 'mule']),
+    [k2.x + 1.0, k2.z + 2.1, 'squat:kiln:1', '', 'kiln', [900, 2]], [k1.x + 1.2, k1.z + 2.2, 'carry:kiln', '!night', 'kiln'], M(6.6, -9.6).concat(['pole:kiln:1', '!night', 'pole', [650, 2]]),
+    [tb.x - 1.3, tb.z + 1.5, 'sitlow:soldier', '', 'toll', [2900, 2]], [tb.x + 1.2, tb.z + 1.5, 'sit:soldier:0', '!night', 'toll'], [tb.x + 1.0, tb.z + 1.7, 'lie:soldier', 'night', 'toll']];
+  A.timed = [['!night', [['stool', tb.x + 1.2, tb.z + 1.45]]]];
   // 鎮外那兩處的互動物件（js/ui_local3d_hit.js）：位置跟著棚戶、稅卡
   const I = SD.INTER.huiyao, mv = (p, dx, dz) => [p[0] + dx, p[1] + dz];
   const g12 = I.gd12, dg = [hut.x + 12.1, hut.z + 5.4];   // 舊棚戶在 (−12.1, −5.4)

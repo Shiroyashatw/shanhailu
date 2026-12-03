@@ -241,13 +241,14 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
 
   // ================= SPEC-CHILD：名單掃描 =================
   const sc = await ev(page, `const kidsAsRes = () => { const out = []; const Pp = P(); Object.values(Pp).forEach((p) => { if (N.isKid(p) && p.town === 'huiyao') { p.met = 3; setRl(p, 20); out.push(p); } }); return out; };
+    window.SHL_CHILD.materialize('huiyao'); // redoA1-6：原本灰窯名冊裡的孩子是乞兒（孩童位）；乞兒拿掉了，先實體化一個灰窯的孩子
     const kids = kidsAsRes(); const tgt = kids.length; const adult = resident('huiyao');
     const r1 = N.scanList('recommend', () => B2.recCands('huiyao'), 20);
     const r2 = N.scanList('kill', () => Object.keys(D.BUILDINGS).map((b) => D.BUILDINGS[b].npc).filter(Boolean).map((npc) => N.holderOf(npc)).filter((p) => p && N.canTarget('kill', p).ok), 5);
     const r3 = N.scanList('expose', () => { const Pp = P(); Object.values(Pp).forEach((p) => { if (p.seat) N.relSet(p, (r) => { r[4] |= R.FLAG.dirt; }, 'test', { quiet: true }); }); return ['hy_board', 'dy_market', 'px_board', 'dy_tower'].flatMap((b) => B2.accusable(b)); }, 3);
-    const beg = H('seat_hy_beggar'), kidNight = N.canTarget('kill', beg).ok;
-    return { tgt, r1, r2, r3, kidNight, gate: [N.canTarget('bribe', beg).ok, N.canTarget('expose', beg).ok, N.canTarget('recommend', beg).ok] };`);
-  check('[SPEC-CHILD] 舉薦、下手、告發的名單用 pickable，scanList 掃過沒有孩童；乞兒（孩童位）不能被殺、送禮、告發、舉薦', sc.r1.ok && sc.r1.people > 0 && sc.r2.ok && sc.r3.ok && sc.r3.people > 0 && !sc.kidNight && sc.gate.every((x) => !x), sc);
+    const beg = kids[0], kidNight = N.canTarget('kill', beg).ok; // redoA1-6：原本拿乞兒（孩童位）當對象，改拿這個孩子
+    return { tgt, r1, r2, r3, kidNight, isKid: N.isKid(beg), noBeggar: D.SEATS.seat_hy_beggar === undefined && !H('seat_hy_beggar'), gate: [N.canTarget('bribe', beg).ok, N.canTarget('expose', beg).ok, N.canTarget('recommend', beg).ok] };`);
+  check('[SPEC-CHILD] 舉薦、下手、告發的名單用 pickable，scanList 掃過沒有孩童；鎮上的孩子不能被殺、送禮、告發、舉薦；沒有乞兒孩童位', sc.r1.ok && sc.r1.people > 0 && sc.r2.ok && sc.r3.ok && sc.r3.people > 0 && sc.tgt > 0 && sc.isKid && !sc.kidNight && sc.gate.every((x) => !x) && sc.noBeggar, sc);
 
   check('console 0 error', consoleErrors.length === 0, consoleErrors.slice(0, 5));
   // ================= [合併] DEV-HAND 的搶櫃、迷昏帶走掛在夜裡上門（SPEC-EVIL 6.2、6.7） =================

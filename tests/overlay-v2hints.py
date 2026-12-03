@@ -59,8 +59,8 @@ def main():
         rows.append('%-28s AD %-10s 實機 %-10s 差 %-6s %s' % (name, a, b, d, note))
     row('人物外框 暗環寬（px）', adr_p[0], lr_p[0], '各 1 低解析 px＝DIV 3')
     row('人物外框 亮環寬（px）', adr_p[1], lr_p[1])
-    row('人物外框 外緣寬（px）', ad_p[2] - ad_p[0], lp[2] - lp[0], 'AD 示意立牌 vs 實機說書人（不同人，輪廓不同）')
-    row('人物外框 外緣高（px）', ad_p[3] - ad_p[1], lp[3] - lp[1], '同上；實機外框下緣被名牌 DOM（灰窯說書人）蓋住一截，不是 3 的倍數是這個原因')
+    row('人物外框 外緣寬（px）', ad_p[2] - ad_p[0], lp[2] - lp[0], 'AD 示意立牌 vs 實機老礦工（不同人，輪廓不同）')
+    row('人物外框 外緣高（px）', ad_p[3] - ad_p[1], lp[3] - lp[1], '同上；實機外框下緣若被名牌 DOM（老礦工）蓋住一截，就不是 3 的倍數')
     row('貨品框 暗環寬（px）', adr_g[0], lr_g[0], '')
     row('貨品框 亮環寬（px）', adr_g[1], lr_g[1], '')
     row('貨品框 外緣寬（px）', ad_g[2] - ad_g[0], lg[2] - lg[0], 'AD 是 20×14 低解析格的示意框；實機沿點擊框 %dx%d＋兩側各 6' % (round(rect['goods'][2]), round(rect['goods'][3])))
@@ -82,7 +82,7 @@ def main():
     s = 390 / can.width; can.resize((390, max(1, round(can.height * s))), Image.NEAREST).save(os.path.join(OUT, 'overlay_390x844.png'))
     txt = ['疊圖：實機 1280×720（?art=3e，DIV 3；人物用 hover_person_canvas.png＝同一幀把提示 DOM 層藏起來，只留畫布上的外框，免得腳下橢圓環同色混進量測）對 AD 定稿 hover-colors-v2.png（放大 3×＝DIV 3 螢幕 px；格：室內 0.55 × 鐵鋪地板）',
            'AD 範例來源：' + REF, '圖：overlay_ad_vs_live.png（每組三格：AD｜實機｜50% 疊圖，再放大 2 倍看格子）；overlay_390x844.png＝同一張縮到 390 寬（縮放結果，不是目標版面）', ''] + rows + ['',
-           '結論：雙色寬度與順序（外暗內亮、各 3 px）與 AD 一致；外緣尺寸差來自示意物件本身不同（AD 示意立牌／示意貨框 vs 實機說書人／點擊框），不是描邊規則的差。']
+           '結論：雙色寬度與順序（外暗內亮、各 3 px）與 AD 一致；外緣尺寸差來自示意物件本身不同（AD 示意立牌／示意貨框 vs 實機老礦工／點擊框），不是描邊規則的差。']
     open(os.path.join(OUT, 'overlay.txt'), 'w').write('\n'.join(txt) + '\n'); print('\n'.join(txt))
 
 if __name__ == '__main__':

@@ -273,7 +273,7 @@ window.SHL_NPCB = (function () {
     const t = famTier(p.rl[0]); return t === 'known' || t === 'old' ? { add: 0, mul: C.PRICE[t] } : null;
   }
   const relNoSign = (npc) => { const p = find(npc); return alive(p) && rlOf(p)[2] >= 1; };
-  // 傳聞：仇家不賣；熟人（茶攤主、說書人、乞兒）每日多一則免費
+  // 傳聞：仇家不賣；熟人（茶攤主）每日多一則免費
   function relRumor(npc) {
     const p = find(npc); if (!alive(p)) return null;
     if (rlOf(p)[2] >= 1) return { none: true, who: nameOf(p) };

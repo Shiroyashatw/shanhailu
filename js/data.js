@@ -338,7 +338,7 @@ window.SHL_DATA = (function () {
   // ---------- 城鎮與驛站：平面圖上的建築與路人 ----------
   // plan＝平面圖場景 id（js/scenes_town.js）；price＝引用哪套行情；board＝有委託板；tide＝會被獸潮襲擊
   const PLACES = {
-    huiyao: { plan: 'plan_huiyao', price: 'huiyao', desc: '礦窯小鎮。煤灰落在每一片屋瓦上。', buildings: ['hy_market', 'hy_inn', 'hy_apoth', 'hy_smith', 'hy_board', 'hy_shrine', 'hy_leather'], street: ['np_aman', 'np_story', 'np_miner'], board: 'hy_board', tide: true },
+    huiyao: { plan: 'plan_huiyao', price: 'huiyao', desc: '礦窯小鎮。煤灰落在每一片屋瓦上。', buildings: ['hy_market', 'hy_inn', 'hy_apoth', 'hy_smith', 'hy_board', 'hy_shrine', 'hy_leather'], street: ['np_miner'], board: 'hy_board', tide: true },
     duyin: { plan: 'plan_duyin', price: 'duyin', desc: '邊關。牆外就是紅霧起的方向。', buildings: ['dy_market', 'dy_inn', 'dy_smith', 'dy_apoth', 'dy_board', 'dy_tower'], street: ['np_refugee'], board: 'dy_board', tide: true },
     poxiao: { plan: 'plan_poxiao', price: 'duyin', desc: '破曉軍團的營地。旗上繡著半個日頭。', buildings: ['px_drill', 'px_quarter', 'px_medic', 'px_board'], street: ['np_wounded', 'np_recruit'], board: 'px_board' },
     yizhan: { plan: 'plan_yizhan', price: 'huiyao', desc: '官道上的驛站。來往的人在這裡喝一碗茶。', buildings: ['yz_tea', 'yz_peddler'], street: [] },
@@ -404,8 +404,6 @@ window.SHL_DATA = (function () {
     np_zhang: { name: '駝背張', title: '茶攤老闆' }, np_ma: { name: '馬六', title: '天星行商' },
     np_bone: { name: '撿骨師', title: '', codex: ['c_bonepicker'] }, np_chiya: { name: '赤鴉', title: '鴉首', codex: ['c_crow', 'c_chiya'] },
     np_pijiang: { name: '皮匠', title: '皮匠鋪' }, np_lietou: { name: '獵頭', title: '山獵盟獵棚' }, // DEV-HUNT
-    np_aman: { name: '阿滿', title: '賣傳聞的乞兒', fig: 'fig_child', act: 'rumor' },
-    np_story: { name: '灰窯說書人', title: '', fig: 'fig_elder', codex: ['c_geo', 'c_gods'] },
     np_miner: { name: '老礦工', title: '', fig: 'fig_man', codex: ['c_fall'] },
     np_refugee: { name: '難民婦人', title: '尋人難民', fig: 'fig_woman', quest: 'b_refugee', codex: ['c_kiln'] },
     np_wounded: { name: '傷兵', title: '破曉軍團', fig: 'fig_soldier', codex: ['c_army'] },
