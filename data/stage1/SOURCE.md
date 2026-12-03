@@ -54,3 +54,14 @@ v2 大關② layout80b（2026-12-03）從 commit `b0149326142acb7894f1935011a694
 | textures/smith_a7_t1_{bar_bundle,blade_blank,sword_blank}.png、smith_a7_t2_{同三件}.png | 同名 |
 
 `SHA256SUMS` 與 12 張 `@4x.png`（給人看的放大版，遊戲不用）放 `docs/handoff/layout80b/smith-2d/`。CI：`tools/ci/stage1-data.sh` 的 TA5 段逐位元比對 24 檔。
+
+v2 大關② layout80c（2026-12-03）從 commit `17c1023229d5e2fbe38f5cc0875cf39bfb4be489`（`tools/stage1/layout80c/`）與 `7e46b12047dc087faad906caaf7070ef5038e751`（`tools/stage1/layout80c/v2.2.1/`）複製（同分支，add-only 快轉提交；複製前後用兩處的 `SHA256SUMS` 驗過）：
+
+| 這裡 | TA 原路徑 | 備註 |
+|---|---|---|
+| town-v2-80x96.json | layout80c/town-v2-80x96.json（v2.0.5） | 逐位元；v2.0.4 舊版複本移到 `docs/handoff/layout80/town-v2-80x96.json` |
+| stage1-params.json | layout80c/stage1-params-v1.2.5.json（1.2.5） | 逐位元 |
+| interior-smith-v2.2.json | layout80c/v2.2.1/interior-smith-v2.2.json（2.2.1） | **只改了兩個 mat**：`parts_new.display_2x3_v1／display_2x2_v1` 的 `dt_top` 由 `plank_light` 改 `plank_dark`（light-shadow-spec v1.11）；TA 原版放 `docs/handoff/layout80c/ref/`；v2.2.0 舊版複本 `docs/handoff/layout80/interior-smith-v2.2.json` |
+| furniture-parts.json | （f8d88ae specs/furniture-parts.json） | **只改了一個 mat**：`parts.counter_v1` 的 `counter_top` 由 `plank_light` 改 `plank_dark`（v1.11）；TA 原版放 `docs/handoff/layout80c/ref/` |
+
+CI：`tools/ci/stage1-data.sh` 的 TA6 段逐位元比對；改過 mat 的兩個檔用 `tools/ci/json-only-diff.py` 檢查跟 ref/ 只差列出的欄位。參考資料（執行期不讀）放 `docs/handoff/layout80c/`：HANDOFF-engineer.md、town-v2-validate.json、town-v2-paths.csv、town-v2-whistle18.csv、town-v2-80x96.png、t2_edge.json、light-shadow-spec-v1.11.md、INTERIOR-DRESSING.md（v2.2.1 版）、decor_light/（TA 的補丁與量測腳本）。

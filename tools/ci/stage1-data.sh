@@ -36,14 +36,12 @@ echo "data/stage1：stage1-params.json 跟 TA $TA3 params/stage1-params-v1.2.jso
 # v2 大關② layout80：灰窯 80×96 版面（v2.0.4）與鐵鋪室內 v2.2（TA 89beabd，add-only）
 TA4=89beabd044ad7d1cdf70a4a1901aa19a348a909f
 git cat-file -e "$TA4^{commit}" 2>/dev/null || git fetch -q origin assets/stage1-ta-2026-12-02
-for f in town-v2-80x96.json interior-smith-v2.2.json; do
-  git show "$TA4:tools/stage1/town-layout-v2/$f" | cmp - "data/stage1/$f" || { echo "data/stage1/$f 跟 TA $TA4 town-layout-v2/$f 不同"; exit 1; }
-done
-for f in HANDOFF-engineer.md town-v2-validate.json town-v2-80x96.png interior-smith-dressing-12x10-v2.2.png INTERIOR-DRESSING.md ask-dev-gather.txt loc-gd11-v0.1.md loc-gd11-v0.1.csv; do
+# layout80c 起 data/stage1 換成新版（v2.0.5、v2.2.1，見下面 TA6 段）；89beabd 的舊版原樣留在 docs/handoff/layout80/，這裡改比對那份複本
+for f in town-v2-80x96.json interior-smith-v2.2.json HANDOFF-engineer.md town-v2-validate.json town-v2-80x96.png interior-smith-dressing-12x10-v2.2.png INTERIOR-DRESSING.md ask-dev-gather.txt loc-gd11-v0.1.md loc-gd11-v0.1.csv; do
   git show "$TA4:tools/stage1/town-layout-v2/$f" | cmp - "docs/handoff/layout80/$f" || { echo "docs/handoff/layout80/$f 跟 TA $TA4 不同"; exit 1; }
 done
-python3 -c "import json,sys;v=json.load(open('data/stage1/town-v2-80x96.json'))['version'];sys.exit(0 if v=='2.0.4' else 'town-v2-80x96.json version '+v)"
-echo "data/stage1：80×96 版面 v2.0.4、鐵鋪室內 v2.2 跟 TA $TA4 相同"
+python3 -c "import json,sys;v=json.load(open('docs/handoff/layout80/town-v2-80x96.json'))['version'];sys.exit(0 if v=='2.0.4' else 'layout80/town-v2-80x96.json version '+v)"
+echo "docs/handoff/layout80：80×96 版面 v2.0.4、鐵鋪室內 v2.2.0（舊版複本）跟 TA $TA4 相同"
 # v2 大關② layout80b：鐵鋪 2D 裝飾定稿（AD smith-interior-2d/final；b014932，add-only）。遊戲用原尺寸 12 張；@4x 與 SHA256SUMS 只供人看
 TA5=b0149326142acb7894f1935011a6941c20c13164
 git cat-file -e "$TA5^{commit}" 2>/dev/null || git fetch -q origin assets/stage1-ta-2026-12-02
@@ -57,3 +55,18 @@ while read -r _ f; do
 done < docs/handoff/layout80b/smith-2d/SHA256SUMS
 [ "$n5" = 24 ] || { echo "鐵鋪 2D 應有 24 檔，比對了 $n5"; exit 1; }
 echo "data/stage1/textures：鐵鋪 2D 裝飾 12 張（＋@4x 12 張）跟 TA $TA5 相同"
+# v2 大關② layout80c：灰窯 80×96 v2.0.5（T2_edge 80×96 座標）、params 1.2.5（decor_unlit、plank_dark）、鐵鋪室內 v2.2.1（N 架 pick_cells 改架前格）
+# TA 17c1023（layout80c/）＋7e46b12（layout80c/v2.2.1/），都是 add-only
+TA6=17c1023229d5e2fbe38f5cc0875cf39bfb4be489 TA7=7e46b12047dc087faad906caaf7070ef5038e751
+git cat-file -e "$TA7^{commit}" 2>/dev/null || git fetch -q origin assets/stage1-ta-2026-12-02
+P6=tools/stage1/layout80c
+git show "$TA6:$P6/town-v2-80x96.json" | cmp - data/stage1/town-v2-80x96.json || { echo "data/stage1/town-v2-80x96.json 跟 TA $TA6 不同"; exit 1; }
+for f in HANDOFF-engineer.md town-v2-validate.json town-v2-paths.csv town-v2-whistle18.csv town-v2-80x96.png t2_edge.json light-shadow-spec-v1.11.md; do
+  git show "$TA6:$P6/$f" | cmp - "docs/handoff/layout80c/$f" || { echo "docs/handoff/layout80c/$f 跟 TA $TA6 不同"; exit 1; }
+done
+for f in $(git ls-tree -r --name-only "$TA6" "$P6/decor_light/" | sed "s#^$P6/##"); do   # TA 的量測腳本與補丁（參考，不執行）
+  git show "$TA6:$P6/$f" | cmp - "docs/handoff/layout80c/$f" || { echo "docs/handoff/layout80c/$f 跟 TA $TA6 不同"; exit 1; }
+done
+for f in INTERIOR-DRESSING.md; do git show "$TA7:$P6/v2.2.1/$f" | cmp - "docs/handoff/layout80c/$f" || { echo "docs/handoff/layout80c/$f 跟 TA $TA7 v2.2.1 不同"; exit 1; }; done
+python3 -c "import json,sys;v=json.load(open('data/stage1/town-v2-80x96.json'))['version'];sys.exit(0 if v=='2.0.5' else 'town-v2-80x96.json version '+v)"
+echo "data/stage1：80×96 v2.0.5 跟 TA $TA6 相同"
