@@ -107,13 +107,15 @@ const OUT = {};   // 證據用的數字（SHL_EVID 時寫檔）
   const endOk = E.railings.every((r) => { const P = posts(r.side), a = P[0].center, b = P[P.length - 1].center; return a[0] === r.from_world[0] && a[2] === r.from_world[1] && b[0] === r.to_world[0] && b[2] === r.to_world[1]
     && rails(r.side).every((q) => Math.abs(Math.max(...q.size) - r.length) < 1e-9 && q.center[0] === (r.from_world[0] + r.to_world[0]) / 2 && q.center[2] === (r.from_world[1] + r.to_world[1]) / 2); });
   OUT.t2 = { mesh: t2 && { n: t2.n, tris: t2.tris, mat: t2.mat }, railings: E.railings.map((r) => ({ side: r.side, from: r.from_world, to: r.to_world, posts: posts(r.side).map((q) => q.center), rails: rails(r.side).map((q) => ({ c: q.center, size: q.size })) })) };
-  check('(1b) 80×96 畫 T2_edge：1 個 mesh（同室內家具 atlas 材質（Lambert））、3 段欄杆 S／E_n／E_s，沒有坡邊件（JSON 沒給坡邊座標）', t2 && t2.n === 1 && t2.sameAtlas && E.railings.length === 3 && !t2.pieces.some((q) => /slope/.test(q.name)), t2 && { n: t2.n, tris: t2.tris, pieces: t2.pieces.length });
+  // tafix：v2.0.7 補了坡邊座標，坡邊件併進同一 mesh（由 v2tafix 驗）；這裡改成「除了 JSON 的 W、N 坡邊之外沒有別的坡邊件」
+  check('(1b) 80×96 畫 T2_edge：1 個 mesh（同室內家具 atlas 材質（Lambert））、3 段欄杆 S／E_n／E_s，坡邊件只有 v2.0.7 slopes 的 W、N（tafix 前：沒有坡邊件）', t2 && t2.n === 1 && t2.sameAtlas && E.railings.length === 3 && t2.pieces.filter((q) => /slope/.test(q.name)).map((q) => q.name).join() === 't2_slope_W,t2_slope_N', t2 && { n: t2.n, tris: t2.tris, pieces: t2.pieces.length });
   check('(1b) 每段第一根／最後一根柱心＝JSON from_world／to_world；兩根橫木長＝length、中心＝兩端中點', endOk, OUT.t2.railings.map((r) => r.side + ' ' + r.from + '→' + r.to + ' 柱 ' + r.posts.length));
   check('(1b) S 邊 7 柱（JSON posts 7）、E_n／E_s 各 2 柱（JSON 沒寫，取兩端）；柱徑 0.08、橫木 0.06、高 0.60（柱頂＝台基頂 0.54＋0.60）', posts('S').length === 7 && posts('E_n').length === 2 && posts('E_s').length === 2
-    && t2.pieces.every((q) => (/post/.test(q.name) ? q.size[0] === 0.08 && q.size[2] === 0.08 && Math.abs(q.size[1] - 0.6) < 1e-9 && Math.abs(q.center[1] + q.size[1] / 2 - (0.54 + 0.6)) < 1e-9 : q.size.filter((v) => v === 0.06).length === 2)), { y0: t2.H });
+    && t2.pieces.filter((q) => /^t2_rail_/.test(q.name)).every((q) => (/post/.test(q.name) ? q.size[0] === 0.08 && q.size[2] === 0.08 && Math.abs(q.size[1] - 0.6) < 1e-9 && Math.abs(q.center[1] + q.size[1] / 2 - (0.54 + 0.6)) < 1e-9 : q.size.filter((v) => v === 0.06).length === 2)), { y0: t2.H });
   // 門前 (13,41)、石階 S2 (13,40–42)＝世界 x −27、z −8..−5：沒有任何欄杆件跨進這段
   // 柱心在端點上（JSON from／to），柱本身半徑 0.04 會跨過端點：只看柱心與橫木的長度方向範圍
-  const inGap = t2.pieces.filter((q) => { const along = /_post/.test(q.name) ? 0 : q.size[2] / 2; return q.center[0] > -27.5 && q.center[0] < -26.5 && q.center[2] + along > -8 + 1e-9 && q.center[2] - along < -5 - 1e-9; });
+  const inGap = t2.pieces.filter((q) => { if (q.type === 'mesh') return q.verts.some((v) => v[0] > -27.5 && v[0] < -26.5 && v[2] > -8 + 1e-9 && v[2] < -5 - 1e-9);   // tafix：坡邊件（mesh）看頂點
+    const along = /_post/.test(q.name) ? 0 : q.size[2] / 2; return q.center[0] > -27.5 && q.center[0] < -26.5 && q.center[2] + along > -8 + 1e-9 && q.center[2] - along < -5 - 1e-9; });
   check('(1b) 東中段 r40–42（石階 S2＋門前 (13,41)，世界 z −8..−5）沒有欄杆件', !inGap.length && LY.stairs.find((s) => s.id === 'S2').cells.every((c) => c[0] === 13 && c[1] >= 40 && c[1] <= 42), inGap.map((q) => q.name));
   // 不佔格：遊戲的可走判斷（okCell）在台基周圍 c0–20、r34–50 每一格都跟 JSON occupancy 一致；4 向 BFS 的圈長、paths 在 Node 那段已驗
   const occ = await ev(p, () => { const M = window.SHL_LOCAL3D._move, L = window.SHL_LOCAL3D._x.cur().W.A.lay44.occupancy, bad = []; for (let r = 34; r <= 50; r++) for (let c = 0; c <= 20; c++) { const j = '.st'.includes(L[r][c]) && L[r][c] !== 't'; if (!!M.okCell(c, r) !== j) bad.push([c, r, L[r][c], M.okCell(c, r)]); } return bad; });

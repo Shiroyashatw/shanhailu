@@ -12,7 +12,8 @@ const results = [], OUT = {};
 const check = (name, ok, detail) => { results.push(!!ok); console.log((ok ? 'PASS' : 'FAIL') + '  ' + name + (detail !== undefined ? '  — ' + (typeof detail === 'string' ? detail : JSON.stringify(detail)) : '')); };
 const noProbe = () => { let v; Object.defineProperty(window, 'SHL_STAGE3D', { configurable: true, get: () => v, set: (x) => { x.probe = () => {}; v = x; } }); };
 const J = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')), eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-const LY = J('docs/handoff/gdtown2/ref/town-v2-80x96.json'), OLD   // tafix：data 換成 v2.0.7；這支測的是 gdtown2 那次同步（2.0.5→2.0.6），改讀 v2.0.6 複本（ae8a9ec 逐位元），斷言不動 = J('docs/handoff/layout80c/ref/town-v2-80x96.json');
+// tafix：data 換成 v2.0.7；這支測的是 gdtown2 那次同步（2.0.5→2.0.6），改讀 v2.0.6 複本（ae8a9ec 逐位元），斷言不動
+const LY = J('docs/handoff/gdtown2/ref/town-v2-80x96.json'), OLD = J('docs/handoff/layout80c/ref/town-v2-80x96.json');
 const IA = (id) => LY.interactables.find((q) => q.id === id), PRP = (id) => LY.props.find((q) => q.id === id);
 const CAMP8 = ['gd12', 'gd11'].flatMap((s) => ['fire', 'wood', 'look', 'track0'].map((k) => s + ':' + k));
 const STOVES = [['gd11:cookstove', 'gd11_cookstove', [70, 89], [70, 88], 0.78, 68], ['gd11:medstove', 'gd11_medstove', [67, 92], [68, 92], 0.92, 124]];
