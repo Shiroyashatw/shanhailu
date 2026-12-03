@@ -32,3 +32,12 @@ v2 大關② 第四輪（2026-12-03）`stage1-params.json` 改從 commit `9232ee
 
 `forge-config.json` 不是 TA 的檔：是工程佔位設定（偷的成功率、罰則、字樣、音效事件名），見 PR #52。
 執行期不讀 `contrast-results.json`（TA README：驗收報告）。
+
+v2 大關② layout80（2026-12-03）從 commit `89beabd044ad7d1cdf70a4a1901aa19a348a909f`（同分支，add-only 快轉提交）原樣複製兩個檔；`?art=3e` 灰窯鎮預設改用 80×96，`&lay=44` 仍用 44×36：
+
+| 這裡 | TA 原路徑 |
+|---|---|
+| town-v2-80x96.json（version 2.0.4，blob 059c124） | town-layout-v2/town-v2-80x96.json |
+| interior-smith-v2.2.json（blob ba141e2） | town-layout-v2/interior-smith-v2.2.json |
+
+參考資料（只供人讀，執行期不讀）放 `docs/handoff/layout80/`：HANDOFF-engineer.md、town-v2-validate.json、town-v2-80x96.png、interior-smith-dressing-12x10-v2.2.png、INTERIOR-DRESSING.md、ask-dev-gather.txt、loc-gd11-v0.1.md／.csv（同路徑原樣）。

@@ -33,3 +33,14 @@ TA3=9232eed7b4cb4a60911f6f65b287a9d76bb72eb4
 git cat-file -e "$TA3^{commit}" 2>/dev/null || git fetch -q origin assets/stage1-ta-2026-12-02
 git show "$TA3:tools/stage1/params/stage1-params-v1.2.json" | cmp - data/stage1/stage1-params.json || { echo "data/stage1/stage1-params.json 跟 TA $TA3 params/stage1-params-v1.2.json 不同"; exit 1; }
 echo "data/stage1：stage1-params.json 跟 TA $TA3 params/stage1-params-v1.2.json 相同"
+# v2 大關② layout80：灰窯 80×96 版面（v2.0.4）與鐵鋪室內 v2.2（TA 89beabd，add-only）
+TA4=89beabd044ad7d1cdf70a4a1901aa19a348a909f
+git cat-file -e "$TA4^{commit}" 2>/dev/null || git fetch -q origin assets/stage1-ta-2026-12-02
+for f in town-v2-80x96.json interior-smith-v2.2.json; do
+  git show "$TA4:tools/stage1/town-layout-v2/$f" | cmp - "data/stage1/$f" || { echo "data/stage1/$f 跟 TA $TA4 town-layout-v2/$f 不同"; exit 1; }
+done
+for f in HANDOFF-engineer.md town-v2-validate.json town-v2-80x96.png interior-smith-dressing-12x10-v2.2.png INTERIOR-DRESSING.md ask-dev-gather.txt loc-gd11-v0.1.md loc-gd11-v0.1.csv; do
+  git show "$TA4:tools/stage1/town-layout-v2/$f" | cmp - "docs/handoff/layout80/$f" || { echo "docs/handoff/layout80/$f 跟 TA $TA4 不同"; exit 1; }
+done
+python3 -c "import json,sys;v=json.load(open('data/stage1/town-v2-80x96.json'))['version'];sys.exit(0 if v=='2.0.4' else 'town-v2-80x96.json version '+v)"
+echo "data/stage1：80×96 版面 v2.0.4、鐵鋪室內 v2.2 跟 TA $TA4 相同"
