@@ -1,5 +1,5 @@
 /* 《山海錄》layout80b 截圖與量測證據（PR #58；SwiftShader 無頭 Chromium、1280×720）→ docs/evidence/v2-layout80b/
- * 用法：node tests/evidence-v2layout80b-shots.js
+ * 用法：node tests/evidence-v2layout80b-shots.js　（SHOTS_OUT＝別的輸出資料夾；gdtown 用 SHOTS_ONLY=base SHOTS_OUT=docs/evidence/v2-gdtown 重量基準）
  * (A) 基準：不帶 3e（&art=3&fx=0）灰窯鎮 5 個時刻，HEAD 對新基準（tests/lib-base.js）逐像素數差 → baseline.txt（要 0 px）。
  * (4) 影子：7 棟 × 晨 6:00／白天 10:00／黃昏 18:12／夜 22:00 → shadow_<棟>_<時段>.png；數字量法見 shadowGap()（只在這支腳本暫時換材質與燈，量完還原）。
  * (4) 全鎮俯瞰：只在這支腳本裡把正交鏡頭放大（ortho 64、拿掉 camBox、關霧、near −300）→ overview_{day,dusk,night}.png；遊戲裡玩家不能拉遠。
@@ -11,7 +11,7 @@ const fs = require('fs'), path = require('path'), http = require('http');
 const { execSync, execFileSync } = require('child_process');
 const { chromium } = require('playwright');
 const { baseTree } = require('./lib-base');
-const ROOT = path.resolve(__dirname, '..'), OUT = path.join(ROOT, 'docs/evidence/v2-layout80b'), PREV = path.join(ROOT, 'docs/handoff/layout80/interior-smith-dressing-12x10-v2.2.png');
+const ROOT = path.resolve(__dirname, '..'), OUT = process.env.SHOTS_OUT ? path.resolve(process.env.SHOTS_OUT) : path.join(ROOT, 'docs/evidence/v2-layout80b'), PREV = path.join(ROOT, 'docs/handoff/layout80/interior-smith-dressing-12x10-v2.2.png');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.json': 'application/json' };
 const serve = (rev) => new Promise((res) => { const cache = {}; const s = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html'; const rel = p.slice(1);
   try { if (!(rel in cache)) cache[rel] = rev ? execSync('git show ' + rev + ':' + rel, { cwd: ROOT, maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] }) : fs.readFileSync(path.join(ROOT, rel)); } catch (e) { r.writeHead(404); return r.end(); }

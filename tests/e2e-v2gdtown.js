@@ -71,8 +71,9 @@ const SEEDS = Array.from({ length: 12 }, (_, i) => i + 1);
   // 一次真的點：從 4 格外點柴的框 → 走過去 → 撿柴 → 還在灰窯街上、主角站在柴的格
   const w0 = cellOf('gd12:wood'); await tp(p, w0[0] + 3, w0[1]);
   await ev(p, () => { const S = window.SHL.state; S.t = Math.floor(S.t / 1440) * 1440 + 600; window.SHL._k.emit(); });
+  await shot(p, 'town_gd12:wood_1before');   // 主角在 3 格外，真的點框
   const box = await p.locator('[data-testid="gdt-gd12:wood"]').boundingBox(); await p.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-  await until(p, () => window.SHL_LOCAL3D._camp.last, 20000); await p.waitForTimeout(500);
+  await until(p, () => window.SHL_LOCAL3D._camp.last, 20000); await p.waitForTimeout(500); await shot(p, 'town_gd12:wood_3after');
   const r0 = await ev(p, () => { const S = window.SHL.state; return { last: window.SHL_LOCAL3D._camp.last, scene: S.scene, loc: S.loc, cell: window.SHL_LOCAL3D._move.pcCell(), log: S.log[S.log.length - 1].text, siteHome: S.siteHome || null }; });
   check('(1) 真的點柴的框：走到 (' + w0.join(',') + ') 才撿；做完 scene town、loc huiyao、主角留在那一格', r0.last.ok && r0.scene === 'town' && r0.loc === 'huiyao' && r0.cell.join() === w0.join() && /撿了 \d 根/.test(r0.log) && !r0.siteHome, r0);
   // 逐件：站上互動格（前）→ 觸發（後）；截圖
