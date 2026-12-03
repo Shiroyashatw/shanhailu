@@ -46,8 +46,9 @@ const OUT = {};   // 證據用的數字（SHL_EVID 時寫檔）
 {
   const ST = new Set(IN.walk.cells.map(([i, j]) => i + ',' + j)), NPC = new Set(IN.npcs.map((q) => (q.cell_grid[0] - 63) + ',' + (q.cell_grid[1] - 38)));
   const loc = (c) => [c[0] - 63, c[1] - 38], adj = (c) => [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [c[0] + a, c[1] + b]);
-  // 1de5e6b 的舊邏輯（JSON 不可站時的後備）：貨位自己那格的四向相鄰、可站、不是 NPC 格
-  const oldPick = (g) => adj(loc(g.cell_grid)).filter((q) => ST.has(q.join()) && !NPC.has(q.join()));
+  // 1de5e6b 的舊邏輯：v2.2.0 的 pick_cells 全站得上去就用 JSON（C1／W），否則後備＝貨位自己那格的四向相鄰、可站、不是 NPC 格（N1／N2）
+  const IN0 = J('docs/handoff/layout80/interior-smith-v2.2.json');
+  const oldPick = (g) => { const p0 = IN0.goods.find((q) => q.id === g.id).pick_cells_local; return p0.every((q) => ST.has(q.join())) ? p0 : adj(loc(g.cell_grid)).filter((q) => ST.has(q.join()) && !NPC.has(q.join())); };
   // 同一條規則套在整個架（pick_cells_v221.rule：「該貨位所屬家具格的四向相鄰、可走格」）
   const shelfPick = (g) => { const f = IN.furniture.find((q) => q.id === g.on), S = new Set(); f.cells_grid.forEach((c) => adj(loc(c)).forEach((q) => { if (ST.has(q.join())) S.add(q.join()); })); return Array.from(S).sort((a, b) => a.split(',')[1] - b.split(',')[1] || a.split(',')[0] - b.split(',')[0]); };
   const rows = IN.goods.map((g) => { const js = g.pick_cells_local.map((q) => q.join()); return { id: g.id, on: g.on, json: js, old: oldPick(g).map((q) => q.join()), shelf: shelfPick(g) }; });
@@ -56,8 +57,8 @@ const OUT = {};   // 證據用的數字（SHL_EVID 時寫檔）
   check('(1c) 室內 JSON version 2.2.1；N1 (6,1)(7,1)(8,1)、N2 (9,1)(10,1)；C1／W1-a／W2 跟 v2.2.0 相同', IN.version === '2.2.1' && ['N1-a', 'N1-b', 'N1-c'].every((id) => rows.find((r) => r.id === id).json.join(' ') === '6,1 7,1 8,1') && ['N2-a', 'N2-b'].every((id) => rows.find((r) => r.id === id).json.join(' ') === '9,1 10,1')
     && ['C1', 'W1-a', 'W2'].every((id) => eq(IN.goods.find((g) => g.id === id).pick_cells_grid, J('docs/handoff/layout80/interior-smith-v2.2.json').goods.find((g) => g.id === id).pick_cells_grid)));
   const neq = rows.filter((r) => r.json.join() !== r.old.join());
-  console.log('INFO  (1c) JSON pick_cells 對 1de5e6b 舊四向相鄰（貨位那格）：' + rows.map((r) => r.id + ' JSON[' + r.json.join(' ') + '] 舊[' + r.old.join(' ') + ']' + (r.json.join() === r.old.join() ? ' 同' : ' 不同')).join('；'));
-  check('(1c) N 架：JSON pick_cells ⊇ 1de5e6b 舊四向相鄰（舊的只取貨位那一格的相鄰；JSON 是整個架的架前格）——不等的列在 OUT.pick，以 JSON 為準', N.every((r) => r.old.every((q) => r.json.includes(q))), neq.map((r) => r.id + ':' + r.old.join(' ') + '→' + r.json.join(' ')));
+  console.log('INFO  (1c) v2.2.1 JSON pick_cells 對 1de5e6b 遊戲實際站位（C1／W 讀 v2.2.0 JSON；N 走四向相鄰後備）：' + rows.map((r) => r.id + ' JSON[' + r.json.join(' ') + '] 舊[' + r.old.join(' ') + ']' + (r.json.join() === r.old.join() ? ' 同' : ' 不同')).join('；'));
+  check('(1c) N 架：JSON pick_cells ⊇ 1de5e6b 舊四向相鄰（舊的只取貨位那一格的相鄰；JSON 是整個架的架前格）——不等的列在 OUT.pick，以 JSON 為準；C1／W 跟 1de5e6b 相同', N.every((r) => r.old.every((q) => r.json.includes(q))) && rows.filter((r) => !/^N/.test(r.id)).every((r) => r.json.join() === r.old.join()), neq.map((r) => r.id + ':' + r.old.join(' ') + '→' + r.json.join(' ')));
   check('(1c) v2.2.1 改的 5 個 N 貨位：JSON pick_cells ＝ 所屬架格的四向相鄰可走格（pick_cells_v221.rule；C1／W 沒改，不套這條）', N.every((r) => r.json.slice().sort().join() === r.shelf.slice().sort().join()), N.filter((r) => r.json.slice().sort().join() !== r.shelf.slice().sort().join()));
   console.log('INFO  (1c) C1 照同一條規則會多 (11,4)（櫃檯北端），JSON 沒列；C1 不在 v2.2.1 改動內，照 JSON：' + JSON.stringify(rows.find((r) => r.id === 'C1')));
   // 從門走到每一格（4 向 BFS，只走 walk.cells）
@@ -103,7 +104,7 @@ const OUT = {};   // 證據用的數字（SHL_EVID 時寫檔）
   const endOk = E.railings.every((r) => { const P = posts(r.side), a = P[0].center, b = P[P.length - 1].center; return a[0] === r.from_world[0] && a[2] === r.from_world[1] && b[0] === r.to_world[0] && b[2] === r.to_world[1]
     && rails(r.side).every((q) => Math.abs(Math.max(...q.size) - r.length) < 1e-9 && q.center[0] === (r.from_world[0] + r.to_world[0]) / 2 && q.center[2] === (r.from_world[1] + r.to_world[1]) / 2); });
   OUT.t2 = { mesh: t2 && { n: t2.n, tris: t2.tris, mat: t2.mat }, railings: E.railings.map((r) => ({ side: r.side, from: r.from_world, to: r.to_world, posts: posts(r.side).map((q) => q.center), rails: rails(r.side).map((q) => ({ c: q.center, size: q.size })) })) };
-  check('(1b) 80×96 畫 T2_edge：1 個 mesh（同室內家具 atlas、phong）、3 段欄杆 S／E_n／E_s，沒有坡邊件（JSON 沒給坡邊座標）', t2 && t2.n === 1 && t2.sameAtlas && E.railings.length === 3 && !t2.pieces.some((q) => /slope/.test(q.name)), t2 && { n: t2.n, tris: t2.tris, pieces: t2.pieces.length });
+  check('(1b) 80×96 畫 T2_edge：1 個 mesh（同室內家具 atlas 材質（Lambert））、3 段欄杆 S／E_n／E_s，沒有坡邊件（JSON 沒給坡邊座標）', t2 && t2.n === 1 && t2.sameAtlas && E.railings.length === 3 && !t2.pieces.some((q) => /slope/.test(q.name)), t2 && { n: t2.n, tris: t2.tris, pieces: t2.pieces.length });
   check('(1b) 每段第一根／最後一根柱心＝JSON from_world／to_world；兩根橫木長＝length、中心＝兩端中點', endOk, OUT.t2.railings.map((r) => r.side + ' ' + r.from + '→' + r.to + ' 柱 ' + r.posts.length));
   check('(1b) S 邊 7 柱（JSON posts 7）、E_n／E_s 各 2 柱（JSON 沒寫，取兩端）；柱徑 0.08、橫木 0.06、高 0.60（柱頂＝台基頂 0.54＋0.60）', posts('S').length === 7 && posts('E_n').length === 2 && posts('E_s').length === 2
     && t2.pieces.every((q) => (/post/.test(q.name) ? q.size[0] === 0.08 && q.size[2] === 0.08 && Math.abs(q.size[1] - 0.6) < 1e-9 && Math.abs(q.center[1] + q.size[1] / 2 - (0.54 + 0.6)) < 1e-9 : q.size.filter((v) => v === 0.06).length === 2)), { y0: t2.H });

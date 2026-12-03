@@ -1,0 +1,55 @@
+layout80c 效能（SwiftShader 無頭 Chromium、1280×720、?art=3e、灰窯鎮白天 10:00；同一台雲端機器、依序量；量法同 docs/evidence/v2-redoA2/perf.txt，路線改走各自的主街）
+
+[1de5e6b（gdtown 結束，80×96）] 第 1 次（2026-12-03T10:13:54.989Z）：draw calls 59、triangles 15575、textures 65（走完 71）、geometries 114；FPS 平均 52.1、最低 15、1% low 25.4；走路中 draw call 最多 62；畫質降級 level 0（DIV 3）
+    最慢一幀：第 0.11 秒、67 ms、主角 (-8.5, -13.5)、遊戲時刻 10:00；前後 300 ms 內的 30 分批次結算：無（這 20 秒共 0 次批次，在  ms）
+
+[1de5e6b（gdtown 結束，80×96）] 第 2 次（2026-12-03T10:14:23.514Z）：draw calls 59、triangles 15575、textures 65（走完 71）、geometries 114；FPS 平均 49.4、最低 7.5、1% low 18.7；走路中 draw call 最多 62；畫質降級 level 0（DIV 3）
+    最慢一幀：第 2.15 秒、133 ms、主角 (0.5, -13.5)、遊戲時刻 10:00；前後 300 ms 內的 30 分批次結算：無（這 20 秒共 0 次批次，在  ms）
+
+[1de5e6b（gdtown 結束，80×96）] 第 3 次（2026-12-03T10:14:51.961Z）：draw calls 59、triangles 15575、textures 65（走完 71）、geometries 114；FPS 平均 56.1、最低 12、1% low 25.7；走路中 draw call 最多 62；畫質降級 level 0（DIV 3）
+    最慢一幀：第 0.11 秒、83 ms、主角 (-8.5, -13.5)、遊戲時刻 10:00；前後 300 ms 內的 30 分批次結算：無（這 20 秒共 0 次批次，在  ms）
+
+[HEAD（layout80c，80×96）] 第 1 次（2026-12-03T10:15:20.084Z）：draw calls 59、triangles 15575、textures 66（走完 72）、geometries 115；FPS 平均 53.8、最低 20、1% low 27.5；走路中 draw call 最多 62；畫質降級 level 0（DIV 3）
+    最慢一幀：第 0.10 秒、50 ms、主角 (-8.6, -13.5)、遊戲時刻 10:00；前後 300 ms 內的 30 分批次結算：無（這 20 秒共 0 次批次，在  ms）
+
+[HEAD（layout80c，80×96）] 第 2 次（2026-12-03T10:15:48.266Z）：draw calls 59、triangles 15575、textures 66（走完 72）、geometries 115；FPS 平均 55.1、最低 12、1% low 26.6；走路中 draw call 最多 62；畫質降級 level 0（DIV 3）
+    最慢一幀：第 0.11 秒、83 ms、主角 (-8.5, -13.5)、遊戲時刻 10:00；前後 300 ms 內的 30 分批次結算：無（這 20 秒共 0 次批次，在  ms）
+
+[HEAD（layout80c，80×96）] 第 3 次（2026-12-03T10:16:16.139Z）：draw calls 59、triangles 15575、textures 66（走完 72）、geometries 115；FPS 平均 58.1、最低 15、1% low 27.6；走路中 draw call 最多 62；畫質降級 level 0（DIV 3）
+    最慢一幀：第 0.10 秒、67 ms、主角 (-8.5, -13.5)、遊戲時刻 10:00；前後 300 ms 內的 30 分批次結算：無（這 20 秒共 0 次批次，在  ms）
+
+--- 分區（站定第 3 幀 renderer.info；走 6 格時 ?fps=1 的整幀最多；上限 76）---
+1de5e6b・北坡（窯場） (39,10)：站定 draw calls 49、triangles 15294；走路中 draw call 最多 49、三角形最多 15294
+1de5e6b・稅卡 (68,86)：站定 draw calls 60、triangles 15577；走路中 draw call 最多 61、三角形最多 15585
+1de5e6b・採集區 (17,82)：站定 draw calls 44、triangles 15008；走路中 draw call 最多 45、三角形最多 15014
+1de5e6b・gd12 棚戶營地 (7,11)：站定 draw calls 60、triangles 15509；走路中 draw call 最多 60、三角形最多 15511
+1de5e6b・gd11 稅卡營地 (70,88)：站定 draw calls 60、triangles 15577；走路中 draw call 最多 61、三角形最多 15585
+1de5e6b・T2 台基南緣（欄杆） (9,45)：站定 draw calls 56、triangles 15662；走路中 draw call 最多 56、三角形最多 15662
+HEAD・北坡（窯場） (39,10)：站定 draw calls 49、triangles 15294；走路中 draw call 最多 49、三角形最多 15294
+HEAD・稅卡 (68,86)：站定 draw calls 60、triangles 15577；走路中 draw call 最多 61、三角形最多 15585
+HEAD・採集區 (17,82)：站定 draw calls 44、triangles 15008；走路中 draw call 最多 45、三角形最多 15014
+HEAD・gd12 棚戶營地 (7,11)：站定 draw calls 60、triangles 15509；走路中 draw call 最多 60、三角形最多 15511
+HEAD・gd11 稅卡營地 (70,88)：站定 draw calls 60、triangles 15577；走路中 draw call 最多 61、三角形最多 15585
+HEAD・T2 台基南緣（欄杆） (9,45)：站定 draw calls 57、triangles 15820；走路中 draw call 最多 57、三角形最多 15820
+
+--- 陰影重畫（同一幀有／沒有 shadowMap 更新，各 10 次）---
+有：中位數 24.1 ms；沒有：中位數 14.1 ms；差＝陰影重畫約 10.0 ms
+
+--- 燈（48 盞進 A.lights）---
+uLamp（lampMap）建場景：9.0 ms；強制重烘 5 次（＝關店重烘同一函式）：8.6、15.0、12.4、12.9、12.0 ms
+uLit（litUpd）：本輪沒有觸發（只在鐵鋪室內 shell 有）
+
+--- 鐵鋪室內（站定第 3 幀 renderer.info；站 10 秒 ?fps=1）---
+1de5e6b：draw calls 77、triangles 16843、textures 76、geometries 126、shader programs 52；FPS 平均 48.6、最低 20、1% low 25
+HEAD：draw calls 77、triangles 16843、textures 76、geometries 127、shader programs 54；FPS 平均 44.4、最低 20、1% low 20
+
+--- 差異說明（layout80c）---
+・主街／北坡／稅卡／採集區／兩處營地：draw calls、三角形與 1de5e6b 完全相同。
+・T2 台基南緣 (9,45)：+1 draw call、+158 三角形＝T2_edge 欄杆 1 個 mesh（17 件：S 7 柱＋2 橫木、E_n 2 柱＋2 橫木、E_s 2 柱＋2 橫木）。
+・鎮上 textures +1、geometries +1：欄杆用室內家具 atlas（X.tx(AT.c)），1de5e6b 在 80×96 鎮上不建這張；進鐵鋪後兩邊都是 76 張（同一張 atlas）。
+・鐵鋪室內：draw calls 77＝77、三角形 16843＝16843（貼片 1 個 mesh、20 三角形不變，＋0 call、＋0 貼圖）；這裡的 77 是整幀（鎮上＋室內），量法同 gdtown 腳本。
+・shader programs：1de5e6b 52 → HEAD 54。逐一比 renderer.info.programs 的 cacheKey：
+  (a) ShaderMaterial 1 個＝貼片不打光著色器（decor-unlit，預算 +1）；
+  (b) MeshDepthMaterial 1 個變體＝欄杆 castShadow（DoubleSide）的陰影深度程式，在鎮上就編了（鎮上 50→51）。
+  驗證：同一 HEAD 把欄杆 castShadow 改 false（暫存 worktree，不提交）→ 鎮上 50、鐵鋪 53＝1de5e6b 52＋貼片 1。貼片本身＝+1 program，符合預算；欄杆那 1 個是範圍 1b 帶來的。
+・FPS（SwiftShader，同機依序）：主街 1de5e6b 平均 52.1／49.4／56.1，HEAD 53.8／55.1／58.1；鐵鋪室內 48.6 → 44.4（各量一次 10 秒，1% low 25 → 20）。室內差在雜訊範圍內還是真的變慢，單次量不出來，列為不確定。

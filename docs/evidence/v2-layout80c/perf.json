@@ -1,0 +1,379 @@
+{
+ "runs": [
+  {
+   "name": "1de5e6b（gdtown 結束，80×96）",
+   "run": 1,
+   "wall": "2026-12-03T10:13:54.989Z",
+   "calls": 59,
+   "tris": 15575,
+   "tex": 65,
+   "tex2": 71,
+   "geo": 114,
+   "avg": 52.1,
+   "min": 15,
+   "low1": 25.4,
+   "walkMax": 62,
+   "level": 0,
+   "div": 3,
+   "worst": {
+    "atMs": 109,
+    "dtMs": 67,
+    "x": -8.5,
+    "z": -13.5,
+    "gameT": 600,
+    "shRedrawSoFar": 2,
+    "batchNear": []
+   },
+   "batches": [],
+   "frames": 1041
+  },
+  {
+   "name": "1de5e6b（gdtown 結束，80×96）",
+   "run": 2,
+   "wall": "2026-12-03T10:14:23.514Z",
+   "calls": 59,
+   "tris": 15575,
+   "tex": 65,
+   "tex2": 71,
+   "geo": 114,
+   "avg": 49.4,
+   "min": 7.5,
+   "low1": 18.7,
+   "walkMax": 62,
+   "level": 0,
+   "div": 3,
+   "worst": {
+    "atMs": 2151,
+    "dtMs": 133,
+    "x": 0.5,
+    "z": -13.5,
+    "gameT": 600,
+    "shRedrawSoFar": 2,
+    "batchNear": []
+   },
+   "batches": [],
+   "frames": 991
+  },
+  {
+   "name": "1de5e6b（gdtown 結束，80×96）",
+   "run": 3,
+   "wall": "2026-12-03T10:14:51.961Z",
+   "calls": 59,
+   "tris": 15575,
+   "tex": 65,
+   "tex2": 71,
+   "geo": 114,
+   "avg": 56.1,
+   "min": 12,
+   "low1": 25.7,
+   "walkMax": 62,
+   "level": 0,
+   "div": 3,
+   "worst": {
+    "atMs": 114,
+    "dtMs": 83,
+    "x": -8.5,
+    "z": -13.5,
+    "gameT": 600,
+    "shRedrawSoFar": 2,
+    "batchNear": []
+   },
+   "batches": [],
+   "frames": 1123
+  },
+  {
+   "name": "HEAD（layout80c，80×96）",
+   "run": 1,
+   "wall": "2026-12-03T10:15:20.084Z",
+   "calls": 59,
+   "tris": 15575,
+   "tex": 66,
+   "tex2": 72,
+   "geo": 115,
+   "avg": 53.8,
+   "min": 20,
+   "low1": 27.5,
+   "walkMax": 62,
+   "level": 0,
+   "div": 3,
+   "worst": {
+    "atMs": 96,
+    "dtMs": 50,
+    "x": -8.6,
+    "z": -13.5,
+    "gameT": 600,
+    "shRedrawSoFar": 2,
+    "batchNear": []
+   },
+   "batches": [],
+   "frames": 1076
+  },
+  {
+   "name": "HEAD（layout80c，80×96）",
+   "run": 2,
+   "wall": "2026-12-03T10:15:48.266Z",
+   "calls": 59,
+   "tris": 15575,
+   "tex": 66,
+   "tex2": 72,
+   "geo": 115,
+   "avg": 55.1,
+   "min": 12,
+   "low1": 26.6,
+   "walkMax": 62,
+   "level": 0,
+   "div": 3,
+   "worst": {
+    "atMs": 112,
+    "dtMs": 83,
+    "x": -8.5,
+    "z": -13.5,
+    "gameT": 600,
+    "shRedrawSoFar": 2,
+    "batchNear": []
+   },
+   "batches": [],
+   "frames": 1102
+  },
+  {
+   "name": "HEAD（layout80c，80×96）",
+   "run": 3,
+   "wall": "2026-12-03T10:16:16.139Z",
+   "calls": 59,
+   "tris": 15575,
+   "tex": 66,
+   "tex2": 72,
+   "geo": 115,
+   "avg": 58.1,
+   "min": 15,
+   "low1": 27.6,
+   "walkMax": 62,
+   "level": 0,
+   "div": 3,
+   "worst": {
+    "atMs": 101,
+    "dtMs": 67,
+    "x": -8.5,
+    "z": -13.5,
+    "gameT": 600,
+    "shRedrawSoFar": 2,
+    "batchNear": []
+   },
+   "batches": [],
+   "frames": 1161
+  }
+ ],
+ "zones": [
+  {
+   "zone": "北坡（窯場）",
+   "at": [
+    39,
+    10
+   ],
+   "calls": 49,
+   "tris": 15294,
+   "walkMax": 49,
+   "walkTrisMax": 15294,
+   "tree": "1de5e6b"
+  },
+  {
+   "zone": "稅卡",
+   "at": [
+    68,
+    86
+   ],
+   "calls": 60,
+   "tris": 15577,
+   "walkMax": 61,
+   "walkTrisMax": 15585,
+   "tree": "1de5e6b"
+  },
+  {
+   "zone": "採集區",
+   "at": [
+    17,
+    82
+   ],
+   "calls": 44,
+   "tris": 15008,
+   "walkMax": 45,
+   "walkTrisMax": 15014,
+   "tree": "1de5e6b"
+  },
+  {
+   "zone": "gd12 棚戶營地",
+   "at": [
+    7,
+    11
+   ],
+   "calls": 60,
+   "tris": 15509,
+   "walkMax": 60,
+   "walkTrisMax": 15511,
+   "tree": "1de5e6b"
+  },
+  {
+   "zone": "gd11 稅卡營地",
+   "at": [
+    70,
+    88
+   ],
+   "calls": 60,
+   "tris": 15577,
+   "walkMax": 61,
+   "walkTrisMax": 15585,
+   "tree": "1de5e6b"
+  },
+  {
+   "zone": "T2 台基南緣（欄杆）",
+   "at": [
+    9,
+    45
+   ],
+   "calls": 56,
+   "tris": 15662,
+   "walkMax": 56,
+   "walkTrisMax": 15662,
+   "tree": "1de5e6b"
+  },
+  {
+   "zone": "北坡（窯場）",
+   "at": [
+    39,
+    10
+   ],
+   "calls": 49,
+   "tris": 15294,
+   "walkMax": 49,
+   "walkTrisMax": 15294,
+   "tree": "HEAD"
+  },
+  {
+   "zone": "稅卡",
+   "at": [
+    68,
+    86
+   ],
+   "calls": 60,
+   "tris": 15577,
+   "walkMax": 61,
+   "walkTrisMax": 15585,
+   "tree": "HEAD"
+  },
+  {
+   "zone": "採集區",
+   "at": [
+    17,
+    82
+   ],
+   "calls": 44,
+   "tris": 15008,
+   "walkMax": 45,
+   "walkTrisMax": 15014,
+   "tree": "HEAD"
+  },
+  {
+   "zone": "gd12 棚戶營地",
+   "at": [
+    7,
+    11
+   ],
+   "calls": 60,
+   "tris": 15509,
+   "walkMax": 60,
+   "walkTrisMax": 15511,
+   "tree": "HEAD"
+  },
+  {
+   "zone": "gd11 稅卡營地",
+   "at": [
+    70,
+    88
+   ],
+   "calls": 60,
+   "tris": 15577,
+   "walkMax": 61,
+   "walkTrisMax": 15585,
+   "tree": "HEAD"
+  },
+  {
+   "zone": "T2 台基南緣（欄杆）",
+   "at": [
+    9,
+    45
+   ],
+   "calls": 57,
+   "tris": 15820,
+   "walkMax": 57,
+   "walkTrisMax": 15820,
+   "tree": "HEAD"
+  }
+ ],
+ "lamp": {
+  "lights": 48,
+  "buildMs": [
+   9
+  ],
+  "rebakeMs": [
+   8.599999999860302,
+   15,
+   12.399999999906868,
+   12.900000000139698,
+   12
+  ],
+  "litMs": []
+ },
+ "shadow": {
+  "withMed": 24.0999999998603,
+  "noMed": 14.099999999860302,
+  "diffMed": 10,
+  "withSh": [
+   24.699999999953434,
+   23.800000000046566,
+   29.5,
+   27.0999999998603,
+   23.699999999953434,
+   23.5999999998603,
+   24.0999999998603,
+   23.399999999906868,
+   27.299999999813735,
+   23.9000000001397
+  ],
+  "noSh": [
+   14,
+   14.099999999860302,
+   13.5,
+   14,
+   13.5,
+   14.200000000186265,
+   13.800000000046566,
+   15.100000000093132,
+   15.300000000046566,
+   28.699999999953434
+  ]
+ },
+ "smith": [
+  {
+   "name": "1de5e6b",
+   "calls": 77,
+   "tris": 16843,
+   "tex": 76,
+   "geo": 126,
+   "prog": 52,
+   "avg": 48.6,
+   "min": 20,
+   "low1": 25
+  },
+  {
+   "name": "HEAD",
+   "calls": 77,
+   "tris": 16843,
+   "tex": 76,
+   "geo": 127,
+   "prog": 54,
+   "avg": 44.4,
+   "min": 20,
+   "low1": 20
+  }
+ ]
+}
