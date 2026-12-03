@@ -67,7 +67,7 @@ const SEEDS = Array.from({ length: 12 }, (_, i) => i + 1);
   // ===================== (1) 鎮上的點擊框：走到 JSON 互動格、借地點情境做、回到街上 =====================
   const p = await open(10);
   check('(1) 11 個互動格都在 JSON interactables、occupancy 都是「.」（可走）', IDS.every((id) => { const c = cellOf(id); return LY.occupancy[c[1]][c[0]] === '.'; }), IDS.map((id) => id + '@' + cellOf(id).join(',')).join(' '));
-  check('(1) 鎮上有 11 個點擊框（gdt-*），&lay=44 與 art 關不載', (await ev(p, () => document.querySelectorAll('[data-testid^="gdt-"]').length)) === 11);
+  check('(1) 鎮上有 13 個點擊框（gdt-*；gdtown2 加灶台、藥爐），&lay=44 與 art 關不載', (await ev(p, () => document.querySelectorAll('[data-testid^="gdt-"]').length)) === 13);
   // 一次真的點：從 4 格外點柴的框 → 走過去 → 撿柴 → 還在灰窯街上、主角站在柴的格
   const w0 = cellOf('gd12:wood'); await tp(p, w0[0] + 3, w0[1]);
   await ev(p, () => { const S = window.SHL.state; S.t = Math.floor(S.t / 1440) * 1440 + 600; window.SHL._k.emit(); });

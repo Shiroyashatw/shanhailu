@@ -73,9 +73,12 @@ const OUT = {};   // 證據用的數字（SHL_EVID 時寫檔）
   OUT.doorPath = { path: pth, width: ws };
   check('(1c) 門 (6,9)→櫃檯接客格 (11,7) 最短 7 步；這條路每一格垂直走向的寬 ≥2', B.d.get('11,7') === 7 && Math.min(...ws) >= 2, { path: pth.map((c) => c.join()).join(' '), width: ws });
   // 偷的公式：跟 1de5e6b 比，偷的擲骰與 pDetect 相關的檔一行沒改；shop.js 的改動不碰擲骰
-  const d = execSync('git diff 1de5e6ba90bcd59df3da76b553276b1b764ea5fd -- js/law.js js/black.js js/game.js js/hand.js js/stage3d_e3_v2.js', { cwd: ROOT }).toString();
+  const d = execSync('git diff 1de5e6ba90bcd59df3da76b553276b1b764ea5fd -- js/law.js js/black.js js/game.js js/hand.js', { cwd: ROOT }).toString();
+  // gdtown2：e3_v2 只准有 CFG.map 那一行（可走格驗收值 6161→6159，v2.0.6 新擋 2 格），其他一行都不能動
+  const dv = execSync('git diff -U0 1de5e6ba90bcd59df3da76b553276b1b764ea5fd -- js/stage3d_e3_v2.js', { cwd: ROOT }).toString().split('\n').filter((l) => /^[+-][^+-]/.test(l));
+  if (!(dv.length === 2 && dv[0].startsWith('-    map: SD.AREA.huiyao.lay80 ? { walkable: 6161, w: 80') && dv[1].startsWith('+    map: SD.AREA.huiyao.lay80 ? { walkable: 6159, w: 80') && dv[0].split('}')[1] === dv[1].split('}')[1])) ds.push('e3_v2:' + dv.join(' | '));
   const ds = execSync('git diff -U0 1de5e6ba90bcd59df3da76b553276b1b764ea5fd -- js/stage3d_e3_shop.js', { cwd: ROOT }).toString().split('\n').filter((l) => /^[+-][^+-]/.test(l));
-  check('(1c) 偷的公式沒動：law／black／game／hand／e3_v2 跟 1de5e6b 相同；shop.js 改動的行沒有 crimeU／pDetect／rnd／wrnd／F 擲骰', !d && !ds.some((l) => /crimeU|pDetect|\brnd\(|wrnd|lastRoll|roll/.test(l)), ds.length + ' 行');
+  check('(1c) 偷的公式沒動：law／black／game／hand 跟 1de5e6b 相同、e3_v2 只差 CFG.map 可走格驗收值（gdtown2）；shop.js 改動的行沒有 crimeU／pDetect／rnd／wrnd／F 擲骰', !d && !ds.some((l) => /^e3_v2:|crimeU|pDetect|\brnd\(|wrnd|lastRoll|roll/.test(l)), ds.length + ' 行');
 }
 
 (async () => {
