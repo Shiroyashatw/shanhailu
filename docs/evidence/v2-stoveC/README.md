@@ -20,10 +20,11 @@
 
 - `js/sites.js atSite(id, fn, fac)`：多一個參數，記在 `siteHome.fac`（面板開著時一直在；回鎮 `siteHome=null` 就沒了）。
 - `js/stage3d_e3_camp.js`：只有灶台 `fac:'peng'`、藥爐 `fac:'yao'` 兩件帶它。其他營地件、小攤、通鋪、看稅卡不帶。
-- `js/game.js facts()`：多回傳 `fac`（`S.siteHome.fac`）。
-- `js/craft.js stationsHere()` 野外分支：`fac===這個技能` 時，「要火」當作有火；這裡一件器具都沒有（只會是藥爐）時，當作帶著表上最後一件隨身器具（藥＝行腳藥爐，凡品・3 格・cap 6・變異 0.05，數值照表，不另訂）。身上帶了更好的藥爐就照舊用那件。
-- `js/craft.js leadInfo()`：`fac===這個技能` 時水（`free` 藥引）當作有。
-- 野外 `fac` 永遠是 `undefined`：`fire = f.fire || false`、`base = null`、`leadInfo` 多一個 false 的 or —— 野外結果逐字相同（見 3）。
+- `js/game.js` 沒改（第一版曾在 `facts()` 加 `fac`，但 `e2e-v2layout80c (1c)` 釘住 game.js 一行不准動，改成在 `js/craft.js` 用既有的 `H.S()` 讀 `siteHome.fac`）。
+- `js/craft.js facHere(sk)`（新一行）：`H.S().siteHome.fac === sk`。
+- `js/craft.js stationsHere()` 野外分支：`facHere(sk)` 時，「要火」當作有火；這裡一件器具都沒有（只會是藥爐）時，當作帶著表上最後一件隨身器具（藥＝行腳藥爐，凡品・3 格・cap 6・變異 0.05，數值照表，不另訂）。身上帶了更好的藥爐就照舊用那件。
+- `js/craft.js leadInfo()`：`facHere(sk)` 時水（`free` 藥引）當作有。
+- 野外 `siteHome` 永遠是空的（`facHere` 為 false）：`fire = f.fire || false`、`base = null`、`leadInfo` 多一個 false 的 or —— 野外結果逐字相同（見 3）。
 
 為什麼選這條：檢查都集中在合成引擎的 `stationsHere／leadInfo`，`openCraft／openFurnace／brew／fill／add／taste` 全部經過這兩處，在源頭放寬一處就全部一致，不用在每個動作上改；野外分支的檢查、消耗、產出、訊息都沒動。
 沒選的：(a) 改 `S.fire=true`／塞一個藥爐、水囊進行囊——會真的動到狀態（營火的光、煙、露宿、寒意、存檔、行囊重量），等於發明新的數值；(b) 新增一種「設施」器具（像客棧的灶）——要訂格數、變異、費用等新數值，C 說不訂；(c) 只在 `openFurnace` 放寬——打得開但 `brew` 還是會擋。

@@ -312,6 +312,8 @@ window.SHL_CRAFT = (function () {
   // DEV-CRAFT2：一個地方可能同時有好幾種器具（野外＝營火＋行腳鍋），先列出這裡有的，再依工法挑一個。
   // 器具欄位：item 隨身物品｜bld 城鎮設施種類（bids 限定哪幾棟）｜fire 營火本身（野外有火就能用）；
   //          needFire 要營火、fee 每次的費用、methods 能用的工法（沒填＝都能用）
+  // stoveC：鎮上 gd11 灶台（peng）／藥爐（yao）的家具入口（js/sites.js atSite 記在 siteHome.fac）；野外 siteHome 是空的
+  const facHere = (sk) => { const h = H.S().siteHome; return !!h && h.fac === sk; };
   function stationsHere(sk) {
     const T = K(sk), f = H.facts(), X = D.CAMP_STR || {}, out = [];
     const broken = (st, key) => !!rec(sk).broken[key || st.id];
@@ -323,8 +325,8 @@ window.SHL_CRAFT = (function () {
         out.push(o);
       });
     } else if (f.scene === 'wild') {
-      // stoveC：鎮上 gd11 的灶台／藥爐（f.fac＝這個技能）＝設施：當作有火；這裡一件器具都沒有時，當作帶著最基本的那件隨身器具（表上最後一件，藥＝行腳藥爐）。數值照那件，不另訂
-      const fac = f.fac === sk, fire = f.fire || fac, has = (s) => (s.item && H.count(s.item) > 0) || s.fire;
+      // stoveC：鎮上 gd11 的灶台／藥爐（facHere）＝設施：當作有火；這裡一件器具都沒有時，當作帶著最基本的那件隨身器具（表上最後一件，藥＝行腳藥爐）。數值照那件，不另訂
+      const fac = facHere(sk), fire = f.fire || fac, has = (s) => (s.item && H.count(s.item) > 0) || s.fire;
       const base = fac && !T.stations.some(has) ? T.stations.filter((s) => s.item).pop() : null;
       T.stations.filter((s) => has(s) || s === base).forEach((st) => {
         const key = st.item ? 'item:' + st.item : 'fire', br = broken(st, key), needF = st.needFire || st.fire;
@@ -352,7 +354,7 @@ window.SHL_CRAFT = (function () {
   // 藥引能不能用（水：城鎮設施一律有；野外看地點或水囊；stoveC：鎮上 gd11 灶台／藥爐入口當作有水，水囊不扣，本來就不會用完）
   function leadInfo(sk, id) {
     const T = K(sk), L = T.leads[id]; if (!L) return { ok: false, n: 0 };
-    if (L.free) { const ok = L.free === true || H.freeLead(L.free) || H.facts().fac === sk; return { ok, n: ok ? Infinity : 0, free: true }; } // DEV-CRAFT2：free: true＝不用東西（烹食的「無」）
+    if (L.free) { const ok = L.free === true || H.freeLead(L.free) || facHere(sk); return { ok, n: ok ? Infinity : 0, free: true }; } // DEV-CRAFT2：free: true＝不用東西（烹食的「無」）
     const n = H.count(L.item); return { ok: n > 0, n };
   }
 
