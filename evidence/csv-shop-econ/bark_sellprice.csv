@@ -1,0 +1,5 @@
+b,priceBonus,base,buyMult,raw,floorRaw,leatherMain,marketMain,leatherIfBuysBark,leatherBuys,barkClass
+0.7,0.7,1,1.15,0.804999,0,0,1,1,"[""beast""]",undefined
+1,1,1,1.15,1.15,1,0,1,1,"[""beast""]",undefined
+1.15,1.15,1,1.15,1.322499,1,0,1,1,"[""beast""]",undefined
+1.4,1.4,1,1.15,1.609999,1,0,1,1,"[""beast""]",undefined
