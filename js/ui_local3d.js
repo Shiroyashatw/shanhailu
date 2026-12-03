@@ -1387,7 +1387,7 @@
   LOC.walking = () => !!WALK || ORIG.walking();
 
   // DEV-ART3-c：互動（js/ui_local3d_hit.js）用的內部接口
-  const X = { onBuild: [], onLayout: [], onFrame: [], follow: null, T: () => T, cur: () => CUR, scr, rectOf, doorBox, lampMap,   // lampMap：layout80 量烘圖時間用 figRect, mesh, phong, tx, rep, boxU, crag, standee, approach, walking: () => !!WALK, VW, snap, face,
+  const X = { onBuild: [], onLayout: [], onFrame: [], follow: null, T: () => T, cur: () => CUR, scr, rectOf, doorBox, lampMap, figRect, mesh, phong, tx, rep, boxU, crag, standee, approach, walking: () => !!WALK, VW, snap, face,
     walkSrc: (dir, i, lamp, v) => SS.fig(dir, [1, 0, 2, 0][i], lamp, v), shell: null, terrace: null, PLh, PLv, E3, blk, INSET, styled,   // B1（js/stage3d_e3.js）
     newFig, setFig, figRectAt, hitOf, box, dirOf, FH,   // DEV-ART3-e（js/stage3d_folk.js）
     U: () => U, walkPts, pcPose, entry: null, fade: (a, b) => { if (!U || !U.uFdA) return; const k = (q) => (q ? q.k : 0), y = (q) => (q ? q.y : 0); if (a) U.uFdA.value.fromArray(a.r); if (b) U.uFdB.value.fromArray(b.r); U.uFdK.value.set(k(a), k(b), y(a), y(b)); },   // B2（js/stage3d_e3_shop.js）
