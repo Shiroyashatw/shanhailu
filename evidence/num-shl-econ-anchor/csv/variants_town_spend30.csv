@@ -1,0 +1,13 @@
+commit,strat,key,mean30,perDay
+var-s3048_sellnew,town,bread,23.78,0.79
+var-s3048_sellnew,town,inn,260.32,8.68
+var-s3048_sellnew,town,soup,142.91,4.76
+var-s3048_sellnew,town,(travel 過路費 / 行路扣錢，從 G.travel 前後銀兩差量),0,
+var-s6b3_sellnew,town,bread,23.75,0.79
+var-s6b3_sellnew,town,inn,260.32,8.68
+var-s6b3_sellnew,town,soup,143.04,4.77
+var-s6b3_sellnew,town,(travel 過路費 / 行路扣錢，從 G.travel 前後銀兩差量),0,
+var-s6b3_bag6,town,bread,21.33,0.71
+var-s6b3_bag6,town,inn,259.84,8.66
+var-s6b3_bag6,town,soup,144.53,4.82
+var-s6b3_bag6,town,(travel 過路費 / 行路扣錢，從 G.travel 前後銀兩差量),0,

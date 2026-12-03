@@ -1,0 +1,4 @@
+commit,strat,seeds,errors,dead30,dead60,A_n,A_sell30,A_quest30,A_dayIncSell,A_dayIncAll,A_dayNetMean,A_s30startMed,A_s60startMed,B_dayIncMean,B_dayNetMed,B_dayNetMean,B_s30endMed,B_s60endMed,gathers30,travelHours30,innNights,broke
+var-s3048_sellnew,town,200,0,0,0,200,735.82,13.52,24.53,24.98,10.74,311,604,24.98,8.73,8.61,322,616,170.59,119.05,61.86,0
+var-s6b3_sellnew,town,200,0,0,0,200,730.68,16.74,24.36,24.91,10.68,305,622,24.91,8.53,8.48,316,639,170.75,118.68,61.87,0
+var-s6b3_bag6,town,200,0,0,1,198,509.01,26.36,16.97,17.85,3.66,105,131,17.85,1.47,1.65,104,131,142.65,139.02,61.43,0.36

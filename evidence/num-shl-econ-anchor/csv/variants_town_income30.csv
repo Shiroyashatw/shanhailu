@@ -1,0 +1,13 @@
+commit,strat,key,mean30,perDay,qty30,unit
+var-s3048_sellnew,town,quest,13.52,0.45,,
+var-s3048_sellnew,town,sell_herb_zx,553.1,18.44,169.67,3.26
+var-s3048_sellnew,town,sell_vine_du,123.57,4.12,30.93,4
+var-s3048_sellnew,town,sell_ye_cai,59.15,1.97,58.74,1.01
+var-s6b3_sellnew,town,quest,16.74,0.56,,
+var-s6b3_sellnew,town,sell_herb_zx,546.03,18.2,167.43,3.26
+var-s6b3_sellnew,town,sell_vine_du,122.81,4.09,30.74,4
+var-s6b3_sellnew,town,sell_ye_cai,61.84,2.06,61.32,1.01
+var-s6b3_bag6,town,quest,26.36,0.88,,
+var-s6b3_bag6,town,sell_herb_zx,501.27,16.71,163.95,3.06
+var-s6b3_bag6,town,sell_hide,0.08,0,0.01,8
+var-s6b3_bag6,town,sell_vine_du,7.66,0.26,1.92,3.99

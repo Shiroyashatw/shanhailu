@@ -1,0 +1,37 @@
+commit,strat,key,mean30,perDay
+var-s3048_noyecai,town,bread,24.12,0.8
+var-s3048_noyecai,town,inn,260.32,8.68
+var-s3048_noyecai,town,soup,142.47,4.75
+var-s3048_noyecai,town,(travel 過路費 / 行路扣錢，從 G.travel 前後銀兩差量),0,
+var-s3048_noyecai,wild,bread,40.21,1.34
+var-s3048_noyecai,wild,inn,234.26,7.81
+var-s3048_noyecai,wild,soup,140.79,4.69
+var-s3048_noyecai,wild,tinder,9.65,0.32
+var-s3048_noyecai,wild,wood,24.98,0.83
+var-s3048_noyecai,wild,(travel 過路費 / 行路扣錢，從 G.travel 前後銀兩差量),0,
+var-s3048_noyecai,naive,inn,231.33,7.71
+var-s3048_noyecai,naive,soup,143.31,4.78
+var-s3048_noyecai,naive,tinder,3.71,0.12
+var-s3048_noyecai,naive,(travel 過路費 / 行路扣錢，從 G.travel 前後銀兩差量),0,
+var-s3048_noyecai,xiong,bread,385.4,12.85
+var-s3048_noyecai,xiong,tinder,66.59,2.22
+var-s3048_noyecai,xiong,wood,145.32,4.84
+var-s3048_noyecai,xiong,(travel 過路費 / 行路扣錢，從 G.travel 前後銀兩差量),0,
+var-s6b3_noyecai,town,bread,24.05,0.8
+var-s6b3_noyecai,town,inn,260.32,8.68
+var-s6b3_noyecai,town,soup,142.47,4.75
+var-s6b3_noyecai,town,(travel 過路費 / 行路扣錢，從 G.travel 前後銀兩差量),0,
+var-s6b3_noyecai,wild,bread,50.83,1.69
+var-s6b3_noyecai,wild,inn,203.54,6.78
+var-s6b3_noyecai,wild,soup,136.56,4.55
+var-s6b3_noyecai,wild,tinder,16.42,0.55
+var-s6b3_noyecai,wild,wood,41.81,1.39
+var-s6b3_noyecai,wild,(travel 過路費 / 行路扣錢，從 G.travel 前後銀兩差量),36.75,
+var-s6b3_noyecai,naive,inn,234.1,7.8
+var-s6b3_noyecai,naive,soup,144.95,4.83
+var-s6b3_noyecai,naive,tinder,3.67,0.12
+var-s6b3_noyecai,naive,(travel 過路費 / 行路扣錢，從 G.travel 前後銀兩差量),36.46,
+var-s6b3_noyecai,xiong,bread,385.09,12.84
+var-s6b3_noyecai,xiong,tinder,69.78,2.33
+var-s6b3_noyecai,xiong,wood,132.13,4.4
+var-s6b3_noyecai,xiong,(travel 過路費 / 行路扣錢，從 G.travel 前後銀兩差量),0,

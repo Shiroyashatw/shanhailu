@@ -1,0 +1,38 @@
+commit,strat,key,mean30,perDay
+var-lib13,town,bread,24.12,0.8
+var-lib13,town,inn,260.32,8.68
+var-lib13,town,soup,142.47,4.75
+var-lib13,town,(travel 過路費 / 行路扣錢，從 G.travel 前後銀兩差量),0,
+var-lib13,wild,bread,39.67,1.32
+var-lib13,wild,inn,235.15,7.84
+var-lib13,wild,soup,140.85,4.7
+var-lib13,wild,tinder,9.64,0.32
+var-lib13,wild,wood,25.12,0.84
+var-lib13,wild,(travel 過路費 / 行路扣錢，從 G.travel 前後銀兩差量),0,
+var-lib13,naive,inn,232.28,7.74
+var-lib13,naive,soup,143.91,4.8
+var-lib13,naive,tinder,3.7,0.12
+var-lib13,naive,(travel 過路費 / 行路扣錢，從 G.travel 前後銀兩差量),0,
+var-lib13,xiong,bread,384.25,12.81
+var-lib13,xiong,tinder,67.88,2.26
+var-lib13,xiong,wood,151.25,5.04
+var-lib13,xiong,(travel 過路費 / 行路扣錢，從 G.travel 前後銀兩差量),0,
+var-s6b3_bag6,town,bread,21.33,0.71
+var-s6b3_bag6,town,inn,259.84,8.66
+var-s6b3_bag6,town,soup,144.53,4.82
+var-s6b3_bag6,town,(travel 過路費 / 行路扣錢，從 G.travel 前後銀兩差量),0,
+var-s6b3_bag6,wild,bread,29.68,0.99
+var-s6b3_bag6,wild,inn,237.96,7.93
+var-s6b3_bag6,wild,soup,145.82,4.86
+var-s6b3_bag6,wild,tinder,8.12,0.27
+var-s6b3_bag6,wild,wood,20.95,0.7
+var-s6b3_bag6,wild,(travel 過路費 / 行路扣錢，從 G.travel 前後銀兩差量),42.81,
+var-s6b3_bag6,naive,bread,0.04,0
+var-s6b3_bag6,naive,inn,228.56,7.62
+var-s6b3_bag6,naive,soup,143.03,4.77
+var-s6b3_bag6,naive,tinder,3.8,0.13
+var-s6b3_bag6,naive,(travel 過路費 / 行路扣錢，從 G.travel 前後銀兩差量),35.37,
+var-s6b3_bag6,xiong,bread,389.43,12.98
+var-s6b3_bag6,xiong,tinder,69.61,2.32
+var-s6b3_bag6,xiong,wood,135.17,4.51
+var-s6b3_bag6,xiong,(travel 過路費 / 行路扣錢，從 G.travel 前後銀兩差量),0,
