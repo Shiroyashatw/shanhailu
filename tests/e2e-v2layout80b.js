@@ -146,6 +146,24 @@ const TIERS = ['神偷', '高手', '中等', '熟手', '新手'];
   const rs2 = await ev(s, () => { const Sh = window.SHL_LOCAL3D._shop, S = window.SHL.state; return { day: S.shopDay, shown: Sh.goods().filter((g) => g.shown).map((g) => g.id).join(' '), stock: (S.shops.hy_smith.find((r) => r.it.k === 'shovel') || {}).stock, taken: Sh.taken() }; });
   check('(5B)／C-3：過 00:00 補貨＝鐵鏟庫存回 3、三位補回、被偷紀錄清掉', rs2.stock === 3 && rs2.shown === 'C1 N1-a N1-b N1-c N2-a N2-b W1-a W2' && !rs2.taken.length, rs2);
   check('(5B)：沒有新增物品、沒有換貨（hy_smith 店貨＝data.js 五件裝備＋grave_data.js 鐵鏟）', (await ev(s, () => window.SHL_DATA.BUILDINGS.hy_smith.stock.map((q) => q[0]).join())) === 'blade_short,hammer,spear,buckler,leather,shovel');
+  // ===================== (3) 鐵鋪 2D 裝飾 =====================
+  await until(s, () => { const d = window.SHL_LOCAL3D._shop.decor(); return d && d.loaded >= 11 && d.a6; }, 8000);
+  const d3 = await ev(s, () => {
+    const L = window.SHL_LOCAL3D, X = L._x, W = X.cur().W, Sh = L._shop, d = Sh.decor(); let g = null; W.scene.traverse((o) => { if (!g && o.isGroup && o.userData.inU && o.children.some((m) => m.isInstancedMesh)) g = o; });
+    let calls = 0, tris = 0, dm = 0; g.traverse((m) => { if (!m.isMesh || !m.visible) return; calls++; if (m.userData.decor) dm++; const geo = m.geometry, n = geo.index ? geo.index.count : geo.attributes.position.count; tris += n / 3 * (m.isInstancedMesh ? m.count : 1); });
+    let mat = null; g.traverse((m) => { if (m.userData.decor) mat = m.material; });
+    const q = d.quads.map((q) => { const s = q.P.map((v) => X.scr(W, v[0], v[1], v[2])), xs = s.map((p) => p[0]); return { id: q.id, img: q.img, px: q.px, colW: +((Math.max(...xs) - Math.min(...xs)) / 3).toFixed(2), vH: +(Math.hypot(s[1][0] - s[2][0], s[1][1] - s[2][1]) / 3).toFixed(2), P: q.P }; });
+    const hitA7 = d.quads.filter((x) => /^A7/.test(x.id)).map((x) => { const c = X.scr(W, (x.P[0][0] + x.P[2][0]) / 2, (x.P[0][1] + x.P[2][1]) / 2, (x.P[0][2] + x.P[2][2]) / 2); return Sh.hit(c[0], c[1]); });
+    return { loaded: d.loaded, a6: d.a6, a1: d.a1, calls, tris, dm, alphaTest: mat.alphaTest, depthWrite: mat.depthWrite, nearest: mat.map.magFilter === X.T().NearestFilter, q, hitA7, ids: d.quads.map((x) => x.id) };
+  });
+  check('(3) 2D 裝飾 10 片（A1 一款、A2、A5、A4、T1／T2 各 3 件 A7）併成一個 mesh；atlas 11 張（含 A1 兩款）＋A6 鐵鏟都載入；A1 只掛一款', d3.dm === 1 && d3.q.length === 10 && d3.loaded === 11 && d3.a6 && d3.ids.filter((x) => x === 'A1').length === 1 && /smith_a1_tools_[12]/.test(d3.a1), { ids: d3.ids, a1: d3.a1, loaded: d3.loaded });
+  check('(3) 材質：alphaTest 0.5、NearestFilter、depthWrite 開', d3.alphaTest === 0.5 && d3.nearest && d3.depthWrite !== false, d3);
+  check('(3) 室內 draw call ≤ 12、三角形 ≤ 1,500（含貨品一批與 2D 裝飾）', d3.calls <= 12 && d3.tris <= 1500, { calls: d3.calls, tris: d3.tris });
+  const off = d3.q.map((x) => [x.id, +(x.colW - x.px[0]).toFixed(2), +(x.vH - x.px[1]).toFixed(2)]);
+  check('(3) 1:1（低解析 px＝螢幕 px÷3）：每片螢幕水平寬＝畫布寬、垂直高＝畫布高（±0.5 px）', off.every((o) => Math.abs(o[1]) <= 0.5 && Math.abs(o[2]) <= 0.5), off);
+  check('(3) A7 半成品不可點、不可買、不可偷：片中心點到的是展示台家具框（不是貨品框）', d3.hitA7.every((h) => /^furn-T[12]$/.test(h || '')), d3.hitA7);
+  if (EVID) fs.writeFileSync(path.join(EV, 'decor_quads.json'), JSON.stringify(d3, null, 1));
+
   if (EVID) {
     const H = ['stand_local', 'stand_grid', 'slot', 'item', 'strict_ok', 'loose_ok', ...TIERS.map((t) => 'engine_' + t), ...TIERS.map((t) => 'hand_' + t), ...TIERS.map((t) => 'diff_pp_' + t)], rows = [H.join(',')];
     STAND12.forEach((k) => { const [i, j] = k.split(',').map(Number), g = [63 + i, 38 + j]; tab.slots.forEach((sl) => { const has = (L) => L.some((c) => c[0] === g[0] && c[1] === g[1]) ? 1 : 0;

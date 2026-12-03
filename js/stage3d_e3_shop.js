@@ -177,7 +177,9 @@
   const atlases = () => { if (!AT0) { AT0 = atlas(ATN); AE0 = atlas(ATE); } return { AT: AT0, AE: AE0 }; };
 
   // 架上小圖：遊戲的物品圖示縮進 AD 定的原圖尺寸（佔位；保持比例、置中）；大圖 48×24 同一張圖示放大（佔位，正式圖未到）
-  const KINDS = Object.keys(GSZ.items), SRC = (k) => GSZ.items[GSZ.items[k] ? k : '鐵鎚'].src,   // v2.2 鐵鏟：repo 沒圖也沒這件貨，照室內檔暫用鐵鎚佔位（不綁庫存＝畫空位）
+  // layout80b (3) A6：鐵鏟貨位用 AD 定稿 smith_a6_shovel.png（12×6，N1-a、N1-b、N2-a 共用；取代 layout80 的鐵鎚佔位）
+  const A6 = { k: '鐵鏟', src: 'data/stage1/textures/smith_a6_shovel.png', px: [12, 6] };
+  const KINDS = Object.keys(GSZ.items).concat(V22 ? [A6.k] : []), SRC = (k) => (k === A6.k ? A6.px : GSZ.items[GSZ.items[k] ? k : '鐵鎚'].src),
   CW = 20, CH = 12;
   function spriteCanvas(k, w, h) {
     const c = SD.art.cnv(w, h), g = c.getContext('2d'), ic = iconCanvas(D().BASES[CFG.goods_kind[k]].ic), sc = Math.min(w / 16, h / 16), dw = Math.max(1, Math.round(16 * sc)), dh = Math.max(1, Math.round(16 * sc));
@@ -190,6 +192,47 @@
     const c = SD.art.cnv(48, 24), g = c.getContext('2d'); g.fillStyle = '#2a2219'; g.fillRect(0, 0, 48, 24); g.strokeStyle = '#5a4a36'; g.strokeRect(0.5, 0.5, 47, 23);
     g.imageSmoothingEnabled = false; g.drawImage(iconCanvas(icOf(k)), 16, 4, 16, 16); return (BIGC[k] = c);
   }
+
+  // ================== layout80b (3)：鐵鋪 2D 裝飾（AD 定稿 smith-interior-2d/final；JSON decor_2d＋wall_quad_rule）==================
+  // 全部貼片併成一張 atlas、一個 mesh（alphaTest 0.5、NearestFilter、不描邊、depthWrite 開、壓在家具後面）；不可點、不可買、不可偷（沒有 DOM 點擊框）。
+  // 1:1（wall_quad_rule）：貼牆 quad 長＝W px÷WALL_PX_LEN、高＝H px÷WALL_PX_H；面向鏡頭的立片（A4、A7）寬＝W÷PX_U（不再乘 cos45°）、高同 H÷WALL_PX_H——與貨品立牌 size_units 同一套
+  const PX_U = 15.057, WALL_PX_H = PX_U * 0.866, WALL_PX_LEN = PX_U * 0.707;
+  const DEC_DIR = 'data/stage1/textures/';
+  const A1_ALT = ['smith_a1_tools_1', 'smith_a1_tools_2'];   // A1 兩款輪替（假設）：曆日偶數掛 _1、奇數掛 _2，同時只掛一款
+  const A7_GAP = 0.85;   // A7 半成品：每台 3 件沿螢幕水平方向排開，中心距 0.85 單位（寬 0.66–0.80，不重疊）
+  const DEC = {
+    // id: [檔名, 畫布 px, atlas 位置]
+    smith_a1_tools_1: [[44, 13], [0, 0]], smith_a1_tools_2: [[44, 13], [45, 0]], smith_a2_rack: [[39, 16], [0, 17]], smith_a5_plaque: [[30, 13], [40, 17]],
+    smith_a4_ledger_abacus: [[9, 6], [71, 17]], smith_a7_t1_bar_bundle: [[10, 6], [90, 0]], smith_a7_t1_blade_blank: [[12, 5], [101, 0]], smith_a7_t1_sword_blank: [[12, 4], [114, 0]],
+    smith_a7_t2_bar_bundle: [[10, 6], [90, 7]], smith_a7_t2_blade_blank: [[12, 5], [101, 7]], smith_a7_t2_sword_blank: [[12, 4], [114, 7]],
+  };
+  const DEC_AT = [128, 34];
+  const a1Of = (t) => A1_ALT[Math.floor(t / 1440) % 2];
+  function decorQuads(W) {
+    const o = IN.coords.world_origin, wl = IN.coords.wall_thickness, byId = (id) => IN.decor_2d.find((q) => q.id === id), f = (id) => IN.furniture.find((q) => q.id === id), yw = W.A.cam.yaw || 0, c = Math.cos(yw), sn = Math.sin(yw), out = [];
+    const wallN = (img, x0, y0) => { const [pw, ph] = DEC[img][0], L = pw / WALL_PX_LEN, H = ph / WALL_PX_H, z = o[2] + wl + 0.01; out.push({ id: 'A1', img, P: [[o[0] + x0, FL + y0, z], [o[0] + x0 + L, FL + y0, z], [o[0] + x0 + L, FL + y0 + H, z], [o[0] + x0, FL + y0 + H, z]], N: [0, 0, 1], L, H }); };
+    const wallW = (id, img, z1, y0) => { const [pw, ph] = DEC[img][0], L = pw / WALL_PX_LEN, H = ph / WALL_PX_H, x = o[0] + wl + 0.01; out.push({ id, img, P: [[x, FL + y0, o[2] + z1], [x, FL + y0, o[2] + z1 - L], [x, FL + y0 + H, o[2] + z1 - L], [x, FL + y0 + H, o[2] + z1]], N: [1, 0, 0], L, H }); };   // 從屋裡看西牆：左＝南（z 大）
+    const stand = (id, img, cx, cz, y0) => { const [pw, ph] = DEC[img][0], w = pw / PX_U, h = ph / WALL_PX_H, dx = w / 2 * c, dz = -w / 2 * sn; out.push({ id, img, P: [[o[0] + cx - dx, FL + y0, o[2] + cz - dz], [o[0] + cx + dx, FL + y0, o[2] + cz + dz], [o[0] + cx + dx, FL + y0 + h, o[2] + cz + dz], [o[0] + cx - dx, FL + y0 + h, o[2] + cz - dz]], N: [sn, 0, c], L: w, H: h, at: [cx, cz] }); };
+    const a1 = byId('A1'), a2 = byId('A2'), a5 = byId('A5');
+    wallN(a1Of(gameT()), a1.x_range_local[0], a1.y_range[0]);
+    wallW('A2', 'smith_a2_rack', a2.z_range_local[1], a2.y_range[0]);
+    wallW('A5', 'smith_a5_plaque', a5.z_range_local[1], a5.y_range[0]);
+    const C = f('C'); stand('A4', 'smith_a4_ledger_abacus', (C.box_local.x0 + C.box_local.x1) / 2, 6.4, C.height + 0.005);   // 櫃檯 (11,6) 那一格（C1 鐵鎚在 (11,5) z 5.4，不重疊）
+    [['T1', 't1'], ['T2', 't2']].forEach(([fid, t]) => { const T0 = f(fid), b = T0.box_local, cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2;
+      ['bar_bundle', 'blade_blank', 'sword_blank'].forEach((nm, i) => { const k = (i - 1) * A7_GAP; stand('A7-' + fid + '-' + nm, 'smith_a7_' + t + '_' + nm, cx + k * c, cz - k * sn, T0.height + 0.005); }); });
+    return out;
+  }
+  function decorUV(img) { const [[pw, ph], [ax, ay]] = DEC[img], [AW, AH] = DEC_AT; return [[ax / AW, 1 - (ay + ph) / AH], [(ax + pw) / AW, 1 - (ay + ph) / AH], [(ax + pw) / AW, 1 - ay / AH], [ax / AW, 1 - ay / AH]]; }
+  function decor(W, G0, mk) {
+    const T = X.T(), Q = decorQuads(W), p = [], n = [], uv = [];
+    Q.forEach((q) => { const U = decorUV(q.img); [0, 1, 2, 0, 2, 3].forEach((i) => { p.push(...q.P[i]); n.push(...q.N); uv.push(...U[i]); }); });
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+    const c = SD.art.cnv(DEC_AT[0], DEC_AT[1]), cg = c.getContext('2d'), tex = X.tx(c), mat = mk({ map: tex, alphaTest: 0.5, side: T.DoubleSide });
+    Object.keys(DEC).forEach((img) => { const im = new Image(); im.onload = () => { SH.decN = (SH.decN || 0) + 1; cg.drawImage(im, DEC[img][1][0], DEC[img][1][1]); tex.needsUpdate = true; X.touch(); }; im.src = DEC_DIR + img + '.png'; });
+    const m = X.mesh(g, mat, false, false); m.userData.decor = 1; G0.add(m); SH.decor = { m, Q, a1: Q[0].img };
+  }
+  // A1 輪替：換日時只改那一片的 UV
+  function decorDay() { const d = SH.decor; if (!d || !d.m.parent) return; const img = a1Of(gameT()); if (img === d.a1) return; d.a1 = img; const U = decorUV(img), a = d.m.geometry.attributes.uv; [0, 1, 2, 0, 2, 3].forEach((i, k) => a.setXY(k, U[i][0], U[i][1])); a.needsUpdate = true; d.Q[0].img = img; X.touch(); }
 
   function interior(W, S) {
     FL = S.fl || FL0;
@@ -218,14 +261,17 @@
     SH.front = { mat: frontM, ids: frontIds, alpha: FR.alpha };
     // 貨品：一批（InstancedMesh；圖集每格 20×12，照 AD 原圖尺寸畫）；直立立牌 rotation.y＝yaw，長槍平放在 W 架上層（decal_along_shelf）
     const at = SD.art.cnv(CW * KINDS.length, CH), ag = at.getContext('2d');
-    KINDS.forEach((k, i) => { const [w, h] = SRC(k); ag.drawImage(spriteCanvas(k, w, h), i * CW, 0); });
-    const tex = X.tx(at), gm = X.phong({ map: tex, alphaTest: 0.5, side: T.DoubleSide, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.35 });   // 室內暗：貨品自己亮一點，讀得出來
+    KINDS.forEach((k, i) => { const [w, h] = SRC(k); if (k !== A6.k) ag.drawImage(spriteCanvas(k, w, h), i * CW, 0); });
+    const tex = X.tx(at);
+    if (V22) { const im6 = new Image(); im6.onload = () => { SH.a6 = 1; ag.drawImage(im6, KINDS.indexOf(A6.k) * CW, 0); tex.needsUpdate = true; X.touch(); }; im6.src = A6.src; }
+    const gm = X.phong({ map: tex, alphaTest: 0.5, side: T.DoubleSide, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.35 });   // 室內暗：貨品自己亮一點，讀得出來
     gm.defines = { SHL_INST: 1 }; gm.customProgramCacheKey = () => 'shl3d-lit-inst'; gm.userData.uIn = inU; gm.userData.uCutOn = { value: 0 };
     const pg = new T.PlaneGeometry(1, 1); pg.translate(0, 0.5, 0);
     const im = new T.InstancedMesh(pg, gm, IN.goods.length), uv = new T.InstancedBufferAttribute(new Float32Array(IN.goods.length * 4), 4); pg.setAttribute('uvR', uv);
     im.castShadow = false; im.receiveShadow = false; im.frustumCulled = false; G.add(im);
     IN.goods.forEach((g, i) => { const k = Math.max(0, KINDS.indexOf(g.item)), [w, h] = SRC(g.item); uv.setXYZW(i, k * CW / at.width, 1 - h / CH, w / at.width, h / CH); });
     SH.im = im;
+    if (V22) decor(W, G, mk);
     G.traverse((m) => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = false; } });   // 室內不收屋頂的影（掀頂時屋頂仍投影到屋外）
     G.userData.inU = inU; W.scene.add(G);
     people(W);
@@ -819,7 +865,7 @@
   X.onLayout.push((C) => { if (C.W.shell && C.W.a === 'huiyao') sync(C); });
   // C-1：學徒立牌跟著朝向轉（換段時才重設）
   function appFig(W) { const m = SH.figs.apprentice; if (!V22 || !m) return; const f = appFace(); if (m.userData.face === f) return; m.userData.face = f; const d = { W: 1, E: 2, N: 3, S: 0 }[f]; m.userData.dir = d; X.setFig(m, d, 0, W.phase === 'night', 'man'); X.touch(); }
-  X.onFrame.push(() => { const C = cur(); if (!C) return false; if (SH.open) appFig(C.W); const p = C.W.pc.position, s = p.x.toFixed(3) + p.z.toFixed(3) + C.W.tgt.join(); if (s !== SH.pf || SH.eye) { SH.pf = s; sync(C); } return false; });
+  X.onFrame.push(() => { const C = cur(); if (!C) return false; if (SH.open) { appFig(C.W); decorDay(); } const p = C.W.pc.position, s = p.x.toFixed(3) + p.z.toFixed(3) + C.W.tgt.join(); if (s !== SH.pf || SH.eye) { SH.pf = s; sync(C); } return false; });
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && SH.menu) { closeMenu(); e.preventDefault(); }
     else if (e.key === 'Escape' && POP.g && (POP.pin || POP.walk)) { popHide(); e.preventDefault(); }
@@ -844,6 +890,7 @@
     standable, standOf, talk: (id, right) => { const C = cur(); if (C) talk(C, id, right); },   // v2 大關②
     steal66, g2: () => ({ on: G2.on, opt1: G2.opt1 || null, opt2: G2.opt2 || null, lp: G2.lp && { L: G2.lp.L, P: G2.lp.P, half: G2.lp.half, why: G2.lp.why }, pick: G2.pick, walkMs: G2.walkMs, advMs: G2.advMs, advGs: G2.advGs, walked: G2.walked, walkEnd: G2.walkEnd, leaveSus: G2.leaveSus, sus: Object.assign({}, G2.sus), t0: G2.t0 }), g2Pick, g2Open: (id, ids, victim) => { const C = cur(), g = IN.goods.find((q) => q.id === id); const s = seenBy(C.W, pcCell(C.W), 'open'), hits = ids ? witnesses(C.W, pcCell(C.W)).filter((w) => ids.includes(w.id)).map((w) => ({ w, F: 1, r: '看得到' })) : s; return g2Open('steal', { C, g, I2: info(g), hits, victim }); }, g2Reset: () => { G2.used.clear(); G2.sus = {}; G2.qGone = {}; }, susSet: (id, v) => { const C = cur(), w = witnesses(C.W, pcCell(C.W)).find((q) => q.id === id); G2.susW[id] = w; G2.sus[id] = v; delete G2.qGone[id]; G2.susLast = performance.now(); }, qGone: () => Object.assign({}, G2.qGone), inSight: (id) => { const C = cur(), w = witnesses(C.W, pcCell(C.W)).find((q) => q.id === id); return !!(C && w && inSight(C.W, w)); },
     rowOf: (id) => bind()[id],
+    decor: () => SH.decor && { loaded: SH.decN || 0, a6: !!SH.a6, calls: 1, tris: SH.decor.m.geometry.attributes.position.count / 3, a1: SH.decor.a1, quads: SH.decor.Q.map((q) => ({ id: q.id, img: q.img, px: DEC[q.img][0], L: q.L, H: q.H, P: q.P.map((v) => v.slice()) })) },
     appFace, appCfg: { P: APP_FACE_P, segMin: APP_SEG_MIN, AL }, pick: (id) => (pickOf(IN.goods.find((q) => q.id === id)) || []).map((q) => q.slice()), taken: () => takenIds().slice(),
     ready: () => SH.ready && Object.assign({}, SH.ready), readyEnd: () => SH.readyEnd, lastD: () => SH.lastD, lastRoll: () => SH.lastRoll, dOf: (id) => { const C = cur(); return C && dOf(C.W, IN.goods.find((q) => q.id === id)); }, leavePlan: (ids, victim) => { const C = cur(); const hits = witnesses(C.W, pcCell(C.W)).filter((w) => ids.includes(w.id)).map((w) => ({ w })); return leavePlan(C.W, hits, victim); },
   };
