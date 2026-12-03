@@ -138,7 +138,9 @@ const pxDiff = (a, b, out, box) => JSON.parse(execFileSync('python3', ['-I', '-c
   // ===================== (3b) 櫃檯像素比對 =====================
   const sOld = { [PRE80C]: await serveAt(tree(PRE80C)), [PREV]: await serveAt(tree(PREV)) };
   // 凍結時鐘走不動：直接放進屋（同 stage1b2b 的 enter）；box＝櫃檯 C（box_local＋高 0.8）投影到畫面的外框
-  const smithShot = async (srv, lay44, nm) => { const q = await open(srv, lay44 ? '&lay=44' : '', true); const ok = await enterShell(q); await q.waitForTimeout(1200); const f = await shot(q, path.join(tmp, nm + '.png'));
+  const smithShot = async (srv, lay44, nm, noFig) => { const q = await open(srv, lay44 ? '&lay=44' : '', true); const ok = await enterShell(q); await q.waitForTimeout(1200);
+    if (noFig) await ev(q, () => window.SHL_LOCAL3D._x.cur().W.scene.traverse((o) => { if (o.material && o.material.userData && o.material.userData.fig) o.visible = false; }));
+    const f = await shot(q, path.join(tmp, nm + '.png'));
     const c = await ev(q, () => { const X = window.SHL_LOCAL3D._x, W = X.cur().W, T = X.T(), IN = window.SHL_LOCAL3D._shop.data, f = IN.furniture.find((x) => x.id === 'C'), sh = W.shell, cv = document.querySelector('canvas').getBoundingClientRect();
       const o = IN.coords.world_origin, b = f.box_local, P = []; [b.x0, b.x1].forEach((x) => [0, 0.8].forEach((y) => [b.z0, b.z1].forEach((z) => { const v = new T.Vector3(o[0] + x, sh.fl + y, o[2] + z).project(W.cam); P.push([cv.x + (v.x + 1) / 2 * cv.width, cv.y + (1 - v.y) / 2 * cv.height]); })));
       return { part: f.part, box: [Math.floor(Math.min(...P.map((q) => q[0]))) - 2, Math.floor(Math.min(...P.map((q) => q[1]))) - 2, Math.ceil(Math.max(...P.map((q) => q[0]))) + 2, Math.ceil(Math.max(...P.map((q) => q[1]))) + 2] }; });
@@ -151,12 +153,12 @@ const pxDiff = (a, b, out, box) => JSON.parse(execFileSync('python3', ['-I', '-c
   check('(3b) &lay=44 鐵鋪截圖可重現：HEAD 自己兩次 0 px（凍結時鐘、固定亂數、蓋掉 UI 標記）', h44.ok && h44b.ok && dSelf.px === 0, dSelf);
   check('(3b) &lay=44 鐵鋪（gd05，櫃檯 C＝counter_v1）HEAD 對 1de5e6b（layout80c 改共用櫃檯前）整頁 0 px（櫃檯框內 0 px）', h44.part === 'counter_v1' && o44.ok && dPre.px === 0 && dPre.inBox === 0, dPre);
   check('(3b) 對照：HEAD 對 1f004d4（共用櫃檯台面暗）有差、差異全在櫃檯框內（證明這次改回來的就是櫃檯台面）', p44.ok && dPrev.px > 0 && dPrev.inBox === dPrev.px && inside(dPrev.bbox, h44.box), dPrev);
-  const h80 = await smithShot(sNew, false, 'h80'), h80b = await smithShot(sNew, false, 'h80b'), p80 = await smithShot(sOld[PREV], false, 'prev80');
+  const h80 = await smithShot(sNew, false, 'h80', true), h80b = await smithShot(sNew, false, 'h80b', true), p80 = await smithShot(sOld[PREV], false, 'prev80', true);
   const d80 = pxDiff(h80.f, p80.f, EVID ? path.join(EV, 'smith80_head_vs_1f004d4_diff.png') : null, h80.box), d80s = pxDiff(h80.f, h80b.f, EVID ? path.join(EV, 'smith80_head_vs_head_diff.png') : null, h80.box);
   OUT.smith80 = { counterPart: h80.part, self: d80s, vs1f004d4: d80 }; if (EVID) fs.copyFileSync(h80.f, path.join(EV, 'smith80_head.png'));
-  // 80×96：屋外街上有會走的人（凍結前就在動），整頁不保證可重現 → 驗櫃檯框內；框外的差照實記（HEAD 自己兩次也有）
+  // 80×96：人物（衛兵、掌櫃）的待機幀跟負載下的幀數有關，整套跑時 HEAD 自己兩次也會差（tafix 整套 1 次：2790 px，都在人物上）→ 截圖前藏起人物（material.userData.fig），驗櫃檯框內與整頁
   console.log('INFO  80×96 鐵鋪整頁：HEAD 對 HEAD ' + d80s.px + ' px ' + JSON.stringify(d80s.bbox) + '；HEAD 對 1f004d4 ' + d80.px + ' px ' + JSON.stringify(d80.bbox) + '；櫃檯框 ' + JSON.stringify(h80.box));
-  check('(3b) 80×96 鐵鋪（櫃檯 C＝counter_v1_dark）HEAD 對 1f004d4 櫃檯框內 0 px：台面仍 plank_dark，對比數字（layout80c smith_decor：A4 3.766、A7 ≥3.202）不變', h80.ok && h80.part === 'counter_v1_dark' && p80.part === 'counter_v1' && d80.inBox === 0 && d80s.inBox === 0, { d80, d80s });
+  check('(3b) 80×96 鐵鋪（櫃檯 C＝counter_v1_dark；人物藏起）HEAD 對 1f004d4 櫃檯框內 0 px：台面仍 plank_dark，對比數字（layout80c smith_decor：A4 3.766、A7 ≥3.202）不變', h80.ok && h80.part === 'counter_v1_dark' && p80.part === 'counter_v1' && d80.inBox === 0 && d80s.inBox === 0, { d80, d80s });
 
   check('沒有 JS 錯誤', !errs.length, errs.slice(0, 3));
   if (EVID) fs.writeFileSync(path.join(EV, 'tafix_out.json'), JSON.stringify(OUT, null, 1));
