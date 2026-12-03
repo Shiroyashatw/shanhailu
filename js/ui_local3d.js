@@ -991,6 +991,12 @@
     for (let i = 0; i < 8; i++) { const p = scr(W, i & 1 ? b[3] : b[0], i & 2 ? b[4] : b[1], i & 4 ? b[5] : b[2]); x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }
     return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
   }
+  // 門框（世界外框，?art=3e 版面的 door：world_center、clear_width、height；門在牆面上，面南＝沿 x、面東＝沿 z）
+  function doorBox(W, id) {
+    const b = ((W.A.lay44 || {}).buildings || []).find((q) => q.id === id), d = b && b.door; if (!d) return null;
+    const c = d.world_center, w = (d.clear_width || 1) / 2, h = d.height || 2, y = hAt(W, c[0], c[1]) || 0;
+    return b.facing === 'E' ? [c[0], y, c[1] - w, c[0] + 0.01, y + h, c[1] + w] : [c[0] - w, y, c[1], c[0] + w, y + h, c[1] + 0.01];
+  }
   function figRectAt(W, x, z, y) { const k = W.figK || 1, fw = FW * k, fh = FH * (W.figKy || k), t = W.A.cam.pitch * Math.PI / 180, y0 = y || 0, yw = W.A.cam.yaw || 0, cs = Math.cos(yw), sn = Math.sin(yw), dz = -fh * Math.sin(t), a = scr(W, x - fw / 2 * cs, y0, z + fw / 2 * sn), b = scr(W, x + fw / 2 * cs + dz * sn, y0 + fh * Math.cos(t), z - fw / 2 * sn + dz * cs); return { x: a[0], y: b[1], w: b[0] - a[0], h: a[1] - b[1] }; }   // figK：B1 正交那一區的人小一點（48×72 px）
   function figRect(W, m) { return figRectAt(W, m.position.x, m.position.z, m.position.y); }
   // 立牌裡真的有人的那一塊（16×24 格裡的 2–13 欄、4–23 列）：可點框對這一塊
@@ -1127,7 +1133,7 @@
     W.npcs.forEach((m, i) => {
       const e = figs[i]; m.visible = !!(e && at[i]); if (!m.visible) return;
       const np = D().NPCS[ids[i]], v = SD.FIGV[np && np.fig] || 'man', p = FK ? X.folk.posOf(W, ids[i], at[i]) : at[i];   // DEV-ART3-e：正從門裡走出來的人在半路
-      m.userData.v = v; m.position.set(p[0], 0, p[1]); setFig(m, 0, 0, false, v); e._m3 = m; // _m3：互動層（ui_local3d_hit.js）靠它找這個人的 3D 物件；下面會重排 DOM，不能照順序對
+      if (m.userData.who !== ids[i]) { m.userData.who = ids[i]; m.userData.push = null; } const o = m.userData.push || [0, 0]; m.userData.v = v; m.position.set(p[0] + o[0], 0, p[1] + o[1]); setFig(m, 0, 0, false, v); e._m3 = m; // _m3：互動層（ui_local3d_hit.js）靠它找這個人的 3D 物件；下面會重排 DOM，不能照順序對
       const r = figRect(W, m), h = hitOf(r); box(e, h.x, h.y, h.w, h.h); rs.push([e, h, r]);
     });
     // 前面的人疊在後面的人上（同一個 z-index，DOM 順序在後的在上）；名牌：腳下，擠的時候上下錯開（往下一兩格，或放到頭頂），不疊成一團
@@ -1185,7 +1191,7 @@
       CUR.blds = {};
       Object.keys(W.boxes).forEach((id) => {
         const e = el.querySelector('[data-testid="bld-' + id + '"]'); if (!e) return;
-        const b = W.boxes[id], r = rectOf(W, [b[0], b[1], (b[2] + b[5]) / 2, b[3], b[4], b[5]]); box(e, r.x, r.y, r.w, r.h); CUR.blds[id] = r;
+        const b = W.boxes[id], r = rectOf(W, (W.A.lay66 && doorBox(W, id)) || [b[0], b[1], (b[2] + b[5]) / 2, b[3], b[4], b[5]]); box(e, r.x, r.y, r.w, r.h); CUR.blds[id] = r;   // redoA2 (b)：66×54 的建築命中框＝門框（不是整棟前半盒，那會吃掉街上的點地）
       });
       seat(W, el, S);
       walkersOn(W, el);
@@ -1365,7 +1371,7 @@
   LOC.walking = () => !!WALK || ORIG.walking();
 
   // DEV-ART3-c：互動（js/ui_local3d_hit.js）用的內部接口
-  const X = { onBuild: [], onLayout: [], onFrame: [], follow: null, T: () => T, cur: () => CUR, scr, rectOf, figRect, mesh, phong, tx, rep, boxU, crag, standee, approach, walking: () => !!WALK, VW, snap, face,
+  const X = { onBuild: [], onLayout: [], onFrame: [], follow: null, T: () => T, cur: () => CUR, scr, rectOf, doorBox, figRect, mesh, phong, tx, rep, boxU, crag, standee, approach, walking: () => !!WALK, VW, snap, face,
     walkSrc: (dir, i, lamp, v) => SS.fig(dir, [1, 0, 2, 0][i], lamp, v), shell: null, terrace: null, PLh, PLv, E3, blk, INSET, styled,   // B1（js/stage3d_e3.js）
     newFig, setFig, figRectAt, hitOf, box, dirOf, FH,   // DEV-ART3-e（js/stage3d_folk.js）
     U: () => U, walkPts, pcPose, entry: null, fade: (a, b) => { if (!U || !U.uFdA) return; const k = (q) => (q ? q.k : 0), y = (q) => (q ? q.y : 0); if (a) U.uFdA.value.fromArray(a.r); if (b) U.uFdB.value.fromArray(b.r); U.uFdK.value.set(k(a), k(b), y(a), y(b)); },   // B2（js/stage3d_e3_shop.js）

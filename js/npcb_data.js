@@ -34,7 +34,7 @@
     seat_px_medic: { intro: 'xuanhu', teach: 'xuanhu', lodge: 'bunk' },
     seat_hy_smith: { intro: 'honglu', teach: 'honglu' },
     seat_dy_smith: { intro: 'honglu' },
-    seat_hy_miner: { intro: 'yaobang' },
+    seat_hy_miner: { intro: 'yaobang', inform: 'rumor' }, // 暫掛，③ 人口系統重新分配：熟人每日多一則免費傳聞（原說書人、乞兒的 inform: 'rumor'）
     seat_hy_lizheng: { inform: 'hunter', vouch: true },
     seat_hy_clerk: { vouch: true },
     seat_dy_gate: { vouch: true, lodge: 'bunk' },

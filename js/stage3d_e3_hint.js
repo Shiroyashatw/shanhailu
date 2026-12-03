@@ -101,12 +101,7 @@
   // ================== 可互動物件清單（人、貨、門） ==================
   const SHOP = () => L3._shop, shopOpen = () => !!(SHOP() && SHOP().state().open);
   const GO = SD.AREA.huiyao.gO || [22, 18];   // v2 大關②：格原點
-  const DOORS = {}; ((SD.AREA.huiyao.lay44 || {}).buildings || []).forEach((b) => { DOORS[b.id] = b; });
-  // 門框（世界外框）：門在牆面上，面南＝沿 x、面東＝沿 z
-  function doorBox(C, id) {
-    const b = DOORS[id]; if (!b || !b.door) return null; const c = b.door.world_center, w = (b.door.clear_width || 1) / 2, h = b.door.height || 2, y = X.hAt ? X.hAt(C.W, c[0], c[1]) || 0 : 0;
-    return b.facing === 'E' ? [c[0], y, c[1] - w, c[0] + 0.01, y + h, c[1] + w] : [c[0] - w, y, c[1], c[0] + w, y + h, c[1] + 0.01];
-  }
+  const doorBox = (C, id) => X.doorBox(C.W, id);   // 門框：js/ui_local3d.js doorBox
   function items(C) {
     const out = [], W = C.W, inside = shopOpen();
     if (inside) {

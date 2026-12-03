@@ -404,7 +404,7 @@ window.SHL_DATA = (function () {
     np_zhang: { name: '駝背張', title: '茶攤老闆' }, np_ma: { name: '馬六', title: '天星行商' },
     np_bone: { name: '撿骨師', title: '', codex: ['c_bonepicker'] }, np_chiya: { name: '赤鴉', title: '鴉首', codex: ['c_crow', 'c_chiya'] },
     np_pijiang: { name: '皮匠', title: '皮匠鋪' }, np_lietou: { name: '獵頭', title: '山獵盟獵棚' }, // DEV-HUNT
-    np_miner: { name: '老礦工', title: '', fig: 'fig_man', codex: ['c_fall'] },
+    np_miner: { name: '老礦工', title: '', fig: 'fig_man', codex: ['c_fall', 'c_geo'], act: 'rumor' }, // 暫掛，③ 人口系統重新分配：c_geo（原說書人給）、一文錢一則傳聞（原乞兒 act: 'rumor'）
     np_refugee: { name: '難民婦人', title: '尋人難民', fig: 'fig_woman', quest: 'b_refugee', codex: ['c_kiln'] },
     np_wounded: { name: '傷兵', title: '破曉軍團', fig: 'fig_soldier', codex: ['c_army'] },
     np_recruit: { name: '新兵', title: '破曉軍團', fig: 'fig_soldier' },

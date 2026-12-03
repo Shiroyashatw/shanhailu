@@ -194,7 +194,7 @@
       }
       if (!st.anon) res++;
       m.userData.v = e.classList.contains('patrol') ? 'soldier' : (F.kindV && F.kindV[st.kind]) || SD.FIGV[fig] || 'man';   // kindV：DEV-ART3-f 軍鎮裡有的路人是兵
-      e._w3 = m; e._fk = st; m.visible = false; e.style.display = 'none'; st.vis = false;
+      if (m.userData.fk !== st) { m.userData.fk = st; m.userData.push = null; } e._w3 = m; e._fk = st; m.visible = false; e.style.display = 'none'; st.vis = false;
     });
     fk.on = 0; fk.res = res; fk.cap = capOf(W); fk.els = ws; fk.fresh = false;
     ws.forEach((e) => walker(e, true));
@@ -217,16 +217,16 @@
       if (dr && !quiet && L.k !== 'in') stats.outof++;
     }
     if (st.leg !== L) { if (L.k === 'stop' && st.leg && !quiet) stats.stop++; st.leg = L; }
-    const q = st.q;
+    const q = st.q, o = m.userData.push || [0, 0];   // push：主角推開的偏移（js/stage3d_e3_move.js shove）
     if (vis) {
-      m.position.set(q[0], 0, q[1]);
+      m.position.set(q[0] + o[0], 0, q[1] + o[1]);
       const f = L.k === 'stop' ? st.mate || L.face : null;
       const dir = L.k === 'walk' ? X.dirOf(q[2], q[3]) : f ? X.dirOf(f[0] - q[0], f[1] - q[1]) : 0;
       if (X.sun && W.A.cam.ortho) X.sun.walkFrame(W, m, st, L, ms, dir);   // v2 前置 2：路人照 TA 圖集、相位由走過的距離推進、畫面外不更新
       else X.setFig(m, dir, L.k === 'walk' ? (Math.floor(ms / 260) % 2 ? 1 : 2) : 0, W.phase === 'night', m.userData.v);
     }
     if (vis !== was || vis && (m.material.map !== mp || m.position.x !== px || m.position.z !== pz)) X.touch();   // 沒動就不重畫（fx=0 只畫靜態一幀）
-    const r = X.hitOf(X.figRectAt(W, q[0], q[1]));
+    const r = X.hitOf(X.figRectAt(W, q[0] + o[0], q[1] + o[1]));
     if (el.style) { el.style.width = Math.round(r.w) + 'px'; el.style.height = Math.round(r.h) + 'px'; }
     return 'translate(' + Math.round(r.x) + 'px,' + Math.round(r.y) + 'px)';
   }

@@ -24,8 +24,9 @@
   const DOORS = (A.lay44.buildings || []).filter((b) => b.roof_lift).map((b) => [b.door.cell_inside, b.door.cell_front]);
   const isDoor = (a, b) => DOORS.some(([i, f]) => (i[0] === a[0] && i[1] === a[1] && f[0] === b[0] && f[1] === b[1]) || (i[0] === b[0] && i[1] === b[1] && f[0] === a[0] && f[1] === a[1]));
   const passable = (a, b) => { const ta = townOk(a[0], a[1]), tb = townOk(b[0], b[1]); return ta && tb ? E().pass(a, b) : (ta && roomOk(b[0], b[1])) || (tb && roomOk(a[0], a[1])) ? isDoor(a, b) : true; };
-  let DYN = new Set(); const EXTRA = new Set();   // 這一刻被 NPC 佔的格（動態障礙）
-  const freeOk = (c, r) => okCell(c, r) && !DYN.has(key(c, r));
+  let DYN = new Set(), HARD = new Set(); const EXTRA = new Set();   // DYN：這一刻有人站的格（點地選站位用）；HARD：其中真的擋路的（守衛、敵對、店裡的人、測試障礙）
+  const freeOk = (c, r) => okCell(c, r) && !HARD.has(key(c, r));
+  const goalOk = (c, r) => okCell(c, r) && !DYN.has(key(c, r));
   // 能不能從 a 走一步 (dx, dz)：斜走要兩個相鄰的正交格都可走（不切牆角）——點地 A* 與 WASD 共用
   function canStep(a, dx, dz, ok) {
     ok = ok || okCell; const b = [a[0] + dx, a[1] + dz];
@@ -57,12 +58,48 @@
   const pathLen = (P) => { let L = 0; for (let i = 1; i < P.length; i++) L += stepCost(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); return L; };
   // redoA1 第 5 項：只有畫得出來的人才算擋路（在場景裡、可見、有圖：人那一批畫的 figI 或自己有貼圖）；沒有圖的不算、不留碰撞
   const drawn = (W, m) => !!(m && m.visible && m.parent && m.position.y > -10 && ((W.figI && W.figI.list.includes(m)) || (m.material && m.material.map)));
-  function dynCells(C) {
-    const out = new Set(), add = (m) => { if (drawn(C.W, m)) { const q = cellOf(m.position.x, m.position.z); out.add(key(q[0], q[1])); } };
-    (C.W.npcs || []).forEach(add); (C.W.walkers || []).forEach(add);
-    if (SHP() && SHP().figs && SHP().state().open) SHP().figs().forEach((f) => add(SHP().fig(f.id)));   // 鐵鋪裡的人：只有掀頂（看得到）時才擋路
-    EXTRA.forEach((k) => out.add(k));   // 測試用的額外障礙
+  // redoA2 (c)（A5）：一般路人、鎮民不擋路（js 下面 shove：推開或換位）；守衛（巡邏的兵）、敵對的人（data-hostile）照舊擋路
+  const firm = (e) => e.classList.contains('patrol') || e.hasAttribute('data-hostile');
+  function people(C) {
+    const out = [];
+    C.el.querySelectorAll('.fig[data-a=street], .walker').forEach((e) => { const m = e._m3 || e._w3; if (drawn(C.W, m)) out.push({ m, firm: firm(e) }); });
+    TESTP.forEach((q) => out.push(q));
     return out;
+  }
+  function dynCells(C) {
+    const out = new Set(); HARD = new Set();
+    const add = (m, hard) => { const q = cellOf(m.position.x, m.position.z), k = key(q[0], q[1]); out.add(k); if (hard) HARD.add(k); };
+    people(C).forEach((q) => add(q.m, q.firm));
+    if (SHP() && SHP().figs && SHP().state().open) SHP().figs().forEach((f) => { const m = SHP().fig(f.id); if (drawn(C.W, m)) add(m, true); });   // 鐵鋪裡的人：只有掀頂（看得到）時才擋路
+    EXTRA.forEach((k) => { out.add(k); HARD.add(k); });   // 測試用的額外障礙
+    return out;
+  }
+  // 推開或換位：人離主角 <SH.r 就往主角前進方向的側邊讓到 SH.r 外（先讓人原本在的那一側，讓不開換另一側），兩側都不行就退到主角背後（換位）；
+  //   讓的位置要在鎮上可走格、不是擋路格、離別人 ≥SH.gap、跟原本那格相鄰而且走得過去（不穿牆、不進屋）。主角走遠了慢慢回原本的路線。偏移記在立牌的 userData.push（js/stage3d_folk.js walker、js/ui_local3d.js seat 會加上）
+  const SH = { r: 0.75, gap: 0.45, out: 7, back: 1.2 };
+  function shove(C, dt) {
+    const P = posOf(C.W), f0 = Math.hypot(ST.dir[0], ST.dir[1]) || 1, f = [ST.dir[0] / f0, ST.dir[1] / f0], all = people(C); let moved = false;
+    const at = (q) => { const o = q.m.userData.push || [0, 0]; return [q.m.position.x - o[0], q.m.position.z - o[1]]; };
+    all.forEach((q) => {
+      if (q.firm) return;
+      const m = q.m, o = m.userData.push || [0, 0], b = at(q), cur = [b[0] + o[0], b[1] + o[1]], d = [cur[0] - P[0], cur[1] - P[1]], dist = Math.hypot(d[0], d[1]);
+      const ok = (t) => { const c0 = cellOf(cur[0], cur[1]), c1 = cellOf(t[0], t[1]); if (!townOk(c1[0], c1[1]) || HARD.has(key(c1[0], c1[1])) || Math.abs(c1[0] - c0[0]) > 1 || Math.abs(c1[1] - c0[1]) > 1) return false;
+        if ((c1[0] !== c0[0] || c1[1] !== c0[1]) && townOk(c0[0], c0[1]) && !canStep(c0, c1[0] - c0[0], c1[1] - c0[1], townOk)) return false;
+        return all.every((w) => w === q || Math.hypot(w.m.position.x - t[0], w.m.position.z - t[1]) >= SH.gap); };
+      let goal = null, rate = SH.out;
+      if (dist < SH.r) {
+        const a = d[0] * f[0] + d[1] * f[1], sd = Math.sign(f[0] * d[1] - f[1] * d[0]) || 1, n = [-f[1] * sd, f[0] * sd];
+        const swap = [P[0] - f[0] * SH.r, P[1] - f[1] * SH.r];
+        goal = [[P[0] + f[0] * a + n[0] * SH.r, P[1] + f[1] * a + n[1] * SH.r], [P[0] + f[0] * a - n[0] * SH.r, P[1] + f[1] * a - n[1] * SH.r], swap].find(ok);
+        if (goal) { const how = goal === swap ? 'swap' : 'push'; if (m.userData.how !== how) m.userData.shoved = (m.userData.shoved || 0) + 1; m.userData.how = how; }
+      } else if ((o[0] || o[1]) && Math.hypot(b[0] - P[0], b[1] - P[1]) >= SH.r + 0.25) { goal = b; rate = SH.back; }
+      if (!goal) return;
+      const g = [goal[0] - cur[0], goal[1] - cur[1]], L = Math.hypot(g[0], g[1]), st = Math.min(L, rate * dt); if (L < 1e-4) { if (goal === b) m.userData.push = [0, 0]; return; }
+      const t = [cur[0] + g[0] / L * st, cur[1] + g[1] / L * st]; if (goal === b && !ok(t)) return;
+      m.userData.push = [t[0] - b[0], t[1] - b[1]]; m.position.x = t[0]; m.position.z = t[1]; moved = true;
+    });
+    if (moved) X.touch();
+    return moved;
   }
   const pcCell = (W) => cellOf(W.pc.position.x, W.pc.position.z);
   // 點這格最後會站在哪：可走且沒人＝這格；被佔（M3）＝最近的空鄰格；都不行＝null。點地與 hover 菱形共用（P1 答覆 4）
@@ -70,7 +107,7 @@
     const C = C3(); if (!C || !cell || !okCell(cell[0], cell[1])) return null;
     if (fresh !== false) DYN = dynCells(C);
     if (!DYN.has(key(cell[0], cell[1]))) return cell;
-    return DIRS.map(([dx, dz]) => [cell[0] + dx, cell[1] + dz]).filter((q) => freeOk(q[0], q[1])).sort((a, b) => Math.hypot(a[0] - cell[0], a[1] - cell[1]) - Math.hypot(b[0] - cell[0], b[1] - cell[1]))[0] || null;
+    return DIRS.map(([dx, dz]) => [cell[0] + dx, cell[1] + dz]).filter((q) => goalOk(q[0], q[1])).sort((a, b) => Math.hypot(a[0] - cell[0], a[1] - cell[1]) - Math.hypot(b[0] - cell[0], b[1] - cell[1]))[0] || null;
   }
 
   // ================== 標記層（目的地菱形、意圖標籤、不可達閃、互動目標、E 鍵提示） ==================
@@ -141,6 +178,7 @@
   // 格路徑 → 轉折點：從身上看得到的最遠一個格心直接走過去（不再一格一格停）
   function waypoints(p, path) { const P = path.slice(1).map((q) => [cx(q[0]), cz(q[1])]), out = []; let a = p, i = 0; while (i < P.length) { let j = P.length - 1; while (j > i && !clearLine(a, P[j])) j--; out.push(P[j]); a = P[j]; i = j + 1; } return out; }
   // MV：{ path（格）, wp（轉折點）, i（下一個轉折點）, goals, then, kind: 'click'|'key', lock（G2 自動走：輸入鎖定、世界 1×）, plan（上次規劃時間）, blockT }
+  const TESTP = [], TPOOL = [];
   let MV = null; const ST = { last: now(), dir: [0, 1], dist: 0, unreach: 0, blocked: 0, keyStartAt: 0, moveStartAt: 0 };
   const moving = () => !!MV;
   function cancel(quiet) { const m = MV; MV = null; if (!quiet) clearDest(); if (m && m.onCancel) m.onCancel(); if (m) idlePose(); }
@@ -152,7 +190,7 @@
     if (MV) { const m = MV; MV = null; if (m.onCancel) m.onCancel(); }
     DYN = dynCells(C);
     const from = pcCell(C.W), gs = o.path ? [o.path[o.path.length - 1]] : goals.filter((q) => okCell(q[0], q[1]));
-    const path = o.path || astar(from, gs.filter((q) => !DYN.has(key(q[0], q[1]))), freeOk) || astar(from, gs);
+    const path = o.path || astar(from, gs.filter((q) => goalOk(q[0], q[1])), freeOk) || astar(from, gs);
     if (!path) return null;
     MV = { path, wp: o.lock ? path.slice(1).map((q) => [cx(q[0]), cz(q[1])]) : waypoints(posOf(C.W), path), i: 0, goals: gs, then: o.then, onCancel: o.onCancel, kind: o.kind || 'click', lock: !!o.lock, plan: now(), blockT: 0 };
     if (path.length > 1 || o.path) MV.wp.length || MV.wp.push([cx(path[path.length - 1][0]), cz(path[path.length - 1][1])]);
@@ -171,14 +209,15 @@
   function frame(t) {
     const dt0 = Math.min(0.25, (t - ST.last) / 1000); ST.last = t;   // 無顯卡掉幀時照現實時間走（上限 0.25 s，免得分頁切回來一步跳很遠）
     const C = C3(); if (!C) return false;
-    if (!MV || MV.kind === 'key') { if (keyMove(C, dt0)) { drawMarks(); return true; } drawMarksMaybe(t); return false; }
+    TESTP.forEach((q) => { if (q.v && (q.t -= dt0) > 0) { q.m.position.x += q.v[0] * dt0; q.m.position.z += q.v[1] * dt0; } });   // 測試用的路人：等速走 t 秒
+    if (!MV || MV.kind === 'key') { if (keyMove(C, dt0)) { shove(C, dt0); drawMarks(); return true; } drawMarksMaybe(t); return shove(C, dt0) || TESTP.length > 0; }
     const sc = MV.lock ? 1 : CL().scale();
     if (sc === 0) return false;   // 暫停中不走
     let left = dt0 * sc; const p0 = posOf(C.W); let p = p0;
     if (!MV.lock) {   // M4：每 ≤250 ms 或前面的格被佔時重算
       DYN = dynCells(C);
       if (t - MV.plan >= CFG.pathing.replanMs || !clearLine(p, MV.wp[MV.i])) {
-        MV.plan = t; const P = astar(pcCell(C.W), MV.goals.filter((q) => !DYN.has(key(q[0], q[1]))), freeOk);
+        MV.plan = t; const P = astar(pcCell(C.W), MV.goals.filter((q) => goalOk(q[0], q[1])), freeOk);
         if (P && P.length > 1) { MV.path = P; MV.wp = waypoints(p, P); MV.i = 0; }
       }
     }
@@ -189,7 +228,7 @@
       if (Math.hypot(q[0] - p[0], q[1] - p[1]) < go * 0.5) { p = q; break; }   // 被擋：留在這裡
       p = q; if (Math.hypot(w[0] - p[0], w[1] - p[1]) < 1e-3) { p = w; MV.i++; }
     }
-    const d = put(C, p, dt0);
+    const d = put(C, p, dt0); shove(C, dt0);
     if (MV.i >= MV.wp.length) { arrive(); drawMarks(); return true; }
     if (d < dt0 * sc * speed() * 0.3) {   // 卡住（NPC 擋路）＞1.0 s：停下、寫「被擋住了」
       MV.blockT += dt0 * 1000;
@@ -421,5 +460,10 @@
     push: (vx, vz, sec, nudge) => { const C = C3(); if (!C) return null; DYN = dynCells(C); let p = posOf(C.W); for (let t = 0; t < sec; t += 1 / 60) p = slide(p, vx * speed(), vz * speed(), 1 / 60, nudge !== false); X.pcPose(p[0], p[1], ST.dir[0], ST.dir[1], null, 0); return p; },
     track: (on) => { const t = ST.track; ST.track = on ? [] : null; return t; }, fits: (x, z) => fits(x, z, cellOf(x, z)), speed: () => ST.speed || 0, isDoor,
     confirmOk: okConfirm, block: (cells) => { EXTRA.clear(); (cells || []).forEach((q) => EXTRA.add(key(q[0], q[1]))); },
+    // redoA2 (c) 測試：放幾個測試用的人 [{ at: [c, r], v: [每秒格 x, z], t: 走幾秒, firm }]（立牌跟路人同一種，等速走、firm＝守衛）；[]＝收掉；不給＝讀 [格 x, 格 z, 讓了幾次, push／swap]
+    testPeople: (list) => { const C = C3(); if (!C) return null; if (list === undefined) return TESTP.map((q) => [+(q.m.position.x + OX).toFixed(2), +(q.m.position.z + OZ).toFixed(2), q.m.userData.shoved, q.m.userData.how]); TESTP.forEach((q) => { q.m.visible = false; q.m.position.y = -50; }); TESTP.length = 0;
+      (list || []).forEach((o, i) => { const m = (TPOOL[i] = TPOOL[i] || X.newFig(C.W)); m.visible = true; m.userData.push = [0, 0]; m.userData.shoved = 0; m.userData.how = null; m.position.set(cx(o.at[0]), 0, cz(o.at[1])); X.setFig(m, 0, 0, false, o.firm ? 'soldier' : 'man'); TESTP.push({ m, v: o.v, t: o.t === undefined ? 1e9 : o.t, firm: !!o.firm }); });
+      X.touch(); return TESTP.map((q) => [q.m.position.x + OX, q.m.position.z + OZ, q.m.userData.shoved, q.m.userData.how]); },
+    firm: () => { const C = C3(); if (C) dynCells(C); return Array.from(HARD); },
   });
 })();
