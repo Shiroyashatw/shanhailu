@@ -73,3 +73,12 @@ v2 大關② gdtown2（2026-12-03）從 commit `ae8a9ece8422431b8e101a4fa7dcb2f0
 | town-v2-80x96.json | gdtown2/town-v2-80x96.json（v2.0.6） | 逐位元；v2.0.5 舊版複本移到 `docs/handoff/layout80c/ref/town-v2-80x96.json` |
 
 CI：`tools/ci/stage1-data.sh` 的 TA8 段逐位元比對；TA6 段改比對 ref/ 的 v2.0.5 複本。參考資料（執行期不讀）放 `docs/handoff/gdtown2/`：HANDOFF-engineer.md、town-v2-validate.json、town-v2-paths.csv（48 列）、town-v2-80x96.png、SHA256SUMS。
+
+v2 大關② tafix（2026-12-03，TA 19:02 定案）從 commit `37e6c3e8ea51a6166563673c4428b07bf44846e2`（`tools/stage1/tafix/`，同分支 add-only 快轉提交；複製前後用同目錄 `SHA256SUMS` 驗過）：
+
+| 這裡 | TA 原路徑 | 備註 |
+|---|---|---|
+| town-v2-80x96.json | tafix/town-v2-80x96.json（v2.0.7） | 逐位元；v2.0.6 舊版複本移到 `docs/handoff/gdtown2/ref/town-v2-80x96.json` |
+| stage1-params.json | tafix/stage1-params-v1.2.6.json（1.2.6） | 逐位元；1.2.5 舊版複本移到 `docs/handoff/layout80c/ref/stage1-params.json` |
+
+CI：`tools/ci/stage1-data.sh` 的 TA9 段逐位元比對；TA6 段的 params、TA8 段的 v2.0.6 改比對 ref/ 複本。參考資料（執行期不讀）放 `docs/handoff/tafix/`：HANDOFF-engineer.md、town-v2-validate.json、town-v2-paths.csv、town-v2-80x96.png、stage1-params-v1.2.6.json、light-shadow-spec-v1.12.md、SHA256SUMS（其中 town-v2-80x96.json 那行對應 `data/stage1/town-v2-80x96.json`）。

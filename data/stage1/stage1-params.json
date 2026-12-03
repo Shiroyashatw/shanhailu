@@ -1,6 +1,6 @@
 {
   "schema": "shl-stage1-params/1",
-  "version": "1.2.5",
+  "version": "1.2.6",
   "date": "2026-12-03（台北）",
   "legend": {
     "估": "TA 估值，切片量測後再調",
@@ -1304,7 +1304,20 @@
       "tris_max": 1500,
       "whitebox_tris": 596
     },
-    "measure": "同機、同鏡位、走動 20 秒；renderer.info 分類 call（e3-slice-spec.md:82,87）"
+    "measure": "同機、同鏡位、走動 20 秒；renderer.info 分類 call（e3-slice-spec.md:82,87）",
+    "shader_programs_max": 64,
+    "shader_programs": {
+      "max": 64,
+      "measured": {
+        "src": "docs/evidence/v2-layout80c/perf.txt（PR #58 HEAD 7b2c286，鐵鋪室內整幀含鎮上）",
+        "before_layout80c_1de5e6b": 52,
+        "after_layout80c_7b2c286": 54,
+        "delta": "貼片 unlit ShaderMaterial +1（v1.11 已預算）；欄杆 DoubleSide castShadow 的 MeshDepthMaterial 變體 +1（layout80c 1b，預算原先沒寫）",
+        "town_only_note": "欄杆那 1 個在鎮上就編了（鎮上 50→51）。關掉欄杆 castShadow 則鐵鋪 53＝52＋貼片 1。"
+      },
+      "accept_54": true,
+      "accept_note": "54 可接受。真上限 64（本檔先前沒寫 program 上限；WebGL 沒有這麼緊的硬頂，64 留約 10 個給後續 A6／貨品 FIG instanced、其他店鋪室內）。不要為了省 1 個 program 關掉欄杆投影（高 0.60，朝鏡頭）。坡邊併進同一 mesh，不新增 program。"
+    }
   },
   "figure_light_v2": {
     "src": "ta.md §11.10–11.10.12；light-shadow-spec v1.8（AD／UIUX 2026-12-03 02:23；公式 03:00；NPC 邊光 09:58）；v1.9 採集物夜間亮邊（UIUX 12:21）；v1.11 2D 裝飾貼片不打光（AD 2026-12-03 16:37 來信；TA 實測 calc/decor_light/）",
@@ -1513,7 +1526,7 @@
           "smith_north_night.png"
         ]
       },
-      "table_top_slot": "台面頂（展示台 display_2x3_v1／2x2_v1 的 dt_top、櫃檯 counter_v1 的 counter_top）由 plank_light 改 plank_dark；身體、踢腳不動"
+      "table_top_slot": "鐵鋪展示台 display_2x3_v1／2x2_v1 的 dt_top、以及新零件 counter_v1_dark 的 counter_top 用 plank_dark。共用零件 counter_v1 的 counter_top 維持 plank_light（&lay=44 的 gd05 室內、以及其他店鋪日後若用同一櫃，不要被鐵鋪對比需求牽著變暗）。"
     }
   }
 }
