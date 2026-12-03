@@ -10,7 +10,7 @@ const FENCE = JSON.parse(fs.readFileSync(path.join(__dirname, '../../evidence/cs
 function model(p, D, vals, cost) {
   const thr = (cost * D) / p, pick = vals.filter((v) => v >= thr), N = pick.length, sv = pick.reduce((a, b) => a + b, 0);
   if (!N) return { p, D: L.r2(D), thr: L.r2(thr), N, sumV: 0, R: null, gross: 0, dets: 0, cost: 0, net: 0 };
-  const n = N / 3, R = n * D > 0 ? (1 - Math.pow(1 - D, n)) / (n * D) : 1;
+  const n = N / 3, R = n <= 1 ? 1 : (1 - Math.pow(1 - D, n)) / (n * D); // n≤1：每店最多 1 件，§6.5′ 用 R＝1
   const gross = p * sv * R, dets = N * R * D;
   return { p, D: L.r2(D), thr: L.r2(thr), N, sumV: sv, n: L.r2(n), R: Math.round(R * 1000) / 1000, gross: L.r2(gross), dets: L.r2(dets), cost: L.r2(dets * cost), net: L.r2(gross - dets * cost) };
 }
