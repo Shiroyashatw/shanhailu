@@ -1,0 +1,53 @@
+tafix 套件（2026-12-03，雲端 SwiftShader 無頭 Chromium；全部循序跑、一次一支、不並行；起跑 12:26:35Z、結束 12:59:27Z；起跑時 HEAD 68e3888）
+件數＝PASS 行數／PASS+FAIL 行數；exit＝程序結束碼
+suite | 通過/總數 | exit | 備註
+e2e | 461/461 | 0 | 
+dev01b | 81/81 | 0 | 
+dev02 | 109/109 | 0 | 
+dev03 | 38/38 | 0 | 
+dev04 | 92/92 | 0 | 
+dev05 | 103/103 | 0 | 
+fpsprobe | 15/15 | 0 | 
+stage0cam | 17/17 | 0 | 
+stage1b1 | 35/35 | 0 | 
+stage1b2 | 29/29 | 0 | 
+stage1b2b | 33/33 | 0 | 
+v2pre | 10/10 | 0 | 
+v2pre-rules | 9/9 | 0 | 
+v2pre2 | 32/32 | 0 | 
+v2hints | 52/52 | 0 | 
+v2move | 70/70 | 0 | 
+v2move2 | 35/36 | 1 | 已知既有失敗 R1 x<8（(69,48) 地標牌 x=5）；沒修
+v2move3 | 26/26 | 0 | 
+v2redoA1 | 31/31 | 0 | 
+v2redoA2 | 23/23 | 0 | 
+v2layout80 | 43/44 | 1 | 整套時 (E)「點砧走到打造點 (65,39)」失敗：主角停在 (65,40)；單跑 44/44（gdtown2 整套 44/44；本輪沒動走路／點擊程式）
+v2layout80b | 38/38 | 0 | 
+v2layout80c | 43/43 | 0 | 
+v2gdtown | 47/47 | 0 | 
+v2gdtown2 | 61/61 | 0 | 
+devart3b | 24/25 | 1 | 整套「20 人時區內走動」幀時間（中位數 50ms、>100ms 1/17、最長 133ms）；程式沒改
+devart3e | 28/28 | 0 | 
+devart3l | 42/42 | 0 | 
+devchild | 33/33 | 0 | 
+devguideb | 37/37 | 0 | 
+devguidec | 30/30 | 0 | 
+devhand | 42/42 | 0 | 
+devnpc | 48/48 | 0 | 
+devnpcb2 | 38/38 | 0 | 
+devseason2 | 43/43 | 0 | 
+devui2c | 62/62 | 0 | 
+devui2f | 22/22 | 0 | 
+devdyn | 59/59 | 0 | 
+devevt | 21/21 | 0 | 
+v2tafix | 25/26 | 1 | 新套件；整套時 80×96 櫃檯框 HEAD 自己兩次差 2790 px（都在人物待機幀上）→ 測試改成截圖前藏起人物（295bb8c），見下
+
+單跑（整套之後，HEAD 含 v2tafix 修正）
+v2tafix（修正後單跑）| 27/27 | 0 | 
+v2layout80（單跑）| 44/44 | 0 | 
+v2move2（單跑）| 35/36 | 1 | 同上 R1 x<8
+devart3b（單跑）| 24/25 | 1 | 幀時間（中位數 50ms、>100ms 1/17、最長 150ms）；單跑也失敗
+另：修正前 v2tafix 連跑 3 次各 27/27（機器閒時）
+bash tools/ci/stage1-data.sh | 通過 | 0 |
+node --check（git ls-files js/ tests/ tools/ 的 .js）| 347 檔 0 錯 | 0 | gdtown2 345＋本輪 2 支（e2e-v2tafix.js、evidence-v2tafix-perf.js）
+lint／build | 無（repo 沒有 package.json、沒有 lint 設定）| — |
