@@ -1,0 +1,56 @@
+UIC-T1 套件（2026-12-03，雲端 SwiftShader 無頭 Chromium；整套循序、一次一支、不並行；同 docs/evidence/v2-stoveC/tests.txt 的清單＋本輪 v2uict1）
+跑的程式：4b28f8e 加上最後一個修正（js/ui_bp.js 買賣卡的欄位改名 av→tav；修好後 e2e 與 v2uict1 重跑）
+suite | 通過/總數 | exit | 備註
+e2e | 461/461 | 0 | 整套那輪逾時在 shop-0（tests/lib-bp.js:35 把有 .av 的入口當直接動作，店的子頁被濾掉）；ui_bp 改用 tav 後重跑 461/461
+dev01b | 81/81 | 0 |
+dev02 | 109/109 | 0 |
+dev03 | 38/38 | 0 |
+dev04 | 92/92 | 0 |
+dev05 | 103/103 | 0 |
+fpsprobe | 15/15 | 0 |
+stage0cam | 17/17 | 0 |
+stage1b1 | 35/35 | 0 |
+stage1b2 | 29/29 | 0 | 3D 鐵鋪室內沒接收架（接了會 27/29，見 README 第 6 節 9）
+stage1b2b | 33/33 | 0 |
+v2pre | 10/10 | 0 |
+v2pre-rules | 9/9 | 0 | tests/v2pre-rules.js
+v2pre2 | 32/32 | 0 |
+v2hints | 52/52 | 0 |
+v2move | 70/70 | 0 |
+v2move2 | 36/36 | 0 | 並行那輪 35/36（R1，已知不穩）
+v2move3 | 26/26 | 0 |
+v2redoA1 | 31/31 | 0 |
+v2redoA2 | 23/23 | 0 |
+v2layout80 | 44/44 | 0 |
+v2layout80b | 38/38 | 0 |
+v2layout80c | 42/43 | 1 | (1c) 要 law／black／game／hand 跟 1de5e6b 相同；本批必改 game.js、black.js（預期，沒改斷言）
+v2gdtown | 47/47 | 0 |
+v2gdtown2 | 61/61 | 0 |
+v2tafix | 25/26 | 1 | 已知不穩：(3b) 2790 px，同 stoveC 說明
+v2stoveC | 23/23 | 0 | 野外結束狀態跟 f06b75e／1f004d4 逐字相同
+v2uict1 | 67/67 | 0 | 本輪新套件
+devart3b | 25/25 | 0 | 已知不穩項（幀時間）這次過
+devart3e | 28/28 | 0 |
+devart3l | 42/42 | 0 |
+devchild | 33/33 | 0 |
+devguideb | 37/37 | 0 |
+devguidec | 30/30 | 0 |
+devhand | 42/42 | 0 |
+devnpc | 48/48 | 0 |
+devnpcb2 | 38/38 | 0 |
+devseason2 | 43/43 | 0 |
+devui2c | 62/62 | 0 |
+devui2f | 22/22 | 0 |
+devdyn | 59/59 | 0 |
+devevt | 21/21 | 0 |
+
+清單外、tests/ 全部 122 支並行跑一輪（4 支同時）失敗的，循序各跑一次 HEAD 與 0da2e00：
+devart2c、devart2f、devart2g、devart3b、devart3e、devart3g、v2pre2、v2layout80b、v2redoA1、v2redoA2、v2tafix：循序 HEAD、0da2e00 都過（並行負載下的幀時間）
+devroute 120/122、devui2a 40/41、devui2b 40/41、devui2d 40/41、devui2e 77/81、devart3a 12/14（例外中斷）、devart3c（例外中斷）：0da2e00 一樣（既有）
+devblack 44/45：[11-9]「同一棟一天只能偷一次」＝舊規則；定版改成同店同日可偷第二次（ask-dev-steal 五、驗收第 1 條）。沒改斷言
+devfavorb 16/17：[4.3] 比對舊的勾帳句「…帳一筆勾銷」；換成 STRINGS-UI-C B25c／B25d。沒改斷言
+devdunc 53/54：[5.6 E5] 天星分號提燈庫存期望 2；那支測試跑到第 51 日時天星分號掌櫃已離開、夥計代理＝降級，floor(2×0.7)＝1。沒改斷言
+
+bash tools/ci/stage1-data.sh：exit 0
+node --check：git ls-files 的 .js 共 379 檔（含本輪 js/ui_trade.js、tests/e2e-v2uict1.js），0 錯
+lint／build：沒有（repo 沒有 package.json、eslint 設定）

@@ -2,7 +2,7 @@
 
 依據：docs/ui/gate2c/SPEC-UI-C.md v1.0（uiux/gate2c-final 04506fe）＋ tools/stage1/uic-t1/（assets a0650608）
 
-- 測試：`node tests/e2e-v2uict1.js`（68 項）；`SHL_EVID=1` 時另寫本資料夾的截圖與 `uict1_out.json`。
+- 測試：`node tests/e2e-v2uict1.js`（67 項）；`SHL_EVID=1` 時另寫本資料夾的截圖與 `uict1_out.json`。
 - 截圖：1280×720 實機，裁左側遊戲區（stage (252,8) 796×520），一狀態一張。390×844：未驗（無樣稿）。
 - 疊圖：`overlay_K*.png`（樣稿 stage1280 與實機各 50%）、`diff_K*.png`（逐像素差）。樣稿只在比對時從 04506fe 讀，沒有放進本分支。
 - 美術暫停：圖示、貨格圖都是現行遊戲物品圖／佔位，沒有換圖。
