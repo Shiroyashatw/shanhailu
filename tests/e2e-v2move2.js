@@ -57,6 +57,8 @@ const RECTS = (sel) => { const lc = document.querySelector('.lc3'), er = lc.getB
 
   // R6：鎮上舊右鍵選單（人、路人）16 px、項高 ≥32、項間距 4；.lc 內所有可見文字 ≥16
   const SCAN = () => { const bad = []; document.querySelectorAll('.lc *').forEach((e) => { const t = Array.from(e.childNodes).filter((n) => n.nodeType === 3 && n.textContent.trim()).map((n) => n.textContent.trim()).join(''); if (!t) return; let a = e; while (a) { const c = getComputedStyle(a); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity === 0) return; a = a.parentElement; } const r = e.getBoundingClientRect(); if (!r.width) return; const f = parseFloat(getComputedStyle(e).fontSize); if (f < 16) bad.push([String(e.className && e.className.baseVal === undefined ? e.className : e.tagName), f, t.slice(0, 8)]); }); return bad; };
+  // redoA1-6：說書人、乞兒拿掉後，鎮上有名字的只剩老礦工（春天白天在下礦）：這一段季節關掉，讓他站上街
+  await ev(p, () => { window.SHL._debug.season(false); window.SHL._k.emit(); });
   await tp(p, 30, 29); await p.waitForTimeout(1200);
   const menus = [];
   for (const sel of ['.fig[data-a=street]', '.walker.o3w']) {
@@ -72,6 +74,7 @@ const RECTS = (sel) => { const lc = document.querySelector('.lc3'), er = lc.getB
   check('R6：鎮上右鍵選單（人／路人）每項 16 px、高 ≥32、項間距 4；開著時 .lc 內所有可見文字 ≥16 px', menus.every((q) => q.m && q.m.its.length && q.m.its.every((i) => i[0] === 16 && i[1] >= 32) && q.m.gap === 4 && !q.scan.length), menus);
   const scanTown = await ev(p, SCAN);
   check('R6：鎮上 .lc 內所有可見文字 ≥16 px（掃整個 .lc，不只 .plan）', !scanTown.length, scanTown.slice(0, 6));
+  await ev(p, () => { window.SHL._debug.season(true); window.SHL._k.emit(); });
 
   // .e3m-dest：真的 3 px 暗外環＋填 12%；R10：點下去那一幀藏 hover 菱形、換格才重現；hover 菱形 3 px／9 6／0.6／無填色
   await tp(p, 32, 45); await p.waitForTimeout(1200);
