@@ -39,6 +39,8 @@ def roof_tiles(pal, mid, ns=False, moss=0, dark=False):
         cu = np.floor((r if ns else c) * 32).astype(np.int64); s = np.floor(np.abs((c if ns else r) - mid) * 45).astype(np.int64); rgb = TS[cu % 8].copy()
         v = hsh(cu // 8, s // 9) % 9; rgb = np.where((v == 0)[..., None], rgb * 0.86, rgb); rgb = np.where((v == 1)[..., None], np.minimum(255, rgb * 1.08), rgb)
         rgb = np.where((s % 9 == 0)[..., None], rgb * 0.62, rgb); rgb = np.where(((s % 9 == 1) & (cu % 8 > 1) & (cu % 8 < 6))[..., None], np.minimum(255, rgb * 1.2 + 6), rgb)
+        rgb = rgb * (0.9 + 0.2 * vnoise(c * 0.9, r * 0.9, 77))[..., None]      # 整片屋面深深淺淺（日曬、煤灰），不是一塊平的顏色
+        new = (vnoise(c * 0.55 + 9, r * 0.55, 78) > 0.8) & (hsh(cu // 8, s // 9) % 3 > 0); rgb = np.where(new[..., None], np.minimum(255, rgb * 1.13 + 6), rgb)      # 補過的新瓦：幾塊比較亮
         if moss: rgb = np.where(((hsh(cu // 8, s // 9) % moss == 0) & (s % 9 > 4) & (cu % 8 > 0) & (cu % 8 < 7))[..., None], hx('#4a6a4a'), rgb)
         return rgb * (0.7 if dark else 1.0)
     return f

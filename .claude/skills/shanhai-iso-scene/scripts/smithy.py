@@ -152,7 +152,8 @@ if SCENE == 'in':
     KW = dict(KWR, fire_box=(-1, 3.6, -1, 2.2))
 # =====================================================================
 else:
-    WH = 108; RF = gable_roof(-0.5, 12.5, -0.5, 10.5, WH, 'blue', moss=23); ZR = RF['zr']      # 屋頂（藍瓦，東西向屋脊）；ZR＝屋脊高
+    # 屋頂（藍瓦）：十格深的屋子不蓋一整片，拆成前後兩進（勾連搭），山牆是 M 形。RF＝前進、RH2＝後進；ZR＝屋脊高
+    WH = 108; RH2 = gable_roof(-0.5, 12.5, -0.5, 5.0, WH, 'blue', moss=23); RF = gable_roof(-0.5, 12.5, 5.0, 10.5, WH, 'blue', moss=23); ZR = RF['zr']; roofz = lambda r: np.maximum(RF['z'](r), RH2['z'](r))
     # --- 正面（南牆） ---
     fw = 416; F = wall_img(fw, '#cbbfa5', '#ab9f87', '#dbd0b7', ['#6b4a30', '#8a5e3c', '#3a2619'], 9, WH)
     F[26:38] *= 0.78; F[38:44] *= 0.9                                       # 簷下的影
@@ -170,7 +171,20 @@ else:
     rect(E, 163, eh - 150, 189, eh - 126, '#33211a'); rect(E, 166, eh - 147, 186, eh - 129, '#17110d'); rect(E, 175, eh - 147, 177, eh - 129, '#33211a')
     bid = newid(False)
     top(-0.5, 12.5, -0.5, 10.5, WH, hx('#3a302a'), bid); south(-0.5, 12.5, 10.5, 0, WH, F, bid)
-    east(12.5, -0.5, 10.5, 0, int(ZR), E, bid, clip=lambda r, z: z <= RF['z'](r) - 1)
+    east(12.5, -0.5, 10.5, 0, int(ZR), E, bid, clip=lambda r, z: z <= roofz(r) - 1)
+    # 氣樓：後進屋脊上架高的一小段屋頂，打鐵的熱氣從兩側的百葉出去
+    GZ = int(RH2['zr']); gs = img(128, 22, '#3a2619')
+    for y in (4, 9, 14, 19): rect(gs, 3, y, 125, y + 2, '#17110d')
+    for x in (0, 62, 125): rect(gs, x, 0, x + 3, 22, '#6b4a30')
+    go = box(5.0, 9.0, 1.65, 2.85, GZ - 6, GZ + 16, hx('#3a302a'), gs, hx('#33211a'), outline=False, shadow=False); RG = gable_roof(5.0, 9.0, 1.65, 2.85, GZ + 16, 'blue', moss=23)
+    east(9.0, 1.65, 2.85, GZ + 16, int(RG['zr']) + 1, hx('#33211a'), go, clip=lambda r, z: z <= RG['z'](r) - 1)
+    # 東側的煤棚：靠著山牆搭出去的單坡頂，底下堆煤和炭簍
+    cid = newid(False); cz = lambda c: 70 - 12 * (c - 12.5)
+    slope(0.6, 4.9, 12.5, 14.7, 70, 12, roof_tiles('grey', 12.5, True, 17), cid, True, ns=True); east(14.7, 0.6, 4.9, int(cz(14.7)) - 6, int(cz(14.7)), eave_img('grey', 142), cid)
+    south(12.5, 14.7, 4.9, 0, 72, hx('#3a2619'), cid, clip=lambda c, z: (z <= cz(c)) & (z > cz(c) - 5))
+    for rr in (0.75, 4.55): box(14.25, 14.43, rr, rr + 0.18, 0, 44, hx('#8a5e3c'), hx('#7c5335'), hx('#523621'))
+    for i, (a, b, h) in enumerate(((0.9, 2.6, 16), (1.3, 2.3, 24), (2.7, 3.4, 10))): box(12.75, 14.0 - 0.2 * i, a, b, 0, h, hx('#2a2622'), hx('#221e1a'), hx('#17110d'), outline=False)
+    cyl(13.5, 4.0, 22, 14, ['#8a7a52', '#74663f', '#6a5c40', '#4a3f2a', '#3a3020'], ['#17110d', '#2a2622', '#221e1a'], None, 0, False)
     # 煙囪與煙
     ch = bricks(64, 60, BR_D, '#2e201a', 14, 6, 4); ch[:8] *= 0.7
     box(0.9, 2.9, 0.1, 0.8, 116, 176, hx('#3a2a26'), ch, bricks(22, 60, ['#3f2c26', '#382722'], '#231813', 14, 6, 5), shadow=False, outline=False)
@@ -266,6 +280,6 @@ else:
     kc, kr, kz, kf = mover([(KP[k - 1][0] + 0.25, 14.75) for k in range(6)], (5.5, 14.5)); sprite(DOG, kc, kr, kz, flip=not kf); blob_shadow(kc, kr, 12, 4)
     if NIGHT: EMIS.add(sprite(LANTERN, sc0 + 2.3, sr0 + 1.12, 30, outline=True))
     NL = [(4.75, 11.0, 56, (1.0, 0.45, 0.25), 4.2, 1.2), (7.85, 11.0, 56, (1.0, 0.45, 0.25), 4.2, 1.2), (6.25, 11.3, 26, (1.0, 0.62, 0.28), 6.5, 2.2), (1.7, 11.0, 50, (1.0, 0.8, 0.45), 3.2, 0.8), (9.9, 11.0, 50, (1.0, 0.8, 0.45), 3.2, 0.8), (sc0 + 2.4, sr0 + 1.25, 40, (1.0, 0.7, 0.36), 5.2, 2.0), (13.0, 2.5, 50, (1.0, 0.8, 0.45), 2.6, 0.6), (13.0, 9.0, 50, (1.0, 0.8, 0.45), 2.6, 0.6)]
-    KW = dict(roofs=[RF['roofs']], eaves=[(-0.5, 12.5, 10.5, RF['eave'], RF['ez'])], mask=(-0.5, 12.5, -0.5, 10.5, RF['eave'], RF['ez']), aged=[('s', 10.5, -0.5, 12.5, WH), ('e', 12.5, -0.5, 10.5, RF['z'])])
+    KW = dict(roofs=[RF['roofs'], RH2['roofs']], eaves=[(-0.5, 12.5, 10.5, RF['eave'], RF['ez'])], mask=(-0.5, 12.5, -0.5, 10.5, RF['eave'], RF['ez']), aged=[('s', 10.5, -0.5, 12.5, WH), ('e', 12.5, -0.5, 10.5, roofz)])
 
 render(NL, **KW)
