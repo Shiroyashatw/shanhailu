@@ -3,7 +3,7 @@
 import sys, os
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-VIEWS = {'all': None, 'kiln': (30.0, 13.0), 'plaza': (31.5, 30.0), 'west': (9.0, 23.0), 'inn': (44.0, 20.5), 'yard': (41.5, 8.5), 'smithy': (5.2, 20.0), 'clay': (13.0, 8.5)}
+VIEWS = {'all': None, 'kiln': (30.0, 13.0), 'plaza': (31.5, 30.0), 'west': (9.0, 23.0), 'inn': (44.0, 20.5), 'yard': (41.5, 8.5), 'smithy': (5.2, 20.0), 'clay': (13.0, 8.5), 'apoth': (9.5, 31.3), 'tanner': (44.7, 31.8), 'yamen': (23.5, 30.2), 'guild': (17.2, 19.2), 'south': (30.0, 34.5)}
 V = os.environ.get('VIEW', 'all'); V in VIEWS or sys.exit('VIEW 只能是：' + '、'.join(VIEWS))
 if V == 'all': os.environ.setdefault('SIZE', '2920x1600')
 os.environ.setdefault('WORLD', '-4,-4,60,46'); OUT = os.environ.setdefault('OUT', 'town_%s.png' % V)
@@ -38,8 +38,8 @@ def fore(c, r):      # 窯前場：出灰口前一灘白石灰、火口前一灘
     cf = c / 64.0; rf = r / 64.0; rgb = G0(c, r)
     for cc in (25.5, 34.5): rgb = blend(rgb, spot(cf, rf, cc, 16.0, 2.0, 1.4, 48), '#f0ece0', 0.85)
     rgb = blend(rgb, spot(cf, rf, 30.0, 16.3, 1.7, 1.1, 49), '#4a443e', 0.7)
-    for p in ([(25.5, 16.4), (26.6, 20.5), (29.4, 23.0)], [(34.5, 16.4), (33.4, 20.5), (30.6, 23.0)]): rgb = ruts(rgb, cf, rf, p)
-    return rgb
+    for p in ([(25.5, 16.4), (26.6, 20.5), (29.4, 23.0)], [(34.5, 16.4), (33.4, 20.5), (30.6, 23.0)], [(-4, 23.6), (12, 23.95), (28, 23.6), (44, 23.95), (58, 23.7)], [(30.0, 24.5), (29.8, 30), (30.15, 37), (30, 44)]): rgb = ruts(rgb, cf, rf, p)
+    pv = ((cf > 32.5) & (cf < 41) & (rf > 26.5) & (rf < 33)) | ((cf > 20) & (cf < 27.6) & (rf > 32.9) & (rf < 35.8)); return np.where((pv & ((c // 48 + r // 48) % 2 == 0))[..., None], rgb * 1.07, rgb)
 def yard(c, r):      # 北坡：陶土、石灰、煤屑各一灘，窯邊的土燒紅，成品場鋪石板，廢品坡滿地碎片，取土坑積水
     cf = c / 64.0; rf = r / 64.0; rgb = flat('#9c9686', [], False)(c, r)
     pv = (cf > 39.4) & (cf < 46.4) & (rf > 5.4) & (rf < 11.6); rgb = np.where((pv & ((c // 40 + r // 40) % 2 == 0))[..., None], rgb * 1.07, rgb)
@@ -82,6 +82,7 @@ def facade(w, h, style, seed, door=None, upper=False, dark=False):
             if not door or abs(cx - (door[0] + door[1]) / 2.0) > (door[1] - door[0]) / 2.0 + 20: lattice(a, cx - 15, wy, 30, 22 if h >= 64 else 16, *(('#6f8794', '#9db2bc') if dark else ()))
     if door: doorway(a, int(door[0]), int(door[1] - door[0]), h - 46, BROWN if style == 'red' else RED)
     return a
+AGED = []
 def house(name, c0, c1, r0, r1, floors, pal='grey', roof='gable', ns=False, k=20, door=None, z0=5, sk=None, inset=0.0, seed=1, plq=None):
     """一棟房子：石台基＋一層一層疊（floors＝[(高, 牆的樣子), …]，層與層之間一圈腰簷；inset>0 最上面一層往裡收）＋屋頂。
     roof＝gable 人字｜hip 四面坡｜xie 歇山；door＝('s', c 起, c 迄)｜('e', r 起, r 迄)。回傳屋頂。"""
@@ -95,6 +96,7 @@ def house(name, c0, c1, r0, r1, floors, pal='grey', roof='gable', ns=False, k=20
         if name and ((door and ((n == 1 and h >= 96) or i == 1)) or plq == i):      # 匾：一層的掛門上，兩層以上掛二樓正中；plq＝指定掛在第幾層
             f_ = S if not door or door[0] == 's' else E; pw = len(name) * 17 + 6; md = i == 1 or plq == i; cx = f_.shape[1] // 2 if md else int(((ds or de)[0] + (ds or de)[1]) / 2); plaque(f_, cx - pw // 2, 27 if md else h - 46 - 23, name)
         o = box(c0, c1, r0, r1, z, z + h, hx('#3a302a'), S, E); z += h
+        if i == 0 and st == 'plaster' and z0 == 5: AGED.extend([('s', r1, c0, c1, z), ('e', c1, r0, r1, z)])
         if i < n - 1:
             if i == n - 2 and inset: skirt(c0 + inset, c1 - inset, r0 + inset * 0.8, r1 - inset * 0.8, z + 14, sk or pal, d=inset + 0.35, k=12, moss=19)
             else: skirt(c0, c1, r0, r1, z + 3, sk or pal, d=0.55, k=14, moss=19)
@@ -141,7 +143,7 @@ def sacks(c, r, z=0, n=(3, 2)):      # 一疊石灰袋：底層 n[0]×n[1] 袋�
             for j in range(n[1] - k): box(c + (i + k * 0.5) * 0.58, c + (i + k * 0.5) * 0.58 + 0.54, r + (j + k * 0.5) * 0.42, r + (j + k * 0.5) * 0.42 + 0.38, z + k * 8, z + k * 8 + 8, hx('#e4decc'), hx('#c9c2ae'), hx('#aaa390'), shadow=k == 0)
 def chimney(c0, c1, r0, r1, z0, z1): w = int((c1 - c0) * 32); box(c0, c1, r0, r1, z0, z1, hx('#3a2a26'), bricks(w, z1 - z0, BR_D, '#2e201a', 14, 6, 4), bricks(int((r1 - r0) * 32), z1 - z0, ['#3f2c26', '#382722'], '#231813', 14, 6, 5), outline=False); smoke((c0 + c1) / 2.0, (r0 + r1) / 2.0, z1 + 4)
 
-# ---------- 走進屋裡：OPEN=smithy｜inn 把那一棟畫成「人走進去、屋頂和樓上淡掉」的樣子，外面的街照舊 ----------
+# ---------- 走進屋裡：OPEN=smithy｜inn｜apoth｜tanner｜yamen｜guild 把那一棟畫成「人走進去、屋頂和樓上淡掉」的樣子，外面的街照舊 ----------
 OPEN = os.environ.get('OPEN', ''); IN = {}
 MAN = ['......hhh......', '.....hhhhh.....', '.....hsssh.....', '.....sssss.....', '......sss......', '....rrrrrrr....', '...rrrrrrrrr...', '...rRrrrrrRr...', '..srRrrrrrRrs..', '..s.rrrrrrr.s..', '....rrbbbrr....',
        '....rrrrrrr....', '....rrrrrrr....', '....RrrrrrR....', '....RrrrrrR....', '....RrrrrrR....', '....RrrrrrR....', '.....pp.pp.....', '.....pp.pp.....', '.....pp.pp.....', '.....kk.kk.....', '....kkk.kkk....']
@@ -186,6 +188,36 @@ for j, rr in enumerate((11.3, 11.9, 12.5)):      # 露天晾坯架：三排長�
     for cc in (14.5, 17.6, 20.8): box(cc, cc + 0.12, rr + 0.1, rr + 0.22, TZ, TZ + 7, hx('#523621'), hx('#6b4a30'), hx('#3a2619'), outline=False)
     for i in range(12): cyl(14.75 + i * 0.52, rr + 0.16, 10 + 2 * ((i + j) % 2), 6 + 3 * ((i * 3 + j) % 3), POT, POTL, None, TZ + 10, False)
 mound(13.9, 6.4, 70, 16, CLAY, 2, TZ, 5); mound(7.8, 3.3, 96, 22, CLAY, 3, TZ, 5, '陶土')
+GREY = flat('#8a8378', [], False)
+def people(*a):      # (名牌, c, r, 衣色[, 朝左])：放假人＋名牌
+    for n, c, r, *k in a: dummy(c, r, *k); n and LABELS.append((n, c, r, 52))
+def apoth_inside():      # 藥鋪 4.5×5.2 格：百子櫃靠北牆、櫃檯在前、診榻靠西牆、角落煎藥；東牆北段通藥庫
+    openhouse(6, 10.5, 29, 34.2, 100, [('e', 31.9, 33.2), ('e', 29.9, 30.8)], seed=3); openhouse(10.8, 13.2, 29, 31.6, 65, [], GREY, 8, False); DOORS['回春藥鋪'] = (11.25, 32.55)
+    cabinet(6.2, 9.6, 29.0, 29.45); counter(6.3, 9.0, 30.5, 31.0); bed(6.2, 7.15, 32.1, 33.9)
+    for i, k in enumerate(('yao_tang', 'yao_wan', 'yao_san')): sprite(icon(k), 6.9 + i * 0.75, 30.75, 26, dy=4)
+    box(9.5, 10.2, 33.4, 34.0, 0, 14, hx('#6e675d'), bricks(22, 14, BR, '#3a241c', 14, 6, 7), bricks(19, 14, BR_D, '#2e201a', 14, 6, 3)); cyl(9.85, 33.7, 14, 8, ['#4a3a30', '#8a6a50', '#6a5040', '#4a3a30', '#33261e'], ['#3a2a20', '#5a4030', '#6a5040'], None, 14, False); steam(9.85, 33.7, 24)
+    shelf(10.9, 13.0, 29.0, 29.4, ['herb_zx', 'mint', 'ginger', 'red_zhi', 'snow_herb', 'ghost_mush', 'mist_orchid', 'huangzhi', 'leaf_qx', 'zhusha', 'honey', 'blood_moss']); crate(12.3, 30.6, 0.7, 18, 0, 3); cyl(11.3, 31.0, 18, 16, JAR, JARL, None, 0, False)
+    people(('大夫', 7.7, 30.1, '#5a6a4a'), ('你', 8.7, 32.4, '#3a5a7a', True), ('病人', 7.6, 33.0, '#8a6a4a'), ('', 11.8, 30.2, '#6a5a3a', True))
+def tanner_inside():      # 皮匠鋪 4.5×4 格：貨架靠北牆、櫃檯、東邊工作檯、角落鞣皮桶
+    openhouse(42.5, 47, 30, 34, 74, [('s', 44.2, 45.4)], seed=7); DOORS['皮匠鋪'] = (44.8, 34.95)
+    shelf(42.7, 45.2, 30.0, 30.4, ['c_leather', 'b_boots', 'belt', 'h_cap', 'bag', 'hide', 'belt_wide', 'waterskin', 'hide_fine', 'b_boots', 'c_leather', 'bag', 'sinew', 'snake_skin', 'belt', 'h_cap']); counter(42.8, 44.7, 31.3, 31.8)
+    table(45.5, 46.8, 30.3, 31.5); sprite(icon('hide'), 46.1, 30.9, 16, dy=4); crate(46.0, 33.0, 0.8, 18, 0, 6); sprite(icon('hide_fine'), 46.4, 33.4, 18, dy=4); cyl(43.0, 33.3, 22, 18, ['#6b4a30', '#a67a50', '#8a5e3c', '#6b4a30', '#523621'], ['#4a3a2a', '#6a5a3a', '#8a5e3c'], [5, 13])
+    people(('皮匠', 43.7, 30.9, '#7a5a3a'), ('你', 44.8, 32.7, '#3a5a7a', True))
+def yamen_inside():      # 鎮衙正堂 7×4.5 格：屏風和公案在北、差役站兩邊、西邊書吏的桌子、東北角卷宗櫃
+    openhouse(20, 27, 27.8, 32.3, 110, [('s', 22.6, 23.9)], GREY, 5); DOORS['鎮衙'] = (23.25, 33.25)
+    sc = img(96, 70, '#33485c'); rect(sc, 0, 0, 96, 3, '#b8892e'); rect(sc, 0, 67, 96, 70, '#b8892e'); rect(sc, 0, 46, 96, 67, '#24303c'); rect(sc, 38, 14, 58, 34, '#c2443a'); rect(sc, 42, 10, 54, 38, '#c2443a'); box(22.0, 25.0, 27.8, 27.95, 0, 70, hx('#523621'), sc, hx('#523621'))
+    cloth_table(22.4, 24.6, 28.8, 29.4); sprite(icon('scroll'), 23.0, 29.1, 16, dy=4); sprite(icon('incense'), 24.1, 29.1, 16, dy=4)
+    shelf(20.2, 21.7, 27.8, 28.2, ['w_spear', 'w_saber', 'w_blade', 'o_shield', 'w_spear', 'w_saber', 'h_helm', 'o_ironshield', 'w_bow']); cabinet(25.3, 26.8, 27.8, 28.25)
+    table(20.4, 21.6, 30.3, 31.1); sprite(icon('scroll'), 21.0, 30.7, 16, dy=4); stool(20.8, 29.8); bench(25.6, 26.8, 31.0, 31.35)
+    people(('鎮令', 23.5, 28.45, '#7a3a2a'), ('書吏', 21.0, 29.95, '#5a5a66'), ('差役', 22.1, 30.4, '#3a3a44'), ('差役', 24.9, 30.4, '#3a3a44', True), ('你', 23.3, 31.5, '#3a5a7a'))
+def guild_inside():      # 天星分號一樓 7×5 格：貨架帳櫃靠北、長櫃檯、樓梯靠西牆、一張談事的桌子；東牆開門通貨倉
+    openhouse(12.5, 19.5, 16.5, 21.5, 84, [('s', 15.3, 16.7), ('e', 19.4, 20.4)], seed=2); openhouse(19.8, 22.3, 18.0, 21.5, 64, [('s', 20.4, 21.4)], GREY, 4, False); DOORS['天星分號'] = (16.0, 22.45)
+    shelf(14.3, 17.3, 16.5, 16.9, ['parcel', 'salt', 'tea', 'wine', 'silver_sand', 'pig_iron', 'hide_fine', 'r_jade', 'veg_oil', 'parcel', 'ore_cu', 'tea', 'salt', 'r_copper', 'bag', 'scroll']); cabinet(17.5, 19.3, 16.5, 16.95); counter(14.4, 18.6, 18.0, 18.5, dark=True); stairs(12.6, 13.6, 19.3, 8)
+    sprite(icon('ui_coin'), 15.2, 18.25, 26, dy=4); sprite(icon('scroll'), 17.6, 18.25, 26, dy=4)
+    table(17.3, 18.7, 19.7, 20.6); [stool(cc, rr) for cc, rr in ((17.5, 19.25), (18.2, 19.25), (17.5, 20.75), (18.2, 20.75))]
+    crate(19.9, 18.2, 0.9, 22, 0, 2); crate(20.9, 18.2, 0.9, 22, 0, 5); crate(20.4, 18.25, 0.8, 18, 22, 3); crate(21.5, 19.4, 0.7, 18, 0, 4); sacks(19.95, 20.6, 0, (2, 1))
+    people(('管事', 16.8, 17.5, '#3a6a5a'), ('帳房', 15.1, 17.5, '#5a5a66'), ('你', 16.0, 19.9, '#3a5a7a'), ('護衛', 14.6, 21.0, '#4a4038'), ('客商', 18.9, 19.3, '#7a6a8a', True), ('夥計', 21.1, 20.2, '#6a5a3a', True))
+    LABELS.append(('上樓', 13.1, 16.9, 84))
 def band(a, ys):      # 鐵箍
     for y in ys: rect(a, 0, y, a.shape[1], y + 3, '#4a4038')
     return a
@@ -234,8 +266,10 @@ box(6.7, 8.5, 17.85, 19.0, 5, 50, hx('#4f332c'), fm, bricks(37, 45, BR_D, '#2e20
 LR = lean_roof(6.45, 9.6, 17.85, 19.2, 124, 'grey', k=10, moss=13)
 for cc in (9.35, 6.5): box(cc, cc + 0.16, 19.05, 19.21, 5, int(LR['z'](19.1)) - 2, hx(POST[0]), hx(POST[1]), hx(POST[2]))
 box(7.75, 8.15, 20.0, 20.3, 5, 13, hx('#8a5e3c'), hx('#7c5335'), hx('#523621')); box(7.6, 8.35, 19.98, 20.32, 13, 20, hx('#5a5a66'), hx('#3e3e48'), hx('#2a2a32')); box(8.7, 9.4, 20.2, 20.8, 5, 14, hx('#33485c'), hx('#7c5335'), hx('#523621')); pile('', 8.7, 9.4, 18.1, 19.0, 14, '#2a2622', 5)
-house('天星分號', 12.5, 19.5, 16.5, 21.5, [(84, 'plaster'), (66, 'wood')], 'green', 'xie', k=22, door=('s', 15.3, 16.7))      # 兩層：腰簷＋歇山；旁邊矮一截的貨倉
-house('', 19.5, 22.3, 18.0, 21.5, [(64, 'plaster')], 'grey', ns=True, k=20, door=('s', 20.4, 21.4), seed=4)
+if OPEN == 'guild': guild_inside()
+else:
+    house('天星分號', 12.5, 19.5, 16.5, 21.5, [(84, 'plaster'), (66, 'wood')], 'green', 'xie', k=22, door=('s', 15.3, 16.7))      # 兩層：腰簷＋歇山；旁邊矮一截的貨倉
+    house('', 19.5, 22.3, 18.0, 21.5, [(64, 'plaster')], 'grey', ns=True, k=20, door=('s', 20.4, 21.4), seed=4)
 sacks(23.6, 17.4, 0, (4, 2)); LABELS.append(('石灰袋', 24.8, 17.8, 30)); cart(32.6, 17.5); sacks(32.7, 17.52, 13, (2, 1)); LABELS.append(('灰車', 33.5, 17.9, 40)); LABELS.append(('窯前場', 26.5, 20.5, 8))
 if OPEN == 'inn': inn_inside()      # 老窯客棧：一樓 7×5.3 格的大堂，自己一圈四坡簷；樓上兩層小一圈，從屋頂中間冒出來；東邊是灶房
 else:
@@ -244,36 +278,76 @@ else:
     house('老窯客棧', 41.7, 45.5, 16.9, 20.3, [(66, 'wood'), (66, 'plaster')], 'red', 'xie', k=24, z0=96, inset=0.6, seed=2, plq=0)
     RK = house('', 46.5, 49.0, 18.1, 21.5, [(60, 'plaster')], 'grey', ns=True, k=22, door=('s', 47.1, 48.0), seed=6); chimney(48.1, 48.8, 18.4, 19.1, 70, 150)
 # ---------- 大街南側：靠街只放矮的；一層的店和官府在南邊那一排 ----------
-house('回春藥鋪', 6, 10.5, 29, 34.2, [(100, 'plaster')], 'grey', ns=True, k=20, door=('e', 31.9, 33.2), seed=3)      # 一層：屋脊轉向、門朝東；北邊平頂的藥庫，頂上是曬藥台
-box(10.5, 13.2, 29, 31.6, 5, 70, plank_top(10.5, 29, True, pw=9), facade(86, 65, 'plaster', 8), facade(83, 65, 'plaster', 9, None, False, True)); box(10.5, 13.2, 31.52, 31.6, 70, 80, hx('#8a5e3c'), hx('#6b4a30'), hx('#523621')); box(13.12, 13.2, 29, 31.6, 70, 80, hx('#8a5e3c'), hx('#6b4a30'), hx('#523621'))
-for (cc, rr), (fill, hi) in zip(((11.1, 29.7), (11.9, 29.6), (12.6, 29.9), (11.3, 30.6), (12.2, 30.7)), (('#6f8f4a', '#8aaa5c'), ('#b0503a', '#d0705a'), ('#c8a84a', '#e6c86a'), ('#7a5a3a', '#9a7a52'), ('#6f8f4a', '#8aaa5c'))): tray(cc, rr, 70, fill, hi)
-house('鎮衙', 20, 26.5, 28.5, 32.3, [(110, 'red')], 'blue', 'hip', k=18, door=('s', 22.6, 23.9), seed=5)      # 官府：四面坡的正堂＋院牆＋東邊的門樓＋班房
+if OPEN == 'apoth': apoth_inside()
+else:
+    house('回春藥鋪', 6, 10.5, 29, 34.2, [(100, 'plaster')], 'grey', ns=True, k=20, door=('e', 31.9, 33.2), seed=3)      # 一層：屋脊轉向、門朝東；北邊平頂的藥庫，頂上是曬藥台
+    box(10.5, 13.2, 29, 31.6, 5, 70, plank_top(10.5, 29, True, pw=9), facade(86, 65, 'plaster', 8), facade(83, 65, 'plaster', 9, None, False, True)); box(10.5, 13.2, 31.52, 31.6, 70, 80, hx('#8a5e3c'), hx('#6b4a30'), hx('#523621')); box(13.12, 13.2, 29, 31.6, 70, 80, hx('#8a5e3c'), hx('#6b4a30'), hx('#523621'))
+    for (cc, rr), (fill, hi) in zip(((11.1, 29.7), (11.9, 29.6), (12.6, 29.9), (11.3, 30.6), (12.2, 30.7)), (('#6f8f4a', '#8aaa5c'), ('#b0503a', '#d0705a'), ('#c8a84a', '#e6c86a'), ('#7a5a3a', '#9a7a52'), ('#6f8f4a', '#8aaa5c'))): tray(cc, rr, 70, fill, hi)
+if OPEN == 'yamen': yamen_inside()
+else: house('鎮衙', 20, 27, 27.8, 32.3, [(110, 'red')], 'blue', 'hip', k=18, door=('s', 22.6, 23.9), seed=5)      # 官府：四面坡的正堂＋院牆＋東邊的門樓＋班房
 YW = (hx('#cfc8b8'), bricks(250, 44, ['#cfc8b8', '#c4bdad', '#d6cfc0'], '#a39c8c', 30, 11, 2), hx('#a39c8c'))
 box(19.6, 27.8, 35.8, 36.0, 0, 44, *YW); box(27.6, 27.8, 32.9, 33.4, 0, 44, *YW); box(27.6, 27.8, 34.8, 35.8, 0, 44, *YW); box(19.6, 19.8, 32.9, 35.8, 0, 44, *YW)
 for rr in (33.25, 34.8): box(27.5, 27.9, rr, rr + 0.25, 0, 66, hx(RED[0]), hx(RED[1]), hx(RED[2]))
 gable_roof(27.3, 28.1, 33.2, 35.1, 66, 'blue', k=18, ns=True)
 bo = box(20.2, 22.8, 33.4, 35.8, 0, 56, hx('#888276'), facade(83, 56, 'plaster', 7), facade(76, 56, 'plaster', 8, (20, 50), False, True)); LB = lean_roof(20.2, 22.8, 33.4, 35.8, 76, 'grey', k=8); east(22.8, 33.4, 35.8, 56, 80, hx('#a79b84'), bo, clip=lambda r, zz: zz <= LB['z'](r)); DOORS['班房、牢'] = (23.4, 34.7); LABELS.append(('班房、牢', 21.5, 34.6, 92))
-pile('委託板', 28.25, 28.35, 35.0, 35.9, 44, '#8a5e3c')
-house('皮匠鋪', 42.5, 47, 30, 34, [(74, 'plaster')], 'thatch', 'hip', k=20, door=('s', 44.2, 45.4), seed=7)
-for i in range(3): pile('', 42.6 + i * 1.6, 43.9 + i * 1.6, 27.6, 27.8, 42, '#a8947c')
+if OPEN == 'tanner': tanner_inside()
+else: house('皮匠鋪', 42.5, 47, 30, 34, [(74, 'plaster')], 'thatch', 'hip', k=20, door=('s', 44.2, 45.4), seed=7)
 LABELS.append(('晾皮架', 44.8, 27.7, 56))
-pile('井', 34.0, 35.0, 28.3, 29.3, 14, '#8a8378'); tree(38.6, 28.8); LABELS.append(('說書人（老樹下）', 38.6, 29.6, 84))
+tree(38.6, 28.8); LABELS.append(('井', 34.5, 28.8, 56)); LABELS.append(('說書人（老樹下）', 38.6, 29.6, 84))
 for c0 in (33.0, 37.0): pile('', c0, c0 + 3, 31.4, 32.4, 18, '#8a6a4a'); lean_roof(c0, c0 + 3, 31.0, 32.5, 68, 'red', k=10, ov=0.3); [box(cc, cc + 0.12, rr, rr + 0.12, 0, zz, hx('#6b4a30'), hx('#6b4a30'), hx('#523621'), outline=False) for cc in (c0, c0 + 2.88) for rr, zz in ((31.0, 66), (32.5, 52))]; [pile('', c0 + 0.3 + j * 0.9, c0 + 0.9 + j * 0.9, 31.6, 32.2, 6, k, 18) for j, k in enumerate(('#c9b458', '#7a9a5a', '#b8553a'))]
 LABELS += [('攤子', 36.5, 31.9, 62), ('廣場', 33.4, 27.2, 6)]
 for cc, rr, p in ((16.8, 27.2, 'green'), (18.0, 36.6, 'willow'), (3.2, 27.5, 'green'), (48.4, 27.0, 'willow'), (25.5, 26.6, 'green'), (1.0, 35.5, 'green'), (41.5, 36.9, 'green')): tree(cc, rr, p)
+# ---------- 街上的東西：民居、燈籠幌子、井、鼓、石獅、告示、晾的東西、樹和草 ----------
+WD = (hx('#8a5e3c'), hx('#7c5335'), hx('#523621')); BARREL = (['#6b4a30', '#a67a50', '#8a5e3c', '#6b4a30', '#523621'], ['#33485c', '#5a7a8c', '#8a5e3c'])
+def lanterns(key, pts, z=44): OPEN != key and [hang_lantern(c, r, z) for c, r in pts]      # 那一棟打開時，掛在牆上的東西跟著收掉
+house('民居甲', 1.2, 4.8, 29.8, 33.2, [(56, 'plaster')], 'grey', k=18, door=('s', 2.6, 3.6), seed=11); house('民居乙', 16.3, 19.3, 28.8, 32.0, [(56, 'plaster')], 'thatch', k=18, door=('s', 17.3, 18.3), seed=12)
+shed('茶棚', 32.4, 34.6, 36.2, 37.2, 34); table(33.0, 34.0, 36.5, 37.0, 14); sprite(icon('tea'), 33.5, 36.8, 14, dy=4); [stool(cc, 37.05) for cc in (32.9, 33.8)]
+lanterns('smithy', [(2.8, 21.62), (5.0, 21.62)]); lanterns('guild', [(14.9, 21.62), (17.1, 21.62)]); lanterns('inn', [(42.0, 21.62), (44.0, 21.62)]); lanterns('yamen', [(22.2, 32.42), (24.3, 32.42)]); lanterns('tanner', [(43.9, 34.12), (45.7, 34.12)])
+lanterns('apoth', [(10.62, 31.75), (10.62, 33.4)]); lanterns('', [(10.1, 12.32), (11.9, 12.32)], TZ + 44); lanterns('', [(28.75, 38.0), (31.25, 38.0)], 30)
+OPEN != 'smithy' and banner(5.55, 21.52, 78, '鐵'); OPEN != 'inn' and banner(45.4, 21.52, 66, '酒'); OPEN != 'apoth' and banner(10.52, 33.8, 60, '藥', face='e')
+cyl(34.5, 28.8, 30, 12, ['#a39b88', '#878073', '#7d776b', '#625c53', '#4c4740'], ['#1f2a35', '#33485c', '#4c4740'], None, 0, False)      # 井：石井欄＋木架＋水桶
+for cc in (34.0, 34.92): box(cc, cc + 0.08, 28.76, 28.84, 0, 40, *WD)
+box(34.0, 35.0, 28.77, 28.83, 38, 42, *WD, shadow=False); cyl(35.5, 29.3, 12, 8, *BARREL, hoops=[2]); bench(37.8, 39.3, 29.55, 29.85); table(39.5, 40.1, 29.3, 29.8, 14); sprite(icon('tea'), 39.8, 29.6, 14, dy=4)
+LAMPS = ((32.8, 26.8), (40.7, 26.8), (40.7, 32.7), (29.0, 25.6), (14.0, 25.4), (31.6, 36.0))      # 街燈：廣場三盞、十字街口、西巷口、南鎮口
+for cc, rr in LAMPS: floor_lamp(cc, rr)
+lion(28.35, 33.05); lion(28.35, 35.2, True); flag(27.1, 33.2, 100)      # 鎮衙：門口石獅、院裡旗杆、堂前鳴冤鼓、街邊告示板
+if OPEN != 'yamen': box(24.5, 24.9, 32.6, 32.9, 0, 16, *WD); cyl(24.7, 32.78, 18, 10, ['#7a221c', '#c2443a', '#a8322a', '#7a221c', '#5c1a14'], ['#d8cfb8', '#f0e9d6', '#b8892e'], None, 16, False)
+nb = planks(32, 34, WOOD, 8)
+for x0, y0, x1, y1, k in ((3, 4, 13, 18, '#e8dfc8'), (16, 6, 28, 16, '#e0d4b8'), (6, 20, 18, 31, '#efe6d0'), (21, 19, 29, 30, '#d8ccb0')): rect(nb, x0, y0, x1, y1, k); rect(nb, x0 + 2, y0 + 2, x1 - 2, y0 + 3, '#5a4a3c'); rect(nb, x0 + 2, y0 + 5, x1 - 3, y0 + 6, '#5a4a3c'); rect(nb, x1 - 4, y1 - 4, x1 - 2, y1 - 2, '#c2443a')
+box(28.2, 28.3, 31.6, 32.6, 12, 46, *WD[:2], nb); [box(28.2, 28.3, rr, rr + 0.08, 0, 12, *WD, outline=False) for rr in (31.62, 32.5)]; LABELS.append(('委託板', 28.3, 32.1, 60))
+box(12.0, 12.5, 12.9, 13.3, TZ, TZ + 10, hx('#6a6252'), hx('#5a5244'), hx('#463f34')); smoke(12.25, 13.1, TZ + 14); flag(9.2, 12.9, TZ + 78); flag(13.3, 12.9, TZ + 78)      # 窯神廟：香爐、兩面旗
+def hide(c, r, col, seed):      # 晾皮架：兩根柱子一根橫桿，上面繃一張皮
+    a = np.full((30, 26), -1, np.int64); yy, xx = np.mgrid[0:30, 0:26]; m = (np.abs(xx - 12.5) < 11.5 - 3 * np.abs(np.sin(yy / 4.5 + seed))) & (yy > 0) & (yy < 29); a[m] = pk(col); a[m & ((xx * 3 + yy * 2 + seed * 5) % 11 == 0)] = pk('#5a4030'); a[m & (xx < 6 + (yy % 5))] = pk('#c9b08a')
+    for cc in (c - 0.55, c + 0.5): box(cc, cc + 0.08, r, r + 0.08, 0, 44, *WD)
+    box(c - 0.55, c + 0.58, r + 0.02, r + 0.06, 42, 45, *WD, shadow=False); sprite(a, c, r + 0.05, 10, outline=True, bias=1.0)
+for i, k in enumerate(('#a8845a', '#8a6a4a', '#b89a6a')): hide(43.2 + i * 1.5, 27.7, k, i)
+def wash(c0, c1, r, z=0):      # 晾衣繩
+    for cc in (c0, c1): box(cc, cc + 0.08, r, r + 0.08, z, z + 40, *WD)
+    box(c0, c1, r + 0.02, r + 0.06, z + 38, z + 40, *WD, shadow=False)
+    for i, col in enumerate((0xd8cfb8, 0x6a86a0, 0xb8553a, 0xc9b458)): a = np.full((13 + 5 * (i % 2), 10), col, np.int64); a[:, -2:] = col - 0x181818; sprite(sway(a, 1.2, i * 1.7, 2, True), c0 + 0.4 + i * (c1 - c0 - 0.5) / 4.0, r + 0.04, z + 38 - a.shape[0], outline=True, bias=1.0)
+wash(0.3, 2.3, 6.6, TZ); wash(3.8, 5.8, 6.6, TZ); wash(0.4, 2.2, 34.4); wash(16.3, 18.5, 34.3)
+for cc, rr in ((6.95, 8.2), (7.4, 12.2), (7.5, 12.9), (7.2, 7.6)): cyl(cc, rr, 14, 12, JAR, JARL, None, TZ, False)      # 棚戶門口的水缸、柴
+box(7.0, 8.2, 9.0, 9.35, TZ, TZ + 14, plank_top(7.0, 9.0, True, pw=7), woodpile_img(38, 14), hx('#523621')); woodpile(48.2, 49.3, 21.75, 22.1, 16); cyl(49.3, 20.4, 22, 20, *BARREL, hoops=[4, 15]); crate(22.5, 20.6, 0.7, 18, 0, 6); crate(22.4, 19.7, 0.6, 14, 0, 7); cyl(23.3, 21.2, 20, 18, *BARREL, hoops=[4, 13])
+for cc, rr, p in ((5.6, 27.0, 'green'), (12.2, 27.2, 'willow'), (22.6, 26.6, 'willow'), (46.5, 36.3, 'green'), (14.2, 35.2, 'willow')): tree(cc, rr, p)
+for cc, rr, zz in ((0.9, 27.9, 0), (36.8, 36.9, 0), (48.6, 31.0, 0), (20.6, 36.9, 0), (8.6, 5.6, TZ), (13.6, 2.6, TZ), (43.5, 2.4, TZ), (20.9, 12.9, TZ)): dead_tree(cc, rr, z=zz, leaf=0.9, h=62)
+_rg = np.random.RandomState(7); tufts([(_rg.uniform(0.5, 49.5), 37.45) for _ in range(16)] + [(49.6, _rg.uniform(26, 37)) for _ in range(6)] + [(0.15, _rg.uniform(26, 37)) for _ in range(6)] + [(_rg.uniform(0.5, 49), 14.5 + 0.2 * _rg.rand()) for _ in range(14)])
 # ---------- 土牆、出入口 ----------
-MW = (hx('#9c917c'), hx('#8a7f6c'), hx('#6f6658'))
-for a, b in ((0, 28.4), (31.6, CW)): box(a, b, 37.6, 37.9, 0, 26, *MW)
-for a, b in ((TE, 22.3), (25.2, 37.9)): box(CW - 0.3, CW, a, b, 0, 26, *MW)
-for cc, rr in ((28.1, 37.5), (31.3, 37.5), (CW - 0.5, 21.9), (CW - 0.5, 25.1)): box(cc, cc + 0.6, rr, rr + 0.6, 0, 58, *MW)
+MW = (hx('#9c917c'), hx('#8a7f6c'), hx('#6f6658')); mw = lambda n, sd: bricks(int(n * 32), 26, ['#8a7f6c', '#857a67', '#8f8471'], '#766c5b', 56, 7, sd); mwe = lambda n, sd: bricks(int(n * 32), 26, ['#6f6658', '#6a6154', '#74695b'], '#5e5548', 56, 7, sd)
+for a, b in ((-0.3, 28.4), (31.6, CW)): box(a, b, 37.6, 37.9, 0, 26, MW[0], mw(b - a, 3), MW[2])
+for a, b in ((TE, 22.3), (25.2, 37.9)): box(CW - 0.3, CW, a, b, 0, 26, MW[0], MW[1], mwe(b - a, 4))
+for a, b in ((TE + 2.2, 22.3), (25.2, 37.6)): box(-0.3, 0, a, b, 0, 26, MW[0], MW[1], mwe(b - a, 5))
+for cc, rr in ((28.1, 37.5), (31.3, 37.5), (CW - 0.5, 21.9), (CW - 0.5, 25.1), (-0.4, 21.9), (-0.4, 25.1)): box(cc, cc + 0.6, rr, rr + 0.6, 0, 58, *MW)
+gs = img(121, 26, '#5c3d28'); rect(gs, 0, 0, 121, 2, '#8a5e3c'); rect(gs, 0, 24, 121, 26, '#3a2619'); plaque(gs, 32, 3, '灰窯鎮'); ge = img(121, 26, '#523621'); rect(ge, 0, 24, 121, 26, '#33211a'); plaque(ge, 32, 3, '灰窯鎮')      # 鎮口、東口：門柱上架一根橫額，蓋個小瓦頂
+box(28.1, 31.9, 37.55, 37.9, 58, 84, hx('#3a2619'), gs, hx('#523621')); gable_roof(28.0, 32.0, 37.4, 38.05, 84, 'grey', k=18)
+box(CW - 0.5, CW + 0.1, 21.9, 25.7, 58, 84, hx('#3a2619'), hx('#5c3d28'), ge); gable_roof(CW - 0.65, CW + 0.25, 21.75, 25.85, 84, 'grey', k=18, ns=True)
 LABELS += [('鎮口', 30.0, 38.4, 70), ('東口', 50.3, 23.7, 70), ('往官道驛站', 1.2, 23.7, 10), ('大街', 16.0, 23.7, 6)]
 
 # ---------- 動線：從西邊官道進來，每個門口、北坡上每一區都要走得到 ----------
-T = dict({(k or '側屋') + '門口': v for k, v in DOORS.items()}, 立窯西=(25.5, 15.5), 龍窯火口=(30.0, 16.2), 立窯東=(34.5, 15.5), 井=(34.5, 29.9), 棚戶=(3.5, 10.4), 成品場=(43.0, 12.0), 取土坑邊=(3.0, 6.2), 晾坯棚=(21.9, 12.3), 鎮口=(30.0, 37.2), 東口=(49.5, 23.7), 委託板=(28.9, 35.5), 打鐵爐前=(7.6, 19.6))
+T = dict({(k or '側屋') + '門口': v for k, v in DOORS.items()}, 立窯西=(25.5, 15.5), 龍窯火口=(30.0, 16.2), 立窯東=(34.5, 15.5), 井=(34.5, 29.9), 棚戶=(3.5, 10.4), 成品場=(43.0, 12.0), 取土坑邊=(3.0, 6.2), 晾坯棚=(21.9, 12.3), 鎮口=(30.0, 37.2), 東口=(49.5, 23.7), 委託板=(28.9, 32.1), 打鐵爐前=(7.6, 19.6))
 walk_check((0.5, 23.7), T, block=[(-4, 10, TE - 0.2, TE + 0.2), (11.6, 37.2, TE - 0.2, TE + 0.2), (38.5, 58, TE - 0.2, TE + 0.2), (0, 6, 1, 5.5)], free=[(10, 11.6, TE - 0.5, TE + 2.4), (37.2, 38.5, TE - 0.5, TE + 2.4)])
 WARM = (1.0, 0.8, 0.45); FIRE = (1.0, 0.6, 0.26)
-NL = ([(43.0, 19.0, 70, WARM, 7.0, 1.3, 'day'), (47.8, 19.8, 50, WARM, 4.0, 1.2, 'day')] if OPEN == 'inn' else [(3.9, 19.6, 70, WARM, 6.0, 1.3, 'day')] if OPEN == 'smithy' else []) + [(25.5, 12.3, 156, FIRE, 4.5, 1.5, 'day'), (34.5, 12.3, 156, FIRE, 4.5, 1.5, 'day'), (7.6, 19.6, 30, FIRE, 7.0, 2.4, 'day'), (25.5, 15.6, 30, FIRE, 6.0, 2.0, 'day'), (30.0, 16.2, 26, FIRE, 6.0, 2.0, 'day'), (34.5, 15.6, 30, FIRE, 6.0, 2.0, 'day')] + [(c, r, 40, WARM, 4.0, 1.2) for c, r in DOORS.values()]
-render(NL, roofs=ROOFL, bounds=(-1, CW + 1, -1, RH + 1.5), fire_box=(6.6, 8.6, 17.8, 19.1), **IN)
+NL = [v + ('day',) for v in dict(inn=[(43.0, 19.0, 70, WARM, 7.0, 1.3), (47.8, 19.8, 50, WARM, 4.0, 1.2)], smithy=[(3.9, 19.6, 70, WARM, 6.0, 1.3)], apoth=[(8.2, 31.6, 70, WARM, 6.0, 1.3), (12.0, 30.3, 50, WARM, 3.5, 1.1)], tanner=[(44.7, 32.0, 60, WARM, 6.0, 1.3)], yamen=[(23.5, 30.2, 80, WARM, 7.5, 1.3)], guild=[(16.0, 19.2, 70, WARM, 7.0, 1.3), (21.0, 19.8, 50, WARM, 4.0, 1.2)]).get(OPEN, [])] + [(25.5, 12.3, 156, FIRE, 4.5, 1.5, 'day'), (34.5, 12.3, 156, FIRE, 4.5, 1.5, 'day'), (7.6, 19.6, 30, FIRE, 7.0, 2.4, 'day'), (25.5, 15.6, 30, FIRE, 6.0, 2.0, 'day'), (30.0, 16.2, 26, FIRE, 6.0, 2.0, 'day'), (34.5, 15.6, 30, FIRE, 6.0, 2.0, 'day')] + [(c, r, 40, WARM, 4.0, 1.2) for c, r in DOORS.values()] + [(c + 0.3, r + 0.3, 34, WARM, 4.5, 1.3) for c, r in LAMPS]
+render(NL, roofs=ROOFL, bounds=(-1, CW + 1, -1, RH + 1.5), fire_box=(6.6, 8.6, 17.8, 19.1), aged=AGED, **IN)
 
 from PIL import Image, ImageDraw, ImageFont      # 名牌：直接寫在算好的圖上（LABEL=0 不寫）
 if os.environ.get('LABEL', '1') == '1':
