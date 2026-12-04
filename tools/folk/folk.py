@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# 《山海錄》居民模板（大頭人物，40×58 px，正面站姿）。畫風＝製作人 2026-12-04 選定的「B」：
+# 《山海錄》居民模板（大頭人物，40×58 px；正面、背面各有站姿與兩格跨步）。畫風＝製作人 2026-12-04 選定的「B」：
 # 逐格手畫、光從左上來；外框不用黑線，用旁邊顏色的深色；眼睛小、不畫粗眉。
 #
 # 模板＝一種居民的畫法（身形、衣服款式、髮型／帽子、道具）。同一個模板給不同的種子就是不同的人：
@@ -13,8 +13,15 @@
 #   python3 tools/folk/folk.py check             自我檢查
 #   python3 tools/folk/folk.py sheet <out.png>   每個模板一列：基本款＋6 個種子（放大 4 倍，旁邊 1 倍）
 #   python3 tools/folk/folk.py one <模板> <種子> <out.png>
+#   python3 tools/folk/folk.py export <repo 根目錄>   產生遊戲用的圖集 img/iso/folk.png 與 js/iso_folk.js（這兩個檔不要手改）
+#   python3 tools/folk/folk.py sixpose <out.png>     每個模板一列六格（放大 4 倍）
+#   python3 tools/folk/folk.py walk <out.gif>        八個人正面走、背面走的動圖
 #
-# 還沒有：背面、側面、走路的格（只有正面站姿），所以還沒接進遊戲。需要 numpy、Pillow。
+#   folk.cells('窯工', seed=1234)   六格：正面站、正面跨步 A、正面跨步 B、背面站、背面跨步 A、背面跨步 B（腳底貼著格子最下面一列）
+#
+# 背面＝同一個人拿掉手上的東西重畫後腦勺與背，再把手上的東西搬到另一邊（人轉過去，左右手對調）。
+# 跨步＝一隻腳抬兩格、身體沉一格；長袍、裙子看不到腿的，改成下襬左右擺一格、一隻鞋縮進去。
+# 還沒有：側面（遊戲裡往左右走用正面那三格，往左時左右翻）。需要 numpy、Pillow。
 import sys, hashlib
 import numpy as np
 
@@ -63,11 +70,14 @@ class C:      # 一張畫布：P 放一列字（'_' 跳過、' ' 擦掉），R �
     def R(s, y0, y1, x, t):
         for y in range(y0, y1 + 1): s.P(y, x, t)
     def B(s, y0, y1, x, w, k='tprq'): s.R(y0, y1, x, sh(w, k))
-    def arr(s):      # 上色＋描邊：先描一圈黑框，再把最外面那一圈換成旁邊顏色的深色（夾在裡面的縫，例如兩腿之間，留黑）
+    def E(s, y0, y1, x0, x1):      # 擦掉一塊
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1): s.g.pop((x, y), None)
+    def arr(s, oy=OY):      # 上色＋描邊：先描一圈黑框，再把最外面那一圈換成旁邊顏色的深色（夾在裡面的縫，例如兩腿之間，留黑）
         a = np.full((H, W), -1, np.int64); black = int(PAL['0'][1:], 16)
         for (x, y), ch in s.g.items():
-            assert 0 < x + OX < W - 1 and 0 < y + OY < H - 1, ('畫出界', x, y)
-            a[y + OY, x + OX] = int(s.pal[ch][1:], 16)
+            assert 0 < x + OX < W - 1 and 0 < y + oy < H - 1, ('畫出界', x, y)
+            a[y + oy, x + OX] = int(s.pal[ch][1:], 16)
         f = a >= 0; n = np.zeros_like(f); n[1:] |= f[:-1]; n[:-1] |= f[1:]; n[:, 1:] |= f[:, :-1]; n[:, :-1] |= f[:, 1:]
         a[n & ~f] = black; out = a.copy()
         for y, x in zip(*np.nonzero(a == black)):
@@ -164,8 +174,8 @@ def elder(v):   # 老翁：駝背矮小、禿頂白鬢、長白鬚、拄拐杖
     c = v.new(['mid', 'tan', 'pale'], ['black'], **cl(v.pick('衣色', ['brown', 'grey', 'moss', 'plum', 'indigo'])), **ac(v.pick('腰帶', ['red', 'ochre', 'navy', 'black'])))
     c.P(22, 6, sh(18)); c.B(23, 36, 8, 14); c.B(37, 39, 7, 16); c.R(32, 39, 12, 'q'); c.R(32, 39, 17, 'p'); c.P(40, 7, 'qqqqqpqqqqpppppp'); c.P(41, 9, 'lkk'); c.P(41, 17, 'lkk')
     c.P(31, 8, 'onnnnnnnnnmmmm'); c.R(23, 30, 22, 'qqp'); c.P(31, 22, 'ppp'); c.P(21, 19, 'qqpp'); c.P(20, 20, 'qp')
-    c.R(24, 41, 2, 'Lk'); c.P(22, 1, 'LLlk'); c.P(23, 1, 'Llkk')
-    c.R(23, 24, 5, 'trq'); c.P(25, 5, 'rqq'); c.P(26, 5, 'qpp'); c.P(25, 2, 'UTS'); c.P(26, 2, 'TSs')
+    if v.pick('拐杖', [True]): c.R(24, 41, 2, 'Lk'); c.P(22, 1, 'LLlk'); c.P(23, 1, 'Llkk'); c.R(23, 24, 5, 'trq'); c.P(25, 5, 'rqq'); c.P(26, 5, 'qpp'); c.P(25, 2, 'UTS'); c.P(26, 2, 'TSs')
+    else: c.R(23, 29, 5, 'trq'); c.P(30, 5, 'UTS'); c.P(31, 6, 'Ss')
     skull(c, 9); v.face(c, 13, ['old', 'happy', 'sleepy'], ['n'], [True, False], bald=True, marks=['', '皺紋', '痣'])
     c.R(12, 17, 7, 'Ww'); c.R(12, 17, 21, 'wv'); c.P(11, 7, 'W'); c.P(11, 22, 'v')
     c.P(19, 9, 'WWwwWssWwwvv'); c.P(20, 9, 'WWWWwwwwwvvv'); c.R(21, 22, 10, 'WWWwwwwvvv')
@@ -201,8 +211,8 @@ def guard(v):   # 衛兵：高、鐵盔紅纓、札甲、長槍
     c.R(21, 26, 5, 'onn'); c.R(21, 26, 22, 'nmm'); c.R(27, 28, 5, '876'); c.R(27, 28, 22, '765')
     c.P(17, 5, '877'); c.P(17, 22, '766'); c.R(18, 19, 4, '8776'); c.R(18, 19, 22, '7665'); c.P(20, 4, '6655'); c.P(20, 22, '6555')
     c.P(29, 5, 'UTS'); c.P(30, 5, 'TSs')
-    c.R(-2, 41, 26, 'Lk'); c.P(-11, 26, '8'); c.P(-10, 26, '87'); c.P(-9, 25, '8876'); c.R(-8, -7, 25, '8776'); c.P(-6, 26, '76'); c.P(-5, 25, 'onnm'); c.P(-4, 25, 'nnmm'); c.P(-3, 26, 'nm')
-    c.P(29, 24, 'UTSs'); c.P(30, 24, 'TSss')
+    if v.pick('長槍', [True]): c.R(-2, 41, 26, 'Lk'); c.P(-11, 26, '8'); c.P(-10, 26, '87'); c.P(-9, 25, '8876'); c.R(-8, -7, 25, '8776'); c.P(-6, 26, '76'); c.P(-5, 25, 'onnm'); c.P(-4, 25, 'nnmm'); c.P(-3, 26, 'nm'); c.P(29, 24, 'UTSs'); c.P(30, 24, 'TSss')
+    else: c.P(29, 22, 'TSs'); c.P(30, 22, 'Ss')
     v.face(c, 8, ['stern', 'calm', 'big', 'sleepy'], ['n'], [True, False], marks=['', '', '鬍渣'])
     if v.pick('鬍子', [True, True, False]): c.P(13, 11, 'Hhh'); c.P(13, 15, 'hhh'); c.P(15, 14, 'hh')
     c.P(2, 11, '87776655'); c.P(3, 9, '877777666655'); c.P(4, 8, '88777777666655'); c.P(5, 7, '8877777776666555'); c.P(6, 7, '8777777776666655'); c.P(7, 7, 'gGGGGGGGGGgggggg')
@@ -403,21 +413,173 @@ def hunter(v):  # 獵戶：皮背心毛邊、護腕皮靴、頭帶或皮帽，�
     return c
 
 
+# ================= 主角 =================
+def douli(c):   # 斗笠
+    c.P(2, 13, 'cddc'); c.P(3, 11, 'bcdddccb'); c.P(4, 9, 'bccdddcccbba'); c.P(5, 6, 'bbccdddddcccccbbba'); c.P(6, 3, 'bbcccddddddccccccccbbbaa'); c.P(7, 2, 'abbbccccccccccccbbbbbbbbaa'); c.P(8, 4, 'aaaaaaaaaaaaaaaaaaaaaa')
+def sword(c, back):   # 主角背上的劍：正面先畫（被身體擋住，只露出肩後的劍柄、腰側的鞘尾）；背面最後畫（整把斜在背上，左右對調）
+    X = lambda y: 28 - (3 + (y - 9) * 3 // 4) if back else 3 + (y - 9) * 3 // 4
+    for y in range(9, 39): c.P(y, X(y), 'Gg' if y in (9, 22, 23, 37, 38) else 'nm' if y < 14 else '21')
+    c.P(14, X(14) - 1, 'gGGg'); c.P(15, X(15) - 1, 'gGGg')
+def hero(v):    # 主角：斗笠、藍短衣、紅圍巾、背上一把劍
+    c = v.new(['mid', 'tan', 'pale'], ['black', 'brown', 'chestnut'], p='#1c3a78', q='#2a56a8', r='#3c78d0', t='#6ea6f0', **ac('red'))
+    if v.pick('劍', [True]): sword(c, False)
+    boots(c, 33)
+    c.P(19, 7, sh(16)); c.B(20, 31, 8, 14); c.P(32, 8, 'qqqqqqqqqqpppp')
+    for i in range(7): c.P(20 + i, 9 + i * 3 // 2, 'Ll')
+    c.P(27, 8, 'kllllGGllllkkk'); c.R(28, 31, 14, 'p')
+    c.R(20, 25, 5, 'ttr'); c.R(20, 25, 22, 'qpp'); c.R(26, 27, 5, 'LLl'); c.R(26, 27, 22, 'llk'); c.P(28, 5, 'UTS'); c.P(29, 6, 'Ss'); c.P(28, 22, 'TSs'); c.P(29, 22, 'Ss')
+    v.face(c, 10, ['big', 'stern', 'calm', 'soft'], ['n', 'smile'], [False, True], marks=['', '', '痣'])
+    c.R(10, 13, 7, 'hH'); c.R(10, 13, 21, 'hh'); c.P(9, 8, 'hHHHHhhhhhhhhh'); c.P(10, 9, 'hHh'); c.P(10, 18, 'hhh'); douli(c)
+    c.P(18, 9, 'onnnnnnnnnmm'); c.P(19, 8, 'oonnnnnnnnnmmm'); c.P(20, 9, 'onnnnnnnnmmm'); c.P(21, 11, 'nnnnnmmm')
+    if v.pick('飄帶', [True]): c.P(19, 22, 'nm'); c.P(20, 22, 'onm'); c.P(21, 23, 'onm'); c.P(22, 24, 'onm'); c.P(23, 25, 'nm'); c.P(24, 25, 'om'); c.P(25, 26, 'm')
+    return c
+
+
+# ================= 背面 =================
+# 每個模板一個 b_xxx(c, g)：c 是「同一個人、手上沒東西」的正面，g 是這個人挑到的項目。把臉、鬍子、領口、圍裙這些只有正面有的蓋掉，
+# 畫上後腦勺與背。手上的東西之後由 build() 搬到另一邊；背在背上的（箭筒、劍）在這裡畫在最上面。
+def bhead(c, y, k='hH', n=6, bald=False):      # 後腦勺：整張臉（y 起九列）先擦掉。有頭髮的＝一整片髮（n 列全寬，再收兩列），下面露後頸；光頭＝皮膚
+    c.E(y, y + 8, 7, 22); a, b = k
+    if bald: c.R(y, y + 5, 8, 'T' * 11 + 'SSS'); c.P(y + 6, 8, 'T' * 10 + 'SSSS'); c.P(y + 7, 9, 'T' * 8 + 'SSSS'); c.P(y + 8, 11, 'SSSSSSss'); return
+    c.R(y, y + n - 1, 7, a + b * 6 + a * 9); c.P(y + n, 8, a + b * 5 + a * 8); c.P(y + n + 1, 10, a + b * 2 + a * 7)
+    if n <= 6: c.P(y + 8, 12, 'TSSSSs')
+    c.R(y + 1, y + 2, 10, a); c.R(y + 3, y + 4, 12, a); c.P(y + n - 1, 9, a); c.R(y + 2, y + 3, 17, b)      # 幾絲髮紋
+def b_smith(c, g):
+    legs(c, 32, 8, False); c.B(19, 31, 8, 14)
+    for i in range(8): c.P(20 + i, 10 + i, 'L'); c.P(20 + i, 19 - i, 'l')      # 圍裙的帶子在背後交叉
+    c.P(28, 8, 'rqkkkkkkkkkkqp'); c.P(29, 14, 'Ll'); c.P(30, 13, 'L__l'); c.P(31, 13, 'L__l')
+    bhead(c, 10, bald=True); c.P(15, 11, 'SSSSSSS'); c.E(9, 11, 22, 23); c.P(10, 14, 'on'); c.P(11, 13, 'o__m'); c.P(12, 13, 'n__m')      # 頭巾的結在腦後
+def b_lady(c, g):
+    c.P(19, 8, 'onnnnnnnnnnmmm'); c.P(20, 7, 'onnnnnnnnnnnmmmm'); c.R(21, 25, 10, 'mnnnnnnnnm'); c.P(27, 10, 'ttrrrrqqqp'); c.R(28, 30, 9, 'ttrrrrrqqqqp'); c.R(31, 33, 8, 'ttrrqrrrrqrqqp')
+    c.P(27, 13, 'G__g'); c.P(28, 13, 'g__g')
+    dome(c, 6, 8); bhead(c, 10, n=7); c.P(7, 20, 'oG'); c.P(8, 20, 'no')
+    if g['髮式'] == '垂辮': c.E(19, 30, 23, 24); c.R(18, 26, 14, 'hH'); c.P(27, 14, 'on'); c.P(28, 14, 'hh'); c.P(29, 14, 'h')
+def b_elder(c, g):
+    c.P(22, 6, sh(18)); c.B(23, 30, 8, 14)
+    bhead(c, 13, bald=True); c.R(13, 15, 7, 'Ww'); c.R(13, 15, 21, 'wv'); c.R(16, 18, 7, 'WWWWWWWwwwwwwwvv'); c.P(19, 8, 'WWWWWWwwwwwwvv'); c.P(20, 9, 'WWWWwwwwwvvv')      # 禿頂，後腦一圈白髮
+def b_kid(c, g):
+    c.R(27, 32, 10, 'onnnnnnnmm'); c.P(27, 14, 'gG')
+    bhead(c, 17, bald=True); c.P(16, 6, 'hH'); c.P(17, 6, 'hH'); c.P(18, 6, 'nm'); c.P(19, 7, 'h'); c.P(16, 22, 'hh'); c.P(17, 22, 'hh'); c.P(18, 22, 'nm'); c.P(19, 22, 'h')
+    c.P(22, 12, 'hHhhhh'); c.P(23, 11, 'hHHhhhhh'); c.P(24, 12, 'hHhhhh')      # 後腦勺留一撮
+def b_guard(c, g):
+    c.E(8, 15, 7, 22); c.R(8, 12, 7, '8877777776666555'); c.P(10, 8, '5' * 14); c.P(13, 7, '7766666666655555'); c.P(14, 8, 'gGGGGGGGgggggg'); c.P(15, 9, '766666655555'); c.P(16, 9, 'onnnnnnnnmmm')      # 盔一路蓋到後頸
+    c.P(26, 8, 'kllllllllllkkk')
+def b_merchant(c, g):
+    c.P(19, 6, sh(18)); c.B(20, 23, 6, 18); c.B(24, 32, 5, 20); c.B(33, 38, 6, 18); c.P(29, 5, 'g' + 'G' * 9 + 'g' * 10); c.R(30, 38, 14, 'p')
+    bhead(c, 10); c.R(15, 16, 7, 'T' * 12 + 'SSSS'); c.P(17, 8, 'T' * 10 + 'SSSS'); c.P(18, 10, 'TTTTTTTSSS'); c.P(16, 10, 'S' * 9); c.P(8, 14, '11')      # 帽子底下一點頭髮，再來是肥後頸
+def b_taoist(c, g):
+    c.P(19, 6, sh(18)); c.B(20, 26, 8, 14); c.P(19, 10, 'onnnnnnnnm'); c.B(29, 31, 8, 14); c.B(32, 36, 7, 16); c.R(30, 36, 11, 'q'); c.R(30, 36, 18, 'p'); c.P(29, 13, 'n__m'); c.P(30, 13, 'n__m')
+    c.E(20, 32, 3, 7); c.E(20, 32, 22, 26)      # 兩隻袖子對調：抬起來拿拂塵的那隻到左邊，垂著的寬袖到右邊
+    c.R(20, 24, 5, 'ttr'); c.R(25, 27, 4, 'ttrq'); c.P(28, 4, 'onnm'); c.P(29, 4, 'UTS'); c.P(30, 4, 'TSs')
+    c.R(20, 24, 22, 'rqp'); c.R(25, 28, 22, 'rqqp'); c.R(29, 31, 22, 'rrqqp'); c.P(32, 22, 'nnmmm')
+    bhead(c, 10)
+def b_beggar(c, g):
+    c.B(22, 29, 9, 12); c.P(31, 9, sh(12)); c.P(32, 13, 'r'); c.P(23, 15, 'onn'); c.P(24, 15, 'nnm'); c.P(26, 10, 'zyy'); c.P(27, 10, 'yyx')
+    bhead(c, 12, n=7); c.P(20, 9, 'hH_hHh_hh_hh'); c.P(21, 10, 'h__H___h_h'); c.P(19, 7, 'hH'); c.P(19, 21, 'hh'); c.P(9, 6, 'h'); c.P(14, 6, 'h'); c.P(16, 23, 'h')
+    if g['竹棒']: c.E(30, 31, 2, 4); c.P(30, 22, 'TTSs'); c.P(31, 23, 'Ss')
+def b_heroine(c, g):
+    c.P(19, 8, 'onnnnnnnnnnmmm'); c.R(20, 25, 10, 'mnnnnnnnnm'); c.P(26, 10, '1222222111'); c.P(27, 10, '1122222111')
+    c.E(2, 5, 17, 26); c.E(6, 20, 23, 27); dome(c, 6, 7); bhead(c, 10, n=7)
+    c.P(3, 13, 'hHHh'); c.P(4, 12, 'hHHHhh'); c.P(5, 12, 'onnnmm'); c.R(6, 24, 13, 'hHHh'); c.P(25, 14, 'Hh'); c.P(26, 14, 'h')      # 馬尾垂在背後正中
+def b_scholar(c, g):
+    c.P(19, 6, sh(18)); c.B(20, 26, 9, 12); c.P(19, 11, 'jjjjjiii'); c.B(29, 33, 9, 12); c.R(29, 33, 12, 'q'); c.R(29, 33, 17, 'p'); c.P(29, 13, 'j__i'); c.P(30, 13, 'j__i')
+    bhead(c, 10); c.P(8, 14, 'nn'); c.E(10, 18, 23, 24); c.R(10, 17, 13, 'n__m'); c.P(18, 13, 'm__m')      # 方巾的兩條飄帶垂在腦後
+def b_worker(c, g):
+    c.P(19, 7, sh(16)); c.B(20, 26, 8, 14); c.B(28, 30, 8, 14); c.P(19, 12, 'pppppp'); c.P(28, 13, 'w__v'); c.P(29, 13, 'w__v')
+    bhead(c, 10)
+    if g['頭上'] == '頭巾': c.E(8, 11, 23, 25); c.P(10, 13, 'Wwwv'); c.P(11, 13, 'w__v'); c.P(12, 13, 'w__v')
+def b_matron(c, g):
+    c.P(19, 8, 'onnnnnnnnnnmmm'); c.P(20, 7, 'onnnnnnnnnnnmmmm'); c.R(21, 25, 10, 'mnnnnnnnnm')
+    c.P(27, 10, 'ttrrrrqqqp'); c.R(28, 30, 9, 'ttrrrrrqqqqp'); c.R(31, 35, 8, 'ttrrqrrrrqrqqp'); c.R(36, 37, 7, 'ttrrrqrrrrrqrqqp'); c.P(27, 13, 'W__v'); c.P(28, 12, 'W____v'); c.P(29, 13, 'w__v')      # 圍裙只剩背後的結
+    if g['頭上'] == '盤髻': bhead(c, 10, n=7); c.P(12, 12, 'hhhhhh'); c.P(13, 11, 'hHHHHHHh'); c.P(14, 11, 'hHHHHHhh'); c.P(15, 12, 'hhhhhh'); c.P(13, 19, 'Gg')
+    else:
+        c.E(10, 18, 7, 22); c.R(10, 15, 7, 'zzzzzzzyyyyyyxxx'); c.P(16, 8, 'zzzzzyyyyyyxxx'); c.P(17, 9, 'zzzyyyyyyxxx'); c.P(18, 11, 'zyyyyxxx'); c.P(19, 13, 'yyxx')
+        c.P(12, 10, 'W'); c.P(11, 15, 'W'); c.P(14, 18, 'W'); c.P(15, 12, 'W')
+def b_granny(c, g):
+    c.B(23, 29, 8, 14); c.P(22, 6, 'oonnnnnnnnnnnnmmmm'); c.P(23, 7, 'onnnnnnnnnnnnmmm'); c.P(24, 8, 'onnnnnnnnnnmmm'); c.P(25, 9, 'onnnnnnnnmmm'); c.P(26, 10, 'onnnnnnmmm'); c.P(27, 12, 'onnmmm'); c.P(28, 14, 'nm')
+    bhead(c, 13, 'wW'); c.R(13, 18, 21, 'vv'); c.P(15, 12, 'wwwwww'); c.P(16, 11, 'wWWWWWWv'); c.P(17, 11, 'wWWWWWvv'); c.P(18, 12, 'wvvvvv')
+def b_girl(c, g):
+    c.P(26, 8, 'onnnnnnnnnnmmm'); c.R(27, 29, 10, 'onnnnnnnmm'); c.P(31, 13, 'G__g'); c.P(32, 13, 'g__g')
+    bhead(c, 17, n=7)
+def b_waiter(c, g):
+    legs(c, 32, 5, True); c.P(19, 7, sh(16)); c.B(20, 30, 8, 14); c.P(31, 9, 'qqqqqqqqpppp'); c.P(19, 12, 'pppppp'); c.P(26, 8, 'k' + 'l' * 12 + 'k'); c.P(27, 13, 'W__v'); c.P(28, 13, 'w__v'); c.P(29, 13, 'w__v')
+    bhead(c, 10)
+def b_hunter(c, g):
+    c.P(19, 7, 'wWWWWWWWwwwwvvvv'); c.R(20, 26, 8, 'LLLLLLlllllkkk'); c.P(27, 8, 'kllllllllllkkk'); c.B(28, 31, 8, 14)
+    bhead(c, 10)
+    if g['頭上'] == '頭帶': c.E(10, 12, 23, 24); c.P(10, 14, 'on'); c.P(11, 13, 'o__m'); c.P(12, 13, 'n__m')
+    else: c.R(10, 13, 7, 'LLLLLLLLllllllll'); c.P(14, 7, 'WwWWwWwwWwwvwvwv')
+    if g['箭筒']:
+        for i in range(8): c.P(19 + i, 6 + i, 'lLlk')
+        c.P(27, 14, 'kk')
+def b_hero(c, g):
+    c.B(20, 26, 8, 14); c.B(28, 31, 8, 14); c.P(27, 8, 'kllllllllllkkk'); c.R(28, 31, 14, 'p')
+    bhead(c, 10); c.P(18, 9, 'onnnnnnnnnmm'); c.P(19, 8, 'oonnnnnnnnnmmm'); c.P(20, 9, 'onnnnnnnnmmm')
+    if g['劍']: sword(c, True)
+# 模板 → (背面的畫法, 臉從第幾列開始, 腿：legs＝看得到兩條腿／robe＝長袍或裙子, legs＝褲子從第幾列開始／robe＝下襬在第幾列,
+#          手上的東西 {項目: (搬到另一邊的方式, 再往右移幾格)}；方式 run＝每一列整段搬過去、內容不反（光還是從左邊來），flip＝整個左右反過來，None＝背面看不到)
+BACKS = {
+    '鐵匠': (b_smith, 10, 'legs', 32, {'大鎚': ('run', 0)}), '姑娘': (b_lady, 10, 'robe', 40, {'竹籃': ('run', 0)}), '老翁': (b_elder, 13, 'robe', 40, {'拐杖': ('run', 0)}),
+    '孩童': (b_kid, 17, 'legs', 34, {'糖葫蘆': ('run', 0)}), '衛兵': (b_guard, 8, 'legs', 33, {'長槍': ('run', 0)}), '商人': (b_merchant, 10, 'robe', 39, {}),
+    '郎中': (b_taoist, 10, 'robe', 40, {'拂塵': ('run', 0)}), '乞丐': (b_beggar, 12, 'legs', 33, {'竹棒': ('run', 0), '破碗': ('run', 0)}), '女俠': (b_heroine, 10, 'legs', 33, {'長劍': ('run', 0)}),
+    '書生': (b_scholar, 10, 'robe', 40, {'書卷': ('run', 0), '摺扇': (None, 0)}), '窯工': (b_worker, 10, 'legs', 32, {'鎬': ('run', 0)}), '婦人': (b_matron, 10, 'robe', 40, {'竹籃': ('run', 0)}),
+    '老婦': (b_granny, 13, 'robe', 40, {'拐杖': ('run', 0)}), '女童': (b_girl, 17, 'robe', 40, {'風車': ('run', 0)}), '小二': (b_waiter, 10, 'legs', 32, {'布巾': ('run', 0), '銅壺': ('run', 0)}),
+    '獵戶': (b_hunter, 10, 'legs', 33, {'弓': ('flip', -2), '箭筒': ('run', 0)}), '主角': (b_hero, 10, 'legs', 33, {'劍': (None, 0), '飄帶': ('run', 0)}),
+}
+
+
 # 模板清單：名字 → (畫法, 對得上遊戲裡的誰)
 TEMPLATES = {
     '窯工': (worker, '窯工、礦工、莊稼人、路人男（老礦工、窯首、挑夫）'), '婦人': (matron, '路人女、賣菜的桂嫂、難民婦人、客棧幫手'), '姑娘': (lady, '年輕女子、路人女'),
     '老翁': (elder, '路人老人、啞伯（廟祝）、賣魚的老何'), '老婦': (granny, '路人老婦'), '孩童': (kid, '路人小孩（男）'), '女童': (girl, '路人小孩（女）'),
     '衛兵': (guard, '巡邏的兵、傷兵、新兵、鎮衙的差役'), '鐵匠': (smith, '石敢（鐵鋪）、秦屠戶（不拿鎚）、皮匠'), '商人': (merchant, '錢掌櫃（天星分號）、劉掌櫃（客棧）、周里正'),
     '小二': (waiter, '客棧小二、廚子、攤販'), '獵戶': (hunter, '獵戶、山獵盟的人、皮匠鋪的客人'), '書生': (scholar, '帳房、讀書人、白朮（藥鋪）'), '郎中': (taoist, '遊方郎中、道士、藥鋪的人'),
-    '女俠': (heroine, '江湖女子、女主角的底'), '乞丐': (beggar, '流民、難民、乞兒'),
+    '女俠': (heroine, '江湖女子、女主角的底'), '乞丐': (beggar, '流民、難民、乞兒'), '主角': (hero, '玩家（不在五種人形裡，不會被挑去當路人）'),
 }
 # 遊戲的五種人形（js/npc.js figOf）→ 可以用哪些模板（重複＝比較常見）
 KIND = {'man': ['窯工', '窯工', '窯工', '獵戶', '小二', '書生', '商人', '鐵匠'], 'woman': ['婦人', '婦人', '姑娘', '姑娘', '女俠'], 'elder': ['老翁', '老婦'], 'child': ['孩童', '女童'], 'soldier': ['衛兵']}
 
 
-def build(name, seed=None, **over):
-    v = V(name, seed, over); c = TEMPLATES[name][0](v); return c, v
-def make(name, seed=None, **over): return build(name, seed, **over)[0].arr()
+def mirror(px, flip, dx):      # 一樣東西的像素搬到身體另一邊（身體中線在 x=14.5）
+    o, rows = {}, {}
+    for (x, y), ch in px.items(): rows.setdefault(y, {})[x] = ch
+    for y, r in rows.items():
+        xs = sorted(r); i = 0
+        while i < len(xs):
+            j = i
+            while not flip and j + 1 < len(xs) and xs[j + 1] == xs[j] + 1: j += 1
+            for k in range(i, j + 1): o[(29 - xs[j] + (k - i) + dx, y)] = r[xs[k]]
+            i = j + 1
+    return o
+def build(name, seed=None, back=False, **over):
+    fn = TEMPLATES[name][0]; v = V(name, seed, over); c = fn(v)
+    if not back: return c, v
+    bfn, _, _, _, props = BACKS[name]; off = dict(over, **{k: False for k in props})
+    b = fn(V(name, seed, off)); base = dict(b.g); bfn(b, v.got)      # 同一個人、手上沒東西 → 畫成背面
+    for k, (mode, dx) in props.items():                              # 手上的東西一樣一樣搬到另一邊
+        if v.got[k] and mode: b.g.update(mirror({p: ch for p, ch in fn(V(name, seed, dict(off, **{k: v.got[k]}))).g.items() if base.get(p) != ch}, mode == 'flip', dx))
+    return b, v
+def step(g, kind, row, side):      # 跨步的一格。side 0＝畫面左邊那隻腳抬起來、1＝右邊
+    if kind == 'legs':             # 抬的那條腿從膝蓋以下往上兩格，身體沉一格
+        lo, hi = ((8, 14), (15, 21))[side]; up = lambda x, y: lo <= x <= hi and y >= row + 2
+        o = {(x, y): ch for (x, y), ch in g.items() if y >= row and not up(x, y)}
+        o.update({(x, y - 2): ch for (x, y), ch in g.items() if up(x, y)})
+        o.update({(x, y + 1): ch for (x, y), ch in g.items() if y < row}); return o
+    lo, hi = ((7, 14), (15, 22))[side]; dx = (-1, 1)[side]; o = {}      # 長袍、裙子：下襬兩列往一邊擺一格，那一邊的鞋縮進去，身體沉一格
+    sway = lambda x: x + dx if 5 <= x <= 24 else x
+    for (x, y), ch in g.items():
+        if y > row and not lo <= x <= hi: o[(x, y)] = ch
+        elif y > row + 1: o[(x, y - 1)] = ch
+        elif y == row: o[(sway(x), y)] = ch
+    o.update({(sway(x) if y == row - 2 else x, y + 1): ch for (x, y), ch in g.items() if y <= row - 2}); return o
+def cells(name, seed=None, **over):      # 六格：正面站、正面跨步 A、正面跨步 B、背面站、背面跨步 A、背面跨步 B。腳底（含外框）貼著最下面一列
+    out = []
+    for back in (False, True):
+        c = build(name, seed, back, **over)[0]; _, _, kind, row, _ = BACKS[name]
+        for side in (None, 0, 1):
+            d = C(); d.pal = c.pal; d.g = c.g if side is None else step(c.g, kind, row, side); out.append(d.arr(OY + 2))
+    return out
+def make(name, seed=None, **over): return build(name, seed, False, **over)[0].arr()
 def options(name): return build(name)[1].opts
 def resident(kind, seed):
     t = KIND[kind]; return make(t[rnd(kind, seed) % len(t)], seed)
