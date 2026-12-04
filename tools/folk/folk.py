@@ -97,7 +97,8 @@ class V:      # 一個人的變化：pick(哪一項, 選項) 照種子挑；沒�
         else: r = options[rnd(s.name, s.seed, key) % len(options)]
         s.got[key] = r; return r
     def new(s, skins, hairs, **pal):      # 開一張畫布：膚色、髮色照種子
-        c = C(**pal); c.pal.update(SKIN[s.pick('膚色', skins)]); h = HAIR[s.pick('髮色', hairs)]; c.pal.update(h=h[0], H=h[1]); return c
+        c = C(**pal); c.pal.update(SKIN[s.pick('膚色', skins)]); h = HAIR[s.pick('髮色', hairs)]; n = int(h[1][1:], 16)
+        c.pal.update(h=h[0], H=h[1], I='#%02x%02x%02x' % tuple(min(255, int((n >> k & 255) * 1.45 + 14)) for k in (16, 8, 0))); return c      # I＝頭髮的亮光（只有後腦勺用）
     def face(s, c, y, eyes, mouth, blush=(True, False), bald=False, marks=('', '', '', '痣')):
         face(c, y, s.pick('眼睛', list(eyes)), s.pick('嘴', list(mouth)), s.pick('腮紅', list(blush)), bald)
         m = s.pick('臉上', list(marks))
@@ -418,7 +419,7 @@ def douli(c):   # 斗笠
     c.P(2, 13, 'cddc'); c.P(3, 11, 'bcdddccb'); c.P(4, 9, 'bccdddcccbba'); c.P(5, 6, 'bbccdddddcccccbbba'); c.P(6, 3, 'bbcccddddddccccccccbbbaa'); c.P(7, 2, 'abbbccccccccccccbbbbbbbbaa'); c.P(8, 4, 'aaaaaaaaaaaaaaaaaaaaaa')
 def sword(c, back):   # 主角背上的劍：正面先畫（被身體擋住，只露出肩後的劍柄、腰側的鞘尾）；背面最後畫（整把斜在背上，左右對調）
     X = lambda y: 28 - (3 + (y - 9) * 3 // 4) if back else 3 + (y - 9) * 3 // 4
-    for y in range(9, 39): c.P(y, X(y), 'Gg' if y in (9, 22, 23, 37, 38) else 'nm' if y < 14 else '21')
+    for y in range(9, 39): c.P(y, X(y), 'Gg' if y in (9, 22, 23, 37, 38) else 'Ll' if y < 14 else '21')
     c.P(14, X(14) - 1, 'gGGg'); c.P(15, X(15) - 1, 'gGGg')
 def hero(v):    # 主角：斗笠、藍短衣、紅圍巾、背上一把劍
     c = v.new(['mid', 'tan', 'pale'], ['black', 'brown', 'chestnut'], p='#1c3a78', q='#2a56a8', r='#3c78d0', t='#6ea6f0', **ac('red'))
@@ -438,17 +439,21 @@ def hero(v):    # 主角：斗笠、藍短衣、紅圍巾、背上一把劍
 # ================= 背面 =================
 # 每個模板一個 b_xxx(c, g)：c 是「同一個人、手上沒東西」的正面，g 是這個人挑到的項目。把臉、鬍子、領口、圍裙這些只有正面有的蓋掉，
 # 畫上後腦勺與背。手上的東西之後由 build() 搬到另一邊；背在背上的（箭筒、劍）在這裡畫在最上面。
-def bhead(c, y, k='hH', n=6, bald=False):      # 後腦勺：整張臉（y 起九列）先擦掉。有頭髮的＝一整片髮（n 列全寬，再收兩列），下面露後頸；光頭＝皮膚
+def bhead(c, y, k='hH', n=6, bald=False, ears=True):      # 後腦勺：整張臉（y 起九列）先擦掉。有頭髮的＝一整片髮（n 列全寬，再收兩列），下面露後頸；光頭＝皮膚加兩隻耳朵
     c.E(y, y + 8, 7, 22); a, b = k
-    if bald: c.R(y, y + 5, 8, 'T' * 11 + 'SSS'); c.P(y + 6, 8, 'T' * 10 + 'SSSS'); c.P(y + 7, 9, 'T' * 8 + 'SSSS'); c.P(y + 8, 11, 'SSSSSSss'); return
-    c.R(y, y + n - 1, 7, a + b * 6 + a * 9); c.P(y + n, 8, a + b * 5 + a * 8); c.P(y + n + 1, 10, a + b * 2 + a * 7)
+    if bald:
+        c.R(y, y + 5, 8, 'T' * 11 + 'SSS'); c.P(y + 6, 8, 'T' * 10 + 'SSSS'); c.P(y + 7, 9, 'T' * 8 + 'SSSS'); c.P(y + 8, 11, 'SSSSSSss'); c.P(y, 10, 'UUUU'); c.P(y + 1, 9, 'UU')
+        if ears: c.R(y + 3, y + 5, 7, 'U'); c.R(y + 3, y + 5, 22, 'S'); c.P(y + 4, 8, 'S'); c.P(y + 4, 21, 'T')
+        return
+    c.R(y, y + n - 1, 7, a + b * 8 + a * 7); c.P(y + n, 8, a + b * 7 + a * 6); c.P(y + n + 1, 10, a + b * 4 + a * 5)
     if n <= 6: c.P(y + 8, 12, 'TSSSSs')
-    c.R(y + 1, y + 2, 10, a); c.R(y + 3, y + 4, 12, a); c.P(y + n - 1, 9, a); c.R(y + 2, y + 3, 17, b)      # 幾絲髮紋
+    c.R(y + 3, y + 4, 11, a); c.R(y + 2, y + 4, 14, a); c.P(y + n - 1, 9, a); c.R(y + 2, y + 3, 18, b)      # 幾絲髮紋
+    if k == 'hH': c.P(y, 9, 'IIIII'); c.P(y + 1, 8, 'IIII'); c.P(y + 2, 8, 'II')      # 左上一塊亮光
 def b_smith(c, g):
     legs(c, 32, 8, False); c.B(19, 31, 8, 14)
     for i in range(8): c.P(20 + i, 10 + i, 'L'); c.P(20 + i, 19 - i, 'l')      # 圍裙的帶子在背後交叉
     c.P(28, 8, 'rqkkkkkkkkkkqp'); c.P(29, 14, 'Ll'); c.P(30, 13, 'L__l'); c.P(31, 13, 'L__l')
-    bhead(c, 10, bald=True); c.P(15, 11, 'SSSSSSS'); c.E(9, 11, 22, 23); c.P(10, 14, 'on'); c.P(11, 13, 'o__m'); c.P(12, 13, 'n__m')      # 頭巾的結在腦後
+    bhead(c, 10, bald=True); c.E(9, 11, 22, 23); c.P(9, 6, 'on'); c.P(10, 5, 'onm'); c.P(11, 5, 'nm'); c.P(12, 6, 'm')      # 頭巾的結換到另一邊
 def b_lady(c, g):
     c.P(19, 8, 'onnnnnnnnnnmmm'); c.P(20, 7, 'onnnnnnnnnnnmmmm'); c.R(21, 25, 10, 'mnnnnnnnnm'); c.P(27, 10, 'ttrrrrqqqp'); c.R(28, 30, 9, 'ttrrrrrqqqqp'); c.R(31, 33, 8, 'ttrrqrrrrqrqqp')
     c.P(27, 13, 'G__g'); c.P(28, 13, 'g__g')
@@ -460,13 +465,12 @@ def b_elder(c, g):
 def b_kid(c, g):
     c.R(27, 32, 10, 'onnnnnnnmm'); c.P(27, 14, 'gG')
     bhead(c, 17, bald=True); c.P(16, 6, 'hH'); c.P(17, 6, 'hH'); c.P(18, 6, 'nm'); c.P(19, 7, 'h'); c.P(16, 22, 'hh'); c.P(17, 22, 'hh'); c.P(18, 22, 'nm'); c.P(19, 22, 'h')
-    c.P(22, 12, 'hHhhhh'); c.P(23, 11, 'hHHhhhhh'); c.P(24, 12, 'hHhhhh')      # 後腦勺留一撮
 def b_guard(c, g):
     c.E(8, 15, 7, 22); c.R(8, 12, 7, '8877777776666555'); c.P(10, 8, '5' * 14); c.P(13, 7, '7766666666655555'); c.P(14, 8, 'gGGGGGGGgggggg'); c.P(15, 9, '766666655555'); c.P(16, 9, 'onnnnnnnnmmm')      # 盔一路蓋到後頸
     c.P(26, 8, 'kllllllllllkkk')
 def b_merchant(c, g):
     c.P(19, 6, sh(18)); c.B(20, 23, 6, 18); c.B(24, 32, 5, 20); c.B(33, 38, 6, 18); c.P(29, 5, 'g' + 'G' * 9 + 'g' * 10); c.R(30, 38, 14, 'p')
-    bhead(c, 10); c.R(15, 16, 7, 'T' * 12 + 'SSSS'); c.P(17, 8, 'T' * 10 + 'SSSS'); c.P(18, 10, 'TTTTTTTSSS'); c.P(16, 10, 'S' * 9); c.P(8, 14, '11')      # 帽子底下一點頭髮，再來是肥後頸
+    bhead(c, 10); c.P(17, 9, 'T' * 9 + 'SSS'); c.P(18, 10, 'TTTTTTTSSS'); c.P(8, 14, '11')      # 帽子底下是頭髮，再來一截肥後頸
 def b_taoist(c, g):
     c.P(19, 6, sh(18)); c.B(20, 26, 8, 14); c.P(19, 10, 'onnnnnnnnm'); c.B(29, 31, 8, 14); c.B(32, 36, 7, 16); c.R(30, 36, 11, 'q'); c.R(30, 36, 18, 'p'); c.P(29, 13, 'n__m'); c.P(30, 13, 'n__m')
     c.E(20, 32, 3, 7); c.E(20, 32, 22, 26)      # 兩隻袖子對調：抬起來拿拂塵的那隻到左邊，垂著的寬袖到右邊
@@ -603,19 +607,121 @@ def sheet(path, seeds=6):
     im.save(path); print(path, im.size)
 
 
-def check():
-    bad = 0
+# ================= 遊戲用的圖集 =================
+# 有名字的人固定用哪一個模板、哪一個樣子：(遊戲裡的 id, 名字, 模板, 種子, 指定的項目)。種子 None＝那個模板的基本款
+WHO = [
+    ('pc', '主角', '主角', None, {}),
+    ('np_shigan', '石敢（鐵匠）', '鐵匠', None, {}),
+    ('np_qian', '錢四海（天星分號掌櫃）', '商人', None, {}),
+    ('np_liu', '柳三娘（老窯客棧老闆）', '婦人', 'np_liu', {'頭上': '盤髻', '竹籃': False, '衣色': ('plum', 'indigo'), '嘴': 'red', '髮色': 'black'}),
+    ('np_baizhu', '白朮（回春藥鋪藥師）', '郎中', 'np_baizhu', {'拂塵': False, '鬍鬚': '沒有', '衣色': 'pale', '緣色': 'green', '髮色': 'black'}),
+    ('np_zhou', '周里正', '商人', 'np_zhou', {'衣色': 'indigo', '鬍子': '山羊鬚'}),
+    ('np_yabo', '啞伯（窯神廟祝）', '老翁', None, {}),
+    ('np_pijiang', '皮匠', '獵戶', 'np_pijiang', {'弓': False, '箭筒': False, '頭上': '皮帽', '衣色': 'brown'}),
+    ('np_miner', '老礦工', '窯工', 'np_miner', {'鎬': True, '頭上': '頭巾', '衣色': 'soot', '臉上': '鬍渣'}),
+    ('np_hy_butcher', '秦屠戶（肉攤）', '鐵匠', 'np_hy_butcher', {'大鎚': False, '頭巾': 'blue', '鬍子': '短鬚', '衣色': 'brown'}),
+    ('np_hy_veg', '賣菜的桂嫂（菜攤）', '婦人', 'np_hy_veg', {'頭上': '包頭巾', '竹籃': True, '衣色': ('green', 'brown')}),
+    ('np_hy_fish', '賣魚的老何（魚攤）', '老翁', 'np_hy_fish', {'拐杖': False, '衣色': 'indigo', '鬍鬚': '短'}),
+    ('np_gd12_0', '窯工婆子（棚戶小攤）', '老婦', 'np_gd12_0', {'拐杖': False, '衣色': 'brown'}),
+    ('np_gd12_1', '老窯工（棚戶通鋪）', '老翁', 'np_gd12_1', {'衣色': 'moss', '鬍鬚': '短'}),
+]
+CROWD = (('man', 8), ('woman', 8), ('elder', 6), ('child', 6), ('soldier', 4))      # 五種人形各幾個固定的路人
+
+
+def people():      # 圖集的每一列：(哪一類, id, 名字, 模板, 種子, 指定的項目)。路人的種子是固定的：同一個模板的幾個人，衣色不重複、頭上（髮式）盡量不重複
+    L = [('who', i, n, t, s, o) for i, n, t, s, o in WHO]
+    for kind, n in CROWD:
+        seen = set()
+        for i in range(n):
+            t = KIND[kind][i % len(KIND[kind])]; look = lambda s: [(t, k, str(build(t, '%s%d' % (kind, s))[1].got.get(k))) for k in ('衣色', '纓色', '頭上', '髮式')]
+            ok = [s for s in range(120) if look(s)[0] not in seen and look(s)[1] not in seen]
+            s = ([x for x in ok if look(x)[2] not in seen and look(x)[3] not in seen] + ok + [i])[0]
+            seen.update(k for k in look(s) if not k[2] == 'None'); L.append((kind, None, '路人', t, '%s%d' % (kind, s), {}))
+    return L
+
+
+def atlas():      # → (圖集 png 的內容, js 的文字)
+    import io
+    L = people(); im = np.concatenate([np.concatenate(cells(t, s, **o), 1) for _, _, _, t, s, o in L], 0); buf = io.BytesIO(); rgba(im).save(buf, 'PNG', optimize=True)
+    js = ('// 這個檔是 tools/folk/folk.py 產生的，不要手改。要改人物請改 tools/folk/folk.py，再重新產生：python3 tools/folk/folk.py export <repo 根目錄>\n'
+          '// 居民圖集 img/iso/folk.png（%d×%d，同一個指令產生，也不要手改）：每格 %d×%d，一列一個人，每列六格＝\n'
+          '//   正面站、正面跨步 A、正面跨步 B、背面站、背面跨步 A、背面跨步 B。腳底貼著格子最下面一列，身體中線在 x=20，背景透明。\n'
+          '// kinds＝五種人形各有哪幾列（路人）；who＝有名字的人固定用哪一列。\n' % (im.shape[1], im.shape[0], W, H))
+    js += ''.join('//   列 %2d：%s　%s%s\n' % (r, p[1] or p[0], p[2], '' if p[2] == p[3] else '（模板：' + p[3] + '）') for r, p in enumerate(L))
+    js += "(window.SHL_ISO_DATA = window.SHL_ISO_DATA || {}).folk = { w: %d, h: %d, cols: 6, src: 'img/iso/folk.png',\n" % (W, H)
+    js += '  kinds: { %s },\n' % ', '.join('%s: [%s]' % (k, ', '.join(str(r) for r, p in enumerate(L) if p[0] == k)) for k, _ in CROWD)
+    js += '  who: { %s } };\n' % ', '.join('%s: %d' % (p[1], r) for r, p in enumerate(L) if p[0] == 'who')
+    return buf.getvalue(), js
+
+
+def export(root):
+    import os
+    png, js = atlas()
+    open(os.path.join(root, 'img', 'iso', 'folk.png'), 'wb').write(png); open(os.path.join(root, 'js', 'iso_folk.js'), 'w', encoding='utf-8').write(js)
+    print('img/iso/folk.png %d bytes、js/iso_folk.js %d 列' % (len(png), len(people())))
+
+
+def _font():
+    from PIL import ImageFont
+    try: return ImageFont.truetype('/usr/share/fonts/opentype/unifont/unifont.otf', 16)
+    except OSError: return ImageFont.load_default()
+def sixpose(path, S=4):      # 每個模板一列六格（基本款），放大 S 倍
+    from PIL import Image, ImageDraw
+    names = ['主角'] + [n for n in TEMPLATES if n != '主角']; RH = H * S + 8
+    im = Image.new('RGB', (70 + 6 * W * S, 26 + len(names) * RH), '#7a7468'); d = ImageDraw.Draw(im); F = _font()
+    for k, t in enumerate(('正面站', '正面跨步 A', '正面跨步 B', '背面站', '背面跨步 A', '背面跨步 B')): d.text((70 + k * W * S + 30, 5), t, font=F, fill='#1d1a16')
+    for r, name in enumerate(names):
+        d.text((8, 26 + r * RH + RH // 2), name, font=F, fill='#1d1a16')
+        for k, a in enumerate(cells(name)):
+            b = rgba(a).resize((W * S, H * S), Image.NEAREST); im.paste(b, (70 + k * W * S, 26 + r * RH), b)
+    im.save(path); print(path, im.size)
+def walk(path, S=4, who=(('主角', None), ('窯工', 3), ('姑娘', 5), ('老翁', 2), ('孩童', 4), ('衛兵', 1), ('商人', 6), ('女俠', 7))):      # 正面走三輪、背面走三輪（站、跨 A、站、跨 B，跟遊戲一樣的順序）
+    from PIL import Image
+    P = [cells(n, s) for n, s in who]; frames = []
+    for half in (0, 3):
+        for k in (1, 0, 2, 0) * 3:
+            im = Image.new('RGB', (len(P) * W * S, H * S), '#7a7468')
+            for i, c in enumerate(P):
+                b = rgba(c[half + k]).resize((W * S, H * S), Image.NEAREST); im.paste(b, (i * W * S, 0), b)
+            frames.append(im)
+    frames[0].save(path, save_all=True, append_images=frames[1:], duration=150, loop=0); print(path, len(frames), '格')
+
+
+def check(root=None):
+    import os, re
+    bad = 0; FACE = set('ke39B')      # 眼白、眼珠、嘴、腮紅
     for name in TEMPLATES:
-        faces, looks = set(), set()
+        faces, looks = set(), set(); _, fy, kind, row, props = BACKS[name]
         for seed in [None] + list(range(40)):
             a = make(name, seed); assert a.shape == (H, W) and (a == make(name, seed)).all(), (name, seed, '同一個種子兩次不一樣')
             assert (a[H - 3] >= 0).any() and not (a[H - 1] >= 0).any(), (name, seed, '腳底不在第 %d 列' % (H - 3))
             g = build(name, seed)[1].got; faces.add((g.get('膚色'), g.get('眼睛'), g.get('嘴'), g.get('腮紅'), g.get('臉上'))); looks.add(a.tobytes())
+            six = cells(name, seed); again = cells(name, seed)      # 六格：不出界（出界 arr() 會擋）、兩次一樣、腳底都貼著最下面一列、正面站那一格就是 make() 往下挪兩列
+            assert len(six) == 6 and all(x.shape == (H, W) and (x == y).all() for x, y in zip(six, again)), (name, seed, '六格兩次不一樣')
+            assert all((x[H - 1] >= 0).any() for x in six), (name, seed, '有一格腳底沒貼著最下面一列')
+            assert (six[0][2:] == a[:-2]).all() and (six[0][:2] < 0).all(), (name, seed, '正面站那一格跟 make() 不一樣')
+            assert all(not (x == six[0]).all() for x in six[1:]) and not (six[1] == six[2]).all() and not (six[4] == six[5]).all(), (name, seed, '有兩格一模一樣')
+            b = build(name, seed, True)[0].g      # 背面三格的頭上不能有臉的東西（跨步那兩格頭往下一列）
+            for d, gg in ((0, b), (1, step(b, kind, row, 0)), (1, step(b, kind, row, 1))):
+                hit = [(x, y, ch) for (x, y), ch in gg.items() if 8 <= x <= 21 and fy + d <= y <= fy + 8 + d and ch in FACE]; assert not hit, (name, seed, '背面有臉', hit[:4])
+            assert not [1 for (x, y), ch in b.items() if 9 <= x <= 20 and fy < y < fy + 8 and ch == 's'], (name, seed, '背面有嘴')
         ok = len(faces) >= 8 and len(looks) >= 30; bad += not ok
-        print('%s %s：41 個種子 → %d 種臉、%d 種樣子；可變的：%s' % ('OK  ' if ok else 'FAIL', name, len(faces), len(looks), '、'.join('%s×%d' % (k, len(set(map(str, o)))) for k, o in options(name).items())))
+        print('%s %s：41 個種子 → %d 種臉、%d 種樣子、六格都過；可變的：%s' % ('OK  ' if ok else 'FAIL', name, len(faces), len(looks), '、'.join('%s×%d' % (k, len(set(map(str, o)))) for k, o in options(name).items())))
     for kind, t in KIND.items():
         assert all(n in TEMPLATES for n in t) and resident(kind, 'np_x').shape == (H, W), kind
-    print('FAIL' if bad else 'OK', '%d 個模板、五種人形都對得上' % len(TEMPLATES)); return bad
+    png, js = atlas(); assert (png, js) == atlas(), '圖集兩次產生的不一樣'
+    from PIL import Image
+    import io
+    n = len(people()); im = Image.open(io.BytesIO(png)); assert im.size == (6 * W, n * H), im.size
+    def rows(text): return [int(x) for x in re.findall(r'[:\[,] *(\d+)(?= *[,\]}])', text.split('kinds:')[1])]
+    assert sorted(rows(js)) == list(range(n)), '圖集裡有沒用到或對不上的列'
+    root = root or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'); fp, fj = os.path.join(root, 'img', 'iso', 'folk.png'), os.path.join(root, 'js', 'iso_folk.js')
+    if os.path.exists(fp) and os.path.exists(fj):      # repo 裡那兩個產生檔：每個列號都在圖裡、而且是最新的
+        sz = Image.open(fp).size; R = rows(open(fj, encoding='utf-8').read()); old = open(fp, 'rb').read() != png or open(fj, encoding='utf-8').read() != js
+        assert sz[0] == 6 * W and sz[1] % H == 0 and R and max(R) < sz[1] // H, ('js/iso_folk.js 的列號超出圖集', sz, max(R))
+        print('%s repo 裡的圖集 %d×%d、%d 列，列號都在圖裡%s' % ('FAIL' if old else 'OK  ', sz[0], sz[1], sz[1] // H, '；但不是最新的，請重跑 export' if old else '、是最新的')); bad += old
+    else: print('（repo 裡還沒有圖集，跑 export 產生）')
+    print('FAIL' if bad else 'OK', '%d 個模板、五種人形都對得上；圖集 %d 列（%d×%d）' % (len(TEMPLATES), n, 6 * W, n * H)); return bad
 
 
 if __name__ == '__main__':
@@ -623,4 +729,7 @@ if __name__ == '__main__':
     if cmd == 'check': sys.exit(1 if check() else 0)
     elif cmd == 'sheet': sheet(sys.argv[2])
     elif cmd == 'one': rgba(make(sys.argv[2], None if sys.argv[3] == '-' else sys.argv[3])).save(sys.argv[4])
-    else: sys.exit('用法：folk.py check | sheet <out.png> | one <模板> <種子|-> <out.png>')
+    elif cmd == 'export': export(sys.argv[2])
+    elif cmd == 'sixpose': sixpose(sys.argv[2])
+    elif cmd == 'walk': walk(sys.argv[2])
+    else: sys.exit('用法：folk.py check | sheet <out.png> | one <模板> <種子|-> <out.png> | export <repo 根目錄> | sixpose <out.png> | walk <out.gif>')
