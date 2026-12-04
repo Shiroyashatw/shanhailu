@@ -14,6 +14,7 @@ with tempfile.TemporaryDirectory() as t:
     run([A, 'run', 'o', '3', '--', sys.executable, S, 'out', 'day'], MASK=os.path.join(t, 'm.png'), CAM='400,120')
     run([A, 'run', 'i', '3', '--', sys.executable, S, 'in', 'day'], CAM='400,120')
     run([A, 'fade', 'o', 'i', 'm.png', '1-2', 'f.gif']); g = Image.open(os.path.join(t, 'f.gif')); assert g.n_frames == 3, g.n_frames
+    run([os.path.join(HERE, 'apoth.py'), 'out', 'night'], OUT='a.png'); run([os.path.join(HERE, 'apoth.py'), 'in', 'day'], OUT='b.png'); assert mean('b.png') > mean('a.png') > 10
     G = os.path.join(HERE, 'guild.py'); run([G, 'out', 'dusk'], OUT='g.png'); run([G, 'in', 'night'], OUT='h.png', DRAFT='1'); assert mean('g.png') > mean('h.png') > 10
     m = np.array(Image.open(os.path.join(t, 'm.png'))); assert 0.15 < (m > 127).mean() < 0.8, (m > 127).mean()
 # walk_check：走得到的要放行，被整面牆擋住的要報錯並說出是哪一個
