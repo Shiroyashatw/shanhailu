@@ -5,15 +5,17 @@
       深度大的蓋掉深度小的，所以先畫後畫都可以。全部畫完再呼叫 render()：描邊、算光影、加天氣、存檔。
 用法：看同目錄的 smithy.py（範例場景）和 ../SKILL.md。
 環境變數：TIME=day|dusk|night（也可寫在命令列）、WX=clear|overcast|rain|fog、OUT=輸出檔、CAM=x,y（改鏡頭）、ICONS=icons.json 路徑、
+          SIZE＝畫布寬x高（預設 796x520；大地圖要在 import iso 之前設好）、WORLD＝c起點,r起點,寬,深（擋光與動線涵蓋的格子範圍，預設 -8,-8,32,34）、
           FR／NF＝第幾格／總格數（有給 FR 才會動）、STEP＝走到第幾步（給 mover 用）、HPATH＝c,r:c,r:…（覆蓋 mover 的路線）、MASK＝輸出建築範圍圖。
 """
 import sys, os, json
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-TIME = ([a for a in sys.argv if a in ('day', 'dusk', 'night')] or [os.environ.get('TIME', 'day')])[0]; NIGHT = TIME != 'day'; EMIS = set(); BOXES = []; U = 64; W, H = 796, 520
+TIME = ([a for a in sys.argv if a in ('day', 'dusk', 'night')] or [os.environ.get('TIME', 'day')])[0]; NIGHT = TIME != 'day'; EMIS = set(); BOXES = []; U = 64; W, H = [int(v) for v in os.environ.get('SIZE', '796x520').split('x')]
 FR = int(os.environ.get('FR', '0')); NF = int(os.environ.get('NF', '36')); WX = os.environ.get('WX', 'clear'); STEP = float(os.environ.get('STEP', '-1')); OUTF = os.environ.get('OUT'); ANIM = 'FR' in os.environ
-PH = 2 * np.pi * FR / NF; HL = []; WATERS = []
+PH = 2 * np.pi * FR / NF; HL = []; WATERS = []; HMAPS = []      # HMAPS＝[f(hm, C0, R0, HS)]：零件（例如不規則水面）要改擋光高度圖時掛在這裡
+WORLD = [float(v) for v in os.environ.get('WORLD', '-8,-8,32,34').split(',')]      # 擋光和動線檢查涵蓋的世界範圍：c 起點、r 起點、寬幾格、深幾格
 HPATH = [tuple(float(v) for v in p.split(',')) for p in os.environ['HPATH'].split(':')] if os.environ.get('HPATH') else None
 OX, OY = 398, 140
 def vnoise(x, y, seed=0):
@@ -131,16 +133,18 @@ def sprite(a, c, r, z=0, outline=False, dx=0, dy=0, bias=0.5, o=None, flip=False
             if D > zb[y, x]: v = a[j, i]; col[y, x] = ((v >> 16) & 255, (v >> 8) & 255, v & 255); zb[y, x] = D; oid[y, x] = o; fk[y, x] = 4
     return o
 WALK = []
-def walk_check(start, targets, block=(), free=(), rad=0.3):
+def walk_check(start, targets, block=(), free=(), rad=0.3, blockf=None):
     """人物走不走得到。從 start＝(c, r) 出發，把所有高過 5 px 的東西（box、桶、blob_shadow 登記過的）當障礙，
     確認 targets＝{名稱: (c, r)} 每一個都到得了；到不了就停下來，說是哪一個。rad＝人物佔的半徑（格）。
-    block＝[(c0,c1,r0,r1)] 另外算障礙的範圍（不是用 box 畫的建築、河）；free＝[(c0,c1,r0,r1)] 一定能走的範圍（橋面）。
+    block＝[(c0,c1,r0,r1)] 另外算障礙的範圍（不是用 box 畫的建築、河）；free＝[(c0,c1,r0,r1)] 一定能走的範圍（橋面、棧道）。
+    blockf＝f(c, r)→bool：不規則的障礙（深水），傳每個小格中心的座標進去。
     要在擺人和動物之前呼叫，不然他們自己也算障礙。環境變數 WALK=1 時，render() 會把走得到的地面塗綠，方便用眼睛看。"""
-    HS = 8; C0, R0 = -8.0, -8.0; blk = np.zeros((34 * HS, 32 * HS), bool)
+    HS = 8; C0, R0 = WORLD[0], WORLD[1]; blk = np.zeros((int(WORLD[3]) * HS, int(WORLD[2]) * HS), bool)
     def cells(c0, c1, r0, r1, pad): return (slice(max(0, int(np.floor((r0 - pad - R0) * HS))), max(0, int(np.ceil((r1 + pad - R0) * HS)))), slice(max(0, int(np.floor((c0 - pad - C0) * HS))), max(0, int(np.ceil((c1 + pad - C0) * HS)))))
     for c0, c1, r0, r1, z in BOXES:
         if z > 5: blk[cells(c0, c1, r0, r1, rad)] = True
     for v in block: blk[cells(*v, rad)] = True
+    if blockf: gr, gc = np.mgrid[0:blk.shape[0], 0:blk.shape[1]]; blk |= blockf((gc + 0.5) / HS + C0, (gr + 0.5) / HS + R0)
     for v in free: blk[cells(*v, 0)] = False
     cell = lambda p: (int((p[1] - R0) * HS), int((p[0] - C0) * HS))
     reach = np.zeros_like(blk); reach[cell(start)] = True
@@ -322,11 +326,12 @@ def water(ra, rb, wz=14):      # 在 r＝ra～rb 之間挖一條東西向的河�
     col[bnk] = bcol[bnk]; zb[bnk] = (YP - 2 * h_)[bnk].astype(np.float32); oid[bnk] = bkid; fk[bnk] = 2
 
 # ---------- 收尾：描邊、光影、天氣、存檔 ----------
-def render(lights, path=None, inside=None, blockers=(), roofs=(), eaves=(), aged=(), fire_box=None, mask=None):
+def render(lights, path=None, inside=None, blockers=(), roofs=(), eaves=(), aged=(), fire_box=None, mask=None, bounds=None):
     """lights＝[(c, r, z, (r,g,b), 半徑格數, 強度[, 'day'])]；inside＝(c0,c1,r0,r1) 室內範圍（照不到太陽）；
     blockers＝[(c0,c1,r0,r1,高px)] 額外的擋光牆；roofs＝[(c0,c1,r0,r1,屋脊r,屋脊高px,每格降幾px)]；
     eaves＝[(c0,c1,牆的r,簷口的r,簷口高px)]；aged＝[('s',牆的r,c0,c1,牆高px) 或 ('e',牆的c,r0,r1,牆高px或函式)] 要做舊的灰泥牆；
-    fire_box＝(c0,c1,r0,r1) 這範圍內火色的像素一律自己發光；mask＝(c0,c1,r0,r1,簷口的r,簷口高px) 配合環境變數 MASK 輸出建築範圍圖。"""
+    fire_box＝(c0,c1,r0,r1) 這範圍內火色的像素一律自己發光；mask＝(c0,c1,r0,r1,簷口的r,簷口高px) 配合環境變數 MASK 輸出建築範圍圖。
+    bounds＝(c0,c1,r0,r1) 大地圖的邊界：超出去的地方漸漸沒入霧牆（斜視角的地圖是菱形，畫布四個角會落在地圖外）。"""
     out = col.copy()
     def sh(a, dy, dx): return np.roll(np.roll(a, dy, 0), dx, 1)
     ol = np.vectorize(lambda i: OUTL.get(int(i), False))(oid)
@@ -337,7 +342,7 @@ def render(lights, path=None, inside=None, blockers=(), roofs=(), eaves=(), aged
     edge &= ol
     out[edge] = out[edge] * 0.34 + hx(INK) * 0.2
     # ================= 光影：高度圖擋光、太陽／月亮、逐盞燈、接地陰影、發光暈 =================
-    HS = 16; C0, R0 = -8.0, -8.0; CN, RN = 32 * HS, 34 * HS; hm = np.zeros((RN, CN), np.float32)
+    HS = 16; C0, R0 = WORLD[0], WORLD[1]; CN, RN = int(WORLD[2]) * HS, int(WORLD[3]) * HS; hm = np.zeros((RN, CN), np.float32)
     def hbox(c0, c1, r0, r1, zpx):
         a = slice(max(0, int((r0 - R0) * HS)), int(np.ceil((r1 - R0) * HS))); b = slice(max(0, int((c0 - C0) * HS)), int(np.ceil((c1 - C0) * HS))); hm[a, b] = np.maximum(hm[a, b], zpx / 32.0)
     for ra_, rb_, wz_ in WATERS: hm[int((ra_ - R0) * HS):int((rb_ - R0) * HS), :] = -wz_ / 32.0
@@ -347,6 +352,7 @@ def render(lights, path=None, inside=None, blockers=(), roofs=(), eaves=(), aged
         c0_, c1_, r0_, r1_, rm_, zr_, kk_ = rf_[:7]; a = slice(int((r0_ - R0) * HS), int((r1_ - R0) * HS)); b = slice(int((c0_ - C0) * HS), int((c1_ - C0) * HS))
         if len(rf_) > 7: hm[a, b] = np.maximum(hm[a, b], ((zr_ - kk_ * np.abs((np.arange(CN) + 0.5) / HS + C0 - rm_)) / 32.0)[None, b])
         else: hm[a, b] = np.maximum(hm[a, b], ((zr_ - kk_ * np.abs((np.arange(RN) + 0.5) / HS + R0 - rm_)) / 32.0)[a, None])
+    for f in HMAPS: f(hm, C0, R0, HS)
     def hsample(c, r): return hm[np.clip(((r - R0) * HS).astype(np.int32), 0, RN - 1), np.clip(((c - C0) * HS).astype(np.int32), 0, CN - 1)]
     z = (zb - YP) / 2.0; cw_ = (XP + 2 * (YP + z)) / U; rw_ = (2 * (YP + z) - XP) / U; zt = z / 32.0
     NRM = {0: (0, 0, 1), 1: (0, 0, 1), 2: (0, 1, 0), 3: (1, 0, 0), 4: (0.3, 0.45, 0.84), 5: (0, 0.45, 0.89), 6: (0.45, 0, 0.89), 7: (-0.45, 0, 0.89)}
@@ -479,6 +485,9 @@ def render(lights, path=None, inside=None, blockers=(), roofs=(), eaves=(), aged
     if os.environ.get('WALK') == '1' and WALK:      # 把走得到的地面塗綠
         wk = WALK[0][np.clip(((rw_ - WALK[3]) * WALK[1]).astype(np.int32), 0, WALK[0].shape[0] - 1), np.clip(((cw_ - WALK[2]) * WALK[1]).astype(np.int32), 0, WALK[0].shape[1] - 1)] & (fk == 1) & (zt < 0.08) & (indoor if inside else True)
         out[wk] = out[wk] * 0.5 + np.array([50, 210, 90], np.float32) * 0.5
+    if bounds:      # 地圖邊界外：兩格之內漸漸變成霧牆
+        o_ = np.maximum(np.maximum(bounds[0] - cw_, cw_ - bounds[1]), np.maximum(bounds[2] - rw_, rw_ - bounds[3])) / 2.0 + 0.5 * (vnoise(cw_ * 0.7, rw_ * 0.7, 5) - 0.5)
+        f_ = (np.floor(np.clip(o_, 0, 1) * 6 + bay * 0.999) / 6.0)[..., None]; out = out * (1 - f_) + np.array({'day': (206, 210, 214), 'dusk': (196, 164, 150), 'night': (40, 50, 78)}[TIME], np.float32) * f_
     im = Image.fromarray(out.astype(np.uint8))
     p_ = path or OUTF or 'iso_%s_%s.png' % (TIME, WX); im.save(p_); print('saved', p_)
     if os.environ.get('MASK') and mask:      # 建築在畫面上佔的範圍（屋頂＋牆），給「進屋時屋頂淡出」合成用
