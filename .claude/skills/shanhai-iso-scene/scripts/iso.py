@@ -59,9 +59,10 @@ def face(img, u, v, m):
     if not isinstance(img, np.ndarray) or img.ndim == 1: return np.broadcast_to(img, (H, W, 3)), m
     h, w = img.shape[:2]; ok = m & (u >= 0) & (u < w) & (v >= 0) & (v < h)
     out = np.zeros((H, W, 3), np.float32); out[ok] = img[h - 1 - v[ok], u[ok]]; return out, ok
-def south(c0, c1, r1, z0, z1, img, o):
+def south(c0, c1, r1, z0, z1, img, o, clip=None):
     c = 2 * XP + R(r1); z2 = XP + R(r1) - 2 * YP
     m = (c >= R(c0)) & (c < R(c1)) & (z2 > 2 * z0) & (z2 <= 2 * z1)
+    if clip: m &= clip(c / float(U), z2 / 2.0)
     rgb, m = face(img, (c - R(c0)) // 2, (z2 - 2 * z0 - 1) // 2, m)
     put(m, rgb, (YP + z2).astype(np.float32), o, 2)
 def east(c1, r0, r1, z0, z1, img, o, clip=None):
@@ -75,12 +76,14 @@ def box(c0, c1, r0, r1, z0, z1, t, s, e, outline=True, shadow=True, o=None):
     top(c0, c1, r0, r1, z1, t, o); south(c0, c1, r1, z0, z1, s, o); east(c1, r0, r1, z0, z1, e, o)
     if z0 <= 30: BOXES.append((c0, c1, r0, r1, z1))
     return o
-def slope(c0, c1, rm, re, zr, k, tex, o, is_south=True):
-    cg = (XP + 2 * YP) / float(U); rg = (2 * YP - XP) / float(U)
-    t = (zr - k * (rg - rm)) / (U / 2 + k) if is_south else (zr - k * (rm - rg)) / (U / 2 - k)
-    r = rg + t; c = cg + t; z = (U / 2) * t
-    m = (c >= c0) & (c < c1) & (z >= 0) & (((r >= rm) & (r <= re)) if is_south else ((r <= rm) & (r >= re)))
-    put(m, tex(c, r), (YP + 2 * z).astype(np.float32), o, 5)
+def slope(c0, c1, rm, re, zr, k, tex, o, is_south=True, ns=False):
+    # 預設屋脊東西向：c0～c1 是屋脊的長度範圍，rm、re 是屋脊和簷口的 r，is_south＝朝南那一面。
+    # ns=True 屋脊改南北向：c0～c1 改成 r 的範圍，rm、re 改成屋脊和簷口的 c，is_south＝朝東那一面。tex 一律收 (c, r)
+    cg = (XP + 2 * YP) / float(U); rg = (2 * YP - XP) / float(U); a, b = (cg, rg) if ns else (rg, cg)      # a＝垂直屋脊的方向，b＝沿屋脊的方向
+    t = (zr - k * (a - rm)) / (U / 2 + k) if is_south else (zr - k * (rm - a)) / (U / 2 - k)
+    a = a + t; b = b + t; z = (U / 2) * t
+    m = (b >= c0) & (b < c1) & (z >= 0) & (((a >= rm) & (a <= re)) if is_south else ((a <= rm) & (a >= re)))
+    put(m, tex(a, b) if ns else tex(b, a), (YP + 2 * z).astype(np.float32), o, (6 if is_south else 7) if ns else 5)
 def scr(c, r, z=0): return int(round((c - r) * U / 2)) + OX, int(round((c + r) * U / 4 - z)) + OY
 
 # ---------- 小圖（精靈） ----------
@@ -127,6 +130,27 @@ def sprite(a, c, r, z=0, outline=False, dx=0, dy=0, bias=0.5, o=None, flip=False
             D = base + (h - 1 - j) + bias
             if D > zb[y, x]: v = a[j, i]; col[y, x] = ((v >> 16) & 255, (v >> 8) & 255, v & 255); zb[y, x] = D; oid[y, x] = o; fk[y, x] = 4
     return o
+WALK = []
+def walk_check(start, targets, block=(), free=(), rad=0.3):
+    """人物走不走得到。從 start＝(c, r) 出發，把所有高過 5 px 的東西（box、桶、blob_shadow 登記過的）當障礙，
+    確認 targets＝{名稱: (c, r)} 每一個都到得了；到不了就停下來，說是哪一個。rad＝人物佔的半徑（格）。
+    block＝[(c0,c1,r0,r1)] 另外算障礙的範圍（不是用 box 畫的建築、河）；free＝[(c0,c1,r0,r1)] 一定能走的範圍（橋面）。
+    要在擺人和動物之前呼叫，不然他們自己也算障礙。環境變數 WALK=1 時，render() 會把走得到的地面塗綠，方便用眼睛看。"""
+    HS = 8; C0, R0 = -8.0, -8.0; blk = np.zeros((34 * HS, 32 * HS), bool)
+    def cells(c0, c1, r0, r1, pad): return (slice(max(0, int(np.floor((r0 - pad - R0) * HS))), max(0, int(np.ceil((r1 + pad - R0) * HS)))), slice(max(0, int(np.floor((c0 - pad - C0) * HS))), max(0, int(np.ceil((c1 + pad - C0) * HS)))))
+    for c0, c1, r0, r1, z in BOXES:
+        if z > 5: blk[cells(c0, c1, r0, r1, rad)] = True
+    for v in block: blk[cells(*v, rad)] = True
+    for v in free: blk[cells(*v, 0)] = False
+    cell = lambda p: (int((p[1] - R0) * HS), int((p[0] - C0) * HS))
+    reach = np.zeros_like(blk); reach[cell(start)] = True
+    while True:
+        g = reach.copy(); g[1:] |= reach[:-1]; g[:-1] |= reach[1:]; g[:, 1:] |= reach[:, :-1]; g[:, :-1] |= reach[:, 1:]; g = (g & ~blk) | reach
+        if (g == reach).all(): break
+        reach = g
+    bad = [k for k, p in targets.items() if not reach[cell(p)]]
+    if bad: sys.exit('走不到：%s（從 %s 出發）。把擋路的東西移開，或確認目標點不在障礙物裡' % ('、'.join(bad), start))
+    WALK[:] = [reach, HS, C0, R0]
 def blob_shadow(c, r, rx=14, ry=6, hgt=None): k = rx / 46.0; BOXES.append((c - k, c + k, r - k, r + k, hgt or (70 if rx >= 30 else (34 if rx == 12 and ry == 5 else 16))))
 
 # ---------- 平面貼圖 ----------
@@ -319,12 +343,13 @@ def render(lights, path=None, inside=None, blockers=(), roofs=(), eaves=(), aged
     for ra_, rb_, wz_ in WATERS: hm[int((ra_ - R0) * HS):int((rb_ - R0) * HS), :] = -wz_ / 32.0
     for bx_ in BOXES: hbox(*bx_)
     for v in blockers: hbox(*v)      # 畫面上切開、但擋光時要算整面的牆
-    for c0_, c1_, r0_, r1_, rm_, zr_, kk_ in roofs:      # 人字屋頂：照屋脊剖面擋光
-        rr = (np.arange(RN) + 0.5) / HS + R0; prof = (zr_ - kk_ * np.abs(rr - rm_)) / 32.0; a = slice(int((r0_ - R0) * HS), int((r1_ - R0) * HS)); b = slice(int((c0_ - C0) * HS), int((c1_ - C0) * HS))
-        hm[a, b] = np.maximum(hm[a, b], prof[a, None])
+    for rf_ in roofs:      # 人字屋頂：照屋脊剖面擋光；第 8 欄有 'ns' 的是屋脊南北向（這時第 5 欄是屋脊的 c）
+        c0_, c1_, r0_, r1_, rm_, zr_, kk_ = rf_[:7]; a = slice(int((r0_ - R0) * HS), int((r1_ - R0) * HS)); b = slice(int((c0_ - C0) * HS), int((c1_ - C0) * HS))
+        if len(rf_) > 7: hm[a, b] = np.maximum(hm[a, b], ((zr_ - kk_ * np.abs((np.arange(CN) + 0.5) / HS + C0 - rm_)) / 32.0)[None, b])
+        else: hm[a, b] = np.maximum(hm[a, b], ((zr_ - kk_ * np.abs((np.arange(RN) + 0.5) / HS + R0 - rm_)) / 32.0)[a, None])
     def hsample(c, r): return hm[np.clip(((r - R0) * HS).astype(np.int32), 0, RN - 1), np.clip(((c - C0) * HS).astype(np.int32), 0, CN - 1)]
     z = (zb - YP) / 2.0; cw_ = (XP + 2 * (YP + z)) / U; rw_ = (2 * (YP + z) - XP) / U; zt = z / 32.0
-    NRM = {0: (0, 0, 1), 1: (0, 0, 1), 2: (0, 1, 0), 3: (1, 0, 0), 4: (0.3, 0.45, 0.84), 5: (0, 0.45, 0.89)}
+    NRM = {0: (0, 0, 1), 1: (0, 0, 1), 2: (0, 1, 0), 3: (1, 0, 0), 4: (0.3, 0.45, 0.84), 5: (0, 0.45, 0.89), 6: (0.45, 0, 0.89), 7: (-0.45, 0, 0.89)}
     nx = np.zeros((H, W), np.float32); ny = nx.copy(); nz = nx.copy()
     for k_, v in NRM.items(): m = fk == k_; nx[m], ny[m], nz[m] = v
     isspr = fk == 4; Pc = cw_ + nx * 0.14 * ~isspr; Pr = rw_ + ny * 0.14 * ~isspr; Pz = zt + nz * 0.06 * ~isspr + 0.03
@@ -343,7 +368,7 @@ def render(lights, path=None, inside=None, blockers=(), roofs=(), eaves=(), aged
             zi = np.floor(zt * 32).astype(np.int64); bxr = zi // 5; bxc = np.floor(ac * 32).astype(np.int64) + (bxr % 2) * 6
             bk = np.where(((zi % 5 == 0) | (bxc % 12 == 0))[..., None], hx('#6a5a4c'), np.where((hsh(bxc // 12, bxr) % 2 == 0)[..., None], hx('#a0705a'), hx('#8e6048')))
             out = np.where(patch[..., None], bk, out)
-        rfm = (fk == 5) & (zt > 2.0); fv = vnoise(cw_ * 1.3, rw_ * 2.6, 41)
+        rfm = (fk >= 5) & (zt > 2.0); fv = vnoise(cw_ * 1.3, rw_ * 2.6, 41)
         out = np.where(rfm[..., None], out * np.where(fv > 0.62, 1.08, np.where(fv < 0.36, 0.88, 1.0))[..., None], out)
         ms = rfm & (vnoise(cw_ * 5, rw_ * 5, 42) > 0.80) & (rw_ > 9.8) & ((XX + YY) % 2 == 0); out = np.where(ms[..., None], out * 0.4 + hx('#4a6a4a') * 0.6, out)
     def visible(dx, dy, dz, steps):
@@ -451,6 +476,9 @@ def render(lights, path=None, inside=None, blockers=(), roofs=(), eaves=(), aged
             y_, x_ = ys_[i_], xs_[i_]
             for dy_, dx_ in ((0, -1), (0, 1), (-1, 0)):
                 if 0 <= y_ + dy_ < H and 0 <= x_ + dx_ < W: out[y_ + dy_, x_ + dx_] = out[y_ + dy_, x_ + dx_] * 0.55 + rc * 0.45
+    if os.environ.get('WALK') == '1' and WALK:      # 把走得到的地面塗綠
+        wk = WALK[0][np.clip(((rw_ - WALK[3]) * WALK[1]).astype(np.int32), 0, WALK[0].shape[0] - 1), np.clip(((cw_ - WALK[2]) * WALK[1]).astype(np.int32), 0, WALK[0].shape[1] - 1)] & (fk == 1) & (zt < 0.08) & (indoor if inside else True)
+        out[wk] = out[wk] * 0.5 + np.array([50, 210, 90], np.float32) * 0.5
     im = Image.fromarray(out.astype(np.uint8))
     p_ = path or OUTF or 'iso_%s_%s.png' % (TIME, WX); im.save(p_); print('saved', p_)
     if os.environ.get('MASK') and mask:      # 建築在畫面上佔的範圍（屋頂＋牆），給「進屋時屋頂淡出」合成用

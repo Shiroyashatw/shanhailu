@@ -16,4 +16,7 @@ with tempfile.TemporaryDirectory() as t:
     run([A, 'fade', 'o', 'i', 'm.png', '1-2', 'f.gif']); g = Image.open(os.path.join(t, 'f.gif')); assert g.n_frames == 3, g.n_frames
     G = os.path.join(HERE, 'guild.py'); run([G, 'out', 'dusk'], OUT='g.png'); run([G, 'in', 'night'], OUT='h.png', DRAFT='1'); assert mean('g.png') > mean('h.png') > 10
     m = np.array(Image.open(os.path.join(t, 'm.png'))); assert 0.15 < (m > 127).mean() < 0.8, (m > 127).mean()
+# walk_check：走得到的要放行，被整面牆擋住的要報錯並說出是哪一個
+code = "import sys; sys.path.insert(0, %r); from iso import *; k = hx('#000000'); box(0, 4, 2, 3, 0, 20, k, k, k); walk_check((2, 0), {'牆前': (2, 1)}); print('pass1'); walk_check((2, 0), {'牆後': (2, 5)}, block=[(-9, 0, 2, 3), (4, 30, 2, 3)])" % HERE
+r = subprocess.run([sys.executable, '-c', code], capture_output=True, text=True); assert 'pass1' in r.stdout and r.returncode != 0 and '牆後' in r.stderr, (r.stdout, r.stderr)
 print('ok：白天 %.0f、夜雨 %.0f、室內黃昏霧 %.0f' % (d, n, i))

@@ -14,7 +14,7 @@ RED = ('#8f2a20', '#c2443a', '#5c1a14'); GOLD = ('#b8892e', '#e6c15a', '#7a5a1e'
 def floor_tex(c, r):      # 大堂：方磚地＋從門口鋪到櫃檯的地毯
     q = hsh(c // 32, r // 32) % 5; rgb = np.where((((c // 32) + (r // 32)) % 2 == 0)[..., None], ST[4], ST[1]); rgb = np.where((q == 0)[..., None], ST[6], rgb)
     rgb = np.where(((c % 32 < 1) | (r % 32 < 1))[..., None], ST[5], rgb)
-    mc, mr = c - R(4.5), r - R(2.95); mw, mh = R(2.0), R(3.8)
+    mc, mr = c - R(4.5), r - R(3.1); mw, mh = R(2.0), R(3.65)
     mat = (mc >= 0) & (mc < mw) & (mr >= 0) & (mr < mh); edge = mat & ((mc < 9) | (mc >= mw - 9) | (mr < 9) | (mr >= mh - 9)); inner = mat & ~edge
     rgb = np.where(mat[..., None], hx('#8f2a20'), rgb); rgb = np.where((inner & (((mc + mr) // 8) % 2 == 0))[..., None], hx('#a8382c'), rgb)
     for k in range(3):
@@ -80,7 +80,7 @@ if SCENE == 'in':
     # --- 櫃檯：西半邊是有柵欄的匯兌窗口，東半邊是買賣的檯面 ---
     cS = planks(182, 26, WOOD, 14, True, '#d2a878'); rect(cS, 0, 0, 182, 3, '#b98a5a'); rect(cS, 0, 3, 182, 5, '#33211a')
     for x in range(7, 170, 26): rect(cS, x, 8, x + 19, 23, '#523621'); rect(cS, x + 1, 9, x + 18, 22, '#946845'); rect(cS, x + 1, 9, x + 18, 10, '#b98a5a'); rect(cS, x + 8, 14, x + 11, 17, '#e6c15a')
-    box(0.6, 6.3, 1.9, 2.6, 0, 26, plank_top(0.6, 1.9, True, pw=14), cS, planks(22, 26, WOOD_E, 8, True, '#6b4a30'))
+    box(0.6, 6.3, 2.1, 2.8, 0, 26, plank_top(0.6, 2.1, True, pw=14), cS, planks(22, 26, WOOD_E, 8, True, '#6b4a30'))
     # --- 樓梯（往北上二樓） ---
     for i in range(10):
         r1 = 3.9 - 0.36 * i; z1 = 9 * (i + 1); rs = img(38, z1, '#7c5335'); rect(rs, 0, 0, 38, 2, '#d2a878'); rect(rs, 0, 2, 38, 3, '#523621')
@@ -90,14 +90,14 @@ if SCENE == 'in':
         for i, n in enumerate(('wine', 'honey', 'tea', 'incense', 'veg_oil', 'salt', 'wine')): sprite(icon(n), 1.0 + i * 0.7, 0.33, 72, dy=5)
         cg = newid(False)      # 柵欄
         for cc in np.arange(0.62, 3.25, 0.22):
-            if not 1.7 < cc < 2.25: box(cc, cc + 0.05, 2.5, 2.56, 26, 60, hx('#523621'), hx('#8a5e3c'), hx('#3a2619'), o=cg, shadow=False)
-        box(0.6, 3.3, 2.46, 2.6, 60, 65, hx('#b98a5a'), hx('#7c5335'), hx('#523621'), shadow=False); box(1.72, 2.3, 2.5, 2.56, 50, 60, hx('#523621'), hx('#6b4a30'), hx('#3a2619'), o=cg, shadow=False)
-        sprite(spr(['.o.', 'oFo', '.f.', 'gGg', 'ggg'], SW, True, False), 3.55, 2.25, 26, dy=2)
-        sprite(spr(['wWWWWWWWWw', 'w.o.o.o.ow', 'wWWWWWWWWw', 'wo.o.o.o.w', 'wWWWWWWWWw'], {'w': '#523621', 'W': '#8a5e3c', 'o': '#e6c15a'}, True, False), 4.15, 2.3, 26, dy=3)
-        sprite(spr(['....g....', '.ggggggg.', '.g..g..g.', 'gGg.k.gGg', 'ggg.k.ggg', '....k....', '..kkkkk..'], SW, True), 4.85, 2.3, 26, dy=3)      # 天平
-        sprite(spr(['.gGg.', 'gGGGg', 'gGgGg', 'ggGgg'], SW, True), 5.3, 2.4, 26, dy=2); sprite(icon('scroll'), 5.65, 2.2, 26, dy=5); sprite(icon('parcel'), 6.0, 2.3, 26, dy=5); sprite(icon('ui_coin'), 2.0, 2.2, 26, dy=5)
+            if not 1.7 < cc < 2.25: box(cc, cc + 0.05, 2.7, 2.76, 26, 60, hx('#523621'), hx('#8a5e3c'), hx('#3a2619'), o=cg, shadow=False)
+        box(0.6, 3.3, 2.66, 2.8, 60, 65, hx('#b98a5a'), hx('#7c5335'), hx('#523621'), shadow=False); box(1.72, 2.3, 2.7, 2.76, 50, 60, hx('#523621'), hx('#6b4a30'), hx('#3a2619'), o=cg, shadow=False)
+        sprite(spr(['.o.', 'oFo', '.f.', 'gGg', 'ggg'], SW, True, False), 3.55, 2.45, 26, dy=2)
+        sprite(spr(['wWWWWWWWWw', 'w.o.o.o.ow', 'wWWWWWWWWw', 'wo.o.o.o.w', 'wWWWWWWWWw'], {'w': '#523621', 'W': '#8a5e3c', 'o': '#e6c15a'}, True, False), 4.15, 2.5, 26, dy=3)
+        sprite(spr(['....g....', '.ggggggg.', '.g..g..g.', 'gGg.k.gGg', 'ggg.k.ggg', '....k....', '..kkkkk..'], SW, True), 4.85, 2.5, 26, dy=3)      # 天平
+        sprite(spr(['.gGg.', 'gGGGg', 'gGgGg', 'ggGgg'], SW, True), 5.3, 2.6, 26, dy=2); sprite(icon('scroll'), 5.65, 2.4, 26, dy=5); sprite(icon('parcel'), 6.0, 2.5, 26, dy=5); sprite(icon('ui_coin'), 2.0, 2.4, 26, dy=5)
         CHEST = spr(['.kkkkkkkkkk.', 'kWWWgGgWWWWk', 'kwwwgGgwwwwk', 'kkkkkGkkkkkk', 'kWWWgggWWWWk', 'kwwwwwwwwwwk', 'kwwwwwwwwwwk', 'kkkkkkkkkkkk'], SW, True)
-        sprite(CHEST, 5.25, 1.3, 0, outline=True); blob_shadow(5.25, 1.3, 12, 4); sprite(CHEST, 4.35, 1.2, 0, outline=True); sprite(CHEST, 4.4, 1.15, 16, outline=True); blob_shadow(4.35, 1.2, 12, 4)
+        sprite(CHEST, 5.2, 0.92, 0, outline=True); blob_shadow(5.2, 0.92, 12, 4); sprite(CHEST, 4.35, 0.9, 0, outline=True); sprite(CHEST, 4.4, 0.86, 16, outline=True); blob_shadow(4.35, 0.9, 12, 4)
         # 貨架、展示檯
         GB = ['bag', 'bedroll', 'tarp', 'waterskin', 'tinder', 'ration', 'salt', 'tea', 'wine', 'honey', 'basket', 'scroll', 'h_straw', 'belt', 'trap']
         box(0.08, 0.72, 3.3, 6.7, 0, 68, plank_top(0.08, 3.3, False, pw=10), planks(20, 68, WOOD, 7, True, '#b98a5a'), shelf_img(109, 68, GB))
@@ -114,15 +114,16 @@ if SCENE == 'in':
         for cc, rr in ((6.95, 4.85), (8.85, 4.85), (7.9, 5.6)): box(cc, cc + 0.3, rr, rr + 0.3, 0, 9, hx('#a67a50'), hx('#7c5335'), hx('#523621'))
         # 落地燈、盆栽、貨物角
         LAMP_ = spr(['.gGg.', 'gFFFg', 'gFFFg', 'gFFFg', '.gGg.'] + ['..k..'] * 12 + ['.kkk.'], SW, True); EMIS.add(sprite(LAMP_, 5.85, 0.8, 0, outline=True)); blob_shadow(5.85, 0.8, 6, 3, 30)
-        cyl(9.15, 6.3, 16, 10, ['#6c8aa6', '#5a7a9c', '#3a5066', '#2c3c4c', '#1f2a35'], ['#3a2619', '#523621', '#3a5066'], None, 0, False)
-        sprite(spr(['..l.L..', '.lLlLl.', 'lLlLLlL', '.lLlLl.', '..lTl..', '...T...'], {'l': '#3f6044', 'L': '#7ea070', 'T': '#5c3d28'}, True), 9.15, 6.3, 10, dy=2)
-        crate(9.9, 5.7, 0.95, 22, 0, 1); crate(10.0, 5.8, 0.7, 14, 22, 3); crate(9.75, 4.75, 0.7, 16, 0, 2); cyl(10.55, 4.5, 28, 22, *BARREL, hoops=[4, 17])
-        for cc, rr in ((9.3, 5.35), (8.9, 5.9 + 0.75)): sprite(SACK, cc, rr, 0, outline=True); blob_shadow(cc, rr, 12, 4)
-        sprite(icon('parcel'), 10.1, 5.05, 16, dy=5)
+        cyl(6.95, 6.6, 16, 10, ['#6c8aa6', '#5a7a9c', '#3a5066', '#2c3c4c', '#1f2a35'], ['#3a2619', '#523621', '#3a5066'], None, 0, False)
+        sprite(spr(['..l.L..', '.lLlLl.', 'lLlLLlL', '.lLlLl.', '..lTl..', '...T...'], {'l': '#3f6044', 'L': '#7ea070', 'T': '#5c3d28'}, True), 6.95, 6.6, 10, dy=2)
+        crate(10.0, 5.95, 0.95, 22, 0, 1); crate(10.1, 6.05, 0.7, 14, 22, 3); crate(9.2, 6.2, 0.7, 16, 0, 2); cyl(10.55, 5.5, 28, 22, *BARREL, hoops=[4, 17])
+        for cc, rr in ((8.8, 6.6), (8.35, 6.7)): sprite(SACK, cc, rr, 0, outline=True); blob_shadow(cc, rr, 12, 4)
+        sprite(icon('parcel'), 9.55, 6.5, 16, dy=5)
         # 門外：廊下的柱礎（柱子切掉）、石獅
         for cc in PIL_C: box(cc - 0.06, cc + 0.26, 7.99, 8.31, 0, 6, ST[4], ST[0], ST[3]); box(cc, cc + 0.2, 8.05, 8.25, 6, 9, cut_top, hx(RED[2]), hx('#3e120e'), outline=False, shadow=False)
         for cc in (3.75, 7.25): box(cc - 0.3, cc + 0.3, 8.75, 9.35, 0, 8, ST[4], ST[0], ST[3]); sprite(LION, cc, 9.05, 8, outline=True, flip=cc > 5)
-    NL = [(3.55, 2.75, 40, (1.0, 0.8, 0.45), 5.0, 1.6), (6.0, 1.15, 46, (1.0, 0.75, 0.4), 5.0, 1.6), (9.3, 0.4, 62, (1.0, 0.75, 0.4), 4.2, 1.3), (1.3, 3.0, 62, (1.0, 0.75, 0.4), 4.6, 1.4), (7.6, 5.0, 28, (1.0, 0.8, 0.45), 3.6, 1.2), (2.6, 1.2, 50, (1.0, 0.8, 0.45), 3.4, 1.0)]
+    walk_check((5.5, 7.9), {'買賣櫃檯': (4.8, 3.25), '匯兌窗口': (2.0, 3.25), '櫃檯後面': (2.0, 1.65), '委託板': (7.1, 0.5), '貨架': (1.15, 5.0), '展示檯': (2.8, 5.35), '茶桌': (7.9, 4.2), '樓梯口': (10.3, 4.4)})
+    NL = [(3.55, 2.95, 40, (1.0, 0.8, 0.45), 5.0, 1.6), (6.0, 1.15, 46, (1.0, 0.75, 0.4), 5.0, 1.6), (9.3, 0.4, 62, (1.0, 0.75, 0.4), 4.2, 1.3), (1.3, 3.0, 62, (1.0, 0.75, 0.4), 4.6, 1.4), (7.6, 5.0, 28, (1.0, 0.8, 0.45), 3.6, 1.2), (2.6, 1.2, 50, (1.0, 0.8, 0.45), 3.4, 1.0)]
     KW = dict(inside=(0, 11, 0, 7), blockers=[(0, 4.5, 7, 7.5, 92), (6.5, 11, 7, 7.5, 92), (11, 11.5, 0, 7.5, 92)])
 # =====================================================================
 else:
@@ -156,14 +157,15 @@ else:
     east(11.5, -0.5, 7.5, 0, int(ZR), E, bid, clip=lambda r, z: z <= roofz(r) - 1)
     # --- 屋頂（墨綠瓦、金脊） ---
     TS = np.array([hx(x) for x in ['#1f2a24', '#2a4030', '#3f6044', '#5a8058', '#3f6044', '#35523a', '#2a4030', '#1f2a24']])
-    def tiles(dark):
+    def tiles(dark, ns=False):      # ns＝屋脊南北向的那一段（抱廈）
         def f(c, r):
-            cu = np.floor(c * 32).astype(np.int64); s = np.floor(np.abs(r - RM) * 45).astype(np.int64); rgb = TS[cu % 8].copy()
+            cu = np.floor((r if ns else c) * 32).astype(np.int64); s = np.floor((np.abs(c - CM) if ns else np.abs(r - RM)) * 45).astype(np.int64); rgb = TS[cu % 8].copy()
             v = (hsh(cu // 8, s // 9) % 9); rgb = np.where((v == 0)[..., None], rgb * 0.86, rgb); rgb = np.where((v == 1)[..., None], np.minimum(255, rgb * 1.08), rgb)
             rgb = np.where((s % 9 == 0)[..., None], rgb * 0.62, rgb); rgb = np.where(((s % 9 == 1) & (cu % 8 > 1) & (cu % 8 < 6))[..., None], np.minimum(255, rgb * 1.2 + 6), rgb)
             return rgb * (0.7 if dark else 1.0)
         return f
-    rf = newid(False); ez = int(ZR - K * (EAVE - RM))
+    rf = newid(False); ez = int(ZR - K * (EAVE - RM)); CM, CH = 5.5, 2.0; ZC = ZR - K * (EAVE - RM) + CH * K      # CM、CH＝抱廈屋脊的 c 和半寬，ZC＝它的屋脊高
+    def crossz(c): return ZC - K * np.abs(c - CM)
     slope(-1.1, 12.0, RM, EAVE, ZR, K, tiles(False), rf, True); slope(-1.1, 12.0, RM, -0.95, ZR, K, tiles(True), rf, False)
     ev = img(420, 7, '#1f2a24')
     for x in range(0, 420, 8): rect(ev, x + 1, 1, x + 7, 6, '#3f6044'); rect(ev, x + 2, 1, x + 6, 2, '#7ea070'); rect(ev, x + 3, 3, x + 5, 5, GOLD[0])
@@ -174,6 +176,14 @@ else:
     for x in range(0, 420, 12): rect(rg, x, 2, x + 1, 7, GOLD[2])
     box(-1.15, 12.05, RM - 0.14, RM + 0.14, int(ZR) - 2, int(ZR) + 7, hx(GOLD[1]), rg, hx(GOLD[2]), o=rf)
     for cc in (-1.2, 11.75): box(cc, cc + 0.35, RM - 0.2, RM + 0.2, int(ZR) + 7, int(ZR) + 16, hx('#fff0c0'), hx(GOLD[1]), hx(GOLD[2]), o=rf)
+    # 抱廈：從主屋頂往街上伸出來的一小段人字頂，山牆朝南，上面掛星徽
+    slope(5.8, EAVE, CM, CM + CH, ZC, K, tiles(False, True), rf, True, ns=True); slope(5.8, EAVE, CM, CM - CH, ZC, K, tiles(False, True), rf, False, ns=True)
+    PD = planks(128, 34, WOOD_D, 8, True, None, 4); rect(PD, 50, 8, 78, 34, '#1d1a16'); rect(PD, 52, 10, 76, 34, GOLD[2]); rect(PD, 54, 12, 74, 34, '#24303c'); stamp(PD, 56, 14, STAR)
+    south(CM - CH, CM + CH, EAVE - 0.05, int(ZC) - 33, int(ZC) + 1, PD, bid, clip=lambda c, z: z <= crossz(c) - 2)
+    south(CM - CH, CM + CH, EAVE, 0, int(ZC) + 2, hx('#3a2619'), rf, clip=lambda c, z: (z <= crossz(c)) & (z > crossz(c) - 6))
+    south(CM - CH, CM + CH, EAVE, 0, int(ZC) + 2, hx(GOLD[0]), rf, clip=lambda c, z: (z <= crossz(c)) & (z > crossz(c) - 2))
+    box(CM - 0.14, CM + 0.14, 5.8, EAVE + 0.05, int(ZC) - 2, int(ZC) + 7, hx(GOLD[1]), hx(GOLD[0]), rg, o=rf)
+    box(CM - 0.2, CM + 0.2, EAVE - 0.25, EAVE + 0.1, int(ZC) + 7, int(ZC) + 16, hx('#fff0c0'), hx(GOLD[1]), hx(GOLD[2]), o=rf)
     # --- 台基、門階、廊柱、二樓迴廊 ---
     top(-0.6, 11.6, 7.5, 8.45, 4, porch_tex, fid); south(-0.6, 11.6, 8.45, 0, 4, hx('#6a645a'), fid); east(11.6, 7.5, 8.45, 0, 4, hx('#514c45'), fid)
     box(4.2, 6.8, 8.45, 8.75, 0, 2, hx('#a39b88'), hx('#7d7565'), hx('#5e574a'), shadow=False)
@@ -203,9 +213,9 @@ else:
         sprite(spr(['..kkkkk..', '.kWwkwWk.', 'kWw.k.wWk', 'kw..k..wk', 'kkkkgkkkk', 'kw..k..wk', 'kWw.k.wWk', '.kWwkwWk.', '..kkkkk..'], SW, True, False), 1.05, 11.2, 0, dy=2, bias=2.0)
         crate(0.5, 10.45, 0.6, 14, 13, 2); sprite(SACK, 1.5, 10.8, 13); sprite(SACK, 1.75, 10.9, 13, dx=-3)
         # 東側卸貨的空地
-        crate(12.2, 2.2, 0.9, 22, 0, 1); crate(12.3, 2.3, 0.7, 14, 22, 3); crate(12.1, 3.3, 0.7, 16, 0, 4); crate(13.2, 2.6, 0.7, 16, 0, 5)
-        cyl(12.5, 4.5, 28, 22, *BARREL, hoops=[4, 17]); cyl(13.15, 4.2, 28, 22, *BARREL, hoops=[4, 17]); cyl(12.25, 0.6, 20, 12, BARREL[0], WATER, hoops=[2, 10])
-        for cc, rr in ((12.3, 5.5), (12.85, 5.7), (12.5, 6.1)): sprite(SACK, cc, rr, 0, outline=True); blob_shadow(cc, rr, 12, 4)
+        crate(12.85, 2.2, 0.9, 22, 0, 1); crate(12.95, 2.3, 0.7, 14, 22, 3); crate(12.8, 3.3, 0.7, 16, 0, 4); crate(13.75, 2.7, 0.7, 16, 0, 5)
+        cyl(13.15, 4.5, 28, 22, *BARREL, hoops=[4, 17]); cyl(13.8, 4.2, 28, 22, *BARREL, hoops=[4, 17]); cyl(11.95, 0.2, 20, 12, BARREL[0], WATER, hoops=[2, 10])
+        for cc, rr in ((12.95, 5.5), (13.5, 5.7), (13.15, 6.1)): sprite(SACK, cc, rr, 0, outline=True); blob_shadow(cc, rr, 12, 4)
         # 旗（星徽）、樹、草、狗
         fc_, fr_ = -1.3, 8.9; box(fc_ - 0.04, fc_ + 0.04, fr_ - 0.04, fr_ + 0.04, 0, 96, hx('#8a5e3c'), hx('#7c5335'), hx('#523621'))
         fw_, fh_ = 32, 20; fa = np.full((fh_ + 8, fw_), -1, np.int64)
@@ -219,11 +229,12 @@ else:
         sprite(sway(epx(spr(TREE, TR, True, False)), 1.6), -2.4, 6.6, 0, outline=True, dy=3); blob_shadow(-2.4, 6.6, 40, 16)
         for c, r in ((-1.0, 7.9), (-0.9, 3.0), (-1.2, 12.6), (2.5, 12.7), (5.8, 12.6), (12.0, 7.9), (13.9, 1.2), (14.2, 5.6), (11.9, -0.3), (8.4, 12.7)): sprite(TUFT, c, r, 0)
         sprite(DOG, 8.6, 9.6, 0, flip=True); blob_shadow(8.6, 9.6, 12, 4)
+    walk_check((5.5, 10.5), {'大門': (5.5, 8.0), '卸貨側門': (12.05, 2.0), '板車': (1.2, 9.9)}, block=[(-0.5, 11.5, -0.5, 7.5)])
     WARM = (1.0, 0.8, 0.45)
     NL = [(3.1, 8.5, 70, (1.0, 0.45, 0.25), 4.2, 1.2), (7.85, 8.5, 70, (1.0, 0.45, 0.25), 4.2, 1.2), (5.5, 8.5, 26, (1.0, 0.75, 0.4), 6.0, 1.8), (1.3, 8.0, 46, WARM, 3.2, 0.8), (9.9, 8.0, 46, WARM, 3.2, 0.8),
           (2.5, 7.95, 122, WARM, 3.2, 0.9), (8.5, 7.95, 122, WARM, 3.2, 0.9), (5.5, 7.95, 122, WARM, 3.2, 0.9), (12.0, 5.8, 46, WARM, 2.6, 0.6), (12.0, 1.0, 110, WARM, 2.4, 0.5)]
     EZ = ZR - K * abs(EAVE - RM)
-    KW = dict(roofs=[(-0.5, 11.5, -0.5, 7.5, RM, ZR, K)], eaves=[(-0.5, 11.5, 7.5, EAVE, EZ), (-0.6, 11.6, 7.5, 8.3, 88)], mask=(-0.5, 11.5, -0.5, 7.5, EAVE, EZ),
+    KW = dict(roofs=[(-0.5, 11.5, -0.5, 7.5, RM, ZR, K), (CM - CH, CM + CH, 5.8, EAVE, CM, ZC, K, 'ns')], eaves=[(-0.5, 11.5, 7.5, EAVE, EZ), (-0.6, 11.6, 7.5, 8.3, 88)], mask=(-0.5, 11.5, -0.5, 7.5, EAVE, EZ),
               aged=[('e', 11.5, -0.5, 7.5, G1)])
 
 render(NL, **KW)

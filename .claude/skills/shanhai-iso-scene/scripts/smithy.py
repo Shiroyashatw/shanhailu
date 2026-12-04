@@ -170,6 +170,7 @@ if SCENE == 'in':
     cyl(1.9, 9.35, 20, 12, BARREL[0], WATER, hoops=[2, 10])
     sprite(spr(['.w', '.W', '.w', '.W', '.w', '.W', '.w', '.W', '.w', '.W', '.w', 'yY', 'yY', 'yYy', 'yYy'], {'w': '#7c5335', 'W': '#a67a50', 'y': '#b8892e', 'Y': '#e6c15a'}, True), 1.2, 9.75, 0, outline=True)
     sprite(spr(['...hHHh...', '..hHHHHm..', '..hHggHm..', '...mwwm...', '.uUUwwUUu.', 'uUUUUUUUuu', 'uUgUUUUguu', '.uUUUUUuu.', '.uUgGgGuu.', '.uUUUUUuu.', '..uuuuuu..', '....ww....', '....ww....', '...wWWw...', '..kkkkkk..'], dict(SW, u='#3a5066', U='#6c8aa6'), True), 11.3, 0.75, 0, outline=True); blob_shadow(11.3, 0.75, 12, 4)
+    walk_check((6.25, 10.9), {'櫃檯': (9.0, 7.15), '展示檯': (5.5, 4.75), '鐵砧': (3.3, 4.4), '工作檯': (1.6, 4.8), '北牆貨架': (9.0, 1.15), '西牆貨架': (1.15, 8.0), '爐前': (2.0, 2.5)})
     # 人
     if LAMP: hand_lantern(*mover(HPATH or [(6.3, 9.75), (6.3, 8.75), (6.3, 7.75), (6.3, 7.75), (6.3, 8.75), (6.3, 9.75)], (6.45, 7.75)))
     sprite(DOG, 7.9, 8.9, 0); blob_shadow(7.9, 8.9, 12, 4)
@@ -337,6 +338,7 @@ else:
         rows = CB if ((FR + i * 5) // 3) % 4 == 0 else CA
         if br: rows = [x.replace('W', 'B').replace('w', 'b') for x in rows]
         sprite(spr(rows, CK, True), cc, rr, 0, flip=fl); blob_shadow(cc, rr, 9, 3, 8)
+    walk_check((6.3, 12.5), {'大門': (6.3, 11.45), '小攤': (3.6, 15.05), '橋對岸': (7.75, 21.4), '水井': (0.6, 15.2)}, block=[(-0.5, 12.5, -0.5, 10.5), (-99, 99, RA, RB)], free=[(7.05, 8.45, 16.7, 21.0)])
     # --- 提燈的人走的路線、狗 ---
     if LAMP: hand_lantern(*mover(HPATH or ([(1.25 + k, 12.0) for k in range(7)] + [(6.25 - k, 12.0) for k in range(5)]), (6.35, 11.75)))
     KP = [(4.2, 14.2), (5.2, 14.2), (6.2, 14.2), (6.2, 14.2), (5.2, 14.2), (4.2, 14.2)]
