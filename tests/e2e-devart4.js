@@ -1,0 +1,114 @@
+/* 《山海錄》DEV-ART4：斜視角場景（灰窯鎮、窯工棚戶；Node + Playwright，headless Chromium）。
+ * 用法：node tests/e2e-devart4.js [--shots]
+ *   --shots  另存截圖（1280×720）至 docs/evidence/shots-devart4-1204/
+ * 涵蓋：自動化測試預設不開（畫面、世界地圖照舊）；?iso=1：底圖掛上、七棟建築與出口都在且點了照舊、站位與門口都走得到、
+ *   主角走到房子後面被擋住／站在空地看得到、夜裡換夜景、區內走動到棚戶、走到門口再進屋（不帶 fx=0）、
+ *   世界地圖只剩做好的地點（人在別處時不限制）、圖載不到就退回原本那一套；console 0 error。 */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { chromium } = require('playwright');
+const { serve, ROOT } = require('./lib-serve');
+
+const SHOTS = path.join(ROOT, 'docs/evidence/shots-devart4-1204');
+const WANT_SHOTS = process.argv.includes('--shots');
+const results = [];
+function check(name, ok, detail) {
+  results.push({ name, ok: !!ok });
+  console.log((ok ? 'PASS' : 'FAIL') + '  ' + name + (detail !== undefined && detail !== '' ? '  — ' + (typeof detail === 'string' ? detail : JSON.stringify(detail)) : ''));
+}
+const isoState = (page) => page.evaluate(() => window.SHL_ISO.state());
+const waitIso = (page) => page.waitForSelector('[data-testid=isostage]', { timeout: 15000 });
+const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G.state; S.t = Math.floor(S.t / 1440) * 1440 + hour * 60; G._k.emit(); }, hour);
+
+(async () => {
+  const srv = await serve(), base = 'http://127.0.0.1:' + srv.address().port + '/index.html?seed=20261204&fresh=1&origin=drifter';
+  const browser = await chromium.launch(), errs = [];
+  const newPage = async () => { const p = await browser.newPage({ viewport: { width: 1280, height: 720 } }); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); p.on('pageerror', (e) => errs.push('PAGEERR ' + e.message)); return p; };
+  const shot = async (page, name) => { if (!WANT_SHOTS) return; fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, name + '.png') }); };
+
+  // ---- 1. 自動化測試預設不開 ----
+  let page = await newPage();
+  await page.goto(base + '&fx=0'); await page.waitForSelector('[data-testid=town]');
+  const def = await page.evaluate(() => ({ on: window.SHL_ISO.on(), stage: !!document.querySelector('[data-testid=isostage]'), duyin: window.SHL.known('duyin') }));
+  check('預設（自動化測試）不開：沒有斜視角底圖、世界地圖照舊', !def.on && !def.stage && def.duyin, def);
+  await page.close();
+
+  // ---- 2. ?iso=1&fx=0：場景、可點的東西、世界地圖 ----
+  page = await newPage();
+  await page.goto(base + '&iso=1&fx=0'); await waitIso(page);
+  let st = await isoState(page);
+  check('灰窯鎮換成斜視角底圖', st && st.area === 'huiyao' && st.view === 'town' && st.phase === 'day', st && { area: st.area, phase: st.phase, cam: st.cam });
+  const ids = ['hy_market', 'hy_inn', 'hy_apoth', 'hy_smith', 'hy_board', 'hy_shrine', 'hy_leather'];
+  const have = await page.evaluate((ids) => ids.filter((id) => !!document.querySelector('[data-testid="bld-' + id + '"]')).length + (document.querySelector('[data-testid=bld-gate]') ? 1 : 0), ids);
+  check('七棟建築與出口的可點框都在', have === 8 && st.blds.length === 7, have);
+  await shot(page, 'devart4-01-town-day');
+  // 站位、門口、出口、人站的位置都在可走格上，而且從鎮中心走得到
+  const reach = await page.evaluate(() => {
+    const T = window.SHL_ISO._t, A = T.AREA.huiyao, bad = [], from = A.spots.huiyao.stand;
+    const pts = Object.assign({ 出口: A.gate }, ...Object.keys(A.blds).map((b) => ({ [b]: A.D.doors[A.blds[b][0]] })), ...Object.keys(A.spots).map((s) => ({ ['站位 ' + s]: A.spots[s].stand })), ...Object.keys(A.npcs).map((n) => ({ [n]: A.npcs[n] })), ...A.seats.map((s, i) => ({ ['備用位 ' + i]: s })));
+    Object.keys(pts).forEach((k) => { const p = pts[k]; if (!p || !T.free(A, p[0], p[1])) { bad.push(k + ' 不在可走格'); return; } const P = T.pathOf(A, from, p); if (!(P.len > 0) || P.pts.some((q) => !T.free(A, q[0], q[1]))) bad.push(k + ' 走不到'); });
+    A.walks.forEach((w, i) => w.forEach((p) => { if (!T.free(A, p[0], p[1])) bad.push('路人路線 ' + i + ' 的 ' + p + ' 不在可走格'); }));
+    return bad;
+  });
+  check('站位、門口、出口、人的位置都走得到', reach.length === 0, reach);
+  // 遮擋：客棧正後方看不到、廣場上看得到
+  const vis = await page.evaluate(() => { const T = window.SHL_ISO._t; return [T.place(43, 15.6), T.place(36, 28.5)]; });
+  check('主角走到客棧後面被擋住、站在廣場看得到', vis[0] < 0.35 && vis[1] > 0.95, vis);
+  await page.evaluate(() => { const T = window.SHL_ISO._t, s = T.AREA.huiyao.spots.huiyao.stand; T.place(s[0], s[1]); });
+  // 點建築照舊進去；出來站在門口
+  await page.click('[data-testid="bld-hy_smith"]');
+  check('點鐵鋪照舊進建築面板', await page.evaluate(() => window.SHL.state.townTab === 'hy_smith'));
+  await page.evaluate(() => { const G = window.SHL; G.state.townTab = null; G._k.emit(); }); await waitIso(page);
+  st = await isoState(page);
+  check('出來站在鐵鋪門口', Math.hypot(st.at[0] - 3.9, st.at[1] - 22.45) < 0.6, st.at);
+  await shot(page, 'devart4-02-smith-door');
+  // 夜景
+  await at(page, 22); await page.waitForFunction(() => { const s = window.SHL_ISO.state(); return s && s.phase === 'night'; }, null, { timeout: 15000 });
+  check('夜裡換成夜景底圖', await page.evaluate(() => /huiyao_night\.png$/.test(document.querySelector('[data-testid=isostage] img').src)));
+  await shot(page, 'devart4-03-town-night');
+  await at(page, 10); await page.waitForFunction(() => window.SHL_ISO.state().phase === 'day');
+  // 世界地圖只剩做好的地點
+  const kn = await page.evaluate(() => { const G = window.SHL; return { huiyao: G.known('huiyao'), gd12: G.known('gd12'), gd11: G.known('gd11'), duyin: G.known('duyin'), chakou: G.known('chakou') }; });
+  check('只認灰窯鎮與窯工棚戶（東口稅卡拿掉）', kn.huiyao && kn.gd12 && !kn.gd11 && !kn.duyin && !kn.chakou, kn);
+  await page.click('[data-testid=btn-leave]'); await page.waitForSelector('[data-testid=node-huiyao]');
+  const nodes = await page.evaluate(() => Array.from(document.querySelectorAll('[data-testid^=node-]')).map((e) => e.getAttribute('data-testid').slice(5)));
+  check('世界地圖上可前往的點只有做好的', nodes.length >= 1 && nodes.every((n) => n === 'huiyao' || n === 'gd12'), nodes);
+  await shot(page, 'devart4-04-worldmap');
+  await page.evaluate(() => { const G = window.SHL; G.enterHere(); }); await waitIso(page);
+  // 區內走動到棚戶
+  await page.click('[data-testid=spot-gd12]'); await page.waitForFunction(() => window.SHL.state.loc === 'gd12');
+  await waitIso(page); st = await isoState(page);
+  check('走到窯工棚戶：同一張底圖、鏡頭換到北坡', st.here === 'gd12' && st.view === 'wild' && Math.hypot(st.at[0] - 3.5, st.at[1] - 10.4) < 0.6, { here: st.here, view: st.view, at: st.at });
+  await shot(page, 'devart4-05-shacks');
+  // 人不在做好的區裡：不限制（舊存檔、被押去別處不會卡住）
+  const out = await page.evaluate(() => { const G = window.SHL, S = G.state; S.loc = 'duyin'; S.townTab = null; G.enterHere(); return { only: window.SHL_ISO.only(), chakou: G.known('chakou'), stage: !!document.querySelector('[data-testid=isostage]') }; });
+  check('人在渡陰關：世界地圖不限制、畫面照原本那一套', !out.only && out.chakou && !out.stage, out);
+  await page.close();
+
+  // ---- 3. 不帶 fx=0：走到門口再進屋 ----
+  page = await newPage();
+  await page.goto(base + '&iso=1'); await waitIso(page);
+  await page.click('[data-testid="bld-hy_board"]');
+  const w0 = await page.evaluate(() => ({ walking: window.SHL_ISO.walking(), tab: window.SHL.state.townTab }));
+  await page.waitForFunction(() => window.SHL.state.townTab === 'hy_board', null, { timeout: 8000 });
+  check('點鎮衙：主角先走過去，走到才進屋', w0.walking && !w0.tab, w0);
+  await page.close();
+
+  // ---- 4. 圖載不到：退回原本那一套 ----
+  page = await newPage();
+  await page.route('**/img/iso/**', (r) => r.abort());
+  await page.goto(base + '&iso=1&fx=0'); await page.waitForSelector('[data-testid=town]');
+  await page.waitForFunction(() => !window.SHL_ISO.on(), null, { timeout: 8000 });
+  await page.click('[data-testid="bld-hy_inn"]');
+  const fb = await page.evaluate(() => ({ tab: window.SHL.state.townTab, duyin: window.SHL.known('duyin'), stage: !!document.querySelector('[data-testid=isostage]') }));
+  check('圖載不到：退回原本的畫面、照樣點得到、世界地圖不限制', fb.tab === 'hy_inn' && fb.duyin && !fb.stage, fb);
+  await page.close();
+
+  const real = errs.filter((e) => !/net::ERR_FAILED|Failed to load resource/.test(e));
+  check('console 0 error', real.length === 0, real.slice(0, 5));
+  await browser.close(); srv.close();
+  const bad = results.filter((r) => !r.ok);
+  console.log('\n' + (results.length - bad.length) + '/' + results.length + ' 通過');
+  process.exit(bad.length ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

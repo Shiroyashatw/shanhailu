@@ -349,6 +349,20 @@ WARM = (1.0, 0.8, 0.45); FIRE = (1.0, 0.6, 0.26)
 NL = [v + ('day',) for v in dict(inn=[(43.0, 19.0, 70, WARM, 7.0, 1.3), (47.8, 19.8, 50, WARM, 4.0, 1.2)], smithy=[(3.9, 19.6, 70, WARM, 6.0, 1.3)], apoth=[(8.2, 31.6, 70, WARM, 6.0, 1.3), (12.0, 30.3, 50, WARM, 3.5, 1.1)], tanner=[(44.7, 32.0, 60, WARM, 6.0, 1.3)], yamen=[(23.5, 30.2, 80, WARM, 7.5, 1.3)], guild=[(16.0, 19.2, 70, WARM, 7.0, 1.3), (21.0, 19.8, 50, WARM, 4.0, 1.2)]).get(OPEN, [])] + [(25.5, 12.3, 156, FIRE, 4.5, 1.5, 'day'), (34.5, 12.3, 156, FIRE, 4.5, 1.5, 'day'), (7.6, 19.6, 30, FIRE, 7.0, 2.4, 'day'), (25.5, 15.6, 30, FIRE, 6.0, 2.0, 'day'), (30.0, 16.2, 26, FIRE, 6.0, 2.0, 'day'), (34.5, 15.6, 30, FIRE, 6.0, 2.0, 'day')] + [(c, r, 40, WARM, 4.0, 1.2) for c, r in DOORS.values()] + [(c + 0.3, r + 0.3, 34, WARM, 4.5, 1.3) for c, r in LAMPS]
 render(NL, roofs=ROOFL, bounds=(-1, CW + 1, -1, RH + 1.5), fire_box=(6.6, 8.6, 17.8, 19.1), aged=AGED, **IN)
 
+EXP = os.environ.get('EXPORT')      # EXPORT=<repo 根目錄>：輸出遊戲用的底圖 img/iso/huiyao_<時段>.png；白天那次另外輸出深度圖和 js/iso_huiyao.js（原點、可走格、門口）
+if EXP:
+    import base64, json
+    from PIL import Image
+    assert V == 'all' and not OPEN, 'EXPORT 只能配 VIEW=all、不開 OPEN'; os.environ['LABEL'] = '0'; os.makedirs(EXP + '/img/iso', exist_ok=True)
+    x0, y0 = max(0, scr(-2.5, 40.5)[0]), max(0, scr(-2.5, -2.5)[1] - 330); x1, y1 = min(W, scr(52.5, -2.5)[0]), min(H, scr(52.5, 40.5)[1] + 8)
+    Image.open(OUT).convert('RGB').crop((x0, y0, x1, y1)).save('%s/img/iso/huiyao_%s.png' % (EXP, TIME), optimize=True)
+    if TIME == 'day':
+        d = np.where(zb < -1e8, 0, np.clip((zb + 512) * 16, 1, 65535)).astype(np.uint16)[y0:y1, x0:x1]      # 深度＝(c+r)×16＋z（px），加 512 再乘 16 存成 16 位元：R 高位、G 低位
+        Image.fromarray(np.dstack([d >> 8, d & 255, np.zeros_like(d)]).astype(np.uint8)).save(EXP + '/img/iso/huiyao_depth.png', optimize=True)
+        g = WALK[0]; J = dict(w=x1 - x0, h=y1 - y0, ox=OX - x0, oy=OY - y0, tz=TZ, te=TE, steps=[[10, 11.6], [37.2, 38.5]], doors=DOORS, pts=T, lamps=[list(p) for p in LAMPS],
+                              walk=dict(c0=WORLD[0], r0=WORLD[1], hs=WALK[1], w=g.shape[1], h=g.shape[0], bits=base64.b64encode(np.packbits(g).tobytes()).decode()))
+        open(EXP + '/js/iso_huiyao.js', 'w').write("/* 產生檔，不要手改：EXPORT=<repo 根目錄> VIEW=all python3 .claude/skills/shanhai-iso-scene/scripts/drafts/town.py day（SPEC-ART4）。\n * 灰窯鎮斜視角場景的原點、可走格（每格 1/%d 格，bits 是逐列打包的位元）、門口與站位（格座標 [c, r]）。 */\n'use strict';\n(window.SHL_ISO_DATA = window.SHL_ISO_DATA || {}).huiyao = %s;\n" % (WALK[1], json.dumps(J, ensure_ascii=False)))
+    print('exported', TIME)
 from PIL import Image, ImageDraw, ImageFont      # 名牌：直接寫在算好的圖上（LABEL=0 不寫）
 if os.environ.get('LABEL', '1') == '1':
     im = Image.open(OUT).convert('RGB'); d = ImageDraw.Draw(im); F = ImageFont.truetype('/usr/share/fonts/opentype/unifont/unifont.otf', 16)

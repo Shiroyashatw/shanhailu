@@ -63,8 +63,9 @@
   //   area（選填，原生單位的半徑）：另在路的底下畫一圈模糊的範圍（FIX-DYN：傳聞中的大概位置）。
   // 這些點照同一套分級、聚合、點擊規則顯示（travel 有值＝跟可前往的地點一起聚合；沒有＝只能看的點，彼此聚合成「N 處」）。
   const SRC = [];
+  const ISO_ONLY = () => !!(window.SHL_ISO && window.SHL_ISO.only());   // DEV-ART4：只留做好斜視角場景的地點時，動態點、只能看的點也先不放
   function srcPoints() {
-    const out = [];
+    const out = []; if (ISO_ONLY()) return out;
     SRC.forEach((fn) => {
       let a = null; try { a = fn(); } catch (e) { if (window.console) console.warn('地圖點來源出錯', e); }
       (Array.isArray(a) ? a : []).forEach((q) => { if (q && q.id != null && isFinite(q.x) && isFinite(q.y)) out.push(q); });
@@ -421,7 +422,7 @@
     });
     // ---- 只能看的點（分級出現；小而淡；名字滑過才出，城以上有常駐的名字） ----
     const cap = NAME_CAP[snapZ(z)] || 0; let named = 0;
-    if (z >= TIER_Z[0]) {
+    if (z >= TIER_Z[0] && !ISO_ONLY()) {
       const list = VIEWPTS.map((o) => { const q = P2(o.p.x, o.p.y); return Object.assign({ ax: q[0], ay: q[1] }, o); }).filter((o) => z >= TIER_Z[o.tier] && vis(o.ax, o.ay, 0)); // DEV-ART2-a：層級規則不分水墨與否（取代 DEV-MAP-INK 的 tierZ）；DEV-ART2-f：ax、ay＝畫面座標
       list.forEach((o) => {
         const pt = o.p, sp = sprite(pt.type), seal = pt.type === '總壇', ax = o.ax, ay = o.ay;

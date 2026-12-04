@@ -3,7 +3,7 @@
 企劃書：`docs/design/GDD-v0.3.md`（完整版；v0.2、v0.25 保留作為歷史）。
 
 十二生肖神墜落後第三年。在山海世界裡當一個無名小卒，自己決定怎麼活：沒有主線，沒有等級。
-純前端靜態 HTML/CSS/JS，GitHub Pages 根目錄 `index.html` 可直接開啟。沒有任何外部圖檔，圖示、頭像、場景、地圖都是程式在載入時畫出來的。
+純前端靜態 HTML/CSS/JS，GitHub Pages 根目錄 `index.html` 可直接開啟。圖示、頭像、世界地圖都是程式在載入時畫出來的；只有地方場景的斜視角底圖是離線算好的圖檔（`img/iso/`，見 SPEC-ART4）。
 
 ## 開啟
 - 直接開 `index.html`，或在 repo 根目錄執行 `python3 -m http.server` 後瀏覽 `http://localhost:8000/`。
@@ -38,6 +38,7 @@
 - `js/lore.js`：世界觀文本（見聞錄、NPC 台詞、探查與初訪文字）
 - `js/icons.js`、`js/icons_npc.js`、`js/icons_more.js`：像素圖示、頭像、敵人（載入時轉成 CSS class `.ic-<id>`）
 - `js/scenes.js`、`js/scenes_town.js`、`js/scenes_map.js`：像素場景、城鎮平面圖、荒野與地城背景（`.sc-<id>`；並提供建築的點擊範圍）
+- `js/ui_localiso.js`、`js/iso_huiyao.js`、`img/iso/`：斜視角場景（SPEC-ART4；DEV-ART4）。地方場景改用離線算好的斜視角像素圖，取代立體場景；目前只有灰窯鎮（含窯工棚戶），世界地圖也只先放做好的地點。`js/iso_huiyao.js` 與 `img/iso/` 是**產生檔，不要手改**：`EXPORT=$PWD VIEW=all python3 .claude/skills/shanhai-iso-scene/scripts/drafts/town.py day`（再跑 `dusk`、`night`）。`?iso=0` 這次不開
 - `js/scenes_world.js`：世界地圖 37 頁的地形（以美術分類圖為骨架、程式加細節），第一次看到某頁才畫並快取
 - `js/craft_data.js`：生活系統資料表（DEV-CRAFT；煉藥是第一份技能表：藥性、相剋、材料、藥引與形態、火候、藥爐品級、圖譜、詞綴）；載入時把新物品併進 SHL_DATA
 - `js/craft.js`：生活系統合成引擎（不認得「藥」，只吃技能表；加總相剋、主性副性、稀有度、詞綴、圖譜比對與悟出、方向提示、隱藏性、炸爐、圖鑑、合成面板）
@@ -97,6 +98,7 @@ node .claude/skills/shanhai-pixel-art/scripts/sheet.js --out /tmp/s.png np_   # 
 ```
 node tests/e2e.js          # 只跑驗證
 node tests/e2e.js --shots  # 並另存 1280×720 截圖到 docs/evidence/shots-v03/
+node tests/e2e-devart4.js --shots   # DEV-ART4 斜視角場景（SPEC-ART4；截圖到 docs/evidence/shots-devart4-1204/）
 node tests/e2e-worldmap.js --shots  # 世界地圖三層與勢力（截圖到 docs/evidence/shots-worldmap-1129/）
 node tests/e2e-devcraft.js # DEV-CRAFT 生活系統引擎＋煉藥（SPEC-CRAFT）；--shots 存到 docs/evidence/shots-devcraft-1129/
 node tools/craft_enum.js   # 列舉「材料 × 藥引 × 火候」組合，找過強與穩賺倒賣（SPEC-CRAFT K-1、K-5）

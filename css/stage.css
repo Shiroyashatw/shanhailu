@@ -230,3 +230,21 @@
 .dun.lc3 .duncard { left: auto; right: 8px; top: 40px; width: 250px; padding: 8px 10px; gap: 4px; font-size: 12px; background: rgba(16, 15, 12, .82); }
 .dun.lc3 .duncard b { font-size: 15px; }
 .dun.lc3 .duncard > div.sub { display: none; }
+
+/* DEV-ART4 斜視角場景（js/ui_localiso.js）：.lci＝底圖（.isost）在底下，人畫在底圖上的畫布；DOM 的名牌、可點框照格座標對位 */
+.plan.lci, .wildscene.lci { background: #1b1d22; overflow: hidden; }
+.isost { position: absolute; inset: 0; overflow: hidden; z-index: 0; cursor: grab; }
+.isost.drag { cursor: grabbing; }
+.isomap { position: absolute; left: 0; top: 0; will-change: transform; }
+.isomap img { display: block; image-rendering: pixelated; user-select: none; -webkit-user-drag: none; }
+.isost canvas { position: absolute; left: 0; top: 0; pointer-events: none; }
+.lci .fig > .px, .lci .walker .px { visibility: hidden; }
+.lci .fig > span { top: calc(100% + 2px); }
+.lci .lc-pc { opacity: 0; }
+.lci .lc-pc::before, .lci .lc-pc::after { display: none; }
+.lci .bld { z-index: auto; }
+.lci .bld > span { z-index: 3; }
+.lci .bld:hover { border-color: transparent; background: none; }
+.lci .bld.far > span { border-style: dashed; top: -10px; }
+.lci .lc-layer { z-index: 1; }
+.lci .walkers { z-index: 3; }

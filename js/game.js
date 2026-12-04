@@ -254,7 +254,7 @@ window.SHL = (function () {
   function bld() { return S.townTab ? D.BUILDINGS[S.townTab] || null : null; }
   function inBld(type) { const b = bld(); return !!(b && S.scene === 'town' && b.place === S.loc && b.type === type); }
   function priceTable() { const P = place(), N = D.NODES[S.loc]; return D.PRICES[P ? P.price : (N && N.price) || 'duyin']; } // DEV-NODE：地點的小攤用最近那個鎮的行情
-  function known(id) { const N = D.NODES[id]; return !!N && !N.sub && (!N.hidden || !!S.known[id]); } // DEV-GRAVE：sub＝子場景（墳場、渡口），不是目的地
+  function known(id) { const N = D.NODES[id]; return !!N && !N.sub && (!N.hidden || !!S.known[id]) && !(window.SHL_ISO && window.SHL_ISO.hides(id)); } // DEV-GRAVE：sub＝子場景（墳場、渡口），不是目的地
   function repOf(f) { return S.rep[f] || 0; }
   function repOk(f, th) { return repOf(f) >= th; }
   // 已知的勢力：沒有 reveal 的一開始就知道；有 reveal 的要讀到那條見聞
