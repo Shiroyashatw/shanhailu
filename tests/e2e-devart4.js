@@ -25,7 +25,7 @@ const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G
   const srv = await serve(), base = 'http://127.0.0.1:' + srv.address().port + '/index.html?seed=20261204&fresh=1&origin=drifter';
   const browser = await chromium.launch(), errs = [];
   const newPage = async () => { const p = await browser.newPage({ viewport: { width: 1280, height: 720 } }); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); p.on('pageerror', (e) => errs.push('PAGEERR ' + e.message)); return p; };
-  const shot = async (page, name) => { if (!WANT_SHOTS) return; fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, name + '.png') }); };
+  const shot = async (page, name) => { if (!WANT_SHOTS) return; fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, name + '.jpg'), type: 'jpeg', quality: 82 }); };
 
   // ---- 1. 自動化測試預設不開 ----
   let page = await newPage();
@@ -47,7 +47,7 @@ const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G
   const reach = await page.evaluate(() => {
     const T = window.SHL_ISO._t, A = T.AREA.huiyao, bad = [], from = A.spots.huiyao.stand;
     const pts = Object.assign({ 出口: A.gate }, ...Object.keys(A.blds).map((b) => ({ [b]: A.D.doors[A.blds[b][0]] })), ...Object.keys(A.spots).map((s) => ({ ['站位 ' + s]: A.spots[s].stand })), ...Object.keys(A.npcs).map((n) => ({ [n]: A.npcs[n] })), ...A.seats.map((s, i) => ({ ['備用位 ' + i]: s })));
-    Object.keys(pts).forEach((k) => { const p = pts[k]; if (!p || !T.free(A, p[0], p[1])) { bad.push(k + ' 不在可走格'); return; } const P = T.pathOf(A, from, p); if (!(P.len > 0) || P.pts.some((q) => !T.free(A, q[0], q[1]))) bad.push(k + ' 走不到'); });
+    Object.keys(pts).forEach((k) => { const p = pts[k]; if (!p || !T.free(A, p[0], p[1])) { bad.push(k + ' 不在可走格'); return; } const P = T.pathOf(A, from, p); if ((p !== from && !(P.len > 0)) || P.pts.some((q) => !T.free(A, q[0], q[1]))) bad.push(k + ' 走不到'); });
     A.walks.forEach((w, i) => w.forEach((p) => { if (!T.free(A, p[0], p[1])) bad.push('路人路線 ' + i + ' 的 ' + p + ' 不在可走格'); }));
     return bad;
   });
@@ -55,6 +55,8 @@ const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G
   // 遮擋：客棧正後方看不到、廣場上看得到
   const vis = await page.evaluate(() => { const T = window.SHL_ISO._t; return [T.place(43, 15.6), T.place(36, 28.5)]; });
   check('主角走到客棧後面被擋住、站在廣場看得到', vis[0] < 0.35 && vis[1] > 0.95, vis);
+  const hid = await page.evaluate(() => { const T = window.SHL_ISO._t, A = T.AREA.huiyao, o = []; Object.keys(A.npcs).map((n) => [n, A.npcs[n]]).concat(A.seats.map((s, i) => ['備用位 ' + i, s]), Object.keys(A.spots).map((s) => ['站位 ' + s, A.spots[s].stand])).forEach(([k, p]) => { const v = T.place(p[0], p[1]); if (v < 0.9) o.push(k + ' ' + v.toFixed(2)); }); return o; });
+  check('有名字的人與站位都沒被房子擋住', hid.length === 0, hid);
   await page.evaluate(() => { const T = window.SHL_ISO._t, s = T.AREA.huiyao.spots.huiyao.stand; T.place(s[0], s[1]); });
   // 點建築照舊進去；出來站在門口
   await page.click('[data-testid="bld-hy_smith"]');
@@ -79,7 +81,7 @@ const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G
   // 區內走動到棚戶
   await page.click('[data-testid=spot-gd12]'); await page.waitForFunction(() => window.SHL.state.loc === 'gd12');
   await waitIso(page); st = await isoState(page);
-  check('走到窯工棚戶：同一張底圖、鏡頭換到北坡', st.here === 'gd12' && st.view === 'wild' && Math.hypot(st.at[0] - 3.5, st.at[1] - 10.4) < 0.6, { here: st.here, view: st.view, at: st.at });
+  check('走到窯工棚戶：同一張底圖、鏡頭換到北坡', st.here === 'gd12' && st.view === 'wild' && Math.hypot(st.at[0] - 8.7, st.at[1] - 13.3) < 0.6 && st.vis > 0.9, { here: st.here, view: st.view, at: st.at });
   await shot(page, 'devart4-05-shacks');
   // 人不在做好的區裡：不限制（舊存檔、被押去別處不會卡住）
   const out = await page.evaluate(() => { const G = window.SHL, S = G.state; S.loc = 'duyin'; S.townTab = null; G.enterHere(); return { only: window.SHL_ISO.only(), chakou: G.known('chakou'), stage: !!document.querySelector('[data-testid=isostage]') }; });

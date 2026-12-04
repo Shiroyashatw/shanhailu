@@ -359,7 +359,7 @@ if EXP:
     if TIME == 'day':
         d = np.where(zb < -1e8, 0, np.clip((zb + 512) * 16, 1, 65535)).astype(np.uint16)[y0:y1, x0:x1]      # 深度＝(c+r)×16＋z（px），加 512 再乘 16 存成 16 位元：R 高位、G 低位
         Image.fromarray(np.dstack([d >> 8, d & 255, np.zeros_like(d)]).astype(np.uint8)).save(EXP + '/img/iso/huiyao_depth.png', optimize=True)
-        g = WALK[0]; J = dict(w=x1 - x0, h=y1 - y0, ox=OX - x0, oy=OY - y0, tz=TZ, te=TE, steps=[[10, 11.6], [37.2, 38.5]], doors=DOORS, pts=T, lamps=[list(p) for p in LAMPS],
+        g = WALK[0]; J = dict(w=x1 - x0, h=y1 - y0, ox=scr(0, 0)[0] - x0, oy=scr(0, 0)[1] - y0, tz=TZ, te=TE, steps=[[10, 11.6], [37.2, 38.5]], doors=DOORS, pts=T, lamps=[list(p) for p in LAMPS],
                               walk=dict(c0=WORLD[0], r0=WORLD[1], hs=WALK[1], w=g.shape[1], h=g.shape[0], bits=base64.b64encode(np.packbits(g).tobytes()).decode()))
         open(EXP + '/js/iso_huiyao.js', 'w').write("/* 產生檔，不要手改：EXPORT=<repo 根目錄> VIEW=all python3 .claude/skills/shanhai-iso-scene/scripts/drafts/town.py day（SPEC-ART4）。\n * 灰窯鎮斜視角場景的原點、可走格（每格 1/%d 格，bits 是逐列打包的位元）、門口與站位（格座標 [c, r]）。 */\n'use strict';\n(window.SHL_ISO_DATA = window.SHL_ISO_DATA || {}).huiyao = %s;\n" % (WALK[1], json.dumps(J, ensure_ascii=False)))
     print('exported', TIME)

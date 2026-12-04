@@ -246,5 +246,6 @@
 .lci .bld > span { z-index: 3; }
 .lci .bld:hover { border-color: transparent; background: none; }
 .lci .bld.far > span { border-style: dashed; top: -10px; }
+.lci .bld.far > span::before { content: attr(data-dir); color: var(--gold); margin-right: -2px; }
 .lci .lc-layer { z-index: 1; }
 .lci .walkers { z-index: 3; }

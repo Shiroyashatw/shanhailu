@@ -32,18 +32,18 @@
         hy_smith: ['石記鐵鋪', 1.4, 6.4, 17, 21.5, 140], hy_market: ['天星分號', 12.5, 19.5, 16.5, 21.5, 200], hy_inn: ['老窯客棧', 39.5, 46.5, 16.2, 21.5, 250],
         hy_apoth: ['回春藥鋪', 6, 10.5, 29, 34.2, 150], hy_board: ['鎮衙', 20, 27, 27.8, 32.3, 180], hy_shrine: ['窯神廟', 9, 13, 8.6, 12.2, 130], hy_leather: ['皮匠鋪', 42.5, 47, 30, 34, 120],
       },
-      spots: { huiyao: { stand: [30, 25.2], tag: [30, 23.8, 60] }, gd12: { stand: [3.5, 10.4], tag: [3.7, 10, 70] } },
+      spots: { huiyao: { stand: [30, 25.2], tag: [30, 23.8, 60] }, gd12: { stand: [8.7, 13.3], tag: [3.7, 10, 70] } },
       huts: [[0.8, 3.3, 11.3, 13.2, 70], [4.2, 6.8, 11.3, 13.2, 70], [0.5, 3, 7.3, 9.3, 70], [3.8, 6.3, 7.3, 9.3, 70]],   // 棚戶的矮屋：小地點自己的建築（棚戶通鋪、小攤）對到這幾間
       gate: [30, 37.2],
-      npcs: { np_story: [37.6, 30.1], np_aman: [41.4, 23.2], np_miner: [27, 19.6] },
-      seats: [[33.4, 25.6], [26.6, 23.4], [36.2, 23.6], [24.4, 25.8], [39.6, 24.6], [31.8, 28.2]],
+      npcs: { np_story: [36.6, 28.4], np_aman: [41.4, 23.2], np_miner: [27, 19.6] },
+      seats: [[33.4, 25.6], [26.6, 23.4], [36.2, 23.6], [21, 23.4], [39.6, 24.6], [31.8, 28.2]],
       walks: [
         [[1, 23.7], [14, 23.6], [28, 23.9], [48.5, 23.7]],                       // 大街
         [[30, 36.8], [30, 30], [29.9, 25], [30.2, 19]],                          // 南鎮口到窯前場
         [[14.8, 22.6], [14.8, 27.6], [14.6, 33.5]],                              // 西巷
-        [[33, 27], [40.6, 27], [40.6, 30.4], [33, 30.4], [33, 27]],              // 廣場一圈
+        [[32.4, 27.4], [40.4, 27.4], [41.4, 30.4], [32.4, 30.4], [32.4, 27.4]],  // 廣場一圈
         [[34, 24.4], [41, 23], [48.5, 23.9]],                                    // 客棧前
-        [[30, 18.6], [26.4, 18], [25.4, 16], [34.4, 16.2], [33.4, 18.4]],        // 窯前場
+        [[30, 18.8], [27, 18.8], [27, 16.85], [34.4, 16.85], [33.6, 19]],        // 窯前場
       ],
     },
   };
@@ -177,23 +177,35 @@
       for (let n = 0; n < 12 && used.some((u) => Math.abs(u[0] - ex) < (u[2] + w) / 2 + 4 && Math.abs(u[1] - ey) < 24); n++) ey += ey > H / 2 ? -24 : 24;
       used.push([ex, ey, w]); return [ex, ey];
     };
+    used.push([VW - 100, 44, 200]);   // 右上角是離開、扒錢袋那幾顆鈕
+    const ARROW = ['→', '↘', '↓', '↙', '←', '↖', '↑', '↗'];
+    // 露出來夠多：名牌放在露出來那一塊的上緣；不然貼到畫面邊上，前面加一個方向箭頭
+    const seenOf = (r) => Math.min(r.x + r.w, VW) - Math.max(r.x, 0) > Math.min(r.w, 140) * 0.6 && Math.min(r.y + r.h, H) - Math.max(r.y, 40) > Math.min(r.h, 140) * 0.6;
+    const items = [];
     const place = (e, r, name) => {
-      const tx = r.x + r.w / 2, ty = r.y - 12, w = (name || '').length * 13 + 44, off = tx < 30 || tx > VW - 30 || ty < 44 || ty > H - 8;
-      e.classList.toggle('far', off);
-      if (off) { const q = edge(tx, ty + 12, w); box(e, q[0], q[1], 0, 0); } else { used.push([tx, ty, w]); box(e, r.x, r.y, r.w, r.h); }
+      const w = (name || '').length * 13 + 44, sp = e.querySelector('span'), ix0 = Math.max(r.x, 0), ix1 = Math.min(r.x + r.w, VW), seen = seenOf(r);
+      e.classList.toggle('far', !seen);
+      if (seen) {
+        const lx = clamp((ix0 + ix1) / 2, 8 + w / 2, VW - 8 - w / 2), ly = Math.max(r.y - 22, 44); used.push([lx, ly + 10, w]); box(e, r.x, r.y, r.w, r.h);
+        if (sp) { sp.style.left = px(lx - r.x); sp.style.top = px(ly - r.y); sp.removeAttribute('data-dir'); }
+      } else {
+        const tx = r.x + r.w / 2, ty = r.y + r.h / 2, q = edge(tx, ty, w + 16); box(e, q[0], q[1], 0, 0);
+        if (sp) { sp.style.left = ''; sp.style.top = ''; sp.setAttribute('data-dir', ARROW[Math.round(Math.atan2(ty - H / 2, tx - VW / 2) / (Math.PI / 4) + 8) % 8]); }
+      }
     };
     CUR.blds = {};
     if (C.town) {
-      Object.keys(A.blds).forEach((id) => { const e = el.querySelector('[data-testid="bld-' + id + '"]'); if (!e) return; const b = A.blds[id], r = rectOf(A, b.slice(1), cam); CUR.blds[id] = r; place(e, r, D().BUILDINGS[id].name); });
-      const ge = el.querySelector('[data-testid=bld-gate]'); if (ge) { const p = scr(A.gate[0], A.gate[1]); place(ge, { x: p[0] - 44, y: p[1] - 70, w: 88, h: 78 }, '出口'); }
-    } else Array.from(el.children).filter((e) => e.classList.contains('bld')).forEach((e, i) => { const b = A.huts[i % A.huts.length]; place(e, rectOf(A, b, cam), e.textContent); });
+      Object.keys(A.blds).forEach((id) => { const e = el.querySelector('[data-testid="bld-' + id + '"]'); if (!e) return; const b = A.blds[id], r = rectOf(A, b.slice(1), cam); CUR.blds[id] = r; items.push([e, r, D().BUILDINGS[id].name]); });
+      const ge = el.querySelector('[data-testid=bld-gate]'); if (ge) { const p = scr(A.gate[0], A.gate[1]); items.push([ge, { x: p[0] - 44, y: p[1] - 70, w: 88, h: 78 }, '出口']); }
+    } else Array.from(el.children).filter((e) => e.classList.contains('bld')).forEach((e, i) => { const b = A.huts[i % A.huts.length]; items.push([e, rectOf(A, b, cam), e.textContent]); });
+    items.sort((a, b) => seenOf(b[1]) - seenOf(a[1])).forEach((it) => place(it[0], it[1], it[2]));   // 看得到的先排，貼邊的再讓開它們
     // 小地點的名牌（城鎮畫面才搬；鎮外的小地點畫面那一列照原本排在左下）
     const row = C.town && el.querySelector('[data-testid=spots]');
     if (row) row.querySelectorAll('[data-a=spot]').forEach((b) => {
       const id = b.getAttribute('data-v'), s = A.spots[id]; if (!s) return;
       const p = id === S.loc ? scr(PC.p[0], PC.p[1], hAt(A, PC.p[0], PC.p[1]) + FH + 30) : scr(s.tag[0], s.tag[1], hAt(A, s.tag[0], s.tag[1]) + s.tag[2]);
-      const w = b.textContent.length * 13 + 24, off = p[0] < 30 || p[0] > VW - 30 || p[1] < 44 || p[1] > H - 30, q = off ? edge(p[0], p[1], w) : p;
-      box(b, q[0], q[1]);
+      const w = b.textContent.length * 13 + 24, off = p[0] < 30 || p[0] > VW - 30 || p[1] < 44 || p[1] > H - 30, q = edge(p[0], p[1] + 13, w);   // 按鈕高 26：edge 排的是中心
+      box(b, off ? q[0] : p[0], (off ? q[1] : p[1] + 13) - 13);
     });
     // 有名字的人：照設定的位置站；設定裡沒有的排到備用位
     CUR.figs = []; let spare = 0;
