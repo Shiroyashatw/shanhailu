@@ -1,4 +1,4 @@
-"""青霧藥林（地點 qingwu）：戶外、整個地點一張大地圖 30×24 格。北邊一道岩壁（鐵脈）、山腳一道霧、岩壁下松林；一條溪從北往西南流，
+"""青霧藥林（地點 qingwu）：戶外、整個地點一張大地圖 30×24 格。北邊一面山壁（鐵脈）、山腳一道霧、山壁下松林；一條溪從北往西南流，
 溪西是藥農棚（收草的敞棚、借宿的竹屋、一排蓑衣）；中間一塊林間空地；東緣紅莖的止血草；南邊一片葉背泛銀的清心葉。
 用法：[VIEW=all|shed|ford|glade|iron|east|slope] [WALK=1] [GSTYLE=glint|near] python3 qingwu.py [day|dusk|night]。座標：c 往東、r 往南。
 EXPORT=<repo 根目錄> VIEW=all：輸出遊戲用的 img/iso/qingwu_<時段>.png；白天那次另外輸出 qingwu_depth.png 和 js/iso_qingwu.js（格式比照灰窯鎮，SPEC-ART4 第 1 節）。
@@ -44,7 +44,7 @@ def gtex(c, r):
     g = spot(cf, rf, 16.6, 13.05, 0.42, 0.3, 32)[..., None]; rgb = rgb * (1 - 0.7 * g) + hx('#3a3632') * 0.7 * g
     g = spot(cf, rf, 25.3, 10.5, 2.7, 1.9, 33); rgb = rgb * (1 - 0.3 * g[..., None]) + hx('#5a1e1a') * 0.3 * g[..., None]      # 東緣的紅莖草（止血草叢 yj11）：貼地一片暗紅
     rgb = np.where(((g > 0.4) & (hsh(c // 2, r // 5) % 6 == 0))[..., None], hx('#7a2a22'), rgb); rgb = np.where(((g > 0.4) & (hsh(c // 2 + 3, r // 5) % 7 == 0))[..., None], hx('#3f6044'), rgb)
-    g = spot(cf, rf, 17.0, 20.3, 5.2, 2.5, 34); rgb = rgb * (1 - 0.5 * g[..., None]) + hx('#3e5a3e') * (1.0 + 0.16 * np.clip((20.3 - rf) / 2.5, -1, 1))[..., None] * 0.5 * g[..., None]      # 南邊的清心葉坡（yj12）：靠北亮、靠南暗，葉背零星翻銀
+    g = spot(cf, rf, 17.0, 20.3, 5.2, 2.5, 34); rgb = rgb * (1 - 0.5 * g[..., None]) + hx('#3e5a3e') * (1.0 + 0.34 * np.clip((20.3 - rf) / 2.5, -1, 1))[..., None] * 0.5 * g[..., None]      # 南邊的清心葉坡（yj12）：靠北亮、靠南暗，葉背零星翻銀
     rgb = np.where(((g > 0.4) & (hsh(c // 3, r // 3) % 5 == 0))[..., None], hx('#56745a'), rgb); rgb = np.where(((g > 0.4) & (hsh(c // 2, r // 3 + 9) % 29 == 0))[..., None], hx('#a8c4b0'), rgb)
     for lines, wd, a in ((ROADS, 0.46, 0.85), (TRAILS, 0.2, 0.5)):      # 路：踩實的土，邊上不整齊
         d = np.minimum.reduce([pdist(cf, rf, p) for p in lines]); p = (np.clip((wd + 0.22 * vnoise(cf * 1.3, rf * 1.3, 35) - d) / 0.18, 0, 1) * a)[..., None]
@@ -55,32 +55,40 @@ def gtex(c, r):
 _T.WCOL = np.array([hx(x) for x in ['#5a7a70', '#44685f', '#33564f', '#284840', '#1c3430']])      # 山溪的水色（kit 預設的是沼澤的黑綠）
 ground(gtex); marsh(F, WZ)
 
-# ---------- 北邊的岩壁：一段一段高低、進退不同；鐵脈那兩段往下淌鏽痕（藥林鐵脈 yj13、礦脈），泉眼那一段掛一道水 ----------
-RK = np.array([hx(x) for x in ['#5e584f', '#655f55', '#6e675d', '#777065']])
-def rock_face(w, h, seed, dark=False, rust=(), fall=None):
-    yy, xx = np.mgrid[0:h, 0:w]; n = vnoise(xx / 26.0 + seed, yy / 8.0, 80 + seed) * 0.7 + vnoise(xx / 7.0, yy / 4.0, 81 + seed) * 0.3; a = RK[np.clip((n * 4.6 - 0.3).astype(np.int64), 0, 3)].copy()
-    ln = (yy + (vnoise(xx / 30.0, yy * 0.0 + seed, 82) * 14).astype(np.int64)) % 21; a[ln == 0] *= 1.14; a[ln == 1] *= 0.8      # 一層一層的岩理
-    a[(vnoise(xx / 4.0 + seed, yy / 34.0, 83) > 0.8) & (hsh(xx // 2, yy // 3) % 4 > 0)] = hx('#3f3a34')      # 直的裂隙
-    ms = (vnoise(xx / 9.0, yy / 6.0, 84 + seed) > 0.62) & ((yy < 10) | (yy > h - 12)) & ((xx + yy) % 2 == 0); a[ms] = hx('#566638')      # 崖頂、崖腳的苔
-    for x0 in rust:
-        L = int(h * (0.55 + 0.4 * ((x0 * 7 + seed) % 5) / 5.0)); wd = 3 + (x0 + seed) % 4
-        for y in range(4, min(h, 4 + L)):
-            t = (y - 4) / float(L); x = x0 + int(round(1.5 * np.sin(y / 9.0 + x0))); ww = max(1, int(round(wd * (1 - 0.6 * t)))); a[y, max(0, x):x + ww] = a[y, max(0, x):x + ww] * (0.25 + 0.5 * t) + hx('#8a4a2a') * (0.75 - 0.5 * t)
-    if fall:
-        m = (np.abs(xx - fall - 1.2 * np.sin(yy / 6.0)) < 3) & (yy > 14); a[m] = np.where(((xx + yy // 2) % 3 == 0)[m][..., None], hx('#b8d0d0'), hx('#86aaa8'))      # 不能用窗格的顏色：引擎會在黃昏和夜裡把它當成亮著的窗
-    return a * (0.7 if dark else 1.0)
-def rock_top(seed):
-    def f(c, r): cf = c / float(U); rf = r / float(U); n = vnoise(cf * 1.6, rf * 1.6, 85 + seed) + 0.3 * vnoise(cf * 6, rf * 6, 86); return np.where((n > 0.72)[..., None], hx('#4a5e40'), np.where((n > 0.5)[..., None], hx('#878073'), hx('#7d776b'))) * (0.92 + 0.16 * vnoise(cf * 3, rf * 3, 87))[..., None]
-    return f
-def crag(c0, c1, r0, r1, z0, z1, seed, **k): box(c0, c1, r0, r1, z0, z1, rock_top(seed), rock_face(int(round((c1 - c0) * 32)), z1 - z0, seed, **k), rock_face(int(round((r1 - r0) * 32)), z1 - z0, seed + 9, True))
-TOPS = []; _cs = [-2.5]      # 一根一根寬窄不同的岩柱，前排矮、越往北越高，疊成一面山；TOPS＝[(c0, c1, r0, r1, 高)] 給崖頂的矮松用
-while _cs[-1] < 32.5: _cs.append(_cs[-1] + 1.1 + 0.09 * ((len(_cs) * 37) % 10))
-for i, (c0, c1) in enumerate(zip(_cs, _cs[1:])):
-    cm = (c0 + c1) / 2.0; rr = 2.2 if c0 <= 10.6 < c1 else 2.6 + 0.4 * np.sin(cm * 0.9) + 0.2 * np.sin(cm * 2.3 + 1); h = 46 + int(40 * vnoise(np.float32(cm * 0.45), np.float32(0.5), 95)) + (i * 17) % 14; w = int(round((c1 - c0) * 32))
-    k = dict(rust=tuple(x for x in (7, 21, 34, 47) if x < w - 4)) if 15.0 < cm < 19.2 or 20.2 < cm < 22.4 else dict(fall=int((10.6 - c0) * 32)) if c0 <= 10.6 < c1 else {}
-    for j in range(4):
-        r0 = -2.8 if j == 3 else rr - 0.8 - 0.14 * ((i * 3 + j * 5) % 5); crag(c0, c1, r0, rr, 0, h, i * 4 + j, **(k if j == 0 else {})); TOPS.append((c0, c1, r0, rr, h)); rr = r0; h += 18 + (i * 7 + j * 11) % 24
-for c0, c1, r1, h in ((0.6, 1.9, 3.0, 26), (6.2, 7.4, 3.1, 34), (12.6, 14.0, 3.3, 30), (23.4, 24.8, 3.2, 36), (28.0, 29.4, 3.3, 24)): crag(c0, c1, r1 - 0.5, r1 + 0.4, 0, h, int(c0) + 40)      # 崖腳崩下來的大石
+# ---------- 北邊的山壁：不是用方塊疊的，是一張連續的高度場（山腳一面陡壁、往北一層一層不規則的岩階、幾道往下切的溝），每個像素沿視線找它看到山的哪一點 ----------
+# 鐵脈那兩段（藥林鐵脈 yj13、礦脈 m1）岩面往下淌鏽痕；泉眼那道溝掛一道水；崖腳幾顆崩下來的大石
+RK = np.array([hx(x) for x in ['#5e584f', '#655f55', '#6e675d', '#777065']]); GS = 32; GC0, GR0 = -4.0, -4.0; GCN, GRN = 38 * GS, int(9.6 * GS); ZMAX = 200
+_gr, _gc = np.mgrid[0:GRN, 0:GCN]; _c = ((_gc + 0.5) / GS + GC0).astype(np.float32); _r = ((_gr + 0.5) / GS + GR0).astype(np.float32)
+def foot(c): return 2.6 + 0.4 * np.sin(c * 0.9) + 0.2 * np.sin(c * 2.3 + 1) + 0.5 * (vnoise(c * 1.7, c * 0 + 3.0, 94) - 0.5) - 0.9 * np.exp(-((c - 10.6) / 0.9) ** 2)      # 山腳線在哪個 r；泉眼那裡凹進去
+_d = foot(_c) - _r + 0.4 * (vnoise(_c * 2.1, _r * 2.1, 95) - 0.5)      # 往山裡走了幾格
+CH = (46 + 50 * vnoise(_c * 0.42, _c * 0 + 7.0, 96) + 18 * vnoise(_c * 1.9, _r * 0.6, 97)) * np.clip(_d / 0.35, 0, 1) ** 0.6 + 17 * np.clip(_d - 0.35, 0, None) + 38 * (vnoise(_c * 0.9, _r * 0.9, 98) - 0.4) * np.clip(_d / 1.2, 0, 1)
+CH = CH * (1 - 0.5 * np.clip(1 - np.abs(vnoise(_c * 0.8, _r * 0.25, 99) - 0.5) * 9, 0, 1) * np.clip(_d / 0.8, 0, 1))      # 溝
+_q = np.floor(CH / 13.0) * 13; CH = np.where(_d > 0, np.clip(_q + 13 * np.clip(((CH - _q) / 13.0 - 0.55) / 0.45, 0, 1), 0, ZMAX - 4), 0)      # 岩階：每 13 px 一層，階面平、階邊陡，邊線跟著雜訊走所以不整齊
+for a, b, hgt, rc in ((1.2, 3.3, 22, 0.55), (6.8, 3.4, 28, 0.6), (13.3, 3.6, 24, 0.55), (24.1, 3.5, 30, 0.65), (28.7, 3.6, 20, 0.5), (3.6, 3.5, 12, 0.35), (19.6, 3.9, 11, 0.3), (26.4, 3.7, 13, 0.35)):      # 崩下來的大石：圓頂的小丘
+    CH = np.maximum(CH, hgt * np.clip(1 - ((_c - a) / rc) ** 2 - ((_r - b) / (rc * 0.7)) ** 2 - 0.25 * (vnoise(_c * 5, _r * 5, 100) - 0.5), 0, 1) ** 0.5)
+def cliff_h(c, r): c = np.asarray(c, np.float32); r = np.asarray(r, np.float32); return np.where(r < GR0 + GRN / float(GS), CH[np.clip(((r - GR0) * GS).astype(np.int64), 0, GRN - 1), np.clip(((c - GC0) * GS).astype(np.int64), 0, GCN - 1)], 0)
+def _cliff():
+    ys, xs = np.nonzero((2 * YP - XP) / float(U) < 4.6 + ZMAX / 32.0); xp = XP[ys, xs].astype(np.float32); yp = YP[ys, xs].astype(np.float32); zh = np.zeros(len(ys), np.int32)
+    for z in range(ZMAX, 0, -1):      # 從靠鏡頭的那一頭往裡找：第一個「山比視線高」的點就是看到的那一點
+        m = (zh == 0) & (cliff_h((xp + 2 * (yp + z)) / U, (2 * (yp + z) - xp) / U) >= z); zh[m] = z
+    k = zh > 0; ys, xs, xp, yp, z = ys[k], xs[k], xp[k], yp[k], zh[k].astype(np.float32); c = (xp + 2 * (yp + z)) / U; r = (2 * (yp + z) - xp) / U; e = 2.0 / GS
+    over = cliff_h(c, r) - z; ds = z - cliff_h(c, r + e); de = z - cliff_h(c + e, r); wall = over > 2.5      # wall＝視線撞在岩階的側面上
+    gs = cliff_h(c, r - 2 * e) - cliff_h(c, r + 2 * e); ge = cliff_h(c - 2 * e, r) - cliff_h(c + 2 * e, r)      # 階面上的緩坡往哪邊低
+    kind = np.where(wall, np.where(ds >= de, 2, 3), np.where((np.abs(gs) < 5) & (np.abs(ge) < 5), 1, np.where(np.abs(gs) >= np.abs(ge), np.where(gs > 0, 5, 1), np.where(ge > 0, 6, 7)))).astype(np.int8)
+    zi = z.astype(np.int64); bnd = (zi + (vnoise(c * 0.8, r * 0.8, 101) * 9).astype(np.int64)) // 5; rgb = RK[hsh(bnd, (c * 1.5).astype(np.int64)) % 4].copy()
+    rgb = np.where((wall & (zi % 13 == 12))[..., None], rgb * 1.16, rgb); rgb = np.where((wall & (vnoise(c * 7 + r * 7, z / 24.0, 102) > 0.76) & (hsh((c * 32).astype(np.int64) // 2, zi // 3) % 4 > 0))[..., None], hx('#3f3a34'), rgb)      # 階邊的亮稜、直的裂隙
+    n = vnoise(c * 1.6, r * 1.6, 103) + 0.3 * vnoise(c * 6, r * 6, 104); tp = np.where((n > 0.62)[..., None], hx('#4a5e40'), np.where((n > 0.46)[..., None], hx('#566638') * 0.5 + hx('#7d776b') * 0.5, hx('#827b6f'))); rgb = np.where(wall[..., None], rgb, tp)      # 階面：石頭上一塊一塊的苔
+    rgb = np.where((wall & (z < 16) & (vnoise(c * 4, r * 4, 105) > 0.5) & ((xs + ys) % 2 == 0))[..., None], hx('#566638'), rgb)      # 崖腳的濕苔
+    rust = wall & (((c > 15.0) & (c < 19.2)) | ((c > 20.2) & (c < 22.4))) & (foot(c) - r < 1.3) & (vnoise(c * 6.0, c * 0 + 0.3, 106) > 0.58); a = (np.clip(z / 55.0, 0.2, 1) * 0.75)[..., None]; rgb = np.where(rust[..., None], rgb * (1 - a) + hx('#8a4a2a') * a, rgb)
+    fall = (np.abs(c - 10.62 - 0.07 * np.sin(z / 6.0)) < 0.1) & (foot(c) - r < 1.7) & (z > 3); rgb = np.where(fall[..., None], np.where(((xs + zi // 2) % 3 == 0)[..., None], hx('#b8d0d0'), hx('#86aaa8')), rgb)      # 不能用窗格的顏色：引擎會在黃昏和夜裡把它當成亮著的窗
+    rgb = rgb * (0.86 + 0.28 * vnoise(c * 1.1, r * 1.1 + z / 50.0, 107))[..., None]; D = yp + 2 * z; m = D > zb[ys, xs]; ys, xs = ys[m], xs[m]
+    col[ys, xs] = rgb[m]; zb[ys, xs] = D[m]; oid[ys, xs] = CID; fk[ys, xs] = kind[m]
+    cm = oid == CID; jump = np.zeros((H, W), bool)      # 岩階之間的交界描一條深線（同一個物件，引擎不會自己描）
+    for dy, dx in ((1, 0), (0, 1), (0, -1)): jump |= cm & (np.roll(np.roll(zb, dy, 0), dx, 1) < zb - 9)
+    col[jump] = col[jump] * 0.5
+CID = newid(False); _cliff()
+def _cliffshade(hm, C0, R0, HS): gr, gc = np.mgrid[0:hm.shape[0], 0:hm.shape[1]]; hm[...] = np.maximum(hm, cliff_h((gc + 0.5) / HS + C0, (gr + 0.5) / HS + R0) / 32.0)
+HMAPS.append(_cliffshade)
 
 # ---------- 樹：松為主（一叢一叢的平頂松針），夾幾棵闊葉；每棵的高矮、歪斜、左右都不一樣 ----------
 PIN = [0x5a8058, 0x3f6044, 0x2a4030, 0x1f2a24]; TRK = [0x8a5e3c, 0x5c3d28, 0x3a2619]; _PINE = {}
@@ -118,12 +126,12 @@ T = dict({'東口': (29.4, 12.5), '西口': (0.5, 13.5), '西南口': (11.1, 23.
           '野採一': (14.0, 15.9), '野採二': (22.0, 9.4), '野採三': (10.4, 20.6), '野採四': (22.4, 18.4)}, **{g[0]: g[3] for g in GATHER})
 IDS = dict({'東口': 'chakou', '西口': 'guyao', '西南口': 'kugu', '林間空地': 'fire', '藥農棚收草': 'yj15_0', '藥農棚借宿': 'yj15_1', '倒木': 'wood', '破簍': 'look', '溪邊取水': 'water'}, **{g[0]: g[5] for g in GATHER})
 KEEP = list(T.values()) + [g[2] for g in GATHER]      # 這些點的正前方（畫面上的下方）不種樹，免得被擋住
-def clear_of(c, r, wide=0.95, deep=3.6):      # 種在 (c, r) 的樹會不會擋到重要的點、壓到路或水
-    if F(c, r) < 0.9 or min(pdist(c, r, p) for p in ROADS) < 1.0 or min(pdist(c, r, p) for p in TRAILS) < 0.85: return False
+def clear_of(c, r, wide=1.25, deep=3.6):      # 種在 (c, r) 的樹會不會擋到重要的點、壓到路或水
+    if F(c, r) < 0.9 or cliff_h(c, r + 0.3) > 0 or min(pdist(c, r, p) for p in ROADS) < 1.0 or min(pdist(c, r, p) for p in TRAILS) < 0.85: return False
     if np.hypot(c - 16.5, (r - 12.7) * 1.3) < 2.8 or (c < 7.6 and 6.6 < r < 12.6) or np.hypot((c - 17.0) / 5.6, (r - 20.4) / 2.6) < 1 or np.hypot((c - 25.3) / 2.6, (r - 10.5) / 1.8) < 1: return False      # 空地、藥農棚的院子、清心葉坡、紅莖草
     return all(not (-0.9 < ((c - a) + (r - b)) / 2.0 < deep and abs((c - a) - (r - b)) < wide) for a, b in KEEP)
 _rg = np.random.RandomState(11); TREES = []
-for c0, c1, r0, r1, n in ((0, 30, 3.4, 6.6, 44), (21, 30, 3.4, 9.6, 20), (24.5, 30, 13.8, 24, 30), (0, 5.2, 14.2, 24, 20), (9.8, 14.5, 5.5, 11, 9), (9, 14, 14.2, 19, 7), (18.5, 24, 6.4, 11, 9), (19, 24.5, 13.6, 17.6, 7), (6.5, 12, 20.5, 24, 6), (21, 25, 21.6, 24, 4), (0, 8, 6.6, 7.6, 3)):
+for c0, c1, r0, r1, n in ((0, 30, 3.0, 6.6, 44), (21, 30, 3.4, 9.6, 20), (24.5, 30, 13.8, 24, 30), (0, 5.2, 14.2, 24, 20), (9.8, 14.5, 5.5, 11, 9), (9, 14, 14.2, 19, 7), (18.5, 24, 6.4, 11, 9), (19, 24.5, 13.6, 17.6, 7), (6.5, 12, 20.5, 24, 6), (21, 25, 21.6, 24, 4), (0, 8, 6.6, 7.6, 3)):
     for _ in range(n * 6):
         if sum(1 for t in TREES if c0 <= t[0] < c1 and r0 <= t[1] < r1) >= n: break
         c, r = _rg.uniform(c0, c1), _rg.uniform(r0, r1)
@@ -131,8 +139,11 @@ for c0, c1, r0, r1, n in ((0, 30, 3.4, 6.6, 44), (21, 30, 3.4, 9.6, 20), (24.5, 
 for i, (c, r) in enumerate(TREES):
     if i % 7 == 3: dead_tree(c, r, i % 2 == 0, seed=i, h=54 + (i * 29) % 26, leaf=0.9, moss=0.3)      # 闊葉
     else: pine(c, r, 60 + (i * 37) % 48, i)
-for i, (c0, c1, r0, r1, h) in enumerate(TOPS):      # 岩壁頂上的矮松
-    if i % 3 != 1 and r1 - r0 > 0.7: pine((c0 + c1) / 2.0 + 0.2 * (i % 3 - 1), r1 - 0.35, 40 + (i * 11) % 22, 200 + i, h)
+_n = 0      # 山壁上的矮松：長在平的岩階上，一叢一叢，疏密不一
+for i in range(900):
+    c, r = _rg.uniform(-2, 32), _rg.uniform(-2.6, 3.2); z = float(cliff_h(c, r))
+    if z > 30 and foot(np.float32(c)) - r > 0.5 and abs(float(cliff_h(c, r + 0.25)) - z) < 4 and abs(float(cliff_h(c + 0.25, r)) - z) < 4 and vnoise(np.float32(c * 0.45), np.float32(r * 0.6), 108) > 0.47 and all(np.hypot(c - t[0], r - t[1]) > 0.75 for t in TREES[-_n:] if _n):
+        TREES.append((c, r)); _n += 1; pine(c, r, 38 + (i * 11) % 26, 200 + i, z)
 
 # ---------- 藥農棚（yj15）：借宿的竹屋、收草的敞棚（四柱一片草頂、北面一道竹牆、前面一張櫃檯）、一排蓑衣、曬藥的竹匾 ----------
 RF1 = stilt_house(1.2, 3.6, 7.7, 9.2, z=0, wh=38, door=0.5)
@@ -162,7 +173,7 @@ for name, kind, (c, r), st, left, gid in GATHER:
     if kind in ('iron', 'vine'): node(kind, c, r, left, st); NODES[-1] = (name,) + NODES[-1][1:]; continue
     NODES.append((name, kind, (c, r), st, left)); near = STYLE == 'near'; res = lambda a, dx, dy, **k: sprite(lit_edge(a) if near else a, c, r, 0, dx=dx, dy=dy + near, o=MID, **k)
     if kind == 'track':
-        for i, (dx, dy) in enumerate(((-16, -6), (-6, 0), (5, -7), (15, -1))): sprite(np.where(PAW >= 0, 0x8a7a52, -1), c, r, 0, dx=dx + 1, dy=dy + 1, bias=0.1); res(PAW, dx, dy, bias=0.2)      # 爪印：深色的印子，邊上一圈翻起來的濕泥
+        for i, (dx, dy) in enumerate(((-16, -6), (-6, 0), (5, -7), (15, -1))): res(np.where(PAW >= 0, 0xc4b48c, -1), dx + 1, dy + 1, bias=0.1); res(PAW, dx, dy, bias=0.2)      # 爪印：深色的印子，邊上一圈翻起來的淺色濕泥（夜裡靠這一圈才看得到）
     else:
         offs = ((-10, -1), (9, -3), (0, 4))
         for dx, dy in offs[left:]: sprite(STUB, c, r, 0, dx=dx, dy=dy)
@@ -185,17 +196,23 @@ for i in range(170):      # 樹下的蕨和草
 fireflies([(9.4, 9.2), (8.9, 11.6), (6.2, 13.9), (7.6, 16.4), (5.0, 18.6), (11.2, 12.2), (13.0, 8.6), (16.0, 19.4), (19.2, 20.6)])
 
 # ---------- 動線：從東口（野徑岔口那一邊）進來，每個站位都要走得到；地圖外面、岩壁、深水走不過（淺灘踏石可以） ----------
-walk_check(T['東口'], T, block=[(-4, 0.1, -4, 28), (29.9, 34, -4, 28), (-4, 34, 23.9, 28), (-4, 34, -4, 3.2)], blockf=deep(F))
+walk_check(T['東口'], T, block=[(-4, 0.1, -4, 28), (29.9, 34, -4, 28), (-4, 34, 23.9, 28)], blockf=lambda c, r: (F(c, r) <= -0.5) | (cliff_h(c, r) > 5))
 WARM = (1.0, 0.8, 0.45); LAMPS = [(6.2, 10.3)]
 render([(6.2, 10.35, 28, WARM, 5.0, 1.6), (2.4, 9.5, 22, WARM, 3.0, 0.9)], roofs=[RF1['roofs']], bounds=(-1, CW + 1, -1, RH + 1))
 
-# ---------- 青霧：山腳一道貼地的霧帶、溪上一層薄霧；白天青白、黃昏粉橘、夜裡發藍。算好的圖上再疊（採集點和燈不蓋） ----------
+# ---------- 青霧（這個地點的主角）：山腳一道厚的霧帶、漫到岩壁腰上；林子裡一縷一縷橫著飄的霧氣；溪上一層薄霧；白天有幾道從樹縫斜下來的光。
+# 白天青白、黃昏粉橘、夜裡發藍。路上、站位和採集點附近霧變薄（看得清腳下），採集點和燈不蓋。算好的圖上再疊 ----------
 z_ = (zb - YP) / 2.0; cw = (XP + 2 * (YP + z_)) / float(U); rw = (2 * (YP + z_) - XP) / float(U); bay = np.array([[0, 2], [3, 1]], np.float32)[YY % 2, XX % 2] / 4.0
-ff = 0.62 * np.exp(-((rw - 4.3) / 1.5) ** 2) + 0.26 * np.exp(-(pdist(cw, rw, STREAM) / 1.6) ** 2) + 0.07
-ff = ff * (0.45 + 1.0 * vnoise(cw * 0.33, rw * 0.8, 91)) * (1 - 0.85 * np.clip(z_ / 70.0, 0, 1)) * np.where(np.isin(oid, list(MARK)), 0.15, 1.0) * np.where(np.isin(oid, list(EMIS)), 0.3, 1.0) * (1 - 0.6 * np.clip(1 - np.hypot(cw - 6.2, rw - 10.3) / 3.0, 0, 1) * NIGHT)
-ff = (np.floor(np.clip(ff, 0, 0.78) * 9 + bay * 0.999) / 9.0 * (zb > -1e8))[..., None]
-im = np.asarray(Image.open(OUT).convert('RGB')).astype(np.float32); im = im * (1 - ff) + np.array({'day': (196, 214, 208), 'dusk': (214, 172, 150), 'night': (50, 68, 104)}[TIME], np.float32) * ff
-Image.fromarray(im.astype(np.uint8)).save(OUT)
+near = np.minimum(np.minimum.reduce([pdist(cw, rw, p) for p in ROADS]), np.minimum.reduce([np.hypot(cw - a, rw - b) for a, b in KEEP])); thin = 0.25 + 0.75 * np.clip((near - 0.5) / 1.6, 0, 1)
+ff = 0.85 * np.exp(-((rw - foot(cw) - 1.0) / 1.7) ** 2) * (0.5 + 0.5 * thin) + (0.6 * np.clip((vnoise(cw * 0.2 + 5.0, rw * 0.7, 91) - 0.4) * 3.2, 0, 1) + 0.34 * np.exp(-(pdist(cw, rw, STREAM) / 1.5) ** 2) + 0.07) * thin
+ff = ff * (0.6 + 0.6 * vnoise(cw * 0.5, rw * 1.1, 92)) * (1 - 0.92 * np.clip(z_ / 85.0, 0, 1)) * np.where(np.isin(oid, list(MARK)), 0.12, 1.0) * np.where(np.isin(oid, list(EMIS)), 0.3, 1.0) * (1 - 0.6 * np.clip(1 - np.hypot(cw - 6.2, rw - 10.3) / 3.0, 0, 1) * NIGHT)
+ff = np.clip(ff, 0, 0.84) * np.clip(np.minimum(np.minimum(cw + 1, CW + 1 - cw), np.minimum(rw + 1, RH + 1 - rw)) / 1.5, 0, 1); fq = (np.floor(ff * 9 + bay * 0.999) / 9.0)[..., None]
+im = np.asarray(Image.open(OUT).convert('RGB')).astype(np.float32)
+if TIME == 'dusk': im = im * np.array([0.94, 1.03, 1.07], np.float32)      # 引擎的黃昏整片偏紅褐，這裡把青綠拉回來一點
+im = im * (1 - fq) + np.array({'day': (190, 214, 206), 'dusk': (216, 176, 152), 'night': (50, 70, 106)}[TIME], np.float32) * fq
+if TIME != 'night':      # 光柱：只有霧裡看得到
+    sh = np.clip((vnoise((XX - 0.6 * YY) / 20.0, YY * 0.0 + 2.0, 93) - 0.7) * 6, 0, 1) * np.clip(ff * 2.2 - 0.25, 0, 1) * (rw > 3.2) * (rw < 12) * (0.5 + 0.5 * vnoise(cw * 0.3, rw * 0.3, 109) > 0.74); im = im + (np.floor(sh * 3 + bay * 0.999) / 3.0)[..., None] * np.array([26, 25, 14], np.float32)
+Image.fromarray(np.clip(im, 0, 255).astype(np.uint8)).save(OUT)
 
 # ---------- 自我檢查：每個站位站一個人（24×44 px）至少露出六成；每個採集點的資源在圖上看得到 ----------
 def seen(c, r):
