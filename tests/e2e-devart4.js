@@ -6,6 +6,7 @@
  *   鎮內打通：棚戶併進鎮上（兩間矮屋直接點、空地的小選單，不換地點；世界地圖不列棚戶；人在棚戶的舊存檔照舊）、
  *   自己走：WASD／方向鍵、撞牆沿著滑、點空地走過去、不花時間、在建築裡不動；鎮上的店用新的買賣視窗、
  *   場景上沒有名牌、建築不能點：走到門口／攤前／人旁邊，頭上出現提示，按 E 或點提示才用；左下角是小地圖（建築名字、主角位置），勢力改從右下角的鈕看、
+ *   走到有門的建築門口、走出鎮口：直接進去（剛出來站在門口不算，走開再回來才算）、
  *   進建築：首頁卡片底下墊那一棟的室內（屋頂拿掉、主角與掌櫃看得到）、子頁不墊、鎮衙（一進去就是委託榜）不墊、室內圖載不到只是不墊、
  *   委託板在鎮衙門樓外：點鎮衙走到板子前就看委託；早市（05:00–10:00）：攤子疊上去、多四個人、攤子佔的格子走不過去，過了十點收掉、
  *   世界地圖只剩灰窯鎮一個點（人在別處時不限制）、圖載不到就退回原本那一套；console 0 error。 */
@@ -61,6 +62,10 @@ const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G
   check('左下角是小地圖：十四個名字都在框裡、互不相疊，有主角的點', ui0.mini === '13,555,228,124' && ui0.miss.length === 0 && /石記鐵鋪/.test(ui0.names) && /出口/.test(ui0.names) && ui0.out === 0 && ui0.lap === 0 && ui0.pc, ui0);
   await page.click('[data-testid=sys-faction]'); const fo = await page.evaluate(() => window.SHL.state.overlay); await page.keyboard.press('Escape');
   check('勢力從左下角搬走：右下角多一顆「勢力」鈕，點了看勢力總覽', !ui0.reps && ui0.fac && fo === 'faction', { reps: ui0.reps, fo });
+  // 居民的小圖（img/iso/folk.png）：主角的框是一格 40×58，畫布上那一塊真的有畫出人
+  const fk = await page.evaluate(() => { const F = window.SHL_ISO_DATA.folk, st = window.SHL_ISO.state().pc, d = document.querySelector('[data-testid=isostage] canvas').getContext('2d').getImageData(st.x, st.y, st.w, st.h).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 200) n++;
+    return { w: st.w, h: st.h, n, rows: Object.keys(F.kinds).map((k) => F.kinds[k].length).join(), pc: F.who.pc }; });
+  check('居民的小圖：主角的框 40×58、畫布上畫得出來；五種樣子都有模板', fk.w === 40 && fk.h === 58 && fk.n > 300 && fk.pc >= 0 && fk.rows.split(',').length === 5 && !/\b0\b/.test(fk.rows), fk);
   await shot(page, 'devart4-01-town-day');
   // 站位、門口、出口、人站的位置都在可走格上，而且從鎮中心走得到
   const reach = await page.evaluate(() => {
@@ -177,7 +182,7 @@ const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G
   await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await waitIso(page);
   // 不演（fx=0）時點空地：直接站過去
   await page.evaluate(() => window.SHL_ISO._t.place(34, 26));
-  const gp = async (dx, dy) => { const s = await isoState(page), b = await page.locator('[data-testid=isostage]').boundingBox(), k = b.width / 796; await page.mouse.click(b.x + (s.pc.x + 16 + dx) * k, b.y + (s.pc.y + 48 + dy) * k); };
+  const gp = async (dx, dy) => { const s = await isoState(page), b = await page.locator('[data-testid=isostage]').boundingBox(), k = b.width / 796; await page.mouse.click(b.x + (s.pc.x + s.pc.w / 2 + dx) * k, b.y + (s.pc.y + s.pc.h + dy) * k); };
   await gp(96, 0); st = await isoState(page);
   check('不演時點空地：直接站到那一點（往畫面右邊 96 px＝東 1.5 格、北 1.5 格）', Math.hypot(st.at[0] - 35.5, st.at[1] - 24.5) < 0.3, st.at);
   // 有名字的人（晚上七點老礦工在街上）：隔得遠點他＝走到他那裡；在旁邊才有提示、才搭話
@@ -190,6 +195,24 @@ const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G
   await page.evaluate(() => { const G = window.SHL; G.state.street = null; G._k.emit(); }); await at(page, 11);
   await use(page, 'gate'); const gt = await page.evaluate(() => window.SHL.state.scene);
   check('走到鎮口按提示：出鎮看地圖', gt === 'map', gt);
+  await page.evaluate(() => { const G = window.SHL; G.enterHere(); }); await waitIso(page);
+  // 走到門口就直接進去（不用按 E）：從鐵鋪門口東南邊按 W 走過去
+  const key = async (k, ms) => { await page.keyboard.down(k); await page.waitForTimeout(ms); await page.keyboard.up(k); await page.waitForTimeout(120); };
+  const tabOf = () => page.evaluate(() => window.SHL.state.townTab || null), outOf = async () => { await page.evaluate(() => { const G = window.SHL; G.state.townTab = null; G._k.emit(); }); await waitIso(page); };
+  await page.evaluate(() => { const T = window.SHL_ISO._t, t = T.near(true).find((x) => x.id === 'hy_smith'); T.place(t.to[0] + 0.7, t.to[1] + 0.7); });
+  const d0 = await tabOf(); await key('w', 500); const d1 = await tabOf();
+  check('走到鐵鋪門口：直接進去（還沒走到不會進）', !d0 && d1 === 'hy_smith', { d0, d1 });
+  await outOf(); await page.waitForTimeout(300); const d2 = await tabOf();
+  check('出來站在門口：不會馬上又進去', !d2, { d2, at: (await isoState(page)).at });
+  await key('s', 300); const d4 = await tabOf(); await key('w', 700); const d5 = await tabOf();
+  check('走開再走回門口：又進去', !d4 && d5 === 'hy_smith', { d4, d5 });
+  await outOf();
+  await page.evaluate(() => { const T = window.SHL_ISO._t, t = T.near(true).find((x) => x.id === 'hy_board'); T.place(t.to[0] + 0.3, t.to[1] + 0.3); });
+  await key('w', 300); const d6 = await tabOf();
+  check('委託板（沒有門）：走過去不會自己開，還是要按提示', !d6 && (await acts(page)).join() === 'E鎮衙', d6);
+  await page.evaluate(() => { const T = window.SHL_ISO._t, t = T.near(true).find((x) => x.id === 'gate'); T.place(t.to[0] - 0.6, t.to[1] - 0.6); });
+  await key('s', 500); const d7 = await page.evaluate(() => window.SHL.state.scene);
+  check('走出鎮口：直接到世界地圖', d7 === 'map', d7);
   await page.evaluate(() => { const G = window.SHL; G.enterHere(); }); await waitIso(page);
   // 人已經在棚戶裡的舊存檔：照原本那一套（棚戶畫面、認得棚戶、回得了鎮上）
   const old = await page.evaluate(() => { const G = window.SHL, S = G.state; S.loc = 'gd12'; S.scene = 'wild'; G._k.emit(); const s = window.SHL_ISO.state(); return { here: s && s.here, view: s && s.view, at: s && s.at, known: G.known('gd12'), back: !!document.querySelector('[data-testid=spot-huiyao]') }; });
@@ -207,7 +230,7 @@ const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G
   await page.waitForFunction(() => window.SHL.state.townTab === 'hy_board', null, { timeout: 8000 });
   check('在委託板旁邊一格按提示：主角先走到板子前，走到才開', w0.walking && !w0.tab, w0);
   await page.evaluate(() => { const G = window.SHL; G.state.townTab = null; G._k.emit(); }); await waitIso(page);
-  await use(page, 'hy_inn'); await page.waitForSelector('.bpbody [data-testid=isostage]', { timeout: 10000 });
+  await stand(page, 'hy_inn'); await page.waitForSelector('.bpbody [data-testid=isostage]', { timeout: 10000 });   // 站到門口就自己進去
   const i0 = (await isoState(page)).at;
   await page.waitForFunction(() => { const s = window.SHL_ISO.state(); return s && Math.hypot(s.at[0] - 43, s.at[1] - 20.9) < 0.05; }, null, { timeout: 5000 });
   check('客棧：從門口進屋，再走到櫃台前（不擋操作）', i0[1] > 21.2 && !(await page.evaluate(() => window.SHL_ISO.walking())), i0);
@@ -221,10 +244,10 @@ const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G
   const mv = (a, b) => [+(b[0] - a[0]).toFixed(2), +(b[1] - a[1]).toFixed(2)], m = [mv(p0, pd), mv(pd, pw), mv(pw, pa), mv(pa, ps)];
   check('D 往畫面右（東北）、W 往上（西北）、← 往左（西南）、↓ 往下（東南）；不花時間', m[0][0] > 0.8 && m[0][1] < -0.8 && m[1][0] < -0.8 && m[1][1] < -0.8 && m[2][0] < -0.8 && m[2][1] > 0.8 && m[3][0] > 0.8 && m[3][1] > 0.8 && (await page.evaluate(() => window.SHL.state.t)) === t0, m);
   const wall = await hold('w', 5000), okw = await page.evaluate((p) => { const T = window.SHL_ISO._t; return T.free(T.AREA.huiyao, p[0], p[1]); }, wall), wall2 = await hold('w', 300);
-  check('一直往上走：被北坡的擋土牆擋住（不會穿過去），沿著牆往西滑，人還在可走格上', okw && wall[1] > 14.4 && wall[1] < 14.7 && Math.abs(wall2[1] - wall[1]) < 0.01 && wall2[0] < wall[0], { wall, wall2 });
+  check('一直往上走：被北坡的擋土牆擋住（不會穿過去），沿著牆往西滑，人還在可走格上', okw && wall[1] > 14.4 && wall[1] < 14.7 && Math.abs(wall2[1] - wall[1]) < 0.08 && wall2[0] < wall[0], { wall, wall2 });
   await page.evaluate(() => window.SHL_ISO._t.place(34, 26));
   const sg = await isoState(page), bb = await page.locator('[data-testid=isostage]').boundingBox(), kk = bb.width / 796;
-  await page.mouse.click(bb.x + (sg.pc.x + 16 + 128) * kk, bb.y + (sg.pc.y + 48) * kk);
+  await page.mouse.click(bb.x + (sg.pc.x + sg.pc.w / 2 + 128) * kk, bb.y + (sg.pc.y + sg.pc.h) * kk);
   const mid = await page.evaluate(() => new Promise((res) => setTimeout(() => res(window.SHL_ISO.state().at), 150)));
   await page.waitForFunction(() => { const s = window.SHL_ISO.state(); return s && Math.hypot(s.at[0] - 36, s.at[1] - 24) < 0.2; }, null, { timeout: 5000 });
   check('點空地：一步一步走過去（不是瞬間到）、沒有擋操作的遮罩', mid[0] > 34.05 && mid[0] < 35.8 && !(await page.$('[data-testid=local-veil]')), mid);

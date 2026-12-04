@@ -484,7 +484,7 @@ window.SHL = (function () {
     D.BOUNTIES.forEach((b) => S.quests.push(fixedQuest(b)));
     genQuests();
     log(fullName() + '（' + O.name + '）在灰窯鎮醒來。鎮衙的「灰髯狼 ×3」已揭下。');
-    log(window.SHL_ISO && window.SHL_ISO.on() ? 'WASD 或點空地走動；走到門口、攤前按 E 進去辦事，走到人旁邊搭話。左下角是小地圖。' : '點建築進去辦事，點路人交談。離鎮後每個地點都能探查。');   // 斜視角場景：建築不能點（SPEC-ART4 v0.6）
+    log(window.SHL_ISO && window.SHL_ISO.on() ? 'WASD 或點空地走動；走到門口就進去，攤前、人旁邊按 E。左下角是小地圖。' : '點建築進去辦事，點路人交談。離鎮後每個地點都能探查。');   // 斜視角場景：建築不能點（SPEC-ART4 v0.6）
     save();
     emit();
   }
