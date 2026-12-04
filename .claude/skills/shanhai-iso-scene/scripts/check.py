@@ -22,4 +22,7 @@ with tempfile.TemporaryDirectory() as t:
 # walk_check：走得到的要放行，被整面牆擋住的要報錯並說出是哪一個
 code = "import sys; sys.path.insert(0, %r); from iso import *; k = hx('#000000'); box(0, 4, 2, 3, 0, 20, k, k, k); walk_check((2, 0), {'牆前': (2, 1)}); print('pass1'); walk_check((2, 0), {'牆後': (2, 5)}, block=[(-9, 0, 2, 3), (4, 30, 2, 3)])" % HERE
 r = subprocess.run([sys.executable, '-B', '-c', code], capture_output=True, text=True); assert 'pass1' in r.stdout and r.returncode != 0 and '牆後' in r.stderr, (r.stdout, r.stderr)
+# 屋頂：四種都畫得出來；四面坡的屋脊比簷口高、而且東面那一坡真的有畫到
+code = "import sys; sys.path.insert(0, %r); from iso import *; from kit import *; camera(398, 200); a = hip_roof(0, 6, 0, 4, 60); b = hip_roof(8, 13, 0, 4, 60, 'blue', gable=0.5); c = lean_roof(0, 4, 6, 8, 50); d = skirt(8, 12, 6, 9, 40); assert a['zr'] > 60 > a['ez']; assert all((oid == i).sum() > 300 for i in (a['id'], b['id'], c['id'], d)); assert ((oid == a['id']) & (fk == 6)).sum() > 200; print('roofs')" % HERE
+r = subprocess.run([sys.executable, '-B', '-c', code], capture_output=True, text=True); assert 'roofs' in r.stdout, r.stderr
 print('ok：白天 %.0f、夜雨 %.0f、室內黃昏霧 %.0f' % (d, n, i))

@@ -82,7 +82,7 @@ OUT=a.png python3 $SK/smithy.py in night       # 室內夜景，指定檔名
 
 | 檔案 | 裡面有什麼 |
 | --- | --- |
-| `kit/shell.py` | 建築的殼：`room()` 切開的室內牆＋門柱＋地板（回傳值直接展開給 `render`）；`gable_roof()` 人字屋頂（`ROOFS` 有藍瓦、綠瓦金脊、灰瓦、草頂；`ns=True` 屋脊南北向；回傳屋脊高、簷口、`roofs` 那一筆）；`doorway()` 在牆貼圖上開門；`plaque()` 匾；`banner()` 幌子 |
+| `kit/shell.py` | 建築的殼：`room()` 切開的室內牆＋門柱＋地板（回傳值直接展開給 `render`）；屋頂四種（`ROOFS` 有藍瓦、綠瓦金脊、灰瓦、紅瓦、草頂）：`gable_roof()` 人字頂（`ns=True` 屋脊南北向；回傳屋脊高、簷口、`roofs` 那一筆）、`hip_roof()` 四面坡（`gable=1` 廡殿、正方形就是攢尖；`gable=0.5` 歇山）、`lean_roof()` 單坡、`skirt()` 腰簷（兩層樓分層、店面雨披）；`doorway()` 在牆貼圖上開門；`plaque()` 匾；`banner()` 幌子 |
 | `kit/furniture.py` | `shelf` 貨架、`cabinet` 抽屜櫃、`counter` 櫃檯、`table`、`stool`、`bench`、`cloth_table` 展示檯、`bed`、`stairs`、`woodpile`。`face='s'` 正面朝南、`'e'` 朝東 |
 | `kit/props.py` | 燭台、壁燈、算盤、天平、箱子、葫蘆（小圖）；`floor_lamp`、`hang_lantern`、`lion`、`tray`、`smoke`、`steam`、`flag`、`cart` |
 | `kit/nature.py` | `tree`（城鎮的樹）、`tufts`、`reeds` 蘆葦、`dead_tree` 野外的樹（用程式長出來，每棵不同；`leaf` 調高就有葉子）、`log`、`rock`、`bones` 白骨、`fireflies` 螢火。這裡都是**裝飾** |
@@ -110,6 +110,7 @@ OUT=a.png python3 $SK/smithy.py in night       # 室內夜景，指定檔名
 - **動線**：`walk_check(起點, dict(目標, **stands()), blockf=deep(F), free=DECKS)`。設定上「到不了」的地方（只能坐船的小島）也要檢查，寫一行 `assert not WALK[0][…]`。
 
 - **營火不放在地圖上**。地圖大了，玩家不會特地走去某個點才生火；規則是乾地上隨時能生。只有要營造氣氛（別人的營地）才畫。
+- **同一張地圖上屋頂不要都一樣**：拉遠看時，屋頂是每棟建築最大的一塊。相鄰的建築至少換掉屋頂形式、瓦色、屋脊方向、樓層數其中兩樣；官府和廟用四面坡或歇山，店鋪用人字頂，兩層樓加腰簷，雜屋用單坡或草頂。
 - **棚子不是屋子**：只有柱子和頂、三面敞開的東西（草棚、攤子）用柱子＋一片平頂來做，不要用 `gable_roof`，不然會變成一個貼在地上的屋頂。
 - **小圖不要放大超過兩倍**。大的東西（樹）直接照原生解析度畫，或像 `tree_img()` 那樣用程式長；把小格子圖放大四倍會一塊一塊的，和旁邊的東西不搭。
 

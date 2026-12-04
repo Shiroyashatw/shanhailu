@@ -29,6 +29,7 @@ ROOFS = {
     'blue': dict(t=['#1f2a35', '#33485c', '#46607a', '#5d7c98', '#46607a', '#3b526a', '#33485c', '#1f2a35'], ev=('#1f2a35', '#46607a', '#7d9ab4', '#1f2a35'), ridge=('#33485c', '#7d9ab4', '#1f2a35', '#5d7c98', '#1f2a35'), cap=('#7d9ab4', '#46607a', '#1f2a35'), barge=('#3a2619', '#6b4a30')),
     'green': dict(t=['#1f2a24', '#2a4030', '#3f6044', '#5a8058', '#3f6044', '#35523a', '#2a4030', '#1f2a24'], ev=('#1f2a24', '#3f6044', '#7ea070', GOLD[0]), ridge=(GOLD[0], GOLD[1], GOLD[2], GOLD[1], GOLD[2]), cap=('#fff0c0', GOLD[1], GOLD[2]), barge=('#3a2619', GOLD[0])),
     'grey': dict(t=['#36322e', '#46423d', '#5b5650', '#716b63', '#5b5650', '#534f49', '#46423d', '#36322e'], ev=('#36322e', '#5b5650', '#8a8378', '#36322e'), ridge=('#46423d', '#8a8378', '#2a2622', '#716b63', '#46423d'), cap=('#8a8378', '#5b5650', '#36322e'), barge=('#3a2619', '#6b4a30')),
+    'red': dict(t=['#4a1f18', '#6a2a20', '#8f3a2a', '#a8553a', '#8f3a2a', '#7a3024', '#6a2a20', '#4a1f18'], ev=('#4a1f18', '#8f3a2a', '#c8742e', '#4a1f18'), ridge=('#6a2a20', '#c8742e', '#33150f', '#a8553a', '#6a2a20'), cap=('#c8742e', '#8f3a2a', '#4a1f18'), barge=('#3a2619', '#8f3a2a')),
     'thatch': dict(t=['#6a5c40', '#8a7a52', '#9a8a66', '#b0a078', '#9a8a66', '#8a7a52', '#74663f', '#6a5c40'], ev=('#4a3f2a', '#8a7a52', '#b0a078', '#4a3f2a'), ridge=('#6b4a30', '#8a5e3c', '#33211a', '#7c5335', '#523621'), cap=('#8a5e3c', '#6b4a30', '#33211a'), barge=('#33211a', '#6b4a30')),
 }
 def roof_tiles(pal, mid, ns=False, moss=0, dark=False):
@@ -72,6 +73,36 @@ def gable_roof(c0, c1, r0, r1, wh, pal='blue', k=16, ns=False, moss=0, caps=1):
     return dict(zr=zr, mid=mid, eave=eave, ez=zr - k * (eave - mid), z=z, id=rf, roofs=(c0, c1, r0, r1, mid, zr, k, 'ns'))
 
 # ---------- 門面（畫在牆的貼圖上） ----------
+def hip_roof(c0, c1, r0, r1, wh, pal='grey', k=16, gable=1.0, moss=0, ov=0.45):
+    """四面都有坡的屋頂，蓋在牆的範圍 c0～c1、r0～r1 上（牆高 wh px，每格降 k px，四邊各伸出 ov 格）。
+    gable=1 廡殿頂（四個坡一路到頂；正方形就是攢尖頂）；gable<1 歇山頂（東西兩端的坡只到一部分高度，上面露出一塊三角山牆，0.5 左右最像）。
+    牆是平的（不用補山牆）。回傳 dict：zr 屋脊高｜mid 屋脊的 r｜ez 簷口高｜id｜roofs 給 render(roofs=[…]) 的那一筆。
+    shortcut: 只做面寬 ≥ 進深（屋脊東西向）的；要南北向的四面坡時再補"""
+    P = ROOFS[pal]; rf = newid(False); rd = P['ridge']; C0, C1, R0, R1 = c0 - ov, c1 + ov, r0 - ov, r1 + ov; D = (R1 - R0) / 2.0; assert C1 - C0 >= R1 - R0, '面寬要 ≥ 進深'
+    g = gable * D; ez = wh - k * ov; zr = ez + k * D; mid = (R0 + R1) / 2.0; dr = lambda r: np.minimum(R1 - r, r - R0); dc = lambda c: np.minimum(C1 - c, c - C0)
+    def tiles(m, ns, dark=False):      # 瓦面＋四條斜脊
+        base = roof_tiles(pal, m, ns, moss, dark); return lambda c, r: np.where(((np.abs(dr(r) - dc(c)) < 0.1) & (dc(c) <= g + 0.05))[..., None], hx(rd[3]) * (0.7 if dark else 1.0), base(c, r))
+    main = lambda c, r: (dc(c) >= g) | (dr(r) <= dc(c)); end = lambda c, r: (dc(c) <= g) & (dc(c) <= dr(r))
+    slope(C0, C1, mid, R1, zr, k, tiles(mid, False), rf, True, clip=main); slope(C0, C1, mid, R0, zr, k, tiles(mid, False, True), rf, False, clip=main)
+    slope(R0, R1, C1 - D, C1, zr, k, tiles(C1 - D, True), rf, True, ns=True, clip=end); slope(R0, R1, C0 + D, C0, zr, k, tiles(C0 + D, True, True), rf, False, ns=True, clip=end)
+    if g < D:      # 歇山：東端露出來的三角山牆
+        for colr, th in ((P['barge'][0], 999), (P['barge'][1], 3)): east(C1 - g, R0 + g, R1 - g, int(ez + k * g), int(zr) + 2, hx(colr), rf, clip=lambda r, zz, th=th: (zz <= ez + k * dr(r)) & (zz > ez + k * dr(r) - th))
+    south(C0, C1, R1, int(ez) - 7, int(ez), eave_img(pal, int((C1 - C0) * 32) + 4), rf); east(C1, R0, R1, int(ez) - 7, int(ez), eave_img(pal, int((R1 - R0) * 32) + 4), rf)
+    a0, a1 = C0 + g - 0.05, C1 - g + 0.05
+    if a1 - a0 > 0.5: box(a0, a1, mid - 0.14, mid + 0.14, int(zr) - 2, int(zr) + 7, hx(rd[3]), ridge_img(pal, int((a1 - a0) * 32) + 4), hx(rd[4]), o=rf)
+    for cc in ((a1 - 0.3, a0 - 0.05) if a1 - a0 > 0.5 else ((C0 + C1) / 2.0 - 0.18,)): box(cc, cc + 0.35, mid - 0.2, mid + 0.2, int(zr) + 7, int(zr) + 15, hx(P['cap'][0]), hx(P['cap'][1]), hx(P['cap'][2]), o=rf)
+    return dict(zr=zr, mid=mid, ez=ez, id=rf, roofs=(c0, c1, r0, r1, mid, zr, k))
+def lean_roof(c0, c1, r0, r1, wh, pal='grey', k=10, moss=0, ov=0.45):
+    """單坡頂（披屋、工棚、靠牆搭出來的雨披）：北邊高、往南斜下去。wh＝北邊的高度。底下的牆只做到南邊的高度 z(r1)，東牆上面那塊三角用 east(…, clip=lambda r, zz: zz <= 回傳的 z(r)) 補。回傳 dict：z(r) 屋面在 r 的高度（切側牆用）｜ez 南簷口高｜id。"""
+    P = ROOFS[pal]; rf = newid(False); a0, a1 = c0 - ov, c1 + ov; z = lambda r: wh - k * (r - r0); ez = int(z(r1 + ov))
+    slope(a0, a1, r0 - 0.1, r1 + ov, wh + k * 0.1, k, roof_tiles(pal, r0, False, moss), rf, True); south(a0, a1, r1 + ov, ez - 7, ez, eave_img(pal, int((a1 - a0) * 32) + 4), rf)
+    east(a1, r0 - 0.1, r1 + ov, 0, int(wh) + 4, hx(P['barge'][0]), rf, clip=lambda r, zz: (zz <= z(r)) & (zz > z(r) - 6)); return dict(z=z, ez=ez, id=rf)
+def skirt(c0, c1, r0, r1, z, pal='grey', d=0.9, k=14, moss=0):
+    """腰簷：貼著牆的一圈短簷，只畫看得到的南面和東面。z＝貼牆那一邊的高度；d＝伸出多遠（格）。兩層樓分層、店面的雨披、簷廊都用這個。回傳物件編號。"""
+    rf = newid(False); ez = int(z - k * d)
+    slope(c0 - d, c1 + d, r1, r1 + d, z, k, roof_tiles(pal, r1, False, moss), rf, True, clip=lambda c, r: (c - c1 <= r - r1) & (c0 - c <= r - r1))
+    slope(r0 - d, r1 + d, c1, c1 + d, z, k, roof_tiles(pal, c1, True, moss), rf, True, ns=True, clip=lambda c, r: (r - r1 <= c - c1) & (r0 - r <= c - c1))
+    south(c0 - d, c1 + d, r1 + d, ez - 6, ez, eave_img(pal, int((c1 - c0 + 2 * d) * 32) + 4), rf); east(c1 + d, r0 - d, r1 + d, ez - 6, ez, eave_img(pal, int((r1 - r0 + 2 * d) * 32) + 4), rf); return rf
 def doorway(a, x, w, top_, leaf=BROWN, grad=('#281610', '#3c1e14', '#5a2a18'), studs=False):
     """在牆貼圖 a 上開一個打開的門：x、w＝門洞的左邊和寬，top_＝門楣那一列（貼圖的 y），門一路開到貼圖底。leaf＝門扇顏色，grad＝門裡由深到淺的三階地面色，studs＝門扇上釘一排銅釘。
     門裡要露出什麼（爐火、櫃檯）由呼叫的人接著畫在門洞中間。"""

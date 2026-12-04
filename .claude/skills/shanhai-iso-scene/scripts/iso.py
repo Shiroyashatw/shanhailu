@@ -78,13 +78,15 @@ def box(c0, c1, r0, r1, z0, z1, t, s, e, outline=True, shadow=True, o=None):
     top(c0, c1, r0, r1, z1, t, o); south(c0, c1, r1, z0, z1, s, o); east(c1, r0, r1, z0, z1, e, o)
     if z0 <= 30: BOXES.append((c0, c1, r0, r1, z1))
     return o
-def slope(c0, c1, rm, re, zr, k, tex, o, is_south=True, ns=False):
+def slope(c0, c1, rm, re, zr, k, tex, o, is_south=True, ns=False, clip=None):
     # 預設屋脊東西向：c0～c1 是屋脊的長度範圍，rm、re 是屋脊和簷口的 r，is_south＝朝南那一面。
     # ns=True 屋脊改南北向：c0～c1 改成 r 的範圍，rm、re 改成屋脊和簷口的 c，is_south＝朝東那一面。tex 一律收 (c, r)
+    # clip＝f(c, r)→bool：只畫屋面上符合的部分（四面坡的梯形、三角形靠它切）
     cg = (XP + 2 * YP) / float(U); rg = (2 * YP - XP) / float(U); a, b = (cg, rg) if ns else (rg, cg)      # a＝垂直屋脊的方向，b＝沿屋脊的方向
     t = (zr - k * (a - rm)) / (U / 2 + k) if is_south else (zr - k * (rm - a)) / (U / 2 - k)
     a = a + t; b = b + t; z = (U / 2) * t
     m = (b >= c0) & (b < c1) & (z >= 0) & (((a >= rm) & (a <= re)) if is_south else ((a <= rm) & (a >= re)))
+    if clip: m &= clip(a, b) if ns else clip(b, a)
     put(m, tex(a, b) if ns else tex(b, a), (YP + 2 * z).astype(np.float32), o, (6 if is_south else 7) if ns else 5)
 def scr(c, r, z=0): return int(round((c - r) * U / 2)) + OX, int(round((c + r) * U / 4 - z)) + OY
 
