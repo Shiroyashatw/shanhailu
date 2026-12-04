@@ -6,7 +6,8 @@
  * ・走路：可走格（js/iso_huiyao.js 的 walk）上找路。點建築、出口、街上的人：主角先走到門口／旁邊再做原本那件事；區內走動（spot-*）照趕路公式的長度走過去。
  *   不演：?fx=0、系統要求減少動態、選單「趕路演出：不演」。演出中點一下、空白鍵、Esc 跳過。
  * ・進建築：建築面板首頁的卡片底下墊那一棟的室內（img/iso/<區>_in_<棟>_<時段>.png 疊在底圖上＝屋頂淡掉；自己的深度圖），主角從門口走到櫃台前、掌櫃站在櫃台後。子頁（貨架、委託榜）照原本佔滿。
- * ・早市：清晨到上午（05:00–10:00）廣場北緣多兩個攤子（屠戶、賣菜的；img/iso/<區>_in_morning_<時段>.png 疊在底圖上）和四個人，攤子佔的格子走不過去。
+ * ・早市：清晨到上午（05:00–10:00）廣場南側多三個攤子（肉攤、菜攤、魚攤；img/iso/<區>_in_morning_<時段>.png 疊在底圖上）和五個人，攤子佔的格子走不過去。
+ *   三攤都是店（AREA.stalls；買賣、暗處照一般的小攤）：這一套開著才登記進 D.BUILDINGS，營業時間內才出現在街上（js/ui.js 來問 SHL_ISO.stalls）。舊畫面沒有它們的位置，所以不登記。
  * ・委託板立在鎮衙門樓外的街邊：點鎮衙，主角走到板子前就看委託，不進正堂（AREA.at）。
  * ・世界地圖：這一套開著、而且人在做好的區裡時，G.known() 只認做好的地點（only／has；game.js known、ui_world.js、ui_dyn.js 來問）。
  *   人不在做好的區裡（舊存檔、被押去別處）就不限制，免得卡在走不回來的地方。
@@ -34,14 +35,21 @@
       blds: {
         hy_smith: ['石記鐵鋪', 1.4, 6.4, 17, 21.5, 140], hy_market: ['天星分號', 12.5, 19.5, 16.5, 21.5, 200], hy_inn: ['老窯客棧', 39.5, 46.5, 16.2, 21.5, 250],
         hy_apoth: ['回春藥鋪', 6, 10.5, 29, 34.2, 150], hy_board: ['鎮衙', 20, 28.4, 27.8, 32.6, 180], hy_shrine: ['窯神廟', 9, 13, 8.6, 12.2, 130], hy_leather: ['皮匠鋪', 42.5, 47, 30, 34, 120],
+        hy_butcher: ['', 32.75, 35.3, 30.9, 31.95, 52], hy_veg: ['', 35.65, 37.6, 30.9, 32.0, 50], hy_fish: ['', 37.75, 39.65, 30.9, 31.95, 50],   // 早市的攤子（沒有門：走到 at 那一點）
       },
       spots: { huiyao: { stand: [30, 25.2], tag: [30, 23.8, 60] }, gd12: { stand: [8.7, 13.3], tag: [3.7, 10, 70] } },
       huts: [[0.8, 3.3, 11.3, 13.2, 70], [4.2, 6.8, 11.3, 13.2, 70], [0.5, 3, 7.3, 9.3, 70], [3.8, 6.3, 7.3, 9.3, 70]],   // 棚戶的矮屋：小地點自己的建築（棚戶通鋪、小攤）對到這幾間
       // 走得進去的建築：建築 id → [室內小圖的名字（產生檔 inside 的鍵）, 主角站哪, 掌櫃站哪]。鎮衙（yamen）一進去就是委託榜、沒有首頁可以墊，先不接
       inside: { hy_smith: ['smithy', [3.6, 20.3], [3.0, 18.1]], hy_inn: ['inn', [43.0, 20.9], [44.0, 17.05]], hy_apoth: ['apoth', [8.7, 32.4], [7.7, 30.1]], hy_leather: ['tanner', [44.8, 32.7], [43.7, 30.9]], hy_market: ['guild', [16.0, 19.9], [16.8, 17.5]] },
-      at: { hy_board: [29.0, 31.7] },   // 不走到門口的：委託板立在鎮衙門樓外的街邊，點鎮衙是走到板子前（可點的框也把板子包進去）
-      // 早市：一天的第幾分鐘到第幾分鐘、攤子佔的格子 [c0, c1, r0, r1]、站著的人 [c, r, 樣子, 朝向]（屠戶、賣菜的在攤子後面朝外，兩個客人背對鏡頭）
-      morning: { key: 'morning', from: 300, to: 600, block: [[33.5, 36.2, 26.5, 27.2], [38.0, 40.4, 26.5, 27.3]], figs: [[34.3, 26.35, 'man', 0], [39.6, 26.3, 'woman', 0], [34.4, 27.75, 'elder', 3], [39.4, 27.8, 'woman', 3]] },
+      at: { hy_board: [29.0, 31.7], hy_butcher: [33.75, 32.55], hy_veg: [36.35, 32.6], hy_fish: [38.75, 32.55] },   // 不走到門口的：委託板立在鎮衙門樓外的街邊，點鎮衙是走到板子前（可點的框也把板子包進去）；早市的攤子走到攤前
+      // 早市：一天的第幾分鐘到第幾分鐘、攤子佔的格子 [c0, c1, r0, r1]、站著的人 [c, r, 樣子, 朝向]（三個攤販在攤子後面朝外，兩個客人背對鏡頭）
+      morning: { key: 'morning', from: 300, to: 600, block: [[32.7, 39.7, 30.9, 32.05]], figs: [[33.45, 31.1, 'man', 0], [36.35, 31.05, 'woman', 0], [39.0, 31.1, 'elder', 0], [32.95, 32.55, 'elder', 3], [39.45, 32.55, 'woman', 3]] },
+      // 早市的三攤：照小攤的規矩（type market：買賣、暗處），只在早市那段時間營業。who＝[攤販的名字, 頭銜]
+      stalls: {
+        hy_butcher: { place: 'huiyao', type: 'market', name: '肉攤', hours: [300, 600], stall: true, buys: ['beast'], who: ['秦屠戶', '肉攤'], stock: [['meat', 3, 10]] },
+        hy_veg: { place: 'huiyao', type: 'market', name: '菜攤', hours: [300, 600], stall: true, who: ['賣菜的桂嫂', '菜攤'], stock: [['ye_cai', 2, 10], ['ginger', 4, 6], ['mush_stone', 4, 6], ['veg_oil', 3, 5]] },
+        hy_fish: { place: 'huiyao', type: 'market', name: '魚攤', hours: [300, 600], stall: true, who: ['賣魚的老何', '魚攤'], stock: [['river_fish', 4, 10]] },
+      },
       gate: [30, 37.2],
       npcs: { np_story: [36.6, 28.4], np_aman: [41.4, 23.2], np_miner: [27, 19.6] },
       seats: [[33.4, 25.6], [26.6, 23.4], [36.2, 23.6], [21, 23.4], [39.6, 24.6], [31.8, 28.2]],
@@ -56,6 +64,8 @@
     },
   };
   Object.keys(AREA).forEach((a) => { AREA[a].D = DATA[a]; AREA[a].a = a; });
+  // 早市的攤子登記成店（這一套要開才登記；G.init 在 js/ui.js 最後，這時候還沒補貨）
+  if (WANT) Object.keys(AREA).forEach((a) => Object.keys(AREA[a].stalls || {}).forEach((bid) => { const v = AREA[a].stalls[bid], d = D(); d.BUILDINGS[bid] = Object.assign({ npc: 'np_' + bid }, v); d.NPCS['np_' + bid] = { name: v.who[0], title: v.who[1] }; }));
   const ALLOW = {}; Object.keys(AREA).forEach((a) => Object.keys(AREA[a].spots).forEach((id) => { ALLOW[id] = a; }));
 
   // ---------- 載圖 ----------
@@ -415,7 +425,9 @@
   // 現在要不要只留做好的地點：這一套開著、而且人就在做好的區裡
   const only = () => { const G = window.SHL, S = G && G.state; return on() && !!S && !!ALLOW[S.loc]; };
   window.SHL_ISO = {
-    on, only, has: (id) => !!ALLOW[id], hides: (id) => only() && !ALLOW[id], walking: () => !!WALK,
+    on, only, has: (id) => !!ALLOW[id],
+    // 現在擺在街上的攤子（js/ui.js sceneStreet、planBoxes 來問）：這一套開著、人在那個鎮上、營業時間內
+    stalls: (S) => { const A = AREA[S.loc]; return only() && A && A.stalls ? Object.keys(A.stalls).filter((b) => window.SHL.isOpen(b, S.t)) : []; }, hides: (id) => only() && !ALLOW[id], walking: () => !!WALK,
     // 測試用：目前的場景（null＝沒有）
     state() {
       if (!CUR) return null;

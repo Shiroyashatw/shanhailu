@@ -493,10 +493,11 @@
 
   // ---------- 城鎮：平面圖（街上）與建築內部 ----------
   const TYPE_HINT = { market: '買賣', smith: '兵甲', apoth: '藥', inn: '歇腳・傳聞', board: '委託', shrine: '祭祀', tower: '遠望', drill: '操練', medic: '治傷', tea: '茶', bone: '撿來的', crow: '見聞', leather: '皮件' };
+  const bldsOf = (P, S) => P.buildings.concat(window.SHL_ISO && window.SHL_ISO.stalls ? window.SHL_ISO.stalls(S) : []); // DEV-ART4：早市的攤子（斜視角場景開著、營業中才在街上）
   function planBoxes(S) {
     const P = G.place(); const real = SC.buildings && SC.buildings[P.plan];
     const out = {};
-    P.buildings.forEach((b, i) => { out[b] = (real && real[b]) || [50 + (i % 3) * 250, 90 + Math.floor(i / 3) * 190, 180, 120]; });
+    bldsOf(P, S).forEach((b, i) => { out[b] = (real && real[b]) || [50 + (i % 3) * 250, 90 + Math.floor(i / 3) * 190, 180, 120]; });
     out.gate = (real && real.gate) || [338, 440, 120, 70];
     return out;
   }
@@ -590,7 +591,7 @@
     // DEV-REGION2（F7）：大城分坊，街上頂端一排坊的按鈕（一次點擊切坊）；格子排法照舊（沒有坊平面圖時）
     const WS = D.PLACES[S.loc].wards;
     if (WS) h += '<div style="position:absolute;left:50%;top:6px;transform:translateX(-50%);display:flex;gap:6px;z-index:4" data-testid="wards">' + WS.map((w) => '<button class="btn' + (w.id === P.ward ? ' dark' : '') + '" style="height:26px" data-a="ward" data-v="' + w.id + '" data-testid="ward-' + w.id + '">' + w.name + '</button>').join('') + '</div>';
-    P.buildings.forEach((bid) => {
+    bldsOf(P, S).forEach((bid) => {
       const B = D.BUILDINGS[bid]; const b = boxes[bid];
       const mark = B.type === 'board' && G.questsHere().some((q) => G.questReady(q)) ? '<i class="bmark">!</i>' : '';
       // 打烊的店在招牌上把類別字換成「打烊」（SPEC-TIME 8.1；字串在 TIME_STR）

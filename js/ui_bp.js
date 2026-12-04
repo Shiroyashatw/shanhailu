@@ -249,7 +249,7 @@ window.SHL_BP = (function () {
   function info(S, B, list, top) {
     const X = STR(), GW = D.GUIDE && D.GUIDE.WAYS, hd = (S.guide && S.guide.h) || {};
     const heard = GW ? Object.keys(GW).filter((k) => hd[k] && GW[k].go && GW[k].go.bld === S.townTab && GW[k].text).map((k) => GW[k].text) : [];
-    const near = Object.keys(D.BUILDINGS).filter((b) => b !== S.townTab && D.BUILDINGS[b].place === B.place).map((b) => D.BUILDINGS[b].name);
+    const near = Object.keys(D.BUILDINGS).filter((b) => b !== S.townTab && D.BUILDINGS[b].place === B.place && (!D.BUILDINGS[b].stall || G.isOpen(b, S.t))).map((b) => D.BUILDINGS[b].name);
     let h = '';
     if (list.length) h += '<h4>' + X.infoCan + '</h4>' + list.map((e) => '<p><b>' + esc(glyphOf(e.id) + ' ' + nameOf(e.id)) + '</b>' + esc(descOf(S, B, e)) + (peek(e) ? '<br><span>' + esc(peek(e)).replace(/\n/g, '<br>') + '</span>' : '') + '</p>').join('');
     const RT = W('SHL_ROUTE'), F = B.faction && D.FACTIONS[B.faction], gs = RT ? RT.routesAt(S.townTab) : [];
