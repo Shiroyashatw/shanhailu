@@ -21,6 +21,7 @@ description: 《山海錄》斜視角（2:1、每格 64×32 px）像素場景與
 | `scripts/kit/` | **零件庫**：三個以上場景會用到的東西都在這裡，按種類分檔（見「零件庫」） |
 | `scripts/anim.py` | 把場景算成動圖；合成「進屋時屋頂淡出」 |
 | `scripts/export_icons.js` | 把遊戲的物品圖示匯出成 `icons.json`，給貨架、攤子上的東西用 |
+| `scripts/drafts/` | 還沒定案的草稿，不在自我檢查裡：`plan.py` 灰窯鎮配置圖、`town.py` 灰窯鎮白模、`inn.py` 三層客棧、`shops.py` 一層的鐵鋪和藥鋪（小佔地、多量體的做法） |
 | `scripts/check.py` | 自我檢查（約兩分鐘）。改過 `iso.py` 或 `kit/` 之後一定要跑 |
 
 ## 快速開始
