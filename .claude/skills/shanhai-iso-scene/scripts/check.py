@@ -14,5 +14,6 @@ with tempfile.TemporaryDirectory() as t:
     run([A, 'run', 'o', '3', '--', sys.executable, S, 'out', 'day'], MASK=os.path.join(t, 'm.png'), CAM='400,120')
     run([A, 'run', 'i', '3', '--', sys.executable, S, 'in', 'day'], CAM='400,120')
     run([A, 'fade', 'o', 'i', 'm.png', '1-2', 'f.gif']); g = Image.open(os.path.join(t, 'f.gif')); assert g.n_frames == 3, g.n_frames
+    G = os.path.join(HERE, 'guild.py'); run([G, 'out', 'dusk'], OUT='g.png'); run([G, 'in', 'night'], OUT='h.png', DRAFT='1'); assert mean('g.png') > mean('h.png') > 10
     m = np.array(Image.open(os.path.join(t, 'm.png'))); assert 0.15 < (m > 127).mean() < 0.8, (m > 127).mean()
 print('ok：白天 %.0f、夜雨 %.0f、室內黃昏霧 %.0f' % (d, n, i))
