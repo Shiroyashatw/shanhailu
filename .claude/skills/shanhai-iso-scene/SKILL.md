@@ -67,6 +67,7 @@ OUT=a.png python3 $SK/smithy.py in night       # 室內夜景，指定檔名
 | `blob_shadow(c, r, rx, ry, hgt)` | 登記一個擋光的東西，讓小圖也有影子 |
 | `newid(outline)` | 拿一個物件編號。`outline=True` 的東西會描深色外框 |
 | `EMIS.add(編號)` | 把這個東西標成自己會發光（燈籠） |
+| `MARK.add(編號)` | 把這個東西標成「標示物」：夜裡、霧裡照樣看得到原本的顏色，但不照亮四周（採集點） |
 | `mover(路線, 靜止位置)` / `hand_lantern(c, r, z, flip)` | 照 `STEP` 一格一格走／提著走的燈 |
 | `sway(a, 幅度, 相位, 快慢, hang)` | 讓小圖隨風擺（樹是上面擺、掛的布是下面擺） |
 | `vnoise(x, y, seed)` / `hsh(a, b)` | 平滑雜訊／整數雜湊，做斑駁、草斑、落葉用 |
@@ -84,7 +85,7 @@ OUT=a.png python3 $SK/smithy.py in night       # 室內夜景，指定檔名
 | `kit/shell.py` | 建築的殼：`room()` 切開的室內牆＋門柱＋地板（回傳值直接展開給 `render`）；`gable_roof()` 人字屋頂（`ROOFS` 有藍瓦、綠瓦金脊、灰瓦、草頂；`ns=True` 屋脊南北向；回傳屋脊高、簷口、`roofs` 那一筆）；`doorway()` 在牆貼圖上開門；`plaque()` 匾；`banner()` 幌子 |
 | `kit/furniture.py` | `shelf` 貨架、`cabinet` 抽屜櫃、`counter` 櫃檯、`table`、`stool`、`bench`、`cloth_table` 展示檯、`bed`、`stairs`、`woodpile`。`face='s'` 正面朝南、`'e'` 朝東 |
 | `kit/props.py` | 燭台、壁燈、算盤、天平、箱子、葫蘆（小圖）；`floor_lamp`、`hang_lantern`、`lion`、`tray`、`smoke`、`steam`、`flag`、`cart` |
-| `kit/nature.py` | `tree`、`tufts`、`reeds` 蘆葦、`dead_tree` 枯樹、`log`、`rock`、`bones` 白骨、`fireflies` 螢火。這裡都是**裝飾** |
+| `kit/nature.py` | `tree`（城鎮的樹）、`tufts`、`reeds` 蘆葦、`dead_tree` 野外的樹（用程式長出來，每棵不同；`leaf` 調高就有葉子）、`log`、`rock`、`bones` 白骨、`fireflies` 螢火。這裡都是**裝飾** |
 | `kit/terrain.py` | `tilemap()` 字元地圖、`marsh()` 不規則水面、`mud_tex()` 泥地、`deep()` 深水 |
 | `kit/gather.py` | `node()` 採集點（毒藤、沼鐵、神骨、蛭跡）、`stands()` |
 | `kit/stilt.py` | `boardwalk` 棧道與平台、`stilt_house` 高腳屋、`pole` 標竿、`punt` 平底船；`DECKS` |
@@ -108,6 +109,10 @@ OUT=a.png python3 $SK/smithy.py in night       # 室內夜景，指定檔名
 - **棧道、平台**用 `boardwalk()`，會記在 `DECKS`。高過 5 px 的平台要用幾段遞升的短棧道當台階。平台上有屋子時，平台用 `walk=False`，再把屋前、屋側能走的那幾條自己加進 `DECKS`。
 - **動線**：`walk_check(起點, dict(目標, **stands()), blockf=deep(F), free=DECKS)`。設定上「到不了」的地方（只能坐船的小島）也要檢查，寫一行 `assert not WALK[0][…]`。
 
+- **營火不放在地圖上**。地圖大了，玩家不會特地走去某個點才生火；規則是乾地上隨時能生。只有要營造氣氛（別人的營地）才畫。
+- **棚子不是屋子**：只有柱子和頂、三面敞開的東西（草棚、攤子）用柱子＋一片平頂來做，不要用 `gable_roof`，不然會變成一個貼在地上的屋頂。
+- **小圖不要放大超過兩倍**。大的東西（樹）直接照原生解析度畫，或像 `tree_img()` 那樣用程式長；把小格子圖放大四倍會一塊一塊的，和旁邊的東西不搭。
+
 ### 採集點
 
 用 `node(種類, c, r, left=剩幾份)`。規矩（寫新種類時照著來）：
@@ -115,6 +120,7 @@ OUT=a.png python3 $SK/smithy.py in night       # 室內夜景，指定檔名
 1. **每種資源一個固定輪廓＋一個識別色**：毒藤紫、沼鐵鏽橘、神骨帶青的亮白、蛭跡暗紅。裝飾物（`nature.py`）不准用這些顏色——裝飾的白骨是髒灰白，裝飾的枯樹上沒有紫色。
 2. **剩幾份畫幾份**，採光了識別色整個消失、只剩底座（枯樹、石頭、挖過的坑）。
 3. **腳下一圈亮環**（採光了沒有），旁邊留一格站的位置；`stands()` 把每個站位交給 `walk_check`。
+   亮環和資源本身掛在 `MARK` 裡：不吃夜色、不吃霧，底座和周圍照常變暗，所以**越暗、霧越大反而越顯眼**。其他要讓玩家一眼看到的東西也可以這樣做：`MARK.add(物件編號)`。
 4. **不要被擋住**：高的東西（樹、屋）擺在採集點的北邊或西邊。有風險的採集點擺在風險旁邊（毒藤在深水邊、蛭跡在淺灘裡），讓玩家從位置就看得出代價。
 5. 一個畫面（796×520）裡能互動的東西不超過五、六個。
 

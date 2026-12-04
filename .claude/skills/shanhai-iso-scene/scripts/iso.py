@@ -12,7 +12,7 @@ import sys, os, json
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-TIME = ([a for a in sys.argv if a in ('day', 'dusk', 'night')] or [os.environ.get('TIME', 'day')])[0]; NIGHT = TIME != 'day'; EMIS = set(); BOXES = []; U = 64; W, H = [int(v) for v in os.environ.get('SIZE', '796x520').split('x')]
+TIME = ([a for a in sys.argv if a in ('day', 'dusk', 'night')] or [os.environ.get('TIME', 'day')])[0]; NIGHT = TIME != 'day'; EMIS = set(); MARK = set(); BOXES = []; U = 64; W, H = [int(v) for v in os.environ.get('SIZE', '796x520').split('x')]
 FR = int(os.environ.get('FR', '0')); NF = int(os.environ.get('NF', '36')); WX = os.environ.get('WX', 'clear'); STEP = float(os.environ.get('STEP', '-1')); OUTF = os.environ.get('OUT'); ANIM = 'FR' in os.environ
 PH = 2 * np.pi * FR / NF; HL = []; WATERS = []; HMAPS = []      # HMAPS＝[f(hm, C0, R0, HS)]：零件（例如不規則水面）要改擋光高度圖時掛在這裡
 WORLD = [float(v) for v in os.environ.get('WORLD', '-8,-8,32,34').split(',')]      # 擋光和動線檢查涵蓋的世界範圍：c 起點、r 起點、寬幾格、深幾格
@@ -442,6 +442,7 @@ def render(lights, path=None, inside=None, blockers=(), roofs=(), eaves=(), aged
     em = win | np.isin(oid, list(EMIS)) | (fire & ((Lm.sum(-1) > 0.8) | fbox))
     if TIME == 'day': em &= ~np.isin(oid, list(EMIS))
     lit[em] = out[em]
+    mk = np.isin(oid, list(MARK)); lit[mk] = np.maximum(lit[mk], out[mk] * 0.92)      # 標示物（採集點）：再暗也看得到原本的顏色，但不像燈那樣照亮四周
     # 發光暈：發光的像素往外暈開幾格
     e = em.astype(np.float32); cs = np.cumsum(np.cumsum(np.pad(e, 9), 0), 1); rr_ = 8
     blur = (cs[2 * rr_ + 1:, 2 * rr_ + 1:] - cs[:-2 * rr_ - 1, 2 * rr_ + 1:] - cs[2 * rr_ + 1:, :-2 * rr_ - 1] + cs[:-2 * rr_ - 1, :-2 * rr_ - 1])[:H, :W] / float((2 * rr_ + 1) ** 2)
@@ -465,7 +466,7 @@ def render(lights, path=None, inside=None, blockers=(), roofs=(), eaves=(), aged
     if WX == 'fog':
         fogc = np.array({'day': (206, 210, 214), 'dusk': (196, 164, 150), 'night': (52, 64, 96)}[TIME], np.float32)
         ff = 0.20 + 0.34 * vnoise(cw_ * 0.4 + 1.2 * np.cos(PH), rw_ * 0.4 + 1.2 * np.sin(PH), 3) + 0.16 * (1 - YY / float(H))
-        ff = ff * (1 - 0.55 * np.clip(zt / 5.0, 0, 1)) * (1 - 0.5 * np.clip(Lm.max(-1), 0, 1)); ff = np.where(em, ff * 0.35, ff)
+        ff = ff * (1 - 0.55 * np.clip(zt / 5.0, 0, 1)) * (1 - 0.5 * np.clip(Lm.max(-1), 0, 1)); ff = np.where(em, ff * 0.35, ff); ff = np.where(mk, ff * 0.15, ff)
         ff = np.floor(np.clip(ff, 0, 0.8) * 9 + bay * 0.999) / 9.0
         out = out * (1 - ff[..., None]) + fogc * ff[..., None]
     out = np.clip(out, 0, 255)

@@ -56,7 +56,14 @@ boardwalk(22.0, 26.4, 6.0, 8.6, 14, walk=False); DECKS.extend([(22.0, 26.4, 7.7,
 RF1 = stilt_house(21.1, 24.1, 0.7, 2.3, door=0.45); RF2 = stilt_house(22.3, 25.0, 6.3, 7.7, door=0.3)
 # ---------- 渡口的棧橋、草棚小島 ----------
 boardwalk(1.6, 5.3, 16.3, 17.0)
-RF3 = stilt_house(24.2, 25.6, 16.7, 17.7, z=2, wh=26, door=0.3, win=False)
+# 草棚：四根柱子撐一片草頂、北面一道蘆葦牆，三面敞開（不是屋子，所以沒有屋脊和牆）
+SC0, SC1, SR0, SR1 = 24.1, 25.9, 16.9, 18.0
+wl = planks(58, 24, BAM, 5, True, None, 3); rect(wl, 0, 5, 58, 7, '#5c4a30'); rect(wl, 0, 15, 58, 17, '#5c4a30'); box(SC0, SC1, SR0, SR0 + 0.08, 0, 24, hx('#6a5c40'), wl, hx('#4a3f2a'))
+for cc, rr in ((SC0, SR0), (SC1 - 0.1, SR0), (SC0, SR1 - 0.1), (SC1 - 0.1, SR1 - 0.1)): box(cc, cc + 0.1, rr, rr + 0.1, 0, 34, hx('#9a8a66'), hx('#6a5c40'), hx('#3a3020'))
+def thatch_top(c, r): k = hsh(c // 3, r // 9) % 5; return np.where(((r % 9 < 1) | (k == 0))[..., None], hx('#74663f'), np.where((k == 1)[..., None], hx('#b0a078'), hx('#9a8a66')))
+fr = img(80, 7, '#8a7a52'); rect(fr, 0, 0, 80, 1, '#b0a078')
+for x in range(0, 80, 3): rect(fr, x, 4 + (x // 3) % 3, x + 1, 7, '#4a3f2a')      # 草頂邊緣參差的草穗
+box(SC0 - 0.25, SC1 + 0.25, SR0 - 0.2, SR1 + 0.25, 34, 41, thatch_top, fr, fr * 0.72, shadow=False)
 
 if not DRAFT:
     # --- 標竿路：一左一右插到沼心；上岸的地方兩根並排、布條特別長、掛燈 ---
@@ -72,11 +79,11 @@ if not DRAFT:
                            ('spine', 14.7, 17.4, False), ('spine', 9.6, 15.6, True), ('long', 12.6, 14.3, False), ('long', 18.6, 16.3, True), ('long', 15.2, 18.1, False), ('ribs', 8.4, 14.9, True), ('skull', 19.9, 15.4, False), ('long', 10.9, 17.5, True)):
         bones(cc, rr, k, -WZ, fl)
     bones(16.8, 14.4, 'skull'); bones(13.6, 15.4, 'long')
-    # --- 北岸：營地的石圈、半沉的枯木（柴）、沖上岸的破船板（翻找處）、枯樹 ---
-    for a in range(0, 360, 60): rock(10.0 + 0.36 * np.cos(np.radians(a)), 3.3 + 0.36 * np.sin(np.radians(a)), a // 60)
+    # --- 北岸：半沉的枯木（柴）、沖上岸的破船板（翻找處）；樹有枯的也有還活著的。營火不放在地圖上：玩家在乾地上隨時可以自己生 ---
     log(10.9, 3.5); log(12.2, 4.7, -WZ, True)
     for i, (cc, rr) in enumerate(((16.3, 3.6), (16.7, 3.9), (16.5, 4.2))): box(cc, cc + 0.7, rr, rr + 0.14, 0, 3 + i, plank_top(cc, rr, True, cs=('#8a7a52', '#74663f', '#6a5c40'), gap='#3a3020', pw=5), hx('#5c4a30'), hx('#3a3020'))
-    dead_tree(11.5, 1.0, True); dead_tree(17.0, 0.6); dead_tree(16.4, 14.1, True); dead_tree(1.0, 20.2); dead_tree(9.4, 22.6, True); dead_tree(20.5, 22.8)
+    dead_tree(11.5, 1.0, True, leaf=0.7); dead_tree(17.0, 0.6); dead_tree(16.4, 14.1, True, h=64); dead_tree(1.0, 20.2, leaf=0.6); dead_tree(9.4, 22.6, True); dead_tree(20.5, 22.8, leaf=0.5, h=70)
+    dead_tree(6.0, 0.7, leaf=0.8); dead_tree(14.6, 0.3, True, h=60); dead_tree(0.5, 9.2, h=66); dead_tree(1.1, 11.4, True, leaf=0.6); dead_tree(4.2, 21.8, h=56); dead_tree(24.2, 23.5, True, leaf=0.7); dead_tree(26.3, 16.6, h=46, moss=0.9)
     # --- 水寨上的東西：貨、魚簍、晾著的網、燈竿、繫著的船 ---
     crate(20.9, 2.5, 0.6, 14, 14, 1); crate(21.0, 2.6, 0.45, 10, 28, 2); cyl(21.9, 3.05, 20, 14, *BARREL, hoops=[3, 11], z=14)
     for cc, rr in ((24.5, 3.0), (24.85, 2.75)): sprite(icon('basket'), cc, rr, 14, dy=2)
@@ -93,7 +100,7 @@ if not DRAFT:
     pole(5.2, 16.35, 46, False, TIME != 'day', -WZ, 0.7)
     if TIME != 'day': punt(3.5, 17.15, WZ, True)
     # --- 草棚小島：一地的瓦罐（夜裡罐縫透綠光） ---
-    for i, (cc, rr) in enumerate(((23.6, 17.5), (24.0, 18.2), (24.7, 18.5), (25.9, 17.2), (26.2, 18.0), (25.3, 18.9), (23.5, 18.6))):
+    for i, (cc, rr) in enumerate(((24.5, 17.3), (25.0, 17.55), (25.5, 17.3), (24.75, 17.8), (23.6, 17.9), (24.2, 18.6), (25.7, 18.7), (26.4, 17.7))):
         cyl(cc, rr, 12 + (i % 3) * 2, 7 + (i % 2) * 3, ['#6a5c40', '#5c4a30', '#463826', '#3a3020', '#2a2622'], ['#2a2622', '#463826', '#3a3020'], None, 0, False)
         if TIME != 'day': EMIS.add(sprite(np.array([[0x8cc4a2, 0x5a9a7c]], np.int64), cc, rr, 6, bias=6.0))
     # --- 蘆葦：西岸最密，其他岸邊零星 ---
@@ -104,11 +111,11 @@ if not DRAFT:
     fireflies([(3.0, 15.0), (4.4, 18.2), (8.0, 14.4), (12.4, 13.0), (18.2, 12.6), (22.0, 9.4), (16.0, 6.0), (10.8, 16.8), (20.6, 17.8), (6.6, 6.0)])
 
 # ---------- 動線：從西邊的土堤路進來，每個地方、每個採集點都要走得到；草棚小島要「走不到」（只能坐船） ----------
-walk_check((0.6, 2.2), dict({'北岸營地': (8.9, 3.2), '貨棚門口': (22.5, 2.8), '竹樓門口': (23.4, 8.1), '標竿路中段': (14.4, 8.0), '骨層乾地': (15.4, 15.3), '渡口棧橋': (4.8, 16.65)}, **stands()), blockf=deep(F), free=DECKS)
+walk_check((0.6, 2.2), dict({'貨棚門口': (22.5, 2.8), '竹樓門口': (23.4, 8.1), '標竿路中段': (14.4, 8.0), '骨層乾地': (15.4, 15.3), '渡口棧橋': (4.8, 16.65)}, **stands()), blockf=deep(F), free=DECKS)
 # shortcut: free 會把平台上的箱子、燈竿也算成能走；要拿這張格子當遊戲的碰撞圖時，再把平台上的障礙另外扣掉
 assert not WALK[0][int((18.4 + 6) * 8), int((25.0 + 6) * 8)], '草棚小島不該走得到（設定上只有船能到）'
 
 WARM = (1.0, 0.8, 0.45)
 NL = [(22.5, 2.75, 36, WARM, 4.2, 1.5), (23.3, 8.1, 36, WARM, 4.2, 1.5), (20.0, 2.0, 46, WARM, 4.0, 1.3), (25.3, 3.5, 66, WARM, 4.5, 1.3), (26.3, 8.7, 66, WARM, 4.5, 1.3),
       (14.5, 13.5, 52, WARM, 4.5, 1.4), (5.2, 16.55, 48, WARM, 4.5, 1.4), (5.7, 17.75, 10, WARM, 3.0, 1.0), (24.9, 18.1, 14, (0.45, 0.95, 0.6), 3.4, 1.0)]
-render([] if DRAFT else NL, roofs=[RF1['roofs'], RF2['roofs'], RF3['roofs']], bounds=(-1, 29, -1, 25))
+render([] if DRAFT else NL, roofs=[RF1['roofs'], RF2['roofs']], bounds=(-1, 29, -1, 25))
