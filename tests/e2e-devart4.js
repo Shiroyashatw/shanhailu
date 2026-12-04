@@ -5,6 +5,7 @@
  *   主角走到房子後面被擋住／站在空地看得到、夜裡換夜景、走到門口再進屋（不帶 fx=0）、
  *   鎮內打通：棚戶併進鎮上（兩間矮屋直接點、空地的小選單，不換地點；世界地圖不列棚戶；人在棚戶的舊存檔照舊）、
  *   自己走：WASD／方向鍵、撞牆沿著滑、點空地走過去、不花時間、在建築裡不動；鎮上的店用新的買賣視窗、
+ *   場景上沒有名牌、建築不能點：走到門口／攤前／人旁邊，頭上出現提示，按 E 或點提示才用；左下角是小地圖（建築名字、主角位置），勢力改從右下角的鈕看、
  *   進建築：首頁卡片底下墊那一棟的室內（屋頂拿掉、主角與掌櫃看得到）、子頁不墊、鎮衙（一進去就是委託榜）不墊、室內圖載不到只是不墊、
  *   委託板在鎮衙門樓外：點鎮衙走到板子前就看委託；早市（05:00–10:00）：攤子疊上去、多四個人、攤子佔的格子走不過去，過了十點收掉、
  *   世界地圖只剩灰窯鎮一個點（人在別處時不限制）、圖載不到就退回原本那一套；console 0 error。 */
@@ -23,6 +24,10 @@ function check(name, ok, detail) {
 }
 const isoState = (page) => page.evaluate(() => window.SHL_ISO.state());
 const waitIso = (page) => page.waitForSelector('[data-testid=isostage]', { timeout: 15000 });
+// 走到那個東西旁邊（站位上），點頭上的提示
+const stand = (page, id, dc) => page.evaluate(([id, dc]) => { const T = window.SHL_ISO._t, t = T.near(true).find((x) => x.id === id); T.place(t.to[0] + (dc || 0), t.to[1]); }, [id, dc]);
+const use = async (page, id) => { await stand(page, id); await page.click('[data-testid="iso-act-' + id + '"]'); };
+const acts = (page) => page.evaluate(() => Array.from(document.querySelectorAll('.isoact')).map((e) => e.textContent));
 const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G.state; S.t = Math.floor(S.t / 1440) * 1440 + hour * 60; G._k.emit(); }, hour);
 
 (async () => {
@@ -45,7 +50,17 @@ const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G
   check('灰窯鎮換成斜視角底圖', st && st.area === 'huiyao' && st.view === 'town' && st.phase === 'day', st && { area: st.area, phase: st.phase, cam: st.cam });
   const ids = ['hy_market', 'hy_inn', 'hy_apoth', 'hy_smith', 'hy_board', 'hy_shrine', 'hy_leather', 'hy_butcher', 'hy_veg', 'hy_fish', 'gd12_0', 'gd12_1'];   // 開局是早上八點，早市三攤還在；棚戶的小攤、通鋪併在鎮上
   const have = await page.evaluate((ids) => ids.filter((id) => !!document.querySelector('[data-testid="bld-' + id + '"]')).length + (document.querySelector('[data-testid=bld-gate]') ? 1 : 0), ids);
-  check('七棟建築、早市三攤、棚戶兩間與出口的可點框都在', have === 13 && st.blds.length === 12, have);
+  check('七棟建築、早市三攤、棚戶兩間與出口都在（規則照舊，只是場景上不顯示）', have === 13 && st.blds.length === 12, have);
+  // 場景上沒有名牌；左下角是小地圖；勢力改從右下角的鈕看
+  const ui0 = await page.evaluate((ids) => { const m = document.querySelector('[data-testid=minimap]'), r = m && m.getBoundingClientRect(), L = Array.from(m ? m.querySelectorAll('.mml') : []), R = L.map((e) => e.getBoundingClientRect());
+    return { shown: Array.from(document.querySelectorAll('.plan .bld, .plan .isosite')).filter((e) => e.offsetParent).length, acts: document.querySelectorAll('.isoact').length, mini: !!m && Math.round(r.left) + ',' + Math.round(r.top) + ',' + Math.round(r.width) + ',' + Math.round(r.height),
+      miss: ids.concat('gate', 'gd12').filter((id) => !m.querySelector('[data-testid="mini-' + id + '"]')), names: L.map((e) => e.textContent).join(),
+      out: R.filter((q) => q.left < r.left || q.right > r.right || q.top < r.top || q.bottom > r.bottom).length, lap: R.filter((a, i) => R.some((b, j) => j > i && a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5)).length,
+      pc: !!document.querySelector('[data-testid=mini-pc]'), reps: !!document.querySelector('[data-testid=reps]'), fac: !!document.querySelector('[data-testid=sys-faction]') }; }, ids);
+  check('場景上沒有名牌、沒有可點的建築框；還沒走近就沒有提示', ui0.shown === 0 && ui0.acts === 0, ui0);
+  check('左下角是小地圖：十四個名字都在框裡、互不相疊，有主角的點', ui0.mini === '13,555,228,124' && ui0.miss.length === 0 && /石記鐵鋪/.test(ui0.names) && /出口/.test(ui0.names) && ui0.out === 0 && ui0.lap === 0 && ui0.pc, ui0);
+  await page.click('[data-testid=sys-faction]'); const fo = await page.evaluate(() => window.SHL.state.overlay); await page.keyboard.press('Escape');
+  check('勢力從左下角搬走：右下角多一顆「勢力」鈕，點了看勢力總覽', !ui0.reps && ui0.fac && fo === 'faction', { reps: ui0.reps, fo });
   await shot(page, 'devart4-01-town-day');
   // 站位、門口、出口、人站的位置都在可走格上，而且從鎮中心走得到
   const reach = await page.evaluate(() => {
@@ -62,9 +77,19 @@ const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G
   const hid = await page.evaluate(() => { const T = window.SHL_ISO._t, A = T.AREA.huiyao, o = []; Object.keys(A.npcs).map((n) => [n, A.npcs[n]]).concat(A.seats.map((s, i) => ['備用位 ' + i, s]), Object.keys(A.spots).map((s) => ['站位 ' + s, A.spots[s].stand])).forEach(([k, p]) => { const v = T.place(p[0], p[1]); if (v < 0.9) o.push(k + ' ' + v.toFixed(2)); }); return o; });
   check('有名字的人與站位都沒被房子擋住', hid.length === 0, hid);
   await page.evaluate(() => { const T = window.SHL_ISO._t, s = T.AREA.huiyao.spots.huiyao.stand; T.place(s[0], s[1]); });
-  // 點建築照舊進去；出來站在門口
-  await page.click('[data-testid="bld-hy_smith"]');
-  check('點鐵鋪照舊進建築面板', await page.evaluate(() => window.SHL.state.townTab === 'hy_smith'));
+  // 建築不能點：點鎮衙的牆（那一棟正中間、離地 40 px 的那個像素），人不動、也不進去；隔得遠按 E 沒有用
+  const rb = await page.evaluate(() => { const T = window.SHL_ISO._t, A = T.AREA.huiyao, b = A.blds.hy_board, c = (b[1] + b[2]) / 2, r = (b[3] + b[4]) / 2, q = T.mapXY(A, c, r, T.hAt(A, c, r) + 40), s = window.SHL_ISO.state(); return [q[0] - s.cam[0], q[1] - s.cam[1]]; });
+  const sb0 = await page.locator('[data-testid=isostage]').boundingBox(), k0 = sb0.width / 796;
+  await page.mouse.click(sb0.x + rb[0] * k0, sb0.y + rb[1] * k0); await page.keyboard.press('e');
+  const far = await page.evaluate(() => ({ tab: window.SHL.state.townTab, at: window.SHL_ISO.state().at }));
+  check('點建築、隔得遠按 E：人不動、不進去', !far.tab && rb[0] > 10 && rb[0] < 786 && rb[1] > 50 && rb[1] < 510 && Math.hypot(far.at[0] - 30, far.at[1] - 25.2) < 0.01, { far, rb });
+  // 走到鐵鋪門口：頭上出現提示，小地圖上那個名字亮起來；按 E 進去
+  await stand(page, 'hy_smith');
+  const nr = await page.evaluate(() => ({ acts: Array.from(document.querySelectorAll('.isoact')).map((e) => e.textContent), on: Array.from(document.querySelectorAll('[data-testid=minimap] .mml.on')).map((e) => e.textContent) }));
+  check('走到鐵鋪門口：出現「E 石記鐵鋪」的提示，小地圖上的名字亮起來', nr.acts.join() === 'E石記鐵鋪' && nr.on.join() === '石記鐵鋪', nr);
+  await shot(page, 'devart4-12-prompt');
+  await page.keyboard.press('e');
+  check('按 E：照舊進建築面板', await page.evaluate(() => window.SHL.state.townTab === 'hy_smith'));
   // 進建築：首頁卡片底下是那一棟的室內
   await page.waitForSelector('.bpbody [data-testid=isostage]', { timeout: 15000 }); st = await isoState(page);
   const ins = await page.evaluate(() => { const b = document.querySelector('.bpbody'), s = b.querySelector('[data-testid=isostage]'), r = s.getBoundingClientRect(), c = Array.from(b.querySelectorAll('.bpcard')).map((e) => e.getBoundingClientRect().bottom); return { pin: s.querySelector('.isoin').src.split('/').pop(), on: s.classList.contains('in'), cards: c.length, under: r.top >= Math.max(...c) - 1, h: Math.round(r.height), face: !!document.querySelector('[data-testid=bp-face]') }; });
@@ -83,9 +108,9 @@ const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G
   check('出來站在鐵鋪門口', Math.hypot(st.at[0] - 3.9, st.at[1] - 22.45) < 0.6, st.at);
   await shot(page, 'devart4-02-smith-door');
   // 委託板在鎮衙門樓外：點鎮衙是走到板子前，直接看委託（不進正堂）
-  await page.click('[data-testid="bld-hy_board"]'); await page.waitForSelector('[data-testid=bp-body][data-sub=quest]');
+  await use(page, 'hy_board'); await page.waitForSelector('[data-testid=bp-body][data-sub=quest]');
   await page.evaluate(() => { const G = window.SHL; G.state.townTab = null; G._k.emit(); }); await waitIso(page); st = await isoState(page);
-  check('點鎮衙：站到門樓外的委託板前', Math.hypot(st.at[0] - 29, st.at[1] - 31.7) < 0.3 && st.vis > 0.9, { at: st.at, vis: st.vis });
+  check('鎮衙：走到門樓外的委託板前就看委託', Math.hypot(st.at[0] - 29, st.at[1] - 31.7) < 0.3 && st.vis > 0.9, { at: st.at, vis: st.vis });
   await shot(page, 'devart4-08-board');
   // 早市：清晨到上午廣場南側多肉攤、菜攤、魚攤和五個人；三攤都是能買賣、能偷的店
   await at(page, 7); await page.waitForFunction(() => { const r = document.querySelector('[data-testid=isostage]'); return r && r.classList.contains('mk') && /in_morning_dusk\.png$/.test(r.querySelector('.isomk').src); }, null, { timeout: 15000 }); st = await isoState(page);
@@ -93,9 +118,9 @@ const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G
   check('清晨七點：早市擺出來（清晨用黃昏那一張）、多五個人', st.market === 5 && mk.on && st.figs >= 5, Object.assign({ figs: st.figs }, mk));
   check('攤子佔的格子走不過去、攤子前面走得到；五個人站的地方都看得到', !mk.stall && mk.front && mk.seen.every((v) => v > 0.5), mk);
   await page.evaluate(() => { const T = window.SHL_ISO._t; T.place(36.3, 33.4); }); await shot(page, 'devart4-09-morning');
-  await page.click('[data-testid="bld-hy_fish"]'); await page.waitForSelector('[data-testid=bp-body][data-sub=home]');
+  await use(page, 'hy_fish'); await page.waitForSelector('[data-testid=bp-body][data-sub=home]');
   const fs1 = await page.evaluate(() => ({ tab: window.SHL.state.townTab, who: document.querySelector('.bpwho').textContent, cards: Array.from(document.querySelectorAll('.bpcard')).map((e) => e.dataset.bpk), stock: ['hy_butcher', 'hy_veg', 'hy_fish'].map((b) => (window.SHL.state.shops[b] || []).length) }));
-  check('點魚攤：進買賣面板，有「買賣」和「暗處」，三攤都有貨', fs1.tab === 'hy_fish' && /老何/.test(fs1.who) && fs1.cards.join() === 'shop,dark' && fs1.stock.every((n) => n > 0), fs1);
+  check('魚攤：進買賣面板，有「買賣」和「暗處」，三攤都有貨', fs1.tab === 'hy_fish' && /老何/.test(fs1.who) && fs1.cards.join() === 'shop,dark' && fs1.stock.every((n) => n > 0), fs1);
   await page.click('.bpcard[data-bpk=dark]'); await page.click('[data-testid=bp-body] button:has-text("偷東西")'); await page.waitForSelector('[data-testid=overlay-black] [data-a=black]');
   check('攤子上的貨偷得到（偷東西的視窗列出河魚）', /河魚/.test(await page.evaluate(() => document.querySelector('[data-testid=overlay-black]').textContent)));
   await page.click('[data-testid=overlay-black] [data-a=overlay]'); await shot(page, 'devart4-10-stall');
@@ -127,17 +152,18 @@ const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G
   await page.evaluate(() => { const G = window.SHL; G.enterHere(); }); await waitIso(page);
   // 鎮內打通：棚戶是鎮上的一塊，不換地點
   const S0 = () => page.evaluate(() => { const S = window.SHL.state; return { loc: S.loc, scene: S.scene, tab: S.townTab, ov: S.overlay, t: S.t, home: S.siteHome && S.siteHome.home, wood: window.SHL.countItem('wood') }; });
-  const tags = await page.evaluate(() => ({ spots: document.querySelectorAll('.plan [data-a=spot]').length, site: !!document.querySelector('[data-testid=iso-site-gd12]') }));
-  check('鎮上沒有換地點的牌子，只有棚戶空地一顆', tags.spots === 0 && tags.site, tags);
-  await page.click('[data-testid=iso-site-gd12]'); await page.waitForSelector('[data-testid=iso-camp]');
+  await stand(page, 'gd12');
+  const tags = { spots: await page.evaluate(() => document.querySelectorAll('.plan [data-a=spot]').length), acts: await acts(page) };
+  check('鎮上沒有換地點的牌子；走到棚戶的空地：空地、小攤、通鋪三個提示', tags.spots === 0 && tags.acts.slice().sort().join() === ['E窯工棚戶', '棚戶小攤', '棚戶通鋪'].sort().join(), tags);
+  await page.click('[data-testid=iso-act-gd12]'); await page.waitForSelector('[data-testid=iso-camp]');
   st = await isoState(page); let g0 = await S0();
   const menu = await page.evaluate(() => Array.from(document.querySelectorAll('[data-testid=iso-camp] button')).map((e) => e.getAttribute('data-testid').slice(9) + (e.classList.contains('off') ? '-' : '')));
-  check('點棚戶的牌子：走到空地、開小選單，人還在灰窯鎮', menu.join() === 'lightFire,cook-,campSleep,wood,look,track' && g0.loc === 'huiyao' && g0.scene === 'town' && Math.hypot(st.at[0] - 8.7, st.at[1] - 13.3) < 0.3, { menu, at: st.at, loc: g0.loc });
+  check('棚戶的空地：開小選單（開著時提示收起來），人還在灰窯鎮', (await acts(page)).length === 0 && menu.join() === 'lightFire,cook-,campSleep,wood,look,track' && g0.loc === 'huiyao' && g0.scene === 'town' && Math.hypot(st.at[0] - 8.7, st.at[1] - 13.3) < 0.3, { menu, at: st.at, loc: g0.loc });
   await shot(page, 'devart4-05-shacks');
   await page.click('[data-testid=iso-camp-wood]'); let g1 = await S0();
   check('撿柴：照棚戶原本的規則花一小時、拿到柴，做完人還在鎮上', g1.t === g0.t + 60 && g1.wood > g0.wood && g1.loc === 'huiyao' && g1.scene === 'town' && !g1.home && !(await page.$('[data-testid=iso-camp]')), g1);
-  await page.click('[data-testid="bld-gd12_0"] > span'); await page.waitForSelector('[data-testid=bp-body]'); g1 = await S0();
-  check('點棚戶小攤：直接開它的面板（借棚戶的情境，沒有趕路）', g1.tab === 'gd12_0' && g1.home === 'huiyao' && g1.t === g0.t + 60, g1);
+  await use(page, 'gd12_0'); await page.waitForSelector('[data-testid=bp-body]'); g1 = await S0();
+  check('棚戶小攤：直接開它的面板（借棚戶的情境，沒有趕路）', g1.tab === 'gd12_0' && g1.home === 'huiyao' && g1.t === g0.t + 60, g1);
   await page.click('.bpcard[data-a=trade]'); await page.waitForSelector('[data-testid=trade-grid]');
   check('棚戶小攤用新的買賣視窗', (await S0()).ov === 'trade');
   await shot(page, 'devart4-11-trade');
@@ -145,7 +171,7 @@ const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G
   g1 = await S0(); st = await isoState(page);
   check('關掉面板：回到鎮上，站在棚戶的空地上', g1.loc === 'huiyao' && g1.scene === 'town' && !g1.tab && !g1.home && Math.hypot(st.at[0] - 8.4, st.at[1] - 13.3) < 0.3 && st.vis > 0.9, { g1, at: st.at, vis: st.vis });
   // 鎮上的店也用新的買賣視窗
-  await page.click('[data-testid="bld-hy_market"] > span'); await page.waitForSelector('.bpbody [data-testid=isostage]', { timeout: 15000 });
+  await use(page, 'hy_market'); await page.waitForSelector('.bpbody [data-testid=isostage]', { timeout: 15000 });
   await page.click('.bpcard[data-a=trade]'); await page.waitForSelector('[data-testid=trade-grid]');
   check('天星分號：買賣卡開新的買賣視窗', (await S0()).ov === 'trade' && (await page.$$('[data-testid^=trade-good-]')).length > 5);
   await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await waitIso(page);
@@ -154,6 +180,17 @@ const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G
   const gp = async (dx, dy) => { const s = await isoState(page), b = await page.locator('[data-testid=isostage]').boundingBox(), k = b.width / 796; await page.mouse.click(b.x + (s.pc.x + 16 + dx) * k, b.y + (s.pc.y + 48 + dy) * k); };
   await gp(96, 0); st = await isoState(page);
   check('不演時點空地：直接站到那一點（往畫面右邊 96 px＝東 1.5 格、北 1.5 格）', Math.hypot(st.at[0] - 35.5, st.at[1] - 24.5) < 0.3, st.at);
+  // 有名字的人（晚上七點老礦工在街上）：隔得遠點他＝走到他那裡；在旁邊才有提示、才搭話
+  await at(page, 19); await page.waitForSelector('.plan [data-testid=npc-np_miner]');
+  const np = await page.evaluate(() => { const T = window.SHL_ISO._t, t = T.near(true).find((x) => x.id === 'np_miner'); T.place(t.to[0] + 3, t.to[1] + 0.5); return t.to; });
+  await page.click('[data-testid=npc-np_miner]'); const n1 = await page.evaluate(() => ({ street: window.SHL.state.street || null, at: window.SHL_ISO.state().at, acts: Array.from(document.querySelectorAll('.isoact')).map((e) => e.textContent) }));
+  check('隔得遠點老礦工：不搭話，人走到他那裡，頭上出現提示', !n1.street && Math.hypot(n1.at[0] - np[0], n1.at[1] - np[1]) < 1.6 && n1.acts.join() === 'E老礦工', n1);
+  await page.keyboard.press('e'); const n2 = await page.evaluate(() => window.SHL.state.street);
+  check('在旁邊按 E：搭話', n2 === 'np_miner', n2);
+  await page.evaluate(() => { const G = window.SHL; G.state.street = null; G._k.emit(); }); await at(page, 11);
+  await use(page, 'gate'); const gt = await page.evaluate(() => window.SHL.state.scene);
+  check('走到鎮口按提示：出鎮看地圖', gt === 'map', gt);
+  await page.evaluate(() => { const G = window.SHL; G.enterHere(); }); await waitIso(page);
   // 人已經在棚戶裡的舊存檔：照原本那一套（棚戶畫面、認得棚戶、回得了鎮上）
   const old = await page.evaluate(() => { const G = window.SHL, S = G.state; S.loc = 'gd12'; S.scene = 'wild'; G._k.emit(); const s = window.SHL_ISO.state(); return { here: s && s.here, view: s && s.view, at: s && s.at, known: G.known('gd12'), back: !!document.querySelector('[data-testid=spot-huiyao]') }; });
   check('舊存檔人在棚戶：照舊是棚戶的畫面、站在北坡，回鎮上的牌子還在', old.here === 'gd12' && old.view === 'wild' && Math.hypot(old.at[0] - 8.7, old.at[1] - 13.3) < 0.6 && old.known && old.back, old);
@@ -165,15 +202,15 @@ const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G
   // ---- 3. 不帶 fx=0：走到門口再進屋 ----
   page = await newPage();
   await page.goto(base + '&iso=1'); await waitIso(page);
-  await page.click('[data-testid="bld-hy_board"]');
+  await stand(page, 'hy_board', 1); await page.click('[data-testid=iso-act-hy_board]');   // 站在板子旁邊一格
   const w0 = await page.evaluate(() => ({ walking: window.SHL_ISO.walking(), tab: window.SHL.state.townTab }));
   await page.waitForFunction(() => window.SHL.state.townTab === 'hy_board', null, { timeout: 8000 });
-  check('點鎮衙：主角先走過去，走到才進屋', w0.walking && !w0.tab, w0);
+  check('在委託板旁邊一格按提示：主角先走到板子前，走到才開', w0.walking && !w0.tab, w0);
   await page.evaluate(() => { const G = window.SHL; G.state.townTab = null; G._k.emit(); }); await waitIso(page);
-  await page.click('[data-testid="bld-hy_inn"]'); await page.waitForSelector('.bpbody [data-testid=isostage]', { timeout: 10000 });
+  await use(page, 'hy_inn'); await page.waitForSelector('.bpbody [data-testid=isostage]', { timeout: 10000 });
   const i0 = (await isoState(page)).at;
   await page.waitForFunction(() => { const s = window.SHL_ISO.state(); return s && Math.hypot(s.at[0] - 43, s.at[1] - 20.9) < 0.05; }, null, { timeout: 5000 });
-  check('點客棧：走到門口進屋，再從門口走到櫃台前（不擋操作）', i0[1] > 21.2 && !(await page.evaluate(() => window.SHL_ISO.walking())), i0);
+  check('客棧：從門口進屋，再走到櫃台前（不擋操作）', i0[1] > 21.2 && !(await page.evaluate(() => window.SHL_ISO.walking())), i0);
   // 自己走：WASD／方向鍵、點空地
   const hold = async (k, ms) => { await page.keyboard.down(k); await page.waitForTimeout(ms); await page.keyboard.up(k); await page.waitForTimeout(80); return (await isoState(page)).at; };
   const inPos = await hold('d', 300);
@@ -207,7 +244,7 @@ const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G
   page = await newPage();
   await page.route('**/img/iso/*_in_*', (r) => r.abort());
   await page.goto(base + '&iso=1&fx=0'); await waitIso(page);
-  await page.click('[data-testid="bld-hy_inn"]'); await page.waitForSelector('[data-testid=bp-body]'); await page.waitForTimeout(400);
+  await use(page, 'hy_inn'); await page.waitForSelector('[data-testid=bp-body]'); await page.waitForTimeout(400);
   const nb = await page.evaluate(() => ({ on: window.SHL_ISO.on(), stage: !!document.querySelector('[data-testid=isostage]'), cards: document.querySelectorAll('.bpcard').length, info: !!document.querySelector('[data-testid=bp-info]') }));
   check('室內的圖載不到：建築面板照原本、整套不關', nb.on && !nb.stage && nb.cards === 3 && nb.info, nb);
   await page.close();

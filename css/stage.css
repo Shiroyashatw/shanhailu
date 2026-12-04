@@ -246,11 +246,23 @@
 .lci .bld { z-index: auto; }
 .lci .bld > span { z-index: 3; }
 .lci .bld:hover { border-color: transparent; background: none; }
-.lci .bld.far > span { border-style: dashed; top: -10px; }
-.lci .bld.far > span::before { content: attr(data-dir); color: var(--gold); margin-right: -2px; }
+.lci.lc .bld { display: none; }   /* 鎮上：場景上不放名牌、建築不能點（名字在左下角的小地圖，走近才有提示） */
 .lci .lc-layer { z-index: 1; }
 .lci .walkers { z-index: 3; }
-.lci .isosite { position: absolute; z-index: 3; height: 26px; transform: translateX(-50%); white-space: nowrap; font-family: var(--serif); background: rgba(236, 229, 212, .9); color: #1e1b17; border-color: rgba(43, 38, 32, .6); }   /* 併進鎮上的小地點（棚戶）的牌子：點了走到那塊空地、開小選單 */
+/* 走近了才出現的提示（主角頭上；第一個可以按 E） */
+.lci .isoacts { position: absolute; z-index: 5; display: flex; flex-direction: column; gap: 2px; align-items: center; transform: translate(-50%, -100%); }
+.lci .isoact { height: 26px; padding: 0 8px; white-space: nowrap; font-family: var(--serif); background: rgba(236, 229, 212, .94); color: #1e1b17; border-color: rgba(43, 38, 32, .6); }
+.lci .isoact:hover { border-color: #a8332a; color: #a8332a; }
+.lci .isoact kbd { display: inline-block; min-width: 14px; margin-right: 5px; padding: 0 2px; font: 700 11px/14px var(--mono, monospace); text-align: center; color: #ece5d4; background: #2b2620; border-radius: 2px; }
+/* 左下角的小地圖（js/ui_localiso.js mini）：底圖縮小壓暗、建築的名字、主角的位置 */
+.minimap { overflow: hidden; }
+.minimap .mmbg { position: absolute; background-size: 100% 100%; filter: brightness(.6) saturate(.75); }
+.minimap svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.minimap svg line { stroke: rgba(236, 229, 212, .5); stroke-width: 1; }
+.minimap svg circle { fill: #ece5d4; }
+.minimap .mml { position: absolute; height: 12px; line-height: 12px; font-size: 10px; text-align: center; white-space: nowrap; color: #ece5d4; background: rgba(18, 16, 13, .74); }
+.minimap .mml.on { color: #1e1b17; background: var(--gold); }
+.minimap .mmpc { position: absolute; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: #e0523c; box-shadow: 0 0 0 1px #fff6e0; }
 .lci .o3menu { z-index: 6; }
 /* 進建築：建築面板首頁的卡片底下墊那一棟的室內（.isoin 疊在底圖上＝屋頂淡掉）；「這裡」的說明收到右邊一欄 */
 .isomap .isoin, .isomap .isomk { position: absolute; opacity: 0; transition: opacity .35s; }   /* .isomk＝早市的攤子、.isoin＝室內 */

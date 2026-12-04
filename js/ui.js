@@ -123,14 +123,17 @@
     }
     h += '</div>';
     // 勢力聲望（原小地圖的位置）：勢力會越來越多，所以做成可捲動的精簡清單，聲望高的排前面；點開看全部
-    const fs = G.knownFactions().sort((a, b) => G.repOf(b) - G.repOf(a));
-    h += '<div class="lhead" style="top:546px" data-a="overlay" data-v="faction"><span class="lbl"><b>勢力 ' + fs.length + '</b></span><span class="sub lnk">點開看全部</span></div><div class="reps" data-testid="reps">';
+    // 斜視角場景開著的地方：這裡是小地圖（js/ui_localiso.js mini），勢力改從右下角的「勢力」鈕看
+    const MM = window.SHL_ISO && window.SHL_ISO.mini ? window.SHL_ISO.mini(S) : '';
+    const fs = MM ? [] : G.knownFactions().sort((a, b) => G.repOf(b) - G.repOf(a));
+    if (MM) h += MM;
+    else h += '<div class="lhead" style="top:546px" data-a="overlay" data-v="faction"><span class="lbl"><b>勢力 ' + fs.length + '</b></span><span class="sub lnk">點開看全部</span></div><div class="reps" data-testid="reps">';
     fs.forEach((f) => {
       const F = D.FACTIONS[f]; const v = G.repOf(f); const nx = F.perks.find((p) => v < p[0]);
       const base = nx ? (F.perks[F.perks.indexOf(nx) - 1] || [0])[0] : 0;
       h += '<div class="rep" data-a="overlay" data-v="faction" data-testid="rep-' + f + '" title="' + F.name + '：' + (F.perks.length ? F.perks.map((p) => p[0] + ' ' + p[1]).join('；') : '尚無往來') + '">' + ico(F.ic, F.g, 16) + '<span class="rn">' + F.name + '</span><div class="pb"><i style="width:' + (F.perks.length ? (nx ? Math.min(100, ((v - base) / (nx[0] - base)) * 100) : 100) : 0).toFixed(0) + '%"></i></div><b>' + Math.floor(v) + '</b></div>';
     });
-    h += '</div>';
+    if (!MM) h += '</div>';
     // 負重底條
     const w = G.totalWt(), cc = G.carryCap();
     const pct = Math.min(1, w / cc);
@@ -369,7 +372,7 @@
       const left = D.RUMOR.days - (day - r.day);
       h += '<div class="jent rum" style="top:' + (556 + i * 34) + 'px" data-a="journal" data-v="rumor" data-testid="rumor-' + i + '">' + ico('ui_rumor', '聞', 24) + '<span class="jt"><b>' + D.RUMOR.kinds[r.kind].name + '・' + D.NODES[r.node].name + '</b><span class="js">' + (r.hint ? cut(r.hint, 12) : cut(r.text, 12)) + '</span></span><span class="rw ' + (left <= 1 ? 'red' : '') + '">' + left + '天</span></div>';
     });
-    h += '<div class="sysbtns"><button data-a="overlay" data-v="journal" data-testid="sys-journal">記事' + (GDX && GDX.dot() ? '<i class="gd-dot" data-testid="gd-dot"></i>' : '') + '</button><button data-a="overlay" data-v="char" data-testid="sys-char">人物</button><button data-a="overlay" data-v="log" data-testid="sys-log">日誌</button><button data-a="overlay" data-v="help" data-testid="sys-help">說明</button><button data-a="overlay" data-v="menu" data-testid="sys-menu">選單</button></div>';
+    h += '<div class="sysbtns"><button data-a="overlay" data-v="journal" data-testid="sys-journal">記事' + (GDX && GDX.dot() ? '<i class="gd-dot" data-testid="gd-dot"></i>' : '') + '</button><button data-a="overlay" data-v="char" data-testid="sys-char">人物</button>' + (window.SHL_ISO && window.SHL_ISO.mini && window.SHL_ISO.mini(S) ? '<button data-a="overlay" data-v="faction" data-testid="sys-faction">勢力</button>' : '') + '<button data-a="overlay" data-v="log" data-testid="sys-log">日誌</button><button data-a="overlay" data-v="help" data-testid="sys-help">說明</button><button data-a="overlay" data-v="menu" data-testid="sys-menu">選單</button></div>';
     $R.innerHTML = h;
   }
   function qShort(q) {
