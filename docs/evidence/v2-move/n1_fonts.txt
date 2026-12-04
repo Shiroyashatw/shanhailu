@@ -1,0 +1,12 @@
+N1 字級（computed）
+修前 239773e：
+.plan .pname2：15px，高 26 px
+[data-testid=favor-note]：12px，高 16 px
+[data-testid=btn-leave]：12px，高 26 px
+[data-testid=o3-acts]：12px，高 26 px
+
+修後 HEAD：
+.plan .pname2：16px，高 32 px
+[data-testid=favor-note]：16px，高 22 px
+[data-testid=btn-leave]：16px，高 32 px
+[data-testid=o3-acts]：16px，高 32 px

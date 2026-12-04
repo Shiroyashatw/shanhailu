@@ -1,0 +1,13866 @@
+[
+ {
+  "id": "gd12:look（探查）",
+  "seed": 1,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   2,
+   2
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 12,
+  "logs": [
+   "探查窯工棚戶：你找到一隻破鞋。只有一隻。"
+  ]
+ },
+ {
+  "id": "gd12:look（探查）",
+  "seed": 2,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   2,
+   2
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 12,
+  "logs": [
+   "探查窯工棚戶：有人來過，東西早拿走了。"
+  ]
+ },
+ {
+  "id": "gd12:look（探查）",
+  "seed": 3,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   15,
+   15
+  ],
+  "fought": true,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 50,
+  "logs": [
+   "探查窯工棚戶：你找到一隻破鞋。只有一隻。",
+   "動靜太大，驚動了灰髯狼。",
+   "你以普攻會心一擊，擊中灰髯狼，造成 11 傷害",
+   "灰髯狼攻擊，你受到 4 傷害",
+   "你以普攻會心一擊，擊中灰髯狼，造成 11 傷害",
+   "灰髯狼倒下了。",
+   "戰鬥勝利；獸皮 ×2、生肉 ×1、獸血 ×1"
+  ]
+ },
+ {
+  "id": "gd12:look（探查）",
+  "seed": 4,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   27,
+   27
+  ],
+  "fought": true,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 75,
+  "logs": [
+   "探查窯工棚戶：你找到一隻破鞋。只有一隻。",
+   "動靜太大，驚動了灰髯狼。",
+   "你的普攻落空了。",
+   "灰髯狼攻擊，你受到 4 傷害",
+   "你以普攻擊中灰髯狼，造成 7 傷害",
+   "灰髯狼架起防禦 +6",
+   "你以普攻擊中灰髯狼，造成 4 傷害",
+   "灰髯狼攻擊，你受到 4 傷害",
+   "你以普攻擊中灰髯狼，造成 4 傷害",
+   "灰髯狼撕咬，你受到 4 傷害",
+   "你開始流血（3 息）",
+   "流血 −2",
+   "你以普攻擊中灰髯狼，造成 7 傷害",
+   "灰髯狼倒下了。",
+   "戰鬥勝利；獸皮 ×2、生肉 ×1、獸血 ×1"
+  ]
+ },
+ {
+  "id": "gd12:look（探查）",
+  "seed": 5,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   2,
+   2
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 11,
+  "logs": [
+   "探查窯工棚戶：翻了半天，只有碎石。"
+  ]
+ },
+ {
+  "id": "gd12:look（探查）",
+  "seed": 6,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   2,
+   2
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 12,
+  "logs": [
+   "探查窯工棚戶：灰很厚。底下還是灰。"
+  ]
+ },
+ {
+  "id": "gd12:look（探查）",
+  "seed": 7,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   2,
+   2
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 12,
+  "logs": [
+   "探查窯工棚戶：地上的痕跡太舊，看不出什麼。"
+  ]
+ },
+ {
+  "id": "gd12:look（探查）",
+  "seed": 8,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   2,
+   2
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 11,
+  "logs": [
+   "探查窯工棚戶：地上的痕跡太舊，看不出什麼。"
+  ]
+ },
+ {
+  "id": "gd12:look（探查）",
+  "seed": 9,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   2,
+   2
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 12,
+  "logs": [
+   "探查窯工棚戶：灰很厚。底下還是灰。"
+  ]
+ },
+ {
+  "id": "gd12:look（探查）",
+  "seed": 10,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   2,
+   2
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 11,
+  "logs": [
+   "探查窯工棚戶：地上的痕跡太舊，看不出什麼。"
+  ]
+ },
+ {
+  "id": "gd12:look（探查）",
+  "seed": 11,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   2,
+   2
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 12,
+  "logs": [
+   "探查窯工棚戶：地上的痕跡太舊，看不出什麼。"
+  ]
+ },
+ {
+  "id": "gd12:look（探查）",
+  "seed": 12,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   29,
+   29
+  ],
+  "fought": true,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 76,
+  "logs": [
+   "探查窯工棚戶：草叢裡只有草。",
+   "動靜太大，驚動了灰髯狼。",
+   "你以普攻擊中灰髯狼，造成 5 傷害",
+   "灰髯狼架起防禦 +6",
+   "你以普攻擊中灰髯狼，造成 2 傷害",
+   "灰髯狼攻擊，你受到 4 傷害",
+   "你以普攻擊中灰髯狼，造成 5 傷害",
+   "灰髯狼撕咬，你受到 4 傷害",
+   "你開始流血（3 息）",
+   "流血 −2",
+   "你以普攻擊中灰髯狼，造成 4 傷害",
+   "灰髯狼攻擊，你受到 4 傷害",
+   "流血 −2",
+   "你以普攻擊中灰髯狼，造成 6 傷害",
+   "灰髯狼倒下了。",
+   "戰鬥勝利；獸皮 ×1、生肉 ×1"
+  ]
+ },
+ {
+  "id": "gd12:wood（撿柴）",
+  "seed": 1,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   1,
+   1
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 14,
+  "logs": [
+   "撿了 3 根柴。"
+  ]
+ },
+ {
+  "id": "gd12:wood（撿柴）",
+  "seed": 2,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   1,
+   1
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 14,
+  "logs": [
+   "撿了 2 根柴。"
+  ]
+ },
+ {
+  "id": "gd12:wood（撿柴）",
+  "seed": 3,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   1,
+   1
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 14,
+  "logs": [
+   "撿了 3 根柴。"
+  ]
+ },
+ {
+  "id": "gd12:wood（撿柴）",
+  "seed": 4,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   1,
+   1
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 13,
+  "logs": [
+   "撿了 3 根柴。"
+  ]
+ },
+ {
+  "id": "gd12:wood（撿柴）",
+  "seed": 5,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   1,
+   1
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 13,
+  "logs": [
+   "撿了 2 根柴。"
+  ]
+ },
+ {
+  "id": "gd12:wood（撿柴）",
+  "seed": 6,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   1,
+   1
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 14,
+  "logs": [
+   "撿了 3 根柴。"
+  ]
+ },
+ {
+  "id": "gd12:wood（撿柴）",
+  "seed": 7,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   1,
+   1
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 14,
+  "logs": [
+   "撿了 3 根柴。"
+  ]
+ },
+ {
+  "id": "gd12:wood（撿柴）",
+  "seed": 8,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   1,
+   1
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 13,
+  "logs": [
+   "撿了 3 根柴。"
+  ]
+ },
+ {
+  "id": "gd12:wood（撿柴）",
+  "seed": 9,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   1,
+   1
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 14,
+  "logs": [
+   "撿了 3 根柴。"
+  ]
+ },
+ {
+  "id": "gd12:wood（撿柴）",
+  "seed": 10,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   1,
+   1
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 13,
+  "logs": [
+   "撿了 3 根柴。"
+  ]
+ },
+ {
+  "id": "gd12:wood（撿柴）",
+  "seed": 11,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   1,
+   1
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 14,
+  "logs": [
+   "撿了 3 根柴。"
+  ]
+ },
+ {
+  "id": "gd12:wood（撿柴）",
+  "seed": 12,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   1,
+   1
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 14,
+  "logs": [
+   "撿了 2 根柴。"
+  ]
+ },
+ {
+  "id": "gd12:track0（追蹤）",
+  "seed": 1,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "附近已無獸跡。"
+  ]
+ },
+ {
+  "id": "gd12:track0（追蹤）",
+  "seed": 2,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "附近已無獸跡。"
+  ]
+ },
+ {
+  "id": "gd12:track0（追蹤）",
+  "seed": 3,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "附近已無獸跡。"
+  ]
+ },
+ {
+  "id": "gd12:track0（追蹤）",
+  "seed": 4,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "附近已無獸跡。"
+  ]
+ },
+ {
+  "id": "gd12:track0（追蹤）",
+  "seed": 5,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "附近已無獸跡。"
+  ]
+ },
+ {
+  "id": "gd12:track0（追蹤）",
+  "seed": 6,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "附近已無獸跡。"
+  ]
+ },
+ {
+  "id": "gd12:track0（追蹤）",
+  "seed": 7,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "附近已無獸跡。"
+  ]
+ },
+ {
+  "id": "gd12:track0（追蹤）",
+  "seed": 8,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "附近已無獸跡。"
+  ]
+ },
+ {
+  "id": "gd12:track0（追蹤）",
+  "seed": 9,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "附近已無獸跡。"
+  ]
+ },
+ {
+  "id": "gd12:track0（追蹤）",
+  "seed": 10,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "附近已無獸跡。"
+  ]
+ },
+ {
+  "id": "gd12:track0（追蹤）",
+  "seed": 11,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "附近已無獸跡。"
+  ]
+ },
+ {
+  "id": "gd12:track0（追蹤）",
+  "seed": 12,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "附近已無獸跡。"
+  ]
+ },
+ {
+  "id": "gd12:fire 生火",
+  "seed": 1,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   },
+   {
+    "k": "fireAt",
+    "wild": null,
+    "town": [
+     null,
+     "gd12"
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 18,
+  "logs": [
+   "生起營火，能燒 4 小時。可以烤乾糧；帶著行腳藥爐也能煉藥。"
+  ]
+ },
+ {
+  "id": "gd12:fire 生火",
+  "seed": 2,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "狂風颳得火苗立不住，沒有遮蔽生不起火。"
+  ]
+ },
+ {
+  "id": "gd12:fire 生火",
+  "seed": 3,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   },
+   {
+    "k": "fireAt",
+    "wild": null,
+    "town": [
+     null,
+     "gd12"
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 18,
+  "logs": [
+   "生起營火，能燒 3 小時。可以烤乾糧；帶著行腳藥爐也能煉藥。"
+  ]
+ },
+ {
+  "id": "gd12:fire 生火",
+  "seed": 4,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   },
+   {
+    "k": "fireAt",
+    "wild": null,
+    "town": [
+     null,
+     "gd12"
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 17,
+  "logs": [
+   "生起營火，能燒 4 小時。可以烤乾糧；帶著行腳藥爐也能煉藥。"
+  ]
+ },
+ {
+  "id": "gd12:fire 生火",
+  "seed": 5,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   },
+   {
+    "k": "fireAt",
+    "wild": null,
+    "town": [
+     null,
+     "gd12"
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 17,
+  "logs": [
+   "生起營火，能燒 4 小時。可以烤乾糧；帶著行腳藥爐也能煉藥。"
+  ]
+ },
+ {
+  "id": "gd12:fire 生火",
+  "seed": 6,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   },
+   {
+    "k": "fireAt",
+    "wild": null,
+    "town": [
+     null,
+     "gd12"
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 18,
+  "logs": [
+   "生起營火，能燒 4 小時。可以烤乾糧；帶著行腳藥爐也能煉藥。"
+  ]
+ },
+ {
+  "id": "gd12:fire 生火",
+  "seed": 7,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   },
+   {
+    "k": "fireAt",
+    "wild": null,
+    "town": [
+     null,
+     "gd12"
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 18,
+  "logs": [
+   "生起營火，能燒 3 小時。可以烤乾糧；帶著行腳藥爐也能煉藥。"
+  ]
+ },
+ {
+  "id": "gd12:fire 生火",
+  "seed": 8,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   },
+   {
+    "k": "fireAt",
+    "wild": null,
+    "town": [
+     null,
+     "gd12"
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 17,
+  "logs": [
+   "生起營火，能燒 4 小時。可以烤乾糧；帶著行腳藥爐也能煉藥。"
+  ]
+ },
+ {
+  "id": "gd12:fire 生火",
+  "seed": 9,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   },
+   {
+    "k": "fireAt",
+    "wild": null,
+    "town": [
+     null,
+     "gd12"
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 18,
+  "logs": [
+   "生起營火，能燒 4 小時。可以烤乾糧；帶著行腳藥爐也能煉藥。"
+  ]
+ },
+ {
+  "id": "gd12:fire 生火",
+  "seed": 10,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   },
+   {
+    "k": "fireAt",
+    "wild": null,
+    "town": [
+     null,
+     "gd12"
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 17,
+  "logs": [
+   "生起營火，能燒 4 小時。可以烤乾糧；帶著行腳藥爐也能煉藥。"
+  ]
+ },
+ {
+  "id": "gd12:fire 生火",
+  "seed": 11,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   },
+   {
+    "k": "fireAt",
+    "wild": null,
+    "town": [
+     null,
+     "gd12"
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 18,
+  "logs": [
+   "生起營火，能燒 4 小時。可以烤乾糧；帶著行腳藥爐也能煉藥。"
+  ]
+ },
+ {
+  "id": "gd12:fire 生火",
+  "seed": 12,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "狂風颳得火苗立不住，沒有遮蔽生不起火。"
+  ]
+ },
+ {
+  "id": "gd12:fire 添柴",
+  "seed": 1,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 5,
+  "logs": [
+   "添了 1 根柴，營火還能燒 4 小時。"
+  ]
+ },
+ {
+  "id": "gd12:fire 添柴",
+  "seed": 2,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 5,
+  "logs": [
+   "添了 1 根柴，營火還能燒 3 小時。"
+  ]
+ },
+ {
+  "id": "gd12:fire 添柴",
+  "seed": 3,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 5,
+  "logs": [
+   "添了 1 根柴，營火還能燒 3.5 小時。"
+  ]
+ },
+ {
+  "id": "gd12:fire 添柴",
+  "seed": 4,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 5,
+  "logs": [
+   "添了 1 根柴，營火還能燒 4 小時。"
+  ]
+ },
+ {
+  "id": "gd12:fire 添柴",
+  "seed": 5,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 5,
+  "logs": [
+   "添了 1 根柴，營火還能燒 4 小時。"
+  ]
+ },
+ {
+  "id": "gd12:fire 添柴",
+  "seed": 6,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 5,
+  "logs": [
+   "添了 1 根柴，營火還能燒 4 小時。"
+  ]
+ },
+ {
+  "id": "gd12:fire 添柴",
+  "seed": 7,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 5,
+  "logs": [
+   "添了 1 根柴，營火還能燒 3.5 小時。"
+  ]
+ },
+ {
+  "id": "gd12:fire 添柴",
+  "seed": 8,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 5,
+  "logs": [
+   "添了 1 根柴，營火還能燒 4 小時。"
+  ]
+ },
+ {
+  "id": "gd12:fire 添柴",
+  "seed": 9,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 5,
+  "logs": [
+   "添了 1 根柴，營火還能燒 4 小時。"
+  ]
+ },
+ {
+  "id": "gd12:fire 添柴",
+  "seed": 10,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 5,
+  "logs": [
+   "添了 1 根柴，營火還能燒 4 小時。"
+  ]
+ },
+ {
+  "id": "gd12:fire 添柴",
+  "seed": 11,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 5,
+  "logs": [
+   "添了 1 根柴，營火還能燒 4 小時。"
+  ]
+ },
+ {
+  "id": "gd12:fire 添柴",
+  "seed": 12,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 5,
+  "logs": [
+   "添了 1 根柴，營火還能燒 3 小時。"
+  ]
+ },
+ {
+  "id": "gd12:fire 露宿",
+  "seed": 1,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   86,
+   86
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 318,
+  "logs": [
+   "火撐不到天亮（還差 5 根柴）。再按一次照睡。",
+   "營火熄了。",
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲渡陰關！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "露宿 11 小時，睡到 05:00，疲累 −50。"
+  ]
+ },
+ {
+  "id": "gd12:fire 露宿",
+  "seed": 2,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   91,
+   91
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 363,
+  "logs": [
+   "火撐不到天亮（還差 9 根柴）。再按一次照睡。",
+   "營火熄了。",
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲灰窯鎮！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "寒意到了「發冷」。",
+   "你打了個寒顫，鼻子有點塞。",
+   "露宿 11 小時，睡到 05:00，疲累 −25。"
+  ]
+ },
+ {
+  "id": "gd12:fire 露宿",
+  "seed": 3,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   84,
+   84
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 367,
+  "logs": [
+   "火撐不到天亮（還差 6 根柴）。再按一次照睡。",
+   "營火熄了。",
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲渡陰關！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "寒意到了「發冷」。",
+   "你打了個寒顫，鼻子有點塞。",
+   "露宿 11 小時，睡到 05:00，疲累 −50。"
+  ]
+ },
+ {
+  "id": "gd12:fire 露宿",
+  "seed": 4,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   114,
+   114
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 345,
+  "logs": [
+   "火撐不到天亮（還差 5 根柴）。再按一次照睡。",
+   "營火熄了。",
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲渡陰關！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "露宿 11 小時，睡到 05:00，疲累 −50。"
+  ]
+ },
+ {
+  "id": "gd12:fire 露宿",
+  "seed": 5,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   80,
+   80
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 346,
+  "logs": [
+   "火撐不到天亮（還差 5 根柴）。再按一次照睡。",
+   "營火熄了。",
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "山裡的獸群躁動不安，城裡人說明天怕有獸潮。",
+   "露宿 11 小時，睡到 05:00，疲累 −50。"
+  ]
+ },
+ {
+  "id": "gd12:fire 露宿",
+  "seed": 6,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   115,
+   115
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 325,
+  "logs": [
+   "火撐不到天亮（還差 5 根柴）。再按一次照睡。",
+   "營火熄了。",
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲渡陰關！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "露宿 11 小時，睡到 05:00，疲累 −50。"
+  ]
+ },
+ {
+  "id": "gd12:fire 露宿",
+  "seed": 7,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   85,
+   85
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 319,
+  "logs": [
+   "火撐不到天亮（還差 6 根柴）。再按一次照睡。",
+   "營火熄了。",
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "山裡的獸群躁動不安，城裡人說明天怕有獸潮。",
+   "寒意到了「發冷」。",
+   "你打了個寒顫，鼻子有點塞。",
+   "露宿 11 小時，睡到 05:00，疲累 −50。"
+  ]
+ },
+ {
+  "id": "gd12:fire 露宿",
+  "seed": 8,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   76,
+   76
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 316,
+  "logs": [
+   "火撐不到天亮（還差 5 根柴）。再按一次照睡。",
+   "營火熄了。",
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲灰窯鎮！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "露宿 11 小時，睡到 05:00，疲累 −50。"
+  ]
+ },
+ {
+  "id": "gd12:fire 露宿",
+  "seed": 9,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   93,
+   93
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 346,
+  "logs": [
+   "火撐不到天亮（還差 5 根柴）。再按一次照睡。",
+   "營火熄了。",
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲渡陰關！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "露宿 11 小時，睡到 05:00，疲累 −50。"
+  ]
+ },
+ {
+  "id": "gd12:fire 露宿",
+  "seed": 10,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   85,
+   85
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 337,
+  "logs": [
+   "火撐不到天亮（還差 5 根柴）。再按一次照睡。",
+   "營火熄了。",
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲灰窯鎮！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "露宿 11 小時，睡到 05:00，疲累 −50。"
+  ]
+ },
+ {
+  "id": "gd12:fire 露宿",
+  "seed": 11,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   109,
+   109
+  ],
+  "fought": true,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 362,
+  "logs": [
+   "火撐不到天亮（還差 5 根柴）。再按一次照睡。",
+   "營火熄了。",
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲渡陰關！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "露宿 11 小時，睡到 05:00，疲累 −50。",
+   "夜警！黑暗裡有東西逼近。",
+   "你以普攻擊中灰髯狼，造成 4 傷害",
+   "灰髯狼攻擊，你受到 4 傷害",
+   "你以普攻擊中灰髯狼，造成 6 傷害",
+   "你閃過了灰髯狼的攻擊。",
+   "你以普攻擊中灰髯狼，造成 6 傷害",
+   "灰髯狼攻擊，你受到 4 傷害",
+   "你以普攻擊中灰髯狼，造成 7 傷害",
+   "灰髯狼倒下了。",
+   "戰鬥勝利；獸皮 ×2、生肉 ×1"
+  ]
+ },
+ {
+  "id": "gd12:fire 露宿",
+  "seed": 12,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   112,
+   112
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 354,
+  "logs": [
+   "火撐不到天亮（還差 9 根柴）。再按一次照睡。",
+   "營火熄了。",
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "山裡的獸群躁動不安，城裡人說明天怕有獸潮。",
+   "寒意到了「發冷」。",
+   "你打了個寒顫，鼻子有點塞。",
+   "你病了：風寒（輕症）。疲累累積 +25%、寒意累積 +1／小時",
+   "露宿 11 小時，睡到 05:00，疲累 −25。"
+  ]
+ },
+ {
+  "id": "gd12:fire 烹食（烤肉乾糧）",
+  "seed": 1,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 23,
+  "logs": [
+   "製成烤肉乾糧"
+  ]
+ },
+ {
+  "id": "gd12:fire 烹食（烤肉乾糧）",
+  "seed": 2,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 23,
+  "logs": [
+   "製成烤肉乾糧"
+  ]
+ },
+ {
+  "id": "gd12:fire 烹食（烤肉乾糧）",
+  "seed": 3,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 23,
+  "logs": [
+   "製成烤肉乾糧"
+  ]
+ },
+ {
+  "id": "gd12:fire 烹食（烤肉乾糧）",
+  "seed": 4,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 23,
+  "logs": [
+   "製成烤肉乾糧"
+  ]
+ },
+ {
+  "id": "gd12:fire 烹食（烤肉乾糧）",
+  "seed": 5,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 23,
+  "logs": [
+   "製成烤肉乾糧"
+  ]
+ },
+ {
+  "id": "gd12:fire 烹食（烤肉乾糧）",
+  "seed": 6,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 23,
+  "logs": [
+   "製成烤肉乾糧"
+  ]
+ },
+ {
+  "id": "gd12:fire 烹食（烤肉乾糧）",
+  "seed": 7,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 23,
+  "logs": [
+   "製成烤肉乾糧"
+  ]
+ },
+ {
+  "id": "gd12:fire 烹食（烤肉乾糧）",
+  "seed": 8,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 23,
+  "logs": [
+   "製成烤肉乾糧"
+  ]
+ },
+ {
+  "id": "gd12:fire 烹食（烤肉乾糧）",
+  "seed": 9,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 23,
+  "logs": [
+   "製成烤肉乾糧"
+  ]
+ },
+ {
+  "id": "gd12:fire 烹食（烤肉乾糧）",
+  "seed": 10,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 23,
+  "logs": [
+   "製成烤肉乾糧"
+  ]
+ },
+ {
+  "id": "gd12:fire 烹食（烤肉乾糧）",
+  "seed": 11,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 23,
+  "logs": [
+   "製成烤肉乾糧"
+  ]
+ },
+ {
+  "id": "gd12:fire 烹食（烤肉乾糧）",
+  "seed": 12,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 23,
+  "logs": [
+   "製成烤肉乾糧"
+  ]
+ },
+ {
+  "id": "gd12:fire 露宿（沒火）",
+  "seed": 1,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   86,
+   86
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 311,
+  "logs": [
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲渡陰關！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "露宿 11 小時，睡到 05:00（沒有火，睡得不安穩），疲累 −25。"
+  ]
+ },
+ {
+  "id": "gd12:fire 露宿（沒火）",
+  "seed": 2,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   91,
+   91
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 356,
+  "logs": [
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲灰窯鎮！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "寒意到了「發冷」。",
+   "你打了個寒顫，鼻子有點塞。",
+   "露宿 11 小時，睡到 05:00（沒有火，睡得不安穩），疲累 −13。"
+  ]
+ },
+ {
+  "id": "gd12:fire 露宿（沒火）",
+  "seed": 3,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   84,
+   84
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 360,
+  "logs": [
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲渡陰關！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "寒意到了「發冷」。",
+   "你打了個寒顫，鼻子有點塞。",
+   "露宿 11 小時，睡到 05:00（沒有火，睡得不安穩），疲累 −25。"
+  ]
+ },
+ {
+  "id": "gd12:fire 露宿（沒火）",
+  "seed": 4,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   114,
+   114
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 338,
+  "logs": [
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲渡陰關！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "露宿 11 小時，睡到 05:00（沒有火，睡得不安穩），疲累 −25。"
+  ]
+ },
+ {
+  "id": "gd12:fire 露宿（沒火）",
+  "seed": 5,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   80,
+   80
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 339,
+  "logs": [
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "山裡的獸群躁動不安，城裡人說明天怕有獸潮。",
+   "露宿 11 小時，睡到 05:00（沒有火，睡得不安穩），疲累 −25。"
+  ]
+ },
+ {
+  "id": "gd12:fire 露宿（沒火）",
+  "seed": 6,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   115,
+   115
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 318,
+  "logs": [
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲渡陰關！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "露宿 11 小時，睡到 05:00（沒有火，睡得不安穩），疲累 −25。"
+  ]
+ },
+ {
+  "id": "gd12:fire 露宿（沒火）",
+  "seed": 7,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   85,
+   85
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 312,
+  "logs": [
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "山裡的獸群躁動不安，城裡人說明天怕有獸潮。",
+   "寒意到了「發冷」。",
+   "你打了個寒顫，鼻子有點塞。",
+   "露宿 11 小時，睡到 05:00（沒有火，睡得不安穩），疲累 −25。"
+  ]
+ },
+ {
+  "id": "gd12:fire 露宿（沒火）",
+  "seed": 8,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   76,
+   76
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 309,
+  "logs": [
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲灰窯鎮！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "露宿 11 小時，睡到 05:00（沒有火，睡得不安穩），疲累 −25。"
+  ]
+ },
+ {
+  "id": "gd12:fire 露宿（沒火）",
+  "seed": 9,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   93,
+   93
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 339,
+  "logs": [
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲渡陰關！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "露宿 11 小時，睡到 05:00（沒有火，睡得不安穩），疲累 −25。"
+  ]
+ },
+ {
+  "id": "gd12:fire 露宿（沒火）",
+  "seed": 10,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   85,
+   85
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 330,
+  "logs": [
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲灰窯鎮！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "露宿 11 小時，睡到 05:00（沒有火，睡得不安穩），疲累 −25。"
+  ]
+ },
+ {
+  "id": "gd12:fire 露宿（沒火）",
+  "seed": 11,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   109,
+   109
+  ],
+  "fought": true,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 355,
+  "logs": [
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲渡陰關！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "露宿 11 小時，睡到 05:00（沒有火，睡得不安穩），疲累 −25。",
+   "夜警！黑暗裡有東西逼近。",
+   "你以普攻擊中灰髯狼，造成 4 傷害",
+   "灰髯狼攻擊，你受到 4 傷害",
+   "你以普攻擊中灰髯狼，造成 6 傷害",
+   "你閃過了灰髯狼的攻擊。",
+   "你以普攻擊中灰髯狼，造成 6 傷害",
+   "灰髯狼攻擊，你受到 4 傷害",
+   "你以普攻擊中灰髯狼，造成 7 傷害",
+   "灰髯狼倒下了。",
+   "戰鬥勝利；獸皮 ×2、生肉 ×1"
+  ]
+ },
+ {
+  "id": "gd12:fire 露宿（沒火）",
+  "seed": 12,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   112,
+   112
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 338,
+  "logs": [
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "山裡的獸群躁動不安，城裡人說明天怕有獸潮。",
+   "寒意到了「發冷」。",
+   "你打了個寒顫，鼻子有點塞。",
+   "露宿 11 小時，睡到 05:00（沒有火，睡得不安穩），疲累 −13。"
+  ]
+ },
+ {
+  "id": "gd11:look（探查）",
+  "seed": 1,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   2,
+   2
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 12,
+  "logs": [
+   "探查灰礦坡稅卡：你找到一隻破鞋。只有一隻。"
+  ]
+ },
+ {
+  "id": "gd11:look（探查）",
+  "seed": 2,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   2,
+   2
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 12,
+  "logs": [
+   "探查灰礦坡稅卡：有人來過，東西早拿走了。"
+  ]
+ },
+ {
+  "id": "gd11:look（探查）",
+  "seed": 3,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   15,
+   15
+  ],
+  "fought": true,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 50,
+  "logs": [
+   "探查灰礦坡稅卡：你找到一隻破鞋。只有一隻。",
+   "動靜太大，驚動了灰髯狼。",
+   "你以普攻會心一擊，擊中灰髯狼，造成 11 傷害",
+   "灰髯狼攻擊，你受到 4 傷害",
+   "你以普攻會心一擊，擊中灰髯狼，造成 11 傷害",
+   "灰髯狼倒下了。",
+   "戰鬥勝利；獸皮 ×2、生肉 ×1、獸血 ×1"
+  ]
+ },
+ {
+  "id": "gd11:look（探查）",
+  "seed": 4,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   27,
+   27
+  ],
+  "fought": true,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 75,
+  "logs": [
+   "探查灰礦坡稅卡：你找到一隻破鞋。只有一隻。",
+   "動靜太大，驚動了灰髯狼。",
+   "你的普攻落空了。",
+   "灰髯狼攻擊，你受到 4 傷害",
+   "你以普攻擊中灰髯狼，造成 7 傷害",
+   "灰髯狼架起防禦 +6",
+   "你以普攻擊中灰髯狼，造成 4 傷害",
+   "灰髯狼攻擊，你受到 4 傷害",
+   "你以普攻擊中灰髯狼，造成 4 傷害",
+   "灰髯狼撕咬，你受到 4 傷害",
+   "你開始流血（3 息）",
+   "流血 −2",
+   "你以普攻擊中灰髯狼，造成 7 傷害",
+   "灰髯狼倒下了。",
+   "戰鬥勝利；獸皮 ×2、生肉 ×1、獸血 ×1"
+  ]
+ },
+ {
+  "id": "gd11:look（探查）",
+  "seed": 5,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   2,
+   2
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 11,
+  "logs": [
+   "探查灰礦坡稅卡：翻了半天，只有碎石。"
+  ]
+ },
+ {
+  "id": "gd11:look（探查）",
+  "seed": 6,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   2,
+   2
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 12,
+  "logs": [
+   "探查灰礦坡稅卡：灰很厚。底下還是灰。"
+  ]
+ },
+ {
+  "id": "gd11:look（探查）",
+  "seed": 7,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   2,
+   2
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 12,
+  "logs": [
+   "探查灰礦坡稅卡：地上的痕跡太舊，看不出什麼。"
+  ]
+ },
+ {
+  "id": "gd11:look（探查）",
+  "seed": 8,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   2,
+   2
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 11,
+  "logs": [
+   "探查灰礦坡稅卡：地上的痕跡太舊，看不出什麼。"
+  ]
+ },
+ {
+  "id": "gd11:look（探查）",
+  "seed": 9,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   2,
+   2
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 12,
+  "logs": [
+   "探查灰礦坡稅卡：灰很厚。底下還是灰。"
+  ]
+ },
+ {
+  "id": "gd11:look（探查）",
+  "seed": 10,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   2,
+   2
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 11,
+  "logs": [
+   "探查灰礦坡稅卡：地上的痕跡太舊，看不出什麼。"
+  ]
+ },
+ {
+  "id": "gd11:look（探查）",
+  "seed": 11,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   2,
+   2
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 12,
+  "logs": [
+   "探查灰礦坡稅卡：地上的痕跡太舊，看不出什麼。"
+  ]
+ },
+ {
+  "id": "gd11:look（探查）",
+  "seed": 12,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   29,
+   29
+  ],
+  "fought": true,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 76,
+  "logs": [
+   "探查灰礦坡稅卡：草叢裡只有草。",
+   "動靜太大，驚動了灰髯狼。",
+   "你以普攻擊中灰髯狼，造成 5 傷害",
+   "灰髯狼架起防禦 +6",
+   "你以普攻擊中灰髯狼，造成 2 傷害",
+   "灰髯狼攻擊，你受到 4 傷害",
+   "你以普攻擊中灰髯狼，造成 5 傷害",
+   "灰髯狼撕咬，你受到 4 傷害",
+   "你開始流血（3 息）",
+   "流血 −2",
+   "你以普攻擊中灰髯狼，造成 4 傷害",
+   "灰髯狼攻擊，你受到 4 傷害",
+   "流血 −2",
+   "你以普攻擊中灰髯狼，造成 6 傷害",
+   "灰髯狼倒下了。",
+   "戰鬥勝利；獸皮 ×1、生肉 ×1"
+  ]
+ },
+ {
+  "id": "gd11:wood（撿柴）",
+  "seed": 1,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   1,
+   1
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 14,
+  "logs": [
+   "撿了 3 根柴。"
+  ]
+ },
+ {
+  "id": "gd11:wood（撿柴）",
+  "seed": 2,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   1,
+   1
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 14,
+  "logs": [
+   "撿了 2 根柴。"
+  ]
+ },
+ {
+  "id": "gd11:wood（撿柴）",
+  "seed": 3,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   1,
+   1
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 14,
+  "logs": [
+   "撿了 3 根柴。"
+  ]
+ },
+ {
+  "id": "gd11:wood（撿柴）",
+  "seed": 4,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   1,
+   1
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 13,
+  "logs": [
+   "撿了 3 根柴。"
+  ]
+ },
+ {
+  "id": "gd11:wood（撿柴）",
+  "seed": 5,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   1,
+   1
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 13,
+  "logs": [
+   "撿了 2 根柴。"
+  ]
+ },
+ {
+  "id": "gd11:wood（撿柴）",
+  "seed": 6,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   1,
+   1
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 14,
+  "logs": [
+   "撿了 3 根柴。"
+  ]
+ },
+ {
+  "id": "gd11:wood（撿柴）",
+  "seed": 7,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   1,
+   1
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 14,
+  "logs": [
+   "撿了 3 根柴。"
+  ]
+ },
+ {
+  "id": "gd11:wood（撿柴）",
+  "seed": 8,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   1,
+   1
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 13,
+  "logs": [
+   "撿了 3 根柴。"
+  ]
+ },
+ {
+  "id": "gd11:wood（撿柴）",
+  "seed": 9,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   1,
+   1
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 14,
+  "logs": [
+   "撿了 3 根柴。"
+  ]
+ },
+ {
+  "id": "gd11:wood（撿柴）",
+  "seed": 10,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   1,
+   1
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 13,
+  "logs": [
+   "撿了 3 根柴。"
+  ]
+ },
+ {
+  "id": "gd11:wood（撿柴）",
+  "seed": 11,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   1,
+   1
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 14,
+  "logs": [
+   "撿了 3 根柴。"
+  ]
+ },
+ {
+  "id": "gd11:wood（撿柴）",
+  "seed": 12,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   1,
+   1
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 14,
+  "logs": [
+   "撿了 2 根柴。"
+  ]
+ },
+ {
+  "id": "gd11:track0（追蹤）",
+  "seed": 1,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "附近已無獸跡。"
+  ]
+ },
+ {
+  "id": "gd11:track0（追蹤）",
+  "seed": 2,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "附近已無獸跡。"
+  ]
+ },
+ {
+  "id": "gd11:track0（追蹤）",
+  "seed": 3,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "附近已無獸跡。"
+  ]
+ },
+ {
+  "id": "gd11:track0（追蹤）",
+  "seed": 4,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "附近已無獸跡。"
+  ]
+ },
+ {
+  "id": "gd11:track0（追蹤）",
+  "seed": 5,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "附近已無獸跡。"
+  ]
+ },
+ {
+  "id": "gd11:track0（追蹤）",
+  "seed": 6,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "附近已無獸跡。"
+  ]
+ },
+ {
+  "id": "gd11:track0（追蹤）",
+  "seed": 7,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "附近已無獸跡。"
+  ]
+ },
+ {
+  "id": "gd11:track0（追蹤）",
+  "seed": 8,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "附近已無獸跡。"
+  ]
+ },
+ {
+  "id": "gd11:track0（追蹤）",
+  "seed": 9,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "附近已無獸跡。"
+  ]
+ },
+ {
+  "id": "gd11:track0（追蹤）",
+  "seed": 10,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "附近已無獸跡。"
+  ]
+ },
+ {
+  "id": "gd11:track0（追蹤）",
+  "seed": 11,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "附近已無獸跡。"
+  ]
+ },
+ {
+  "id": "gd11:track0（追蹤）",
+  "seed": 12,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "附近已無獸跡。"
+  ]
+ },
+ {
+  "id": "gd11:fire 生火",
+  "seed": 1,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   },
+   {
+    "k": "fireAt",
+    "wild": null,
+    "town": [
+     null,
+     "gd11"
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 18,
+  "logs": [
+   "生起營火，能燒 4 小時。可以烤乾糧；帶著行腳藥爐也能煉藥。"
+  ]
+ },
+ {
+  "id": "gd11:fire 生火",
+  "seed": 2,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "狂風颳得火苗立不住，沒有遮蔽生不起火。"
+  ]
+ },
+ {
+  "id": "gd11:fire 生火",
+  "seed": 3,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   },
+   {
+    "k": "fireAt",
+    "wild": null,
+    "town": [
+     null,
+     "gd11"
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 18,
+  "logs": [
+   "生起營火，能燒 3 小時。可以烤乾糧；帶著行腳藥爐也能煉藥。"
+  ]
+ },
+ {
+  "id": "gd11:fire 生火",
+  "seed": 4,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   },
+   {
+    "k": "fireAt",
+    "wild": null,
+    "town": [
+     null,
+     "gd11"
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 17,
+  "logs": [
+   "生起營火，能燒 4 小時。可以烤乾糧；帶著行腳藥爐也能煉藥。"
+  ]
+ },
+ {
+  "id": "gd11:fire 生火",
+  "seed": 5,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   },
+   {
+    "k": "fireAt",
+    "wild": null,
+    "town": [
+     null,
+     "gd11"
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 17,
+  "logs": [
+   "生起營火，能燒 4 小時。可以烤乾糧；帶著行腳藥爐也能煉藥。"
+  ]
+ },
+ {
+  "id": "gd11:fire 生火",
+  "seed": 6,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   },
+   {
+    "k": "fireAt",
+    "wild": null,
+    "town": [
+     null,
+     "gd11"
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 18,
+  "logs": [
+   "生起營火，能燒 4 小時。可以烤乾糧；帶著行腳藥爐也能煉藥。"
+  ]
+ },
+ {
+  "id": "gd11:fire 生火",
+  "seed": 7,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   },
+   {
+    "k": "fireAt",
+    "wild": null,
+    "town": [
+     null,
+     "gd11"
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 18,
+  "logs": [
+   "生起營火，能燒 3 小時。可以烤乾糧；帶著行腳藥爐也能煉藥。"
+  ]
+ },
+ {
+  "id": "gd11:fire 生火",
+  "seed": 8,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   },
+   {
+    "k": "fireAt",
+    "wild": null,
+    "town": [
+     null,
+     "gd11"
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 17,
+  "logs": [
+   "生起營火，能燒 4 小時。可以烤乾糧；帶著行腳藥爐也能煉藥。"
+  ]
+ },
+ {
+  "id": "gd11:fire 生火",
+  "seed": 9,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   },
+   {
+    "k": "fireAt",
+    "wild": null,
+    "town": [
+     null,
+     "gd11"
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 18,
+  "logs": [
+   "生起營火，能燒 4 小時。可以烤乾糧；帶著行腳藥爐也能煉藥。"
+  ]
+ },
+ {
+  "id": "gd11:fire 生火",
+  "seed": 10,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   },
+   {
+    "k": "fireAt",
+    "wild": null,
+    "town": [
+     null,
+     "gd11"
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 17,
+  "logs": [
+   "生起營火，能燒 4 小時。可以烤乾糧；帶著行腳藥爐也能煉藥。"
+  ]
+ },
+ {
+  "id": "gd11:fire 生火",
+  "seed": 11,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   },
+   {
+    "k": "fireAt",
+    "wild": null,
+    "town": [
+     null,
+     "gd11"
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 18,
+  "logs": [
+   "生起營火，能燒 4 小時。可以烤乾糧；帶著行腳藥爐也能煉藥。"
+  ]
+ },
+ {
+  "id": "gd11:fire 生火",
+  "seed": 12,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "狂風颳得火苗立不住，沒有遮蔽生不起火。"
+  ]
+ },
+ {
+  "id": "gd11:fire 添柴",
+  "seed": 1,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 5,
+  "logs": [
+   "添了 1 根柴，營火還能燒 4 小時。"
+  ]
+ },
+ {
+  "id": "gd11:fire 添柴",
+  "seed": 2,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 5,
+  "logs": [
+   "添了 1 根柴，營火還能燒 3 小時。"
+  ]
+ },
+ {
+  "id": "gd11:fire 添柴",
+  "seed": 3,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 5,
+  "logs": [
+   "添了 1 根柴，營火還能燒 3.5 小時。"
+  ]
+ },
+ {
+  "id": "gd11:fire 添柴",
+  "seed": 4,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 5,
+  "logs": [
+   "添了 1 根柴，營火還能燒 4 小時。"
+  ]
+ },
+ {
+  "id": "gd11:fire 添柴",
+  "seed": 5,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 5,
+  "logs": [
+   "添了 1 根柴，營火還能燒 4 小時。"
+  ]
+ },
+ {
+  "id": "gd11:fire 添柴",
+  "seed": 6,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 5,
+  "logs": [
+   "添了 1 根柴，營火還能燒 4 小時。"
+  ]
+ },
+ {
+  "id": "gd11:fire 添柴",
+  "seed": 7,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 5,
+  "logs": [
+   "添了 1 根柴，營火還能燒 3.5 小時。"
+  ]
+ },
+ {
+  "id": "gd11:fire 添柴",
+  "seed": 8,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 5,
+  "logs": [
+   "添了 1 根柴，營火還能燒 4 小時。"
+  ]
+ },
+ {
+  "id": "gd11:fire 添柴",
+  "seed": 9,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 5,
+  "logs": [
+   "添了 1 根柴，營火還能燒 4 小時。"
+  ]
+ },
+ {
+  "id": "gd11:fire 添柴",
+  "seed": 10,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 5,
+  "logs": [
+   "添了 1 根柴，營火還能燒 4 小時。"
+  ]
+ },
+ {
+  "id": "gd11:fire 添柴",
+  "seed": 11,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 5,
+  "logs": [
+   "添了 1 根柴，營火還能燒 4 小時。"
+  ]
+ },
+ {
+  "id": "gd11:fire 添柴",
+  "seed": 12,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 5,
+  "logs": [
+   "添了 1 根柴，營火還能燒 3 小時。"
+  ]
+ },
+ {
+  "id": "gd11:fire 露宿",
+  "seed": 1,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   86,
+   86
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 318,
+  "logs": [
+   "火撐不到天亮（還差 5 根柴）。再按一次照睡。",
+   "營火熄了。",
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲渡陰關！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "露宿 11 小時，睡到 05:00，疲累 −50。"
+  ]
+ },
+ {
+  "id": "gd11:fire 露宿",
+  "seed": 2,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   91,
+   91
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 363,
+  "logs": [
+   "火撐不到天亮（還差 9 根柴）。再按一次照睡。",
+   "營火熄了。",
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲灰窯鎮！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "寒意到了「發冷」。",
+   "你打了個寒顫，鼻子有點塞。",
+   "露宿 11 小時，睡到 05:00，疲累 −25。"
+  ]
+ },
+ {
+  "id": "gd11:fire 露宿",
+  "seed": 3,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   84,
+   84
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 367,
+  "logs": [
+   "火撐不到天亮（還差 6 根柴）。再按一次照睡。",
+   "營火熄了。",
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲渡陰關！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "寒意到了「發冷」。",
+   "你打了個寒顫，鼻子有點塞。",
+   "露宿 11 小時，睡到 05:00，疲累 −50。"
+  ]
+ },
+ {
+  "id": "gd11:fire 露宿",
+  "seed": 4,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   114,
+   114
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 345,
+  "logs": [
+   "火撐不到天亮（還差 5 根柴）。再按一次照睡。",
+   "營火熄了。",
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲渡陰關！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "露宿 11 小時，睡到 05:00，疲累 −50。"
+  ]
+ },
+ {
+  "id": "gd11:fire 露宿",
+  "seed": 5,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   80,
+   80
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 346,
+  "logs": [
+   "火撐不到天亮（還差 5 根柴）。再按一次照睡。",
+   "營火熄了。",
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "山裡的獸群躁動不安，城裡人說明天怕有獸潮。",
+   "露宿 11 小時，睡到 05:00，疲累 −50。"
+  ]
+ },
+ {
+  "id": "gd11:fire 露宿",
+  "seed": 6,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   115,
+   115
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 325,
+  "logs": [
+   "火撐不到天亮（還差 5 根柴）。再按一次照睡。",
+   "營火熄了。",
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲渡陰關！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "露宿 11 小時，睡到 05:00，疲累 −50。"
+  ]
+ },
+ {
+  "id": "gd11:fire 露宿",
+  "seed": 7,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   85,
+   85
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 319,
+  "logs": [
+   "火撐不到天亮（還差 6 根柴）。再按一次照睡。",
+   "營火熄了。",
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "山裡的獸群躁動不安，城裡人說明天怕有獸潮。",
+   "寒意到了「發冷」。",
+   "你打了個寒顫，鼻子有點塞。",
+   "露宿 11 小時，睡到 05:00，疲累 −50。"
+  ]
+ },
+ {
+  "id": "gd11:fire 露宿",
+  "seed": 8,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   76,
+   76
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 316,
+  "logs": [
+   "火撐不到天亮（還差 5 根柴）。再按一次照睡。",
+   "營火熄了。",
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲灰窯鎮！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "露宿 11 小時，睡到 05:00，疲累 −50。"
+  ]
+ },
+ {
+  "id": "gd11:fire 露宿",
+  "seed": 9,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   93,
+   93
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 346,
+  "logs": [
+   "火撐不到天亮（還差 5 根柴）。再按一次照睡。",
+   "營火熄了。",
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲渡陰關！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "露宿 11 小時，睡到 05:00，疲累 −50。"
+  ]
+ },
+ {
+  "id": "gd11:fire 露宿",
+  "seed": 10,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   85,
+   85
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 337,
+  "logs": [
+   "火撐不到天亮（還差 5 根柴）。再按一次照睡。",
+   "營火熄了。",
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲灰窯鎮！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "露宿 11 小時，睡到 05:00，疲累 −50。"
+  ]
+ },
+ {
+  "id": "gd11:fire 露宿",
+  "seed": 11,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   109,
+   109
+  ],
+  "fought": true,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 362,
+  "logs": [
+   "火撐不到天亮（還差 5 根柴）。再按一次照睡。",
+   "營火熄了。",
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲渡陰關！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "露宿 11 小時，睡到 05:00，疲累 −50。",
+   "夜警！黑暗裡有東西逼近。",
+   "你以普攻擊中灰髯狼，造成 4 傷害",
+   "灰髯狼攻擊，你受到 4 傷害",
+   "你以普攻擊中灰髯狼，造成 6 傷害",
+   "你閃過了灰髯狼的攻擊。",
+   "你以普攻擊中灰髯狼，造成 6 傷害",
+   "灰髯狼攻擊，你受到 4 傷害",
+   "你以普攻擊中灰髯狼，造成 7 傷害",
+   "灰髯狼倒下了。",
+   "戰鬥勝利；獸皮 ×2、生肉 ×1"
+  ]
+ },
+ {
+  "id": "gd11:fire 露宿",
+  "seed": 12,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   112,
+   112
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 354,
+  "logs": [
+   "火撐不到天亮（還差 9 根柴）。再按一次照睡。",
+   "營火熄了。",
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "山裡的獸群躁動不安，城裡人說明天怕有獸潮。",
+   "寒意到了「發冷」。",
+   "你打了個寒顫，鼻子有點塞。",
+   "你病了：風寒（輕症）。疲累累積 +25%、寒意累積 +1／小時",
+   "露宿 11 小時，睡到 05:00，疲累 −25。"
+  ]
+ },
+ {
+  "id": "gd11:fire 烹食（烤肉乾糧）",
+  "seed": 1,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 23,
+  "logs": [
+   "製成烤肉乾糧"
+  ]
+ },
+ {
+  "id": "gd11:fire 烹食（烤肉乾糧）",
+  "seed": 2,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 23,
+  "logs": [
+   "製成烤肉乾糧"
+  ]
+ },
+ {
+  "id": "gd11:fire 烹食（烤肉乾糧）",
+  "seed": 3,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 23,
+  "logs": [
+   "製成烤肉乾糧"
+  ]
+ },
+ {
+  "id": "gd11:fire 烹食（烤肉乾糧）",
+  "seed": 4,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 23,
+  "logs": [
+   "製成烤肉乾糧"
+  ]
+ },
+ {
+  "id": "gd11:fire 烹食（烤肉乾糧）",
+  "seed": 5,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 23,
+  "logs": [
+   "製成烤肉乾糧"
+  ]
+ },
+ {
+  "id": "gd11:fire 烹食（烤肉乾糧）",
+  "seed": 6,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 23,
+  "logs": [
+   "製成烤肉乾糧"
+  ]
+ },
+ {
+  "id": "gd11:fire 烹食（烤肉乾糧）",
+  "seed": 7,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 23,
+  "logs": [
+   "製成烤肉乾糧"
+  ]
+ },
+ {
+  "id": "gd11:fire 烹食（烤肉乾糧）",
+  "seed": 8,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 23,
+  "logs": [
+   "製成烤肉乾糧"
+  ]
+ },
+ {
+  "id": "gd11:fire 烹食（烤肉乾糧）",
+  "seed": 9,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 23,
+  "logs": [
+   "製成烤肉乾糧"
+  ]
+ },
+ {
+  "id": "gd11:fire 烹食（烤肉乾糧）",
+  "seed": 10,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 23,
+  "logs": [
+   "製成烤肉乾糧"
+  ]
+ },
+ {
+  "id": "gd11:fire 烹食（烤肉乾糧）",
+  "seed": 11,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 23,
+  "logs": [
+   "製成烤肉乾糧"
+  ]
+ },
+ {
+  "id": "gd11:fire 烹食（烤肉乾糧）",
+  "seed": 12,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 23,
+  "logs": [
+   "製成烤肉乾糧"
+  ]
+ },
+ {
+  "id": "gd11:fire 露宿（沒火）",
+  "seed": 1,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   86,
+   86
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 311,
+  "logs": [
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲渡陰關！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "露宿 11 小時，睡到 05:00（沒有火，睡得不安穩），疲累 −25。"
+  ]
+ },
+ {
+  "id": "gd11:fire 露宿（沒火）",
+  "seed": 2,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   91,
+   91
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 356,
+  "logs": [
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲灰窯鎮！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "寒意到了「發冷」。",
+   "你打了個寒顫，鼻子有點塞。",
+   "露宿 11 小時，睡到 05:00（沒有火，睡得不安穩），疲累 −13。"
+  ]
+ },
+ {
+  "id": "gd11:fire 露宿（沒火）",
+  "seed": 3,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   84,
+   84
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 360,
+  "logs": [
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲渡陰關！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "寒意到了「發冷」。",
+   "你打了個寒顫，鼻子有點塞。",
+   "露宿 11 小時，睡到 05:00（沒有火，睡得不安穩），疲累 −25。"
+  ]
+ },
+ {
+  "id": "gd11:fire 露宿（沒火）",
+  "seed": 4,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   114,
+   114
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 338,
+  "logs": [
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲渡陰關！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "露宿 11 小時，睡到 05:00（沒有火，睡得不安穩），疲累 −25。"
+  ]
+ },
+ {
+  "id": "gd11:fire 露宿（沒火）",
+  "seed": 5,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   80,
+   80
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 339,
+  "logs": [
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "山裡的獸群躁動不安，城裡人說明天怕有獸潮。",
+   "露宿 11 小時，睡到 05:00（沒有火，睡得不安穩），疲累 −25。"
+  ]
+ },
+ {
+  "id": "gd11:fire 露宿（沒火）",
+  "seed": 6,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   115,
+   115
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 318,
+  "logs": [
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲渡陰關！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "露宿 11 小時，睡到 05:00（沒有火，睡得不安穩），疲累 −25。"
+  ]
+ },
+ {
+  "id": "gd11:fire 露宿（沒火）",
+  "seed": 7,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   85,
+   85
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 312,
+  "logs": [
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "山裡的獸群躁動不安，城裡人說明天怕有獸潮。",
+   "寒意到了「發冷」。",
+   "你打了個寒顫，鼻子有點塞。",
+   "露宿 11 小時，睡到 05:00（沒有火，睡得不安穩），疲累 −25。"
+  ]
+ },
+ {
+  "id": "gd11:fire 露宿（沒火）",
+  "seed": 8,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   76,
+   76
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 309,
+  "logs": [
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲灰窯鎮！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "露宿 11 小時，睡到 05:00（沒有火，睡得不安穩），疲累 −25。"
+  ]
+ },
+ {
+  "id": "gd11:fire 露宿（沒火）",
+  "seed": 9,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   93,
+   93
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 339,
+  "logs": [
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲渡陰關！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "露宿 11 小時，睡到 05:00（沒有火，睡得不安穩），疲累 −25。"
+  ]
+ },
+ {
+  "id": "gd11:fire 露宿（沒火）",
+  "seed": 10,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   85,
+   85
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 330,
+  "logs": [
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲灰窯鎮！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "露宿 11 小時，睡到 05:00（沒有火，睡得不安穩），疲累 −25。"
+  ]
+ },
+ {
+  "id": "gd11:fire 露宿（沒火）",
+  "seed": 11,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   109,
+   109
+  ],
+  "fought": true,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 355,
+  "logs": [
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲渡陰關！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "露宿 11 小時，睡到 05:00（沒有火，睡得不安穩），疲累 −25。",
+   "夜警！黑暗裡有東西逼近。",
+   "你以普攻擊中灰髯狼，造成 4 傷害",
+   "灰髯狼攻擊，你受到 4 傷害",
+   "你以普攻擊中灰髯狼，造成 6 傷害",
+   "你閃過了灰髯狼的攻擊。",
+   "你以普攻擊中灰髯狼，造成 6 傷害",
+   "灰髯狼攻擊，你受到 4 傷害",
+   "你以普攻擊中灰髯狼，造成 7 傷害",
+   "灰髯狼倒下了。",
+   "戰鬥勝利；獸皮 ×2、生肉 ×1"
+  ]
+ },
+ {
+  "id": "gd11:fire 露宿（沒火）",
+  "seed": 12,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   112,
+   112
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 338,
+  "logs": [
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "山裡的獸群躁動不安，城裡人說明天怕有獸潮。",
+   "寒意到了「發冷」。",
+   "你打了個寒顫，鼻子有點塞。",
+   "露宿 11 小時，睡到 05:00（沒有火，睡得不安穩），疲累 −13。"
+  ]
+ },
+ {
+  "id": "gd11:act_look（看稅卡）",
+  "seed": 1,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 8,
+  "logs": [
+   "一根橫木、兩個兵，攔在城外官道上。過了卡就上大路，稅兵也懶得起身"
+  ]
+ },
+ {
+  "id": "gd11:act_look（看稅卡）",
+  "seed": 2,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 8,
+  "logs": [
+   "一根橫木、兩個兵，攔在城外官道上。過了卡就上大路，稅兵也懶得起身"
+  ]
+ },
+ {
+  "id": "gd11:act_look（看稅卡）",
+  "seed": 3,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 8,
+  "logs": [
+   "一根橫木、兩個兵，攔在城外官道上。過了卡就上大路，稅兵也懶得起身"
+  ]
+ },
+ {
+  "id": "gd11:act_look（看稅卡）",
+  "seed": 4,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 7,
+  "logs": [
+   "一根橫木、兩個兵，攔在城外官道上。過了卡就上大路，稅兵也懶得起身"
+  ]
+ },
+ {
+  "id": "gd11:act_look（看稅卡）",
+  "seed": 5,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 7,
+  "logs": [
+   "一根橫木、兩個兵，攔在城外官道上。過了卡就上大路，稅兵也懶得起身"
+  ]
+ },
+ {
+  "id": "gd11:act_look（看稅卡）",
+  "seed": 6,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 8,
+  "logs": [
+   "一根橫木、兩個兵，攔在城外官道上。過了卡就上大路，稅兵也懶得起身"
+  ]
+ },
+ {
+  "id": "gd11:act_look（看稅卡）",
+  "seed": 7,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 8,
+  "logs": [
+   "一根橫木、兩個兵，攔在城外官道上。過了卡就上大路，稅兵也懶得起身"
+  ]
+ },
+ {
+  "id": "gd11:act_look（看稅卡）",
+  "seed": 8,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 7,
+  "logs": [
+   "一根橫木、兩個兵，攔在城外官道上。過了卡就上大路，稅兵也懶得起身"
+  ]
+ },
+ {
+  "id": "gd11:act_look（看稅卡）",
+  "seed": 9,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 8,
+  "logs": [
+   "一根橫木、兩個兵，攔在城外官道上。過了卡就上大路，稅兵也懶得起身"
+  ]
+ },
+ {
+  "id": "gd11:act_look（看稅卡）",
+  "seed": 10,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 7,
+  "logs": [
+   "一根橫木、兩個兵，攔在城外官道上。過了卡就上大路，稅兵也懶得起身"
+  ]
+ },
+ {
+  "id": "gd11:act_look（看稅卡）",
+  "seed": 11,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 8,
+  "logs": [
+   "一根橫木、兩個兵，攔在城外官道上。過了卡就上大路，稅兵也懶得起身"
+  ]
+ },
+ {
+  "id": "gd11:act_look（看稅卡）",
+  "seed": 12,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 8,
+  "logs": [
+   "一根橫木、兩個兵，攔在城外官道上。過了卡就上大路，稅兵也懶得起身"
+  ]
+ },
+ {
+  "id": "hut_gd12_stall:market（買）",
+  "seed": 1,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 10,
+  "logs": [
+   "買下粗鹽 ×1，4 兩"
+  ]
+ },
+ {
+  "id": "hut_gd12_stall:market（買）",
+  "seed": 2,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 10,
+  "logs": [
+   "買下粗鹽 ×1，4 兩"
+  ]
+ },
+ {
+  "id": "hut_gd12_stall:market（買）",
+  "seed": 3,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 10,
+  "logs": [
+   "買下粗鹽 ×1，4 兩"
+  ]
+ },
+ {
+  "id": "hut_gd12_stall:market（買）",
+  "seed": 4,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 10,
+  "logs": [
+   "買下粗鹽 ×1，4 兩"
+  ]
+ },
+ {
+  "id": "hut_gd12_stall:market（買）",
+  "seed": 5,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 10,
+  "logs": [
+   "買下粗鹽 ×1，4 兩"
+  ]
+ },
+ {
+  "id": "hut_gd12_stall:market（買）",
+  "seed": 6,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 10,
+  "logs": [
+   "買下粗鹽 ×1，4 兩"
+  ]
+ },
+ {
+  "id": "hut_gd12_stall:market（買）",
+  "seed": 7,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 10,
+  "logs": [
+   "買下粗鹽 ×1，4 兩"
+  ]
+ },
+ {
+  "id": "hut_gd12_stall:market（買）",
+  "seed": 8,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 10,
+  "logs": [
+   "買下粗鹽 ×1，4 兩"
+  ]
+ },
+ {
+  "id": "hut_gd12_stall:market（買）",
+  "seed": 9,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 10,
+  "logs": [
+   "買下粗鹽 ×1，4 兩"
+  ]
+ },
+ {
+  "id": "hut_gd12_stall:market（買）",
+  "seed": 10,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 10,
+  "logs": [
+   "買下粗鹽 ×1，4 兩"
+  ]
+ },
+ {
+  "id": "hut_gd12_stall:market（買）",
+  "seed": 11,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 10,
+  "logs": [
+   "買下粗鹽 ×1，4 兩"
+  ]
+ },
+ {
+  "id": "hut_gd12_stall:market（買）",
+  "seed": 12,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 10,
+  "logs": [
+   "買下粗鹽 ×1，4 兩"
+  ]
+ },
+ {
+  "id": "hut_gd12:bone（借宿）",
+  "seed": 1,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   85,
+   85
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 311,
+  "logs": [
+   "棚戶小攤快打烊了。",
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲渡陰關！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "老窯工在棚戶通鋪裡給你讓出一個鋪位。睡了一夜，疲累清零、寒意退盡、生命 +30。"
+  ]
+ },
+ {
+  "id": "hut_gd12:bone（借宿）",
+  "seed": 2,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   90,
+   90
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 350,
+  "logs": [
+   "棚戶小攤快打烊了。",
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲灰窯鎮！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "老窯工在棚戶通鋪裡給你讓出一個鋪位。睡了一夜，疲累清零、寒意退盡、生命 +30。"
+  ]
+ },
+ {
+  "id": "hut_gd12:bone（借宿）",
+  "seed": 3,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   83,
+   83
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 354,
+  "logs": [
+   "棚戶小攤快打烊了。",
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲渡陰關！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "老窯工在棚戶通鋪裡給你讓出一個鋪位。睡了一夜，疲累清零、寒意退盡、生命 +30。"
+  ]
+ },
+ {
+  "id": "hut_gd12:bone（借宿）",
+  "seed": 4,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   113,
+   113
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 338,
+  "logs": [
+   "棚戶小攤快打烊了。",
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲渡陰關！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "老窯工在棚戶通鋪裡給你讓出一個鋪位。睡了一夜，疲累清零、寒意退盡、生命 +30。"
+  ]
+ },
+ {
+  "id": "hut_gd12:bone（借宿）",
+  "seed": 5,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   79,
+   79
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 339,
+  "logs": [
+   "棚戶小攤快打烊了。",
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "山裡的獸群躁動不安，城裡人說明天怕有獸潮。",
+   "老窯工在棚戶通鋪裡給你讓出一個鋪位。睡了一夜，疲累清零、寒意退盡、生命 +30。"
+  ]
+ },
+ {
+  "id": "hut_gd12:bone（借宿）",
+  "seed": 6,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   114,
+   114
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 318,
+  "logs": [
+   "棚戶小攤快打烊了。",
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲渡陰關！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "老窯工在棚戶通鋪裡給你讓出一個鋪位。睡了一夜，疲累清零、寒意退盡、生命 +30。"
+  ]
+ },
+ {
+  "id": "hut_gd12:bone（借宿）",
+  "seed": 7,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   84,
+   84
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 306,
+  "logs": [
+   "棚戶小攤快打烊了。",
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "山裡的獸群躁動不安，城裡人說明天怕有獸潮。",
+   "老窯工在棚戶通鋪裡給你讓出一個鋪位。睡了一夜，疲累清零、寒意退盡、生命 +30。"
+  ]
+ },
+ {
+  "id": "hut_gd12:bone（借宿）",
+  "seed": 8,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   75,
+   75
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 309,
+  "logs": [
+   "棚戶小攤快打烊了。",
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲灰窯鎮！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "老窯工在棚戶通鋪裡給你讓出一個鋪位。睡了一夜，疲累清零、寒意退盡、生命 +30。"
+  ]
+ },
+ {
+  "id": "hut_gd12:bone（借宿）",
+  "seed": 9,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   92,
+   92
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 339,
+  "logs": [
+   "棚戶小攤快打烊了。",
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲渡陰關！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "老窯工在棚戶通鋪裡給你讓出一個鋪位。睡了一夜，疲累清零、寒意退盡、生命 +30。"
+  ]
+ },
+ {
+  "id": "hut_gd12:bone（借宿）",
+  "seed": 10,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   84,
+   84
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 330,
+  "logs": [
+   "棚戶小攤快打烊了。",
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲灰窯鎮！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "老窯工在棚戶通鋪裡給你讓出一個鋪位。睡了一夜，疲累清零、寒意退盡、生命 +30。"
+  ]
+ },
+ {
+  "id": "hut_gd12:bone（借宿）",
+  "seed": 11,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   86,
+   86
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 308,
+  "logs": [
+   "棚戶小攤快打烊了。",
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "獸潮來了，直撲渡陰關！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+   "老窯工在棚戶通鋪裡給你讓出一個鋪位。睡了一夜，疲累清零、寒意退盡、生命 +30。"
+  ]
+ },
+ {
+  "id": "hut_gd12:bone（借宿）",
+  "seed": 12,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   111,
+   111
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd12"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 332,
+  "logs": [
+   "棚戶小攤快打烊了。",
+   "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+   "山裡的獸群躁動不安，城裡人說明天怕有獸潮。",
+   "老窯工在棚戶通鋪裡給你讓出一個鋪位。睡了一夜，疲累清零、寒意退盡、生命 +30。"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 烹食面板（沒火：開了也做不了）",
+  "seed": 1,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 7,
+  "logs": [
+   "要先生起營火。"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 烹食面板（沒火：開了也做不了）",
+  "seed": 2,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 7,
+  "logs": [
+   "要先生起營火。"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 烹食面板（沒火：開了也做不了）",
+  "seed": 3,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 7,
+  "logs": [
+   "要先生起營火。"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 烹食面板（沒火：開了也做不了）",
+  "seed": 4,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 7,
+  "logs": [
+   "要先生起營火。"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 烹食面板（沒火：開了也做不了）",
+  "seed": 5,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 7,
+  "logs": [
+   "要先生起營火。"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 烹食面板（沒火：開了也做不了）",
+  "seed": 6,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 7,
+  "logs": [
+   "要先生起營火。"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 烹食面板（沒火：開了也做不了）",
+  "seed": 7,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 7,
+  "logs": [
+   "要先生起營火。"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 烹食面板（沒火：開了也做不了）",
+  "seed": 8,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 7,
+  "logs": [
+   "要先生起營火。"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 烹食面板（沒火：開了也做不了）",
+  "seed": 9,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 7,
+  "logs": [
+   "要先生起營火。"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 烹食面板（沒火：開了也做不了）",
+  "seed": 10,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 7,
+  "logs": [
+   "要先生起營火。"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 烹食面板（沒火：開了也做不了）",
+  "seed": 11,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 7,
+  "logs": [
+   "要先生起營火。"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 烹食面板（沒火：開了也做不了）",
+  "seed": 12,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 7,
+  "logs": [
+   "要先生起營火。"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 放料＋工法烤＋做",
+  "seed": 1,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 49,
+  "logs": [
+   "製成烤肉乾糧",
+   "記下了：生肉的膩。"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 放料＋工法烤＋做",
+  "seed": 2,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 49,
+  "logs": [
+   "製成烤肉乾糧",
+   "記下了：生肉的膩。"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 放料＋工法烤＋做",
+  "seed": 3,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 49,
+  "logs": [
+   "製成烤肉乾糧",
+   "記下了：生肉的膩。"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 放料＋工法烤＋做",
+  "seed": 4,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 49,
+  "logs": [
+   "製成烤肉乾糧",
+   "記下了：生肉的膩。"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 放料＋工法烤＋做",
+  "seed": 5,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 49,
+  "logs": [
+   "製成烤肉乾糧",
+   "記下了：生肉的膩。"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 放料＋工法烤＋做",
+  "seed": 6,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 49,
+  "logs": [
+   "製成烤肉乾糧",
+   "記下了：生肉的膩。"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 放料＋工法烤＋做",
+  "seed": 7,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 49,
+  "logs": [
+   "製成烤肉乾糧",
+   "記下了：生肉的膩。"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 放料＋工法烤＋做",
+  "seed": 8,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 49,
+  "logs": [
+   "製成烤肉乾糧",
+   "記下了：生肉的膩。"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 放料＋工法烤＋做",
+  "seed": 9,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 49,
+  "logs": [
+   "製成烤肉乾糧",
+   "記下了：生肉的膩。"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 放料＋工法烤＋做",
+  "seed": 10,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 49,
+  "logs": [
+   "製成烤肉乾糧",
+   "記下了：生肉的膩。"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 放料＋工法烤＋做",
+  "seed": 11,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 49,
+  "logs": [
+   "製成烤肉乾糧",
+   "記下了：生肉的膩。"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 放料＋工法烤＋做",
+  "seed": 12,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 49,
+  "logs": [
+   "製成烤肉乾糧",
+   "記下了：生肉的膩。"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 點食單自動填（烤肉乾糧）＋做",
+  "seed": 1,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 23,
+  "logs": [
+   "製成烤肉乾糧"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 點食單自動填（烤肉乾糧）＋做",
+  "seed": 2,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 23,
+  "logs": [
+   "製成烤肉乾糧"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 點食單自動填（烤肉乾糧）＋做",
+  "seed": 3,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 23,
+  "logs": [
+   "製成烤肉乾糧"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 點食單自動填（烤肉乾糧）＋做",
+  "seed": 4,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 23,
+  "logs": [
+   "製成烤肉乾糧"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 點食單自動填（烤肉乾糧）＋做",
+  "seed": 5,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 23,
+  "logs": [
+   "製成烤肉乾糧"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 點食單自動填（烤肉乾糧）＋做",
+  "seed": 6,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 23,
+  "logs": [
+   "製成烤肉乾糧"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 點食單自動填（烤肉乾糧）＋做",
+  "seed": 7,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 23,
+  "logs": [
+   "製成烤肉乾糧"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 點食單自動填（烤肉乾糧）＋做",
+  "seed": 8,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 23,
+  "logs": [
+   "製成烤肉乾糧"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 點食單自動填（烤肉乾糧）＋做",
+  "seed": 9,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 23,
+  "logs": [
+   "製成烤肉乾糧"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 點食單自動填（烤肉乾糧）＋做",
+  "seed": 10,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 23,
+  "logs": [
+   "製成烤肉乾糧"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 點食單自動填（烤肉乾糧）＋做",
+  "seed": 11,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 23,
+  "logs": [
+   "製成烤肉乾糧"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 點食單自動填（烤肉乾糧）＋做",
+  "seed": 12,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 23,
+  "logs": [
+   "製成烤肉乾糧"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 燻（調味鹽）",
+  "seed": 1,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 63,
+  "logs": [
+   "營火熄了。",
+   "你琢磨出一道菜：「燻肉條」！（良方，已記進食單）",
+   "製成燻肉條",
+   "記下了：生肉的膩。"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 燻（調味鹽）",
+  "seed": 2,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 63,
+  "logs": [
+   "營火熄了。",
+   "你琢磨出一道菜：「燻肉條」！（良方，已記進食單）",
+   "製成燻肉條",
+   "記下了：生肉的膩。"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 燻（調味鹽）",
+  "seed": 3,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 63,
+  "logs": [
+   "營火熄了。",
+   "你琢磨出一道菜：「燻肉條」！（良方，已記進食單）",
+   "製成燻肉條（良品・醒神）",
+   "記下了：生肉的膩。"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 燻（調味鹽）",
+  "seed": 4,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 63,
+  "logs": [
+   "營火熄了。",
+   "你琢磨出一道菜：「燻肉條」！（良方，已記進食單）",
+   "製成燻肉條",
+   "記下了：生肉的膩。"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 燻（調味鹽）",
+  "seed": 5,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 63,
+  "logs": [
+   "營火熄了。",
+   "你琢磨出一道菜：「燻肉條」！（良方，已記進食單）",
+   "製成燻肉條",
+   "記下了：生肉的膩。"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 燻（調味鹽）",
+  "seed": 6,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 63,
+  "logs": [
+   "營火熄了。",
+   "你琢磨出一道菜：「燻肉條」！（良方，已記進食單）",
+   "製成燻肉條",
+   "記下了：生肉的膩。"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 燻（調味鹽）",
+  "seed": 7,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 63,
+  "logs": [
+   "營火熄了。",
+   "你琢磨出一道菜：「燻肉條」！（良方，已記進食單）",
+   "製成燻肉條",
+   "記下了：生肉的膩。"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 燻（調味鹽）",
+  "seed": 8,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 63,
+  "logs": [
+   "營火熄了。",
+   "你琢磨出一道菜：「燻肉條」！（良方，已記進食單）",
+   "製成燻肉條",
+   "記下了：生肉的膩。"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 燻（調味鹽）",
+  "seed": 9,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 63,
+  "logs": [
+   "營火熄了。",
+   "你琢磨出一道菜：「燻肉條」！（良方，已記進食單）",
+   "製成燻肉條",
+   "記下了：生肉的膩。"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 燻（調味鹽）",
+  "seed": 10,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 63,
+  "logs": [
+   "營火熄了。",
+   "你琢磨出一道菜：「燻肉條」！（良方，已記進食單）",
+   "製成燻肉條",
+   "記下了：生肉的膩。"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 燻（調味鹽）",
+  "seed": 11,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 63,
+  "logs": [
+   "營火熄了。",
+   "你琢磨出一道菜：「燻肉條」！（良方，已記進食單）",
+   "製成燻肉條（良品・行糧）",
+   "記下了：生肉的膩。"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 燻（調味鹽）",
+  "seed": 12,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 63,
+  "logs": [
+   "營火熄了。",
+   "你琢磨出一道菜：「燻肉條」！（良方，已記進食單）",
+   "製成燻肉條",
+   "記下了：生肉的膩。"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 行腳鍋煮（山藥＋肉）",
+  "seed": 1,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 51,
+  "logs": [
+   "製成飽足湯・飽為主（中）"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 行腳鍋煮（山藥＋肉）",
+  "seed": 2,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 51,
+  "logs": [
+   "製成飽足湯・飽為主（中）"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 行腳鍋煮（山藥＋肉）",
+  "seed": 3,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 51,
+  "logs": [
+   "製成飽足湯（良品・醒神）・飽為主（中）"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 行腳鍋煮（山藥＋肉）",
+  "seed": 4,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 51,
+  "logs": [
+   "製成飽足湯・飽為主（中）"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 行腳鍋煮（山藥＋肉）",
+  "seed": 5,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 51,
+  "logs": [
+   "製成飽足湯・飽為主（中）"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 行腳鍋煮（山藥＋肉）",
+  "seed": 6,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 51,
+  "logs": [
+   "製成飽足湯・飽為主（中）"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 行腳鍋煮（山藥＋肉）",
+  "seed": 7,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 51,
+  "logs": [
+   "製成飽足湯・飽為主（中）"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 行腳鍋煮（山藥＋肉）",
+  "seed": 8,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 51,
+  "logs": [
+   "製成飽足湯・飽為主（中）"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 行腳鍋煮（山藥＋肉）",
+  "seed": 9,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 51,
+  "logs": [
+   "製成飽足湯・飽為主（中）"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 行腳鍋煮（山藥＋肉）",
+  "seed": 10,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 51,
+  "logs": [
+   "製成飽足湯・飽為主（中）"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 行腳鍋煮（山藥＋肉）",
+  "seed": 11,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 51,
+  "logs": [
+   "製成飽足湯（良品・行糧）・飽為主（中）"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 行腳鍋煮（山藥＋肉）",
+  "seed": 12,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 51,
+  "logs": [
+   "製成飽足湯・飽為主（中）"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 拿回、清空、嚐一口",
+  "seed": 1,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 12,
+  "logs": [
+   "你嚐了一口山藥：有補的味性。（已記進食單）"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 拿回、清空、嚐一口",
+  "seed": 2,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 12,
+  "logs": [
+   "你嚐了一口山藥：有補的味性。（已記進食單）"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 拿回、清空、嚐一口",
+  "seed": 3,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 12,
+  "logs": [
+   "你嚐了一口山藥：有補的味性。（已記進食單）"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 拿回、清空、嚐一口",
+  "seed": 4,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 12,
+  "logs": [
+   "你嚐了一口山藥：有補的味性。（已記進食單）"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 拿回、清空、嚐一口",
+  "seed": 5,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 12,
+  "logs": [
+   "你嚐了一口山藥：有補的味性。（已記進食單）"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 拿回、清空、嚐一口",
+  "seed": 6,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 12,
+  "logs": [
+   "你嚐了一口山藥：有補的味性。（已記進食單）"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 拿回、清空、嚐一口",
+  "seed": 7,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 12,
+  "logs": [
+   "你嚐了一口山藥：有補的味性。（已記進食單）"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 拿回、清空、嚐一口",
+  "seed": 8,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 12,
+  "logs": [
+   "你嚐了一口山藥：有補的味性。（已記進食單）"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 拿回、清空、嚐一口",
+  "seed": 9,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 12,
+  "logs": [
+   "你嚐了一口山藥：有補的味性。（已記進食單）"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 拿回、清空、嚐一口",
+  "seed": 10,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 12,
+  "logs": [
+   "你嚐了一口山藥：有補的味性。（已記進食單）"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 拿回、清空、嚐一口",
+  "seed": 11,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 12,
+  "logs": [
+   "你嚐了一口山藥：有補的味性。（已記進食單）"
+  ]
+ },
+ {
+  "id": "gd11:cookstove 拿回、清空、嚐一口",
+  "seed": 12,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 12,
+  "logs": [
+   "你嚐了一口山藥：有補的味性。（已記進食單）"
+  ]
+ },
+ {
+  "id": "gd11:medstove 打開（身上沒藥爐）",
+  "seed": 1,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "煉藥要藥爐。"
+  ]
+ },
+ {
+  "id": "gd11:medstove 打開（身上沒藥爐）",
+  "seed": 2,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "煉藥要藥爐。"
+  ]
+ },
+ {
+  "id": "gd11:medstove 打開（身上沒藥爐）",
+  "seed": 3,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "煉藥要藥爐。"
+  ]
+ },
+ {
+  "id": "gd11:medstove 打開（身上沒藥爐）",
+  "seed": 4,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "煉藥要藥爐。"
+  ]
+ },
+ {
+  "id": "gd11:medstove 打開（身上沒藥爐）",
+  "seed": 5,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "煉藥要藥爐。"
+  ]
+ },
+ {
+  "id": "gd11:medstove 打開（身上沒藥爐）",
+  "seed": 6,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "煉藥要藥爐。"
+  ]
+ },
+ {
+  "id": "gd11:medstove 打開（身上沒藥爐）",
+  "seed": 7,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "煉藥要藥爐。"
+  ]
+ },
+ {
+  "id": "gd11:medstove 打開（身上沒藥爐）",
+  "seed": 8,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "煉藥要藥爐。"
+  ]
+ },
+ {
+  "id": "gd11:medstove 打開（身上沒藥爐）",
+  "seed": 9,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "煉藥要藥爐。"
+  ]
+ },
+ {
+  "id": "gd11:medstove 打開（身上沒藥爐）",
+  "seed": 10,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "煉藥要藥爐。"
+  ]
+ },
+ {
+  "id": "gd11:medstove 打開（身上沒藥爐）",
+  "seed": 11,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "煉藥要藥爐。"
+  ]
+ },
+ {
+  "id": "gd11:medstove 打開（身上沒藥爐）",
+  "seed": 12,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "煉藥要藥爐。"
+  ]
+ },
+ {
+  "id": "gd11:medstove 行腳藥爐沒火",
+  "seed": 1,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "行腳藥爐要有燒著的營火才能用。"
+  ]
+ },
+ {
+  "id": "gd11:medstove 行腳藥爐沒火",
+  "seed": 2,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "行腳藥爐要有燒著的營火才能用。"
+  ]
+ },
+ {
+  "id": "gd11:medstove 行腳藥爐沒火",
+  "seed": 3,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "行腳藥爐要有燒著的營火才能用。"
+  ]
+ },
+ {
+  "id": "gd11:medstove 行腳藥爐沒火",
+  "seed": 4,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "行腳藥爐要有燒著的營火才能用。"
+  ]
+ },
+ {
+  "id": "gd11:medstove 行腳藥爐沒火",
+  "seed": 5,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "行腳藥爐要有燒著的營火才能用。"
+  ]
+ },
+ {
+  "id": "gd11:medstove 行腳藥爐沒火",
+  "seed": 6,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "行腳藥爐要有燒著的營火才能用。"
+  ]
+ },
+ {
+  "id": "gd11:medstove 行腳藥爐沒火",
+  "seed": 7,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "行腳藥爐要有燒著的營火才能用。"
+  ]
+ },
+ {
+  "id": "gd11:medstove 行腳藥爐沒火",
+  "seed": 8,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "行腳藥爐要有燒著的營火才能用。"
+  ]
+ },
+ {
+  "id": "gd11:medstove 行腳藥爐沒火",
+  "seed": 9,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "行腳藥爐要有燒著的營火才能用。"
+  ]
+ },
+ {
+  "id": "gd11:medstove 行腳藥爐沒火",
+  "seed": 10,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "行腳藥爐要有燒著的營火才能用。"
+  ]
+ },
+ {
+  "id": "gd11:medstove 行腳藥爐沒火",
+  "seed": 11,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "行腳藥爐要有燒著的營火才能用。"
+  ]
+ },
+ {
+  "id": "gd11:medstove 行腳藥爐沒火",
+  "seed": 12,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 3,
+  "logs": [
+   "行腳藥爐要有燒著的營火才能用。"
+  ]
+ },
+ {
+  "id": "gd11:medstove 點圖譜填料（金創藥水，藥引水＝身上的水囊）＋煉",
+  "seed": 1,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 29,
+  "logs": [
+   "製成金創藥水",
+   "記下了：止血草的生肌。"
+  ]
+ },
+ {
+  "id": "gd11:medstove 點圖譜填料（金創藥水，藥引水＝身上的水囊）＋煉",
+  "seed": 2,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 29,
+  "logs": [
+   "製成金創藥水",
+   "記下了：止血草的生肌。"
+  ]
+ },
+ {
+  "id": "gd11:medstove 點圖譜填料（金創藥水，藥引水＝身上的水囊）＋煉",
+  "seed": 3,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 29,
+  "logs": [
+   "製成金創藥水",
+   "記下了：止血草的生肌。"
+  ]
+ },
+ {
+  "id": "gd11:medstove 點圖譜填料（金創藥水，藥引水＝身上的水囊）＋煉",
+  "seed": 4,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 29,
+  "logs": [
+   "製成金創藥水",
+   "記下了：止血草的生肌。"
+  ]
+ },
+ {
+  "id": "gd11:medstove 點圖譜填料（金創藥水，藥引水＝身上的水囊）＋煉",
+  "seed": 5,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 29,
+  "logs": [
+   "製成金創藥水",
+   "記下了：止血草的生肌。"
+  ]
+ },
+ {
+  "id": "gd11:medstove 點圖譜填料（金創藥水，藥引水＝身上的水囊）＋煉",
+  "seed": 6,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 29,
+  "logs": [
+   "製成金創藥水",
+   "記下了：止血草的生肌。"
+  ]
+ },
+ {
+  "id": "gd11:medstove 點圖譜填料（金創藥水，藥引水＝身上的水囊）＋煉",
+  "seed": 7,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 29,
+  "logs": [
+   "製成金創藥水",
+   "記下了：止血草的生肌。"
+  ]
+ },
+ {
+  "id": "gd11:medstove 點圖譜填料（金創藥水，藥引水＝身上的水囊）＋煉",
+  "seed": 8,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 49,
+  "logs": [
+   "製成金創藥水（良品・速效）",
+   "記下了：止血草的生肌。"
+  ]
+ },
+ {
+  "id": "gd11:medstove 點圖譜填料（金創藥水，藥引水＝身上的水囊）＋煉",
+  "seed": 9,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 29,
+  "logs": [
+   "製成金創藥水",
+   "記下了：止血草的生肌。"
+  ]
+ },
+ {
+  "id": "gd11:medstove 點圖譜填料（金創藥水，藥引水＝身上的水囊）＋煉",
+  "seed": 10,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 29,
+  "logs": [
+   "製成金創藥水",
+   "記下了：止血草的生肌。"
+  ]
+ },
+ {
+  "id": "gd11:medstove 點圖譜填料（金創藥水，藥引水＝身上的水囊）＋煉",
+  "seed": 11,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 29,
+  "logs": [
+   "製成金創藥水",
+   "記下了：止血草的生肌。"
+  ]
+ },
+ {
+  "id": "gd11:medstove 點圖譜填料（金創藥水，藥引水＝身上的水囊）＋煉",
+  "seed": 12,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 29,
+  "logs": [
+   "製成金創藥水",
+   "記下了：止血草的生肌。"
+  ]
+ },
+ {
+  "id": "gd11:medstove 自由配（放料＋藥引＋火候＋煉）",
+  "seed": 1,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 49,
+  "logs": [
+   "製成雜丸"
+  ]
+ },
+ {
+  "id": "gd11:medstove 自由配（放料＋藥引＋火候＋煉）",
+  "seed": 2,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 49,
+  "logs": [
+   "製成雜丸"
+  ]
+ },
+ {
+  "id": "gd11:medstove 自由配（放料＋藥引＋火候＋煉）",
+  "seed": 3,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 49,
+  "logs": [
+   "製成雜丸"
+  ]
+ },
+ {
+  "id": "gd11:medstove 自由配（放料＋藥引＋火候＋煉）",
+  "seed": 4,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 49,
+  "logs": [
+   "製成雜丸"
+  ]
+ },
+ {
+  "id": "gd11:medstove 自由配（放料＋藥引＋火候＋煉）",
+  "seed": 5,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 49,
+  "logs": [
+   "製成雜丸（良品・靈潤）"
+  ]
+ },
+ {
+  "id": "gd11:medstove 自由配（放料＋藥引＋火候＋煉）",
+  "seed": 6,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 49,
+  "logs": [
+   "製成雜丸"
+  ]
+ },
+ {
+  "id": "gd11:medstove 自由配（放料＋藥引＋火候＋煉）",
+  "seed": 7,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 49,
+  "logs": [
+   "製成雜丸"
+  ]
+ },
+ {
+  "id": "gd11:medstove 自由配（放料＋藥引＋火候＋煉）",
+  "seed": 8,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 49,
+  "logs": [
+   "製成雜丸"
+  ]
+ },
+ {
+  "id": "gd11:medstove 自由配（放料＋藥引＋火候＋煉）",
+  "seed": 9,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 49,
+  "logs": [
+   "製成雜丸"
+  ]
+ },
+ {
+  "id": "gd11:medstove 自由配（放料＋藥引＋火候＋煉）",
+  "seed": 10,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 49,
+  "logs": [
+   "製成雜丸"
+  ]
+ },
+ {
+  "id": "gd11:medstove 自由配（放料＋藥引＋火候＋煉）",
+  "seed": 11,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 49,
+  "logs": [
+   "製成雜丸"
+  ]
+ },
+ {
+  "id": "gd11:medstove 自由配（放料＋藥引＋火候＋煉）",
+  "seed": 12,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 49,
+  "logs": [
+   "製成雜丸"
+  ]
+ },
+ {
+  "id": "gd11:medstove 拿回、清空、嚐一口",
+  "seed": 1,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 9,
+  "logs": [
+   "你嚐了一口毒藤：有麻的藥性。（已記進藥典）"
+  ]
+ },
+ {
+  "id": "gd11:medstove 拿回、清空、嚐一口",
+  "seed": 2,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 9,
+  "logs": [
+   "你嚐了一口毒藤：有麻的藥性。（已記進藥典）"
+  ]
+ },
+ {
+  "id": "gd11:medstove 拿回、清空、嚐一口",
+  "seed": 3,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 9,
+  "logs": [
+   "你嚐了一口毒藤：有麻的藥性。（已記進藥典）"
+  ]
+ },
+ {
+  "id": "gd11:medstove 拿回、清空、嚐一口",
+  "seed": 4,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 9,
+  "logs": [
+   "你嚐了一口毒藤：有麻的藥性。（已記進藥典）"
+  ]
+ },
+ {
+  "id": "gd11:medstove 拿回、清空、嚐一口",
+  "seed": 5,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 9,
+  "logs": [
+   "你嚐了一口毒藤：有麻的藥性。（已記進藥典）"
+  ]
+ },
+ {
+  "id": "gd11:medstove 拿回、清空、嚐一口",
+  "seed": 6,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 9,
+  "logs": [
+   "你嚐了一口毒藤：有麻的藥性。（已記進藥典）"
+  ]
+ },
+ {
+  "id": "gd11:medstove 拿回、清空、嚐一口",
+  "seed": 7,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 9,
+  "logs": [
+   "你嚐了一口毒藤：有麻的藥性。（已記進藥典）"
+  ]
+ },
+ {
+  "id": "gd11:medstove 拿回、清空、嚐一口",
+  "seed": 8,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 9,
+  "logs": [
+   "你嚐了一口毒藤：有麻的藥性。（已記進藥典）"
+  ]
+ },
+ {
+  "id": "gd11:medstove 拿回、清空、嚐一口",
+  "seed": 9,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 9,
+  "logs": [
+   "你嚐了一口毒藤：有麻的藥性。（已記進藥典）"
+  ]
+ },
+ {
+  "id": "gd11:medstove 拿回、清空、嚐一口",
+  "seed": 10,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 9,
+  "logs": [
+   "你嚐了一口毒藤：有麻的藥性。（已記進藥典）"
+  ]
+ },
+ {
+  "id": "gd11:medstove 拿回、清空、嚐一口",
+  "seed": 11,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 9,
+  "logs": [
+   "你嚐了一口毒藤：有麻的藥性。（已記進藥典）"
+  ]
+ },
+ {
+  "id": "gd11:medstove 拿回、清空、嚐一口",
+  "seed": 12,
+  "ok": true,
+  "logSame": true,
+  "rngSame": true,
+  "nRng": [
+   0,
+   0
+  ],
+  "fought": false,
+  "diff": [],
+  "excluded": [
+   {
+    "k": "siteHome",
+    "wild": null,
+    "town": [
+     null,
+     null
+    ]
+   }
+  ],
+  "end": {
+   "wild": [
+    "wild",
+    "gd11"
+   ],
+   "town": [
+    "town",
+    "huiyao"
+   ]
+  },
+  "changed": 9,
+  "logs": [
+   "你嚐了一口毒藤：有麻的藥性。（已記進藥典）"
+  ]
+ }
+]

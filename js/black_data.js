@@ -22,7 +22,7 @@
     CHECK: { a: 0.1, kq: 0.02, kn: 0.05, cap: 0.5 },   // 3.4 稅卡：P = min(0.5, (0.10 + 0.02·q + 0.05·n) × S_pub)
     ANLU_TOLL: 0.5, TOLL_AT: ['yanlupeng', 'shoupai'],  // 暗路過路費：每件違禁品或記號物 0.5 兩，合計向上取整
     INFORMER: 0.25,
-    STEAL: { a: 0.3, kShen: 0.03, kTou: 0.006, lo: 0.05, hi: 0.85, drug: 0.35, drugDetect: 0.5, maxPrice: 40, hours: 0.5, street: [10, 24], streetP: [50, 0.6, 1.4], towns: ['duyin', 'huiyao', 'yizhan'], types: ['market', 'apoth', 'smith'], guan: ['dy_smith', 'px_quarter'] },
+    STEAL: { a: 0.3, kShen: 0.03, kTou: 0.006, lo: 0.05, hi: 0.85, drug: 0.35, drugDetect: 0.5, maxPrice: 100, hours: 0.5, street: [10, 24], streetP: [50, 0.6, 1.4], towns: ['duyin', 'huiyao', 'yizhan'], types: ['market', 'apoth', 'smith'], guan: ['dy_smith', 'px_quarter'] },
     // 7.1 埋伏【手算】：官道 行人 50%、行商 30%、巡邏 20%；野徑 行人 70%、行商 30%
     // SPEC-DARK 4.6（DEV-DARK-b）：埋伏 1 小時（Q2 甲）；行人 8–20、行商貨 2–3 件＋15–35 兩；扒錢袋 10–24 兩 ×（繁榮 P ÷ 50，夾 0.6–1.4）；店鋪偷上限 40 兩
     AMBUSH: { hours: 1, road: [['walker', 0.5], ['trader', 0.3], ['patrol', 0.2]], trail: [['walker', 0.7], ['trader', 0.3]], walker: [8, 20], goods: [2, 3], silver: [15, 35], guan: ['blade_short', 'ration'] },
@@ -130,8 +130,8 @@
     yanluRumor: '酒客喝多了：「私鹽幫有條驢道，從野徑岔口繞過關稅，直通關裡的後巷。」',
     houxiang: '後巷', houxiangNote: '進後巷・不花時間', street: '回到街上', streetNote: '回渡陰關街上・不查驗', streetNo: '巷口有守衛盯著，你不敢露臉。',
     pick: '扒錢袋', pickNote: '偷路人錢袋・一天一次', pickDrug: '下藥再扒', pickDrugNote: '用掉一份蒙汗藥・成功率 +35%',
-    stole: '你順手摸走了{what}。', stoleFail: '手伸出去，被人一把抓住！', stoleDone: '今天在這裡已經下過手了。', stoleNone: '架上沒有 40 兩以下的東西好偷。',
-    stealBtn: '偷東西', stealTitle: '偷・{name}', stealNote: '每棟一天一次・成功率 {p}%', drugOn: '先下藥（蒙汗藥 ×{n}）', drugOff: '不下藥', drugNone: '沒有蒙汗藥',
+    stole: '你順手摸走了{what}。', stoleFail: '手伸出去，被人一把抓住！', stoleDone: '今天在這裡已經下過手了。',
+    stealBtn: '偷東西', stealTitle: '偷・{name}', stealNote: '被發現會盤查，這家今天收架', dis: { closed: '店已打烊，{t} 開', shelf: '店主收了貨架', cheap: '沒有 {max} 兩以下的貨', full: '行囊滿，缺 {n} 格' }, drugOn: '先下藥（蒙汗藥 ×{n}）', drugOff: '不下藥', drugNone: '沒有蒙汗藥',   // UIC-T1：stealNote＝B19f、dis＝B17a–d
     seen: '被看見了。', seenNoLaw: '被看見了，但這裡沒人管這種事。', caughtTitle: '偷竊被發現',
     ambush: '埋伏', ambushNote: '1 小時・白天才有人經過', ambushNight: '天黑了，路上沒有人經過。', ambushNone: '等了一個小時，路上一個人也沒有。',
     amb: {

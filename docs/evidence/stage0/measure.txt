@@ -1,0 +1,68 @@
+※ 雲端 headless Chromium（軟體算圖 SwiftShader、無顯卡），只當對照，不代表真顯卡。
+※ 每種鏡頭：灰窯鎮白天，主角沿東西大街來回走 10 秒（每幀挪一步、鏡頭跟著、每幀重畫）；畫質固定最高（不自動降級）。draw call／三角形是整幀各 pass 加總。
+
+===== 現況（透視）（&art=3&fps=1） =====
+山海錄 FPS 量測（?fps=1）
+場景：huiyao
+畫質降級：0（無）
+目前 FPS：10.3
+平均 FPS：10.1
+平均幀時間：98.7 ms
+最低 FPS：2.9
+1% low：4.1
+最慢一幀：350.1 ms
+draw call（整幀合計）：272（最多 273）
+三角形（整幀合計）：9593（最多 9595）
+場景重畫：20.6 次/秒（共 203 次）
+draw() CPU：平均 2.5、最長 9.5 ms
+量測經過：10.1 秒（102 幀）
+進場景耗時：12 ms
+開頁到首次進場景：3722 ms
+顯卡：ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
+畫布：796×520　視窗：1280×720
+devicePixelRatio：1
+UA：Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36
+
+===== 正交・不轉 yaw=0（&art=3e&yaw=0&fps=1） =====
+山海錄 FPS 量測（?fps=1）
+場景：huiyao
+畫質降級：0（無）
+目前 FPS：14.0
+平均 FPS：15.6
+平均幀時間：63.9 ms
+最低 FPS：3.7
+1% low：5.5
+最慢一幀：266.7 ms
+draw call（整幀合計）：229（最多 234）
+三角形（整幀合計）：8219（最多 8528）
+場景重畫：28.0 次/秒（共 294 次）
+draw() CPU：平均 1.9、最長 6.3 ms
+量測經過：10.0 秒（157 幀）
+進場景耗時：11 ms
+開頁到首次進場景：3762 ms
+顯卡：ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
+畫布：796×520　視窗：1280×720
+devicePixelRatio：1
+UA：Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36
+
+===== 正交・斜 45°（&art=3e&yaw=45&fps=1） =====
+山海錄 FPS 量測（?fps=1）
+場景：huiyao
+畫質降級：0（無）
+目前 FPS：12.7
+平均 FPS：14.0
+平均幀時間：71.4 ms
+最低 FPS：3.8
+1% low：5.5
+最慢一幀：266.6 ms
+draw call（整幀合計）：239（最多 241）
+三角形（整幀合計）：8521（最多 8707）
+場景重畫：25.5 次/秒（共 272 次）
+draw() CPU：平均 2.1、最長 10.5 ms
+量測經過：10.1 秒（141 幀）
+進場景耗時：10 ms
+開頁到首次進場景：3591 ms
+顯卡：ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
+畫布：796×520　視窗：1280×720
+devicePixelRatio：1
+UA：Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36

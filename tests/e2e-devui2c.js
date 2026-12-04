@@ -59,7 +59,7 @@ const PRE = 'const G = window.SHL, D = window.SHL_DATA, K = G._k, N = window.SHL
   + 'const setTemper = (p, t) => { for (let f = 1; f < 5000; f++) { p.face = f; if (N.temper(p) === t) return true; } return false; };'
   + 'const setAge = (p, a) => { p.born = day() - a * 120; };'
   + 'const actsOf = (who, bid) => PPL.acts(who, bid ? { where: "bld", bid } : { where: "street" });'
-  + 'const snap = (keepEv) => { K.commit(); const s = JSON.parse(JSON.stringify(G.state)); ["say", "log", "street", "meta", "scene", "townTab", "trade"].concat(keepEv ? [] : ["event"]).forEach((k) => delete s[k]); return JSON.stringify(s) + "|" + localStorage.getItem(G.SAVE_KEY + ".people"); };';
+  + 'const snap = (keepEv, noEq) => { K.commit(); const s = JSON.parse(JSON.stringify(G.state)); ["say", "log", "street", "meta", "scene", "townTab", "trade"].concat(keepEv ? [] : ["event"]).forEach((k) => delete s[k]); if (noEq) Object.keys(s.listed || {}).forEach((b) => { s.listed[b] = s.listed[b].filter((r) => r.it.k !== "eq"); }); return JSON.stringify(s) + "|" + localStorage.getItem(G.SAVE_KEY + ".people"); };';
 const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
 const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
 // 兩份狀態第一個不一樣的地方（前後各 80 字）
@@ -95,7 +95,7 @@ async function open(browser, base, qs, fx) {
   // ================= 7.1 一份清單：八種人 =================
   const L = await ev(page, `const out = {}, pack = (L) => L.map((x) => [x.tid, x.grp, x.act, !!x.off]);
     at('huiyao', 3, 10); G.setTab('hy_apoth'); out.shop = pack(actsOf('np_baizhu', 'hy_apoth'));
-    at('huiyao', 3, 10); out.story = pack(actsOf('np_story')); out.miner = pack(actsOf('np_miner')); out.aman = pack(actsOf('np_aman'));
+    at('huiyao', 3, 10); out.miner = pack(actsOf('np_miner')); out.gone = ['np_story', 'np_aman'].filter((n) => D.NPCS[n]); out.rumorNpc = Object.keys(D.NPCS).filter((n) => D.NPCS[n].act === 'rumor'); // redoA1-6：說書人、乞兒拿掉了
     out.walker = pack(PPL.acts('walker', { where: 'scene' }));
     at('poxiao', 3, 10); const sol = D.PLACES.poxiao.street.find((n) => D.NPCS[n].fig === 'fig_soldier'); out.solN = sol; out.sol = sol ? pack(actsOf(sol)) : [];
     at('huiyao', 3, 23); G.setTab('hy_board'); out.headNight = pack(actsOf('np_zhou', 'hy_board'));
@@ -107,8 +107,8 @@ async function open(browser, base, qs, fx) {
   const okGrp = (l) => l.length > 0 && l.every((x) => GRP.includes(x[1])) && l.map((x) => GRP.indexOf(x[1])).every((g, i, a) => !i || a[i - 1] <= g);
   const has = (l, t) => l.some((x) => x[0] === t), grpOf = (l, t) => (l.find((x) => x[0] === t) || [])[1];
   check('[7.1] 掌櫃（回春藥鋪，白天）：說話＝閒談、交易＝看貨・買賣、人情＝送小禮／大禮；照五組的順序排', okGrp(L.shop) && grpOf(L.shop, 'btn-talk') === 'talk' && grpOf(L.shop, 'talk-shop') === 'trade' && grpOf(L.shop, 'ev-b2:gift:small') === 'favor' && has(L.shop, 'ev-b2:gift:big'), L.shop);
-  check('[7.1] 街上有名字的人（說書人、老礦工）：閒談在說話組、下手（hand-act）在下手組', okGrp(L.story) && grpOf(L.story, 'btn-talk') === 'talk' && grpOf(L.story, 'hand-act') === 'hand' && okGrp(L.miner) && has(L.miner, 'btn-talk'), { story: L.story, miner: L.miner });
-  check('[7.1] 乞兒阿滿（孩童位）：給一文錢在打聽組；沒有下手', grpOf(L.aman, 'btn-cheap-rumor') === 'ask' && !L.aman.some((x) => x[1] === 'hand'), L.aman);
+  check('[7.1] 街上有名字的人（老礦工）：閒談在說話組、下手（hand-act）在下手組', okGrp(L.miner) && grpOf(L.miner, 'btn-talk') === 'talk' && grpOf(L.miner, 'hand-act') === 'hand', { miner: L.miner });
+  check('[7.1] 沒有乞兒阿滿、說書人（redoA1-6）：NPCS 查不到；「給一文錢」（act: rumor）只在老礦工身上（redoA2 (d) 暫掛）', L.gone.length === 0 && L.rumorNpc.join() === 'np_miner', { gone: L.gone, rumorNpc: L.rumorNpc });
   check('[7.1] 路人：扒錢袋（black-pick）、對路人下手（hand-pass）都在下手組', has(L.walker, 'black-pick') && has(L.walker, 'hand-pass') && L.walker.every((x) => x[1] === 'hand'), L.walker);
   check('[7.1] 兵（破曉營的 ' + L.solN + '）：有清單、照五組', okGrp(L.sol) && has(L.sol, 'btn-talk'), L.sol);
   check('[7.1] 首領（里正）：白天人情組有送禮；夜裡（23:00）下手組有夜裡上門的三項（下手、搶櫃、迷昏帶走）', has(L.headDay, 'ev-b2:gift:small') && ['kill', 'till', 'drug'].every((k) => grpOf(L.headNight, 'ev-b2:night:' + k) === 'hand'), { d: L.headDay, n: L.headNight });
@@ -140,23 +140,27 @@ async function open(browser, base, qs, fx) {
   check('[7.2] SHL_NPC.scanList：15／17／30 歲輪流放，清單出現的每一類動作對象都合規（孩童 0、adult 類的少年 0）', F.scan.every((x) => x[1]) && F.scan.some((x) => x[2] > 0), F.scan);
 
   // ================= 7.3 對話面板：街上 =================
-  await ui(page, `at('huiyao', 3, 10)`);
-  await click(page, 'npc-np_story');
+  // redoA1-6：原本點說書人（白天 10:00）；說書人拿掉了，改點老礦工，時間改黃昏 18:00（春天白天他在下礦）
+  await ui(page, `at('huiyao', 3, 18)`);
+  await click(page, 'npc-np_miner');
   const s1 = await ev(page, `const d = q('street-dialog'), r = d.getBoundingClientRect(), plan = document.querySelector('.plan').getBoundingClientRect();
-    return { tkp: d.classList.contains('tkp'), name: d.querySelector('.sname b').textContent, say: q('say').textContent, side: Array.from(d.querySelectorAll('.tkrel')).map((e) => e.textContent), grps: grps(), items: panelIds(), acts: ids(actsOf('np_story')), close: !!q('btn-street-close'), inPlan: r.bottom <= plan.bottom + 1 && r.top >= plan.top, face: !!d.querySelector('.tkface .px, .tkface .gl') };`);
-  check('[7.3] 街上點說書人＝對話面板（testid 照舊 street-dialog）：立繪、名字、他說的話、離開鈕', s1.tkp && s1.face && s1.name === '灰窯說書人' && s1.say.length > 2 && s1.close && s1.inPlan, s1);
+    return { tkp: d.classList.contains('tkp'), name: d.querySelector('.sname b').textContent, say: q('say').textContent, side: Array.from(d.querySelectorAll('.tkrel')).map((e) => e.textContent), grps: grps(), items: panelIds(), acts: ids(actsOf('np_miner')), close: !!q('btn-street-close'), inPlan: r.bottom <= plan.bottom + 1 && r.top >= plan.top, face: !!d.querySelector('.tkface .px, .tkface .gl') };`);
+  check('[7.3] 街上點老礦工＝對話面板（testid 照舊 street-dialog）：立繪、名字、他說的話、離開鈕', s1.tkp && s1.face && s1.name === '老礦工' && s1.say.length > 2 && s1.close && s1.inPlan, s1);
   check('[7.3] 關係欄：交情、人情、仇、地方怎麼稱呼你', s1.side.length >= 4 && /^交情/.test(s1.side[0]) && /^人情/.test(s1.side[1]) && /^仇/.test(s1.side[2]) && s1.side.some((t) => /^地方當你是/.test(t)), s1.side);
   check('[7.4] 面板上的項目＝SHL_PPL.acts 的清單（同一份、同一個順序）', JSON.stringify(s1.items) === JSON.stringify(s1.acts), s1);
   check('[7.3] 面板裡每一顆鈕都點得到（中心點是它自己）', !(await ev(page, cov)).length, await ev(page, cov));
   await shot(page, 'devui2c-01-street-story.jpg');
-  const t0 = await ev(page, `return S.talk.np_story || 0;`);
+  const t0 = await ev(page, `return S.talk.np_miner || 0;`);
   await click(page, 'btn-talk');
-  const t1 = await ev(page, `return { n: S.talk.np_story, open: !!q('street-dialog'), say: q('say').textContent };`);
-  check('[7.3] 面板裡點「閒談」：說書人講下一句，面板還開著', t1.n === t0 + 1 && t1.open, t1);
-  await page.keyboard.press('2');
+  const t1 = await ev(page, `return { n: S.talk.np_miner, open: !!q('street-dialog'), say: q('say').textContent };`);
+  check('[7.3] 面板裡點「閒談」：老礦工講下一句，面板還開著', t1.n === t0 + 1 && t1.open, t1);
+  // redoA1-6：說書人的面板是 閒談、動手 兩項（按 2）；老礦工多一列窯幫（閒談、窯幫、動手），動手在第 3 項
+  // redoA2 (d)：老礦工暫掛一文錢傳聞（act: rumor）多一項，動手在第 4 項
+  const hk = String(s1.items.indexOf('hand-act') + 1);
+  await page.keyboard.press(hk);
   const t2 = await ev(page, `return { scene: S.scene, ev: S.event && (S.event.ext || S.event.id) };`);
-  check('[鍵盤] 街上的面板按 2＝第二項（下手：開下手的選單）', t2.scene === 'event' && !!t2.ev, t2);
-  await ui(page, `S.event = null; S.scene = 'town'; G.streetTalk('np_story')`);
+  check('[鍵盤] 街上的面板按 ' + hk + '＝第 ' + hk + ' 項（下手：開下手的選單）', hk === '4' && t2.scene === 'event' && !!t2.ev, t2);
+  await ui(page, `S.event = null; S.scene = 'town'; G.streetTalk('np_miner')`);
   await page.keyboard.press('Escape');
   check('[鍵盤] 街上的對話面板按 Esc 離開', await ev(page, `return !S.street && !q('street-dialog');`));
 
@@ -224,12 +228,12 @@ async function open(browser, base, qs, fx) {
   await ui(page, `TK.act('close'); G.setTab(null)`);
 
   // ================= 有仇的人、孩子 =================
-  await ui(page, `setRl(H('np_story'), 4, 0, 6); at('huiyao', 10, 10)`);
-  await click(page, 'npc-np_story');
+  await ui(page, `setRl(H('np_miner'), 4, 0, 6); at('huiyao', 10, 18)`);   // redoA1-6：說書人改老礦工（黃昏在街上）
+  await click(page, 'npc-np_miner');
   const f1 = await ev(page, `const e = q('talk-rel-chou'); return { chou: e && e.textContent, red: !!(e && e.querySelector('b.red')) };`);
   check('[7.3] 跟你有仇的人：關係欄寫仇（結怨／血仇＋數字）、紅字', /^仇(結怨|血仇|嫌隙) \d+/.test(f1.chou || '') && f1.red, f1);
   await shot(page, 'devui2c-05-street-feud.jpg');
-  await ui(page, `setRl(H('np_story'), 0, 0, 0); G.streetClose(); S.world.towns.huiyao.P = 80; S.karma.tier = 'normal'; at('huiyao', 11, 10)`);
+  await ui(page, `setRl(H('np_miner'), 0, 0, 0); G.streetClose(); S.world.towns.huiyao.P = 80; S.karma.tier = 'normal'; at('huiyao', 11, 10)`);
   const kidOpen = await ev(page, `CH.act('open'); K.emit(); return S.street;`);
   const k3 = await ev(page, `const d = q('street-dialog'); return d && { tkp: d.classList.contains('tkp'), items: panelIds(), cls: Array.from(d.querySelectorAll('button')).map((b) => b.getAttribute('data-act') || b.getAttribute('data-a')).filter((a) => a !== 'streetClose').map((a) => N.actCls(a)), name: (q('kid-name') || {}).textContent, foot: (q('kid-foot') || {}).textContent, acts: ids(PPL.acts(CH.NPC, { where: 'street' })) };`);
   check('[7.3] 孩子走同一個面板：名牌「孩子」、底下那行字照舊；清單只剩照顧類（care）', kidOpen === 'np_kid' && k3 && k3.tkp && k3.name === '孩子' && !!k3.foot && k3.cls.length >= 3 && k3.cls.every((c) => c === 'care') && JSON.stringify(k3.items) === JSON.stringify(k3.acts), { kidOpen, k3 });
@@ -241,22 +245,28 @@ async function open(browser, base, qs, fx) {
   // 門路的「看見某顆鈕」（how.see.btn）看 DOM：新建築面板把暗處收進卡裡（DEV-UI2-a），先都當聽說過，只比這一包的差別
   const seeAll = `window.SHL_GUIDE.X(); Object.keys(D.GUIDE.WAYS).forEach((k) => { const w = D.GUIDE.WAYS[k]; if (w.how && w.how.see && w.how.see.btn && !S.guide.h[k]) S.guide.h[k] = [1, 'self']; })`;
   await ui(pA, seeAll);
-  const same = async (name, setup, a, want, keepEv) => {
+  // redoA1-6：拿掉說書人、乞兒（兩個職位與坐位子的人）後，存檔與人名冊整個變了，指紋（整個 state＋名冊的雜湊）全部不同；
+  //   舊對話框在 UI2-f 已拿掉、無法再算一次，期望值改成本版（舊值 b1efe9b9／94f1e2a6／c7c4cd32／4f0f78ca／759bd3e5）重錄，只防之後的回歸
+  // layout80 (F1)：S.listed 多記裝備列（同店轉賣上限也套裝備），整個 state 的指紋跟著變；拿掉 listed 裡的裝備列＝跟 redoA1-6 的舊值逐位一樣（證明只差這一項），整份另記 layout80 新值
+  const same = async (name, setup, a, want, keepEv, want80) => {
     await ui(pA, setup);
     for (const s of a) { if (typeof s === 'string') await click(pA, s); else await ui(pA, s.js); }
-    const fp = HREC(await ev(pA, `return snap(${!!keepEv});`));
-    check('[驗收 4] 結算跟舊對話框（bp=0，UI2-f 拿掉前記下的指紋 ' + want + '）一樣：' + name, fp === want, fp);
+    const fp0 = HREC(await ev(pA, `return snap(${!!keepEv}, true);`)), fp = HREC(await ev(pA, `return snap(${!!keepEv});`));
+    check('[驗收 4] 結算指紋（redoA1-6 重錄 ' + want + '；去掉 listed 裝備列）不變：' + name, fp0 === want, fp0);
+    check('[驗收 4] 結算指紋（layout80 整份 ' + want80 + '）：' + name, fp === want80, fp);
     await ui(pA, `S.event = null; S.scene = 'town'; G.streetClose(); TK.act('close'); G.setTab(null)`);
   };
-  await ui(pA, `at('huiyao', 3, 10)`); await click(pA, 'npc-np_story'); await ui(pA, `G.streetClose()`); // 先打一次招呼（會擲骰；記指紋時兩頁都做了這一步）
-  await same('說話（街上點說書人、點閒談）', `at('huiyao', 3, 10)`, ['npc-np_story', 'btn-talk'], 'b1efe9b9:59364');
-  await same('打聽（乞兒、給一文錢）', `at('huiyao', 3, 11)`, ['npc-np_aman', 'btn-cheap-rumor'], '73be9351:59475');
-  await same('人情（打點・送小禮；舊的在事件畫面）', `at('huiyao', 4, 10); G.setTab('hy_apoth')`, ['b2-open', 'ev-b2:gift:small'], '94f1e2a6:59637');
-  await same('人情（還帳 rel-repay）', `const p = H('np_baizhu'); N._rel.X(true).credit[p.pid] = { n: 5, due: day() + 3 }; at('huiyao', 4, 11); G.setTab('hy_apoth')`, ['btn-talk', 'rel-repay'], 'c7c4cd32:59725');
-  await same('下手的入口（街上點說書人、點下手：開同一個選單）', `at('huiyao', 4, 12)`, ['npc-np_story', 'hand-act'], '4f0f78ca:60201', true);
+  await ui(pA, `at('huiyao', 3, 18)`); await click(pA, 'npc-np_miner'); await ui(pA, `G.streetClose()`); // 先打一次招呼（會擲骰；記指紋時兩頁都做了這一步）
+  await same('說話（街上點老礦工、點閒談）', `at('huiyao', 3, 18)`, ['npc-np_miner', 'btn-talk'], '927c2758:58207', false, '52c4a1d8:63179');
+  // redoA1-6：「打聽（乞兒、給一文錢）」只有乞兒有，乞兒拿掉了：街上點不到他、也沒有一文錢的鈕
+  await ui(pA, `at('huiyao', 3, 18)`);
+  check('[驗收 4] 沒有乞兒：灰窯街上沒有 npc-np_aman、沒有 btn-cheap-rumor', await ev(pA, `return !q('npc-np_aman') && !q('btn-cheap-rumor') && !!q('npc-np_miner');`));
+  await same('人情（打點・送小禮；舊的在事件畫面）', `at('huiyao', 4, 10); G.setTab('hy_apoth')`, ['b2-open', 'ev-b2:gift:small'], '2868d921:58375', false, 'ac438db5:63347');
+  await same('人情（還帳 rel-repay）', `const p = H('np_baizhu'); N._rel.X(true).credit[p.pid] = { n: 5, due: day() + 3 }; at('huiyao', 4, 11); G.setTab('hy_apoth')`, ['btn-talk', 'rel-repay'], '874cfb38:58461', false, '530b6dc8:63433');
+  await same('下手的入口（街上點老礦工、點下手：開同一個選單）', `at('huiyao', 4, 18.5)`, ['npc-np_miner', 'hand-act'], '129228fb:58933', true, '19c03177:63905');
   const xp = await ev(pA, `const p = H('np_qian'); return p.pid;`);
   const exposeSetup = `const p = H('np_qian'); setTemper(p, 'tan'); N.relSet(p, (r) => { r[4] |= D.REL.FLAG.dirt; }, 'test', { quiet: true }); setRl(H('np_jia'), 15); at('duyin', 6, 10); G.setTab('dy_market'); wAs({ 'npcb2:expose': 0, 'npcb2:exposeTo': 0 })`;
-  await same('告發（天星關市告發分號掌櫃）', exposeSetup, ['b2-open', 'ev-b2:expose:' + xp], '759bd3e5:62610');
+  await same('告發（天星關市告發分號掌櫃）', exposeSetup, ['b2-open', 'ev-b2:expose:' + xp], '558a99b8:61322', false, '390354f4:66294');
   await ui(pA, 'wReset()');
   // 交易入口：從對話切到買賣子頁＝首頁點買賣卡
   await ui(pA, `at('huiyao', 7, 10); G.setTab('hy_apoth'); TK.open()`);
@@ -270,25 +280,25 @@ async function open(browser, base, qs, fx) {
   // ================= 立體場景（art=3）：點人的小選單 =================
   const p3 = await open(browser, base, '&art=3&walk=0'); pages.push(p3);
   check('?art=3：立體場景就緒', (await s3Ready(p3)) === 'ready');
-  await ui(p3, `at('huiyao', 3, 10)`); await p3.waitForTimeout(300);
-  await click(p3, 'npc-np_story');
-  const m1 = await ev(p3, `const m = q('o3-menu'); return m && { for: m.getAttribute('data-for'), head: (m.querySelector('.o3mh') || {}).textContent, items: Array.from(m.querySelectorAll('button')).map((b) => [b.getAttribute('data-testid'), b.getAttribute('data-o3go'), b.querySelector('span') && b.querySelector('span').textContent]), acts: PPL.acts('np_story', { where: 'scene' }).map((x) => [x.tid, x.grp, x.label]), street: S.street };`);
+  await ui(p3, `at('huiyao', 3, 18)`); await p3.waitForTimeout(300);   // redoA1-6：說書人改老礦工（黃昏在街上）
+  await click(p3, 'npc-np_miner');
+  const m1 = await ev(p3, `const m = q('o3-menu'); return m && { for: m.getAttribute('data-for'), head: (m.querySelector('.o3mh') || {}).textContent, items: Array.from(m.querySelectorAll('button')).map((b) => [b.getAttribute('data-testid'), b.getAttribute('data-o3go'), b.querySelector('span') && b.querySelector('span').textContent]), acts: PPL.acts('np_miner', { where: 'scene' }).map((x) => [x.tid, x.grp, x.label]), street: S.street };`);
   const firstOf = m1 ? GRP.map((g) => m1.acts.find((x) => x[1] === g)).filter(Boolean).map((x) => x[0]) : [];
-  check('[7.4] art=3 點有名字的人：先彈小選單（不直接開對話）；名字在最上面', m1 && m1.for === 'npc' && m1.head === '灰窯說書人' && !m1.street, m1);
+  check('[7.4] art=3 點有名字的人：先彈小選單（不直接開對話）；名字在最上面', m1 && m1.for === 'npc' && m1.head === '老礦工' && !m1.street, m1);
   check('[7.4] 小選單＝SHL_PPL.acts 每組最前面一項（字一樣）＋「更多…」', m1 && JSON.stringify(m1.items.slice(0, -1).map((x) => x[1])) === JSON.stringify(firstOf) && m1.items.slice(0, -1).every((x) => m1.acts.some((y) => y[0] === x[1] && y[2] === x[2])) && m1.items[m1.items.length - 1][0] === 'o3m-more', { m1, firstOf });
   await shot(p3, 'devui2c-10-s3-npc-menu.jpg');
   const waitWalk = async (pg) => { for (let i = 0; i < 80 && await pg.evaluate(() => window.SHL_LOCAL3D.walking()); i++) await pg.waitForTimeout(50); };
   await click(p3, 'o3m-more'); await waitWalk(p3);
-  const m2 = await ev(p3, `return { street: S.street, items: panelIds(), acts: ids(PPL.acts('np_story', { where: 'scene' })) };`);
-  check('[7.4] 「更多…」＝走過去打開對話面板；面板的項目集合＝場景版的清單', m2.street === 'np_story' && JSON.stringify(m2.items.slice().sort()) === JSON.stringify(m2.acts.slice().sort()), m2);
+  const m2 = await ev(p3, `return { street: S.street, items: panelIds(), acts: ids(PPL.acts('np_miner', { where: 'scene' })) };`);
+  check('[7.4] 「更多…」＝走過去打開對話面板；面板的項目集合＝場景版的清單', m2.street === 'np_miner' && JSON.stringify(m2.items.slice().sort()) === JSON.stringify(m2.acts.slice().sort()), m2);
   await shot(p3, 'devui2c-12-s3-more.jpg');
-  await ui(p3, `G.streetClose(); at('huiyao', 3, 10)`); await p3.waitForTimeout(200);
-  const tk3 = await ev(p3, `return S.talk.np_story || 0;`);
-  await click(p3, 'npc-np_story'); await click(p3, 'o3m-talk'); await waitWalk(p3);
-  check('[7.4] 選單點「閒談」：走過去、開對話、閒談一句（同一顆 btn-talk）', await ev(p3, `return S.street === 'np_story' && S.talk.np_story === ${tk3} + 1;`));
+  await ui(p3, `G.streetClose(); at('huiyao', 3, 18)`); await p3.waitForTimeout(200);
+  const tk3 = await ev(p3, `return S.talk.np_miner || 0;`);
+  await click(p3, 'npc-np_miner'); await click(p3, 'o3m-talk'); await waitWalk(p3);
+  check('[7.4] 選單點「閒談」：走過去、開對話、閒談一句（同一顆 btn-talk）', await ev(p3, `return S.street === 'np_miner' && S.talk.np_miner === ${tk3} + 1;`));
   await ui(p3, `G.streetClose()`);
   // 鍵盤：Tab 停到人、Enter 開選單（焦點在第一項）、Esc 收起
-  const kb = await ev(p3, `const e = q('npc-np_story'); e.focus(); return document.activeElement === e;`);
+  const kb = await ev(p3, `const e = q('npc-np_miner'); e.focus(); return document.activeElement === e;`);
   await p3.keyboard.press('Enter');
   const kb1 = await ev(p3, `return { menu: !!q('o3-menu'), focus: document.activeElement && document.activeElement.getAttribute('data-testid') };`);
   await p3.keyboard.press('Escape');
@@ -325,16 +335,16 @@ async function open(browser, base, qs, fx) {
   const pM = await open(browser, base, '&art=3&walk=0', false); pages.push(pM);
   await s3Ready(pM);
   const at3 = (pg, hh, d) => pg.evaluate(([hh, d]) => { const G = window.SHL, S = G.state; S.t = (d - 1) * 1440 + Math.round(hh * 60); window.SHL_TIME._force({}); S.loc = 'huiyao'; S.townTab = null; S.street = null; S.overlay = null; S.scene = 'town'; G._k.emit(); }, [hh, d]);
-  await at3(pM, 20.5, 2); await pM.waitForTimeout(2300); await at3(pM, 8.5, 3); await pM.waitForTimeout(400);
-  const mv0 = await pM.evaluate(() => { const e = document.querySelector('[data-testid=npc-np_story]'), a = window.SHL_FOLK.state().acts.find((q) => q.id === 'np_story'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, moving: !!a && !a.done }; });
+  await at3(pM, 20.5, 2); await pM.waitForTimeout(2300); await at3(pM, 5.5, 3); await pM.waitForTimeout(400);   // redoA1-6：原本 8:30 說書人從客棧走出來；改成清晨 5:30 老礦工從牌樓走進來
+  const mv0 = await pM.evaluate(() => { const e = document.querySelector('[data-testid=npc-np_miner]'), a = window.SHL_FOLK.state().acts.find((q) => q.id === 'np_miner'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, moving: !!a && !a.done }; });
   if (mv0) await pM.mouse.click(mv0.x, mv0.y);
   const mm = [];
-  for (let i = 0; i < 6; i++) { mm.push(await pM.evaluate(() => { const m = document.querySelector('[data-testid=o3-menu]'), e = document.querySelector('[data-testid=npc-np_story]'); return m && e ? [Math.round(parseFloat(m.style.left)), Math.round(e.getBoundingClientRect().left), window.SHL.state.street] : null; })); await pM.waitForTimeout(120); }
+  for (let i = 0; i < 6; i++) { mm.push(await pM.evaluate(() => { const m = document.querySelector('[data-testid=o3-menu]'), e = document.querySelector('[data-testid=npc-np_miner]'); return m && e ? [Math.round(parseFloat(m.style.left)), Math.round(e.getBoundingClientRect().left), window.SHL.state.street] : null; })); await pM.waitForTimeout(120); }
   const follow = mm.every(Boolean) && new Set(mm.map((x) => x[0])).size >= 2 && mm.every((x) => !x[2]);
-  check('[7.4] 走動中點說書人：彈小選單、還沒結算（沒開對話）；選單跟著他走', !!mv0 && mv0.moving && follow, { mv0, mm });
+  check('[7.4] 走動中點老礦工：彈小選單、還沒結算（沒開對話）；選單跟著他走', !!mv0 && mv0.moving && follow, { mv0, mm });
   await shot(pM, 'devui2c-14-s3-walking-menu.jpg');
   await click(pM, 'o3m-more'); await waitWalk(pM);
-  check('[7.4] 選了「更多…」才走過去、開對話', await pM.evaluate(() => window.SHL.state.street === 'np_story'));
+  check('[7.4] 選了「更多…」才走過去、開對話', await pM.evaluate(() => window.SHL.state.street === 'np_miner'));
   await pM.close();
 
   const errs = [].concat(...pages.map((p) => p.errs));

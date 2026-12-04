@@ -1,0 +1,9971 @@
+{
+  "schema": "shl.interior.v1",
+  "building": "hy_smith",
+  "gd": "GD-05",
+  "name": "石記鐵鋪",
+  "version": "2.2.1",
+  "basis": [
+    "NOTES.md:438-480",
+    "NOTES.md:417-425",
+    "e3-slice-spec.md:282-299",
+    "art-refs-e3-stage1.md:139-263",
+    "crime-formula.md v0.2 §2.1/§3/§9",
+    "stage1/interior/gd05-smith-interior.json（v1 5×4，不覆蓋）",
+    "stage1/interior/goods-placement.json（slot z 相對層架）",
+    "DECISIONS-v2.md（街上外框 12×10）",
+    "tanyao-66x54-layout.json 鐵鋪 (47,29,12,10) 門前 (53,39)",
+    "立牌 32×48 紙娃娃尺度待 §11，門淨寬維持 1.0",
+    "mumi 12-03 12:43 鐵鋪室內定案（密度 42–45%、通道 ≥2、三角形 ≤1,500、draw call ≤12）",
+    "AD 12-03 12:41 材質槽色票（ore／coal／straw）；AD 定案 iron／soot／water",
+    "town-v2-80x96.json hy_smith footprint (63,38,12,10) door.cell_front (69,48)",
+    "AD 2026-12-03：A7 展示台半成品定案（T1／T2 各刃胚 12×5、劍胚 12×4、鐵條束 10×6；鐵鏟 12×6 不變）；鐮刀胚／馬蹄鐵／鎚頭取消",
+    "v2.2.1（2026-12-03 17:36 台北）：工程師 PR #58 1de5e6b 回報 N 架 pick_cells 是架格、人站不上去；改成 stand_cells＝四向相鄰可走格。N2＝(9,1)(10,1)（(11,1) 是木箱 k6）。視線 per_cell 不變（sight_v22.stand_cells 本來就是架前格）。"
+  ],
+  "coords": {
+    "local": "i 往東 0..11、j 往南 0..9；全域 c=63+i、r=38+j（80×96）",
+    "world_origin": [
+      23.0,
+      0,
+      -10.0
+    ],
+    "wall_thickness": 0.375,
+    "wall_h": 2.61,
+    "cut_h": 0.54,
+    "visible_floor": [
+      11.625,
+      9.625
+    ],
+    "world_rule": "x=c-40、z=r-48（格西北角）；世界＝局部＋(23,-10)",
+    "v200_origin_note": "v2.0.0 是 66×54：c=47+i、r=29+j、world_origin (14,0,2)；差 (+16,+9)／(+9,−12)"
+  },
+  "grid": [
+    "FFAcQoNNNNNN",
+    "FF@Ptg.....k",
+    "W..........k",
+    "W...........",
+    "W......UU..K",
+    "W..TT..UU..C",
+    "R..TT..UU..C",
+    "R..TT.......",
+    "Rkkoo.......",
+    "Ryybb.D.zzkk"
+  ],
+  "grid_legend": {
+    "F": "爐",
+    "A": "砧",
+    "W": "西牆貨架",
+    "C": "櫃檯",
+    "Q": "淬火桶",
+    "D": "門格（算室內）",
+    "K": "掌櫃站位",
+    "P": "學徒站位（(2,1)→(3,1)）",
+    ".": "可站",
+    "N": "橫向貨架（靠北牆，貨朝南）",
+    "@": "打造點（站這格、面北對砧；點砧觸發）",
+    "c": "煤筐",
+    "o": "礦料堆",
+    "t": "工具箱",
+    "g": "磨刀石",
+    "T": "展示台 T1（2×3，不擺貨）",
+    "U": "展示台 T2（2×3，不擺貨）",
+    "R": "兵器架（1×4，靠西牆）",
+    "y": "木桶",
+    "k": "木箱",
+    "b": "長凳",
+    "z": "柴堆"
+  },
+  "shelves": {
+    "W": {
+      "box_local": [
+        0.1875,
+        2.1875,
+        0.7875,
+        5.8125
+      ],
+      "tiers": [
+        0.36,
+        1.52
+      ],
+      "h": 1.52,
+      "front_x": 0.7875
+    },
+    "N1": {
+      "box_local": [
+        6.1875,
+        0.1875,
+        8.8125,
+        0.7875
+      ],
+      "tiers": [
+        0.34,
+        1.17,
+        2.0
+      ],
+      "h": 2.0,
+      "front_z": 0.7875,
+      "facing": "S",
+      "part": "shelf_h3_v1",
+      "note": "v2.2 橫放靠北牆；取代 v2.0.0 的 M1–M3（縱向、貨朝東）"
+    },
+    "N2": {
+      "box_local": [
+        9.1875,
+        0.1875,
+        11.8125,
+        0.7875
+      ],
+      "tiers": [
+        0.34,
+        1.17,
+        2.0
+      ],
+      "h": 2.0,
+      "front_z": 0.7875,
+      "facing": "S",
+      "part": "shelf_h3_v1",
+      "note": "v2.2 橫放靠北牆；取代 v2.0.0 的 M1–M3（縱向、貨朝東）"
+    }
+  },
+  "goods_sizes_ref": "interior/goods-sizes.json",
+  "furniture": [
+    {
+      "id": "F",
+      "name": "爐（含風箱、煙罩）",
+      "part": "forge_v1",
+      "cells_local": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "cells_grid": [
+        [
+          63,
+          38
+        ],
+        [
+          64,
+          38
+        ],
+        [
+          63,
+          39
+        ],
+        [
+          64,
+          39
+        ]
+      ],
+      "box_local": {
+        "x0": 0.1875,
+        "z0": 0.1875,
+        "x1": 2.0,
+        "z1": 2.0
+      },
+      "size": {
+        "w": 1.812,
+        "d": 1.812,
+        "h": 2.61
+      },
+      "world_min": [
+        23.1875,
+        -9.8125
+      ],
+      "world_max": [
+        25.0,
+        -8.0
+      ],
+      "height": 2.61,
+      "sight": "full",
+      "walkable": false,
+      "facing": "S",
+      "rotY_deg": 0,
+      "note": "12×10：爐佔西北 2×2；爐身 0.95 高，煙罩貼北牆、接到牆頂 2.61（AD A1）；火口朝南、東。戶外爐棚 (59,32) 是另一座（UIUX U4）。",
+      "origin": "v2.0.0 沿用（只換座標）"
+    },
+    {
+      "id": "A",
+      "name": "砧",
+      "part": "anvil_v1",
+      "cells_local": [
+        [
+          2,
+          0
+        ]
+      ],
+      "cells_grid": [
+        [
+          65,
+          38
+        ]
+      ],
+      "box_local": {
+        "x0": 2.225,
+        "z0": 0.325,
+        "x1": 2.775,
+        "z1": 0.675
+      },
+      "size": {
+        "w": 0.55,
+        "d": 0.35,
+        "h": 0.55
+      },
+      "world_min": [
+        25.225,
+        -9.675
+      ],
+      "world_max": [
+        25.775,
+        -9.325
+      ],
+      "height": 0.55,
+      "sight": "none",
+      "walkable": false,
+      "facing": "S",
+      "rotY_deg": 0,
+      "note": "木墩 0.35＋鐵砧 0.20；尺寸沿用 v1",
+      "origin": "v2.0.0 沿用（只換座標）"
+    },
+    {
+      "id": "Q",
+      "name": "淬火桶",
+      "part": "bucket_v1",
+      "cells_local": [
+        [
+          4,
+          0
+        ]
+      ],
+      "cells_grid": [
+        [
+          67,
+          38
+        ]
+      ],
+      "box_local": {
+        "x0": 4.223,
+        "z0": 0.223,
+        "x1": 4.777,
+        "z1": 0.777
+      },
+      "size": {
+        "w": 0.554,
+        "d": 0.554,
+        "h": 0.5
+      },
+      "world_min": [
+        27.223,
+        -9.777
+      ],
+      "world_max": [
+        27.777,
+        -9.223
+      ],
+      "height": 0.5,
+      "sight": "none",
+      "walkable": false,
+      "facing": "S",
+      "rotY_deg": 0,
+      "note": "圓柱 r0.30（8 邊）；尺寸沿用 v1",
+      "origin": "v2.0.0 沿用（只換座標）"
+    },
+    {
+      "id": "W",
+      "name": "靠西牆貨架（貨朝東）",
+      "part": "shelf_v1_2tier",
+      "cells_local": [
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ]
+      ],
+      "cells_grid": [
+        [
+          63,
+          40
+        ],
+        [
+          63,
+          41
+        ],
+        [
+          63,
+          42
+        ],
+        [
+          63,
+          43
+        ]
+      ],
+      "box_local": {
+        "x0": 0.1875,
+        "z0": 2.1875,
+        "x1": 0.7875,
+        "z1": 5.8125
+      },
+      "size": {
+        "w": 0.6,
+        "d": 3.625,
+        "h": 1.52
+      },
+      "world_min": [
+        23.1875,
+        -7.8125
+      ],
+      "world_max": [
+        23.7875,
+        -4.1875
+      ],
+      "height": 1.52,
+      "sight": "full",
+      "walkable": false,
+      "facing": "E",
+      "rotY_deg": 90,
+      "note": "2 層；層板頂 0.36／1.52；只有後柱。12×10 加長為 4 格（j=2–5）。貨品 slot z 相對層架 z0 沿用 v1。",
+      "origin": "v2.0.0 沿用（只換座標）",
+      "channels": {
+        "look": true,
+        "steal": true,
+        "buy_by_click": false,
+        "buy_via_keeper": true,
+        "status": "定案（mumi 12-03 12:47）：貨架和展示台只看和偷，不能買；購買只走櫃檯掌櫃"
+      }
+    },
+    {
+      "id": "C",
+      "name": "櫃檯",
+      "part": "counter_v1",
+      "cells_local": [
+        [
+          11,
+          5
+        ],
+        [
+          11,
+          6
+        ]
+      ],
+      "cells_grid": [
+        [
+          74,
+          43
+        ],
+        [
+          74,
+          44
+        ]
+      ],
+      "box_local": {
+        "x0": 11.05,
+        "z0": 5.15,
+        "x1": 11.8125,
+        "z1": 6.85
+      },
+      "size": {
+        "w": 0.763,
+        "d": 1.7,
+        "h": 0.8
+      },
+      "world_min": [
+        34.05,
+        -4.85
+      ],
+      "world_max": [
+        34.8125,
+        -3.15
+      ],
+      "height": 0.8,
+      "sight": "half",
+      "walkable": false,
+      "facing": "W",
+      "rotY_deg": -90,
+      "note": "靠東牆、門道北東；佔 2 格。淨寬與高度沿用 v1。",
+      "origin": "v2.0.0 沿用（只換座標）",
+      "channels": {
+        "look": true,
+        "steal": true,
+        "buy_by_click": false,
+        "buy_via_keeper": true,
+        "status": "定案（mumi 12-03 12:47）：貨架和展示台只看和偷，不能買；購買只走櫃檯掌櫃"
+      }
+    },
+    {
+      "id": "c1",
+      "name": "煤筐",
+      "part": "coal_basket_v1",
+      "cells_local": [
+        [
+          3,
+          0
+        ]
+      ],
+      "cells_grid": [
+        [
+          66,
+          38
+        ]
+      ],
+      "box_local": {
+        "x0": 3.27,
+        "z0": 0.27,
+        "x1": 3.73,
+        "z1": 0.73
+      },
+      "size": {
+        "w": 0.46,
+        "d": 0.46,
+        "h": 0.5
+      },
+      "world_min": [
+        26.27,
+        -9.73
+      ],
+      "world_max": [
+        26.73,
+        -9.27
+      ],
+      "height": 0.5,
+      "sight": "none",
+      "walkable": false,
+      "facing": "S",
+      "rotY_deg": 0,
+      "kind": "3D",
+      "tris": 30,
+      "mats": [
+        "coal",
+        "coal_basket"
+      ],
+      "castShadow": false,
+      "origin": "v2.1／v2.2 新增（TA 腳本拼合）"
+    },
+    {
+      "id": "o1",
+      "name": "礦料堆 A",
+      "part": "ore_heap_v1",
+      "cells_local": [
+        [
+          5,
+          0
+        ]
+      ],
+      "cells_grid": [
+        [
+          68,
+          38
+        ]
+      ],
+      "box_local": {
+        "x0": 5.1,
+        "z0": 0.2,
+        "x1": 5.9,
+        "z1": 1.0
+      },
+      "size": {
+        "w": 0.8,
+        "d": 0.8,
+        "h": 0.54
+      },
+      "world_min": [
+        28.1,
+        -9.8
+      ],
+      "world_max": [
+        28.9,
+        -9.0
+      ],
+      "height": 0.54,
+      "sight": "none",
+      "walkable": false,
+      "facing": "S",
+      "rotY_deg": 0,
+      "kind": "3D",
+      "tris": 30,
+      "mats": [
+        "ore"
+      ],
+      "castShadow": false,
+      "origin": "v2.1／v2.2 新增（TA 腳本拼合）"
+    },
+    {
+      "id": "t1",
+      "name": "工具箱",
+      "part": "toolbox_v1",
+      "cells_local": [
+        [
+          4,
+          1
+        ]
+      ],
+      "cells_grid": [
+        [
+          67,
+          39
+        ]
+      ],
+      "box_local": {
+        "x0": 4.2,
+        "z0": 1.3,
+        "x1": 4.8,
+        "z1": 1.7
+      },
+      "size": {
+        "w": 0.6,
+        "d": 0.4,
+        "h": 0.36
+      },
+      "world_min": [
+        27.2,
+        -8.7
+      ],
+      "world_max": [
+        27.8,
+        -8.3
+      ],
+      "height": 0.36,
+      "sight": "none",
+      "walkable": false,
+      "facing": "S",
+      "rotY_deg": 0,
+      "kind": "3D",
+      "tris": 20,
+      "mats": [
+        "wood",
+        "wood_dark"
+      ],
+      "castShadow": false,
+      "origin": "v2.1／v2.2 新增（TA 腳本拼合）"
+    },
+    {
+      "id": "g1",
+      "name": "磨刀石",
+      "part": "grindstone_v1",
+      "cells_local": [
+        [
+          5,
+          1
+        ]
+      ],
+      "cells_grid": [
+        [
+          68,
+          39
+        ]
+      ],
+      "box_local": {
+        "x0": 5.25,
+        "z0": 1.2,
+        "x1": 5.75,
+        "z1": 1.8
+      },
+      "size": {
+        "w": 0.5,
+        "d": 0.6,
+        "h": 0.8
+      },
+      "world_min": [
+        28.25,
+        -8.8
+      ],
+      "world_max": [
+        28.75,
+        -8.2
+      ],
+      "height": 0.8,
+      "sight": "half",
+      "walkable": false,
+      "facing": "S",
+      "rotY_deg": 0,
+      "kind": "3D",
+      "tris": 62,
+      "mats": [
+        "stone",
+        "wood"
+      ],
+      "castShadow": false,
+      "origin": "v2.1／v2.2 新增（TA 腳本拼合）"
+    },
+    {
+      "id": "T1",
+      "name": "展示台 T1（2×3）",
+      "part": "display_2x3_v1",
+      "cells_local": [
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          3,
+          7
+        ],
+        [
+          4,
+          7
+        ]
+      ],
+      "cells_grid": [
+        [
+          66,
+          43
+        ],
+        [
+          67,
+          43
+        ],
+        [
+          66,
+          44
+        ],
+        [
+          67,
+          44
+        ],
+        [
+          66,
+          45
+        ],
+        [
+          67,
+          45
+        ]
+      ],
+      "box_local": {
+        "x0": 3.1,
+        "z0": 5.1,
+        "x1": 4.9,
+        "z1": 7.9
+      },
+      "size": {
+        "w": 1.8,
+        "d": 2.8,
+        "h": 0.8
+      },
+      "world_min": [
+        26.1,
+        -4.9
+      ],
+      "world_max": [
+        27.9,
+        -2.1
+      ],
+      "height": 0.8,
+      "sight": "half",
+      "walkable": false,
+      "facing": "S",
+      "rotY_deg": 0,
+      "kind": "3D",
+      "tris": 26,
+      "mats": [
+        "plank",
+        "plank_light",
+        "wood_dark"
+      ],
+      "castShadow": false,
+      "origin": "v2.1／v2.2 新增（TA 腳本拼合）"
+    },
+    {
+      "id": "T2",
+      "name": "展示台 T2（2×3，v2.1 是 2×2）",
+      "part": "display_2x3_v1",
+      "cells_local": [
+        [
+          7,
+          4
+        ],
+        [
+          8,
+          4
+        ],
+        [
+          7,
+          5
+        ],
+        [
+          8,
+          5
+        ],
+        [
+          7,
+          6
+        ],
+        [
+          8,
+          6
+        ]
+      ],
+      "cells_grid": [
+        [
+          70,
+          42
+        ],
+        [
+          71,
+          42
+        ],
+        [
+          70,
+          43
+        ],
+        [
+          71,
+          43
+        ],
+        [
+          70,
+          44
+        ],
+        [
+          71,
+          44
+        ]
+      ],
+      "box_local": {
+        "x0": 7.1,
+        "z0": 4.1,
+        "x1": 8.9,
+        "z1": 6.9
+      },
+      "size": {
+        "w": 1.8,
+        "d": 2.8,
+        "h": 0.8
+      },
+      "world_min": [
+        30.1,
+        -5.9
+      ],
+      "world_max": [
+        31.9,
+        -3.1
+      ],
+      "height": 0.8,
+      "sight": "half",
+      "walkable": false,
+      "facing": "S",
+      "rotY_deg": 0,
+      "kind": "3D",
+      "tris": 26,
+      "mats": [
+        "plank",
+        "plank_light",
+        "wood_dark"
+      ],
+      "castShadow": false,
+      "origin": "v2.1／v2.2 新增（TA 腳本拼合）"
+    },
+    {
+      "id": "N1",
+      "name": "貨架 N1（橫放靠北牆，貨朝南，3 層）",
+      "part": "shelf_h3_v1",
+      "cells_local": [
+        [
+          6,
+          0
+        ],
+        [
+          7,
+          0
+        ],
+        [
+          8,
+          0
+        ]
+      ],
+      "cells_grid": [
+        [
+          69,
+          38
+        ],
+        [
+          70,
+          38
+        ],
+        [
+          71,
+          38
+        ]
+      ],
+      "box_local": {
+        "x0": 6.1875,
+        "z0": 0.1875,
+        "x1": 8.8125,
+        "z1": 0.7875
+      },
+      "size": {
+        "w": 2.625,
+        "d": 0.6,
+        "h": 2.0
+      },
+      "world_min": [
+        29.1875,
+        -9.8125
+      ],
+      "world_max": [
+        31.8125,
+        -9.2125
+      ],
+      "height": 2.0,
+      "sight": "full",
+      "walkable": false,
+      "facing": "S",
+      "rotY_deg": 0,
+      "kind": "3D",
+      "tris": 58,
+      "mats": [
+        "wood",
+        "wood_dark"
+      ],
+      "castShadow": false,
+      "origin": "v2.1／v2.2 新增（TA 腳本拼合）",
+      "channels": {
+        "look": true,
+        "steal": true,
+        "buy_by_click": false,
+        "buy_via_keeper": true,
+        "status": "定案（mumi 12-03 12:47）：貨架和展示台只看和偷，不能買；購買只走櫃檯掌櫃"
+      }
+    },
+    {
+      "id": "N2",
+      "name": "貨架 N2（橫放靠北牆，貨朝南，3 層）",
+      "part": "shelf_h3_v1",
+      "cells_local": [
+        [
+          9,
+          0
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          11,
+          0
+        ]
+      ],
+      "cells_grid": [
+        [
+          72,
+          38
+        ],
+        [
+          73,
+          38
+        ],
+        [
+          74,
+          38
+        ]
+      ],
+      "box_local": {
+        "x0": 9.1875,
+        "z0": 0.1875,
+        "x1": 11.8125,
+        "z1": 0.7875
+      },
+      "size": {
+        "w": 2.625,
+        "d": 0.6,
+        "h": 2.0
+      },
+      "world_min": [
+        32.1875,
+        -9.8125
+      ],
+      "world_max": [
+        34.8125,
+        -9.2125
+      ],
+      "height": 2.0,
+      "sight": "full",
+      "walkable": false,
+      "facing": "S",
+      "rotY_deg": 0,
+      "kind": "3D",
+      "tris": 58,
+      "mats": [
+        "wood",
+        "wood_dark"
+      ],
+      "castShadow": false,
+      "origin": "v2.1／v2.2 新增（TA 腳本拼合）",
+      "channels": {
+        "look": true,
+        "steal": true,
+        "buy_by_click": false,
+        "buy_via_keeper": true,
+        "status": "定案（mumi 12-03 12:47）：貨架和展示台只看和偷，不能買；購買只走櫃檯掌櫃"
+      }
+    },
+    {
+      "id": "k6",
+      "name": "木箱 6（東北角）",
+      "part": "crate_v1",
+      "cells_local": [
+        [
+          11,
+          1
+        ]
+      ],
+      "cells_grid": [
+        [
+          74,
+          39
+        ]
+      ],
+      "box_local": {
+        "x0": 11.1,
+        "z0": 1.1,
+        "x1": 11.8,
+        "z1": 1.8
+      },
+      "size": {
+        "w": 0.7,
+        "d": 0.7,
+        "h": 0.5
+      },
+      "world_min": [
+        34.1,
+        -8.9
+      ],
+      "world_max": [
+        34.8,
+        -8.2
+      ],
+      "height": 0.5,
+      "sight": "none",
+      "walkable": false,
+      "facing": "S",
+      "rotY_deg": 0,
+      "kind": "3D",
+      "tris": 20,
+      "mats": [
+        "wood",
+        "wood_dark"
+      ],
+      "castShadow": false,
+      "origin": "v2.1／v2.2 新增（TA 腳本拼合）"
+    },
+    {
+      "id": "k7",
+      "name": "木箱 7（東北角）",
+      "part": "crate_v1",
+      "cells_local": [
+        [
+          11,
+          2
+        ]
+      ],
+      "cells_grid": [
+        [
+          74,
+          40
+        ]
+      ],
+      "box_local": {
+        "x0": 11.1,
+        "z0": 2.1,
+        "x1": 11.8,
+        "z1": 2.8
+      },
+      "size": {
+        "w": 0.7,
+        "d": 0.7,
+        "h": 0.5
+      },
+      "world_min": [
+        34.1,
+        -7.9
+      ],
+      "world_max": [
+        34.8,
+        -7.2
+      ],
+      "height": 0.5,
+      "sight": "none",
+      "walkable": false,
+      "facing": "S",
+      "rotY_deg": 0,
+      "kind": "3D",
+      "tris": 20,
+      "mats": [
+        "wood",
+        "wood_dark"
+      ],
+      "castShadow": false,
+      "origin": "v2.1／v2.2 新增（TA 腳本拼合）"
+    },
+    {
+      "id": "R1",
+      "name": "兵器架（靠西牆，1×4）",
+      "part": "weapon_rack_v1",
+      "cells_local": [
+        [
+          0,
+          6
+        ],
+        [
+          0,
+          7
+        ],
+        [
+          0,
+          8
+        ],
+        [
+          0,
+          9
+        ]
+      ],
+      "cells_grid": [
+        [
+          63,
+          44
+        ],
+        [
+          63,
+          45
+        ],
+        [
+          63,
+          46
+        ],
+        [
+          63,
+          47
+        ]
+      ],
+      "box_local": {
+        "x0": 0.1875,
+        "z0": 6.1,
+        "x1": 0.5875,
+        "z1": 9.8
+      },
+      "size": {
+        "w": 0.4,
+        "d": 3.7,
+        "h": 1.4
+      },
+      "world_min": [
+        23.1875,
+        -3.9
+      ],
+      "world_max": [
+        23.5875,
+        -0.2
+      ],
+      "height": 1.4,
+      "sight": "full",
+      "walkable": false,
+      "facing": "E",
+      "rotY_deg": 90,
+      "kind": "3D",
+      "tris": 50,
+      "mats": [
+        "wood",
+        "wood_dark"
+      ],
+      "castShadow": false,
+      "origin": "v2.1／v2.2 新增（TA 腳本拼合）"
+    },
+    {
+      "id": "y1",
+      "name": "木桶 1",
+      "part": "barrel_v1",
+      "cells_local": [
+        [
+          1,
+          9
+        ]
+      ],
+      "cells_grid": [
+        [
+          64,
+          47
+        ]
+      ],
+      "box_local": {
+        "x0": 1.22,
+        "z0": 9.17,
+        "x1": 1.78,
+        "z1": 9.73
+      },
+      "size": {
+        "w": 0.56,
+        "d": 0.56,
+        "h": 0.7
+      },
+      "world_min": [
+        24.22,
+        -0.83
+      ],
+      "world_max": [
+        24.78,
+        -0.27
+      ],
+      "height": 0.7,
+      "sight": "half",
+      "walkable": false,
+      "facing": "S",
+      "rotY_deg": 0,
+      "kind": "3D",
+      "tris": 40,
+      "mats": [
+        "wood",
+        "wood_dark"
+      ],
+      "castShadow": false,
+      "origin": "v2.1／v2.2 新增（TA 腳本拼合）"
+    },
+    {
+      "id": "y2",
+      "name": "木桶 2",
+      "part": "barrel_v1",
+      "cells_local": [
+        [
+          2,
+          9
+        ]
+      ],
+      "cells_grid": [
+        [
+          65,
+          47
+        ]
+      ],
+      "box_local": {
+        "x0": 2.22,
+        "z0": 9.17,
+        "x1": 2.78,
+        "z1": 9.73
+      },
+      "size": {
+        "w": 0.56,
+        "d": 0.56,
+        "h": 0.7
+      },
+      "world_min": [
+        25.22,
+        -0.83
+      ],
+      "world_max": [
+        25.78,
+        -0.27
+      ],
+      "height": 0.7,
+      "sight": "half",
+      "walkable": false,
+      "facing": "S",
+      "rotY_deg": 0,
+      "kind": "3D",
+      "tris": 40,
+      "mats": [
+        "wood",
+        "wood_dark"
+      ],
+      "castShadow": false,
+      "origin": "v2.1／v2.2 新增（TA 腳本拼合）"
+    },
+    {
+      "id": "k1",
+      "name": "木箱 1",
+      "part": "crate_v1",
+      "cells_local": [
+        [
+          1,
+          8
+        ]
+      ],
+      "cells_grid": [
+        [
+          64,
+          46
+        ]
+      ],
+      "box_local": {
+        "x0": 1.15,
+        "z0": 8.15,
+        "x1": 1.85,
+        "z1": 8.85
+      },
+      "size": {
+        "w": 0.7,
+        "d": 0.7,
+        "h": 0.5
+      },
+      "world_min": [
+        24.15,
+        -1.85
+      ],
+      "world_max": [
+        24.85,
+        -1.15
+      ],
+      "height": 0.5,
+      "sight": "none",
+      "walkable": false,
+      "facing": "S",
+      "rotY_deg": 0,
+      "kind": "3D",
+      "tris": 20,
+      "mats": [
+        "wood",
+        "wood_dark"
+      ],
+      "castShadow": false,
+      "origin": "v2.1／v2.2 新增（TA 腳本拼合）"
+    },
+    {
+      "id": "k2",
+      "name": "木箱 2",
+      "part": "crate_v1",
+      "cells_local": [
+        [
+          2,
+          8
+        ]
+      ],
+      "cells_grid": [
+        [
+          65,
+          46
+        ]
+      ],
+      "box_local": {
+        "x0": 2.15,
+        "z0": 8.15,
+        "x1": 2.85,
+        "z1": 8.85
+      },
+      "size": {
+        "w": 0.7,
+        "d": 0.7,
+        "h": 0.5
+      },
+      "world_min": [
+        25.15,
+        -1.85
+      ],
+      "world_max": [
+        25.85,
+        -1.15
+      ],
+      "height": 0.5,
+      "sight": "none",
+      "walkable": false,
+      "facing": "S",
+      "rotY_deg": 0,
+      "kind": "3D",
+      "tris": 20,
+      "mats": [
+        "wood",
+        "wood_dark"
+      ],
+      "castShadow": false,
+      "origin": "v2.1／v2.2 新增（TA 腳本拼合）"
+    },
+    {
+      "id": "o2",
+      "name": "礦料堆 B（1×2）",
+      "part": "ore_heap_2_v1",
+      "cells_local": [
+        [
+          3,
+          8
+        ],
+        [
+          4,
+          8
+        ]
+      ],
+      "cells_grid": [
+        [
+          66,
+          46
+        ],
+        [
+          67,
+          46
+        ]
+      ],
+      "box_local": {
+        "x0": 3.15,
+        "z0": 8.1,
+        "x1": 4.85,
+        "z1": 8.9
+      },
+      "size": {
+        "w": 1.7,
+        "d": 0.8,
+        "h": 0.54
+      },
+      "world_min": [
+        26.15,
+        -1.9
+      ],
+      "world_max": [
+        27.85,
+        -1.1
+      ],
+      "height": 0.54,
+      "sight": "none",
+      "walkable": false,
+      "facing": "S",
+      "rotY_deg": 0,
+      "kind": "3D",
+      "tris": 30,
+      "mats": [
+        "ore"
+      ],
+      "castShadow": false,
+      "origin": "v2.1／v2.2 新增（TA 腳本拼合）"
+    },
+    {
+      "id": "b1",
+      "name": "長凳",
+      "part": "bench_v1",
+      "cells_local": [
+        [
+          3,
+          9
+        ],
+        [
+          4,
+          9
+        ]
+      ],
+      "cells_grid": [
+        [
+          66,
+          47
+        ],
+        [
+          67,
+          47
+        ]
+      ],
+      "box_local": {
+        "x0": 3.1,
+        "z0": 9.275,
+        "x1": 4.9,
+        "z1": 9.725
+      },
+      "size": {
+        "w": 1.8,
+        "d": 0.45,
+        "h": 0.45
+      },
+      "world_min": [
+        26.1,
+        -0.725
+      ],
+      "world_max": [
+        27.9,
+        -0.275
+      ],
+      "height": 0.45,
+      "sight": "none",
+      "walkable": false,
+      "facing": "S",
+      "rotY_deg": 0,
+      "kind": "3D",
+      "tris": 26,
+      "mats": [
+        "plank_light",
+        "wood"
+      ],
+      "castShadow": false,
+      "origin": "v2.1／v2.2 新增（TA 腳本拼合）"
+    },
+    {
+      "id": "z1",
+      "name": "柴堆（1×2）",
+      "part": "woodpile_v1",
+      "cells_local": [
+        [
+          8,
+          9
+        ],
+        [
+          9,
+          9
+        ]
+      ],
+      "cells_grid": [
+        [
+          71,
+          47
+        ],
+        [
+          72,
+          47
+        ]
+      ],
+      "box_local": {
+        "x0": 8.1,
+        "z0": 9.1,
+        "x1": 9.9,
+        "z1": 9.7
+      },
+      "size": {
+        "w": 1.8,
+        "d": 0.6,
+        "h": 0.5
+      },
+      "world_min": [
+        31.1,
+        -0.9
+      ],
+      "world_max": [
+        32.9,
+        -0.3
+      ],
+      "height": 0.5,
+      "sight": "none",
+      "walkable": false,
+      "facing": "S",
+      "rotY_deg": 0,
+      "kind": "3D",
+      "tris": 40,
+      "mats": [
+        "straw"
+      ],
+      "castShadow": false,
+      "origin": "v2.1／v2.2 新增（TA 腳本拼合）"
+    },
+    {
+      "id": "x2",
+      "name": "木箱 4（窗下）",
+      "part": "crate_v1",
+      "cells_local": [
+        [
+          11,
+          9
+        ]
+      ],
+      "cells_grid": [
+        [
+          74,
+          47
+        ]
+      ],
+      "box_local": {
+        "x0": 11.1,
+        "z0": 9.1,
+        "x1": 11.8,
+        "z1": 9.8
+      },
+      "size": {
+        "w": 0.7,
+        "d": 0.7,
+        "h": 0.5
+      },
+      "world_min": [
+        34.1,
+        -0.9
+      ],
+      "world_max": [
+        34.8,
+        -0.2
+      ],
+      "height": 0.5,
+      "sight": "none",
+      "walkable": false,
+      "facing": "S",
+      "rotY_deg": 0,
+      "kind": "3D",
+      "tris": 20,
+      "mats": [
+        "wood",
+        "wood_dark"
+      ],
+      "castShadow": false,
+      "origin": "v2.1／v2.2 新增（TA 腳本拼合）"
+    },
+    {
+      "id": "x3",
+      "name": "木箱 5",
+      "part": "crate_v1",
+      "cells_local": [
+        [
+          10,
+          9
+        ]
+      ],
+      "cells_grid": [
+        [
+          73,
+          47
+        ]
+      ],
+      "box_local": {
+        "x0": 10.15,
+        "z0": 9.1,
+        "x1": 10.85,
+        "z1": 9.8
+      },
+      "size": {
+        "w": 0.7,
+        "d": 0.7,
+        "h": 0.5
+      },
+      "world_min": [
+        33.15,
+        -0.9
+      ],
+      "world_max": [
+        33.85,
+        -0.2
+      ],
+      "height": 0.5,
+      "sight": "none",
+      "walkable": false,
+      "facing": "S",
+      "rotY_deg": 0,
+      "kind": "3D",
+      "tris": 20,
+      "mats": [
+        "wood",
+        "wood_dark"
+      ],
+      "castShadow": false,
+      "origin": "v2.1／v2.2 新增（TA 腳本拼合）"
+    }
+  ],
+  "door": {
+    "cell_local": [
+      6,
+      9
+    ],
+    "cell_grid": [
+      69,
+      47
+    ],
+    "front_grid": [
+      69,
+      48
+    ],
+    "front_out_grid": [
+      69,
+      49
+    ],
+    "edge": "S",
+    "span_x": [
+      6.0,
+      7.0
+    ],
+    "hinge": [
+      7.0,
+      9.8125
+    ],
+    "hinge_side": "E",
+    "clear_width": 1.0,
+    "height": 2.07,
+    "leaf_thick": 0.06,
+    "states_deg": {
+      "closed": 0,
+      "half": 50,
+      "open": 100
+    },
+    "half_deg_status": "50° 純畫面；AD 偏好 60°，UIUX 定（A2 待定）；判定固定規則縫 0.5（數值 N5）",
+    "texture_mirror_u": true,
+    "texture_note": "樞軸在東側（AD A3 同意）→ 門片貼圖左右鏡像",
+    "leaf_cap_when_roof_lift": {
+      "material": "wallcap",
+      "color": "#aea48f",
+      "note": "AD A4：掀頂時門片頂面沿用牆帽"
+    },
+    "swing": "向內、往東北擺（樞軸在東側門框）",
+    "slit_rule_crime": 0.5,
+    "slit_visual_50deg": 0.311,
+    "note": "門淨寬維持 1.0。立牌改 32×48 紙娃娃的尺度由 §11 評估，本檔不預先加寬門。與街上外框門前格 (69,48) 對齊。"
+  },
+  "window": {
+    "edge": "E",
+    "cell_local": [
+      11,
+      9
+    ],
+    "cell_grid": [
+      74,
+      47
+    ],
+    "outside_grid": [
+      75,
+      47
+    ],
+    "size": [
+      0.5,
+      0.38
+    ],
+    "center": [
+      11.8125,
+      1.1,
+      9.5
+    ],
+    "sight": "half x0.6",
+    "note": "東牆南端近門；窗下格 (11,9) 現在放木箱（高 0.5 ≤0.6，不影響窗外視線）。窗外格 (75,47) 在 town-v2-80x96 occupancy 是 \".\"（可走）。"
+  },
+  "npcs": [
+    {
+      "id": "np_shigan",
+      "role": "掌櫃",
+      "cell_local": [
+        11,
+        4
+      ],
+      "cell_grid": [
+        74,
+        42
+      ],
+      "facing_default": "W",
+      "facing_alt": "S",
+      "eye_h": 1.55,
+      "note": "櫃檯北側（掛櫃）；預設面西看店，接客時面南。立牌尺度待 §11。"
+    },
+    {
+      "id": "np_apprentice",
+      "role": "學徒",
+      "cell_local": [
+        3,
+        1
+      ],
+      "cell_grid": [
+        66,
+        39
+      ],
+      "facing_default": "N",
+      "facing_alt": "E",
+      "eye_h": 1.45,
+      "note": "v2.2：(2,1)→(3,1)，讓出打造點；工作時面北對煤筐＋爐。facing_default N 時視錐內只有牆、爐、煤筐，幾乎看不到店內（見 sight_v22）。"
+    }
+  ],
+  "lights": [
+    {
+      "id": "forge_fire",
+      "kind": "爐火",
+      "pos_local": [
+        1.0,
+        0.7,
+        1.0
+      ],
+      "radius_cells": 2.0,
+      "lit": 1.0,
+      "color_outer": "#e0863a",
+      "color_core": "#f2c46a",
+      "flicker": "沿用火塘閃動，強度 ±8%、4–7 Hz（估）",
+      "on": {
+        "day": true,
+        "dusk": true,
+        "night_closed": true
+      }
+    },
+    {
+      "id": "counter_lamp",
+      "kind": "櫃檯油燈",
+      "pos_local": [
+        11.4,
+        1.0,
+        6.0
+      ],
+      "radius_cells": 3.0,
+      "lit": 1.0,
+      "color": "#ffb060",
+      "on": {
+        "day": false,
+        "dusk": true,
+        "night_closed": false
+      },
+      "note": "半徑照 crime-formula 3 格；夜裡打烊熄燈，才看得到三級"
+    },
+    {
+      "id": "window_east",
+      "kind": "窗光",
+      "cells_local": [
+        [
+          11,
+          9
+        ]
+      ],
+      "lit": 0.5,
+      "color_day": "#bccbe0",
+      "color_night": "#7a90c8"
+    },
+    {
+      "id": "door_seam",
+      "kind": "門縫光（門開或半開）",
+      "cells_local": [
+        [
+          6,
+          9
+        ]
+      ],
+      "lit": 0.5,
+      "color": "#ffb060",
+      "note": "夜裡外面有燈（鐵鋪門前／爐棚）"
+    }
+  ],
+  "goods": [
+    {
+      "id": "C1",
+      "item": "鐵鎚（直）",
+      "on": "C",
+      "tier": null,
+      "kind": "billboard",
+      "sprite_px": [
+        21,
+        36
+      ],
+      "sprite_lowres": [
+        7,
+        12
+      ],
+      "source_px": [
+        7,
+        12
+      ],
+      "size_status": "AD 定案（直立，櫃檯）",
+      "art": "架上小圖照 AD 尺寸表（mumi D 案已定）；另有 48×24 大圖走 UI 層",
+      "size_units": [
+        0.465,
+        0.92
+      ],
+      "note": "；slot z 相對所屬層架 z0 沿用 v1。螢幕點擊框待 §11 立牌尺度定後重跑，本檔不寫死舊 5×4 的 px。",
+      "anchor_local": [
+        11.55,
+        0.8,
+        5.4
+      ],
+      "anchor_world": [
+        34.55,
+        0.8,
+        -4.6
+      ],
+      "cell_local": [
+        11,
+        5
+      ],
+      "cell_grid": [
+        74,
+        43
+      ],
+      "pick_cells_local": [
+        [
+          10,
+          5
+        ],
+        [
+          10,
+          6
+        ],
+        [
+          11,
+          7
+        ]
+      ],
+      "pick_cells_grid": [
+        [
+          73,
+          43
+        ],
+        [
+          73,
+          44
+        ],
+        [
+          74,
+          45
+        ]
+      ],
+      "channels": {
+        "look": true,
+        "steal": true,
+        "buy_by_click": false,
+        "buy_via_keeper": true,
+        "status": "定案（mumi 12-03 12:47）：貨架和展示台只看和偷，不能買；購買只走櫃檯掌櫃"
+      },
+      "v22": "沿用 v2.0.0 位置與貼圖"
+    },
+    {
+      "kind": "billboard",
+      "sprite_px": [
+        36,
+        18
+      ],
+      "sprite_lowres": [
+        12,
+        6
+      ],
+      "source_px": [
+        12,
+        6
+      ],
+      "art": "架上小圖照 AD 尺寸表（mumi D 案已定）；另有 48×24 大圖走 UI 層",
+      "size_units": [
+        0.797,
+        0.46
+      ],
+      "id": "N1-a",
+      "item": "鐵鏟",
+      "on": "N1",
+      "tier": 1,
+      "anchor_local": [
+        6.48,
+        0.34,
+        0.7275
+      ],
+      "anchor_world": [
+        29.48,
+        0.34,
+        -9.2725
+      ],
+      "cell_local": [
+        6,
+        0
+      ],
+      "cell_grid": [
+        69,
+        38
+      ],
+      "pick_cells_local": [
+        [
+          6,
+          1
+        ],
+        [
+          7,
+          1
+        ],
+        [
+          8,
+          1
+        ]
+      ],
+      "pick_cells_grid": [
+        [
+          69,
+          39
+        ],
+        [
+          70,
+          39
+        ],
+        [
+          71,
+          39
+        ]
+      ],
+      "size_status": "待 AD：repo 沒有鐵鏟貼圖；暫用鐵鎚 36×18 佔位（只是佔位，不是 AD 尺寸）",
+      "channels": {
+        "look": true,
+        "steal": true,
+        "buy_by_click": false,
+        "buy_via_keeper": true,
+        "status": "定案（mumi 12-03 12:47）：貨架和展示台只看和偷，不能買；購買只走櫃檯掌櫃"
+      },
+      "v22": "v2.2 橫放北牆架：貨朝南；x 沿架長，z＝架前緣內 0.06；v2.2.1：pick_cells 改為架前可走格（不再寫架格本身）"
+    },
+    {
+      "kind": "billboard",
+      "sprite_px": [
+        36,
+        18
+      ],
+      "sprite_lowres": [
+        12,
+        6
+      ],
+      "source_px": [
+        12,
+        6
+      ],
+      "art": "架上小圖照 AD 尺寸表（mumi D 案已定）；另有 48×24 大圖走 UI 層",
+      "size_units": [
+        0.797,
+        0.46
+      ],
+      "id": "N1-b",
+      "item": "鐵鏟",
+      "on": "N1",
+      "tier": 1,
+      "anchor_local": [
+        7.73,
+        0.34,
+        0.7275
+      ],
+      "anchor_world": [
+        30.73,
+        0.34,
+        -9.2725
+      ],
+      "cell_local": [
+        7,
+        0
+      ],
+      "cell_grid": [
+        70,
+        38
+      ],
+      "pick_cells_local": [
+        [
+          6,
+          1
+        ],
+        [
+          7,
+          1
+        ],
+        [
+          8,
+          1
+        ]
+      ],
+      "pick_cells_grid": [
+        [
+          69,
+          39
+        ],
+        [
+          70,
+          39
+        ],
+        [
+          71,
+          39
+        ]
+      ],
+      "size_status": "待 AD：repo 沒有鐵鏟貼圖；暫用鐵鎚 36×18 佔位（只是佔位，不是 AD 尺寸）",
+      "channels": {
+        "look": true,
+        "steal": true,
+        "buy_by_click": false,
+        "buy_via_keeper": true,
+        "status": "定案（mumi 12-03 12:47）：貨架和展示台只看和偷，不能買；購買只走櫃檯掌櫃"
+      },
+      "v22": "v2.2 橫放北牆架：貨朝南；x 沿架長，z＝架前緣內 0.06；v2.2.1：pick_cells 改為架前可走格（不再寫架格本身）"
+    },
+    {
+      "kind": "billboard",
+      "sprite_px": [
+        36,
+        15
+      ],
+      "sprite_lowres": [
+        12,
+        5
+      ],
+      "source_px": [
+        12,
+        5
+      ],
+      "art": "架上小圖照 AD 尺寸表（mumi D 案已定）；另有 48×24 大圖走 UI 層",
+      "size_units": [
+        0.797,
+        0.383
+      ],
+      "id": "N1-c",
+      "item": "短刃",
+      "on": "N1",
+      "tier": 2,
+      "anchor_local": [
+        6.48,
+        1.17,
+        0.7275
+      ],
+      "anchor_world": [
+        29.48,
+        1.17,
+        -9.2725
+      ],
+      "cell_local": [
+        6,
+        0
+      ],
+      "cell_grid": [
+        69,
+        38
+      ],
+      "pick_cells_local": [
+        [
+          6,
+          1
+        ],
+        [
+          7,
+          1
+        ],
+        [
+          8,
+          1
+        ]
+      ],
+      "pick_cells_grid": [
+        [
+          69,
+          39
+        ],
+        [
+          70,
+          39
+        ],
+        [
+          71,
+          39
+        ]
+      ],
+      "size_status": "沿用既有 2D（短刃 36×15）",
+      "channels": {
+        "look": true,
+        "steal": true,
+        "buy_by_click": false,
+        "buy_via_keeper": true,
+        "status": "定案（mumi 12-03 12:47）：貨架和展示台只看和偷，不能買；購買只走櫃檯掌櫃"
+      },
+      "v22": "v2.2 橫放北牆架：貨朝南；x 沿架長，z＝架前緣內 0.06；v2.2.1：pick_cells 改為架前可走格（不再寫架格本身）"
+    },
+    {
+      "kind": "billboard",
+      "sprite_px": [
+        36,
+        18
+      ],
+      "sprite_lowres": [
+        12,
+        6
+      ],
+      "source_px": [
+        12,
+        6
+      ],
+      "art": "架上小圖照 AD 尺寸表（mumi D 案已定）；另有 48×24 大圖走 UI 層",
+      "size_units": [
+        0.797,
+        0.46
+      ],
+      "id": "N2-a",
+      "item": "鐵鏟",
+      "on": "N2",
+      "tier": 1,
+      "anchor_local": [
+        9.48,
+        0.34,
+        0.7275
+      ],
+      "anchor_world": [
+        32.48,
+        0.34,
+        -9.2725
+      ],
+      "cell_local": [
+        9,
+        0
+      ],
+      "cell_grid": [
+        72,
+        38
+      ],
+      "pick_cells_local": [
+        [
+          9,
+          1
+        ],
+        [
+          10,
+          1
+        ]
+      ],
+      "pick_cells_grid": [
+        [
+          72,
+          39
+        ],
+        [
+          73,
+          39
+        ]
+      ],
+      "size_status": "待 AD：repo 沒有鐵鏟貼圖；暫用鐵鎚 36×18 佔位（只是佔位，不是 AD 尺寸）",
+      "channels": {
+        "look": true,
+        "steal": true,
+        "buy_by_click": false,
+        "buy_via_keeper": true,
+        "status": "定案（mumi 12-03 12:47）：貨架和展示台只看和偷，不能買；購買只走櫃檯掌櫃"
+      },
+      "v22": "v2.2 橫放北牆架：貨朝南；x 沿架長，z＝架前緣內 0.06；v2.2.1：pick_cells 改為架前可走格（不再寫架格本身）"
+    },
+    {
+      "kind": "billboard",
+      "sprite_px": [
+        36,
+        27
+      ],
+      "sprite_lowres": [
+        12,
+        9
+      ],
+      "source_px": [
+        12,
+        9
+      ],
+      "art": "架上小圖照 AD 尺寸表（mumi D 案已定）；另有 48×24 大圖走 UI 層",
+      "size_units": [
+        0.797,
+        0.69
+      ],
+      "id": "N2-b",
+      "item": "木盾",
+      "on": "N2",
+      "tier": 3,
+      "anchor_local": [
+        9.48,
+        2.0,
+        0.7275
+      ],
+      "anchor_world": [
+        32.48,
+        2.0,
+        -9.2725
+      ],
+      "cell_local": [
+        9,
+        0
+      ],
+      "cell_grid": [
+        72,
+        38
+      ],
+      "pick_cells_local": [
+        [
+          9,
+          1
+        ],
+        [
+          10,
+          1
+        ]
+      ],
+      "pick_cells_grid": [
+        [
+          72,
+          39
+        ],
+        [
+          73,
+          39
+        ]
+      ],
+      "size_status": "沿用既有 2D（木盾 36×27）",
+      "channels": {
+        "look": true,
+        "steal": true,
+        "buy_by_click": false,
+        "buy_via_keeper": true,
+        "status": "定案（mumi 12-03 12:47）：貨架和展示台只看和偷，不能買；購買只走櫃檯掌櫃"
+      },
+      "v22": "v2.2 橫放北牆架：貨朝南；x 沿架長，z＝架前緣內 0.06；v2.2.1：pick_cells 改為架前可走格（不再寫架格本身）"
+    },
+    {
+      "id": "W1-a",
+      "item": "皮甲",
+      "on": "W",
+      "tier": 1,
+      "kind": "billboard",
+      "sprite_px": [
+        33,
+        33
+      ],
+      "sprite_lowres": [
+        11,
+        11
+      ],
+      "source_px": [
+        11,
+        11
+      ],
+      "size_status": "AD 定案（直立，W1）",
+      "art": "架上小圖照 AD 尺寸表（mumi D 案已定）；另有 48×24 大圖走 UI 層",
+      "size_units": [
+        0.731,
+        0.844
+      ],
+      "note": "套在矮衣架上；slot z 相對所屬層架 z0 沿用 v1。螢幕點擊框待 §11 立牌尺度定後重跑，本檔不寫死舊 5×4 的 px。",
+      "anchor_local": [
+        0.7275,
+        0.36,
+        2.4375
+      ],
+      "anchor_world": [
+        23.7275,
+        0.36,
+        -7.5625
+      ],
+      "cell_local": [
+        0,
+        2
+      ],
+      "cell_grid": [
+        63,
+        40
+      ],
+      "pick_cells_local": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          5
+        ]
+      ],
+      "pick_cells_grid": [
+        [
+          64,
+          40
+        ],
+        [
+          64,
+          41
+        ],
+        [
+          64,
+          42
+        ],
+        [
+          64,
+          43
+        ]
+      ],
+      "channels": {
+        "look": true,
+        "steal": true,
+        "buy_by_click": false,
+        "buy_via_keeper": true,
+        "status": "定案（mumi 12-03 12:47）：貨架和展示台只看和偷，不能買；購買只走櫃檯掌櫃"
+      },
+      "v22": "沿用 v2.0.0 位置與貼圖"
+    },
+    {
+      "id": "W2",
+      "item": "長槍",
+      "on": "W",
+      "tier": 2,
+      "kind": "decal_along_shelf",
+      "sprite_px": [
+        60,
+        15
+      ],
+      "sprite_lowres": [
+        20,
+        5
+      ],
+      "source_px": [
+        20,
+        5
+      ],
+      "size_status": "AD 定案（平放，W2；已有實圖）",
+      "art": "架上小圖照 AD 尺寸表（mumi D 案已定）；另有 48×24 大圖走 UI 層",
+      "size_units": [
+        1.68,
+        0.42
+      ],
+      "note": "；slot z 相對所屬層架 z0 沿用 v1。螢幕點擊框待 §11 立牌尺度定後重跑，本檔不寫死舊 5×4 的 px。",
+      "decal_anchor": {
+        "rule": "anchor_local＝貼片「前緣中點」：貼片在層板上佔 x∈[anchor_x−size_units[1], anchor_x]、z∈[anchor_z±size_units[0]/2]，貼片中心＝(anchor_x−size_units[1]/2, anchor_z)",
+        "click_baseline": "點擊框底邊＝前緣線（x＝anchor_x），不是中線；往上 32 px",
+        "size_units_axes": "size_units＝[沿架長度, 貼片深度]"
+      },
+      "anchor_local": [
+        0.7275,
+        1.52,
+        3.0685
+      ],
+      "anchor_world": [
+        23.7275,
+        1.52,
+        -6.9315
+      ],
+      "cell_local": [
+        0,
+        3
+      ],
+      "cell_grid": [
+        63,
+        41
+      ],
+      "pick_cells_local": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          5
+        ]
+      ],
+      "pick_cells_grid": [
+        [
+          64,
+          40
+        ],
+        [
+          64,
+          41
+        ],
+        [
+          64,
+          42
+        ],
+        [
+          64,
+          43
+        ]
+      ],
+      "channels": {
+        "look": true,
+        "steal": true,
+        "buy_by_click": false,
+        "buy_via_keeper": true,
+        "status": "定案（mumi 12-03 12:47）：貨架和展示台只看和偷，不能買；購買只走櫃檯掌櫃"
+      },
+      "v22": "沿用 v2.0.0 位置與貼圖"
+    }
+  ],
+  "lit_map": {
+    "day": [
+      [
+        1.0,
+        1.0,
+        0.6,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      [
+        1.0,
+        1.0,
+        0.6,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      [
+        0.6,
+        0.6,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      [
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      [
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      [
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      [
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      [
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      [
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      [
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ]
+    ],
+    "dusk": [
+      [
+        1.0,
+        1.0,
+        0.6,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        1.0,
+        0.6,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.6,
+        0.6,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.5,
+        0.5
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.5,
+        0.5,
+        0.5
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.5,
+        0.5,
+        1.0,
+        1.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.5,
+        0.5,
+        1.0,
+        1.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.5,
+        0.5,
+        0.5
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.5,
+        0.5
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.5
+      ]
+    ],
+    "night_closed": [
+      [
+        1.0,
+        1.0,
+        0.6,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        1.0,
+        0.6,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.6,
+        0.6,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "note": "12×10 重排後以燈半徑重烤的簡表（爐半徑 2、櫃燈黃昏亮、白天環境 0.5）。視線遮擋（sight_tests）未重跑，待室內鏡頭＋§11 立牌尺度。 v2.2：lit_map 不變（只看光源位置；局部格表與 80×96 無關）。學徒 (3,1) 黃昏／夜 lit＝0（爐光半徑 2 格到不了）。"
+  },
+  "sight_tests": [],
+  "occlusion_by_door_state": {
+    "note": "未重跑 12×10 門態遮擋；規則沿用 v1（關＝南牆全擋，半開看縫 0.5，開則門片視線）。",
+    "closed": null,
+    "half": null,
+    "open": null
+  },
+  "click_pairs_min": [],
+  "click_overlaps": [],
+  "walk": {
+    "cells": [
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        6,
+        1
+      ],
+      [
+        7,
+        1
+      ],
+      [
+        8,
+        1
+      ],
+      [
+        9,
+        1
+      ],
+      [
+        10,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        4,
+        2
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        6,
+        2
+      ],
+      [
+        7,
+        2
+      ],
+      [
+        8,
+        2
+      ],
+      [
+        9,
+        2
+      ],
+      [
+        10,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        4,
+        3
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        6,
+        3
+      ],
+      [
+        7,
+        3
+      ],
+      [
+        8,
+        3
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        10,
+        3
+      ],
+      [
+        11,
+        3
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        4
+      ],
+      [
+        5,
+        4
+      ],
+      [
+        6,
+        4
+      ],
+      [
+        9,
+        4
+      ],
+      [
+        10,
+        4
+      ],
+      [
+        11,
+        4
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        5,
+        5
+      ],
+      [
+        6,
+        5
+      ],
+      [
+        9,
+        5
+      ],
+      [
+        10,
+        5
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        5,
+        6
+      ],
+      [
+        6,
+        6
+      ],
+      [
+        9,
+        6
+      ],
+      [
+        10,
+        6
+      ],
+      [
+        1,
+        7
+      ],
+      [
+        2,
+        7
+      ],
+      [
+        5,
+        7
+      ],
+      [
+        6,
+        7
+      ],
+      [
+        7,
+        7
+      ],
+      [
+        8,
+        7
+      ],
+      [
+        9,
+        7
+      ],
+      [
+        10,
+        7
+      ],
+      [
+        11,
+        7
+      ],
+      [
+        5,
+        8
+      ],
+      [
+        6,
+        8
+      ],
+      [
+        7,
+        8
+      ],
+      [
+        8,
+        8
+      ],
+      [
+        9,
+        8
+      ],
+      [
+        10,
+        8
+      ],
+      [
+        11,
+        8
+      ],
+      [
+        5,
+        9
+      ],
+      [
+        6,
+        9
+      ],
+      [
+        7,
+        9
+      ]
+    ],
+    "unreachable_from_door": [],
+    "note": "v2.2：NPC 站位格（打造點 (2,1)、學徒 (3,1)、掌櫃 (11,4)）仍算可走，同 v2.0.0。"
+  },
+  "roof_lift": {
+    "trigger": "踏進任一室內格（門格算）",
+    "fade_s": 0.25,
+    "roof_alpha": 0,
+    "cut_walls": [
+      "S",
+      "E"
+    ],
+    "cut_h": 0.54,
+    "keep_shadow": true,
+    "door_leaf": "掀頂 (c) 時門片也削到 0.54（頂面加牆帽），三態靠俯視角度讀；屋頂在時全高 2.07",
+    "front_row_fade": {
+      "src": "UIUX U10（2026-12-02）；列號依 12×10 改為最南兩排",
+      "rows_j": [
+        8,
+        9
+      ],
+      "alpha": 0.32,
+      "objects": [
+        {
+          "id": "R1",
+          "why": "前兩排（j=8、9）且高於 0.6"
+        },
+        {
+          "id": "y1",
+          "why": "前兩排（j=8、9）且高於 0.6"
+        },
+        {
+          "id": "y2",
+          "why": "前兩排（j=8、9）且高於 0.6"
+        }
+      ],
+      "goods_stay_opaque": true,
+      "goods_clickable": true,
+      "click_through_below_alpha": 0.5,
+      "note": "v2.2：j=8、9 現在有 R1（1.4）、y1、y2（0.7）；其餘 j=8、9 的件 ≤0.6，不入名單。front mesh 本來就獨立一個（shop.js interior()），名單變長不增 draw call。",
+      "optional_objects": [
+        {
+          "id": "T1",
+          "why": "0.8 高、在 j=5–7；若實機擋到北側站位 (3,4)(4,4) 的人，加進 objects（同一 front mesh，不增 call）"
+        },
+        {
+          "id": "T2",
+          "why": "同上，北側站位 (7,4)(8,4)"
+        }
+      ]
+    }
+  },
+  "person_box_overlaps_goods": {
+    "note": "未重算（待 §11 立牌尺度）。v1 數字不可直接用。",
+    "pairs": []
+  },
+  "person_hit_rule": {
+    "src": "UIUX U7／U11（2026-12-02）",
+    "rule": "人物點擊＝不透明像素（alpha≥0.5）∪ 軀幹框 24×40 px（框心腳底上 44 px）；透明區讓給貨品；玩家自己不接點擊",
+    "priority": [
+      "人物",
+      "貨品",
+      "架子／櫃檯",
+      "腳下格"
+    ],
+    "hover": {
+      "person": "玉色 2 px 描邊（佔位 #6aa585）",
+      "goods": "金色 2 px 框（佔位 #c9a24a）",
+      "colors": "色值待 AD 定"
+    },
+    "note": "v1 軀幹框 24×40／舊 48×72 對照框在 16×24 立牌下量的。mumi 改 32×48 紙娃娃，尺度由 §11 評估，本檔不重算 person_box_overlaps_goods／torso_overlaps_goods／螢幕點擊框。規則（點擊＝不透明像素 ∪ 軀幹框；透明讓貨；優先人物＞貨＞家具＞格）仍適用。"
+  },
+  "torso_overlaps_goods": {
+    "note": "未重算（待 §11 立牌尺度）。",
+    "pairs": []
+  },
+  "wall_materials": {
+    "N_inner": "wall_smith_N",
+    "W_inner": "wall_smith",
+    "E_inner": "wall_smith",
+    "S_inner": "wall_smith",
+    "outer": "wall_smith",
+    "note": "2026-12-02 18:1x mumi 定：北內牆換亮一階貼圖；燈光倍率不改"
+  },
+  "door_to_counter": {
+    "cells": 7,
+    "from_cell": [
+      6,
+      9
+    ],
+    "to_cell": [
+      11,
+      7
+    ],
+    "note": "BFS 四向，從門格走到與櫃檯四向相鄰的最近可走格（櫃檯本身不可走）。 v2.2 不變：最短 7 步，且這條最短路本身就是全程 ≥2 格寬。",
+    "rush_with_front_19_2": {
+      "delay_s": 1.5,
+      "chase": 5.0,
+      "door_front_cells": 19.2,
+      "t_counter_s": 6.74,
+      "formula": "1.5 + (19.2 + door_to_counter) / 5.0"
+    },
+    "from_grid": [
+      69,
+      47
+    ],
+    "to_grid": [
+      74,
+      45
+    ]
+  },
+  "status": "草稿：未經 mumi 同意，先不交工程師。mumi 13:0x「貨架橫過來靠牆」＋製作人 13:11「貨位對庫存」＋12:47 購買走向定案＋AD 牆貼／色票定案。 AD 展示台 A7 已寫入（仍是裝飾，不是貨位）。v2.2.1：N1／N2 的 pick_cells 改成貨位格四向相鄰、可走的架前格（工程師 PR #58 1de5e6b 回報；C1、W1-a、W2 不動）。仍是草稿，未經 mumi 同意。",
+  "supersedes": "2.2.0（N 架 pick_cells 誤寫成架格本身）；2.1.0／2.1.1（貨架巷維持 1 格作廢）；2.0.0（66×54，repo 現行）",
+  "grid_basis": "80×96（town-v2-80x96.json v2.0.3）",
+  "goods_by_stock": {
+    "source": "SHOP-PRICES-draft.md §3.3 石記鐵鋪（13:08 版；/workspace/shanhailu_gridmap_eval/scale-eval/）；庫存每日 00:00 補到基準",
+    "rules": [
+      "貨位只是顯示，能偷幾件照庫存算",
+      "庫存裡每種品項至少 1 個貨位",
+      "沒有庫存的品項不擺",
+      "每種品項的貨位數 ≤ 庫存件數",
+      "貨位比品項多就拿掉，不硬填",
+      "掌櫃降級（庫存×0.7）時貨位不減，維持 8 個；庫存不足的貨位畫成空位，引擎必須能畫空貨位（製作人 12-03 13:20）"
+    ],
+    "table": [
+      {
+        "item": "短刃",
+        "stock": 1,
+        "slots": 1,
+        "slot_ids": [
+          "N1-c"
+        ],
+        "slot_cell_local": [
+          [
+            6,
+            0
+          ]
+        ],
+        "slot_cell_grid": [
+          [
+            69,
+            38
+          ]
+        ],
+        "slot_on": [
+          "N1"
+        ],
+        "anchor_local": [
+          [
+            6.48,
+            1.17,
+            0.7275
+          ]
+        ],
+        "anchor_grid_xz": [
+          [
+            69.48,
+            38.727
+          ]
+        ]
+      },
+      {
+        "item": "鐵鎚",
+        "stock": 1,
+        "slots": 1,
+        "slot_ids": [
+          "C1"
+        ],
+        "slot_cell_local": [
+          [
+            11,
+            5
+          ]
+        ],
+        "slot_cell_grid": [
+          [
+            74,
+            43
+          ]
+        ],
+        "slot_on": [
+          "C"
+        ],
+        "anchor_local": [
+          [
+            11.55,
+            0.8,
+            5.4
+          ]
+        ],
+        "anchor_grid_xz": [
+          [
+            74.55,
+            43.4
+          ]
+        ]
+      },
+      {
+        "item": "長槍",
+        "stock": 1,
+        "slots": 1,
+        "slot_ids": [
+          "W2"
+        ],
+        "slot_cell_local": [
+          [
+            0,
+            3
+          ]
+        ],
+        "slot_cell_grid": [
+          [
+            63,
+            41
+          ]
+        ],
+        "slot_on": [
+          "W"
+        ],
+        "anchor_local": [
+          [
+            0.7275,
+            1.52,
+            3.0685
+          ]
+        ],
+        "anchor_grid_xz": [
+          [
+            63.727,
+            41.069
+          ]
+        ]
+      },
+      {
+        "item": "木盾",
+        "stock": 1,
+        "slots": 1,
+        "slot_ids": [
+          "N2-b"
+        ],
+        "slot_cell_local": [
+          [
+            9,
+            0
+          ]
+        ],
+        "slot_cell_grid": [
+          [
+            72,
+            38
+          ]
+        ],
+        "slot_on": [
+          "N2"
+        ],
+        "anchor_local": [
+          [
+            9.48,
+            2.0,
+            0.7275
+          ]
+        ],
+        "anchor_grid_xz": [
+          [
+            72.48,
+            38.727
+          ]
+        ]
+      },
+      {
+        "item": "皮甲",
+        "stock": 1,
+        "slots": 1,
+        "slot_ids": [
+          "W1-a"
+        ],
+        "slot_cell_local": [
+          [
+            0,
+            2
+          ]
+        ],
+        "slot_cell_grid": [
+          [
+            63,
+            40
+          ]
+        ],
+        "slot_on": [
+          "W"
+        ],
+        "anchor_local": [
+          [
+            0.7275,
+            0.36,
+            2.4375
+          ]
+        ],
+        "anchor_grid_xz": [
+          [
+            63.727,
+            40.438
+          ]
+        ]
+      },
+      {
+        "item": "鐵鏟",
+        "stock": 3,
+        "slots": 3,
+        "slot_ids": [
+          "N1-a",
+          "N1-b",
+          "N2-a"
+        ],
+        "slot_cell_local": [
+          [
+            6,
+            0
+          ],
+          [
+            7,
+            0
+          ],
+          [
+            9,
+            0
+          ]
+        ],
+        "slot_cell_grid": [
+          [
+            69,
+            38
+          ],
+          [
+            70,
+            38
+          ],
+          [
+            72,
+            38
+          ]
+        ],
+        "slot_on": [
+          "N1",
+          "N1",
+          "N2"
+        ],
+        "anchor_local": [
+          [
+            6.48,
+            0.34,
+            0.7275
+          ],
+          [
+            7.73,
+            0.34,
+            0.7275
+          ],
+          [
+            9.48,
+            0.34,
+            0.7275
+          ]
+        ],
+        "anchor_grid_xz": [
+          [
+            69.48,
+            38.727
+          ],
+          [
+            70.73,
+            38.727
+          ],
+          [
+            72.48,
+            38.727
+          ]
+        ]
+      }
+    ],
+    "totals": {
+      "items": 6,
+      "stock_units": 8,
+      "slots": 8,
+      "v21_slots": 16,
+      "v21_errors": "鐵鎚庫存 1 卻 5 個貨位（M1-a、M1-b、T1-b、T2-b、C1）；短刃庫存 1 卻 5（M2-a、b、T1-a、T2-a…）；木盾庫存 1 卻 3；皮甲庫存 1 卻 3；鐵鏟庫存 3 卻 0 個"
+    },
+    "removed_slots_v21": [
+      "M1-a",
+      "M1-b",
+      "M2-a",
+      "M2-b",
+      "M3-a",
+      "M3-b",
+      "W1-b",
+      "T1-a",
+      "T1-b",
+      "T1-c",
+      "T1-d",
+      "T2-a",
+      "T2-b"
+    ],
+    "empty_furniture": [
+      "T1",
+      "T2"
+    ],
+    "empty_note": "T1、T2 不擺貨（裝飾；A3 已取消，台面小物另案）。櫃檯 C 只放 C1 鐵鎚（直）。"
+  },
+  "interactions": {
+    "craft_point": {
+      "id": "hy_smith:duan",
+      "kind": "craft",
+      "label": "製作",
+      "trigger_furniture": "A",
+      "stand_local": [
+        2,
+        1
+      ],
+      "stand_grid": [
+        65,
+        39
+      ],
+      "anvil_local": [
+        2,
+        0
+      ],
+      "anvil_grid": [
+        65,
+        38
+      ],
+      "face": "N",
+      "stand_world_center": [
+        25.5,
+        -8.5
+      ],
+      "action": {
+        "step1": "K().setTab('hy_smith')",
+        "step2": "K().openCraft('duan')",
+        "note": "同右鍵掌櫃舊路用的 K()；openCraft 內建 stationsHere 檢查（營業時間、匠徒資格照舊）"
+      },
+      "not_triggers": [
+        "F（爐）：點了只走過去，不開面板",
+        "工作台其他家具",
+        "貨架／展示台（是看和偷）"
+      ],
+      "fire_distance_cells": 1.58,
+      "lit": {
+        "day": 0.6,
+        "dusk": 0.6,
+        "night_closed": 0.6
+      },
+      "ui_hint": "交 UIUX"
+    },
+    "old_path": {
+      "id": "keeper_right_click_panel",
+      "file": "js/stage3d_e3_shop.js",
+      "line": 432,
+      "status": "定案：等新選單能賣貨後才拿掉",
+      "remove_when": [
+        "UIUX 新選單（右鍵掌櫃）上線",
+        "砧台「製作」e2e 全綠（走到 (65,39) → 開 duan 面板；打烊、資格、爐火費行為同舊路）",
+        "面板裡「賣貨」（玩家賣給鐵鋪）有新入口——舊路目前是賣貨唯一入口（shop.js:432 註解：賣貨、鍛爐還在面板裡）"
+      ],
+      "keep_until": "以上三條都成立"
+    },
+    "other_shops": "不做；② 通過後另開一條線"
+  },
+  "shelf_lanes": {
+    "decision": "v2.2：貨架橫放靠北牆（N1、N2），沒有 1 格寬的貨架巷；舊「巷子維持 1 格」作廢（製作人 13:0x，mumi「一格其實也不好走」）",
+    "lane_cells": [],
+    "narrow_cells": [],
+    "note": "架前站位 (6..8,1)(9..10,1) 的南面 (6..10,2) 也是空的，所以架前永遠是 2 格寬（j1＋j2）"
+  },
+  "channels": {
+    "rule": "貨架只看和偷（定案），不能買；購買只走櫃檯掌櫃 NPC",
+    "status": "定案（mumi 12-03 12:47；製作人 13:0x 再確認）；本檔未經 mumi 同意先不交工程師",
+    "buy_click_on_goods": false,
+    "engineer": "shop.js 左鍵貨＝買（約 424 行）要改；走櫃檯掌櫃的買流程由工程師定",
+    "items": {
+      "look": [
+        "N1",
+        "N2",
+        "W",
+        "C"
+      ],
+      "steal": [
+        "N1",
+        "N2",
+        "W",
+        "C"
+      ],
+      "buy_via_keeper": [
+        "np_shigan"
+      ],
+      "no_goods": [
+        "T1",
+        "T2"
+      ]
+    }
+  },
+  "decor_2d": [
+    {
+      "id": "A1",
+      "name": "牆掛工具組（鉗×2、鎚×2、銼）",
+      "wall": "N",
+      "x_range_local": [
+        2.0,
+        6.13
+      ],
+      "y_range": [
+        1.55,
+        2.55
+      ],
+      "canvas_px": [
+        44,
+        13
+      ],
+      "quad_len_for_1to1": 4.13,
+      "quad_h": 1.0,
+      "status": "AD 定案 44×13，AD 已開工"
+    },
+    {
+      "id": "A2",
+      "name": "兵器架貼面（長槍×2、刀、盾）",
+      "wall": "W（架後）",
+      "z_range_local": [
+        6.1,
+        9.76
+      ],
+      "y_range": [
+        0.15,
+        1.38
+      ],
+      "canvas_px": [
+        39,
+        16
+      ],
+      "quad_len_for_1to1": 3.66,
+      "quad_h": 1.23,
+      "status": "AD 定案 39×16，AD 已開工"
+    },
+    {
+      "id": "A4",
+      "name": "櫃檯小物（帳本＋算盤）",
+      "where": "櫃檯面 C (11,5)(11,6)",
+      "canvas_px": [
+        9,
+        6
+      ],
+      "status": "尚未見 AD 明確回覆，維持「待 AD」"
+    },
+    {
+      "id": "A6",
+      "name": "鐵鏟（貨位貼圖，新）",
+      "where": "N1-a、N1-b、N2-a 三個貨位共用一張",
+      "canvas_px": [
+        12,
+        6
+      ],
+      "status": "AD 定案 12×6。layout80b 已套用 smith_a6_shovel.png（取代鐵鎚佔位）。貨位貼圖，不是展示台件。",
+      "note": "鐵鏟尺寸不變（12×6）。N1-a、N1-b、N2-a 三個貨位共用。"
+    },
+    {
+      "id": "A5",
+      "name": "牆匾「石記」",
+      "wall": "W（架上方）",
+      "z_range_local": [
+        6.4,
+        9.2
+      ],
+      "y_range": [
+        1.6,
+        2.6
+      ],
+      "canvas_px": [
+        30,
+        13
+      ],
+      "quad_len_for_1to1": 2.82,
+      "quad_h": 1.0,
+      "status": "AD 定案：移到西牆；AD 已開工"
+    },
+    {
+      "id": "A3",
+      "name": "展示台台面小物（舊 4 種草案：含鐮刀胚、馬蹄鐵、鎚頭的那一版）",
+      "status": "AD 定案：取消。改由 A7 三類半成品（每台 3 件）取代。"
+    },
+    {
+      "id": "A7",
+      "name": "展示台半成品（裝飾，不是貨位）",
+      "status": "AD 定案（2026-12-03）：T1、T2 各 3 件，同類不同款，尺寸相同。鐮刀胚、馬蹄鐵、鎚頭已取消。",
+      "channels": {
+        "look": false,
+        "steal": false,
+        "buy": false,
+        "note": "裝飾；不影響庫存和貨位"
+      },
+      "tables": {
+        "T1": {
+          "items": [
+            {
+              "id": "A7-T1-blade_blank",
+              "item": "刃胚",
+              "canvas_px": [
+                12,
+                5
+              ],
+              "variant": "t1"
+            },
+            {
+              "id": "A7-T1-sword_blank",
+              "item": "劍胚",
+              "canvas_px": [
+                12,
+                4
+              ],
+              "variant": "t1"
+            },
+            {
+              "id": "A7-T1-bar_bundle",
+              "item": "鐵條束",
+              "canvas_px": [
+                10,
+                6
+              ],
+              "variant": "t1"
+            }
+          ]
+        },
+        "T2": {
+          "items": [
+            {
+              "id": "A7-T2-blade_blank",
+              "item": "刃胚",
+              "canvas_px": [
+                12,
+                5
+              ],
+              "variant": "t2",
+              "note": "另一款，尺寸與 T1 相同"
+            },
+            {
+              "id": "A7-T2-sword_blank",
+              "item": "劍胚",
+              "canvas_px": [
+                12,
+                4
+              ],
+              "variant": "t2",
+              "note": "另一款，尺寸與 T1 相同"
+            },
+            {
+              "id": "A7-T2-bar_bundle",
+              "item": "鐵條束",
+              "canvas_px": [
+                10,
+                6
+              ],
+              "variant": "t2",
+              "note": "另一款，尺寸與 T1 相同"
+            }
+          ]
+        }
+      },
+      "layout": {
+        "facing": "鏡頭（stand 立片，不乘 cos45°）",
+        "spacing_centers": 0.85,
+        "along": "螢幕水平（yaw 45° 的 (cos,−sin)）",
+        "y": "台面頂 +0.005",
+        "fit_2x3": "放得下：3 件中心跨 1.70，最寬 12 px＝12/15.057＝0.80，端到端約 2.50；台面 box 1.8×2.8。實機已按此排（layout80b shop.js A7_GAP＝0.85；smith_decor_dev 中心在台內）。"
+      },
+      "cancelled": [
+        "鐮刀胚",
+        "馬蹄鐵",
+        "鎚頭"
+      ],
+      "src": "AD 最新定案；layout80b 已畫 atlas mesh，本次寫回 JSON。"
+    }
+  ],
+  "wall_quad_rule": {
+    "status": "定案（AD）",
+    "rule": "貼牆 2D：畫布 px＝螢幕 px，圖上不預壓。垂直：quad 世界高度＝(H px ÷15.057)÷0.866＝H÷13.04；水平：沿牆方向 ×cos45°＝0.707，1:1 的 quad 長度＝W÷10.647。兩個方向都由引擎把 quad 放大補回來，讓 texel 對螢幕維持 1:1",
+    "report_if_not_1to1": "工程師實測後若無法維持 1:1，回報 TA 和 AD",
+    "src": "stage1-params camera.lowres_px_per_unit 15.057、thin_planes_rule"
+  },
+  "material_slots_new": {
+    "ore": {
+      "kind": "palette",
+      "colors": [
+        "#55524c",
+        "#625e57",
+        "#6f6a62",
+        "#55524c",
+        "#625e57",
+        "#6f6a62",
+        "#55524c",
+        "#625e57",
+        "#6f6a62",
+        "#7e6a54",
+        "#7e6a54",
+        "#7e6a54"
+      ],
+      "base": [
+        "#55524c",
+        "#625e57",
+        "#6f6a62"
+      ],
+      "accent": {
+        "color": "#7e6a54",
+        "max_ratio": 0.15,
+        "measured_ratio": 0.135
+      },
+      "src": "AD 12-03 12:41（石坡＋赭土鏽點）",
+      "rules": "不描邊、不烘光；禁用冷藍黑與 #1f2126",
+      "texture": "32×32 程式佔位（同 slotCanvas：色票＋雜訊＋Bayer 4×4），NearestFilter、Repeat；之後換 AD 貼圖"
+    },
+    "coal": {
+      "kind": "palette",
+      "colors": [
+        "#2b2723",
+        "#4b4640"
+      ],
+      "src": "AD 12-03 12:41（煤塊）",
+      "rules": "不描邊、不烘光；禁用冷藍黑與 #1f2126",
+      "texture": "32×32 程式佔位（同 slotCanvas：色票＋雜訊＋Bayer 4×4），NearestFilter、Repeat；之後換 AD 貼圖"
+    },
+    "coal_basket": {
+      "kind": "palette",
+      "colors": [
+        "#3a2a1e",
+        "#5a442e"
+      ],
+      "src": "AD 12-03 12:41（筐，用木坡）",
+      "rules": "不描邊、不烘光",
+      "texture": "32×32 程式佔位（同 slotCanvas：色票＋雜訊＋Bayer 4×4），NearestFilter、Repeat；之後換 AD 貼圖"
+    },
+    "straw": {
+      "kind": "palette",
+      "colors": [
+        "#4a3626",
+        "#5a442e",
+        "#6a5238",
+        "#4a3626",
+        "#5a442e",
+        "#6a5238",
+        "#4a3626",
+        "#5a442e",
+        "#6a5238",
+        "#8f8370",
+        "#8f8370"
+      ],
+      "base": [
+        "#4a3626",
+        "#5a442e",
+        "#6a5238"
+      ],
+      "accent": {
+        "color": "#8f8370",
+        "max_ratio": 0.1,
+        "measured_ratio": 0.063
+      },
+      "src": "AD 12-03 12:41（柴；切口灰泥）",
+      "rules": "不描邊、不烘光；禁用冷藍黑與 #1f2126",
+      "texture": "32×32 程式佔位（同 slotCanvas：色票＋雜訊＋Bayer 4×4），NearestFilter、Repeat；之後換 AD 貼圖"
+    }
+  },
+  "material_slots_changed": {
+    "iron": {
+      "colors": [
+        "#2b2723",
+        "#4b4640",
+        "#736d64"
+      ],
+      "edge_highlight": "#9c958a",
+      "rule": "邊緣高光 #9c958a 只用在邊緣（砧面、砧角），不進 32×32 底圖；slotCanvas 沒有邊緣概念，AD 說「可以用」所以先不接",
+      "src": "AD 12-03 定案"
+    },
+    "soot": {
+      "colors": [
+        "#2b2723",
+        "#3a2a1e",
+        "#47423c"
+      ],
+      "src": "AD 12-03 定案"
+    },
+    "water": {
+      "colors": [
+        "#363c44",
+        "#444c56",
+        "#444c56",
+        "#7e8a94"
+      ],
+      "usage": "只用在水面（淬火槽 bucket_water）",
+      "floor": "#3a2a1e",
+      "src": "AD 12-03 定案：可保留偏冷色相；最暗一階亮度 ≥ #3a2a1e"
+    }
+  },
+  "palette_scan": {
+    "banned": [
+      "#1f2126",
+      "#2c2f36",
+      "#38383a",
+      "#2e3238",
+      "#1b2128"
+    ],
+    "slots_scanned": 55,
+    "before_repo_hits": {
+      "soot": [
+        "#1f2126"
+      ],
+      "iron": [
+        "#1f2126"
+      ]
+    },
+    "palette_scene_before_hits": {
+      "soot": [
+        "#1f2126"
+      ],
+      "iron": [
+        "#1f2126"
+      ]
+    },
+    "after_hits": {},
+    "ok": true,
+    "users_in_parts": {
+      "iron": [
+        "anvil_v1:anvil_waist",
+        "anvil_v1:anvil_face",
+        "anvil_v1:anvil_horn",
+        "bucket_v1:bucket_hoop",
+        "bucket_v1:bucket_rim"
+      ],
+      "soot": [
+        "forge_v1:forge_flue"
+      ],
+      "water": [
+        "bucket_v1:bucket_water"
+      ]
+    },
+    "water_calc": {
+      "floor": {
+        "hex": "#3a2a1e",
+        "Y_linear": 0.0265,
+        "luma709": 44.5,
+        "HSL_L": 0.173
+      },
+      "water_darkest_before": {
+        "hex": "#363c44",
+        "Y_linear": 0.0443,
+        "luma709": 59.3,
+        "HSL_L": 0.239
+      },
+      "passes_before": {
+        "Y": true,
+        "luma": true,
+        "L": true
+      },
+      "result": "現值已符合，不改色值",
+      "water_final": [
+        "#363c44",
+        "#444c56",
+        "#444c56",
+        "#7e8a94"
+      ],
+      "water_uses_in_parts": [
+        "bucket_v1:bucket_water"
+      ]
+    }
+  },
+  "parts_new": {
+    "shelf_h3_v1": {
+      "name": "貨架 3 層（長 2.625；橫放靠北牆）",
+      "size": [
+        2.625,
+        2.0,
+        0.6
+      ],
+      "tri_max": 120,
+      "tris": 58,
+      "sight": "full",
+      "pieces": [
+        {
+          "type": "box",
+          "name": "shelf_back",
+          "mat": "wood_dark",
+          "center": [
+            0,
+            1.0,
+            -0.27
+          ],
+          "size": [
+            2.625,
+            2.0,
+            0.06
+          ],
+          "skip": [
+            "bottom",
+            "n"
+          ],
+          "tris": 8
+        },
+        {
+          "type": "box",
+          "name": "shelf_post",
+          "mat": "wood",
+          "center": [
+            -1.2825,
+            1.0,
+            -0.225
+          ],
+          "size": [
+            0.06,
+            2.0,
+            0.15
+          ],
+          "skip": [
+            "bottom"
+          ],
+          "tris": 10
+        },
+        {
+          "type": "box",
+          "name": "shelf_post",
+          "mat": "wood",
+          "center": [
+            1.2825,
+            1.0,
+            -0.225
+          ],
+          "size": [
+            0.06,
+            2.0,
+            0.15
+          ],
+          "skip": [
+            "bottom"
+          ],
+          "tris": 10
+        },
+        {
+          "type": "box",
+          "name": "shelf_board",
+          "mat": "wood",
+          "center": [
+            0,
+            0.295,
+            0.03
+          ],
+          "size": [
+            2.625,
+            0.09,
+            0.54
+          ],
+          "skip": [
+            "n"
+          ],
+          "tris": 10
+        },
+        {
+          "type": "box",
+          "name": "shelf_board",
+          "mat": "wood",
+          "center": [
+            0,
+            1.125,
+            0.03
+          ],
+          "size": [
+            2.625,
+            0.09,
+            0.54
+          ],
+          "skip": [
+            "n"
+          ],
+          "tris": 10
+        },
+        {
+          "type": "box",
+          "name": "shelf_board",
+          "mat": "wood",
+          "center": [
+            0,
+            1.955,
+            0.03
+          ],
+          "size": [
+            2.625,
+            0.09,
+            0.54
+          ],
+          "skip": [
+            "n"
+          ],
+          "tris": 10
+        }
+      ]
+    },
+    "coal_basket_v1": {
+      "name": "煤筐",
+      "size": [
+        0.46,
+        0.5,
+        0.46
+      ],
+      "tri_max": 48,
+      "tris": 30,
+      "sight": "none",
+      "pieces": [
+        {
+          "type": "box",
+          "name": "basket",
+          "mat": "coal_basket",
+          "center": [
+            0,
+            0.14,
+            0
+          ],
+          "size": [
+            0.46,
+            0.28,
+            0.46
+          ],
+          "skip": [
+            "bottom"
+          ],
+          "tris": 10
+        },
+        {
+          "type": "box",
+          "name": "coal_heap",
+          "mat": "coal",
+          "center": [
+            0,
+            0.35,
+            0
+          ],
+          "size": [
+            0.4,
+            0.14,
+            0.4
+          ],
+          "skip": [
+            "bottom"
+          ],
+          "tris": 10
+        },
+        {
+          "type": "box",
+          "name": "coal_lump",
+          "mat": "coal",
+          "center": [
+            0.07,
+            0.45,
+            -0.04
+          ],
+          "size": [
+            0.18,
+            0.1,
+            0.18
+          ],
+          "skip": [
+            "bottom"
+          ],
+          "tris": 10
+        }
+      ]
+    },
+    "ore_heap_v1": {
+      "name": "礦料堆（1 格）",
+      "size": [
+        0.8,
+        0.54,
+        0.8
+      ],
+      "tri_max": 48,
+      "tris": 30,
+      "sight": "none",
+      "pieces": [
+        {
+          "type": "box",
+          "name": "ore_l1",
+          "mat": "ore",
+          "center": [
+            0,
+            0.09,
+            0
+          ],
+          "size": [
+            0.8,
+            0.18,
+            0.8
+          ],
+          "skip": [
+            "bottom"
+          ],
+          "tris": 10
+        },
+        {
+          "type": "box",
+          "name": "ore_l2",
+          "mat": "ore",
+          "center": [
+            0.04,
+            0.27,
+            -0.02
+          ],
+          "size": [
+            0.58,
+            0.18,
+            0.58
+          ],
+          "skip": [
+            "bottom"
+          ],
+          "tris": 10
+        },
+        {
+          "type": "box",
+          "name": "ore_l3",
+          "mat": "ore",
+          "center": [
+            -0.05,
+            0.45,
+            0.03
+          ],
+          "size": [
+            0.34,
+            0.18,
+            0.34
+          ],
+          "skip": [
+            "bottom"
+          ],
+          "tris": 10
+        }
+      ]
+    },
+    "ore_heap_2_v1": {
+      "name": "礦料堆（1×2）",
+      "size": [
+        1.7,
+        0.54,
+        0.8
+      ],
+      "tri_max": 48,
+      "tris": 30,
+      "sight": "none",
+      "pieces": [
+        {
+          "type": "box",
+          "name": "ore_l1",
+          "mat": "ore",
+          "center": [
+            0,
+            0.09,
+            0
+          ],
+          "size": [
+            1.7,
+            0.18,
+            0.8
+          ],
+          "skip": [
+            "bottom"
+          ],
+          "tris": 10
+        },
+        {
+          "type": "box",
+          "name": "ore_l2",
+          "mat": "ore",
+          "center": [
+            0.1,
+            0.27,
+            -0.02
+          ],
+          "size": [
+            1.2,
+            0.18,
+            0.56
+          ],
+          "skip": [
+            "bottom"
+          ],
+          "tris": 10
+        },
+        {
+          "type": "box",
+          "name": "ore_l3",
+          "mat": "ore",
+          "center": [
+            -0.15,
+            0.45,
+            0.03
+          ],
+          "size": [
+            0.6,
+            0.18,
+            0.34
+          ],
+          "skip": [
+            "bottom"
+          ],
+          "tris": 10
+        }
+      ]
+    },
+    "toolbox_v1": {
+      "name": "工具箱",
+      "size": [
+        0.6,
+        0.36,
+        0.4
+      ],
+      "tri_max": 32,
+      "tris": 20,
+      "sight": "none",
+      "pieces": [
+        {
+          "type": "box",
+          "name": "tb_body",
+          "mat": "wood",
+          "center": [
+            0,
+            0.14,
+            0
+          ],
+          "size": [
+            0.6,
+            0.28,
+            0.4
+          ],
+          "skip": [
+            "bottom"
+          ],
+          "tris": 10
+        },
+        {
+          "type": "box",
+          "name": "tb_lid",
+          "mat": "wood_dark",
+          "center": [
+            0,
+            0.31,
+            0
+          ],
+          "size": [
+            0.62,
+            0.06,
+            0.42
+          ],
+          "skip": [
+            "bottom"
+          ],
+          "tris": 10
+        }
+      ]
+    },
+    "grindstone_v1": {
+      "name": "磨刀石",
+      "size": [
+        0.5,
+        0.8,
+        0.6
+      ],
+      "tri_max": 96,
+      "tris": 62,
+      "sight": "half",
+      "pieces": [
+        {
+          "type": "box",
+          "name": "gs_base",
+          "mat": "wood",
+          "center": [
+            0,
+            0.04,
+            0
+          ],
+          "size": [
+            0.5,
+            0.08,
+            0.6
+          ],
+          "skip": [
+            "bottom"
+          ],
+          "tris": 10
+        },
+        {
+          "type": "box",
+          "name": "gs_post_a",
+          "mat": "wood",
+          "center": [
+            0,
+            0.38,
+            -0.24
+          ],
+          "size": [
+            0.4,
+            0.6,
+            0.06
+          ],
+          "skip": [
+            "bottom"
+          ],
+          "tris": 10
+        },
+        {
+          "type": "box",
+          "name": "gs_post_b",
+          "mat": "wood",
+          "center": [
+            0,
+            0.38,
+            0.24
+          ],
+          "size": [
+            0.4,
+            0.6,
+            0.06
+          ],
+          "skip": [
+            "bottom"
+          ],
+          "tris": 10
+        },
+        {
+          "type": "mesh",
+          "name": "gs_wheel",
+          "mat": "stone",
+          "verts": [
+            [
+              0.2587,
+              0.62,
+              0.1072
+            ],
+            [
+              0.1072,
+              0.62,
+              0.2587
+            ],
+            [
+              -0.1072,
+              0.62,
+              0.2587
+            ],
+            [
+              -0.2587,
+              0.62,
+              0.1072
+            ],
+            [
+              -0.2587,
+              0.62,
+              -0.1072
+            ],
+            [
+              -0.1072,
+              0.62,
+              -0.2587
+            ],
+            [
+              0.1072,
+              0.62,
+              -0.2587
+            ],
+            [
+              0.2587,
+              0.62,
+              -0.1072
+            ],
+            [
+              0.2587,
+              0.76,
+              0.1072
+            ],
+            [
+              0.1072,
+              0.76,
+              0.2587
+            ],
+            [
+              -0.1072,
+              0.76,
+              0.2587
+            ],
+            [
+              -0.2587,
+              0.76,
+              0.1072
+            ],
+            [
+              -0.2587,
+              0.76,
+              -0.1072
+            ],
+            [
+              -0.1072,
+              0.76,
+              -0.2587
+            ],
+            [
+              0.1072,
+              0.76,
+              -0.2587
+            ],
+            [
+              0.2587,
+              0.76,
+              -0.1072
+            ],
+            [
+              0,
+              0.62,
+              0
+            ],
+            [
+              0,
+              0.76,
+              0
+            ]
+          ],
+          "faces": [
+            [
+              8,
+              9,
+              1,
+              0
+            ],
+            [
+              9,
+              10,
+              2,
+              1
+            ],
+            [
+              10,
+              11,
+              3,
+              2
+            ],
+            [
+              11,
+              12,
+              4,
+              3
+            ],
+            [
+              12,
+              13,
+              5,
+              4
+            ],
+            [
+              13,
+              14,
+              6,
+              5
+            ],
+            [
+              14,
+              15,
+              7,
+              6
+            ],
+            [
+              15,
+              8,
+              0,
+              7
+            ],
+            [
+              9,
+              8,
+              17
+            ],
+            [
+              10,
+              9,
+              17
+            ],
+            [
+              11,
+              10,
+              17
+            ],
+            [
+              12,
+              11,
+              17
+            ],
+            [
+              13,
+              12,
+              17
+            ],
+            [
+              14,
+              13,
+              17
+            ],
+            [
+              15,
+              14,
+              17
+            ],
+            [
+              8,
+              15,
+              17
+            ],
+            [
+              16,
+              0,
+              1
+            ],
+            [
+              16,
+              1,
+              2
+            ],
+            [
+              16,
+              2,
+              3
+            ],
+            [
+              16,
+              3,
+              4
+            ],
+            [
+              16,
+              4,
+              5
+            ],
+            [
+              16,
+              5,
+              6
+            ],
+            [
+              16,
+              6,
+              7
+            ],
+            [
+              16,
+              7,
+              0
+            ]
+          ],
+          "tris": 32
+        }
+      ]
+    },
+    "display_2x2_v1": {
+      "name": "展示台 2×2",
+      "size": [
+        1.8,
+        0.8,
+        1.8
+      ],
+      "tri_max": 48,
+      "tris": 26,
+      "sight": "half",
+      "pieces": [
+        {
+          "type": "box",
+          "name": "dt_kick",
+          "mat": "wood_dark",
+          "center": [
+            0,
+            0.04,
+            0
+          ],
+          "size": [
+            1.76,
+            0.08,
+            1.76
+          ],
+          "skip": [
+            "bottom",
+            "top"
+          ],
+          "tris": 8
+        },
+        {
+          "type": "box",
+          "name": "dt_body",
+          "mat": "plank",
+          "center": [
+            0,
+            0.43,
+            0
+          ],
+          "size": [
+            1.8,
+            0.7,
+            1.8
+          ],
+          "skip": [
+            "bottom",
+            "top"
+          ],
+          "tris": 8
+        },
+        {
+          "type": "box",
+          "name": "dt_top",
+          "mat": "plank_light",
+          "center": [
+            0,
+            0.77,
+            0
+          ],
+          "size": [
+            1.8,
+            0.06,
+            1.8
+          ],
+          "skip": [
+            "bottom"
+          ],
+          "tris": 10
+        }
+      ]
+    },
+    "display_2x3_v1": {
+      "name": "展示台 2×3",
+      "size": [
+        1.8,
+        0.8,
+        2.8
+      ],
+      "tri_max": 48,
+      "tris": 26,
+      "sight": "half",
+      "pieces": [
+        {
+          "type": "box",
+          "name": "dt_kick",
+          "mat": "wood_dark",
+          "center": [
+            0,
+            0.04,
+            0
+          ],
+          "size": [
+            1.76,
+            0.08,
+            2.76
+          ],
+          "skip": [
+            "bottom",
+            "top"
+          ],
+          "tris": 8
+        },
+        {
+          "type": "box",
+          "name": "dt_body",
+          "mat": "plank",
+          "center": [
+            0,
+            0.43,
+            0
+          ],
+          "size": [
+            1.8,
+            0.7,
+            2.8
+          ],
+          "skip": [
+            "bottom",
+            "top"
+          ],
+          "tris": 8
+        },
+        {
+          "type": "box",
+          "name": "dt_top",
+          "mat": "plank_light",
+          "center": [
+            0,
+            0.77,
+            0
+          ],
+          "size": [
+            1.8,
+            0.06,
+            2.8
+          ],
+          "skip": [
+            "bottom"
+          ],
+          "tris": 10
+        }
+      ]
+    },
+    "weapon_rack_v1": {
+      "name": "兵器架（長 3.7，靠西牆；兵器是 2D 貼面）",
+      "size": [
+        3.7,
+        1.4,
+        0.4
+      ],
+      "tri_max": 72,
+      "tris": 50,
+      "sight": "full",
+      "pieces": [
+        {
+          "type": "box",
+          "name": "wr_post",
+          "mat": "wood",
+          "center": [
+            -1.8,
+            0.7,
+            -0.12
+          ],
+          "size": [
+            0.08,
+            1.4,
+            0.08
+          ],
+          "skip": [
+            "bottom"
+          ],
+          "tris": 10
+        },
+        {
+          "type": "box",
+          "name": "wr_post",
+          "mat": "wood",
+          "center": [
+            1.8,
+            0.7,
+            -0.12
+          ],
+          "size": [
+            0.08,
+            1.4,
+            0.08
+          ],
+          "skip": [
+            "bottom"
+          ],
+          "tris": 10
+        },
+        {
+          "type": "box",
+          "name": "wr_rail_hi",
+          "mat": "wood_dark",
+          "center": [
+            0,
+            1.3,
+            -0.12
+          ],
+          "size": [
+            3.7,
+            0.08,
+            0.1
+          ],
+          "skip": [
+            "bottom"
+          ],
+          "tris": 10
+        },
+        {
+          "type": "box",
+          "name": "wr_rail_lo",
+          "mat": "wood_dark",
+          "center": [
+            0,
+            0.45,
+            -0.12
+          ],
+          "size": [
+            3.7,
+            0.08,
+            0.1
+          ],
+          "skip": [
+            "bottom"
+          ],
+          "tris": 10
+        },
+        {
+          "type": "box",
+          "name": "wr_foot",
+          "mat": "wood",
+          "center": [
+            0,
+            0.04,
+            0
+          ],
+          "size": [
+            3.7,
+            0.08,
+            0.4
+          ],
+          "skip": [
+            "bottom"
+          ],
+          "tris": 10
+        }
+      ]
+    },
+    "barrel_v1": {
+      "name": "木桶",
+      "size": [
+        0.56,
+        0.7,
+        0.56
+      ],
+      "tri_max": 64,
+      "tris": 40,
+      "sight": "half",
+      "pieces": [
+        {
+          "type": "mesh",
+          "name": "barrel_body",
+          "mat": "wood",
+          "verts": [
+            [
+              0.2587,
+              0,
+              0.1072
+            ],
+            [
+              0.1072,
+              0,
+              0.2587
+            ],
+            [
+              -0.1072,
+              0,
+              0.2587
+            ],
+            [
+              -0.2587,
+              0,
+              0.1072
+            ],
+            [
+              -0.2587,
+              0,
+              -0.1072
+            ],
+            [
+              -0.1072,
+              0,
+              -0.2587
+            ],
+            [
+              0.1072,
+              0,
+              -0.2587
+            ],
+            [
+              0.2587,
+              0,
+              -0.1072
+            ],
+            [
+              0.2587,
+              0.7,
+              0.1072
+            ],
+            [
+              0.1072,
+              0.7,
+              0.2587
+            ],
+            [
+              -0.1072,
+              0.7,
+              0.2587
+            ],
+            [
+              -0.2587,
+              0.7,
+              0.1072
+            ],
+            [
+              -0.2587,
+              0.7,
+              -0.1072
+            ],
+            [
+              -0.1072,
+              0.7,
+              -0.2587
+            ],
+            [
+              0.1072,
+              0.7,
+              -0.2587
+            ],
+            [
+              0.2587,
+              0.7,
+              -0.1072
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0.7,
+              0
+            ]
+          ],
+          "faces": [
+            [
+              8,
+              9,
+              1,
+              0
+            ],
+            [
+              9,
+              10,
+              2,
+              1
+            ],
+            [
+              10,
+              11,
+              3,
+              2
+            ],
+            [
+              11,
+              12,
+              4,
+              3
+            ],
+            [
+              12,
+              13,
+              5,
+              4
+            ],
+            [
+              13,
+              14,
+              6,
+              5
+            ],
+            [
+              14,
+              15,
+              7,
+              6
+            ],
+            [
+              15,
+              8,
+              0,
+              7
+            ],
+            [
+              9,
+              8,
+              17
+            ],
+            [
+              10,
+              9,
+              17
+            ],
+            [
+              11,
+              10,
+              17
+            ],
+            [
+              12,
+              11,
+              17
+            ],
+            [
+              13,
+              12,
+              17
+            ],
+            [
+              14,
+              13,
+              17
+            ],
+            [
+              15,
+              14,
+              17
+            ],
+            [
+              8,
+              15,
+              17
+            ]
+          ],
+          "tris": 24
+        },
+        {
+          "type": "mesh",
+          "name": "barrel_hoop",
+          "mat": "wood_dark",
+          "verts": [
+            [
+              0.2772,
+              0.3,
+              0.1148
+            ],
+            [
+              0.1148,
+              0.3,
+              0.2772
+            ],
+            [
+              -0.1148,
+              0.3,
+              0.2772
+            ],
+            [
+              -0.2772,
+              0.3,
+              0.1148
+            ],
+            [
+              -0.2772,
+              0.3,
+              -0.1148
+            ],
+            [
+              -0.1148,
+              0.3,
+              -0.2772
+            ],
+            [
+              0.1148,
+              0.3,
+              -0.2772
+            ],
+            [
+              0.2772,
+              0.3,
+              -0.1148
+            ],
+            [
+              0.2772,
+              0.36,
+              0.1148
+            ],
+            [
+              0.1148,
+              0.36,
+              0.2772
+            ],
+            [
+              -0.1148,
+              0.36,
+              0.2772
+            ],
+            [
+              -0.2772,
+              0.36,
+              0.1148
+            ],
+            [
+              -0.2772,
+              0.36,
+              -0.1148
+            ],
+            [
+              -0.1148,
+              0.36,
+              -0.2772
+            ],
+            [
+              0.1148,
+              0.36,
+              -0.2772
+            ],
+            [
+              0.2772,
+              0.36,
+              -0.1148
+            ],
+            [
+              0,
+              0.3,
+              0
+            ],
+            [
+              0,
+              0.36,
+              0
+            ]
+          ],
+          "faces": [
+            [
+              8,
+              9,
+              1,
+              0
+            ],
+            [
+              9,
+              10,
+              2,
+              1
+            ],
+            [
+              10,
+              11,
+              3,
+              2
+            ],
+            [
+              11,
+              12,
+              4,
+              3
+            ],
+            [
+              12,
+              13,
+              5,
+              4
+            ],
+            [
+              13,
+              14,
+              6,
+              5
+            ],
+            [
+              14,
+              15,
+              7,
+              6
+            ],
+            [
+              15,
+              8,
+              0,
+              7
+            ]
+          ],
+          "tris": 16
+        }
+      ]
+    },
+    "crate_v1": {
+      "name": "木箱",
+      "size": [
+        0.7,
+        0.5,
+        0.7
+      ],
+      "tri_max": 32,
+      "tris": 20,
+      "sight": "none",
+      "pieces": [
+        {
+          "type": "box",
+          "name": "crate_body",
+          "mat": "wood",
+          "center": [
+            0,
+            0.22,
+            0
+          ],
+          "size": [
+            0.7,
+            0.44,
+            0.7
+          ],
+          "skip": [
+            "bottom"
+          ],
+          "tris": 10
+        },
+        {
+          "type": "box",
+          "name": "crate_lid",
+          "mat": "wood_dark",
+          "center": [
+            0,
+            0.47,
+            0
+          ],
+          "size": [
+            0.66,
+            0.06,
+            0.66
+          ],
+          "skip": [
+            "bottom"
+          ],
+          "tris": 10
+        }
+      ]
+    },
+    "bench_v1": {
+      "name": "長凳",
+      "size": [
+        1.8,
+        0.45,
+        0.45
+      ],
+      "tri_max": 48,
+      "tris": 26,
+      "sight": "none",
+      "pieces": [
+        {
+          "type": "box",
+          "name": "bench_seat",
+          "mat": "plank_light",
+          "center": [
+            0,
+            0.4,
+            0
+          ],
+          "size": [
+            1.8,
+            0.08,
+            0.45
+          ],
+          "skip": [
+            "bottom"
+          ],
+          "tris": 10
+        },
+        {
+          "type": "box",
+          "name": "bench_leg",
+          "mat": "wood",
+          "center": [
+            -0.8,
+            0.18,
+            0
+          ],
+          "size": [
+            0.1,
+            0.36,
+            0.4
+          ],
+          "skip": [
+            "bottom",
+            "top"
+          ],
+          "tris": 8
+        },
+        {
+          "type": "box",
+          "name": "bench_leg",
+          "mat": "wood",
+          "center": [
+            0.8,
+            0.18,
+            0
+          ],
+          "size": [
+            0.1,
+            0.36,
+            0.4
+          ],
+          "skip": [
+            "bottom",
+            "top"
+          ],
+          "tris": 8
+        }
+      ]
+    },
+    "woodpile_v1": {
+      "name": "柴堆（1×2）",
+      "size": [
+        1.8,
+        0.5,
+        0.6
+      ],
+      "tri_max": 64,
+      "tris": 40,
+      "sight": "none",
+      "pieces": [
+        {
+          "type": "box",
+          "name": "wp_l1",
+          "mat": "straw",
+          "center": [
+            0,
+            0.1,
+            0
+          ],
+          "size": [
+            1.8,
+            0.2,
+            0.6
+          ],
+          "skip": [
+            "bottom"
+          ],
+          "tris": 10
+        },
+        {
+          "type": "box",
+          "name": "wp_l2",
+          "mat": "straw",
+          "center": [
+            0,
+            0.26,
+            0
+          ],
+          "size": [
+            1.7,
+            0.14,
+            0.52
+          ],
+          "skip": [
+            "bottom"
+          ],
+          "tris": 10
+        },
+        {
+          "type": "box",
+          "name": "wp_l3",
+          "mat": "straw",
+          "center": [
+            -0.1,
+            0.38,
+            0
+          ],
+          "size": [
+            1.4,
+            0.12,
+            0.44
+          ],
+          "skip": [
+            "bottom"
+          ],
+          "tris": 10
+        },
+        {
+          "type": "box",
+          "name": "wp_cut",
+          "mat": "straw",
+          "center": [
+            0.2,
+            0.46,
+            0
+          ],
+          "size": [
+            0.8,
+            0.08,
+            0.36
+          ],
+          "skip": [
+            "bottom"
+          ],
+          "tris": 10
+        }
+      ]
+    }
+  },
+  "parts_fix_suggested": {
+    "shelf_v1_3tier_and_2tier_length": {
+      "note": "repo 現行貨架零件長度和 box_local 對不上：shelf_v1_3tier 長 1.8125、M 的 box 長 2.625；shelf_v1_2tier 長 1.7625、W 的 box 長 3.625。stage3d_e3_shop.js partTris()／partMeshes() 沒有縮放，所以畫出來的貨架比格子短（v2.0.0 就這樣，我沒實機看；以程式判讀）。N1、N2 我用新零件 shelf_h3_v1（長 2.625）；W 建議換成下面這個。",
+      "shelf_v1_2tier_L": {
+        "name": "貨架 2 層（長 3.625；W 專用）",
+        "size": [
+          3.625,
+          1.52,
+          0.6
+        ],
+        "tri_max": 120,
+        "tris": 48,
+        "sight": "full",
+        "pieces": [
+          {
+            "type": "box",
+            "name": "shelf_back",
+            "mat": "wood_dark",
+            "center": [
+              0,
+              0.76,
+              -0.27
+            ],
+            "size": [
+              3.625,
+              1.52,
+              0.06
+            ],
+            "skip": [
+              "bottom",
+              "n"
+            ],
+            "tris": 8
+          },
+          {
+            "type": "box",
+            "name": "shelf_post",
+            "mat": "wood",
+            "center": [
+              -1.7825,
+              0.76,
+              -0.225
+            ],
+            "size": [
+              0.06,
+              1.52,
+              0.15
+            ],
+            "skip": [
+              "bottom"
+            ],
+            "tris": 10
+          },
+          {
+            "type": "box",
+            "name": "shelf_post",
+            "mat": "wood",
+            "center": [
+              1.7825,
+              0.76,
+              -0.225
+            ],
+            "size": [
+              0.06,
+              1.52,
+              0.15
+            ],
+            "skip": [
+              "bottom"
+            ],
+            "tris": 10
+          },
+          {
+            "type": "box",
+            "name": "shelf_board",
+            "mat": "wood",
+            "center": [
+              0,
+              0.315,
+              0.03
+            ],
+            "size": [
+              3.625,
+              0.09,
+              0.54
+            ],
+            "skip": [
+              "n"
+            ],
+            "tris": 10
+          },
+          {
+            "type": "box",
+            "name": "shelf_board",
+            "mat": "wood",
+            "center": [
+              0,
+              1.475,
+              0.03
+            ],
+            "size": [
+              3.625,
+              0.09,
+              0.54
+            ],
+            "skip": [
+              "n"
+            ],
+            "tris": 10
+          }
+        ]
+      },
+      "recommended_W_length": 3.625,
+      "recommended_W_part": "shelf_v1_2tier_L",
+      "recommended_note": "W 佔 j=2–5 共 4 格（格長 4.0）。長度 3.625＝4−兩端各 0.1875，與 N1／N2 的 2.625＝3−2×0.1875 同一套邊距，並與現有 box_local 對齊。不要把舊零件 1.7625 拉長（partMeshes 無縮放；硬拉伸會變形）。layout80b 尚未套用此修正，W.part 仍是 shelf_v1_2tier。v2.2 未經 mumi 同意。"
+    },
+    "bucket_v1": {
+      "note": "repo 現行 bucket_v1 全是 type=cylinder，shop.js partTris() 不畫；改成同尺寸 mesh 即可（只換 type，其餘不動）",
+      "pieces": [
+        {
+          "type": "mesh",
+          "name": "bucket_body",
+          "mat": "wood_dark",
+          "verts": [
+            [
+              0.2587,
+              0,
+              0.1072
+            ],
+            [
+              0.1072,
+              0,
+              0.2587
+            ],
+            [
+              -0.1072,
+              0,
+              0.2587
+            ],
+            [
+              -0.2587,
+              0,
+              0.1072
+            ],
+            [
+              -0.2587,
+              0,
+              -0.1072
+            ],
+            [
+              -0.1072,
+              0,
+              -0.2587
+            ],
+            [
+              0.1072,
+              0,
+              -0.2587
+            ],
+            [
+              0.2587,
+              0,
+              -0.1072
+            ],
+            [
+              0.2587,
+              0.46,
+              0.1072
+            ],
+            [
+              0.1072,
+              0.46,
+              0.2587
+            ],
+            [
+              -0.1072,
+              0.46,
+              0.2587
+            ],
+            [
+              -0.2587,
+              0.46,
+              0.1072
+            ],
+            [
+              -0.2587,
+              0.46,
+              -0.1072
+            ],
+            [
+              -0.1072,
+              0.46,
+              -0.2587
+            ],
+            [
+              0.1072,
+              0.46,
+              -0.2587
+            ],
+            [
+              0.2587,
+              0.46,
+              -0.1072
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0.46,
+              0
+            ]
+          ],
+          "faces": [
+            [
+              8,
+              9,
+              1,
+              0
+            ],
+            [
+              9,
+              10,
+              2,
+              1
+            ],
+            [
+              10,
+              11,
+              3,
+              2
+            ],
+            [
+              11,
+              12,
+              4,
+              3
+            ],
+            [
+              12,
+              13,
+              5,
+              4
+            ],
+            [
+              13,
+              14,
+              6,
+              5
+            ],
+            [
+              14,
+              15,
+              7,
+              6
+            ],
+            [
+              15,
+              8,
+              0,
+              7
+            ]
+          ],
+          "tris": 16
+        },
+        {
+          "type": "mesh",
+          "name": "bucket_water",
+          "mat": "water",
+          "verts": [
+            [
+              0.2402,
+              0.4,
+              0.0995
+            ],
+            [
+              0.0995,
+              0.4,
+              0.2402
+            ],
+            [
+              -0.0995,
+              0.4,
+              0.2402
+            ],
+            [
+              -0.2402,
+              0.4,
+              0.0995
+            ],
+            [
+              -0.2402,
+              0.4,
+              -0.0995
+            ],
+            [
+              -0.0995,
+              0.4,
+              -0.2402
+            ],
+            [
+              0.0995,
+              0.4,
+              -0.2402
+            ],
+            [
+              0.2402,
+              0.4,
+              -0.0995
+            ],
+            [
+              0.2402,
+              0.4001,
+              0.0995
+            ],
+            [
+              0.0995,
+              0.4001,
+              0.2402
+            ],
+            [
+              -0.0995,
+              0.4001,
+              0.2402
+            ],
+            [
+              -0.2402,
+              0.4001,
+              0.0995
+            ],
+            [
+              -0.2402,
+              0.4001,
+              -0.0995
+            ],
+            [
+              -0.0995,
+              0.4001,
+              -0.2402
+            ],
+            [
+              0.0995,
+              0.4001,
+              -0.2402
+            ],
+            [
+              0.2402,
+              0.4001,
+              -0.0995
+            ],
+            [
+              0,
+              0.4,
+              0
+            ],
+            [
+              0,
+              0.4001,
+              0
+            ]
+          ],
+          "faces": [
+            [
+              8,
+              9,
+              1,
+              0
+            ],
+            [
+              9,
+              10,
+              2,
+              1
+            ],
+            [
+              10,
+              11,
+              3,
+              2
+            ],
+            [
+              11,
+              12,
+              4,
+              3
+            ],
+            [
+              12,
+              13,
+              5,
+              4
+            ],
+            [
+              13,
+              14,
+              6,
+              5
+            ],
+            [
+              14,
+              15,
+              7,
+              6
+            ],
+            [
+              15,
+              8,
+              0,
+              7
+            ],
+            [
+              9,
+              8,
+              17
+            ],
+            [
+              10,
+              9,
+              17
+            ],
+            [
+              11,
+              10,
+              17
+            ],
+            [
+              12,
+              11,
+              17
+            ],
+            [
+              13,
+              12,
+              17
+            ],
+            [
+              14,
+              13,
+              17
+            ],
+            [
+              15,
+              14,
+              17
+            ],
+            [
+              8,
+              15,
+              17
+            ]
+          ],
+          "tris": 24
+        },
+        {
+          "type": "mesh",
+          "name": "bucket_hoop",
+          "mat": "iron",
+          "verts": [
+            [
+              0.2772,
+              0.3,
+              0.1148
+            ],
+            [
+              0.1148,
+              0.3,
+              0.2772
+            ],
+            [
+              -0.1148,
+              0.3,
+              0.2772
+            ],
+            [
+              -0.2772,
+              0.3,
+              0.1148
+            ],
+            [
+              -0.2772,
+              0.3,
+              -0.1148
+            ],
+            [
+              -0.1148,
+              0.3,
+              -0.2772
+            ],
+            [
+              0.1148,
+              0.3,
+              -0.2772
+            ],
+            [
+              0.2772,
+              0.3,
+              -0.1148
+            ],
+            [
+              0.2772,
+              0.36,
+              0.1148
+            ],
+            [
+              0.1148,
+              0.36,
+              0.2772
+            ],
+            [
+              -0.1148,
+              0.36,
+              0.2772
+            ],
+            [
+              -0.2772,
+              0.36,
+              0.1148
+            ],
+            [
+              -0.2772,
+              0.36,
+              -0.1148
+            ],
+            [
+              -0.1148,
+              0.36,
+              -0.2772
+            ],
+            [
+              0.1148,
+              0.36,
+              -0.2772
+            ],
+            [
+              0.2772,
+              0.36,
+              -0.1148
+            ],
+            [
+              0,
+              0.3,
+              0
+            ],
+            [
+              0,
+              0.36,
+              0
+            ]
+          ],
+          "faces": [
+            [
+              8,
+              9,
+              1,
+              0
+            ],
+            [
+              9,
+              10,
+              2,
+              1
+            ],
+            [
+              10,
+              11,
+              3,
+              2
+            ],
+            [
+              11,
+              12,
+              4,
+              3
+            ],
+            [
+              12,
+              13,
+              5,
+              4
+            ],
+            [
+              13,
+              14,
+              6,
+              5
+            ],
+            [
+              14,
+              15,
+              7,
+              6
+            ],
+            [
+              15,
+              8,
+              0,
+              7
+            ]
+          ],
+          "tris": 16
+        },
+        {
+          "type": "mesh",
+          "name": "bucket_rim",
+          "mat": "iron",
+          "verts": [
+            [
+              0.2772,
+              0.44,
+              0.1148
+            ],
+            [
+              0.1148,
+              0.44,
+              0.2772
+            ],
+            [
+              -0.1148,
+              0.44,
+              0.2772
+            ],
+            [
+              -0.2772,
+              0.44,
+              0.1148
+            ],
+            [
+              -0.2772,
+              0.44,
+              -0.1148
+            ],
+            [
+              -0.1148,
+              0.44,
+              -0.2772
+            ],
+            [
+              0.1148,
+              0.44,
+              -0.2772
+            ],
+            [
+              0.2772,
+              0.44,
+              -0.1148
+            ],
+            [
+              0.2772,
+              0.5,
+              0.1148
+            ],
+            [
+              0.1148,
+              0.5,
+              0.2772
+            ],
+            [
+              -0.1148,
+              0.5,
+              0.2772
+            ],
+            [
+              -0.2772,
+              0.5,
+              0.1148
+            ],
+            [
+              -0.2772,
+              0.5,
+              -0.1148
+            ],
+            [
+              -0.1148,
+              0.5,
+              -0.2772
+            ],
+            [
+              0.1148,
+              0.5,
+              -0.2772
+            ],
+            [
+              0.2772,
+              0.5,
+              -0.1148
+            ],
+            [
+              0,
+              0.44,
+              0
+            ],
+            [
+              0,
+              0.5,
+              0
+            ]
+          ],
+          "faces": [
+            [
+              8,
+              9,
+              1,
+              0
+            ],
+            [
+              9,
+              10,
+              2,
+              1
+            ],
+            [
+              10,
+              11,
+              3,
+              2
+            ],
+            [
+              11,
+              12,
+              4,
+              3
+            ],
+            [
+              12,
+              13,
+              5,
+              4
+            ],
+            [
+              13,
+              14,
+              6,
+              5
+            ],
+            [
+              14,
+              15,
+              7,
+              6
+            ],
+            [
+              15,
+              8,
+              0,
+              7
+            ]
+          ],
+          "tris": 16
+        }
+      ]
+    }
+  },
+  "forge_fire_cells": {
+    "light": "forge_fire（不變）：pos_local (1.0,0.7,1.0)、半徑 2.0 格、#e0863a／#f2c46a、閃動 ±8%",
+    "cells": [
+      {
+        "cell_local": [
+          0,
+          0
+        ],
+        "cell_grid": [
+          63,
+          38
+        ],
+        "day": 1.0,
+        "dusk": 1.0,
+        "night_closed": 1.0,
+        "is_furniture": "F"
+      },
+      {
+        "cell_local": [
+          1,
+          0
+        ],
+        "cell_grid": [
+          64,
+          38
+        ],
+        "day": 1.0,
+        "dusk": 1.0,
+        "night_closed": 1.0,
+        "is_furniture": "F"
+      },
+      {
+        "cell_local": [
+          2,
+          0
+        ],
+        "cell_grid": [
+          65,
+          38
+        ],
+        "day": 0.6,
+        "dusk": 0.6,
+        "night_closed": 0.6,
+        "is_furniture": "A"
+      },
+      {
+        "cell_local": [
+          0,
+          1
+        ],
+        "cell_grid": [
+          63,
+          39
+        ],
+        "day": 1.0,
+        "dusk": 1.0,
+        "night_closed": 1.0,
+        "is_furniture": "F"
+      },
+      {
+        "cell_local": [
+          1,
+          1
+        ],
+        "cell_grid": [
+          64,
+          39
+        ],
+        "day": 1.0,
+        "dusk": 1.0,
+        "night_closed": 1.0,
+        "is_furniture": "F"
+      },
+      {
+        "cell_local": [
+          2,
+          1
+        ],
+        "cell_grid": [
+          65,
+          39
+        ],
+        "day": 0.6,
+        "dusk": 0.6,
+        "night_closed": 0.6,
+        "is_furniture": null
+      },
+      {
+        "cell_local": [
+          0,
+          2
+        ],
+        "cell_grid": [
+          63,
+          40
+        ],
+        "day": 0.6,
+        "dusk": 0.6,
+        "night_closed": 0.6,
+        "is_furniture": "W"
+      },
+      {
+        "cell_local": [
+          1,
+          2
+        ],
+        "cell_grid": [
+          64,
+          40
+        ],
+        "day": 0.6,
+        "dusk": 0.6,
+        "night_closed": 0.6,
+        "is_furniture": null
+      }
+    ],
+    "emissive_parts": "forge_coal（fire）、forge_mouth（fire_core）進 W.fires；打造進行時可 ×1.25（選配，不改 lit_map）",
+    "stand_note": "打造點 (2,1) 在 0.6 圈內，離爐心 1.58 格"
+  },
+  "sight_v22": {
+    "rule": "照 shop.js sight()：錐角 50°、核心 25°（F=1.0）其外 0.6、半徑 6、半擋 ×0.6（最多 2 個）、家具 ≥1.2 全擋、0.6–1.2 半擋",
+    "witnesses": {
+      "keeper": {
+        "cell_local": [
+          11,
+          4
+        ],
+        "cell_grid": [
+          74,
+          42
+        ],
+        "face": "W",
+        "alt_face_S_when_player_at": [
+          [
+            10,
+            5
+          ],
+          [
+            10,
+            6
+          ]
+        ]
+      },
+      "apprentice": {
+        "cell_local": [
+          3,
+          1
+        ],
+        "cell_grid": [
+          66,
+          39
+        ],
+        "face": "N",
+        "v200": [
+          2,
+          1
+        ]
+      },
+      "window": {
+        "outside_local": [
+          12,
+          9
+        ],
+        "outside_grid": [
+          75,
+          47
+        ],
+        "face": "W",
+        "phases": [
+          "day",
+          "dusk"
+        ]
+      }
+    },
+    "stand_cells": {
+      "N1": [
+        {
+          "local": [
+            6,
+            1
+          ],
+          "grid": [
+            69,
+            39
+          ]
+        },
+        {
+          "local": [
+            7,
+            1
+          ],
+          "grid": [
+            70,
+            39
+          ]
+        },
+        {
+          "local": [
+            8,
+            1
+          ],
+          "grid": [
+            71,
+            39
+          ]
+        }
+      ],
+      "N2": [
+        {
+          "local": [
+            9,
+            1
+          ],
+          "grid": [
+            72,
+            39
+          ]
+        },
+        {
+          "local": [
+            10,
+            1
+          ],
+          "grid": [
+            73,
+            39
+          ]
+        }
+      ],
+      "W": [
+        {
+          "local": [
+            1,
+            2
+          ],
+          "grid": [
+            64,
+            40
+          ]
+        },
+        {
+          "local": [
+            1,
+            3
+          ],
+          "grid": [
+            64,
+            41
+          ]
+        },
+        {
+          "local": [
+            1,
+            4
+          ],
+          "grid": [
+            64,
+            42
+          ]
+        },
+        {
+          "local": [
+            1,
+            5
+          ],
+          "grid": [
+            64,
+            43
+          ]
+        }
+      ],
+      "C": [
+        {
+          "local": [
+            10,
+            5
+          ],
+          "grid": [
+            73,
+            43
+          ]
+        },
+        {
+          "local": [
+            10,
+            6
+          ],
+          "grid": [
+            73,
+            44
+          ]
+        },
+        {
+          "local": [
+            11,
+            4
+          ],
+          "grid": [
+            74,
+            42
+          ]
+        },
+        {
+          "local": [
+            11,
+            7
+          ],
+          "grid": [
+            74,
+            45
+          ]
+        }
+      ]
+    },
+    "per_cell": {
+      "2,1": {
+        "掌櫃": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "看得到",
+            "F": 1.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "3,1": {
+        "掌櫃": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "學徒": {
+          "r": "看得到",
+          "F": 1.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "6,1": {
+        "掌櫃": {
+          "r": "看得到",
+          "F": 0.6,
+          "by": [],
+          "old": null
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": null
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": null
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": null
+        }
+      },
+      "7,1": {
+        "掌櫃": {
+          "r": "看得到",
+          "F": 0.6,
+          "by": [],
+          "old": {
+            "r": "全擋",
+            "F": 0.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "8,1": {
+        "掌櫃": {
+          "r": "看得到",
+          "F": 0.6,
+          "by": [],
+          "old": null
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": null
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": null
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": null
+        }
+      },
+      "9,1": {
+        "掌櫃": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "10,1": {
+        "掌櫃": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": null
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": null
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": null
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": null
+        }
+      },
+      "1,2": {
+        "掌櫃": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "2,2": {
+        "掌櫃": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "3,2": {
+        "掌櫃": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "4,2": {
+        "掌櫃": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "5,2": {
+        "掌櫃": {
+          "r": "看得到",
+          "F": 1.0,
+          "by": [],
+          "old": {
+            "r": "全擋",
+            "F": 0.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "6,2": {
+        "掌櫃": {
+          "r": "看得到",
+          "F": 1.0,
+          "by": [],
+          "old": null
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": null
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": null
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": null
+        }
+      },
+      "7,2": {
+        "掌櫃": {
+          "r": "看得到",
+          "F": 0.6,
+          "by": [],
+          "old": {
+            "r": "全擋",
+            "F": 0.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "8,2": {
+        "掌櫃": {
+          "r": "看得到",
+          "F": 0.6,
+          "by": [],
+          "old": null
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": null
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": null
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": null
+        }
+      },
+      "9,2": {
+        "掌櫃": {
+          "r": "看得到",
+          "F": 0.6,
+          "by": [],
+          "old": {
+            "r": "看得到",
+            "F": 0.6
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "10,2": {
+        "掌櫃": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": null
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": null
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": null
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": null
+        }
+      },
+      "1,3": {
+        "掌櫃": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "2,3": {
+        "掌櫃": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "3,3": {
+        "掌櫃": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "4,3": {
+        "掌櫃": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "5,3": {
+        "掌櫃": {
+          "r": "半擋",
+          "F": 0.6,
+          "by": [
+            "T2"
+          ],
+          "old": {
+            "r": "看得到",
+            "F": 1.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "6,3": {
+        "掌櫃": {
+          "r": "半擋",
+          "F": 0.6,
+          "by": [
+            "T2"
+          ],
+          "old": {
+            "r": "看得到",
+            "F": 1.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "半擋",
+          "F": 0.216,
+          "by": [
+            "T2",
+            "東窗"
+          ],
+          "old": {
+            "r": "半擋",
+            "F": 0.36
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "7,3": {
+        "掌櫃": {
+          "r": "看得到",
+          "F": 1.0,
+          "by": [],
+          "old": {
+            "r": "看得到",
+            "F": 1.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "8,3": {
+        "掌櫃": {
+          "r": "看得到",
+          "F": 1.0,
+          "by": [],
+          "old": {
+            "r": "看得到",
+            "F": 1.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "9,3": {
+        "掌櫃": {
+          "r": "看得到",
+          "F": 0.6,
+          "by": [],
+          "old": {
+            "r": "看得到",
+            "F": 0.6
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "10,3": {
+        "掌櫃": {
+          "r": "看得到",
+          "F": 0.6,
+          "by": [],
+          "old": {
+            "r": "看得到",
+            "F": 0.6
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "11,3": {
+        "掌櫃": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "1,4": {
+        "掌櫃": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "2,4": {
+        "掌櫃": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "3,4": {
+        "掌櫃": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "4,4": {
+        "掌櫃": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "5,4": {
+        "掌櫃": {
+          "r": "半擋",
+          "F": 0.6,
+          "by": [
+            "T2"
+          ],
+          "old": {
+            "r": "看得到",
+            "F": 1.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "6,4": {
+        "掌櫃": {
+          "r": "半擋",
+          "F": 0.6,
+          "by": [
+            "T2"
+          ],
+          "old": {
+            "r": "看得到",
+            "F": 1.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "半擋",
+          "F": 0.216,
+          "by": [
+            "T2",
+            "東窗"
+          ],
+          "old": {
+            "r": "半擋",
+            "F": 0.36
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "9,4": {
+        "掌櫃": {
+          "r": "看得到",
+          "F": 1.0,
+          "by": [],
+          "old": {
+            "r": "看得到",
+            "F": 1.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "10,4": {
+        "掌櫃": {
+          "r": "看得到",
+          "F": 1.0,
+          "by": [],
+          "old": {
+            "r": "看得到",
+            "F": 1.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "11,4": {
+        "掌櫃": {
+          "r": "看得到",
+          "F": 1.0,
+          "by": [],
+          "old": {
+            "r": "看得到",
+            "F": 1.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "看得到",
+          "F": 1.0,
+          "by": [],
+          "old": {
+            "r": "看得到",
+            "F": 1.0
+          }
+        }
+      },
+      "1,5": {
+        "掌櫃": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "2,5": {
+        "掌櫃": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "5,5": {
+        "掌櫃": {
+          "r": "半擋",
+          "F": 0.6,
+          "by": [
+            "T2"
+          ],
+          "old": {
+            "r": "看得到",
+            "F": 1.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "6,5": {
+        "掌櫃": {
+          "r": "半擋",
+          "F": 0.6,
+          "by": [
+            "T2"
+          ],
+          "old": {
+            "r": "看得到",
+            "F": 1.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "半擋",
+          "F": 0.216,
+          "by": [
+            "T2",
+            "東窗"
+          ],
+          "old": {
+            "r": "半擋",
+            "F": 0.36
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "9,5": {
+        "掌櫃": {
+          "r": "看得到",
+          "F": 0.6,
+          "by": [],
+          "old": {
+            "r": "看得到",
+            "F": 0.6
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "10,5": {
+        "掌櫃": {
+          "r": "半擋",
+          "F": 0.36,
+          "by": [
+            "C"
+          ],
+          "old": {
+            "r": "半擋",
+            "F": 0.36
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "半擋",
+          "F": 0.36,
+          "by": [
+            "C"
+          ],
+          "old": {
+            "r": "半擋",
+            "F": 0.36
+          }
+        }
+      },
+      "1,6": {
+        "掌櫃": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "2,6": {
+        "掌櫃": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "5,6": {
+        "掌櫃": {
+          "r": "半擋",
+          "F": 0.6,
+          "by": [
+            "T2"
+          ],
+          "old": {
+            "r": "看得到",
+            "F": 1.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "6,6": {
+        "掌櫃": {
+          "r": "半擋",
+          "F": 0.6,
+          "by": [
+            "T2"
+          ],
+          "old": {
+            "r": "看得到",
+            "F": 1.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "半擋",
+          "F": 0.216,
+          "by": [
+            "T2",
+            "東窗"
+          ],
+          "old": {
+            "r": "半擋",
+            "F": 0.36
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "9,6": {
+        "掌櫃": {
+          "r": "看得到",
+          "F": 0.6,
+          "by": [],
+          "old": {
+            "r": "看得到",
+            "F": 0.6
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "半擋",
+          "F": 0.36,
+          "by": [
+            "東窗"
+          ],
+          "old": {
+            "r": "半擋",
+            "F": 0.36
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "看得到",
+          "F": 0.6,
+          "by": [],
+          "old": {
+            "r": "看得到",
+            "F": 0.6
+          }
+        }
+      },
+      "10,6": {
+        "掌櫃": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "半擋",
+          "F": 0.36,
+          "by": [
+            "C"
+          ],
+          "old": {
+            "r": "半擋",
+            "F": 0.36
+          }
+        }
+      },
+      "1,7": {
+        "掌櫃": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "2,7": {
+        "掌櫃": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "5,7": {
+        "掌櫃": {
+          "r": "半擋",
+          "F": 0.36,
+          "by": [
+            "T2"
+          ],
+          "old": {
+            "r": "看得到",
+            "F": 0.6
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "6,7": {
+        "掌櫃": {
+          "r": "半擋",
+          "F": 0.36,
+          "by": [
+            "T2"
+          ],
+          "old": {
+            "r": "看得到",
+            "F": 0.6
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "半擋",
+          "F": 0.6,
+          "by": [
+            "東窗"
+          ],
+          "old": {
+            "r": "半擋",
+            "F": 0.6
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "7,7": {
+        "掌櫃": {
+          "r": "半擋",
+          "F": 0.36,
+          "by": [
+            "T2"
+          ],
+          "old": {
+            "r": "看得到",
+            "F": 0.6
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "半擋",
+          "F": 0.6,
+          "by": [
+            "東窗"
+          ],
+          "old": {
+            "r": "半擋",
+            "F": 0.6
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "8,7": {
+        "掌櫃": {
+          "r": "看得到",
+          "F": 0.6,
+          "by": [],
+          "old": {
+            "r": "看得到",
+            "F": 0.6
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "半擋",
+          "F": 0.36,
+          "by": [
+            "東窗"
+          ],
+          "old": {
+            "r": "半擋",
+            "F": 0.36
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "看得到",
+          "F": 0.6,
+          "by": [],
+          "old": {
+            "r": "看得到",
+            "F": 0.6
+          }
+        }
+      },
+      "9,7": {
+        "掌櫃": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "半擋",
+          "F": 0.36,
+          "by": [
+            "東窗"
+          ],
+          "old": {
+            "r": "半擋",
+            "F": 0.36
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "半擋",
+          "F": 0.36,
+          "by": [
+            "C"
+          ],
+          "old": {
+            "r": "半擋",
+            "F": 0.36
+          }
+        }
+      },
+      "10,7": {
+        "掌櫃": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "半擋",
+          "F": 0.36,
+          "by": [
+            "東窗"
+          ],
+          "old": {
+            "r": "半擋",
+            "F": 0.36
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "半擋",
+          "F": 0.6,
+          "by": [
+            "C"
+          ],
+          "old": {
+            "r": "半擋",
+            "F": 0.6
+          }
+        }
+      },
+      "11,7": {
+        "掌櫃": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "半擋",
+          "F": 0.6,
+          "by": [
+            "C"
+          ],
+          "old": {
+            "r": "半擋",
+            "F": 0.6
+          }
+        }
+      },
+      "5,8": {
+        "掌櫃": {
+          "r": "半擋",
+          "F": 0.36,
+          "by": [
+            "T2"
+          ],
+          "old": {
+            "r": "看得到",
+            "F": 0.6
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "6,8": {
+        "掌櫃": {
+          "r": "半擋",
+          "F": 0.36,
+          "by": [
+            "T2"
+          ],
+          "old": {
+            "r": "看得到",
+            "F": 0.6
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "半擋",
+          "F": 0.6,
+          "by": [
+            "東窗"
+          ],
+          "old": {
+            "r": "半擋",
+            "F": 0.6
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "7,8": {
+        "掌櫃": {
+          "r": "看得到",
+          "F": 0.6,
+          "by": [],
+          "old": {
+            "r": "看得到",
+            "F": 0.6
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "半擋",
+          "F": 0.6,
+          "by": [
+            "東窗"
+          ],
+          "old": {
+            "r": "半擋",
+            "F": 0.6
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "看得到",
+          "F": 0.6,
+          "by": [],
+          "old": {
+            "r": "看得到",
+            "F": 0.6
+          }
+        }
+      },
+      "8,8": {
+        "掌櫃": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "半擋",
+          "F": 0.6,
+          "by": [
+            "東窗"
+          ],
+          "old": {
+            "r": "半擋",
+            "F": 0.6
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "半擋",
+          "F": 0.36,
+          "by": [
+            "C"
+          ],
+          "old": {
+            "r": "半擋",
+            "F": 0.36
+          }
+        }
+      },
+      "9,8": {
+        "掌櫃": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "半擋",
+          "F": 0.6,
+          "by": [
+            "東窗"
+          ],
+          "old": {
+            "r": "半擋",
+            "F": 0.6
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "半擋",
+          "F": 0.36,
+          "by": [
+            "C"
+          ],
+          "old": {
+            "r": "半擋",
+            "F": 0.36
+          }
+        }
+      },
+      "10,8": {
+        "掌櫃": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "半擋",
+          "F": 0.36,
+          "by": [
+            "東窗"
+          ],
+          "old": {
+            "r": "半擋",
+            "F": 0.36
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "半擋",
+          "F": 0.6,
+          "by": [
+            "C"
+          ],
+          "old": {
+            "r": "半擋",
+            "F": 0.6
+          }
+        }
+      },
+      "11,8": {
+        "掌櫃": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "半擋",
+          "F": 0.36,
+          "by": [
+            "東窗"
+          ],
+          "old": {
+            "r": "半擋",
+            "F": 0.36
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "半擋",
+          "F": 0.6,
+          "by": [
+            "C"
+          ],
+          "old": {
+            "r": "半擋",
+            "F": 0.6
+          }
+        }
+      },
+      "5,9": {
+        "掌櫃": {
+          "r": "半擋",
+          "F": 0.36,
+          "by": [
+            "T2"
+          ],
+          "old": {
+            "r": "看得到",
+            "F": 0.6
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        }
+      },
+      "6,9": {
+        "掌櫃": {
+          "r": "半擋",
+          "F": 0.36,
+          "by": [
+            "T2"
+          ],
+          "old": {
+            "r": "看得到",
+            "F": 0.6
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "半擋",
+          "F": 0.6,
+          "by": [
+            "東窗"
+          ],
+          "old": {
+            "r": "半擋",
+            "F": 0.6
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "半擋",
+          "F": 0.36,
+          "by": [
+            "T2"
+          ],
+          "old": {
+            "r": "看得到",
+            "F": 0.6
+          }
+        }
+      },
+      "7,9": {
+        "掌櫃": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "學徒": {
+          "r": "視錐外",
+          "F": 0.0,
+          "by": [],
+          "old": {
+            "r": "視錐外",
+            "F": 0.0
+          }
+        },
+        "窗外路人（日、昏）": {
+          "r": "半擋",
+          "F": 0.6,
+          "by": [
+            "東窗"
+          ],
+          "old": {
+            "r": "半擋",
+            "F": 0.6
+          }
+        },
+        "掌櫃（接客面南，玩家在櫃前時）": {
+          "r": "半擋",
+          "F": 0.36,
+          "by": [
+            "C"
+          ],
+          "old": {
+            "r": "半擋",
+            "F": 0.36
+          }
+        }
+      }
+    },
+    "changes_vs_v200": {
+      "掌櫃": [
+        {
+          "cell": [
+            5,
+            2
+          ],
+          "old": [
+            "全擋",
+            0.0
+          ],
+          "new": [
+            "看得到",
+            1.0
+          ],
+          "by": []
+        },
+        {
+          "cell": [
+            5,
+            3
+          ],
+          "old": [
+            "看得到",
+            1.0
+          ],
+          "new": [
+            "半擋",
+            0.6
+          ],
+          "by": [
+            "T2"
+          ]
+        },
+        {
+          "cell": [
+            5,
+            4
+          ],
+          "old": [
+            "看得到",
+            1.0
+          ],
+          "new": [
+            "半擋",
+            0.6
+          ],
+          "by": [
+            "T2"
+          ]
+        },
+        {
+          "cell": [
+            5,
+            5
+          ],
+          "old": [
+            "看得到",
+            1.0
+          ],
+          "new": [
+            "半擋",
+            0.6
+          ],
+          "by": [
+            "T2"
+          ]
+        },
+        {
+          "cell": [
+            5,
+            6
+          ],
+          "old": [
+            "看得到",
+            1.0
+          ],
+          "new": [
+            "半擋",
+            0.6
+          ],
+          "by": [
+            "T2"
+          ]
+        },
+        {
+          "cell": [
+            5,
+            7
+          ],
+          "old": [
+            "看得到",
+            0.6
+          ],
+          "new": [
+            "半擋",
+            0.36
+          ],
+          "by": [
+            "T2"
+          ]
+        },
+        {
+          "cell": [
+            5,
+            8
+          ],
+          "old": [
+            "看得到",
+            0.6
+          ],
+          "new": [
+            "半擋",
+            0.36
+          ],
+          "by": [
+            "T2"
+          ]
+        },
+        {
+          "cell": [
+            5,
+            9
+          ],
+          "old": [
+            "看得到",
+            0.6
+          ],
+          "new": [
+            "半擋",
+            0.36
+          ],
+          "by": [
+            "T2"
+          ]
+        },
+        {
+          "cell": [
+            6,
+            3
+          ],
+          "old": [
+            "看得到",
+            1.0
+          ],
+          "new": [
+            "半擋",
+            0.6
+          ],
+          "by": [
+            "T2"
+          ]
+        },
+        {
+          "cell": [
+            6,
+            4
+          ],
+          "old": [
+            "看得到",
+            1.0
+          ],
+          "new": [
+            "半擋",
+            0.6
+          ],
+          "by": [
+            "T2"
+          ]
+        },
+        {
+          "cell": [
+            6,
+            5
+          ],
+          "old": [
+            "看得到",
+            1.0
+          ],
+          "new": [
+            "半擋",
+            0.6
+          ],
+          "by": [
+            "T2"
+          ]
+        },
+        {
+          "cell": [
+            6,
+            6
+          ],
+          "old": [
+            "看得到",
+            1.0
+          ],
+          "new": [
+            "半擋",
+            0.6
+          ],
+          "by": [
+            "T2"
+          ]
+        },
+        {
+          "cell": [
+            6,
+            7
+          ],
+          "old": [
+            "看得到",
+            0.6
+          ],
+          "new": [
+            "半擋",
+            0.36
+          ],
+          "by": [
+            "T2"
+          ]
+        },
+        {
+          "cell": [
+            6,
+            8
+          ],
+          "old": [
+            "看得到",
+            0.6
+          ],
+          "new": [
+            "半擋",
+            0.36
+          ],
+          "by": [
+            "T2"
+          ]
+        },
+        {
+          "cell": [
+            6,
+            9
+          ],
+          "old": [
+            "看得到",
+            0.6
+          ],
+          "new": [
+            "半擋",
+            0.36
+          ],
+          "by": [
+            "T2"
+          ]
+        },
+        {
+          "cell": [
+            7,
+            1
+          ],
+          "old": [
+            "全擋",
+            0.0
+          ],
+          "new": [
+            "看得到",
+            0.6
+          ],
+          "by": []
+        },
+        {
+          "cell": [
+            7,
+            2
+          ],
+          "old": [
+            "全擋",
+            0.0
+          ],
+          "new": [
+            "看得到",
+            0.6
+          ],
+          "by": []
+        },
+        {
+          "cell": [
+            7,
+            7
+          ],
+          "old": [
+            "看得到",
+            0.6
+          ],
+          "new": [
+            "半擋",
+            0.36
+          ],
+          "by": [
+            "T2"
+          ]
+        }
+      ],
+      "學徒": [
+        {
+          "cell": [
+            2,
+            1
+          ],
+          "old": [
+            "看得到",
+            1.0
+          ],
+          "new": [
+            "視錐外",
+            0.0
+          ],
+          "by": []
+        },
+        {
+          "cell": [
+            3,
+            1
+          ],
+          "old": [
+            "視錐外",
+            0.0
+          ],
+          "new": [
+            "看得到",
+            1.0
+          ],
+          "by": []
+        }
+      ],
+      "窗外路人（日、昏）": [
+        {
+          "cell": [
+            6,
+            3
+          ],
+          "old": [
+            "半擋",
+            0.36
+          ],
+          "new": [
+            "半擋",
+            0.216
+          ],
+          "by": [
+            "T2",
+            "東窗"
+          ]
+        },
+        {
+          "cell": [
+            6,
+            4
+          ],
+          "old": [
+            "半擋",
+            0.36
+          ],
+          "new": [
+            "半擋",
+            0.216
+          ],
+          "by": [
+            "T2",
+            "東窗"
+          ]
+        },
+        {
+          "cell": [
+            6,
+            5
+          ],
+          "old": [
+            "半擋",
+            0.36
+          ],
+          "new": [
+            "半擋",
+            0.216
+          ],
+          "by": [
+            "T2",
+            "東窗"
+          ]
+        },
+        {
+          "cell": [
+            6,
+            6
+          ],
+          "old": [
+            "半擋",
+            0.36
+          ],
+          "new": [
+            "半擋",
+            0.216
+          ],
+          "by": [
+            "T2",
+            "東窗"
+          ]
+        }
+      ],
+      "掌櫃（接客面南，玩家在櫃前時）": [
+        {
+          "cell": [
+            6,
+            9
+          ],
+          "old": [
+            "看得到",
+            0.6
+          ],
+          "new": [
+            "半擋",
+            0.36
+          ],
+          "by": [
+            "T2"
+          ]
+        }
+      ]
+    },
+    "changes_vs_v21": {
+      "掌櫃": [
+        {
+          "cell": [
+            5,
+            2
+          ],
+          "old": [
+            "全擋",
+            0.0
+          ],
+          "new": [
+            "看得到",
+            1.0
+          ],
+          "by": []
+        },
+        {
+          "cell": [
+            5,
+            3
+          ],
+          "old": [
+            "看得到",
+            1.0
+          ],
+          "new": [
+            "半擋",
+            0.6
+          ],
+          "by": [
+            "T2"
+          ]
+        },
+        {
+          "cell": [
+            5,
+            4
+          ],
+          "old": [
+            "看得到",
+            1.0
+          ],
+          "new": [
+            "半擋",
+            0.6
+          ],
+          "by": [
+            "T2"
+          ]
+        },
+        {
+          "cell": [
+            6,
+            3
+          ],
+          "old": [
+            "看得到",
+            1.0
+          ],
+          "new": [
+            "半擋",
+            0.6
+          ],
+          "by": [
+            "T2"
+          ]
+        },
+        {
+          "cell": [
+            6,
+            4
+          ],
+          "old": [
+            "看得到",
+            1.0
+          ],
+          "new": [
+            "半擋",
+            0.6
+          ],
+          "by": [
+            "T2"
+          ]
+        },
+        {
+          "cell": [
+            7,
+            1
+          ],
+          "old": [
+            "全擋",
+            0.0
+          ],
+          "new": [
+            "看得到",
+            0.6
+          ],
+          "by": []
+        },
+        {
+          "cell": [
+            7,
+            2
+          ],
+          "old": [
+            "全擋",
+            0.0
+          ],
+          "new": [
+            "看得到",
+            0.6
+          ],
+          "by": []
+        }
+      ],
+      "學徒": [],
+      "窗外路人（日、昏）": [],
+      "掌櫃（接客面南，玩家在櫃前時）": []
+    },
+    "note": "目擊者表只含 4 向 LOS＋家具高度；沒重算偷竊成功率（交數值設計師）"
+  },
+  "budget_v22": {
+    "density": {
+      "old": "21/120=17.5%",
+      "new": "52/120=43.3%",
+      "target": "42–45%＝51–54 格"
+    },
+    "pieces": {
+      "kept_from_v200": 5,
+      "removed_v200": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "new": 20,
+      "total": 25
+    },
+    "tris": {
+      "furniture_old": 252,
+      "furniture_new": 656,
+      "shell": 170,
+      "wall_decals": 8,
+      "goods_billboards": 16,
+      "total": 1102,
+      "max": 1500,
+      "status": "估（零件 tris 加總；沒實機量）"
+    },
+    "draw_calls": {
+      "est": 6,
+      "target": 8,
+      "max": 12,
+      "status": "估：既有室內 est 5（stage1-params）；新零件併進同兩個 mesh（atlas＋emit）＋front mesh，不增；新增牆面貼片 atlas 1 call；貨 billboard 同一個 InstancedMesh（8 個貨位）",
+      "atlas_slots": "非自發光槽 12→16"
+    },
+    "checks": {
+      "unreachable": [],
+      "door_zone_2x2_free": true,
+      "counter_front_2x2_free": true,
+      "high_items_off_N_W_wall": [],
+      "routes": {
+        "門→櫃檯接客格 (11,7)": {
+          "shortest": 7,
+          "wide": 7
+        },
+        "門→櫃檯前站位 (10,5)（C1 貨）": {
+          "shortest": 8,
+          "wide": 8
+        },
+        "門→砧台打造點 (2,1)": {
+          "shortest": 12,
+          "wide": 12
+        },
+        "門→N1 架前 (7,1)": {
+          "shortest": 9,
+          "wide": 9
+        },
+        "門→N2 架前 (10,1)": {
+          "shortest": 12,
+          "wide": 12
+        },
+        "門→W 西牆架前 (1,3)": {
+          "shortest": 11,
+          "wide": 11
+        },
+        "門→展示台 T1 前 (5,6)": {
+          "shortest": 4,
+          "wide": 4
+        },
+        "門→展示台 T2 前 (6,5)": {
+          "shortest": 4,
+          "wide": 4
+        },
+        "門→展示台 T2 北端前 (7,3)": {
+          "shortest": 7,
+          "wide": 7
+        }
+      },
+      "narrow_cells": [],
+      "narrow_note": "v2.2：沒有任何空格落在 2×2 以外；貨架巷 0 條",
+      "shelf_lanes": []
+    }
+  },
+  "roof_lift_goods_visibility": {
+    "method": "貨 billboard 取 3 點，沿鏡頭方向（offset_dir_world 0.6124,0.5,0.6124）射線；擋件＝所有家具箱體（不含貨所在的架）＋S、E 牆（掀頂削到 0.54）。不含人物、不含前排淡出。",
+    "per_goods": [
+      {
+        "id": "C1",
+        "item": "鐵鎚（直）",
+        "on": "C",
+        "anchor_local": [
+          11.55,
+          0.8,
+          5.4
+        ],
+        "samples_blocked": 0,
+        "samples": 3,
+        "blockers": [],
+        "verdict": "看得到"
+      },
+      {
+        "id": "N1-a",
+        "item": "鐵鏟",
+        "on": "N1",
+        "anchor_local": [
+          6.48,
+          0.34,
+          0.7275
+        ],
+        "samples_blocked": 0,
+        "samples": 3,
+        "blockers": [],
+        "verdict": "看得到"
+      },
+      {
+        "id": "N1-b",
+        "item": "鐵鏟",
+        "on": "N1",
+        "anchor_local": [
+          7.73,
+          0.34,
+          0.7275
+        ],
+        "samples_blocked": 0,
+        "samples": 3,
+        "blockers": [],
+        "verdict": "看得到"
+      },
+      {
+        "id": "N1-c",
+        "item": "短刃",
+        "on": "N1",
+        "anchor_local": [
+          6.48,
+          1.17,
+          0.7275
+        ],
+        "samples_blocked": 0,
+        "samples": 3,
+        "blockers": [],
+        "verdict": "看得到"
+      },
+      {
+        "id": "N2-a",
+        "item": "鐵鏟",
+        "on": "N2",
+        "anchor_local": [
+          9.48,
+          0.34,
+          0.7275
+        ],
+        "samples_blocked": 0,
+        "samples": 3,
+        "blockers": [],
+        "verdict": "看得到"
+      },
+      {
+        "id": "N2-b",
+        "item": "木盾",
+        "on": "N2",
+        "anchor_local": [
+          9.48,
+          2.0,
+          0.7275
+        ],
+        "samples_blocked": 0,
+        "samples": 3,
+        "blockers": [],
+        "verdict": "看得到"
+      },
+      {
+        "id": "W1-a",
+        "item": "皮甲",
+        "on": "W",
+        "anchor_local": [
+          0.7275,
+          0.36,
+          2.4375
+        ],
+        "samples_blocked": 0,
+        "samples": 3,
+        "blockers": [],
+        "verdict": "看得到"
+      },
+      {
+        "id": "W2",
+        "item": "長槍",
+        "on": "W",
+        "anchor_local": [
+          0.7275,
+          1.52,
+          3.0685
+        ],
+        "samples_blocked": 0,
+        "samples": 3,
+        "blockers": [],
+        "verdict": "看得到"
+      }
+    ],
+    "hypothetical_shelf_on_S_or_E_wall": [
+      {
+        "wall": "南牆 (z 9.2–9.8，貨朝北)",
+        "tier": 1,
+        "goods_center_y": 0.57,
+        "blockers": [
+          "自己的背板"
+        ],
+        "verdict": "看不到（被擋）"
+      },
+      {
+        "wall": "南牆 (z 9.2–9.8，貨朝北)",
+        "tier": 2,
+        "goods_center_y": 1.4,
+        "blockers": [
+          "自己的背板"
+        ],
+        "verdict": "看不到（被擋）"
+      },
+      {
+        "wall": "南牆 (z 9.2–9.8，貨朝北)",
+        "tier": 3,
+        "goods_center_y": 2.23,
+        "blockers": [],
+        "verdict": "看得到"
+      },
+      {
+        "wall": "東牆 (x 11.2–11.8，貨朝西)",
+        "tier": 1,
+        "goods_center_y": 0.57,
+        "blockers": [
+          "自己的背板"
+        ],
+        "verdict": "看不到（被擋）"
+      },
+      {
+        "wall": "東牆 (x 11.2–11.8，貨朝西)",
+        "tier": 2,
+        "goods_center_y": 1.4,
+        "blockers": [
+          "自己的背板"
+        ],
+        "verdict": "看不到（被擋）"
+      },
+      {
+        "wall": "東牆 (x 11.2–11.8，貨朝西)",
+        "tier": 3,
+        "goods_center_y": 2.23,
+        "blockers": [],
+        "verdict": "看得到"
+      }
+    ],
+    "conclusion": "v2.2 沒有貨架貼南牆或東牆（N1、N2 在北牆、W 在西牆），所有 8 個貨位射線檢查都看得到。C1 在櫃檯上（靠東牆，貨在 0.8 高的檯面上，比削後的牆 0.54 高）。假設情況【算】：貨架貼南／東牆時貨朝北／朝西、背對鏡頭，下兩層（0.34、1.17）被架子自己的背板（高 2.0）擋住，只有頂層（2.0）看得到；被削到 0.54 的牆本身不是擋的那個（射線在牆頂以上穿過）。所以南、東牆不排貨架。"
+  },
+  "pick_cells_v221": {
+    "date": "2026-12-03 17:36（台北）",
+    "source": "工程師 PR #58 1de5e6b；數值設計師要求修正",
+    "rule": "pick_cells＝該貨位所屬家具格的四向相鄰、可走格（架前）。座標：局部 i 往東 0..11、j 往南 0..9；全域 c=63+i、r=38+j。",
+    "changed": [
+      "N1-a",
+      "N1-b",
+      "N1-c",
+      "N2-a",
+      "N2-b"
+    ],
+    "unchanged": [
+      "C1",
+      "W1-a",
+      "W2"
+    ],
+    "walk_ok": true,
+    "reachable_from_door": true,
+    "door_to_counter": {
+      "steps": 7,
+      "width_min": 2,
+      "unchanged": true
+    },
+    "sight_v22": "stand_cells 與 per_cell 本來就是架前格，無需重算，盲點不變"
+  }
+}

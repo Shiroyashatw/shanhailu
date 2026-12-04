@@ -1,0 +1,32 @@
+F4 字級表（tests/e2e-v2hints.js --shots 量的 computed font-size；1280×720、?art=3e、灰窯鎮白天 10:00、滑鼠停在灰窯說書人上）
+類別	選擇器	文字	字級	判定
+名牌	.lc3e .fig > span	灰窯說書人	16 px	≥16
+名牌	.lc3e .fig > span	賣傳聞的乞兒	16 px	≥16
+地標牌	.lc3e .bld span	天星分號	16 px	≥16
+地標牌	.lc3e .bld span	老窯客棧	16 px	≥16
+地標牌	.lc3e .bld span	回春藥鋪	16 px	≥16
+地標牌	.lc3e .bld span	石記鐵鋪	16 px	≥16
+地標牌	.lc3e .bld span	鎮衙	16 px	≥16
+地標牌	.lc3e .bld span	窯神廟	16 px	≥16
+地標牌	.lc3e .bld span	皮匠鋪	16 px	≥16
+地標牌	.lc3e .bld span	出口	16 px	≥16
+地標牌	.lc3e .bld em	買賣	16 px	≥16
+地標牌	.lc3e .bld em	歇腳・傳聞	16 px	≥16
+地標牌	.lc3e .bld em	藥	16 px	≥16
+地標牌	.lc3e .bld em	兵甲	16 px	≥16
+地標牌	.lc3e .bld em	委託	16 px	≥16
+地標牌	.lc3e .bld em	祭祀	16 px	≥16
+地標牌	.lc3e .bld em	皮件	16 px	≥16
+地標牌	.lc3e .spotrow .btn	灰窯鎮	16 px	≥16
+地標牌	.lc3e .spotrow .btn	灰礦坡稅卡	16 px	≥16
+地標牌	.lc3e .spotrow .btn	窯工棚戶	16 px	≥16
+人物說明卡	.lc3e .o3card b	灰窯說書人	16 px	≥16
+人物說明卡	.lc3e .o3card span	點＝交談與能做的事	16 px	≥16
+人物說明卡	.lc3e .o3card span	說話：閒談	16 px	≥16
+人物說明卡	.lc3e .o3card span	下手：動手…	16 px	≥16
+
+審查（F4）列的是人物說明卡、名牌、地標牌；以下同畫面其他介面字不在 F4 範圍、本輪沒改，只列出供參考：
+場景名	.pname2	灰窯鎮當你是客官	15 px	<16
+場景名副標	.pname2 > span	當你是客官	12 px	<16
+離開・地圖	[data-testid=btn-leave]	離開・地圖	12 px	<16
+動作清單鈕	.btn.o3list		12 px	<16

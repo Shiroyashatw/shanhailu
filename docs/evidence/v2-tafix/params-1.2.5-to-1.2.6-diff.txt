@@ -1,0 +1,7 @@
+stage1-params 1.2.5（docs/handoff/layout80c/ref，17c1023）→ 1.2.6（data/stage1，37e6c3e）
+~ /figure_light_v2/decor_unlit/table_top_slot "台面頂（展示台 display_2x3_v1／2x2_v1 的 dt_top、櫃檯 counter_v1 的 counter_top）由 plank_light 改 plank_dark；身體、踢腳不動" -> "鐵鋪展示台 display_2x3_v1／2x2_v1 的 dt_top、以及新零件 counter_v1_dark 的 counter_top 用 plank_dark。共用零件 counter_v1 的 counter_top 維持 plank_light（&lay=44 的 gd05 室內、以及其他店鋪日後若用同一櫃，不要被鐵鋪對比需求牽著變暗）。"
++ /performance/shader_programs {"max": 64, "measured": {"src": "docs/evidence/v2-layout80c/perf.txt（PR #58 HEAD 7b2c286，鐵鋪室內整幀含鎮上）", "before_layout80c_1de5e6b": 52, "after_layout80c_7b2c286": 54, "delta": "貼片 unlit ShaderMaterial +1（v1.11 已預算）；欄杆 DoubleSide castShadow 的 MeshDepthMaterial 變體 +1（layout80c 1b，預算原先沒寫）", "town_only_no
++ /performance/shader_programs_max 64
+~ /version "1.2.5" -> "1.2.6"
+
+遊戲讀的 params 鍵（grep js/）：figure_light_v2.uFigGain／night_ring、decor_unlit.A5_open_B、material_slots、shadow_rules.R4_east_door —— 都沒變；performance.*、table_top_slot 遊戲不讀（grep 0 處）

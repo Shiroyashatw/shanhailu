@@ -1,0 +1,203 @@
+{
+ "moved": [
+  "話說天下之中曰中山，四山環伺，十二裂口散落其間。南山的吐火，北山的結冰，咱們西山這幾口，吐的是霧。",
+  "有人說神是打敗了才掉下來的，有人說是自己跳下來的。小老兒兩種都說，哪種賞錢多，就說哪種。",
+  "西邊三位，申、酉、戌，一猴一雞一犬。離咱們最近的是金雞。雞司晨，雞落了地，所以這三年的天，亮得一年比一年晚。",
+  "客官要是真想知道底細，別聽我的。岔口的小廟、古窯的牆，自己去探查。石頭上刻的，比嘴上說的真。",
+  "一文錢。好。客棧老闆半夜在後院燒紙，燒給誰我不知道，她一邊燒一邊罵。",
+  "窯神廟的廟祝有一根黑羽毛。我看見他拿給一個披斗篷的人看，那個人就往岔口的枯樹去了。",
+  "鎮外的廢窯裡有人藏東西，鐵的，還有吃的。我沒拿，真的沒拿。你去翻翻就知道了。",
+  "賣貨的{np:np_ma}從來不走鎮門。我守了三天，沒看見他進來，可是他的擔子每天都是滿的。"
+ ],
+ "d1": {
+  "codex0": false,
+  "got": true,
+  "gotAt": 2,
+  "entry": true,
+  "title": "山海圖",
+  "verbatim": true,
+  "reached": 8,
+  "n": 8,
+  "chatN": 12,
+  "codex": [
+   "c_fall",
+   "c_geo"
+  ]
+ },
+ "d2": {
+  "n": 1,
+  "pay": 1,
+  "log": [
+   "見聞錄新增「山海圖」（老礦工）",
+   "探聞熟練度 5",
+   "給了一文錢。老礦工說：枯骨獸徑出了一頭赤鬃的異獸，皮毛值大錢。"
+  ],
+  "say": "np_miner"
+ },
+ "d3": {
+  "act": "rumor",
+  "give": {
+   "intro": "yaobang",
+   "inform": "rumor"
+  }
+ },
+ "scan": {
+  "lore": [
+   {
+    "n": "np_qian",
+    "lines": 4,
+    "inWorld": true
+   },
+   {
+    "n": "np_liu",
+    "lines": 4,
+    "inWorld": true
+   },
+   {
+    "n": "np_baizhu",
+    "lines": 4,
+    "inWorld": true
+   },
+   {
+    "n": "np_shigan",
+    "lines": 4,
+    "inWorld": true
+   },
+   {
+    "n": "np_zhou",
+    "lines": 4,
+    "inWorld": true
+   },
+   {
+    "n": "np_yabo",
+    "lines": 4,
+    "inWorld": true
+   },
+   {
+    "n": "np_jia",
+    "lines": 4,
+    "inWorld": true
+   },
+   {
+    "n": "np_ge",
+    "lines": 4,
+    "inWorld": true
+   },
+   {
+    "n": "np_yan",
+    "lines": 4,
+    "inWorld": true
+   },
+   {
+    "n": "np_kushen",
+    "lines": 4,
+    "inWorld": true
+   },
+   {
+    "n": "np_han",
+    "lines": 4,
+    "inWorld": true
+   },
+   {
+    "n": "np_ding",
+    "lines": 4,
+    "inWorld": true
+   },
+   {
+    "n": "np_huo",
+    "lines": 4,
+    "inWorld": true
+   },
+   {
+    "n": "np_suanpan",
+    "lines": 4,
+    "inWorld": true
+   },
+   {
+    "n": "np_wen",
+    "lines": 4,
+    "inWorld": true
+   },
+   {
+    "n": "np_xiaoman",
+    "lines": 4,
+    "inWorld": true
+   },
+   {
+    "n": "np_zhang",
+    "lines": 4,
+    "inWorld": true
+   },
+   {
+    "n": "np_ma",
+    "lines": 4,
+    "inWorld": true
+   },
+   {
+    "n": "np_bone",
+    "lines": 4,
+    "inWorld": true
+   },
+   {
+    "n": "np_chiya",
+    "lines": 4,
+    "inWorld": true
+   },
+   {
+    "n": "np_miner",
+    "lines": 12,
+    "inWorld": true
+   },
+   {
+    "n": "np_refugee",
+    "lines": 4,
+    "inWorld": true
+   },
+   {
+    "n": "np_wounded",
+    "lines": 4,
+    "inWorld": true
+   },
+   {
+    "n": "np_recruit",
+    "lines": 4,
+    "inWorld": true
+   },
+   {
+    "n": "np_lietou",
+    "lines": 3,
+    "inWorld": true
+   },
+   {
+    "n": "np_pijiang",
+    "lines": 3,
+    "inWorld": true
+   }
+  ],
+  "rumor": [
+   {
+    "n": "np_miner",
+    "inWorld": true
+   }
+  ],
+  "inform": [
+   {
+    "seat": "seat_yz_tea",
+    "n": "np_zhang",
+    "inWorld": true
+   },
+   {
+    "seat": "seat_hy_miner",
+    "n": "np_miner",
+    "inWorld": true
+   }
+  ],
+  "codexOrphan": [],
+  "codexN": 26,
+  "c_geo": {
+   "c": "c_geo",
+   "npc": true,
+   "other": true
+  }
+ }
+}

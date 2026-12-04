@@ -58,6 +58,9 @@
     ' vec2 p = vUv - 0.5; c *= 1.0 - vig * dot(p, p) * 1.8;\n' +
     ' gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0); }';
 
+  // ?art=3e（第 1 段 B1）：後製 7 道收成 4 道——①場景降採樣 ②③景深模糊 H／V ④合成；泛光改從 ②③ 的模糊圖取亮部（不另外抽亮部、不另外模糊兩道）。
+  //   泛光門檻抬高、強度壓低，只在燈池外緣暈一點，燈池的光階不被洗掉。只有 fx.four 才走（js/ui_local3d.js 正交鏡頭）
+  const FS_FINAL4 = FS_FINAL.replace('c += texture2D(tG, vUv).rgb * bloom;', 'vec3 bq = texture2D(tB, vUv).rgb; c += bq * smoothstep(th, th + 0.22, max(bq.r, max(bq.g, bq.b))) * bloom;').replace('uniform float sat;', 'uniform float sat; uniform float th;');
   function init() {
     T = window.THREE;
     R = new T.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
@@ -75,6 +78,7 @@
     M.blur = sm(FS_BLUR, { t: { value: null }, dir: { value: new T.Vector2() } });
     M.copy = sm(FS_COPY, { t: { value: null } });
     M.bright = sm(FS_BRIGHT, { t: { value: null }, th: { value: 0.7 } });
+    M.final4 = sm(FS_FINAL4, { tS: { value: null }, tB: { value: null }, tG: { value: null }, focus: { value: 0.5 }, band: { value: 0.16 }, dof: { value: 1 }, bloom: { value: 0.4 }, vig: { value: 0.35 }, lift: { value: new T.Vector3() }, gain: { value: new T.Vector3(1, 1, 1) }, sat: { value: 1 }, th: { value: 0.8 } });
     M.final = sm(FS_FINAL, { tS: { value: null }, tB: { value: null }, tG: { value: null }, focus: { value: 0.5 }, band: { value: 0.16 }, dof: { value: 1 }, bloom: { value: 0.4 }, vig: { value: 0.35 }, lift: { value: new T.Vector3() }, gain: { value: new T.Vector3(1, 1, 1) }, sat: { value: 1 } });
     // 驅動有問題時 three.js 只記錯：畫一個朱色方塊讀回來，讀不到就當失敗
     size(64, 64);
@@ -104,6 +108,7 @@
   // 一整幀：場景 → 半解析度 → （景深模糊、泛光）→ 合成到畫布。fx＝{ focus, band, dof, bloom, vig, lift, gain, sat }
   function draw(scene, cam, fx) {
     if (state !== 'ready') return;
+    if (fx.four) return draw4(scene, cam, fx);
     R.setRenderTarget(RT.low); R.render(scene, cam);
     const u = M.final.uniforms, on = level === 0;
     if (on) {
@@ -115,6 +120,31 @@
     u.lift.value.fromArray(fx.lift); u.gain.value.fromArray(fx.gain); u.sat.value = fx.sat;
     pass(M.final, null);
   }
+
+  // 4 道的那一版（fx.four）。fx.post＝false：整個後製關掉（場景原樣放大，平地補測用）；fx.clear：畫布上沒畫到的 1px 邊用這個色填（霧色）
+  function draw4(scene, cam, fx) {
+    R.setRenderTarget(RT.low); R.render(scene, cam);
+    const on = level === 0 && fx.post !== false, u = M.final4.uniforms;
+    const B0 = fx.low ? RT.g : RT.b, B1 = fx.low ? RT.g2 : RT.a;   // v2 前置 2（?art=3e）：景深／泛光的模糊改在 1/8 解析度（原 1/4），三道全螢幕 pass 的填充少 3/4
+    if (on) { M.copy.uniforms.t.value = RT.low.texture; pass(M.copy, B0); blur(B0, B1, B0); }
+    u.tS.value = RT.low.texture; u.tB.value = B0.texture;
+    u.focus.value = fx.focus; u.band.value = fx.band; u.dof.value = on ? fx.dof : 0; u.bloom.value = on ? fx.bloom : 0; u.th.value = fx.th || 0.8;
+    const off = fx.post === false; u.vig.value = off ? 0 : fx.vig; u.sat.value = off ? 1 : fx.sat;
+    if (off) { u.lift.value.set(0, 0, 0); u.gain.value.set(1, 1, 1); } else { u.lift.value.fromArray(fx.lift); u.gain.value.fromArray(fx.gain); }
+    if (fx.clear) R.setClearColor(fx.clear, 1);
+    if (fx.low && blitOK()) {   // v2 前置 2（?art=3e）：合成也畫在低解析（場景同大小），再整數倍最近取樣 blit 到畫布——省掉全解析那一道著色（無顯卡機器瓶頸在填充）
+      if (!RT.fin || RT.fin.width !== RT.low.width || RT.fin.height !== RT.low.height) { if (RT.fin) RT.fin.dispose(); RT.fin = rt(RT.low.width, RT.low.height, true); RT.fin.depthBuffer = false; }
+      pass(M.final4, RT.fin);
+      const gl = R.getContext(), n = DIV; R.setRenderTarget(null); R.clear();
+      R.state.bindFramebuffer(gl.READ_FRAMEBUFFER, R.properties.get(RT.fin).__webglFramebuffer); R.state.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
+      gl.blitFramebuffer(0, 0, RT.fin.width, RT.fin.height, 0, 0, RT.fin.width * n, RT.fin.height * n, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+      R.state.bindFramebuffer(gl.READ_FRAMEBUFFER, null); R.setRenderTarget(null);
+    } else pass(M.final4, null);
+    if (fx.clear) R.setClearColor(0x000000, 1);
+    if (fx.after) fx.after(R, cam, RT.low, DIV);   // v2 大關⑤（js/stage3d_e3_hint.js）：後製之後的 overlay（人物 hover 外框；不受光、不吃景深泛光暗角）
+  }
+  let BLIT = null;
+  const blitOK = () => (BLIT === null ? (BLIT = !!(R.capabilities.isWebGL2 && R.getContext().blitFramebuffer)) : BLIT);
 
   // ---------- 掛上與拿下 ----------
   function mount(el, w, h) {
@@ -188,6 +218,9 @@
     T: () => T, renderer: () => R, host: () => host,
     mount, unmount, draw, probe, bench, tex, menuHtml,
     shadowNow: () => { if (R) R.shadowMap.needsUpdate = true; },
+    // ?art=3e（js/ui_local3d.js 正交鏡頭才呼叫）：場景本體畫在 1/n、最後只畫進整數倍的那一塊（796×520 → 265×173 ×3＝795×519，右、上各空 1px）；n＝0 還原
+    divNow: () => DIV,   // v2 大關⑤：描邊寬＝當下 DIV（1 個低解析像素）；只讀，不改切換邏輯
+    div: (n) => { if (!R) return; const d = n || (level >= 2 ? 3 : 2); if (d !== DIV) { DIV = d; size(W, H, true); } R.setViewport(0, 0, n ? RT.low.width * n : W, n ? RT.low.height * n : H); },
     _t: { setLevel: (n) => { level = n; const d = n >= 2 ? 3 : 2; if (d !== DIV && R) { DIV = d; size(W, H, true); } } },
   };
 })();

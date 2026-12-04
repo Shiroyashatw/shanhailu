@@ -47,6 +47,18 @@ async function open(page, url) {
     console.log('      （立體場景退回了：' + await page.evaluate(() => window.SHL_STAGE3D.why()) + '，重開）');
   }
 }
+// redoA1-6：灰窯說書人拿掉了。這一套驗「進店／出店／兩人說話」原本靠他的作息（白天、黃昏在街上，清晨、夜裡回客棧）與站位（鎮心西邊、井旁）；
+//   改由測試頁把鐵鋪掌櫃石敢（np_shigan）照同一套規則放上灰窯街頭當替身（只改測試頁裡的資料表，不改遊戲檔）。
+const STAND = 'np_shigan';
+const standIn = (page) => page.evaluate((id) => {
+  const D = window.SHL_DATA, P = D.PLACES.huiyao, SP = window.SHL_SCENES.spots[P.plan];
+  if (!P.street.includes(id)) P.street.push(id); while (SP.length < P.street.length) SP.push([400, 300]);
+  D.SEASON.STREET[id] = { away: [{ phase: ['dawn', 'night'] }] };
+  const A = window.SHL_STAGE3D_DATA && window.SHL_STAGE3D_DATA.AREA && window.SHL_STAGE3D_DATA.AREA.huiyao;
+  if (A) { A.stations.standin = [[-2.7, 0.6]]; A.roles[id] = 'standin'; }
+  if (window.SHL_FOLK && window.SHL_FOLK.data.huiyao) window.SHL_FOLK.data.huiyao.home[id] = 'hy_inn';
+  window.SHL._k.emit();
+}, STAND);
 const streetIds = (page) => page.evaluate(() => Array.from(document.querySelectorAll('[data-testid=town] .fig[data-a=street]')).map((e) => e.dataset.v));
 const frames = (page, ms) => page.evaluate((ms) => new Promise((res) => { const fr = []; let last = performance.now(); const t0 = last; const f = (t) => { fr.push(t - last); last = t; if (t - t0 > ms) return res(fr.slice(3)); requestAnimationFrame(f); }; requestAnimationFrame(f); }), ms);
 const folk = (page) => page.evaluate(() => window.SHL_FOLK.state());
@@ -77,7 +89,7 @@ const walkCheck = (page) => page.evaluate(() => {
   // ===== 1. 對照組（不帶 art=3）：照舊；記下各時辰街上的人 =====
   const HOURS = [[1, 6], [1, 10], [1, 18], [1, 22], [2, 7.5], [31, 12], [95, 13]];   // [第幾天, 幾點]：清晨、白天、黃昏、夜裡、隔天早上、夏天、冬天
   const p0 = await ctx.newPage(); watch(p0);
-  await p0.goto(root + '&walk=0&fx=0'); await p0.waitForSelector('[data-testid=town]');
+  await p0.goto(root + '&walk=0&fx=0'); await p0.waitForSelector('[data-testid=town]'); await standIn(p0);
   const base = [];
   for (const [d, h] of HOURS) { await at(p0, 'huiyao', h, undefined, d); base.push(await streetIds(p0)); }
   check('預設不帶 art=3：沒有立體場景、沒有鎮民演出（SHL_FOLK.state() 是 null）', await p0.evaluate(() => typeof window.THREE === 'undefined' && !document.querySelector('[data-testid=stage3d]') && window.SHL_FOLK.state() === null));
@@ -85,7 +97,7 @@ const walkCheck = (page) => page.evaluate(() => {
 
   // ===== 2. 街上的人跟規則一致 =====
   const pg = await ctx.newPage(); watch(pg);
-  await open(pg, root + '&art=3&walk=0&fx=0');
+  await open(pg, root + '&art=3&walk=0&fx=0'); await standIn(pg);
   const same = [], drawn = [];
   for (let i = 0; i < HOURS.length; i++) {
     const [d, h] = HOURS[i]; await at(pg, 'huiyao', h, undefined, d); await pg.waitForTimeout(60);
@@ -102,43 +114,43 @@ const walkCheck = (page) => page.evaluate(() => {
   check('fx=0：17:30 → 20:30 直接到位（沒有演出、沒有多的立牌，街上 ' + n0.list.map((q) => q.id).join('、') + '）', f0.acts.length === 0 && n0.ghosts === 0 && n0.vis3d === n0.list.length, { acts: f0.acts, n0 });
   await at(pg, 'huiyao', 17.5, undefined, 2); await pg.waitForTimeout(60);
   const f0b = await folk(pg);
-  check('fx=0：只畫靜態一幀，站得近的兩人（井邊的老礦工與說書人）照樣冒話泡（' + f0b.bubbles + '）', f0b.bubbles >= 1, f0b.bubbles);
+  check('fx=0：只畫靜態一幀，站得近的兩人（井邊的老礦工與替身石敢）照樣冒話泡（' + f0b.bubbles + '）', f0b.bubbles >= 1, f0b.bubbles);
   await pg.close();
 
   // ===== 3. 會動的：進出的演出 =====
   const pa = await ctx.newPage(); watch(pa);
-  await open(pa, root + '&art=3&walk=0');
+  await open(pa, root + '&art=3&walk=0'); await standIn(pa);
   await at(pa, 'huiyao', 17.5, undefined, 1); await pa.waitForTimeout(2500);
   const before = await streetIds(pa);
   await at(pa, 'huiyao', 20.5, undefined, 1);
   const tIn = Date.now(), after = await streetIds(pa), track = [];
   for (let i = 0; i < 14; i++) { track.push(await folk(pa)); await pa.waitForTimeout(150); }
   const ins = track[0].acts.filter((a) => a.k === 'in');
-  const story = (s) => s.acts.find((a) => a.id === 'np_story');
+  const story = (s) => s.acts.find((a) => a.id === STAND);
   const sd = track.map((s) => story(s)).filter(Boolean).map((a) => [a.u, Math.hypot(a.x - a.to[0], a.z - a.to[1])]);
-  check('17:30 → 20:30：說書人進客棧、老礦工出牌樓（' + before.join('、') + ' → ' + after.join('、') + '），演 ' + ins.map((a) => a.id + '→' + a.door).join('、'), ins.some((a) => a.id === 'np_story' && a.door === 'hy_inn') && ins.some((a) => a.id === 'np_miner' && a.door === 'out') && !after.includes('np_story'), track[0].acts);
+  check('17:30 → 20:30：替身石敢進客棧、老礦工出牌樓（' + before.join('、') + ' → ' + after.join('、') + '），演 ' + ins.map((a) => a.id + '→' + a.door).join('、'), ins.some((a) => a.id === STAND && a.door === 'hy_inn') && ins.some((a) => a.id === 'np_miner' && a.door === 'out') && !after.includes(STAND), track[0].acts);
   check('進店的人沿街走到客棧門口（離門 ' + sd.map((d) => d[1].toFixed(1)).join('→') + '），到了就消失', sd.length > 4 && sd[sd.length - 1][1] < 0.05 && sd.every((d, i) => i === 0 || d[0] >= sd[i - 1][0]) && sd[0][1] > 3 && !story(track[track.length - 1]).vis, sd);
-  check('進店的人沒有點擊框（DOM 裡沒有 npc-np_story），規則說他不在街上就點不到', await pa.evaluate(() => !document.querySelector('[data-testid=npc-np_story]')));
+  check('進店的人沒有點擊框（DOM 裡沒有 npc-' + STAND + '），規則說他不在街上就點不到', await pa.evaluate((id) => !document.querySelector('[data-testid=npc-' + id + ']'), STAND));
   check('客棧的門動了一下（有人進門時）', track.some((s) => s.doors.includes('hy_inn')), track.map((s) => s.doors.join('|')));
   const doneAt = track.findIndex((s) => s.acts.every((a) => a.done));
   check('整段約 1–2 秒（' + (doneAt * 150) + 'ms 前後全部到位）', doneAt > 0 && doneAt * 150 <= 2300 && doneAt * 150 >= 900, doneAt);
   void tIn;
-  // 出來：隔天清晨（老礦工從牌樓進來）、再到 8:30（說書人從客棧出來；老礦工下礦）
+  // 出來：隔天清晨（老礦工從牌樓進來）、再到 8:30（替身石敢從客棧出來；老礦工下礦）
   await at(pa, 'huiyao', 5.5, undefined, 2); await pa.waitForTimeout(2300);
   await at(pa, 'huiyao', 8.5, undefined, 2);
   const outs = [], dom = [];
-  for (let i = 0; i < 24; i++) { const s = await folk(pa), c = await npcCheck(pa); outs.push(s); dom.push(c.list.find((q) => q.id === 'np_story')); await pa.waitForTimeout(110); }   // 合併 DEV-UI2-c 時由 16 改 24：這段路要走滿約 2 秒，16 次取樣（約 1.8 秒）剛好差一點看不到他到位；「整段約 1–2 秒」另有斷言
-  const so = outs[0].acts.find((a) => a.id === 'np_story' && a.k === 'out');
-  check('5:30 → 8:30：說書人從客棧門口出來（起點 ' + (so && so.from.join(',')) + '）、走到站位', so && so.door === 'hy_inn' && Math.hypot(so.from[0] - 7.2, so.from[1] + 4.75) < 0.05 && outs.some((s) => { const a = s.acts.find((q) => q.id === 'np_story'); return a && a.done; }), outs[0].acts);
+  for (let i = 0; i < 24; i++) { const s = await folk(pa), c = await npcCheck(pa); outs.push(s); dom.push(c.list.find((q) => q.id === STAND)); await pa.waitForTimeout(110); }   // 合併 DEV-UI2-c 時由 16 改 24：這段路要走滿約 2 秒，16 次取樣（約 1.8 秒）剛好差一點看不到他到位；「整段約 1–2 秒」另有斷言
+  const so = outs[0].acts.find((a) => a.id === STAND && a.k === 'out');
+  check('5:30 → 8:30：替身石敢從客棧門口出來（起點 ' + (so && so.from.join(',')) + '）、走到站位', so && so.door === 'hy_inn' && Math.hypot(so.from[0] - 7.2, so.from[1] + 4.75) < 0.05 && outs.some((s) => { const a = s.acts.find((q) => q.id === STAND); return a && a.done; }), outs[0].acts);
   const mv = dom.filter((q) => q && q.x !== null), moved = new Set(mv.map((q) => q.x + ',' + q.z)).size;
   check('走出來的人點擊框跟著走（' + moved + ' 個不同位置，框對著立牌 ≤2px、中心點得到他）', moved >= 3 && mv.every((q) => q.d <= 2 && q.hit), mv);
   // 走動中點他：點到的是他
   await at(pa, 'huiyao', 20.5, undefined, 2); await pa.waitForTimeout(2300);
   await at(pa, 'huiyao', 8.5, undefined, 3); await pa.waitForTimeout(500);
-  const mid = await pa.evaluate(() => { const e = document.querySelector('[data-testid=npc-np_story]'), r = e.getBoundingClientRect(), a = window.SHL_FOLK.state().acts.find((q) => q.id === 'np_story'); return { x: r.left + r.width / 2, y: r.top + r.height / 2, moving: !!a && !a.done }; });
+  const mid = await pa.evaluate((STAND) => { const e = document.querySelector('[data-testid=npc-' + STAND + ']'), r = e.getBoundingClientRect(), a = window.SHL_FOLK.state().acts.find((q) => q.id === STAND); return { x: r.left + r.width / 2, y: r.top + r.height / 2, moving: !!a && !a.done }; }, STAND);
   await pa.mouse.click(mid.x, mid.y); await pa.click('[data-testid=o3m-more]');   // DEV-UI2-c：點人先彈小選單（跟著他），選「更多…」才走過去開對話
   for (let i = 0; i < 60 && await pa.evaluate(() => window.SHL_LOCAL3D.walking()); i++) await pa.waitForTimeout(50);   // 會動時主角先走過去再說話（ui_local3d_hit.js）
-  check('走動中點說書人：點到的就是他（跟他說話；演出不擋操作）', mid.moving && await pa.evaluate(() => window.SHL.state.street === 'np_story'), mid);
+  check('走動中點替身石敢：點到的就是他（跟他說話；演出不擋操作）', mid.moving && await pa.evaluate((id) => window.SHL.state.street === id, STAND), mid);
   await pa.evaluate(() => { window.SHL.state.street = null; window.SHL._k.emit(); });
   // 不演：選單「趕路演出：不演」直接到位
   await pa.evaluate(() => window.SHL_TRIP._t.setMode('off'));
@@ -160,7 +172,7 @@ const walkCheck = (page) => page.evaluate(() => {
   // ===== 4. 站著的人：兩人說話 =====
   await at(pa, 'huiyao', 17.5, undefined, 4); await pa.waitForTimeout(2600);
   const bubs = []; for (let i = 0; i < 12; i++) { bubs.push((await folk(pa)).bubbles); await pa.waitForTimeout(250); }
-  check('黃昏井邊：老礦工與說書人站得近，頭上輪流冒話泡（有冒有停：' + bubs.join('') + '）', bubs.some((b) => b > 0) && bubs.some((b) => b === 0), bubs);
+  check('黃昏井邊：老礦工與替身石敢站得近，頭上輪流冒話泡（有冒有停：' + bubs.join('') + '）', bubs.some((b) => b > 0) && bubs.some((b) => b === 0), bubs);
   await pa.close();
 
   // ===== 5. 路人：行程、上限、天候與時辰 =====
@@ -204,7 +216,7 @@ const walkCheck = (page) => page.evaluate(() => {
     const sc = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
     const save = (f, buf) => { fs.writeFileSync(path.join(SHOTS, f), buf); const kb = Math.round(buf.length / 1024); check('截圖 ' + f + '（' + kb + 'KB ≤ 300KB）', kb <= 300); return buf; };
     const p = await sc.newPage(); watch(p);
-    await open(p, root + '&art=3');
+    await open(p, root + '&art=3'); await standIn(p);
     const shot = async (f) => { await p.mouse.move(1270, 715); return save(f, await p.screenshot({ type: 'jpeg', quality: 80 })); };
     const until = async (fn, ms) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await p.evaluate(fn)) return true; await p.waitForTimeout(60); } return false; };
     // 早上開市：清晨 → 8:00，一批人從各處走向店門
@@ -212,16 +224,16 @@ const walkCheck = (page) => page.evaluate(() => {
     // 有人正走進店門（路人）
     await p.evaluate(() => window.SHL_FOLK.speed(3));
     await until(() => window.SHL_FOLK.state().walkers.some((w) => w.vis && w.leg === 'walk' && w.nx === 'in'), 30000); await p.evaluate(() => window.SHL_FOLK.speed(1)); await p.waitForTimeout(250); await shot('devart3e-02-walk-into-shop.jpg');
-    // 有人從店裡出來（說書人從客棧出來）
+    // 有人從店裡出來（替身石敢從客棧出來）
     await at(p, 'huiyao', 17.5, 'clear', 3); await p.waitForTimeout(2300); await at(p, 'huiyao', 20.5, 'clear', 3); await p.waitForTimeout(2300);
     await at(p, 'huiyao', 8.5, 'clear', 4); await p.waitForTimeout(700); await shot('devart3e-03-out-of-inn.jpg');
-    // 兩人在井邊說話（黃昏：老礦工與說書人）
+    // 兩人在井邊說話（黃昏：老礦工與替身石敢）
     await at(p, 'huiyao', 17.5, 'clear', 4); await p.waitForTimeout(2300);
     await until(() => window.SHL_FOLK.state().bubbles > 0, 5000); await shot('devart3e-04-well-talk.jpg');
     // 行商從牌樓進來
     await at(p, 'huiyao', 11, 'clear', 5); await p.waitForTimeout(300); await p.evaluate(() => window.SHL_FOLK.speed(6));
     await until(() => window.SHL_FOLK.state().walkers.some((w) => w.vis && w.kind === 'trader' && w.first && w.z > 5 && w.z < 8.5), 60000); await p.evaluate(() => window.SHL_FOLK.speed(1)); await shot('devart3e-05-trader-gate.jpg');
-    // 夜裡：人少、門內透光（說書人進客棧那一下）
+    // 夜裡：人少、門內透光（替身石敢進客棧那一下）
     await at(p, 'huiyao', 17.5, 'clear', 6); await p.waitForTimeout(2300); await at(p, 'huiyao', 21, 'clear', 6);
     await until(() => window.SHL_FOLK.state().doors.includes('hy_inn'), 4000); await p.waitForTimeout(450); await shot('devart3e-06-night-door-light.jpg');
     // 下雨

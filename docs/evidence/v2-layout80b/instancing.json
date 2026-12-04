@@ -1,0 +1,127 @@
+{
+ "cats": {
+  "營地件（interactables camp）": {
+   "n": 8,
+   "found": 0,
+   "meshes": 0,
+   "kinds": [],
+   "single": 0
+  },
+  "窯": {
+   "n": 3,
+   "found": 3,
+   "meshes": 2,
+   "kinds": [
+    "bake 合批（71 件）",
+    "bake 合批（4 件）"
+   ],
+   "single": 0
+  },
+  "灰堆": {
+   "n": 3,
+   "found": 3,
+   "meshes": 1,
+   "kinds": [
+    "bake 合批（4 件）"
+   ],
+   "single": 0
+  },
+  "柴堆": {
+   "n": 3,
+   "found": 3,
+   "meshes": 1,
+   "kinds": [
+    "bake 合批（71 件）"
+   ],
+   "single": 0
+  },
+  "樹（裝飾）": {
+   "n": 6,
+   "found": 6,
+   "meshes": 2,
+   "kinds": [
+    "bake 合批（4 件）",
+    "bake 合批（2 件）"
+   ],
+   "single": 0
+  },
+  "枯樹": {
+   "n": 2,
+   "found": 2,
+   "meshes": 2,
+   "kinds": [
+    "bake 合批（1 件）"
+   ],
+   "single": 0
+  },
+  "石": {
+   "n": 3,
+   "found": 3,
+   "meshes": 1,
+   "kinds": [
+    "bake 合批（3 件）"
+   ],
+   "single": 0
+  },
+  "草叢": {
+   "n": 7,
+   "found": 7,
+   "meshes": 5,
+   "kinds": [
+    "bake 合批（3 件）",
+    "bake 合批（1 件）"
+   ],
+   "single": 0
+  },
+  "採集點（gather 的 prop 外框中心）": {
+   "n": 8,
+   "found": 8,
+   "meshes": 6,
+   "kinds": [
+    "bake 合批（4 件）",
+    "bake 合批（2 件）",
+    "bake 合批（3 件）",
+    "bake 合批（71 件）"
+   ],
+   "single": 0
+  },
+  "燈柱（lamps post:true）": {
+   "n": 39,
+   "found": 39,
+   "meshes": 9,
+   "kinds": [
+    "InstancedMesh×39",
+    "InstancedMesh×44",
+    "InstancedMesh×4",
+    "InstancedMesh×7",
+    "bake 合批（54 件）",
+    "bake 合批（20 件）"
+   ],
+   "single": 0
+  },
+  "木柵（每 20 格取 1）": {
+   "n": 14,
+   "found": 14,
+   "meshes": 1,
+   "kinds": [
+    "bake 合批（7 件）"
+   ],
+   "single": 0
+  }
+ },
+ "scene": {
+  "meshes": 80,
+  "inst": 7,
+  "baked": 50
+ },
+ "campAny": {
+  "gd12:fire": [],
+  "gd12:wood": [],
+  "gd12:look": [],
+  "gd12:track0": [],
+  "gd11:fire": [],
+  "gd11:wood": [],
+  "gd11:look": [],
+  "gd11:track0": []
+ }
+}

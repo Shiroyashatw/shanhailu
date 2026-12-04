@@ -1,0 +1,9 @@
+第四輪 V09／V11 座標（66×54；格原點 OX＝33、OZ＝27：c＝floor(x＋33)、r＝floor(z＋27)，格心＝(c−33＋0.5, r−27＋0.5)）
+
+V09（東門陰影規則（H6 東門））
+  原站 camera_shots target_world (26.65, 17.5)（target_cell [59.65,44.5]、want_cell [60.5,44.5]、clamped true）→ 格 (59,44) occupancy「A」walkable false；同列 c−3…c+3「AAAA..f」
+  替代站（第三輪實際用，ring_measure.json alt_V09.at＝[27.5,17.5]）世界 (27.5, 17.5) → 格索引 (c,r)＝(60,44)、格心世界 (27.5, 17.5)；occupancy「.」（可走地面）、heightmap "0"、遊戲 walkable true
+
+V11（東南坡＋稅卡（右下角夾邊））
+  原站 camera_shots target_world (26.65, 20.65)（target_cell [59.65,47.65]、want_cell [59.65,47.65]、clamped false）→ 格 (59,47) occupancy「A」walkable false；同列 c−3…c+3「AAAA..f」
+  替代站（第三輪實際用，ring_measure.json alt_V11.at＝[27.5,20.5]）世界 (27.5, 20.5) → 格索引 (c,r)＝(60,47)、格心世界 (27.5, 20.5)；occupancy「.」（可走地面）、heightmap "0"、遊戲 walkable true

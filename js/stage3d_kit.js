@@ -41,6 +41,12 @@
     const [, , , y0, y1, n, col, s0] = p, T = k.T, s = s0 || 1, c = col || k.pal.lantern, L = new T.Group();
     const mt = k.matC('lant:' + c, () => { const m = k.phong({ color: new T.Color(c), emissive: new T.Color(c).multiplyScalar(1.2), emissiveIntensity: 0.1 }); k.W.lampMats.push(m); return m; });
     const cap = k.matC('lantcap', () => k.phong({ color: 0x1a120c }));
+    if (k.W.A.cam.ortho) {   // v2 前置（?art=3e 正交那一區）：同一份單位幾何、大小用縮放，不先併——js/ui_local3d.js instOf 把全鎮的燈籠串收成幾批 InstancedMesh
+      const G = k.W.lantG || (k.W.lantG = { s: new T.BoxGeometry(0.025, 1, 0.025), b: new T.CylinderGeometry(0.13, 0.13, 0.3, 6), c: new T.BoxGeometry(0.18, 0.04, 0.18) });
+      const str = k.mesh(G.s, cap, false); str.scale.y = y0 - y1 + 0.2; str.position.y = -(y0 - y1) / 2 + 0.1; L.add(str);
+      for (let i = 0; i < n; i++) { const y = -(y0 - y1) * (n > 1 ? i / (n - 1) : 0) - 0.2 * s, b = k.mesh(G.b, mt, false); b.scale.setScalar(s); b.position.y = y; L.add(b); const t = k.mesh(G.c, cap, false); t.scale.setScalar(s); t.position.y = y + 0.17 * s; L.add(t); }
+      L.position.set(0, y0, 0); L.userData.live = 1; k.G.add(L); k.W.lanterns.push(L); return;
+    }
     const str = k.mesh(new T.BoxGeometry(0.025, y0 - y1 + 0.2, 0.025), cap, false); str.position.y = -(y0 - y1) / 2 + 0.1; L.add(str);
     for (let i = 0; i < n; i++) { const y = -(y0 - y1) * (n > 1 ? i / (n - 1) : 0) - 0.2 * s, b = k.mesh(new T.CylinderGeometry(0.13 * s, 0.13 * s, 0.3 * s, 6), mt, false); b.position.y = y; L.add(b); const t = k.mesh(new T.BoxGeometry(0.18 * s, 0.04 * s, 0.18 * s), cap, false); t.position.y = y + 0.17 * s; L.add(t); }
     const Lb = X.bake ? X.bake(L) : L; Lb.position.set(0, y0, 0); Lb.userData.live = 1; k.G.add(Lb); k.W.lanterns.push(Lb);
@@ -368,7 +374,7 @@
   }
   function crowd(W) {
     const A = W.A, T = X.T(), list = A.crowd || []; if (!list.length) return;
-    const FW = SD.FIG || 1, u = FW / 16, tilt = A.cam.pitch * Math.PI / 180;
+    const FW = (SD.FIG || 1) * (W.figK || 1), u = FW / 16, tilt = A.cam.pitch * Math.PI / 180, yw = A.cam.yaw || 0, cy = Math.cos(yw), sy = Math.sin(yw);   // yaw：?art=3e 的斜 45° 鏡頭（js/ui_local3d.js），人面向鏡頭
     // 圖集：每個用得到的（姿勢×幀）一格
     const cells = [], idx = {};
     const need = (spec, fr) => { const key = spec + '#' + fr; if (idx[key] === undefined) { idx[key] = cells.length; cells.push(ring(canvasOf(spec, fr))); } return idx[key]; };
@@ -382,9 +388,9 @@
     W.crowd = { groups, anims: [], list, mt };
     list.forEach((e, i) => {
       const w0 = e[3] || '', G = groups[w0] || (groups[w0] = { when: w0, pos: [], uv: [], blob: [], items: [] });
-      const ci = need(e[2], 0), p = pos[ci], w = p[2] * u, h = p[3] * u, x0 = e[0], z0 = e[1], y0 = X.hAt(W, x0, z0) + (e[6] || 0), lie = /^lie:/.test(e[2]), t = lie ? 1.25 : tilt;
+      const ci = need(e[2], 0), p = pos[ci], w = p[2] * u, h = p[3] * u, [x0, z0] = X.snap(A, e[0], e[1], W.figK > 0 && W.figK !== 1 ? 0.5 : 0), y0 = X.hAt(W, x0, z0) + (e[6] || 0), lie = /^lie:/.test(e[2]), t = lie ? 1.25 : tilt;
       const ct = Math.cos(t), st = Math.sin(t), q = G.pos.length / 3;
-      [[-w / 2, 0], [w / 2, 0], [-w / 2, h], [w / 2, h]].forEach(([a, b]) => G.pos.push(x0 + a, y0 + b * ct, z0 - b * st));
+      [[-w / 2, 0], [w / 2, 0], [-w / 2, h], [w / 2, h]].forEach(([a, b]) => G.pos.push(x0 + a * cy - b * st * sy, y0 + b * ct, z0 - a * sy - b * st * cy));
       const r = uvOf(ci); G.uv.push(r[0], r[1], r[2], r[1], r[0], r[3], r[2], r[3]);
       if (!lie) { const bw = w * 0.62, bd = FW * 0.3; [[-bw / 2, -bd / 2], [bw / 2, -bd / 2], [-bw / 2, bd / 2], [bw / 2, bd / 2]].forEach(([a, b]) => G.blob.push(x0 + a, y0 + 0.022, z0 + b)); }
       G.items.push(e);
@@ -394,7 +400,7 @@
       const G = groups[k], n = G.pos.length / 12, ix = [], bx = [];
       for (let i = 0; i < n; i++) ix.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 2, i * 4 + 1, i * 4 + 3);
       const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(G.pos, 3)); geo.setAttribute('uv', new T.Float32BufferAttribute(G.uv, 2)); geo.setIndex(ix); geo.computeVertexNormals();
-      const nrm = geo.attributes.normal; for (let i = 0; i < nrm.count; i++) nrm.setXYZ(i, 0, Math.sin(tilt), Math.cos(tilt));   // 法線朝鏡頭（跟立牌一樣受光）
+      const nrm = geo.attributes.normal; for (let i = 0; i < nrm.count; i++) nrm.setXYZ(i, Math.cos(tilt) * sy, Math.sin(tilt), Math.cos(tilt) * cy);   // 法線朝鏡頭（跟立牌一樣受光）
       G.mesh = new T.Mesh(geo, mt); G.mesh.castShadow = false; G.mesh.receiveShadow = false; G.mesh.userData.o3ov = 1; G.mesh.frustumCulled = false; W.scene.add(G.mesh);
       const nb = G.blob.length / 12;
       if (nb) { for (let i = 0; i < nb; i++) bx.push(i * 4, i * 4 + 2, i * 4 + 1, i * 4 + 1, i * 4 + 2, i * 4 + 3); const bg = new T.BufferGeometry(), buv = []; for (let i = 0; i < nb; i++) buv.push(0, 0, 1, 0, 0, 1, 1, 1); bg.setAttribute('position', new T.Float32BufferAttribute(G.blob, 3)); bg.setAttribute('uv', new T.Float32BufferAttribute(buv, 2)); bg.setIndex(bx); G.shadow = new T.Mesh(bg, W.blobMat); G.shadow.renderOrder = 1; G.shadow.userData.o3ov = 1; W.scene.add(G.shadow); }
@@ -430,7 +436,7 @@
   // ================== 接上場景 ==================
   X.onBuild.push((W) => {
     crowd(W);
-    W.timed = (W.A.timed || []).map(([w, props], j) => { const T = X.T(), G = new T.Group(); props.forEach((p, i) => G.add(X.prop(W, p, 600 + j * 40 + i))); props.forEach((p, i) => { const y = X.hAt(W, p[1], p[0] === 'hang' ? p[3] : p[2]); G.children[i].position.y += y; }); const B = X.bake(G); B.userData.when = w; W.scene.add(B); return B; });
+    W.timed = (W.A.timed || []).map(([w, props], j) => { const T = X.T(), G = new T.Group(); props.forEach((p, i) => G.add(X.prop(W, p, 600 + j * 40 + i))); props.forEach((p, i) => { const y = X.hAt(W, p[1], p[0] === 'hang' ? p[3] : p[2]); G.children[i].position.y += y; }); const B = X.bake(G); B.userData.when = w; if (X.sun && W.A.cam.ortho) B.traverse((m) => (m.castShadow = false)); W.scene.add(B); return B; });   // v2 前置 2（?art=3e）：照時辰開關的小擺件（凳子）不投影，陰影圖一天只在換時段重畫
   });
   function onLayout(C) {
     const W = C.W; if (!W.crowd && !W.timed && !W.glows && !W.A.puddles) return;

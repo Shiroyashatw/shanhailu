@@ -1,0 +1,14 @@
+大關② 效能（SwiftShader 無頭 Chromium、1280×720、灰窯鎮白天 10:00；同一台雲端機器、依序量、每組 2 次）
+量法：站定後第 3 幀 renderer.info（draw calls、triangles、textures）；FPS＝?fps=1 面板，主角沿主街 x −9..9 來回走 20 秒（X.walkPts，兩邊同一個方法）。
+
+[738c707（#53，44×36）] 第 1 次：draw calls 70、triangles 11279、textures 59、geometries 103；FPS 平均 29.3、最低 10.0、1% low 15.0；走路中 draw call 最多 78
+
+[738c707（#53，44×36）] 第 2 次：draw calls 70、triangles 11279、textures 59、geometries 103；FPS 平均 27.5、最低 6.0、1% low 12.8；走路中 draw call 最多 78
+
+[HEAD（66×54，預設）] 第 1 次：draw calls 50、triangles 10918、textures 59、geometries 103；FPS 平均 25.2、最低 10.0、1% low 13.3；走路中 draw call 最多 67
+
+[HEAD（66×54，預設）] 第 2 次：draw calls 50、triangles 10918、textures 59、geometries 103；FPS 平均 27.1、最低 15.0、1% low 17.1；走路中 draw call 最多 67
+
+[HEAD（&lay=44 回歸模式）] 第 1 次：draw calls 70、triangles 11279、textures 63、geometries 107；FPS 平均 26.1、最低 15.0、1% low 18.0；走路中 draw call 最多 78
+
+[HEAD（&lay=44 回歸模式）] 第 2 次：draw calls 70、triangles 11279、textures 63、geometries 107；FPS 平均 24.8、最低 12.0、1% low 15.0；走路中 draw call 最多 78

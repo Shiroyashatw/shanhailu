@@ -187,10 +187,18 @@
       if (!m.isMesh || m.isInstancedMesh || skip.has(m) || m.userData.o3ov || m.material.type === 'MeshBasicMaterial' && m.material.transparent) return;
       if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
       bb.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld); bb.getCenter(c); bb.getSize(sz);
-      if (sz.x > 12 || sz.z > 12) return;
-      if (c.x > box[0] && c.x < box[3] && c.y >= box[1] - 0.05 && c.y < box[4] && c.z > box[2] && c.z < box[5]) o.meshes.push(m);
+      const inBox = () => c.x > box[0] && c.x < box[3] && c.y >= box[1] - 0.05 && c.y < box[4] && c.z > box[2] && c.z < box[5];
+      if (sz.x > 12 || sz.z > 12) { const pr = proxyOf(m, (pt) => { bb.min.set(pt[2], pt[3], pt[4]); bb.max.set(pt[5], pt[6], pt[7]); bb.applyMatrix4(m.matrixWorld); bb.getCenter(c); return inBox(); }); if (pr) o.meshes.push(pr); return; }   // 合批的大 mesh：只挑外框中心在框裡的那幾段
+      if (inBox()) o.meshes.push(m);
     });
     return o;
+  }
+  // v2 前置：合批後的 hit-proxy——大 mesh 裡屬於這個物件的那幾段（js/ui_local3d.js bake 記的 geometry.userData.parts）抄成一個小 mesh，掛在原 mesh 底下、自己不畫（layers 關掉），加亮層疊在它身上
+  function proxyOf(m, want) {
+    const parts = m.geometry.userData.parts, A = m.geometry.attributes; if (!parts) return null;
+    const pick = parts.filter(want); if (!pick.length) return null;
+    const g = new T.BufferGeometry(); ['position', 'uv'].forEach((k) => { const a = A[k], n = a.itemSize, out = []; pick.forEach((pt) => { for (let i = pt[0]; i < pt[0] + pt[1]; i++) for (let j = 0; j < n; j++) out.push(a.array[i * n + j]); }); g.setAttribute(k, new T.Float32BufferAttribute(out, n)); });
+    const pr = new T.Mesh(g, m.material); pr.layers.disableAll(); pr.castShadow = pr.receiveShadow = false; pr.userData.o3ov = 1; m.add(pr); return pr;
   }
   function onBuild(W) {
     T = X.T();
@@ -237,7 +245,7 @@
     const C = X.cur(); if (!C || o === HLOBJ) return;
     if (HLOBJ && HLOBJ.ov) HLOBJ.ov.forEach((m) => (m.visible = false));
     HLOBJ = o;
-    if (o) ovOf(C.W, o).forEach((m, i) => { const src = o.meshes[i]; if (m.material !== C.W.hit.hlm && m.material.map !== src.material.map) m.material.map = src.material.map; if (src.isInstancedMesh) m.count = src.count; m.visible = true; });   // 人換幀時貼圖會換：跟上
+    if (o) ovOf(C.W, o).forEach((m, i) => { const src = o.meshes[i]; if (m.material !== C.W.hit.hlm && m.material.map !== src.material.map) m.material.map = src.material.map; if (src.isInstancedMesh) m.count = src.count; m.visible = !(X.E3 && o.box === null); });   // v2 大關⑤（?art=3e）：人改用後製後的雙色外框（js/stage3d_e3_hint.js），不再疊加亮   // 人換幀時貼圖會換：跟上
     X.redraw();
   }
   // 點擊框對到的物件：元素上掛了 _m3（人、路人）就用那個；否則照 data-o3 查表
@@ -279,15 +287,39 @@
       if (!b) { const p = (A.props || []).find((x) => x[0] === t.at); if (!p) return; const r = t.r; b = [p[1] - r[0], 0, p[2] - r[2], p[1] + r[0], r[1], p[2] + r[2]]; }
       const tb = t.to && q(el.parentNode, t.to); if (t.ring && t.to && !tb) return;   // 對到的按鈕不在（這裡沒有這件事）：不畫點擊框
       const o = boxObj(W, 'obj:' + (t.id || t.at), b, t.to ? [(b[0] + b[3]) / 2, b[5] + 0.5] : null);
-      place(W, hitBox(el, '', o.key, 'o3-' + (t.id || t.at), 'obj', Object.assign({ 'aria-label': t.k, 'data-o3name': t.k }, t.to ? { 'data-o3for': t.to } : {})), b, t.ring ? MIN : 36, !!t.ring);
+      const hb = hitBox(el, '', o.key, 'o3-' + (t.id || t.at), 'obj', Object.assign({ 'aria-label': t.k, 'data-o3name': t.k }, t.to ? { 'data-o3for': t.to } : {}));
+      place(W, hb, b, t.ring ? MIN : 36, !!t.ring);
+      if (A.lay80 && t.to && /^bld-/.test(t.to) && X.doorBox) noDoor(W, hb, t.to.slice(4));   // layout80b：80×96 戶外爐棚的框（程式的 r 1.3×2.6×1.1＋最小 36 px）蓋到鐵鋪門下緣 → 框頂往下收到門底
       if (!t.ring) return;
       if (!o.g) { o.g = new T.Object3D(); o.g.position.set((b[0] + b[3]) / 2, b[1], (b[2] + b[5]) / 2); o.ring = { visible: true, rx: t.ring[0], rz: t.ring[1], cx: t.ring[2] || 0, cz: t.ring[3] || 0 }; }
       o.g.visible = true; o.ring.visible = !tb.disabled && !tb.classList.contains('off') && !tb.querySelector('.shut'); seen.push(o);
     });
   }
+  // 物件的點擊框不蓋門：橫向重疊、又蓋到門矩形時，把框頂移到門底（框只往下縮，不動位置與寬）
+  function noDoor(W, e, bid) {
+    const db = X.doorBox(W, bid); if (!db) return; const d = X.rectOf(W, db), x = parseFloat(e.style.left), y = parseFloat(e.style.top), w = parseFloat(e.style.width), h = parseFloat(e.style.height), dB = d.y + d.h;
+    if (x >= d.x + d.w || x + w <= d.x || y >= dB || y + h <= d.y) return;
+    e.style.top = px(dB); e.style.height = px(Math.max(0, y + h - dB));
+  }
   function ringAt(st, j) { const a = 2.4 + j * 0.95; return [st[0] + Math.cos(a) * 2.6, st[1] + 1.2 - Math.abs(Math.sin(a)) * 1.6]; }
   const woodN = () => { const g = G(); return g && g.countItem ? g.countItem('wood') + g.countItem('wood_wet') : 0; };
 
+  // 營地件（火塘、柴、翻找處、舊獸跡）：荒野的小地點與 80×96 鎮上（gdtown）共用同一份——同 key、同模型、同大小（INTER 的 scale）
+  const CAMP = { fire: (W, I, st) => firepit(W, I.fire || [st[0], st[1] + 2.4], I.basin), wood: (W, I, st, loc) => woodObj(W, I.wood || [st[0] - 2.6, st[1] + 1.6], loc.length * 5 + 3),
+    look: (W, I, st, loc) => lookObj(W, I.look || [st[0] + 2.4, st[1] + 2.4], loc.length * 3 + 1), track0: (W, I, st) => prints(W, I.track0 || [st[0] + 1.4, st[1] + 3.6], true) };
+  function campObj(W, loc, k, I, st) {
+    const key = loc + ':' + k, H = W.hit; let o = H.objs[key];
+    if (!o) { o = grow(CAMP[k](W, I, st, loc), I.scale); o.key = key; H.objs[key] = o; }
+    return o;
+  }
+  // gdtown：鎮上的翻找處、舊獸跡併批次（X.bake，同材質一次畫；翻找時會轉的箱子留成 live）；火塘、柴有會動／InstancedMesh 的零件，不併。荒野不走這裡
+  const BAKE = { look: 1, track0: 1 };
+  function baked(W, o, k) {
+    if (o.bk || !BAKE[k]) return o;
+    if (o.crate) o.crate.userData.live = 1;
+    const B = X.bake(o.g, true); W.scene.remove(o.g); W.scene.add(B); o.g = B; o.meshes = []; B.traverse((m) => { if (m.isMesh) o.meshes.push(m); }); o.bk = 1;
+    return o;
+  }
   function onLayout(C) {
     if (X.walking()) return;
     const W = C.W, el = C.el, S = C.S, A = W.A, H = W.hit, loc = S.loc;
@@ -323,8 +355,7 @@
       // 營地與火塘：原本的營火位（.gpt.fire）當點擊框
       const fe = el.querySelector('.gpt.fire');
       if (fe) {
-        const key = loc + ':fire'; let o = H.objs[key];
-        if (!o) { o = grow(firepit(W, I.fire || [st[0], st[1] + 2.4], I.basin), I.scale); o.key = key; H.objs[key] = o; }
+        const key = loc + ':fire', o = campObj(W, loc, 'fire', I, st);
         o.set(!!S.fire, woodN(), COOKOPEN); show(o); H.camp = o;
         const f = W.fireLight; f.position.set(o.g.position.x, o.g.position.y + 0.7, o.g.position.z); f.userData.base = S.fire ? 1.0 : 0; f.intensity = f.userData.base * (SD.MOOD[W.phase] || SD.MOOD.day).lamp;
         H.poolM.opacity = W.phase === 'night' ? 0.3 : W.phase === 'dusk' || W.phase === 'dawn' ? 0.38 : 0.42;
@@ -333,16 +364,15 @@
       }
       // 柴、翻找處（點＝探查）、舊獸跡（這裡沒有獸跡點時；點＝追蹤）
       if (q(el.parentNode, 'act-wood')) {
-        const key = loc + ':wood'; let o = H.objs[key]; if (!o) { o = grow(woodObj(W, I.wood || [st[0] - 2.6, st[1] + 1.6], loc.length * 5 + 3), I.scale); o.key = key; H.objs[key] = o; }
+        const key = loc + ':wood', o = campObj(W, loc, 'wood', I, st);
         show(o); place(W, hitBox(el, '', key, 'o3-wood', 'wood', { 'data-o3for': 'act-wood', 'aria-label': '柴' }), o.box, MIN, true);
       }
       if (q(el.parentNode, 'btn-explore')) {
-        const key = loc + ':look'; let o = H.objs[key]; if (!o) { o = grow(lookObj(W, I.look || [st[0] + 2.4, st[1] + 2.4], loc.length * 3 + 1), I.scale); o.key = key; H.objs[key] = o; }
+        const key = loc + ':look', o = campObj(W, loc, 'look', I, st);
         show(o); place(W, hitBox(el, '', key, 'o3-look', 'look', { 'data-o3for': 'btn-explore', 'aria-label': '翻找（探查）' }), o.box, MIN, true);
       }
       if (q(el.parentNode, 'act-track') && !pts.some((p) => p.kind === 'track')) {   // 有獸跡點時，那些點本身就是獸跡
-        const key = loc + ':track0'; let o = H.objs[key];
-        if (!o) { o = grow(prints(W, I.track0 || [st[0] + 1.4, st[1] + 3.6], true), I.scale); o.key = key; H.objs[key] = o; }
+        const key = loc + ':track0', o = campObj(W, loc, 'track0', I, st);
         show(o); place(W, hitBox(el, '', key, 'o3-track', 'track', { 'data-o3for': 'act-track', 'aria-label': '獸跡' }), o.box, 44);
       }
       // 小地點自己的建築（礦戶的矮屋、收料）
@@ -355,7 +385,7 @@
     } else {
       // 鎮上：房子、街上的人、路人
       el.querySelectorAll('.bld[data-testid^=bld-]').forEach((e) => {
-        const id = e.getAttribute('data-testid').slice(4), b = W.boxes[id]; if (!b) return;
+        const id = e.getAttribute('data-testid').slice(4), b = W.boxes[id]; if (!b || (W.A.lay80 && id === 'gate')) return;   // layout80b (D)：80×96 牌樓只是景
         boxObj(W, 'bld:' + id, b, [(b[0] + b[3]) / 2, b[5] + 0.45]); tag(e, 'bld:' + id, 'bld');
       });
       const figs = el.querySelectorAll('.fig[data-a=street]');
@@ -371,12 +401,18 @@
       });
       // 鎮上畫了的東西：井、委託板、鐵匠爐
       objsOn(W, el, A, SD.INTER[W.a] && SD.INTER[W.a].town, seen);
+      // gdtown（layout80b 延後 8）：80×96 灰窯鎮上也畫棚戶 GD-12、稅卡 GD-11 的營地件（位置＝JSON interactables，經 js/stage3d_e3_town.js 寫進 INTER）；
+      // 點擊框與動作在 js/stage3d_e3_camp.js（借那個地點的野外情境，SHL_SITES.atSite）。火只在生的那一處亮（S.fireAt）；燈光用 JSON 既有的 CAMP_GD12／CAMP_GD11，不另加
+      if (A.lay80 && W.a === 'huiyao') ['gd12', 'gd11'].forEach((id) => { const J = (SD.INTER.huiyao || {})[id], sp = A.spots[id]; if (!J || !sp) return;
+        const T3 = H.town3 = H.town3 || {}; T3[id] = {};
+        Object.keys(CAMP).forEach((k) => { const o = show(baked(W, campObj(W, id, k, J, sp.stand), k)), j = J.j3 && J.j3[k]; T3[id][k] = o; if (k === 'fire') { o.set(!!S.fire && S.fireAt === id, 0, false); if (S.fire && S.fireAt === id) H.camp = o; }   // gdtown2：生了火的那一處＝H.camp（fireTick 只動火苗、煙）
+          if (j) { o.box[4] = o.box[1] + j.h; if (!j.cs) o.g.traverse((m) => { if (m.isMesh) m.castShadow = false; }); } }); });   // gdtown2：點擊框高、投不投影照 JSON（v2.0.6 height／cast_shadow）
     }
     // 主角＝探查（捷徑；看得見的入口是翻找處）
     const pe = el.querySelector('.lc-pc');
     if (pe && q(el.parentNode, 'btn-explore')) { tag(pe, 'pc', 'pc'); pe.setAttribute('data-o3for', 'btn-explore'); pe.setAttribute('aria-label', '主角（探查）'); H.objs.pc = H.objs.pc || { meshes: [W.pc], box: null }; }
     // 小地點：從別處看那個坑口／屋子（點＝走過去）；名牌本身也算同一個物件
-    el.querySelectorAll('[data-a=spot]').forEach((b) => {
+    if (!W.A.lay66) el.querySelectorAll('[data-a=spot]').forEach((b) => {   // redoA1：66×54 不再有「點小地點＝走過去」的框
       const id = b.getAttribute('data-v'); if (id === loc) return;
       const J = (SD.INTER[W.a] || {})[id], sb = J && (typeof J.spot === 'string' ? W.boxes[J.spot] : J.spot); if (!sb) return;
       const o = boxObj(W, 'spot:' + id, sb, null); tag(b, o.key, 'spot');
@@ -388,7 +424,7 @@
     (H.cur || []).forEach((o) => { if (seen.indexOf(o) < 0 && o.g) o.g.visible = false; });
     H.cur = seen;
     rings(W, seen.concat(H.extra || []));   // extra：DEV-ART3-f 分區的出口（js/ui_local3d_exit.js）
-    if (!H.camp) { H.fx.smoke.visible = false; W.fireLight.userData.base = 0; W.fireLight.intensity = 0; }
+    if (!H.camp || C.C.town) { if (!H.camp) H.fx.smoke.visible = false; W.fireLight.userData.base = 0; W.fireLight.intensity = 0; }   // gdtown2：鎮上的營火不開 W.fireLight／uP1（燈光只有 JSON 的 CAMP 燈烘進 uLamp）
     // 重畫之後：還停在同一個東西上就把小卡補回來
     if (HLEL && !HLEL.isConnected) { const k = HLEL.getAttribute('data-o3'), n = k && el.querySelector('[data-o3="' + k + '"]'); HLEL = null; if (n && (n.matches(':hover') || n === document.activeElement)) hover(n); else hover(null); }
     if (MENU && !MENU.isConnected) MENU = null;

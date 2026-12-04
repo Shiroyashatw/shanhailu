@@ -110,13 +110,13 @@ const walkPaths = (page) => page.evaluate(() => new Promise((res) => {
 
   // ===== §6 手算例（AC-D2） =====
   const cases = [
-    // [鎮, P, Geff, 預期 Nnamed, 預期 Nanon]（SPEC-01 §6 手算）
-    ['huiyao', 80, 1, 3, 6], ['huiyao', 20, 1, 3, 2],
-    ['huiyao', 80, 2, 3, 5], ['huiyao', 20, 2, 3, 2],
+    // [鎮, P, Geff, 預期 Nnamed, 預期 Nanon]（SPEC-01 §6 手算；redoA1-6 拿掉說書人、乞兒後灰窯 Nnamed＝1：P=80 時 min(8, 10−1−Geff)）
+    ['huiyao', 80, 1, 1, 8], ['huiyao', 20, 1, 1, 2],
+    ['huiyao', 80, 2, 1, 7], ['huiyao', 20, 2, 1, 2],
     ['duyin', 80, 3, 1, 6], ['duyin', 20, 3, 1, 2],
   ];
   const got = {};
-  await page.evaluate(() => window.SHL._debug.season(false)); // DEV-SEASON-2：開局春天白天老礦工在下礦（作息），手算例照三名有職位者，這一段季節關掉
+  await page.evaluate(() => window.SHL._debug.season(false)); // DEV-SEASON-2：開局春天白天老礦工在下礦（作息），手算例照有職位者人數（灰窯只剩老礦工），這一段季節關掉
   for (const [loc, P, Geff, named, anon] of cases) {
     const r = await setTown(page, loc, P, Geff);
     got[loc + P + '_' + Geff] = r;
@@ -126,8 +126,8 @@ const walkPaths = (page) => page.evaluate(() => new Promise((res) => {
       r.anon === anon && r.patrol === Geff && r.named === named && r.onScreen <= 10 && r.onScreen === named + Geff + anon, r);
   }
   const ratio = (a, b) => got[a].anon / got[b].anon;
-  check('[AC-D2] 灰窯 Geff=1：P=20 與 P=80 路人 2 vs 6（比 3 倍，≥ 2）', got.huiyao20_1.anon === 2 && got.huiyao80_1.anon === 6 && ratio('huiyao80_1', 'huiyao20_1') >= 2, { lo: got.huiyao20_1.anon, hi: got.huiyao80_1.anon, ratio: ratio('huiyao80_1', 'huiyao20_1') });
-  check('[AC-D2] 灰窯 Geff=2：2 vs 5（比 2.5 倍，仍 ≥ 2）', ratio('huiyao80_2', 'huiyao20_2') === 2.5, ratio('huiyao80_2', 'huiyao20_2'));
+  check('[AC-D2] 灰窯 Geff=1：P=20 與 P=80 路人 2 vs 8（比 4 倍，≥ 2）', got.huiyao20_1.anon === 2 && got.huiyao80_1.anon === 8 && ratio('huiyao80_1', 'huiyao20_1') >= 2, { lo: got.huiyao20_1.anon, hi: got.huiyao80_1.anon, ratio: ratio('huiyao80_1', 'huiyao20_1') });
+  check('[AC-D2] 灰窯 Geff=2：2 vs 7（比 3.5 倍，仍 ≥ 2）', ratio('huiyao80_2', 'huiyao20_2') === 3.5, ratio('huiyao80_2', 'huiyao20_2'));
   check('[AC-D2] 渡陰 Geff=3、Nnamed=1：2 vs 6（3 倍）', ratio('duyin80_3', 'duyin20_3') === 3, ratio('duyin80_3', 'duyin20_3'));
 
   // ===== 掃全域：P 0–100、Geff 0–3，兩鎮同屏活動 NPC 恆 ≤ 10、巡邏人數＝Geff =====
@@ -163,7 +163,7 @@ const walkPaths = (page) => page.evaluate(() => new Promise((res) => {
   // 最慢走動者 16px/s → 3 秒約 48px；只有步伐上下 1px 抖動時累計 ≤ 約 12px；門檻 30px 介於兩者之間。
   const walks = await walkPaths(page);
   check('[走動] 灰窯巡邏 3 秒內累計路程 > ' + MIN_PATH + 'px（不是靜止立繪）', walks.length && walks[0].kind === 'patrol' && walks[0].path > MIN_PATH, walks[0]);
-  check('[走動] 灰窯 7 個走動者 3 秒內每人累計路程都 > ' + MIN_PATH + 'px', walks.length === 7 && walks.every((w) => w.path > MIN_PATH), walks.map((w) => w.path + 'px/' + w.distinct + '點'));
+  check('[走動] 灰窯 9 個走動者 3 秒內每人累計路程都 > ' + MIN_PATH + 'px', walks.length === 9 && walks.every((w) => w.path > MIN_PATH), walks.map((w) => w.path + 'px/' + w.distinct + '點'));
   // 負向檢查：另開一頁，只在測試頁把第 4 個走動者的路線屬性改壞（walkerStyle 回空 → 原地不動），同一斷言必須抓到它且只抓到它
   {
     const neg = await ctx.newPage();
@@ -172,7 +172,7 @@ const walkPaths = (page) => page.evaluate(() => new Promise((res) => {
     await neg.waitForTimeout(200); // 等 rAF 套用凍結後的位置，再開始取樣
     const nw = await walkPaths(neg);
     const caught = nw.map((w, i) => (w.path > MIN_PATH ? -1 : i)).filter((i) => i >= 0);
-    check('[走動・負向] 測試頁凍結第 4 個走動者，3 秒累計路程斷言只抓到它（其餘 6 人照走）', nw.length === 7 && caught.length === 1 && caught[0] === 3, nw.map((w) => w.path));
+    check('[走動・負向] 測試頁凍結第 4 個走動者，3 秒累計路程斷言只抓到它（其餘 8 人照走）', nw.length === 9 && caught.length === 1 && caught[0] === 3, nw.map((w) => w.path));
     await neg.close();
   }
   const inPlan = await page.evaluate(() => {
@@ -197,9 +197,9 @@ const walkPaths = (page) => page.evaluate(() => new Promise((res) => {
     return out;
   });
   check('[不擋點擊] 走動者 pointer-events:none，有職位者與建築中心點都點得到', Object.values(clickable).every(Boolean), clickable);
-  await page.click('[data-testid=npc-np_aman]');
+  await page.click('[data-testid=npc-np_miner]');   // redoA1-6：原本點阿滿（乞兒已拿掉），改點老礦工（這一段季節關著，他在街上）
   await page.waitForSelector('[data-testid=street-dialog]');
-  check('[不擋點擊] 點阿滿開對話框；走動者照樣在（對話框蓋在上面）', await page.evaluate(() => document.querySelectorAll('.walker').length === 7 && getComputedStyle(document.querySelector('.sdlg')).zIndex > getComputedStyle(document.querySelector('.walkers')).zIndex));
+  check('[不擋點擊] 點老礦工開對話框；走動者照樣在（對話框蓋在上面）', await page.evaluate(() => document.querySelectorAll('.walker').length === 9 && getComputedStyle(document.querySelector('.sdlg')).zIndex > getComputedStyle(document.querySelector('.walkers')).zIndex));
   await page.click('[data-testid=btn-street-close]');
   const inside = await page.evaluate(() => { const G = window.SHL; G.setTab('hy_inn'); const n = document.querySelectorAll('.walker').length; G.setTab(null); return n; });
   check('[範圍] 進建築內沒有走動者', inside === 0, inside);
@@ -213,8 +213,8 @@ const walkPaths = (page) => page.evaluate(() => new Promise((res) => {
     const t = S.world.towns.huiyao; const c = G.crowd('huiyao');
     return { P: t.P, Geff: t.Geff, c, dom: document.querySelectorAll('.walker.anon').length, pat: document.querySelectorAll('.walker.patrol').length };
   });
-  check('[日結] 過一天後街上路人＝min(round(P/10), 10−3−Geff)、巡邏＝Geff（用日結後的值）',
-    day.dom === Math.min(Math.round(day.P / 10), 10 - 3 - day.Geff) && day.pat === day.Geff, day);
+  check('[日結] 過一天後街上路人＝min(round(P/10), 10−1−Geff)、巡邏＝Geff（用日結後的值）',
+    day.dom === Math.min(Math.round(day.P / 10), 10 - 1 - day.Geff) && day.pat === day.Geff, day);
 
   // ===== AC-J6：十個活動 NPC 同屏影格不低於現況 =====
   const fps = async (q) => {
@@ -231,10 +231,10 @@ const walkPaths = (page) => page.evaluate(() => new Promise((res) => {
       requestAnimationFrame(f);
     }));
   };
-  const fBase = await fps('&walk=0'); // 現況：DEV-03 前，只有 3 名有職位者
-  const fNew = await fps('');         // 本包：3 有職位者 + 1 巡邏 + 6 路人 = 10
+  const fBase = await fps('&walk=0'); // 現況：DEV-03 前，只有有職位者（redoA1-6 後灰窯只剩老礦工 1 名）
+  const fNew = await fps('');         // 本包：1 有職位者 + 1 巡邏 + 8 路人 = 10
   check('[AC-J6] 十個活動 NPC 同屏（灰窯 P=80、Geff=1）影格不低於現況（容差 5%，無 >50ms 長幀）',
-    fNew.onScreen === 10 && fBase.onScreen === 3 && fNew.fps >= fBase.fps * 0.95 && fNew.long === 0, { base: fBase, dev03: fNew });
+    fNew.onScreen === 10 && fBase.onScreen === 1 && fNew.fps >= fBase.fps * 0.95 && fNew.long === 0, { base: fBase, dev03: fNew });
 
   // ===== 截圖（1280×720；本包無對應 UI 草稿，對照現況三欄殼） =====
   await fresh(page, base);
@@ -261,7 +261,7 @@ const walkPaths = (page) => page.evaluate(() => new Promise((res) => {
     const hr = document.querySelector('[data-testid=head-risk]'); const tier = D.WILDS.chakou.risk;
     return { town, tier, head: hr && hr.textContent, rk: hr && hr.classList.contains('rk' + D.TIME.RISK_TIERS.indexOf(tier)), walkers: document.querySelectorAll('.walker').length };
   });
-  check('[合併後] 街景右欄名字（DEV-01b）＝S.name，走動者照樣在', merged.town.name && merged.town.shown === merged.town.name && merged.town.walkers === 7, merged.town);
+  check('[合併後] 街景右欄名字（DEV-01b）＝S.name，走動者照樣在', merged.town.name && merged.town.shown === merged.town.name && merged.town.walkers === 9, merged.town);
   check('[合併後] 出鎮到荒野：標頭險級（DEV-02 四檔色 rk0–rk3）與 riskTier 一致，荒野無走動者', merged.head === '風險 ' + merged.tier && merged.rk && merged.walkers === 0, merged);
   await shot(page, 'dev03-07-wild-head-risk-chakou.png');
 

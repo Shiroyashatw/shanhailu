@@ -1,0 +1,45 @@
+1% low 調查：逐幀紀錄（每個 rAF 間隔、那個間隔裡 draw() 的 CPU 毫秒、陰影圖重畫次數、textures 數變化、JS heap 變化、排版 layout() 次數）
+
+[be93681（第一輪 HEAD） 第 1 次] 幀數 750、幀間隔中位數 33.3 ms、draw() 中位數 1.3 ms；最慢 8 幀：
+  間隔 50.1 ms：draw 1 次共 1.6 ms、陰影重畫 0、textures 變化 0、heap 變化 0 KB
+  間隔 50 ms：draw 1 次共 1.2 ms、陰影重畫 0、textures 變化 0、heap 變化 0 KB
+  間隔 50 ms：draw 1 次共 2 ms、陰影重畫 0、textures 變化 0、heap 變化 0 KB
+  間隔 50 ms：draw 1 次共 1.3 ms、陰影重畫 0、textures 變化 0、heap 變化 0 KB
+  間隔 50 ms：draw 1 次共 1.8 ms、陰影重畫 0、textures 變化 0、heap 變化 0 KB
+  間隔 49.9 ms：draw 1 次共 1.5 ms、陰影重畫 0、textures 變化 0、heap 變化 0 KB
+  間隔 33.5 ms：draw 1 次共 1.7 ms、陰影重畫 0、textures 變化 0、heap 變化 0 KB
+  間隔 33.5 ms：draw 1 次共 1.8 ms、陰影重畫 0、textures 變化 0、heap 變化 0 KB
+  歸類：draw 0 次 0、一個間隔裡 draw ≥2 次 0、有陰影重畫 0、有貼圖上傳 0、heap 掉 >256 KB（GC）0；全段陰影重畫 0 次、textures 變化 0
+
+[be93681（第一輪 HEAD） 第 2 次] 幀數 753、幀間隔中位數 33.3 ms、draw() 中位數 1.2 ms；最慢 8 幀：
+  間隔 83.4 ms：draw 1 次共 1.3 ms、陰影重畫 0、textures 變化 0、heap 變化 0 KB
+  間隔 50 ms：draw 1 次共 1.4 ms、陰影重畫 0、textures 變化 0、heap 變化 0 KB
+  間隔 50 ms：draw 1 次共 1.5 ms、陰影重畫 0、textures 變化 0、heap 變化 0 KB
+  間隔 50 ms：draw 1 次共 1.7 ms、陰影重畫 0、textures 變化 0、heap 變化 0 KB
+  間隔 50 ms：draw 1 次共 1.2 ms、陰影重畫 0、textures 變化 0、heap 變化 0 KB
+  間隔 50 ms：draw 1 次共 1.5 ms、陰影重畫 0、textures 變化 0、heap 變化 0 KB
+  間隔 50 ms：draw 1 次共 3.1 ms、陰影重畫 0、textures 變化 0、heap 變化 0 KB
+  間隔 50 ms：draw 1 次共 1.8 ms、陰影重畫 0、textures 變化 0、heap 變化 0 KB
+  歸類：draw 0 次 0、一個間隔裡 draw ≥2 次 0、有陰影重畫 0、有貼圖上傳 0、heap 掉 >256 KB（GC）0；全段陰影重畫 0 次、textures 變化 0
+
+[HEAD（第二輪） 第 1 次] 幀數 780、幀間隔中位數 33.3 ms、draw() 中位數 1.7 ms；最慢 8 幀：
+  間隔 50.1 ms：draw 1 次共 2.9 ms、陰影重畫 0、textures 變化 0、heap 變化 0 KB
+  間隔 50.1 ms：draw 1 次共 3.2 ms、陰影重畫 0、textures 變化 0、heap 變化 0 KB
+  間隔 50.1 ms：draw 1 次共 1.7 ms、陰影重畫 0、textures 變化 0、heap 變化 0 KB
+  間隔 50 ms：draw 1 次共 5.9 ms、陰影重畫 0、textures 變化 0、heap 變化 0 KB
+  間隔 50 ms：draw 1 次共 1.5 ms、陰影重畫 0、textures 變化 0、heap 變化 0 KB
+  間隔 49.9 ms：draw 1 次共 1.1 ms、陰影重畫 0、textures 變化 0、heap 變化 0 KB
+  間隔 33.5 ms：draw 1 次共 0.8 ms、陰影重畫 0、textures 變化 0、heap 變化 0 KB
+  間隔 33.5 ms：draw 1 次共 3.1 ms、陰影重畫 0、textures 變化 0、heap 變化 0 KB
+  歸類：draw 0 次 0、一個間隔裡 draw ≥2 次 0、有陰影重畫 0、有貼圖上傳 0、heap 掉 >256 KB（GC）0；全段陰影重畫 0 次、textures 變化 6
+
+[HEAD（第二輪） 第 2 次] 幀數 753、幀間隔中位數 33.3 ms、draw() 中位數 1.8 ms；最慢 8 幀：
+  間隔 50.1 ms：draw 1 次共 1.6 ms、陰影重畫 0、textures 變化 0、heap 變化 0 KB
+  間隔 50 ms：draw 1 次共 1.7 ms、陰影重畫 0、textures 變化 0、heap 變化 0 KB
+  間隔 50 ms：draw 1 次共 2.2 ms、陰影重畫 0、textures 變化 0、heap 變化 0 KB
+  間隔 50 ms：draw 1 次共 2.4 ms、陰影重畫 0、textures 變化 0、heap 變化 0 KB
+  間隔 50 ms：draw 1 次共 3.2 ms、陰影重畫 0、textures 變化 0、heap 變化 0 KB
+  間隔 50 ms：draw 1 次共 4.6 ms、陰影重畫 0、textures 變化 0、heap 變化 0 KB
+  間隔 50 ms：draw 1 次共 7.1 ms、陰影重畫 0、textures 變化 0、heap 變化 0 KB
+  間隔 49.9 ms：draw 1 次共 2.7 ms、陰影重畫 0、textures 變化 0、heap 變化 0 KB
+  歸類：draw 0 次 0、一個間隔裡 draw ≥2 次 0、有陰影重畫 0、有貼圖上傳 0、heap 掉 >256 KB（GC）0；全段陰影重畫 0 次、textures 變化 6

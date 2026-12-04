@@ -1,0 +1,13 @@
+大關② 第二輪效能（SwiftShader 無頭 Chromium、1280×720、灰窯鎮白天 10:00；同一台雲端機器、依序量、每組 2 次；量法同 docs/evidence/v2-move/perf.txt）
+
+[be93681（第一輪 HEAD）] 第 1 次：draw calls 50、triangles 10918、textures 59、geometries 103；FPS 平均 37.2、最低 20.0、1% low 21.8；走路中 draw call 最多 67；畫質降級 level 0（DIV 3）
+
+[be93681（第一輪 HEAD）] 第 2 次：draw calls 50、triangles 10918、textures 59、geometries 103；FPS 平均 37.5、最低 12.0、1% low 18.5；走路中 draw call 最多 67；畫質降級 level 0（DIV 3）
+
+[HEAD（第二輪）] 第 1 次：draw calls 52、triangles 10922、textures 61、geometries 104；FPS 平均 38.9、最低 20.0、1% low 21.8；走路中 draw call 最多 69；畫質降級 level 0（DIV 3）
+
+[HEAD（第二輪）] 第 2 次：draw calls 52、triangles 10922、textures 61、geometries 104；FPS 平均 37.4、最低 20.0、1% low 20.0；走路中 draw call 最多 69；畫質降級 level 0（DIV 3）
+
+[探針照常跑：be93681] 畫質降級 level 0（DIV 3）；面板「0（無）」
+
+[探針照常跑：HEAD] 畫質降級 level 0（DIV 3）；面板「0（無）」

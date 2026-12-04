@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="css/bp.css">
 <link rel="stylesheet" href="css/bench.css">
 <link rel="stylesheet" href="css/talk.css">
+<link rel="stylesheet" href="css/trade.css">
 </head>
 <body>
 <div id="app" aria-label="山海錄 灰盒">
@@ -140,6 +141,7 @@
 <script src="js/stage3d_folk.js"></script>
 <script src="js/ui_local3d_hit.js"></script>
 <script src="js/ui_local3d_exit.js"></script>
+<script>if (/[?&]art=3e/.test(location.search)) document.write('<script src="js/stage3d_e3_town.js"><\/script><script src="js/stage3d_e3.js"><\/script><script src="js/stage3d_e3_shop.js"><\/script><script src="js/stage3d_e3_sun.js"><\/script><script src="js/stage3d_e3_hint.js"><\/script><script src="js/stage3d_e3_v2.js"><\/script><script src="js/stage3d_e3_move.js"><\/script><script src="js/stage3d_e3_outside.js"><\/script><script src="js/stage3d_e3_camp.js"><\/script>'); // 第 1 段：只有 ?art=3e 才載入（B2 44×36 佈局；B1 石記鐵鋪掀頂、門三態、階地；B2 鐵鋪室內直接點貨買／偷；v2 前置 2 太陽 4 時段、陰影規則、人物著色；大關⑤ 可互動提示；大關② 時鐘／點地＋WASD／G2；gdtown 棚戶、稅卡的營地件互動）</script>
 <script src="js/stage3d_camp.js"></script>
 <script src="js/stage3d_road.js"></script>
 <script src="js/stage3d_dark.js"></script>
@@ -165,9 +167,11 @@
 <script src="js/bench_data.js"></script>
 <script src="js/bench_draw.js"></script>
 <script src="js/ui_bench.js"></script>
+<script src="js/ui_trade.js"></script>
 <script src="js/ppl_data.js"></script>
 <script src="js/ppl.js"></script>
 <script src="js/ui_talk.js"></script>
 <script src="js/ui.js"></script>
+<script>if (/[?&]fps=1(&|$)/.test(location.search)) document.write('<script src="js/fps_probe.js"><\/script>'); // 量測工具：只有 ?fps=1 才載入</script>
 </body>
 </html>

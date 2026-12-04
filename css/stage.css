@@ -181,7 +181,8 @@
 
 /* DEV-ART3-g 立體場景的互動所見即所得：行動列收成場景右下角的鍵盤小鈕（展開＝原本的行動列，浮在場景下緣）；收穫浮字；露宿漸暗 */
 .btn.o3list { left: 758px; top: 446px; width: 32px; height: 26px; padding: 0; justify-content: center; z-index: 9; background: rgba(16, 15, 12, .72); color: var(--ink-2); border-color: rgba(236, 229, 212, .35); }
-.btn.o3list.on, .btn.o3list:hover { color: #f4d58a; border-color: #c9a24a; }
+:root { --ui-hover-accent: #c9a24a; }   /* 介面按鈕的 hover 強調色（只給介面按鈕；不是場景裡人／貨／門的提示色） */
+.btn.o3list.on, .btn.o3list:hover { color: #f4d58a; border-color: var(--ui-hover-accent); }
 .gbtns.o3c.o3open { top: 384px; left: 3px; width: 750px; flex-wrap: wrap; }
 .wildscene.lc3 ~ .logbox { top: 492px !important; height: 210px !important; }
 .o3pop { position: absolute; z-index: 9; pointer-events: none; padding: 1px 8px; white-space: nowrap; font-size: 13px; font-weight: 700; color: #fff3d0; background: rgba(30, 22, 14, .72); border: 1px solid rgba(244, 213, 138, .6); animation: o3pop 1.6s ease-out forwards; }
@@ -254,3 +255,185 @@
 .isost.in .isoin, .isost.mk .isomk { opacity: 1; }
 .bpbody.lci .isost { background: #1b1d22; border-top: 1px solid var(--line-soft); }
 .bpbody.lci .bpinfo { left: auto; right: 0; width: 300px; border-top: 0; border-left: 1px solid var(--line-soft); background: rgba(19, 18, 16, .88); -webkit-mask-image: none; mask-image: none; }   /* 底下是場景：整欄不淡出（寫不下的行 ui_bp.js after 會拿掉） */
+/* 第 1 段 B1（?art=3e 的正交灰窯鎮，.lc3e）：走路、鏡頭緩動時框與名牌整片平移（js/ui_local3d.js walkLayout）；壓在主角身上的名牌淡掉 */
+.lc3e > .fig, .lc3e > .bld, .lc3e [data-a=spot], .lc3e > .e3g { translate: var(--cx, 0px) var(--cy, 0px); }
+.lc3 > .e3g { position: absolute; cursor: pointer; z-index: 3; }   /* layout80 城外採集點的點擊框（透明） */
+.lc3 > .e3g.done { cursor: default; }
+.lc3 > .e3a6 { position: absolute; left: 50%; top: 56px; transform: translateX(-50%); z-index: 6; pointer-events: none; text-align: center; background: rgba(20, 16, 12, 0.78); border: 1px solid #5a4a36; padding: 8px 16px; transition: opacity 0.6s; }   /* layout80 A6 進場：風味＋系統字分行 */
+.lc3 > .e3a6.out { opacity: 0; }
+.lc3 > .e3a6 .a6-flavor { font-size: 16px; color: #e8dcc4; }
+.lc3 > .e3a6 .a6-save, .lc3 > .e3a6 .a6-travel { font-size: 16px; color: #a89c88; margin-top: 4px; }
+.lc3e [data-a=spot].e3fix { translate: none; }   /* PR #55 複審 N3：所在地的地名牌固定在畫面上緣，不跟鏡頭平移 */
+.lc3e .o3-dodge { opacity: .22; transition: opacity .15s; }
+.lc3e.o3-flat > :not(canvas) { visibility: hidden; }
+/* 第 1 段 B2（?art=3e）石記鐵鋪室內：點擊框層（層次＝優先序：人 → 貨品 → 架子／櫃檯 → 腳下格）、名牌、右鍵選單、HUD 眼睛、「！」、紅暈（js/stage3d_e3_shop.js） */
+.e3-pass { pointer-events: none !important; }
+.e3s { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 6; }
+.e3s > div, .e3s > button { position: absolute; }
+.e3s-floor { z-index: 1; cursor: pointer; }
+.e3s-furn { z-index: 2; cursor: pointer; }
+.e3s-good { z-index: 3; width: 32px; height: 32px; cursor: pointer; box-sizing: border-box; }
+.e3s-good.hl { outline: var(--hl-w) solid var(--hl-goods); outline-offset: 0; box-shadow: 0 0 0 calc(var(--hl-w) * 2) var(--hl-goods-dark); }   /* v2 大關⑤（uiux §9.8）：亮內圈＋深外圈各 1 低解析 px（＝DIV，DIV 3 時 3／6 px，js/stage3d_e3_hint.js 同步 --hl-w）；只在 hover 時畫（P2 全部標示只畫內側 L 角標） */
+.e3s-npc { z-index: 4; cursor: pointer; }
+.e3s-tag { z-index: 7; white-space: nowrap; padding: 6px 10px; font-family: var(--serif); font-size: 16px; line-height: 20px; color: #f6f0e2; background: rgba(30, 24, 18, .92); border: 1px solid rgba(232, 193, 90, .8); pointer-events: none; display: none; text-align: center; }
+/* B2b 大圖彈窗（D 案）：48×24 原圖 2× 顯示（96×48，不糊）；品名 16 px；不接點擊（穿透） */
+.e3s-big { display: block; width: 96px; height: 48px; margin: 0 auto 4px; image-rendering: pixelated; }
+.e3s-pn { font-size: 16px; font-weight: 700; }
+.e3s-peye { font-size: 16px; color: #d8cdb5; margin-top: 2px; }
+.e3s-peye i { display: inline-block; width: 18px; height: 10px; margin-right: 5px; vertical-align: -1px; border-radius: 50%; border-bottom: 3px solid #5fbf6a; }
+.e3s-peye i.open { border: 3px solid #e2553f; background: radial-gradient(circle, #e2553f 0 2px, transparent 3px); }
+/* 視野格（TA vision_overlay：雙色框；琥珀虛線 5／4 段心對準格角） */
+.e3s-visw { z-index: 0; pointer-events: none; }
+.e3s-vis { position: absolute; left: 0; top: 0; pointer-events: none; display: none; overflow: visible; }
+.e3s-vis polygon { fill: none; stroke-linejoin: miter; }
+.e3s-vis .vo { stroke-width: 6; } .e3s-vis .vi { stroke-width: 2; }
+.e3s-vis .v-zhu .vo { stroke: #4a0e08; } .e3s-vis .v-zhu .vi { stroke: #ffc8b8; }
+.e3s-vis .v-amber polygon { stroke-dasharray: 5 4; stroke-dashoffset: 2.5; } .e3s-vis .v-amber .vo { stroke: #3a2200; } .e3s-vis .v-amber .vi { stroke: #ffe08a; }
+.e3s-vis .v-hatch .vf { fill: url(#e3hatch); stroke: none; } .e3s-vis .v-hatch .vo { stroke: #111111; } .e3s-vis .v-hatch .vi { stroke: #f4efe4; }
+.e3s-price.short { color: #e2553f; }
+.e3s-go { font-size: 16px; color: #d8cdb5; }
+.e3s-card { font-size: 16px; color: #d8cdb5; margin-top: 2px; }
+.e3s-target { z-index: 1; pointer-events: none; display: none; }
+.e3s-target polygon { fill: rgba(232, 193, 90, .12); stroke: var(--hl-dest); stroke-width: 3; stroke-dasharray: 9 6; }   /* M6（uiux 9.2.1）：3 px、dash 9／gap 6 */
+.e3s-menu { z-index: 9; display: flex; flex-direction: column; min-width: 150px; white-space: nowrap; background: rgba(24, 19, 14, .95); border: 1px solid rgba(232, 193, 90, .8); }
+.e3s-menu button { font-family: var(--serif); font-size: 16px; line-height: 22px; text-align: left; padding: 4px 10px; color: #f6f0e2; background: none; border: 0; border-bottom: 1px solid rgba(232, 193, 90, .2); cursor: pointer; }
+.e3s-menu button:hover:not([disabled]) { background: rgba(232, 193, 90, .18); }
+.e3s-menu button[disabled] { color: #8a8278; cursor: not-allowed; }
+.e3s-menu em { font-style: normal; color: #e2553f; margin-left: 6px; }
+.e3s-eye { z-index: 8; left: 10px !important; top: 46px; padding: 3px 9px 3px 6px; font-family: var(--serif); font-size: 16px; line-height: 20px; color: #f6f0e2; background: rgba(24, 19, 14, .8); border: 1px solid rgba(120, 180, 120, .7); pointer-events: none; }
+.e3s-eye i { display: inline-block; width: 22px; height: 12px; margin-right: 6px; vertical-align: -1px; border-radius: 50%; border-bottom: 3px solid #5fbf6a; }
+.e3s-eye i.open { border: 3px solid #e2553f; background: radial-gradient(circle, #e2553f 0 3px, transparent 4px); }
+.e3s-eye[data-state=open] { border-color: #e2553f; }
+.e3s-bang { z-index: 8; width: 32px; height: 32px; border-radius: 50%; background: #c23a2a; color: #fff; font: 700 24px/32px var(--serif); text-align: center; pointer-events: none; animation: e3pop .15s ease-out; }
+@keyframes e3pop { from { transform: scale(.3); } to { transform: scale(1); } }
+.e3s-flash { z-index: 8; left: 0; top: 0; width: 796px; height: 520px; pointer-events: none; opacity: 0; box-shadow: inset 0 0 60px 20px rgba(210, 40, 30, .85); }
+.e3s-flash.on { animation: e3flash .4s ease-out; }
+@keyframes e3flash { from { opacity: 1; } to { opacity: 0; } }
+.e3s-put { z-index: 9; white-space: nowrap; font-family: var(--serif); font-size: 16px; padding: 2px 10px; color: #fff; background: #7a2a20; border: 1px solid #e8c15a; cursor: pointer; }
+.e3s .shake { animation: e3shake .12s linear; }
+@keyframes e3shake { 0%, 100% { translate: 0 0; } 25% { translate: -3px 0; } 75% { translate: 3px 0; } }
+.e3s-fly { position: fixed; z-index: 60; width: 32px; height: 32px; image-rendering: pixelated; pointer-events: none; }
+.e3s-coin { position: fixed; z-index: 60; font: 700 15px/18px var(--serif); color: #e2553f; pointer-events: none; animation: e3coin .9s ease-out forwards; }
+@keyframes e3coin { 0% { transform: translateY(0); } 25% { transform: translateY(-8px); } 100% { transform: translateY(-14px); opacity: 0; } }
+
+/* 第 1 段 B2b（只在 ?art=3e）：灰窯鎮 6 棟的面板原地打開——縮成 0.7 倍靠右，左邊與下方看得到街景（版面待 UIUX） */
+.e3-bldwin { position: absolute; right: 0; top: 0; width: 557px; height: 491px; overflow: hidden; z-index: 30; background: #171512; border-left: 2px solid var(--line-soft, #3a342c); border-bottom: 2px solid var(--line-soft, #3a342c); box-shadow: -6px 6px 18px rgba(0,0,0,.6); }
+.e3-bldin { position: absolute; left: 0; top: 0; width: 796px; height: 702px; transform: scale(.7); transform-origin: 0 0; }
+.e3-bldx { position: absolute; right: 6px; top: 6px; z-index: 40; height: 26px; font-weight: 700; }
+.e3-walk { position: absolute; left: 0; top: 0; width: 796px; cursor: pointer; }
+.e3-walkcell { position: absolute; display: none; pointer-events: none; overflow: visible; }
+.e3-walkcell polygon { fill: rgba(240, 230, 200, .14); stroke: var(--hl-dest); stroke-width: 1.5; stroke-dasharray: 5 4; }
+html.art3e .e3-walkcell { overflow: visible; }
+html.art3e .e3-walkcell polygon { fill: none; stroke-width: 3; stroke-dasharray: 9 6; opacity: .6; }   /* P1 答覆 2（R10）：hover 菱形 3 px、dash 9／gap 6、不透明度 0.6、無填色 */
+
+/* ===== v2 大關⑤（只在 ?art=3e：.e3h 層與 .lc3e 才有）：可互動提示 token、P1／P2／P3 標記、NPC 泡泡、游標（js/stage3d_e3_hint.js；規格 uiux §9.3、§9.8、§4）=====
+ * 人／貨／門三組定色＝§9.8（AD 19:53）；--hl-dest、--hl-danger、--hl-void、--p3-base 尚未定色：值為「暫定」，之後只改這裡。
+ * --hl-edge-dark 不再共用一個黑：每組自己的 *-dark。--hl-w＝1 低解析 px（＝DIV），js 每次排版同步；預設 3px。 */
+:root {
+  --hl-w: 3px;
+  --hl-person: #71f4da; --hl-person-dark: #022c23;
+  --hl-goods: #fac6fa;  --hl-goods-dark: #4e044e;
+  --hl-door: var(--hl-goods); --hl-door-dark: var(--hl-goods-dark);
+  --hl-dest: #f4efe4; --hl-dest-dark: #111111;          /* 暫定（等 AD） */
+  --hl-danger: #ff9a8a; --hl-danger-dark: #3a0804;      /* 暫定（等 AD）；本輪沒有用到（左鍵沒有危險動作） */
+  --hl-void: #b8b0a2; --hl-void-dark: #1e1b17;          /* 暫定（等 AD） */
+  --p3-base: var(--hl-person); --p3-base-dark: var(--hl-person-dark);   /* 暫定（等 AD）：P3 人腳下環；貨、門的 P3 用自己那組 */
+}
+.e3h { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 2; pointer-events: none; }   /* 環／角標／門框：在名牌（.fig、.bld 名牌 z 3）與店裡的點擊框層（.e3s z 6）下面 */
+.e3h-bubs { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 5; pointer-events: none; }   /* 泡泡：鎮上在名牌之上、卡片（z 9）／選單（z 10）之下 */
+.e3s > .e3h-bubs { z-index: 8; }   /* 店裡：在貨框（z 3）、彈窗（z 7）之上，右鍵選單（z 9）之下 */
+.e3h-bubs * { pointer-events: none; }
+.e3h * { pointer-events: none; }
+.e3h svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.e3h .k-person .o { stroke: var(--hl-person-dark); } .e3h .k-person .i { stroke: var(--hl-person); } .e3h .k-person .f { fill: var(--hl-person); }
+.e3h .k-goods .o { stroke: var(--hl-goods-dark); } .e3h .k-goods .i { stroke: var(--hl-goods); } .e3h .k-goods .f { fill: var(--hl-goods); } .e3h .k-goods .fo { fill: var(--hl-goods-dark); }
+.e3h .k-door .o { stroke: var(--hl-door-dark); } .e3h .k-door .i { stroke: var(--hl-door); } .e3h .k-door .f { fill: var(--hl-door); } .e3h .k-door .fo { fill: var(--hl-door-dark); }
+.e3h .k-p3 .o { stroke: var(--p3-base-dark); } .e3h .k-p3 .i { stroke: var(--p3-base); }
+.e3h .o, .e3h .i { fill: none; }
+.e3h-p3.pulse { animation: e3hpulse var(--hl-pulse, 1s) ease-in-out 1; }
+@keyframes e3hpulse { 0%, 100% { opacity: 1; } 50% { opacity: .6; } }
+.e3h-p2on { position: absolute; right: 10px; top: 46px; padding: 3px 10px; font-family: var(--serif); font-size: 16px; line-height: 22px; color: #f6f0e2; background: rgba(24, 19, 14, .85); border: 1px solid var(--hl-person); display: none; }
+.e3h-p2on.on { display: block; }
+.e3h-bub { position: absolute; width: max-content; max-width: 240px; box-sizing: border-box; padding: 8px 10px; font-family: var(--serif); font-size: 16px; line-height: 22px; color: #f6f0e2; background: rgba(30, 24, 18, .88); border: 1px solid rgba(232, 193, 90, .8); border-radius: 6px; white-space: normal; word-break: break-all; transition: opacity .15s; }
+.e3h-bub .nm { display: block; font-size: 16px; line-height: 22px; color: #e8c15a; }
+.e3h-bub::after { content: ''; position: absolute; left: var(--tx, 50%); top: 100%; margin-left: -6px; border: 6px solid transparent; border-top: 8px solid rgba(232, 193, 90, .8); border-bottom: 0; }
+.e3h-bub[data-side=right]::after { left: -8px; top: var(--ty, 50%); margin: -6px 0 0; border: 6px solid transparent; border-right: 8px solid rgba(232, 193, 90, .8); border-left: 0; }
+.e3h-bub[data-side=left]::after { left: 100%; top: var(--ty, 50%); margin: -6px 0 0; border: 6px solid transparent; border-left: 8px solid rgba(232, 193, 90, .8); border-right: 0; }
+.e3h-bub.out { opacity: 0; }
+.e3h-edge { position: absolute; padding: 2px 8px; font-family: var(--serif); font-size: 16px; line-height: 20px; color: #f6f0e2; background: rgba(30, 24, 18, .88); border: 1px solid rgba(232, 193, 90, .8); white-space: nowrap; }
+/* F4（只在 ?art=3e）：名牌、地標牌、人物說明卡 16 px（PR #55 UIUX 審查） */
+.lc3e .fig > span { height: 24px; font-size: 16px; }   /* 名牌位置（框底＋18）在 js/ui_local3d.js seat() 的 TAGY */
+.lc3e .bld span { top: -28px; height: 26px; font-size: 16px; }
+.lc3e .bld em { font-size: 16px; }
+.lc3e .fig .bmark, .lc3e .bld .bmark { width: 18px; height: 18px; font-size: 16px; }
+.lc3e .spotrow .btn { font-size: 16px; }
+.lc3e .o3card { font-size: 16px; line-height: 22px; }
+.lc3e .o3card b { font-size: 16px; line-height: 22px; }
+
+/* ===== v2 大關②（?art=3e、66×54；js/stage3d_e3_v2.js、js/stage3d_e3_move.js、js/stage3d_e3_shop.js）：顏色只引用 token ===== */
+.e3m { position: absolute; left: 0; top: 0; width: 796px; height: 520px; pointer-events: none; z-index: 7; }
+.e3m-sv { position: absolute; left: 0; top: 0; overflow: visible; }
+.e3m-dest { fill: var(--hl-dest); fill-opacity: .12; stroke: var(--hl-dest); stroke-width: 3; stroke-dasharray: 9 6; }   /* M6：3 px 虛線 dash 9／gap 6；P1 答覆 2：目的地＝不透明度 1.0、填 12% */
+.e3m-dest-o { fill: none; stroke: var(--hl-dest-dark); stroke-width: 9; stroke-linejoin: round; }   /* §9.2.2：虛線外側 3 px 暗外環（9＝3 暗＋3 線＋3 暗，墊在虛線下） */
+.e3m-dest-o.fade { opacity: 0; transition: opacity .15s linear; }
+.e3m-dest.void { stroke: var(--hl-void); }
+.e3m-dest.fade { opacity: 0; transition: opacity .15s linear; }
+.e3m-bad { fill: none; stroke: var(--hl-danger); stroke-width: 3; }   /* M7：不可達閃一次 300 ms（單次，不閃爍） */
+.e3m-lab { position: absolute; display: none; padding: 2px 8px; font-family: var(--serif); font-size: 16px; line-height: 22px; white-space: nowrap; color: #f6f0e2; background: rgba(17, 17, 17, .85); border: 3px dashed var(--hl-dest); }
+.e3m-lab.danger { border-color: var(--hl-danger); color: var(--hl-danger); }
+.e3m-lab.void { border-color: var(--hl-void); color: var(--hl-void); }
+.e3m-kt { position: absolute; display: none; box-sizing: border-box; outline: var(--hl-w) solid var(--hl-goods); box-shadow: 0 0 0 calc(var(--hl-w) * 2) var(--hl-goods-dark); }   /* W4：互動目標＝同 9.3 hover 描邊 */
+.e3m-kt.person { outline-color: var(--hl-person); box-shadow: 0 0 0 calc(var(--hl-w) * 2) var(--hl-person-dark); }
+.e3m-kt.door { outline-color: var(--hl-door); box-shadow: 0 0 0 calc(var(--hl-w) * 2) var(--hl-door-dark); }
+.e3m-ekey { position: absolute; display: none; min-width: 24px; padding: 0 6px; text-align: center; font: bold 16px/24px var(--serif); color: #f6f0e2; background: rgba(17, 17, 17, .9); border: 1px solid #f6f0e2; }   /* W4：「E」鍵位提示 ≥16 px、底板 */
+html.e3-blocked .lc, html.e3-blocked .lc * { cursor: not-allowed !important; }   /* M7：cursor-blocked */
+.e3m-confirm { position: absolute; z-index: 11; box-sizing: border-box; max-width: 260px; min-height: 48px; padding: 6px 8px; background: rgba(24, 19, 14, .95); border: 3px solid var(--hl-danger); font-family: var(--serif); font-size: 16px; line-height: 22px; color: #f6f0e2; pointer-events: auto; }
+.e3m-confirm .t { margin-bottom: 4px; }
+.e3m-confirm .b { display: flex; gap: 8px; }
+.e3m-confirm button { min-width: 96px; min-height: 36px; font-family: var(--serif); font-size: 16px; color: #f6f0e2; background: rgba(60, 40, 30, .9); border: 1px solid #f6f0e2; cursor: pointer; }
+.e3m-confirm button[data-a=ok] { border-color: var(--hl-danger); }
+.e3m-confirm.flash { box-shadow: 0 0 0 4px var(--hl-danger); }
+.e3m-crimebox { position: absolute; z-index: 10; pointer-events: none; box-sizing: border-box; outline: 3px solid var(--hl-danger); box-shadow: 0 0 0 6px var(--hl-danger-dark); }   /* X2：目標框朱色實線 3 px */
+.e3s-good.ready { outline: var(--hl-w) solid var(--hl-goods); outline-offset: 0; box-shadow: 0 0 0 calc(var(--hl-w) * 2) var(--hl-goods-dark); animation: e3ready 1s ease-in-out infinite; }   /* Q10 ready：實線＋1 Hz 透明度脈動 0.7↔1.0（不閃） */
+@keyframes e3ready { 0%, 100% { opacity: 1; } 50% { opacity: .7; } }
+.e3s-ready { position: absolute; z-index: 8; pointer-events: none; padding: 2px 8px; font-family: var(--serif); font-size: 16px; line-height: 22px; white-space: nowrap; color: #f6f0e2; background: rgba(17, 17, 17, .85); border: 3px solid var(--hl-goods); }
+.e3s-menu button.danger { color: var(--hl-danger); }
+.e3s-q { position: absolute; z-index: 8; width: 32px; text-align: center; font: bold 28px/32px var(--serif); color: #f4d58a; text-shadow: 0 0 2px #000, 0 0 2px #000; pointer-events: none; }
+.e3s-q.g2 { transform: scale(1.25); }   /* G2：待證者頭頂「？」放大 1.25× */
+.lc.e3m-g2on [data-testid=stage3d] { filter: saturate(.85); }   /* G2：場景去飽和 15%（整張畫布；未做「不蓋目標與待證者」的遮罩，PR 已列） */
+.e3m-g2 { position: absolute; left: 0; top: 0; width: 796px; height: 520px; z-index: 12; pointer-events: none; }
+.e3m-g2 .bar { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); box-sizing: border-box; width: 480px; min-height: 56px; padding: 6px 8px; background: rgba(24, 19, 14, .96); border: 2px solid var(--hl-danger); pointer-events: auto; font-family: var(--serif); color: #f6f0e2; }
+.e3m-g2 .tt { display: flex; gap: 12px; align-items: baseline; font-size: 16px; line-height: 22px; margin-bottom: 4px; }
+.e3m-g2 .tt b { font-size: 16px; color: var(--hl-danger); }
+.e3m-g2 .bs { display: flex; gap: 8px; }
+.e3m-g2 .bs button { width: 144px; min-height: 40px; font-family: var(--serif); font-size: 16px; line-height: 20px; color: #f6f0e2; background: rgba(60, 40, 30, .9); border: 1px solid #f6f0e2; cursor: pointer; }
+.e3m-g2 .bs button.off { color: var(--hl-void); border-color: var(--hl-void); cursor: not-allowed; }
+.e3m-g2 .bs button small { display: block; font-size: 16px; line-height: 20px; color: var(--hl-void); }
+.e3m-g2 .pv { position: absolute; left: 50%; bottom: 140px; transform: translateX(-50%); display: none; padding: 2px 8px; font-family: var(--serif); font-size: 16px; line-height: 22px; white-space: nowrap; color: #f6f0e2; background: rgba(17, 17, 17, .9); }
+.e3m-g2 .e3m-g2path { position: absolute; left: 0; top: 0; display: none; overflow: visible; }
+.e3m-g2.prev .pv, .e3m-g2.prev .e3m-g2path { display: block; }
+.e3m-g2path line { stroke: var(--hl-dest); stroke-width: 3; }
+.e3m-g2path line.half { stroke-dasharray: 3 3; }   /* 經過半擋格的那段改斜線（虛） */
+.e3m-g2path .dest { fill: none; stroke: var(--hl-dest); stroke-width: 3; }
+.e3m-g2path .foot { font-size: 16px; text-anchor: middle; }
+.e3v-edge { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 13; pointer-events: none; box-shadow: inset 0 0 0 6px var(--hl-dest); opacity: 0; }
+.e3v-edge.on { opacity: 1; }   /* 慢動作切換那一刻邊框閃 150 ms */
+.e3v-pause { position: absolute; left: 50%; top: 76px; transform: translateX(-50%); z-index: 13; padding: 2px 12px; font: 16px/24px var(--serif); color: #f6f0e2; background: rgba(17, 17, 17, .9); border: 1px solid #f6f0e2; pointer-events: none; }
+/* PR #55 快速複審 N1（併入大關②；只在 ?art=3e：html.art3e 由 js/stage3d_e3_town.js 加）：場景名 15→16、副標／離開・地圖／動作清單鈕 12→16，按鈕高 ≥32 */
+html.art3e .plan .pname2 { font-size: 16px; height: 32px; }
+/* R6（PR #58 UIUX 第一輪）：鎮上舊右鍵選單、說明卡、浮標、出口牌在 3e 下 ≥16 px、選單項高 ≥32、項間距 4 */
+html.art3e .o3menu { gap: 4px; }
+html.art3e .o3menu .o3mi { font-size: 16px; min-height: 32px; height: auto; }
+html.art3e .o3menu .o3mh, html.art3e .o3menu .o3mi i, html.art3e .o3menu .o3mi small { font-size: 16px; line-height: 20px; }   /* 選單標題、分組字、說明字（10／14 px）一併 16 */
+html.art3e .o3card b, html.art3e .o3pop, html.art3e .lc3exl { font-size: 16px; line-height: 22px; }
+/* R2：所在地的地名牌讓不開 hover／目標框／確認條時 150 ms 淡出 */
+.lc3e [data-a=spot].e3fix { transition: opacity .15s linear; }
+.lc3e [data-a=spot].e3fix.e3fade { opacity: 0; pointer-events: none; }
+html.art3e .plan [data-testid=favor-note] { font-size: 16px !important; }
+html.art3e .plan .btn.leave, html.art3e .plan .btn.o3list, html.art3e .plan .gbtns .btn, html.art3e .plan .btn.o3c { font-size: 16px; min-height: 32px; height: auto; }
+html.art3e .plan .btn.leave { height: 32px; }
+html.art3e .plan > div[style*="right:96px"] { right: 114px !important; }   /* N1：「離開・地圖」變 16 px 後變寬（約 102 px），左邊那一列（黑市／扒錢袋、鍵盤小鈕，js/black.js 寫死 right:96px）讓開 */
+/* redoA1（66×54，.lc66）：拿掉命中框上的洋紅／紫色矩形線（貨 hover 的 outline、E 鍵互動目標框）；貨、門改靠提示層的角標／門檻線與 E 小牌。
+ * 小地點（窯工棚戶、灰礦坡稅卡）只剩地標牌：不能點、不走過去、不換場景。 */
+.lc66 .e3s-good.hl, .lc66 .e3m-kt:not(.door) { outline: none; box-shadow: none; }   /* redoA2 (b)／L2：門的 E 目標框＝門框（門的螢幕矩形，js/ui_local3d.js doorBox），留著線 */
+.lc66 .spotrow [data-a=spot], .lc66 .o3-spot { pointer-events: none; cursor: default; }

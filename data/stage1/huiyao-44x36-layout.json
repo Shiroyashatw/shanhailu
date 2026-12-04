@@ -1,0 +1,2849 @@
+{
+ "schema": "shl.layout.v1",
+ "version": "1.1.0",
+ "generated": "2026-12-02 17:3x TA（UIUX U1–U13、AD A1–A7 套用）",
+ "basis": [
+  "/workspace/shanhailu_review_mockups/gridmap/NOTES.md:387-480",
+  ".../src/hy_layout.py",
+  ".../src/gen_huiyao.py",
+  ".../src/gen_huiyao_leg.py"
+ ],
+ "coords": {
+  "grid": "c 往東(+x)、r 往南(+z)；44×36",
+  "world": "x=c-22, z=r-18（格西北角）；格中心 (c-21.5, r-17.5)；y 往上；1 格=1 單位",
+  "level_h": 0.54,
+  "wall_h": 2.61,
+  "ground": {
+   "c0": -8,
+   "r0": -8,
+   "w": 60,
+   "d": 52
+  }
+ },
+ "buildings": [
+  {
+   "id": "hy_market",
+   "draft_id": "market",
+   "gd": "GD-02",
+   "name": "天星分號",
+   "type": "A",
+   "footprint": {
+    "c0": 7,
+    "r0": 11,
+    "w": 5,
+    "d": 4
+   },
+   "world_min": [
+    -15,
+    -7
+   ],
+   "world_max": [
+    -10,
+    -3
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "floors": 1,
+   "wall_h": 2.61,
+   "facing": "S",
+   "rotY_deg": 0,
+   "door": {
+    "side": "S",
+    "off_draft": 9.5,
+    "snapped_to_cell": false,
+    "cell_inside": [
+     9,
+     14
+    ],
+    "cell_front": [
+     9,
+     15
+    ],
+    "cell_front_out": [
+     9,
+     16
+    ],
+    "world_center": [
+     -12.5,
+     -3
+    ],
+    "clear_width": 1.0,
+    "height": 2.07,
+    "leaf_thick": 0.06,
+    "hinge": "W",
+    "states_deg": {
+     "closed": 0,
+     "half": 50,
+     "open": 100
+    }
+   },
+   "wall_mat": "wood",
+   "roof": "overhang",
+   "tile": "tile",
+   "roof_lift": false,
+   "interior": "留位（第 1 段不做室內）",
+   "back_door": {
+    "side": "N",
+    "cell_inside": [
+     9,
+     11
+    ],
+    "cell_front": [
+     9,
+     10
+    ],
+    "marker": "▼ 16×16，6 格內或已知時顯示"
+   },
+   "src": "UIUX 草稿 hy_layout.py:6-15；外觀 stage3d_data.js:105-112"
+  },
+  {
+   "id": "hy_board",
+   "draft_id": "board",
+   "gd": "GD-06",
+   "name": "鎮衙",
+   "type": "B",
+   "footprint": {
+    "c0": 17,
+    "r0": 11,
+    "w": 6,
+    "d": 4
+   },
+   "world_min": [
+    -5,
+    -7
+   ],
+   "world_max": [
+    1,
+    -3
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "floors": 1,
+   "wall_h": 2.61,
+   "facing": "S",
+   "rotY_deg": 0,
+   "door": {
+    "side": "S",
+    "off_draft": 20.0,
+    "snapped_to_cell": true,
+    "cell_inside": [
+     20,
+     14
+    ],
+    "cell_front": [
+     20,
+     15
+    ],
+    "cell_front_out": [
+     20,
+     16
+    ],
+    "world_center": [
+     -1.5,
+     -3
+    ],
+    "clear_width": 1.0,
+    "height": 2.07,
+    "leaf_thick": 0.06,
+    "hinge": "W",
+    "states_deg": {
+     "closed": 0,
+     "half": 50,
+     "open": 100
+    }
+   },
+   "wall_mat": "plaster",
+   "roof": "xieshan",
+   "tile": "tile",
+   "roof_lift": false,
+   "interior": "B-scene（第 2 段）",
+   "back_door": null,
+   "src": "UIUX 草稿 hy_layout.py:6-15；外觀 stage3d_data.js:105-112"
+  },
+  {
+   "id": "hy_inn",
+   "draft_id": "inn",
+   "gd": "GD-03",
+   "name": "老窯客棧",
+   "type": "B",
+   "footprint": {
+    "c0": 31,
+    "r0": 11,
+    "w": 6,
+    "d": 5
+   },
+   "world_min": [
+    9,
+    -7
+   ],
+   "world_max": [
+    15,
+    -2
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "floors": 2,
+   "wall_h": 5.22,
+   "facing": "S",
+   "rotY_deg": 0,
+   "door": {
+    "side": "S",
+    "off_draft": 34.0,
+    "snapped_to_cell": true,
+    "cell_inside": [
+     34,
+     15
+    ],
+    "cell_front": [
+     34,
+     16
+    ],
+    "cell_front_out": [
+     34,
+     17
+    ],
+    "world_center": [
+     12.5,
+     -2
+    ],
+    "clear_width": 1.0,
+    "height": 2.07,
+    "leaf_thick": 0.06,
+    "hinge": "W",
+    "states_deg": {
+     "closed": 0,
+     "half": 50,
+     "open": 100
+    }
+   },
+   "wall_mat": "plaster",
+   "roof": "skirt",
+   "tile": "tile",
+   "roof_lift": false,
+   "interior": "B-scene（第 2 段）",
+   "back_door": null,
+   "src": "UIUX 草稿 hy_layout.py:6-15；外觀 stage3d_data.js:105-112"
+  },
+  {
+   "id": "hy_shrine",
+   "draft_id": "shrine",
+   "gd": "GD-07",
+   "name": "窯神廟",
+   "type": "A",
+   "footprint": {
+    "c0": 8,
+    "r0": 21,
+    "w": 4,
+    "d": 3
+   },
+   "world_min": [
+    -14,
+    3
+   ],
+   "world_max": [
+    -10,
+    6
+   ],
+   "level": 1,
+   "base_y": 0.54,
+   "floors": 1,
+   "wall_h": 2.61,
+   "facing": "E",
+   "rotY_deg": 90,
+   "door": {
+    "side": "E",
+    "off_draft": 22.5,
+    "snapped_to_cell": false,
+    "cell_inside": [
+     11,
+     22
+    ],
+    "cell_front": [
+     12,
+     22
+    ],
+    "cell_front_out": [
+     13,
+     22
+    ],
+    "world_center": [
+     -10,
+     4.5
+    ],
+    "clear_width": 1.0,
+    "height": 2.07,
+    "leaf_thick": 0.06,
+    "hinge": "N",
+    "states_deg": {
+     "closed": 0,
+     "half": 50,
+     "open": 100
+    }
+   },
+   "wall_mat": "red",
+   "roof": "hip",
+   "tile": "clay",
+   "roof_lift": false,
+   "interior": "留位（第 1 段不做室內）",
+   "back_door": null,
+   "src": "UIUX 草稿 hy_layout.py:6-15；外觀 stage3d_data.js:105-112"
+  },
+  {
+   "id": "hy_relief",
+   "draft_id": "relief",
+   "gd": "GD-08",
+   "name": "灰窯救苦棚",
+   "type": "A",
+   "footprint": {
+    "c0": 8,
+    "r0": 25,
+    "w": 4,
+    "d": 3
+   },
+   "world_min": [
+    -14,
+    7
+   ],
+   "world_max": [
+    -10,
+    10
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "floors": 1,
+   "wall_h": 2.61,
+   "facing": "E",
+   "rotY_deg": 90,
+   "door": {
+    "side": "E",
+    "off_draft": 26.5,
+    "snapped_to_cell": false,
+    "cell_inside": [
+     11,
+     26
+    ],
+    "cell_front": [
+     12,
+     26
+    ],
+    "cell_front_out": [
+     13,
+     26
+    ],
+    "world_center": [
+     -10,
+     8.5
+    ],
+    "clear_width": 1.0,
+    "height": 2.07,
+    "leaf_thick": 0.06,
+    "hinge": "N",
+    "states_deg": {
+     "closed": 0,
+     "half": 50,
+     "open": 100
+    }
+   },
+   "wall_mat": "mud",
+   "roof": "thatch",
+   "tile": "thatch",
+   "roof_lift": false,
+   "interior": "留位（第 1 段不做室內）",
+   "back_door": null,
+   "src": "UIUX 草稿 hy_layout.py:6-15；外觀 stage3d_data.js:105-112"
+  },
+  {
+   "id": "hy_smith",
+   "draft_id": "smith",
+   "gd": "GD-05",
+   "name": "石記鐵鋪",
+   "type": "A",
+   "footprint": {
+    "c0": 31,
+    "r0": 21,
+    "w": 5,
+    "d": 4
+   },
+   "world_min": [
+    9,
+    3
+   ],
+   "world_max": [
+    14,
+    7
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "floors": 1,
+   "wall_h": 2.61,
+   "facing": "S",
+   "rotY_deg": 0,
+   "door": {
+    "side": "S",
+    "off_draft": 33.5,
+    "snapped_to_cell": false,
+    "cell_inside": [
+     33,
+     24
+    ],
+    "cell_front": [
+     33,
+     25
+    ],
+    "cell_front_out": [
+     33,
+     26
+    ],
+    "world_center": [
+     11.5,
+     7
+    ],
+    "clear_width": 1.0,
+    "height": 2.07,
+    "leaf_thick": 0.06,
+    "hinge": "E",
+    "states_deg": {
+     "closed": 0,
+     "half": 50,
+     "open": 100
+    }
+   },
+   "wall_mat": "stone",
+   "roof": "gable",
+   "tile": "plank",
+   "roof_lift": true,
+   "interior": "gd05-smith-interior.json",
+   "back_door": null,
+   "src": "UIUX 草稿 hy_layout.py:6-15；外觀 stage3d_data.js:105-112"
+  },
+  {
+   "id": "hy_apoth",
+   "draft_id": "apoth",
+   "gd": "GD-04",
+   "name": "回春藥鋪",
+   "type": "A",
+   "footprint": {
+    "c0": 7,
+    "r0": 28,
+    "w": 5,
+    "d": 4
+   },
+   "world_min": [
+    -15,
+    10
+   ],
+   "world_max": [
+    -10,
+    14
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "floors": 1,
+   "wall_h": 2.61,
+   "facing": "E",
+   "rotY_deg": 90,
+   "door": {
+    "side": "E",
+    "off_draft": 29.5,
+    "snapped_to_cell": false,
+    "cell_inside": [
+     11,
+     29
+    ],
+    "cell_front": [
+     12,
+     29
+    ],
+    "cell_front_out": [
+     13,
+     29
+    ],
+    "world_center": [
+     -10,
+     11.5
+    ],
+    "clear_width": 1.0,
+    "height": 2.07,
+    "leaf_thick": 0.06,
+    "hinge": "N",
+    "states_deg": {
+     "closed": 0,
+     "half": 50,
+     "open": 100
+    }
+   },
+   "wall_mat": "plaster",
+   "roof": "overhang",
+   "tile": "green",
+   "roof_lift": false,
+   "interior": "留位（第 1 段不做室內）",
+   "back_door": null,
+   "src": "UIUX 草稿 hy_layout.py:6-15；外觀 stage3d_data.js:105-112"
+  },
+  {
+   "id": "hy_leather",
+   "draft_id": "tanner",
+   "gd": "GD-10",
+   "name": "皮匠鋪",
+   "type": "A",
+   "footprint": {
+    "c0": 15,
+    "r0": 28,
+    "w": 4,
+    "d": 3
+   },
+   "world_min": [
+    -7,
+    10
+   ],
+   "world_max": [
+    -3,
+    13
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "floors": 1,
+   "wall_h": 2.61,
+   "facing": "E",
+   "rotY_deg": 90,
+   "door": {
+    "side": "E",
+    "off_draft": 29.5,
+    "snapped_to_cell": false,
+    "cell_inside": [
+     18,
+     29
+    ],
+    "cell_front": [
+     19,
+     29
+    ],
+    "cell_front_out": [
+     20,
+     29
+    ],
+    "world_center": [
+     -3,
+     11.5
+    ],
+    "clear_width": 1.0,
+    "height": 2.07,
+    "leaf_thick": 0.06,
+    "hinge": "N",
+    "states_deg": {
+     "closed": 0,
+     "half": 50,
+     "open": 100
+    }
+   },
+   "wall_mat": "mud",
+   "roof": "thatch",
+   "tile": "thatch",
+   "roof_lift": false,
+   "interior": "留位（第 1 段不做室內）",
+   "back_door": null,
+   "src": "UIUX 草稿 hy_layout.py:6-15；外觀 stage3d_data.js:105-112"
+  },
+  {
+   "id": "hy_house_h1",
+   "draft_id": "H1",
+   "gd": null,
+   "name": "民宅（H1）",
+   "type": "A",
+   "footprint": {
+    "c0": 23,
+    "r0": 12,
+    "w": 4,
+    "d": 3
+   },
+   "world_min": [
+    1,
+    -6
+   ],
+   "world_max": [
+    5,
+    -3
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "floors": 1,
+   "wall_h": 2.61,
+   "facing": "S",
+   "rotY_deg": 0,
+   "door": {
+    "side": "S",
+    "off_draft": 24.5,
+    "snapped_to_cell": false,
+    "cell_inside": [
+     24,
+     14
+    ],
+    "cell_front": [
+     24,
+     15
+    ],
+    "cell_front_out": [
+     24,
+     16
+    ],
+    "world_center": [
+     2.5,
+     -3
+    ],
+    "clear_width": 1.0,
+    "height": 2.07,
+    "leaf_thick": 0.06,
+    "hinge": "W",
+    "states_deg": {
+     "closed": 0,
+     "half": 50,
+     "open": 100
+    }
+   },
+   "wall_mat": "mud",
+   "roof": "thatch",
+   "tile": "thatch",
+   "roof_lift": false,
+   "interior": "無室內（佔位民宅，門畫關）",
+   "back_door": null,
+   "note": null,
+   "src": "UIUX 草稿 hy_layout.py:17-22（B 案）；外觀 TA 指定"
+  },
+  {
+   "id": "hy_house_h2",
+   "draft_id": "H2",
+   "gd": null,
+   "name": "民宅（H2）",
+   "type": "A",
+   "footprint": {
+    "c0": 37,
+    "r0": 12,
+    "w": 4,
+    "d": 3
+   },
+   "world_min": [
+    15,
+    -6
+   ],
+   "world_max": [
+    19,
+    -3
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "floors": 1,
+   "wall_h": 2.61,
+   "facing": "S",
+   "rotY_deg": 0,
+   "door": {
+    "side": "S",
+    "off_draft": 38.5,
+    "snapped_to_cell": false,
+    "cell_inside": [
+     38,
+     14
+    ],
+    "cell_front": [
+     38,
+     15
+    ],
+    "cell_front_out": [
+     38,
+     16
+    ],
+    "world_center": [
+     16.5,
+     -3
+    ],
+    "clear_width": 1.0,
+    "height": 2.07,
+    "leaf_thick": 0.06,
+    "hinge": "W",
+    "states_deg": {
+     "closed": 0,
+     "half": 50,
+     "open": 100
+    }
+   },
+   "wall_mat": "plaster",
+   "roof": "gable",
+   "tile": "tile",
+   "roof_lift": false,
+   "interior": "無室內（佔位民宅，門畫關）",
+   "back_door": null,
+   "note": null,
+   "src": "UIUX 草稿 hy_layout.py:17-22（B 案）；外觀 TA 指定"
+  },
+  {
+   "id": "hy_house_h3",
+   "draft_id": "H3",
+   "gd": null,
+   "name": "民宅（H3）",
+   "type": "A",
+   "footprint": {
+    "c0": 15,
+    "r0": 23,
+    "w": 4,
+    "d": 3
+   },
+   "world_min": [
+    -7,
+    5
+   ],
+   "world_max": [
+    -3,
+    8
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "floors": 1,
+   "wall_h": 2.61,
+   "facing": "E",
+   "rotY_deg": 90,
+   "door": {
+    "side": "E",
+    "off_draft": 24.5,
+    "snapped_to_cell": false,
+    "cell_inside": [
+     18,
+     24
+    ],
+    "cell_front": [
+     19,
+     24
+    ],
+    "cell_front_out": [
+     20,
+     24
+    ],
+    "world_center": [
+     -3,
+     6.5
+    ],
+    "clear_width": 1.0,
+    "height": 2.07,
+    "leaf_thick": 0.06,
+    "hinge": "N",
+    "states_deg": {
+     "closed": 0,
+     "half": 50,
+     "open": 100
+    }
+   },
+   "wall_mat": "mud",
+   "roof": "gable",
+   "tile": "thatch",
+   "roof_lift": false,
+   "interior": "無室內（佔位民宅，門畫關）",
+   "back_door": null,
+   "note": null,
+   "src": "UIUX 草稿 hy_layout.py:17-22（B 案）；外觀 TA 指定"
+  },
+  {
+   "id": "hy_house_h4",
+   "draft_id": "H4",
+   "gd": null,
+   "name": "民宅（H4）",
+   "type": "A",
+   "footprint": {
+    "c0": 23,
+    "r0": 22,
+    "w": 4,
+    "d": 3
+   },
+   "world_min": [
+    1,
+    4
+   ],
+   "world_max": [
+    5,
+    7
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "floors": 1,
+   "wall_h": 2.61,
+   "facing": "S",
+   "rotY_deg": 0,
+   "door": {
+    "side": "S",
+    "off_draft": 24.5,
+    "snapped_to_cell": false,
+    "cell_inside": [
+     24,
+     24
+    ],
+    "cell_front": [
+     24,
+     25
+    ],
+    "cell_front_out": [
+     24,
+     26
+    ],
+    "world_center": [
+     2.5,
+     7
+    ],
+    "clear_width": 1.0,
+    "height": 2.07,
+    "leaf_thick": 0.06,
+    "hinge": "W",
+    "states_deg": {
+     "closed": 0,
+     "half": 50,
+     "open": 100
+    }
+   },
+   "wall_mat": "plaster",
+   "roof": "gable",
+   "tile": "tile",
+   "roof_lift": false,
+   "interior": "無室內（佔位民宅，門畫關）",
+   "back_door": null,
+   "note": null,
+   "src": "UIUX 草稿 hy_layout.py:17-22（B 案）；外觀 TA 指定"
+  },
+  {
+   "id": "hy_house_h6",
+   "draft_id": "H6",
+   "gd": null,
+   "name": "民宅（H6）",
+   "type": "A",
+   "footprint": {
+    "c0": 36,
+    "r0": 27,
+    "w": 4,
+    "d": 3
+   },
+   "world_min": [
+    14,
+    9
+   ],
+   "world_max": [
+    18,
+    12
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "floors": 1,
+   "wall_h": 2.61,
+   "facing": "E",
+   "rotY_deg": 90,
+   "door": {
+    "side": "E",
+    "off_draft": 28.5,
+    "snapped_to_cell": false,
+    "cell_inside": [
+     39,
+     28
+    ],
+    "cell_front": [
+     40,
+     28
+    ],
+    "cell_front_out": [
+     41,
+     28
+    ],
+    "world_center": [
+     18,
+     10.5
+    ],
+    "clear_width": 1.0,
+    "height": 2.07,
+    "leaf_thick": 0.06,
+    "hinge": "N",
+    "states_deg": {
+     "closed": 0,
+     "half": 50,
+     "open": 100
+    }
+   },
+   "wall_mat": "stone",
+   "roof": "gable",
+   "tile": "plank",
+   "roof_lift": false,
+   "interior": "無室內（佔位民宅，門畫關）",
+   "back_door": null,
+   "note": "疊加測點：玩家在鐵鋪內時依 (b) 淡到 0.32，不掀頂（NOTES.md:475）",
+   "src": "UIUX 草稿 hy_layout.py:17-22（B 案）；外觀 TA 指定"
+  }
+ ],
+ "terraces": [
+  {
+   "id": "T1",
+   "name": "北坡窯場台地",
+   "c0": 6,
+   "r0": 0,
+   "w": 33,
+   "d": 7,
+   "level": 2
+  },
+  {
+   "id": "T2",
+   "name": "窯神廟台基",
+   "c0": 7,
+   "r0": 20,
+   "w": 5,
+   "d": 5,
+   "level": 1,
+   "edge_treatment": {
+    "src": "UIUX U6（2026-12-02）：13 格可以走不到，但不能看起來像走得到；西側不補石階",
+    "cells": {
+     "railing": [
+      [
+       7,
+       24
+      ],
+      [
+       8,
+       24
+      ],
+      [
+       9,
+       24
+      ],
+      [
+       10,
+       24
+      ],
+      [
+       11,
+       24
+      ],
+      [
+       11,
+       20
+      ]
+     ],
+     "slope": [
+      [
+       7,
+       20
+      ],
+      [
+       7,
+       21
+      ],
+      [
+       7,
+       22
+      ],
+      [
+       7,
+       23
+      ],
+      [
+       8,
+       20
+      ],
+      [
+       9,
+       20
+      ],
+      [
+       10,
+       20
+      ]
+     ]
+    },
+    "rule": "朝鏡頭的南、東外緣做欄杆（高 0.60，≤0.6 不擋視）；背鏡頭的西、北外緣做坡邊（格外側 0.5 由 +1 斜降到地面）。(7,24) 西坡邊＋南欄杆；(11,20) 北坡邊＋東欄杆",
+    "slope_sides": [
+     "W",
+     "N"
+    ],
+    "slope_run": 0.5,
+    "railing_h": 0.6,
+    "railings": [
+     {
+      "side": "S",
+      "from_world": [
+       -14.5,
+       7
+      ],
+      "to_world": [
+       -10,
+       7
+      ]
+     },
+     {
+      "side": "E_n",
+      "from_world": [
+       -10,
+       2.5
+      ],
+      "to_world": [
+       -10,
+       3
+      ]
+     },
+     {
+      "side": "E_s",
+      "from_world": [
+       -10,
+       6
+      ],
+      "to_world": [
+       -10,
+       7
+      ]
+     }
+    ],
+    "body_inset": {
+     "W": 0.5,
+     "N": 0.5
+    },
+    "occupancy_code": "e",
+    "hover": "不出現走格",
+    "sight": "不擋（欄杆 0.60、坡邊 ≤0.54）"
+   }
+  },
+  {
+   "id": "T3",
+   "name": "東南坡",
+   "c0": 33,
+   "r0": 33,
+   "w": 8,
+   "d": 3,
+   "level": 1
+  }
+ ],
+ "stairs": [
+  {
+   "id": "S1",
+   "name": "北柵小門石階",
+   "cells": [
+    [
+     27,
+     7
+    ],
+    [
+     28,
+     7
+    ],
+    [
+     29,
+     7
+    ]
+   ],
+   "level": 1,
+   "connects": [
+    0,
+    2
+   ],
+   "dir": "N",
+   "note": "r7 一階(+1)，往北接 T1(+2)；= 一道兩階石階"
+  },
+  {
+   "id": "S2",
+   "name": "窯神廟台階",
+   "cells": [
+    [
+     12,
+     21
+    ],
+    [
+     12,
+     22
+    ],
+    [
+     12,
+     23
+    ]
+   ],
+   "level": 0.5,
+   "connects": [
+    0,
+    1
+   ],
+   "dir": "W",
+   "note": "窯神廟東門前格 (12,22) 落在台階上"
+  },
+  {
+   "id": "S3",
+   "name": "東南坡台階",
+   "cells": [
+    [
+     32,
+     33
+    ],
+    [
+     32,
+     34
+    ],
+    [
+     32,
+     35
+    ]
+   ],
+   "level": 0.5,
+   "connects": [
+    0,
+    1
+   ],
+   "dir": "E"
+  }
+ ],
+ "streets": {
+  "axis": {
+   "c0": 19,
+   "r0": 15,
+   "w": 4,
+   "d": 21
+  },
+  "main": {
+   "c0": 3,
+   "r0": 17,
+   "w": 38,
+   "d": 3
+  },
+  "L1": {
+   "c0": 12,
+   "r0": 9,
+   "w": 3,
+   "d": 23
+  },
+  "L2": {
+   "c0": 27,
+   "r0": 9,
+   "w": 3,
+   "d": 23
+  },
+  "R1": {
+   "c0": 3,
+   "r0": 9,
+   "w": 38,
+   "d": 2
+  },
+  "S3": {
+   "c0": 23,
+   "r0": 25,
+   "w": 18,
+   "d": 2
+  },
+  "plaza": {
+   "c0": 16,
+   "r0": 15,
+   "w": 10,
+   "d": 7
+  }
+ },
+ "back_lanes": {
+  "R1": {
+   "c0": 3,
+   "r0": 9,
+   "w": 38,
+   "d": 2
+  },
+  "R2": {
+   "c0": 3,
+   "r0": 20,
+   "w": 4,
+   "d": 12
+  },
+  "R3": {
+   "c0": 37,
+   "r0": 20,
+   "w": 4,
+   "d": 6
+  },
+  "R4": {
+   "c0": 23,
+   "r0": 22,
+   "w": 4,
+   "d": 9
+  }
+ },
+ "props": [
+  {
+   "id": "kiln_1",
+   "name": "窯堆",
+   "kind": "kiln",
+   "footprint": {
+    "c0": 10,
+    "r0": 1,
+    "w": 3,
+    "d": 3
+   },
+   "world_min": [
+    -12,
+    -17
+   ],
+   "world_max": [
+    -9,
+    -14
+   ],
+   "level": 2,
+   "base_y": 1.08,
+   "height": 1.6,
+   "blocks_move": true,
+   "facing": "S",
+   "rotY_deg": 0,
+   "mat_slots": {
+    "body": "stone",
+    "top": "ash"
+   },
+   "note": null,
+   "src": "hy_layout.py:32"
+  },
+  {
+   "id": "kiln_2",
+   "name": "窯堆",
+   "kind": "kiln",
+   "footprint": {
+    "c0": 20,
+    "r0": 1,
+    "w": 3,
+    "d": 3
+   },
+   "world_min": [
+    -2,
+    -17
+   ],
+   "world_max": [
+    1,
+    -14
+   ],
+   "level": 2,
+   "base_y": 1.08,
+   "height": 1.6,
+   "blocks_move": true,
+   "facing": "S",
+   "rotY_deg": 0,
+   "mat_slots": {
+    "body": "stone",
+    "top": "ash"
+   },
+   "note": null,
+   "src": "hy_layout.py:32"
+  },
+  {
+   "id": "kiln_3",
+   "name": "窯堆",
+   "kind": "kiln",
+   "footprint": {
+    "c0": 31,
+    "r0": 2,
+    "w": 3,
+    "d": 3
+   },
+   "world_min": [
+    9,
+    -16
+   ],
+   "world_max": [
+    12,
+    -13
+   ],
+   "level": 2,
+   "base_y": 1.08,
+   "height": 1.6,
+   "blocks_move": true,
+   "facing": "S",
+   "rotY_deg": 0,
+   "mat_slots": {
+    "body": "stone",
+    "top": "ash"
+   },
+   "note": null,
+   "src": "hy_layout.py:32"
+  },
+  {
+   "id": "hut_gd12",
+   "name": "窯工棚戶",
+   "kind": "hut",
+   "footprint": {
+    "c0": 3,
+    "r0": 12,
+    "w": 3,
+    "d": 3
+   },
+   "world_min": [
+    -19,
+    -6
+   ],
+   "world_max": [
+    -16,
+    -3
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "height": 2.0,
+   "blocks_move": true,
+   "facing": "S",
+   "rotY_deg": 0,
+   "mat_slots": {
+    "wall": "mud",
+    "roof": "thatch"
+   },
+   "note": "門南 c4（gen_huiyao.py:73 off 4.5）；GD-12",
+   "src": "hy_layout.py:37"
+  },
+  {
+   "id": "taxbooth",
+   "name": "灰窯稅卡（亭）",
+   "kind": "booth",
+   "footprint": {
+    "c0": 38,
+    "r0": 20,
+    "w": 2,
+    "d": 2
+   },
+   "world_min": [
+    16,
+    2
+   ],
+   "world_max": [
+    18,
+    4
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "height": 2.2,
+   "blocks_move": true,
+   "facing": "S",
+   "rotY_deg": 0,
+   "mat_slots": {
+    "body": "wood",
+    "roof": "tile"
+   },
+   "note": "GD-11；差役視野 10 格；名稱「灰窯稅卡」UIUX U5 同意，待本地化編輯確認",
+   "src": "hy_layout.py:37"
+  },
+  {
+   "id": "forgeshed",
+   "name": "石記鐵鋪爐棚（戶外）",
+   "kind": "forgeshed",
+   "footprint": {
+    "c0": 36,
+    "r0": 22,
+    "w": 2,
+    "d": 2
+   },
+   "world_min": [
+    14,
+    4
+   ],
+   "world_max": [
+    16,
+    6
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "height": 1.5,
+   "blocks_move": true,
+   "facing": "S",
+   "rotY_deg": 0,
+   "mat_slots": {
+    "post": "wood",
+    "roof": "plank",
+    "fire": "fire"
+   },
+   "note": "S7 現況可點「鐵匠爐」（stage3d_data.js:255）；不掀頂；FORGE_OUT 光兼照後巷 R3（UIUX U4：兩座爐都留）",
+   "src": "hy_layout.py:37"
+  },
+  {
+   "id": "well",
+   "name": "井",
+   "kind": "well",
+   "footprint": {
+    "c0": 20,
+    "r0": 17,
+    "w": 2,
+    "d": 2
+   },
+   "world_min": [
+    -2,
+    -1
+   ],
+   "world_max": [
+    0,
+    1
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "height": 1.15,
+   "blocks_move": true,
+   "facing": "S",
+   "rotY_deg": 0,
+   "mat_slots": {
+    "body": "stone",
+    "water": "water"
+   },
+   "note": null,
+   "src": "hy_layout.py:37"
+  },
+  {
+   "id": "paifang",
+   "name": "鎮口牌坊",
+   "kind": "gate",
+   "footprint": {
+    "c0": 19,
+    "r0": 32,
+    "w": 4,
+    "d": 1
+   },
+   "world_min": [
+    -3,
+    14
+   ],
+   "world_max": [
+    1,
+    15
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "height": 4.2,
+   "blocks_move": false,
+   "facing": "S",
+   "rotY_deg": 0,
+   "mat_slots": {
+    "post": "wood",
+    "beam": "wood",
+    "sign": "plank"
+   },
+   "note": "柱在格邊 x=-3.0 與 x=+1.0（c19 西緣、c22 東緣），中間 4 格可走；柱高 4.20 擋到主角時只畫主角剪影（ghostOf），不淡出整座牌坊（UIUX U3）",
+   "src": "gen_huiyao.py:119-121"
+  },
+  {
+   "id": "tax_barrier",
+   "name": "稅卡橫木",
+   "kind": "barrier",
+   "footprint": {
+    "c0": 40,
+    "r0": 17,
+    "w": 1,
+    "d": 3
+   },
+   "world_min": [
+    18,
+    -1
+   ],
+   "world_max": [
+    19,
+    2
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "height": 0.9,
+   "blocks_move": true,
+   "facing": "E",
+   "rotY_deg": 90,
+   "mat_slots": {
+    "body": "wood"
+   },
+   "note": null,
+   "src": "gen_huiyao.py:123"
+  },
+  {
+   "id": "notice_board",
+   "name": "委託板（立牌）",
+   "kind": "standee",
+   "footprint": {
+    "c0": 22,
+    "r0": 15,
+    "w": 1,
+    "d": 1
+   },
+   "world_min": [
+    0,
+    -3
+   ],
+   "world_max": [
+    1,
+    -2
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "height": 1.6,
+   "blocks_move": true,
+   "facing": "S",
+   "rotY_deg": 0,
+   "mat_slots": {
+    "board": "plank",
+    "post": "wood"
+   },
+   "note": "GD-06「門口釘著委託板」；(22,15) UIUX U12 同意；自由立牌（A5：向鏡頭傾斜正對）；名牌 16 px 不和鎮衙名牌擠",
+   "src": "TA＋UIUX U12"
+  }
+ ],
+ "fences": [
+  {
+   "id": "F_N",
+   "cells": [
+    [
+     2,
+     8
+    ],
+    [
+     3,
+     8
+    ],
+    [
+     4,
+     8
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     10,
+     8
+    ],
+    [
+     11,
+     8
+    ],
+    [
+     12,
+     8
+    ],
+    [
+     13,
+     8
+    ],
+    [
+     14,
+     8
+    ],
+    [
+     15,
+     8
+    ],
+    [
+     16,
+     8
+    ],
+    [
+     17,
+     8
+    ],
+    [
+     18,
+     8
+    ],
+    [
+     19,
+     8
+    ],
+    [
+     20,
+     8
+    ],
+    [
+     21,
+     8
+    ],
+    [
+     22,
+     8
+    ],
+    [
+     23,
+     8
+    ],
+    [
+     24,
+     8
+    ],
+    [
+     25,
+     8
+    ],
+    [
+     26,
+     8
+    ],
+    [
+     30,
+     8
+    ],
+    [
+     31,
+     8
+    ],
+    [
+     32,
+     8
+    ],
+    [
+     33,
+     8
+    ],
+    [
+     34,
+     8
+    ],
+    [
+     35,
+     8
+    ],
+    [
+     36,
+     8
+    ],
+    [
+     37,
+     8
+    ],
+    [
+     38,
+     8
+    ],
+    [
+     39,
+     8
+    ],
+    [
+     40,
+     8
+    ],
+    [
+     41,
+     8
+    ]
+   ]
+  },
+  {
+   "id": "F_S",
+   "cells": [
+    [
+     2,
+     32
+    ],
+    [
+     3,
+     32
+    ],
+    [
+     4,
+     32
+    ],
+    [
+     5,
+     32
+    ],
+    [
+     6,
+     32
+    ],
+    [
+     7,
+     32
+    ],
+    [
+     8,
+     32
+    ],
+    [
+     9,
+     32
+    ],
+    [
+     10,
+     32
+    ],
+    [
+     11,
+     32
+    ],
+    [
+     12,
+     32
+    ],
+    [
+     13,
+     32
+    ],
+    [
+     14,
+     32
+    ],
+    [
+     15,
+     32
+    ],
+    [
+     16,
+     32
+    ],
+    [
+     17,
+     32
+    ],
+    [
+     18,
+     32
+    ],
+    [
+     23,
+     32
+    ],
+    [
+     24,
+     32
+    ],
+    [
+     25,
+     32
+    ],
+    [
+     26,
+     32
+    ],
+    [
+     27,
+     32
+    ],
+    [
+     28,
+     32
+    ],
+    [
+     29,
+     32
+    ],
+    [
+     30,
+     32
+    ],
+    [
+     31,
+     32
+    ],
+    [
+     32,
+     32
+    ],
+    [
+     33,
+     32
+    ],
+    [
+     34,
+     32
+    ],
+    [
+     35,
+     32
+    ],
+    [
+     36,
+     32
+    ],
+    [
+     37,
+     32
+    ],
+    [
+     38,
+     32
+    ],
+    [
+     39,
+     32
+    ],
+    [
+     40,
+     32
+    ],
+    [
+     41,
+     32
+    ]
+   ]
+  },
+  {
+   "id": "F_W",
+   "cells": [
+    [
+     2,
+     9
+    ],
+    [
+     2,
+     10
+    ],
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     12
+    ],
+    [
+     2,
+     13
+    ],
+    [
+     2,
+     14
+    ],
+    [
+     2,
+     15
+    ],
+    [
+     2,
+     16
+    ],
+    [
+     2,
+     17
+    ],
+    [
+     2,
+     18
+    ],
+    [
+     2,
+     19
+    ],
+    [
+     2,
+     20
+    ],
+    [
+     2,
+     21
+    ],
+    [
+     2,
+     22
+    ],
+    [
+     2,
+     23
+    ],
+    [
+     2,
+     24
+    ],
+    [
+     2,
+     25
+    ],
+    [
+     2,
+     26
+    ],
+    [
+     2,
+     27
+    ],
+    [
+     2,
+     28
+    ],
+    [
+     2,
+     29
+    ],
+    [
+     2,
+     30
+    ],
+    [
+     2,
+     31
+    ]
+   ]
+  },
+  {
+   "id": "F_E",
+   "cells": [
+    [
+     41,
+     9
+    ],
+    [
+     41,
+     10
+    ],
+    [
+     41,
+     11
+    ],
+    [
+     41,
+     12
+    ],
+    [
+     41,
+     13
+    ],
+    [
+     41,
+     14
+    ],
+    [
+     41,
+     15
+    ],
+    [
+     41,
+     16
+    ],
+    [
+     41,
+     17
+    ],
+    [
+     41,
+     18
+    ],
+    [
+     41,
+     19
+    ],
+    [
+     41,
+     20
+    ],
+    [
+     41,
+     21
+    ],
+    [
+     41,
+     22
+    ],
+    [
+     41,
+     23
+    ],
+    [
+     41,
+     24
+    ],
+    [
+     41,
+     25
+    ],
+    [
+     41,
+     26
+    ],
+    [
+     41,
+     27
+    ],
+    [
+     41,
+     28
+    ],
+    [
+     41,
+     29
+    ],
+    [
+     41,
+     30
+    ],
+    [
+     41,
+     31
+    ]
+   ]
+  }
+ ],
+ "lamps": [
+  {
+   "id": "L01",
+   "cell": [
+    19,
+    31
+   ],
+   "grid": [
+    19.5,
+    31.5
+   ],
+   "world": [
+    -2.5,
+    13.5
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0
+  },
+  {
+   "id": "L02",
+   "cell": [
+    22,
+    31
+   ],
+   "grid": [
+    22.5,
+    31.5
+   ],
+   "world": [
+    0.5,
+    13.5
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0
+  },
+  {
+   "id": "L03",
+   "cell": [
+    23,
+    27
+   ],
+   "grid": [
+    23.5,
+    27.5
+   ],
+   "world": [
+    1.5,
+    9.5
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0
+  },
+  {
+   "id": "L04",
+   "cell": [
+    18,
+    26
+   ],
+   "grid": [
+    18.5,
+    26.5
+   ],
+   "world": [
+    -3.5,
+    8.5
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0
+  },
+  {
+   "id": "L05",
+   "cell": [
+    16,
+    16
+   ],
+   "grid": [
+    16.5,
+    16.0
+   ],
+   "world": [
+    -5.5,
+    -2.0
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0
+  },
+  {
+   "id": "L06",
+   "cell": [
+    25,
+    16
+   ],
+   "grid": [
+    25.5,
+    16.0
+   ],
+   "world": [
+    3.5,
+    -2.0
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0
+  },
+  {
+   "id": "L07",
+   "cell": [
+    20,
+    21
+   ],
+   "grid": [
+    20.5,
+    21.5
+   ],
+   "world": [
+    -1.5,
+    3.5
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0
+  },
+  {
+   "id": "L08",
+   "cell": [
+    9,
+    15
+   ],
+   "grid": [
+    9.5,
+    15.5
+   ],
+   "world": [
+    -12.5,
+    -2.5
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0
+  },
+  {
+   "id": "L09",
+   "cell": [
+    33,
+    16
+   ],
+   "grid": [
+    33.5,
+    16.5
+   ],
+   "world": [
+    11.5,
+    -1.5
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0
+  },
+  {
+   "id": "L10",
+   "cell": [
+    38,
+    18
+   ],
+   "grid": [
+    38.5,
+    18.5
+   ],
+   "world": [
+    16.5,
+    0.5
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0
+  },
+  {
+   "id": "L11",
+   "cell": [
+    12,
+    20
+   ],
+   "grid": [
+    12.5,
+    20.5
+   ],
+   "world": [
+    -9.5,
+    2.5
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0
+  },
+  {
+   "id": "L12",
+   "cell": [
+    13,
+    29
+   ],
+   "grid": [
+    13.5,
+    29.5
+   ],
+   "world": [
+    -8.5,
+    11.5
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0
+  },
+  {
+   "id": "L13",
+   "cell": [
+    28,
+    23
+   ],
+   "grid": [
+    28.5,
+    23.0
+   ],
+   "world": [
+    6.5,
+    5.0
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0
+  },
+  {
+   "id": "L14",
+   "cell": [
+    33,
+    25
+   ],
+   "grid": [
+    33.5,
+    25.5
+   ],
+   "world": [
+    11.5,
+    7.5
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0
+  },
+  {
+   "id": "FORGE_OUT",
+   "cell": [
+    36,
+    22
+   ],
+   "grid": [
+    36.5,
+    22.5
+   ],
+   "world": [
+    14.5,
+    4.5
+   ],
+   "radius": 3.0,
+   "color": "#e0863a",
+   "night_lit": 1.0,
+   "note": "戶外爐棚火；room=0，不寫進鐵鋪室內格",
+   "lights_back_lane_R3": {
+    "cells_lit": 7,
+    "cells_walkable": 18,
+    "pct": 38.9
+   }
+  }
+ ],
+ "heightmap": [
+  "00000022222222222222222222222222222222200000",
+  "00000022222222222222222222222222222222200000",
+  "00000022222222222222222222222222222222200000",
+  "00000022222222222222222222222222222222200000",
+  "00000022222222222222222222222222222222200000",
+  "00000022222222222222222222222222222222200000",
+  "00000022222222222222222222222222222222200000",
+  "000000000000000000000000000sss00000000000000",
+  "00000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000",
+  "00000001111100000000000000000000000000000000",
+  "000000011111s0000000000000000000000000000000",
+  "000000011111s0000000000000000000000000000000",
+  "000000011111s0000000000000000000000000000000",
+  "00000001111100000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000s11111111000",
+  "00000000000000000000000000000000s11111111000",
+  "00000000000000000000000000000000s11111111000"
+ ],
+ "occupancy": [
+  "............................................",
+  "..........ppp.......ppp.....................",
+  "..........ppp.......ppp........ppp..........",
+  "..........ppp.......ppp........ppp..........",
+  "...............................ppp..........",
+  "............................................",
+  "............................................",
+  "...........................sss..............",
+  "..fffffffffffffffffffffffff...ffffffffffff..",
+  "..f......................................f..",
+  "..f......................................f..",
+  "..f....AAAAA.....BBBBBB........BBBBBB....f..",
+  "..fppp.AAAAA.....BBBBBBAAAA....BBBBBBAAAAf..",
+  "..fppp.AAAAA.....BBBBBBAAAA....BBBBBBAAAAf..",
+  "..fppp.AAAAA.....BBBBBBAAAA....BBBBBBAAAAf..",
+  "..f...................p........BBBBBB....f..",
+  "..f......................................f..",
+  "..f.................pp..................pf..",
+  "..f.................pp..................pf..",
+  "..f.....................................pf..",
+  "..f....eeeee..........................pp.f..",
+  "..f....eAAAAs..................iiiii..pp.f..",
+  "..f....eAAAAs..........AAAA....iiiiipp...f..",
+  "..f....eAAAAs..AAAA....AAAA....iiiiipp...f..",
+  "..f....eeeee...AAAA....AAAA....iiiii.....f..",
+  "..f.....AAAA...AAAA......................f..",
+  "..f.....AAAA.............................f..",
+  "..f.....AAAA........................AAAA.f..",
+  "..f....AAAAA...AAAA.................AAAA.f..",
+  "..f....AAAAA...AAAA.................AAAA.f..",
+  "..f....AAAAA...AAAA......................f..",
+  "..f....AAAAA.............................f..",
+  "..fffffffffffffffff....fffffffffffffffffff..",
+  "................................s...........",
+  "................................s...........",
+  "................................s..........."
+ ],
+ "occupancy_legend": {
+  ".": "可走地面",
+  "A": "A 型建築（不可走；只有鐵鋪可進）",
+  "B": "B 型建築",
+  "p": "物件擋走",
+  "f": "木柵",
+  "s": "石階（可走）",
+  "i": "鐵鋪室內格（細表見 gd05-smith-interior.json）",
+  "e": "台基邊（坡邊／欄杆，不可走、hover 不出走格；UIUX U6）"
+ },
+ "move_rule": "相鄰兩格高度不同且都不是石階 → 不可通行（崖面）；石階格可與兩側任一級相通",
+ "night_lit": [
+  "00000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000",
+  "00000000000000011000000000000000000000000000",
+  "00000000000000111000000000010000000000000000",
+  "00000011111110111110000111110000000000100000",
+  "00000001111100111110000111110011111111111000",
+  "00000001111110111110000111110001111111111000",
+  "00000000011111111100100011100001111111111100",
+  "00000000001111100011111000000000010011111000",
+  "00000000011111110011111000011100001111111000",
+  "00000000000011100111111100111110000011100000",
+  "00000000000011100011111000011110000011110000",
+  "00000000000010000001111000011110000011100000",
+  "00000000000000000001100000011110000011100000",
+  "00000000000000000001111111011111111110000000",
+  "00000000000001011111111111000001111100000000",
+  "00000000000011111111111111100001111100000000",
+  "00000000000011100001111111000000010000000000",
+  "00000000000011100001111111000000000000000000",
+  "00000000000011100001111110000000000000000000",
+  "00000000000011111111111111000000000000000000",
+  "00000000000001000111111110000000000000000000",
+  "00000000000000000111111110000000000000000000",
+  "00000000000000000001001000000000000000000000",
+  "00000000000000000000000000000000000000000000"
+ ],
+ "material_slots_note": "每個物件的材質槽名都要在 params/stage1-params.json → material_slots 裡（tools/check_data.py 會查）",
+ "building_slots": {
+  "wall": "wall_mat 欄",
+  "roof": "tile 欄",
+  "door": "plank",
+  "wallcap": "wallcap",
+  "frame": "wood"
+ },
+ "fence_mat": "wood",
+ "lamp_mats": {
+  "post": "iron",
+  "lantern": "lamp_glow"
+ },
+ "terrace_mats": {
+  "top": "earth",
+  "cliff": "stone",
+  "stair": "stone",
+  "railing": "wood",
+  "slope": "stone"
+ },
+ "ground_slots": {
+  ".": "earth",
+  "m": "road",
+  "l": "lane",
+  "p": "plaza"
+ },
+ "ground_material": [
+  "............................................",
+  "............................................",
+  "............................................",
+  "............................................",
+  "............................................",
+  "............................................",
+  "............................................",
+  "............................................",
+  "............................................",
+  "...llllllllllllllllllllllllllllllllllllll...",
+  "...llllllllllllllllllllllllllllllllllllll...",
+  "............mmm............mmm..............",
+  "............mmm............mmm..............",
+  "............mmm............mmm..............",
+  "............mmm............mmm..............",
+  "............mmm.pppppppppp.mmm..............",
+  "............mmm.pppppppppp.mmm..............",
+  "...mmmmmmmmmmmmmppppppppppmmmmmmmmmmmmmmm...",
+  "...mmmmmmmmmmmmmppppppppppmmmmmmmmmmmmmmm...",
+  "...mmmmmmmmmmmmmppppppppppmmmmmmmmmmmmmmm...",
+  "............mmm.pppppppppp.mmm..............",
+  "............mmm.pppppppppp.mmm..............",
+  "............mmm....mmmm....mmm..............",
+  "............mmm....mmmm....mmm..............",
+  "............mmm....mmmm....mmm..............",
+  "............mmm....mmmmmmmmmmmmmmmmmmmmmm...",
+  "............mmm....mmmmmmmmmmmmmmmmmmmmmm...",
+  "............mmm....mmmm....mmm..............",
+  "............mmm....mmmm....mmm..............",
+  "............mmm....mmmm....mmm..............",
+  "............mmm....mmmm....mmm..............",
+  "............mmm....mmmm....mmm..............",
+  "...................mmmm.....................",
+  "...................mmmm.....................",
+  "...................mmmm.....................",
+  "...................mmmm....................."
+ ],
+ "ground_material_legend": {
+  ".": "地皮 ground",
+  "m": "街 street",
+  "l": "後巷 lane（R1）",
+  "p": "廣場 plaza"
+ },
+ "ground_material_note": "街道矩形（streets）彼此重疊；建地面時請用這張不重疊的格表（每格一種材質，廣場＞主街／中軸＞其他），按材質合併成一個 mesh。PR #50 白模的黑方塊就是重疊街道共面造成",
+ "camera_clamp": {
+  "view_radius_cells": 14.35,
+  "ground": {
+   "c0": -8,
+   "r0": -8,
+   "w": 60,
+   "d": 52
+  },
+  "target_c": [
+   6.35,
+   37.65
+  ],
+  "target_r": [
+   6.35,
+   29.65
+  ],
+  "target_world_x": [
+   -15.65,
+   15.65
+  ],
+  "target_world_z": [
+   -11.65,
+   11.65
+  ]
+ },
+ "camera_shots": [
+  {
+   "id": "V01",
+   "name": "剛進鎮（入口牌坊）",
+   "want_cell": [
+    20.5,
+    29.5
+   ],
+   "target_cell": [
+    20.5,
+    29.5
+   ],
+   "clamped": false,
+   "target_world": [
+    -1.5,
+    0.0,
+    11.5
+   ],
+   "mood": "day",
+   "check": "草稿畫面框 1×；看牌坊（柱擋主角只剪影）、中軸街、皮匠鋪東門、H3；名牌不擠"
+  },
+  {
+   "id": "V02",
+   "name": "站在廣場",
+   "want_cell": [
+    20.5,
+    18.5
+   ],
+   "target_cell": [
+    20.5,
+    18.5
+   ],
+   "clamped": false,
+   "target_world": [
+    -1.5,
+    0.0,
+    0.5
+   ],
+   "mood": "day",
+   "check": "草稿虛線框；井、鎮衙 B、H1、H4；一畫面棟數 3–7"
+  },
+  {
+   "id": "V03",
+   "name": "石記鐵鋪外＋H6 疊加",
+   "want_cell": [
+    33.5,
+    25.5
+   ],
+   "target_cell": [
+    33.5,
+    25.5
+   ],
+   "clamped": false,
+   "target_world": [
+    11.5,
+    0.0,
+    7.5
+   ],
+   "mood": "day",
+   "check": "門前格亮度 ≥85%；H6 淡 0.32、不掀頂；爐棚不掀"
+  },
+  {
+   "id": "V04",
+   "name": "石記鐵鋪室內（夜、打烊、爐火未熄、門半開）",
+   "want_cell": [
+    33.5,
+    22.5
+   ],
+   "target_cell": [
+    33.5,
+    22.5
+   ],
+   "clamped": false,
+   "target_world": [
+    11.5,
+    0.0,
+    4.5
+   ],
+   "mood": "night",
+   "check": "同一畫面 lit 1.0／0.5／0 三級；10 件貨全可點；掀頂 0.25 s"
+  },
+  {
+   "id": "V05",
+   "name": "石記鐵鋪室內（白天營業）",
+   "want_cell": [
+    32.5,
+    23.0
+   ],
+   "target_cell": [
+    32.5,
+    23.0
+   ],
+   "clamped": false,
+   "target_world": [
+    10.5,
+    0.0,
+    5.0
+   ],
+   "mood": "day",
+   "check": "貨品框 ≥32 px、中心距 ≥32 不互疊；hover 跳 48×24 大圖（UI 層）；視野格對比 ≥3:1（影中）"
+  },
+  {
+   "id": "V06",
+   "name": "天星分號北後門＋後巷 R1",
+   "want_cell": [
+    9.5,
+    12.0
+   ],
+   "target_cell": [
+    9.5,
+    12.0
+   ],
+   "clamped": false,
+   "target_world": [
+    -12.5,
+    0.0,
+    -6.0
+   ],
+   "mood": "night",
+   "check": "▼ 後門記號；R1 全暗；(b) 淡 0.32"
+  },
+  {
+   "id": "V07",
+   "name": "北坡台地石階",
+   "want_cell": [
+    28.5,
+    7.5
+   ],
+   "target_cell": [
+    28.5,
+    7.5
+   ],
+   "clamped": false,
+   "target_world": [
+    6.5,
+    0.0,
+    -10.5
+   ],
+   "mood": "day",
+   "check": "崖面 0.54×2、兩階石階、台上窯堆；台地頂緣亮邊"
+  },
+  {
+   "id": "V08",
+   "name": "西後巷 R2（夜）",
+   "want_cell": [
+    6.35,
+    26.0
+   ],
+   "target_cell": [
+    6.35,
+    26.0
+   ],
+   "clamped": false,
+   "target_world": [
+    -15.65,
+    0.0,
+    8.0
+   ],
+   "mood": "night",
+   "check": "R2 全暗；夾邊（左側不露地圖外）"
+  },
+  {
+   "id": "V09",
+   "name": "東門陰影規則（H6 東門）",
+   "want_cell": [
+    37.65,
+    28.0
+   ],
+   "target_cell": [
+    37.65,
+    28.0
+   ],
+   "clamped": false,
+   "target_world": [
+    15.65,
+    0.0,
+    10.0
+   ],
+   "mood": "day",
+   "check": "東門前格＋外一格 ≥85%、門框亮邊 1 px；影 ≤3 格"
+  },
+  {
+   "id": "V10",
+   "name": "窯神廟台基",
+   "want_cell": [
+    12.0,
+    22.5
+   ],
+   "target_cell": [
+    12.0,
+    22.5
+   ],
+   "clamped": false,
+   "target_world": [
+    -10.0,
+    0.0,
+    4.5
+   ],
+   "mood": "dusk",
+   "check": "台基 +1、台階前門格；南／東欄杆、西／北坡邊看起來走不上去（U6）；回春藥鋪東門"
+  },
+  {
+   "id": "V11",
+   "name": "東南坡＋稅卡（右下角夾邊）",
+   "want_cell": [
+    37.65,
+    29.65
+   ],
+   "target_cell": [
+    37.65,
+    29.65
+   ],
+   "clamped": false,
+   "target_world": [
+    15.65,
+    0.0,
+    11.65
+   ],
+   "mood": "day",
+   "check": "雙邊夾邊不露底；稅卡差役 10 格"
+  },
+  {
+   "id": "V12",
+   "name": "客棧 B＋H2（北排）",
+   "want_cell": [
+    35.0,
+    14.0
+   ],
+   "target_cell": [
+    35.0,
+    14.0
+   ],
+   "clamped": false,
+   "target_world": [
+    13.0,
+    0.0,
+    -4.0
+   ],
+   "mood": "day",
+   "check": "客棧二樓留位不蓋；B 型門第 1 段淨寬 1.0（Q-U2 製作人第 2 段再定）"
+  }
+ ],
+ "self_check": {
+  "door_fronts": [
+   {
+    "id": "hy_market",
+    "facing": "S",
+    "front": [
+     9,
+     15
+    ],
+    "code": ".",
+    "reachable": true
+   },
+   {
+    "id": "hy_board",
+    "facing": "S",
+    "front": [
+     20,
+     15
+    ],
+    "code": ".",
+    "reachable": true
+   },
+   {
+    "id": "hy_inn",
+    "facing": "S",
+    "front": [
+     34,
+     16
+    ],
+    "code": ".",
+    "reachable": true
+   },
+   {
+    "id": "hy_shrine",
+    "facing": "E",
+    "front": [
+     12,
+     22
+    ],
+    "code": "s",
+    "reachable": true
+   },
+   {
+    "id": "hy_relief",
+    "facing": "E",
+    "front": [
+     12,
+     26
+    ],
+    "code": ".",
+    "reachable": true
+   },
+   {
+    "id": "hy_smith",
+    "facing": "S",
+    "front": [
+     33,
+     25
+    ],
+    "code": ".",
+    "reachable": true
+   },
+   {
+    "id": "hy_apoth",
+    "facing": "E",
+    "front": [
+     12,
+     29
+    ],
+    "code": ".",
+    "reachable": true
+   },
+   {
+    "id": "hy_leather",
+    "facing": "E",
+    "front": [
+     19,
+     29
+    ],
+    "code": ".",
+    "reachable": true
+   },
+   {
+    "id": "hy_house_h1",
+    "facing": "S",
+    "front": [
+     24,
+     15
+    ],
+    "code": ".",
+    "reachable": true
+   },
+   {
+    "id": "hy_house_h2",
+    "facing": "S",
+    "front": [
+     38,
+     15
+    ],
+    "code": ".",
+    "reachable": true
+   },
+   {
+    "id": "hy_house_h3",
+    "facing": "E",
+    "front": [
+     19,
+     24
+    ],
+    "code": ".",
+    "reachable": true
+   },
+   {
+    "id": "hy_house_h4",
+    "facing": "S",
+    "front": [
+     24,
+     25
+    ],
+    "code": ".",
+    "reachable": true
+   },
+   {
+    "id": "hy_house_h6",
+    "facing": "E",
+    "front": [
+     40,
+     28
+    ],
+    "code": ".",
+    "reachable": true
+   }
+  ],
+  "reachable_from_gate": 1190,
+  "walkable": 1190,
+  "unreachable_sample": [],
+  "unreachable_count": 0,
+  "unreachable_groups": {}
+ }
+}

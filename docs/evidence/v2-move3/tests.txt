@@ -1,0 +1,29 @@
+== v2 大關② 第三輪（shanhailu-v2-move3，光影項）全部套件 ==
+雲端 headless Chromium、SwiftShader（無顯卡）、1280×720；依序跑、不平行（FPS 證據跑完才開始，避免搶 CPU）。程式＝本輪程式改動後的工作樹（js/stage3d_e3_sun.js uFigGain＋註解；之後只加證據）。
+
+e2e exit=0 462/462 PASS
+e2e-dev01b exit=0 81/81 PASS
+e2e-dev02 exit=0 109/109 PASS
+e2e-dev03 exit=0 38/38 PASS（時間敏感；這次整批第一次就過，沒有重跑）
+e2e-dev04 exit=0 92/92 PASS
+e2e-dev05 exit=0 103/103 PASS
+e2e-fpsprobe exit=0 15/15
+e2e-stage0cam exit=0 17/17（含不帶 3e：與 main 逐像素一致的 switch-off 比對）
+e2e-stage1b1 exit=0 35/35
+e2e-stage1b2 exit=0 29/29
+e2e-stage1b2b exit=0 33/33
+e2e-v2pre exit=0 10/10
+v2pre-rules exit=0 9/9
+e2e-v2pre2 exit=1 31/32 —— 失敗 1 項：「§10.3：3 個時段走過影邊…人的亮度單調、1 格內完成」的黃昏那一段回「no edge」。
+  原因：uFigGain 把黃昏人物地板抬到 0.35×1.86＝0.651，而屋外黃昏 S×T×uTint 最大 1×1×0.49＝0.49 < 0.651，所以黃昏任何站位 B 都是 0.651（TA §11.10.2「亮燈格也是 0.65」），
+  人走過影邊亮度不會變，測試找不到「兩側 B 差 >0.01」的影邊。黎明、白天兩段照舊過（單調、maxStep 0.017／0.03）。單獨重跑一次結果相同（exit=1 31/32）；8a4fb66 的工作樹跑同一支 32/32。
+  斷言沒改（不放寬），照實報；這一項是否因 uFigGain 被取代，已在 PR 留言請 TA 決定。
+e2e-v2hints exit=0 52/52
+e2e-v2move exit=0 70/70
+e2e-v2move2 exit=0 36/36
+e2e-v2move3（本輪新增）exit=0 20/20（uFigGain 參數與 4 時段值、過場插值與 TINTC_WARM 同步、V10b 暗格／亮燈格 vFx.x＝0.651、夜裡地板仍 0.35、不乘 vAdd／亮圈／主角常駐描邊、#e6b045 在參數表、#edcd95 不存在、P6 著色空間量法）
+
+lint／build：repo 沒有 lint 設定、沒有 build 步驟。node --check js/*.js＋tests/*.js 277 支（274＋本輪 3 支）：0 失敗。
+stage1 資料 CI：bash tools/ci/stage1-data.sh exit=0（TA check_data.py「通過（0 項錯）」；10 個舊檔＝TA f8d88ae；66×54 版面檔、鐵鋪室內 v2＝TA 277b816 逐位元相同）。
+
+效能：perf.txt；第 1 次走路貼圖：textures_first_walk.txt；亮圈：ring_measure.txt；V10b：v10b_vfx.txt；P6：p6_gray_wall.txt；說明：evidence_notes.txt。

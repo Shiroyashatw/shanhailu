@@ -35,8 +35,6 @@
     // Q-N5 甲：鴉首算灰窯鎮的人口（建築仍在鴉巢）
     seat_crow_head: S('np_chiya', '鴉首', '鴉首', false, 'drifter', 'huiyao', 'yc_nest', 'crow', 'mid', 'appoint'),
     // 街頭：按所在地；不算「有職位者」（綽號 0%），空缺日數沿用 field（Q-N5 甲）。succession「—」的照居民池補
-    seat_hy_story: S('np_story', '灰窯說書人', '說書人', false, 'trader', 'huiyao', null, null, 'street', 'internal'),
-    seat_hy_beggar: S('np_aman', '賣傳聞的乞兒', '乞兒', false, 'drifter', 'huiyao', null, null, 'street', 'internal', { ref: true, kid: true }), // SPEC-CHILD Q3：孩童位（10–15 歲），滿 16 離開街頭
     seat_hy_miner: S('np_miner', '老礦工', '老礦工', false, 'miner', 'huiyao', null, null, 'street', 'pool', { anon: true }),
     seat_dy_refugee: S('np_refugee', '尋人難民', '難民', false, 'drifter', 'duyin', null, null, 'street', 'pool', { anon: true, ref: true, pres0: 'f' }),
     seat_px_wounded: S('np_wounded', '傷兵', '傷兵', false, 'soldier', 'poxiao', null, null, 'street', 'pool', { anon: true }),

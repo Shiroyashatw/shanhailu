@@ -84,11 +84,11 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   const a1 = await ev(page, `
     const need = ['id', 'title', 'short', 'takesSurname', 'smell', 'place', 'bld', 'faction', 'tier', 'funcs', 'lore', 'script', 'succession', 'deputy', 'cand', 'fixed', 'anon', 'ageBand'];
     const ids = Object.keys(D.SEATS), miss = ids.filter((id) => need.some((k) => !(k in D.SEATS[id])));
-    const np26 = ['np_qian','np_jia','np_ma','np_liu','np_ge','np_zhang','np_baizhu','np_kushen','np_shigan','np_yan','np_zhou','np_yabo','np_han','np_ding','np_huo','np_suanpan','np_wen','np_xiaoman','np_chiya','np_story','np_aman','np_miner','np_refugee','np_wounded','np_recruit','np_bone'];
-    const alias = np26.filter((np) => N.seatOf(np) && N.seatOf(np).npc === np);
+    const np24 = ['np_qian','np_jia','np_ma','np_liu','np_ge','np_zhang','np_baizhu','np_kushen','np_shigan','np_yan','np_zhou','np_yabo','np_han','np_ding','np_huo','np_suanpan','np_wen','np_xiaoman','np_chiya','np_miner','np_refugee','np_wounded','np_recruit','np_bone'];
+    const alias = np24.filter((np) => N.seatOf(np) && N.seatOf(np).npc === np), gone = ['np_story', 'np_aman', 'seat_hy_story', 'seat_hy_beggar'].filter((x) => N.seatOf(x) || D.SEATS[x] || D.NPCS[x]); // redoA1-6：說書人、乞兒拿掉了
     const field = ids.filter((id) => D.SEATS[id].tier === 'field' && !D.SEATS[id].hidden).length;
-    return { n: ids.length, miss, alias: alias.length, keeper: !!N.seatOf('np_keeper'), bone: D.SEATS.seat_sg_bone.fixed && !N.label('np_bone') && !H('np_bone'), field, hidden: ids.filter((id) => D.SEATS[id].hidden).length, title: N.seatOf('np_zhou').title, deputy: N.seatOf('np_qian').deputy };`);
-  check('[驗收 1] D.SEATS 欄位齊全；26 個既有 np_* 都能當別名查到職位；新增義莊守墓人；6 個隱藏副手位', a1.miss.length === 0 && a1.alias === 26 && a1.keeper && a1.hidden === 6 && a1.title === '里正' && a1.deputy === 'seat_hy_star_dep', a1);
+    return { n: ids.length, miss, alias: alias.length, gone, keeper: !!N.seatOf('np_keeper'), bone: D.SEATS.seat_sg_bone.fixed && !N.label('np_bone') && !H('np_bone'), field, hidden: ids.filter((id) => D.SEATS[id].hidden).length, title: N.seatOf('np_zhou').title, deputy: N.seatOf('np_qian').deputy };`);
+  check('[驗收 1] D.SEATS 欄位齊全；24 個既有 np_* 都能當別名查到職位（redoA1-6 拿掉說書人、乞兒：查不到他們的職位與 NPC）；新增義莊守墓人；6 個隱藏副手位', a1.miss.length === 0 && a1.alias === 24 && a1.gone.length === 0 && a1.keeper && a1.hidden === 6 && a1.title === '里正' && a1.deputy === 'seat_hy_star_dep', a1);
   check('[驗收 1] 撿骨師 fixed：不生成人、不顯示人名（照舊叫撿骨師）', a1.bone && (await ev(page, `return D.NPCS.np_bone.name;`)) === '撿骨師');
 
   // ================= Q-N1 甲：畫面顯示「職位名　全名」 =================
@@ -96,9 +96,10 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   const q1 = await ev(page, `const p = H('np_qian'); return { who: document.querySelector('[data-testid=bld-who]').textContent, full: full(p), log: D.NPCS.np_qian.name };`);
   check('[Q-N1 甲] 建築頭顯示「天星分號掌櫃　全名」（職位名在前、全形空格），≤13 字；日誌與委託用的 NPC 名＝現任全名', q1.who === '天星分號掌櫃　' + q1.full && q1.who.length <= 13 && q1.log === q1.full, q1);
   await shot(page, 'devnpc-01-shop-head.png');
-  await ui(page, `town('huiyao'); G.streetTalk('np_story')`);
-  const q1b = await ev(page, `return { b: document.querySelector('[data-testid=street-dialog] .sname b').textContent, sub: document.querySelector('[data-testid=street-dialog] .sname .sub').textContent, aman: D.NPCS.np_aman.name, chiya: N.labelText('np_chiya') };`);
-  check('[Q-N1 甲] 不接姓、匿名的職位只顯示職位名：說書人、乞兒（賣傳聞的乞兒）、鴉首', q1b.b === '灰窯說書人' && q1b.sub === '' && q1b.aman === '賣傳聞的乞兒' && q1b.chiya === '鴉首', q1b);
+  // redoA1-6：原本點說書人（不接姓）、看乞兒（賣傳聞的乞兒）；兩人拿掉了，改點老礦工（匿名職位；季節關掉讓他白天也在街上）
+  await ui(page, `G._debug.season(false); town('huiyao'); G.streetTalk('np_miner')`);
+  const q1b = await ev(page, `const r = { b: document.querySelector('[data-testid=street-dialog] .sname b').textContent, sub: document.querySelector('[data-testid=street-dialog] .sname .sub').textContent, aman: D.NPCS.np_aman, chiya: N.labelText('np_chiya') }; G._debug.season(true); return r;`);
+  check('[Q-N1 甲] 匿名的職位只顯示職位名：老礦工、鴉首；沒有乞兒', q1b.b === '老礦工' && q1b.sub === '' && q1b.aman === undefined && q1b.chiya === '鴉首', q1b);
   await shot(page, 'devnpc-02-street.png');
 
   // ================= [驗收 2] 實體化與種子重現 =================
