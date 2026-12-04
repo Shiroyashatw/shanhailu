@@ -1,0 +1,65 @@
+Paperdoll trial-1part demo — pixel tests
+spec: research/paperdoll/trial-1part/assets/layer-spec.json trial-1part-1 @ 190fac4529b6e3790af71d8d215d0b8863a93af4
+runner: node v22.23.5, playwright chromium 158.0.8127.36 (headless), local http server, deviceScaleFactor 1
+date: 2026-12-04T04:45:19.724Z
+
+== sheet/frame consistency (frames/*_{D}.png == sheet column S=0 W=1 E=2 N=3) ==
+PASS  body S col0  — channel diffs 0
+PASS  top S col0  — channel diffs 0
+PASS  body W col1  — channel diffs 0
+PASS  top W col1  — channel diffs 0
+PASS  body E col2  — channel diffs 0
+PASS  top E col2  — channel diffs 0
+PASS  body N col3  — channel diffs 0
+PASS  top N col3  — channel diffs 0
+
+== (a) alignment: same origin for all directions, anchor [20,52] ==
+PASS  brown/S  — best shift (0,0) px diff 0; top-opaque pixels 232, mask mismatches 0; dressed rows 5..52; body-only vs body frame diff 0, rows 5..52
+PASS  spirit_blue/S  — best shift (0,0) px diff 0; top-opaque pixels 232, mask mismatches 0; dressed rows 5..52; body-only vs body frame diff 0, rows 5..52
+PASS  vermilion/S  — best shift (0,0) px diff 0; top-opaque pixels 232, mask mismatches 0; dressed rows 5..52; body-only vs body frame diff 0, rows 5..52
+PASS  brown/W  — best shift (0,0) px diff 0; top-opaque pixels 150, mask mismatches 0; dressed rows 5..52; body-only vs body frame diff 0, rows 5..52
+PASS  spirit_blue/W  — best shift (0,0) px diff 0; top-opaque pixels 150, mask mismatches 0; dressed rows 5..52; body-only vs body frame diff 0, rows 5..52
+PASS  vermilion/W  — best shift (0,0) px diff 0; top-opaque pixels 150, mask mismatches 0; dressed rows 5..52; body-only vs body frame diff 0, rows 5..52
+PASS  brown/E  — best shift (0,0) px diff 0; top-opaque pixels 159, mask mismatches 0; dressed rows 5..52; body-only vs body frame diff 0, rows 5..52
+PASS  spirit_blue/E  — best shift (0,0) px diff 0; top-opaque pixels 159, mask mismatches 0; dressed rows 5..52; body-only vs body frame diff 0, rows 5..52
+PASS  vermilion/E  — best shift (0,0) px diff 0; top-opaque pixels 159, mask mismatches 0; dressed rows 5..52; body-only vs body frame diff 0, rows 5..52
+PASS  brown/N  — best shift (0,0) px diff 0; top-opaque pixels 248, mask mismatches 0; dressed rows 5..52; body-only vs body frame diff 0, rows 5..52
+PASS  spirit_blue/N  — best shift (0,0) px diff 0; top-opaque pixels 248, mask mismatches 0; dressed rows 5..52; body-only vs body frame diff 0, rows 5..52
+PASS  vermilion/N  — best shift (0,0) px diff 0; top-opaque pixels 248, mask mismatches 0; dressed rows 5..52; body-only vs body frame diff 0, rows 5..52
+
+== (b) tint: out = min(255, round(C*g/127)) per channel, g!=13; g==13 -> #0d0c0a ==
+PASS  brown #8c6a46 / S  — top pixels 232 (greys {"13":24,"55":16,"90":56,"127":130,"168":6}), formula mismatches 0, outline 24 px, outline != #0d0c0a: 0
+PASS  spirit_blue #5a8cd2 / S  — top pixels 232 (greys {"13":24,"55":16,"90":56,"127":130,"168":6}), formula mismatches 0, outline 24 px, outline != #0d0c0a: 0
+PASS  vermilion #d03a2c / S  — top pixels 232 (greys {"13":24,"55":16,"90":56,"127":130,"168":6}), formula mismatches 0, outline 24 px, outline != #0d0c0a: 0
+PASS  brown #8c6a46 / W  — top pixels 150 (greys {"13":23,"55":11,"90":30,"127":85,"168":1}), formula mismatches 0, outline 23 px, outline != #0d0c0a: 0
+PASS  spirit_blue #5a8cd2 / W  — top pixels 150 (greys {"13":23,"55":11,"90":30,"127":85,"168":1}), formula mismatches 0, outline 23 px, outline != #0d0c0a: 0
+PASS  vermilion #d03a2c / W  — top pixels 150 (greys {"13":23,"55":11,"90":30,"127":85,"168":1}), formula mismatches 0, outline 23 px, outline != #0d0c0a: 0
+PASS  brown #8c6a46 / E  — top pixels 159 (greys {"13":23,"55":8,"90":25,"127":101,"168":2}), formula mismatches 0, outline 23 px, outline != #0d0c0a: 0
+PASS  spirit_blue #5a8cd2 / E  — top pixels 159 (greys {"13":23,"55":8,"90":25,"127":101,"168":2}), formula mismatches 0, outline 23 px, outline != #0d0c0a: 0
+PASS  vermilion #d03a2c / E  — top pixels 159 (greys {"13":23,"55":8,"90":25,"127":101,"168":2}), formula mismatches 0, outline 23 px, outline != #0d0c0a: 0
+PASS  brown #8c6a46 / N  — top pixels 248 (greys {"13":24,"55":12,"90":54,"127":151,"168":7}), formula mismatches 0, outline 24 px, outline != #0d0c0a: 0
+PASS  spirit_blue #5a8cd2 / N  — top pixels 248 (greys {"13":24,"55":12,"90":54,"127":151,"168":7}), formula mismatches 0, outline 24 px, outline != #0d0c0a: 0
+PASS  vermilion #d03a2c / N  — top pixels 248 (greys {"13":24,"55":12,"90":54,"127":151,"168":7}), formula mismatches 0, outline 24 px, outline != #0d0c0a: 0
+
+== (c) nearest-neighbour x8: stage screenshot vs composite, no in-between colours (background #3c4248 ignored) ==
+PASS  brown/S 320x448  — pixels != composite 0, colours outside palettes 0
+PASS  brown/W 320x448  — pixels != composite 0, colours outside palettes 0
+PASS  brown/E 320x448  — pixels != composite 0, colours outside palettes 0
+PASS  brown/N 320x448  — pixels != composite 0, colours outside palettes 0
+PASS  spirit_blue/S 320x448  — pixels != composite 0, colours outside palettes 0
+PASS  spirit_blue/W 320x448  — pixels != composite 0, colours outside palettes 0
+PASS  spirit_blue/E 320x448  — pixels != composite 0, colours outside palettes 0
+PASS  spirit_blue/N 320x448  — pixels != composite 0, colours outside palettes 0
+PASS  vermilion/S 320x448  — pixels != composite 0, colours outside palettes 0
+PASS  vermilion/W 320x448  — pixels != composite 0, colours outside palettes 0
+PASS  vermilion/E 320x448  — pixels != composite 0, colours outside palettes 0
+PASS  vermilion/N 320x448  — pixels != composite 0, colours outside palettes 0
+PASS  no-top/S 320x448  — pixels != composite 0, colours outside palettes 0
+
+== (d) demo 3 colours x 4 dirs (160x168 grid, same cell grid) vs reference previews ==
+PASS  vs composite_preview_alpha.png (RGBA, all 160x168 px incl. transparent)  — differing pixels 0
+PASS  vs composite_preview.png (demo drawn over backdrop #3c4248, all 160x168 px)  — differing pixels 0
+
+PASS  no page errors (local)
+
+RESULT: ALL PASS

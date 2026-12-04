@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paperdoll trial-1part</title>
+<style>
+  body { margin: 0; padding: 16px; background: #1f2326; color: #e8e4dc; font: 14px/1.5 system-ui, sans-serif; }
+  h1 { font-size: 16px; margin: 0 0 12px; }
+  .wrap { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  #stage { background: #3c4248; image-rendering: pixelated; display: block; }
+  .ctl > div { margin-bottom: 12px; }
+  button { font: inherit; padding: 4px 10px; margin: 0 4px 4px 0; background: #2c3236; color: inherit; border: 1px solid #555; border-radius: 4px; cursor: pointer; }
+  button[aria-pressed="true"] { border-color: #e8c66a; background: #3d3a2a; }
+  button[data-color]::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; background: var(--sw); vertical-align: -1px; }
+  #info { font-family: ui-monospace, monospace; font-size: 12px; color: #aab; }
+</style>
+</head>
+<body>
+<h1>紙娃娃單部件試驗 trial-1part-1（身體 z0 + 上衣 z1 染色）</h1>
+<div class="wrap">
+  <canvas id="stage" width="320" height="448"></canvas>
+  <div class="ctl">
+    <div>方向：<span id="dirs"></span></div>
+    <div>上衣顏色：<span id="colors"></span></div>
+    <div><label><input type="checkbox" id="wear" checked> 穿上衣</label></div>
+    <div id="info"></div>
+    <div style="color:#889;font-size:12px">方向鍵也可切換。40×56 格，×8 最近鄰放大；染色在 CPU 逐像素計算。</div>
+  </div>
+</div>
+<script src="assets.js"></script>
+<script src="paperdoll.js"></script>
+</body>
+</html>
