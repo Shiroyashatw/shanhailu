@@ -250,6 +250,8 @@
 .lci .bld.far > span::before { content: attr(data-dir); color: var(--gold); margin-right: -2px; }
 .lci .lc-layer { z-index: 1; }
 .lci .walkers { z-index: 3; }
+.lci .isosite { position: absolute; z-index: 3; height: 26px; transform: translateX(-50%); white-space: nowrap; font-family: var(--serif); background: rgba(236, 229, 212, .9); color: #1e1b17; border-color: rgba(43, 38, 32, .6); }   /* 併進鎮上的小地點（棚戶）的牌子：點了走到那塊空地、開小選單 */
+.lci .o3menu { z-index: 6; }
 /* 進建築：建築面板首頁的卡片底下墊那一棟的室內（.isoin 疊在底圖上＝屋頂淡掉）；「這裡」的說明收到右邊一欄 */
 .isomap .isoin, .isomap .isomk { position: absolute; opacity: 0; transition: opacity .35s; }   /* .isomk＝早市的攤子、.isoin＝室內 */
 .isost.in .isoin, .isost.mk .isomk { opacity: 1; }

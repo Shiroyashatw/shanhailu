@@ -238,8 +238,8 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
     // 街上扒錢袋
     reset(); noon(9); at('duyin'); const s0 = S.silver; rndAs([0.0, 0.99]); BK.steal('street', false); rndReset(); o.street = S.silver - s0;
     return o;`);
-  check('[11-9] 店鋪偷到的貨帶對應記號（天星店 star、其他店 star、軍需帳 guan）；同一棟一天只能偷一次；失手必被發現走盤查（偷竊 +6、輕惡）；破曉營不辦偷竊；街上扒到 10–24 兩 ×（繁榮 ÷ 50，夾 0.6–1.4；SPEC-DARK 4.6）',
-    b9.star === 'star:steal' && b9.again === false && b9.other === 'star:steal' && b9.guan === 'guan:steal' && b9.fail === 'check:steal' && b9.w === 6 && b9.k === -2 && b9.jun && b9.street >= 6 && b9.street <= 34, b9);
+  check('[11-9] 店鋪偷到的貨帶對應記號（天星店 star、其他店 star、軍需帳 guan）；同一棟同一天可以再下手（UIC-T1 偷貨定版：不再一天一次，被發現那家今天收架）；失手必被發現走盤查（偷竊 +6、輕惡）；破曉營不辦偷竊；街上扒到 10–24 兩 ×（繁榮 ÷ 50，夾 0.6–1.4；SPEC-DARK 4.6）',
+    b9.star === 'star:steal' && !!b9.again && typeof b9.again.ok === 'boolean' && b9.other === 'star:steal' && b9.guan === 'guan:steal' && b9.fail === 'check:steal' && b9.w === 6 && b9.k === -2 && b9.jun && b9.street >= 6 && b9.street <= 34, b9);
 
   const b10 = await ev(page, `reset(); noon(); const o = { log: [] };
     const win = () => { S.combat.enemies.forEach((e) => G._debug.killEnemy(e)); G._debug.victory(); G.lootDone(); };

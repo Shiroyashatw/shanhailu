@@ -259,23 +259,24 @@ async function open(browser, base, qs) {
   const SNAP = `const o = JSON.parse(JSON.stringify(S)); delete o.say; delete o.trade; delete o.meta; delete o.guide.h; delete o.guide.dot; return JSON.stringify(o);`;
   const HEARD = `return Object.keys(S.guide.h).sort();`;
   const CASES = [ // [類型, 建築, 時, 準備, 要點的（卡）, 要點的鈕, 舊面板記下的指紋]
-    ['market', 'hy_market', 10, '', ['bp-card-shop'], ['shop-0', 'btn-buy'], '107b9976:52049'],
-    ['bone', 'sg_tent', 10, '', ['bp-card-stay'], ['svc-lodge'], 'c8ed1f2a:52389'],
-    ['apoth', 'dy_apoth', 10, '', ['bp-card-shop'], ['shop-0', 'btn-buy'], '87c9ae89:54076'],
-    ['medic', 'px_medic', 10, 'S.hp = Math.max(1, S.hp - 20)', ['bp-card-heal'], ['svc-heal'], '63c5c490:54468'],
-    ['smith', 'dy_smith', 10, '', ['bp-card-shop'], ['shop-1', 'btn-buy'], '3d21f08d:54592'],
-    ['leather', 'hy_leather', 10, '', ['bp-card-shop'], ['shop-0', 'btn-buy'], '03a7b096:54846'],
-    ['inn', 'hy_inn', 20, '', ['bp-card-stay'], ['inn-rest'], '6a33703f:56413'],
-    ['tea', 'yz_tea', 10, 'S.fatigue = 40', ['bp-card-stay'], ['svc-tea'], '6670b148:56635'],
-    ['board', 'hy_board', 10, '', [], ['@bounty'], '7c3dd2c5:56787'],
-    ['shrine', 'hy_shrine', 10, 'give("incense", 1)', ['bp-card-pray'], ['svc-offer'], '875a8e24:56987'],
-    ['tower', 'dy_tower', 10, '', [], ['svc-look'], '989ebebf:57095'],
-    ['drill', 'px_drill', 10, '', [], ['drill-dao'], 'f0ac2568:57250'],
-    ['crow', 'yc_nest', 10, 'S.codex.push(Object.keys(G.LORE().CODEX).find((k) => !S.codex.includes(k)))', ['bp-card-hear'], ['svc-report'], '9a5213ff:57639'],
-    ['dice', 'hx_dice', 22, '', [], ['casino-slot'], '77850e4e:57969'],
-    ['den', 'luzhang_0', 10, '', [], ['bp-card-guild'], '1977afe2:58051'],
-    ['qinglou', 'houxiang_4', 22, '', [], ['ql-ask'], '2fa769fc:58938'],
+    ['market', 'hy_market', 10, '', ['bp-card-shop'], ['shop-0', 'btn-buy'], 'adcbb6ab:56196'],
+    ['bone', 'sg_tent', 10, '', ['bp-card-stay'], ['svc-lodge'], '1f0079a5:56536'],
+    ['apoth', 'dy_apoth', 10, '', ['bp-card-shop'], ['shop-0', 'btn-buy'], 'c7d63dc4:58223'],
+    ['medic', 'px_medic', 10, 'S.hp = Math.max(1, S.hp - 20)', ['bp-card-heal'], ['svc-heal'], '31716d3f:58615'],
+    ['smith', 'dy_smith', 10, '', ['bp-card-shop'], ['shop-1', 'btn-buy'], '843d3b5c:58739'],
+    ['leather', 'hy_leather', 10, '', ['bp-card-shop'], ['shop-0', 'btn-buy'], '9d385956:58993'],
+    ['inn', 'hy_inn', 20, '', ['bp-card-stay'], ['inn-rest'], '59debf32:60388'],
+    ['tea', 'yz_tea', 10, 'S.fatigue = 40', ['bp-card-stay'], ['svc-tea'], '44bf1b0b:60610'],
+    ['board', 'hy_board', 10, '', [], ['@bounty'], 'adbd254e:60762'],
+    ['shrine', 'hy_shrine', 10, 'give("incense", 1)', ['bp-card-pray'], ['svc-offer'], '36dc6c51:60962'],
+    ['tower', 'dy_tower', 10, '', [], ['svc-look'], '8dd964ae:61070'],
+    ['drill', 'px_drill', 10, '', [], ['drill-dao'], '03d93b95:61225'],
+    ['crow', 'yc_nest', 10, 'S.codex.push(Object.keys(G.LORE().CODEX).find((k) => !S.codex.includes(k)))', ['bp-card-hear'], ['svc-report'], 'c19b9c6a:61614'],
+    ['dice', 'hx_dice', 22, '', [], ['casino-slot'], '7a226fad:61944'],
+    ['den', 'luzhang_0', 10, '', [], ['bp-card-guild'], '86f8d949:62026'],
+    ['qinglou', 'houxiang_4', 22, '', [], ['ql-ask'], 'ce8ae067:62913'],
   ];
+  // 合併 v2 那條線（拿掉說書人、乞兒；S.listed 多記裝備列）以後存檔變了，舊面板已拿掉無法再算：CASES 最後一欄的期望值重錄，只防之後的回歸
   const same = [];
   for (const [type, bid, hh, prep, cardsNew, both, want] of CASES) {
     await ev(pNew, `G.setOverlay(null); go('${bid}', 10, ${hh}); ${prep}; K.commit(); return 1;`);

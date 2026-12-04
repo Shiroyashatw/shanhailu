@@ -121,7 +121,8 @@ const diff = (a, b, p) => { if (JSON.stringify(a) === JSON.stringify(b)) return 
   const allErrs = [];
 
   // ================= 12-4 規則不變：同一個種子、同一串點擊，各做一成一敗（DEV-UI2-f：舊浮層 ?bp=0 拿掉了；期望值是拿掉前舊浮層與新工作台都算出的指紋） =================
-  const FP = { duan: 'dd08cd8c:53703', fu: '75ea8d15:53068', peng: 'ffa629ad:53041', pi: '7a8000bc:53581' };
+  // 合併 v2 那條線（拿掉說書人、乞兒；S.listed 多記裝備列）以後存檔變了，舊面板已拿掉無法再算：期望值重錄，只防之後的回歸
+  const FP = { duan: 'e8f0da32:57850', fu: '49e3da1f:57215', peng: '2e9ebf97:57188', pi: 'c03d848e:57728' };
   for (const sk of Object.keys(KINDS)) {
     const K0 = KINDS[sk];
     const pNew = await open(browser, base, '&fx=0');

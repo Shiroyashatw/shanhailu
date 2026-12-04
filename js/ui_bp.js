@@ -52,7 +52,7 @@ window.SHL_BP = (function () {
       shut: true, h: (S, B) => (B.type === 'shrine' ? 300 : 280),
       has: (S, B) => !(B.need && W('SHL_DARK') && !W('SHL_DARK').needOk(B.need)) && (B.type === 'market' || G.shopRows().length > 0),
       note: () => '貨架 ' + G.shopRows().length + ' 樣',
-      tav: () => ['trade', 'open'], tavOn: (S) => { const T = W('SHL_TRADE'); return !!(T && G._k.v2 && T.has(S.townTab)); },
+      tav: () => ['trade', 'open'], tavOn: (S) => { const T = W('SHL_TRADE'); return !!(T && (G._k.v2 || (W('SHL_ISO') && W('SHL_ISO').on())) && T.has(S.townTab)); },   // DEV-ART4：斜視角場景開著也用買賣視窗
       html: (S, B) => (B.type === 'shrine' ? '<div style="position:absolute;left:0;top:0;width:784px;height:300px" data-testid="shrine-shop">' + U.tabShop(S, B, 0) + '</div>' : U.tabShop(S, B, 0)),
     },
     diag: {

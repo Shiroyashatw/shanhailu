@@ -235,7 +235,7 @@ async function open(browser, base, qs) {
   const sNew = await ev(pNew, SNAP);
   const sum = await ev(pNew, `return { silver: S.silver, sick: Object.keys((S.sick && S.sick.cur) || {}), log: S.log.slice(-3).map((l) => l.text) };`);
   const hN = JSON.parse(sNew).h, fp = HREC(JSON.stringify(JSON.parse(sNew).o));
-  check('[驗收 4] 同一個種子：買一樣、賣一樣、看診一次，結算後的 G.state 跟舊面板（bp=0，UI2-f 拿掉前記下的指紋 6b290ae6:52785）相同（門路的「看見」除外）', fp === '6b290ae6:52785' && sum.sick.length === 0, { fp, sum });
+  check('[驗收 4] 同一個種子：買一樣、賣一樣、看診一次，結算後的 G.state 跟舊面板（bp=0，指紋 1b199234:56916；合併 v2 那條線（拿掉說書人、乞兒；S.listed 多記裝備列）以後存檔變了，舊面板已拿掉無法再算：期望值重錄，只防之後的回歸，舊值 6b290ae6:52785）相同（門路的「看見」除外）', fp === '1b199234:56916' && sum.sick.length === 0, { fp, sum });
   check('[驗收 4] 門路的「看見」：比舊面板只少了「偷東西」（要點開暗處才算；舊面板一進門就在標頭）', JSON.stringify(hN) === '["live_sick","yi_cai","yi_lu"]', hN);
   // DEV-UI2-d 把其餘類型都登記了；UI2-f 拿掉舊面板：每一種建築類型都走新面板
   const same = [];

@@ -37,7 +37,8 @@ function check(name, ok, detail) {
 }
 async function s3Ready(page) { for (let i = 0; i < 400; i++) { const s = await page.evaluate(() => window.SHL_STAGE3D.status()); if (s !== 'loading') return s; await page.waitForTimeout(40); } return 'timeout'; }
 const at = (page, id, hour, wx) => page.evaluate(([id, hour, wx]) => { const G = window.SHL, S = G.state; if (hour !== undefined) S.t = Math.floor(S.t / 1440) * 1440 + hour * 60; window.SHL_TIME._force(wx ? { wx } : {}); S.loc = id; S.townTab = null; S.street = null; S.overlay = null; S.scene = window.SHL_DATA.PLACES[id] ? 'town' : 'wild'; G._k.emit(); }, [id, hour, wx]);
-async function open(page, url) { await page.goto(url); await page.waitForSelector('[data-testid=town]'); }
+// 合併 v2 那條線以後灰窯街上只剩老礦工（說書人、乞兒拿掉），他白天下礦：關掉作息（同 tests/e2e-devart3b.js），街上才有人可以驗
+async function open(page, url) { await page.goto(url); await page.waitForSelector('[data-testid=town]'); await page.evaluate(() => { window.SHL._debug.season(false); window.SHL._k.emit(); }); await page.waitForTimeout(100); }
 // 量功能的頁：不做開場的「太慢就降級／退回」（機器忙時會誤退回；效能另外在第 5 節量，那一頁照常）
 const noProbe = (page) => page.addInitScript(() => { let v; Object.defineProperty(window, 'SHL_STAGE3D', { configurable: true, get: () => v, set: (x) => { x.probe = () => {}; v = x; } }); });
 // 結算後的狀態（比規則用）
