@@ -1,76 +1,87 @@
-Paperdoll trial-1part demo — pixel tests
-spec: research/paperdoll/trial-1part/assets/layer-spec.json trial-1part-1 @ 190fac4529b6e3790af71d8d215d0b8863a93af4
+Paperdoll trial-1part v2 demo — pixel tests
+spec: research/paperdoll/trial-1part/assets-v2/layer-spec.json trial-1part-v2 @ ce2f4fe345ce3b43f59577debd0ff7a0f3a37884 (embedded version "trial-1part-v2")
 runner: node v22.23.5, playwright chromium 158.0.8127.36 (headless), local http server, deviceScaleFactor 1
-date: 2026-12-04T04:46:21.110Z
+date: 2026-12-04T06:08:18.106Z
+combos: 256 = 2 faces x 2 hairs x 4 hair colours x (top off + 3 top colours) x 4 dirs
 
-== sheet/frame consistency (frames/*_{D}.png == sheet column S=0 W=1 E=2 N=3) ==
-PASS  body S col0  — channel diffs 0
-PASS  top S col0  — channel diffs 0
-PASS  body W col1  — channel diffs 0
-PASS  top W col1  — channel diffs 0
-PASS  body E col2  — channel diffs 0
-PASS  top E col2  — channel diffs 0
-PASS  body N col3  — channel diffs 0
-PASS  top N col3  — channel diffs 0
+== spec / source sanity ==
+PASS  embedded spec (assets.js) == ../assets-v2/layer-spec.json
+PASS  frames/body_{S,W,E,N}.png == body_4dir.png columns S=0 W=1 E=2 N=3  — channel diffs 0, opaque px (4 dirs) 3026
+PASS  frames/faceA_{S,W,E,N}.png == faceA_4dir.png columns S=0 W=1 E=2 N=3  — channel diffs 0, opaque px (4 dirs) 45
+PASS  frames/faceB_{S,W,E,N}.png == faceB_4dir.png columns S=0 W=1 E=2 N=3  — channel diffs 0, opaque px (4 dirs) 43
+PASS  frames/hairA_front_{S,W,E,N}.png == hairA_front_4dir.png columns S=0 W=1 E=2 N=3  — channel diffs 0, opaque px (4 dirs) 1224
+PASS  frames/hairB_front_{S,W,E,N}.png == hairB_front_4dir.png columns S=0 W=1 E=2 N=3  — channel diffs 0, opaque px (4 dirs) 1192
+PASS  frames/hairA_back_{S,W,E,N}.png == hairA_back_4dir.png columns S=0 W=1 E=2 N=3  — channel diffs 0, opaque px (4 dirs) 0
+PASS  frames/hairB_back_{S,W,E,N}.png == hairB_back_4dir.png columns S=0 W=1 E=2 N=3  — channel diffs 0, opaque px (4 dirs) 676
+PASS  frames/top_{S,W,E,N}.png == top_4dir.png columns S=0 W=1 E=2 N=3  — channel diffs 0, opaque px (4 dirs) 824
+PASS  source body: W frame == mirror(E frame), x_W = 40 - x_E  — channel diffs 0
+PASS  source faceA: W frame == mirror(E frame), x_W = 40 - x_E  — channel diffs 0
+PASS  source faceB: W frame == mirror(E frame), x_W = 40 - x_E  — channel diffs 0
+PASS  source hairA_front: W frame == mirror(E frame), x_W = 40 - x_E  — channel diffs 0
+PASS  source hairB_front: W frame == mirror(E frame), x_W = 40 - x_E  — channel diffs 0
+PASS  source hairA_back: W frame == mirror(E frame), x_W = 40 - x_E  — channel diffs 0
+PASS  source hairB_back: W frame == mirror(E frame), x_W = 40 - x_E  — channel diffs 0
+PASS  source top: W frame == mirror(E frame), x_W = 40 - x_E  — channel diffs 0
 
-== (a) alignment: same origin for all directions, anchor [20,52] ==
-PASS  brown/S  — best shift (0,0) px diff 0; top-opaque pixels 232, mask mismatches 0; dressed rows 5..52; body-only vs body frame diff 0, rows 5..52
-PASS  spirit_blue/S  — best shift (0,0) px diff 0; top-opaque pixels 232, mask mismatches 0; dressed rows 5..52; body-only vs body frame diff 0, rows 5..52
-PASS  vermilion/S  — best shift (0,0) px diff 0; top-opaque pixels 232, mask mismatches 0; dressed rows 5..52; body-only vs body frame diff 0, rows 5..52
-PASS  brown/W  — best shift (0,0) px diff 0; top-opaque pixels 150, mask mismatches 0; dressed rows 5..52; body-only vs body frame diff 0, rows 5..52
-PASS  spirit_blue/W  — best shift (0,0) px diff 0; top-opaque pixels 150, mask mismatches 0; dressed rows 5..52; body-only vs body frame diff 0, rows 5..52
-PASS  vermilion/W  — best shift (0,0) px diff 0; top-opaque pixels 150, mask mismatches 0; dressed rows 5..52; body-only vs body frame diff 0, rows 5..52
-PASS  brown/E  — best shift (0,0) px diff 0; top-opaque pixels 159, mask mismatches 0; dressed rows 5..52; body-only vs body frame diff 0, rows 5..52
-PASS  spirit_blue/E  — best shift (0,0) px diff 0; top-opaque pixels 159, mask mismatches 0; dressed rows 5..52; body-only vs body frame diff 0, rows 5..52
-PASS  vermilion/E  — best shift (0,0) px diff 0; top-opaque pixels 159, mask mismatches 0; dressed rows 5..52; body-only vs body frame diff 0, rows 5..52
-PASS  brown/N  — best shift (0,0) px diff 0; top-opaque pixels 248, mask mismatches 0; dressed rows 5..52; body-only vs body frame diff 0, rows 5..52
-PASS  spirit_blue/N  — best shift (0,0) px diff 0; top-opaque pixels 248, mask mismatches 0; dressed rows 5..52; body-only vs body frame diff 0, rows 5..52
-PASS  vermilion/N  — best shift (0,0) px diff 0; top-opaque pixels 248, mask mismatches 0; dressed rows 5..52; body-only vs body frame diff 0, rows 5..52
+== (a) alignment: same origin for every direction, foot_point [20,52], no re-centring ==
+PASS  composite == independent reference (per-channel diff 0) (256/256 combos)  — total channel diffs 0
+PASS  best integer shift in [-3,3]^2 is (0,0) with 0 px diff (256/256 combos)  — non-zero shifts 0
+PASS  each layer drawn alone: opaque positions == source frame, untinted RGB == source (256/256 combos)  — mask mismatches 0, untinted rgb mismatches 0
+PASS  per-pixel owning layer == reference z-order owner (256/256 combos)  — owner mismatches 0
+PASS  alpha only 0/255 (256/256 combos)  — other alpha 0
+PASS  sole (lowest opaque row) == 52; body alone spans rows 5..52 (256/256 combos)  — sole rows 52, body rows 5..52, composite top rows 1,2,4,5
+PASS  top alone: first row with fill (non-outline) px == top_first_fill_row, last opaque row == hem_row[dir] (coverage_rules_for_checks) (256/256 combos)  — S: rows 31..43 (spec 31..43), W: rows 31..43 (spec 31..43), E: rows 31..43 (spec 31..43), N: rows 31..42 (spec 31..42)
+  S: sole rows {52}, composite top rows {1,5} (hair may sit above the bald head)
+  W: sole rows {52}, composite top rows {2,5} (hair may sit above the bald head)
+  E: sole rows {52}, composite top rows {2,5} (hair may sit above the bald head)
+  N: sole rows {52}, composite top rows {1,4} (hair may sit above the bald head)
 
-== (b) tint: out = min(255, round(C*g/127)) per channel, g!=13; g==13 -> #0d0c0a ==
-PASS  brown #8c6a46 / S  — top pixels 232 (greys {"13":24,"55":16,"90":56,"127":130,"168":6}), formula mismatches 0, outline 24 px, outline != #0d0c0a: 0
-PASS  spirit_blue #5a8cd2 / S  — top pixels 232 (greys {"13":24,"55":16,"90":56,"127":130,"168":6}), formula mismatches 0, outline 24 px, outline != #0d0c0a: 0
-PASS  vermilion #d03a2c / S  — top pixels 232 (greys {"13":24,"55":16,"90":56,"127":130,"168":6}), formula mismatches 0, outline 24 px, outline != #0d0c0a: 0
-PASS  brown #8c6a46 / W  — top pixels 150 (greys {"13":23,"55":11,"90":30,"127":85,"168":1}), formula mismatches 0, outline 23 px, outline != #0d0c0a: 0
-PASS  spirit_blue #5a8cd2 / W  — top pixels 150 (greys {"13":23,"55":11,"90":30,"127":85,"168":1}), formula mismatches 0, outline 23 px, outline != #0d0c0a: 0
-PASS  vermilion #d03a2c / W  — top pixels 150 (greys {"13":23,"55":11,"90":30,"127":85,"168":1}), formula mismatches 0, outline 23 px, outline != #0d0c0a: 0
-PASS  brown #8c6a46 / E  — top pixels 159 (greys {"13":23,"55":8,"90":25,"127":101,"168":2}), formula mismatches 0, outline 23 px, outline != #0d0c0a: 0
-PASS  spirit_blue #5a8cd2 / E  — top pixels 159 (greys {"13":23,"55":8,"90":25,"127":101,"168":2}), formula mismatches 0, outline 23 px, outline != #0d0c0a: 0
-PASS  vermilion #d03a2c / E  — top pixels 159 (greys {"13":23,"55":8,"90":25,"127":101,"168":2}), formula mismatches 0, outline 23 px, outline != #0d0c0a: 0
-PASS  brown #8c6a46 / N  — top pixels 248 (greys {"13":24,"55":12,"90":54,"127":151,"168":7}), formula mismatches 0, outline 24 px, outline != #0d0c0a: 0
-PASS  spirit_blue #5a8cd2 / N  — top pixels 248 (greys {"13":24,"55":12,"90":54,"127":151,"168":7}), formula mismatches 0, outline 24 px, outline != #0d0c0a: 0
-PASS  vermilion #d03a2c / N  — top pixels 248 (greys {"13":24,"55":12,"90":54,"127":151,"168":7}), formula mismatches 0, outline 24 px, outline != #0d0c0a: 0
+== (b) tint: out = min(255, round(C*g/127)) per channel, g!=13; g==13 -> #0d0c0a; body/face untinted ==
+PASS  hair_back: visible pixels match formula, outline #0d0c0a (256/256 combos)  — visible px 11008, formula mismatches 0, outline px 5184, outline != #0d0c0a 0
+PASS  hair_front: visible pixels match formula, outline #0d0c0a (256/256 combos)  — visible px 74112, formula mismatches 0, outline px 11840, outline != #0d0c0a 0
+PASS  top: visible pixels match formula, outline #0d0c0a (256/256 combos)  — visible px 38712, formula mismatches 0, outline px 4608, outline != #0d0c0a 0
+PASS  body: visible pixels == source RGB (not tinted) (256/256 combos)  — visible px 96504, mismatches 0
+PASS  face: visible pixels == source RGB (not tinted) (256/256 combos)  — visible px 2816, mismatches 0
 
-== (c) nearest-neighbour x8: stage screenshot vs composite, no in-between colours (background #3c4248 ignored) ==
-PASS  brown/S 320x448  — pixels != composite 0, colours outside palettes 0
-PASS  brown/W 320x448  — pixels != composite 0, colours outside palettes 0
-PASS  brown/E 320x448  — pixels != composite 0, colours outside palettes 0
-PASS  brown/N 320x448  — pixels != composite 0, colours outside palettes 0
-PASS  spirit_blue/S 320x448  — pixels != composite 0, colours outside palettes 0
-PASS  spirit_blue/W 320x448  — pixels != composite 0, colours outside palettes 0
-PASS  spirit_blue/E 320x448  — pixels != composite 0, colours outside palettes 0
-PASS  spirit_blue/N 320x448  — pixels != composite 0, colours outside palettes 0
-PASS  vermilion/S 320x448  — pixels != composite 0, colours outside palettes 0
-PASS  vermilion/W 320x448  — pixels != composite 0, colours outside palettes 0
-PASS  vermilion/E 320x448  — pixels != composite 0, colours outside palettes 0
-PASS  vermilion/N 320x448  — pixels != composite 0, colours outside palettes 0
-PASS  no-top/S 320x448  — pixels != composite 0, colours outside palettes 0
+== (c) N has no face; painted order == layer-spec z_order_bottom_to_top ==
+PASS  N: face layer drawn alone has 0 opaque px; no pixel owned by face (64 combos)  — face opaque px 0, face-owned px 0; N order excludes face: true
+PASS  S/W/E: face visible (192 combos)  — face-owned px per combo S:21 W:12 E:12 W:11 E:11
+PASS  S: demo paint order == spec ["hair_back","body","top","face","hair_front"] (top skipped when off)  — orders seen hair_back<body<face<hair_front | hair_back<body<top<face<hair_front
+PASS  W: demo paint order == spec ["hair_back","body","top","face","hair_front"] (top skipped when off)  — orders seen hair_back<body<face<hair_front | hair_back<body<top<face<hair_front
+PASS  E: demo paint order == spec ["hair_back","body","top","face","hair_front"] (top skipped when off)  — orders seen hair_back<body<face<hair_front | hair_back<body<top<face<hair_front
+PASS  N: demo paint order == spec ["body","top","hair_front","hair_back"] (top skipped when off)  — orders seen body<hair_front<hair_back | body<top<hair_front<hair_back
 
-== (d) demo 3 colours x 4 dirs (160x168 grid, same cell grid) vs reference previews ==
-PASS  vs composite_preview_alpha.png (RGBA, all 160x168 px incl. transparent)  — differing pixels 0
-PASS  vs composite_preview.png (demo drawn over backdrop #3c4248, all 160x168 px)  — differing pixels 0
+== (d) W == mirror(E) about column 20 (x_W = 40 - x_E), full composite ==
+PASS  W vs mirror(E), 64 combos (2 faces x 2 hairs x 4 hair colours x 4 top states)  — channel diffs 0
+
+== (e) integer upscale, nearest neighbour: stage screenshot == composite, no in-between colours (bg #3c4248) ==
+PASS  x1 E/faceB/hairB/frost_white/top-vermilion 40x56  — pixels != composite 0, in-between/foreign colours 0
+PASS  x2 E/faceB/hairB/frost_white/top-vermilion 80x112  — pixels != composite 0, in-between/foreign colours 0
+PASS  x3 E/faceB/hairB/frost_white/top-vermilion 120x168  — pixels != composite 0, in-between/foreign colours 0
+PASS  x4 E/faceB/hairB/frost_white/top-vermilion 160x224  — pixels != composite 0, in-between/foreign colours 0
+PASS  x8 E/faceB/hairB/frost_white/top-vermilion 320x448  — pixels != composite 0, in-between/foreign colours 0
+PASS  x8 representative S/faceA/hairB/ink_black/top-brown 320x448  — pixels != composite 0, in-between/foreign colours 0
+PASS  x8 representative E/faceB/hairB/frost_white/top-vermilion 320x448  — pixels != composite 0, in-between/foreign colours 0
+PASS  x8 representative W/faceA/hairA/chestnut/top-spirit_blue 320x448  — pixels != composite 0, in-between/foreign colours 0
+PASS  x8 representative N/faceA/hairB/spirit_blue/top-brown 320x448  — pixels != composite 0, in-between/foreign colours 0
+PASS  x8 representative S/faceB/hairA/chestnut/no-top 320x448  — pixels != composite 0, in-between/foreign colours 0
+PASS  x8 representative W/faceB/hairB/spirit_blue/no-top 320x448  — pixels != composite 0, in-between/foreign colours 0
+PASS  x4 contact sheet: 64 stage screenshots (4 dirs x 2 faces x 2 hairs x 4 hair colours, top brown)  — failing shots 0, pixels != composite 0, in-between colours 0
+
+== (f) demo laid out per combo_preview_legend.txt (4 rows x 8 cols of 40x56) vs reference previews ==
+PASS  legend parsed: 8 rows (2 blocks x 4) -> 32 cells  — cells 32
+  row 1 col 1..4: faceA/hairA/ink_black/top-brown
+  row 2 col 1..4: faceA/hairA/chestnut/no-top
+  row 3 col 1..4: faceB/hairA/frost_white/top-vermilion
+  row 4 col 1..4: faceB/hairA/spirit_blue/no-top
+  row 1 col 5..8: faceA/hairB/ink_black/top-brown
+  row 2 col 5..8: faceA/hairB/chestnut/no-top
+  row 3 col 5..8: faceB/hairB/frost_white/top-vermilion
+  row 4 col 5..8: faceB/hairB/spirit_blue/no-top
+PASS  vs combo_preview_alpha.png (320x224; RGBA, all 320x224 px incl. transparent (alpha compared too))  — differing pixels 0
+PASS  vs combo_preview.png (320x224; demo drawn over backdrop #3c4248 (the preview's background), all 320x224 px)  — differing pixels 0
+PASS  vs combo_preview@8x.png (2560x1792; demo x8 nearest over #3c4248, all 2560x1792 px)  — differing pixels 0
 
 PASS  no page errors (local)
 
-== githack preview: https://raw.githack.com/Shiroyashatw/shanhailu/c050b2325f7b88ba9e2636633b23cdb39fac14e7/research/paperdoll/trial-1part/demo/index.html ==
-  first response: HTTP 200 text/html, title "External Content Notice | rawgit.hack"
-  interstitial detected (" rawgit.hack Status Source code Report abuse One more step This HTML page is ho"), clicking "Open the page"
-  interstitial seen: true; final url https://raw.githack.com/Shiroyashatw/shanhailu/c050b2325f7b88ba9e2636633b23cdb39fac14e7/research/paperdoll/trial-1part/demo/index.html
-PASS  githack: demo loaded (window.paperdoll present)
-PASS  githack: stage canvas getImageData works (not tainted)
-PASS  githack: 12 composites identical to local (verified) composites  — channel diffs 0
-PASS  githack brown/S 320x448 stage screenshot  — pixels != composite 0, foreign colours 0
-PASS  githack vermilion/E 320x448 stage screenshot  — pixels != composite 0, foreign colours 0
-PASS  githack: no page errors
-
-RESULT: ALL PASS
+RESULT: ALL PASS (53 pass, 0 fail)
