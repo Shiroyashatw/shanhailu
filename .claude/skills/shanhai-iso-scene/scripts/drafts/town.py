@@ -3,7 +3,7 @@
 import sys, os
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-VIEWS = {'all': None, 'kiln': (30.0, 13.0), 'plaza': (31.5, 30.0), 'west': (9.0, 23.0), 'inn': (44.5, 21.0)}
+VIEWS = {'all': None, 'kiln': (30.0, 13.0), 'plaza': (31.5, 30.0), 'west': (9.0, 23.0), 'inn': (44.5, 21.0), 'yard': (41.5, 8.5), 'clay': (13.0, 8.5)}
 V = os.environ.get('VIEW', 'all'); V in VIEWS or sys.exit('VIEW 只能是：' + '、'.join(VIEWS))
 if V == 'all': os.environ.setdefault('SIZE', '2920x1600')
 os.environ.setdefault('WORLD', '-4,-4,60,46'); OUT = os.environ.setdefault('OUT', 'town_%s.png' % V)
@@ -25,9 +25,37 @@ def flat(base, rects, grass=True):
         for c0, c1, r0, r1, k in rects: m = (cf >= c0) & (cf < c1) & (rf >= r0) & (rf < r1); rgb[m] = (hx(k) * (0.94 + 0.12 * vnoise(cf * 2.3, rf * 2.3, 33))[..., None])[m]
         bed = (cf > 6) & (cf < 10.2) & (rf > 35.4) & (rf < 37.2); row = bed & ((r // 14) % 2 == 0); rgb = np.where(bed[..., None], hx('#5c4a36'), rgb); return np.where((row & (hsh(c // 4, r // 14) % 3 > 0))[..., None], hx('#6f8f4a'), rgb)
     return f
-ground(flat('#857a66', [(-4, 58, 22.5, 25, ROAD), (23, 37, 14.7, 22.5, LIME), (28.7, 31.3, 14.7, 44, ROAD), (10, 11.6, 14, 22.5, ROAD), (14, 15.6, 25, 37.4, ROAD), (31.3, 58, 34.8, 36, ROAD), (32.5, 41, 26.5, 33, PLAZA), (20, 27.8, 32.3, 36, PLAZA)]))
+def blend(rgb, m, col, a=1.0): m = (np.clip(m, 0, 1) * a)[..., None]; return rgb * (1 - m) + hx(col) * m
+def spot(cf, rf, c0, r0, rc, rr, seed): return (1.15 - np.hypot((cf - c0) / rc, (rf - r0) / rr) - 0.5 * vnoise(cf * 1.7, rf * 1.7, seed)) * 3      # 邊緣不整齊的一灘（灰、煤屑、泥）
+def ruts(rgb, cf, rf, pts):      # 車轍：沿折線的兩條深色細線
+    d = np.full(cf.shape, 9.0, np.float32)
+    for i, ((a0, b0), (a1, b1)) in enumerate(zip(pts, pts[1:])):
+        L = (a1 - a0) ** 2 + (b1 - b0) ** 2; u = ((cf - a0) * (a1 - a0) + (rf - b0) * (b1 - b0)) / L; t = np.clip(u, 0, 1); end = ((u < 0) & (i == 0)) | ((u > 1) & (i == len(pts) - 2))      # 兩頭不要畫成迴紋針
+        d = np.minimum(d, np.where(end, 9.0, np.hypot(cf - a0 - t * (a1 - a0), rf - b0 - t * (b1 - b0))))
+    return rgb * np.where(np.abs(d - 0.2) < 0.045, 0.8, 1.0)[..., None]
+G0 = flat('#857a66', [(-4, 58, 22.5, 25, ROAD), (23, 37, 14.7, 22.5, LIME), (28.7, 31.3, 14.7, 44, ROAD), (10, 11.6, 14, 22.5, ROAD), (14, 15.6, 25, 37.4, ROAD), (31.3, 58, 34.8, 36, ROAD), (32.5, 41, 26.5, 33, PLAZA), (20, 27.8, 32.3, 36, PLAZA)])
+def fore(c, r):      # 窯前場：出灰口前一灘白石灰、火口前一灘柴灰，車轍通到大街
+    cf = c / 64.0; rf = r / 64.0; rgb = G0(c, r)
+    for cc in (25.5, 34.5): rgb = blend(rgb, spot(cf, rf, cc, 16.0, 2.0, 1.4, 48), '#f0ece0', 0.85)
+    rgb = blend(rgb, spot(cf, rf, 30.0, 16.3, 1.7, 1.1, 49), '#4a443e', 0.7)
+    for p in ([(25.5, 16.4), (26.6, 20.5), (29.4, 23.0)], [(34.5, 16.4), (33.4, 20.5), (30.6, 23.0)]): rgb = ruts(rgb, cf, rf, p)
+    return rgb
+def yard(c, r):      # 北坡：陶土、石灰、煤屑各一灘，窯邊的土燒紅，成品場鋪石板，廢品坡滿地碎片，取土坑積水
+    cf = c / 64.0; rf = r / 64.0; rgb = flat('#9c9686', [], False)(c, r)
+    pv = (cf > 39.4) & (cf < 46.4) & (rf > 5.4) & (rf < 11.6); rgb = np.where((pv & ((c // 40 + r // 40) % 2 == 0))[..., None], rgb * 1.07, rgb)
+    rgb = blend(rgb, spot(cf, rf, 17.5, 10.0, 5.2, 3.8, 44), '#b89a6a', 0.55)
+    for a in ((21.6, 4.6, 3.2, 2.6), (25.5, 8.4, 1.8, 2.0), (34.5, 8.4, 1.8, 2.0)): rgb = blend(rgb, spot(cf, rf, *a, 45), '#e2ded2', 0.8)
+    for a in ((35.9, 4.9, 3.4, 2.8), (33.2, 6.4, 1.6, 1.0)): rgb = blend(rgb, spot(cf, rf, *a, 46), '#34302c', 0.85)
+    rgb = blend(rgb, (1 - np.abs(cf - 32.3) / 1.0) * (rf > 1.5) * (rf < 13.6) * (0.5 + 0.5 * vnoise(cf * 2, rf * 2, 47)), '#9a5e44', 0.6)
+    for p in ([(10.8, 13.45), (22.6, 13.45), (24.1, 8.0), (23.9, 5.6)], [(37.8, 13.4), (41.0, 12.3), (46.0, 12.3)], [(37.9, 13.0), (38.6, 7.0), (37.6, 5.4)]): rgb = ruts(rgb, cf, rf, p)
+    wm = (cf > 46.4) & (rf > 1.2) & (rf < 12.8); q = hsh(c // 4, r // 3) % 23
+    for k, col in ((0, '#a8553a'), (1, '#5a4a3c'), (2, '#e0dccf'), (3, '#77736a')): rgb = np.where((wm & (q == k))[..., None], hx(col), rgb)
+    pd = lambda a, b: np.hypot((a - 3.0) / 2.7, (b - 3.3) / 2.0) + 0.3 * (vnoise(a * 1.3, b * 1.3, 42) - 0.5); d = pd(cf, rf)
+    rgb = blend(rgb, (1.4 - d) * 3, '#a8845a', 0.9); rgb = np.where((d < 0.98)[..., None], hx('#6a5238') * (0.85 + 0.3 * vnoise(cf * 6, rf * 2, 43))[..., None], rgb)
+    return np.where((pd(cf - 0.3, rf - 0.3) < 0.84)[..., None] & (d < 0.98)[..., None], hx(WATER) * (0.88 + 0.24 * vnoise(cf * 2, rf * 6, 43))[..., None], rgb)
+ground(fore)
 tid = newid(False)
-top(0, CW, -1, TE, TZ, flat('#9c9686', [(0, 6, 1, 5.5, WATER), (22, 38.5, 0, TE, LIME), (46.8, 50, 2, 12, '#b8b2a4')], False), tid); south(0, CW, TE, 0, TZ, bricks(CW * 32, TZ, ['#6f675a', '#665e52', '#787062'], '#3f3a34', 22, 8, 3), tid); east(CW, -1, TE, 0, TZ, hx('#5a5348'), tid)
+top(0, CW, -1, TE, TZ, yard, tid); south(0, CW, TE, 0, TZ, bricks(CW * 32, TZ, ['#6f675a', '#665e52', '#787062'], '#3f3a34', 22, 8, 3), tid); east(CW, -1, TE, 0, TZ, hx('#5a5348'), tid)
 def _terrace(hm, C0, R0, HS): gr, gc = np.mgrid[0:hm.shape[0], 0:hm.shape[1]]; cc = (gc + 0.5) / HS + C0; rr = (gr + 0.5) / HS + R0; m = (cc >= 0) & (cc < CW) & (rr >= -1) & (rr < TE); hm[m] = np.maximum(hm[m], TZ / 32.0)
 HMAPS.append(_terrace)
 def steps(c0, c1):
@@ -85,8 +113,32 @@ def pile(name, c0, c1, r0, r1, h, colr, z0=0, heap=0):
     box(c0, c1, r0, r1, z0, z0 + h, hx(colr), hx(colr) * 0.8, hx(colr) * 0.62)
     for i in range(heap): d = 0.22 * (i + 1) * min(c1 - c0, r1 - r0) / 2.0; box(c0 + d, c1 - d * 1.3, r0 + d, r1 - d * 1.3, int(z0 + h + i * h * 0.7), int(z0 + h + (i + 1) * h * 0.7), hx(colr) * (1.0 + 0.04 * (i + 1)), hx(colr) * 0.8, hx(colr) * 0.62, outline=False)
     name and LABELS.append((name, (c0 + c1) / 2.0, (r0 + r1) / 2.0, z0 + h + 12))
-def mouth(w, h, x0, x1, mh, seed=1):      # 窯口：磚牆上一個黑洞，裡面是火
-    a = bricks(w, h, ['#b9a58c', '#ae9a82', '#c2ae95', '#a8947c'], '#7a6a58', 18, 7, seed); rect(a, x0 - 4, h - mh - 4, x1 + 4, h, '#5a4a3c'); rect(a, x0, h - mh, x1, h, '#2a1a12'); rect(a, x0 + 6, h - mh + 8, x1 - 6, h, '#d9822b'); rect(a, x0 + 12, h - mh + 16, x1 - 12, h, '#f0b050'); return a
+KB, KBD = ['#b9a58c', '#ae9a82', '#c2ae95', '#a8947c'], ['#8f7e68', '#857460', '#99876f']
+def mouth(w, h, x0, x1, mh, seed=1, lime=False, cs=KB, bw=18, bh=7):      # 窯口：拱形的洞，裡面是火，洞口上方一道煙燻；lime＝洞口淌出白灰
+    a = bricks(w, h, cs, '#7a6a58', bw, bh, seed); cx = (x0 + x1) // 2
+    for i in range(40):
+        y = h - mh - 8 - i
+        if y >= 0: a[y, max(0, x0 - 4 + i // 3):x1 + 4 - i // 3] *= 0.5 + 0.5 * i / 40.0
+    for i in range(mh + 6): n = max(0, 10 - i) ** 2 // 10; rect(a, x0 - 6 + n, h - mh - 6 + i, x1 + 6 - n, h - mh - 5 + i, '#5a4a3c')
+    for i in range(mh):
+        n = max(0, 8 - i) ** 2 // 8; y = h - mh + i; t = i / float(mh); rect(a, x0 + n, y, x1 - n, y + 1, '#2a1a12'); fw = int((x1 - x0) * 0.42 * min(1.0, max(0.0, t - 0.25) / 0.3))
+        for k, col in ((1.0, '#b8501e'), (0.7, '#e8902e'), (0.4, '#f6b84a'), (0.18, '#ffe08a')): fw * k >= 1 and t > 0.25 + 0.5 * (1 - k) * 0.6 and rect(a, cx - int(fw * k), y, cx + int(fw * k), y + 1, col)
+    if lime: rect(a, x0 - 16, h - 4, x1 + 16, h, '#ece8dc'); rect(a, x0 - 6, h - 7, x1 + 6, h - 4, '#ece8dc')
+    return a
+def mound(cc, rr, w, h, cols, seed=0, z=0, lump=4, name=None):
+    """一堆散料（石頭、煤、石灰、陶土、碎片）：中心 (cc, rr)，畫面上寬 w px、高 h px。cols＝[暗, 中, 亮, 點綴]；lump＝一顆多大（px）。"""
+    b = w // 4; yc = int((b * 0.5 + h) * 1.15) + 1; yy, xx = np.mgrid[0:yc + b + 1, 0:w]; x = (xx - w / 2.0 + 0.5) / (w / 2.0); pr = np.clip(1 - x * x, 0, 1) ** 0.5
+    ty = yc - (b * 0.5 + h) * pr ** 1.2 * (0.85 + 0.3 * vnoise(xx / 14.0 + seed, xx * 0.0 + seed, 60 + seed)); by = yc + b * pr; m = (yy >= ty) & (yy <= by) & (pr > 0)
+    q = hsh(xx // lump + seed * 7, (yy + (xx // lump % 2) * (lump // 2)) // lump); L = 0.95 - 0.5 * (yy - ty) / np.maximum(by - ty, 1) - 0.25 * x + 0.4 * (vnoise(xx / 9.0, yy / 6.0, 61 + seed) - 0.5) + 0.5 * (vnoise(xx / (lump * 1.6), yy / (lump * 1.2), 62 + seed) - 0.5) + ((q % 5) - 2) * 0.025
+    P = [pk(k) for k in cols]; a = np.where(L > 0.72, P[2], np.where(L > 0.42, P[1], P[0])); a = np.where(m, np.where(q % 13 == 0, P[3], a), -1).astype(np.int64)
+    R_ = w / 90.0; sprite(a, cc + R_ * 0.707, rr + R_ * 0.707, z, outline=True); blob_shadow(cc, rr, w / 2.0, 6, z + h); name and LABELS.append((name, cc, rr, z + h + 18))
+STONE, COAL, LIMEP, CLAY, SHARD = ['#8f8b80', '#b9b5aa', '#dcd9cf', '#f2efe6'], ['#1a1816', '#2a2724', '#3d3935', '#6a6660'], ['#b8b2a2', '#dedace', '#f2efe6', '#ffffff'], ['#7a5a3a', '#9a744a', '#b89060', '#c9a474'], ['#6e6458', '#948a7c', '#b4aa9a', '#a8553a']
+POT, POTL = ['#9a7a58', '#c4a27a', '#b08e68', '#8a6a4a', '#6a5038'], ['#5a4430', '#8a6a4a', '#c4a27a']      # 還沒燒的坯
+JAR, JARL = ['#4a2e1e', '#8a5a36', '#6a4228', '#4a2e1e', '#33201a'], ['#1d1210', '#3a2619', '#8a5a36']      # 燒好上了釉的缸
+def sacks(c, r, z=0, n=(3, 2)):      # 一疊石灰袋：底層 n[0]×n[1] 袋，上面再疊一層少一排的
+    for k in range(2):
+        for i in range(n[0] - k):
+            for j in range(n[1] - k): box(c + (i + k * 0.5) * 0.58, c + (i + k * 0.5) * 0.58 + 0.54, r + (j + k * 0.5) * 0.42, r + (j + k * 0.5) * 0.42 + 0.38, z + k * 8, z + k * 8 + 8, hx('#e4decc'), hx('#c9c2ae'), hx('#aaa390'), shadow=k == 0)
 def chimney(c0, c1, r0, r1, z0, z1): w = int((c1 - c0) * 32); box(c0, c1, r0, r1, z0, z1, hx('#3a2a26'), bricks(w, z1 - z0, BR_D, '#2e201a', 14, 6, 4), bricks(int((r1 - r0) * 32), z1 - z0, ['#3f2c26', '#382722'], '#231813', 14, 6, 5), outline=False); smoke((c0 + c1) / 2.0, (r0 + r1) / 2.0, z1 + 4)
 
 # ---------- 北坡窯場 ----------
@@ -96,26 +148,48 @@ LABELS.append(('窯工棚戶', 3.7, 10.0, TZ + 120))
 house('窯神廟', 9.0, 13.0, 8.6, 12.2, [(84, 'red')], 'blue', 'xie', k=24, door=('s', 10.4, 11.6), z0=TZ + 5)
 shed('晾坯棚', 15, 20, 6, 11, 54, TZ)
 for i in range(4): pile('', 15.6 + i * 1.1, 16.3 + i * 1.1, 7, 10.2, 12, '#a8785a', TZ)
-KB, KBD = ['#b9a58c', '#ae9a82', '#c2ae95', '#a8947c'], ['#8f7e68', '#857460', '#99876f']
+for j, rr in enumerate((11.3, 11.9, 12.5)):      # 露天晾坯架：三排長板，上面一排排還沒燒的罐子
+    box(14.4, 21.0, rr, rr + 0.32, TZ + 7, TZ + 10, plank_top(14.4, rr, True, pw=9), hx('#7c5335'), hx('#523621'), shadow=False)
+    for cc in (14.5, 17.6, 20.8): box(cc, cc + 0.12, rr + 0.1, rr + 0.22, TZ, TZ + 7, hx('#523621'), hx('#6b4a30'), hx('#3a2619'), outline=False)
+    for i in range(12): cyl(14.75 + i * 0.52, rr + 0.16, 10 + 2 * ((i + j) % 2), 6 + 3 * ((i * 3 + j) % 3), POT, POTL, None, TZ + 10, False)
+mound(13.9, 6.4, 70, 16, CLAY, 2, TZ, 5); mound(7.8, 3.3, 96, 22, CLAY, 3, TZ, 5, '陶土')
 def band(a, ys):      # 鐵箍
     for y in ys: rect(a, 0, y, a.shape[1], y + 3, '#4a4038')
     return a
-for i, c0 in enumerate((23.5, 32.5)):      # 立窯：嵌在擋土牆裡，出灰口朝南，上料口在坡上
-    box(c0, c0 + 4, 10.0, 14.7, 0, 64, hx('#b9a58c'), mouth(128, 64, 42, 86, 44, i), bricks(150, 64, KBD, '#5e5042', 18, 7, 5))
+def glow(cx, cy):      # 窯頂的上料口：往下看是燒紅的石頭
+    def f(c, r): cf = c / 64.0; rf = r / 64.0; d = np.hypot((cf - cx) / 0.8, (rf - cy) / 1.05) + 0.5 * (vnoise(cf * 5, rf * 5, 51) - 0.5); rgb = np.where((d < 0.45)[..., None], hx('#ffd060'), np.where((d < 0.85)[..., None], hx('#e8802a'), hx('#b8461e'))); return np.where((hsh(c // 5, r // 4) % 11 == 0)[..., None], hx('#4a2a1c'), rgb)
+    return f
+for i, c0 in enumerate((23.5, 32.5)):      # 立窯：石砌的底、磚砌的身，下寬上窄；出灰口朝南，上料口在頂上，從北坡搭木橋上去
+    box(c0, c0 + 4, 10.0, 14.7, 0, 64, hx('#b0a892'), mouth(128, 64, 44, 84, 42, i, True, ['#9a9486', '#8f897c', '#a39d90', '#868074'], 26, 11), bricks(150, 64, ['#77716a', '#6e6860', '#807a70'], '#4a453d', 26, 11, 5))
     for j, (d, za, zb_) in enumerate(((0.35, 64, 100), (0.7, 100, 132))): box(c0 + d, c0 + 4 - d, 10.0 + d, 14.7 - d, za, zb_, hx('#b9a58c'), band(bricks(int((4 - 2 * d) * 32), zb_ - za, KB, '#7a6a58', 18, 7, i + j), (6, 24)), band(bricks(int((4.7 - 2 * d) * 32), zb_ - za, KBD, '#5e5042', 18, 7, 6 + j), (6, 24)), outline=j == 0)
-    g = box(c0 + 1.1, c0 + 2.9, 11.2, 13.5, 132, 134, hx('#e8902e'), hx('#2a1a12'), hx('#2a1a12'), outline=False); EMIS.add(g); smoke(c0 + 2, 12.3, 140)
-    for j in range(3): box(c0 + 1.2, c0 + 2.8, 7.6 + j * 0.8, 8.4 + j * 0.8 + (j == 2) * 0.2, TZ, TZ + 18 + j * 17, hx('#9c9686'), hx('#857f70'), hx('#6f695c'), outline=False)      # 上料坡
-    LABELS.append(('立窯', c0 + 2, 12.3, 156))
-box(28.6, 31.4, TE, 15.4, 0, 62, hx('#b9a58c'), mouth(89, 62, 24, 65, 40, 3), hx('#8f7e68'))      # 龍窯：火口在主街盡頭，窯身一節一節往北爬高
+    box(c0 + 1.0, c0 + 3.0, 11.1, 13.6, 132, 136, hx('#4a4038'), hx('#5e5042'), hx('#3a322c'), outline=False); EMIS.add(box(c0 + 1.2, c0 + 2.8, 11.3, 13.4, 136, 137, glow(c0 + 2, 12.35), hx('#2a1a12'), hx('#2a1a12'), outline=False))
+    smoke(c0 + 2, 12.3, 144); smoke(c0 + 2.5, 12.0, 178)
+    for j in range(4): box(c0 + 1.3, c0 + 2.7, 6.9 + j * 0.75, 7.65 + j * 0.75, TZ, TZ + 20 + j * 20, hx('#9c9686'), hx('#857f70'), hx('#6f695c'), outline=False)      # 上料坡
+    box(c0 + 1.45, c0 + 2.55, 9.9, 10.8, 128, 132, plank_top(c0, 9.9, False, pw=9), hx('#7c5335'), hx('#523621'), outline=False)      # 木橋＋欄杆
+    for cc in (c0 + 1.45, c0 + 2.47): box(cc, cc + 0.08, 9.2, 10.8, 144, 147, hx('#8a5e3c'), hx('#6b4a30'), hx('#523621'), outline=False); [box(cc, cc + 0.08, rr, rr + 0.08, 128, 144, hx('#6b4a30'), hx('#6b4a30'), hx('#523621'), outline=False) for rr in (9.2, 10.0, 10.72)]
+    mound(c0 + 3.3, 15.9, 46, 12, LIMEP, i, 0, 6); LABELS.append(('立窯', c0 + 2, 12.3, 160))
+box(28.6, 31.4, TE, 15.4, 0, 62, hx('#b9a58c'), mouth(89, 62, 26, 63, 40, 3), bricks(45, 62, KBD, '#5e5042', 18, 7, 3))      # 龍窯：火膛在主街盡頭，窯身一節一節往北爬高
 for i in range(6):
     r1 = TE - 2 * i; r0 = max(2.1, r1 - 2); h = 22 + 13 * i; ef = bricks(int((r1 - r0) * 32), h, KBD, '#5e5042', 18, 7, i)
-    rect(ef, 24, h - 20, 38, h - 8, '#2a1a12'); rect(ef, 27, h - 16, 35, h - 8, '#d9822b')      # 投柴孔
+    rect(ef, 22, h - 22, 40, h - 6, '#4a3a30'); rect(ef, 24, h - 20, 38, h - 8, '#2a1a12'); rect(ef, 27, h - 16, 35, h - 8, '#d9822b'); rect(ef, 29, h - 13, 33, h - 8, '#f6b84a')      # 投柴孔
     box(28.5, 31.5, r0, r1, TZ, TZ + h, hx('#b9a58c'), bricks(96, h, ['#a8947c', '#9e8a72', '#b29e86'], '#6f6252', 18, 7, i), ef)
     for j, d in enumerate((0.3, 0.7)): box(28.5 + d, 31.5 - d, r0, r1, TZ + h + j * 7, TZ + h + 7 + j * 7, hx('#c2ae95'), hx('#a8947c'), hx('#8f7e68') * (1 - 0.08 * j), outline=False)      # 拱背
-chimney(29.5, 30.5, 1.5, 2.1, TZ, TZ + 190); LABELS.append(('龍窯', 30.0, 8.0, TZ + 100))
-pile('石料堆', 22.3, 26.3, 3.6, 6.6, 16, '#c9c6bc', TZ, 3); pile('煤堆', 33.7, 37.7, 3.6, 6.6, 14, '#34302c', TZ, 3)
-for i, k in enumerate(('#a8553a', '#a8553a', '#77736a', '#8a6a4a', '#e0dccf', '#e0dccf')): pile('', 40.2 + (i % 3) * 2.1, 41.8 + (i % 3) * 2.1, 6.4 + (i // 3) * 2.4, 8.0 + (i // 3) * 2.4, 16 + (i % 2) * 6, k, TZ)
-LABELS.append(('成品場', 43.2, 8.6, TZ + 34)); pile('廢品坡', 47.0, 49.8, 2.5, 11.5, 10, '#aaa498', TZ); pile('', 47.3, 49.6, TE, 15.1, 12, '#aaa498'); LABELS.append(('取土坑', 3.0, 3.2, TZ + 8))
+for j in range(3):      # 窯棚：三段瓦頂跟著窯身一段一段升高，四面透空只有柱子
+    r1 = TE - 4 * j; r0 = max(2.0, r1 - 4); wh = TZ + 83 + 26 * j; RF = gable_roof(28.15, 31.85, r0 + 0.3, r1 - 0.25, wh, 'grey', k=12, ns=True, moss=31 + j)
+    south(28.15, 31.85, r1 - 0.25, wh, int(RF['zr']) + 1, planks(118, int(RF['zr']) + 1 - wh, WOOD_D, 8), RF['id'], clip=lambda c, zz, RF=RF: zz <= RF['z'](c) - 1)
+    box(28.15, 31.85, r1 - 0.37, r1 - 0.25, wh - 5, wh, hx(POST[1]), hx(POST[0]), hx(POST[2]), outline=False)
+    for rr in (r0 + 0.35, (r0 + r1) / 2.0, r1 - 0.45): box(31.7, 31.85, rr, rr + 0.15, TZ, wh, hx(POST[0]), hx(POST[1]), hx(POST[0]), outline=False)
+chimney(29.5, 30.5, 1.3, 1.9, TZ, TZ + 250); LABELS.append(('龍窯', 30.0, 8.0, TZ + 170))
+box(31.9, 33.5, 0.3, 1.1, TZ, TZ + 24, plank_top(31.9, 0.3, True, pw=7), woodpile_img(51, 24), hx('#523621')); woodpile(26.6, 28.3, 15.0, 15.6, 24)      # 龍窯燒柴
+mound(21.6, 4.6, 180, 42, STONE, 1, TZ, 5, '石料堆'); mound(35.9, 4.9, 196, 38, COAL, 4, TZ, 3, '煤堆')
+for i in range(10): cyl(40.3 + (i % 5) * 0.85, 6.3 + (i // 5) * 0.9, 22, 20, JAR, JARL, None, TZ, False)      # 成品場：大缸、罐子、一疊疊的瓦和磚、裝袋的石灰
+for i in range(7): cyl(40.3 + i * 0.6, 8.4, 14, 11 + 3 * (i % 2), ['#5a4a2a', '#a88a4a', '#8a6e38', '#5a4a2a', '#3e3220'], JARL, None, TZ, False)
+for i in range(4): hh = 14 + 6 * (i % 3); box(44.9, 45.8, 5.9 + i * 0.8, 6.5 + i * 0.8, TZ, TZ + hh, hx('#77736a'), bricks(29, hh, ['#6e6a62', '#7d7970', '#66625a'], '#3f3c36', 29, 3, i), bricks(19, hh, ['#5a564e', '#66625a'], '#33302b', 4, hh, i))
+for i in range(3): hh = 16 + 6 * (i % 2); box(43.2 + i * 1.0, 44.0 + i * 1.0, 9.9, 10.6, TZ, TZ + hh, hx('#a8553a'), bricks(26, hh, ['#a8553a', '#9c4a32', '#b86a4a'], '#5a2a1c', 9, 5, i), bricks(22, hh, ['#7a3024', '#6a2a20'], '#3a1810', 9, 5, i))
+sacks(40.2, 9.6, TZ); crate(45.0, 9.3, 0.8, 20, TZ, 3)
+for a in ((48.1, 3.6, 120, 22, 5), (48.3, 6.9, 110, 18, 6), (48.0, 10.2, 124, 24, 7)): mound(*a[:4], SHARD, a[4], TZ, 3)
+mound(48.4, 15.1, 84, 14, SHARD, 8, 0, 3)
+LABELS += [('成品場', 43.2, 8.0, TZ + 44), ('廢品坡', 48.2, 7.0, TZ + 44)]; LABELS.append(('取土坑', 3.0, 3.2, TZ + 8))
 # ---------- 大街北側 ----------
 RS = house('石記鐵鋪', 1.4, 6.4, 17, 21.5, [(100, 'plaster')], 'grey', k=22, door=('s', 3.2, 4.6))      # 一層：陡屋頂＋氣樓，旁邊露天的打鐵場
 GZ = int(RS['zr']); go = box(2.9, 4.9, 18.75, 19.75, GZ - 6, GZ + 14, hx('#3a302a'), hx('#3a2619'), hx('#33211a'), outline=False); RG = gable_roof(2.9, 4.9, 18.75, 19.75, GZ + 14, 'grey', k=18); east(4.9, 18.75, 19.75, GZ + 14, int(RG['zr']) + 1, hx('#33211a'), go, clip=lambda r, zz: zz <= RG['z'](r) - 1)
@@ -127,7 +201,7 @@ for cc in (9.35, 6.5): box(cc, cc + 0.16, 19.05, 19.21, 5, int(LR['z'](19.1)) - 
 box(7.75, 8.15, 20.0, 20.3, 5, 13, hx('#8a5e3c'), hx('#7c5335'), hx('#523621')); box(7.6, 8.35, 19.98, 20.32, 13, 20, hx('#5a5a66'), hx('#3e3e48'), hx('#2a2a32')); box(8.7, 9.4, 20.2, 20.8, 5, 14, hx('#33485c'), hx('#7c5335'), hx('#523621')); pile('', 8.7, 9.4, 18.1, 19.0, 14, '#2a2622', 5)
 house('天星分號', 12.5, 19.5, 16.5, 21.5, [(84, 'plaster'), (66, 'wood')], 'green', 'xie', k=22, door=('s', 15.3, 16.7))      # 兩層：腰簷＋歇山；旁邊矮一截的貨倉
 house('', 19.5, 22.3, 18.0, 21.5, [(64, 'plaster')], 'grey', ns=True, k=20, door=('s', 20.4, 21.4), seed=4)
-pile('石灰袋', 24.0, 26.0, 17.5, 19, 14, '#e0dccf'); pile('灰車', 33.2, 34.4, 17.2, 18.0, 14, '#6a5c40'); LABELS.append(('窯前場', 26.5, 20.5, 8))
+sacks(23.6, 17.4, 0, (4, 2)); LABELS.append(('石灰袋', 24.8, 17.8, 30)); cart(32.6, 17.5); sacks(32.7, 17.52, 13, (2, 1)); LABELS.append(('灰車', 33.5, 17.9, 40)); LABELS.append(('窯前場', 26.5, 20.5, 8))
 house('老窯客棧', 41.5, 46.5, 17.0, 21.5, [(84, 'plaster'), (66, 'wood'), (66, 'plaster')], 'red', 'xie', k=24, door=('s', 43.4, 44.6), inset=0.8, seed=2)      # 三層：每層收一圈簷
 RK = house('', 46.5, 49.0, 18.1, 21.5, [(60, 'plaster')], 'grey', ns=True, k=22, door=('s', 47.1, 48.0), seed=6); chimney(48.1, 48.8, 18.4, 19.1, 70, 150)
 # ---------- 大街南側：靠街只放矮的；一層的店和官府在南邊那一排 ----------
@@ -156,10 +230,10 @@ for cc, rr in ((28.1, 37.5), (31.3, 37.5), (CW - 0.5, 21.9), (CW - 0.5, 25.1)): 
 LABELS += [('鎮口', 30.0, 38.4, 70), ('東口', 50.3, 23.7, 70), ('往官道驛站', 1.2, 23.7, 10), ('大街', 16.0, 23.7, 6)]
 
 # ---------- 動線：從西邊官道進來，每個門口、北坡上每一區都要走得到 ----------
-T = dict({(k or '側屋') + '門口': v for k, v in DOORS.items()}, 立窯西=(25.5, 15.5), 龍窯火口=(30.0, 16.2), 立窯東=(34.5, 15.5), 井=(34.5, 29.9), 棚戶=(3.5, 10.4), 成品場=(43.0, 12.0), 取土坑邊=(3.0, 6.2), 晾坯棚=(17.5, 12.0), 鎮口=(30.0, 37.2), 東口=(49.5, 23.7), 委託板=(28.9, 35.5), 打鐵爐前=(7.6, 19.6))
+T = dict({(k or '側屋') + '門口': v for k, v in DOORS.items()}, 立窯西=(25.5, 15.5), 龍窯火口=(30.0, 16.2), 立窯東=(34.5, 15.5), 井=(34.5, 29.9), 棚戶=(3.5, 10.4), 成品場=(43.0, 12.0), 取土坑邊=(3.0, 6.2), 晾坯棚=(21.9, 12.3), 鎮口=(30.0, 37.2), 東口=(49.5, 23.7), 委託板=(28.9, 35.5), 打鐵爐前=(7.6, 19.6))
 walk_check((0.5, 23.7), T, block=[(-4, 10, TE - 0.2, TE + 0.2), (11.6, 37.2, TE - 0.2, TE + 0.2), (38.5, 58, TE - 0.2, TE + 0.2), (0, 6, 1, 5.5)], free=[(10, 11.6, TE - 0.5, TE + 2.4), (37.2, 38.5, TE - 0.5, TE + 2.4)])
 WARM = (1.0, 0.8, 0.45); FIRE = (1.0, 0.6, 0.26)
-NL = [(7.6, 19.6, 30, FIRE, 7.0, 2.4, 'day'), (25.5, 15.6, 30, FIRE, 6.0, 2.0, 'day'), (30.0, 16.2, 26, FIRE, 6.0, 2.0, 'day'), (34.5, 15.6, 30, FIRE, 6.0, 2.0, 'day')] + [(c, r, 40, WARM, 4.0, 1.2) for c, r in DOORS.values()]
+NL = [(25.5, 12.3, 156, FIRE, 4.5, 1.5, 'day'), (34.5, 12.3, 156, FIRE, 4.5, 1.5, 'day'), (7.6, 19.6, 30, FIRE, 7.0, 2.4, 'day'), (25.5, 15.6, 30, FIRE, 6.0, 2.0, 'day'), (30.0, 16.2, 26, FIRE, 6.0, 2.0, 'day'), (34.5, 15.6, 30, FIRE, 6.0, 2.0, 'day')] + [(c, r, 40, WARM, 4.0, 1.2) for c, r in DOORS.values()]
 render(NL, roofs=ROOFL, bounds=(-1, CW + 1, -1, RH + 1.5), fire_box=(6.6, 8.6, 17.8, 19.1))
 
 from PIL import Image, ImageDraw, ImageFont      # 名牌：直接寫在算好的圖上（LABEL=0 不寫）
