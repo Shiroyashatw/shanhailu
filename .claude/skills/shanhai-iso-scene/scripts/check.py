@@ -1,0 +1,18 @@
+"""自我檢查：把範例場景各算幾張，確認引擎還能跑、白天比夜晚亮、動畫和進屋淡出合得起來。約一分鐘。用法：python3 check.py"""
+import os, subprocess, sys, tempfile
+import numpy as np
+from PIL import Image
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '../../../..'))
+with tempfile.TemporaryDirectory() as t:
+    ic = os.path.join(t, 'icons.json')
+    with open(ic, 'w') as f: subprocess.run(['node', os.path.join(HERE, 'export_icons.js')], cwd=ROOT, stdout=f, check=True)
+    def run(args, **env): subprocess.run([sys.executable] + args, cwd=t, env=dict(os.environ, ICONS=ic, **env), check=True, stdout=subprocess.DEVNULL)
+    def mean(p): im = Image.open(os.path.join(t, p)); assert im.size == (796, 520), im.size; return np.array(im.convert('RGB')).mean()
+    S = os.path.join(HERE, 'smithy.py'); A = os.path.join(HERE, 'anim.py')
+    run([S, 'out', 'day'], OUT='d.png'); run([S, 'out', 'night'], OUT='n.png', WX='rain', FR='1', LAMP='1', STEP='2'); run([S, 'in', 'dusk'], OUT='i.png', WX='fog')
+    d, n, i = mean('d.png'), mean('n.png'), mean('i.png'); assert d > n + 30, (d, n); assert i > 20, i
+    run([A, 'run', 'o', '3', '--', sys.executable, S, 'out', 'day'], MASK=os.path.join(t, 'm.png'), CAM='400,120')
+    run([A, 'run', 'i', '3', '--', sys.executable, S, 'in', 'day'], CAM='400,120')
+    run([A, 'fade', 'o', 'i', 'm.png', '1-2', 'f.gif']); g = Image.open(os.path.join(t, 'f.gif')); assert g.n_frames == 3, g.n_frames
+    m = np.array(Image.open(os.path.join(t, 'm.png'))); assert 0.15 < (m > 127).mean() < 0.8, (m > 127).mean()
+print('ok：白天 %.0f、夜雨 %.0f、室內黃昏霧 %.0f' % (d, n, i))
