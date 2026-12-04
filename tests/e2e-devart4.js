@@ -3,7 +3,8 @@
  *   --shots  另存截圖（1280×720）至 docs/evidence/shots-devart4-1204/
  * 涵蓋：自動化測試預設不開（畫面、世界地圖照舊）；?iso=1：底圖掛上、七棟建築與出口都在且點了照舊、站位與門口都走得到、
  *   主角走到房子後面被擋住／站在空地看得到、夜裡換夜景、區內走動到棚戶、走到門口再進屋（不帶 fx=0）、
- *   世界地圖只剩做好的地點（人在別處時不限制）、圖載不到就退回原本那一套；console 0 error。 */
+ *   進建築：首頁卡片底下墊那一棟的室內（屋頂拿掉、主角與掌櫃看得到）、子頁不墊、鎮衙（一進去就是委託榜）不墊、室內圖載不到只是不墊、
+ *   世界地圖只剩灰窯鎮一個點（人在別處時不限制）、圖載不到就退回原本那一套；console 0 error。 */
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -61,6 +62,16 @@ const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G
   // 點建築照舊進去；出來站在門口
   await page.click('[data-testid="bld-hy_smith"]');
   check('點鐵鋪照舊進建築面板', await page.evaluate(() => window.SHL.state.townTab === 'hy_smith'));
+  // 進建築：首頁卡片底下是那一棟的室內
+  await page.waitForSelector('.bpbody [data-testid=isostage]', { timeout: 15000 }); st = await isoState(page);
+  const ins = await page.evaluate(() => { const b = document.querySelector('.bpbody'), s = b.querySelector('[data-testid=isostage]'), r = s.getBoundingClientRect(), c = Array.from(b.querySelectorAll('.bpcard')).map((e) => e.getBoundingClientRect().bottom); return { pin: s.querySelector('.isoin').src.split('/').pop(), on: s.classList.contains('in'), cards: c.length, under: r.top >= Math.max(...c) - 1, h: Math.round(r.height), face: !!document.querySelector('[data-testid=bp-face]') }; });
+  check('鐵鋪裡：卡片照舊、底下墊室內（疊上打開的那一張）', st.view === 'inside' && st.inside === 'hy_smith' && ins.pin === 'huiyao_in_smithy_day.png' && ins.on && ins.cards === 3 && ins.under && ins.h > 300 && ins.face, Object.assign({ view: st.view }, ins));
+  check('主角站在櫃台前、沒被屋頂擋住；掌櫃在場', Math.hypot(st.at[0] - 3.6, st.at[1] - 20.3) < 0.1 && st.vis > 0.9 && st.figs === 1, { at: st.at, vis: st.vis, figs: st.figs });
+  await shot(page, 'devart4-06-inside-smith');
+  await page.click('.bpcard[data-bpk=shop]'); await page.waitForSelector('[data-testid=bp-body][data-sub=shop]');
+  check('點卡進子頁（貨架）：照原本佔滿，不墊室內', !(await isoState(page)) && !(await page.$('[data-testid=isostage]')));
+  await page.click('[data-testid=bp-home]'); await page.waitForSelector('.bpbody [data-testid=isostage]');
+  check('回首頁：室內又墊回來', (await isoState(page)).inside === 'hy_smith');
   await page.evaluate(() => { const G = window.SHL; G.state.townTab = null; G._k.emit(); }); await waitIso(page);
   st = await isoState(page);
   check('出來站在鐵鋪門口', Math.hypot(st.at[0] - 3.9, st.at[1] - 22.45) < 0.6, st.at);
@@ -69,13 +80,19 @@ const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G
   await at(page, 22); await page.waitForFunction(() => { const s = window.SHL_ISO.state(); return s && s.phase === 'night'; }, null, { timeout: 15000 });
   check('夜裡換成夜景底圖', await page.evaluate(() => /huiyao_night\.png$/.test(document.querySelector('[data-testid=isostage] img').src)));
   await shot(page, 'devart4-03-town-night');
+  await page.evaluate(() => { const G = window.SHL; G.state.townTab = 'hy_inn'; G._k.emit(); }); await page.waitForSelector('.bpbody [data-testid=isostage]', { timeout: 15000 });
+  check('夜裡進客棧：室內用夜裡那一張', await page.evaluate(() => /huiyao_in_inn_night\.png$/.test(document.querySelector('.isoin').src)));
+  await shot(page, 'devart4-07-inside-inn-night');
+  await page.evaluate(() => { const G = window.SHL; G.state.townTab = 'hy_board'; G._k.emit(); }); await page.waitForSelector('[data-testid=bp-body][data-sub=quest]');
+  check('鎮衙一進去就是委託榜（整頁）：不墊室內', !(await page.$('[data-testid=isostage]')));
+  await page.evaluate(() => { const G = window.SHL; G.state.townTab = null; G._k.emit(); }); await waitIso(page);
   await at(page, 10); await page.waitForFunction(() => window.SHL_ISO.state().phase === 'day');
   // 世界地圖只剩做好的地點
   const kn = await page.evaluate(() => { const G = window.SHL; return { huiyao: G.known('huiyao'), gd12: G.known('gd12'), gd11: G.known('gd11'), duyin: G.known('duyin'), chakou: G.known('chakou') }; });
-  check('只認灰窯鎮與窯工棚戶（東口稅卡拿掉）', kn.huiyao && kn.gd12 && !kn.gd11 && !kn.duyin && !kn.chakou, kn);
+  check('只認灰窯鎮和鎮裡的窯工棚戶（東口稅卡拿掉）', kn.huiyao && kn.gd12 && !kn.gd11 && !kn.duyin && !kn.chakou, kn);
   await page.click('[data-testid=btn-leave]'); await page.waitForSelector('[data-testid=node-huiyao]');
   const nodes = await page.evaluate(() => Array.from(document.querySelectorAll('[data-testid^=node-]')).map((e) => e.getAttribute('data-testid').slice(5)));
-  check('世界地圖上可前往的點只有做好的', nodes.length >= 1 && nodes.every((n) => n === 'huiyao' || n === 'gd12'), nodes);
+  check('世界地圖上只有灰窯鎮一個點（棚戶是鎮裡的一塊，不另外畫）', nodes.join() === 'huiyao', nodes);
   await shot(page, 'devart4-04-worldmap');
   await page.evaluate(() => { const G = window.SHL; G.enterHere(); }); await waitIso(page);
   // 區內走動到棚戶
@@ -95,6 +112,11 @@ const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G
   const w0 = await page.evaluate(() => ({ walking: window.SHL_ISO.walking(), tab: window.SHL.state.townTab }));
   await page.waitForFunction(() => window.SHL.state.townTab === 'hy_board', null, { timeout: 8000 });
   check('點鎮衙：主角先走過去，走到才進屋', w0.walking && !w0.tab, w0);
+  await page.evaluate(() => { const G = window.SHL; G.state.townTab = null; G._k.emit(); }); await waitIso(page);
+  await page.click('[data-testid="bld-hy_inn"]'); await page.waitForSelector('.bpbody [data-testid=isostage]', { timeout: 10000 });
+  const i0 = (await isoState(page)).at;
+  await page.waitForFunction(() => { const s = window.SHL_ISO.state(); return s && Math.hypot(s.at[0] - 43, s.at[1] - 20.9) < 0.05; }, null, { timeout: 5000 });
+  check('點客棧：走到門口進屋，再從門口走到櫃台前（不擋操作）', i0[1] > 21.2 && !(await page.evaluate(() => window.SHL_ISO.walking())), i0);
   await page.close();
 
   // ---- 4. 圖載不到：退回原本那一套 ----
@@ -105,6 +127,15 @@ const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G
   await page.click('[data-testid="bld-hy_inn"]');
   const fb = await page.evaluate(() => ({ tab: window.SHL.state.townTab, duyin: window.SHL.known('duyin'), stage: !!document.querySelector('[data-testid=isostage]') }));
   check('圖載不到：退回原本的畫面、照樣點得到、世界地圖不限制', fb.tab === 'hy_inn' && fb.duyin && !fb.stage, fb);
+  await page.close();
+
+  // ---- 5. 只有室內的圖載不到：街上照舊，進建築只是不墊室內 ----
+  page = await newPage();
+  await page.route('**/img/iso/*_in_*', (r) => r.abort());
+  await page.goto(base + '&iso=1&fx=0'); await waitIso(page);
+  await page.click('[data-testid="bld-hy_inn"]'); await page.waitForSelector('[data-testid=bp-body]'); await page.waitForTimeout(400);
+  const nb = await page.evaluate(() => ({ on: window.SHL_ISO.on(), stage: !!document.querySelector('[data-testid=isostage]'), cards: document.querySelectorAll('.bpcard').length, info: !!document.querySelector('[data-testid=bp-info]') }));
+  check('室內的圖載不到：建築面板照原本、整套不關', nb.on && !nb.stage && nb.cards === 3 && nb.info, nb);
   await page.close();
 
   const real = errs.filter((e) => !/net::ERR_FAILED|Failed to load resource/.test(e));

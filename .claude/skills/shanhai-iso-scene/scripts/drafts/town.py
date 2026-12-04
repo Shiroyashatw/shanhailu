@@ -5,11 +5,16 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 VIEWS = {'all': None, 'kiln': (30.0, 13.0), 'plaza': (31.5, 30.0), 'west': (9.0, 23.0), 'inn': (44.0, 20.5), 'yard': (41.5, 8.5), 'smithy': (5.2, 20.0), 'clay': (13.0, 8.5), 'apoth': (9.5, 31.3), 'tanner': (44.7, 31.8), 'yamen': (23.5, 30.2), 'guild': (17.2, 19.2), 'south': (30.0, 34.5)}
 V = os.environ.get('VIEW', 'all'); V in VIEWS or sys.exit('VIEW 只能是：' + '、'.join(VIEWS))
+EXP = os.environ.get('EXPORT'); OPEN = os.environ.get('OPEN', ''); INKEYS = ('smithy', 'inn', 'apoth', 'tanner', 'yamen', 'guild'); INW, INH = 1088, 768
 if V == 'all': os.environ.setdefault('SIZE', '2920x1600')
+elif EXP: os.environ.setdefault('SIZE', '%dx%d' % (INW, INH))      # 輸出室內小圖：畫布放大到裝得下整棟的屋頂（淡掉的範圍），鏡頭中心往下放
 os.environ.setdefault('WORLD', '-4,-4,60,46'); OUT = os.environ.setdefault('OUT', 'town_%s.png' % V)
 from iso import *
 from kit import *
-camera(*((1266, 130) if V == 'all' else (398 - int((VIEWS[V][0] - VIEWS[V][1]) * 32), 300 - int((VIEWS[V][0] + VIEWS[V][1]) * 16))))
+def cam_of(v, cx=398, cy=300): return (1266 + round((cx - (v[0] - v[1]) * 32 - 1266) / 64) * 64, 130 + round((cy - (v[0] + v[1]) * 16 - 130) / 64) * 64)      # 局部鏡頭跟整張圖差 64 px 的整數倍：點陣過渡的花紋才對得上，室內小圖可以直接疊在整張底圖上
+def cam_in(k): x, y = cam_of(VIEWS[k], INW // 2, 480); return (max(x, 1266 - (2920 - INW) // 64 * 64), max(y, 130 - (1600 - INH) // 64 * 64))      # 小圖不超出底圖（2920×1600）
+CAM = (1266, 130) if V == 'all' else cam_in(V) if EXP else cam_of(VIEWS[V])
+camera(*CAM)
 TZ, TE = 48, 14; CW, RH = 50, 38; LABELS = []; ROOFL = []; DOORS = {}
 POST = ['#6b4a30', '#8a5e3c', '#3a2619']; POSTD = ['#523621', '#6b4a30', '#2c1c14']; SB = ['#6e675d', '#655f55', '#777065', '#6a645a']
 _box = box
@@ -144,10 +149,11 @@ def sacks(c, r, z=0, n=(3, 2)):      # 一疊石灰袋：底層 n[0]×n[1] 袋�
 def chimney(c0, c1, r0, r1, z0, z1): w = int((c1 - c0) * 32); box(c0, c1, r0, r1, z0, z1, hx('#3a2a26'), bricks(w, z1 - z0, BR_D, '#2e201a', 14, 6, 4), bricks(int((r1 - r0) * 32), z1 - z0, ['#3f2c26', '#382722'], '#231813', 14, 6, 5), outline=False); smoke((c0 + c1) / 2.0, (r0 + r1) / 2.0, z1 + 4)
 
 # ---------- 走進屋裡：OPEN=smithy｜inn｜apoth｜tanner｜yamen｜guild 把那一棟畫成「人走進去、屋頂和樓上淡掉」的樣子，外面的街照舊 ----------
-OPEN = os.environ.get('OPEN', ''); IN = {}
+IN = {}
 MAN = ['......hhh......', '.....hhhhh.....', '.....hsssh.....', '.....sssss.....', '......sss......', '....rrrrrrr....', '...rrrrrrrrr...', '...rRrrrrrRr...', '..srRrrrrrRrs..', '..s.rrrrrrr.s..', '....rrbbbrr....',
        '....rrrrrrr....', '....rrrrrrr....', '....RrrrrrR....', '....RrrrrrR....', '....RrrrrrR....', '....RrrrrrR....', '.....pp.pp.....', '.....pp.pp.....', '.....pp.pp.....', '.....kk.kk.....', '....kkk.kkk....']
-def dummy(c, r, robe, flip=False):      # 比例用的假人（30×44 px），不是正式人物
+def dummy(c, r, robe, flip=False):      # 比例用的假人（30×44 px），不是正式人物；輸出遊戲用的圖時不放（人由遊戲畫）
+    if EXP: return
     sprite(spr(MAN, {'h': '#2a1a12', 's': '#e0b088', 'r': robe, 'R': '#%02x%02x%02x' % tuple(int(v * 0.72) for v in hx(robe)), 'b': '#33211a', 'p': '#3a3a44', 'k': '#1d1210'}, True), c, r, 0, dy=1, flip=flip); blob_shadow(c, r, 12, 5)
 def openhouse(c0, c1, r0, r1, h, doors, floor=None, seed=1, west=True):
     """走進去以後的房子：北牆、西牆留著（看到的是室內那一面），南牆、東牆切成矮牆，門口留空。doors＝[('s', c 起, c 迄)｜('e', r 起, r 迄), …]；west=False 不立西牆（和隔壁共用矮牆）。"""
@@ -349,20 +355,37 @@ WARM = (1.0, 0.8, 0.45); FIRE = (1.0, 0.6, 0.26)
 NL = [v + ('day',) for v in dict(inn=[(43.0, 19.0, 70, WARM, 7.0, 1.3), (47.8, 19.8, 50, WARM, 4.0, 1.2)], smithy=[(3.9, 19.6, 70, WARM, 6.0, 1.3)], apoth=[(8.2, 31.6, 70, WARM, 6.0, 1.3), (12.0, 30.3, 50, WARM, 3.5, 1.1)], tanner=[(44.7, 32.0, 60, WARM, 6.0, 1.3)], yamen=[(23.5, 30.2, 80, WARM, 7.5, 1.3)], guild=[(16.0, 19.2, 70, WARM, 7.0, 1.3), (21.0, 19.8, 50, WARM, 4.0, 1.2)]).get(OPEN, [])] + [(25.5, 12.3, 156, FIRE, 4.5, 1.5, 'day'), (34.5, 12.3, 156, FIRE, 4.5, 1.5, 'day'), (7.6, 19.6, 30, FIRE, 7.0, 2.4, 'day'), (25.5, 15.6, 30, FIRE, 6.0, 2.0, 'day'), (30.0, 16.2, 26, FIRE, 6.0, 2.0, 'day'), (34.5, 15.6, 30, FIRE, 6.0, 2.0, 'day')] + [(c, r, 40, WARM, 4.0, 1.2) for c, r in DOORS.values()] + [(c + 0.3, r + 0.3, 34, WARM, 4.5, 1.3) for c, r in LAMPS]
 render(NL, roofs=ROOFL, bounds=(-1, CW + 1, -1, RH + 1.5), fire_box=(6.6, 8.6, 17.8, 19.1), aged=AGED, **IN)
 
-EXP = os.environ.get('EXPORT')      # EXPORT=<repo 根目錄>：輸出遊戲用的底圖 img/iso/huiyao_<時段>.png；白天那次另外輸出深度圖和 js/iso_huiyao.js（原點、可走格、門口）
+# EXPORT=<repo 根目錄>：輸出遊戲用的圖（SPEC-ART4）。
+#   VIEW=all：底圖 img/iso/huiyao_<時段>.png；白天那次另外輸出深度圖和 js/iso_huiyao.js（原點、可走格、門口、室內小圖疊在哪）。
+#   VIEW=<棟> OPEN=<棟>：那一棟走進去的樣子 img/iso/huiyao_in_<棟>_<時段>.png——只留跟底圖不一樣的像素（其餘透明），疊在底圖上就是「屋頂淡掉」；白天那次另外輸出深度 …_depth.png（B＝255 的像素才算數）。底圖要先輸出好。
 if EXP:
     import base64, json
     from PIL import Image
-    assert V == 'all' and not OPEN, 'EXPORT 只能配 VIEW=all、不開 OPEN'; os.environ['LABEL'] = '0'; os.makedirs(EXP + '/img/iso', exist_ok=True)
-    x0, y0 = max(0, scr(-2.5, 40.5)[0]), max(0, scr(-2.5, -2.5)[1] - 330); x1, y1 = min(W, scr(52.5, -2.5)[0]), min(H, scr(52.5, 40.5)[1] + 8)
-    Image.open(OUT).convert('RGB').crop((x0, y0, x1, y1)).save('%s/img/iso/huiyao_%s.png' % (EXP, TIME), optimize=True)
-    if TIME == 'day':
-        d = np.where(zb < -1e8, 0, np.clip((zb + 512) * 16, 1, 65535)).astype(np.uint16)[y0:y1, x0:x1]      # 深度＝(c+r)×16＋z（px），加 512 再乘 16 存成 16 位元：R 高位、G 低位
-        Image.fromarray(np.dstack([d >> 8, d & 255, np.zeros_like(d)]).astype(np.uint8)).save(EXP + '/img/iso/huiyao_depth.png', optimize=True)
-        g = WALK[0]; J = dict(w=x1 - x0, h=y1 - y0, ox=scr(0, 0)[0] - x0, oy=scr(0, 0)[1] - y0, tz=TZ, te=TE, steps=[[10, 11.6], [37.2, 38.5]], doors=DOORS, pts=T, lamps=[list(p) for p in LAMPS],
-                              walk=dict(c0=WORLD[0], r0=WORLD[1], hs=WALK[1], w=g.shape[1], h=g.shape[0], bits=base64.b64encode(np.packbits(g).tobytes()).decode()))
-        open(EXP + '/js/iso_huiyao.js', 'w').write("/* 產生檔，不要手改：EXPORT=<repo 根目錄> VIEW=all python3 .claude/skills/shanhai-iso-scene/scripts/drafts/town.py day（SPEC-ART4）。\n * 灰窯鎮斜視角場景的原點、可走格（每格 1/%d 格，bits 是逐列打包的位元）、門口與站位（格座標 [c, r]）。 */\n'use strict';\n(window.SHL_ISO_DATA = window.SHL_ISO_DATA || {}).huiyao = %s;\n" % (WALK[1], json.dumps(J, ensure_ascii=False)))
-    print('exported', TIME)
+    os.environ['LABEL'] = '0'; os.makedirs(EXP + '/img/iso', exist_ok=True)
+    dep = lambda: np.where(zb < -1e8, 0, np.clip((zb + 512) * 16, 1, 65535)).astype(np.uint16)      # 深度＝(c+r)×16＋z（px），加 512 再乘 16 存成 16 位元：R 高位、G 低位
+    if OPEN:
+        assert V == OPEN and OPEN in INKEYS, 'EXPORT 室內：VIEW 和 OPEN 要是同一棟'
+        dx, dy = 1266 - CAM[0], 130 - CAM[1]; cut = lambda a: a[dy:dy + H, dx:dx + W]
+        def edge(m): m[:3] = m[-3:] = False; m[:, :3] = m[:, -3:] = False; return m      # 畫布最外圈的描邊和整張圖不一樣，不要
+        v = np.asarray(Image.open(OUT).convert('RGB')).astype(int); b = cut(np.asarray(Image.open('%s/img/iso/huiyao_%s.png' % (EXP, TIME)).convert('RGB')).astype(int))
+        assert b.shape == v.shape, '小圖超出底圖'; m = edge(np.abs(v - b).sum(2) > 0)
+        Image.fromarray(np.dstack([v * m[..., None], m * 255]).astype(np.uint8), 'RGBA').save('%s/img/iso/huiyao_in_%s_%s.png' % (EXP, OPEN, TIME), optimize=True)
+        ring = m[3:7].sum() + m[-7:-3].sum() + m[:, 3:7].sum() + m[:, -7:-3].sum(); print('in', OPEN, TIME, '不一樣的像素', int(m.sum()), '貼著畫布邊的', int(ring))
+        if TIME == 'day':
+            d = dep(); bd = cut(np.asarray(Image.open(EXP + '/img/iso/huiyao_depth.png').convert('RGB')).astype(np.uint16)); md = edge(d != (bd[..., 0] << 8 | bd[..., 1]))
+            Image.fromarray(np.dstack([d >> 8, d & 255, md * 255]).astype(np.uint8)).save('%s/img/iso/huiyao_in_%s_depth.png' % (EXP, OPEN), optimize=True)
+    else:
+        assert V == 'all', 'EXPORT 只能配 VIEW=all，或 VIEW＝OPEN＝同一棟'
+        x0, y0 = max(0, scr(-2.5, 40.5)[0]), max(0, scr(-2.5, -2.5)[1] - 330); x1, y1 = min(W, scr(52.5, -2.5)[0]), min(H, scr(52.5, 40.5)[1] + 8); assert (x0, y0) == (0, 0)
+        Image.open(OUT).convert('RGB').crop((x0, y0, x1, y1)).save('%s/img/iso/huiyao_%s.png' % (EXP, TIME), optimize=True)
+        if TIME == 'day':
+            d = dep()[y0:y1, x0:x1]
+            Image.fromarray(np.dstack([d >> 8, d & 255, np.zeros_like(d)]).astype(np.uint8)).save(EXP + '/img/iso/huiyao_depth.png', optimize=True)
+            g = WALK[0]; J = dict(w=x1 - x0, h=y1 - y0, ox=scr(0, 0)[0] - x0, oy=scr(0, 0)[1] - y0, tz=TZ, te=TE, steps=[[10, 11.6], [37.2, 38.5]], doors=DOORS, pts=T, lamps=[list(p) for p in LAMPS],
+                                  inside={k: [1266 - cam_in(k)[0], 130 - cam_in(k)[1], INW, INH] for k in INKEYS},
+                                  walk=dict(c0=WORLD[0], r0=WORLD[1], hs=WALK[1], w=g.shape[1], h=g.shape[0], bits=base64.b64encode(np.packbits(g).tobytes()).decode()))
+            open(EXP + '/js/iso_huiyao.js', 'w').write("/* 產生檔，不要手改：EXPORT=<repo 根目錄> VIEW=all python3 .claude/skills/shanhai-iso-scene/scripts/drafts/town.py day（SPEC-ART4）。\n * 灰窯鎮斜視角場景的原點、可走格（每格 1/%d 格，bits 是逐列打包的位元）、門口與站位（格座標 [c, r]）、室內小圖疊在底圖的哪裡（inside：[x, y, 寬, 高]）。 */\n'use strict';\n(window.SHL_ISO_DATA = window.SHL_ISO_DATA || {}).huiyao = %s;\n" % (WALK[1], json.dumps(J, ensure_ascii=False)))
+    print('exported', OPEN or 'all', TIME)
 from PIL import Image, ImageDraw, ImageFont      # 名牌：直接寫在算好的圖上（LABEL=0 不寫）
 if os.environ.get('LABEL', '1') == '1':
     im = Image.open(OUT).convert('RGB'); d = ImageDraw.Draw(im); F = ImageFont.truetype('/usr/share/fonts/opentype/unifont/unifont.otf', 16)

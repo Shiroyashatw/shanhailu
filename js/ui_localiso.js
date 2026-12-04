@@ -5,6 +5,7 @@
  *   人走到房子後面時照它一個像素一個像素擋掉；主角被擋住的部分留一層淡色剪影。DOM 的 npc-*、walker-*、local-pc 是透明的可點框。
  * ・走路：可走格（js/iso_huiyao.js 的 walk）上找路。點建築、出口、街上的人：主角先走到門口／旁邊再做原本那件事；區內走動（spot-*）照趕路公式的長度走過去。
  *   不演：?fx=0、系統要求減少動態、選單「趕路演出：不演」。演出中點一下、空白鍵、Esc 跳過。
+ * ・進建築：建築面板首頁的卡片底下墊那一棟的室內（img/iso/<區>_in_<棟>_<時段>.png 疊在底圖上＝屋頂淡掉；自己的深度圖），主角從門口走到櫃台前、掌櫃站在櫃台後。子頁（貨架、委託榜）照原本佔滿。
  * ・世界地圖：這一套開著、而且人在做好的區裡時，G.known() 只認做好的地點（only／has；game.js known、ui_world.js、ui_dyn.js 來問）。
  *   人不在做好的區裡（舊存檔、被押去別處）就不限制，免得卡在走不回來的地方。
  * ・開關：預設開；?iso=0 這次不開、?iso=1 這次開。圖載不到 → 交回原本那一套（立體場景／像素畫面），世界地圖也不限制。
@@ -34,6 +35,8 @@
       },
       spots: { huiyao: { stand: [30, 25.2], tag: [30, 23.8, 60] }, gd12: { stand: [8.7, 13.3], tag: [3.7, 10, 70] } },
       huts: [[0.8, 3.3, 11.3, 13.2, 70], [4.2, 6.8, 11.3, 13.2, 70], [0.5, 3, 7.3, 9.3, 70], [3.8, 6.3, 7.3, 9.3, 70]],   // 棚戶的矮屋：小地點自己的建築（棚戶通鋪、小攤）對到這幾間
+      // 走得進去的建築：建築 id → [室內小圖的名字（產生檔 inside 的鍵）, 主角站哪, 掌櫃站哪]。鎮衙（yamen）一進去就是委託榜、沒有首頁可以墊，先不接
+      inside: { hy_smith: ['smithy', [3.6, 20.3], [3.0, 18.1]], hy_inn: ['inn', [43.0, 20.9], [44.0, 17.05]], hy_apoth: ['apoth', [8.7, 32.4], [7.7, 30.1]], hy_leather: ['tanner', [44.8, 32.7], [43.7, 30.9]], hy_market: ['guild', [16.0, 19.9], [16.8, 17.5]] },
       gate: [30, 37.2],
       npcs: { np_story: [36.6, 28.4], np_aman: [41.4, 23.2], np_miner: [27, 19.6] },
       seats: [[33.4, 25.6], [26.6, 23.4], [36.2, 23.6], [21, 23.4], [39.6, 24.6], [31.8, 28.2]],
@@ -51,13 +54,15 @@
   const ALLOW = {}; Object.keys(AREA).forEach((a) => Object.keys(AREA[a].spots).forEach((id) => { ALLOW[id] = a; }));
 
   // ---------- 載圖 ----------
-  const IMG = {}, DEP = {};   // IMG['huiyao|day']＝{ im, ok }；DEP.huiyao＝Uint16Array
+  const IMG = {}, DEP = {}, INS = {};   // IMG['huiyao|day']＝{ im, ok }；DEP.huiyao＝Uint16Array；INS['huiyao|smithy|day']＝{ im, ok }、INS['huiyao|smithy']＝{ d }（室內的深度；65535＝照底圖）
+  const wake = () => { const k = K(); if (k && (CUR || cfgOf(k.S))) k.emit(); };
+  const pixels = (im) => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); return g.getImageData(0, 0, c.width, c.height).data; };
   let failed = false;
   function fail(what) { if (failed) return; failed = true; if (window.console) console.warn('[斜視角場景] 載不到 ' + what + '，退回原本的畫面'); teardown(); const k = K(); if (k) k.emit(); }
   function img(A, ph) {
     const key = A.a + '|' + ph; if (IMG[key]) return IMG[key];
     const o = IMG[key] = { im: new Image(), ok: false };
-    o.im.onload = () => { o.ok = true; const k = K(); if (k && (CUR || cfgOf(k.S))) k.emit(); };
+    o.im.onload = () => { o.ok = true; wake(); };
     o.im.onerror = () => fail(A.src + ph + '.png');
     o.im.src = A.src + ph + '.png'; return o;
   }
@@ -67,14 +72,26 @@
     const im = new Image();
     im.onload = () => {
       try {
-        const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
-        const d = g.getImageData(0, 0, c.width, c.height).data, o = new Uint16Array(c.width * c.height);
+        const d = pixels(im), o = new Uint16Array(im.width * im.height);
         for (let i = 0, j = 0; i < o.length; i++, j += 4) o[i] = (d[j] << 8) | d[j + 1];
-        DEP[A.a] = o; const k = K(); if (k && (CUR || cfgOf(k.S))) k.emit();
+        DEP[A.a] = o; wake();
       } catch (e) { fail('深度圖（讀不出像素）'); }
     };
     im.onerror = () => fail(A.src + 'depth.png');
     im.src = A.src + 'depth.png'; return null;
+  }
+  // 室內小圖與它的深度：載不到就只是不墊室內（建築面板照原本），不關整套
+  const wakeIn = () => { const k = K(), C = k && cfgOf(k.S); if (C && C.I && !CUR) k.emit(); };   // 人正在那一棟裡等圖才重畫（在街上預先載的不用）
+  function pin(A, key, ph) {
+    const k = A.a + '|' + key + '|' + ph; if (INS[k]) return INS[k];
+    const o = INS[k] = { im: new Image(), ok: false };
+    o.im.onload = () => { o.ok = true; wakeIn(); }; o.im.src = A.src + 'in_' + key + '_' + ph + '.png'; return o;
+  }
+  function pdep(A, key) {
+    const k = A.a + '|' + key; if (INS[k]) return INS[k].d;
+    const o = INS[k] = { d: null }, im = new Image();
+    im.onload = () => { try { const d = pixels(im), q = new Uint16Array(im.width * im.height); for (let i = 0, j = 0; i < q.length; i++, j += 4) q[i] = d[j + 2] > 127 ? (d[j] << 8) | d[j + 1] : 65535; o.d = q; wakeIn(); } catch (e) { /* 讀不出像素：不墊室內 */ } };
+    im.src = A.src + 'in_' + key + '_depth.png'; return null;
   }
   const phaseOf = (S) => { const G = window.SHL, p = G && G.phaseOf ? G.phaseOf(S.t) : 'day'; return p === 'night' ? 'night' : p === 'day' ? 'day' : 'dusk'; };
   if (WANT) Object.keys(AREA).forEach((a) => { depth(AREA[a]); img(AREA[a], 'day'); });   // 先載：開局選完出身、取完名字通常就好了
@@ -127,17 +144,18 @@
   let CUR = null, STG = null, PC = null, PAN = [0, 0], WALK = null, SEEN, raf = 0, PASS = false;
   function cfgOf(S) {
     if (!WANT || failed || !S) return null;
-    const town = S.scene === 'town' && !S.townTab, wild = S.scene === 'wild';
+    const town = S.scene === 'town', wild = S.scene === 'wild';
     if (!town && !wild) return null;
     const T = SITES(), a = T && T.areaOf ? T.areaOf(S.loc) : S.loc, A = AREA[a];
     if (!A || !A.spots[S.loc]) return null;
+    if (town && S.townTab) { const I = A.inside[S.townTab]; return I && A.D.inside && A.D.inside[I[0]] ? { A, I, bid: S.townTab, h: 346 } : null; }   // 在建築裡：只有走得進去的那幾棟接手（h 進場時照卡片幾列再算）
     return { A, town, h: town ? 520 : 404 };
   }
   function stage(A) {
     if (STG && STG.a === A.a) return STG;
     const root = document.createElement('div'); root.className = 'isost'; root.setAttribute('data-testid', 'isostage');
-    root.innerHTML = '<div class="isomap"><img alt="" draggable="false"></div><canvas width="' + VW + '" height="520"></canvas>';
-    STG = { a: A.a, root, map: root.firstChild, im: root.querySelector('img'), cv: root.lastChild, ph: '' };
+    root.innerHTML = '<div class="isomap"><img alt="" draggable="false"><img class="isoin" alt="" draggable="false"></div><canvas width="' + VW + '" height="520"></canvas>';
+    STG = { a: A.a, root, map: root.firstChild, im: root.querySelector('img'), pin: root.querySelector('.isoin'), cv: root.lastChild, ph: '' };
     STG.g = STG.cv.getContext('2d'); STG.map.style.width = px(A.D.w); STG.map.style.height = px(A.D.h);
     return STG;
   }
@@ -156,8 +174,9 @@
   window.addEventListener('pointerup', () => { if (drag && drag.moved) { dragEnd = performance.now(); STG.root.classList.remove('drag'); } drag = null; });
   function teardown() { if (WALK) endWalkQuiet(); if (raf) { cancelAnimationFrame(raf); raf = 0; } if (STG && STG.root.parentNode) STG.root.remove(); CUR = null; }
   function camOf() {
-    const { C, A } = CUR, p = mapXY(A, PC.p[0], PC.p[1]), J = A.D;
-    const x = clamp(p[0] - VW / 2, 0, J.w - VW), y = clamp(p[1] - C.h * 0.56, 0, J.h - C.h);
+    const { C, A } = CUR, J = A.D, b = C.I && A.blds[C.bid];
+    const p = b ? mapXY(A, (b[1] + b[2]) / 2, (b[3] + b[4]) / 2) : mapXY(A, PC.p[0], PC.p[1]);   // 在建築裡：鏡頭對著那一棟的地板中心，擺在說明欄左邊那一塊的中間
+    const x = clamp(p[0] - (b ? 242 : VW / 2), 0, J.w - VW), y = clamp(p[1] - (b ? Math.min(C.h * 0.6, C.h - 92) : C.h * 0.56), 0, J.h - C.h);
     const cx = clamp(x + PAN[0], 0, J.w - VW), cy = clamp(y + PAN[1], 0, J.h - C.h); PAN = [cx - x, cy - y];
     return [Math.round(cx), Math.round(cy)];
   }
@@ -171,6 +190,11 @@
     const { C, A, el, S } = CUR, cam = CUR.cam = camOf(), H = C.h, used = [];
     STG.map.style.transform = 'translate(' + (-cam[0]) + 'px,' + (-cam[1]) + 'px)';
     const scr = (c, r, z) => { const p = mapXY(A, c, r, z); return [p[0] - cam[0], p[1] - cam[1]]; };
+    if (C.I) {   // 在建築裡：沒有可點的框，只有掌櫃（不在就不畫）和主角
+      const np = D().NPCS[(D().BUILDINGS[C.bid] || {}).npc], k = C.I[2], pp = scr(PC.p[0], PC.p[1]);
+      CUR.blds = {}; CUR.figs = C.vac ? [] : [{ _iso: { c: k[0], r: k[1], dir: 0, k: 0, v: FIGV[np && np.fig] || 'man' } }];
+      CUR.pcr = { x: Math.round(pp[0] - FW / 2), y: Math.round(pp[1] - FH), w: FW, h: FH }; return;
+    }
     // 名牌在畫面外的：貼到畫面邊上（照樣可以點，主角會走過去）；邊上的名牌彼此錯開
     const edge = (x, y, w) => {
       let ex = clamp(x, 8 + w / 2, VW - 8 - w / 2), ey = clamp(y, 66, H - 12);
@@ -231,18 +255,23 @@
   }
   // 一個人：照深度圖擋掉被房子蓋住的像素；ghost＝被擋住的部分留淡色剪影（主角）。回傳看得到幾成
   function drawFig(f, ghost) {
-    const { A, cam } = CUR, J = A.D, dep = DEP[A.a], z = hAt(A, f.c, f.r), p = mapXY(A, f.c, f.r, z), sx = Math.round(p[0] - FW / 2), sy = Math.round(p[1] - FH);
+    const { A, cam } = CUR, J = A.D, dep = DEP[A.a], IN = CUR.inn, z = hAt(A, f.c, f.r), p = mapXY(A, f.c, f.r, z), sx = Math.round(p[0] - FW / 2), sy = Math.round(p[1] - FH);
     if (sx - cam[0] > VW || sx - cam[0] < -FW || sy - cam[1] > CUR.C.h || sy - cam[1] < -FH) return 1;
-    const df = ((f.c + f.r) * 16 + z + 512) * 16 + 100, night = CUR.ph === 'night', t = TINT[CUR.ph], src = sprite(f.dir, f.k, night && !!f.pc, f.v), out = TG.createImageData(FW, FH), o = out.data;
+    const dAt = (mx, my) => {   // 這個像素的遠近：在建築裡先看室內那一張（屋頂拿掉了），沒有才看底圖
+      if (mx < 0 || my < 0 || mx >= J.w || my >= J.h) return 0;
+      if (IN) { const ix = mx - IN.o[0], iy = my - IN.o[1]; if (ix >= 0 && iy >= 0 && ix < IN.o[2] && iy < IN.o[3]) { const v = IN.d[iy * IN.o[2] + ix]; if (v !== 65535) return v; } }
+      return dep[my * J.w + mx];
+    };
+    const df = ((f.c + f.r) * 16 + z + 512) * 16 + 100, night = CUR.ph === 'night', t = TINT[IN && night ? 'dusk' : CUR.ph], src = sprite(f.dir, f.k, night && !!f.pc && !IN, f.v), out = TG.createImageData(FW, FH), o = out.data;
     let all = 0, seen = 0;
     for (let j = 0; j < FH; j++) for (let i = 0; i < FW; i++) {
       const s = ((j >> 1) * 16 + (i >> 1)) * 4; if (src[s + 3] < 128) continue;
-      const mx = sx + i, my = sy + j, d = mx >= 0 && my >= 0 && mx < J.w && my < J.h ? dep[my * J.w + mx] : 0, q = (j * FW + i) * 4; all++;
+      const d = dAt(sx + i, sy + j), q = (j * FW + i) * 4; all++;
       if (d > df) { if (ghost) { o[q] = 240; o[q + 1] = 226; o[q + 2] = 192; o[q + 3] = 96; } continue; }
       seen++; o[q] = src[s] * t[0]; o[q + 1] = src[s + 1] * t[1]; o[q + 2] = src[s + 2] * t[2]; o[q + 3] = 255;
     }
     const fx = Math.round(p[0]), fy = Math.round(p[1]), g = STG.g;
-    if (fx >= 0 && fy >= 0 && fx < J.w && fy < J.h && dep[fy * J.w + fx] <= df) { g.fillStyle = 'rgba(20,18,16,.32)'; g.beginPath(); g.ellipse(fx - cam[0], fy - cam[1], 10, 4, 0, 0, 6.3); g.fill(); }   // 腳下的影子（腳被擋住就不畫）
+    if (dAt(fx, fy) <= df) { g.fillStyle = 'rgba(20,18,16,.32)'; g.beginPath(); g.ellipse(fx - cam[0], fy - cam[1], 10, 4, 0, 0, 6.3); g.fill(); }   // 腳下的影子（腳被擋住就不畫）
     TG.putImageData(out, 0, 0); g.drawImage(TMP, sx - cam[0], sy - cam[1] - (f.k === 1 ? 1 : 0));
     return all ? seen / all : 1;
   }
@@ -254,7 +283,13 @@
     L.push(PC.f);
     L.sort((a, b) => (a.c + a.r) - (b.c + b.r)).forEach((f) => { const v = drawFig(f, !!f.pc); if (f.pc) CUR.vis = v; });
   }
-  function loop(now) { raf = 0; if (!CUR) return; if (WALK) stepWalk(now); if (!CUR) return; draw(); if (FX) raf = requestAnimationFrame(loop); }
+  // 走進屋：從門口直直走到櫃台前（不擋操作；屋頂同時淡掉）
+  function stepIn(now) {
+    const t = PC.tw, dc = t.b[0] - t.a[0], dr = t.b[1] - t.a[1], u = clamp((now - t.t0) / 1000 / Math.max(Math.hypot(dc, dr) / SPEED, 0.25), 0, 1), k = CUR.C.I[2];
+    PC.p = [t.a[0] + dc * u, t.a[1] + dr * u]; Object.assign(PC.f, { c: PC.p[0], r: PC.p[1], dir: dirOf(dc, dr), k: [1, 0, 2, 0][Math.floor(now / 125) % 4] });
+    if (u >= 1) { PC.tw = null; Object.assign(PC.f, { dir: dirOf(k[0] - PC.p[0], k[1] - PC.p[1]), k: 0 }); }   // 到了：面向掌櫃
+  }
+  function loop(now) { raf = 0; if (!CUR) return; if (WALK) stepWalk(now); if (!CUR) return; if (PC.tw && CUR.C.I) stepIn(now); draw(); if (FX) raf = requestAnimationFrame(loop); }
   function kick() { if (!raf && CUR) raf = requestAnimationFrame(loop); }
 
   // ---------- 主角走路 ----------
@@ -316,18 +351,28 @@
     if (SEEN === undefined) SEEN = Tr ? Tr.n : 0;
     const fresh = Tr && Tr.n !== SEEN; if (fresh) SEEN = Tr.n;
     if (!C) { teardown(); return ORIG.after(root, S); }
-    const A = C.A, ph = phaseOf(S), el = root.querySelector(C.town ? '.plan' : '.wildscene');
+    const A = C.A, ph = phaseOf(S), el = root.querySelector(C.I ? '.bpbody[data-sub=home]' : C.town ? '.plan' : '.wildscene');   // 建築裡只墊首頁（工作台、行會／官府子頁蓋著時首頁是空的）
     const have = img(A, ph).ok ? ph : STG && STG.ph && img(A, STG.ph).ok ? STG.ph : img(A, 'day').ok ? 'day' : '';
-    if (!el || !have || !depth(A)) { teardown(); return ORIG.after(root, S); }   // 還在載：先照原本的畫面
+    if (!el || !have || !depth(A) || (C.I && !(el.firstChild && pin(A, C.I[0], have).ok && pdep(A, C.I[0])))) { teardown(); return ORIG.after(root, S); }   // 還在載：先照原本的畫面
+    if (C.town) Object.keys(A.inside).forEach((b) => { pin(A, A.inside[b][0], have); pdep(A, A.inside[b][0]); });   // 人在街上：先把室內載好
+    if (C.I) { C.top = Math.ceil(Math.max(1, el.querySelectorAll('.bpcard').length) / 3) * 124 + 4; C.h = 496 - C.top - 22; C.vac = !!root.querySelector('.bpface.vac'); }   // 卡片底下到按鍵提示那一行之間
     ORIG.after(root, { scene: '-' });   // 立體場景、PixiJS 那套先拿下
     if (fresh && WALK) endWalkQuiet();
     const st = stage(A); if (st.ph !== have) { st.im.src = img(A, have).im.src; st.ph = have; }
-    st.cv.height = C.h; el.insertBefore(st.root, el.firstChild);
+    const was = st.root.classList.contains('in'), o = C.I && A.D.inside[C.I[0]];
+    st.cv.height = C.h; st.root.style.top = C.I ? px(C.top) : ''; st.root.style.height = C.I ? px(C.h) : ''; el.insertBefore(st.root, el.firstChild);
+    if (o) { const src = pin(A, C.I[0], have).im.src; if (st.pin.src !== src) st.pin.src = src; box(st.pin, o[0], o[1]); }
+    if (was !== !!C.I) { if (FX) void st.root.offsetWidth; st.root.classList.toggle('in', !!C.I); }   // 屋頂淡掉／蓋回來（先排一次版，漸變才會跑）
     el.classList.add('lci'); if (C.town) el.classList.add('lc'); el.setAttribute('data-local', A.a); el.setAttribute('data-mood', have);
     const stand = A.spots[S.loc].stand, moved = !PC || PC.a !== A.a || PC.loc !== S.loc;
     const from = PC && PC.a === A.a ? PC.p : null;
     if (moved) { PC = { a: A.a, loc: S.loc, p: stand.slice(), f: { pc: true, c: stand[0], r: stand[1], dir: 0, k: 0 } }; PAN = [0, 0]; }
-    CUR = { C, A, el, S, ph: have };
+    const put = (p) => { PC.p = p.slice(); Object.assign(PC.f, { c: p[0], r: p[1], dir: 0, k: 0 }); };
+    if (C.I && PC.in !== C.bid) {   // 剛進屋：從門口走到櫃台前；不演就直接站過去
+      const d = A.D.doors[A.blds[C.bid][0]]; PC.in = C.bid; PC.tw = FX && mode() !== 'off' ? { a: d, b: C.I[1], t0: performance.now() } : null; put(PC.tw ? d : C.I[1]);
+      if (!PC.tw) PC.f.dir = dirOf(C.I[2][0] - PC.p[0], C.I[2][1] - PC.p[1]);
+    } else if (!C.I && PC.in) { put(snap(A, A.D.doors[A.blds[PC.in][0]])); PC.in = PC.tw = null; }   // 出來站在那一棟門口
+    CUR = { C, A, el, S, ph: have, inn: o ? { o, d: pdep(A, C.I[0]) } : null };
     layout();
     const M = mode();
     if (fresh && moved && from && FX && M !== 'off' && Tr.to === S.loc && Tr.from !== Tr.to && A.spots[Tr.from] && SITES().areaWalk(Tr.from, Tr.edges)) {
@@ -361,7 +406,7 @@
     state() {
       if (!CUR) return null;
       const r = (q) => q && { x: Math.round(q.x), y: Math.round(q.y), w: Math.round(q.w), h: Math.round(q.h) };
-      return { area: CUR.A.a, here: CUR.S.loc, view: CUR.C.town ? 'town' : 'wild', phase: CUR.ph, cam: CUR.cam, pc: r(CUR.pcr), at: PC.p.slice(), vis: CUR.vis, blds: Object.keys(CUR.blds).map((id) => Object.assign({ id }, r(CUR.blds[id]))), walk: WALK ? { u: clamp(WALK.prog / WALK.L, 0, 1), L: WALK.L } : null };
+      return { area: CUR.A.a, here: CUR.S.loc, view: CUR.C.I ? 'inside' : CUR.C.town ? 'town' : 'wild', inside: CUR.C.bid || null, figs: CUR.figs.length, phase: CUR.ph, cam: CUR.cam, pc: r(CUR.pcr), at: PC.p.slice(), vis: CUR.vis, blds: Object.keys(CUR.blds).map((id) => Object.assign({ id }, r(CUR.blds[id]))), walk: WALK ? { u: clamp(WALK.prog / WALK.L, 0, 1), L: WALK.L } : null };
     },
     _t: {
       AREA, pathOf, free, hAt, mapXY,

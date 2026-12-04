@@ -249,3 +249,8 @@
 .lci .bld.far > span::before { content: attr(data-dir); color: var(--gold); margin-right: -2px; }
 .lci .lc-layer { z-index: 1; }
 .lci .walkers { z-index: 3; }
+/* 進建築：建築面板首頁的卡片底下墊那一棟的室內（.isoin 疊在底圖上＝屋頂淡掉）；「這裡」的說明收到右邊一欄 */
+.isomap .isoin { position: absolute; opacity: 0; transition: opacity .35s; }
+.isost.in .isoin { opacity: 1; }
+.bpbody.lci .isost { background: #1b1d22; border-top: 1px solid var(--line-soft); }
+.bpbody.lci .bpinfo { left: auto; right: 0; width: 300px; border-top: 0; border-left: 1px solid var(--line-soft); background: rgba(19, 18, 16, .88); -webkit-mask-image: none; mask-image: none; }   /* 底下是場景：整欄不淡出（寫不下的行 ui_bp.js after 會拿掉） */
