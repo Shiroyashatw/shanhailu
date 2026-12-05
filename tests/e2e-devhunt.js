@@ -100,9 +100,9 @@ const MISS = '{ grade: 0, up: 0.99, ruin: 0.99, blast: 0.99, all: 0.5 }';
   await shot(page, 'devhunt-02-hut-join.png');
 
   // ================= 山獵盟：入會、跟獵 =================
-  const j0 = await ev(page, `const a = R.canJoin('shanlie'); const p0 = sp('hide'); give('hide', 4); R.join('shanlie'); return { a: a.why, rank: R.rankOf('shanlie'), left: K.countItem('hide'), p0, want0: Math.floor(D.PRICES.duyin.hide * K.priceBonus() * 1.15) };`);
+  const j0 = await ev(page, `const a = R.canJoin('shanlie'); const p0 = sp('hide'); give('hide', 4); R.join('shanlie'); return { a: a.why, rank: R.rankOf('shanlie'), left: K.countItem('hide'), p0, want0: Math.floor(D.PRICES.duyin.hide * K.priceBonus() * (D.WILD ? D.WILD.N.local : 1.15)) }; /* DEV-WILD-a：獸皮是獵棚的本地貨 ×1.3 */`);
   check('[山獵盟・入會] 沒有獸皮：入門考驗還差獸皮 0/4；交了成為跟獵', /獸皮 0\/4/.test(j0.a) && j0.rank === 0 && j0.left === 0 && j0.p0 === j0.want0, j0);
-  const s0 = await ev(page, `const out = {}; const w = (m) => Math.floor(D.PRICES.duyin.hide * K.priceBonus() * 1.15 * m); out.hut0 = sp('hide') === w(1.1); go('poxiao', 'px_quarter'); out.qm0 = sp('hide') === Math.floor(D.PRICES[D.PLACES.poxiao.price].hide * K.priceBonus() * 1.15 * 1.1); go('huiyao', 'hy_market'); out.mk = sp('hide') === Math.floor(D.PRICES.huiyao.hide * K.priceBonus()); return out;`);
+  const s0 = await ev(page, `const out = {}; const w = (m) => Math.floor(D.PRICES.duyin.hide * K.priceBonus() * (D.WILD ? D.WILD.N.local : 1.15) * m); /* DEV-WILD-a：獵棚本地貨 ×1.3 */ out.hut0 = sp('hide') === w(1.1); go('poxiao', 'px_quarter'); out.qm0 = sp('hide') === Math.floor(D.PRICES[D.PLACES.poxiao.price].hide * K.priceBonus() * 1.15 * 1.1); go('huiyao', 'hy_market'); out.mk = sp('hide') === Math.floor(D.PRICES.huiyao.hide * K.priceBonus()); return out;`);
   check('[跟獵・價錢] 獵棚、軍需帳收獸皮 +10%；別家（天星分號）照舊', s0.hut0 && s0.qm0 && s0.mk, s0);
 
   const k1 = await ev(page, `roomy(); hunt('kugu', 't1'); win(); const j = takeJob('shanlie', 'liepeng_0', (o) => o.kind === 'sl_kill' && o.enemy === 'wolf'); if (!j) return { none: true }; const r0 = R.jobReady(j).why;
@@ -115,7 +115,7 @@ const MISS = '{ grade: 0, up: 0.99, ruin: 0.99, blast: 0.99, all: 0.5 }';
   const u1 = await ev(page, `go('liepeng', 'liepeng_0'); S.rep.shanlie = 12; const a = R.canRankUp('shanlie').why; S.ident.tally['kill:boar'] = 0; const g0 = R.canGiveFeat('shanlie').why;
     hunt('kugu', 't2'); win(); go('liepeng', 'liepeng_0'); give('hide_fine', 1); R.giveFeat('shanlie'); R.rankUp('shanlie'); return { a, g0, rank: R.rankOf('shanlie'), skills: R.perksOf('shanlie').filter((p) => p.kind === 'skill').map((p) => p.id).join() };`);
   check('[升獵手] 聲望 12 但沒獵過山豬：功績沒做；獵一頭山豬、交完整獸皮 ×1 → 獵手（設陷、追獵）', /獵一頭山豬/.test(u1.a) && /還沒做到|0\/1/.test(u1.g0) && u1.rank === 1 && u1.skills === 'sl_trap,sl_track', u1);
-  const s1 = await ev(page, `go('liepeng', 'liepeng_0'); return sp('hide') === Math.floor(D.PRICES.duyin.hide * K.priceBonus() * 1.15 * 1.15);`);
+  const s1 = await ev(page, `go('liepeng', 'liepeng_0'); return sp('hide') === Math.floor(D.PRICES.duyin.hide * K.priceBonus() * (D.WILD ? D.WILD.N.local : 1.15) * 1.15);`);
   check('[獵手・價錢] 獵棚收獸皮 +15%', s1);
 
   // ================= 設陷 =================
@@ -143,7 +143,7 @@ const MISS = '{ grade: 0, up: 0.99, ruin: 0.99, blast: 0.99, all: 0.5 }';
 
   // ================= 升老獵 =================
   const u2 = await ev(page, `go('liepeng', 'liepeng_0'); S.rep.shanlie = 36; S.ident.guilds.shanlie.since = day() - 10; const a = R.canRankUp('shanlie').why; give('beast_core', 1); R.giveFeat('shanlie'); const b = R.canRankUp('shanlie').why; S.ident.guilds.shanlie.since = day() - 30; R.rankUp('shanlie');
-    const core = sp('beast_core'), hide = sp('hide'), pb = K.priceBonus(); return { a, b, rank: R.rankOf('shanlie'), core: core === Math.floor(D.PRICES.duyin.beast_core * pb * 1.15 * 1.25), hide: hide === Math.floor(D.PRICES.duyin.hide * pb * 1.15 * 1.2), gz: TM.modMul('prof.gain', { id: 'zong' }), gb: TM.modMul('prof.gain', { id: 'bo' }), gc: TM.modMul('prof.gain', { id: 'cai' }), acts: R.actionsAt('entry').map((x) => x.id).join() };`);
+    const core = sp('beast_core'), hide = sp('hide'), pb = K.priceBonus(); return { a, b, rank: R.rankOf('shanlie'), core: core === Math.floor(D.PRICES.duyin.beast_core * pb * (D.WILD ? D.WILD.N.local : 1.15) * 1.25), hide: hide === Math.floor(D.PRICES.duyin.hide * pb * (D.WILD ? D.WILD.N.local : 1.15) * 1.2), gz: TM.modMul('prof.gain', { id: 'zong' }), gb: TM.modMul('prof.gain', { id: 'bo' }), gc: TM.modMul('prof.gain', { id: 'cai' }), acts: R.actionsAt('entry').map((x) => x.id).join() };`);
   check('[升老獵] 聲望 36：先要交異獸內丹；交了但在會不滿 30 日仍不能升；滿了升老獵', /異獸內丹/.test(u2.a) && /在會天數/.test(u2.b) && u2.rank === 2, u2);
   check('[老獵] 獵棚收獸皮 +20%、內丹 +25%；追蹤、剝皮熟練成長 ×1.25（採藥不變）；入口多「問獸情」', u2.core && u2.hide && u2.gz === 1.25 && u2.gb === 1.25 && u2.gc === 1 && /sl_warn/.test(u2.acts), u2);
 

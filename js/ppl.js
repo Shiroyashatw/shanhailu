@@ -1,5 +1,5 @@
 /* 《山海錄》DEV-UI2-c 對人能做的事：一份清單（SPEC-UI2 7.1、7.2）
- * SHL_PPL.acts(who, ctx)：who＝'np_*'（街上或建築裡的人）｜'np_kid'（孩子）｜'walker'（匿名路人）；ctx＝{ where: 'bld'|'street'|'scene', bid }
+ * SHL_PPL.acts(who, ctx)：who＝'np_*'（街上或建築裡的人）｜'np_kid'（孩子）｜'p<pid>'（街上的居民，DEV-FOLK）｜'walker'（抽象的路人，舊的）；ctx＝{ where: 'bld'|'street'|'scene', bid }
  *   → [{ k, tid, grp, act, label, note, off, why, a, v, dact, run? }]，照組（說話、打聽、交易、人情、下手）排。
  * 第一版是「收集器」：叫各系統現有的出鈕函式（ui.js streetDialog 原本叫的那些、npcb2.acts、guide.bldBtn…），把鈕拆成項目，
  *   照 D.PPL.MAP 分組、補動作類別。各系統的檔不改；點一項＝按原本那顆鈕（同一個 data-a／data-v／data-testid），
@@ -78,11 +78,18 @@ window.SHL_PPL = (function () {
     return btns((BK ? BK.townHtml(S) : '') + (HD ? HD.townHtml(S) : '')).filter((el) => rule(el.getAttribute('data-testid'))).map(fromEl);
   }
 
-  // canTarget 的對象：路人＝抽象的成年人（null）；孩子＝那個孩子的記錄；有名字的人＝'np_*'（canTarget 自己查現任）
-  function target(who) { const CH = W('SHL_CHILD'); if (who === 'walker') return null; if (CH && who === CH.NPC) return CH.curKid(); return who; }
+  // DEV-FOLK：街上的居民（路人、巡邏兵、早市的客人；'p<pid>'）：搭話（js/folk.js，不花時間）＋對他下手（js/hand.js 同一顆）。偷他身上的東西在面板的背包那一段
+  function folk(S, who) {
+    const FO = W('SHL_TOWNSFOLK'), HD = W('SHL_HAND'), o = FO && FO.who(who); if (!o) return [];
+    const St = D.FOLK.STR;
+    return btns('<button class="btn" data-a="folk" data-v="talk:' + who + '" data-testid="folk-talk" title="' + esc(St.talkNote) + '">' + St.talk + '</button>' + (HD ? HD.streetBtn(S, o.p) : '')).map(fromEl);
+  }
+  const isFolk = (who) => /^p\d+$/.test(String(who));
+  // canTarget 的對象：路人＝抽象的成年人（null）；孩子＝那個孩子的記錄；有名字的人＝'np_*'（canTarget 自己查現任）；居民＝他的記錄
+  function target(who) { const CH = W('SHL_CHILD'), FO = W('SHL_TOWNSFOLK'); if (who === 'walker') return null; if (CH && who === CH.NPC) return CH.curKid(); if (isFolk(who)) { const o = FO && FO.who(who); return o ? o.p : null; } return who; }
   function acts(who, ctx) {
     const S = G.state, N = W('SHL_NPC'), CH = W('SHL_CHILD'); ctx = ctx || {}; if (!S || !who) return [];
-    let L = who === 'walker' ? walker(S) : CH && who === CH.NPC ? kid(S) : ctx.bid ? bld(S, ctx.bid) : street(S, who);
+    let L = who === 'walker' ? walker(S) : CH && who === CH.NPC ? kid(S) : isFolk(who) ? folk(S, who) : ctx.bid ? bld(S, ctx.bid) : street(S, who);
     regs.forEach((fn) => { L = L.concat(fn(who, ctx) || []); });
     const tg = target(who), seen = {}, G0 = T().GRP;
     L = L.filter((x) => { if (seen[x.k]) return false; seen[x.k] = 1; return !N || !N.canTarget || N.canTarget(x.act, tg).ok; });

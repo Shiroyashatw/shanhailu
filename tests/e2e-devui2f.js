@@ -182,8 +182,10 @@ async function open(browser, base, qs) {
   const fp0 = BPL.hash(await fpOf(true)), fp = BPL.hash(await fpOf(false));
   // redoA1-6：拿掉說書人、乞兒後存檔與人名冊變了，指紋全部不同；舊面板已拿掉無法再算，期望值改成本版重錄（舊值 6b290ae6:52785），只防之後的回歸
   // layout80 (F1)：S.listed 多記裝備列；去掉裝備列＝舊值逐位一樣（只差這一項），整份另記 layout80 新值
-  check('[驗收 4] 規則不變（固定的期望值）：同一個種子買一樣、賣一樣、看診一次，結算指紋（去掉 listed 裝備列）＝redoA1-6 重錄的 97e761a0:51944', fp0 === '97e761a0:51944', fp0);
-  check('[驗收 4] 結算指紋（layout80 整份）＝1b199234:56916', fp === '1b199234:56916', fp);
+  // DEV-FOLK2：多了 32 個職位（沒有姓名的人改成有名字的人），整個 state 裡的 S.world.np（seats、各鎮 latent、next）、S.world.people、S.world.chron（與存檔的人名冊）跟著變，期望值重錄；
+  // 把這三塊拿掉之後跟改之前（cc8d8e3）逐位一樣（九尾樓那一件另有 S.world.renlu.qlw 的 pid 往後挪 32）
+  check('[驗收 4] 規則不變（固定的期望值）：同一個種子買一樣、賣一樣、看診一次，結算指紋（去掉 listed 裝備列）＝redoA1-6 重錄的 607adf41:63686', fp0 === '607adf41:63686', fp0);
+  check('[驗收 4] 結算指紋（layout80 整份）＝95cc6fa5:68658', fp === '95cc6fa5:68658', fp);
   errs.push(...pA.errs); await pA.context().close();
 
   // ================= 5. 工作台：結果卡看得出器具、符案的成品不蓋符紙、鍛爐與皮架最底下有說明 =================

@@ -17,7 +17,7 @@ const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i
 const TOP = +opt('top', 12);
 global.window = global;
 global.document = undefined;
-['js/data.js', 'js/craft_data.js', 'js/craft_cook.js', 'js/craft_forge.js', 'js/craft.js'].forEach((f) => { eval(fs.readFileSync(path.join(ROOT, f), 'utf8')); }); // eslint-disable-line no-eval
+['js/data.js', 'js/craft_data.js', 'js/craft_cook.js', 'js/craft_forge.js', 'js/wild_data.js', 'js/craft.js'].forEach((f) => { eval(fs.readFileSync(path.join(ROOT, f), 'utf8')); }); // eslint-disable-line no-eval
 const D = window.SHL_DATA, CR = window.SHL_CRAFT;
 const out = [];
 const p = (s) => out.push(s);

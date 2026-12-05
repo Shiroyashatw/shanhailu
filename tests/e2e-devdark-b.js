@@ -113,8 +113,10 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
 
   // ================= [4.6] 扒錢袋看繁榮、偷成功治安 −0.2、同鎮被發現 3 次加派、劫天星行商、劫巡邏 =================
   const b46 = await ev(page, `reset(); const o = {}; const T = S.world.towns;
-    const pick = (P) => { noon(20 + Math.round(P)); T.duyin.P = P; at('duyin'); delete BK.X().stole['street:duyin']; const s0 = S.silver; rndAs([0.0, 0.99]); BK.steal('street', false); rndReset(); return S.silver - s0; };
-    const P0 = T.duyin.P; const lo = [], hi = []; for (let k = 0; k < 15; k++) { lo.push(pick(20)); hi.push(pick(90)); } T.duyin.P = P0;
+    // DEV-FOLK：錢袋是那個人身上那筆（D.FOLK.BAG）× 同一個繁榮係數：同一批人、同一個時段，繁榮 20 跟 90 各看一次；再真的扒一次看治安脈衝
+    const FO = window.SHL_TOWNSFOLK, P0 = T.duyin.P, lo = [], hi = [], purse = (k) => (FO.bag(k).find((r) => r.rk === 'purse') || { silver: 0 }).silver;
+    for (let d = 40; d < 55; d++) { noon(d); at('duyin'); FO.scene().walk.forEach((k) => { T.duyin.P = 20; const a = purse(k); T.duyin.P = 90; const b = purse(k); if (a || b) { lo.push(a); hi.push(b); } }); }
+    T.duyin.P = 90; noon(56); at('duyin'); rndAs([0.0, 0.99]); BK.steal('street', false); rndReset(); T.duyin.P = P0;
     o.lo = [Math.min(...lo), Math.max(...lo)]; o.hi = [Math.min(...hi), Math.max(...hi)]; o.loAvg = lo.reduce((a, b) => a + b, 0) / lo.length; o.hiAvg = hi.reduce((a, b) => a + b, 0) / hi.length;
     o.pulse = S.dyn.pulse.duyin && S.dyn.pulse.duyin.O;
     // 同鎮 7 日內被發現 3 次：鎮衙加派 7 日，發現率 +0.1
@@ -124,7 +126,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
     reset(); noon(); at('gd19'); BK.openAmb('trader'); K.addItem(BK.drug('r_mh', 1)); BK.choose('drug', S.event); o.star = S.dyn.pulse.huiyao && S.dyn.pulse.huiyao.P;
     BK.openAmb('patrol'); BK.choose('fight', S.event); S.combat.enemies.forEach((e) => G._debug.killEnemy(e)); G._debug.victory(); G.lootDone(); o.patrol = S.dark.watch.gd19 - G.dayOf(S.t);
     return o;`);
-  check('[4.6] 扒錢袋 10–24 兩 ×（繁榮 ÷ 50，夾 0.6–1.4）：繁榮 20 的鎮 6–14、繁榮 90 的鎮 14–34，平均差兩倍以上；偷成功該鎮治安脈衝 −0.2', b46.lo[0] >= 6 && b46.lo[1] <= 15 && b46.hi[0] >= 14 && b46.hi[1] <= 34 && b46.hiAvg > b46.loAvg * 2 && b46.pulse <= -0.2, b46);
+  check('[4.6] 扒錢袋（DEV-FOLK 改：他身上那筆）×（繁榮 ÷ 50，夾 0.6–1.4）：同一批人繁榮 90 比繁榮 20 平均多兩倍以上；偷成功該鎮治安脈衝 −0.2', b46.hiAvg > b46.loAvg * 2 && b46.pulse <= -0.2, b46);
   check('[4.6] 同一鎮 7 日內被發現 3 次：鎮衙加派 7 日（發現率 +0.1），日誌寫一句', b46.watch === 6 && b46.det === 0.1 && b46.watchLog, b46);
   check('[4.6] 劫天星行商：灰窯繁榮脈衝 −0.2；劫巡邏：該處 5 日內發現率 +0.1', b46.star === -0.2 && b46.patrol === 4, b46);
 

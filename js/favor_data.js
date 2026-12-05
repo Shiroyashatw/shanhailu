@@ -8,7 +8,9 @@
   D.FAVOR = {
     PLACES: { huiyao: {}, duyin: {}, poxiao: { noPrice: true }, yizhan: {}, shigu: {},
               gd12: { site: 'GD-12', parent: 'huiyao' }, gd49: { site: 'GD-49', parent: 'poxiao' },
-              yj15: { site: 'YJ-15', parent: 'huiyao' }, yk08: { site: 'YK-08', parent: 'huiyao' }, fz06: { site: 'FZ-06', parent: 'huiyao' } },
+              yj15: { site: 'YJ-15', parent: 'huiyao' }, yk08: { site: 'YK-08', parent: 'huiyao' }, fz06: { site: 'FZ-06', parent: 'huiyao' },
+              // DEV-WILD-c：野外分店一間一條（wild＝這一包加的）；馴獸棚、沼蠱草棚、黑攤不寫 parent＝不傳給上層鎮
+              liepeng: { site: 'SJ-03', parent: 'duyin', wild: 1 }, xunshou: { site: 'SJ-06', wild: 1 }, gucao: { site: 'FZ-17', wild: 1 }, heitan: { site: 'YJ-03', wild: 1 }, yj02: { site: 'YJ-02', parent: 'huiyao', wild: 1 } },
     PARENT_SHARE: 1 / 3,
     MIN: -100, MAX: 100,
     TIERS: [['hate', -Infinity], ['cold', -49.9], ['plain', -14.9], ['known', 15], ['kin', 40], ['grace', 70]],   // 下界
@@ -50,7 +52,7 @@
     informTitle: '{place}・有人告發',
     pay: '好感 ×{m}',
     tab: '地方',
-    head: '十個有人住的地方各記得你多少。只算被人看見的事；正的久沒回來會慢慢淡，惡事記得久。',
+    head: '每個有人住的地方各記得你多少。只算被人看見的事；正的久沒回來會慢慢淡，惡事記得久。',
     none: '還沒有變動。',
     // DEV-FAVOR-b
     credit: '掌櫃擺擺手：「先記在{place}的帳上，第 {due} 日前還就行。」（賒 {n} 兩）',

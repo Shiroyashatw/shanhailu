@@ -1,0 +1,45 @@
+{
+  "version": "trial-1part-1",
+  "cell": {"w": 40, "h": 56},
+  "directions": ["S", "W", "E", "N"],
+  "direction_meaning": {"S": "down / facing viewer", "W": "left", "E": "right", "N": "up / back to viewer"},
+  "sheet_layout": "1 row x 4 columns in the order S, W, E, N; body_4dir.png and top_gray_4dir.png are 160x56",
+  "foot_point": {
+    "sole_row": 52,
+    "cell_anchor": [20, 52],
+    "note": "bottom-centre of the cell (x=20, y=52). Measured sole-row span centre per direction: S 20.0, W 18.5, E 20.5, N 19.5 (profile feet are not centred on the cell column; the cell grid is shared, so frames are placed with the same origin, not re-centred per direction)."
+  },
+  "h20_baseline_reference": {"head_top_row": 5, "chin_row": 30, "total_height_rows": 48, "sole_row": 52, "source": "chibi-ai/trial-asf 8dir frames (smith8_*)"},
+  "body": {
+    "file": "body_4dir.png", "frames": "frames/body_{S,W,E,N}.png",
+    "content": "fixed bare chibi body with plain cream short underpants; the black hair of the H20 head is BAKED IN (no headband); not tinted by the game",
+    "palette_hex": ["0d0c0a", "45403c", "353332", "27241f", "1e1713", "6f665d", "cd9476", "be7d5b", "865439", "6e4a28", "9a7040", "3b2518", "fdfdfb", "f3e0b5", "e5d3b0", "c4ae8e"],
+    "outline_rgb": [13, 12, 10],
+    "measured": {"top_row": 5, "sole_row": 52, "total_height": 48, "head_width_rows5_25": {"S": 25, "W": 27, "E": 27, "N": 24}, "h20_head_width": {"S": 27, "W": 28, "E": 29, "N": 27}}
+  },
+  "layers_bottom_to_top": [
+    {"z": 0, "name": "body", "file": "body_4dir.png", "tinted": false},
+    {"z": 1, "name": "top (jiaoling short jacket, youjin / right lapel)", "file": "top_gray_4dir.png", "tinted": true}
+  ],
+  "layer_order_notes": {
+    "all_four_directions": "body < top. One layer is enough for this jacket: sleeves end above the elbow, forearms/hands are body pixels that the top layer simply does not cover (cut out in the top frame), so no front-sleeve / back-sleeve split is needed in S, W, E, N.",
+    "N": "arms hang beside the torso; upper arms are inside the sleeves (top over body), forearms/hands are uncovered body pixels. No arm-over-top layer.",
+    "W_E": "near forearm/hand passes in front of the hem: baked as a cut-out in the top frame (6 px of body visible inside the jacket row-span in W and in E).",
+    "when_a_split_would_be_needed": "long/wide sleeves that hang in front of the torso, or a hand overlapping the hem, would need a separate front-sleeve layer (top_front) above body; not needed for this single part."
+  },
+  "top": {
+    "file": "top_gray_4dir.png", "frames": "frames/top_{S,W,E,N}.png",
+    "pure_gray": true, "alpha": [0, 255],
+    "gray_levels": {"13": "outline (NOT tinted; composite draws it as #0d0c0a)", "55": "deep shadow / lapel & collar line", "90": "shadow", "127": "base (identity: tinted colour = palette colour)", "168": "highlight (shoulder top edge)"},
+    "gray_base": 127,
+    "outline_handling": "Grey 13 marks the jacket's own outline pixels. They are excluded from tinting and always composite to #0d0c0a. All other grey levels are tinted.",
+    "anchors": {"shoulder_first_fill_row": 31, "hem_row": {"S": 43, "W": 43, "E": 42, "N": 42}, "shorts_top_row_body": {"S": 40, "W": 40, "E": 41, "N": 39}}
+  },
+  "tint_formula": {
+    "name": "multiply, normalised so grey 127 is identity (not overlay)",
+    "formula": "out_rgb = min(255, round(palette_rgb * grey / 127)) per channel, for grey != 13; grey == 13 -> out_rgb = (13,12,10)",
+    "alpha": "taken from the top layer (0 or 255); composite = top over body (hard overwrite, no alpha blending)",
+    "sample_palette": {"brown": "#8c6a46", "spirit_blue": "#5a8cd2", "vermilion": "#d03a2c"}
+  },
+  "files": {"composite_preview": "composite_preview.png (160x168, 3 rows = brown / spirit blue / vermilion, 4 columns S W E N, preview backdrop #3c4248 is not part of any layer)", "composite_preview_8x": "composite_preview@8x.png (nearest-neighbour x8, 1280x1344)", "composite_preview_alpha": "composite_preview_alpha.png (same, transparent background)"}
+}

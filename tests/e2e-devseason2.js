@@ -30,7 +30,7 @@ const PRE = 'const G = window.SHL, D = window.SHL_DATA, K = G._k, SE = window.SH
   + 'const T = (s, d, m) => (s * 30 + d - 1) * 1440 + (m === undefined ? 600 : m);' // s ≥ 4 是第二年
   + 'const fresh = () => { S.combat = null; S.event = null; S.overlay = null; S.hp = G.maxHp(); S.food = 80; S.fat = 0; S.cold = 0; S.dead = null; S.world.tide = null; S.street = null; S.say = null; };'
   + 'const town = (loc, bid, t) => { fresh(); S.t = t; S.loc = loc; S.scene = "town"; S.townTab = null; G.setTab(bid || null); };'
-  + 'const acts = (bid) => DY.bldList(bid).map((a) => a.k + (a.off ? "(off)" : "")).join();'
+  + 'const acts = (bid) => DY.bldList(bid).filter((a) => !/^wq_/.test(a.k)).map((a) => a.k + (a.off ? "(off)" : "")).join();' // DEV-WILD-c：分店的本地委託（wq_）不算在這支測試裡
   + 'const run = (bid, k) => { const a = DY.bldList(bid).find((x) => x.k === k); return a && !a.off ? a.run() : null; };'
   + 'const give = (k, n) => { S.pack = S.pack.map((x) => (x && x.k === k ? null : x)); if (n) K.addItem({ k, n }); };'
   + 'const roll = (t) => { fresh(); S.t = t - 60; G._debug.passTime(2); };'; // 跨過午夜（日結、補貨）

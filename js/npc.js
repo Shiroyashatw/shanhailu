@@ -199,7 +199,8 @@ window.SHL_NPC = (function () {
     SEAT_IDS.forEach((id) => {
       if (w.np.seats[id]) return;
       const s = SEATS[id];
-      const p = newSeatPerson(s, d, { start: true, pres: s.npc ? s.pres0 || 'm' : undefined });
+      const k = s.kinSeat && w.np.seats[s.kinSeat] && PPL()[w.np.seats[s.kinSeat].p]; // DEV-FOLK2：寨主的女兒跟寨主同姓
+      const p = newSeatPerson(s, d, Object.assign({ start: true, pres: s.npc ? s.pres0 || 'm' : undefined, smell: s.byJob ? s.smell : undefined }, k ? { sur: k.sur, kin: k.pid } : {}));
       if (s.npc) p.og = 1;
       bio(p, 0, 'appoint');
       w.np.seats[id] = { p: p.pid, act: null, until: null, why: null, since: 0, pv: null };
@@ -522,12 +523,11 @@ window.SHL_NPC = (function () {
   // ================= 給畫面與其他系統 =================
   function seatOf(x) { const id = SEATS[x] ? x : D.SEAT_OF[x]; return id ? SEATS[id] : null; }
   function holderOf(npc) { const s = seatOf(npc); if (!s || s.fixed || !S() || !W().np) return null; return seatHolder(s.id); }
-  // Q-N1 甲：職位名在前；首領、匿名、不接姓的職位只顯示職位名
+  // Q-N1 甲：職位名在前；DEV-FOLK2：位子上有人就寫姓名（首領、匿名、不接姓的也寫）
   function label(npc) {
     const s = seatOf(npc); if (!s || s.fixed || !ensure()) return null;
     const st = NP().seats[s.id], p = seatHolder(s.id), me = st.p === 0; // DEV-NPC-B3：pid 0＝玩家坐這個位子（SPEC-NPC-B 7.7）
-    const nameOk2 = p && s.takesSurname && !s.anon && s.tier !== 'head';
-    return { role: s.title, full: me ? K.fullName() : nameOk2 ? full(p) : '', nick: p && p.met >= 3 && p.nick ? nickStr(p) : '', vacant: !p && !me, acting: !!st.act, pid: p ? p.pid : null };
+    return { role: s.title, full: me ? K.fullName() : p ? full(p) : '', nick: p && p.met >= 3 && p.nick ? nickStr(p) : '', vacant: !p && !me, acting: !!st.act, pid: p ? p.pid : null };
   }
   function labelText(npc) {
     const L = label(npc); if (!L) return null;
@@ -537,8 +537,8 @@ window.SHL_NPC = (function () {
   function canSign(npc) { const s = seatOf(npc); return !(s && !s.fixed && S() && W().np && NP().seats[s.id].act); }
   function fresh(npc) { const s = seatOf(npc); if (!s || s.fixed || !S() || !W().np) return false; const st = NP().seats[s.id]; return !!st.p && st.since > 0 && today() - st.since < C.FRESH_DAYS; }
   // 臉：開局那一位用既有頭像；後來的人用既有的路人圖（不畫新圖），依外貌傾向與年紀
-  function faceId(npc) {
-    const p = holderOf(npc); if (!p || p.og) return npc;
+  function faceId(npc) {   // DEV-FOLK：也收人的記錄（街上的居民，沒有 np_* id）
+    const rec = !!npc && typeof npc === 'object', p = rec ? npc : holderOf(npc); if (!p || (p.og && !rec)) return npc;
     if (isKid(p)) return 'fig_child';
     return ageOf(p) >= 55 ? 'fig_elder' : p.pres === 'f' ? 'fig_woman' : p.smell === 'soldier' ? 'fig_soldier' : 'fig_man';
   }
@@ -675,6 +675,7 @@ window.SHL_NPC = (function () {
     } catch (e) { ok = false; }
     if (!ok) { delete w.np; build(st); } // 存檔不做舊檔相容：對不上就重建
     dirty = false;
+    ensure(); // DEV-FOLK2：舊存檔缺的職位讀檔時就補人（不留到重畫時才補）
   }
   function wipe() { try { localStorage.removeItem(KEY_P); localStorage.removeItem(KEY_C); } catch (e) { /* ignore */ } }
 
@@ -682,9 +683,11 @@ window.SHL_NPC = (function () {
   TM.mod('shopHours', (c) => { const B = D.BUILDINGS[c.bid]; if (B && B.npc && vacant(B.npc)) return false; return undefined; });
 
   // 已綁職位的 NPC：名字跟著現任的人走（日誌、委託、建築提示都讀 D.NPCS[*].name）；沒綁職位的照舊
+  // 這是句子裡的稱呼（「找某某」）：匿名、不接姓、首領照舊只寫頭銜（DEV-FOLK2 只改名牌 label）
   Object.keys(D.SEAT_OF).forEach((npc) => {
     const N = D.NPCS[npc], s = SEATS[D.SEAT_OF[npc]]; if (!N || s.fixed) return;
-    Object.defineProperty(N, 'name', { configurable: true, enumerable: true, get() { const L = S() && S().world && S().world.np ? label(npc) : null; return L && L.full ? L.full : s.title; } });
+    const named = s.takesSurname && !s.anon && s.tier !== 'head';
+    Object.defineProperty(N, 'name', { configurable: true, enumerable: true, get() { const L = S() && S().world && S().world.np ? label(npc) : null; return L && L.full && (named || NP().seats[s.id].p === 0) ? L.full : s.title; } });
   });
 
   const api = {

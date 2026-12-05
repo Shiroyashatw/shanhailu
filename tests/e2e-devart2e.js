@@ -119,7 +119,7 @@ const contrast = (page) => page.evaluate(() => {
     check('倍率 ' + z + '：可點範圍（.mnode）蓋住小景的畫、比它略大（' + inMap.length + ' 幅）', inMap.length >= 2 && cover.length === 0, cover.map((o) => [o.id, o.box, o.art2]));
     const labs = inMap.filter((o) => o.lab);
     const below = labs.filter((o) => o.lab.y >= o.v.y + o.v.h - 3 && o.lab.y <= o.v.y + o.v.h + 24 && Math.min(o.lab.x + o.lab.w, o.art2.x + o.art2.w) - Math.max(o.lab.x, o.art2.x) >= Math.min(o.lab.w, o.art2.w) * 0.4);   // 正下方，擠的地方往左右偏一點（至少四成還在小景底下）
-    check('倍率 ' + z + '：地名放在小景下方（' + below.length + '/' + labs.length + '）', labs.length >= inMap.length - 1 && below.length >= Math.ceil(labs.length * 0.85), labs.filter((o) => !below.includes(o)).map((o) => o.id));
+    check('倍率 ' + z + '：地名放在小景下方（' + below.length + '/' + labs.length + '）', labs.length >= inMap.length - 1 && below.length >= Math.min(labs.length - 1, Math.ceil(labs.length * 0.85)) /* DEV-WILD-a：斷路幫窩開局就在輿圖上，擠在野徑岔口旁的那一個名字可以偏到旁邊（倍率 16 只有 4 個名字時 85% 就是全部） */, labs.filter((o) => !below.includes(o)).map((o) => o.id));
     const bad = [];
     labs.forEach((a) => {
       const A = a.lab.w * a.lab.h;

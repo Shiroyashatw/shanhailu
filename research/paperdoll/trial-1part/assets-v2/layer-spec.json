@@ -1,0 +1,36 @@
+{
+  "version": "trial-1part-v2",
+  "note": "非 PixelLab 產出，之後若用 PixelLab 大量產圖可能有風格差",
+  "cell": {"w": 40, "h": 56},
+  "directions": ["S", "W", "E", "N"],
+  "sheet_layout": "every *_4dir.png is 160x56: one row, columns S, W, E, N",
+  "anchor": {"foot_point": [20, 52], "sole_row": 52, "head_top_row": 5, "chin_row": 30, "total_height": 48,
+             "mirror_rule": "W = mirror(E) about column 20: x_W = 40 - x_E (column 20 maps to itself)",
+             "measured_sole_span_centre": {"S": 20.0, "W": 19.5, "E": 20.5, "N": 19.5}},
+  "layers": {
+    "body":       {"files": "body_4dir.png, frames/body_{d}.png", "content": "bald, featureless base (skull + ears script-drawn; neck down = v1 AI body). No hair, no eyes/brows/mouth.", "tint": "none (fixed colours)"},
+    "face":       {"variants": ["faceA", "faceB"], "files": "face{A,B}_4dir.png", "content": "eyes, brows, mouth (+ blush in B). N frame is empty.", "tint": "none (fixed colours: eye #1e1713, highlight #fdfdfb, brow #3b2518, mouth #865439, blush #d98a7a)"},
+    "hair_front": {"variants": ["hairA_front", "hairB_front"], "content": "hair on the head surface: A = puff (v1 silhouette idea), B = cap + topknot bun", "tint": "grey multiply"},
+    "hair_back":  {"variants": ["hairA_back", "hairB_back"], "content": "hair that hangs behind the head/body when seen from S/W/E: A = empty, B = hanging tail from the bun", "tint": "grey multiply"},
+    "top":        {"files": "top_4dir.png", "content": "v1 jacket (youjin); E hem pushed 42->43, 3 collar px filled; W = mirror(E)", "tint": "grey multiply"}
+  },
+  "z_order_bottom_to_top": {
+    "S": ["hair_back", "body", "top", "face", "hair_front"],
+    "W": ["hair_back", "body", "top", "face", "hair_front"],
+    "E": ["hair_back", "body", "top", "face", "hair_front"],
+    "N": ["body", "top", "hair_front", "hair_back"]
+  },
+  "z_order_notes": {
+    "N": "no face is drawn; hair_back (the tail) is the nearest layer to the viewer, so it goes ABOVE body, top and hair_front.",
+    "S_W_E": "hair_back is below the body; in S it is entirely hidden by head/body, in W/E only the part sticking out behind the head and back shows.",
+    "face_vs_hair": "face is under hair_front so fringes can overlap the brow line; with these two styles no face pixel is covered (checked).",
+    "top_vs_hair": "hair_front never reaches the jacket in S/W/E; in N hair_front is above top (nape hair over the collar)."
+  },
+  "grey_levels": {"13": "outline, NOT tinted -> #0d0c0a", "55": "deep shadow / line", "90": "shadow", "127": "base (identity)", "168": "highlight"},
+  "tint_formula": "out_rgb = min(255, round(palette_rgb * grey / 127)) per channel for grey != 13; grey 13 -> (13,12,10). Multiply with 127 as identity, not overlay. Composite = hard overwrite by z-order (alpha is 0/255).",
+  "tint_rules": {"hair_front": "hair colour", "hair_back": "same hair colour as hair_front", "top": "clothing colour", "body": "untinted", "face": "untinted"},
+  "sample_tints": {"hair": {"ink_black": "#403836", "chestnut": "#7a4e30", "frost_white": "#c8c4bc", "spirit_blue": "#5a8cd2"},
+                   "top": {"brown": "#8c6a46", "spirit_blue": "#5a8cd2", "vermilion": "#d03a2c"}},
+  "coverage_rules_for_checks": {"crown_rows_must_be_hair": {"A": {"S": 12, "W": 12, "E": 12, "N": 23}, "B": {"S": 10, "W": 10, "E": 10, "N": 24}},
+                                "hem_row": {"S": 43, "W": 43, "E": 43, "N": 42}, "top_first_fill_row": 31}
+}

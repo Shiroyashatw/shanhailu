@@ -214,16 +214,17 @@ const giveFire = (page) => page.evaluate(() => { const D = window.SHL._debug; D.
   if (wk) await pg.mouse.click(wk.x, wk.y);
   const wm = await pg.evaluate(() => { const m = document.querySelector('[data-testid=o3-menu]'); return m && { for: m.dataset.for, items: Array.from(m.querySelectorAll('button')).map((b) => [b.dataset.testid, b.innerText]) }; });
   const bp = await pg.evaluate(() => (document.querySelector('[data-testid=black-pick]') || {}).innerText);
-  check('點路人：小選單有「扒錢袋」「對路人下手」（字照右上的鈕）；孩子不給這個選單', wk && !wk.kid && wm && wm.for === 'walker' && wm.items.some((i) => i[0] === 'o3m-pick' && i[1] === bp) && wm.items.some((i) => i[0] === 'o3m-pass'), { wk, wm, bp });
+  // DEV-FOLK：路人是有名字的人：小選單照有名字的人（搭話、動手…、更多…＝他的對話面板；扒錢袋改在面板背包裡偷錢袋）
+  check('點路人（DEV-FOLK 改）：小選單有「搭話」「動手…」「更多…」；孩子不給這個選單', wk && !wk.kid && wm && wm.for === 'walker' && wm.items[0][0] === 'o3m-folk-talk' && wm.items.some((i) => i[0] === 'o3m-act') && wm.items[wm.items.length - 1][0] === 'o3m-more', { wk, wm, bp });
   await pg.keyboard.press('Escape'); await pg.mouse.click(700, 690);
   // 扒錢袋：點路人選單 vs 點右上的鈕（同一個種子）
   const pC = await ctx.newPage(); watch(pC); await noProbe(pC); await open(pC, baseW + '&fx=0'); await s3Ready(pC); await at(pC, 'huiyao', 10);
   const pD = await ctx.newPage(); watch(pD); await open(pD, rootW + '&fx=0'); await at(pD, 'huiyao', 10);
-  const wk2 = await wkAt(pC);
-  await pC.mouse.click(wk2.x, wk2.y); await pC.click('[data-testid=o3m-pick]');
+  const wk2 = await pC.evaluate(() => { const t = window.SHL_TOWNSFOLK.anyPurse(); if (t) window.SHL_TOWNSFOLK.open(t.key); return t; });   // DEV-FOLK：從那個人的面板偷錢袋
+  await pC.waitForSelector('[data-testid=street-dialog]'); await pC.click('[data-testid=bag-purse]');
   await pD.click('[data-testid=black-pick]');
   const pcs = await snap(pC), pds = await snap(pD);
-  check('扒錢袋：從路人的小選單做，結算跟點右上的鈕一樣', pcs === pds, pcs === pds ? '' : [pcs, pds]);
+  check('扒錢袋：從路人的面板偷錢袋（DEV-FOLK 改），結算跟點右上的鈕一樣', !!wk2 && pcs === pds, pcs === pds ? '' : [pcs, pds]);
   await pC.close(); await pD.close(); await pg.close();   // 量效能時別的頁都關掉
 
   // ===== 5. 走過去再做（不帶 fx=0；不做開場降級，量功能）=====

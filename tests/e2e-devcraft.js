@@ -133,7 +133,7 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
       water: Object.keys(D.WILDS).filter((k) => D.WILDS[k].water && !D.WILDS[k].site).join(), // DEV-NODE：新地點（河橋、淺灘、水寨）另在 e2e-devnode 驗
     };
   });
-  check('2.1：13 種藥性、5 組相剋；材料 21 種（現有 9＋新 12）', data.props === 13 && data.oppose === 5 && data.mats === 21 && data.newMats === 12, data);
+  check('2.1：13 種藥性、5 組相剋；材料 21 種（現有 9＋新 12）＋DEV-WILD-a 的車前草、霜苓、骨茸、霧隱草 4 種、DEV-WILD-b 的霧心芝 1 種', data.props === 13 && data.oppose === 5 && data.mats === 26 && data.newMats === 12, data);
   check('2.3：新材料的基本品級（鬼面蕈、麻沸花、蛇蛻、獸膽良品；雪見草、赤芝、霧蘭、骨粉稀有）', data.grades === 'white,white,white,white,blue,blue,blue,blue,rare,rare,rare,rare', data.grades);
   check('3.1／3.3：五種藥引（水、酒、油、蜜、鹽）、兩種火候', data.leads === 'water,wine,veg_oil,honey,salt' && data.methods === 'wen,wu', data);
   check('6.1：器具品級（行腳凡品 3 格、藥鋪良品 4 格、青銅良品 4 格、古丹爐稀有 5 格）', data.stations === 'stove_ancient:rare:5:10,stove_bronze:blue:4:8,stove:white:3:6,apoth:blue:4:8,medic:white:3:6', data.stations);
@@ -490,7 +490,7 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
   // 5. 藥典（記事 → 藥典）
   await ui(new Function(`${apoth} S.recipes.push('r_zx'); T.brew([['herb_zx', 2]], 'water'); T.brew([['blood_moss', 3]], 'honey', 'wen'); G._debug.addItem({ k: 'vine_du', n: 1 }); G.furnaceTaste('vine_du'); G.setJournalTab('dex'); G.setOverlay('journal');`));
   const dexOk = await page.evaluate(() => ({ mats: Array.from(document.querySelectorAll('[data-testid^=dex-mat-]')).filter((e) => !(window.SHL_DATA.ITEMS[e.getAttribute('data-testid').slice(8)] || {}).reg).length, /* DEV-REGION2 */ recs: document.querySelectorAll('[data-testid^=dex-rec-]').length, vine: document.querySelector('[data-testid=dex-mat-vine_du]').textContent }));
-  check('畫面：藥典列出 21 種材料、15 張圖譜（沒學的寫？？？；DEV-EVT-b 加了清瘟散、DEV-MAGIC-b 加了凝神丸），毒藤已認出毒、麻', dexOk.mats === 21 && dexOk.recs === 15 && /毒 2・麻 1/.test(dexOk.vine), dexOk);
+  check('畫面：藥典列出 26 種材料（DEV-WILD-a 多 4 種、DEV-WILD-b 多霧心芝）、15 張圖譜（沒學的寫？？？；DEV-EVT-b 加了清瘟散、DEV-MAGIC-b 加了凝神丸），毒藤已認出毒、麻', dexOk.mats === 26 && dexOk.recs === 15 && /毒 2・麻 1/.test(dexOk.vine), dexOk);
   await shot(page, 'devcraft-05-dex.png');
   // 6. 嚐一口（藥爐浮層＋日誌）
   await ui(new Function(`${apoth} G._debug.addItem({ k: 'ghost_mush', n: 2, q: 'blue' }); G._debug.addItem({ k: 'herb_zx', n: 2 }); G.openFurnace();`));

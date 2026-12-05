@@ -14,7 +14,7 @@
  * ・人物換色（SHL_STAND.person 的換色多五種）：marsh 沼民（灰綠短打、包頭）｜cult 拜裂教信徒（暗赭）｜witch 巫祝（黑衣紅邊、白髮）｜ferry 撐篙人（斗笠、黑）｜gumu 沼蠱師（墨綠）。
  * ・狀態（只讀、只影響畫面；SD.TAGS）：plague 時疫（水寨掛艾草、少人）、corpse 鬧屍（水裡多幾個半沉的影子）、gucao 知道沼蠱草棚了、ferry 知道渡口了、
  *   cleared 祭窟清掉了（火盆熄一盆、供桌倒）、rite 拜裂教擾祭（信徒多一倍）、fog 起霧（霧帶加濃）。揭發發丘門後渡口沒船：資料沒有這個狀態，沒做。
- * ・隱藏地點：沼蠱草棚（gucao）知道了才擺；無名古塚（guzhong）在這兩張都不畫、不指方向。 */
+ * ・隱藏地點：沼蠱草棚（gucao）一開始就擺（DEV-WILD-b）；無名古塚（guzhong）在這兩張都不畫、不指方向。 */
 'use strict';
 
 (function () {
@@ -435,7 +435,7 @@
   function flags(S) {
     const EV = window.SHL_EVT, live = EV && EV.live ? EV.live() : [], dy = (S && S.dyn && S.dyn.ev) || [], G = window.SHL, wx = G && G.weatherAt && S ? G.weatherAt(S.t) : 'clear';
     return { plague: live.some((e) => e.key === 'plague'), corpse: dy.some((e) => e.state === 'open' && e.key === 'ev_corpse'), rite: dy.some((e) => e.state === 'open' && e.key === 'fac_rite_disrupt'),
-      fog: /fog/.test(wx), gucao: !!(S && S.known && S.known.gucao), ferry: !!(S && S.ferry && S.ferry.known), cleared: !!(S && S.dun && S.dun.jiku && S.dun.jiku.cleared) };
+      fog: /fog/.test(wx), gucao: !!(G && G.known && G.known('gucao')), /* DEV-WILD-b：沼蠱草棚一開始就在（同 stage3d_rift.js 的馴獸棚），不再看引薦 */ ferry: !!(S && S.ferry && S.ferry.known), cleared: !!(S && S.dun && S.dun.jiku && S.dun.jiku.cleared) };
   }
   SD.TAGS = SD.TAGS || {};
   const marshTags = (W, S, tag) => { const f = flags(S); ['plague', 'corpse', 'gucao', 'ferry', 'fog'].forEach((k) => { if (f[k]) tag(k); }); W.fogK = f.fog ? 1.5 : 1; if (W.isle) W.isle.emissiveIntensity = W.phase === 'night' ? 1.2 : W.phase === 'dusk' ? 0.6 : 0.15; };
