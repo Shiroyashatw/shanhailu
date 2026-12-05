@@ -56,9 +56,11 @@ window.SHL_TOWNSFOLK = (function () {
     return r;
   }
   // 畫面上有誰：{ walk: 路人（第 k 個）, pat: 巡邏兵（第 k 個）, kid }，都是人的鍵
-  function scene(st) {
+  // peek＝只看已經在街上的路人，不補人、不排巡邏兵（給每次重畫都會問的鈕用：重畫不能動到世界的人口池）
+  function scene(st, peek) {
     st = st || S(); const out = { walk: [], pat: [], kid: null }, sc = sceneOf(st); if (!sc) return out;
     const P = PPL(), c = G.crowd(st.loc), na = (c && c.anon) || 0, np = (c && c.patrol) || 0;
+    if (peek) { out.walk = sc.pids.slice(0, na).filter((pid) => P[pid]).map((pid) => 'p' + pid); return out; }
     // 路人＝進鎮時放的那幾個（js/npc.js enter）；之後人數變多（繁榮、治安變了）從居民補上，記回 scene.pids
     if (sc.pids.length < na) { const r0 = X().r[st.loc], av = sc.pids.concat(r0 && r0.d === K.dayOf(st.t) ? r0.pat.concat(r0.mk || []) : []); sc.pids.push(...pickRes(st.loc, na - sc.pids.length, 'walk' + sc.pids.length, null, false, av)); N()._t.touch(); }
     const r = roster(st.loc, sc.pids);
@@ -149,7 +151,7 @@ window.SHL_TOWNSFOLK = (function () {
   const pMul = (key) => { const o = typeof key === 'object' ? key : who(key); return o ? (F.MUL[o.temper] || {}).p || 1 : 1; };
   const dMul = (key) => { const o = typeof key === 'object' ? key : who(key); return o ? ((F.MUL[o.temper] || {}).d || 1) * (o.role === STR.patrol ? F.PATROL_D : 1) : 1; };
   // 原本街上那顆「扒錢袋」：找一個今天還沒下過手的路人，拿他的錢袋
-  function anyPurse() { const k = scene().walk.find((x) => !stealWhy(x, 'purse')); return k ? { key: k, rk: 'purse' } : null; }
+  function anyPurse() { const k = scene(null, true).walk.find((x) => !stealWhy(x, 'purse')); return k ? { key: k, rk: 'purse' } : null; }
 
   // ---------- 搭話 ----------
   function line(o) {
