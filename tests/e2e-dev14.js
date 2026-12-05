@@ -123,6 +123,8 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     const W = J.willing(); const w17 = P()[W[0]]; w17.born = d0 - 17 * 120 - 1;
     const bad = [p15.pid, p17.pid, r15.pid, r17.pid, w17.pid]; const fix = () => { const d = K.dayOf(S.t); bad.forEach((pid, i) => { const p = P()[pid]; if (p) p.born = d - (i % 2 ? 17 : 15) * 120 - 1; }); const w = P()[w17.pid]; if (w) w.born = d - 17 * 120 - 1; };
     [p15, p17, r15, r17, w17].forEach((p) => { p.tie = true; }); // 跳很多天：不讓世間誌把他們歸檔
+    // DEV-FOLK2：多了 32 個職位，人的編號往後挪，欠契的人（照 pid 擲 15%）在這兩鎮剛好一個都沒有：各標兩個成年居民當欠契的人，殺手單才有得挑
+    ['huiyao', 'duyin'].forEach((t) => Object.values(P()).filter((p) => p.town === t && p.status === 'res' && !p.seat && (p.met || 0) < 3 && N.ageOf(p) >= 18 && !bad.includes(p.pid)).slice(0, 2).forEach((p) => { p.debtor = true; }));
     o.ages = [p15, p17, r15, r17, w17].map((p) => N.ageOf(p)).join();
     o.inPool = E.targets('talk', 'duyin', 0).includes(p15.pid) && E.targets('assault', 'huiyao', 0).includes(p17.pid);
     let hitHit = 0, hitSeen = 0, escHit = 0, escSeen = 0, stayHit = 0;
