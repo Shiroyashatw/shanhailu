@@ -249,11 +249,17 @@
 .lci.lc .bld { display: none; }   /* 鎮上：場景上不放名牌、建築不能點（名字在左下角的小地圖，走近才有提示） */
 .lci .lc-layer { z-index: 1; }
 .lci .walkers { z-index: 3; }
-/* 走近了才出現的提示（主角頭上；第一個可以按 E） */
-.lci .isoacts { position: absolute; z-index: 5; display: flex; flex-direction: column; gap: 2px; align-items: center; transform: translate(-50%, -100%); }
-.lci .isoact { height: 26px; padding: 0 8px; white-space: nowrap; font-family: var(--serif); background: rgba(236, 229, 212, .94); color: #1e1b17; border-color: rgba(43, 38, 32, .6); }
-.lci .isoact:hover { border-color: #a8332a; color: #a8332a; }
-.lci .isoact kbd { display: inline-block; min-width: 14px; margin-right: 5px; padding: 0 2px; font: 700 11px/14px var(--mono, monospace); text-align: center; color: #ece5d4; background: #2b2620; border-radius: 2px; }
+/* DEV-ART4-in：能互動的東西走近或滑鼠指到時，旁邊出的名稱（描邊畫在畫布上）；點了彈的小窗 */
+.lci .isonames { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.lci .isoname { position: absolute; transform: translate(-50%, -100%); padding: 0 6px; height: 18px; line-height: 18px; white-space: nowrap; font-family: var(--serif); font-size: 12px; color: #1e1b17; background: rgba(255, 214, 64, .92); border: 1px solid rgba(43, 38, 32, .6); }
+.lci .isomenu { max-width: 300px; max-height: 360px; overflow-y: auto; }
+.lci .isomenu .isodesc { margin: 0; padding: 2px 4px; max-width: 260px; font-size: 12px; line-height: 17px; color: #4a443c; white-space: normal; }
+.lci .isomenu .isorow { display: flex; align-items: center; gap: 4px; padding: 0 2px 0 4px; font-size: 12px; color: #1e1b17; }
+.lci .isomenu .isorow > span { flex: 1; white-space: nowrap; }
+.lci .isomenu .isomi { height: 22px; padding: 0 8px; font-size: 12px; background: rgba(255, 252, 244, .9); color: #1e1b17; border-color: rgba(43, 38, 32, .45); }
+.lci .isomenu .isomi small:empty { display: none; }
+.lci .isomenu .isomi.off { color: #7a7266; border-style: dashed; }
+.lci .isomenu .isomi:hover { border-color: #a8332a; color: #a8332a; }
 /* 左下角的小地圖（js/ui_localiso.js mini）：底圖縮小壓暗、建築的名字、主角的位置 */
 .minimap { overflow: hidden; }
 .minimap .mmbg { position: absolute; background-size: 100% 100%; filter: brightness(.6) saturate(.75); }
@@ -269,6 +275,11 @@
 .isost.in .isoin, .isost.mk .isomk { opacity: 1; }
 .bpbody.lci .isost { background: #1b1d22; border-top: 1px solid var(--line-soft); }
 .bpbody.lci .bpinfo { left: auto; right: 0; width: 300px; border-top: 0; border-left: 1px solid var(--line-soft); background: rgba(19, 18, 16, .88); -webkit-mask-image: none; mask-image: none; }   /* 底下是場景：整欄不淡出（寫不下的行 ui_bp.js after 會拿掉） */
+/* DEV-ART4-in：在屋裡自己走（面板收著）：卡片、說明藏起來，室內佔滿；跟掌櫃說話才打開面板首頁，右下一顆「回到店裡」 */
+.bpbody.isoroam > :not(.isost):not(.isonames):not(.o3menu):not(.bpkeys) { display: none; }
+.bpbody .isoback { position: absolute; right: 0; bottom: 0; z-index: 2; height: 20px; padding: 0 8px; font-size: 11px; }
+.bpbody .isoback small { margin-left: 6px; color: var(--ink-3); }
+.lci .isosay { max-width: 280px; padding: 6px 10px; font-family: var(--serif); font-size: 13px; line-height: 20px; color: #1e1b17; white-space: normal; }
 /* 第 1 段 B1（?art=3e 的正交灰窯鎮，.lc3e）：走路、鏡頭緩動時框與名牌整片平移（js/ui_local3d.js walkLayout）；壓在主角身上的名牌淡掉 */
 .lc3e > .fig, .lc3e > .bld, .lc3e [data-a=spot], .lc3e > .e3g { translate: var(--cx, 0px) var(--cy, 0px); }
 .lc3 > .e3g { position: absolute; cursor: pointer; z-index: 3; }   /* layout80 城外採集點的點擊框（透明） */
