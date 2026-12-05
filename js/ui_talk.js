@@ -58,11 +58,10 @@ window.SHL_TALK = (function () {
     return '<button class="' + cls + '"' + (x.off ? ' disabled' : '') + at + ' data-testid="' + esc(x.tid) + '" data-grp="' + x.grp + '"' + (i < 9 ? ' data-n="' + (i + 1) + '"' : '') + (x.note ? ' title="' + esc(x.note) + '"' : '') + '>'
       + '<b>' + esc(x.label) + '</b>' + (sub ? '<small' + (x.off ? ' class="red"' : '') + '>' + esc(sub) + '</small>' : '') + '</button>';
   }
-  // DEV-FOLK：外貌、性情（搭過話才寫）一行；背包一列一樣，每樣一顆「偷」（規則在 js/black.js steal，原因在 js/folk.js stealWhy）。孩子的背包只看、沒有「偷」
+  // DEV-FOLK：背包一列一樣，每樣一顆「偷」（規則在 js/black.js steal，原因在 js/folk.js stealWhy）。孩子的背包只看、沒有「偷」
   function folkHtml(S, fo) {
     const FO = W('SHL_TOWNSFOLK'), BK = W('SHL_BLACK'), FS = D.FOLK.STR, rows = FO.bag(fo), why = fo.kid || !BK ? '' : FO.stealWhy(fo);
-    let h = '<p class="tkfolk" data-testid="folk-look"><span>' + FS.look + '</span>' + esc(fo.traits.join('、') || FS.none) + '<span>' + FS.temper + '</span><b data-testid="folk-temper">' + esc(FO.temperText(fo)) + '</b></p>';
-    h += '<div class="tkrow" data-testid="talk-grp-bag"><span class="tkg">' + FS.bag + '</span><div class="tkits">';
+    let h = '<div class="tkrow" data-testid="talk-grp-bag"><span class="tkg">' + FS.bag + '</span><div class="tkits">' + lookHtml(fo);
     if (!rows.length) h += '<span class="tkbnone" data-testid="bag-none">' + FS.bagNone + '</span>';
     rows.forEach((r) => {
       h += '<span class="tkbag" data-testid="bag-' + esc(r.rk) + '"><span>' + esc(FO.rowText(r)) + '</span>';
@@ -73,6 +72,8 @@ window.SHL_TALK = (function () {
     if (why && rows.length) h += '<small class="tkbwhy red" data-testid="bag-why">' + esc(why) + '</small>';
     return h + '</div></div>';
   }
+  // 外貌、性情（搭過話才寫）：背包那一欄的第一行
+  function lookHtml(fo) { const FO = W('SHL_TOWNSFOLK'), FS = D.FOLK.STR; return '<span class="tkfolk" data-testid="folk-look"><span>' + FS.look + '</span>' + esc(fo.traits.join('、') || FS.none) + '<span>' + FS.temper + '</span><b data-testid="folk-temper">' + esc(FO.temperText(fo)) + '</b></span>'; }
   function panel(S, who, ctx, tid) {
     const CH = W('SHL_CHILD'), N = W('SHL_NPC'), FO = W('SHL_TOWNSFOLK'), isKid = !!(CH && who === CH.NPC), St = STR(), GN = D.PPL.GNAME;
     const fo = FO ? FO.who(who) : null; if (!isKid && !D.NPCS[who] && !fo) return '';
@@ -98,17 +99,18 @@ window.SHL_TALK = (function () {
     h += '<div class="tkhead"><div class="sface tkface">' + ico + '</div><div class="sname tkname">' + name + '<span class="sub">' + sub + '</span></div>';
     h += '<div class="stext tksay" data-testid="say">' + esc(sayT || '……') + '</div>';
     h += '<div class="tkside" data-testid="talk-side">' + side(S, who, p) + '</div></div>';
-    h += '<div class="tkbody">';
+    h += '<div class="tkbody' + (fo ? ' hasbag' : '') + '">';
     const m = msg && ctx.bid && msg.bid === ctx.bid ? msg.text : '';
     if (m) h += '<p class="tkmsg" data-testid="talk-msg">' + esc(m) + '</p>';
-    if (fo) h += folkHtml(S, fo);
+    if (fo) h += folkHtml(S, fo);   // 街上：背包在右邊一欄（面板不加高）；建築裡：在最上面一列
+    h += '<div class="tkmain">';
     let i = 0;
     D.PPL.GRP.concat(L.some((x) => !D.PPL.GRP.includes(x.grp)) ? ['_'] : []).forEach((g) => {
       const its = L.filter((x) => (g === '_' ? !D.PPL.GRP.includes(x.grp) : x.grp === g)); if (!its.length) return;
       h += '<div class="tkrow" data-testid="talk-grp-' + g + '"><span class="tkg">' + esc(GN[g] || GN[D.PPL.OTHER]) + '</span><div class="tkits">' + its.map((x) => itemHtml(x, i++)).join('') + '</div></div>';
     });
     if (!L.length) h += '<p class="bpnone">' + St.none + '</p>';
-    h += '</div>';
+    h += '</div></div>';
     h += '<div class="tkfoot2">' + (foot || '<span class="tkkeys">' + St.keys + '</span>') + (ctx.bid ? '<button class="btn" data-a="ppl" data-v="close" data-testid="talk-close">' : '<button class="btn" data-a="streetClose" data-testid="btn-street-close">') + St.leave + '<small>' + St.leaveKey + '</small></button></div>';
     return h + '</div>';
   }

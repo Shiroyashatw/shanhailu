@@ -48,20 +48,22 @@ window.SHL_TOWNSFOLK = (function () {
     let sc = NX._t.np().scene; if (!sc || sc.town !== st.loc) { NX.enter(st.loc); sc = NX._t.np().scene; }   // 舊存檔：讀進來就在鎮上
     return sc && sc.town === st.loc ? sc : null;
   }
+  // 巡邏兵：同一天同一批；人數照當下的 G.crowd（治安變了多的補上、少的不畫）
   function roster(town, walk) {
-    const R = X().r, d = K.dayOf(S().t); let r = R[town];
-    if (r && r.d === d) return r;
-    const c = G.crowd(town);
-    r = R[town] = { d, pat: [], mk: null };
-    if (c && c.patrol) r.pat = pickRes(town, c.patrol, 'pat', (p) => p.smell === 'soldier', true, walk);
+    const R = X().r, d = K.dayOf(S().t), c = G.crowd(town), n = (c && c.patrol) || 0; let r = R[town];
+    if (!r || r.d !== d) r = R[town] = { d, pat: [], mk: null };
+    if (r.pat.length < n) r.pat = r.pat.concat(pickRes(town, n - r.pat.length, 'pat' + r.pat.length, (p) => p.smell === 'soldier', true, walk.concat(r.pat, r.mk || [])));
     return r;
   }
   // 畫面上有誰：{ walk: 路人（第 k 個）, pat: 巡邏兵（第 k 個）, kid }，都是人的鍵
   function scene(st) {
     st = st || S(); const out = { walk: [], pat: [], kid: null }, sc = sceneOf(st); if (!sc) return out;
-    const P = PPL(), r = roster(st.loc, sc.pids);
-    out.walk = sc.pids.filter((pid) => P[pid]).map((pid) => 'p' + pid);
-    out.pat = r.pat.filter((pid) => P[pid] && !sc.pids.includes(pid)).map((pid) => 'p' + pid);
+    const P = PPL(), c = G.crowd(st.loc), na = (c && c.anon) || 0, np = (c && c.patrol) || 0;
+    // 路人＝進鎮時放的那幾個（js/npc.js enter）；之後人數變多（繁榮、治安變了）從居民補上，記回 scene.pids
+    if (sc.pids.length < na) { const r0 = X().r[st.loc], av = sc.pids.concat(r0 && r0.d === K.dayOf(st.t) ? r0.pat.concat(r0.mk || []) : []); sc.pids.push(...pickRes(st.loc, na - sc.pids.length, 'walk' + sc.pids.length, null, false, av)); N()._t.touch(); }
+    const r = roster(st.loc, sc.pids);
+    out.walk = sc.pids.slice(0, na).filter((pid) => P[pid]).map((pid) => 'p' + pid);
+    out.pat = r.pat.filter((pid) => P[pid] && !sc.pids.includes(pid)).slice(0, np).map((pid) => 'p' + pid);
     const C = CH(); if (C && C.streetOn(st)) out.kid = C.NPC;
     return out;
   }
@@ -106,12 +108,14 @@ window.SHL_TOWNSFOLK = (function () {
     const L = ((CD && CD.SPAWNS) || []).filter((x) => x.when && x.when.season && x.when.season.includes(s) && D.ITEM_CLASS[x.item] === 'herb').map((x) => x.item);
     const pool = L.length ? L : F.SEASON_HERB; return pool[Math.floor(u * pool.length)];
   }
+  // 錢袋照舊規則乘這個鎮的繁榮係數（P ÷ 50，夾 0.6–1.4；跟 js/black.js purseMul 同一條）
+  function purseMul(tid) { const T = S().world && S().world.towns, P = T && T[tid] ? T[tid].P : null, Q = D.BLACK && D.BLACK.STEAL && D.BLACK.STEAL.streetP; return P === null || P === undefined || !Q ? 1 : Math.min(Q[2], Math.max(Q[1], P / Q[0])); }
   // 這個人在第 sl 個時段身上本來有什麼：[{ rk: 'purse', silver } | { rk: 物品, k, n }]
   function rawBag(o, sl) {
     const T = F.BAG[o.job] || F.BAG.drifter, ix = ((sl % 4) + 4) % 4;
     let e = T[F.PHASES[ix]], s0 = sl; if (e.same) { s0 = sl - ix + F.PHASES.indexOf(e.same); e = T[e.same]; }
     const u = (i) => K.wrnd('folk:bag:' + o.key, s0, i), M = F.MUL[o.temper] || {}, rows = [];
-    const silver = Math.round((e.s[0] + Math.floor(u(0) * (e.s[1] - e.s[0] + 1))) * (M.s || 1));
+    const silver = Math.round((e.s[0] + Math.floor(u(0) * (e.s[1] - e.s[0] + 1))) * (M.s || 1) * purseMul(o.p ? o.p.town : S().loc));
     if (silver > 0) rows.push({ rk: 'purse', silver });
     const cap = o.kid ? F.KID_ITEMS : F.MAX_ITEMS; let n = 0;
     e.it.forEach((x, j) => {

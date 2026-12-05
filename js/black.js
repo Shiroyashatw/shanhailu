@@ -330,13 +330,13 @@ window.SHL_BLACK = (function () {
   const FO = () => window.SHL_TOWNSFOLK;
   function steal(target, wantDrug) {
     const s = S(), L = LAW(), F = FO(); if (s.dead || s.combat || !L || (wantDrug && !canT('drug'))) return false;
-    if (target === 'street') { if (!(s.scene === 'town' && !s.townTab && C.STEAL.towns.includes(s.loc))) return false; target = F && F.anyPurse(); if (!target) { K.log(D.FOLK.STR.noPurse, 'bad'); K.emit(); return false; } }
+    if (target === 'street') { if (!(s.scene === 'town' && !s.townTab && C.STEAL.towns.includes(s.loc))) return false; target = F && F.anyPurse(); if (!target) { if (D.FOLK) K.log(D.FOLK.STR.noPurse, 'bad'); K.emit(); return false; } }
     const who = target && typeof target === 'object' ? target : null;
     if (!who && !canT('steal')) return false;
     const bid = s.townTab, B = bid ? D.BUILDINGS[bid] : null;
     let row = null, idx = -1, frow = null, sl = 0;
     if (who) {
-      const why = F ? F.stealWhy(who.key, who.rk) : D.FOLK.STR.noTown; if (why) { K.log(why, 'bad'); K.emit(); return false; }
+      const why = F ? F.stealWhy(who.key, who.rk) : '—'; if (why) { K.log(why, 'bad'); K.emit(); return false; }
       frow = F.bag(who.key).find((r) => r.rk === who.rk); sl = F.slot();
       if (frow.rk !== 'purse' && !K.canAdd({ k: frow.k, n: frow.n })) { K.log('行囊滿了。', 'bad'); K.emit(); return false; }
     } else {
@@ -358,7 +358,7 @@ window.SHL_BLACK = (function () {
         if (row.it.k === 'eq') { it = row.it; it.eq.mark = mark; G.shopRows().splice(idx, 1); }
         else { it = { k: row.it.k, n: 1, mark }; if (D.ITEMS[it.k].grade) it.q = D.ITEMS[it.k].grade; row.stock--; if (row.stock <= 0) G.shopRows().splice(idx, 1); }
         K.addItem(it); what = G.itemName(it);
-      } else if (frow.rk === 'purse') { s.silver += frow.silver; what = '一個錢袋（' + frow.silver + ' 兩）'; }
+      } else if (frow.rk === 'purse') { K.rnd(); s.silver += frow.silver; what = '一個錢袋（' + frow.silver + ' 兩）'; }   // 原本這裡擲一次錢袋多少（K.ri）；數目改由他身上那筆給，照樣抽掉一個 S.rng，後面的擲骰序列跟原本一樣
       else {   // 平民身上的東西：照偷店鋪得手那一段「不是天星、不是官家」的標法（star、steal）
         const it = { k: frow.k, n: frow.n, mark: { o: 'star', day: wday(), c: 'steal' } }; if (D.ITEMS[it.k].grade) it.q = D.ITEMS[it.k].grade;
         K.addItem(it); what = G.itemName(it) + (it.n > 1 ? ' ×' + it.n : '');
@@ -387,8 +387,6 @@ window.SHL_BLACK = (function () {
   // ================= 偷竊、劫道的世界後果（SPEC-DARK 4.6，DEV-DARK-b；存在 S.dark，擲骰一律世界擲骰） =================
   const AF = C.AFTER, GA = C.GANG;
   const DX = (w) => DK() ? DK().X(w) : { watch: {}, gang: 0, gangUntil: -1 };
-  // 扒錢袋：繁榮的鎮錢袋鼓（P ÷ 50，夾 0.6–1.4）；沒有繁榮值的鎮（驛站）照 1
-  function purseMul(tid) { const T = S().world && S().world.towns, P = T && T[tid] ? T[tid].P : null, [b, lo, hi] = C.STEAL.streetP; return P === null || P === undefined ? 1 : clamp(P / b, lo, hi); }
   function stealAfter(tid, ok, det) {
     const DY = window.SHL_DYN, x = DK() && (ok || det) ? DX(true) : null; if (!x) return;
     if (ok && DY && S().world.towns && S().world.towns[tid]) DY.addPulse(tid, { O: AF.stealO });

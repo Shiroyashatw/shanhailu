@@ -10,7 +10,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
-const { hash: HREC } = require('./lib-bp'); // DEV-UI2-f：結算指紋
+const { hash: HREC, noFolk } = require('./lib-bp'); // DEV-UI2-f：結算指紋
 
 const ROOT = path.resolve(__dirname, '..');
 const SHOTS = process.env.SHOTS_DIR ? path.resolve(ROOT, process.env.SHOTS_DIR) : path.join(ROOT, 'docs/evidence/shots-devui2b-1201');
@@ -103,8 +103,8 @@ async function threeBrews(page) {
 
   // ================= 規則不變：同樣三爐（DEV-UI2-f：舊浮層 ?bp=0 拿掉了；期望值是拿掉前舊浮層與新工作台都算出的指紋） =================
   const pNew = await open(browser, base, '&fx=0');
-  const rNew = await threeBrews(pNew);
-  check('[12-4] 同一個種子、同樣三爐（成、煉壞、炸爐）：結算後的狀態跟舊浮層（bp=0，指紋 cb4a40f6:56945；合併 v2 那條線（拿掉說書人、乞兒；S.listed 多記裝備列）以後存檔變了，舊面板已拿掉無法再算：期望值重錄，只防之後的回歸，舊值 e77474ba:52798）完全相同', HREC(rNew.st) === 'cb4a40f6:56945', HREC(rNew.st));
+  const rNew = await threeBrews(pNew), fpF = HREC(noFolk(rNew.st));
+  check('[12-4] 同一個種子、同樣三爐（成、煉壞、炸爐）：結算後的狀態跟舊浮層（bp=0，指紋 cb4a40f6:56945；DEV-FOLK 整份重錄 c5c514df:57291，去掉 S.folk 與人名冊等（lib-bp noFolk）跟改之前一樣 2b4fdc6e:34932；合併 v2 那條線（拿掉說書人、乞兒；S.listed 多記裝備列）以後存檔變了，舊面板已拿掉無法再算：期望值重錄，只防之後的回歸，舊值 e77474ba:52798）完全相同', HREC(rNew.st) === 'c5c514df:57291' && fpF === '2b4fdc6e:34932', HREC(rNew.st));
   check('[12-4] 三爐的結果確實是成、煉壞、炸爐', rNew.a && rNew.a.out && rNew.a.out.name === '金創藥水' && !rNew.a.ruined && rNew.b && rNew.b.ruined && rNew.c && rNew.c.blast && !rNew.c.out, { a: rNew.a && rNew.a.out, b: rNew.b && rNew.b.ruined, c: rNew.c && rNew.c.blast });
   const A = rNew.a;
   check('[6.4] HOOKS.lastCraft：sk、器具、投料、引、火候、時數、成品（名、數、品級）、圖譜、悟出／煉壞／炸爐／省料／雙產', A.sk === 'yao' && A.station.key === 'bld:hy_apoth' && A.station.grade === 'blue' && A.input.length === 1 && A.input[0].k === 'herb_zx' && A.input[0].n === 2 && A.lead === 'water' && A.method === 'wen' && A.hours === 1 && A.out.n === 1 && A.out.grade === 'white' && A.rid === 'r_hp' && A.learned === null && A.ruined === false && A.blast === false && A.saved === false && A.dbl === false && A.n + 2 === rNew.c.n && typeof A.rn === 'number', A);
