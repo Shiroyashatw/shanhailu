@@ -568,11 +568,13 @@
       // DEV-CHILD：可點的孩子占一個匿名路人名額（人數不變），可以點
       return '<div class="walker ' + kind + (kid ? ' kid' : '') + '" data-testid="walker-' + kind + '" data-who="' + who + '"' + (kid ? ' data-a="kid" data-v="open"' : ' data-a="folk" data-v="open:' + who + '"') + ' title="' + esc(FO.nameOf(who)) + '" style="pointer-events:auto;cursor:pointer;transform:' + walkerStyle(fake, now) + '" data-plan="' + plan + '" data-r="' + r + '" data-sp="' + sp + '" data-ph="' + ph + '">' + ico(fig, kind === 'patrol' ? '巡' : '人', 32) + '</div>';
     };
+    // 街上的小人跟他的頭像用同一張圖（js/npc.js faceId：照這個人的性別、年紀），不照第幾個位子排
+    const figOf = (who, dflt) => { const o = FO && who && FO.who(who); return o && o.p && NPX ? NPX.faceId(o.p) : dflt; };
     // 巡邏走大街（從第 0 條線起），步子穩；路人錯開路線與速度
     for (let k = 0; k < C.patrol; k++) h += one('patrol', k, k * 2, 'fig_soldier', 22, sc.pat[k]);
     const avoid = LAWX && LAWX.avoid();
     const kidK = !avoid && CHX && C.anon > 0 && sc.kid ? Math.min(ANON_FIGS.indexOf('fig_child'), C.anon - 1) : -1;
-    for (let k = 0; k < C.anon; k++) { if (avoid && ANON_FIGS[k % ANON_FIGS.length] === 'fig_child') continue; h += one('anon', k, k + 1, k === kidK ? 'fig_child' : ANON_FIGS[k % ANON_FIGS.length], 16 + (k * 7) % 12, k === kidK ? sc.kid : sc.walk[k], k === kidK); }
+    for (let k = 0; k < C.anon; k++) { if (avoid && ANON_FIGS[k % ANON_FIGS.length] === 'fig_child') continue; h += one('anon', k, k + 1, k === kidK ? 'fig_child' : figOf(sc.walk[k], ANON_FIGS[k % ANON_FIGS.length]), 16 + (k * 7) % 12, k === kidK ? sc.kid : sc.walk[k], k === kidK); }
     return h + '</div>';
   }
   // 單一 rAF 迴圈：只更新畫面上現有的 .walker（≤ 10 個）的 transform
