@@ -7,6 +7,9 @@
  *   entered／記錄  去過、發現過（S.wild）；mapMarks 世界地圖的「當季」；journalHtml 記事的「風物」頁；shopNote／lockHtml 店裡那一行
  * 存檔：S.wild ＝ { seen: {地點: 日}, found: {地點: {採集點 id: 1}}, cap: {建築: {d, n}}, opened }；舊存檔沒有這個欄位，用到時才補。
  * 引薦：S.known.xunshou／gucao／duanluwo 的意思改成「被引薦過」（地點本身不再隱藏，js/dark_data.js、js/evil_qq_data.js）。
+ * 主打（DEV-WILD-b）：S.wild.flag[地點] ＝ { st: cool／omen／on, next: 下一次換狀態的那一天, tier, knew: 這一輪玩家知道時的狀態, heard: 聽過或看過, saw: 看過幾次, sawNow, esc: 護送過, got, sold }。
+ *   換日（time.newDay）推進；沒有這一塊的（新局、舊存檔）在第一次換日時照「前一天＝起算日」排出第一輪。天數、順序、商隊的收購單都用世界擲骰，不吃 S.rng；
+ *   玩家自己的檢定、戰鬥照慣例用 S.rng。事件視窗走 S.event（ext 'wild'）；game.js 只在查探傳聞（investigate）加一個掛點。
  */
 'use strict';
 
@@ -19,6 +22,7 @@ window.SHL_WILD = (function () {
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const day = () => K.dayOf(S().t);
   const iname = (k) => (D.ITEMS[k] ? D.ITEMS[k].name : k);
+  const FS = STR.flag, FN = N.flag;
   // make＝要寫的時候才補欄位（只讀的地方不寫，不改到舊存檔的狀態）
   function X(make) {
     const s = S(); if (!s) return null;
@@ -89,19 +93,20 @@ window.SHL_WILD = (function () {
   }
   function entered(loc) {
     if (!W.LOCS[loc]) return;
-    record(loc);
+    record(loc); see(loc);
     const now = spawnsOf(loc).filter((id) => onNow(id, loc)).map((id) => iname(spOf(id, loc).item));
+    const f = F(loc); if (f && f.st !== 'cool') now.push(tx(FS.today, { name: W.LOCS[loc].flag.name, st: FS.st[f.st] })); // DEV-WILD-b：主打的狀態
     if (now.length) K.log(tx(STR.today, { list: now.join('、') }));
   }
-  TM.on('time.hour', () => { const s = S(); if (s && s.scene === 'wild' && W.LOCS[s.loc] && X()) record(s.loc); });
+  TM.on('time.hour', () => { const s = S(); if (s && s.scene === 'wild' && W.LOCS[s.loc] && X()) { record(s.loc); see(s.loc); } });
 
   // ================= 世界地圖的「當季」（5.2） =================
   function mapMarks() {
     const x = X(); if (!x) return [];
     return Object.keys(W.LOCS).filter((loc) => x.seen[loc] !== undefined && G.known(loc)).map((loc) => {
       const f = x.found[loc] || {}, names = spawnsOf(loc).filter((id) => f[id] && onNow(id, loc)).map((id) => iname(spOf(id, loc).item));
-      return { id: loc, names, tip: tx(STR.season, { list: names.join('、') }) };
-    }).filter((q) => q.names.length);
+      return { id: loc, names, tip: tx(STR.season, { list: names.join('、') }), label: '當季', tid: 'wseason' };
+    }).filter((q) => q.names.length).concat(Object.keys(W.LOCS).filter((loc) => known(loc) && G.known(loc)).map((loc) => ({ id: loc, label: FS.mark, tid: 'wmain', tip: tx(FS.tip, { name: W.LOCS[loc].flag.name, st: FS.st[F(loc).st] }) }))); // DEV-WILD-b：「主打」記號（這一輪聽過或看過）
   }
 
   // ================= 分店：本地貨收價與每日上限（4.2） =================
@@ -180,14 +185,203 @@ window.SHL_WILD = (function () {
       const sp = spawnsOf(loc).map((id) => (f[id] ? '<span data-testid="wild-got-' + id + '">' + esc(iname(spOf(id, loc).item)) + '（' + esc(condText(spOf(id, loc))) + '）</span>' : '<span class="sub" data-testid="wild-unk-' + id + '">' + STR.unknown + '　' + esc(L.spawns[id]) + '</span>'));
       const sk = L.skill ? (f[L.skill.point.id] ? '<span data-testid="wild-got-skill">' + esc(skillText(L)) + '</span>' : '<span class="sub" data-testid="wild-unk-skill">' + STR.unknown + '　' + esc(L.skill.hint) + '</span>') : '';
       const shops = Object.keys(L.shops || {}).filter((b) => D.BUILDINGS[b] && localOf(L.shops[b]).length).map((b) => esc(D.BUILDINGS[b].name) + '：' + localOf(L.shops[b]).map(iname).join('、'));
+      const fl = L.flag, fg = F(loc) || {};
+      const fh = fl ? '<p data-testid="wild-flag-' + loc + '">' + FS.head + '：' + (fg.heard ? esc(fl.name) : STR.unknown) + '（' + FS.st[known(loc) ? fg.st : 'cool'] + '）・' + tx(FS.seen, { n: fg.saw || 0 }) + '</p>' : ''; // DEV-WILD-b
       h += '<div class="jrow wildrow" data-testid="wild-' + loc + '"><div><b>' + esc(D.NODES[loc].name) + '</b>　<span class="sub">上次來：第 ' + x.seen[loc] + ' 日</span>'
         + '<p>' + STR.stay + '：' + L.stay.map(iname).join('、') + '</p>'
-        + '<p>' + STR.spawn + '：' + (sp.length ? sp.join('　') : '這一版還沒有') + '</p>'
+        + (sp.length ? '<p>' + STR.spawn + '：</p>' + sp.map((t) => '<p style="padding-left:1em">' + t + '</p>').join('') : '') // DEV-WILD-b：一樣一行；沒有時令特產的地點不寫這一行
+        + fh
         + (sk ? '<p>' + STR.skill + '：' + sk + '</p>' : '')
         + (shops.length ? '<p>' + STR.shop + '（×' + N.local + '）：' + shops.join('；') + '</p>' : '') + '</div></div>';
     });
     return h;
   }
 
-  return { extraPoints, pick, open, big, bigP, bigRoll, entered, record, mapMarks, buyMult, isLocal, capQty, capLeft, full, afterSell, shopNote, lockHtml, journalHtml, condText, localOf, tabName: () => STR.tab, X };
+  // ================= 主打（DEV-WILD-b） =================
+  const CV = FN.caravan, PD = window.SHL_PEDDLER || null, IC = window.SHL_ICONS || { has: () => false };
+  const ico = (id, g, size) => (id && IC.has(id) ? '<i class="px ic-' + id + '" style="width:' + size + 'px;height:' + size + 'px"></i>' : '<span class="gl">' + esc(g || '') + '</span>');
+  const FLOCS = () => Object.keys(W.LOCS).filter((l) => W.LOCS[l].flag);
+  const wr = (tag, d) => K.wrnd('wild:flag:' + tag, d, 0);
+  const span = (r, tag, d) => r[0] + Math.floor(wr(tag, d) * (r[1] - r[0] + 1));
+  function F(loc) { const x = X(); return (x && x.flag && x.flag[loc]) || null; }
+  const known = (loc) => { const f = F(loc); return !!(f && f.st !== 'cool' && f.knew); };
+  // 排第一輪：起算日 d0（新局＝第 1 天；舊存檔＝讀進來那天）；用世界擲骰排順序，第 k 個（0 起算）在 d0 + 2 + 4k + (0～2)
+  function schedule(d0) {
+    const x = X(true), L = FLOCS().map((loc) => [loc, wr('order:' + loc, d0)]).sort((a, b) => a[1] - b[1]);
+    x.flag = {};
+    L.forEach(([loc], k) => { x.flag[loc] = { st: 'cool', next: d0 + FN.first[0] - 1 + FN.first[1] * k + Math.floor(wr('first:' + loc, d0) * FN.first[2]), saw: 0 }; });
+    return x.flag;
+  }
+  // 級別：技藝與遊戲過了幾天各算一級，取高的
+  function tierOf(loc) {
+    const lvOf = (v, th) => 1 + th.filter((x) => v >= x).length;
+    return Math.max(lvOf(K.profLv(W.LOCS[loc].flag.prof), FN.tierSkill), lvOf(day() - 1, FN.tierDay));
+  }
+  function endRound(loc, d, expired) {
+    const s = S(), f = F(loc), fl = W.LOCS[loc].flag;
+    if (expired && f.knew) K.log(fl.gone);
+    Object.assign(f, { st: 'cool', next: d + span(FN.cool, 'cool:' + loc, d), knew: null, sawNow: false, esc: false, tier: 0, got: null, sold: null, buys: null });
+    if (fl.rumor && s.rumors.some((r) => r.kind === fl.rumor && r.node === loc)) { // 4：主打結束時，併進來的那則傳聞一起收掉
+      s.rumors = s.rumors.filter((r) => !(r.kind === fl.rumor && r.node === loc)); K.log(tx(FS.rumorGone, { loc: D.NODES[loc].name }));
+    }
+  }
+  // 換日：冷卻 → 前兆 → 出現 → 冷卻（期限到了沒人拿就自己消失）
+  function tick(d) {
+    if (!S()) return;
+    const x = X(), fl = (x && x.flag) || schedule(d - 1);
+    FLOCS().forEach((loc) => {
+      const f = fl[loc] || (fl[loc] = { st: 'cool', next: d + span(FN.cool, 'cool:' + loc, d), saw: 0 });
+      if (d < f.next) return;
+      if (f.st === 'cool') Object.assign(f, { st: 'omen', next: d + span(FN.omen, 'omen:' + loc, d) });
+      else if (f.st === 'omen') Object.assign(f, { st: 'on', next: d + span(FN.on, 'on:' + loc, d), tier: tierOf(loc), got: {}, sold: {}, buys: W.LOCS[loc].flag.caravan ? pickBuys(d) : null });
+      else endRound(loc, d, true);
+    });
+  }
+  TM.on('time.newDay', (e) => tick(e.day));
+  // 人在那個地點看到前兆或主打（5 之 1）
+  function see(loc) {
+    const f = F(loc), fl = W.LOCS[loc] && W.LOCS[loc].flag; if (!f || !fl || f.st === 'cool') return;
+    if (f.st === 'on' && !f.sawNow) { f.sawNow = true; f.saw = (f.saw || 0) + 1; }
+    if (f.knew === f.st) return;
+    f.knew = f.st; f.heard = true; K.log(fl[f.st]);
+  }
+  // 客棧、茶攤（每個地點）與那個地點的分店（5 之 2、3）：不佔傳聞的格子、不花錢
+  TM.on('bld.enter', (e) => {
+    const s = S(), B = e && D.BUILDINGS[e.bid]; if (!s || s.dead || !B || !X()) return;
+    const inn = B.type === 'inn' || B.type === 'tea', own = FLOCS().find((l) => W.LOCS[l].shops && W.LOCS[l].shops[e.bid]);
+    (inn ? FLOCS() : own ? [own] : []).forEach((loc) => {
+      const f = F(loc); if (!f || f.st === 'cool' || f.knew === f.st) return;
+      f.knew = f.st; f.heard = true;
+      K.log(tx(inn ? FS.inn : FS.shop, { npc: (D.NPCS[B.npc] || B).name, what: W.LOCS[loc].flag.hear[f.st === 'omen' ? 0 : 1] }), 'good');
+    });
+  });
+
+  const item = (k, n) => Object.assign({ k, n }, D.ITEMS[k].grade ? { q: D.ITEMS[k].grade } : {});
+  function grant(list) { return list.map(([k, n]) => { K.addItem(item(k, n)); return iname(k) + ' ×' + n; }).join('、'); }
+  const take = (loc) => endRound(loc, day(), false);
+  // 事件視窗（照傳聞查探：S.event、選項交給 choose）
+  function openEv(loc, rid) {
+    const s = S(), f = F(loc), fl = W.LOCS[loc] && W.LOCS[loc].flag; if (!fl || !f || f.st !== 'on' || s.combat || s.dead) return false;
+    see(loc);
+    const T = f.tier, foes = fl.foes[T - 1][0].map((id) => D.ENEMIES[id].name).join('、'), opts = [];
+    if (fl.caravan) opts.push({ k: 'w_trade', label: FS.trade, note: FS.tradeNote }, { k: 'w_fight', label: FS.escort, note: f.esc ? FS.escortDone : tx(FS.escortNote, { h: CV.escortH, foes, s: CV.escortSilver[T - 1] }), off: !!f.esc });
+    else opts.push({ k: 'w_fight', label: FS.fight, note: tx(FS.fightNote, { foes }) }, { k: 'w_soft', label: fl.soft.label, note: fl.soft.note });
+    opts.push({ k: 'w_leave', label: FS.leave, note: FS.leaveNote });
+    s.event = { id: 'wildflag', ext: 'wild', loc, rid: rid || null, dest: loc, result: null, dyn: { title: tx(FS.title, { name: fl.name }), text: fl.on + '（' + tx(FS.tier, { n: '一二三'[T - 1] }) + '）', opts } };
+    s.scene = 'event';
+    return true;
+  }
+  function choose(k, ev) {
+    const s = S(), loc = ev.loc, f = F(loc), fl = W.LOCS[loc].flag;
+    const res = (t, cls) => { ev.result = t; ev.dyn.opts = []; K.log(t, cls); };
+    if (!f || f.st !== 'on') return res(FS.gone);
+    const T = f.tier, foes = fl.foes[T - 1], ctx = { type: 'wild', node: loc, wflag: loc, tier: T };
+    const fight = (extra) => { s.event = null; K.startCombat(foes[0].slice(), Object.assign(ctx, extra), foes[1] !== 1 ? { hpMult: foes[1] } : {}); if (foes[1] > 1) s.combat.enemies.forEach((e) => (e.max = e.hp)); }; // 加血的：血條上限跟著加
+    if (k === 'w_leave') return res(FS.left);
+    if (k === 'w_trade' && fl.caravan) { s.event = null; s.scene = 'wild'; s.overlay = 'caravan'; return; }
+    if (k === 'w_fight' && fl.caravan) { // 護送一程：一輪一次（接了就算），商隊照樣待到期限
+      if (f.esc) return; f.esc = true;
+      K.passTime(CV.escortH, { exposure: 'outdoor' }); if (s.dead) return;
+      K.log(FS.escortGo); return fight({ bonusSilver: CV.escortSilver[T - 1] });
+    }
+    if (k === 'w_fight') return fight();
+    if (k === 'w_soft' && fl.soft) {
+      const so = fl.soft; K.passTime(FN.softH, { fat: FN.softFat }); if (s.dead) return;
+      if (so.chk) { // 檢定照傳聞的寫法：clamp(底 + 技藝 × 係數, 下限, 上限)；玩家自己的檢定用 S.rng
+        const [pr, b, c, lo, hi] = so.chk, p = K.clamp(b + K.profLv(pr) * c, lo, hi);
+        K.gainProf(pr, 6, 30);
+        if (!(K.rnd() < p)) { K.log(so.fail, 'bad'); return fight(); }
+      }
+      const got = grant(so.got.map(([it, n]) => [it, n * T]));
+      take(loc);
+      return res(so.ok + got, 'good');
+    }
+  }
+  // 動手贏了：量 × 級別、【新】固定 1 份、二級多一件藍、三級多一件紫（5% 傳奇，照傳聞秘寶強敵鎮守）；護送的報酬是銀兩（ctx.bonusSilver）加級別的裝備
+  TM.on('combat.win', (e) => {
+    const c = e.ctx; if (!c || !c.wflag || !W.LOCS[c.wflag]) return;
+    const fl = W.LOCS[c.wflag].flag, T = c.tier || 1;
+    if (!fl.caravan) { fl.win.forEach(([k, n]) => e.gains.push(item(k, n * T))); (fl.fixed || []).forEach(([k, n]) => e.gains.push(item(k, n))); }
+    if (T === 2) e.gains.push(K.lootEq('blue'));
+    if (T === 3) e.gains.push(K.lootEq(K.pickW({ rare: 95, legend: 5 })));
+    const f = F(c.wflag); if (!fl.caravan && f && f.st === 'on') take(c.wflag);
+  });
+  // 4：查探指到這個地點的「異獸」傳聞，主打在出現中 → 直接開主打的事件視窗（game.js investigate 的掛點）
+  function rumor(r) {
+    const fl = W.LOCS[r.node] && W.LOCS[r.node].flag, f = F(r.node);
+    return !!(fl && fl.rumor === r.kind && f && f.st === 'on') && openEv(r.node, r.id);
+  }
+  K.ext('wild', { choose, done: (ev) => K.enterNode(ev.dest) });
+
+  // ---- 岔口的大商隊（照 js/peddler.js 的買賣畫面） ----
+  const cvLoc = () => FLOCS().find((l) => W.LOCS[l].flag.caravan);
+  function cvHere() { const s = S(), loc = cvLoc(), f = loc && F(loc); return !!(s && s.scene === 'wild' && s.loc === loc && f && f.st === 'on'); }
+  const cvPrice = (k) => Math.max(1, Math.round((PD ? PD.shopPrice(k) : D.PRICES.huiyao[k] * 1.8) * CV.mark)); // 不吃議價
+  function cvRows() { const f = F(cvLoc()); return CV.goods.map(([k, ns]) => ({ k, n: ns[f.tier - 1] - (f.got[k] || 0), price: cvPrice(k) })).filter((r) => r.n > 0 && D.ITEMS[r.k]); }
+  // 收購單的候選：四個地點的特產，扣掉任何店架上有賣的、流浪商人和商隊自己賣的（免得買來轉賣；tools/audit_econ.js「WILD-b 商隊收購單」）
+  function buyPool() {
+    const P = window.SHL_SICK_DATA && window.SHL_SICK_DATA.PEDDLER, ped = new Set(P ? [].concat(P.fixed.map((r) => r[0]), P.often.rows.map((r) => r[0]), ...P.rare.rows.map((r) => r.pool)) : []);
+    const all = []; Object.keys(W.LOCS).forEach((loc) => W.LOCS[loc].stay.concat(spawnsOf(loc).map((id) => spOf(id, loc).item)).forEach((k) => { if (!all.includes(k)) all.push(k); }));
+    return all.filter((k) => D.PRICES.huiyao[k] && D.PRICES.duyin[k] && !shelf().has(k) && !ped.has(k) && !CV.goods.some((g) => g[0] === k));
+  }
+  function pickBuys(d) { return buyPool().map((k) => [k, wr('buy:' + k, d)]).sort((a, b) => a[1] - b[1]).slice(0, CV.buyN).map((x) => x[0]); }
+  function cvBuyPrice(it) {
+    const f = F(cvLoc()); if (!it || !f || !f.buys || it.k === 'eq' || it.m || !f.buys.includes(it.k)) return 0;
+    return Math.floor(Math.min(D.PRICES.huiyao[it.k], D.PRICES.duyin[it.k]) * (it.q ? D.RARITY[it.q].mult : 1) * CV.buyMul);
+  }
+  const cvCapLeft = (k) => { const f = F(cvLoc()); return Math.max(0, CV.buyCap[f.tier - 1] - (f.sold[k] || 0)); };
+  function cvBuy(i) {
+    const s = S(); if (!cvHere() || s.dead || s.combat) return false;
+    const r = cvRows()[i]; if (!r) return false;
+    const it = item(r.k, 1), CS = FS.cv;
+    if (s.silver < r.price) { K.log(CS.poor, 'bad'); K.emit(); return false; }
+    if (!K.canAdd(it)) { K.log(CS.full, 'bad'); K.emit(); return false; }
+    s.silver -= r.price; K.addItem(it); const f = F(cvLoc()); f.got[r.k] = (f.got[r.k] || 0) + 1;
+    K.log(tx(CS.buy, { item: iname(r.k), n: 1, cost: r.price })); K.commit(); return true;
+  }
+  function cvSell(slot) {
+    const s = S(); if (!cvHere() || s.dead || s.combat) return false;
+    const it = s.pack[slot], p = cvBuyPrice(it), CS = FS.cv; if (!p) return false;
+    if (cvCapLeft(it.k) < 1) { K.log(CS.cap, 'bad'); K.emit(); return false; }
+    const name = G.itemName(Object.assign({}, it, { n: 1 }));
+    it.n -= 1; if (it.n <= 0) s.pack[slot] = null;
+    s.silver += p; s.stats.maxSilver = Math.max(s.stats.maxSilver || 0, s.silver);
+    const f = F(cvLoc()); f.sold[it.k] = (f.sold[it.k] || 0) + 1;
+    K.log(tx(CS.sell, { item: name, n: 1, got: p })); K.commit(); return true;
+  }
+  function caravanHtml() {
+    const CS = FS.cv; let h = '<h2>' + CS.name + '<span class="sub">・' + CS.title + '</span></h2>';
+    if (!cvHere()) return h + '<p class="sub" data-testid="caravan-gone">' + FS.gone + '</p>';
+    const s = S(), f = F(cvLoc());
+    h += '<div class="pdhead"><div class="pdface">' + ico('np_peddler', '商', 72) + '</div><div class="pdsay" data-testid="caravan-say">' + esc(CS.hi) + '<span class="sub">' + tx(FS.tier, { n: '一二三'[f.tier - 1] }) + '・不講價</span></div></div>';
+    h += '<div class="ttl pdttl">' + CS.head + '</div><div class="pdgrid" data-testid="caravan-goods">';
+    const R = cvRows(); if (!R.length) h += '<p class="sub">' + CS.none + '</p>';
+    R.forEach((r, i) => { const I = D.ITEMS[r.k]; h += '<div class="pdrow rare" data-testid="caravan-row-' + r.k + '">' + ico(I.ic || r.k, I.g, 24) + '<span class="pdn"><b>' + esc(I.name) + '</b><span>' + tx(CS.left, { n: r.n }) + '・' + r.price + ' 兩</span></span><button class="btn gold" data-a="wflag" data-v="buy:' + i + '" data-testid="caravan-buy-' + r.k + '"' + (s.silver < r.price ? ' disabled' : '') + '>買</button></div>'; });
+    h += '</div><div class="ttl pdttl">' + tx(CS.buyHead, { m: CV.buyMul }) + '：' + f.buys.map((k) => esc(iname(k)) + '（' + tx(CS.capLeft, { n: cvCapLeft(k) }) + '）').join('、') + '</div><div class="pdgrid sell" data-testid="caravan-sell">';
+    let any = 0;
+    s.pack.forEach((it, i) => {
+      const p = cvBuyPrice(it); if (!p) return; any++;
+      h += '<div class="pdrow" data-testid="caravan-sellrow-' + it.k + '">' + ico(G.itemIcon(it), G.itemGlyph(it), 24) + '<span class="pdn"><b>' + esc(G.itemName(Object.assign({}, it, { n: 1 }))) + (it.n > 1 ? ' ×' + it.n : '') + '</b><span>' + p + ' 兩／個</span></span><button class="btn" data-a="wflag" data-v="sell:' + i + '" data-testid="caravan-sell-' + it.k + '"' + (cvCapLeft(it.k) < 1 ? ' disabled' : '') + '>賣</button></div>';
+    });
+    if (!any) h += '<p class="sub">' + CS.noSell + '</p>';
+    return h + '</div>';
+  }
+  // 場景上的點：出現中＝主打（點了開事件視窗）；前兆＝同一個位置畫前兆（只能看）
+  function wildHtml(S0) {
+    const loc = S0.loc, fl = W.LOCS[loc] && W.LOCS[loc].flag, f = F(loc); if (!fl || !f || f.st === 'cool') return '';
+    const on = f.st === 'on', tip = on ? fl.name : FS.omenTag + '：' + fl.omen;
+    return '<div class="gpt wmain' + (on ? '' : ' omen') + '" data-a="wflag" data-v="' + (on ? 'open' : 'look') + '" data-testid="wflag-' + f.st + '" title="' + esc(tip) + '" style="left:' + (fl.x - 22) + 'px;top:' + (fl.y - 22) + 'px">' + ico(fl.ic, fl.label[0], 32) + '</div>'
+      + '<div class="gptl wmainl" style="left:' + (fl.x - 34) + 'px;top:' + (fl.y + 26) + 'px;width:68px;justify-content:center">' + (on ? fl.label : FS.omenTag + '・' + FS.look) + '</div>';
+  }
+  function uiAct(v) {
+    const [a, b] = String(v).split(':'), s = S();
+    if (a === 'look') { const fl = W.LOCS[s.loc] && W.LOCS[s.loc].flag, f = F(s.loc); if (!fl || !f || f.st !== 'omen') return false; see(s.loc); K.log(fl.omen); return K.commit(); }
+    if (a === 'open') { if (!openEv(s.loc)) return false; return K.commit(); }
+    if (a === 'buy') return cvBuy(+b);
+    if (a === 'sell') return cvSell(+b);
+    return false;
+  }
+
+  return { extraPoints, pick, open, big, bigP, bigRoll, entered, record, mapMarks, buyMult, isLocal, capQty, capLeft, full, afterSell, shopNote, lockHtml, journalHtml, condText, localOf, tabName: () => STR.tab, X,
+    tick, schedule, F, tierOf, openEv, choose, rumor, wildHtml, caravanHtml, uiAct, cvRows, cvBuyPrice, cvCapLeft, cvBuy, cvSell, buyPool, cvHere }; // 後兩行：DEV-WILD-b 主打
 })();

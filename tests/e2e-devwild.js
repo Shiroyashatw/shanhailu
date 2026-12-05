@@ -268,6 +268,181 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
     at('chakou'); K.commit(); r.after = !!(S.wild && S.wild.seen.chakou); return r;`);
   check('[存檔] 沒有 S.wild 的舊存檔讀進來不報錯：地圖、風物冊、分店都照常，走進野外地點才補上', sv.noWild && sv.marks === 0 && sv.cap === 120 && sv.journal && sv.after, sv);
 
+  // ================================================================================================
+  // DEV-WILD-b 主打（docs/specs/handoff/DEV-WILD-b.md 第 6 節：SPEC-WILD 第 11 節 b 期 8–11，加 12–14）
+  // ================================================================================================
+  // force(loc, st)：照真的換日走到那個狀態（前兆＝冷卻到期；出現＝前兆到期，級別在這時定）
+  const FB = `const day = () => K.dayOf(S.t); const FL = () => (S.wild && S.wild.flag) || WL.schedule(day());
+    const force = (loc, st) => { const f = FL()[loc]; f.st = st === 'on' ? 'omen' : 'cool'; f.next = day(); WL.tick(day()); return S.wild.flag[loc]; };
+    const cool = () => Object.keys(FL()).forEach((l) => Object.assign(S.wild.flag[l], { st: 'cool', next: day() + 30, knew: null, sawNow: false, esc: false }));
+    const win = () => { G._debug.victory(); const items = S.loot ? S.loot.items.slice() : []; G.lootDone(); return items; };
+    const n = (k) => G.countItem(k); const clear = () => { S.pack = S.pack.map(() => null); };`;
+  const evb = (page, body) => ev(page, FB + body);
+
+  // ================= 驗收 8：輪轉 =================
+  const b8 = await evb(page, `const out = { seq: {}, first: {}, bad: [] }; const s0 = S.seed; delete S.wild.flag;
+    const locs = Object.keys(D.WILD.LOCS);
+    for (let d = 2; d <= 121; d++) { WL.tick(d); locs.forEach((l) => (out.seq[l] = (out.seq[l] || '') + S.wild.flag[l].st[0] + (S.wild.flag[l].st === 'on' ? 'n' : ''))); }
+    // 每段的長度：前兆 1–2、出現 3–5、冷卻 10–20（第一段冷卻是開局的錯開，另驗）
+    locs.forEach((l) => { const runs = out.seq[l].replace(/on/g, 'N').match(/(c+|o+|N+)/g); out.first[l] = runs[0].length + 2;
+      runs.forEach((r, i) => { const k = r[0], len = r.length, last = i === runs.length - 1; if (i === 0 || last) return;
+        if (k === 'o' && !(len >= 1 && len <= 2) || k === 'N' && !(len >= 3 && len <= 5) || k === 'c' && !(len >= 10 && len <= 20)) out.bad.push(l + ':' + k + len); });
+      const order = runs.map((r) => r[0]).join(''); if (/cN|oc|No/.test(order)) out.bad.push(l + ':order ' + order.slice(0, 12)); });
+    out.firstSorted = Object.values(out.first).sort((a, b) => a - b);
+    return out;`);
+  const firstOk = b8.firstSorted.every((d, k) => d >= 3 + 4 * k && d <= 5 + 4 * k);
+  check('[驗收 8] 120 天：每個地點照「冷卻 → 前兆 → 出現 → 冷卻」走；前兆 1–2 天、出現 3–5 天（沒人拿就到期）、冷卻 10–20 天', b8.bad.length === 0, b8.bad.length ? b8.bad : Object.keys(b8.seq).map((l) => l + ':' + b8.seq[l].slice(0, 40)));
+  check('[驗收 8] 開新局四個地點錯開：第一次前兆落在第 3+4k+(0～2) 天（k＝0..3），第一週內至少一個', firstOk && b8.firstSorted[0] <= 7, b8.first);
+  const b8b = await evb(page, `G._debug.calmWx(true); G._debug.forceWeather('clear'); cool(); clear(); const r = {};
+    lv('kuang', 0); S.t = 3 * 1440 + 600; at('fuzhao'); const f = force('fuzhao', 'on'); K.commit(); r.pt = !!document.querySelector('[data-testid=wflag-on]');
+    WL.openEv('fuzhao'); K.commit(); r.ev = S.event && S.event.id; r.opts = S.event.dyn.opts.map((o) => o.k).join();
+    G.eventChoose('w_soft'); r.res = S.event && S.event.result; r.st = f.st; r.cool = f.next - day(); G.eventDone(); K.commit();
+    r.again = WL.openEv('fuzhao'); r.pt2 = !!document.querySelector('[data-testid^=wflag-]');
+    // 期限到了：出現中、玩家知道 → 換日到期自己消失，日誌記一句
+    const g = force('fuzhao', 'on'); WL.openEv('fuzhao'); G.eventChoose('w_leave'); G.eventDone(); r.left = g.st; const dEnd = g.next; const n0 = S.log.length;
+    WL.tick(dEnd - 1); r.before = g.st; WL.tick(dEnd); r.after = g.st; r.goneLog = S.log.slice(n0).map((l) => l.text).join('｜');
+    return r;`);
+  check('[驗收 8] 出現中：場景上有主打的點，點開是事件視窗（動手／不打的拿法／先不管）', b8b.pt && b8b.ev === 'wildflag' && b8b.opts === 'w_fight,w_soft,w_leave', b8b);
+  check('[驗收 8] 一輪只能拿一次：拿走後馬上進冷卻（10–20 天），點不見了、事件開不起來', b8b.st === 'cool' && b8b.cool >= 10 && b8b.cool <= 20 && b8b.again === false && !b8b.pt2, b8b);
+  check('[驗收 8] 期限到了沒人拿：先不管 → 那一天之前還在、到期那天自己消失；玩家知道 → 日誌「水漲回來了」', b8b.left === 'on' && b8b.before === 'on' && b8b.after === 'cool' && /漲回來/.test(b8b.goneLog), b8b);
+
+  // ================= 驗收 9：級別 =================
+  const b9 = await evb(page, `const out = []; const save = S.t;
+    [0, 24, 25, 49, 50].forEach((sk) => [1, 30, 31, 90, 91].forEach((d) => { lv('zong', sk); S.t = (d - 1) * 1440 + 600; out.push([sk, d, WL.tierOf('kugu')]); }));
+    lv('yi', 50); S.t = 600; const yi = WL.tierOf('chakou'); lv('yi', 0); S.t = save; return { out, yi };`);
+  const want9 = (sk, d) => Math.max(sk >= 50 ? 3 : sk >= 25 ? 2 : 1, d - 1 >= 90 ? 3 : d - 1 >= 30 ? 2 : 1);
+  check('[驗收 9] 級別＝技藝級與天數級取高（技藝 <25／25–49／≥50；過了 <30／30–89／≥90 天）：25 種組合都對；岔口看議價', b9.out.every(([sk, d, t]) => t === want9(sk, d)) && b9.yi === 3, b9.out.filter(([sk, d, t]) => t !== want9(sk, d)));
+  const b9b = await evb(page, `G._debug.calmWx(true); G._debug.forceWeather('clear'); cool(); const out = {};
+    const run = (loc, prof, sk) => { clear(); lv(prof, sk); S.t = 3 * 1440 + 600; at(loc); const f = force(loc, 'on'); WL.openEv(loc); G.eventChoose('w_fight'); const c = S.combat;
+      const r = { tier: f.tier, foes: c.enemies.map((e) => e.id + ':' + e.hp).join(), boss: c.enemies.filter((e) => D.ENEMIES[e.id].rare).length };
+      const before = {}; ['beast_core', 'hide_fine', 'king_fang', 'red_zhi', 'wu_xin_zhi', 'bone_relic', 'bog_iron'].forEach((k) => (before[k] = n(k)));
+      win(); r.got = {}; Object.keys(before).forEach((k) => { if (n(k) - before[k]) r.got[k] = n(k) - before[k]; });
+      r.eq = S.pack.filter((x) => x && x.k === 'eq').map((x) => x.eq.rarity).join(); r.st = f.st; lv(prof, 0); return r; };
+    out.kugu1 = run('kugu', 'zong', 0); out.kugu2 = run('kugu', 'zong', 25); out.kugu3 = run('kugu', 'zong', 50);
+    out.qingwu1 = run('qingwu', 'cai', 0); out.qingwu3 = run('qingwu', 'cai', 50);
+    out.fuzhao2 = run('fuzhao', 'kuang', 25); out.fuzhao3 = run('fuzhao', 'kuang', 50);
+    S.scene = 'wild'; return out;`);
+  const g9 = b9b;
+  check('[驗收 9] 枯骨獸徑三級陣容：一級 山豬（×1.3 血）、二級 赤鬃異豬、三級 赤鬃異豬＋灰髯狼 ×2（×1.3 血）；全程只有一頭異獸',
+    g9.kugu1.foes === 'boar:39' && g9.kugu2.foes === 'redboar:58' && g9.kugu3.foes === 'redboar:75,wolf:29,wolf:29' && g9.kugu3.boss === 1, [g9.kugu1.foes, g9.kugu2.foes, g9.kugu3.foes]);
+  check('[驗收 9] 獸徑的獎勵：內丹、完整獸皮 ×1／×2／×3，獸王牙每一輪固定 1；二級多一件藍、三級多一件紫（或傳奇）；贏了就進冷卻',
+    ['kugu1', 'kugu2', 'kugu3'].every((k, i) => { const r = g9[k], T = i + 1; return r.got.beast_core === T && r.got.hide_fine === T && r.got.king_fang === 1 && (T === 1 ? r.eq === '' : T === 2 ? r.eq === 'blue' : /^(rare|legend)$/.test(r.eq)); }) && g9.kugu3.st === 'cool', { k1: g9.kugu1, k2: g9.kugu2, k3: g9.kugu3 });
+  check('[驗收 9] 藥林：一級 毒蟲 ×2、三級 山魈＋毒蟲 ×2；赤芝 2／6、霧心芝固定 1', g9.qingwu1.foes === 'bug:12,bug:12' && /^xiao:120,bug:12,bug:12$/.test(g9.qingwu3.foes) && g9.qingwu1.got.red_zhi === 2 && g9.qingwu3.got.red_zhi === 6 && g9.qingwu1.got.wu_xin_zhi === 1 && g9.qingwu3.got.wu_xin_zhi === 1, { q1: g9.qingwu1, q3: g9.qingwu3 });
+  check('[驗收 9] 腐骨沼：二級 沼屍＋沼蛭、三級 沼屍 ×2＋沼蛭（×1.3 血）；神骨碎片 2／3、沼鐵 4／6', g9.fuzhao2.foes === 'bogcorpse:42,leech:24' && g9.fuzhao3.foes === 'bogcorpse:55,bogcorpse:55,leech:31' && g9.fuzhao2.got.bone_relic === 2 && g9.fuzhao3.got.bone_relic === 3 && g9.fuzhao2.got.bog_iron === 4 && g9.fuzhao3.got.bog_iron === 6, { f2: g9.fuzhao2, f3: g9.fuzhao3 });
+
+  // ================= 驗收 10：不打的拿法 =================
+  const b10 = await evb(page, `G._debug.calmWx(true); G._debug.forceWeather('clear'); cool(); const out = {};
+    const soft = (loc, prof, sk) => { lv(prof, sk); for (let i = 0; i < 20; i++) { clear(); S.t = 3 * 1440 + 600; at(loc); const f = force(loc, 'on'), T = f.tier; WL.openEv(loc); const t0 = S.t; G.eventChoose('w_soft');
+        if (S.combat) { S.combat = null; S.scene = 'wild'; out[loc + 'Fail'] = (out[loc + 'Fail'] || 0) + 1; continue; }
+        const got = {}; S.pack.forEach((x) => { if (x) got[x.k] = (got[x.k] || 0) + x.n; }); const r = { tier: T, got, st: f.st, h: (S.t - t0) / 60, res: S.event.result }; G.eventDone(); lv(prof, 0); return r; } };
+    out.kugu = soft('kugu', 'zong', 100); out.qingwu = soft('qingwu', 'cai', 30); out.fuzhao = soft('fuzhao', 'kuang', 0);
+    // 失敗：技藝 0 的機率 0.35，擲到失敗就被發現進戰鬥
+    lv('zong', 0); let fail = null; for (let i = 0; i < 30 && !fail; i++) { S.t = 3 * 1440 + 600; at('kugu'); force('kugu', 'on'); WL.openEv('kugu'); G.eventChoose('w_soft'); if (S.combat) { fail = { foes: S.combat.enemies.map((e) => e.id).join(), wflag: S.combat.ctx.wflag }; S.combat = null; S.scene = 'wild'; } else G.eventDone(); }
+    out.fail = fail; return out;`);
+  check('[驗收 10] 獸徑「遠遠跟著」（追蹤 100＝三級）：成功拿獸皮 ×3、肉 ×6，沒有內丹、完整獸皮、獸王牙；花 1 小時、這一輪結束', b10.kugu && b10.kugu.tier === 3 && b10.kugu.got.hide === 3 && b10.kugu.got.meat === 6 && !b10.kugu.got.beast_core && !b10.kugu.got.king_fang && !b10.kugu.got.hide_fine && b10.kugu.st === 'cool' && Math.abs(b10.kugu.h - 1) < 0.01, b10.kugu);
+  check('[驗收 10] 藥林「只採外圈」（採藥 30＝二級）：赤芝 ×2，沒有霧心芝', b10.qingwu && b10.qingwu.tier === 2 && b10.qingwu.got.red_zhi === 2 && !b10.qingwu.got.wu_xin_zhi && b10.qingwu.st === 'cool', b10.qingwu);
+  check('[驗收 10] 腐骨沼「只撿岸邊的」（不用檢定）：沼鐵 ×2，沒有神骨碎片', b10.fuzhao && b10.fuzhao.got.bog_iron === 2 && !b10.fuzhao.got.bone_relic && b10.fuzhao.st === 'cool' && !b10.fuzhaoFail, b10.fuzhao);
+  check('[驗收 10] 檢定失敗：被發現、直接進這一輪的戰鬥', b10.fail && b10.fail.wflag === 'kugu' && b10.fail.foes === 'boar', b10.fail);
+  // 岔口：大商隊（買賣＋護送）
+  const b10c = await evb(page, `G._debug.calmWx(true); G._debug.forceWeather('clear'); cool(); clear(); const r = {}; S.silver = 500; lv('yi', 0);
+    S.t = 3 * 1440 + 600; at('chakou'); const f = force('chakou', 'on'); WL.openEv('chakou'); r.opts = S.event.dyn.opts.map((o) => o.k).join();
+    G.eventChoose('w_trade'); r.ov = S.overlay; r.scene = S.scene; r.rows = WL.cvRows().map((x) => x.k + ':' + x.n + ':' + x.price).join();
+    lv('yi', 100); S.attr.kou = 30; r.rows2 = WL.cvRows().map((x) => x.k + ':' + x.n + ':' + x.price).join(); lv('yi', 0); S.attr.kou = 10;
+    const s0 = S.silver; const i = WL.cvRows().findIndex((x) => x.k === 'stove_bronze'); const pr = WL.cvRows()[i].price; WL.cvBuy(i); r.paid = s0 - S.silver === pr && n('stove_bronze') === 1; r.left = WL.cvRows().some((x) => x.k === 'stove_bronze');
+    // 收購單：兩樣、基準價 ×1.5、每樣有上限
+    r.buys = f.buys.slice(); const k = f.buys.slice().sort((a, b) => D.PRICES.huiyao[b] - D.PRICES.huiyao[a])[0]; const base = Math.min(D.PRICES.huiyao[k], D.PRICES.duyin[k]); K.addItem({ k, n: 10 }); const p = WL.cvBuyPrice(S.pack[pk(k)]); r.p = [p, base];
+    const s1 = S.silver; let sold = 0; for (let j = 0; j < 10; j++) if (WL.cvSell(pk(k))) sold++; r.sold = sold; r.gain = S.silver - s1; r.capLog = lastLog();
+    // 護送一程：3 小時、劫匪（一級 1 個）、贏了 20 兩；一輪一次；商隊照樣在
+    S.overlay = null; WL.openEv('chakou'); const t0 = S.t; G.eventChoose('w_fight'); r.esc = { h: (S.t - t0) / 60, foes: S.combat && S.combat.enemies.map((e) => e.id).join() };
+    const s2 = S.silver; win(); r.esc.silver = S.silver - s2; r.esc.st = f.st;
+    WL.openEv('chakou'); r.esc.off = S.event.dyn.opts.find((o) => o.k === 'w_fight').off; G.eventChoose('w_fight'); r.esc.again = !S.combat; G.eventChoose('w_leave'); G.eventDone();
+    return r;`);
+  check('[驗收 10] 岔口的大商隊：事件視窗（看貨賣貨／護送一程／先不管）；看貨打開商隊的貨架', b10c.opts === 'w_trade,w_fight,w_leave' && b10c.ov === 'caravan' && b10c.scene === 'wild', b10c);
+  check('[驗收 10] 商隊的貨：青銅藥爐、古方殘頁加別處沒上架的；議價 100 口才 30 價錢不變（不吃議價）；買了扣錢、那一樣沒了', /stove_bronze:1:\d+/.test(b10c.rows) && /gu_page:1:\d+/.test(b10c.rows) && b10c.rows === b10c.rows2 && b10c.paid && !b10c.left, { rows: b10c.rows, rows2: b10c.rows2 });
+  check('[驗收 10] 高價收購單：兩樣、基準價（兩鎮較低的行情）×1.5、一級每樣收 3 件就不收', b10c.buys.length === 2 && b10c.p[0] === Math.floor(b10c.p[1] * 1.5) && b10c.sold === 3 && b10c.gain === 3 * b10c.p[0] && /收夠了/.test(b10c.capLog), { buys: b10c.buys, p: b10c.p, sold: b10c.sold, cap: b10c.capLog });
+  check('[驗收 10] 護送一程：花 3 小時、打劫匪（一級 1 個）、贏了多 20 兩；護送過這一輪不能再接，商隊照樣待著', b10c.esc.h === 3 && b10c.esc.foes === 'bandit' && b10c.esc.silver >= 20 && b10c.esc.st === 'on' && b10c.esc.off && b10c.esc.again, b10c.esc);
+  await ui(page, `${FB} S.overlay = null; S.event = null; S.scene = 'wild'; S.silver = 300; K.addItem({ k: S.wild.flag.chakou.buys[0], n: 2 }); S.overlay = 'caravan'`);
+  await shot(page, 'devwild-07-caravan.png');
+
+  // ================= 驗收 11：傳聞的異獸與主打 =================
+  const b11 = await evb(page, `G._debug.calmWx(true); G._debug.forceWeather('clear'); cool(); clear(); const r = {}; lv('zong', 0);
+    S.rumors = []; S.t = 3 * 1440 + 600; at('kugu'); const rm = K.addRumor('beast', 'kugu', 'true'); const f = force('kugu', 'on');
+    G.investigate(rm.id); r.ev = S.event && S.event.id; r.combat0 = !!S.combat; r.still = S.rumors.some((x) => x.id === rm.id);
+    G.eventChoose('w_fight'); r.foes = S.combat.enemies.map((e) => e.id).join(); r.wflag = S.combat.ctx.wflag; r.type = S.combat.ctx.type;
+    win(); r.gone = !S.rumors.some((x) => x.id === rm.id); r.st = f.st;
+    // 主打不在出現時：傳聞照舊
+    const rm2 = K.addRumor('beast', 'kugu', 'true'); at('kugu'); G.investigate(rm2.id); r.plain = S.event && S.event.id; S.event = null; S.scene = 'wild';
+    // 主打期限到了：傳聞一起收掉
+    const g = force('kugu', 'on'); const has = S.rumors.some((x) => x.id === rm2.id); WL.tick(g.next); r.expire = has && !S.rumors.some((x) => x.id === rm2.id) && g.st === 'cool';
+    // 別的地點的異獸傳聞（藥林）不受影響
+    const rm3 = K.addRumor('beast', 'qingwu', 'true'); force('qingwu', 'on'); at('qingwu'); G.investigate(rm3.id); r.other = S.event && S.event.id; S.event = null; S.scene = 'wild'; S.rumors = [];
+    return r;`);
+  check('[驗收 11] 獸徑主打出現時查探異獸傳聞：開的是主打的事件視窗（不是傳聞的那頭），還沒動手前傳聞還在', b11.ev === 'wildflag' && !b11.combat0 && b11.still, b11);
+  check('[驗收 11] 動手：只有主打那一場（一級 山豬一頭、ctx 是主打），贏了主打結束、傳聞一起收掉', b11.foes === 'boar' && b11.wflag === 'kugu' && b11.type === 'wild' && b11.gone && b11.st === 'cool', b11);
+  check('[驗收 11] 主打不在出現時：傳聞照舊；主打期限到了，獸徑的異獸傳聞一起收掉；藥林的異獸傳聞不受影響', b11.plain === 'rumor' && b11.expire && b11.other === 'rumor', b11);
+
+  // ================= 驗收 12：讓玩家知道 =================
+  const mainMarks = `G.toMap(); K.commit(); return Array.from(document.querySelectorAll('[data-testid^=wmain-]')).filter((e) => !/tip/.test(e.dataset.testid)).map((e) => e.dataset.testid.slice(6) + ':' + e.title).join('|');`;
+  await ui(page, `${FB} cool(); S.t = 3 * 1440 + 600; at('huiyao'); force('chakou', 'omen')`);
+  const k0 = await ev(page, mainMarks);
+  const k1 = await evb(page, `const n0 = S.log.length; atB('hy_inn'); const line = S.log.slice(n0).map((l) => l.text).filter((t) => /確有其事/.test(t)).join(); const rum = S.rumors.length; atB('hy_inn'); const again = S.log.slice(n0).filter((l) => /確有其事/.test(l.text)).length; return { line, rum, again };`);
+  const k2 = await ev(page, mainMarks);
+  const tipM = await page.$('[data-testid=wmain-chakou]'); if (tipM) { await tipM.hover(); await page.waitForTimeout(100); }
+  const tipT = await page.evaluate(() => { const t = document.querySelector('[data-testid=wmain-tip-chakou]'); return t ? { txt: t.textContent, shown: getComputedStyle(t).display !== 'none' } : null; });
+  const both = await page.evaluate(() => !!document.querySelector('[data-testid=wmain-chakou]'));
+  await shot(page, 'devwild-08-map-main.png', true);
+  await ui(page, `${FB} S.t = 3 * 1440 + 600; at('huiyao'); G.setOverlay('journal'); G.setJournalTab('wild')`);
+  const j1 = await page.evaluate(() => { const e = document.querySelector('[data-testid=wild-flag-chakou]'); return e && e.textContent; });
+  await shot(page, 'devwild-09-journal-main.png');
+  const k3 = await evb(page, `G.setOverlay(null); force('chakou', 'on'); const f = S.wild.flag.chakou; const d = f.next; WL.tick(d); return { st: f.st };`);
+  const k4 = await ev(page, mainMarks);
+  await ui(page, `G.setOverlay('journal'); G.setJournalTab('wild')`);
+  const j2 = await page.evaluate(() => { const e = document.querySelector('[data-testid=wild-flag-chakou]'); return e && e.textContent; });
+  const k5 = await evb(page, `G.setOverlay(null); cool(); S.t = 3 * 1440 + 600; const r = {}; force('fuzhao', 'omen'); const n0 = S.log.length; atB('fz06_0'); r.shop = S.log.slice(n0).map((l) => l.text).filter((t) => /提了一句/.test(t)).join();
+    force('qingwu', 'omen'); const n1 = S.log.length; at('qingwu'); K.commit(); r.see = S.log.slice(n1).map((l) => l.text).join('｜'); r.pt = !!document.querySelector('[data-testid=wflag-omen]'); r.knew = S.wild.flag.qingwu.knew;
+    const n2 = S.log.length; document.querySelector('[data-testid=wflag-omen]').click(); r.look = S.log.slice(n2).map((l) => l.text).join(); r.ev = S.scene;
+    force('qingwu', 'on'); const s0 = S.wild.flag.qingwu.saw; at('qingwu'); r.saw = S.wild.flag.qingwu.saw - s0; at('qingwu'); r.saw2 = S.wild.flag.qingwu.saw - s0; return r;`);
+  check('[驗收 12] 沒聽過：地圖上沒有主打記號（岔口在前兆）', k0 === '', k0);
+  check('[驗收 12] 進客棧：日誌一句「確有其事」（不佔傳聞的格子、同一輪不重講）；地圖上岔口亮「主打」，跟「當季」同一套畫法', /確有其事/.test(k1.line) && k1.rum === 0 && k1.again === 1 && /^chakou:過路的大商隊：快來了$/.test(k2) && both, { k1, k2 });
+  check('[驗收 12] 移上去看得到主打的名字和「快來了」', tipT && tipT.shown && /過路的大商隊：快來了/.test(tipT.txt), tipT);
+  check('[驗收 12] 風物冊同步：聽過就寫名字和狀態（快來了）；一輪結束後地圖的記號滅、風物冊回到「沒消息」', /過路的大商隊（快來了）/.test(j1 || '') && k3.st === 'cool' && k4 === '' && /過路的大商隊（沒消息）/.test(j2 || ''), { j1, j2, k4 });
+  check('[驗收 12] 走進那個地點的分店（水寨貨棚）：店裡的人提一句', /提了一句/.test(k5.shop), k5.shop);
+  check('[驗收 12] 人在那個地點：場景上同一個位置畫前兆（只能看），日誌一句描述（霧心比平常濃）；到場那一行寫主打的狀態；出現中看到算一次（同一輪不重算）',
+    k5.pt && /霧心比平常濃/.test(k5.see) && /今天這裡：.*主打「霧心靈藥」快來了/.test(k5.see) && k5.knew === 'omen' && /霧心比平常濃/.test(k5.look) && k5.ev === 'wild' && k5.saw === 1 && k5.saw2 === 1, k5);
+  await ui(page, `${FB} G.setOverlay(null); cool(); S.t = 3 * 1440 + 600; lv('zong', 0); at('kugu'); force('kugu', 'on'); at('kugu')`);
+  await shot(page, 'devwild-10-kugu-main.png');
+  await ui(page, `WL.openEv('kugu')`);
+  await shot(page, 'devwild-11-kugu-event.png');
+  await ui(page, `${FB} S.event = null; S.scene = 'wild'; force('qingwu', 'omen'); at('qingwu')`);
+  await shot(page, 'devwild-12-qingwu-omen.png');
+
+  // ================= 驗收 14：節奏（多個種子各 120 天） =================
+  const b14 = await evb(page, `const s0 = S.seed, keep = S.wild.flag; const per = []; let starts = 0, act = 0, days = 0, gaps = [];
+    for (let seed = 1; seed <= 60; seed++) { S.seed = seed * 7919; delete S.wild.flag; let last = null;
+      for (let d = 2; d <= 121; d++) { const prev = Object.keys(D.WILD.LOCS).map((l) => S.wild.flag ? S.wild.flag[l].st : 'cool'); WL.tick(d); const now = Object.keys(D.WILD.LOCS).map((l) => S.wild.flag[l].st);
+        days++; if (now.some((x) => x !== 'cool')) act++; now.forEach((x, i) => { if (x === 'omen' && prev[i] !== 'omen') { starts++; if (last !== null) gaps.push(d - last); last = d; } }); } }
+    S.seed = s0; S.wild.flag = keep; return { act: act / days, perOmen: (days / 60) / (starts / 60), gap: gaps.reduce((a, b) => a + b, 0) / gaps.length, starts: starts / 60 };`);
+  check('[驗收 14] 節奏（60 個種子 × 120 天、沒人拿）：全地圖至少一處在前兆或出現的天數比例、平均隔幾天有一處進前兆（量到的數字寫進回報）', b14.act > 0.4 && b14.gap > 2 && b14.gap < 8,
+    { 有一處在前兆或出現: (b14.act * 100).toFixed(1) + '%', 平均隔幾天一處進前兆: b14.gap.toFixed(2), 每種子120天前兆次數: b14.starts.toFixed(1) });
+
+  // ================= 0.2 修的三件小事（風物頁） =================
+  await ui(page, `${FB} cool(); S.t = 3 * 1440 + 600; at('fuzhao'); at('huiyao'); G.setOverlay('journal'); G.setJournalTab('wild')`);
+  const j0 = await page.evaluate(() => { const f = document.querySelector('[data-testid=wild-fuzhao]'), c = document.querySelector('[data-testid=wild-chakou]'); return { fz: f && f.textContent, czLines: c ? Array.from(c.querySelectorAll('p')).filter((p) => p.querySelector('[data-testid^=wild-got-cs_], [data-testid^=wild-unk-cs_]')).map((p) => p.querySelectorAll('[data-testid^=wild-got-cs_], [data-testid^=wild-unk-cs_]').length) : [] }; });
+  check('[0.2] 風物頁：腐骨沼沒有時令特產就不寫那一行（不再出現「這一版還沒有」）；時令特產一樣一行', j0.fz && !/這一版|時令/.test(j0.fz) && j0.czLines.length >= 2 && j0.czLines.every((x) => x === 1), j0);
+  await ui(page, `G.setOverlay(null)`);
+
+  // ================= 驗收 13：舊存檔（有 a 期的 S.wild，沒有主打那一塊） =================
+  await ev(page, `fresh(); S.t = 40 * 1440 + 20 * 60; at('huiyao'); delete S.wild.flag; S.wild.seen.chakou = 39; G.save(); return true;`);
+  await page.goto(base + 'index.html?fx=0&walk=0'); await page.waitForSelector('[data-testid=town], [data-testid=wild]');
+  const b13 = await ev(page, `const r = { noFlag: !!S.wild && S.wild.flag === undefined, seen: S.wild.seen.chakou, marks: WL.mapMarks().filter((q) => q.tid === 'wmain').length };
+    G.setOverlay('journal'); G.setJournalTab('wild'); K.commit(); r.journal = !!document.querySelector('[data-testid=wild-flag-chakou]'); G.setOverlay(null);
+    at('chakou'); K.commit(); r.pt = !!document.querySelector('[data-testid^=wflag-]');
+    const d0 = K.dayOf(S.t); S.food = 90; G._debug.passTime(6); r.day = K.dayOf(S.t) - d0;
+    const F = S.wild.flag; r.first = F ? Object.keys(F).map((l) => F[l].next - d0).sort((a, b) => a - b) : null; r.allCool = F && Object.values(F).every((f) => f.st === 'cool');
+    return r;`);
+  check('[驗收 13] 有 a 期 S.wild、沒有主打那一塊的舊存檔：讀進來不報錯（地圖、風物冊、場景照常，沒有主打）', b13.noFlag && b13.seen === 39 && b13.marks === 0 && b13.journal && !b13.pt, b13);
+  check('[驗收 13] 第一次換日照同一個排法排出第一輪（從讀檔那天起算：第 k 個在 +2+4k+(0～2) 天）', b13.day === 1 && b13.allCool && b13.first && b13.first.every((d, k) => d >= 2 + 4 * k && d <= 4 + 4 * k), b13);
+
   // ================= 收尾 =================
   check('[全程] 沒有 console 錯誤', errs.length === 0, errs.slice(0, 5));
   await browser.close(); srv.close();

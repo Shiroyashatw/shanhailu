@@ -267,8 +267,8 @@ const toJiku = (page) => ev(page, () => { const G = window.SHL, S = G.state; S.e
   const hid0 = await ev(pz, () => { const el = window.SHL_LOCAL3D._x.cur().el, W = window.SHL_LOCAL3D._x.cur().W, isle = (W.timed || []).find((B) => B.userData.when === 'gucao'); return { tid: !!el.querySelector('[data-testid*=gucao]'), txt: /沼蠱|草棚/.test(el.textContent), isle: !!isle && isle.visible, gumu: window.SHL_LOCAL3D._kit.state().vars.includes('gumu') }; });
   await ev(pz, () => { const S = window.SHL.state; S.known = S.known || {}; S.known.gucao = true; window.SHL._k.emit(); });
   const hid1 = await ev(pz, () => { const el = window.SHL_LOCAL3D._x.cur().el, W = window.SHL_LOCAL3D._x.cur().W, isle = (W.timed || []).find((B) => B.userData.when === 'gucao'); return { tid: !!el.querySelector('[data-testid=spot-gucao]'), isle: !!isle && isle.visible, gumu: window.SHL_LOCAL3D._kit.state().vars.includes('gumu') }; });
-  // DEV-WILD-a：沼蠱草棚不再隱藏（名牌、字一開始就有）；小島、草棚、沼蠱師的畫法在 js/stage3d_marsh.js 仍看 S.known.gucao（＝被引薦過），本包不動 stage3d 檔，引薦前沒畫是已知落差（回報待問）
-  check('沼蠱草棚（DEV-WILD-a 不再隱藏）：沒被引薦也有名牌與字；引薦後小島、草棚、沼蠱師擺出來', hid0.tid && hid0.txt && hid1.tid && hid1.isle && hid1.gumu, { hid0, hid1 });
+  // DEV-WILD-a：沼蠱草棚不再隱藏；DEV-WILD-b：小島、草棚、沼蠱師也一開始就擺（同馴獸棚），引薦前後一樣
+  check('沼蠱草棚（DEV-WILD-a／b 不再隱藏）：沒被引薦也有名牌與字，小島、草棚、沼蠱師一開始就擺；引薦後照樣', hid0.tid && hid0.txt && hid0.isle && hid0.gumu && hid1.tid && hid1.isle && hid1.gumu, { hid0, hid1 });
   const tomb = [];
   await ev(pz, () => { const S = window.SHL.state; S.known.guzhong = true; });
   for (const id of ['fuzhao', 'fz02', 'jiku']) { await at(pz, id, 10, 'clear', id === 'jiku'); await pz.waitForTimeout(40); tomb.push(await ev(pz, () => { const el = window.SHL_LOCAL3D._x.cur().el; return !el.querySelector('[data-testid*=guzhong]') && !/古塚/.test(el.textContent); })); }

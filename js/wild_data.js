@@ -6,6 +6,8 @@
  *   points 常駐的額外點（同樣不進 D.WILDS[地點].points：委託、山獵盟、季節、指引會直接讀那個陣列）
  *   shops  分店（建築 id）：local 本地貨、cap 每日收購上限（兩）。哪家店架上有賣的東西不算本地貨（js/wild.js localOf：免得買來轉賣）
  * 採集點的 pick 欄：撿東西的點（不是採藥），採到的是無主包袱，值是品級。
+ *   flag   主打（DEV-WILD-b）：x、y 場景上的位置；prof 定級別的技藝；foes 三級的陣容 [敵人, hpMult]；win 動手贏了（× 級別）；fixed 【新】每一輪固定 1 份；
+ *          soft 不打的拿法（chk 檢定 [技藝, 底, 係數, 下限, 上限]，沒有＝不用檢定；got × 級別）；caravan＝岔口的大商隊（買賣＋護送，見 N.flag.caravan）
  * 標「初值」的數字都是手算初值，未驗算。名稱都是暫名。
  * 本檔在 js/craft_fu.js 之後、js/craft.js 之前載入：新物品、行情、類別、條件採集點、藥性、味性併進 SHL_DATA／SHL_CRAFT_DATA。
  */
@@ -20,13 +22,15 @@
     shuang_ling: { name: '霜苓', g: '苓', wt: 1, stack: 10, type: 'mat', dl: 5, desc: '下過霜才挖得到的塊根。青霧藥林獨有。' },
     gu_rong: { name: '骨茸', g: '茸', wt: 1, stack: 10, type: 'mat', dl: 5, desc: '長在枯骨上的白茸，天冷才長。枯骨獸徑獨有。' },
     wu_yin: { name: '霧隱草', g: '隱', wt: 1, stack: 10, type: 'mat', dl: 30, grade: 'blue', desc: '長在霧帶裡，跟霧一個顏色。懂藥的人才認得出來。' },
+    king_fang: { name: '獸王牙', g: '牙', ic: 'fx_claw', wt: 1, stack: 10, type: 'mat', desc: '帶群的異獸才長得出這樣的牙。一輪只得一顆。山獵盟的獵棚收。' }, // DEV-WILD-b
+    wu_xin_zhi: { name: '霧心芝', g: '芝', ic: 'red_zhi', wt: 1, stack: 10, type: 'mat', grade: 'rare', desc: '霧心開的時候才採得到的芝。青霧藥林的藥農收。' }, // DEV-WILD-b
     road_pack: { name: '無主包袱', g: '袱', ic: 'parcel', wt: 1, stack: 5, type: 'goods', open: true, desc: '過路人掉的、丟的。點一下打開，裡面是什麼看運氣；不打開也能拿去岔口黑攤賣。' },
   };
-  const PRICES = { // 初值：三樣時令草和薄荷、薑根同一級；霧隱草比麻沸花高一點；包袱約 4 兩
-    huiyao: { che_qian: 3, shuang_ling: 4, gu_rong: 4, wu_yin: 6, road_pack: 4 },
-    duyin: { che_qian: 3, shuang_ling: 4, gu_rong: 4, wu_yin: 7, road_pack: 4 },
+  const PRICES = { // 初值：三樣時令草和薄荷、薑根同一級；霧隱草比麻沸花高一點；包袱約 4 兩；獸王牙＝內丹的一半；霧心芝比赤芝貴三成
+    huiyao: { che_qian: 3, shuang_ling: 4, gu_rong: 4, wu_yin: 6, road_pack: 4, king_fang: 19, wu_xin_zhi: 16 },
+    duyin: { che_qian: 3, shuang_ling: 4, gu_rong: 4, wu_yin: 7, road_pack: 4, king_fang: 27, wu_xin_zhi: 20 },
   };
-  const ITEM_CLASS = { che_qian: 'herb', shuang_ling: 'herb', gu_rong: 'herb', wu_yin: 'herb' };
+  const ITEM_CLASS = { che_qian: 'herb', shuang_ling: 'herb', gu_rong: 'herb', wu_yin: 'herb', king_fang: 'beast', wu_xin_zhi: 'herb' };
   // 時令特產（照 js/craft_cook.js 的做法同時加 SPAWNS 與 SPAWN_POS，順序對得上；位置不跟既有的點、營火重疊）
   const SPAWNS = [
     { id: 'cs_cheqian', item: 'che_qian', at: ['chakou'], max: 2, when: { season: [0, 1] } },
@@ -35,7 +39,8 @@
   ];
   const SPAWN_POS = { chakou: [[700, 150]], qingwu: [[110, 120]], kugu: [[120, 110]] };
   // 煉藥的藥性（不超過薄荷、薑根那一級：主性 2、副性 1）；霧隱草良品起
-  const YAO = { che_qian: [['zhixue', 2], ['liang', 1]], shuang_ling: [['anshen', 2], ['bu', 1]], gu_rong: [['nuan', 2], ['shengji', 1]], wu_yin: [['anshen', 2], ['ling', 1]] };
+  // 霧心芝（DEV-WILD-b）：跟赤芝（補 3、生肌 2）同一級，副性換成靈（生肌當主性會一鍋回幾百血，太強）
+  const YAO = { che_qian: [['zhixue', 2], ['liang', 1]], shuang_ling: [['anshen', 2], ['bu', 1]], gu_rong: [['nuan', 2], ['shengji', 1]], wu_yin: [['anshen', 2], ['ling', 1]], wu_xin_zhi: [['bu', 3], ['ling', 2]] };
   // 烹食的味性（三樣時令草下得了鍋；霧隱草不給）
   const PENG = { che_qian: [['liang', 1], ['xian', 1]], shuang_ling: [['bao', 2], ['bu', 1]], gu_rong: [['nuan', 1], ['bu', 1]] };
 
@@ -45,6 +50,16 @@
     skillLv: 50,                      // 本事才看得到的點：技藝到 50
     bigLv: [25, 50, 75], bigP: [0.1, 0.2, 0.3], bigName: '大', // 追蹤到 25／50／75：追到「大的」機率（只對野獸）
     pick: { hours: 0.5, fat: 1 },     // 翻路邊、挖暗記：半小時
+    // 主打（DEV-WILD-b，初值）：天數一律世界擲骰 [最少, 最多]
+    flag: {
+      first: [3, 4, 3],               // 開新局（舊存檔從當天起算）：第 k 個地點的第一次前兆在第 3 + 4k + (0～2) 天
+      omen: [1, 2], on: [3, 5], cool: [10, 20],
+      tierSkill: [25, 50], tierDay: [30, 90], // 技藝 <25／25–49／≥50；遊戲過了 <30／30–89／≥90 天；取高的
+      softH: 1, softFat: 2,           // 不打的拿法：1 小時
+      caravan: { mark: 1.2, buyMul: 1.5, buyN: 2, buyCap: [3, 5, 8], escortH: 3, escortSilver: [20, 40, 60],
+        // 貨：[物品, 一級／二級／三級的件數]（0＝這一級不上架）。價錢＝店價（沒店賣的取灰窯行情 ×1.8，同流浪商人）× mark，不吃議價
+        goods: [['stove_bronze', [1, 1, 2]], ['gu_page', [1, 2, 3]], ['snake_skin', [3, 4, 6]], ['beast_gall', [0, 2, 4]], ['blood_moss', [0, 0, 3]]] },
+    },
   };
   // 無主包袱的內容（從現有便宜東西挑；[物品或 '$' 銀兩, 數量, 權重]）。凡品平均約 2.9 兩、良品約 6.1 兩，都低於拿去黑攤賣的價（約 5、8 兩）
   const PACK = {
@@ -59,24 +74,48 @@
       skill: { prof: 'zong', point: { id: 'w_mark', kind: 'herb', pick: 'blue', max: 1, x: 560, y: 110, label: '暗記' }, hint: '追蹤的本事夠了，會在這裡看出別的東西。' },
       points: [{ id: 'w_road', kind: 'herb', pick: 'white', max: 1, x: 690, y: 320, label: '路邊' }],
       shops: { heitan_0: { local: ['road_pack', 'dogtag'], cap: 60 } },
+      flag: { name: '過路的大商隊', x: 470, y: 215, ic: 'fig_peddler', label: '商隊', prof: 'yi', caravan: true,
+        omen: '路口多了新車轍，有探路的人在看地勢。', on: '一支大商隊在路口紮了營，車停成一圈，貨攤已經擺開。',
+        hear: ['岔口那邊有人在探路，說是大商隊要過來紮營', '岔口紮了一支大商隊，什麼稀罕貨都有'], gone: '岔口的大商隊開拔了。',
+        foes: [[['bandit'], 1], [['bandit', 'bandit'], 1], [['deserter', 'bandit', 'bandit'], 1]] },
     },
     qingwu: {
       stay: ['herb_zx', 'leaf_qx', 'ore_fe', 'vine_du'],
       spawns: { cs_mush: '藥農說，下過雨的隔天，朽木上會冒東西。', cs_mint: '天暖的時候，林子裡有股涼味。', cs_yevine: '有些藤，白天認不出來。', cs_zhi: '大風過後倒下的古木，聽說長了寶貝。', cs_yecai: '天暖的時候，林子邊上有能吃的菜。', cs_shuangling: '下霜以後，土裡有東西可挖。' },
       skill: { prof: 'cai', point: { id: 'w_wuyin', kind: 'herb', item: 'wu_yin', max: 1, x: 720, y: 320, label: '霧隱草' }, hint: '採藥的本事夠了，會在霧裡認出別的草。' },
-      shops: { yj15_0: { local: ['herb_zx', 'leaf_qx', 'vine_du', 'mush_stone', 'mint', 'ye_vine', 'red_zhi', 'ye_cai', 'shuang_ling', 'wu_yin'], cap: 60 } },
+      shops: { yj15_0: { local: ['herb_zx', 'leaf_qx', 'vine_du', 'mush_stone', 'mint', 'ye_vine', 'red_zhi', 'ye_cai', 'shuang_ling', 'wu_yin', 'wu_xin_zhi'], cap: 60 } },
+      flag: { name: '霧心靈藥', x: 400, y: 230, ic: 'p_herb', label: '霧心', prof: 'cai',
+        omen: '霧心比平常濃，裡面有光。', on: '霧心散開了一角，裡面開了一片靈藥；霧裡有東西守著。',
+        hear: ['藥林的霧心這幾天發亮，怕是要開靈藥', '藥林的霧心開了一片靈藥'], gone: '藥林霧心的靈藥謝了。',
+        foes: [[['bug', 'bug'], 1], [['redboar'], 1], [['xiao', 'bug', 'bug'], 1]],
+        win: [['red_zhi', 2]], fixed: [['wu_xin_zhi', 1]],
+        soft: { label: '只採外圈', note: '採藥檢定・成則赤芝，沒有霧心芝；敗則入戰', chk: ['cai', 0.35, 0.008, 0.1, 0.9], got: [['red_zhi', 1]],
+          ok: '你沒驚動裡面的東西，只採了外圈：', fail: '腳下的枯枝一響，霧裡的東西轉過頭來。' } },
     },
     kugu: {
       stay: ['leaf_qx', 'hide', 'meat'],
       spawns: { cs_mush: '下過雨的隔天，獸徑邊的朽木會冒東西。', cs_mafei: '夏天，獸徑邊開一種花。', cs_orchid: '紅霧退了以後，裂口附近會開花。', cs_yecai: '天暖的時候，路邊有能吃的菜。', cs_gurong: '天冷的時候，枯骨上會長東西。' },
       skill: { prof: 'zong', point: { id: 'w_trail', kind: 'track', enemy: 'boar', big: true, max: 1, x: 720, y: 150, label: '暗徑' }, hint: '追蹤的本事夠了，會看出大獸走的路。' },
-      shops: { liepeng_0: { local: ['hide', 'hide_fine', 'meat', 'beast_core'], cap: 120 }, xunshou_0: { local: [], cap: 60 } }, // 馴獸棚：活獸照既有的黑價，不另列
+      shops: { liepeng_0: { local: ['hide', 'hide_fine', 'meat', 'beast_core', 'king_fang'], cap: 120 }, xunshou_0: { local: [], cap: 60 } }, // 馴獸棚：活獸照既有的黑價，不另列
+      flag: { name: '異獸現身', x: 300, y: 215, ic: 'p_track', label: '異獸', prof: 'zong', rumor: 'beast', // rumor：這個地點的「異獸」傳聞在主打出現時併成同一件事
+        omen: '獸徑上有大爪痕，一頭狼被咬死在路中間。', on: '一頭帶群的異獸伏在獸徑盡頭，正低頭撕咬獵物。',
+        hear: ['獸徑上有大爪痕，像是有頭帶群的要出來', '獸徑那頭帶群的異獸現身了'], gone: '獸徑上的異獸走了。',
+        foes: [[['boar'], 1.3], [['redboar'], 1], [['redboar', 'wolf', 'wolf'], 1.3]],
+        win: [['beast_core', 1], ['hide_fine', 1]], fixed: [['king_fang', 1]],
+        soft: { label: '遠遠跟著', note: '追蹤檢定・成則撿牠吃剩的皮肉，沒有內丹與獸王牙；敗則被發現入戰', chk: ['zong', 0.35, 0.008, 0.1, 0.9], got: [['hide', 1], ['meat', 2]],
+          ok: '你遠遠跟著，等牠走開，撿了牠吃剩的：', fail: '風向變了，牠聞到你，回過頭來。' } },
     },
     fuzhao: {
       stay: ['vine_du', 'bog_iron', 'leech_gland', 'ghost_mush', 'bone_relic'],
       spawns: {}, // Q7：腐骨沼四季都缺時令特產，這一版先留空（另開一輪定素材和配方）；鬼面蕈天天有，算常駐
       skill: { prof: 'kuang', point: { id: 'w_deep', kind: 'ore', item: 'bog_iron', max: 2, x: 120, y: 110, label: '鏽脈深段' }, hint: '挖礦的本事夠了，會摸到泥底下的另一段。' },
       shops: { fz06_0: { local: ['bog_iron', 'bone_relic'], cap: 120 }, gucao_0: { local: ['vine_du', 'leech_gland', 'ghost_mush'], cap: 60 } },
+      flag: { name: '退水露骨層', x: 420, y: 150, ic: 'p_ore', label: '骨層', prof: 'kuang',
+        omen: '水位在降，岸邊露出一圈黑泥。', on: '沼水退了，沼底的骨層整片露出來；泥裡有東西在動。',
+        hear: ['腐骨沼的水在退，岸邊露出黑泥了', '腐骨沼退水了，沼底的骨層整片露出來'], gone: '腐骨沼的水漲回來了，骨層又沉下去。',
+        foes: [[['leech', 'leech'], 1], [['bogcorpse', 'leech'], 1], [['bogcorpse', 'bogcorpse', 'leech'], 1.3]],
+        win: [['bone_relic', 1], ['bog_iron', 2]],
+        soft: { label: '只撿岸邊的', note: '不用檢定・拿沼鐵，沒有神骨碎片', got: [['bog_iron', 2]], ok: '你沒往骨層裡走，只在岸邊撿了：' } },
     },
   };
 
@@ -101,6 +140,18 @@
     needIntro: '要有人引薦', introCheck: '{name}：「沒人引薦，不跟生人談這個。」',
     season: '當季：{list}', seasonTag: '季',
     when: { season: '{s}', phase: '{p}', wx: '{w}天', rain: '雨後隔天', after: '{k}過後 {d} 日內', always: '天天有' },
+    // 主打（DEV-WILD-b）
+    flag: {
+      head: '主打', st: { cool: '沒消息', omen: '快來了', on: '出現中' }, seen: '看過 {n} 次', mark: '主打', tip: '{name}：{st}',
+      today: '主打「{name}」{st}', look: '看', omenTag: '前兆',
+      inn: '{npc}壓低聲音：「{what}，確有其事。」', shop: '{npc}提了一句：「{what}。」', rumorGone: '「{loc}的異獸」有了著落，沒人再提。',
+      fight: '動手', fightNote: '入戰・{foes}', leave: '先不管', leaveNote: '這一輪還在', left: '你沒驚動它，退了開來。',
+      title: '主打・{name}', gone: '已經不在了。', tier: '這一輪：{n}級',
+      escort: '護送一程', escortNote: '{h} 小時・入戰（{foes}）・贏了 {s} 兩', escortDone: '這一輪已經護送過了',
+      escortGo: '你跟著商隊走了一程。路上果然有人攔。', trade: '看貨、賣貨', tradeNote: '別處買不到的貨・高價收購單',
+      cv: { name: '大商隊', title: '過路的商隊', hi: '「走南闖北的貨，過了這村沒這店。」', head: '貨（價錢已定，不講價）', buyHead: '高價收購（行情 ×{m}，每樣有上限）',
+        buy: '向商隊買了{item} ×{n}，{cost} 兩。', sell: '商隊收了{item} ×{n}，給你 {got} 兩。', poor: '銀兩不足。', full: '行囊放不下。', cap: '這樣東西商隊收夠了。', none: '貨都賣完了。', noSell: '行囊裡沒有他們要收的東西。', left: '剩 {n}', capLeft: '還收 {n}' },
+    },
   };
 
   D.WILD = { N, PACK, LOCS, INTRO, INTRO_BUYERS, STR };

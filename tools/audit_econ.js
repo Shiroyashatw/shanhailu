@@ -131,3 +131,33 @@ const f2 = (x) => (x === null || x === undefined || !isFinite(x) ? '—' : Math.
     console.log('（買不到的本地貨不列：只能自己採、獵、挖。分店另有每日收購上限，見 D.WILD.LOCS[地點].shops。）');
   }
 }
+
+// ---------- 第 5 部分：DEV-WILD-b 主打：岔口大商隊的收購單（買來賣給商隊賺不賺）、一輪主打值多少 ----------
+{
+  const { G } = A.fresh(1205); const S = G.state, D = window.SHL_DATA, CD = window.SHL_CRAFT_DATA, WL = window.SHL_WILD, PD = window.SHL_PEDDLER;
+  if (WL && D.WILD.N.flag) {
+    const FN = D.WILD.N.flag, CV = FN.caravan, val = (k) => (D.PRICES.huiyao[k] + D.PRICES.duyin[k]) / 2;
+    // 收購單的候選（四個地點的特產，扣掉架上有賣的、流浪商人與商隊自己賣的）：任何地方買得到的最低價 vs. 商隊收價（基準價 ×1.5，不吃議價、不扣稅）
+    const offers = [];
+    Object.entries(D.BUILDINGS).forEach(([bid, B]) => (B.stock || []).concat(B.pool || [], B.fixed || [], (CD.SHOP && CD.SHOP[bid]) || []).forEach((r) => { if (!D.BASES[r[0]]) offers.push({ who: B.name, k: r[0], price: r[1] / 1.4 }); })); // 議價上限 1.4
+    const P = window.SHL_SICK_DATA.PEDDLER; [].concat(P.fixed.map((r) => r[0]), P.often.rows.map((r) => r[0]), ...P.rare.rows.map((r) => r.pool)).forEach((k) => offers.push({ who: '流浪商人', k, price: PD.shopPrice(k) * P.mark }));
+    CV.goods.forEach(([k]) => offers.push({ who: '大商隊', k, price: Math.round(PD.shopPrice(k) * CV.mark) }));
+    const pool = WL.buyPool(); let bad = 0;
+    console.log('\n## WILD-b 商隊收購單（候選 ' + pool.length + ' 樣：' + pool.map((k) => D.ITEMS[k].name).join('、') + '）\n');
+    console.log('| 物品 | 商隊收價（凡品） | 最便宜在哪買（議價 1.4） | 一件賺 |'); console.log('| --- | --- | --- | --- |');
+    pool.forEach((k) => { const got = Math.floor(Math.min(D.PRICES.huiyao[k], D.PRICES.duyin[k]) * CV.buyMul), c = offers.filter((o) => o.k === k).sort((a, b) => a.price - b.price)[0];
+      const gain = c ? got - Math.round(c.price) : null; if (gain > 0) bad++;
+      console.log('| ' + D.ITEMS[k].name + ' | ' + got + ' | ' + (c ? c.who + '（' + Math.round(c.price) + '）' : '買不到') + ' | ' + (gain === null ? '—' : gain + (gain > 0 ? ' ✗' : '')) + ' |'); });
+    console.log('\n買得到又拿去賣給商隊會賺的：' + bad + ' 樣 → ' + (bad ? '不通過' : '通過（候選全都買不到，只能自己採、獵、挖）'));
+    // 一輪主打的價值（兩鎮平均行情；裝備照估價抓：藍 ≈ 25、紫 ≈ 60 兩，手算）與攤到每天
+    const EQ = [0, 25, 60], cyc = (FN.omen[0] + FN.omen[1]) / 2 + (FN.cool[0] + FN.cool[1]) / 2; // 一拿就進冷卻：一輪 ≈ 前兆＋冷卻
+    console.log('\n## WILD-b 一輪主打值多少（動手贏了；兩鎮平均行情；裝備：藍 ≈ ' + EQ[1] + '、紫 ≈ ' + EQ[2] + ' 兩，手算）\n');
+    console.log('| 地點 | 一級 | 二級 | 三級 | 三級攤到每天（一輪 ≈ ' + cyc + ' 天） |'); console.log('| --- | --- | --- | --- | --- |');
+    let all3 = 0;
+    Object.keys(D.WILD.LOCS).forEach((loc) => { const fl = D.WILD.LOCS[loc].flag; if (!fl) return;
+      const v = [1, 2, 3].map((T) => fl.caravan ? CV.escortSilver[T - 1] + EQ[T - 1] : (fl.win || []).reduce((a, [k, n]) => a + val(k) * n * T, 0) + (fl.fixed || []).reduce((a, [k, n]) => a + val(k) * n, 0) + EQ[T - 1]);
+      all3 += v[2] / cyc; console.log('| ' + D.NODES[loc].name + ' | ' + v.map(Math.round).join(' | ') + ' | ' + f2(v[2] / cyc) + ' |'); });
+    console.log('\n四個地點三級全拿，攤到每天 ≈ ' + f2(all3) + ' 兩；以一日行程每小時 ≈ 4 兩（tools/audit_node.js 第 2 項）、一天 16 小時算 ≈ 64 兩／天，主打多 ' + Math.round(all3 / 64 * 100) + '%。');
+    const fz = D.WILD.LOCS.fuzhao.flag; console.log('腐骨沼三級一輪：神骨碎片 ' + fz.win[0][1] * 3 + ' 件（行情 ' + D.PRICES.huiyao.bone_relic + '–' + D.PRICES.duyin.bone_relic + ' 兩）＋沼鐵 ' + fz.win[1][1] * 3 + ' 件。');
+  }
+}

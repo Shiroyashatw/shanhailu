@@ -2134,6 +2134,7 @@ window.SHL = (function () {
   function investigate(id) {
     const r = S.rumors.find((x) => x.id === id); if (!r || r.node !== S.loc || S.combat || S.dead) return;
     passTime(1, { fat: 3 }); if (S.dead) return commit();
+    if (WILD() && WILD().rumor(r)) return commit(); // DEV-WILD-b：這個地點的主打正在出現中，傳聞併成同一件事（開主打的事件視窗，不另外出一頭）
     const K = D.RUMOR.kinds[r.kind];
     const ev = { id: 'rumor', rid: r.id, dest: S.loc, result: null, dyn: { title: '查探傳聞・' + K.name, text: '', opts: [] } };
     S.event = ev; S.scene = 'event';

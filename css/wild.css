@@ -6,3 +6,8 @@
 /* 記事「風物」頁：一格一個地點，長的提示句要折行 */
 .jrow.wildrow > div { flex: 1; min-width: 0; }
 .jrow.wildrow p, .jrow.wildrow p span { white-space: normal; }
+/* DEV-WILD-b：地圖上的「主打」記號（金色，和「當季」並排）；場景上的主打點與前兆 */
+.wwild.wmain { border-color: var(--gold-d, #b08a3c); color: var(--gold, #e0b85a); }
+.wwild.wmain .wwtip { border-color: var(--gold-d, #b08a3c); }
+.gpt.wmain { border-color: var(--gold, #e0b85a); box-shadow: 0 0 6px rgba(224, 184, 90, .6); }
+.gpt.wmain.omen { opacity: .65; box-shadow: none; border-style: dashed; }

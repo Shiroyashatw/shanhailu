@@ -903,6 +903,7 @@
     if (DYNX) h += DYNX.nearHtml(S, 'wild'); // DEV-DYN：近點的「前往〔點名〕」
     if (SKX) h += SKX.wildHtml(S); // DEV-SICK：餓到警示階段時提醒可以生吃
     if (PDX) h += PDX.wildHtml(S); // DEV-SICK：流浪商人（到了才看得到）
+    if (WLX) h += WLX.wildHtml(S); // DEV-WILD-b：主打（出現中）或它的前兆
     if (STX && !inTown) h += STX.wildHtml(S); // DEV-NODE：新地點的建築與「看」的動作
     if (STX && !inTown) h += STX.spotHtml(S); // DEV-ART2-a：小地點列（區裡的小地點，點了區內走動）
     if (BKX) h += BKX.wildHtml(S); // DEV-BLACK：埋伏、回到街上
@@ -1262,6 +1263,8 @@
       h += '</div></div>';
     } else if (S.overlay === 'peddler' && PDX) {
       h += PDX.overlayHtml(S); // DEV-SICK：流浪商人的貨架
+    } else if (S.overlay === 'caravan' && WLX) {
+      h += WLX.caravanHtml(); // DEV-WILD-b：岔口的大商隊（照流浪商人的貨架）
     } else if (S.overlay === 'law' && LAWX) {
       h += LAWX.overlayHtml(S);
     } else if ((S.overlay === 'casino_bj' || S.overlay === 'casino_slot') && CSX) {
@@ -1549,6 +1552,7 @@
       case 'season': return window.SHL_SEASON_FEST && window.SHL_SEASON_FEST.uiAct(v); // DEV-SEASON-2
       case 'sick': return SKX && SKX.uiAct(v); // DEV-SICK
       case 'ped': return PDX && PDX.uiAct(v); // DEV-SICK 流浪商人
+      case 'wflag': return WLX && WLX.uiAct(v); // DEV-WILD-b 主打、大商隊
       case 'black': return BKX && BKX.uiAct(v); // DEV-BLACK
       case 'hand': return HDX && HDX.uiAct(v); // DEV-HAND
       case 'renlu': return RLX && RLX.uiAct(v); // DEV-RENLU-W
