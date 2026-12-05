@@ -68,7 +68,4 @@ function patch(page) {
   return page;
 }
 function hash(s) { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0') + ':' + s.length; }
-// DEV-FOLK：街上的人都有名有姓（巡邏兵、孩子、早市的客人補成居民）、S.folk 記當天名單：結算指紋另比一份去掉這些的
-//   （S.folk、孩子 ch、人名冊 world.people、人口帳與職位（world.np 只留關係 rel）、人事紀事 chron、人路 renlu（記 pid，補了人之後序號往後挪））
-function noFolk(json) { const o = typeof json === 'string' ? JSON.parse(json) : json; delete o.folk; delete o.ch; if (o.world) { delete o.world.people; if (o.world.np) o.world.np = { rel: o.world.np.rel }; delete o.world.chron; delete o.world.renlu; } return JSON.stringify(o); }
-module.exports = { reach, tap, enter, openBench, talk, hash, hintOf, patch, noFolk };
+module.exports = { reach, tap, enter, openBench, talk, hash, hintOf, patch };

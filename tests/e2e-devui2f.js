@@ -179,12 +179,11 @@ async function open(browser, base, qs) {
   await click(pA, 'buyback-' + sellI); await click(pA, 'btn-sell');
   await click(pA, 'bp-home'); await click(pA, 'bp-card-diag'); await click(pA, 'svc-diag');
   const fpOf = (noEq) => ev(pA, `const o = JSON.parse(JSON.stringify(S)); delete o.say; delete o.trade; delete o.meta; delete o.guide.h; if (${noEq}) Object.keys(o.listed || {}).forEach((b) => { o.listed[b] = o.listed[b].filter((r) => r.it.k !== 'eq'); }); return JSON.stringify(o);`);
-  const fp = BPL.hash(await fpOf(false)), fp0 = BPL.hash(BPL.noFolk(await fpOf(false)));
+  const fp0 = BPL.hash(await fpOf(true)), fp = BPL.hash(await fpOf(false));
   // redoA1-6：拿掉說書人、乞兒後存檔與人名冊變了，指紋全部不同；舊面板已拿掉無法再算，期望值改成本版重錄（舊值 6b290ae6:52785），只防之後的回歸
   // layout80 (F1)：S.listed 多記裝備列；去掉裝備列＝舊值逐位一樣（只差這一項），整份另記 layout80 新值
-  // DEV-FOLK：街上的人補成居民、S.folk：整份重錄（舊值 layout80 1b199234:56916）；去掉 S.folk 與人名冊等（lib-bp noFolk）的指紋＝改之前（5464d69）量的（同 e2e-devui2a）
-  check('[驗收 4] 規則不變（固定的期望值）：同一個種子買一樣、賣一樣、看診一次，結算指紋（DEV-FOLK：去掉 S.folk 與人名冊等）＝改之前量的 ee648156:34639', fp0 === 'ee648156:34639', fp0);
-  check('[驗收 4] 結算指紋（DEV-FOLK 整份重錄）＝f084f265:57008', fp === 'f084f265:57008', fp);
+  check('[驗收 4] 規則不變（固定的期望值）：同一個種子買一樣、賣一樣、看診一次，結算指紋（去掉 listed 裝備列）＝redoA1-6 重錄的 97e761a0:51944', fp0 === '97e761a0:51944', fp0);
+  check('[驗收 4] 結算指紋（layout80 整份）＝1b199234:56916', fp === '1b199234:56916', fp);
   errs.push(...pA.errs); await pA.context().close();
 
   // ================= 5. 工作台：結果卡看得出器具、符案的成品不蓋符紙、鍛爐與皮架最底下有說明 =================

@@ -10,7 +10,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
-const { hash: HREC, noFolk } = require('./lib-bp'); // DEV-UI2-f：結算指紋
+const { hash: HREC } = require('./lib-bp'); // DEV-UI2-f：結算指紋
 const { frameOk, frameTxt } = require('./lib-frames');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -122,13 +122,12 @@ const diff = (a, b, p) => { if (JSON.stringify(a) === JSON.stringify(b)) return 
 
   // ================= 12-4 規則不變：同一個種子、同一串點擊，各做一成一敗（DEV-UI2-f：舊浮層 ?bp=0 拿掉了；期望值是拿掉前舊浮層與新工作台都算出的指紋） =================
   // 合併 v2 那條線（拿掉說書人、乞兒；S.listed 多記裝備列）以後存檔變了，舊面板已拿掉無法再算：期望值重錄，只防之後的回歸
-  // DEV-FOLK：街上的人補成居民、S.folk：整份重錄（舊值 duan e8f0da32:57850、fu 49e3da1f:57215、peng 2e9ebf97:57188、pi c03d848e:57728）；FPF＝去掉 S.folk 與人名冊等（lib-bp noFolk）在改之前（5464d69）量的
-  const FP = { duan: 'bda783a7:58196', fu: '79687b68:57525', peng: 'be252720:57534', pi: 'b48ad311:58074' }, FPF = { duan: '27687046:35837', fu: '732c1061:35166', peng: '30e17929:35175', pi: '73f625f8:35715' };
+  const FP = { duan: 'e8f0da32:57850', fu: '49e3da1f:57215', peng: '2e9ebf97:57188', pi: 'c03d848e:57728' };
   for (const sk of Object.keys(KINDS)) {
     const K0 = KINDS[sk];
     const pNew = await open(browser, base, '&fx=0');
     const rNew = await twoCrafts(pNew, sk);
-    check('[12-4] ' + K0.name + '：同一串點擊（一成一敗）結算後的狀態指紋不變（DEV-FOLK 整份重錄 ' + FP[sk] + '；去掉 S.folk 與人名冊等＝改之前的 ' + FPF[sk] + '）', HREC(rNew.st) === FP[sk] && HREC(noFolk(rNew.st)) === FPF[sk], [HREC(rNew.st), HREC(noFolk(rNew.st))]);
+    check('[12-4] ' + K0.name + '：同一串點擊（一成一敗）結算後的狀態跟舊浮層（bp=0，UI2-f 拿掉前記下的指紋 ' + FP[sk] + '）完全相同', HREC(rNew.st) === FP[sk], HREC(rNew.st));
     const A = rNew.a, B = rNew.b;
     const failOk = sk === 'fu' ? B && B.out && B.out.name === '廢符' && !B.rid : B && B.ruined;
     check('[6.4] ' + K0.name + '：HOOKS.lastCraft 記了技能、器具、投料、' + '引、工法、成品；第二次確實失敗（' + (sk === 'fu' ? '廢符' : '打壞類') + '）', A && A.sk === sk && A.station && A.station.src === 'bld' && A.input.length && A.lead && A.method && A.out && A.out.name && !A.ruined && A.n + 1 === B.n && failOk, { a: A && [A.sk, A.out && A.out.name, A.ruined, A.rid], b: B && [B.out && B.out.name, B.ruined, B.rid] });

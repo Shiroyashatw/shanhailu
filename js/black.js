@@ -571,7 +571,8 @@ window.SHL_BLACK = (function () {
     let h = '';
     if (st.loc === 'duyin') h += sb('alley', STR.houxiang, STR.houxiangNote);
     if (C.STEAL.towns.includes(st.loc)) {
-      const done = !(window.SHL_TOWNSFOLK && window.SHL_TOWNSFOLK.anyPurse());   // DEV-FOLK：街上每個人每天一次；這顆鈕找一個還沒下過手的路人
+      X();   // 原本這裡就讀 X().stole（S.black 在第一次畫鎮上時建好），照舊建，存檔欄位的順序不變
+      const done = !(window.SHL_TOWNSFOLK && window.SHL_TOWNSFOLK.anyPurse());   // DEV-FOLK：街上每個人每天一次；這顆鈕找一個還沒下過手的路人（只看已經在街上的人，不補人）
       h += sb('pick', STR.pick + ' ' + pct(stealP(false)) + '%', done ? D.FOLK.STR.noPurse : D.FOLK.STR.pickNote, done);
       if (drugN() && !done) h += sb('pickDrug', STR.pickDrug, STR.pickDrugNote);
     }

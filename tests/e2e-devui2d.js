@@ -258,41 +258,39 @@ async function open(browser, base, qs) {
   // guide.h 是門路的「看見」、guide.dot 是「有新的」紅點：新面板要點開暗處才看得見偷東西（定案二十 10），另比
   // DEV-WILD-b：主打在第一次換日時補上 S.wild.flag（連帶補出空的 S.wild）——指紋錄的是那之前的存檔，主打這一塊另由 tests/e2e-devwild.js 驗
   const SNAP = `const o = JSON.parse(JSON.stringify(S)); delete o.say; delete o.trade; delete o.meta; delete o.guide.h; delete o.guide.dot; if (o.wild) { delete o.wild.flag; const w = o.wild; if (!Object.keys(w.seen).length && !Object.keys(w.found).length && !Object.keys(w.cap).length && !w.opened) delete o.wild; } return JSON.stringify(o);`;
-  // DEV-FOLK：街上的人都有名有姓（補成居民）、S.folk 記當天名單：去掉 S.folk、孩子 ch、人名冊、人口帳、職位與紀事、人路（人事只留關係 rel）的指紋，跟改之前（5464d69）量的比
-  const SNAPF = SNAP.replace('return JSON.stringify(o);', 'delete o.folk; delete o.ch; delete o.world.people; o.world.np = { rel: o.world.np.rel }; delete o.world.chron; delete o.world.renlu; return JSON.stringify(o);');   // renlu：青樓記的人是 pid，補了人之後序號往後挪（qlw [56,57,58]→[59,60,61]）
   const HEARD = `return Object.keys(S.guide.h).sort();`;
-  const CASES = [ // [類型, 建築, 時, 準備, 要點的（卡）, 要點的鈕, 整份指紋（DEV-FOLK 重錄）, 去掉人事那幾份的指紋（改之前 5464d69 量的）]
-    ['market', 'hy_market', 10, '', ['bp-card-shop'], ['shop-0', 'btn-buy'], 'e1c7ad06:56542', '181b1eaa:34180'],
-    ['bone', 'sg_tent', 10, '', ['bp-card-stay'], ['svc-lodge'], '55338108:56883', '028b974c:34520'],
-    ['apoth', 'dy_apoth', 10, '', ['bp-card-shop'], ['shop-0', 'btn-buy'], '20f8193e:58570', '27bd3b9e:34779'],
-    ['medic', 'px_medic', 10, 'S.hp = Math.max(1, S.hp - 20)', ['bp-card-heal'], ['svc-heal'], 'd51f6523:59532', '50737284:34975'],
-    ['smith', 'dy_smith', 10, '', ['bp-card-shop'], ['shop-1', 'btn-buy'], '8ec9eaa9:59656', 'c0e11f9b:35058'],
-    ['leather', 'hy_leather', 10, '', ['bp-card-shop'], ['shop-0', 'btn-buy'], '68406e64:59910', 'f17cd2f1:35283'],
-    ['inn', 'hy_inn', 20, '', ['bp-card-stay'], ['inn-rest'], '7eead988:61305', '2f8a1a8d:36626'],
-    ['tea', 'yz_tea', 10, 'S.fatigue = 40', ['bp-card-stay'], ['svc-tea'], '5cbbab22:61527', 'db72db38:36833'],
-    ['board', 'hy_board', 10, '', [], ['@bounty'], '5f292335:61716', '994ad4b5:36943'],
-    ['shrine', 'hy_shrine', 10, 'give("incense", 1)', ['bp-card-pray'], ['svc-offer'], '84a2c269:61880', '546b335f:37079'],
-    ['tower', 'dy_tower', 10, '', [], ['svc-look'], '6dd8dff3:61988', '38a6fcab:37160'],
-    ['drill', 'px_drill', 10, '', [], ['drill-dao'], '62c312c7:62143', '8495f06d:37300'],
-    ['crow', 'yc_nest', 10, 'S.codex.push(Object.keys(G.LORE().CODEX).find((k) => !S.codex.includes(k)))', ['bp-card-hear'], ['svc-report'], 'f63b33fc:62532', '5e7e8459:37661'],
-    ['dice', 'hx_dice', 22, '', [], ['casino-slot'], '2234f81d:62862', 'ab7b24e3:37963'],
-    ['den', 'luzhang_0', 10, '', [], ['bp-card-guild'], '6b508cdf:62944', '94b4cf85:38045'],
-    ['qinglou', 'houxiang_4', 22, '', [], ['ql-ask'], 'a3c4da09:63831', '0902ff88:38086'],
+  const CASES = [ // [類型, 建築, 時, 準備, 要點的（卡）, 要點的鈕, 舊面板記下的指紋]
+    ['market', 'hy_market', 10, '', ['bp-card-shop'], ['shop-0', 'btn-buy'], 'adcbb6ab:56196'],
+    ['bone', 'sg_tent', 10, '', ['bp-card-stay'], ['svc-lodge'], '1f0079a5:56536'],
+    ['apoth', 'dy_apoth', 10, '', ['bp-card-shop'], ['shop-0', 'btn-buy'], 'c7d63dc4:58223'],
+    ['medic', 'px_medic', 10, 'S.hp = Math.max(1, S.hp - 20)', ['bp-card-heal'], ['svc-heal'], '31716d3f:58615'],
+    ['smith', 'dy_smith', 10, '', ['bp-card-shop'], ['shop-1', 'btn-buy'], '843d3b5c:58739'],
+    ['leather', 'hy_leather', 10, '', ['bp-card-shop'], ['shop-0', 'btn-buy'], '9d385956:58993'],
+    ['inn', 'hy_inn', 20, '', ['bp-card-stay'], ['inn-rest'], '59debf32:60388'],
+    ['tea', 'yz_tea', 10, 'S.fatigue = 40', ['bp-card-stay'], ['svc-tea'], '44bf1b0b:60610'],
+    ['board', 'hy_board', 10, '', [], ['@bounty'], 'adbd254e:60762'],
+    ['shrine', 'hy_shrine', 10, 'give("incense", 1)', ['bp-card-pray'], ['svc-offer'], '36dc6c51:60962'],
+    ['tower', 'dy_tower', 10, '', [], ['svc-look'], '8dd964ae:61070'],
+    ['drill', 'px_drill', 10, '', [], ['drill-dao'], '03d93b95:61225'],
+    ['crow', 'yc_nest', 10, 'S.codex.push(Object.keys(G.LORE().CODEX).find((k) => !S.codex.includes(k)))', ['bp-card-hear'], ['svc-report'], 'c19b9c6a:61614'],
+    ['dice', 'hx_dice', 22, '', [], ['casino-slot'], '7a226fad:61944'],
+    ['den', 'luzhang_0', 10, '', [], ['bp-card-guild'], '86f8d949:62026'],
+    ['qinglou', 'houxiang_4', 22, '', [], ['ql-ask'], 'ce8ae067:62913'],
   ];
   // 合併 v2 那條線（拿掉說書人、乞兒；S.listed 多記裝備列）以後存檔變了，舊面板已拿掉無法再算：CASES 最後一欄的期望值重錄，只防之後的回歸
   const same = [];
-  for (const [type, bid, hh, prep, cardsNew, both, want, wantF] of CASES) {
+  for (const [type, bid, hh, prep, cardsNew, both, want] of CASES) {
     await ev(pNew, `G.setOverlay(null); go('${bid}', 10, ${hh}); ${prep}; K.commit(); return 1;`);
     for (const t of cardsNew) await click(pNew, t);
     for (const t of both) {
       if (t === '@bounty') { const id = await ev(pNew, `return Array.from(document.querySelectorAll('[data-testid^="bounty-"]')).map((e) => e.getAttribute('data-testid'))[0];`); await click(pNew, id); continue; }
       await click(pNew, t);
     }
-    const fp = HREC(await ev(pNew, SNAP)), fpF = HREC(await ev(pNew, SNAPF));
-    same.push({ type, bid, same: fp === want && fpF === wantF, fp, fpF });
+    const fp = HREC(await ev(pNew, SNAP));
+    same.push({ type, bid, same: fp === want, fp });
   }
   const hN = await ev(pNew, HEARD);
-  check('[驗收 4] 16 種類型各一棟、同一個種子各做一件代表性的事：結算後 G.state 的指紋不變（DEV-FOLK：整份重錄；去掉 S.folk 與人事那幾份跟改之前一樣；門路的「看見」另比）', same.every((x) => x.same), same.filter((x) => !x.same).concat([{ n: same.length }]));
+  check('[驗收 4] 16 種類型各一棟、同一個種子各做一件代表性的事：結算後 G.state 跟舊面板（bp=0，UI2-f 拿掉前記下的指紋）相同（門路的「看見」另比）', same.every((x) => x.same), same.filter((x) => !x.same).concat([{ n: same.length }]));
   check('[定案二十 10] 門路「看見」：比舊面板只少了偷東西（an_steal；舊面板一進店就在標頭，新面板在暗處子頁）', JSON.stringify(hN) === '["an_bj","jun_tiger","lie_skin","live_bed","roam_board","roam_crow","shang_peddler"]', hN);
   const did = await ev(pNew, `return { silver: S.silver, log: S.log.slice(-2).map((l) => l.text) };`);
   check('[驗收 4] 真的做了事（銀兩有動、日誌有字）', did.silver < 3000 && did.log.length === 2, did);
