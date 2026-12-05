@@ -13,6 +13,18 @@
 
 不做：斜視角與立體場景；新圖；新的野外地點。
 
+### 0.1 前兩包已經有的（接著用，不要另做）
+
+- `js/wild_data.js`：`D.WILD.LOCS[地點]`（`stay`／`spawns`／`skill`／`points`／`shops`／`flag`）、`D.WILD.N`（數字，主打在 `N.flag`）、`D.WILD.STR`。
+- `js/wild.js`（`window.SHL_WILD`）：本地貨收價與每日上限（`buyMult`／`isLocal`／`capQty`／`afterSell`／`shopNote`）、主打的輪轉與級別（`S.wild.flag`，掛 `time.newDay`）、事件視窗（`S.event`，用 `K.ext('wild')` 接）、戰果（掛 `combat.win`）、知道與否（掛 `bld.enter`）、場景上的點（`wildHtml`）、地圖記號（`mapMarks`，`js/ui_world.js` 的共用疊層，已能帶不同標籤）、風物頁（`journalHtml`）、大商隊。
+- 每日收購上限只算本地貨。任何店架上有賣的東西不算本地貨（`localOf`）。
+- 主打的東西：獸王牙 `king_fang`、霧心芝 `wu_xin_zhi`、神骨碎片 `bone_relic`；商隊賣青銅藥爐、古方殘頁、蛇蛻、獸膽、血苔。
+- `tests/e2e-devui2d.js` 的狀態指紋不算 `S.wild.flag`；這一包在 `S.wild` 加的欄位如果在「還沒碰任何分店」時就會出現，那支測試要同樣處理。
+
+### 0.2 b 期審查後要順手修的一件事
+
+- 立體場景（不是 webdriver、斜視角關掉時的預設畫面，`js/ui_local3d*.js`）裡，主打的點是一塊透明的可點區域，看不到東西。這一包的事件點也會一樣。做最小的補法：在那個可點區域上放一塊看得到的字牌（主打或事件的名字），不做立體模型。只准動 `js/ui_local3d*.js` 裡最少的地方或 `css/wild.css`；`js/stage3d_*.js` 不動。像素畫面照舊。
+
 ## 1. 好感（SPEC-WILD 4.5）
 
 - 用既有的地方好感（`js/favor.js`、`js/favor_data.js`）。藥農棚 `yj15`、水寨 `fz06` 已經有；其餘分店各加一筆 `D.FAVOR.PLACES`（`site` 指到點位、`parent` 照所在的野外地點最近的鎮；沼蠱草棚、馴獸棚、黑攤不傳給上層鎮——查 `PARENT_SHARE` 怎麼關，沒有就加一個欄位）。小祠自己一條。
