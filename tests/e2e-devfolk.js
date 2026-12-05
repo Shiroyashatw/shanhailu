@@ -115,7 +115,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const want7 = await ev(page, `const o = FO.who(${JSON.stringify(pk)}), b = BK.stealP(false); return { known: FO.known(o), base: Math.round(Math.min(D.FOLK.P_CAP, b) * 100), mul: Math.round(Math.min(D.FOLK.P_CAP, b * FO.pMul(o)) * 100), pm: FO.pMul(o), purse: (FO.bag(o).find((r) => r.rk === 'purse') || {}).silver, item: (FO.bag(o).find((r) => r.rk !== 'purse') || {}).k, iname: ((D.ITEMS[(FO.bag(o).find((r) => r.rk !== 'purse') || {}).k] || {}).name) };`);
   const tI = want7.item ? await hov(want7.item) : null, tP = want7.purse !== undefined ? await hov('purse') : null;
   check('驗收7（in2）滑鼠移到格子上：出物品說明（名稱、說明）；最下面「點一下：偷（成功 N%）」；沒搭過話＝基本成功率；不出 1280×720', (!want7.item || (tI && tI.name === want7.iname && tI.inView)) && (tI || tP) && (tI || tP).steal === '點一下：偷（成功 ' + (want7.known ? want7.mul : want7.base) + '%）', { want7, tI, tP });
-  check('驗收7（in2）錢袋那一格：說明寫「錢袋（癟的／尋常／鼓鼓的）」，不寫確切數目', !tP || (/^錢袋（(癟的|尋常|鼓鼓的)）/.test(tP.text) && !tP.text.includes(String(want7.purse))), { tP, silver: want7.purse });
+  check('驗收7（in2）錢袋那一格：說明寫「錢袋（癟的／尋常／鼓鼓的）」，不寫確切數目', !tP || (/^錢袋（(癟的|尋常|鼓鼓的)）$/.test(tP.name) && tP.text === tP.name + tP.steal), { tP, silver: want7.purse });
   await shot(page, 'devart4in2-08-bag-tip');
   await ev(page, `FO.talk(${JSON.stringify(pk)}); return true;`); await page.waitForTimeout(60);
   const tK = await hov(want7.item || 'purse');
