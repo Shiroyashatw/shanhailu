@@ -3,6 +3,7 @@
  * 任何失敗（沒有 AudioContext、fetch 404、包壞、解碼失敗）都靜默略過，遊戲照常。?audio=0＝整個關掉（不載包、不建 AudioContext）。 */
 window.SHL_AUDIO = (function () {
   'use strict';
+  if (typeof document === 'undefined') return null; // tools/sim_pit.js、sim_evil.js 在 Node 裡照 index.html 全部載入：沒有畫面就不做事
   const CFG = window.SHL_AUDIO_CONFIG, G = window.SHL, D = window.SHL_DATA, TM = window.SHL_TIME;
   const KEY = 'shl-audio', XOR = 'shanhailu-bgm-v1';
   const OFF = /[?&]audio=0(&|$)/.test(location.search);
