@@ -143,7 +143,7 @@ async function open(browser, base, qs) {
   check('[5.2] crow＝打聽（回報、問天、辨傳聞）、學藝（鴉影）', L('yc_nest') === 'hear,learn', E.yc_nest);
   check('[5.2] medic（傷兵帳、鎮西破曉分營）＝治傷、藥爐、住宿', L('px_medic') === 'heal,bench:yao,stay' && L('zx_dawn') === 'heal,bench:yao,stay', [E.px_medic, E.zx_dawn]);
   check('[5.2] dice（夜裡）＝牌桌、搖錢匣、鬥坑、暗處；qinglou（九尾樓）只有一頁', L('hx_dice') === 'game:bj,game:slot,game:pit,dark' && L('houxiang_4') === 'ql' && E.houxiang_4.sub === 'ql', [E.hx_dice, E.houxiang_4]);
-  check('[4.2] den（守路棚、幫主屋）沒有自己的入口：行會、動靜做成卡', L('luzhang_0') === 'guild,dyn' && L('duanluwo_0') === 'guild,dyn', [E.luzhang_0, E.duanluwo_0]);
+  check('[4.2] den（守路棚、幫主屋）沒有自己的入口：行會、動靜做成卡（DEV-WILD-a：幫主屋另開「買賣」卡，沒引薦也能賣獸皮獸肉）', L('luzhang_0') === 'guild,dyn' && L('duanluwo_0') === 'shop,guild,dyn', [E.luzhang_0, E.duanluwo_0]);
 
   // 每種類型一張首頁截圖
   if (WANT_SHOTS) {

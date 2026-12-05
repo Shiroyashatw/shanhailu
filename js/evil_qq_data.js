@@ -10,9 +10,10 @@
   if (!D || !D.ROUTES || !D.ROUTES.qiongqi) return;
 
   // ================= 新地點：斷路幫窩（YJ-05，連野徑岔口 0.5 小時；不在任何管轄內＝窩裡躲的日子王法通緝照「離開管轄」淡掉） =================
-  if (D.SITES) D.SITES['YJ-05'] = { id: 'duanluwo', look: 'hut', ic: 'n_site_hut', hidden: true, area: null, pack: 'DEV-EVIL-QQ', attach: { to: 'chakou' }, risk: '中',
+  if (D.SITES) D.SITES['YJ-05'] = { id: 'duanluwo', look: 'hut', ic: 'n_site_hut', area: null, // DEV-WILD-a：不再隱藏；S.known.duanluwo＝被引薦過（入夥、差事要引薦）
+    pack: 'DEV-EVIL-QQ', attach: { to: 'chakou' }, risk: '中',
     visit: '幾間木屋圍著一面獨眼旗。門口的人上下打量你，沒攔。',
-    svc: [{ type: 'den', name: '幫主屋', npc: { name: '幫主', title: '斷路幫' }, hours: [0, 1440] }] };
+    svc: [{ type: 'den', name: '幫主屋', npc: { name: '幫主', title: '斷路幫' }, hours: [0, 1440], buys: ['beast'] }] }; // DEV-WILD-a：沒引薦也能做點買賣：收獸皮獸肉（不擺貨架：存檔不多一家店，js/bp_data.js BY_ID 開「買賣」卡）
 
   D.QQ = {
     ENTRIES: ['duanluwo_0', 'luzhang_0'], DEN: 'duanluwo', GATE_AT: 'luzhang',

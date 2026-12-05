@@ -92,3 +92,42 @@ const f2 = (x) => (x === null || x === undefined || !isFinite(x) ? '—' : Math.
   console.log('\n## 8-3 雨後採集\n');
   console.log('「昨天下雨（雨、大雨）」的日子佔 ' + A.pct(rainy, n) + '%（200 種子 × 118 天）。青霧藥林＋野徑岔口共 ' + pts + ' 個藥叢點，每點上限 +1 → 一天多 ' + pts + ' 次採集（每次 1–2 份，止血草收購 3.45 兩）≈ 多 ' + Math.round(pts * 1.5 * 3.45) + ' 兩，但也要多花 ' + pts + ' 小時。熱旱過後第一場雨隔天 ×2（一年最多一次）。');
 }
+
+// ---------- 第 4 部分：DEV-WILD-a 本地貨（分店收 ×1.3）：在哪裡買得到最便宜的價，拿去分店賣，賺不賺 ----------
+// 賣價照遊戲裡真的算（G.sellPrice：本地貨倍率、黑價、同店轉賣上限都在裡面），買價照第 2 部分的算法（店的標價 ÷ priceBonus）。
+{
+  const { G } = A.fresh(1205); const S = G.state, D = window.SHL_DATA, CD = window.SHL_CRAFT_DATA, K = G._k;
+  if (D.WILD) {
+    const offers = [];
+    Object.entries(D.BUILDINGS).forEach(([bid, B]) => (B.stock || []).concat(B.pool || [], B.fixed || [], (CD.SHOP && CD.SHOP[bid]) || []).forEach((r) => { if (!D.BASES[r[0]]) offers.push({ bid, B, k: r[0], price: r[1] }); }));
+    // priceBonus 1.00／1.15／1.40：講價 0／100、口才 10／10／35
+    const scen = [['priceBonus 1.00', 0, 10], ['priceBonus 1.15', 100, 10], ['priceBonus 1.40', 100, 35]];
+    console.log('\n## WILD-a 本地貨套利（任何店買得到的最低價 → 拿去分店賣，扣交易稅）\n');
+    console.log('| 情境 | 分店 | 本地貨 | 最便宜在哪買（價） | 分店實拿 | 一件賺 |'); console.log('| --- | --- | --- | --- | --- | --- |');
+    let bad = 0, rows = 0;
+    scen.forEach(([nm, yi, kou]) => {
+      S.prof.yi = { lv: yi, xp: 0 }; S.attr.kou = kou;
+      Object.keys(D.WILD.LOCS).forEach((loc) => Object.entries(D.WILD.LOCS[loc].shops || {}).forEach(([bid, sh]) => {
+        S.known.xunshou = S.known.gucao = S.known.duanluwo = false; // 沒引薦：量的是本地貨 ×1.3 這條（引薦後的黑價是既有的 DEV-DARK 規則，下面另列）
+        S.combat = null; S.townTab = null; K.enterNode(D.BUILDINGS[bid].place); G.setTab(bid);
+        sh.local.forEach((k) => { // 全部列（架上有賣的那幾樣規則上不算本地貨，照一般收價）
+          const it = { k, n: 1 }; if (D.ITEMS[k].grade) it.q = D.ITEMS[k].grade;
+          const got = G.sellPrice(it), net = got - G.tradeTax(got, true);
+          const bonus = Math.min(1.4, Math.max(0.7, 1 + yi * 0.0015 + (kou - 10) * 0.01));
+          const cand = offers.filter((o) => o.k === k).map((o) => ({ o, buy: Math.max(1, Math.round(o.price / bonus)) })).sort((a, b) => a.buy - b.buy)[0];
+          rows++;
+          if (!cand) return;
+          const gain = net - cand.buy;
+          if (gain > 0) bad++;
+          if (gain > 0 || nm === scen[0][0]) console.log('| ' + nm + ' | ' + D.BUILDINGS[bid].name + ' | ' + D.ITEMS[k].name + ' | ' + cand.o.B.name + '（' + cand.buy + '） | ' + net + ' | ' + gain + (gain > 0 ? ' ✗' : '') + ' |');
+        });
+      }));
+    });
+    // 參考：引薦過的黑買主（蠱母堂收毒藤、蛭腺；馴獸棚收活獸）照既有黑價，不算本項
+    S.prof.yi = { lv: 100, xp: 0 }; S.attr.kou = 10; S.known.gucao = true; S.combat = null; S.townTab = null; K.enterNode('gucao'); G.setTab('gucao_0');
+    const lg = G.sellPrice({ k: 'leech_gland', n: 1 }), lgBuy = offers.filter((o) => o.k === 'leech_gland').map((o) => Math.round(o.price / 1.15)).sort((a, b) => a - b)[0];
+    console.log('\n參考（不算本項）：引薦過的沼蠱草棚照蠱母堂的價（DEV-DARK 既有：都勻價 ×1.5，每日 6 件、記惡行）收蛭腺 ' + lg + ' 兩；priceBonus 1.15 時水寨貨棚賣 ' + lgBuy + ' 兩。');
+    console.log('\n本地貨 ' + rows + ' 筆（三個情境合計）；買得到又拿去分店賣會賺的：' + bad + ' 筆 → ' + (bad ? '不通過' : '通過（沒有任何一件買來拿去分店賣會賺）'));
+    console.log('（買不到的本地貨不列：只能自己採、獵、挖。分店另有每日收購上限，見 D.WILD.LOCS[地點].shops。）');
+  }
+}

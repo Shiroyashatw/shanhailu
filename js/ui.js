@@ -23,6 +23,7 @@
   const CSX = window.SHL_CASINO_UI || null; // DEV-CASINO 鬼市骰坊（js/ui_casino.js）：骰坊面板、牌桌浮層、牌桌按鍵
   const GDX = window.SHL_GUIDE || null; // DEV-GUIDE-a 引導與門路（js/guide.js）：記事「門路」頁與小點、建築裡上門的兩顆鈕、選單的引導三檔
   const GNX = window.SHL_GUIDE_NOW || null; // DEV-GUIDE-b 開局與里程碑（js/guide_now.js）：醒來面板、右欄「眼下」、墓誌銘「一生走過的路」
+  const WLX = window.SHL_WILD || null; // DEV-WILD-a 野外特產（js/wild.js）：記事「風物」頁、分店的本地貨與今日收購上限、要引薦的那一行
   const FEELX = window.SHL_FEEL || null; // DEV-FEEL 回饋與警示（js/feel.js）：右欄條與牌的警示級、委託達成標記、墓誌銘的死因說明、危險行動的確認框
   const STX = window.SHL_SITES || null; // DEV-NODE 地點模板（js/sites.js）：野外畫面的建築列與「看」的按鈕
   const BPX = window.SHL_BP || null; // DEV-UI2-a 建築面板的新版面（js/ui_bp.js）：所有建築都畫三段式（UI2-f 拿掉舊面板）
@@ -718,7 +719,7 @@
     h += '</div>';
     // DEV-NODE：小攤可以不收（窯工棚戶）、只收某幾樣（沼民水寨只收沼鐵）、或自訂收購倍率（藥農棚 ×0.9）
     const what = buyWhat(B);
-    h += '<div class="ttl" style="left:0;top:128px">收購（你的貨）・' + what + '</div>';
+    h += '<div class="ttl" style="left:0;top:128px">收購（你的貨）・' + what + (WLX ? WLX.shopNote(S.townTab) + WLX.lockHtml(S.townTab) : '') + '</div>'; // DEV-WILD-a：本地貨、今天還收多少；要引薦的那一行
     let n = 0;
     S.pack.forEach((it, i) => {
       if (!it || n >= 18) return;
@@ -1196,7 +1197,7 @@
       h += '<h2>日誌</h2><div class="olog">' + S.log.slice().reverse().map((l) => '<div class="' + l.cls + '">' + G.fmtClock(l.t) + '・第 ' + G.dayOf(l.t) + ' 日　' + esc(l.text) + '</div>').join('') + '</div>';
     } else if (S.overlay === 'journal') {
       const tab = S.journalTab || 'quest'; const day = G.dayOf(S.t); const L = G.LORE(); const dexOn = /^dex/.test(tab); // DEV-GUIDE-a：藥典、食單、兵譜、皮譜、符譜併成一頁「圖譜」（dex＝藥典、dex_<技能>＝其他）
-      h += '<h2>記事</h2><div class="jtabs">' + [['quest', '委託 ' + G.activeQuests().length], ['rumor', '傳聞 ' + S.rumors.length]].concat(GDX ? [['way', GDX.tabName()]] : []).concat([['codex', '見聞錄 ' + S.codex.length + '/' + Object.keys(L.CODEX).length], ['dex', '圖譜']]).concat(SKX ? [['sick', SKX.tabName()]] : []).concat(NPX ? [['npc', NPX.tabName()]] : []).concat(FVX ? [['favor', FVX.tabName()]] : []).map(([k, n]) => '<button class="' + (tab === k || (k === 'dex' && dexOn) ? 'on' : '') + '" data-a="journal" data-v="' + k + '" data-testid="jtab-' + k + '">' + n + '</button>').join('') + '</div><div class="jbody">';
+      h += '<h2>記事</h2><div class="jtabs">' + [['quest', '委託 ' + G.activeQuests().length], ['rumor', '傳聞 ' + S.rumors.length]].concat(GDX ? [['way', GDX.tabName()]] : []).concat([['codex', '見聞錄 ' + S.codex.length + '/' + Object.keys(L.CODEX).length], ['dex', '圖譜']]).concat(SKX ? [['sick', SKX.tabName()]] : []).concat(NPX ? [['npc', NPX.tabName()]] : []).concat(FVX ? [['favor', FVX.tabName()]] : []).concat(WLX ? [['wild', WLX.tabName()]] : []).map(([k, n]) => '<button class="' + (tab === k || (k === 'dex' && dexOn) ? 'on' : '') + '" data-a="journal" data-v="' + k + '" data-testid="jtab-' + k + '">' + n + '</button>').join('') + '</div><div class="jbody">';
       if (tab === 'quest') {
         const list = G.activeQuests();
         if (!list.length) h += '<p class="sub">手上沒有委託。到城鎮的委託板接榜，或和街上的人聊聊。</p>';
@@ -1215,6 +1216,8 @@
         h += SKX.journalHtml(S); // DEV-SICK：記事的「病」頁
       } else if (tab === 'npc' && NPX) {
         h += (NPX.relHtml ? NPX.relHtml(S) : '') + NPX.journalHtml(S); // DEV-NPC：世間誌；DEV-NPC-B1：人情簿放在同一頁最上面（分頁列已滿，多一個分頁會擠到下一行）
+      } else if (tab === 'wild' && WLX) {
+        h += WLX.journalHtml(); // DEV-WILD-a：風物冊
       } else if (tab === 'favor' && FVX) {
         h += (FMX ? FMX.journalHtml(S) : '') + FVX.journalHtml(S); // DEV-FAVOR：記事「地方」頁；DEV-FAME-a：名聲放在同一頁最上面（分頁列已滿）
       } else {

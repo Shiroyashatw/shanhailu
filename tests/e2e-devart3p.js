@@ -128,9 +128,9 @@ const redFrac = (page) => page.evaluate(() => {
   check('有亮環的可互動物件，可點範圍 ≥ 56×56px', bad.size.length === 0, bad.size);
   const objOk = await (async () => { const out = {}; for (const id of Object.keys(OBJS)) { await at(pg, id, 10, 'clear', 1); out[id] = await pg.evaluate((ts) => ts.map((t) => { const e = document.querySelector('[data-testid="' + t + '"]'), o = e && window.SHL_LOCAL3D._hit.probe(e.dataset.o3); return [t, !!e && !!o && o.ring, e && e.dataset.o3for]; }), OBJS[id]); } return out; })();
   check('蹄痕＝看蹄痕、獵棚與馴獸棚門口＝進去、霧牆＝看霧牆：腳下有亮環、點了＝原本那顆按鈕', Object.values(objOk).every((L) => L.every((q) => q[1] && q[2])), objOk);
-  // 馴獸棚：不知道時岩後是空的（沒有柵、沒有獸、沒有名牌與點擊框）
+  // 馴獸棚：DEV-WILD-a 起不再隱藏（G.known 一直認），沒被引薦時岩後也畫木柵、柵裡的獸、名牌與點擊框
   const xun0 = await pg.evaluate(() => { const S = window.SHL.state; delete S.known.xunshou; S.loc = 'kugu'; S.scene = 'wild'; window.SHL._k.emit(); const W = window.SHL_LOCAL3D._x.cur().W, k = window.SHL_LOCAL3D._kit.state(); const r = { pen: W.timed[0].visible, beast: 'beast' in k.groups, spot: !!document.querySelector('[data-testid=spot-xunshou],[data-testid=o3-spot-xunshou]') }; S.known.xunshou = true; window.SHL._k.emit(); const k2 = window.SHL_LOCAL3D._kit.state(); r.pen2 = W.timed[0].visible; r.beast2 = 'beast' in k2.groups; return r; });
-  check('馴獸棚（隱）：不知道時岩後是空的；知道了才畫木柵、柵裡的獸', !xun0.pen && !xun0.beast && !xun0.spot && xun0.pen2 && xun0.beast2, xun0);
+  check('馴獸棚（DEV-WILD-a 不再隱藏）：沒被引薦時岩後也有木柵、柵裡的獸、名牌；引薦後照舊', xun0.pen && xun0.beast && xun0.spot && xun0.pen2 && xun0.beast2, xun0);
 
   // ===== 3. 結算跟不帶 art=3 相同 =====
   const pa = await ctx.newPage(); watch(pa);

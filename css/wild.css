@@ -1,0 +1,8 @@
+/* 《山海錄》DEV-WILD-a：世界地圖野外地點旁的「當季」小記號（js/ui_world.js L.wild）；滑過或點一下（取得焦點）看是哪幾樣 */
+.wwild { position: absolute; height: 16px; line-height: 14px; padding: 0 3px; box-sizing: border-box; background: rgba(16, 15, 12, .92); border: 1px solid #7fb37a; color: #9fd39a; font-size: 10px; font-weight: 700; text-align: center; white-space: nowrap; z-index: 4; cursor: help; outline: none; }
+.wwild .wwtip { display: none; position: absolute; left: 0; top: 17px; padding: 2px 6px; background: rgba(16, 15, 12, .96); border: 1px solid #7fb37a; color: #e8e0cc; font-weight: 400; font-size: 11px; line-height: 16px; white-space: nowrap; z-index: 6; }
+.wwild .wwtip.l { left: auto; right: 0; }
+.wwild:hover .wwtip, .wwild:focus .wwtip { display: block; }
+/* 記事「風物」頁：一格一個地點，長的提示句要折行 */
+.jrow.wildrow > div { flex: 1; min-width: 0; }
+.jrow.wildrow p, .jrow.wildrow p span { white-space: normal; }

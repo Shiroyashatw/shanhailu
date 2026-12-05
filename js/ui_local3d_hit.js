@@ -301,6 +301,7 @@
     if (x >= d.x + d.w || x + w <= d.x || y >= dB || y + h <= d.y) return;
     e.style.top = px(dB); e.style.height = px(Math.max(0, y + h - dB));
   }
+  function past(slots, j) { const L = slots[slots.length - 1], P = slots[slots.length - 2] || [L[0] - 1, L[1]], n = j - slots.length + 1, dx = L[0] - P[0], dy = L[1] - P[1], d = Math.hypot(dx, dy) || 1; return [L[0] + (dy / d) * 1.9 * n, L[1] - (dx / d) * 1.9 * n]; }
   function ringAt(st, j) { const a = 2.4 + j * 0.95; return [st[0] + Math.cos(a) * 2.6, st[1] + 1.2 - Math.abs(Math.sin(a)) * 1.6]; }
   const woodN = () => { const g = G(); return g && g.countItem ? g.countItem('wood') + g.countItem('wood_wet') : 0; };
 
@@ -343,7 +344,7 @@
       el.querySelectorAll('.gpt[data-a=gpt]').forEach((e) => {
         const id = e.getAttribute('data-v'), p = pts.find((x) => x.id === id); if (!p) return;
         const kind = p.kind, key = loc + ':' + id + ':' + (p.item || p.enemy), slots = I[kind] || [], j = used[kind]++;
-        const at = slots[j] || ringAt(st, j + (kind === 'herb' ? 3 : kind === 'track' ? 5 : 0));
+        const at = slots[j] || (slots.length && kind === 'herb' ? past(slots, j) : ringAt(st, j + (kind === 'herb' ? 3 : kind === 'track' ? 5 : 0))); // DEV-WILD-a：藥叢點比擺設表多（岔口路邊、時令草）時，接在最後一格後面往外排，不繞回站位附近
         let o = H.objs[key];
         if (!o) { const mx = Math.max(p.max, ns.pts[id] || 0); o = kind === 'ore' ? vein(W, p.item, mx, at, id.length * 13 + j * 7 + 5) : kind === 'herb' ? bush(W, mx, at, j * 11 + 3) : prints(W, at, false); grow(o, I.scale); o.key = key; o.pid = id; o.kind = kind; H.objs[key] = o; }
         const left = ns.pts[id] || 0;

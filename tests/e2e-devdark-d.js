@@ -85,8 +85,8 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
 
   // ================= [d-16] 馴獸棚、盟規、記仇 =================
   const d16 = await ev(page, `reset(); noon(); const o = {};
-    o.hidden = !G.known('xunshou');
     ['live_wolf', 'live_boar', 'live_redboar', 'live_wolf'].forEach((k) => K.addItem({ k, n: 1 }));
+    o.hidden = G.known('xunshou') && !S.known.xunshou; inB('xunshou', 'xunshou_0'); o.hidden = o.hidden && G.sellPrice(S.pack[slot('live_wolf')]) === 0; // DEV-WILD-a：地圖上一直有，沒引薦不收活獸
     S.known.xunshou = true; inB('xunshou', 'xunshou_0');
     o.p = ['live_wolf', 'live_boar', 'live_redboar'].map((k) => G.sellPrice(S.pack[slot(k)])).join(',');
     o.trap = G.shopRows().find((r) => r.it.k === 'trap'); o.trapP = o.trap && G.buyPrice(o.trap); delete o.trap;
@@ -99,7 +99,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
     // 不是盟員：善惡照算，不除名
     reset(); noon(); K.addItem({ k: 'live_wolf', n: 1 }); S.known.xunshou = true; inB('xunshou', 'xunshou_0'); wAs(0.01); G.sell(slot('live_wolf'), 1); wReset(); o.outsider = !S.dark.grudge.shanlie && S.karma.k < 0;
     return o;`);
-  check('[d-16] 馴獸棚要引薦才在地圖上；收籠中獸 36／54／160、每日 2 頭；中惡 sell_live、流向 live、記合獸門引薦旗標；捕獸夾賣 10 兩；不收獸皮', d16.hidden && d16.p === '36,54,160' && d16.dk < 0 && d16.intro && d16.live === 1 && d16.full && d16.trapP === 10 && d16.hide === 0, d16);
+  check('[d-16] 馴獸棚要引薦才收活獸（DEV-WILD-a：地點一直在地圖上）；收籠中獸 36／54／160、每日 2 頭；中惡 sell_live、流向 live、記合獸門引薦旗標；捕獸夾賣 10 兩；不收獸皮', d16.hidden && d16.p === '36,54,160' && d16.dk < 0 && d16.intro && d16.live === 1 && d16.full && d16.trapP === 10 && d16.hide === 0, d16);
   check('[d-16] 盟員賣活獸被同行檢舉（0.15）就除名（sl_live）、記仇 30 日；不是盟員只算善惡', d16.rank === -1 && d16.hist === 'sl_live' && d16.grudge === 30 && d16.outsider, d16);
 
   const d16b = await ev(page, `const o = {}; reset(); noon(10); member('shanlie', 0); R.breakRule('shanlie', 'sl_live', 'eye');
@@ -159,19 +159,19 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   // ================= [第 6 節] 兩個新點怎麼解開 =================
   const open6 = await ev(page, `reset(); noon(); const o = {};
     // 黑攤成交 3 次：攤主引薦
-    BK.X().stats.stall = 3; inB('heitan', 'heitan_0'); K.addItem({ k: 'hide', n: 1 }); BK.X().stats.stall = 2; K.addItem({ k: 'salt', n: 1, mark: { o: 'star', day: 1, c: 'rob' } }); G.sell(slot('salt'), 1); o.stall = G.known('xunshou') && /馴獸棚/.test(lastLog(3));
+    BK.X().stats.stall = 3; inB('heitan', 'heitan_0'); K.addItem({ k: 'hide', n: 1 }); BK.X().stats.stall = 2; K.addItem({ k: 'salt', n: 1, mark: { o: 'star', day: 1, c: 'rob' } }); G.sell(slot('salt'), 1); o.stall = !!S.known.xunshou && /馴獸棚/.test(lastLog(3)); // DEV-WILD-a：S.known.xunshou＝被引薦過
     // 黑水聲望 10：換日時
-    reset(); noon(); BK.X().rep = 10; newDay(G.dayOf(S.t) + 1); o.rep = G.known('xunshou');
+    reset(); noon(); BK.X().rep = 10; newDay(G.dayOf(S.t) + 1); o.rep = !!S.known.xunshou;
     // 獸巢事件「助合獸門活捉」
-    reset(); noon(); K.gameEvent('dyn.ev.end', { key: 'fac_hunt_den', result: 'catch' }); o.hes = G.known('xunshou');
+    reset(); noon(); K.gameEvent('dyn.ev.end', { key: 'fac_hunt_den', result: 'catch' }); o.hes = !!S.known.xunshou;
     // 沼蠱草棚：沼民水寨竹樓打聽〈沼蠱師〉
-    reset(); noon(); o.gHidden = !G.known('gucao'); inB('fz06', 'fz06_1'); const a = acts('fz06_1').find((x) => x.k === 'dk_gumu'); const s0 = S.silver; a.run();
-    o.gucao = G.known('gucao') && S.silver < s0 && S.dark.intro.gumu; o.gone = !acts('fz06_1').some((x) => x.k === 'dk_gumu');
+    reset(); noon(); o.gHidden = !S.known.gucao && G.known('gucao'); inB('fz06', 'fz06_1'); const a = acts('fz06_1').find((x) => x.k === 'dk_gumu'); const s0 = S.silver; a.run();
+    o.gucao = !!S.known.gucao && S.silver < s0 && S.dark.intro.gumu; o.gone = !acts('fz06_1').some((x) => x.k === 'dk_gumu');
     // 草棚收毒藤（DEV-DARK-b 的買主 gucao_0）
     inB('gucao', 'gucao_0'); K.addItem({ k: 'vine_du', n: 1 }); o.vine = G.sellPrice(S.pack[slot('vine_du')]); o.vineWant = Math.floor(D.PRICES.duyin.vine_du * 1.5);
     return o;`);
-  check('[6] 馴獸棚：黑攤成交 3 次（攤主說一句）、黑水聲望 ≥ 10、獸巢事件助合獸門，三條都解得開', open6.stall && open6.rep && open6.hes, open6);
-  check('[6] 沼蠱草棚：在沼民水寨竹樓請酒打聽〈沼蠱師〉才出現；草棚照 DEV-DARK-b 的買主收毒藤（渡陰關行情 ×1.5）', open6.gHidden && open6.gucao && open6.gone && open6.vine === open6.vineWant, open6);
+  check('[6] 馴獸棚的引薦：黑攤成交 3 次（攤主說一句）、黑水聲望 ≥ 10、獸巢事件助合獸門，三條都解得開', open6.stall && open6.rep && open6.hes, open6);
+  check('[6] 沼蠱草棚：在沼民水寨竹樓請酒打聽〈沼蠱師〉才有引薦（DEV-WILD-a：地點一直在地圖上）；草棚照 DEV-DARK-b 的買主收毒藤（渡陰關行情 ×1.5）', open6.gHidden && open6.gucao && open6.gone && open6.vine === open6.vineWant, open6);
   await ui(page, `reset(); noon(); inB('fz06', 'fz06_1')`); await shot(page, 'devdark-d-04-fz06.png');
 
   // ================= [7.2] 流向 live：縫過的獸 =================

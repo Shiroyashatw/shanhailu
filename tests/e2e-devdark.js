@@ -158,8 +158,8 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   await shot(page, 'devdark-04-marks-pack.png');
 
   // ================= 兩個新點 =================
-  const s1 = await ev(page, `const a = D.NODES.xunshou, b = D.NODES.gucao; return { a: a && a.hidden && a.name, b: b && b.hidden && b.name, ea: D.EDGES.some((e) => (e.a === 'kugu' && e.b === 'xunshou') || (e.b === 'kugu' && e.a === 'xunshou')), eb: D.EDGES.some((e) => (e.a === 'fuzhao' && e.b === 'gucao') || (e.b === 'fuzhao' && e.a === 'gucao')), known: !!(S.known.xunshou || S.known.gucao), look: D.NODES.xunshou.look || D.SITES['SJ-06'].look };`);
-  check('[第 6 節] 兩個新點 SJ-06 馴獸棚、FZ-17 沼蠱草棚：hidden、接在枯骨獸徑與腐骨沼末端', s1.a === '馴獸棚' && s1.b === '沼蠱草棚' && s1.ea && s1.eb, s1); // DEV-DARK-d：解開接上了（前面 a-5 的獸巢事件「助合獸門」會解開馴獸棚），「還沒解開」改在 e2e-devdark-d [6] 測
+  const s1 = await ev(page, `const a = D.NODES.xunshou, b = D.NODES.gucao; return { a: a && !a.hidden && a.name, b: b && !b.hidden && b.name, /* DEV-WILD-a：不再隱藏 */ ea: D.EDGES.some((e) => (e.a === 'kugu' && e.b === 'xunshou') || (e.b === 'kugu' && e.a === 'xunshou')), eb: D.EDGES.some((e) => (e.a === 'fuzhao' && e.b === 'gucao') || (e.b === 'fuzhao' && e.a === 'gucao')), known: !!(S.known.xunshou || S.known.gucao), look: D.NODES.xunshou.look || D.SITES['SJ-06'].look };`);
+  check('[第 6 節] 兩個新點 SJ-06 馴獸棚、FZ-17 沼蠱草棚：接在枯骨獸徑與腐骨沼末端（DEV-WILD-a：不再隱藏，地圖上一直看得到）', s1.a === '馴獸棚' && s1.b === '沼蠱草棚' && s1.ea && s1.eb, s1); // DEV-DARK-d：解開接上了（前面 a-5 的獸巢事件「助合獸門」會解開馴獸棚），「還沒解開」改在 e2e-devdark-d [6] 測
 
   check('[全程] 沒有 console 錯誤', errs.length === 0, errs.slice(0, 5));
   await browser.close(); srv.close();

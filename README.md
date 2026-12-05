@@ -54,6 +54,7 @@
 - `js/route_leather.js`：皮匠行（SPEC-FAC 4.2；DEV-HUNT）：入會與三階、硝皮、皮架的階級限制、訂製差事、老師傅的良品保證與行囊版型
 - `js/craft_leather.js`：生活系統資料表「皮件」（SPEC-CRAFT-2 第 3 節；皮性、皮料、鞣料、生鞣／熟鞣、版型、新基底皮手套與裘衣）
 - `js/craft_fu.js`：生活系統資料表「製符」（SPEC-MAGIC v0.2 第 9.2 節；DEV-MAGIC-c）。符性六種、黃紙／朱砂／墨／符筆匣、窯神廟的符案與貨架、定魄／護身／歸途三張符譜；成品是帶強度與作者名的符紙（歸途符＝地城的 `scroll_back`）；熟練度「製符」放百工
+- `js/wild_data.js`、`js/wild.js`：野外地點的特產與分店（SPEC-WILD a 期；DEV-WILD-a）。一個地點一張表 `D.WILD.LOCS`：岔口、藥林、獸徑補齊四季的時令特產（車前草、霜苓、骨茸），礦石照挖礦熟練擲品級，追蹤 25／50／75 有一成到三成追到「大的」（皮肉往上一級），技藝到 50 才看得到的點（暗記、霧隱草、暗徑、鏽脈深段），岔口路邊撿無主包袱；分店收本地貨 ×1.3、同類非本地 ×0.9、每日收購上限；馴獸棚、沼蠱草棚、斷路幫窩不再隱藏，引薦只開收活獸、蠱母堂的價、入夥；世界地圖野外地點旁的「當季」、記事「風物」頁、走進野外地點的「今天這裡」。規則在 wild.js，game.js 只留掛點；沒載入時一切照舊
 - `js/sites_hunt.js`：DEV-HUNT 的地點（SJ-03 山獵盟獵棚）與鎮內點別名（GD-10 皮匠鋪）；在 sites_data.js 之後、sites.js 之前載入
 - `js/mil_data.js`、`js/mil.js`：從軍（SPEC-MIL；破曉軍團與白虎軍：軍階、入伍退伍、每 3 日當值與軍令、軍餉軍糧、制式裝備、守線、查貨、暗路四種、逃兵、抓丁、調防；只用 route.js 的公開接口與 game.js 的 `_k.ext` 掛點）
 - `js/sick_data.js`、`js/sick.js`、`css/sick.css`：生病與生吃（SPEC-SICK 第 1 節；五種病、抵抗、病程、對症看藥性與強度、看診、生吃；持續影響掛在 `Time.mod`，擲骰一律世界擲骰）
@@ -174,6 +175,7 @@ node tests/e2e-devdunc.js --shots  # DEV-DUN-c 地城的房間內容與回程（
 node tools/sim_dun.js 1000 400      # SPEC-DUN 第 15 節第 7 項：生成 1000 層的連通、主線、房道死路迴圈、走完一層的步數；第 4 項（DEV-DUN-b）：每種照明 400 趟的伏擊／先手比例、繞路少碰幾成、一趟的時間；DEV-DUN-c：一層各種格子的數量、陷阱觸發率與傷害、一趟的收入與時間、回程卷軸值不值
 node tests/e2e-devdund.js --shots  # DEV-DUN-d 現有地城搬遷、掉落重排、傳奇收緊（SPEC-DUN 第 13 節屬於 d 的條目；截圖到 docs/evidence/shots-devdund-1130/）
 node tests/e2e-devpit.js --shots   # DEV-ARENA-b 鬥坑（SPEC-ARENA 第 11 節 9–15＋scanList；截圖到 docs/evidence/shots-devarena-pit/）
+node tests/e2e-devwild.js --shots  # DEV-WILD-a 野外地點的特產、分店、地圖「當季」與風物冊（SPEC-WILD 第 11 節 a 期 7 條＋存檔相容；對照組擋掉 js/wild*.js；截圖到 docs/evidence/shots-devwild-1205/）
 node tools/sim_dun.js d 200         # SPEC-DUN 第 15 節第 1、2、3 項（DEV-DUN-d，tools/sim_dun_d.js）：戰鬥真的打，四座 × 三種玩家 × 全清／七成的死亡率、收入、時間、時薪、藥錢；大型深層的傳奇；撿骨師賭貨要買幾件
 ```
 需要 Node 與 `playwright`（Chromium）。

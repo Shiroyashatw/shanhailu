@@ -103,7 +103,8 @@ async function inkMean(page) {
 async function art0Hashes(browser, root) {
   const c0 = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
   const p0 = await c0.newPage();
-  await open(p0, root + '&fx=0&art=0');
+  // DEV-WILD-a：斷路幫窩不再隱藏、開局就畫在輿圖上；比對「畫法沒變」時照改之前把它藏回去（只動這一頁的資料，不存檔）
+  await open(p0, root + '&fx=0&art=0', '(() => { window.SHL_DATA.NODES.duanluwo.hidden = true; })()');
   const out = [];
   for (const [cx, cy, z] of [[160, 146, 12], [124, 131, 16], [181, 136, 32]]) {
     await setView(p0, cx, cy, z); await p0.mouse.move(1270, 715);
