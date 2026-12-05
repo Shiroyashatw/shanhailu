@@ -1,0 +1,212 @@
+{
+ "hy_board@21:00 進門畫面": {
+  "ring": false,
+  "small": "話 說話 榜 委託 ◇ 行會 鄉 地方 ⚑ 動靜 ⚖ 官府",
+  "head": "鎮衙 打烊・08:00 開門 回街上Esc"
+ },
+ "hy_board@21:00 第一層": "對話 服務 查看 下手",
+ "hy_board@21:00 第二層": [
+  {
+   "t": "下藥",
+   "off": false,
+   "hov": "下藥：關"
+  },
+  {
+   "t": "殺",
+   "off": true,
+   "hov": "殺：不能對他下手"
+  },
+  {
+   "t": "搶劫",
+   "off": true,
+   "hov": "搶劫：不能對他下手"
+  },
+  {
+   "t": "偷",
+   "off": true,
+   "hov": "偷：隔著櫃台，摸不到"
+  },
+  {
+   "t": "返回",
+   "off": false,
+   "hov": "返回 奚戈（里正）"
+  }
+ ],
+ "hy_board@21:00 夜標記": "夜",
+ "hy_board@21:00 npcb2 夜裡選項（SHL_PPL.acts ev-b2:night:*）": [],
+ "hy_board@21:00 截圖": "review/uid-v11/shots/n-hy_board-21-hand.png",
+ "hy_board@21:00 點「下藥」→ 確認條": null,
+ "hy_board@21:00 「下藥」點了之後": {
+  "lv": "hand",
+  "ev": null,
+  "log": [
+   480,
+   480
+  ]
+ },
+ "hy_board@21:00 第二層右鍵 → data-lv": "top",
+ "hy_board@23:00 進門畫面": {
+  "ring": false,
+  "small": "話 說話 榜 委託 ◇ 行會 鄉 地方 ⚑ 動靜 ⚖ 官府",
+  "head": "鎮衙 打烊・08:00 開門 回街上Esc"
+ },
+ "hy_board@23:00 第一層": "對話 服務 查看 下手",
+ "hy_board@23:00 第二層": [
+  {
+   "t": "下藥",
+   "off": false,
+   "hov": "夜裡上門・迷昏帶走"
+  },
+  {
+   "t": "殺",
+   "off": false,
+   "hov": "殺 奚戈（里正）"
+  },
+  {
+   "t": "搶劫",
+   "off": false,
+   "hov": "搶劫 奚戈（里正）"
+  },
+  {
+   "t": "偷",
+   "off": true,
+   "hov": "偷：隔著櫃台，摸不到"
+  },
+  {
+   "t": "返回",
+   "off": false,
+   "hov": "返回 奚戈（里正）"
+  }
+ ],
+ "hy_board@23:00 夜標記": "夜",
+ "hy_board@23:00 npcb2 夜裡選項（SHL_PPL.acts ev-b2:night:*）": [
+  "ev-b2:night:kill",
+  "ev-b2:night:till",
+  "ev-b2:night:drug"
+ ],
+ "hy_board@23:00 截圖": "review/uid-v11/shots/n-hy_board-23-hand.png",
+ "hy_board@23:00 點「下藥」→ 確認條": "下藥 奚戈？ 被發現會盤查 下藥 算了",
+ "hy_board@23:00 「下藥」確認條：右鍵後還在／Esc 後還在／環層": [
+  true,
+  false,
+  "hand"
+ ],
+ "hy_board@23:00 點「殺」→ 確認條": "殺 奚戈？ 被發現會盤查 殺 算了",
+ "hy_board@23:00 「殺」確認條：右鍵後還在／Esc 後還在／環層": [
+  true,
+  false,
+  "hand"
+ ],
+ "hy_board@23:00 點「搶劫」→ 確認條": "搶劫 奚戈？ 被發現會盤查 搶劫 算了",
+ "hy_board@23:00 「搶劫」確認條：右鍵後還在／Esc 後還在／環層": [
+  true,
+  false,
+  "hand"
+ ],
+ "hy_board@23:00 第二層右鍵 → data-lv": "top",
+ "hy_apoth@21:00 進門畫面": {
+  "ring": true,
+  "small": null,
+  "head": "回春藥鋪 打烊・07:00 開門 回街上Esc"
+ },
+ "hy_apoth@21:00 第一層": "對話 交易 服務 查看 下手",
+ "hy_apoth@21:00 第二層": [
+  {
+   "t": "下藥",
+   "off": false,
+   "hov": "下藥：關"
+  },
+  {
+   "t": "殺",
+   "off": true,
+   "hov": "殺：不能對他下手"
+  },
+  {
+   "t": "搶劫",
+   "off": true,
+   "hov": "搶劫：不能對他下手"
+  },
+  {
+   "t": "偷",
+   "off": true,
+   "hov": "偷：隔著櫃台，摸不到"
+  },
+  {
+   "t": "返回",
+   "off": false,
+   "hov": "返回 步津（回春藥鋪藥師）"
+  }
+ ],
+ "hy_apoth@21:00 夜標記": "夜",
+ "hy_apoth@21:00 npcb2 夜裡選項（SHL_PPL.acts ev-b2:night:*）": [],
+ "hy_apoth@21:00 截圖": "review/uid-v11/shots/n-hy_apoth-21-hand.png",
+ "hy_apoth@21:00 點「下藥」→ 確認條": null,
+ "hy_apoth@21:00 「下藥」點了之後": {
+  "lv": "hand",
+  "ev": null,
+  "log": [
+   480,
+   480
+  ]
+ },
+ "hy_apoth@21:00 第二層右鍵 → data-lv": "top",
+ "hy_apoth@23:00 進門畫面": {
+  "ring": true,
+  "small": null,
+  "head": "回春藥鋪 打烊・07:00 開門 回街上Esc"
+ },
+ "hy_apoth@23:00 第一層": "對話 交易 服務 查看 下手",
+ "hy_apoth@23:00 第二層": [
+  {
+   "t": "下藥",
+   "off": false,
+   "hov": "夜裡上門・迷昏帶走"
+  },
+  {
+   "t": "殺",
+   "off": false,
+   "hov": "殺 步津（回春藥鋪藥師）"
+  },
+  {
+   "t": "搶劫",
+   "off": false,
+   "hov": "搶劫 步津（回春藥鋪藥師）"
+  },
+  {
+   "t": "偷",
+   "off": true,
+   "hov": "偷：隔著櫃台，摸不到"
+  },
+  {
+   "t": "返回",
+   "off": false,
+   "hov": "返回 步津（回春藥鋪藥師）"
+  }
+ ],
+ "hy_apoth@23:00 夜標記": "夜",
+ "hy_apoth@23:00 npcb2 夜裡選項（SHL_PPL.acts ev-b2:night:*）": [
+  "ev-b2:night:kill",
+  "ev-b2:night:till",
+  "ev-b2:night:drug"
+ ],
+ "hy_apoth@23:00 截圖": "review/uid-v11/shots/n-hy_apoth-23-hand.png",
+ "hy_apoth@23:00 點「下藥」→ 確認條": "下藥 步津？ 被發現會盤查 下藥 算了",
+ "hy_apoth@23:00 「下藥」確認條：右鍵後還在／Esc 後還在／環層": [
+  true,
+  false,
+  "hand"
+ ],
+ "hy_apoth@23:00 點「殺」→ 確認條": "殺 步津？ 被發現會盤查 殺 算了",
+ "hy_apoth@23:00 「殺」確認條：右鍵後還在／Esc 後還在／環層": [
+  true,
+  false,
+  "hand"
+ ],
+ "hy_apoth@23:00 點「搶劫」→ 確認條": "搶劫 步津？ 被發現會盤查 搶劫 算了",
+ "hy_apoth@23:00 「搶劫」確認條：右鍵後還在／Esc 後還在／環層": [
+  true,
+  false,
+  "hand"
+ ],
+ "hy_apoth@23:00 第二層右鍵 → data-lv": "top"
+}

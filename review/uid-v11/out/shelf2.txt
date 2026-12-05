@@ -1,0 +1,5 @@
+看模式開 {"menu":true,"mode":"下手挑一樣","conf":false,"silver":60}
+看模式點 c0 後 {"menu":true,"mode":"下手挑一樣","conf":false,"silver":60}
+下手點 c0 後 {"menu":false,"conf":true,"silver":60}
+確認條按 Esc 一次後 {"menu":false,"conf":false,"silver":60}
+SHOT review/uid-v11/shots/e05-shelf-after-confirm-esc.png

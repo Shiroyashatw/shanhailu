@@ -1,0 +1,66 @@
+[shelf] 貨架預設 = {"name":"貨架 8 件","items":["iso-menu-mode:下手挑一樣","iso-menu-buy:跟掌櫃買買賣"],"cellsOff":[false,false,false,false,false,false]}
+[shelf] 「看／下手」切換鈕尺寸 = [{"t":"下手挑一樣","tid":"iso-menu-mode","w":268,"h":26,"fs":12},{"t":"跟掌櫃買買賣","tid":"iso-menu-buy","w":268,"h":26,"fs":12}]
+[shelf] 貨架格尺寸 = [{"t":"iso-menu-c0","tid":"iso-menu-c0","w":48,"h":48,"fs":15},{"t":"iso-menu-c1","tid":"iso-menu-c1","w":48,"h":48,"fs":15},{"t":"iso-menu-c2","tid":"iso-menu-c2","w":48,"h":48,"fs":15}]
+[shelf] 看：hover c0 = 短刃 / 凡品 / 主手・刀劍・重 3 / 傷害 5–8 / （無詞綴） / 架上 30 兩 / 對比現穿：傷害上限 +1
+[shelf] 字數字級（貨架小窗） = {"han":14,"hanHov":0,"minPx":10,"small":["貨架 8 件@12px","3@10px","下手@12px","挑一樣@10px","跟掌櫃買@12px","買賣@10px"],"text":"貨架 8 件｜3｜下手｜挑一樣｜跟掌櫃買｜買賣"}
+SHOT  review/uid-v11/shots/e01-shelf-look-hover.png
+[shelf] 切「下手」後 = {"name":"貨架 8 件","items":["iso-menu-mode:看","iso-menu-buy:跟掌櫃買買賣"],"cellsOff":[false,false,false,false,false,false]}
+[shelf] 下手：hover c0 = 短刃 / 凡品 / 主手・刀劍・重 3 / 傷害 5–8 / （無詞綴） / 架上 30 兩 / 對比現穿：傷害上限 +1 / 被發現會盤查，這家今天收架
+[shelf] 掃字（下手 hover 中） = {"pct":["1、每根柴燒 ×1、弓弩命中 -5%）","靈覺）：採藥草。25：辨異草：25% 多得一株毒藤"," 0（靈覺）：剝皮取肉。25：50% 多剝一張皮","（體魄）：生火、露宿。25：夜警機率 −40%"],"bag":[],"lone":[],"tiers":[]}
+SHOT  review/uid-v11/shots/e02-shelf-act-hover.png
+[shelf] 挑一格 → 確認條 = 偷 短刃？ 被發現會盤查 偷 算了
+SHOT  review/uid-v11/shots/e03-shelf-confirm.png
+[shelf] Esc 後確認條／小窗 = [false,null]
+[shelf] 再按 Esc：小窗還在？ = false
+[shelf] ERROR = page.evaluate: TypeError: Cannot read properties of undefined (reading 'to') |     at eval (eval at evaluate (:311:30), <anonymous>:1:98) |     at UtilityScript.evaluate (<anonymous>:313:16)
+[forge] 開打鐵：步驟 = {"step":"0","dots":"●○○","q":"打什麼？"}
+[forge] 鉆場景寬 = {"stageW":362,"stageH":242,"benchW":784,"colW":796,"pctOfBench":46.2,"pctOfCol":45.5}
+[forge] 第 1 步 = {"step":"0","dots":"●○○","q":"打什麼？"}
+[forge] 第 1 步 整個工作台字數字級 = {"han":145,"hanHov":0,"minPx":10,"small":["‹ 收起@12px","Esc@10px","良品・4 格・變異低・打造 @12px","投@12px","投@12px","投@12px","投@12px","0/8 件・每次 3 兩@11px","已會的圖樣（點一下選用並填料@11px","請教礦性 2兩@12px","自由打@12px","短刃@11px","凡樣@10px","料 ≥2 件@10px","鐵鎚@11px","凡樣@10px","料 ≥3 件@10px","長槍@11px","凡樣@10px","缺硬木@10px","木盾@11px","凡樣@10px","料 ≥2 件@10px","礦鎬@11px","凡樣@10px","料 ≥2 件@10px","捕獸夾@11px","凡樣@10px","料 ≥2 件@10px","照圖樣打（凡樣、良樣），或不@12px","兵譜：會的圖樣 6/20・認@12px"],"text":"‹ 收起｜Esc｜鍛爐・石記鐵鋪｜良品・4 格・變異低・打造 0・兵譜在「記事」｜●○○｜打什麼？｜下一步｜投｜投｜投｜投｜0/8 件・每次 3 兩｜已會的圖樣（點一下選用並填料；不選＝自由打）｜請教礦性 2兩｜自由打｜短刃｜凡樣｜料 ≥2 件｜鐵鎚｜凡樣｜料 ≥3 件｜長槍｜凡樣｜缺硬木｜木盾｜凡樣｜料 ≥2 件｜礦鎬｜凡樣｜料 ≥2 件｜捕獸夾｜凡樣｜料 ≥2 件｜照圖樣打（凡樣、良樣），或不選圖樣自由打。礦性決定比店裡的好在哪；自己打的不用鑑定。｜兵譜：會的圖樣 6/20・認出的礦性 10/17"}
+[forge] 第 1 步 步驟列字數字級 = {"han":6,"hanHov":0,"minPx":16,"small":[],"text":"●○○｜打什麼？｜下一步"}
+[forge] 第 1 步 可點元件 <32×28 = [{"t":"‹ 收起Esc","tid":"bench-close","w":70.2,"h":22,"fs":12},{"t":"下一步","tid":"bench-next","w":70,"h":24,"fs":16},{"t":"請教礦性 2兩","tid":"btn-teach","w":116,"h":18,"fs":12},{"t":"自由打","tid":"fpick-free","w":116,"h":18,"fs":12}]
+SHOT  review/uid-v11/shots/f01-forge-step1.png
+[forge] 第 2 步 = {"step":"1","dots":"●●○","q":"放哪塊料？"}
+[forge] 第 2 步 整個工作台字數字級 = {"han":109,"hanHov":0,"minPx":10,"small":["‹ 收起@12px","Esc@10px","良品・4 格・變異低・打造 @12px","行囊的材料（點或拖）@11px","9@10px","投@12px","投@12px","投@12px","投@12px","0/8 件・每次 3 兩@11px","淬火@11px","水@12px","有@10px","油@12px","0@10px","雪水@12px","0@10px","獸血@12px","0@10px","工法@11px","粗鍛@12px","細鍛@12px","百鍛@12px","照圖樣打（凡樣、良樣），或不@12px","兵譜：會的圖樣 6/20・認@12px"],"text":"‹ 收起｜Esc｜鍛爐・石記鐵鋪｜良品・4 格・變異低・打造 0・兵譜在「記事」｜●●○｜放哪塊料？｜返回｜下一步｜行囊的材料（點或拖）｜9｜投｜投｜投｜投｜0/8 件・每次 3 兩｜淬火｜水｜有｜油｜0｜雪水｜0｜獸血｜0｜工法｜粗鍛｜細鍛｜百鍛｜照圖樣打（凡樣、良樣），或不選圖樣自由打。礦性決定比店裡的好在哪；自己打的不用鑑定。｜兵譜：會的圖樣 6/20・認出的礦性 10/17"}
+[forge] 第 2 步 步驟列字數字級 = {"han":9,"hanHov":0,"minPx":16,"small":[],"text":"●●○｜放哪塊料？｜返回｜下一步"}
+[forge] 第 2 步 可點元件 <32×28 = [{"t":"‹ 收起Esc","tid":"bench-close","w":70.2,"h":22,"fs":12},{"t":"返回","tid":"bench-prev","w":60,"h":24,"fs":16},{"t":"下一步","tid":"bench-next","w":70,"h":24,"fs":16},{"t":"水 有","tid":"flead-water","w":44,"h":26,"fs":12},{"t":"油 0","tid":"flead-veg_oil","w":44,"h":26,"fs":12},{"t":"雪水 0","tid":"flead-snow_water","w":44,"h":26,"fs":12},{"t":"獸血 0","tid":"flead-beast_blood","w":44,"h":26,"fs":12},{"t":"粗鍛","tid":"fmethod-cu","w":56,"h":22,"fs":12},{"t":"細鍛","tid":"fmethod-xi","w":56,"h":22,"fs":12},{"t":"百鍛","tid":"fmethod-bai","w":56,"h":22,"fs":12}]
+[forge] 淬火／工法小鈕 = [{"t":"水 有","tid":"flead-water","w":44,"h":26,"fs":12},{"t":"油 0","tid":"flead-veg_oil","w":44,"h":26,"fs":12},{"t":"雪水 0","tid":"flead-snow_water","w":44,"h":26,"fs":12},{"t":"獸血 0","tid":"flead-beast_blood","w":44,"h":26,"fs":12},{"t":"粗鍛","tid":"fmethod-cu","w":56,"h":22,"fs":12},{"t":"細鍛","tid":"fmethod-xi","w":56,"h":22,"fs":12},{"t":"百鍛","tid":"fmethod-bai","w":56,"h":22,"fs":12}]
+SHOT  review/uid-v11/shots/f02-forge-step2.png
+[forge] 第 3 步 = {"step":"2","dots":"●●●","q":"就這樣打？","hint":"敲・空白"}
+[forge] 第 3 步 整個工作台字數字級 = {"han":103,"hanHov":0,"minPx":10,"small":["‹ 收起@12px","Esc@10px","良品・4 格・變異低・打造 @12px","投@12px","投@12px","投@12px","投@12px","0/8 件・每次 3 兩@11px","已知礦性：—@11px","還沒放材料@11px","引@12px","→@12px","成@12px","清空@12px","落款：打匠印@12px","照圖樣打（凡樣、良樣），或不@12px","兵譜：會的圖樣 6/20・認@12px"],"text":"‹ 收起｜Esc｜鍛爐・石記鐵鋪｜良品・4 格・變異低・打造 0・兵譜在「記事」｜●●●｜就這樣打？｜返回｜敲・空白｜投｜投｜投｜投｜0/8 件・每次 3 兩｜已知礦性：—｜還沒放材料｜引｜→｜成｜打｜清空｜落款：打匠印｜照圖樣打（凡樣、良樣），或不選圖樣自由打。礦性決定比店裡的好在哪；自己打的不用鑑定。｜兵譜：會的圖樣 6/20・認出的礦性 10/17"}
+[forge] 第 3 步 步驟列字數字級 = {"han":9,"hanHov":0,"minPx":16,"small":[],"text":"●●●｜就這樣打？｜返回｜敲・空白"}
+[forge] 第 3 步 可點元件 <32×28 = [{"t":"‹ 收起Esc","tid":"bench-close","w":70.2,"h":22,"fs":12},{"t":"返回","tid":"bench-prev","w":60,"h":24,"fs":16},{"t":"清空","tid":"btn-fclear","w":40,"h":22,"fs":12},{"t":"落款：打匠印","tid":"btn-forge-sign","w":88,"h":22,"fs":12}]
+SHOT  review/uid-v11/shots/f03-forge-step3.png
+[forge] 連打鈕 = null
+[forge] 掃字 = {"pct":["教〈破陣〉；20 委託報酬 +15%","油：韌 +1；打壞的機率減半","粗鍛：1 小時；各礦性 −25%；不會出良品以上","鍛：6 小時、很累；各礦性 +25%；升級機率加倍（","礦鎬（凡樣）：挖礦疲累 −15%。條件：料 ≥2","1、每根柴燒 ×1、弓弩命中 -5%）","靈覺）：採藥草。25：辨異草：25% 多得一株毒藤"," 0（靈覺）：剝皮取肉。25：50% 多剝一張皮","（體魄）：生火、露宿。25：夜警機率 −40%"],"bag":[],"lone":[],"tiers":[]}
+[forge] 第 3 步在鉆上右鍵 → 步驟 = {"step":"1","dots":"●●○","q":"放哪塊料？"}
+[forge] 第 3 步 Esc → 步驟 = {"step":"0","dots":"●○○","q":"打什麼？"}
+[forge] yao 工作台：有三步列？／步驟 = [true,{"step":"0","dots":"●○○","q":"煉什麼？"},"furnace"]
+[forge] yao 第 1 步 = {"step":"0","dots":"●○○","q":"煉什麼？"}
+[forge] yao 整個工作台字數字級 = {"han":89,"hanHov":0,"minPx":10,"small":["‹ 收起@12px","Esc@10px","良品・4 格・變異中・煉藥 @12px","投@12px","投@12px","投@12px","投@12px","0/8 件@11px","已會的圖譜（點一下填料；缺料@11px","請教藥性 3兩@12px","金創藥水@11px","凡方@10px","缺止血草@10px","提神湯藥@11px","凡方@10px","缺清心葉@10px","淬毒油@11px","凡方@10px","缺毒藤、油@10px","解毒丸@11px","凡方@10px","缺蛭腺、蜜@10px"],"text":"‹ 收起｜Esc｜藥爐・回春藥鋪｜良品・4 格・變異中・煉藥 0・藥典在「記事」｜●○○｜煉什麼？｜下一步｜投｜投｜投｜投｜0/8 件｜已會的圖譜（點一下填料；缺料反灰）｜請教藥性 3兩｜金創藥水｜凡方｜缺止血草｜提神湯藥｜凡方｜缺清心葉｜淬毒油｜凡方｜缺毒藤、油｜解毒丸｜凡方｜缺蛭腺、蜜"}
+[forge] yao 鉆／器具場景寬 = {"stageW":362,"stageH":242,"benchW":784,"colW":796,"pctOfBench":46.2,"pctOfCol":45.5}
+SHOT  review/uid-v11/shots/f1-yao-step1.png
+[forge] fu 工作台：有三步列？／步驟 = [true,{"step":"0","dots":"●○○","q":"畫什麼？"},"fu"]
+[forge] fu 第 1 步 = {"step":"0","dots":"●○○","q":"畫什麼？"}
+[forge] fu 整個工作台字數字級 = {"han":62,"hanHov":0,"minPx":10,"small":["‹ 收起@12px","Esc@10px","凡品・4 格・變異低・製符 @12px","投@12px","投@12px","投@12px","投@12px","0/8 件・每次 2 兩@11px","已會的圖譜（點一下填料；缺料@11px","定魄符@11px","凡譜@10px","學 15 兩@10px","護身符@11px","凡譜@10px","學 15 兩@10px"],"text":"‹ 收起｜Esc｜符案・窯神廟｜凡品・4 格・變異低・製符 0・符譜在「記事」｜●○○｜畫什麼？｜下一步｜投｜投｜投｜投｜0/8 件・每次 2 兩｜已會的圖譜（點一下填料；缺料反灰）｜定魄符｜凡譜｜學 15 兩｜護身符｜凡譜｜學 15 兩"}
+[forge] fu 鉆／器具場景寬 = {"stageW":362,"stageH":242,"benchW":784,"colW":796,"pctOfBench":46.2,"pctOfCol":45.5}
+SHOT  review/uid-v11/shots/f1-fu-step1.png
+[forge] peng 工作台：有三步列？／步驟 = [true,{"step":"0","dots":"●○○","q":"做什麼？"},"cook"]
+[forge] peng 第 1 步 = {"step":"0","dots":"●○○","q":"做什麼？"}
+[forge] peng 整個工作台字數字級 = {"han":71,"hanHov":0,"minPx":10,"small":["‹ 收起@12px","Esc@10px","良品・4 格・變異低・烹食 @12px","投@12px","投@12px","投@12px","投@12px","0/8 件・每次 1 兩@11px","已會的圖譜（點一下填料；缺料@11px","烤肉乾糧@11px","凡方@10px","缺生肉@10px","山藥燉肉@11px","凡方@10px","學 4 兩@10px","薑湯@11px","凡方@10px","學 4 兩@10px"],"text":"‹ 收起｜Esc｜灶・老窯客棧｜良品・4 格・變異低・烹食 0・食單在「記事」｜●○○｜做什麼？｜下一步｜投｜投｜投｜投｜0/8 件・每次 1 兩｜已會的圖譜（點一下填料；缺料反灰）｜烤肉乾糧｜凡方｜缺生肉｜山藥燉肉｜凡方｜學 4 兩｜薑湯｜凡方｜學 4 兩"}
+[forge] peng 鉆／器具場景寬 = {"stageW":362,"stageH":242,"benchW":784,"colW":796,"pctOfBench":46.2,"pctOfCol":45.5}
+SHOT  review/uid-v11/shots/f1-peng-step1.png
+[forge] pi 工作台：有三步列？／步驟 = [true,{"step":"0","dots":"●○○","q":"做什麼？"},"leather"]
+[forge] pi 第 1 步 = {"step":"0","dots":"●○○","q":"做什麼？"}
+[forge] pi 整個工作台字數字級 = {"han":96,"hanHov":0,"minPx":10,"small":["‹ 收起@12px","Esc@10px","良品・4 格・變異低・皮件 @12px","投@12px","投@12px","投@12px","投@12px","0/8 件・每次 3 兩@11px","已會的版型（點一下選用並填料@11px","不選版型@12px","照版型做（皮料＝熟皮、燻皮、@12px","皮譜：會的版型 0/9・認出@12px"],"text":"‹ 收起｜Esc｜皮架・皮匠鋪｜良品・4 格・變異低・皮件 0・皮譜在「記事」｜●○○｜做什麼？｜下一步｜投｜投｜投｜投｜0/8 件・每次 3 兩｜已會的版型（點一下選用並填料）｜不選版型｜照版型做（皮料＝熟皮、燻皮、完整獸皮、異獸皮）。熟鞣隔日才能取，生鞣當場拿但不出良品。｜皮譜：會的版型 0/9・認出的皮性 5/7"}
+[forge] pi 鉆／器具場景寬 = {"stageW":362,"stageH":242,"benchW":784,"colW":796,"pctOfBench":46.2,"pctOfCol":45.5}
+SHOT  review/uid-v11/shots/f1-pi-step1.png
+[city] 城況圖示 = {"w":44,"h":40,"t":"城","inName":true,"bottomBar":false}
+[city] 變動（模擬 trend=up）：圓點／箭頭 = {"dot":true,"car":"↑"}
+SHOT  review/uid-v11/shots/c01-city-changed.png
+[city] 看過後：圓點還在？ = false
+[city] 告急：自動展開／雙框／行 = {"open":true,"alarm":true,"border":"double 3px","icon":"！","rows":["繁榮 平常↓[粗]","治安 尚可 ！[粗]","財庫 尚無消息[粗]"]}
+[city] 字數字級（城況展開） = {"han":18,"hanHov":0,"minPx":16,"small":[],"text":"！｜繁榮｜平常｜↓｜治安｜尚可 ！｜財庫｜尚無消息｜探查（1 小時）"}
+SHOT  review/uid-v11/shots/c02-city-alarm-autoopen.png
+[city] 點別處後：收起、仍雙框 = {"open":false,"alarm":true}
+[all] 頁面錯誤 = []

@@ -1,0 +1,48 @@
+# 基準 344b2f2：搜尋負重 >125% 走不動的判斷
+## grep -n 'loadBand' js/game.js
+301:  function loadBand(w) {
+321:    let m = loadBand().mult * (1 + affixSum('spd') / 100);
+1273:    const band = loadBand();
+1296:    const band = loadBand();
+1394:    const bandId = loadBand().id;
+3525:    const band = loadBand(after);
+3932:    maxHp, carryCap, totalWt, loadBand, speedMult, armor, weaponDmg, weaponType, hitChance, dodgeChance, critChance, bagCap,
+3972:      arrive, wri, pickW, gameEvent, itemName, lootEq, questProgress, riskR, walkMult, tideOn, inTide, townHurt, seasonOf, weatherAt, routeRisk, priceTable, avgPrice, localBeast, removeMat, newDay, worldTick, loadBand, buysHere, priceBonus, // priceBonus：DEV-SICK 流浪商人
+
+## sed -n 301,307p js/game.js
+  function loadBand(w) {
+    const r = (w === undefined ? totalWt() : w) / carryCap();
+    if (r <= 0.4) return { id: 'light', name: '輕裝', mult: 1, fat: 1 };
+    if (r <= 0.75) return { id: 'normal', name: '常態重負', mult: perk('fuz', 25) ? 0.91 : 0.82, fat: 1.2 };
+    if (r <= 1) return { id: 'heavy', name: '超載', mult: perk('fuz', 50) ? 0.7 : 0.6, fat: 1.5 };
+    return { id: 'over', name: '超載（過量）', mult: 0.4, fat: 2 };
+  }
+
+## sed -n 1376,1396p js/game.js（travel()）
+  function travel() {
+    let to = S.dest;
+    if (!to || S.combat || S.dead || !known(to)) return;
+    let p = travelPreview(to);
+    if (!p.edges.length) return;
+    if (SICK) { const why = SICK.travelBlock(p.hours); if (why) { log(why, 'bad'); return emit(); } } // DEV-SICK：腹疾重症不能趕路超過 4 小時
+    if (window.SHL_PLAGUE && window.SHL_PLAGUE.depart(to, p)) return commit(); // DEV-EVT-b：時疫設卡（有病的不准出城、沒病的驗身 0.5 小時）
+    // DEV-NODE 3.5：路上有關口要繳過路費；錢不夠出「硬闖／回頭」；被通緝改走到稅卡就停下（到了照城門盤查）
+    const toll = SITES ? SITES.beforeTravel(to, p) : null;
+    if (toll && toll.event) { S.dest = null; HOOKS.lastTrip = { n: tripN(), from: S.loc, to: S.loc, edges: p.edges, stops: p.edges.stops || [], hours: p.hours, t0: S.t, t1: S.t, tollStop: S.event && S.event.dest !== S.loc ? S.event.dest : null }; return commit(); } // DEV-ART2-c：過路費不夠，小人走到稅卡停下（只記給畫面看）
+    if (toll && toll.stop && toll.stop !== to) { to = toll.stop; p = travelPreview(to); }
+    if (!deathConfirm('travel:' + to + ':' + S.t, p.surv, p.stormWild ? wxTx(D.WX_STR.stormWild, { kind: kindName('typhoon'), spd: D.WX.TYPHOON.WILD_SPEED, risk: D.WX.TYPHOON.WALK_RISK }) : null)) return; // 預測會死、或颶風來襲走野徑：二次確認（6.5；DEV-BAL1）
+    if (BLACK) { const st = BLACK.depart(to, p); if (st) { to = st; p = travelPreview(to); } } // DEV-BLACK：暗路過路費、稅卡查記號物（查到就停在稅卡）
+    const from = S.loc, fromName = D.NODES[from].name;
+    if (S.ground.items.length && S.ground.node === S.loc) log('留在' + fromName + '地面的東西沒帶走。');
+    S.fire = false; S.tarpAt = null; // DEV-WX：離開就收棚
+    S.dest = null;
+    if (toll) SITES.paid(toll);
+    const bandId = loadBand().id;
+    // B6：先 passTime（exposure 明確為 outdoor），走完才改 S.loc；途中死亡時死亡地點記為「途中」
+    enRoute = { from, to }; const t0 = S.t; // DEV-ART2-c：趕路重播從這個時刻起
+
+## grep -rnE '(totalWt|carryCap|loadBand)[^\n]*(1\.25|125)' js --exclude-dir=vendor（空＝沒有 125% 判斷）
+(grep exit 1)
+
+## grep -n 'speedMult|paceMult|loadBand|totalWt' js/ui_localiso.js（空＝斜視角街上走路不看負重）
+(grep exit 1)

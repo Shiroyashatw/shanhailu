@@ -1,0 +1,139 @@
+{
+ "貨架預設": {
+  "name": "貨架 8 件",
+  "items": [
+   "iso-menu-mode:下手挑一樣",
+   "iso-menu-buy:跟掌櫃買買賣"
+  ],
+  "cellsOff": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false
+  ]
+ },
+ "「看／下手」切換鈕尺寸": [
+  {
+   "t": "下手挑一樣",
+   "tid": "iso-menu-mode",
+   "w": 268,
+   "h": 26,
+   "fs": 12
+  },
+  {
+   "t": "跟掌櫃買買賣",
+   "tid": "iso-menu-buy",
+   "w": 268,
+   "h": 26,
+   "fs": 12
+  }
+ ],
+ "貨架格尺寸": [
+  {
+   "t": "iso-menu-c0",
+   "tid": "iso-menu-c0",
+   "w": 48,
+   "h": 48,
+   "fs": 15
+  },
+  {
+   "t": "iso-menu-c1",
+   "tid": "iso-menu-c1",
+   "w": 48,
+   "h": 48,
+   "fs": 15
+  },
+  {
+   "t": "iso-menu-c2",
+   "tid": "iso-menu-c2",
+   "w": 48,
+   "h": 48,
+   "fs": 15
+  }
+ ],
+ "看：hover c0": "短刃 / 凡品 / 主手・刀劍・重 3 / 傷害 5–8 / （無詞綴） / 架上 30 兩 / 對比現穿：傷害上限 +1",
+ "字數字級（貨架小窗）": {
+  "han": 14,
+  "hanHov": 0,
+  "minPx": 10,
+  "small": [
+   "貨架 8 件@12px",
+   "3@10px",
+   "下手@12px",
+   "挑一樣@10px",
+   "跟掌櫃買@12px",
+   "買賣@10px"
+  ],
+  "text": "貨架 8 件｜3｜下手｜挑一樣｜跟掌櫃買｜買賣"
+ },
+ "切「下手」後": {
+  "name": "貨架 8 件",
+  "items": [
+   "iso-menu-mode:看",
+   "iso-menu-buy:跟掌櫃買買賣"
+  ],
+  "cellsOff": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false
+  ]
+ },
+ "下手：hover c0": "短刃 / 凡品 / 主手・刀劍・重 3 / 傷害 5–8 / （無詞綴） / 架上 30 兩 / 對比現穿：傷害上限 +1 / 被發現會盤查，這家今天收架",
+ "掃字（下手 hover 中）": {
+  "pct": [
+   "1、每根柴燒 ×1、弓弩命中 -5%）",
+   "靈覺）：採藥草。25：辨異草：25% 多得一株毒藤",
+   " 0（靈覺）：剝皮取肉。25：50% 多剝一張皮",
+   "（體魄）：生火、露宿。25：夜警機率 −40%"
+  ],
+  "bag": [],
+  "lone": [],
+  "tiers": []
+ },
+ "挑一格 → 確認條": "偷 短刃？ 被發現會盤查 偷 算了",
+ "Esc 後確認條／小窗": [
+  false,
+  null
+ ],
+ "確認條 Esc 後：townTab／iso 在屋裡？": [
+  "hy_smith",
+  "hy_smith"
+ ],
+ "再開貨架（剛才有切過下手）：模式": {
+  "name": "貨架 8 件",
+  "items": [
+   "iso-menu-mode:下手挑一樣",
+   "iso-menu-buy:跟掌櫃買買賣"
+  ],
+  "cellsOff": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false
+  ]
+ },
+ "切下手": "iso-menu-mode:看",
+ "走開後小窗還在？": true,
+ "重開貨架：模式": {
+  "name": "貨架 8 件",
+  "items": [
+   "iso-menu-mode:下手挑一樣",
+   "iso-menu-buy:跟掌櫃買買賣"
+  ],
+  "cellsOff": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false
+  ]
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "SHL_BENCH 模式／fx": [
+  "full",
+  true,
+  false
+ ],
+ "第 1 次打造演出 ms": {
+  "ms": 2504,
+  "card": true,
+  "segs": [
+   "feed",
+   "heat",
+   "hammer",
+   "quench",
+   "out"
+  ]
+ },
+ "第 2 次打造演出 ms": {
+  "ms": 1302,
+  "card": true,
+  "segs": [
+   "feed",
+   "heat",
+   "hammer",
+   "quench",
+   "out"
+  ]
+ },
+ "第 3 次打造演出 ms": {
+  "ms": 802,
+  "card": true,
+  "segs": [
+   "feed",
+   "heat",
+   "hammer",
+   "quench",
+   "out"
+  ]
+ },
+ "影片": "review/uid-v11/video/forge-3x-fxon.webm"
+}

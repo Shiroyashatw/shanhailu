@@ -1,0 +1,3 @@
+「重」牌 {"title":"超載","tip":null,"x":1124,"y":159} loadBand over
+hover 後 #tip null
+SHOT review/uid-v11/shots/p05-load-chip-hover.png

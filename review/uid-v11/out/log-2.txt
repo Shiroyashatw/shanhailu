@@ -1,0 +1,84 @@
+[hand] 掌櫃 10:00 第二層 = [{"t":"藥","tid":"ring-drug","off":true,"opacity":"0.4","w":64,"h":60,"spanSW":16,"spanCW":16,"hov":"藥：沒有蒙汗藥"},{"t":"攻擊","tid":"ring-atk","off":true,"opacity":"0.4","w":64,"h":60,"spanSW":32,"spanCW":32,"hov":"攻擊：不能對他下手"},{"t":"搶劫","tid":"ring-rob","off":true,"opacity":"0.4","w":64,"h":60,"spanSW":32,"spanCW":32,"hov":"搶劫：不能對他下手"},{"t":"偷","tid":"ring-steal","off":true,"opacity":"0.4","w":64,"h":60,"spanSW":16,"spanCW":16,"hov":"偷：隔著櫃台，摸不到"},{"t":"返回","tid":"ring-back","off":false,"opacity":"1","w":64,"h":60,"spanSW":32,"spanCW":32,"hov":"返回 鄭厚（石記鐵鋪鐵匠）"}]
+[hand] 掌櫃 hover 攻擊（停用原因） = 攻擊：不能對他下手
+SHOT  review/uid-v11/shots/h01-keeper-day-hover-atk.png
+[hand] 掌櫃 hover 偷（停用原因） = 偷：隔著櫃台，摸不到
+[hand] 掌櫃 hover 藥（停用原因） = 藥：沒有蒙汗藥
+[hand] 掌櫃 hover 搶劫（停用原因） = 搶劫：不能對他下手
+[hand] 字數字級（掌櫃下手層，hover 另計） = {"han":23,"hanHov":8,"minPx":16,"small":[],"text":"已暫停｜鄭厚｜對話｜交易｜服務｜查看｜下手｜藥｜攻擊｜搶劫｜偷｜返回"}
+[hand] 路人 key、蒙汗藥數 = ["[\"0\",\"1\",\"2\"]",1]
+[hand] 路人 10:00 第二層 = [{"t":"藥","tid":"ring-drug","off":false,"opacity":"1","w":64,"h":60,"spanSW":16,"spanCW":16,"hov":"下藥：關"},{"t":"攻擊","tid":"ring-atk","off":false,"opacity":"1","w":64,"h":60,"spanSW":32,"spanCW":32,"hov":"攻擊 崔鎬頭・礦工"},{"t":"搶劫","tid":"ring-rob","off":false,"opacity":"1","w":64,"h":60,"spanSW":32,"spanCW":32,"hov":"搶劫 崔鎬頭・礦工"},{"t":"偷","tid":"ring-steal","off":false,"opacity":"1","w":64,"h":60,"spanSW":16,"spanCW":16,"hov":"偷 崔鎬頭・礦工"},{"t":"返回","tid":"ring-back","off":false,"opacity":"1","w":64,"h":60,"spanSW":32,"spanCW":32,"hov":"返回 崔鎬頭・礦工"}]
+[hand] 路人 hover 搶劫 = 搶劫 崔鎬頭・礦工
+SHOT  review/uid-v11/shots/h02-street-day-enabled-hover-rob.png
+[hand] 路人 hover 攻擊 = 攻擊 崔鎬頭・礦工
+[hand] 路人 hover 藥 = 下藥：關
+[hand] 路人 hover 偷 = 偷 崔鎬頭・礦工
+[hand] 字數字級（路人下手層） = {"han":22,"hanHov":6,"minPx":16,"small":[],"text":"已暫停｜崔鎬頭・礦工｜對話｜查看｜下手｜藥｜攻擊｜搶劫｜偷｜返回"}
+[hand] 掃字 = {"pct":["教〈破陣〉；20 委託報酬 +15%","1、每根柴燒 ×1、弓弩命中 -5%）","靈覺）：採藥草。25：辨異草：25% 多得一株毒藤"," 0（靈覺）：剝皮取肉。25：50% 多剝一張皮","（體魄）：生火、露宿。25：夜警機率 −40%"],"bag":[],"lone":[],"tiers":[]}
+[hand] 攻擊 → 確認條 = 攻擊 崔鎬頭・礦工？ 被發現會盤查 攻擊 算了
+[hand] 確認條鈕尺寸 = [{"t":"攻擊","tid":"confirm-ok","w":72,"h":32,"fs":16},{"t":"算了","tid":"confirm-cancel","w":72,"h":32,"fs":16}]
+[hand] 字數字級（環＋確認條） = {"han":39,"hanHov":7,"minPx":16,"small":[],"text":"已暫停｜崔鎬頭・礦工｜對話｜查看｜下手｜藥｜攻擊｜搶劫｜偷｜返回｜攻擊 崔鎬頭・礦工？｜被發現會盤查｜攻擊｜算了"}
+[hand] 確認條與環重疊？ = {"conf":[490,267,320,113],"ring":[294,189,362,217],"overlap":true}
+SHOT  review/uid-v11/shots/h03-street-day-confirm-atk.png
+[hand] 確認條上右鍵 → 確認條還在？ = true
+[hand] 確認條 Esc → 確認條還在？／環 data-lv = [false,"hand"]
+[hand] 搶劫 → 確認條 = 搶劫 崔鎬頭・礦工？ 被發現會盤查 搶劫 算了
+[hand] 路人 21:00 有沒有環 = true
+[hand] 路人 21:00 第二層 = [{"t":"下藥","tid":"ring-drug","off":false,"opacity":"1","w":64,"h":60,"spanSW":32,"spanCW":32,"hov":"下藥：關"},{"t":"殺","tid":"ring-atk","off":false,"opacity":"1","w":64,"h":60,"spanSW":16,"spanCW":16,"hov":"殺 崔鎬頭・礦工"},{"t":"搶劫","tid":"ring-rob","off":false,"opacity":"1","w":64,"h":60,"spanSW":32,"spanCW":32,"hov":"搶劫 崔鎬頭・礦工"},{"t":"偷","tid":"ring-steal","off":false,"opacity":"1","w":64,"h":60,"spanSW":16,"spanCW":16,"hov":"偷 崔鎬頭・礦工"},{"t":"返回","tid":"ring-back","off":false,"opacity":"1","w":64,"h":60,"spanSW":32,"spanCW":32,"hov":"返回 崔鎬頭・礦工"}]
+[hand] 路人 21:00「夜」標記 = {"t":"夜","w":72,"h":28,"fs":"16px"}
+SHOT  review/uid-v11/shots/h04-street-night21-enabled.png
+[hand] G.isNight 19:59／20:00／04:59／05:00 = [false,true,true,false]
+[night] hy_board@21:00 進門畫面 = {"ring":false,"small":"話 說話 榜 委託 ◇ 行會 鄉 地方 ⚑ 動靜 ⚖ 官府","head":"鎮衙 打烊・08:00 開門 回街上Esc"}
+[night] hy_board@21:00 第一層 = 對話 服務 查看 下手
+[night] hy_board@21:00 第二層 = [{"t":"下藥","off":false,"hov":"下藥：關"},{"t":"殺","off":true,"hov":"殺：不能對他下手"},{"t":"搶劫","off":true,"hov":"搶劫：不能對他下手"},{"t":"偷","off":true,"hov":"偷：隔著櫃台，摸不到"},{"t":"返回","off":false,"hov":"返回 奚戈（里正）"}]
+[night] hy_board@21:00 夜標記 = 夜
+[night] hy_board@21:00 npcb2 夜裡選項（SHL_PPL.acts ev-b2:night:*） = []
+SHOT  review/uid-v11/shots/n-hy_board-21-hand.png
+[night] hy_board@21:00 截圖 = review/uid-v11/shots/n-hy_board-21-hand.png
+[night] hy_board@21:00 點「下藥」→ 確認條 = null
+[night] hy_board@21:00 「下藥」點了之後 = {"lv":"hand","ev":null,"log":[480,480]}
+[night] hy_board@21:00 第二層右鍵 → data-lv = top
+[night] hy_board@23:00 進門畫面 = {"ring":false,"small":"話 說話 榜 委託 ◇ 行會 鄉 地方 ⚑ 動靜 ⚖ 官府","head":"鎮衙 打烊・08:00 開門 回街上Esc"}
+[night] hy_board@23:00 第一層 = 對話 服務 查看 下手
+[night] hy_board@23:00 第二層 = [{"t":"下藥","off":false,"hov":"夜裡上門・迷昏帶走"},{"t":"殺","off":false,"hov":"殺 奚戈（里正）"},{"t":"搶劫","off":false,"hov":"搶劫 奚戈（里正）"},{"t":"偷","off":true,"hov":"偷：隔著櫃台，摸不到"},{"t":"返回","off":false,"hov":"返回 奚戈（里正）"}]
+[night] hy_board@23:00 夜標記 = 夜
+[night] hy_board@23:00 npcb2 夜裡選項（SHL_PPL.acts ev-b2:night:*） = ["ev-b2:night:kill","ev-b2:night:till","ev-b2:night:drug"]
+SHOT  review/uid-v11/shots/n-hy_board-23-hand.png
+[night] hy_board@23:00 截圖 = review/uid-v11/shots/n-hy_board-23-hand.png
+[night] hy_board@23:00 點「下藥」→ 確認條 = 下藥 奚戈？ 被發現會盤查 下藥 算了
+SHOT  review/uid-v11/shots/n-hy_board-23-confirm-drug.png
+[night] hy_board@23:00 「下藥」確認條：右鍵後還在／Esc 後還在／環層 = [true,false,"hand"]
+[night] hy_board@23:00 點「殺」→ 確認條 = 殺 奚戈？ 被發現會盤查 殺 算了
+SHOT  review/uid-v11/shots/n-hy_board-23-confirm-atk.png
+[night] hy_board@23:00 「殺」確認條：右鍵後還在／Esc 後還在／環層 = [true,false,"hand"]
+[night] hy_board@23:00 點「搶劫」→ 確認條 = 搶劫 奚戈？ 被發現會盤查 搶劫 算了
+SHOT  review/uid-v11/shots/n-hy_board-23-confirm-rob.png
+[night] hy_board@23:00 「搶劫」確認條：右鍵後還在／Esc 後還在／環層 = [true,false,"hand"]
+[night] hy_board@23:00 第二層右鍵 → data-lv = top
+[night] hy_apoth@21:00 進門畫面 = {"ring":true,"small":null,"head":"回春藥鋪 打烊・07:00 開門 回街上Esc"}
+[night] hy_apoth@21:00 第一層 = 對話 交易 服務 查看 下手
+[night] hy_apoth@21:00 第二層 = [{"t":"下藥","off":false,"hov":"下藥：關"},{"t":"殺","off":true,"hov":"殺：不能對他下手"},{"t":"搶劫","off":true,"hov":"搶劫：不能對他下手"},{"t":"偷","off":true,"hov":"偷：隔著櫃台，摸不到"},{"t":"返回","off":false,"hov":"返回 步津（回春藥鋪藥師）"}]
+[night] hy_apoth@21:00 夜標記 = 夜
+[night] hy_apoth@21:00 npcb2 夜裡選項（SHL_PPL.acts ev-b2:night:*） = []
+SHOT  review/uid-v11/shots/n-hy_apoth-21-hand.png
+[night] hy_apoth@21:00 截圖 = review/uid-v11/shots/n-hy_apoth-21-hand.png
+[night] hy_apoth@21:00 點「下藥」→ 確認條 = null
+[night] hy_apoth@21:00 「下藥」點了之後 = {"lv":"hand","ev":null,"log":[480,480]}
+[night] hy_apoth@21:00 第二層右鍵 → data-lv = top
+[night] hy_apoth@23:00 進門畫面 = {"ring":true,"small":null,"head":"回春藥鋪 打烊・07:00 開門 回街上Esc"}
+[night] hy_apoth@23:00 第一層 = 對話 交易 服務 查看 下手
+[night] hy_apoth@23:00 第二層 = [{"t":"下藥","off":false,"hov":"夜裡上門・迷昏帶走"},{"t":"殺","off":false,"hov":"殺 步津（回春藥鋪藥師）"},{"t":"搶劫","off":false,"hov":"搶劫 步津（回春藥鋪藥師）"},{"t":"偷","off":true,"hov":"偷：隔著櫃台，摸不到"},{"t":"返回","off":false,"hov":"返回 步津（回春藥鋪藥師）"}]
+[night] hy_apoth@23:00 夜標記 = 夜
+[night] hy_apoth@23:00 npcb2 夜裡選項（SHL_PPL.acts ev-b2:night:*） = ["ev-b2:night:kill","ev-b2:night:till","ev-b2:night:drug"]
+SHOT  review/uid-v11/shots/n-hy_apoth-23-hand.png
+[night] hy_apoth@23:00 截圖 = review/uid-v11/shots/n-hy_apoth-23-hand.png
+[night] hy_apoth@23:00 點「下藥」→ 確認條 = 下藥 步津？ 被發現會盤查 下藥 算了
+SHOT  review/uid-v11/shots/n-hy_apoth-23-confirm-drug.png
+[night] hy_apoth@23:00 「下藥」確認條：右鍵後還在／Esc 後還在／環層 = [true,false,"hand"]
+[night] hy_apoth@23:00 點「殺」→ 確認條 = 殺 步津？ 被發現會盤查 殺 算了
+SHOT  review/uid-v11/shots/n-hy_apoth-23-confirm-atk.png
+[night] hy_apoth@23:00 「殺」確認條：右鍵後還在／Esc 後還在／環層 = [true,false,"hand"]
+[night] hy_apoth@23:00 點「搶劫」→ 確認條 = 搶劫 步津？ 被發現會盤查 搶劫 算了
+SHOT  review/uid-v11/shots/n-hy_apoth-23-confirm-rob.png
+[night] hy_apoth@23:00 「搶劫」確認條：右鍵後還在／Esc 後還在／環層 = [true,false,"hand"]
+[night] hy_apoth@23:00 第二層右鍵 → data-lv = top
+[all] 頁面錯誤 = []

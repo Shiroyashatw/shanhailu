@@ -1,0 +1,156 @@
+{
+ "有沒有語言切換（STR／lang 設定）": {
+  "htmlLang": "zh-Hant",
+  "hasEnToggle": false
+ },
+ "第一層 EN 模擬": [
+  {
+   "zh": "對話",
+   "en": "Talk",
+   "sw": 28,
+   "cw": 28,
+   "btnW": 64,
+   "overflow": false
+  },
+  {
+   "zh": "查看",
+   "en": "Look",
+   "sw": 33,
+   "cw": 33,
+   "btnW": 64,
+   "overflow": false
+  },
+  {
+   "zh": "下手",
+   "en": "Act",
+   "sw": 22,
+   "cw": 22,
+   "btnW": 64,
+   "overflow": false
+  }
+ ],
+ "下手層 EN 模擬": [
+  {
+   "zh": "對話",
+   "en": "Talk",
+   "sw": 28,
+   "cw": 28,
+   "btnW": 64,
+   "overflow": false
+  },
+  {
+   "zh": "查看",
+   "en": "Look",
+   "sw": 33,
+   "cw": 33,
+   "btnW": 64,
+   "overflow": false
+  },
+  {
+   "zh": "下手",
+   "en": "Act",
+   "sw": 22,
+   "cw": 22,
+   "btnW": 64,
+   "overflow": false
+  },
+  {
+   "zh": "藥",
+   "en": "Dose",
+   "sw": 36,
+   "cw": 36,
+   "btnW": 64,
+   "overflow": false
+  },
+  {
+   "zh": "攻擊",
+   "en": "Attack",
+   "sw": 43,
+   "cw": 43,
+   "btnW": 64,
+   "overflow": false
+  },
+  {
+   "zh": "搶劫",
+   "en": "Rob",
+   "sw": 27,
+   "cw": 27,
+   "btnW": 64,
+   "overflow": false
+  },
+  {
+   "zh": "偷",
+   "en": "Steal",
+   "sw": 36,
+   "cw": 36,
+   "btnW": 64,
+   "overflow": false
+  },
+  {
+   "zh": "返回",
+   "en": "Back",
+   "sw": 34,
+   "cw": 34,
+   "btnW": 64,
+   "overflow": false
+  }
+ ],
+ "對話層 EN 模擬": [
+  {
+   "zh": "對話",
+   "en": "Talk",
+   "sw": 28,
+   "cw": 28,
+   "btnW": 64,
+   "overflow": false
+  },
+  {
+   "zh": "查看",
+   "en": "Look",
+   "sw": 33,
+   "cw": 33,
+   "btnW": 64,
+   "overflow": false
+  },
+  {
+   "zh": "下手",
+   "en": "Act",
+   "sw": 22,
+   "cw": 22,
+   "btnW": 64,
+   "overflow": false
+  },
+  {
+   "zh": "閒聊",
+   "en": "Chat",
+   "sw": 32,
+   "cw": 32,
+   "btnW": 64,
+   "overflow": false
+  },
+  {
+   "zh": "打聽",
+   "en": "Ask",
+   "sw": 25,
+   "cw": 25,
+   "btnW": 64,
+   "overflow": false
+  },
+  {
+   "zh": "打點",
+   "en": "Tip",
+   "sw": 20,
+   "cw": 20,
+   "btnW": 64,
+   "overflow": false
+  },
+  {
+   "zh": "返回",
+   "en": "Back",
+   "sw": 34,
+   "cw": 34,
+   "btnW": 64,
+   "overflow": false
+  }
+ ]
+}

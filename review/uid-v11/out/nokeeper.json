@@ -1,0 +1,130 @@
+{
+ "hy_shrine 小面板項目": [
+  {
+   "glyph": "話@24px \"SHL Serif\"",
+   "label": "說話",
+   "w": 72,
+   "h": 72,
+   "svg": false,
+   "dis": false,
+   "title": "說話"
+  },
+  {
+   "glyph": "香@24px \"SHL Serif\"",
+   "label": "祭祀",
+   "w": 72,
+   "h": 72,
+   "svg": false,
+   "dis": false,
+   "title": "祭祀：上一炷香"
+  },
+  {
+   "glyph": "秤@24px \"SHL Serif\"",
+   "label": "買賣",
+   "w": 72,
+   "h": 72,
+   "svg": false,
+   "dis": false,
+   "title": "買賣：看貨、買、賣；行囊的東西可以拖到交易欄賣掉"
+  },
+  {
+   "glyph": "案@24px \"SHL Serif\"",
+   "label": "符案",
+   "w": 72,
+   "h": 72,
+   "svg": false,
+   "dis": false,
+   "title": "符案：符案・凡品・4 格・2 兩一次"
+  },
+  {
+   "glyph": "鄉@24px \"SHL Serif\"",
+   "label": "地方",
+   "w": 72,
+   "h": 72,
+   "svg": false,
+   "dis": false,
+   "title": "地方：灰窯鎮的人當你是：客官"
+  },
+  {
+   "glyph": "⚑@24px \"SHL Serif\"",
+   "label": "動靜",
+   "w": 72,
+   "h": 72,
+   "svg": false,
+   "dis": false,
+   "title": "動靜：〔灰窯救苦棚〕捐 5 兩・〔灰窯救苦棚〕閒談・阿通・〔灰窯救苦棚〕給吃的・阿通"
+  }
+ ],
+ "hy_shrine 字數字級": {
+  "han": 17,
+  "hanHov": 0,
+  "minPx": 16,
+  "small": [],
+  "text": "話｜說話｜香｜祭祀｜秤｜買賣｜案｜符案｜鄉｜地方｜⚑｜動靜"
+ },
+ "hy_shrine Esc 後 townTab": null,
+ "hy_board 小面板項目": [
+  {
+   "glyph": "話@24px \"SHL Serif\"",
+   "label": "說話",
+   "w": 72,
+   "h": 72,
+   "svg": false,
+   "dis": false,
+   "title": "說話"
+  },
+  {
+   "glyph": "榜@24px \"SHL Serif\"",
+   "label": "委託",
+   "w": 72,
+   "h": 72,
+   "svg": false,
+   "dis": false,
+   "title": "委託：委託單：目標、地點、報酬、時限、風險"
+  },
+  {
+   "glyph": "◇@24px \"SHL Serif\"",
+   "label": "行會",
+   "w": 72,
+   "h": 72,
+   "svg": false,
+   "dis": false,
+   "title": "行會：白虎軍"
+  },
+  {
+   "glyph": "鄉@24px \"SHL Serif\"",
+   "label": "地方",
+   "w": 72,
+   "h": 72,
+   "svg": false,
+   "dis": false,
+   "title": "地方：灰窯鎮的人當你是：客官"
+  },
+  {
+   "glyph": "⚑@24px \"SHL Serif\"",
+   "label": "動靜",
+   "w": 72,
+   "h": 72,
+   "svg": false,
+   "dis": false,
+   "title": "動靜：幫藥田"
+  },
+  {
+   "glyph": "⚖@24px \"SHL Serif\"",
+   "label": "官府",
+   "w": 72,
+   "h": 72,
+   "svg": false,
+   "dis": false,
+   "title": "官府：善惡與通緝"
+  }
+ ],
+ "hy_board 字數字級": {
+  "han": 15,
+  "hanHov": 0,
+  "minPx": 16,
+  "small": [],
+  "text": "話｜說話｜榜｜委託｜◇｜行會｜鄉｜地方｜⚑｜動靜｜⚖｜官府"
+ },
+ "hy_board Esc 後 townTab": null
+}
