@@ -20,8 +20,9 @@
     MAX_ITEMS: 4, KID_ITEMS: 2,
     // 錢袋寫大概：銀兩 ≤ 第一欄就是那個字
     PURSE: [[3, '癟的'], [8, '尋常'], [1e9, '鼓鼓的']],
-    // 沒有人事記錄的固定人物：職業寫在這裡（沒寫的當行商）
-    FIXED: { np_hy_butcher: 'hunter', np_hy_veg: 'herb', np_hy_fish: 'trader', np_bone: 'drifter', np_chiya: 'drifter', np_kushen: 'herb', np_ma: 'trader', np_zhang: 'trader', np_pijiang: 'hunter', np_lietou: 'hunter' },
+    // 沒有人事記錄的固定人物：職業寫在這裡（沒寫的當行商）；有職位的人照現任的氣味（DEV-FOLK2）
+    FIXED: { np_hy_butcher: 'hunter', np_hy_veg: 'herb', np_hy_fish: 'trader', np_bone: 'drifter' },
+    PLACES: ['np_gd23_0', 'np_yj02_0'],   // D.NPCS 裡其實是地方的（烽台、小祠）：不當成人（沒有性情、背包）
     BAG: {
       hunter: {
         dawn: { s: [0, 2], it: [['bread', 0.7, 1, 2], ['trap', 0.5, 1, 1], ['ration', 0.3, 1, 1]] },

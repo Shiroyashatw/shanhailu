@@ -623,7 +623,7 @@
       if (window.SHL_SEASON && !window.SHL_SEASON.present(npc, S.t)) return; // DEV-SEASON-2：作息（老礦工白天下礦…）
       const q = S.quests.find((x) => x.giver === npc);
       const mark = q && (q.status === 'hidden' || G.questReady(q)) ? '<i class="bmark">!</i>' : '';
-      h += '<div class="fig' + (S.street === npc ? ' on' : '') + '" data-a="street" data-v="' + npc + '" data-testid="npc-' + npc + '" style="left:' + (sp[0] - 16) + 'px;top:' + (sp[1] - 32) + 'px">' + ico(NP.fig || 'fig_man', NP.name.slice(0, 1), 32) + '<span>' + NP.name + mark + '</span></div>';
+      h += '<div class="fig' + (S.street === npc ? ' on' : '') + '" data-a="street" data-v="' + npc + '" data-testid="npc-' + npc + '" style="left:' + (sp[0] - 16) + 'px;top:' + (sp[1] - 32) + 'px">' + ico(NP.fig || 'fig_man', NP.name.slice(0, 1), 32) + '<span>' + ((NPX && NPX.labelText(npc)) || NP.name) + mark + '</span></div>'; // DEV-FOLK2：名牌＝頭銜　姓名
     });
     if (STX) h += STX.spotHtml(S); // DEV-ART2-a：小地點列（鎮外的棚戶、稅卡…）
     if (BKX) h += BKX.townHtml(S); // DEV-BLACK：後巷、扒錢袋

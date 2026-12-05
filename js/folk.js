@@ -87,7 +87,7 @@ window.SHL_TOWNSFOLK = (function () {
     let p = null, job, role = '';
     if (C && key === C.NPC) { p = C.curKid() || (C.streetOn(st) ? C.streetKid(st.loc) : null); if (!p) return null; job = 'kid'; }
     else if (isRes(key)) { p = PPL()[String(key).slice(1)] || null; if (!p) return null; job = p.smell; if (isPat(p.pid)) role = STR.patrol; }
-    else if (D.NPCS[key]) { p = NX ? NX.holderOf(key) : null; job = (p && p.smell) || F.FIXED[key] || 'trader'; }
+    else if (D.NPCS[key] && !F.PLACES.includes(key)) { p = NX ? NX.holderOf(key) : null; job = (p && p.smell) || F.FIXED[key] || 'trader'; }
     else return null;
     const face = p ? p.face : hash(key), traits = p ? p.traits || [] : [];
     return { key, p, job, role, kid: job === 'kid', npc: D.NPCS[key] ? key : null, face, traits, temper: temperOf(traits, face) };

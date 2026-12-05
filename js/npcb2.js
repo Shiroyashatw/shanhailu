@@ -238,7 +238,7 @@ window.SHL_NPCB2 = (function () {
   function recCands(town) { const P = PPL(), out = []; for (const id in P) if (recOk(P[id], town)) out.push(P[id]); return N.pickable('recommend', out).slice(0, 3); }
   function upHolder(s) { const up = s && s.up && D.BUILDINGS[s.up]; const p = up && N.holderOf(up.npc); return alive(p) ? p : null; }
   const spendable = (p) => (p && !N.rel(p).chou ? Math.min(C.REC.max, Math.max(0, N.rel(p).qing)) : 0);
-  function vacantSeat(B) { const id = B && B.npc && D.SEAT_OF[B.npc], s = id && SEATS[id], st = s && NP().seats[id]; return st && st.p !== 0 && (!st.p || st.act) && s.succession !== 'hereditary' && !s.fixed ? s : null; }
+  function vacantSeat(B) { const id = B && B.npc && D.SEAT_OF[B.npc], s = id && SEATS[id], st = s && NP().seats[id]; return st && st.p !== 0 && (!st.p || st.act) && s.succession !== 'hereditary' && s.succession !== 'none' && !s.fixed ? s : null; }
   function recommend(pid, n) {
     const B = D.BUILDINGS[S().townTab], s = vacantSeat(B), q = PPL()[pid]; if (!s || !q || q.rec || !recOk(q, s.town)) return '';
     n = Math.min(n | 0, spendable(upHolder(s)));

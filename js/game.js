@@ -1885,7 +1885,8 @@ window.SHL = (function () {
     const N = D.NPCS[npc]; const L = LORE().NPC[npc]; if (!N || S.scene !== 'town') return;
     const GD = window.SHL_GUIDE; if (GD && GD.talkLine(npc)) return commit(); // DEV-GUIDE-a：門路的插句（條件成立時插在最前面，講一次就回到原本的輪替）
     const chat = (L && L.chat) || []; const i = S.talk[npc] || 0;
-    S.say = { npc, text: chat.length ? fillLine(chat[i % chat.length]) : '……' }; // DEV-NPC-B1：閒談也換 {np:…} 記號
+    const FO = window.SHL_TOWNSFOLK, fo = !chat.length && FO && FO.who(npc); // DEV-FOLK2：沒寫台詞的人照 DEV-FOLK 的搭話（職業、性情）回一句
+    S.say = { npc, text: chat.length ? fillLine(chat[i % chat.length]) : fo ? FO.line(fo) : '……' }; // DEV-NPC-B1：閒談也換 {np:…} 記號
     S.talk[npc] = i + 1;
     if (i < chat.length) gainProf('tan', 2);
     if (N.codex && i < N.codex.length) addCodex(N.codex[i], N.name);
