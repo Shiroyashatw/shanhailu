@@ -152,7 +152,8 @@ window.SHL_TOWNSFOLK = (function () {
   const pMul = (key) => { const o = typeof key === 'object' ? key : who(key); return o ? (F.MUL[o.temper] || {}).p || 1 : 1; };
   const dMul = (key) => { const o = typeof key === 'object' ? key : who(key); return o ? ((F.MUL[o.temper] || {}).d || 1) * (o.role === STR.patrol ? F.PATROL_D : 1) : 1; };
   // 原本街上那顆「扒錢袋」：找一個今天還沒下過手的路人，拿他的錢袋
-  function anyPurse() { const k = scene(null, true).walk.find((x) => !stealWhy(x, 'purse')); return k ? { key: k, rk: 'purse' } : null; }
+  // fill＝玩家真的按下去（可以照常放人上街）；只是算鈕能不能按的用 peek，不動人口池
+  function anyPurse(fill) { const k = scene(null, !fill).walk.find((x) => !stealWhy(x, 'purse')); return k ? { key: k, rk: 'purse' } : null; }
 
   // ---------- 搭話 ----------
   function line(o) {

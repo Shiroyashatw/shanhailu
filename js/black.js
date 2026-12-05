@@ -330,7 +330,7 @@ window.SHL_BLACK = (function () {
   const FO = () => window.SHL_TOWNSFOLK;
   function steal(target, wantDrug) {
     const s = S(), L = LAW(), F = FO(); if (s.dead || s.combat || !L || (wantDrug && !canT('drug'))) return false;
-    if (target === 'street') { if (!(s.scene === 'town' && !s.townTab && C.STEAL.towns.includes(s.loc))) return false; target = F && F.anyPurse(); if (!target) { if (D.FOLK) K.log(D.FOLK.STR.noPurse, 'bad'); K.emit(); return false; } }
+    if (target === 'street') { if (!(s.scene === 'town' && !s.townTab && C.STEAL.towns.includes(s.loc))) return false; target = F && F.anyPurse(true); if (!target) { if (D.FOLK) K.log(D.FOLK.STR.noPurse, 'bad'); K.emit(); return false; } }
     const who = target && typeof target === 'object' ? target : null;
     if (!who && !canT('steal')) return false;
     const bid = s.townTab, B = bid ? D.BUILDINGS[bid] : null;
