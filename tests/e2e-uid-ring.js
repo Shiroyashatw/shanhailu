@@ -68,8 +68,18 @@ const ev = (body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('右鍵退一層', (await page.evaluate(() => document.querySelector('[data-testid=ring]').getAttribute('data-lv'))) === 'talk');
   await page.keyboard.press('Escape');
   await page.click('[data-testid=ring-hand]');
-  check('下手第二層（白天）：藥｜攻擊｜搶｜偷', (await txt('[data-testid=ring-l2]')) === '藥 攻擊 搶 偷 返回', await txt('[data-testid=ring-l2]'));
+  check('下手第二層（白天，v1.1 H4）：藥｜攻擊｜搶劫｜偷｜返回（5 項，含返回）', (await txt('[data-testid=ring-l2]')) === '藥 攻擊 搶劫 偷 返回' && (await page.evaluate(() => document.querySelectorAll('[data-testid=ring-l2] .rgb').length)) === 5, await txt('[data-testid=ring-l2]'));
+  check('白天：環下沒有「夜」標記', !(await has('ring-night')));
+  check('「搶劫」鈕 ≥ 60×56、字不溢出', await page.evaluate(() => { const b = document.querySelector('[data-testid=ring-rob]'), r = b.getBoundingClientRect(), sp = b.querySelector('span'); return r.width >= 60 && r.height >= 56 && sp.scrollWidth <= sp.clientWidth; }));
   await shot('uid-ring-hand');
+  // 夜裡（G.isNight：20:00–04:59）同一五格：藥→下藥、攻擊→殺；搶劫、偷不換字；環下「夜」標記（不佔選項格）
+  await ev("S.t = Math.floor(S.t / 1440) * 1440 + 21 * 60; K.emit();");
+  check('夜裡同一五格：下藥｜殺｜搶劫｜偷｜返回', (await txt('[data-testid=ring-l2]')) === '下藥 殺 搶劫 偷 返回' && (await page.evaluate(() => document.querySelectorAll('[data-testid=ring-l2] .rgb').length)) === 5, await txt('[data-testid=ring-l2]'));
+  check('夜裡：環下有「夜」標記，不在選項列裡', (await txt('[data-testid=ring-night]')) === '夜' && await page.evaluate(() => !document.querySelector('[data-testid=ring-l2] [data-testid=ring-night]')));
+  check('日夜「搶劫」同字同鈕（ring-rob）', (await txt('[data-testid=ring-rob]')) === '搶劫');
+  check('畫面上沒有單獨的「搶」「劫」鈕字', await page.evaluate(() => !Array.from(document.querySelectorAll('button, .rgb, .btn')).some((b) => /^\s*(搶|劫)\s*$/.test(b.innerText))));
+  await shot('uid-ring-hand-night');
+  await ev("S.t = Math.floor(S.t / 1440) * 1440 + 10 * 60; K.emit();");
 
   // 3. 打聽：客棧（有傳聞可打聽）：玩家泡泡＋NPC 泡泡「{place}／{news}」＋一行日誌
   await ev("at('huiyao', 9, 19); G.setTab('hy_inn'); S.gold = 200; K.emit();");

@@ -204,13 +204,18 @@ async function open(browser, base, qs, fx) {
   const g0 = await ev(page, `return { silver: S.silver, fam: N.rel(H('np_baizhu')).fam };`);
   await click(page, 'ev-b2:gift:small');
   // UI-D：回的話是掌櫃的泡泡；交情寫在交情塊的 hover；停用的鈕＝aria-disabled、原因在 hover
-  const g1 = await ev(page, `const b = q('ev-b2:gift:small'); return { silver: S.silver, fam: N.rel(H('np_baizhu')).fam, msg: (q('bubble-npc') || {}).textContent, off: !!b && b.getAttribute('aria-disabled') === 'true', why: b && b.getAttribute('data-hov'), scene: S.scene, side: famTip().split('\\n')[0] };`);
+  const g1 = await ev(page, `return { silver: S.silver, fam: N.rel(H('np_baizhu')).fam, msg: (q('bubble-npc') || {}).textContent, scene: S.scene, side: famTip().split('\\n')[0] };`);
   check('[7.3] 送小禮：在環上做、回的話是泡泡；銀兩 −5、交情變了（交情塊跟著變）', g1.scene === 'town' && g1.silver === g0.silver - 5 && g1.fam > g0.fam && !!g1.msg && g1.side.includes(String(g1.fam)), { g0, g1 });
-  check('[7.2] 暫時做不了的（十日內送過）：反灰、寫原因，不是拿掉', g1.off === true && !!g1.why, g1);
   await shot(page, 'devui2c-03-bld-gift.jpg');
   // UI-D：Esc 一層一層退（泡泡 → 打點 → 對話 → 第一層），第一層再按回街上；T 開環拿掉（環就是首頁，一直開著）
   const k0 = [];
-  for (let i = 0; i < 3; i++) { await page.keyboard.press('Escape'); k0.push(await ev(page, `return [TK.state().lv, !!q('bubble-npc'), S.townTab];`)); }
+  for (let i = 0; i < 3; i++) {
+    await page.keyboard.press('Escape'); k0.push(await ev(page, `return [TK.state().lv, !!q('bubble-npc'), S.townTab];`));
+    if (i === 0) { // UI-D v1.1：泡泡開著時環只留交情塊（RULES A1 ≤ 40 字）；收起泡泡回到打點那一層再看送禮那一格
+      const gb = await ev(page, `const b = q('ev-b2:gift:small'); return { off: !!b && b.getAttribute('aria-disabled') === 'true', why: b && b.getAttribute('data-hov') };`);
+      check('[7.2] 暫時做不了的（十日內送過）：反灰、寫原因，不是拿掉', gb.off === true && !!gb.why, gb);
+    }
+  }
   check('[鍵盤] 建築裡的環按 Esc：泡泡收起 → 退回對話 → 退回第一層，人還在店裡', JSON.stringify(k0) === JSON.stringify([['tip', false, 'hy_apoth'], ['talk', false, 'hy_apoth'], [null, false, 'hy_apoth']]), k0);
   const k1 = { focus: await ev(page, `return document.activeElement && document.activeElement.getAttribute('data-testid');`) };
   const tk0 = await ev(page, `return S.talk.np_baizhu || 0;`);
@@ -241,11 +246,12 @@ async function open(browser, base, qs, fx) {
   // UI-D：鎮衙是告示榜（D.BP.NOKEEP，留小面板、沒有里正的環），夜裡上門改在有掌櫃的回春藥鋪（同一份 D.NIGHT_OPTS）：環上「下手」那一層；動手前有確認條，結果寫在日誌
   await ui(page, `at('huiyao', 9, 23); G.setTab('hy_apoth')`);
   await click(page, 'ring-hand');
-  const n1 = await ev(page, `return { l1: rowIds('l1'), items: rowIds(), shut: !!q('shop-shut') };`);
-  check('[4.8] 夜裡上門：打烊的藥鋪照樣有環（對話）；下手那一層有夜裡上門的三項（下藥／劫／殺）', n1.shut && n1.l1.includes('ring-talk') && ['kill', 'till', 'drug'].every((k) => n1.items.includes('ev-b2:night:' + k)), n1);
+  const n1 = await ev(page, `const lb = (t) => { const b = q(t); return b && !b.classList.contains('off') ? b.innerText.trim() : null; }; return { l1: rowIds('l1'), items: rowIds(), shut: !!q('shop-shut'), drug: lb('ring-drug'), atk: lb('ring-atk'), rob: lb('ring-rob'), night: !!q('ring-night') };`);
+  // UI-D v1.1（H4 乙）：夜裡上門不另開入口：同一層五格，藥→下藥（迷昏帶走）、攻擊→殺（下手）、搶劫（搶櫃）不換字；環下「夜」
+  check('[4.8] 夜裡上門：打烊的藥鋪照樣有環（對話）；下手那一層夜裡是 下藥／殺／搶劫，都接得上夜裡上門', n1.shut && n1.l1.includes('ring-talk') && n1.drug === '下藥' && n1.atk === '殺' && n1.rob === '搶劫' && n1.night && !n1.items.some((t) => /^ev-b2:night:/.test(t)), n1);
   await shot(page, 'devui2c-04-night.jpg');
   await ui(page, `wAs({ 'npcb2:night': 0.99 })`);
-  await click(page, 'ev-b2:night:kill'); await click(page, 'confirm-ok');
+  await click(page, 'ring-atk'); await click(page, 'confirm-ok'); // UI-D v1.1：「殺」＝攻擊那一格
   const n2 = await ev(page, `const r = { scene: S.scene, msg: S.log.slice(-1)[0].text, tab: S.townTab }; wReset(); return r;`);
   check('[Q6 甲] 夜裡上門・下手（他不在）：確認條「殺」→ 同一個 run()，「白跑」寫在日誌，人還在藥鋪', n2.scene === 'town' && /白跑/.test(n2.msg || '') && n2.tab === 'hy_apoth', n2);
   await ui(page, `TK.act('close'); G.setTab(null)`);

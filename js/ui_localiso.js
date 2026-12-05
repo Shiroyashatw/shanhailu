@@ -698,7 +698,7 @@
   // js/ui.js walkerStyle：街上的路人照這裡的路線走（同一套來回走的算法），畫在畫布上；DOM 只留透明的可點框
   function walker(plan, p, el) {
     if (!CUR || !CUR.C.town) return ORIG.walker(plan, p, el);
-    const A = CUR.A, r = A.walks[+el.getAttribute('data-r') % A.walks.length], sp = +el.getAttribute('data-sp') / 32, ph = +el.getAttribute('data-ph'), ms = performance.now();
+    const A = CUR.A, r = A.walks[+el.getAttribute('data-r') % A.walks.length], sp = +el.getAttribute('data-sp') / 32, ph = +el.getAttribute('data-ph'), U = window.SHL_UI, ms = U && U.walkMs ? U.walkMs() : performance.now();   // 開環時停住（ui.js walkMs）
     let L = 0; for (let i = 1; i < r.length; i++) L += Math.hypot(r[i][0] - r[i - 1][0], r[i][1] - r[i - 1][1]);
     let s = ((ph * L * 2 + sp * ms / 1000) % (2 * L) + 2 * L) % (2 * L); const back = s > L; if (back) s = 2 * L - s;
     const q = walkPos({ pts: r, len: L }, s / L), cl = el.querySelector && el.querySelector('.px'), m = cl && /ic-(fig_\w+)/.exec(cl.className);
@@ -717,6 +717,7 @@
   const only = () => { const G = window.SHL, S = G && G.state; return on() && !!S && !!ALLOW[S.loc]; };
   window.SHL_ISO = {
     on, only, has: (id) => !!ALLOW[id],
+    dist: (el) => (el && el._iso && PC && CUR && CUR.C.town ? Math.hypot(el._iso.c - PC.p[0], el._iso.r - PC.p[1]) : 0),   // 街上一個人離主角幾格（UI-D 泡泡距離、畫面外指標的步數；js/ui_bubs.js）
     roam: () => !!CUR && !!CUR.C.I && !!CUR.C.roam,   // 在屋裡自己走（面板的卡片收著）：js/ui_bp.js 數字鍵不開卡
     // 這一棟走得進去（有室內可走格）：js/ui_bp.js 只有一張卡時也先出首頁（屋裡自己走、點委託榜才開那一頁），子頁也有「‹ 首頁」回到屋裡（DEV-ART4-in2 鎮衙）
     walkable: (S) => { const C = cfgOf(S); return !!C && !!C.I && !!(C.A.D.inwalk && C.A.D.inwalk[C.I[0]]) && !inBad(C.A, C.I[0]); },   // 室內圖載不到：當作走不進去（照沒掌櫃／有掌櫃的面板）

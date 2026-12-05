@@ -40,7 +40,16 @@ const ev = (body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('四件包囊只加負重上限 +6／+12／+18／+28，格子不變', JSON.stringify(caps) === JSON.stringify([[6, 25, 25], [12, 25, 25], [18, 25, 25], [28, 25, 25]]), caps);
   await page.hover('[data-testid=slot-bag]'); await page.waitForTimeout(150);
   const tip = await page.evaluate(() => { const t = document.getElementById('tip'); return t ? t.innerText : ''; });
-  check('包囊 hover：物名＋「行囊負重上限 +28」，不寫格數、不寫類別名', /精工大囊/.test(tip) && /行囊負重上限 \+28/.test(tip) && !/格|背囊/.test(tip.replace(/行囊負重上限/, '')), tip.replace(/\n/g, ' / '));
+  // hover 延遲：滑鼠進格子（mouseover）到提示框有字、看得見，量兩者的時間差
+  await page.mouse.move(5, 5); await page.waitForTimeout(150);
+  await page.evaluate(() => { window.__hv = window.__tv = 0; document.addEventListener('mouseover', (e) => { if (!window.__hv && e.target.closest && e.target.closest('[data-testid=slot-bag]')) window.__hv = performance.now(); }, true);
+    const t = document.getElementById('tip'); new MutationObserver(() => { if (window.__hv && !window.__tv && t.innerText && getComputedStyle(t).display !== 'none') window.__tv = performance.now(); }).observe(t, { attributes: true, childList: true, subtree: true }); });
+  await page.hover('[data-testid=slot-bag]'); await page.waitForTimeout(200);
+  const tipMs = await page.evaluate(() => (window.__hv && window.__tv ? Math.round(window.__tv - window.__hv) : -1));
+  // UI-D v1.1（U24、SPEC §3）：hover＝物名＋類別名「背囊」＋「行囊負重上限 +{n}」，不寫格數
+  check('包囊 hover：物名＋類別名「背囊」＋「行囊負重上限 +28」，不寫格數', /精工大囊/.test(tip) && /背囊/.test(tip) && /行囊負重上限 \+28/.test(tip) && !/格/.test(tip) && !/背包/.test(tip), tip.replace(/\n/g, ' / '));
+  check('包囊 hover 在 100 ms 內出現', tipMs >= 0 && tipMs <= 100, tipMs);
+  await shot('uid-pack-hover');
 
   // 3. 超重：hover「背不動了，超重 {n}」；能撿能買，只變慢
   const ow = await ev("S.equip.bag = null; const cap = G.carryCap(); S.pack[0] = { k: 'ore_xs', n: 3 }; S.pack[1] = { k: 'ore_xs', n: 3 }; S.pack[2] = { k: 'ore_xs', n: 3 }; S.pack[3] = { k: 'ore_xs', n: 3 }; S.pack[4] = { k: 'ore_xs', n: 3 }; S.pack[5] = { k: 'ore_xs', n: 3 }; K.emit(); return { cap, wt: G.totalWt() };");

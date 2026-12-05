@@ -172,7 +172,7 @@
   }
   function eqTipHtml(eq, cmpEq, priceLine) {
     const B = G.eqBase(eq);
-    if (B.slot === 'bag') return '<div class="tip-h"><span class="tip-name">' + esc(eq.name) + '</span></div><div class="tip-base">行囊負重上限 +' + B.cap + '</div>' + (priceLine || ''); // UI-D d5：包囊 hover＝物名＋負重上限（不寫格數、不寫類別名）
+    if (B.slot === 'bag') return '<div class="tip-h"><span class="tip-name">' + esc(eq.name) + '</span><span class="tip-type" data-testid="tip-cat">' + D.SLOT_NAMES.bag + '</span></div><div class="tip-base">行囊負重上限 +' + B.cap + '</div>' + (priceLine || ''); // UI-D v1.1 d5：包囊 hover＝物名＋類別名「背囊」（U24）＋「行囊負重上限 +{n}」，不寫格數
     let h = '<div class="tip-h"><span class="tip-name">' + esc(eq.unid ? '未鑑定的' + B.name : eq.name) + '</span><span class="tag">' + D.RARITY[eq.rarity].name + '</span></div>';
     h += '<div class="sub">' + eqKindLine(B) + '</div>';
     if (B.dmg) h += '<div class="tip-base">傷害 ' + B.dmg[0] + '–' + B.dmg[1] + '</div>';
@@ -303,7 +303,7 @@
   const iCell = (it, n, attr, off) => '<div class="cell icell' + (it ? rcls(it) : '') + (off ? ' dis' : ' click') + '" ' + attr + '>' + (it ? itIco(it) : ico('ui_coin', '銀', 32)) + (it && it.k !== 'eq' && n > 1 ? '<span class="n">' + n + '</span>' : '') + '</div>';
   // 說明框最下面那一行：不能偷寫原因，能偷寫成功率
   const stealSay = (why) => why || D.BLACK_STR.stealNote; // UI-D（UI-C C-9）：不寫成功率，固定 B19f
-  window.SHL_UI = { iCell, stealSay };
+  window.SHL_UI = { iCell, stealSay, walkMs: () => walkMs() };
 
   // ======================= 右欄 =======================
   function cut(t, n) { return t.length > n ? t.slice(0, n) + '…' : t; }
@@ -578,7 +578,7 @@
   function walkersHtml(S, plan) {
     const C = G.crowd(S.loc); const routes = STREET_WALKS[plan];
     if (!WALKON || !C || !routes) return '';
-    const now = performance.now(); let h = '<div class="walkers" data-testid="walkers" data-anon="' + C.anon + '" data-patrol="' + C.patrol + '" data-named="' + C.named + '">';
+    const now = walkMs(); let h = '<div class="walkers" data-testid="walkers" data-anon="' + C.anon + '" data-patrol="' + C.patrol + '" data-named="' + C.named + '">';
     // DEV-FOLK：每一個都是有名字的人（js/folk.js）：可以點（開對話面板），滑鼠移上去看名字；對不到人的（鎮上沒人可補）不畫
     const FO = window.SHL_TOWNSFOLK, sc = FO ? FO.scene(S) : { walk: [], pat: [], kid: null };
     const one = (kind, k, i, fig, sp, who, kid) => {
@@ -598,10 +598,17 @@
     for (let k = 0; k < C.anon; k++) { if (avoid && ANON_FIGS[k % ANON_FIGS.length] === 'fig_child') continue; h += one('anon', k, k + 1, k === kidK ? 'fig_child' : figOf(sc.walk[k], ANON_FIGS[k % ANON_FIGS.length]), 16 + (k * 7) % 12, k === kidK ? sc.kid : sc.walk[k], k === kidK); }
     return h + '</div>';
   }
+  // 路人的時鐘：開著圖示環（或確認條）時停住（UI-D RULES D8：③ 開著時全暫停），收起來從停的地方接著走
+  const WCLK = { off: 0, at: null };
+  function walkMs() {
+    const now = performance.now(), stop = !!document.querySelector('.ring, .rg-conf');
+    if (stop && WCLK.at === null) WCLK.at = now; else if (!stop && WCLK.at !== null) { WCLK.off += now - WCLK.at; WCLK.at = null; }
+    return (WCLK.at === null ? now : WCLK.at) - WCLK.off;
+  }
   // 單一 rAF 迴圈：只更新畫面上現有的 .walker（≤ 10 個）的 transform
   (function walkLoop() {
-    const step = (ms) => {
-      const els = $C.getElementsByClassName('walker');
+    const step = () => {
+      const els = $C.getElementsByClassName('walker'), ms = walkMs();
       for (let i = 0; i < els.length; i++) els[i].style.transform = walkerStyle(els[i], ms);
       requestAnimationFrame(step);
     };
@@ -754,7 +761,7 @@
   function describe(it) {
     if (it.k === 'eq') {
       const B = G.eqBase(it.eq);
-      const head = (B.slot === 'bag' ? '行囊負重上限 +' + B.cap + '・重 ' + B.wt : (B.slot === 'ring' ? '戒指' : D.SLOT_NAMES[B.slot]) + '・重 ' + B.wt + '・' + D.RARITY[it.eq.rarity].name);
+      const head = (B.slot === 'bag' ? D.SLOT_NAMES.bag + '・行囊負重上限 +' + B.cap + '・重 ' + B.wt : (B.slot === 'ring' ? '戒指' : D.SLOT_NAMES[B.slot]) + '・重 ' + B.wt + '・' + D.RARITY[it.eq.rarity].name);
       const lines = [];
       if (B.dmg) lines.push('傷害 ' + B.dmg[0] + '–' + B.dmg[1] + (B.twoHanded ? '（雙手）' : '') + '・' + D.WTYPE_NAMES[B.wtype || 'dao']);
       if (B.armor) lines.push('護甲 ' + B.armor + (B.ac ? '・' + (B.ac === 'light' ? '輕甲' : '重甲') : ''));

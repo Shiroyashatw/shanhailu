@@ -76,7 +76,7 @@
     gateAct: '開班', gateWhen: '守卡要在白天或黃昏開班。',
     gTitle: '守卡 {i}/{n}・{who}', gText: '{who}走到橫木前。{est}{knife}（這班收了 {got}/{quota} 兩）',
     est: '看樣子身上有 {lo}–{hi} 兩', estNo: '看不出身上帶了多少', knife: '，腰上掛著刀。', noKnife: '。',
-    pass: '放行', passNote: '不收', toll: '收買路錢', tollNote: '{n} 兩・照章・勒索', ext: '加價勒索', extNote: '{n} 兩・勒索', rob: '搶', robNote: '全拿・劫道', robFight: '搶', robFightNote: '他帶著刀・打一場', free: '放走', freeNote: '窮人・不收・寨裡看輕',
+    pass: '放行', passNote: '不收', toll: '收買路錢', tollNote: '{n} 兩・照章・勒索', ext: '加價勒索', extNote: '{n} 兩・勒索', rob: '搶劫', robNote: '全拿・劫道', robFight: '搶劫', robFightNote: '他帶著刀・打一場', free: '放走', freeNote: '窮人・不收・寨裡看輕',
     fight: '動手', fightNote: '傷官・重罪', patrolText: '{who}走到橫木前，看了你一眼。',
     rPass: '你抬起橫木，讓{who}過去了。', rToll: '{who}數了 {n} 兩給你。', rExt: '{who}咬著牙交了 {n} 兩。', rRob: '你把{who}身上的 {n} 兩全拿了。', rShort: '{who}身上沒那麼多錢。', rFree: '你揮揮手讓{who}過去。旁邊的嘍囉撇了撇嘴。', rFled: '{who}趁亂跑了。',
     settle: '守卡收班', settleText: '這班收了 {got} 兩（定額 {quota}）：{grade}。寨裡給底薪 {base} 兩，加你收到的一半。', grade: ['', '下評', '中評', '上評'],

@@ -1,7 +1,8 @@
 /* 《山海錄》UI-D（UIU-37，docs/ui-d/SPEC-UI-D.md）點人＝圖示環；取代 DEV-UI2-c 的大對話面板。
  * 第一層：對話｜交易｜（服務）｜查看 ‖ 下手（最右、隔開、雙框）。交情塊在環上方：頭像＋名字＋5 格，細節（交情、人情、仇、地方、上級）在 hover。
  * 對話第二層：閒聊｜打聽｜打點｜返回。打聽＝玩家泡泡「最近可有什麼消息？」＋NPC 泡泡「{place}／{news}」（▼ 翻頁），同時寫一行日誌。
- * 下手第二層：藥｜攻擊｜搶｜偷；夜裡上門（D.NIGHT_OPTS）的 劫／殺／下藥 併進同一層（下藥＝藥那一格，不重複）。
+ * 下手第二層（UI-D v1.1 H4，乙）：藥｜攻擊｜搶劫｜偷｜返回。夜裡（G.isNight）同一鈕換字：藥→下藥、攻擊→殺；搶劫、偷不換字；環下加「夜」標記。
+ *   機制不變：攻擊／殺＝hand.js 動手（沒有就接夜裡上門的「下手」）、搶劫＝威嚇（沒有就接夜裡上門的「搶櫃」）、藥／下藥＝蒙汗藥開關（夜裡上門有「迷昏帶走」就接它）。
  * 偷（方案甲）：先挑對方身上一格，再出確認條「偷 {item}？／被發現會盤查／偷／算了」，預設停在「算了」；Enter＝偷、Esc＝算了。hover 不寫成功率。
  *   貨架、暗處「偷東西」清單點一格也走同一個確認條（攔 data-a="black" data-v="steal:*|folk:*" 的點擊）。
  * 每一項最後按的就是原本那顆鈕（SHL_PPL.acts 的 a／v／testid，或打點的 run()）；規則一條不改。
@@ -13,11 +14,11 @@ window.SHL_TALK = (function () {
   const W = (k) => window[k] || null, P = () => window.SHL_PPL;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const tx = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] === undefined ? m : o[k]));
-  // 字串（LOC-UIU37 v0.2：U3、U5、U6、U7、U8、U20、U21）
+  // 字串（docs/ui-d/STRINGS-UI-D.csv：U3、U5、U6、U7、U8、U21c–d、U26a–f）
   const T = {
     talk: '對話', trade: '交易', svc: '服務', look: '查看', hand: '下手',
     chat: '閒聊', ask: '打聽', tip: '打點', back: '返回', more: '下頁',
-    drug: '藥', dose: '下藥', atk: '攻擊', rob: '搶', steal: '偷', raid: '劫', kill: '殺',
+    drug: '藥', dose: '下藥', atk: '攻擊', kill: '殺', rob: '搶劫', steal: '偷', night: '夜',
     askQ: '最近可有什麼消息？', askNone: '沒聽說什麼', paused: '已暫停',
     confDesc: '被發現會盤查', cancel: '算了', confTitle: '{verb} {item}？',
     noBag: '他身上沒有能偷的', noDrug: '沒有蒙汗藥', drugOn: '下藥：開', drugOff: '下藥：關', noHand: '不能對他下手',
@@ -33,7 +34,6 @@ window.SHL_TALK = (function () {
     atk: '<path d="M5 27 25 7M20 7h5v5M27 27 7 7M7 12V7h5"/>', rob: '<circle cx="22" cy="16" r="6"/><path d="M3 16h12M10 11l5 5-5 5"/>',
     steal: '<path d="M10 13h12l3 14H7z"/><path d="M13 13c0-5 6-5 6 0"/>', dot: '<circle cx="16" cy="16" r="5"/>',
   };
-  IC.raid = IC.rob; IC.kill = IC.atk; IC.dose = IC.drug;
   const svg = (k) => '<svg width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[k] || IC.dot) + '</svg>';
 
   let R = null;   // { who, ctx, lv, pg }：開著的環；lv＝null（第一層）｜talk｜tip｜trade｜svc｜look｜hand｜steal
@@ -119,18 +119,19 @@ window.SHL_TALK = (function () {
     if (lv === 'steal') return [back];
     return [];
   }
+  // 夜裡上門（npcb2）那一筆：同一顆鈕在沒有街上「動手」時接它（不另開入口）
+  const nightOf = (A, id) => A.night.find((x) => x.tid === 'ev-b2:night:' + id && !x.off) || null;
   function handLayer(S, who, A) {
-    const BK = W('SHL_BLACK'), nt = (id) => A.night.find((x) => x.tid === 'ev-b2:night:' + id), L = [];
-    const dose = nt('drug');
-    if (dose) L.push(Object.assign(fromAct(dose, 'dose', T.dose), { v: 'conf:night:drug', a: 'ppl' }));
-    else if (BK && BK.drugN) L.push({ k: 'drug', label: T.drug, v: 'drug', tid: 'ring-drug', cls: BK.drugOn() ? 'on' : '', off: !BK.drugN(), why: T.noDrug, hov: BK.drugOn() ? T.drugOn : T.drugOff });
-    const off = !A.hand;
-    L.push({ k: 'atk', label: T.atk, v: 'conf:atk', tid: 'ring-atk', off, why: T.noHand });
-    L.push({ k: 'rob', label: T.rob, v: 'conf:rob', tid: 'ring-rob', off, why: T.noHand });
+    const BK = W('SHL_BLACK'), nt = G.isNight(S.t), knock = nightOf(A, 'drug');
+    const drug = knock ? { k: 'drug', v: 'conf:drug', hov: knock.label } : { k: 'drug', v: 'drug', cls: BK && BK.drugOn() ? 'on' : '', off: !BK || !BK.drugN(), why: T.noDrug, hov: BK && BK.drugOn() ? T.drugOn : T.drugOff };
+    const atkOff = !A.hand && !nightOf(A, 'kill'), robOff = !A.hand && !nightOf(A, 'till');
     const rows = bagRows(who), why = rows.length && FO() ? FO().stealWhy(FO().who(who)) : T.noBag;
-    L.push({ k: 'steal', label: T.steal, v: 'lv:steal', tid: 'ring-steal', off: !rows.length || !!why || !BK, why: why || T.noBag });
-    [['till', 'raid', T.raid], ['kill', 'kill', T.kill]].forEach(([id, k, lb]) => { const x = nt(id); if (x) L.push(Object.assign(fromAct(x, k, lb), { v: 'conf:night:' + id, a: 'ppl' })); });
-    return L;
+    return [
+      Object.assign(drug, { label: nt ? T.dose : T.drug, tid: 'ring-drug' }),
+      { k: 'atk', label: nt ? T.kill : T.atk, v: 'conf:atk', tid: 'ring-atk', off: atkOff, why: T.noHand },
+      { k: 'rob', label: T.rob, v: 'conf:rob', tid: 'ring-rob', off: robOff, why: T.noHand },
+      { k: 'steal', label: T.steal, v: 'lv:steal', tid: 'ring-steal', off: !rows.length || !!why || !BK, why: why || T.noBag },
+    ];
   }
   // 偷：對方身上的格子（hover 只寫東西本身；點了出確認條）
   function stealGrid(who) {
@@ -153,15 +154,19 @@ window.SHL_TALK = (function () {
     let h = '<div class="ring' + (ctx.bid ? ' inbld' : '') + '" data-testid="ring" data-who="' + esc(who) + '" data-lv="' + (R.lv || 'top') + '"' + (kid ? ' data-kid="' + (p ? p.pid : '') + '"' : '') + '>';
     h += '<div class="rg-pause" data-testid="ring-paused">' + T.paused + '</div>';
     h += '<div class="rg-fam" data-testid="ring-fam" title="' + esc(famTip(S, who, p)) + '"><span class="rg-face">' + faceHtml(who, 28) + '</span><b data-testid="ring-name">' + esc(nm.name) + '</b><span class="rg-pips">' + [0, 1, 2, 3, 4].map((i) => '<i' + (i < famCells(p) ? ' class="on"' : '') + '></i>').join('') + '</span></div>';
+    const rows = !(bub && bub.who === who); // ③ 泡泡開著：只留交情塊和泡泡（RULES A1：同畫面 ≤ 40 字）；收起泡泡再回到那一層
     const lvOf = (k) => (R.lv === k || (k === 'hand' && R.lv === 'steal') || (k === 'talk' && R.lv === 'tip') ? ' on' : '');
-    h += '<div class="rg-row" data-testid="ring-l1">' + L1.map((o) => rb(Object.assign({ cls: lvOf(o.k).trim() }, o), nm)).join('');
-    if (handOn) h += '<i class="rg-dvd"></i>' + rb({ k: 'hand', label: T.hand, v: 'lv:hand', tid: 'ring-hand', cls: 'dng' + lvOf('hand') }, nm);
-    h += '</div>';
-    if (R.lv === 'look') h += '<div class="rg-card" data-testid="ring-card">' + esc(famTip(S, who, p) || nm.name).replace(/\n/g, '<br>') + '</div>';
-    else if (R.lv) {
+    if (rows) {
+      h += '<div class="rg-row" data-testid="ring-l1">' + L1.map((o) => rb(Object.assign({ cls: lvOf(o.k).trim() }, o), nm)).join('');
+      if (handOn) h += '<i class="rg-dvd"></i>' + rb({ k: 'hand', label: T.hand, v: 'lv:hand', tid: 'ring-hand', cls: 'dng' + lvOf('hand') }, nm);
+      h += '</div>';
+    }
+    if (rows && R.lv === 'look') h += '<div class="rg-card" data-testid="ring-card">' + esc(famTip(S, who, p) || nm.name).replace(/\n/g, '<br>') + '</div>';
+    else if (rows && R.lv) {
       const L2 = layer(S, who, ctx, R.lv, A);
       h += '<div class="rg-row l2' + (R.lv === 'tip' || R.lv === 'trade' || R.lv === 'svc' ? ' wide' : '') + '" data-testid="ring-l2" data-lv="' + R.lv + '">' + L2.map((o) => rb(o, nm)).join('') + '</div>';
       if (R.lv === 'steal') h += stealGrid(who);
+      if ((R.lv === 'hand' || R.lv === 'steal') && G.isNight(S.t)) h += '<div class="rg-night" data-testid="ring-night">' + T.night + '</div>'; // U26f：不佔選項格
     }
     h += '<div class="rg-hov" data-testid="ring-hover"></div>';
     return h + bubHtml(who) + '</div>';
@@ -253,18 +258,18 @@ window.SHL_TALK = (function () {
     if (a === 'run') { const x = P().acts(R.who, R.ctx).find((o) => o.k === b && o.run); if (!x || x.off) return; const r = x.run(); if (r) bub = { who: R.who, q: '', lines: wrap(r), pg: 0 }; return G._k.commit(); }
     if (a === 'conf') return confHand(S, b);
   }
-  // 攻擊、搶、夜裡的劫／殺／下藥：先出確認條；確定才走原本的下手（js/hand.js hit＋choose、npcb2 夜裡上門）
+  // 攻擊／殺、搶劫、（夜裡上門的）下藥：先出確認條；確定才走原本的下手（js/hand.js hit＋choose；沒有街上動手時接 npcb2 夜裡上門）
   function confHand(S, k) {
-    const who = R.who, nm = nameRole(who).name, A = sort(S, who, R.ctx);
-    const verb = { atk: T.atk, rob: T.rob, 'night:till': T.raid, 'night:kill': T.kill, 'night:drug': T.dose }[k]; if (!verb) return;
+    const who = R.who, nm = nameRole(who).name, A = sort(S, who, R.ctx), nt = G.isNight(S.t);
+    const verb = { atk: nt ? T.kill : T.atk, rob: T.rob, drug: T.dose }[k]; if (!verb) return;
     confirm(verb, nm, () => {
-      if (k === 'atk' || k === 'rob') {
-        const HD = W('SHL_HAND'); if (!A.hand || !HD) return;
+      const HD = W('SHL_HAND');
+      if (k !== 'drug' && A.hand && HD) {
         HD.uiAct(A.hand.v); const ev = G.state.event;
         if (ev && ev.id === 'hand') { HD.choose(k === 'atk' ? 'fight' : 'threat', ev); G._k.commit(); }
         return;
       }
-      const x = A.night.find((o) => o.tid === 'ev-b2:' + k); if (x && !x.off) { R = null; const r = x.run(); if (r) G._k.log(r); G._k.commit(); }
+      const x = nightOf(A, { atk: 'kill', rob: 'till', drug: 'drug' }[k]); if (x) { R = null; const r = x.run(); if (r) G._k.log(r); G._k.commit(); }
     });
   }
   // ---------- 確認條（RULES C5；STEAL-ENTRY）：預設停在「算了」；Enter＝做、Esc＝算了 ----------
@@ -316,7 +321,7 @@ window.SHL_TALK = (function () {
     if (ev.target && ev.target.closest && ev.target.closest('input,textarea,select')) return;
     if (bub && (ev.key === ' ' || ev.key === 'Enter')) { ev.preventDefault(); ev.stopImmediatePropagation(); return act('bubnext'); }
     if (ev.key === 'Escape') { ev.preventDefault(); ev.stopImmediatePropagation(); return back(); }
-    if (/^[1-9]$/.test(ev.key)) { ev.preventDefault(); ev.stopImmediatePropagation(); const rows = box.querySelectorAll('.rg-row'), b = rows[rows.length - 1].querySelectorAll('.rgb')[+ev.key - 1]; if (b && !b.classList.contains('off')) b.click(); }
+    if (/^[1-9]$/.test(ev.key)) { ev.preventDefault(); ev.stopImmediatePropagation(); const rows = box.querySelectorAll('.rg-row'), b = rows.length && rows[rows.length - 1].querySelectorAll('.rgb')[+ev.key - 1]; if (b && !b.classList.contains('off')) b.click(); }
   }, true);
   // 右鍵＝退一層；停用的鈕點了沒反應；hover 一行寫在 B12 槽
   document.addEventListener('contextmenu', (ev) => { if (ev.target.closest && ev.target.closest('.ring')) { ev.preventDefault(); back(); } });

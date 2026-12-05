@@ -110,13 +110,13 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
     return { night: keys('hy_board').includes('b2:night:kill'), dayTime: day10.includes('b2:night:kill'), shut: !!btn('shop-shut') };`);
   await page.click('[data-testid=bp-talk]'); // UI-D：鎮衙沒掌櫃，從小面板「說話」開圖示環（ADDENDUM-1 第 2 條）
   await ev(page, `window.SHL_TALK.act('lv:hand'); return 1;`); await page.waitForTimeout(100);
-  b11.btn = await ev(page, `return !!document.querySelector('[data-testid="ev-b2:night:kill"]');`);
+  b11.btn = await ev(page, `const b = document.querySelector('[data-testid=ring-atk]:not(.off)'); return !!b && b.innerText.trim() === '殺';`); // UI-D v1.1：夜裡上門不另開入口，接在下手第二層「攻擊」那一格（夜裡換字「殺」）
   // UI-D：夜裡上門併進掌櫃圖示環「下手」那一層（原本標頭「打點」面板 b2-open）
   check('[4.2] 22:00 後在里正的鎮衙，標頭「打點」面板出現「夜裡上門・下手」；白天沒有', b11.night && !b11.dayTime && b11.btn, b11);
   await shot(page, 'devnpcb2-00-btn.png');
   await shot(page, 'devnpcb2-01-night.png');
   await ui(page, `wAs({ 'npcb2:night': 0.99 })`);
-  await page.click('[data-testid="ev-b2:night:kill"]'); await page.click('[data-testid=confirm-ok]'); // UI-D：殺先出確認條
+  await page.click('[data-testid=ring-atk]'); await page.click('[data-testid=confirm-ok]'); // UI-D v1.1：「殺」＝攻擊那一格；先出確認條
   const a11n = await ev(page, `const r = { scene: S.scene, log: lastLog(), res: S.event ? S.event.result : window.__r || lastLog() }; wReset(); if (S.event) G.eventDone(); return r;`); // DEV-UI2-f：打點不離開建築（Q6 甲）；UI-D：回的話寫在日誌
   check('[4.2] 他不在（在場機率擲輸）：不開打，面板與日誌「白跑了一趟」', a11n.scene !== 'combat' && /白跑/.test(a11n.log) && /白跑/.test(a11n.res), a11n);
   const a11 = await ev(page, `clean(); town('huiyao', 'hy_board'); const p = H('np_zhou'), clerk = H('seat_hy_clerk'), k0 = S.karma.k, g0 = T.np().graves.length;

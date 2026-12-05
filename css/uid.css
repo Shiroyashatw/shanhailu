@@ -8,7 +8,7 @@
 /* 圖示環（js/ui_talk.js）：交情塊＋第一層一列；下手在最右、隔開、雙框；第二層在下面一列；hover 一行在 B12 槽（280px） */
 .ring { position: absolute; left: 220px; top: 180px; z-index: 40; display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid var(--gold-d); background: rgba(19, 18, 16, .94); }
 .ring.inbld { left: 120px; top: 190px; }
-.rg-pause { position: absolute; right: 6px; top: -22px; height: 18px; padding: 0 6px; font-size: 12px; line-height: 18px; color: var(--ink-2); border: 1px solid var(--line); background: #100f0c; }
+.rg-pause { position: absolute; right: 6px; top: -26px; height: 22px; padding: 0 6px; font-size: 16px; line-height: 22px; color: var(--ink-2); border: 1px solid var(--line); background: #100f0c; }
 .rg-fam { display: flex; align-items: center; gap: 8px; height: 32px; cursor: help; }
 .rg-face { width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--gold-d); overflow: hidden; }
 .rg-fam b { font-family: var(--serif); font-size: 16px; color: var(--gold); white-space: nowrap; }
@@ -33,8 +33,8 @@
 .bub span { display: block; white-space: nowrap; }
 .bub.me { align-self: flex-end; background: #d9e6d6; }
 .bub.npc { cursor: pointer; }
-.bub.npc b { display: block; font-size: 12px; color: #6b5d43; }
-.bub-more { position: absolute; right: 4px; bottom: 2px; font-size: 12px; font-style: normal; }
+.bub.npc b { display: block; font-size: 16px; color: #6b5d43; }
+.bub-more { position: absolute; right: 4px; bottom: 2px; font-size: 16px; line-height: 16px; font-style: normal; }
 /* 確認條（偷、搶、攻擊動手前；預設停在「算了」） */
 .rg-conf { position: absolute; left: 50%; top: 260px; transform: translateX(-50%); z-index: 60; width: 320px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; border: 3px double var(--red); background: #171512; font-size: 16px; }
 .rg-conf b { font-family: var(--serif); color: var(--gold); }
@@ -48,7 +48,7 @@
 .bpsm.dis { opacity: .45; border-style: dashed; cursor: not-allowed; }
 .bpsm .bpg { font-family: var(--serif); font-size: 24px; color: var(--gold); }
 .bpsm b { font-size: 16px; font-weight: 400; }
-.bpsm .bpkey { position: absolute; right: 4px; top: 2px; font-size: 11px; color: var(--ink-3); }
+.bpsm .bpkey { display: none; }
 /* 城況圖示（d4；RULES F2–F4）：地名右邊 44×40；變動＝圓點＋▲▼；告急＝雙框＋！；展開 3 行＋探查 */
 .pnamew { position: absolute; left: 6px; top: 6px; display: flex; align-items: flex-start; gap: 6px; z-index: 6; }
 .pnamew .pname2 { position: static; }
@@ -56,7 +56,7 @@
 .cityic .ctog { position: relative; width: 44px; height: 40px; padding: 0; font-family: var(--serif); font-size: 18px; font-weight: 700; color: var(--gold); border-color: var(--gold-d); }
 .cityic.alarm .ctog { border: 3px double var(--red); color: var(--red); }
 .cityic .cdot { position: absolute; right: 3px; top: 3px; width: 7px; height: 7px; border-radius: 50%; background: var(--red); }
-.cityic .ctog .car { position: absolute; right: 2px; bottom: 1px; font-size: 11px; font-style: normal; }
+.cityic .ctog .car { position: absolute; right: 1px; bottom: 0; font-size: 16px; line-height: 16px; font-style: normal; }
 .cityic .cdetail { position: absolute; left: 0; top: 44px; width: 200px; padding: 6px; display: flex; flex-direction: column; gap: 4px; border: 1px solid var(--line); background: var(--cell); }
 .cityic.alarm .cdetail { border-color: var(--red); }
 .ctile { height: 28px; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
@@ -69,3 +69,22 @@
 .fig .bmark.hm { position: absolute; left: 50%; top: -34px; margin: 0; width: 20px; height: 28px; transform: translateX(-50%); border: 2px solid #000; background: #f3ead6; color: #171512; font-size: 16px; animation: hmb 1s ease-in-out infinite alternate; }
 @keyframes hmb { from { translate: 0 0; } to { translate: 0 -2px; } }
 @media (prefers-reduced-motion: reduce) { .fig .bmark.hm { animation: none; } }
+/* UI-D v1.1：下手第二層夜裡的「夜」標記（U26f，環下方、不佔選項格） */
+.rg-night { align-self: flex-start; min-width: 72px; height: 24px; line-height: 22px; text-align: center; border: 1px solid var(--gold-d); color: var(--gold); font-family: var(--serif); font-size: 16px; }
+.tip-type { font-size: 16px; color: var(--ink-2); white-space: nowrap; }
+/* 街上的泡泡①②（js/ui_bubs.js；RULES D2：白底、2px 黑框、缺角、尾巴 16×12、字 16px）與畫面外指標（E5：40×40） */
+.sbubs { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 7; }
+.sbub { position: absolute; box-sizing: border-box; padding: 4px 8px; background: #fff; color: #111; border: 2px solid #000; font-size: 16px; line-height: 22px; text-align: center; }
+.sbub::after { content: ""; position: absolute; left: 50%; bottom: -12px; margin-left: -8px; border: 8px solid transparent; border-top: 12px solid #000; border-bottom: 0; }
+.sbub.far { width: 24px; height: 24px; padding: 0; line-height: 20px; }
+.sbub.dim { opacity: .45; }
+.bubon .bmark.hm { visibility: hidden; }
+.sptr { position: absolute; width: 40px; height: 40px; pointer-events: auto; border: 2px solid #000; background: #f3ead6; color: #171512; font-size: 16px; display: flex; align-items: center; justify-content: center; cursor: help; }
+.sptr b { font-size: 16px; }
+.sptr i { position: absolute; font-style: normal; font-size: 16px; color: var(--red); inset: 0; display: flex; align-items: center; justify-content: flex-end; opacity: .9; }
+.sptr-tip { display: none; position: absolute; left: 50%; top: 44px; transform: translateX(-50%); padding: 2px 8px; max-width: 256px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: #100f0c; color: var(--ink); border: 1px solid var(--line); font-size: 16px; }
+.sptr:hover .sptr-tip { display: block; }
+.bn-slot.miss { border: 2px solid var(--red); opacity: .8; }
+.bn-slot.miss .px { opacity: .45; }
+.bn-slot.miss .n { color: var(--red); }
+.ring .cell .n { font-size: 16px; line-height: 16px; }

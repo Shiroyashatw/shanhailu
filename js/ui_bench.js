@@ -24,8 +24,21 @@ window.SHL_BENCH = (function () {
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   let U = null, seen = 0, card = null, PLAY = null, raf = 0, batching = false, prevSlots = null;
   let STP = { ov: null, i: 0 }, seenOpen = 0;
-  ['openFurnace', 'openCraft'].forEach((k) => { const f = G[k]; if (f) G[k] = function () { seenOpen++; return f.apply(this, arguments); }; }); // 每次打開工作台都從預設那一步開始 // UI-D 方案乙：三步（0 打什麼？｜1 放哪塊料？｜2 就這樣打？）；換一個工作台從預設那一步開始（C3：做得出來停在確認、放了料停在放料）
+  ['openFurnace', 'openCraft'].forEach((k) => { const f = G[k]; if (f) G[k] = function () { seenOpen++; const r = f.apply(this, arguments); refill(); return r; }; }); // 每次打開工作台都從預設那一步開始 // UI-D 方案乙：三步（0 打什麼？｜1 放哪塊料？｜2 就這樣打？）；換一個工作台從預設那一步開始（C3：做得出來停在確認、放了料停在放料）
   const last = () => (K() && K().HOOKS.lastCraft) || null;
+  // RULES C3：打開時投料格是空的，就照上次的料（打造：選著的圖樣；其他：上一爐）再放一次；料不夠就停在放料那一步、把缺的格標出來（MISS）
+  let MISS = null;
+  function refill() {
+    const S = K() && K().S, sk = S && skOf(S); MISS = null; if (!sk || !on(S)) return;
+    const F = infoOf(sk), T = CR().K(sk), LC = last(); if (F.total) return;
+    const R = T.pickRecipe && F.pick ? CR().recipe(sk, F.pick) : null;
+    const want = R ? Object.keys(R.mats).map((k) => ({ k, n: R.mats[k] })) : LC && LC.sk === sk ? LC.input : [];
+    const have = (x) => (R ? G.countItem(x.k) : G.countMat(x.k, x.q || 'white'));
+    const miss = want.filter((x) => have(x) < x.n);
+    if (miss.length) MISS = { sk, n: seenOpen, cells: miss.map((x) => ({ k: x.k, q: x.q, n: x.n, have: have(x) })) };
+    else if (R) CR().fill(sk, R.id); else want.forEach((x) => CR().add(sk, x.k, x.n, undefined, x.q || 'white'));
+    STP.n = -1; K().emit(); // 預設那一步照放好（或缺）的料重算
+  }
 
   // ---------- 這一頁是哪個技能、開不開 ----------
   const skOf = (S) => (S.overlay === 'furnace' ? 'yao' : S.overlay ? G.craftSkOf(S.overlay) : null);
@@ -52,7 +65,7 @@ window.SHL_BENCH = (function () {
     h += '<h2 class="bn-ttl">' + esc(T.station + '・' + where) + '<span class="bn-sub">' + esc([st.grade ? D.RARITY[st.grade].name : '', st.slots + ' 格', st.mut !== undefined ? '變異' + MUT(st.mut || 0) : '', T.name + ' ' + G.profLv(T.prof), T.dexName + '在「記事」'].filter(Boolean).join('・')) + '</span></h2></div>'; // h2：舊浮層的標題也是 h2（器具名、格數），既有測試照讀
     // 三步（RULES C1–C4、I2）：點表示做到哪（●●○），一步一問；淬火、工法是第 2 步的選填小鈕；第 3 步點錘子、點鉆或空白鍵開打
     const can0 = st.ok && P.mode !== 'empty' && !!F.lead;
-    if (STP.ov !== S.overlay || STP.n !== seenOpen) STP = { n: seenOpen, ov: S.overlay, i: can0 ? 2 : F.total > 0 || F.pick ? 1 : 0 };
+    if (STP.ov !== S.overlay || STP.n !== seenOpen) STP = { n: seenOpen, ov: S.overlay, i: can0 ? 2 : F.total > 0 || F.pick || (MISS && MISS.n === seenOpen) ? 1 : 0 };
     const stp = STP.i, Q = tx(X.q[stp], { verb: T.verb });
     h += '<div class="bn-steps" data-testid="bench-steps" data-step="' + stp + '"><span class="bn-dots">' + [0, 1, 2].map((k) => (k <= stp ? '●' : '○')).join('') + '</span><b data-testid="bench-q">' + esc(Q) + '</b>'
       + (stp ? '<button class="btn" data-a="bench" data-v="step:-1" data-testid="bench-prev">' + X.prev + '</button>' : '') + (stp < 2 ? '<button class="btn gold" data-a="bench" data-v="step:1" data-testid="bench-next">' + X.next + '</button>' : '<em data-testid="bench-hint">' + esc(st.ok ? X.hit : tx(X.off, { why: whyOf(st) })) + '</em>') + '</div>';
@@ -71,9 +84,10 @@ window.SHL_BENCH = (function () {
     h += '</div>';
     // 中：器具的畫＋爐口上的投料格（整塊也收拖放：放進第一個空格）
     h += '<div class="bn-stage" data-drop="' + DK + ':-1" data-testid="bench-stage" data-seg="idle"' + (stp === 2 && can0 ? ' data-a="crBrew" data-v="' + sk + '" title="' + X.hit + '"' : '') + '><canvas width="' + DR().W + '" height="' + DR().H + '" data-testid="bench-canvas"></canvas>';
-    const n = F.slots.length, sx = 180 - (n * 44 - 4) / 2;
+    const n = F.slots.length, sx = 180 - (n * 44 - 4) / 2, miss = MISS && MISS.sk === sk && MISS.n === seenOpen && !F.total ? MISS.cells : [];
     F.slots.forEach((x, i) => {
-      const css = pos(sx + i * 44, 8, 40, 40);
+      const css = pos(sx + i * 44, 8, 40, 40), m = miss[i];
+      if (m) { h += '<div class="cell bn-slot miss" data-drop="' + DK + ':' + i + '" data-testid="fslot-' + i + '" data-miss="' + m.k + '" title="' + esc(D.ITEMS[m.k].name + ' ' + m.have + '/' + m.n) + '" style="' + css + '">' + icoK(m.k) + '<span class="n">' + m.have + '/' + m.n + '</span></div>'; return; } // 缺料：上次的料、標紅
       h += x ? '<div class="cell click bn-slot r-' + (x.q || 'white') + '" data-a="crTake" data-v="' + sk + ':' + i + '" data-drop="' + DK + ':' + i + '" data-testid="fslot-' + i + '" data-k="' + x.k + '" data-n="' + x.n + '" title="' + esc(D.ITEMS[x.k].name + (x.q && x.q !== 'white' ? '（' + gName(x.q) + '）' : '')) + '：點一下拿回一件" style="' + css + '">' + icoK(x.k) + '<span class="n">' + x.n + '</span></div>'
         : '<div class="cell empty bn-slot" data-drop="' + DK + ':' + i + '" data-testid="fslot-' + i + '" style="' + css + '">投</div>';
     });
