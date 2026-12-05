@@ -256,7 +256,8 @@ async function open(browser, base, qs) {
   // ================= 規則不變：每種類型挑一棟做一件事（DEV-UI2-f：舊面板 ?bp=0 拿掉了；期望值是拿掉前舊面板與新面板都算出的指紋） =================
   const pNew = await open(browser, base);
   // guide.h 是門路的「看見」、guide.dot 是「有新的」紅點：新面板要點開暗處才看得見偷東西（定案二十 10），另比
-  const SNAP = `const o = JSON.parse(JSON.stringify(S)); delete o.say; delete o.trade; delete o.meta; delete o.guide.h; delete o.guide.dot; return JSON.stringify(o);`;
+  // DEV-WILD-b：主打在第一次換日時補上 S.wild.flag（連帶補出空的 S.wild）——指紋錄的是那之前的存檔，主打這一塊另由 tests/e2e-devwild.js 驗
+  const SNAP = `const o = JSON.parse(JSON.stringify(S)); delete o.say; delete o.trade; delete o.meta; delete o.guide.h; delete o.guide.dot; if (o.wild) { delete o.wild.flag; const w = o.wild; if (!Object.keys(w.seen).length && !Object.keys(w.found).length && !Object.keys(w.cap).length && !w.opened) delete o.wild; } return JSON.stringify(o);`;
   const HEARD = `return Object.keys(S.guide.h).sort();`;
   const CASES = [ // [類型, 建築, 時, 準備, 要點的（卡）, 要點的鈕, 舊面板記下的指紋]
     ['market', 'hy_market', 10, '', ['bp-card-shop'], ['shop-0', 'btn-buy'], 'adcbb6ab:56196'],
