@@ -38,7 +38,7 @@
 - `js/lore.js`：世界觀文本（見聞錄、NPC 台詞、探查與初訪文字）
 - `js/icons.js`、`js/icons_npc.js`、`js/icons_more.js`：像素圖示、頭像、敵人（載入時轉成 CSS class `.ic-<id>`）
 - `js/scenes.js`、`js/scenes_town.js`、`js/scenes_map.js`：像素場景、城鎮平面圖、荒野與地城背景（`.sc-<id>`；並提供建築的點擊範圍）
-- `js/ui_localiso.js`、`js/iso_huiyao.js`、`img/iso/`：斜視角場景（SPEC-ART4；DEV-ART4）。地方場景改用離線算好的斜視角像素圖，取代立體場景；目前只有灰窯鎮（棚戶併進鎮上：小攤、通鋪、空地走過去就能用，不換地點）；街上可以用 WASD／方向鍵或點空地自己走；場景上沒有名牌、建築不能點，走到門口就直接進去，攤前、委託板、人旁邊按 E 或點頭上的提示；街上的人用 `tools/folk/folk.py` 產生的居民小圖（`img/iso/folk.png`、`js/iso_folk.js`）；左下角是小地圖（建築名字、主角位置），勢力改從右下角的鈕看；店的「買賣」開購物籃視窗（`js/ui_trade.js`）；進建築時面板首頁底下墊那一棟的室內（屋頂淡掉）；委託板在鎮衙門樓外的街邊；早上（05:00–10:00）廣場南側有肉攤、菜攤、魚攤，三攤都能買賣、能偷（只在斜視角開著時登記成店）；世界地圖也只先放做好的地點。`js/iso_huiyao.js` 與 `img/iso/` 是**產生檔，不要手改**：`EXPORT=$PWD VIEW=all python3 .claude/skills/shanhai-iso-scene/scripts/drafts/town.py day`（再跑 `dusk`、`night`）。`?iso=0` 這次不開
+- `js/ui_localiso.js`、`js/iso_huiyao.js`、`img/iso/`：斜視角場景（SPEC-ART4；DEV-ART4）。地方場景改用離線算好的斜視角像素圖，取代立體場景；目前只有灰窯鎮（棚戶併進鎮上：小攤、通鋪、空地走過去就能用，不換地點）；街上可以用 WASD／方向鍵或點空地自己走；場景上沒有名牌、建築不能點，走到門口就直接進去；能互動的東西（人、攤子、委託板、屋裡的家具）平常沒有記號，走近或滑鼠指到才描黃邊、旁邊出名稱，點它或按 E（最近的那一個）在旁邊彈小窗列能做的事（人＝`SHL_PPL.acts` 那一份；街上、屋裡共用一份登記清單 `ents()`，DEV-ART4-in）；街上的人用 `tools/folk/folk.py` 產生的居民小圖（`img/iso/folk.png`、`js/iso_folk.js`）；左下角是小地圖（建築名字、主角位置），勢力改從右下角的鈕看；店的「買賣」開購物籃視窗（`js/ui_trade.js`）；進建築時面板首頁底下墊那一棟的室內（屋頂淡掉）；有室內可走格（`js/iso_huiyao.js` 的 `inwalk`）的五間進去是在屋裡自己走（面板收著；跟掌櫃說話的小窗多一項打開面板首頁，Esc 回到屋裡；貨架列架上的東西可以看、偷，買要找掌櫃；走回門口就出去），鎮衙沒有室內照舊直接開委託榜；委託板在鎮衙門樓外的街邊；早上（05:00–10:00）廣場南側有肉攤、菜攤、魚攤，三攤都能買賣、能偷（只在斜視角開著時登記成店）；世界地圖也只先放做好的地點。`js/iso_huiyao.js` 與 `img/iso/` 是**產生檔，不要手改**：`EXPORT=$PWD VIEW=all python3 .claude/skills/shanhai-iso-scene/scripts/drafts/town.py day`（再跑 `dusk`、`night`）。`?iso=0` 這次不開
 - `js/scenes_world.js`：世界地圖 37 頁的地形（以美術分類圖為骨架、程式加細節），第一次看到某頁才畫並快取
 - `js/craft_data.js`：生活系統資料表（DEV-CRAFT；煉藥是第一份技能表：藥性、相剋、材料、藥引與形態、火候、藥爐品級、圖譜、詞綴）；載入時把新物品併進 SHL_DATA
 - `js/craft.js`：生活系統合成引擎（不認得「藥」，只吃技能表；加總相剋、主性副性、稀有度、詞綴、圖譜比對與悟出、方向提示、隱藏性、炸爐、圖鑑、合成面板）
@@ -99,7 +99,7 @@ node .claude/skills/shanhai-pixel-art/scripts/sheet.js --out /tmp/s.png np_   # 
 ```
 node tests/e2e.js          # 只跑驗證
 node tests/e2e.js --shots  # 並另存 1280×720 截圖到 docs/evidence/shots-v03/
-node tests/e2e-devart4.js --shots   # DEV-ART4 斜視角場景（SPEC-ART4；截圖到 docs/evidence/shots-devart4-1204/）
+node tests/e2e-devart4.js --shots   # DEV-ART4／DEV-ART4-in 斜視角場景（SPEC-ART4；在屋裡走、能互動的東西；截圖到 docs/evidence/shots-devart4in-1205/）
 node tests/e2e-worldmap.js --shots  # 世界地圖三層與勢力（截圖到 docs/evidence/shots-worldmap-1129/）
 node tests/e2e-devcraft.js # DEV-CRAFT 生活系統引擎＋煉藥（SPEC-CRAFT）；--shots 存到 docs/evidence/shots-devcraft-1129/
 node tools/craft_enum.js   # 列舉「材料 × 藥引 × 火候」組合，找過強與穩賺倒賣（SPEC-CRAFT K-1、K-5）

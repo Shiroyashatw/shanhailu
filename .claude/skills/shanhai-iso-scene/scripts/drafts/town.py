@@ -149,7 +149,8 @@ def sacks(c, r, z=0, n=(3, 2)):      # 一疊石灰袋：底層 n[0]×n[1] 袋�
 def chimney(c0, c1, r0, r1, z0, z1): w = int((c1 - c0) * 32); box(c0, c1, r0, r1, z0, z1, hx('#3a2a26'), bricks(w, z1 - z0, BR_D, '#2e201a', 14, 6, 4), bricks(int((r1 - r0) * 32), z1 - z0, ['#3f2c26', '#382722'], '#231813', 14, 6, 5), outline=False); smoke((c0 + c1) / 2.0, (r0 + r1) / 2.0, z1 + 4)
 
 # ---------- 走進屋裡：OPEN=smithy｜inn｜apoth｜tanner｜yamen｜guild 把那一棟畫成「人走進去、屋頂和樓上淡掉」的樣子，外面的街照舊 ----------
-IN = {}
+IN = {}; ROOMS = []      # ROOMS＝這一棟裡人走得到的範圍（每個 openhouse 的地板，加上大房間每道門的門洞；正門往外多留一格，走到門外就出去）
+STAFF = {'smithy': [(1.4, 6.4, 17, 18.5)], 'inn': [(39.5, 46.5, 16.2, 17.5)], 'apoth': [(6, 10.5, 29, 30.5), (10.5, 13.5, 29, 31.6)], 'tanner': [(42.5, 47, 30, 31.3)], 'yamen': [(20, 27, 27.8, 29.4)], 'guild': [(12.5, 19.5, 16.5, 18.0)]}      # 櫃台（公案）後面、藥庫：掌櫃的地方，主角走不進去
 MAN = ['......hhh......', '.....hhhhh.....', '.....hsssh.....', '.....sssss.....', '......sss......', '....rrrrrrr....', '...rrrrrrrrr...', '...rRrrrrrRr...', '..srRrrrrrRrs..', '..s.rrrrrrr.s..', '....rrbbbrr....',
        '....rrrrrrr....', '....rrrrrrr....', '....RrrrrrR....', '....RrrrrrR....', '....RrrrrrR....', '....RrrrrrR....', '.....pp.pp.....', '.....pp.pp.....', '.....pp.pp.....', '.....kk.kk.....', '....kkk.kkk....']
 def dummy(c, r, robe, flip=False):      # 比例用的假人（30×44 px），不是正式人物；輸出遊戲用的圖時不放（人由遊戲畫）
@@ -165,6 +166,8 @@ def openhouse(c0, c1, r0, r1, h, doors, floor=None, seed=1, west=True):
     stub(c0, c1 + 0.3, [d[1:] for d in doors if d[0] == 's'], lambda a, b: box(a, b, r1, r1 + 0.3, 0, 12, cut_top, bricks(int((b - a) * 32), 12, SB, '#3f3a34', 16, 6, 1), hx('#5e584f'), outline=False))
     stub(r0, r1, [d[1:] for d in doors if d[0] == 'e'], lambda a, b: box(c1, c1 + 0.3, a, b, 0, 12, cut_top, hx('#6e675d'), bricks(int((b - a) * 32), 12, ['#5e584f', '#565048'], '#33302b', 16, 6, 2), outline=False))
     top(c0, c1, r0, r1, 0, floor or plank_top(c0, r0, True), newid(False), bias=0.25)
+    if not ROOMS: ROOMS.extend([(a, b, r1, r1 + (1.3 if i == 0 else 0.3)) if s == 's' else (c1, c1 + (1.3 if i == 0 else 0.3), a, b) for i, (s, a, b) in enumerate(doors)])
+    ROOMS.append((c0, c1, r0, r1))
     IN.setdefault('inside', (c0, c1, r0, r1)); IN.setdefault('blockers', []).extend([(c0, c1 + 0.3, r1, r1 + 0.3, h), (c1, c1 + 0.3, r0, r1, h)])
 def smithy_inside():      # 鐵鋪店面 5×4.5 格：貨架靠北牆、櫃檯橫在前面，東牆開一道門通打鐵場
     openhouse(1.4, 6.4, 17, 21.5, 100, [('s', 3.2, 4.6), ('e', 19.6, 20.6)]); DOORS['石記鐵鋪'] = (3.9, 22.45)
@@ -379,6 +382,9 @@ if EXP:
     from PIL import Image
     os.environ['LABEL'] = '0'; os.makedirs(EXP + '/img/iso', exist_ok=True)
     dep = lambda: np.where(zb < -1e8, 0, np.clip((zb + 512) * 16, 1, 65535)).astype(np.uint16)      # 深度＝(c+r)×16＋z（px），加 512 再乘 16 存成 16 位元：R 高位、G 低位
+    JS = EXP + '/js/iso_huiyao.js'; bits = lambda g: base64.b64encode(np.packbits(g).tobytes()).decode()
+    def js_in(): return json.loads(open(JS).read().split('.huiyao = ', 1)[1].rsplit(';', 1)[0]) if os.path.exists(JS) else {}
+    def js_out(J): open(JS, 'w').write("/* 產生檔，不要手改：EXPORT=<repo 根目錄> VIEW=all python3 .claude/skills/shanhai-iso-scene/scripts/drafts/town.py day（SPEC-ART4）；室內的可走格（inwalk）是 VIEW=<棟> OPEN=<棟> 輸出白天那次補進來的。\n * 灰窯鎮斜視角場景的原點、可走格（每格 1/%d 格，bits 是逐列打包的位元）、門口與站位（格座標 [c, r]）、室內小圖疊在底圖的哪裡（inside：[x, y, 寬, 高]）、每間室內的可走格（inwalk：格式同 walk，只包那一棟）。 */\n'use strict';\n(window.SHL_ISO_DATA = window.SHL_ISO_DATA || {}).huiyao = %s;\n" % (WALK[1], json.dumps(J, ensure_ascii=False)))
     if OPEN:
         assert V == OPEN and OPEN in INKEYS, 'EXPORT 室內：VIEW 和 OPEN 要是同一棟'
         dx, dy = 1266 - CAM[0], 130 - CAM[1]; cut = lambda a: a[dy:dy + H, dx:dx + W]
@@ -390,6 +396,11 @@ if EXP:
         if TIME == 'day':
             d = dep(); bd = cut(np.asarray(Image.open(EXP + '/img/iso/huiyao_depth.png').convert('RGB')).astype(np.uint16)); md = edge(d != (bd[..., 0] << 8 | bd[..., 1]))
             Image.fromarray(np.dstack([d >> 8, d & 255, md * 255]).astype(np.uint8)).save('%s/img/iso/huiyao_in_%s_depth.png' % (EXP, OPEN), optimize=True)
+            if OPEN != 'morning':      # 這一棟的可走格：從街上走得到、在 ROOMS 裡、不在櫃台後面；裁到只包這一棟，補進 js/iso_huiyao.js 的 inwalk
+                g, HS_, C0_, R0_ = WALK; gr, gc = np.mgrid[0:g.shape[0], 0:g.shape[1]]; cc = (gc + 0.5) / HS_ + C0_; rr = (gr + 0.5) / HS_ + R0_
+                inr = lambda q: (cc >= q[0]) & (cc < q[1]) & (rr >= q[2]) & (rr < q[3])
+                m = g & np.logical_or.reduce([inr(q) for q in ROOMS]) & ~np.logical_or.reduce([inr(q) for q in STAFF[OPEN]]); ys, xs = np.nonzero(m); y0, x0 = ys.min(), xs.min(); m = m[y0:ys.max() + 1, x0:xs.max() + 1]
+                J = js_in(); assert J, '先輸出 VIEW=all'; J.setdefault('inwalk', {})[OPEN] = dict(c0=C0_ + x0 / HS_, r0=R0_ + y0 / HS_, hs=HS_, w=m.shape[1], h=m.shape[0], bits=bits(m)); js_out(J); print('inwalk', OPEN, m.shape, int(m.sum()))
     else:
         assert V == 'all', 'EXPORT 只能配 VIEW=all，或 VIEW＝OPEN＝同一棟'
         x0, y0 = max(0, scr(-2.5, 40.5)[0]), max(0, scr(-2.5, -2.5)[1] - 330); x1, y1 = min(W, scr(52.5, -2.5)[0]), min(H, scr(52.5, 40.5)[1] + 8); assert (x0, y0) == (0, 0)
@@ -399,8 +410,8 @@ if EXP:
             Image.fromarray(np.dstack([d >> 8, d & 255, np.zeros_like(d)]).astype(np.uint8)).save(EXP + '/img/iso/huiyao_depth.png', optimize=True)
             g = WALK[0]; J = dict(w=x1 - x0, h=y1 - y0, ox=scr(0, 0)[0] - x0, oy=scr(0, 0)[1] - y0, tz=TZ, te=TE, steps=[[10, 11.6], [37.2, 38.5]], doors=DOORS, pts=T, lamps=[list(p) for p in LAMPS],
                                   inside={k: [1266 - cam_in(k)[0], 130 - cam_in(k)[1], INW, INH] for k in INKEYS},
-                                  walk=dict(c0=WORLD[0], r0=WORLD[1], hs=WALK[1], w=g.shape[1], h=g.shape[0], bits=base64.b64encode(np.packbits(g).tobytes()).decode()))
-            open(EXP + '/js/iso_huiyao.js', 'w').write("/* 產生檔，不要手改：EXPORT=<repo 根目錄> VIEW=all python3 .claude/skills/shanhai-iso-scene/scripts/drafts/town.py day（SPEC-ART4）。\n * 灰窯鎮斜視角場景的原點、可走格（每格 1/%d 格，bits 是逐列打包的位元）、門口與站位（格座標 [c, r]）、室內小圖疊在底圖的哪裡（inside：[x, y, 寬, 高]）。 */\n'use strict';\n(window.SHL_ISO_DATA = window.SHL_ISO_DATA || {}).huiyao = %s;\n" % (WALK[1], json.dumps(J, ensure_ascii=False)))
+                                  walk=dict(c0=WORLD[0], r0=WORLD[1], hs=WALK[1], w=g.shape[1], h=g.shape[0], bits=bits(g)))
+            old = js_in().get('inwalk'); old and J.update(inwalk=old); js_out(J)      # 室內的可走格是各棟那次補的：留著
     print('exported', OPEN or 'all', TIME)
 from PIL import Image, ImageDraw, ImageFont      # 名牌：直接寫在算好的圖上（LABEL=0 不寫）
 if os.environ.get('LABEL', '1') == '1':
