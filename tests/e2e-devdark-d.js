@@ -123,7 +123,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   // ================= [d-17] 獸跡賣斷路幫 =================
   const d17 = await ev(page, `reset(); noon(); const o = {}; member('shanlie', 1);
     S.jobs.push({ id: 'jt1', f: 'shanlie', kind: 'sl_mark', enemy: 'wolf', loc: 'kugu', rare: false, due: G.dayOf(S.t) + 5 });
-    o.none = acts('xunshou_0').length === 0;
+    o.none = acts('xunshou_0').filter((a) => /^dk_/.test(a.k)).length === 0; // DEV-WILD-c：分店的動靜另有本地委託（wq_），這裡只看黑市的
     inB('heitan', 'heitan_0'); const A = acts('heitan_0').filter((a) => /^dk_track/.test(a.k)); o.n = A.length; o.label = A[0] && A[0].label;
     const s0 = S.silver, k0 = S.karma.k, r0 = R.repOf ? R.repOf('shanlie') : 0; wAs(0.5); A[0].run(); wReset();
     o.got = S.silver - s0; o.dk = S.karma.k - k0; o.job = S.jobs.some((j) => j.id === 'jt1'); o.rank = R.rankOf('shanlie'); o.until = S.dark.flow.track.kugu - G.dayOf(S.t);
