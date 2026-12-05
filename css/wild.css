@@ -11,3 +11,10 @@
 .wwild.wmain .wwtip { border-color: var(--gold-d, #b08a3c); }
 .gpt.wmain { border-color: var(--gold, #e0b85a); box-shadow: 0 0 6px rgba(224, 184, 90, .6); }
 .gpt.wmain.omen { opacity: .65; box-shadow: none; border-style: dashed; }
+/* DEV-WILD-c：地圖上的「有單」記號（藍，和「當季」「主打」並排）；場景上的本地事件點、「找」的點 */
+.wwild.wquest { border-color: #6f97c9; color: #9fc0e8; }
+.wwild.wquest .wwtip { border-color: #6f97c9; }
+.gpt.wev { border-color: #c96f5a; box-shadow: 0 0 6px rgba(201, 111, 90, .6); }
+/* DEV-WILD-c 0.2：立體場景裡主打、事件、「找」的點本來是一塊透明的可點區域，看不到東西：可點區域上留一塊看得到的字牌 */
+.lc3 .gptl.wmainl { visibility: visible; background: rgba(16, 15, 12, .9); color: var(--gold, #e0b85a); border-color: var(--gold-d, #b08a3c); font-weight: 700; z-index: 3; }
+.lc3 .gpt.wmain { border: 1px dashed rgba(224, 184, 90, .7); border-radius: 50%; }

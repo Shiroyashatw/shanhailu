@@ -86,6 +86,7 @@ window.SHL_FEEL = (function () {
   // 委託「去哪交」：本地委託板（鎮衙、募兵處…）或給委託的人
   function handIn(q) {
     if (q.giver) return '找' + D.NPCS[q.giver].name;
+    if (q.bid && D.BUILDINGS[q.bid]) return D.BUILDINGS[q.bid].name; // DEV-WILD-c：分店的本地委託在那間店交
     const b = Object.keys(D.BUILDINGS).find((id) => D.BUILDINGS[id].place === q.town && D.BUILDINGS[id].type === 'board');
     return b ? D.BUILDINGS[b].name : '委託板';
   }

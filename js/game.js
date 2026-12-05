@@ -2013,7 +2013,7 @@ window.SHL = (function () {
   }
   function questProgress(kind, key) {
     S.quests.forEach((q) => {
-      if (q.status !== 'active') return;
+      if (q.status !== 'active' || (q.at && q.at !== S.loc)) return; // DEV-WILD-c：分店的獵單只算在那個地點打的
       const hit = (kind === 'kill' && q.kind === 'kill' && q.enemy === key) || (kind === 'clear' && q.kind === 'clear' && q.dungeon === key) || (kind === 'beast' && q.kind === 'tide');
       if (!hit) return;
       q.prog = Math.min(q.need, q.prog + 1);

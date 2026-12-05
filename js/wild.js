@@ -10,6 +10,7 @@
  * 主打（DEV-WILD-b）：S.wild.flag[地點] ＝ { st: cool／omen／on, next: 下一次換狀態的那一天, tier, knew: 這一輪玩家知道時的狀態, heard: 聽過或看過, saw: 看過幾次, sawNow, esc: 護送過, got, sold }。
  *   換日（time.newDay）推進；沒有這一塊的（新局、舊存檔）在第一次換日時照「前一天＝起算日」排出第一輪。天數、順序、商隊的收購單都用世界擲骰，不吃 S.rng；
  *   玩家自己的檢定、戰鬥照慣例用 S.rng。事件視窗走 S.event（ext 'wild'）；game.js 只在查探傳聞（investigate）加一個掛點。
+ * 本地委託、本地事件、分店好感（DEV-WILD-c）在 js/wild_shop.js：掛在這裡回傳的物件上（localM、shopJournal 由這裡的 buyMult／shopNote／journalHtml 讀，沒有就照 ×1.3）。
  */
 'use strict';
 
@@ -117,14 +118,17 @@ window.SHL_WILD = (function () {
   function shelf() {
     if (SHELF) return SHELF; SHELF = new Set();
     Object.keys(D.BUILDINGS).forEach((b) => { const B = D.BUILDINGS[b]; [].concat(B.stock || [], B.pool || [], B.fixed || [], (CD.SHOP && CD.SHOP[b]) || []).forEach((r) => SHELF.add(r[0])); });
+    Object.keys(W.LOCS).forEach((l) => Object.values(W.LOCS[l].shops || {}).forEach((sh) => { if (sh.extra) SHELF.add(sh.extra[0]); })); // DEV-WILD-c：熟面多賣的那一樣
     return SHELF;
   }
   const localOf = (sh) => (sh ? sh.local.filter((k) => !shelf().has(k)) : []);
   function isLocal(it) { const sh = shopOf(bidNow()); return !!(sh && it && it.k !== 'eq' && !it.m && localOf(sh).includes(it.k) && !G.markOf(it)); }
+  // DEV-WILD-c：本地貨的倍率跟著好感、本地事件（js/wild_shop.js 的 localM；沒載入時 ×1.3）
+  const lm = (bid) => (API.localM ? API.localM(bid) : N.local);
   // game.js buysHere 的掛點：m＝既有規則算出的倍率。本地貨取既有與 ×1.3 高的那個；同類但不是本地貨 ×0.9（黑市與只收指定物品的店照舊）
   function buyMult(B, it, m) {
     const s = S(), sh = shopOf(bidNow()); if (!sh || !B || !B.buys || s.scene !== 'town' || !it) return m;
-    if (isLocal(it)) return Math.max(m, N.local);
+    if (isLocal(it)) return Math.max(m, lm(bidNow()));
     const c = it.k !== 'eq' && D.ITEM_CLASS[it.k];
     if (m > 0 && c && !B.black && !B.buyOnly && localOf(sh).some((k) => D.ITEM_CLASS[k] === c)) return N.other;
     return m;
@@ -147,7 +151,7 @@ window.SHL_WILD = (function () {
     const sh = shopOf(bid); if (!sh) return '';
     const left = capLeft(bid);
     const L = localOf(sh); if (!L.length) return '';
-    return '・<span data-testid="wild-local" title="' + esc(tx(STR.localNote, { m: N.local, list: L.map(iname).join('、') })) + '" style="text-decoration:underline dotted">本地貨 ×' + N.local + '</span>・<span data-testid="wild-cap">' + (left > 0 ? tx(STR.capLeft, { n: left }) : STR.capNone) + '</span>';
+    return '・<span data-testid="wild-local" title="' + esc(tx(STR.localNote, { m: lm(bid), list: L.map(iname).join('、') })) + '" style="text-decoration:underline dotted">本地貨 ×' + lm(bid) + '</span>・<span data-testid="wild-cap">' + (left > 0 ? tx(STR.capLeft, { n: left }) : STR.capNone) + '</span>';
   }
   // 引薦才開的：鎖著時看得到、按不下去
   function lockHtml(bid) {
@@ -192,7 +196,7 @@ window.SHL_WILD = (function () {
         + (sp.length ? '<p>' + STR.spawn + '：</p>' + sp.map((t) => '<p style="padding-left:1em">' + t + '</p>').join('') : '') // DEV-WILD-b：一樣一行；沒有時令特產的地點不寫這一行
         + fh
         + (sk ? '<p>' + STR.skill + '：' + sk + '</p>' : '')
-        + (shops.length ? '<p>' + STR.shop + '（×' + N.local + '）：' + shops.join('；') + '</p>' : '') + '</div></div>';
+        + (shops.length ? '<p>' + STR.shop + '（×' + N.local + '）：' + shops.join('；') + '</p>' : '') + (API.shopJournal ? API.shopJournal(loc) : '') + '</div></div>'; // DEV-WILD-c：每間分店的好感與新單
     });
     return h;
   }
@@ -232,7 +236,7 @@ window.SHL_WILD = (function () {
     FLOCS().forEach((loc) => {
       const f = fl[loc] || (fl[loc] = { st: 'cool', next: d + span(FN.cool, 'cool:' + loc, d), saw: 0 });
       if (d < f.next) return;
-      if (f.st === 'cool') Object.assign(f, { st: 'omen', next: d + span(FN.omen, 'omen:' + loc, d) });
+      if (f.st === 'cool') Object.assign(f, { st: 'omen', next: d + span(FN.omen, 'omen:' + loc, d), since: d }); // since：這一輪從哪天起（DEV-WILD-c 主打的委託一輪一張）
       else if (f.st === 'omen') Object.assign(f, { st: 'on', next: d + span(FN.on, 'on:' + loc, d), tier: tierOf(loc), got: {}, sold: {}, buys: W.LOCS[loc].flag.caravan ? pickBuys(d) : null });
       else endRound(loc, d, true);
     });
@@ -382,6 +386,7 @@ window.SHL_WILD = (function () {
     return false;
   }
 
-  return { extraPoints, pick, open, big, bigP, bigRoll, entered, record, mapMarks, buyMult, isLocal, capQty, capLeft, full, afterSell, shopNote, lockHtml, journalHtml, condText, localOf, tabName: () => STR.tab, X,
-    tick, schedule, F, tierOf, openEv, choose, rumor, wildHtml, caravanHtml, uiAct, cvRows, cvBuyPrice, cvCapLeft, cvBuy, cvSell, buyPool, cvHere }; // 後兩行：DEV-WILD-b 主打
+  const API = { extraPoints, pick, open, big, bigP, bigRoll, entered, record, mapMarks, buyMult, isLocal, capQty, capLeft, full, afterSell, shopNote, lockHtml, journalHtml, condText, localOf, tabName: () => STR.tab, X,
+    tick, schedule, F, tierOf, openEv, choose, rumor, wildHtml, caravanHtml, uiAct, cvRows, cvBuyPrice, cvCapLeft, cvBuy, cvSell, buyPool, cvHere, shopOf, tx, esc, item, grant }; // 後兩行：DEV-WILD-b 主打（shopOf 起：給 js/wild_shop.js）
+  return API;
 })();

@@ -443,6 +443,190 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   check('[驗收 13] 有 a 期 S.wild、沒有主打那一塊的舊存檔：讀進來不報錯（地圖、風物冊、場景照常，沒有主打）', b13.noFlag && b13.seen === 39 && b13.marks === 0 && b13.journal && !b13.pt, b13);
   check('[驗收 13] 第一次換日照同一個排法排出第一輪（從讀檔那天起算：第 k 個在 +2+4k+(0～2) 天）', b13.day === 1 && b13.allCool && b13.first && b13.first.every((d, k) => d >= 2 + 4 * k && d <= 4 + 4 * k), b13);
 
+  // ================================================================================================
+  // DEV-WILD-c 本地委託、本地事件、好感門檻（docs/specs/handoff/DEV-WILD-c.md 第 4 節：驗收 12–14 c 期，加 15–17）
+  // ================================================================================================
+  // 這一段的驗收編號照 DEV-WILD-c.md（12–17），前面加「c-」跟 b 期的 12–14 分開
+  const FC = FB + `const FV = window.SHL_FAVOR, DY = window.SHL_DYN, SH = WL.SHOPS;
+    const acts = (b) => DY.bldList(b); const act = (b, k) => { const a = acts(b).find((x) => x.k === k); return a && !a.off ? a.run() : null; };
+    const brd = (b) => WL.board(b).map((x) => x.key + ':' + x.title);
+    const setF = (p, v) => { FV.F().v[p] = v; }; const resetF = () => { S.favor = {}; FV.F(); };
+    const wqClear = () => { if (S.wild) { delete S.wild.wq; delete S.wild.xr; delete S.wild.sf; delete S.wild.inc; } S.quests = S.quests.filter((q) => !q.bid); };
+    const evOn = (loc) => { const d = day(); Object.assign(FL()[loc], { st: 'cool', next: d + 30 }); S.wild.ev = S.wild.ev || {}; S.wild.ev[loc] = { next: d, on: null, bad: 0 }; WL.evTick(d); return S.wild.ev[loc]; };
+    const evOff = () => { if (S.wild && S.wild.ev) Object.keys(S.wild.ev).forEach((l) => Object.assign(S.wild.ev[l], { on: null, bad: 0, next: day() + 60, wait: 0 })); };
+    const nd = (d) => { S.t = (d - 1) * 1440 + 600; K.newDay(d); WL.tick(d); WL.evTick(d); };
+    const tk = (b, k) => { const r = act(b, 'wq_take:' + k); return S.quests.filter((q) => q.bid === b && q.status !== 'claimed').pop(); };`;
+  const evc = (page, body) => ev(page, FC + body);
+  await ev(page, `fresh(); S.wild = S.wild || { seen: {}, found: {}, cap: {}, opened: 0 }; return true;`);
+
+  // ================= c-驗收 12：本地委託的輪換、主打的委託、四種樣式 =================
+  const c12 = await evc(page, `G._debug.calmWx(true); G._debug.forceWeather('clear'); cool(); evOff(); wqClear(); resetF(); lv('yi', 0); const r = {};
+    S.t = 30 * 1440 + 600; const d0 = day(); r.round = [WL.wqRound(d0), WL.wqRound(d0 + 2), WL.wqRound(d0 + 3)];
+    const all = () => Object.keys(SH).map((b) => b + '=' + brd(b).join('/')).join(' ');
+    r.b0 = all(); atB('liepeng_0'); const before = brd('liepeng_0'); const q0 = tk('liepeng_0', 'n0'); r.took = q0 && q0.title; r.left = brd('liepeng_0');
+    S.t += 1440; r.same = brd('liepeng_0').join() === r.left.join();
+    S.t = (d0 + 2) * 1440 + 600; r.b1 = all(); r.back = brd('liepeng_0'); r.q0 = S.quests.some((q) => q.id === q0.id && q.status === 'active');
+    K.newDay(d0 + 2); r.q0d2 = S.quests.some((q) => q.id === q0.id); K.newDay(d0 + 3); r.q0d3 = S.quests.some((q) => q.id === q0.id); r.due = q0.due - d0;
+    // 主打在前兆：那個地點每間有人的分店都有一張相關的
+    S.t = (d0 - 1) * 1440 + 600; r.flag = {};
+    ['kugu', 'qingwu', 'fuzhao', 'chakou'].forEach((loc) => { cool(); force(loc, 'omen'); r.flag[loc] = Object.keys(SH).filter((b) => SH[b].loc === loc).map((b) => b + ':' + (WL.board(b).find((x) => x.key === 'f') || {}).item).join(); });
+    cool(); return r;`);
+  check('[c-驗收 12] 每 3 天一輪（第 d、d+2 天同一輪，d+3 換）；固定種子下換輪後內容會換；同一輪裡重算結果不變', c12.round[0] === c12.round[1] && c12.round[2] === c12.round[0] + 1 && c12.b0 !== c12.b1 && c12.same, { round: c12.round, same: c12.same, b0: c12.b0, b1: c12.b1 });
+  check('[c-驗收 12] 接了的那張從板上拿掉、留在玩家身上到期限（3 天：第 d+2 天還在、第 d+3 天逾期撕掉）；沒接的換掉', !!c12.took && !c12.left.some((t) => t.startsWith('n0:')) && c12.q0 && c12.q0d2 && !c12.q0d3 && c12.due === 2 && c12.back.join() !== c12.left.join(), { took: c12.took, left: c12.left, back: c12.back, d2: c12.q0d2, d3: c12.q0d3 });
+  check('[c-驗收 12] 主打在前兆：獸徑的獵棚、馴獸棚要獸王牙；藥農要霧心芝；水寨、沼蠱草棚要神骨碎片；黑攤、小祠要商隊的貨', /liepeng_0:king_fang/.test(c12.flag.kugu) && /xunshou_0:king_fang/.test(c12.flag.kugu) && c12.flag.qingwu === 'yj15_0:wu_xin_zhi' && c12.flag.fuzhao === 'fz06_0:bone_relic,gucao_0:bone_relic' && /heitan_0:snake_skin/.test(c12.flag.chakou) && /yj02_0:gu_page/.test(c12.flag.chakou), c12.flag);
+
+  const c12b = await evc(page, `G._debug.calmWx(true); G._debug.forceWeather('clear'); cool(); evOff(); wqClear(); resetF(); clear(); lv('yi', 0); const r = {}; S.silver = 100;
+    const P = (b, k) => D.PRICES[D.NODES[SH[b].place].price][k];
+    const findDay = (b, st) => { for (let d = 31; d < 200; d += 3) { S.t = d * 1440 + 600; const x = WL.board(b).find((y) => y.st === st); if (x) return x; } return null; };
+    const done = (b, x, fill) => { atB(b); const q = tk(b, x.key); fill(q); atB(b); const s0 = S.silver, f0 = FV.of(SH[b].place), g0 = n(x.gift[0]); const msg = act(b, 'wq_give:' + q.id);
+      return { title: q.title, pay: S.silver - s0, want: x.pay, fav: FV.of(SH[b].place) - f0, gift: n(x.gift[0]) - g0, wantGift: x.gift[1], st: q.status, msg }; };
+    // 收：藥農棚，同樣內容委託板 × N.wq.pay（規格寫七成；tools/sim_route.js 對照委託板後調成 0.65）
+    let x = findDay('yj15_0', 'collect'); r.col = done('yj15_0', x, (q) => K.addItem({ k: q.item, n: q.need })); r.colBoard = Math.round((Math.round(P('yj15_0', x.item) * x.need * 1.8) + 6) * D.WILD.N.wq.pay);
+    // 獵：獵棚；只算在枯骨獸徑打的
+    x = findDay('liepeng_0', 'hunt'); r.hunt = done('liepeng_0', x, (q) => { S.loc = 'qingwu'; K.questProgress('kill', q.enemy); r.elsewhere = q.prog; S.loc = 'kugu'; for (let i = 0; i < q.need; i++) K.questProgress('kill', q.enemy); });
+    // 守：獵棚；在獵棚睡滿一夜，醒來來一波，打贏算完成
+    x = findDay('liepeng_0', 'guard'); r.guard = done('liepeng_0', x, (q) => { at('liepeng'); S.t = Math.floor(S.t / 1440) * 1440 + 22 * 60; G._debug.passTime(7, { rest: 'camp' }); K.commit(); r.wave = S.combat ? S.combat.enemies.map((e) => e.id).join() + ':' + (S.combat.ctx.wq === q.id) : null; if (S.combat) win(); });
+    // 找：馴獸棚，到枯骨獸徑「找」（探幽 100＝九成，找不到就再找）
+    lv('tanyou', 100); x = findDay('xunshou_0', 'find'); r.find = done('xunshou_0', x, (q) => { at('kugu'); K.commit(); r.findPt = !!document.querySelector('[data-testid=wfind]'); r.tries = 0; while (q.status === 'active' && r.tries < 20) { r.tries++; S.fat = 0; document.querySelector('[data-testid=wfind]').click(); } r.findH = r.tries; });
+    // 主打的委託：獵棚要獸王牙，銀兩＝基準價 ×1.5、好感 +3
+    S.t = 31 * 1440 + 600; force('kugu', 'omen'); x = WL.board('liepeng_0').find((y) => y.key === 'f'); r.flag = done('liepeng_0', x, () => K.addItem({ k: 'king_fang', n: 1 })); r.flagWant = Math.round(P('liepeng_0', 'king_fang') * 1.5);
+    r.flagAgain = WL.board('liepeng_0').some((y) => y.key === 'f'); cool();
+    return r;`);
+  const okDone = (o) => o && o.pay === o.want && o.gift === o.wantGift && o.st === 'claimed';
+  check('[c-驗收 12] 收（藥農棚）：交了得銀＝委託板同樣內容 × 0.65（規格七成，照 sim_route 調低）、好感 +2、店裡的東西一樣', okDone(c12b.col) && c12b.col.want === c12b.colBoard && c12b.col.fav === 2, { col: c12b.col, board: c12b.colBoard });
+  check('[c-驗收 12] 獵（獵棚）：只算在枯骨獸徑打的（在藥林打不算）；打滿交付，報酬對', okDone(c12b.hunt) && c12b.elsewhere === 0 && c12b.hunt.fav === 2, { hunt: c12b.hunt, elsewhere: c12b.elsewhere });
+  check('[c-驗收 12] 守（獵棚）：在獵棚睡一夜，醒來來一波獸徑的野獸，打贏算完成；報酬對', okDone(c12b.guard) && /^wolf,boar:true$/.test(c12b.wave || ''), { guard: c12b.guard, wave: c12b.wave });
+  check('[c-驗收 12] 找（馴獸棚）：到枯骨獸徑場景上有「找」的點，一次 1 小時、探幽檢定，找到就回去交；報酬對', okDone(c12b.find) && c12b.findPt && c12b.find.fav === 2, { find: c12b.find, pt: c12b.findPt, tries: c12b.tries });
+  check('[c-驗收 12] 主打的委託（獵棚・獸王牙）：銀兩＝基準價 ×1.5、好感 +3；一輪主打只一張', okDone(c12b.flag) && c12b.flag.want === c12b.flagWant && c12b.flag.fav === 3 && !c12b.flagAgain, { flag: c12b.flag, want: c12b.flagWant, again: c12b.flagAgain });
+  await ui(page, `${FC} cool(); evOff(); wqClear(); resetF(); setF('liepeng', 45); S.t = 31 * 1440 + 600; atB('liepeng_0'); tk('liepeng_0', 'n0'); atB('liepeng_0')`);
+  const dynCell = await page.$('[data-testid=dyn-bld]'); if (dynCell) { await dynCell.click(); await page.waitForTimeout(100); }
+  const c12u = await page.evaluate(() => Array.from(document.querySelectorAll('[data-testid^="ev-wq_"]')).map((e) => e.textContent));
+  check('[c-驗收 12] 分店的畫面：動靜那一格點進去看得到本地委託（交、接）', c12u.some((t) => /^交：/.test(t)) && c12u.some((t) => /^接：/.test(t)), c12u);
+  await shot(page, 'devwild-13-liepeng-quests.png');
+
+  // ================= c-驗收 13：本地事件 =================
+  const c13 = await evc(page, `cool(); evOff(); const out = { starts: {}, clash: [], gaps: {} }; delete S.wild.flag; delete S.wild.ev; const last = {};
+    for (let d = 2; d <= 240; d++) { WL.tick(d); WL.evTick(d); Object.keys(S.wild.ev).forEach((l) => { const e = S.wild.ev[l]; if (e.on === d) { out.starts[l] = (out.starts[l] || 0) + 1; if (last[l]) (out.gaps[l] = out.gaps[l] || []).push(d - last[l]); last[l] = d; }
+      if (e.on !== null && e.on !== undefined && S.wild.flag[l].st !== 'cool') out.clash.push(l + '@' + d); }); }
+    out.minGap = Math.min(...[].concat(...Object.values(out.gaps))); cool(); evOff(); return out;`);
+  check('[c-驗收 13] 240 天：四個事件各自會發生（每個地點至少 3 次）、兩次之間至少 15 天；事件期間同地點的主打一定在冷卻（不同時）', ['chakou', 'qingwu', 'kugu', 'fuzhao'].every((l) => c13.starts[l] >= 3) && c13.minGap >= 15 && c13.clash.length === 0, c13);
+  const c13b = await evc(page, `G._debug.calmWx(true); G._debug.forceWeather('clear'); cool(); evOff(); resetF(); clear(); const r = {}; S.silver = 100; S.t = 31 * 1440 + 600;
+    const evPt = (loc, id) => { at(loc); K.commit(); const e = document.querySelector('[data-testid=wev-' + id + ']'); if (e) e.click(); return S.event && S.event.dyn.opts.map((o) => o.k).join(); };
+    const fv = (p) => FV.of(p);
+    // 獸徑：幫忙守
+    evOn('kugu'); r.kugu = { opts: evPt('kugu', 'beast') }; let f0 = fv('liepeng'); r.kugu.want = D.WILD.LOCS.kugu.ev.foes[WL.tierOf('kugu') - 1][0].join(); G.eventChoose('fight'); r.kugu.foes = S.combat && S.combat.enemies.map((e) => e.id).join(); const items = win(); r.kugu.fav = fv('liepeng') - f0; r.kugu.loot = n('hide') + ':' + n('meat'); r.kugu.on = WL.evNow('kugu');
+    // 藥林：趕走／調停／跟著分一份
+    resetF(); evOn('qingwu'); r.qw = { opts: evPt('qingwu', 'extort') }; f0 = fv('yj15'); G.eventChoose('fight'); r.qw.foes = S.combat.enemies.map((e) => e.id).join(); win(); r.qw.fightFav = fv('yj15') - f0; r.qw.on1 = WL.evNow('qingwu');
+    resetF(); lv('shuo', 100); evOn('qingwu'); let tries = 0, s0 = S.silver; f0 = fv('yj15');
+    while (WL.evNow('qingwu') && tries < 15) { tries++; S.wild.ev.qingwu.t = null; evPt('qingwu', 'extort'); G.eventChoose('talk'); } r.qw.talk = { tries, paid: s0 - S.silver, fav: fv('yj15') - f0 };
+    resetF(); evOn('qingwu'); evPt('qingwu', 'extort'); s0 = S.silver; f0 = fv('yj15'); const k0 = S.karma.log.length; G.eventChoose('join'); r.qw.join = { got: S.silver - s0, fav: fv('yj15') - f0, deed: S.karma.log.slice(k0).map((x) => x.id).join() };
+    // 腐骨沼：去找（第 1 天找到人；第 2 天只剩遺物）
+    resetF(); lv('tanyou', 100); tries = 0; let got = null;
+    while (tries < 15 && !got) { tries++; S.t = 31 * 1440 + 600; evOn('fuzhao'); evPt('fuzhao', 'lost'); const a0 = n('antidote'); f0 = fv('fz06'); const t0 = S.t; G.eventChoose('search'); if (n('antidote') > a0) got = { anti: n('antidote') - a0, fav: fv('fz06') - f0, h: (S.t - t0) / 60 }; G.eventDone(); resetF(); }
+    r.fz = { found: got }; S.t = 31 * 1440 + 600; evOn('fuzhao'); S.t += 1440; evPt('fuzhao', 'lost'); const a1 = n('antidote'); f0 = fv('fz06'); G.eventChoose('search'); r.fz.day2 = { anti: n('antidote') - a1, fav: fv('fz06') - f0, res: S.event && S.event.result };
+    // 岔口：繳錢／硬闖／幫他們收
+    G.eventDone(); resetF(); S.t = 31 * 1440 + 600; S.known.duanluwo = false; evOn('chakou'); r.ck = { opts: evPt('chakou', 'gate') }; r.ck.helpOff = S.event.dyn.opts.find((o) => o.k === 'help').off; s0 = S.silver; const fee = window.SHL_SITES.tollFee('luzhang'); G.eventChoose('pay'); r.ck.pay = [s0 - S.silver, fee]; r.ck.on1 = WL.evNow('chakou');
+    G.eventDone(); evOn('chakou'); evPt('chakou', 'gate'); f0 = fv('heitan'); G.eventChoose('force'); r.ck.foes = S.combat.enemies.map((e) => e.id).join(); win(); r.ck.forceFav = fv('heitan') - f0; r.ck.on2 = WL.evNow('chakou');
+    S.known.duanluwo = true; evOn('chakou'); evPt('chakou', 'gate'); s0 = S.silver; const k1 = S.karma.log.length; G.eventChoose('help'); r.ck.help = { got: S.silver - s0, deed: S.karma.log.slice(k1).map((x) => x.id).join() }; G.eventDone(); S.known.duanluwo = false;
+    evOff(); return r;`);
+  const cap = 3; // 好感的每日正向上限（D.FAVOR.DAY_CAP）：+5 一天只拿得到 3
+  check('[c-驗收 13] 獸徑「獸群夜襲獵棚」：場景上有點、點開是事件視窗（幫忙守／先不管）；打一波野獸（照級別），贏了獵棚好感 +5（受每日上限 3）、分一份獵物（皮、肉）、事件結束', c13b.kugu.opts === 'fight,leave' && c13b.kugu.foes === c13b.kugu.want && c13b.kugu.fav === Math.min(5, cap) && /^[1-9]\d*:[1-9]/.test(c13b.kugu.loot) && !c13b.kugu.on, c13b.kugu);
+  check('[c-驗收 13] 藥林「勒索藥農」：趕走＝打劫匪 ×2，贏了好感 +5（上限 3）；調停＝說服檢定、成了付 5 兩、好感 +3；跟著分一份＝拿 8 兩、好感 −8、記一件惡事（勒索）',
+    c13b.qw.opts === 'fight,talk,join,leave' && c13b.qw.foes === 'bandit,bandit' && c13b.qw.fightFav === cap && !c13b.qw.on1 && c13b.qw.talk.paid === 5 && c13b.qw.talk.fav === 3 && c13b.qw.join.got === 8 && c13b.qw.join.fav === -8 && c13b.qw.join.deed === 'extort', c13b.qw);
+  check('[c-驗收 13] 腐骨沼「水寨的人陷在沼裡」：去找 2 小時、探幽檢定；第 1 天找到人＝好感 +5（上限 3）、解毒丸 ×2；第 2 天只剩遺物＝好感 +2、沒有東西', c13b.fz.found && c13b.fz.found.anti === 2 && c13b.fz.found.fav === cap && c13b.fz.found.h === 2 && c13b.fz.day2.anti === 0 && c13b.fz.day2.fav === 2, c13b.fz);
+  check('[c-驗收 13] 岔口「斷路幫設卡」：繳錢＝照路障的買路錢（' + (c13b.ck.pay || [])[1] + ' 兩）；硬闖＝打劫匪 ×2、贏了黑攤好感 +3；幫他們收要被引薦過，拿一份、記惡事',
+    c13b.ck.opts === 'pay,force,help,leave' && c13b.ck.helpOff && c13b.ck.pay[0] === c13b.ck.pay[1] && c13b.ck.pay[1] > 0 && !c13b.ck.on1 && c13b.ck.foes === 'bandit,bandit' && c13b.ck.forceFav === 3 && !c13b.ck.on2 && c13b.ck.help.got === 9 && c13b.ck.help.deed === 'extort', c13b.ck);
+  // 不管的後果：留 4 天，看得到，過了恢復
+  const c13c = await evc(page, `G._debug.calmWx(true); cool(); evOff(); resetF(); clear(); const r = {}; S.silver = 200; S.t = 31 * 1440 + 600; const d0 = day();
+    ['kugu', 'qingwu', 'fuzhao', 'chakou'].forEach((l) => evOn(l)); const days = [];
+    for (let d = d0 + 1; d <= d0 + 7; d++) { nd(d); const o = { d: d - d0 };
+      o.lp = G.isOpen('liepeng_0', S.t); atB('liepeng_0'); o.lpShut = (acts('liepeng_0').find((a) => a.k === 'wq_shut') || {}).label || ''; o.lpBoard = WL.board('liepeng_0').length;
+      atB('yj15_0'); K.addItem({ k: 'leaf_qx', n: 1 }); o.yj = Math.round(G.buysHere(S.pack[pk('leaf_qx')]) * 100) / 100; S.pack[pk('leaf_qx')] = null;
+      atB('fz06_0'); o.anti = G.shopRows().some((x) => x.it.k === 'antidote');
+      at('chakou'); o.gate = S.event && S.event.gate ? S.event.dyn.opts.map((x) => x.k).join() : ''; if (o.gate) { G.eventChoose('gpay'); G.eventDone(); o.again = !!(S.event && S.event.gate); at('chakou'); o.again2 = !!(S.event && S.event.gate); }
+      days.push(o); }
+    r.days = days; evOff(); return r;`);
+  const dd = (k) => c13c.days.find((o) => o.d === k);
+  const badDays = [2, 3, 4, 5], okDays = [1, 6, 7];
+  check('[c-驗收 13] 不管（2 天沒插手）：第 2–5 天獵棚關門（買賣、委託都停；店裡寫「關門修柵欄（還有 N 天）」），第 6 天恢復', badDays.every((k) => !dd(k).lp && dd(k).lpBoard === 0 && /關門.*還有 \d 天/.test(dd(k).lpShut)) && okDays.every((k) => dd(k).lp && !dd(k).lpShut), c13c.days.map((o) => [o.d, o.lp, o.lpShut, o.lpBoard]));
+  check('[c-驗收 13] 不管：藥農棚第 2–5 天本地貨收價退回 ×0.9，之後回到 ×1.3；水寨第 2–5 天不賣解毒丸，之後又賣', badDays.every((k) => dd(k).yj === 0.9 && !dd(k).anti) && okDays.every((k) => dd(k).yj === 1.3 && dd(k).anti), c13c.days.map((o) => [o.d, o.yj, o.anti]));
+  check('[c-驗收 13] 不管：岔口第 2–5 天走進來要繳錢或硬闖（或回頭）；繳過的那天不再攔；第 6 天起不攔', badDays.every((k) => dd(k).gate === 'gpay,gforce,gback' && !dd(k).again && !dd(k).again2) && okDays.every((k) => dd(k).gate === ''), c13c.days.map((o) => [o.d, o.gate]));
+  await ui(page, `${FC} cool(); evOff(); S.t = 31 * 1440 + 600; evOn('kugu'); at('kugu')`);
+  await shot(page, 'devwild-14-kugu-event.png');
+  await ui(page, `WL.openLev('kugu')`);
+  await shot(page, 'devwild-15-kugu-event-open.png');
+  await ui(page, `${FC} S.event = null; S.scene = 'wild'; evOff(); nd(day() + 1)`);
+
+  // ================= c-驗收 14：好感門檻 =================
+  const c14 = await evc(page, `cool(); evOff(); wqClear(); resetF(); clear(); const r = { extra: {}, mult: [], kin: {} }; S.t = 31 * 1440 + 600;
+    Object.keys(SH).forEach((b) => { const ex = SH[b].sh.extra; if (!ex) return; atB(b); const a = G.shopRows().some((x) => x.it.k === ex[0]); setF(SH[b].place, 15); atB(b); r.extra[b] = [a, G.shopRows().some((x) => x.it.k === ex[0])].join(); resetF(); });
+    atB('yj02_0'); r.inc0 = acts('yj02_0').some((a) => a.k === 'wq_incense'); setF('yj02', 15); atB('yj02_0'); const i0 = n('incense'); act('yj02_0', 'wq_incense'); r.inc = n('incense') - i0; r.incOff = acts('yj02_0').find((a) => a.k === 'wq_incense').off;
+    [0, 15, 40, 70, 100].forEach((v) => { resetF(); setF('liepeng', v); atB('liepeng_0'); K.addItem({ k: 'hide', n: 1 }); r.mult.push(Math.round(G.buysHere(S.pack[pk('hide')]) * 100) / 100); S.pack[pk('hide')] = null; });
+    atB('liepeng_0'); r.note = (document.querySelector('[data-testid=wild-local]') || {}).textContent || WL.shopNote('liepeng_0');
+    Object.keys(SH).forEach((b) => { resetF(); const n0 = WL.board(b).length; setF(SH[b].place, 40); const B = WL.board(b); r.kin[b] = n0 + '→' + B.length + ':' + B.some((x) => x.key === 'k' && /熟人/.test(acts(b).map((a) => a.label).join())); });
+    resetF(); force('kugu', 'omen'); setF('liepeng', 40); r.kinFlag = WL.board('liepeng_0').map((x) => x.key).join(); cool();
+    // 此消彼長：交本地委託、賣本地貨、事件會連動；別的來源（被看見偷東西）不連動
+    resetF(); setF('liepeng', 20); setF('xunshou', 20); WL.wqFavor('xunshou', 2, 'wq'); r.rival = [FV.of('xunshou'), FV.of('liepeng')];
+    atB('liepeng_0'); K.addItem({ k: 'hide', n: 2 }); G.sell(pk('hide')); r.rivalSell = [FV.of('liepeng'), FV.of('xunshou')];
+    resetF(); setF('liepeng', 20); setF('xunshou', 20); at('liepeng'); window.SHL_LAW.act('steal', { seen: true, jur: 'none', loc: 'liepeng' }); r.steal = [FV.of('liepeng'), FV.of('xunshou')];
+    resetF(); return r;`);
+  check('[c-驗收 14] 熟面：每間有貨架的分店多賣一樣（生面時沒有）；小祠熟面每天能討一炷香（一天一次）', Object.values(c14.extra).every((s) => s === 'false,true') && Object.keys(c14.extra).length === 6 && !c14.inc0 && c14.inc === 1 && c14.incOff, { extra: c14.extra, inc: [c14.inc0, c14.inc, c14.incOff] });
+  check('[c-驗收 14] 本地貨收價：生面 ×1.3、熟面 ×1.35、自己人 ×1.40、恩人 ×1.45（上限）；店裡那一行跟著寫', c14.mult.join() === '1.3,1.35,1.4,1.45,1.45' && /1\.45/.test(c14.note), { mult: c14.mult, note: c14.note });
+  check('[c-驗收 14] 自己人：每間分店多一格「熟人」委託；主打在前兆時那一格是主打的委託', Object.values(c14.kin).every((s) => { const [a, b] = s.split(':')[0].split('→').map(Number); return b === a + 1 && /true$/.test(s); }) && /f$/.test(c14.kinFlag) && !/k/.test(c14.kinFlag), { kin: c14.kin, flag: c14.kinFlag });
+  check('[c-驗收 14] 獵棚、馴獸棚此消彼長：馴獸棚 +2 → 獵棚 −2；在獵棚賣本地貨（每天第一次 +0.5）→ 馴獸棚 −0.5；被看見偷東西（別的來源）不連動', c14.rival.join() === '22,18' && c14.rivalSell.join() === '18.5,21.5' && c14.steal[1] === 20 && c14.steal[0] < 20, { rival: c14.rival, sell: c14.rivalSell, steal: c14.steal });
+
+  // ================= c-驗收 15：地圖的「有單」 =================
+  const qMarks = `G.toMap(); K.commit(); return Array.from(document.querySelectorAll('[data-testid^=wquest-]')).filter((e) => !/tip/.test(e.dataset.testid)).map((e) => e.dataset.testid.slice(7) + ':' + e.title).join('|');`;
+  await ui(page, `${FC} cool(); evOff(); wqClear(); resetF(); delete S.wild.seen.fuzhao; Object.keys(S.wild.seen).forEach((l) => delete S.wild.seen[l]); S.t = 31 * 1440 + 600; at('chakou'); at('huiyao')`);
+  const q0 = await ev(page, qMarks);
+  await ui(page, `${FC} S.t = 34 * 1440 + 600; at('huiyao')`);
+  const q1 = await ev(page, qMarks);
+  const qtip = await page.$('[data-testid=wquest-chakou]'); if (qtip) { await qtip.hover(); await page.waitForTimeout(100); }
+  const qt = await page.evaluate(() => { const t = document.querySelector('[data-testid=wquest-tip-chakou]'); return t ? { txt: t.textContent, shown: getComputedStyle(t).display !== 'none' } : null; });
+  await shot(page, 'devwild-16-map-quest.png', true);
+  await ui(page, `${FC} G.setOverlay('journal'); G.setJournalTab('wild')`);
+  const jq = await page.evaluate(() => ['heitan_0', 'yj02_0'].map((b) => { const e = document.querySelector('[data-testid=wild-shop-' + b + ']'); return e && e.textContent; }));
+  await shot(page, 'devwild-17-journal-shops.png');
+  await ui(page, `${FC} G.setOverlay(null); atB('heitan_0'); at('huiyao')`);
+  const q2 = await ev(page, qMarks);
+  await ui(page, `${FC} atB('yj02_0'); at('huiyao')`);
+  const q3 = await ev(page, qMarks);
+  check('[c-驗收 15] 去過岔口那一輪：不亮；換了新的一輪：岔口亮「有單」，移上去看得到哪幾間（黑攤、小祠）；沒去過的地點（腐骨沼…）不亮', q0 === '' && /^chakou:新的本地委託：/.test(q1) && /岔口黑攤/.test(q1) && /岔口小祠/.test(q1) && !/fuzhao|qingwu|kugu/.test(q1) && qt && qt.shown && /岔口黑攤/.test(qt.txt), { q0, q1, qt });
+  check('[c-驗收 15] 進黑攤看過：剩小祠；兩間都看過：滅', /^chakou:新的本地委託：岔口小祠$/.test(q2) && q3 === '', { q2, q3 });
+  check('[c-驗收 15] 風物冊：每間分店一行，寫好感的稱呼和有沒有新單', jq.every((t) => t && /生面・客官/.test(t)) && jq.every((t) => /有新單/.test(t)), jq);
+
+  // ================= c-驗收 17：讀檔重算 =================
+  const BRD = `return Object.keys(WL.SHOPS).map((b) => b + '=' + WL.board(b).map((x) => x.key + ':' + x.title + ':' + x.pay + ':' + x.gift.join('/')).join('/')).join('\\n');`;
+  await ui(page, `${FC} G.setOverlay(null); cool(); evOff(); wqClear(); resetF(); S.t = 37 * 1440 + 600; at('huiyao'); G.save()`);
+  const r0 = await ev(page, BRD);
+  await page.goto(base + 'index.html?fx=0&walk=0'); await page.waitForSelector('[data-testid=town], [data-testid=wild]');
+  const r1 = await ev(page, BRD);
+  check('[c-驗收 17] 同一個種子同一天：存檔再讀回來，七間分店的委託內容（樣式、數量、報酬、給的東西）一樣', r0 === r1 && r0.split('\n').length === 7, { diff: r0.split('\n').map((x, i) => x === r1.split('\n')[i] ? '' : x + ' ≠ ' + r1.split('\n')[i]).filter(Boolean) });
+
+  // ================= c-驗收 16：舊存檔（有 a、b 期的 S.wild，沒有這一包的欄位） =================
+  await ev(page, `fresh(); S.t = 40 * 1440 + 20 * 60; at('huiyao'); ['wq', 'ev', 'xr', 'sf', 'inc'].forEach((k) => delete S.wild[k]); S.quests = S.quests.filter((q) => !q.bid); S.wild.seen = { kugu: 30 }; G.save(); return true;`);
+  await page.goto(base + 'index.html?fx=0&walk=0'); await page.waitForSelector('[data-testid=town], [data-testid=wild]');
+  const c16 = await evc(page, `const r = { old: !S.wild.wq && !S.wild.ev, marks: WL.mapMarks().filter((q) => q.tid === 'wquest').map((q) => q.id).join() };
+    G.setOverlay('journal'); G.setJournalTab('wild'); K.commit(); r.journal = !!document.querySelector('[data-testid=wild-shop-liepeng_0]'); G.setOverlay(null);
+    atB('liepeng_0'); r.acts = acts('liepeng_0').length; at('kugu'); K.commit(); r.scene = S.scene;
+    const d0 = K.dayOf(S.t); S.food = 90; G._debug.passTime(6); r.ev = S.wild.ev ? Object.keys(S.wild.ev).map((l) => S.wild.ev[l].next - d0).join() : null; return r;`);
+  check('[c-驗收 16] 舊存檔（a、b 期的 S.wild、沒有 wq／ev）讀進來不報錯：地圖亮「有單」、風物冊、分店的委託、野外場景照常；第一次換日排出四個地點的第一次事件', c16.old && c16.marks === 'kugu' && c16.journal && c16.acts > 0 && c16.scene === 'wild' && c16.ev && c16.ev.split(',').every((x) => +x >= 5 && +x <= 20), c16);
+
+  // ================= 0.2（c 期）：立體場景裡主打、事件的點看得到字牌 =================
+  const p3 = await browser.newPage({ viewport: { width: 1280, height: 720 } }); watch(p3);
+  await p3.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0&art=3'); await p3.waitForSelector('[data-testid=town]');
+  // 主打和本地事件在同一個地點不會同時（事件只在主打冷卻時排），所以分兩次看
+  const lab3 = () => p3.evaluate(() => { const lc3 = !!document.querySelector('.lc3'); const L = Array.from(document.querySelectorAll('.gptl.wmainl')).map((e) => ({ t: e.textContent, vis: getComputedStyle(e).visibility, w: e.getBoundingClientRect().width })); return { lc3, L }; });
+  await ev(p3, `${FC} S.t = 31 * 1440 + 600; cool(); evOff(); force('kugu', 'on'); at('kugu'); K.commit(); return true;`);
+  await p3.waitForTimeout(1500);
+  const d3a = await lab3();
+  await ev(p3, `${FC} cool(); evOn('kugu'); at('kugu'); K.commit(); return true;`);
+  await p3.waitForTimeout(1500);
+  const d3b = await lab3(), d3 = { lc3: d3a.lc3 && d3b.lc3, L: d3a.L.concat(d3b.L) };
+  check('[0.2 c 期] 立體場景（art=3）：主打（異獸）與本地事件（獸群）的點上有看得到的字牌', d3.lc3 ? d3.L.length >= 2 && d3.L.every((x) => x.vis === 'visible' && x.w > 0) && d3.L.some((x) => /異獸/.test(x.t)) && d3.L.some((x) => /獸群/.test(x.t)) : false, d3);
+  if (WANT_SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await p3.screenshot({ path: path.join(SHOTS, 'devwild-18-kugu-3d-labels.png') }); }
+  await p3.close();
+
   // ================= 收尾 =================
   check('[全程] 沒有 console 錯誤', errs.length === 0, errs.slice(0, 5));
   await browser.close(); srv.close();

@@ -175,3 +175,44 @@ console.log('| --- | --- | --- | --- | --- |');
   const gatherH = 2 / 1.5, herbSell = Math.floor(3 * 1.15 * 1.15) * 2;
   console.log('每小時（社徒，金創藥水）：採→煉→行醫 ' + (gatherH + 1 + HL.hours).toFixed(2) + ' 小時得 ' + Math.round(5 * 1.5) + ' 兩＋聲望 1（' + (Math.round(5 * 1.5) / (gatherH + 1 + HL.hours)).toFixed(2) + ' 兩／時）；採→煉→賣 ' + (gatherH + 1).toFixed(2) + ' 小時得 ' + Math.floor(5 * 1.15 * 1.15) + ' 兩（' + (Math.floor(5 * 1.15 * 1.15) / (gatherH + 1)).toFixed(2) + ' 兩／時）；採→直接賣止血草 ' + gatherH.toFixed(2) + ' 小時得 ' + herbSell + ' 兩（' + (herbSell / gatherH).toFixed(2) + ' 兩／時）');
 }
+
+// ================= DEV-WILD-c：本地委託每小時對鎮上委託板（docs/specs/handoff/DEV-WILD-c.md 第 3 節） =================
+// 模型（假設）：
+//   - 主表（同一套算法，跟 R-2 一樣含路程）：兩邊都從分店所屬的鎮（建築所在點位的 price，DEV-NODE「小攤用最近那個鎮的行情」）出發、
+//     去野外地點採／獵、再回來（EDGES 最短時數）；委託板＝那一鎮的委託板、同貨同量、同一份行情。
+//   - 參考欄（人已經在野外）：本地委託不算路程、委託板照樣算來回——這是「順手」的邊際收益，不是規格的比法，只列出來看。
+//   - 採藥 1 小時 1.5 份、挖礦 2 小時 1 份（同 R-2）；追蹤 1 小時遇一隻（入戰時間不另算）；守夜 4 小時（N.wq.guardH）＋一場。
+//   - 找：探幽 0 級成功率 0.35（N.wq.find.chk），每次 1 小時、疲累不折算；期望 1/0.35 次。
+//   - 本地委託另給的東西（gift）照分店那一鎮的行情折成銀兩算進去；好感不折算。委託板不算玩家技藝的加成（兩邊都一樣）。
+//   - 委託板收集單：round(行情 × 數量 × 1.8) + 6；獵殺單：QUEST_GEN.kill 每隻的平均賞金 × 數量（js/game.js genQuests）。
+{
+  const D = require('./audit_lib').load().SHL_DATA; // 野外分店的建築在 sites_data.js：照 index.html 的順序整套載入（路程照上面同一份 EDGES）
+  const W = D.WILD, Q = W.N.wq, CD = window.SHL_CRAFT_DATA;
+  const GH = { herb: [1, 1.5], ore: [2, 1] }, kindOf = (loc, k) => { const p = (D.WILDS[loc].points || []).find((x) => x.item === k); return p ? p.kind : CD.SPAWNS.some((s) => s.item === k && s.at.includes(loc)) ? 'herb' : null; };
+  const perHead = (e) => { const P = D.QUEST_GEN.kill.pool.filter((x) => x[0] === e); return P.length ? P.reduce((a, x) => a + x[2] / x[1], 0) / P.length : D.ENEMIES[e].hp / 2; };
+  console.log('\n## DEV-WILD-c 本地委託每小時對鎮上委託板（同貨同量；兩邊都含從分店所屬的鎮來回的路程）');
+  console.log('| 分店 | 委託 | 本地銀兩＋東西 | 委託板銀兩 | 工時（含來回） | 本地每小時 | 委託板每小時 | 本地／委託板 | 參考：人已在野外（本地不算路程） |');
+  console.log('| --- | --- | --- | --- | --- | --- | --- | --- | --- |');
+  const rows = [], ref = [];
+  Object.keys(W.LOCS).forEach((loc) => Object.entries(W.LOCS[loc].shops || {}).forEach(([bid, sh]) => {
+    if (!sh.wq || !D.BUILDINGS[bid]) return;
+    const town = (D.NODES[D.BUILDINGS[bid].place] || {}).price || 'huiyao', T = shortest(town, loc), q = sh.wq, P = D.PRICES[town], BP = P;
+    const gift = q.gift.reduce((a, g) => a + (P[g[0]] || 0) * g[1], 0) / q.gift.length; // 平均一張給的東西值多少
+    // lh：本地在野外的工時；bh：委託板的工時（lh 加來回）。主表兩邊都用 bh
+    const add = (name, local, lh, board, bh) => { const r = local / board, r2 = (local / lh) / (board / bh); if (board) { rows.push(r); ref.push(r2); }
+      console.log('| ' + D.BUILDINGS[bid].name + ' | ' + name + ' | ' + local.toFixed(1) + ' | ' + (board ? board.toFixed(1) : '—') + ' | ' + bh.toFixed(1) + ' | ' + (local / bh).toFixed(2) + ' | ' + (board ? (board / bh).toFixed(2) : '—') + ' | ' + (board ? r.toFixed(2) + (r > 1 ? ' ✗' : '') : '—') + ' | ' + (board ? r2.toFixed(2) : '—') + ' |'); };
+    const seen = {};
+    if (q.st.includes('collect')) (q.colOnly ? [] : CD.SPAWNS.filter((s) => s.at.includes(loc) && W.LOCS[loc].spawns[s.id]).map((s) => [s.item, s.max * 1.5]).filter((x) => P[x[0]] >= Q.minPrice)).concat(q.col || []).forEach(([k, n]) => {
+      const g = GH[kindOf(loc, k)]; if (!g || seen[k]) return; seen[k] = 1;
+      const h = (n / g[1]) * g[0], local = Math.round((Math.round(P[k] * n * 1.8) + 6) * Q.pay) + gift, board = Math.round(BP[k] * n * 1.8) + 6;
+      add('收' + D.ITEMS[k].name + ' ×' + n, local, h, board, h + 2 * T);
+    });
+    const tr = {}; (D.WILDS[loc].points || []).forEach((p) => { if (p.kind === 'track' && p.enemy) tr[p.enemy] = (tr[p.enemy] || 0) + p.max; });
+    if (q.st.includes('hunt')) Object.keys(tr).forEach((e) => { const n = tr[e] * 1.5; add('獵' + D.ENEMIES[e].name + ' ×' + n, perHead(e) * n * Q.pay + gift, n, perHead(e) * n, n + 2 * T); });
+    if (q.st.includes('guard')) { const v = Object.keys(tr).reduce((a, e) => a + perHead(e), 0); add('守一夜', Math.round(v * Q.pay) + gift, Q.guardH, v, Object.keys(tr).length + 2 * T); }
+    if (q.st.includes('find')) add('找（探幽 0）', Q.find.pay + gift, 1 / Q.find.chk[1], 0, 1 / Q.find.chk[1] + 2 * T);
+  }));
+  const mx = (a) => Math.max(...a).toFixed(2), mn = (a) => Math.min(...a).toFixed(2);
+  console.log('\n本地／委託板（每小時，含路程）：最高 ' + mx(rows) + '、最低 ' + mn(rows) + '；超過 1 的 ' + rows.filter((r) => r > 1).length + ' 筆（目標 0 筆）。守一夜的委託板對照＝同樣幾隻的獵殺單（一隻 1 小時）；找沒有委託板對照，只列每小時。');
+  console.log('參考（人已在野外、本地不算路程）：最高 ' + mx(ref) + '、最低 ' + mn(ref) + '（人已經在野外時順手接，每小時會高過專程跑委託板；列出來給審查看）。');
+}

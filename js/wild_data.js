@@ -60,6 +60,17 @@
         // 貨：[物品, 一級／二級／三級的件數]（0＝這一級不上架）。價錢＝店價（沒店賣的取灰窯行情 ×1.8，同流浪商人）× mark，不吃議價
         goods: [['stove_bronze', [1, 1, 2]], ['gu_page', [1, 2, 3]], ['snake_skin', [3, 4, 6]], ['beast_gall', [0, 2, 4]], ['blood_moss', [0, 0, 3]]] },
     },
+    // 本地委託（DEV-WILD-c，初值）：每 every 天換一輪；每間 n 張（世界擲骰），自己人以上多一格；銀兩＝委託板同樣內容 × pay
+    wq: { every: 3, n: [1, 2], days: 3, pay: 0.65, minPrice: 2, fav: 2, favFlag: 3, flagPay: 1.5, sellFav: 0.5,
+      mult: { known: 1.35, kin: 1.4, grace: 1.45 },       // 本地貨收價跟著好感（上限 ×1.45）
+      rival: { liepeng: 'xunshou', xunshou: 'liepeng' },  // 此消彼長（只算本地委託、本地事件、賣本地貨）
+      find: { h: 1, fat: 2, chk: ['tanyou', 0.35, 0.008, 0.1, 0.9], pay: 12 },
+      guardH: 4,                                          // 守：在那間店睡滿 4 小時，醒來來一波
+      incense: 1 },                                       // 小祠熟面：每天討一炷香
+    // 本地事件（DEV-WILD-c，初值）：first 開局（或舊存檔第一次換日）起算第一次；every 之後每次；dur 持續；bad 不管的後果；after 主打結束後幾天
+    ev: { first: [6, 20], every: [15, 25], dur: 2, bad: 4, after: 2, searchH: 2, searchFat: 4,
+      talk: ['shuo', 0.35, 0.008, 0.1, 0.9], search: ['tanyou', 0.35, 0.008, 0.1, 0.9], talkFee: 5, joinPay: 8, helpPay: 9, gift: [['antidote', 2]],
+      fav: { win: 5, talk: 3, join: -8, found: 5, relic: 2, force: 3 }, gateFoes: ['bandit', 'bandit'], extortFoes: ['bandit', 'bandit'], badBuy: 0.9 },
   };
   // 無主包袱的內容（從現有便宜東西挑；[物品或 '$' 銀兩, 數量, 權重]）。凡品平均約 2.9 兩、良品約 6.1 兩，都低於拿去黑攤賣的價（約 5、8 兩）
   const PACK = {
@@ -73,17 +84,32 @@
       spawns: { cs_yecai: '路邊的人說，天暖的時候這裡長得出能吃的東西。', cs_ginger: '天一冷，路邊有人蹲著挖東西。', cs_snowwater: '下雪的日子，這裡什麼都是白的。', cs_cheqian: '車轍邊的草，暖起來才冒。' },
       skill: { prof: 'zong', point: { id: 'w_mark', kind: 'herb', pick: 'blue', max: 1, x: 560, y: 110, label: '暗記' }, hint: '追蹤的本事夠了，會在這裡看出別的東西。' },
       points: [{ id: 'w_road', kind: 'herb', pick: 'white', max: 1, x: 690, y: 320, label: '路邊' }],
-      shops: { heitan_0: { local: ['road_pack', 'dogtag'], cap: 60 } },
+      shops: { heitan_0: { local: ['road_pack', 'dogtag'], cap: 60, extra: ['pot_ft', 11, 2],
+          wq: { st: ['collect', 'collect', 'find'], col: [['road_pack', 1], ['dogtag', 1]], colOnly: true, flag: 'snake_skin', gift: [['road_pack', 1, 'blue'], ['dogtag', 1], ['tinder', 2]] } },
+        yj02_0: { local: [], cap: 0, wq: { st: ['find'], flag: 'gu_page', gift: [['incense', 2], ['fu_hushen', 1]] } } }, // 小祠：沒有店主，委託是有人託在祠裡的（熟面的好處另見 js/wild_shop.js 討香）
       flag: { name: '過路的大商隊', x: 470, y: 215, ic: 'fig_peddler', label: '商隊', prof: 'yi', caravan: true,
         omen: '路口多了新車轍，有探路的人在看地勢。', on: '一支大商隊在路口紮了營，車停成一圈，貨攤已經擺開。',
         hear: ['岔口那邊有人在探路，說是大商隊要過來紮營', '岔口紮了一支大商隊，什麼稀罕貨都有'], gone: '岔口的大商隊開拔了。',
         foes: [[['bandit'], 1], [['bandit', 'bandit'], 1], [['deserter', 'bandit', 'bandit'], 1]] },
+      find: [250, 330],
+      ev: { id: 'gate', shop: 'heitan_0', name: '斷路幫設卡', x: 140, y: 130, ic: 'bandit', label: '設卡',
+        text: '斷路幫的人在路口橫了一根木頭，過路的都得掏錢。黑攤的攤主臉色很難看。',
+        opts: { pay: ['繳錢', '照路障的價繳 {fee} 兩，過'], force: ['硬闖', '入戰・劫匪 ×2；贏了這次設卡就散'], help: ['幫他們收', '分 {n} 兩・算一件惡事（要被引薦過）'] },
+        heard: '斷路幫在岔口設卡收錢', gone: '岔口的卡撤了。', bad: '斷路幫還在岔口收錢：走進岔口都得繳 {fee} 兩（或硬闖）', badTag: '岔口有卡' },
     },
     qingwu: {
       stay: ['herb_zx', 'leaf_qx', 'ore_fe', 'vine_du'],
       spawns: { cs_mush: '藥農說，下過雨的隔天，朽木上會冒東西。', cs_mint: '天暖的時候，林子裡有股涼味。', cs_yevine: '有些藤，白天認不出來。', cs_zhi: '大風過後倒下的古木，聽說長了寶貝。', cs_yecai: '天暖的時候，林子邊上有能吃的菜。', cs_shuangling: '下霜以後，土裡有東西可挖。' },
       skill: { prof: 'cai', point: { id: 'w_wuyin', kind: 'herb', item: 'wu_yin', max: 1, x: 720, y: 320, label: '霧隱草' }, hint: '採藥的本事夠了，會在霧裡認出別的草。' },
-      shops: { yj15_0: { local: ['herb_zx', 'leaf_qx', 'vine_du', 'mush_stone', 'mint', 'ye_vine', 'red_zhi', 'ye_cai', 'shuang_ling', 'wu_yin', 'wu_xin_zhi'], cap: 60 } },
+      shops: { yj15_0: { local: ['herb_zx', 'leaf_qx', 'vine_du', 'mush_stone', 'mint', 'ye_vine', 'red_zhi', 'ye_cai', 'shuang_ling', 'wu_yin', 'wu_xin_zhi'], cap: 60, extra: ['pot_zx', 24, 2],
+        wq: { st: ['collect', 'collect', 'find'], col: [['leaf_qx', 3], ['vine_du', 2]], flag: 'wu_xin_zhi', gift: [['leaf_qx', 2, 'blue'], ['herb_zx', 2, 'blue'], ['mint', 2, 'blue']] } } },
+      find: [330, 330],
+      ev: { id: 'extort', shop: 'yj15_0', name: '有人勒索藥農', x: 760, y: 110, ic: 'bandit', label: '勒索',
+        text: '兩個生面孔堵在藥農棚前，一個翻簍子，一個伸手要錢。',
+        opts: { fight: ['趕走', '入戰・劫匪 ×2'], talk: ['調停', '說服檢定・成了付 {fee} 兩了事'], join: ['跟著分一份', '拿 {n} 兩・藥農好感 −8・算一件惡事'] },
+        talkOk: '你幫著說了幾句，塞了 {fee} 兩，兩人罵罵咧咧地走了。', talkFail: '他們不買你的帳。', talkPoor: '銀兩不足。',
+        joinDone: '你跟著翻了兩個簍子，分到 {n} 兩。藥農看你的眼神變了。',
+        heard: '有人在青霧藥林勒索藥農', gone: '勒索藥農的人走了。', bad: '藥農被勒索過，這幾天不給好價（本地貨 ×{m}）', badTag: '不給好價' },
       flag: { name: '霧心靈藥', x: 400, y: 230, ic: 'p_herb', label: '霧心', prof: 'cai',
         omen: '霧心比平常濃，裡面有光。', on: '霧心散開了一角，裡面開了一片靈藥；霧裡有東西守著。',
         hear: ['藥林的霧心這幾天發亮，怕是要開靈藥', '藥林的霧心開了一片靈藥'], gone: '藥林霧心的靈藥謝了。',
@@ -96,7 +122,14 @@
       stay: ['leaf_qx', 'hide', 'meat'],
       spawns: { cs_mush: '下過雨的隔天，獸徑邊的朽木會冒東西。', cs_mafei: '夏天，獸徑邊開一種花。', cs_orchid: '紅霧退了以後，裂口附近會開花。', cs_yecai: '天暖的時候，路邊有能吃的菜。', cs_gurong: '天冷的時候，枯骨上會長東西。' },
       skill: { prof: 'zong', point: { id: 'w_trail', kind: 'track', enemy: 'boar', big: true, max: 1, x: 720, y: 150, label: '暗徑' }, hint: '追蹤的本事夠了，會看出大獸走的路。' },
-      shops: { liepeng_0: { local: ['hide', 'hide_fine', 'meat', 'beast_core', 'king_fang'], cap: 120 }, xunshou_0: { local: [], cap: 60 } }, // 馴獸棚：活獸照既有的黑價，不另列
+      shops: { liepeng_0: { local: ['hide', 'hide_fine', 'meat', 'beast_core', 'king_fang'], cap: 120, extra: ['sinew', 7, 3],
+          wq: { st: ['hunt', 'hunt', 'guard'], flag: 'king_fang', gift: [['trap', 1], ['hide_fine', 1]] } },
+        xunshou_0: { local: [], cap: 60, extra: ['beast_gall', 16, 2], wq: { st: ['hunt', 'find'], flag: 'king_fang', gift: [['trap', 1], ['beast_blood', 2], ['sinew', 2]] } } }, // 馴獸棚：活獸照既有的黑價，不另列
+      find: [620, 330],
+      ev: { id: 'beast', shop: 'liepeng_0', name: '獸群夜襲獵棚', x: 450, y: 235, ic: 'wolf', label: '獸群',
+        text: '天一黑，獸群就圍著獵棚轉，柵欄已經被撞歪了一角。獵頭帳的人在喊人幫忙。',
+        opts: { fight: ['幫忙守', '入戰・{foes}；贏了分一份獵物'] }, foes: [[['wolf', 'wolf'], 1], [['wolf', 'wolf', 'boar'], 1], [['redboar', 'wolf', 'wolf'], 1]], loot: [['hide', 1], ['meat', 2]],
+        heard: '枯骨獸徑的獸群天天夜裡圍著獵棚', gone: '圍著獵棚的獸群散了。', bad: '獵棚被獸群撞壞了，關門修柵欄', badTag: '關門' },
       flag: { name: '異獸現身', x: 300, y: 215, ic: 'p_track', label: '異獸', prof: 'zong', rumor: 'beast', // rumor：這個地點的「異獸」傳聞在主打出現時併成同一件事
         omen: '獸徑上有大爪痕，一頭狼被咬死在路中間。', on: '一頭帶群的異獸伏在獸徑盡頭，正低頭撕咬獵物。',
         hear: ['獸徑上有大爪痕，像是有頭帶群的要出來', '獸徑那頭帶群的異獸現身了'], gone: '獸徑上的異獸走了。',
@@ -109,7 +142,16 @@
       stay: ['vine_du', 'bog_iron', 'leech_gland', 'ghost_mush', 'bone_relic'],
       spawns: {}, // Q7：腐骨沼四季都缺時令特產，這一版先留空（另開一輪定素材和配方）；鬼面蕈天天有，算常駐
       skill: { prof: 'kuang', point: { id: 'w_deep', kind: 'ore', item: 'bog_iron', max: 2, x: 120, y: 110, label: '鏽脈深段' }, hint: '挖礦的本事夠了，會摸到泥底下的另一段。' },
-      shops: { fz06_0: { local: ['bog_iron', 'bone_relic'], cap: 120 }, gucao_0: { local: ['vine_du', 'leech_gland', 'ghost_mush'], cap: 60 } },
+      shops: { fz06_0: { local: ['bog_iron', 'bone_relic'], cap: 120, extra: ['snake_skin', 12, 2],
+          wq: { st: ['collect', 'find'], col: [['bog_iron', 2], ['vine_du', 3]], flag: 'bone_relic', gift: [['antidote', 1], ['antidote', 2], ['leech_gland', 1]] } },
+        gucao_0: { local: ['vine_du', 'leech_gland', 'ghost_mush'], cap: 60, extra: ['blood_moss', 26, 2],
+          wq: { st: ['collect'], col: [['ghost_mush', 2], ['leech_gland', 2], ['vine_du', 3]], flag: 'bone_relic', gift: [['ghost_mush', 1], ['vine_du', 2], ['leech_gland', 1]] } } },
+      find: [540, 90],
+      ev: { id: 'lost', shop: 'fz06_0', name: '水寨的人陷在沼裡', x: 560, y: 330, ic: 'bogcorpse', label: '失蹤',
+        text: '水寨有個人昨天進沼裡探路，到現在沒回來。寨裡的人在岸邊喊他的名字。',
+        opts: { search: ['去找', '{h} 小時・探幽檢定；找到人好感 +5、送解毒丸；只找到遺物好感 +2'] },
+        found: '你在一片浮草下面找到他，半個身子陷在泥裡，還有氣。水寨的人塞給你：{got}。', relic: '你只找到他的斗笠和一隻鞋。帶回去，寨裡的人默默收下了。',
+        heard: '水寨有人陷在腐骨沼裡沒回來', gone: '水寨不再找人了。', bad: '水寨少了一個人，這幾天不賣解毒的東西', badTag: '不賣解毒' },
       flag: { name: '退水露骨層', x: 420, y: 150, ic: 'p_ore', label: '骨層', prof: 'kuang',
         omen: '水位在降，岸邊露出一圈黑泥。', on: '沼水退了，沼底的骨層整片露出來；泥裡有東西在動。',
         hear: ['腐骨沼的水在退，岸邊露出黑泥了', '腐骨沼退水了，沼底的骨層整片露出來'], gone: '腐骨沼的水漲回來了，骨層又沉下去。',
@@ -154,6 +196,23 @@
     },
   };
 
+  // 本地委託、本地事件、好感門檻（DEV-WILD-c）
+  STR.wq = {
+    head: '本地委託・這一輪到第 {d} 日', none: '這一輪的委託都接走了。', shut: '{why}（還有 {n} 天）',
+    take: '接：{title}', takeNote: '{pay} 兩＋{gift}・好感 +{fav}・{due}', give: '交：{title}', giveNote: '{pay} 兩＋{gift}・好感 +{fav}', notYet: '還沒辦好：{need}',
+    due: '{d} 天內', dueFlag: '這一輪主打結束前', kin: '熟人', took: '接下本地委託：{title}（{who}）。', done: '交了本地委託「{title}」，得銀 {pay} 兩、{gift}。',
+    t: { collect: '收{item} ×{n}', hunt: '在{loc}獵{foe} ×{n}', guard: '在{shop}守一夜', find: '到{loc}找{what}', flag: '帶回{item}' },
+    what: { yj15_0: ['藥農丟的藥簍', '走散的藥童'], xunshou_0: ['跑掉的幼獸', '獸欄的鑰匙'], fz06_0: ['沉在沼裡的漁具', '漂走的竹筏'], heitan_0: ['被搶的貨', '攤主的錢袋'], yj02_0: ['託在祠裡要找的人', '託人帶回的家書', '供桌上丟的銅鈴'] },
+    where: '{loc}', at: '回{shop}交付',
+    findPt: '找', findTip: '委託：{title}', findOk: '你翻了一陣，找到了。', findNo: '找了一個小時，沒找到。', findDone: '委託「{title}」辦好了，回{shop}交付。',
+    guardCome: '天快亮的時候，{loc}外面有東西撲過來！', guardDone: '守住了。委託「{title}」辦好了，回{shop}交付。',
+    flagGone: '主打結束了，委託「{title}」作廢。',
+    mark: '有單', markTip: '新的本地委託：{list}', journal: '{shop}：{call}{fresh}', fresh: '・有新單', incense: '討一炷香', incenseNote: '熟面：每天一炷', incenseGot: '祠婆從供桌下摸出一炷香給你。',
+  };
+  STR.ev = { title: '{loc}・{name}', leave: '先不管', leaveNote: '這件事會留著', left: '你沒插手。', gone: '這件事已經過去了。', pt: '{label}', tip: '本地事件：{name}',
+    gate: '路口有卡', gateText: '斷路幫的人還在岔口收錢：「買路錢 {fee} 兩。」', gpay: '繳錢', gpayNote: '{fee} 兩・今天不再攔你', gforce: '硬闖', gforceNote: '入戰・劫匪 ×2', gback: '回頭', gbackNote: '不進岔口', poor: '銀兩不足。', paid: '繳了 {fee} 兩，橫木抬了起來。',
+    win: '打退了。', needIntro: '沒人引薦，他們不讓你插手。', helpDone: '你幫著收了一陣，分到 {n} 兩。', payDone: '你繳了 {fee} 兩。守卡的人收了錢，沒再多看你一眼。', forceWin: '設卡的人被打散了。黑攤的攤主朝你點頭。',
+    shop: '{npc}提了一句：「聽說{what}。」' };
   D.WILD = { N, PACK, LOCS, INTRO, INTRO_BUYERS, STR };
 
   // ---- 併進共用資料 ----

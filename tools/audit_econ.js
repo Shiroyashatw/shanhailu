@@ -100,13 +100,16 @@ const f2 = (x) => (x === null || x === undefined || !isFinite(x) ? '—' : Math.
   if (D.WILD) {
     const offers = [];
     Object.entries(D.BUILDINGS).forEach(([bid, B]) => (B.stock || []).concat(B.pool || [], B.fixed || [], (CD.SHOP && CD.SHOP[bid]) || []).forEach((r) => { if (!D.BASES[r[0]]) offers.push({ bid, B, k: r[0], price: r[1] }); }));
-    // priceBonus 1.00／1.15／1.40：講價 0／100、口才 10／10／35
-    const scen = [['priceBonus 1.00', 0, 10], ['priceBonus 1.15', 100, 10], ['priceBonus 1.40', 100, 35]];
+    // DEV-WILD-c：分店熟面以上多賣的那一樣（LOCS[地點].shops[建築].extra）也算買得到；恩人的買價再打 0.9（D.FAVOR.PRICE.grace），從寬
+    Object.keys(D.WILD.LOCS).forEach((loc) => Object.entries(D.WILD.LOCS[loc].shops || {}).forEach(([bid, sh]) => { if (sh.extra) offers.push({ bid, B: D.BUILDINGS[bid], k: sh.extra[0], price: sh.extra[1], extra: 1 }); }));
+    // priceBonus 1.00／1.15／1.40：講價 0／100、口才 10／10／35；DEV-WILD-c：分店好感到恩人，本地貨收價 ×1.45（上限），也量一次
+    const L0 = D.WILD.N.local;
+    const scen = [['priceBonus 1.00', 0, 10, L0], ['priceBonus 1.15', 100, 10, L0], ['priceBonus 1.40', 100, 35, L0], ['恩人 ×1.45・priceBonus 1.00', 0, 10, 1.45], ['恩人 ×1.45・priceBonus 1.40', 100, 35, 1.45]];
     console.log('\n## WILD-a 本地貨套利（任何店買得到的最低價 → 拿去分店賣，扣交易稅）\n');
     console.log('| 情境 | 分店 | 本地貨 | 最便宜在哪買（價） | 分店實拿 | 一件賺 |'); console.log('| --- | --- | --- | --- | --- | --- |');
     let bad = 0, rows = 0;
-    scen.forEach(([nm, yi, kou]) => {
-      S.prof.yi = { lv: yi, xp: 0 }; S.attr.kou = kou;
+    scen.forEach(([nm, yi, kou, lm]) => {
+      S.prof.yi = { lv: yi, xp: 0 }; S.attr.kou = kou; D.WILD.N.local = lm;
       Object.keys(D.WILD.LOCS).forEach((loc) => Object.entries(D.WILD.LOCS[loc].shops || {}).forEach(([bid, sh]) => {
         S.known.xunshou = S.known.gucao = S.known.duanluwo = false; // 沒引薦：量的是本地貨 ×1.3 這條（引薦後的黑價是既有的 DEV-DARK 規則，下面另列）
         S.combat = null; S.townTab = null; K.enterNode(D.BUILDINGS[bid].place); G.setTab(bid);
@@ -114,20 +117,21 @@ const f2 = (x) => (x === null || x === undefined || !isFinite(x) ? '—' : Math.
           const it = { k, n: 1 }; if (D.ITEMS[k].grade) it.q = D.ITEMS[k].grade;
           const got = G.sellPrice(it), net = got - G.tradeTax(got, true);
           const bonus = Math.min(1.4, Math.max(0.7, 1 + yi * 0.0015 + (kou - 10) * 0.01));
-          const cand = offers.filter((o) => o.k === k).map((o) => ({ o, buy: Math.max(1, Math.round(o.price / bonus)) })).sort((a, b) => a.buy - b.buy)[0];
+          const cand = offers.filter((o) => o.k === k).map((o) => ({ o, buy: Math.max(1, Math.round(o.price / bonus * (lm > L0 ? 0.9 : 1))) })).sort((a, b) => a.buy - b.buy)[0];
           rows++;
           if (!cand) return;
           const gain = net - cand.buy;
           if (gain > 0) bad++;
-          if (gain > 0 || nm === scen[0][0]) console.log('| ' + nm + ' | ' + D.BUILDINGS[bid].name + ' | ' + D.ITEMS[k].name + ' | ' + cand.o.B.name + '（' + cand.buy + '） | ' + net + ' | ' + gain + (gain > 0 ? ' ✗' : '') + ' |');
+          if (gain > 0 || nm === scen[0][0] || (lm > L0 && nm === scen[3][0])) console.log('| ' + nm + ' | ' + D.BUILDINGS[bid].name + ' | ' + D.ITEMS[k].name + ' | ' + cand.o.B.name + '（' + cand.buy + '） | ' + net + ' | ' + gain + (gain > 0 ? ' ✗' : '') + ' |');
         });
       }));
     });
+    D.WILD.N.local = L0;
     // 參考：引薦過的黑買主（蠱母堂收毒藤、蛭腺；馴獸棚收活獸）照既有黑價，不算本項
     S.prof.yi = { lv: 100, xp: 0 }; S.attr.kou = 10; S.known.gucao = true; S.combat = null; S.townTab = null; K.enterNode('gucao'); G.setTab('gucao_0');
     const lg = G.sellPrice({ k: 'leech_gland', n: 1 }), lgBuy = offers.filter((o) => o.k === 'leech_gland').map((o) => Math.round(o.price / 1.15)).sort((a, b) => a - b)[0];
     console.log('\n參考（不算本項）：引薦過的沼蠱草棚照蠱母堂的價（DEV-DARK 既有：都勻價 ×1.5，每日 6 件、記惡行）收蛭腺 ' + lg + ' 兩；priceBonus 1.15 時水寨貨棚賣 ' + lgBuy + ' 兩。');
-    console.log('\n本地貨 ' + rows + ' 筆（三個情境合計）；買得到又拿去分店賣會賺的：' + bad + ' 筆 → ' + (bad ? '不通過' : '通過（沒有任何一件買來拿去分店賣會賺）'));
+    console.log('\n本地貨 ' + rows + ' 筆（五個情境合計）；買得到又拿去分店賣會賺的：' + bad + ' 筆 → ' + (bad ? '不通過' : '通過（沒有任何一件買來拿去分店賣會賺）'));
     console.log('（買不到的本地貨不列：只能自己採、獵、挖。分店另有每日收購上限，見 D.WILD.LOCS[地點].shops。）');
   }
 }
