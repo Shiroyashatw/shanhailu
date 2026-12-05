@@ -37,6 +37,7 @@
       travelDay: 'travel_jade_throne', travelNight: 'wild_night_darkforest',
       battle: ['battle_longtaiko', 'battle_thunder_road', 'battle_yuanyangdao'],
     },
+    PRELOAD: ['travel', 'combat', 'dungeon'], // town 載好、進遊戲後在空檔依這個順序預載（一次一包）
     TITLE_SCENES: ['origin', 'naming'],
     EXPLORE_SCENES: ['town', 'map', 'wild'],   // 節慶只蓋這幾個；event、loot 與沒列到的場景（dynsite 等）不換曲
     DUNGEON_LOCS: ['fenchang'],                // 窯外墳場：野外子場景，用地城曲

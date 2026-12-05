@@ -23,10 +23,13 @@ window.SHL_AUDIO = (function () {
   const ogg = {};   // 曲目 id → 解混淆後的位元組（只在記憶體）
   const bufs = {};  // 曲目 id → AudioBuffer｜'wait'｜'bad'；只留目前與上一首（解開的 PCM 很大）
   const str4 = (u8, o) => String.fromCharCode(u8[o], u8[o + 1], u8[o + 2], u8[o + 3]);
-  function loadPack(name) {
-    if (!ctx || packs[name]) return;
+  const jobs = {};  // 包名 → 載入中／載完的 Promise（預載與現抓共用，同一包不重抓）
+  // pre＝背景預載：失敗就把這包清掉，交回現行流程到時再現抓一次（那次再失敗才標 failed，不無限重試）
+  function loadPack(name, pre) {
+    if (!ctx) return Promise.resolve();
+    if (jobs[name]) return jobs[name];
     packs[name] = 'loading';
-    fetch('audio/bgm-' + name + '.bin').then((r) => { if (!r.ok) throw new Error('http'); return r.arrayBuffer(); }).then((ab) => {
+    return (jobs[name] = fetch('audio/bgm-' + name + '.bin').then((r) => { if (!r.ok) throw new Error('http'); return r.arrayBuffer(); }).then((ab) => {
       const u8 = new Uint8Array(ab), dv = new DataView(ab);
       if (str4(u8, 0) !== 'SHLB' || dv.getUint16(4, true) !== 1) throw new Error('fmt');
       const n = dv.getUint32(8, true), got = {};
@@ -37,7 +40,14 @@ window.SHL_AUDIO = (function () {
         got[t.id] = b;
       });
       Object.assign(ogg, got); packs[name] = 'ready'; tick();
-    }).catch(() => { packs[name] = 'failed'; });
+    }).catch(() => { if (pre) { delete packs[name]; delete jobs[name]; } else packs[name] = 'failed'; }));
+  }
+  // mumi 23:41：boot／town 載好、進遊戲之後，趁空檔依序預載其餘的包（一次一包），第一次進地圖、戰鬥、地城不再先安靜一下。
+  // 只抓包、解混淆放進 ogg；不先解碼（解開的 PCM 一首可達 80 MB，bufs 本來就只留兩首）
+  let preStarted = false;
+  const idle = (f) => (window.requestIdleCallback ? window.requestIdleCallback(f, { timeout: 2000 }) : setTimeout(f, 200));
+  function preload() {
+    CFG.PRELOAD.reduce((p, name) => p.then(() => new Promise(idle)).then(() => loadPack(name, true)), Promise.resolve());
   }
   function decode(id) {
     if (bufs[id] || !ogg[id]) return;
@@ -115,6 +125,7 @@ window.SHL_AUDIO = (function () {
       const trip = !!(window.SHL_TRIP && window.SHL_TRIP.playing()); // 趕路演出中：狀態已經結算到終點，音樂先當成還在路上
       const c = { scene: trip ? 'map' : S.scene, dead: !trip && (!!S.dead || S.scene === 'dead'), night: TM.phaseOf(S.t) === 'night', day: TM.dayOf(S.t), loc: S.loc, fest: festOn(S) };
       if (c.dead || CFG.TITLE_SCENES.indexOf(c.scene) < 0) loadPack('town'); // 開局後才載鎮上的包
+      if (!preStarted && packs.town === 'ready') { preStarted = true; preload(); }
       const id = CFG.pick(c, mem, Math.random);
       if (id && id !== cur.id) change(id, mem.fade);
       if (!cur.id || cur.voice) return;

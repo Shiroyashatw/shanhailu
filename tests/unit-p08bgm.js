@@ -30,6 +30,12 @@ check('[表] city_chinese_trad 保留一筆、標暫不使用，任何規則都�
 check('[表] 播法：標題曲＝尾端淡出再重播、死亡短曲＝只播一次、其餘（含中国茶）＝尾端交叉循環',
   CFG.modeOf('title_oriental') === 'title' && CFG.modeOf('death_zannen') === 'once' && CFG.TRACKS.filter((t) => ['title_oriental', 'death_zannen'].indexOf(t.id) < 0).every((t) => CFG.modeOf(t.id) === 'loop'));
 
+{
+  const packs = Array.from(new Set(CFG.TRACKS.map((t) => t.pack)));
+  check('[預載] PRELOAD＝travel→combat→dungeon：不含開局就等的 boot／town，加上這兩包正好涵蓋全部五包', eq(CFG.PRELOAD, ['travel', 'combat', 'dungeon']) && eq(['boot', 'town'].concat(CFG.PRELOAD).sort(), packs.sort()), CFG.PRELOAD);
+  const src = fs.readFileSync(path.join(ROOT, 'js/audio.js'), 'utf8');
+  check('[預載] audio.js：town 載好（packs.town＝ready）才開始預載；用 requestIdleCallback（沒有就 setTimeout）；一包接一包（reduce 串 Promise）', /!preStarted && packs\.town === 'ready'/.test(src) && /requestIdleCallback/.test(src) && /setTimeout\(f,/.test(src) && /CFG\.PRELOAD\.reduce\(\(p, name\) => p\.then/.test(src));
+}
 check('[選曲] origin、naming → title_oriental', eq(ids([{ scene: 'origin' }, { scene: 'naming' }]), ['title_oriental', 'title_oriental']));
 check('[選曲] 黑夜的標題流還是標題曲（不分日夜、不被節慶蓋）', eq(ids([{ scene: 'origin', night: true, fest: true }]), ['title_oriental']));
 {

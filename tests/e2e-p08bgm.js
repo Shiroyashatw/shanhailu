@@ -40,6 +40,10 @@ const near = (a, b, tol) => Math.abs(a - b) <= (tol === undefined ? 0.02 : tol);
 const fadeOf = (e) => [e.out, e.in, e.delay];
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const BATTLE = ['battle_longtaiko', 'battle_thunder_road', 'battle_yuanyangdao'];
+const PRE = ['travel', 'combat', 'dungeon'];
+// 開局：先 boot、town，其後只會是依序預載的 travel→combat→dungeon（可能還沒抓完）
+const preOrder = (b) => b[0] === 'boot' && b[1] === 'town' && eq(b.slice(2), PRE.slice(0, b.length - 2));
+const once = (b) => b.length === new Set(b).size;
 
 (async () => {
   const srv = await serve();
@@ -64,7 +68,7 @@ const BATTLE = ['battle_longtaiko', 'battle_thunder_road', 'battle_yuanyangdao']
     check('[預設] 主音量 1、音樂 0.8、不靜音；有效音量 0.8；還沒動過設定時 localStorage 沒有 shl-audio', eq(a0.vol, { master: 1, music: 0.8, muted: false }) && near(a0.volume, 0.8, 1e-9) && near(a0.out, 0.8, 1e-6) && ls0 === null, [a0.vol, ls0]);
     check('[解鎖] ?origin= 開局、還沒點擊：AudioContext suspended、未解鎖、沒有曲目在播（該播的曲已選好：town_chugokucha）、沒有提示',
       a0.ctx === 'suspended' && !a0.unlocked && !a0.playing && a0.starts.length === 0 && a0.fading.length === 0 && a0.track === 'town_chugokucha' && (await page.locator('[data-testid=audio-hint]').count()) === 0, a0);
-    check('[載包] 開局後只載 boot 與 town；travel、combat、dungeon 還沒抓', eq(Object.keys(a0.packs).sort(), ['boot', 'town']) && a0.packs.boot === 'ready' && eq(page._bins.slice().sort(), ['boot', 'town']), page._bins);
+    check('[載包] 開局先載 boot 與 town；其餘只有 town 好了之後依序預載的 travel→combat→dungeon', a0.packs.boot === 'ready' && preOrder(page._bins), page._bins);
     await page.waitForTimeout(600);
     check('[解鎖] 放著不點（0.6 秒後）還是沒出聲', !(await st(page)).playing);
     await page.mouse.click(640, 700);
@@ -137,7 +141,7 @@ const BATTLE = ['battle_longtaiko', 'battle_thunder_road', 'battle_yuanyangdao']
     await page.click('[data-testid=btn-name-confirm]'); await page.waitForSelector('[data-testid=town]');
     await page.waitForFunction(() => { const s = window.SHL_AUDIO.state(); return s.playing && s.track === 'town_chugokucha'; });
     const b3 = await st(page);
-    check('[切換] 標題 → 開局進鎮（白天）：title_oriental → town_chugokucha，淡出 1.8／淡入 1.8；這時才載 town 包', last(b3).from === 'title_oriental' && last(b3).to === 'town_chugokucha' && eq(fadeOf(last(b3)), [1.8, 1.8, 0]) && b3.packs.town === 'ready' && eq(page._bins, ['boot', 'town']), [last(b3), page._bins]);
+    check('[切換] 標題 → 開局進鎮（白天）：title_oriental → town_chugokucha，淡出 1.8／淡入 1.8；這時才載 town 包', last(b3).from === 'title_oriental' && last(b3).to === 'town_chugokucha' && eq(fadeOf(last(b3)), [1.8, 1.8, 0]) && b3.packs.town === 'ready' && preOrder(page._bins), [last(b3), page._bins]);
     await page.waitForTimeout(900);
     const b3m = await st(page);
     check('[切換] 交叉淡入淡出進行中：新曲增益在 0–1 之間往上、舊曲同時往下，兩軌相加不超過 1', b3m.gain > 0.1 && b3m.gain < 1 && b3m.fading.length <= 1 && b3m.gain + b3m.fading.reduce((a, v) => a + v.gain, 0) <= 1.001, [b3m.gain, b3m.fading]);
@@ -151,7 +155,7 @@ const BATTLE = ['battle_longtaiko', 'battle_thunder_road', 'battle_yuanyangdao']
     let s = await set(page, { t: NOON });
     check('[切換] 同一次停留、同一天改時間（白天內）不換曲', s.track === 'town_chugokucha' && s.log.length === b4.log.length);
     s = await set(page, { scene: 'map' });
-    check('[切換] town → map（白天）：travel_jade_throne，1.8／1.8；第一次需要才載 travel 包', s.track === 'travel_jade_throne' && eq(fadeOf(last(s)), [1.8, 1.8, 0]) && eq(page._bins, ['boot', 'town', 'travel']), [last(s), page._bins]);
+    check('[切換] town → map（白天）：travel_jade_throne，1.8／1.8；travel 包只抓一次（預載或現抓）', s.track === 'travel_jade_throne' && eq(fadeOf(last(s)), [1.8, 1.8, 0]) && page._bins.indexOf('travel') >= 0 && once(page._bins), [last(s), page._bins]);
     await page.waitForFunction(() => window.SHL_AUDIO.state().playing);
     s = await set(page, { scene: 'wild', loc: 'qingwu' }); const n1 = s.log.length;
     check('[切換] map → wild（白天）：同一首 travel_jade_throne，不重播', s.track === 'travel_jade_throne' && last(s).to === 'travel_jade_throne' && s.playing);
@@ -193,7 +197,7 @@ const BATTLE = ['battle_longtaiko', 'battle_thunder_road', 'battle_yuanyangdao']
     // ---- 地城、窯外墳場 ----
     s = await set(page, { scene: 'dungeon' });
     await page.waitForFunction(() => window.SHL_AUDIO.state().playing);
-    check('[地城] dungeon → dungeon_loopable，1.8／1.8；第一次進才載 dungeon 包', s.track === 'dungeon_loopable' && eq(fadeOf(last(s)), [1.8, 1.8, 0]) && eq(page._bins, ['boot', 'town', 'travel', 'dungeon']), [last(s), page._bins]);
+    check('[地城] dungeon → dungeon_loopable，1.8／1.8；dungeon 包只抓一次', s.track === 'dungeon_loopable' && eq(fadeOf(last(s)), [1.8, 1.8, 0]) && page._bins.indexOf('dungeon') >= 0 && once(page._bins), [last(s), page._bins]);
     s = await set(page, { scene: 'wild', loc: 'guyao' }); const s3 = await set(page, { loc: 'fenchang' }); const s4 = await set(page, { t: NOON + 3 * 1440 + 10 * 60 });
     check('[地城] 亂葬古窯口是野外曲；走進窯外墳場（wild＋loc fenchang）用 dungeon_loopable，入夜也不換', s.track === 'travel_jade_throne' && s3.track === 'dungeon_loopable' && s4.track === 'dungeon_loopable', [s.track, s3.track, s4.track]);
     await set(page, { loc: 'qingwu', t: NOON + 3 * 1440 });
@@ -204,7 +208,7 @@ const BATTLE = ['battle_longtaiko', 'battle_thunder_road', 'battle_yuanyangdao']
     s = await st(page);
     const first = s.track;
     const rngA = await page.evaluate(() => window.SHL.state.rng); // 開打之後、到死亡之前，遊戲規則沒有再動（只有音樂在看狀態）
-    check('[戰鬥] 開打（G._debug.startCombat → emit）：三首之一，淡出 0.7／淡入 0.5；第一次入戰才載 combat 包', BATTLE.indexOf(first) >= 0 && last(s).from === 'travel_jade_throne' && eq(fadeOf(last(s)), [0.7, 0.5, 0]) && eq(page._bins, ['boot', 'town', 'travel', 'dungeon', 'combat']), [last(s), page._bins]);
+    check('[戰鬥] 開打（G._debug.startCombat → emit）：三首之一，淡出 0.7／淡入 0.5；五包都只抓過一次', BATTLE.indexOf(first) >= 0 && last(s).from === 'travel_jade_throne' && eq(fadeOf(last(s)), [0.7, 0.5, 0]) && eq(page._bins.slice().sort(), ['boot', 'combat', 'dungeon', 'town', 'travel']), [last(s), page._bins]);
     await page.waitForTimeout(1300);
     const n4 = (await st(page)).log.length; s = await set(page, { t: NOON + 3 * 1440 + 9 * 60 }); await set(page, { t: NOON + 3 * 1440 });
     check('[戰鬥] 場中不換曲（打到入夜也不換）、進場 0.5 秒淡入已完成', s.track === first && s.log.length === n4 && s.gain === 1 && s.playing);
@@ -332,6 +336,54 @@ const BATTLE = ['battle_longtaiko', 'battle_thunder_road', 'battle_yuanyangdao']
     s = await st(p3);
     check('[開關] ?audio=0：整個關掉（不建 AudioContext、不抓包、不出聲、沒有提示）', !s.enabled && !s.playing && p3._bins.length === 0 && (await p3.locator('[data-testid=audio-hint]').count()) === 0, s);
     await p3.context().close();
+  }
+
+  // ================= E. 預載（mumi 23:41）：boot／town 好了、進遊戲後在空檔依序抓 travel→combat→dungeon =================
+  {
+    // 每次抓包時記下當下 town 包的狀態（在頁內記，不受 node 與瀏覽器之間的延遲影響）
+    const page = await newPage(MOCK + 'window.__fx = []; const __f = window.fetch; window.fetch = function (u) { if (/bgm-/.test(u)) window.__fx.push([String(u).replace(/.*bgm-|\\.bin.*/g, ""), window.SHL_AUDIO ? window.SHL_AUDIO.state().packs.town || "-" : "-"]); return __f.apply(this, arguments); };');
+    const ev = []; const t0 = Date.now(); const ms = () => Date.now() - t0;
+    page.on('request', (r) => { const m = /bgm-(\w+)\.bin/.exec(r.url()); if (m) ev.push({ k: 'req', p: m[1], t: ms() }); });
+    page.on('requestfinished', (r) => { const m = /bgm-(\w+)\.bin/.exec(r.url()); if (m) ev.push({ k: 'end', p: m[1], t: ms() }); });
+    page.on('requestfailed', (r) => { const m = /bgm-(\w+)\.bin/.exec(r.url()); if (m) ev.push({ k: 'end', p: m[1], t: ms() }); });
+    // 每個預載包慢 300 毫秒回：若有兩包同時抓，一定會重疊
+    for (const p of PRE) await page.route('**/audio/bgm-' + p + '.bin', async (r) => { await new Promise((ok) => setTimeout(ok, 300)); r.continue(); });
+    await page.goto(base + 'index.html?seed=7&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
+    await page.waitForFunction(() => { const p = window.SHL_AUDIO.state().packs; return p.travel === 'ready' && p.combat === 'ready' && p.dungeon === 'ready'; }, null, { timeout: 20000 });
+    const reqs = ev.filter((e) => e.k === 'req').map((e) => e.p);
+    let fly = 0, maxFly = 0; ev.forEach((e) => { if (PRE.indexOf(e.p) < 0) return; fly += e.k === 'req' ? 1 : -1; maxFly = Math.max(maxFly, fly); });
+    check('[預載 a] 進遊戲後依序預載 travel→combat→dungeon，每包一次，同時最多一個請求', eq(reqs, ['boot', 'town'].concat(PRE)) && maxFly === 1, [reqs, maxFly]);
+    const fx = await page.evaluate(() => window.__fx);
+    const tEnd = (p) => ev.find((e) => e.k === 'end' && e.p === p).t, tReq = (p) => ev.find((e) => e.k === 'req' && e.p === p).t;
+    check('[預載 c] 首次載入沒被拉長：boot、town 的請求都在預載之前發出，town 收完（' + tEnd('town') + ' ms）早於第一個預載請求（' + tReq('travel') + ' ms）；預載的每個 fetch 發出時 town 包都已是 ready',
+      tReq('boot') < tReq('travel') && tReq('town') < tReq('travel') && tEnd('town') <= tReq('travel') && eq(fx.slice(2), PRE.map((p) => [p, 'ready'])), { townEnd: tEnd('town'), travel: tReq('travel'), fx });
+    await page.mouse.click(640, 700); await page.waitForFunction(() => window.SHL_AUDIO.state().playing);
+    const n0 = page._bins.length, wait = [];
+    for (const [patch, want] of [[{ scene: 'map' }, /^travel_/], [{ scene: 'combat' }, /^battle_/], [{ scene: 'dungeon' }, /^dungeon_/]]) {
+      await page.evaluate((p) => { const S = window.SHL.state; Object.keys(p).forEach((k) => (S[k] = p[k])); }, patch);
+      const a = Date.now();
+      await page.waitForFunction((w) => { const s = window.SHL_AUDIO.state(); return s.playing && new RegExp(w).test(s.track); }, want.source, { timeout: 3000 });
+      wait.push(Date.now() - a);
+      await page.waitForTimeout(150);
+    }
+    check('[預載 b] 預載完後第一次切到地圖、戰鬥、地城：不再發出包請求，下一個 250 毫秒檢查內就出聲（不等下載）', page._bins.length === n0 && wait.every((w) => w < 700), { wait, bins: page._bins.slice(n0) });
+    await page.context().close();
+  }
+  {
+    const page = await newPage(MOCK), hits = { travel: 0, combat: 0 };
+    errs.length = 0;
+    await page.route('**/audio/bgm-travel.bin', (r) => { hits.travel++; r.fulfill({ status: 404, body: 'nope' }); });                          // 一直 404
+    await page.route('**/audio/bgm-combat.bin', (r) => { hits.combat++; return hits.combat === 1 ? r.abort() : r.continue(); });              // 只有第一次網路錯
+    await page.goto(base + 'index.html?seed=8&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
+    await page.waitForFunction(() => window.SHL_AUDIO.state().packs.dungeon === 'ready', null, { timeout: 20000 });
+    let s = await st(page);
+    check('[預載 d] travel 404、combat 網路錯：預載不丟錯、跳過接著抓下一包；失敗的包不標 failed（交回現行流程）', s.packs.travel === undefined && s.packs.combat === undefined && s.packs.dungeon === 'ready' && hits.travel === 1 && hits.combat === 1 && errs.filter((e) => !/Failed to load resource/.test(e)).length === 0, [s.packs, hits]);
+    await page.mouse.click(640, 700); await page.waitForFunction(() => window.SHL_AUDIO.state().playing);
+    s = await set(page, { scene: 'combat' }, 900);
+    check('[預載 d] 之後第一次入戰照現行流程現抓 combat（第二次成功）並出聲', s.packs.combat === 'ready' && hits.combat === 2 && BATTLE.indexOf(s.track) >= 0 && s.playing, [s.packs, hits]);
+    s = await set(page, { scene: 'map' }, 900); await page.waitForTimeout(1500); s = await st(page);
+    check('[預載 d] travel 現抓再 404 → 標 failed、地圖沒音樂；總共只抓 2 次，不無限重試；全程沒丟錯', s.packs.travel === 'failed' && hits.travel === 2 && !s.playing && (await page.evaluate(() => window.SHL.state.scene)) === 'map' && errs.filter((e) => !/Failed to load resource/.test(e)).length === 0, [s.packs, hits, errs]);
+    await page.context().close();
   }
 
   const stray = errs.filter((e) => !/Failed to load resource/.test(e));
