@@ -39,13 +39,14 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   // ---- 1、2：灰窯、渡陰：畫面上每一個人都有姓名＋身分，沒有「路人」；巡邏兵是「巡邏兵　某某」；同一天再進來同一批 ----
   for (const [no, town] of [[1, 'huiyao'], [2, 'duyin']]) {
     const r = await ev(page, `reset(); at('${town}', 6, 11); const sc = FO.scene(); const keys = sc.walk.concat(sc.pat).concat(sc.kid ? [sc.kid] : []);
-      const dom = Array.from(document.querySelectorAll('.walker')).map((e) => ({ who: e.getAttribute('data-who'), title: e.title }));
+      const dom = Array.from(document.querySelectorAll('.walker')).map((e) => { const w = e.getAttribute('data-who'), o = FO.who(w), px = e.querySelector('.px'), m = px && /ic-(fig_\\w+)/.exec(px.className); return { who: w, title: e.title, fig: m && m[1], face: o && o.p && !o.kid && !e.classList.contains('patrol') ? N.faceId(o.p) : null }; });
       const names = keys.map((k) => FO.nameOf(k)); const pat = sc.pat.map((k) => FO.nameOf(k));
       at('yizhan', 6, 12); at('${town}', 6, 13); const sc2 = FO.scene();
       at('${town}', 7, 11); const sc3 = FO.scene();
       return { n: keys.length, walk: sc.walk.length, pat: sc.pat.length, names, patNames: pat, dom, same: JSON.stringify([sc.walk, sc.pat]) === JSON.stringify([sc2.walk, sc2.pat]), nextDayPat: sc3.pat.join() !== sc.pat.join() || sc.pat.length === 0 };`);
     const domOk = r.dom.length > 0 && r.dom.every((x) => x.who && x.title && x.title !== '路人' && !/路人/.test(x.title));
     check(`驗收${no} ${town}：畫面上每個人（${r.walk} 路人＋${r.pat} 巡邏兵＋孩子）都有姓名與身分，沒有「路人」，名字不重複`, r.n > 0 && domOk && r.names.every((x) => x && !/路人/.test(x)) && new Set(r.names).size === r.names.length, { names: r.names, dom: r.dom.length });
+    check(`驗收${no} ${town}：街上的小人跟他的頭像用同一張圖（照這個人，不照第幾個位子）`, r.dom.filter((x) => x.face).length > 0 && r.dom.every((x) => !x.face || x.fig === x.face), r.dom.filter((x) => x.face).map((x) => [x.fig, x.face]));
     check(`驗收${no} ${town}：巡邏兵寫「巡邏兵　姓名」；同一天進出再進來是同一批人`, r.patNames.every((x) => /^巡邏兵　\S+/.test(x)) && r.same, { pat: r.patNames, same: r.same, nextDayDiffers: r.nextDayPat });
     if (no === 1) {
       await ev(page, `at('huiyao', 6, 11); return true;`);
