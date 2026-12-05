@@ -1,29 +1,26 @@
 """野徑岔口（地點 chakou）：戶外、整個地點連同它底下的分地點一張大地圖 28×30 格（c＝0～28、r＝-8～22；北邊八格是後來為了分地點加大的，所以 r 有負的）。四面空曠的枯草坡地：幾條踩禿的土路在中間交會，路口一塊生過火的空地、磨平了字的路牌、過路人疊的石堆、一棵枯樹；
 西北的小丘上是塌了半邊的岔口小祠，西南的凹地裡鋪著黑攤的布，北邊一座露岩的石崗，東邊一片枯樹林（鴉巢的方向），東南一道溪。
 分地點（js/sites_data.js、black_data.js、evil_qq_data.js 的 D.SITES）：岔口小祠 yj02、岔口黑攤 heitan 在路口旁；官道岔路石 gd21 在西北角官道與野徑交會的地方（路石＋歇腳的空地）；
-斷路幫窩 duanluwo 是隱藏地點，藏在石崗北面：底圖上那裡只是一塊空地，OPEN=duanluwo 才蓋出木屋、獨眼旗和通過去的小路（遊戲裡是疊圖）。
+斷路幫窩 duanluwo 在石崗北面：幫主屋、小屋、貨棚圍著一面獨眼旗，一條小路從往灰窯鎮的路上岔過去，岔口插一根綁黑布的竿子（製作人 2026-12-05：隱藏地點直接畫在底圖上，不做疊圖）。
 和其他場景不同的地方：**地面不是平的**。整張地是一個連續的高度場 HT(c, r)（單位 px）：緩丘、凹地、溪谷、石崗都是它的起伏，陡到一定程度的地方自己露出岩面；東西擺在 z=hz(c, r)。
-用法：[VIEW=all|cross|shrine|stall|north|grove|stream|west|waystone|den] [OPEN=duanluwo] [WALKDBG=1] [GSTYLE=glint|near] python3 chakou.py [day|dusk|night]。座標：c 往東、r 往南。
+用法：[VIEW=all|cross|shrine|stall|north|grove|stream|west|waystone|den] [WALKDBG=1] [GSTYLE=glint|near] python3 chakou.py [day|dusk|night]。座標：c 往東、r 往南。
 EXPORT=<repo 根目錄> VIEW=all：輸出遊戲用的 img/iso/chakou_<時段>.png；白天那次另外輸出 chakou_depth.png 和 js/iso_chakou.js（格式比照灰窯鎮，SPEC-ART4 第 1 節；多一欄 hgt＝地面高度）。
-EXPORT=<repo 根目錄> VIEW=den OPEN=duanluwo：輸出斷路幫窩的疊圖 img/iso/chakou_in_duanluwo_<時段>.png（只留跟底圖不一樣的像素）；白天那次另外輸出 …_depth.png。底圖要先輸出好。
 畫的東西對照 js/data.js 的 NODES／EDGES／WILDS.chakou／EXPLORE.chakou、js/lore.js 的地點描述、小地點 gd21／yj02／heitan（docs/design/scene-boards-huiyao-v0.1.md 4.1）。圖裡不放人。"""
 import sys, os
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 VIEWS = {'all': None, 'cross': (14.2, 11.2), 'shrine': (12.0, 9.2), 'stall': (9.0, 15.0), 'north': (18.5, 4.6), 'grove': (22.5, 11.5), 'stream': (21.0, 17.6), 'west': (5.0, 11.5), 'waystone': (5.8, -2.6), 'den': (22.3, -4.0)}
 V = os.environ.get('VIEW', 'all'); V in VIEWS or sys.exit('VIEW 只能是：' + '、'.join(VIEWS))
-EXP = os.environ.get('EXPORT'); OPEN = os.environ.get('OPEN', ''); CW, RH, RN = 28, 22, -8; FW, FH = 1984, 1264; FCAM = (768, 392); INW, INH = 1024, 704      # 整張圖的畫布與原點：地圖四周各留兩格，上面留石崗和樹的高度
+EXP = os.environ.get('EXPORT'); CW, RH, RN = 28, 22, -8; FW, FH = 1984, 1264; FCAM = (768, 392)      # 整張圖的畫布與原點：地圖四周各留兩格，上面留石崗和樹的高度
 if EXP: os.environ['GSTYLE'] = 'bare'      # 遊戲用的底圖不畫星和名牌（哪個能採、剩多少由遊戲標）
-assert OPEN in ('', 'duanluwo') and not (EXP and OPEN and V != 'den'), 'OPEN 只能是 duanluwo；輸出疊圖要配 VIEW=den'
+assert not EXP or V == 'all', 'EXPORT 只能配 VIEW=all'
 if V == 'all': os.environ.setdefault('SIZE', '%dx%d' % (FW, FH))
-elif EXP: os.environ.setdefault('SIZE', '%dx%d' % (INW, INH))      # 輸出疊圖：畫布放大到裝得下整個窩和它的影子
 os.environ.setdefault('WORLD', '-4,-12,36,38'); OUT = os.environ.setdefault('OUT', 'chakou_%s.png' % V)
 from iso import *
 from kit import *
 from PIL import Image
 def cam_of(v, cx=398, cy=300): return (FCAM[0] + round((cx - (v[0] - v[1]) * 32 - FCAM[0]) / 64) * 64, FCAM[1] + round((cy - (v[0] + v[1]) * 16 - FCAM[1]) / 64) * 64)
-def cam_in(): x, y = cam_of(VIEWS['den'], INW // 2, 400); return (max(x, FCAM[0] - (FW - INW) // 64 * 64), max(y, FCAM[1] - (FH - INH) // 64 * 64))      # 疊圖不超出底圖
-CAM = FCAM if V == 'all' else cam_in() if EXP else cam_of(VIEWS[V]); camera(*CAM)      # 局部鏡頭跟整張圖差 64 px 的整數倍，點陣花紋才對得上
+CAM = FCAM if V == 'all' else cam_of(VIEWS[V]); camera(*CAM)      # 局部鏡頭跟整張圖差 64 px 的整數倍，點陣花紋才對得上
 
 def pdist(c, r, pts):      # 到折線的距離（格）
     d = np.full(np.shape(c), 99.0, np.float32)
@@ -40,10 +37,10 @@ ROADS = {'灰窯鎮': [J, (16.6, 9.0), (20.0, 7.2), (24.0, 5.6), (27.0, 4.8), (3
          '青霧藥林': [J, (11.8, 11.7), (9.0, 11.9), (6.0, 12.6), (3.0, 12.9), (-2.5, 13.2)],            # 西
          '赤石廢礦': [J, (13.4, 13.0), (12.6, 15.4), (10.6, 17.8), (7.6, 19.6), (5.2, 21.2), (4.2, 24.5)]}   # 西南（路上過岔口路障）
 HIGHWAY = [(-2.5, -3.0), (2.0, -3.3), (4.6, -3.5), (7.6, -4.9), (10.2, -7.0), (11.4, -10.5)]      # 官道：切過西北角，西頭往驛站、北頭繞回灰窯鎮（比野徑寬、有車轍）
-DENPATH = [(16.6, 9.0), (15.6, 6.0), (15.0, 2.6), (15.6, -0.6), (17.6, -2.6), (20.4, -3.0)]      # 繞過石崗西邊去斷路幫窩的小路：窩還沒探到之前不畫
+DENPATH = [(16.6, 9.0), (15.6, 6.0), (15.0, 2.6), (15.6, -0.6), (17.6, -2.6), (20.4, -3.0)]      # 繞過石崗西邊去斷路幫窩的小路
 TRAILS = [[J, (16.4, 12.1), (19.0, 12.6), (22.5, 12.2), (25.5, 12.8), (30.5, 13.0)],      # 往枯樹林的小徑（鴉巢是藏起來的地點，路只是一條淡淡的踩痕）
-          [(12.9, 14.6), (11.2, 14.9), (9.9, 15.0)], [(13.2, 10.5), (12.7, 9.9)], [(17.0, 12.2), (18.6, 14.6), (20.6, 17.2)], [(9.4, 11.9), (8.2, 10.9)], [(13.6, 13.2), (14.9, 15.2)], [(4.9, -3.2), (6.4, -2.3)]] + ([DENPATH] if OPEN else [])      # 下黑攤、上小祠、去溪邊、藥叢、人跡、岔路石的歇腳處
-ALLP = list(ROADS.values()) + [HIGHWAY, DENPATH] + TRAILS      # 種樹、長草時要避開的（窩的小路不管畫不畫都避開，底圖和疊圖才會一樣）
+          [(12.9, 14.6), (11.2, 14.9), (9.9, 15.0)], [(13.2, 10.5), (12.7, 9.9)], [(17.0, 12.2), (18.6, 14.6), (20.6, 17.2)], [(9.4, 11.9), (8.2, 10.9)], [(13.6, 13.2), (14.9, 15.2)], [(4.9, -3.2), (6.4, -2.3)]]      # 下黑攤、上小祠、去溪邊、藥叢、人跡、岔路石的歇腳處
+ALLP = list(ROADS.values()) + [HIGHWAY, DENPATH] + TRAILS      # 種樹、長草時要避開的
 STREAM = [(31.0, 15.6), (27.4, 16.6), (24.4, 17.3), (22.2, 18.6), (20.6, 20.4), (19.6, 22.6), (19.0, 26.0)]; WL = 0      # 溪：從東邊流進來、往南流出去；WL＝水面高度
 # 石頭：(c, r, 半徑格, 高px)。不是小圖，是高度場上一塊陡的隆起，所以岩面跟地形是連在一起的
 BOULDERS = [(15.4, 1.6, 0.9, 30), (17.6, 0.9, 1.1, 46), (20.2, 1.5, 1.3, 58), (22.6, 2.4, 1.0, 36), (18.9, 3.1, 0.7, 26), (21.6, 3.9, 0.55, 16), (24.6, 1.2, 0.8, 24),
@@ -85,8 +82,8 @@ def gtex(cf, rf, h):
     g = spot(cf, rf, 8.6, 15.3, 2.2, 1.6, 31)[..., None]; rgb = rgb * (1 - 0.8 * g) + hx('#6e5c40') * (0.92 + 0.14 * vnoise(cf * 2.2, rf * 2.2, 32))[..., None] * 0.8 * g      # 黑攤的凹地：踩硬的土
     g = spot(cf, rf, J[0] + 0.3, J[1] + 0.3, 1.9, 1.5, 33)[..., None]; rgb = rgb * (1 - 0.75 * g) + hx('#a8956c') * 0.75 * g      # 路口的空地
     g = spot(cf, rf, 6.2, -2.4, 1.3, 0.95, 34)[..., None]; rgb = rgb * (1 - 0.7 * g) + hx('#a8956c') * 0.7 * g      # 岔路石旁歇腳的空地
-    if OPEN: g = spot(cf, rf, 22.5, -3.1, 2.3, 1.2, 39)[..., None]; rgb = rgb * (1 - 0.8 * g) + hx('#7a6846') * (0.92 + 0.14 * vnoise(cf * 2.2, rf * 2.2, 32))[..., None] * 0.8 * g      # 窩的院子：踩硬的土
-    for lines, wd, a in ((list(ROADS.values()), 0.5, 0.95), ([HIGHWAY], 0.85, 1.0), (TRAILS[:1], 0.24, 0.55), (TRAILS[1:], 0.2, 0.6)):      # 路：踩禿的土，邊上不整齊，中間比較白
+    g = spot(cf, rf, 22.3, -3.1, 2.6, 1.2, 39)[..., None]; rgb = rgb * (1 - 0.8 * g) + hx('#7a6846') * (0.92 + 0.14 * vnoise(cf * 2.2, rf * 2.2, 32))[..., None] * 0.8 * g      # 窩的院子：踩硬的土
+    for lines, wd, a in ((list(ROADS.values()), 0.5, 0.95), ([HIGHWAY], 0.85, 1.0), ([DENPATH], 0.34, 0.85), (TRAILS[:1], 0.24, 0.55), (TRAILS[1:], 0.2, 0.6)):      # 路：踩禿的土，邊上不整齊，中間比較白
         d = np.minimum.reduce([pdist(cf, rf, p) for p in lines]); e = wd + 0.2 * (vnoise(cf * 1.4, rf * 1.4, 35) - 0.5) - d; p = (np.clip(e / 0.16, 0, 1) * a)[..., None]
         rd = hx('#b5a17a') * (0.9 + 0.2 * vnoise(cf * 2.3, rf * 2.3, 36))[..., None]; rd = np.where((e < 0.14)[..., None], rd * 0.84, rd)
         rd = np.where((hsh(c // 4, r // 3) % 37 == 0)[..., None], hx('#d0c4a4'), np.where((hsh(c // 3, r // 2) % 43 == 0)[..., None], hx('#7a6846'), rd)); rgb = rgb * (1 - p) + rd * p
@@ -231,13 +228,13 @@ for i, t in enumerate(np.linspace(0.08, 0.92, 15)):      # 溪兩岸的蘆葦、
     if np.hypot(cc - 20.9, rr - 17.9) > 2.0: reeds(cc + o * 0.2, rr + o * 0.95, 4 + i % 3, 0.4, i, hz(cc + o * 0.2, rr + o * 0.95))
     if i % 3 == 0: sprite(ROCK[i % 3], cc + 0.2, rr + 0.1, WL, flip=i % 2 == 0)
 
-# ---------- 斷路幫窩（duanluwo，隱藏地點）：幾間木屋圍著一面獨眼旗。只有 OPEN=duanluwo 才蓋；底圖上這裡是一塊空地。DENB＝蓋出來以後佔掉的地方（給遊戲扣可走格） ----------
-DZ = 28; DLIGHTS = []; DROOFS = []; DENB = [(21.2, 23.9, -5.9, -4.3), (19.5, 20.9, -4.4, -3.1), (24.5, 26.0, -4.2, -3.0), (22.9, 23.1, -3.1, -2.9)]      # 幫主屋、西邊的小屋、貨棚、旗杆
-if OPEN:
+# ---------- 斷路幫窩（duanluwo）：幾間木屋圍著一面獨眼旗；往灰窯鎮的路上岔出去的地方插一根綁黑布的竿子 ----------
+DZ = 28; DLIGHTS = []; DROOFS = []; DENB = [(21.2, 23.9, -5.9, -4.3), (18.5, 19.9, -3.7, -2.4), (24.5, 26.0, -4.2, -3.0), (22.9, 23.1, -3.1, -2.9)]      # 幫主屋、西邊的小屋、貨棚、旗杆
+if True:
     PST = (hx('#9a8a66'), hx('#6a5c40'), hx('#3a3020'))
     DROOFS.append(stilt_house(21.2, 23.9, -5.9, -4.3, z=DZ, wh=40, door=0.5, wz=-(DZ - 3))['roofs'])      # 幫主屋（duanluwo_0）：門朝南，對著旗
     ws = planks(int(1.4 * 32), 32, WOOD_D, 7, True, None, 2); we = planks(int(1.3 * 32), 32, WOOD_E, 7, True, None, 4); rect(we, 13, 6, 29, 32, '#17110d')      # 西邊的小屋：門朝東
-    box(19.5, 20.9, -4.4, -3.1, DZ - 3, DZ + 32, hx('#3a3020'), ws, we); DROOFS.append(gable_roof(19.5, 20.9, -4.4, -3.1, DZ + 32, 'thatch', k=18, ns=True)['roofs'])
+    WZ2 = hz(19.2, -3.0); box(18.5, 19.9, -3.7, -2.4, WZ2 - 4, WZ2 + 32, hx('#3a3020'), ws, we); DROOFS.append(gable_roof(18.5, 19.9, -3.7, -2.4, WZ2 + 32, 'red', k=18, ns=True)['roofs'])      # 跟幫主屋隔開一段、屋頂換一種，才看得出是兩棟
     for cc, rr in ((24.5, -4.2), (25.9, -4.2), (24.5, -3.1), (25.9, -3.1)): box(cc, cc + 0.1, rr, rr + 0.1, DZ - 3, DZ + 34, *PST)      # 貨棚：四根柱子一片草頂，底下堆著劫來的貨
     def thatch_top(c, r): k = hsh(c // 3, r // 9) % 5; return np.where(((r % 9 < 1) | (k == 0))[..., None], hx('#74663f'), np.where((k == 1)[..., None], hx('#b0a078'), hx('#9a8a66')))
     fr = img(64, 7, '#8a7a52'); rect(fr, 0, 0, 64, 1, '#b0a078'); box(24.3, 26.2, -4.4, -2.85, DZ + 34, DZ + 41, thatch_top, fr, fr * 0.72, shadow=False)
@@ -249,6 +246,8 @@ if OPEN:
     DL = sprite(LANTERN, 23.25, -4.28, DZ + 20, outline=True, bias=2.0)      # 幫主屋門邊一盞燈：天暗了才點
     if TIME != 'day': EMIS.add(DL); DLIGHTS.append((23.1, -3.9, DZ + 30, (1.0, 0.8, 0.45), 5.0, 1.5))
     for c0, c1, r0, r1 in DENB: BOXES.append((c0, c1, r0, r1, DZ + 40))
+    MZ = hz(16.95, 7.95); box(16.91, 16.99, 7.91, 7.99, MZ - 3, MZ + 42, hx('#8a5e3c'), hx('#7c5335'), hx('#523621')); BOXES.append((16.85, 17.05, 7.85, 8.05, MZ + 42))      # 岔路口的記號：一根竿子綁一條黑布
+    RAG = spr(['KKk', 'KKk', 'KKk', 'KKk', 'KKk', 'KKk', 'KKk', 'Kk.', 'K..'], {'K': '#2a2622', 'k': '#1d1a16'}, True, False); sprite(sway(RAG, 1.4, 0.5, 2, True), 16.95, 7.95, MZ + 42 - RAG.shape[0] - 1, outline=True, dx=5, bias=1.0)
 
 # ---------- 動線：從灰窯鎮那一頭進來，每個站位都要走得到。地圖外面、太陡的坡（岩面）、水深的地方走不過 ----------
 def blocked(c, r):
@@ -256,7 +255,7 @@ def blocked(c, r):
     return (sl > 0.8) | (h < WL - 3.5) | (c < 0.1) | (c > CW - 0.1) | (r < RN + 0.1) | (r > RH - 0.1)
 walk_check(T['往灰窯鎮'], T, blockf=blocked)
 for k, (c, r) in T.items(): assert WALK[0][int((r - WORLD[1]) * 8), int((c - WORLD[0]) * 8)], k + ' 不在可走格上'
-WARM = (1.0, 0.8, 0.45); LAMPS = [(7.45, 15.65)]
+WARM = (1.0, 0.8, 0.45); LAMPS = [(7.45, 15.65), (23.25, -4.2)]
 render([(7.75, 15.55, LZ + 30, WARM, 5.5, 1.7), (12.2, 9.55, SZ + 14, (1.0, 0.55, 0.3), 2.2, 0.8)] + DLIGHTS, roofs=[RF['roofs']] + DROOFS, bounds=(-1, CW + 1, RN - 1, RH + 1))
 
 # ---------- 自我檢查：每個站位站一個人（40×58 px）至少露出六成；每個採集點的資源在圖上看得到 ----------
@@ -278,17 +277,7 @@ if os.environ.get('WALKDBG') == '1':      # 把可走格塗綠、站位標紅點
     for c, r in T.values(): x, y = scr(c, r, hz(c, r)); im[max(0, y - 3):y + 3, max(0, x - 3):x + 3] = (255, 40, 40)
     Image.fromarray(im.astype(np.uint8)).save(OUT)
 
-if EXP and OPEN:      # 斷路幫窩的疊圖：只留跟底圖不一樣的像素（其餘透明），疊在底圖上就是「窩出現了」；做法同 town.py 的早市
-    dx, dy = FCAM[0] - CAM[0], FCAM[1] - CAM[1]; cut = lambda a: a[dy:dy + H, dx:dx + W]; dep = np.where(zb < -1e8, 0, np.clip((zb + 512) * 16, 1, 65535)).astype(np.uint16)
-    def edge(m): m[:3] = m[-3:] = False; m[:, :3] = m[:, -3:] = False; return m      # 畫布最外圈的描邊和整張圖不一樣，不要
-    v = np.asarray(Image.open(OUT).convert('RGB')).astype(int); b = cut(np.asarray(Image.open('%s/img/iso/chakou_%s.png' % (EXP, TIME)).convert('RGB')).astype(int)); assert b.shape == v.shape, '疊圖超出底圖'; m = edge(np.abs(v - b).sum(2) > 0)
-    Image.fromarray(np.dstack([v * m[..., None], m * 255]).astype(np.uint8), 'RGBA').save('%s/img/iso/chakou_in_duanluwo_%s.png' % (EXP, TIME), optimize=True)
-    ring = m[3:7].sum() + m[-7:-3].sum() + m[:, 3:7].sum() + m[:, -7:-3].sum(); print('in duanluwo', TIME, '不一樣的像素', int(m.sum()), '佔 %.1f%%' % (m.mean() * 100), '貼著畫布邊的', int(ring))
-    if TIME == 'day':
-        bd = cut(np.asarray(Image.open(EXP + '/img/iso/chakou_depth.png').convert('RGB')).astype(np.uint16)); md = edge(dep != (bd[..., 0] << 8 | bd[..., 1]))
-        Image.fromarray(np.dstack([dep >> 8, dep & 255, md * 255]).astype(np.uint8)).save(EXP + '/img/iso/chakou_in_duanluwo_depth.png', optimize=True)
-    print('exported duanluwo', TIME)
-elif EXP:      # 輸出遊戲用的檔（格式比照 town.py：底圖三個時段、深度圖、js 資料）
+if EXP:      # 輸出遊戲用的檔（格式比照 town.py：底圖三個時段、深度圖、js 資料）
     import base64, json
     assert V == 'all' and (W, H) == (FW, FH), 'EXPORT 只能配 VIEW=all'; os.makedirs(EXP + '/img/iso', exist_ok=True)
     Image.open(OUT).convert('RGB').save('%s/img/iso/chakou_%s.png' % (EXP, TIME), optimize=True)
@@ -296,9 +285,8 @@ elif EXP:      # 輸出遊戲用的檔（格式比照 town.py：底圖三個時�
         d = np.where(zb < -1e8, 0, np.clip((zb + 512) * 16, 1, 65535)).astype(np.uint16)      # 深度＝(c+r)×16＋z（px），加 512 再乘 16：R 高位、G 低位
         Image.fromarray(np.dstack([d >> 8, d & 255, np.zeros_like(d)]).astype(np.uint8)).save(EXP + '/img/iso/chakou_depth.png', optimize=True)
         g = WALK[0]; HS = 4; gr, gc = np.mgrid[0:int(WORLD[3]) * HS, 0:int(WORLD[2]) * HS]; cc = (gc + 0.5) / HS + WORLD[0]; rr = (gr + 0.5) / HS + WORLD[1]; hh = HT(cc, rr); hh = np.clip(np.round(np.where(WET(cc, rr, hh), WL, hh)) + 64, 0, 255).astype(np.uint8)
-        Jd = dict(w=W, h=H, ox=FCAM[0], oy=FCAM[1], tz=0, te=0, steps=[], doors={}, pts=T, ids=IDS, lamps=[list(p) for p in LAMPS], inside={'duanluwo': [FCAM[0] - cam_in()[0], FCAM[1] - cam_in()[1], INW, INH]},
-                  over={'duanluwo': dict(block=[[round(c0 - 0.3, 2), round(c1 + 0.3, 2), round(r0 - 0.3, 2), round(r1 + 0.3, 2)] for c0, c1, r0, r1 in DENB], pts=['幫主屋門口', '斷路幫窩空地', '斷路幫窩路口'], lamps=[[23.25, -4.2]])},
+        Jd = dict(w=W, h=H, ox=FCAM[0], oy=FCAM[1], tz=0, te=0, steps=[], doors={}, pts=T, ids=IDS, lamps=[list(p) for p in LAMPS], inside={},
                   gather=[dict(name=n, id=i, kind=k, at=p, max=m) for n, k, p, s, m, i in GATHER], walk=dict(c0=WORLD[0], r0=WORLD[1], hs=WALK[1], w=g.shape[1], h=g.shape[0], bits=base64.b64encode(np.packbits(g).tobytes()).decode()),
                   hgt=dict(c0=WORLD[0], r0=WORLD[1], hs=HS, w=hh.shape[1], h=hh.shape[0], bias=64, bytes=base64.b64encode(hh.tobytes()).decode()))
-        open(EXP + '/js/iso_chakou.js', 'w').write("/* 產生檔，不要手改：EXPORT=<repo 根目錄> VIEW=all python3 .claude/skills/shanhai-iso-scene/scripts/drafts/chakou.py day（格式比照 js/iso_huiyao.js，SPEC-ART4 第 1 節）。\n * 野徑岔口斜視角場景的原點、可走格（每格 1/%d 格，bits 是逐列打包的位元）、站位 pts（格座標 [c, r]）、ids（站位對到遊戲資料的哪一筆）、gather（採集點畫在哪、畫了幾份）。\n * 分地點併在同一張圖上：ids 裡 gd21／yj02／heitan／duanluwo 是那個分地點的空地，xxx_0 是它的建築門口或攤前。斷路幫窩是隱藏地點：底圖上沒有它，探到以後把 img/iso/chakou_in_duanluwo_<時段>.png 疊在 inside.duanluwo＝[x, y, 寬, 高]（做法同灰窯鎮的早市；…_depth.png 的 B＝255 才算數），\n * 並把 over.duanluwo.block＝[[c0, c1, r0, r1]…] 這幾塊從可走格扣掉；over.duanluwo.pts 是窩出現以後才有意義的站位。座標 r 有負的（地圖往北加大了八格），可走格和 hgt 的 r0 是 -12。\n * 這張圖的地面不是平的：hgt 是地面高度（每格 1/%d 格、逐列、一格一個位元組，值減 bias＝高度 px）；人站在 (c, r) 時，畫面 y 要再減掉那一格的高度，深度要加上它。tz、te、steps 用不到（都是 0）。 */\n'use strict';\n(window.SHL_ISO_DATA = window.SHL_ISO_DATA || {}).chakou = %s;\n" % (WALK[1], HS, json.dumps(Jd, ensure_ascii=False)))
+        open(EXP + '/js/iso_chakou.js', 'w').write("/* 產生檔，不要手改：EXPORT=<repo 根目錄> VIEW=all python3 .claude/skills/shanhai-iso-scene/scripts/drafts/chakou.py day（格式比照 js/iso_huiyao.js，SPEC-ART4 第 1 節）。\n * 野徑岔口斜視角場景的原點、可走格（每格 1/%d 格，bits 是逐列打包的位元）、站位 pts（格座標 [c, r]）、ids（站位對到遊戲資料的哪一筆）、gather（採集點畫在哪、畫了幾份）。\n * 分地點併在同一張圖上：ids 裡 gd21／yj02／heitan／duanluwo 是那個分地點的空地，xxx_0 是它的建築門口或攤前。座標 r 有負的（地圖往北加大了八格），可走格和 hgt 的 r0 是 -12。\n * 這張圖的地面不是平的：hgt 是地面高度（每格 1/%d 格、逐列、一格一個位元組，值減 bias＝高度 px）；人站在 (c, r) 時，畫面 y 要再減掉那一格的高度，深度要加上它。tz、te、steps 用不到（都是 0）。 */\n'use strict';\n(window.SHL_ISO_DATA = window.SHL_ISO_DATA || {}).chakou = %s;\n" % (WALK[1], HS, json.dumps(Jd, ensure_ascii=False)))
     print('exported', TIME)
