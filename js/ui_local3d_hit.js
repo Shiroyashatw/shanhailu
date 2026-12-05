@@ -391,13 +391,11 @@
       });
       const figs = el.querySelectorAll('.fig[data-a=street]');
       figs.forEach((e, i) => { const m = e._m3 || W.npcs[i]; if (m) { e._m3 = m; tag(e, 'npc:' + i, 'npc'); if (TALK()) e.setAttribute('data-o3menu', 'npc'); } });   // DEV-UI2-c：點人＝小選單（?bp=0 照舊直接說話）
-      const menuOn = !!(q(el.parentNode, 'black-pick') || q(el.parentNode, 'hand-pass'));
-      foldTown(el.parentNode);
       el.querySelectorAll('.walker').forEach((e) => {
         if (!e._w3) return; e._m3 = e._w3;
         const ic = e.querySelector('.px'), kid = e.classList.contains('kid') || /ic-fig_child/.test(ic ? ic.className : '');
         if (kid) { if (e.classList.contains('kid')) tag(e, 'walker', 'kid', false); return; }   // 孩子：照舊（只有照顧類的動作），不給下手的選單
-        if (!menuOn && !e.getAttribute('data-who')) return;   // DEV-FOLK：路人、巡邏兵都是有名字的人（data-who），一律有選單
+        if (!e.getAttribute('data-who')) return;   // DEV-FOLK：路人、巡邏兵都是有名字的人（data-who），一律有選單
         tag(e, 'walker', 'walker', false); e.setAttribute('data-o3menu', 'walker'); e.classList.add('o3w');
       });
       // 鎮上畫了的東西：井、委託板、鐵匠爐
@@ -509,7 +507,7 @@
     setHL(h ? objOf(C.W, h) : null); card(h);
   }
 
-  // ================== 小選單（火塘：生火／添柴、烹食、露宿；路人：扒錢袋、對路人下手） ==================
+  // ================== 小選單（火塘：生火／添柴、烹食、露宿；人：每組最前面一項＋「更多…」） ==================
   // DEV-UI2-c：路人、有名字的人的選項讀 SHL_PPL.acts（跟對話面板同一份清單）；有名字的人每組取最前面一項＋「更多…」打開對話面板
   const mtid = (tid) => 'o3m-' + tid.replace(/^(act|black|hand|btn)-/, '');
   function menuItems(kind, all, h) {
@@ -521,19 +519,9 @@
       PS.GRP.forEach((g) => { const its = L.filter((x) => x.grp === g), x = its.find((y) => !y.off) || its[0]; if (x) out.push({ tid: mtid(x.tid), go: x.tid, npc, label: x.label, note: x.off ? x.why : x.note, off: x.off, grp: PS.GNAME[g] }); });
       out.push({ tid: 'o3m-more', go: 'npc-' + npc, npc, label: PS.STR.more, note: L.length > out.length ? (L.length - out.length) + ' 項・' + PS.STR.moreNote : PS.STR.moreNote });
     } else if (PP) PP.acts('walker', { where: 'scene' }).forEach((x) => out.push({ tid: mtid(x.tid), go: x.tid, label: x.label, off: x.off, note: x.off ? x.why : '' }));
-    else { add('black-pick'); add('black-pickDrug'); add('hand-pass'); }
     return out;
   }
   const TALK = () => window.SHL_TALK && window.SHL_TALK.on();
-  // art=3 的鎮上：右上的「扒錢袋」「對路人下手」併進路人的小選單；原本的鈕收進右上角的鍵盤小鈕（展開＝原本的鈕，testid 照舊）
-  function foldTown(root) {
-    const bs = ['black-pick', 'black-pickDrug', 'hand-pass'].map((t) => q(root, t)).filter(Boolean); if (!bs.length) return;
-    bs.forEach((b) => { b.classList.add('o3c'); b.classList.toggle('o3open', LISTOPEN); });
-    const box = bs[0].parentNode; let tg = q(root, 'o3-acts');
-    if (!tg || tg.parentNode !== box) { if (tg) tg.remove(); tg = document.createElement('button'); tg.className = 'btn o3list o3t'; tg.setAttribute('data-testid', 'o3-acts'); tg.setAttribute('data-o3ui', 'list'); tg.innerHTML = KBD; box.insertBefore(tg, box.firstChild); }
-    tg.setAttribute('aria-expanded', LISTOPEN ? 'true' : 'false'); tg.classList.toggle('on', LISTOPEN);
-    const lb = LISTOPEN ? '收起' : '扒錢袋、對路人下手（也可以直接點路人）'; tg.setAttribute('aria-label', lb); tg.title = lb;
-  }
   function openMenu(h, ev) {
     const C = X.cur(); if (!C) return; closeMenu();
     const kind = h.getAttribute('data-o3menu'), its = menuItems(kind, C.el.parentNode, h);
@@ -709,6 +697,8 @@
   }
 
   // ================== 點了 ==================
+  // UI-D：環只畫目前那一層，鈕不在畫面上就照 SHL_PPL.acts 那一項的 data-a／data-v 按
+  function act(npc, tid) { const x = !document.querySelector('[data-testid="' + tid + '"]') && window.SHL_PPL && window.SHL_TALK && window.SHL_PPL.acts(npc, { where: 'scene' }).find((y) => y.tid === tid); if (x) window.SHL_TALK.clickAs(x.a, x.v); else press(tid); }
   function press(tid) {
     const e = document.querySelector('[data-testid="' + tid + '"]');
     if (!e) { const k = K(); if (k) k.emit(); return; }
@@ -729,7 +719,7 @@
     if (mi && MENU && mi.getAttribute('aria-disabled') === 'true') { stop(ev); return; }   // 反灰的：原因寫在項目上
     if (mi && MENU && mi.hasAttribute('data-o3npc')) {   // DEV-UI2-c：有名字的人——走到他現在站的地方、打開跟他的對話（就是點 npc-*）、再按同一顆鈕
       stop(ev); const go = mi.getAttribute('data-o3go'), npc = mi.getAttribute('data-o3npc'), h = MENU._h, m3 = h && h._m3; closeMenu();
-      const doIt = () => { if (window.SHL_TOWNSFOLK && !window.SHL_DATA.NPCS[npc]) window.SHL_TOWNSFOLK.open(npc); else press('npc-' + npc); if (go !== 'npc-' + npc) press(go); };   // DEV-FOLK：街上的居民沒有 npc-* 那個框：直接開他的對話面板
+      const doIt = () => { if (window.SHL_TOWNSFOLK && !window.SHL_DATA.NPCS[npc]) window.SHL_TOWNSFOLK.open(npc); else press('npc-' + npc); if (go !== 'npc-' + npc) act(npc, go); };   // DEV-FOLK：街上的居民沒有 npc-* 那個框：直接開他的對話面板
       if (m3 && C) X.approach([m3.position.x + 0.75, m3.position.z + 0.25], doIt); else doIt();
       return;
     }

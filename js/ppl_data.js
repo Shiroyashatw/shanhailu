@@ -22,12 +22,11 @@
     LABEL: { 'hand-act': '動手…' }, // DEV-UI2-f：原本的鈕字跟組名一樣（「下手／下手」），面板與場景選單上換個說法（鈕本身不改）
     OTHER: 'favor', // 表上沒有的（新外掛沒登記）：先放人情組，類別照 data-act 或 normal
     STR: {
-      leave: '離開', leaveKey: 'Esc', more: '更多…', moreNote: '對話面板', talkOpen: '說話…',
+      more: '更多…', moreNote: '對話面板',
       shop: '看貨・買賣', shopNote: '到店裡的買賣',
-      off: '眼下做不了', none: '眼下沒有能對他做的事。', keys: '1–9 選・Tab 移動・Esc 離開',
+      off: '眼下做不了', none: '眼下沒有能對他做的事。',
       fam: '交情', qing: '人情', chou: '仇', debt: '欠帳', place: '地方', up: '上級', age: '{n} 歲', you: '當你是{call}',
-      kid: '孩子', walker: '路人', walkerNote: '街上來往的人',
-      panel: '打點',
+      walker: '路人',
     },
   };
 })();

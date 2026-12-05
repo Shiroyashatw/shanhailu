@@ -10,7 +10,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
-const { hash: HREC } = require('./lib-bp'); // DEV-UI2-f：結算指紋
+const { hash: HREC, tap } = require('./lib-bp'); // DEV-UI2-f：結算指紋
 
 const ROOT = path.resolve(__dirname, '..');
 const SHOTS = process.env.SHOTS_DIR ? path.resolve(ROOT, process.env.SHOTS_DIR) : path.join(ROOT, 'docs/evidence/shots-devui2b-1201');
@@ -53,7 +53,9 @@ const PRE = 'const G = window.SHL, D = window.SHL_DATA, K = G._k, BN = window.SH
   + 'const apoth = () => { G.setOverlay(null); S.overlay = null; S.pack = S.pack.map(() => null); S.loc = "huiyao"; K.enterNode("huiyao"); S.t = Math.floor(S.t / 1440) * 1440 + 600; delete G.Craft.rec("yao").broken["bld:hy_apoth"]; G.setTab("hy_apoth"); G.furnaceClear(); };';
 const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
 const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
-const click = (page, tid) => page.click('[data-testid="' + tid + '"]');
+// UI-D：工作台分三步（不在這一步的鈕 display:none）：先翻到它所在的那一步；不在工作台的鈕（入口卡）走掌櫃圖示環
+const STEPTO = (t) => { const BN = window.SHL_BENCH, vis = () => { const e = document.querySelector('[data-testid="' + t + '"]'); return !!e && e.getClientRects().length > 0; }; if (vis() || !document.querySelector('.bench')) return; BN.act('step:-2'); for (let i = 0; i < 2 && !vis(); i++) BN.act('step:1'); };
+const click = async (page, tid) => { await page.evaluate(STEPTO, tid); return tap(page, tid); };
 // 工作台裡每一顆看得見的鈕：中心點 elementFromPoint 是它自己
 const COVER = `const out = []; document.querySelectorAll('.bench button, .bench [data-a]').forEach((el) => {
   const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return;
@@ -106,7 +108,8 @@ async function threeBrews(page) {
   const rNew = await threeBrews(pNew);
   // DEV-FOLK2：多了 32 個職位（沒有姓名的人改成有名字的人），整個 state 裡的 S.world.np（seats、各鎮 latent、next）、S.world.people、S.world.chron（與存檔的人名冊）跟著變，期望值重錄；
   // 把這三塊拿掉之後跟改之前（cc8d8e3）逐位一樣（九尾樓那一件另有 S.world.renlu.qlw 的 pid 往後挪 32）
-  check('[12-4] 同一個種子、同樣三爐（成、煉壞、炸爐）：結算後的狀態跟舊浮層（bp=0，指紋 4060ef3a:68729；合併 v2 那條線（拿掉說書人、乞兒；S.listed 多記裝備列）以後存檔變了，舊面板已拿掉無法再算：期望值重錄，只防之後的回歸，舊值 e77474ba:52798）完全相同', HREC(rNew.st) === '4060ef3a:68729', HREC(rNew.st));
+  // UI-D：行囊固定 25 格（多 15 個空格）、S.hand 不再由右上「對路人下手」鈕順手建出來：期望值重錄（其餘逐位一樣；改前 4060ef3a:68729）
+  check('[12-4] 同一個種子、同樣三爐（成、煉壞、炸爐）：結算後的狀態跟舊浮層（bp=0，指紋 8ddb2549:68705；合併 v2 那條線（拿掉說書人、乞兒；S.listed 多記裝備列）以後存檔變了，舊面板已拿掉無法再算：期望值重錄，只防之後的回歸，舊值 e77474ba:52798）完全相同', HREC(rNew.st) === '8ddb2549:68705', HREC(rNew.st));
   check('[12-4] 三爐的結果確實是成、煉壞、炸爐', rNew.a && rNew.a.out && rNew.a.out.name === '金創藥水' && !rNew.a.ruined && rNew.b && rNew.b.ruined && rNew.c && rNew.c.blast && !rNew.c.out, { a: rNew.a && rNew.a.out, b: rNew.b && rNew.b.ruined, c: rNew.c && rNew.c.blast });
   const A = rNew.a;
   check('[6.4] HOOKS.lastCraft：sk、器具、投料、引、火候、時數、成品（名、數、品級）、圖譜、悟出／煉壞／炸爐／省料／雙產', A.sk === 'yao' && A.station.key === 'bld:hy_apoth' && A.station.grade === 'blue' && A.input.length === 1 && A.input[0].k === 'herb_zx' && A.input[0].n === 2 && A.lead === 'water' && A.method === 'wen' && A.hours === 1 && A.out.n === 1 && A.out.grade === 'white' && A.rid === 'r_hp' && A.learned === null && A.ruined === false && A.blast === false && A.saved === false && A.dbl === false && A.n + 2 === rNew.c.n && typeof A.rn === 'number', A);
@@ -118,14 +121,16 @@ async function threeBrews(page) {
   const page = await open(browser, base, '&fx=0');
   await ui(page, 'apoth(); give("herb_zx", 8); give("leaf_qx", 3); give("vine_du", 2); give("honey", 1)');
   await click(page, 'btn-open-furnace');
-  const L1 = await ev(page, `const cc = document.querySelector('#col-center').getBoundingClientRect(), box = (t) => { const e = q(t); if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left - cc.left), Math.round(r.top - cc.top), Math.round(r.width), Math.round(r.height)]; };
+  const L1 = await ev(page, `const qs = [0, 1, 2].map((i) => { BN.act('step:' + (i ? 1 : -2)); return q('bench-q').textContent; }); BN.act('step:-2'); const steps = q('bench-steps').textContent; // UI-D：三步，各步的問題
+    const cc = document.querySelector('#col-center').getBoundingClientRect(), box = (t) => { (${STEPTO})(t); const e = q(t); if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left - cc.left), Math.round(r.top - cc.top), Math.round(r.width), Math.round(r.height)]; };
     const hit = (t) => { const e = q(t); if (!e) return false; const r = e.getBoundingClientRect(); const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!h && (h === e || e.contains(h)); };
-    return { ov: S.overlay, wrap: box('overlay-furnace'), canvas: box('bench-canvas'), mats: box('bench-mats'), slot: box('fslot-0'), nslot: document.querySelectorAll('.bench [data-testid^=fslot-]').length, side: box('flead-water'), brew: box('btn-brew'), fout: box('fout'), rec: box('frec-r_hp'), steps: q('bench-steps') && q('bench-steps').textContent,
-      head: hit('bld-name'), stat: !!q('bp-stat'), crumb: q('bp-crumb') && q('bp-crumb').textContent, log: hit('log'), cards: document.querySelectorAll('.bpcard').length, oldOv: !!document.querySelector('.overlay:not(.bench)'), cover: (() => { ${COVER} })(), dups: (() => { ${DUPS} })() };`);
+    return { ov: S.overlay, wrap: box('overlay-furnace'), canvas: box('bench-canvas'), mats: box('bench-mats'), slot: box('fslot-0'), nslot: document.querySelectorAll('.bench [data-testid^=fslot-]').length, side: box('flead-water'), brew: box('btn-brew'), fout: box('fout'), rec: box('frec-r_hp'), steps, qs,
+      head: hit('bld-name'), crumb: q('bp-crumb') && q('bp-crumb').textContent, log: hit('log'), cards: document.querySelectorAll('.bpcard').length, oldOv: !!document.querySelector('.overlay:not(.bench)'), cover: [0, 1, 2].flatMap((i) => { BN.act('step:' + (i ? 1 : -2)); return (() => { ${COVER} })(); }), dups: (() => { ${DUPS} })(), _: BN.act('step:-2') };`);
   check('[6.1 Q8] 工作台是中欄整頁：佔主體 140–636，器具的畫 360×240 在正中、是最大的一塊', L1.ov === 'furnace' && L1.wrap && Math.abs(L1.wrap[1] - 140) <= 1 && L1.wrap[3] === 496 && L1.canvas && L1.canvas[2] === 360 && L1.canvas[3] === 240 && L1.canvas[0] > L1.mats[0] && L1.canvas[0] + 360 < L1.side[0], L1);
   check('[6.1] 左材料、中器具（投料格 4 格疊在爐口上）、右引火候與煉、下圖譜；成品格在右欄', L1.mats && L1.nslot === 4 && L1.slot[1] >= L1.canvas[1] && L1.slot[1] < L1.canvas[1] + 60 && L1.brew && L1.fout && L1.rec[1] > L1.canvas[1] + 240, L1);
-  check('[6.1 Q8] 標頭（建築名、麻包屑「› 藥爐」）、狀態列、日誌都還在而且沒被蓋住；底下不再畫一份首頁卡；不是舊浮層', L1.head && L1.stat && L1.crumb === '› 藥爐' && L1.log && L1.cards === 0 && !L1.oldOv, L1);
-  check('[6.2] 步驟列：①投料 ②選藥引 ③選火候 ④煉', /①投料.*②選藥引.*③選火候.*④煉/.test(L1.steps), L1.steps);
+  // UI-D：狀態列 bp-stat 拿掉（SPEC-UI-D）
+  check('[6.1 Q8] 標頭（建築名、麻包屑「› 藥爐」）、日誌都還在而且沒被蓋住；底下不再畫一份首頁卡；不是舊浮層', L1.head && L1.crumb === '› 藥爐' && L1.log && L1.cards === 0 && !L1.oldOv, L1);
+  check('[6.2] 步驟列（UI-D：三步「煉什麼？」→「放哪塊料？」→「就這樣煉？」）', L1.qs.join('|') === '煉什麼？|放哪塊料？|就這樣煉？' && /煉什麼？/.test(L1.steps), L1.qs);
   check('[9.2] 工作台裡每一顆鈕都點得到（中心點是它自己）；整頁 testid 不重複', !L1.cover.length && !L1.dups.length, { cover: L1.cover, dups: L1.dups });
   await shot(page, 'devui2b-01-empty.jpg');
 
@@ -213,30 +218,41 @@ async function threeBrews(page) {
   check('[4.6] 鍵盤 R＝再一爐（同樣的料、引、火候）；空白鍵、Esc 跳過（Esc 只跳過、不關工作台）', sk2a && !sk2.b && sk2.card && !sk3.b && sk3.card && sk3.ov === 'furnace', { sk2a, sk2, sk3 });
   await pf.keyboard.press('Escape');
   const esc1 = await ev(pf, 'return { card: !!q("bench-result"), ov: S.overlay };');
-  await pf.keyboard.press('Escape');
-  const esc2 = await ev(pf, 'return { ov: S.overlay, sub: document.querySelector(".bpbody").getAttribute("data-sub") };');
-  check('[4.4] Esc 一層一層退：結果卡 → 工作台 → 首頁', !esc1.card && esc1.ov === 'furnace' && esc2.ov === null && esc2.sub === 'home', { esc1, esc2 });
+  // UI-D：工作台裡 Esc 先一步一步退（第 3 步 → 第 2 步 → 第 1 步），第 1 步再按才收起
+  const escSteps = [];
+  for (let i = 0; i < 3; i++) { escSteps.push(await ev(pf, 'return q("bench-steps") && q("bench-steps").getAttribute("data-step");')); await pf.keyboard.press('Escape'); }
+  const esc2 = await ev(pf, 'return { ov: S.overlay, tab: S.townTab, sub: window.SHL_BP.sub() };');
+  check('[4.4] Esc 一層一層退：結果卡 → 工作台（一步一步退）→ 首頁', !esc1.card && esc1.ov === 'furnace' && escSteps.join() === '2,1,0' && esc2.ov === null && esc2.tab === 'hy_apoth' && esc2.sub === 'home', { esc1, escSteps, esc2 });
 
   // ---- 12-9 只用鍵盤：開藥爐（3）、填圖譜（Enter）、煉（Enter）、跳過（空白）、收下（Esc）、收起（Esc）、回街上（Esc） ----
-  const kb0 = await ev(pf, 'return { n: LC().n, idx: window.SHL_BP.entries().indexOf("bench:yao") + 1 };');
+  // UI-D：卡號換成 T 開掌櫃的圖示環、數字鍵選「服務」、再選藥爐；工作台三步，填好圖譜後「下一步」兩次才到「煉」
+  const kb0 = await ev(pf, 'return { n: LC().n };');
+  await pf.keyboard.press('t');
+  kb0.svc = await ev(pf, 'return Array.from(document.querySelectorAll("[data-testid=ring-l1] .rgb")).findIndex((b) => b.dataset.testid === "ring-svc") + 1;');
+  await pf.keyboard.press(String(kb0.svc));
+  kb0.idx = await ev(pf, 'return Array.from(document.querySelectorAll("[data-testid=ring-l2] .rgb")).findIndex((b) => b.dataset.testid === "btn-open-furnace") + 1;');
   await pf.keyboard.press(String(kb0.idx));
   const kb1 = await ev(pf, 'return S.overlay;');
+  await ev(pf, 'BN.act("step:-2"); return 1;'); // 上一爐的料還在、開在第 3 步：退回第 1 步選圖譜
   await pf.focus('[data-testid=frec-r_hp]'); await pf.keyboard.press('Enter');
   const kb2 = await ev(pf, 'return G.furnaceInfo().recipe && G.furnaceInfo().recipe.id;');
+  for (let i = 0; i < 2; i++) { await pf.focus('[data-testid=bench-next]'); await pf.keyboard.press('Enter'); }
   await pf.focus('[data-testid=btn-brew]'); await pf.keyboard.press('Enter');
   const kb3 = await ev(pf, 'return { n: LC().n, playing: BN.state().playing };');
-  await pf.keyboard.press(' '); await pf.keyboard.press('Escape'); await pf.keyboard.press('Escape');
+  await pf.keyboard.press(' '); for (let i = 0; i < 4; i++) await pf.keyboard.press('Escape'); // 收下、退兩步、收起
   const kb4 = await ev(pf, 'return { card: !!q("bench-result"), ov: S.overlay, tab: S.townTab };');
-  await pf.keyboard.press('Escape');
+  await pf.keyboard.press('Escape'); await pf.keyboard.press('Escape'); // UI-D：圖示環還停在「服務」那一層：先退回第一層，再按才回街上
   const kb5 = await ev(pf, 'return S.townTab;');
   check('[12-9] 只用鍵盤：卡號開藥爐、Enter 填圖譜、Enter 煉、空白跳過、Esc 收下、Esc 收起、Esc 回街上', kb1 === 'furnace' && kb2 === 'r_hp' && kb3.n === kb0.n + 1 && kb3.playing && !kb4.card && kb4.ov === null && kb4.tab === 'hy_apoth' && !kb5, { kb0, kb1, kb2, kb3, kb4, kb5 });
-  await ui(pf, 'G.setTab("hy_apoth"); if (window.SHL_TALK) window.SHL_TALK.act("close")'); // 合併 DEV-UI2-c 之後：藥師有話要說（門路上門）時對話面板會自己打開，先收起來再點卡（只是畫面）
+  await ui(pf, 'G.setTab("hy_apoth")'); // UI-D：進門的圖示環就是首頁，不再收
 
-  // ---- 首頁藥爐卡的「再煉」捷徑 ----
-  const sc = await ev(pf, 'const b = q("bench-again-card"), c = q("btn-open-furnace"); return { b: !!b, note: c.textContent, n: LC().n };');
-  await click(pf, 'bench-again-card');
+  // UI-D：首頁藥爐卡的「再煉」捷徑（bench-again-card、「上次：金創藥水」）拿掉（SPEC-UI-D）；改成：再開藥爐停在第 3 步，按「再一爐」
+  const sc = await ev(pf, 'return { n: LC().n };');
+  await click(pf, 'btn-open-furnace');
+  sc.step = await ev(pf, 'return q("bench-steps").getAttribute("data-step");');
+  await click(pf, 'bench-again');
   const sc2 = await ev(pf, 'return { ov: S.overlay, n: LC().n, playing: BN.state().playing };');
-  check('[4.2] 首頁藥爐卡寫「上次：金創藥水」，帶「再煉」捷徑；點了打開工作台並再煉一爐', sc.b && /上次：金創藥水/.test(sc.note) && sc2.ov === 'furnace' && sc2.n === sc.n + 1 && sc2.playing, { sc, sc2 });
+  check('[4.2] 再開藥爐：料還在、直接停在「就這樣煉？」，「再一爐」打開工作台並再煉一爐', sc.step === '2' && sc2.ov === 'furnace' && sc2.n === sc.n + 1 && sc2.playing, { sc, sc2 });
   await pf.keyboard.press(' ');
 
   // ---- 「快」「不演」 ----
@@ -245,7 +261,8 @@ async function threeBrews(page) {
   const fk = await ev(pf, 'return BN.state();');
   await pf.waitForFunction(() => !window.SHL_BENCH.state().playing, null, { timeout: 8000 });
   const tf = Date.now() - tf0;
-  check('[Q3] 選單「快」：每段減半（播放速度 ×2，約 1.35 秒）', fk.playing && fk.k === 2 && tf < 2300, { k: fk.k, wall: tf });
+  // UI-D：RULES I6 第三次起一爐只演 ≈0.8 秒（2.7 秒的料按比例縮），「快」再減半 ≈0.4 秒
+  check('[Q3] 選單「快」：每段減半（播放速度 ×2；第三次起 0.8 秒 → 約 0.4 秒）', fk.playing && Math.abs(fk.k - 2.7 / 0.8 * 2) < 1e-6 && tf < 1500, { k: fk.k, wall: tf });
   await ev(pf, 'BN._t.setMode("off"); return 1;');
   await pf.keyboard.press('r');
   const off = await ev(pf, 'return { st: BN.state(), card: !!q("bench-result"), veil: !!q("bench-veil") };');
@@ -264,7 +281,8 @@ async function threeBrews(page) {
   const b1 = await ev(pf, 'return { st: BN.state(), n: LC().n, pot: G.countItem("pot_hp"), pack: packDom(), h: (S.t - ' + b0.t + ') / 60 };');
   await pf.waitForFunction(() => !window.SHL_BENCH.state().playing, null, { timeout: 8000 });
   const b2 = await ev(pf, 'return { plays: BN.plays(), rows: Array.from(document.querySelectorAll("[data-testid^=bench-row-]")).map((e) => e.textContent), stop: q("bench-stop") && q("bench-stop").textContent };');
-  check('[Q4] 連煉 ×3：三爐照規則各自結算（各 1 小時），只演第一爐（演的時候行囊還沒變）', /連煉 ×3/.test(b0.btn) && b1.n === b0.n + 3 && b1.pot === b0.pot + 3 && b1.h === 3 && b1.st.playing && b1.pack === b0.pack && b2.plays === b0.plays + 1, { b0, b1: { n: b1.n, h: b1.h }, plays: b2.plays });
+  // UI-D：連做標籤「連{verb}×{n}」沒空格
+  check('[Q4] 連煉 ×3：三爐照規則各自結算（各 1 小時），只演第一爐（演的時候行囊還沒變）', /連煉×3/.test(b0.btn) && b1.n === b0.n + 3 && b1.pot === b0.pot + 3 && b1.h === 3 && b1.st.playing && b1.pack === b0.pack && b2.plays === b0.plays + 1, { b0, b1: { n: b1.n, h: b1.h }, plays: b2.plays });
   check('[Q4] 結果卡逐爐列結果（第 1–3 爐）', b2.rows.length === 3 && /第 3 爐：金創藥水/.test(b2.rows[2]) && !b2.stop, b2);
   await pf.waitForTimeout(700); await shot(pf, 'devui2b-07-batch-rows.jpg');
   await ui(pf, 'apoth(); give("vine_du", 6); give("leech_gland", 4); G.openFurnace(); G.furnaceAdd("vine_du", 3); G.furnaceAdd("leech_gland", 2); G.furnaceLead("water"); G._debug.craftForce({ blast: 0, all: 0.5 })');
@@ -309,27 +327,24 @@ async function threeBrews(page) {
   check('[14-7] 切到工作台、放一件料：單一次操作的同步時間（中位數）≤ 60ms', perf.open <= 60 && perf.add <= 60, perf);
 
   // ================= 待驗算 1：做一次藥要點幾下（改前、改後，實測） =================
-  let talkOpened = 0;
   const count = async (qs, steps) => {
     const p = await open(browser, base, qs);
     await ui(p, 'G.setOverlay(null); S.overlay = null; S.pack = S.pack.map(() => null); give("herb_zx", 6); S.t = Math.floor(S.t / 1440) * 1440 + 600; K.enterNode("huiyao"); G.setTab(null)');
     const p0 = await ev(p, 'return G.countItem("pot_hp");');
-    // 合併 DEV-UI2-c 之後：藥師有話要說（門路上門）時，一進門對話面板會自己打開、蓋住入口卡。這裡量的是「做藥本身要點幾下」，先把面板收起來；面板打開的次數另外記（INFO），不算進 n
-    const shut = async () => { if (await ev(p, 'return !!(window.SHL_TALK && window.SHL_TALK.state().open);')) { await ui(p, 'window.SHL_TALK.act("close")'); talkOpened++; } };
-    let n = 0; for (const s of steps) { await click(p, s); n++; await shut(); }
+    let n = 0; for (const s of steps) { await click(p, s); n++; } // UI-D：進門打開的圖示環就是首頁，不再收（shut 不用了）
     const got = await ev(p, 'return G.countItem("pot_hp");') - p0;
     await p.close(); return { n, got };
   };
   const before = { n: 3, got: 1 }; // 改前（舊面板的快煉列：點藥鋪、點圖譜、煉）：UI2-f 拿掉 bp=0 前實測的數
-  const after = await count('&fx=0', ['bld-hy_apoth', 'btn-open-furnace', 'frec-r_hp', 'btn-brew']);
+  const after = await count('&fx=0', ['bld-hy_apoth', 'ring-svc', 'btn-open-furnace', 'frec-r_hp', 'bench-next', 'bench-next', 'btn-brew']); // UI-D：多了圖示環「服務」與工作台三步
   const again = await (async () => {
     const p = await open(browser, base, '&fx=0');
     await ui(p, 'G.setOverlay(null); S.overlay = null; S.pack = S.pack.map(() => null); give("herb_zx", 6); S.t = Math.floor(S.t / 1440) * 1440 + 600; K.enterNode("huiyao"); G.setTab("hy_apoth"); G.openFurnace(); G.furnaceFill("r_hp"); G.furnaceBrew(); G.setOverlay(null); G.setTab(null)');
     const p0 = await ev(p, 'return G.countItem("pot_hp");');
-    await click(p, 'bld-hy_apoth'); if (await ev(p, 'return !!(window.SHL_TALK && window.SHL_TALK.state().open);')) { await ui(p, 'window.SHL_TALK.act("close")'); talkOpened++; } await click(p, 'bench-again-card');
-    const got = await ev(p, 'return G.countItem("pot_hp");') - p0; await p.close(); return { n: 2, got };
+    await click(p, 'bld-hy_apoth'); await click(p, 'ring-svc'); await click(p, 'btn-open-furnace'); await click(p, 'btn-brew'); // UI-D：再煉捷徑卡拿掉了：再開藥爐（料還在、停在第 3 步）直接煉
+    const got = await ev(p, 'return G.countItem("pot_hp");') - p0; await p.close(); return { n: 4, got };
   })();
-  check('[14-1] 做一次藥（會的方子、料夠，從街上起）：改前 3 下、改後 4 下（＋演出可點一下跳過），再煉捷徑 2 下', before.n === 3 && before.got === 1 && after.n === 4 && after.got === 1 && again.got === 1, { before, after, again });
+  check('[14-1] 做一次藥（會的方子、料夠，從街上起）：改前 3 下、UI-D 後 7 下（環「服務」、三步）（＋演出可點一下跳過），再煉 4 下', before.n === 3 && before.got === 1 && after.n === 7 && after.got === 1 && again.got === 1, { before, after, again });
 
   // ================= 三種器具的畫（截圖） =================
   if (WANT_SHOTS) {

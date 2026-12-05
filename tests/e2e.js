@@ -52,6 +52,7 @@ async function audit(page, label) {
     const tipR = tip && tip.style.display !== 'none' ? tip.getBoundingClientRect() : null;
     const ov = document.querySelector('.overlay');
     const ovR = ov ? ov.getBoundingClientRect() : null;
+    const rg0 = document.querySelector('[data-testid=ring]'), ringR = rg0 ? rg0.getBoundingClientRect() : null; // UI-D：圖示環是不透明浮層，壓在底下的字跟 overlay 一樣不算
     const inside = (r, R) => r.left >= R.left - 0.5 && r.right <= R.right + 0.5 && r.top >= R.top - 0.5 && r.bottom <= R.bottom + 0.5;
     const hits = (r, R) => R && r.left < R.right && r.right > R.left && r.top < R.bottom && r.bottom > R.top;
     const texts = [];
@@ -71,7 +72,7 @@ async function audit(page, label) {
       rects.forEach((r) => {
         // 文字不得超出所屬欄（被裁切）
         if (colR && !inside(r, colR) && !covered) out.escapes.push({ text: n.nodeValue.trim().slice(0, 20), r: [r.left, r.top, r.right, r.bottom].map(Math.round) });
-        if (!covered && !hits(r, tipR) && !hits(r, ovR)) texts.push({ el, text: n.nodeValue.trim().slice(0, 16), r });
+        if (!covered && !hits(r, tipR) && !hits(r, ovR) && (el.closest('[data-testid=ring]') || !hits(r, ringR))) texts.push({ el, text: n.nodeValue.trim().slice(0, 16), r });
       });
       // 文字被自身容器裁切（overflow 隱藏且內容超寬／超高）
       if (!covered && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 2) && cs.overflow === 'hidden' && el.clientWidth > 0) {
@@ -120,6 +121,8 @@ async function shot(page, name) {
 const st = (page) => page.evaluate(() => JSON.parse(JSON.stringify(window.SHL.state)));
 const click = (page, tid) => page.click('[data-testid="' + tid + '"]');
 const has = async (page, tid) => !!(await page.$('[data-testid="' + tid + '"]'));
+// UI-D：街上的人改成圖示環，鈕在第二層；逐層找到那顆再點
+const ringTap = async (page, tid) => { await page.evaluate((t) => { const TK = window.SHL_TALK, vis = () => !!document.querySelector('[data-testid="' + t + '"]'); for (const lv of ['talk', 'tip', 'trade', 'hand']) { if (vis()) return; if (TK.state().lv) TK.act('back'); TK.act('lv:' + lv); } }, tid); return click(page, tid); };
 const cnt = (s, k) => s.pack.filter((x) => x && x.k === k).reduce((a, x) => a + x.n, 0);
 async function packIndexOf(page, k) { return page.evaluate((k) => window.SHL.state.pack.findIndex((x) => x && x.k === k), k); }
 async function shopIndexOf(page, pred) {
@@ -239,13 +242,15 @@ async function exploreUntil(page, pred, max) {
   // redoA1-6：路人改用老礦工（開局春天白天他在下礦，這一段季節關掉）
   await page.evaluate(() => { window.SHL._debug.season(false); window.SHL._k.emit(); });
   await click(page, 'npc-np_miner');
-  check('#6 點路人出現對話框（頭像、名字、招呼）', (await has(page, 'street-dialog')) && (await page.textContent('[data-testid=say]')).length > 2);
-  await click(page, 'btn-talk');
+  // UI-D：點路人改開圖示環（頭像、名字），招呼語的 say 欄拿掉（SPEC-UI-D）；閒談在「對話→閒聊」，回話在泡泡
+  const ringHead = () => page.evaluate(() => !!document.querySelector('[data-testid=ring] .px') && ((document.querySelector('[data-testid=ring-name]') || {}).textContent || '').length > 0);
+  check('#6 點路人出現對話框（頭像、名字、招呼）', (await has(page, 'ring')) && (await ringHead()));
+  await click(page, 'ring-talk'); await click(page, 'ring-chat');
   s = await st(page);
-  check('路人閒談：台詞換了、見聞錄 +1', s.codex.includes('c_fall') && (await page.textContent('[data-testid=say]')).length > 10, s.codex);
+  check('路人閒談：台詞換了、見聞錄 +1', s.codex.includes('c_fall') && (await page.textContent('[data-testid=bubble-npc]')).length > 10, s.codex);
   await audit(page, '街上・路人對話');
   await shot(page, '02-street-npc.png');
-  await click(page, 'btn-street-close');
+  await page.evaluate(() => window.SHL.streetClose()); // UI-D：btn-street-close 拿掉，關環
   await page.evaluate(() => { window.SHL._debug.season(true); window.SHL._k.emit(); });
   // redoA1-6：賣傳聞的乞兒拿掉了：資料裡沒有他、街上點不到、沒有「給一文錢」
   check('沒有乞兒：NPCS 沒有 np_aman、街上沒有他、沒有一文錢傳聞鈕、身上沒有傳聞', await page.evaluate(() => window.SHL_DATA.NPCS.np_aman === undefined && !document.querySelector('[data-testid=npc-np_aman]') && !document.querySelector('[data-testid=btn-cheap-rumor]')) && s.rumors.length === 0);
@@ -253,7 +258,7 @@ async function exploreUntil(page, pred, max) {
   // ===== 3. 建築：天星分號（市集） =====
   await click(page, 'bld-hy_market');
   s = await st(page);
-  check('#3 #6 點建築進去：老闆頭像、名字、招呼', s.townTab === 'hy_market' && (await page.textContent('[data-testid=bld-name]')) === '天星分號' && !!(await page.$('.bface .px, .bpface .px')) && (await page.textContent('[data-testid=say]')).length > 2);
+  check('#3 #6 點建築進去：老闆頭像、名字、招呼', s.townTab === 'hy_market' && (await page.textContent('[data-testid=bld-name]')) === '天星分號' && (await ringHead())); // UI-D：老闆頭像、名字在掌櫃圖示環，招呼語 say 欄拿掉（SPEC-UI-D）
   await audit(page, '建築・天星分號');
   const bagIdx = await shopIndexOf(page, "row.it.k==='eq' && row.it.eq.base==='bag_travel'");
   await click(page, 'shop-' + bagIdx);
@@ -262,7 +267,8 @@ async function exploreUntil(page, pred, max) {
   const silverBeforeBag = s.silver;
   await click(page, 'btn-buy');
   s = await st(page);
-  check('買大包：行旅皮囊換上、行囊 14 格（FIX-SURV：起手小包 10、皮囊 14）、舊包落入行囊', s.equip.bag.base === 'bag_travel' && s.pack.length === 14 && s.pack.some((x) => x && x.k === 'eq' && x.eq.base === 'bag_cloth') && s.silver === silverBeforeBag - 48, { silver: silverBeforeBag + '→' + s.silver });
+  // UI-D：行囊固定 25 格，包只加負重上限（SPEC-UI-D）
+  check('買大包：行旅皮囊換上、行囊固定 25 格（UI-D：包只加負重）、舊包落入行囊', s.equip.bag.base === 'bag_travel' && s.pack.length === 25 && s.pack.some((x) => x && x.k === 'eq' && x.eq.base === 'bag_cloth') && s.silver === silverBeforeBag - 48, { silver: silverBeforeBag + '→' + s.silver });
   check('在天星商號買賣會漲天星商會聲望', s.rep.star > 0, s.rep.star);
   const oldBag = s.pack.findIndex((x) => x && x.k === 'eq' && x.eq.base === 'bag_cloth');
   await page.click('[data-testid=pack-' + oldBag + ']', { button: 'right' });
@@ -573,18 +579,19 @@ async function exploreUntil(page, pred, max) {
 
   // ===== 14. 渡陰關、破曉營 =====
   await page.evaluate(() => { const G = window.SHL; const S = G.state; S.loc = 'duyin'; S.silver = 300; S.visited.duyin = true; G.enterHere(); G.save(); });
-  check('渡陰關平面圖：6 棟建築＋關門、1 個路人', (await page.$$('.plan .bld')).length === 7 && (await page.$$('.plan .fig')).length === 1);
+  // UI-D：black-alley 改成 div.bld.door，不算建築
+  check('渡陰關平面圖：6 棟建築＋關門、1 個路人', (await page.$$('.plan .bld:not(.door)')).length === 7 && (await page.$$('.plan .fig')).length === 1);
   await audit(page, '渡陰關・街上');
   await shot(page, '16-duyin-street.png');
   await click(page, 'npc-np_refugee');
-  await click(page, 'bounty-b_refugee');
+  await ringTap(page, 'bounty-b_refugee');
   s = await st(page);
   check('路人的私人委託：尋人難民託你找軍牌', s.quests.find((q) => q.id === 'b_refugee').status === 'active');
   await page.evaluate(() => { window.SHL._debug.addItem({ k: 'dogtag', n: 1 }); window.SHL.streetTalk('np_refugee'); });
-  await click(page, 'bounty-b_refugee');
+  await ringTap(page, 'bounty-b_refugee');
   s2 = await st(page);
   check('把軍牌交給她：得報酬，不算軍團聲望', s2.quests.find((q) => q.id === 'b_refugee').status === 'claimed' && s2.silver === s.silver + 20 && s2.rep.dawn === s.rep.dawn);
-  await click(page, 'btn-street-close');
+  await page.evaluate(() => window.SHL.streetClose()); // UI-D：btn-street-close 拿掉，關環
   await enter(page, 'dy_market');
   const li = await page.evaluate(() => { const G = window.SHL; const S = G.state; const i = S.pack.findIndex((x) => !x); S.pack[i] = G._debug.lootEq('legend'); G.setTab('dy_market'); return i; });
   s = await st(page);
@@ -775,7 +782,7 @@ async function exploreUntil(page, pred, max) {
   await click(page, 'npc-np_miner');
   await twoLine('路人對話時', '歐陽明月');
   await audit(page, '路人對話（老礦工）');
-  await click(page, 'btn-street-close');
+  await page.evaluate(() => window.SHL.streetClose()); // UI-D：btn-street-close 拿掉，關環
   await page.evaluate(() => { window.SHL._debug.season(true); window.SHL._k.emit(); });
   await click(page, 'sys-log');
   check('日誌 overlay：醒來句寫自取名字', (await page.textContent('[data-testid=overlay-log]')).includes('歐陽明月（平民）在灰窯鎮醒來。'));

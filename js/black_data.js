@@ -129,7 +129,6 @@
     unlockGuishi: '有人塞給你一句口信：「天黑以後，渡陰關後巷，敲沒有招牌的門。」（鬼市開了門）',
     yanluRumor: '酒客喝多了：「私鹽幫有條驢道，從野徑岔口繞過關稅，直通關裡的後巷。」',
     houxiang: '後巷', houxiangNote: '進後巷・不花時間', street: '回到街上', streetNote: '回渡陰關街上・不查驗', streetNo: '巷口有守衛盯著，你不敢露臉。',
-    pick: '扒錢袋', pickNote: '偷路人錢袋・一天一次', pickDrug: '下藥再扒', pickDrugNote: '用掉一份蒙汗藥・成功率 +35%',
     stole: '你順手摸走了{what}。', stoleFail: '手伸出去，被人一把抓住！', stoleDone: '今天在這裡已經下過手了。',
     stealBtn: '偷東西', stealTitle: '偷・{name}', stealNote: '被發現會盤查，這家今天收架', dis: { closed: '店已打烊，{t} 開', shelf: '店主收了貨架', cheap: '沒有 {max} 兩以下的貨', full: '行囊滿，缺 {n} 格' }, drugOn: '先下藥（蒙汗藥 ×{n}）', drugOff: '不下藥', drugNone: '沒有蒙汗藥',   // UIC-T1：stealNote＝B19f、dis＝B17a–d
     seen: '被看見了。', seenNoLaw: '被看見了，但這裡沒人管這種事。', caughtTitle: '偷竊被發現',
@@ -153,7 +152,7 @@
     expose: '告發鬼市', exposeNote: '中善・黑水會記仇', exposed: '你把鬼市的位置說了出去。接下來幾天，守關營會常去後巷。',
     ret: '歸還軍牌', retNote: '遺屬軍牌 ×{n}・不收錢', retDone: '軍需官把軍牌收下，記上遺屬的名字。破曉軍團聲望 +{n}。',
     ask: '打聽〈鹽驢〉', askNote: '請酒 {n} 兩',
-    jail: '脫身', jailNote: '把蒙汗藥下在押解兵的水裡・成功率 {p}%', jailOk: '押解兵喝了水，一個個靠著牆睡了。你掙開繩子跑了。', jailFail: '藥下得太少，押解兵醒了過來。（拒捕）',
+    jail: '脫身', jailNote: '把蒙汗藥下在押解兵的水裡', jailOk: '押解兵喝了水，一個個靠著牆睡了。你掙開繩子跑了。', jailFail: '藥下得太少，押解兵醒了過來。（拒捕）',
     ban: '{name}：「社裡交代過，不賣東西給你。」', expel: '懸壺社把你除了名：{why}。三處藥鋪 30 天內不賣東西給你。', why: { xh_poison: '製毒害人', xh_evil: '供藥給邪派' },
     panel: '黑水帳', rep: '黑水聲望 {rep}（第 {tier} 檔：抽成 {c}%、洗貨 {w}%、突查 {raid}%）', hTxt: '追殺值 {h}', hTier: ['', '警告', '追殺', '沉江令'],
   };

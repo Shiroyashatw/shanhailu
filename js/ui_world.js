@@ -267,6 +267,7 @@
     if (storm0) occ.push([0, 0, 300, 34]);   // 左上：颶風說明
     if (inkOn() && z >= 8 && openAt(V.cx, V.cy)) occ.push([0, 0, 52, 190]);   // DEV-ART2-c：左上角題款
     if (!LEGO) occ.push([0, MH - 32, 70, 32]);   // 左下：圖例鈕（打開的圖例等標記排好再挑角落，見下）
+    occ.push([70, MH - 32, 172, 32]);   // UI-D：左下圖例鈕右邊的腳程列（css/uid.css .pacerow）
     // ---- 可前往的點：聚合 ----
     const items = travelItems(S, ctx);
     const mk = (g) => {

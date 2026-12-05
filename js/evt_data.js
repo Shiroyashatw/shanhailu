@@ -136,7 +136,7 @@
       gateOff: '【時疫】{town}撤了卡。',
       blocked: '鎮衙設卡：身上有時疫的人不准出城。在鎮裡把病治好，或到鎮衙那邊想辦法偷出城。',
       checked: '出城驗身，花了半個時辰。',
-      sneakBtn: '偷出城', sneakNote: '身法擲骰（{p}%）；失敗會被盤查',
+      sneakBtn: '偷出城', sneakNote: '身法擲骰；失敗會被盤查',
       sneakOk: '你趁守卡的換班，混了出去。現在就上路吧。', sneakFail: '你被守卡的抓個正著。',
       dark: '你走後巷暗路繞過了卡子。',
       learnBtn: '學清瘟散', learnNote: '懸壺社社徒：疫期內不必升階',

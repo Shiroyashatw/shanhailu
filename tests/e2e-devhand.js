@@ -77,14 +77,15 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     const scanR = N.scanList('rob', () => HD.streetList('rob'), 50), scanK = N.scanList('knockout', () => HD.streetList('knockout'), 50), scanB = N.scanList('kidnap', () => HD.streetList('kidnap'), 50);
     // redoA1-6：原本的孩童位（乞兒）拿掉了；改成把老礦工那個街頭位的人暫時改成 15 歲（孩子坐街頭位），看對話框有沒有下手鈕，量完改回
     const kidH = N.holderOf('np_miner'), born0 = kidH.born; kidH.born = day() - 15 * 120 - 60; const kidTier = N.ageTier(kidH); const bone = mk('other', 40); bone.seat = 'seat_sg_bone'; // 劇情固定職位（fixed）
-    S.street = 'np_miner'; K.commit(); const begBtn = !!document.querySelector('[data-testid=hand-act]'); kidH.born = born0;
-    S.street = 'np_miner'; K.commit(); const minerBtn = !!document.querySelector('[data-testid=hand-act]'); S.street = null;
+    // UI-D：點人開圖示環；「下手」層的攻擊鈕：孩子按不了，成人可按
+    S.street = 'np_miner'; K.commit(); window.SHL_TALK.act('lv:hand'); const begBtn = !!document.querySelector('[data-testid=ring-atk]:not(.off)'); window.SHL_TALK.act('close'); kidH.born = born0;
+    S.street = 'np_miner'; K.commit(); window.SHL_TALK.act('lv:hand'); const minerBtn = !!document.querySelector('[data-testid=ring-atk]:not(.off)'); window.SHL_TALK.act('close'); S.street = null;
     window.__p = { k15: k15.pid, y17: y17.pid, ad: ad.pid };
     return { rob: [st.includes(k15.pid), st.includes(y17.pid), st.includes(ad.pid)].join(), ko: [sk.includes(k15.pid), sk.includes(y17.pid), sk.includes(ad.pid)].join(),
-      scan: [scanR.ok, scanR.kids, scanK.ok, scanK.youth, scanB.ok].join(), kid: kidTier, begBtn, noBeggar: D.NPCS.np_aman === undefined && !N.holderOf('np_aman'), minerBtn, bone: [HD.pick('rob', [bone.pid]).length, HD.pick('kill', [bone.pid]).length, N.holderOf('np_bone')].join() + (bone.seat = null, ''), btn: !!document.querySelector('[data-testid=hand-pass]') };`);
+      scan: [scanR.ok, scanR.kids, scanK.ok, scanK.youth, scanB.ok].join(), kid: kidTier, begBtn, noBeggar: D.NPCS.np_aman === undefined && !N.holderOf('np_aman'), minerBtn, bone: [HD.pick('rob', [bone.pid]).length, HD.pick('kill', [bone.pid]).length, N.holderOf('np_bone')].join() + (bone.seat = null, '') };`); // UI-D：街上的「對路人下手」鈕拿掉（SPEC-UI-D；改成點人→下手）
   check('[街上] 名單（搶）：15 歲不在、17 歲在（16 歲以上可搶）；迷昏名單 15、17 歲都不在', a1.rob === 'false,true,true' && a1.ko === 'false,false,true', a1);
   check('[街上] scanList：搶的名單孩童 0；迷昏、綁的名單孩童 0、16–17 歲 0', a1.scan === 'true,0,true,0,true', a1.scan);
-  check('[街上] 街頭位坐的是孩子（老礦工位暫改 15 歲）時對話框沒有下手鈕；成年街頭角色有；街上有「對路人下手」；沒有乞兒', a1.kid === 'child' && !a1.begBtn && a1.minerBtn && a1.btn && a1.noBeggar, a1);
+  check('[街上] 街頭位坐的是孩子（老礦工位暫改 15 歲）時對話框沒有下手鈕；成年街頭角色有；沒有乞兒', a1.kid === 'child' && !a1.begBtn && a1.minerBtn && a1.noBeggar, a1);
   check('[硬性] 劇情固定人物（撿骨師）不在任何下手名單', a1.bone === '0,0,', a1.bone);
   if (WANT_SHOTS) { await ev(page, `S.street = 'np_miner'; K.commit(); return 1;`); await shot(page, 'devhand-01-street.png'); await ev(page, `S.street = null; K.commit(); return 1;`); }
 
@@ -129,11 +130,11 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
 
   // ================= 下藥、裝袋 =================
   const a7 = await ev(page, `reset(); noon(); at('huiyao'); S.attr.shen = 40; drug(3); give('sack', 1); let p, ok = false;
-    for (let i = 0; i < 6 && !ok; i++) { p = mk('huiyao', 30); S.event = null; S.scene = 'town'; HD.hit(p.pid, 'street'); const note = S.event.dyn.opts.find((o) => o.k === 'drug').note; window.__note = note; pick('drug'); ok = keys().includes('bag'); }
+    for (let i = 0; i < 6 && !ok; i++) { p = mk('huiyao', 30); S.event = null; S.scene = 'town'; HD.hit(p.pid, 'street'); const R = D.HAND.DRUG; window.__note = [R.hi, R.a + R.kShen * (K.attrVal('shen') - 10) >= R.hi].join(); /* UI-D：選項不再寫成功率，改直接算 */ pick('drug'); ok = keys().includes('bag'); }
     const knew = S.event.knew; S.event.seen = true; pick('bag'); const x = HD.X(), c = x.carry[0];
     return { note: window.__note, carry: x.carry.length, pid: c && c.pid === p.pid, wake: c ? (c.wake - S.t) / 60 : null, st: P(p.pid).status, item: G.countItem('sack_person'), sack: G.countItem('sack'),
       k: kLog(), heavy: S.karma.heavy, chron: S.world.chron.slice(-1)[0].ev, wt: G.itemWt(S.pack.find((it) => it && it.k === 'sack_person')) };`);
-  check('[6.4.2 下藥] 身法 40 時成功率封頂 90%', /90%/.test(a7.note), a7.note);
+  check('[6.4.2 下藥] 身法 40 時成功率封頂 90%', a7.note === '0.9,true', a7.note);
   check('[6.4.3 裝袋] 行囊多一格麻布袋（有人）重 50、用掉一個麻布袋；人 missing、世間誌 taken；4 小時後醒', a7.carry === 1 && a7.pid && a7.st === 'missing' && a7.item === 1 && a7.sack === 0 && a7.wt === 50 && a7.chron === 'taken' && a7.wake === 4, a7);
   check('[6.4.6 擄人] kidnap 有人看見 −15、計入重罪債', /kidnap:-15/.test(a7.k) && a7.heavy >= 15, a7);
 
@@ -183,7 +184,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('[6.4.5 殺] 被縛的人是弱者（T 2.0）：殺良 −100（沒人看見減半）', a13.id === 'kill_innocent' && a13.dk === (a13.seen ? -100 : -50) && a13.st === 'dead', a13);
 
   // ================= 後巷、牙行收散人 =================
-  const a14 = await ev(page, carry + `reset(); nightT(); at('chakou'); const p = carryOne(); at('houxiang'); const H = S.hostility.black; G.setTab('houxiang_1'); K.commit();
+  const a14 = await ev(page, carry + `reset(); nightT(); at('chakou'); const p = carryOne(); at('houxiang'); const H = S.hostility.black; G.setTab('houxiang_1'); window.SHL_BP.go('dark'); K.commit(); // UI-D：收散人在「暗處」子頁
     const btn = !!document.querySelector('[data-testid=hand-loose-' + p.pid + ']'); const s0 = S.silver; HD.sellLoose(p.pid);
     return { H, btn, got: S.silver - s0, sold: S.renlu && S.renlu.sold, k: kLog(), st: P(p.pid).status, carry: HD.X().carry.length, book: HD.X().sold.length,
       log: S.log.slice(-1)[0].text };`);
@@ -232,7 +233,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const a18 = await ev(page, `reset(); noon(); at('huiyao'); S.world.region.B = 45; let pid = null, d = 0;
     for (d = 10; d < 2000 && pid === null; d += 10) pid = HD.snatchRoll(d);
     const q = S.quests.find((x) => x.kind === 'rescue'); const p = P(pid);
-    at('huiyao'); G.setTab('hy_board'); K.commit(); const onBoard = !!document.querySelector('[data-testid=board-' + q.id + '], [data-v="' + q.id + '"]'); G.questAct(q.id); const taken = q.status; at(q.node); K.commit(); const btn = !!document.querySelector('[data-testid=hand-rescue]'); HD.goRescue(); const en = S.combat.enemies.map((e) => e.id).join();
+    at('huiyao'); G.setTab('hy_board'); K.commit(); window.SHL_BP.go('quest'); /* UI-D：鎮衙沒掌櫃、還有說話／行會／地方／官府，先出小面板，照點委託榜那張卡 */ const onBoard = !!document.querySelector('[data-testid=board-' + q.id + '], [data-v="' + q.id + '"]'); G.questAct(q.id); const taken = q.status; at(q.node); K.commit(); const btn = !!document.querySelector('[data-testid=hand-rescue]'); HD.goRescue(); const en = S.combat.enemies.map((e) => e.id).join();
     const k0 = S.karma.k; win(); const st = P(pid).status; at('huiyao'); G.setTab('hy_board'); const s0 = S.silver; G.questAct(q.id); const paid = S.silver - s0;
     return { d, age: N.ageOf(p), en, btn, st, q: q.status, onBoard, taken, paid, dk: S.karma.k - k0, k: kLog(), where: q.where, reward: q.reward };`);
   check('[6.6 世界綁票] 匪勢 ≥ 40、每 10 日 0.3：綁一個 18 歲以上的居民，委託板貼救人委託（15 兩）', a18.age >= 18 && a18.reward === 15 && /綁匪/.test(a18.where), a18);

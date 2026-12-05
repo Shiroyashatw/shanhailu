@@ -146,6 +146,7 @@ async function shot(page, name) {
     S.loc = 'huiyao'; G.enterHere(); const btnStreet = Array.from(document.querySelectorAll('button')).filter((b) => /剿匪/.test(b.textContent)).length;
     S.t = Math.floor(S.t / 1440) * 1440 + 9 * 60; G.setTab('hy_board'); const btnBoard = Array.from(document.querySelectorAll('button')).filter((b) => /^剿匪$/.test(b.textContent.trim())).length;
     out.btn = [btnStreet, btnBoard];
+    window.SHL_BP.go('quest'); // UI-D：鎮衙沒掌櫃、還有說話／行會／地方／官府，先出小面板，照點委託榜那張卡
     out.sheet = !!document.querySelector('[data-testid=qsheet-raid-' + small.id + ']');
     // AC-DYN-10：接下小營的單，營到期散去 → 撕榜，不扣聲望、不扣銀
     const q = raids().find((x) => x.siteId === small.id); G.questAct(q.id); out.taken = q.status;
@@ -451,7 +452,7 @@ async function shot(page, name) {
     const e = DY.startEv('ev_theft', 'huiyao', G.dayOf(S.t));
     S.t = Math.floor(S.t / 1440) * 1440 + 9 * 60; S.loc = 'huiyao'; G.enterHere();
     out.note = (document.querySelector('[data-testid=dyn-note]') || {}).textContent;
-    G.setTab('hy_market'); out.btn = !!document.querySelector('[data-testid=dyn-bld]');
+    G.setTab('hy_market'); window.SHL_TALK.open(); window.SHL_TALK.act('lv:svc'); out.btn = !!document.querySelector('[data-testid=dyn-bld]'); window.SHL_TALK.act('back'); // UI-D：「動靜」在掌櫃圖示環「服務」那一層
     const keep = G._k.rnd; G._k.rnd = () => 0;
     DY.openBld(); G.eventChoose(e.id + ':investigate'); out.r1 = S.event.result; G.eventDone(); G.setTab('hy_market');
     DY.openBld(); out.opts2 = S.event.dyn.opts.map((o) => o.k); const sv = S.silver, star = S.rep.star; G.eventChoose(e.id + ':chase');

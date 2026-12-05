@@ -24,7 +24,8 @@ const PRE = 'const G = window.SHL, S = G.state, K = G._k, D = window.SHL_DATA, G
   + 'const town = (id) => { S.combat = null; S.event = null; K.enterNode(id); K.commit(); };'
   + 'const mute = () => Object.keys(W).forEach((k) => { S.guide.h[k] = S.guide.h[k] || [1, "self"]; });' // 現有條目都當聽說過：只剩測試臨時加的會被講
   + 'const way = (id) => document.querySelector("[data-testid=gd-way-" + id + "]");'
-  + 'const lastLog = (n) => S.log.slice(-(n || 1)).map((l) => l.text).join("｜");';
+  + 'const lastLog = (n) => S.log.slice(-(n || 1)).map((l) => l.text).join("｜");'
+  + 'const tip = () => { const TK = window.SHL_TALK; TK.open(); TK.act("lv:talk"); TK.act("lv:tip"); K.commit(); };'; // UI-D：「說來聽聽」「沒興趣」在掌櫃圖示環 對話 → 打點 那一層
 const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
 
 (async () => {
@@ -126,13 +127,13 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   // ================= 5. 建築上門（3.2）：說話框、兩顆鈕、回絕、15 日後再來、兩次回絕不再來 =================
   const a5 = await ev(page, `const r = {}; clean(); at(4); town('huiyao'); S.pack.forEach((x, i) => { if (x && x.k === 'herb_zx') S.pack[i] = null; });
     G.setTab('hy_apoth'); r.none = !S.guide.pv; G.setTab(null);
-    G._debug.addItem({ k: 'herb_zx', n: 2 }); G.setTab('hy_apoth');
+    G._debug.addItem({ k: 'herb_zx', n: 2 }); G.setTab('hy_apoth'); tip();
     r.say = S.say.text; r.btns = Array.from(document.querySelectorAll('[data-a=guide]')).map((b) => b.textContent).join('|'); r.log = lastLog();
     return r;`);
   await shot('devguide-01-bld-visit.png');
-  const a5b = await ev(page, `const r = {}; document.querySelector('[data-testid=gd-no]').click(); r.no = S.guide.no.yi_lu; r.h = !!S.guide.h.yi_lu; r.say = S.say.text; r.btn = !!document.querySelector('[data-testid=gd-no]');
+  const a5b = await ev(page, `const r = {}; tip(); document.querySelector('[data-testid=gd-no]').click(); r.no = S.guide.no.yi_lu; r.h = !!S.guide.h.yi_lu; r.say = S.say.text; r.btn = !!document.querySelector('[data-testid=gd-no]');
     G.setTab(null); at(10); G.setTab('hy_apoth'); r.d10 = !!S.guide.pv; G.setTab(null);
-    at(19, 10); G.setTab('hy_apoth'); r.d19 = S.guide.pv && S.say.text; document.querySelector('[data-testid=gd-no]').click(); G.setTab(null);
+    at(19, 10); G.setTab('hy_apoth'); r.d19 = S.guide.pv && S.say.text; tip(); document.querySelector('[data-testid=gd-no]').click(); G.setTab(null);
     at(40, 10); G.setTab('hy_apoth'); r.d40 = !!S.guide.pv; r.no2 = S.guide.no.yi_lu;
     G.setJournalTab('way'); G.setOverlay('journal'); r.mark = way('yi_lu') && /回絕過/.test(way('yi_lu').textContent); G.setOverlay('journal');
     return r;`);

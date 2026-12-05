@@ -10,7 +10,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
-const { hash: HREC } = require('./lib-bp'); // DEV-UI2-f：結算指紋
+const { hash: HREC, tap } = require('./lib-bp'); // DEV-UI2-f：結算指紋
 
 const ROOT = path.resolve(__dirname, '..');
 const SHOTS = process.env.SHOTS_DIR ? path.resolve(ROOT, process.env.SHOTS_DIR) : path.join(ROOT, 'docs/evidence/shots-devui2d-1201');
@@ -46,11 +46,14 @@ async function shot(page, name) {
 
 const PRE = 'const G = window.SHL, D = window.SHL_DATA, K = G._k, BP = window.SHL_BP, TK = window.SHL_TALK; let S = G.state;'
   + 'const at = (loc, d, hh) => { G.setOverlay(null); S.overlay = null; S.t = (d - 1) * 1440 + Math.round(hh * 60); K.enterNode(loc); };'
-  + 'const go = (bid, d, hh) => { G.setTab(null); at(D.BUILDINGS[bid].place, d, hh); G.setTab(bid); if (TK) TK.act("close"); };'
+  + 'const go = (bid, d, hh) => { G.setTab(null); at(D.BUILDINGS[bid].place, d, hh); G.setTab(bid); };' // UI-D：環就是首頁，不收（收起＝出門）
   + 'const give = (k, n) => G._debug.addItem({ k, n });'
   + 'const q = (t) => document.querySelector("[data-testid=\\"" + t + "\\"]");'
   + 'const sub = () => { const b = document.querySelector(".bpbody"); return b && b.getAttribute("data-sub"); };'
-  + 'const cards = () => Array.from(document.querySelectorAll(".bpcard")).map((e) => e.getAttribute("data-bpk"));'
+  // UI-D：入口卡拆掉：有掌櫃＝圖示環的「服務」（買賣在「交易」、客棧茶攤的打聽在「打聽」），沒有掌櫃＝小面板 .bpsm；ents＝這棟登記的入口（BP.cards 前面那一段）
+  + 'const ents = () => { const n = BP.entries().length; return BP.cards(S, G.bld()).slice(0, n); };'
+  + 'const svcIds = () => { if (!q("ring")) return null; TK.act("lv:svc"); const L = Array.from(document.querySelectorAll("[data-testid=ring-l2] .rgb")).map((b) => b.getAttribute("data-testid")).filter((t) => !/^ring-/.test(t)); TK.act("lv:svc"); return L; };'
+  + 'const cards = () => { const sm = Array.from(document.querySelectorAll(".bpsm")).map((e) => e.getAttribute("data-bpk")); if (!q("ring")) return sm; const sv = svcIds(), all = BP.cards(S, G.bld()); return all.filter((c) => sv.includes(c.tid) || (c.k === "shop" && !!q("ring-trade")) || (c.k === "hear" && D.BUILDINGS[S.townTab].type !== "crow" && !q("ring-ask") && !!q("ring-talk"))).map((c) => c.id); };'
   + 'const tids = () => Array.from(document.querySelectorAll("#col-center [data-testid]")).map((e) => e.getAttribute("data-testid"));'
   + 'const dups = () => { const a = tids(); return a.filter((t, i) => a.indexOf(t) === i && a.lastIndexOf(t) !== i); };'
   // 中欄裡每一顆看得見、能按的鈕：中心點 elementFromPoint 是它自己（驗收 2，比照 devart3c 的 clickCheck；打烊時 pointer-events:none 的不算）
@@ -59,7 +62,9 @@ const PRE = 'const G = window.SHL, D = window.SHL_DATA, K = G._k, BP = window.SH
   + '  const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (!h || !(el === h || el.contains(h))) out.push(el.getAttribute("data-testid") || el.textContent.trim().slice(0, 8)); }); return out; };';
 const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
 const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
-const click = (page, tid) => page.click('[data-testid="' + tid + '"]');
+// UI-D：工作台分三步（不在這一步的鈕 display:none）：先翻到它所在的那一步；不在工作台的鈕（入口卡）走掌櫃圖示環
+const STEPTO = (t) => { const BN = window.SHL_BENCH, vis = () => { const e = document.querySelector('[data-testid="' + t + '"]'); return !!e && e.getClientRects().length > 0; }; if (vis() || !document.querySelector('.bench')) return; BN.act('step:-2'); for (let i = 0; i < 2 && !vis(); i++) BN.act('step:1'); };
+const click = async (page, tid) => { await page.evaluate(STEPTO, tid); return tap(page, tid); };
 
 async function open(browser, base, qs) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
@@ -90,26 +95,25 @@ async function open(browser, base, qs) {
     if (!S.townTab) return { bid: ${JSON.stringify(bid)}, refused: true, scene: S.scene };
     const box = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(), c = document.getElementById('col-center').getBoundingClientRect(); return [Math.round(r.top - c.top - document.getElementById('col-center').clientTop), Math.round(r.height)]; };
     const slots = Array.from(document.querySelectorAll('.bpslot')).map((e) => e.getAttribute('data-slot') + '@' + Math.round(e.getBoundingClientRect().left));
-    return { bid: ${JSON.stringify(bid)}, type: B.type, head: box('.bphead'), stat: box('.bpstat'), body: box('.bpbody'), slots, list: BP.entries(), cards: cards(), sub: sub(), old: !!document.querySelector('.bbtns'), dup: dups(), cov: cover(), shut: !G.isOpen(S.townTab, S.t) };`;
-  const SUBCHK = (id) => `const el = document.querySelector('.bpcard[data-bpk="${id}"]'); if (!el) return { miss: true }; if (el.disabled) return { off: true };
-    const a = el.getAttribute('data-a'), tid = el.getAttribute('data-testid'); if (a !== 'bp') return { act: a, tid };
-    el.click(); const r = { sub: sub(), crumb: q('bp-crumb') && q('bp-crumb').textContent, home: !!q('bp-home'), n: document.querySelectorAll('.bppage [data-testid], .bppage [data-a]').length, dup: dups(), cov: cover() }; BP.go(null); return r;`;
+    return { bid: ${JSON.stringify(bid)}, type: B.type, head: box('.bphead'), body: box('.bpbody'), slots, keeper: BP.keeper(S, B), ring: !!q('ring'), small: !!q('bp-small'), all: BP.cards(S, B).map((c) => c.id), list: BP.entries(), who: !!(B && B.npc && D.NPCS[B.npc] && !(window.SHL_NPC && window.SHL_NPC.vacant && window.SHL_NPC.vacant(B.npc))), cards: cards(), sub: sub(), old: !!document.querySelector('.bbtns, .bpstat, .bpcard'), dup: dups(), cov: cover(), shut: !G.isOpen(S.townTab, S.t) };`;
+  // UI-D：卡＝BP.cards 的那一項（環上、小面板上掛的就是它的 data-a／testid）；子頁用 BP.go 進
+  const SUBCHK = (id) => `const el = ents().find((c) => c.id === "${id}"); if (!el) return { miss: true }; if (el.off) return { off: true };
+    const a = el.a, tid = el.tid; if (a !== 'bp') return { act: a, tid };
+    BP.go("${id}"); const r = { sub: sub(), crumb: q('bp-crumb') && q('bp-crumb').textContent, home: !!q('bp-home'), n: document.querySelectorAll('.bppage [data-testid], .bppage [data-a]').length, dup: dups(), cov: cover() }; BP.go(null); return r;`;
   const bad = [], acts = {}, perType = {};
   let nIn = 0, nOut = 0, nSub = 0, nCard = 0;
-  const xs0 = [];
   for (const hh of [10, 22]) {
     for (const bid of await ev(page, `return Object.keys(D.BUILDINGS);`)) {
       const r = await ev(page, AUDIT(bid, hh));
       if (r.refused) { nOut++; if (hh === 10) perType[bid] = 'refused'; continue; }
       nIn++;
-      const xs = r.slots.map((s) => s.split('@')[1]).join();
-      xs0.push(xs);
-      const okFrame = r.head && r.head[0] === 0 && r.head[1] === 104 && r.stat && r.stat[0] >= 104 && r.body && r.body[0] === 140 && r.body[1] === 496 && !r.old
-        && r.slots.map((s) => s.split('@')[0]).join() === 'fac,guild,place,dyn,law' && r.list.length <= 6 && (r.sub === 'home' ? JSON.stringify(r.cards) === JSON.stringify(r.list) : r.list.length === 1 && !r.cards.length);
-      if (!okFrame || r.dup.length || r.cov.length || !r.list.length) bad.push({ hh, bid, okFrame, dup: r.dup, cov: r.cov, list: r.list, sub: r.sub });
+      // UI-D：狀態列（五格）、入口卡拆掉：有掌櫃＝首頁是圖示環，入口全在環上；沒有掌櫃＝小面板（≤6 項，照 BP.cards 的順序）
+      const okFrame = r.head && r.head[0] === 0 && r.head[1] === 104 && r.body && r.body[0] === 140 && r.body[1] === 496 && !r.old && !r.slots.length && r.list.length <= 6
+        && (r.sub !== 'home' ? r.list.length === 1 && !r.keeper && r.all.length === 1 : r.keeper ? r.ring && !r.small && JSON.stringify(r.cards) === JSON.stringify(r.all) : !r.ring && r.small && JSON.stringify(r.cards) === JSON.stringify((r.who ? ['talk'] : []).concat(r.all).slice(0, 6))); // ADDENDUM-1 第 2 條：有人在，小面板第一項是「說話」（算在 ≤6 內）
+      if (!okFrame || r.dup.length || r.cov.length || !r.list.length) bad.push({ hh, bid, okFrame, dup: r.dup, cov: r.cov, list: r.list, all: r.all, cards: r.cards, sub: r.sub });
       if (hh === 10) perType[r.type] = (perType[r.type] || []).concat(bid);
       if (r.sub === 'home') {
-        for (const id of r.cards) {
+        for (const id of r.list) {
           nCard++;
           const s = await ev(page, SUBCHK(id));
           if (s.act) { (acts[id] = acts[id] || new Set()).add(s.tid); continue; }
@@ -121,8 +125,8 @@ async function open(browser, base, qs) {
       } else if (r.list.length === 1 && r.sub !== r.list[0]) bad.push({ hh, bid, single: r.sub, list: r.list });
     }
   }
-  check('[驗收 1–3] 逐棟（白天＋夜裡）：三段在、狀態列五格照順序、入口卡 ≤6 照登記順序、沒有重複的 testid、首頁沒有被蓋住的鈕；只有一個入口時直接是那一頁', !bad.length, { nIn, nOut, bad: bad.slice(0, 6) });
-  check('[驗收 3] 每一棟的狀態列五格 x 座標都一樣', new Set(xs0).size === 1, Array.from(new Set(xs0)));
+  check('[驗收 1–3] 逐棟（白天＋夜裡）：標頭、主體在（UI-D：沒有狀態列、入口卡）；有掌櫃＝圖示環、入口都在環上，沒有掌櫃＝小面板 ≤6 項照順序；沒有重複的 testid、首頁沒有被蓋住的鈕', !bad.length, { nIn, nOut, bad: bad.slice(0, 6) });
+  // UI-D：狀態列拿掉（SPEC-UI-D），「每一棟的狀態列五格 x 座標都一樣」那一條拿掉
   check('[4.4／驗收 2] 每張卡進對的子頁（麵包屑、‹ 首頁、內容都在），子頁裡每顆鈕中心點是它自己、testid 不重複', nSub >= 40 && !bad.some((b) => b.k), { nCard, nSub });
   const actT = Object.fromEntries(Object.keys(acts).map((k) => [k, Array.from(acts[k])]));
   check('[6.6] 工作台卡掛舊的 testid（藥爐 btn-open-furnace、鍛爐 btn-open-forge、皮架 btn-open-leather、符案 btn-open-fu、灶 inn-stove）；骰坊三張卡掛 casino-*；den 的行會卡', JSON.stringify(actT['bench:yao']) === '["btn-open-furnace"]' && JSON.stringify(actT['bench:peng']) === '["inn-stove"]' && JSON.stringify(actT['bench:fu']) === '["btn-open-fu"]' && JSON.stringify(actT['game:bj']) === '["casino-table"]' && JSON.stringify(actT.guild) === '["bp-card-guild"]', actT);
@@ -133,16 +137,17 @@ async function open(browser, base, qs) {
   for (const bid of ['hy_market', 'hy_inn', 'yz_tea', 'sg_tent', 'fz06_1', 'yk08_1', 'yk08_0', 'hy_smith', 'px_quarter', 'hy_leather', 'hy_board', 'hy_shrine', 'zx_shrine', 'dy_tower', 'px_drill', 'yc_nest', 'px_medic', 'zx_dawn', 'luzhang_0', 'duanluwo_0', 'houxiang_1']) E[bid] = await ev(page, `go('${bid}', 4, 10); return { list: BP.entries(), sub: sub() };`);
   for (const bid of ['hx_dice', 'houxiang_4']) E[bid] = await ev(page, `go('${bid}', 4, 22); return { list: BP.entries(), sub: sub() };`);
   const L = (b) => E[b].list.join();
-  check('[5.2] market：天星分號＝買賣、暗處；礦戶收料（小攤只有買賣）直接是買賣', L('hy_market') === 'shop,dark' && L('yk08_0') === 'shop' && E.yk08_0.sub === 'shop', [E.hy_market, E.yk08_0]);
-  check('[5.2] market 黑市：牙行沒到門檻只有暗處（偵察）→ 直接開暗處', L('houxiang_1') === 'dark' && E.houxiang_1.sub === 'dark', E.houxiang_1);
+  // UI-D：只有一個入口也不直接開那一頁（有掌櫃＝首頁是圖示環；沒有掌櫃的還有行會、地方、官府，出小面板）：下面「直接是／直接開」改成首頁
+  check('[5.2] market：天星分號＝買賣、暗處；礦戶收料（小攤只有買賣，UI-D：首頁是掌櫃的環）', L('hy_market') === 'shop,dark' && L('yk08_0') === 'shop' && E.yk08_0.sub === 'home', [E.hy_market, E.yk08_0]);
+  check('[5.2] market 黑市：牙行沒到門檻只有暗處（偵察）（UI-D：首頁是掌櫃的環）', L('houxiang_1') === 'dark' && E.houxiang_1.sub === 'home', E.houxiang_1);
   check('[5.2] inn＝住宿、打聽、灶；tea＝住宿、打聽', L('hy_inn') === 'stay,hear,bench:peng' && L('yz_tea') === 'stay,hear', [E.hy_inn, E.yz_tea]);
-  check('[5.2] bone：撿骨師＝買賣、住宿；水寨竹樓＝住宿、學藝；礦戶矮屋只有住宿 → 直接是借宿', L('sg_tent') === 'shop,stay' && L('fz06_1') === 'stay,learn' && L('yk08_1') === 'stay' && E.yk08_1.sub === 'stay', [E.sg_tent, E.fz06_1, E.yk08_1]);
+  check('[5.2] bone：撿骨師＝買賣、住宿；水寨竹樓＝住宿、學藝；礦戶矮屋只有住宿（UI-D：首頁是掌櫃的環）', L('sg_tent') === 'shop,stay' && L('fz06_1') === 'stay,learn' && L('yk08_1') === 'stay' && E.yk08_1.sub === 'home', [E.sg_tent, E.fz06_1, E.yk08_1]);
   check('[5.2] smith：石記鐵鋪＝買賣、鍛爐、暗處；軍需帳沒有鍛爐；leather＝買賣、皮架', L('hy_smith') === 'shop,bench:duan,dark' && !/bench/.test(L('px_quarter')) && L('hy_leather') === 'shop,bench:pi', [E.hy_smith, E.px_quarter, E.hy_leather]);
-  check('[5.2] board 只有委託 → 不出首頁；tower 只有遠望、drill 只有操練 → 直接開', L('hy_board') === 'quest' && E.hy_board.sub === 'quest' && E.dy_tower.sub === 'look' && E.px_drill.sub === 'drill', [E.hy_board, E.dy_tower, E.px_drill]);
-  check('[5.2] shrine：窯神廟＝祭祀、買賣、符案；鎮西神龕只有祭祀', L('hy_shrine') === 'pray,shop,bench:fu' && L('zx_shrine') === 'pray' && E.zx_shrine.sub === 'pray', [E.hy_shrine, E.zx_shrine]);
+  check('[5.2] board 只有委託、tower 只有遠望、drill 只有操練（UI-D：告示榜、望樓出小面板，操練場是掌櫃的環）', L('hy_board') === 'quest' && E.hy_board.sub === 'home' && L('dy_tower') === 'look' && E.dy_tower.sub === 'home' && L('px_drill') === 'drill' && E.px_drill.sub === 'home', [E.hy_board, E.dy_tower, E.px_drill]);
+  check('[5.2] shrine：窯神廟＝祭祀、買賣、符案；鎮西神龕只有祭祀', L('hy_shrine') === 'pray,shop,bench:fu' && L('zx_shrine') === 'pray' && E.zx_shrine.sub === 'home', [E.hy_shrine, E.zx_shrine]);
   check('[5.2] crow＝打聽（回報、問天、辨傳聞）、學藝（鴉影）', L('yc_nest') === 'hear,learn', E.yc_nest);
   check('[5.2] medic（傷兵帳、鎮西破曉分營）＝治傷、藥爐、住宿', L('px_medic') === 'heal,bench:yao,stay' && L('zx_dawn') === 'heal,bench:yao,stay', [E.px_medic, E.zx_dawn]);
-  check('[5.2] dice（夜裡）＝牌桌、搖錢匣、鬥坑、暗處；qinglou（九尾樓）只有一頁', L('hx_dice') === 'game:bj,game:slot,game:pit,dark' && L('houxiang_4') === 'ql' && E.houxiang_4.sub === 'ql', [E.hx_dice, E.houxiang_4]);
+  check('[5.2] dice（夜裡）＝牌桌、搖錢匣、鬥坑、暗處；qinglou（九尾樓）只有一頁', L('hx_dice') === 'game:bj,game:slot,game:pit,dark' && L('houxiang_4') === 'ql' && E.houxiang_4.sub === 'home', [E.hx_dice, E.houxiang_4]);
   check('[4.2] den（守路棚、幫主屋）沒有自己的入口：行會、動靜做成卡（DEV-WILD-a：幫主屋另開「買賣」卡，沒引薦也能賣獸皮獸肉）', L('luzhang_0') === 'guild,dyn' && L('duanluwo_0') === 'shop,guild,dyn', [E.luzhang_0, E.duanluwo_0]);
 
   // 每種類型一張首頁截圖
@@ -155,10 +160,12 @@ async function open(browser, base, qs) {
   }
 
   // ================= 卡上的說明與捷徑 =================
-  const sm = await ev(page, `go('hy_smith', 5, 10); const c = q('btn-open-forge'); return { dis: c.disabled, d: c.querySelector('.bpd').textContent, key: document.querySelector('.bpkeys').textContent };`);
-  check('[6.5] 鍛爐卡：還沒入洪爐會反灰，原因寫在最前面（卡上看得到）', sm.dis && /^要洪爐會匠徒以上/.test(sm.d), sm);
-  const inn = await ev(page, `go('hy_inn', 5, 10); give('wood', 0); const w0 = G.countItem('wood'); q('inn-wood').click(); return { w0, w1: G.countItem('wood'), stove: !q('inn-stove').disabled };`);
-  check('[5.1] 客棧的灶卡旁邊是「買柴」（inn-wood，同一個 svc）：點了多一根柴', inn.w1 === inn.w0 + 1 && inn.stove, inn);
+  // UI-D：鍛爐在掌櫃環的「服務」：停用＝aria-disabled，原因寫在 hover（data-hov）最前面
+  const sm = await ev(page, `go('hy_smith', 5, 10); TK.act('lv:svc'); const c = q('btn-open-forge'); return { dis: c.getAttribute('aria-disabled') === 'true', d: c.getAttribute('data-hov') };`);
+  check('[6.5] 鍛爐卡：還沒入洪爐會反灰，原因寫在最前面（環上 hover 看得到）', sm.dis && /^鍛爐：要洪爐會匠徒以上/.test(sm.d), sm);
+  // UI-D：「買柴」inn-wood 搬進住宿子頁
+  const inn = await ev(page, `go('hy_inn', 5, 10); give('wood', 0); const w0 = G.countItem('wood'); BP.go('stay'); q('inn-wood').click(); const w1 = G.countItem('wood'); BP.go(null); TK.act('lv:svc'); return { w0, w1, stove: !!q('inn-stove') && q('inn-stove').getAttribute('aria-disabled') !== 'true' };`);
+  check('[5.1] 客棧的「買柴」（inn-wood，同一個 svc；UI-D 搬進住宿子頁）：點了多一根柴；灶能用', inn.w1 === inn.w0 + 1 && inn.stove, inn);
   await click(page, 'inn-stove');
   const stove = await ev(page, `return { ov: S.overlay };`);
   check('[6.6] 灶卡＝原本的 inn-stove：打開烹食（S.overlay＝cook）', stove.ov === 'cook', stove);
@@ -167,8 +174,8 @@ async function open(browser, base, qs) {
   // ================= 行會、官府、地方搬進面板 =================
   await ui(page, `go('hy_apoth', 6, 10); give('herb_zx', 6)`);
   await click(page, 'route-open-xuanhu');
-  const g1 = await ev(page, `const ov = document.querySelector('.overlay'); return { ov: S.overlay, cls: ov && ov.className, tid: ov && ov.getAttribute('data-testid'), crumb: q('bp-crumb') && q('bp-crumb').textContent, title: q('route-title') && q('route-title').textContent, join: !!q('route-join'), head: !!q('bld-name'), stat: !!q('bp-stat'), home: !!q('bp-home'), dup: dups(), cov: cover() };`);
-  check('[4.3／4.4] 狀態列的行會格（route-open-xuanhu）＝面板裡的行會子頁：標頭與狀態列留著，麵包屑「› 行會」，內容就是原本的（入會、階級、差事）', g1.ov === 'route' && /bpov/.test(g1.cls) && g1.tid === 'overlay-route' && g1.crumb === '› 行會' && /懸壺社/.test(g1.title) && g1.join && g1.head && g1.stat && g1.home && !g1.dup.length && !g1.cov.length, g1);
+  const g1 = await ev(page, `const ov = document.querySelector('.overlay'); return { ov: S.overlay, cls: ov && ov.className, tid: ov && ov.getAttribute('data-testid'), crumb: q('bp-crumb') && q('bp-crumb').textContent, title: q('route-title') && q('route-title').textContent, join: !!q('route-join'), head: !!q('bld-name'), home: !!q('bp-home'), dup: dups(), cov: cover() };`);
+  check('[4.3／4.4] 行會（route-open-xuanhu，UI-D：在掌櫃環的「服務」）＝面板裡的行會子頁：標頭留著（狀態列拿掉），麵包屑「› 行會」，內容就是原本的（入會、階級、差事）', g1.ov === 'route' && /bpov/.test(g1.cls) && g1.tid === 'overlay-route' && g1.crumb === '› 行會' && /懸壺社/.test(g1.title) && g1.join && g1.head && g1.home && !g1.dup.length && !g1.cov.length, g1);
   await shot(page, 'devui2d-20-guild-sub.jpg');
   await click(page, 'route-join');
   const g2 = await ev(page, `return { ov: S.overlay, confirm: !!q('route-confirm') };`);
@@ -178,12 +185,13 @@ async function open(browser, base, qs) {
   check('[4.4] Esc：行會子頁 → 首頁（不離開建築）', !g3.ov && g3.sub === 'home' && g3.tab === 'hy_apoth', g3);
   await ui(page, `go('hy_board', 6, 10); S.wanted.wang = Object.assign(S.wanted.wang || {}, { w: 2, tier: 1, charges: ['steal'] })`);
   await click(page, 'btn-law');
-  const l1 = await ev(page, `const ov = document.querySelector('.overlay'); return { ov: S.overlay, cls: ov && ov.className, crumb: q('bp-crumb') && q('bp-crumb').textContent, title: !!q('law-title'), acts: Array.from(document.querySelectorAll('[data-testid^="law-law_"]')).map((e) => e.getAttribute('data-testid')), red: q('btn-law').classList.contains('red'), cov: cover() };`);
-  check('[4.3] 官府格（btn-law）＝面板裡的官府子頁：這棟能辦的（繳罰金、自首）在最上面，下面是善惡與通緝；被通緝時格子字變紅', l1.ov === 'law' && /bpov/.test(l1.cls) && l1.crumb === '› 官府' && l1.title && l1.acts.includes('law-law_fine') && l1.red && !l1.cov.length, l1);
+  const l1 = await ev(page, `const ov = document.querySelector('.overlay'); return { ov: S.overlay, cls: ov && ov.className, crumb: q('bp-crumb') && q('bp-crumb').textContent, title: !!q('law-title'), acts: Array.from(document.querySelectorAll('[data-testid^="law-law_"]')).map((e) => e.getAttribute('data-testid')), cov: cover() };`);
+  // UI-D：狀態列拿掉，「被通緝時官府格字變紅」那一半拿掉（SPEC-UI-D）；官府在小面板上
+  check('[4.3] 官府（btn-law，小面板）＝面板裡的官府子頁：這棟能辦的（繳罰金、自首）在最上面，下面是善惡與通緝', l1.ov === 'law' && /bpov/.test(l1.cls) && l1.crumb === '› 官府' && l1.title && l1.acts.includes('law-law_fine') && !l1.cov.length, l1);
   await shot(page, 'devui2d-21-board-law-sub.jpg');
   await click(page, 'bp-home');
   const l2 = await ev(page, `return { ov: S.overlay, sub: sub() };`);
-  check('[4.4] 官府子頁的「‹ 首頁」回到委託單（委託是唯一入口）', !l2.ov && l2.sub === 'quest', l2);
+  check('[4.4] 官府子頁的「‹ 首頁」回到首頁（UI-D：告示榜的小面板）', !l2.ov && l2.sub === 'home', l2);
   await ui(page, `S.wanted.wang.w = 0; S.wanted.wang.tier = 0; S.wanted.wang.charges = []`);
   await shot(page, 'devui2d-22-board-quest.jpg');
   await click(page, 'bp-st-place');
@@ -209,18 +217,19 @@ async function open(browser, base, qs) {
   const x1 = await ev(page, `return { ov: S.overlay };`);
   check('[5.2] 骰坊（夜裡）牌桌卡＝原本的 casino-table：開湊廿一', x1.ov === 'casino_bj', x1);
   await ui(page, `G.setOverlay(null)`);
-  const x2 = await ev(page, `go('hx_dice', 6, 10); return { off: Array.from(document.querySelectorAll('.bpcard')).filter((c) => c.disabled).map((c) => c.getAttribute('data-bpk')), shut: q('shop-shut') && q('shop-shut').textContent, note: q('casino-table').textContent };`);
-  check('[4.8] 骰坊白天不開：牌桌、搖錢匣、鬥坑三張反灰寫開門時間；暗處（黑水的帳）照舊能按', JSON.stringify(x2.off) === '["game:bj","game:slot","game:pit"]' && /20:00 開門/.test(x2.shut) && /20:00 開門/.test(x2.note), x2);
+  // UI-D：三張在掌櫃環的「服務」：反灰＝aria-disabled，開門時間寫在 hover
+  const x2 = await ev(page, `go('hx_dice', 6, 10); TK.act('lv:svc'); return { off: ents().filter((c) => c.off).map((c) => c.id), shut: q('shop-shut') && q('shop-shut').textContent, note: q('casino-table').getAttribute('data-hov'), dis: q('casino-table').getAttribute('aria-disabled') === 'true' };`);
+  check('[4.8] 骰坊白天不開：牌桌、搖錢匣、鬥坑三張反灰寫開門時間；暗處（黑水的帳）照舊能按', JSON.stringify(x2.off) === '["game:bj","game:slot","game:pit"]' && /20:00 開門/.test(x2.shut) && /20:00 開門/.test(x2.note) && x2.dis, x2);
   await shot(page, 'devui2d-25-dice-shut.jpg');
-  const ql = await ev(page, `go('houxiang_4', 6, 22); const s0 = S.silver; q('ql-ask').click(); return { sub: sub(), spent: s0 - S.silver, ask: !!q('ql-ask') };`);
-  check('[5.2] 九尾樓（夜裡）直接是樓裡那一頁，打聽照舊（ql-ask 花錢）', ql.sub === 'ql' && ql.spent > 0, ql);
+  const ql = await ev(page, `go('houxiang_4', 6, 22); const s0 = S.silver; BP.go('ql'); q('ql-ask').click(); return { sub: sub(), spent: s0 - S.silver, ask: !!q('ql-ask') };`);
+  check('[5.2] 九尾樓（夜裡）：樓裡那一頁（UI-D：從掌櫃環的「服務」進），打聽照舊（ql-ask 花錢）', ql.sub === 'ql' && ql.spent > 0, ql);
   await shot(page, 'devui2d-26-houxiang_4.jpg');
   const hx0 = await ev(page, `go('houxiang_0', 6, 22); return { tab: S.townTab };`);
   check('[4.8] 鬼市（沒引薦）擋在門外：不進面板', !hx0.tab, hx0);
 
   // ================= 軍醫類：藥爐卡開工作台、快煉列不在 =================
   await ui(page, `go('px_medic', 7, 10)`);
-  const m1 = await ev(page, `return { strip: !!q('furnace-strip'), card: q('btn-open-furnace') && q('btn-open-furnace').classList.contains('bpcard') };`);
+  const m1 = await ev(page, `TK.act('lv:svc'); const r = { strip: !!q('furnace-strip'), card: !!q('btn-open-furnace') && q('btn-open-furnace').classList.contains('rgb') }; TK.act('lv:svc'); return r;`); // UI-D：藥爐卡在掌櫃環的「服務」
   await click(page, 'btn-open-furnace');
   const m2 = await ev(page, `return { ov: S.overlay, bench: !!document.querySelector('.overlay.bench'), crumb: q('bp-crumb') && q('bp-crumb').textContent, strip: !!q('furnace-strip'), brew: document.querySelectorAll('[data-testid=btn-brew]').length };`);
   check('[6.6] 傷兵帳：快煉列拿掉；藥爐卡（btn-open-furnace）開整頁工作台（UI2-b），麵包屑「› 藥爐」', !m1.strip && m1.card && m2.ov === 'furnace' && m2.bench && m2.crumb === '› 藥爐' && !m2.strip && m2.brew === 1, { m1, m2 });
@@ -231,25 +240,24 @@ async function open(browser, base, qs) {
   check('[5.1] 傷兵帳的治傷子頁＝治傷、清除侵蝕、看診', m3.sub === 'heal' && m3.tids.length === 3, m3);
 
   // ================= 對話面板打開時沒有重複的 testid =================
+  // UI-D：對話面板換成掌櫃的圖示環（告示榜沒有掌櫃、不出環）；每一層打開時中欄都沒有重複的 testid
   const tk = [];
   for (const bid of ['hy_apoth', 'hy_board', 'hy_inn', 'hx_dice', 'luzhang_0']) {
-    await ev(page, `go('${bid}', 8, ${bid === 'hx_dice' ? 22 : 10}); return 1;`);
-    await click(page, 'btn-talk');
-    tk.push(await ev(page, `return { bid: '${bid}', open: !!q('talk-panel'), dup: dups(), talk: document.querySelectorAll('[data-testid=btn-talk]').length };`));
-    await ui(page, `TK.act('close')`);
+    tk.push(await ev(page, `go('${bid}', 8, ${bid === 'hx_dice' ? 22 : 10}); const o = { bid: '${bid}', open: !!q('ring'), dup: dups(), talk: document.querySelectorAll('[data-testid=ring-talk]').length };
+      if (o.open) ['talk', 'tip', 'trade', 'svc', 'hand'].forEach((lv) => { TK.act('lv:' + lv); o.dup = o.dup.concat(dups()); TK.act('lv:' + lv); }); return o;`));
   }
-  check('[UI2-c 交接] 對話面板打開時：中欄沒有重複的 testid（btn-talk、打點只在面板裡一份）', tk.every((x) => x.open && !x.dup.length && x.talk === 1), tk);
-  await ev(page, `go('hy_apoth', 8, 10); return 1;`); await click(page, 'btn-talk');
+  check('[UI2-c 交接] 環打開時（每一層）：中欄沒有重複的 testid（對話只在環上一份）', tk.every((x) => (x.bid === 'hy_board' ? !x.open : x.open && x.talk === 1) && !x.dup.length), tk);
+  await ev(page, `go('hy_apoth', 8, 10); TK.act('lv:talk'); return 1;`);
   await shot(page, 'devui2d-28-talk-open.jpg');
-  await ui(page, `TK.act('close')`);
 
   // ================= 門路的「看見按鈕」：偷東西要點開暗處才算 =================
   const gd = await ev(page, `go('hy_market', 9, 10); K.commit(); const before = !!S.guide.h.an_steal; BP.go('dark'); K.commit(); return { before, after: !!S.guide.h.an_steal, from: S.guide.h.an_steal && S.guide.h.an_steal[1] };`);
   check('[定案二十 10] 門路 an_steal（偷東西）：進門不算看見，點開暗處才算', !gd.before && gd.after && gd.from === 'see', gd);
 
   // ================= 打烊（4.8，定案二十 11）=================
-  const sh = await ev(page, `go('hy_inn', 9, 23.5); const C = Array.from(document.querySelectorAll('.bpcard')); return { shut: !G.isOpen(S.townTab, S.t), off: C.filter((c) => c.disabled).map((c) => c.getAttribute('data-bpk')), talk: !q('btn-talk').disabled };`);
-  const sh2 = await ev(page, `go('hy_smith', 9, 22); const C = Array.from(document.querySelectorAll('.bpcard')); return { shut: !G.isOpen(S.townTab, S.t), off: C.filter((c) => c.disabled).map((c) => c.getAttribute('data-bpk')), on: C.filter((c) => !c.disabled).map((c) => c.getAttribute('data-bpk')), tag: q('shop-shut') && q('shop-shut').textContent };`);
+  // UI-D：入口卡換成 BP.cards（環上、小面板上掛的那幾項）
+  const sh = await ev(page, `go('hy_inn', 9, 23.5); const C = ents(); return { shut: !G.isOpen(S.townTab, S.t), off: C.filter((c) => c.off).map((c) => c.id), talk: !!q('ring-talk') };`);
+  const sh2 = await ev(page, `go('hy_smith', 9, 22); const C = ents(); return { shut: !G.isOpen(S.townTab, S.t), off: C.filter((c) => c.off).map((c) => c.id), on: C.filter((c) => !c.off).map((c) => c.id), tag: q('shop-shut') && q('shop-shut').textContent };`);
   check('[4.8／二十 11] 打烊：原本打烊時按不了的卡反灰（買賣、鍛爐），暗處照舊；標頭寫開門時間', sh2.shut && sh2.off.includes('shop') && sh2.on.includes('dark') && /開門/.test(sh2.tag), { sh, sh2 });
   await shot(page, 'devui2d-29-smith-shut.jpg');
 
@@ -261,23 +269,25 @@ async function open(browser, base, qs) {
   const HEARD = `return Object.keys(S.guide.h).sort();`;
   // DEV-FOLK2：多了 32 個職位（沒有姓名的人改成有名字的人），整個 state 裡的 S.world.np（seats、各鎮 latent、next）、S.world.people、S.world.chron（與存檔的人名冊）跟著變，期望值重錄；
   // 把這三塊拿掉之後跟改之前（cc8d8e3）逐位一樣（九尾樓那一件另有 S.world.renlu.qlw 的 pid 往後挪 32）
+  // UI-D：買賣卡拆掉，從掌櫃環的「交易」進買賣（ring-trade＝原本那張卡的 data-a）；其餘的卡在環的「服務」或小面板（tap 會走過去）
+  // UI-D：期望值重錄。跟 UI-D 前逐項比過：只差行囊補成 25 格、換包囊那行日誌（「14 格」→「行囊負重上限 +12」）、S.hand 不再由右上「對路人下手」鈕順手建出來（連帶物件鍵的順序）
   const CASES = [ // [類型, 建築, 時, 準備, 要點的（卡）, 要點的鈕, 舊面板記下的指紋]
-    ['market', 'hy_market', 10, '', ['bp-card-shop'], ['shop-0', 'btn-buy'], '177389df:67980'],
-    ['bone', 'sg_tent', 10, '', ['bp-card-stay'], ['svc-lodge'], 'b049923d:68320'],
-    ['apoth', 'dy_apoth', 10, '', ['bp-card-shop'], ['shop-0', 'btn-buy'], 'f0f94386:70007'],
-    ['medic', 'px_medic', 10, 'S.hp = Math.max(1, S.hp - 20)', ['bp-card-heal'], ['svc-heal'], '32aa4570:70398'],
-    ['smith', 'dy_smith', 10, '', ['bp-card-shop'], ['shop-1', 'btn-buy'], '6703f01c:70522'],
-    ['leather', 'hy_leather', 10, '', ['bp-card-shop'], ['shop-0', 'btn-buy'], 'f5c4926a:70776'],
-    ['inn', 'hy_inn', 20, '', ['bp-card-stay'], ['inn-rest'], 'ecc4c06e:72171'],
-    ['tea', 'yz_tea', 10, 'S.fatigue = 40', ['bp-card-stay'], ['svc-tea'], '30b57af0:72393'],
-    ['board', 'hy_board', 10, '', [], ['@bounty'], 'cc3a2738:72545'],
-    ['shrine', 'hy_shrine', 10, 'give("incense", 1)', ['bp-card-pray'], ['svc-offer'], '30176a51:72745'],
-    ['tower', 'dy_tower', 10, '', [], ['svc-look'], '8f2efccc:72853'],
-    ['drill', 'px_drill', 10, '', [], ['drill-dao'], '4df207ee:73008'],
-    ['crow', 'yc_nest', 10, 'S.codex.push(Object.keys(G.LORE().CODEX).find((k) => !S.codex.includes(k)))', ['bp-card-hear'], ['svc-report'], '33545e39:73397'],
-    ['dice', 'hx_dice', 22, '', [], ['casino-slot'], 'e858dc3a:73727'],
-    ['den', 'luzhang_0', 10, '', [], ['bp-card-guild'], '3e280543:73863'],
-    ['qinglou', 'houxiang_4', 22, '', [], ['ql-ask'], 'a161c337:74804'],
+    ['market', 'hy_market', 10, '', ['ring-trade'], ['shop-0', 'btn-buy'], 'c143db22:67942'],
+    ['bone', 'sg_tent', 10, '', ['bp-card-stay'], ['svc-lodge'], '7a64c0c3:68283'],
+    ['apoth', 'dy_apoth', 10, '', ['ring-trade'], ['shop-0', 'btn-buy'], '9462f803:69970'],
+    ['medic', 'px_medic', 10, 'S.hp = Math.max(1, S.hp - 20)', ['bp-card-heal'], ['svc-heal'], 'a215f464:70360'],
+    ['smith', 'dy_smith', 10, '', ['ring-trade'], ['shop-1', 'btn-buy'], '478ee7cb:70485'],
+    ['leather', 'hy_leather', 10, '', ['ring-trade'], ['shop-0', 'btn-buy'], '24e218bb:70738'],
+    ['inn', 'hy_inn', 20, '', ['bp-card-stay'], ['inn-rest'], '254fa191:72133'],
+    ['tea', 'yz_tea', 10, 'S.fatigue = 40', ['bp-card-stay'], ['svc-tea'], '94eceef1:72355'],
+    ['board', 'hy_board', 10, '', [], ['@bounty'], '13586641:72507'],
+    ['shrine', 'hy_shrine', 10, 'give("incense", 1)', ['bp-card-pray'], ['svc-offer'], '1c304cda:72707'],
+    ['tower', 'dy_tower', 10, '', [], ['svc-look'], '90107695:72816'],
+    ['drill', 'px_drill', 10, '', [], ['drill-dao'], '24dc4952:72970'],
+    ['crow', 'yc_nest', 10, 'S.codex.push(Object.keys(G.LORE().CODEX).find((k) => !S.codex.includes(k)))', ['bp-card-hear'], ['svc-report'], 'b877251c:73359'],
+    ['dice', 'hx_dice', 22, '', [], ['casino-slot'], '3eb5f3f5:73687'],
+    ['den', 'luzhang_0', 10, '', [], ['bp-card-guild'], '2ab4eb1e:73924'],
+    ['qinglou', 'houxiang_4', 22, '', [], ['ql-ask'], '8000f1fe:74865'],
   ];
   // 合併 v2 那條線（拿掉說書人、乞兒；S.listed 多記裝備列）以後存檔變了，舊面板已拿掉無法再算：CASES 最後一欄的期望值重錄，只防之後的回歸
   const same = [];
@@ -285,7 +295,7 @@ async function open(browser, base, qs) {
     await ev(pNew, `G.setOverlay(null); go('${bid}', 10, ${hh}); ${prep}; K.commit(); return 1;`);
     for (const t of cardsNew) await click(pNew, t);
     for (const t of both) {
-      if (t === '@bounty') { const id = await ev(pNew, `return Array.from(document.querySelectorAll('[data-testid^="bounty-"]')).map((e) => e.getAttribute('data-testid'))[0];`); await click(pNew, id); continue; }
+      if (t === '@bounty') { const id = await ev(pNew, `BP.go('quest'); return Array.from(document.querySelectorAll('[data-testid^="bounty-"]')).map((e) => e.getAttribute('data-testid'))[0];`); await click(pNew, id); continue; }
       await click(pNew, t);
     }
     const fp = HREC(await ev(pNew, SNAP));

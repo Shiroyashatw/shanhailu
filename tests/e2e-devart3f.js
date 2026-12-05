@@ -171,7 +171,7 @@ const stateSig = (page) => page.evaluate(() => JSON.stringify(window.SHL.state))
   await pg.evaluate(() => { window.SHL.state.wanted = {}; window.SHL._k.emit(); });
   // 後巷的按鈕不在（沒有這條路）＝沒有巷口、示意圖沒有那一塊
   await at(pg, 'duyin', 10, 'clear', 1); await pg.waitForTimeout(40);
-  const gone = await pg.evaluate(() => { const B = window.SHL_BLACK, f = B.townHtml; B.townHtml = (st) => f(st).replace(/<button[^>]*data-testid="black-alley"[^>]*>.*?<\/button>/, ''); window.SHL._k.emit(); const s = window.SHL_LOCAL3D._exit.state(); const o = { btn: !!document.querySelector('[data-testid=black-alley]'), dom: !!document.querySelector('[data-testid=exit-houxiang]'), shown: s.exits[0].shown, map: s.map.map((m) => m.id) }; B.townHtml = f; window.SHL._k.emit(); return o; });
+  const gone = await pg.evaluate(() => { const B = window.SHL_BLACK, f = B.townHtml; B.townHtml = (st) => f(st).replace(/<(button|div)[^>]*data-testid="black-alley"[^>]*>.*?<\/\1>/, ''); window.SHL._k.emit(); const s = window.SHL_LOCAL3D._exit.state(); const o = { btn: !!document.querySelector('[data-testid=black-alley]'), dom: !!document.querySelector('[data-testid=exit-houxiang]'), shown: s.exits[0].shown, map: s.map.map((m) => m.id) }; B.townHtml = f; window.SHL._k.emit(); return o; });
   check('沒有「進後巷」那顆按鈕時：不畫巷口、沒有點擊框、示意圖沒有後巷那一塊（條件全照原本的按鈕）', !gone.btn && !gone.dom && !gone.shown && gone.map.join() === 'duyin', gone);
   // 東出西進（fx=0：直接換，主角站在進來的那一邊）
   const x1 = await center(pg, 'exit-houxiang'); await pg.mouse.click(x1[0], x1[1]); await pg.waitForTimeout(60);
@@ -217,8 +217,8 @@ const stateSig = (page) => page.evaluate(() => JSON.stringify(window.SHL.state))
   const sig = async (how) => {
     const p = await ctx.newPage(); watch(p); await open(p, root + '&art=3' + (how === 'btn' ? '&fx=0' : ''));
     await at(p, 'duyin', 21, 'clear', 1); await p.waitForTimeout(300);
-    const go = async (tid, xt) => { if (how === 'btn') await p.click('[data-testid=' + tid + ']'); else { const c = await center(p, xt); await p.mouse.click(c[0], c[1]); } for (let i = 0; i < 80 && await p.evaluate(() => window.SHL_LOCAL3D.walking() || window.SHL_LOCAL3D.hold()); i++) await p.waitForTimeout(25); };
-    await go('black-alley', 'exit-houxiang'); const a = await stateSig(p);
+    const go = async (tid, xt) => { if (how === 'btn') await p.$eval('[data-testid=' + tid + ']', (e) => e.click()); else { const c = await center(p, xt); await p.mouse.click(c[0], c[1]); } for (let i = 0; i < 80 && await p.evaluate(() => window.SHL_LOCAL3D.walking() || window.SHL_LOCAL3D.hold()); i++) await p.waitForTimeout(25); };
+    await go('black-alley', 'exit-houxiang'); const a = await stateSig(p);   // UI-D：「後巷」改成平面圖左下的門（div.bld.door），斜視角示意圖蓋在上面，照原本的 data-a 直接點那個元素
     await go('black-street', 'exit-duyin'); const b = await stateSig(p);
     await p.close(); return [a, b];
   };

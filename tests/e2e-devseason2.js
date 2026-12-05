@@ -189,6 +189,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     const full = SF.streetBtns('np_refugee'); const off = SF.streetBtns('np_miner'), offAman = SF.streetBtns('np_aman'); S.street = null; S.say = null; return { st0, btn: /btn-sf-alms/.test(btn), paid, full: /disabled/.test(full), off, offAman };`);
   check('[8.2] 歲除施捨：街上難民有「施捨」、1 兩一次、同一晚最多 2 次；老礦工沒有；乞兒拿掉了也沒有', a7h.st0 === 'np_refugee' && a7h.btn && a7h.paid === 2 && a7h.full && a7h.off === '' && a7h.offAman === '', a7h);
   await ev(page, `town('duyin', null, T(3, 30, 1100)); G.streetTalk('np_refugee'); K.commit(); return true;`);
+  await ev(page, `window.SHL_TALK.act('lv:tip'); return true;`); // UI-D：施捨在街上圖示環「對話→打點」那一層
   const a7h2 = await page.evaluate(() => !!document.querySelector('[data-testid=btn-sf-alms]'));
   check('[8.2] 歲除夜街上：難民的對話框有施捨鈕', a7h2, a7h2);
   await ev(page, `S.street = null; S.say = null; town('huiyao', 'hy_inn', T(3, 30, 1100)); K.commit(); return true;`);

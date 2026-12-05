@@ -87,10 +87,12 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   await page0.close();
 
   // ================= 2. 學術：師承與殘頁（8.4） =================
-  const v2 = await ev(page, `town(); S.street = 'np_miner'; K.emit(); const r = { noBtn: !document.querySelector('[data-testid=mg-learn-zhuhuo]') };
+  // UI-D：點人開圖示環，學術在「對話 › 打點」那一層（可能分頁）
+  const v2 = await ev(page, `const TK = window.SHL_TALK, inTip = (tid) => { TK.act('lv:tip'); let ok = false; for (let i = 0; i < 6 && !ok; i++) { ok = !!document.querySelector('[data-testid="' + tid + '"]'); if (ok || !document.querySelector('[data-testid=ring-more]')) break; TK.act('page'); } TK.act('close'); return ok; };
+    town(); S.street = 'np_miner'; K.emit(); const r = { noBtn: !inTip('mg-learn-zhuhuo') };
     S.silver = 100; r.no = MG.teach('np_miner', 'zhuhuo'); r.noSpell = !S.spells;
     const RT = window.SHL_ROUTE, rk = RT.rankOf; RT.rankOf = (f) => (f === 'yaobang' ? 1 : rk(f));
-    S.street = 'np_miner'; K.emit(); r.btn = !!document.querySelector('[data-testid=mg-learn-zhuhuo]'); r.yes = MG.teach('np_miner', 'zhuhuo'); RT.rankOf = rk; r.silver = S.silver; r.spells = S.spells.join(); r.qi = S.qi; r.max = MG.maxQi(); S.street = null;
+    S.street = 'np_miner'; K.emit(); r.btn = inTip('mg-learn-zhuhuo'); r.yes = MG.teach('np_miner', 'zhuhuo'); RT.rankOf = rk; r.silver = S.silver; r.spells = S.spells.join(); r.qi = S.qi; r.max = MG.maxQi(); S.street = null;
     K.addItem({ k: 'page_zhuhuo', n: 1 }); const i = S.pack.findIndex((x) => x && x.k === 'page_zhuhuo'); r.again = G.useItem(i); r.kept = G.countItem('page_zhuhuo');
     return r;`);
   check('[2] 老礦工教祝火：沒有窯幫把頭時不出鈕、學不到；把頭出鈕、付 20 兩學會', v2.noBtn && v2.btn && v2.no === false && v2.noSpell && v2.yes === true && v2.silver === 80 && v2.spells === 'zhuhuo', v2);

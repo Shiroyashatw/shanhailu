@@ -8,11 +8,13 @@
 .bn-ttl { font-family: var(--serif); font-size: 16px; color: var(--gold); letter-spacing: 1px; white-space: nowrap; }
 .overlay.bench h2.bn-ttl { margin: 0; font-size: 16px; display: flex; align-items: center; gap: 10px; min-width: 0; overflow: hidden; }
 .bn-sub { font-family: "SHL Sans", "Noto Sans TC", sans-serif; letter-spacing: 0; font-weight: 400; font-size: 12px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bn-steps { position: absolute; left: 0; top: 29px; width: 784px; height: 16px; display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-3); white-space: nowrap; overflow: hidden; }
-.bn-steps span.ok { color: var(--jade); }
-.bn-steps span.cur { color: #1a1408; background: var(--gold); padding: 0 6px; font-weight: 700; }
-.bn-steps i { font-style: normal; color: var(--ink-3); }
-.bn-steps em { font-style: normal; margin-left: 10px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; }
+.bn-steps { position: absolute; left: 0; top: 26px; width: 784px; height: 24px; display: flex; align-items: center; gap: 8px; white-space: nowrap; overflow: hidden; } /* UI-D：●●○＋問句＋返回／下一步 */
+.bn-steps .bn-dots { font-size: 12px; color: var(--gold); letter-spacing: 2px; }
+.bn-steps b { font-family: var(--serif); font-size: 16px; color: var(--gold); }
+.bn-steps .btn { position: static; height: 22px; min-width: 60px; padding: 0 10px; font-size: 14px; }
+.bn-steps em { font-style: normal; margin-left: 6px; font-size: 14px; color: var(--ink-2); }
+.bnch[data-step="0"] .bn-mats, .bnch[data-step="0"] .bn-side, .bnch[data-step="1"] .bn-recs, .bnch[data-step="1"] .bn-side > :not(.cttl):not(.cchip), .bnch[data-step="2"] .bn-recs, .bnch[data-step="2"] .bn-mats, .bnch[data-step="2"] .bn-side > .cttl, .bnch[data-step="2"] .bn-side > .cchip { display: none; }
+.bnch[data-step="2"] .bn-stage[data-a] { cursor: pointer; }
 .bn-mats { position: absolute; left: 0; top: 50px; width: 172px; height: 240px; overflow-x: hidden; overflow-y: auto; }
 .bn-mats .cell { width: 40px; height: 40px; cursor: pointer; }
 .bn-mats .cttl { width: 168px; overflow: hidden; text-overflow: ellipsis; }

@@ -161,7 +161,7 @@
     gift: { small: '小禮 {n} 兩', big: '大禮 {n} 兩', smallSub: '熟識 +2・十日一次', bigSub: '人情 +1・看他的性子・十日一次',
       smallOk: '{who}收下了你的心意。', bigOk: '{who}掂了掂分量，收下了。這份情他記著。', yanNo: '{who}把禮推了回來：「這個我不能收。」',
       lianNo: '{who}沉下臉把禮退了：「拿回去。」', report: '{who}把你送禮的事報了官。', seen: '送禮的事被旁人看見了。', gap: '才送過不久，再送就難看了。' },
-    expose: { btn: '告發{who}', sub: '成功率 {p}%・他一定知道是你', ok: '告發成立。{who}{to}了。', fail: '查無實據。{who}照樣在任，他記下了這筆帳。',
+    expose: { btn: '告發{who}', sub: '他一定知道是你', ok: '告發成立。{who}{to}了。', fail: '查無實據。{who}照樣在任，他記下了這筆帳。',
       bite: '{who}反咬你一口：說你誣告。', mail: '信已寄往總櫃，十日後有回音。', to: { jail: '下了獄', wanted: '被通緝' }, mailBtn: '寄信告發{who}' },
     dirt: { colleague: '{who}跟你熟了，順口說溜了嘴：{them}手腳不太乾淨。', ledger: '這本帳冊記的是{them}的私帳，數目對不起來。', crowYes: '鴉衛遞來一張紙條：{them}手腳不乾淨。', crowNo: '鴉衛遞來一張紙條：{them}手腳乾淨。', crowBtn: '打聽：{who}', crowSub: '{n} 兩・只問手腳乾不乾淨' },
     rec: { btn: '舉薦{who}', spend: '舉薦{who}・花人情 {n}', sub: '出缺時有機會由他接任', ok: '你向上頭舉薦了{who}。', win: '{who}接任了{seat}。他說這份情記下了。' },

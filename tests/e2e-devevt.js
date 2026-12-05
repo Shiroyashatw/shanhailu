@@ -116,7 +116,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     r.wOmen = (EVT.rumorOf() || {}).w;
     const n0 = S.rumors.length; const ro = EVT.rumorOf(); const rr = EVT.rumor(ro, G._debug.addRumor); r.rumor = { kind: rr.kind, node: rr.node, text: rr.text, again: EVT.rumorOf() };
     S.rumors = S.rumors.filter((x) => x !== rr);
-    S.t = 30 * 1440 + 9 * 60; K.enterNode('huiyao'); G.setTab('hy_board'); G._k.emit();
+    S.t = 30 * 1440 + 9 * 60; K.enterNode('huiyao'); G.setTab('hy_board'); G._k.emit(); window.SHL_BP.go('quest'); // UI-D：鎮衙還有行會／地方／官府卡，先出小面板，照點委託榜那張卡
     r.card = (document.querySelector('[data-testid=evt-board-' + e.id + ']') || {}).textContent || '';
     r.cardFirst = !!document.querySelector('[data-testid=quest-grid] > [data-testid^=evt-board-]:first-child');
     G.setTab(''); G._k.emit(); r.note = (document.querySelector('[data-testid=dyn-note]') || {}).textContent || '';

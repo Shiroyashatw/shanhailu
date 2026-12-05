@@ -23,6 +23,8 @@ window.SHL_BENCH = (function () {
   const tx = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] === undefined ? m : o[k]));
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   let U = null, seen = 0, card = null, PLAY = null, raf = 0, batching = false, prevSlots = null;
+  let STP = { ov: null, i: 0 }, seenOpen = 0;
+  ['openFurnace', 'openCraft'].forEach((k) => { const f = G[k]; if (f) G[k] = function () { seenOpen++; return f.apply(this, arguments); }; }); // 每次打開工作台都從預設那一步開始 // UI-D 方案乙：三步（0 打什麼？｜1 放哪塊料？｜2 就這樣打？）；換一個工作台從預設那一步開始（C3：做得出來停在確認、放了料停在放料）
   const last = () => (K() && K().HOOKS.lastCraft) || null;
 
   // ---------- 這一頁是哪個技能、開不開 ----------
@@ -48,11 +50,13 @@ window.SHL_BENCH = (function () {
     const where = st.src === 'bld' ? st.name : st.sname || st.name || T.station;
     h += '<div class="bn-top"><button class="btn bn-back" data-a="overlay" data-v="' + S.overlay + '" data-testid="bench-close">' + X.home + '<small>Esc</small></button>';
     h += '<h2 class="bn-ttl">' + esc(T.station + '・' + where) + '<span class="bn-sub">' + esc([st.grade ? D.RARITY[st.grade].name : '', st.slots + ' 格', st.mut !== undefined ? '變異' + MUT(st.mut || 0) : '', T.name + ' ' + G.profLv(T.prof), T.dexName + '在「記事」'].filter(Boolean).join('・')) + '</span></h2></div>'; // h2：舊浮層的標題也是 h2（器具名、格數），既有測試照讀
-    // 步驟列：做到哪一步亮到哪
-    const done = { slots: F.total > 0, pick: !!F.pick || F.total > 0 || !!P.recipe, lead: !!F.lead, method: !!F.method, go: false }; // 選圖樣：不選＝自由做，放了料也算過了這一步
-    const cur = BD.steps.findIndex((x) => !done[x.k]);
-    const hint = !st.ok ? tx(X.off, { why: whyOf(st) }) : cur === 0 ? (X.hint0[sk] || '點左邊的材料（或把行囊的東西拖進爐口），或點下面的圖譜自動填料') : BD.steps[cur].k === 'lead' ? '選一種' + T.leadWord : '按「' + T.verb + '」' + (P.mode === 'free' ? '：自由配，做出來是無名的' : '');
-    h += '<div class="bn-steps" data-testid="bench-steps" data-step="' + cur + '">' + BD.steps.map((x, i) => '<span class="' + (i === cur ? 'cur' : i < cur || done[x.k] ? 'ok' : '') + '">' + '①②③④⑤'[i] + x.name + '</span>').join('<i>›</i>') + '<em data-testid="bench-hint">' + esc(hint) + '</em></div>';
+    // 三步（RULES C1–C4、I2）：點表示做到哪（●●○），一步一問；淬火、工法是第 2 步的選填小鈕；第 3 步點錘子、點鉆或空白鍵開打
+    const can0 = st.ok && P.mode !== 'empty' && !!F.lead;
+    if (STP.ov !== S.overlay || STP.n !== seenOpen) STP = { n: seenOpen, ov: S.overlay, i: can0 ? 2 : F.total > 0 || F.pick ? 1 : 0 };
+    const stp = STP.i, Q = tx(X.q[stp], { verb: T.verb });
+    h += '<div class="bn-steps" data-testid="bench-steps" data-step="' + stp + '"><span class="bn-dots">' + [0, 1, 2].map((k) => (k <= stp ? '●' : '○')).join('') + '</span><b data-testid="bench-q">' + esc(Q) + '</b>'
+      + (stp ? '<button class="btn" data-a="bench" data-v="step:-1" data-testid="bench-prev">' + X.prev + '</button>' : '') + (stp < 2 ? '<button class="btn gold" data-a="bench" data-v="step:1" data-testid="bench-next">' + X.next + '</button>' : '<em data-testid="bench-hint">' + esc(st.ok ? X.hit : tx(X.off, { why: whyOf(st) })) + '</em>') + '</div>';
+    h = h.replace('class="cpan bnch', 'data-step="' + stp + '" class="cpan bnch');
     // 左：行囊的材料
     const mats = matsOf(sk);
     h += '<div class="bn-mats" data-testid="bench-mats"><div class="cttl" style="left:0;top:0" title="' + X.matsTip + '">' + X.mats + '</div>';
@@ -66,7 +70,7 @@ window.SHL_BENCH = (function () {
     if (!mats.length) h += '<div class="sub" style="position:absolute;left:0;top:22px;white-space:normal">' + X.noMats + '</div>';
     h += '</div>';
     // 中：器具的畫＋爐口上的投料格（整塊也收拖放：放進第一個空格）
-    h += '<div class="bn-stage" data-drop="' + DK + ':-1" data-testid="bench-stage" data-seg="idle"><canvas width="' + DR().W + '" height="' + DR().H + '" data-testid="bench-canvas"></canvas>';
+    h += '<div class="bn-stage" data-drop="' + DK + ':-1" data-testid="bench-stage" data-seg="idle"' + (stp === 2 && can0 ? ' data-a="crBrew" data-v="' + sk + '" title="' + X.hit + '"' : '') + '><canvas width="' + DR().W + '" height="' + DR().H + '" data-testid="bench-canvas"></canvas>';
     const n = F.slots.length, sx = 180 - (n * 44 - 4) / 2;
     F.slots.forEach((x, i) => {
       const css = pos(sx + i * 44, 8, 40, 40);
@@ -246,6 +250,7 @@ window.SHL_BENCH = (function () {
     if (v === 'take') { card = null; return K().emit(); }
     if (v === 'batch') return batch(sk);
     if (v === 'again') return again(sk);
+    if (/^step:/.test(v)) { STP.i = Math.max(0, Math.min(2, STP.i + +v.slice(5))); return K().emit(); }
   }
 
   // ---------- 重播（6.4） ----------
@@ -270,7 +275,9 @@ window.SHL_BENCH = (function () {
     stage.querySelectorAll('.bn-card, .bn-off').forEach((e) => e.remove()); // 上一爐的結果卡不留在這一爐的演出上
     const segs = segsOf(L.sk), total = segs[segs.length - 1].b;
     plays++;
-    PLAY = { L, t: 0, total, k: mode === 'fast' ? 2 : 1, last: performance.now(), stage, ctx: cv.getContext('2d'), segs, floats: [], fr: [] };
+    const tgt = plays === 1 ? 2.5 : plays === 2 ? 1.3 : 0.8; // RULES I6：第一次 ≈2.5 s、第二次 ×2 速、第三次起 ≈0.8 s（各段照比例縮）
+    PLAY = { L, t: 0, total, k: (total / tgt) * (mode === 'fast' ? 2 : 1), last: performance.now(), stage, ctx: cv.getContext('2d'), segs, floats: [], fr: [] };
+    rumble();
     const v = document.createElement('div'); v.className = 'bench-veil'; v.setAttribute('data-testid', 'bench-veil'); v.title = STR().skip;
     v.addEventListener('pointerdown', (e) => e.preventDefault());
     v.addEventListener('pointerup', (e) => { e.preventDefault(); end(); }); // 放開才跳過（同趕路小人）：幕在 click 之前就拿掉，這一下不會落到底下的鈕
@@ -292,6 +299,8 @@ window.SHL_BENCH = (function () {
     if (L.learned) { const t = document.createElement('div'); t.className = 'bn-learn'; t.textContent = tx(STR().learned, { name: L.learned, dex: CR().K(L.sk).dexName }); t.style.opacity = '0'; stage.appendChild(t); PLAY.learnEl = t; }
     raf = requestAnimationFrame(tick);
   }
+  // RULES I5：手把震 60 ms（弱 0.2／強 0.5）；沒有手把或瀏覽器不支援就不做
+  function rumble() { try { const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : []; pads.forEach((g) => { const v = g.vibrationActuator; if (v && v.playEffect) v.playEffect('dual-rumble', { duration: 60, weakMagnitude: 0.2, strongMagnitude: 0.5 }).catch(() => {}); }); } catch (e) { /* 不支援就略過 */ } }
   function tick(now) {
     raf = 0; const P = PLAY; if (!P) return;
     const dt = Math.min(0.1, Math.max(0, (now - P.last) / 1000)); P.last = Math.max(P.last, now);
@@ -458,8 +467,11 @@ window.SHL_BENCH = (function () {
     if (e.target && e.target.closest && e.target.closest('input,textarea,select')) return;
     if (e.key === 'Escape' && card && last() && card.n === last().n) { e.preventDefault(); e.stopImmediatePropagation(); card = null; K().emit(); return; }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.bench [data-a][tabindex]')) { e.preventDefault(); e.target.click(); return; } // 材料、圖譜是 div：Enter／空白＝點一下（4.6）
+    if (e.key === 'Escape' && STP.i > 0) { e.preventDefault(); e.stopImmediatePropagation(); return act('step:-1'); } // C2：Esc 退一步，第 1 步再按才收起
+    if (e.key === ' ' && STP.i === 2) { const b = document.querySelector('.bench [data-testid=btn-brew]:not([disabled])'); if (b) { e.preventDefault(); e.stopImmediatePropagation(); b.click(); } return; }
     if (e.key === 'r' || e.key === 'R') { const b = document.querySelector('.bench [data-testid=bench-again]'); if (b) { e.preventDefault(); e.stopImmediatePropagation(); b.click(); } }
   }, true);
+  document.addEventListener('contextmenu', (e) => { const S = K() && K().S; if (S && on(S) && e.target.closest && e.target.closest('.bench') && STP.i > 0) { e.preventDefault(); act('step:-1'); } });
   // 結果卡開著時點工作台別的地方＝收下（那一下照常做它的事）
   document.addEventListener('click', (e) => {
     if (!card || !e.target.closest) return;

@@ -239,7 +239,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   await page.goto(base + 'index.html?fx=0&walk=0'); await page.waitForFunction(() => window.SHL && window.SHL_PLAGUE);
   const a14 = await ev(page, `const e = EVT.live()[0]; return { e: JSON.parse(JSON.stringify(e || null)) };`);
   check('[4.5] 存檔讀回：時疫的階段、數字都不變', JSON.stringify(a14.e) === JSON.stringify(a13.e), { before: a13.e && a13.e.d, after: a14.e && a14.e.d });
-  const a15 = await ev(page, `const e = EVT.live()[0]; S.t = 736 * 1440 + 9 * 60 - 1440; K.enterNode('huiyao'); G.setTab('hy_board'); G._k.emit();
+  const a15 = await ev(page, `const e = EVT.live()[0]; S.t = 736 * 1440 + 9 * 60 - 1440; K.enterNode('huiyao'); G.setTab('hy_board'); G._k.emit(); window.SHL_BP.go('quest'); // UI-D：鎮衙沒掌櫃、還有說話／行會／地方／官府，先出小面板，照點委託榜那張卡
     const r = { card: (document.querySelector('[data-testid=evt-board-' + e.id + ']') || {}).textContent || '' };
     G.setTab(''); G._k.emit(); r.note = (document.querySelector('[data-testid=dyn-note]') || {}).textContent || '';
     r.pt = DY.mapPoints().filter((p) => p.state === 'evt').map((p) => p.icon + '|' + p.tip);

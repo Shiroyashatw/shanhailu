@@ -10,7 +10,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
-const { hash: HREC } = require('./lib-bp'); // DEV-UI2-f：結算指紋
+const { hash: HREC, tap } = require('./lib-bp'); // DEV-UI2-f：結算指紋
 const { frameOk, frameTxt } = require('./lib-frames');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -69,10 +69,12 @@ const PRE = 'const G = window.SHL, D = window.SHL_DATA, K = G._k, BN = window.SH
   + 'const logDom = () => q("log").textContent;'
   + 'const guild = () => { window.SHL_ROUTE.ensure(); S.ident.guilds.honglu = { rank: 1, since: 1, feats: [] }; S.ident.guilds.pijiang = { rank: 1, since: 1, feats: [] };'
   + '  ["v_leather", "v_boots", "v_belt"].forEach((r) => { if (!CR.knownList("pi").includes(r)) CR.knownList("pi").push(r); }); if (!CR.knownList("fu").includes("r_dingpo")) CR.knownList("fu").push("r_dingpo"); };'
-  + 'const town = (bid) => { G.setOverlay(null); S.overlay = null; S.pack = S.pack.map(() => null); S.silver = 300; S.food = 80; S.fat = 10; S.loc = D.BUILDINGS[bid].place; K.enterNode(S.loc); S.t = Math.floor(S.t / 1440) * 1440 + 600; guild(); G.setTab(bid); if (window.SHL_TALK) window.SHL_TALK.act("close"); };';
+  + 'const town = (bid) => { G.setOverlay(null); S.overlay = null; S.pack = S.pack.map(() => null); S.silver = 300; S.food = 80; S.fat = 10; S.loc = D.BUILDINGS[bid].place; K.enterNode(S.loc); S.t = Math.floor(S.t / 1440) * 1440 + 600; guild(); G.setTab(bid); };'; // UI-D：進門的圖示環就是首頁，不收（收起＝出門）
 const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
 const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
-const click = (page, tid) => page.click('[data-testid="' + tid + '"]');
+// UI-D：工作台分三步（不在這一步的鈕 display:none）：先翻到它所在的那一步；不在工作台的鈕（入口卡）走掌櫃圖示環
+const STEPTO = (t) => { const BN = window.SHL_BENCH, vis = () => { const e = document.querySelector('[data-testid="' + t + '"]'); return !!e && e.getClientRects().length > 0; }; if (vis() || !document.querySelector('.bench')) return; BN.act('step:-2'); for (let i = 0; i < 2 && !vis(); i++) BN.act('step:1'); };
+const click = async (page, tid) => { await page.evaluate(STEPTO, tid); return tap(page, tid); };
 const COVER = `const out = []; document.querySelectorAll('.bench button, .bench [data-a]').forEach((el) => {
   const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return;
   const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (!h || !(el === h || el.contains(h))) out.push(el.getAttribute('data-testid') || el.textContent.trim().slice(0, 8)); }); return out;`;
@@ -124,7 +126,8 @@ const diff = (a, b, p) => { if (JSON.stringify(a) === JSON.stringify(b)) return 
   // 合併 v2 那條線（拿掉說書人、乞兒；S.listed 多記裝備列）以後存檔變了，舊面板已拿掉無法再算：期望值重錄，只防之後的回歸
   // DEV-FOLK2：多了 32 個職位（沒有姓名的人改成有名字的人），整個 state 裡的 S.world.np（seats、各鎮 latent、next）、S.world.people、S.world.chron（與存檔的人名冊）跟著變，期望值重錄；
   // 把這三塊拿掉之後跟改之前（cc8d8e3）逐位一樣（九尾樓那一件另有 S.world.renlu.qlw 的 pid 往後挪 32）
-  const FP = { duan: 'ff78abe2:69634', fu: '50c6c88b:68999', peng: '2812ec5f:68972', pi: 'cc104eba:69512' };
+  // UI-D：行囊固定 25 格（多 15 個空格）、S.hand 不再由右上「對路人下手」鈕順手建出來：期望值重錄（同 devui2b 逐項比過；改前 ff78abe2:69634／50c6c88b:68999／2812ec5f:68972／cc104eba:69512）
+  const FP = { duan: 'da1ae4eb:69610', fu: '15313e7a:68975', peng: '1f843fe2:68948', pi: '3b8fb1bd:69488' };
   for (const sk of Object.keys(KINDS)) {
     const K0 = KINDS[sk];
     const pNew = await open(browser, base, '&fx=0');
@@ -144,19 +147,21 @@ const diff = (a, b, p) => { if (JSON.stringify(a) === JSON.stringify(b)) return 
   for (const sk of Object.keys(KINDS)) {
     const K0 = KINDS[sk];
     await openBench(page, sk);
-    const L1 = await ev(page, `const cc = document.querySelector('#col-center').getBoundingClientRect(), box = (t) => { const e = q(t); if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left - cc.left), Math.round(r.top - cc.top), Math.round(r.width), Math.round(r.height)]; };
+    const L1 = await ev(page, `const qs = [0, 1, 2].map((i) => { BN.act('step:' + (i ? 1 : -2)); return q('bench-q').textContent; }); BN.act('step:-2'); const steps = q('bench-steps').textContent; // UI-D：三步，各步的問題；量位置時先翻到那一步
+      const cc = document.querySelector('#col-center').getBoundingClientRect(), box = (t) => { (${STEPTO})(t); const e = q(t); if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left - cc.left), Math.round(r.top - cc.top), Math.round(r.width), Math.round(r.height)]; };
       const hit = (t) => { const e = q(t); if (!e) return false; const r = e.getBoundingClientRect(); const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!h && (h === e || e.contains(h)); };
       const rc = document.querySelector('.bench .bn-recs').getBoundingClientRect();
-      return { ov: S.overlay, wrap: box('overlay-${K0.ov}'), canvas: box('bench-canvas'), mats: box('bench-mats'), slot: box('fslot-0'), side: q('bench-mats') && box('btn-brew'), fout: box('fout'), recTop: Math.round(rc.top - cc.top), steps: q('bench-steps') && q('bench-steps').textContent,
-        head: hit('bld-name'), stat: !!q('bp-stat'), crumb: q('bp-crumb') && q('bp-crumb').textContent, log: hit('log'), cards: document.querySelectorAll('.bpcard').length, oldOv: !!document.querySelector('.overlay:not(.bench)'),
+      return { ov: S.overlay, wrap: box('overlay-${K0.ov}'), canvas: box('bench-canvas'), mats: box('bench-mats'), slot: box('fslot-0'), side: q('bench-mats') && box('btn-brew'), fout: box('fout'), recTop: (BN.act('step:-2'), Math.round(document.querySelector('.bench .bn-recs').getBoundingClientRect().top - cc.top)), steps, qs,
+        head: hit('bld-name'), crumb: q('bp-crumb') && q('bp-crumb').textContent, log: hit('log'), cards: document.querySelectorAll('.bpcard').length, oldOv: !!document.querySelector('.overlay:not(.bench)'),
         leads: document.querySelectorAll('.bench [data-testid^=flead-]').length, methods: document.querySelectorAll('.bench [data-testid^=fmethod-]').length, taste: document.querySelectorAll('.bench [data-testid^=taste-]').length, free: !!q('fpick-free'),
-        cover: (() => { ${COVER} })(), dups: (() => { ${DUPS} })() };`);
+        cover: [0, 1, 2].flatMap((i) => { BN.act('step:' + (i ? 1 : -2)); return (() => { ${COVER} })(); }), dups: (() => { ${DUPS} })(), _: BN.act('step:-2') };`);
     const pk = sk === 'duan' || sk === 'pi';
     check('[6.1 Q8] ' + K0.name + '：中欄整頁（主體 140–636），器具的畫 360×240 在正中；左材料、右這一爐（' + (pk ? '圖樣在最上面' : '圖譜在下面') + '）',
       L1.ov === K0.ov && L1.wrap && Math.abs(L1.wrap[1] - 140) <= 1 && L1.wrap[3] === 496 && L1.canvas && L1.canvas[2] === 360 && L1.canvas[3] === 240 && L1.mats && L1.canvas[0] > L1.mats[0] && L1.side && L1.side[0] > L1.canvas[0] + 360 && L1.fout && (pk ? L1.recTop < L1.canvas[1] : L1.recTop > L1.canvas[1] + 240), L1);
-    check('[6.1 Q8] ' + K0.name + '：標頭、麵包屑「› ' + K0.name + '」、狀態列、日誌都在而且沒被蓋住；底下不再畫首頁卡；不是舊浮層', L1.head && L1.stat && L1.crumb === '› ' + K0.name && L1.log && L1.cards === 0 && !L1.oldOv, L1);
-    const stepRe = { duan: /①選圖樣.*②放料.*③選淬火.*④選工法.*⑤打/, fu: /①選符譜.*②放紙與料.*③選墨.*④畫/, peng: /①下料.*②調味.*③工法.*④做/, pi: /①選版型.*②鋪皮.*③選鞣料.*④選工法.*⑤做/ }[sk];
-    check('[6.2] ' + K0.name + '：步驟列對到現有的輸入', stepRe.test(L1.steps), L1.steps);
+    // UI-D：狀態列 bp-stat 拿掉（SPEC-UI-D）
+    check('[6.1 Q8] ' + K0.name + '：標頭、麵包屑「› ' + K0.name + '」、日誌都在而且沒被蓋住；底下不再畫首頁卡；不是舊浮層', L1.head && L1.crumb === '› ' + K0.name && L1.log && L1.cards === 0 && !L1.oldOv, L1);
+    // UI-D：步驟列改成三步「{verb}什麼？」→「放哪塊料？」→「就這樣{verb}？」（淬火、工法是第 2 步的選填小鈕）
+    check('[6.2] ' + K0.name + '：步驟列三步（' + K0.verb + '什麼？／放哪塊料？／就這樣' + K0.verb + '？）', L1.qs.join('|') === K0.verb + '什麼？|放哪塊料？|就這樣' + K0.verb + '？' && L1.steps.indexOf(K0.verb + '什麼？') >= 0, L1.qs);
     const diffOk = { duan: L1.taste === 0 && L1.free && L1.methods === 3 && L1.leads === 4, fu: L1.taste === 0 && !L1.free && L1.methods === 1 && L1.leads === 2, peng: L1.taste > 0 && !L1.free && L1.methods === 4 && L1.leads === 5, pi: L1.taste === 0 && L1.free && L1.methods === 2 && L1.leads === 3 }[sk];
     check('[6.5] ' + K0.name + '：配置照技能表（noTaste 不畫「嚐」、pickRecipe 有「自由做／不選」、引與工法的數目）', diffOk, { taste: L1.taste, free: L1.free, m: L1.methods, l: L1.leads });
     check('[9.2] ' + K0.name + '：每一顆鈕都點得到；整頁 testid 不重複', !L1.cover.length && !L1.dups.length, { cover: L1.cover, dups: L1.dups });
@@ -227,9 +232,9 @@ const diff = (a, b, p) => { if (JSON.stringify(a) === JSON.stringify(b)) return 
   check('[6.6] 建築卡（鍛爐、符案、客棧的灶、皮架）、野外的營火與行腳鍋（btn-open-cook）、符筆匣（btn-open-fu）都開同一個整頁工作台', ['duan', 'fu', 'peng', 'pi'].every((k) => ent[k].bench && ent[k].ov === KINDS[k].ov) && ent.fire.bench && ent.fire.kind === 'fire' && ent.fire.scene === 'wild' && ent.pot.bench && ent.pot.kind === 'pot_walk' && ent.fubi.bench && ent.fubi.kind === 'fubi', ent);
   // 傷兵帳的藥爐：背景是帳內，不是藥鋪的藥櫃（取畫布上藥櫃那一塊的顏色比）
   const px = 'const c = q("bench-canvas").getContext("2d").getImageData(8, 24, 1, 1).data; return [c[0], c[1], c[2]].join();';
-  await ui(pe, 'G.setOverlay(null); S.overlay = null; S.loc = "huiyao"; K.enterNode("huiyao"); S.t = Math.floor(S.t / 1440) * 1440 + 600; G.setTab("hy_apoth"); if (window.SHL_TALK) window.SHL_TALK.act("close"); G.openFurnace()');
+  await ui(pe, 'G.setOverlay(null); S.overlay = null; S.loc = "huiyao"; K.enterNode("huiyao"); S.t = Math.floor(S.t / 1440) * 1440 + 600; G.setTab("hy_apoth"); G.openFurnace()');
   const bgA = await ev(pe, px);
-  await ui(pe, 'G.setOverlay(null); S.overlay = null; S.loc = "poxiao"; K.enterNode("poxiao"); S.t = Math.floor(S.t / 1440) * 1440 + 600; G.setTab("px_medic"); if (window.SHL_TALK) window.SHL_TALK.act("close"); G.openFurnace()');
+  await ui(pe, 'G.setOverlay(null); S.overlay = null; S.loc = "poxiao"; K.enterNode("poxiao"); S.t = Math.floor(S.t / 1440) * 1440 + 600; G.setTab("px_medic"); G.openFurnace()');
   const bgM = await ev(pe, px);
   check('[UI2-d 交代] 傷兵帳的藥爐背景換成帳內（不再是藥鋪的藥櫃）', bgA !== bgM && bgA === '58,42,28', { apoth: bgA, medic: bgM });
   await shot(pe, 'devui2e-yao-09-medic.jpg');
@@ -270,18 +275,21 @@ const diff = (a, b, p) => { if (JSON.stringify(a) === JSON.stringify(b)) return 
     check('[6.4 4.6] ' + K0.name + '：R＝再一' + K0.unit + '（同樣的料、引、工法）；點一下 100ms 內跳到結果卡、空白鍵也跳過', sk1.a && !sk1.b && sk1.card && sk1.dt < 100 && sk2.a && sk2.n === sk1.n + 1 && !sk3.b && sk3.card, { sk1, sk2, sk3 });
     // 快、不演
     await ev(pf, 'BN._t.setMode("fast"); return 1;'); await pf.keyboard.press('r');
-    const fk = await ev(pf, 'return BN.state();'); await pf.keyboard.press(' ');
+    const fk = await ev(pf, 'return Object.assign(BN.state(), { p: BN.plays() });'); await pf.keyboard.press(' ');
     await ev(pf, 'BN._t.setMode("off"); return 1;'); await pf.keyboard.press('r');
     const off = await ev(pf, 'return { st: BN.state(), card: !!q("bench-result"), veil: !!q("bench-veil") };');
     await ev(pf, 'BN._t.setMode("full"); return 1;');
-    check('[Q3] ' + K0.name + '：選單「快」播放 ×2、「不演」直接是結果卡', fk.playing && fk.k === 2 && !off.st.playing && off.card && !off.veil, { fk, off });
-    // 首頁卡上的「再做」捷徑
-    await ui(pf, 'G.setOverlay(null); S.overlay = null; S.t = Math.floor(S.t / 1440) * 1440 + 600; S.fat = 10; S.food = 80; if (window.SHL_TALK) window.SHL_TALK.act("close")'); // 前面做了五次、天色晚了：拉回白天（店開著）
-    const ag0 = await ev(pf, 'return { b: !!q("bench-again-card"), note: (q("' + K0.open + '") || {}).textContent, n: LC().n };');
-    await click(pf, 'bench-again-card');
+    const tgt = fk.p === 1 ? 2.5 : fk.p === 2 ? 1.3 : 0.8; // UI-D：RULES I6 第一次 ≈2.5 s、第二次 ≈1.3 s、第三次起 ≈0.8 s（各段照比例縮），「快」再 ×2
+    check('[Q3] ' + K0.name + '：選單「快」播放 ×2、「不演」直接是結果卡', fk.playing && Math.abs(fk.k - fk.total / tgt * 2) < 1e-6 && !off.st.playing && off.card && !off.veil, { fk, off });
+    // UI-D：首頁卡上的「再做」捷徑（bench-again-card、「上次：…」）拿掉（SPEC-UI-D）；改成：再開工作台停在第 3 步，按「再一…」
+    await ui(pf, 'G.setOverlay(null); S.overlay = null; S.t = Math.floor(S.t / 1440) * 1440 + 600; S.fat = 10; S.food = 80'); // 前面做了五次、天色晚了：拉回白天（店開著）
+    const ag0 = await ev(pf, 'return { n: LC().n };');
+    await click(pf, K0.open);
+    ag0.step = await ev(pf, 'return q("bench-steps").getAttribute("data-step");');
+    await click(pf, 'bench-again');
     const ag1 = await ev(pf, 'return { ov: S.overlay, n: LC().n, playing: BN.state().playing };');
     await pf.keyboard.press(' ');
-    check('[4.2] ' + K0.name + '：首頁卡寫「上次：…」、帶「再' + K0.verb + '」捷徑；點了打開工作台並再' + K0.verb + '一' + K0.unit, ag0.b && /上次：/.test(ag0.note) && ag1.ov === K0.ov && ag1.n === ag0.n + 1 && ag1.playing, { ag0, ag1 });
+    check('[4.2] ' + K0.name + '：再開工作台：料還在、直接停在「就這樣' + K0.verb + '？」，「再一' + K0.unit + '」再' + K0.verb + '一' + K0.unit, ag0.step === '2' && ag1.ov === K0.ov && ag1.n === ag0.n + 1 && ag1.playing, { ag0, ag1 });
     await ev(pf, 'G._debug.craftForce(null); return 1;');
   }
 
@@ -327,7 +335,8 @@ const diff = (a, b, p) => { if (JSON.stringify(a) === JSON.stringify(b)) return 
   await ev(pf, 'give("zhusha", 1); return 1;'); // 讓材料剛好不整除：第二張起料就不夠，連畫照規則停
   await click(pf, 'bench-batch'); await pf.keyboard.press(' ');
   const f1 = await ev(pf, 'return { n: LC().n, rows: document.querySelectorAll("[data-testid^=bench-row-]").length, stop: q("bench-stop") && q("bench-stop").textContent };');
-  check('[Q4] 符案連畫：照材料算張數、畫完停在總表（逐張列）', /連畫 ×\d/.test(f0.btn) && f1.n - f0.n === +(/×(\d+)/.exec(f0.btn)[1]) && f1.rows === f1.n - f0.n, { f0, f1 });
+  // UI-D：連做標籤「連{verb}×{n}」沒空格
+  check('[Q4] 符案連畫：照材料算張數、畫完停在總表（逐張列）', /連畫×\d/.test(f0.btn) && f1.n - f0.n === +(/×(\d+)/.exec(f0.btn)[1]) && f1.rows === f1.n - f0.n, { f0, f1 });
 
   // ================= 效能：切到工作台、放一件料（同步時間） =================
   const perf = {};
@@ -372,20 +381,22 @@ const diff = (a, b, p) => { if (JSON.stringify(a) === JSON.stringify(b)) return 
     const p = await open(browser, base, qs);
     await ui(p, 'G.setOverlay(null); S.overlay = null; S.pack = S.pack.map(() => null); ' + KINDS[sk].give + ' guild(); S.t = Math.floor(S.t / 1440) * 1440 + 600; K.enterNode(D.BUILDINGS["' + KINDS[sk].bid + '"].place); G.setTab(null); ' + (prep || ''));
     const p0 = await ev(p, 'return LC() ? LC().n : 0;');
-    const shut = async () => { if (await ev(p, 'return !!(window.SHL_TALK && window.SHL_TALK.state().open);')) { await ui(p, 'window.SHL_TALK.act("close")'); talkOpened++; } };
-    let n = 0; for (const s of steps) { await click(p, s); n++; await shut(); }
+    // UI-D：進門的圖示環就是首頁，不再收；工作台分三步：翻步（下一步／返回）也算一下
+    const stp = () => ev(p, 'const e = q("bench-steps"); return e ? +e.getAttribute("data-step") : null;');
+    let n = 0; for (const s of steps) { const d0 = await stp(); await p.evaluate(STEPTO, s); const d1 = await stp(); n += 1 + (d0 !== null && d1 !== null ? Math.abs(d1 - d0) : 0); await tap(p, s); }
     const got = await ev(p, 'return LC() ? LC().n : 0;') - p0;
     await p.close(); return { n, got };
   };
   for (const sk of Object.keys(KINDS)) {
-    const K0 = KINDS[sk], steps = ['bld-' + K0.bid, K0.open].concat(K0.ok, ['btn-brew']);
+    const K0 = KINDS[sk], steps = ['bld-' + K0.bid, 'ring-svc', K0.open].concat(K0.ok, ['btn-brew']); // UI-D：入口在掌櫃環的「服務」
     const before = { n: { duan: 4, fu: 4, peng: 4, pi: 6 }[sk], got: 1 }; // 舊浮層：點建築、「打開」、料、做（UI2-f 拿掉 bp=0 前實測）
     const after = await count('&fx=0', sk, steps);
-    const again = await count('&fx=0', sk, ['bld-' + K0.bid, 'bench-again-card'], 'G.setTab("' + K0.bid + '"); ' + (sk === 'fu' ? 'G.openCraft("fu"); CR.fill("fu", "r_dingpo");' : sk === 'duan' ? 'G.openCraft("duan"); CR.pick("duan", "p_blade_short");' : sk === 'peng' ? 'G.openCraft("peng"); CR.fill("peng", "r_ra");' : 'G.openCraft("pi"); CR.pick("pi", "v_boots"); CR.setLead("pi", "salt"); CR.setMethod("pi", "sheng");') + ' CR.brew("' + sk + '"); G.setOverlay(null); G.setTab(null);');
+    const again = await count('&fx=0', sk, ['bld-' + K0.bid, 'ring-svc', K0.open, 'bench-again'], 'G.setTab("' + K0.bid + '"); ' + (sk === 'fu' ? 'G.openCraft("fu"); CR.fill("fu", "r_dingpo");' : sk === 'duan' ? 'G.openCraft("duan"); CR.pick("duan", "p_blade_short");' : sk === 'peng' ? 'G.openCraft("peng"); CR.fill("peng", "r_ra");' : 'G.openCraft("pi"); CR.pick("pi", "v_boots"); CR.setLead("pi", "salt"); CR.setMethod("pi", "sheng");') + ' CR.brew("' + sk + '"); G.setOverlay(null); G.setTab(null);');
     clicks[sk] = { before: before.n, after: after.n, again: again.n, got: [before.got, after.got, again.got].join('/') };
   }
   console.log('INFO  待驗算 1（四種各做一次要點幾下，從街上起；會的圖譜、料夠）：' + JSON.stringify(clicks) + (talkOpened ? '（另有 ' + talkOpened + ' 次一進門對話面板自己打開、收起來不算）' : ''));
-  check('[14-1] 四種各做一次：改後點的下數跟改前一樣（卡＝原本那顆「打開」鈕），再做捷徑 2 下；每一次都真的做出東西', Object.values(clicks).every((c) => c.after === c.before && c.again === 2 && c.got === '1/1/1'), clicks);
+  // UI-D：入口多點一下環上的「服務」、工作台三步要翻兩次「下一步」（改後＝改前＋3）；再做捷徑卡拿掉：再開工作台（停在第 3 步）按「再一…」共 4 下
+  check('[14-1] 四種各做一次：UI-D 後點的下數＝改前＋3（環「服務」、翻兩步），再做 4 下；每一次都真的做出東西', Object.values(clicks).every((c) => c.after === c.before + 3 && c.again === 4 && c.got === '1/1/1'), clicks);
 
   // ================= 截圖：器具的畫（鍛爐的品級對照、五種並排）、改前改後 =================
   if (WANT_SHOTS) {

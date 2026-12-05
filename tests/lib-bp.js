@@ -1,7 +1,7 @@
 /* 測試共用：建築面板（DEV-UI2-f）。舊面板（?bp=0）與攤開模式（?bp=flat）拿掉之後，既有測試照「玩家怎麼點」走到那顆鈕：
- *   reach(page, tid)：鈕不在畫面上時，先切到它所在的子頁（SHL_BP.go）或打開對話面板（人情、打點、門路回話），再回來點。
+ *   reach(page, tid)：鈕不在畫面上時，先切到它所在的子頁（SHL_BP.go）或打開掌櫃的圖示環、切到那一層（UI-D：人情、打點、交易、服務、下手），再回來點。
  *   tap(page, tid)：reach 之後真的點（page.click）。
- *   enter(page, bid, sub)：進建築（G.setTab）、收起自己打開的對話面板、切到子頁（可省略）。
+ *   enter(page, bid, sub)：進建築（G.setTab）、切到子頁（可省略）。
  *   openBench(page, bid)：進建築、點工作台卡（原本那顆「打開」鈕）。
  *   talk(page, who)：建築裡＝打開對話面板；街上＝點那個人（npc-<who>）。
  *   hash(s)：結算結果的指紋（舊面板拿掉後，「新舊結算一樣」改成對固定的期望值）。
@@ -31,9 +31,8 @@ const REACH = `(([tid, hint]) => {
   if (vis()) return 'here';
   if (!S || S.scene !== 'town' || !S.townTab || !BP || !BP.on(G.bld())) return null;
   if (S.overlay) { const BN = window.SHL_BENCH; if (!(S.overlay === 'route' || S.overlay === 'law' || (BN && BN.sk(S)))) return null; G.setOverlay(null); if (vis()) return 'here'; } // 工作台、行會、官府開著：先收起（Esc）
-  if (TK && TK.state().open) { TK.act('close'); if (vis()) return 'here'; }
   const subs = BP.entries().filter((id) => !BP.ENTRY[id.split(':')[0]].av).concat(['place', 'dyn']);
-  const tryTalk = () => { TK.open(); if (vis()) return true; TK.act('close'); return false; };
+  const tryTalk = () => { TK.open(); if (vis()) return true; for (const lv of ['talk', 'tip', 'trade', 'svc', 'hand']) { TK.act('lv:' + lv); if (vis()) return true; } TK.act('back'); return false; }; // UI-D：人情、打點、交易、服務、下手在掌櫃圖示環的第二層
   for (let h of (hint || '').split('|').filter(Boolean)) { if (h === 'talk') { if (tryTalk()) return 'talk'; continue; } if (h === 'bench') h = BP.entries().find((id) => /^bench:/.test(id)) || h; if (/^bench:/.test(h)) { BP.go(h); if (vis()) return h; continue; } if (subs.includes(h)) { BP.go(h); if (vis()) return h; } }
   BP.go(null); if (vis()) return 'home';
   for (const id of subs) { BP.go(id); if (vis()) return id; }
@@ -44,14 +43,13 @@ const reach = (page, tid) => page.evaluate(REACH + '(' + JSON.stringify([tid, hi
 async function tap(page, tid, opt) { await reach(page, tid); return page.click('[data-testid="' + tid + '"]', opt); }
 const enter = (page, bid, sub) => page.evaluate(([bid, sub]) => {
   const G = window.SHL; if (G.state.townTab !== bid) { G.setTab(null); G.setTab(bid); }
-  if (window.SHL_TALK && window.SHL_TALK.state().open) window.SHL_TALK.act('close');
   if (sub) window.SHL_BP.go(sub); return G.state.townTab;
 }, [bid, sub || null]);
 const BENCH_TID = { yao: 'btn-open-furnace', duan: 'btn-open-forge', pi: 'btn-open-leather', fu: 'btn-open-fu', peng: 'inn-stove' };
 async function openBench(page, bid, sk) {
   await enter(page, bid);
   sk = sk || await page.evaluate(() => (window.SHL_BP.entries().find((id) => /^bench:/.test(id)) || '').slice(6));
-  return page.click('[data-testid="' + BENCH_TID[sk] + '"]');
+  return tap(page, BENCH_TID[sk]); // UI-D：工作台的入口在掌櫃圖示環「服務」那一層
 }
 async function talk(page, who) {
   const inBld = await page.evaluate(() => !!window.SHL.state.townTab);

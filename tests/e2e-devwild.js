@@ -83,7 +83,8 @@ const PRE = 'const G = window.SHL, D = window.SHL_DATA, K = G._k, WL = window.SH
   + 'const gpts = () => Array.from(document.querySelectorAll("[data-testid^=gpt-]")).map((e) => e.dataset.testid.slice(4));'
   + 'const pk = (k) => S.pack.findIndex((x) => x && x.k === k);';
 // 建築面板首頁有好幾張卡時，點「買賣」打開貨架
-async function openShop(page) { const c = await page.$('[data-testid=bp-card-shop]'); if (c) { await c.click(); await page.waitForTimeout(80); } }
+async function openShop(page) { const c = await page.$('[data-testid=ring-trade]'); // UI-D：買賣卡拿掉了，從掌櫃圖示環「交易」進店
+  if (c) { await c.click(); await page.waitForTimeout(80); } }
 const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
 const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
 
@@ -163,8 +164,8 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   check('[驗收 3] 暗徑追到的一定是「大的」', /^大/.test(a2b.name) && a2b.big, a2b.name);
   // 路邊（常駐的額外點）與無主包袱：世界擲骰，不吃 S.rng
   const a3b = await ev(page, `G._debug.calmWx(true); S.t = tOf(1); lv('zong', 0); at('chakou'); K.commit(); const has = gpts().includes('w_road'); const r0 = S.rng;
-    G.gather('herb', 'w_road'); const got = G.countItem('road_pack'); const t0 = S.t;
-    const i = pk('road_pack'); const sv0 = S.silver, n0 = S.pack.filter(Boolean).reduce((a, x) => a + (x.n || 1), 0); G.clickPack(i); const line = lastLog();
+    const c0 = G.countItem('road_pack'); G.gather('herb', 'w_road'); const got = G.countItem('road_pack') - c0; const t0 = S.t; // UI-D：行囊 25 格裝得下了，上面暗記撿的良品包袱還在：算增加的、打開剛撿的那個
+    const i = S.pack.findIndex((x) => x && x.k === 'road_pack' && !x.q); const sv0 = S.silver, n0 = S.pack.filter(Boolean).reduce((a, x) => a + (x.n || 1), 0); G.clickPack(i); const line = lastLog();
     G.gather('herb', 'w_road'); const again = lastLog();
     WL.mapMarks(); WL.journalHtml(); WL.big({ id: 't1', enemy: 'boar' });
     return { has, got, hrs: (t0 - tOf(1)) / 60, line, again, rng: S.rng === r0 };`);
@@ -499,6 +500,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   check('[c-驗收 12] 找（馴獸棚）：到枯骨獸徑場景上有「找」的點，一次 1 小時、探幽檢定，找到就回去交；報酬對', okDone(c12b.find) && c12b.findPt && c12b.find.fav === 2, { find: c12b.find, pt: c12b.findPt, tries: c12b.tries });
   check('[c-驗收 12] 主打的委託（獵棚・獸王牙）：銀兩＝基準價 ×1.5、好感 +3；一輪主打只一張', okDone(c12b.flag) && c12b.flag.want === c12b.flagWant && c12b.flag.fav === 3 && !c12b.flagAgain, { flag: c12b.flag, want: c12b.flagWant, again: c12b.flagAgain });
   await ui(page, `${FC} cool(); evOff(); wqClear(); resetF(); setF('liepeng', 45); S.t = 31 * 1440 + 600; atB('liepeng_0'); tk('liepeng_0', 'n0'); atB('liepeng_0')`);
+  await require('./lib-bp').reach(page, 'dyn-bld'); // UI-D：「動靜」在掌櫃圖示環「服務」那一層
   const dynCell = await page.$('[data-testid=dyn-bld]'); if (dynCell) { await dynCell.click(); await page.waitForTimeout(100); }
   const c12u = await page.evaluate(() => Array.from(document.querySelectorAll('[data-testid^="ev-wq_"]')).map((e) => e.textContent));
   check('[c-驗收 12] 分店的畫面：動靜那一格點進去看得到本地委託（交、接）', c12u.some((t) => /^交：/.test(t)) && c12u.some((t) => /^接：/.test(t)), c12u);

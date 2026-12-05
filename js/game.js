@@ -284,10 +284,11 @@ window.SHL = (function () {
     const before = S.corrupt; S.corrupt = clamp(S.corrupt + n, 0, 30);
     if (S.corrupt > before) { log('紅霧侵蝕 +' + (S.corrupt - before) + '（生命上限 −' + S.corrupt + '）', 'bad'); S.hp = Math.min(S.hp, maxHp()); }
   }
-  function bagCap() { return S.equip.bag ? eqBase(S.equip.bag).bag : 0; }
+  const BAG_CAP = 25; // UI-D：行囊固定 25 格（5×5），包囊不再加格子
+  function bagCap() { return BAG_CAP; }
   function carryCap() {
-    const belt = S.equip.belt ? eqBase(S.equip.belt).cap || 0 : 0;
-    return Math.round((40 + attrVal('ti') * 4) * (1 + profLv('fuz') * 0.005)) + belt + affixSum('cap');
+    const capOf = (k) => (S.equip[k] ? eqBase(S.equip[k]).cap || 0 : 0); // 腰帶 +5／+10、包囊 +6／+12／+18／+28
+    return Math.round((40 + attrVal('ti') * 4) * (1 + profLv('fuz') * 0.005)) + capOf('belt') + capOf('bag') + affixSum('cap');
   }
   function eqWt(eq) { const B = eqBase(eq); return B.ac === 'light' && perk('qing', 25) ? B.wt / 2 : B.wt; }
   function totalWt() {
@@ -568,23 +569,15 @@ window.SHL = (function () {
     if (!hasNameStruct(S.name)) { S.name = fallbackName(); save(); }
     // DEV-CAMP：缺欄位以預設補（不升 SCHEMA）；舊檔裡燒著的營火 S.fire／fireUntil 原樣保留，照剩餘時間繼續燒（AC 13）
     campFields(S);
-    while (S.pack.length < bagCap()) S.pack.push(null); // FIX-SURV：行囊格數加大（粗布小包 6 → 10、行旅皮囊 10 → 14），舊檔讀進來只補空格、不丟東西
+    padPack(); // UI-D：行囊固定 25 格；舊檔（10／14／16／24 格）讀進來只補空格、不丟東西，裝著的包囊照新的負重上限算
     wxFields(S); // DEV-WX：缺欄位以預設補（不升 SCHEMA）
     if (DYN) DYN.fields(S); // DEV-DYN：缺 S.dyn 的舊檔補空物件、不回補過去（SPEC-DYN 12.2）
     if (NPC) NPC.load(S); // DEV-NPC：讀回拆出去的人與世間誌（對不上就重建，不做舊檔相容）
     return true;
   }
 
-  // ================= 背包 =================
-  function padPack() {
-    const cap = bagCap();
-    while (S.pack.length < cap) S.pack.push(null);
-    // 容量變小時：多出的物品落到地面
-    while (S.pack.length > cap) {
-      const it = S.pack.pop();
-      if (it) dropToGround(it);
-    }
-  }
+  // ================= 行囊 =================
+  function padPack() { while (S.pack.length < BAG_CAP) S.pack.push(null); }
   function countItem(k) { let n = 0; S.pack.forEach((it) => { if (it && it.k === k) n += it.n; }); return n; }
   // 只數某一品級的「材料」（不含成品實例）
   function countMat(k, q) { let n = 0; S.pack.forEach((it) => { if (it && it.k === k && !it.m && (it.q || 'white') === (q || 'white')) n += it.n; }); return n; }
@@ -593,6 +586,13 @@ window.SHL = (function () {
     let left = it.n; const st = D.ITEMS[it.k].stack;
     S.pack.forEach((x) => { if (!x) left -= st; else if (sameStack(x, it)) left -= st - x.n; });
     return left <= 0;
+  }
+  // UI-D：放不下時的提示「行囊滿，缺 {n} 格」（n＝還差幾個空格）
+  function fullMsg(it) {
+    if (it.k === 'eq') return '行囊滿，缺 1 格';
+    let left = it.n; const st = D.ITEMS[it.k].stack;
+    S.pack.forEach((x) => { if (!x) left -= st; else if (sameStack(x, it)) left -= st - x.n; });
+    return '行囊滿，缺 ' + Math.max(1, Math.ceil(left / st)) + ' 格';
   }
   // 加入行囊；放不下的部分落到地面，回傳落地數量
   function addItem(it) {
@@ -642,7 +642,7 @@ window.SHL = (function () {
     const it = S.ground.items[i];
     if (!it) return;
     if (it.k === 'eq') {
-      if (!canAdd(it)) { log('行囊已滿，撿不起來。', 'bad'); return emit(); }
+      if (!canAdd(it)) { log(fullMsg(it), 'bad'); return emit(); }
       S.ground.items.splice(i, 1);
       if (toIdx !== undefined && S.pack[toIdx] === null) S.pack[toIdx] = it; else addItem(it);
     } else {
@@ -650,7 +650,7 @@ window.SHL = (function () {
       const st = D.ITEMS[it.k].stack; let room = 0;
       S.pack.forEach((x) => { if (!x) room += st; else if (sameStack(x, it)) room += st - x.n; });
       const m = Math.min(room, it.n);
-      if (m <= 0) { log('行囊已滿，撿不起來。', 'bad'); return emit(); }
+      if (m <= 0) { log(fullMsg(it), 'bad'); return emit(); }
       addItem(stackOf(it, m)); it.n -= m;
       if (it.n <= 0) S.ground.items.splice(i, 1);
     }
@@ -867,7 +867,7 @@ window.SHL = (function () {
     throw GUARD_STOP;
   }
   function guarded(fn, ack) {
-    if (!S || S.dead || S.combat || GUARD || (S.meta && S.meta.noGuard)) return fn();
+    if (!S || S.dead || S.combat || GUARD || (S.meta && S.meta.noGuard)) { fn(); return null; } // 巢狀（環裡代按的鈕）不能把 fn 的回傳當成攔下
     let snap; try { snap = structuredClone(S); } catch (e) { return fn(); }
     const g = (GUARD = { ack: !!ack, trip: null });
     try { fn(); } catch (e) { if (e !== GUARD_STOP) throw e; } finally { GUARD = null; }
@@ -1153,7 +1153,7 @@ window.SHL = (function () {
     if (!eq || slot === 'bag' || S.combat) return false;
     if (toIdx !== undefined && S.pack[toIdx] === null) { S.equip[slot] = null; S.pack[toIdx] = { k: 'eq', eq }; }
     else {
-      if (!S.pack.some((x) => !x)) { log('行囊已滿，無法卸下。', 'bad'); emit(); return false; }
+      if (!S.pack.some((x) => !x)) { log('行囊滿，缺 1 格', 'bad'); emit(); return false; }
       S.equip[slot] = null; addItem({ k: 'eq', eq });
     }
     S.hp = Math.min(S.hp, maxHp());
@@ -1376,7 +1376,6 @@ window.SHL = (function () {
   function travel() {
     let to = S.dest;
     if (!to || S.combat || S.dead || !known(to)) return;
-    if (totalWt() > carryCap() * 1.25) { log('背得太重寸步難行，先丟掉些東西。', 'bad'); return emit(); }
     let p = travelPreview(to);
     if (!p.edges.length) return;
     if (SICK) { const why = SICK.travelBlock(p.hours); if (why) { log(why, 'bad'); return emit(); } } // DEV-SICK：腹疾重症不能趕路超過 4 小時
@@ -1568,9 +1567,9 @@ window.SHL = (function () {
         const old = S.equip.bag;
         S.equip.bag = eq; padPack();
         if (old) addItem({ k: 'eq', eq: old });
-        log('買下並換上' + eq.name + '（' + eqBase(eq).bag + ' 格），舊包收進行囊。', 'good');
+        log('買下並換上' + eq.name + '（行囊負重上限 +' + eqBase(eq).cap + '），舊包收進行囊。', 'good');
       } else {
-        if (!canAdd(row.it)) { log('行囊已滿。', 'bad'); return emit(); }
+        if (!canAdd(row.it)) { log(fullMsg(row.it), 'bad'); return emit(); }
         if (broke()) return;
         addItem(row.it); log('買下' + itemName(row.it));
       }
@@ -1581,7 +1580,7 @@ window.SHL = (function () {
     } else {
       const it = { k: row.it.k, n: qty };
       if (D.ITEMS[it.k].grade) it.q = D.ITEMS[it.k].grade; // DEV-CRAFT：基本品級不是凡品的材料（骨粉）買來就是那個品級
-      if (!canAdd(it)) { log('行囊放不下。', 'bad'); return emit(); }
+      if (!canAdd(it)) { log(fullMsg(it), 'bad'); return emit(); }
       if (broke()) return;
       addItem(it); S.silver -= cost; row.stock -= qty;
       log('買下' + D.ITEMS[it.k].name + ' ×' + qty + '，' + cost + ' 兩');
@@ -1804,7 +1803,7 @@ window.SHL = (function () {
         if (SICK) SICK.endSleep();
         log('歇了一夜，疲累清零、生命回滿。', 'good'); break;
       // DEV-CAMP（SPEC-CAMP 3）：兩間客棧賣柴，1 兩 1 根
-      case 'wood': if (!inBld('inn')) return; if (!canAdd({ k: 'wood', n: 1 })) { log('行囊放不下。', 'bad'); return emit(); } const iw = Math.max(1, Math.round(D.CAMP.INN_WOOD * seasonMul('wood'))); if (innSold('wood', iw) || !pay(iw)) return; // DEV-SEASON：冬天柴價
+      case 'wood': if (!inBld('inn')) return; if (!canAdd({ k: 'wood', n: 1 })) { log(fullMsg({ k: 'wood', n: 1 }), 'bad'); return emit(); } const iw = Math.max(1, Math.round(D.CAMP.INN_WOOD * seasonMul('wood'))); if (innSold('wood', iw) || !pay(iw)) return; // DEV-SEASON：冬天柴價
         addItem({ k: 'wood', n: 1 }); log('跟掌櫃買了 1 根柴，' + iw + ' 兩。'); break;
       case 'soup': if (!inBld('inn') || innSold('soup', c.soup) || !pay(c.soup)) return;
         // Q3：熱湯 +30 → +35（價格不變）；10.2：寒意 −15
@@ -3963,7 +3962,7 @@ window.SHL = (function () {
     _attachDyn: (X) => { DYN = X; }, // DEV-DYN：js/dyn.js
     _attachNpc: (X) => { NPC = X; }, // DEV-NPC：js/npc.js
     _attachBlack: (X) => { BLACK = X; }, markOf, // DEV-BLACK：js/black.js
-    _k: { get S() { return S; }, log, rnd, ri, pick, clamp, r2, wrnd, crimeU, v2: V2, passTime, emit, commit, save, startCombat, die, checkDeath, addItem, removeItem, countItem, padPack, newEq, eqBase,
+    _k: { get S() { return S; }, fullMsg, log, rnd, ri, pick, clamp, r2, wrnd, crimeU, v2: V2, passTime, emit, commit, save, startCombat, die, checkDeath, addItem, removeItem, countItem, padPack, newEq, eqBase,
       maxHp, attrVal, profLv, gainProf, repOf, repOk, addRep, townOf, enterNode, retreatChance, fullName, fmtTime, fmtClock, dayOf, phaseOf, bld, inBld, place, known, HOOKS,
       canAdd, nodeState, gatherFat, gatherYield, perk, stackOf, gradeItem, spawnOn, // spawnOn：DEV-WILD-a // DEV-ROUTE 用；stackOf：DEV-BLACK；gradeItem：layout80 城外採集（js/stage3d_e3_outside.js）
       ext: (id, h) => { EXT[id] = h; }, boundIt, // DEV-MIL 用

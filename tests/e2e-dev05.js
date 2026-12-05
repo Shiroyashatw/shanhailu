@@ -96,10 +96,12 @@ async function expand(page, open) {
 async function cityDom(page) {
   return page.evaluate(() => {
     const t = (id) => { const e = document.querySelector('[data-testid=' + id + ']'); return e ? e.textContent.trim() : null; };
-    const tile = (k) => { const e = document.querySelector('[data-testid=city-' + k + '] .cv'); return e ? e.textContent.trim() : null; };
+    const tile = (k) => { const e = document.querySelector('[data-testid=city-' + k + '] .cv'); return e ? e.textContent.trim().replace(/\s*！$/, '') : null; }; // UI-D：告急時行尾加「 ！」，另記在 bang
+    const bang = ['prosperity', 'order', 'treasury'].filter((k) => / ！$/.test((document.querySelector('[data-testid=city-' + k + '] .cv') || {}).textContent || ''));
     const money = Array.from(document.querySelectorAll('[data-testid=city-money] span')).map((e) => e.textContent.trim());
     return { p: tile('prosperity'), o: tile('order'), tr: tile('treasury'), money, why: t('city-why'), taxcut: t('city-taxcut'), rescue: t('city-rescue'), garrison: t('city-garrison'), bandit: t('city-bandit'),
-      pSub: (document.querySelector('[data-testid=city-prosperity] .cs') || {}).textContent || null };
+      pSub: (document.querySelector('[data-testid=city-prosperity] .cs') || {}).textContent || null,
+      rows: document.querySelectorAll('[data-testid=city-detail] .ctile').length, bang, alarm: !!document.querySelector('[data-testid=citybar].alarm'), dot: !!document.querySelector('[data-testid=city-dot]') };
   });
 }
 // 依 brief 與 TEXT 表推「畫面應該顯示什麼」（測試端的對照，不經 ui.js）
@@ -115,7 +117,7 @@ async function cityWant(page, tid) {
       p: tier(C.prosperity, t.P) + C.arrow[b.trend], o: tier(C.order, t.O), tr: C.treasury[b.treasuryTier],
       money: ['今日收入' + b.treasuryIn + '兩', '今日支出' + b.treasuryOut + '兩', '今日淨額' + sg(b.treasuryNet) + '兩', '現額' + Math.round(b.T) + '兩'],
       why: b.trend === 'flat' ? '與昨日持平' : C.why[b.whyCode].replace('{trend}', C.trend[b.trend]).replace('{bandit}', bN),
-      garrisonName: D.WORLD.GARRISON_NAMES[b.Geff],
+      garrisonName: D.WORLD.GARRISON_NAMES[b.Geff], gView: G.cityView(tid).gName,
     };
   }, tid);
 }
@@ -123,8 +125,9 @@ async function gotoTown(page, tid) {
   await page.evaluate((tid) => { const G = window.SHL; const S = G.state; S.scene = 'town'; S.loc = tid; S.townTab = null; S.street = null; S.combat = null; S.event = null; S.dead = null; G.save(); G.setProfTab(S.profTab); }, tid);
   await page.waitForSelector('[data-testid=citybar]');
 }
+// UI-D：展開只剩繁榮／治安／財庫 3 行（SPEC-UI-D 城況 d4），收支、因果句、駐軍不上畫面；駐軍改比 cityView 的 gName
 function sameCity(dom, want) {
-  return dom.p === want.p && dom.o === want.o && dom.tr === want.tr && JSON.stringify(dom.money) === JSON.stringify(want.money) && dom.why === want.why && (dom.garrison || '').startsWith('駐軍 ' + want.garrisonName);
+  return dom.p === want.p && dom.o === want.o && dom.tr === want.tr && dom.rows === 3 && !dom.money.length && dom.why === null && dom.garrison === null && want.gView === want.garrisonName;
 }
 
 (async () => {
@@ -152,8 +155,11 @@ function sameCity(dom, want) {
   await expand(page, true);
   const d0 = await cityDom(page);
   // dev05-strings 1a／1b：「待日結」改「尚無消息」，下方說明「過了午夜才有各鎮消息」（句尾不加句號）
-  check('第一次日結前（brief 為空）：財庫顯示「尚無消息」，展開只寫「過了午夜才有各鎮消息」、不出收支數字', pre.b === '{}' && d0.tr === '尚無消息' && d0.money.length === 0 && d0.why === '過了午夜才有各鎮消息', { pre, tr: d0.tr, why: d0.why });
-  check('第一次日結前：繁榮／治安仍顯示起手檔位「平常」「尚可」，駐軍「自衛隊」', d0.p === '平常' && d0.o === '尚可' && /^駐軍 自衛隊/.test(d0.garrison), d0);
+  // UI-D：展開不再有「過了午夜才有各鎮消息」說明行（SPEC-UI-D 城況只 3 行）
+  check('第一次日結前（brief 為空）：財庫顯示「尚無消息」、不出收支數字', pre.b === '{}' && d0.tr === '尚無消息' && d0.money.length === 0 && d0.rows === 3, { pre, tr: d0.tr, rows: d0.rows });
+  // UI-D：駐軍不上畫面，改驗 cityView 的駐軍名
+  const g0 = await page.evaluate(() => window.SHL.cityView('huiyao').gName);
+  check('第一次日結前：繁榮／治安仍顯示起手檔位「平常」「尚可」，駐軍（cityView）「自衛隊」', d0.p === '平常' && d0.o === '尚可' && g0 === '自衛隊', { d0, g0 });
   await expand(page, false);
 
   // ===== 2. 起手日（SPEC-01 §7.2、§8.1、AC-A7）：雜訊關閉，跨過第一次 00:00 日結 =====
@@ -161,15 +167,16 @@ function sameCity(dom, want) {
   await gotoTown(page, 'huiyao');
   const wantH = await cityWant(page, 'huiyao');
   const domHc = await cityDom(page);
-  check('[灰窯起手日・收合] 繁榮「平常」（持平無箭頭）、治安「尚可」、財庫「足餉」', domHc.p === '平常' && domHc.o === '尚可' && domHc.tr === '足餉' && domHc.money.length === 0, domHc);
+  // UI-D：收合只剩一個圖示（不出 3 行）；持平日沒有變動圓點
+  check('[灰窯起手日・收合] 只有城況圖示：不出 3 行、持平無圓點、不出收支', domHc.p === null && domHc.rows === 0 && !domHc.dot && domHc.money.length === 0 && !!(await page.$('[data-testid=city-toggle]')), domHc);
   await audit(page, '灰窯・收合', '[data-testid=citybar]');
   await shot(page, 'dev05-01-collapsed.png');
   await expand(page, true);
   const domH = await cityDom(page);
   check('[灰窯起手日・展開] brief：In 23、Out 15、Net +8、T 207.96、tier ok、trend flat', wantH.brief.In === 23 && wantH.brief.Out === 15 && wantH.brief.Net === 8 && Math.abs(wantH.brief.T - 207.96) < 0.005 && wantH.brief.tier === 'ok' && wantH.brief.trend === 'flat', wantH.brief);
-  check('[灰窯起手日・展開] 畫面：今日收入23兩／今日支出15兩／今日淨額+8兩／現額208兩', JSON.stringify(domH.money) === JSON.stringify(['今日收入23兩', '今日支出15兩', '今日淨額+8兩', '現額208兩']), domH.money);
-  check('[灰窯起手日・展開] 持平日只寫「與昨日持平」，不出因果句；繁榮數字行「50　與昨日持平」', domH.why === '與昨日持平' && /^50\s+與昨日持平$/.test(domH.pSub || ''), { why: domH.why, pSub: domH.pSub });
-  check('[灰窯起手日・展開] 駐軍「自衛隊」、匪勢「零星 30」、無抽成行、無求援條', domH.garrison === '駐軍 自衛隊' && domH.bandit === '匪勢 零星 30' && domH.taxcut === null && domH.rescue === null, domH);
+  // UI-D：收支四行、因果句、繁榮數字行、駐軍／匪勢／抽成／求援行拿掉（SPEC-UI-D 城況只 3 行）；數字仍在 brief（上一項已驗）
+  check('[灰窯起手日・展開] 繁榮「平常」（持平無箭頭）、治安「尚可」、財庫「足餉」，只 3 行', domH.p === '平常' && domH.o === '尚可' && domH.tr === '足餉' && domH.rows === 3, domH);
+  check('[灰窯起手日・展開] 駐軍（cityView）「自衛隊」、匪勢「零星」；無抽成、無求援（brief）', wantH.gView === '自衛隊' && (await page.evaluate(() => window.SHL.cityView('huiyao').bName)) === '零星' && !wantH.brief.taxCutDays && !wantH.brief.rescueToday && !domH.alarm, domH);
   check('[灰窯起手日] 畫面與該鎮 brief 逐項一致', sameCity(domH, wantH), { dom: domH, want: wantH });
   await audit(page, '灰窯・展開', '[data-testid=citybar]');
   await shot(page, 'dev05-02-expanded.png');
@@ -177,7 +184,8 @@ function sameCity(dom, want) {
   const wantD = await cityWant(page, 'duyin');
   const domD = await cityDom(page);
   check('[渡陰起手日] brief：In 55、Out 40、Net +15、T 314.81（§8.1；三數取整後相減）', wantD.brief.In === 55 && wantD.brief.Out === 40 && wantD.brief.Net === 15 && Math.abs(wantD.brief.T - 314.81) < 0.005, wantD.brief);
-  check('[渡陰起手日] 畫面：今日收入55兩／今日支出40兩／今日淨額+15兩／現額315兩、駐軍「巡邏隊」', JSON.stringify(domD.money) === JSON.stringify(['今日收入55兩', '今日支出40兩', '今日淨額+15兩', '現額315兩']) && domD.garrison === '駐軍 巡邏隊', domD);
+  // UI-D：收支行不上畫面；駐軍改驗 cityView
+  check('[渡陰起手日] 畫面 3 行、駐軍（cityView）「巡邏隊」', domD.rows === 3 && wantD.gView === '巡邏隊', domD);
   check('[渡陰起手日] 畫面與該鎮 brief 逐項一致（兩鎮各自讀自己的 brief）', sameCity(domD, wantD), { dom: domD, want: wantD });
   await audit(page, '渡陰・展開', '[data-testid=citybar]');
 
@@ -193,7 +201,7 @@ function sameCity(dom, want) {
     }
   }
   const trends = await page.evaluate(() => [window.SHL.state.world.towns.huiyao.brief.trend, window.SHL.state.world.towns.duyin.brief.trend]);
-  check('雜訊開啟連走 12 天 × 兩鎮：畫面檔名、收支、現額、因果句、駐軍皆與 brief 一致', mism.length === 0, mism.slice(0, 2).length ? mism.slice(0, 2) : trends);
+  check('雜訊開啟連走 12 天 × 兩鎮：畫面檔名（繁榮／治安／財庫）、駐軍（cityView）皆與 brief 一致', mism.length === 0, mism.slice(0, 2).length ? mism.slice(0, 2) : trends);
   await gotoTown(page, 'huiyao');
   // 非持平日：數字行用 CSV「較昨日+N／−N」、收合有箭頭、因果句方向與 trend 相同
   const moved = await page.evaluate(() => {
@@ -204,7 +212,8 @@ function sameCity(dom, want) {
   });
   await redraw(page);
   const dm = await cityDom(page); const wm = await cityWant(page, 'huiyao');
-  check('非持平日（P 40 → 回升）：繁榮「平常↑」、數字行「較昨日+1」、因果句「繁榮較昨日升，因市面回穩」，與 brief 一致', moved.trend === 'up' && dm.p === '平常↑' && /較昨日\+1$/.test(dm.pSub || '') && dm.why === '繁榮較昨日升，因市面回穩' && sameCity(dm, wm), { moved, dm });
+  // UI-D：數字行、因果句不上畫面，改驗 brief 的 dP 與 whyCode
+  check('非持平日（P 40 → 回升）：繁榮「平常↑」、brief dP +1、因果 WHY_REVERT（市面回穩），與 brief 一致', moved.trend === 'up' && dm.p === '平常↑' && moved.dP === 1 && moved.why === 'WHY_REVERT' && sameCity(dm, wm), { moved, dm });
 
   // ===== 4. 駐軍第 3 檔「守備」（列名仍「駐軍」）＋資助加派狀態 =====
   await page.evaluate(() => { const G = window.SHL; const S = G.state; G._debug.setNoise(false); S.world.towns.duyin.F = 100; G._debug.townTick(G.dayOf(S.t) + 1); });
@@ -212,7 +221,9 @@ function sameCity(dom, want) {
   await expand(page, true);
   const g3 = await cityDom(page);
   const g3b = await page.evaluate(() => window.SHL.state.world.towns.duyin.brief);
-  check('駐軍第 3 檔畫面字串為「守備」，列名仍「駐軍」；狀態「資助加派中，餘 2 天」（brief.aidDaysLeft）', g3b.Geff === 3 && g3.garrison === '駐軍 守備（資助加派中，餘' + g3b.aidDaysLeft + '天）' && g3b.aidDaysLeft === 2, { garrison: g3.garrison, Geff: g3b.Geff, left: g3b.aidDaysLeft });
+  // UI-D：駐軍行不上畫面，改驗 cityView 的駐軍名與 brief 的資助天數
+  const g3n = await page.evaluate(() => window.SHL.cityView('duyin').gName);
+  check('駐軍第 3 檔字串為「守備」（cityView）；資助加派餘 2 天（brief.aidDaysLeft）', g3b.Geff === 3 && g3n === '守備' && g3.garrison === null && g3b.aidDaysLeft === 2, { g3n, Geff: g3b.Geff, left: g3b.aidDaysLeft });
 
   // ===== 5. 受創＋當日求援（UI-02-03）：灰窯 T=10、稅設 0 → 第 3 天自動求援 =====
   await fresh(page, base);
@@ -226,11 +237,14 @@ function sameCity(dom, want) {
   });
   await gotoTown(page, 'huiyao');
   const dc = await cityDom(page);
-  check('[受創求援・收合] 繁榮「荒涼」、治安「混亂」以紅字標示；財庫「欠餉」；頂端警示條', /^荒涼/.test(dc.p) && dc.o === '混亂' && dc.tr === '欠餉' && !!(await page.$('[data-testid=city-prosperity].bad')) && !!(await page.$('[data-testid=city-order].bad')) && /獸潮過後/.test(await txt(page, 'city-warn')), { dc, tier: rs.treasuryTier });
+  // UI-D：告急（求援當日）自動展開一次，三行都 bad 時加「 ！」
+  check('[受創求援・自動展開] 繁榮「荒涼」、治安「混亂」以紅字＋！標示；財庫「欠餉」；頂端警示條', /^荒涼/.test(dc.p) && dc.o === '混亂' && dc.tr === '欠餉' && dc.bang.join() === 'prosperity,order,treasury' && !!(await page.$('[data-testid=city-prosperity].bad')) && !!(await page.$('[data-testid=city-order].bad')) && /獸潮過後/.test(await txt(page, 'city-warn')), { dc, tier: rs.treasuryTier });
   await expand(page, true);
   const dr = await cityDom(page); const wr = await cityWant(page, 'huiyao');
-  check('[受創求援・展開] 求援當日警示條「已求援，得銀90兩」（brief.rescueToday、rescueAmt 90）', rs.rescueToday === true && rs.rescueAmt === 90 && dr.rescue === '已求援，得銀90兩', { rescue: dr.rescue, b: { rescueToday: rs.rescueToday, rescueAmt: rs.rescueAmt } });
-  check('[受創求援・展開] 抽成行「稅收抽成，餘10天」（brief.taxCutDays 10）；駐軍「無（欠餉，降一檔）」', rs.taxCutDays === 10 && dr.taxcut === '稅收抽成，餘10天' && dr.garrison === '駐軍 無（欠餉，降一檔）', dr);
+  // UI-D：「已求援」警示條改成圖示告急（雙框＋！）；抽成行、駐軍行不上畫面，改驗 brief／cityView
+  check('[受創求援・展開] 求援當日圖示告急（.alarm、！）（brief.rescueToday、rescueAmt 90）', rs.rescueToday === true && rs.rescueAmt === 90 && dr.alarm && dr.rescue === null && (await txt(page, 'city-toggle')).startsWith('！'), { alarm: dr.alarm, b: { rescueToday: rs.rescueToday, rescueAmt: rs.rescueAmt } });
+  const gr = await page.evaluate(() => window.SHL.cityView('huiyao').gName);
+  check('[受創求援・展開] 稅收抽成餘 10 天（brief.taxCutDays）；駐軍（cityView）「無」、欠餉（debtToday）', rs.taxCutDays === 10 && dr.taxcut === null && gr === '無' && rs.debtToday === true, { gr, debt: rs.debtToday, dr });
   check('[受創求援・展開] 收支與 brief 一致（求援撥款計入今日收入）', sameCity(dr, wr) && rs.treasuryIn === 90, { money: dr.money, In: rs.treasuryIn, Out: rs.treasuryOut });
   await audit(page, '受創求援・展開', '[data-testid=citybar]');
   await shot(page, 'dev05-03-danger.png');
@@ -238,10 +252,11 @@ function sameCity(dom, want) {
   const nx = await page.evaluate(() => { const G = window.SHL; const S = G.state; G._debug.townTick(G.dayOf(S.t) + 4); return S.world.towns.huiyao.brief.taxCutDays; });
   await redraw(page);
   const dn = await cityDom(page);
-  check('求援隔天：警示條不再出現、抽成行「餘9天」', nx === 9 && dn.rescue === null && dn.taxcut === '稅收抽成，餘9天', dn);
+  // UI-D：抽成行不上畫面，改驗 brief
+  check('求援隔天：不再告急、抽成餘 9 天（brief）', nx === 9 && !dn.alarm && dn.rescue === null && dn.taxcut === null, dn);
   await page.evaluate(() => { const G = window.SHL; const S = G.state; for (let k = 5; k <= 13; k++) G._debug.townTick(G.dayOf(S.t) + k); });
   await redraw(page);
-  check('抽成歸 0（taxCutDays 0）後不再顯示抽成行', (await cityDom(page)).taxcut === null);
+  check('抽成歸 0（taxCutDays 0）後不再顯示抽成行', (await cityDom(page)).taxcut === null && (await page.evaluate(() => window.SHL.state.world.towns.huiyao.brief.taxCutDays)) === 0);
   await expand(page, false);
 
   // ===== 6. 地圖趕路：完整用詞＋懸浮（UI-02-05；腳程 16:29 拍板） =====
@@ -269,11 +284,12 @@ function sameCity(dom, want) {
   const others = [];
   for (const k of ['hours', 'food', 'fat', 'risk']) { await page.hover('[data-testid=' + (k === 'risk' ? 'route-risk' : 'vp-' + k) + ']'); others.push(await txt(page, 'hint-text')); }
   check('路程／飽食／疲累／風險也有懸浮說明（wording-map §1 擬案）', others.every((s) => s && s.length > 6) && others.every((s) => !/時辰/.test(s)), others);
-  // 左欄負重底條的 ×M 也改「腳程」並有同一句懸浮
+  // 腳程（UI-D：地圖底列）有同一句懸浮
   const lb = await txt(page, 'speed');
   await page.hover('[data-testid=speed]');
   const lh = await txt(page, 'speed-hint');
-  check('左欄負重條寫「腳程 檔名 ×M」，滑過顯示同一句定稿', /^腳程 (輕快|平常|沉重|蹣跚) ×\d\.\d\d$/.test(lb) && lh === SPEED_HINT, { lb, lh });
+  // UI-D：腳程移到地圖底列，只寫「檔名 ×倍率」（SPEC-UI-D d5）
+  check('地圖底列腳程寫「檔名 ×M」，滑過顯示同一句定稿', /^(輕快|平常|沉重|蹣跚) ×\d\.\d\d$/.test(lb) && lh === SPEED_HINT, { lb, lh });
   await page.mouse.move(640, 10);
 
   // ===== 7. 委託單風險塊（UI-02-06；wording-map §2） =====
@@ -372,19 +388,18 @@ function sameCity(dom, want) {
   await page.evaluate(() => { const G = window.SHL, S = G.state; S.inv = S.inv; S.pack = S.pack.map((it) => (it && it.k === 'ore_fe' ? null : it)); S.ground.items = []; S.t = Math.floor(S.t / 1440) * 1440 + 12 * 60; });
   await gotoTown(page, 'huiyao');
   await expand(page, true);
-  const dz = async () => page.evaluate(() => { const e = document.querySelector('[data-testid=city-danger]'); const b = e && e.querySelector('b'); return e && { t: e.textContent.trim(), title: e.getAttribute('title'), cls: b.className, color: getComputedStyle(b).color, fs: parseFloat(getComputedStyle(b).fontSize), mark: getComputedStyle(b, '::before').content }; });
+  // UI-D：展開不再有「出城路險」行（SPEC-UI-D 城況只 3 行）；改驗 cityView.danger 的險級隨時段即時變
+  const dz = async () => page.evaluate(() => { const d = window.SHL.cityView('huiyao').danger; return d && { tier: d.tier, risk: d.risk, dom: !!document.querySelector('[data-testid=city-danger]') }; });
   const dDay = await dz();
-  // 草稿 UI-02-03 示範的「高」可重現：清晨 06:00（0.375）
   await page.evaluate(() => { const G = window.SHL, S = G.state; S.t = Math.floor(S.t / 1440) * 1440 + 6 * 60; G.setProfTab(S.profTab); });
   const dDawn = await dz();
-  check('草稿 03 示範「出城路險 高」可重現：清晨 06:00 → 高（! 標記、hot）', dDawn && dDawn.t === '出城路險 高' && /rk2/.test(dDawn.cls) && dDawn.mark === '"! "', dDawn);
+  check('草稿 03 示範「出城路險 高」可重現：清晨 06:00 → 高（cityView.danger）', dDawn && dDawn.tier === '高' && !dDawn.dom, dDawn);
   await shot(page, 'fix1-03-brief-danger-dawn-high.png');
   await page.evaluate(() => { const G = window.SHL, S = G.state; S.t = Math.floor(S.t / 1440) * 1440 + 22 * 60; G.setProfTab(S.profTab); });
   const dNight = await dz();
-  check('簡報展開列：標籤「出城路險」接險級（白天「出城路險 中」），沒有「官道危險」「官道風險」', dDay && dDay.t === '出城路險 中' && !/官道危險|官道風險/.test(await txt(page, 'citybar')), dDay);
-  check('「出城路險」hover：「出城最險那條路的險級，隨時段和天候變」', dDay && dDay.title === '出城最險那條路的險級，隨時段和天候變', dDay && dDay.title);
-  check('即時更新：同一天 22:00 變「出城路險 極高」，配色 rk3（極高底框、!!、字級 ≥16px）', dNight && dNight.t === '出城路險 極高' && /rk3/.test(dNight.cls) && /hot/.test(dNight.cls) && dNight.mark === '"!! "' && dNight.fs >= 16, dNight);
-  check('險級配色 18:38 定稿：中 #c9a24a △、極高字 #d8cfbd', dDay.color === 'rgb(201, 162, 74)' && dDay.mark === '"△ "' && dNight.color === 'rgb(216, 207, 189)', { day: dDay, night: dNight });
+  check('出城路險白天「中」；城況圖示裡沒有「官道危險」「官道風險」', dDay && dDay.tier === '中' && !/官道危險|官道風險/.test(await txt(page, 'citybar')), dDay);
+  // UI-D：「出城路險」hover 原句、rk 配色與 △／!! 標記隨畫面行一起拿掉（SPEC-UI-D）
+  check('即時更新：同一天 22:00 變「極高」（cityView.danger）', dNight && dNight.tier === '極高' && !dNight.dom, dNight);
   check('簡報不放「剿匪」「投資巡邏所」「資助巡邏」鈕（DEV-04 未進 main）、不放鎮簡介句', !/剿匪|投資巡邏所|資助巡邏/.test(await txt(page, 'citybar')) && !(await txt(page, 'citybar')).includes(await page.evaluate(() => window.SHL.place().desc)), await txt(page, 'citybar'));
   await audit(page, '城況展開・出城路險', '[data-testid=citybar]');
   await shot(page, 'fix1-04-brief-danger-night.png');
