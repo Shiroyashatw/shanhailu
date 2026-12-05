@@ -1,0 +1,10 @@
+/* P-08 音樂：選單的音量區塊、音樂署名、「點一下開啟聲音」提示（js/audio.js） */
+.aud label { white-space: nowrap; }
+.aud input[type=range] { width: 150px; vertical-align: middle; accent-color: var(--gold); }
+.aud .aud-num { display: inline-block; width: 26px; text-align: right; color: var(--ink-2); }
+.aud-credits { max-height: 172px; overflow-y: auto; margin-top: 6px; padding: 6px 10px; border: 1px solid #3a352c; font-size: 12px; line-height: 19px; color: var(--ink-2); overflow-wrap: anywhere; }
+.aud-credits h3 { margin: 6px 0 2px; font-size: 12px; color: var(--gold); }
+.aud-credits h3:first-child { margin-top: 0; }
+.aud-credits ul { margin: 0; padding-left: 18px; }
+.aud-credits a { color: inherit; }
+.aud-hint { position: fixed; right: 12px; bottom: 12px; z-index: 90; padding: 4px 10px; border: 1px solid #8a7a50; background: rgba(19, 18, 16, .85); color: #d8c890; font-size: 12px; pointer-events: none; }

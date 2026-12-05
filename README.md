@@ -179,6 +179,7 @@ node tools/sim_dun.js 1000 400      # SPEC-DUN 第 15 節第 7 項：生成 1000
 node tests/e2e-devdund.js --shots  # DEV-DUN-d 現有地城搬遷、掉落重排、傳奇收緊（SPEC-DUN 第 13 節屬於 d 的條目；截圖到 docs/evidence/shots-devdund-1130/）
 node tests/e2e-devpit.js --shots   # DEV-ARENA-b 鬥坑（SPEC-ARENA 第 11 節 9–15＋scanList；截圖到 docs/evidence/shots-devarena-pit/）
 node tests/e2e-devwild.js --shots  # DEV-WILD-a／b／c 野外地點的特產、分店、地圖「當季」與風物冊，主打的輪轉、級別、不打的拿法、大商隊、傳聞、地圖「主打」、節奏（SPEC-WILD 第 11 節 a 期 7 條、b 期 8–11＋DEV-WILD-b 12–14、DEV-WILD-c 本地委託／本地事件／好感 c-12–17、立體場景字牌、存檔相容；對照組擋掉 js/wild*.js；截圖到 docs/evidence/shots-devwild-1205/）
+node tests/unit-p08bgm.js && node tests/e2e-p08bgm.js --shots  # P-08 音樂（選曲對照表、bgm 包解包、無裸音檔；音量／解鎖／場景與日夜淡入淡出／戰鬥輪播／死亡／節慶；截圖到 docs/evidence/p08-bgm/；?audio=0 可整個關掉音樂）
 node tools/sim_dun.js d 200         # SPEC-DUN 第 15 節第 1、2、3 項（DEV-DUN-d，tools/sim_dun_d.js）：戰鬥真的打，四座 × 三種玩家 × 全清／七成的死亡率、收入、時間、時薪、藥錢；大型深層的傳奇；撿骨師賭貨要買幾件
 ```
 需要 Node 與 `playwright`（Chromium）。

@@ -1327,6 +1327,7 @@
       if (window.SHL_STAGE3D) h += window.SHL_STAGE3D.menuHtml(); // DEV-ART3-a：立體場景開關
       if (window.SHL_TRIP) h += window.SHL_TRIP.menuHtml(); // DEV-ART2-c：趕路演出（完整／快／不演）
       if (window.SHL_BENCH) h += window.SHL_BENCH.menuHtml(); // DEV-UI2-b：製作演出（完整／快／不演）
+      if (window.SHL_AUDIO) h += window.SHL_AUDIO.menuHtml(); // P-08：音量、靜音、音樂署名（事件在 js/audio.js，不重畫整頁）
       h += '<button class="btn" data-a="restartAsk" data-testid="btn-abandon" style="margin-top:12px">放棄此生並重開</button>';
     }
     return h + '</div>';
