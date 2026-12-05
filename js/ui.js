@@ -248,8 +248,14 @@
     if (s === 'ring') return S.equip.ring1 || S.equip.ring2 || null;
     return S.equip[s] || null;
   }
+  // 說明框：左欄（行囊、裝備）用 #tip；中欄（斜視角的貨架小窗、對話面板的背包；DEV-ART4-in2）用 #tipc，同一套樣式與內容
+  function tipBox(el) {
+    if (!$C.contains(el)) return document.getElementById('tip');
+    let t = document.getElementById('tipc'); if (!t || t.parentNode !== $C) { t = document.createElement('div'); t.id = 'tipc'; t.setAttribute('data-testid', 'tipc'); $C.appendChild(t); }
+    return t;
+  }
   function showTip(el) {
-    const S = G.state; const tip = document.getElementById('tip');
+    const S = G.state; const tip = tipBox(el);
     if (!tip || dragState) return;
     const key = el.getAttribute('data-tip'); const [kind, v] = key.split(':');
     let html = '', rc = '';
@@ -273,17 +279,34 @@
         if (th) hint = th;
         html = itemTipHtml(it, priceLineFor(it), hint); rc = RAR_CLS[G.gradeOf(it)];
       }
+    } else if (kind === 'shelf' || kind === 'bag') {   // DEV-ART4-in2：貨架上的一樣（shelf:列）、一個人背包裡的一列（bag:人的鍵:列）；最下面一行是偷的提示（呼叫的一方寫在 data-tip2）
+      let it = null, pl = '';
+      if (kind === 'shelf') { const row = G.shopRows()[+v]; if (!row) return; it = row.it.k === 'eq' ? row.it : Object.assign({}, row.it, { n: row.stock }); pl = '架上 ' + G.buyPrice(row) + ' 兩'; }
+      else {
+        const FO = window.SHL_TOWNSFOLK, p = key.split(':'), r = FO && FO.bag(p[1]).find((x) => x.rk === p[2]); if (!r) return;
+        if (r.rk === 'purse') html = '<div class="tip-h"><span class="tip-name">' + esc(FO.rowText(r)) + '</span></div>';   // 錢袋：只寫癟的／尋常／鼓鼓的，不寫數目
+        else { it = { k: r.k, n: r.n }; if (D.ITEMS[r.k].grade) it.q = D.ITEMS[r.k].grade; pl = priceLineFor(it); }   // 跟偷到手的那一份同一個品級（js/black.js steal）
+      }
+      if (it && it.k === 'eq') { html = eqTipHtml(it.eq, cmpFor(it.eq), pl).replace(/點＝[^<]*/, ''); rc = RAR_CLS[it.eq.rarity]; }
+      else if (it) { html = itemTipHtml(it, pl, ''); rc = RAR_CLS[G.gradeOf(it)]; }
+      const t2 = el.getAttribute('data-tip2'); if (t2) html += '<div class="tip-steal" data-testid="tip-steal">' + esc(t2) + '</div>';
     }
     tip.className = rc; tip.innerHTML = html; tip.style.display = 'block';
-    // 錨定在被滑過的槽位正下方；太靠底改往上翻；永遠不出左欄（以設計座標計算，不受縮放影響）
-    const colR = $L.getBoundingClientRect(); const r = el.getBoundingClientRect();
+    // 錨定在被滑過的槽位正下方；太靠底改往上翻；永遠不出那一欄（以設計座標計算，不受縮放影響）
+    const host = tip.id === 'tipc' ? $C : $L, colR = host.getBoundingClientRect(); const r = el.getBoundingClientRect();
     let top = (r.bottom - colR.top) / scale + 4;
     const th = tip.offsetHeight;
     if (top + th > 704) top = (r.top - colR.top) / scale - th - 4;
     if (top < 2) top = 2;
     tip.style.top = top + 'px';
+    if (host === $C) tip.style.left = Math.max(2, Math.min(796 - 2 - tip.offsetWidth, (r.left - colR.left) / scale)) + 'px';
   }
-  function hideTip() { const tip = document.getElementById('tip'); if (tip) tip.style.display = 'none'; }
+  function hideTip() { ['tip', 'tipc'].forEach((id) => { const tip = document.getElementById(id); if (tip) tip.style.display = 'none'; }); }
+  // DEV-ART4-in2：圖示格（跟行囊同一種格子：圖示、右下角數量、品級框）；it＝null＝錢袋（錢的圖示）。attr＝格子的 data-*；off＝不能點（變暗）
+  const iCell = (it, n, attr, off) => '<div class="cell icell' + (it ? rcls(it) : '') + (off ? ' dis' : ' click') + '" ' + attr + '>' + (it ? itIco(it) : ico('ui_coin', '銀', 32)) + (it && it.k !== 'eq' && n > 1 ? '<span class="n">' + n + '</span>' : '') + '</div>';
+  // 說明框最下面那一行：不能偷寫原因，能偷寫成功率
+  const stealSay = (p, why) => why || '點一下：偷（成功 ' + Math.round(p * 100) + '%）';
+  window.SHL_UI = { iCell, stealSay };
 
   // ======================= 右欄 =======================
   function cut(t, n) { return t.length > n ? t.slice(0, n) + '…' : t; }
@@ -1591,6 +1614,8 @@
   });
   $L.addEventListener('mouseover', (ev) => { const el = ev.target.closest('[data-tip]'); if (el) showTip(el); });
   $L.addEventListener('mouseout', (ev) => { const el = ev.target.closest('[data-tip]'); if (el && !el.contains(ev.relatedTarget)) hideTip(); });
+  $C.addEventListener('mouseover', (ev) => { const el = ev.target.closest('[data-tip]'); if (el) showTip(el); });   // DEV-ART4-in2：貨架小窗、背包的圖示格
+  $C.addEventListener('mouseout', (ev) => { const el = ev.target.closest('[data-tip]'); if (el && !el.contains(ev.relatedTarget)) hideTip(); });
   // 中欄：商品提示卡錨定在交易欄位置；戰鬥行動列滑過顯示說明
   $C.addEventListener('mouseover', (ev) => {
     // 地圖底列懸浮說明（wording-map §1；腳程為 mumi 原句）

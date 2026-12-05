@@ -279,7 +279,7 @@
 .bpbody.isoroam > :not(.isost):not(.isonames):not(.o3menu) { display: none; }   /* 按鍵提示那一行也收起來（屋裡走路時數字鍵不開卡） */
 .bpbody .isoback { position: absolute; right: 0; bottom: 0; z-index: 2; height: 20px; padding: 0 8px; font-size: 11px; }
 .bpbody .isoback small { margin-left: 6px; color: var(--ink-3); }
-.lci .isosay { max-width: 280px; padding: 6px 10px; font-family: var(--serif); font-size: 13px; line-height: 20px; color: #1e1b17; white-space: normal; }
+.lci .isomenu .isogrid { display: flex; flex-wrap: wrap; gap: 4px; max-width: 268px; padding: 4px 2px; }   /* DEV-ART4-in2：貨架的圖示格，一行六格 */
 /* 第 1 段 B1（?art=3e 的正交灰窯鎮，.lc3e）：走路、鏡頭緩動時框與名牌整片平移（js/ui_local3d.js walkLayout）；壓在主角身上的名牌淡掉 */
 .lc3e > .fig, .lc3e > .bld, .lc3e [data-a=spot], .lc3e > .e3g { translate: var(--cx, 0px) var(--cy, 0px); }
 .lc3 > .e3g { position: absolute; cursor: pointer; z-index: 3; }   /* layout80 城外採集點的點擊框（透明） */

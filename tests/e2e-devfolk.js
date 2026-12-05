@@ -2,6 +2,8 @@
  * 用法：node tests/e2e-devfolk.js [--shots]（截圖存 docs/evidence/shots-devfolk-1205/）
  * 規則都在舊像素畫面測（預設）；第 10 項開 ?iso=1。機率的分支用「把 K.rnd 換成固定值」擲出，測完換回。
  * 第 12 項世界指紋：同一個種子、不碰任何人跑 30 天，跟改之前（5464d69）量到的值比。
+ * DEV-ART4-in2（驗收 7；截圖存 docs/evidence/shots-devart4in2-1205/）：背包改成圖示格：格子數＝列數、滑鼠移上去出說明框（錢袋不寫數目；
+ *   沒搭過話寫基本成功率、搭過話寫乘過性情的；不能偷寫原因）、點格子偷＝改之前的「偷」鈕（兩頁同一個種子比存檔狀態）、面板沒有變高。
  */
 'use strict';
 const fs = require('fs');
@@ -18,6 +20,8 @@ function check(name, ok, detail) {
 }
 // 改之前（5464d69）同一段 30 天量到的值（tests 跑法同 fp()）
 const BASE_FP = { t: 43680, rng: 1573972818, towns: 'fd06f81f' };
+// DEV-ART4-in2：改之前（cc8d8e3）同一個人（fresh 開局、第 9 日 18 點、灰窯的 p47）的街上對話面板量到的高度（px）。改之前背包一列一行，背包長的人面板會被撐高（196–249）；改成圖示格之後不能更高
+const BASE_PANEL_H = 213;
 
 const PRE = 'const G = window.SHL, D = window.SHL_DATA, K = G._k, FO = window.SHL_TOWNSFOLK, BK = window.SHL_BLACK, N = window.SHL_NPC, TM = window.SHL_TIME; let S = G.state;'
   + 'window.__R0 = window.__R0 || K.rnd; const rndAs = (v) => { const q = [].concat(v); K.rnd = () => (q.length > 1 ? q.shift() : q[0]); }; const rndReset = () => { K.rnd = window.__R0; };'
@@ -30,7 +34,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const srv = await serve(), base = 'http://127.0.0.1:' + srv.address().port + '/index.html?seed=1205&origin=drifter&fx=0';
   const browser = await chromium.launch(), errs = [];
   const newPage = async () => { const p = await browser.newPage({ viewport: { width: 1280, height: 720 } }); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); p.on('pageerror', (e) => errs.push('PAGEERR ' + e.message)); return p; };
-  const shot = async (page, name) => { if (!WANT_SHOTS) return; fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, name + '.jpg'), type: 'jpeg', quality: 82 }); console.log('SHOT  ' + path.relative(ROOT, path.join(SHOTS, name + '.jpg'))); };
+  const shot = async (page, name) => { if (!WANT_SHOTS) return; const dir = /^devart4in2-/.test(name) ? path.join(ROOT, 'docs/evidence/shots-devart4in2-1205') : SHOTS; fs.mkdirSync(dir, { recursive: true }); await page.screenshot({ path: path.join(dir, name + '.jpg'), type: 'jpeg', quality: 82 }); console.log('SHOT  ' + path.relative(ROOT, path.join(dir, name + '.jpg'))); };   // DEV-ART4-in2 的截圖另存
   const inView = (page) => page.evaluate(() => { const d = document.querySelector('[data-testid=street-dialog]'); if (!d) return null; const r = d.getBoundingClientRect(); return { ok: r.left >= 0 && r.top >= 0 && r.right <= 1280 && r.bottom <= 720, sw: document.documentElement.scrollWidth, sh: document.documentElement.scrollHeight }; });
 
   let page = await newPage();
@@ -99,19 +103,57 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('驗收5 偷錢袋：拿到的是他身上那些銀兩', t5b && t5b.got === t5b.want && t5b.want > 0, t5b);
   // 面板上點「偷」
   await ev(page, `reset(); at('huiyao', 9, 18); return true;`);
-  const pk = await ev(page, `return FO.scene().walk.find((x) => FO.bag(x).some((r) => r.rk !== 'purse')) || FO.scene().walk[0];`);
+  const pk = await ev(page, `const W = FO.scene().walk, has = (x) => FO.bag(x).some((r) => r.rk !== 'purse'); return W.find((x) => has(x) && FO.pMul(x) !== 1 && !FO.known(FO.who(x))) || W.find(has) || W[0];`);   // DEV-ART4-in2：挑性情會改成功率、還沒搭過話的人（驗提示的成功率）
   await page.click('.walker[data-who="' + pk + '"]', { force: true }); await page.waitForSelector('[data-testid=street-dialog]');
-  const pn = await page.evaluate(() => { const d = document.querySelector('[data-testid=street-dialog]'); return { who: d.getAttribute('data-who'), name: (d.querySelector('[data-testid=folk-name]') || {}).textContent, look: !!d.querySelector('[data-testid=folk-look]'), rows: Array.from(d.querySelectorAll('[data-testid^=bag-steal-]')).map((e) => e.getAttribute('data-testid').slice(10)), talk: !!d.querySelector('[data-testid=folk-talk]') }; });
+  const pn = await page.evaluate(() => { const d = document.querySelector('[data-testid=street-dialog]'); return { who: d.getAttribute('data-who'), name: (d.querySelector('[data-testid=folk-name]') || {}).textContent, look: !!d.querySelector('[data-testid=folk-look]'), rows: Array.from(d.querySelectorAll('.icell[data-testid^=bag-][data-a=black]')).map((e) => e.getAttribute('data-testid').slice(4)), cells: d.querySelectorAll('.icell[data-testid^=bag-]').length, talk: !!d.querySelector('[data-testid=folk-talk]') }; });
   const nm = await ev(page, `return FO.nameOf(${JSON.stringify(pk)});`);
-  check('點街上的人：彈對話面板，寫姓名與身分、外貌與性情、背包每一列一顆「偷」、有「搭話」', pn.who === pk && pn.name === nm && pn.look && pn.rows.length > 0 && pn.talk, pn);
+  const bagN = await ev(page, `return FO.bag(${JSON.stringify(pk)}).length;`);
+  check('點街上的人：彈對話面板，寫姓名與身分、外貌與性情、背包一列一格（DEV-ART4-in2：格子數＝背包列數，點了就偷）、有「搭話」', pn.who === pk && pn.name === nm && pn.look && pn.rows.length > 0 && pn.cells === bagN && pn.rows.length === bagN && pn.talk, Object.assign({ bagN }, pn));
+  // DEV-ART4-in2 驗收 7：滑鼠移到格子上出說明框；錢袋不寫數目；沒搭過話寫基本成功率，搭過話寫乘過性情的
+  const tipOf = () => page.evaluate(() => { const t = document.getElementById('tipc'); if (!t || t.style.display === 'none') return null; const r = t.getBoundingClientRect(); return { text: t.textContent, name: (t.querySelector('.tip-name') || {}).textContent, steal: (t.querySelector('[data-testid=tip-steal]') || {}).textContent || '', inView: r.left >= 0 && r.top >= 0 && r.right <= 1280 && r.bottom <= 720 }; });
+  const hov = async (rk) => { await page.mouse.move(2, 2); await page.hover('[data-testid=street-dialog] [data-testid="bag-' + rk + '"]'); await page.waitForTimeout(30); return tipOf(); };
+  const want7 = await ev(page, `const o = FO.who(${JSON.stringify(pk)}), b = BK.stealP(false); return { known: FO.known(o), base: Math.round(Math.min(D.FOLK.P_CAP, b) * 100), mul: Math.round(Math.min(D.FOLK.P_CAP, b * FO.pMul(o)) * 100), pm: FO.pMul(o), purse: (FO.bag(o).find((r) => r.rk === 'purse') || {}).silver, item: (FO.bag(o).find((r) => r.rk !== 'purse') || {}).k, iname: ((D.ITEMS[(FO.bag(o).find((r) => r.rk !== 'purse') || {}).k] || {}).name) };`);
+  const tI = want7.item ? await hov(want7.item) : null, tP = want7.purse !== undefined ? await hov('purse') : null;
+  check('驗收7（in2）滑鼠移到格子上：出物品說明（名稱、說明）；最下面「點一下：偷（成功 N%）」；沒搭過話＝基本成功率；不出 1280×720', (!want7.item || (tI && tI.name === want7.iname && tI.inView)) && (tI || tP) && (tI || tP).steal === '點一下：偷（成功 ' + (want7.known ? want7.mul : want7.base) + '%）', { want7, tI, tP });
+  check('驗收7（in2）錢袋那一格：說明寫「錢袋（癟的／尋常／鼓鼓的）」，不寫確切數目', !tP || (/^錢袋（(癟的|尋常|鼓鼓的)）/.test(tP.text) && !tP.text.includes(String(want7.purse))), { tP, silver: want7.purse });
+  await shot(page, 'devart4in2-08-bag-tip');
+  await ev(page, `FO.talk(${JSON.stringify(pk)}); return true;`); await page.waitForTimeout(60);
+  const tK = await hov(want7.item || 'purse');
+  check('驗收7（in2）搭過話（看得出性情）之後：提示的成功率乘過性情', tK && tK.steal === '點一下：偷（成功 ' + want7.mul + '%）', { tK, mul: want7.mul, pm: want7.pm });
+  await page.mouse.move(2, 2);
+  // 性情會改成功率的人（警覺、糊塗…）：沒搭過話只寫基本的，不從數字洩漏性情；搭過話才寫乘過的
+  const pq = await ev(page, `for (let d = 9; d < 30; d++) { at('huiyao', d, 18); const k = FO.scene().walk.find((x) => FO.pMul(x) !== 1 && FO.bag(x).length && !FO.known(FO.who(x))); if (k) { const b = BK.stealP(false); FO.open(k); K.emit(); return { k, rk: FO.bag(k)[0].rk, base: Math.round(Math.min(D.FOLK.P_CAP, b) * 100), mul: Math.round(Math.min(D.FOLK.P_CAP, b * FO.pMul(k)) * 100), pm: FO.pMul(k) }; } } return null;`);
+  if (pq) {
+    await page.waitForSelector('[data-testid=street-dialog]'); const q0 = await hov(pq.rk); await ev(page, `FO.talk(${JSON.stringify(pq.k)}); return true;`); await page.waitForTimeout(60); const q1 = await hov(pq.rk);
+    check('驗收7（in2）性情會改成功率的人：沒搭過話寫基本成功率、搭過話寫乘過性情的', pq.base !== pq.mul && q0 && q1 && q0.steal === '點一下：偷（成功 ' + pq.base + '%）' && q1.steal === '點一下：偷（成功 ' + pq.mul + '%）', { pq, q0: q0 && q0.steal, q1: q1 && q1.steal });
+    await page.mouse.move(2, 2); await ev(page, `reset(); at('huiyao', 9, 18); FO.open(${JSON.stringify(pk)}); K.emit(); return true;`); await page.waitForSelector('[data-testid=street-dialog][data-who="' + pk + '"]');   // 回到原本那個人的面板
+  } else check('驗收7（in2）二十天都找不到性情會改成功率、還沒搭過話的路人，這一項跳過', false);
   check('驗收13 1280×720：面板不出畫面、整頁不出框', await inView(page).then((v) => v && v.ok && v.sw <= 1280 && v.sh <= 720), await inView(page));
   await shot(page, 'devfolk-02-panel');
   await ev(page, `rndAs([0, 0.99, 0.99]); return true;`);
   const s0 = await ev(page, `return S.t;`);
-  await page.click('[data-testid=bag-steal-' + pn.rows[0] + ']');
-  const pn2 = await ev(page, `rndReset(); const d = document.querySelector('[data-testid=street-dialog]'); return { dt: S.t - ${s0}, open: !!d, why: d && (d.querySelector('[data-testid=bag-why]') || {}).textContent, left: d ? Array.from(d.querySelectorAll('[data-testid^=bag-steal-]')).map((e) => e.getAttribute('data-testid').slice(10)) : null, log: S.log.slice(-1)[0].text };`);
-  check('面板上點「偷」：照規則下手（花半個時辰）；那一列拿掉，其餘的「偷」反灰寫原因', pn2.dt === 30 && pn2.left && !pn2.left.includes(pn.rows[0]) && pn2.why === '今天對他下過手了', pn2);
+  await page.click('[data-testid=street-dialog] [data-testid="bag-' + pn.rows[0] + '"]');
+  const pn2 = await ev(page, `rndReset(); const d = document.querySelector('[data-testid=street-dialog]'); return { dt: S.t - ${s0}, open: !!d, why: d && (d.querySelector('[data-testid=bag-why]') || {}).textContent, left: d ? Array.from(d.querySelectorAll('.icell[data-testid^=bag-]')).map((e) => e.getAttribute('data-testid').slice(4)) : null, dim: d ? Array.from(d.querySelectorAll('.icell[data-testid^=bag-]')).every((e) => e.classList.contains('dis') && !e.hasAttribute('data-a')) : null, log: S.log.slice(-1)[0].text };`);
+  check('面板上點格子：照規則下手（花半個時辰）；那一格拿掉，其餘的格子變暗、寫原因', pn2.dt === 30 && pn2.left && !pn2.left.includes(pn.rows[0]) && pn2.dim && pn2.why === '今天對他下過手了', pn2);
+  const tW = pn2.left && pn2.left.length ? await hov(pn2.left[0]) : null;
+  check('驗收7（in2）不能偷的格子：說明框最下面寫原因', !tW || tW.steal === '今天對他下過手了', tW);
+  await page.mouse.move(2, 2);
   await shot(page, 'devfolk-03-after-steal');
+
+  // DEV-ART4-in2 驗收 7：點格子偷＝改之前「偷」鈕（data-a=black data-v=folk:…，js/black.js uiAct）：同一個種子兩頁一起走，一頁點格子、一頁照舊呼叫，存檔狀態完全相同；面板高度沒變
+  {
+    const pa = await newPage(), pb = await newPage(), snap = (p) => ev(p, `return JSON.stringify({ t: S.t, silver: S.silver, pack: S.pack, black: S.black, law: S.law, wanted: S.wanted, folk: S.folk, event: S.event, log: S.log.slice(-3).map((l) => l.text), rng: S.rng });`);
+    const prep = `reset(); at('huiyao', 9, 18); const k = ${JSON.stringify(pk)}; FO.open(k); K.emit(); return FO.bag(k).map((r) => r.rk);`;
+    for (const p of [pa, pb]) { await p.goto(base + '&fresh=1'); await p.waitForSelector('[data-testid=town]'); }
+    const ra = await ev(pa, prep), rb = await ev(pb, prep); await pa.waitForSelector('[data-testid=street-dialog]');
+    const h0 = await pa.evaluate(() => { const d = document.querySelector('[data-testid=street-dialog]'), g = d.querySelector('[data-testid=talk-grp-bag]'), m = d.querySelector('.tkmain'); return { h: Math.round(d.getBoundingClientRect().height), bag: Math.round(g.getBoundingClientRect().height), main: Math.round(m.getBoundingClientRect().height) }; });
+    const same0 = (await snap(pa)) === (await snap(pb)) && JSON.stringify(ra) === JSON.stringify(rb), rk = ra.find((x) => x !== 'purse') || ra[0];
+    await pa.click('[data-testid=street-dialog] [data-testid="bag-' + rk + '"]'); await ev(pb, `BK.uiAct('folk:' + ${JSON.stringify(pk)} + ':' + ${JSON.stringify(rk)}); return true;`);
+    const sa = await snap(pa), sb = await snap(pb);
+    check('驗收7（in2）點格子偷＝改之前的「偷」鈕：同一個種子，花的時間、得手與否、被看見的後果、存檔狀態完全相同', same0 && sa === sb && JSON.parse(sa).t > JSON.parse(await snap(pb)).t - 1, { same0, eq: sa === sb, log: JSON.parse(sa).log });
+    check('驗收7（in2）面板沒有變高：不比改之前（' + BASE_PANEL_H + ' px）高，背包那一欄不比左邊的選項高', h0.h <= BASE_PANEL_H && h0.bag <= h0.main, Object.assign({ base: BASE_PANEL_H }, h0));
+    await pa.close(); await pb.close();
+  }
 
   // ---- 6：性情係數：警覺、糊塗；巡邏兵被發現 ×2 ----
   const t6 = await ev(page, `reset(); at('huiyao', 6, 11); const P = S.world.people, ks = Object.keys(P).filter((k) => P[k].status === 'res' && !N.isKid(P[k])).map((k) => 'p' + k);
@@ -130,8 +172,8 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const kidKey = await ev(page, `for (let d = 6; d < 40; d++) { reset(); at('huiyao', d, 11); if (FO.scene().kid) return [d, FO.scene().kid]; at('duyin', d, 11); if (FO.scene().kid) return [d, FO.scene().kid]; } return null;`);
   if (kidKey) {
     await ev(page, `FO.open(${JSON.stringify(kidKey[1])}); K.emit(); return true;`); await page.waitForSelector('[data-testid=street-dialog]');
-    const kd = await page.evaluate(() => { const d = document.querySelector('[data-testid=street-dialog]'); return { bag: !!d.querySelector('[data-testid=talk-grp-bag]'), steal: d.querySelectorAll('[data-testid^=bag-steal-]').length }; });
-    check('驗收8 孩子：看得到背包，沒有「偷」', kd.bag && kd.steal === 0, kd);
+    const kd = await page.evaluate(() => { const d = document.querySelector('[data-testid=street-dialog]'); return { bag: !!d.querySelector('[data-testid=talk-grp-bag]'), steal: d.querySelectorAll('[data-testid^=bag-][data-a=black]').length }; });
+    check('驗收8 孩子：看得到背包，格子點了不偷', kd.bag && kd.steal === 0, kd);
     await shot(page, 'devfolk-04-kid');
   } else check('驗收8 孩子：三十多天都沒有孩子上街（世界擲骰），這一項跳過', true);
 
@@ -161,9 +203,9 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('驗收10 按 E／點他：開同一個對話面板（名字、背包、選項），不是另一個小選單', d10 && d10.who === wid && d10.name === want10 && d10.rows > 0 && !d10.menu, d10);
   check('驗收13 斜視角 1280×720：面板不出畫面', await inView(page).then((v) => v && v.ok), await inView(page));
   await shot(page, 'devfolk-06-iso-panel');
-  const st10 = await page.evaluate(() => { const b = document.querySelector('[data-testid^=bag-steal-]:not([disabled])'); return b && b.getAttribute('data-testid'); });
+  const st10 = await page.evaluate(() => { const b = document.querySelector('[data-testid=street-dialog] [data-testid^=bag-][data-a=black]'); return b && b.getAttribute('data-testid'); });
   if (st10) {
-    const t0 = await ev(page, `rndAs([0, 0.99, 0.99]); return S.t;`); await page.click('[data-testid=' + st10 + ']'); const t1 = await ev(page, `rndReset(); return S.t;`);
+    const t0 = await ev(page, `rndAs([0, 0.99, 0.99]); return S.t;`); await page.click('[data-testid=street-dialog] [data-testid="' + st10 + '"]'); const t1 = await ev(page, `rndReset(); return S.t;`);
     check('驗收10 斜視角：面板上點「偷」照同一套規則（花半個時辰）', t1 - t0 === 30, { t0, t1 });
   } else check('驗收10 斜視角：這個人背包沒有能偷的列', false, d10);
   await page.close();

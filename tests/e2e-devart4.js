@@ -13,14 +13,16 @@
  * DEV-ART4-in（截圖改存 docs/evidence/shots-devart4in-1205/）：在屋裡自己走（面板收著、室內佔滿、走不進牆與櫃台後面、走回門口出去）、
  *   五間有室內圖的建築從門內都走得到櫃台前；能互動的東西（街上、屋裡共用一份登記清單）：平常沒記號，走近或滑鼠指到描黃邊＋旁邊出名稱，
  *   點了（或 E＝最近的那一個）彈小窗：人＝SHL_PPL.acts 的清單（掌櫃多一項打開面板首頁）、貨架＝架上每樣東西（看、偷；偷跟從原本入口偷結果一樣）、
- *   其他家具＝名稱與一句說明；路人、巡邏兵、孩子、早市的人都點得到；每一個人、每一件登記的家具都指得到、有名稱。 */
+ *   其他家具＝名稱與一句說明；路人、巡邏兵、孩子、早市的人都點得到；每一個人、每一件登記的家具都指得到、有名稱。
+ * DEV-ART4-in2（截圖存 docs/evidence/shots-devart4in2-1205/）：鎮衙走得進去（委託榜「委託榜 N 張」點了開原本那一頁、Esc 回到屋裡；里正、家具；原本能辦的事都在）、
+ *   貨架小窗改成圖示格（滑鼠移上去出說明框＝行囊同一套、最下面偷的提示；點格子＝偷，跟原本入口同一個結果；不能偷的格子變暗沒反應；「跟掌櫃買」開買賣頁）。 */
 'use strict';
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 const { serve, ROOT } = require('./lib-serve');
 
-const SHOTS = path.join(ROOT, 'docs/evidence/shots-devart4in-1205');
+const SHOTS = path.join(ROOT, 'docs/evidence/shots-devart4in-1205'), SHOTS2 = path.join(ROOT, 'docs/evidence/shots-devart4in2-1205');
 const WANT_SHOTS = process.argv.includes('--shots');
 const results = [];
 function check(name, ok, detail) {
@@ -48,7 +50,11 @@ const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G
   const srv = await serve(), base = 'http://127.0.0.1:' + srv.address().port + '/index.html?seed=20261204&fresh=1&origin=drifter';
   const browser = await chromium.launch(), errs = [];
   const newPage = async () => { const p = await browser.newPage({ viewport: { width: 1280, height: 720 } }); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); p.on('pageerror', (e) => errs.push('PAGEERR ' + e.message)); return p; };
-  const shot = async (page, name) => { if (!WANT_SHOTS) return; fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, name + '.jpg'), type: 'jpeg', quality: 82 }); };
+  const shot = async (page, name) => { if (!WANT_SHOTS) return; const dir = /^devart4in2-/.test(name) ? SHOTS2 : SHOTS; fs.mkdirSync(dir, { recursive: true }); await page.screenshot({ path: path.join(dir, name + '.jpg'), type: 'jpeg', quality: 82 }); };
+  // DEV-ART4-in2：說明框（中欄那一個）：顯示著沒有、名稱、素質那幾行、偷的提示、在不在 1280×720 裡
+  const tipOf = (page) => page.evaluate(() => { const c = document.getElementById('tipc'), t = c && c.style.display !== 'none' ? c : document.getElementById('tip'); if (!t || t.style.display === 'none') return null; const r = t.getBoundingClientRect();
+    return { id: t.id, name: (t.querySelector('.tip-name') || {}).textContent, lines: Array.from(t.querySelectorAll('.tip-aff, .tip-base, .sub')).map((e) => e.textContent), steal: (t.querySelector('[data-testid=tip-steal]') || {}).textContent || '', inView: r.left >= 0 && r.top >= 0 && r.right <= 1280 && r.bottom <= 720 }; });
+  const hover = async (page, sel) => { await page.mouse.move(2, 2); await page.hover(sel); await page.waitForTimeout(30); return tipOf(page); };
 
   // ---- 1. 自動化測試預設不開 ----
   let page = await newPage();
@@ -117,6 +123,7 @@ const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G
   await shot(page, 'devart4in-01-smith-roam');
   // 點空地走（不演：直接站過去）；點牆、點櫃台後面：不動
   const gp0 = async (c, r) => { const s = await isoState(page), T = await page.evaluate(([c, r]) => { const T = window.SHL_ISO._t, A = T.room(T.AREA.huiyao, 'smithy'), q = T.mapXY(A, c, r, T.hAt(A, c, r)); return [q[0], q[1]]; }, [c, r]), b = await page.locator('[data-testid=isostage]').boundingBox(), k = b.width / 796; await page.mouse.click(b.x + (T[0] - s.cam[0]) * k, b.y + (T[1] - s.cam[1]) * k); return (await isoState(page)).at; };
+  const gp0y = async (page, c, r) => { const s = await isoState(page), T = await page.evaluate(([c, r]) => { const T = window.SHL_ISO._t, A = T.room(T.AREA.huiyao, 'yamen'), q = T.mapXY(A, c, r, T.hAt(A, c, r)); return [q[0], q[1]]; }, [c, r]), b = await page.locator('[data-testid=isostage]').boundingBox(), k = b.width / 796; await page.mouse.click(b.x + (T[0] - s.cam[0]) * k, b.y + (T[1] - s.cam[1]) * k); return (await isoState(page)).at; };
   const q1 = await gp0(4.6, 19.6), q2 = await gp0(3.0, 17.9);
   check('屋裡點空地：走過去；點櫃台後面：不動（櫃台後面不是可走格）', Math.hypot(q1[0] - 4.6, q1[1] - 19.6) < 0.3 && Math.hypot(q2[0] - q1[0], q2[1] - q1[1]) < 0.01, { q1, q2 });
   // 驗收 3（改）：走到掌櫃旁邊＝描邊＋名稱；按 E 開小窗：SHL_PPL.acts 的清單，多一項「打開面板首頁」；點那一項開面板首頁、內容跟原本一樣；Esc 回到室內、還能走
@@ -143,11 +150,18 @@ const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G
   await page.evaluate(() => { const T = window.SHL_ISO._t, t = T.near(true).find((x) => x.id === 'f-shelf'); T.place(t.to[0], t.to[1]); });
   const sh = await page.evaluate(() => { const G = window.SHL; return { n: G.shopRows().reduce((s, r) => s + (r.it.k === 'eq' ? 1 : r.stock), 0), rows: G.shopRows().length, first: G.itemName(G.shopRows()[0].it) }; });
   await tap(page, 'f-shelf'); const sm = await menuOf(page);
-  const rowsOk = await page.evaluate(() => Array.from(document.querySelectorAll('[data-testid=iso-menu] .isorow')).every((r) => r.querySelector('[data-testid$=-look]') && r.querySelector('[data-testid$=-steal]')));
-  check('驗收4 貨架：名稱「貨架 N 件」（N＝架上件數）；小窗列每一樣、每樣都有看和偷', sm && sm.for === 'f-shelf' && sm.name === '貨架 ' + sh.n + ' 件' && sm.items.length === sh.rows && rowsOk, { sm, sh });
-  await shot(page, 'devart4in-04-shelf');
-  await page.click('[data-testid=iso-menu-row0-look]'); const lk = await page.evaluate(() => (document.querySelector('[data-testid=iso-look]') || {}).textContent || '');
-  check('看：一句物品說明（不花時間）', lk.indexOf(sh.first) === 0 && lk.length > sh.first.length + 1, lk);
+  // DEV-ART4-in2 驗收 4：小窗是圖示格（格子數＝品項數，每格有圖示、數量），最下面「跟掌櫃買」
+  const gc = await page.evaluate(() => { const G = window.SHL, g = document.querySelector('[data-testid=iso-menu-grid]'), C = g ? Array.from(g.children) : [];
+    return { n: C.length, icon: C.every((c) => c.classList.contains('icell') && c.querySelector('.px')), num: G.shopRows().every((r, i) => r.it.k === 'eq' || r.stock < 2 || (C[i] && (C[i].querySelector('.n') || {}).textContent === String(r.stock))), buy: !!document.querySelector('[data-testid=iso-menu-buy]'), rows: document.querySelectorAll('[data-testid=iso-menu] .isorow').length }; });
+  check('驗收4（in2）貨架：名稱「貨架 N 件」；小窗是圖示格（格子數＝架上的品項數，每格有圖示與數量），最下面「跟掌櫃買」', sm && sm.for === 'f-shelf' && sm.name === '貨架 ' + sh.n + ' 件' && gc.n === sh.rows && gc.icon && gc.num && gc.buy && gc.rows === 0, { sm, sh, gc });
+  const tp0 = await hover(page, '[data-testid=iso-menu-c0]'), sp0 = await page.evaluate(() => Math.round(window.SHL_BLACK.stealP(false) * 100));
+  check('驗收4（in2）滑鼠移到格子上：出說明框（名稱、素質），最下面「點一下：偷（成功 N%）」，不出 1280×720', tp0 && tp0.id === 'tipc' && tp0.name && tp0.name.indexOf(sh.first.replace(/^未鑑定的/, '')) >= 0 && tp0.lines.length > 0 && tp0.steal === '點一下：偷（成功 ' + sp0 + '%）' && tp0.inView, { tp0, sp0, first: sh.first });
+  await shot(page, 'devart4in2-07-shelf-tip');
+  await page.mouse.move(2, 2); await shot(page, 'devart4in-04-shelf');
+  await page.click('[data-testid=iso-menu-buy]'); await page.waitForSelector('[data-testid=trade-grid]');
+  check('驗收6（in2）「跟掌櫃買」：開買賣頁（買賣視窗）', (await page.evaluate(() => window.SHL.state.overlay)) === 'trade');
+  await page.keyboard.press('Escape'); await page.waitForSelector('[data-testid=trade-grid]', { state: 'detached' });
+  if (!(await isoState(page)).roam) { await page.keyboard.press('Escape'); await page.waitForSelector('.bpbody.isoroam [data-testid=isostage]'); }
   // 其他家具：名稱、一句說明，沒有規則就沒有項目；有工作台的照原本的入口
   await page.evaluate(() => { const T = window.SHL_ISO._t, t = T.near(true).find((x) => x.id === 'f-barrel'); T.place(t.to[0], t.to[1]); }); await tap(page, 'f-barrel'); const bm = await menuOf(page);
   check('其他家具（水桶）：小窗只有名稱與一句說明', bm && bm.name === '水桶' && bm.desc.length > 0 && bm.items.length === 0, bm);
@@ -162,10 +176,48 @@ const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G
   st = await isoState(page);
   check('驗收5 往南走回門口：回到街上、站在鐵鋪門外', o0 === 'hy_smith' && st.view === 'town' && Math.hypot(st.at[0] - 3.9, st.at[1] - 22.45) < 0.6, st.at);
   await shot(page, 'devart4-02-smith-door');
-  // 委託板在鎮衙門樓外：點鎮衙是走到板子前，直接看委託（不進正堂）
-  await use(page, 'hy_board'); await page.waitForSelector('[data-testid=bp-body][data-sub=quest]');
-  await page.evaluate(() => { const G = window.SHL; G.state.townTab = null; G._k.emit(); }); await waitIso(page); st = await isoState(page);
-  check('鎮衙：走到門樓外的委託板前就看委託', Math.hypot(st.at[0] - 29, st.at[1] - 31.7) < 0.3 && st.vis > 0.9, { at: st.at, vis: st.vis });
+  // DEV-ART4-in2 鎮衙：走進去（跟另外五間一樣），委託榜、里正、家具
+  const qOld = await page.evaluate(() => { const G = window.SHL, I = window.SHL_ISO, w = I.walkable; I.walkable = () => false; G.state.townTab = 'hy_board'; G._k.emit(); const b = document.querySelector('[data-testid=bp-body]'), o = { sub: b.dataset.sub, html: b.innerHTML, bar: !!document.querySelector('[data-testid=bp-home]') }; I.walkable = w; G.state.townTab = null; G._k.emit(); return o; });   // 改之前進鎮衙的那一頁（只有一張卡就直接開）
+  await waitIso(page); await enter(page, 'hy_board'); await page.waitForSelector('.bpbody.isoroam [data-testid=isostage]', { timeout: 15000 }); st = await isoState(page);
+  const yi = await page.evaluate(() => { const b = document.querySelector('.bpbody'), s = b.querySelector('[data-testid=isostage]'), r = s.getBoundingClientRect(), br = b.getBoundingClientRect(), A = window.SHL_ISO._t.AREA.huiyao; return { pin: s.querySelector('.isoin').src.split('/').pop(), cards: Array.from(b.querySelectorAll('.bpcard')).filter((e) => e.offsetParent).length, top: Math.round(r.top - br.top), h: Math.round(r.height), door: A.D.doors[A.blds.hy_board[0]] }; });
+  check('驗收1（in2）進鎮衙：卡片沒開、室內佔滿場景區（鎮衙的室內圖）、主角在門內', st.inside === 'hy_board' && st.roam && !st.panel && yi.pin === 'huiyao_in_yamen_day.png' && yi.cards === 0 && yi.top === 0 && yi.h >= 470 && st.at[1] < yi.door[1] - 1 && Math.abs(st.at[0] - yi.door[0]) < 0.6 && st.vis > 0.9, Object.assign({ at: st.at }, yi));
+  const yw = await page.evaluate(() => { const T = window.SHL_ISO._t, H = T.AREA.huiyao, A = T.room(H, 'yamen'), I = H.inside.hy_board, d = H.D.doors[H.blds.hy_board[0]], s = [d[0], d[1] - 1.5], L = T.ents(), to = (id) => L.find((e) => e.id === id).to;
+    const ok = (p) => { const P = T.pathOf(A, s, p); return T.free(A, p[0], p[1]) && P.len > 0 && P.pts.every((q) => T.free(A, q[0], q[1])); };
+    return { board: ok(to('f-board')), keeper: ok(I[1]), behind: [[23.5, 28.6], [21, 29], [25, 29]].some((p) => T.free(A, p[0], p[1])), furn: H.furn.hy_board.filter((f) => T.free(A, (f[2] + f[3]) / 2, (f[4] + f[5]) / 2)).map((f) => f[0]), wall: T.free(A, 19.8, 30.5) || T.free(A, 23.5, 27.6) }; });
+  check('驗收1（in2）從門內走得到委託榜與里正旁邊；公案後面、家具、牆走不進去', yw.board && yw.keeper && !yw.behind && yw.furn.length === 0 && !yw.wall, yw);
+  await shot(page, 'devart4in2-01-yamen-roam');
+  const ym0 = await gp0y(page, 22.4, 31.2);
+  check('驗收1（in2）鎮衙裡點空地：走過去', Math.hypot(ym0[0] - 22.4, ym0[1] - 31.2) < 0.3, ym0);
+  await page.evaluate(() => { const T = window.SHL_ISO._t; T.place(22.0, 31.6); }); const yt0 = await page.evaluate(() => window.SHL.state.t); await page.keyboard.down('d'); await page.waitForTimeout(250); await page.keyboard.up('d'); await page.waitForTimeout(60);
+  const ym1 = (await isoState(page)).at;
+  check('驗收1（in2）鎮衙裡按 D：往畫面右走（不花時間）', ym1[0] - 22.0 > 0.2 && ym1[1] < 31.6 && (await page.evaluate(() => window.SHL.state.t)) === yt0, ym1);
+  // 驗收 2：委託榜
+  const qn = await page.evaluate(() => window.SHL.questsHere().length);
+  await stand(page, 'f-board'); const bN = await names(page);
+  check('驗收2（in2）委託榜：走近出名稱「委託榜 N 張」（N＝榜上張數）', bN[0] === '委託榜 ' + qn + ' 張', { bN, qn });
+  await shot(page, 'devart4in2-02-yamen-board');
+  await tap(page, 'f-board'); await page.waitForSelector('[data-testid=bp-body][data-sub=quest]');
+  const qNew = await page.evaluate(() => { const b = document.querySelector('[data-testid=bp-body]'); return { sub: b.dataset.sub, html: b.innerHTML, bar: !!document.querySelector('[data-testid=bp-home]') }; });
+  check('驗收2（in2）點委託榜：開的那一頁跟改之前進鎮衙看到的一樣', qNew.sub === 'quest' && qOld.sub === 'quest' && qNew.html === qOld.html && !qNew.bar && !qOld.bar, { sub: [qOld.sub, qNew.sub], same: qNew.html === qOld.html });
+  await shot(page, 'devart4in2-03-yamen-quest');
+  await page.keyboard.press('Escape'); await page.waitForSelector('.bpbody.isoroam [data-testid=isostage]'); st = await isoState(page);
+  const ym2 = await gp0y(page, 22.4, 31.2);
+  check('驗收2（in2）Esc 關掉：回到屋裡（不出門）、還能走', st.roam && st.inside === 'hy_board' && Math.hypot(ym2[0] - 22.4, ym2[1] - 31.2) < 0.3, { at: ym2 });
+  // 驗收 3：原本能辦的事、屋裡每個人與家具
+  await stand(page, 'keeper'); const yN = await names(page), zhou = await page.evaluate(() => window.SHL_TOWNSFOLK.nameOf('np_zhou'));
+  await tap(page, 'keeper'); const ykm = await menuOf(page);
+  check('驗收3（in2）鎮衙裡的人＝建築的人（里正）：名稱、小窗有「店裡能辦的事」「說話」', yN[0] === zhou && ykm && ykm.for === 'keeper' && ykm.items.join() === 'panel,talk', { yN, zhou, ykm });
+  await page.click('[data-testid=iso-menu-panel]'); await page.waitForSelector('.bpbody:not(.isoroam) [data-testid=isostage]');
+  const ycards = await page.evaluate(() => ({ shown: Array.from(document.querySelectorAll('.bpbody .bpcard')).map((e) => e.dataset.bpk).join(), want: window.SHL_BP.entries().join() }));
+  check('驗收3（in2）「店裡能辦的事」：首頁的卡一張不少（跟 SHL_BP.entries 一樣）', ycards.shown === ycards.want && /quest/.test(ycards.shown), ycards);
+  await shot(page, 'devart4in2-04-yamen-panel');
+  await page.click('.bpcard[data-bpk=quest]'); await page.waitForSelector('[data-testid=bp-body][data-sub=quest]');
+  await page.keyboard.press('Escape'); await page.waitForSelector('.bpbody.isoroam [data-testid=isostage]');
+  check('驗收3（in2）從首頁的卡開委託榜、Esc 回到屋裡（跟另外五間的子頁一樣）', (await page.evaluate(() => window.SHL.state.townTab)) === 'hy_board' && (await isoState(page)).roam);
+  // 驗收 1：走回門口回到街上
+  await page.evaluate(() => { const T = window.SHL_ISO._t, t = T.near(true).find((x) => x.id === 'out'); T.place(t.to[0], t.to[1] - 1.2); });
+  await page.keyboard.down('s'); await page.waitForFunction(() => !window.SHL.state.townTab, null, { timeout: 4000 }); await page.keyboard.up('s'); await waitIso(page); st = await isoState(page);
+  check('驗收1（in2）走回門口：回到街上、站在鎮衙門外', st.view === 'town' && Math.hypot(st.at[0] - yi.door[0], st.at[1] - yi.door[1]) < 0.8, { at: st.at, vis: st.vis });
   await shot(page, 'devart4-08-board');
   // 早市：清晨到上午廣場南側多肉攤、菜攤、魚攤和五個人；三攤都是能買賣、能偷的店
   await at(page, 7); await page.waitForFunction(() => { const r = document.querySelector('[data-testid=isostage]'); return r && r.classList.contains('mk') && /in_morning_dusk\.png$/.test(r.querySelector('.isomk').src); }, null, { timeout: 15000 }); st = await isoState(page);
@@ -193,8 +245,9 @@ const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G
   await page.evaluate(() => { const G = window.SHL; G.state.townTab = 'hy_inn'; G._k.emit(); }); await page.waitForSelector('.bpbody [data-testid=isostage]', { timeout: 15000 });
   check('夜裡進客棧：室內用夜裡那一張', await page.evaluate(() => /huiyao_in_inn_night\.png$/.test(document.querySelector('.isoin').src)));
   await shot(page, 'devart4-07-inside-inn-night');
-  await page.evaluate(() => { const G = window.SHL; G.state.townTab = 'hy_board'; G._k.emit(); }); await page.waitForSelector('[data-testid=bp-body][data-sub=quest]');
-  check('鎮衙一進去就是委託榜（整頁）：不墊室內', !(await page.$('[data-testid=isostage]')));
+  await page.evaluate(() => { const G = window.SHL; G.state.townTab = 'hy_board'; G._k.emit(); }); await page.waitForSelector('.bpbody.isoroam [data-testid=isostage]', { timeout: 15000 });
+  check('夜裡進鎮衙（in2）：在屋裡自己走、室內用夜裡那一張', await page.evaluate(() => /huiyao_in_yamen_night\.png$/.test(document.querySelector('.isoin').src)));
+  await shot(page, 'devart4in2-05-yamen-night');
   await page.evaluate(() => { const G = window.SHL; G.state.townTab = null; G._k.emit(); }); await waitIso(page);
   await at(page, 10); await page.waitForFunction(() => window.SHL_ISO.state().phase === 'day');
   // 世界地圖只剩做好的地點
@@ -262,9 +315,13 @@ const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G
   await key('s', 300); const d4 = await tabOf(); await key('w', 700); const d5 = await tabOf();
   check('走開再走回門口：又進去', !d4 && d5 === 'hy_smith', { d4, d5 });
   await outOf();
-  await page.evaluate(() => { const T = window.SHL_ISO._t, t = T.near(true).find((x) => x.id === 'hy_board'); T.place(t.to[0] + 0.3, t.to[1] + 0.3); });
+  await at(page, 8); await page.evaluate(() => { const T = window.SHL_ISO._t, t = T.near(true).find((x) => x.id === 'hy_fish'); T.place(t.to[0] + 0.3, t.to[1] + 0.3); });
   await key('w', 300); const d6 = await tabOf();
-  check('委託板（沒有門）：走過去不會自己開；描邊＋名稱「鎮衙」，要點它或按 E', !d6 && (await names(page)).join() === '鎮衙', d6);
+  check('攤子（沒有門）：走過去不會自己開；描邊＋名稱，要點它或按 E', !d6 && (await names(page)).join() === '魚攤', d6);
+  await page.evaluate(() => { const T = window.SHL_ISO._t, t = T.near(true).find((x) => x.id === 'hy_board'); T.place(t.to[0], t.to[1] + 1.2); });
+  await key('w', 700); const d6b = await tabOf();
+  check('鎮衙（in2）：有門了，走到門口就直接進去', d6b === 'hy_board', d6b);
+  await outOf(); await at(page, 11);
   await page.evaluate(() => { const T = window.SHL_ISO._t, t = T.near(true).find((x) => x.id === 'gate'); T.place(t.to[0] - 0.6, t.to[1] - 0.6); });
   await key('s', 500); const d7 = await page.evaluate(() => window.SHL.state.scene);
   check('走出鎮口：直接到世界地圖', d7 === 'map', d7);
@@ -280,16 +337,16 @@ const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G
   // ---- 3. 不帶 fx=0：走到門口再進屋 ----
   page = await newPage();
   await page.goto(base + '&iso=1'); await waitIso(page);
-  await stand(page, 'hy_board', 1); await tap(page, 'hy_board');   // 站在板子旁邊一格
+  await stand(page, 'hy_fish', 1); await tap(page, 'hy_fish');   // 站在魚攤旁邊一格（DEV-ART4-in2：委託板搬進鎮衙，改用攤子驗）
   const w0 = await page.evaluate(() => ({ walking: window.SHL_ISO.walking(), tab: window.SHL.state.townTab }));
-  await page.waitForFunction(() => window.SHL.state.townTab === 'hy_board', null, { timeout: 8000 });
-  check('在委託板旁邊一格點它：主角先走到板子前，走到才開', w0.walking && !w0.tab, w0);
+  await page.waitForFunction(() => window.SHL.state.townTab === 'hy_fish', null, { timeout: 8000 });
+  check('在魚攤旁邊一格點它：主角先走到攤前，走到才開', w0.walking && !w0.tab, w0);
   await page.evaluate(() => { const G = window.SHL; G.state.townTab = null; G._k.emit(); }); await waitIso(page);
   await stand(page, 'hy_inn'); await page.waitForSelector('.bpbody [data-testid=isostage]', { timeout: 10000 });   // 站到門口就自己進去
-  const i0 = (await isoState(page)).at;
-  await page.waitForFunction((r0) => { const s = window.SHL_ISO.state(); return s && s.roam && s.at[1] < r0 - 1.2; }, i0[1], { timeout: 5000 }); await page.waitForTimeout(300);
+  const i0 = (await isoState(page)).at, idr = await page.evaluate(() => { const A = window.SHL_ISO._t.AREA.huiyao; return A.D.doors[A.blds.hy_inn[0]][1]; });
+  await page.waitForFunction((r0) => { const s = window.SHL_ISO.state(); return s && s.roam && s.at[1] < r0 - 1.2; }, idr, { timeout: 5000 }); await page.waitForTimeout(300);   // 從門口算（i0 可能已經是走到一半的位置）
   const i1 = (await isoState(page)).at;
-  check('客棧：從門口走進門內（不擋操作）', i0[1] > 21.2 && !(await page.evaluate(() => window.SHL_ISO.walking())), { i0, i1 });
+  check('客棧：從門口走進門內（不擋操作）', i0[1] >= i1[1] && i1[1] < idr - 1.2 && !(await page.evaluate(() => window.SHL_ISO.walking())), { i0, i1 });
   // 自己走：WASD／方向鍵、點空地
   const hold = async (k, ms) => { await page.keyboard.down(k); await page.waitForTimeout(ms); await page.keyboard.up(k); await page.waitForTimeout(80); return (await isoState(page)).at; };
   const inPos = await hold('d', 300);
@@ -330,7 +387,7 @@ const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G
     return o;
   });
   const rb2 = Object.keys(rooms).filter((b) => { const x = rooms[b]; return !(x.has && x.door && x.front && x.path && x.keeper && x.furn.length === 0); });
-  check('驗收2 五間有室內圖的建築：門內走得到櫃台前，櫃台後面、家具走不進去', Object.keys(rooms).length === 5 && rb2.length === 0, rb2.length ? rb2.map((b) => [b, rooms[b]]) : Object.keys(rooms).join());
+  check('驗收2 六間有室內圖的建築（in2：含鎮衙）：門內走得到櫃台前，櫃台後面、家具走不進去', Object.keys(rooms).length === 6 && rb2.length === 0, rb2.length ? rb2.map((b) => [b, rooms[b]]) : Object.keys(rooms).join());
   // 驗收 4：偷＝現有的偷竊流程：從貨架偷、從原本的入口（跟掌櫃說話打開面板、暗處、「偷東西」）偷，同一個種子結果一樣；不能偷的店的架子沒有「偷」
   const snap = (p) => p.evaluate(() => { const S = window.SHL.state; return JSON.stringify({ t: S.t, silver: S.silver, pack: S.pack, shop: S.shops.hy_smith, black: S.black, law: S.law, log: S.log.slice(-3).map((l) => l.text), rng: S.rng }); });
   await page.evaluate(() => { const G = window.SHL; G.state.townTab = 'hy_smith'; G._k.emit(); }); await page.waitForSelector('.bpbody.isoroam [data-testid=isostage]', { timeout: 15000 });
@@ -338,22 +395,31 @@ const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G
   await p2.evaluate(() => { const G = window.SHL; G.state.townTab = 'hy_smith'; G._k.emit(); }); await p2.waitForSelector('.bpbody.isoroam [data-testid=isostage]', { timeout: 15000 });
   const same0 = (await snap(page)) === (await snap(p2));
   await page.evaluate(() => { const T = window.SHL_ISO._t, t = T.near(true).find((x) => x.id === 'f-shelf'); T.place(t.to[0], t.to[1]); }); await tap(page, 'f-shelf');
-  const si = await page.evaluate(() => { const b = document.querySelector('[data-testid=iso-menu] [data-testid$=-steal]:not(.off)'); return b ? +b.getAttribute('data-testid').match(/row(\d+)-steal/)[1] : -1; });
-  await page.click('[data-testid=iso-menu-row' + si + '-steal]'); await page.waitForTimeout(200);
+  const si = await page.evaluate(() => { const b = document.querySelector('[data-testid=iso-menu-grid] .icell:not(.dis)'); return b ? +b.getAttribute('data-testid').slice(10) : -1; });
+  const sItem = await page.evaluate((i) => { const it = window.SHL.shopRows()[i].it; return { k: it.k, eq: it.k === 'eq' ? it.eq.name : null }; }, si);
+  const sTip = await hover(page, '[data-testid=iso-menu-c' + si + ']');
+  await page.click('[data-testid=iso-menu-c' + si + ']'); await page.waitForTimeout(200);
   await openPanel(p2); await p2.click('.bpcard[data-bpk=dark]'); await p2.click('[data-testid=bp-body] button:has-text("偷東西")'); await p2.waitForSelector('[data-testid=black-steal-' + si + ']'); await p2.click('[data-testid=black-steal-' + si + ']'); await p2.waitForTimeout(200);
   const sa = await snap(page), sb = await snap(p2), sj = JSON.parse(sa);
-  check('驗收4 從貨架偷、從原本的入口偷：同一個種子同一個結果（花的時間、得手與否、被看見的後果都照現有規則）', same0 && si >= 0 && sa === sb && sj.log.length > 0, { si, same0, log: sj.log, eq: sa === sb });
+  check('驗收5（in2）點格子偷、從原本的入口偷：同一個種子同一個結果（花的時間、得手與否、被看見的後果、存檔狀態）', same0 && si >= 0 && sa === sb && sj.log.length > 0, { si, same0, log: sj.log, eq: sa === sb });
+  // 偷完小窗留著、格子跟著更新；偷到手的那一樣在行囊裡的說明跟貨架上那一格一樣
+  const after = await page.evaluate((x) => { const g = document.querySelector('[data-testid=iso-menu-grid]'), R = window.SHL.shopRows(), S = window.SHL.state, pi = S.pack.findIndex((it) => it && it.k === x.k && (!x.eq || it.eq.name === x.eq) && (it.mark || (it.eq && it.eq.mark))); return { menu: !!g && document.querySelector('[data-testid=iso-menu]').getAttribute('data-for') === 'f-shelf', n: g ? g.children.length : -1, rows: R.length, pi, free: !S.event && !S.combat && !S.overlay }; }, sItem);
+  check('驗收5（in2）偷完：小窗留著，格子跟著貨架更新（被盤查、開了事件就不留）', after.free ? after.menu && after.n === after.rows : !after.menu, after);
+  if (after.pi >= 0) { const pTip = await hover(page, '[data-testid=pack-' + after.pi + ']'); check('驗收4（in2）貨架那一格的說明跟偷到行囊裡的同一樣東西一致（名稱、素質那幾行）', sTip && pTip && sTip.name === pTip.name && JSON.stringify(sTip.lines.filter((l) => !/^數量/.test(l))) === JSON.stringify(pTip.lines.filter((l) => !/^數量/.test(l))), { sTip, pTip }); }
+  else check('驗收4（in2）這一下沒偷到手，說明一致那一項跳過（同一個種子會一直是這樣）', false, sItem);
+  await page.mouse.move(2, 2);
   await shot(page, 'devart4in-07-steal');
   await p2.close();
   await page.evaluate(() => { const G = window.SHL, S = G.state; S.overlay = null; S.event = null; S.combat = null; S.townTab = 'hy_inn'; G._k.emit(); }); await page.waitForSelector('.bpbody.isoroam [data-testid=isostage]', { timeout: 15000 });
   const innShelf = await page.evaluate(() => (window.SHL_ISO._t.ents().find((e) => e.id === 'f-shelf') || {}).kind);
   if (innShelf === 'shelf') { await page.evaluate(() => { const T = window.SHL_ISO._t, t = T.near(true).find((x) => x.id === 'f-shelf'); T.place(t.to[0], t.to[1]); }); await tap(page, 'f-shelf'); }
-  const im = await menuOf(page), isteal = await page.$$('[data-testid=iso-menu] [data-testid$=-steal]');
-  check('不能偷的店（客棧）：架子上沒有「偷」', isteal.length === 0, { innShelf, im });
+  const im = await menuOf(page), icells = await page.evaluate(() => Array.from(document.querySelectorAll('[data-testid=iso-menu-grid] .icell')).map((c) => c.classList.contains('dis')));
+  const it0 = await page.evaluate(() => window.SHL.state.t); if (icells.length) await page.click('[data-testid=iso-menu-c0]'); const it1 = await page.evaluate(() => window.SHL.state.t);
+  check('不能偷的店（客棧）：格子全部變暗，點了沒反應', innShelf !== 'shelf' || (icells.length > 0 && icells.every(Boolean) && it0 === it1), { innShelf, im, icells });
   await page.keyboard.press('Escape');
   // 新增：屋裡每一個人、每一件登記的家具都指得到、有名稱（五間逐一）
   const miss = [];
-  for (const b of ['hy_smith', 'hy_inn', 'hy_apoth', 'hy_leather', 'hy_market']) {
+  for (const b of ['hy_smith', 'hy_inn', 'hy_apoth', 'hy_leather', 'hy_market', 'hy_board']) {
     await page.evaluate((b) => { const G = window.SHL; G.state.townTab = b; G._k.emit(); }, b); await page.waitForFunction((b) => { const s = window.SHL_ISO.state(); return s && s.inside === b && s.roam; }, b, { timeout: 15000 });
     await page.evaluate(() => { const T = window.SHL_ISO._t, A = T.AREA.huiyao; T.place(...A.D.doors[A.blds[window.SHL.state.townTab][0]].map((v, i) => v - (i ? 1.5 : 0))); });
     const L = await page.evaluate(() => window.SHL_ISO._t.ents().filter((e) => !e.door));
@@ -365,8 +431,9 @@ const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G
       if (!nm || nm !== e.name) miss.push(b + ' ' + e.id + ' ' + e.name + ' → ' + nm);
     }
     if (b === 'hy_apoth') await shot(page, 'devart4in-08-apoth-hover');
+    if (b === 'hy_board') await shot(page, 'devart4in2-06-yamen-hover');
   }
-  check('新增 屋裡：掌櫃與每一件登記的家具都指得到、有名稱（五間）', miss.length === 0, miss);
+  check('新增 屋裡：掌櫃與每一件登記的家具都指得到、有名稱（六間，in2 含鎮衙）', miss.length === 0, miss);
   await page.evaluate(() => { const G = window.SHL; G.state.townTab = null; G._k.emit(); }); await waitIso(page);
   await page.close();
 
@@ -388,15 +455,18 @@ const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G
   check('新增 街上：每一個人（有名字的、路人、巡邏兵、孩子、早市的人）與每一件能互動的東西都指得到、有名稱', tm.length === 0 && kinds.walker > 0 && kinds.patrol > 0 && kinds.npc > 0 && kinds.obj > 0, { tm, kinds });
   await shot(page, 'devart4in-09-hover-walker');
   // 驗收 7、8（DEV-FOLK 改）：路人、巡邏兵、孩子、早市的人都是有名字的人：點他＝開他的對話面板（姓名與身分、背包、搭話）；不再彈另一個小選單
-  const pnl = () => page.evaluate(() => { const d = document.querySelector('[data-testid=street-dialog]'); return d && { who: d.getAttribute('data-who'), name: ((d.querySelector('[data-testid=folk-name], [data-testid=kid-name], .tkname b') || {}).textContent || ''), bag: !!d.querySelector('[data-testid=talk-grp-bag]'), steal: d.querySelectorAll('[data-testid^=bag-steal-]').length, talk: !!d.querySelector('[data-testid=folk-talk], [data-testid=btn-talk], [data-testid=kid-talk]'), menu: !!document.querySelector('[data-testid=iso-menu]') }; });
+  const pnl = () => page.evaluate(() => { const d = document.querySelector('[data-testid=street-dialog]'); return d && { who: d.getAttribute('data-who'), name: ((d.querySelector('[data-testid=folk-name], [data-testid=kid-name], .tkname b') || {}).textContent || ''), bag: !!d.querySelector('[data-testid=talk-grp-bag]'), steal: d.querySelectorAll('[data-testid^=bag-][data-a=black]').length, talk: !!d.querySelector('[data-testid=folk-talk], [data-testid=btn-talk], [data-testid=kid-talk]'), menu: !!document.querySelector('[data-testid=iso-menu]') }; });
   const shut = () => page.evaluate(() => { const G = window.SHL; G.state.street = null; G.state.say = null; G._k.emit(); });
   const openOf = async (kind) => { await page.keyboard.press('Escape'); await shut(); await page.waitForTimeout(60); const id = await page.evaluate((kind) => { const T = window.SHL_ISO._t, e = T.ents().find((x) => x.kind === kind && !/^mk/.test(x.id)); if (e) T.place(e.to[0] + 0.8, e.to[1] + 0.8); return e && e.id; }, kind); if (!id) return null; await tap(page, id); await page.waitForTimeout(80); return Object.assign({ id, want: await page.evaluate((id) => window.SHL_TOWNSFOLK.nameOf(id), id) }, await pnl()); };
   const wm = await openOf('walker');
-  check('驗收7 點路人：開他的對話面板（姓名與身分、背包每列有「偷」、搭話），不另彈小選單', wm && wm.who === wm.id && wm.name === wm.want && wm.bag && wm.steal > 0 && wm.talk && !wm.menu, wm);
+  check('驗收7 點路人：開他的對話面板（姓名與身分、背包每列一格點了就偷、搭話），不另彈小選單', wm && wm.who === wm.id && wm.name === wm.want && wm.bag && wm.steal > 0 && wm.talk && !wm.menu, wm);
   await shot(page, 'devart4in-10-walker-menu');
-  const pk0 = await page.evaluate(() => window.SHL.state.t); await page.click('[data-testid=bag-steal-' + (await page.evaluate(() => document.querySelector('[data-testid^=bag-steal-]').getAttribute('data-testid').slice(10))) + ']'); await page.waitForTimeout(150);
-  const pk1 = await page.evaluate(() => ({ t: window.SHL.state.t, log: window.SHL.state.log.slice(-2).map((l) => l.text), off: Array.from(document.querySelectorAll('[data-testid^=bag-steal-]')).every((b) => b.disabled) }));
-  check('偷：照現有規則（花半個時辰、有結果）；今天對他下過手，他其餘的「偷」反灰', pk1.t === pk0 + 30 && pk1.off, { pk0, pk1 });
+  const wt = await hover(page, '[data-testid=street-dialog] .icell[data-testid^=bag-]');
+  check('驗收7、9（in2）斜視角的對話面板：背包的格子滑鼠移上去出說明框（最下面偷的提示），不出 1280×720', wt && wt.id === 'tipc' && wt.steal.length > 0 && wt.inView, wt);
+  await shot(page, 'devart4in2-09-iso-bag-tip'); await page.mouse.move(2, 2);
+  const pk0 = await page.evaluate(() => window.SHL.state.t); await page.click('[data-testid=street-dialog] [data-testid^=bag-][data-a=black]'); await page.waitForTimeout(150);
+  const pk1 = await page.evaluate(() => ({ t: window.SHL.state.t, log: window.SHL.state.log.slice(-2).map((l) => l.text), off: Array.from(document.querySelectorAll('[data-testid=street-dialog] .icell')).every((b) => b.classList.contains('dis') && !b.hasAttribute('data-a')) }));
+  check('偷：照現有規則（花半個時辰、有結果）；今天對他下過手，他其餘的格子變暗', pk1.t === pk0 + 30 && pk1.off, { pk0, pk1 });
   const pm = await openOf('patrol');
   check('巡邏兵：開他的面板，寫「巡邏兵　姓名」', pm && pm.who === pm.id && /^巡邏兵　/.test(pm.name) && pm.name === pm.want && pm.bag && !pm.menu, pm);
   const km2 = await openOf('kid');

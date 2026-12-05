@@ -328,7 +328,7 @@ async function open(browser, base, qs, fx) {
   const pC = await open(browser, base, '&art=3'), pD = await open(browser, base, '&art=3'); pages.push(pC, pD);
   await s3Ready(pC); await s3Ready(pD);
   await ui(pC, `at('huiyao', 3, 10)`); await ui(pD, `at('huiyao', 3, 10)`); await pC.waitForTimeout(400);
-  const wk2 = await ev(pC, `const t = window.SHL_TOWNSFOLK.anyPurse(); if (t) window.SHL_TOWNSFOLK.open(t.key); return t;`); if (wk2) { await pC.waitForSelector('[data-testid=street-dialog]'); await click(pC, 'bag-steal-purse'); }   // DEV-FOLK：從那個人的面板偷錢袋
+  const wk2 = await ev(pC, `const t = window.SHL_TOWNSFOLK.anyPurse(); if (t) window.SHL_TOWNSFOLK.open(t.key); return t;`); if (wk2) { await pC.waitForSelector('[data-testid=street-dialog]'); await click(pC, 'bag-purse'); }   // DEV-FOLK：從那個人的面板偷錢袋
   await click(pD, 'o3-acts'); await click(pD, 'black-pick');
   const sc = await ev(pC, `return snap();`), sd = await ev(pD, `return snap();`);
   check('[驗收 8] 扒錢袋：從路人的面板偷錢袋（DEV-FOLK 改），結算跟點原本那顆鈕（black-pick）一樣', !!wk2 && sc === sd, sc === sd ? '' : [sc.slice(0, 200), sd.slice(0, 200)]);
