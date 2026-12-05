@@ -1,0 +1,72 @@
+﻿key,位置,中文,EN,簡中,槽寬 px,草稿,狀態,備註
+U1a,idle.1／路人閒話泡泡,今天窯口的煙又往東飄,Kiln smoke goes east,今天窑口的烟又往东飘,照 LOC 寬度檢查,d2,定案,現有 5 句已讀到；本批補滿 10 句。上限 1 行 12 字＝192px
+U1b,idle.2／路人閒話泡泡,聽說北邊的路不太平,North road's not safe,听说北边的路不太平,照 LOC 寬度檢查,d2,定案,
+U1c,idle.3／路人閒話泡泡,這鍋粥再熬就糊了,Porridge will burn,这锅粥再熬就糊了,照 LOC 寬度檢查,d2,定案,
+U1d,idle.4／路人閒話泡泡,鐵鋪的火一夜沒熄,Forge lit all night,铁铺的火一夜没熄,照 LOC 寬度檢查,d2,定案,
+U1e,idle.5／路人閒話泡泡,石記的鐵鎚這兩天便宜,Shi's hammers cost less,石记的铁锤这两天便宜,照 LOC 寬度檢查,d2,定案,
+U1f,idle.6／路人閒話泡泡,稅卡今兒查得緊,Tax post is tight today,税卡今儿查得紧,照 LOC 寬度檢查,d2,定案,新增
+U1g,idle.7／路人閒話泡泡,書院的燈還亮著,Academy lamp's still on,书院的灯还亮着,照 LOC 寬度檢查,d2,定案,新增
+U1h,idle.8／路人閒話泡泡,灰礦坡風大得很,Mine slope is windy,灰矿坡风大得很,照 LOC 寬度檢查,d2,定案,新增
+U1i,idle.9／路人閒話泡泡,窯上又缺人手了,Kiln's short on hands,窑上又缺人手了,照 LOC 寬度檢查,d2,定案,新增
+U1j,idle.10／路人閒話泡泡,天星分號的貨到了,Tianxing goods are in,天星分号的货到了,照 LOC 寬度檢查,d2,定案,新增；與名詞表「天星＝商號」一致
+U2a,talk.1q／NPC 對談問句,鐵價又漲了,Iron's up again,铁价又涨了,照 LOC 寬度檢查,d2,定案,一問一答為一組，共 3 組
+U2b,talk.1a／NPC 對談答句,那你少買點,Then buy less,那你少买点,照 LOC 寬度檢查,d2,定案,
+U2c,talk.2q／NPC 對談問句,稅卡今兒查得緊,Tax post is tight today,税卡今儿查得紧,照 LOC 寬度檢查,d2,定案,新增
+U2d,talk.2a／NPC 對談答句,那就改天再送,Then send it another day,那就改天再送,照 LOC 寬度檢查,d2,定案,新增
+U2e,talk.3q／NPC 對談問句,書院今晚還開著嗎,Academy open tonight?,书院今晚还开着吗,照 LOC 寬度檢查,d2,定案,新增
+U2f,talk.3a／NPC 對談答句,燈還亮，先生沒走,"Lamp's on, teacher's still in",灯还亮，先生没走,照 LOC 寬度檢查,d2,定案,新增；EN 219/224 偏緊
+U3,ask.q／打聽問句,最近可有什麼消息？,Any news lately?,最近可有什么消息？,照 LOC 寬度檢查,d1-c,定案,
+U4a,ask.a.pattern／打聽回答句型,{place}／{news},{place} / {news},{place}／{news},照 LOC 寬度檢查,d1-c,定案,／＝換行，不是並列詞
+U4b,ask.a.ex／打聽回答例句,北邊山路上／有狼在叼羊,North mountain road / Wolves are taking sheep,北边山路上／有狼在叼羊,照 LOC 寬度檢查,d1-c,定案,內容之後由數值／劇本填，此為句型樣例
+U5a,talk.opt.chat／對話第二層,閒聊,Chat,闲聊,≥60（2 字鈕，UIUX 22:15 定）,d1-b,定案,2 字格＝32px，EN 請用與 C 線圖示相同的 ≥60px；短不了就加寬，不改中文
+U5b,talk.opt.ask／對話第二層,打聽,Ask,打听,≥60（2 字鈕，UIUX 22:15 定）,d1-b,定案,
+U5c,talk.opt.tip／對話第二層,打點,Tip,打点,≥60（2 字鈕，UIUX 22:15 定）,d1-b,定案（含義待數值說明）,待問數值設計師
+U5d,talk.opt.back／對話第二層,返回,Back,返回,≥60（2 字鈕，UIUX 22:15 定）,d1-b,定案,同 U5a，請加寬 EN 槽
+U6,ring.hover／環的 hover,{verb} {name},{verb} {name},{verb} {name},280（B12 槽）,d1,定案,請 UIUX 確認是否與 B12 同一槽。EN 加身分放不下時，省略（{role}）
+U7a,steal.confirm.title／偷確認條標題,偷 {item}？,Steal {item}?,偷 {item}？,照 LOC 寬度檢查,d6,定案,物名英譯超過約 6 個字母請縮，或把標題槽加寬
+U7b,steal.confirm.desc／偷確認條說明,被發現會盤查,If caught: questioned,被发现会盘查,照 LOC 寬度檢查,d6,定案,
+U7c,steal.confirm.ok／偷確認條按鈕,偷,Steal,偷,≥60（2 字鈕，UIUX 22:15 定）,d6,定案,請加寬至 ≥56（C 線 icon.steal 原以 56–60 計）
+U7d,steal.confirm.cancel／偷確認條按鈕,算了,No,算了,≥60（2 字鈕，UIUX 22:15 定）,d6,定案,
+U8,steal.hint.fixed／取代成功率的提示（B19f）,被發現會盤查，這家今天收架,"Caught: questioned, shop shuts",被发现会盘查，这家今天收架,照 LOC 寬度檢查,d6,定案,
+U9a,shelf.tab.look／貨架切換鈕,看,Look,看,≥60（2 字鈕，UIUX 22:15 定）,d6-b,定案,2 字格 32px 放不下 Look；請用 C 線圖示槽 ≥60
+U9b,shelf.tab.act／貨架切換鈕,下手,Act,下手,≥60（2 字鈕，UIUX 22:15 定）,d6-b,定案,
+U10a,tag.quest／頭頂記號 tooltip,！有事找你,! Has work,！有事找你,照 LOC 寬度檢查,d2,定案,
+U10b,tag.turnin／頭頂記號 tooltip,？可以回報,? Turn in,？可以回报,照 LOC 寬度檢查,d2,定案,
+U10c,tag.gossip／頭頂記號 tooltip,…有閒話,… Gossip,…有闲话,照 LOC 寬度檢查,d2,定案,
+U11,offscreen.tip／畫面外指標 tooltip,{name}・{n} 步,{name} · {n} steps,{name}・{n} 步,可延到 256，超過加「…」,d2,定案,中文名約 7 字內可過。EN 名再長（例如 Chang Lizheng · 99 steps 199/192）會超，請截短顯示名或改「{name} · {n}」
+U12a,city.icon／城況收合圖示 tooltip,城況,Town status,城况,照 LOC 寬度檢查,d4,定案,
+U12b,city.icon.changed／城況收合圖示（有變動）,{item} 變了,{item} changed,{item} 变了,可延到 256，超過加「…」,d4,定案,本槽短英譯：繁榮 Trade、治安 Order、財庫 Funds、駐軍 Troop、匪勢 Gang（Funds changed 123/128、Troop changed 122/128、Gang changed 115/128、Trade changed 120/128）
+U13a,city.alert／城況告急行標記,{item} {status} ！,{item}: {status}!,{item} {status} ！,照 LOC 寬度檢查,d4-c,定案,狀態一律用已定檔名，不另造「很亂」。告急門檻由數值定，本條只給格式
+U13b,city.alert.ex／告急行範例,治安 混亂 ！,Order: Chaos!,治安 混乱 ！,照 LOC 寬度檢查,d4-c,定案,分欄（項目 32px、狀態 48px）的 EN 幾乎都超，請英文明治整行排，或加寬分欄
+U14,bag.hover／行囊 hover,行囊負重上限 +{n},Carry cap +{n},行囊负重上限 +{n},照 LOC 寬度檢查,d5,定案,四件 hover＝物名＋本句；類別名待 mumi
+U15,bag.over／超重提示,背不動了，超重 {n},Too heavy by {n},背不动了，超重 {n},照 LOC 寬度檢查,d5-b,定案,{n} 的單位不寫，避免自訂機制用語
+U16a,bld.opt.board／無掌櫃建築小面板,看榜,List,看榜,≥60（2 字鈕，UIUX 22:15 定）,—,定案,只潤飾已給的例子；各建築完整選項（最多 6 項）待數值／UIUX 列出後再寫
+U16b,bld.opt.take／無掌櫃建築小面板,接單,Take,接单,≥60（2 字鈕，UIUX 22:15 定）,—,定案,22:15 本地化：改回 Take（2 字鈕槽 ≥60）
+U17a,smith.q1／打鐵步驟問句,打什麼？,Forge what?,打什么？,照 LOC 寬度檢查,d3b,定案,現行程式步驟還有「選淬火」「選工法」，這兩步要不要問句待 UIUX 定
+U17b,smith.q2／打鐵步驟問句,放哪塊料？,Which piece?,放哪块料？,照 LOC 寬度檢查,d3b,定案,
+U17c,smith.q3／打鐵步驟問句,就這樣打？,Forge as is?,就这样打？,照 LOC 寬度檢查,d3b,定案,
+U18a,smith.btn.next／打鐵按鈕,下一步,Next,下一步,照 LOC 寬度檢查,d3b,定案,
+U18b,smith.btn.hit／打鐵按鈕,打,Forge,打,照 LOC 寬度檢查,d3b,定案,
+U18c,smith.btn.batch／打鐵按鈕,連打×{n},Hit×{n},连打×{n},照 LOC 寬度檢查,d3b,定案,{n} 按兩位數計
+U18d,smith.btn.skip／打鐵按鈕,跳過,Skip,跳过,照 LOC 寬度檢查,d3b,定案,
+U18e,smith.hint.space／打鐵提示,敲・空白,Hit·Spc,敲・空白,照 LOC 寬度檢查,d3b,定案,若不想用 Spc 縮寫，請把提示槽加寬
+U19a,smith.lead.water／淬火小鈕,水,Water,水,≥60（2 字鈕，UIUX 22:15 定）,d3b-b,定案（效果顯示待數值）,請用 ≥56 槽放 EN；不要自造兩字母代號。效果：程式寫「標準（鋪裡就有）」，待數值確認
+U19b,smith.lead.oil／淬火小鈕,油,Oil,油,≥60（2 字鈕，UIUX 22:15 定）,d3b-b,定案（效果顯示待數值）,程式：韌 +1，打壞機率減半；待數值確認是否入畫面
+U19c,smith.lead.snow／淬火小鈕,雪水,Snow,雪水,≥60（2 字鈕，UIUX 22:15 定）,d3b-b,定案（效果顯示待數值）,程式：鋒 +2；待數值確認
+U19d,smith.lead.blood／淬火小鈕,獸血,Blood,兽血,≥60（2 字鈕，UIUX 22:15 定）,d3b-b,定案（效果顯示待數值）,程式：煞 +2、靈 +1；待數值確認
+U19e,smith.method.cu／工法小鈕,粗鍛,Rough,粗锻,≥60（2 字鈕，UIUX 22:15 定）,d3b-b,定案（效果顯示待數值）,程式：1 小時，各礦性 −25%，不出良品以上；待數值確認
+U19f,smith.method.xi／工法小鈕,細鍛,Fine,细锻,≥60（2 字鈕，UIUX 22:15 定）,d3b-b,定案（效果顯示待數值）,程式：2 小時，標準；待數值確認
+U19g,smith.method.bai／工法小鈕,百鍛,Fold,百锻,≥60（2 字鈕，UIUX 22:15 定）,d3b-b,定案（效果顯示待數值）,程式：6 小時、很累，各礦性 +25%，升級機率加倍；資料寫之後歸洪爐會。待數值確認這一層要不要顯示
+U20a,pace.brisk／腳程檔名,輕快,Brisk,轻快,照 LOC,d5,定案（11/28 名詞表第 132 行）,M ≥ 1.00（SPEC-TIME §7.2）
+U20b,pace.steady／腳程檔名,平常,Steady,平常,照 LOC,—,定案（11/28）,M 0.67–0.99
+U20c,pace.slow／腳程檔名,沉重,Slow,沉重,照 LOC,—,定案（11/28）,M 0.50–0.66
+U20d,pace.hobble／腳程檔名,蹣跚,Hobbling,蹒跚,照 LOC,d5-b,定案（11/28）,M < 0.50
+U20e,pace.row／地圖底列,{pace} ×{m},{pace} ×{m},{pace} ×{m},120,d5,定案（22:15）,例「輕快 ×1.08」；倍率兩位小數
+U21,weight.label／行囊表頭負重,重量 {cur}/{cap},Weight {cur}/{cap},重量 {cur}/{cap},104,d5,中文定案；EN、簡中待本地化,不顯示負重三檔名
+U22,bag.full／滿格提示（B17d）,行囊滿，缺 {n} 格,（沿用 B17d）,行囊满，缺 {n} 格,照 B17d,d5-b,定案,容量與滿格提示一律「行囊」
+U23a,item.pack1／物名,粗布小包,（沿用 data.js）,粗布小包,≤6 字,d5,定案（物名不變）,hover 只寫物名＋U14
+U23b,item.pack2／物名,行旅皮囊,（沿用 data.js）,行旅皮囊,≤6 字,—,定案（物名不變）,
+U23c,item.pack3／物名,商旅背簍,（沿用 data.js）,商旅背篓,≤6 字,d5,定案（物名不變）,
+U23d,item.pack4／物名,精工大囊,（沿用 data.js）,精工大囊,≤6 字,—,定案（物名不變）,
+U24,item.cat.pack／裝備類別名,背囊,Pack,（待補）,≤2 字,d5,待 mumi 確認,確認前 hover 不寫類別名
+U25,load.tiers／負重三檔,（不上畫面）,—,—,—,—,待本地化另定,程式名輕裝／常態／重負／超載（≤40%／41–75%／76–100%）只在程式裡，不與腳程混用

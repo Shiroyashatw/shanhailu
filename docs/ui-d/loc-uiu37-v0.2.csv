@@ -1,0 +1,100 @@
+key/位置,原文,新文,EN,簡中,類別,理由,寬度檢查,備註
+U1a idle.1／路人閒話泡泡,今天窯口的煙又往東飄。,今天窯口的煙又往東飄,Kiln smoke goes east,今天窑口的烟又往东飘,贅字,沿用 main `js/stage3d_e3_hint.js` CFG.txt.idle 第 1 句，只去掉句尾「。」。,中 160/192 過；EN 169/192 過,現有 5 句已讀到；本批補滿 10 句。上限 1 行 12 字＝192px
+U1b idle.2／路人閒話泡泡,聽說北邊的路不太平。,聽說北邊的路不太平,North road's not safe,听说北边的路不太平,贅字,沿用現有第 2 句，去掉句尾「。」。,中 144/192 過；EN 168/192 過,
+U1c idle.3／路人閒話泡泡,這鍋粥再熬就糊了。,這鍋粥再熬就糊了,Porridge will burn,这锅粥再熬就糊了,贅字,沿用現有第 3 句，去掉句尾「。」。,中 128/192 過；EN 150/192 過,
+U1d idle.4／路人閒話泡泡,鐵鋪的火一夜沒熄。,鐵鋪的火一夜沒熄,Forge lit all night,铁铺的火一夜没熄,贅字,沿用現有第 4 句，去掉句尾「。」。,中 128/192 過；EN 139/192 過,
+U1e idle.5／路人閒話泡泡,石記的鐵鎚這兩天便宜些。,石記的鐵鎚這兩天便宜,Shi's hammers cost less,石记的铁锤这两天便宜,贅字,沿用現有第 5 句：去掉句尾「。」和贅字「些」（原句加「。」已超過 12 字）。簡中「鐵鎚」作「铁锤」。,中 160/192 過；EN 191/192 緊,
+U1f idle.6／路人閒話泡泡,（無，本批新增）,稅卡今兒查得緊,Tax post is tight today,税卡今儿查得紧,翻譯,補灰窯一帶稅卡口語，不寫需要路條等未定機制。,中 112/192 過；EN 177/192 過,新增
+U1g idle.7／路人閒話泡泡,（無，本批新增）,書院的燈還亮著,Academy lamp's still on,书院的灯还亮着,翻譯,補書院夜景閒話。,中 112/192 過；EN 191/192 緊,新增
+U1h idle.8／路人閒話泡泡,（無，本批新增）,灰礦坡風大得很,Mine slope is windy,灰矿坡风大得很,翻譯,補灰礦坡口語。,中 112/192 過；EN 161/192 過,新增
+U1i idle.9／路人閒話泡泡,（無，本批新增）,窯上又缺人手了,Kiln's short on hands,窑上又缺人手了,翻譯,補窯工缺手口語。,中 112/192 過；EN 170/192 過,新增
+U1j idle.10／路人閒話泡泡,（無，本批新增）,天星分號的貨到了,Tianxing goods are in,天星分号的货到了,翻譯,「天星」在此是商號名，不是交情等級。,中 128/192 過；EN 175/192 過,新增；與名詞表「天星＝商號」一致
+U2a talk.1q／NPC 對談問句,鐵價又漲了,鐵價又漲了,Iron's up again,铁价又涨了,一致性,沿用暫定問句，已在 14 字內，不改意思。,中 80/224 過；EN 119/224 過,一問一答為一組，共 3 組
+U2b talk.1a／NPC 對談答句,那你少買點,那你少買點,Then buy less,那你少买点,一致性,沿用暫定答句。,中 80/224 過；EN 112/224 過,
+U2c talk.2q／NPC 對談問句,（無）,稅卡今兒查得緊,Tax post is tight today,税卡今儿查得紧,翻譯,第二組：稅卡，不寫未定的查驗規則。,中 112/224 過；EN 177/224 過,新增
+U2d talk.2a／NPC 對談答句,（無）,那就改天再送,Then send it another day,那就改天再送,翻譯,只說改日再送，不另發明新辦法。,中 96/224 過；EN 202/224 過,新增
+U2e talk.3q／NPC 對談問句,（無）,書院今晚還開著嗎,Academy open tonight?,书院今晚还开着吗,翻譯,第三組：書院。,中 128/224 過；EN 190/224 過,新增
+U2f talk.3a／NPC 對談答句,（無）,燈還亮，先生沒走,"Lamp's on, teacher's still in",灯还亮，先生没走,翻譯,答句口語，兩逗對仗暫定問句的意思。,中 128/224 過；EN 219/224 過,新增；EN 219/224 偏緊
+U3 ask.q／打聽問句,最近有什麼消息？,最近可有什麼消息？,Any news lately?,最近可有什么消息？,語病,加「可」成更自然的打聽口吻，意思不變；不加句尾「。」，問號保留。,中 144/224 過；EN 134/224 過,
+U4a ask.a.pattern／打聽回答句型,北邊山路上／有狼在叼羊,{place}／{news},{place} / {news},{place}／{news},一致性,固定為每頁兩行：上行地點或由頭，下行說事；超過翻頁。佔位符改英文名。,句型本身不佔槽；實句見 U4b,／＝換行，不是並列詞
+U4b ask.a.ex／打聽回答例句,北邊山路上／有狼在叼羊,北邊山路上／有狼在叼羊,North mountain road / Wolves are taking sheep,北边山路上／有狼在叼羊,翻譯,沿用暫定例句，只去掉若有的句尾「。」。EN 上行不用 On the，以免 230/224 超出。,中 80/224、80/224 過；EN 173/224、195/224 過,內容之後由數值／劇本填，此為句型樣例
+U5a talk.opt.chat／對話第二層,閒聊,閒聊,Chat,闲聊,一致性,沿用暫定「閒聊」。v0.2 槽加寬後 EN 用全字 Chat。,中 32/32 過；EN Chat 38/60 過,v0.2：UIUX 定 2 字鈕 EN 槽 ≥60，改用全字 Chat
+U5b talk.opt.ask／對話第二層,打聽,打聽,Ask,打听,一致性,沿用暫定。,中 32/32 過；EN Ask 30/32 過,
+U5c talk.opt.tip／對話第二層,打點,打點,Tip,打点,名詞,打點是花錢或交情去影響人或身邊人事的入口。字面保留給送禮、告發、買把柄、推薦、爭位這幾項。夜裡的劫、殺、下藥建議另開「下手」，是否拆入口由 UIUX 定。EN Tip 沿用。,中 32/32 過；EN Tip 27/60 過,v0.2：含義已由數值設計師定。子項見 U20；拆入口待 UIUX。
+U5d talk.opt.back／對話第二層,返回,返回,Back,返回,一致性,沿用暫定「返回」。v0.2 槽加寬後 EN 用全字 Back。,中 32/32 過；EN Back 40/60 過,v0.2：槽 ≥60，全字 Back 過
+U6 ring.hover／環的 hover,{動詞} {對象},{verb} {name}（{role}）,{verb} {name} ({role}),{verb} {name}（{role}）,一致性,v0.2：UIUX 定沿用已定 B12，格式含身分，寬 280px。沒有身分就省略括號。,中「交易 周里正（里正）」148/280 過；EN Trade Zhou Lizheng (Headman) 257/280 過,v0.2 改：不再用 192px 的 {verb} {name}。與 loc-gate2c B12 同一句。
+U7a steal.confirm.title／偷確認條標題,偷 {東西}？,偷 {item}？,Steal {item}?,偷 {item}？,一致性,佔位符改 {item}；動詞開頭，問號保留。v0.2：EN 物名超過標題槽時用 … 截斷，hover 顯示全名，與 R6 同一規則。,中「偷 委託包裹？」100/128 過；EN 模板 Steal {item}? 100/128 過。Steal parcel? 102/128 過；Steal errand parcel? 162/128 超,v0.2：EN 物名太長時用 … 截斷，hover 顯示全名（同 R6）。中文 4 字物名過，6 字會超。
+U7b steal.confirm.desc／偷確認條說明,被發現會盤查,被發現會盤查,If caught: questioned,被发现会盘查,一致性,確認條只寫這一句後果；完整兩句後果在 U8（B19f），不擠進說明行。,中 96/256 過；EN 173/256 過,
+U7c steal.confirm.ok／偷確認條按鈕,偷,偷,Steal,偷,一致性,與下手第二層「偷」同一字。v0.2 槽加寬後 EN 用全字 Steal。,中 16/32 過；EN Steal 40/60 過,v0.2：槽 ≥60，全字 Steal 過
+U7d steal.confirm.cancel／偷確認條按鈕,算了,算了,No,算了,一致性,沿用暫定口語，不用禁用的「撤銷」。EN 用 No（Pass 36/32 超、Forget 52/32 超）。,中 32/32 過；EN No 23/32 過,
+U8 steal.hint.fixed／取代成功率的提示（B19f）,被發現會盤查，這家今天收架,被發現會盤查，這家今天收架,"Caught: questioned, shop shuts",被发现会盘查，这家今天收架,一致性,"沿用已定 B19f，不改中文。本槽改為 16 字＝256px，C 線原 EN「If caught: questioned, shop shuts」269/256 超，故本槽改用較短 EN。C 線 276px 那條不必跟著改。",中 208/256 過；EN 254/256 緊,
+U9a shelf.tab.look／貨架切換鈕,看,看,Look,看,一致性,沿用已定字；EN 仍是 Look。v0.2 槽加寬後過。,中 16/32 過；EN Look 41/60 過,v0.2：槽 ≥60，全字 Look 過
+U9b shelf.tab.act／貨架切換鈕,下手,下手,Act,下手,一致性,沿用已定字；下手第二層仍是 偷／搶／攻擊。,中 32/32 過；EN Act 27/32 過,
+U10a tag.quest／頭頂記號 tooltip,！有事,！有事找你,! Has work,！有事找你,語病,補「找你」，一看就知是來找玩家，不改種類。前導「！」保留。,中 80/128 過；EN 86/128 過,
+U10b tag.turnin／頭頂記號 tooltip,？可回報,？可以回報,? Turn in,？可以回报,語病,補「以」成常出口語。前導「？」保留。,中 80/128 過；EN 72/128 過,
+U10c tag.gossip／頭頂記號 tooltip,…有閒話,…有閒話,… Gossip,…有闲话,一致性,沿用暫定，已夠清楚。前導「…」保留。,中 64/128 過；EN 73/128 過,
+U11 offscreen.tip／畫面外指標 tooltip,{名字}・{n} 步,{name}・{n} 步,{name} · {n} steps,{name}・{n} 步,一致性,佔位符改英文名；中文與 {n}、步之間 1 個半形空格，全形「・」前後不加空格。,中「周里正・99 步」103/192 過，「周里正掌櫃・99 步」135/192 過；EN Zhou Lizheng · 99 steps 189/192 緊,中文名約 7 字內可過。EN 名再長（例如 Chang Lizheng · 99 steps 199/192）會超，請截短顯示名或改「{name} · {n}」
+U12a city.icon／城況收合圖示 tooltip,城況,城況,Town status,城况,名詞,定「城況」為面板總稱，已寫進名詞表 v0.4。,中 32/128 過；EN 97/128 過,
+U12b city.icon.changed／城況收合圖示（有變動）,{項目} 變了,{item} 變了,{item} changed,{item} 变了,名詞,有變動時改這句，不跟「城況」擠同一行（合寫「城況・治安變了」中文過，但 EN 容易超）。{item} 用已定 2 字列名。,中「治安 變了」68/128 過；EN Order changed 121/128 過。Prosperity / Treasury / Garrison / Bandits changed 皆超,本槽短英譯：繁榮 Trade、治安 Order、財庫 Funds、駐軍 Troop、匪勢 Gang（Funds changed 123/128、Troop changed 122/128、Gang changed 115/128、Trade changed 120/128）
+U13a city.alert／城況告急行標記,治安 很亂 ！,{item} {status} ！,{item}: {status}!,{item} {status} ！,一致性,「很亂」不是已定檔名，改用城況短語治安最差檔「混亂」（混亂→不安→尚可→安穩→太平）。格式：項目 2 字、狀態 ≤3 字、全形「！」。,中「治安 混亂 ！」88 過（狀態「混亂」32/48 過）；「駐軍 巡邏隊 ！」104 過（狀態 48/48 過）,狀態一律用已定檔名，不另造「很亂」。告急門檻由數值定，本條只給格式
+U13b city.alert.ex／告急行範例,治安 很亂 ！,治安 混亂 ！,Order: Chaos!,治安 混乱 ！,一致性,套用 U13a 的範例。,中 88 過；EN Order: Chaos! 112 過。較長如 Gang: Rampant! 131，請 UIUX 確認整行寬度,分欄（項目 32px、狀態 48px）的 EN 幾乎都超，請英文明治整行排，或加寬分欄
+U14 bag.hover／行囊 hover,負重上限 +{N},行囊負重上限 +{n},Carry cap +{n},行囊负重上限 +{n},名詞,槽名雖寫背包 hover，禁用「背包」；這是行囊可背的重量，不是已改名的「腳程」。佔位符改 {n}。,中（{n}=99）129/192 過；EN Carry cap +99 111/192 過,已寫進名詞表 v0.4
+U15 bag.over／超重提示,背不動了，超重 {n},背不動了，超重 {n},Too heavy by {n},背不动了，超重 {n},一致性,沿用暫定口語，只規範 {n} 前後空格。先講背不動，再補超了多少。,中（{n}=99）135/192 過；EN Too heavy by 99 128/192 過,{n} 的單位不寫，避免自訂機制用語
+U16a bld.opt.board／無掌櫃建築小面板,看榜,看榜,Board,看榜,一致性,沿用暫定「看榜」。v0.2 槽 ≥60，EN 改回 Board。鎮衙選項見 U23a。,中 32/32 過；EN Board 49/60 過,v0.2：槽 ≥60，改回較清楚的 Board（v0.1 因 32px 改用 List）
+U16b bld.opt.take／無掌櫃建築小面板,接單,接單,Take,接单,翻譯,沿用暫定「接單」。v0.2 槽 ≥60，EN 改回動詞 Take。鎮衙選項見 U23a。,中 32/32 過；EN Take 39/60 過,v0.2：槽 ≥60，改回動詞 Take
+U17a smith.q1／打鐵步驟問句,打什麼？,打什麼？,Forge what?,打什么？,一致性,沿用暫定（甲），對應工作台步驟「選圖樣」。,中 64/128 過；EN 97/128 過,v0.2：淬火與工法不做問句，改為第 2 步的選填小鈕，預設是上一次的選擇；預設工法是細鍛。
+U17b smith.q2／打鐵步驟問句,放哪塊料？,放哪塊料？,Which piece?,放哪块料？,一致性,沿用暫定。EN 不用 Which material?（134/128 超）。,中 80/128 過；EN 109/128 過,
+U17c smith.q3／打鐵步驟問句,就這樣打？,就這樣打？,Forge as is?,就这样打？,一致性,沿用暫定確認問句。,中 80/128 過；EN 92/128 過,
+U18a smith.btn.next／打鐵按鈕,下一步,下一步,Next,下一步,一致性,沿用暫定，動詞感清楚。,中 48/64 過；EN 37/64 過,
+U18b smith.btn.hit／打鐵按鈕,打,打,Forge,打,一致性,沿用暫定，與程式動詞、步驟「打」同一字。EN 用 Forge（Hit 也過，但與「敲」易混）。,中 16/64 過；EN 46/64 過,
+U18c smith.btn.batch／打鐵按鈕,連打×{n},連打×{n},Hit×{n},连打×{n},一致性,沿用暫定。為符合「含數字 ≤5 字」（連打×99＝5，71/80 過），「×」前後不加空格（程式原文「連{verb} ×{n}」有空格，本槽從寬）。,中 連打×99 67/80 過；EN Hit×99 61/80 過。Forge×99 81/80 超，故不用,{n} 按兩位數計
+U18d smith.btn.skip／打鐵按鈕,跳過,跳過,Skip,跳过,一致性,沿用暫定。,中 32/64 過；EN 36/64 過,
+U18e smith.hint.space／打鐵提示,敲・空白,敲・空白,Hit·Spc,敲・空白,翻譯,沿用暫定 4 字提示。EN 全寫 Space 都超 64，故縮成 Hit·Spc（60/64 緊）。,中 64/64 過；EN 60/64 緊,若不想用 Spc 縮寫，請把提示槽加寬
+U19a smith.lead.water／淬火小鈕,淬水,水,Water,水,名詞,「淬水」是暫用字。現行程式淬火引子為 水／油／雪水／獸血，本鈕對應「水」。,中 16/32 過；EN Water 49/60 過,v0.2：槽 ≥60，全字 Water 過。效果見 U22 hover。預設上次選擇。
+U19b smith.lead.oil／淬火小鈕,（無，程式既有）,油,Oil,油,名詞,與水成套，一併給。,中 16/32 過；EN Oil 24/60 過,v0.2：效果改寫進 U22 hover，不寫死在鈕上。
+U19c smith.lead.snow／淬火小鈕,（無，程式既有）,雪水,Snow,雪水,名詞,與水成套。,中 32/32 過；EN Snow 44/60 過,v0.2：槽 ≥60，全字 Snow 過。效果見 U22。
+U19d smith.lead.blood／淬火小鈕,（無，程式既有）,獸血,Blood,兽血,名詞,與水成套。,中 32/32 過；EN Blood 47/60 過,v0.2：槽 ≥60，全字 Blood 過。效果見 U22。
+U19e smith.method.cu／工法小鈕,（無，程式既有）,粗鍛,Rough,粗锻,名詞,工法三鈕一併給，不單留「細鍛」。,中 32/32 過；EN Rough 53/60 過,v0.2：槽 ≥60，全字 Rough 過。百鍛照常出現。效果見 U22。預設工法是細鍛。
+U19f smith.method.xi／工法小鈕,細鍛,細鍛,Fine,细锻,名詞,沿用暫定，與程式預設工法同一字。,中 32/32 過；EN Fine 36/60 過,v0.2：槽 ≥60，全字 Fine 過。預設工法。
+U19g smith.method.bai／工法小鈕,（無，程式既有）,百鍛,Fold,百锻,名詞,與細鍛成套。EN Hundred 73/32 超，改 Fold（36/32 仍超，請加寬）。,中 32/32 過；EN Fold 36/60 過,v0.2：槽 ≥60，全字 Fold 過。百鍛照常出現；hover 不提洪爐會。
+U20a tip.gift.small／打點子項,（無）,小禮,Token,小礼,名詞,送禮分小禮、大禮。EN Small gift 78/64 超，改 Token。,中 32/64 過；EN Token 50/64 過,v0.2 新增。槽寬暫定 ≤4 字＝64px，待 UIUX 給正式槽寬
+U20b tip.gift.big／打點子項,（無）,大禮,Big gift,大礼,名詞,與小禮成套。,中 32/64 過；EN Big gift 58/64 過,v0.2 新增。待 UIUX 給槽寬
+U20c tip.accuse／打點子項,（無）,告發,Accuse,告发,名詞,沿用原意，不改軟。,中 32/64 過；EN Accuse 58/64 過,v0.2 新增。待 UIUX 給槽寬
+U20d tip.hold／打點子項（只在烏鴉建築）,烏鴉買把柄,買把柄,Dirt,买把柄,名詞,縮成 3 字「買把柄」，只在烏鴉建築出現。EN Leverage 73/64 超，改 Dirt（買黑料的慣用說法；Hold 意思不清）。,中 48/64 過；EN Dirt 33/64 過,v0.2 新增。待 UIUX 給槽寬
+U20e tip.refer／打點子項,（無）,推薦,Refer,推荐,名詞,EN Recommend 103/64 超，改 Refer。,中 32/64 過；EN Refer 44/64 過,v0.2 新增。待 UIUX 給槽寬
+U20f tip.contest／打點子項組名,爭位／考校,爭位,Contest,争位,名詞,組名用「爭位」；考校是同一組的另一叫法，寫在備註，不另佔一鈕。子項見 U20g–j。,中 32/64 過；EN Contest 62/64 緊,v0.2 新增。待 UIUX 給槽寬
+U20g tip.contest.apply／打點・爭位子項,自荐,自薦,Apply,自荐,名詞,繁中用「自薦」。,中 32/64 過；EN Apply 48/64 過,v0.2 新增。待 UIUX 給槽寬
+U20h tip.contest.canvass／打點・爭位子項,拉票,拉票,Rally,拉票,名詞,EN Canvass 65/64 超，改 Rally。,中 32/64 過；EN Rally 42/64 過,v0.2 新增。待 UIUX 給槽寬
+U20i tip.contest.gift／打點・爭位子項,送禮,送禮,Gift,送礼,名詞,爭位底下的送禮，與小禮／大禮分開的子項，字面仍用「送禮」。,中 32/64 過；EN Gift 30/64 過,v0.2 新增。待 UIUX 給槽寬
+U20j tip.contest.lobby／打點・爭位子項,遊說,遊說,Lobby,游说,名詞,EN Persuade 75/64 超，改 Lobby。,中 32/64 過；EN Lobby 51/64 過,v0.2 新增。待 UIUX 給槽寬
+U20k tip.night.head／打點夜裡小標（若不拆入口）,（無）,夜裡,Night,夜里,名詞,若 UIUX 不把夜裡那組拆成「下手」，就歸在打點底下，用這小標。,中 32/64 過；EN Night 45/64 過,v0.2 新增。是否使用待 UIUX 決是否拆入口
+U21a act.night／建議的夜裡入口,劫、殺、下藥（原在打點內）,下手,Act,下手,名詞,建議夜裡另開入口，叫「下手」，只在夜裡出現；與貨架「下手」同一動詞意義。是否拆由 UIUX 定。,中 32/60 過；EN Act 27/60 過,v0.2 新增。不拆則這些項放在打點的「夜裡」小標下
+U21b act.raid／夜裡子項,劫,劫,Raid,劫,名詞,照原意保留，不改軟。貨架「搶」的 EN 已是 Rob，這裡用 Raid 以免撞名。,中 16/64 過；EN Raid 37/64 過,v0.2 新增。待 UIUX 給槽寬
+U21c act.kill／夜裡子項,殺,殺,Kill,杀,名詞,照原意保留，不改軟。,中 16/64 過；EN Kill 29/64 過,v0.2 新增。待 UIUX 給槽寬
+U21d act.drug／夜裡子項,下藥,下藥,Drug,下药,名詞,照原意保留，不改軟。與「蒙汗藥」是同一類動作，鈕面用「下藥」。,中 32/64 過；EN Drug 41/64 過,v0.2 新增。待 UIUX 給槽寬
+U22a forge.lead.water.hover／淬火 hover,標準（鋪裡就有）,{name}：{desc},{name}: {desc},{name}：{desc},一致性,從資料讀的模板，不寫死數字。先講結果再講條件。,模板不佔固定槽，待 UIUX 給 hover 寬,v0.2 新增。以下各條為現行值範例，數值暫停，之後可能調
+U22b forge.lead.water.ex／淬火 hover 範例,水／標準,水：標準,Water: Standard,水：标准,翻譯,現行值。,中 64；EN 132。待 UIUX 給 hover 寬,現行值，數值暫停
+U22c forge.lead.oil.ex／淬火 hover 範例,韌 +1；打壞的機率減半,油：韌 + 1，打壞的機率減半,"Oil: 韌 + 1, ruin chance halved",油：韧 + 1，打坏的机率减半,翻譯,數字前後各 1 個半形空格；礦性名韌／鋒／煞／靈在 EN 裡照寫，不當翻譯。,中 201；EN 239。待 UIUX 給 hover 寬,現行值，數值暫停
+U22d forge.lead.snow.ex／淬火 hover 範例,鋒 +2（冬季下雪才接得到）,雪水：鋒 + 2，冬季下雪才有,"Snow: 鋒 + 2, only in winter snow",雪水：锋 + 2，冬季下雪才有,翻譯,先講結果「鋒 + 2」，再講條件「冬季下雪才有」。,中 203；EN 267。待 UIUX 給 hover 寬,現行值，數值暫停
+U22e forge.lead.blood.ex／淬火 hover 範例,煞 +2、靈 +1,獸血：煞 + 2、靈 + 1,"Blood: 煞 + 2, 靈 + 1",兽血：煞 + 2、灵 + 1,翻譯,兩項結果並列。,中 148；EN 150。待 UIUX 給 hover 寬,現行值，數值暫停
+U22f forge.method.cu.ex／工法 hover 範例,1 小時；各礦性 −25%；不會出良品以上,粗鍛：各礦性 − 25%，不會出良品以上，要 1 小時,"Rough: all traits − 25%, no fine or better, takes 1 hour",粗锻：各矿性 − 25%，不会出良品以上，要 1 小时,翻譯,先講結果，再講耗時。,中 356；EN 431。待 UIUX 給 hover 寬（280 放不下）,現行值，數值暫停
+U22g forge.method.xi.ex／工法 hover 範例,2 小時；標準,細鍛：標準，要 2 小時,"Fine: Standard, takes 2 hours",细锻：标准，要 2 小时,翻譯,預設工法。,中 162；EN 236。待 UIUX 給 hover 寬,現行值，數值暫停
+U22h forge.method.bai.ex／工法 hover 範例,6 小時、很累；各礦性 +25%；升級機率加倍,百鍛：各礦性 + 25%，升級機率加倍，要 6 小時，會很累,"Fold: all traits + 25%, upgrade chance doubled, takes 6 hours, very tiring",百锻：各矿性 + 25%，升级机率加倍，要 6 小时，会很累,翻譯,百鍛照常出現。hover 不提洪爐會。,中 406；EN 587。待 UIUX 給 hover 寬（280 放不下）,現行值，數值暫停；不寫洪爐會
+U23a bld.yamen.board／鎮衙,看榜,看榜,Board,看榜,一致性,與 U16a 同一字。,中 32/32 過；EN Board 49/60 過,v0.2 新增。各建築另有共用「說話」，算不算 6 項以內待 UIUX
+U23b bld.yamen.take／鎮衙,接單,接單,Take,接单,一致性,與 U16b 同一字。,中 32/32 過；EN Take 39/60 過,v0.2 新增
+U23c bld.yamen.turnin／鎮衙,交差,交差,Submit,交差,名詞,交差＝交還已接的差事。EN Turn in 61/60 超，改一字 Submit（59/60 緊）。,中 32/32 過；EN Submit 59/60 緊,v0.2 新增
+U23d bld.temple.offer／窯神廟,上香,祭祀,Offer,祭祀,名詞,「上香」已於名詞表改為「祭祀」，按鈕用已定字，不用上香。按鈕動詞開頭，EN 用 Offer。,中 32/32 過；EN Offer 42/60 過,v0.2 新增。缺線香擋下見 U23e
+U23e bld.temple.noincense／窯神廟擋下,（無）,沒有線香，先去買,"No incense, buy first",没有线香，先去买,原因行,比照「錢不夠，差 {n} 兩」：先講結果再講補救。,中 128/216 過；EN 166/216 過（原因行暫按 216 計，待 UIUX 確認槽寬）,v0.2 新增
+U23f bld.inn.stay／老窯客棧,住店,住店,Stay,住店,名詞,動詞開頭。,中 32/32 過；EN Stay 34/60 過,v0.2 新增
+U23g bld.inn.wood／老窯客棧,討柴,討柴,Wood,讨柴,名詞,EN 用 Wood：討柴是向店家要柴，不是自己撿，Gather 會讀錯。,中 32/32 過；EN Wood 47/60 過,v0.2 新增
+U23h bld.inn.soup／老窯客棧,喝湯,喝湯,Soup,喝汤,名詞,沿用「喝湯」本詞，EN 用 Soup 以點出是哪一件事。,中 32/32 過；EN Soup 41/60 過,v0.2 新增
+U23i bld.inn.ask／老窯客棧,打聽,打聽,Ask,打听,一致性,與對話第二層「打聽」同一字。,中 32/32 過；EN Ask 30/60 過,v0.2 新增
+U23j bld.talk／各建築共用入口,說話,說話,Talk,说话,名詞,各建築另外有一個共用的「說話」入口，打點也從這裡進。算不算在 6 項以內，待 UIUX 定。,中 32/32 過；EN Talk 36/60 過,v0.2 新增
+U23k bld.none／先不出面板,灰窯救苦棚、民宅 H1–H6,（先不出面板）,—,（先不出面板）,一致性,數值設計師定這兩類先不出面板，本批不寫選項。,—,v0.2 新增
+U24a pace.tier.brisk／腳程檔名,輕快,輕快,Brisk,轻快,名詞,mumi 11/28 已定的四檔之一。,中 32；EN Brisk 47。顯示格式見 U24e，槽寬待 UIUX,v0.2 補 EN。檔名本身 11/28 已在名詞表
+U24b pace.tier.steady／腳程檔名,平常,平常,Steady,平常,名詞,四檔之二。,中 32；EN Steady 58。槽寬待 UIUX,v0.2 補 EN
+U24c pace.tier.slow／腳程檔名,沉重,沉重,Slow,沉重,名詞,四檔之三。,中 32；EN Slow 39。槽寬待 UIUX,v0.2 補 EN
+U24d pace.tier.hobble／腳程檔名,蹣跚,蹣跚,Hobbling,蹒跚,名詞,四檔之四。,中 32；EN Hobbling 73。顯示列「Hobbling ×0.49」130，槽寬待 UIUX,v0.2 補 EN
+U24e pace.row／腳程顯示列,檔名 ×倍率,{tier} ×{m},{tier} ×{m},{tier} ×{m},一致性,格式「檔名 ×倍率」，半形 ×，倍率與 × 前後各 1 個半形空格。範例「輕快 ×1.08」。,中「輕快 ×1.08」84；EN「Brisk ×1.08」97，「Hobbling ×0.49」130。待 UIUX 給槽寬,v0.2 新增。與負重百分比三檔不是同一套
+U24f enc.tiers／負重百分比三檔（不是腳程）,輕裝／常態重負／超載,（待 UIUX：要不要顯示）,—,（待 UIUX：要不要显示）,名詞,程式裡的「輕裝／常態重負／超載」是負重百分比的三檔，跟腳程四檔是兩件事。本批不定字。,—,v0.2 待 UIUX 回覆：要不要顯示；要的話另外定字
+U25 bag.category／背包類別名稱,背包（類別名）,（待定）背囊／Pack,Pack（待定）,（待定）背囊／Pack,名詞,等 mumi 決定。本批提案是「背囊／Pack」。在定案前，該欄 hover 暫時只寫各件的物名，不寫類別名。,—,v0.2 待定。頁籤仍用已定的「隨身」，不要改回「行囊」
