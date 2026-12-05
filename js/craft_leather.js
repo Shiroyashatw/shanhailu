@@ -177,5 +177,8 @@
   Object.keys(ITEM_CLASS).forEach((k) => { if (!D.ITEM_CLASS[k]) D.ITEM_CLASS[k] = ITEM_CLASS[k]; });
   if (!D.PROFS.find((p) => p.id === PROF.id)) D.PROFS.push(PROF);
   if (D.BUILDINGS.hy_leather) D.BUILDINGS.hy_leather.stock = D.BUILDINGS.hy_leather.stock.concat([['bark', 2, 8]]); // 鞣料：樹皮
+  // layout80（ask-dev-gather.txt 收購定版）：皮匠也收樹皮（基準 1，專門店 ×1.15 取整仍 1）；賣出頁寫「這家收獸類與樹皮」
+  if (!D.ITEM_CLASS.bark) D.ITEM_CLASS.bark = 'bark';
+  if (D.BUILDINGS.hy_leather) Object.assign(D.BUILDINGS.hy_leather, { buys: D.BUILDINGS.hy_leather.buys.concat(['bark']), buyText: '這家收獸類與樹皮' });
   C.SKILLS.pi = pi;
 })();

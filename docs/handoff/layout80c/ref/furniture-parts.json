@@ -1,0 +1,1133 @@
+{
+ "schema": "shl.parts.v1",
+ "version": "1.1（2026-12-02 17:4x）",
+ "units": "1 單位＝1 格；零件座標原點＝底面中心，x 東、y 上、z 南（正面朝 +z）",
+ "uv": "世界對齊，每單位 16 texel（PPU 16）；材質槽對應 32×32 母檔（NearestFilter、RepeatWrapping）",
+ "material_slots_ref": "params/stage1-params.json → material_slots（槽名 → 佔位色／之後換 AD 貼圖）",
+ "parts": {
+  "forge_v1": {
+   "name": "爐（含風箱、煙罩）",
+   "size": [
+    0.8125,
+    2.61,
+    0.8125
+   ],
+   "tri_max": 160,
+   "tris": 64,
+   "sight": "full",
+   "pieces": [
+    {
+     "type": "box",
+     "name": "forge_base",
+     "mat": "stone_dark",
+     "center": [
+      0.0,
+      0.08,
+      0.0
+     ],
+     "size": [
+      0.8125,
+      0.16,
+      0.8125
+     ],
+     "skip": [
+      "bottom"
+     ],
+     "tris": 10
+    },
+    {
+     "type": "box",
+     "name": "forge_body",
+     "mat": "stone",
+     "center": [
+      0.0,
+      0.555,
+      0.0
+     ],
+     "size": [
+      0.7525,
+      0.79,
+      0.7525
+     ],
+     "skip": [
+      "bottom"
+     ],
+     "tris": 10
+    },
+    {
+     "type": "box",
+     "name": "forge_coal",
+     "mat": "fire",
+     "center": [
+      0.0,
+      0.975,
+      0.0
+     ],
+     "size": [
+      0.5325,
+      0.05,
+      0.5325
+     ],
+     "skip": [
+      "bottom"
+     ],
+     "tris": 10
+    },
+    {
+     "type": "box",
+     "name": "forge_mouth",
+     "mat": "fire_core",
+     "center": [
+      0.0,
+      0.51,
+      0.3812
+     ],
+     "size": [
+      0.36,
+      0.22,
+      0.01
+     ],
+     "skip": [
+      "bottom",
+      "n"
+     ],
+     "tris": 8
+    },
+    {
+     "type": "box",
+     "name": "forge_hood",
+     "mat": "stone_dark",
+     "center": [
+      0.0,
+      1.775,
+      -0.1281
+     ],
+     "size": [
+      0.8125,
+      0.35,
+      0.5563
+     ],
+     "skip": [
+      "n"
+     ],
+     "tris": 10
+    },
+    {
+     "type": "box",
+     "name": "forge_flue",
+     "mat": "soot",
+     "center": [
+      0.0,
+      2.28,
+      -0.2281
+     ],
+     "size": [
+      0.44,
+      0.66,
+      0.3563
+     ],
+     "skip": [
+      "bottom",
+      "n"
+     ],
+     "tris": 8
+    },
+    {
+     "type": "box",
+     "name": "bellows",
+     "mat": "wood",
+     "center": [
+      0.3063,
+      0.31,
+      0.0
+     ],
+     "size": [
+      0.2,
+      0.22,
+      0.36
+     ],
+     "skip": [
+      "bottom",
+      "w"
+     ],
+     "tris": 8
+    }
+   ]
+  },
+  "anvil_v1": {
+   "name": "砧",
+   "size": [
+    0.55,
+    0.55,
+    0.35
+   ],
+   "tri_max": 96,
+   "tris": 42,
+   "sight": "none",
+   "pieces": [
+    {
+     "type": "box",
+     "name": "anvil_stump",
+     "mat": "wood",
+     "center": [
+      0.0,
+      0.175,
+      0.0
+     ],
+     "size": [
+      0.35,
+      0.35,
+      0.35
+     ],
+     "skip": [
+      "bottom"
+     ],
+     "tris": 10
+    },
+    {
+     "type": "box",
+     "name": "anvil_waist",
+     "mat": "iron",
+     "center": [
+      0.0,
+      0.39,
+      0.0
+     ],
+     "size": [
+      0.2,
+      0.08,
+      0.16
+     ],
+     "skip": [
+      "bottom"
+     ],
+     "tris": 10
+    },
+    {
+     "type": "box",
+     "name": "anvil_face",
+     "mat": "iron",
+     "center": [
+      0.0,
+      0.49,
+      0.0
+     ],
+     "size": [
+      0.48,
+      0.12,
+      0.24
+     ],
+     "skip": [],
+     "tris": 12
+    },
+    {
+     "type": "box",
+     "name": "anvil_horn",
+     "mat": "iron",
+     "center": [
+      0.275,
+      0.5,
+      0.0
+     ],
+     "size": [
+      0.07,
+      0.08,
+      0.12
+     ],
+     "skip": [
+      "w"
+     ],
+     "tris": 10
+    }
+   ]
+  },
+  "shelf_v1_3tier": {
+   "name": "貨架 3 層（長 1.8125）",
+   "size": [
+    1.8125,
+    2.0,
+    0.6
+   ],
+   "tri_max": 120,
+   "tris": 58,
+   "sight": "full",
+   "pieces": [
+    {
+     "type": "box",
+     "name": "shelf_back",
+     "mat": "wood_dark",
+     "center": [
+      0.0,
+      1.0,
+      -0.27
+     ],
+     "size": [
+      1.8125,
+      2.0,
+      0.06
+     ],
+     "skip": [
+      "bottom",
+      "n"
+     ],
+     "tris": 8
+    },
+    {
+     "type": "box",
+     "name": "shelf_post",
+     "mat": "wood",
+     "center": [
+      -0.8762,
+      1.0,
+      -0.225
+     ],
+     "size": [
+      0.06,
+      2.0,
+      0.15
+     ],
+     "skip": [
+      "bottom"
+     ],
+     "tris": 10
+    },
+    {
+     "type": "box",
+     "name": "shelf_post",
+     "mat": "wood",
+     "center": [
+      0.8762,
+      1.0,
+      -0.225
+     ],
+     "size": [
+      0.06,
+      2.0,
+      0.15
+     ],
+     "skip": [
+      "bottom"
+     ],
+     "tris": 10
+    },
+    {
+     "type": "box",
+     "name": "shelf_board",
+     "mat": "wood",
+     "center": [
+      0.0,
+      0.295,
+      0.03
+     ],
+     "size": [
+      1.8125,
+      0.09,
+      0.54
+     ],
+     "skip": [
+      "n"
+     ],
+     "tris": 10
+    },
+    {
+     "type": "box",
+     "name": "shelf_board",
+     "mat": "wood",
+     "center": [
+      0.0,
+      1.125,
+      0.03
+     ],
+     "size": [
+      1.8125,
+      0.09,
+      0.54
+     ],
+     "skip": [
+      "n"
+     ],
+     "tris": 10
+    },
+    {
+     "type": "box",
+     "name": "shelf_board",
+     "mat": "wood",
+     "center": [
+      0.0,
+      1.955,
+      0.03
+     ],
+     "size": [
+      1.8125,
+      0.09,
+      0.54
+     ],
+     "skip": [
+      "n"
+     ],
+     "tris": 10
+    }
+   ]
+  },
+  "shelf_v1_2tier": {
+   "name": "貨架 2 層（長 1.7625）",
+   "size": [
+    1.7625,
+    1.52,
+    0.6
+   ],
+   "tri_max": 100,
+   "tris": 48,
+   "sight": "full",
+   "pieces": [
+    {
+     "type": "box",
+     "name": "shelf_back",
+     "mat": "wood_dark",
+     "center": [
+      0.0,
+      0.76,
+      -0.27
+     ],
+     "size": [
+      1.7625,
+      1.52,
+      0.06
+     ],
+     "skip": [
+      "bottom",
+      "n"
+     ],
+     "tris": 8
+    },
+    {
+     "type": "box",
+     "name": "shelf_post",
+     "mat": "wood",
+     "center": [
+      -0.8513,
+      0.76,
+      -0.225
+     ],
+     "size": [
+      0.06,
+      1.52,
+      0.15
+     ],
+     "skip": [
+      "bottom"
+     ],
+     "tris": 10
+    },
+    {
+     "type": "box",
+     "name": "shelf_post",
+     "mat": "wood",
+     "center": [
+      0.8513,
+      0.76,
+      -0.225
+     ],
+     "size": [
+      0.06,
+      1.52,
+      0.15
+     ],
+     "skip": [
+      "bottom"
+     ],
+     "tris": 10
+    },
+    {
+     "type": "box",
+     "name": "shelf_board",
+     "mat": "wood",
+     "center": [
+      0.0,
+      0.315,
+      0.03
+     ],
+     "size": [
+      1.7625,
+      0.09,
+      0.54
+     ],
+     "skip": [
+      "n"
+     ],
+     "tris": 10
+    },
+    {
+     "type": "box",
+     "name": "shelf_board",
+     "mat": "wood",
+     "center": [
+      0.0,
+      1.475,
+      0.03
+     ],
+     "size": [
+      1.7625,
+      0.09,
+      0.54
+     ],
+     "skip": [
+      "n"
+     ],
+     "tris": 10
+    }
+   ]
+  },
+  "counter_v1": {
+   "name": "櫃檯",
+   "size": [
+    0.7625,
+    0.8,
+    0.7
+   ],
+   "tri_max": 72,
+   "tris": 28,
+   "sight": "half",
+   "pieces": [
+    {
+     "type": "box",
+     "name": "counter_kick",
+     "mat": "wood_dark",
+     "center": [
+      0.0,
+      0.04,
+      0.0
+     ],
+     "size": [
+      0.6825,
+      0.08,
+      0.62
+     ],
+     "skip": [
+      "bottom",
+      "top"
+     ],
+     "tris": 8
+    },
+    {
+     "type": "box",
+     "name": "counter_body",
+     "mat": "plank",
+     "center": [
+      0.0,
+      0.41,
+      0.0
+     ],
+     "size": [
+      0.7225,
+      0.66,
+      0.66
+     ],
+     "skip": [
+      "bottom",
+      "top"
+     ],
+     "tris": 8
+    },
+    {
+     "type": "box",
+     "name": "counter_top",
+     "mat": "plank_light",
+     "center": [
+      0.0,
+      0.77,
+      0.0
+     ],
+     "size": [
+      0.7625,
+      0.06,
+      0.7
+     ],
+     "skip": [],
+     "tris": 12
+    }
+   ]
+  },
+  "bucket_v1": {
+   "name": "淬火桶",
+   "size": [
+    0.554,
+    0.5,
+    0.554
+   ],
+   "tri_max": 96,
+   "tris": 70,
+   "sight": "none",
+   "pieces": [
+    {
+     "type": "cylinder",
+     "name": "bucket_body",
+     "mat": "wood_dark",
+     "center": [
+      0.0,
+      0,
+      0.0
+     ],
+     "r": 0.28,
+     "h": 0.46,
+     "seg": 8,
+     "caps": false,
+     "tris": 16
+    },
+    {
+     "type": "cylinder",
+     "name": "bucket_water",
+     "mat": "water",
+     "center": [
+      -0.0,
+      0.4,
+      0.0
+     ],
+     "r": 0.26,
+     "h": 0.0,
+     "seg": 8,
+     "caps": true,
+     "tris": 22
+    },
+    {
+     "type": "cylinder",
+     "name": "bucket_hoop",
+     "mat": "iron",
+     "center": [
+      0.0,
+      0.3,
+      0.0
+     ],
+     "r": 0.3,
+     "h": 0.06,
+     "seg": 8,
+     "caps": false,
+     "tris": 16
+    },
+    {
+     "type": "cylinder",
+     "name": "bucket_rim",
+     "mat": "iron",
+     "center": [
+      0.0,
+      0.44,
+      0.0
+     ],
+     "r": 0.3,
+     "h": 0.06,
+     "seg": 8,
+     "caps": false,
+     "tris": 16
+    }
+   ]
+  }
+ },
+ "extra": {
+  "door_leaf": {
+   "note": "門片：樞軸在原點、往 −x 長 1.0；鐵鋪樞軸東側、貼圖左右鏡像（A3）；掀頂時高削到 0.54 並加牆帽（A4）",
+   "pieces": [
+    {
+     "type": "box",
+     "name": "door_leaf",
+     "mat": "plank",
+     "center": [
+      -0.5,
+      1.035,
+      0.0
+     ],
+     "size": [
+      1.0,
+      2.07,
+      0.06
+     ],
+     "skip": [],
+     "tris": 12
+    },
+    {
+     "type": "box",
+     "name": "door_leaf_cap",
+     "mat": "wallcap",
+     "center": [
+      -0.5,
+      0.55,
+      0.0
+     ],
+     "size": [
+      1.0,
+      0.02,
+      0.06
+     ],
+     "skip": [
+      "bottom"
+     ],
+     "tris": 10
+    }
+   ]
+  },
+  "T2_edge": {
+   "note": "世界座標（x=c−22、z=r−18）。台地本體西、北各縮 0.5 後再建；坡邊為楔形 mesh、欄杆柱與橫木為 box（材質槽 wb_fence＝木柵同材質）",
+   "tris": 146,
+   "pieces": [
+    {
+     "type": "mesh",
+     "name": "t2_slope_W",
+     "mat": "wb_terrace",
+     "verts": [
+      [
+       -15,
+       0,
+       7
+      ],
+      [
+       -14.5,
+       0.54,
+       7
+      ],
+      [
+       -14.5,
+       0.54,
+       2
+      ],
+      [
+       -15,
+       0,
+       2
+      ],
+      [
+       -15,
+       0,
+       7
+      ],
+      [
+       -14.5,
+       0,
+       7
+      ],
+      [
+       -14.5,
+       0.54,
+       7
+      ],
+      [
+       -14.5,
+       0,
+       2
+      ],
+      [
+       -15,
+       0,
+       2
+      ],
+      [
+       -14.5,
+       0.54,
+       2
+      ]
+     ],
+     "faces": [
+      [
+       0,
+       1,
+       2,
+       3
+      ],
+      [
+       4,
+       5,
+       6
+      ],
+      [
+       7,
+       8,
+       9
+      ]
+     ],
+     "tris": 4
+    },
+    {
+     "type": "mesh",
+     "name": "t2_slope_N",
+     "mat": "wb_terrace",
+     "verts": [
+      [
+       -14.5,
+       0.54,
+       2.5
+      ],
+      [
+       -10,
+       0.54,
+       2.5
+      ],
+      [
+       -10,
+       0,
+       2
+      ],
+      [
+       -14.5,
+       0,
+       2
+      ],
+      [
+       -14.5,
+       0,
+       2
+      ],
+      [
+       -14.5,
+       0,
+       2.5
+      ],
+      [
+       -14.5,
+       0.54,
+       2.5
+      ],
+      [
+       -10,
+       0,
+       2.5
+      ],
+      [
+       -10,
+       0,
+       2
+      ],
+      [
+       -10,
+       0.54,
+       2.5
+      ]
+     ],
+     "faces": [
+      [
+       0,
+       1,
+       2,
+       3
+      ],
+      [
+       4,
+       5,
+       6
+      ],
+      [
+       7,
+       8,
+       9
+      ]
+     ],
+     "tris": 4
+    },
+    {
+     "type": "box",
+     "name": "t2_rail_S_post0",
+     "mat": "wb_fence",
+     "center": [
+      -14.5,
+      0.84,
+      7.0
+     ],
+     "size": [
+      0.08,
+      0.6,
+      0.08
+     ],
+     "skip": [
+      "bottom"
+     ],
+     "tris": 10
+    },
+    {
+     "type": "box",
+     "name": "t2_rail_S_post1",
+     "mat": "wb_fence",
+     "center": [
+      -13.375,
+      0.84,
+      7.0
+     ],
+     "size": [
+      0.08,
+      0.6,
+      0.08
+     ],
+     "skip": [
+      "bottom"
+     ],
+     "tris": 10
+    },
+    {
+     "type": "box",
+     "name": "t2_rail_S_post2",
+     "mat": "wb_fence",
+     "center": [
+      -12.25,
+      0.84,
+      7.0
+     ],
+     "size": [
+      0.08,
+      0.6,
+      0.08
+     ],
+     "skip": [
+      "bottom"
+     ],
+     "tris": 10
+    },
+    {
+     "type": "box",
+     "name": "t2_rail_S_post3",
+     "mat": "wb_fence",
+     "center": [
+      -11.125,
+      0.84,
+      7.0
+     ],
+     "size": [
+      0.08,
+      0.6,
+      0.08
+     ],
+     "skip": [
+      "bottom"
+     ],
+     "tris": 10
+    },
+    {
+     "type": "box",
+     "name": "t2_rail_S_post4",
+     "mat": "wb_fence",
+     "center": [
+      -10.0,
+      0.84,
+      7.0
+     ],
+     "size": [
+      0.08,
+      0.6,
+      0.08
+     ],
+     "skip": [
+      "bottom"
+     ],
+     "tris": 10
+    },
+    {
+     "type": "box",
+     "name": "t2_rail_S_rail",
+     "mat": "wb_fence",
+     "center": [
+      -12.25,
+      1.11,
+      7.0
+     ],
+     "size": [
+      4.5,
+      0.06,
+      0.06
+     ],
+     "skip": [
+      "e",
+      "w"
+     ],
+     "tris": 8
+    },
+    {
+     "type": "box",
+     "name": "t2_rail_S_rail",
+     "mat": "wb_fence",
+     "center": [
+      -12.25,
+      0.84,
+      7.0
+     ],
+     "size": [
+      4.5,
+      0.06,
+      0.06
+     ],
+     "skip": [
+      "e",
+      "w"
+     ],
+     "tris": 8
+    },
+    {
+     "type": "box",
+     "name": "t2_rail_E_n_post0",
+     "mat": "wb_fence",
+     "center": [
+      -10.0,
+      0.84,
+      2.5
+     ],
+     "size": [
+      0.08,
+      0.6,
+      0.08
+     ],
+     "skip": [
+      "bottom"
+     ],
+     "tris": 10
+    },
+    {
+     "type": "box",
+     "name": "t2_rail_E_n_post1",
+     "mat": "wb_fence",
+     "center": [
+      -10.0,
+      0.84,
+      3.0
+     ],
+     "size": [
+      0.08,
+      0.6,
+      0.08
+     ],
+     "skip": [
+      "bottom"
+     ],
+     "tris": 10
+    },
+    {
+     "type": "box",
+     "name": "t2_rail_E_n_rail",
+     "mat": "wb_fence",
+     "center": [
+      -10.0,
+      1.11,
+      2.75
+     ],
+     "size": [
+      0.06,
+      0.06,
+      0.5
+     ],
+     "skip": [
+      "n",
+      "s"
+     ],
+     "tris": 8
+    },
+    {
+     "type": "box",
+     "name": "t2_rail_E_n_rail",
+     "mat": "wb_fence",
+     "center": [
+      -10.0,
+      0.84,
+      2.75
+     ],
+     "size": [
+      0.06,
+      0.06,
+      0.5
+     ],
+     "skip": [
+      "n",
+      "s"
+     ],
+     "tris": 8
+    },
+    {
+     "type": "box",
+     "name": "t2_rail_E_s_post0",
+     "mat": "wb_fence",
+     "center": [
+      -10.0,
+      0.84,
+      6.0
+     ],
+     "size": [
+      0.08,
+      0.6,
+      0.08
+     ],
+     "skip": [
+      "bottom"
+     ],
+     "tris": 10
+    },
+    {
+     "type": "box",
+     "name": "t2_rail_E_s_post1",
+     "mat": "wb_fence",
+     "center": [
+      -10.0,
+      0.84,
+      7.0
+     ],
+     "size": [
+      0.08,
+      0.6,
+      0.08
+     ],
+     "skip": [
+      "bottom"
+     ],
+     "tris": 10
+    },
+    {
+     "type": "box",
+     "name": "t2_rail_E_s_rail",
+     "mat": "wb_fence",
+     "center": [
+      -10.0,
+      1.11,
+      6.5
+     ],
+     "size": [
+      0.06,
+      0.06,
+      1
+     ],
+     "skip": [
+      "n",
+      "s"
+     ],
+     "tris": 8
+    },
+    {
+     "type": "box",
+     "name": "t2_rail_E_s_rail",
+     "mat": "wb_fence",
+     "center": [
+      -10.0,
+      0.84,
+      6.5
+     ],
+     "size": [
+      0.06,
+      0.06,
+      1
+     ],
+     "skip": [
+      "n",
+      "s"
+     ],
+     "tris": 8
+    }
+   ]
+  }
+ },
+ "material_slots_used": [
+  "fire",
+  "fire_core",
+  "iron",
+  "plank",
+  "plank_light",
+  "soot",
+  "stone",
+  "stone_dark",
+  "wallcap",
+  "water",
+  "wb_fence",
+  "wb_terrace",
+  "wood",
+  "wood_dark"
+ ]
+}

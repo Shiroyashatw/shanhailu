@@ -50,8 +50,9 @@ window.SHL_BP = (function () {
   const ENTRY = {
     shop: { // 小地點的通鋪、廟沒貨就不出；後巷三棟沒到門檻只有偵察（暗處）
       shut: true, h: (S, B) => (B.type === 'shrine' ? 300 : 280),
-      has: (S, B) => !(B.need && W('SHL_DARK') && !W('SHL_DARK').needOk(B.need)) && (B.type === 'market' || G.shopRows().length > 0),
+      has: (S, B) => !(B.need && W('SHL_DARK') && !W('SHL_DARK').needOk(B.need)) && (B.type === 'market' || G.shopRows().length > 0 || (P().BY_ID[S.townTab] || []).includes('shop')), // DEV-WILD-a：BY_ID 明寫有買賣的（幫主屋只收不賣）
       note: () => '貨架 ' + G.shopRows().length + ' 樣',
+      tav: () => ['trade', 'open'], tavOn: (S) => { const T = W('SHL_TRADE'); return !!(T && (G._k.v2 || (W('SHL_ISO') && W('SHL_ISO').on())) && T.has(S.townTab)); },   // DEV-ART4：斜視角場景開著也用買賣視窗
       html: (S, B) => (B.type === 'shrine' ? '<div style="position:absolute;left:0;top:0;width:784px;height:300px" data-testid="shrine-shop">' + U.tabShop(S, B, 0) + '</div>' : U.tabShop(S, B, 0)),
     },
     diag: {
@@ -153,7 +154,7 @@ window.SHL_BP = (function () {
   };
   const fuEl = (S) => { const MG = W('SHL_MAGIC'); return MG ? pick(MG.teachBtns(S.townTab), '[data-testid=btn-open-fu]')[0] || null : null; };
   const hOf = (E, S, B, arg) => (typeof E.h === 'function' ? E.h(S, B, arg) : E.h || 0);
-  const isAct = (E) => !!E.av;
+  const isAct = (E) => !!E.av || !!(E.tav && E.tavOn(G.state));   // UIC-T1：買賣卡在灰窯 v2 直接開買賣視窗（tav；不叫 av，其他店與舊版照舊開子頁）
 
   function on(B) { return !!(B && P()); } // UI2-f：每一棟都走新面板（沒登記入口的類型首頁寫「沒有能做的事」）
   // 這棟的入口卡（照登記順序、有東西才出現、最多 MAX 張）
@@ -176,9 +177,11 @@ window.SHL_BP = (function () {
     if (mem.bid !== S.townTab || mem.day !== today(S)) { mem = { bid: S.townTab, day: today(S), sub: null }; msg = null; }
     let s = mem.sub;
     if (s && !((ENTRY[s] && ENTRY[s].page) || list.some((e) => e.id === s && !isAct(e.E)))) s = null;
-    if (!s && list.length === 1 && !isAct(list[0].E)) s = list[0].id;
+    if (!s && list.length === 1 && !isAct(list[0].E) && !walkable(S)) s = list[0].id;
     return s;
   }
+  // DEV-ART4-in2：斜視角走得進去的建築（鎮衙）：只有一張卡也先出首頁（屋裡自己走）；那一頁照原本佔滿，Esc（或點建築名）回到屋裡、不出門
+  const walkable = (S) => { const I = W('SHL_ISO'); return !!(I && I.walkable && I.walkable(S)); };
   const single = (list, s) => list.length === 1 && s === list[0].id;
   const isShut = (S) => !G.isOpen(S.townTab, S.t);
   const shutOf = (e) => (typeof e.E.shut === 'function' ? e.E.shut(e.arg) : !!e.E.shut);
@@ -204,7 +207,7 @@ window.SHL_BP = (function () {
     const TK = W('SHL_TALK'), talking = TK && TK.bldOpen(S); // 對話面板開著：閒談、打點都在面板裡，標頭不再畫一份（testid 不重複）
     h += '<div class="bptalk">' + (talking ? '' : '<button class="btn" data-a="talk" data-v="' + B.npc + '" data-testid="btn-talk">' + STR().talk + '<small>T</small></button>' + b2El(S, B).map((el) => { el.removeAttribute('style'); if (el.getAttribute('data-testid') === 'b2-open') el.className = 'btn gold'; return el.outerHTML; }).join('')) + '</div>';
     h += '<div class="bpsay"' + (talking ? '' : ' data-testid="say"') + '>' + esc((S.say && S.say.text) || '……') + '</div>'; // 對話面板開著時 say 在面板裡
-    h += '<button class="btn dark bpstreet" data-a="tab" data-v="" data-testid="btn-street">' + (D.PLACES[S.loc] ? STR().street : STR().out) + '<small>' + (s && !single(entries(S, B), s) ? '' : 'Esc') + '</small></button>';
+    h += '<button class="btn dark bpstreet" data-a="tab" data-v="" data-testid="btn-street">' + (D.PLACES[S.loc] ? STR().street : STR().out) + '<small>' + (s && (!single(entries(S, B), s) || walkable(S)) ? '' : 'Esc') + '</small></button>';
     return h + '</div>';
   }
 
@@ -249,7 +252,7 @@ window.SHL_BP = (function () {
   function info(S, B, list, top) {
     const X = STR(), GW = D.GUIDE && D.GUIDE.WAYS, hd = (S.guide && S.guide.h) || {};
     const heard = GW ? Object.keys(GW).filter((k) => hd[k] && GW[k].go && GW[k].go.bld === S.townTab && GW[k].text).map((k) => GW[k].text) : [];
-    const near = Object.keys(D.BUILDINGS).filter((b) => b !== S.townTab && D.BUILDINGS[b].place === B.place).map((b) => D.BUILDINGS[b].name);
+    const near = Object.keys(D.BUILDINGS).filter((b) => b !== S.townTab && D.BUILDINGS[b].place === B.place && (!D.BUILDINGS[b].stall || G.isOpen(b, S.t))).map((b) => D.BUILDINGS[b].name);
     let h = '';
     if (list.length) h += '<h4>' + X.infoCan + '</h4>' + list.map((e) => '<p><b>' + esc(glyphOf(e.id) + ' ' + nameOf(e.id)) + '</b>' + esc(descOf(S, B, e)) + (peek(e) ? '<br><span>' + esc(peek(e)).replace(/\n/g, '<br>') + '</span>' : '') + '</p>').join('');
     const RT = W('SHL_ROUTE'), F = B.faction && D.FACTIONS[B.faction], gs = RT ? RT.routesAt(S.townTab) : [];
@@ -270,7 +273,7 @@ window.SHL_BP = (function () {
       const d0 = descOf(S, B, e);
       const desc = d0.length > 30 ? d0.slice(0, 29) + '…' : d0; // 卡上兩行放得下 30 字（不靠 CSS 裁字，版面稽核才不會算它被裁）
       const note = off && shutOf(e) && isShut(S) ? G.closedTag(S.townTab) : e.E.note ? e.E.note(S, B, e.els, e.arg) : e.els && e.els.length > 1 ? e.els.length + ' 項' : '';
-      const [a, v] = isAct(e.E) ? e.E.av(e.arg, S) : ['bp', 'go:' + e.id], tid = e.E.tid ? e.E.tid(e.arg) : 'bp-card-' + e.k;
+      const [a, v] = isAct(e.E) ? (e.E.av || e.E.tav)(e.arg, S) : ['bp', 'go:' + e.id], tid = e.E.tid ? e.E.tid(e.arg) : 'bp-card-' + e.k;
       h += '<button class="bpcard' + (off ? ' dis' : '') + '"' + (off ? ' disabled' : '') + ' data-a="' + a + '" data-v="' + esc(v) + '" data-bpk="' + e.id + '" data-testid="' + tid + '" style="left:' + (i % 3) * 264 + 'px;top:' + Math.floor(i / 3) * 124 + 'px">'
         + '<span class="bpkey">' + (i + 1) + '</span><span class="bpg">' + esc(glyphOf(e.id)) + '</span><b>' + esc(nameOf(e.id)) + '</b><span class="bpd">' + esc(desc) + '</span><span class="bpn">' + esc(note) + '</span></button>'
         + (e.E.extra ? e.E.extra(S, (i % 3) * 264, Math.floor(i / 3) * 124, off, e.arg) : ''); // 卡上的捷徑（4.2）：跟卡並排，不包在卡裡
@@ -355,8 +358,9 @@ window.SHL_BP = (function () {
     if (ev.ctrlKey || ev.altKey || ev.metaKey) return false;
     if (ev.target && ev.target.closest && ev.target.closest('input,textarea,select')) return false;
     const B = G.bld(), list = entries(S, B), s = cur(S, list);
-    if (ev.key === 'Escape') { ev.preventDefault(); if (s && !single(list, s)) go(null); else G.setTab(null); return true; }
+    if (ev.key === 'Escape') { ev.preventDefault(); if (s && (!single(list, s) || walkable(S))) go(null); else G.setTab(null); return true; }
     if (ev.key === 't' || ev.key === 'T') { if (W('SHL_TALK')) W('SHL_TALK').open(); G.talk(B.npc); return true; }
+    if (!s && /^[1-6]$/.test(ev.key) && W('SHL_ISO') && W('SHL_ISO').roam()) return false;   // 斜視角屋裡自己走：卡片收著，數字鍵不開
     if (!s && /^[1-6]$/.test(ev.key)) { const e = list[+ev.key - 1]; if (e && !cardOff(S, e)) { ev.preventDefault(); go(e.id); } return true; }
     return false;
   }

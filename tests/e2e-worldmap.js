@@ -207,7 +207,7 @@ const frameStop = (page) => page.evaluate(() => { window.__fr.on = false; const 
   check('打開地圖到可以操作 < 500ms（標記同步畫出，瓦片之後補）：' + perf.openMs + 'ms；預設視野瓦片補齊 ' + perf.tilesMs + 'ms', perf.openMs < 500 && perf.tilesMs < 4000, perf);
   const c13 = await clickable(page, TRAVEL_IDS.filter((x) => x !== 'yachao' && x !== 'guzhong'));
   // DEV-ART2-a（SPEC-ART2 3.1）：輿圖只畫區與關卡；3 道關卡在預設視野看得到：13 → 16
-  check('預設視野：13 個已知地點＋3 道關卡都是獨立大圖示、在畫面內、點得到（沒有被字或別的東西蓋住）', map0.nodes === 16 && c13.every((x) => x[1]) && !(await has(page, 'node-yachao')) && !(await has(page, 'node-guzhong')), c13.filter((x) => !x[1]));
+  check('預設視野：13 個已知地點＋3 道關卡＋斷路幫窩（DEV-WILD-a 不再隱藏）都是獨立大圖示、在畫面內、點得到（沒有被字或別的東西蓋住）', map0.nodes === 17 && c13.every((x) => x[1]) && !(await has(page, 'node-yachao')) && !(await has(page, 'node-guzhong')), c13.filter((x) => !x[1]));
   const lay0 = await layoutCheck(page);
   check('預設視野：字框兩兩不重疊、不蓋圖示、不出框（' + lay0.n + ' 個）', lay0.n >= 15 && !lay0.bad.length && !lay0.out.length, { bad: lay0.bad.slice(0, 4), out: lay0.out });
   await audit(page, '預設視野');

@@ -1,0 +1,105 @@
+3b：data/stage1 對 TA 原版（docs/handoff/layout80c/ref/）的 diff
+
+== furniture-parts.json（git diff 1f004d4 → HEAD）
+diff --git a/data/stage1/furniture-parts.json b/data/stage1/furniture-parts.json
+index 1372f74..5a9f3db 100644
+--- a/data/stage1/furniture-parts.json
++++ b/data/stage1/furniture-parts.json
+@@ -479,6 +479,76 @@
+    ]
+   },
+   "counter_v1": {
++   "name": "櫃檯",
++   "size": [
++    0.7625,
++    0.8,
++    0.7
++   ],
++   "tri_max": 72,
++   "tris": 28,
++   "sight": "half",
++   "pieces": [
++    {
++     "type": "box",
++     "name": "counter_kick",
++     "mat": "wood_dark",
++     "center": [
++      0.0,
++      0.04,
++      0.0
++     ],
++     "size": [
++      0.6825,
++      0.08,
++      0.62
++     ],
++     "skip": [
++      "bottom",
++      "top"
++     ],
++     "tris": 8
++    },
++    {
++     "type": "box",
++     "name": "counter_body",
++     "mat": "plank",
++     "center": [
++      0.0,
++      0.41,
++      0.0
++     ],
++     "size": [
++      0.7225,
++      0.66,
++      0.66
++     ],
++     "skip": [
++      "bottom",
++      "top"
++     ],
++     "tris": 8
++    },
++    {
++     "type": "box",
++     "name": "counter_top",
++     "mat": "plank_light",
++     "center": [
++      0.0,
++      0.77,
++      0.0
++     ],
++     "size": [
++      0.7625,
++      0.06,
++      0.7
++     ],
++     "skip": [],
++     "tris": 12
++    }
++   ]
++  },
++  "counter_v1_dark": {
+    "name": "櫃檯",
+    "size": [
+     0.7625,
+
+== interior-smith-v2.2.json（git diff 1f004d4 → HEAD）
+diff --git a/data/stage1/interior-smith-v2.2.json b/data/stage1/interior-smith-v2.2.json
+index 9304b56..952bd69 100644
+--- a/data/stage1/interior-smith-v2.2.json
++++ b/data/stage1/interior-smith-v2.2.json
+@@ -358,7 +358,7 @@
+     {
+       "id": "C",
+       "name": "櫃檯",
+-      "part": "counter_v1",
++      "part": "counter_v1_dark",
+       "cells_local": [
+         [
+           11,
+
+== 對 TA 原版的葉節點差異
++ /parts/counter_v1_dark {"name": "櫃檯", "size": [0.7625, 0.8, 0.7], "tri_max": 72, "tris": 28, "sight": "half", "pieces": [{"type": "box", "name": "counter_kick", "mat": "wood_dark", "center": [0.0, 0.04, 0.0], "size": [0.6825, 0.08, 0.62], "skip": ["bottom", "top"], "tris": 8}, {"type": "box", "name": "counter_body", "mat"
+~ /furniture/4/part "counter_v1" -> "counter_v1_dark"
+~ /parts_new/display_2x2_v1/pieces/2/mat "plank_light" -> "plank_dark"
+~ /parts_new/display_2x3_v1/pieces/2/mat "plank_light" -> "plank_dark"

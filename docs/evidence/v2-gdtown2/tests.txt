@@ -1,0 +1,48 @@
+gdtown2 套件（2026-12-03，雲端 SwiftShader 無頭 Chromium；全部循序跑、一次一支、不並行；起跑時 HEAD b279ac7；整套跑完後才改 v2layout80c、v2gdtown 兩條斷言（9641ec3），這兩支改後單跑）
+件數＝PASS 行數／PASS+FAIL 行數；exit＝程序結束碼
+suite | 通過/總數 | exit | 備註
+e2e | 461/461 | 0 | 
+dev01b | 81/81 | 0 | 
+dev02 | 109/109 | 0 | 
+dev03 | 38/38 | 0 | 
+dev04 | 92/92 | 0 | 
+dev05 | 103/103 | 0 | 
+fpsprobe | 15/15 | 0 | 這次整套 15/15（layout80c 時整套 10/15）
+stage0cam | 17/17 | 0 | 
+stage1b1 | 35/35 | 0 | 
+stage1b2 | 29/29 | 0 | 
+stage1b2b | 33/33 | 0 | 
+v2pre | 10/10 | 0 | 
+v2pre-rules | 9/9 | 0 | 
+v2pre2 | 32/32 | 0 | 
+v2hints | 52/52 | 0 | 
+v2move | 70/70 | 0 | 可走格基準 6161→6159（見改過的測試）
+v2move2 | 36/36 | 0 | 已知既有失敗 R1 x<8 這次沒出現（35/36 的那條這次過了）；照實列
+v2move3 | 26/26 | 0 | 
+v2redoA1 | 31/31 | 0 | 
+v2redoA2 | 23/23 | 0 | 
+v2layout80 | 44/44 | 0 | 
+v2layout80b | 38/38 | 0 | 
+v2layout80c | 42/43 | 1 | 整套時 (1c) 失敗：e3_v2 跟 1de5e6b 比多了可走格驗收值 6161→6159 一行 → 斷言改成只容許那一行（見改過的測試）；修後單跑 43/43
+v2gdtown | 46/47 | 1 | 整套時「鎮上有 11 個點擊框」失敗：多了灶台、藥爐兩框＝13 → 斷言 11→13（見改過的測試）；修後單跑 47/47
+v2gdtown2 | 61/61 | 0 | 新套件
+devart3b | 24/25 | 1 | 整套時「20 人時區內走動」幀時間失敗（中位數 50ms、>100ms 1/18、最長 133ms）；沒改，單跑 25/25（layout80c 也寫過這支會時好時壞）
+devart3e | 28/28 | 0 | 
+devart3l | 42/42 | 0 | 
+devchild | 33/33 | 0 | 
+devguideb | 37/37 | 0 | 
+devguidec | 30/30 | 0 | 
+devhand | 42/42 | 0 | 
+devnpc | 48/48 | 0 | 
+devnpcb2 | 38/38 | 0 | 
+devseason2 | 43/43 | 0 | 
+devui2c | 62/62 | 0 | 
+devui2f | 22/22 | 0 | 
+devdyn | 59/59 | 0 | 
+devevt | 21/21 | 0 | 
+v2layout80c（斷言修正後單跑）| 43/43 | 0 | 
+v2gdtown（斷言修正後單跑）| 47/47 | 0 | 
+devart3b（單跑，程式沒改）| 25/25 | 0 | 
+bash tools/ci/stage1-data.sh | 通過 | 0 | data 80×96 v2.0.6 跟 ae8a9ec 相同；layout80c/ref 的 v2.0.5 跟 17c1023 相同；params 1.2.5、室內 v2.2.1 不變
+node --check（git ls-files js/ tests/ tools/ 的 .js）| 345 檔 0 錯 | 0 | layout80c 343 檔＋本輪新增 2 支測試
+lint／build | 無（repo 沒有 package.json、沒有 lint 設定）| — |

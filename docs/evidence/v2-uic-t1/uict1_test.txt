@@ -1,0 +1,84 @@
+PASS  (N1) 賣出合計 3 <20：稅 0  — {"ok":true,"reasons":[],"buyTotal":0,"sellTotal":3,"tax":0,"net":-3,"pay":0,"recv":3,"before":60,"after":63,"missingSlots":0,"credit":null,"confirm":null}
+PASS  (N1) 整籃賣出合計 70（各行 30＋40）：稅＝floor(合計×0.05)＝3，不是逐行加總  — {"ok":true,"reasons":[],"buyTotal":0,"sellTotal":70,"tax":3,"net":-67,"pay":0,"recv":67,"before":60,"after":127,"missingSlots":0,"credit":null,"confirm":null}
+PASS  (N1) 只買不課稅：tax 0、應付＝買入合計＝buyPrice×3  — {"ok":true,"reasons":[],"buyTotal":9,"sellTotal":0,"tax":0,"net":9,"pay":9,"recv":0,"before":60,"after":51,"missingSlots":0,"credit":null,"confirm":null}
+PASS  (N1) 先賣後買：應付＝買入合計 −（賣出合計 − 稅）  — {"ok":true,"reasons":[],"buyTotal":9,"sellTotal":70,"tax":3,"net":-58,"pay":0,"recv":58,"before":60,"after":118,"missingSlots":0,"credit":null,"confirm":null}
+PASS  (N1) 同一 key 同籃又買又賣＝擋下（samekey）  — [{"k":"samekey"}]
+PASS  (N1) 庫存不預扣（canBasket 後架上 10＝10）；超過剩量＝擋（stock）  — [{"k":"stock"}]
+PASS  (N1) 再確認：裝備＝gear、背簍＝gear、買入合計 ≥50＝big、小額＝不確認  — ["gear","gear",null,"big",62]
+PASS  (N1) 缺格：買麵餅補既有堆疊＝缺 0；行囊全滿買裝備＋一樣新貨＝缺 2；賣掉一格清空再買裝備＝缺 0  — [0,2,0,[]]
+PASS  (N1) 擋下可並存：錢不夠（money，差 n）＋行囊滿（full，缺 n）；ok＝false  — [{"k":"gone"},{"k":"money","n":48},{"k":"full","n":1}]
+PASS  (N2) creditPreview(石記, 12)：先店主 10、再地方 2（夏盛 10、灰窯鎮 2）；due＝今天＋10  — {"ok":true,"n":12,"due":12,"used":0,"limit":30,"parts":[{"c":10,"src":"npc","who":"夏盛","used":0,"limit":10,"due":12},{"c":2,"src":"local","who":"灰窯鎮","used":0,"limit":20,"due":12}]}
+PASS  (N2) 呼叫 creditPreview／canBasket 前後：欠帳、銀兩、熟識、行囊、貨架、財庫都不變
+PASS  (N2) 老交情上限 10：賒 11 時店主 10＋地方 1
+PASS  (N2) 恩人 50：只靠地方可賒 60（10＋50），61 不行
+PASS  (N2) 自己人 20：30 可（10＋20），31 不行
+PASS  (N2) 天星不能賒（creditPreview ok＝false）
+PASS  (N2) 成交後才記帳：店主 10（{"n":10,"due":12}）、地方 2（{"n":2,"due":12}）、銀兩 0  — {"o":[{"src":"npc","who":"夏盛","c":10,"due":12},{"src":"local","who":"灰窯鎮","c":2,"due":12}]}
+PASS  (N2) 到期隔天 05:00 勾帳：店主 B25a「欠夏盛的帳沒還，交情降為熟人」或 B25b、地方 B25d「欠灰窯鎮的帳沒還，好感下降」或 B25c；帳清掉  — ["灰窯鎮好感 −10（賒帳沒還）","灰窯鎮的人現在當你是熟客。","欠灰窯鎮的帳沒還，好感降為熟面","石記鐵鋪鐵匠　夏盛跟你嫌隙了。","欠夏盛的帳沒還，交情降為熟人"]
+PASS  (N3) 成交：銀兩 +(賣出合計 − 稅)＝67、財庫 +稅 3、日誌最後一行＝視窗給的那一句  — [67,3]
+PASS  (N3) 不能成交時 dealBasket 不動任何東西
+PASS  (N4) 偷東西面板既有字串還在（蒙汗藥開關 drugOn／drugOff／drugNone）
+PASS  (N4) STEAL.maxPrice＝100；可偷店 types＝market／apoth／smith
+PASS  (N4) 買價 ≤100 的貨全在可偷清單（含背簍 48／96：bag_travel 48、bag_trade 96）（面板既有只列前 12 列）；>100 的不在（假設：灰窯鎮沒有 60 兩的卷軸，60 以 ≤100 規則涵蓋）  — ["bag_travel:48","bag_trade:96"]
+PASS  (N4) 既有「同店買了賣回一定虧」：每列賣價 < 買價
+PASS  (N4) 偷東西面板看不見任何 %、也沒有「成功率」「每棟一天一次」；偷提示行＝B19f  — <h2 data-testid="black-title">偷・天星分號</h2><div class="jbody"><p class="sub" data-testid="steal-hint">被發現會盤查，這家今天收架</p><div class="lawacts"><button class="evopt dis" disabled>沒有蒙汗藥<span></span></button></div><div class="lawacts"><button class="evopt" data-a="black" data-v="steal:0" data-testid="black-
+PASS  (N4) 同一家店同一天可偷第二次（沒被發現、庫存還在）：兩次都成功、該列剩 10→9（−1）  — [{"ok":true,"det":false,"drugged":false},{"ok":true,"det":false,"drugged":false},{"i":8,"k":"bread","p":3,"st":10}]
+PASS  (N4) 被發現（det）→ 該店收架：當天再偷被拒、日誌與面板寫「店主收了貨架」  — {"r3":{"ok":true,"det":true,"drugged":false},"r4":false,"msg":"店主收了貨架"}
+PASS  (N4) 收架不是關店：店照常營業（isOpen）、買賣視窗 shopInfo.shelf＝true
+PASS  (N4) 偷不成（失手）被發現也收架（藥鋪）  — {"ok":false,"det":true,"drugged":false}
+PASS  (N4) 過 00:00：收架解除、偷走的那列補回基準 10
+PASS  (N4) 皮匠、客棧沒有「偷東西」
+PASS  (N4) 贓物一般店拒收（sellWhy＝stolen、canBasket 擋）  — stolen
+PASS  (N4) 黑攤收贓倍率仍 ×0.5（CH.stall）
+PASS  (N4) 扒錢袋每街每日 1 次仍在（第二次被拒）
+PASS  (N4) 加派仍是事件（AFTER.watchN 3、watchDays 7），偵測公式沒加倍率（black.js 沒有 1.3／AL 乘上 pDetect）
+PASS  (N5) 掌櫃死：degraded、學徒顧店（app）、非裝備列上限＝max(1, floor(基準×0.7))、裝備列不動、打烊 20:00→18:00  — {"i1":{"deg":true,"staff":{"who":"app","name":"范泉貨","role":"夥計","two":true,"n":1},"tier":{"open":420,"close":1080}},"base":[1,1,1,1,1,1,1,1,10,8,6,5,10,5,1,2,2,5,5,5,2,2,5,4],"m1":[1,1,1,1,1,1,1,1,7,5,4,3,7,3,1,1,1,3,3,3,1,1,3,2]}
+PASS  (N5) 降級來源再觸發一次：上限不變（0.7 不會變 0.49）  — [1,1,1,1,1,1,1,1,7,5,4,3,7,3,1,1,1,3,3,3,1,1,3,2]
+PASS  (N5) 18:30 降級店已打烊（isOpen false）；原本 20:00 才打烊
+PASS  (N5) 存讀檔後再觸發：上限與打烊時間不變  — {"m3":[1,1,1,1,1,1,1,1,7,5,4,3,7,3,1,1,1,3,3,3,1,1,3,2],"close":1080}
+PASS  (N5) 換日 00:00 補貨：降級店補到降級上限（不再乘 0.7）  — {"m4":[1,1,1,1,1,1,1,1,7,5,4,3,7,3,1,1,1,3,3,3,1,1,3,2],"s4":[1,1,1,1,1,1,1,1,7,5,4,3,7,3,1,1,1,3,3,3,1,1,3,2]}
+PASS  (N5) 客棧降級：熱湯每日 10 份（喝 12 次只收 10 次錢）  — 10
+PASS  (N6) 皮匠收樹皮：sellPrice＝1（預期 1）、sellWhy null  — 1
+PASS  (N7) 6 處都有掌櫃資料；皮匠、棚戶小攤沒有學徒職位  — [{"nm":"天星分號","bid":"hy_market","keeper":"天星分號掌櫃（甘渡岸）","app":"分號夥計（范泉貨）","counter":"keeper"},{"nm":"回春藥鋪","bid":"hy_apoth","keeper":"回春藥鋪藥師（賀尚武）","app":"藥鋪學徒（羅泉月）","counter":"keeper"},{"nm":"石記鐵鋪","bid":"hy_smith","keeper":"石記鐵鋪鐵匠（夏盛）","app":"鐵鋪學徒（宓墩實）","counter":"keeper"},{"nm":"皮匠鋪","bid":"hy_leather","keeper":"皮匠（童遠帆）","app":"資料沒有","counter":"keeper"},{"nm":"窯工棚戶小攤","bid":"gd12_0","keeper":"窯工婆子（無職位資料）","app":"資料沒有","counter":"keeper"},{"nm":"老窯客棧","bid":"hy_inn","keeper":"老窯客棧老闆（胡阿珠）","app":"客棧夥計（包滿倉）","counter":"keeper"}]
+PASS  (N7) 鐵鋪：掌櫃死＝學徒顧店（app）；學徒也死＝店裡沒人（none，canBasket 擋 nobody）  — [{"who":"app","name":"宓墩實","role":"學徒","two":true,"n":1},{"who":"none","name":"石記鐵鋪鐵匠","role":"師傅","two":true,"n":0},[{"k":"closed"},{"k":"nobody"}]]
+PASS  (N8) 鎮內藥爐炸了：壞損記在 fac:gd11、item:stove 沒寫；野外行囊的行腳藥爐仍可用  — {"br":{"fac:gd11":true},"st":{"ok":true,"key":"item:stove","why":""}}
+PASS  (N8) 鎮內藥爐自己壞著（不能用）；回春藥鋪可修 15 兩（照原炸爐訊息「到藥鋪修 15 兩」）、修完清掉 fac:gd11  — {"st2":{"ok":false,"why":"藥爐炸壞了，要修"},"rp":[{"key":"fac:gd11","name":"灰窯鎮藥爐","cost":15}]}
+PASS  (B1) 「買賣」卡直接開買賣視窗（overlay trade，無對話步驟）；整窗 772×512 在 (264,12)  — {"win":[264,12,772,512],"x":[992,18,36,36],"deal":[886,448,136,32],"clear":[802,448,76,32],"cell":[273,65,60,60],"minFont":16,"ov":"trade"}
+PASS  (B1) 窗內所有字 ≥16px（computed 最小 16）
+PASS  (B1) 點擊區：貨格 ≥60×60、✕ 36×36 在 (992,18)（K6）、成交 ≥136×32、清空籃 ≥76×32；清空籃 abs (802,448)、成交 abs (886,448)（K6 x、SPEC y）  — {"win":[264,12,772,512],"x":[992,18,36,36],"deal":[886,448,136,32],"clear":[802,448,76,32],"cell":[273,65,60,60],"minFont":16,"ov":"trade"}
+PASS  (B2) 買：點貨格 2 次＝籃 2 件、架上庫存不預扣；成交一次結清、籃清空、窗留著、「剛才」＝日誌同一句  — {"b1":{"bk":{"bid":"hy_market","buy":[{"i":8,"n":2}],"sell":[]},"stock":10,"pay":"應付\n6"},"b2":{"last":"剛才：買了 乾餅 ×2，花 6 兩","log":"剛才：買了 乾餅 ×2，花 6 兩","silver":54,"bread":4,"ov":"trade","n":0}}
+PASS  (B3) 賣：點左側行囊入籃；成交區顯示交易稅、實得、應收（數字＝canBasket）  — {"tax":"交易稅\n2","net":"實得\n40","recv":"應收\n40","c":{"ok":true,"reasons":[],"buyTotal":0,"sellTotal":42,"tax":2,"net":-40,"pay":0,"recv":40,"before":54,"after":94,"missingSlots":0,"credit":null,"confirm":null}}
+PASS  (B3) 關窗：籃有東西第一次 Esc＝B23「籃裡有 2 樣，再按一次放棄」、窗不關；3 秒內再按才關  — {"k1":{"ov":"trade","ask":"籃裡有 2 樣，再按一次放棄"},"k2":null}
+PASS  (B4) 擋下：B10c「錢不夠，差 n 兩」、B17d「行囊滿，缺 n 格」、兩者並存；成交灰、點了不扣錢  — {"m1":{"t":"錢不夠，差 6 兩","dis":true},"m2":{"t":"行囊滿，缺 1 格","dis":true},"m3":{"a":true,"b":true}}
+PASS  (B5) 再確認：含裝備第一次按＝「再按一次成交」＋B6a、沒成交；再按一次才成交  — {"c1":{"btn":"再按一次成交","cf":"含裝備，再按一次才成交","n":1},"c2":0}
+PASS  (B6) 賒帳框兩邊分記（B9a＋B9d＋B9e 或 B9d2＋B9e2）；成交後「剛才」B7i、欠帳條兩條各寫債主  — {"cr":{"t":"可賒帳：賒 12 兩\n記夏盛 10 兩\n記灰窯鎮 2 兩，10 天內還","ok":true},"cr2":{"last":"剛才：買了 短刃 ×1，花 27 兩，其中賒夏盛 10 兩、灰窯鎮 2 兩，10 天內還","debts":["欠夏盛 10 兩，10 天內還\n還賒帳","欠灰窯鎮 2 兩，10 天內還\n還賒帳"]}}
+PASS  (B7) 不能賣：任務物格上 ⊘、點了不入籃、hover「這東西不能賣」；贓物 hover「贓物，店家不收・要賣只能走黑攤」；店家限制「這家不收這一類」  — {"ns":{"mark":true,"nq":0},"tipQ":"線香\n委託\n數量 1・重 0\n三炷線香。可以拿去窯神廟。\n不可買賣\n這東西不能賣","tipS":"止血 2・？\n藥林常見，調配金創藥水。\n此店不收\n贓物，店家不收・要賣只能走黑攤","tipK":"量 1・重 1\n鞣料：皮更厚（厚 +1）。皮匠鋪有賣。\n此店不收\n這家不收這一類"}
+PASS  (B7) 皮匠：賣頁文案 B20c「這家收獸類與樹皮」、沒有「只收獸類」
+PASS  (B8) 最寬值（銀兩 99,999、籃量 20）：單行、不溢出  — {"o":[],"silver":"銀兩 99,999 兩"}
+PASS  (B9) 降級中：標題 C4「降級中」＋hover 原因、營業 07:00–18:00；學徒顧店：寫「（學徒）」  — {"deg":"降級中","title":"少了一個人手：日上限較少、提早兩個時辰打烊","hours":"07:00–18:00","keeper":"范泉貨（學徒）"}
+PASS  (B9) 店主收了貨架：整窗關店樣式「店主收了貨架」、不能成交  — {"t":"店主收了貨架","why":"店主收了貨架"}
+PASS  (B9) 店裡沒人（皮匠：沒有學徒，掌櫃不在）：沒有交易（窗顯示關店樣式）  — {"t":"店裡沒人，買不了","staff":{"who":"none","name":"皮匠","role":"師傅","two":false,"n":0}}
+PASS  (B10) 偷提示行＝B19f「被發現會盤查，這家今天收架」，面板沒有任何 %  — 關閉
+偷・石記鐵鋪
+
+被發現會盤查，這家今天收架
+
+沒有蒙汗藥
+鐵鎚
+架上 31 兩
+長槍
+架上 36 兩
+木盾
+架上 16 兩
+皮甲
+架上 31 兩
+鐵鏟
+架上 18 兩
+PASS  (B11) 鎮內灶台面板：沒有「離開・地圖」、沒有稅卡標頭（險級、稅卡列、地點名）、右欄地名寫灰窯鎮；面板開著主角在 (70,88)  — {"ov":"cook","leave":false,"risk":false,"toll":false,"loc":"灰窯鎮","cell":[70,88]}
+PASS  (B11) 關灶台面板後主角在原互動格 (70,88)（不是 72,84）、回到鎮上、可以繼續走（→72,88）  — {"c":{"cell":[70,88],"scene":"town","loc":"huiyao"},"c2":[72,88]}
+PASS  (B11) 鎮內藥爐面板：沒有「離開・地圖」、沒有稅卡標頭（險級、稅卡列、地點名）、右欄地名寫灰窯鎮；面板開著主角在 (68,92)  — {"ov":"furnace","leave":false,"risk":false,"toll":false,"loc":"灰窯鎮","cell":[68,92]}
+PASS  (B11) 關藥爐（煉過一爐）面板後主角在原互動格 (68,92)（不是 72,84）、回到鎮上、可以繼續走（→70,92）  — {"c":{"cell":[68,92],"scene":"town","loc":"huiyao"},"c2":[70,92]}
+PASS  (B12) 鎮內藥爐炸一次（fac:gd11）→ 野外打開行囊的行腳藥爐：可用（item:stove 沒壞）  — {"br":{"fac:gd11":true},"ok":true,"key":"item:stove","stove":1}
+PASS  (B) 沒有頁面錯誤  — []
+
+67/67 passed

@@ -11,7 +11,7 @@
 
   // 職位：title 職位名、short 短稱、sur 可接姓（takesSurname）、smell 預設氣味、town 人口所屬鎮、bld 建築、faction、tier、succ 繼任、
   // deputy 副手職位、anon 匿名、fixed 劇情固定、hidden 隱藏副手位（只在代理期出現於日誌）、pres0 開局那一位的外貌傾向（對上既有頭像）、
-  // ref 身分屬難民／乞兒（阿＋名末字可用）。funcs、lore、script、cand、ageBand 由 npc.js 依建築與 tier 補齊。
+  // ref 身分屬難民／乞兒（阿＋名末字可用）、age 年紀區間（蓋過 tier 的）、kinSeat 開局那一位跟哪個職位的人同姓、byJob 開局那一位的氣味就是職位的氣味（DEV-FOLK2）。funcs、lore、script、cand、ageBand 由 npc.js 依建築與 tier 補齊。
   const S = (npc, title, short, sur, smell, town, bld, faction, tier, succ, more) => Object.assign({ npc, title, short, takesSurname: sur, smell, town, bld, faction, tier, succession: succ, deputy: null, anon: false, fixed: false }, more || {});
   D.SEATS = {
     seat_hy_star: S('np_qian', '天星分號掌櫃', '掌櫃', true, 'trader', 'huiyao', 'hy_market', 'star', 'field', 'appoint', { deputy: 'seat_hy_star_dep' }),
@@ -35,8 +35,6 @@
     // Q-N5 甲：鴉首算灰窯鎮的人口（建築仍在鴉巢）
     seat_crow_head: S('np_chiya', '鴉首', '鴉首', false, 'drifter', 'huiyao', 'yc_nest', 'crow', 'mid', 'appoint'),
     // 街頭：按所在地；不算「有職位者」（綽號 0%），空缺日數沿用 field（Q-N5 甲）。succession「—」的照居民池補
-    seat_hy_story: S('np_story', '灰窯說書人', '說書人', false, 'trader', 'huiyao', null, null, 'street', 'internal'),
-    seat_hy_beggar: S('np_aman', '賣傳聞的乞兒', '乞兒', false, 'drifter', 'huiyao', null, null, 'street', 'internal', { ref: true, kid: true }), // SPEC-CHILD Q3：孩童位（10–15 歲），滿 16 離開街頭
     seat_hy_miner: S('np_miner', '老礦工', '老礦工', false, 'miner', 'huiyao', null, null, 'street', 'pool', { anon: true }),
     seat_dy_refugee: S('np_refugee', '尋人難民', '難民', false, 'drifter', 'duyin', null, null, 'street', 'pool', { anon: true, ref: true, pres0: 'f' }),
     seat_px_wounded: S('np_wounded', '傷兵', '傷兵', false, 'soldier', 'poxiao', null, null, 'street', 'pool', { anon: true }),
@@ -67,6 +65,24 @@
   // DEV-ARENA-b（SPEC-ARENA 6.1）：鬥坑坑主（黑水盟外派、渡陰關人口）；排在最後，既有職位的開局人選與編號不變
   D.SEATS.seat_hx_pit = S('np_pitboss', '坑主', '坑主', true, 'trader', 'duyin', null, null, 'field', 'appoint');
   if (!D.NPCS.np_pitboss) D.NPCS.np_pitboss = { name: '坑主', title: '黑水盟' };
+  // DEV-FOLK2：原本沒有職位的人（地點模板、各大區小地點的店主）各給一個職位，頭銜＝原本的稱呼（D.NPCS 那一筆留著：頭像、台詞、建築的 npc 欄照用）。
+  //   照街頭位（老礦工那四個）的建法：tier street、出缺從那個鎮的居民池補（pool）；親屬稱呼（女兒、老娘、媳婦）也照補：不接任的話他們顧的借宿點、收料點會永久關門。
+  //   [npc, 氣味, 人口所屬鎮, 補充]：age 開局那一位的年紀（稱呼有「老」的 55 歲以上、女兒年輕）、pres0 女性、kinSeat 開局那一位跟那個職位的人同姓。
+  //   排在最後：既有職位的開局人選與編號不變。烽台、小祠是地方不是人，不建職位
+  const OLD = { age: [55, 70] }, FEM = { pres0: 'f' }, M = (...a) => Object.assign({}, ...a);
+  [['np_lietou', 'hunter', 'other'], ['np_fz06_0', 'hunter', 'other'], ['np_fz06_1', 'hunter', 'other', M(FEM, { age: [16, 22], kinSeat: 'seat_fz06_0' })],
+    ['np_dukou_0', 'drifter', 'other'], ['np_gucao_0', 'herb', 'other'], ['np_gd12_0', 'miner', 'huiyao', FEM], ['np_gd12_1', 'miner', 'huiyao', OLD],
+    ['np_houxiang_0', 'trader', 'duyin'], ['np_houxiang_1', 'drifter', 'duyin'], ['np_houxiang_2', 'drifter', 'duyin', M(OLD, FEM)], ['np_houxiang_3', 'drifter', 'duyin'], ['np_houxiang_4', 'trader', 'duyin'],
+    ['np_gd49_0', 'drifter', 'duyin', OLD], ['np_xunshou_0', 'hunter', 'other'], ['np_shoupai_0', 'drifter', 'other'], ['np_heitan_0', 'trader', 'other'],
+    ['np_luzhang_0', 'soldier', 'other'], ['np_duanluwo_0', 'soldier', 'other'], ['np_yj15_0', 'herb', 'other'], ['np_yj15_1', 'herb', 'other', M(OLD, FEM)],
+    ['np_yanlupeng_0', 'miner', 'other'], ['np_yk08_0', 'miner', 'other', FEM], ['np_yk08_1', 'miner', 'other', OLD],
+    ['np_zz16_0', 'herb', 'zhenxi', M(OLD, FEM)], ['np_zz16_1', 'drifter', 'zhenxi'], ['np_zz17_0', 'hunter', 'zhenxi', OLD], ['np_zz17_1', 'drifter', 'zhenxi', FEM],
+    ['np_zz18_0', 'miner', 'zhenxi'], ['np_zz18_1', 'miner', 'zhenxi', OLD], ['np_zz22_0', 'drifter', 'zhenxi', OLD], ['np_zz19_0', 'trader', 'zhenxi', FEM], ['np_zz19_1', 'trader', 'zhenxi'],
+  ].forEach(([npc, smell, town, more]) => {
+    const N = D.NPCS[npc]; if (!N || D.SEATS['seat_' + npc.slice(3)]) return;
+    const bld = Object.keys(D.BUILDINGS).find((b) => D.BUILDINGS[b].npc === npc) || null;
+    D.SEATS['seat_' + npc.slice(3)] = S(npc, N.name, N.name, false, smell, town, bld, null, 'street', (more && more.succession) || 'pool', M({ byJob: true }, more));
+  });
   D.SEAT_OF = {};
   const AGE = { field: [25, 60], mid: [30, 60], head: [35, 70] };
   Object.keys(D.SEATS).forEach((id) => {
@@ -76,7 +92,7 @@
     s.funcs = B ? [B.type].concat(B.identify ? ['identify'] : [], B.type === 'board' ? ['quest'] : []) : s.tier === 'street' ? ['street'] : [];
     s.lore = s.npc && D.NPCS[s.npc] ? D.NPCS[s.npc].codex || [] : [];
     s.script = null; s.cand = null;
-    s.ageBand = s.kid ? [10, 15] : AGE[s.tier] || null;
+    s.ageBand = s.age || (s.kid ? [10, 15] : AGE[s.tier] || null);
     if (s.npc) D.SEAT_OF[s.npc] = id;
   });
   // 守墓人：既有 NPC 表沒有，補一筆（不改 data.js）

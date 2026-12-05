@@ -1,0 +1,7152 @@
+{
+ "schema": "shl.layout.v1",
+ "schema_ext": [
+  "blocks",
+  "shacks",
+  "npcs",
+  "interactables",
+  "stations",
+  "triggers",
+  "spawn",
+  "guards",
+  "shadow",
+  "gather_zones",
+  "dyn_bases",
+  "decor"
+ ],
+ "version": "2.0.4",
+ "generated": "2026-12-03 TA（灰窯 80×96 逐格實排 v2.0.4；數值 12:45 方案 C 定版：環線巡邏＋東哨 (65,48)；橫木路徑改計踩上觸發格＝47）",
+ "basis": [
+  "scale-eval/GATE2-REDO-PLAN.md",
+  "scale-eval/town-layout-v2/TOWN-LAYOUT-V2-GATE1.md",
+  "stage1/layout/tanyao-66x54-layout.json（13 棟尺寸與外觀）",
+  "repo PR #58 0f59618（唯讀）",
+  "scale-eval/ALIGN-v2.md",
+  "scale-eval/GATHER-proposal.md",
+  "scale-eval/town-layout-v2/ask-ta-gather.txt",
+  "scale-eval/town-layout-v2/ask-ta-v2-reply.txt",
+  "/workspace/shanhailu-art/town-v2-review/suggested-positions.json、review.md",
+  "AD 12:12：行商 p3／p4／p5 各加擺位小燈籠（r=2，kind lantern_stall，不立柱）",
+  "UIUX 12:21：採集帶夜間可讀性 → L_GUIDE；light-shadow-spec v1.9 採集物夜間亮邊",
+  "數值設計師 12:45 吹哨方案 C 定版（製作人 11:54；numbers/num-shl-v2-layout d86ae38，issue #59；mumi 可推翻）"
+ ],
+ "coords": {
+  "grid": "c 往東(+x)、r 往南(+z)；80×96",
+  "world": "x=c-40, z=r-48（格西北角）；格中心 (c-39.5, r-47.5)；y 往上；1 格=1 單位",
+  "level_h": 0.54,
+  "wall_h": 2.61,
+  "ground": {
+   "c0": -8,
+   "r0": -8,
+   "w": 96,
+   "d": 112
+  }
+ },
+ "blocks": [
+  {
+   "id": "B2",
+   "name": "北坡窯場與窯工棚戶",
+   "c0": 0,
+   "r0": 0,
+   "w": 80,
+   "d": 14
+  },
+  {
+   "id": "B1",
+   "name": "鎮心街區",
+   "c0": 0,
+   "r0": 14,
+   "w": 80,
+   "d": 60
+  },
+  {
+   "id": "B4",
+   "name": "城外採集區",
+   "c0": 0,
+   "r0": 74,
+   "w": 80,
+   "d": 22
+  },
+  {
+   "id": "B3",
+   "name": "稅卡關口",
+   "c0": 64,
+   "r0": 82,
+   "w": 16,
+   "d": 12
+  },
+  {
+   "id": "B4_net",
+   "name": "城外採集區淨面積",
+   "cells": 1568
+  }
+ ],
+ "buildings": [
+  {
+   "id": "hy_market",
+   "draft_id": "market",
+   "gd": "GD-02",
+   "name": "天星分號",
+   "type": "A",
+   "footprint": {
+    "c0": 5,
+    "r0": 23,
+    "w": 10,
+    "d": 8
+   },
+   "world_min": [
+    -35,
+    -25
+   ],
+   "world_max": [
+    -25,
+    -17
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "floors": 1,
+   "wall_h": 2.61,
+   "facing": "S",
+   "rotY_deg": 0,
+   "door": {
+    "side": "S",
+    "snapped_to_cell": true,
+    "cell_inside": [
+     10,
+     30
+    ],
+    "cell_front": [
+     10,
+     31
+    ],
+    "cell_front_out": [
+     10,
+     32
+    ],
+    "world_center": [
+     -29.5,
+     -17
+    ],
+    "clear_width": 1.0,
+    "height": 2.07,
+    "leaf_thick": 0.06,
+    "hinge": "W",
+    "states_deg": {
+     "closed": 0,
+     "half": 50,
+     "open": 100
+    }
+   },
+   "wall_mat": "wood",
+   "roof": "overhang",
+   "tile": "tile",
+   "roof_lift": true,
+   "interior": "同圖掀頂（室內格尚未細排）",
+   "back_door": {
+    "side": "N",
+    "cell_inside": [
+     10,
+     23
+    ],
+    "cell_front": [
+     10,
+     22
+    ],
+    "marker": "▼ 16×16，6 格內或已知時顯示"
+   },
+   "src": "尺寸、外觀、門型沿用 tanyao-66x54-layout.json；位置 v2 重排（make_town_v2.py）",
+   "block": "B1"
+  },
+  {
+   "id": "hy_board",
+   "draft_id": "board",
+   "gd": "GD-06",
+   "name": "鎮衙",
+   "type": "B",
+   "footprint": {
+    "c0": 22,
+    "r0": 23,
+    "w": 12,
+    "d": 8
+   },
+   "world_min": [
+    -18,
+    -25
+   ],
+   "world_max": [
+    -6,
+    -17
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "floors": 1,
+   "wall_h": 2.61,
+   "facing": "S",
+   "rotY_deg": 0,
+   "door": {
+    "side": "S",
+    "snapped_to_cell": true,
+    "cell_inside": [
+     28,
+     30
+    ],
+    "cell_front": [
+     28,
+     31
+    ],
+    "cell_front_out": [
+     28,
+     32
+    ],
+    "world_center": [
+     -11.5,
+     -17
+    ],
+    "clear_width": 1.0,
+    "height": 2.07,
+    "leaf_thick": 0.06,
+    "hinge": "W",
+    "states_deg": {
+     "closed": 0,
+     "half": 50,
+     "open": 100
+    }
+   },
+   "wall_mat": "plaster",
+   "roof": "xieshan",
+   "tile": "tile",
+   "roof_lift": false,
+   "interior": "獨立室內場景（鎮衙 14×10）",
+   "back_door": null,
+   "src": "尺寸、外觀、門型沿用 tanyao-66x54-layout.json；位置 v2 重排（make_town_v2.py）",
+   "street_shell_only": true,
+   "block": "B1"
+  },
+  {
+   "id": "hy_house_h2",
+   "draft_id": "H2",
+   "gd": null,
+   "name": "民宅（H2）",
+   "type": "A",
+   "footprint": {
+    "c0": 44,
+    "r0": 24,
+    "w": 10,
+    "d": 7
+   },
+   "world_min": [
+    4,
+    -24
+   ],
+   "world_max": [
+    14,
+    -17
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "floors": 1,
+   "wall_h": 2.61,
+   "facing": "S",
+   "rotY_deg": 0,
+   "door": {
+    "side": "S",
+    "snapped_to_cell": true,
+    "cell_inside": [
+     49,
+     30
+    ],
+    "cell_front": [
+     49,
+     31
+    ],
+    "cell_front_out": [
+     49,
+     32
+    ],
+    "world_center": [
+     9.5,
+     -17
+    ],
+    "clear_width": 1.0,
+    "height": 2.07,
+    "leaf_thick": 0.06,
+    "hinge": "W",
+    "states_deg": {
+     "closed": 0,
+     "half": 50,
+     "open": 100
+    }
+   },
+   "wall_mat": "plaster",
+   "roof": "gable",
+   "tile": "tile",
+   "roof_lift": false,
+   "interior": "無室內（佔位民宅，門畫關）",
+   "back_door": null,
+   "src": "尺寸、外觀、門型沿用 tanyao-66x54-layout.json；位置 v2 重排（make_town_v2.py）",
+   "note": null,
+   "block": "B1"
+  },
+  {
+   "id": "hy_inn",
+   "draft_id": "inn",
+   "gd": "GD-03",
+   "name": "老窯客棧",
+   "type": "B",
+   "footprint": {
+    "c0": 63,
+    "r0": 21,
+    "w": 12,
+    "d": 10
+   },
+   "world_min": [
+    23,
+    -27
+   ],
+   "world_max": [
+    35,
+    -17
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "floors": 2,
+   "wall_h": 5.22,
+   "facing": "S",
+   "rotY_deg": 0,
+   "door": {
+    "side": "S",
+    "snapped_to_cell": true,
+    "cell_inside": [
+     69,
+     30
+    ],
+    "cell_front": [
+     69,
+     31
+    ],
+    "cell_front_out": [
+     69,
+     32
+    ],
+    "world_center": [
+     29.5,
+     -17
+    ],
+    "clear_width": 1.0,
+    "height": 2.07,
+    "leaf_thick": 0.06,
+    "hinge": "W",
+    "states_deg": {
+     "closed": 0,
+     "half": 50,
+     "open": 100
+    }
+   },
+   "wall_mat": "plaster",
+   "roof": "skirt",
+   "tile": "tile",
+   "roof_lift": false,
+   "interior": "獨立室內場景（客棧 16×12）",
+   "back_door": null,
+   "src": "尺寸、外觀、門型沿用 tanyao-66x54-layout.json；位置 v2 重排（make_town_v2.py）",
+   "street_shell_only": true,
+   "block": "B1"
+  },
+  {
+   "id": "hy_shrine",
+   "draft_id": "shrine",
+   "gd": "GD-07",
+   "name": "窯神廟",
+   "type": "A",
+   "footprint": {
+    "c0": 5,
+    "r0": 38,
+    "w": 8,
+    "d": 6
+   },
+   "world_min": [
+    -35,
+    -10
+   ],
+   "world_max": [
+    -27,
+    -4
+   ],
+   "level": 1,
+   "base_y": 0.54,
+   "floors": 1,
+   "wall_h": 2.61,
+   "facing": "E",
+   "rotY_deg": 90,
+   "door": {
+    "side": "E",
+    "snapped_to_cell": true,
+    "cell_inside": [
+     12,
+     41
+    ],
+    "cell_front": [
+     13,
+     41
+    ],
+    "cell_front_out": [
+     14,
+     41
+    ],
+    "world_center": [
+     -27,
+     -6.5
+    ],
+    "clear_width": 1.0,
+    "height": 2.07,
+    "leaf_thick": 0.06,
+    "hinge": "N",
+    "states_deg": {
+     "closed": 0,
+     "half": 50,
+     "open": 100
+    }
+   },
+   "wall_mat": "red",
+   "roof": "hip",
+   "tile": "clay",
+   "roof_lift": false,
+   "interior": "留位（第 1 段不做室內）",
+   "back_door": null,
+   "src": "尺寸、外觀、門型沿用 tanyao-66x54-layout.json；位置 v2 重排（make_town_v2.py）",
+   "block": "B1"
+  },
+  {
+   "id": "hy_relief",
+   "draft_id": "relief",
+   "gd": "GD-08",
+   "name": "灰窯救苦棚",
+   "type": "A",
+   "footprint": {
+    "c0": 5,
+    "r0": 46,
+    "w": 8,
+    "d": 6
+   },
+   "world_min": [
+    -35,
+    -2
+   ],
+   "world_max": [
+    -27,
+    4
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "floors": 1,
+   "wall_h": 2.61,
+   "facing": "E",
+   "rotY_deg": 90,
+   "door": {
+    "side": "E",
+    "snapped_to_cell": true,
+    "cell_inside": [
+     12,
+     49
+    ],
+    "cell_front": [
+     13,
+     49
+    ],
+    "cell_front_out": [
+     14,
+     49
+    ],
+    "world_center": [
+     -27,
+     1.5
+    ],
+    "clear_width": 1.0,
+    "height": 2.07,
+    "leaf_thick": 0.06,
+    "hinge": "N",
+    "states_deg": {
+     "closed": 0,
+     "half": 50,
+     "open": 100
+    }
+   },
+   "wall_mat": "mud",
+   "roof": "thatch",
+   "tile": "thatch",
+   "roof_lift": false,
+   "interior": "留位（第 1 段不做室內）",
+   "back_door": null,
+   "src": "尺寸、外觀、門型沿用 tanyao-66x54-layout.json；位置 v2 重排（make_town_v2.py）",
+   "block": "B1"
+  },
+  {
+   "id": "hy_apoth",
+   "draft_id": "apoth",
+   "gd": "GD-04",
+   "name": "回春藥鋪",
+   "type": "A",
+   "footprint": {
+    "c0": 22,
+    "r0": 44,
+    "w": 10,
+    "d": 8
+   },
+   "world_min": [
+    -18,
+    -4
+   ],
+   "world_max": [
+    -8,
+    4
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "floors": 1,
+   "wall_h": 2.61,
+   "facing": "E",
+   "rotY_deg": 90,
+   "door": {
+    "side": "E",
+    "snapped_to_cell": true,
+    "cell_inside": [
+     31,
+     48
+    ],
+    "cell_front": [
+     32,
+     48
+    ],
+    "cell_front_out": [
+     33,
+     48
+    ],
+    "world_center": [
+     -8,
+     0.5
+    ],
+    "clear_width": 1.0,
+    "height": 2.07,
+    "leaf_thick": 0.06,
+    "hinge": "N",
+    "states_deg": {
+     "closed": 0,
+     "half": 50,
+     "open": 100
+    }
+   },
+   "wall_mat": "plaster",
+   "roof": "overhang",
+   "tile": "green",
+   "roof_lift": true,
+   "interior": "同圖掀頂（室內格尚未細排）",
+   "back_door": null,
+   "src": "尺寸、外觀、門型沿用 tanyao-66x54-layout.json；位置 v2 重排（make_town_v2.py）",
+   "block": "B1"
+  },
+  {
+   "id": "hy_house_h4",
+   "draft_id": "H4",
+   "gd": null,
+   "name": "民宅（H4）",
+   "type": "A",
+   "footprint": {
+    "c0": 44,
+    "r0": 45,
+    "w": 10,
+    "d": 7
+   },
+   "world_min": [
+    4,
+    -3
+   ],
+   "world_max": [
+    14,
+    4
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "floors": 1,
+   "wall_h": 2.61,
+   "facing": "S",
+   "rotY_deg": 0,
+   "door": {
+    "side": "S",
+    "snapped_to_cell": true,
+    "cell_inside": [
+     49,
+     51
+    ],
+    "cell_front": [
+     49,
+     52
+    ],
+    "cell_front_out": [
+     49,
+     53
+    ],
+    "world_center": [
+     9.5,
+     4
+    ],
+    "clear_width": 1.0,
+    "height": 2.07,
+    "leaf_thick": 0.06,
+    "hinge": "W",
+    "states_deg": {
+     "closed": 0,
+     "half": 50,
+     "open": 100
+    }
+   },
+   "wall_mat": "plaster",
+   "roof": "gable",
+   "tile": "tile",
+   "roof_lift": false,
+   "interior": "無室內（佔位民宅，門畫關）",
+   "back_door": null,
+   "src": "尺寸、外觀、門型沿用 tanyao-66x54-layout.json；位置 v2 重排（make_town_v2.py）",
+   "note": null,
+   "block": "B1"
+  },
+  {
+   "id": "hy_smith",
+   "draft_id": "smith",
+   "gd": "GD-05",
+   "name": "石記鐵鋪",
+   "type": "A",
+   "footprint": {
+    "c0": 63,
+    "r0": 38,
+    "w": 12,
+    "d": 10
+   },
+   "world_min": [
+    23,
+    -10
+   ],
+   "world_max": [
+    35,
+    0
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "floors": 1,
+   "wall_h": 2.61,
+   "facing": "S",
+   "rotY_deg": 0,
+   "door": {
+    "side": "S",
+    "snapped_to_cell": true,
+    "cell_inside": [
+     69,
+     47
+    ],
+    "cell_front": [
+     69,
+     48
+    ],
+    "cell_front_out": [
+     69,
+     49
+    ],
+    "world_center": [
+     29.5,
+     0
+    ],
+    "clear_width": 1.0,
+    "height": 2.07,
+    "leaf_thick": 0.06,
+    "hinge": "E",
+    "states_deg": {
+     "closed": 0,
+     "half": 50,
+     "open": 100
+    }
+   },
+   "wall_mat": "stone",
+   "roof": "gable",
+   "tile": "plank",
+   "roof_lift": true,
+   "interior": "gd05-smith-interior.json（室內仍為 5×4 舊檔，12×10 細排見 gd05-smith-interior-v2.json）",
+   "back_door": null,
+   "src": "尺寸、外觀、門型沿用 tanyao-66x54-layout.json；位置 v2 重排（make_town_v2.py）",
+   "block": "B1"
+  },
+  {
+   "id": "hy_house_h1",
+   "draft_id": "H1",
+   "gd": null,
+   "name": "民宅（H1）",
+   "type": "A",
+   "footprint": {
+    "c0": 5,
+    "r0": 58,
+    "w": 10,
+    "d": 7
+   },
+   "world_min": [
+    -35,
+    10
+   ],
+   "world_max": [
+    -25,
+    17
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "floors": 1,
+   "wall_h": 2.61,
+   "facing": "E",
+   "rotY_deg": 90,
+   "door": {
+    "side": "E",
+    "snapped_to_cell": false,
+    "cell_inside": [
+     14,
+     61
+    ],
+    "cell_front": [
+     15,
+     61
+    ],
+    "cell_front_out": [
+     16,
+     61
+    ],
+    "world_center": [
+     -25,
+     13.5
+    ],
+    "clear_width": 1.0,
+    "height": 2.07,
+    "leaf_thick": 0.06,
+    "hinge": "W",
+    "states_deg": {
+     "closed": 0,
+     "half": 50,
+     "open": 100
+    }
+   },
+   "wall_mat": "mud",
+   "roof": "thatch",
+   "tile": "thatch",
+   "roof_lift": false,
+   "interior": "無室內（佔位民宅，門畫關）",
+   "back_door": null,
+   "src": "尺寸、外觀、門型沿用 tanyao-66x54-layout.json；位置 v2 重排（make_town_v2.py）",
+   "note": null,
+   "block": "B1"
+  },
+  {
+   "id": "hy_house_h3",
+   "draft_id": "H3",
+   "gd": null,
+   "name": "民宅（H3）",
+   "type": "A",
+   "footprint": {
+    "c0": 24,
+    "r0": 58,
+    "w": 10,
+    "d": 7
+   },
+   "world_min": [
+    -16,
+    10
+   ],
+   "world_max": [
+    -6,
+    17
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "floors": 1,
+   "wall_h": 2.61,
+   "facing": "E",
+   "rotY_deg": 90,
+   "door": {
+    "side": "E",
+    "snapped_to_cell": false,
+    "cell_inside": [
+     33,
+     61
+    ],
+    "cell_front": [
+     34,
+     61
+    ],
+    "cell_front_out": [
+     35,
+     61
+    ],
+    "world_center": [
+     -6,
+     13.5
+    ],
+    "clear_width": 1.0,
+    "height": 2.07,
+    "leaf_thick": 0.06,
+    "hinge": "N",
+    "states_deg": {
+     "closed": 0,
+     "half": 50,
+     "open": 100
+    }
+   },
+   "wall_mat": "mud",
+   "roof": "gable",
+   "tile": "thatch",
+   "roof_lift": false,
+   "interior": "無室內（佔位民宅，門畫關）",
+   "back_door": null,
+   "src": "尺寸、外觀、門型沿用 tanyao-66x54-layout.json；位置 v2 重排（make_town_v2.py）",
+   "note": null,
+   "block": "B1"
+  },
+  {
+   "id": "hy_leather",
+   "draft_id": "tanner",
+   "gd": "GD-10",
+   "name": "皮匠鋪",
+   "type": "A",
+   "footprint": {
+    "c0": 48,
+    "r0": 58,
+    "w": 8,
+    "d": 6
+   },
+   "world_min": [
+    8,
+    10
+   ],
+   "world_max": [
+    16,
+    16
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "floors": 1,
+   "wall_h": 2.61,
+   "facing": "E",
+   "rotY_deg": 90,
+   "door": {
+    "side": "E",
+    "snapped_to_cell": true,
+    "cell_inside": [
+     55,
+     61
+    ],
+    "cell_front": [
+     56,
+     61
+    ],
+    "cell_front_out": [
+     57,
+     61
+    ],
+    "world_center": [
+     16,
+     13.5
+    ],
+    "clear_width": 1.0,
+    "height": 2.07,
+    "leaf_thick": 0.06,
+    "hinge": "N",
+    "states_deg": {
+     "closed": 0,
+     "half": 50,
+     "open": 100
+    }
+   },
+   "wall_mat": "mud",
+   "roof": "thatch",
+   "tile": "thatch",
+   "roof_lift": true,
+   "interior": "同圖掀頂（室內格尚未細排）",
+   "back_door": null,
+   "src": "尺寸、外觀、門型沿用 tanyao-66x54-layout.json；位置 v2 重排（make_town_v2.py）",
+   "block": "B1"
+  },
+  {
+   "id": "hy_house_h6",
+   "draft_id": "H6",
+   "gd": null,
+   "name": "民宅（H6）",
+   "type": "A",
+   "footprint": {
+    "c0": 64,
+    "r0": 58,
+    "w": 10,
+    "d": 7
+   },
+   "world_min": [
+    24,
+    10
+   ],
+   "world_max": [
+    34,
+    17
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "floors": 1,
+   "wall_h": 2.61,
+   "facing": "E",
+   "rotY_deg": 90,
+   "door": {
+    "side": "E",
+    "snapped_to_cell": false,
+    "cell_inside": [
+     73,
+     61
+    ],
+    "cell_front": [
+     74,
+     61
+    ],
+    "cell_front_out": [
+     75,
+     61
+    ],
+    "world_center": [
+     34,
+     13.5
+    ],
+    "clear_width": 1.0,
+    "height": 2.07,
+    "leaf_thick": 0.06,
+    "hinge": "N",
+    "states_deg": {
+     "closed": 0,
+     "half": 50,
+     "open": 100
+    }
+   },
+   "wall_mat": "stone",
+   "roof": "gable",
+   "tile": "plank",
+   "roof_lift": false,
+   "interior": "無室內（佔位民宅，門畫關）",
+   "back_door": null,
+   "src": "尺寸、外觀、門型沿用 tanyao-66x54-layout.json；位置 v2 重排（make_town_v2.py）",
+   "note": "疊加測點：玩家在鐵鋪內時依 (b) 淡到 0.32，不掀頂（NOTES.md:475）",
+   "block": "B1"
+  }
+ ],
+ "shacks": [
+  {
+   "id": "hut_gd12",
+   "name": "棚戶通鋪",
+   "site": "GD-12",
+   "svc": "bone",
+   "npc_name": "老窯工",
+   "c0": 9,
+   "r0": 2,
+   "w": 4,
+   "d": 5,
+   "facing": "S",
+   "door": {
+    "side": "S",
+    "cell_inside": [
+     11,
+     6
+    ],
+    "cell_front": [
+     11,
+     7
+    ]
+   },
+   "enterable": false,
+   "level": 2,
+   "base_y": 1.08,
+   "world_min": [
+    -31,
+    -46
+   ],
+   "world_max": [
+    -27,
+    -41
+   ],
+   "block": "B2",
+   "castShadow": true,
+   "height": 2.8
+  },
+  {
+   "id": "hut_gd12_stall",
+   "name": "棚戶小攤",
+   "site": "GD-12",
+   "svc": "market",
+   "npc_name": "窯工婆子",
+   "c0": 2,
+   "r0": 2,
+   "w": 4,
+   "d": 5,
+   "facing": "S",
+   "door": {
+    "side": "S",
+    "cell_inside": [
+     4,
+     6
+    ],
+    "cell_front": [
+     4,
+     7
+    ]
+   },
+   "enterable": false,
+   "level": 2,
+   "base_y": 1.08,
+   "world_min": [
+    -38,
+    -46
+   ],
+   "world_max": [
+    -34,
+    -41
+   ],
+   "block": "B2",
+   "castShadow": true,
+   "height": 2.8
+  }
+ ],
+ "terraces": [
+  {
+   "id": "T1",
+   "name": "北坡窯場台地",
+   "c0": 0,
+   "r0": 0,
+   "w": 80,
+   "d": 13,
+   "level": 2
+  },
+  {
+   "id": "T2",
+   "name": "窯神廟台基",
+   "c0": 5,
+   "r0": 38,
+   "w": 8,
+   "d": 6,
+   "level": 1
+  }
+ ],
+ "stairs": [
+  {
+   "id": "S1",
+   "name": "北坡石階",
+   "cells": [
+    [
+     38,
+     12
+    ],
+    [
+     39,
+     12
+    ],
+    [
+     40,
+     12
+    ],
+    [
+     38,
+     13
+    ],
+    [
+     39,
+     13
+    ],
+    [
+     40,
+     13
+    ],
+    [
+     38,
+     14
+    ],
+    [
+     39,
+     14
+    ],
+    [
+     40,
+     14
+    ]
+   ],
+   "level": 1,
+   "connects": [
+    0,
+    2
+   ],
+   "dir": "N"
+  },
+  {
+   "id": "S4",
+   "name": "棚戶石階",
+   "cells": [
+    [
+     8,
+     12
+    ],
+    [
+     9,
+     12
+    ],
+    [
+     10,
+     12
+    ],
+    [
+     8,
+     13
+    ],
+    [
+     9,
+     13
+    ],
+    [
+     10,
+     13
+    ],
+    [
+     8,
+     14
+    ],
+    [
+     9,
+     14
+    ],
+    [
+     10,
+     14
+    ]
+   ],
+   "level": 1,
+   "connects": [
+    0,
+    2
+   ],
+   "dir": "N"
+  },
+  {
+   "id": "S2",
+   "name": "窯神廟台階",
+   "cells": [
+    [
+     13,
+     40
+    ],
+    [
+     13,
+     41
+    ],
+    [
+     13,
+     42
+    ]
+   ],
+   "level": 0.5,
+   "connects": [
+    0,
+    1
+   ],
+   "dir": "W"
+  }
+ ],
+ "streets": {
+  "R1": {
+   "c0": 1,
+   "r0": 15,
+   "w": 78,
+   "d": 3,
+   "name": "北街",
+   "width": 3
+  },
+  "main": {
+   "c0": 1,
+   "r0": 33,
+   "w": 78,
+   "d": 3,
+   "name": "主街",
+   "width": 3
+  },
+  "S3": {
+   "c0": 1,
+   "r0": 54,
+   "w": 78,
+   "d": 2,
+   "name": "南街",
+   "width": 2
+  },
+  "S4": {
+   "c0": 1,
+   "r0": 67,
+   "w": 78,
+   "d": 2,
+   "name": "南巷",
+   "width": 2
+  },
+  "L1": {
+   "c0": 17,
+   "r0": 15,
+   "w": 3,
+   "d": 57,
+   "name": "西縱街",
+   "width": 3
+  },
+  "axis": {
+   "c0": 38,
+   "r0": 36,
+   "w": 3,
+   "d": 37,
+   "name": "中軸",
+   "width": 3
+  },
+  "L2": {
+   "c0": 58,
+   "r0": 15,
+   "w": 3,
+   "d": 57,
+   "name": "東縱街",
+   "width": 3
+  },
+  "WL": {
+   "c0": 1,
+   "r0": 15,
+   "w": 2,
+   "d": 57,
+   "name": "西巷",
+   "width": 2
+  },
+  "EL": {
+   "c0": 77,
+   "r0": 15,
+   "w": 2,
+   "d": 57,
+   "name": "東巷",
+   "width": 2
+  },
+  "road_s": {
+   "c0": 38,
+   "r0": 74,
+   "w": 3,
+   "d": 14,
+   "name": "官道（鎮口→南）",
+   "width": 3
+  },
+  "road_e": {
+   "c0": 38,
+   "r0": 85,
+   "w": 36,
+   "d": 3,
+   "name": "官道（東行→稅卡）",
+   "width": 3
+  },
+  "plaza": {
+   "c0": 30,
+   "r0": 36,
+   "w": 19,
+   "d": 8,
+   "name": "廣場"
+  }
+ },
+ "back_lanes": {
+  "R1": {
+   "c0": 1,
+   "r0": 15,
+   "w": 78,
+   "d": 3
+  },
+  "S4": {
+   "c0": 1,
+   "r0": 67,
+   "w": 78,
+   "d": 2
+  },
+  "WL": {
+   "c0": 1,
+   "r0": 15,
+   "w": 2,
+   "d": 57
+  },
+  "EL": {
+   "c0": 77,
+   "r0": 15,
+   "w": 2,
+   "d": 57
+  }
+ },
+ "props": [
+  {
+   "id": "kiln_1",
+   "name": "窯堆",
+   "kind": "kiln",
+   "footprint": {
+    "c0": 20,
+    "r0": 3,
+    "w": 5,
+    "d": 4
+   },
+   "world_min": [
+    -20,
+    -45
+   ],
+   "world_max": [
+    -15,
+    -41
+   ],
+   "level": 2,
+   "base_y": 1.08,
+   "height": 1.6,
+   "blocks_move": true,
+   "castShadow": true
+  },
+  {
+   "id": "kiln_2",
+   "name": "窯堆",
+   "kind": "kiln",
+   "footprint": {
+    "c0": 44,
+    "r0": 3,
+    "w": 5,
+    "d": 4
+   },
+   "world_min": [
+    4,
+    -45
+   ],
+   "world_max": [
+    9,
+    -41
+   ],
+   "level": 2,
+   "base_y": 1.08,
+   "height": 1.6,
+   "blocks_move": true,
+   "castShadow": true
+  },
+  {
+   "id": "kiln_3",
+   "name": "窯堆",
+   "kind": "kiln",
+   "footprint": {
+    "c0": 62,
+    "r0": 2,
+    "w": 4,
+    "d": 5
+   },
+   "world_min": [
+    22,
+    -46
+   ],
+   "world_max": [
+    26,
+    -41
+   ],
+   "level": 2,
+   "base_y": 1.08,
+   "height": 1.6,
+   "blocks_move": true,
+   "castShadow": true
+  },
+  {
+   "id": "ashheap_1",
+   "name": "灰堆",
+   "kind": "ashheap",
+   "footprint": {
+    "c0": 27,
+    "r0": 4,
+    "w": 2,
+    "d": 2
+   },
+   "world_min": [
+    -13,
+    -44
+   ],
+   "world_max": [
+    -11,
+    -42
+   ],
+   "level": 2,
+   "base_y": 1.08,
+   "height": 0.8,
+   "blocks_move": true,
+   "castShadow": true
+  },
+  {
+   "id": "ashheap_2",
+   "name": "灰堆",
+   "kind": "ashheap",
+   "footprint": {
+    "c0": 51,
+    "r0": 4,
+    "w": 2,
+    "d": 2
+   },
+   "world_min": [
+    11,
+    -44
+   ],
+   "world_max": [
+    13,
+    -42
+   ],
+   "level": 2,
+   "base_y": 1.08,
+   "height": 0.8,
+   "blocks_move": true,
+   "castShadow": true
+  },
+  {
+   "id": "ashheap_3",
+   "name": "灰堆",
+   "kind": "ashheap",
+   "footprint": {
+    "c0": 68,
+    "r0": 4,
+    "w": 2,
+    "d": 2
+   },
+   "world_min": [
+    28,
+    -44
+   ],
+   "world_max": [
+    30,
+    -42
+   ],
+   "level": 2,
+   "base_y": 1.08,
+   "height": 0.8,
+   "blocks_move": true,
+   "castShadow": true
+  },
+  {
+   "id": "woodpile_1",
+   "name": "柴堆",
+   "kind": "woodpile",
+   "footprint": {
+    "c0": 20,
+    "r0": 8,
+    "w": 2,
+    "d": 1
+   },
+   "world_min": [
+    -20,
+    -40
+   ],
+   "world_max": [
+    -18,
+    -39
+   ],
+   "level": 2,
+   "base_y": 1.08,
+   "height": 0.6,
+   "blocks_move": true,
+   "castShadow": false
+  },
+  {
+   "id": "woodpile_2",
+   "name": "柴堆",
+   "kind": "woodpile",
+   "footprint": {
+    "c0": 44,
+    "r0": 8,
+    "w": 2,
+    "d": 1
+   },
+   "world_min": [
+    4,
+    -40
+   ],
+   "world_max": [
+    6,
+    -39
+   ],
+   "level": 2,
+   "base_y": 1.08,
+   "height": 0.6,
+   "blocks_move": true,
+   "castShadow": false
+  },
+  {
+   "id": "woodpile_3",
+   "name": "柴堆",
+   "kind": "woodpile",
+   "footprint": {
+    "c0": 62,
+    "r0": 8,
+    "w": 2,
+    "d": 1
+   },
+   "world_min": [
+    22,
+    -40
+   ],
+   "world_max": [
+    24,
+    -39
+   ],
+   "level": 2,
+   "base_y": 1.08,
+   "height": 0.6,
+   "blocks_move": true,
+   "castShadow": false
+  },
+  {
+   "id": "cart",
+   "name": "推車",
+   "kind": "cart",
+   "footprint": {
+    "c0": 55,
+    "r0": 9,
+    "w": 2,
+    "d": 1
+   },
+   "world_min": [
+    15,
+    -39
+   ],
+   "world_max": [
+    17,
+    -38
+   ],
+   "level": 2,
+   "base_y": 1.08,
+   "height": 0.9,
+   "blocks_move": true,
+   "castShadow": false
+  },
+  {
+   "id": "forgeshed",
+   "name": "石記鐵鋪爐棚（戶外）",
+   "kind": "forgeshed",
+   "footprint": {
+    "c0": 72,
+    "r0": 49,
+    "w": 3,
+    "d": 3
+   },
+   "world_min": [
+    32,
+    1
+   ],
+   "world_max": [
+    35,
+    4
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "height": 2.4,
+   "blocks_move": true,
+   "castShadow": true
+  },
+  {
+   "id": "well",
+   "name": "井",
+   "kind": "well",
+   "footprint": {
+    "c0": 34,
+    "r0": 39,
+    "w": 3,
+    "d": 3
+   },
+   "world_min": [
+    -6,
+    -9
+   ],
+   "world_max": [
+    -3,
+    -6
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "height": 0.9,
+   "blocks_move": true,
+   "castShadow": false
+  },
+  {
+   "id": "notice_board",
+   "name": "委託板（立牌）",
+   "kind": "standee",
+   "footprint": {
+    "c0": 31,
+    "r0": 36,
+    "w": 2,
+    "d": 1
+   },
+   "world_min": [
+    -9,
+    -12
+   ],
+   "world_max": [
+    -7,
+    -11
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "height": 1.6,
+   "blocks_move": true,
+   "castShadow": false
+  },
+  {
+   "id": "paifang",
+   "name": "鎮口牌坊",
+   "kind": "gate",
+   "footprint": {
+    "c0": 38,
+    "r0": 70,
+    "w": 3,
+    "d": 2
+   },
+   "world_min": [
+    -2,
+    22
+   ],
+   "world_max": [
+    1,
+    24
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "height": 3.2,
+   "blocks_move": false,
+   "castShadow": true
+  },
+  {
+   "id": "taxbooth",
+   "name": "灰窯稅卡（亭）",
+   "kind": "booth",
+   "footprint": {
+    "c0": 69,
+    "r0": 82,
+    "w": 3,
+    "d": 3
+   },
+   "world_min": [
+    29,
+    34
+   ],
+   "world_max": [
+    32,
+    37
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "height": 2.8,
+   "blocks_move": true,
+   "castShadow": true
+  },
+  {
+   "id": "tax_barrier",
+   "name": "稅卡橫木",
+   "kind": "barrier",
+   "footprint": {
+    "c0": 74,
+    "r0": 85,
+    "w": 1,
+    "d": 3
+   },
+   "world_min": [
+    34,
+    37
+   ],
+   "world_max": [
+    35,
+    40
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "height": 1.0,
+   "blocks_move": false,
+   "castShadow": true
+  },
+  {
+   "id": "decor_tree_1",
+   "name": "樹",
+   "kind": "tree",
+   "footprint": {
+    "c0": 43,
+    "r0": 76,
+    "w": 1,
+    "d": 1
+   },
+   "world_min": [
+    3,
+    28
+   ],
+   "world_max": [
+    4,
+    29
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "height": 2.6,
+   "blocks_move": true,
+   "castShadow": true
+  },
+  {
+   "id": "decor_tree_2",
+   "name": "樹",
+   "kind": "tree",
+   "footprint": {
+    "c0": 63,
+    "r0": 81,
+    "w": 1,
+    "d": 1
+   },
+   "world_min": [
+    23,
+    33
+   ],
+   "world_max": [
+    24,
+    34
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "height": 2.6,
+   "blocks_move": true,
+   "castShadow": true
+  },
+  {
+   "id": "decor_tree_3",
+   "name": "樹",
+   "kind": "tree",
+   "footprint": {
+    "c0": 34,
+    "r0": 88,
+    "w": 1,
+    "d": 1
+   },
+   "world_min": [
+    -6,
+    40
+   ],
+   "world_max": [
+    -5,
+    41
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "height": 2.6,
+   "blocks_move": true,
+   "castShadow": true
+  },
+  {
+   "id": "decor_deadtree_1",
+   "name": "枯樹",
+   "kind": "deadtree",
+   "footprint": {
+    "c0": 46,
+    "r0": 83,
+    "w": 1,
+    "d": 1
+   },
+   "world_min": [
+    6,
+    35
+   ],
+   "world_max": [
+    7,
+    36
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "height": 2.2,
+   "blocks_move": true,
+   "castShadow": true
+  },
+  {
+   "id": "decor_deadtree_2",
+   "name": "枯樹",
+   "kind": "deadtree",
+   "footprint": {
+    "c0": 59,
+    "r0": 90,
+    "w": 1,
+    "d": 1
+   },
+   "world_min": [
+    19,
+    42
+   ],
+   "world_max": [
+    20,
+    43
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "height": 2.2,
+   "blocks_move": true,
+   "castShadow": true
+  },
+  {
+   "id": "decor_rock_1",
+   "name": "石",
+   "kind": "rock",
+   "footprint": {
+    "c0": 43,
+    "r0": 88,
+    "w": 2,
+    "d": 1
+   },
+   "world_min": [
+    3,
+    40
+   ],
+   "world_max": [
+    5,
+    41
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "height": 0.5,
+   "blocks_move": true,
+   "castShadow": true
+  },
+  {
+   "id": "decor_rock_2",
+   "name": "石",
+   "kind": "rock",
+   "footprint": {
+    "c0": 58,
+    "r0": 84,
+    "w": 1,
+    "d": 1
+   },
+   "world_min": [
+    18,
+    36
+   ],
+   "world_max": [
+    19,
+    37
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "height": 0.4,
+   "blocks_move": true,
+   "castShadow": true
+  },
+  {
+   "id": "decor_tuft_1",
+   "name": "草叢",
+   "kind": "tuft",
+   "footprint": {
+    "c0": 41,
+    "r0": 81,
+    "w": 1,
+    "d": 1
+   },
+   "world_min": [
+    1,
+    33
+   ],
+   "world_max": [
+    2,
+    34
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "height": 0.3,
+   "blocks_move": false,
+   "castShadow": false
+  },
+  {
+   "id": "decor_tuft_2",
+   "name": "草叢",
+   "kind": "tuft",
+   "footprint": {
+    "c0": 53,
+    "r0": 82,
+    "w": 1,
+    "d": 1
+   },
+   "world_min": [
+    13,
+    34
+   ],
+   "world_max": [
+    14,
+    35
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "height": 0.3,
+   "blocks_move": false,
+   "castShadow": false
+  },
+  {
+   "id": "decor_tuft_3",
+   "name": "草叢",
+   "kind": "tuft",
+   "footprint": {
+    "c0": 68,
+    "r0": 78,
+    "w": 1,
+    "d": 1
+   },
+   "world_min": [
+    28,
+    30
+   ],
+   "world_max": [
+    29,
+    31
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "height": 0.3,
+   "blocks_move": false,
+   "castShadow": false
+  },
+  {
+   "id": "decor_tuft_4",
+   "name": "草叢",
+   "kind": "tuft",
+   "footprint": {
+    "c0": 47,
+    "r0": 83,
+    "w": 1,
+    "d": 1
+   },
+   "world_min": [
+    7,
+    35
+   ],
+   "world_max": [
+    8,
+    36
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "height": 0.3,
+   "blocks_move": false,
+   "castShadow": false
+  },
+  {
+   "id": "decor_tuft_5",
+   "name": "草叢",
+   "kind": "tuft",
+   "footprint": {
+    "c0": 32,
+    "r0": 75,
+    "w": 1,
+    "d": 1
+   },
+   "world_min": [
+    -8,
+    27
+   ],
+   "world_max": [
+    -7,
+    28
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "height": 0.3,
+   "blocks_move": false,
+   "castShadow": false
+  },
+  {
+   "id": "decor_tuft_6",
+   "name": "草叢",
+   "kind": "tuft",
+   "footprint": {
+    "c0": 57,
+    "r0": 88,
+    "w": 1,
+    "d": 1
+   },
+   "world_min": [
+    17,
+    40
+   ],
+   "world_max": [
+    18,
+    41
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "height": 0.3,
+   "blocks_move": false,
+   "castShadow": false
+  },
+  {
+   "id": "decor_tuft_7",
+   "name": "草叢",
+   "kind": "tuft",
+   "footprint": {
+    "c0": 61,
+    "r0": 89,
+    "w": 1,
+    "d": 1
+   },
+   "world_min": [
+    21,
+    41
+   ],
+   "world_max": [
+    22,
+    42
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "height": 0.3,
+   "blocks_move": false,
+   "castShadow": false
+  },
+  {
+   "id": "hy_g_tree_old",
+   "name": "老樹",
+   "kind": "tree",
+   "footprint": {
+    "c0": 6,
+    "r0": 79,
+    "w": 2,
+    "d": 2
+   },
+   "world_min": [
+    -34,
+    31
+   ],
+   "world_max": [
+    -32,
+    33
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "height": 2.6,
+   "blocks_move": true,
+   "castShadow": true,
+   "facing": "S",
+   "approach": [
+    7,
+    81
+   ],
+   "role": "gather"
+  },
+  {
+   "id": "hy_g_tree_2",
+   "name": "樹",
+   "kind": "tree",
+   "footprint": {
+    "c0": 16,
+    "r0": 84,
+    "w": 2,
+    "d": 2
+   },
+   "world_min": [
+    -24,
+    36
+   ],
+   "world_max": [
+    -22,
+    38
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "height": 2.6,
+   "blocks_move": true,
+   "castShadow": true,
+   "facing": "S",
+   "approach": [
+    17,
+    86
+   ],
+   "role": "gather"
+  },
+  {
+   "id": "hy_g_tree_3",
+   "name": "樹",
+   "kind": "tree",
+   "footprint": {
+    "c0": 9,
+    "r0": 89,
+    "w": 2,
+    "d": 2
+   },
+   "world_min": [
+    -31,
+    41
+   ],
+   "world_max": [
+    -29,
+    43
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "height": 2.6,
+   "blocks_move": true,
+   "castShadow": true,
+   "facing": "S",
+   "approach": [
+    10,
+    91
+   ],
+   "role": "gather"
+  },
+  {
+   "id": "hy_g_herb_1",
+   "name": "藥叢",
+   "kind": "herb",
+   "footprint": {
+    "c0": 22,
+    "r0": 78,
+    "w": 1,
+    "d": 1
+   },
+   "world_min": [
+    -18,
+    30
+   ],
+   "world_max": [
+    -17,
+    31
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "height": 0.3,
+   "blocks_move": false,
+   "castShadow": false,
+   "facing": "S",
+   "approach": [
+    22,
+    79
+   ],
+   "role": "gather"
+  },
+  {
+   "id": "hy_g_herb_2",
+   "name": "藥叢",
+   "kind": "herb",
+   "footprint": {
+    "c0": 26,
+    "r0": 86,
+    "w": 1,
+    "d": 1
+   },
+   "world_min": [
+    -14,
+    38
+   ],
+   "world_max": [
+    -13,
+    39
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "height": 0.3,
+   "blocks_move": false,
+   "castShadow": false,
+   "facing": "S",
+   "approach": [
+    26,
+    87
+   ],
+   "role": "gather"
+  },
+  {
+   "id": "hy_g_stone_1",
+   "name": "石",
+   "kind": "rock",
+   "footprint": {
+    "c0": 29,
+    "r0": 81,
+    "w": 1,
+    "d": 1
+   },
+   "world_min": [
+    -11,
+    33
+   ],
+   "world_max": [
+    -10,
+    34
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "height": 0.5,
+   "blocks_move": true,
+   "castShadow": true,
+   "facing": "S",
+   "approach": [
+    29,
+    82
+   ],
+   "role": "gather"
+  },
+  {
+   "id": "hy_g_wood_1",
+   "name": "枯枝",
+   "kind": "brush",
+   "footprint": {
+    "c0": 5,
+    "r0": 84,
+    "w": 1,
+    "d": 1
+   },
+   "world_min": [
+    -35,
+    36
+   ],
+   "world_max": [
+    -34,
+    37
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "height": 0.3,
+   "blocks_move": false,
+   "castShadow": false,
+   "facing": "S",
+   "approach": [
+    5,
+    85
+   ],
+   "role": "gather"
+  },
+  {
+   "id": "hy_g_wood_2",
+   "name": "枯枝",
+   "kind": "brush",
+   "footprint": {
+    "c0": 20,
+    "r0": 90,
+    "w": 1,
+    "d": 1
+   },
+   "world_min": [
+    -20,
+    42
+   ],
+   "world_max": [
+    -19,
+    43
+   ],
+   "level": 0,
+   "base_y": 0.0,
+   "height": 0.3,
+   "blocks_move": false,
+   "castShadow": false,
+   "facing": "S",
+   "approach": [
+    20,
+    91
+   ],
+   "role": "gather"
+  }
+ ],
+ "fences": [
+  {
+   "id": "F_ring",
+   "cells": [
+    [
+     0,
+     14
+    ],
+    [
+     1,
+     14
+    ],
+    [
+     2,
+     14
+    ],
+    [
+     3,
+     14
+    ],
+    [
+     4,
+     14
+    ],
+    [
+     5,
+     14
+    ],
+    [
+     6,
+     14
+    ],
+    [
+     7,
+     14
+    ],
+    [
+     11,
+     14
+    ],
+    [
+     12,
+     14
+    ],
+    [
+     13,
+     14
+    ],
+    [
+     14,
+     14
+    ],
+    [
+     15,
+     14
+    ],
+    [
+     16,
+     14
+    ],
+    [
+     17,
+     14
+    ],
+    [
+     18,
+     14
+    ],
+    [
+     19,
+     14
+    ],
+    [
+     20,
+     14
+    ],
+    [
+     21,
+     14
+    ],
+    [
+     22,
+     14
+    ],
+    [
+     23,
+     14
+    ],
+    [
+     24,
+     14
+    ],
+    [
+     25,
+     14
+    ],
+    [
+     26,
+     14
+    ],
+    [
+     27,
+     14
+    ],
+    [
+     28,
+     14
+    ],
+    [
+     29,
+     14
+    ],
+    [
+     30,
+     14
+    ],
+    [
+     31,
+     14
+    ],
+    [
+     32,
+     14
+    ],
+    [
+     33,
+     14
+    ],
+    [
+     34,
+     14
+    ],
+    [
+     35,
+     14
+    ],
+    [
+     36,
+     14
+    ],
+    [
+     37,
+     14
+    ],
+    [
+     41,
+     14
+    ],
+    [
+     42,
+     14
+    ],
+    [
+     43,
+     14
+    ],
+    [
+     44,
+     14
+    ],
+    [
+     45,
+     14
+    ],
+    [
+     46,
+     14
+    ],
+    [
+     47,
+     14
+    ],
+    [
+     48,
+     14
+    ],
+    [
+     49,
+     14
+    ],
+    [
+     50,
+     14
+    ],
+    [
+     51,
+     14
+    ],
+    [
+     52,
+     14
+    ],
+    [
+     53,
+     14
+    ],
+    [
+     54,
+     14
+    ],
+    [
+     55,
+     14
+    ],
+    [
+     56,
+     14
+    ],
+    [
+     57,
+     14
+    ],
+    [
+     58,
+     14
+    ],
+    [
+     59,
+     14
+    ],
+    [
+     60,
+     14
+    ],
+    [
+     61,
+     14
+    ],
+    [
+     62,
+     14
+    ],
+    [
+     63,
+     14
+    ],
+    [
+     64,
+     14
+    ],
+    [
+     65,
+     14
+    ],
+    [
+     66,
+     14
+    ],
+    [
+     67,
+     14
+    ],
+    [
+     68,
+     14
+    ],
+    [
+     69,
+     14
+    ],
+    [
+     70,
+     14
+    ],
+    [
+     71,
+     14
+    ],
+    [
+     72,
+     14
+    ],
+    [
+     73,
+     14
+    ],
+    [
+     74,
+     14
+    ],
+    [
+     75,
+     14
+    ],
+    [
+     76,
+     14
+    ],
+    [
+     77,
+     14
+    ],
+    [
+     78,
+     14
+    ],
+    [
+     79,
+     14
+    ],
+    [
+     0,
+     15
+    ],
+    [
+     79,
+     15
+    ],
+    [
+     0,
+     16
+    ],
+    [
+     79,
+     16
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     79,
+     17
+    ],
+    [
+     0,
+     18
+    ],
+    [
+     79,
+     18
+    ],
+    [
+     0,
+     19
+    ],
+    [
+     79,
+     19
+    ],
+    [
+     0,
+     20
+    ],
+    [
+     79,
+     20
+    ],
+    [
+     0,
+     21
+    ],
+    [
+     79,
+     21
+    ],
+    [
+     0,
+     22
+    ],
+    [
+     79,
+     22
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     79,
+     23
+    ],
+    [
+     0,
+     24
+    ],
+    [
+     79,
+     24
+    ],
+    [
+     0,
+     25
+    ],
+    [
+     79,
+     25
+    ],
+    [
+     0,
+     26
+    ],
+    [
+     79,
+     26
+    ],
+    [
+     0,
+     27
+    ],
+    [
+     79,
+     27
+    ],
+    [
+     0,
+     28
+    ],
+    [
+     79,
+     28
+    ],
+    [
+     0,
+     29
+    ],
+    [
+     79,
+     29
+    ],
+    [
+     0,
+     30
+    ],
+    [
+     79,
+     30
+    ],
+    [
+     0,
+     31
+    ],
+    [
+     79,
+     31
+    ],
+    [
+     0,
+     32
+    ],
+    [
+     79,
+     32
+    ],
+    [
+     0,
+     33
+    ],
+    [
+     79,
+     33
+    ],
+    [
+     0,
+     34
+    ],
+    [
+     79,
+     34
+    ],
+    [
+     0,
+     35
+    ],
+    [
+     79,
+     35
+    ],
+    [
+     0,
+     36
+    ],
+    [
+     79,
+     36
+    ],
+    [
+     0,
+     37
+    ],
+    [
+     79,
+     37
+    ],
+    [
+     0,
+     38
+    ],
+    [
+     79,
+     38
+    ],
+    [
+     0,
+     39
+    ],
+    [
+     79,
+     39
+    ],
+    [
+     0,
+     40
+    ],
+    [
+     79,
+     40
+    ],
+    [
+     0,
+     41
+    ],
+    [
+     79,
+     41
+    ],
+    [
+     0,
+     42
+    ],
+    [
+     79,
+     42
+    ],
+    [
+     0,
+     43
+    ],
+    [
+     79,
+     43
+    ],
+    [
+     0,
+     44
+    ],
+    [
+     79,
+     44
+    ],
+    [
+     0,
+     45
+    ],
+    [
+     79,
+     45
+    ],
+    [
+     0,
+     46
+    ],
+    [
+     79,
+     46
+    ],
+    [
+     0,
+     47
+    ],
+    [
+     79,
+     47
+    ],
+    [
+     0,
+     48
+    ],
+    [
+     79,
+     48
+    ],
+    [
+     0,
+     49
+    ],
+    [
+     79,
+     49
+    ],
+    [
+     0,
+     50
+    ],
+    [
+     79,
+     50
+    ],
+    [
+     0,
+     51
+    ],
+    [
+     79,
+     51
+    ],
+    [
+     0,
+     52
+    ],
+    [
+     79,
+     52
+    ],
+    [
+     0,
+     53
+    ],
+    [
+     79,
+     53
+    ],
+    [
+     0,
+     54
+    ],
+    [
+     79,
+     54
+    ],
+    [
+     0,
+     55
+    ],
+    [
+     79,
+     55
+    ],
+    [
+     0,
+     56
+    ],
+    [
+     79,
+     56
+    ],
+    [
+     0,
+     57
+    ],
+    [
+     79,
+     57
+    ],
+    [
+     0,
+     58
+    ],
+    [
+     79,
+     58
+    ],
+    [
+     0,
+     59
+    ],
+    [
+     79,
+     59
+    ],
+    [
+     0,
+     60
+    ],
+    [
+     79,
+     60
+    ],
+    [
+     0,
+     61
+    ],
+    [
+     79,
+     61
+    ],
+    [
+     0,
+     62
+    ],
+    [
+     79,
+     62
+    ],
+    [
+     0,
+     63
+    ],
+    [
+     79,
+     63
+    ],
+    [
+     0,
+     64
+    ],
+    [
+     79,
+     64
+    ],
+    [
+     0,
+     65
+    ],
+    [
+     79,
+     65
+    ],
+    [
+     0,
+     66
+    ],
+    [
+     79,
+     66
+    ],
+    [
+     0,
+     67
+    ],
+    [
+     79,
+     67
+    ],
+    [
+     0,
+     68
+    ],
+    [
+     79,
+     68
+    ],
+    [
+     0,
+     69
+    ],
+    [
+     79,
+     69
+    ],
+    [
+     0,
+     70
+    ],
+    [
+     79,
+     70
+    ],
+    [
+     0,
+     71
+    ],
+    [
+     79,
+     71
+    ],
+    [
+     0,
+     72
+    ],
+    [
+     79,
+     72
+    ],
+    [
+     0,
+     73
+    ],
+    [
+     1,
+     73
+    ],
+    [
+     2,
+     73
+    ],
+    [
+     3,
+     73
+    ],
+    [
+     4,
+     73
+    ],
+    [
+     5,
+     73
+    ],
+    [
+     6,
+     73
+    ],
+    [
+     7,
+     73
+    ],
+    [
+     8,
+     73
+    ],
+    [
+     9,
+     73
+    ],
+    [
+     10,
+     73
+    ],
+    [
+     11,
+     73
+    ],
+    [
+     12,
+     73
+    ],
+    [
+     13,
+     73
+    ],
+    [
+     14,
+     73
+    ],
+    [
+     15,
+     73
+    ],
+    [
+     16,
+     73
+    ],
+    [
+     17,
+     73
+    ],
+    [
+     18,
+     73
+    ],
+    [
+     19,
+     73
+    ],
+    [
+     20,
+     73
+    ],
+    [
+     21,
+     73
+    ],
+    [
+     22,
+     73
+    ],
+    [
+     23,
+     73
+    ],
+    [
+     24,
+     73
+    ],
+    [
+     25,
+     73
+    ],
+    [
+     26,
+     73
+    ],
+    [
+     27,
+     73
+    ],
+    [
+     28,
+     73
+    ],
+    [
+     29,
+     73
+    ],
+    [
+     30,
+     73
+    ],
+    [
+     31,
+     73
+    ],
+    [
+     32,
+     73
+    ],
+    [
+     33,
+     73
+    ],
+    [
+     34,
+     73
+    ],
+    [
+     35,
+     73
+    ],
+    [
+     36,
+     73
+    ],
+    [
+     37,
+     73
+    ],
+    [
+     41,
+     73
+    ],
+    [
+     42,
+     73
+    ],
+    [
+     43,
+     73
+    ],
+    [
+     44,
+     73
+    ],
+    [
+     45,
+     73
+    ],
+    [
+     46,
+     73
+    ],
+    [
+     47,
+     73
+    ],
+    [
+     48,
+     73
+    ],
+    [
+     49,
+     73
+    ],
+    [
+     50,
+     73
+    ],
+    [
+     51,
+     73
+    ],
+    [
+     52,
+     73
+    ],
+    [
+     53,
+     73
+    ],
+    [
+     54,
+     73
+    ],
+    [
+     55,
+     73
+    ],
+    [
+     56,
+     73
+    ],
+    [
+     57,
+     73
+    ],
+    [
+     58,
+     73
+    ],
+    [
+     59,
+     73
+    ],
+    [
+     60,
+     73
+    ],
+    [
+     61,
+     73
+    ],
+    [
+     62,
+     73
+    ],
+    [
+     63,
+     73
+    ],
+    [
+     64,
+     73
+    ],
+    [
+     65,
+     73
+    ],
+    [
+     66,
+     73
+    ],
+    [
+     67,
+     73
+    ],
+    [
+     68,
+     73
+    ],
+    [
+     69,
+     73
+    ],
+    [
+     70,
+     73
+    ],
+    [
+     71,
+     73
+    ],
+    [
+     72,
+     73
+    ],
+    [
+     73,
+     73
+    ],
+    [
+     74,
+     73
+    ],
+    [
+     75,
+     73
+    ],
+    [
+     76,
+     73
+    ],
+    [
+     77,
+     73
+    ],
+    [
+     78,
+     73
+    ],
+    [
+     79,
+     73
+    ]
+   ]
+  }
+ ],
+ "lamps": [
+  {
+   "id": "L01",
+   "cell": [
+    2,
+    16
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0,
+   "action": "keep",
+   "post": true,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "grid": [
+    2.5,
+    16.5
+   ],
+   "world": [
+    -37.5,
+    -31.5
+   ]
+  },
+  {
+   "id": "L02",
+   "cell": [
+    18,
+    16
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0,
+   "action": "keep",
+   "post": true,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "grid": [
+    18.5,
+    16.5
+   ],
+   "world": [
+    -21.5,
+    -31.5
+   ]
+  },
+  {
+   "id": "L03",
+   "cell": [
+    39,
+    15
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0,
+   "action": "move",
+   "post": true,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "note": [
+    39,
+    16
+   ],
+   "grid": [
+    39.5,
+    15.5
+   ],
+   "world": [
+    -0.5,
+    -32.5
+   ]
+  },
+  {
+   "id": "L04",
+   "cell": [
+    59,
+    16
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0,
+   "action": "keep",
+   "post": true,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "grid": [
+    59.5,
+    16.5
+   ],
+   "world": [
+    19.5,
+    -31.5
+   ]
+  },
+  {
+   "id": "L05",
+   "cell": [
+    77,
+    16
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0,
+   "action": "keep",
+   "post": true,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "grid": [
+    77.5,
+    16.5
+   ],
+   "world": [
+    37.5,
+    -31.5
+   ]
+  },
+  {
+   "id": "L06",
+   "cell": [
+    2,
+    34
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0,
+   "action": "keep",
+   "post": true,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "grid": [
+    2.5,
+    34.5
+   ],
+   "world": [
+    -37.5,
+    -13.5
+   ]
+  },
+  {
+   "id": "L07",
+   "cell": [
+    18,
+    34
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0,
+   "action": "keep",
+   "post": true,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "grid": [
+    18.5,
+    34.5
+   ],
+   "world": [
+    -21.5,
+    -13.5
+   ]
+  },
+  {
+   "id": "L08",
+   "cell": [
+    39,
+    34
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0,
+   "action": "keep",
+   "post": true,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "grid": [
+    39.5,
+    34.5
+   ],
+   "world": [
+    -0.5,
+    -13.5
+   ]
+  },
+  {
+   "id": "L09",
+   "cell": [
+    59,
+    34
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0,
+   "action": "keep",
+   "post": true,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "grid": [
+    59.5,
+    34.5
+   ],
+   "world": [
+    19.5,
+    -13.5
+   ]
+  },
+  {
+   "id": "L10",
+   "cell": [
+    77,
+    34
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0,
+   "action": "keep",
+   "post": true,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "grid": [
+    77.5,
+    34.5
+   ],
+   "world": [
+    37.5,
+    -13.5
+   ]
+  },
+  {
+   "id": "L11",
+   "cell": [
+    2,
+    54
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0,
+   "action": "keep",
+   "post": true,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "grid": [
+    2.5,
+    54.5
+   ],
+   "world": [
+    -37.5,
+    6.5
+   ]
+  },
+  {
+   "id": "L12",
+   "cell": [
+    18,
+    54
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0,
+   "action": "keep",
+   "post": true,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "grid": [
+    18.5,
+    54.5
+   ],
+   "world": [
+    -21.5,
+    6.5
+   ]
+  },
+  {
+   "id": "L13",
+   "cell": [
+    39,
+    54
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0,
+   "action": "keep",
+   "post": true,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "grid": [
+    39.5,
+    54.5
+   ],
+   "world": [
+    -0.5,
+    6.5
+   ]
+  },
+  {
+   "id": "L14",
+   "cell": [
+    59,
+    54
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0,
+   "action": "keep",
+   "post": true,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "grid": [
+    59.5,
+    54.5
+   ],
+   "world": [
+    19.5,
+    6.5
+   ]
+  },
+  {
+   "id": "L15",
+   "cell": [
+    77,
+    45
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0,
+   "action": "move",
+   "post": true,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "note": [
+    77,
+    54
+   ],
+   "grid": [
+    77.5,
+    45.5
+   ],
+   "world": [
+    37.5,
+    -2.5
+   ]
+  },
+  {
+   "id": "L16",
+   "cell": [
+    2,
+    67
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0,
+   "action": "keep",
+   "post": true,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "grid": [
+    2.5,
+    67.5
+   ],
+   "world": [
+    -37.5,
+    19.5
+   ]
+  },
+  {
+   "id": "L17",
+   "cell": [
+    18,
+    67
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0,
+   "action": "keep",
+   "post": true,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "grid": [
+    18.5,
+    67.5
+   ],
+   "world": [
+    -21.5,
+    19.5
+   ]
+  },
+  {
+   "id": "L18",
+   "cell": [
+    31,
+    67
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0,
+   "action": "move",
+   "post": true,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "note": [
+    39,
+    67
+   ],
+   "grid": [
+    31.5,
+    67.5
+   ],
+   "world": [
+    -8.5,
+    19.5
+   ]
+  },
+  {
+   "id": "L19",
+   "cell": [
+    59,
+    67
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0,
+   "action": "keep",
+   "post": true,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "grid": [
+    59.5,
+    67.5
+   ],
+   "world": [
+    19.5,
+    19.5
+   ]
+  },
+  {
+   "id": "L20",
+   "cell": [
+    77,
+    67
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0,
+   "action": "keep",
+   "post": true,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "grid": [
+    77.5,
+    67.5
+   ],
+   "world": [
+    37.5,
+    19.5
+   ]
+  },
+  {
+   "id": "L21",
+   "cell": [
+    39,
+    72
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0,
+   "action": "keep",
+   "post": true,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "grid": [
+    39.5,
+    72.5
+   ],
+   "world": [
+    -0.5,
+    24.5
+   ]
+  },
+  {
+   "id": "L22",
+   "cell": [
+    39,
+    79
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0,
+   "action": "keep",
+   "post": true,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "grid": [
+    39.5,
+    79.5
+   ],
+   "world": [
+    -0.5,
+    31.5
+   ]
+  },
+  {
+   "id": "L23",
+   "cell": [
+    52,
+    86
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0,
+   "action": "keep",
+   "post": true,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "grid": [
+    52.5,
+    86.5
+   ],
+   "world": [
+    12.5,
+    38.5
+   ]
+  },
+  {
+   "id": "L24",
+   "cell": [
+    60,
+    86
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0,
+   "action": "move",
+   "post": true,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "note": [
+    66,
+    86
+   ],
+   "grid": [
+    60.5,
+    86.5
+   ],
+   "world": [
+    20.5,
+    38.5
+   ]
+  },
+  {
+   "id": "L25",
+   "cell": [
+    31,
+    39
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0,
+   "action": "move",
+   "post": true,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "note": [
+    30,
+    40
+   ],
+   "grid": [
+    31.5,
+    39.5
+   ],
+   "world": [
+    -8.5,
+    -8.5
+   ]
+  },
+  {
+   "id": "L26",
+   "cell": [
+    45,
+    40
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0,
+   "action": "move",
+   "post": true,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "note": [
+    48,
+    40
+   ],
+   "grid": [
+    45.5,
+    40.5
+   ],
+   "world": [
+    5.5,
+    -7.5
+   ]
+  },
+  {
+   "id": "KILN_1",
+   "cell": [
+    22,
+    7
+   ],
+   "radius": 3.0,
+   "color": "#ff7a30",
+   "night_lit": 1.0,
+   "action": "keep",
+   "post": false,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "note": "窯口火",
+   "grid": [
+    22.5,
+    7.5
+   ],
+   "world": [
+    -17.5,
+    -40.5
+   ]
+  },
+  {
+   "id": "KILN_2",
+   "cell": [
+    46,
+    7
+   ],
+   "radius": 3.0,
+   "color": "#ff7a30",
+   "night_lit": 1.0,
+   "action": "keep",
+   "post": false,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "note": "窯口火",
+   "grid": [
+    46.5,
+    7.5
+   ],
+   "world": [
+    6.5,
+    -40.5
+   ]
+  },
+  {
+   "id": "KILN_3",
+   "cell": [
+    64,
+    7
+   ],
+   "radius": 3.0,
+   "color": "#ff7a30",
+   "night_lit": 1.0,
+   "action": "keep",
+   "post": false,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "note": "窯口火",
+   "grid": [
+    64.5,
+    7.5
+   ],
+   "world": [
+    24.5,
+    -40.5
+   ]
+  },
+  {
+   "id": "FORGE_OUT",
+   "cell": [
+    73,
+    52
+   ],
+   "radius": 3.0,
+   "color": "#e0863a",
+   "night_lit": 1.0,
+   "action": "keep",
+   "post": false,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "note": "戶外爐棚火；room=0",
+   "grid": [
+    73.5,
+    52.5
+   ],
+   "world": [
+    33.5,
+    4.5
+   ]
+  },
+  {
+   "id": "TOLL",
+   "cell": [
+    70,
+    85
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0,
+   "action": "keep",
+   "post": true,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "note": "稅亭燈",
+   "grid": [
+    70.5,
+    85.5
+   ],
+   "world": [
+    30.5,
+    37.5
+   ]
+  },
+  {
+   "id": "CAMP_GD12",
+   "cell": [
+    5,
+    9
+   ],
+   "radius": 3.0,
+   "color": "#ff7a30",
+   "night_lit": 1.0,
+   "action": "add",
+   "post": false,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "note": "既有棚戶火塘改掛燈",
+   "grid": [
+    5.5,
+    9.5
+   ],
+   "world": [
+    -34.5,
+    -38.5
+   ]
+  },
+  {
+   "id": "L_HUT",
+   "cell": [
+    11,
+    8
+   ],
+   "radius": 3.0,
+   "color": "#ff7a30",
+   "night_lit": 1.0,
+   "action": "add",
+   "post": true,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "note": "棚戶通鋪門前",
+   "grid": [
+    11.5,
+    8.5
+   ],
+   "world": [
+    -28.5,
+    -39.5
+   ]
+  },
+  {
+   "id": "L_S4STAIR",
+   "cell": [
+    9,
+    15
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0,
+   "action": "add",
+   "post": true,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "note": "棚戶石階／北街",
+   "grid": [
+    9.5,
+    15.5
+   ],
+   "world": [
+    -30.5,
+    -32.5
+   ]
+  },
+  {
+   "id": "CAMP_GD11",
+   "cell": [
+    68,
+    90
+   ],
+   "radius": 3.0,
+   "color": "#ff7a30",
+   "night_lit": 1.0,
+   "action": "add",
+   "post": false,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "note": "既有稅卡火塘改掛燈",
+   "grid": [
+    68.5,
+    90.5
+   ],
+   "world": [
+    28.5,
+    42.5
+   ]
+  },
+  {
+   "id": "L_MARKET",
+   "cell": [
+    11,
+    32
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0,
+   "action": "add",
+   "post": true,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "note": "天星門＋巡邏 mk",
+   "grid": [
+    11.5,
+    32.5
+   ],
+   "world": [
+    -28.5,
+    -15.5
+   ]
+  },
+  {
+   "id": "L_YAMEN",
+   "cell": [
+    28,
+    33
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0,
+   "action": "add",
+   "post": true,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "note": "鎮衙門",
+   "grid": [
+    28.5,
+    33.5
+   ],
+   "world": [
+    -11.5,
+    -14.5
+   ]
+  },
+  {
+   "id": "L_INN",
+   "cell": [
+    67,
+    33
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0,
+   "action": "add",
+   "post": true,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "note": "客棧門＋巡邏 in",
+   "grid": [
+    67.5,
+    33.5
+   ],
+   "world": [
+    27.5,
+    -14.5
+   ]
+  },
+  {
+   "id": "L_SHRINE",
+   "cell": [
+    15,
+    41
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0,
+   "action": "add",
+   "post": true,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "note": "窯神廟門＋廟階",
+   "grid": [
+    15.5,
+    41.5
+   ],
+   "world": [
+    -24.5,
+    -6.5
+   ]
+  },
+  {
+   "id": "L_RELIEF",
+   "cell": [
+    13,
+    48
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0,
+   "action": "add",
+   "post": true,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "note": "救苦棚門",
+   "grid": [
+    13.5,
+    48.5
+   ],
+   "world": [
+    -26.5,
+    0.5
+   ]
+  },
+  {
+   "id": "L_APOTH",
+   "cell": [
+    34,
+    48
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0,
+   "action": "add",
+   "post": true,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "note": "回春藥鋪門；自 AD (33,48) 東移 1 避門前外一格",
+   "grid": [
+    34.5,
+    48.5
+   ],
+   "world": [
+    -5.5,
+    0.5
+   ]
+  },
+  {
+   "id": "L_SMITH",
+   "cell": [
+    67,
+    49
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0,
+   "action": "add",
+   "post": true,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "note": "鐵鋪門",
+   "grid": [
+    67.5,
+    49.5
+   ],
+   "world": [
+    27.5,
+    1.5
+   ]
+  },
+  {
+   "id": "L_LEATHER",
+   "cell": [
+    56,
+    60
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0,
+   "action": "add",
+   "post": true,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "note": "皮匠鋪門",
+   "grid": [
+    56.5,
+    60.5
+   ],
+   "world": [
+    16.5,
+    12.5
+   ]
+  },
+  {
+   "id": "L_WELL",
+   "cell": [
+    37,
+    40
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0,
+   "action": "add",
+   "post": true,
+   "src": "town-v2-review/suggested-positions.json lamps_must",
+   "note": "廣場井",
+   "grid": [
+    37.5,
+    40.5
+   ],
+   "world": [
+    -2.5,
+    -7.5
+   ]
+  },
+  {
+   "id": "L_PED3",
+   "cell": [
+    36,
+    43
+   ],
+   "radius": 2.0,
+   "color": "#ffb060",
+   "night_lit": 1.0,
+   "action": "add",
+   "post": false,
+   "kind": "lantern_stall",
+   "src": "AD 12:12：行商 p3／p4／p5 擺位小燈籠",
+   "note": "行商 3 擺位小燈籠（廣場西南）",
+   "peddler": "peddler_3",
+   "grid": [
+    36.5,
+    43.5
+   ],
+   "world": [
+    -3.5,
+    -4.5
+   ]
+  },
+  {
+   "id": "L_PED4",
+   "cell": [
+    42,
+    70
+   ],
+   "radius": 2.0,
+   "color": "#ffb060",
+   "night_lit": 1.0,
+   "action": "add",
+   "post": false,
+   "kind": "lantern_stall",
+   "src": "AD 12:12：行商 p3／p4／p5 擺位小燈籠",
+   "note": "行商 4 擺位小燈籠（鎮口柵門內東側）",
+   "peddler": "peddler_4",
+   "grid": [
+    42.5,
+    70.5
+   ],
+   "world": [
+    2.5,
+    22.5
+   ]
+  },
+  {
+   "id": "L_PED5",
+   "cell": [
+    56,
+    36
+   ],
+   "radius": 2.0,
+   "color": "#ffb060",
+   "night_lit": 1.0,
+   "action": "add",
+   "post": false,
+   "kind": "lantern_stall",
+   "src": "AD 12:12：行商 p3／p4／p5 擺位小燈籠",
+   "note": "行商 5 擺位小燈籠（主街南沿）",
+   "peddler": "peddler_5",
+   "grid": [
+    56.5,
+    36.5
+   ],
+   "world": [
+    16.5,
+    -11.5
+   ]
+  },
+  {
+   "id": "L_GUIDE",
+   "cell": [
+    33,
+    83
+   ],
+   "radius": 3.0,
+   "color": "#ffb060",
+   "night_lit": 1.0,
+   "action": "add",
+   "post": true,
+   "src": "UIUX 12:21：採集帶夜間可讀性；路引燈（原 L_GATHER 待定項，現定插入）",
+   "note": "採集帶東緣路引；規格同街燈（立柱、r=3、#ffb060）。占地衝突檢查通過，未挪。",
+   "grid": [
+    33.5,
+    83.5
+   ],
+   "world": [
+    -6.5,
+    35.5
+   ]
+  }
+ ],
+ "interactables": [
+  {
+   "id": "hut_gd12_stall:market",
+   "name": "棚戶小攤（GD-12 svc market）",
+   "cell": [
+    4,
+    7
+   ],
+   "world": [
+    -35.5,
+    -40.5
+   ],
+   "kind": "svc",
+   "src": "sites_data.js:31"
+  },
+  {
+   "id": "hut_gd12:bone",
+   "name": "棚戶通鋪（GD-12 svc bone，借宿）",
+   "cell": [
+    11,
+    7
+   ],
+   "world": [
+    -28.5,
+    -40.5
+   ],
+   "kind": "svc",
+   "src": "sites_data.js:32"
+  },
+  {
+   "id": "gd12:fire",
+   "name": "營地・火塘（棚戶）",
+   "cell": [
+    5,
+    9
+   ],
+   "world": [
+    -34.5,
+    -38.5
+   ],
+   "kind": "camp",
+   "src": "ui_local3d_hit.js:333"
+  },
+  {
+   "id": "gd12:wood",
+   "name": "柴（棚戶）",
+   "cell": [
+    2,
+    9
+   ],
+   "world": [
+    -37.5,
+    -38.5
+   ],
+   "kind": "camp",
+   "src": "ui.js:928"
+  },
+  {
+   "id": "gd12:look",
+   "name": "翻找（探查，棚戶）",
+   "cell": [
+    9,
+    9
+   ],
+   "world": [
+    -30.5,
+    -38.5
+   ],
+   "kind": "camp",
+   "src": "ui.js:927"
+  },
+  {
+   "id": "gd12:track0",
+   "name": "獸跡（棚戶）",
+   "cell": [
+    12,
+    10
+   ],
+   "world": [
+    -27.5,
+    -37.5
+   ],
+   "kind": "camp",
+   "src": "ui.js:926"
+  },
+  {
+   "id": "gd11:fire",
+   "name": "營地・火塘（稅卡）",
+   "cell": [
+    68,
+    90
+   ],
+   "world": [
+    28.5,
+    42.5
+   ],
+   "kind": "camp",
+   "src": "ui_local3d_hit.js:333"
+  },
+  {
+   "id": "gd11:wood",
+   "name": "柴（稅卡）",
+   "cell": [
+    66,
+    90
+   ],
+   "world": [
+    26.5,
+    42.5
+   ],
+   "kind": "camp",
+   "src": "ui.js:928"
+  },
+  {
+   "id": "gd11:look",
+   "name": "翻找（探查，稅卡）",
+   "cell": [
+    71,
+    91
+   ],
+   "world": [
+    31.5,
+    43.5
+   ],
+   "kind": "camp",
+   "src": "ui.js:927"
+  },
+  {
+   "id": "gd11:track0",
+   "name": "獸跡（稅卡）",
+   "cell": [
+    76,
+    90
+   ],
+   "world": [
+    36.5,
+    42.5
+   ],
+   "kind": "camp",
+   "src": "ui.js:926"
+  },
+  {
+   "id": "gd11:act_look",
+   "name": "看稅卡（GD-11 acts look）",
+   "cell": [
+    72,
+    84
+   ],
+   "world": [
+    32.5,
+    36.5
+   ],
+   "kind": "act",
+   "src": "sites_data.js:60"
+  },
+  {
+   "id": "town:well",
+   "name": "井",
+   "cell": [
+    37,
+    40
+   ],
+   "world": [
+    -2.5,
+    -7.5
+   ],
+   "kind": "obj",
+   "src": "stage3d_data.js:255"
+  },
+  {
+   "id": "town:board",
+   "name": "委託板（to bld-hy_board）",
+   "cell": [
+    31,
+    37
+   ],
+   "world": [
+    -8.5,
+    -10.5
+   ],
+   "kind": "obj",
+   "src": "stage3d_data.js:255"
+  },
+  {
+   "id": "town:forge",
+   "name": "鐵匠爐（to bld-hy_smith）",
+   "cell": [
+    71,
+    50
+   ],
+   "world": [
+    31.5,
+    2.5
+   ],
+   "kind": "obj",
+   "src": "stage3d_data.js:255"
+  },
+  {
+   "id": "dyn_base_huiyao",
+   "name": "動態點空地（中心）",
+   "cell": [
+    53,
+    92
+   ],
+   "world": [
+    13.5,
+    44.5
+   ],
+   "kind": "dyn",
+   "src": "stage3d_dynsite.js:27"
+  },
+  {
+   "id": "bld-hy_market",
+   "name": "天星分號（門）",
+   "cell": [
+    10,
+    31
+   ],
+   "world": [
+    -29.5,
+    -16.5
+   ],
+   "kind": "door",
+   "src": "data.js:341／layout"
+  },
+  {
+   "id": "bld-hy_board",
+   "name": "鎮衙（門）",
+   "cell": [
+    28,
+    31
+   ],
+   "world": [
+    -11.5,
+    -16.5
+   ],
+   "kind": "door",
+   "src": "data.js:341／layout"
+  },
+  {
+   "id": "bld-hy_house_h2",
+   "name": "民宅（H2）（門）",
+   "cell": [
+    49,
+    31
+   ],
+   "world": [
+    9.5,
+    -16.5
+   ],
+   "kind": "door",
+   "src": "data.js:341／layout"
+  },
+  {
+   "id": "bld-hy_inn",
+   "name": "老窯客棧（門）",
+   "cell": [
+    69,
+    31
+   ],
+   "world": [
+    29.5,
+    -16.5
+   ],
+   "kind": "door",
+   "src": "data.js:341／layout"
+  },
+  {
+   "id": "bld-hy_shrine",
+   "name": "窯神廟（門）",
+   "cell": [
+    13,
+    41
+   ],
+   "world": [
+    -26.5,
+    -6.5
+   ],
+   "kind": "door",
+   "src": "data.js:341／layout"
+  },
+  {
+   "id": "bld-hy_relief",
+   "name": "灰窯救苦棚（門）",
+   "cell": [
+    13,
+    49
+   ],
+   "world": [
+    -26.5,
+    1.5
+   ],
+   "kind": "door",
+   "src": "data.js:341／layout"
+  },
+  {
+   "id": "bld-hy_apoth",
+   "name": "回春藥鋪（門）",
+   "cell": [
+    32,
+    48
+   ],
+   "world": [
+    -7.5,
+    0.5
+   ],
+   "kind": "door",
+   "src": "data.js:341／layout"
+  },
+  {
+   "id": "bld-hy_house_h4",
+   "name": "民宅（H4）（門）",
+   "cell": [
+    49,
+    52
+   ],
+   "world": [
+    9.5,
+    4.5
+   ],
+   "kind": "door",
+   "src": "data.js:341／layout"
+  },
+  {
+   "id": "bld-hy_smith",
+   "name": "石記鐵鋪（門）",
+   "cell": [
+    69,
+    48
+   ],
+   "world": [
+    29.5,
+    0.5
+   ],
+   "kind": "door",
+   "src": "data.js:341／layout"
+  },
+  {
+   "id": "bld-hy_house_h1",
+   "name": "民宅（H1）（門）",
+   "cell": [
+    15,
+    61
+   ],
+   "world": [
+    -24.5,
+    13.5
+   ],
+   "kind": "door",
+   "src": "data.js:341／layout"
+  },
+  {
+   "id": "bld-hy_house_h3",
+   "name": "民宅（H3）（門）",
+   "cell": [
+    34,
+    61
+   ],
+   "world": [
+    -5.5,
+    13.5
+   ],
+   "kind": "door",
+   "src": "data.js:341／layout"
+  },
+  {
+   "id": "bld-hy_leather",
+   "name": "皮匠鋪（門）",
+   "cell": [
+    56,
+    61
+   ],
+   "world": [
+    16.5,
+    13.5
+   ],
+   "kind": "door",
+   "src": "data.js:341／layout"
+  },
+  {
+   "id": "bld-hy_house_h6",
+   "name": "民宅（H6）（門）",
+   "cell": [
+    74,
+    61
+   ],
+   "world": [
+    34.5,
+    13.5
+   ],
+   "kind": "door",
+   "src": "data.js:341／layout"
+  },
+  {
+   "id": "hy_g_tree_old",
+   "name": "老樹（採集）",
+   "cell": [
+    7,
+    81
+   ],
+   "world": [
+    -32.5,
+    33.5
+   ],
+   "kind": "gather",
+   "src": "GATHER-proposal.md；mumi 11:42",
+   "facing": "S",
+   "prop": "hy_g_tree_old"
+  },
+  {
+   "id": "hy_g_tree_2",
+   "name": "樹（採集）",
+   "cell": [
+    17,
+    86
+   ],
+   "world": [
+    -22.5,
+    38.5
+   ],
+   "kind": "gather",
+   "src": "GATHER-proposal.md；mumi 11:42",
+   "facing": "S",
+   "prop": "hy_g_tree_2"
+  },
+  {
+   "id": "hy_g_tree_3",
+   "name": "樹（採集）",
+   "cell": [
+    10,
+    91
+   ],
+   "world": [
+    -29.5,
+    43.5
+   ],
+   "kind": "gather",
+   "src": "GATHER-proposal.md；mumi 11:42",
+   "facing": "S",
+   "prop": "hy_g_tree_3"
+  },
+  {
+   "id": "hy_g_herb_1",
+   "name": "藥叢（採集）",
+   "cell": [
+    22,
+    79
+   ],
+   "world": [
+    -17.5,
+    31.5
+   ],
+   "kind": "gather",
+   "src": "GATHER-proposal.md；mumi 11:42",
+   "facing": "S",
+   "prop": "hy_g_herb_1"
+  },
+  {
+   "id": "hy_g_herb_2",
+   "name": "藥叢（採集）",
+   "cell": [
+    26,
+    87
+   ],
+   "world": [
+    -13.5,
+    39.5
+   ],
+   "kind": "gather",
+   "src": "GATHER-proposal.md；mumi 11:42",
+   "facing": "S",
+   "prop": "hy_g_herb_2"
+  },
+  {
+   "id": "hy_g_stone_1",
+   "name": "石（採集）",
+   "cell": [
+    29,
+    82
+   ],
+   "world": [
+    -10.5,
+    34.5
+   ],
+   "kind": "gather",
+   "src": "GATHER-proposal.md；mumi 11:42",
+   "facing": "S",
+   "prop": "hy_g_stone_1"
+  },
+  {
+   "id": "hy_g_wood_1",
+   "name": "枯枝（採集）",
+   "cell": [
+    5,
+    85
+   ],
+   "world": [
+    -34.5,
+    37.5
+   ],
+   "kind": "gather",
+   "src": "GATHER-proposal.md；mumi 11:42",
+   "facing": "S",
+   "prop": "hy_g_wood_1"
+  },
+  {
+   "id": "hy_g_wood_2",
+   "name": "枯枝（採集）",
+   "cell": [
+    20,
+    91
+   ],
+   "world": [
+    -19.5,
+    43.5
+   ],
+   "kind": "gather",
+   "src": "GATHER-proposal.md；mumi 11:42",
+   "facing": "S",
+   "prop": "hy_g_wood_2"
+  }
+ ],
+ "npcs": [
+  {
+   "id": "np_qian",
+   "name": "天星分號掌櫃（站位＝門前左側；客棧、鎮衙人在獨立室內）",
+   "cell": [
+    9,
+    31
+   ],
+   "world": [
+    -30.5,
+    -16.5
+   ],
+   "role": "shop",
+   "src": "data.js:351–361",
+   "status": "定"
+  },
+  {
+   "id": "np_zhou",
+   "name": "鎮衙掌櫃（站位＝門前左側；客棧、鎮衙人在獨立室內）",
+   "cell": [
+    27,
+    31
+   ],
+   "world": [
+    -12.5,
+    -16.5
+   ],
+   "role": "shop",
+   "src": "data.js:351–361",
+   "status": "定"
+  },
+  {
+   "id": "np_liu",
+   "name": "老窯客棧掌櫃（站位＝門前左側；客棧、鎮衙人在獨立室內）",
+   "cell": [
+    68,
+    31
+   ],
+   "world": [
+    28.5,
+    -16.5
+   ],
+   "role": "shop",
+   "src": "data.js:351–361",
+   "status": "定"
+  },
+  {
+   "id": "np_yabo",
+   "name": "窯神廟掌櫃（站位＝門前左側；客棧、鎮衙人在獨立室內）",
+   "cell": [
+    13,
+    40
+   ],
+   "world": [
+    -26.5,
+    -7.5
+   ],
+   "role": "shop",
+   "src": "data.js:351–361",
+   "status": "定"
+  },
+  {
+   "id": "np_baizhu",
+   "name": "回春藥鋪掌櫃（站位＝門前左側；客棧、鎮衙人在獨立室內）",
+   "cell": [
+    32,
+    47
+   ],
+   "world": [
+    -7.5,
+    -0.5
+   ],
+   "role": "shop",
+   "src": "data.js:351–361",
+   "status": "定"
+  },
+  {
+   "id": "np_shigan",
+   "name": "石記鐵鋪掌櫃（站位＝門前左側；客棧、鎮衙人在獨立室內）",
+   "cell": [
+    68,
+    48
+   ],
+   "world": [
+    28.5,
+    0.5
+   ],
+   "role": "shop",
+   "src": "data.js:351–361",
+   "status": "定"
+  },
+  {
+   "id": "np_pijiang",
+   "name": "皮匠鋪掌櫃（站位＝門前左側；客棧、鎮衙人在獨立室內）",
+   "cell": [
+    56,
+    60
+   ],
+   "world": [
+    16.5,
+    12.5
+   ],
+   "role": "shop",
+   "src": "data.js:351–361",
+   "status": "定"
+  },
+  {
+   "id": "np_miner",
+   "name": "老礦工（GD-09 街上）",
+   "cell": [
+    32,
+    42
+   ],
+   "world": [
+    -7.5,
+    -5.5
+   ],
+   "role": "street",
+   "src": "data.js:341、409",
+   "status": "定"
+  },
+  {
+   "id": "hut_gd12_stall:npc",
+   "name": "窯工婆子（棚戶小攤）",
+   "cell": [
+    3,
+    8
+   ],
+   "world": [
+    -36.5,
+    -39.5
+   ],
+   "role": "site",
+   "src": "sites_data.js:31",
+   "status": "定"
+  },
+  {
+   "id": "hut_gd12:npc",
+   "name": "老窯工（棚戶通鋪）",
+   "cell": [
+    12,
+    8
+   ],
+   "world": [
+    -27.5,
+    -39.5
+   ],
+   "role": "site",
+   "src": "sites_data.js:32",
+   "status": "定"
+  },
+  {
+   "id": "crowd:squat:kiln",
+   "name": "窯工（蹲，kiln 組）",
+   "cell": [
+    47,
+    8
+   ],
+   "world": [
+    7.5,
+    -39.5
+   ],
+   "role": "crowd",
+   "src": "stage3d_e3_town.js:118",
+   "status": "定"
+  },
+  {
+   "id": "crowd:carry:kiln",
+   "name": "窯工（挑，!night）",
+   "cell": [
+    23,
+    8
+   ],
+   "world": [
+    -16.5,
+    -39.5
+   ],
+   "role": "crowd",
+   "src": "stage3d_e3_town.js:118",
+   "status": "定"
+  },
+  {
+   "id": "crowd:pole:kiln",
+   "name": "窯工（扛竿，!night）",
+   "cell": [
+    36,
+    10
+   ],
+   "world": [
+    -3.5,
+    -37.5
+   ],
+   "role": "crowd",
+   "src": "stage3d_e3_town.js:118",
+   "status": "定"
+  },
+  {
+   "id": "crowd:hatman:mule",
+   "name": "趕騾人（day|dusk）",
+   "cell": [
+    75,
+    52
+   ],
+   "world": [
+    35.5,
+    4.5
+   ],
+   "role": "crowd",
+   "src": "stage3d_e3_town.js:117",
+   "status": "定"
+  },
+  {
+   "id": "crowd:beast:mule",
+   "name": "騾（day|dusk）",
+   "cell": [
+    76,
+    52
+   ],
+   "world": [
+    36.5,
+    4.5
+   ],
+   "role": "crowd",
+   "src": "stage3d_e3_town.js:117",
+   "status": "定"
+  },
+  {
+   "id": "peddler_1",
+   "name": "行商 1（廣場東北）",
+   "cell": [
+    44,
+    38
+   ],
+   "world": [
+    4.5,
+    -9.5
+   ],
+   "role": "migrant",
+   "src": "ask-ta-v2-reply.txt；mumi 11:30 流動 5＝行商 5 定版",
+   "status": "定版"
+  },
+  {
+   "id": "peddler_2",
+   "name": "行商 2（廣場東）",
+   "cell": [
+    45,
+    42
+   ],
+   "world": [
+    5.5,
+    -5.5
+   ],
+   "role": "migrant",
+   "src": "ask-ta-v2-reply.txt",
+   "status": "定版"
+  },
+  {
+   "id": "peddler_3",
+   "name": "行商 3（廣場西南）",
+   "cell": [
+    36,
+    43
+   ],
+   "world": [
+    -3.5,
+    -4.5
+   ],
+   "role": "migrant",
+   "src": "ask-ta-v2-reply.txt",
+   "status": "定版"
+  },
+  {
+   "id": "peddler_4",
+   "name": "行商 4（鎮口柵門內東側）",
+   "cell": [
+    42,
+    70
+   ],
+   "world": [
+    2.5,
+    22.5
+   ],
+   "role": "migrant",
+   "src": "ask-ta-v2-reply.txt",
+   "status": "定版"
+  },
+  {
+   "id": "peddler_5",
+   "name": "行商 5（主街南沿、廣場以東）",
+   "cell": [
+    56,
+    36
+   ],
+   "world": [
+    16.5,
+    -11.5
+   ],
+   "role": "migrant",
+   "src": "ask-ta-v2-reply.txt",
+   "status": "定版"
+  }
+ ],
+ "stations": {
+  "hy_market": [
+   [
+    9,
+    31
+   ],
+   [
+    11,
+    31
+   ]
+  ],
+  "hy_board": [
+   [
+    27,
+    31
+   ],
+   [
+    29,
+    31
+   ]
+  ],
+  "hy_house_h2": [
+   [
+    48,
+    31
+   ],
+   [
+    50,
+    31
+   ]
+  ],
+  "hy_inn": [
+   [
+    68,
+    31
+   ],
+   [
+    70,
+    31
+   ]
+  ],
+  "hy_shrine": [
+   [
+    13,
+    40
+   ],
+   [
+    13,
+    42
+   ]
+  ],
+  "hy_relief": [
+   [
+    13,
+    48
+   ],
+   [
+    13,
+    50
+   ]
+  ],
+  "hy_apoth": [
+   [
+    32,
+    47
+   ],
+   [
+    32,
+    49
+   ]
+  ],
+  "hy_house_h4": [
+   [
+    48,
+    52
+   ],
+   [
+    50,
+    52
+   ]
+  ],
+  "hy_smith": [
+   [
+    68,
+    48
+   ],
+   [
+    70,
+    48
+   ]
+  ],
+  "hy_house_h1": [
+   [
+    15,
+    60
+   ],
+   [
+    15,
+    62
+   ]
+  ],
+  "hy_house_h3": [
+   [
+    34,
+    60
+   ],
+   [
+    34,
+    62
+   ]
+  ],
+  "hy_leather": [
+   [
+    56,
+    60
+   ],
+   [
+    56,
+    62
+   ]
+  ],
+  "hy_house_h6": [
+   [
+    74,
+    60
+   ],
+   [
+    74,
+    62
+   ]
+  ]
+ },
+ "guards": {
+  "posts": [
+   {
+    "id": "post_toll_1",
+    "name": "稅卡差役（坐低）",
+    "cell": [
+     67,
+     84
+    ],
+    "src": "stage3d_e3_town.js:119 sitlow:soldier；numbers.md:100",
+    "note": "稅卡白天只留此哨。post_toll_2 白天調東哨。",
+    "shift": "all"
+   },
+   {
+    "id": "post_toll_2",
+    "name": "稅卡差役（夜間；白天調東哨）",
+    "cell": [
+     73,
+     84
+    ],
+    "src": "stage3d_e3_town.js:119；方案 C：白天調東哨",
+    "note": "白天調東哨 post_east (65,48)；夜間照舊在 (73,84)（坐，夜裡改躺）。守衛總數維持 8，不是第 9 人。",
+    "shift": "night"
+   },
+   {
+    "id": "post_east",
+    "name": "東哨（白天）",
+    "cell": [
+     65,
+     48
+    ],
+    "shift": "day",
+    "note": "鐵鋪門西 4 格（門前格 (69,48)）。只有白天班；黃昏、夜不站。由 post_toll_2 白天的差役調來，守衛總數維持 8。",
+    "src": "數值方案 C 定版（製作人 11:54；issue #59）"
+   },
+   {
+    "id": "patrol_stop_g",
+    "name": "巡邏停點 g（鎮口）",
+    "cell": [
+     39,
+     69
+    ],
+    "src": "stage3d_e3_town.js:152 stops.g"
+   },
+   {
+    "id": "patrol_stop_in",
+    "name": "巡邏停點 in（客棧門前）",
+    "cell": [
+     66,
+     32
+    ],
+    "src": "stage3d_e3_town.js:152 stops.in"
+   },
+   {
+    "id": "patrol_stop_mk",
+    "name": "巡邏停點 mk（天星門前）",
+    "cell": [
+     13,
+     32
+    ],
+    "src": "stage3d_e3_town.js:152 stops.mk"
+   }
+  ],
+  "patrol": {
+   "nodes": {
+    "mk": [
+     13,
+     32
+    ],
+    "l1": [
+     18,
+     34
+    ],
+    "l2": [
+     59,
+     34
+    ],
+    "in": [
+     66,
+     32
+    ],
+    "se": [
+     59,
+     55
+    ],
+    "a": [
+     39,
+     55
+    ],
+    "g": [
+     39,
+     69
+    ],
+    "sw": [
+     18,
+     55
+    ]
+   },
+   "loop": [
+    "l1",
+    "mk",
+    "l1",
+    "l2",
+    "in",
+    "l2",
+    "se",
+    "a",
+    "g",
+    "a",
+    "sw",
+    "l1"
+   ],
+   "loop_cells": 184,
+   "loop_cells_8dir": 179.31,
+   "loop_cells_note": "4 向 184（與現行相同）；8 向 179.31",
+   "shape": "ring",
+   "ring": [
+    [
+     18,
+     34
+    ],
+    [
+     59,
+     34
+    ],
+    [
+     59,
+     55
+    ],
+    [
+     18,
+     55
+    ],
+    [
+     18,
+     34
+    ]
+   ],
+   "spurs": [
+    {
+     "from": [
+      18,
+      34
+     ],
+     "to": "mk",
+     "cell": [
+      13,
+      32
+     ]
+    },
+    {
+     "from": [
+      59,
+      34
+     ],
+     "to": "in",
+     "cell": [
+      66,
+      32
+     ]
+    },
+    {
+     "from": [
+      39,
+      55
+     ],
+     "to": "g",
+     "cell": [
+      39,
+      69
+     ]
+    }
+   ],
+   "stops": {
+    "g": {
+     "cell": [
+      39,
+      69
+     ],
+     "dwell_s": [
+      1.5,
+      3.0
+     ],
+     "note": "照現行程式碼 1.5–3.0 秒"
+    },
+    "in": {
+     "cell": [
+      66,
+      32
+     ],
+     "dwell_s": 10,
+     "note": "每圈停 10 現實秒"
+    },
+    "mk": {
+     "cell": [
+      13,
+      32
+     ],
+     "dwell_s": [
+      1.5,
+      3.0
+     ],
+     "note": "照現行程式碼 1.5–3.0 秒"
+    }
+   },
+   "period_s": 209.4,
+   "period_note": "約 209.4 秒（8 向 179.31／0.92 ＋ in 10 秒 ＋ g／mk 各約 2.25 秒）",
+   "phase_offset_note": "兩名巡邏員相位要錯開（建議相差半圈）。理由：客棧夜間 0.42 只比下限 0.40 高 0.02，兩人同步會掉到約 0.24。",
+   "src": "數值設計師 12:45 方案 C 定版（製作人 11:54 選；雲端分支 numbers/num-shl-v2-layout，HEAD d86ae38，issue #59；mumi 可推翻）"
+  },
+  "whistle_radius": 18,
+  "whistle_src": "ALIGN-v2.md #20",
+  "bell": {
+   "cell": null,
+   "status": "不適用：鐘範圍＝全鎮，數值目前不用鐘的位置"
+  }
+ },
+ "triggers": [
+  {
+   "id": "toll_exit",
+   "name": "稅卡橫木＝換場景（去世界地圖）",
+   "cells": [
+    [
+     74,
+     85
+    ],
+    [
+     74,
+     86
+    ],
+    [
+     74,
+     87
+    ]
+   ],
+   "to": "world_map",
+   "site": "GD-11",
+   "note": "唯一換場景格；橫木以東 c75–79 為官道外段，不可走"
+  }
+ ],
+ "spawn": [
+  {
+   "id": "spawn_from_world",
+   "name": "出生點（從世界地圖進灰窯）",
+   "cell": [
+    72,
+    86
+   ],
+   "face": "W",
+   "note": "在橫木西側；穿過橫木（觸發格）＝回世界地圖"
+  }
+ ],
+ "self_check": {
+  "gate_start": [
+   39,
+   73
+  ],
+  "spawn": [
+   72,
+   86
+  ],
+  "walkable": 6161,
+  "unreachable_count": 0,
+  "door_fronts": [
+   {
+    "id": "hy_market",
+    "facing": "S",
+    "front": [
+     10,
+     31
+    ],
+    "reachable": true
+   },
+   {
+    "id": "hy_board",
+    "facing": "S",
+    "front": [
+     28,
+     31
+    ],
+    "reachable": true
+   },
+   {
+    "id": "hy_house_h2",
+    "facing": "S",
+    "front": [
+     49,
+     31
+    ],
+    "reachable": true
+   },
+   {
+    "id": "hy_inn",
+    "facing": "S",
+    "front": [
+     69,
+     31
+    ],
+    "reachable": true
+   },
+   {
+    "id": "hy_shrine",
+    "facing": "E",
+    "front": [
+     13,
+     41
+    ],
+    "reachable": true
+   },
+   {
+    "id": "hy_relief",
+    "facing": "E",
+    "front": [
+     13,
+     49
+    ],
+    "reachable": true
+   },
+   {
+    "id": "hy_apoth",
+    "facing": "E",
+    "front": [
+     32,
+     48
+    ],
+    "reachable": true
+   },
+   {
+    "id": "hy_house_h4",
+    "facing": "S",
+    "front": [
+     49,
+     52
+    ],
+    "reachable": true
+   },
+   {
+    "id": "hy_smith",
+    "facing": "S",
+    "front": [
+     69,
+     48
+    ],
+    "reachable": true
+   },
+   {
+    "id": "hy_house_h1",
+    "facing": "E",
+    "front": [
+     15,
+     61
+    ],
+    "reachable": true
+   },
+   {
+    "id": "hy_house_h3",
+    "facing": "E",
+    "front": [
+     34,
+     61
+    ],
+    "reachable": true
+   },
+   {
+    "id": "hy_leather",
+    "facing": "E",
+    "front": [
+     56,
+     61
+    ],
+    "reachable": true
+   },
+   {
+    "id": "hy_house_h6",
+    "facing": "E",
+    "front": [
+     74,
+     61
+    ],
+    "reachable": true
+   }
+  ]
+ },
+ "gather_zones": [
+  {
+   "id": "gather_zone_1",
+   "name": "採集點擺位帶",
+   "c0": 2,
+   "r0": 76,
+   "w": 32,
+   "d": 18,
+   "status": "定版（mumi 11:42）",
+   "source": "scale-eval/GATHER-proposal.md、ALIGN-v2 §16；ask-ta-gather.txt",
+   "gather_points": [
+    {
+     "id": "hy_g_tree_old",
+     "kind": "tree",
+     "name": "老樹",
+     "footprint": {
+      "c0": 6,
+      "r0": 79,
+      "w": 2,
+      "d": 2
+     },
+     "approach": [
+      7,
+      81
+     ],
+     "facing": "S",
+     "blocks_move": true,
+     "castShadow": true,
+     "height": 2.6
+    },
+    {
+     "id": "hy_g_tree_2",
+     "kind": "tree",
+     "name": "樹",
+     "footprint": {
+      "c0": 16,
+      "r0": 84,
+      "w": 2,
+      "d": 2
+     },
+     "approach": [
+      17,
+      86
+     ],
+     "facing": "S",
+     "blocks_move": true,
+     "castShadow": true,
+     "height": 2.6
+    },
+    {
+     "id": "hy_g_tree_3",
+     "kind": "tree",
+     "name": "樹",
+     "footprint": {
+      "c0": 9,
+      "r0": 89,
+      "w": 2,
+      "d": 2
+     },
+     "approach": [
+      10,
+      91
+     ],
+     "facing": "S",
+     "blocks_move": true,
+     "castShadow": true,
+     "height": 2.6
+    },
+    {
+     "id": "hy_g_herb_1",
+     "kind": "herb",
+     "name": "藥叢",
+     "footprint": {
+      "c0": 22,
+      "r0": 78,
+      "w": 1,
+      "d": 1
+     },
+     "approach": [
+      22,
+      79
+     ],
+     "facing": "S",
+     "blocks_move": false,
+     "castShadow": false,
+     "height": 0.3
+    },
+    {
+     "id": "hy_g_herb_2",
+     "kind": "herb",
+     "name": "藥叢",
+     "footprint": {
+      "c0": 26,
+      "r0": 86,
+      "w": 1,
+      "d": 1
+     },
+     "approach": [
+      26,
+      87
+     ],
+     "facing": "S",
+     "blocks_move": false,
+     "castShadow": false,
+     "height": 0.3
+    },
+    {
+     "id": "hy_g_stone_1",
+     "kind": "rock",
+     "name": "石",
+     "footprint": {
+      "c0": 29,
+      "r0": 81,
+      "w": 1,
+      "d": 1
+     },
+     "approach": [
+      29,
+      82
+     ],
+     "facing": "S",
+     "blocks_move": true,
+     "castShadow": true,
+     "height": 0.5
+    },
+    {
+     "id": "hy_g_wood_1",
+     "kind": "brush",
+     "name": "枯枝",
+     "footprint": {
+      "c0": 5,
+      "r0": 84,
+      "w": 1,
+      "d": 1
+     },
+     "approach": [
+      5,
+      85
+     ],
+     "facing": "S",
+     "blocks_move": false,
+     "castShadow": false,
+     "height": 0.3
+    },
+    {
+     "id": "hy_g_wood_2",
+     "kind": "brush",
+     "name": "枯枝",
+     "footprint": {
+      "c0": 20,
+      "r0": 90,
+      "w": 1,
+      "d": 1
+     },
+     "approach": [
+      20,
+      91
+     ],
+     "facing": "S",
+     "blocks_move": false,
+     "castShadow": false,
+     "height": 0.3
+    }
+   ]
+  }
+ ],
+ "dyn_bases": [
+  {
+   "id": "dyn_base_huiyao",
+   "name": "動態點空地",
+   "c0": 50,
+   "r0": 89,
+   "w": 6,
+   "d": 6,
+   "r": 2.7,
+   "src": "stage3d_dynsite.js:27（BASES.huiyao.clear r 2.6）"
+  }
+ ],
+ "shadow": {
+  "casters": [
+   {
+    "id": "hy_market",
+    "kind": "building",
+    "castShadow": true,
+    "box": [
+     5,
+     23,
+     10,
+     8
+    ],
+    "y0": 0.0,
+    "y1": 3.91
+   },
+   {
+    "id": "hy_board",
+    "kind": "building",
+    "castShadow": true,
+    "box": [
+     22,
+     23,
+     12,
+     8
+    ],
+    "y0": 0.0,
+    "y1": 3.91
+   },
+   {
+    "id": "hy_house_h2",
+    "kind": "building",
+    "castShadow": true,
+    "box": [
+     44,
+     24,
+     10,
+     7
+    ],
+    "y0": 0.0,
+    "y1": 3.91
+   },
+   {
+    "id": "hy_inn",
+    "kind": "building",
+    "castShadow": true,
+    "box": [
+     63,
+     21,
+     12,
+     10
+    ],
+    "y0": 0.0,
+    "y1": 6.52
+   },
+   {
+    "id": "hy_shrine",
+    "kind": "building",
+    "castShadow": true,
+    "box": [
+     5,
+     38,
+     8,
+     6
+    ],
+    "y0": 0.54,
+    "y1": 4.45
+   },
+   {
+    "id": "hy_relief",
+    "kind": "building",
+    "castShadow": true,
+    "box": [
+     5,
+     46,
+     8,
+     6
+    ],
+    "y0": 0.0,
+    "y1": 3.91
+   },
+   {
+    "id": "hy_apoth",
+    "kind": "building",
+    "castShadow": true,
+    "box": [
+     22,
+     44,
+     10,
+     8
+    ],
+    "y0": 0.0,
+    "y1": 3.91
+   },
+   {
+    "id": "hy_house_h4",
+    "kind": "building",
+    "castShadow": true,
+    "box": [
+     44,
+     45,
+     10,
+     7
+    ],
+    "y0": 0.0,
+    "y1": 3.91
+   },
+   {
+    "id": "hy_smith",
+    "kind": "building",
+    "castShadow": true,
+    "box": [
+     63,
+     38,
+     12,
+     10
+    ],
+    "y0": 0.0,
+    "y1": 3.91
+   },
+   {
+    "id": "hy_house_h1",
+    "kind": "building",
+    "castShadow": true,
+    "box": [
+     5,
+     58,
+     10,
+     7
+    ],
+    "y0": 0.0,
+    "y1": 3.91
+   },
+   {
+    "id": "hy_house_h3",
+    "kind": "building",
+    "castShadow": true,
+    "box": [
+     24,
+     58,
+     10,
+     7
+    ],
+    "y0": 0.0,
+    "y1": 3.91
+   },
+   {
+    "id": "hy_leather",
+    "kind": "building",
+    "castShadow": true,
+    "box": [
+     48,
+     58,
+     8,
+     6
+    ],
+    "y0": 0.0,
+    "y1": 3.91
+   },
+   {
+    "id": "hy_house_h6",
+    "kind": "building",
+    "castShadow": true,
+    "box": [
+     64,
+     58,
+     10,
+     7
+    ],
+    "y0": 0.0,
+    "y1": 3.91
+   },
+   {
+    "id": "hut_gd12",
+    "kind": "shack",
+    "castShadow": true,
+    "box": [
+     9,
+     2,
+     4,
+     5
+    ],
+    "y0": 1.08,
+    "y1": 3.88
+   },
+   {
+    "id": "hut_gd12_stall",
+    "kind": "shack",
+    "castShadow": true,
+    "box": [
+     2,
+     2,
+     4,
+     5
+    ],
+    "y0": 1.08,
+    "y1": 3.88
+   },
+   {
+    "id": "kiln_1",
+    "kind": "kiln",
+    "castShadow": true,
+    "box": [
+     20,
+     3,
+     5,
+     4
+    ],
+    "y0": 1.08,
+    "y1": 2.68
+   },
+   {
+    "id": "kiln_2",
+    "kind": "kiln",
+    "castShadow": true,
+    "box": [
+     44,
+     3,
+     5,
+     4
+    ],
+    "y0": 1.08,
+    "y1": 2.68
+   },
+   {
+    "id": "kiln_3",
+    "kind": "kiln",
+    "castShadow": true,
+    "box": [
+     62,
+     2,
+     4,
+     5
+    ],
+    "y0": 1.08,
+    "y1": 2.68
+   },
+   {
+    "id": "ashheap_1",
+    "kind": "ashheap",
+    "castShadow": true,
+    "box": [
+     27,
+     4,
+     2,
+     2
+    ],
+    "y0": 1.08,
+    "y1": 1.8800000000000001
+   },
+   {
+    "id": "ashheap_2",
+    "kind": "ashheap",
+    "castShadow": true,
+    "box": [
+     51,
+     4,
+     2,
+     2
+    ],
+    "y0": 1.08,
+    "y1": 1.8800000000000001
+   },
+   {
+    "id": "ashheap_3",
+    "kind": "ashheap",
+    "castShadow": true,
+    "box": [
+     68,
+     4,
+     2,
+     2
+    ],
+    "y0": 1.08,
+    "y1": 1.8800000000000001
+   },
+   {
+    "id": "woodpile_1",
+    "kind": "woodpile",
+    "castShadow": false,
+    "box": [
+     20,
+     8,
+     2,
+     1
+    ],
+    "y0": 1.08,
+    "y1": 1.6800000000000002
+   },
+   {
+    "id": "woodpile_2",
+    "kind": "woodpile",
+    "castShadow": false,
+    "box": [
+     44,
+     8,
+     2,
+     1
+    ],
+    "y0": 1.08,
+    "y1": 1.6800000000000002
+   },
+   {
+    "id": "woodpile_3",
+    "kind": "woodpile",
+    "castShadow": false,
+    "box": [
+     62,
+     8,
+     2,
+     1
+    ],
+    "y0": 1.08,
+    "y1": 1.6800000000000002
+   },
+   {
+    "id": "cart",
+    "kind": "cart",
+    "castShadow": false,
+    "box": [
+     55,
+     9,
+     2,
+     1
+    ],
+    "y0": 1.08,
+    "y1": 1.98
+   },
+   {
+    "id": "forgeshed",
+    "kind": "forgeshed",
+    "castShadow": true,
+    "box": [
+     72,
+     49,
+     3,
+     3
+    ],
+    "y0": 0.0,
+    "y1": 2.4
+   },
+   {
+    "id": "well",
+    "kind": "well",
+    "castShadow": false,
+    "box": [
+     34,
+     39,
+     3,
+     3
+    ],
+    "y0": 0.0,
+    "y1": 0.9
+   },
+   {
+    "id": "notice_board",
+    "kind": "standee",
+    "castShadow": false,
+    "box": [
+     31,
+     36,
+     2,
+     1
+    ],
+    "y0": 0.0,
+    "y1": 1.6
+   },
+   {
+    "id": "paifang",
+    "kind": "gate",
+    "castShadow": true,
+    "box": [
+     38,
+     70,
+     3,
+     2
+    ],
+    "y0": 0.0,
+    "y1": 3.2
+   },
+   {
+    "id": "taxbooth",
+    "kind": "booth",
+    "castShadow": true,
+    "box": [
+     69,
+     82,
+     3,
+     3
+    ],
+    "y0": 0.0,
+    "y1": 2.8
+   },
+   {
+    "id": "tax_barrier",
+    "kind": "barrier",
+    "castShadow": true,
+    "box": [
+     74,
+     85,
+     1,
+     3
+    ],
+    "y0": 0.0,
+    "y1": 1.0
+   },
+   {
+    "id": "decor_tree_1",
+    "kind": "tree",
+    "castShadow": true,
+    "box": [
+     43,
+     76,
+     1,
+     1
+    ],
+    "y0": 0.0,
+    "y1": 2.6
+   },
+   {
+    "id": "decor_tree_2",
+    "kind": "tree",
+    "castShadow": true,
+    "box": [
+     63,
+     81,
+     1,
+     1
+    ],
+    "y0": 0.0,
+    "y1": 2.6
+   },
+   {
+    "id": "decor_tree_3",
+    "kind": "tree",
+    "castShadow": true,
+    "box": [
+     34,
+     88,
+     1,
+     1
+    ],
+    "y0": 0.0,
+    "y1": 2.6
+   },
+   {
+    "id": "decor_deadtree_1",
+    "kind": "deadtree",
+    "castShadow": true,
+    "box": [
+     46,
+     83,
+     1,
+     1
+    ],
+    "y0": 0.0,
+    "y1": 2.2
+   },
+   {
+    "id": "decor_deadtree_2",
+    "kind": "deadtree",
+    "castShadow": true,
+    "box": [
+     59,
+     90,
+     1,
+     1
+    ],
+    "y0": 0.0,
+    "y1": 2.2
+   },
+   {
+    "id": "decor_rock_1",
+    "kind": "rock",
+    "castShadow": true,
+    "box": [
+     43,
+     88,
+     2,
+     1
+    ],
+    "y0": 0.0,
+    "y1": 0.5
+   },
+   {
+    "id": "decor_rock_2",
+    "kind": "rock",
+    "castShadow": true,
+    "box": [
+     58,
+     84,
+     1,
+     1
+    ],
+    "y0": 0.0,
+    "y1": 0.4
+   },
+   {
+    "id": "decor_tuft_1",
+    "kind": "tuft",
+    "castShadow": false,
+    "box": [
+     41,
+     81,
+     1,
+     1
+    ],
+    "y0": 0.0,
+    "y1": 0.3
+   },
+   {
+    "id": "decor_tuft_2",
+    "kind": "tuft",
+    "castShadow": false,
+    "box": [
+     53,
+     82,
+     1,
+     1
+    ],
+    "y0": 0.0,
+    "y1": 0.3
+   },
+   {
+    "id": "decor_tuft_3",
+    "kind": "tuft",
+    "castShadow": false,
+    "box": [
+     68,
+     78,
+     1,
+     1
+    ],
+    "y0": 0.0,
+    "y1": 0.3
+   },
+   {
+    "id": "decor_tuft_4",
+    "kind": "tuft",
+    "castShadow": false,
+    "box": [
+     47,
+     83,
+     1,
+     1
+    ],
+    "y0": 0.0,
+    "y1": 0.3
+   },
+   {
+    "id": "decor_tuft_5",
+    "kind": "tuft",
+    "castShadow": false,
+    "box": [
+     32,
+     75,
+     1,
+     1
+    ],
+    "y0": 0.0,
+    "y1": 0.3
+   },
+   {
+    "id": "decor_tuft_6",
+    "kind": "tuft",
+    "castShadow": false,
+    "box": [
+     57,
+     88,
+     1,
+     1
+    ],
+    "y0": 0.0,
+    "y1": 0.3
+   },
+   {
+    "id": "decor_tuft_7",
+    "kind": "tuft",
+    "castShadow": false,
+    "box": [
+     61,
+     89,
+     1,
+     1
+    ],
+    "y0": 0.0,
+    "y1": 0.3
+   },
+   {
+    "id": "hy_g_tree_old",
+    "kind": "tree",
+    "castShadow": true,
+    "box": [
+     6,
+     79,
+     2,
+     2
+    ],
+    "y0": 0.0,
+    "y1": 2.6
+   },
+   {
+    "id": "hy_g_tree_2",
+    "kind": "tree",
+    "castShadow": true,
+    "box": [
+     16,
+     84,
+     2,
+     2
+    ],
+    "y0": 0.0,
+    "y1": 2.6
+   },
+   {
+    "id": "hy_g_tree_3",
+    "kind": "tree",
+    "castShadow": true,
+    "box": [
+     9,
+     89,
+     2,
+     2
+    ],
+    "y0": 0.0,
+    "y1": 2.6
+   },
+   {
+    "id": "hy_g_herb_1",
+    "kind": "herb",
+    "castShadow": false,
+    "box": [
+     22,
+     78,
+     1,
+     1
+    ],
+    "y0": 0.0,
+    "y1": 0.3
+   },
+   {
+    "id": "hy_g_herb_2",
+    "kind": "herb",
+    "castShadow": false,
+    "box": [
+     26,
+     86,
+     1,
+     1
+    ],
+    "y0": 0.0,
+    "y1": 0.3
+   },
+   {
+    "id": "hy_g_stone_1",
+    "kind": "rock",
+    "castShadow": true,
+    "box": [
+     29,
+     81,
+     1,
+     1
+    ],
+    "y0": 0.0,
+    "y1": 0.5
+   },
+   {
+    "id": "hy_g_wood_1",
+    "kind": "brush",
+    "castShadow": false,
+    "box": [
+     5,
+     84,
+     1,
+     1
+    ],
+    "y0": 0.0,
+    "y1": 0.3
+   },
+   {
+    "id": "hy_g_wood_2",
+    "kind": "brush",
+    "castShadow": false,
+    "box": [
+     20,
+     90,
+     1,
+     1
+    ],
+    "y0": 0.0,
+    "y1": 0.3
+   },
+   {
+    "id": "T1",
+    "kind": "terrace_cliff",
+    "castShadow": true,
+    "box": [
+     0,
+     0,
+     80,
+     13
+    ],
+    "y0": 0,
+    "y1": 1.08
+   },
+   {
+    "id": "T2",
+    "kind": "terrace",
+    "castShadow": true,
+    "box": [
+     5,
+     38,
+     8,
+     6
+    ],
+    "y0": 0,
+    "y1": 0.54
+   },
+   {
+    "id": "fences",
+    "kind": "fence",
+    "castShadow": true,
+    "box": [
+     0,
+     14,
+     80,
+     60
+    ],
+    "y0": 0,
+    "y1": 1.25,
+    "note": "柵沿外框"
+   }
+  ],
+  "mode": "single 2048² static, one fixed square frustum for all 4 phases (mumi: 採集區樹石投影 → 全圖涵蓋)",
+  "light_distance": 70,
+  "frustum_half": 65,
+  "left": -65,
+  "right": 65,
+  "top": 65,
+  "bottom": -65,
+  "near": 1,
+  "far": 122,
+  "per_phase": {
+   "dawn": {
+    "half_x": 61.8,
+    "half_y": 35.6,
+    "near": 17.0,
+    "far": 119.8
+   },
+   "day": {
+    "half_x": 61.8,
+    "half_y": 45.8,
+    "near": 24.2,
+    "far": 111.2
+   },
+   "dusk": {
+    "half_x": 61.8,
+    "half_y": 35.6,
+    "near": 17.0,
+    "far": 119.8
+   },
+   "night": {
+    "half_x": 64.7,
+    "half_y": 59.4,
+    "near": 28.4,
+    "far": 106.1
+   }
+  },
+  "texel_per_unit": 15.8,
+  "texel_size_units": 0.0635,
+  "bias_scale_vs_current": 2.5,
+  "bias": -0.003,
+  "normalBias": 0.1,
+  "current": {
+   "frustum_half": 26,
+   "texel_per_unit": 39.4,
+   "bias": -0.0012,
+   "normalBias": 0.04,
+   "src": "js/ui_local3d.js:783–784"
+  },
+  "status": "bias／normalBias 為等比推估，要截圖重驗接縫漏光與影子浮起",
+  "texel_unchanged": true
+ },
+ "heightmap": [
+  "22222222222222222222222222222222222222222222222222222222222222222222222222222222",
+  "22222222222222222222222222222222222222222222222222222222222222222222222222222222",
+  "22222222222222222222222222222222222222222222222222222222222222222222222222222222",
+  "22222222222222222222222222222222222222222222222222222222222222222222222222222222",
+  "22222222222222222222222222222222222222222222222222222222222222222222222222222222",
+  "22222222222222222222222222222222222222222222222222222222222222222222222222222222",
+  "22222222222222222222222222222222222222222222222222222222222222222222222222222222",
+  "22222222222222222222222222222222222222222222222222222222222222222222222222222222",
+  "22222222222222222222222222222222222222222222222222222222222222222222222222222222",
+  "22222222222222222222222222222222222222222222222222222222222222222222222222222222",
+  "22222222222222222222222222222222222222222222222222222222222222222222222222222222",
+  "22222222222222222222222222222222222222222222222222222222222222222222222222222222",
+  "22222222sss222222222222222222222222222sss222222222222222222222222222222222222222",
+  "22222222sss222222222222222222222222222sss222222222222222222222222222222222222222",
+  "00000000sss000000000000000000000000000sss000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000111111110000000000000000000000000000000000000000000000000000000000000000000",
+  "00000111111110000000000000000000000000000000000000000000000000000000000000000000",
+  "0000011111111s000000000000000000000000000000000000000000000000000000000000000000",
+  "0000011111111s000000000000000000000000000000000000000000000000000000000000000000",
+  "0000011111111s000000000000000000000000000000000000000000000000000000000000000000",
+  "00000111111110000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000"
+ ],
+ "occupancy": [
+  "................................................................................",
+  "................................................................................",
+  "..BBBB...BBBB.................................................pppp..............",
+  "..BBBB...BBBB.......ppppp...................ppppp.............pppp..............",
+  "..BBBB...BBBB.......ppppp..pp...............ppppp..pp.........pppp..pp..........",
+  "..BBBB...BBBB.......ppppp..pp...............ppppp..pp.........pppp..pp..........",
+  "..BBBB...BBBB.......ppppp...................ppppp.............pppp..............",
+  "................................................................................",
+  "....................pp......................pp................pp................",
+  ".......................................................pp.......................",
+  "................................................................................",
+  "................................................................................",
+  "........sss...........................sss.......................................",
+  "eeeeeeeessseeeeeeeeeeeeeeeeeeeeeeeeeeessseeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "ffffffffsssfffffffffffffffffffffffffffsssfffffffffffffffffffffffffffffffffffffff",
+  "f..............................................................................f",
+  "f..............................................................................f",
+  "f..............................................................................f",
+  "f..............................................................................f",
+  "f..............................................................................f",
+  "f..............................................................................f",
+  "f..............................................................BBBBBBBBBBBB....f",
+  "f..............................................................BBBBBBBBBBBB....f",
+  "f....AAAAAAAAAA.......BBBBBBBBBBBB.............................BBBBBBBBBBBB....f",
+  "f....AAAAAAAAAA.......BBBBBBBBBBBB..........AAAAAAAAAA.........BBBBBBBBBBBB....f",
+  "f....AAAAAAAAAA.......BBBBBBBBBBBB..........AAAAAAAAAA.........BBBBBBBBBBBB....f",
+  "f....AAAAAAAAAA.......BBBBBBBBBBBB..........AAAAAAAAAA.........BBBBBBBBBBBB....f",
+  "f....AAAAAAAAAA.......BBBBBBBBBBBB..........AAAAAAAAAA.........BBBBBBBBBBBB....f",
+  "f....AAAAAAAAAA.......BBBBBBBBBBBB..........AAAAAAAAAA.........BBBBBBBBBBBB....f",
+  "f....AAAAAAAAAA.......BBBBBBBBBBBB..........AAAAAAAAAA.........BBBBBBBBBBBB....f",
+  "f....AAAAAAAAAA.......BBBBBBBBBBBB..........AAAAAAAAAA.........BBBBBBBBBBBB....f",
+  "f..............................................................................f",
+  "f..............................................................................f",
+  "f..............................................................................f",
+  "f..............................................................................f",
+  "f..............................................................................f",
+  "f..............................pp..............................................f",
+  "f..............................................................................f",
+  "f....AAAAAAAA..................................................AAAAAAAAAAAA....f",
+  "f....AAAAAAAA.....................ppp..........................AAAAAAAAAAAA....f",
+  "f....AAAAAAAAs....................ppp..........................AAAAAAAAAAAA....f",
+  "f....AAAAAAAAs....................ppp..........................AAAAAAAAAAAA....f",
+  "f....AAAAAAAAs.................................................AAAAAAAAAAAA....f",
+  "f....AAAAAAAA..................................................AAAAAAAAAAAA....f",
+  "f.....................AAAAAAAAAA...............................AAAAAAAAAAAA....f",
+  "f.....................AAAAAAAAAA............AAAAAAAAAA.........AAAAAAAAAAAA....f",
+  "f....AAAAAAAA.........AAAAAAAAAA............AAAAAAAAAA.........AAAAAAAAAAAA....f",
+  "f....AAAAAAAA.........AAAAAAAAAA............AAAAAAAAAA.........AAAAAAAAAAAA....f",
+  "f....AAAAAAAA.........AAAAAAAAAA............AAAAAAAAAA.........................f",
+  "f....AAAAAAAA.........AAAAAAAAAA............AAAAAAAAAA..................ppp....f",
+  "f....AAAAAAAA.........AAAAAAAAAA............AAAAAAAAAA..................ppp....f",
+  "f....AAAAAAAA.........AAAAAAAAAA............AAAAAAAAAA..................ppp....f",
+  "f..............................................................................f",
+  "f..............................................................................f",
+  "f..............................................................................f",
+  "f..............................................................................f",
+  "f..............................................................................f",
+  "f..............................................................................f",
+  "f....AAAAAAAAAA.........AAAAAAAAAA..............AAAAAAAA........AAAAAAAAAA.....f",
+  "f....AAAAAAAAAA.........AAAAAAAAAA..............AAAAAAAA........AAAAAAAAAA.....f",
+  "f....AAAAAAAAAA.........AAAAAAAAAA..............AAAAAAAA........AAAAAAAAAA.....f",
+  "f....AAAAAAAAAA.........AAAAAAAAAA..............AAAAAAAA........AAAAAAAAAA.....f",
+  "f....AAAAAAAAAA.........AAAAAAAAAA..............AAAAAAAA........AAAAAAAAAA.....f",
+  "f....AAAAAAAAAA.........AAAAAAAAAA..............AAAAAAAA........AAAAAAAAAA.....f",
+  "f....AAAAAAAAAA.........AAAAAAAAAA..............................AAAAAAAAAA.....f",
+  "f..............................................................................f",
+  "f..............................................................................f",
+  "f..............................................................................f",
+  "f..............................................................................f",
+  "f..............................................................................f",
+  "f..............................................................................f",
+  "f..............................................................................f",
+  "f..............................................................................f",
+  "ffffffffffffffffffffffffffffffffffffff...fffffffffffffffffffffffffffffffffffffff",
+  "................................................................................",
+  "................................................................................",
+  "...........................................p....................................",
+  "................................................................................",
+  "................................................................................",
+  "......pp........................................................................",
+  "......pp........................................................................",
+  ".............................p.................................p................",
+  ".....................................................................ppp........",
+  "..............................................p......................ppp........",
+  "................pp........................................p..........ppp........",
+  "................pp........................................................txxxxx",
+  "..........................................................................txxxxx",
+  "..........................................................................txxxxx",
+  "..................................p........pp...................................",
+  ".........pp.....................................................................",
+  ".........pp................................................p....................",
+  "................................................................................",
+  "................................................................................",
+  "................................................................................",
+  "................................................................................",
+  "................................................................................"
+ ],
+ "occupancy_legend": {
+  ".": "可走地面",
+  "A": "A 型建築（不可走）",
+  "B": "B 型建築／棚屋（不可走）",
+  "p": "物件擋走",
+  "f": "木柵",
+  "s": "石階（可走）",
+  "e": "台地坡邊（不可走）",
+  "t": "換場景觸發格（稅卡橫木）",
+  "x": "不可走景（官道外段）"
+ },
+ "move_rule": "相鄰兩格高度不同且都不是石階 → 不可通行（崖面）；石階格可與兩側任一級相通；heightmap 的 s＝石階",
+ "night_lit": [
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000010000000000000",
+  "00000000000001000000000000000000000000000000000000000000000000000010000000000000",
+  "00011111011111000001111111000000000000000001111111000000000001111111000000000000",
+  "00011111111111100000001110000000000000000000001110000000000000001110000000000000",
+  "00111111111111000000111110000000000000000000111110000000000000111110000000000000",
+  "00011111011111000000001000000000000000000000001000000000000000001000000000000000",
+  "00011111000100000000000000000000000000000000000000000000000000000000000000000000",
+  "00000100010000000000000000000000000000010000000000000000000000000000000000000000",
+  "00000000111000000000000000000000000000111000000000000000000000000000000000000000",
+  "00000000111000000000000000000000000000111000000000000000000000000000000000000000",
+  "01111011111110001111100000000000000011111110000000000000011111000000000000011110",
+  "01111101111100011111110000000000000001111100000000000000111111100000000000111110",
+  "01111001111100001111100000000000000001111100000000000000011111000000000000011110",
+  "01111000010000001111100000000000000000010000000000000000011111000000000000011110",
+  "00100000000000000010000000000000000000000000000000000000000100000000000000000100",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00100000011111000010000000111110000000010000000000000000000100000111110000000100",
+  "01111000111111101111100000111110000001111100000000000000011111000111110000011110",
+  "01111000011111001111100001111111000001111100000000000000011111001111111000011110",
+  "01111100011111011111110000111110000011111110000000000000111111100111110000111110",
+  "01111000000100001111100000111110000001111100000000000001111111000111110000011110",
+  "01111000000000001111100000001000000001111100000000000011111111000001000000011110",
+  "00100000000000000010000000000111110001010000010000000001110100000000000000000100",
+  "00000000000000010000000000000111110111110001111100000000100000000000000000000000",
+  "00000000000001111100000000001111110001110001111100000000000000000000000000000000",
+  "00000000000001111100000000000111110001111011111110000000000000000000000000000000",
+  "00000000000001111110000000000111110001110001111100000000000000000000000000000000",
+  "00000000000001111100000000000001000111110001111100000000000000000000000000000100",
+  "00000000000001111100000000000000001111100000010000000000000000000000000000011110",
+  "00000000000000010000000000000000000111000000000000000000000000000000000000011110",
+  "00000000000001000000000000000000001010000000000000000000000000000000000000011110",
+  "00000000000001110000000000000000111110000000000000000000000000000000000000011110",
+  "00000000000001110000000000000000111110000000000000000000000000000000000000011110",
+  "00000000000001111000000000000000111111000000000000000000000000000111110000000100",
+  "00000000000001110000000000000000111110000000000000000000000000001111111000000000",
+  "00000000000001110000000000000000111110000000000000000000000000000111110100010000",
+  "00100000000001000010000000000000001000010000000000000000000100000111110100010000",
+  "01111000000000001111100000000000000001111100000000000000011111000001001111111000",
+  "01111000000000001111100000000000000001111100000000000000011111000000000111110000",
+  "01111100000000011111110000000000000011111110000000000000111111100000000111110000",
+  "01111000000000001111100000000000000001111100000000000000011111000000000001000000",
+  "01111000000000001111100000000000000001111100000000000000011111000000000000000000",
+  "00100000000000000010000000000000000000010000000000000000100100000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000111000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000111000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000111100000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000111000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000111000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000100000000000000000000000",
+  "00100000000000000010000000000000000000000000000000000000000100000000000000000100",
+  "01111000000000001111100000000111110000000000000000000000011111000000000000011110",
+  "01111000000000001111100000000111110000000000000000000000011111000000000000011110",
+  "01111100000000011111110000001111111000000000000000000000111111100000000000111110",
+  "01111000000000001111100000000111110000000010000000000000011111000000000000011110",
+  "01111000000000001111100000000111110000010111000000000000011111000000000000011110",
+  "00100000000000000010000000000001000001111111100000000000000100000000000000000100",
+  "00000000000000000000000000000000000001111111000000000000000000000000000000000000",
+  "00000000000000000000000000000000000011111110000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000111000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000001111100000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000010000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000010000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000001111100000000000000000000000000000000000000",
+  "00000000000000000000000000000000000001111100000000000000000000000000000000000000",
+  "00000000000000000000000000000000000011111110000000000000000000000000000000000000",
+  "00000000000000000000000000000000010001111100000000000000000000000000000000000000",
+  "00000000000000000000000000000001111101111100000000000000000000000000000000000000",
+  "00000000000000000000000000000001111100010000000000000000000000000000000000000000",
+  "00000000000000000000000000000011111110000000000000001000000010000000100010000000",
+  "00000000000000000000000000000001111100000000000000111110000111100000100010000000",
+  "00000000000000000000000000000001111100000000000000111110001111100001111111000000",
+  "00000000000000000000000000000000010000000000000001111111011111110000111110000000",
+  "00000000000000000000000000000000000000000000000000111110001111100000111110000000",
+  "00000000000000000000000000000000000000000000000000111110001111100011111000000000",
+  "00000000000000000000000000000000000000000000000000001000000010000011111000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000111111100000000",
+  "00000000000000000000000000000000000000000000000000000000000000000011111000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000011111000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000100000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000000000000"
+ ],
+ "ground_slots": {
+  ".": "earth",
+  "m": "road",
+  "l": "lane",
+  "p": "plaza"
+ },
+ "ground_material": [
+  "................................................................................",
+  "................................................................................",
+  "................................................................................",
+  "................................................................................",
+  "................................................................................",
+  "................................................................................",
+  "................................................................................",
+  "................................................................................",
+  "................................................................................",
+  "................................................................................",
+  "................................................................................",
+  "................................................................................",
+  "................................................................................",
+  "................................................................................",
+  "................................................................................",
+  ".llmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmll.",
+  ".llmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmll.",
+  ".llmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmll.",
+  ".ll..............mmm......................................mmm................ll.",
+  ".ll..............mmm......................................mmm................ll.",
+  ".ll..............mmm......................................mmm................ll.",
+  ".ll..............mmm......................................mmm................ll.",
+  ".ll..............mmm......................................mmm................ll.",
+  ".ll..............mmm......................................mmm................ll.",
+  ".ll..............mmm......................................mmm................ll.",
+  ".ll..............mmm......................................mmm................ll.",
+  ".ll..............mmm......................................mmm................ll.",
+  ".ll..............mmm......................................mmm................ll.",
+  ".ll..............mmm......................................mmm................ll.",
+  ".ll..............mmm......................................mmm................ll.",
+  ".ll..............mmm......................................mmm................ll.",
+  ".ll..............mmm......................................mmm................ll.",
+  ".ll..............mmm......................................mmm................ll.",
+  ".llmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmll.",
+  ".llmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmll.",
+  ".llmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmll.",
+  ".ll..............mmm..........ppppppppppppppppppp.........mmm................ll.",
+  ".ll..............mmm..........ppppppppppppppppppp.........mmm................ll.",
+  ".ll..............mmm..........ppppppppppppppppppp.........mmm................ll.",
+  ".ll..............mmm..........ppppppppppppppppppp.........mmm................ll.",
+  ".ll..............mmm..........ppppppppppppppppppp.........mmm................ll.",
+  ".ll..............mmm..........ppppppppppppppppppp.........mmm................ll.",
+  ".ll..............mmm..........ppppppppppppppppppp.........mmm................ll.",
+  ".ll..............mmm..........ppppppppppppppppppp.........mmm................ll.",
+  ".ll..............mmm..................mmm.................mmm................ll.",
+  ".ll..............mmm..................mmm.................mmm................ll.",
+  ".ll..............mmm..................mmm.................mmm................ll.",
+  ".ll..............mmm..................mmm.................mmm................ll.",
+  ".ll..............mmm..................mmm.................mmm................ll.",
+  ".ll..............mmm..................mmm.................mmm................ll.",
+  ".ll..............mmm..................mmm.................mmm................ll.",
+  ".ll..............mmm..................mmm.................mmm................ll.",
+  ".ll..............mmm..................mmm.................mmm................ll.",
+  ".ll..............mmm..................mmm.................mmm................ll.",
+  ".llllllllllllllllmmmllllllllllllllllllmmmlllllllllllllllllmmmllllllllllllllllll.",
+  ".llllllllllllllllmmmllllllllllllllllllmmmlllllllllllllllllmmmllllllllllllllllll.",
+  ".ll..............mmm..................mmm.................mmm................ll.",
+  ".ll..............mmm..................mmm.................mmm................ll.",
+  ".ll..............mmm..................mmm.................mmm................ll.",
+  ".ll..............mmm..................mmm.................mmm................ll.",
+  ".ll..............mmm..................mmm.................mmm................ll.",
+  ".ll..............mmm..................mmm.................mmm................ll.",
+  ".ll..............mmm..................mmm.................mmm................ll.",
+  ".ll..............mmm..................mmm.................mmm................ll.",
+  ".ll..............mmm..................mmm.................mmm................ll.",
+  ".ll..............mmm..................mmm.................mmm................ll.",
+  ".ll..............mmm..................mmm.................mmm................ll.",
+  ".llllllllllllllllmmmllllllllllllllllllmmmlllllllllllllllllmmmllllllllllllllllll.",
+  ".llllllllllllllllmmmllllllllllllllllllmmmlllllllllllllllllmmmllllllllllllllllll.",
+  ".ll..............mmm..................mmm.................mmm................ll.",
+  ".ll..............mmm..................mmm.................mmm................ll.",
+  ".ll..............mmm..................mmm.................mmm................ll.",
+  "......................................mmm.......................................",
+  "................................................................................",
+  "......................................mmm.......................................",
+  "......................................mmm.......................................",
+  "......................................mmm.......................................",
+  "......................................mmm.......................................",
+  "......................................mmm.......................................",
+  "......................................mmm.......................................",
+  "......................................mmm.......................................",
+  "......................................mmm.......................................",
+  "......................................mmm.......................................",
+  "......................................mmm.......................................",
+  "......................................mmm.......................................",
+  "......................................mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm.mmmmm",
+  "......................................mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm.mmmmm",
+  "......................................mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm.mmmmm",
+  "................................................................................",
+  "................................................................................",
+  "................................................................................",
+  "................................................................................",
+  "................................................................................",
+  "................................................................................",
+  "................................................................................",
+  "................................................................................"
+ ],
+ "ground_material_legend": {
+  ".": "地皮 ground",
+  "m": "街／官道 street",
+  "l": "巷 lane",
+  "p": "廣場 plaza"
+ },
+ "camera_clamp": {
+  "view_radius_cells": 14.35,
+  "ground": {
+   "c0": -8,
+   "r0": -8,
+   "w": 96,
+   "d": 112
+  },
+  "target_c": [
+   6.35,
+   73.65
+  ],
+  "target_r": [
+   6.35,
+   89.65
+  ],
+  "target_world_x": [
+   -33.65,
+   33.65
+  ],
+  "target_world_z": [
+   -41.65,
+   41.65
+  ]
+ },
+ "material_slots_note": "材質槽名沿用 stage1-params.json material_slots；新增 kind（ashheap、woodpile、cart、tree、deadtree、rock、tuft、herb、brush）沿用 repo 擺件名或採集點種類",
+ "lamp_conflicts": [
+  {
+   "id": "L_APOTH",
+   "from_ad": [
+    33,
+    48
+   ],
+   "to": [
+    34,
+    48
+   ],
+   "reason": "压到 hy_apoth cell_front_out (33,48)；東移 1 格"
+  }
+ ],
+ "pending": {
+  "gather_road_lamp": "已插入 L_GUIDE (33,83)；UIUX 12:21 判定採集帶夜間可讀性不夠。民宅門前 5 盞仍不插。",
+  "house_door_lamps": "民宅門前 5 盞（L_H2/H4/H1/H3/H6）不插",
+  "patrol_revision": "方案 C 已寫入（環線＋東哨）。製作人 11:54 選、雲端已驗；mumi 可推翻。"
+ },
+ "path_notes": {
+  "gate_to_toll_bar": {
+   "from_cell": [
+    39,
+    73
+   ],
+   "to_cell": [
+    74,
+    85
+   ],
+   "manhattan": 47,
+   "bfs_enter_trigger": 47,
+   "old_value_was": 46,
+   "reason": "舊表 46 不是從 (39,74) 起算，而是 reach() 把不可走的觸發格 occupancy t 改量到相鄰可走格 (73,85)（曼哈頓 34+12＝46），少算踩上橫木的 1 格。正確值是踩上最近橫木格 (74,85) 的 4 向步數＝47。進城點↔出生點仍是 46（(39,73)↔(72,86)，33+13）。"
+  }
+ }
+}

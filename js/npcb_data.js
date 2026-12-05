@@ -34,7 +34,7 @@
     seat_px_medic: { intro: 'xuanhu', teach: 'xuanhu', lodge: 'bunk' },
     seat_hy_smith: { intro: 'honglu', teach: 'honglu' },
     seat_dy_smith: { intro: 'honglu' },
-    seat_hy_miner: { intro: 'yaobang' },
+    seat_hy_miner: { intro: 'yaobang', inform: 'rumor' }, // 暫掛，③ 人口系統重新分配：熟人每日多一則免費傳聞（原說書人、乞兒的 inform: 'rumor'）
     seat_hy_lizheng: { inform: 'hunter', vouch: true },
     seat_hy_clerk: { vouch: true },
     seat_dy_gate: { vouch: true, lodge: 'bunk' },
@@ -43,8 +43,6 @@
     seat_hy_inn: { lodge: 'bunk' },
     seat_yz_tea: { inform: 'rumor', lodge: 'nap' },
     seat_hy_shrine: { lodge: 'bunk' },
-    seat_hy_story: { inform: 'rumor' },
-    seat_hy_beggar: { inform: 'rumor' },
   };
   Object.keys(GIVE).forEach((id) => { if (D.SEATS[id]) D.SEATS[id].relGive = GIVE[id]; });
 
@@ -70,7 +68,7 @@
       save: '你救下的是{who}。他說這條命欠你的。',
       credit: '{who}說：「先記帳上，十日內還。」（賒 {n} 兩，第 {due} 日前還）',
       repay: '還了{who}的帳 {n} 兩。',
-      late: '{who}的帳過了期限沒還。他把帳勾了，臉色也變了。',
+      late: '欠{name}的帳沒還，交情變差', lateTier: '欠{name}的帳沒還，交情降為{tier}',   // UIC-T1：B25b／B25a（STRINGS-UI-C）
       lodge: '{who}讓你在他那裡睡了一夜，沒收錢。疲累清零、寒意退盡、生命 +30。',
       nap: '{who}讓你在長凳上歇了兩個小時，沒收錢。疲累 −20。',
       lodgeNo: '{who}看了你一眼：「今晚不方便。」',

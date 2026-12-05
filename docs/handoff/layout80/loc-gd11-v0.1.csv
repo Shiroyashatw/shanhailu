@@ -1,0 +1,5 @@
+﻿key／位置,原文,新文,EN,簡中,類別,理由
+gd11.look／js/sites_data.js:60（GD-11 acts.look text；日誌 js/sites.js:269）,一根橫木、兩個兵。往東沒有路可去，稅兵也懶得起身。,一根橫木、兩個兵，攔在城外官道上。過了卡就上大路，稅兵也懶得起身,"A crossbar and two soldiers block the road out of town. Past it lies the open road; the guards can't be bothered to stand",一根横木、两个兵，拦在城外官道上。过了卡就上大路，税兵也懒得起身,地點文案,對齊 D2：稅卡是城外官道上的實體關口，穿過去回世界地圖。去掉「往東沒有路可去」，不寫死方位。保留「一根橫木、兩個兵」與「稅兵也懶得起身」，不引入「十抽其二」，以免改成第一批就收費。34 字，同類看稅卡文案 17–39 字，未見欄寬上限。句尾不加句號
+gd11.enter_flavor／A6 穿過稅卡進入灰窯（新字串）,（無）,穿過灰礦坡稅卡，灰窯的窯煙從官道那頭浮上來,Past Huikuang Slope Tollgate, kiln smoke from Huiyao drifts up the road,穿过灰矿坡税卡，灰窑的窑烟从官道那头浮上来,進場風味,只寫風味，不提存檔或旅行時間。用已定名灰礦坡稅卡、灰窯、官道。21 字。出場回世界地圖的風味本次不寫
+sys.autosave／A6 進場存檔提示（新顯示；選單既有「每次行動自動存檔」）,（無獨立提示）,已存檔,Saved,已存档,系統字,給 A6 進場顯示，不寫進風味。對齊 Elin 的 Saved 位置，但不套用影響力等未定機制
+sys.travel_time／A6 進場旅行時間（沿用 js/game.js:1395 句式；該全域日誌本次不改）,自{from}出發，經{via}，{t} 小時後抵達{to}。,自{from}出發，經{via}，{t} 小時後抵達{to},"Departed {from} via {via}, arrived at {to} after {t} hours",自{from}出发，经{via}，{t} 小时后抵达{to},系統字,沿用既有趕路結算句，僅去掉句尾句號供進場顯示。佔位符原樣保留。{t} 仍為小時（可小數）。{to} 應為灰窯這張大地圖的節點名，不要寫成灰礦坡稅卡。既有全域日誌含句號，本次不動

@@ -61,7 +61,7 @@ window.SHL_QQ = (function () {
   const crew = () => { const R = S() && S().world && S().world.region; return R ? R.crew : 1; };
   TM.mod('shopHours', (c) => (C.ENTRIES.includes(c.bid) && S() && crew() < 1 ? false : undefined));
 
-  // 門路達成：窩在地圖上出現（照暗路點：聽說了才畫），引導記下「聽說」
+  // 門路達成：窩那邊有人替你引薦（DEV-WILD-a：窩本身一直在地圖上，S.known 改成「被引薦過」），引導記下「聽說」
   function reveal() {
     const s = S(); if (!s || s.dead || !EV.known(F) || s.known[C.DEN]) return;
     s.known[C.DEN] = true;

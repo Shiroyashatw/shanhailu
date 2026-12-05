@@ -1,0 +1,7 @@
+(A) 像素基準：不帶 3e（&art=3&fx=0）灰窯鎮整頁 1280×720；新基準＝main 6b3a9a6 ＋ e943e5d 的 js（不含 stage3d_e3_hint.js、stage3d_e3_town.js；tree 3c2ea2b47adea6e8d14d9837485dc84e024e9a4b）
+時刻 | HEAD 對新基準（差幾 px） | HEAD 對 main（差幾 px）
+dawn（6:00 clear）| 0 | 2192
+day（10:00 clear）| 0 | 20579
+dusk（18:00 clear）| 0 | 21188
+night（22:00 clear）| 0 | 3775
+rain（10:00 rain）| 0 | 9150

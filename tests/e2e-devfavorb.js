@@ -62,7 +62,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     const r = { n }; S.t = (due - 1) * 1440 + 6 * 60; phase('dawn'); r.onDue = !!S.favor.debt.huiyao;
     const m0 = mark(); S.t = due * 1440 + 6 * 60; phase('dawn'); r.late = { debt: !!S.favor.debt.huiyao, dv: Math.round((F.of('huiyao') - v0) * 10) / 10, msg: since(m0), wanted: Object.keys(S.wanted).length };
     return r;`);
-  check('[4.3] 到期那天還不算逾期；過期沒還：好感 −10、帳一筆勾銷、不轉成通緝', c3.onDue && !c3.late.debt && c3.late.dv === -10 && c3.late.msg.indexOf('勾銷') >= 0 && c3.late.wanted === 0, c3);
+  check('[4.3] 到期那天還不算逾期；過期沒還：好感 −10、帳一筆勾銷（UIC-T1 換句：「欠…的帳沒還，好感…」）、不轉成通緝', c3.onDue && !c3.late.debt && c3.late.dv === -10 && /欠.+的帳沒還，好感/.test(c3.late.msg) && c3.late.wanted === 0, c3);
 
   // 根因：買不成（行囊放不下）時不給錢、不記帳 — 兩種賒帳走同一處
   const c4 = await ev(page, `reset(); at('huiyao'); setF('huiyao', 45); G.setTab('hy_apoth'); fill(); S.silver = 0; const r = {};

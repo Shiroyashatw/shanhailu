@@ -63,8 +63,9 @@
   //   area（選填，原生單位的半徑）：另在路的底下畫一圈模糊的範圍（FIX-DYN：傳聞中的大概位置）。
   // 這些點照同一套分級、聚合、點擊規則顯示（travel 有值＝跟可前往的地點一起聚合；沒有＝只能看的點，彼此聚合成「N 處」）。
   const SRC = [];
+  const ISO_ONLY = () => !!(window.SHL_ISO && window.SHL_ISO.only());   // DEV-ART4：只留做好斜視角場景的地點時，動態點、只能看的點也先不放
   function srcPoints() {
-    const out = [];
+    const out = []; if (ISO_ONLY()) return out;
     SRC.forEach((fn) => {
       let a = null; try { a = fn(); } catch (e) { if (window.console) console.warn('地圖點來源出錯', e); }
       (Array.isArray(a) ? a : []).forEach((q) => { if (q && q.id != null && isFinite(q.x) && isFinite(q.y)) out.push(q); });
@@ -377,6 +378,13 @@
       const r = place(w, 18, [[m.bx + m.w - 4, m.by - 14], [m.bx - w + 4, m.by - 14], [m.bx + m.w + 2, m.y + 2], [m.bx - w - 2, m.y + 2]]) || [Math.round(m.bx + m.w - 4), Math.round(m.by - 14), w, 18];
       L.flags.push({ r, a, g, m });
     });
+    // ---- DEV-WILD-a 5.2：野外地點旁的「當季」小記號（去過、發現過的時令特產現在有）；滑過或點一下看是哪幾樣；DEV-WILD-b：「主打」記號並排 ----
+    L.wild = [];
+    (window.SHL_WILD ? window.SHL_WILD.mapMarks() : []).forEach((q) => {
+      const a = areaOf(q.id), m = L.allMarks.find((k) => (k.one ? k.one.id === a : k.grp.some((o) => o.id === a))); if (!m) return;
+      const w = 32, r = place(w, 16, [[m.bx - w + 4, m.by - 12], [m.bx - w - 2, m.y - 8], [m.bx + m.w + 2, m.y - 8], [m.x - w / 2, m.by + m.h + 2], [m.bx + m.w - 4, m.by + m.h - 4]]);
+      if (r) L.wild.push({ r, q, m });
+    });
     // ---- DEV-ART2-f：拉開之後，已知的動態地點另外畫在它自己的位置（所屬路段或區的旁邊）：水墨小記號、名字、剩幾天；點了跟小旗一樣 ----
     L.dyn = [];
     if (geoOn() && z >= 8) {
@@ -421,7 +429,7 @@
     });
     // ---- 只能看的點（分級出現；小而淡；名字滑過才出，城以上有常駐的名字） ----
     const cap = NAME_CAP[snapZ(z)] || 0; let named = 0;
-    if (z >= TIER_Z[0]) {
+    if (z >= TIER_Z[0] && !ISO_ONLY()) {
       const list = VIEWPTS.map((o) => { const q = P2(o.p.x, o.p.y); return Object.assign({ ax: q[0], ay: q[1] }, o); }).filter((o) => z >= TIER_Z[o.tier] && vis(o.ax, o.ay, 0)); // DEV-ART2-a：層級規則不分水墨與否（取代 DEV-MAP-INK 的 tierZ）；DEV-ART2-f：ax、ay＝畫面座標
       list.forEach((o) => {
         const pt = o.p, sp = sprite(pt.type), seal = pt.type === '總壇', ax = o.ax, ay = o.ay;
@@ -519,6 +527,7 @@
     L.tags.forEach((t) => { const m = t.m, ax = m.one ? m.one.x : m.grp[0].x, ay = m.one ? m.one.y : m.grp[0].y; h += '<div class="here' + t.cls + '"' + anch(ax, ay, t.r[0], t.r[1]) + '">' + t.txt + '</div>'; });
     L.labels.forEach((l) => { const o = l.m.one; h += '<div class="mlabel' + l.cls + '" data-a="dest" data-v="' + (o.alias || o.id) + '" data-testid="mlabel-' + o.id + '"' + anch(o.x, o.y, l.r[0], l.r[1]) + ';width:' + l.r[2] + 'px' + (l.fs ? ';font-size:' + l.fs + 'px' + (l.sub ? '' : ';height:' + l.r[3] + 'px') : '') + '">' + (l.sub ? '<span>' + esc(l.txt) + '</span><em data-testid="mlabel-sub">' + esc(l.sub) + '</em>' : esc(l.txt)) + '</div>'; });
     h += dynHtml(L);
+    (L.wild || []).forEach((w) => { const o = w.m.one || w.m.grp[0], t = w.q.tid || 'wseason'; h += '<div class="wwild ' + t + '" tabindex="0" data-testid="' + t + '-' + esc(w.q.id) + '" title="' + esc(w.q.tip) + '"' + anch(o.x, o.y, w.r[0], w.r[1]) + ';width:' + w.r[2] + 'px">' + esc(w.q.label || '當季') + '<span class="wwtip' + (w.r[0] > MW - 160 ? ' l' : '') + '" data-testid="' + t + '-tip-' + esc(w.q.id) + '">' + esc(w.q.tip) + '</span></div>'; }); // DEV-WILD-a；DEV-WILD-b：「主打」記號同一套畫法
     (L.flags || []).forEach((f) => { const o = f.m.one || f.m.grp[0]; h += '<div class="wflag" data-a="dest" data-v="' + esc(f.g[0].travel) + '" data-testid="dflag-' + f.a + '" data-ids="' + esc(f.g.map((q) => q.id).join(',')) + '" title="' + esc(f.g.map((q) => q.tip || q.name).join('、')) + '"' + anch(o.x, o.y, f.r[0], f.r[1]) + ';width:' + f.r[2] + 'px">' + ico(f.g[0].icon, '旗', 14) + f.g.length + '</div>'; });
     return h;
   }

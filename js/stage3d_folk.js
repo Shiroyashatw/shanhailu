@@ -57,7 +57,7 @@
       kid: { at: [0, 0.6], r: [3.4, 2.2], well: 1.2 },   // 可點的孩子在鎮心空地（橢圓）裡跑，避開井
       patrol: { loop: ['c', 'pne', 'pse', 'ps', 's', 'g', 's', 'ps', 'psw', 'pnw', 'lw', 'mk', 'lw', 'bdn', 'c', 'in', 'c'], stops: { g: [0, 12], in: [7.2, -6], mk: [-7.4, -6] } },
       // 有名字的人不在街上時在哪：棟的 id 或 'out'（出牌樓）。沒寫的：開店的回自己那棟，其餘出牌樓
-      home: { np_story: 'hy_inn', np_aman: 'hy_shrine', np_miner: 'out' },
+      home: { np_miner: 'out' },
       face: { board: [-3.1, -4.6], well: [0, 0.3] },   // 站在這一組站位的人面朝什麼
       busy: { night: 0.34, dusk: 0.85, day: 1, dawn: [5, 0.34, 8, 1] },   // 同時在畫面上的路人：walkCap × 這個（清晨照鐘點慢慢多起來）
     },
@@ -111,11 +111,13 @@
       }
       st.last = p;
     } else if (st.kind === 'patrol') {
-      const L = F.patrol.loop, i = (st.seed + st.c) % (L.length - 1);   // 圈的頭尾是同一點
+      // layout80（ring：方案 C 環線）：每圈都從同一點起（舊寫法 i＝seed＋c 每圈往前挪一格＝圈頭瞬移一段）；停留秒數照 JSON；兩人的亂數同一串（只看第幾圈）→ 每圈一樣長，半圈的相位差不會漂掉
+      const L = F.patrol.loop, ring = !!F.patrol.ring, i = ring ? 0 : (st.seed + st.c) % (L.length - 1), rp = ring ? ART.rng(st.c * 131 + 7) : r;   // 圈的頭尾是同一點
       for (let k = 0; k < L.length - 1; k++) {
         const a = N.ix[L[(i + k) % (L.length - 1)]], b = N.ix[L[(i + k + 1) % (L.length - 1)]];
         walk(seg(N.P[a], N.P[b]), st.sp);
-        const f = F.patrol.stops[N.ids[b]]; if (f) add('stop', 1500 + r() * 1500, { face: f, at: N.P[b] });
+        const f = F.patrol.stops[N.ids[b]], dw = ring && F.patrol.dwell && F.patrol.dwell[N.ids[b]];
+        if (f) add('stop', dw ? dw[0] + (dw.length > 1 ? rp() * (dw[1] - dw[0]) : 0) : 1500 + r() * 1500, { face: f, at: N.P[b] });
       }
     } else {
       const K = F.kinds[st.kind], ex = F.exits, from = N.ix[ex[Math.floor(r() * ex.length)]], to = N.ix[ex[Math.floor(r() * ex.length)]], sp = st.sp * (K.pace || 1);
@@ -137,7 +139,11 @@
   }
   const hidden = (L) => L.k === 'off' || L.k === 'in';
   let K0 = 0, KA = 0, KS = 1;   // 測試用的快轉：時鐘＝K0 + (now − KA)×KS
-  const clock = () => (S3.fx ? K0 + (performance.now() - KA) * KS : 0);
+  let WS = 1;   // v2 大關②（?art=3e，js/stage3d_e3_v2.js）：世界倍率（暫停＝0、右鍵選單慢動作 0.2／0.5）；換倍率時重設起點，位置不跳
+  const clock = () => (S3.fx ? K0 + (performance.now() - KA) * KS * WS : 0);
+  // 進出門的演出、門洞亮光用的世界時間（現實 ms×WS；WS 一直是 1 時＝performance.now()，3e 關閉時畫面不變）
+  let T0 = 0, TA = 0; const wnow = (t) => T0 + ((t === undefined ? performance.now() : t) - TA) * WS;
+  const worldScale = (s) => { if (s === WS) return; const now = performance.now(); K0 = clock(); KA = now; T0 = wnow(); TA = now; WS = s; };
   function capOf(W) {
     const F = FOLK[W.a], b = F.busy, md = W.mood || ['day', 'clear', 10];
     if (F.still && F.still(W)) return 0;   // DEV-ART3-l：出事時街上沒有路人（渡陰關的獸潮）
@@ -181,15 +187,17 @@
       if (!st) {
         const seed = hash(key), kind = e.classList.contains('patrol') ? 'patrol' : e.classList.contains('kid') ? 'kid' : (F.byFig[fig] || ['shopper'])[seed % (F.byFig[fig] || ['shopper']).length];
         st = { kind, seed, c: 0, sp: (+e.getAttribute('data-sp') || 18) / 24, q: [0, 0, 0, 1], vis: false, anon: kind !== 'patrol' && kind !== 'kid', mate: null };
+        if (X.sun && W.A.cam.ortho) st.sp = kind === 'patrol' ? X.sun.CFG.SPEED.patrol : X.sun.CFG.SPEED.walker / ((F.kinds[kind] && F.kinds[kind].pace) || 1);   // v2 前置 2：路人 0.75、巡邏 0.92 格／秒（抵掉各種類的 pace）
         plan(W, st);
         // 起點：fx=0 站在第一個停留點；時辰剛跳過（fresh）走在去第一站的路上（看得出往店門走）；其餘散在這一圈的任一處
         const ph = +e.getAttribute('data-ph') || 0, first = st.legs.findIndex((L) => L.k === 'stop'), w0 = st.legs.findIndex((L) => L.k === 'walk'), L0 = st.legs[w0];
         st.t0 = ms - (!S3.fx ? (first >= 0 ? st.legs[first].t0 + 400 : 0) : fk.fresh && st.anon && L0 ? L0.t0 + (0.3 + 0.6 * ph) * (L0.t1 - L0.t0) : ph * st.T);
+        if (kind === 'patrol' && F.patrol.ring && S3.fx) { const ps = ws.filter((q) => q.classList.contains('patrol')); st.t0 = ms - ps.indexOf(e) / ps.length * st.T; st.ring = 1; }   // layout80：巡邏員照第幾個錯開（2 人＝相差半圈；不用 key 雜湊）
         fk.st.set(key, st);
       }
       if (!st.anon) res++;
       m.userData.v = e.classList.contains('patrol') ? 'soldier' : (F.kindV && F.kindV[st.kind]) || SD.FIGV[fig] || 'man';   // kindV：DEV-ART3-f 軍鎮裡有的路人是兵
-      e._w3 = m; e._fk = st; m.visible = false; e.style.display = 'none'; st.vis = false;
+      if (m.userData.fk !== st) { m.userData.fk = st; m.userData.push = null; } e._w3 = m; e._fk = st; m.visible = false; e.style.display = 'none'; st.vis = false;
     });
     fk.on = 0; fk.res = res; fk.cap = capOf(W); fk.els = ws; fk.fresh = false;
     ws.forEach((e) => walker(e, true));
@@ -212,15 +220,16 @@
       if (dr && !quiet && L.k !== 'in') stats.outof++;
     }
     if (st.leg !== L) { if (L.k === 'stop' && st.leg && !quiet) stats.stop++; st.leg = L; }
-    const q = st.q;
+    const q = st.q, o = m.userData.push || [0, 0];   // push：主角推開的偏移（js/stage3d_e3_move.js shove）
     if (vis) {
-      m.position.set(q[0], 0, q[1]);
+      m.position.set(q[0] + o[0], 0, q[1] + o[1]);
       const f = L.k === 'stop' ? st.mate || L.face : null;
       const dir = L.k === 'walk' ? X.dirOf(q[2], q[3]) : f ? X.dirOf(f[0] - q[0], f[1] - q[1]) : 0;
-      X.setFig(m, dir, L.k === 'walk' ? (Math.floor(ms / 260) % 2 ? 1 : 2) : 0, W.phase === 'night', m.userData.v);
+      if (X.sun && W.A.cam.ortho) X.sun.walkFrame(W, m, st, L, ms, dir);   // v2 前置 2：路人照 TA 圖集、相位由走過的距離推進、畫面外不更新
+      else X.setFig(m, dir, L.k === 'walk' ? (Math.floor(ms / 260) % 2 ? 1 : 2) : 0, W.phase === 'night', m.userData.v);
     }
     if (vis !== was || vis && (m.material.map !== mp || m.position.x !== px || m.position.z !== pz)) X.touch();   // 沒動就不重畫（fx=0 只畫靜態一幀）
-    const r = X.hitOf(X.figRectAt(W, q[0], q[1]));
+    const r = X.hitOf(X.figRectAt(W, q[0] + o[0], q[1] + o[1]));
     if (el.style) { el.style.width = Math.round(r.w) + 'px'; el.style.height = Math.round(r.h) + 'px'; }
     return 'translate(' + Math.round(r.x) + 'px,' + Math.round(r.y) + 'px)';
   }
@@ -243,11 +252,11 @@
     const prev = W.fkPrev, pos = {}; ids.forEach((id, i) => { if (at[i]) pos[id] = at[i]; });
     W.fkKey = key; W.fkPrev = { loc: S.loc, t: S.t, pos };
     if (!prev || prev.loc !== S.loc || S.t <= prev.t) { idle(W, clock()); return; }
-    if (W.fkw) { W.fkw.st.clear(); W.fkw.on = 0; W.fkw.fresh = true; }   // 過了幾個時辰：街上換一批路人（剛進鎮、往第一站走）
+    if (W.fkw) { W.fkw.st.forEach((v, k) => { if (!v.ring) W.fkw.st.delete(k); }); W.fkw.on = 0; W.fkw.fresh = true; }   // 過了幾個時辰：街上換一批路人（剛進鎮、往第一站走）；layout80 環線巡邏照走、不重來（不瞬移）
     (W.fkActs || []).forEach((a) => a.m && a.k === 'in' && (a.m.visible = false));
     W.fkActs = [];
     if (S3.fx && (!TRIP() || TRIP().mode() !== 'off')) {
-      const now = performance.now(), go = (id, k, p, v) => {
+      const now = wnow(), go = (id, k, p, v) => {
         if (W.fkActs.length >= MAXA) return;
         const h = homeOf(F, id), d = F.doors[h] || F.doors[F.gate], j = N.ix[d.node], i = near(N, p);
         const P = k === 'in' ? path(N, p, i, j, d.at) : path(N, d.at, j, i, p);
@@ -256,7 +265,7 @@
       ids.forEach((id) => { if (pos[id] && !prev.pos[id]) go(id, 'out', pos[id]); });
       Object.keys(prev.pos).forEach((id) => { if (!pos[id]) { const np = D().NPCS[id]; go(id, 'in', prev.pos[id], SD.FIGV[np && np.fig] || 'man'); } });
       W.fkActs.forEach((a) => { stats.acts++; if (a.k === 'out') door(W, a.door); else { a.m.visible = true; X.setFig(a.m, 0, 0, false, a.v); } });
-      step(now);
+      step(performance.now());
     }
     idle(W, clock());
   }
@@ -264,9 +273,9 @@
   function posOf(W, id, p) { const a = (W.fkActs || []).find((x) => x.id === id && x.k === 'out' && !x.done); return a ? a.cur || a.P.pts[0] : p; }
 
   // ================== 每幀：進出的演出、門、站著的人 ==================
-  function step(now) {
+  function step(now0) {
     const C = X.cur(); if (!C || !has(C.W)) return false;
-    const W = C.W; let moved = false;
+    const W = C.W, now = wnow(now0); let moved = false;
     (W.fkActs || []).forEach((a) => {
       if (a.done) return;
       const u = Math.min(1, (now - a.t0) / a.dur), q = along(a.P, u * a.P.len, a.q), E = a.k === 'out' && W.fkEl && W.fkEl.get(a.id);
@@ -291,7 +300,7 @@
       d.glow.material.color.setHex(night ? 0xffc878 : 0x160e0a); d.glow.material.opacity = s * (night ? 1 : 0.75);
       d.spill.material.opacity = s; d.cur.rotation.x = -Math.sin(Math.PI * Math.min(1, u * 1.6)) * 1.1;   // 門簾先掀起再落下；門內的光留久一點
     });
-    if (!W.fkIdle || now - W.fkIdle > 150) { if (idle(W, clock())) moved = true; W.fkIdle = now; }
+    if (!W.fkIdle || now0 - W.fkIdle > 150) { if (idle(W, clock())) moved = true; W.fkIdle = now0; }
     return moved;
   }
   function place(W, e, p) { const h = X.hitOf(X.figRectAt(W, p[0], p[1])); X.box(e, h.x, h.y, h.w, h.h); }
@@ -317,13 +326,13 @@
       X.setFig(E.m, dir, 0, false, E.v);
     });
     // 話泡：每對一個，輪流講、講一陣停一下
-    const B = W.fkBub || (W.fkBub = []), tl = W.A.cam.pitch * Math.PI / 180, top = X.FH + 0.18;
+    const B = W.fkBub || (W.fkBub = []), tl = W.A.cam.pitch * Math.PI / 180, top = X.FH + 0.18, yw = W.A.cam.yaw || 0, cy = Math.cos(yw), sy = Math.sin(yw), bz = -top * Math.sin(tl);
     let n = 0;
     talk.forEach(([a, b], k) => {
       const sp = Math.floor((ms + k * 700) / 1900) % 2 ? b : a, on = !S3.fx || Math.floor((ms + k * 700) / 950) % 4 !== 3;
       if (!on) return;
       let m = B[n]; if (!m) { m = bubble(W); B.push(m); }
-      m.visible = true; m.position.set(sp[0] + 0.3, top * Math.cos(tl), sp[1] - top * Math.sin(tl)); n++;
+      m.visible = true; m.position.set(sp[0] + 0.3 * cy + bz * sy, top * Math.cos(tl), sp[1] - 0.3 * sy + bz * cy); n++;
     });
     let ch = n !== W.fkBn; W.fkBn = n;
     for (let i = n; i < B.length; i++) { if (B[i].visible) ch = true; B[i].visible = false; }
@@ -338,12 +347,20 @@
       g.fillStyle = '#4a3a2a'; [3, 5, 7].forEach((x) => g.fillRect(x + 0.5, 3, 1, 1));
       BUBT = X.tx(c);
     }
-    const m = new T.Mesh(new T.PlaneGeometry(0.8, 0.6), new T.MeshBasicMaterial({ map: BUBT, transparent: true, alphaTest: 0.5, depthWrite: false }));
-    m.rotation.x = -W.A.cam.pitch * Math.PI / 180; m.renderOrder = 6; m.castShadow = m.receiveShadow = false; m.visible = false; W.scene.add(m); return m;
+    const B = X.sun && W.A.cam.ortho && (W.bubI || (W.bubI = bubBatch(W, T)));   // v2 前置 2（?art=3e）：說話泡泡一批（人多幾個都是 1 個 draw call）
+    const m = B ? new T.Mesh(B.im.geometry, B.im.material) : new T.Mesh(new T.PlaneGeometry(0.8, 0.6), new T.MeshBasicMaterial({ map: BUBT, transparent: true, alphaTest: 0.5, depthWrite: false }));
+    m.rotation.x = -W.A.cam.pitch * Math.PI / 180; X.face(m, W.A.cam.yaw); m.renderOrder = 6; m.castShadow = m.receiveShadow = false; m.visible = false; W.scene.add(m);
+    if (B) { m.layers.disableAll(); B.list.push(m); }
+    return m;
+  }
+  function bubBatch(W, T) {
+    const im = new T.InstancedMesh(new T.PlaneGeometry(0.8, 0.6), new T.MeshBasicMaterial({ map: BUBT, transparent: true, alphaTest: 0.5, depthWrite: false }), 64);
+    im.count = 0; im.renderOrder = 6; im.frustumCulled = false; im.castShadow = im.receiveShadow = false; im.userData.o3ov = 1; W.scene.add(im);
+    const B = { im, list: [] }; (W.inst || (W.inst = [])).push(B); return B;
   }
 
   // ================== 門：有人進出時門洞亮一下、門簾掀一下 ==================
-  function door(W, id) { const d = W.fkDoors && W.fkDoors[id]; if (d && S3.fx) { d.t = performance.now(); X.touch(); } }
+  function door(W, id) { const d = W.fkDoors && W.fkDoors[id]; if (d && S3.fx) { d.t = wnow(); X.touch(); } }
   X.onBuild.push((W) => {
     if (!has(W)) return;
     const T = X.T(), F = FOLK[W.a], A = W.A, tall = W.St.tall || 1;
@@ -352,7 +369,7 @@
     Object.keys(F.doors).forEach((id) => {
       const B = A.blds[id]; if (!B) return;
       const q = ART.openings(Object.assign({}, B, { h: B.h * tall }), 'front').find((o) => o.k === 'door'); if (!q) return;
-      const x = B.x + q.x, y0 = (B.base || 0) + q.y, z = B.z + B.d / 2 - 0.02, w = Math.min(q.w, 1.4) * 0.9, h = q.h * 0.94;
+      const hk = W.htK || 1, x = B.x + q.x, y0 = ((B.base || 0) + q.y) * hk, z = B.z + B.d / 2 - 0.02, w = Math.min(q.w, 1.4) * 0.9, h = q.h * 0.94 * hk;   // htK：B1 房子加高（?art=3e 正交）
       const gm = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: 0x160e0a, transparent: true, opacity: 0, depthWrite: false }));
       gm.position.set(x, y0 + h / 2, z); gm.renderOrder = 2;
       if (!cloth) { const c = ART.cnv(8, 8), g = c.getContext('2d'); g.fillStyle = '#2e3e5c'; g.fillRect(0, 0, 8, 8); g.fillStyle = '#26324a'; [1, 4, 7].forEach((k) => g.fillRect(k, 0, 1, 8)); g.fillStyle = '#d8cdb5'; g.fillRect(3, 3, 2, 2); cloth = X.tx(c); }
@@ -366,7 +383,7 @@
     });
   });
 
-  X.folk = { walkersOn, walker, seat, posOf, step, has };
+  X.folk = { walkersOn, walker, seat, posOf, step, has, worldScale, clock };
   // 測試用（SHL_FOLK.state()：路人每人一列、上限、進出的演出；speed(k)：路人的時鐘快轉 k 倍）
   window.SHL_FOLK = {
     data: FOLK, stats,
@@ -375,12 +392,13 @@
       const W = C.W, fk = W.fkw || { els: [] };
       return {
         cap: fk.cap, res: fk.res, on: fk.on,
-        walkers: (fk.els || []).map((e) => { const st = e._fk; return st && { kind: st.kind, leg: st.leg ? st.leg.k : null, vis: st.vis, x: Math.round(st.q[0] * 100) / 100, z: Math.round(st.q[1] * 100) / 100, shown: e.style.display !== 'none', door: st.leg && st.leg.door || null, nx: (st.legs[st.li + 1] || {}).k || null, first: st.legs.findIndex((L) => L.k === 'walk') === st.li }; }).filter(Boolean),
-        acts: (W.fkActs || []).map((a) => ({ id: a.id, k: a.k, door: a.door, done: !!a.done, u: Math.round(Math.min(1, (performance.now() - a.t0) / a.dur) * 1000) / 1000, x: a.cur ? Math.round(a.cur[0] * 100) / 100 : null, z: a.cur ? Math.round(a.cur[1] * 100) / 100 : null, from: a.P.pts[0], to: a.P.pts[a.P.pts.length - 1], vis: a.k === 'in' ? !!(a.m && a.m.visible) : true })),
-        doors: Object.keys(W.fkDoors || {}).filter((k) => W.fkDoors[k].t >= 0),
+        walkers: (fk.els || []).map((e) => { const st = e._fk; return st && { kind: st.kind, leg: st.leg ? st.leg.k : null, vis: st.vis, x: Math.round(st.q[0] * 100) / 100, z: Math.round(st.q[1] * 100) / 100, shown: e.style.display !== 'none', door: st.leg && st.leg.door || null, nx: (st.legs[st.li + 1] || {}).k || null, first: st.legs.findIndex((L) => L.k === 'walk') === st.li, ph: st.ring ? (((wnow() - st.t0) % st.T) + st.T) % st.T / st.T : null }; }).filter(Boolean),   // ph：layout80 環線巡邏在這一圈的第幾成（測試看半圈錯開）
+        acts: (W.fkActs || []).map((a) => ({ id: a.id, k: a.k, door: a.door, done: !!a.done, u: Math.round(Math.min(1, (wnow() - a.t0) / a.dur) * 1000) / 1000, x: a.cur ? Math.round(a.cur[0] * 100) / 100 : null, z: a.cur ? Math.round(a.cur[1] * 100) / 100 : null, from: a.P.pts[0], to: a.P.pts[a.P.pts.length - 1], vis: a.k === 'in' ? !!(a.m && a.m.visible) : true })),
+        doors: Object.keys(W.fkDoors || {}).filter((k) => W.fkDoors[k].t >= 0), doorT: Object.keys(W.fkDoors || {}).filter((k) => W.fkDoors[k].t >= 0).map((k) => Math.round(wnow() - W.fkDoors[k].t)),
         bubbles: (W.fkBub || []).filter((m) => m.visible).length,
       };
     },
     speed(k) { const now = performance.now(); K0 = clock(); KA = now; KS = k || 1; },
+    worldScale: () => WS,
   };
 })();

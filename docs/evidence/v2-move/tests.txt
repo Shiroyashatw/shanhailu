@@ -1,0 +1,26 @@
+== v2 大關②（shanhailu-v2-move，2026-12-02）全部套件 ==
+雲端 headless Chromium、SwiftShader（無顯卡）、1280×720；依序跑、不平行。程式＝commit 4f0ed67 的工作樹（第一輪全跑在 8871212＋截圖；之後只改了 tests/e2e-v2move.js 的 W1 一項）。
+e2e exit=0 結果：462/462 PASS
+e2e-dev01b exit=0 結果：81/81 PASS
+e2e-dev02 exit=0 結果：109/109 PASS
+e2e-dev03 exit=0 結果：38/38 PASS（時間敏感；第一次就過，沒有重跑）
+e2e-dev04 exit=0 結果：92/92 PASS
+e2e-dev05 exit=0 結果：103/103 PASS
+e2e-fpsprobe exit=0 15/15 通過
+e2e-stage0cam exit=0 17/17 通過（含不帶 3e：灰窯鎮白天／夜裡整頁＋25 個立體場景畫布跟 main 6b3a9a6 逐像素一樣）
+e2e-stage1b1 exit=0 35/35 通過
+e2e-stage1b2 exit=0 29/29 通過
+e2e-stage1b2b exit=0 33/33 通過
+e2e-v2pre exit=0 10/10 通過
+v2pre-rules exit=0 9/9 通過
+e2e-v2pre2 exit=0 32/32 通過
+e2e-v2hints exit=0 52/52 通過
+e2e-v2move（本輪新增）：第一次 exit=1 69/70（W1：按住 W 0.5 s 走了兩步斜線後碰到擋角、照 W1 改走一軸，終點不是純斜線；斷言原本假設整段斜線）→ 改成檢查第一步方向＝(−1,−1) 後重跑 exit=0 70/70 PASS
+件數與上一輪（#55 tests.txt）相同；e2e 462。
+
+舊套件改動（只改網址、不動斷言）：3e 預設改 66×54 後，e2e-stage1b2／stage1b2b／v2pre／v2pre2／v2hints、stage0cam 的 3e 段斷言綁 44×36 座標與起點，網址加 &lay=44（同 B2 起 stage1b1 用 &lay=b1 的做法）。&lay=44＝舊版面回歸模式：44×36、鐵鋪 v1 5×4、B2 的點地與買偷行為；大關② 新規則只在 66×54 生效。
+
+lint／build：repo 沒有 lint 設定、沒有 build 步驟。node --check js/*.js＋tests/*.js 271 支：0 失敗（有改的 12 支 js、8 支測試各自過）。
+資料自檢：bash tools/ci/stage1-data.sh 通過（TA check_data.py 0 錯；10 個舊檔＝f8d88ae；tanyao-66x54-layout.json、gd05-smith-interior-v2.json＝277b816 逐位元相同）。
+
+效能、疊圖、N1 字級：見同資料夾 perf.txt、overlay.txt、n1_fonts.txt。

@@ -78,11 +78,11 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   await page.evaluate(() => { const G = window.SHL, S = G.state; if (S.scene === 'naming' || S.scene === 'origin') G.confirmName && G.confirmName(); });
 
   // ================= 1. 起手 =================
-  const a1 = await ev(page, `const RG = F.PLACES.filter((p) => D.regionOf && D.regionOf(p) !== 'hy'); const r = { rg: RG.length, places: F.PLACES.length - RG.length, /* DEV-REGION2：其他大區的地方另在 e2e-devregion2 驗 */ all0: F.PLACES.every((p) => F.of(p) === 0 && F.tier(p) === 'plain'), nofav: !S.favor };
+  const a1 = await ev(page, `const RG = F.PLACES.filter((p) => D.regionOf && D.regionOf(p) !== 'hy'); const WD = F.PLACES.filter((p) => D.FAVOR.PLACES[p].wild && !RG.includes(p)); const r = { rg: RG.length, wild: WD.length, places: F.PLACES.length - RG.length - WD.length, /* DEV-REGION2：其他大區的地方另在 e2e-devregion2 驗；DEV-WILD-c 的野外分店另在 e2e-devwild 驗 */ all0: F.PLACES.every((p) => F.of(p) === 0 && F.tier(p) === 'plain'), nofav: !S.favor };
     G.setOverlay('journal'); G.setJournalTab('favor'); K.emit();
     r.rows = document.querySelectorAll('details[data-testid^=fav-]').length; r.tiers = Array.from(document.querySelectorAll('[data-testid^=fav-tier-]')).map((e) => e.textContent);
     return r;`);
-  check('[驗收 1] 新局 10 個地方都是 0、生面；記事「地方」頁列出 10 行', a1.places === 10 && a1.all0 && a1.rows === 10 + a1.rg && a1.tiers.every((t) => t.indexOf('生面') === 0), a1);
+  check('[驗收 1] 新局 10 個地方都是 0、生面；記事「地方」頁列出 10 行', a1.places === 10 && a1.all0 && a1.rows === 10 + a1.rg + a1.wild && a1.tiers.every((t) => t.indexOf('生面') === 0), a1);
   await shot(page, 'devfavor-01-journal-start.png');
   await ev(page, `G.setOverlay(null); K.emit(); return 1;`);
 

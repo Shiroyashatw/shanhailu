@@ -75,8 +75,8 @@ async function open(browser, base, qs) {
     const a = await ev(p, `return { head: !!document.querySelector('.bphead'), old: !!document.querySelector('.bbtns'), flat: !!document.querySelector('.bpflat, .bpbody.flat'), cards: document.querySelectorAll('.bpcard').length, strip: !!q('furnace-strip') };`);
     await click(p, 'btn-open-furnace');
     const b = await ev(p, `return { bench: !!document.querySelector('.overlay.bench'), oldOv: !!document.querySelector('.overlay:not(.bench):not(.bpov)') };`);
-    await ui(p, `G.setOverlay(null); G.setTab(null); at('huiyao', 2, 10)`);
-    await click(p, 'npc-np_story');
+    await ui(p, `G.setOverlay(null); G.setTab(null); at('huiyao', 2, 18)`);   // redoA1-6：說書人拿掉了，改點老礦工（黃昏在街上）
+    await click(p, 'npc-np_miner');
     const c = await ev(p, `const d = q('street-dialog'); return { tkp: !!(d && d.classList.contains('tkp')) };`);
     check('[Q2 甲／Q7] ' + qs.slice(1) + ' 沒有作用：建築是新面板（三段、卡、沒有舊右欄與快煉列、沒有攤開）；藥爐是整頁工作台；街上是對話面板', a.head && !a.old && !a.flat && a.cards >= 3 && !a.strip && b.bench && !b.oldOv && c.tkp, { a, b, c });
     errs.push(...p.errs); await p.context().close();
@@ -144,19 +144,24 @@ async function open(browser, base, qs) {
   const dg = await ev(page, `go('hy_apoth', 5, 10); BP.go('diag'); return (document.querySelector('.bppage .bpline') || {}).textContent;`);
   check('[UI2-f 版面] 看診子頁最上面一句說明（三秒內知道這裡能做什麼）', /把脈/.test(dg || ''), dg);
   // 3d 對話面板：組名與項目不重複（「下手／下手」）；場景選單讀同一份清單
-  await ui(page, `G.setTab(null); at('huiyao', 5, 12)`);
-  const dupLbl = await ev(page, `const GN = D.PPL.GNAME, L = window.SHL_PPL.acts('np_story', { where: 'scene' }); return L.filter((x) => x.label === GN[x.grp]).map((x) => x.tid);`);
+  await ui(page, `G.setTab(null); at('huiyao', 5, 18)`);   // redoA1-6：說書人拿掉了，改用老礦工；黃昏 18:00 他在街上（下面量站得最低的人也要有人）
+  const dupLbl = await ev(page, `const GN = D.PPL.GNAME, L = window.SHL_PPL.acts('np_miner', { where: 'scene' }); return L.filter((x) => x.label === GN[x.grp]).map((x) => x.tid);`);
   check('[UI2-f 版面] 對人的清單（面板、場景選單都讀它）：沒有項目跟組名同字（下手組的那項改叫「動手…」）', !dupLbl.length, dupLbl);
   // 3e 街上的面板：人站在下半條街時改貼上緣，人不被蓋住
   const sp = await ev(page, `const ns = D.PLACES.huiyao.street.filter((n) => q('npc-' + n)); return ns.map((n) => { const r = q('npc-' + n).getBoundingClientRect(), c = document.querySelector('.plan').getBoundingClientRect(); return [n, Math.round(r.top - c.top)]; });`);
   const low = sp.slice().sort((a, b) => b[1] - a[1])[0];
   await click(page, 'npc-' + low[0]);
   const st = await ev(page, `const d = q('street-dialog'), f = q('npc-${low[0]}'), r = f.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); const pr = d.getBoundingClientRect(); return { up: d.classList.contains('up'), seen: !!h && (h === f || f.contains(h)), hit: h && (h.getAttribute('data-testid') || h.className), fig: [Math.round(r.top), Math.round(r.bottom)], panel: [Math.round(pr.top), Math.round(pr.bottom)] };`);
-  check('[UI2-f 版面] 街上的對話面板縮矮（高 ' + (st.panel[1] - st.panel[0]) + '，原本 234）；點站得最低的人（' + low[0] + '）時他看得見（蓋到時面板挪到他頭頂上方）', st.seen && st.panel[1] - st.panel[0] < 234, { low, st });
+  check('[UI2-f 版面] 點站得最低的人（' + low[0] + '）時他看得見（蓋到時面板挪到他頭頂上方）；面板不比原本高（高 ' + (st.panel[1] - st.panel[0]) + '，上限 272；原本 234）', st.seen && st.panel[1] - st.panel[0] <= 272, { low, st });   // 暫掛，③ 恢復 234（老礦工多一列窯幫，三項 272）
   const st2 = await ev(page, `const f = q('npc-${low[0]}'); f.style.top = '440px'; TK.after(document.getElementById('col-center')); const d = q('street-dialog'), a = d.getBoundingClientRect(), r = f.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { up: d.classList.contains('up'), seen: !!h && (h === f || f.contains(h)), above: a.bottom <= r.top };`);
   check('[UI2-f 版面] 人站在街的最下緣（把他挪到 440 再排一次）：面板挪到他頭頂上方，人看得見', st2.up && st2.seen && st2.above, st2);
   await shot(page, 'devui2f-t-street-' + low[0] + '.jpg');
   await ui(page, `G.streetClose()`);
+  // redoA1-6：「縮矮」原本量說書人（兩項：閒談、動手）；灰窯只剩老礦工，他多一列窯幫（三項，高 234），改量兩項的人：破曉營清晨的新兵
+  await ui(page, `at('poxiao', 5, 6.5)`); await click(page, 'npc-np_recruit');
+  const st3 = await ev(page, `const d = q('street-dialog'), pr = d.getBoundingClientRect(); return { n: document.querySelectorAll('.tkp .tki').length, h: Math.round(pr.height) };`);
+  check('[UI2-f 版面] 街上的對話面板縮矮：兩項的人（破曉新兵）面板高 ' + st3.h + '，原本 234', st3.n === 2 && st3.h < 234, st3);
+  await ui(page, `G.streetClose(); at('huiyao', 5, 18)`);
   // 3f 里程碑橫幅不蓋建築標頭
   await ui(page, `go('hy_apoth', 5, 10)`);
   const bn = await ev(page, `window.SHL_FEEL.banner('試：一生走過的路'); const a = document.querySelector('.feel-banner').getBoundingClientRect(), h = document.querySelector('.bphead').getBoundingClientRect(); return { hit: !(a.bottom <= h.top || a.top >= h.bottom || a.right <= h.left || a.left >= h.right), top: Math.round(a.top) };`);
@@ -173,8 +178,14 @@ async function open(browser, base, qs) {
   const sellI = await ev(pA, `return S.pack.findIndex((x) => x && x.k === 'herb_zx');`);
   await click(pA, 'buyback-' + sellI); await click(pA, 'btn-sell');
   await click(pA, 'bp-home'); await click(pA, 'bp-card-diag'); await click(pA, 'svc-diag');
-  const fp = BPL.hash(await ev(pA, `const o = JSON.parse(JSON.stringify(S)); delete o.say; delete o.trade; delete o.meta; delete o.guide.h; return JSON.stringify(o);`));
-  check('[驗收 4] 規則不變（固定的期望值）：同一個種子買一樣、賣一樣、看診一次，結算跟舊面板（bp=0，拿掉前記下的指紋 6b290ae6:52785）一樣', fp === '6b290ae6:52785', fp);
+  const fpOf = (noEq) => ev(pA, `const o = JSON.parse(JSON.stringify(S)); delete o.say; delete o.trade; delete o.meta; delete o.guide.h; if (${noEq}) Object.keys(o.listed || {}).forEach((b) => { o.listed[b] = o.listed[b].filter((r) => r.it.k !== 'eq'); }); return JSON.stringify(o);`);
+  const fp0 = BPL.hash(await fpOf(true)), fp = BPL.hash(await fpOf(false));
+  // redoA1-6：拿掉說書人、乞兒後存檔與人名冊變了，指紋全部不同；舊面板已拿掉無法再算，期望值改成本版重錄（舊值 6b290ae6:52785），只防之後的回歸
+  // layout80 (F1)：S.listed 多記裝備列；去掉裝備列＝舊值逐位一樣（只差這一項），整份另記 layout80 新值
+  // DEV-FOLK2：多了 32 個職位（沒有姓名的人改成有名字的人），整個 state 裡的 S.world.np（seats、各鎮 latent、next）、S.world.people、S.world.chron（與存檔的人名冊）跟著變，期望值重錄；
+  // 把這三塊拿掉之後跟改之前（cc8d8e3）逐位一樣（九尾樓那一件另有 S.world.renlu.qlw 的 pid 往後挪 32）
+  check('[驗收 4] 規則不變（固定的期望值）：同一個種子買一樣、賣一樣、看診一次，結算指紋（去掉 listed 裝備列）＝redoA1-6 重錄的 607adf41:63686', fp0 === '607adf41:63686', fp0);
+  check('[驗收 4] 結算指紋（layout80 整份）＝95cc6fa5:68658', fp === '95cc6fa5:68658', fp);
   errs.push(...pA.errs); await pA.context().close();
 
   // ================= 5. 工作台：結果卡看得出器具、符案的成品不蓋符紙、鍛爐與皮架最底下有說明 =================
@@ -211,7 +222,7 @@ async function open(browser, base, qs) {
     await ui(page, `go('hy_apoth', 7, 10)`); await click(page, 'btn-talk'); await shot(page, 'devui2f-t-bld-hy_apoth.jpg'); await ui(page, `TK.act('close')`);
     await ui(page, `go('hy_board', 7, 23)`); await click(page, 'b2-open'); await shot(page, 'devui2f-t-bld-night-hy_board.jpg'); await ui(page, `TK.act('close'); G.setTab(null)`);
     await ui(page, `at('huiyao', 8, 11)`); await ev(page, `window.SHL_CHILD.act('open'); K.emit(); return 1;`); await shot(page, 'devui2f-t-street-kid.jpg'); await ui(page, `G.streetClose()`);
-    await ui(page, `at('huiyao', 8, 12)`); await click(page, 'npc-np_story'); await shot(page, 'devui2f-t-street-np_story.jpg'); await ui(page, `G.streetClose()`);
+    await ui(page, `at('huiyao', 8, 18)`); await click(page, 'npc-np_miner'); await shot(page, 'devui2f-t-street-np_miner.jpg'); await ui(page, `G.streetClose()`);
   }
 
   // ================= 7. 待驗算：常做的事從街上起要點幾下（收尾後實測；改前＝規格 14-1 與 UI2-b、UI2-e 用舊面板實測的數） =================

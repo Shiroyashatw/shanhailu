@@ -1,0 +1,40 @@
+layout80 效能（SwiftShader 無頭 Chromium、1280×720、?art=3e、灰窯鎮白天 10:00；同一台雲端機器、依序量；量法同 docs/evidence/v2-redoA2/perf.txt，路線改走各自的主街）
+
+[978a60e（redoA2 結束，66×54）] 第 1 次（2026-12-03T06:17:59.615Z）：draw calls 51、triangles 10902、textures 61（走完 67）、geometries 101；FPS 平均 36.8、最低 10、1% low 17.1；走路中 draw call 最多 66；畫質降級 level 0（DIV 3）
+    最慢一幀：第 9.32 秒、100 ms、主角 (-3.3, 0.5)、遊戲時刻 10:00；前後 300 ms 內的 30 分批次結算：無（這 20 秒共 0 次批次，在  ms）
+
+[978a60e（redoA2 結束，66×54）] 第 2 次（2026-12-03T06:18:26.711Z）：draw calls 51、triangles 10902、textures 61（走完 67）、geometries 101；FPS 平均 35.9、最低 20、1% low 20；走路中 draw call 最多 66；畫質降級 level 0（DIV 3）
+    最慢一幀：第 15.15 秒、50 ms、主角 (-4.8, 0.5)、遊戲時刻 10:00；前後 300 ms 內的 30 分批次結算：無（這 20 秒共 0 次批次，在  ms）
+
+[HEAD（layout80，80×96）] 第 1 次（2026-12-03T06:18:53.784Z）：draw calls 44、triangles 13926、textures 62（走完 68）、geometries 93；FPS 平均 43.6、最低 10、1% low 16.9；走路中 draw call 最多 55；畫質降級 level 0（DIV 3）
+    最慢一幀：第 4.90 秒、100 ms、主角 (5, -13.5)、遊戲時刻 10:00；前後 300 ms 內的 30 分批次結算：無（這 20 秒共 0 次批次，在  ms）
+
+[HEAD（layout80，80×96）] 第 2 次（2026-12-03T06:19:21.972Z）：draw calls 44、triangles 13926、textures 62（走完 68）、geometries 93；FPS 平均 47、最低 15、1% low 21.4；走路中 draw call 最多 55；畫質降級 level 0（DIV 3）
+    最慢一幀：第 1.78 秒、67 ms、主角 (-1, -13.5)、遊戲時刻 10:00；前後 300 ms 內的 30 分批次結算：無（這 20 秒共 0 次批次，在  ms）
+
+[HEAD（layout80，80×96）] 第 3 次（2026-12-03T06:19:50.523Z）：draw calls 44、triangles 13926、textures 62（走完 68）、geometries 93；FPS 平均 50.2、最低 7.5、1% low 20；走路中 draw call 最多 55；畫質降級 level 0（DIV 3）
+    最慢一幀：第 17.99 秒、133 ms、主角 (-0.5, -13.5)、遊戲時刻 10:00；前後 300 ms 內的 30 分批次結算：無（這 20 秒共 0 次批次，在  ms）
+
+[HEAD（layout80，80×96）] 第 4 次（2026-12-03T06:20:18.863Z）：draw calls 44、triangles 13926、textures 62（走完 68）、geometries 93；FPS 平均 49.4、最低 12、1% low 25；走路中 draw call 最多 55；畫質降級 level 0（DIV 3）
+    最慢一幀：第 0.16 秒、83 ms、主角 (-8.3, -13.5)、遊戲時刻 10:00；前後 300 ms 內的 30 分批次結算：無（這 20 秒共 0 次批次，在  ms）
+
+[HEAD（layout80，80×96）] 第 5 次（2026-12-03T06:20:46.913Z）：draw calls 44、triangles 13926、textures 62（走完 68）、geometries 93；FPS 平均 48.4、最低 15、1% low 25；走路中 draw call 最多 55；畫質降級 level 0（DIV 3）
+    最慢一幀：第 0.17 秒、67 ms、主角 (-8.3, -13.5)、遊戲時刻 10:00；前後 300 ms 內的 30 分批次結算：無（這 20 秒共 0 次批次，在  ms）
+
+[HEAD（layout80，80×96）] 第 6 次（2026-12-03T06:21:15.633Z）：draw calls 44、triangles 13926、textures 62（走完 68）、geometries 93；FPS 平均 50.4、最低 15、1% low 26.4；走路中 draw call 最多 55；畫質降級 level 0（DIV 3）
+    最慢一幀：第 0.18 秒、67 ms、主角 (-8.2, -13.5)、遊戲時刻 10:00；前後 300 ms 內的 30 分批次結算：無（這 20 秒共 0 次批次，在  ms）
+
+--- HEAD 分區（站定第 3 幀 renderer.info；走 6 格時 ?fps=1 的整幀最多；上限 76）---
+北坡（窯場） (39,10)：站定 draw calls 42、triangles 13842；走路中 draw call 最多 42、三角形最多 13842
+稅卡 (68,86)：站定 draw calls 45、triangles 13928；走路中 draw call 最多 46、三角形最多 13936
+採集區 (17,82)：站定 draw calls 37、triangles 13556；走路中 draw call 最多 38、三角形最多 13562
+
+--- 陰影重畫（同一幀有／沒有 shadowMap 更新，各 10 次）---
+有：中位數 25.8 ms；沒有：中位數 13.1 ms；差＝陰影重畫約 12.7 ms
+
+--- 燈（48 盞進 A.lights）---
+uLamp（lampMap）建場景：13.2 ms；強制重烘 5 次（＝關店重烘同一函式）：10.4、21.7、11.9、11.2、5.8 ms
+uLit（litUpd）：本輪沒有觸發（只在鐵鋪室內 shell 有）
+
+--- uLit（另量：鐵鋪室內，2026-12-03；同機 SwiftShader）---
+10:00 走進鐵鋪建室內：uLit 烘 day 表 0.1 ms；同一場景把時間推到 21:30（打烊，isOpen=false、時段 night）：烘 night_closed 表 0.1 ms（X.sun.stats.litMs；7×6→14×12 DataTexture，量的是填表＋needsUpdate，不含上傳 GPU）

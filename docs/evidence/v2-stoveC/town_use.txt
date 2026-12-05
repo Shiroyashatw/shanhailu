@@ -1,0 +1,134 @@
+# 鎮內（家具入口 atSite 帶 fac）：起始沒生火、身上沒有藥爐、水囊（除非該列另給），另給柴 ×3；起始第 1 日 18:00 晴
+# 欄：動作｜種子｜面板開時（浮層、場景、器具、能用）｜行囊增減（鎮內）｜行囊增減（野外條件齊全的同一動作）｜S.fire 前→後｜日誌
+灶台：沒火，放料＋烤＋做（acts2[0] 同一手）|1|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"meat":-2,"ration":1}|{"meat":-2,"ration":1}|false→false|製成烤肉乾糧 / 記下了：生肉的膩。
+灶台：沒火，放料＋烤＋做（acts2[0] 同一手）|2|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"meat":-2,"ration":1}|{"meat":-2,"ration":1}|false→false|製成烤肉乾糧 / 記下了：生肉的膩。
+灶台：沒火，放料＋烤＋做（acts2[0] 同一手）|3|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"meat":-2,"ration":1}|{"meat":-2,"ration":1}|false→false|製成烤肉乾糧 / 記下了：生肉的膩。
+灶台：沒火，放料＋烤＋做（acts2[0] 同一手）|4|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"meat":-2,"ration":1}|{"meat":-2,"ration":1}|false→false|製成烤肉乾糧 / 記下了：生肉的膩。
+灶台：沒火，放料＋烤＋做（acts2[0] 同一手）|5|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"meat":-2,"ration":1}|{"meat":-2,"ration":1}|false→false|製成烤肉乾糧 / 記下了：生肉的膩。
+灶台：沒火，放料＋烤＋做（acts2[0] 同一手）|6|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"meat":-2,"ration":1}|{"meat":-2,"ration":1}|false→false|製成烤肉乾糧 / 記下了：生肉的膩。
+灶台：沒火，放料＋烤＋做（acts2[0] 同一手）|7|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"meat":-2,"ration":1}|{"meat":-2,"ration":1}|false→false|製成烤肉乾糧 / 記下了：生肉的膩。
+灶台：沒火，放料＋烤＋做（acts2[0] 同一手）|8|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"meat":-2,"ration":1}|{"meat":-2,"ration":1}|false→false|製成烤肉乾糧 / 記下了：生肉的膩。
+灶台：沒火，放料＋烤＋做（acts2[0] 同一手）|9|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"meat":-2,"ration":1}|{"meat":-2,"ration":1}|false→false|製成烤肉乾糧 / 記下了：生肉的膩。
+灶台：沒火，放料＋烤＋做（acts2[0] 同一手）|10|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"meat":-2,"ration":1}|{"meat":-2,"ration":1}|false→false|製成烤肉乾糧 / 記下了：生肉的膩。
+灶台：沒火，放料＋烤＋做（acts2[0] 同一手）|11|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"meat":-2,"ration":1}|{"meat":-2,"ration":1}|false→false|製成烤肉乾糧 / 記下了：生肉的膩。
+灶台：沒火，放料＋烤＋做（acts2[0] 同一手）|12|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"meat":-2,"ration":1}|{"meat":-2,"ration":1}|false→false|製成烤肉乾糧 / 記下了：生肉的膩。
+灶台：沒火，點食單自動填＋做|1|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"meat":-1,"ration":1}|{"meat":-1,"ration":1}|false→false|製成烤肉乾糧
+灶台：沒火，點食單自動填＋做|2|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"meat":-1,"ration":1}|{"meat":-1,"ration":1}|false→false|製成烤肉乾糧
+灶台：沒火，點食單自動填＋做|3|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"meat":-1,"ration":1}|{"meat":-1,"ration":1}|false→false|製成烤肉乾糧
+灶台：沒火，點食單自動填＋做|4|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"meat":-1,"ration":1}|{"meat":-1,"ration":1}|false→false|製成烤肉乾糧
+灶台：沒火，點食單自動填＋做|5|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"meat":-1,"ration":1}|{"meat":-1,"ration":1}|false→false|製成烤肉乾糧
+灶台：沒火，點食單自動填＋做|6|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"meat":-1,"ration":1}|{"meat":-1,"ration":1}|false→false|製成烤肉乾糧
+灶台：沒火，點食單自動填＋做|7|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"meat":-1,"ration":1}|{"meat":-1,"ration":1}|false→false|製成烤肉乾糧
+灶台：沒火，點食單自動填＋做|8|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"meat":-1,"ration":1}|{"meat":-1,"ration":1}|false→false|製成烤肉乾糧
+灶台：沒火，點食單自動填＋做|9|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"meat":-1,"ration":1}|{"meat":-1,"ration":1}|false→false|製成烤肉乾糧
+灶台：沒火，點食單自動填＋做|10|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"meat":-1,"ration":1}|{"meat":-1,"ration":1}|false→false|製成烤肉乾糧
+灶台：沒火，點食單自動填＋做|11|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"meat":-1,"ration":1}|{"meat":-1,"ration":1}|false→false|製成烤肉乾糧
+灶台：沒火，點食單自動填＋做|12|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"meat":-1,"ration":1}|{"meat":-1,"ration":1}|false→false|製成烤肉乾糧
+灶台：沒火，燻（調味鹽）|1|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"meat":-3,"salt":-1,"food_xun":1}|{"meat":-3,"salt":-1,"food_xun":1}|false→false|你琢磨出一道菜：「燻肉條」！（良方，已記進食單） / 製成燻肉條 / 記下了：生肉的膩。
+灶台：沒火，燻（調味鹽）|2|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"meat":-3,"salt":-1,"food_xun":1}|{"meat":-3,"salt":-1,"food_xun":1}|false→false|你琢磨出一道菜：「燻肉條」！（良方，已記進食單） / 製成燻肉條 / 記下了：生肉的膩。
+灶台：沒火，燻（調味鹽）|3|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"meat":-3,"salt":-1,"food_xun":1}|{"meat":-3,"salt":-1,"food_xun":1}|false→false|你琢磨出一道菜：「燻肉條」！（良方，已記進食單） / 製成燻肉條（良品・醒神） / 記下了：生肉的膩。
+灶台：沒火，燻（調味鹽）|4|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"meat":-3,"salt":-1,"food_xun":1}|{"meat":-3,"salt":-1,"food_xun":1}|false→false|你琢磨出一道菜：「燻肉條」！（良方，已記進食單） / 製成燻肉條 / 記下了：生肉的膩。
+灶台：沒火，燻（調味鹽）|5|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"meat":-3,"salt":-1,"food_xun":1}|{"meat":-3,"salt":-1,"food_xun":1}|false→false|你琢磨出一道菜：「燻肉條」！（良方，已記進食單） / 製成燻肉條 / 記下了：生肉的膩。
+灶台：沒火，燻（調味鹽）|6|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"meat":-3,"salt":-1,"food_xun":1}|{"meat":-3,"salt":-1,"food_xun":1}|false→false|你琢磨出一道菜：「燻肉條」！（良方，已記進食單） / 製成燻肉條 / 記下了：生肉的膩。
+灶台：沒火，燻（調味鹽）|7|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"meat":-3,"salt":-1,"food_xun":1}|{"meat":-3,"salt":-1,"food_xun":1}|false→false|你琢磨出一道菜：「燻肉條」！（良方，已記進食單） / 製成燻肉條 / 記下了：生肉的膩。
+灶台：沒火，燻（調味鹽）|8|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"meat":-3,"salt":-1,"food_xun":1}|{"meat":-3,"salt":-1,"food_xun":1}|false→false|你琢磨出一道菜：「燻肉條」！（良方，已記進食單） / 製成燻肉條 / 記下了：生肉的膩。
+灶台：沒火，燻（調味鹽）|9|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"meat":-3,"salt":-1,"food_xun":1}|{"meat":-3,"salt":-1,"food_xun":1}|false→false|你琢磨出一道菜：「燻肉條」！（良方，已記進食單） / 製成燻肉條 / 記下了：生肉的膩。
+灶台：沒火，燻（調味鹽）|10|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"meat":-3,"salt":-1,"food_xun":1}|{"meat":-3,"salt":-1,"food_xun":1}|false→false|你琢磨出一道菜：「燻肉條」！（良方，已記進食單） / 製成燻肉條 / 記下了：生肉的膩。
+灶台：沒火，燻（調味鹽）|11|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"meat":-3,"salt":-1,"food_xun":1}|{"meat":-3,"salt":-1,"food_xun":1}|false→false|你琢磨出一道菜：「燻肉條」！（良方，已記進食單） / 製成燻肉條（良品・行糧） / 記下了：生肉的膩。
+灶台：沒火，燻（調味鹽）|12|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"meat":-3,"salt":-1,"food_xun":1}|{"meat":-3,"salt":-1,"food_xun":1}|false→false|你琢磨出一道菜：「燻肉條」！（良方，已記進食單） / 製成燻肉條 / 記下了：生肉的膩。
+灶台：沒火，帶行腳鍋煮|1|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"yam":-2,"meat":-1,"food_tang":1}|{"yam":-2,"meat":-1,"food_tang":1}|false→false|製成飽足湯・飽為主（中）
+灶台：沒火，帶行腳鍋煮|2|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"yam":-2,"meat":-1,"food_tang":1}|{"yam":-2,"meat":-1,"food_tang":1}|false→false|製成飽足湯・飽為主（中）
+灶台：沒火，帶行腳鍋煮|3|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"yam":-2,"meat":-1,"food_tang":1}|{"yam":-2,"meat":-1,"food_tang":1}|false→false|製成飽足湯（良品・醒神）・飽為主（中）
+灶台：沒火，帶行腳鍋煮|4|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"yam":-2,"meat":-1,"food_tang":1}|{"yam":-2,"meat":-1,"food_tang":1}|false→false|製成飽足湯・飽為主（中）
+灶台：沒火，帶行腳鍋煮|5|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"yam":-2,"meat":-1,"food_tang":1}|{"yam":-2,"meat":-1,"food_tang":1}|false→false|製成飽足湯・飽為主（中）
+灶台：沒火，帶行腳鍋煮|6|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"yam":-2,"meat":-1,"food_tang":1}|{"yam":-2,"meat":-1,"food_tang":1}|false→false|製成飽足湯・飽為主（中）
+灶台：沒火，帶行腳鍋煮|7|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"yam":-2,"meat":-1,"food_tang":1}|{"yam":-2,"meat":-1,"food_tang":1}|false→false|製成飽足湯・飽為主（中）
+灶台：沒火，帶行腳鍋煮|8|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"yam":-2,"meat":-1,"food_tang":1}|{"yam":-2,"meat":-1,"food_tang":1}|false→false|製成飽足湯・飽為主（中）
+灶台：沒火，帶行腳鍋煮|9|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"yam":-2,"meat":-1,"food_tang":1}|{"yam":-2,"meat":-1,"food_tang":1}|false→false|製成飽足湯・飽為主（中）
+灶台：沒火，帶行腳鍋煮|10|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"yam":-2,"meat":-1,"food_tang":1}|{"yam":-2,"meat":-1,"food_tang":1}|false→false|製成飽足湯・飽為主（中）
+灶台：沒火，帶行腳鍋煮|11|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"yam":-2,"meat":-1,"food_tang":1}|{"yam":-2,"meat":-1,"food_tang":1}|false→false|製成飽足湯（良品・行糧）・飽為主（中）
+灶台：沒火，帶行腳鍋煮|12|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"yam":-2,"meat":-1,"food_tang":1}|{"yam":-2,"meat":-1,"food_tang":1}|false→false|製成飽足湯・飽為主（中）
+灶台：沒火，拿回、清空、嚐一口|1|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"yam":-1}|{"yam":-1}|false→false|你嚐了一口山藥：有補的味性。（已記進食單）
+灶台：沒火，拿回、清空、嚐一口|2|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"yam":-1}|{"yam":-1}|false→false|你嚐了一口山藥：有補的味性。（已記進食單）
+灶台：沒火，拿回、清空、嚐一口|3|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"yam":-1}|{"yam":-1}|false→false|你嚐了一口山藥：有補的味性。（已記進食單）
+灶台：沒火，拿回、清空、嚐一口|4|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"yam":-1}|{"yam":-1}|false→false|你嚐了一口山藥：有補的味性。（已記進食單）
+灶台：沒火，拿回、清空、嚐一口|5|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"yam":-1}|{"yam":-1}|false→false|你嚐了一口山藥：有補的味性。（已記進食單）
+灶台：沒火，拿回、清空、嚐一口|6|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"yam":-1}|{"yam":-1}|false→false|你嚐了一口山藥：有補的味性。（已記進食單）
+灶台：沒火，拿回、清空、嚐一口|7|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"yam":-1}|{"yam":-1}|false→false|你嚐了一口山藥：有補的味性。（已記進食單）
+灶台：沒火，拿回、清空、嚐一口|8|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"yam":-1}|{"yam":-1}|false→false|你嚐了一口山藥：有補的味性。（已記進食單）
+灶台：沒火，拿回、清空、嚐一口|9|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"yam":-1}|{"yam":-1}|false→false|你嚐了一口山藥：有補的味性。（已記進食單）
+灶台：沒火，拿回、清空、嚐一口|10|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"yam":-1}|{"yam":-1}|false→false|你嚐了一口山藥：有補的味性。（已記進食單）
+灶台：沒火，拿回、清空、嚐一口|11|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"yam":-1}|{"yam":-1}|false→false|你嚐了一口山藥：有補的味性。（已記進食單）
+灶台：沒火，拿回、清空、嚐一口|12|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{"yam":-1}|{"yam":-1}|false→false|你嚐了一口山藥：有補的味性。（已記進食單）
+藥爐：沒藥爐、沒火，打開|1|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{}|—|false→false|
+藥爐：沒藥爐、沒火，打開|2|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{}|—|false→false|
+藥爐：沒藥爐、沒火，打開|3|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{}|—|false→false|
+藥爐：沒藥爐、沒火，打開|4|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{}|—|false→false|
+藥爐：沒藥爐、沒火，打開|5|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{}|—|false→false|
+藥爐：沒藥爐、沒火，打開|6|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{}|—|false→false|
+藥爐：沒藥爐、沒火，打開|7|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{}|—|false→false|
+藥爐：沒藥爐、沒火，打開|8|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{}|—|false→false|
+藥爐：沒藥爐、沒火，打開|9|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{}|—|false→false|
+藥爐：沒藥爐、沒火，打開|10|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{}|—|false→false|
+藥爐：沒藥爐、沒火，打開|11|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{}|—|false→false|
+藥爐：沒藥爐、沒火，打開|12|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{}|—|false→false|
+藥爐：沒藥爐、沒火、沒水囊，點圖譜填料（金創藥水）＋煉|1|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"pot_hp":1,"herb_zx":-2}|{"pot_hp":1,"herb_zx":-2}|false→false|製成金創藥水 / 記下了：止血草的生肌。
+藥爐：沒藥爐、沒火、沒水囊，點圖譜填料（金創藥水）＋煉|2|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"pot_hp":1,"herb_zx":-2}|{"pot_hp":1,"herb_zx":-2}|false→false|製成金創藥水 / 記下了：止血草的生肌。
+藥爐：沒藥爐、沒火、沒水囊，點圖譜填料（金創藥水）＋煉|3|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"pot_hp":1,"herb_zx":-2}|{"pot_hp":1,"herb_zx":-2}|false→false|製成金創藥水 / 記下了：止血草的生肌。
+藥爐：沒藥爐、沒火、沒水囊，點圖譜填料（金創藥水）＋煉|4|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"pot_hp":1,"herb_zx":-2}|{"pot_hp":1,"herb_zx":-2}|false→false|製成金創藥水 / 記下了：止血草的生肌。
+藥爐：沒藥爐、沒火、沒水囊，點圖譜填料（金創藥水）＋煉|5|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"pot_hp":1,"herb_zx":-2}|{"pot_hp":1,"herb_zx":-2}|false→false|製成金創藥水 / 記下了：止血草的生肌。
+藥爐：沒藥爐、沒火、沒水囊，點圖譜填料（金創藥水）＋煉|6|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"pot_hp":1,"herb_zx":-2}|{"pot_hp":1,"herb_zx":-2}|false→false|製成金創藥水 / 記下了：止血草的生肌。
+藥爐：沒藥爐、沒火、沒水囊，點圖譜填料（金創藥水）＋煉|7|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"pot_hp":1,"herb_zx":-2}|{"pot_hp":1,"herb_zx":-2}|false→false|製成金創藥水 / 記下了：止血草的生肌。
+藥爐：沒藥爐、沒火、沒水囊，點圖譜填料（金創藥水）＋煉|8|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"pot_hp":1,"herb_zx":-2}|{"pot_hp":1,"herb_zx":-2}|false→false|製成金創藥水（良品・速效） / 記下了：止血草的生肌。
+藥爐：沒藥爐、沒火、沒水囊，點圖譜填料（金創藥水）＋煉|9|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"pot_hp":1,"herb_zx":-2}|{"pot_hp":1,"herb_zx":-2}|false→false|製成金創藥水 / 記下了：止血草的生肌。
+藥爐：沒藥爐、沒火、沒水囊，點圖譜填料（金創藥水）＋煉|10|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"pot_hp":1,"herb_zx":-2}|{"pot_hp":1,"herb_zx":-2}|false→false|製成金創藥水 / 記下了：止血草的生肌。
+藥爐：沒藥爐、沒火、沒水囊，點圖譜填料（金創藥水）＋煉|11|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"pot_hp":1,"herb_zx":-2}|{"pot_hp":1,"herb_zx":-2}|false→false|製成金創藥水 / 記下了：止血草的生肌。
+藥爐：沒藥爐、沒火、沒水囊，點圖譜填料（金創藥水）＋煉|12|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"pot_hp":1,"herb_zx":-2}|{"pot_hp":1,"herb_zx":-2}|false→false|製成金創藥水 / 記下了：止血草的生肌。
+藥爐：沒藥爐、沒火，自由配（蜂蜜藥引）＋煉|1|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"leaf_qx":-1,"blood_moss":-1,"honey":-1,"yao_wan":1}|{"leaf_qx":-1,"blood_moss":-1,"honey":-1,"yao_wan":1}|false→false|製成雜丸
+藥爐：沒藥爐、沒火，自由配（蜂蜜藥引）＋煉|2|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"leaf_qx":-1,"blood_moss":-1,"honey":-1,"yao_wan":1}|{"leaf_qx":-1,"blood_moss":-1,"honey":-1,"yao_wan":1}|false→false|製成雜丸
+藥爐：沒藥爐、沒火，自由配（蜂蜜藥引）＋煉|3|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"leaf_qx":-1,"blood_moss":-1,"honey":-1,"yao_wan":1}|{"leaf_qx":-1,"blood_moss":-1,"honey":-1,"yao_wan":1}|false→false|製成雜丸
+藥爐：沒藥爐、沒火，自由配（蜂蜜藥引）＋煉|4|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"leaf_qx":-1,"blood_moss":-1,"honey":-1,"yao_wan":1}|{"leaf_qx":-1,"blood_moss":-1,"honey":-1,"yao_wan":1}|false→false|製成雜丸
+藥爐：沒藥爐、沒火，自由配（蜂蜜藥引）＋煉|5|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"leaf_qx":-1,"blood_moss":-1,"honey":-1,"yao_wan":1}|{"leaf_qx":-1,"blood_moss":-1,"honey":-1,"yao_wan":1}|false→false|製成雜丸（良品・靈潤）
+藥爐：沒藥爐、沒火，自由配（蜂蜜藥引）＋煉|6|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"leaf_qx":-1,"blood_moss":-1,"honey":-1,"yao_wan":1}|{"leaf_qx":-1,"blood_moss":-1,"honey":-1,"yao_wan":1}|false→false|製成雜丸
+藥爐：沒藥爐、沒火，自由配（蜂蜜藥引）＋煉|7|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"leaf_qx":-1,"blood_moss":-1,"honey":-1,"yao_wan":1}|{"leaf_qx":-1,"blood_moss":-1,"honey":-1,"yao_wan":1}|false→false|製成雜丸
+藥爐：沒藥爐、沒火，自由配（蜂蜜藥引）＋煉|8|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"leaf_qx":-1,"blood_moss":-1,"honey":-1,"yao_wan":1}|{"leaf_qx":-1,"blood_moss":-1,"honey":-1,"yao_wan":1}|false→false|製成雜丸
+藥爐：沒藥爐、沒火，自由配（蜂蜜藥引）＋煉|9|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"leaf_qx":-1,"blood_moss":-1,"honey":-1,"yao_wan":1}|{"leaf_qx":-1,"blood_moss":-1,"honey":-1,"yao_wan":1}|false→false|製成雜丸
+藥爐：沒藥爐、沒火，自由配（蜂蜜藥引）＋煉|10|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"leaf_qx":-1,"blood_moss":-1,"honey":-1,"yao_wan":1}|{"leaf_qx":-1,"blood_moss":-1,"honey":-1,"yao_wan":1}|false→false|製成雜丸
+藥爐：沒藥爐、沒火，自由配（蜂蜜藥引）＋煉|11|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"leaf_qx":-1,"blood_moss":-1,"honey":-1,"yao_wan":1}|{"leaf_qx":-1,"blood_moss":-1,"honey":-1,"yao_wan":1}|false→false|製成雜丸
+藥爐：沒藥爐、沒火，自由配（蜂蜜藥引）＋煉|12|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"leaf_qx":-1,"blood_moss":-1,"honey":-1,"yao_wan":1}|{"leaf_qx":-1,"blood_moss":-1,"honey":-1,"yao_wan":1}|false→false|製成雜丸
+藥爐：沒藥爐、沒火，拿回、清空、嚐一口|1|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"vine_du":-1}|{"vine_du":-1}|false→false|你嚐了一口毒藤：有麻的藥性。（已記進藥典）
+藥爐：沒藥爐、沒火，拿回、清空、嚐一口|2|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"vine_du":-1}|{"vine_du":-1}|false→false|你嚐了一口毒藤：有麻的藥性。（已記進藥典）
+藥爐：沒藥爐、沒火，拿回、清空、嚐一口|3|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"vine_du":-1}|{"vine_du":-1}|false→false|你嚐了一口毒藤：有麻的藥性。（已記進藥典）
+藥爐：沒藥爐、沒火，拿回、清空、嚐一口|4|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"vine_du":-1}|{"vine_du":-1}|false→false|你嚐了一口毒藤：有麻的藥性。（已記進藥典）
+藥爐：沒藥爐、沒火，拿回、清空、嚐一口|5|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"vine_du":-1}|{"vine_du":-1}|false→false|你嚐了一口毒藤：有麻的藥性。（已記進藥典）
+藥爐：沒藥爐、沒火，拿回、清空、嚐一口|6|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"vine_du":-1}|{"vine_du":-1}|false→false|你嚐了一口毒藤：有麻的藥性。（已記進藥典）
+藥爐：沒藥爐、沒火，拿回、清空、嚐一口|7|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"vine_du":-1}|{"vine_du":-1}|false→false|你嚐了一口毒藤：有麻的藥性。（已記進藥典）
+藥爐：沒藥爐、沒火，拿回、清空、嚐一口|8|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"vine_du":-1}|{"vine_du":-1}|false→false|你嚐了一口毒藤：有麻的藥性。（已記進藥典）
+藥爐：沒藥爐、沒火，拿回、清空、嚐一口|9|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"vine_du":-1}|{"vine_du":-1}|false→false|你嚐了一口毒藤：有麻的藥性。（已記進藥典）
+藥爐：沒藥爐、沒火，拿回、清空、嚐一口|10|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"vine_du":-1}|{"vine_du":-1}|false→false|你嚐了一口毒藤：有麻的藥性。（已記進藥典）
+藥爐：沒藥爐、沒火，拿回、清空、嚐一口|11|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"vine_du":-1}|{"vine_du":-1}|false→false|你嚐了一口毒藤：有麻的藥性。（已記進藥典）
+藥爐：沒藥爐、沒火，拿回、清空、嚐一口|12|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"vine_du":-1}|{"vine_du":-1}|false→false|你嚐了一口毒藤：有麻的藥性。（已記進藥典）
+藥爐：身上有行腳藥爐、沒火，填料＋煉|1|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"pot_hp":1,"herb_zx":-2}|{"pot_hp":1,"herb_zx":-2}|false→false|製成金創藥水 / 記下了：止血草的生肌。
+藥爐：身上有行腳藥爐、沒火，填料＋煉|2|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"pot_hp":1,"herb_zx":-2}|{"pot_hp":1,"herb_zx":-2}|false→false|製成金創藥水 / 記下了：止血草的生肌。
+藥爐：身上有行腳藥爐、沒火，填料＋煉|3|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"pot_hp":1,"herb_zx":-2}|{"pot_hp":1,"herb_zx":-2}|false→false|製成金創藥水 / 記下了：止血草的生肌。
+藥爐：身上有行腳藥爐、沒火，填料＋煉|4|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"pot_hp":1,"herb_zx":-2}|{"pot_hp":1,"herb_zx":-2}|false→false|製成金創藥水 / 記下了：止血草的生肌。
+藥爐：身上有行腳藥爐、沒火，填料＋煉|5|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"pot_hp":1,"herb_zx":-2}|{"pot_hp":1,"herb_zx":-2}|false→false|製成金創藥水 / 記下了：止血草的生肌。
+藥爐：身上有行腳藥爐、沒火，填料＋煉|6|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"pot_hp":1,"herb_zx":-2}|{"pot_hp":1,"herb_zx":-2}|false→false|製成金創藥水 / 記下了：止血草的生肌。
+藥爐：身上有行腳藥爐、沒火，填料＋煉|7|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"pot_hp":1,"herb_zx":-2}|{"pot_hp":1,"herb_zx":-2}|false→false|製成金創藥水 / 記下了：止血草的生肌。
+藥爐：身上有行腳藥爐、沒火，填料＋煉|8|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"pot_hp":1,"herb_zx":-2}|{"pot_hp":1,"herb_zx":-2}|false→false|製成金創藥水（良品・速效） / 記下了：止血草的生肌。
+藥爐：身上有行腳藥爐、沒火，填料＋煉|9|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"pot_hp":1,"herb_zx":-2}|{"pot_hp":1,"herb_zx":-2}|false→false|製成金創藥水 / 記下了：止血草的生肌。
+藥爐：身上有行腳藥爐、沒火，填料＋煉|10|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"pot_hp":1,"herb_zx":-2}|{"pot_hp":1,"herb_zx":-2}|false→false|製成金創藥水 / 記下了：止血草的生肌。
+藥爐：身上有行腳藥爐、沒火，填料＋煉|11|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"pot_hp":1,"herb_zx":-2}|{"pot_hp":1,"herb_zx":-2}|false→false|製成金創藥水 / 記下了：止血草的生肌。
+藥爐：身上有行腳藥爐、沒火，填料＋煉|12|{"ov":"furnace","scene":"wild","loc":"gd11","st":"行腳藥爐","ok":true}|{"pot_hp":1,"herb_zx":-2}|{"pot_hp":1,"herb_zx":-2}|false→false|製成金創藥水 / 記下了：止血草的生肌。
+灶台：沒火，打開（沒放料就關）|1|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{}|—|false→false|
+灶台：沒火，打開（沒放料就關）|2|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{}|—|false→false|
+灶台：沒火，打開（沒放料就關）|3|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{}|—|false→false|
+灶台：沒火，打開（沒放料就關）|4|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{}|—|false→false|
+灶台：沒火，打開（沒放料就關）|5|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{}|—|false→false|
+灶台：沒火，打開（沒放料就關）|6|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{}|—|false→false|
+灶台：沒火，打開（沒放料就關）|7|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{}|—|false→false|
+灶台：沒火，打開（沒放料就關）|8|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{}|—|false→false|
+灶台：沒火，打開（沒放料就關）|9|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{}|—|false→false|
+灶台：沒火，打開（沒放料就關）|10|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{}|—|false→false|
+灶台：沒火，打開（沒放料就關）|11|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{}|—|false→false|
+灶台：沒火，打開（沒放料就關）|12|{"ov":"cook","scene":"wild","loc":"gd11","st":"營火","ok":true}|{}|—|false→false|

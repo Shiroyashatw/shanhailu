@@ -74,6 +74,7 @@
 
   // ================= 近點的「前往」鈕 =================
   function nearHtml(S, where) {
+    if (window.SHL_ISO && window.SHL_ISO.only()) return '';   // DEV-ART4：動態點的現場還是舊畫面，先不放
     const L = DYN.sites().filter((s) => s.near === S.loc && s.known >= 2 && (DYN.live(s) || s.state === 'cleared'));
     if (!L.length) return '';
     let h = '<div class="dynnear ' + (where || '') + '" data-testid="dyn-near">';

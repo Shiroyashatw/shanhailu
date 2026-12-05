@@ -73,6 +73,7 @@ window.SHL_DARK = (function () {
     const sg = it.k === 'eq' ? it.eq.sign : it.m && it.m.sign;
     if (b.unsignedOnly && sg && sg.mark) return false;
     if (b.unmarked && markOf(it)) return false; // DEV-DARK-c：帶記號的贓物照舊走 black.js 的渠道
+    if (b.intro && !S().known[b.intro]) return false; // DEV-WILD-a：要有人引薦才收（js/wild.js 補上 intro）
     const t = b.take || 'any';
     if (t === 'ownArms') return it.k === 'eq' && (!!(sg && sg.f === 'honglu') || !!markOf(it)); // 店裡買的乾淨兵甲不收（8.4）
     if (t === 'ownBrew') return !!it.m;

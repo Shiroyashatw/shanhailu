@@ -63,23 +63,23 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   // ================= 載入：入口、新點、差事、好處、動作類別 =================
   const a0 = await ev(page, `const q = D.ROUTES.qiongqi;
     return { qq: !!Q, entries: q.entries.join(), jobs: q.jobs.map((j) => j.kind + ':' + j.min).join(), perks: q.perks.map((x) => x.length).join(), bld: [D.BUILDINGS.luzhang_0 && D.BUILDINGS.luzhang_0.place, D.BUILDINGS.duanluwo_0 && D.BUILDINGS.duanluwo_0.place].join(),
-      node: D.NODES.duanluwo && [D.NODES.duanluwo.hidden, ST.areaOf('duanluwo'), ST.areaKind('duanluwo'), G.walkHours(G.route('chakou', 'duanluwo'))].join(), hold: N.actCls('qq_hold'), ext: N.actCls('extort'), bad: N.checkActs().length,
-      known: G.known('duanluwo'), jur: L.jurAt('duanluwo') };`);
+      node: D.NODES.duanluwo && [!!D.NODES.duanluwo.hidden, ST.areaOf('duanluwo'), ST.areaKind('duanluwo'), G.walkHours(G.route('chakou', 'duanluwo'))].join(), hold: N.actCls('qq_hold'), ext: N.actCls('extort'), bad: N.checkActs().length,
+      known: G.known('duanluwo'), intro: !!S.known.duanluwo, jur: L.jurAt('duanluwo') };`);
   check('[載入] 窮奇寨入口換成斷路幫窩、岔口路障（各一棟）；六種差事；三階好處', a0.qq && a0.entries === 'duanluwo_0,luzhang_0' && a0.jobs === 'qq_rob:0,qq_fence:0,qq_scout:0,qq_gate:0,qq_arms:1,qq_escort:2' && a0.perks === '3,3,3' && a0.bld === 'luzhang,duanluwo', a0);
-  check('[ART2 3.1] 斷路幫窩：聽說了才出現、自成一區（上輿圖）、連岔口 0.5 小時、不在任何管轄內', a0.node === 'true,duanluwo,area,0.5' && !a0.known && a0.jur === 'none', a0);
+  check('[ART2 3.1] 斷路幫窩：一開始就在輿圖上（DEV-WILD-a：不再隱藏，還沒被引薦）、自成一區（上輿圖）、連岔口 0.5 小時、不在任何管轄內', a0.node === 'false,duanluwo,area,0.5' && a0.known && !a0.intro && a0.jur === 'none', a0);
   check('[SPEC-CHILD] 動作類別：關押 qq_hold、勒贖 extort 都是 adult；NEVER_CARE 不衝突', a0.hold === 'adult' && a0.ext === 'adult' && a0.bad === 0, a0);
 
   // ================= 門路：路障繳過 3 次買路錢 → 認得你、窩出現、引導聽說 =================
   const a1 = await ev(page, `reset(); noon(); const o = {}; S.guide && (delete S.guide.h.an_qq);
     const trip = () => { at('chakou'); S.scene = 'map'; G.selectDest('chishi'); const s0 = S.silver; G.travel(); S.event = null; S.combat = null; return s0 - S.silver; };
     o.fees = [trip(), trip()]; o.k2 = E.known('qiongqi'); const n0 = S.log.length; o.fees.push(trip()); o.k3 = E.known('qiongqi'); o.log = logs(n0); K.commit();
-    o.tally = R.tallyOf('toll:luzhang'); o.den = G.known('duanluwo'); o.heard = !!(S.guide && S.guide.h.an_qq);
+    o.tally = R.tallyOf('toll:luzhang'); o.den = !!S.known.duanluwo; /* DEV-WILD-a：S.known.duanluwo＝被引薦過 */ o.heard = !!(S.guide && S.guide.h.an_qq);
     o.c = (inB('luzhang', 'luzhang_0'), R.canJoin('qiongqi')); return o;`);
   check('[4.2 門路] 過岔口路障繳 3 兩、第 3 次之後守路的人認得你（日誌一行）', a1.fees.join() === '3,3,3' && !a1.k2 && a1.k3 && a1.tally === 3 && /多看你一眼/.test(a1.log), a1);
-  check('[4.2、ART2] 認得之後斷路幫窩在地圖上出現、門路頁記下「聽說」；入口卡在投名狀', a1.den && a1.heard && !a1.c.ok && /投名狀/.test(a1.c.why), a1);
+  check('[4.2、ART2] 認得之後斷路幫窩那邊算引薦過（DEV-WILD-a：窩本身一直在地圖上）、門路頁記下「聽說」；入口卡在投名狀', a1.den && a1.heard && !a1.c.ok && /投名狀/.test(a1.c.why), a1);
 
-  const a1b = await ev(page, `reset(); noon(); const o = {}; o.k0 = E.known('qiongqi'); o.reg = !!D.LAW.DEEDS.aid_bandit; L.act('aid_bandit', { seen: false }); K.commit(); o.k1 = E.known('qiongqi'); o.den = G.known('duanluwo'); return o;`);
-  check('[4.2 門路] 資匪（aid_bandit，善惡表有登記、發 law.deed）一次 → 窮奇寨認得你、窩出現', a1b.reg && !a1b.k0 && a1b.k1 && a1b.den, a1b);
+  const a1b = await ev(page, `reset(); noon(); const o = {}; o.k0 = E.known('qiongqi'); o.reg = !!D.LAW.DEEDS.aid_bandit; L.act('aid_bandit', { seen: false }); K.commit(); o.k1 = E.known('qiongqi'); o.den = !!S.known.duanluwo; return o;`);
+  check('[4.2 門路] 資匪（aid_bandit，善惡表有登記、發 law.deed）一次 → 窮奇寨認得你、窩那邊算引薦過', a1b.reg && !a1b.k0 && a1b.k1 && a1b.den, a1b);
 
   // ================= 入夥；買路錢：成員免收、匪勢 ≥50 換旗 5 兩、拆了不收 =================
   const a2 = await ev(page, `reset(); noon(); const o = {}; o.f0 = ST.tollFee('luzhang'); S.world.region.B = 55; o.f50 = ST.tollFee('luzhang'); o.txt = window.SHL_DYN.bldTexts.map((f) => f('luzhang_0')).join('');

@@ -162,18 +162,14 @@
       hy_shrine: [[-6.8, 1.6], [-8.6, 2.6]], hy_smith: [[6.2, 2.7], [7.6, 3.0]], hy_apoth: [[-7.0, 6.6], [-8.3, 6.9]], hy_leather: [[-4.3, 6.6], [-3.0, 6.9]],
       plaza: [[3.6, 1.2], [-0.4, 2.8], [2.9, -0.5], [0.1, 3.0], [-2.4, -1.6]], well: [[-1.5, -0.6], [1.4, -1.2]],
       gate: [[-2.5, 7.1], [2.5, 7.1]], board: [[-4.4, -3.9], [-4.7, -2.9]],   // 站在委託板旁邊，不擋住板子（板子本身可點：ui_local3d_hit.js）
-      story: [[-2.7, 0.6]],   // DEV-ART3-l 說書人自己一個站位（鎮心西邊）：聽書的一圈圍著這一點（crowd 的 story 組）；plaza 第一個位子讓到東邊
     },
-    // 有名字的人照角色站：說書人在鎮心、賣傳聞的乞兒在委託板前、老礦工在井邊；店裡的人站自己那棟的門口（js/ui_local3d.js 照 BUILDINGS 找）
-    roles: { np_story: 'story', np_aman: 'board', np_miner: 'well' },
+    // 有名字的人照角色站：老礦工在井邊；店裡的人站自己那棟的門口（js/ui_local3d.js 照 BUILDINGS 找）
+    roles: { np_miner: 'well' },
     // 路人同時最多 walkCap 個在畫面上（DEV-ART3-e：怎麼走看 js/stage3d_folk.js 的 FOLK.huiyao）
     walkCap: 6,
     reach: 1.5,
     // DEV-ART3-l 背景人（js/stage3d_kit.js；純畫面、不可點、都是成年人）：[x, z, '姿勢:換色:翻面', 何時, 組, 動]
     crowd: [
-      // ① 說書人身邊圍一圈聽書的（說書人照規則在街上才有：SD.TAGS.huiyao 的 story）
-      [-4.1, 0.7, 'sitlow:elder', 'story', 'story', [2600, 2]], [-1.3, 0.95, 'squat:man:0', 'story', 'story'], [-3.95, 1.8, 'squat:woman:1', 'story', 'story'],
-      [-2.2, 2.1, 'back:man', 'story', 'story'], [-3.05, 2.35, 'back:woman', 'story', 'story'], [-1.2, 0.0, 'sit:man:0', 'story', 'story', [3100, 2]],
       // ② 窯工挑著兩筐灰從北坡下來（夜裡窯照燒、挑灰的歇了）
       [4.3, -6.7, 'pole:kiln:1', '!night', 'pole', [650, 2]],
       // ③ 鐵鋪門口牽著跛腳的騾等釘掌
@@ -183,7 +179,7 @@
       // 鎮外：稅卡兩個懶洋洋坐著的兵（夜裡一個睡倒）；棚戶門口晾衣的婦人
       [10.75, -4.2, 'sitlow:soldier', '', 'toll', [2900, 2]], [13.25, -4.35, 'sit:soldier:0', '!night', 'toll'], [13.0, -4.1, 'lie:soldier', 'night', 'toll'],
     ],
-    timed: [['story', [['stool', -1.2, 0.05]]], ['!night', [['stool', 13.25, -4.4]]]],
+    timed: [['!night', [['stool', 13.25, -4.4]]]],
   };
 
   // ---------- 赤石廢礦 ----------
@@ -313,7 +309,10 @@
 
   // 地面：一整張（每單位 PPU 格），街、廣場石板、車轍、草、積水、窯灰；房子、井、大擺件腳下一圈暗（環境遮蔽，烘進來）
   function distSeg(px, pz, a, b) { const dx = b[0] - a[0], dz = b[1] - a[1], L = dx * dx + dz * dz || 1; let t = ((px - a[0]) * dx + (pz - a[1]) * dz) / L; t = Math.max(0, Math.min(1, t)); return Math.hypot(px - a[0] - t * dx, pz - a[1] - t * dz); }
+  // 第 1 段 B2b（只有 44×36 灰窯鎮，A.gmat＝TA ground_material）：每格一種地面（. 地皮、m 街、l 後巷、p 廣場），不再用街的矩形疊（同平面互疊＝PR #50 黑方塊）
+  const gmAt = (A, x, z) => { const o = A.gO || [22, 18], row = A.gmat[Math.floor(z + o[1])]; return (row && row[Math.floor(x + o[0])]) || '.'; };   // A.gO：格原點（v2 大關② 66×54＝33、27）
   function streetD(A, x, z) {
+    if (A.gmat) return gmAt(A, x, z) === '.' ? 1 : -1;
     let best = 99;
     A.streets.forEach((s) => { const pts = s[3] || [s[0], s[1]]; for (let i = 1; i < pts.length; i++) best = Math.min(best, distSeg(x, z, pts[i - 1], pts[i]) - s[2]); });
     return best;
@@ -350,11 +349,23 @@
         const nearPit = (A.pits || []).some((p) => Math.hypot(wx - p[0], (wz - p[1]) * 1.6) < 3.2);
         col = pick(nearPit && n2(x, y) > 0.42 ? pal.slag : (wz < -6 ? pal.wild : pal.earth), v, x, y);
       }
-      return k < 0.995 ? shade(col, k) : col;
+      const kl = A.gmat && gmAt(A, wx, wz) === 'l' ? k * 0.8 : k;   // 後巷比街暗一階
+      return kl < 0.995 ? shade(col, kl) : col;
     });
     const g = c.getContext('2d'), T = (wx, wz) => [(wx - G.x0) * PPU, (wz - G.z0) * PPU], S = PPU / 16;
     // 廣場石板（灰窯鎮的井邊）
-    if (A.plaza) {
+    if (A.gmat) {   // B2b：廣場石板只鋪在 p 格裡（裁在格內）
+      g.save(); g.beginPath();
+      A.gmat.forEach((row, rr) => { for (let cc = 0; cc < row.length; cc++) if (row[cc] === 'p') { const o = A.gO || [22, 18], [x0, y0] = T(cc - o[0], rr - o[1]); g.rect(x0, y0, PPU, PPU); } }); g.clip();
+      const bw = Math.round(8 * S), bh = Math.round(5 * S);
+      for (let y = 0; y < h; y += bh) for (let x = -((y / bh) % 2) * (bw >> 1); x < w; x += bw) {
+        if (gmAt(A, G.x0 + (x + bw / 2) / PPU, G.z0 + (y + bh / 2) / PPU) !== 'p' && gmAt(A, G.x0 + x / PPU, G.z0 + y / PPU) !== 'p') continue;
+        if (r() < 0.06) continue;
+        const col = pal.slab[Math.floor(r() * pal.slab.length)], a = 1 - ao(G.x0 + x / PPU, G.z0 + y / PPU) * 0.4;
+        R(g, x, y, bw, bh, pal.mortar); R(g, x + 1, y + 1, bw - 1, bh - 1, css(shade(col, a))); R(g, x + 1, y + 1, bw - 1, 1, 'rgba(255,255,255,.1)'); R(g, x + bw - 1, y + 1, 1, bh - 1, 'rgba(0,0,0,.12)');
+      }
+      g.restore();
+    } else if (A.plaza) {
       const [cx, cz, rx, rz] = A.plaza, [x0, y0] = T(cx - rx, cz - rz), [x1, y1] = T(cx + rx, cz + rz), bw = Math.round(8 * S), bh = Math.round(5 * S);
       for (let y = Math.floor(y0); y < y1; y += bh) for (let x = Math.floor(x0) - ((y / bh) % 2) * (bw >> 1); x < x1; x += bw) {
         const mx = (x + bw / 2 - (x0 + x1) / 2) / ((x1 - x0) / 2), my = (y + bh / 2 - (y0 + y1) / 2) / ((y1 - y0) / 2);
@@ -444,14 +455,15 @@
     if (side !== 'front') { if (B.wins && side === 'side') out.push({ k: 'win', x: 0, y: hh * 0.42, w: 0.4, h: 0.34 }); return out; }
     let dw = 0;
     if (B.door) {
-      const D = { gate: [0.95, Math.min(hh - 0.45, 1.5)], double: [0.85, Math.min(hh - 0.4, 1.3)], shop: [w * 0.5, Math.min(hh - 0.3, hh * 0.66)], niche: [0.9, Math.min(hh - 0.4, 1.15)], plain: [0.56, Math.min(hh - 0.4, 1.2)] }[B.door] || [0.56, 1.2];
-      dw = D[0]; out.push({ k: 'door', kind: B.door, x: 0, y: 0, w: D[0], h: D[1] });
+      let D = { gate: [0.95, Math.min(hh - 0.45, 1.5)], double: [0.85, Math.min(hh - 0.4, 1.3)], shop: [w * 0.5, Math.min(hh - 0.3, hh * 0.66)], niche: [0.9, Math.min(hh - 0.4, 1.15)], plain: [0.56, Math.min(hh - 0.4, 1.2)] }[B.door] || [0.56, 1.2];
+      if (B.dwh) D = B.dwh;   // B2：門的寬高照佈局（石記鐵鋪淨寬 1.0）
+      dw = D[0]; out.push({ k: 'door', kind: B.door, x: B.dx || 0, y: 0, w: D[0], h: D[1] });   // dx：門不在正中（B2 44×36 佈局才有）
     }
     const n = B.wins || 0, ww = 0.5, wh = 0.38, y = Math.min(hh * 0.42, hh - wh - 0.32), lim = w / 2 - ww / 2 - 0.22;
     if (n === 1) out.push({ k: 'win', x: Math.min(lim, Math.max(dw / 2 + 0.5, w * 0.28)) * (B.flip ? -1 : 1), y, w: ww, h: wh });
     else if (n === 2) [-1, 1].forEach((s) => out.push({ k: 'win', x: s * Math.min(lim, Math.max(dw / 2 + 0.45, w * 0.32)), y, w: ww, h: wh }));
     else for (let i = 0; i < n; i++) out.push({ k: 'win', x: (i - (n - 1) / 2) * Math.min(w / n, 1.1), y, w: ww, h: wh });
-    return out.filter((q) => q.k === 'door' || Math.abs(q.x) + q.w / 2 < w / 2 - 0.05 && (!dw || Math.abs(q.x) - q.w / 2 > dw / 2 + 0.12));
+    return out.filter((q) => q.k === 'door' || Math.abs(q.x) + q.w / 2 < w / 2 - 0.05 && (!dw || Math.abs(q.x - (B.dx || 0)) - q.w / 2 > dw / 2 + 0.12));
   }
   // 窗：窗洞往裡暗（上緣、左緣的內影烘進來），窗櫺（方格、步步錦、冰裂三種），夜裡從格子透光
   function win(g, e, x, y, w, h, pal, v) {
@@ -686,6 +698,4 @@
     hoist: (k) => { const T = k.T; k.blk(k.G, 0.03, 2.9, 0.03, -0.45, 2.75, 0, R3(k, 'rope2', 0x8a7a5a), false);
       const b = k.mesh(new T.CylinderGeometry(0.24, 0.19, 0.36, 8), k.wood); b.position.set(-0.45, 1.1, 0); k.G.add(b); k.blk(k.G, 0.5, 0.04, 0.04, -0.45, 1.36, 0, k.dark, false); },
   };
-  // 灰窯鎮：說書人照規則在街上（js/ui.js sceneStreet 畫出他的 .fig）才有聽書的一圈
-  window.SHL_STAGE3D_DATA.TAGS = { huiyao: (W, S, tag) => { const L = window.SHL_LOCAL3D, C = L && L._x && L._x.cur(); if (C && C.el.querySelector('.fig[data-a=street][data-v=np_story]')) tag('story'); } };
 })();

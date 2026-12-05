@@ -148,7 +148,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     GV.tombTake('niche', 1); keep(); r.ev = window.__ev.filter((x) => x[0] === 'grave.dig').map((x) => x[1]); r.d = !!S.guide.d.an_tomb; S.combat = null; S.event = null; return r;`);
   check('[4.3] grave.dig：古塚裡第一次動陪葬時發 { kind: tomb, node: guzhong }（一趟一次）；an_tomb 做過', e6.ev.length === 1 && e6.ev[0].kind === 'tomb' && e6.ev[0].node === 'guzhong' && e6.d, e6);
 
-  // ================= 4. 黑市兩句口信、骰坊 seat3、乞兒不講暗路、下藥再偷 =================
+  // ================= 4. 黑市兩句口信、骰坊 seat3、沒有乞兒（redoA1-6）、下藥再偷 =================
   const b1 = await ev(page, `const r = {}; only('shang_salt'); delete S.guide.h.an_guishi; at(26); town('duyin', 'dy_inn'); S.silver = 100; if (S.black) { S.black.known.yanlu = false; S.black.known.guishi = false; }
     window.SHL_BLACK.askYanlu(); r.salt = S.guide.h.shang_salt && S.guide.h.shang_salt[1];
     const x = S.black; x.stats.deals = 2; x.known.guishi = false; town('chakou'); window.SHL_BLACK._t ? 0 : 0; r.gs0 = !!S.guide.h.an_guishi; return r;`);
@@ -159,9 +159,9 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('[黑市口信] 黑攤成交第 2 次：「有人塞給你一句口信」記成聽說，頁上寫「有人說的」；岔口收贓 an_stall 做過', b2.known && b2.h === 'visit:有人' && /有人說的/.test(b2.txt) && b2.stall, b2);
   const b3 = await ev(page, `const r = {}; only('an_seat'); at(28); S.guide.d.an_bj = 28; S.casino = S.casino || {}; S.casino.dy = S.casino.dy || {}; S.casino.dy.seen = { 9999: 3 }; K.commit(); r.h = S.guide.h.an_seat && S.guide.h.an_seat[1]; r.fn = GD.FN['casino.seat3'](); return r;`);
   check('[fn] 骰坊登記的 casino.seat3（同桌熟人坐滿三晚）接上：an_seat 看見', b3.fn && b3.h === 'see', b3);
-  const b4 = await ev(page, `const r = {}; delete S.guide; GD.X(); Object.keys(W).forEach((k) => { if (!W[k].dark) S.guide.h[k] = [1, 'self']; }); at(30); town('huiyao'); const st = D.SEATS.seat_hy_beggar.npc;
-    S.street = st; r.kid = GD.rumorOf(); S.street = null; G.setTab('hy_inn'); r.inn = GD.rumorOf(); r.innDark = r.inn && W[r.inn.id] && W[r.inn.id].dark; return r;`);
-  check('[3.8] 只剩暗路可講時：乞兒（孩童）嘴裡不講（rumorOf 回 null）；客棧照講', b4.kid === null && b4.inn && b4.innDark, b4);
+  const b4 = await ev(page, `const r = {}; delete S.guide; GD.X(); Object.keys(W).forEach((k) => { if (!W[k].dark) S.guide.h[k] = [1, 'self']; }); at(30); town('huiyao'); r.beggar = D.SEATS.seat_hy_beggar; r.kidSeats = Object.keys(D.SEATS).filter((id) => D.SEATS[id].kid); // redoA1-6：乞兒（唯一的孩童職位）拿掉了
+    G.setTab('hy_inn'); r.inn = GD.rumorOf(); r.innDark = r.inn && W[r.inn.id] && W[r.inn.id].dark; return r;`);
+  check('[3.8] 只剩暗路可講時：沒有乞兒（沒有 seat_hy_beggar、沒有任何孩童職位，街上沒有會講傳聞的孩子）；客棧照講', b4.beggar === undefined && b4.kidSeats.length === 0 && b4.inn && b4.innDark, b4);
   const b5 = await ev(page, `const r = {}; only('yi_xia'); S.guide.h.yi_xia = [1, 'self']; delete S.guide.h.yi_xia; at(31); town('huiyao'); TM.emit('black.steal', { bid: null, ok: true, det: false, drug: false }); r.plain = !!S.guide.d.yi_xia; TM.emit('black.steal', { bid: null, ok: true, det: false, drug: true }); r.drug = !!S.guide.d.yi_xia; return r;`);
   check('[4.3] black.steal 多帶 drug：下藥再扒才算 yi_xia 做過', !b5.plain && b5.drug, b5);
 

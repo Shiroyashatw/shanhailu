@@ -1,0 +1,624 @@
+{
+ "town": [
+  {
+   "id": "灶台：沒火，放料＋烤＋做（acts2[0] 同一手）",
+   "seed1": {
+    "sd": 1,
+    "ok": true,
+    "seen": {
+     "ov": "cook",
+     "scene": "wild",
+     "loc": "gd11",
+     "st": "營火",
+     "ok": true
+    },
+    "dt": {
+     "meat": -2,
+     "ration": 1
+    },
+    "dw": {
+     "meat": -2,
+     "ration": 1
+    },
+    "fire": [
+     false,
+     false,
+     0,
+     0
+    ],
+    "end": [
+     "town",
+     "huiyao",
+     null,
+     null
+    ],
+    "logs": [
+     "製成烤肉乾糧",
+     "記下了：生肉的膩。"
+    ],
+    "start": [
+     3,
+     0,
+     0,
+     0,
+     0,
+     2
+    ],
+    "pass": true
+   }
+  },
+  {
+   "id": "灶台：沒火，點食單自動填＋做",
+   "seed1": {
+    "sd": 1,
+    "ok": true,
+    "seen": {
+     "ov": "cook",
+     "scene": "wild",
+     "loc": "gd11",
+     "st": "營火",
+     "ok": true
+    },
+    "dt": {
+     "meat": -1,
+     "ration": 1
+    },
+    "dw": {
+     "meat": -1,
+     "ration": 1
+    },
+    "fire": [
+     false,
+     false,
+     0,
+     0
+    ],
+    "end": [
+     "town",
+     "huiyao",
+     null,
+     null
+    ],
+    "logs": [
+     "製成烤肉乾糧"
+    ],
+    "start": [
+     3,
+     0,
+     0,
+     0,
+     0,
+     1
+    ],
+    "pass": true
+   }
+  },
+  {
+   "id": "灶台：沒火，燻（調味鹽）",
+   "seed1": {
+    "sd": 1,
+    "ok": true,
+    "seen": {
+     "ov": "cook",
+     "scene": "wild",
+     "loc": "gd11",
+     "st": "營火",
+     "ok": true
+    },
+    "dt": {
+     "meat": -3,
+     "salt": -1,
+     "food_xun": 1
+    },
+    "dw": {
+     "meat": -3,
+     "salt": -1,
+     "food_xun": 1
+    },
+    "fire": [
+     false,
+     false,
+     0,
+     0
+    ],
+    "end": [
+     "town",
+     "huiyao",
+     null,
+     null
+    ],
+    "logs": [
+     "你琢磨出一道菜：「燻肉條」！（良方，已記進食單）",
+     "製成燻肉條",
+     "記下了：生肉的膩。"
+    ],
+    "start": [
+     3,
+     0,
+     0,
+     0,
+     0,
+     3
+    ],
+    "pass": true
+   }
+  },
+  {
+   "id": "灶台：沒火，帶行腳鍋煮",
+   "seed1": {
+    "sd": 1,
+    "ok": true,
+    "seen": {
+     "ov": "cook",
+     "scene": "wild",
+     "loc": "gd11",
+     "st": "營火",
+     "ok": true
+    },
+    "dt": {
+     "yam": -2,
+     "meat": -1,
+     "food_tang": 1
+    },
+    "dw": {
+     "yam": -2,
+     "meat": -1,
+     "food_tang": 1
+    },
+    "fire": [
+     false,
+     false,
+     0,
+     0
+    ],
+    "end": [
+     "town",
+     "huiyao",
+     null,
+     null
+    ],
+    "logs": [
+     "製成飽足湯・飽為主（中）"
+    ],
+    "start": [
+     3,
+     0,
+     0,
+     0,
+     1,
+     1
+    ],
+    "pass": true
+   }
+  },
+  {
+   "id": "灶台：沒火，拿回、清空、嚐一口",
+   "seed1": {
+    "sd": 1,
+    "ok": true,
+    "seen": {
+     "ov": "cook",
+     "scene": "wild",
+     "loc": "gd11",
+     "st": "營火",
+     "ok": true
+    },
+    "dt": {
+     "yam": -1
+    },
+    "dw": {
+     "yam": -1
+    },
+    "fire": [
+     false,
+     false,
+     0,
+     0
+    ],
+    "end": [
+     "town",
+     "huiyao",
+     null,
+     null
+    ],
+    "logs": [
+     "你嚐了一口山藥：有補的味性。（已記進食單）"
+    ],
+    "start": [
+     3,
+     0,
+     0,
+     0,
+     0,
+     3
+    ],
+    "pass": true
+   }
+  },
+  {
+   "id": "藥爐：沒藥爐、沒火，打開",
+   "seed1": {
+    "sd": 1,
+    "ok": true,
+    "seen": {
+     "ov": "furnace",
+     "scene": "wild",
+     "loc": "gd11",
+     "st": "行腳藥爐",
+     "ok": true
+    },
+    "dt": {},
+    "dw": null,
+    "fire": [
+     false,
+     false,
+     0,
+     0
+    ],
+    "end": [
+     "town",
+     "huiyao",
+     null,
+     null
+    ],
+    "logs": [],
+    "start": [
+     3,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pass": true
+   }
+  },
+  {
+   "id": "藥爐：沒藥爐、沒火、沒水囊，點圖譜填料（金創藥水）＋煉",
+   "seed1": {
+    "sd": 1,
+    "ok": true,
+    "seen": {
+     "ov": "furnace",
+     "scene": "wild",
+     "loc": "gd11",
+     "st": "行腳藥爐",
+     "ok": true
+    },
+    "dt": {
+     "pot_hp": 1,
+     "herb_zx": -2
+    },
+    "dw": {
+     "pot_hp": 1,
+     "herb_zx": -2
+    },
+    "fire": [
+     false,
+     false,
+     0,
+     0
+    ],
+    "end": [
+     "town",
+     "huiyao",
+     null,
+     null
+    ],
+    "logs": [
+     "製成金創藥水",
+     "記下了：止血草的生肌。"
+    ],
+    "start": [
+     3,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pass": true
+   }
+  },
+  {
+   "id": "藥爐：沒藥爐、沒火，自由配（蜂蜜藥引）＋煉",
+   "seed1": {
+    "sd": 1,
+    "ok": true,
+    "seen": {
+     "ov": "furnace",
+     "scene": "wild",
+     "loc": "gd11",
+     "st": "行腳藥爐",
+     "ok": true
+    },
+    "dt": {
+     "leaf_qx": -1,
+     "blood_moss": -1,
+     "honey": -1,
+     "yao_wan": 1
+    },
+    "dw": {
+     "leaf_qx": -1,
+     "blood_moss": -1,
+     "honey": -1,
+     "yao_wan": 1
+    },
+    "fire": [
+     false,
+     false,
+     0,
+     0
+    ],
+    "end": [
+     "town",
+     "huiyao",
+     null,
+     null
+    ],
+    "logs": [
+     "製成雜丸"
+    ],
+    "start": [
+     3,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pass": true
+   }
+  },
+  {
+   "id": "藥爐：沒藥爐、沒火，拿回、清空、嚐一口",
+   "seed1": {
+    "sd": 1,
+    "ok": true,
+    "seen": {
+     "ov": "furnace",
+     "scene": "wild",
+     "loc": "gd11",
+     "st": "行腳藥爐",
+     "ok": true
+    },
+    "dt": {
+     "vine_du": -1
+    },
+    "dw": {
+     "vine_du": -1
+    },
+    "fire": [
+     false,
+     false,
+     0,
+     0
+    ],
+    "end": [
+     "town",
+     "huiyao",
+     null,
+     null
+    ],
+    "logs": [
+     "你嚐了一口毒藤：有麻的藥性。（已記進藥典）"
+    ],
+    "start": [
+     3,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pass": true
+   }
+  },
+  {
+   "id": "藥爐：身上有行腳藥爐、沒火，填料＋煉",
+   "seed1": {
+    "sd": 1,
+    "ok": true,
+    "seen": {
+     "ov": "furnace",
+     "scene": "wild",
+     "loc": "gd11",
+     "st": "行腳藥爐",
+     "ok": true
+    },
+    "dt": {
+     "pot_hp": 1,
+     "herb_zx": -2
+    },
+    "dw": {
+     "pot_hp": 1,
+     "herb_zx": -2
+    },
+    "fire": [
+     false,
+     false,
+     0,
+     0
+    ],
+    "end": [
+     "town",
+     "huiyao",
+     null,
+     null
+    ],
+    "logs": [
+     "製成金創藥水",
+     "記下了：止血草的生肌。"
+    ],
+    "start": [
+     3,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "pass": true
+   }
+  },
+  {
+   "id": "灶台：沒火，打開（沒放料就關）",
+   "seed1": {
+    "sd": 1,
+    "ok": true,
+    "seen": {
+     "ov": "cook",
+     "scene": "wild",
+     "loc": "gd11",
+     "st": "營火",
+     "ok": true
+    },
+    "dt": {},
+    "dw": null,
+    "fire": [
+     false,
+     false,
+     0,
+     0
+    ],
+    "end": [
+     "town",
+     "huiyao",
+     null,
+     null
+    ],
+    "logs": [],
+    "start": [
+     3,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pass": true
+   }
+  }
+ ],
+ "browserStart": {
+  "fire": false,
+  "stove": 0,
+  "water": 0,
+  "wood": 3,
+  "meat": 2,
+  "herb": 2
+ },
+ "browser_cookstove": {
+  "o": {
+   "last": {
+    "id": "gd11:cookstove",
+    "k": "cookstove",
+    "ok": true
+   },
+   "scene": "wild",
+   "loc": "gd11",
+   "ov": "cook",
+   "bench": true
+  },
+  "b0": {
+   "n": 2,
+   "wood": 3,
+   "water": 0,
+   "stove": 0,
+   "fire": false,
+   "panel": "‹ 收起Esc\n灶・營火\n凡品・2 格・變異低・烹食 0・食單在「記事」\n①下料\n›\n②調味\n›\n③工法\n›\n④做\n按「做」\n行囊的材料（點或拖）\n2\n—\n1\n嚐\n1\n投\n1/4 件\n調味\n無\n有\n鹽\n0\n酒\n0\n蜜\n0\n醬\n0\n工法\n烤\n燻\n已知味性：飽 2・？\n預計：飽為主（弱）・烤物\n成品：烤肉乾糧・食 +35（1 小時）\n無\n→\n做\n清空\n連做 ×2\n已會的圖譜（點一下填料；缺料反灰）\n烤"
+  },
+  "b1": {
+   "n": 1,
+   "wood": 3,
+   "water": 0,
+   "stove": 0,
+   "fire": false,
+   "log": [
+    "沈衡（平民）在灰窯鎮醒來。鎮衙的「灰髯狼 ×3」已揭下。",
+    "點建築進去辦事，點路人交談。離鎮後每個地點都能探查。",
+    "製成烤肉乾糧"
+   ]
+  },
+  "c": {
+   "scene": "town",
+   "loc": "huiyao",
+   "ov": null,
+   "home": null,
+   "cell": [
+    72,
+    84
+   ]
+  }
+ },
+ "browser_medstove": {
+  "o": {
+   "last": {
+    "id": "gd11:medstove",
+    "k": "medstove",
+    "ok": true
+   },
+   "scene": "wild",
+   "loc": "gd11",
+   "ov": "furnace",
+   "bench": true
+  },
+  "b0": {
+   "n": 2,
+   "wood": 3,
+   "water": 0,
+   "stove": 0,
+   "fire": false,
+   "panel": "‹ 收起Esc\n藥爐・行腳藥爐\n凡品・3 格・變異低・煉藥 0・藥典在「記事」\n①投料\n›\n②選藥引\n›\n③選火候\n›\n④煉\n按「煉」\n行囊的材料（點或拖）\n1\n—\n0\n嚐\n2\n投\n投\n2/6 件\n藥引\n水\n湯・有\n酒\n酒劑・0\n油\n油・0\n蜜\n丸・0\n鹽\n散・0\n火候\n文火\n武火\n已知藥性：止血 4・？\n預計：止血為主（弱）・湯\n成品：金創藥水・命 +30（1 小時）\n水\n→\n煉\n清空\n已會的圖"
+  },
+  "b1": {
+   "n": 0,
+   "wood": 3,
+   "water": 0,
+   "stove": 0,
+   "fire": false,
+   "log": [
+    "製成金創藥水",
+    "記下了：止血草的生肌。",
+    "一生走過的路・煉出第一爐藥"
+   ]
+  },
+  "c": {
+   "scene": "town",
+   "loc": "huiyao",
+   "ov": null,
+   "home": null,
+   "cell": [
+    72,
+    84
+   ]
+  }
+ },
+ "mainStreet": {
+  "calls": 61,
+  "tris": 15755,
+  "prog": 51
+ },
+ "baseline": [
+  [
+   "dawn",
+   0
+  ],
+  [
+   "day",
+   0
+  ],
+  [
+   "dusk",
+   0
+  ],
+  [
+   "night",
+   0
+  ],
+  [
+   "rain",
+   0
+  ]
+ ]
+}

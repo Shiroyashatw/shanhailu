@@ -1,0 +1,52 @@
+== v2 大關② redoA2（shanhailu-v2-redoA2）全部套件 ==
+雲端 headless Chromium、SwiftShader（無顯卡）、1280×720；依序跑、不平行。整批跑在提交 a4d750e 的工作樹。
+
+e2e-v2redoA1 exit=1  30/31 passed
+e2e-v2move exit=0  結果：70/70 PASS
+e2e-v2move2 exit=0  結果：36/36 PASS
+e2e-v2move3 exit=0  25/25 passed
+e2e-v2hints exit=0  52/52 通過
+e2e-v2pre exit=0  10/10 通過
+e2e-v2pre2 exit=0  32/32 通過
+v2pre-rules exit=0  9/9 通過
+e2e-stage0cam exit=1  12/17 通過，5 個失敗
+e2e-stage1b1 exit=1  30/35 通過，5 個失敗
+e2e-stage1b2 exit=0  29/29 通過
+e2e-stage1b2b exit=0  33/33 通過
+e2e-devdyn exit=0  結果：59/59 PASS
+e2e-devevt exit=0  結果：21/21 PASS
+e2e-devart3b exit=0  結果：25/25 PASS
+e2e-devart3e exit=0  結果：28/28 PASS
+e2e-devart3l exit=0  結果：42/42 PASS
+e2e-devchild exit=0  結果：33/33 PASS
+e2e-devguideb exit=0  結果：37/37 PASS
+e2e-devguidec exit=0  結果：30/30 PASS
+e2e-devhand exit=0  結果：42/42 PASS
+e2e-devnpc exit=0  結果：48/48 PASS
+e2e-devnpcb2 exit=0  結果：38/38 PASS
+e2e-devseason2 exit=0  結果：43/43 PASS
+e2e-devui2c exit=1  結果：55/57 PASS
+e2e-devui2f exit=1  結果：20/21 PASS，1 FAIL
+e2e-dev01b exit=0  結果：81/81 PASS
+e2e-dev02 exit=0  結果：109/109 PASS
+e2e-dev03 exit=0  結果：38/38 PASS
+e2e-dev04 exit=0  結果：92/92 PASS
+e2e-dev05 exit=0  結果：103/103 PASS
+e2e-fpsprobe exit=0  15/15 通過
+e2e exit=0  結果：461/461 PASS
+e2e-v2redoA2 exit=0 23/23 passed（--shots 那次，出本目錄截圖與 json）
+
+重跑（修完測試後）：
+e2e-v2redoA1 exit=0 31/31 passed   （第一次 30/31：第 2 項斷言寫的是舊規則「建築框＝整棟前半盒，這輪不改」，正是 (b) 要改的；改成「＝門矩形」，同樣 ≤1.5 px。第一次改時行尾註解吃掉同一行程式，修正後重跑）
+e2e-devui2c exit=0 結果：57/57 PASS   （第一次 55/57：兩條都因 (d) 暫掛：[7.1]「沒有任何人有一文錢」→「一文錢只在老礦工身上」；[鍵盤]「動手在第 3 項」→「第 4 項」，老礦工多一項一文錢）
+
+沒過的（照實列出，沒有改測試）：
+- e2e-stage0cam 12/17、e2e-stage1b1 30/35：5＋5 條「不帶 3e・灰窯鎮 vs main」逐像素比對。原因與遮罩證明見 README.md (a)、a_mask/report.txt；證明不成立，期望沒更新，交製作人決定。
+- e2e-devui2f 20/21：「點站得最低的人（np_miner）…面板不比原本高（原本 234）」。老礦工因 (d) 暫掛一文錢多一個選項，面板多一列，高 272。把上限改 272 等於放寬斷言，沒改，交製作人決定（文件衝突：(d) 掛上去 vs 面板高度上限）。
+
+e2e-dev03（時間敏感）：第一次就過，沒有重跑。
+e2e 461/461：沒變（(d) 沒動到 e2e 的斷言）。
+e2e-v2move4：repo 沒有這支。
+stage1 資料 CI：bash tools/ci/stage1-data.sh exit=0。
+node --check 282 files fail=0（js/*.js＋tests/*.js）
+lint／build：repo 沒有 lint 設定、沒有 build 步驟。

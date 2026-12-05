@@ -16,6 +16,8 @@
 <link rel="stylesheet" href="css/bp.css">
 <link rel="stylesheet" href="css/bench.css">
 <link rel="stylesheet" href="css/talk.css">
+<link rel="stylesheet" href="css/trade.css">
+<link rel="stylesheet" href="css/wild.css">
 </head>
 <body>
 <div id="app" aria-label="山海錄 灰盒">
@@ -49,6 +51,7 @@
 <script src="js/craft_forge.js"></script>
 <script src="js/craft_leather.js"></script>
 <script src="js/craft_fu.js"></script>
+<script src="js/wild_data.js"></script>
 <script src="js/craft.js"></script>
 <script src="js/sick_data.js"></script>
 <script src="js/sites_data.js"></script>
@@ -70,6 +73,7 @@
 <script src="js/npcb_data.js"></script>
 <script src="js/child_data.js"></script>
 <script src="js/hand_data.js"></script>
+<script src="js/folk_data.js"></script><!-- DEV-FOLK：街上的人的性情、背包、搭話的表 -->
 <script src="js/pit_data.js"></script>
 <script src="js/scenes_site.js"></script>
 <script src="js/scenes_world.js"></script>
@@ -105,6 +109,7 @@
 <script src="js/npcb2.js"></script>
 <script src="js/npcb3.js"></script>
 <script src="js/child.js"></script>
+<script src="js/folk.js"></script><!-- DEV-FOLK：街上的人是誰、性情、背包（要在 npc.js、child.js 之後） -->
 <script src="js/dark.js"></script>
 <script src="js/dark_hunt.js"></script>
 <script src="js/hand.js"></script>
@@ -112,6 +117,8 @@
 <script src="js/evil_qq.js"></script>
 <script src="js/evil_hs.js"></script>
 <script src="js/evil_jy.js"></script>
+<script src="js/wild.js"></script>
+<script src="js/wild_shop.js"></script>
 <script src="js/ui_world.js"></script>
 <script src="js/stage_data.js"></script>
 <script src="js/ink_geo.js"></script>
@@ -140,11 +147,15 @@
 <script src="js/stage3d_folk.js"></script>
 <script src="js/ui_local3d_hit.js"></script>
 <script src="js/ui_local3d_exit.js"></script>
+<script>if (/[?&]art=3e/.test(location.search)) document.write('<script src="js/stage3d_e3_town.js"><\/script><script src="js/stage3d_e3.js"><\/script><script src="js/stage3d_e3_shop.js"><\/script><script src="js/stage3d_e3_sun.js"><\/script><script src="js/stage3d_e3_hint.js"><\/script><script src="js/stage3d_e3_v2.js"><\/script><script src="js/stage3d_e3_move.js"><\/script><script src="js/stage3d_e3_outside.js"><\/script><script src="js/stage3d_e3_camp.js"><\/script>'); // 第 1 段：只有 ?art=3e 才載入（B2 44×36 佈局；B1 石記鐵鋪掀頂、門三態、階地；B2 鐵鋪室內直接點貨買／偷；v2 前置 2 太陽 4 時段、陰影規則、人物著色；大關⑤ 可互動提示；大關② 時鐘／點地＋WASD／G2；gdtown 棚戶、稅卡的營地件互動）</script>
 <script src="js/stage3d_camp.js"></script>
 <script src="js/stage3d_road.js"></script>
 <script src="js/stage3d_dark.js"></script>
 <script src="js/stage3d_dynsite.js"></script>
 <script src="js/stage3d_tomb.js"></script><!-- DEV-ART3-q：亂葬古窯、窯外墳場、無名古塚 -->
+<script src="js/iso_huiyao.js"></script><!-- DEV-ART4：產生檔 -->
+<script src="js/iso_folk.js"></script><!-- DEV-ART4：產生檔（居民的小圖表） -->
+<script src="js/ui_localiso.js"></script><!-- DEV-ART4：斜視角場景，要在立體場景那幾支之後 -->
 <script src="js/ui_dyn.js"></script>
 <script src="js/ui_dun.js"></script>
 <script src="js/evt_plague.js"></script>
@@ -163,9 +174,11 @@
 <script src="js/bench_data.js"></script>
 <script src="js/bench_draw.js"></script>
 <script src="js/ui_bench.js"></script>
+<script src="js/ui_trade.js"></script>
 <script src="js/ppl_data.js"></script>
 <script src="js/ppl.js"></script>
 <script src="js/ui_talk.js"></script>
 <script src="js/ui.js"></script>
+<script>if (/[?&]fps=1(&|$)/.test(location.search)) document.write('<script src="js/fps_probe.js"><\/script>'); // 量測工具：只有 ?fps=1 才載入</script>
 </body>
 </html>

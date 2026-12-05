@@ -1,0 +1,53 @@
+layout80c 套件（2026-12-03，雲端 SwiftShader 無頭 Chromium；全部循序跑、一次一支、不並行；HEAD f22158d＋下面 v2layout80b 的斷言修正）
+件數＝PASS 行數／PASS+FAIL 行數；exit＝程序結束碼
+suite | 通過/總數 | exit | 備註
+e2e | 461/461 | 0 | 
+dev01b | 81/81 | 0 | 
+dev02 | 109/109 | 0 | 
+dev03 | 38/38 | 0 | 
+dev04 | 92/92 | 0 | 
+dev05 | 103/103 | 0 | 
+fpsprobe | 10/15 | 1 | 既有不穩定失敗（另列）：整套跑時 10/15（面板 4 秒內沒量到幀：fps 0、calls 0）；HEAD 單跑 2 次都 15/15；1de5e6b 單跑 2 次都 10/15、同樣 5 條（見下）
+stage0cam | 17/17 | 0 | 
+stage1b1 | 35/35 | 0 | 
+stage1b2 | 29/29 | 0 | 
+stage1b2b | 33/33 | 0 | 
+v2pre | 10/10 | 0 | 
+v2pre-rules | 9/9 | 0 | 
+v2pre2 | 32/32 | 0 | 
+v2hints | 52/52 | 0 | 
+v2move | 70/70 | 0 | 
+v2move2 | 35/36 | 1 | 已知既有失敗：R1 x<8（跟 gdtown 同一項、件數不變）；不修
+v2move3 | 26/26 | 0 | params 1.2.5：逐位元改釘 17c1023＋加一條遊戲讀的鍵＝v1.2（25→26）
+v2redoA1 | 31/31 | 0 | 
+v2redoA2 | 23/23 | 0 | 
+v2layout80 | 44/44 | 0 | 
+v2layout80b | 20/20 | 1 | 整套跑時第 20 條後當掉：(3) 讀 material.map.magFilter，貼片 v1.11 改 ShaderMaterial 後 map 在 uniforms → 斷言改讀法（見改過的測試）；修後單跑 38/38
+v2layout80c | 43/43 | 0 | 新套件
+v2gdtown | 47/47 | 0 | 
+devart3b | 25/25 | 0 | 這次 25/25
+devart3e | 28/28 | 0 | 
+devart3l | 42/42 | 0 | 
+devchild | 33/33 | 0 | 
+devguideb | 37/37 | 0 | 
+devguidec | 30/30 | 0 | 
+devhand | 42/42 | 0 | 
+devnpc | 48/48 | 0 | 
+devnpcb2 | 38/38 | 0 | 
+devseason2 | 43/43 | 0 | 
+devui2c | 62/62 | 0 | 
+devui2f | 22/22 | 0 | 
+devdyn | 59/59 | 0 | 
+devevt | 21/21 | 0 | 
+v2layout80b（修後單跑）| 38/38 | 0 | 斷言修正後
+bash tools/ci/stage1-data.sh | 通過 | 0 | 80×96 v2.0.5、params 1.2.5 跟 17c1023 相同；室內 v2.2.1 跟 7e46b12、furniture-parts 跟 f8d88ae 相同（兩檔只差台面頂 mat，json-only-diff 驗）
+node --check（git ls-files js/ tests/ tools/ 的 .js）| 343 檔 0 錯 | 0 |
+lint／build | 無（repo 沒有 package.json、沒有 lint 設定）| — |
+
+fpsprobe 對照（單跑）：HEAD 15/15、15/15；1de5e6b（git worktree）10/15、10/15，失敗的 5 條＝整套跑時的同 5 條：
+  FAIL  面板數字都是正數  — {"fps":0,"avg":null,"ft"
+  FAIL  最低 ≤ 1% low ≤ 平均（同一批幀）
+  FAIL  場景寫灰窯鎮（huiyao）、顯卡與 UA 有字
+  FAIL  draw call 是整幀累計（> 最後一個 pass 的數
+  FAIL  歸零後繼續量
+  假設（未證實）：面板在進場景後 4 秒的窗口內還沒開始記幀，跟機器當下的負載有關。

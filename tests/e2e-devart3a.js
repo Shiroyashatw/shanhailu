@@ -38,7 +38,8 @@ function check(name, ok, detail) {
 }
 async function s3Ready(page) { for (let i = 0; i < 300; i++) { const s = await page.evaluate(() => window.SHL_STAGE3D.status()); if (s !== 'loading') return s; await page.waitForTimeout(40); } return 'timeout'; }
 const at = (page, id, hour, wx) => page.evaluate(([id, hour, wx]) => { const G = window.SHL, S = G.state; if (hour !== undefined) S.t = Math.floor(S.t / 1440) * 1440 + hour * 60; window.SHL_TIME._force(wx ? { wx } : {}); S.loc = id; S.townTab = null; S.street = null; S.overlay = null; S.scene = window.SHL_DATA.PLACES[id] ? 'town' : 'wild'; G._k.emit(); }, [id, hour, wx]);
-async function open(page, url) { await page.goto(url); await page.waitForSelector('[data-testid=town]'); }
+// 合併 v2 那條線以後灰窯街上只剩老礦工（說書人、乞兒拿掉），他白天下礦：關掉作息（同 tests/e2e-devart3b.js），街上才有人可以驗
+async function open(page, url) { await page.goto(url); await page.waitForSelector('[data-testid=town]'); await page.evaluate(() => { window.SHL._debug.season(false); window.SHL._k.emit(); }); await page.waitForTimeout(100); }
 // 畫布的像素統計（3D 畫布開著 preserveDrawingBuffer）：平均亮度、標準差、不同顏色數
 const canvasStat = (page) => page.evaluate(() => {
   const c = document.querySelector('[data-testid=stage3d]'); if (!c) return null;
@@ -107,7 +108,7 @@ const walkOut = (page, maxMs) => page.evaluate((maxMs) => new Promise((res) => {
   check('灰窯鎮：3D 畫布蓋滿上半部、外框 lc3、沒有 PixiJS 舞台', h1.cover && h1.lc && !h1.pix && h1.st.area === 'huiyao' && h1.st.stage, { cover: h1.cover, pix: h1.pix });
   const cs1 = await canvasStat(pg);
   check('灰窯鎮畫得出來：畫布不是全黑全白、有層次（平均 ' + cs1.mean + '、標準差 ' + cs1.sd + '、' + cs1.cols + ' 色）', cs1.mean > 30 && cs1.mean < 225 && cs1.sd > 18 && cs1.cols > 60, cs1);
-  check('testid 都在：7 棟 bld-*、bld-gate、npc-*、spot-*（3 個）、local-pc', h1.blds.length === 8 && h1.blds.every((b) => b.dom && b.s) && h1.npcs.length >= 2 && h1.spots.length === 3 && h1.pc, { blds: h1.blds.map((b) => b.id + (b.dom ? '' : '✗')), npcs: h1.npcs.length, spots: h1.spots });
+  check('testid 都在：7 棟 bld-*、bld-gate、npc-*、spot-*（3 個）、local-pc', h1.blds.length === 8 && h1.blds.every((b) => b.dom && b.s) && h1.npcs.length >= 1 && h1.spots.length === 3 && h1.pc, { blds: h1.blds.map((b) => b.id + (b.dom ? '' : '✗')), npcs: h1.npcs.length, spots: h1.spots });
   check('bld-* 可點框對到投影出來的房子（外框 ±1px）、房子正面的中心落在框裡', h1.blds.every((b) => Math.abs(b.dom.x - b.s.x) <= 1 && Math.abs(b.dom.y - b.s.y) <= 1 && Math.abs(b.dom.w - b.s.w) <= 1 && Math.abs(b.dom.h - b.s.h) <= 1 && b.s.c[0] > b.dom.x && b.s.c[0] < b.dom.x + b.dom.w && b.s.c[1] > b.dom.y && b.s.c[1] < b.dom.y + b.dom.h), h1.blds.map((b) => [b.id, b.dom, b.s && b.s.c]));
   check('名牌立在自己的房子上方（水平置中 ±2px、在框的上緣）', h1.blds.every((b) => b.lab && Math.abs(b.lab.x + b.lab.w / 2 - (b.dom.x + b.dom.w / 2)) <= 2 && b.lab.y + b.lab.h <= b.dom.y + 2), h1.blds.map((b) => [b.id, b.lab && b.lab.x + b.lab.w / 2, b.dom.x + b.dom.w / 2]));
   const k1 = await clickCheck(pg, '[data-testid=town] [data-testid^=npc-], [data-testid=town] [data-testid^=spot-], [data-testid=town] .bld > span');

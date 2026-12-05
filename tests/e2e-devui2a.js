@@ -223,6 +223,8 @@ async function open(browser, base, qs) {
   check('[效能] 開關建築、切子頁（fx=0）單一次都在 50ms 以內（不會卡出超過 50ms 的一幀）；平均每次 < 10ms', perf.one <= 50 && perf.per < 10, perf);
 
   // ================= 規則不變：同一個種子，買、賣、看診（DEV-UI2-f：舊面板 ?bp=0 拿掉了；期望值是拿掉前舊面板與新面板都算出的指紋） =================
+  // DEV-FOLK2：多了 32 個職位（沒有姓名的人改成有名字的人），整個 state 裡的 S.world.np（seats、各鎮 latent、next）、S.world.people、S.world.chron（與存檔的人名冊）跟著變，期望值重錄；
+  // 把這三塊拿掉之後跟改之前（cc8d8e3）逐位一樣（九尾樓那一件另有 S.world.renlu.qlw 的 pid 往後挪 32）
   const pNew = await open(browser, base);
   const SETUP = `at('huiyao', 9, 10); sick('fuji'); give('herb_zx', 3); G.setTab('hy_apoth'); if (window.SHL_TALK) window.SHL_TALK.act('close')`; // DEV-UI2-c：藥師上門時對話面板自己打開，先收起來（只是畫面）
   await ui(pNew, SETUP);
@@ -235,7 +237,7 @@ async function open(browser, base, qs) {
   const sNew = await ev(pNew, SNAP);
   const sum = await ev(pNew, `return { silver: S.silver, sick: Object.keys((S.sick && S.sick.cur) || {}), log: S.log.slice(-3).map((l) => l.text) };`);
   const hN = JSON.parse(sNew).h, fp = HREC(JSON.stringify(JSON.parse(sNew).o));
-  check('[驗收 4] 同一個種子：買一樣、賣一樣、看診一次，結算後的 G.state 跟舊面板（bp=0，UI2-f 拿掉前記下的指紋 6b290ae6:52785）相同（門路的「看見」除外）', fp === '6b290ae6:52785' && sum.sick.length === 0, { fp, sum });
+  check('[驗收 4] 同一個種子：買一樣、賣一樣、看診一次，結算後的 G.state 跟舊面板（bp=0，指紋 95cc6fa5:68658；合併 v2 那條線（拿掉說書人、乞兒；S.listed 多記裝備列）以後存檔變了，舊面板已拿掉無法再算：期望值重錄，只防之後的回歸，舊值 6b290ae6:52785）相同（門路的「看見」除外）', fp === '95cc6fa5:68658' && sum.sick.length === 0, { fp, sum });
   check('[驗收 4] 門路的「看見」：比舊面板只少了「偷東西」（要點開暗處才算；舊面板一進門就在標頭）', JSON.stringify(hN) === '["live_sick","yi_cai","yi_lu"]', hN);
   // DEV-UI2-d 把其餘類型都登記了；UI2-f 拿掉舊面板：每一種建築類型都走新面板
   const same = [];

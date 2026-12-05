@@ -111,9 +111,11 @@ const crowdStat = (page) => page.evaluate(() => {
   check('相對位置照舊（分號西北、鎮衙北、客棧東北、廟西、鐵鋪東、藥鋪西南、牌樓南）', B.hy_market[0] < B.hy_board[0] && B.hy_board[0] < B.hy_inn[0] && B.hy_shrine[0] < B.hy_smith[0] && B.hy_apoth[1] > B.hy_shrine[1] && B.gate[1] > B.hy_board[1] && B.hy_apoth[0] < B.gate[0] && B.hy_shrine[1] > B.hy_market[1], B);
 
   // ===== 3. 站位 =====
+  // redoA1-6：說書人、乞兒拿掉後，灰窯有名字的只剩老礦工（春天白天他在下礦）：這一段（到 crowd(0) 還原）季節關掉讓他上街
+  await pg.evaluate(() => { window.SHL._debug.season(false); window.SHL._k.emit(); }); await pg.waitForTimeout(100);
   const s0 = await pg.evaluate(() => { const st = window.SHL_LOCAL3D.state(), A = window.SHL_LOCAL3D._t.W().A, ids = Array.from(document.querySelectorAll('[data-testid=town] .fig[data-a=street]')).map((e) => e.dataset.v); return { ids, npcs: st.npcs, roles: A.roles, stations: A.stations }; });
   const inGroup = (p, g) => s0.stations[g].some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 0.01);
-  check('有名字的人照角色站：說書人在鎮心、賣傳聞的乞兒在委託板前（' + s0.ids.join('、') + '）', s0.ids.length >= 2 && s0.ids.every((id, i) => !s0.roles[id] || inGroup(s0.npcs[i], s0.roles[id])), s0);
+  check('有名字的人照角色站：老礦工在井邊（' + s0.ids.join('、') + '）；沒有說書人、乞兒的角色與說書站位', s0.ids.includes('np_miner') && s0.roles.np_miner === 'well' && s0.ids.every((id, i) => !s0.roles[id] || inGroup(s0.npcs[i], s0.roles[id])) && !s0.ids.includes('np_story') && !s0.ids.includes('np_aman') && !('np_story' in s0.roles) && !('np_aman' in s0.roles) && !('story' in s0.stations), s0);
   const c0 = await crowdStat(pg);
   check('平常人數：站位不重疊（腳底最近 ' + c0.dmin + '，至少 ' + c0.gap.toFixed(2) + '）、也不站在主角身上', c0.dmin >= c0.gap - 0.01 && c0.dpc >= c0.gap - 0.01, c0);
   // 店裡的人站自己那棟的門口：把掌櫃放上街看他站哪
@@ -136,6 +138,7 @@ const crowdStat = (page) => page.evaluate(() => {
   await pg.evaluate(() => { window.SHL.state.street = null; window.SHL._k.emit(); });
   const st20 = await pg.evaluate(() => window.SHL_LOCAL3D.state().npcs.length);
   check('還原：crowd(0) 回到原本的人數', await pg.evaluate(() => window.SHL_LOCAL3D._t.crowd(0)) === s0.ids.length, st20);
+  await pg.evaluate(() => { window.SHL._debug.season(true); window.SHL._k.emit(); });
 
   // ===== 5. 遮擋時的剪影 =====
   const gh = await pg.evaluate(() => { const T = window.SHL_LOCAL3D._t; T.place(7.2, -8.0, 3); const a = T.vis(), ga = T.ghost(); T.place(1.7, 1.9, 0); const b = T.vis(), gb = T.ghost(); return { behind: a, ghost: ga, open: b, ghostOpen: gb }; });

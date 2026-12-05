@@ -321,7 +321,36 @@ window.SHL_SITES = (function () {
     const a = areaOf(st.loc), L = inArea(a); if (!L.length) return '';
     return '<div class="spotrow" data-testid="spots">' + [a].concat(L).map((id) => '<button class="btn' + (id === st.loc ? ' dark on' : '') + '" data-a="spot" data-v="' + id + '" data-testid="spot-' + id + '"' + (id === st.loc ? ' aria-current="true"' : '') + '>' + D.NODES[id].name + '</button>').join('') + '</div>';
   }
-  function goSpot(id) { const s = S(); if (id === s.loc || areaOf(id) !== areaOf(s.loc) || !G().known(id)) return; G().toMap(); G().selectDest(id); G().travel(); }
+  // 第 1 段 B2b（只在 ?art=3e）：立體場景裡兩頭都在同一張擺設表（routes）上＝鎮內走過去，不回輿圖、不卸下立體場景（js/ui_local3d.js startWalk 演）
+  const inScene = (from, to) => { const L = window.SHL_LOCAL3D, X = L && L._x, C = X && X.E3 && L.on() && X.cur(); return !!(C && C.W.A.routes[from] && C.W.A.routes[to]); };
+  // redoA1：66×54 灰窯（?art=3e）的小地點是同一張圖上的實體，點名牌不再改 S.loc（以前會經 travel→enterNode 把 S.scene 改成 'wild'＝換場景、走到舊站位、生成那一處的物件）
+  const still = (to) => { const L = window.SHL_LOCAL3D, X = L && L._x, C = X && X.E3 && L.on() && X.cur(); return !!(C && C.W.A.lay66 && C.W.A.routes[to]); };
+  function goSpot(id) { const s = S(); if (id === s.loc || areaOf(id) !== areaOf(s.loc) || !G().known(id) || still(id)) return; if (!inScene(s.loc, id)) G().toMap(); G().selectDest(id); G().travel(); }
+
+  // ---------- gdtown（製作人 2026-12-03 15:04）：鎮內入口 ----------
+  // 80×96 灰窯把棚戶 GD-12、稅卡 GD-11 畫在鎮上同一張圖裡。在鎮上點那兩處的營地件、小攤、通鋪、看稅卡＝借那個地點的野外情境（scene wild、loc＝那個地點）
+  // 跑原本那個動作（規則、數字、亂數一律是原本那條），做完回到鎮上；開著的建築面板、打起來的仗、跳出的事件結束後才回（back，game.js emit 呼叫）。
+  // 不走路、不經 enterNode（不記到訪、不擲進場的事）。營火只算在生的那一處：換一處用、或離鎮（travel 本來就熄）就不算數（S.fireAt）。
+  let busy = false;
+  // stoveC：fac＝這次是鎮上 gd11 灶台（'peng'）／藥爐（'yao'）家具的入口；記在 siteHome，面板開著時合成引擎當設施看（js/craft.js stationsHere）
+  function atSite(id, fn, fac) {
+    const s = S(), I = INFO[id], home = s.loc;
+    if (!I || !I.attach || I.attach.to !== home || s.scene !== 'town' || s.townTab || s.dead || s.combat || s.siteHome) return false;
+    if (s.fire && s.fireAt !== id) s.fire = false;
+    s.siteHome = fac ? { id, home, fac } : { id, home }; s.scene = 'wild'; s.loc = id; G().nodeState(id);
+    busy = true;
+    try { fn(G()); } finally { busy = false; if (s.fire) s.fireAt = id; back(); }
+    K().save(); K().emit();   // 動作裡的 commit 存的是野外情境；回到鎮上再存一次
+    return true;
+  }
+  function back() {
+    if (busy) return true;   // 動作做到一半的 emit：不拉回、也不重畫（atSite 做完自己 emit）
+    const s = S(), h = s && s.siteHome; if (!h) return false;
+    if (s.loc !== h.id) { s.siteHome = null; return false; }   // 去了別處（地圖、趕路）：不再拉回
+    if (s.scene !== 'wild' || s.dead || s.event || s.loot) return false;   // 建築面板、仗、事件還沒完
+    if (s.overlay && (s.overlay === 'furnace' || G().craftSkOf(s.overlay))) return false;   // gdtown2：灶台的烹食面板、藥爐面板開著（面板裡放料、煉都照野外那條），關了才回
+    s.scene = 'town'; s.loc = h.home; s.siteHome = null; return false;
+  }
 
   // ---------- 畫面：野外畫面多一條建築列與「看」的按鈕（ui.js 呼叫） ----------
   // DEV-REGION2（F13）：瘴氣濃度（0 沒有、1 沼邊、2 深處）；野外畫面標一顆藥丸
@@ -347,5 +376,5 @@ window.SHL_SITES = (function () {
     return h;
   }
 
-  return { areaOf, areaKind, inArea, onMap, posOf, mapIds, fullName, areaWalk, spotHtml, goSpot, LIST, INFO, PT, SCENE, zhangLv, siteId, blockOf, isSite, wildW, origCount, ptMax, tollFee, tollsOn, tollTotal, beforeTravel, paid, choose, arrived, eventDone, acts, act, wildHtml, splitHours, stubHours, BSLOT, GSLOT };
+  return { areaOf, areaKind, inArea, onMap, posOf, mapIds, fullName, areaWalk, spotHtml, goSpot, LIST, INFO, PT, SCENE, zhangLv, siteId, blockOf, isSite, wildW, origCount, ptMax, tollFee, tollsOn, tollTotal, beforeTravel, paid, choose, arrived, eventDone, acts, act, atSite, back, wildHtml, splitHours, stubHours, BSLOT, GSLOT };
 })();

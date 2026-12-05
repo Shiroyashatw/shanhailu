@@ -1,0 +1,298 @@
+{
+ "runs": [
+  {
+   "name": "978a60e（redoA2 結束，66×54）",
+   "run": 1,
+   "wall": "2026-12-03T06:17:59.615Z",
+   "calls": 51,
+   "tris": 10902,
+   "tex": 61,
+   "tex2": 67,
+   "geo": 101,
+   "avg": 36.8,
+   "min": 10,
+   "low1": 17.1,
+   "walkMax": 66,
+   "level": 0,
+   "div": 3,
+   "worst": {
+    "atMs": 9317,
+    "dtMs": 100,
+    "x": -3.3,
+    "z": 0.5,
+    "gameT": 600,
+    "shRedrawSoFar": 1,
+    "batchNear": []
+   },
+   "batches": [],
+   "frames": 737
+  },
+  {
+   "name": "978a60e（redoA2 結束，66×54）",
+   "run": 2,
+   "wall": "2026-12-03T06:18:26.711Z",
+   "calls": 51,
+   "tris": 10902,
+   "tex": 61,
+   "tex2": 67,
+   "geo": 101,
+   "avg": 35.9,
+   "min": 20,
+   "low1": 20,
+   "walkMax": 66,
+   "level": 0,
+   "div": 3,
+   "worst": {
+    "atMs": 15155,
+    "dtMs": 50,
+    "x": -4.8,
+    "z": 0.5,
+    "gameT": 600,
+    "shRedrawSoFar": 1,
+    "batchNear": []
+   },
+   "batches": [],
+   "frames": 718
+  },
+  {
+   "name": "HEAD（layout80，80×96）",
+   "run": 1,
+   "wall": "2026-12-03T06:18:53.784Z",
+   "calls": 44,
+   "tris": 13926,
+   "tex": 62,
+   "tex2": 68,
+   "geo": 93,
+   "avg": 43.6,
+   "min": 10,
+   "low1": 16.9,
+   "walkMax": 55,
+   "level": 0,
+   "div": 3,
+   "worst": {
+    "atMs": 4903,
+    "dtMs": 100,
+    "x": 5,
+    "z": -13.5,
+    "gameT": 600,
+    "shRedrawSoFar": 1,
+    "batchNear": []
+   },
+   "batches": [],
+   "frames": 873
+  },
+  {
+   "name": "HEAD（layout80，80×96）",
+   "run": 2,
+   "wall": "2026-12-03T06:19:21.972Z",
+   "calls": 44,
+   "tris": 13926,
+   "tex": 62,
+   "tex2": 68,
+   "geo": 93,
+   "avg": 47,
+   "min": 15,
+   "low1": 21.4,
+   "walkMax": 55,
+   "level": 0,
+   "div": 3,
+   "worst": {
+    "atMs": 1782,
+    "dtMs": 67,
+    "x": -1,
+    "z": -13.5,
+    "gameT": 600,
+    "shRedrawSoFar": 1,
+    "batchNear": []
+   },
+   "batches": [],
+   "frames": 942
+  },
+  {
+   "name": "HEAD（layout80，80×96）",
+   "run": 3,
+   "wall": "2026-12-03T06:19:50.523Z",
+   "calls": 44,
+   "tris": 13926,
+   "tex": 62,
+   "tex2": 68,
+   "geo": 93,
+   "avg": 50.2,
+   "min": 7.5,
+   "low1": 20,
+   "walkMax": 55,
+   "level": 0,
+   "div": 3,
+   "worst": {
+    "atMs": 17990,
+    "dtMs": 133,
+    "x": -0.5,
+    "z": -13.5,
+    "gameT": 600,
+    "shRedrawSoFar": 1,
+    "batchNear": []
+   },
+   "batches": [],
+   "frames": 1004
+  },
+  {
+   "name": "HEAD（layout80，80×96）",
+   "run": 4,
+   "wall": "2026-12-03T06:20:18.863Z",
+   "calls": 44,
+   "tris": 13926,
+   "tex": 62,
+   "tex2": 68,
+   "geo": 93,
+   "avg": 49.4,
+   "min": 12,
+   "low1": 25,
+   "walkMax": 55,
+   "level": 0,
+   "div": 3,
+   "worst": {
+    "atMs": 164,
+    "dtMs": 83,
+    "x": -8.3,
+    "z": -13.5,
+    "gameT": 600,
+    "shRedrawSoFar": 1,
+    "batchNear": []
+   },
+   "batches": [],
+   "frames": 989
+  },
+  {
+   "name": "HEAD（layout80，80×96）",
+   "run": 5,
+   "wall": "2026-12-03T06:20:46.913Z",
+   "calls": 44,
+   "tris": 13926,
+   "tex": 62,
+   "tex2": 68,
+   "geo": 93,
+   "avg": 48.4,
+   "min": 15,
+   "low1": 25,
+   "walkMax": 55,
+   "level": 0,
+   "div": 3,
+   "worst": {
+    "atMs": 166,
+    "dtMs": 67,
+    "x": -8.3,
+    "z": -13.5,
+    "gameT": 600,
+    "shRedrawSoFar": 1,
+    "batchNear": []
+   },
+   "batches": [],
+   "frames": 967
+  },
+  {
+   "name": "HEAD（layout80，80×96）",
+   "run": 6,
+   "wall": "2026-12-03T06:21:15.633Z",
+   "calls": 44,
+   "tris": 13926,
+   "tex": 62,
+   "tex2": 68,
+   "geo": 93,
+   "avg": 50.4,
+   "min": 15,
+   "low1": 26.4,
+   "walkMax": 55,
+   "level": 0,
+   "div": 3,
+   "worst": {
+    "atMs": 176,
+    "dtMs": 67,
+    "x": -8.2,
+    "z": -13.5,
+    "gameT": 600,
+    "shRedrawSoFar": 1,
+    "batchNear": []
+   },
+   "batches": [],
+   "frames": 1010
+  }
+ ],
+ "zones": [
+  {
+   "zone": "北坡（窯場）",
+   "at": [
+    39,
+    10
+   ],
+   "calls": 42,
+   "tris": 13842,
+   "walkMax": 42,
+   "walkTrisMax": 13842
+  },
+  {
+   "zone": "稅卡",
+   "at": [
+    68,
+    86
+   ],
+   "calls": 45,
+   "tris": 13928,
+   "walkMax": 46,
+   "walkTrisMax": 13936
+  },
+  {
+   "zone": "採集區",
+   "at": [
+    17,
+    82
+   ],
+   "calls": 37,
+   "tris": 13556,
+   "walkMax": 38,
+   "walkTrisMax": 13562
+  }
+ ],
+ "lamp": {
+  "lights": 48,
+  "buildMs": [
+   13.199999999720603
+  ],
+  "rebakeMs": [
+   10.399999999906868,
+   21.700000000186265,
+   11.899999999906868,
+   11.199999999720603,
+   5.800000000279397
+  ],
+  "litMs": []
+ },
+ "shadow": {
+  "withMed": 25.800000000279397,
+  "noMed": 13.099999999627471,
+  "diffMed": 12.700000000651926,
+  "withSh": [
+   55.39999999990687,
+   26,
+   23.799999999813735,
+   24.799999999813735,
+   27.600000000093132,
+   26.300000000279397,
+   23.899999999906868,
+   25.199999999720603,
+   25.800000000279397,
+   25.100000000093132
+  ],
+  "noSh": [
+   13.799999999813735,
+   12.100000000093132,
+   13,
+   12.700000000186265,
+   12.599999999627471,
+   13.399999999906868,
+   14.600000000093132,
+   12.600000000093132,
+   13.099999999627471,
+   22.100000000093132
+  ]
+ }
+}

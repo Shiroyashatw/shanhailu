@@ -1,0 +1,15 @@
+town-v2-80x96.json v2.0.6（docs/handoff/gdtown2/ref，ae8a9ec）→ v2.0.7（data/stage1，37e6c3e）葉節點差異（+ 新增、~ 改值；值截 300 字）
+~ /basis ["scale-eval/GATE2-REDO-PLAN.md", "scale-eval/town-layout-v2/TOWN-LAYOUT-V2-GATE1.md", "stage1/layout/tanyao-66x54-layout.json（13 棟尺寸與外觀）", "repo PR #58 0f59618（唯讀）", "scale-eval/ALIGN-v2.md", "scale- -> ["scale-eval/GATE2-REDO-PLAN.md", "scale-eval/town-layout-v2/TOWN-LAYOUT-V2-GATE1.md", "stage1/layout/tanyao-66x54-layout.json（13 棟尺寸與外觀）", "repo PR #58 0f59618（唯讀）", "scale-eval/ALIGN-v2.md", "scale-
+~ /generated "2026-12-03 TA（灰窯 80×96 逐格實排 v2.0.6；營地 8 件寫入佔地／高度／投影；稅卡補灶台、藥爐，各 1×1 擋走）" -> "2026-12-03 TA（灰窯 80×96 逐格實排 v2.0.7；T2 坡邊座標與 E_n／E_s 柱數寫入；不改灶台／藥爐）"
+~ /self_check/walkable 6161 -> 6159
++ /terraces/1/edge_treatment/post_rule "柱距＝南緣 length／(posts−1)＝7.5／6＝1.25。短段柱數＝max(2, 1+round(L/1.25))。E_n L=0.5 → 2；E_s L=1.0 → 2。與 44×36 extra.T2_edge 短段兩端 2 柱相同。工程師現況已是 2，寫進 JSON 釘死。"
+~ /terraces/1/edge_treatment/railings/1/note "東緣北端；北端從 body_inset 0.5 起" -> "東緣北端；北端從 body_inset 0.5 起 柱數 2（柱距規則）。"
++ /terraces/1/edge_treatment/railings/1/posts 2
+~ /terraces/1/edge_treatment/railings/2/note "東緣南端；與 S 相交於 (13,44)／(-27,-4)" -> "東緣南端；與 S 相交於 (13,44)／(-27,-4) 柱數 2（柱距規則）。"
++ /terraces/1/edge_treatment/railings/2/posts 2
++ /terraces/1/edge_treatment/slopes [{"side": "W", "mat": "wb_terrace", "tris": 4, "slope_run": 0.5, "from_cell": [5, 38], "to_cell": [5, 44], "from_world": [-35, -10], "to_world": [-35, -4], "y0": 0, "y1": 0.54, "note": "西緣楔形：外側 x=−35（c=5）y=0，內側 x=−34.5（body_inset 0.5）y=0.54；z 從北外緣 −10 到南外緣 −4。拓撲與 44×36 extra.T2_edge t2_slope_W 相同。不佔
++ /terraces/1/edge_treatment/slopes_budget {"tris": 8, "calls": 0, "note": "併進既有 T2_edge atlas mesh（與 44×36 相同，wb_terrace／wb_fence 同一張 atlas、同一個 phong）。【估】+8 tris、+0 call（現況欄杆 1 mesh／1 call／158 tris → 約 166 tris、仍 1 call）。不要拆成第二個 mesh。不新增 shader program。"}
++ /terraces/1/edge_treatment/slopes_why_draw "要畫。鏡頭在目標東南、看西北（yaw 45°、俯角 30°），西／北坡面本身多半背向鏡頭；但台基本體已依 body_inset 西、北各縮 0.5，不畫坡邊會在西南角（南欄杆西端從 5.5 起）留下半格缺口，南向端蓋正對鏡頭，約 0.5×0.54 單位＝7.5×7.0 低解析 px，看得出來。東北角近 E_n 也有一小條。44×36 本來就有這兩塊（各 4 tris）。代價只有 +8 tris。"
+~ /version "2.0.6" -> "2.0.7"
+
+town-v2-paths.csv：tafix 與 gdtown2 逐位元相同

@@ -1,0 +1,45 @@
+gdtown 套件（2026-12-03，雲端 SwiftShader 無頭 Chromium；全部循序跑、一次一支、不並行；HEAD 351e145）
+件數＝PASS 行數／PASS+FAIL 行數；exit＝程序結束碼
+suite | 通過/總數 | exit | 備註
+e2e | 461/461 | 0 | 
+dev01b | 81/81 | 0 | 
+dev02 | 109/109 | 0 | 
+dev03 | 38/38 | 0 | 
+dev04 | 92/92 | 0 | 
+dev05 | 103/103 | 0 | 
+fpsprobe | 15/15 | 0 | 
+stage0cam | 17/17 | 0 | 
+stage1b1 | 35/35 | 0 | 
+stage1b2 | 29/29 | 0 | 
+stage1b2b | 33/33 | 0 | 
+v2pre | 10/10 | 0 | 
+v2pre-rules | 9/9 | 0 | 
+v2pre2 | 32/32 | 0 | 
+v2hints | 52/52 | 0 | 
+v2move | 70/70 | 0 | 
+v2move2 | 35/36 | 1 | 已知既有失敗：R1「鎮上 5 個站位…x 夾在 [8, …]」（69,48 的「灰礦坡稅卡」「窯工棚戶」x=5），跟 layout80b 同一項、件數不變；不修
+v2move3 | 25/25 | 0 | 
+v2redoA1 | 31/31 | 0 | 
+v2redoA2 | 23/23 | 0 | 
+v2layout80 | 44/44 | 0 | 
+v2layout80b | 38/38 | 0 | C-6 斷言改成照 JSON pick_cells（唯一改過的既有斷言）
+devart3b | 25/25 | 0 | 已知既有失敗（>100 ms 幀）這次沒出現：25/25；這台機器的掉幀，數字有變照實寫
+devart3e | 28/28 | 0 | 
+devart3l | 42/42 | 0 | 
+devchild | 33/33 | 0 | 
+devguideb | 37/37 | 0 | 
+devguidec | 30/30 | 0 | 
+devhand | 42/42 | 0 | 
+devnpc | 48/48 | 0 | 
+devnpcb2 | 38/38 | 0 | 
+devseason2 | 43/43 | 0 | 
+devui2c | 62/62 | 0 | 
+devui2f | 22/22 | 0 | 
+devdyn | 59/59 | 0 | 
+devevt | 21/21 | 0 | 
+v2gdtown | 47/47 | 0 | 新套件
+bash tools/ci/stage1-data.sh | 通過 | 0 | 80×96 v2.0.4、鐵鋪 v2.2、2D 裝飾都跟 TA 釘的 commit 相同（JSON 沒改）
+node --check（git ls-files js/ tests/ tools/ 的 .js）| 340 檔 0 錯 | 0 |
+lint／build | 無（repo 沒有 package.json、沒有 lint 設定）| — |
+
+中途：第一次全套跑到 v2move 得 68/70（W5／9.6、Q11：pick_cells 讓一件貨有多個站位，steal66 換走到別格）→ 修 js/stage3d_e3_shop.js steal66（351e145），整套從頭重跑＝上表

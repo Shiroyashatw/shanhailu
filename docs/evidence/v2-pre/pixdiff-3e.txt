@@ -1,0 +1,16 @@
+?art=3e 開著：本 HEAD 對 fb8ff7d 的截圖逐像素差（1280×720＝921600 px；fb8ff7d 自己跑兩次＝0 px，量法是穩的）
+差的來源：圖集裡的最近取樣，在貼圖格線上捨入翻到隔壁格（零星單點、細柱）；樹、草等吸像素的立牌已排除在圖集外。
+V01_day.png            HEAD vs fb8ff7d:  185 px（0.020%）   fb8ff7d 兩次之間: 0 px
+V02_day.png            HEAD vs fb8ff7d:  236 px（0.026%）   fb8ff7d 兩次之間: 0 px
+V03_day.png            HEAD vs fb8ff7d:  181 px（0.020%）   fb8ff7d 兩次之間: 0 px
+V04_night.png          HEAD vs fb8ff7d:  354 px（0.038%）   fb8ff7d 兩次之間: 0 px
+V05_day.png            HEAD vs fb8ff7d:  491 px（0.053%）   fb8ff7d 兩次之間: 0 px
+V06_night.png          HEAD vs fb8ff7d:  241 px（0.026%）   fb8ff7d 兩次之間: 0 px
+V07_day.png            HEAD vs fb8ff7d:  238 px（0.026%）   fb8ff7d 兩次之間: 0 px
+V08_night.png          HEAD vs fb8ff7d:  231 px（0.025%）   fb8ff7d 兩次之間: 0 px
+V09_day.png            HEAD vs fb8ff7d:  182 px（0.020%）   fb8ff7d 兩次之間: 0 px
+V10_dusk.png           HEAD vs fb8ff7d:  366 px（0.040%）   fb8ff7d 兩次之間: 0 px
+V11_day.png            HEAD vs fb8ff7d:   36 px（0.004%）   fb8ff7d 兩次之間: 0 px
+V12_day.png            HEAD vs fb8ff7d:  511 px（0.055%）   fb8ff7d 兩次之間: 0 px
+interior_smith.png     HEAD vs fb8ff7d:  431 px（0.047%）   fb8ff7d 兩次之間: 0 px
+town_day_overview.png  HEAD vs fb8ff7d:  471 px（0.051%）   fb8ff7d 兩次之間: 0 px

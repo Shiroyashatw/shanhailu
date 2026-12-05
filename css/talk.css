@@ -44,6 +44,20 @@
 .btn.tki.dis { opacity: .55; border-style: dashed; cursor: not-allowed; }
 .btn.tki small.red { color: var(--red); opacity: 1; }
 .btn.tki[data-n]::before { content: attr(data-n); position: absolute; left: 6px; top: 3px; font-size: 10px; font-weight: 400; color: var(--ink-3); } /* 鍵號用 CSS 畫，不進按鈕的字 */
+/* DEV-FOLK：背包那一欄第一行寫外貌、性情；背包一列一樣（名稱＋「偷」），不能偷的原因寫一次在最後 */
+.tkfolk { flex: 0 0 100%; padding-top: 2px; font-size: 11px; line-height: 15px; color: var(--ink); }
+.tkfolk span { margin: 0 4px 0 0; color: var(--ink-3); }
+.tkfolk b { font-weight: 400; }
+.tkfolk span:nth-of-type(2) { margin-left: 10px; }
+.sdlg.tkp:not(.inbld) .tkbody.hasbag { display: grid; grid-template-columns: minmax(0, 1fr) 300px; column-gap: 10px; align-items: start; }
+.sdlg.tkp:not(.inbld) .tkbody.hasbag > .tkrow[data-testid=talk-grp-bag] { grid-column: 2; grid-row: 1; }
+.sdlg.tkp:not(.inbld) .tkbody.hasbag > .tkmain { grid-column: 1; grid-row: 1; min-width: 0; }
+.tkbag { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 4px 0 8px; border: 1px solid var(--line-soft); font-size: 13px; color: var(--ink); white-space: nowrap; }
+.btn.tkst { height: 24px; padding: 0 10px; font-size: 12px; }
+.btn.tkst.dis { opacity: .55; border-style: dashed; cursor: not-allowed; }
+.tkbnone { padding-top: 7px; font-size: 12px; color: var(--ink-3); }
+.tkbwhy { align-self: center; font-size: 11px; }
+.tkbwhy.red { color: var(--red); }
 .tkfoot2 { flex: none; height: 36px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; border-top: 1px solid var(--line-soft); }
 .tkfoot2 .btn { height: 26px; }
 .tkfoot2 .btn small { margin-left: 6px; font-size: 10px; opacity: .7; }

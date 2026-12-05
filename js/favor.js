@@ -195,6 +195,12 @@ window.SHL_FAVOR = (function () {
     K.log(tx(STR.credit, { place: nm(p), n: short, due }), '');
     return true;
   }
+  // UIC-T1：賒帳預覽用（不改狀態）：這家店所在地方的帳還能賒多少
+  function creditInfo(B) {
+    const p = localOf(B), lim = p ? at(C.CREDIT, p) : undefined; if (!lim) return null;
+    const d = S().favor && S().favor.debt && S().favor.debt[p];
+    return { src: 'local', who: nm(p), used: d ? d.n : 0, limit: lim, due: d ? d.due : today() + C.CREDIT.days };
+  }
   function repay() {
     const s = S(), p = localOf(K.bld()), d = p && s.favor && s.favor.debt[p]; if (!d) return false;
     if (s.silver < d.n) { K.log(STR.poor, 'bad'); return false; }
@@ -223,7 +229,7 @@ window.SHL_FAVOR = (function () {
     const s = S(); if (!s || !s.favor || s.dead) return;
     const f = F(), d = K.dayOf(e.t), here = C.PLACES[s.loc] ? s.loc : null;
     if (e.to === 'dawn') {
-      Object.keys(f.debt).forEach((p) => { if (f.debt[p].due >= d) return; delete f.debt[p]; K.log(tx(STR.late, { place: nm(p) }), 'bad'); add(p, C.CREDIT.penalty, 'creditLate'); });
+      Object.keys(f.debt).forEach((p) => { if (f.debt[p].due >= d) return; delete f.debt[p]; const t0 = tier(p); add(p, C.CREDIT.penalty, 'creditLate'); const t1 = tier(p); K.log(tx(t1 !== t0 ? STR.lateTier : STR.late, { place: nm(p), tier: STR.tier[t1] }), 'bad'); });   // UIC-T1：B25 勾帳一句
       const g = here && at(C.GIFT, here), it = g && { k: g.item[0], n: g.item[1] };
       if (g && (f.gift[here] === undefined || d - f.gift[here] >= g.every) && K.canAdd(it)) { K.addItem(it); f.gift[here] = d; K.log(tx(STR.gift, { place: nm(here), item: D.ITEMS[it.k].name, n: it.n }), 'good'); }
     }
@@ -265,7 +271,7 @@ window.SHL_FAVOR = (function () {
   }
 
   const api = { add, of, tier, tierOfV, placeOf, priceAdd, lodge, rumor, questMax, questMult, questTaken, cover, informP, informerMult, entered, personal,
-    credit, repay, donate, shelter, freeLodge, lodged, greet, bldBtn, uiAct,
+    credit, creditInfo, repay, donate, shelter, freeLodge, lodged, greet, bldBtn, uiAct,
     daily, noteText, callOf, journalHtml, tabName: () => STR.tab, F, PLACES: Object.keys(C.PLACES) };
   return api;
 })();

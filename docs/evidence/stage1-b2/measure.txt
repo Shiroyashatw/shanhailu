@@ -1,0 +1,49 @@
+※ 量測環境：雲端 headless Chromium（158.0.8127.36）、軟體算圖 SwiftShader（無顯卡），畫布 796×520、視窗 1280×720、devicePixelRatio 1。只當參考，不代表真顯卡；真顯卡數字：未量到。
+※ 每組：灰窯鎮白天，主角沿東西大街來回走 20 秒（walkPts，每趟 4 秒；鏡頭跟著、每幀重畫）；畫質固定最高（不自動降級）。draw call／三角形是整幀各 pass 加總（?fps=1 面板）。
+※ B1 走它自己的東西大街（z＝−3.5、x −9..9）；HEAD 是 44×36 佈局的東西大街（z＝1.5、x −9..9）。另記鐵鋪室內站定時的 renderer.info（站定後第三幀；移動後陰影圖重算那一幀不算）。
+
+===== B1 5d4f86b（art=3e）（&art=3e&fps=1） =====
+山海錄 FPS 量測（?fps=1）
+場景：huiyao
+畫質降級：0（無）
+目前 FPS：26.3
+平均 FPS：29.0
+平均幀時間：34.5 ms
+最低 FPS：6.7
+1% low：12.9
+最慢一幀：149.9 ms
+draw call（整幀合計）：119（最多 155）
+三角形（整幀合計）：8161（最多 9164）
+場景重畫：26.3 次/秒（共 585 次）
+draw() CPU：平均 2.2、最長 16.1 ms
+量測經過：20.2 秒（584 幀）
+進場景耗時：882 ms
+開頁到首次進場景：2280 ms
+顯卡：ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
+畫布：796×520　視窗：1280×720
+devicePixelRatio：1
+UA：Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36
+鐵鋪室內站定一幀 renderer.info：draw call 129、三角形 8181、geometries 187、textures 160、programs 35
+
+===== 本分支 HEAD（art=3e）（&art=3e&fps=1） =====
+山海錄 FPS 量測（?fps=1）
+場景：huiyao
+畫質降級：0（無）
+目前 FPS：24.4
+平均 FPS：27.6
+平均幀時間：36.3 ms
+最低 FPS：6.7
+1% low：11.2
+最慢一幀：150.0 ms
+draw call（整幀合計）：128（最多 139）
+三角形（整幀合計）：10585（最多 11039）
+場景重畫：24.4 次/秒（共 557 次）
+draw() CPU：平均 2.0、最長 7.8 ms
+量測經過：20.1 秒（555 幀）
+進場景耗時：17 ms
+開頁到首次進場景：5487 ms
+顯卡：ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
+畫布：796×520　視窗：1280×720
+devicePixelRatio：1
+UA：Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36
+鐵鋪室內站定一幀 renderer.info：draw call 117、三角形 10185、geometries 202、textures 189、programs 36

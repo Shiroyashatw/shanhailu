@@ -1,0 +1,970 @@
+{
+ "_說明": "山海錄 v2 人物試做圖集（RGBA，TA 19:52 確認不出索引＋LUT）。頭身與換色在建圖時合成；翻面在建圖時做成另一格。",
+ "size": [
+  256,
+  128
+ ],
+ "cell": [
+  18,
+  26
+ ],
+ "padding_px": 1,
+ "sprite_px": [
+  16,
+  24
+ ],
+ "pivot_px": [
+  8,
+  24
+ ],
+ "quad_units": [
+  1.063,
+  1.594
+ ],
+ "low_px_per_unit": 15.057,
+ "frame_ms": 180,
+ "frame_ms_note": "只用於預覽動畫；引擎依走過的距離推進幀",
+ "cycle_cells": 2,
+ "origin": "top-left",
+ "walk_order": [
+  "w1",
+  "w2",
+  "w3",
+  "w4"
+ ],
+ "body_dy_px": {
+  "stand": 0,
+  "w1": 1,
+  "w2": 0,
+  "w3": 1,
+  "w4": 0
+ },
+ "direction_map": {
+  "south(+z) 左下": "down",
+  "east(+x) 右下": "down_flip",
+  "west(-x) 左上": "up",
+  "north(-z) 右上": "up_flip"
+ },
+ "cells": [
+  {
+   "name": "resA_f_stand",
+   "look": "resA",
+   "view": "down",
+   "frame": "stand",
+   "flipped": false,
+   "cell": [
+    0,
+    0,
+    18,
+    26
+   ],
+   "sprite": [
+    1,
+    1,
+    16,
+    24
+   ],
+   "pivot_px": [
+    8,
+    24
+   ]
+  },
+  {
+   "name": "resA_f_stand_flip",
+   "look": "resA",
+   "view": "down",
+   "frame": "stand",
+   "flipped": true,
+   "cell": [
+    18,
+    0,
+    18,
+    26
+   ],
+   "sprite": [
+    19,
+    1,
+    16,
+    24
+   ],
+   "pivot_px": [
+    8,
+    24
+   ]
+  },
+  {
+   "name": "resA_f_w1",
+   "look": "resA",
+   "view": "down",
+   "frame": "w1",
+   "flipped": false,
+   "cell": [
+    36,
+    0,
+    18,
+    26
+   ],
+   "sprite": [
+    37,
+    1,
+    16,
+    24
+   ],
+   "pivot_px": [
+    8,
+    24
+   ]
+  },
+  {
+   "name": "resA_f_w1_flip",
+   "look": "resA",
+   "view": "down",
+   "frame": "w1",
+   "flipped": true,
+   "cell": [
+    54,
+    0,
+    18,
+    26
+   ],
+   "sprite": [
+    55,
+    1,
+    16,
+    24
+   ],
+   "pivot_px": [
+    8,
+    24
+   ]
+  },
+  {
+   "name": "resA_f_w2",
+   "look": "resA",
+   "view": "down",
+   "frame": "w2",
+   "flipped": false,
+   "cell": [
+    72,
+    0,
+    18,
+    26
+   ],
+   "sprite": [
+    73,
+    1,
+    16,
+    24
+   ],
+   "pivot_px": [
+    8,
+    24
+   ]
+  },
+  {
+   "name": "resA_f_w2_flip",
+   "look": "resA",
+   "view": "down",
+   "frame": "w2",
+   "flipped": true,
+   "cell": [
+    90,
+    0,
+    18,
+    26
+   ],
+   "sprite": [
+    91,
+    1,
+    16,
+    24
+   ],
+   "pivot_px": [
+    8,
+    24
+   ]
+  },
+  {
+   "name": "resA_f_w3",
+   "look": "resA",
+   "view": "down",
+   "frame": "w3",
+   "flipped": false,
+   "cell": [
+    108,
+    0,
+    18,
+    26
+   ],
+   "sprite": [
+    109,
+    1,
+    16,
+    24
+   ],
+   "pivot_px": [
+    8,
+    24
+   ]
+  },
+  {
+   "name": "resA_f_w3_flip",
+   "look": "resA",
+   "view": "down",
+   "frame": "w3",
+   "flipped": true,
+   "cell": [
+    126,
+    0,
+    18,
+    26
+   ],
+   "sprite": [
+    127,
+    1,
+    16,
+    24
+   ],
+   "pivot_px": [
+    8,
+    24
+   ]
+  },
+  {
+   "name": "resA_f_w4",
+   "look": "resA",
+   "view": "down",
+   "frame": "w4",
+   "flipped": false,
+   "cell": [
+    144,
+    0,
+    18,
+    26
+   ],
+   "sprite": [
+    145,
+    1,
+    16,
+    24
+   ],
+   "pivot_px": [
+    8,
+    24
+   ]
+  },
+  {
+   "name": "resA_f_w4_flip",
+   "look": "resA",
+   "view": "down",
+   "frame": "w4",
+   "flipped": true,
+   "cell": [
+    162,
+    0,
+    18,
+    26
+   ],
+   "sprite": [
+    163,
+    1,
+    16,
+    24
+   ],
+   "pivot_px": [
+    8,
+    24
+   ]
+  },
+  {
+   "name": "resA_k_stand",
+   "look": "resA",
+   "view": "up",
+   "frame": "stand",
+   "flipped": false,
+   "cell": [
+    180,
+    0,
+    18,
+    26
+   ],
+   "sprite": [
+    181,
+    1,
+    16,
+    24
+   ],
+   "pivot_px": [
+    8,
+    24
+   ]
+  },
+  {
+   "name": "resA_k_stand_flip",
+   "look": "resA",
+   "view": "up",
+   "frame": "stand",
+   "flipped": true,
+   "cell": [
+    198,
+    0,
+    18,
+    26
+   ],
+   "sprite": [
+    199,
+    1,
+    16,
+    24
+   ],
+   "pivot_px": [
+    8,
+    24
+   ]
+  },
+  {
+   "name": "resA_k_w1",
+   "look": "resA",
+   "view": "up",
+   "frame": "w1",
+   "flipped": false,
+   "cell": [
+    216,
+    0,
+    18,
+    26
+   ],
+   "sprite": [
+    217,
+    1,
+    16,
+    24
+   ],
+   "pivot_px": [
+    8,
+    24
+   ]
+  },
+  {
+   "name": "resA_k_w1_flip",
+   "look": "resA",
+   "view": "up",
+   "frame": "w1",
+   "flipped": true,
+   "cell": [
+    234,
+    0,
+    18,
+    26
+   ],
+   "sprite": [
+    235,
+    1,
+    16,
+    24
+   ],
+   "pivot_px": [
+    8,
+    24
+   ]
+  },
+  {
+   "name": "resA_k_w2",
+   "look": "resA",
+   "view": "up",
+   "frame": "w2",
+   "flipped": false,
+   "cell": [
+    0,
+    26,
+    18,
+    26
+   ],
+   "sprite": [
+    1,
+    27,
+    16,
+    24
+   ],
+   "pivot_px": [
+    8,
+    24
+   ]
+  },
+  {
+   "name": "resA_k_w2_flip",
+   "look": "resA",
+   "view": "up",
+   "frame": "w2",
+   "flipped": true,
+   "cell": [
+    18,
+    26,
+    18,
+    26
+   ],
+   "sprite": [
+    19,
+    27,
+    16,
+    24
+   ],
+   "pivot_px": [
+    8,
+    24
+   ]
+  },
+  {
+   "name": "resA_k_w3",
+   "look": "resA",
+   "view": "up",
+   "frame": "w3",
+   "flipped": false,
+   "cell": [
+    36,
+    26,
+    18,
+    26
+   ],
+   "sprite": [
+    37,
+    27,
+    16,
+    24
+   ],
+   "pivot_px": [
+    8,
+    24
+   ]
+  },
+  {
+   "name": "resA_k_w3_flip",
+   "look": "resA",
+   "view": "up",
+   "frame": "w3",
+   "flipped": true,
+   "cell": [
+    54,
+    26,
+    18,
+    26
+   ],
+   "sprite": [
+    55,
+    27,
+    16,
+    24
+   ],
+   "pivot_px": [
+    8,
+    24
+   ]
+  },
+  {
+   "name": "resA_k_w4",
+   "look": "resA",
+   "view": "up",
+   "frame": "w4",
+   "flipped": false,
+   "cell": [
+    72,
+    26,
+    18,
+    26
+   ],
+   "sprite": [
+    73,
+    27,
+    16,
+    24
+   ],
+   "pivot_px": [
+    8,
+    24
+   ]
+  },
+  {
+   "name": "resA_k_w4_flip",
+   "look": "resA",
+   "view": "up",
+   "frame": "w4",
+   "flipped": true,
+   "cell": [
+    90,
+    26,
+    18,
+    26
+   ],
+   "sprite": [
+    91,
+    27,
+    16,
+    24
+   ],
+   "pivot_px": [
+    8,
+    24
+   ]
+  },
+  {
+   "name": "resB_f_stand",
+   "look": "resB",
+   "view": "down",
+   "frame": "stand",
+   "flipped": false,
+   "cell": [
+    108,
+    26,
+    18,
+    26
+   ],
+   "sprite": [
+    109,
+    27,
+    16,
+    24
+   ],
+   "pivot_px": [
+    8,
+    24
+   ]
+  },
+  {
+   "name": "resB_f_stand_flip",
+   "look": "resB",
+   "view": "down",
+   "frame": "stand",
+   "flipped": true,
+   "cell": [
+    126,
+    26,
+    18,
+    26
+   ],
+   "sprite": [
+    127,
+    27,
+    16,
+    24
+   ],
+   "pivot_px": [
+    8,
+    24
+   ]
+  },
+  {
+   "name": "resB_f_w1",
+   "look": "resB",
+   "view": "down",
+   "frame": "w1",
+   "flipped": false,
+   "cell": [
+    144,
+    26,
+    18,
+    26
+   ],
+   "sprite": [
+    145,
+    27,
+    16,
+    24
+   ],
+   "pivot_px": [
+    8,
+    24
+   ]
+  },
+  {
+   "name": "resB_f_w1_flip",
+   "look": "resB",
+   "view": "down",
+   "frame": "w1",
+   "flipped": true,
+   "cell": [
+    162,
+    26,
+    18,
+    26
+   ],
+   "sprite": [
+    163,
+    27,
+    16,
+    24
+   ],
+   "pivot_px": [
+    8,
+    24
+   ]
+  },
+  {
+   "name": "resB_f_w2",
+   "look": "resB",
+   "view": "down",
+   "frame": "w2",
+   "flipped": false,
+   "cell": [
+    180,
+    26,
+    18,
+    26
+   ],
+   "sprite": [
+    181,
+    27,
+    16,
+    24
+   ],
+   "pivot_px": [
+    8,
+    24
+   ]
+  },
+  {
+   "name": "resB_f_w2_flip",
+   "look": "resB",
+   "view": "down",
+   "frame": "w2",
+   "flipped": true,
+   "cell": [
+    198,
+    26,
+    18,
+    26
+   ],
+   "sprite": [
+    199,
+    27,
+    16,
+    24
+   ],
+   "pivot_px": [
+    8,
+    24
+   ]
+  },
+  {
+   "name": "resB_f_w3",
+   "look": "resB",
+   "view": "down",
+   "frame": "w3",
+   "flipped": false,
+   "cell": [
+    216,
+    26,
+    18,
+    26
+   ],
+   "sprite": [
+    217,
+    27,
+    16,
+    24
+   ],
+   "pivot_px": [
+    8,
+    24
+   ]
+  },
+  {
+   "name": "resB_f_w3_flip",
+   "look": "resB",
+   "view": "down",
+   "frame": "w3",
+   "flipped": true,
+   "cell": [
+    234,
+    26,
+    18,
+    26
+   ],
+   "sprite": [
+    235,
+    27,
+    16,
+    24
+   ],
+   "pivot_px": [
+    8,
+    24
+   ]
+  },
+  {
+   "name": "resB_f_w4",
+   "look": "resB",
+   "view": "down",
+   "frame": "w4",
+   "flipped": false,
+   "cell": [
+    0,
+    52,
+    18,
+    26
+   ],
+   "sprite": [
+    1,
+    53,
+    16,
+    24
+   ],
+   "pivot_px": [
+    8,
+    24
+   ]
+  },
+  {
+   "name": "resB_f_w4_flip",
+   "look": "resB",
+   "view": "down",
+   "frame": "w4",
+   "flipped": true,
+   "cell": [
+    18,
+    52,
+    18,
+    26
+   ],
+   "sprite": [
+    19,
+    53,
+    16,
+    24
+   ],
+   "pivot_px": [
+    8,
+    24
+   ]
+  },
+  {
+   "name": "resB_k_stand",
+   "look": "resB",
+   "view": "up",
+   "frame": "stand",
+   "flipped": false,
+   "cell": [
+    36,
+    52,
+    18,
+    26
+   ],
+   "sprite": [
+    37,
+    53,
+    16,
+    24
+   ],
+   "pivot_px": [
+    8,
+    24
+   ]
+  },
+  {
+   "name": "resB_k_stand_flip",
+   "look": "resB",
+   "view": "up",
+   "frame": "stand",
+   "flipped": true,
+   "cell": [
+    54,
+    52,
+    18,
+    26
+   ],
+   "sprite": [
+    55,
+    53,
+    16,
+    24
+   ],
+   "pivot_px": [
+    8,
+    24
+   ]
+  },
+  {
+   "name": "resB_k_w1",
+   "look": "resB",
+   "view": "up",
+   "frame": "w1",
+   "flipped": false,
+   "cell": [
+    72,
+    52,
+    18,
+    26
+   ],
+   "sprite": [
+    73,
+    53,
+    16,
+    24
+   ],
+   "pivot_px": [
+    8,
+    24
+   ]
+  },
+  {
+   "name": "resB_k_w1_flip",
+   "look": "resB",
+   "view": "up",
+   "frame": "w1",
+   "flipped": true,
+   "cell": [
+    90,
+    52,
+    18,
+    26
+   ],
+   "sprite": [
+    91,
+    53,
+    16,
+    24
+   ],
+   "pivot_px": [
+    8,
+    24
+   ]
+  },
+  {
+   "name": "resB_k_w2",
+   "look": "resB",
+   "view": "up",
+   "frame": "w2",
+   "flipped": false,
+   "cell": [
+    108,
+    52,
+    18,
+    26
+   ],
+   "sprite": [
+    109,
+    53,
+    16,
+    24
+   ],
+   "pivot_px": [
+    8,
+    24
+   ]
+  },
+  {
+   "name": "resB_k_w2_flip",
+   "look": "resB",
+   "view": "up",
+   "frame": "w2",
+   "flipped": true,
+   "cell": [
+    126,
+    52,
+    18,
+    26
+   ],
+   "sprite": [
+    127,
+    53,
+    16,
+    24
+   ],
+   "pivot_px": [
+    8,
+    24
+   ]
+  },
+  {
+   "name": "resB_k_w3",
+   "look": "resB",
+   "view": "up",
+   "frame": "w3",
+   "flipped": false,
+   "cell": [
+    144,
+    52,
+    18,
+    26
+   ],
+   "sprite": [
+    145,
+    53,
+    16,
+    24
+   ],
+   "pivot_px": [
+    8,
+    24
+   ]
+  },
+  {
+   "name": "resB_k_w3_flip",
+   "look": "resB",
+   "view": "up",
+   "frame": "w3",
+   "flipped": true,
+   "cell": [
+    162,
+    52,
+    18,
+    26
+   ],
+   "sprite": [
+    163,
+    53,
+    16,
+    24
+   ],
+   "pivot_px": [
+    8,
+    24
+   ]
+  },
+  {
+   "name": "resB_k_w4",
+   "look": "resB",
+   "view": "up",
+   "frame": "w4",
+   "flipped": false,
+   "cell": [
+    180,
+    52,
+    18,
+    26
+   ],
+   "sprite": [
+    181,
+    53,
+    16,
+    24
+   ],
+   "pivot_px": [
+    8,
+    24
+   ]
+  },
+  {
+   "name": "resB_k_w4_flip",
+   "look": "resB",
+   "view": "up",
+   "frame": "w4",
+   "flipped": true,
+   "cell": [
+    198,
+    52,
+    18,
+    26
+   ],
+   "sprite": [
+    199,
+    53,
+    16,
+    24
+   ],
+   "pivot_px": [
+    8,
+    24
+   ]
+  }
+ ]
+}

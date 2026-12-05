@@ -628,62 +628,6 @@
 
   /* ───────────────────── street people ───────────────────── */
 
-  // 乞兒阿滿 — beggar child, cracked bowl
-  def('np_aman', [
-    '........................',
-    '......n..n...n..n.......',
-    '.....nbn.nbn.nbnbn......',
-    '.....nbbnbbbnbbbbn......',
-    '....nbbBbbbbBbbbbbn.....',
-    '....nbBbbbbbbbbbbbbn....',
-    '...nbbbHbHHhbhhbhbbn....',
-    '...nbbHHHHhhhhhhhxbn....',
-    '...nbbHnnhhhhhhnnxbn....',
-    '...nbbHW0hhhhhhW0xbn....',
-    '...nbbHW0hhhhhhW0xbn....',
-    '....nbhhhhhxhhhh1xn.....',
-    '....nxh1hhhddhhhhxn.....',
-    '.....nhhhhhhhhhhxn......',
-    '......nnhhhhhhxnn.......',
-    '.........nhhxn..........',
-    '.......nnnnxxnnnn.......',
-    '.....nnbbbbnnbbbbnn.....',
-    '....nbbbtbbbbbbbbbbn....',
-    '....nbbttbbbbbbnbbbn....',
-    '...nnbbbb33333333bbnn...',
-    '...nhhnb3455444432nhxn..',
-    '...nhhhn2344144332nhhn..',
-    '....nnn.2233333322.nnn..'
-  ]);
-
-  // 說書人 — storyteller mid-tale, folding fan
-  def('np_story', [
-    '........................',
-    '.......1111111111.......',
-    '.......1222222211.......',
-    '.......1211111111.......',
-    '......111111111111.1....',
-    '......nHHHhhhhhhxn.1....',
-    '......nH000hhhhhxn.11...',
-    '......nHhhhhh000xn..1...',
-    '......nHW0hhhhW0xn..1...',
-    '......nHhhhhxhhhxn......',
-    '......nhhhhxxhhhxn......',
-    '......nhh100001hxn......',
-    '......nhhh0000hhxn......',
-    '.......nhh0rr0hxn.......',
-    '.......nnhh00hxnn.......',
-    '.........nx00xn.........',
-    '.....MMMMMnxxnbbbbbbb...',
-    '...MMddddMMnbbwWWwwwwbb.',
-    '..Mdrrdddddbw5WWw5wrw5wb',
-    '..MdrddddddbwW5ww5ww5wwb',
-    '.MdrdddddddMbww5w5w5wwb.',
-    '.MdrddddddddMbww555wwb..',
-    'Mdrdddddddddddbb555bbddM',
-    'MdrdddddddddddddhHhddddM'
-  ], { M: '#4a1610' });
-
   // 老礦工 — old miner, head lamp, white moustache, pick over the shoulder
   def('np_miner', [
     '...........Ff...........',

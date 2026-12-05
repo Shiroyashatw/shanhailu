@@ -102,7 +102,9 @@ const PRE = 'const G = window.SHL, D = window.SHL_DATA, K = G._k, TM = G.Time, C
   + 'const mk = (mats, lead, method, grade, rid, n) => { const inp = mats.map(([k, c, q]) => ({ k, n: c, q: q || "white" })); const res = CR.compute("yao", inp, lead, method); const RR = rid ? CR.recipe("yao", rid) : null; const P = CR.product("yao", res, RR, grade || "white", [], null); const it = P.plain ? { k: P.k, n: n || 1 } : { k: P.k, n: n || 1, m: P.m }; G._debug.addItem(it); return it; };'
   // 乾淨的狀態：沒病、沒免疫、沒累積；放在某地點、某時刻（day 從 1 起算、hh 小時）
   + 'const clean = () => { S.sick = undefined; S.combat = null; S.overlay = null; S.food = 50; S.fat = 10; S.cold = 0; S.attr.ti = 10; S.prof.ying = { lv: 0, xp: 0 }; S.hp = G.maxHp(); S.fire = false; S.medfx = []; };'
-  + 'const at = (loc, d, hh) => { G.setOverlay(null); S.overlay = null; S.t = (d - 1) * 1440 + Math.round(hh * 60); K.enterNode(loc); };'
+  // DEV-WILD-c：野外的本地事件（岔口設卡沒人管就要繳錢才能進）會擋住這支測試的流程：一律排到很久以後
+  + 'const calmWild = () => { if (S.wild && S.wild.ev) Object.values(S.wild.ev).forEach((e) => Object.assign(e, { on: null, bad: 0, next: 1e9 })); };'
+  + 'const at = (loc, d, hh) => { G.setOverlay(null); S.overlay = null; S.t = (d - 1) * 1440 + Math.round(hh * 60); calmWild(); K.enterNode(loc); };'
   + 'const HOW = { fenghan: "cold", fuji: "raw:meat", zhang: "swamp", nong: "wound", re: "heat" };'
   + 'const sick = (id, sev, d) => { const x = SK.X(true); x.cur[id] = { sev: sev || "light", day: d || day(), how: HOW[id] }; x.hist.push({ id, how: HOW[id], day: d || day(), sev: sev || "light", cure: null, cday: null }); S.hp = Math.min(S.hp, G.maxHp()); };'
   + 'const near = (a, b, tol) => Math.abs(a - b) <= tol;';
@@ -358,7 +360,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   await page.waitForSelector('[data-testid=town]');
   const a8 = await ev(page, AGENT10 + `
     const kr = S.karma; kr.k = -150; kr.minK = -150; kr.tier = 'xiong';
-    S.t = 6 * 60; K.enterNode('chakou'); S.pack = S.pack.map(() => null); S.silver = 120; S.prof.ying = { lv: 0, xp: 0 };
+    S.t = 6 * 60; calmWild(); K.enterNode('chakou'); S.pack = S.pack.map(() => null); S.silver = 120; S.prof.ying = { lv: 0, xp: 0 };
     G._debug.addItem({ k: 'meat', n: 3 });
     const r0 = { tinder: G.countItem('tinder'), ying: G.profLv('ying'), tier: S.karma.tier };
     const rec = agent10(window, 10);

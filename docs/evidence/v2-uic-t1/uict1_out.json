@@ -1,0 +1,270 @@
+{
+ "basket": {
+  "small": {
+   "ok": true,
+   "reasons": [],
+   "buyTotal": 0,
+   "sellTotal": 3,
+   "tax": 0,
+   "net": -3,
+   "pay": 0,
+   "recv": 3,
+   "before": 60,
+   "after": 63,
+   "missingSlots": 0,
+   "credit": null,
+   "confirm": null
+  },
+  "big": {
+   "ok": true,
+   "reasons": [],
+   "buyTotal": 0,
+   "sellTotal": 70,
+   "tax": 3,
+   "net": -67,
+   "pay": 0,
+   "recv": 67,
+   "before": 60,
+   "after": 127,
+   "missingSlots": 0,
+   "credit": null,
+   "confirm": null
+  },
+  "mix": {
+   "ok": true,
+   "reasons": [],
+   "buyTotal": 9,
+   "sellTotal": 70,
+   "tax": 3,
+   "net": -58,
+   "pay": 0,
+   "recv": 58,
+   "before": 60,
+   "after": 118,
+   "missingSlots": 0,
+   "credit": null,
+   "confirm": null
+  },
+  "both": {
+   "ok": false,
+   "reasons": [
+    {
+     "k": "gone"
+    },
+    {
+     "k": "money",
+     "n": 48
+    },
+    {
+     "k": "full",
+     "n": 1
+    }
+   ],
+   "buyTotal": 48,
+   "sellTotal": 0,
+   "tax": 0,
+   "net": 48,
+   "pay": 48,
+   "recv": 0,
+   "before": 0,
+   "after": -48,
+   "missingSlots": 1,
+   "credit": {
+    "ok": false,
+    "n": 48,
+    "due": null,
+    "used": 0,
+    "limit": 0,
+    "parts": []
+   },
+   "confirm": "gear"
+  }
+ },
+ "credit": {
+  "cp": {
+   "ok": true,
+   "n": 12,
+   "due": 12,
+   "used": 0,
+   "limit": 30,
+   "parts": [
+    {
+     "c": 10,
+     "src": "npc",
+     "who": "夏盛",
+     "used": 0,
+     "limit": 10,
+     "due": 12
+    },
+    {
+     "c": 2,
+     "src": "local",
+     "who": "灰窯鎮",
+     "used": 0,
+     "limit": 20,
+     "due": 12
+    }
+   ]
+  },
+  "o": [
+   {
+    "src": "npc",
+    "who": "夏盛",
+    "c": 10,
+    "due": 12
+   },
+   {
+    "src": "local",
+    "who": "灰窯鎮",
+    "c": 2,
+    "due": 12
+   }
+  ]
+ },
+ "steal": {
+  "by": [
+   [
+    "bag_travel",
+    48
+   ],
+   [
+    "bag_trade",
+    96
+   ]
+  ],
+  "html": "<h2 data-testid=\"black-title\">偷・天星分號</h2><div class=\"jbody\"><p class=\"sub\" data-testid=\"steal-hint\">被發現會盤查，這家今天收架</p><div class=\"lawacts\"><button class=\"evopt dis\" disabled>沒有蒙汗藥<span></span></button></div><div class=\"lawacts\"><button class=\"evopt\" data-a=\"black\" data-v=\"steal:0\" data-testid=\"black-steal-0\">行旅皮囊<span>架上 48 兩</span></button><button class=\"evopt\" data-a=\"black\" data-v=\"steal:1\" data-testid=\"black-steal-1\">商旅背簍<span>架上 96 兩</span></button><button class=\"evopt\" data-a=\"black\" data-v=\"steal:2\" data-testid=\"black-steal-2\">布帽<span>架上 9 兩</span></button><button class=\"evopt\" data-a=\"black\" data-v=\"steal:3\" data-testid=\"black-steal-3\">斗笠<span>架上 7 兩</span></button><button class=\"evopt\" data-a=\"black\" data-v=\"steal:4\" data-testid=\"black-steal-4\">布手套<span>架上 8 兩</span></button><button class=\"evopt\" data-a=\"black\" data-v=\"steal:5\" data-testid=\"black-steal-5\">行旅靴<span>架上 14 兩</span></button><button class=\"evopt\" data-a=\"black\" data-v=\"steal:6\" data-testid=\"black-steal-6\">皮腰帶<span>架上 12 兩</span></button><button class=\"evopt\" data-a=\"black\" data-v=\"steal:7\" data-testid=\"black-steal-7\">銅戒<span>架上 26 兩</span></button><button class=\"evopt\" data-a=\"black\" data-v=\"steal:8\" data-testid=\"black-steal-8\">乾餅<span>架上 3 兩</span></button><button class=\"evopt\" data-a=\"black\" data-v=\"steal:9\" data-testid=\"black-steal-9\">粗鹽<span>架上 4 兩</span></button><button class=\"evopt\" data-a=\"black\" data-v=\"steal:10\" data-testid=\"black-steal-10\">生鐵<span>架上 6 兩</span></button><button class=\"evopt\" data-a=\"black\" data-v=\"steal:11\" data-testid=\"black-steal-11\">線香<span>架上 1 兩</span></button></div></div>"
+ },
+ "degraded": {
+  "base": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   10,
+   8,
+   6,
+   5,
+   10,
+   5,
+   1,
+   2,
+   2,
+   5,
+   5,
+   5,
+   2,
+   2,
+   5,
+   4
+  ],
+  "m1": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   7,
+   5,
+   4,
+   3,
+   7,
+   3,
+   1,
+   1,
+   1,
+   3,
+   3,
+   3,
+   1,
+   1,
+   3,
+   2
+  ]
+ },
+ "bark": 1,
+ "staff": [
+  {
+   "nm": "天星分號",
+   "bid": "hy_market",
+   "keeper": "天星分號掌櫃（甘渡岸）",
+   "app": "分號夥計（范泉貨）",
+   "counter": "keeper"
+  },
+  {
+   "nm": "回春藥鋪",
+   "bid": "hy_apoth",
+   "keeper": "回春藥鋪藥師（賀尚武）",
+   "app": "藥鋪學徒（羅泉月）",
+   "counter": "keeper"
+  },
+  {
+   "nm": "石記鐵鋪",
+   "bid": "hy_smith",
+   "keeper": "石記鐵鋪鐵匠（夏盛）",
+   "app": "鐵鋪學徒（宓墩實）",
+   "counter": "keeper"
+  },
+  {
+   "nm": "皮匠鋪",
+   "bid": "hy_leather",
+   "keeper": "皮匠（童遠帆）",
+   "app": "資料沒有",
+   "counter": "keeper"
+  },
+  {
+   "nm": "窯工棚戶小攤",
+   "bid": "gd12_0",
+   "keeper": "窯工婆子（無職位資料）",
+   "app": "資料沒有",
+   "counter": "keeper"
+  },
+  {
+   "nm": "老窯客棧",
+   "bid": "hy_inn",
+   "keeper": "老窯客棧老闆（胡阿珠）",
+   "app": "客棧夥計（包滿倉）",
+   "counter": "keeper"
+  }
+ ],
+ "geom": {
+  "win": [
+   264,
+   12,
+   772,
+   512
+  ],
+  "x": [
+   992,
+   18,
+   36,
+   36
+  ],
+  "deal": [
+   886,
+   448,
+   136,
+   32
+  ],
+  "clear": [
+   802,
+   448,
+   76,
+   32
+  ],
+  "cell": [
+   273,
+   65,
+   60,
+   60
+  ],
+  "minFont": 16,
+  "ov": "trade"
+ }
+}

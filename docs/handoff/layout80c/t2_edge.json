@@ -1,0 +1,92 @@
+{
+ "src": "UIUX U6。原始定義在 44×36／furniture-parts.json extra.T2_edge（世界座標 x=c−22、z=r−18）：南、東欄杆高 0.60＋西、北坡邊 0.5。66×54 台基改為 8×6（10,29），railings 已換算但 mesh 未改。80×96 台基同尺寸平移到 (5,38,8×6)。shop.js 目前在 lay80 不畫（仍是 44×36 座標）。",
+ "why": "窯神廟台基朝鏡頭的南、東外緣看起來像走得上去（UIUX U6），用欄杆擋住視線上的「假路」；背鏡頭的西、北做坡邊，不佔格。",
+ "cells": {
+  "railing": [],
+  "slope": []
+ },
+ "rule": "朝鏡頭的南、東外緣做欄杆（高 0.60，≤0.6 不擋視；不佔格）。背鏡頭的西、北外緣做坡邊（格外側 0.5 由 +1 斜降到地面），不佔 c=4（西側走廊 c1–4 可走）。北側坡邊只到 r37.5，不到主街 r33–35。東側中段 r40–42 是石階 S2 與門前 (13,41)，不設欄杆。南側 r44–45 是與救苦棚的 2 格縫，欄杆不佔格。",
+ "slope_sides": [
+  "W",
+  "N"
+ ],
+ "slope_run": 0.5,
+ "railing_h": 0.6,
+ "railings": [
+  {
+   "side": "S",
+   "from_cell": [
+    5.5,
+    44
+   ],
+   "to_cell": [
+    13,
+    44
+   ],
+   "from_world": [
+    -34.5,
+    -4
+   ],
+   "to_world": [
+    -27,
+    -4
+   ],
+   "length": 7.5,
+   "posts": 7,
+   "note": "南緣；西端從 body_inset 0.5 起，與 44×36／furniture-parts 同一套邊距（不是 66×54 文件裡未經 inset 的全寬 8）"
+  },
+  {
+   "side": "E_n",
+   "from_cell": [
+    13,
+    38.5
+   ],
+   "to_cell": [
+    13,
+    39
+   ],
+   "from_world": [
+    -27,
+    -9.5
+   ],
+   "to_world": [
+    -27,
+    -9
+   ],
+   "length": 0.5,
+   "note": "東緣北端；北端從 body_inset 0.5 起"
+  },
+  {
+   "side": "E_s",
+   "from_cell": [
+    13,
+    43
+   ],
+   "to_cell": [
+    13,
+    44
+   ],
+   "from_world": [
+    -27,
+    -5
+   ],
+   "to_world": [
+    -27,
+    -4
+   ],
+   "length": 1.0,
+   "note": "東緣南端；與 S 相交於 (13,44)／(-27,-4)"
+  }
+ ],
+ "body_inset": {
+  "W": 0.5,
+  "N": 0.5
+ },
+ "world": "x=c−40、z=r−48（格西北角）；y 往上；台基頂 y＝0.54",
+ "occupancy_code": "e",
+ "occupancy": "不佔格（railing／slope cells 皆空）。與 66×54 相同。欄杆／坡邊是視覺件，不改 occupancy，4 向 BFS 與圈長不變。",
+ "hover": "不出現走格",
+ "sight": "不擋（欄杆 0.60、坡邊 ≤0.54）",
+ "conflict_check": "未擋門口 (13,41)、石階 S2 (13,40–42)、主街 r33–35、通道（西側走廊佔 1 格後仍 ≥3；南側縫仍 2）、採集互動格、巡邏環線、東哨 (65,48)。",
+ "engineer": "請用本節 from_world／to_world 重建 T2_edge mesh（或替換 furniture-parts.json extra.T2_edge）。柱徑 0.08、橫木 0.06、高 0.60，材質欄杆 wb_fence、坡邊 wb_terrace，與室內家具同一張 atlas、一個 draw call。shop.js 的 `if (!W.A.lay44 || W.A.lay80) return` 在有 80×96 資料後改為可畫。不可再使用 44×36 的 (-14.5,7)–(-10,7) 那組座標。"
+}
