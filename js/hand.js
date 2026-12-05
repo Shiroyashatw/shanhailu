@@ -49,7 +49,7 @@ window.SHL_HAND = (function () {
     const s = S(); if (s.scene !== 'town' || !D.PLACES[s.loc] || !N.ensure()) return [];
     const ids = []; (D.PLACES[s.loc].street || []).forEach((npc) => { const p = N.holderOf(npc); if (p) ids.push(p.pid); });
     const sc = s.world.np.scene; if (sc && sc.town === s.loc) sc.pids.forEach((id) => ids.push(id));
-    const FO = window.SHL_TOWNSFOLK, r = FO && FO.X().r[s.loc]; if (r && r.d === K.dayOf(s.t)) r.pat.concat(r.mk || []).forEach((id) => ids.push(id));   // DEV-FOLK：巡邏兵、早市的客人也是街上的人
+    const FO = window.SHL_TOWNSFOLK, r = FO && FO.RX().r[s.loc]; if (r && r.d === K.dayOf(s.t)) r.pat.concat(r.mk || []).forEach((id) => ids.push(id));   // DEV-FOLK：巡邏兵、早市的客人也是街上的人
     return pick(act, ids);
   }
   // 路上、聚落、世界綁票：從那個鎮的居民挑（已實體化的先挑一半機會，沒有就實體化一位；擲骰用 wrnd）

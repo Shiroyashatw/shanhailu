@@ -24,6 +24,7 @@ window.SHL_TOWNSFOLK = (function () {
   // 時段：天候日（05:00 起，js/time.js wdayOf）× 四段（phaseOf：清晨、午後、傍晚、深夜）
   const phaseIx = (t) => F.PHASES.indexOf(TM.phaseOf(t));
   const slot = (t) => { t = t === undefined ? S().t : t; return TM.wdayOf(t) * 4 + phaseIx(t); };
+  const RX = () => { const f = S().folk; return { r: (f && f.r) || {}, t: (f && f.t) || {} }; };   // 只讀：不建 S.folk（重畫、算名稱、算鈕都走這個）
   function X() {
     const s = S(); if (!s.folk || typeof s.folk !== 'object') s.folk = {};
     const f = s.folk; if (!f.r) f.r = {}; if (!f.t) f.t = {};
@@ -43,9 +44,9 @@ window.SHL_TOWNSFOLK = (function () {
     while (out.length < n) { const p = NX._t.materialize(town, null); if (!p) break; if (soldier && p.smell !== 'soldier') { p.smell = 'soldier'; NX._t.touch(); } out.push(p.pid); }
     return out;
   }
-  function sceneOf(st) {
+  function sceneOf(st, peek) {
     const NX = N(); if (!NX || !st || st.scene !== 'town' || !NX.ensure()) return null;
-    let sc = NX._t.np().scene; if (!sc || sc.town !== st.loc) { NX.enter(st.loc); sc = NX._t.np().scene; }   // 舊存檔：讀進來就在鎮上
+    let sc = NX._t.np().scene; if (!peek && (!sc || sc.town !== st.loc)) { NX.enter(st.loc); sc = NX._t.np().scene; }   // 舊存檔：讀進來就在鎮上
     return sc && sc.town === st.loc ? sc : null;
   }
   // 巡邏兵：同一天同一批；人數照當下的 G.crowd（治安變了多的補上、少的不畫）
@@ -58,7 +59,7 @@ window.SHL_TOWNSFOLK = (function () {
   // 畫面上有誰：{ walk: 路人（第 k 個）, pat: 巡邏兵（第 k 個）, kid }，都是人的鍵
   // peek＝只看已經在街上的路人，不補人、不排巡邏兵（給每次重畫都會問的鈕用：重畫不能動到世界的人口池）
   function scene(st, peek) {
-    st = st || S(); const out = { walk: [], pat: [], kid: null }, sc = sceneOf(st); if (!sc) return out;
+    st = st || S(); const out = { walk: [], pat: [], kid: null }, sc = sceneOf(st, peek); if (!sc) return out;
     const P = PPL(), c = G.crowd(st.loc), na = (c && c.anon) || 0, np = (c && c.patrol) || 0;
     if (peek) { out.walk = sc.pids.slice(0, na).filter((pid) => P[pid]).map((pid) => 'p' + pid); return out; }
     // 路人＝進鎮時放的那幾個（js/npc.js enter）；之後人數變多（繁榮、治安變了）從居民補上，記回 scene.pids
@@ -76,7 +77,7 @@ window.SHL_TOWNSFOLK = (function () {
     if (!r.mk || r.mk.length < n) r.mk = pickRes(st.loc, n, 'mk', null, false, sc.pids.concat(r.pat));
     return r.mk.filter((pid) => PPL()[pid]).map((pid) => 'p' + pid);
   }
-  const isPat = (pid) => { const st = S(), r = X().r[st.loc]; return !!r && r.d === K.dayOf(st.t) && r.pat.includes(pid); };
+  const isPat = (pid) => { const st = S(), r = RX().r[st.loc]; return !!r && r.d === K.dayOf(st.t) && r.pat.includes(pid); };
 
   // ---------- 這個人是誰 ----------
   function temperOf(traits, seed) { for (const t of traits || []) if (F.TRAIT_TEMPER[t]) return F.TRAIT_TEMPER[t]; return F.TEMPERS[(seed >>> 5) % F.TEMPERS.length]; }
@@ -130,7 +131,7 @@ window.SHL_TOWNSFOLK = (function () {
   }
   function bag(key) {
     const o = typeof key === 'object' ? key : who(key); if (!o) return [];
-    const tk = X().t[o.key], sl = slot();
+    const tk = RX().t[o.key], sl = slot();
     return rawBag(o, sl).filter((r) => !(tk && tk.s === sl && tk.rows.includes(r.rk)));
   }
   const purseWord = (n) => F.PURSE.find((x) => n <= x[0])[1];
@@ -176,5 +177,5 @@ window.SHL_TOWNSFOLK = (function () {
   }
   function act(v) { const i = String(v).indexOf(':'), a = String(v).slice(0, i), key = String(v).slice(i + 1); if (a === 'open') return open(key); if (a === 'talk') return talk(key); }
 
-  return { slot, scene, market, roster, who, nameOf, idOf, known, temperText, bag, rawBag, rowText, purseWord, take, stealWhy, pMul, dMul, anyPurse, talk, line, open, act, hitToday, X };
+  return { slot, scene, market, roster, RX, who, nameOf, idOf, known, temperText, bag, rawBag, rowText, purseWord, take, stealWhy, pMul, dMul, anyPurse, talk, line, open, act, hitToday, X };
 })();
