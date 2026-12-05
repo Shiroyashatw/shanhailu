@@ -38,7 +38,7 @@ U12a,city.icon／城況收合圖示 tooltip,城況,Town status,城况,照 LOC �
 U12b,city.icon.changed／城況收合圖示（有變動）,{item} 變了,{item} changed,{item} 变了,可延到 256，超過加「…」,d4,定案,本槽短英譯：繁榮 Trade、治安 Order、財庫 Funds、駐軍 Troop、匪勢 Gang（Funds changed 123/128、Troop changed 122/128、Gang changed 115/128、Trade changed 120/128）
 U13a,city.alert／城況告急行標記,{item} {status} ！,{item}: {status}!,{item} {status} ！,照 LOC 寬度檢查,d4-c,定案,狀態一律用已定檔名，不另造「很亂」。告急門檻由數值定，本條只給格式
 U13b,city.alert.ex／告急行範例,治安 混亂 ！,Order: Chaos!,治安 混乱 ！,照 LOC 寬度檢查,d4-c,定案,分欄（項目 32px、狀態 48px）的 EN 幾乎都超，請英文明治整行排，或加寬分欄
-U14,bag.hover／行囊 hover,行囊負重上限 +{n},Carry cap +{n},行囊负重上限 +{n},照 LOC 寬度檢查,d5,定案,四件 hover＝物名＋本句；類別名待 mumi
+U14,bag.hover／行囊 hover,行囊負重上限 +{n},Carry cap +{n},行囊负重上限 +{n},照 LOC 寬度檢查,d5,定案,四件 hover＝物名＋背囊＋本句
 U15,bag.over／超重提示,背不動了，超重 {n},Too heavy by {n},背不动了，超重 {n},照 LOC 寬度檢查,d5-b,定案,{n} 的單位不寫，避免自訂機制用語
 U16a,bld.opt.board／無掌櫃建築小面板,看榜,List,看榜,≥60（2 字鈕，UIUX 22:15 定）,—,定案,只潤飾已給的例子；各建築完整選項（最多 6 項）待數值／UIUX 列出後再寫
 U16b,bld.opt.take／無掌櫃建築小面板,接單,Take,接单,≥60（2 字鈕，UIUX 22:15 定）,—,定案,22:15 本地化：改回 Take（2 字鈕槽 ≥60）
@@ -68,5 +68,15 @@ U23a,item.pack1／物名,粗布小包,（沿用 data.js）,粗布小包,≤6 字
 U23b,item.pack2／物名,行旅皮囊,（沿用 data.js）,行旅皮囊,≤6 字,—,定案（物名不變）,
 U23c,item.pack3／物名,商旅背簍,（沿用 data.js）,商旅背篓,≤6 字,d5,定案（物名不變）,
 U23d,item.pack4／物名,精工大囊,（沿用 data.js）,精工大囊,≤6 字,—,定案（物名不變）,
-U24,item.cat.pack／裝備類別名,背囊,Pack,（待補）,≤2 字,d5,待 mumi 確認,確認前 hover 不寫類別名
+U24,item.cat.pack／裝備類別名,背囊,Pack,背囊,≤2 字,d5,定案（22:24 mumi）,hover 寫物名＋類別名＋行囊負重上限 +{n}
 U25,load.tiers／負重三檔,（不上畫面）,—,—,—,—,待本地化另定,程式名輕裝／常態／重負／超載（≤40%／41–75%／76–100%）只在程式裡，不與腳程混用
+U21a,act.night／建議的夜裡入口,（廢除）,—,（废除）,—,—,廢除（12/06）,不另開夜裡入口，沿用第一層「下手」。原 EN Act
+U21b,act.raid／夜裡子項,（廢除，併入 U26c）,Rob,（废除）,—,—,廢除（12/06）,與白天動作合併為「搶劫」／Rob。原 EN 為 Raid
+U21c,act.kill／下手第二層夜裡用字,殺,Kill,杀,≥60（2 字鈕）,d6-b,定案（12/06，攻擊鈕夜裡換字）,與 U26b 同一鈕
+U21d,act.drug／下手第二層夜裡用字,下藥,Drug,下药,≥60（2 字鈕）,d6-b,定案（12/06，藥鈕夜裡換字）,與 U26a 同一鈕；＝蒙汗藥開關
+U26a,act.med／下手第二層白天,藥,Dose,药,≥60（2 字鈕）,d6,定案（12/06）,夜裡換字見 U21d
+U26b,act.attack／下手第二層白天,攻擊,Attack,攻击,≥60（2 字鈕）,d6,定案（12/06）,夜裡換字見 U21c
+U26c,act.rob／下手第二層,搶劫,Rob,抢劫,≥60（2 字鈕，60×56）,d6,定案（12/06 00:15）,日夜同一字、同一鈕，不換字。EN 沿用原白天動作 Rob
+U26d,act.steal／下手第二層,偷,Steal,偷,≥60（2 字鈕）,d6,定案（12/06）,與 U7c 同一字；日夜不換字
+U26e,act.back／下手第二層,返回,Back,返回,≥60（2 字鈕）,d6,定案（12/06）,與 U5d 同一字；＝Esc＝右鍵
+U26f,act.nightmark／夜間標記,夜,Night,夜,72,d6-b,定案（12/06）,標在環下方，不佔選項格。與 U20k「夜裡」不是同一處
