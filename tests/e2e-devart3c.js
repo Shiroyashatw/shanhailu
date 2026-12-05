@@ -221,7 +221,7 @@ const giveFire = (page) => page.evaluate(() => { const D = window.SHL._debug; D.
   const pC = await ctx.newPage(); watch(pC); await noProbe(pC); await open(pC, baseW + '&fx=0'); await s3Ready(pC); await at(pC, 'huiyao', 10);
   const pD = await ctx.newPage(); watch(pD); await open(pD, rootW + '&fx=0'); await at(pD, 'huiyao', 10);
   const wk2 = await pC.evaluate(() => { const t = window.SHL_TOWNSFOLK.anyPurse(); if (t) window.SHL_TOWNSFOLK.open(t.key); return t; });   // DEV-FOLK：從那個人的面板偷錢袋
-  await pC.waitForSelector('[data-testid=street-dialog]'); await pC.click('[data-testid=bag-steal-purse]');
+  await pC.waitForSelector('[data-testid=street-dialog]'); await pC.click('[data-testid=bag-purse]');
   await pD.click('[data-testid=black-pick]');
   const pcs = await snap(pC), pds = await snap(pD);
   check('扒錢袋：從路人的面板偷錢袋（DEV-FOLK 改），結算跟點右上的鈕一樣', !!wk2 && pcs === pds, pcs === pds ? '' : [pcs, pds]);

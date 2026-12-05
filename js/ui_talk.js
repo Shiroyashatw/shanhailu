@@ -6,7 +6,8 @@
  * 街上：點有名字的人＝這個面板（取代 ui.js streetDialog，testid 照舊 street-dialog、btn-street-close）；孩子也走這個面板（清單只剩照顧類）。
  * UI2-f：舊對話框（?bp=0）與攤開模式（?bp=flat）拿掉了。面板開著是畫面狀態，不存檔。
  * 鍵盤：1–9 選第 n 項、Tab 移動、Esc 離開。
- * DEV-FOLK：畫面上每個人（街上的居民 'p<pid>'、早市的攤販也算）點了都開這一個面板（斜視角的點人小窗也改開它）；多一行外貌與性情、一段背包（每樣一顆「偷」）。
+ * DEV-FOLK：畫面上每個人（街上的居民 'p<pid>'、早市的攤販也算）點了都開這一個面板（斜視角的點人小窗也改開它）；多一行外貌與性情、一段背包。
+ * DEV-ART4-in2：背包改成圖示格（一列一格；錢袋用錢的圖示）：滑鼠移上去出物品說明與偷的提示，點一下＝偷那一列；不能偷的格子變暗、點了沒反應。
  */
 'use strict';
 window.SHL_TALK = (function () {
@@ -58,15 +59,17 @@ window.SHL_TALK = (function () {
     return '<button class="' + cls + '"' + (x.off ? ' disabled' : '') + at + ' data-testid="' + esc(x.tid) + '" data-grp="' + x.grp + '"' + (i < 9 ? ' data-n="' + (i + 1) + '"' : '') + (x.note ? ' title="' + esc(x.note) + '"' : '') + '>'
       + '<b>' + esc(x.label) + '</b>' + (sub ? '<small' + (x.off ? ' class="red"' : '') + '>' + esc(sub) + '</small>' : '') + '</button>';
   }
-  // DEV-FOLK：背包一列一樣，每樣一顆「偷」（規則在 js/black.js steal，原因在 js/folk.js stealWhy）。孩子的背包只看、沒有「偷」
+  // DEV-FOLK：背包一列一樣；DEV-ART4-in2：一列一格圖示（跟行囊同一種格子），滑鼠移上去出物品說明（js/ui.js 的說明框，kind bag），點一下＝偷那一列
+  // （規則在 js/black.js steal，原因在 js/folk.js stealWhy）。說明框最下面寫成功率：搭過話（看得出性情）才乘性情，不然只寫基本的，不從數字洩漏性情。孩子的背包只看
   function folkHtml(S, fo) {
-    const FO = W('SHL_TOWNSFOLK'), BK = W('SHL_BLACK'), FS = D.FOLK.STR, rows = FO.bag(fo), why = fo.kid || !BK ? '' : FO.stealWhy(fo);
+    const FO = W('SHL_TOWNSFOLK'), BK = W('SHL_BLACK'), UI = W('SHL_UI'), FS = D.FOLK.STR, rows = FO.bag(fo), why = fo.kid || !BK ? '' : FO.stealWhy(fo);
+    const p = BK && !fo.kid ? Math.min(D.FOLK.P_CAP, BK.stealP(BK.drugOn() && BK.drugN() > 0) * (FO.known(fo) ? FO.pMul(fo) : 1)) : 0, say = fo.kid || !BK ? '' : UI.stealSay(p, why);
     let h = '<div class="tkrow" data-testid="talk-grp-bag"><span class="tkg">' + FS.bag + '</span><div class="tkits">' + lookHtml(fo);
     if (!rows.length) h += '<span class="tkbnone" data-testid="bag-none">' + FS.bagNone + '</span>';
     rows.forEach((r) => {
-      h += '<span class="tkbag" data-testid="bag-' + esc(r.rk) + '"><span>' + esc(FO.rowText(r)) + '</span>';
-      if (!fo.kid) h += '<button class="btn tkst' + (why ? ' dis' : '') + '"' + (why ? ' disabled title="' + esc(why) + '"' : '') + ' data-a="black" data-v="folk:' + esc(fo.key) + ':' + esc(r.rk) + '" data-testid="bag-steal-' + esc(r.rk) + '">' + FS.steal + '</button>';
-      h += '</span>';
+      const it = r.rk === 'purse' ? null : { k: r.k, n: r.n }; if (it && D.ITEMS[r.k].grade) it.q = D.ITEMS[r.k].grade;
+      const can = !fo.kid && !why && !!BK;
+      h += UI.iCell(it, r.n, 'data-tip="bag:' + esc(fo.key) + ':' + esc(r.rk) + '"' + (say ? ' data-tip2="' + esc(say) + '"' : '') + ' data-testid="bag-' + esc(r.rk) + '"' + (can ? ' data-a="black" data-v="folk:' + esc(fo.key) + ':' + esc(r.rk) + '"' : ''), !fo.kid && !can);
     });
     if (!fo.kid && !why && rows.length && BK && BK.drugN()) h += '<button class="btn tkst' + (BK.drugOn() ? ' gold' : '') + '" data-a="black" data-v="drug" data-testid="bag-drug">' + tx(BK.drugOn() ? FS.drugOn : FS.drugOff, { n: BK.drugN() }) + '</button>';
     if (why && rows.length) h += '<small class="tkbwhy red" data-testid="bag-why">' + esc(why) + '</small>';
