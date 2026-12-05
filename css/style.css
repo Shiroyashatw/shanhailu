@@ -692,7 +692,7 @@ h4 { margin-top: 0; }
 .fperks span { border: 1px solid var(--line-soft); padding: 1px 8px; font-size: 11px; color: var(--ink-3); }
 .fperks span.got { border-color: var(--jade); color: var(--jade); }
 
-.cwarn { max-width: 396px; padding: 0 8px; height: 26px; border: 1px solid var(--red); background: rgba(16, 15, 12, .92); color: var(--red); font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; z-index: 4; white-space: nowrap; }
+.cwarn { max-width: 440px; padding: 2px 8px; min-height: 26px; line-height: 20px; border: 1px solid var(--red); background: rgba(16, 15, 12, .92); color: var(--red); font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; z-index: 4; white-space: normal; }
 
 /* ---------- DEV-05 地圖趕路用詞（UI-02-05） ---------- */
 .departbar .dname { width: 112px; }

@@ -297,7 +297,7 @@ async function threeBrews(page) {
   check('[Q4] 再煉下去會餓到扣命就停（同 DEV-FEEL 的推算），不撤回已煉的', gd.n === gd0.n + 1 && gd.rows === 1 && /會出事/.test(gd.stop) && !gd.ask, gd);
 
   // ================= 上品、悟出（截圖與過程中看得出） =================
-  await ui(pf, 'apoth(); give("herb_zx", 6); give("leech_gland", 2); give("salt", 1); G.openFurnace(); G.furnaceAdd("herb_zx", 4); G.furnaceLead("water"); G._debug.craftForce({ up: 0, ruin: 0.99, blast: 0.99, all: 0.5 }); BN._t.setMode("full")');
+  await ui(pf, 'apoth(); give("herb_zx", 6); give("leech_gland", 2); give("salt", 1); G.openFurnace(); G.furnaceClear(); G.furnaceAdd("herb_zx", 4); /* UI-D v1.1 C3：打開時照上一爐放好料，這裡要的是新配方，先清空 */ G.furnaceLead("water"); G._debug.craftForce({ up: 0, ruin: 0.99, blast: 0.99, all: 0.5 }); BN._t.setMode("full")');
   await click(pf, 'btn-brew');
   const gl = await ev(pf, 'BN._t.seek(2.0); return { st: BN.state(), grade: LC().out.grade };');
   await shot(pf, 'devui2b-06-rare-glow.jpg');

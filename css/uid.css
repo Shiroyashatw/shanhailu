@@ -70,7 +70,7 @@
 @keyframes hmb { from { translate: 0 0; } to { translate: 0 -2px; } }
 @media (prefers-reduced-motion: reduce) { .fig .bmark.hm { animation: none; } }
 /* UI-D v1.1：下手第二層夜裡的「夜」標記（U26f，環下方、不佔選項格） */
-.rg-night { align-self: flex-start; min-width: 72px; height: 24px; line-height: 22px; text-align: center; border: 1px solid var(--gold-d); color: var(--gold); font-family: var(--serif); font-size: 16px; }
+.rg-night { align-self: flex-start; box-sizing: border-box; width: 72px; height: 28px; line-height: 26px; text-align: center; border: 1px solid var(--gold-d); color: var(--gold); font-family: var(--serif); font-size: 16px; }
 .tip-type { font-size: 16px; color: var(--ink-2); white-space: nowrap; }
 /* 街上的泡泡①②（js/ui_bubs.js；RULES D2：白底、2px 黑框、缺角、尾巴 16×12、字 16px）與畫面外指標（E5：40×40） */
 .sbubs { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 7; }
@@ -88,3 +88,4 @@
 .bn-slot.miss .px { opacity: .45; }
 .bn-slot.miss .n { color: var(--red); }
 .ring .cell .n { font-size: 16px; line-height: 16px; }
+.pnamew > * { flex-shrink: 0; }

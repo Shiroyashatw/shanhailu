@@ -44,7 +44,6 @@ window.SHL_BUBS = (function () {
     }
   }
   function frame() {
-    requestAnimationFrame(frame);
     const now = performance.now(), dt = Math.min(0.25, (now - prev) / 1000); prev = now;
     const H = host();
     if (!H) { if (B.length) B.length = 0; conv = null; return; }
@@ -88,7 +87,7 @@ window.SHL_BUBS = (function () {
     }).join('');
   }
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(frame);
+  setInterval(frame, 100); // 十分之一秒一次就夠（不另開 rAF 迴圈：地圖停著時不跑動畫，devart2g）
   return {
     CFG, IDLE, TALK,
     _t: { say: (kind, el, text) => !!say(kind, el, text), auto: (on) => { AUTO = !!on; }, clear: () => { B.length = 0; conv = null; }, clock: () => clk, list: () => B.map((o) => ({ kind: o.kind, text: o.text, left: o.left, dim: o.dim })) },
