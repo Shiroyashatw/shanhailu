@@ -79,7 +79,7 @@
 /* DEV-ART3-a 立體場景（試作）：.lc3＝3D 畫布在底下，DOM 的名牌、可點框照投影對位；人與路人畫在 3D 裡，DOM 只留透明的可點框 */
 .s3d { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; image-rendering: pixelated; }
 .lc3 .fig > .px { visibility: hidden; }
-.lc3 .fig > span { top: calc(100% + 2px); }
+.lc3 .fig > span { top: calc(100% + 2px); pointer-events: none; } /* 名牌寫「頭銜　姓名」變長了：不擋別人的可點框，要點人就點他本人 */
 .lc3 .lc-pc { opacity: 0; }
 .lc3 .lc-pc::before, .lc3 .lc-pc::after { display: none; }
 .lc3 .bld { z-index: auto; }

@@ -348,7 +348,6 @@ window.SHL_NPC = (function () {
   function fill(s, d, next) {
     if (!next && s.kid && api.kidFill && api.kidFill(s, d)) return; // SPEC-CHILD Q3：乞兒位由該鎮孩童補（js/child.js）
     const st = NP().seats[s.id], prev = st.pv || null;
-    if (s.succession === 'none') { st.until = null; touch(); return; } // DEV-FOLK2：親屬稱呼的職位不接任，空著就是那個人不在了
     const dep = s.deputy ? NP().seats[s.deputy] : null, depP = dep ? PPL()[dep.p] : null;
     const depOk = depP && (depP.status === 'on' || depP.status === 'acting');
     let p = null, fromDep = false;

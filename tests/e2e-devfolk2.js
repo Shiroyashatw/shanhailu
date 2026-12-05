@@ -72,13 +72,12 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
 
   // ---- 5：人不在了 ----
   const a5 = await ev(page, `const d = K.dayOf(S.t), out = {};
-    [['np_zz16_1', 'pool'], ['np_miner', 'pool'], ['np_fz06_1', 'none']].forEach(([npc, rule]) => { const s = N.seatOf(npc), p0 = N.holderOf(npc), n0 = full(p0);
+    [['np_zz16_1', 'pool'], ['np_miner', 'pool'], ['np_fz06_1', 'pool']].forEach(([npc, rule]) => { const s = N.seatOf(npc), p0 = N.holderOf(npc), n0 = full(p0);
       N._t.leave(s, p0, 'migrate', d); N.settle(s.town, d + 40); const p1 = N.holderOf(npc);
       out[npc] = { rule: s.succession, before: n0, after: p1 ? full(p1) : null, label: N.labelText(npc), vacant: N.vacant(npc) }; });
     out.chron = S.world.chron.slice(-6).map((r) => r.name).join('、'); return out;`);
-  const ok5 = ['np_zz16_1', 'np_miner'].every((k) => a5[k].rule === 'pool' && a5[k].after && a5[k].after !== a5[k].before && a5[k].label.startsWith(a5[k].label.split('　')[0]) && a5[k].label.endsWith(a5[k].after))
-    && a5.np_fz06_1.rule === 'none' && a5.np_fz06_1.after === null && a5.np_fz06_1.vacant;
-  check('驗收5 人遷走：村長、老礦工 40 天內從居民池補上新的人（新姓名、頭銜不變）；寨主的女兒不接任、空著', ok5, a5);
+  const ok5 = ['np_zz16_1', 'np_miner', 'np_fz06_1'].every((k) => a5[k].rule === 'pool' && a5[k].after && a5[k].after !== a5[k].before && a5[k].label.startsWith(a5[k].label.split('　')[0]) && a5[k].label.endsWith(a5[k].after) && !a5[k].vacant);
+  check('驗收5 人遷走：村長、老礦工、寨主的女兒 40 天內從居民池補上新的人（新姓名、頭銜不變；親屬稱呼也補，店不會永久關門）', ok5, a5);
 
   // ---- 7：存檔、讀檔前後每個人的姓名一樣 ----
   const n7 = await ev(page, `K.save(); return names();`);
