@@ -121,7 +121,10 @@ const diff = (a, b, p) => { if (JSON.stringify(a) === JSON.stringify(b)) return 
   const allErrs = [];
 
   // ================= 12-4 規則不變：同一個種子、同一串點擊，各做一成一敗（DEV-UI2-f：舊浮層 ?bp=0 拿掉了；期望值是拿掉前舊浮層與新工作台都算出的指紋） =================
-  const FP = { duan: 'dd08cd8c:53703', fu: '75ea8d15:53068', peng: 'ffa629ad:53041', pi: '7a8000bc:53581' };
+  // 合併 v2 那條線（拿掉說書人、乞兒；S.listed 多記裝備列）以後存檔變了，舊面板已拿掉無法再算：期望值重錄，只防之後的回歸
+  // DEV-FOLK2：多了 32 個職位（沒有姓名的人改成有名字的人），整個 state 裡的 S.world.np（seats、各鎮 latent、next）、S.world.people、S.world.chron（與存檔的人名冊）跟著變，期望值重錄；
+  // 把這三塊拿掉之後跟改之前（cc8d8e3）逐位一樣（九尾樓那一件另有 S.world.renlu.qlw 的 pid 往後挪 32）
+  const FP = { duan: 'ff78abe2:69634', fu: '50c6c88b:68999', peng: '2812ec5f:68972', pi: 'cc104eba:69512' };
   for (const sk of Object.keys(KINDS)) {
     const K0 = KINDS[sk];
     const pNew = await open(browser, base, '&fx=0');

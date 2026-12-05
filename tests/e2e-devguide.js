@@ -215,7 +215,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('[3.4、Q4 乙] 還有沒聽說的（need 已成立）：組底一行模糊字、不給數字', /門路沒聽人說起|不少門道/.test(a9.hintYi) && !/\d/.test(a9.hintYi), a9.hintYi);
   check('[3.4] 暗路聽說後整組出現、永遠不顯示「還有」；打勾的沉到組底', a9b.an && !a9b.anHint && /,yi_cai$/.test(a9b.order) && /暗路/.test(a9b.groups), a9b);
   check('[3.4] 點地點名＝把地圖目的地設到那裡（不自動走）', a9b.dest2 === 'qingwu', a9b);
-  check('[3.4、8.6] 記事分頁 8 個：委託・傳聞・門路・見聞錄・圖譜・病・世間誌・地方；1280×720 一行不換行、不重疊', a9b.tabs === 'quest,rumor,way,codex,dex,sick,npc,favor' && a9b.oneRow, a9b);
+  check('[3.4、8.6] 記事分頁 9 個：委託・傳聞・門路・見聞錄・圖譜・病・世間誌・地方・風物（DEV-WILD-a）；1280×720 一行不換行、不重疊', a9b.tabs === 'quest,rumor,way,codex,dex,sick,npc,favor,wild' && a9b.oneRow, a9b);
 
   const a10 = await ev(page, `const r = {}; G.setJournalTab('dex_peng'); K.emit(); r.subs = Array.from(document.querySelectorAll('.dextabs button')).map((b) => b.dataset.testid).join(); r.on = document.querySelector('[data-testid=jtab-dex]').className;
     G.Craft.knownList('fu').push('r_dingpo'); G.setJournalTab('dex_fu'); K.emit(); r.fu = !!document.querySelector('.jbody [data-testid=fu-dex]'); r.subs2 = Array.from(document.querySelectorAll('.dextabs button')).map((b) => b.textContent).join('|');

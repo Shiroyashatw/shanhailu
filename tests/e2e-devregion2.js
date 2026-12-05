@@ -70,7 +70,7 @@ const SAME = `G._debug.calmWx(true); G._debug.forceWeather('clear');
   S.scene = 'map'; S.loc = 'huiyao'; G.enterHere();
   return { r0, rng: S.rng, uid: S.uid, pack: JSON.stringify(S.pack), quests: S.quests.filter((q) => q.town !== 'zhenxi').map((q) => q.id + ':' + q.status).join(','), shops: shops(), log: S.log.map((l) => l.text).filter((t) => !/鎮西/.test(t)).join('|'),
     towns: JSON.stringify([S.world.towns.huiyao, S.world.towns.duyin]), region: JSON.stringify(S.world.region),
-    seats: Object.keys(D.SEATS).filter((id) => !/^seat_zx/.test(id) && id !== 'seat_hx_pit' /* DEV-ARENA-b 坑主排在其他大區之後：有沒有第二區，抽到的人不同 */).map((id) => { const x = S.world.np.seats[id]; const p = x && S.world.people[x.p]; return p ? p.sur + p.given : '-'; }).join(',') };`;
+    seats: Object.keys(D.SEATS).filter((id) => !/^seat_zx/.test(id) && id !== 'seat_hx_pit' /* DEV-ARENA-b 坑主排在其他大區之後：有沒有第二區，抽到的人不同 */ && !D.SEATS[id].byJob /* DEV-FOLK2 的 32 個職位同理排在最後 */).map((id) => { const x = S.world.np.seats[id]; const p = x && S.world.people[x.p]; return p ? p.sur + p.given : '-'; }).join(',') };`;
 const PAIRS = `G._debug.calmWx(true); G._debug.forceWeather('clear'); S.t = 3 * 1440 + 600; S.loc = 'huiyao';
   const base = Object.keys(D.NODES).filter((n) => !D.NODES[n].reg); base.forEach((n) => (S.known[n] = true));
   const pairs = {}; ['huiyao','yizhan','duyin','poxiao','chakou','qingwu','kugu','fuzhao','shigu','gd40','yj11'].forEach((a) => base.forEach((b) => { if (a === b || D.NODES[b].sub) return; const e = G.route(a, b); pairs[a + '>' + b] = G.walkHours(e) + ':' + Math.round(G.routeRisk(e, S.t) * 1e6); }));

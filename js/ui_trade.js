@@ -20,7 +20,8 @@ window.SHL_TRADE = (function () {
     pack: '行囊 {used}/{cap}', packHint: '點擊入籃', tutor: '賣東西：點擊左側行囊的物品', closeAsk: '籃裡有 {n} 樣，再按一次放棄',
     sold: '售完', degraded: '降級中', equipped: '已裝備', shelf: '店主收了貨架', nobody: '店裡沒人，買不了', app: '（學徒）',
     degHover: '少了一個人手：日上限較少、提早兩個時辰打烊',
-    closed: '已打烊', locked: '要聲望才賣', gone: '這樣東西已經不在了', samekey: '同一樣東西不能又買又賣', stock: '架上沒這麼多',
+    closed: '已打烊', locked: '要聲望才賣', gone: '這樣東西已經不在了', samekey: '同一樣東西不能又買又賣', cap: '今天收夠了，明天再來', // cap：DEV-WILD-a 分店每日收購上限
+    stock: '架上沒這麼多',
   };
   const tx = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o && o[k] !== undefined ? o[k] : m));
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

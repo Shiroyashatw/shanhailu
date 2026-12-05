@@ -10,7 +10,7 @@
     GRP: ['talk', 'ask', 'trade', 'favor', 'hand'],
     GNAME: { talk: '說話', ask: '打聽', trade: '交易', favor: '人情', hand: '下手' },
     MAP: [
-      ['btn-talk', 'talk', 'talk'], ['gd-yes', 'talk', 'talk'], ['gd-no', 'talk', 'talk'], ['kid-talk', 'talk', null],
+      ['btn-talk', 'talk', 'talk'], ['folk-talk', 'talk', 'talk'], ['gd-yes', 'talk', 'talk'], ['gd-no', 'talk', 'talk'], ['kid-talk', 'talk', null],
       ['btn-cheap-rumor', 'ask', 'give_coin'], ['ev-b2:crow:*', 'ask', 'expose'],
       ['bounty-*', 'trade', null], ['talk-shop', 'trade', null],
       ['kid-*', 'favor', null], ['route-open-*', 'favor', null], ['mg-learn-*', 'favor', null], ['rel-*', 'favor', null], ['btn-sf-*', 'favor', null],

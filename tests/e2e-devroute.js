@@ -136,7 +136,8 @@ async function fresh(page, base) {
     const price = G.sellPrice(S.pack[slot]);
     const nodeMax = (() => { wild('chishi'); S.nodes = {}; return G.nodeState('chishi').pts.m1; })();
     const pts = G.wildPoints('chishi').map((p) => p.id).join(',');
-    return { r0, ident: S.ident, jobs: S.jobs, price, base: Math.floor(14 * 1 * 1.15), fat: G.gatherFat('ore'), nodeMax, pts,
+    const lm = G.Time.modMul('shop.sellMult', { bid: 'hy_smith', k: 'ore_xs' });   // 窯首的礦價（DEV-NPC-B3）：看這個種子生出的窯首是誰；取整之後才乘、四捨五入
+    return { r0, ident: S.ident, jobs: S.jobs, lm, price, base: Math.round(Math.floor(14 * 1 * 1.15) * lm), fat: G.gatherFat('ore'), nodeMax, pts,
       sm: R.sellMult({ k: 'ore_xs', n: 1 }, D.BUILDINGS.hy_smith), bm: R.buyMult(null, D.BUILDINGS.hy_apoth), heal: G.innCost().heal, main: R.mainLabel(), gl: R.guildLine(), wild: R.actionsAt('wild').length };`);
   check('[驗收 1] 沒入會：存檔裡沒有 S.ident／S.jobs（挖礦、賣礦、過日都不寫）', a1.r0.ident === undefined && a1.ident === undefined && a1.jobs === undefined, a1);
   check('[驗收 1] 沒入會：收購價、疲累、採集點上限、採集點、買價、診療費與現況相同', a1.price === a1.base && a1.fat === 10 && a1.nodeMax === 3 && a1.pts === 'm1,m2,m3,h1' && a1.sm === 1 && a1.bm === 1 && a1.heal === 6, a1);
@@ -212,8 +213,10 @@ async function fresh(page, base) {
   const b1 = await ev(page, `town('huiyao', 'hy_smith'); give('ore_xs', 1); const it = S.pack.find((x) => x && x.k === 'ore_xs');
     const r = R.rankOf('yaobang'); const at = (rk) => { R.mem('yaobang').rank = rk; return G.sellPrice(it); };
     const out = { r0: at(0), r1: at(1), r2: at(2) }; R.mem('yaobang').rank = r;
+    out.lm = G.Time.modMul('shop.sellMult', { bid: 'hy_smith', k: 'ore_xs' });
     town('huiyao', 'hy_market'); out.market = G.sellPrice(it); town('huiyao', 'hy_apoth'); out.apoth = G.sellPrice(it); return out;`);
-  check('[窯幫好處・價錢] 鐵鋪收購礦料：窯工 +10%（玄石 17）、把頭 +15%（18）、窯頭 +20%（19）；基準 16', b1.r0 === Math.floor(14 * 1.15 * 1.1) && b1.r1 === Math.floor(14 * 1.15 * 1.15) && b1.r2 === Math.floor(14 * 1.15 * 1.2) && b1.r0 === 17 && b1.r1 === 18 && b1.r2 === 19, b1);
+  const rd = (v) => Math.round(v * b1.lm);   // 再乘窯首的礦價（這個種子的窯首換人以後不是 1）
+  check('[窯幫好處・價錢] 鐵鋪收購礦料：窯工 +10%（玄石 17）、把頭 +15%（18）、窯頭 +20%（19）；基準 16；之後再乘窯首的礦價', b1.r0 === rd(Math.floor(14 * 1.15 * 1.1)) && b1.r1 === rd(Math.floor(14 * 1.15 * 1.15)) && b1.r2 === rd(Math.floor(14 * 1.15 * 1.2)) && rd(17) === b1.r0 && rd(18) === b1.r1 && rd(19) === b1.r2, b1);
   check('[窯幫好處・價錢] 只在鐵鋪：商號照原價（14）', b1.market === 14, b1);
 
   // ================= DEV-BAL2（數值抽查 1129 問題 8）：同店收購價上限 =================

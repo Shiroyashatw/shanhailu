@@ -49,6 +49,7 @@ window.SHL_HAND = (function () {
     const s = S(); if (s.scene !== 'town' || !D.PLACES[s.loc] || !N.ensure()) return [];
     const ids = []; (D.PLACES[s.loc].street || []).forEach((npc) => { const p = N.holderOf(npc); if (p) ids.push(p.pid); });
     const sc = s.world.np.scene; if (sc && sc.town === s.loc) sc.pids.forEach((id) => ids.push(id));
+    const FO = window.SHL_TOWNSFOLK, r = FO && FO.RX().r[s.loc]; if (r && r.d === K.dayOf(s.t)) r.pat.concat(r.mk || []).forEach((id) => ids.push(id));   // DEV-FOLK：巡邏兵、早市的客人也是街上的人
     return pick(act, ids);
   }
   // 路上、聚落、世界綁票：從那個鎮的居民挑（已實體化的先挑一半機會，沒有就實體化一位；擲骰用 wrnd）
@@ -415,7 +416,8 @@ window.SHL_HAND = (function () {
   const sb = (v, label, title, dis, tid) => '<button class="btn gold' + (dis ? ' dis' : '') + '"' + (dis ? ' disabled' : '') + ' style="height:26px" data-a="hand" data-v="' + v + '" data-testid="' + (tid || 'hand-' + v.replace(/:/g, '-')) + '" title="' + esc(title || '') + '">' + label + '</button>';
   function capBtns() { const s = S(); if (!s.hand) return ''; return X().carry.concat(X().held.filter((c) => c.node === s.loc)).map((c) => { const p = P(c.pid); return p ? sb('cap:' + c.pid, tx(X().carry.includes(c) ? STR.carry : STR.held, { name: full(p) }), '', false, 'hand-cap-' + c.pid) : ''; }).join(''); }
   // 街頭角色的對話框：多一個「下手」
-  function streetBtn(st, npc) { const p = N.holderOf(npc); if (!p || !pick('rob', [p.pid]).length) return ''; return '<button class="btn gold" data-a="hand" data-act="rob" data-v="p:' + p.pid + '" data-testid="hand-act">' + STR.act + '</button>'; }
+  function streetBtn(st, npc) { const p = npc && typeof npc === 'object' ? npc : N.holderOf(npc);   // DEV-FOLK：也收人的記錄（街上的居民）
+    if (!p || !pick('rob', [p.pid]).length) return ''; return '<button class="btn gold" data-a="hand" data-act="rob" data-v="p:' + p.pid + '" data-testid="hand-act">' + STR.act + '</button>'; }
   function townHtml(st) {
     if (st.townTab || st.scene !== 'town') return '';
     let h = '';

@@ -290,7 +290,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     if (M0) window.SHL_MAGIC = M0; else delete window.SHL_MAGIC;
     r.lightSpell = typeof DU.lightSpell === 'function';
     return r;`);
-  check('[5.6 E5] 回程卷軸 60 兩：天星分號、撿骨師的棚子每日各 1 份；提燈 24 兩上架天星分號、天星關市', sc.hy.join() === 'lantern:24:2,scroll_back:60:1' && sc.dy.join() === 'lantern:24:2' && sc.sg.join() === 'scroll_back:60:1', sc);
+  check('[5.6 E5] 回程卷軸 60 兩：天星分號、撿骨師的棚子每日各 1 份；提燈 24 兩上架天星分號、天星關市（UIC-T1：這支跑到第 51 日，天星分號掌櫃已離開、夥計代理＝降級，提燈 floor(2×0.7)＝1）', sc.hy.join() === 'lantern:24:1,scroll_back:60:1' && sc.dy.join() === 'lantern:24:2' && sc.sg.join() === 'scroll_back:60:1', sc);
   check('[AC-DUN-6] 回程卷軸在一般格也能讀：2 步（10 分鐘）、扣 1 份、回到地城外，銀與東西都留著', sc.btn && sc.read.dt === 10 && sc.read.out && sc.read.left === 1 && sc.read.silver && sc.read.door, sc.read);
   check('[AC-DUN-6] 念到一半被碰上：打斷、開戰、卷軸不消耗', sc.brk.combat && sc.brk.kept && sc.brk.inside, sc.brk);
   check('[AC-DUN-19] DUN.channel(n, onDone, onBreak) 可以直接呼叫：做完呼叫 onDone，被碰上呼叫 onBreak', sc.ch && sc.chBreak, sc);

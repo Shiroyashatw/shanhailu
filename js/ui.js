@@ -23,6 +23,7 @@
   const CSX = window.SHL_CASINO_UI || null; // DEV-CASINO 鬼市骰坊（js/ui_casino.js）：骰坊面板、牌桌浮層、牌桌按鍵
   const GDX = window.SHL_GUIDE || null; // DEV-GUIDE-a 引導與門路（js/guide.js）：記事「門路」頁與小點、建築裡上門的兩顆鈕、選單的引導三檔
   const GNX = window.SHL_GUIDE_NOW || null; // DEV-GUIDE-b 開局與里程碑（js/guide_now.js）：醒來面板、右欄「眼下」、墓誌銘「一生走過的路」
+  const WLX = window.SHL_WILD || null; // DEV-WILD-a 野外特產（js/wild.js）：記事「風物」頁、分店的本地貨與今日收購上限、要引薦的那一行
   const FEELX = window.SHL_FEEL || null; // DEV-FEEL 回饋與警示（js/feel.js）：右欄條與牌的警示級、委託達成標記、墓誌銘的死因說明、危險行動的確認框
   const STX = window.SHL_SITES || null; // DEV-NODE 地點模板（js/sites.js）：野外畫面的建築列與「看」的按鈕
   const BPX = window.SHL_BP || null; // DEV-UI2-a 建築面板的新版面（js/ui_bp.js）：所有建築都畫三段式（UI2-f 拿掉舊面板）
@@ -123,14 +124,17 @@
     }
     h += '</div>';
     // 勢力聲望（原小地圖的位置）：勢力會越來越多，所以做成可捲動的精簡清單，聲望高的排前面；點開看全部
-    const fs = G.knownFactions().sort((a, b) => G.repOf(b) - G.repOf(a));
-    h += '<div class="lhead" style="top:546px" data-a="overlay" data-v="faction"><span class="lbl"><b>勢力 ' + fs.length + '</b></span><span class="sub lnk">點開看全部</span></div><div class="reps" data-testid="reps">';
+    // 斜視角場景開著的地方：這裡是小地圖（js/ui_localiso.js mini），勢力改從右下角的「勢力」鈕看
+    const MM = window.SHL_ISO && window.SHL_ISO.mini ? window.SHL_ISO.mini(S) : '';
+    const fs = MM ? [] : G.knownFactions().sort((a, b) => G.repOf(b) - G.repOf(a));
+    if (MM) h += MM;
+    else h += '<div class="lhead" style="top:546px" data-a="overlay" data-v="faction"><span class="lbl"><b>勢力 ' + fs.length + '</b></span><span class="sub lnk">點開看全部</span></div><div class="reps" data-testid="reps">';
     fs.forEach((f) => {
       const F = D.FACTIONS[f]; const v = G.repOf(f); const nx = F.perks.find((p) => v < p[0]);
       const base = nx ? (F.perks[F.perks.indexOf(nx) - 1] || [0])[0] : 0;
       h += '<div class="rep" data-a="overlay" data-v="faction" data-testid="rep-' + f + '" title="' + F.name + '：' + (F.perks.length ? F.perks.map((p) => p[0] + ' ' + p[1]).join('；') : '尚無往來') + '">' + ico(F.ic, F.g, 16) + '<span class="rn">' + F.name + '</span><div class="pb"><i style="width:' + (F.perks.length ? (nx ? Math.min(100, ((v - base) / (nx[0] - base)) * 100) : 100) : 0).toFixed(0) + '%"></i></div><b>' + Math.floor(v) + '</b></div>';
     });
-    h += '</div>';
+    if (!MM) h += '</div>';
     // 負重底條
     const w = G.totalWt(), cc = G.carryCap();
     const pct = Math.min(1, w / cc);
@@ -244,8 +248,14 @@
     if (s === 'ring') return S.equip.ring1 || S.equip.ring2 || null;
     return S.equip[s] || null;
   }
+  // 說明框：左欄（行囊、裝備）用 #tip；中欄（斜視角的貨架小窗、對話面板的背包；DEV-ART4-in2）用 #tipc，同一套樣式與內容
+  function tipBox(el) {
+    if (!$C.contains(el)) return document.getElementById('tip');
+    let t = document.getElementById('tipc'); if (!t || t.parentNode !== $C) { t = document.createElement('div'); t.id = 'tipc'; t.setAttribute('data-testid', 'tipc'); $C.appendChild(t); }
+    return t;
+  }
   function showTip(el) {
-    const S = G.state; const tip = document.getElementById('tip');
+    const S = G.state; const tip = tipBox(el);
     if (!tip || dragState) return;
     const key = el.getAttribute('data-tip'); const [kind, v] = key.split(':');
     let html = '', rc = '';
@@ -269,17 +279,34 @@
         if (th) hint = th;
         html = itemTipHtml(it, priceLineFor(it), hint); rc = RAR_CLS[G.gradeOf(it)];
       }
+    } else if (kind === 'shelf' || kind === 'bag') {   // DEV-ART4-in2：貨架上的一樣（shelf:列）、一個人背包裡的一列（bag:人的鍵:列）；最下面一行是偷的提示（呼叫的一方寫在 data-tip2）
+      let it = null, pl = '';
+      if (kind === 'shelf') { const row = G.shopRows()[+v]; if (!row) return; it = row.it.k === 'eq' ? row.it : Object.assign({}, row.it, { n: row.stock }); pl = '架上 ' + G.buyPrice(row) + ' 兩'; }
+      else {
+        const FO = window.SHL_TOWNSFOLK, p = key.split(':'), r = FO && FO.bag(p[1]).find((x) => x.rk === p[2]); if (!r) return;
+        if (r.rk === 'purse') html = '<div class="tip-h"><span class="tip-name">' + esc(FO.rowText(r)) + '</span></div>';   // 錢袋：只寫癟的／尋常／鼓鼓的，不寫數目
+        else { it = { k: r.k, n: r.n }; if (D.ITEMS[r.k].grade) it.q = D.ITEMS[r.k].grade; pl = priceLineFor(it); }   // 跟偷到手的那一份同一個品級（js/black.js steal）
+      }
+      if (it && it.k === 'eq') { html = eqTipHtml(it.eq, cmpFor(it.eq), pl).replace(/點＝[^<]*/, ''); rc = RAR_CLS[it.eq.rarity]; }
+      else if (it) { html = itemTipHtml(it, pl, ''); rc = RAR_CLS[G.gradeOf(it)]; }
+      const t2 = el.getAttribute('data-tip2'); if (t2) html += '<div class="tip-steal" data-testid="tip-steal">' + esc(t2) + '</div>';
     }
     tip.className = rc; tip.innerHTML = html; tip.style.display = 'block';
-    // 錨定在被滑過的槽位正下方；太靠底改往上翻；永遠不出左欄（以設計座標計算，不受縮放影響）
-    const colR = $L.getBoundingClientRect(); const r = el.getBoundingClientRect();
+    // 錨定在被滑過的槽位正下方；太靠底改往上翻；永遠不出那一欄（以設計座標計算，不受縮放影響）
+    const host = tip.id === 'tipc' ? $C : $L, colR = host.getBoundingClientRect(); const r = el.getBoundingClientRect();
     let top = (r.bottom - colR.top) / scale + 4;
     const th = tip.offsetHeight;
     if (top + th > 704) top = (r.top - colR.top) / scale - th - 4;
     if (top < 2) top = 2;
     tip.style.top = top + 'px';
+    if (host === $C) tip.style.left = Math.max(2, Math.min(796 - 2 - tip.offsetWidth, (r.left - colR.left) / scale)) + 'px';
   }
-  function hideTip() { const tip = document.getElementById('tip'); if (tip) tip.style.display = 'none'; }
+  function hideTip() { ['tip', 'tipc'].forEach((id) => { const tip = document.getElementById(id); if (tip) tip.style.display = 'none'; }); }
+  // DEV-ART4-in2：圖示格（跟行囊同一種格子：圖示、右下角數量、品級框）；it＝null＝錢袋（錢的圖示）。attr＝格子的 data-*；off＝不能點（變暗）
+  const iCell = (it, n, attr, off) => '<div class="cell icell' + (it ? rcls(it) : '') + (off ? ' dis' : ' click') + '" ' + attr + '>' + (it ? itIco(it) : ico('ui_coin', '銀', 32)) + (it && it.k !== 'eq' && n > 1 ? '<span class="n">' + n + '</span>' : '') + '</div>';
+  // 說明框最下面那一行：不能偷寫原因，能偷寫成功率
+  const stealSay = (p, why) => why || '點一下：偷（成功 ' + Math.round(p * 100) + '%）';
+  window.SHL_UI = { iCell, stealSay };
 
   // ======================= 右欄 =======================
   function cut(t, n) { return t.length > n ? t.slice(0, n) + '…' : t; }
@@ -369,7 +396,7 @@
       const left = D.RUMOR.days - (day - r.day);
       h += '<div class="jent rum" style="top:' + (556 + i * 34) + 'px" data-a="journal" data-v="rumor" data-testid="rumor-' + i + '">' + ico('ui_rumor', '聞', 24) + '<span class="jt"><b>' + D.RUMOR.kinds[r.kind].name + '・' + D.NODES[r.node].name + '</b><span class="js">' + (r.hint ? cut(r.hint, 12) : cut(r.text, 12)) + '</span></span><span class="rw ' + (left <= 1 ? 'red' : '') + '">' + left + '天</span></div>';
     });
-    h += '<div class="sysbtns"><button data-a="overlay" data-v="journal" data-testid="sys-journal">記事' + (GDX && GDX.dot() ? '<i class="gd-dot" data-testid="gd-dot"></i>' : '') + '</button><button data-a="overlay" data-v="char" data-testid="sys-char">人物</button><button data-a="overlay" data-v="log" data-testid="sys-log">日誌</button><button data-a="overlay" data-v="help" data-testid="sys-help">說明</button><button data-a="overlay" data-v="menu" data-testid="sys-menu">選單</button></div>';
+    h += '<div class="sysbtns"><button data-a="overlay" data-v="journal" data-testid="sys-journal">記事' + (GDX && GDX.dot() ? '<i class="gd-dot" data-testid="gd-dot"></i>' : '') + '</button><button data-a="overlay" data-v="char" data-testid="sys-char">人物</button>' + (window.SHL_ISO && window.SHL_ISO.mini && window.SHL_ISO.mini(S) ? '<button data-a="overlay" data-v="faction" data-testid="sys-faction">勢力</button>' : '') + '<button data-a="overlay" data-v="log" data-testid="sys-log">日誌</button><button data-a="overlay" data-v="help" data-testid="sys-help">說明</button><button data-a="overlay" data-v="menu" data-testid="sys-menu">選單</button></div>';
     $R.innerHTML = h;
   }
   function qShort(q) {
@@ -496,10 +523,11 @@
 
   // ---------- 城鎮：平面圖（街上）與建築內部 ----------
   const TYPE_HINT = { market: '買賣', smith: '兵甲', apoth: '藥', inn: '歇腳・傳聞', board: '委託', shrine: '祭祀', tower: '遠望', drill: '操練', medic: '治傷', tea: '茶', bone: '撿來的', crow: '見聞', leather: '皮件' };
+  const bldsOf = (P, S) => P.buildings.concat(window.SHL_ISO && window.SHL_ISO.stalls ? window.SHL_ISO.stalls(S) : []); // DEV-ART4：早市的攤子（斜視角場景開著、營業中才在街上）
   function planBoxes(S) {
     const P = G.place(); const real = SC.buildings && SC.buildings[P.plan];
     const out = {};
-    P.buildings.forEach((b, i) => { out[b] = (real && real[b]) || [50 + (i % 3) * 250, 90 + Math.floor(i / 3) * 190, 180, 120]; });
+    bldsOf(P, S).forEach((b, i) => { out[b] = (real && real[b]) || [50 + (i % 3) * 250, 90 + Math.floor(i / 3) * 190, 180, 120]; });
     out.gate = (real && real.gate) || [338, 440, 120, 70];
     return out;
   }
@@ -553,18 +581,23 @@
     const C = G.crowd(S.loc); const routes = STREET_WALKS[plan];
     if (!WALKON || !C || !routes) return '';
     const now = performance.now(); let h = '<div class="walkers" data-testid="walkers" data-anon="' + C.anon + '" data-patrol="' + C.patrol + '" data-named="' + C.named + '">';
-    const one = (kind, k, i, fig, sp, kid) => {
+    // DEV-FOLK：每一個都是有名字的人（js/folk.js）：可以點（開對話面板），滑鼠移上去看名字；對不到人的（鎮上沒人可補）不畫
+    const FO = window.SHL_TOWNSFOLK, sc = FO ? FO.scene(S) : { walk: [], pat: [], kid: null };
+    const one = (kind, k, i, fig, sp, who, kid) => {
+      if (!who) return '';
       const r = i % routes.length; const ph = ((i * 0.37 + k * 0.19) % 1).toFixed(3);
       const attrs = { 'data-plan': plan, 'data-r': r, 'data-sp': sp, 'data-ph': ph };
       const fake = { getAttribute: (a) => attrs[a] };
       // DEV-CHILD：可點的孩子占一個匿名路人名額（人數不變），可以點
-      return '<div class="walker ' + kind + (kid ? ' kid' : '') + '" data-testid="walker-' + kind + '"' + (kid ? ' data-a="kid" data-v="open" title="孩子" style="pointer-events:auto;cursor:pointer;transform:' : ' style="transform:') + walkerStyle(fake, now) + '" data-plan="' + plan + '" data-r="' + r + '" data-sp="' + sp + '" data-ph="' + ph + '">' + ico(fig, kind === 'patrol' ? '巡' : '人', 32) + '</div>';
+      return '<div class="walker ' + kind + (kid ? ' kid' : '') + '" data-testid="walker-' + kind + '" data-who="' + who + '"' + (kid ? ' data-a="kid" data-v="open"' : ' data-a="folk" data-v="open:' + who + '"') + ' title="' + esc(FO.nameOf(who)) + '" style="pointer-events:auto;cursor:pointer;transform:' + walkerStyle(fake, now) + '" data-plan="' + plan + '" data-r="' + r + '" data-sp="' + sp + '" data-ph="' + ph + '">' + ico(fig, kind === 'patrol' ? '巡' : '人', 32) + '</div>';
     };
+    // 街上的小人跟他的頭像用同一張圖（js/npc.js faceId：照這個人的性別、年紀），不照第幾個位子排
+    const figOf = (who, dflt) => { const o = FO && who && FO.who(who); return o && o.p && NPX ? NPX.faceId(o.p) : dflt; };
     // 巡邏走大街（從第 0 條線起），步子穩；路人錯開路線與速度
-    for (let k = 0; k < C.patrol; k++) h += one('patrol', k, k * 2, 'fig_soldier', 22);
+    for (let k = 0; k < C.patrol; k++) h += one('patrol', k, k * 2, 'fig_soldier', 22, sc.pat[k]);
     const avoid = LAWX && LAWX.avoid();
-    const kidK = !avoid && CHX && C.anon > 0 && CHX.streetOn(S) ? Math.min(ANON_FIGS.indexOf('fig_child'), C.anon - 1) : -1;
-    for (let k = 0; k < C.anon; k++) { if (avoid && ANON_FIGS[k % ANON_FIGS.length] === 'fig_child') continue; h += one('anon', k, k + 1, k === kidK ? 'fig_child' : ANON_FIGS[k % ANON_FIGS.length], 16 + (k * 7) % 12, k === kidK); }
+    const kidK = !avoid && CHX && C.anon > 0 && sc.kid ? Math.min(ANON_FIGS.indexOf('fig_child'), C.anon - 1) : -1;
+    for (let k = 0; k < C.anon; k++) { if (avoid && ANON_FIGS[k % ANON_FIGS.length] === 'fig_child') continue; h += one('anon', k, k + 1, k === kidK ? 'fig_child' : figOf(sc.walk[k], ANON_FIGS[k % ANON_FIGS.length]), 16 + (k * 7) % 12, k === kidK ? sc.kid : sc.walk[k], k === kidK); }
     return h + '</div>';
   }
   // 單一 rAF 迴圈：只更新畫面上現有的 .walker（≤ 10 個）的 transform
@@ -595,7 +628,7 @@
     // DEV-REGION2（F7）：大城分坊，街上頂端一排坊的按鈕（一次點擊切坊）；格子排法照舊（沒有坊平面圖時）
     const WS = D.PLACES[S.loc].wards;
     if (WS) h += '<div style="position:absolute;left:50%;top:6px;transform:translateX(-50%);display:flex;gap:6px;z-index:4" data-testid="wards">' + WS.map((w) => '<button class="btn' + (w.id === P.ward ? ' dark' : '') + '" style="height:26px" data-a="ward" data-v="' + w.id + '" data-testid="ward-' + w.id + '">' + w.name + '</button>').join('') + '</div>';
-    P.buildings.forEach((bid) => {
+    bldsOf(P, S).forEach((bid) => {
       const B = D.BUILDINGS[bid]; const b = boxes[bid];
       const mark = B.type === 'board' && G.questsHere().some((q) => G.questReady(q)) ? '<i class="bmark">!</i>' : '';
       // 打烊的店在招牌上把類別字換成「打烊」（SPEC-TIME 8.1；字串在 TIME_STR）
@@ -613,7 +646,7 @@
       if (window.SHL_SEASON && !window.SHL_SEASON.present(npc, S.t)) return; // DEV-SEASON-2：作息（老礦工白天下礦…）
       const q = S.quests.find((x) => x.giver === npc);
       const mark = q && (q.status === 'hidden' || G.questReady(q)) ? '<i class="bmark">!</i>' : '';
-      h += '<div class="fig' + (S.street === npc ? ' on' : '') + '" data-a="street" data-v="' + npc + '" data-testid="npc-' + npc + '" style="left:' + (sp[0] - 16) + 'px;top:' + (sp[1] - 32) + 'px">' + ico(NP.fig || 'fig_man', NP.name.slice(0, 1), 32) + '<span>' + NP.name + mark + '</span></div>';
+      h += '<div class="fig' + (S.street === npc ? ' on' : '') + '" data-a="street" data-v="' + npc + '" data-testid="npc-' + npc + '" style="left:' + (sp[0] - 16) + 'px;top:' + (sp[1] - 32) + 'px">' + ico(NP.fig || 'fig_man', NP.name.slice(0, 1), 32) + '<span>' + ((NPX && NPX.labelText(npc)) || NP.name) + mark + '</span></div>'; // DEV-FOLK2：名牌＝頭銜　姓名
     });
     if (STX) h += STX.spotHtml(S); // DEV-ART2-a：小地點列（鎮外的棚戶、稅卡…）
     if (BKX) h += BKX.townHtml(S); // DEV-BLACK：後巷、扒錢袋
@@ -714,7 +747,7 @@
     h += '</div>';
     // DEV-NODE：小攤可以不收（窯工棚戶）、只收某幾樣（沼民水寨只收沼鐵）、或自訂收購倍率（藥農棚 ×0.9）
     const what = buyWhat(B);
-    h += '<div class="ttl" style="left:0;top:128px">收購（你的貨）・' + what + '</div>';
+    h += '<div class="ttl" style="left:0;top:128px">收購（你的貨）・' + what + (WLX ? WLX.shopNote(S.townTab) + WLX.lockHtml(S.townTab) : '') + '</div>'; // DEV-WILD-a：本地貨、今天還收多少；要引薦的那一行
     let n = 0;
     S.pack.forEach((it, i) => {
       if (!it || n >= 18) return;
@@ -898,6 +931,7 @@
     if (DYNX) h += DYNX.nearHtml(S, 'wild'); // DEV-DYN：近點的「前往〔點名〕」
     if (SKX) h += SKX.wildHtml(S); // DEV-SICK：餓到警示階段時提醒可以生吃
     if (PDX) h += PDX.wildHtml(S); // DEV-SICK：流浪商人（到了才看得到）
+    if (WLX) h += WLX.wildHtml(S); // DEV-WILD-b：主打（出現中）或它的前兆
     if (STX && !inTown) h += STX.wildHtml(S); // DEV-NODE：新地點的建築與「看」的動作
     if (STX && !inTown) h += STX.spotHtml(S); // DEV-ART2-a：小地點列（區裡的小地點，點了區內走動）
     if (BKX) h += BKX.wildHtml(S); // DEV-BLACK：埋伏、回到街上
@@ -1192,7 +1226,7 @@
       h += '<h2>日誌</h2><div class="olog">' + S.log.slice().reverse().map((l) => '<div class="' + l.cls + '">' + G.fmtClock(l.t) + '・第 ' + G.dayOf(l.t) + ' 日　' + esc(l.text) + '</div>').join('') + '</div>';
     } else if (S.overlay === 'journal') {
       const tab = S.journalTab || 'quest'; const day = G.dayOf(S.t); const L = G.LORE(); const dexOn = /^dex/.test(tab); // DEV-GUIDE-a：藥典、食單、兵譜、皮譜、符譜併成一頁「圖譜」（dex＝藥典、dex_<技能>＝其他）
-      h += '<h2>記事</h2><div class="jtabs">' + [['quest', '委託 ' + G.activeQuests().length], ['rumor', '傳聞 ' + S.rumors.length]].concat(GDX ? [['way', GDX.tabName()]] : []).concat([['codex', '見聞錄 ' + S.codex.length + '/' + Object.keys(L.CODEX).length], ['dex', '圖譜']]).concat(SKX ? [['sick', SKX.tabName()]] : []).concat(NPX ? [['npc', NPX.tabName()]] : []).concat(FVX ? [['favor', FVX.tabName()]] : []).map(([k, n]) => '<button class="' + (tab === k || (k === 'dex' && dexOn) ? 'on' : '') + '" data-a="journal" data-v="' + k + '" data-testid="jtab-' + k + '">' + n + '</button>').join('') + '</div><div class="jbody">';
+      h += '<h2>記事</h2><div class="jtabs">' + [['quest', '委託 ' + G.activeQuests().length], ['rumor', '傳聞 ' + S.rumors.length]].concat(GDX ? [['way', GDX.tabName()]] : []).concat([['codex', '見聞錄 ' + S.codex.length + '/' + Object.keys(L.CODEX).length], ['dex', '圖譜']]).concat(SKX ? [['sick', SKX.tabName()]] : []).concat(NPX ? [['npc', NPX.tabName()]] : []).concat(FVX ? [['favor', FVX.tabName()]] : []).concat(WLX ? [['wild', WLX.tabName()]] : []).map(([k, n]) => '<button class="' + (tab === k || (k === 'dex' && dexOn) ? 'on' : '') + '" data-a="journal" data-v="' + k + '" data-testid="jtab-' + k + '">' + n + '</button>').join('') + '</div><div class="jbody">';
       if (tab === 'quest') {
         const list = G.activeQuests();
         if (!list.length) h += '<p class="sub">手上沒有委託。到城鎮的委託板接榜，或和街上的人聊聊。</p>';
@@ -1211,6 +1245,8 @@
         h += SKX.journalHtml(S); // DEV-SICK：記事的「病」頁
       } else if (tab === 'npc' && NPX) {
         h += (NPX.relHtml ? NPX.relHtml(S) : '') + NPX.journalHtml(S); // DEV-NPC：世間誌；DEV-NPC-B1：人情簿放在同一頁最上面（分頁列已滿，多一個分頁會擠到下一行）
+      } else if (tab === 'wild' && WLX) {
+        h += WLX.journalHtml(); // DEV-WILD-a：風物冊
       } else if (tab === 'favor' && FVX) {
         h += (FMX ? FMX.journalHtml(S) : '') + FVX.journalHtml(S); // DEV-FAVOR：記事「地方」頁；DEV-FAME-a：名聲放在同一頁最上面（分頁列已滿）
       } else {
@@ -1255,6 +1291,8 @@
       h += '</div></div>';
     } else if (S.overlay === 'peddler' && PDX) {
       h += PDX.overlayHtml(S); // DEV-SICK：流浪商人的貨架
+    } else if (S.overlay === 'caravan' && WLX) {
+      h += WLX.caravanHtml(); // DEV-WILD-b：岔口的大商隊（照流浪商人的貨架）
     } else if (S.overlay === 'law' && LAWX) {
       h += LAWX.overlayHtml(S);
     } else if ((S.overlay === 'casino_bj' || S.overlay === 'casino_slot') && CSX) {
@@ -1542,6 +1580,7 @@
       case 'season': return window.SHL_SEASON_FEST && window.SHL_SEASON_FEST.uiAct(v); // DEV-SEASON-2
       case 'sick': return SKX && SKX.uiAct(v); // DEV-SICK
       case 'ped': return PDX && PDX.uiAct(v); // DEV-SICK 流浪商人
+      case 'wflag': return WLX && WLX.uiAct(v); // DEV-WILD-b 主打、大商隊
       case 'black': return BKX && BKX.uiAct(v); // DEV-BLACK
       case 'hand': return HDX && HDX.uiAct(v); // DEV-HAND
       case 'renlu': return RLX && RLX.uiAct(v); // DEV-RENLU-W
@@ -1554,6 +1593,7 @@
       case 'rel': return NPX && NPX.relAct && NPX.relAct(v); // DEV-NPC-B1
       case 'favor': return FVX && FVX.uiAct(v); // DEV-FAVOR-b：捐輸、還帳
       case 'kid': return CHX && CHX.act(v); // DEV-CHILD
+      case 'folk': return window.SHL_TOWNSFOLK && window.SHL_TOWNSFOLK.act(v); // DEV-FOLK：開街上的人的對話面板、搭話
       case 'gnow': return GNX && GNX.uiAct(v); // DEV-GUIDE-b：眼下、醒來面板
       case 'guide': return GDX && GDX.uiAct(v); // DEV-GUIDE-a：上門回話、門路頁設目的地、引導三檔
       case 'ppl': return window.SHL_TALK && window.SHL_TALK.act(v); // DEV-UI2-c：對話面板（打點的項目、離開）
@@ -1574,6 +1614,8 @@
   });
   $L.addEventListener('mouseover', (ev) => { const el = ev.target.closest('[data-tip]'); if (el) showTip(el); });
   $L.addEventListener('mouseout', (ev) => { const el = ev.target.closest('[data-tip]'); if (el && !el.contains(ev.relatedTarget)) hideTip(); });
+  $C.addEventListener('mouseover', (ev) => { const el = ev.target.closest('[data-tip]'); if (el) showTip(el); });   // DEV-ART4-in2：貨架小窗、背包的圖示格
+  $C.addEventListener('mouseout', (ev) => { const el = ev.target.closest('[data-tip]'); if (el && !el.contains(ev.relatedTarget)) hideTip(); });
   // 中欄：商品提示卡錨定在交易欄位置；戰鬥行動列滑過顯示說明
   $C.addEventListener('mouseover', (ev) => {
     // 地圖底列懸浮說明（wording-map §1；腳程為 mumi 原句）

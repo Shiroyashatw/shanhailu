@@ -25,7 +25,7 @@ const AREA = {
 };
 const HY_AREA = ['huiyao', 'yizhan', 'duyin', 'poxiao', 'shigu', 'yachao', 'chakou', 'qingwu', 'chishi', 'fuzhao', 'kugu', 'guyao', 'jiku', 'liekou', 'guzhong'];
 const HY_GATE = ['gd40', 'yk09', 'luzhang'], HY_DARK = ['cangyan', 'yanlupeng', 'junpaizhan', 'shoupai'];
-const HY_HEARD = ['duanluwo']; // DEV-EVIL-QQ：斷路幫窩（聽說了才出現、自成一區，照暗路點的規則；不在整合前的 70 個地點裡）
+const HY_HEARD = ['duanluwo']; // DEV-EVIL-QQ：斷路幫窩（自成一區；不在整合前的 70 個地點裡）。DEV-WILD-a：不再隱藏，開局就在輿圖上
 const ZZ_ON = ['zhenxi', 'zhangze', 'zz16', 'zz17', 'zz18', 'zz22', 'zz24', 'zz13', 'zz14', 'zz15'];
 const ROUTE_FP = 1233514183; // 整合前（5b4b6ac）全部 70 個地點兩兩之間的路線（時數＋經過的點）指紋
 
@@ -50,7 +50,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     const self = ${JSON.stringify(HY_AREA.concat(HY_GATE, HY_DARK, HY_HEARD, ZZ_ON))}.filter((id) => ST.areaOf(id) !== id);
     const kinds = { gate: ${JSON.stringify(HY_GATE)}.concat(['zz13', 'zz14', 'zz15']).filter((id) => ST.areaKind(id) !== 'gate'), dark: ${JSON.stringify(HY_DARK)}.filter((id) => ST.areaKind(id) !== 'dark') };
     const all = Object.keys(D.NODES).filter((id) => !(id in AREA) && ST.areaOf(id) !== id);
-    return { bad, self, kinds, all, n: Object.keys(D.NODES).filter((id) => !${JSON.stringify(HY_HEARD)}.includes(id)).length, heard: ${JSON.stringify(HY_HEARD)}.map((id) => D.NODES[id].hidden && ST.areaKind(id)).join(), info: ST.INFO.yk11.area, town: ST.areaKind('houxiang') };`);
+    return { bad, self, kinds, all, n: Object.keys(D.NODES).filter((id) => !${JSON.stringify(HY_HEARD)}.includes(id)).length, heard: ${JSON.stringify(HY_HEARD)}.map((id) => !D.NODES[id].hidden && ST.areaKind(id)).join(), info: ST.INFO.yk11.area, town: ST.areaKind('houxiang') };`);
   check('[驗收 2] 3.2、3.3 的 39 個小地點（含子場景、後巷）歸屬照表', a2.bad.length === 0 && a2.info === 'chishi', a2.bad);
   check('[驗收 2] 區、關卡、暗路點自己就是一區（areaOf 回傳自己）；表外的 70 個地點沒有別的歸屬', a2.self.length === 0 && a2.all.length === 0 && a2.n === 70 && a2.heard === 'area', a2);
   check('[3.1] 關卡 6 個（灰窯原 3、第二區 3）、暗路點 4 個；後巷算鎮內', !a2.kinds.gate.length && !a2.kinds.dark.length && a2.town === 'town', a2.kinds);
@@ -65,10 +65,10 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     Object.keys(D.NODES).forEach((k) => { if (D.NODES[k].reg) S.known[k] = true; }); r.zz = WM.points().filter((p) => D.NODES[p.id].reg).map((p) => p.id).sort();
     r.wpt = Array.from(document.querySelectorAll('.wpt:not(.src)')).length;
     return r;`);
-  check('[驗收 1] 灰窯原開局輿圖上 16 個點（15 區減鴉巢、古塚＋3 關卡）', a1.start.length === 16 && HY_GATE.every((g) => a1.start.includes(g)) && !a1.start.includes('yachao'), a1.start);
+  check('[驗收 1] 灰窯原開局輿圖上 17 個點（15 區減鴉巢、古塚＋3 關卡＋斷路幫窩：DEV-WILD-a 不再隱藏）', a1.start.length === 17 && a1.start.includes('duanluwo') && HY_GATE.every((g) => a1.start.includes(g)) && !a1.start.includes('yachao'), a1.start);
   check('[驗收 1] 拉到最近一階（赤石廢礦）：小地點不再是輿圖上的點；鎮內別名不上輿圖', a1.spotDom.length === 0 && a1.z32.includes('chishi') && a1.alias === 0, a1);
   // 規格寫「多 2 個」；實際 black.js 的 unlockYanlu 把軍牌路照同一個條件一起解開（SPEC-03），所以是 4 個
-  check('[驗收 1] 聽說鹽路後多 4 個暗路點（藏鹽谷、鹽驢棚＋軍牌路的軍牌路站、收牌攤，同一個條件）', a1.yanlu.length === 20 && HY_DARK.every((d) => a1.yanlu.includes(d)), a1.yanlu);
+  check('[驗收 1] 聽說鹽路後多 4 個暗路點（藏鹽谷、鹽驢棚＋軍牌路的軍牌路站、收牌攤，同一個條件）', a1.yanlu.length === 21 && HY_DARK.every((d) => a1.yanlu.includes(d)), a1.yanlu);
   check('[驗收 1] 第二區 10 個（鎮西城、瘴澤、三個村、瘴澤渡、亂葬崗、三道關）', JSON.stringify(a1.zz) === JSON.stringify(ZZ_ON.slice().sort()), a1.zz);
 
   // ================= 驗收 3：規則不變 =================
@@ -94,13 +94,13 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     r.btns2 = Array.from(document.querySelectorAll('[data-testid=spots] button')).map((b) => b.dataset.testid.slice(5) + (b.classList.contains('on') ? '*' : '')).join();
     at('huiyao'); K.commit(); r.town = Array.from(document.querySelectorAll('[data-testid=spots] button')).map((b) => b.dataset.testid.slice(5)).join();
     at('liekou'); K.commit(); r.dun = Array.from(document.querySelectorAll('[data-testid=spots] button')).map((b) => b.dataset.testid.slice(5)).join();
-    at('fuzhao'); K.commit(); r.gucao0 = !!document.querySelector('[data-testid=spot-gucao]'); S.known.gucao = true; K.emit(); r.gucao1 = !!document.querySelector('[data-testid=spot-gucao]');
+    at('fuzhao'); K.commit(); r.gucao0 = !!document.querySelector('[data-testid=spot-gucao]'); S.known.gucao = true; K.emit(); r.gucao1 = !!document.querySelector('[data-testid=spot-gucao]'); delete S.known.gucao;
     at('gd40'); K.commit(); r.gate = !!document.querySelector('[data-testid=spots]');
     return r;`);
   check('[4 地方場景] 赤石廢礦的小地點列：本區＋4 個小地點（spot-*），目前所在的亮著', s1.btns.join() === 'spot-chishi,spot-yk06,spot-yk08,spot-yk11,spot-yk12' && s1.on && s1.on.v === 'chishi', s1);
   check('[Q2 甲] 點小地點＝區內走動過去：花 0.5 小時、到了北坑、列裡換北坑亮', s1.loc === 'yk11' && s1.dt === 30 && s1.scene === 'wild' && /yk11\*/.test(s1.btns2), s1);
   check('[4] 城鎮（鎮外棚戶、東口稅卡）、地城門外（神骨堆、霧牆）也有小地點列；關卡沒有', s1.town === 'huiyao,gd11,gd12' && s1.dun === 'liekou,sj10,sj15' && !s1.gate, s1);
-  check('[3.4] 還沒聽說的小地點（沼蠱草棚）聽說了才出現在列裡', !s1.gucao0 && s1.gucao1, s1);
+  check('[3.4] 沼蠱草棚（DEV-WILD-a 起不再隱藏）：還沒被引薦就在腐骨沼的小地點列裡，引薦後照舊', s1.gucao0 && s1.gucao1, s1);
 
   // ================= 驗收 4：存檔（人在礦道・北坑、目的地藥農棚） =================
   await ev(page, `at('yk11'); S.dest = 'yj15'; S.scene = 'map'; G.save();`);

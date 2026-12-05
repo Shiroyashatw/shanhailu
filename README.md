@@ -3,7 +3,7 @@
 企劃書：`docs/design/GDD-v0.3.md`（完整版；v0.2、v0.25 保留作為歷史）。
 
 十二生肖神墜落後第三年。在山海世界裡當一個無名小卒，自己決定怎麼活：沒有主線，沒有等級。
-純前端靜態 HTML/CSS/JS，GitHub Pages 根目錄 `index.html` 可直接開啟。沒有任何外部圖檔，圖示、頭像、場景、地圖都是程式在載入時畫出來的。
+純前端靜態 HTML/CSS/JS，GitHub Pages 根目錄 `index.html` 可直接開啟。圖示、頭像、世界地圖都是程式在載入時畫出來的；只有地方場景的斜視角底圖是離線算好的圖檔（`img/iso/`，見 SPEC-ART4）。
 
 ## 開啟
 - 直接開 `index.html`，或在 repo 根目錄執行 `python3 -m http.server` 後瀏覽 `http://localhost:8000/`。
@@ -38,6 +38,7 @@
 - `js/lore.js`：世界觀文本（見聞錄、NPC 台詞、探查與初訪文字）
 - `js/icons.js`、`js/icons_npc.js`、`js/icons_more.js`：像素圖示、頭像、敵人（載入時轉成 CSS class `.ic-<id>`）
 - `js/scenes.js`、`js/scenes_town.js`、`js/scenes_map.js`：像素場景、城鎮平面圖、荒野與地城背景（`.sc-<id>`；並提供建築的點擊範圍）
+- `js/ui_localiso.js`、`js/iso_huiyao.js`、`img/iso/`：斜視角場景（SPEC-ART4；DEV-ART4）。地方場景改用離線算好的斜視角像素圖，取代立體場景；目前只有灰窯鎮（棚戶併進鎮上：小攤、通鋪、空地走過去就能用，不換地點）；街上可以用 WASD／方向鍵或點空地自己走；場景上沒有名牌、建築不能點，走到門口就直接進去；能互動的東西（人、攤子、屋裡的委託榜與家具）平常沒有記號，走近或滑鼠指到才描黃邊、旁邊出名稱，點它或按 E（最近的那一個）在旁邊彈小窗列能做的事（人：開他的對話面板，DEV-FOLK；街上、屋裡共用一份登記清單 `ents()`，DEV-ART4-in）；街上的人用 `tools/folk/folk.py` 產生的居民小圖（`img/iso/folk.png`、`js/iso_folk.js`）；左下角是小地圖（建築名字、主角位置），勢力改從右下角的鈕看；店的「買賣」開購物籃視窗（`js/ui_trade.js`）；進建築時面板首頁底下墊那一棟的室內（屋頂淡掉）；有室內可走格（`js/iso_huiyao.js` 的 `inwalk`）的六間（含鎮衙，DEV-ART4-in2）進去是在屋裡自己走（面板收著；掌櫃的小窗兩項：打開面板首頁、說話，Esc 回到屋裡；貨架的小窗是架上東西的圖示格，滑鼠移上去看物品說明與偷的成功率、點一下偷，「跟掌櫃買」開買賣頁；鎮衙裡的委託榜點了開原本那一頁委託榜，Esc 回到屋裡；走回門口就出去）；對話面板的背包也是圖示格（滑鼠移上去看說明、點一下偷）；早上（05:00–10:00）廣場南側有肉攤、菜攤、魚攤，三攤都能買賣、能偷（只在斜視角開著時登記成店）；世界地圖也只先放做好的地點。`js/iso_huiyao.js` 與 `img/iso/` 是**產生檔，不要手改**：`EXPORT=$PWD VIEW=all python3 .claude/skills/shanhai-iso-scene/scripts/drafts/town.py day`（再跑 `dusk`、`night`）。`?iso=0` 這次不開
 - `js/scenes_world.js`：世界地圖 37 頁的地形（以美術分類圖為骨架、程式加細節），第一次看到某頁才畫並快取
 - `js/craft_data.js`：生活系統資料表（DEV-CRAFT；煉藥是第一份技能表：藥性、相剋、材料、藥引與形態、火候、藥爐品級、圖譜、詞綴）；載入時把新物品併進 SHL_DATA
 - `js/craft.js`：生活系統合成引擎（不認得「藥」，只吃技能表；加總相剋、主性副性、稀有度、詞綴、圖譜比對與悟出、方向提示、隱藏性、炸爐、圖鑑、合成面板）
@@ -53,6 +54,7 @@
 - `js/route_leather.js`：皮匠行（SPEC-FAC 4.2；DEV-HUNT）：入會與三階、硝皮、皮架的階級限制、訂製差事、老師傅的良品保證與行囊版型
 - `js/craft_leather.js`：生活系統資料表「皮件」（SPEC-CRAFT-2 第 3 節；皮性、皮料、鞣料、生鞣／熟鞣、版型、新基底皮手套與裘衣）
 - `js/craft_fu.js`：生活系統資料表「製符」（SPEC-MAGIC v0.2 第 9.2 節；DEV-MAGIC-c）。符性六種、黃紙／朱砂／墨／符筆匣、窯神廟的符案與貨架、定魄／護身／歸途三張符譜；成品是帶強度與作者名的符紙（歸途符＝地城的 `scroll_back`）；熟練度「製符」放百工
+- `js/wild_data.js`、`js/wild.js`：野外地點的特產與分店（SPEC-WILD a 期；DEV-WILD-a）。一個地點一張表 `D.WILD.LOCS`：岔口、藥林、獸徑補齊四季的時令特產（車前草、霜苓、骨茸），礦石照挖礦熟練擲品級，追蹤 25／50／75 有一成到三成追到「大的」（皮肉往上一級），技藝到 50 才看得到的點（暗記、霧隱草、暗徑、鏽脈深段），岔口路邊撿無主包袱；分店收本地貨 ×1.3、同類非本地 ×0.9、每日收購上限；馴獸棚、沼蠱草棚、斷路幫窩不再隱藏，引薦只開收活獸、蠱母堂的價、入夥；世界地圖野外地點旁的「當季」、記事「風物」頁、走進野外地點的「今天這裡」。主打（SPEC-WILD b 期；DEV-WILD-b）：四個地點各一個招牌大獎（異獸現身、霧心靈藥、退水露骨層、過路的大商隊），照「冷卻 → 前兆 → 出現 → 冷卻」輪轉（世界擲骰，存在 `S.wild.flag`），級別跟著技藝與天數走，動手或不打的拿法一輪拿一次；岔口的大商隊照流浪商人的貨架賣青銅藥爐、古方殘頁，開高價收購單、接護送；獸徑的異獸傳聞在主打出現時併成同一件事；聽到消息（客棧、茶攤、分店、自己看到）後地圖亮「主打」、風物冊多一列。規則在 wild.js，game.js 只留掛點（含查探傳聞那一個）；沒載入時一切照舊。`js/wild_shop.js`：分店的本地委託、本地事件、好感門檻（SPEC-WILD c 期；DEV-WILD-c），掛在 `SHL_WILD` 上、排在 wild.js 之後：七間分店各一條地方好感（`js/favor_data.js` 標 `wild`），熟面多賣一樣、本地貨收價 ×1.35／1.40／1.45、自己人多一格「熟人」委託，獵棚與馴獸棚此消彼長；本地委託每 3 天一輪（收、獵、守、找，世界擲骰重算、只存接過哪幾格），接了進 `S.quests`、在分店動靜那一格交，主打前兆時多一張主打的委託；四個地點各一件本地事件（設卡、勒索藥農、獸群夜襲、陷在沼裡），跟主打錯開，不管兩天就有幾天後果（關門、收價退回、不賣解毒丸、過路要繳錢）；地圖「有單」、風物冊每間分店一行
 - `js/sites_hunt.js`：DEV-HUNT 的地點（SJ-03 山獵盟獵棚）與鎮內點別名（GD-10 皮匠鋪）；在 sites_data.js 之後、sites.js 之前載入
 - `js/mil_data.js`、`js/mil.js`：從軍（SPEC-MIL；破曉軍團與白虎軍：軍階、入伍退伍、每 3 日當值與軍令、軍餉軍糧、制式裝備、守線、查貨、暗路四種、逃兵、抓丁、調防；只用 route.js 的公開接口與 game.js 的 `_k.ext` 掛點）
 - `js/sick_data.js`、`js/sick.js`、`css/sick.css`：生病與生吃（SPEC-SICK 第 1 節；五種病、抵抗、病程、對症看藥性與強度、看診、生吃；持續影響掛在 `Time.mod`，擲骰一律世界擲骰）
@@ -62,7 +64,7 @@
 - `js/ui_world.js`：世界地圖三層的介面（麵包屑、往下鑽、資訊卡）與勢力總覽
 - `js/regions.js`、`js/region_zz.js`：大區登錄表與第二區（SPEC-REGION2；DEV-REGION2-A）。`D.REGIONS[代號]` 一個大區一筆（灰窯原 `hy` 照原本寫死的值），`D.addRegion` 把主節點、路、建築、城鎮循環、管轄、瘴氣、懸賞併進既有資料表；開新大區只填一個 `js/region_<代號>.js`（＋本區的 `D.SITES`）。第二區 A 包：鎮西城（一個地點分東市、軍城、南城三坊、10 棟建築、城況、牢、白虎軍軍需）、瘴澤（瘴氣兩級：沼邊 6 小時、深處 3 小時擲一次；蒙面巾減半、祛瘴丸藥力內不累積、霧天 ×1.5）、東口關（過路費 2 兩、盤查）、瘴口村、9 個城內別名；新敵人 3 種、新物品 3 樣、鎮西物價（灰窯與渡陰平均 × 類別係數、夾在兩鎮之間，在 sites.js 產生）。B 包（DEV-REGION2-B）：其餘 10 點（枯柳村、鹽井村、東郊雜居巷、瘴澤毒沼、瘴澤渡、殃宅外亂葬崗、北坡劫道口、遠征軍舊營、北口關、南口關；灰盒）、屍傀、劫道口任何動作 0.3 遇伏（世界擲骰）、窮奇嘍囉 ×2 懸賞、夜閉城門（22:00–05:00 從東口關往城裡走會停在關口：等天亮／去東郊雜居巷借宿／塞錢 5 兩，`D.SITES` 的 `night`）
 - `js/sites_data.js`、`js/sites.js`、`js/scenes_site.js`：地點模板（SPEC-NODE；DEV-NODE）。`D.SITES[點位編號]` 一筆開一個地點（灰窯原第一批 29 個）、`D.SITE_ALIAS` 21 個鎮內點別名；載入時產生 NODES／WILDS／BUILDINGS／EDGES（插進邊中間的拆段、時數守恆）、把新地點補進各系統的分區預設，並做過路費與看碑、看石等小動作；場景由 5 張分區底圖＋14 組擺件組成 `.sc-site_<id>`
-- `js/npc_data.js`、`js/npc_names.js`（產生檔，`node tools/build_npc_names.js` 從 `docs/loc/loc-npc-naming-v0.2-*.csv` 轉出）、`js/npc.js`：NPC 職位與人事（SPEC-NPC；DEV-NPC）。`D.SEATS` 33 個職位（26 個既有 NPC 用 `npc` 欄指回 np_* 編號＋義莊守墓人＋6 個隱藏副手位）、`S.world.people` 人（名字、臉、特徵、年齡、氣味、綽號，世界擲骰按種子重現）、各鎮人口上限與 latent、換人與補位（死亡、遷徙、被殺、升遷、被取代；代理、出缺打烊）、玩家所在鎮每日結／其他鎮每 30 日結、世間誌與封存、`npc.death` 與 NPC 墳接口；存檔拆 `shanhailu.save.people`／`.chron` 兩鍵
+- `js/npc_data.js`、`js/npc_names.js`（產生檔，`node tools/build_npc_names.js` 從 `docs/loc/loc-npc-naming-v0.2-*.csv` 轉出）、`js/npc.js`：NPC 職位與人事（SPEC-NPC；DEV-NPC）。`D.SEATS` 33 個職位（26 個既有 NPC 用 `npc` 欄指回 np_* 編號＋義莊守墓人＋6 個隱藏副手位）、`S.world.people` 人（名字、臉、特徵、年齡、氣味、綽號，世界擲骰按種子重現）、各鎮人口上限與 latent、換人與補位（死亡、遷徙、被殺、升遷、被取代；代理、出缺打烊）、玩家所在鎮每日結／其他鎮每 30 日結、世間誌與封存、`npc.death` 與 NPC 墳接口；存檔拆 `shanhailu.save.people`／`.chron` 兩鍵。DEV-FOLK2：原本沒有職位的 32 個人（地點模板、各大區小地點的店主：獵頭、村長、藥農的老娘…）各給一個街頭職位（頭銜＝原本的稱呼，`byJob`；出缺從居民池補，女兒、老娘、媳婦不接任）；名牌 `label`／`labelText` 只要位子上有人就寫「頭銜　姓名」（匿名、不接姓、首領也寫），句子裡的稱呼（`D.NPCS[*].name`）照舊；舊存檔缺的職位讀檔時補人。仍然只有稱呼的：撿骨師（劇情固定）；烽台、小祠是地方
 - `js/black_data.js`、`js/black.js`：黑市與壞事（SPEC-BLACK；DEV-BLACK；規則本體 SPEC-03 DEV-09、SPEC-02 偷竊與劫道、SPEC-FAC 2.6）。物品記號 `mark`／`washed`、違禁與 `cargo()`、收贓渠道倍率、洗貨、黑水聲望、渡陰關關稅與稅卡查記號、鬼市突查、引薦、兩條暗路（`dark` 邊）與後巷（第 6 張底圖「巷弄」）、黑攤、鹽驢棚、收牌攤、岔口路障；偷竊、埋伏劫道、蒙汗藥、暗買主、懸壺社社規、黑水追殺值的按鈕、揭發鬼市、贓軍牌歸還。新地點資料放在 `black_data.js`（補進 `D.SITES`），game.js 只有幾個掛點（`_attachBlack`）
 - `js/grave_data.js`、`js/grave.js`：盜墓第一批（SPEC-GRAVE；DEV-GRAVE）。窯外墳場（亂葬古窯的子場景，16 座亂墳＋鎮民過世長的新墳）、挖墳四步（探、挖、開棺、取、回填）、目擊與夜巡窗、隔日報官、屍變與侵蝕、義莊窯邊廬（歸還、收買守墓人、嫌隙）；無名古塚的古物槽、墓主不安、發丘門探洞（盜洞）；沼地渡口（腐骨沼的子場景，只收墓中物，接在 black.js 的收贓渠道上）；鐵鏟與古物三級
 - `js/favor_data.js`、`js/favor.js`：地方好感核心（SPEC-FAVOR；DEV-FAVOR-a）。10 個有人住的地方各一個數（−100～+100，仇視／冷淡／生面／熟面／自己人／恩人六檔），只算被看見的事（`law.deed`、`quest.claimed`、`heal.cured`、動態事件結局），聚落三分之一傳給錨點鎮、每日正向上限、正的久沒回來會淡；效果：地方的店價（併進 `SHL_LAW.priceMult`）、借宿、打聽、委託板張數與賞金倍率（承接時定價）、進鎮告發、恩人掩護、灰窯眼線；記事「地方」頁、鎮名旁一句、地圖目的地提示一行
@@ -70,6 +72,7 @@
 - `js/npcb_data.js`、`js/npcb.js`：個人關係核心（SPEC-NPC-B；DEV-NPC-B1）。記在人身上 `rl = [熟識, 人情, 仇, 最後變動日, 旗標]`（最多 300 人）；來源：見面、交易、交委託、治病（25% 是真的居民）、救命、同袍、師徒；壞：偷店被看見、盜他家的墳、害他親人、搶他／綁他（SPEC-EVIL 之後發事件）、賒帳逾期；效果只在他本人那裡：折扣與仇家加價（併進 `SHL_LAW.priceMult`，總下限 ×0.90）、賒帳、借宿、引薦（入門考驗減半）、傳方子、通風報信、作保、不簽委託、不賣傳聞、告發、血仇攔路；淡掉、遺屬與繼任者繼承；名牌「熟／老／嫌／怨／仇」、世間誌頁上面的「人情簿」；`FAVOR.personal` 讀這裡；台詞的 `{np:np_*}` 記號由 game.js `fillLine` 換成現任的稱呼
 - `js/child_data.js`、`js/child.js`：鎮上的孩童（SPEC-CHILD；DEV-CHILD）。孩童另外記帳（`np.pop[鎮].kid`，6–15 歲、灰窯原 108 人、鎮西城 48 人，不占 8,000 上限、不進成人的帳；隨家遷入、全家搬走、不死；滿 16 頂外來名額或出外謀生）；實體化的孩子有家（kin）或在收留者（救苦棚、遺屬會）；街上可點的孩子（占一個匿名路人名額）與只有幫助類按鈕的對話框；幫了孩子記在家長身上；小事件 K1–K5；乞兒改成孩童位。共用判定 `SHL_NPC.canTarget(動作, 人)` 在 `js/npc.js`、動作分類 `D.NPC.ACT`／`NEVER_CARE` 在 `js/npc_data.js`：對孩童預設禁止，沒登記的動作當 normal；adult 類只限 18 歲以上；名單掃描 `SHL_NPC.scanList`
 - `js/hand_data.js`、`js/hand.js`：對人下手（SPEC-EVIL 第 6 節；DEV-HAND）。街上（街頭角色的「下手」、對路人下手）、路上（埋伏抽到行人 30% 換成具名路人）、野外聚落（黑夜）；威嚇、動手（「鎮民」，城裡 0.3×Geff 引來巡邏）、下藥迷昏、打昏、搜身、殺、裝進麻布袋；扛著的人會醒、可補藥、會掙脫，可關在露宿點、勒贖、放走、殺、賣給牙行（收散人，只記帳）；扛人進王法、軍規城門一定被搜出（擄人，重罪）；世界綁票（匪勢 ≥ 40）與救人委託。每個動作與名單先過 `SHL_NPC.canTarget`／`pickable`（迷昏、綁、勒贖、賣只有 18 歲以上）；夜裡上門的兩個選項是 `SHL_HAND.door(kind, pid, o)`
+- `js/folk_data.js`、`js/folk.js`：畫面上的每個人都是有名字的人（DEV-FOLK）。`SHL_TOWNSFOLK.scene` 回答街上有誰（路人＝`NP().scene.pids`；巡邏兵、早市的客人從這個鎮的居民用世界擲骰挑，同一天同一批，記在 `S.folk.r`，不夠照 `materialize` 補）、`nameOf` 稱呼（姓名＋身分）、性情（從 `face` 算、外貌特徵有性子的詞時對得上，搭過話才看得到）、背包（職業 × 時段的表 `D.FOLK.BAG` 用世界擲骰抽，扣掉這個時段被拿走的 `S.folk.t`）、搭話（不花時間、同一時段同一句、算見一次面）。對一個人下手拿一列在 `js/black.js steal`（每人每天一次，性情與巡邏兵的係數）；畫面上點人一律開 `js/ui_talk.js` 的對話面板（多外貌、性情、背包）
 - `js/evt_data.js`、`js/evt.js`：事件框架（SPEC-EVT；DEV-EVT-a）。事件分小、中、大三級（既有事件的 `tier`、分級節流在 `js/dyn_town.js`）；大事件的階段機（`D.EVT_BIG` 填一筆資料＋`D.EVT_ACTS` 行動，處理器 `SHL_EVT.FN`）、存檔 `S.evt`、`evt` 傳聞題材、委託板置頂告示、街上告示、地圖鎮旁角標、記事世間誌頁的「大事」；沒有 SHL_FAVOR 時好感記在 `S.evt.favorHook`。正式資料第一件大事件是時疫（DEV-EVT-b），大會在 DEV-EVT-c
 - `js/evt_plague.js`：大事件「時疫」的處理器（SPEC-EVT 5.1；DEV-EVT-b）。資料在 `js/evt_data.js` 的時疫區塊（`D.EVT_BIG.plague`、`D.EVT_ACTS.pl_*`、`D.PLAGUE`）；六個階段、病人數（期望值）與死者（`SHL_NPC.plagueDeath`：墳 `plague: true`、世間誌「死於時疫」）、沿官道波及與玩家帶疫進城、疫區染疫（第六種病「時疫」，`Time.mod('sick.yiZone')`）、疫棚看病／施藥／收屍（任何人都能下藥，懸壺社社徒照行醫診金）、鎮衙設卡（只管出城、偷出城）、藥價與黑市、發疫財、新圖譜清瘟散（只能學）、結局與稱號、GD-08 救苦棚疫期別名、路上「逃疫的人」
 - `js/season_data.js`、`js/season.js`：季節表與讀表的純函式（SPEC-SEASON；DEV-SEASON-1）。`D.SEASON` 一張表驅動藥叢／礦／獸跡上限（含山豬、沼蛭冬季 −1、採集點自己的 `s`）、六類貨的季節市價（買賣同乘、第 26–30 日兩季平均、跟事件相乘夾 0.75–1.5、寒流過後柴與驅寒湯再 ×1.25）、伏擊倍率、獸潮間隔倍率、動態地點的季節倍率與糧耗；分區可覆寫任何一格，開新分區只填表。`_debug.season(false)` 讓表回到只有既有三條規則
@@ -97,6 +100,7 @@ node .claude/skills/shanhai-pixel-art/scripts/sheet.js --out /tmp/s.png np_   # 
 ```
 node tests/e2e.js          # 只跑驗證
 node tests/e2e.js --shots  # 並另存 1280×720 截圖到 docs/evidence/shots-v03/
+node tests/e2e-devart4.js --shots   # DEV-ART4／DEV-ART4-in／DEV-ART4-in2 斜視角場景（SPEC-ART4；在屋裡走、能互動的東西、鎮衙、貨架圖示格；截圖到 docs/evidence/shots-devart4in-1205/、shots-devart4in2-1205/）
 node tests/e2e-worldmap.js --shots  # 世界地圖三層與勢力（截圖到 docs/evidence/shots-worldmap-1129/）
 node tests/e2e-devcraft.js # DEV-CRAFT 生活系統引擎＋煉藥（SPEC-CRAFT）；--shots 存到 docs/evidence/shots-devcraft-1129/
 node tools/craft_enum.js   # 列舉「材料 × 藥引 × 火候」組合，找過強與穩賺倒賣（SPEC-CRAFT K-1、K-5）
@@ -137,6 +141,8 @@ AUDIT_FAME=1 node tools/audit_forge.js   # SPEC-FAME 待驗算 3：匠名天下�
 AUDIT_FAME=1 node tools/audit_resale.js  # 同上，兵甲也掃（買下寫上作者）
 node tests/e2e-devchild.js --shots # DEV-CHILD 孩童與共用判定（SPEC-CHILD 第 7 節 1–12＋對話框、K1–K5、收留者、乞兒位、既有入口；對照組擋掉 js/child.js；截圖到 docs/evidence/shots-devchild-1130/）
 node tests/e2e-devhand.js --shots  # DEV-HAND 對人下手（SPEC-EVIL 第 6 節、驗收 13–16、25；每個入口與名單用 scanList 掃、放 15 與 17 歲的人進候選；截圖到 docs/evidence/shots-devhand-1130/）
+node tests/e2e-devfolk.js --shots  # DEV-FOLK 每個人有名字、性情、背包（驗收 1–13；舊畫面驗規則、?iso=1 驗斜視角；截圖到 docs/evidence/shots-devfolk-1205/）
+node tests/e2e-devfolk2.js         # DEV-FOLK2 沒有姓名的人改成有名字的人＋頭銜（驗收 1–9）
 node tests/e2e-devnpcb.js --shots  # DEV-NPC-B1 個人關係核心（SPEC-NPC-B 第 12 節 1–10、21、22＋3.2–3.5 抽查；截圖到 docs/evidence/shots-devnpcb-1130/）
 node tools/sim_favor.js 200 120     # SPEC-FAVOR 待驗算 1、2：到熟面／自己人的天數、恩人時每日委託收入相對生面（張數＋賞金倍率）
 node tests/e2e-devseason.js --shots # DEV-SEASON-1 季節表、產出、市價、獸潮（SPEC-SEASON 第 10 節第 1–5、8 條；截圖到 docs/evidence/shots-devseason-1129/）
@@ -172,6 +178,7 @@ node tests/e2e-devdunc.js --shots  # DEV-DUN-c 地城的房間內容與回程（
 node tools/sim_dun.js 1000 400      # SPEC-DUN 第 15 節第 7 項：生成 1000 層的連通、主線、房道死路迴圈、走完一層的步數；第 4 項（DEV-DUN-b）：每種照明 400 趟的伏擊／先手比例、繞路少碰幾成、一趟的時間；DEV-DUN-c：一層各種格子的數量、陷阱觸發率與傷害、一趟的收入與時間、回程卷軸值不值
 node tests/e2e-devdund.js --shots  # DEV-DUN-d 現有地城搬遷、掉落重排、傳奇收緊（SPEC-DUN 第 13 節屬於 d 的條目；截圖到 docs/evidence/shots-devdund-1130/）
 node tests/e2e-devpit.js --shots   # DEV-ARENA-b 鬥坑（SPEC-ARENA 第 11 節 9–15＋scanList；截圖到 docs/evidence/shots-devarena-pit/）
+node tests/e2e-devwild.js --shots  # DEV-WILD-a／b／c 野外地點的特產、分店、地圖「當季」與風物冊，主打的輪轉、級別、不打的拿法、大商隊、傳聞、地圖「主打」、節奏（SPEC-WILD 第 11 節 a 期 7 條、b 期 8–11＋DEV-WILD-b 12–14、DEV-WILD-c 本地委託／本地事件／好感 c-12–17、立體場景字牌、存檔相容；對照組擋掉 js/wild*.js；截圖到 docs/evidence/shots-devwild-1205/）
 node tools/sim_dun.js d 200         # SPEC-DUN 第 15 節第 1、2、3 項（DEV-DUN-d，tools/sim_dun_d.js）：戰鬥真的打，四座 × 三種玩家 × 全清／七成的死亡率、收入、時間、時薪、藥錢；大型深層的傳奇；撿骨師賭貨要買幾件
 ```
 需要 Node 與 `playwright`（Chromium）。

@@ -143,7 +143,7 @@ async function open(browser, base, qs) {
   check('[5.2] crow＝打聽（回報、問天、辨傳聞）、學藝（鴉影）', L('yc_nest') === 'hear,learn', E.yc_nest);
   check('[5.2] medic（傷兵帳、鎮西破曉分營）＝治傷、藥爐、住宿', L('px_medic') === 'heal,bench:yao,stay' && L('zx_dawn') === 'heal,bench:yao,stay', [E.px_medic, E.zx_dawn]);
   check('[5.2] dice（夜裡）＝牌桌、搖錢匣、鬥坑、暗處；qinglou（九尾樓）只有一頁', L('hx_dice') === 'game:bj,game:slot,game:pit,dark' && L('houxiang_4') === 'ql' && E.houxiang_4.sub === 'ql', [E.hx_dice, E.houxiang_4]);
-  check('[4.2] den（守路棚、幫主屋）沒有自己的入口：行會、動靜做成卡', L('luzhang_0') === 'guild,dyn' && L('duanluwo_0') === 'guild,dyn', [E.luzhang_0, E.duanluwo_0]);
+  check('[4.2] den（守路棚、幫主屋）沒有自己的入口：行會、動靜做成卡（DEV-WILD-a：幫主屋另開「買賣」卡，沒引薦也能賣獸皮獸肉）', L('luzhang_0') === 'guild,dyn' && L('duanluwo_0') === 'shop,guild,dyn', [E.luzhang_0, E.duanluwo_0]);
 
   // 每種類型一張首頁截圖
   if (WANT_SHOTS) {
@@ -256,26 +256,30 @@ async function open(browser, base, qs) {
   // ================= 規則不變：每種類型挑一棟做一件事（DEV-UI2-f：舊面板 ?bp=0 拿掉了；期望值是拿掉前舊面板與新面板都算出的指紋） =================
   const pNew = await open(browser, base);
   // guide.h 是門路的「看見」、guide.dot 是「有新的」紅點：新面板要點開暗處才看得見偷東西（定案二十 10），另比
-  const SNAP = `const o = JSON.parse(JSON.stringify(S)); delete o.say; delete o.trade; delete o.meta; delete o.guide.h; delete o.guide.dot; return JSON.stringify(o);`;
+  // DEV-WILD-b：主打在第一次換日時補上 S.wild.flag（連帶補出空的 S.wild）——指紋錄的是那之前的存檔，主打這一塊另由 tests/e2e-devwild.js 驗
+  const SNAP = `const o = JSON.parse(JSON.stringify(S)); delete o.say; delete o.trade; delete o.meta; delete o.guide.h; delete o.guide.dot; if (o.wild) { delete o.wild.flag; const w = o.wild; if (!Object.keys(w.seen).length && !Object.keys(w.found).length && !Object.keys(w.cap).length && !w.opened) delete o.wild; } return JSON.stringify(o);`;
   const HEARD = `return Object.keys(S.guide.h).sort();`;
+  // DEV-FOLK2：多了 32 個職位（沒有姓名的人改成有名字的人），整個 state 裡的 S.world.np（seats、各鎮 latent、next）、S.world.people、S.world.chron（與存檔的人名冊）跟著變，期望值重錄；
+  // 把這三塊拿掉之後跟改之前（cc8d8e3）逐位一樣（九尾樓那一件另有 S.world.renlu.qlw 的 pid 往後挪 32）
   const CASES = [ // [類型, 建築, 時, 準備, 要點的（卡）, 要點的鈕, 舊面板記下的指紋]
-    ['market', 'hy_market', 10, '', ['bp-card-shop'], ['shop-0', 'btn-buy'], '107b9976:52049'],
-    ['bone', 'sg_tent', 10, '', ['bp-card-stay'], ['svc-lodge'], 'c8ed1f2a:52389'],
-    ['apoth', 'dy_apoth', 10, '', ['bp-card-shop'], ['shop-0', 'btn-buy'], '87c9ae89:54076'],
-    ['medic', 'px_medic', 10, 'S.hp = Math.max(1, S.hp - 20)', ['bp-card-heal'], ['svc-heal'], '63c5c490:54468'],
-    ['smith', 'dy_smith', 10, '', ['bp-card-shop'], ['shop-1', 'btn-buy'], '3d21f08d:54592'],
-    ['leather', 'hy_leather', 10, '', ['bp-card-shop'], ['shop-0', 'btn-buy'], '03a7b096:54846'],
-    ['inn', 'hy_inn', 20, '', ['bp-card-stay'], ['inn-rest'], '6a33703f:56413'],
-    ['tea', 'yz_tea', 10, 'S.fatigue = 40', ['bp-card-stay'], ['svc-tea'], '6670b148:56635'],
-    ['board', 'hy_board', 10, '', [], ['@bounty'], '7c3dd2c5:56787'],
-    ['shrine', 'hy_shrine', 10, 'give("incense", 1)', ['bp-card-pray'], ['svc-offer'], '875a8e24:56987'],
-    ['tower', 'dy_tower', 10, '', [], ['svc-look'], '989ebebf:57095'],
-    ['drill', 'px_drill', 10, '', [], ['drill-dao'], 'f0ac2568:57250'],
-    ['crow', 'yc_nest', 10, 'S.codex.push(Object.keys(G.LORE().CODEX).find((k) => !S.codex.includes(k)))', ['bp-card-hear'], ['svc-report'], '9a5213ff:57639'],
-    ['dice', 'hx_dice', 22, '', [], ['casino-slot'], '77850e4e:57969'],
-    ['den', 'luzhang_0', 10, '', [], ['bp-card-guild'], '1977afe2:58051'],
-    ['qinglou', 'houxiang_4', 22, '', [], ['ql-ask'], '2fa769fc:58938'],
+    ['market', 'hy_market', 10, '', ['bp-card-shop'], ['shop-0', 'btn-buy'], '177389df:67980'],
+    ['bone', 'sg_tent', 10, '', ['bp-card-stay'], ['svc-lodge'], 'b049923d:68320'],
+    ['apoth', 'dy_apoth', 10, '', ['bp-card-shop'], ['shop-0', 'btn-buy'], 'f0f94386:70007'],
+    ['medic', 'px_medic', 10, 'S.hp = Math.max(1, S.hp - 20)', ['bp-card-heal'], ['svc-heal'], '32aa4570:70398'],
+    ['smith', 'dy_smith', 10, '', ['bp-card-shop'], ['shop-1', 'btn-buy'], '6703f01c:70522'],
+    ['leather', 'hy_leather', 10, '', ['bp-card-shop'], ['shop-0', 'btn-buy'], 'f5c4926a:70776'],
+    ['inn', 'hy_inn', 20, '', ['bp-card-stay'], ['inn-rest'], 'ecc4c06e:72171'],
+    ['tea', 'yz_tea', 10, 'S.fatigue = 40', ['bp-card-stay'], ['svc-tea'], '30b57af0:72393'],
+    ['board', 'hy_board', 10, '', [], ['@bounty'], 'cc3a2738:72545'],
+    ['shrine', 'hy_shrine', 10, 'give("incense", 1)', ['bp-card-pray'], ['svc-offer'], '30176a51:72745'],
+    ['tower', 'dy_tower', 10, '', [], ['svc-look'], '8f2efccc:72853'],
+    ['drill', 'px_drill', 10, '', [], ['drill-dao'], '4df207ee:73008'],
+    ['crow', 'yc_nest', 10, 'S.codex.push(Object.keys(G.LORE().CODEX).find((k) => !S.codex.includes(k)))', ['bp-card-hear'], ['svc-report'], '33545e39:73397'],
+    ['dice', 'hx_dice', 22, '', [], ['casino-slot'], 'e858dc3a:73727'],
+    ['den', 'luzhang_0', 10, '', [], ['bp-card-guild'], '3e280543:73863'],
+    ['qinglou', 'houxiang_4', 22, '', [], ['ql-ask'], 'a161c337:74804'],
   ];
+  // 合併 v2 那條線（拿掉說書人、乞兒；S.listed 多記裝備列）以後存檔變了，舊面板已拿掉無法再算：CASES 最後一欄的期望值重錄，只防之後的回歸
   const same = [];
   for (const [type, bid, hh, prep, cardsNew, both, want] of CASES) {
     await ev(pNew, `G.setOverlay(null); go('${bid}', 10, ${hh}); ${prep}; K.commit(); return 1;`);

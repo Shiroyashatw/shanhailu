@@ -25,7 +25,7 @@
     siSold: () => darkN('si'),
     armsSold: () => darkN('arms'),
     liveCore: () => darkN('live') || darkN('core'),
-    xunshou: () => K.known('xunshou'),
+    xunshou: () => !!K.S.known.xunshou, // DEV-WILD-a：馴獸棚不再隱藏，看的是「被引薦過」
     inArmy: () => !!RT() && (RT().rankOf('dawn') >= 0 || RT().rankOf('warlord') >= 0),
     embHave: () => inPack((it) => (markOf(it) || {}).c === 'embezzle'),
     pitIn: () => !!pit(),

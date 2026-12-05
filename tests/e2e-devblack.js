@@ -235,11 +235,12 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
     clearPack(); noon(7); inB('duyin', 'dy_apoth'); const k0 = S.karma.k; rndAs(0.99); BK.steal(0, false); rndReset(); o.fail = S.event && S.event.law + ':' + S.event.charges.map((c) => c.id).join(','); L.choose('c_accept'); o.w = S.wanted.wang && S.wanted.wang.w; o.k = S.karma.k - k0;
     // 破曉營不辦偷竊（軍規 0）：被發現也沒有盤查
     S.wanted = {}; clearPack(); noon(8); inB('poxiao', 'px_quarter'); rndAs(0.99); BK.steal(G.shopRows().findIndex((row) => G.buyPrice(row) <= 20), false); rndReset(); o.jun = !S.event && !S.wanted.jun;
-    // 街上扒錢袋
-    reset(); noon(9); at('duyin'); const s0 = S.silver; rndAs([0.0, 0.99]); BK.steal('street', false); rndReset(); o.street = S.silver - s0;
+    // 街上扒錢袋（DEV-FOLK：找一個今天還沒下過手的路人，拿他背包裡的錢袋；每人每天一次）
+    reset(); noon(9); at('duyin'); const FO = window.SHL_TOWNSFOLK, tg = FO.anyPurse(); o.pv = tg && FO.bag(tg.key).find((r) => r.rk === 'purse').silver;
+    const s0 = S.silver; rndAs([0.0, 0.99]); BK.steal('street', false); rndReset(); o.street = S.silver - s0; o.hit = !!tg && FO.hitToday(tg.key) && !FO.bag(tg.key).some((r) => r.rk === 'purse'); o.next = FO.anyPurse(); o.next = !!o.next && o.next.key !== tg.key;
     return o;`);
-  check('[11-9] 店鋪偷到的貨帶對應記號（天星店 star、其他店 star、軍需帳 guan）；同一棟一天只能偷一次；失手必被發現走盤查（偷竊 +6、輕惡）；破曉營不辦偷竊；街上扒到 10–24 兩 ×（繁榮 ÷ 50，夾 0.6–1.4；SPEC-DARK 4.6）',
-    b9.star === 'star:steal' && b9.again === false && b9.other === 'star:steal' && b9.guan === 'guan:steal' && b9.fail === 'check:steal' && b9.w === 6 && b9.k === -2 && b9.jun && b9.street >= 6 && b9.street <= 34, b9);
+  check('[11-9] 店鋪偷到的貨帶對應記號（天星店 star、其他店 star、軍需帳 guan）；同一棟同一天可以再下手（UIC-T1 偷貨定版：不再一天一次，被發現那家今天收架）；失手必被發現走盤查（偷竊 +6、輕惡）；破曉營不辦偷竊；街上扒錢袋（DEV-FOLK 改）：拿到的是那個路人背包裡的錢袋，那一列不見、他今天下過手了，下一次換別人',
+    b9.star === 'star:steal' && !!b9.again && typeof b9.again.ok === 'boolean' && b9.other === 'star:steal' && b9.guan === 'guan:steal' && b9.fail === 'check:steal' && b9.w === 6 && b9.k === -2 && b9.jun && b9.pv > 0 && b9.street === b9.pv && b9.hit && b9.next, b9);
 
   const b10 = await ev(page, `reset(); noon(); const o = { log: [] };
     const win = () => { S.combat.enemies.forEach((e) => G._debug.killEnemy(e)); G._debug.victory(); G.lootDone(); };

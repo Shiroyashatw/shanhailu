@@ -23,6 +23,7 @@ window.SHL = (function () {
   let SICK = null;
   // DEV-MAGIC-a（SPEC-MAGIC）：氣與術在 js/magic.js（在本檔之後載入）；沒學過術時那邊一律不動
   const MG = () => window.SHL_MAGIC || null;
+  const WILD = () => window.SHL_WILD || null; // DEV-WILD-a：野外地點的特產、分店、風物冊（js/wild.js，在本檔之後載入）
   const MM0 = { attr: {}, maxhp: 0, pace: 1 }, MM = () => (MG() && S ? MG().mods() : MM0); // DEV-MAGIC-d：年齡門檻、霧蝕、手廢的查表（SPEC-MAGIC 13.2，各處只呼叫這一個）
   // DEV-MIL：外掛玩法的事件、戰鬥結束與每次 commit 前的掛點（ev.ext／ctx.ext 指名處理器；沒登記時一切照舊）
   const EXT = {};
@@ -261,7 +262,7 @@ window.SHL = (function () {
   function bld() { return S.townTab ? D.BUILDINGS[S.townTab] || null : null; }
   function inBld(type) { const b = bld(); return !!(b && S.scene === 'town' && b.place === S.loc && b.type === type); }
   function priceTable() { const P = place(), N = D.NODES[S.loc]; return D.PRICES[P ? P.price : (N && N.price) || 'duyin']; } // DEV-NODE：地點的小攤用最近那個鎮的行情
-  function known(id) { const N = D.NODES[id]; return !!N && !N.sub && (!N.hidden || !!S.known[id]); } // DEV-GRAVE：sub＝子場景（墳場、渡口），不是目的地
+  function known(id) { const N = D.NODES[id]; return !!N && !N.sub && (!N.hidden || !!S.known[id]) && !(window.SHL_ISO && window.SHL_ISO.hides(id)); } // DEV-GRAVE：sub＝子場景（墳場、渡口），不是目的地
   function repOf(f) { return S.rep[f] || 0; }
   function repOk(f, th) { return repOf(f) >= th; }
   // 已知的勢力：沒有 reveal 的一開始就知道；有 reveal 的要讀到那條見聞
@@ -484,7 +485,7 @@ window.SHL = (function () {
     D.BOUNTIES.forEach((b) => S.quests.push(fixedQuest(b)));
     genQuests();
     log(fullName() + '（' + O.name + '）在灰窯鎮醒來。鎮衙的「灰髯狼 ×3」已揭下。');
-    log('點建築進去辦事，點路人交談。離鎮後每個地點都能探查。');
+    log(window.SHL_ISO && window.SHL_ISO.on() ? 'WASD 或點空地走動，走到門口就進去；能互動的人和東西走近或滑鼠指到會描黃邊、出名字，點它或按 E。左下角是小地圖。' : '點建築進去辦事，點路人交談。離鎮後每個地點都能探查。');   // 斜視角場景：建築不能點（SPEC-ART4 v0.6）
     save();
     emit();
   }
@@ -1019,6 +1020,7 @@ window.SHL = (function () {
       log('研讀殘卷，習得「' + D.SKILLS[I.skill].name + '」', 'good');
       return true;
     }
+    if (I.open && WILD()) return WILD().open(i); // DEV-WILD-a：打開無主包袱
     if (I.type !== 'use') { if (SICK) { const r = SICK.useOther(i, inCombat); if (r !== undefined) return r; } log(I.name + '：' + I.desc); return false; } // DEV-SICK：生吃、方子抄本
     const U = useOf(it), u = U.use, c = S.combat, nm = itemName(it), A = (id) => U.aff.includes(id);
     if (u.spell) return MG() ? MG().useFu(i, inCombat) : false; // DEV-MAGIC-c：符紙（戰鬥中瞬發、不耗氣；戰外＝臨摹）
@@ -1425,7 +1427,7 @@ window.SHL = (function () {
     S.event = null; S.loot = null; S.combat = null; S.say = null; S.street = null;
     if (!S.visited[id]) { S.visited[id] = true; const v = LORE().VISIT[id]; if (v) log(v); }
     if (N.kind === 'town') { S.scene = 'town'; S.townTab = null; S.trade = null; S.ward = null; if (NPC) NPC.enter(id); checkpointSnapshot(); } // DEV-NPC：進鎮補算人事、放路人
-    else if (N.kind === 'wild' || N.kind === 'site') { S.scene = 'wild'; nodeState(id); const zl = SITES && SITES.zhangLv(id); if (zl && D.REGION_STR) log(D.REGION_STR.zhangIn[zl], 'bad'); } // DEV-NODE：新地點照野外畫面；DEV-REGION2：有瘴氣的地點記一行
+    else if (N.kind === 'wild' || N.kind === 'site') { S.scene = 'wild'; nodeState(id); const zl = SITES && SITES.zhangLv(id); if (zl && D.REGION_STR) log(D.REGION_STR.zhangIn[zl], 'bad'); if (WILD()) WILD().entered(id); } // DEV-WILD-a：記去過、今天這裡有什麼 // DEV-NODE：新地點照野外畫面；DEV-REGION2：有瘴氣的地點記一行
     if (S.destBld) { const b = S.destBld, B = D.BUILDINGS[b]; S.destBld = null; if (N.kind === 'town' && B && B.place === id) setTab(b); else if (N.kind === 'town' && B && B.via === id) { enterNode(B.place); setTab(b); } } // DEV-CASINO：via＝從這個鎮的街上進（GD-39 渡陰關→後巷→骰坊）
     if (N.kind === 'dungeon') { // DEV-FIX-PLAY：跟 destBld 分開判，身上帶著要去的建築時走到地城也要進得了（原本是 else if，畫面卡住）
       S.scene = 'dungeon';
@@ -1448,6 +1450,10 @@ window.SHL = (function () {
     const B = bld(); if (!B || !B.buys || S.scene !== 'town') return 0;
     if (it.k !== 'eq' && D.ITEMS[it.k].type === 'quest') return 0;
     if (boundIt(it)) return 0; // DEV-MIL：制式裝備不能賣
+    const m = buysBase(B, it);
+    return WILD() ? WILD().buyMult(B, it, m) : m; // DEV-WILD-a：分店的本地貨 ×1.3、同類非本地 ×0.9
+  }
+  function buysBase(B, it) {
     if (BLACK) { const bm = BLACK.buysHere(B, it); if (bm !== null) return bm; } // DEV-BLACK：黑市渠道倍率；一般店拒收記號物與暗藥
     if (B.buys === 'all') return B.buyMult || 1;
     if (it.k === 'eq') return B.buys.includes('eq') ? 1 : 0;
@@ -1455,10 +1461,10 @@ window.SHL = (function () {
     return B.buys.includes(D.ITEM_CLASS[it.k]) ? B.buyMult || 1.15 : 0;
   }
   // 在店裡＝這家店的收購價（不收則 0）；不在店裡＝照本地行情的估價
-  function sellPrice(it) {
+  function sellPrice(it, noDark) {
     const B = bld(); const inShop = S.scene === 'town' && B && B.buys;
     const m = inShop ? buysHere(it) : 1; if (!m) return 0;
-    if (inShop && BLACK && BLACK.darkPrice) { const dp = BLACK.darkPrice(it, B); if (dp !== null) return dp; } // DEV-DARK-a：黑買主的固定黑價
+    if (inShop && !noDark && BLACK && BLACK.darkPrice) { const dp = BLACK.darkPrice(it, B); if (dp !== null) return WILD() && WILD().isLocal(it) ? Math.max(dp, sellPrice(it, true)) : dp; } // DEV-DARK-a：黑買主的固定黑價；DEV-WILD-a：本地貨取黑價與 ×1.3 高的那個
     const bonus = priceBonus();
     if (it.k === 'eq') { // DEV-FORGE：落款的價差（js/route_forge.js）；mumi 12:55：同店轉賣上限也套裝備（F4）
       const ve = Math.floor(eqValue(it.eq) * 0.6 * bonus * m * (inShop && ROUTE ? ROUTE.sellMult(it, B) : 1));
@@ -1594,17 +1600,19 @@ window.SHL = (function () {
     if (BLACK) { const r = BLACK.beforeSell(it, B); if (r) return r === 'emit' ? emit() : commit(); } // DEV-BLACK：認出贓物、眼線、暗藥拒收
     const p = sellPrice(it); let got = p;
     if (!p) { log(B.name + '不收' + itemName(it) + '。', 'bad'); return emit(); }
+    if (WILD() && WILD().full(it, p)) return emit(); // DEV-WILD-a：分店今天收夠了
     // 交易稅 5%（SPEC-01 §5.7）：在 sell() 內扣，日誌附「（交易稅 X 兩）」；熟練與聲望仍以行情所得計（沿用現況）
     const taxNote = (x) => (x > 0 ? '（交易稅 ' + x + ' 兩）' : '');
     if (it.k === 'eq') { S.pack[slot] = null; const x = tradeTax(p); S.silver += p - x; log('賣出' + itemName(it) + '，得銀 ' + (p - x) + ' 兩' + taxNote(x)); if (BLACK) BLACK.afterSell(it, 1, p, B); if (window.SHL_FAME) window.SHL_FAME.sold(it.eq, S.townTab); } // DEV-FAME-b：作品數、店家認出作者
     else {
-      const n = BLACK ? BLACK.capQty(it, Math.min(qty || it.n, it.n)) : Math.min(qty || it.n, it.n); // DEV-BLACK：黑市只收超量的那幾件違禁品
+      const n = capN(it, Math.min(qty || it.n, it.n), p); // DEV-BLACK：黑市只收超量的那幾件違禁品；DEV-WILD-a：分店每日上限
       it.n -= n; if (it.n <= 0) S.pack[slot] = null;
       got = p * n;
       const x = tradeTax(got);
       S.silver += got - x; log('賣出' + itemName(it) + ' ×' + n + '，得銀 ' + (got - x) + ' 兩' + taxNote(x));
       if (it.k === 'dogtag' && B.faction === 'dawn') addRep('dawn', n);
       if (BLACK) BLACK.afterSell(it, n, got, B);
+      if (WILD()) WILD().afterSell(it, n, got);
       if (window.SHL_FAME && it.m) window.SHL_FAME.soldFu(it, n); // DEV-FIX-PLAY：自己畫的符算匠名
     }
     gainProf('yi', clamp(1 + got / 12, 1, 6)); tradeRep(got);
@@ -1613,6 +1621,7 @@ window.SHL = (function () {
     TM.emit('shop.trade', { bid: S.townTab, n: got }); // DEV-NPC-B1
     commit();
   }
+  function capN(it, n, p) { if (BLACK) n = BLACK.capQty(it, n); return WILD() ? WILD().capQty(it, n, p) : n; }
   function pay(n) { if (S.silver < n) { log('銀兩不足。', 'bad'); emit(); return false; } S.silver -= n; return true; }
   // ================= UIC-T1：買賣視窗的引擎（SPEC-UI-C v1.0 §4、§5；數值設計師 ask-uiux-dev-shop／ask-dev-steal） =================
   // 視窗只呼叫這裡；價錢、稅、賒帳一律走既有的 buyPrice／sellPrice／tradeTax／relCredit／FAVOR.credit，不另算一份。
@@ -1687,7 +1696,7 @@ window.SHL = (function () {
         if (r.it.k === 'eq') gear = true; buyTotal += buyPrice(r) * n; keys[lineKey(r.it)] = 1; });
       sl.forEach((l) => { const it = S.pack[l.slot]; if (!it) return reasons.push({ k: 'gone' }); const why = sellWhy(it); if (why) return reasons.push({ k: why });
         if (keys[lineKey(it)]) reasons.push({ k: 'samekey' });
-        const n = it.k === 'eq' ? 1 : Math.min(l.n, it.n); sellTotal += sellPrice(it) * (BLACK ? BLACK.capQty(it, n) : n); });
+        const n = it.k === 'eq' ? 1 : Math.min(l.n, it.n), p = sellPrice(it), cn = it.k === 'eq' ? n : capN(it, n, p); if (!cn && p) reasons.push({ k: 'cap' }); sellTotal += p * cn; }); // DEV-WILD-a：分店今天收夠了
       const tax = tradeTax(sellTotal, true), net = buyTotal - (sellTotal - tax), short = net - S.silver;
       const credit = short > 0 ? creditPreview(bid, short) : null;
       if (short > 0 && !credit.ok) reasons.push({ k: 'money', n: short });
@@ -1722,8 +1731,8 @@ window.SHL = (function () {
     (basket.sell || []).slice().sort((a, b) => b.slot - a.slot).forEach((l) => {
       const it = S.pack[l.slot], p = sellPrice(it);
       if (it.k === 'eq') { S.pack[l.slot] = null; got += p; sold.push({ it, n: 1 }); if (BLACK) BLACK.afterSell(it, 1, p, B); if (window.SHL_FAME) window.SHL_FAME.sold(it.eq, S.townTab); }
-      else { const n = BLACK ? BLACK.capQty(it, Math.min(l.n, it.n)) : Math.min(l.n, it.n); it.n -= n; if (it.n <= 0) S.pack[l.slot] = null; got += p * n; sold.push({ it, n });
-        if (it.k === 'dogtag' && B.faction === 'dawn') addRep('dawn', n); if (BLACK) BLACK.afterSell(it, n, p * n, B); if (window.SHL_FAME && it.m) window.SHL_FAME.soldFu(it, n); }
+      else { const n = capN(it, Math.min(l.n, it.n), p); it.n -= n; if (it.n <= 0) S.pack[l.slot] = null; got += p * n; sold.push({ it, n });
+        if (it.k === 'dogtag' && B.faction === 'dawn') addRep('dawn', n); if (BLACK) BLACK.afterSell(it, n, p * n, B); if (WILD()) WILD().afterSell(it, n, p * n); if (window.SHL_FAME && it.m) window.SHL_FAME.soldFu(it, n); }
     });
     const tax = tradeTax(got); S.silver += got - tax;
     if (got) { gainProf('yi', clamp(1 + got / 12, 1, 6)); tradeRep(got); TM.emit('shop.trade', { bid: S.townTab, n: got }); }
@@ -1876,7 +1885,8 @@ window.SHL = (function () {
     const N = D.NPCS[npc]; const L = LORE().NPC[npc]; if (!N || S.scene !== 'town') return;
     const GD = window.SHL_GUIDE; if (GD && GD.talkLine(npc)) return commit(); // DEV-GUIDE-a：門路的插句（條件成立時插在最前面，講一次就回到原本的輪替）
     const chat = (L && L.chat) || []; const i = S.talk[npc] || 0;
-    S.say = { npc, text: chat.length ? fillLine(chat[i % chat.length]) : '……' }; // DEV-NPC-B1：閒談也換 {np:…} 記號
+    const FO = window.SHL_TOWNSFOLK, fo = !chat.length && FO && FO.who(npc); // DEV-FOLK2：沒寫台詞的人照 DEV-FOLK 的搭話（職業、性情）回一句
+    S.say = { npc, text: chat.length ? fillLine(chat[i % chat.length]) : fo ? FO.line(fo) : '……' }; // DEV-NPC-B1：閒談也換 {np:…} 記號
     S.talk[npc] = i + 1;
     if (i < chat.length) gainProf('tan', 2);
     if (N.codex && i < N.codex.length) addCodex(N.codex[i], N.name);
@@ -2004,7 +2014,7 @@ window.SHL = (function () {
   }
   function questProgress(kind, key) {
     S.quests.forEach((q) => {
-      if (q.status !== 'active') return;
+      if (q.status !== 'active' || (q.at && q.at !== S.loc)) return; // DEV-WILD-c：分店的獵單只算在那個地點打的
       const hit = (kind === 'kill' && q.kind === 'kill' && q.enemy === key) || (kind === 'clear' && q.kind === 'clear' && q.dungeon === key) || (kind === 'beast' && q.kind === 'tide');
       if (!hit) return;
       q.prog = Math.min(q.need, q.prog + 1);
@@ -2125,6 +2135,7 @@ window.SHL = (function () {
   function investigate(id) {
     const r = S.rumors.find((x) => x.id === id); if (!r || r.node !== S.loc || S.combat || S.dead) return;
     passTime(1, { fat: 3 }); if (S.dead) return commit();
+    if (WILD() && WILD().rumor(r)) return commit(); // DEV-WILD-b：這個地點的主打正在出現中，傳聞併成同一件事（開主打的事件視窗，不另外出一頭）
     const K = D.RUMOR.kinds[r.kind];
     const ev = { id: 'rumor', rid: r.id, dest: S.loc, result: null, dyn: { title: '查探傳聞・' + K.name, text: '', opts: [] } };
     S.event = ev; S.scene = 'event';
@@ -2500,7 +2511,7 @@ window.SHL = (function () {
   // ================= 探查：每個地點固定幾樣發現，依序找到 =================
   function exploreInfo(id) { id = id || S.loc; return { found: S.found[id] || 0, total: (D.EXPLORE[id] || []).length }; }
   // DEV-ROUTE：再接上行會的門路採集點與臨時礦脈（ROUTE.extraPoints）
-  function extraPoints(id) { return (D.EXPLORE[id] || []).slice(0, S.found[id] || 0).filter((e) => e.kind === 'point').map((e) => e.point).concat(ROUTE ? ROUTE.extraPoints(id) : []); }
+  function extraPoints(id) { return (D.EXPLORE[id] || []).slice(0, S.found[id] || 0).filter((e) => e.kind === 'point').map((e) => e.point).concat(ROUTE ? ROUTE.extraPoints(id) : [], WILD() ? WILD().extraPoints(id) : []); } // DEV-WILD-a：路邊、本事才看得到的點
   // DEV-CRAFT：加上只在特定季節、天候、時段才有的採集點（SPEC-CRAFT 2.3）；可採次數存在當日的 nodeState。DEV-WX 的天象採集點（wxPoints）併在基本點裡。
   function wildPoints(id) {
     const base = D.WILDS[id].points.concat(extraPoints(id), wxPoints(id)), sp = S ? spawnPoints(id) : [];
@@ -2774,11 +2785,11 @@ window.SHL = (function () {
   function rainedYesterday() { return FORCE_WX ? FORCE_WX === 'rain' : TM.weatherBase(S.seed, TM.wdayOf(S.t) - 1) === 'rain'; }
   // 天候加深的接口：window.SHL_TIME.wxSince(kind, t) 回傳距離上次該天象結束過了幾天（沒發生過＝Infinity）；沒有這個函式就當作沒發生過
   function wxSince(kind) { const f = window.SHL_TIME && window.SHL_TIME.wxSince; try { return typeof f === 'function' ? f(kind, S.t) : Infinity; } catch (e) { return Infinity; } }
-  function spawnOn(sp) {
+  function spawnOn(sp, loc) { // loc：DEV-WILD-a 風物冊、地圖問別的地點（天氣照那裡）；省略＝人在的地點
     const w = sp.when || {}, day = dayOf(S.t);
     if (w.season && !w.season.includes(seasonOf(S.t))) return false;
     if (w.phase && !w.phase.includes(phaseOf(S.t))) return false;
-    if (w.wx && !w.wx.includes(weatherAt(S.t))) return false;
+    if (w.wx && !w.wx.includes(loc ? TM.weatherHere(S.t, loc) : weatherAt(S.t))) return false;
     if (w.rainYesterday && !rainedYesterday()) return false;
     if (w.chance !== undefined && !(wrnd('spawn:' + sp.id, day, 0) < w.chance)) return false;
     if (w.after && !(wxSince(w.after.kind) <= w.after.days) && !(w.orChance !== undefined && wrnd('spawn:' + sp.id, day, 1) < w.orChance)) return false;
@@ -2790,17 +2801,17 @@ window.SHL = (function () {
     return all.map((sp, i) => ({ sp, i })).filter((x) => pos[x.i] && spawnOn(x.sp)).map(({ sp, i }) => ({ id: sp.id, kind: 'herb', item: sp.item, max: (sp.wxMax && sp.wxMax[wx]) || sp.max, x: pos[i][0], y: pos[i][1], label: D.ITEMS[sp.item].name, one: true, spawn: true }));
   }
   // 採到的品級：材料的基本品級往上擲（世界擲骰，不吃 S.rng，舊的採集亂數不變）
-  function gatherGrade(k, salt) {
+  function gatherGrade(k, salt, sk) { // sk：DEV-WILD-a 礦石的品級看挖礦（kuang），另一條擲骰；藥材照舊
     const G = CD.GATHER_GRADE, base = D.ITEMS[k].grade || 'white';
-    const pBlue = (G.blue + profLv('cai') * G.perLv) * (rainedYesterday() ? G.rainMul : 1);
+    const pBlue = (G.blue + profLv(sk || 'cai') * G.perLv) * (rainedYesterday() ? G.rainMul : 1);
     let pRare = G.rare;
     const sp = G.special[k]; if (sp && wxSince(sp.after) <= sp.days) pRare = sp.rare;
-    const u = wrnd('grade:' + k, dayOf(S.t), (S.stats.gathers || 0) * 31 + (salt || 0));
+    const u = wrnd((sk ? 'ograde:' : 'grade:') + k, dayOf(S.t), (S.stats.gathers || 0) * 31 + (salt || 0));
     if (base === 'white') return u < pRare ? 'rare' : u < pRare + pBlue ? 'blue' : 'white';
     if (base === 'blue') return u < pBlue / G.highDiv ? 'rare' : 'blue';
     return base;
   }
-  function gradeItem(k, n, salt) { const q = gatherGrade(k, salt); return q === 'white' ? { k, n } : { k, n, q }; }
+  function gradeItem(k, n, salt, sk) { const q = gatherGrade(k, salt, sk); return q === 'white' ? { k, n } : { k, n, q }; }
   // 剝皮時低機率（獸膽）
   // list 省略＝煉藥的剝皮副產（獸膽）；DEV-CRAFT2 打造的獸筋、獸血另一張表（CD.FORGE_SKIN），各擲各的
   function skinDrops(list, salt) {
@@ -2825,10 +2836,11 @@ window.SHL = (function () {
     if (S.scene !== 'wild' || S.dead) return;
     const W = D.WILDS[S.loc]; const ns = nodeState(S.loc);
     const pts = wildPoints(S.loc);
-    let p = pid ? pts.find((x) => x.id === pid) : pts.find((x) => x.kind === kind && ns.pts[x.id] > 0);
+    let p = pid ? pts.find((x) => x.id === pid) : pts.find((x) => x.kind === kind && !x.pick && ns.pts[x.id] > 0); // DEV-WILD-a：路邊、暗記要點名才撿
     if (!p) { log(kind === 'herb' ? '附近已無藥叢可採。' : kind === 'ore' ? '附近已無礦脈。' : '附近已無獸跡。', 'bad'); return emit(); }
     if (ns.pts[p.id] <= 0) { log(p.label + '已採盡。', 'bad'); return emit(); }
     kind = p.kind;
+    if (p.pick && WILD()) return WILD().pick(p);
     if (kind === 'track') return track(p);
     const herb = kind === 'herb', hm = herb || !MG() ? 1 : MG().handMul('kuang'); // DEV-MAGIC-d：手廢了挖礦變慢或做不了
     if (!hm) { MG().handNo('kuang'); return emit(); }
@@ -2856,7 +2868,7 @@ window.SHL = (function () {
     if (!herb && perk('kuang', 50) && rnd() < 0.35) { n += 1; notes.push('多挖一塊'); }
     if (rnd() < (attrVal('ling') - 10) * 0.02) { n += 1; notes.push('靈覺'); }
     if (rnd() < affixSum('gather') / 100) n += 1;
-    const got = herb ? gradeItem(p.item, n) : { k: p.item, n }; // DEV-CRAFT 2.2：藥材有品級（不同品級分開堆疊）
+    const got = herb ? gradeItem(p.item, n) : WILD() && D.ITEM_CLASS[p.item] === 'ore' ? gradeItem(p.item, n, 0, 'kuang') : { k: p.item, n }; // DEV-CRAFT 2.2：藥材有品級（不同品級分開堆疊）；DEV-WILD-a：礦石也有（骨頭、骨粉不算礦）
     if (D.ITEMS[p.item].melt) { delete got.q; got.x = dayOf(S.t) + D.TIME.SEASON_DAYS - TM.dayOfSeason(S.t); } // DEV-CRAFT2：雪水放不過季
     if (got.q) notes.push(D.RARITY[got.q].name);
     let lost = addItem(got);
@@ -2877,7 +2889,8 @@ window.SHL = (function () {
     const SL = S.ident && S.ident.x && S.ident.x.shanlie, laid = !!(SL && SL.traps && SL.traps[S.loc] !== undefined); // DEV-FIX-PLAY：這裡已設陷（route_hunt.js）就不再自動下夾子
     const trapped = D.ENEMIES[p.enemy].beast && !laid && countItem('trap') > 0;
     if (trapped) { removeItem('trap', 1); log('你先在獸徑上下了捕獸夾。', 'good'); }
-    startCombat([p.enemy], { type: 'hunt', node: S.loc }, { stun: perk('zong', 50) || trapped ? 1 : 0 });
+    const ctx = { type: 'hunt', node: S.loc }; if (WILD() && WILD().big(p)) ctx.big = true; // DEV-WILD-a：追到「大的」
+    startCombat([p.enemy], ctx, { stun: perk('zong', 50) || trapped ? 1 : 0 });
     commit();
   }
   // ================= 柴、營火、露宿（SPEC-CAMP 第 3、4 節；寒意速率與露宿風險公式照 SPEC-TIME，不改） =================
@@ -3952,7 +3965,7 @@ window.SHL = (function () {
     _attachBlack: (X) => { BLACK = X; }, markOf, // DEV-BLACK：js/black.js
     _k: { get S() { return S; }, log, rnd, ri, pick, clamp, r2, wrnd, crimeU, v2: V2, passTime, emit, commit, save, startCombat, die, checkDeath, addItem, removeItem, countItem, padPack, newEq, eqBase,
       maxHp, attrVal, profLv, gainProf, repOf, repOk, addRep, townOf, enterNode, retreatChance, fullName, fmtTime, fmtClock, dayOf, phaseOf, bld, inBld, place, known, HOOKS,
-      canAdd, nodeState, gatherFat, gatherYield, perk, stackOf, gradeItem, // DEV-ROUTE 用；stackOf：DEV-BLACK；gradeItem：layout80 城外採集（js/stage3d_e3_outside.js）
+      canAdd, nodeState, gatherFat, gatherYield, perk, stackOf, gradeItem, spawnOn, // spawnOn：DEV-WILD-a // DEV-ROUTE 用；stackOf：DEV-BLACK；gradeItem：layout80 城外採集（js/stage3d_e3_outside.js）
       ext: (id, h) => { EXT[id] = h; }, boundIt, // DEV-MIL 用
       sleepToMorning, // DEV-NPC-B1：借宿
       cb: { hand: atbHand, settle: atbSettle, advance: () => AT.advance(S.combat.atb, ATB_H), kill: killEnemy, fx, hitChance, end: endCombat }, // DEV-MAGIC-a：術的戰鬥結算；end：DEV-MAGIC-e 比武用禁術判輸

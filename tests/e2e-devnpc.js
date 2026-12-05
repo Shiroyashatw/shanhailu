@@ -98,8 +98,9 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   await shot(page, 'devnpc-01-shop-head.png');
   // redoA1-6：原本點說書人（不接姓）、看乞兒（賣傳聞的乞兒）；兩人拿掉了，改點老礦工（匿名職位；季節關掉讓他白天也在街上）
   await ui(page, `G._debug.season(false); town('huiyao'); G.streetTalk('np_miner')`);
-  const q1b = await ev(page, `const r = { b: document.querySelector('[data-testid=street-dialog] .sname b').textContent, sub: document.querySelector('[data-testid=street-dialog] .sname .sub').textContent, aman: D.NPCS.np_aman, chiya: N.labelText('np_chiya') }; G._debug.season(true); return r;`);
-  check('[Q-N1 甲] 匿名的職位只顯示職位名：老礦工、鴉首；沒有乞兒', q1b.b === '老礦工' && q1b.sub === '' && q1b.aman === undefined && q1b.chiya === '鴉首', q1b);
+  // DEV-FOLK2：位子上有人就寫姓名（匿名、首領也寫）；句子裡的稱呼 D.NPCS[*].name 照舊只寫頭銜
+  const q1b = await ev(page, `const r = { b: document.querySelector('[data-testid=street-dialog] .sname b').textContent, sub: document.querySelector('[data-testid=street-dialog] .sname .sub').textContent, aman: D.NPCS.np_aman, chiya: N.labelText('np_chiya'), miner: full(H('np_miner')), chiyaF: full(H('np_chiya')), says: D.NPCS.np_miner.name + D.NPCS.np_chiya.name }; G._debug.season(true); return r;`);
+  check('[Q-N1 甲・DEV-FOLK2] 匿名的職位、鴉首的名牌也寫姓名（老礦工　姓名、鴉首　姓名），句子裡照舊寫頭銜；沒有乞兒', q1b.b === '老礦工' && q1b.sub === q1b.miner && q1b.aman === undefined && q1b.chiya === '鴉首　' + q1b.chiyaF && q1b.says === '老礦工鴉首', q1b);
   await shot(page, 'devnpc-02-street.png');
 
   // ================= [驗收 2] 實體化與種子重現 =================

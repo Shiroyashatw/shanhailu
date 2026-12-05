@@ -1,7 +1,7 @@
 /* 《山海錄》暗路的共用引擎（DEV-DARK-a；依據 docs/specs/SPEC-DARK.md 第 3、7、9、10 節）— 資料
  * D.DARK：黑買主登記表 BUY（不屬於任何行會的黑買主；行會的 buyers 帶 at 欄的，js/dark.js 第一次用時併進來）、流向帳的衰減 FLOW、落款追查率 TRACE。
  *   本包 BUY 是空的：各條暗路的買主（鬼市暗藥、牙行、寄魂鋪、黑攤收兵器與藥、換骨暗診、馴獸棚…）由 DEV-DARK-b–e 在自己的檔補上。
- * 另外補進：D.LAW 的新記號 jun、si，新的善惡事件與罪（10.3），兩個新點 SJ-06 馴獸棚、FZ-17 沼蠱草棚（hidden，要引薦才出現）。
+ * 另外補進：D.LAW 的新記號 jun、si，新的善惡事件與罪（10.3），兩個新點 SJ-06 馴獸棚、FZ-17 沼蠱草棚（DEV-WILD-a 起不再隱藏；引薦只開收活獸、蠱母堂的價）。
  * 須在 js/black_data.js 之後（它會重寫 MARK_TYPES）、js/sites.js 之前載入。
  *
  * 一筆黑買主（3.1）：{ at 建築 id, items [物品 id]｜take 'ownArms'|'ownBrew'|'marked:o'|'any', byRid（items 比對 it.m.rid）, unsignedOnly,
@@ -57,13 +57,13 @@
   Object.assign(D.LAW_STR.deed, { supply_renlu: '供藥給牙行', supply_kill: '供毒給寄魂鋪', aid_huangu: '通邪', aid_jiuyou: '通邪', aid_gumu: '通邪', sell_live: '賣活獸', sell_track: '賣獸跡', sell_fake: '賣假藥', embezzle: '倒賣軍需' });
   Object.assign(D.LAW_STR.charge, { aid_bandit: '資匪', embezzle: '倒賣軍需' });
 
-  // ================= 兩個新點（第 6 節；SPEC-NODE 模板，hidden：要引薦才出現）=================
+  // ================= 兩個新點（第 6 節；SPEC-NODE 模板；DEV-WILD-a：地圖上一直看得到，S.known.xunshou／gucao 改成「被引薦過」）=================
   // 服務（svc）由 DEV-DARK-d 補；收什麼、怎麼解開在 js/dark_hunt.js（沼蠱草棚的買主在 js/route_heal.js）
   if (D.SITES) Object.assign(D.SITES, {
-    'SJ-06': { id: 'xunshou', look: 'hut', ic: 'n_site_hut', pack: 'DEV-DARK', hidden: true, attach: { to: 'kugu' }, risk: '中',
+    'SJ-06': { id: 'xunshou', look: 'hut', ic: 'n_site_hut', pack: 'DEV-DARK', attach: { to: 'kugu' }, risk: '中',
       visit: '一圈木柵，柵裡的獸身上都有粗線縫過的疤。看棚的人不問你從哪來，只看你籠子裡裝了什麼。',
       svc: [{ type: 'market', black: 'xunshou', name: '馴獸棚', npc: { name: '看棚的', title: '合獸門' }, buys: 'all', stock: [['trap', 10, 4]], hours: [0, 1440] }] }, // DEV-DARK-d：收籠中獸（js/dark_hunt.js）；捕獸夾 10 兩（比獵棚貴）
-    'FZ-17': { id: 'gucao', look: 'hut', ic: 'n_site_hut', pack: 'DEV-DARK', hidden: true, attach: { to: 'fuzhao' }, risk: '高',
+    'FZ-17': { id: 'gucao', look: 'hut', ic: 'n_site_hut', pack: 'DEV-DARK', attach: { to: 'fuzhao' }, risk: '高',
       visit: '沼邊一座低矮的草棚，棚頂晾著一串串發黑的藤。棚裡的人戴著手套，不跟人握手。',
       svc: [{ type: 'market', black: 'gumu', name: '沼蠱草棚', npc: { name: '沼蠱師', title: '蠱母堂' }, buys: 'all', stock: [], hours: [0, 1440] }] }, // DEV-DARK-d：gucao_0，收毒藤、蛭腺（買主在 js/route_heal.js）
   });

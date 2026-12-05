@@ -137,7 +137,7 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
       shop: D.BUILDINGS.hy_market.stock.filter((r) => ['pot_walk', 'jiang', 'river_fish'].includes(r[0])).map((r) => r[0] + ':' + r[1]).join(), meatGrade: D.ITEMS.beast_meat.grade, dex: T.dexName };
   });
   check('1.2 味性 6 種（飽暖涼補鮮膩）、相剋 暖↔涼、補↔膩', cd.props === 'bao,nuan,liang,bu,xian,ni' && cd.oppose === '[["nuan","liang"],["bu","ni"]]', cd);
-  check('1.3 材料：生肉、山藥、乾餅、石菇、薑根、薄荷、赤芝（跟藥材共用）＋野菜、河魚、異獸肉（良品起）', cd.mats === 'meat,yam,bread,mush_stone,ginger,mint,red_zhi,ye_cai,river_fish,beast_meat' && cd.meatGrade === 'blue', cd.mats);
+  check('1.3 材料：生肉、山藥、乾餅、石菇、薑根、薄荷、赤芝（跟藥材共用）＋野菜、河魚、異獸肉（良品起）＋DEV-WILD-a 的車前草、霜苓、骨茸', cd.mats === 'meat,yam,bread,mush_stone,ginger,mint,red_zhi,ye_cai,river_fish,beast_meat,che_qian,shuang_ling,gu_rong' && cd.meatGrade === 'blue', cd.mats);
   check('1.4 調味：無、鹽、酒、蜜、醬；工法：烤、煮、燻、醃', cd.leads === 'none,salt,wine,honey,jiang' && cd.methods === 'kao,zhu,xun,yan', cd);
   check('1.1 器具：營火 2 格（烤燻）、行腳鍋 3 格（煮）、客棧的灶良品 4 格（四法、1 兩）', cd.stations === 'fire:white:2:kao/xun:0,pot_walk:white:3:zhu:0,inn:blue:4:kao/zhu/xun/yan:1', cd.stations);
   check('1.5 食譜 6 張（凡方 3、良方 2、秘方 1）；1.6 詞綴 5 條；圖鑑叫食單', cd.recipes === 'r_ra:fan,r_ck_stew:fan,r_ck_ginger:fan,r_ck_mush:liang,r_ck_xun:liang,r_ck_zhi:mi' && cd.affixes === 'naiji,nuanwei,xingshen,xiajiu,xingliang' && cd.dex === '食單', cd);
@@ -425,7 +425,7 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
   // 8. 食單
   await ui(() => { const G = window.SHL, S = G.state; T.town('hy_inn'); T.make('peng', [['ginger', 2]], 'none', 'zhu'); T.make('peng', [['river_fish', 2]], 'jiang', 'kao'); G.setJournalTab('dex_peng'); G.setOverlay('journal'); });
   const d8 = await page.evaluate(() => ({ tab: document.querySelector('[data-testid=jtab-dex_peng]').textContent, recs: document.querySelectorAll('[data-testid^=dex-rec-]').length, mats: document.querySelectorAll('[data-testid^=dex-mat-]').length }));
-  check('畫面：記事的「食單」——10 種材料、6 張食譜', /^食單/.test(d8.tab) && d8.recs === 6 && d8.mats === 10, d8);
+  check('畫面：記事的「食單」——13 種材料（DEV-WILD-a 多 3 種）、6 張食譜', /^食單/.test(d8.tab) && d8.recs === 6 && d8.mats === 13, d8);
   await shot(page, 'devcraft2-08-dex-food.png');
   // 9. 兵譜
   await ui(() => { const G = window.SHL, S = G.state; T.town('hy_smith'); T.make('duan', [['ore_fe', 2]], 'water', 'xi', 'p_blade_short'); T.make('duan', [['bog_iron', 5]], 'water', 'xi', ''); G.setJournalTab('dex_duan'); G.setOverlay('journal'); });

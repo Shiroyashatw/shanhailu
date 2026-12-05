@@ -333,7 +333,7 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
   check('F1（夜間 P3）：名牌頂 − 腳下環底 ≥4 px、名牌不碰環', gn.length >= 1 && gn.every((q) => q.gap >= 4 && !q.hit), gn);
   await shot('night_p3.png');
   const tn = await H(() => { const L = window.SHL_LOCAL3D._hint, f = document.querySelector('.lc3e .fig[data-v=np_miner]'), w = Array.from(document.querySelectorAll('.lc3e .walker[data-o3k=walker]')).find((e) => e._m3); const out = {};
-    const N = window.SHL_DATA.NPCS.np_miner; out.want = N.name + (N.title && N.title !== N.name ? '（' + N.title + '）' : ''); out.tag = f && f.querySelector(':scope > span').firstChild.textContent;
+    const N = window.SHL_DATA.NPCS.np_miner; out.want = window.SHL_NPC.labelText('np_miner'); /* DEV-FOLK2：有職位的人泡泡寫名牌（頭銜　姓名） */ out.tag = f && f.querySelector(':scope > span').firstChild.textContent;
     if (f) { L.say('p3', f._m3, L.cfg.txt.idle[0]); const e = document.querySelector('[data-testid=e3h-bub-p3]:not(.out)'); out.npc = e && e.firstElementChild.textContent; L.drop('p3'); }
     if (w) { L.say('p3', w._m3, L.cfg.txt.idle[1]); const e = document.querySelector('[data-testid=e3h-bub-p3]:not(.out)'); out.walker = e && e.firstElementChild.textContent; L.drop('p3'); }
     return out; });

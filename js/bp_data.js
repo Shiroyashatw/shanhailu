@@ -48,7 +48,7 @@
       den: ['guild', 'dyn', 'dark'], // 守路棚、幫主屋：沒有自己的入口 → 行會與動靜做成卡（4.2）
       qinglou: ['ql', 'dark'], // 九尾樓（DEV-14，規格之後才加的建築）
     },
-    BY_ID: {}, // 特例蓋過類型
+    BY_ID: { duanluwo_0: ['shop', 'guild', 'dyn', 'dark'] }, // 特例蓋過類型；DEV-WILD-a：幫主屋沒引薦也能買賣
     STR: {
       home: '首頁', back: '‹ 首頁', street: '回街上', out: '出來', talk: '說話', esc: 'Esc',
       open: '營業到 {t}', allDay: '日夜都開', vacant: '掌櫃出缺',

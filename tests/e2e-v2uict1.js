@@ -16,8 +16,8 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
 function boot(seed) {
   process.env.AUDIT_FULL = '1'; process.env.AUDIT_FAVOR = '1'; process.env.AUDIT_FAME = '1';
   const { W, G } = require(path.join(ROOT, 'tools/audit_lib')).fresh(seed || 7);
-  // audit_lib 的 AUDIT_FAME 清單沒有 npcb（熟識／賒帳）；照 index.html 補載（只讀 API，不改 audit_lib 免得動到別的抽查）
-  for (const f of ['npcb_data.js', 'npcb.js']) { const q = path.join(ROOT, 'js', f); delete require.cache[require.resolve(q)]; require(q); }
+  // audit_lib 的 AUDIT_FAME 清單沒有 npcb（熟識／賒帳）、folk（DEV-FOLK 街上的人）；照 index.html 補載（只讀 API，不改 audit_lib 免得動到別的抽查）
+  for (const f of ['npcb_data.js', 'npcb.js', 'folk_data.js', 'folk.js']) { const q = path.join(ROOT, 'js', f); delete require.cache[require.resolve(q)]; require(q); }
   const S = G.state; W.SHL_TIME._force({ wx: 'clear' }); G._debug.calmWx && G._debug.calmWx(true);
   S.t = 1440 + 600; S.scene = 'town'; S.loc = 'huiyao'; S.townTab = null; S.event = null;
   return { W, G, S };
@@ -153,8 +153,9 @@ const stateSig = (W, G) => { const S = G.state; return JSON.stringify({ silver: 
   check('(N4) 贓物一般店拒收（sellWhy＝stolen、canBasket 擋）', !!stolen && why === 'stolen' && !G.canBasket('hy_market', { sell: [{ slot: S.pack.indexOf(stolen), n: 1 }] }).ok, why);
   check('(N4) 黑攤收贓倍率仍 ×0.5（CH.stall）', W.SHL_DATA.BLACK.CH.stall === 0.5);
   // 扒錢袋每街每日 1 次仍在
-  S.townTab = null; un = force(true, false); const p1 = BK.steal('street'); un(); S.overlay = null; S.scene = 'town'; S.loc = 'huiyao'; S.townTab = null; const p2 = BK.steal('street');
-  check('(N4) 扒錢袋每街每日 1 次仍在（第二次被拒）', p1 && p1.ok && p2 === false);
+  // DEV-FOLK：改成每人每天一次：第二次換一個還沒下過手的人；下過手的那個人今天不行（anyPurse(true)＝照玩家按下去那樣放人上街，這個測試不畫畫面）
+  S.townTab = null; const FO = W.SHL_TOWNSFOLK, t1 = FO && FO.anyPurse(true); un = force(true, false); const p1 = BK.steal('street'); un(); S.overlay = null; S.scene = 'town'; S.loc = 'huiyao'; S.townTab = null; const t2 = FO && FO.anyPurse();
+  check('(N4) 扒錢袋（DEV-FOLK 改）：每人每天 1 次（下過手的人反灰，下一次換別人）', !!t1 && p1 && p1.ok && FO.hitToday(t1.key) && !!t2 && t2.key !== t1.key, { t1, t2, p1 });
   OUT.steal = { by: by.map((x) => [x.k, x.p]), html: html0 };
 }
 // 加派：仍是事件，pDetect 不因加派改係數（同一情境加派前後 pDetect 只差既有 watch 項）
