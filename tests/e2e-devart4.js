@@ -122,7 +122,7 @@ const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G
   // 驗收 3（改）：走到掌櫃旁邊＝描邊＋名稱；按 E 開小窗：SHL_PPL.acts 的清單，多一項「打開面板首頁」；點那一項開面板首頁、內容跟原本一樣；Esc 回到室內、還能走
   await page.evaluate(() => { const T = window.SHL_ISO._t, t = T.near(true).find((x) => x.id === 'keeper'); T.place(t.to[0], t.to[1]); });
   const kN = await names(page); await page.keyboard.press('e'); const km = await menuOf(page), kp = await ppl(page, 'np_hy_smith', { where: 'bld', bid: 'hy_smith' });
-  check('驗收3 走到掌櫃旁邊：出名稱；按 E 開他的小窗＝打開面板首頁＋SHL_PPL.acts 那一份', kN[0] === '閻樸實' && km && km.for === 'keeper' && km.name === '閻樸實' && km.items.join() === ['panel'].concat(kp).join() && kp.length > 0, { kN, km, kp });
+  check('驗收3 走到掌櫃旁邊：出名稱（DEV-FOLK：職位＋姓名）；按 E 開他的小窗＝打開面板首頁、說話…（說話進他的對話面板）', /閻樸實$/.test(kN[0] || '') && km && km.for === 'keeper' && km.name === kN[0] && km.items.join() === 'panel,talk' && kp.length > 0, { kN, km, kp });
   await shot(page, 'devart4in-02-keeper-menu');
   await page.click('[data-testid=iso-menu-panel]'); await page.waitForSelector('.bpbody:not(.isoroam) [data-testid=isostage]'); st = await isoState(page);
   const pn = await page.evaluate(() => { const b = document.querySelector('.bpbody'), s = b.querySelector('[data-testid=isostage]'), r = s.getBoundingClientRect(), c = Array.from(b.querySelectorAll('.bpcard')).map((e) => e.getBoundingClientRect().bottom); return { cards: Array.from(b.querySelectorAll('.bpcard')).map((e) => e.dataset.bpk || e.dataset.a).join(), under: r.top >= Math.max(...c) - 1, back: !!document.querySelector('[data-testid=iso-back]') }; });
@@ -238,12 +238,14 @@ const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G
   // 有名字的人（晚上七點老礦工在街上）：隔得遠點他＝走到他那裡、在他旁邊彈小窗（SHL_PPL.acts）；點「閒談」＝原本的閒談
   await at(page, 19); await page.waitForSelector('.plan [data-testid=npc-np_miner]');
   const np = await page.evaluate(() => { const T = window.SHL_ISO._t, t = T.near(true).find((x) => x.id === 'np_miner'); T.place(t.to[0] + 3, t.to[1] + 0.5); return t.to; });
-  await page.click('[data-testid=npc-np_miner]'); const n1 = await page.evaluate(() => ({ street: window.SHL.state.street || null, at: window.SHL_ISO.state().at })), nm = await menuOf(page), npp = await ppl(page, 'np_miner', { where: 'scene' }), nn = await names(page);
-  check('隔得遠點老礦工：不直接搭話，人走到他那裡，描邊＋名稱、彈他的小窗＝SHL_PPL.acts', !n1.street && Math.hypot(n1.at[0] - np[0], n1.at[1] - np[1]) < 1.6 && nm && nm.for === 'np_miner' && nm.name === '老礦工' && nm.items.join() === npp.join() && npp.includes('btn-talk') && nn.includes('老礦工'), { n1, nm, npp, nn });
+  // DEV-FOLK：人的小窗＝他的對話面板（街上、斜視角同一個）：隔得遠點他＝走到他那裡、開面板（原本點他那一下：打招呼）
+  const dlg = () => page.evaluate(() => { const d = document.querySelector('[data-testid=street-dialog]'); return d && { who: d.getAttribute('data-who'), items: Array.from(d.querySelectorAll('.tkits > .btn.tki')).map((e) => e.getAttribute('data-testid')), menu: !!document.querySelector('[data-testid=iso-menu]') }; });
+  await page.click('[data-testid=npc-np_miner]'); await page.waitForTimeout(100); const n1 = await page.evaluate(() => ({ street: window.SHL.state.street || null, at: window.SHL_ISO.state().at })), nm = await dlg(), npp = await ppl(page, 'np_miner', { where: 'street' });
+  check('隔得遠點老礦工：人走到他那裡，開他的對話面板（DEV-FOLK：小窗＝面板），項目＝SHL_PPL.acts', n1.street === 'np_miner' && Math.hypot(n1.at[0] - np[0], n1.at[1] - np[1]) < 1.6 && nm && nm.who === 'np_miner' && !nm.menu && nm.items.join() === npp.join() && npp.includes('btn-talk'), { n1, nm, npp });
   await shot(page, 'devart4in-05-npc-menu');
-  await page.keyboard.press('Escape'); await page.keyboard.press('e'); const nm2 = await menuOf(page);
-  check('在旁邊按 E：開最近的那一個（老礦工）的小窗', nm2 && nm2.for === 'np_miner', nm2);
-  const t19 = await page.evaluate(() => window.SHL.state.t); await page.click('[data-testid=iso-menu-btn-talk]'); const n2 = await page.evaluate(() => ({ street: window.SHL.state.street, say: window.SHL.state.say && window.SHL.state.say.npc, t: window.SHL.state.t }));
+  await page.keyboard.press('Escape'); await page.evaluate(() => { const G = window.SHL; G.state.street = null; G._k.emit(); }); await page.waitForTimeout(80); await page.keyboard.press('e'); await page.waitForTimeout(100); const nm2 = await dlg();
+  check('在旁邊按 E：開最近的那一個（老礦工）的面板', nm2 && nm2.who === 'np_miner', nm2);
+  const t19 = await page.evaluate(() => window.SHL.state.t); await page.click('[data-testid=street-dialog] [data-testid=btn-talk]'); const n2 = await page.evaluate(() => ({ street: window.SHL.state.street, say: window.SHL.state.say && window.SHL.state.say.npc, t: window.SHL.state.t }));
   check('點「閒談」：照原本搭上話（對話框開著、他回了話）', n2.street === 'np_miner' && n2.say === 'np_miner', Object.assign({ t19 }, n2));
   await page.evaluate(() => { const G = window.SHL; G.state.street = null; G._k.emit(); }); await at(page, 11);
   await enter(page, 'gate'); const gt = await page.evaluate(() => window.SHL.state.scene);
@@ -385,29 +387,31 @@ const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G
   }
   check('新增 街上：每一個人（有名字的、路人、巡邏兵、孩子、早市的人）與每一件能互動的東西都指得到、有名稱', tm.length === 0 && kinds.walker > 0 && kinds.patrol > 0 && kinds.npc > 0 && kinds.obj > 0, { tm, kinds });
   await shot(page, 'devart4in-09-hover-walker');
-  // 驗收 7（改）：路人＝SHL_PPL.acts('walker')；巡邏兵＝只有名稱；孩子＝SHL_PPL.acts（孩子）
-  const openOf = async (kind) => { const id = await page.evaluate((kind) => { const e = window.SHL_ISO._t.ents().find((x) => x.kind === kind && !/^mk/.test(x.id)); return e && e.id; }, kind); if (!id) return null; await page.keyboard.press('Escape'); await page.evaluate((id) => { const T = window.SHL_ISO._t, x = T.ents().find((y) => y.id === id); T.place(x.to[0] + 0.8, x.to[1] + 0.8); }, id); await tap(page, id); await page.waitForTimeout(60); return Object.assign({ id }, await menuOf(page)); };
-  const wm = await openOf('walker'), wp = await ppl(page, 'walker', { where: 'scene' });
-  check('驗收7 點路人：彈小窗「路人」，列 SHL_PPL.acts(\'walker\') 那一份（有扒錢袋），不花時間', wm && wm.name === '路人' && wm.items.join() === wp.join() && wp.includes('black-pick'), { wm, wp });
+  // 驗收 7、8（DEV-FOLK 改）：路人、巡邏兵、孩子、早市的人都是有名字的人：點他＝開他的對話面板（姓名與身分、背包、搭話）；不再彈另一個小選單
+  const pnl = () => page.evaluate(() => { const d = document.querySelector('[data-testid=street-dialog]'); return d && { who: d.getAttribute('data-who'), name: ((d.querySelector('[data-testid=folk-name], [data-testid=kid-name], .tkname b') || {}).textContent || ''), bag: !!d.querySelector('[data-testid=talk-grp-bag]'), steal: d.querySelectorAll('[data-testid^=bag-steal-]').length, talk: !!d.querySelector('[data-testid=folk-talk], [data-testid=btn-talk], [data-testid=kid-talk]'), menu: !!document.querySelector('[data-testid=iso-menu]') }; });
+  const shut = () => page.evaluate(() => { const G = window.SHL; G.state.street = null; G.state.say = null; G._k.emit(); });
+  const openOf = async (kind) => { await page.keyboard.press('Escape'); await shut(); await page.waitForTimeout(60); const id = await page.evaluate((kind) => { const T = window.SHL_ISO._t, e = T.ents().find((x) => x.kind === kind && !/^mk/.test(x.id)); if (e) T.place(e.to[0] + 0.8, e.to[1] + 0.8); return e && e.id; }, kind); if (!id) return null; await tap(page, id); await page.waitForTimeout(80); return Object.assign({ id, want: await page.evaluate((id) => window.SHL_TOWNSFOLK.nameOf(id), id) }, await pnl()); };
+  const wm = await openOf('walker');
+  check('驗收7 點路人：開他的對話面板（姓名與身分、背包每列有「偷」、搭話），不另彈小選單', wm && wm.who === wm.id && wm.name === wm.want && wm.bag && wm.steal > 0 && wm.talk && !wm.menu, wm);
   await shot(page, 'devart4in-10-walker-menu');
-  const pk0 = await page.evaluate(() => window.SHL.state.t); await page.click('[data-testid=iso-menu-black-pick]'); await page.waitForTimeout(150);
-  const pk1 = await page.evaluate(() => ({ t: window.SHL.state.t, log: window.SHL.state.log.slice(-2).map((l) => l.text) })), wm2 = await openOf('walker');
-  check('扒錢袋：照現有規則（花半個時辰、有結果）；今天扒過，路人的小窗那一項反灰（SHL_PPL 給的）', pk1.t === pk0 + 30 && wm2 && wm2.off.includes('black-pick'), { pk0, pk1, wm2 });
+  const pk0 = await page.evaluate(() => window.SHL.state.t); await page.click('[data-testid=bag-steal-' + (await page.evaluate(() => document.querySelector('[data-testid^=bag-steal-]').getAttribute('data-testid').slice(10))) + ']'); await page.waitForTimeout(150);
+  const pk1 = await page.evaluate(() => ({ t: window.SHL.state.t, log: window.SHL.state.log.slice(-2).map((l) => l.text), off: Array.from(document.querySelectorAll('[data-testid^=bag-steal-]')).every((b) => b.disabled) }));
+  check('偷：照現有規則（花半個時辰、有結果）；今天對他下過手，他其餘的「偷」反灰', pk1.t === pk0 + 30 && pk1.off, { pk0, pk1 });
   const pm = await openOf('patrol');
-  check('巡邏兵：彈小窗「巡邏兵」，沒有扒錢袋（沒有項目）', pm && pm.name === '巡邏兵' && pm.items.length === 0, pm);
+  check('巡邏兵：開他的面板，寫「巡邏兵　姓名」', pm && pm.who === pm.id && /^巡邏兵　/.test(pm.name) && pm.name === pm.want && pm.bag && !pm.menu, pm);
   const km2 = await openOf('kid');
-  if (km2) { const kp2 = await ppl(page, await page.evaluate(() => window.SHL_CHILD.NPC), { where: 'scene' }); check('孩子：彈小窗，列 SHL_PPL.acts（孩子）那一份；點一項照原本的動作', km2.items.join() === kp2.join() && kp2.length > 0, { km2, kp2 }); if (kp2.includes('kid-talk')) { await page.click('[data-testid=iso-menu-kid-talk]'); check('孩子：點「說話」＝原本的對話（對話框開著）', (await page.evaluate(() => window.SHL.state.street)) === (await page.evaluate(() => window.SHL_CHILD.NPC))); await page.evaluate(() => { const G = window.SHL; G.state.street = null; G._k.emit(); }); } }
+  if (km2) check('孩子：開他的面板（照原本孩子的對話）；背包看得到、沒有「偷」', km2.who === (await page.evaluate(() => window.SHL_CHILD.NPC)) && km2.bag && km2.steal === 0 && !km2.menu, km2);
   else check('孩子：今天街上沒有可點的孩子（世界擲骰），這一項跳過', true, kinds);
-  // 驗收 8（改）：早市的人：攤販＝SHL_PPL.acts（他自己），客人＝路人
-  await page.keyboard.press('Escape');
-  await stand(page, 'np_hy_fish'); await tap(page, 'np_hy_fish'); const fm = await menuOf(page), fp = await ppl(page, 'np_hy_fish', { where: 'scene' });
-  check('驗收8 早市的魚販：彈他的小窗，列 SHL_PPL.acts（有閒談）', fm && fm.for === 'np_hy_fish' && fm.name === '賣魚的老何' && fm.items.join() === fp.join() && fp.includes('btn-talk'), { fm, fp });
+  await page.keyboard.press('Escape'); await shut();
+  await stand(page, 'np_hy_fish'); await tap(page, 'np_hy_fish'); await page.waitForTimeout(80); const fm = await pnl(), fp = await ppl(page, 'np_hy_fish', { where: 'street' });
+  check('驗收8 早市的魚販：開他的對話面板（有閒談、背包）', fm && fm.who === 'np_hy_fish' && fm.talk && fm.bag && !fm.menu && fp.includes('btn-talk'), { fm, fp });
   await shot(page, 'devart4in-11-market-menu');
-  const ft0 = await page.evaluate(() => window.SHL.state.t); await page.click('[data-testid=iso-menu-btn-talk]'); const fs2 = await page.evaluate(() => ({ t: window.SHL.state.t, say: window.SHL.state.say, shown: (document.querySelector('[data-testid=iso-say]') || {}).textContent || '' }));
-  check('早市的魚販：點「閒談」＝原本的閒談（他回一句，泡泡顯示；不花時間）', fs2.say && fs2.say.npc === 'np_hy_fish' && fs2.shown === fs2.say.text && fs2.t === ft0, fs2);
-  await page.evaluate(() => { const G = window.SHL; G.state.street = null; G._k.emit(); });
-  await stand(page, 'mk3'); await tap(page, 'mk3'); const cm = await menuOf(page);
-  check('早市的客人：彈「路人」的小窗', cm && cm.name === '路人' && cm.items.join() === (await ppl(page, 'walker', { where: 'scene' })).join(), cm);
+  const ft0 = await page.evaluate(() => window.SHL.state.t); await page.click('[data-testid=street-dialog] [data-testid=btn-talk]'); const fs2 = await page.evaluate(() => ({ t: window.SHL.state.t, say: window.SHL.state.say, shown: (document.querySelector('[data-testid=street-dialog] [data-testid=say]') || {}).textContent || '' }));
+  check('早市的魚販：點「閒談」＝原本的閒談（他回一句，面板裡顯示；不花時間）', fs2.say && fs2.say.npc === 'np_hy_fish' && fs2.shown === fs2.say.text && fs2.t === ft0, fs2);
+  await shut();
+  const mkc = await page.evaluate(() => { const M = window.SHL_TOWNSFOLK.market(5), L = window.SHL_ISO._t.ents(); return M.find((k) => L.some((e) => e.id === k)) || null; });   // DEV-FOLK：早市的客人是居民（鍵＝p＋編號）
+  if (mkc) { await stand(page, mkc); await tap(page, mkc); await page.waitForTimeout(80); } const cm = await pnl(), cw = await page.evaluate(() => window.SHL.state.street);
+  check('早市的客人：是有名字的居民，開他的面板', !!mkc && cm && cm.who === mkc && /^p\d+$/.test(cm.who || '') && cm.who === cw && cm.bag && !cm.menu, cm);
   // 驗收 10：1280×720 不出框：小窗、名稱都在場景裡，整頁沒有捲軸
   const lay = await page.evaluate(() => { const s = document.querySelector('[data-testid=isostage]').getBoundingClientRect(), L = Array.from(document.querySelectorAll('.isomenu, .isoname')).map((e) => e.getBoundingClientRect()); return { n: L.length, out: L.filter((r) => r.left < s.left - 1 || r.right > s.right + 1 || r.top < s.top - 1 || r.bottom > s.bottom + 1).length, sw: document.documentElement.scrollWidth, sh: document.documentElement.scrollHeight }; });
   check('驗收10 1280×720：小窗、名稱不出場景，整頁不出框', lay.n > 0 && lay.out === 0 && lay.sw <= 1280 && lay.sh <= 720, lay);

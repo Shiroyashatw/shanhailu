@@ -7,7 +7,7 @@
  * 存檔：S.black（缺欄位以預設補，不寫舊檔遷移）
  *   rep 黑水聲望（只增不減）；known { stall, guishi, yanlu }；stats { deals 黑攤＋鹽驢棚成交次數, stall 黑攤成交次數, fenceDay, fenceValueToday }
  *   wash [{ it, readyDay, expire, fee }]；recvDay 已結算聲望的 wday；raidDay 今天判過突查的 wday；exposeUntil 揭發後突查 ×2 到哪個 wday
- *   stole { 建築或 street:鎮: wday }；aidDay 最近一次資匪的日（除名拒賣改記在 S.ident.hist[f].ban，DEV-DARK-a）
+ *   stole { 'f:'＋人的鍵: wday }（DEV-FOLK：每人每天一次，只留當天的；舊存檔的 street:鎮 不再用）；aidDay 最近一次資匪的日（除名拒賣改記在 S.ident.hist[f].ban，DEV-DARK-a）
  */
 'use strict';
 
@@ -310,7 +310,6 @@ window.SHL_BLACK = (function () {
   let drugOn = false;
   function stealP(drugged) { const St = C.STEAL; const p = clamp(St.a + St.kShen * (K.attrVal('shen') - 10) + St.kTou * K.profLv('tou'), St.lo, St.hi); return drugged ? Math.min(0.95, p + St.drug) : p; }
   function stealKey() { const s = S(); return s.townTab || 'street:' + s.loc; }
-  function stealDone() { return X().stole[stealKey()] === wday(); }   // UIC-T1（ask-dev-steal 定版）：只剩扒錢袋每街每日 1 次；店鋪不限次
   // 店主收架：該店一被發現（不論偷成不成），貨架關到次日 00:00（收架不是關店）
   function shelfShut(bid) { return !!X().shelf && X().shelf[bid] === TM.dayOf(S().t); }   // 收架到當天 00:00 為止（不是 wday 的 05:00）
   function shelfClose(bid) { const b = X(); (b.shelf = b.shelf || {})[bid] = TM.dayOf(S().t); }   // 用到才寫進存檔
@@ -325,22 +324,31 @@ window.SHL_BLACK = (function () {
   }
   function stealRows() { if (!S().townTab) return []; return G.shopRows().map((row, i) => ({ row, i, price: G.buyPrice(row) })).filter((o) => o.row.stock > 0 && o.price <= C.STEAL.maxPrice && !G.rowLocked(o.row)); }
   function canStealShop(B) { return !!B && !B.black && C.STEAL.types.includes(B.type) && G.shopRows().length > 0; }
-  // target：貨架第幾列（數字）或 'street'
-  // SPEC-CHILD：偷、扒、下藥、劫道的對象是抽象的人（錢袋、店、路上行人），照成人過共用判定（登記類別用）
+  // target：貨架第幾列（數字）｜{ key 人的鍵, rk 他背包的哪一列 }（DEV-FOLK：對一個人、拿一列）｜'street'（街上那顆「扒錢袋」＝找一個今天還沒下過手的路人，拿他的錢袋）
+  // SPEC-CHILD：偷店、下藥照成人過共用判定；對人下手照那個人過（js/folk.js stealWhy）
   const canT = (a) => { const N = window.SHL_NPC; return !N || !N.canTarget || N.canTarget(a, null).ok; };
+  const FO = () => window.SHL_TOWNSFOLK;
   function steal(target, wantDrug) {
-    const s = S(), L = LAW(); if (s.dead || s.combat || !L || !canT(target === 'street' ? 'pickpocket' : 'steal') || (wantDrug && !canT('drug'))) return false;
+    const s = S(), L = LAW(), F = FO(); if (s.dead || s.combat || !L || (wantDrug && !canT('drug'))) return false;
+    if (target === 'street') { if (!(s.scene === 'town' && !s.townTab && C.STEAL.towns.includes(s.loc))) return false; target = F && F.anyPurse(); if (!target) { K.log(D.FOLK.STR.noPurse, 'bad'); K.emit(); return false; } }
+    const who = target && typeof target === 'object' ? target : null;
+    if (!who && !canT('steal')) return false;
     const bid = s.townTab, B = bid ? D.BUILDINGS[bid] : null;
-    if (target === 'street' ? !(s.scene === 'town' && !bid && C.STEAL.towns.includes(s.loc)) : !(s.scene === 'town' && canStealShop(B) && G.isOpen(bid))) return false;
-    if (target === 'street' && stealDone()) { K.log(STR.stoleDone, 'bad'); K.emit(); return false; }
-    if (target !== 'street' && shelfShut(bid)) { K.log(STR.dis.shelf, 'bad'); K.emit(); return false; }
-    let row = null, idx = -1;
-    if (target !== 'street') { const o = stealRows().find((x) => x.i === +target); if (!o) { K.log(tx(STR.dis.cheap, { max: C.STEAL.maxPrice }), 'bad'); K.emit(); return false; } row = o.row; idx = o.i; }
-    if (row && !K.canAdd(row.it.k === 'eq' ? row.it : { k: row.it.k, n: 1 })) { K.log('行囊滿了。', 'bad'); K.emit(); return false; }
+    let row = null, idx = -1, frow = null, sl = 0;
+    if (who) {
+      const why = F ? F.stealWhy(who.key, who.rk) : D.FOLK.STR.noTown; if (why) { K.log(why, 'bad'); K.emit(); return false; }
+      frow = F.bag(who.key).find((r) => r.rk === who.rk); sl = F.slot();
+      if (frow.rk !== 'purse' && !K.canAdd({ k: frow.k, n: frow.n })) { K.log('行囊滿了。', 'bad'); K.emit(); return false; }
+    } else {
+      if (!(s.scene === 'town' && canStealShop(B) && G.isOpen(bid))) return false;
+      if (shelfShut(bid)) { K.log(STR.dis.shelf, 'bad'); K.emit(); return false; }
+      const o = stealRows().find((x) => x.i === +target); if (!o) { K.log(tx(STR.dis.cheap, { max: C.STEAL.maxPrice }), 'bad'); K.emit(); return false; } row = o.row; idx = o.i;
+      if (!K.canAdd(row.it.k === 'eq' ? row.it : { k: row.it.k, n: 1 })) { K.log('行囊滿了。', 'bad'); K.emit(); return false; }
+    }
     const drugged = !!wantDrug && takeDrug();
-    if (target === 'street') X().stole[stealKey()] = wday();
+    if (who) { const x = X(), w = wday(); Object.keys(x.stole).forEach((k) => { if (k.indexOf('f:') === 0 && x.stole[k] !== w) delete x.stole[k]; }); x.stole['f:' + who.key] = w; }   // 每人每天一次（成功、失敗都算）
     K.passTime(C.STEAL.hours, { fat: 2 }); if (s.dead) return K.commit(); // 下手、等時機：半小時（規格沒寫，取值）
-    const ok = K.rnd() < stealP(drugged);
+    const ok = K.rnd() < (who ? Math.min(D.FOLK.P_CAP, stealP(drugged) * F.pMul(who.key)) : stealP(drugged));
     let what = '';
     if (ok) {
       if (row) {
@@ -350,12 +358,17 @@ window.SHL_BLACK = (function () {
         if (row.it.k === 'eq') { it = row.it; it.eq.mark = mark; G.shopRows().splice(idx, 1); }
         else { it = { k: row.it.k, n: 1, mark }; if (D.ITEMS[it.k].grade) it.q = D.ITEMS[it.k].grade; row.stock--; if (row.stock <= 0) G.shopRows().splice(idx, 1); }
         K.addItem(it); what = G.itemName(it);
-      } else { const n = Math.round(K.ri(C.STEAL.street[0], C.STEAL.street[1]) * purseMul(s.loc)); s.silver += n; what = '一個錢袋（' + n + ' 兩）'; }
+      } else if (frow.rk === 'purse') { s.silver += frow.silver; what = '一個錢袋（' + frow.silver + ' 兩）'; }
+      else {   // 平民身上的東西：照偷店鋪得手那一段「不是天星、不是官家」的標法（star、steal）
+        const it = { k: frow.k, n: frow.n, mark: { o: 'star', day: wday(), c: 'steal' } }; if (D.ITEMS[it.k].grade) it.q = D.ITEMS[it.k].grade;
+        K.addItem(it); what = G.itemName(it) + (it.n > 1 ? ' ×' + it.n : '');
+      }
+      if (who) F.take(who.key, who.rk, sl);
       K.gainProf('tou', 5, 20);
       K.log(tx(STR.stole, { what }), 'bad');
     } else K.log(STR.stoleFail, 'bad');
     // v2 前置（?art=3e）：改用 K.crimeU 的世界擲骰（罪名＋目標＋第幾次），照樣先抽掉一個 S.rng（後面的擲骰序列跟原本一樣）；公式不變
-    const det = !ok || (K.v2 ? (K.rnd(), K.crimeU('steal', stealKey(), 1)[0]) : K.rnd()) < L.pDetect({ loc: s.loc, stealOk: true }) * (drugged ? C.STEAL.drugDetect : 1);
+    const det = !ok || (K.v2 ? (K.rnd(), K.crimeU('steal', stealKey(), 1)[0]) : K.rnd()) < L.pDetect({ loc: s.loc, stealOk: true }) * (drugged ? C.STEAL.drugDetect : 1) * (who ? F.dMul(who.key) : 1);
     if (det) {
       if (bid) shelfClose(bid);   // UIC-T1：被發現＝這家今天收架（加派仍是 stealAfter 的事件，偵測公式不加倍率）
       // 善惡照偷竊（輕惡）只在被發現時算（mumi 12:55／Q-STEAL C：沒被發現不扣善惡）；通緝不在這裡加，被發現時走盤查（說服、賄賂、逃跑、動手、認罪）
@@ -365,7 +378,7 @@ window.SHL_BLACK = (function () {
       if ((jur === 'wang' || jur === 'jun') && LD.CHARGES.steal[jur]) { K.log(STR.seen, 'bad'); L.openCheck(s.loc, jur, [{ id: 'steal' }], { title: STR.caughtTitle, then: 'enter' }); }
       else K.log(STR.seenNoLaw, 'bad');
     } else TM.emit('law.deed', { id: 'steal', seen: false, dk: 0, loc: s.loc, bld: bid || null, road: null, victim: null });   // mumi 13:40：沒被發現＝不叫 L.act（善惡不扣）；照發 law.deed 但 seen:false——favor.js 只算 seen（好感不扣），evil.js 誓約／世界計數不看 seen（照算）
-    TM.emit('black.steal', { bid: bid || null, ok, det, drug: drugged }); // DEV-NPC-B1：偷店被看見，店的現任記仇；DEV-GUIDE-c：drug（下藥再偷，門路 yi_xia）
+    TM.emit('black.steal', { bid: bid || null, ok, det, drug: drugged, who: who ? who.key : null }); // DEV-NPC-B1：偷店被看見，店的現任記仇；DEV-GUIDE-c：drug（下藥再偷，門路 yi_xia）；DEV-FOLK：who＝下手的對象
     stealAfter(s.loc, ok, det); // DEV-DARK-b：治安脈衝、鎮衙加派
     s.overlay = null; drugOn = false;
     K.commit(); return { ok, det, drugged };
@@ -560,8 +573,8 @@ window.SHL_BLACK = (function () {
     let h = '';
     if (st.loc === 'duyin') h += sb('alley', STR.houxiang, STR.houxiangNote);
     if (C.STEAL.towns.includes(st.loc)) {
-      const done = stealDone();
-      h += sb('pick', STR.pick + ' ' + pct(stealP(false)) + '%', done ? STR.stoleDone : STR.pickNote, done);
+      const done = !(window.SHL_TOWNSFOLK && window.SHL_TOWNSFOLK.anyPurse());   // DEV-FOLK：街上每個人每天一次；這顆鈕找一個還沒下過手的路人
+      h += sb('pick', STR.pick + ' ' + pct(stealP(false)) + '%', done ? D.FOLK.STR.noPurse : D.FOLK.STR.pickNote, done);
       if (drugN() && !done) h += sb('pickDrug', STR.pickDrug, STR.pickDrugNote);
     }
     return h ? '<div style="position:absolute;right:96px;top:6px;display:flex;gap:4px;z-index:5" data-testid="black-acts">' + h + '</div>' : '';
@@ -620,8 +633,9 @@ window.SHL_BLACK = (function () {
     return h + '</div></div>';
   }
   function uiAct(v) {
-    const [a, b] = String(v).split(':');
+    const [a, b, c] = String(v).split(':');
     switch (a) {
+      case 'folk': return steal({ key: b, rk: c }, drugOn); // DEV-FOLK：對話面板背包那一列的「偷」
       case 'alley': return toAlley();
       case 'street': return toStreet();
       case 'pick': return steal('street', false);
@@ -658,7 +672,7 @@ window.SHL_BLACK = (function () {
     C, X, AMB, markOf, dirty, isDark, isContra, cargo, mkItem, loot, countMark, takeMark, seizeContra, baseVal, settle, tierOf,
     buysHere, capQty, beforeSell, afterSell, darkPrice, shelfShut, shelfClose, stealWhy, addRep, peddlerSold, depart, arrive, toMap, enterBld, noSale, checkP, stealP, steal, ambush, openAmb, choose,
     jailBtn, jailEscape, washIn, washOut, buyRecipe, payH, job, fixBlack, expose, returnTags, askYanlu, scout, toAlley, toStreet, unlockYanlu, rule,
-    townHtml, bldBtn, wildHtml, overlayHtml, uiAct, drug, lastP: null,
+    townHtml, bldBtn, wildHtml, overlayHtml, uiAct, drug, lastP: null, drugN, drugOn: () => drugOn, // DEV-FOLK：對話面板背包那一段的「下藥」切換
   };
   G._attachBlack(api);
   return api;

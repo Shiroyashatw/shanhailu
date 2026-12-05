@@ -59,7 +59,10 @@ const PRE = 'const G = window.SHL, D = window.SHL_DATA, K = G._k, N = window.SHL
   + 'const setTemper = (p, t) => { for (let f = 1; f < 5000; f++) { p.face = f; if (N.temper(p) === t) return true; } return false; };'
   + 'const setAge = (p, a) => { p.born = day() - a * 120; };'
   + 'const actsOf = (who, bid) => PPL.acts(who, bid ? { where: "bld", bid } : { where: "street" });'
-  + 'const snap = (keepEv, noEq) => { K.commit(); const s = JSON.parse(JSON.stringify(G.state)); ["say", "log", "street", "meta", "scene", "townTab", "trade"].concat(keepEv ? [] : ["event"]).forEach((k) => delete s[k]); if (noEq) Object.keys(s.listed || {}).forEach((b) => { s.listed[b] = s.listed[b].filter((r) => r.it.k !== "eq"); }); return JSON.stringify(s) + "|" + localStorage.getItem(G.SAVE_KEY + ".people"); };';
+  + 'const snap = (keepEv, noEq, noFolk) => { K.commit(); const s = JSON.parse(JSON.stringify(G.state)); ["say", "log", "street", "meta", "scene", "townTab", "trade"].concat(keepEv ? [] : ["event"]).forEach((k) => delete s[k]); if (noEq) Object.keys(s.listed || {}).forEach((b) => { s.listed[b] = s.listed[b].filter((r) => r.it.k !== "eq"); });'
+  // DEV-FOLK：街上的人都有名有姓（巡邏兵、孩子、早市的客人補成居民）、S.folk 記當天的名單與拿走的東西：去掉這幾份（S.folk、孩子 ch、人名冊與人口帳、職位與人事紀事；人事只留關係 rel）比其餘的：多補了人，之後頂缺的新人序號跟著變（告發那一項頂上來的是另一個人）
+  + ' if (noFolk) { delete s.folk; delete s.ch; if (s.world) { delete s.world.people; s.world.np = { rel: s.world.np.rel }; delete s.world.chron; } return JSON.stringify(s); }'
+  + ' return JSON.stringify(s) + "|" + localStorage.getItem(G.SAVE_KEY + ".people"); };';
 const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
 const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
 // 兩份狀態第一個不一樣的地方（前後各 80 字）
@@ -171,7 +174,7 @@ async function open(browser, base, qs, fx) {
   const b1 = await ev(page, `const d = q('talk-panel'); if (!d) return null; const r = d.getBoundingClientRect(), body = document.querySelector('.bpbody').getBoundingClientRect();
     return { name: d.querySelector('.sname b').textContent, sub: d.querySelector('.sname').textContent, grps: grps(), items: panelIds(), acts: ids(actsOf('np_baizhu', 'hy_apoth')), cover: Math.abs(r.top - body.top) <= 3 && r.bottom >= body.bottom - 3, tab: S.townTab, keys: d.querySelector('.tki').getAttribute('data-n') };`);
   check('[7.3] 建築裡點立繪＝對話面板（蓋在建築主體上）：藥師、名字、年紀', b1 && b1.cover && b1.tab === 'hy_apoth' && /藥師/.test(b1.name) && /歲/.test(b1.sub), b1);
-  check('[7.3] 建築裡的分組：說話、交易、人情（照順序）；項目＝SHL_PPL.acts；項目有 1–9 的鍵號', b1 && b1.grps.join() === 'talk,trade,favor' && JSON.stringify(b1.items) === JSON.stringify(b1.acts) && b1.keys === '1', b1);
+  check('[7.3] 建築裡的分組：背包（DEV-FOLK）、說話、交易、人情（照順序）；項目＝SHL_PPL.acts；項目有 1–9 的鍵號', b1 && b1.grps.join() === 'bag,talk,trade,favor' && JSON.stringify(b1.items) === JSON.stringify(b1.acts) && b1.keys === '1', b1);
   check('[7.3] 建築裡的面板每一顆鈕都點得到', !(await ev(page, cov)).length, await ev(page, cov));
   await shot(page, 'devui2c-02-bld-apoth-face.jpg');
   await click(page, 'talk-shop');
@@ -248,25 +251,26 @@ async function open(browser, base, qs, fx) {
   // redoA1-6：拿掉說書人、乞兒（兩個職位與坐位子的人）後，存檔與人名冊整個變了，指紋（整個 state＋名冊的雜湊）全部不同；
   //   舊對話框在 UI2-f 已拿掉、無法再算一次，期望值改成本版（舊值 b1efe9b9／94f1e2a6／c7c4cd32／4f0f78ca／759bd3e5）重錄，只防之後的回歸
   // layout80 (F1)：S.listed 多記裝備列（同店轉賣上限也套裝備），整個 state 的指紋跟著變；拿掉 listed 裡的裝備列＝跟 redoA1-6 的舊值逐位一樣（證明只差這一項），整份另記 layout80 新值
+  // DEV-FOLK：want＝去掉 S.folk、人名冊等（見 snap 的 noFolk）在改之前（5464d69）量的值；want80＝本版整份重錄（舊值 927c2758／2868d921／874cfb38／129228fb／558a99b8、layout80 52c4a1d8／ac438db5／530b6dc8／19c03177／390354f4）
   const same = async (name, setup, a, want, keepEv, want80) => {
     await ui(pA, setup);
     for (const s of a) { if (typeof s === 'string') await click(pA, s); else await ui(pA, s.js); }
-    const fp0 = HREC(await ev(pA, `return snap(${!!keepEv}, true);`)), fp = HREC(await ev(pA, `return snap(${!!keepEv});`));
-    check('[驗收 4] 結算指紋（redoA1-6 重錄 ' + want + '；去掉 listed 裝備列）不變：' + name, fp0 === want, fp0);
-    check('[驗收 4] 結算指紋（layout80 整份 ' + want80 + '）：' + name, fp === want80, fp);
+    const fp0 = HREC(await ev(pA, `return snap(${!!keepEv}, true, true);`)), fp = HREC(await ev(pA, `return snap(${!!keepEv});`));
+    check('[驗收 4] 結算指紋（DEV-FOLK：去掉 listed 裝備列、S.folk、孩子、人名冊、人口帳、職位與紀事；改之前 5464d69 量的 ' + want + '）不變：' + name, fp0 === want, fp0);
+    check('[驗收 4] 結算指紋（DEV-FOLK 整份重錄 ' + want80 + '）：' + name, fp === want80, fp);
     await ui(pA, `S.event = null; S.scene = 'town'; G.streetClose(); TK.act('close'); G.setTab(null)`);
   };
   await ui(pA, `at('huiyao', 3, 18)`); await click(pA, 'npc-np_miner'); await ui(pA, `G.streetClose()`); // 先打一次招呼（會擲骰；記指紋時兩頁都做了這一步）
-  await same('說話（街上點老礦工、點閒談）', `at('huiyao', 3, 18)`, ['npc-np_miner', 'btn-talk'], '927c2758:58207', false, '52c4a1d8:63179');
+  await same('說話（街上點老礦工、點閒談）', `at('huiyao', 3, 18)`, ['npc-np_miner', 'btn-talk'], '349335ab:29265', false, 'de2dbe94:63582');
   // redoA1-6：「打聽（乞兒、給一文錢）」只有乞兒有，乞兒拿掉了：街上點不到他、也沒有一文錢的鈕
   await ui(pA, `at('huiyao', 3, 18)`);
   check('[驗收 4] 沒有乞兒：灰窯街上沒有 npc-np_aman、沒有 btn-cheap-rumor', await ev(pA, `return !q('npc-np_aman') && !q('btn-cheap-rumor') && !!q('npc-np_miner');`));
-  await same('人情（打點・送小禮；舊的在事件畫面）', `at('huiyao', 4, 10); G.setTab('hy_apoth')`, ['b2-open', 'ev-b2:gift:small'], '2868d921:58375', false, 'ac438db5:63347');
-  await same('人情（還帳 rel-repay）', `const p = H('np_baizhu'); N._rel.X(true).credit[p.pid] = { n: 5, due: day() + 3 }; at('huiyao', 4, 11); G.setTab('hy_apoth')`, ['btn-talk', 'rel-repay'], '874cfb38:58461', false, '530b6dc8:63433');
-  await same('下手的入口（街上點老礦工、點下手：開同一個選單）', `at('huiyao', 4, 18.5)`, ['npc-np_miner', 'hand-act'], '129228fb:58933', true, '19c03177:63905');
+  await same('人情（打點・送小禮；舊的在事件畫面）', `at('huiyao', 4, 10); G.setTab('hy_apoth')`, ['b2-open', 'ev-b2:gift:small'], 'c980f53f:29317', false, '1bbcfcef:63750');
+  await same('人情（還帳 rel-repay）', `const p = H('np_baizhu'); N._rel.X(true).credit[p.pid] = { n: 5, due: day() + 3 }; at('huiyao', 4, 11); G.setTab('hy_apoth')`, ['btn-talk', 'rel-repay'], '95411e4c:29403', false, '7e752ad5:63836');
+  await same('下手的入口（街上點老礦工、點下手：開同一個選單）', `at('huiyao', 4, 18.5)`, ['npc-np_miner', 'hand-act'], 'c7bf2337:29875', true, '4680cdec:64308');
   const xp = await ev(pA, `const p = H('np_qian'); return p.pid;`);
   const exposeSetup = `const p = H('np_qian'); setTemper(p, 'tan'); N.relSet(p, (r) => { r[4] |= D.REL.FLAG.dirt; }, 'test', { quiet: true }); setRl(H('np_jia'), 15); at('duyin', 6, 10); G.setTab('dy_market'); wAs({ 'npcb2:expose': 0, 'npcb2:exposeTo': 0 })`;
-  await same('告發（天星關市告發分號掌櫃）', exposeSetup, ['b2-open', 'ev-b2:expose:' + xp], '558a99b8:61322', false, '390354f4:66294');
+  await same('告發（天星關市告發分號掌櫃）', exposeSetup, ['b2-open', 'ev-b2:expose:' + xp], '273866ae:29736', false, '8e3b534f:66708');
   await ui(pA, 'wReset()');
   // 交易入口：從對話切到買賣子頁＝首頁點買賣卡
   await ui(pA, `at('huiyao', 7, 10); G.setTab('hy_apoth'); TK.open()`);
@@ -311,8 +315,9 @@ async function open(browser, base, qs, fx) {
   const fold0 = { pick: await hit(pw, 'black-pick'), btn: await hit(pw, 'o3-acts') };
   const wk = await wkAt(pw);
   if (wk) await pw.mouse.click(wk.x, wk.y);
-  const wm = await ev(pw, `const m = q('o3-menu'); return m && { for: m.getAttribute('data-for'), items: Array.from(m.querySelectorAll('button')).map((b) => [b.getAttribute('data-testid'), b.innerText]), acts: PPL.acts('walker', { where: 'scene' }).map((x) => x.tid), pick: q('black-pick').textContent };`);
-  check('[7.4] art=3 點路人：小選單＝SHL_PPL.acts("walker")（扒錢袋的字照原本的鈕）', !!wk && wm && wm.for === 'walker' && wm.items.map((x) => x[0]).join() === wm.acts.map((t) => 'o3m-' + t.replace(/^(black|hand)-/, '')).join() && wm.items.some((x) => x[0] === 'o3m-pick' && x[1] === wm.pick), { wk, wm });
+  // DEV-FOLK：路人是有名字的人：小選單照有名字的人（名字一行、每組最前面一項、「更多…」開他的對話面板）；扒錢袋改在面板的背包裡偷錢袋
+  const wm = await ev(pw, `const m = q('o3-menu'); return m && { for: m.getAttribute('data-for'), name: (m.querySelector('.o3mh') || {}).textContent, items: Array.from(m.querySelectorAll('button')).map((b) => [b.getAttribute('data-testid'), b.innerText]) };`);
+  check('[7.4] art=3 點路人（DEV-FOLK 改）：小選單寫他的姓名與身分，第一項「搭話」、最後「更多…」', !!wk && wm && wm.for === 'walker' && /・|^巡邏兵　/.test(wm.name || '') && wm.items[0][0] === 'o3m-folk-talk' && wm.items[wm.items.length - 1][0] === 'o3m-more', { wk, wm });
   await shot(pw, 'devui2c-11-s3-walker-menu.jpg');
   await pw.keyboard.press('Escape');
   check('[7.5] art=3：右上「扒錢袋」「對路人下手」收進右上角的鍵盤小鈕（平常看不到）', !fold0.pick && fold0.btn, fold0);
@@ -325,10 +330,10 @@ async function open(browser, base, qs, fx) {
   const pC = await open(browser, base, '&art=3'), pD = await open(browser, base, '&art=3'); pages.push(pC, pD);
   await s3Ready(pC); await s3Ready(pD);
   await ui(pC, `at('huiyao', 3, 10)`); await ui(pD, `at('huiyao', 3, 10)`); await pC.waitForTimeout(400);
-  const wk2 = await wkAt(pC); if (wk2) { await pC.mouse.click(wk2.x, wk2.y); await click(pC, 'o3m-pick'); }
+  const wk2 = await ev(pC, `const t = window.SHL_TOWNSFOLK.anyPurse(); if (t) window.SHL_TOWNSFOLK.open(t.key); return t;`); if (wk2) { await pC.waitForSelector('[data-testid=street-dialog]'); await click(pC, 'bag-steal-purse'); }   // DEV-FOLK：從那個人的面板偷錢袋
   await click(pD, 'o3-acts'); await click(pD, 'black-pick');
   const sc = await ev(pC, `return snap();`), sd = await ev(pD, `return snap();`);
-  check('[驗收 8] 扒錢袋：從路人的小選單做，結算跟點原本那顆鈕（black-pick）一樣', !!wk2 && sc === sd, sc === sd ? '' : [sc.slice(0, 200), sd.slice(0, 200)]);
+  check('[驗收 8] 扒錢袋：從路人的面板偷錢袋（DEV-FOLK 改），結算跟點原本那顆鈕（black-pick）一樣', !!wk2 && sc === sd, sc === sd ? '' : [sc.slice(0, 200), sd.slice(0, 200)]);
   await pC.close(); await pD.close();
 
   // 走動中的人：點了選單跟著他，選了才走過去、結算

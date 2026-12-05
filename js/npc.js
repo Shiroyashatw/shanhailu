@@ -537,8 +537,8 @@ window.SHL_NPC = (function () {
   function canSign(npc) { const s = seatOf(npc); return !(s && !s.fixed && S() && W().np && NP().seats[s.id].act); }
   function fresh(npc) { const s = seatOf(npc); if (!s || s.fixed || !S() || !W().np) return false; const st = NP().seats[s.id]; return !!st.p && st.since > 0 && today() - st.since < C.FRESH_DAYS; }
   // 臉：開局那一位用既有頭像；後來的人用既有的路人圖（不畫新圖），依外貌傾向與年紀
-  function faceId(npc) {
-    const p = holderOf(npc); if (!p || p.og) return npc;
+  function faceId(npc) {   // DEV-FOLK：也收人的記錄（街上的居民，沒有 np_* id）
+    const rec = !!npc && typeof npc === 'object', p = rec ? npc : holderOf(npc); if (!p || (p.og && !rec)) return npc;
     if (isKid(p)) return 'fig_child';
     return ageOf(p) >= 55 ? 'fig_elder' : p.pres === 'f' ? 'fig_woman' : p.smell === 'soldier' ? 'fig_soldier' : 'fig_man';
   }

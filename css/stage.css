@@ -276,7 +276,7 @@
 .bpbody.lci .isost { background: #1b1d22; border-top: 1px solid var(--line-soft); }
 .bpbody.lci .bpinfo { left: auto; right: 0; width: 300px; border-top: 0; border-left: 1px solid var(--line-soft); background: rgba(19, 18, 16, .88); -webkit-mask-image: none; mask-image: none; }   /* 底下是場景：整欄不淡出（寫不下的行 ui_bp.js after 會拿掉） */
 /* DEV-ART4-in：在屋裡自己走（面板收著）：卡片、說明藏起來，室內佔滿；跟掌櫃說話才打開面板首頁，右下一顆「回到店裡」 */
-.bpbody.isoroam > :not(.isost):not(.isonames):not(.o3menu):not(.bpkeys) { display: none; }
+.bpbody.isoroam > :not(.isost):not(.isonames):not(.o3menu) { display: none; }   /* 按鍵提示那一行也收起來（屋裡走路時數字鍵不開卡） */
 .bpbody .isoback { position: absolute; right: 0; bottom: 0; z-index: 2; height: 20px; padding: 0 8px; font-size: 11px; }
 .bpbody .isoback small { margin-left: 6px; color: var(--ink-3); }
 .lci .isosay { max-width: 280px; padding: 6px 10px; font-family: var(--serif); font-size: 13px; line-height: 20px; color: #1e1b17; white-space: normal; }

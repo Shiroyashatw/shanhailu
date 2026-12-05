@@ -215,9 +215,9 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   check('[3.3] 「搶他」「綁他」的事件（SPEC-EVIL 之後發）：仇 +3、設成 6；對不存在的人不出錯', e7.a === 3 && e7.b === 6 && e7.fam === 0, e7);
 
   // ================= 3.2 來源抽查 =================
-  const s1 = await ev(page, `const pids0 = new Set(Object.keys(P())); let hit = null;
+  const s1 = await ev(page, `const pids0 = new Set(Object.keys(P())); let hit = null; const kw0 = K.wrnd; K.wrnd = (t, a, i) => (/^kid:heal/.test(t) ? 1 : kw0(t, a, i));   // DEV-FOLK：街上的人多了，同一擲可能也治到他家孩子（孩子那份 +5 另算）；這裡只看大人那份
     for (let i = 0; i < 40 && !hit; i++) { const n0 = Object.keys(P()).length; TM.emit('heal.cured', { patient: { entry: 'hy_apoth', day: day(), i, severe: i % 2 === 1 } }); if (Object.keys(P()).length > n0) hit = { i, p: Object.values(P()).find((p) => !pids0.has(String(p.pid))) }; }
-    const h = hit && rl(hit.p);
+    K.wrnd = kw0; const h = hit && rl(hit.p);
     G._k.gameEvent('dyn.saved', { key: 'ev_bonepicker', dest: 'huiyao' }); const sv = Object.values(P()).filter((p) => p.rl && (p.rl[4] & C.FLAG.saved))[0];
     toDay(day() + 1, 9); const q = H('np_zhou'); setRl(q, 0); town('huiyao'); TM.emit('quest.claimed', { loc: 'huiyao', giver: null }); TM.emit('quest.claimed', { loc: 'huiyao', giver: null }); TM.emit('quest.claimed', { loc: 'huiyao', giver: null });
     return { heal: hit && { i: hit.i, fam: h.fam, qing: h.qing }, save: sv && { fam: sv.rl[0], qing: sv.rl[1], tie: sv.tie }, quest: rl(q), personal: window.SHL_FAVOR.personal(q.pid) };`);

@@ -358,6 +358,7 @@ window.SHL_BP = (function () {
     const B = G.bld(), list = entries(S, B), s = cur(S, list);
     if (ev.key === 'Escape') { ev.preventDefault(); if (s && !single(list, s)) go(null); else G.setTab(null); return true; }
     if (ev.key === 't' || ev.key === 'T') { if (W('SHL_TALK')) W('SHL_TALK').open(); G.talk(B.npc); return true; }
+    if (!s && /^[1-6]$/.test(ev.key) && W('SHL_ISO') && W('SHL_ISO').roam()) return false;   // 斜視角屋裡自己走：卡片收著，數字鍵不開
     if (!s && /^[1-6]$/.test(ev.key)) { const e = list[+ev.key - 1]; if (e && !cardOff(S, e)) { ev.preventDefault(); go(e.id); } return true; }
     return false;
   }

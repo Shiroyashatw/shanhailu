@@ -165,3 +165,40 @@ const f2 = (x) => (x === null || x === undefined || !isFinite(x) ? '—' : Math.
     const fz = D.WILD.LOCS.fuzhao.flag; console.log('腐骨沼三級一輪：神骨碎片 ' + fz.win[0][1] * 3 + ' 件（行情 ' + D.PRICES.huiyao.bone_relic + '–' + D.PRICES.duyin.bone_relic + ' 兩）＋沼鐵 ' + fz.win[1][1] * 3 + ' 件。');
   }
 }
+
+// ---------- 第 6 部分：DEV-FOLK 街上每個人每天能下手一次：一條街一天全部得手的期望總值 vs. 舊的「扒一次錢袋」 ----------
+// 人：街上的路人（G.crowd 的 anon；職業照 D.NPC.TOWN_SMELL 抽）＋巡邏兵（兵丁）；性情八種平均抽；成功率＝現有 stealP（神 10、偷 0）× 性情係數（上限 P_CAP）。
+// 一個人的價值＝背包裡最值錢的那一列（錢袋＝銀兩；東西＝那個鎮的行情 × 數量，贓物實際賣得更少，這裡從寬）。
+// 兩個數：「遇到就下手」＝四個時段平均；「挑時段」＝挑他最肥的那個時段。上限＝舊規則扒一次錢袋的期望 × 2.5。
+{
+  const { G } = A.fresh(1205); const S = G.state, D = window.SHL_DATA;
+  ['folk_data.js', 'folk.js'].forEach((f) => { const p = require('path').join(__dirname, '../js', f); delete require.cache[require.resolve(p)]; require(p); });
+  const FO = window.SHL_TOWNSFOLK, F = D.FOLK, BK = window.SHL_BLACK;
+  if (FO && BK) {
+    const NPCD = { TOWN_SMELL: { huiyao: [5, 10, 35, 10, 15, 25], duyin: [5, 10, 5, 30, 30, 20] }, SMELLS: ['hunter', 'herb', 'miner', 'soldier', 'trader', 'drifter'] };   // 同 js/npc_data.js（這支不載人事系統）
+    const p0 = BK.stealP(false), DAYS = 120;
+    console.log('\n## DEV-FOLK 一條街一天全部得手的期望總值（' + DAYS + ' 天平均；成功率基準 ' + Math.round(p0 * 100) + '%）\n');
+    console.log('| 鎮 | 街上的人（路人＋巡邏） | 舊：扒一次錢袋的期望 | 上限（×2.5） | 遇到就下手 | 挑時段 | 結果 |'); console.log('| --- | --- | --- | --- | --- | --- | --- |');
+    ['huiyao', 'duyin'].forEach((tid) => {
+      const c = G.crowd(tid), pk = D.PLACES[tid].price, w = NPCD.TOWN_SMELL[tid], tot = w.reduce((a, b) => a + b, 0);
+      const T = S.world.towns[tid], [b0, lo, hi] = BK.C.STEAL.streetP, pm = Math.max(lo, Math.min(hi, T.P / b0));
+      const old = p0 * (BK.C.STEAL.street[0] + BK.C.STEAL.street[1]) / 2 * pm, cap = old * 2.5;
+      const val = (r) => (r.rk === 'purse' ? r.silver : (D.PRICES[pk][r.k] || 0) * r.n);
+      let sAvg = 0, sBest = 0;
+      for (let d = 0; d < DAYS; d++) {
+        const n = c.anon + c.patrol;
+        for (let i = 0; i < n; i++) {
+          const u = K0(d, i), jobU = u * tot; let acc = 0, job = 'drifter';
+          if (i >= c.anon) job = 'soldier'; else for (let j = 0; j < 6; j++) { acc += w[j]; if (jobU < acc) { job = NPCD.SMELLS[j]; break; } }
+          const temper = F.TEMPERS[Math.floor(K0(d, i + 50) * 8)], o = { key: 'p' + (d * 100 + i), job, temper, kid: false };
+          const p = Math.min(F.P_CAP, p0 * ((F.MUL[temper] || {}).p || 1));
+          const vs = [0, 1, 2, 3].map((ph) => { S.t = d * 1440 + [360, 720, 1080, 1260][ph]; const rows = FO.rawBag(o, FO.slot()); return rows.length ? Math.max(...rows.map(val)) : 0; });
+          sAvg += p * vs.reduce((a, b) => a + b, 0) / 4; sBest += p * Math.max(...vs);
+        }
+      }
+      const a = sAvg / DAYS, bst = sBest / DAYS;
+      console.log('| ' + D.NODES[tid].name + ' | ' + c.anon + '＋' + c.patrol + ' | ' + f2(old) + ' | ' + f2(cap) + ' | ' + f2(a) + '（' + f2(a / old) + ' 倍） | ' + f2(bst) + '（' + f2(bst / old) + ' 倍） | ' + (bst <= cap ? '通過' : a <= cap ? '遇到就下手通過、挑時段超過' : '超過') + ' |');
+    });
+  }
+  function K0(d, i) { return G._k.wrnd('audit:folk', d, i); }
+}

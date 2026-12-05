@@ -104,14 +104,15 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
 
   // ================= [驗收 2] 實體化與種子重現 =================
   await fresh();
-  const a2a = await ev(page, `const before = Object.values(P()).filter((p) => p.status === 'res').length;
+  const a2a = await ev(page, `const before = Object.values(P()).filter((p) => p.status === 'res').length, FO = window.SHL_TOWNSFOLK, sc0 = FO ? FO.scene() : { walk: [], pat: [] }, shown = new Set(sc0.walk.concat(sc0.pat)).size;
     const seats = Object.keys(D.SEATS).filter((id) => !D.SEATS[id].fixed).map((id) => full(P()[seatSt(id).p]));
     town('duyin'); const sc = T.np().scene;
     const res = sc.pids.map((id) => { const p = P()[id]; return [p.k, full(p), p.face, p.traits.join(), p.born]; });
     K.commit();
     const raw = JSON.parse(localStorage.getItem(G.SAVE_KEY + '.people'));
-    return { before, seats, res, inSave: raw.list.filter((o) => o.st === 2).length, lat: T.latCount('duyin'), core: !JSON.parse(localStorage.getItem(G.SAVE_KEY)).state.world.people };`);
-  check('[驗收 2] 開局只有在任者實體化（居民 0 人在存檔）；進渡陰關放路人才從 latent 取序號寫進存檔', a2a.before === 0 && a2a.res.length > 0 && a2a.inSave === a2a.res.length && a2a.core, { before: a2a.before, walkers: a2a.res.length, inSave: a2a.inSave });
+    return { before, shown, after: Object.values(P()).filter((p) => p.status === 'res').length, seats, res, inSave: raw.list.filter((o) => o.st === 2).length, lat: T.latCount('duyin'), core: !JSON.parse(localStorage.getItem(G.SAVE_KEY)).state.world.people };`);
+  // DEV-FOLK：街上每個人都有名有姓，開局那個鎮街上的人（路人、巡邏兵）也實體化；其餘照舊
+  check('[驗收 2] 開局只有在任者與開局那個鎮街上的人實體化；進渡陰關放路人才從 latent 取序號寫進存檔', a2a.before === a2a.shown && a2a.res.length > 0 && a2a.inSave >= a2a.before + a2a.res.length && a2a.core, { before: a2a.before, shown: a2a.shown, walkers: a2a.res.length, inSave: a2a.inSave, after: a2a.after });
   await fresh();
   const a2b = await ev(page, `const seats = Object.keys(D.SEATS).filter((id) => !D.SEATS[id].fixed).map((id) => full(P()[seatSt(id).p]));
     town('duyin'); const sc = T.np().scene; return { seats, res: sc.pids.map((id) => { const p = P()[id]; return [p.k, full(p), p.face, p.traits.join(), p.born]; }) };`);

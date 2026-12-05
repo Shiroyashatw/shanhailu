@@ -1,6 +1,7 @@
 /* DEV-UI2-c 對話面板（js/ui_talk.js；SPEC-UI2 7.3）：建築裡蓋在主體上（138–636），街上蓋在場景下半；
  * 上：立繪、名字與身分、他說的話、右邊關係欄；下：五組（說話、打聽、交易、人情、下手）的選項，不能做的反灰寫原因。 */
-.sdlg.tkp { left: 6px; top: auto; bottom: 4px; width: 784px; height: auto; max-height: 302px; display: flex; flex-direction: column; padding: 0; z-index: 7; background: #131210; }
+.sdlg.tkp { left: 6px; top: auto; bottom: 4px; width: 784px; height: auto; max-height: 332px; display: flex; flex-direction: column; padding: 0; z-index: 7; background: #131210; }
+/* DEV-FOLK：多了外貌性情一行、背包一列，街上的面板最高 302 → 332 */
 .sdlg.tkp.inbld { top: 138px; bottom: auto; height: 498px; max-height: none; }
 .sdlg.tkp.up { bottom: auto; } /* DEV-UI2-f：蓋到點的那個人時挪到他頭頂上方（top 由 ui_talk.js 量了寫上） */
 /* DEV-UI2-f：街上的面板縮矮一點（立繪、說的話、選項、底列），少蓋一點街 */
@@ -44,6 +45,17 @@
 .btn.tki.dis { opacity: .55; border-style: dashed; cursor: not-allowed; }
 .btn.tki small.red { color: var(--red); opacity: 1; }
 .btn.tki[data-n]::before { content: attr(data-n); position: absolute; left: 6px; top: 3px; font-size: 10px; font-weight: 400; color: var(--ink-3); } /* 鍵號用 CSS 畫，不進按鈕的字 */
+/* DEV-FOLK：外貌、性情一行；背包一列一樣（名稱＋「偷」），不能偷的原因寫一次在最後 */
+.tkfolk { margin: 0 0 6px; font-size: 12px; line-height: 17px; color: var(--ink); }
+.tkfolk span { margin: 0 6px 0 0; color: var(--ink-3); }
+.tkfolk span + b, .tkfolk b { font-weight: 400; }
+.tkfolk span:nth-of-type(2) { margin-left: 18px; }
+.tkbag { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 4px 0 8px; border: 1px solid var(--line-soft); font-size: 13px; color: var(--ink); white-space: nowrap; }
+.btn.tkst { height: 24px; padding: 0 10px; font-size: 12px; }
+.btn.tkst.dis { opacity: .55; border-style: dashed; cursor: not-allowed; }
+.tkbnone { padding-top: 7px; font-size: 12px; color: var(--ink-3); }
+.tkbwhy { align-self: center; font-size: 11px; }
+.tkbwhy.red { color: var(--red); }
 .tkfoot2 { flex: none; height: 36px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; border-top: 1px solid var(--line-soft); }
 .tkfoot2 .btn { height: 26px; }
 .tkfoot2 .btn small { margin-left: 6px; font-size: 10px; opacity: .7; }

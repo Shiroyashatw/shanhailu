@@ -397,7 +397,7 @@
         if (!e._w3) return; e._m3 = e._w3;
         const ic = e.querySelector('.px'), kid = e.classList.contains('kid') || /ic-fig_child/.test(ic ? ic.className : '');
         if (kid) { if (e.classList.contains('kid')) tag(e, 'walker', 'kid', false); return; }   // 孩子：照舊（只有照顧類的動作），不給下手的選單
-        if (!menuOn || e.classList.contains('patrol')) return;
+        if (!menuOn && !e.getAttribute('data-who')) return;   // DEV-FOLK：路人、巡邏兵都是有名字的人（data-who），一律有選單
         tag(e, 'walker', 'walker', false); e.setAttribute('data-o3menu', 'walker'); e.classList.add('o3w');
       });
       // 鎮上畫了的東西：井、委託板、鐵匠爐
@@ -516,8 +516,8 @@
     const out = [], add = (tid, go) => { const b = q(all, tid); if (!b) return; const I = btnInfo(b); out.push({ tid: 'o3m-' + tid.replace(/^(act|black|hand)-/, ''), go: go || tid, label: I.name + (line(I) ? '　' + line(I) : ''), off: I.off || b.classList.contains('dis') }); };
     const PP = window.SHL_PPL, PS = window.SHL_DATA.PPL;
     if (kind === 'fire') { add('act-light'); add('act-addwood'); if (q(all, 'recipes')) out.push({ tid: 'o3m-cook', ui: 'cookopen', label: '烹食・配方' }); add('act-sleep'); }
-    else if (kind === 'npc' && PP && h) {
-      const npc = h.getAttribute('data-v'), L = PP.acts(npc, { where: 'scene' });
+    else if ((kind === 'npc' || (kind === 'walker' && h && h.getAttribute('data-who'))) && PP && h) {   // DEV-FOLK：路人照有名字的人（每組最前面一項＋「更多…」開他的對話面板）
+      const npc = h.getAttribute(kind === 'npc' ? 'data-v' : 'data-who'), L = PP.acts(npc, { where: 'scene' });
       PS.GRP.forEach((g) => { const its = L.filter((x) => x.grp === g), x = its.find((y) => !y.off) || its[0]; if (x) out.push({ tid: mtid(x.tid), go: x.tid, npc, label: x.label, note: x.off ? x.why : x.note, off: x.off, grp: PS.GNAME[g] }); });
       out.push({ tid: 'o3m-more', go: 'npc-' + npc, npc, label: PS.STR.more, note: L.length > out.length ? (L.length - out.length) + ' 項・' + PS.STR.moreNote : PS.STR.moreNote });
     } else if (PP) PP.acts('walker', { where: 'scene' }).forEach((x) => out.push({ tid: mtid(x.tid), go: x.tid, label: x.label, off: x.off, note: x.off ? x.why : '' }));
@@ -542,7 +542,7 @@
     const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
     let mh = '';
     if (kind === 'npc') { const s = h.querySelector(':scope > span'); mh = '<b class="o3mh">' + esc(s ? s.textContent.trim() : '') + '</b>'; }
-    else if (kind === 'walker' && window.SHL_DATA.PPL) mh = '<b class="o3mh">' + esc(window.SHL_DATA.PPL.STR.walker) + '</b>';
+    else if (kind === 'walker' && window.SHL_DATA.PPL) mh = '<b class="o3mh">' + esc(h.getAttribute('data-who') && window.SHL_TOWNSFOLK ? window.SHL_TOWNSFOLK.nameOf(h.getAttribute('data-who')) : window.SHL_DATA.PPL.STR.walker) + '</b>';
     m.innerHTML = mh + its.map((it) => '<button class="btn o3mi' + (it.off ? ' off' : '') + (it.note ? ' two' : '') + '" role="menuitem" data-testid="' + it.tid + '"' + (it.off ? ' aria-disabled="true"' : '') + (it.npc ? ' data-o3npc="' + it.npc + '"' : '') + (it.ui ? ' data-o3ui="' + it.ui + '"' : ' data-o3go="' + it.go + '"') + '>'
       + (it.grp ? '<i>' + esc(it.grp) + '</i>' : '') + '<span>' + esc(it.label) + '</span>' + (it.note ? '<small' + (it.off ? ' class="red"' : '') + '>' + esc(it.note) + '</small>' : '') + '</button>').join('');
     C.el.appendChild(m); card(null);
@@ -729,7 +729,7 @@
     if (mi && MENU && mi.getAttribute('aria-disabled') === 'true') { stop(ev); return; }   // 反灰的：原因寫在項目上
     if (mi && MENU && mi.hasAttribute('data-o3npc')) {   // DEV-UI2-c：有名字的人——走到他現在站的地方、打開跟他的對話（就是點 npc-*）、再按同一顆鈕
       stop(ev); const go = mi.getAttribute('data-o3go'), npc = mi.getAttribute('data-o3npc'), h = MENU._h, m3 = h && h._m3; closeMenu();
-      const doIt = () => { press('npc-' + npc); if (go !== 'npc-' + npc) press(go); };
+      const doIt = () => { if (window.SHL_TOWNSFOLK && !window.SHL_DATA.NPCS[npc]) window.SHL_TOWNSFOLK.open(npc); else press('npc-' + npc); if (go !== 'npc-' + npc) press(go); };   // DEV-FOLK：街上的居民沒有 npc-* 那個框：直接開他的對話面板
       if (m3 && C) X.approach([m3.position.x + 0.75, m3.position.z + 0.25], doIt); else doIt();
       return;
     }

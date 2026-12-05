@@ -558,18 +558,21 @@
     const C = G.crowd(S.loc); const routes = STREET_WALKS[plan];
     if (!WALKON || !C || !routes) return '';
     const now = performance.now(); let h = '<div class="walkers" data-testid="walkers" data-anon="' + C.anon + '" data-patrol="' + C.patrol + '" data-named="' + C.named + '">';
-    const one = (kind, k, i, fig, sp, kid) => {
+    // DEV-FOLK：每一個都是有名字的人（js/folk.js）：可以點（開對話面板），滑鼠移上去看名字；對不到人的（鎮上沒人可補）不畫
+    const FO = window.SHL_TOWNSFOLK, sc = FO ? FO.scene(S) : { walk: [], pat: [], kid: null };
+    const one = (kind, k, i, fig, sp, who, kid) => {
+      if (!who) return '';
       const r = i % routes.length; const ph = ((i * 0.37 + k * 0.19) % 1).toFixed(3);
       const attrs = { 'data-plan': plan, 'data-r': r, 'data-sp': sp, 'data-ph': ph };
       const fake = { getAttribute: (a) => attrs[a] };
       // DEV-CHILD：可點的孩子占一個匿名路人名額（人數不變），可以點
-      return '<div class="walker ' + kind + (kid ? ' kid' : '') + '" data-testid="walker-' + kind + '"' + (kid ? ' data-a="kid" data-v="open" title="孩子" style="pointer-events:auto;cursor:pointer;transform:' : ' style="transform:') + walkerStyle(fake, now) + '" data-plan="' + plan + '" data-r="' + r + '" data-sp="' + sp + '" data-ph="' + ph + '">' + ico(fig, kind === 'patrol' ? '巡' : '人', 32) + '</div>';
+      return '<div class="walker ' + kind + (kid ? ' kid' : '') + '" data-testid="walker-' + kind + '" data-who="' + who + '"' + (kid ? ' data-a="kid" data-v="open"' : ' data-a="folk" data-v="open:' + who + '"') + ' title="' + esc(FO.nameOf(who)) + '" style="pointer-events:auto;cursor:pointer;transform:' + walkerStyle(fake, now) + '" data-plan="' + plan + '" data-r="' + r + '" data-sp="' + sp + '" data-ph="' + ph + '">' + ico(fig, kind === 'patrol' ? '巡' : '人', 32) + '</div>';
     };
     // 巡邏走大街（從第 0 條線起），步子穩；路人錯開路線與速度
-    for (let k = 0; k < C.patrol; k++) h += one('patrol', k, k * 2, 'fig_soldier', 22);
+    for (let k = 0; k < C.patrol; k++) h += one('patrol', k, k * 2, 'fig_soldier', 22, sc.pat[k]);
     const avoid = LAWX && LAWX.avoid();
-    const kidK = !avoid && CHX && C.anon > 0 && CHX.streetOn(S) ? Math.min(ANON_FIGS.indexOf('fig_child'), C.anon - 1) : -1;
-    for (let k = 0; k < C.anon; k++) { if (avoid && ANON_FIGS[k % ANON_FIGS.length] === 'fig_child') continue; h += one('anon', k, k + 1, k === kidK ? 'fig_child' : ANON_FIGS[k % ANON_FIGS.length], 16 + (k * 7) % 12, k === kidK); }
+    const kidK = !avoid && CHX && C.anon > 0 && sc.kid ? Math.min(ANON_FIGS.indexOf('fig_child'), C.anon - 1) : -1;
+    for (let k = 0; k < C.anon; k++) { if (avoid && ANON_FIGS[k % ANON_FIGS.length] === 'fig_child') continue; h += one('anon', k, k + 1, k === kidK ? 'fig_child' : ANON_FIGS[k % ANON_FIGS.length], 16 + (k * 7) % 12, k === kidK ? sc.kid : sc.walk[k], k === kidK); }
     return h + '</div>';
   }
   // 單一 rAF 迴圈：只更新畫面上現有的 .walker（≤ 10 個）的 transform
@@ -1565,6 +1568,7 @@
       case 'rel': return NPX && NPX.relAct && NPX.relAct(v); // DEV-NPC-B1
       case 'favor': return FVX && FVX.uiAct(v); // DEV-FAVOR-b：捐輸、還帳
       case 'kid': return CHX && CHX.act(v); // DEV-CHILD
+      case 'folk': return window.SHL_TOWNSFOLK && window.SHL_TOWNSFOLK.act(v); // DEV-FOLK：開街上的人的對話面板、搭話
       case 'gnow': return GNX && GNX.uiAct(v); // DEV-GUIDE-b：眼下、醒來面板
       case 'guide': return GDX && GDX.uiAct(v); // DEV-GUIDE-a：上門回話、門路頁設目的地、引導三檔
       case 'ppl': return window.SHL_TALK && window.SHL_TALK.act(v); // DEV-UI2-c：對話面板（打點的項目、離開）
