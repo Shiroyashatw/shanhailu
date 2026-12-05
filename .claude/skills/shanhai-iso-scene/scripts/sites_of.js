@@ -16,7 +16,7 @@ for (const a of ids) {
   console.log(a + ' ' + ((D.NODES[a] || {}).name || '（沒有這個地點）') + '：' + ((of[a] || []).length || '沒有') + (of[a] ? ' 個分地點' : '分地點'));
   for (const e of of[a] || []) {
     const n = D.NODES[e.b], s = D.SITES[n.pt] || {};
-    console.log('  ' + e.b + ' ' + n.name + (s.hidden ? '（隱藏：探到才出現，出成疊圖）' : '') + '；離主地點 ' + e.h + ' 小時'
+    console.log('  ' + e.b + ' ' + n.name + (s.hidden ? '（原本是隱藏地點：照樣直接畫出來）' : '') + '；離主地點 ' + e.h + ' 小時'
       + '；建築 ' + ((s.svc || []).map((v, i) => e.b + '_' + i + ' ' + v.name).join('、') || '無')
       + '；採集 ' + ((s.points || []).map((p) => p[0] + ':' + p[1]).join('、') || '無')
       + (of[e.b] ? '；底下還掛 ' + of[e.b].map((x) => x.b).join('、') : ''));
