@@ -191,10 +191,13 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
   const cdef = await H(() => { const C = document.querySelector('.lc3e'), ev = new PointerEvent('pointerover', { bubbles: true }); C.dispatchEvent(ev); return window.SHL_LOCAL3D._hint.state().cursor; });
   check('游標：沒有可互動物＝cursor-default（箭頭）', cdef === 'default', { cursor: cdef, at: cd });
   await curShot('cursor_default.png', [S0[0] + 300, S0[1] + 60], 'default');
+  // UI-D：鎮上的扒錢袋／對路人下手鈕拿掉，右上鍵盤小鈕（.btn.o3list）跟著沒了（SPEC-UI-D）；改放一顆同 class 的鈕到 .lc3e 實量 hover 樣式
+  await H(() => { const C = document.querySelector('.lc3e'); if (C && !C.querySelector('.btn.o3list')) { const b = document.createElement('button'); b.className = 'btn o3list'; b.setAttribute('data-testid', 'o3-acts-probe'); C.appendChild(b); } });
   const o3b = await H(() => { const e = document.querySelector('.lc3e .btn.o3list'); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
   if (o3b) await p.mouse.move(o3b[0], o3b[1]);
   const o3c = o3b && await H(() => { const e = document.querySelector('.lc3e .btn.o3list'); return { hover: e.matches(':hover'), bc: getComputedStyle(e).borderTopColor, tok: getComputedStyle(document.documentElement).getPropertyValue('--ui-hover-accent').trim() }; });
   check('第 10 項（實機）：滑到 .btn.o3list 上，邊框色＝--ui-hover-accent #c9a24a（rgb(201, 162, 74)），不是貨品洋紅', o3c && o3c.hover && o3c.bc === 'rgb(201, 162, 74)' && o3c.tok === '#c9a24a', o3c);
+  await H(() => { const b = document.querySelector('[data-testid=o3-acts-probe]'); if (b) b.remove(); });
   await p.mouse.move(S0[0] + 400, S0[1] + 600);
   // CSS：六種 + 差 都是 cursor: url(...) hotspot、32×32
   const curCss = await H(async () => {

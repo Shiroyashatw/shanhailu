@@ -148,6 +148,7 @@ async function fresh(page, base) {
 
   // ================= 入口：老礦工（街上 NPC）多一個「窯幫」選項；入門考驗 =================
   await ui(page, `npc('np_miner')`);
+  await ev(page, `window.SHL_TALK.act('lv:tip'); return 1;`); // UI-D：「窯幫」在街上圖示環「對話→打點」那一層
   check('[窯幫入口] 老礦工的對話多一個「窯幫」按鈕', !!(await page.$('[data-testid=route-open-yaobang]')));
   await page.click('[data-testid=route-open-yaobang]');
   const j0 = await ev(page, `return { title: document.querySelector('[data-testid=route-title]').textContent, join: document.querySelector('[data-testid=route-join]').disabled, why: document.querySelector('[data-testid=route-join]').textContent, can: R.canJoin('yaobang') };`);
@@ -309,7 +310,8 @@ async function fresh(page, base) {
   check('[窯頭好處] 把礦脈位置賣給窯幫：聲望 +2、礦脈移除（只有窯頭看得到這個鈕）', c5.vis.includes('probe_sell') && c5.d === 2 && c5.n === -1, c5);
 
   // ================= 驗收 4：兩個行會同時在會（懸壺社只靠資料就多一個） =================
-  await ui(page, `roomy(); give('herb_zx', 6); give('ore_fe', 3); town('huiyao', 'hy_apoth'); if (window.SHL_TALK) window.SHL_TALK.act('close')`); // DEV-UI2-c：帶止血草進藥鋪，藥師上門，對話面板自己打開；先收起來再截圖稽核
+  await ui(page, `roomy(); give('herb_zx', 6); give('ore_fe', 3); town('huiyao', 'hy_apoth')`); // UI-D：首頁就是掌櫃圖示環（act('close') 會出門），不再收起
+  await require('./lib-bp').reach(page, 'route-open-xuanhu'); // UI-D：行會入口在圖示環「服務」那一層
   check('[入口建築] 回春藥鋪標頭多一個「懸壺社」選項', !!(await page.$('[data-testid=route-open-xuanhu]')));
   await shot(page, 'devroute-06-entry-building.png');
   const x1 = await ev(page, `roomy(); give('herb_zx', 6); R.open('xuanhu'); R.uiAct('ask:join'); R.uiAct('yes:join');

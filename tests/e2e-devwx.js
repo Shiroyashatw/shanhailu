@@ -651,7 +651,8 @@ const at = (d, hh, mm) => (d - 1) * 1440 + hh * 60 + (mm || 0);
   check('4 畫面：野外有「看天色」，結果寫在日誌（前兆日傍晚、野營 50：看出颶風要來）', r2.sky && /颶風要來了/.test(r2.log), r2.log.slice(-120));
   await shot(page, 'devwx-02-look-sky.png');
   await ui(() => { const G = window.SHL, S = G.state; S.t = 46 * 1440 + 9 * 60; S.loc = 'huiyao'; G.enterHere(); const o = ['np_liu', 'np_ge', 'np_zhang', 'np_miner'].find((n) => G.omenLine(n)); if (o === 'np_miner') G.streetTalk('np_miner'); else if (o === 'np_liu') G.setTab('hy_inn'); else { S.loc = o === 'np_ge' ? 'duyin' : 'yizhan'; G.enterHere(); G.setTab(o === 'np_ge' ? 'dy_inn' : 'yz_tea'); } });
-  const r3 = await page.evaluate(() => (document.querySelector('[data-testid=say]') || {}).textContent || '');
+  // UI-D：舊的 say 對白欄拿掉（SPEC-UI-D），掌櫃主動講的話改看 S.say 與畫面上的日誌
+  const r3 = await page.evaluate(() => { const S = window.SHL.state, say = (S.say && S.say.text) || ''; return /颶風/.test(say) && (document.querySelector('[data-testid=log]') || {}).textContent.includes(say) ? say : 'say=' + say; });
   check('4 畫面：颶風前兆日，老人主動說要變天', /颶風/.test(r3), r3);
   await shot(page, 'devwx-03-typhoon-omen-npc.png');
   await ui(() => { const G = window.SHL, S = G.state; S.t = 47 * 1440 + 15 * 60; S.loc = 'huiyao'; G.enterHere(); });

@@ -190,7 +190,7 @@
     },
     act: { run: '執行', field: { tag: '找軍牌', smuggle: '攔私鹽幫', catch: '搜逃兵' }, treason: '賣防線情報', treasonNote: '{n} 兩・通敵（重惡）',
       unpack: '拆箱', unpackNote: '半個時辰・交不了差', unpackTip: '撬開軍需箱的火漆，把貨拿出來。拆出來的貨帶著軍物記號；軍令到期沒送到會查帳。',
-      lost: '報遭劫', lostNote: '軍令作廢・查帳機率降到 {p}%，但算一次謊報' },
+      lost: '報遭劫', lostNote: '軍令作廢・查帳的機會變小，但算一次謊報' },
     why: {
       ban: '{name}不收逃兵。', banDawn: '破曉的逃兵，白虎軍不收。', banWarlord: '白虎軍的逃兵，破曉要善名以上才收。',
       wanted: '被王法通緝中，白虎軍不收。', room: '行囊要空出 {n} 格放制式裝備。',

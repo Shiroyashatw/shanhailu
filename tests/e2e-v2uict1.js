@@ -7,6 +7,7 @@
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const { serve, ROOT } = require('./lib-serve');
+const { tap } = require('./lib-bp');
 const EV = path.join(ROOT, 'docs/evidence/v2-uic-t1'), EVID = !!process.env.SHL_EVID;
 if (EVID) fs.mkdirSync(EV, { recursive: true });
 const results = [], OUT = {};
@@ -250,8 +251,8 @@ const stateSig = (W, G) => { const S = G.state; return JSON.stringify({ silver: 
   const ev = (f, a) => p.evaluate(f, a);
   const shot = async (name) => { if (EVID) await p.screenshot({ path: path.join(EV, name + '.png'), clip: { x: 252, y: 8, width: 796, height: 520 } }); };
   const setT = (h) => ev((h) => { const G = window.SHL, S = G.state; S.t = Math.floor(S.t / 1440) * 1440 + Math.round(h * 60); window.SHL_TIME._force({ wx: 'clear' }); S.loc = 'huiyao'; S.townTab = null; S.overlay = null; S.scene = 'town'; G._k.emit(); }, h);
-  const openShop = async (bid) => { await ev((b) => { const G = window.SHL; G.state.townTab = null; G.state.overlay = null; G.setTab(b); window.SHL_TRADE._t.reset(); }, bid); await p.waitForTimeout(300); if (await p.$('.tkp.inbld')) { await p.keyboard.press('Escape'); await p.waitForTimeout(200); }   // 門路上門時對話面板自己打開、蓋住首頁卡（talk.css）：像玩家一樣先 Esc
-    await p.click('[data-testid=bp-card-shop]', { timeout: 5000 }); await p.waitForTimeout(300); };
+  const openShop = async (bid) => { await ev((b) => { const G = window.SHL; G.state.townTab = null; G.state.overlay = null; G.setTab(b); window.SHL_TRADE._t.reset(); }, bid); await p.waitForTimeout(300);
+    await tap(p, 'ring-trade', { timeout: 5000 }); await p.waitForTimeout(200); if (await p.$('[data-testid=talk-shop]')) await p.click('[data-testid=talk-shop]', { timeout: 5000 }); await p.waitForTimeout(300); };   // UI-D：首頁卡拿掉，店面＝掌櫃圖示環「交易」（有別的交易項時再點 talk-shop）
   await setT(10); await p.waitForTimeout(800);
 
   // (B1) 開窗：位置、字級、點擊區

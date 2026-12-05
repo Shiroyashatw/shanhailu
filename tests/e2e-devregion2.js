@@ -160,7 +160,7 @@ const PAIRS = `G._debug.calmWx(true); G._debug.forceWeather('clear'); S.t = 3 * 
   await page.goto(base + 'index.html?seed=' + SEED + '&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
   const a6b = await ev(page, `const t = S.world.towns.zhenxi, t0 = t && [t.P, t.T, t.O, t.Gnom]; at('zhenxi'); G._debug.townTick(K.dayOf(S.t)); return { t: t0, q: S.quests.filter((q) => q.id === 'b_zz_toad').length, scene: S.scene };`);
   check('[驗收 6] 沒有 world.towns.zhenxi 與第二區懸賞的存檔讀進來：不出錯，鎮西城以起手值出現、固定懸賞補上', a6b.t && a6b.t.join() === '60,600,65,3' && a6b.q === 1 && a6b.scene === 'town', a6b);
-  const city = await page.evaluate(() => !!document.querySelector('[data-testid=city-bar]') || /城況/.test(document.getElementById('col-center').textContent));
+  const city = await page.evaluate(() => !!document.querySelector('[data-testid=city-toggle]')); // UI-D：城況列收成地名旁的小圖示（city-toggle）
   check('[驗收 6] 鎮西城街上有城況列', city);
 
   // ================= 驗收 7：法紀 =================

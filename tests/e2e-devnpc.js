@@ -93,13 +93,15 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
 
   // ================= Q-N1 甲：畫面顯示「職位名　全名」 =================
   await ui(page, `town('huiyao', 'hy_market')`);
-  const q1 = await ev(page, `const p = H('np_qian'); return { who: document.querySelector('[data-testid=bld-who]').textContent, full: full(p), log: D.NPCS.np_qian.name };`);
+  // UI-D：建築頭的名牌拿掉；掌櫃圖示環左上寫名字（ring-name），職位寫在 hover「對話 名字（職位）」，這裡把兩者照舊拼成「職位　全名」比
+  const RING = `const ringWho = () => { const nm = document.querySelector('[data-testid=ring-name]').textContent, m = /（([^（）]+)）$/.exec(document.querySelector('[data-testid=ring-talk]').getAttribute('data-hov')); return (m ? m[1] : '') + '　' + nm; };`;
+  const q1 = await ev(page, RING + `const p = H('np_qian'); return { who: ringWho(), full: full(p), log: D.NPCS.np_qian.name };`);
   check('[Q-N1 甲] 建築頭顯示「天星分號掌櫃　全名」（職位名在前、全形空格），≤13 字；日誌與委託用的 NPC 名＝現任全名', q1.who === '天星分號掌櫃　' + q1.full && q1.who.length <= 13 && q1.log === q1.full, q1);
   await shot(page, 'devnpc-01-shop-head.png');
   // redoA1-6：原本點說書人（不接姓）、看乞兒（賣傳聞的乞兒）；兩人拿掉了，改點老礦工（匿名職位；季節關掉讓他白天也在街上）
   await ui(page, `G._debug.season(false); town('huiyao'); G.streetTalk('np_miner')`);
   // DEV-FOLK2：位子上有人就寫姓名（匿名、首領也寫）；句子裡的稱呼 D.NPCS[*].name 照舊只寫頭銜
-  const q1b = await ev(page, `const r = { b: document.querySelector('[data-testid=street-dialog] .sname b').textContent, sub: document.querySelector('[data-testid=street-dialog] .sname .sub').textContent, aman: D.NPCS.np_aman, chiya: N.labelText('np_chiya'), miner: full(H('np_miner')), chiyaF: full(H('np_chiya')), says: D.NPCS.np_miner.name + D.NPCS.np_chiya.name }; G._debug.season(true); return r;`);
+  const q1b = await ev(page, RING + `const w = ringWho().split('　'), r = { b: w[0], sub: w[1], aman: D.NPCS.np_aman, chiya: N.labelText('np_chiya'), miner: full(H('np_miner')), chiyaF: full(H('np_chiya')), says: D.NPCS.np_miner.name + D.NPCS.np_chiya.name }; G._debug.season(true); return r;`);
   check('[Q-N1 甲・DEV-FOLK2] 匿名的職位、鴉首的名牌也寫姓名（老礦工　姓名、鴉首　姓名），句子裡照舊寫頭銜；沒有乞兒', q1b.b === '老礦工' && q1b.sub === q1b.miner && q1b.aman === undefined && q1b.chiya === '鴉首　' + q1b.chiyaF && q1b.says === '老礦工鴉首', q1b);
   await shot(page, 'devnpc-02-street.png');
 
@@ -163,9 +165,9 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   check('[驗收 5] 灰窯鎮 300 人全實體化：同鎮在世完整綽號字串不重複（撞了改字形或改詞）', a5b.n > 50 && a5b.n === a5b.uniq, { n: a5b.n, uniq: a5b.uniq, fix: a5b.st.nickFix, giveUp: a5b.st.nickGiveUp });
   await fresh();
   const a5c = await ev(page, `let id = Object.keys(D.SEATS).find((x) => { const s = D.SEATS[x]; const p = P()[seatSt(x).p]; return !s.hidden && s.bld && s.takesSurname && p && p.nick && D.PLACES[s.place]; });
-    const s = D.SEATS[id], p = P()[seatSt(id).p]; town(s.place, s.bld); const t0 = document.querySelector('[data-testid=bld-who]').textContent;
-    p.met = 3; K.emit(); const t1 = document.querySelector('[data-testid=bld-who]').textContent; return { id, t0, t1, nick: N.nickStr(p) };`);
-  check('[驗收 5] 綽號未揭露前不上畫面；見面 3 次後建築頭多「人稱某某」', !a5c.t0.includes(a5c.nick) && a5c.t1.includes('人稱' + a5c.nick), a5c);
+    const s = D.SEATS[id], p = P()[seatSt(id).p]; town(s.place, s.bld); const t0 = N.labelText(s.npc); // UI-D：建築頭的名牌拿掉（SPEC-UI-D），改查名牌文字（街上名牌、日誌用的同一個）
+    p.met = 3; K.emit(); const t1 = N.labelText(s.npc); return { id, t0, t1, nick: N.nickStr(p) };`);
+  check('[驗收 5] 綽號未揭露前不上名牌；見面 3 次後名牌多「人稱某某」', !a5c.t0.includes(a5c.nick) && a5c.t1.includes('人稱' + a5c.nick), a5c);
   await shot(page, 'devnpc-03-nick.png');
 
   // ================= [驗收 6] 老／小／阿 =================

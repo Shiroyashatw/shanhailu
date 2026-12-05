@@ -168,6 +168,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('[打聽] 生面 5 兩、熟面 3 兩；冷淡取消每日免費那則；仇視不賣傳聞；生面第一則照舊免費', aL.rum0 === 5 && aL.rumK === 3 && aL.coldPaid === 5 && aL.coldGot === 1 && aL.hateGot === 0 && aL.hatePaid === 0 && aL.plainPaid === 0, aL);
 
   // ================= 委託張數（Q8）與賞金倍率（第 10 節末） =================
+  // UI-D：委託板（沒有掌櫃）不再自動開唯一的入口，看委託卡前先 SHL_BP.go('quest')
   const aQ = await ev(page, `reset(); const open = (t) => S.quests.filter((q) => q.town === t && !q.fixed && !q.extra && q.status === 'open').length;
     S.quests = S.quests.filter((q) => q.fixed || q.extra || q.status !== 'open');
     setF('huiyao', 20); setF('duyin', -60); G._debug.genQuests(); const r = { hy: open('huiyao'), dy: open('duyin'), px: open('poxiao') };
@@ -178,7 +179,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     at('huiyao'); G.setTab('hy_board'); G.questAct(q.id); r.fm = q.fm; setF('huiyao', -60); r.after = G.questReward(q);
     const fx = S.quests.find((x) => x.fixed) || { fixed: true, reward: 50, town: 'huiyao' }; r.fixed = F.questMult(fx);
     r.priv = F.questMult({ giver: 'np_liu', town: 'huiyao', kind: 'collect', reward: 10 }); r.tide = F.questMult({ kind: 'tide', town: 'huiyao' });
-    setF('huiyao', 45); K.emit(); r.card = (document.querySelector('[data-testid^=qfav-]') || {}).textContent || ''; return r;`);
+    setF('huiyao', 45); window.SHL_BP.go('quest'); K.emit(); r.card = (document.querySelector('[data-testid^=qfav-]') || {}).textContent || ''; return r;`);
   check('[委託 Q8] 熟面以上每日 4 張（上限 4）、仇視只給 1 張、生面 3 張', aQ.hy === 4 && aQ.dy === 1 && aQ.px === 3 && aQ.hyMax === 4, aQ);
   check('[委託賞金] 仇視 ×0.80、冷淡 ×0.90、生面 ×1、熟面 ×1.02、自己人 ×1.04、恩人 ×1.06（sim_favor 驗算後由 1.05／1.10／1.15 下修）', aQ.m.join(',') === '0.8,0.9,1,1.02,1.04,1.06', aQ);
   check('[委託賞金] 承接當下定價（自己人 ×1.04），之後好感掉到仇視也不回頭改；委託卡顯示倍率；勢力懸賞、私人委託、獸潮賞不看好感', aQ.fm === 1.04 && aQ.pre === Math.round(aQ.base * 1.04) && aQ.after === aQ.pre && aQ.fixed === 1 && aQ.priv === 1 && aQ.tide === 1 && aQ.card.indexOf('×1.04') >= 0, aQ);

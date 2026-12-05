@@ -205,7 +205,7 @@ const giveFire = (page) => page.evaluate(() => { const D = window.SHL._debug; D.
   check('點委託板＝進鎮衙（看委託）', await pg.evaluate(() => window.SHL.state.townTab === 'hy_board'));
   await pg.evaluate(() => window.SHL.setTab(null)); await pg.mouse.move(1270, 715);
   const k3 = await clickCheck(pg, '[data-testid=town] [data-testid^=o3-], [data-testid=town] [data-testid^=npc-], [data-testid=town] .bld > span');
-  check('鎮上的物件框、人、名牌：點中心點得到自己', k3.bad.length === 0 && k3.n >= 15, k3);
+  check('鎮上的物件框、人、名牌：點中心點得到自己', k3.bad.length === 0 && k3.n >= 14, k3);   // UI-D：右上「扒錢袋」「對路人下手」兩顆拿掉，可點的東西少兩樣
   // 路人：扒錢袋、對路人下手的小選單（路人要不帶 walk=0 才在街上走）
   const rootW = root.replace('&walk=0', ''), baseW = rootW + '&art=3';
   await open(pg, baseW + '&fx=0'); await s3Ready(pg); await at(pg, 'huiyao', 10); await pg.waitForTimeout(200);
@@ -221,10 +221,11 @@ const giveFire = (page) => page.evaluate(() => { const D = window.SHL._debug; D.
   const pC = await ctx.newPage(); watch(pC); await noProbe(pC); await open(pC, baseW + '&fx=0'); await s3Ready(pC); await at(pC, 'huiyao', 10);
   const pD = await ctx.newPage(); watch(pD); await open(pD, rootW + '&fx=0'); await at(pD, 'huiyao', 10);
   const wk2 = await pC.evaluate(() => { const t = window.SHL_TOWNSFOLK.anyPurse(); if (t) window.SHL_TOWNSFOLK.open(t.key); return t; });   // DEV-FOLK：從那個人的面板偷錢袋
-  await pC.waitForSelector('[data-testid=street-dialog]'); await pC.click('[data-testid=bag-purse]');
-  await pD.click('[data-testid=black-pick]');
+  // UI-D：點人＝圖示環：下手 → 偷 → 點錢袋 → 確認條「偷」；右上「扒錢袋」拿掉，對照改成直接呼叫同一條規則（SHL_BLACK.uiAct folk:…，不經確認條）
+  await pC.waitForSelector('[data-testid=ring]'); await pC.click('[data-testid=ring-hand]'); await pC.click('[data-testid=ring-steal]'); await pC.click('[data-testid=bag-purse]'); await pC.click('[data-testid=confirm-ok]');
+  await pD.evaluate(() => { const t = window.SHL_TOWNSFOLK.anyPurse(true); if (t) window.SHL_BLACK.uiAct('folk:' + t.key + ':purse'); });
   const pcs = await snap(pC), pds = await snap(pD);
-  check('扒錢袋：從路人的面板偷錢袋（DEV-FOLK 改），結算跟點右上的鈕一樣', !!wk2 && pcs === pds, pcs === pds ? '' : [pcs, pds]);
+  check('扒錢袋：從路人的圖示環偷錢袋（確認後），結算跟直接扒錢袋一樣', !!wk2 && pcs === pds, pcs === pds ? '' : [pcs, pds]);
   await pC.close(); await pD.close(); await pg.close();   // 量效能時別的頁都關掉
 
   // ===== 5. 走過去再做（不帶 fx=0；不做開場降級，量功能）=====

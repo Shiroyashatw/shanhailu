@@ -81,7 +81,7 @@
     rPass: '你抬起橫木，讓{who}過去了。', rToll: '{who}數了 {n} 兩給你。', rExt: '{who}咬著牙交了 {n} 兩。', rRob: '你把{who}身上的 {n} 兩全拿了。', rShort: '{who}身上沒那麼多錢。', rFree: '你揮揮手讓{who}過去。旁邊的嘍囉撇了撇嘴。', rFled: '{who}趁亂跑了。',
     settle: '守卡收班', settleText: '這班收了 {got} 兩（定額 {quota}）：{grade}。寨裡給底薪 {base} 兩，加你收到的一半。', grade: ['', '下評', '中評', '上評'],
     escortAct: '出發', escortWin: '鏢車到手了：{what}。', escortNo: '鏢車沒劫成。', chenghuang: '乘黃鏢局記下了這筆帳。',
-    flag: '亮寨旗喝令', flagNote: '對方直接交錢 {p}%', whistle: '吹喚獸哨', whistleNote: '對方丟下貨跑掉 {p}%・每 3 日一次',
+    flag: '亮寨旗喝令', flagNote: '對方直接交錢', whistle: '吹喚獸哨', whistleNote: '對方丟下貨跑掉・每 3 日一次',
     flagOk: '行商看見獨眼旗，臉都白了，把貨和錢擱在路邊就走。劫得{what}，{n} 兩。', flagNo: '行商的護衛把刀拔了出來：不吃這一套。', whistleOk: '哨聲一響，草叢裡像有東西在動。行商丟下車子跑了。劫得{what}，{n} 兩。', whistleNo: '哨聲飄出去，什麼也沒來。',
     tipBtn: '問商隊', tipNote: '今天哪一段路有行商要過', tip: '攤主壓低聲音：「今天有一隊行商會經過{at}。」', tipDone: '今天已經問過了。',
     dividend: '路障的買路錢分成送到了：{n} 兩。',

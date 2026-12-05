@@ -206,7 +206,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('[5.1] 每輪 20 格：飛車 1、帝江 2、旋龜 3、當康 4、文鰩 5、空齒 5', b0.W === 20 && JSON.stringify(b0.cnt) === JSON.stringify({ fei: 1, dijiang: 2, xuangui: 3, dangkang: 4, wenyao: 5, gear: 5 }), b0.cnt);
   check('[5.1] 三帝江 80・三旋龜 30・三當康 15・三文鰩 8・三飛車＝累積獎取整・雜三獸 1・有空齒 0', b0.pays.join() === '80,30,15,8,233,1,0,0', b0.pays);
   await ev(page, `fresh(); night(520); inDice(); K.emit();`);
-  await page.click('[data-testid=casino-slot]');
+  await require('./lib-bp').tap(page, 'casino-slot'); // UI-D：骰坊的入口在掌櫃圖示環「服務」那一層
   const b1 = await ev(page, `const r = { ov: S.overlay, pot: document.querySelector('[data-testid=slot-pot]').textContent, btns: ['slot-pull', 'slot-pull10', 'slot-pot'].every((t) => document.querySelector('[data-testid=' + t + ']')) };
     const s0 = S.silver, t0 = S.t, rng0 = S.rng, c = CS.X(), p0 = c.pot; r.ok = CS.pull(1); r.cost = s0 - S.silver + window.SHL_SLOT.pay(CS.reels(c.wd, 1), D.CASINO.dy.slot, p0 + 0.05); r.mins = S.t - t0; r.n = c.slot.n; r.dpot = Math.round((c.pot - p0) * 100) / 100;
     const t1 = S.t; CS.pull(10); r.n10 = c.slot.n; r.mins10 = S.t - t1; r.rng = S.rng === rng0; r.ways = D.CASINO_WAYS.an_slot; return r;`);
@@ -272,9 +272,10 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
 
   // ================= 鬥坑入口（DEV-ARENA-b 交界） =================
   await ev(page, `fresh(); night(510); inDice(); window.__pitReal = window.SHL_PIT; delete window.SHL_PIT; K.emit();`); // 鬥坑已合併：先拿掉真的，驗沒有時不顯示
+  await require('./lib-bp').reach(page, 'casino-pit'); // UI-D：入口在圖示環「服務」那一層，找遍了才算沒有
   const p0 = await page.$('[data-testid=casino-pit]');
   await ev(page, `window.__pit = 0; window.SHL_PIT = { open: () => { window.__pit++; } }; K.emit();`);
-  await page.click('[data-testid=casino-pit]');
+  await require('./lib-bp').tap(page, 'casino-pit');
   const p1 = await ev(page, `const n = window.__pit; window.SHL_PIT = window.__pitReal; K.emit(); return n;`);
   check('[交界] 沒有 SHL_PIT 不顯示「下樓・鬥坑」；有 SHL_PIT.open 才顯示，按了呼叫它', !p0 && p1 === 1, { p0: !!p0, p1 });
 

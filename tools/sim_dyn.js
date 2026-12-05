@@ -142,9 +142,11 @@ function pageWalker(o) {
       const plan = [next(wilds), next(towns), next(towns)];
       for (const to of plan) {
         S.hp = G.maxHp(); S.food = 100; S.fat = 0; S.cold = 0; S.dead = null;
+        S.equip.bag = null; for (let i = 14; i < S.pack.length; i++) S.pack[i] = null; // UI-D：行囊改 25 格、包囊改加負重；腳本玩家照舊的 14 格、不加負重（量的是事件頻率，不跟著玩家的行囊變）
         if (S.scene !== 'town' && S.scene !== 'wild' && S.scene !== 'dungeon' && S.scene !== 'map') resolve();
         if (to === S.loc) continue;
-        S.dest = to; G.travel(); res.encounters += S.scene === 'event' ? 1 : 0;
+        const l0 = S.loc; S.dest = to; G.travel(); if (S.loc === l0 && (S.scene === 'town' || S.scene === 'wild')) { S.dest = to; G.travel(); } // 「…再按一次才動身」：照玩家按第二次
+        res.encounters += S.scene === 'event' ? 1 : 0;
         if (S.scene === 'event' && S.event && S.event.id === 'dyn' && S.event.road) res.roadDyn++;
         resolve();
         if (G.state.dead) break;
@@ -154,7 +156,7 @@ function pageWalker(o) {
         const r = S.rumors.find((x) => x.kind === 'site' && x.node === S.loc); if (r) { G.investigate(r.id); resolve(); }
       }
       // 剩下的時間在鎮上睡到隔天 08:00
-      const to = (d0) * 1440 + 8 * 60; if (S.t < to) { S.scene = 'town'; G._debug.passTime((to - S.t) / 60, { food: 0, fat: 0 }); }
+      const to = (d0) * 1440 + 8 * 60; if (S.t < to) { S.scene = D.NODES[S.loc].kind === 'town' ? 'town' : 'wild'; G._debug.passTime((to - S.t) / 60, { food: 0, fat: 0 }); }
       resolve();
       ev.slice(n0).forEach(([id, x]) => {
         if (id === 'dyn.spawn') { born[x.id] = G.dayOf(S.t); res.spawned++; }

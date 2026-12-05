@@ -595,7 +595,7 @@ const at = (d, hh, mm) => (d - 1) * 1440 + hh * 60 + (mm || 0);
   check('8.1：21:00 灰窯街上，天星分號、回春藥鋪、石記鐵鋪、皮匠鋪（DEV-HUNT）、鎮衙標「打烊」；客棧、窯神廟不標', JSON.stringify(r3) === JSON.stringify(['hy_apoth', 'hy_board', 'hy_leather', 'hy_market', 'hy_smith']), r3);
   await shot(page, 'devtime-03-town-closed-night.png');
   await ui(() => { const G = window.SHL, S = G.state; S.t = (4 - 1) * 1440 + 21 * 60; S.loc = 'huiyao'; G.enterHere(); G.setTab('hy_market'); });
-  const r4 = await page.evaluate(() => ({ tag: (document.querySelector('[data-testid=shop-shut]') || {}).textContent, shut: !!document.querySelector('.tpanel.shut'), talk: !!document.querySelector('[data-testid=btn-talk]') }));
+  const r4 = await page.evaluate(() => ({ tag: (document.querySelector('[data-testid=shop-shut]') || {}).textContent, shut: !!document.querySelector('.tpanel.shut'), talk: (window.SHL_TALK.act('lv:talk'), !!document.querySelector('[data-testid=ring-chat]:not(.off)')) })); // UI-D：閒談在掌櫃圖示環「對話→閒聊」
   check('8.1／B7：打烊的店內標「打烊・07:00 開門」、服務停用、閒談與回到街上照常', r4.tag === '打烊・07:00 開門' && r4.shut && r4.talk, r4);
   await shot(page, 'devtime-04-shop-closed.png');
 

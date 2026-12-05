@@ -22,7 +22,7 @@
     PURSE: [[3, '癟的'], [8, '尋常'], [1e9, '鼓鼓的']],
     // 沒有人事記錄的固定人物：職業寫在這裡（沒寫的當行商）；有職位的人照現任的氣味（DEV-FOLK2）
     FIXED: { np_hy_butcher: 'hunter', np_hy_veg: 'herb', np_hy_fish: 'trader', np_bone: 'drifter' },
-    PLACES: ['np_gd23_0', 'np_yj02_0'],   // D.NPCS 裡其實是地方的（烽台、小祠）：不當成人（沒有性情、背包）
+    PLACES: ['np_gd23_0', 'np_yj02_0'],   // D.NPCS 裡其實是地方的（烽台、小祠）：不當成人（沒有性情、身上的東西）
     BAG: {
       hunter: {
         dawn: { s: [0, 2], it: [['bread', 0.7, 1, 2], ['trap', 0.5, 1, 1], ['ration', 0.3, 1, 1]] },
@@ -90,11 +90,10 @@
     },
     STR: {
       patrol: '巡邏兵', kid: '孩子', look: '外貌', temper: '性情', unknown: '？', none: '—',
-      bag: '背包', bagNone: '身上沒什麼東西。', purse: '錢袋（{w}）', steal: '偷',
+      purse: '錢袋（{w}）',
       talk: '搭話', talkNote: '聽他說兩句・不花時間',
       noTown: '這裡下不了手', counter: '隔著櫃台，摸不到', done: '今天對他下過手了', gone: '他身上已經沒有這個了',
-      drugOn: '下藥：開（蒙汗藥 {n} 份）', drugOff: '下藥：關（蒙汗藥 {n} 份）',
-      noPurse: '街上沒有今天還沒下過手的人', pickNote: '找個還沒下過手的路人，摸他的錢袋',
+      noPurse: '街上沒有今天還沒下過手的人',
     },
   };
 })();

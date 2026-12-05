@@ -148,16 +148,18 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   check('[驗收 9] 白天灰窯街上有一個可點的孩子，占一個匿名路人名額（匿名路人數仍＝公式）；同屏 ≤ 10', a8a.kid && a8a.anon === a8a.c && a8a.all <= 10, a8a);
   const rtx = await ev(page, `const R = window.SHL_ROUTE; R.__nb = R.npcBtns; R.npcBtns = () => '<button class="btn" data-a="route" data-v="x" data-testid="plug-normal">外掛</button><button class="btn" data-a="route" data-v="y" data-act="give_food" data-testid="plug-care">外掛 care</button><button class="btn" data-act="kidnap" data-testid="plug-adult">綁</button>'; return true;`);
   await page.click('.walker.kid', { force: true });
-  const a8 = await ev(page, `const btns = Array.from(document.querySelectorAll("[data-testid=street-dialog] button")).map((b) => b.getAttribute("data-act") || b.getAttribute("data-a"));
-    return { open: S.street, btns, cls: btns.filter((a) => a !== "streetClose").map((a) => N.actCls(a)), foot: (document.querySelector("[data-testid=kid-foot]") || {}).textContent, plugN: !!document.querySelector("[data-testid=plug-normal]"), plugC: !!document.querySelector("[data-testid=plug-care]"), plugA: !!document.querySelector("[data-testid=plug-adult]"), name: document.querySelector("[data-testid=kid-name]").textContent };`);
-  check('[驗收 8] 點孩子開對話框：只出現 care 類按鈕；名牌「孩子」；底下那行小字在', rtx && a8.open === 'np_kid' && a8.cls.every((c) => c === 'care') && a8.cls.length >= 3 && a8.name === '孩子' && a8.foot === '他還小，只是來看看你。', a8);
+  // UI-D：點孩子開環（對話→打點那層放 kid-* 按鈕）；底下那行小字（kid-foot）拿掉（SPEC-UI-D）
+  await ev(page, `window.SHL_TALK.act("lv:tip"); return true;`);
+  const a8 = await ev(page, `const L = window.SHL_PPL.acts(CH.NPC, { where: "street" }), tids = L.map((x) => x.tid), btns = tids.filter((t) => /^kid-/.test(t)).map((t) => t.slice(4));
+    return { open: S.street, ring: !!document.querySelector("[data-testid=ring][data-kid]"), l2: Array.from(document.querySelectorAll("[data-testid=ring-l2] .rgb")).map((b) => b.getAttribute("data-testid")), btns, cls: btns.map((a) => N.actCls(a)), plugN: tids.includes("plug-normal"), plugC: tids.includes("plug-care"), plugA: tids.includes("plug-adult"), name: document.querySelector("[data-testid=ring-name]").textContent };`);
+  check('[驗收 8] 點孩子開對話框：只出現 care 類按鈕；名牌「孩子」', rtx && a8.open === 'np_kid' && a8.ring && a8.l2.includes('kid-give_food') && a8.cls.every((c) => c === 'care') && a8.cls.length >= 3 && a8.name === '孩子', a8);
   check('[驗收 8] 外掛按鈕（RTX.npcBtns）被過濾：沒寫動作的、adult 類的不出現，登記成 care 的出現', !a8.plugN && !a8.plugA && a8.plugC, a8);
   await ev(page, 'window.SHL_ROUTE.npcBtns = window.SHL_ROUTE.__nb; K.emit(); return true;');
   await shot(page, 'devchild-01-kid-dialog.png');
   const a8c = await ev(page, `const p = CH.curKid(); CH.act("talk"); const say = S.say.text; const met = p.met;
     const fd = S.pack.findIndex((x) => !x); S.pack[fd] = { k: "bread", n: 2 }; const k0 = S.karma.v !== undefined ? S.karma.v : null;
     CH.act("give_food"); const left = G.countItem ? null : null; const par = p.kin && P()[p.kin];
-    return { say, met, name: document.querySelector("[data-testid=kid-name]") ? document.querySelector("[data-testid=kid-name]").textContent : "", fam: par && N.rel ? N.rel(par).fam : null, hasPar: !!par, log: S.log.slice(-2).map((l) => l.text) };`);
+    return { say, met, name: document.querySelector("[data-testid=ring-name]") ? document.querySelector("[data-testid=ring-name]").textContent : "", fam: par && N.rel ? N.rel(par).fam : null, hasPar: !!par, log: S.log.slice(-2).map((l) => l.text) };`);
   check('[3.3] 閒談算見面、名牌換成稱呼；給吃的記在家長身上（熟識 +1）', a8c.met >= 1 && a8c.name !== '孩子' && !!a8c.say && (!a8c.hasPar || a8c.fam >= 1), a8c);
   const a8d = await ev(page, `const p = CH.curKid(); if (!p.kin || p.ref) { const par = Object.values(P()).find((q) => q.status === "res" && !N.isKid(q) && q.town === "huiyao"); p.kin = par.pid; p.ref = false; K.emit(); }
     const par = P()[p.kin], f0 = N.rel(par).fam, q0 = N.rel(par).qing, t0 = S.t; document.querySelector("[data-testid=kid-escort_home]").click();
@@ -220,7 +222,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   check('[K1] 走失的孩子：選項只有送回家、帶去收留者、不管；送回家寫到家長', kev.k1opts.length === 3 && kev.k1opts.every((l) => /送回家|收留者|不管/.test(l)) && /道謝/.test(kev.k1), kev);
   check('[K3、K4、K5] 小學徒認錯藥（教他認）、偷魚的孩子（沒有「抓」，帶去遺屬會）、討吃的（給乾糧）都走得完', /認真/.test(kev.k3) && kev.k4opts.length === 3 && !kev.k4opts.some((l) => /抓/.test(l)) && /遺屬會/.test(kev.k4) && /吃的/.test(kev.k5), kev);
   const k2 = await ev(page, `const k = CH.materialize("huiyao", { family: true }); const d = day(); let dd = d; while (K.wrnd("kid:k2", dd, k.pid) >= 0.1 && dd < d + 200) dd++;
-    toDay(dd, 10); town("huiyao"); CH.KL("huiyao"); window.SHL_CHILD.act; const X = S.ch || (S.ch = { pick: {}, gave: {}, par: {} }); X.pick.huiyao = [dd, k.pid]; S.street = CH.NPC; K.emit();
+    toDay(dd, 10); town("huiyao"); CH.KL("huiyao"); window.SHL_CHILD.act; const X = S.ch || (S.ch = { pick: {}, gave: {}, par: {} }); X.pick.huiyao = [dd, k.pid]; S.street = CH.NPC; K.emit(); if (window.SHL_TALK.state().lv !== "tip") window.SHL_TALK.act("lv:tip"); // UI-D：托信在環的打點那層
     const has = !!document.querySelector("[data-testid=kid-quest_letter]"); CH.act("quest_letter"); const L = S.ch.letter; const s0 = S.silver; const par = P()[k.kin], f0 = N.rel(par).fam;
     N.enter(L.to); return { has, to: L.to, paid: S.silver - s0, df: N.rel(par).fam - f0, left: !!S.ch.letter };`);
   check('[K2] 托信：可點的孩子給的送信委託，送到另一鎮後家長給 5 兩、熟識 +2', k2.has && k2.to !== 'huiyao' && k2.paid === 5 && k2.df === 2 && !k2.left, k2);

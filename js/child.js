@@ -378,7 +378,7 @@ window.SHL_CHILD = (function () {
     return r;
   }
 
-  const api = { NPC: NPC_ID, KL, count, kidsIn, latKids, materialize, daily, streetOn, streetKid, curKid, dialogHtml, filterBtns, act, scanList, shelterKids, initAll };
+  const api = { NPC: NPC_ID, nameOf, KL, count, kidsIn, latKids, materialize, daily, streetOn, streetKid, curKid, dialogHtml, filterBtns, act, scanList, shelterKids, initAll };
   N.scanList = scanList; N.kids = api;
   return api;
 })();

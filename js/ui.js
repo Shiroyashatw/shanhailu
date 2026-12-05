@@ -88,7 +88,7 @@
       const act = fight && slot === 'main' ? 'attack' : fight && slot === 'off' && eq && G.eqBase(eq).shield ? 'defend' : null;
       if (eq) {
         const B = G.eqBase(eq);
-        h += '<div class="cell click ' + RAR_CLS[eq.rarity] + (act ? ' hand' : '') + '" data-a="' + (act ? 'cact' : 'unequip') + '" data-v="' + (act || slot) + '" data-tip="slot:' + slot + '" data-drop="slot:' + slot + '"' + (slot !== 'bag' && !fight ? ' data-drag="slot:' + slot + '"' : '') + ' data-testid="slot-' + slot + '" style="' + pos(x, y, w, hh) + '">' + ico(B.ic, B.g, sz) + (slot === 'bag' ? '<span class="n">' + B.bag + '</span>' : '') + (act ? '<span class="hb">' + (act === 'attack' ? '攻' : '防') + '</span>' : '') + '</div>';
+        h += '<div class="cell click ' + RAR_CLS[eq.rarity] + (act ? ' hand' : '') + '" data-a="' + (act ? 'cact' : 'unequip') + '" data-v="' + (act || slot) + '" data-tip="slot:' + slot + '" data-drop="slot:' + slot + '"' + (slot !== 'bag' && !fight ? ' data-drag="slot:' + slot + '"' : '') + ' data-testid="slot-' + slot + '" style="' + pos(x, y, w, hh) + '">' + ico(B.ic, B.g, sz) + (slot === 'bag' ? '<span class="n">+' + B.cap + '</span>' : '') + (act ? '<span class="hb">' + (act === 'attack' ? '攻' : '防') + '</span>' : '') + '</div>';
       } else if (act) {
         h += '<div class="cell click hand" data-a="cact" data-v="attack" data-tip="slot:' + slot + '" data-testid="slot-' + slot + '" style="' + pos(x, y, w, hh) + '">' + ico('a_attack', '拳', 32) + '<span class="hb">攻</span></div>';
       } else {
@@ -99,12 +99,13 @@
     if (LAWX && S.karma) h += LAWX.stripHtml(S); // SPEC-02：善惡段與通緝檔（點開看「善惡與通緝」）
     const cap = G.bagCap(); const used = S.pack.filter(Boolean).length;
     const TRD = window.SHL_TRADE && window.SHL_TRADE.isOn(S) ? window.SHL_TRADE : null; // UIC-T1：買賣視窗開著時表頭只寫 B21a、不能賣的格標 ⊘（B20f）
-    h += '<div class="lhead" style="top:200px"><span class="lbl"><b>行囊 ' + used + '/' + cap + '</b></span>' + (TRD ? '' : '<span class="sub">可拖拉</span>') + '</div>';
+    // UI-D（d5）：表頭「行囊 n/25」＋「重量 現值/上限」＋一條；負重三檔名不上畫面；超重數字變粗、條滿、hover「背不動了，超重 {n}」（只變慢，不擋）
+    const w = Math.round(G.totalWt()), cc = G.carryCap(), over = w - cc;
+    h += '<div class="lhead" style="top:200px"><span class="lbl"><b data-testid="pack-head">行囊 ' + used + '/' + cap + '</b></span><span class="wt' + (over > 0 ? ' over' : '') + '" data-testid="weight"' + (over > 0 ? ' title="背不動了，超重 ' + over + '"' : '') + '>重量 ' + w + '/' + cc + '<i class="wtbar"><i style="width:' + Math.min(100, (w / cc) * 100).toFixed(1) + '%"></i></i></span></div>';
     const retreat = S.combat && S.combat.retreatOpen;
     h += '<div class="packgrid" data-testid="pack">';
-    for (let i = 0; i < 24; i++) {
+    for (let i = 0; i < cap; i++) {
       const x = (i % 5) * 44, y = Math.floor(i / 5) * 44;
-      if (i >= cap) { h += '<div class="cell locked" style="' + pos(x, y, 40, 40) + '"></div>'; continue; }
       const it = S.pack[i];
       if (!it) { h += '<div class="cell empty" data-drop="pack:' + i + '" style="' + pos(x, y, 40, 40) + '"></div>'; continue; }
       const sel = (S.trade && S.trade.mode === 'sell' && S.trade.slot === i) ? ' sel' : '';
@@ -135,10 +136,6 @@
       h += '<div class="rep" data-a="overlay" data-v="faction" data-testid="rep-' + f + '" title="' + F.name + '：' + (F.perks.length ? F.perks.map((p) => p[0] + ' ' + p[1]).join('；') : '尚無往來') + '">' + ico(F.ic, F.g, 16) + '<span class="rn">' + F.name + '</span><div class="pb"><i style="width:' + (F.perks.length ? (nx ? Math.min(100, ((v - base) / (nx[0] - base)) * 100) : 100) : 0).toFixed(0) + '%"></i></div><b>' + Math.floor(v) + '</b></div>';
     });
     if (!MM) h += '</div>';
-    // 負重底條
-    const w = G.totalWt(), cc = G.carryCap();
-    const pct = Math.min(1, w / cc);
-    h += '<div class="loadbar" data-testid="loadbar">' + ico('ui_load', '負', 16) + '<div class="thinbar' + (pct > 0.75 ? ' warn' : pct > 0.4 ? ' mid' : '') + '" style="width:56px"><i style="width:' + (pct * 100).toFixed(1) + '%"></i><b style="left:40%"></b><b style="left:75%"></b></div><span>' + Math.round(w) + '/' + cc + '</span><span class="spd" data-tip="spd" data-testid="speed">' + TX.map.speed + ' ' + paceTxt() + '</span></div>';
     h += '<div id="tip" style="display:none"></div>';
     $L.innerHTML = h;
   }
@@ -175,11 +172,11 @@
   }
   function eqTipHtml(eq, cmpEq, priceLine) {
     const B = G.eqBase(eq);
+    if (B.slot === 'bag') return '<div class="tip-h"><span class="tip-name">' + esc(eq.name) + '</span></div><div class="tip-base">行囊負重上限 +' + B.cap + '</div>' + (priceLine || ''); // UI-D d5：包囊 hover＝物名＋負重上限（不寫格數、不寫類別名）
     let h = '<div class="tip-h"><span class="tip-name">' + esc(eq.unid ? '未鑑定的' + B.name : eq.name) + '</span><span class="tag">' + D.RARITY[eq.rarity].name + '</span></div>';
     h += '<div class="sub">' + eqKindLine(B) + '</div>';
     if (B.dmg) h += '<div class="tip-base">傷害 ' + B.dmg[0] + '–' + B.dmg[1] + '</div>';
     else if (B.armor) h += '<div class="tip-base">護甲 ' + B.armor + '</div>';
-    else if (B.bag) h += '<div class="tip-base">背包 ' + B.bag + ' 格</div>';
     else if (B.cap) h += '<div class="tip-base">負重上限 +' + B.cap + '</div>';
     h += reqLine(eq);
     (FMX ? FMX.tipLines(eq) : []).concat(forgeLines(eq)).forEach((l) => (h += '<div class="tip-aff' + (l.c ? ' ' + l.c : '') + '" style="white-space:normal">' + esc(l.t) + '</div>'));
@@ -194,7 +191,7 @@
       const Bc = G.eqBase(cmpEq);
       if (B.dmg && Bc.dmg) h += '<div class="tip-cmp">對比現穿：傷害上限 ' + sign(B.dmg[1] - Bc.dmg[1]) + '</div>';
       else if (B.armor !== undefined && Bc.armor !== undefined) h += '<div class="tip-cmp">對比現穿：護甲 ' + sign((B.armor || 0) - (Bc.armor || 0)) + '</div>';
-      else if (B.bag && Bc.bag) h += '<div class="tip-cmp">對比現用：' + sign(B.bag - Bc.bag) + ' 格</div>';
+      else if (B.slot === 'bag' && Bc.slot === 'bag') h += '<div class="tip-cmp">對比現用：行囊負重上限 ' + sign(B.cap - Bc.cap) + '</div>';
       else h += '<div class="tip-cmp">對比現穿：' + esc(cmpEq.name) + '</div>';
     } else if (cmpEq === null) h += '<div class="tip-cmp">此部位目前空著</div>';
     return h;
@@ -305,7 +302,7 @@
   // DEV-ART4-in2：圖示格（跟行囊同一種格子：圖示、右下角數量、品級框）；it＝null＝錢袋（錢的圖示）。attr＝格子的 data-*；off＝不能點（變暗）
   const iCell = (it, n, attr, off) => '<div class="cell icell' + (it ? rcls(it) : '') + (off ? ' dis' : ' click') + '" ' + attr + '>' + (it ? itIco(it) : ico('ui_coin', '銀', 32)) + (it && it.k !== 'eq' && n > 1 ? '<span class="n">' + n + '</span>' : '') + '</div>';
   // 說明框最下面那一行：不能偷寫原因，能偷寫成功率
-  const stealSay = (p, why) => why || '點一下：偷（成功 ' + Math.round(p * 100) + '%）';
+  const stealSay = (why) => why || D.BLACK_STR.stealNote; // UI-D（UI-C C-9）：不寫成功率，固定 B19f
   window.SHL_UI = { iCell, stealSay };
 
   // ======================= 右欄 =======================
@@ -498,6 +495,7 @@
     const dest = S.dest; const p = dest ? G.travelPreview(dest) : null;
     const td = G.tideInfo();
     let h = WUI ? WUI.mapHtml(S, { G, D, ico, tx, TX, dest, p, td }) : '<div class="map" data-testid="worldmap"></div>';
+    h += '<div class="pacerow" data-tip="spd" data-testid="speed">' + paceTxt() + '</div>'; // UI-D（d5）：地圖底列只寫「檔名 ×倍率」
     // 出發條
     h += '<div class="departbar" data-testid="departbar">';
     const dyd = DYNX && DYNX.departHtml(S); // DEV-DYN：地圖上選了已標記的動態點、人已在近點
@@ -619,11 +617,10 @@
     const P = G.place(); const N = D.NODES[S.loc];
     const boxes = planBoxes(S); const spots = planSpots(S);
     const hurt = G.townHurt(S.loc); const td = G.tideInfo();
+    const cwarn = () => { if (hurt || td) return '<div class="cwarn" data-testid="city-warn">' + (hurt ? TX.city.hurt : TX.city.tide) + '</div>'; const ww = townWxWarn(); return ww ? '<div class="cwarn wxw" data-testid="city-wxwarn">' + ww + '</div>' : ''; }; // DEV-WX
     let h = '<div class="plan' + scn(P.plan) + (S.street ? ' mute' : '') + '" data-testid="town">';
-    h += '<div class="pname2">' + N.name + (FVX && D.FAVOR.PLACES[S.loc] ? '<span style="font-size:12px;letter-spacing:0;margin-left:8px;font-weight:400" data-testid="favor-note" title="' + FVX.noteText(S.loc) + '">當你是' + FVX.callOf(S.loc) + '</span>' : '') + '</div>';
+    h += '<div class="pnamew"><div class="pname2">' + N.name + (FVX && D.FAVOR.PLACES[S.loc] ? '<span style="font-size:12px;letter-spacing:0;margin-left:8px;font-weight:400" data-testid="favor-note" title="' + FVX.noteText(S.loc) + '">當你是' + FVX.callOf(S.loc) + '</span>' : '') + '</div>' + cityBar(S) + cwarn() + '</div>'; // UI-D：城況圖示在地名右邊；告示（受災、獸潮、天候）再接在右邊，不跟圖示疊
     h += '<button class="btn leave" data-a="toMap" data-testid="btn-leave">離開・地圖</button>';
-    if (hurt || td) h += '<div class="cwarn" data-testid="city-warn">' + (hurt ? TX.city.hurt : TX.city.tide) + '</div>';
-    else { const ww = townWxWarn(); if (ww) h += '<div class="cwarn wxw" data-testid="city-wxwarn">' + ww + '</div>'; } // DEV-WX
     if (DYNX) h += DYNX.nearHtml(S, 'town') + (DYNX.townNote ? DYNX.townNote(S) : ''); // DEV-DYN：近點的「前往」鈕、城內事件的告示
     // DEV-REGION2（F7）：大城分坊，街上頂端一排坊的按鈕（一次點擊切坊）；格子排法照舊（沒有坊平面圖時）
     const WS = D.PLACES[S.loc].wards;
@@ -639,13 +636,13 @@
     h += '<div class="bld gate" data-a="toMap" data-testid="bld-gate" style="' + pos(g[0], g[1], g[2], g[3]) + '"><span>' + (N.hidden ? '小徑' : P.gate || (S.loc === 'duyin' ? '關門' : '出口')) + '</span></div>';
     // 街上的路人
     const avoid = LAWX && LAWX.avoid(); // SPEC-02 3.6：兇名者進城，乞兒避開、孩子躲屋
+    let nMark = 0;
     P.street.forEach((npc, i) => {
       const sp = spots[i]; const NP = D.NPCS[npc];
       if (avoid && NP.fig === 'fig_child') return;
       if (NPX && NPX.vacant(npc)) return; // DEV-NPC：出缺的街頭位不上街
       if (window.SHL_SEASON && !window.SHL_SEASON.present(npc, S.t)) return; // DEV-SEASON-2：作息（老礦工白天下礦…）
-      const q = S.quests.find((x) => x.giver === npc);
-      const mark = q && (q.status === 'hidden' || G.questReady(q)) ? '<i class="bmark">!</i>' : '';
+      const mark = headMark(S, npc, nMark++);
       h += '<div class="fig' + (S.street === npc ? ' on' : '') + '" data-a="street" data-v="' + npc + '" data-testid="npc-' + npc + '" style="left:' + (sp[0] - 16) + 'px;top:' + (sp[1] - 32) + 'px">' + ico(NP.fig || 'fig_man', NP.name.slice(0, 1), 32) + '<span>' + ((NPX && NPX.labelText(npc)) || NP.name) + mark + '</span></div>'; // DEV-FOLK2：名牌＝頭銜　姓名
     });
     if (STX) h += STX.spotHtml(S); // DEV-ART2-a：小地點列（鎮外的棚戶、稅卡…）
@@ -656,8 +653,7 @@
     if (S.street && window.SHL_TALK) h += window.SHL_TALK.streetHtml(S); // DEV-UI2-c：對話面板（舊的 streetDialog 在 UI2-f 拿掉）
     h += '</div>';
     if (GNX) h += GNX.wakeHtml(S); // DEV-GUIDE-b：醒來面板（中欄右半，不蓋街中央）
-    h += cityBar(S, hurt, td);
-    h += '<div class="logbox" style="top:588px;height:114px" data-testid="log">' + logLines(S, 6) + '</div>';
+    h += '<div class="logbox" style="top:540px;height:162px" data-testid="log">' + logLines(S, 8) + '</div>'; // UI-D F2：城況列拿掉，日誌多 48px
     return h;
   }
   // DEV-WX：城鎮的天候警示（颶風來襲、大雪、寒流、紅霧潮；紅霧潮只在西側地點顯示）
@@ -670,44 +666,35 @@
     return '';
   }
   function S0() { return G.state; }
-  // ---------- 城況簡報（DEV-05；UI-02-01 收合／02 展開／03 受創求援；SPEC-01 §7） ----------
-  // 只讀 G.cityView()（brief＋日結後的 P、O、B 對檔名），不重算任何數字。展開與否只是畫面狀態，不存檔。
+  // 頭頂記號（UI-D RULES E1–E4）：「！」有委託可接 ＞「？」辦好了可以回報 ＞「…」有閒話可聽；同一人只出最高的一種；同一畫面最多 6 個；跟他說話時（泡泡出來）先藏
+  function headMark(S, npc, n) {
+    if (n >= 6 || S.street === npc) return '';
+    const q = S.quests.find((x) => x.giver === npc), L = window.SHL_LORE && window.SHL_LORE.NPC[npc];
+    const m = q && q.status === 'hidden' ? '！' : q && G.questReady(q) ? '？' : L && L.greet && L.greet.length ? '…' : '';
+    return m ? '<i class="bmark hm" data-testid="mark-' + npc + '" data-mark="' + m + '">' + m + '</i>' : '';
+  }
+  // ---------- 城況（UI-D d4；RULES F2–F4）：地名右邊一個 44×40 圖示；有變動出圓點＋▲▼（看過才消失）；告急雙框＋！並自動展開一次；
+  // 點開才展開 3 行（2 字＋1 個詞）＋探查。只讀 G.cityView()，不重算任何數字。展開、看過與否只是畫面狀態，不存檔。
   let cityOpen = false;
-  function cityBar(S, hurt, td) {
-    const v = G.cityView(S.loc);
-    if (!v) return '<div class="citybox" data-testid="citybar"><div class="crow"><span class="cnone"></span>' + exploreBtn(S, 'cexp') + '</div></div>';
-    const C = TX.city, b = v.brief;
-    const tierKey = v.has ? b.treasuryTier : null;
-    const tName = tierKey ? C.treasury[tierKey] : C.pendingTier;
-    const arrow = v.has ? C.arrow[b.trend] : '';
-    const pBad = v.pIdx === 0, oBad = v.oIdx === 0, tBad = tierKey === 'debt' || tierKey === 'tight';
-    const tile = (k, label, name, bad, sub, ar) => '<div class="ctile' + (bad ? ' bad' : '') + '" data-testid="city-' + k + '"><span class="cl">' + label + '</span><b class="cv">' + name + (ar ? '<i class="car">' + ar + '</i>' : '') + '</b>' + (cityOpen ? '<span class="cs">' + sub + '</span>' : '') + '</div>';
-    let delta = '';
-    if (v.has) { const n = Math.round(Math.abs(b.dP)); delta = b.trend === 'flat' ? C.delta.flat : tx(C.delta[b.trend], { N: n }); }
-    let h = '<div class="citybox' + (cityOpen ? ' open' : '') + (rescueOn(v) ? ' alarm' : '') + '" data-testid="citybar">';
-    h += '<div class="crow">';
-    h += '<button class="btn ctog" data-a="cityToggle" data-testid="city-toggle" title="' + C.toggleHint + '">' + C.title + '</button>';
-    h += tile('prosperity', C.label.prosperity, v.pName, pBad, v.P + (delta ? '　' + delta : ''), arrow);
-    h += tile('order', C.label.order, v.oName, oBad, String(v.O), '');
-    h += tile('treasury', C.label.treasury, tName, tBad, v.has ? tx(C.treasuryAmount, { T: Math.round(b.T) }) : '', '');
-    h += cityOpen ? '<button class="btn cclose" data-a="cityToggle" data-testid="city-collapse">' + C.collapse + '</button>' : exploreBtn(S, 'cexp');
-    h += '</div>';
+  const citySeen = {}, cityAuto = {};
+  function cityBar(S) {
+    const v = G.cityView(S.loc), day = G.dayOf(S.t), C = TX.city;
+    if (!v) return '<div class="cityic" data-testid="citybar">' + exploreBtn(S, 'cexp') + '</div>';
+    const b = v.brief, alarm = rescueOn(v), moved = v.has && b.trend !== 'flat';
+    if (alarm && cityAuto[S.loc] !== day) { cityAuto[S.loc] = day; cityOpen = true; }
+    if (cityOpen) citySeen[S.loc] = day;
+    const dot = moved && citySeen[S.loc] !== day ? '<i class="cdot" data-testid="city-dot"></i><i class="car">' + C.arrow[b.trend] + '</i>' : '';
+    let h = '<div class="cityic' + (alarm ? ' alarm' : '') + (cityOpen ? ' open' : '') + '" data-testid="citybar">';
+    h += '<button class="btn ctog" data-a="cityToggle" data-testid="city-toggle" title="' + C.toggleHint + '">' + (alarm ? '！' : C.title.slice(0, 1)) + dot + '</button>';
     if (cityOpen) {
-      h += '<div class="cdetail" data-testid="city-detail">';
-      if (rescueOn(v)) h += '<div class="crescue" data-testid="city-rescue">' + tx(C.rescue, { rescueAmt: Math.round(b.rescueAmt) }) + '</div>';
-      if (v.has) {
-        // 因果句：flat 時不出句，只寫「與昨日持平」（§7.5）
-        const why = b.trend === 'flat' || !b.whyCode ? C.trend.flat : tx(C.why[b.whyCode], { trend: C.trend[b.trend], bandit: v.bName });
-        h += '<div class="cline cwhy" data-testid="city-why">' + why + '</div>';
-        h += '<div class="cline" data-testid="city-money"><span>' + tx(C.treasuryIn, b) + '</span><span>' + tx(C.treasuryOut, b) + '</span><span>' + tx(C.treasuryNet, { treasuryNet: sgn(b.treasuryNet) }) + '</span><span data-testid="city-amount">' + tx(C.treasuryAmount, { T: Math.round(b.T) }) + '</span></div>';
-        if (b.taxCutDays > 0) h += '<div class="cline" data-testid="city-taxcut">' + tx(C.taxcut, b) + '</div>';
-      } else h += '<div class="cline cwhy" data-testid="city-why">' + C.pending + '</div>';
-      const gs = v.has && b.aidToday ? '（' + tx(C.garrisonAid, b) + '）' : v.has && b.debtToday ? '（' + C.garrisonDebt + '）' : '';
-      h += '<div class="cline dim" data-testid="city-misc"><span data-testid="city-garrison">' + C.label.garrison + ' ' + v.gName + gs + '</span><span data-testid="city-bandit">' + C.label.bandit + ' ' + v.bName + ' ' + v.B + '</span><span class="cdanger" title="' + C.dangerHint + '" data-testid="city-danger">' + C.danger + ' <b class="' + riskCls(v.danger.tier) + '">' + v.danger.tier + '</b></span><span>' + tx(C.tradeTax, { pct: Math.round(D.WORLD.TRADE_TAX * 100) }) + '</span></div>';
-      h += '</div>';
+      const tierKey = v.has ? b.treasuryTier : null, tName = tierKey ? C.treasury[tierKey] : C.pendingTier;
+      const row = (k, label, name, bad, ar) => '<div class="ctile' + (bad ? ' bad' : '') + '" data-testid="city-' + k + '"><span class="cl">' + label + '</span><b class="cv">' + name + (ar ? '<i class="car">' + ar + '</i>' : '') + (bad && alarm ? ' ！' : '') + '</b></div>';
+      h += '<div class="cdetail" data-testid="city-detail">' + row('prosperity', C.label.prosperity, v.pName, v.pIdx === 0, v.has ? C.arrow[b.trend] : '') + row('order', C.label.order, v.oName, v.oIdx === 0, '') + row('treasury', C.label.treasury, tName, tierKey === 'debt' || tierKey === 'tight', '') + exploreBtn(S, 'cexp') + '</div>';
     }
     return h + '</div>';
   }
+  // 點別處就收起（F4）；點到別的鈕時那一下的重畫一起帶過去
+  document.addEventListener('click', (ev) => { if (!cityOpen || (ev.target.closest && ev.target.closest('.cityic'))) return; cityOpen = false; if (!(ev.target.closest && ev.target.closest('[data-a]')) && G.state) renderAll(G.state); });
   function rescueOn(v) { return !!(v && v.has && v.brief.rescueToday); }
   function sceneBuilding(S) { return BPX.html(S, G.bld(), { npcFace, ico, tabShop, buyWhat, logLines, tabBounty, tabDrill, rumorList, sleepTxt, cut }); } // DEV-UI2-a～-f：建築面板（js/ui_bp.js）；舊面板與 ?bp=0 在 UI2-f 拿掉
   function rumorList(S, top) {
@@ -767,7 +754,7 @@
   function describe(it) {
     if (it.k === 'eq') {
       const B = G.eqBase(it.eq);
-      const head = (B.bag ? B.bag + ' 格・重 ' + B.wt + '・現 ' + G.bagCap() + ' 格' : (B.slot === 'ring' ? '戒指' : D.SLOT_NAMES[B.slot]) + '・重 ' + B.wt + '・' + D.RARITY[it.eq.rarity].name);
+      const head = (B.slot === 'bag' ? '行囊負重上限 +' + B.cap + '・重 ' + B.wt : (B.slot === 'ring' ? '戒指' : D.SLOT_NAMES[B.slot]) + '・重 ' + B.wt + '・' + D.RARITY[it.eq.rarity].name);
       const lines = [];
       if (B.dmg) lines.push('傷害 ' + B.dmg[0] + '–' + B.dmg[1] + (B.twoHanded ? '（雙手）' : '') + '・' + D.WTYPE_NAMES[B.wtype || 'dao']);
       if (B.armor) lines.push('護甲 ' + B.armor + (B.ac ? '・' + (B.ac === 'light' ? '輕甲' : '重甲') : ''));

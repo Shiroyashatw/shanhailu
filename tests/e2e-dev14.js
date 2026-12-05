@@ -280,7 +280,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const u1 = await ev(page, `return { view: !!document.querySelector('[data-testid=route-view-jy_ledger]'), page: document.querySelectorAll('[data-testid^=jy-page-]').length, status: !!document.querySelector('[data-testid=jy-status]') };`);
   check('[畫面] 牙行標頭「帳本」→ 帳本頁：狀態列、牙行當家派的單、一頁一單', !!hasLedger && u1.view && u1.status && u1.page >= 1, u1);
   await shot(page, 'dev14-01-ledger.jpg');
-  await ev(page, `S.overlay = null; night(201); const ord = RL.newOrder(K.dayOf(S.t), 'qinglou'); RL.take(ord); RL.handoff(ord); inB('houxiang', C.QL); K.commit();`);
+  await ev(page, `S.overlay = null; night(201); const ord = RL.newOrder(K.dayOf(S.t), 'qinglou'); RL.take(ord); RL.handoff(ord); inB('houxiang', C.QL); K.commit(); window.SHL_BP.go('ql');`);   // UI-D：有掌櫃的建築首頁是圖示環；樓裡那一頁在「服務」→「樓裡」
   const u2 = await ev(page, `return { panel: !!document.querySelector('[data-testid=ql-panel]'), stay: !!document.querySelector('[data-testid=ql-stay]'), redeem: document.querySelectorAll('[data-testid^=ql-redeem-]').length };`);
   check('[畫面] 九尾樓面板：留宿、打聽、樓裡的名冊（贖身）', u2.panel && u2.stay && u2.redeem >= 1, u2);
   await shot(page, 'dev14-02-qinglou.jpg');

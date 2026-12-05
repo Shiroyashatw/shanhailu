@@ -18,10 +18,10 @@
  *   都借那個地點的情境跑原本的規則（js/sites.js atSite），人不換地點。人已經在棚戶裡的舊存檔照原本的棚戶畫面。
  * ・買賣視窗（js/ui_trade.js）：這一套開著時灰窯的店也用（js/ui_bp.js tavOn）。
  * ・進建築：那一棟的室內（img/iso/<區>_in_<棟>_<時段>.png 疊在底圖上＝屋頂淡掉；自己的深度圖）。有室內可走格（產生檔的 inwalk，只包屋裡、櫃台後面不算）的：
- *   在屋裡自己走（C.roam；面板卡片收著、室內佔滿），主角從門口走進門內、掌櫃站在櫃台後；跟掌櫃的小窗打開面板首頁（PANEL；卡片底下墊室內、主角站到櫃台前），
- *   Esc／「回到店裡」回到屋裡；走回門口就出去。沒有 inwalk 的照舊直接開面板首頁、卡片底下墊室內。子頁（貨架、委託榜）照原本佔滿。
+ *   在屋裡自己走（C.roam；面板卡片收著、室內佔滿），主角從門口走進門內、掌櫃站在櫃台後；點掌櫃＝圖示環（UI-D，js/ui_talk.js），
+ *   走回門口就出去。沒有 inwalk 的進門就開圖示環、底下墊室內。子頁（貨架、委託榜）照原本佔滿。
  *   鎮衙（DEV-ART4-in2）：跟另外五間一樣走進去；屋裡的委託榜（名稱「委託榜 N 張」）點了走過去開原本那一頁委託榜（只有一張卡也先出首頁＝屋裡，SHL_ISO.walkable），Esc 回到屋裡；
- *   里正站在公案後面（小窗照掌櫃：店裡能辦的事、說話）；公案、屏風、卷宗櫃、書吏的桌子…照家具。
+ *   里正站在公案後面（點了照掌櫃開圖示環）；公案、屏風、卷宗櫃、書吏的桌子…照家具。
  * ・早市：清晨到上午（05:00–10:00）廣場南側多三個攤子（肉攤、菜攤、魚攤；img/iso/<區>_in_morning_<時段>.png 疊在底圖上）和五個人，攤子佔的格子走不過去。
  *   三攤都是店（AREA.stalls；買賣、暗處照一般的小攤）：這一套開著才登記進 D.BUILDINGS，營業時間內才出現在街上（js/ui.js 來問 SHL_ISO.stalls）。舊畫面沒有它們的位置，所以不登記。
  * ・鎮衙門樓外街邊那塊委託板只是底圖上的景（DEV-ART4-in2 起委託在正堂裡看）。
@@ -143,12 +143,14 @@
   function pin(A, key, ph) {
     const k = A.a + '|' + key + '|' + ph; if (INS[k]) return INS[k];
     const o = INS[k] = { im: new Image(), ok: false };
-    o.im.onload = () => { o.ok = true; wakeIn(key); }; o.im.src = A.src + 'in_' + key + '_' + ph + '.png'; return o;
+    o.im.onload = () => { o.ok = true; wakeIn(key); }; o.im.onerror = () => { o.bad = true; const k2 = K(); if (k2) k2.emit(); }; o.im.src = A.src + 'in_' + key + '_' + ph + '.png'; return o;
   }
+  const inBad = (A, key) => Object.keys(INS).some((k) => (k === A.a + '|' + key || k.startsWith(A.a + '|' + key + '|')) && INS[k].bad);
   function pdep(A, key) {
     const k = A.a + '|' + key; if (INS[k]) return INS[k].d;
     const o = INS[k] = { d: null }, im = new Image();
-    im.onload = () => { try { const d = pixels(im), q = new Uint16Array(im.width * im.height); for (let i = 0, j = 0; i < q.length; i++, j += 4) q[i] = d[j + 2] > 127 ? (d[j] << 8) | d[j + 1] : 65535; o.d = q; wakeIn(key); } catch (e) { /* 讀不出像素：不墊室內 */ } };
+    im.onload = () => { try { const d = pixels(im), q = new Uint16Array(im.width * im.height); for (let i = 0, j = 0; i < q.length; i++, j += 4) q[i] = d[j + 2] > 127 ? (d[j] << 8) | d[j + 1] : 65535; o.d = q; wakeIn(key); } catch (e) { o.bad = true; } };
+    im.onerror = () => { o.bad = true; const k2 = K(); if (k2) k2.emit(); };
     im.src = A.src + 'in_' + key + '_depth.png'; return null;
   }
   const phaseOf = (S) => { const G = window.SHL, p = G && G.phaseOf ? G.phaseOf(S.t) : 'day'; return p === 'night' ? 'night' : p === 'day' ? 'day' : 'dusk'; };
@@ -208,7 +210,6 @@
 
   // ---------- 這一幕 ----------
   let CUR = null, STG = null, PC = null, PAN = [0, 0], WALK = null, SEEN, raf = 0, PASS = false;
-  let PANEL = null;   // 室內：跟掌櫃說話打開了面板首頁（那一棟的 id）；null＝在屋裡自己走（面板的卡片收起來）
   function cfgOf(S) {
     if (!WANT || failed || !S) return null;
     const town = S.scene === 'town', wild = S.scene === 'wild';
@@ -465,21 +466,21 @@
   const FOLKN = (id) => (window.SHL_TOWNSFOLK ? window.SHL_TOWNSFOLK.nameOf(id) : '') || (D().NPCS[id] || {}).name || '';   // DEV-FOLK：名稱＝姓名＋身分（js/folk.js nameOf）
   const openWho = (id) => () => { if (window.SHL_TOWNSFOLK) window.SHL_TOWNSFOLK.open(id); };   // 人：開他的對話面板（DEV-FOLK：人的小窗只有這一個）
   const tapKid = () => { const e = CUR.el.querySelector('.walker.kid'); PASS = true; try { if (e) e.click(); } finally { PASS = false; } };
-  // 貨架（DEV-ART4-in2）：架上每樣一格圖示（跟行囊同一種格子）；滑鼠移上去出物品說明（js/ui.js 的說明框，kind shelf）＋偷的提示；
-  // 點一下＝偷那一樣（現有的店鋪偷竊規則：black.js steal，機率、上限、被看見的後果照舊），偷完小窗留著、格子跟著更新。不能偷的格子變暗、點了沒反應。
-  // 最下面「跟掌櫃買」開原本的買賣頁（掌櫃不在就不出）
+  // 貨架（DEV-ART4-in2；UI-D 方案甲）：架上每樣一格圖示；預設「看」（hover 出物品說明，點了沒事），切「下手」才能挑一格，挑了出確認條（js/ui_talk.js confirm）；
+  // 確定才偷（black.js steal，規則照舊）。離開貨架（小窗關掉、換別的東西）切回「看」。最下面「跟掌櫃買」開原本的買賣頁（掌櫃不在就不出）
+  let SHELF = 'look';
   function shelfList(b, vac) {
-    const G = window.SHL, BK = window.SHL_BLACK, UI = window.SHL_UI, can = !!BK && BK.bldBtn(G.state, b).includes('data-testid="black-steal"'), why = can && BK.stealWhy(b);   // 能偷＝原本那個入口（暗處的「偷東西」）在
-    const p = can ? BK.stealP(BK.drugOn() && BK.drugN() > 0) : 0;
+    const G = window.SHL, BK = window.SHL_BLACK, UI = window.SHL_UI, TK = window.SHL_TALK, can = !!BK && BK.bldBtn(G.state, b).includes('data-testid="black-steal"'), why = can && BK.stealWhy(b), hand = SHELF === 'act';
     const cells = G.shopRows().map((row, i) => {
-      const it = row.it, cheap = G.buyPrice(row) > BK.C.STEAL.maxPrice || row.stock <= 0 || G.rowLocked(row), off = !can || !!why || cheap;
-      const say = can ? UI.stealSay(p, why || (cheap ? '這一樣偷不了' : '')) : '';
-      return { k: 'c' + i, off, html: UI.iCell(it, row.stock, 'data-tip="shelf:' + i + '"' + (say ? ' data-tip2="' + say.replace(/"/g, '&quot;') + '"' : '') + ' data-testid="iso-menu-c' + i + '"', off), run: () => { BK.uiAct('steal:' + i); again('f-shelf'); } };
+      const it = row.it, cheap = G.buyPrice(row) > BK.C.STEAL.maxPrice || row.stock <= 0 || G.rowLocked(row), off = !hand || !can || !!why || cheap;
+      const say = hand && can ? UI.stealSay(why || (cheap ? '這一樣偷不了' : '')) : '';
+      return { k: 'c' + i, off, html: UI.iCell(it, row.stock, 'data-tip="shelf:' + i + '"' + (say ? ' data-tip2="' + say.replace(/"/g, '&quot;') + '"' : '') + ' data-testid="iso-menu-c' + i + '"', hand && off), run: () => TK.confirm('偷', G.itemName(it), () => { BK.uiAct('steal:' + i); again('f-shelf'); }) };
     });
-    return [{ k: 'grid', cells }].concat(vac ? [] : [{ k: 'buy', label: '跟掌櫃買', sub: '買賣', run: () => { const BP = window.SHL_BP; if (BP) BP.go('shop'); } }]);
+    const mode = { k: 'mode', label: hand ? '看' : '下手', sub: hand ? '' : '挑一樣', off: !hand && !can, run: () => { SHELF = hand ? 'look' : 'act'; const e = byId('f-shelf'); if (e) menuFor(e, true); } };
+    return [{ k: 'grid', cells }, mode].concat(vac ? [] : [{ k: 'buy', label: '跟掌櫃買', sub: '買賣', run: () => { const BP = window.SHL_BP; if (BP) BP.go('shop'); } }]);
   }
   // 做完事小窗留著：還在屋裡自己走（沒被抓、沒開事件）就把同一個東西的小窗再打開一次（格子照新的貨架）
-  const again = (id) => { if (!roam()) return; const e = byId(id); if (e && !e.go && !e.open) menuFor(e); };
+  const again = (id) => { if (!roam()) return; const e = byId(id); if (e && !e.go && !e.open) menuFor(e, true); };
   function ents() {
     if (!CUR || !PC || !(CUR.C.town || CUR.C.roam)) return [];
     const { A, el, C } = CUR, B = D().BUILDINGS, J = A.join || {}, out = [], G = window.SHL;
@@ -487,7 +488,7 @@
     if (C.roam) {   // 屋裡：掌櫃（小窗多一項打開面板首頁）、貨架與家具（AREA.furn）、門口（走到就出去）
       const b = B[C.bid], np = D().NPCS[b.npc], k = CUR.figs[0];
       if (!C.vac && k) add({ id: 'keeper', kind: 'npc', name: FOLKN(b.npc) || (np && np.name) || b.name, to: C.I[1], fig: k._iso,   // 掌櫃：店裡能辦的事（面板首頁）、說話（對話面板：能做的事、背包）
-        list: () => [{ k: 'panel', label: '店裡能辦的事', sub: '買賣、委託…', run: () => { PANEL = C.bid; K().emit(); } }, { k: 'talk', label: D().PPL.STR.talkOpen, sub: '能做的事、他身上帶的', run: () => { const TK = window.SHL_TALK; if (TK) TK.open(); } }] });
+        go: () => { const TK = window.SHL_TALK; if (TK) TK.open(); } });   // UI-D：點掌櫃＝圖示環（不再先跳小窗）
       (A.furn[C.bid] || []).forEach((f) => {
         const bx = f.slice(2, 7), to = snap(A, [(bx[0] + bx[1]) / 2, bx[3] + 0.5]), shelf = f[0] === 'shelf' && G.shopRows().length > 0, BP = window.SHL_BP;
         const n = shelf ? G.shopRows().reduce((s, r) => s + (r.it.k === 'eq' ? 1 : r.stock), 0) : 0;
@@ -573,12 +574,6 @@
     const t = near()[0] || near(true).find((x) => x.door && x.d <= REACH); if (t) { e.preventDefault(); closeMenu(); use(t); }   // 門口：走到就進去，站著按 E 也進去
   });
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && MENU && CUR) { e.preventDefault(); e.stopImmediatePropagation(); closeMenu(); } }, true);   // 小窗開著：Esc 只收小窗
-  // 面板開著（跟掌櫃說話打開的）：Esc 收起面板、回到屋裡自己走（不是出門）。買賣視窗、對話、子頁開著時照它們自己的 Esc
-  window.addEventListener('keydown', (e) => {
-    const k = K(), S = k && k.S, BP = window.SHL_BP, TK = window.SHL_TALK;
-    if (e.key !== 'Escape' || !CUR || !CUR.C.I || CUR.C.roam || PANEL !== CUR.C.bid || !S || S.overlay || (TK && TK.bldOpen(S)) || (BP && BP.sub() !== 'home')) return;
-    e.preventDefault(); e.stopImmediatePropagation(); PANEL = null; k.emit();
-  }, true);
 
   // ---------- 左下角的小地圖（js/ui.js 左欄來要）：整張底圖縮小、建築的名字、主角在哪 ----------
   const MW = 228, MH = 124;
@@ -650,7 +645,7 @@
   }
   // 擺在它旁邊（右邊放不下放左邊），不出場景
   function putMenu(m, r) { r = r || CUR.pcr; let x = r.x + r.w + 8; if (x + m.offsetWidth > VW - 4) x = r.x - m.offsetWidth - 8; box(m, clamp(x, 4, VW - m.offsetWidth - 4), clamp(r.y - 20, 44, CUR.C.h - m.offsetHeight - 4)); marks(); }
-  const menuFor = (e) => openMenu('iso-menu', e.list ? e.list() : [], { id: e.id, name: e.name, desc: e.desc, r: rectE(e) });
+  const menuFor = (e, keep) => { if (!keep) SHELF = 'look'; openMenu('iso-menu', e.list ? e.list() : [], { id: e.id, name: e.name, desc: e.desc, r: rectE(e) }); };
   const campOpen = (site) => openMenu('iso-camp', campMenu(site).map((o) => ({ k: o[0], label: o[1], sub: o[2], off: o[3], run: () => SITES().atSite(site, CAMP[o[0]]) })), { name: D().NODES[site].name });
 
   // ---------- 接上 js/ui.js ----------
@@ -661,14 +656,13 @@
     const fresh = Tr && Tr.n !== SEEN; if (fresh) SEEN = Tr.n;
     if (!C) { teardown(); return ORIG.after(root, S); }
     const A = C.A, ph = phaseOf(S), el = root.querySelector(C.I ? '.bpbody[data-sub=home]' : C.town ? '.plan' : '.wildscene');   // 建築裡只墊首頁（工作台、行會／官府子頁蓋著時首頁是空的）
-    if (!C.I || !(el && el.firstChild) || !PC || PC.in !== C.bid) PANEL = null;   // 剛進門、出了門、開了子頁或工作台：關掉回到屋裡自己走
-    C.roam = !!C.I && !!(A.D.inwalk && A.D.inwalk[C.I[0]]) && PANEL !== C.bid;
+    C.roam = !!C.I && !!(A.D.inwalk && A.D.inwalk[C.I[0]]);   // UI-D：屋裡走得進去就一直自己走（點掌櫃＝圖示環，不再攤開面板首頁）
     const have = img(A, ph).ok ? ph : STG && STG.ph && img(A, STG.ph).ok ? STG.ph : img(A, 'day').ok ? 'day' : '';
-    if (!el || !have || !depth(A) || (C.I && !(el.firstChild && pin(A, C.I[0], have).ok && pdep(A, C.I[0])))) { teardown(); return ORIG.after(root, S); }   // 還在載：先照原本的畫面
+    if (!el || !have || !depth(A) || (C.I && !(pin(A, C.I[0], have).ok && pdep(A, C.I[0])))) { teardown(); return ORIG.after(root, S); }   // 還在載：先照原本的畫面
     const mo = A.morning, mk = mkTime(A, S) && have !== 'night' && !!(A.D.inside && A.D.inside[mo.key]) && pin(A, mo.key, have).ok && !!pdep(A, mo.key);   // 早市：時段到了、圖也到了才擺（沒有夜裡那一張：清晨的底圖還沒載到、暫時用夜景時先不擺）
     A.mk = mk;
     if (C.town) Object.keys(A.inside).forEach((b) => { pin(A, A.inside[b][0], have); pdep(A, A.inside[b][0]); });   // 人在街上：先把室內載好
-    if (C.I) { C.top = C.roam ? 0 : Math.ceil(Math.max(1, el.querySelectorAll('.bpcard').length) / 3) * 124 + 4; C.h = 496 - C.top - (C.roam ? 0 : 22); C.vac = !!root.querySelector('.bpface.vac'); }   // 在屋裡走：佔滿（按鍵提示那一行收起來）；面板開著：卡片底下到按鍵提示那一行之間
+    if (C.I) { const NX = window.SHL_NPC; C.top = 0; C.h = 496; C.vac = !!(NX && NX.vacant && NX.vacant(D().BUILDINGS[C.bid].npc)); }   // UI-D：首頁不再有卡片，室內佔滿主體
     ORIG.after(root, { scene: '-' });   // 立體場景、PixiJS 那套先拿下
     if (fresh && WALK) endWalkQuiet();
     const st = stage(A); if (st.ph !== have) { st.im.src = img(A, have).im.src; st.ph = have; }
@@ -680,10 +674,6 @@
     if (was !== now) { if (FX) void st.root.offsetWidth; st.root.className = now; }   // 屋頂淡掉／蓋回來、早市擺出來／收掉（先排一次版，漸變才會跑）
     el.classList.add('lci'); if (C.town) el.classList.add('lc'); el.setAttribute('data-local', A.a); el.setAttribute('data-mood', have);
     if (C.roam) el.classList.add('isoroam');   // 卡片、說明收起來（CSS）
-    else if (C.I && A.D.inwalk && A.D.inwalk[C.I[0]]) {   // 面板開著：一顆回到屋裡的鈕（Esc 也可以）
-      const b = document.createElement('button'); b.className = 'btn isoback'; b.setAttribute('data-testid', 'iso-back'); b.innerHTML = '‹ 回到店裡<small>Esc</small>';
-      b.addEventListener('click', (ev) => { ev.stopPropagation(); PANEL = null; K().emit(); }); el.appendChild(b);
-    }
     const here = S.siteHome ? S.siteHome.home : S.loc;   // 在鎮上借小地點的情境做事（js/sites.js atSite）：人還在鎮上，不挪位置
     const stand = A.spots[here].stand, moved = !PC || PC.a !== A.a || PC.loc !== here;
     const from = PC && PC.a === A.a ? PC.p : null;
@@ -729,7 +719,7 @@
     on, only, has: (id) => !!ALLOW[id],
     roam: () => !!CUR && !!CUR.C.I && !!CUR.C.roam,   // 在屋裡自己走（面板的卡片收著）：js/ui_bp.js 數字鍵不開卡
     // 這一棟走得進去（有室內可走格）：js/ui_bp.js 只有一張卡時也先出首頁（屋裡自己走、點委託榜才開那一頁），子頁也有「‹ 首頁」回到屋裡（DEV-ART4-in2 鎮衙）
-    walkable: (S) => { const C = cfgOf(S); return !!C && !!C.I && !!(C.A.D.inwalk && C.A.D.inwalk[C.I[0]]); },
+    walkable: (S) => { const C = cfgOf(S); return !!C && !!C.I && !!(C.A.D.inwalk && C.A.D.inwalk[C.I[0]]) && !inBad(C.A, C.I[0]); },   // 室內圖載不到：當作走不進去（照沒掌櫃／有掌櫃的面板）
     // 現在擺在街上的攤子（js/ui.js sceneStreet、planBoxes 來問）：這一套開著、人在那個鎮上、營業時間內。
     // 併進鎮上的小地點的建築也從這裡給（一直都在）
     stalls: (S) => { const A = AREA[S.loc]; return only() && A ? Object.keys(A.stalls || {}).filter((b) => window.SHL.isOpen(b, S.t)).concat(Object.values(A.join || {}).flat()) : []; },

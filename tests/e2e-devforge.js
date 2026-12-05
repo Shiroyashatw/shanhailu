@@ -135,7 +135,11 @@ const MISS = '{ grade: 0, up: 0.99, ruin: 0.99, blast: 0.99, all: 0.5 }'; // 稀
 
   // ================= 沒入會：不能用爐 =================
   await ui(page, `roomy(); town('huiyao', 'hy_smith')`);
-  const z0 = await ev(page, `const st = CR.station('duan'); const r = fg('p_blade_short', [['ore_fe', 2]]); const log = lastLog(); roomy(); return { ok: st.ok, why: st.why, made: r.made.length, paid: r.paid, log, ident: S.ident, btn: !!document.querySelector('[data-testid=route-open-honglu]'), open: document.querySelector('[data-testid=btn-open-forge]').disabled, strip: document.querySelector('[data-testid=btn-open-forge]').textContent, buy: G.shopRows().map((x) => G.buyPrice(x)).join() };`);
+  const z0 = await ev(page, `const st = CR.station('duan'); const r = fg('p_blade_short', [['ore_fe', 2]]); const log = lastLog(); roomy(); K.commit(); return { ok: st.ok, why: st.why, made: r.made.length, paid: r.paid, log, ident: S.ident, buy: G.shopRows().map((x) => G.buyPrice(x)).join() };`);
+  // UI-D：行會鈕、鍛爐卡在掌櫃圖示環裡，先走到那一層再讀
+  z0.btn = !!(await require('./lib-bp').reach(page, 'route-open-honglu'));
+  await require('./lib-bp').reach(page, 'btn-open-forge');
+  Object.assign(z0, await ev(page, `const b = document.querySelector('[data-testid=btn-open-forge]'); return { open: b.getAttribute('aria-disabled') === 'true', strip: b.dataset.hov };`)); // UI-D：環上的鈕停用＝aria-disabled，原因寫在 data-hov
   check('[沒入會] 鍛爐不能用：「要洪爐會匠徒以上才能用爐」；硬打被拒，不收爐火費、不做出東西', !z0.ok && /匠徒以上才能用爐/.test(z0.why) && z0.made === 0 && z0.paid === 0 && /匠徒以上/.test(z0.log), z0);
   // DEV-GRAVE：石記鐵鋪架尾多了鐵鏟 20 兩（SPEC-GRAVE 2.5、驗收 20），以下四條買價字串各補最後一格（鐵鏟照同一個折扣）
   check('[沒入會] 不寫 S.ident；石記鐵鋪標頭多一個「洪爐會」；「打開鍛爐」停用並寫出原因；架上買價照舊', z0.ident === undefined && z0.btn && z0.open && /匠徒以上/.test(z0.strip) && z0.buy === '30,34,40,18,34,20', z0);
@@ -170,12 +174,14 @@ const MISS = '{ grade: 0, up: 0.99, ruin: 0.99, blast: 0.99, all: 0.5 }'; // 稀
   check('[升匠徒] 聲望 12 但幫工不到 20 小時：不能升（功績：累計幫工 20 小時）；滿了才升', /累計幫工 20 小時/.test(u1.a) && u1.b && u1.rank === 1, u1);
   check('[匠徒] 鍛爐能用、爐火費 3 兩、升級機率不加；會裡教「制式刀槍」；買價八五折（30→26）', u1.ok && u1.fee === 3 && u1.mut === 0 && u1.batch && /制式刀槍/.test(u1.log) && u1.buy === '26,29,34,15,29,17', u1);
   await ui(page, `town('huiyao', 'hy_smith')`);
-  const s1 = await ev(page, `const open = document.querySelector('[data-testid=btn-open-forge]').disabled, strip = document.querySelector('[data-testid=btn-open-forge]').textContent; G.openCraft('duan'); const b = document.querySelector('[data-testid=btn-forge-sign]'), sign = b && b.textContent; G.setOverlay(null); return { sign, open, strip };`); // DEV-UI2-f：鍛爐列拿掉了：原因寫在鍛爐卡上，落款在鍛爐工作台裡
+  await require('./lib-bp').reach(page, 'btn-open-forge'); // UI-D：鍛爐卡在掌櫃圖示環「服務」那一層
+  const s1 = await ev(page, `const fb = document.querySelector('[data-testid=btn-open-forge]'), open = fb.getAttribute('aria-disabled') === 'true', strip = fb.dataset.hov; G.openCraft('duan'); const b = document.querySelector('[data-testid=btn-forge-sign]'), sign = b && b.textContent; G.setOverlay(null); return { sign, open, strip };`); // DEV-UI2-f：鍛爐列拿掉了：原因寫在鍛爐卡上，落款在鍛爐工作台裡
   check('[匠徒・畫面] 鍛爐列能打開，多一個「落款：打匠印」開關', s1.sign === '落款：打匠印' && !s1.open && !/匠徒以上/.test(s1.strip), s1);
   await shot(page, 'devforge-03-strip-sign.png');
 
   // ================= 落款與價差 =================
   await ui(page, `roomy(); town('huiyao', 'hy_smith'); window._a = fg('p_blade_short', [['ore_fe', 2]])`);
+  await page.evaluate(() => { window.SHL.openCraft('duan'); window.SHL_BENCH.act('step:1'); window.SHL_BENCH.act('step:1'); }); // UI-D：落款開關在工作台第 3 步
   await page.click('[data-testid=btn-forge-sign]');
   const m1 = await ev(page, `const a = window._a, sa = G.sellPrice(a.it); const lbl = document.querySelector('[data-testid=btn-forge-sign]').textContent; const b = fg('p_blade_short', [['ore_fe', 2]]); const sb = G.sellPrice(b.it);
     const c = blue('p_blade_short'); const sc = G.sellPrice(c.it); FG.X(true).unsigned = false; const d = blue('p_blade_short'); const sd = G.sellPrice(d.it); const vb = G.eqBase(c.it.eq).val, vd = G.eqBase(d.it.eq).val;

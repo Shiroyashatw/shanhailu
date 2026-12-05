@@ -25,7 +25,7 @@ const ROOT = process.env.SHL_ROOT ? path.resolve(process.env.SHL_ROOT) : path.re
 const SHOTS = path.join(ROOT, 'docs/evidence/shots-devart2h-1201');
 const WANT_SHOTS = process.argv.includes('--shots');
 const SEED = 20261129;
-const ART0_HASH = ['14703996d30be2b6', '20375e2463b6eb91', '1901ac0d6cbb5575'];   // 同 e2e-devart2f／2g
+const ART0_HASH = ['6cadfb05ab65c527', 'c13e244cf0f2f1c3', '6410608f1947fb09'];   // UI-D（d5）：腳程列移到圖例鈕右邊；地圖底列加了腳程列「檔名 ×倍率」、行囊表頭改「重量」，基準換成改完的 ?art=0；   // 同 e2e-devart2f／2g
 const INK_BEFORE = 58.2;   // 改前（fd41451）看全大陸的平均墨量（SHL_MEASURE=1 SHL_ROOT=<改前> 量的）
 const PEACE = { dikes: 1, paddy: 1, fields: 1, willow: 1, meadow: 1, hamlet: 1, herd: 1 };
 const BORDER = { fallow: 1, palisade: 1, notice: 1, yizhong: 1 };   // 安定處的「邊地」記號（荒田、柵與望樓、告示、義塚），不算亂世的痕跡

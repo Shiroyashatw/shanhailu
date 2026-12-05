@@ -240,7 +240,11 @@ async function fresh(page, base) {
     reset(); L.openCheck('huiyao', 'wang', [{ id: 'kill_innocent' }]); r.felOpts = S.event.dyn.opts.map((o) => o.k);
     reset(); L.openCheck('huiyao', 'wang', [{ id: 'smuggle', ctx: { q_excess: 10 } }]); stub(0.01); G.eventChoose('c_talk'); r.talkOk = [S.wanted.wang ? S.wanted.wang.w : 0, S.event.after]; unstub();
     return r;`);
-  check('[驗收 12／6 節手算] 走私 q_excess=10：ΔW=17；說服 39%（0.392）、賄賂 26 兩 85%、拋貨逃走 39%', a12.dw === 17 && a12.opts.includes('c_talk:成功率 39%') && a12.opts.includes('c_bribe:26 兩，成功率 85%') && a12.opts.includes('c_flee:成功率 39%'), a12.opts);
+  // UI-D：選項不再寫成功率（SPEC-UI-D）；改用擲骰卡在成功率兩側，看結果有沒有翻（K.rnd() < p 才成功；說服前會先漲說服經驗，經驗歸零免得當場升級）
+  const a12p = await ev(page, `const C = D.LAW_STR.check, one = (k, v, win) => { reset(); S.prof.shuo.lv = 20; S.prof.shuo.xp = 0; S.attr.kou = 10; S.prof.shan.lv = 10; S.silver = 100; S.t = at(0, 12); S.loc = 'huiyao';
+      const e = L.openCheck('huiyao', 'wang', [{ id: 'smuggle', ctx: { q_excess: 10 } }]); stub(v); G.eventChoose(k); unstub(); const r = e.result === win; S.event = null; S.combat = null; return r; };
+    return [['c_talk', 0.392, C.talked], ['c_bribe', 0.85, C.bribed], ['c_flee', 0.39, C.fled]].map(([k, p, win]) => [one(k, p - 0.003, win), one(k, p + 0.003, win)].join()).join('|');`);
+  check('[驗收 12／6 節手算] 走私 q_excess=10：ΔW=17；說服 39%（0.392）、賄賂 26 兩 85%、拋貨逃走 39%', a12.dw === 17 && a12.opts.includes('c_bribe:26 兩') && a12p === 'true,false|true,false|true,false', { opts: a12.opts, p: a12p });
   check('[驗收 12] 五個選項：接受、說服、賄賂、拋貨逃走、動手', JSON.stringify(a12.opts.map((x) => x.split(':')[0])) === '["c_accept","c_talk","c_bribe","c_flee","c_fight"]', a12.opts);
   check('[驗收 12] 賄賂只在王法、非重罪出現（軍規、重罪都沒有）', !a12.junOpts.includes('c_bribe') && !a12.felOpts.includes('c_bribe'), { jun: a12.junOpts, fel: a12.felOpts });
   check('[驗收 12] 說服失敗＝待加罪 17＋妨礙 5＝22；賄賂失敗：錢沒收、同樣 22', a12.talkFail === 22 && a12.bribeFail[0] === 22 && a12.bribeFail[1] === 74, a12);
@@ -289,8 +293,12 @@ async function fresh(page, base) {
     S.wanted.wang.tier = 4; S.wanted.wang.felony = true; S.t = at(1, 12); L.gate('huiyao'); r.d4day = S.event.dyn.opts.map((o) => o.k + ':' + o.note); S.t = at(1, 22); L.gate('huiyao'); r.d4night = S.event.dyn.opts.find((o) => o.k === 'g_sneak').note;
     return r;`);
   check('[驗收 14] 重犯檔王法城門拒入（盤查事件，不進城）；可潛入、自首、離開', a14.scene === 'event' && a14.law === 'gate' && JSON.stringify(a14.opts.map((x) => x.split(':')[0])) === '["g_sneak","g_surr","g_leave"]', a14);
-  check('[驗收 14／7.2] 潛入（身法 10、閃躲 10）白天 29%、黑夜 49%', a14.opts[0] === 'g_sneak:成功率 29%' && a14.night === '成功率 49%', a14);
-  check('[7.2 手算] 死罪檔 ×0.5：白天 14.5%→「15%」、黑夜 24.5%→「25%」；見面即捕：束手就擒／拒捕／逃跑', a14.d4day[0] === 'g_sneak:成功率 15%' && a14.d4night === '成功率 25%' && a14.d4day.some((x) => x.startsWith('g_submit')) && a14.d4day.some((x) => x.startsWith('g_resist')) && a14.d4day.some((x) => x.startsWith('g_flee')), a14);
+  // UI-D：潛入不再寫成功率；改用擲骰卡在成功率兩側（重犯檔白天、黑夜；死罪檔白天、黑夜）
+  const a14p = await ev(page, `const one = (tier, hh, v) => { reset(); S.prof.shan.lv = 10; Object.assign(L.wantedOf('wang'), { w: 60, tier, felony: tier >= 4 }); S.loc = 'yizhan'; S.t = at(1, hh); S.law.gatePass = null; L.gate('huiyao');
+      const e = S.event; stub(v); G.eventChoose('g_sneak'); unstub(); const r = e.result === D.LAW_STR.gate.sneaked; S.event = null; S.combat = null; return r; };
+    return [[3, 12, 0.29], [3, 22, 0.49], [4, 12, 0.145], [4, 22, 0.245]].map(([t, h, p]) => [one(t, h, p - 0.003), one(t, h, p + 0.003)].join()).join('|');`);
+  check('[驗收 14／7.2] 潛入（身法 10、閃躲 10）白天 29%、黑夜 49%', a14.opts[0] === 'g_sneak:' && /^true,false\|true,false\|/.test(a14p), a14p);
+  check('[7.2 手算] 死罪檔 ×0.5：白天 14.5%、黑夜 24.5%；見面即捕：束手就擒／拒捕／逃跑', a14.d4day[0] === 'g_sneak:' && a14p === 'true,false|true,false|true,false|true,false' && a14.d4day.some((x) => x.startsWith('g_submit')) && a14.d4day.some((x) => x.startsWith('g_resist')) && a14.d4day.some((x) => x.startsWith('g_flee')), a14);
   const a14b = await ev(page, `reset(); Object.assign(L.wantedOf('wang'), { w: 20, tier: 2 }); S.silver = 50; S.t = at(0, 12); L.gate('huiyao'); const fine = S.event.fine, opts = S.event.dyn.opts.map((o) => o.k);
     const T0 = K.townOf('huiyao').T; stub(0.99); G.eventChoose('g_fine'); G.eventDone(); unstub();
     return { fine, opts, silver: S.silver, scene: S.scene, T: Math.round((K.townOf('huiyao').T - T0) * 100) / 100, innRefuse: !!L.refuse('hy_inn') };`);
@@ -334,7 +342,11 @@ async function fresh(page, base) {
     return r;`);
   check('[驗收 17／E5] 每段行程遭遇率 W=50 → 0.3125、W=64 → 0.512、W=80 → 封頂 0.60；荒野 ×0.5', JSON.stringify(a17.p) === '[0.3125,0.512,0.6]' && near(a17.wild, 0.15625), a17.p);
   check('[驗收 17] tier < 3 不出現獵人', a17.tier2 === false, a17.tier2);
-  check('[E5] W=50、說服 20、口才 10：談判 21%；收買 63 兩', a17.tier3 === true && a17.opts.includes('h_talk:成功率 21%') && a17.opts.includes('h_bribe:63 兩，成功率 85%'), a17.opts);
+  // UI-D：談判、收買不再寫成功率；改用擲骰卡在成功率兩側（談判 0.21、收買 0.85）
+  const a17p = await ev(page, `const H = D.LAW_STR.hunter, one = (k, v, win) => { reset(); Object.assign(L.wantedOf('wang'), { w: 50, tier: 3 }); S.prof.shuo.lv = 20; S.prof.shuo.xp = 0; S.attr.kou = 10; S.silver = 300; S.loc = 'huiyao'; stub(0.01); L.travelHook('huiyao', 'yizhan', G.travelPreview('yizhan')); unstub();
+      const e = S.event; stub(v); G.eventChoose(k); unstub(); const r = e.result === win; S.event = null; S.combat = null; return r; };
+    return [['h_talk', 0.21, H.talked], ['h_bribe', 0.85, H.bribed]].map(([k, p, win]) => [one(k, p - 0.003, win), one(k, p + 0.003, win)].join()).join('|');`);
+  check('[E5] W=50、說服 20、口才 10：談判 21%；收買 63 兩', a17.tier3 === true && a17.opts.includes('h_bribe:63 兩') && a17p === 'true,false|true,false', { opts: a17.opts, p: a17p });
   check('[驗收 17] 殺賞金獵人：不加 W、不算殺良、hostility.wuqi +30', a17.after.w && a17.after.k && a17.after.wuqi === 30 && a17.after.dead === 1, a17.after);
 
   // 驗收 18、E4：賞金

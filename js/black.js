@@ -338,12 +338,12 @@ window.SHL_BLACK = (function () {
     if (who) {
       const why = F ? F.stealWhy(who.key, who.rk) : '—'; if (why) { K.log(why, 'bad'); K.emit(); return false; }
       frow = F.bag(who.key).find((r) => r.rk === who.rk); sl = F.slot();
-      if (frow.rk !== 'purse' && !K.canAdd({ k: frow.k, n: frow.n })) { K.log('行囊滿了。', 'bad'); K.emit(); return false; }
+      if (frow.rk !== 'purse' && !K.canAdd({ k: frow.k, n: frow.n })) { K.log(K.fullMsg({ k: frow.k, n: frow.n }), 'bad'); K.emit(); return false; }
     } else {
       if (!(s.scene === 'town' && canStealShop(B) && G.isOpen(bid))) return false;
       if (shelfShut(bid)) { K.log(STR.dis.shelf, 'bad'); K.emit(); return false; }
       const o = stealRows().find((x) => x.i === +target); if (!o) { K.log(tx(STR.dis.cheap, { max: C.STEAL.maxPrice }), 'bad'); K.emit(); return false; } row = o.row; idx = o.i;
-      if (!K.canAdd(row.it.k === 'eq' ? row.it : { k: row.it.k, n: 1 })) { K.log('行囊滿了。', 'bad'); K.emit(); return false; }
+      if (!K.canAdd(row.it.k === 'eq' ? row.it : { k: row.it.k, n: 1 })) { K.log(K.fullMsg(row.it.k === 'eq' ? row.it : { k: row.it.k, n: 1 }), 'bad'); K.emit(); return false; }
     }
     const drugged = !!wantDrug && takeDrug();
     if (who) { const x = X(), w = wday(); Object.keys(x.stole).forEach((k) => { if (k.indexOf('f:') === 0 && x.stole[k] !== w) delete x.stole[k]; }); x.stole['f:' + who.key] = w; }   // 每人每天一次（成功、失敗都算）
@@ -514,7 +514,7 @@ window.SHL_BLACK = (function () {
     const x = X(), w = x.wash[i]; if (!svcOk() || !w) return false;
     if (wday() < w.readyDay) { K.log(tx(STR.washWait, { d: w.readyDay - wday() }), 'bad'); K.emit(); return false; }
     const it = w.it; if (it.k === 'eq') { delete it.eq.mark; it.eq.washed = true; } else { delete it.mark; it.washed = true; }
-    if (!K.canAdd(it)) { K.log('行囊滿了。', 'bad'); K.emit(); return false; }
+    if (!K.canAdd(it)) { K.log(K.fullMsg(it), 'bad'); K.emit(); return false; }
     x.wash.splice(i, 1); K.addItem(it);
     K.log(tx(STR.washGot, { what: G.itemName(it) }), 'good');
     K.commit(); return true;
@@ -563,20 +563,11 @@ window.SHL_BLACK = (function () {
   // ================= 畫面 =================
   const btn = (v, label, note, dis, tid) => '<button class="btn gold' + (dis ? ' dis' : '') + '"' + (dis ? ' disabled' : '') + ' style="align-self:flex-start;height:26px" data-a="black" data-v="' + v + '" data-testid="' + (tid || 'black-' + v.split(':')[0]) + '" title="' + esc(note || '') + '">' + label + (note ? '<small style="margin-left:6px;font-weight:400">' + esc(note) + '</small>' : '') + '</button>';
   const col = (inner, pos) => inner ? '<div style="position:absolute;' + (pos || 'right:6px;top:66px') + ';display:flex;flex-direction:column;gap:4px;z-index:5;align-items:flex-end" data-testid="black-acts">' + inner + '</div>' : '';
-  // 城鎮街上：渡陰關「後巷」；三鎮可以扒錢袋
+  // 城鎮街上：渡陰關「後巷」是場景裡的一扇門（UI-D：右上「扒錢袋」拿掉，改從點人→下手→偷）
   function townHtml(st) {
     if (st.townTab || st.scene !== 'town') return '';
-    // 擺在「離開・地圖」左邊一列（字短、說明放滑鼠提示），避開三鎮平面圖上的招牌
-    const sb = (v, label, title, dis) => '<button class="btn gold' + (dis ? ' dis' : '') + '"' + (dis ? ' disabled' : '') + ' style="height:26px" data-a="black" data-v="' + v + '" data-testid="black-' + v + '" title="' + esc(title) + '">' + label + '</button>';
-    let h = '';
-    if (st.loc === 'duyin') h += sb('alley', STR.houxiang, STR.houxiangNote);
-    if (C.STEAL.towns.includes(st.loc)) {
-      X();   // 原本這裡就讀 X().stole（S.black 在第一次畫鎮上時建好），照舊建，存檔欄位的順序不變
-      const done = !(window.SHL_TOWNSFOLK && window.SHL_TOWNSFOLK.anyPurse());   // DEV-FOLK：街上每個人每天一次；這顆鈕找一個還沒下過手的路人（只看已經在街上的人，不補人）
-      h += sb('pick', STR.pick + ' ' + pct(stealP(false)) + '%', done ? D.FOLK.STR.noPurse : D.FOLK.STR.pickNote, done);
-      if (drugN() && !done) h += sb('pickDrug', STR.pickDrug, STR.pickDrugNote);
-    }
-    return h ? '<div style="position:absolute;right:96px;top:6px;display:flex;gap:4px;z-index:5" data-testid="black-acts">' + h + '</div>' : '';
+    if (C.STEAL.towns.includes(st.loc)) X();   // 原本這裡就讀 X().stole（S.black 在第一次畫鎮上時建好），照舊建，存檔欄位的順序不變
+    return st.loc === 'duyin' ? '<div class="bld door" data-a="black" data-v="alley" data-testid="black-alley" title="' + esc(STR.houxiangNote) + '" style="left:12px;top:470px;width:72px;height:40px"><span>' + STR.houxiang + '</span></div>' : '';
   }
   // 建築標頭的小鈕
   function bldBtn(st, B) {
@@ -637,8 +628,6 @@ window.SHL_BLACK = (function () {
       case 'folk': return steal({ key: b, rk: c }, drugOn); // DEV-FOLK：對話面板背包那一列的「偷」
       case 'alley': return toAlley();
       case 'street': return toStreet();
-      case 'pick': return steal('street', false);
-      case 'pickDrug': return steal('street', true);
       case 'steal': return steal(+b, drugOn);
       case 'drug': drugOn = !drugOn; return K.emit();
       case 'open': S().overlay = 'black'; return K.emit();

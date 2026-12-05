@@ -89,12 +89,14 @@ const MISS = '{ grade: 0, up: 0.99, ruin: 0.99, blast: 0.99, all: 0.5 }';
   check('[地圖] 點 GD-10 皮匠鋪（鎮內點別名）：目的地＝灰窯鎮、到了直接打開皮匠鋪', m1.dest === 'huiyao' && m1.bld === 'hy_leather' && m1.st === '["huiyao","hy_leather"]' && m1.loc === 'huiyao' && m1.tab === 'hy_leather' && m1.name === '皮匠鋪', m1);
   await ui(page, `go('huiyao')`);
   await page.click('[data-testid=bld-hy_leather]');
-  const m2 = await ev(page, `return { tab: S.townTab, btn: !!document.querySelector('[data-testid=route-open-pijiang]'), strip: (document.querySelector('[data-testid=btn-open-leather]') || {}).textContent || '', open: (document.querySelector('[data-testid=btn-open-leather]') || {}).disabled, shop: G.shopRows().map((r) => r.it.k + ':' + r.price).join() };`);
+  // UI-D：行會、皮架的入口在掌櫃圖示環「服務」那一層；停用的原因寫在 hover（data-hov）
+  const m2 = await ev(page, `window.SHL_TALK.open(); window.SHL_TALK.act('lv:svc'); const lb = document.querySelector('[data-testid=btn-open-leather]');
+    return { tab: S.townTab, btn: !!document.querySelector('[data-testid=route-open-pijiang]'), strip: lb ? lb.getAttribute('data-hov') : '', open: !!lb && lb.getAttribute('aria-disabled') === 'true', shop: G.shopRows().map((r) => r.it.k + ':' + r.price).join() };`);
   check('[皮匠鋪] 平面圖上點得進去；標頭有「皮匠行」；皮架列在、沒入會不能用；架上賣粗鹽、樹皮', m2.tab === 'hy_leather' && m2.btn && /皮匠以上/.test(m2.strip) && m2.open === true && m2.shop === 'salt:4,bark:2', m2);
   await shot(page, 'devhunt-01-tannery.png');
 
   // ================= 獵棚（地點模板） =================
-  const h0 = await ev(page, `go('liepeng', 'liepeng_0'); return { scene: S.scene, tab: S.townTab, npc: D.BUILDINGS.liepeng_0.npc, btn: !!document.querySelector('[data-testid=route-open-shanlie]'), shop: G.shopRows().map((r) => r.it.k + ':' + G.buyPrice(r)).join(), edge: D.EDGES.filter((e) => e.a === 'liepeng' || e.b === 'liepeng').map((e) => e.a + '-' + e.b + ':' + e.h).join() };`);
+  const h0 = await ev(page, `go('liepeng', 'liepeng_0'); K.commit(); window.SHL_TALK.open(); window.SHL_TALK.act('lv:svc'); return { scene: S.scene, tab: S.townTab, npc: D.BUILDINGS.liepeng_0.npc, btn: !!document.querySelector('[data-testid=route-open-shanlie]'), shop: G.shopRows().map((r) => r.it.k + ':' + G.buyPrice(r)).join(), edge: D.EDGES.filter((e) => e.a === 'liepeng' || e.b === 'liepeng').map((e) => e.a + '-' + e.b + ':' + e.h).join() };`);
   check('[獵棚] SJ-03 用地點模板開在枯骨獸徑旁（半小時）；獵頭帳（NPC 獵頭）有「山獵盟」；賣捕獸夾 8 兩、獸腦 3 兩', h0.scene === 'town' && h0.tab === 'liepeng_0' && h0.npc === 'np_lietou' && h0.btn && h0.shop === 'trap:8,beast_brain:3' && h0.edge === 'kugu-liepeng:0.5', h0);
   await ui(page, `R.open('shanlie')`);
   await shot(page, 'devhunt-02-hut-join.png');
@@ -188,8 +190,8 @@ const MISS = '{ grade: 0, up: 0.99, ruin: 0.99, blast: 0.99, all: 0.5 }';
   check('[升老師傅] 聲望 36、在會 30 日：要先交一件良品皮件；生鞣封頂凡品；熟鞣做出良品靴交了 → 老師傅；皮架費免；教行旅皮囊、商旅背簍、裘衣', /良品皮件/.test(u3.a) && u3.sheng === 'white' && u3.blue && u3.rank === 2 && u3.fee === 0 && u3.known, u3);
   const g1 = await ev(page, `roomy(); const a = pi('v_leather', [['leather_t', 1]], 'salt', 'shu'); const b = pi('v_bag_travel', [['hide_fine', 2]], 'salt', 'shu'); toDayHour(day() + 1, 10); go('huiyao', 'hy_leather'); CR.collect('pi');
     const eqs = S.pack.filter((x) => x && x.k === 'eq').map((x) => x.eq); const l = eqs.find((e) => e.base === 'leather'), bag = eqs.find((e) => e.base === 'bag_travel');
-    return { l: l && l.rarity, bag: bag && bag.rarity, bagCap: bag && G.eqBase(bag).bag, paid: a.paid + b.paid, log: S.log.filter((x) => /老師傅的手藝/.test(x.text)).length };`);
-  check('[老師傅・良品保證] 擲骰固定在凡品：熟皮做的皮甲是凡品；完整獸皮做的行旅皮囊必為良品（14 格）；不收皮架費', g1.l === 'white' && g1.bag === 'blue' && g1.bagCap === 14 && g1.paid === 0 && g1.log >= 1, g1);
+    return { l: l && l.rarity, bag: bag && bag.rarity, bagCap: bag && G.eqBase(bag).cap, paid: a.paid + b.paid, log: S.log.filter((x) => /老師傅的手藝/.test(x.text)).length };`);
+  check('[老師傅・良品保證] 擲骰固定在凡品：熟皮做的皮甲是凡品；完整獸皮做的行旅皮囊必為良品（UI-D：負重上限 +12）；不收皮架費', g1.l === 'white' && g1.bag === 'blue' && g1.bagCap === 12 && g1.paid === 0 && g1.log >= 1, g1);
   const qiu = await ev(page, `roomy(); pi('v_qiu', [['leather_t', 1], ['beast_hide', 1, 'blue']], 'salt', 'sheng'); const e = S.pack.find((x) => x && x.k === 'eq' && x.eq.base === 'qiu'); return { ok: !!e, warm: e && G.eqBase(e.eq).warm, loot: Object.keys(D.BASES).filter((k) => D.BASES[k].noLoot).join() };`);
   check('[裘衣] 異獸皮做的裘衣禦寒 2；新基底（皮手套、裘衣）不進掉寶池', qiu.ok && qiu.warm === 2 && qiu.loot === 'gloves_lt,qiu', qiu);
 

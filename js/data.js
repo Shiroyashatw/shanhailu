@@ -113,11 +113,11 @@ window.SHL_DATA = (function () {
     ring_jade: { name: '玉戒', slot: 'ring', g: '戒', ic: 'r_jade', wt: 0, val: 30 },
     belt: { name: '皮腰帶', slot: 'belt', g: '帶', ic: 'belt', wt: 1, cap: 5, val: 10 },
     belt_wide: { name: '寬腰帶', slot: 'belt', g: '帶', ic: 'belt_wide', wt: 2, cap: 10, val: 24 },
-    // FIX-SURV（製作人 11-29 決定）：起手的粗布小包 6 → 10 格；行旅皮囊跟著 10 → 14，買大包仍然多 4 格
-    bag_cloth: { name: '粗布小包', slot: 'bag', g: '囊', ic: 'bag', wt: 1, bag: 10, val: 10 },
-    bag_travel: { name: '行旅皮囊', slot: 'bag', g: '囊', ic: 'bag', wt: 2, bag: 14, val: 48 },
-    bag_trade: { name: '商旅背簍', slot: 'bag', g: '簍', ic: 'basket', wt: 3, bag: 16, val: 96 },
-    bag_fine: { name: '精工大囊', slot: 'bag', g: '囊', ic: 'bag', wt: 3, bag: 24, val: 180 },
+    // UI-D（UIU-37，數值 12/05 22:04）：行囊固定 25 格；四件包囊只加負重上限 +6／+12／+18／+28（佔位），價格 10／48／96／180 兩也是佔位
+    bag_cloth: { name: '粗布小包', slot: 'bag', g: '囊', ic: 'bag', wt: 1, cap: 6, val: 10 },
+    bag_travel: { name: '行旅皮囊', slot: 'bag', g: '囊', ic: 'bag', wt: 2, cap: 12, val: 48 },
+    bag_trade: { name: '商旅背簍', slot: 'bag', g: '簍', ic: 'basket', wt: 3, cap: 18, val: 96 },
+    bag_fine: { name: '精工大囊', slot: 'bag', g: '囊', ic: 'bag', wt: 3, cap: 28, val: 180 },
   };
 
   // ---------- 詞綴：不分前後綴、無 T 階，直接區間直骰；最多 3 條 ----------
@@ -944,7 +944,7 @@ window.SHL_DATA = (function () {
   const YEAR_NAMES = ['元', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
 
   const EQ_SLOTS = ['main', 'off', 'head', 'chest', 'gloves', 'boots', 'amulet', 'ring1', 'ring2', 'belt'];
-  const SLOT_NAMES = { main: '主手', off: '副手', head: '頭盔', chest: '胸甲', gloves: '手套', boots: '靴子', amulet: '護身符', ring1: '左戒', ring2: '右戒', belt: '腰帶', bag: '背包', cart: '馬車' };
+  const SLOT_NAMES = { main: '主手', off: '副手', head: '頭盔', chest: '胸甲', gloves: '手套', boots: '靴子', amulet: '護身符', ring1: '左戒', ring2: '右戒', belt: '腰帶', bag: '背囊', cart: '馬車' };
   const SLOT_GLYPH = { main: '刃', off: '盾', head: '冠', chest: '甲', gloves: '手', boots: '靴', amulet: '符', ring1: '戒', ring2: '戒', belt: '帶', bag: '囊', cart: '車' };
 
   return { ITEMS, SKILLS, TECHS, BASES, AFFIXES, UNIQUES, LEGENDS, RARITY, ENEMIES, NODES, EDGES, WILDS, DUNGEONS, PRICES, PLACES, BUILDINGS, ITEM_CLASS, NPCS, FACTIONS, EXPLORE, CODEX_CATS, BOUNTIES, QUEST_GEN, RUMOR, TIDE, SLEEP, TIME, WORLD, TEXT, RECIPES, CAMP, CAMP_STR, EVENTS, ATTRS, PROFS, PROF_GROUPS, WTYPE_NAMES, ORIGINS, NAME_DEFAULT, NAME_TAKEN, NAME_POOL, SEASONS, YEAR_NAMES, EQ_SLOTS, SLOT_NAMES, SLOT_GLYPH,

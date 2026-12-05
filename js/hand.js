@@ -143,7 +143,6 @@ window.SHL_HAND = (function () {
     const s = S(), A = STR;
     if (ev.cap !== undefined) return capChoose(k, ev);
     if (ev.ask) return askChoose(k, ev);
-    if (ev.list) { if (k === 'leave') return res(ev, A.let, ''); return hit(+k.split(':')[1], ev.list); }
     const p = P(ev.pid); if (!p) return res(ev, A.let, '');
     const nm = full(p);
     switch (k) {
@@ -420,9 +419,7 @@ window.SHL_HAND = (function () {
     if (!p || !pick('rob', [p.pid]).length) return ''; return '<button class="btn gold" data-a="hand" data-act="rob" data-v="p:' + p.pid + '" data-testid="hand-act">' + STR.act + '</button>'; }
   function townHtml(st) {
     if (st.townTab || st.scene !== 'town') return '';
-    let h = '';
-    if (streetList('rob').length) h += sb('pass', STR.passers, STR.passersNote);
-    h += capBtns();
+    const h = capBtns(); // UI-D：右上「對路人下手」拿掉，改成點人→下手；只留扛著、關著的人
     return h ? '<div style="position:absolute;right:96px;top:36px;display:flex;gap:4px;z-index:5" data-testid="hand-acts">' + h + '</div>' : '';
   }
   function wildHtml(st) {
@@ -438,21 +435,14 @@ window.SHL_HAND = (function () {
     if (!B.handLoose || !st.hand) return '';
     return X().carry.map((c) => { const p = P(c.pid); if (!p) return ''; const ok = looseOk(c); return '<button class="btn' + (ok ? ' gold' : ' dis') + '"' + (ok ? '' : ' disabled') + ' data-a="hand" data-v="loose:' + c.pid + '" data-testid="hand-loose-' + c.pid + '" title="' + esc(ok ? '' : STR.looseNo) + '">' + STR.loose + '</button>'; }).join('');
   }
-  // 名單：街上的人、聚落裡的人（黑夜，從 other 的居民挑一位）
-  function listMenu(where) {
-    const s = S(), L = where === 'street' ? streetList('rob') : [];
-    if (where === 'camp') { const pid = poolPick('rob', 'other', 'camp'); return pid !== null && pid !== undefined ? hit(pid, 'camp') : (K.log(STR.none, 'bad'), false); }
-    if (!L.length) { K.log(STR.none, 'bad'); return false; }
-    open(STR.passersTitle, STR.passersText, L.map((pid) => { const p = P(pid); return O('p:' + pid, nameOf(p), ''); }).concat([O('leave', STR.leave, STR.leaveNote)]), { list: where });
-    return true;
-  }
+  // 聚落裡的人（黑夜，從 other 的居民挑一位）；UI-D 起街上的名單拿掉（點人→下手）
+  function campHit() { const pid = poolPick('rob', 'other', 'camp'); return pid !== null && pid !== undefined ? hit(pid, 'camp') : (K.log(STR.none, 'bad'), false); }
   function uiAct(v) {
     const [a, b] = String(v).split(':'), s = S();
     let r = false;
     switch (a) {
       case 'p': r = s.scene === 'town' && streetList('rob').includes(+b) && hit(+b, 'street'); break;
-      case 'pass': r = s.scene === 'town' && listMenu('street'); break;
-      case 'camp': r = s.scene === 'wild' && campNode(s.loc) && night() && listMenu('camp'); break;
+      case 'camp': r = s.scene === 'wild' && campNode(s.loc) && night() && campHit(); break;
       case 'cap': r = capMenu(+b); break;
       case 'loose': return sellLoose(+b);
       case 'wait': return payRansom();

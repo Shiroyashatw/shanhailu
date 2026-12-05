@@ -1,0 +1,71 @@
+/* 《山海錄》UI-D（UIU-37 互動 UI 定稿，docs/ui-d/SPEC-UI-D.md）：行囊表頭重量、地圖底列腳程、圖示環、泡泡、頭頂記號、確認條、城況圖示、打鐵三步 */
+.lhead .wt { font-size: 12px; color: var(--ink-2); display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.lhead .wt.over { font-weight: 700; color: var(--red); cursor: help; }
+.wtbar { position: relative; display: inline-block; width: 40px; height: 6px; border: 1px solid var(--line); }
+.wtbar > i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink-2); }
+.wt.over .wtbar > i { background: var(--red); }
+.pacerow { position: absolute; left: 76px; top: 534px; width: 160px; height: 26px; line-height: 24px; text-align: center; border: 1px solid var(--line); background: var(--cell); font-size: 16px; font-weight: 700; z-index: 3; cursor: help; }
+/* 圖示環（js/ui_talk.js）：交情塊＋第一層一列；下手在最右、隔開、雙框；第二層在下面一列；hover 一行在 B12 槽（280px） */
+.ring { position: absolute; left: 220px; top: 180px; z-index: 40; display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid var(--gold-d); background: rgba(19, 18, 16, .94); }
+.ring.inbld { left: 120px; top: 190px; }
+.rg-pause { position: absolute; right: 6px; top: -22px; height: 18px; padding: 0 6px; font-size: 12px; line-height: 18px; color: var(--ink-2); border: 1px solid var(--line); background: #100f0c; }
+.rg-fam { display: flex; align-items: center; gap: 8px; height: 32px; cursor: help; }
+.rg-face { width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--gold-d); overflow: hidden; }
+.rg-fam b { font-family: var(--serif); font-size: 16px; color: var(--gold); white-space: nowrap; }
+.rg-pips { display: inline-flex; gap: 3px; }
+.rg-pips i { width: 8px; height: 8px; border: 1px solid var(--jade); }
+.rg-pips i.on { background: var(--jade); }
+.rg-row { display: flex; align-items: center; gap: 6px; }
+.rg-row.l2 { padding-top: 6px; border-top: 1px solid var(--line-soft); }
+.rgb { width: 64px; height: 60px; padding: 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 1px solid var(--line); background: var(--cell); color: var(--ink); font-size: 16px; cursor: pointer; }
+.rgb span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 60px; }
+.rg-row.wide .rgb { width: 72px; }
+.rgb:hover, .rgb:focus-visible { border-color: var(--gold); background: var(--cell-2); outline: none; }
+.rgb.on { border-color: var(--gold); color: var(--gold); }
+.rgb.off { opacity: .4; cursor: not-allowed; }
+.rgb.dng { border: 3px double var(--red); color: #f3dcc4; }
+.rg-dvd { width: 1px; height: 48px; margin: 0 6px; background: var(--line); }
+.rg-hov { width: 280px; min-height: 20px; font-size: 16px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rg-card { width: 280px; font-size: 16px; line-height: 24px; color: var(--ink); }
+.rg-bag { display: flex; flex-wrap: wrap; gap: 4px; max-width: 360px; }
+/* 泡泡（RULES D1）：一行 ≤ 14 字、一頁 2 行；▼ 翻頁 */
+.bub { position: relative; max-width: 260px; padding: 6px 10px; border: 1px solid var(--line); background: #f3ead6; color: #1b1814; font-size: 16px; line-height: 22px; }
+.bub span { display: block; white-space: nowrap; }
+.bub.me { align-self: flex-end; background: #d9e6d6; }
+.bub.npc { cursor: pointer; }
+.bub.npc b { display: block; font-size: 12px; color: #6b5d43; }
+.bub-more { position: absolute; right: 4px; bottom: 2px; font-size: 12px; font-style: normal; }
+/* 確認條（偷、搶、攻擊動手前；預設停在「算了」） */
+.rg-conf { position: absolute; left: 50%; top: 260px; transform: translateX(-50%); z-index: 60; width: 320px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; border: 3px double var(--red); background: #171512; font-size: 16px; }
+.rg-conf b { font-family: var(--serif); color: var(--gold); }
+.rg-conf span { color: var(--ink-2); }
+.rg-conf div { display: flex; gap: 8px; justify-content: flex-end; }
+.rg-conf .btn { min-width: 72px; height: 32px; }
+/* 沒有掌櫃的建築：小面板（圖示＋≤ 2 字，≤ 6 項） */
+.bpsmall { position: absolute; left: 0; top: 8px; display: flex; gap: 8px; }
+.bpsm { position: relative; width: 72px; height: 72px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 1px solid var(--line); background: var(--cell); color: var(--ink); cursor: pointer; }
+.bpsm:hover { border-color: var(--gold); background: var(--cell-2); }
+.bpsm.dis { opacity: .45; border-style: dashed; cursor: not-allowed; }
+.bpsm .bpg { font-family: var(--serif); font-size: 24px; color: var(--gold); }
+.bpsm b { font-size: 16px; font-weight: 400; }
+.bpsm .bpkey { position: absolute; right: 4px; top: 2px; font-size: 11px; color: var(--ink-3); }
+/* 城況圖示（d4；RULES F2–F4）：地名右邊 44×40；變動＝圓點＋▲▼；告急＝雙框＋！；展開 3 行＋探查 */
+.pnamew { position: absolute; left: 6px; top: 6px; display: flex; align-items: flex-start; gap: 6px; z-index: 6; }
+.pnamew .pname2 { position: static; }
+.cityic { position: relative; }
+.cityic .ctog { position: relative; width: 44px; height: 40px; padding: 0; font-family: var(--serif); font-size: 18px; font-weight: 700; color: var(--gold); border-color: var(--gold-d); }
+.cityic.alarm .ctog { border: 3px double var(--red); color: var(--red); }
+.cityic .cdot { position: absolute; right: 3px; top: 3px; width: 7px; height: 7px; border-radius: 50%; background: var(--red); }
+.cityic .ctog .car { position: absolute; right: 2px; bottom: 1px; font-size: 11px; font-style: normal; }
+.cityic .cdetail { position: absolute; left: 0; top: 44px; width: 200px; padding: 6px; display: flex; flex-direction: column; gap: 4px; border: 1px solid var(--line); background: var(--cell); }
+.cityic.alarm .cdetail { border-color: var(--red); }
+.ctile { height: 28px; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.ctile .cl { font-size: 16px; color: var(--ink-2); }
+.ctile .cv { font-size: 16px; font-weight: 700; color: var(--ink); font-family: var(--serif); }
+.ctile .car { font-style: normal; margin-left: 4px; color: var(--gold); }
+.ctile.bad .cv { color: var(--red); }
+.cityic .cexp { width: 100%; height: 32px; font-size: 16px; }
+/* 頭頂記號（RULES E2）：20×28、2px 黑框、頭頂上方 4px、上下浮 2px；減少動態時不動 */
+.fig .bmark.hm { position: absolute; left: 50%; top: -34px; margin: 0; width: 20px; height: 28px; transform: translateX(-50%); border: 2px solid #000; background: #f3ead6; color: #171512; font-size: 16px; animation: hmb 1s ease-in-out infinite alternate; }
+@keyframes hmb { from { translate: 0 0; } to { translate: 0 -2px; } }
+@media (prefers-reduced-motion: reduce) { .fig .bmark.hm { animation: none; } }

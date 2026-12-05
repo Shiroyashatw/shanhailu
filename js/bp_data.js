@@ -7,7 +7,8 @@
 (function () {
   const D = window.SHL_DATA;
   D.BP = {
-    MAX: 6, // Q1 甲：最多兩列三張
+    MAX: 6, // 小面板最多 6 項（UI-D）
+    NOKEEP: ['board', 'shrine', 'tower'], // UI-D：沒有掌櫃的建築（留小面板）；掌櫃出缺的也算
     ENTRY: {
       shop: { name: '買賣', g: '秤', desc: '看貨、買、賣；行囊的東西可以拖到交易欄賣掉' },
       diag: { name: '看診', g: '治', desc: '大夫把脈開藥，當場治好' },
@@ -50,13 +51,9 @@
     },
     BY_ID: { duanluwo_0: ['shop', 'guild', 'dyn', 'dark'] }, // 特例蓋過類型；DEV-WILD-a：幫主屋沒引薦也能買賣
     STR: {
-      home: '首頁', back: '‹ 首頁', street: '回街上', out: '出來', talk: '說話', esc: 'Esc',
+      home: '首頁', back: '‹ 首頁', street: '回街上', out: '出來',
       open: '營業到 {t}', allDay: '日夜都開', vacant: '掌櫃出缺',
-      fac: '（無勢力）', guild: '（無行會）', place: '地方：{call}', noPlace: '（無地方）', dyn: '動靜 {n}', dynCan: '可做 {n}', law: '官府', lawWanted: '官府・你被通緝',
-      unjoined: '未入會', shut: '打烊', none: '這裡眼下沒有能做的事。', dynNone: '這裡眼下沒什麼動靜。',
-      keys: '1–{n} 開卡・Tab 移動・Esc {out}・T 說話',
-      // DEV-UI2-f：首頁卡片底下的「這裡」、通鋪的借宿說明（照所在地）、沒寫說明的鈕補一行
-      infoCan: '這裡能做的事', infoHeard: '你聽說過的', infoNear: '這一帶還有：{list}', peekShop: '貨架上：', peekRec: '會的圖譜：', peekBuy: '收購：', peekRumor: '記著的傳聞：', peekNoRumor: '還沒聽到什麼', infoDyn: '這裡的動靜（點狀態列的「動靜」）', infoWho: '陣營與身分（點狀態列）', infoGuild: '{f}・{rk}：入會、差事、升階、好處都在那一格', infoHere: '這一帶', infoFac: '這裡是{f}的地方：你的聲望 {n}',
+      law: '善惡與通緝', talk: '說話', unjoined: '未入會', none: '這裡眼下沒有能做的事。', dynNone: '這裡眼下沒什麼動靜。',
       lodge: { tent: '睡一夜：疲累清零、寒意歸 0、生命 +30。帳子角落有幾張草蓆，撿骨師不問你是誰，也不問你從哪來。', bunk: '睡一夜：疲累清零、寒意歸 0、生命 +30。屋裡有幾張空鋪，{who}收了錢就讓你睡。' },
       noteOf: { 'black-scout': '還沒到能進門的時候：在門口看一眼（半小時）' },
     },

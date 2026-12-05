@@ -105,6 +105,8 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
   const run = async (fn, arg) => { await page.evaluate(RESET); return page.evaluate(fn, arg); };
   const ui = async (fn, arg) => { await page.evaluate(RESET); await page.evaluate(fn, arg); await page.waitForTimeout(60); };
   const has = (tid) => page.$('[data-testid=' + tid + ']').then((x) => !!x);
+  // UI-D：工作台分三步（0 圖譜｜1 放料｜2 預覽、煉），不在當前這步的部分 display:none；先打開這棟的工作台、走到第 n 步
+  const bstep = (n) => page.evaluate((n) => { const G = window.SHL, BP = window.SHL_BP, B = window.SHL_BENCH; if (!B.sk(G.state)) BP.go(BP.entries().find((id) => /^bench:/.test(id))); B.act('step:-2'); B.act('step:' + n); }, n);
   const txt = (tid) => page.textContent('[data-testid=' + tid + ']');
 
   // ===== 資料：2.3 方子格式、3 wood 欄、新物品 =====
@@ -176,7 +178,7 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
 
   // ===== [AC 4] 投料對上已會的方子：預覽正確、煉完扣料與成品正確（含多材料方子） =====
   await ui(() => { const G = window.SHL, S = G.state; S.loc = 'huiyao'; G.enterHere(); G.setTab('hy_apoth'); G._debug.addItem({ k: 'herb_zx', n: 5 }); G._debug.addItem({ k: 'blood_moss', n: 2 }); G.furnaceAdd('herb_zx'); G.furnaceAdd('herb_zx'); });
-  await require('./lib-bp').reach(page, 'fpreview'); // DEV-UI2-f：點藥爐卡打開工作台
+  await page.evaluate(() => { window.SHL_BP.go('bench:yao'); window.SHL_BENCH.act('step:2'); }); // UI-D：點藥爐卡打開工作台，走到第 3 步（預覽、煉）
   const ac4a = await page.evaluate(() => { const G = window.SHL; const f = G.furnaceInfo(); return { mode: f.mode, rid: f.recipe && f.recipe.id, prev: document.querySelector('[data-testid=fpreview]').textContent, btn: document.querySelector('[data-testid=btn-brew]').textContent, out: document.querySelector('[data-testid=fout] .px') ? document.querySelector('[data-testid=fout] .px').className : '' }; });
   check('[AC 4] 投止血草 ×2：成品格顯示金創藥水、預覽「成品：金創藥水・命 +30」、按鈕「煉」', ac4a.mode === 'brew' && ac4a.rid === 'r_hp' && ac4a.prev === '成品：金創藥水・命 +30（1 小時）' && ac4a.btn === '煉' && /ic-pot_hp/.test(ac4a.out), ac4a);
   await shot(page, 'devcamp-02-furnace-known-apoth.png');
@@ -195,16 +197,20 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
 
   // ===== [AC 5] 點已會的方子自動填料；材料不夠的反灰寫缺什麼 =====
   await ui(() => { const G = window.SHL, S = G.state; S.loc = 'huiyao'; G.enterHere(); G.setTab('hy_apoth'); G._debug.addItem({ k: 'leaf_qx', n: 3 }); G._debug.addItem({ k: 'vine_du', n: 1 }); });
+  await bstep(0);
   await page.click('[data-testid=frec-r_ft]');
   const ac5 = await page.evaluate(() => { const G = window.SHL; const f = G.furnaceInfo(); const oil = document.querySelector('[data-testid=frec-r_oil]');
     return { slots: f.slots, mode: f.mode, rid: f.recipe && f.recipe.id, oilDim: oil.classList.contains('dim'), oilTxt: oil.textContent, oilTitle: oil.title }; });
   check('[AC 5] 點「提神湯藥」：投料格自動填清心葉 ×2（DEV-CRAFT：藥鋪 4 格），成品預覽對上', JSON.stringify(ac5.slots) === JSON.stringify([{ k: 'leaf_qx', n: 2 }, null, null, null]) && ac5.mode === 'brew' && ac5.rid === 'r_ft', ac5);
   check('[AC 5] 材料不夠的方子（淬毒油，毒藤 1/2）反灰並寫缺什麼', ac5.oilDim && /缺毒藤/.test(ac5.oilTxt) && /毒藤 1\/2/.test(ac5.oilTitle), ac5);
+  await bstep(0);
   await page.click('[data-testid=frec-r_oil]');
   check('[AC 5] 點材料不夠的方子不會填料', JSON.stringify((await page.evaluate(() => window.SHL.furnaceInfo().slots))) === JSON.stringify([{ k: 'leaf_qx', n: 2 }, null, null, null]));
   // 也能從藥爐浮層的材料清單點一下放進去、點投料格拿回一件、拖拉行囊格進投料格（DEV-CRAFT：材料清單在「打開藥爐」的浮層）
   await page.click('[data-testid=btn-open-furnace]');
+  await bstep(2);
   await page.click('[data-testid=btn-fclear]');
+  await bstep(1);
   await page.click('[data-testid=fherb-vine_du]');
   await page.click('[data-testid=fherb-leaf_qx]');
   await page.click('[data-testid=fherb-leaf_qx]');
@@ -212,7 +218,9 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
   await page.click('[data-testid=fslot-1]');
   const take = await page.evaluate(() => window.SHL.furnaceInfo().slots);
   check('2.2：點藥材放一件（毒藤 1＋清心葉 2）；點投料格拿回一件（DEV-CRAFT：條件式圖譜，多一味毒藤照樣是提神湯藥）', JSON.stringify(clk.slots) === JSON.stringify([{ k: 'vine_du', n: 1 }, { k: 'leaf_qx', n: 2 }, null, null]) && clk.mode === 'brew' && clk.recipe.id === 'r_ft' && JSON.stringify(take) === JSON.stringify([{ k: 'vine_du', n: 1 }, { k: 'leaf_qx', n: 1 }, null, null]), { clk: clk.slots, take });
+  await bstep(2);
   await page.click('[data-testid=btn-fclear]');
+  await bstep(1);
   const pk = await page.evaluate(() => window.SHL.state.pack.findIndex((x) => x && x.k === 'leaf_qx'));
   await page.dragAndDrop('[data-testid=pack-' + pk + ']', '[data-testid=fslot-2]');
   check('2.2：把行囊格拖進投料格（清心葉 3 件全放進第 3 格）', JSON.stringify(await page.evaluate(() => window.SHL.furnaceInfo().slots)) === JSON.stringify([null, null, { k: 'leaf_qx', n: 3 }, null]));
@@ -351,13 +359,14 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
   await page.waitForSelector('[data-testid=town]');
 
   // ===== FIX-SURV 野外活得下去：起手行囊 10 格、舊檔補格、驛站行商常備金創藥水、露宿睡到天亮 =====
-  const fsBag = await page.evaluate(() => { const G = window.SHL, S = G.state; return { len: S.pack.length, bag: S.equip.bag.base, cap: G.bagCap(), travel: window.SHL_DATA.BASES.bag_travel.bag, items: S.pack.filter(Boolean).map((x) => x.k + x.n).join(',') }; });
-  check('[FIX-SURV] 平民開局粗布小包 10 格（原 6）、金創藥水 ×2 與乾餅 ×2 照舊；行旅皮囊 14 格（買大包仍多 4 格）', fsBag.bag === 'bag_cloth' && fsBag.len === 10 && fsBag.cap === 10 && fsBag.travel === 14 && fsBag.items === 'pot_hp2,bread2', fsBag);
+  const fsBag = await page.evaluate(() => { const G = window.SHL, S = G.state; return { len: S.pack.length, bag: S.equip.bag.base, cap: G.bagCap(), cloth: window.SHL_DATA.BASES.bag_cloth.cap, travel: window.SHL_DATA.BASES.bag_travel.cap, items: S.pack.filter(Boolean).map((x) => x.k + x.n).join(',') }; });
+  // UI-D：行囊固定 25 格，包只加負重上限（粗布 +6、行旅皮囊 +12）
+  check('[FIX-SURV] 平民開局粗布小包（UI-D：行囊固定 25 格、負重 +6）、金創藥水 ×2 與乾餅 ×2 照舊；行旅皮囊負重 +12（買大包仍比較能背）', fsBag.bag === 'bag_cloth' && fsBag.len === 25 && fsBag.cap === 25 && fsBag.cloth === 6 && fsBag.travel === 12 && fsBag.items === 'pot_hp2,bread2', fsBag);
   await page.evaluate(() => { const G = window.SHL, S = G.state; G._debug.addItem({ k: 'wood', n: 3 }); G.save(); const w = JSON.parse(localStorage.getItem(G.SAVE_KEY)); w.state.pack = w.state.pack.slice(0, 6); localStorage.setItem(G.SAVE_KEY, JSON.stringify(w)); });
   await page.goto(base + 'index.html?fx=0');
   await page.waitForSelector('[data-testid=town]');
   const fsOld = await page.evaluate(() => { const S = window.SHL.state; return { len: S.pack.length, items: S.pack.filter(Boolean).map((x) => x.k + x.n).join(',') }; });
-  check('[FIX-SURV] 舊檔（粗布小包只存 6 格）讀進來補成 10 格，原本的東西都在', fsOld.len === 10 && fsOld.items === 'pot_hp2,bread2,wood3', fsOld);
+  check('[FIX-SURV] 舊檔（粗布小包只存 6 格）讀進來補成 25 格（UI-D），原本的東西都在', fsOld.len === 25 && fsOld.items === 'pot_hp2,bread2,wood3', fsOld);
   await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0');
   await page.waitForSelector('[data-testid=town]');
   const fsPed = await run(() => {

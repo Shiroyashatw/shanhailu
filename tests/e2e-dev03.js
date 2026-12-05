@@ -198,9 +198,9 @@ const walkPaths = (page) => page.evaluate(() => new Promise((res) => {
   });
   check('[不擋點擊] 走動者 pointer-events:none，有職位者與建築中心點都點得到', Object.values(clickable).every(Boolean), clickable);
   await page.click('[data-testid=npc-np_miner]');   // redoA1-6：原本點阿滿（乞兒已拿掉），改點老礦工（這一段季節關著，他在街上）
-  await page.waitForSelector('[data-testid=street-dialog]');
-  check('[不擋點擊] 點老礦工開對話框；走動者照樣在（對話框蓋在上面）', await page.evaluate(() => document.querySelectorAll('.walker').length === 9 && getComputedStyle(document.querySelector('.sdlg')).zIndex > getComputedStyle(document.querySelector('.walkers')).zIndex));
-  await page.click('[data-testid=btn-street-close]');
+  await page.waitForSelector('[data-testid=ring]');   // UI-D：點人＝圖示環（取代對話框）
+  check('[不擋點擊] 點老礦工開圖示環；走動者照樣在（環蓋在上面）', await page.evaluate(() => document.querySelectorAll('.walker').length === 9 && +getComputedStyle(document.querySelector('.ring')).zIndex > +(getComputedStyle(document.querySelector('.walkers')).zIndex || 0)));
+  await page.keyboard.press('Escape');   // UI-D：環的第一層 Esc＝離開
   const inside = await page.evaluate(() => { const G = window.SHL; G.setTab('hy_inn'); const n = document.querySelectorAll('.walker').length; G.setTab(null); return n; });
   check('[範圍] 進建築內沒有走動者', inside === 0, inside);
   const px = await page.evaluate(() => { const G = window.SHL; const S = G.state; S.loc = 'poxiao'; G.setTab(null); const n = document.querySelectorAll('.walker').length; S.loc = 'huiyao'; G.setTab(null); return n; });

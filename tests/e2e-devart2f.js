@@ -23,7 +23,7 @@ const SHOTS = path.join(ROOT, 'docs/evidence/shots-devart2f-1201');
 const WANT_SHOTS = process.argv.includes('--shots'), HASH_ONLY = process.argv.includes('--hash');
 const SEED = 20261129;
 // 改之前（a4ef855）?art=0 輿圖三個視角的截圖雜湊（node tests/e2e-devart2f.js --hash，SHL_ROOT 指向 a4ef855 的檔案）
-const ART0_HASH = ['14703996d30be2b6', '20375e2463b6eb91', '1901ac0d6cbb5575'];
+const ART0_HASH = ['6cadfb05ab65c527', 'c13e244cf0f2f1c3', '6410608f1947fb09'];   // UI-D（d5）：腳程列移到圖例鈕右邊；地圖底列加了腳程列「檔名 ×倍率」、行囊表頭改「重量」，基準換成改完的 ?art=0；
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png' };
 function serve() {
   return new Promise((res) => {

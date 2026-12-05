@@ -494,6 +494,7 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
   await shot(page, 'devcraft-05-dex.png');
   // 6. 嚐一口（藥爐浮層＋日誌）
   await ui(new Function(`${apoth} G._debug.addItem({ k: 'ghost_mush', n: 2, q: 'blue' }); G._debug.addItem({ k: 'herb_zx', n: 2 }); G.openFurnace();`));
+  await page.evaluate(() => { const B = window.SHL_BENCH; B.act('step:-2'); B.act('step:1'); }); // UI-D：「嚐」在工作台第 2 步（放料）
   await page.click('[data-testid=taste-ghost_mush-blue]');
   const tasted = await page.evaluate(() => window.SHL.state.log.slice(-2).map((l) => l.text).join('｜'));
   check('畫面：點「嚐」→ 日誌寫出嚐到的藥性（鬼面蕈的毒，受傷）', /嚐了一口鬼面蕈：有毒的藥性/.test(tasted), tasted);

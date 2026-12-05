@@ -107,14 +107,17 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   // ================= [驗收 11] 殺：夜裡上門殺了里正 =================
   await ui(page, `clean(); toDay(day() + 1, 23); town('huiyao', 'hy_board')`);
   const b11 = await ev(page, `const day10 = (() => { const t = S.t; S.t = (day() - 1) * 1440 + 600; const k = keys('hy_board'); S.t = t; return k; })();
-    return { night: keys('hy_board').includes('b2:night:kill'), dayTime: day10.includes('b2:night:kill'), btn: !!btn('b2-open'), shut: !!btn('shop-shut') };`);
+    return { night: keys('hy_board').includes('b2:night:kill'), dayTime: day10.includes('b2:night:kill'), shut: !!btn('shop-shut') };`);
+  await page.click('[data-testid=bp-talk]'); // UI-D：鎮衙沒掌櫃，從小面板「說話」開圖示環（ADDENDUM-1 第 2 條）
+  await ev(page, `window.SHL_TALK.act('lv:hand'); return 1;`); await page.waitForTimeout(100);
+  b11.btn = await ev(page, `return !!document.querySelector('[data-testid="ev-b2:night:kill"]');`);
+  // UI-D：夜裡上門併進掌櫃圖示環「下手」那一層（原本標頭「打點」面板 b2-open）
   check('[4.2] 22:00 後在里正的鎮衙，標頭「打點」面板出現「夜裡上門・下手」；白天沒有', b11.night && !b11.dayTime && b11.btn, b11);
   await shot(page, 'devnpcb2-00-btn.png');
-  await page.click('[data-testid=b2-open]');
   await shot(page, 'devnpcb2-01-night.png');
   await ui(page, `wAs({ 'npcb2:night': 0.99 })`);
-  await page.click('[data-testid="ev-b2:night:kill"]');
-  const a11n = await ev(page, `const r = { scene: S.scene, log: lastLog(), res: S.event ? S.event.result : window.SHL_TALK.state().msg }; wReset(); if (S.event) G.eventDone(); return r;`); // DEV-UI2-f：打點不離開建築（Q6 甲），回的話在對話面板上
+  await page.click('[data-testid="ev-b2:night:kill"]'); await page.click('[data-testid=confirm-ok]'); // UI-D：殺先出確認條
+  const a11n = await ev(page, `const r = { scene: S.scene, log: lastLog(), res: S.event ? S.event.result : window.__r || lastLog() }; wReset(); if (S.event) G.eventDone(); return r;`); // DEV-UI2-f：打點不離開建築（Q6 甲）；UI-D：回的話寫在日誌
   check('[4.2] 他不在（在場機率擲輸）：不開打，面板與日誌「白跑了一趟」', a11n.scene !== 'combat' && /白跑/.test(a11n.log) && /白跑/.test(a11n.res), a11n);
   const a11 = await ev(page, `clean(); town('huiyao', 'hy_board'); const p = H('np_zhou'), clerk = H('seat_hy_clerk'), k0 = S.karma.k, g0 = T.np().graves.length;
     wAs({ 'npcb2:night': 0, 'npcb2:kill': 0 }); B2.night('kill'); const inCombat = S.scene === 'combat', foe = S.combat && S.combat.enemies[0].name;
@@ -203,7 +206,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   await fresh(SEED + 1);
   const a16 = await ev(page, `const got = []; G.onEvent((id, e) => { if (id === 'npc.exam') got.push(e); }); window.__got = got;
     const n = B2.nextOf(D.LEAD.EXAM[1], day()); toDay(n.day - 30, 6); const notice = S.log.some((x) => /【告示】.*破曉考績定在第 57 日/.test(x.text));
-    toDay(n.day - 3, 10); town('poxiao', 'px_board'); const pin = !!btn('exam-pin-dawn');
+    toDay(n.day - 3, 10); town('poxiao', 'px_board'); window.SHL_BP.go('quest'); const pin = !!btn('exam-pin-dawn'); // UI-D：委託板首頁是小面板，點「委託」才看到告示
     return { d: n.day, notice, pin };`);
   check('[驗收 16] 夏第 27 日（第 57 日）破曉考績；D−30 有告示；準備期委託板置頂告示卡', a16.d === 57 && a16.notice && a16.pin, a16);
   const b16 = await ev(page, `clean(); town('poxiao', 'px_board'); const q = resident('poxiao'); window.__cand = q.pid; const med = H('seat_px_medic'); setRl(med, 15, 1); K.commit();

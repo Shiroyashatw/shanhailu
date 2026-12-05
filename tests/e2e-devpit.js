@@ -65,7 +65,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const t1 = await ev(page, `return { bld: !!D.BUILDINGS.hx_pit, alias: (D.SITE_ALIAS['GD-39'] || []).join() };`);
   check('[9] 後巷沒有另一棟鬥坑；GD-39 別名指骰坊', !t1.bld && t1.alias === 'duyin,hx_dice', t1);
   await ev(page, `night(6); S.overlay = null; K.enterNode('houxiang'); G.setTab('hx_dice'); K.emit(); return 1;`);
-  await page.click('[data-testid=casino-pit]');
+  await require('./lib-bp').tap(page, 'casino-pit'); // UI-D：「下樓・鬥坑」在掌櫃圖示環「服務」那一層
   const t2 = await ev(page, `return { ov: S.overlay, dom: !!document.querySelector('[data-testid=overlay-pit]') };`);
   check('[入口] 骰坊面板的「下樓・鬥坑」點下去＝打開鬥坑畫面', t2.ov === 'pit' && t2.dom, t2);
 

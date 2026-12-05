@@ -69,34 +69,36 @@ async function fresh(page, base, fx) {
   check('[警示 1] 真的過時間跨過門檻也寫（31 → 過 1 小時）', /你有點餓了/.test(w2.nat), w2.nat);
   check('[警示 1] 行囊裡沒有吃的：改寫去哪弄吃的', /沒有吃的/.test(w2.none) && /客棧/.test(w2.none), w2.none);
 
+  // UI-D：鎮上的「探查」收進城況小圖示（city-toggle）展開的那一格，看不到就先展開
+  const explore = async () => { if (!(await page.$('[data-a=explore]'))) await page.click('[data-testid=city-toggle]'); await page.click('[data-a=explore]'); };
   // ================= 2. 會出事的行動先攔 =================
   await ev(page, `safe(); set({ food: 2 });`);
   const g0 = await ev(page, 'return st();');
-  await page.click('[data-a=explore]');
+  await explore();
   const g1 = await ev(page, 'return st();');
   check('[攔截 2] 飽食 2 按「探查」：先出確認，寫明「走完這一趟你會斷糧」與生命的變化，時間沒走', g1.ask && /走完這一趟你會斷糧/.test(g1.text) && /生命 \d+ → \d+/.test(g1.text) && g1.t === g0.t && g1.food === 2, g1);
   check('[攔截 2] 三個選項：先吃乾餅再走、照走、算了', g1.btns.join('|') === '先吃乾餅再走|照走|算了', g1.btns);
   await page.click('[data-testid=feel-no]');
   const g2 = await ev(page, 'return st();');
   check('[攔截 2] 「算了」：關掉確認，什麼都沒發生', !g2.ask && g2.t === g0.t && g2.food === 2 && g2.bread === g0.bread, g2);
-  await page.click('[data-a=explore]');
+  await explore();
   await page.click('[data-testid=feel-go]');
   const g3 = await ev(page, 'const r = st(); return r;');
   check('[攔截 2] 「照走」：同一趟不再問，時間照走、飽食見底、扣到生命', !g3.ask && g3.t > g0.t && g3.food === 0 && g3.hp < g0.hp, g3);
   await ev(page, `G.setOverlay(null); S.overlay = null; S.scene = 'town'; K.enterNode('huiyao'); safe(); set({ food: 2 });`);
   const g4a = await ev(page, 'return st();');
-  await page.click('[data-a=explore]');
+  await explore();
   await page.click('[data-testid=feel-eat]');
   const g4 = await ev(page, 'return st();');
   check('[攔截 2] 「先吃再走」：吃掉一個乾餅（飽食 +20）再走', !g4.ask && g4.bread === g4a.bread - 1 && g4.t > g4a.t && g4.food > 2, { before: g4a, after: g4 });
   await ev(page, `G.setOverlay(null); S.overlay = null; K.enterNode('huiyao'); safe(); set({ food: 0, hp: 1 });`);
-  await page.click('[data-a=explore]');
+  await explore();
   const g5 = await ev(page, 'return st();');
   check('[攔截 2] 會死：寫「走完這一趟你會撐不住：約 N 小時後餓死荒野」', g5.ask && /撐不住/.test(g5.text) && /餓死荒野/.test(g5.text), g5);
   await page.click('[data-testid=feel-no]');
   await ev(page, `safe();`);
   const g6t = await ev(page, 'return S.t;');
-  await page.click('[data-a=explore]');
+  await explore();
   const g6 = await ev(page, 'return st();');
   check('[攔截 2] 數值安全時不問，照常探查', !g6.ask && g6.t > g6t, g6);
   const g7 = await ev(page, `G.setOverlay(null); S.overlay = null; K.enterNode('huiyao'); safe(); set({ food: 2 }); const t0 = S.t; G.explore(); const r = st(); r.t0 = t0; return r;`);
@@ -107,7 +109,7 @@ async function fresh(page, base, fx) {
   const m1 = await ev(page, `return { txt: document.querySelector('[data-testid=feel-guard]').textContent, on: !!S.meta.noGuard };`);
   await ev(page, `G.setOverlay(null); set({ food: 2 });`);
   const g8t = await ev(page, 'return S.t;');
-  await page.click('[data-a=explore]');
+  await explore();
   const g8 = await ev(page, 'return st();');
   check('[攔截 2] 選單開關「危險行動不再提醒」存在 S.meta.noGuard；關掉後不問', /開/.test(m0) && /不再提醒/.test(m1.txt) && m1.on && !g8.ask && g8.t > g8t, { m0, m1, g8 });
   await ev(page, `S.meta.noGuard = false; G.setOverlay(null); S.overlay = null; K.enterNode('huiyao'); safe();`);
@@ -128,7 +130,7 @@ async function fresh(page, base, fx) {
     return { b: banners(), card: card ? card.textContent : '', cls: card ? card.className : '' };`);
   check('[橫幅 4] 委託條件達成：橫幅寫「委託達成：回灰窯鎮・鎮衙交付」', b1.b.some((x) => /^委託達成：回灰窯鎮・鎮衙交付$/.test(x)), b1.b);
   check('[橫幅 4] 右欄委託面板：已達成的那一張標出來，寫明回哪裡交', /feel-ready/.test(b1.cls) && /回灰窯鎮・鎮衙交付/.test(b1.card), b1);
-  await ev(page, `G.setTab('hy_board');`);
+  await ev(page, `G.setTab('hy_board'); window.SHL_BP.go('quest');`); // UI-D：鎮衙沒掌櫃、還有說話／行會／地方／官府，先出小面板，照點委託榜那張卡
   await page.click('[data-testid=bounty-b_wolf]');
   const b2 = await ev(page, 'return banners();');
   check('[橫幅 4] 交付委託（quest.claimed）：橫幅寫交付與得銀', b2.some((x) => /^交付委託「灰髯狼」，得銀 \d+ 兩$/.test(x)), b2);
@@ -146,7 +148,7 @@ async function fresh(page, base, fx) {
 
   // ================= 截圖：危險狀態（fx=0 與有演出） =================
   await ev(page, `G.setTab(null); set({ food: 3, hp: Math.floor(G.maxHp() * 0.12), cold: 0 });`);
-  await page.click('[data-a=explore]');
+  await explore();
   const s0 = await ev(page, 'return st();');
   await shot('devfeel-danger-fx0.png');
   check('[截圖] fx=0：危險狀態＋確認框（截圖 devfeel-danger-fx0.png）', s0.ask, s0);

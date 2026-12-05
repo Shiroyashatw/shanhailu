@@ -55,20 +55,23 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const a0 = await ev(page, `at('huiyao', 2, 10); const n0 = N._t.np().next, j0 = JSON.stringify(N._t.np().seats), r0 = S.rng; for (let i = 0; i < 3; i++) K.emit(); names(); return { same: N._t.np().next === n0 && JSON.stringify(N._t.np().seats) === j0 && S.rng === r0 };`);
   check('重畫、算名稱不補人、不動人事表', a0.same, a0);
 
-  // ---- 4：三個人開對話面板 ----
-  const talkIn = async (loc, bid, npc) => ev(page, `at('${loc}', 3, 10); const o0 = FO.who('${npc}'), t0 = FO.temperText(o0); G.setTab('${bid}'); TK.open(); K.emit();
-    const d = q('talk-panel'); if (!d) return { none: true, scene: S.scene, tab: S.townTab };
-    const r = { t0, name: d.querySelector('.sname').textContent, look: (q('folk-look') || {}).textContent, temper: (q('folk-temper') || {}).textContent, bag: !!(d.querySelector('[data-testid^=bag-]')), steal: Array.from(d.querySelectorAll('[data-testid^=bag-steal-]')).every((e) => e.disabled) };
-    G.talk('${npc}'); K.emit(); r.say = (q('say') || {}).textContent; r.want = N.labelText('${npc}').split('　'); r.wantT = FO.temperText(FO.who('${npc}'));
-    G.setTab(null); return r;`);
+  // ---- 4：三個人點開（UI-D：大對話面板改成圖示環；名字在 ring-name、頭銜在鈕的 hover、外貌性情在「查看」、背包在「下手→偷」）----
+  // ring：開著的環讀出 姓名、頭銜、外貌、性情、背包（偷不到＝ring-steal 停用）；再「對話→閒聊」回一句（泡泡）
+  const RING = `const ring = (npc) => { const d = q('ring'); if (!d) return null;
+      const r = { name: q('ring-name').textContent, role: q('ring-talk').getAttribute('data-hov') };
+      TK.act('lv:look'); const c = (q('ring-card') || {}).textContent || ''; r.look = c.includes(D.FOLK.STR.look); r.temper = (c.split(D.FOLK.STR.temper)[1] || '').trim();
+      TK.act('lv:hand'); const st = q('ring-steal'); r.bag = !!st; r.steal = !!st && st.getAttribute('aria-disabled') === 'true';
+      TK.act('lv:talk'); TK.act('chat'); const b = q('bubble-npc'); r.say = b ? Array.from(b.querySelectorAll('span')).map((e) => e.textContent).join('') : null;
+      r.want = N.labelText(npc).split('　'); r.wantT = FO.temperText(FO.who(npc)); return r; };`;
+  const talkIn = async (loc, bid, npc) => ev(page, RING + `at('${loc}', 3, 10); const o0 = FO.who('${npc}'), t0 = FO.temperText(o0); G.setTab('${bid}'); TK.open(); K.emit();
+    const r = ring('${npc}'); if (!r) return { none: true, scene: S.scene, tab: S.townTab }; r.t0 = t0; TK.act('close'); G.setTab(null); return r;`);
   for (const [loc, bid, npc, what] of [['liepeng', 'liepeng_0', 'np_lietou', '野外分店（山獵盟獵棚）'], ['zz16', 'zz16_1', 'np_zz16_1', '村子（瘴口村村長）']]) {
     const r = await talkIn(loc, bid, npc);
-    check('驗收4 ' + what + '：對話面板標題是頭銜與姓名，看得到外貌、性情（沒見過面是「？」）、背包（偷不到）；搭話回一句', r && !r.none && r.name.includes(r.want[0]) && r.name.includes(r.want[1]) && r.t0 === '？' && r.temper === r.wantT && r.temper !== '？' && r.look && r.bag && r.steal && r.say && r.say !== '……', r);
+    check('驗收4 ' + what + '：環上看得到頭銜與姓名、外貌、性情（沒見過面是「？」）、背包（偷不到）；閒聊回一句', r && !r.none && r.role.includes(r.want[0]) && r.name.includes(r.want[1]) && r.t0 === '？' && r.temper === r.wantT && r.temper !== '？' && r.look && r.bag && r.steal && r.say && r.say !== '……', r);
   }
-  const r4 = await ev(page, `at('huiyao', 3, 18); const t0 = FO.temperText(FO.who('np_miner')); G.streetTalk('np_miner'); K.emit(); const d = q('street-dialog'); if (!d) return null;
-    const r = { t0, name: d.querySelector('.sname').textContent, fig: (q('npc-np_miner') || {}).textContent, look: !!q('folk-look'), temper: (q('folk-temper') || {}).textContent, bag: !!d.querySelector('[data-testid^=bag-]'), want: N.labelText('np_miner') };
-    G.talk('np_miner'); K.emit(); r.say = q('say').textContent; G.streetClose(); return r;`);
-  check('驗收4 鎮上原本匿名的（老礦工）：街上的名牌與對話面板都有姓名；外貌、性情、背包；閒談回一句', r4 && r4.fig.includes(r4.want) && r4.name.includes(r4.want.split('　')[1]) && r4.t0 === '？' && r4.temper !== '？' && r4.look && r4.bag && r4.say && r4.say !== '……', r4);
+  const r4 = await ev(page, RING + `at('huiyao', 3, 18); const t0 = FO.temperText(FO.who('np_miner')); G.streetTalk('np_miner'); K.emit();
+    const r = ring('np_miner'); if (!r) return null; r.t0 = t0; r.fig = (q('npc-np_miner') || {}).textContent; r.full = N.labelText('np_miner'); G.streetClose(); return r;`);
+  check('驗收4 鎮上原本匿名的（老礦工）：街上的名牌與環上都有姓名；外貌、性情、背包；閒聊回一句', r4 && r4.fig.includes(r4.full) && r4.name.includes(r4.want[1]) && r4.t0 === '？' && r4.temper !== '？' && r4.look && r4.bag && r4.say && r4.say !== '……', r4);
 
   // ---- 5：人不在了 ----
   const a5 = await ev(page, `const d = K.dayOf(S.t), out = {};
