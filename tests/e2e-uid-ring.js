@@ -32,7 +32,7 @@ const ev = (body) => page.evaluate('(() => {' + PRE + body + '})()');
   const noBag = () => page.evaluate(() => !document.body.innerText.includes('背包') && !/\d\s*%/.test((document.getElementById('col-center') || document.body).innerText));
   await page.goto(base); await page.waitForFunction(() => window.SHL && window.SHL.state);
   // 2026-12-06 鎮上只有斜視角：屋裡要走到掌櫃旁邊按 E 才開圖示環
-  const toKeeper = async (bid) => { await page.waitForFunction((b) => (window.SHL_ISO.state() || {}).inside === b && window.SHL_ISO._t.near(true).some((x) => x.id === 'keeper'), bid); await page.evaluate(() => { const T = window.SHL_ISO._t, k = T.near(true).find((x) => x.id === 'keeper'); T.place(k.to[0], k.to[1]); }); await page.keyboard.press('e'); };
+  const toKeeper = async (bid) => { for (let n = 0; ; n++) { await page.waitForFunction((b) => { const st = window.SHL_ISO.state() || {}; if (st.inside !== b || st.walk) return false; const T = window.SHL_ISO._t, k = T.near(true).find((x) => x.id === 'keeper'); if (!k) return false; T.place(k.to[0], k.to[1]); return (T.near()[0] || {}).id === 'keeper'; }, bid); await page.keyboard.press('e'); if (n >= 3 || (await page.waitForSelector('[data-testid=ring-l1]', { timeout: 2000 }).catch(() => null))) return; } };   // 找到掌櫃就在同一步站過去（分兩步時掌櫃可能剛好走開）；E 找最近的人，要等掌櫃是最近的（客棧有客人）；進門走路動畫中按鍵會被吃掉：沒開成就重站一次再按
 
   // 1. 街上：右上兩顆不見；後巷是場景裡的門（渡陰關）；城況是地名旁的圖示；頭頂記號
   await ev("at('huiyao', 9, 10);");

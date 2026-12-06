@@ -197,7 +197,7 @@
   // 退回時在掛載點右上角提示一次（下次整頁重繪就沒了）
   function note(el, txt) {
     if (noted || !el) return; noted = true;
-    const d = document.createElement('div'); d.className = 'stage-note'; d.setAttribute('data-testid', 'stage-note'); d.textContent = txt; el.appendChild(d);
+    const d = document.createElement('div'); d.className = 'stage-note wm-keep'; d.setAttribute('data-testid', 'stage-note'); d.textContent = txt; el.appendChild(d);   // wm-keep：輿圖就地重排（js/ui_world.js rebuildDom）時留著；在地圖上才失敗時，提示放上去的同一刻就會重排
     if (FX) setTimeout(() => d.remove(), 6000);
   }
 

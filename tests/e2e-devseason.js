@@ -147,11 +147,11 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     const line = lines.find((x) => /^入冬了/.test(x)); return { line, s: TM.seasonOf(S.t), spring: SE.changeLine(0), summer: SE.changeLine(1) };`);
   check('[7.5] 入冬（冬第 1 日 00:00、人在鎮上）寫一行：漲價的類、藥叢少了、山豬沒了蹤影', a75.s === 3 && /^入冬了：藥價、皮價、柴價漲了；藥叢少了，.*山豬沒了蹤影/.test(a75.line || ''), a75);
   await ev(page, `town('huiyao', 'hy_market', T(3, 10, 720)); window.SHL_BP.go('shop'); K.commit(); return true;`);
-  const a75b = await page.evaluate(() => { const G = window.SHL, rows = G.shopRows(), i = rows.findIndex((r) => r.it.k === 'wood'), j = rows.findIndex((r) => r.it.k === 'bag_travel'), el = document.querySelector('[data-testid=shop-sz-' + i + ']'); return { tag: el && el.textContent, eq: !!document.querySelector('[data-testid=shop-sz-' + j + ']'), pr: (document.querySelector('[data-testid=shop-' + i + '] .pr') || {}).textContent }; });
+  const a75b = await page.evaluate(() => { const G = window.SHL, rows = G.shopRows(), i = rows.findIndex((r) => r.it.k === 'wood'), j = rows.findIndex((r) => r.it.k === 'bag_travel'), el = document.querySelector('[data-testid=trade-good-' + i + '] .tw-sea'); return { tag: el && el.title, eq: !!document.querySelector('[data-testid=trade-good-' + j + '] .tw-sea'), pr: (document.querySelector('[data-testid=trade-good-' + i + '] .tw-pr') || {}).textContent }; });   // 2026-12-06 鎮上只有斜視角：灰窯的店是買賣視窗，季節小字在貨格的 .tw-sea（title＝同一句），價在 .tw-pr
   check('[7.5] 冬天天星分號：柴格子上寫「冬貴」、價 2；裝備不標', a75b.tag === '冬貴' && a75b.pr === '2' && !a75b.eq, a75b);
   await shot(page, 'devseason-01-winter-market.png');
   await ev(page, `town('huiyao', 'hy_market', T(1, 10, 720)); window.SHL_BP.go('shop'); K.commit(); return true;`);
-  const a75c = await page.evaluate(() => { const rows = window.SHL.shopRows(), i = rows.findIndex((r) => r.it.k === 'salt'); const el = document.querySelector('[data-testid=shop-sz-' + i + ']'); return el && el.textContent; });
+  const a75c = await page.evaluate(() => { const rows = window.SHL.shopRows(), i = rows.findIndex((r) => r.it.k === 'salt'); const el = document.querySelector('[data-testid=trade-good-' + i + '] .tw-sea'); return el && el.title; });   // 斜視角：買賣視窗貨格的季節小字
   check('[7.5] 夏天天星分號：鹽寫「夏便宜」（糧不吃季節後，剩鹽的夏季是便宜的）', a75c === '夏便宜', a75c);
   await shot(page, 'devseason-02-summer-market.png');
 

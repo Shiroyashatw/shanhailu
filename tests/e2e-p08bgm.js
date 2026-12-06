@@ -313,6 +313,8 @@ const once = (b) => b.length === new Set(b).size;
     const own = errs.filter((e) => !/Failed to load resource/.test(e)); // 404 那一行是瀏覽器自己記的網路錯誤，不是程式丟的
     check('[失敗] travel 包 404：標成 failed、地圖上沒有音樂、沒有丟錯、畫面照常（scene＝map）', s.packs.travel === 'failed' && s.track === 'travel_jade_throne' && !s.playing && own.length === 0 && (await page.evaluate(() => window.SHL.state.scene)) === 'map', own);
     s = await set(page, { scene: 'dungeon' }, 700);
+    // 2026-12-06 鎮上只有斜視角：灰窯不再用 PixiJS，pixi.min.js 改成第一次出地圖才載；解析那一下（約 0.7 s）剛好落在這段，等包有結果再看，不只等固定 700 ms
+    await page.waitForFunction(() => { const p = window.SHL_AUDIO.state().packs.dungeon; return p && p !== 'loading'; }, null, { timeout: 5000 }).catch(() => {}); s = await st(page);
     check('[失敗] dungeon 包格式不對（版本、目錄壞）：failed、靜默', s.packs.dungeon === 'failed' && !s.playing && errs.filter((e) => !/Failed to load resource/.test(e)).length === 0);
     await page.evaluate(() => { window.__dec = AudioContext.prototype.decodeAudioData; AudioContext.prototype.decodeAudioData = () => Promise.reject(new Error('decode')); });
     s = await set(page, { scene: 'combat' }, 900);
