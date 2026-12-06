@@ -1,0 +1,68 @@
+     0.0  Blender 5.3.0 | numpy 2.3.4 | args {'glb': '/tmp/claude-0/s/719834652054/scratchpad/glb/chibi-samurai.glb', 'out': '../evidence/ta-render/run1', 'engine': 'cycles', 'ss': 8, 'downsample': 'majority', 'light': 'iso', 'tone_body': '', 'tone_hair': '', 'anchor_mode': 'baseline', 'target_height': 48, 'baseline_row': 52, 'hem_max_row': 52, 'ppu': 0.0, 'split_y': -0.01, 'new_red': '#a1332e', 'new_gold': '#c99a4a', 'idle': 'Idle', 'walk': 'Walk', 'walk_len': 0.8, 'walk_phase': 0.0, 'faces': '../faces/faces.json', 'face_set': 'A', 'outline_conn': 4, 'no_hair_inner_line': False, 'threads': 0, 'keep_raw': False, 'smoke': False, 'skip_sha': False}
+     0.0  GLB sha256 ok
+     0.7  classes (tris): {'BODY': 40900, 'FACE': 7648, 'HAIR_F': 3447, 'HAIR_B': 3321, 'HELMET': 5772, 'PROP': 1072}
+     0.8  Skin_Head polygons: 5108
+     0.8  actions present: ['Idle', 'Run', 'Walk']
+     0.8  Idle = Idle frames 0.000..72.000 (3.000 s) | Walk = Walk frames 0.000..19.200 (0.800 s) @ 24.000 fps
+     0.9  fit: v -0.0913..0.9522  u -0.3010..0.3010 -> ppu 44.086 (1x)  origin px (20.50, 47.98)  predicted {'top_row': 6.0, 'bottom_edge': 52.0, 'left': 7.23, 'right': 33.77}
+     0.9  engine CYCLES render 320x448
+     1.0  BODY polygons per slot: {'Skin_3': 8032, 'White': 384, 'Black': 3368, 'Charcoal': 8392, 'Navy': 7264, 'Rubber_Black': 960, 'Gold': 288, 'Lacquer_Red': 7104, 'Skin_Head': 5108}
+     1.2  calibration {'id_area_ratio': np.float64(0.9992), 'id_bad_px': 0, 'normal_err_deg_mean': 0.038, 'decode': 'plain', 'pass': True}
+     1.2  light (Blender world, toward light): [-0.6307, 0.0274, 0.7756] mode iso | tone {'body': (0.38, 0.92), 'hair': (0.3, 0.55, 0.86)}
+     1.3  id     S stand  0.09s
+     1.4  id     S walk0  0.09s
+     1.5  id     S walk1  0.08s
+     1.6  id     S walk2  0.11s
+     1.7  id     S walk3  0.10s
+     1.8  id     S walk4  0.09s
+     1.9  id     S walk5  0.10s
+     2.0  id     W stand  0.11s
+     2.2  id     W walk0  0.10s
+     2.3  id     W walk1  0.10s
+     2.4  id     W walk2  0.11s
+     2.5  id     W walk3  0.10s
+     2.6  id     W walk4  0.10s
+     2.7  id     W walk5  0.09s
+     2.8  id     E stand  0.09s
+     3.0  id     E walk0  0.10s
+     3.1  id     E walk1  0.10s
+     3.2  id     E walk2  0.10s
+     3.3  id     E walk3  0.10s
+     3.4  id     E walk4  0.10s
+     3.5  id     E walk5  0.11s
+     3.6  id     N stand  0.09s
+     3.8  id     N walk0  0.10s
+     3.9  id     N walk1  0.10s
+     4.0  id     N walk2  0.08s
+     4.1  id     N walk3  0.09s
+     4.2  id     N walk4  0.09s
+     4.3  id     N walk5  0.09s
+     4.4  normal S stand  0.14s
+     4.6  normal S walk0  0.13s
+     4.7  normal S walk1  0.11s
+     4.8  normal S walk2  0.12s
+     5.0  normal S walk3  0.16s
+     5.1  normal S walk4  0.14s
+     5.3  normal S walk5  0.15s
+     5.5  normal W stand  0.15s
+     5.6  normal W walk0  0.16s
+     5.8  normal W walk1  0.13s
+     5.9  normal W walk2  0.14s
+     6.1  normal W walk3  0.13s
+     6.3  normal W walk4  0.16s
+     6.4  normal W walk5  0.15s
+     6.6  normal E stand  0.14s
+     6.7  normal E walk0  0.14s
+     6.9  normal E walk1  0.17s
+     7.1  normal E walk2  0.18s
+     7.2  normal E walk3  0.15s
+     7.4  normal E walk4  0.14s
+     7.6  normal E walk5  0.15s
+     7.7  normal N stand  0.15s
+     7.9  normal N walk0  0.15s
+     8.0  normal N walk1  0.14s
+     8.2  normal N walk2  0.17s
+     8.4  normal N walk3  0.17s
+     8.6  normal N walk4  0.16s
+     8.7  normal N walk5  0.15s
+    10.2  done in 10.2s  pass_all=True  failed=[]

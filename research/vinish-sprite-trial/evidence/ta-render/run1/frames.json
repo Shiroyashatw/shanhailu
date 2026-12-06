@@ -1,0 +1,1132 @@
+{
+ "schema": 1,
+ "cell": [
+  40,
+  56
+ ],
+ "foot_anchor": [
+  20,
+  52
+ ],
+ "ppu_1x": 44.086,
+ "pitch_deg": 30.0,
+ "layout": {
+  "cols": [
+   "stand",
+   "walk0",
+   "walk1",
+   "walk2",
+   "walk3",
+   "walk4",
+   "walk5"
+  ],
+  "rows": [
+   "S",
+   "W",
+   "E",
+   "N"
+  ]
+ },
+ "layer_order": {
+  "S": [
+   "body",
+   "face",
+   "hair_back",
+   "hair_front"
+  ],
+  "W": [
+   "body",
+   "face",
+   "hair_back",
+   "hair_front"
+  ],
+  "E": [
+   "body",
+   "face",
+   "hair_back",
+   "hair_front"
+  ],
+  "N": [
+   "body",
+   "hair_back",
+   "hair_front"
+  ]
+ },
+ "note": "foot_anchor = bottom-centre of the drawing: the lowest opaque row (outline included) is row 52 in every cell, centre column 20 (H20 convention, smith_8dir_manifest baseline_row 52). ground_origin_px = where the 3D ground point under the feet projects (the hem is nearer the camera than the feet, so it sits ~3-4 px below). face_anchor = Head-bone point (0,-0.233,0.785) projected, floor. N has no face. head_yaw_deg: 0 = facing camera, +90 = screen right. face_window = skin pixels of the head that are actually visible (draw the face inside it; hair layers are drawn over the face).",
+ "render": {
+  "blender": "5.3.0",
+  "engine": "CYCLES",
+  "ss": 8,
+  "downsample": "majority",
+  "light_mode": "iso",
+  "light_vec": [
+   -0.6307,
+   0.0274,
+   0.7756
+  ],
+  "tone_th": {
+   "body": [
+    0.38,
+    0.92
+   ],
+   "hair": [
+    0.3,
+    0.55,
+    0.86
+   ]
+  },
+  "ppu": 44.0855,
+  "ox": 20.5,
+  "oy": 47.9762,
+  "fit_extent_v_u": [
+   -0.0913,
+   0.9522,
+   -0.301,
+   0.301
+  ],
+  "anchor_mode": "baseline",
+  "split_y": -0.01,
+  "pitch": 30.0,
+  "dir_yaw_deg": {
+   "S": 0.0,
+   "W": -90.0,
+   "E": 90.0,
+   "N": 180.0
+  },
+  "actions": {
+   "stand": [
+    "Idle",
+    3.0
+   ],
+   "walk": [
+    "Walk",
+    0.8
+   ],
+   "walk_t": [
+    0.0,
+    0.1333,
+    0.2667,
+    0.4,
+    0.5333,
+    0.6667
+   ],
+   "fps": 24.0
+  },
+  "new_colours": {
+   "lacquer_light": "#a1332e",
+   "gold_light": "#c99a4a"
+  },
+  "glb_sha256": "6c2defbe4136955b26fafc2b9ccc3dca42ddeb73ee8b1d9bbdc8d72501a0a7b9",
+  "calibration": {
+   "id_area_ratio": 0.9992,
+   "id_bad_px": 0,
+   "normal_err_deg_mean": 0.038,
+   "decode": "plain",
+   "pass": true
+  },
+  "light_tone_share_mean": 0.0606
+ },
+ "frames": [
+  {
+   "dir": "S",
+   "name": "stand",
+   "col": 0,
+   "row": 0,
+   "foot_anchor": [
+    20,
+    52
+   ],
+   "face_anchor": [
+    20,
+    23
+   ],
+   "face_anchor_float": [
+    20.07,
+    23.2
+   ],
+   "head_yaw_deg": 0.0,
+   "face": "front",
+   "action": "Idle",
+   "t": 0.0,
+   "mirrored": false,
+   "ground_origin_px": [
+    20.5,
+    47.98
+   ],
+   "face_window_bbox": [
+    8,
+    17,
+    31,
+    27
+   ],
+   "face_window_px": 172,
+   "eye_centroid_px": [
+    19.7,
+    21.5
+   ]
+  },
+  {
+   "dir": "S",
+   "name": "walk0",
+   "col": 1,
+   "row": 0,
+   "foot_anchor": [
+    20,
+    52
+   ],
+   "face_anchor": [
+    20,
+    23
+   ],
+   "face_anchor_float": [
+    20.5,
+    23.4
+   ],
+   "head_yaw_deg": 0.0,
+   "face": "front",
+   "action": "Walk",
+   "t": 0.0,
+   "mirrored": false,
+   "ground_origin_px": [
+    20.5,
+    47.98
+   ],
+   "face_window_bbox": [
+    9,
+    17,
+    31,
+    27
+   ],
+   "face_window_px": 170,
+   "eye_centroid_px": [
+    20.0,
+    21.7
+   ]
+  },
+  {
+   "dir": "S",
+   "name": "walk1",
+   "col": 2,
+   "row": 0,
+   "foot_anchor": [
+    20,
+    52
+   ],
+   "face_anchor": [
+    20,
+    23
+   ],
+   "face_anchor_float": [
+    20.35,
+    23.75
+   ],
+   "head_yaw_deg": 0.9,
+   "face": "front",
+   "action": "Walk",
+   "t": 0.1333,
+   "mirrored": false,
+   "ground_origin_px": [
+    20.5,
+    47.98
+   ],
+   "face_window_bbox": [
+    9,
+    17,
+    31,
+    27
+   ],
+   "face_window_px": 168,
+   "eye_centroid_px": [
+    19.8,
+    21.8
+   ]
+  },
+  {
+   "dir": "S",
+   "name": "walk2",
+   "col": 3,
+   "row": 0,
+   "foot_anchor": [
+    20,
+    52
+   ],
+   "face_anchor": [
+    20,
+    23
+   ],
+   "face_anchor_float": [
+    20.35,
+    23.75
+   ],
+   "head_yaw_deg": 0.9,
+   "face": "front",
+   "action": "Walk",
+   "t": 0.2667,
+   "mirrored": false,
+   "ground_origin_px": [
+    20.5,
+    47.98
+   ],
+   "face_window_bbox": [
+    9,
+    17,
+    31,
+    27
+   ],
+   "face_window_px": 168,
+   "eye_centroid_px": [
+    19.8,
+    21.8
+   ]
+  },
+  {
+   "dir": "S",
+   "name": "walk3",
+   "col": 4,
+   "row": 0,
+   "foot_anchor": [
+    20,
+    52
+   ],
+   "face_anchor": [
+    20,
+    23
+   ],
+   "face_anchor_float": [
+    20.5,
+    23.4
+   ],
+   "head_yaw_deg": 0.0,
+   "face": "front",
+   "action": "Walk",
+   "t": 0.4,
+   "mirrored": false,
+   "ground_origin_px": [
+    20.5,
+    47.98
+   ],
+   "face_window_bbox": [
+    9,
+    17,
+    31,
+    27
+   ],
+   "face_window_px": 170,
+   "eye_centroid_px": [
+    20.0,
+    21.7
+   ]
+  },
+  {
+   "dir": "S",
+   "name": "walk4",
+   "col": 5,
+   "row": 0,
+   "foot_anchor": [
+    20,
+    52
+   ],
+   "face_anchor": [
+    20,
+    23
+   ],
+   "face_anchor_float": [
+    20.65,
+    23.75
+   ],
+   "head_yaw_deg": -0.9,
+   "face": "front",
+   "action": "Walk",
+   "t": 0.5333,
+   "mirrored": false,
+   "ground_origin_px": [
+    20.5,
+    47.98
+   ],
+   "face_window_bbox": [
+    9,
+    17,
+    31,
+    27
+   ],
+   "face_window_px": 168,
+   "eye_centroid_px": [
+    20.2,
+    21.8
+   ]
+  },
+  {
+   "dir": "S",
+   "name": "walk5",
+   "col": 6,
+   "row": 0,
+   "foot_anchor": [
+    20,
+    52
+   ],
+   "face_anchor": [
+    20,
+    23
+   ],
+   "face_anchor_float": [
+    20.65,
+    23.75
+   ],
+   "head_yaw_deg": -0.9,
+   "face": "front",
+   "action": "Walk",
+   "t": 0.6667,
+   "mirrored": false,
+   "ground_origin_px": [
+    20.5,
+    47.98
+   ],
+   "face_window_bbox": [
+    9,
+    17,
+    31,
+    27
+   ],
+   "face_window_px": 168,
+   "eye_centroid_px": [
+    20.2,
+    21.8
+   ]
+  },
+  {
+   "dir": "W",
+   "name": "stand",
+   "col": 0,
+   "row": 1,
+   "foot_anchor": [
+    20,
+    52
+   ],
+   "face_anchor": [
+    10,
+    17
+   ],
+   "face_anchor_float": [
+    10.23,
+    17.85
+   ],
+   "head_yaw_deg": -90.0,
+   "face": "side_left",
+   "action": "Idle",
+   "t": 0.0,
+   "mirrored": false,
+   "ground_origin_px": [
+    20.5,
+    47.98
+   ],
+   "face_window_bbox": [
+    10,
+    13,
+    24,
+    26
+   ],
+   "face_window_px": 93,
+   "eye_centroid_px": [
+    10.2,
+    17.1
+   ]
+  },
+  {
+   "dir": "W",
+   "name": "walk0",
+   "col": 1,
+   "row": 1,
+   "foot_anchor": [
+    20,
+    52
+   ],
+   "face_anchor": [
+    9,
+    18
+   ],
+   "face_anchor_float": [
+    9.82,
+    18.06
+   ],
+   "head_yaw_deg": -90.0,
+   "face": "side_left",
+   "action": "Walk",
+   "t": 0.0,
+   "mirrored": false,
+   "ground_origin_px": [
+    20.5,
+    47.98
+   ],
+   "face_window_bbox": [
+    9,
+    14,
+    24,
+    26
+   ],
+   "face_window_px": 85,
+   "eye_centroid_px": [
+    9.6,
+    17.6
+   ]
+  },
+  {
+   "dir": "W",
+   "name": "walk1",
+   "col": 2,
+   "row": 1,
+   "foot_anchor": [
+    20,
+    52
+   ],
+   "face_anchor": [
+    9,
+    18
+   ],
+   "face_anchor_float": [
+    9.81,
+    18.34
+   ],
+   "head_yaw_deg": -89.1,
+   "face": "side_left",
+   "action": "Walk",
+   "t": 0.1333,
+   "mirrored": false,
+   "ground_origin_px": [
+    20.5,
+    47.98
+   ],
+   "face_window_bbox": [
+    9,
+    14,
+    24,
+    27
+   ],
+   "face_window_px": 95,
+   "eye_centroid_px": [
+    9.7,
+    17.4
+   ]
+  },
+  {
+   "dir": "W",
+   "name": "walk2",
+   "col": 3,
+   "row": 1,
+   "foot_anchor": [
+    20,
+    52
+   ],
+   "face_anchor": [
+    9,
+    18
+   ],
+   "face_anchor_float": [
+    9.81,
+    18.34
+   ],
+   "head_yaw_deg": -89.1,
+   "face": "side_left",
+   "action": "Walk",
+   "t": 0.2667,
+   "mirrored": false,
+   "ground_origin_px": [
+    20.5,
+    47.98
+   ],
+   "face_window_bbox": [
+    9,
+    14,
+    24,
+    27
+   ],
+   "face_window_px": 95,
+   "eye_centroid_px": [
+    9.7,
+    17.4
+   ]
+  },
+  {
+   "dir": "W",
+   "name": "walk3",
+   "col": 4,
+   "row": 1,
+   "foot_anchor": [
+    20,
+    52
+   ],
+   "face_anchor": [
+    9,
+    18
+   ],
+   "face_anchor_float": [
+    9.82,
+    18.06
+   ],
+   "head_yaw_deg": -90.0,
+   "face": "side_left",
+   "action": "Walk",
+   "t": 0.4,
+   "mirrored": false,
+   "ground_origin_px": [
+    20.5,
+    47.98
+   ],
+   "face_window_bbox": [
+    9,
+    14,
+    24,
+    26
+   ],
+   "face_window_px": 85,
+   "eye_centroid_px": [
+    9.6,
+    17.6
+   ]
+  },
+  {
+   "dir": "W",
+   "name": "walk4",
+   "col": 5,
+   "row": 1,
+   "foot_anchor": [
+    20,
+    52
+   ],
+   "face_anchor": [
+    9,
+    18
+   ],
+   "face_anchor_float": [
+    9.81,
+    18.49
+   ],
+   "head_yaw_deg": -90.9,
+   "face": "side_left",
+   "action": "Walk",
+   "t": 0.5333,
+   "mirrored": false,
+   "ground_origin_px": [
+    20.5,
+    47.98
+   ],
+   "face_window_bbox": [
+    9,
+    14,
+    23,
+    27
+   ],
+   "face_window_px": 81,
+   "eye_centroid_px": [
+    9.6,
+    18.1
+   ]
+  },
+  {
+   "dir": "W",
+   "name": "walk5",
+   "col": 6,
+   "row": 1,
+   "foot_anchor": [
+    20,
+    52
+   ],
+   "face_anchor": [
+    9,
+    18
+   ],
+   "face_anchor_float": [
+    9.81,
+    18.49
+   ],
+   "head_yaw_deg": -90.9,
+   "face": "side_left",
+   "action": "Walk",
+   "t": 0.6667,
+   "mirrored": false,
+   "ground_origin_px": [
+    20.5,
+    47.98
+   ],
+   "face_window_bbox": [
+    9,
+    14,
+    23,
+    27
+   ],
+   "face_window_px": 81,
+   "eye_centroid_px": [
+    9.6,
+    18.1
+   ]
+  },
+  {
+   "dir": "E",
+   "name": "stand",
+   "col": 0,
+   "row": 2,
+   "foot_anchor": [
+    20,
+    52
+   ],
+   "face_anchor": [
+    30,
+    18
+   ],
+   "face_anchor_float": [
+    30.77,
+    18.28
+   ],
+   "head_yaw_deg": 90.0,
+   "face": "side_right",
+   "action": "Idle",
+   "t": 0.0,
+   "mirrored": false,
+   "ground_origin_px": [
+    20.5,
+    47.98
+   ],
+   "face_window_bbox": [
+    16,
+    13,
+    31,
+    27
+   ],
+   "face_window_px": 83,
+   "eye_centroid_px": [
+    29.7,
+    17.3
+   ]
+  },
+  {
+   "dir": "E",
+   "name": "walk0",
+   "col": 1,
+   "row": 2,
+   "foot_anchor": [
+    20,
+    52
+   ],
+   "face_anchor": [
+    31,
+    18
+   ],
+   "face_anchor_float": [
+    31.18,
+    18.06
+   ],
+   "head_yaw_deg": 90.0,
+   "face": "side_right",
+   "action": "Walk",
+   "t": 0.0,
+   "mirrored": false,
+   "ground_origin_px": [
+    20.5,
+    47.98
+   ],
+   "face_window_bbox": [
+    16,
+    14,
+    31,
+    26
+   ],
+   "face_window_px": 85,
+   "eye_centroid_px": [
+    30.4,
+    17.6
+   ]
+  },
+  {
+   "dir": "E",
+   "name": "walk1",
+   "col": 2,
+   "row": 2,
+   "foot_anchor": [
+    20,
+    52
+   ],
+   "face_anchor": [
+    31,
+    18
+   ],
+   "face_anchor_float": [
+    31.19,
+    18.49
+   ],
+   "head_yaw_deg": 90.9,
+   "face": "side_right",
+   "action": "Walk",
+   "t": 0.1333,
+   "mirrored": false,
+   "ground_origin_px": [
+    20.5,
+    47.98
+   ],
+   "face_window_bbox": [
+    17,
+    14,
+    31,
+    27
+   ],
+   "face_window_px": 81,
+   "eye_centroid_px": [
+    30.4,
+    18.1
+   ]
+  },
+  {
+   "dir": "E",
+   "name": "walk2",
+   "col": 3,
+   "row": 2,
+   "foot_anchor": [
+    20,
+    52
+   ],
+   "face_anchor": [
+    31,
+    18
+   ],
+   "face_anchor_float": [
+    31.19,
+    18.49
+   ],
+   "head_yaw_deg": 90.9,
+   "face": "side_right",
+   "action": "Walk",
+   "t": 0.2667,
+   "mirrored": false,
+   "ground_origin_px": [
+    20.5,
+    47.98
+   ],
+   "face_window_bbox": [
+    17,
+    14,
+    31,
+    27
+   ],
+   "face_window_px": 81,
+   "eye_centroid_px": [
+    30.4,
+    18.1
+   ]
+  },
+  {
+   "dir": "E",
+   "name": "walk3",
+   "col": 4,
+   "row": 2,
+   "foot_anchor": [
+    20,
+    52
+   ],
+   "face_anchor": [
+    31,
+    18
+   ],
+   "face_anchor_float": [
+    31.18,
+    18.06
+   ],
+   "head_yaw_deg": 90.0,
+   "face": "side_right",
+   "action": "Walk",
+   "t": 0.4,
+   "mirrored": false,
+   "ground_origin_px": [
+    20.5,
+    47.98
+   ],
+   "face_window_bbox": [
+    16,
+    14,
+    31,
+    26
+   ],
+   "face_window_px": 85,
+   "eye_centroid_px": [
+    30.4,
+    17.6
+   ]
+  },
+  {
+   "dir": "E",
+   "name": "walk4",
+   "col": 5,
+   "row": 2,
+   "foot_anchor": [
+    20,
+    52
+   ],
+   "face_anchor": [
+    31,
+    18
+   ],
+   "face_anchor_float": [
+    31.19,
+    18.34
+   ],
+   "head_yaw_deg": 89.1,
+   "face": "side_right",
+   "action": "Walk",
+   "t": 0.5333,
+   "mirrored": false,
+   "ground_origin_px": [
+    20.5,
+    47.98
+   ],
+   "face_window_bbox": [
+    16,
+    14,
+    31,
+    27
+   ],
+   "face_window_px": 95,
+   "eye_centroid_px": [
+    30.3,
+    17.4
+   ]
+  },
+  {
+   "dir": "E",
+   "name": "walk5",
+   "col": 6,
+   "row": 2,
+   "foot_anchor": [
+    20,
+    52
+   ],
+   "face_anchor": [
+    31,
+    18
+   ],
+   "face_anchor_float": [
+    31.19,
+    18.34
+   ],
+   "head_yaw_deg": 89.1,
+   "face": "side_right",
+   "action": "Walk",
+   "t": 0.6667,
+   "mirrored": false,
+   "ground_origin_px": [
+    20.5,
+    47.98
+   ],
+   "face_window_bbox": [
+    16,
+    14,
+    31,
+    27
+   ],
+   "face_window_px": 95,
+   "eye_centroid_px": [
+    30.3,
+    17.4
+   ]
+  },
+  {
+   "dir": "N",
+   "name": "stand",
+   "col": 0,
+   "row": 3,
+   "foot_anchor": [
+    20,
+    52
+   ],
+   "face_anchor": null,
+   "face_anchor_float": null,
+   "head_yaw_deg": -180.0,
+   "face": "none",
+   "action": "Idle",
+   "t": 0.0,
+   "mirrored": false,
+   "ground_origin_px": [
+    20.5,
+    47.98
+   ],
+   "face_window_bbox": [
+    9,
+    16,
+    32,
+    26
+   ],
+   "face_window_px": 23,
+   "eye_centroid_px": null
+  },
+  {
+   "dir": "N",
+   "name": "walk0",
+   "col": 1,
+   "row": 3,
+   "foot_anchor": [
+    20,
+    52
+   ],
+   "face_anchor": null,
+   "face_anchor_float": null,
+   "head_yaw_deg": -180.0,
+   "face": "none",
+   "action": "Walk",
+   "t": 0.0,
+   "mirrored": false,
+   "ground_origin_px": [
+    20.5,
+    47.98
+   ],
+   "face_window_bbox": [
+    14,
+    24,
+    26,
+    26
+   ],
+   "face_window_px": 20,
+   "eye_centroid_px": null
+  },
+  {
+   "dir": "N",
+   "name": "walk1",
+   "col": 2,
+   "row": 3,
+   "foot_anchor": [
+    20,
+    52
+   ],
+   "face_anchor": null,
+   "face_anchor_float": null,
+   "head_yaw_deg": -179.1,
+   "face": "none",
+   "action": "Walk",
+   "t": 0.1333,
+   "mirrored": false,
+   "ground_origin_px": [
+    20.5,
+    47.98
+   ],
+   "face_window_bbox": [
+    9,
+    17,
+    26,
+    26
+   ],
+   "face_window_px": 22,
+   "eye_centroid_px": null
+  },
+  {
+   "dir": "N",
+   "name": "walk2",
+   "col": 3,
+   "row": 3,
+   "foot_anchor": [
+    20,
+    52
+   ],
+   "face_anchor": null,
+   "face_anchor_float": null,
+   "head_yaw_deg": -179.1,
+   "face": "none",
+   "action": "Walk",
+   "t": 0.2667,
+   "mirrored": false,
+   "ground_origin_px": [
+    20.5,
+    47.98
+   ],
+   "face_window_bbox": [
+    9,
+    17,
+    26,
+    26
+   ],
+   "face_window_px": 22,
+   "eye_centroid_px": null
+  },
+  {
+   "dir": "N",
+   "name": "walk3",
+   "col": 4,
+   "row": 3,
+   "foot_anchor": [
+    20,
+    52
+   ],
+   "face_anchor": null,
+   "face_anchor_float": null,
+   "head_yaw_deg": -180.0,
+   "face": "none",
+   "action": "Walk",
+   "t": 0.4,
+   "mirrored": false,
+   "ground_origin_px": [
+    20.5,
+    47.98
+   ],
+   "face_window_bbox": [
+    14,
+    24,
+    26,
+    26
+   ],
+   "face_window_px": 20,
+   "eye_centroid_px": null
+  },
+  {
+   "dir": "N",
+   "name": "walk4",
+   "col": 5,
+   "row": 3,
+   "foot_anchor": [
+    20,
+    52
+   ],
+   "face_anchor": null,
+   "face_anchor_float": null,
+   "head_yaw_deg": 179.1,
+   "face": "none",
+   "action": "Walk",
+   "t": 0.5333,
+   "mirrored": false,
+   "ground_origin_px": [
+    20.5,
+    47.98
+   ],
+   "face_window_bbox": [
+    14,
+    17,
+    31,
+    26
+   ],
+   "face_window_px": 22,
+   "eye_centroid_px": null
+  },
+  {
+   "dir": "N",
+   "name": "walk5",
+   "col": 6,
+   "row": 3,
+   "foot_anchor": [
+    20,
+    52
+   ],
+   "face_anchor": null,
+   "face_anchor_float": null,
+   "head_yaw_deg": 179.1,
+   "face": "none",
+   "action": "Walk",
+   "t": 0.6667,
+   "mirrored": false,
+   "ground_origin_px": [
+    20.5,
+    47.98
+   ],
+   "face_window_bbox": [
+    14,
+    17,
+    31,
+    26
+   ],
+   "face_window_px": 22,
+   "eye_centroid_px": null
+  }
+ ]
+}
