@@ -1,0 +1,60 @@
+{
+ "palette": {
+  "K": "#0d0c0a",
+  "B": "#27241f",
+  "M": "#4f2a17",
+  "R": "#7d1d2f",
+  "L": "#865439",
+  "W": "#fdfdfb"
+ },
+ "sets": {
+  "A": {
+   "front": {
+    "file": "face_A_front.png",
+    "size": [
+     15,
+     10
+    ],
+    "anchor": [
+     7,
+     5
+    ]
+   },
+   "side_right": {
+    "file": "face_A_side_right.png",
+    "size": [
+     8,
+     10
+    ],
+    "anchor": [
+     8,
+     5
+    ]
+   }
+  },
+  "B": {
+   "front": {
+    "file": "face_B_front.png",
+    "size": [
+     15,
+     10
+    ],
+    "anchor": [
+     7,
+     5
+    ]
+   },
+   "side_right": {
+    "file": "face_B_side_right.png",
+    "size": [
+     8,
+     10
+    ],
+    "anchor": [
+     8,
+     5
+    ]
+   }
+  }
+ }
+}
