@@ -53,6 +53,7 @@ const PRE = 'const G = window.SHL, D = window.SHL_DATA, K = G._k, N = window.SHL
   + 'const H = (x) => N.holderOf(x);'
   + 'const setRl = (x, f, q, c) => N.relSet(x, (r) => { r[0] = f; r[1] = q || 0; r[2] = c || 0; }, "test", { quiet: true });'
   + 'const q = (t) => document.querySelector("[data-testid=\\"" + t + "\\"]");'
+  + 'const inBld = (bid) => { G.setTab(bid); if (window.SHL_ISO && window.SHL_ISO.on() && !q("ring")) TK.open(); };' // 2026-12-06 鎮上只有斜視角：屋裡要走到掌櫃旁邊按 E 才開環，這裡直接開（＝舊面板一進門就開）
   + 'const ids = (L) => L.map((x) => x.tid);'
   + 'const panelIds = () => Array.from(document.querySelectorAll(".tkp .tki")).map((b) => b.getAttribute("data-testid"));'
   + 'const grps = () => Array.from(document.querySelectorAll(".tkp .tkrow")).map((r) => r.getAttribute("data-testid").slice(9));'
@@ -183,7 +184,7 @@ async function open(browser, base, qs, fx) {
   check('[鍵盤] 街上的環按 Esc 一層一層退，第一層再按離開', await ev(page, `return !S.street && !q('ring');`));
 
   // ================= 7.3 建築裡：點立繪、說話、T =================
-  await ui(page, `at('huiyao', 3, 10); G.setTab('hy_apoth')`);
+  await ui(page, `at('huiyao', 3, 10); inBld('hy_apoth')`);
   check('[10.1] 回春藥鋪的首頁沒有「人情」卡了（借宿、打點搬進對話面板）', await ev(page, `return !window.SHL_BP.entries().includes('rel') && !q('bp-card-rel') && !D.BP.BY_TYPE.apoth.includes('rel');`));
   // UI-D：有掌櫃的建築，首頁就是掌櫃的圖示環（立繪 bp-face、對話面板拿掉）：環在建築主體裡；名字、hover 寫身分（藥師）、交情塊 hover 寫年紀
   const b1 = await ev(page, `const d = q('ring'); if (!d) return null; const r = d.getBoundingClientRect(), body = document.querySelector('.bpbody').getBoundingClientRect();
@@ -192,9 +193,10 @@ async function open(browser, base, qs, fx) {
   check('[7.3] 建築裡的環：對話、交易、服務、查看‖下手（UI-D 取代 背包、說話、交易、人情 四組）；第二層的項目＝SHL_PPL.acts', b1 && b1.l1.join() === 'ring-talk,ring-trade,ring-svc,ring-look,ring-hand' && b1.acts.includes('btn-talk') && sameSet(b1.items, b1.want), b1);
   check('[7.3] 建築裡的環每一顆鈕都點得到', !(await ev(page, cov)).length, await ev(page, cov));
   await shot(page, 'devui2c-02-bld-apoth-face.jpg');
-  await click(page, 'ring-trade'); // UI-D：環上「交易」（只有看貨・買賣一項）＝直接到買賣子頁
-  check('[7.1] 交易「看貨・買賣」＝首頁的買賣卡：環收起、到買賣子頁', await ev(page, `return !q('ring') && window.SHL_BP.sub() === 'shop' && !!q('shop-0');`));
-  await ui(page, `window.SHL_BP.go(null)`);
+  await click(page, 'ring-trade'); // UI-D：環上「交易」（只有看貨・買賣一項）＝直接開買賣
+  // 2026-12-06 鎮上只有斜視角：灰窯的店在斜視角下是買賣視窗（js/ui_bp.js tavOn），不是買賣子頁
+  check('[7.1] 交易「看貨・買賣」＝首頁的買賣卡：環收起、開買賣視窗（斜視角）', await ev(page, `return !q('ring') && S.overlay === 'trade' && !!q('trade-good-0');`));
+  await ui(page, `window.SHL_TRADE.close(true); window.SHL_BP.go(null); TK.open()`);   // 關掉買賣視窗、回到掌櫃的環
   // UI-D：標頭的「打點 n」（b2-open）拿掉（SPEC-UI-D）；打點在環上：對話 → 打點
   const b2 = await ev(page, `return { chip: !!q('b2-open'), gd: !!document.querySelector('.bphead [data-a=guide]') };`);
   await click(page, 'ring-talk'); await click(page, 'ring-tip');
@@ -227,13 +229,13 @@ async function open(browser, base, qs, fx) {
   check('[鍵盤] 環的焦點在第一項（對話）', k1.focus === 'ring-talk', k1);
 
   // ================= 人情卡、門路回話搬走後還點得到 =================
-  await ui(page, `const p = H('np_baizhu'); N._rel.X(true).credit[p.pid] = { n: 5, due: day() + 3 }; at('huiyao', 8, 10); G.setTab('hy_apoth')`);
+  await ui(page, `const p = H('np_baizhu'); N._rel.X(true).credit[p.pid] = { n: 5, due: day() + 3 }; at('huiyao', 8, 10); inBld('hy_apoth')`);
   await click(page, 'ring-talk'); await click(page, 'ring-tip'); // UI-D：人情組併進環上的「打點」
   const r0 = await ev(page, `return { silver: S.silver, grp: q('rel-repay') && q('rel-repay').closest('[data-testid=ring-l2]').getAttribute('data-lv') };`);
   await click(page, 'rel-repay');
   const r1 = await ev(page, `return { silver: S.silver, cr: !!N._rel.X().credit[H('np_baizhu').pid], panel: !!q('ring') };`);
   check('[10.1] 還帳（rel-repay，原本在人情卡）：在環上的打點那一層、點了還 5 兩', r0.grp === 'tip' && r1.silver === r0.silver - 5 && !r1.cr && r1.panel, { r0, r1 });
-  await ui(page, `at('huiyao', 8, 10); G.setTab('hy_apoth'); window.SHL_GUIDE.X().pv = { id: 'yi_lu', bid: 'hy_apoth' }`);
+  await ui(page, `at('huiyao', 8, 10); inBld('hy_apoth'); window.SHL_GUIDE.X().pv = { id: 'yi_lu', bid: 'hy_apoth' }`);
   const d0 = await ev(page, `const o = { panel: !!q('ring'), head: !!document.querySelector('.bphead [data-testid=gd-yes]') }; TK.act('lv:tip'); const L = rowIds(); o.first = L[0]; o.second = L[1]; return o;`); // UI-D：回話在環上的打點那一層最前面
   await shot(page, 'devui2c-07-guide-visit.jpg');
   await click(page, 'gd-yes');
@@ -244,7 +246,7 @@ async function open(browser, base, qs, fx) {
 
   // ================= 夜裡上門（D.NIGHT_OPTS） =================
   // UI-D：鎮衙是告示榜（D.BP.NOKEEP，留小面板、沒有里正的環），夜裡上門改在有掌櫃的回春藥鋪（同一份 D.NIGHT_OPTS）：環上「下手」那一層；動手前有確認條，結果寫在日誌
-  await ui(page, `at('huiyao', 9, 23); G.setTab('hy_apoth')`);
+  await ui(page, `at('huiyao', 9, 23); inBld('hy_apoth')`);
   await click(page, 'ring-hand');
   const n1 = await ev(page, `const lb = (t) => { const b = q(t); return b && !b.classList.contains('off') ? b.innerText.trim() : null; }; return { l1: rowIds('l1'), items: rowIds(), shut: !!q('shop-shut'), drug: lb('ring-drug'), atk: lb('ring-atk'), rob: lb('ring-rob'), night: !!q('ring-night') };`);
   // UI-D v1.1（H4 乙）：夜裡上門不另開入口：同一層五格，藥→下藥（迷昏帶走）、攻擊→殺（下手）、搶劫（搶櫃）不換字；環下「夜」
@@ -296,8 +298,8 @@ async function open(browser, base, qs, fx) {
   // redoA1-6：「打聽（乞兒、給一文錢）」只有乞兒有，乞兒拿掉了：街上點不到他、也沒有一文錢的鈕
   await ui(pA, `at('huiyao', 3, 18)`);
   check('[驗收 4] 沒有乞兒：灰窯街上沒有 npc-np_aman、沒有 btn-cheap-rumor', await ev(pA, `return !q('npc-np_aman') && !q('btn-cheap-rumor') && !!q('npc-np_miner');`));
-  await same('人情（打點・送小禮；舊的在事件畫面）', `at('huiyao', 4, 10); G.setTab('hy_apoth')`, ['ring-talk', 'ring-tip', 'ev-b2:gift:small'], 'd1526e42:74764', false, '49909222:79736');
-  await same('人情（還帳 rel-repay）', `const p = H('np_baizhu'); N._rel.X(true).credit[p.pid] = { n: 5, due: day() + 3 }; at('huiyao', 4, 11); G.setTab('hy_apoth')`, ['ring-talk', 'ring-chat', 'ring-tip', 'rel-repay'], 'b45abe25:74850', false, 'aed85851:79822');
+  await same('人情（打點・送小禮；舊的在事件畫面）', `at('huiyao', 4, 10); inBld('hy_apoth')`, ['ring-talk', 'ring-tip', 'ev-b2:gift:small'], 'd1526e42:74764', false, '49909222:79736');
+  await same('人情（還帳 rel-repay）', `const p = H('np_baizhu'); N._rel.X(true).credit[p.pid] = { n: 5, due: day() + 3 }; at('huiyao', 4, 11); inBld('hy_apoth')`, ['ring-talk', 'ring-chat', 'ring-tip', 'rel-repay'], 'b45abe25:74850', false, 'aed85851:79822');
   // UI-D：環上沒有「開下手選單」那一顆（改成 下手 → 攻擊／搶 → 確認條，另在下面比）；這裡照原本那顆鈕的 data-a／data-v 按一次，留著後面告發的指紋
   const handBtn = `const x = actsOf('np_miner').find((o) => o.tid === 'hand-act'), b = document.createElement('button'); b.setAttribute('data-a', x.a); b.setAttribute('data-v', x.v); document.getElementById('col-center').appendChild(b); b.click(); b.remove();`;
   await same('下手的入口（街上點老礦工、點下手：開同一個選單）', `at('huiyao', 4, 18.5)`, ['npc-np_miner', { js: handBtn }], 'a4bbde58:75314', true, '5db665dc:80286');
@@ -320,7 +322,7 @@ async function open(browser, base, qs, fx) {
   await ui(pA, `window.SHL_BP.go(null); window.SHL_BP.go('shop')`); // UI-D：首頁的買賣卡拿掉，比直接切到買賣子頁
   const sh2 = await ev(pA, `return { sub: window.SHL_BP.sub(), s: snap() };`);
   check('[驗收 4] 交易入口：環上的「交易」＝買賣子頁（同一個子頁、狀態一樣）', sh1.sub === 'shop' && sh2.sub === 'shop' && sh1.s === sh2.s, [sh1.sub, sh2.sub]);
-  await ui(pA, `G.setTab(null); at('huiyao', 7, 10); G.setTab('hy_apoth')`); await click(pA, 'ring-talk'); await click(pA, 'ring-chat'); await shot(pA, 'devui2c-22-after-bld.jpg');
+  await ui(pA, `G.setTab(null); at('huiyao', 7, 10); inBld('hy_apoth')`); await click(pA, 'ring-talk'); await click(pA, 'ring-chat'); await shot(pA, 'devui2c-22-after-bld.jpg');
 
   // ================= 立體場景（art=3）：點人的小選單 =================
   const p3 = await open(browser, base, '&art=3&walk=0'); pages.push(p3);

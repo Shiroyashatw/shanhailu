@@ -271,23 +271,26 @@ async function open(browser, base, qs) {
   // 把這三塊拿掉之後跟改之前（cc8d8e3）逐位一樣（九尾樓那一件另有 S.world.renlu.qlw 的 pid 往後挪 32）
   // UI-D：買賣卡拆掉，從掌櫃環的「交易」進買賣（ring-trade＝原本那張卡的 data-a）；其餘的卡在環的「服務」或小面板（tap 會走過去）
   // UI-D：期望值重錄。跟 UI-D 前逐項比過：只差行囊補成 25 格、換包囊那行日誌（「14 格」→「行囊負重上限 +12」）、S.hand 不再由右上「對路人下手」鈕順手建出來（連帶物件鍵的順序）
+  // 2026-12-06 鎮上只有斜視角：期望值重錄。舊值用同一流程在 ?art=3（斜視角讓開、舊店面）重跑，本版與 344b2f2 算出的 16 個指紋逐一相同（規則沒動）；
+  //   斜視角版逐案比過，銀兩、行囊、結果都一樣，差的只有斜視角那一側：早市三攤（S.shops／S.listed）、S.folk、早市多長出的人（S.world.people／np／chron 的 pid 往後挪）、開場說明一行、
+  //   買賣視窗的日誌寫法（「剛才：買了…」）與它成交時記下的 S.stats.maxSilver／「手上有過三百兩、一千兩」里程碑（測試把銀設成 3000）
   const CASES = [ // [類型, 建築, 時, 準備, 要點的（卡）, 要點的鈕, 舊面板記下的指紋]
-    ['market', 'hy_market', 10, '', ['ring-trade'], ['shop-0', 'btn-buy'], 'c143db22:67942'],
-    ['bone', 'sg_tent', 10, '', ['bp-card-stay'], ['svc-lodge'], '7a64c0c3:68283'],
-    ['apoth', 'dy_apoth', 10, '', ['ring-trade'], ['shop-0', 'btn-buy'], '9462f803:69970'],
-    ['medic', 'px_medic', 10, 'S.hp = Math.max(1, S.hp - 20)', ['bp-card-heal'], ['svc-heal'], 'a215f464:70360'],
-    ['smith', 'dy_smith', 10, '', ['ring-trade'], ['shop-1', 'btn-buy'], '478ee7cb:70485'],
-    ['leather', 'hy_leather', 10, '', ['ring-trade'], ['shop-0', 'btn-buy'], '24e218bb:70738'],
-    ['inn', 'hy_inn', 20, '', ['bp-card-stay'], ['inn-rest'], '254fa191:72133'],
-    ['tea', 'yz_tea', 10, 'S.fatigue = 40', ['bp-card-stay'], ['svc-tea'], '94eceef1:72355'],
-    ['board', 'hy_board', 10, '', [], ['@bounty'], '13586641:72507'],
-    ['shrine', 'hy_shrine', 10, 'give("incense", 1)', ['bp-card-pray'], ['svc-offer'], '1c304cda:72707'],
-    ['tower', 'dy_tower', 10, '', [], ['svc-look'], '90107695:72816'],
-    ['drill', 'px_drill', 10, '', [], ['drill-dao'], '24dc4952:72970'],
-    ['crow', 'yc_nest', 10, 'S.codex.push(Object.keys(G.LORE().CODEX).find((k) => !S.codex.includes(k)))', ['bp-card-hear'], ['svc-report'], 'b877251c:73359'],
-    ['dice', 'hx_dice', 22, '', [], ['casino-slot'], '3eb5f3f5:73687'],
-    ['den', 'luzhang_0', 10, '', [], ['bp-card-guild'], '2ab4eb1e:73924'],
-    ['qinglou', 'houxiang_4', 22, '', [], ['ql-ask'], '8000f1fe:74865'],
+    ['market', 'hy_market', 10, '', ['ring-trade'], ['shop-0', 'btn-buy'], 'a11a866e:69646'],
+    ['bone', 'sg_tent', 10, '', ['bp-card-stay'], ['svc-lodge'], 'b0190929:69987'],
+    ['apoth', 'dy_apoth', 10, '', ['ring-trade'], ['shop-0', 'btn-buy'], '6d060d61:71674'],
+    ['medic', 'px_medic', 10, 'S.hp = Math.max(1, S.hp - 20)', ['bp-card-heal'], ['svc-heal'], 'a1f3b4c6:72065'],
+    ['smith', 'dy_smith', 10, '', ['ring-trade'], ['shop-1', 'btn-buy'], '13870e16:72190'],
+    ['leather', 'hy_leather', 10, '', ['ring-trade'], ['shop-0', 'btn-buy'], '7b6b346d:72449'],
+    ['inn', 'hy_inn', 20, '', ['bp-card-stay'], ['inn-rest'], '101c92fb:73844'],
+    ['tea', 'yz_tea', 10, 'S.fatigue = 40', ['bp-card-stay'], ['svc-tea'], '67126550:74067'],
+    ['board', 'hy_board', 10, '', [], ['@bounty'], '594671da:74219'],
+    ['shrine', 'hy_shrine', 10, 'give("incense", 1)', ['bp-card-pray'], ['svc-offer'], 'f48fc989:74419'],
+    ['tower', 'dy_tower', 10, '', [], ['svc-look'], 'ca873a89:74528'],
+    ['drill', 'px_drill', 10, '', [], ['drill-dao'], 'f2e35ac7:74682'],
+    ['crow', 'yc_nest', 10, 'S.codex.push(Object.keys(G.LORE().CODEX).find((k) => !S.codex.includes(k)))', ['bp-card-hear'], ['svc-report'], 'ae73db57:74945'],
+    ['dice', 'hx_dice', 22, '', [], ['casino-slot'], '51020558:75273'],
+    ['den', 'luzhang_0', 10, '', [], ['bp-card-guild'], '2399ea13:75510'],
+    ['qinglou', 'houxiang_4', 22, '', [], ['ql-ask'], '71e11f73:76451'],
   ];
   // 合併 v2 那條線（拿掉說書人、乞兒；S.listed 多記裝備列）以後存檔變了，舊面板已拿掉無法再算：CASES 最後一欄的期望值重錄，只防之後的回歸
   const same = [];
@@ -298,6 +301,7 @@ async function open(browser, base, qs) {
       if (t === '@bounty') { const id = await ev(pNew, `BP.go('quest'); return Array.from(document.querySelectorAll('[data-testid^="bounty-"]')).map((e) => e.getAttribute('data-testid'))[0];`); await click(pNew, id); continue; }
       await click(pNew, t);
     }
+    await ev(pNew, 'if (S.overlay === "trade") window.SHL_TRADE.close(true); return 1;');   // 2026-12-06 斜視角：灰窯的店是買賣視窗，買完關掉（玩家按 ✕）
     const fp = HREC(await ev(pNew, SNAP));
     same.push({ type, bid, same: fp === want, fp });
   }
