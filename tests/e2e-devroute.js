@@ -52,6 +52,7 @@ async function audit(page, label) {
       if (!n.nodeValue.trim()) continue;
       const el = n.parentElement; const cs = getComputedStyle(el);
       if (cs.visibility === 'hidden' || cs.display === 'none' || el.closest('[style*="display:none"], [style*="display: none"]') || el.closest('svg')) continue;
+      { const pl = el.closest('.plan'), q = el.getBoundingClientRect(), P = pl && pl.getBoundingClientRect(); if (P && (q.left < P.left || q.right > P.right || q.top < P.top || q.bottom > P.bottom)) continue; }   // 斜視角街上畫面邊上、畫面外的人：名牌被街景框（overflow: hidden）裁掉，看得到的部分一定在框裡，不算
       const rg = document.createRange(); rg.selectNodeContents(n);
       const rects = Array.from(rg.getClientRects()).filter((r) => r.width > 0.5 && r.height > 0.5);
       const col = el.closest('.col'); const colR = col ? col.getBoundingClientRect() : null; const covered = !!el.closest(skipSel);

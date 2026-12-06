@@ -90,7 +90,8 @@ const varsOf = (specs) => specs.map((s) => s.split(':')).map((q) => (q[0] === 'd
   const p0 = await ctx.newPage(); watch(p0);
   await p0.goto(root + '&fx=0'); await p0.waitForSelector('[data-testid=town]');
   await at(p0, 'huiyao', 10, 'clear', 3);
-  check('預設不帶 art=3：沒有立體場景（沒載 three.js）、灰窯鎮照舊是原本的地方場景', await p0.evaluate(() => typeof window.THREE === 'undefined' && !document.querySelector('[data-testid=stage3d]') && (window.SHL_LOCAL.state() || {}).stage === true));
+  await p0.waitForSelector('[data-testid=isostage]', { timeout: 15000 }).catch(() => {});
+  check('預設不帶 art=3：沒有立體場景（沒載 three.js）、灰窯鎮是斜視角街景（平面街景已拿掉）', await p0.evaluate(() => typeof window.THREE === 'undefined' && !document.querySelector('[data-testid=stage3d]') && !!document.querySelector('[data-testid=isostage]')));
   await p0.close();
 
   const pg = await ctx.newPage(); watch(pg);

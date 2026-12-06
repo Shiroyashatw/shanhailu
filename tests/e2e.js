@@ -64,7 +64,6 @@ async function audit(page, label) {
       const cs = getComputedStyle(el);
       if (cs.visibility === 'hidden' || cs.display === 'none' || el.closest('[style*="display:none"], [style*="display: none"]')) continue;
       if (el.closest('svg')) continue;
-      if (el.closest('.lci .spotrow')) continue;   // 斜視角街上不排小地點列（只在測試裡世界地圖不限制時才有，疊在左上角；js/ui_localiso.js 的既有狀況，另報）
       const rg = document.createRange(); rg.selectNodeContents(n);
       const rects = Array.from(rg.getClientRects()).filter((r) => r.width > 0.5 && r.height > 0.5);
       const col = el.closest('.col');

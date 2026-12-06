@@ -248,6 +248,7 @@
 .lci .bld > span { z-index: 3; }
 .lci .bld:hover { border-color: transparent; background: none; }
 .lci.lc .bld { display: none; }   /* 鎮上：場景上不放名牌、建築不能點（名字在左下角的小地圖，走近才有提示） */
+.lci.lc .spotrow { display: none; }   /* 鎮上：小地點從街上走過去（玩家這時本來就沒有這一列：js/ui_localiso.js hides；只有世界地圖不限制的自動化測試才會出現、又沒排位置） */
 .lci .lc-layer { z-index: 1; }
 .lci .walkers { z-index: 3; }
 /* DEV-ART4-in：能互動的東西走近或滑鼠指到時，旁邊出的名稱（描邊畫在畫布上）；點了彈的小窗 */
