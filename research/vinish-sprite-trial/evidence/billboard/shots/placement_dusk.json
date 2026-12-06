@@ -1,0 +1,195 @@
+{
+ "phase": "dusk",
+ "hour": 18,
+ "game_state": {
+  "t": 1080,
+  "clock": "18:00",
+  "phaseOf": "dusk",
+  "iso": {
+   "area": "huiyao",
+   "here": "huiyao",
+   "view": "inside",
+   "inside": "hy_smith",
+   "roam": true,
+   "panel": false,
+   "market": 0,
+   "figs": 1,
+   "phase": "dusk",
+   "cam": [
+    344,
+    230
+   ],
+   "pc": {
+    "x": 326,
+    "y": 274,
+    "w": 40,
+    "h": 58
+   },
+   "at": [
+    4.5,
+    22.5
+   ],
+   "vis": 1,
+   "blds": [],
+   "walk": null
+  },
+  "dpr": 1,
+  "isOpen": true,
+  "figs": [],
+  "folk_who": {
+   "pc": 0,
+   "np_shigan": 1,
+   "np_qian": 2,
+   "np_liu": 3,
+   "np_baizhu": 4,
+   "np_zhou": 5,
+   "np_yabo": 6,
+   "np_pijiang": 7,
+   "np_miner": 8,
+   "np_hy_butcher": 9,
+   "np_hy_veg": 10,
+   "np_hy_fish": 11,
+   "np_gd12_0": 12,
+   "np_gd12_1": 13
+  },
+  "imgs": [
+   "img/iso/huiyao_dusk.png",
+   "img/iso/huiyao_in_morning_day.png",
+   "img/iso/huiyao_in_smithy_dusk.png"
+  ]
+ },
+ "smith_row": 1,
+ "figs": [
+  {
+   "id": "vinish",
+   "src": "/__bb/assets/vinish_A_S_stand_pad5.png",
+   "w": 40,
+   "h": 61,
+   "ax": 20,
+   "ay": 57,
+   "c": 4.5,
+   "r": 20.5,
+   "tint": [
+    1,
+    0.86,
+    0.74
+   ],
+   "foot_canvas": [
+    410,
+    300
+   ],
+   "foot_page": [
+    669,
+    448
+   ],
+   "sprite_page": [
+    649,
+    391,
+    40,
+    61
+   ],
+   "anchor": [
+    20,
+    57
+   ],
+   "tile_center_page": [
+    669,
+    448
+   ],
+   "canvas_page": [
+    259,
+    148,
+    796,
+    496
+   ]
+  },
+  {
+   "id": "folk_smith",
+   "src": "/img/iso/folk.png",
+   "sx": 0,
+   "sy": 58,
+   "w": 40,
+   "h": 58,
+   "ax": 20,
+   "ay": 58,
+   "c": 5.5,
+   "r": 19.5,
+   "tint": [
+    1,
+    0.86,
+    0.74
+   ],
+   "foot_canvas": [
+    474,
+    300
+   ],
+   "foot_page": [
+    733,
+    448
+   ],
+   "sprite_page": [
+    713,
+    390,
+    40,
+    58
+   ],
+   "anchor": [
+    20,
+    58
+   ],
+   "tile_center_page": [
+    733,
+    448
+   ],
+   "canvas_page": [
+    259,
+    148,
+    796,
+    496
+   ]
+  },
+  {
+   "id": "h20",
+   "src": "/__bb/assets/h20_S_stand.png",
+   "w": 40,
+   "h": 55,
+   "ax": 20,
+   "ay": 53,
+   "c": 2.5,
+   "r": 19.5,
+   "tint": [
+    1,
+    0.86,
+    0.74
+   ],
+   "foot_canvas": [
+    378,
+    252
+   ],
+   "foot_page": [
+    637,
+    400
+   ],
+   "sprite_page": [
+    617,
+    347,
+    40,
+    55
+   ],
+   "anchor": [
+    20,
+    53
+   ],
+   "tile_center_page": [
+    637,
+    400
+   ],
+   "canvas_page": [
+    259,
+    148,
+    796,
+    496
+   ]
+  }
+ ]
+}

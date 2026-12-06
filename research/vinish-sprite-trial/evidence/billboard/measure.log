@@ -1,0 +1,8 @@
+day vinish primary 2.53 meanlin 1.81 all 3.07 share>=3 0.469 Lbody 0.0526 Lground 0.21 match 1.0
+day folk_smith primary 1.81 meanlin 1.14 all 1.81 share>=3 0.265 Lbody 0.0824 Lground 0.1892 match 1.0
+day h20 primary 2.33 meanlin 1.35 all 2.33 share>=3 0.282 Lbody 0.0526 Lground 0.1892 match 1.0
+day shopkeeper tint check {'foot_page_xy': [698, 386], 'rows_checked': '0–29（櫃台以上）', 'match_ratio': 1.0}
+dusk vinish primary 2.0 meanlin 1.5 all 2.29 share>=3 0.068 Lbody 0.0418 Lground 0.1338 match 1.0
+dusk folk_smith primary 1.39 meanlin 1.1 all 1.39 share>=3 0.014 Lbody 0.0692 Lground 0.1152 match 1.0
+dusk h20 primary 1.8 meanlin 1.11 all 1.8 share>=3 0.013 Lbody 0.0418 Lground 0.1152 match 1.0
+dusk shopkeeper tint check {'foot_page_xy': [698, 386], 'rows_checked': '0–29（櫃台以上）', 'match_ratio': 1.0}
