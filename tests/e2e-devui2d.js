@@ -46,7 +46,7 @@ async function shot(page, name) {
 
 const PRE = 'const G = window.SHL, D = window.SHL_DATA, K = G._k, BP = window.SHL_BP, TK = window.SHL_TALK; let S = G.state;'
   + 'const at = (loc, d, hh) => { G.setOverlay(null); S.overlay = null; S.t = (d - 1) * 1440 + Math.round(hh * 60); K.enterNode(loc); };'
-  + 'const go = (bid, d, hh) => { G.setTab(null); at(D.BUILDINGS[bid].place, d, hh); G.setTab(bid); };' // UI-D：環就是首頁，不收（收起＝出門）
+  + 'const go = (bid, d, hh) => { G.setTab(null); at(D.BUILDINGS[bid].place, d, hh); G.setTab(bid); if (window.SHL_ISO && window.SHL_ISO.on() && BP.keeper(S, G.bld()) && !document.querySelector("[data-testid=ring]")) window.SHL_TALK.open(); };' // 2026-12-06：斜視角的屋裡要走到掌櫃旁邊按 E 才開環，這裡直接開（＝舊面板一進門就開） // UI-D：環就是首頁，不收（收起＝出門）
   + 'const give = (k, n) => G._debug.addItem({ k, n });'
   + 'const q = (t) => document.querySelector("[data-testid=\\"" + t + "\\"]");'
   + 'const sub = () => { const b = document.querySelector(".bpbody"); return b && b.getAttribute("data-sub"); };'
@@ -164,7 +164,7 @@ async function open(browser, base, qs) {
   const sm = await ev(page, `go('hy_smith', 5, 10); TK.act('lv:svc'); const c = q('btn-open-forge'); return { dis: c.getAttribute('aria-disabled') === 'true', d: c.getAttribute('data-hov') };`);
   check('[6.5] 鍛爐卡：還沒入洪爐會反灰，原因寫在最前面（環上 hover 看得到）', sm.dis && /^鍛爐：要洪爐會匠徒以上/.test(sm.d), sm);
   // UI-D：「買柴」inn-wood 搬進住宿子頁
-  const inn = await ev(page, `go('hy_inn', 5, 10); give('wood', 0); const w0 = G.countItem('wood'); BP.go('stay'); q('inn-wood').click(); const w1 = G.countItem('wood'); BP.go(null); TK.act('lv:svc'); return { w0, w1, stove: !!q('inn-stove') && q('inn-stove').getAttribute('aria-disabled') !== 'true' };`);
+  const inn = await ev(page, `go('hy_inn', 5, 10); give('wood', 0); const w0 = G.countItem('wood'); BP.go('stay'); q('inn-wood').click(); const w1 = G.countItem('wood'); BP.go(null); if (!q('ring')) TK.open(); /* 2026-12-06 斜視角：回首頁＝回屋裡自己走、環收起，再走到掌櫃旁邊按 E */ TK.act('lv:svc'); return { w0, w1, stove: !!q('inn-stove') && q('inn-stove').getAttribute('aria-disabled') !== 'true' };`);
   check('[5.1] 客棧的「買柴」（inn-wood，同一個 svc；UI-D 搬進住宿子頁）：點了多一根柴；灶能用', inn.w1 === inn.w0 + 1 && inn.stove, inn);
   await click(page, 'inn-stove');
   const stove = await ev(page, `return { ov: S.overlay };`);
