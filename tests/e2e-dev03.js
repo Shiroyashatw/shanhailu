@@ -175,11 +175,12 @@ const walkPaths = (page) => page.evaluate(() => new Promise((res) => {
     check('[走動・負向] 測試頁凍結第 4 個走動者，3 秒累計路程斷言只抓到它（其餘 8 人照走）', nw.length === 9 && caught.length === 1 && caught[0] === 3, nw.map((w) => w.path));
     await neg.close();
   }
+  // 街景只有斜視角（平面街景拿掉）：鏡頭跟著主角，走動者可以走出畫面；改驗每個人都在鎮的斜視角底圖範圍內（格座標換成底圖像素）
   const inPlan = await page.evaluate(() => {
-    const pr = document.querySelector('.plan').getBoundingClientRect();
-    return Array.from(document.querySelectorAll('.walker')).every((e) => { const r = e.getBoundingClientRect(); return r.left >= pr.left - 1 && r.right <= pr.right + 1 && r.top >= pr.top - 1 && r.bottom <= pr.bottom + 1; });
+    const T = window.SHL_ISO._t, A = T.AREA.huiyao;
+    return Array.from(document.querySelectorAll('.walker')).every((e) => { const q = e._iso; if (!q) return false; const p = T.mapXY(A, q.c, q.r); return p[0] >= 0 && p[0] <= A.D.w && p[1] >= 0 && p[1] <= A.D.h; });
   });
-  check('[走動] 走動者都在街景平面圖範圍內', inPlan);
+  check('[走動] 走動者都在鎮的斜視角底圖範圍內', inPlan);
   const cont = await page.evaluate(() => new Promise((res) => {
     const a = Array.from(document.querySelectorAll('.walker')).map((e) => e.getBoundingClientRect().left);
     window.SHL.setTab(null); // 整個中欄 innerHTML 重繪
@@ -191,12 +192,13 @@ const walkPaths = (page) => page.evaluate(() => new Promise((res) => {
   const clickable = await page.evaluate(() => {
     const out = {};
     document.querySelectorAll('.plan .fig, .plan .bld').forEach((e) => {
+      if (!e.getClientRects().length) return;   // 斜視角的街上建築不放可點框（display:none；走到門口就進去），只驗畫面上有的
       const r = e.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
       out[e.getAttribute('data-testid')] = !!hit && !hit.closest('.walker') && !!hit.closest('[data-testid="' + e.getAttribute('data-testid') + '"]');
     });
     return out;
   });
-  check('[不擋點擊] 走動者 pointer-events:none，有職位者與建築中心點都點得到', Object.values(clickable).every(Boolean), clickable);
+  check('[不擋點擊] 有職位者（斜視角街上的可點框）中心點點得到、不被走動者擋住', Object.values(clickable).every(Boolean), clickable);
   await page.click('[data-testid=npc-np_miner]');   // redoA1-6：原本點阿滿（乞兒已拿掉），改點老礦工（這一段季節關著，他在街上）
   await page.waitForSelector('[data-testid=ring]');   // UI-D：點人＝圖示環（取代對話框）
   check('[不擋點擊] 點老礦工開圖示環；走動者照樣在（環蓋在上面）', await page.evaluate(() => document.querySelectorAll('.walker').length === 9 && +getComputedStyle(document.querySelector('.ring')).zIndex > +(getComputedStyle(document.querySelector('.walkers')).zIndex || 0)));

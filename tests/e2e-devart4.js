@@ -1,7 +1,7 @@
 /* 《山海錄》DEV-ART4：斜視角場景（灰窯鎮、窯工棚戶；Node + Playwright，headless Chromium）。
  * 用法：node tests/e2e-devart4.js [--shots]
  *   --shots  另存截圖（1280×720）至 docs/evidence/shots-devart4-1204/
- * 涵蓋：自動化測試預設不開（畫面、世界地圖照舊）；?iso=1：底圖掛上、七棟建築與出口都在且點了照舊、站位與門口都走得到、
+ * 涵蓋：不帶參數就是斜視角（平面街景與網址的 iso 開關已拿掉，mumi 2026-12-06）：底圖掛上、七棟建築與出口都在且點了照舊、站位與門口都走得到、
  *   主角走到房子後面被擋住／站在空地看得到、夜裡換夜景、走到門口再進屋（不帶 fx=0）、
  *   鎮內打通：棚戶併進鎮上（兩間矮屋直接點、空地的小選單，不換地點；世界地圖不列棚戶；人在棚戶的舊存檔照舊）、
  *   自己走：WASD／方向鍵、撞牆沿著滑、點空地走過去、不花時間、在建築裡不動；鎮上的店用新的買賣視窗、
@@ -9,7 +9,7 @@
  *   走到有門的建築門口、走出鎮口：直接進去（剛出來站在門口不算，走開再回來才算）、
  *   進建築：首頁卡片底下墊那一棟的室內（屋頂拿掉、主角與掌櫃看得到）、子頁不墊、鎮衙（一進去就是委託榜）不墊、室內圖載不到只是不墊、
  *   委託板在鎮衙門樓外：點鎮衙走到板子前就看委託；早市（05:00–10:00）：攤子疊上去、多四個人、攤子佔的格子走不過去，過了十點收掉、
- *   世界地圖只剩灰窯鎮一個點（人在別處時不限制）、圖載不到就退回原本那一套；console 0 error。
+ *   世界地圖只剩灰窯鎮一個點（人在別處時不限制）、圖載不到街上只留空白底（不退回平面圖）；console 0 error。
  * DEV-ART4-in（截圖改存 docs/evidence/shots-devart4in-1205/）：在屋裡自己走（面板收著、室內佔滿、走不進牆與櫃台後面、走回門口出去）、
  *   五間有室內圖的建築從門內都走得到櫃台前；能互動的東西（街上、屋裡共用一份登記清單）：平常沒記號，走近或滑鼠指到描黃邊＋旁邊出名稱，
  *   點了（或 E＝最近的那一個）彈小窗：人＝SHL_PPL.acts 的清單（掌櫃多一項打開面板首頁）、貨架＝架上每樣東西（看、偷；偷跟從原本入口偷結果一樣）、
@@ -50,23 +50,24 @@ const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G
 (async () => {
   const srv = await serve(), base = 'http://127.0.0.1:' + srv.address().port + '/index.html?seed=20261204&fresh=1&origin=drifter';
   const browser = await chromium.launch(), errs = [];
-  const newPage = async () => { const p = await browser.newPage({ viewport: { width: 1280, height: 720 } }); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); p.on('pageerror', (e) => errs.push('PAGEERR ' + e.message)); return p; };
+  // 世界地圖「只認做好的地點」在自動化測試（navigator.webdriver）照舊不限制（js/ui_localiso.js only）：這一套要驗它，裝成一般瀏覽器；立體場景照舊關著（跟以前一樣）
+  const newPage = async () => { const p = await browser.newPage({ viewport: { width: 1280, height: 720 } }); await p.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }); try { localStorage.setItem('shl-art3', '0'); } catch (e) { /* 照預設 */ } }); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); p.on('pageerror', (e) => errs.push('PAGEERR ' + e.message)); return p; };
   const shot = async (page, name) => { if (!WANT_SHOTS) return; const dir = /^devart4in2-/.test(name) ? SHOTS2 : SHOTS; fs.mkdirSync(dir, { recursive: true }); await page.screenshot({ path: path.join(dir, name + '.jpg'), type: 'jpeg', quality: 82 }); };
   // DEV-ART4-in2：說明框（中欄那一個）：顯示著沒有、名稱、素質那幾行、偷的提示、在不在 1280×720 裡
   const tipOf = (page) => page.evaluate(() => { const c = document.getElementById('tipc'), t = c && c.style.display !== 'none' ? c : document.getElementById('tip'); if (!t || t.style.display === 'none') return null; const r = t.getBoundingClientRect();
     return { id: t.id, name: (t.querySelector('.tip-name') || {}).textContent, lines: Array.from(t.querySelectorAll('.tip-aff, .tip-base, .sub')).map((e) => e.textContent), steal: (t.querySelector('[data-testid=tip-steal]') || {}).textContent || '', inView: r.left >= 0 && r.top >= 0 && r.right <= 1280 && r.bottom <= 720 }; });
   const hover = async (page, sel) => { await page.mouse.move(2, 2); await page.hover(sel); await page.waitForTimeout(30); return tipOf(page); };
 
-  // ---- 1. 自動化測試預設不開 ----
+  // ---- 1. 不帶參數（自動化測試也一樣）就是斜視角 ----
   let page = await newPage();
-  await page.goto(base + '&fx=0'); await page.waitForSelector('[data-testid=town]');
+  await page.goto(base + '&fx=0'); await waitIso(page);
   const def = await page.evaluate(() => ({ on: window.SHL_ISO.on(), stage: !!document.querySelector('[data-testid=isostage]'), duyin: window.SHL.known('duyin'), stall: !!window.SHL_DATA.BUILDINGS.hy_butcher || !!document.querySelector('[data-testid=bld-hy_butcher]') }));
-  check('預設（自動化測試）不開：沒有斜視角底圖、沒有早市攤子、世界地圖照舊', !def.on && !def.stage && !def.stall && def.duyin, def);
+  check('預設（自動化測試、不帶參數）就是斜視角：底圖掛上、早市攤子登記成店、世界地圖只認做好的地點', def.on && def.stage && def.stall && !def.duyin, def);
   await page.close();
 
-  // ---- 2. ?iso=1&fx=0：場景、可點的東西、世界地圖 ----
+  // ---- 2. fx=0：場景、可點的東西、世界地圖 ----
   page = await newPage();
-  await page.goto(base + '&iso=1&fx=0&walk=0'); await waitIso(page);
+  await page.goto(base + '&fx=0&walk=0'); await waitIso(page);
   let st = await isoState(page);
   check('灰窯鎮換成斜視角底圖', st && st.area === 'huiyao' && st.view === 'town' && st.phase === 'day', st && { area: st.area, phase: st.phase, cam: st.cam });
   const ids = ['hy_market', 'hy_inn', 'hy_apoth', 'hy_smith', 'hy_board', 'hy_shrine', 'hy_leather', 'hy_butcher', 'hy_veg', 'hy_fish', 'gd12_0', 'gd12_1'];   // 開局是早上八點，早市三攤還在；棚戶的小攤、通鋪併在鎮上
@@ -350,7 +351,7 @@ const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G
 
   // ---- 3. 不帶 fx=0：走到門口再進屋 ----
   page = await newPage();
-  await page.goto(base + '&iso=1'); await waitIso(page);
+  await page.goto(base + ''); await waitIso(page);
   await stand(page, 'hy_fish', 1); await tap(page, 'hy_fish');   // 站在魚攤旁邊一格（DEV-ART4-in2：委託板搬進鎮衙，改用攤子驗）
   const w0 = await page.evaluate(() => ({ walking: window.SHL_ISO.walking(), tab: window.SHL.state.townTab }));
   await page.waitForFunction(() => window.SHL.state.townTab === 'hy_fish', null, { timeout: 8000 });
@@ -389,7 +390,7 @@ const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G
 
   // ---- DEV-ART4-in：室內的可走格（驗收 2）、偷（驗收 4）、路人與早市的人（驗收 7、8）、登記清單逐一指得到（新增）、版面（驗收 10） ----
   page = await newPage();
-  await page.goto(base + '&iso=1&fx=0&walk=0'); await waitIso(page);
+  await page.goto(base + '&fx=0&walk=0'); await waitIso(page);
   // 驗收 2：五間有室內圖的建築（鎮衙沒有室內圖）：門內走得到櫃台前、掌櫃站的地方（櫃台後面）走不進去、家具佔的格子走不進去
   const rooms = await page.evaluate(() => {
     const T = window.SHL_ISO._t, H = T.AREA.huiyao, o = {};
@@ -405,7 +406,7 @@ const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G
   // 驗收 4：偷＝現有的偷竊流程：從貨架偷、從原本的入口（跟掌櫃說話打開面板、暗處、「偷東西」）偷，同一個種子結果一樣；不能偷的店的架子沒有「偷」
   const snap = (p) => p.evaluate(() => { const S = window.SHL.state; return JSON.stringify({ t: S.t, silver: S.silver, pack: S.pack, shop: S.shops.hy_smith, black: S.black, law: S.law, log: S.log.slice(-3).map((l) => l.text), rng: S.rng }); });
   await page.evaluate(() => { const G = window.SHL; G.state.townTab = 'hy_smith'; G._k.emit(); }); await page.waitForSelector('.bpbody.isoroam [data-testid=isostage]', { timeout: 15000 });
-  const p2 = await newPage(); await p2.goto(base + '&iso=1&fx=0&walk=0'); await waitIso(p2);
+  const p2 = await newPage(); await p2.goto(base + '&fx=0&walk=0'); await waitIso(p2);
   await p2.evaluate(() => { const G = window.SHL; G.state.townTab = 'hy_smith'; G._k.emit(); }); await p2.waitForSelector('.bpbody.isoroam [data-testid=isostage]', { timeout: 15000 });
   const same0 = (await snap(page)) === (await snap(p2));
   await page.evaluate(() => { const T = window.SHL_ISO._t, t = T.near(true).find((x) => x.id === 'f-shelf'); T.place(t.to[0], t.to[1]); }); await tap(page, 'f-shelf'); await page.click('[data-testid=iso-menu-mode]');   // UI-D：切「下手」才能挑
@@ -454,7 +455,7 @@ const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G
 
   // 路人、巡邏兵、孩子、早市的人（帶路人；清晨八點早市還在）
   page = await newPage();
-  await page.goto(base + '&iso=1&fx=0'); await waitIso(page);
+  await page.goto(base + '&fx=0'); await waitIso(page);
   await page.waitForFunction(() => window.SHL_ISO._t.ents().some((e) => e.kind === 'walker' && !/^mk/.test(e.id)), null, { timeout: 8000 });
   const kinds = await page.evaluate(() => { const o = {}; window.SHL_ISO._t.ents().forEach((e) => { o[e.kind] = (o[e.kind] || 0) + 1; }); return o; });
   // 新增：街上每一個人、每一件能互動的東西都指得到、有名稱
@@ -507,20 +508,21 @@ const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G
   check('驗收10 1280×720：小窗、名稱不出場景，整頁不出框', lay.n > 0 && lay.out === 0 && lay.sw <= 1280 && lay.sh <= 720, lay);
   await page.close();
 
-  // ---- 4. 圖載不到：退回原本那一套 ----
+  // ---- 4. 圖載不到：不退回平面圖，街上只留空白底（地名列、離開鈕照樣在） ----
   page = await newPage();
   await page.route('**/img/iso/**', (r) => r.abort());
-  await page.goto(base + '&iso=1&fx=0'); await page.waitForSelector('[data-testid=town]');
-  await page.waitForFunction(() => !window.SHL_ISO.on(), null, { timeout: 8000 });
-  await page.click('[data-testid="bld-hy_inn"]');
-  const fb = await page.evaluate(() => ({ tab: window.SHL.state.townTab, duyin: window.SHL.known('duyin'), stage: !!document.querySelector('[data-testid=isostage]') }));
-  check('圖載不到：退回原本的畫面、照樣點得到、世界地圖不限制', fb.tab === 'hy_inn' && fb.duyin && !fb.stage, fb);
+  await page.goto(base + '&fx=0'); await page.waitForSelector('[data-testid=town]'); await page.waitForTimeout(1500);
+  const fb = await page.evaluate(() => { const t = document.querySelector('[data-testid=town]'), bg = getComputedStyle(t).backgroundImage, vis = (sel) => Array.from(t.querySelectorAll(sel)).filter((e) => getComputedStyle(e).visibility === 'visible' && e.getClientRects().length).length;
+    return { on: window.SHL_ISO.on(), stage: !!document.querySelector('[data-testid=isostage]'), wait: t.classList.contains('isowait'), cls: t.className, bg: bg.slice(0, 40), blds: vis('.bld'), figs: vis('.fig'), name: vis('.pnamew'), leave: vis('[data-testid=btn-leave]') }; });
+  check('圖載不到：街上只留空白底（沒有平面圖、建築框、人），地名列與離開鈕在', fb.on && !fb.stage && fb.wait && !/sc-plan/.test(fb.cls) && !/data:image/.test(fb.bg) && fb.blds === 0 && fb.figs === 0 && fb.name === 1 && fb.leave === 1, fb);
+  await page.click('[data-testid=btn-leave]');
+  check('圖載不到：離開鈕照樣點得到（回到地圖）', await page.evaluate(() => window.SHL.state.scene !== 'town'));
   await page.close();
 
   // ---- 5. 只有室內的圖載不到：街上照舊，進建築只是不墊室內 ----
   page = await newPage();
   await page.route('**/img/iso/*_in_*', (r) => r.abort());
-  await page.goto(base + '&iso=1&fx=0&walk=0'); await waitIso(page);
+  await page.goto(base + '&fx=0&walk=0'); await waitIso(page);
   await enter(page, 'hy_inn'); await page.waitForSelector('[data-testid=bp-body]'); await page.waitForTimeout(400);
   const nb = await page.evaluate(() => ({ on: window.SHL_ISO.on(), stage: !!document.querySelector('[data-testid=isostage]'), ring: !!document.querySelector('[data-testid=ring]'), entries: window.SHL_BP.entries().length }));
   // UI-D：有掌櫃的建築首頁＝圖示環（卡片、說明拆掉）

@@ -625,7 +625,7 @@
     const boxes = planBoxes(S); const spots = planSpots(S);
     const hurt = G.townHurt(S.loc); const td = G.tideInfo();
     const cwarn = () => { if (hurt || td) return '<div class="cwarn" data-testid="city-warn">' + (hurt ? TX.city.hurt : TX.city.tide) + '</div>'; const ww = townWxWarn(); return ww ? '<div class="cwarn wxw" data-testid="city-wxwarn">' + ww + '</div>' : ''; }; // DEV-WX
-    let h = '<div class="plan' + scn(P.plan) + (S.street ? ' mute' : '') + '" data-testid="town">';
+    let h = '<div class="plan' + (S.street ? ' mute' : '') + '" data-testid="town">';   // 平面街景拿掉（mumi 2026-12-06）：街景只有斜視角（js/ui_localiso.js）
     h += '<div class="pnamew"><div class="pname2">' + N.name + (FVX && D.FAVOR.PLACES[S.loc] ? '<span style="font-size:12px;letter-spacing:0;margin-left:8px;font-weight:400" data-testid="favor-note" title="' + FVX.noteText(S.loc) + '">當你是' + FVX.callOf(S.loc) + '</span>' : '') + '</div>' + cityBar(S) + cwarn() + '</div>'; // UI-D：城況圖示在地名右邊；告示（受災、獸潮、天候）再接在右邊，不跟圖示疊
     h += '<button class="btn leave" data-a="toMap" data-testid="btn-leave">離開・地圖</button>';
     if (DYNX) h += DYNX.nearHtml(S, 'town') + (DYNX.townNote ? DYNX.townNote(S) : ''); // DEV-DYN：近點的「前往」鈕、城內事件的告示

@@ -336,7 +336,7 @@ window.SHL_DATA = (function () {
   };
 
   // ---------- 城鎮與驛站：平面圖上的建築與路人 ----------
-  // plan＝平面圖場景 id（js/scenes_town.js）；price＝引用哪套行情；board＝有委託板；tide＝會被獸潮襲擊
+  // plan＝街上建築框、小地點的版面 id（js/scenes_town.js；平面街景已拿掉）；price＝引用哪套行情；board＝有委託板；tide＝會被獸潮襲擊
   const PLACES = {
     huiyao: { plan: 'plan_huiyao', price: 'huiyao', desc: '礦窯小鎮。煤灰落在每一片屋瓦上。', buildings: ['hy_market', 'hy_inn', 'hy_apoth', 'hy_smith', 'hy_board', 'hy_shrine', 'hy_leather'], street: ['np_miner'], board: 'hy_board', tide: true },
     duyin: { plan: 'plan_duyin', price: 'duyin', desc: '邊關。牆外就是紅霧起的方向。', buildings: ['dy_market', 'dy_inn', 'dy_smith', 'dy_apoth', 'dy_board', 'dy_tower'], street: ['np_refugee'], board: 'dy_board', tide: true },

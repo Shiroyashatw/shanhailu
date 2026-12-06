@@ -234,6 +234,7 @@
 
 /* DEV-ART4 斜視角場景（js/ui_localiso.js）：.lci＝底圖（.isost）在底下，人畫在底圖上的畫布；DOM 的名牌、可點框照格座標對位 */
 .plan.lci, .wildscene.lci { background: #1b1d22; overflow: hidden; }
+.lci.isowait > :not(.pnamew):not(.leave) { visibility: hidden; }   /* 斜視角的圖還在載：只留地名列與離開鈕 */
 .isost { position: absolute; inset: 0; overflow: hidden; z-index: 0; cursor: grab; }
 .isost.drag { cursor: grabbing; }
 .isomap { position: absolute; left: 0; top: 0; will-change: transform; }

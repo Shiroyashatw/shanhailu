@@ -15,7 +15,7 @@
 | 系統 | 內容 |
 | --- | --- |
 | 世界 | 西山東麓・灰窯原：15 個地點（2 個要探查才會出現），加上地點模板開的 29 個小地點與 21 個鎮內點（地圖拉到最近才出現）。世界地圖三層：大陸 Z0 › 區域 Z1（9 頁）› 地方 Z2（27 頁），358 個點位都看得到，其他區只能看、不能去 |
-| 城鎮 | 平面圖上直接點建築。6 個聚落、20 棟建築、26 個 NPC（老闆與路人）；名牌是「職位名　全名」，人會老、會死、會遷走，職位有人補（記事的「世間誌」） |
+| 城鎮 | 斜視角街景（平面街景已拿掉），走到門口進建築。6 個聚落、20 棟建築、26 個 NPC（老闆與路人）；名牌是「職位名　全名」，人會老、會死、會遷走，職位有人補（記事的「世間誌」） |
 | 探查 | 每個地點都能探查：見聞、藏物、新採集點、新地點、遭遇，共 41 樣 |
 | 見聞錄 | 25 條世界觀碎片，只能用撿的 |
 | 身分 | 三階（外圍、正式、核心）、正式身分槽 1 個＋行會可兼任；窯幫（老礦工入會、礦料差事、探脈找新礦脈）；懸壺社（供料與訂製差事、升階教圖譜、價錢與服務好處、行醫：看症狀下藥） |
@@ -37,8 +37,8 @@
 - `js/world.js`：65 個勢力（藍圖 v0.3 濃縮）與世界地圖查詢
 - `js/lore.js`：世界觀文本（見聞錄、NPC 台詞、探查與初訪文字）
 - `js/icons.js`、`js/icons_npc.js`、`js/icons_more.js`：像素圖示、頭像、敵人（載入時轉成 CSS class `.ic-<id>`）
-- `js/scenes.js`、`js/scenes_town.js`、`js/scenes_map.js`：像素場景、城鎮平面圖、荒野與地城背景（`.sc-<id>`；並提供建築的點擊範圍）
-- `js/ui_localiso.js`、`js/iso_huiyao.js`、`img/iso/`：斜視角場景（SPEC-ART4；DEV-ART4）。地方場景改用離線算好的斜視角像素圖，取代立體場景；目前只有灰窯鎮（棚戶併進鎮上：小攤、通鋪、空地走過去就能用，不換地點）；街上可以用 WASD／方向鍵或點空地自己走；場景上沒有名牌、建築不能點，走到門口就直接進去；能互動的東西（人、攤子、屋裡的委託榜與家具）平常沒有記號，走近或滑鼠指到才描黃邊、旁邊出名稱，點它或按 E（最近的那一個）在旁邊彈小窗列能做的事（人：開他的對話面板，DEV-FOLK；街上、屋裡共用一份登記清單 `ents()`，DEV-ART4-in）；街上的人用 `tools/folk/folk.py` 產生的居民小圖（`img/iso/folk.png`、`js/iso_folk.js`）；左下角是小地圖（建築名字、主角位置），勢力改從右下角的鈕看；店的「買賣」開購物籃視窗（`js/ui_trade.js`）；進建築時面板首頁底下墊那一棟的室內（屋頂淡掉）；有室內可走格（`js/iso_huiyao.js` 的 `inwalk`）的六間（含鎮衙，DEV-ART4-in2）進去是在屋裡自己走（面板收著；掌櫃的小窗兩項：打開面板首頁、說話，Esc 回到屋裡；貨架的小窗是架上東西的圖示格，滑鼠移上去看物品說明與偷的成功率、點一下偷，「跟掌櫃買」開買賣頁；鎮衙裡的委託榜點了開原本那一頁委託榜，Esc 回到屋裡；走回門口就出去）；對話面板的背包也是圖示格（滑鼠移上去看說明、點一下偷）；早上（05:00–10:00）廣場南側有肉攤、菜攤、魚攤，三攤都能買賣、能偷（只在斜視角開著時登記成店）；世界地圖也只先放做好的地點。`js/iso_huiyao.js` 與 `img/iso/` 是**產生檔，不要手改**：`EXPORT=$PWD VIEW=all python3 .claude/skills/shanhai-iso-scene/scripts/drafts/town.py day`（再跑 `dusk`、`night`）。`?iso=0` 這次不開
+- `js/scenes.js`、`js/scenes_map.js`：像素場景、荒野與地城背景（`.sc-<id>`）；`js/scenes_town.js`：城鎮建築的點擊範圍與站位座標（平面街景的圖已拿掉）
+- `js/ui_localiso.js`、`js/iso_huiyao.js`、`img/iso/`：斜視角場景（SPEC-ART4；DEV-ART4）。地方場景改用離線算好的斜視角像素圖，取代立體場景；目前只有灰窯鎮（棚戶併進鎮上：小攤、通鋪、空地走過去就能用，不換地點）；街上可以用 WASD／方向鍵或點空地自己走；場景上沒有名牌、建築不能點，走到門口就直接進去；能互動的東西（人、攤子、屋裡的委託榜與家具）平常沒有記號，走近或滑鼠指到才描黃邊、旁邊出名稱，點它或按 E（最近的那一個）在旁邊彈小窗列能做的事（人：開他的對話面板，DEV-FOLK；街上、屋裡共用一份登記清單 `ents()`，DEV-ART4-in）；街上的人用 `tools/folk/folk.py` 產生的居民小圖（`img/iso/folk.png`、`js/iso_folk.js`）；左下角是小地圖（建築名字、主角位置），勢力改從右下角的鈕看；店的「買賣」開購物籃視窗（`js/ui_trade.js`）；進建築時面板首頁底下墊那一棟的室內（屋頂淡掉）；有室內可走格（`js/iso_huiyao.js` 的 `inwalk`）的六間（含鎮衙，DEV-ART4-in2）進去是在屋裡自己走（面板收著；掌櫃的小窗兩項：打開面板首頁、說話，Esc 回到屋裡；貨架的小窗是架上東西的圖示格，滑鼠移上去看物品說明與偷的成功率、點一下偷，「跟掌櫃買」開買賣頁；鎮衙裡的委託榜點了開原本那一頁委託榜，Esc 回到屋裡；走回門口就出去）；對話面板的背包也是圖示格（滑鼠移上去看說明、點一下偷）；早上（05:00–10:00）廣場南側有肉攤、菜攤、魚攤，三攤都能買賣、能偷（只在斜視角開著時登記成店）；世界地圖也只先放做好的地點。`js/iso_huiyao.js` 與 `img/iso/` 是**產生檔，不要手改**：`EXPORT=$PWD VIEW=all python3 .claude/skills/shanhai-iso-scene/scripts/drafts/town.py day`（再跑 `dusk`、`night`）。城鎮只有這一套（沒有開關；圖還在載時街上只留空白底，不先畫別的畫面）
 - `js/scenes_world.js`：世界地圖 37 頁的地形（以美術分類圖為骨架、程式加細節），第一次看到某頁才畫並快取
 - `js/craft_data.js`：生活系統資料表（DEV-CRAFT；煉藥是第一份技能表：藥性、相剋、材料、藥引與形態、火候、藥爐品級、圖譜、詞綴）；載入時把新物品併進 SHL_DATA
 - `js/craft.js`：生活系統合成引擎（不認得「藥」，只吃技能表；加總相剋、主性副性、稀有度、詞綴、圖譜比對與悟出、方向提示、隱藏性、炸爐、圖鑑、合成面板）
@@ -141,7 +141,7 @@ AUDIT_FAME=1 node tools/audit_forge.js   # SPEC-FAME 待驗算 3：匠名天下�
 AUDIT_FAME=1 node tools/audit_resale.js  # 同上，兵甲也掃（買下寫上作者）
 node tests/e2e-devchild.js --shots # DEV-CHILD 孩童與共用判定（SPEC-CHILD 第 7 節 1–12＋對話框、K1–K5、收留者、乞兒位、既有入口；對照組擋掉 js/child.js；截圖到 docs/evidence/shots-devchild-1130/）
 node tests/e2e-devhand.js --shots  # DEV-HAND 對人下手（SPEC-EVIL 第 6 節、驗收 13–16、25；每個入口與名單用 scanList 掃、放 15 與 17 歲的人進候選；截圖到 docs/evidence/shots-devhand-1130/）
-node tests/e2e-devfolk.js --shots  # DEV-FOLK 每個人有名字、性情、背包（驗收 1–13；舊畫面驗規則、?iso=1 驗斜視角；截圖到 docs/evidence/shots-devfolk-1205/）
+node tests/e2e-devfolk.js --shots  # DEV-FOLK 每個人有名字、性情、背包（驗收 1–13；街景只有斜視角；截圖到 docs/evidence/shots-devfolk-1205/）
 node tests/e2e-devfolk2.js         # DEV-FOLK2 沒有姓名的人改成有名字的人＋頭銜（驗收 1–9）
 node tests/e2e-devnpcb.js --shots  # DEV-NPC-B1 個人關係核心（SPEC-NPC-B 第 12 節 1–10、21、22＋3.2–3.5 抽查；截圖到 docs/evidence/shots-devnpcb-1130/）
 node tools/sim_favor.js 200 120     # SPEC-FAVOR 待驗算 1、2：到熟面／自己人的天數、恩人時每日委託收入相對生面（張數＋賞金倍率）

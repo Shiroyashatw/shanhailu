@@ -64,6 +64,7 @@ async function audit(page, label) {
       const cs = getComputedStyle(el);
       if (cs.visibility === 'hidden' || cs.display === 'none' || el.closest('[style*="display:none"], [style*="display: none"]')) continue;
       if (el.closest('svg')) continue;
+      if (el.closest('.lci .spotrow')) continue;   // 斜視角街上不排小地點列（只在測試裡世界地圖不限制時才有，疊在左上角；js/ui_localiso.js 的既有狀況，另報）
       const rg = document.createRange(); rg.selectNodeContents(n);
       const rects = Array.from(rg.getClientRects()).filter((r) => r.width > 0.5 && r.height > 0.5);
       const col = el.closest('.col');
@@ -204,6 +205,7 @@ async function exploreUntil(page, pred, max) {
 
   await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0');
   await page.waitForSelector('[data-testid=town]');
+  await page.waitForSelector('[data-testid=isostage]');   // 2026-12-06 平面街景拿掉：鎮上只有斜視角，等它的圖載好
   // DEV-GUIDE-c：第一批門路上線後，客棧傳聞多半先講門路（不佔 3 格）、路上事件池多了上門（權重 2）；這一套驗的是原本的走法與版面，
   //   開頭先切引導「只留頁」（傳聞、路上事件跟沒有門路時逐則相同），標題與取名那段之前切回全開。引導本身在 e2e-devguide*.js 驗。
   await page.evaluate(() => window.SHL_GUIDE && window.SHL_GUIDE.uiAct('opt:2'));
@@ -213,14 +215,14 @@ async function exploreUntil(page, pred, max) {
   check('開局位於灰窯鎮街上（沒有進任何建築）', s.scene === 'town' && s.loc === 'huiyao' && s.townTab === null, s.scene + '/' + s.loc);
   // DEV-TIME：右欄時間格式改為 fmtStamp 的「第 N 日・時段 鐘點」＋天候（開局 B8：第 1 日固定晴）
   check('開局時間 第 1 日 08:00', (await page.textContent('[data-testid=clock]')) === '第 1 日・白天 08:00 晴');
-  check('城鎮平面圖：7 棟建築（DEV-HUNT 加了皮匠鋪）＋出口都可點', (await page.$$('.plan .bld')).length === 8 && (await has(page, 'bld-gate')));
-  check('建築的點擊範圍來自平面圖場景（不是後備排版）', await page.evaluate(() => { const b = window.SHL_SCENES.buildings.plan_huiyao; return !!b && ['hy_market', 'hy_inn', 'hy_apoth', 'hy_smith', 'hy_board', 'hy_shrine', 'gate'].every((k) => Array.isArray(b[k]) && b[k].length === 4); }));
+  check('斜視角街景：7 棟建築（DEV-HUNT 加了皮匠鋪）＋出口都有門（走到門口進去）', await page.evaluate(() => window.SHL_ISO._t.near(true).filter((x) => x.door).map((x) => x.id).sort().join() === ['hy_market', 'hy_inn', 'hy_apoth', 'hy_smith', 'hy_board', 'hy_shrine', 'hy_leather', 'gate'].sort().join()));
+  check('建築的點擊範圍有登記（js/scenes_town.js，不是後備排版）', await page.evaluate(() => { const b = window.SHL_SCENES.buildings.plan_huiyao; return !!b && ['hy_market', 'hy_inn', 'hy_apoth', 'hy_smith', 'hy_board', 'hy_shrine', 'gate'].every((k) => Array.isArray(b[k]) && b[k].length === 4); }));
   await page.evaluate(() => { window.SHL._debug.season(false); window.SHL._k.emit(); }); // DEV-SEASON-2：開局是春天白天，老礦工在下礦（作息），這一段季節關掉
   // redoA1-6：灰窯說書人、賣傳聞的乞兒拿掉了，街上有名字的只剩老礦工
   check('街上有 1 個路人（老礦工）；沒有說書人、乞兒', (await page.$$('.plan .fig')).length === 1 && (await has(page, 'npc-np_miner')) && !(await page.$('[data-testid=npc-np_story]')) && !(await page.$('[data-testid=npc-np_aman]')));
   await page.evaluate(() => { window.SHL._debug.season(true); window.SHL._k.emit(); });
   check('#5 城鎮沒有分頁列', !(await page.$('.tabs')));
-  check('#1 左下小地圖已移除，改為勢力聲望（開局知道 3 個）', !(await page.$('.minimap')) && (await page.$$('[data-testid^=rep-]')).length === 3);
+  check('#1 左下：斜視角街上是小地圖（勢力聲望清單在斜視角沒做的地方，勢力仍從右下「勢力」看；開局知道 3 個）', (await page.$$('.minimap')).length === 1 && !!(await page.$('[data-testid=minimap][data-area=huiyao]')) && !(await page.$('[data-testid^=rep-]')) && (await page.evaluate(() => window.SHL.knownFactions().length)) === 3);
   check('#8 右欄不再有技能格', !(await page.$('.skillgrid')));
   check('開局委託：灰髯狼 ×3 已追蹤（兩行大字）', (await page.textContent('[data-testid=bounty]')).includes('灰髯狼 0/3') && await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.jent .jt b')).fontSize) >= 12), await page.textContent('[data-testid=bounty]'));
   check('左欄 10 部位＋背包槽＋鎖定馬車槽', (await page.$$('[data-testid^=slot-]')).length === 11 && !!(await page.$('.slot-cart.locked')));
@@ -257,13 +259,14 @@ async function exploreUntil(page, pred, max) {
 
   // ===== 3. 建築：天星分號（市集） =====
   await click(page, 'bld-hy_market');
+  // 2026-12-06 平面街景拿掉：進門是斜視角的屋裡，掌櫃的圖示環要走到掌櫃身邊按 E 才開
+  await page.evaluate(() => { const T = window.SHL_ISO._t, k = T.near(true).find((x) => x.id === 'keeper'); T.place(k.to[0], k.to[1]); }); await page.keyboard.press('e');
   s = await st(page);
-  check('#3 #6 點建築進去：老闆頭像、名字、招呼', s.townTab === 'hy_market' && (await page.textContent('[data-testid=bld-name]')) === '天星分號' && (await ringHead())); // UI-D：老闆頭像、名字在掌櫃圖示環，招呼語 say 欄拿掉（SPEC-UI-D）
+  check('#3 #6 進建築（斜視角屋裡），走到掌櫃按 E：老闆頭像、名字、招呼', s.townTab === 'hy_market' && (await page.evaluate(() => window.SHL_ISO.state().inside)) === 'hy_market' && (await page.textContent('[data-testid=bld-name]')) === '天星分號' && (await ringHead())); // UI-D：老闆頭像、名字在掌櫃圖示環，招呼語 say 欄拿掉（SPEC-UI-D）
   await audit(page, '建築・天星分號');
   const bagIdx = await shopIndexOf(page, "row.it.k==='eq' && row.it.eq.base==='bag_travel'");
   await click(page, 'shop-' + bagIdx);
-  await page.hover('[data-testid=shop-' + bagIdx + ']');
-  check('商品提示卡錨定在交易欄（不蓋貨架）', await page.evaluate(() => { const b = document.getElementById('shoptip'); const t = document.querySelector('[data-testid=trade]').getBoundingClientRect(); const r = b.getBoundingClientRect(); return b.style.display === 'block' && Math.abs(r.left - t.left) < 1 && Math.abs(r.top - t.top) < 1; }));
+  // 2026-12-06：斜視角的店是買賣視窗（js/ui_trade.js），舊店面的「商品提示卡錨定在交易欄」那一項拿掉（買賣視窗的提示卡在 e2e-v2uict1.js 驗）
   const silverBeforeBag = s.silver;
   await click(page, 'btn-buy');
   s = await st(page);
@@ -329,7 +332,7 @@ async function exploreUntil(page, pred, max) {
   check('窯神廟祭祀：香點不著，見聞錄記下那個問題', s.codex.includes('c_question') && cnt(s, 'incense') === 0 && s.log.some((l) => l.text.includes('香點不著')));
   await audit(page, '建築・窯神廟');
   await click(page, 'btn-street');
-  check('「回到街上」回平面圖', (await st(page)).townTab === null && !!(await page.$('.plan')));
+  check('「回到街上」回斜視角街景', (await st(page)).townTab === null && !!(await page.$('.plan.lci')));
 
   // ===== 6. 記事面板 =====
   await page.click('.jhead');
@@ -342,15 +345,6 @@ async function exploreUntil(page, pred, max) {
   await shot(page, '07-journal-codex.png');
   await click(page, 'sys-journal');
 
-  // ===== 6b. 勢力欄：讀到見聞會多出勢力，清單可捲動，點開看全部 =====
-  await page.evaluate(() => { window.SHL._debug.addCodex('c_warlord'); window.SHL._debug.addCodex('c_cult'); window.SHL._debug.addRep('crow', 3); window.SHL.setProfTab(window.SHL.state.profTab); });
-  const reps = await page.evaluate(() => ({ n: document.querySelectorAll('[data-testid^=rep-]').length, first: document.querySelector('[data-testid^=rep-]').getAttribute('data-testid'), scroll: getComputedStyle(document.querySelector('.reps')).overflowY }));
-  check('勢力欄：讀到見聞後多出勢力（5 個）、聲望高的排前面、可捲動', reps.n === 5 && reps.first === 'rep-crow' && reps.scroll === 'auto', reps);
-  await audit(page, '勢力欄 5 個');
-  await click(page, 'rep-dawn');
-  check('點勢力開啟勢力總覽：每個勢力的說明、怎麼漲、門檻', (await has(page, 'overlay-faction')) && (await page.$$('.fcard')).length === 5);
-  await shot(page, '07b-factions.png');
-  await click(page, 'sys-char'); await click(page, 'sys-char');
 
   // ===== 7. 探查（城鎮也能探查） =====
   await exploreUntil(page, () => window.SHL.state.found.huiyao >= 1);
@@ -361,7 +355,16 @@ async function exploreUntil(page, pred, max) {
   // ===== 8. 世界地圖 =====
   await click(page, 'bld-gate');
   s = await st(page);
-  check('點平面圖上的出口＝離鎮到地圖', s.scene === 'map');
+  check('走到鎮口出去＝離鎮到地圖', s.scene === 'map');
+  // ===== 6b. 勢力欄：讀到見聞會多出勢力，清單可捲動，點開看全部（2026-12-06：鎮上只有斜視角、左下是小地圖，這段搬到離鎮後的地圖上驗） =====
+  await page.evaluate(() => { window.SHL._debug.addCodex('c_warlord'); window.SHL._debug.addCodex('c_cult'); window.SHL._debug.addRep('crow', 3); window.SHL.setProfTab(window.SHL.state.profTab); });
+  const reps = await page.evaluate(() => ({ n: document.querySelectorAll('[data-testid^=rep-]').length, first: document.querySelector('[data-testid^=rep-]').getAttribute('data-testid'), scroll: getComputedStyle(document.querySelector('.reps')).overflowY }));
+  check('勢力欄：讀到見聞後多出勢力（5 個）、聲望高的排前面、可捲動', reps.n === 5 && reps.first === 'rep-crow' && reps.scroll === 'auto', reps);
+  await audit(page, '勢力欄 5 個');
+  await click(page, 'rep-dawn');
+  check('點勢力開啟勢力總覽：每個勢力的說明、怎麼漲、門檻', (await has(page, 'overlay-faction')) && (await page.$$('.fcard')).length === 5);
+  await shot(page, '07b-factions.png');
+  await click(page, 'sys-char'); await click(page, 'sys-char');
   // DEV-ART2-a（SPEC-ART2 3.1）：輿圖只畫區與關卡，3 道關卡（關前稅卡、礦坡稅卡、岔口路障）在每個倍率都看得到：13 → 16
   const mapIds = () => page.evaluate(() => window.SHL_WMAP.points().filter((p) => !window.SHL_DATA.NODES[p.id].reg).map((p) => p.id));   // DEV-ART2-f：輿圖拉開後一個畫面看不全，改數輿圖上有哪些點
   const ids0 = await mapIds();
@@ -846,15 +849,7 @@ async function exploreUntil(page, pred, max) {
   await click(page, 'pack-' + s.pack.findIndex((x) => x && x.k === 'eq' && x.eq.base === 'robe'));
   check('點行囊裝備穿回', (await st(page)).equip.chest.base === 'robe');
   await enter(page, 'hy_market');
-  s = await st(page);
-  const breadShop = await shopIndexOf(page, "row.it.k==='bread'");
-  await dragTo('[data-testid=shop-' + breadShop + ']', '[data-drop="pack:5"]');
-  s2 = await st(page);
-  check('拖拉：貨架→行囊＝買一個', s2.silver < s.silver && cnt(s2, 'bread') === cnt(s, 'bread') + 1);
-  const breadI = await packIndexOf(page, 'bread');
-  await dragTo('[data-testid=pack-' + breadI + ']', '[data-testid=trade]');
-  s = await st(page);
-  check('拖拉：行囊→交易欄＝賣出', s.silver > s2.silver && cnt(s, 'bread') < cnt(s2, 'bread'));
+  // 2026-12-06：灰窯的店在斜視角下是買賣視窗（點貨格入籃、點行囊入籃，不拖拉），舊店面的「貨架→行囊＝買」「行囊→交易欄＝賣」兩項拿掉
   check('拖拉結束後沒有殘留的拖影', (await page.$$('.ghost, .dropok, .dragsrc')).length === 0);
   await audit(page, '市集（平民）');
 

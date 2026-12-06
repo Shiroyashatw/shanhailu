@@ -93,7 +93,8 @@ const crowdStat = (page) => page.evaluate(() => {
   // ===== 1. 預設（不帶 art=3）照舊 =====
   const p0 = await ctx.newPage(); watch(p0);
   await p0.goto(root + '&walk=0&fx=0'); await p0.waitForSelector('[data-testid=town]'); await at(p0, 'huiyao', 10); await p0.waitForTimeout(300);
-  check('預設不帶 art=3：沒有立體場景、灰窯鎮照舊是 PixiJS 的地方場景', await p0.evaluate(() => typeof window.THREE === 'undefined' && !document.querySelector('[data-testid=stage3d]') && (window.SHL_LOCAL.state() || {}).stage === true));
+  await p0.waitForSelector('[data-testid=isostage]', { timeout: 15000 }).catch(() => {});
+  check('預設不帶 art=3：沒有立體場景、灰窯鎮是斜視角街景（平面街景已拿掉）', await p0.evaluate(() => typeof window.THREE === 'undefined' && !document.querySelector('[data-testid=stage3d]') && !!document.querySelector('[data-testid=isostage]')));
   await p0.close();
 
   // ===== 2. 比例：人、地面、全鎮同一個畫面 =====

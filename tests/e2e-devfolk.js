@@ -1,6 +1,6 @@
 /* DEV-FOLK 驗收（docs/specs/handoff/DEV-FOLK.md 第 7 節 1–13）
  * 用法：node tests/e2e-devfolk.js [--shots]（截圖存 docs/evidence/shots-devfolk-1205/）
- * 規則都在舊像素畫面測（預設）；第 10 項開 ?iso=1。機率的分支用「把 K.rnd 換成固定值」擲出，測完換回。
+ * 規則都在預設的畫面測（街景只有斜視角）；第 10 項驗斜視角。機率的分支用「把 K.rnd 換成固定值」擲出，測完換回。
  * 第 12 項世界指紋：同一個種子、不碰任何人跑 30 天，跟改之前（5464d69）量到的值比。
  * DEV-ART4-in2（驗收 7；截圖存 docs/evidence/shots-devart4in2-1205/）：背包改成圖示格：格子數＝列數、滑鼠移上去出說明框（錢袋不寫數目；
  *   沒搭過話寫基本成功率、搭過話寫乘過性情的；不能偷寫原因）、點格子偷＝改之前的「偷」鈕（兩頁同一個種子比存檔狀態）、面板沒有變高。
@@ -196,7 +196,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
 
   // ---- 10：斜視角：走近描黃邊出名稱；點他＝同一個面板；在面板上偷 ----
   page = await newPage();
-  await page.goto(base + '&fresh=1&iso=1'); await page.waitForSelector('[data-testid=town]');
+  await page.goto(base + '&fresh=1'); await page.waitForSelector('[data-testid=town]');
   await ev(page, `at('huiyao', 6, 9); return true;`);
   await page.waitForSelector('[data-testid=isostage]'); await page.waitForTimeout(800);
   const wid = await page.evaluate(() => (window.SHL_ISO._t.ents().find((e) => e.kind === 'walker' && /^p\d+$/.test(e.id)) || {}).id);

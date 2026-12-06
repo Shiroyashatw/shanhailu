@@ -131,8 +131,8 @@ const audit = () => page.evaluate((sel) => {
   check('淬火、工法預設上次選的', f3 === 'veg_oil,cu', f3);
   await ev("S.overlay = null; K.emit();");
 
-  // ================= 5. 斜視角（?iso=1）：距離規則與畫面外指標 =================
-  await page.goto(root + '&iso=1&walk=1'); await page.waitForFunction(() => window.SHL && window.SHL.state && window.SHL_BUBS);
+  // ================= 5. 斜視角：距離規則與畫面外指標 =================
+  await page.goto(root + '&walk=1'); await page.waitForFunction(() => window.SHL && window.SHL.state && window.SHL_BUBS);
   await ev("at('huiyao', 9, 18); BU._t.auto(false); BU._t.clear();");
   await page.waitForSelector('[data-testid=isostage]', { timeout: 15000 });
   // 老礦工在街上（設定的站位）：主角站在離他 3、8、12 格的地方

@@ -27,16 +27,16 @@
  * ・鎮衙門樓外街邊那塊委託板只是底圖上的景（DEV-ART4-in2 起委託在正堂裡看）。
  * ・世界地圖：這一套開著、而且人在做好的區裡時，G.known() 只認做好的地點（only／has；game.js known、ui_world.js、ui_dyn.js 來問）。
  *   人不在做好的區裡（舊存檔、被押去別處）就不限制，免得卡在走不回來的地方。
- * ・開關：預設開；?iso=0 這次不開、?iso=1 這次開。圖載不到 → 交回原本那一套（立體場景／像素畫面），世界地圖也不限制。
+ * ・城鎮只有這一套（mumi 2026-12-06：平面街景拿掉，沒有開關）。圖還在載（或載不到）時街上只留空白底（.isowait），不先畫別的畫面。
+ *   只有網址帶 ?art=3（含 ?art=3e；立體場景那一套的開發對照網址，玩家不會帶）讓給立體場景。
  * 測試用：SHL_ISO.state()。 */
 'use strict';
 
 (function () {
   const LOC = window.SHL_LOCAL, DATA = window.SHL_ISO_DATA, FOLK = DATA && DATA.folk;   // FOLK＝居民的小圖表（js/iso_folk.js，產生檔）
   if (!LOC || !DATA || !FOLK) return;
-  const qs = location.search, qv = /[?&]iso=([01])/.exec(qs);
-  // shortcut: 自動化測試（navigator.webdriver）沒指定時不開——跟 js/stage3d.js 同一個理由：既有的 e2e 驗的是原本的畫面和整張世界地圖。要驗這一套帶 ?iso=1；哪天全套改驗這一套再拿掉。
-  const WANT = qv ? qv[1] === '1' : !navigator.webdriver && !/[?&]art=3e/.test(qs);   // ?art=3e＝立體場景那一套（對照用）：沒指定 iso=1 就讓給它
+  const qs = location.search;
+  const WANT = !/[?&]art=3/.test(qs);   // ?art=3／?art=3e＝立體場景那一套（開發對照用）：讓給它
   const FX = !/[?&]fx=0/.test(qs) && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const K = () => window.SHL && window.SHL._k, SITES = () => window.SHL_SITES, TRIP = () => window.SHL_TRIP, D = () => window.SHL_DATA;
   const VW = 796, FW = FOLK.w, FH = FOLK.h, SPEED = 7, RUN = 5;   // 人物一格 40×58（img/iso/folk.png，原尺寸不放大）；走到門口那種演出每秒 7 格；自己走（WASD、點空地）每秒 5 格
@@ -114,8 +114,7 @@
   const IMG = {}, DEP = {}, INS = {};   // IMG['huiyao|day']＝{ im, ok }；DEP.huiyao＝Uint16Array；INS['huiyao|smithy|day']＝{ im, ok }、INS['huiyao|smithy']＝{ d }（室內的深度；65535＝照底圖）
   const wake = () => { const k = K(); if (k && (CUR || cfgOf(k.S))) k.emit(); };
   const pixels = (im) => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); return g.getImageData(0, 0, c.width, c.height).data; };
-  let failed = false;
-  function fail(what) { if (failed) return; failed = true; if (window.console) console.warn('[斜視角場景] 載不到 ' + what + '，退回原本的畫面'); teardown(); const k = K(); if (k) k.emit(); }
+  const fail = (what) => { if (window.console) console.warn('[斜視角場景] 載不到 ' + what); };   // 不退回別的畫面：街上一直是空白底
   function img(A, ph) {
     const key = A.a + '|' + ph; if (IMG[key]) return IMG[key];
     const o = IMG[key] = { im: new Image(), ok: false };
@@ -211,7 +210,7 @@
   // ---------- 這一幕 ----------
   let CUR = null, STG = null, PC = null, PAN = [0, 0], WALK = null, SEEN, raf = 0, PASS = false;
   function cfgOf(S) {
-    if (!WANT || failed || !S) return null;
+    if (!WANT || !S) return null;
     const town = S.scene === 'town', wild = S.scene === 'wild';
     if (!town && !wild) return null;
     const T = SITES(), a = T && T.areaOf ? T.areaOf(S.loc) : S.loc, A = AREA[a];
@@ -658,7 +657,8 @@
     const A = C.A, ph = phaseOf(S), el = root.querySelector(C.I ? '.bpbody[data-sub=home]' : C.town ? '.plan' : '.wildscene');   // 建築裡只墊首頁（工作台、行會／官府子頁蓋著時首頁是空的）
     C.roam = !!C.I && !!(A.D.inwalk && A.D.inwalk[C.I[0]]);   // UI-D：屋裡走得進去就一直自己走（點掌櫃＝圖示環，不再攤開面板首頁）
     const have = img(A, ph).ok ? ph : STG && STG.ph && img(A, STG.ph).ok ? STG.ph : img(A, 'day').ok ? 'day' : '';
-    if (!el || !have || !depth(A) || (C.I && !(pin(A, C.I[0], have).ok && pdep(A, C.I[0])))) { teardown(); return ORIG.after(root, S); }   // 還在載：先照原本的畫面
+    if (el && !C.I && (!have || !depth(A))) { teardown(); ORIG.after(root, { scene: '-' }); el.classList.add('lci', 'isowait'); return; }   // 街上的圖還在載：只留空白底（不先畫平面圖、立體場景）
+    if (!el || !have || !depth(A) || (C.I && !(pin(A, C.I[0], have).ok && pdep(A, C.I[0])))) { teardown(); return ORIG.after(root, S); }   // 室內圖還在載：先照建築面板
     const mo = A.morning, mk = mkTime(A, S) && have !== 'night' && !!(A.D.inside && A.D.inside[mo.key]) && pin(A, mo.key, have).ok && !!pdep(A, mo.key);   // 早市：時段到了、圖也到了才擺（沒有夜裡那一張：清晨的底圖還沒載到、暫時用夜景時先不擺）
     A.mk = mk;
     if (C.town) Object.keys(A.inside).forEach((b) => { pin(A, A.inside[b][0], have); pdep(A, A.inside[b][0]); });   // 人在街上：先把室內載好
@@ -712,9 +712,11 @@
   LOC.on = (S) => !!cfgOf(S) || ORIG.on(S);
   LOC.walking = () => !!WALK || ORIG.walking();
 
-  const on = () => WANT && !failed;
-  // 現在要不要只留做好的地點：這一套開著、而且人就在做好的區裡
-  const only = () => { const G = window.SHL, S = G && G.state; return on() && !!S && !!ALLOW[S.loc]; };
+  const on = () => WANT;
+  // only＝世界地圖要不要只留做好的地點：這一套開著、而且人就在做好的區裡
+  const here = () => { const G = window.SHL, S = G && G.state; return on() && !!S && !!ALLOW[S.loc]; };   // 人在做好的區裡
+  // shortcut: 自動化測試（navigator.webdriver）的世界地圖照舊不限制——既有的 e2e 規則測試（路線、地點…）要整張地圖。只管地圖；街景不看這個（平面街景已拿掉）
+  const only = () => !navigator.webdriver && here();
   window.SHL_ISO = {
     on, only, has: (id) => !!ALLOW[id],
     dist: (el) => (el && el._iso && PC && CUR && CUR.C.town ? Math.hypot(el._iso.c - PC.p[0], el._iso.r - PC.p[1]) : 0),   // 街上一個人離主角幾格（UI-D 泡泡距離、畫面外指標的步數；js/ui_bubs.js）
@@ -723,7 +725,7 @@
     walkable: (S) => { const C = cfgOf(S); return !!C && !!C.I && !!(C.A.D.inwalk && C.A.D.inwalk[C.I[0]]) && !inBad(C.A, C.I[0]); },   // 室內圖載不到：當作走不進去（照沒掌櫃／有掌櫃的面板）
     // 現在擺在街上的攤子（js/ui.js sceneStreet、planBoxes 來問）：這一套開著、人在那個鎮上、營業時間內。
     // 併進鎮上的小地點的建築也從這裡給（一直都在）
-    stalls: (S) => { const A = AREA[S.loc]; return only() && A ? Object.keys(A.stalls || {}).filter((b) => window.SHL.isOpen(b, S.t)).concat(Object.values(A.join || {}).flat()) : []; },
+    stalls: (S) => { const A = AREA[S.loc]; return here() && A ? Object.keys(A.stalls || {}).filter((b) => window.SHL.isOpen(b, S.t)).concat(Object.values(A.join || {}).flat()) : []; },
     // 世界地圖不列：沒做好的地點；併進鎮上的小地點（人正站在裡面的舊存檔除外）
     mini,
     hides: (id) => only() && (!ALLOW[id] || (!!JOIN[id] && window.SHL.state.loc !== id)), walking: () => !!WALK,
