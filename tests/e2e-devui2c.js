@@ -223,9 +223,9 @@ async function open(browser, base, qs, fx) {
   const tk0 = await ev(page, `return S.talk.np_baizhu || 0;`);
   await page.keyboard.press('1'); await page.keyboard.press('1');
   const tk1 = await ev(page, `return S.talk.np_baizhu;`);
-  for (let i = 0; i < 3; i++) await page.keyboard.press('Escape');
+  for (let i = 0; i < 4; i++) await page.keyboard.press('Escape');   // 2026-12-06 斜視角：屋裡才是首頁，環也要 Esc 收起，多按一下才回街上
   const k2 = await ev(page, `return { tab: S.townTab, ring: !!q('ring') };`);
-  check('[鍵盤] 1＝對話、1＝閒聊；Esc 收泡泡、退回第一層、再 Esc 回街上', tk1 === tk0 + 1 && !k2.tab && !k2.ring, { tk0, tk1, k2 });
+  check('[鍵盤] 1＝對話、1＝閒聊；Esc 收泡泡、退回第一層、收起環（斜視角的屋裡）、再 Esc 回街上', tk1 === tk0 + 1 && !k2.tab && !k2.ring, { tk0, tk1, k2 });
   check('[鍵盤] 環的焦點在第一項（對話）', k1.focus === 'ring-talk', k1);
 
   // ================= 人情卡、門路回話搬走後還點得到 =================
