@@ -47,7 +47,7 @@ const dyn = (page, kind, near, o, hour) => page.evaluate(([kind, near, o, hour])
   S.loc = s.near; if (o.view) { S.scene = o.view; DY.X().at = null; } else { DY.X().at = s.id; S.scene = 'dynsite'; } S.townTab = null; S.event = null; S.combat = null; S.street = null; G._k.emit();
   return s.id;
 }, [kind, near, o || {}, hour]);
-const sig = (page) => page.evaluate(() => { const S = window.SHL.state; return JSON.stringify([S.loc, S.scene, S.townTab, S.t, S.silver, S.pack, S.dyn && S.dyn.sites, S.combat ? S.combat.enemies.map((e) => e.id || e.k || e.name) : null, S.log.slice(-4).map((l) => l.text)]); });
+const sig = (page) => page.evaluate(() => { const S = window.SHL.state; return JSON.stringify([S.loc, S.scene, S.townTab, S.t, S.silver, S.pack, S.dyn && S.dyn.sites, S.combat ? S.combat.enemies.map((e) => e.id || e.k || e.name) : null, S.log.filter((l) => !/^(WASD 或點空地走動|點建築進去辦事)/.test(l.text)).slice(-4).map((l) => l.text)]); });   // 開場的操作說明看斜視角開不開（?art=3 讓給立體場景），不比
 const ids = (page, sel) => page.evaluate((sel) => Array.from(document.querySelectorAll(sel)).map((e) => e.getAttribute('data-testid')).sort(), sel);
 const fire = (page, tid) => page.evaluate((tid) => { const e = document.querySelector('[data-testid="' + tid + '"]'); if (!e) return false; e.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window })); return true; }, tid);
 const frames = (page, ms) => page.evaluate((ms) => new Promise((res) => { const fr = []; let last = performance.now(); const t0 = last; const f = (t) => { fr.push(t - last); last = t; if (t - t0 > ms) return res(fr.slice(3)); requestAnimationFrame(f); }; requestAnimationFrame(f); }), ms);

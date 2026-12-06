@@ -42,7 +42,7 @@ async function open(page, url) { await page.goto(url); await page.waitForSelecto
 // 量功能的頁：不做開場的「太慢就降級／退回」（機器忙時會誤退回；效能另外在第 5 節量，那一頁照常）
 const noProbe = (page) => page.addInitScript(() => { let v; Object.defineProperty(window, 'SHL_STAGE3D', { configurable: true, get: () => v, set: (x) => { x.probe = () => {}; v = x; } }); });
 // 結算後的狀態（比規則用）
-const snap = (page) => page.evaluate(() => { const S = window.SHL.state, ns = window.SHL.nodeState(S.loc); return JSON.stringify({ t: S.t, hp: S.hp, fat: S.fat, food: S.food, cold: S.cold, silver: S.silver, pack: S.pack, pts: ns.pts, fire: S.fire, fu: S.fireUntil, scene: S.scene, loc: S.loc, ov: S.overlay, log: S.log.slice(-4).map((l) => l.text) }); });
+const snap = (page) => page.evaluate(() => { const S = window.SHL.state, ns = window.SHL.nodeState(S.loc); return JSON.stringify({ t: S.t, hp: S.hp, fat: S.fat, food: S.food, cold: S.cold, silver: S.silver, pack: S.pack, pts: ns.pts, fire: S.fire, fu: S.fireUntil, scene: S.scene, loc: S.loc, ov: S.overlay, log: S.log.filter((l) => !/^(WASD 或點空地走動|點建築進去辦事)/.test(l.text)).slice(-4).map((l) => l.text) }); });   // 開場的操作說明看斜視角開不開（?art=3 讓給立體場景），不比
 const box = (page, sel) => page.evaluate((sel) => { const e = document.querySelector(sel); if (!e) return null; const p = e.closest('.lc3') || e.parentNode, r = e.getBoundingClientRect(), pr = p.getBoundingClientRect(); return { x: Math.round(r.left - pr.left), y: Math.round(r.top - pr.top), w: Math.round(r.width), h: Math.round(r.height), cx: r.left + r.width / 2, cy: r.top + r.height / 2 }; }, sel);
 const hit = (page) => page.evaluate(() => window.SHL_LOCAL3D._hit.state());
 // 畫布上一塊（場景座標）的平均亮度
