@@ -96,7 +96,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
     const p = H('np_baizhu'); const f1 = rl(p).fam;
     const d0 = day(); for (let d = d0 + 1; d <= d0 + 7; d++) { toDay(d, 10); town('huiyao', 'hy_apoth'); buy1(); }
     K.commit();
-    return { f1, f8: rl(p).fam, tier: rl(p).tier, who: document.querySelector('[data-testid=ring-fam]').title, pm: pm('hy_apoth'), met: p.met };`);
+    return { f1, f8: rl(p).fam, tier: rl(p).tier, who: (window.SHL_TALK.open(), K.commit(), document.querySelector('[data-testid=ring-fam]')).title /* 斜視角屋裡：掌櫃的環要走到他旁邊按 E 才開 */, pm: pm('hy_apoth'), met: p.met };`);
   check('[驗收 2] 同一天進藥鋪兩次、各買一次，藥師熟識只 +2（見面 1、交易 1）', a2.f1 === 2, a2);
   check('[驗收 2] 連 8 天 → 熟人；交情塊寫「熟人」（UI-D：建築頭名牌拿掉，改看掌櫃圖示環的交情塊 hover）；藥鋪買價 ×0.97', a2.f8 >= 15 && a2.tier === 'known' && /交情 熟人/.test(a2.who) && r3(a2.pm) === 0.97, a2);
   await shot(page, 'devnpcb-01-known-plate.png');
@@ -243,7 +243,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   // ================= [驗收 22] 畫面：人情簿、名牌的仇、借宿按鈕 =================
   await ui(page, `toDay(day(), 12); const a = H('np_shigan'); setRl(a, 32, 2, 0, C.FLAG.master); setRl(H('np_liu'), 18, 1); setRl(H('np_qian'), 0, 0, 3); setRl(H('np_zhou'), 9, -1);
     town('huiyao', 'hy_market')`);
-  const w22 = await ev(page, `return document.querySelector('[data-testid=ring-fam]').title;`); // UI-D：建築頭名牌拿掉，仇檔寫在掌櫃圖示環交情塊的 hover
+  const w22 = await ev(page, `return (window.SHL_TALK.open(), K.commit(), document.querySelector('[data-testid=ring-fam]')).title /* 斜視角屋裡：掌櫃的環要走到他旁邊按 E 才開 */;`); // UI-D：建築頭名牌拿掉，仇檔寫在掌櫃圖示環交情塊的 hover
   check('[驗收 22] 結怨的掌櫃交情塊寫「結怨」', /仇 結怨/.test(w22), w22);
   await shot(page, 'devnpcb-02-feud-plate.png');
   await ui(page, `town('huiyao', 'hy_inn')`);

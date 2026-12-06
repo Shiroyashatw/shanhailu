@@ -58,7 +58,7 @@ const PRE = 'const G = window.SHL, N = window.SHL_NPC, T = N._t, D = window.SHL_
   + 'const keep = () => { S.food = 100; S.fat = 0; S.cold = 0; S.hp = G.maxHp(); };'
   + 'const adv = (h) => { const end = S.t + Math.round(h * 60); while (S.t < end) { keep(); G._debug.passTime(Math.min(6, (end - S.t) / 60)); } keep(); };'
   + 'const toDay = (d, hh) => { const t = (d - 1) * 1440 + (hh === undefined ? 10 : hh) * 60; if (t > S.t) adv((t - S.t) / 60); };'
-  + 'const town = (loc, tab) => { S.overlay = null; K.enterNode(loc); if (tab) G.setTab(tab); };'
+  + 'const town = (loc, tab) => { S.overlay = null; K.enterNode(loc); if (tab) { G.setTab(tab); if (window.SHL_ISO && window.SHL_ISO.on()) window.SHL_TALK.open(); } };' // 2026-12-06：斜視角的屋裡要走到掌櫃（沒掌櫃的到那位跟前）按 E 才開環，這裡直接開（＝舊面板一進門就開、小面板的「說話」）
   + 'const day = () => G.dayOf(S.t);'
   + 'const P = () => T.people();'
   + 'const H = (npc) => N.holderOf(npc);'
@@ -107,14 +107,15 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
 
   // ================= [驗收 2] 實體化與種子重現 =================
   await fresh();
-  const a2a = await ev(page, `const before = Object.values(P()).filter((p) => p.status === 'res').length;
+  const a2a = await ev(page, `const before = Object.values(P()).filter((p) => p.status === 'res').length, hy = Object.values(P()).filter((p) => p.status === 'res' && p.town === 'huiyao').length;
     const seats = Object.keys(D.SEATS).filter((id) => !D.SEATS[id].fixed).map((id) => full(P()[seatSt(id).p]));
     town('duyin'); const sc = T.np().scene;
     const res = sc.pids.map((id) => { const p = P()[id]; return [p.k, full(p), p.face, p.traits.join(), p.born]; });
     K.commit();
     const raw = JSON.parse(localStorage.getItem(G.SAVE_KEY + '.people'));
-    return { before, seats, res, inSave: raw.list.filter((o) => o.st === 2).length, lat: T.latCount('duyin'), core: !JSON.parse(localStorage.getItem(G.SAVE_KEY)).state.world.people };`);
-  check('[驗收 2] 開局只有在任者實體化（居民 0 人在存檔）；進渡陰關放路人才從 latent 取序號寫進存檔', a2a.before === 0 && a2a.res.length > 0 && a2a.inSave === a2a.res.length && a2a.core, { before: a2a.before, walkers: a2a.res.length, inSave: a2a.inSave });
+    return { before, hy, seats, res, inSave: raw.list.filter((o) => o.st === 2).length, lat: T.latCount('duyin'), core: !JSON.parse(localStorage.getItem(G.SAVE_KEY)).state.world.people };`);
+  // 2026-12-06 鎮上只有斜視角：開局灰窯鎮的斜視角街上就有巡邏兵、早市的人（js/folk.js pickRes 照 materialize 補），開局的居民只會是灰窯鎮這幾個
+  check('[驗收 2] 開局只有在任者＋灰窯鎮斜視角街上的人（巡邏、早市）實體化；進渡陰關放路人才從 latent 取序號寫進存檔', a2a.before === a2a.hy && a2a.res.length > 0 && a2a.inSave === a2a.before + a2a.res.length && a2a.core, { before: a2a.before, hy: a2a.hy, walkers: a2a.res.length, inSave: a2a.inSave });
   await fresh();
   const a2b = await ev(page, `const seats = Object.keys(D.SEATS).filter((id) => !D.SEATS[id].fixed).map((id) => full(P()[seatSt(id).p]));
     town('duyin'); const sc = T.np().scene; return { seats, res: sc.pids.map((id) => { const p = P()[id]; return [p.k, full(p), p.face, p.traits.join(), p.born]; }) };`);

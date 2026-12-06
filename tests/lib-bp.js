@@ -60,7 +60,9 @@ async function trade(page, tid) {
   return to;
 }
 const reach = (page, tid) => page.evaluate(REACH + '(' + JSON.stringify([tid, hintOf(tid)]) + ')').catch((e) => (/context|navigat|Target|closed/i.test(String(e)) ? null : Promise.reject(e))); // 換頁中（goto 還沒載完）就當不用走；其他錯照丟
-async function tap(page, tid, opt) { if (await door(page, tid)) return; await reach(page, tid); return page.click('[data-testid="' + tid + '"]', opt); }
+// 點買賣視窗那一顆（大筆的「再按一次成交」照按）；不是店的鈕回 false
+async function viaTrade(page, tid, click) { const t = await trade(page, tid); if (!t) return false; await click('[data-testid="' + t + '"]'); if (await page.$('.tw-deal.armed')) await click('[data-testid="' + t + '"]'); return true; }
+async function tap(page, tid, opt) { if ((await door(page, tid)) || (await viaTrade(page, tid, (sel) => page.click(sel, opt)))) return; await reach(page, tid); return page.click('[data-testid="' + tid + '"]', opt); }
 const enter = (page, bid, sub) => page.evaluate(([bid, sub]) => {
   const G = window.SHL; if (G.state.townTab !== bid) { G.setTab(null); G.setTab(bid); }
   if (sub) window.SHL_BP.go(sub); return G.state.townTab;
@@ -85,7 +87,8 @@ function patch(page) {
       const m = typeof sel === 'string' && TID.exec(sel);
       if (m && fn === 'click') {
         if (m[1] === 'btn-street') await page.evaluate(() => { if (window.SHL.state.overlay === 'trade') window.SHL_TRADE.close(true); });   // 買賣視窗蓋著「回街上」：先關掉（玩家按 ✕）
-        if (await door(page, m[1])) return; const t = await trade(page, m[1]); if (t) { await orig('[data-testid="' + t + '"]', ...rest); if (await page.$('.tw-deal.armed')) await orig('[data-testid="' + t + '"]', ...rest); return; } }   // 大筆的「再按一次成交」照按
+        if ((await door(page, m[1])) || (await viaTrade(page, m[1], (sel) => orig(sel, ...rest)))) return;
+      }
       if (m) await reach(page, m[1]); return orig(sel, ...rest);
     };
   }
