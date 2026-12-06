@@ -1,0 +1,849 @@
+{
+ "palette: body in H20 25 + 2 NEW": {
+  "pass": true,
+  "detail": {
+   "n": 18,
+   "outside": [],
+   "NEW used": [
+    "#a1332e",
+    "#c99a4a"
+   ]
+  }
+ },
+ "palette: no cold blue-black anywhere": {
+  "pass": true,
+  "detail": "banned set checked on body + both composites"
+ },
+ "palette: face A colours in H20": {
+  "pass": true,
+  "detail": {
+   "colours": [
+    "#0d0c0a",
+    "#27241f",
+    "#4f2a17",
+    "#be7d5b"
+   ],
+   "outside": []
+  }
+ },
+ "palette: face B colours in H20": {
+  "pass": true,
+  "detail": {
+   "colours": [
+    "#0d0c0a",
+    "#27241f",
+    "#4f2a17",
+    "#865439",
+    "#be7d5b"
+   ],
+   "outside": []
+  }
+ },
+ "palette: hair_front greyscale on levels 13/55/90/127/168": {
+  "pass": true,
+  "detail": {
+   "levels": [
+    13,
+    90,
+    127,
+    168
+   ]
+  }
+ },
+ "palette: hair_back greyscale on levels 13/55/90/127/168": {
+  "pass": true,
+  "detail": {
+   "levels": [
+    13,
+    55,
+    90,
+    127,
+    168
+   ]
+  }
+ },
+ "palette: tinted hair = multiply rule, warm (R>G>B), near an H20 brown": {
+  "pass": true,
+  "detail": {
+   "C": "#4d2c1b",
+   "levels": [
+    {
+     "g": 55,
+     "out": "#21130c",
+     "dist_to_nearest_H20_brown": 8.6,
+     "warm": true
+    },
+    {
+     "g": 90,
+     "out": "#371f13",
+     "dist_to_nearest_H20_brown": 8.8,
+     "warm": true
+    },
+    {
+     "g": 127,
+     "out": "#4d2c1b",
+     "dist_to_nearest_H20_brown": 4.9,
+     "warm": true
+    },
+    {
+     "g": 168,
+     "out": "#663a24",
+     "dist_to_nearest_H20_brown": 8.1,
+     "warm": true
+    }
+   ],
+   "outline": "#0d0c0a"
+  }
+ },
+ "palette: tinted sheets contain only the 4 tint colours + outline": {
+  "pass": true,
+  "detail": [
+   "#0d0c0a",
+   "#21130c",
+   "#371f13",
+   "#4d2c1b",
+   "#663a24"
+  ]
+ },
+ "palette: composite A = body \u222a face \u222a tinted hair only": {
+  "pass": true,
+  "detail": {
+   "n": 23,
+   "outside_palette_and_tint": []
+  }
+ },
+ "palette: composite B = body \u222a face \u222a tinted hair only": {
+  "pass": true,
+  "detail": {
+   "n": 23,
+   "outside_palette_and_tint": []
+  }
+ },
+ "no stray AA: alpha only 0/255 in every sheet": {
+  "pass": true,
+  "detail": {
+   "body": [
+    0,
+    255
+   ],
+   "hair_front": [
+    0,
+    255
+   ],
+   "hair_back": [
+    0,
+    255
+   ],
+   "hair_front_tinted": [
+    0,
+    255
+   ],
+   "hair_back_tinted": [
+    0,
+    255
+   ],
+   "blank": [
+    0,
+    255
+   ],
+   "face_A": [
+    0,
+    255
+   ],
+   "face_B": [
+    0,
+    255
+   ],
+   "comp_A": [
+    0,
+    255
+   ],
+   "comp_B": [
+    0,
+    255
+   ]
+  }
+ },
+ "no stray AA: transparent pixels carry no colour leak": {
+  "pass": true,
+  "detail": "RGB of alpha-0 pixels all zero"
+ },
+ "@8x files are exact nearest-neighbour 8x of the native sheets": {
+  "pass": true,
+  "detail": "4 files byte-compared via np.kron"
+ },
+ "cell alignment: every sheet is 280x224 (7x4 cells of 40x56), same grid as run1": {
+  "pass": true,
+  "detail": "frames.json layout rows S,W,E,N / cols stand,walk0..5"
+ },
+ "cell alignment: no opaque pixel on any cell border (nothing clipped/bleeding)": {
+  "pass": true,
+  "detail": "clean"
+ },
+ "foot anchor: frames.json foot_anchor is (20,52) in all 28 frames": {
+  "pass": true,
+  "detail": "28/28"
+ },
+ "foot anchor: lowest opaque body row <= 52 in all 28 cells": {
+  "pass": true,
+  "detail": {
+   "lowest_row_by_direction": {
+    "S": [
+     51
+    ],
+    "W": [
+     52
+    ],
+    "E": [
+     52
+    ],
+    "N": [
+     51
+    ]
+   },
+   "note": "S and N stop at 51, W and E at 52 (hem shape); constant across stand/walk0..5 inside each direction"
+  }
+ },
+ "foot anchor: lowest row constant across the 7 frames of each direction": {
+  "pass": true,
+  "detail": {
+   "S": [
+    51
+   ],
+   "W": [
+    52
+   ],
+   "E": [
+    52
+   ],
+   "N": [
+    51
+   ]
+  }
+ },
+ "frames_A": [
+  {
+   "frame": "S-stand",
+   "face_px": 17,
+   "patch_px": 0,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 172
+  },
+  {
+   "frame": "S-walk0",
+   "face_px": 17,
+   "patch_px": 0,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 170
+  },
+  {
+   "frame": "S-walk1",
+   "face_px": 17,
+   "patch_px": 0,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 168
+  },
+  {
+   "frame": "S-walk2",
+   "face_px": 17,
+   "patch_px": 0,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 168
+  },
+  {
+   "frame": "S-walk3",
+   "face_px": 17,
+   "patch_px": 0,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 170
+  },
+  {
+   "frame": "S-walk4",
+   "face_px": 17,
+   "patch_px": 0,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 168
+  },
+  {
+   "frame": "S-walk5",
+   "face_px": 17,
+   "patch_px": 0,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 168
+  },
+  {
+   "frame": "W-stand",
+   "face_px": 4,
+   "patch_px": 0,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 93
+  },
+  {
+   "frame": "W-walk0",
+   "face_px": 4,
+   "patch_px": 0,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 85
+  },
+  {
+   "frame": "W-walk1",
+   "face_px": 4,
+   "patch_px": 0,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 95
+  },
+  {
+   "frame": "W-walk2",
+   "face_px": 4,
+   "patch_px": 0,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 95
+  },
+  {
+   "frame": "W-walk3",
+   "face_px": 4,
+   "patch_px": 0,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 85
+  },
+  {
+   "frame": "W-walk4",
+   "face_px": 4,
+   "patch_px": 0,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 81
+  },
+  {
+   "frame": "W-walk5",
+   "face_px": 4,
+   "patch_px": 0,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 81
+  },
+  {
+   "frame": "E-stand",
+   "face_px": 43,
+   "patch_px": 43,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 83
+  },
+  {
+   "frame": "E-walk0",
+   "face_px": 47,
+   "patch_px": 47,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 85
+  },
+  {
+   "frame": "E-walk1",
+   "face_px": 42,
+   "patch_px": 42,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 81
+  },
+  {
+   "frame": "E-walk2",
+   "face_px": 42,
+   "patch_px": 42,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 81
+  },
+  {
+   "frame": "E-walk3",
+   "face_px": 47,
+   "patch_px": 47,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 85
+  },
+  {
+   "frame": "E-walk4",
+   "face_px": 54,
+   "patch_px": 54,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 95
+  },
+  {
+   "frame": "E-walk5",
+   "face_px": 54,
+   "patch_px": 54,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 95
+  },
+  {
+   "frame": "N-stand",
+   "face_px": 0,
+   "patch_px": 0,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 23
+  },
+  {
+   "frame": "N-walk0",
+   "face_px": 0,
+   "patch_px": 0,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 20
+  },
+  {
+   "frame": "N-walk1",
+   "face_px": 0,
+   "patch_px": 0,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 22
+  },
+  {
+   "frame": "N-walk2",
+   "face_px": 0,
+   "patch_px": 0,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 22
+  },
+  {
+   "frame": "N-walk3",
+   "face_px": 0,
+   "patch_px": 0,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 20
+  },
+  {
+   "frame": "N-walk4",
+   "face_px": 0,
+   "patch_px": 0,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 22
+  },
+  {
+   "frame": "N-walk5",
+   "face_px": 0,
+   "patch_px": 0,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 22
+  }
+ ],
+ "face A: all face pixels inside face_window (0 outside)": {
+  "pass": true,
+  "detail": {
+   "outside_total": 0,
+   "art_px_clipped_total": 0
+  }
+ },
+ "face A: face pixels covered by hair = 0 in every frame": {
+  "pass": true,
+  "detail": {
+   "covered_total": 0,
+   "worst_frame": "S-stand"
+  }
+ },
+ "face A: N has no face; S/W/E all 21 frames have a face": {
+  "pass": true,
+  "detail": "N 0 px"
+ },
+ "eye_isolation_A": {
+  "eye_px": 84,
+  "eye_px_touching_outline_or_hair": 0
+ },
+ "face A: eye pixels not merged with outline/hair (all 4-neighbours skin or face)": {
+  "pass": true,
+  "detail": {
+   "eye_px": 84,
+   "touching": 0
+  }
+ },
+ "frames_B": [
+  {
+   "frame": "S-stand",
+   "face_px": 19,
+   "patch_px": 0,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 172
+  },
+  {
+   "frame": "S-walk0",
+   "face_px": 19,
+   "patch_px": 0,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 170
+  },
+  {
+   "frame": "S-walk1",
+   "face_px": 19,
+   "patch_px": 0,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 168
+  },
+  {
+   "frame": "S-walk2",
+   "face_px": 19,
+   "patch_px": 0,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 168
+  },
+  {
+   "frame": "S-walk3",
+   "face_px": 19,
+   "patch_px": 0,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 170
+  },
+  {
+   "frame": "S-walk4",
+   "face_px": 19,
+   "patch_px": 0,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 168
+  },
+  {
+   "frame": "S-walk5",
+   "face_px": 19,
+   "patch_px": 0,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 168
+  },
+  {
+   "frame": "W-stand",
+   "face_px": 7,
+   "patch_px": 0,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 93
+  },
+  {
+   "frame": "W-walk0",
+   "face_px": 7,
+   "patch_px": 0,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 85
+  },
+  {
+   "frame": "W-walk1",
+   "face_px": 7,
+   "patch_px": 0,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 95
+  },
+  {
+   "frame": "W-walk2",
+   "face_px": 7,
+   "patch_px": 0,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 95
+  },
+  {
+   "frame": "W-walk3",
+   "face_px": 7,
+   "patch_px": 0,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 85
+  },
+  {
+   "frame": "W-walk4",
+   "face_px": 7,
+   "patch_px": 0,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 81
+  },
+  {
+   "frame": "W-walk5",
+   "face_px": 7,
+   "patch_px": 0,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 81
+  },
+  {
+   "frame": "E-stand",
+   "face_px": 43,
+   "patch_px": 43,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 83
+  },
+  {
+   "frame": "E-walk0",
+   "face_px": 47,
+   "patch_px": 47,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 85
+  },
+  {
+   "frame": "E-walk1",
+   "face_px": 42,
+   "patch_px": 42,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 81
+  },
+  {
+   "frame": "E-walk2",
+   "face_px": 42,
+   "patch_px": 42,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 81
+  },
+  {
+   "frame": "E-walk3",
+   "face_px": 47,
+   "patch_px": 47,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 85
+  },
+  {
+   "frame": "E-walk4",
+   "face_px": 54,
+   "patch_px": 54,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 95
+  },
+  {
+   "frame": "E-walk5",
+   "face_px": 54,
+   "patch_px": 54,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 95
+  },
+  {
+   "frame": "N-stand",
+   "face_px": 0,
+   "patch_px": 0,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 23
+  },
+  {
+   "frame": "N-walk0",
+   "face_px": 0,
+   "patch_px": 0,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 20
+  },
+  {
+   "frame": "N-walk1",
+   "face_px": 0,
+   "patch_px": 0,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 22
+  },
+  {
+   "frame": "N-walk2",
+   "face_px": 0,
+   "patch_px": 0,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 22
+  },
+  {
+   "frame": "N-walk3",
+   "face_px": 0,
+   "patch_px": 0,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 20
+  },
+  {
+   "frame": "N-walk4",
+   "face_px": 0,
+   "patch_px": 0,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 22
+  },
+  {
+   "frame": "N-walk5",
+   "face_px": 0,
+   "patch_px": 0,
+   "art_clipped_by_window": 0,
+   "outside_window": 0,
+   "covered_by_hair": 0,
+   "window_px": 22
+  }
+ ],
+ "face B: all face pixels inside face_window (0 outside)": {
+  "pass": true,
+  "detail": {
+   "outside_total": 0,
+   "art_px_clipped_total": 0
+  }
+ },
+ "face B: face pixels covered by hair = 0 in every frame": {
+  "pass": true,
+  "detail": {
+   "covered_total": 0,
+   "worst_frame": "S-stand"
+  }
+ },
+ "face B: N has no face; S/W/E all 21 frames have a face": {
+  "pass": true,
+  "detail": "N 0 px"
+ },
+ "eye_isolation_B": {
+  "eye_px": 70,
+  "eye_px_touching_outline_or_hair": 0
+ },
+ "face B: eye pixels not merged with outline/hair (all 4-neighbours skin or face)": {
+  "pass": true,
+  "detail": {
+   "eye_px": 70,
+   "touching": 0
+  }
+ },
+ "E patch: tone #be7d5b (mid) inside window only, one step under W lit #cd9476": {
+  "pass": true,
+  "detail": {
+   "patch_px_per_E_frame": [
+    43,
+    47,
+    42,
+    42,
+    47,
+    54,
+    54
+   ]
+  }
+ },
+ "inputs": {
+  "run1 body/hair/frames used unchanged (no re-render)": true
+ },
+ "observations": {
+  "S: walk1 vs walk2 differing px (body+tinted hair)": 2,
+  "S: walk4 vs walk5 differing px": 2,
+  "S: walk0 vs walk3 differing px": 0,
+  "S: stand vs walk0 differing px": 129,
+  "W: walk1 vs walk2 differing px (body+tinted hair)": 0,
+  "W: walk4 vs walk5 differing px": 0,
+  "W: walk0 vs walk3 differing px": 3,
+  "W: stand vs walk0 differing px": 119,
+  "E: walk1 vs walk2 differing px (body+tinted hair)": 0,
+  "E: walk4 vs walk5 differing px": 2,
+  "E: walk0 vs walk3 differing px": 5,
+  "E: stand vs walk0 differing px": 124,
+  "N: walk1 vs walk2 differing px (body+tinted hair)": 4,
+  "N: walk4 vs walk5 differing px": 4,
+  "N: walk0 vs walk3 differing px": 3,
+  "N: stand vs walk0 differing px": 158,
+  "W real vs mirrored E: differing px per column (blank-face composite)": [
+   558,
+   550,
+   651,
+   651,
+   551,
+   588,
+   588
+  ],
+  "W real vs mirrored E: silhouette XOR px per column": [
+   96,
+   95,
+   148,
+   148,
+   97,
+   146,
+   146
+  ],
+  "skin-coloured body px in rows 44..52 (legs/feet) per direction, walk2": {
+   "S": 0,
+   "W": 5,
+   "E": 0,
+   "N": 0
+  }
+ }
+}
