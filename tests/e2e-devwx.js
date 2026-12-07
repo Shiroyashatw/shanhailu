@@ -657,7 +657,7 @@ const at = (d, hh, mm) => (d - 1) * 1440 + hh * 60 + (mm || 0);
   await shot(page, 'devwx-03-typhoon-omen-npc.png');
   await ui(() => { const G = window.SHL, S = G.state; S.t = 47 * 1440 + 15 * 60; S.loc = 'huiyao'; G.enterHere(); });
   const r4 = await page.evaluate(() => ({ warn: (document.querySelector('[data-testid=city-wxwarn]') || {}).textContent, shut: Array.from(document.querySelectorAll('[data-testid^=shut-]')).map((e) => e.getAttribute('data-testid').slice(5)).sort(), walkers: document.querySelectorAll('.walker.anon').length }));
-  check('5 畫面：颶風來襲的城鎮——警示條、店鋪 15:00 就打烊、街上沒有無名路人', /颶風來襲/.test(r4.warn || '') && JSON.stringify(r4.shut) === JSON.stringify(['gd12_0', 'hy_apoth', 'hy_board', 'hy_leather', 'hy_market', 'hy_smith']) && r4.walkers === 0, r4); // DEV-HUNT：多了皮匠鋪；2026-12-06 鎮上只有斜視角：棚戶小攤（gd12_0）併在灰窯街上，一樣打烊
+  check('5 畫面：颶風來襲的城鎮——警示條、店鋪 15:00 就打烊、街上沒有無名路人', /颶風來襲/.test(r4.warn || '') && JSON.stringify(r4.shut) === JSON.stringify(['hy_apoth', 'hy_board', 'hy_leather', 'hy_market', 'hy_smith']) && r4.walkers === 0, r4); // DEV-HUNT：多了皮匠鋪
   await shot(page, 'devwx-04-typhoon-town.png');
   await ui(() => { const G = window.SHL, S = G.state; S.t = 47 * 1440 + 11 * 60; S.loc = 'qingwu'; G._debug.addItem({ k: 'wood', n: 4 }); G._debug.addItem({ k: 'tinder', n: 1 }); G.enterHere(); G.lightFire(); });
   const r5 = await page.evaluate(() => ({ btn: (document.querySelector('[data-testid=light-block]') || {}).textContent, warn: (document.querySelector('[data-testid=wild-wxwarn]') || {}).textContent, log: document.querySelector('[data-testid=log]').textContent, cap: document.querySelector('[data-testid=wild-wind]').textContent }));

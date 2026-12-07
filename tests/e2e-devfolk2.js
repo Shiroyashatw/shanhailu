@@ -27,13 +27,12 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   await page.goto(base + '&fresh=1'); await page.waitForSelector('[data-testid=town]');
 
   // ---- 1：新局每一筆的名牌＝「頭銜　姓名」，姓名是系統產生的全名；同一個地點不重複 ----
-  // 2026-12-06 鎮上只有斜視角：早市三攤的攤主是斜視角自己登記的（js/ui_localiso.js AREA.stalls，名字寫死在攤子上），不是系統產生的居民，不算
-  const a1 = await ev(page, `const ISO = window.SHL_ISO ? Object.values(window.SHL_ISO._t.AREA).flatMap((a) => Object.keys(a.stalls || {})).map((b) => 'np_' + b) : [], bad = [], by = {};
-    Object.keys(D.NPCS).forEach((id) => { if (SKIP.includes(id) || ISO.includes(id)) return; const s = N.seatOf(id), p = N.holderOf(id);
+  const a1 = await ev(page, `const bad = [], by = {};
+    Object.keys(D.NPCS).forEach((id) => { if (SKIP.includes(id)) return; const s = N.seatOf(id), p = N.holderOf(id);
       if (!s || !p || !p.sur || !p.given || N.labelText(id) !== s.title + '　' + full(p)) { bad.push([id, N.labelText(id)]); return; }
       const k = s.place + '|' + full(p); by[k] = (by[k] || 0) + 1; });
     const dup = Object.keys(by).filter((k) => by[k] > 1);
-    return { n: Object.keys(D.NPCS).length - ISO.length, bad, dup, folk2: Object.keys(D.SEATS).filter((x) => D.SEATS[x].byJob).length, places: SKIP.slice(1).map((id) => [D.NPCS[id].name, N.seatOf(id), FO.who(id)]) };`);
+    return { n: Object.keys(D.NPCS).length, bad, dup, folk2: Object.keys(D.SEATS).filter((x) => D.SEATS[x].byJob).length, places: SKIP.slice(1).map((id) => [D.NPCS[id].name, N.seatOf(id), FO.who(id)]) };`);
   check('驗收1 D.NPCS 每一筆（撿骨師、烽台、小祠除外）的名牌都是「頭銜　姓名」，同一個地點姓名不重複', a1.n === 72 && a1.folk2 === 32 && !a1.bad.length && !a1.dup.length, a1);
   check('驗收1 烽台、小祠是地方：沒有職位、名稱照舊、不當成人（沒有性情、背包）', a1.places.every((x) => x[1] === null && x[2] === null) && a1.places[0][0] === '烽台' && a1.places[1][0] === '小祠', a1.places);
 

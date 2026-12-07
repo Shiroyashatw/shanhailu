@@ -1,15 +1,14 @@
-/* 《山海錄》DEV-ART2-d：赤石廢礦的地方場景（Node + Playwright，headless Chromium）。
- * 灰窯鎮那一區（拿平面圖當地面、從平面圖切建築立牌）跟平面街景一起拿掉了（mumi 2026-12-06：城鎮只走斜視角，斜視角另見 tests/e2e-devart4.js）；
- * 這裡只驗灰窯鎮現在是斜視角、沒有平面圖，以及地圖來回不殘留。
+/* 《山海錄》DEV-ART2-d：赤石廢礦與灰窯鎮的地方場景（Node + Playwright，headless Chromium）。
  * 用法：node tests/e2e-devart2d.js [--shots]
  *   --shots  另存給製作人看的截圖（1280×720、JPEG、每張 ≤250KB）至 docs/evidence/shots-devart2d-1130/
  * 涵蓋（SPEC-ART2 第 4 節地方場景、5.1–5.4、6.6、7.3–7.4、8.1–8.2；驗收 7、8、9、10）：
  *   赤石廢礦：舞台畫在野外畫面底下；5 個小地點（4＋本區）各一張立牌、依遠近排、越遠越小；spot-* 名牌立在立牌上、點得到、行為照舊（區內走動）；
  *     目前所在的那個亮、主角站在旁邊；採集點與營火排在那張立牌腳下；下方 act-* 照舊。
- *   灰窯鎮：街景是斜視角（沒有這一套的舞台、沒有平面圖）；站到門口按 E 進建築、回到街上照舊是斜視角。
+ *   灰窯鎮：7 棟建築＋鎮口＋井是從平面圖切出來的立牌；bld-* 可點區對到立牌、點了照樣進建築；街上有名字的人、路人照透視挪位，路人換成走路幀；
+ *     鎮外的棚戶、稅卡在舞台邊緣，點了是區內走動。可點的東西彼此不重疊、點中心點得到自己。
  *   區內走動（不帶 fx=0）：小人從原本的立牌走到新的立牌，長度照趕路公式、選單「快」減半、「不演」不播；點一下 100ms 內跳完；fx=0 不播；
  *     結算（時刻、體力、地點）跟 fx=0 一樣；走動途中沒有超過 50ms 的一幀（頭 3 幀除外）。
- *   時辰：夜裡整個舞台壓暗、燈有暖光；?art=0 退回原本的像素畫面（小地點列照舊、點了照樣走；灰窯鎮照樣是斜視角）；其他區與城鎮不動；console 0 error。 */
+ *   時辰：夜裡整個舞台壓暗、燈有暖光；?art=0 退回原本的像素畫面（小地點列照舊、點了照樣走）；其他區與城鎮不動；console 0 error。 */
 'use strict';
 const http = require('http');
 const fs = require('fs');
@@ -121,14 +120,32 @@ const walkOut = (page, maxMs) => page.evaluate((maxMs) => new Promise((res) => {
   check('起霧：霧烤成一層蓋在立牌上', /fog/.test(f1.key) && f1.depth >= 1, f1);
   await pg.evaluate(() => { window.SHL_TIME._force({}); window.SHL._k.emit(); });
 
-  // ===== 3. 灰窯鎮（fx=0）：街景只有斜視角（這一套的灰窯鎮立牌、平面圖都拿掉了） =====
-  await at(pg, 'huiyao', 10); await pg.waitForSelector('[data-testid=isostage]');
-  const t1 = await pg.evaluate(() => { const el = document.querySelector('[data-testid=town]'); return { local: window.SHL_LOCAL.state(), iso: !!el.querySelector('[data-testid=isostage]'), canvas: !!el.querySelector('[data-testid=stage]'), bg: /url/.test(getComputedStyle(el).backgroundImage), bld: Array.from(el.querySelectorAll('.bld')).filter((e) => e.getClientRects().length).length }; });
-  check('灰窯鎮：街景是斜視角（這一套沒有接手、沒有舞台畫布、沒有平面圖、建築不放可點框）', !t1.local && t1.iso && !t1.canvas && !t1.bg && t1.bld === 0, t1);
-  await pg.evaluate(() => { const T = window.SHL_ISO._t, t = T.near(true).find((x) => x.id === 'hy_inn'); T.place(t.to[0], t.to[1]); }); await pg.keyboard.press('e');
-  check('站到客棧門口按 E＝進建築', await pg.evaluate(() => window.SHL.state.townTab === 'hy_inn'));
+  // ===== 3. 灰窯鎮（fx=0） =====
+  await at(pg, 'huiyao', 10); await lcReady(pg);
+  const t1 = await pg.evaluate(() => {
+    const st = window.SHL_LOCAL.state(), el = document.querySelector('[data-testid=town]'), er = el.getBoundingClientRect(), B = window.SHL.place().buildings;
+    const box = (sel) => { const e = el.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left - er.left), y: Math.round(r.top - er.top), w: Math.round(r.width), h: Math.round(r.height) }; };
+    return { st, B, blds: B.concat(['gate']).map((b) => ({ id: b, dom: box('[data-testid="bld-' + b + '"]'), s: st.blds.find((q) => q.id === b) })), canvas: !!el.querySelector('[data-testid=stage]'), spots: Array.from(el.querySelectorAll('[data-testid^=spot-]')).map((e) => [e.dataset.v, Math.round(e.getBoundingClientRect().left - er.left)]) };
+  });
+  check('灰窯鎮：7 棟建築＋鎮口都有立牌（從平面圖切出來），另有井', t1.canvas && t1.B.length === 7 && t1.blds.every((o) => o.s && o.dom) && t1.st.built.indexOf('|true') > 0, t1.blds.map((o) => o.id));
+  check('bld-* 可點區對到建築立牌（外框 ±1px）', t1.blds.every((o) => Math.abs(o.dom.x - o.s.x) <= 1 && Math.abs(o.dom.y - o.s.y) <= 1 && Math.abs(o.dom.w - o.s.w) <= 1 && Math.abs(o.dom.h - o.s.h) <= 1), t1.blds.filter((o) => Math.abs(o.dom.x - o.s.x) > 1).slice(0, 3));
+  check('鎮外的棚戶、稅卡在舞台左右邊緣（名牌 spot-gd12 在左、spot-gd11 在右）', t1.spots.length === 3 && t1.spots.find((s) => s[0] === 'gd12')[1] < 120 && t1.spots.find((s) => s[0] === 'gd11')[1] > 640, t1.spots);
+  const k3 = await clickCheck(pg, '[data-testid=town] [data-testid^=bld-], [data-testid=town] [data-testid^=npc-], [data-testid=town] [data-testid^=spot-], [data-testid=town] [data-testid=btn-leave]');
+  const k3o = k3.over.filter((q) => q.join() !== 'bld-hy_leather,bld-gate');   // 平面圖上皮匠鋪與鎮口的外框原本就疊了一角
+  check('街上可點的東西（建築、鎮口、有名字的人、名牌、離開）點中心點得到自己、彼此不重疊（皮匠鋪與鎮口原本就疊一角）', k3.bad.length === 0 && k3o.length === 0 && k3.n >= 12, k3);
+  await pg.click('[data-testid=bld-hy_inn]');
+  check('點建築立牌＝進建築（跟現在一樣）', await pg.evaluate(() => window.SHL.state.townTab === 'hy_inn'));
   await pg.evaluate(() => window.SHL.setTab(null));
-  check('回到街上照舊是斜視角', await pg.evaluate(() => !!document.querySelector('[data-testid=town] [data-testid=isostage]') && !window.SHL_LOCAL.state()));
+  check('進了建築舞台拿下、回到街上再接回', await pg.evaluate(() => !!document.querySelector('[data-testid=town] [data-testid=stage]') && window.SHL_LOCAL.state().here === 'huiyao'));
+  await pg.click('[data-testid=spot-gd12]');
+  const e1 = await pg.evaluate(() => { const S = window.SHL.state, st = window.SHL_LOCAL.state(); return { loc: S.loc, scene: S.scene, view: st && st.view, here: st && st.here, canvas: !!document.querySelector('[data-testid=wild] [data-testid=stage]') }; });
+  check('點 spot-gd12＝區內走動到窯工棚戶；那裡是野外畫面、舞台照樣是灰窯鎮（鎮外一角）', e1.loc === 'gd12' && e1.scene === 'wild' && e1.view === 'edge' && e1.here === 'gd12' && e1.canvas, e1);
+  const k4 = await clickCheck(pg, '[data-testid=wild] [data-testid^=spot-], [data-testid=wild] .gpt, [data-testid=wild] > .bld');
+  check('鎮外一角：名牌、營火、棚戶的建築小牌子點得到自己、不重疊', k4.bad.length === 0 && k4.over.length === 0, k4);
+  await pg.click('[data-testid=spot-huiyao]');
+  const back = await pg.evaluate(() => { const S = window.SHL.state; return { loc: S.loc, scene: S.scene, log: S.log.slice(-2).map((l) => l.text) }; });
+  check('點 spot-huiyao 走回鎮上（到了可能遇上鎮民搭話）', back.loc === 'huiyao' && (back.scene === 'town' || back.scene === 'event'), back);
+  await pg.evaluate(() => { const S = window.SHL.state; S.event = null; S.scene = 'town'; window.SHL._k.emit(); });
 
   // ===== 4. 其他區、城鎮不動；地圖來回不殘留 =====
   const other = await pg.evaluate(() => {
@@ -138,15 +155,14 @@ const walkOut = (page, maxMs) => page.evaluate((maxMs) => new Promise((res) => {
     return out;
   });
   check('其他區與城鎮照舊畫面（驛站、腐骨沼、青霧藥林沒有地方場景）', Object.values(other).every((o) => !o.local && !o.lc && !o.canvas), other);
+  await lcReady(pg);
   await pg.evaluate(() => window.SHL.toMap()); await pg.waitForSelector('[data-testid=worldmap]');
   for (let i = 0; i < 200 && await pg.evaluate(() => window.SHL_WMAP_INK.busy()); i++) await pg.waitForTimeout(40);
   const m1 = await pg.evaluate(() => ({ canvasInMap: !!document.querySelector('.wmap [data-testid=stage]'), ground: window.SHL_STAGE.layer('ground').visible, tilt: window.SHL_STAGE.layer('tilt').children.length, stands: window.SHL_MAP_STAND.list().length }));
   check('打開輿圖：畫布接回輿圖、地方場景的地面與立牌拿掉、輿圖立牌回來', m1.canvasInMap && m1.ground && m1.tilt === 0 && m1.stands > 0, m1);
   await pg.evaluate(() => window.SHL.enterHere ? window.SHL.enterHere() : null);
-  await pg.evaluate(() => { const S = window.SHL.state; S.scene = 'town'; window.SHL._k.emit(); }); await pg.waitForSelector('[data-testid=town] [data-testid=isostage]');
-  const m2 = await pg.evaluate(() => ({ stands: window.SHL_MAP_STAND.list().length, stage: !!document.querySelector('[data-testid=town] [data-testid=stage]'), iso: !!document.querySelector('[data-testid=town] [data-testid=isostage]') }));
-  // 原本驗「輿圖立牌拿下」是這一套的灰窯鎮接手時做的（mountStage 收輿圖）；斜視角不碰輿圖的立牌清單，只要畫布不在鎮上
-  check('回到鎮上：舞台畫布不留在鎮上、街景是斜視角', !m2.stage && m2.iso, m2);
+  await pg.evaluate(() => { const S = window.SHL.state; S.scene = 'town'; window.SHL._k.emit(); }); await lcReady(pg);
+  check('回到鎮上：輿圖立牌拿下、地方場景接回', await pg.evaluate(() => window.SHL_MAP_STAND.list().length === 0 && !window.SHL_STAGE.layer('ground').visible && !!document.querySelector('[data-testid=town] [data-testid=stage]')));
   await pg.close();
 
   // ===== 5. 區內走動的小人（不帶 fx=0） =====
@@ -179,7 +195,15 @@ const walkOut = (page, maxMs) => page.evaluate((maxMs) => new Promise((res) => {
   await pf.click('[data-testid=spot-yk11]');
   check('選單「不演」：區內走動不播', await pf.evaluate(() => !window.SHL_LOCAL.walking() && !document.querySelector('[data-testid=walker-pc]') && window.SHL.state.loc === 'yk11'));
   await pf.evaluate(() => window.SHL_TRIP._t.setMode('full'));
+  // 鎮上→棚戶（鎮外一角的視角）、截一張走動途中
+  await at(pf, 'huiyao', 10); await lcReady(pf);
+  await pf.click('[data-testid=spot-gd12]');
+  const tw = await pf.evaluate(() => ({ walking: window.SHL_LOCAL.walking(), view: window.SHL_LOCAL.state().view }));
+  if (WANT_SHOTS) { await pf.waitForTimeout(500); await pf.mouse.move(1270, 715); }
   let midShot = null;
+  if (WANT_SHOTS) midShot = await pf.screenshot({ type: 'jpeg', quality: 82 });
+  await walkOut(pf);
+  check('鎮上點 spot-gd12：小人從鎮口走到鎮外的棚戶', tw.walking && tw.view === 'edge', tw);
   // 規則不動：同一個種子、同樣走兩步，fx=0 與否的結算一樣
   const rule = async (q) => {
     const p = await ctx.newPage(); watch(p); await open(p, base + q); await at(p, 'chishi', 10); await lcReady(p);
@@ -190,6 +214,19 @@ const walkOut = (page, maxMs) => page.evaluate((maxMs) => new Promise((res) => {
   check('規則不動：同一個種子走兩步，播不播小人結算都一樣（地點、時刻、疲累、生命、飽食）', JSON.stringify(r0) === JSON.stringify(r1), [r0, r1]);
   await pf.close();
 
+  // ===== 6. 街上路人（walk 開著）：照透視挪位、換走路幀 =====
+  const pw = await ctx.newPage(); watch(pw);
+  await open(pw, base.replace('&walk=0', '') + '&fx=0');
+  await lcReady(pw);
+  const wk = await pw.evaluate(() => new Promise((res) => {
+    const els = Array.from(document.querySelectorAll('.lc .walker')), pr = document.querySelector('[data-testid=town]').getBoundingClientRect();
+    const a = els.map((e) => [e.getBoundingClientRect().left, (e.querySelector('img.lw') || {}).src, e.getBoundingClientRect().top]);
+    const seen = els.map(() => new Set()); const iv = setInterval(() => els.forEach((e, i) => seen[i].add((e.querySelector('img.lw') || {}).src)), 60);
+    setTimeout(() => { clearInterval(iv); const b = els.map((e) => [e.getBoundingClientRect().left, (e.querySelector('img.lw') || {}).src, e.style.transform, e.getBoundingClientRect().top]); res({ n: els.length, img: els.every((e) => !!e.querySelector('img.lw')), moved: b.filter((q, i) => Math.abs(q[0] - a[i][0]) + Math.abs(q[3] - a[i][2]) > 2).length, frames: seen.filter((z) => z.size >= 2).length, scale: b.every((q) => /scale\(/.test(q[2])), inside: els.every((e) => { const r = e.getBoundingClientRect(); return r.left >= pr.left - 1 && r.right <= pr.right + 1 && r.top >= pr.top - 1 && r.bottom <= pr.bottom + 1; }), pxHidden: els.every((e) => !e.querySelector('.px') || getComputedStyle(e.querySelector('.px')).display === 'none') }); }, 1200);
+  }));
+  check('街上路人（' + wk.n + ' 個）換成走路幀、照透視縮放，照樣在走、在鎮裡', wk.n >= 5 && wk.img && wk.pxHidden && wk.scale && wk.moved >= wk.n - 1 && wk.frames >= 3 && wk.inside, wk);
+  await pw.close();
+
   // ===== 7. ?art=0：退回原本的像素畫面 =====
   const pa = await ctx.newPage(); watch(pa);
   await open(pa, base + '&fx=0&art=0');
@@ -199,9 +236,7 @@ const walkOut = (page, maxMs) => page.evaluate((maxMs) => new Promise((res) => {
   await pa.click('[data-testid=spot-yk08]');
   check('?art=0：點 spot-yk08 照樣區內走動', await pa.evaluate(() => window.SHL.state.loc === 'yk08'));
   await at(pa, 'huiyao', 10);
-  await pa.waitForSelector('[data-testid=isostage]');
-  const a1 = await pa.evaluate(() => ({ bg: getComputedStyle(document.querySelector('[data-testid=town]')).backgroundImage.slice(0, 30), local: !!document.querySelector('[data-testid=local]'), iso: !!document.querySelector('[data-testid=isostage]') }));
-  check('?art=0：灰窯鎮照樣是斜視角（沒有平面圖）', !/url/.test(a1.bg) && a1.iso, a1);
+  check('?art=0：灰窯鎮照舊是平面圖', await pa.evaluate(() => /url/.test(getComputedStyle(document.querySelector('[data-testid=town]')).backgroundImage) && !document.querySelector('[data-testid=local]')));
   let a0Shot = null;
   if (WANT_SHOTS) { await at(pa, 'chishi', 10); await pa.mouse.move(1270, 715); a0Shot = await pa.screenshot({ type: 'jpeg', quality: 82 }); }
   await pa.close();
@@ -223,7 +258,9 @@ const walkOut = (page, maxMs) => page.evaluate((maxMs) => new Promise((res) => {
     const shot = async (f) => { await p.mouse.move(1270, 715); await p.waitForTimeout(300); save(f, await p.screenshot({ type: 'jpeg', quality: 82 })); };
     await at(p, 'chishi', 10); await lcReady(p); await shot('devart2d-01-chishi-day.jpg');
     await at(p, 'chishi', 22); await lcReady(p); await shot('devart2d-02-chishi-night.jpg');
-    if (midShot) save('devart2d-05-walk.jpg', midShot);
+    await at(p, 'huiyao', 10); await lcReady(p); await shot('devart2d-03-huiyao-day.jpg');
+    await at(p, 'huiyao', 22); await lcReady(p); await shot('devart2d-04-huiyao-night.jpg');
+    if (midShot) save('devart2d-05-walk-huiyao-to-gd12.jpg', midShot);
     if (a0Shot) save('devart2d-06-art0-chishi.jpg', a0Shot);
     await sc.close();
   }

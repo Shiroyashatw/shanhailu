@@ -77,21 +77,18 @@ const walkOut = (page, maxMs) => page.evaluate((maxMs) => new Promise((res) => {
   await at(p0, 'huiyao', 10); await p0.waitForTimeout(400);
   const d0 = await p0.evaluate(() => ({ three: typeof window.THREE, s3: window.SHL_STAGE3D.status(), on: window.SHL_LOCAL3D.on(), c3: !!document.querySelector('[data-testid=stage3d]'), lc3: !!document.querySelector('.lc3'), st2: (window.SHL_LOCAL.state() || {}).stage, menu: document.querySelector('[data-testid=stage3d-art]') }));
   check('自動化測試不帶 art=3：three.js 沒被載入（沒有請求、沒有 window.THREE）、沒有 3D 畫布', d0.three === 'undefined' && d0.s3 === 'off' && !d0.on && !d0.c3 && !d0.lc3 && !req0.some((u) => /three/.test(u)), d0);
-  // 2026-12-06 平面街景拿掉：灰窯鎮只有斜視角（js/ui_localiso.js），不再是 PixiJS 舞台
-  check('預設：灰窯鎮是斜視角街景（js/ui_localiso.js）', !!(await p0.waitForSelector('[data-testid=isostage]', { timeout: 15000 }).catch(() => null)) && !d0.st2, d0.st2);
+  check('預設：灰窯鎮照舊是 js/ui_local.js 的地方場景（PixiJS 舞台）', d0.st2 === true, d0.st2);
   await p0.click('[data-testid=btn-menu]').catch(() => {});
   await p0.evaluate(() => { window.SHL.state.overlay = 'menu'; window.SHL._k.emit(); });
   const mt = await p0.textContent('[data-testid=stage3d-art]').catch(() => '');
   check('選單有「立體場景」一項；自動化測試沒指定時照舊不開', /立體場景：關/.test(mt), mt);
   await p0.close();
-  // 玩家的預設（不是自動化）：開；選單關掉後記住
+  // 玩家的預設（不是自動化）：關（2026-12-07 改回像素版）；選單打開後記住
   const cx1 = await browser.newContext({ viewport: { width: 1280, height: 720 } }); await cx1.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
   const p1 = await cx1.newPage(); watch(p1); await open(p1, root + '&fx=0');
-  // 灰窯鎮是斜視角、用不到立體場景，所以 three.js 要到斜視角沒做的地點才載（以前是斜視角的圖還在載時先退給立體場景，才順便載了）
-  await at(p1, 'chishi', 10);
-  check('玩家預設（不帶 art、沒存過選擇）：立體場景開、到赤石廢礦就緒', await p1.evaluate(() => window.SHL_STAGE3D.wanted()) && (await s3Ready(p1)) === 'ready');
+  check('玩家預設（不帶 art、沒存過選擇）：立體場景不開', await p1.evaluate(() => !window.SHL_STAGE3D.wanted() && window.SHL_STAGE3D.status() === 'off'));
   await p1.evaluate(() => window.SHL_STAGE3D.toggle()); await open(p1, root + '&fx=0');
-  check('選單關掉後重開：記住不開', await p1.evaluate(() => !window.SHL_STAGE3D.wanted() && window.SHL_STAGE3D.status() === 'off'));
+  check('選單打開後重開：記住開、就緒', await p1.evaluate(() => window.SHL_STAGE3D.wanted()) && (await s3Ready(p1)) === 'ready');
   await cx1.close();
 
   // ===== 2. ?art=3、fx=0：灰窯鎮 =====
@@ -230,19 +227,18 @@ const walkOut = (page, maxMs) => page.evaluate((maxMs) => new Promise((res) => {
   const pn = await ctx.newPage(); watch(pn);
   await pn.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, o) { return /webgl/.test(t) ? null : g.call(this, t, o); }; });
   await open(pn, base + '&fx=0'); await at(pn, 'huiyao', 10); await pn.waitForTimeout(200);
-  check('沒有 WebGL：退回街上的建築框（平面圖已拿掉）、bld-* 照舊', await pn.evaluate(() => window.SHL_STAGE3D.status() === 'failed' && typeof window.THREE === 'undefined' && !document.querySelector('[data-testid=stage3d]') && document.querySelectorAll('[data-testid^=bld-]').length === 8));
+  check('沒有 WebGL：退回原本的平面圖、bld-* 照舊', await pn.evaluate(() => window.SHL_STAGE3D.status() === 'failed' && typeof window.THREE === 'undefined' && !document.querySelector('[data-testid=stage3d]') && document.querySelectorAll('[data-testid^=bld-]').length === 8));
   await pn.close();
   // 選單開關：打開後存起來、下次不帶網址也開
   const pm = await ctx.newPage(); watch(pm);
   await open(pm, root + '&fx=0');
   await pm.evaluate(() => { window.SHL.state.overlay = 'menu'; window.SHL._k.emit(); });
   await pm.click('[data-testid=stage3d-art]');
-  const m1 = await pm.evaluate(() => ({ pref: localStorage.getItem('shl-art3'), txt: document.querySelector('[data-testid=stage3d-art]').textContent }));
+  const m1 = await pm.evaluate(() => ({ pref: localStorage.getItem('shl-art3.2'), txt: document.querySelector('[data-testid=stage3d-art]').textContent }));
   await pm.evaluate(() => { window.SHL.state.overlay = null; window.SHL._k.emit(); });
   check('選單打開立體場景：偏好存 1、按鈕寫「開」', m1.pref === '1' && /開/.test(m1.txt), m1);
-  await at(pm, 'chishi', 10);   // 灰窯鎮只有斜視角；立體場景畫在斜視角沒做的地點
-  check('打開後赤石廢礦換成立體場景', (await s3Ready(pm)) === 'ready' && await pm.evaluate(() => { window.SHL._k.emit(); return !!document.querySelector('[data-testid=stage3d]'); }));
-  await pm.evaluate(() => localStorage.removeItem('shl-art3'));
+  check('打開後灰窯鎮換成立體場景', (await s3Ready(pm)) === 'ready' && await pm.evaluate(() => { window.SHL._k.emit(); return !!document.querySelector('[data-testid=stage3d]'); }));
+  await pm.evaluate(() => localStorage.removeItem('shl-art3.2'));
   await pm.close();
 
   // ===== 6. 截圖 =====

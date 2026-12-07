@@ -60,7 +60,7 @@ const PRE = 'const G = window.SHL, N = window.SHL_NPC, B2 = window.SHL_NPCB2, T 
   + 'const keep = () => { S.food = 100; S.fat = 0; S.cold = 0; S.hp = G.maxHp(); };'
   + 'const adv = (h) => { const end = S.t + Math.round(h * 60); while (S.t < end) { keep(); G._debug.passTime(Math.min(6, (end - S.t) / 60)); } keep(); };'
   + 'const toDay = (d, hh) => { const t = (d - 1) * 1440 + (hh === undefined ? 10 : hh) * 60; if (t > S.t) adv((t - S.t) / 60); };'
-  + 'const town = (loc, tab) => { S.overlay = null; S.event = null; S.combat = null; S.scene = "town"; K.enterNode(loc); if (tab) { G.setTab(tab); if (window.SHL_ISO && window.SHL_ISO.on()) window.SHL_TALK.open(); } };' // 2026-12-06：斜視角的屋裡要走到掌櫃（沒掌櫃的到那位跟前）按 E 才開環，這裡直接開（＝舊面板一進門就開、小面板的「說話」）
+  + 'const town = (loc, tab) => { S.overlay = null; S.event = null; S.combat = null; S.scene = "town"; K.enterNode(loc); if (tab) G.setTab(tab); };'
   + 'const day = () => G.dayOf(S.t);'
   + 'const P = () => T.people();'
   + 'const H = (x) => N.holderOf(x);'
@@ -108,7 +108,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   await ui(page, `clean(); toDay(day() + 1, 23); town('huiyao', 'hy_board')`);
   const b11 = await ev(page, `const day10 = (() => { const t = S.t; S.t = (day() - 1) * 1440 + 600; const k = keys('hy_board'); S.t = t; return k; })();
     return { night: keys('hy_board').includes('b2:night:kill'), dayTime: day10.includes('b2:night:kill'), shut: !!btn('shop-shut') };`);
-  await page.evaluate(() => { if (!document.querySelector('[data-testid=ring]')) window.SHL_TALK.open(); }); // UI-D：鎮衙沒掌櫃，從小面板「說話」開圖示環（ADDENDUM-1 第 2 條）；2026-12-06 斜視角屋裡沒有小面板，town() 已經開好環
+  await page.click('[data-testid=bp-talk]'); // UI-D：鎮衙沒掌櫃，從小面板「說話」開圖示環（ADDENDUM-1 第 2 條）
   await ev(page, `window.SHL_TALK.act('lv:hand'); return 1;`); await page.waitForTimeout(100);
   b11.btn = await ev(page, `const b = document.querySelector('[data-testid=ring-atk]:not(.off)'); return !!b && b.innerText.trim() === '殺';`); // UI-D v1.1：夜裡上門不另開入口，接在下手第二層「攻擊」那一格（夜裡換字「殺」）
   // UI-D：夜裡上門併進掌櫃圖示環「下手」那一層（原本標頭「打點」面板 b2-open）

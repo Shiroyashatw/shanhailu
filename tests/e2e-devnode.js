@@ -95,7 +95,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
 
   // ================= 改動前的對照：擋掉 sites_data.js =================
   const old = await browser.newPage({ viewport: { width: 1280, height: 720 } }); watch(old);
-  await old.route(/js\/(sites_data|ui_localiso)\.js$/, (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));   // 2026-12-06：鎮上只有斜視角之後，斜視角的小地圖要 sites_data 的小地點；改動前的對照連斜視角一起擋（那時還沒有它）
+  await old.route('**/js/sites_data.js', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
   await old.goto(URL); await old.waitForSelector('[data-testid=town]');
   // 既有 15 個地點兩兩之間：G.route 的時數、經過的原地點、路險基準與險值（同一時刻、同一狀態）
   const SNAP = `G._debug.calmWx(true); G._debug.forceWeather('clear'); S.t = 3 * 1440 + 600; S.loc = 'huiyao';
@@ -106,7 +106,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
     return { pairs,
       nodes: base.map((n) => pick(D.NODES[n], ['name', 'g', 'ic', 'kind', 'pt', 'x', 'y', 'hidden'])).join('|'),
       wilds: JSON.stringify(['qingwu','chishi','kugu','fuzhao','chakou'].map((n) => D.WILDS[n])),
-      blds: JSON.stringify(Object.keys(D.BUILDINGS).filter((b) => base.includes(D.BUILDINGS[b].place) && !(window.SHL_ISO && Object.values(window.SHL_ISO._t.AREA).some((a) => a.stalls && a.stalls[b]))).map((b) => [b, D.BUILDINGS[b]])),
+      blds: JSON.stringify(Object.keys(D.BUILDINGS).filter((b) => base.includes(D.BUILDINGS[b].place)).map((b) => [b, D.BUILDINGS[b]])),
       places: JSON.stringify(Object.keys(D.PLACES).filter((p) => !D.PLACES[p].reg).map((p) => [p, D.PLACES[p]])), // DEV-REGION2：其他大區的主節點另在 e2e-devregion2 驗
       jur: base.map((n) => n + ':' + (LD.JUR_NODE[n] || '')).join(','), jurBld: JSON.stringify(Object.keys(LD.JUR_BLD).filter((b) => !(D.BUILDINGS[b] || {}).reg).map((b) => [b, LD.JUR_BLD[b]])),
       redmist: base.filter((n) => D.WX.REDMIST.WEST.includes(n)).join(','), blockEdges: JSON.stringify(D.WX.BLOCK_EDGES),
@@ -137,7 +137,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
       const bg = document.querySelector('[data-testid=wild]'); K.commit();
       const sc = document.querySelector('[data-testid=wild]');
       const acts = G.wildPoints(id).length + (D.WILDS[id].water ? 1 : 0) + Object.keys(D.BUILDINGS).filter((b) => D.BUILDINGS[b].place === id).length + ST.acts(id).length;
-      out.push({ pt, id, dest: r.p.edges.length > 0, here: S.loc === id && S.scene === 'wild', bg: !!(sc && ((/sc-(site|wild)_/.test(sc.className) && getComputedStyle(sc).backgroundImage.startsWith('url')) || sc.classList.contains('lci'))), acts }); });   // lci＝斜視角畫的（窯工棚戶併在灰窯鎮的斜視角裡）
+      out.push({ pt, id, dest: r.p.edges.length > 0, here: S.loc === id && S.scene === 'wild', bg: !!(sc && /sc-(site|wild)_/.test(sc.className)) && getComputedStyle(sc).backgroundImage.startsWith('url'), acts }); });
     return out;`);
   const bad1 = a1.filter((x) => !(x.dest && x.here && x.bg && x.acts > 0));
   check('[驗收 1] 從灰窯鎮出發，第一批 29 筆都能設為目的地、走得到、進得去、場景有背景、至少一個能做的動作', a1.length === 29 && bad1.length === 0, bad1.length ? bad1 : a1.length + ' 筆');
@@ -231,7 +231,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   await page.waitForTimeout(150);
   const a6m = await page.evaluate(() => ({ gd03: !!document.querySelector('[data-testid=snode-GD-03]'), n: document.querySelectorAll('[data-testid^=snode-GD-0]').length }));
   // DEV-ART2-a（SPEC-ART2 3.4）：鎮內別名不再上輿圖，進鎮之後就是那棟建築；從門路頁、資訊卡（selectDest）照舊「前往那個鎮並打開那棟」
-  const a6t = await ev(page, `at('huiyao'); K.commit(); const T = window.SHL_ISO && window.SHL_ISO._t, d = T && T.near(true).find((x) => x.door && x.id === 'hy_inn'), b = document.querySelector('[data-testid=bld-hy_inn]'); if (d) { T.place(d.to[0], d.to[1]); d.go(); } else if (b) b.click();   /* 斜視角：走到客棧門口進去 */ const r = { tab: S.townTab }; G.setTab(null); at('yizhan'); G.toMap(); return r;`);
+  const a6t = await ev(page, `at('huiyao'); K.commit(); const b = document.querySelector('[data-testid=bld-hy_inn]'); if (b) b.click(); const r = { tab: S.townTab }; G.setTab(null); at('yizhan'); G.toMap(); return r;`);
   check('[驗收 6] 鎮內別名不上輿圖（拉近到灰窯鎮也沒有）；進鎮之後就是那棟建築（點老窯客棧打開客棧）', !a6m.gd03 && a6m.n === 0 && a6t.tab === 'hy_inn', { a6m, a6t });
   await shot(page, 'devnode-09-map-alias.png', true);
   await ev(page, `G.selectDest('GD-03'); K.emit();`);

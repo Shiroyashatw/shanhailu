@@ -52,7 +52,6 @@ async function audit(page, label) {
       if (!n.nodeValue.trim()) continue;
       const el = n.parentElement; const cs = getComputedStyle(el);
       if (cs.visibility === 'hidden' || cs.display === 'none' || el.closest('[style*="display:none"], [style*="display: none"]') || el.closest('svg')) continue;
-      { const pl = el.closest('.plan'), q = el.getBoundingClientRect(), P = pl && pl.getBoundingClientRect(); if (P && (q.left < P.left || q.right > P.right || q.top < P.top || q.bottom > P.bottom)) continue; }   // 斜視角街上畫面邊上、畫面外的人：名牌被街景框（overflow: hidden）裁掉，看得到的部分一定在框裡，不算
       const rg = document.createRange(); rg.selectNodeContents(n);
       const rects = Array.from(rg.getClientRects()).filter((r) => r.width > 0.5 && r.height > 0.5);
       const col = el.closest('.col'); const colR = col ? col.getBoundingClientRect() : null; const covered = !!el.closest(skipSel);
@@ -368,7 +367,7 @@ const at = (d, hh, mm) => (d - 1) * 1440 + hh * 60 + (mm || 0);
     const G = window.SHL, D = window.SHL_DATA, S = G.state; const out = {};
     const all = (bid) => { for (let m = 0; m < 1440; m++) if (!G.isOpen(bid, m)) return false; return true; };
     out.h24 = ['hy_inn', 'dy_inn', 'px_medic', 'hy_shrine', 'dy_tower'].map((b) => [b, all(b)]);
-    out.shops = Object.keys(D.BUILDINGS).filter((b) => ['market', 'apoth', 'smith'].includes(D.BUILDINGS[b].type) && !D.BUILDINGS[b].black && !(window.SHL_ISO && Object.values(window.SHL_ISO._t.AREA).some((a) => a.stalls && a.stalls[b]))).map( // DEV-BLACK：黑攤、鹽驢棚、收牌攤是地攤（全天）、鬼市黑夜開（SPEC-03 3.2），不在商店營業表內
+    out.shops = Object.keys(D.BUILDINGS).filter((b) => ['market', 'apoth', 'smith'].includes(D.BUILDINGS[b].type) && !D.BUILDINGS[b].black).map( // DEV-BLACK：黑攤、鹽驢棚、收牌攤是地攤（全天）、鬼市黑夜開（SPEC-03 3.2），不在商店營業表內
       (b) => { let bad = 0; for (let m = 0; m < 1440; m++) { const o = G.isOpen(b, m); if (o !== (m >= 420 && m < 1200)) bad++; } return [b, bad]; });
     out.edge = ['hy_market', 'yz_tea', 'hy_board', 'px_drill'].map((b) => [b, [299, 300, 419, 420, 479, 480, 1019, 1020, 1199, 1200].map((m) => (G.isOpen(b, m) ? 1 : 0)).join('')]);
     // 打烊時買不到、開門時買得到；做到一半不中斷；不踢人
@@ -593,11 +592,10 @@ const at = (d, hh, mm) => (d - 1) * 1440 + hh * 60 + (mm || 0);
 
   await ui(() => { const G = window.SHL, S = G.state; S.t = (4 - 1) * 1440 + 21 * 60; S.loc = 'huiyao'; G.enterHere(); });
   const r3 = await page.evaluate(() => Array.from(document.querySelectorAll('[data-testid^=shut-]')).map((e) => e.getAttribute('data-testid').slice(5)).sort());
-  // 2026-12-06 鎮上只有斜視角：窯工棚戶併在灰窯鎮街上，棚戶小攤（gd12_0）也在這條街、一樣打烊
-  check('8.1：21:00 灰窯街上，天星分號、回春藥鋪、石記鐵鋪、皮匠鋪（DEV-HUNT）、鎮衙、棚戶小攤標「打烊」；客棧、窯神廟不標', JSON.stringify(r3) === JSON.stringify(['gd12_0', 'hy_apoth', 'hy_board', 'hy_leather', 'hy_market', 'hy_smith']), r3);
+  check('8.1：21:00 灰窯街上，天星分號、回春藥鋪、石記鐵鋪、皮匠鋪（DEV-HUNT）、鎮衙標「打烊」；客棧、窯神廟不標', JSON.stringify(r3) === JSON.stringify(['hy_apoth', 'hy_board', 'hy_leather', 'hy_market', 'hy_smith']), r3);
   await shot(page, 'devtime-03-town-closed-night.png');
   await ui(() => { const G = window.SHL, S = G.state; S.t = (4 - 1) * 1440 + 21 * 60; S.loc = 'huiyao'; G.enterHere(); G.setTab('hy_market'); });
-  const r4 = await page.evaluate(() => ({ tag: (document.querySelector('[data-testid=shop-shut]') || {}).textContent, shut: !!document.querySelector('.tpanel.shut'), talk: (window.SHL_TALK.open(), window.SHL_TALK.act('lv:talk'), !!document.querySelector('[data-testid=ring-chat]:not(.off)')) })); // UI-D：閒談在掌櫃圖示環「對話→閒聊」
+  const r4 = await page.evaluate(() => ({ tag: (document.querySelector('[data-testid=shop-shut]') || {}).textContent, shut: !!document.querySelector('.tpanel.shut'), talk: (window.SHL_TALK.act('lv:talk'), !!document.querySelector('[data-testid=ring-chat]:not(.off)')) })); // UI-D：閒談在掌櫃圖示環「對話→閒聊」
   check('8.1／B7：打烊的店內標「打烊・07:00 開門」、服務停用、閒談與回到街上照常', r4.tag === '打烊・07:00 開門' && r4.shut && r4.talk, r4);
   await shot(page, 'devtime-04-shop-closed.png');
 

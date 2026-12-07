@@ -141,17 +141,17 @@ const canvasInfo = (page, pts) => page.evaluate((pts) => {
   await pm.evaluate(() => window.SHL.setOverlay('menu')); await pm.waitForSelector('[data-testid=stage-art]');
   const m1 = await pm.textContent('[data-testid=stage-art]');
   await pm.click('[data-testid=stage-art]');
-  const m2 = await pm.textContent('[data-testid=stage-art]'), pref0 = await pm.evaluate(() => localStorage.getItem('shl-art'));
+  const m2 = await pm.textContent('[data-testid=stage-art]'), pref0 = await pm.evaluate(() => localStorage.getItem('shl-art.2'));
   await pm.evaluate(() => window.SHL.setOverlay(null)); await pm.evaluate(() => window.SHL.toMap()); await idle(pm);
   const s2 = await mapState(pm);
   check('選單「水墨輿圖：開」按了變「關」、偏好存 0、地圖回到像素（瓦片回來、沒有畫布）', /開/.test(m1) && /關/.test(m2) && pref0 === '0' && !s2.ink && !s2.canvas && s2.tiles !== 'none', { m1, m2, pref0, s2 });
   await pm.click('[data-testid=btn-art]'); await stReady(pm); await idle(pm);
   const s3 = await mapState(pm);
-  check('工具列「水墨」鈕再打開：畫布接回、偏好存 1、PixiJS 仍只載一次', s3.ink && s3.canvas && s3.scripts === 1 && (await pm.evaluate(() => localStorage.getItem('shl-art'))) === '1', s3);
-  await pm.evaluate(() => localStorage.setItem('shl-art', '0'));
+  check('工具列「水墨」鈕再打開：畫布接回、偏好存 1、PixiJS 仍只載一次', s3.ink && s3.canvas && s3.scripts === 1 && (await pm.evaluate(() => localStorage.getItem('shl-art.2'))) === '1', s3);
+  await pm.evaluate(() => localStorage.setItem('shl-art.2', '0'));
   await open(pm, base + '&art=1');
   check('網址 ?art=1 蓋過存著的「關」', (await stReady(pm)) === 'ready' && (await mapState(pm)).ink);
-  await pm.evaluate(() => localStorage.removeItem('shl-art'));
+  await pm.evaluate(() => localStorage.removeItem('shl-art.2'));
 
   // ===== 3. 水墨模式下介面照舊 =====
   await pm.click('[data-testid=btn-region]'); await still(pm); await pm.waitForTimeout(100);

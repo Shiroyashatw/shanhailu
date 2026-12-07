@@ -33,7 +33,7 @@ async function shot(page, name) {
 
 const PRE = 'const G = window.SHL, D = window.SHL_DATA, K = G._k, BP = window.SHL_BP, TK = window.SHL_TALK, CR = G.Craft; let S = G.state;'
   + 'const at = (loc, d, hh) => { G.setOverlay(null); S.overlay = null; G.streetClose && G.streetClose(); S.t = (d - 1) * 1440 + Math.round(hh * 60); K.enterNode(loc); };'
-  + 'const go = (bid, d, hh) => { G.setTab(null); at(D.BUILDINGS[bid].place, d, hh); G.setTab(bid); if (window.SHL_ISO && window.SHL_ISO.on() && BP.keeper(S, G.bld()) && !document.querySelector("[data-testid=ring]")) window.SHL_TALK.open(); };' // 2026-12-06：斜視角的屋裡要走到掌櫃旁邊按 E 才開環，這裡直接開（＝舊面板一進門就開） // UI-D：環就是首頁，不收（收起＝出門）
+  + 'const go = (bid, d, hh) => { G.setTab(null); at(D.BUILDINGS[bid].place, d, hh); G.setTab(bid); };' // UI-D：環就是首頁，不收（收起＝出門）
   + 'const give = (k, n) => G._debug.addItem({ k, n });'
   + 'const q = (t) => document.querySelector("[data-testid=\\"" + t + "\\"]");'
   + 'const sub = () => { const b = document.querySelector(".bpbody"); return b && b.getAttribute("data-sub"); };'
@@ -180,8 +180,8 @@ async function open(browser, base, qs) {
   await ui(pA, `const SK = window.SHL_SICK, day = () => G.dayOf(S.t); G.setOverlay(null); S.overlay = null; S.t = 8 * 1440 + 600; K.enterNode('huiyao'); const x = SK.X(true); x.cur.fuji = { sev: 'light', day: day(), how: 'raw:meat' }; x.hist.push({ id: 'fuji', how: 'raw:meat', day: day(), sev: 'light', cure: null, cday: null }); give('herb_zx', 3); G.setTab('hy_apoth')`);
   await click(pA, 'ring-trade'); await click(pA, 'shop-0'); await click(pA, 'btn-buy'); // UI-D：買賣卡拆掉，從掌櫃環的「交易」進
   const sellI = await ev(pA, `return S.pack.findIndex((x) => x && x.k === 'herb_zx');`);
-  await pA.click('[data-testid=pack-' + sellI + ']'); await click(pA, 'btn-buy');   // 2026-12-06 斜視角：灰窯的店是買賣視窗——點行囊那格入籃＝舊的 buyback-<格>，成交＝btn-sell（lib-bp 把 btn-buy 換成 trade-deal）
-  await ui(pA, 'window.SHL_TRADE.close(true)'); await click(pA, 'svc-diag');   // 關掉買賣視窗（玩家按 ✕），看診照 lib-bp 走到「看診」那一層
+  await click(pA, 'buyback-' + sellI); await click(pA, 'btn-sell');
+  await click(pA, 'bp-home'); await click(pA, 'bp-card-diag'); await click(pA, 'svc-diag');
   const fpOf = (noEq) => ev(pA, `const o = JSON.parse(JSON.stringify(S)); delete o.say; delete o.trade; delete o.meta; delete o.guide.h; if (${noEq}) Object.keys(o.listed || {}).forEach((b) => { o.listed[b] = o.listed[b].filter((r) => r.it.k !== 'eq'); }); return JSON.stringify(o);`);
   const fp0 = BPL.hash(await fpOf(true)), fp = BPL.hash(await fpOf(false));
   // redoA1-6：拿掉說書人、乞兒後存檔與人名冊變了，指紋全部不同；舊面板已拿掉無法再算，期望值改成本版重錄（舊值 6b290ae6:52785），只防之後的回歸
@@ -189,10 +189,8 @@ async function open(browser, base, qs) {
   // DEV-FOLK2：多了 32 個職位（沒有姓名的人改成有名字的人），整個 state 裡的 S.world.np（seats、各鎮 latent、next）、S.world.people、S.world.chron（與存檔的人名冊）跟著變，期望值重錄；
   // 把這三塊拿掉之後跟改之前（cc8d8e3）逐位一樣（九尾樓那一件另有 S.world.renlu.qlw 的 pid 往後挪 32）
   // UI-D：行囊補滿 25 格、S.hand 不預先建，指紋重錄（舊 607adf41:63686 / 95cc6fa5:68658，其餘欄位逐項比過相同）
-  // 2026-12-06 鎮上只有斜視角：重錄（舊 e1aba6c2:63662／8c63f152:68634＝同一流程在 ?art=3（斜視角讓開、舊店面）照樣算得出來）。逐欄比過，差的只有斜視角那一側：
-  //   早市三攤登記進 S.shops／S.listed（hy_butcher、hy_veg、hy_fish）、S.folk、早市多長出 3 個人（S.world.people／np／chron 的 pid 往後挪）、開場說明一行、買賣視窗的日誌寫法（「剛才：買了…」）；銀兩、行囊、病、看診結果逐位一樣
-  check('[驗收 4] 規則不變（固定的期望值）：同一個種子買一樣、賣一樣、看診一次，結算指紋（去掉 listed 裝備列）＝斜視角重錄的 be0bfd0d:65273', fp0 === 'be0bfd0d:65273', fp0);
-  check('[驗收 4] 結算指紋（layout80 整份）＝斜視角重錄的 3fd3e503:70245', fp === '3fd3e503:70245', fp);
+  check('[驗收 4] 規則不變（固定的期望值）：同一個種子買一樣、賣一樣、看診一次，結算指紋（去掉 listed 裝備列）＝UI-D 重錄的 e1aba6c2:63662', fp0 === 'e1aba6c2:63662', fp0);
+  check('[驗收 4] 結算指紋（layout80 整份）＝8c63f152:68634', fp === '8c63f152:68634', fp);
   errs.push(...pA.errs); await pA.context().close();
 
   // ================= 5. 工作台：結果卡看得出器具、符案的成品不蓋符紙、鍛爐與皮架最底下有說明 =================
@@ -257,31 +255,21 @@ async function open(browser, base, qs) {
   const stp = () => ev(page, `const e = q('bench-steps'); return e ? +e.getAttribute('data-step') : null;`);
   for (const [what, bid, hh, prep, steps, okJs, before, uid] of CNT) { // 每件事換一天：同一天回到同一棟會停在上次的子頁（4.4），從街上起算要從首頁開始
     await ui(page, `G.setOverlay(null); G.setTab(null); at(D.BUILDINGS['${bid}'].place, ${dd++}, ${hh}); S.fat = 10; S.food = 80; S.silver = 3000; S.pack = S.pack.map(() => null); ${prep}; window.__s0 = S.silver`);
-    let n = 1, isoN = 0; await click(page, 'bld-' + bid);   // 斜視角：點 bld-* ＝走到門口進去（lib-bp door），仍算一下
-    // 2026-12-06 鎮上只有斜視角：屋裡要走到掌櫃旁邊按 E 才開環、委託在屋裡的委託榜按 E；店是買賣視窗（shop-<i>→trade-good-<i>、買／賣→trade-deal、賣的那格＝點行囊入籃）。這幾下另記 isoN
-    const isoIn = () => ev(page, `return !!window.SHL_ISO && (window.SHL_ISO.state() || {}).inside === S.townTab;`);
-    const isoE = async (id) => { await ev(page, `const T = window.SHL_ISO._t, e = T.near(true).find((x) => x.id === '${id}'); if (e) T.place(e.to[0], e.to[1]); return !!e;`); await page.keyboard.press('e'); isoN++; };
+    let n = 1; await click(page, 'bld-' + bid);
     for (const s0 of steps) {
       let s = s0;
-      if (await isoIn()) {
-        if (/^ring-/.test(s0) && !(await ev(page, `return !!q('ring');`))) await isoE('keeper');
-        if (s0 === 'bp-card-quest') { await isoE('f-board'); continue; }
-        if (s0 === '@sell') s = 'pack-' + await ev(page, `return S.pack.findIndex((x) => x && x.k === 'herb_zx');`);
-        else if (/^shop-\d+$/.test(s0)) s = 'trade-good-' + s0.slice(5);
-        else if (s0 === 'btn-buy' || s0 === 'btn-sell') s = 'trade-deal';
-      }
-      if (s0 === '@sell' && s === s0) s = 'buyback-' + await ev(page, `return S.pack.findIndex((x) => x && x.k === 'herb_zx');`);
+      if (s0 === '@sell') s = 'buyback-' + await ev(page, `return S.pack.findIndex((x) => x && x.k === 'herb_zx');`);
       if (s0 === '@take') s = await ev(page, `const b = Array.from(document.querySelectorAll('[data-testid^="bounty-"]')).find((e) => !e.disabled && /揭榜/.test(e.textContent)); return b && b.getAttribute('data-testid');`);
       if (s0 === '@deliver') s = await ev(page, `const b = Array.from(document.querySelectorAll('[data-testid^="bounty-"]')).find((e) => !e.disabled && /交付/.test(e.textContent)); return b && b.getAttribute('data-testid');`);
       if (!s) { n = -99; break; }
       const d0 = await stp(); await page.evaluate(STEPTO, s); const d1 = await stp(); if (d0 !== null && d1 !== null) n += Math.abs(d1 - d0); // 工作台翻步（下一步／返回）也算
-      try { await page.click('[data-testid="' + s + '"]', { timeout: 5000 }); n++; if (s === 'trade-deal' && (await page.$('.tw-deal.armed'))) { await page.click('[data-testid=trade-deal]'); isoN++; } }   /* 買賣視窗（斜視角的店）大筆的「再按一次成交」：算進斜視角多的那幾下 */ catch (e) { console.log('INFO  ' + what + ' 點不到 ' + s + '：' + JSON.stringify(await ev(page, `const el = q('${s}'); return { tab: S.townTab, ov: S.overlay, talk: TK.state(), vis: el && getComputedStyle(el).visibility, dis: el && el.disabled, title: el && (el.title || el.textContent).slice(0, 60), fwarn: (q('fwarn') || {}).textContent, body: (document.querySelector('.bpbody') || {}).className };`))); n = -99; break; }
+      try { await page.click('[data-testid="' + s + '"]', { timeout: 5000 }); n++; } catch (e) { console.log('INFO  ' + what + ' 點不到 ' + s + '：' + JSON.stringify(await ev(page, `const el = q('${s}'); return { tab: S.townTab, ov: S.overlay, talk: TK.state(), vis: el && getComputedStyle(el).visibility, dis: el && el.disabled, title: el && (el.title || el.textContent).slice(0, 60), fwarn: (q('fwarn') || {}).textContent, body: (document.querySelector('.bpbody') || {}).className };`))); n = -99; break; }
     }
     const ok = n > 0 && await ev(page, `return !!(${okJs});`);
-    counts.push({ what, before, uid, iso: isoN, after: n + isoN, ok });
+    counts.push({ what, before, uid, after: n, ok });
   }
-  console.log('INFO  待驗算（從街上起要點幾下；改前→改後）：' + counts.map((c) => c.what + ' ' + c.before + '→' + c.after + (c.iso ? '（斜視角多的 ' + c.iso + '）' : '') + (c.ok ? '' : '（沒做成）')).join('、'));
-  check('[14-1] 常做的事都從街上點得到而且真的做成；常用路徑不多於改前＋1＋UI-D 多的（環的一層、工作台翻步）＋斜視角多的（屋裡走到掌櫃／委託榜按 E、買賣視窗的再按一次成交）', counts.every((c) => c.ok && c.after <= c.before + 1 + c.uid + c.iso), counts.filter((c) => !c.ok || c.after > c.before + 1 + c.uid + c.iso));
+  console.log('INFO  待驗算（從街上起要點幾下；改前→改後）：' + counts.map((c) => c.what + ' ' + c.before + '→' + c.after + (c.ok ? '' : '（沒做成）')).join('、'));
+  check('[14-1] 常做的事都從街上點得到而且真的做成；常用路徑不多於改前＋1＋UI-D 多的（環的一層、工作台翻步）', counts.every((c) => c.ok && c.after <= c.before + 1 + c.uid), counts.filter((c) => !c.ok || c.after > c.before + 1 + c.uid));
 
   if (WANT_SHOTS) {
     const big = shotSizes.filter((x) => x[1] > 200 * 1024);

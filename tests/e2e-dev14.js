@@ -40,9 +40,6 @@ const PRE = 'const G = window.SHL, D = window.SHL_DATA, K = G._k, R = window.SHL
   + 'const inB = (loc, bid) => { at(loc); G.setTab(bid); return S.townTab === bid; };'
   + 'const night = (d) => { S.t = (d || 6) * 1440 + 21 * 60; };'
   + 'const noon = (d) => { S.t = (d || 6) * 1440 + 11 * 60; };'
-  // 殺手單要有人：從第 d 天晚上起一天一天找，停在第一張有人（open）的那一期；找的時候「欠契的人」那一擲固定成是（jy:debtor）。
-  // 街景只有斜視角後，早市的客人會補居民（js/folk.js market）：灰窯鎮的人夠多就不再生新人（js/evil.js targets），固定種子下可能整段都沒有欠契的人
-  + 'const openNight = (d) => { wAs(0, /^jy:debtor$/); let r = -1; for (let k = 0; k < 60 && r < 0; k++) { night(d + k); if (J.card().st === "open") r = d + k; } wReset(); return r; };'
   + 'const xiong = () => { S.karma.k = -150; S.karma.tier = "xiong"; };'
   // 直接放進九幽殿某一階（略過投名狀；投名狀另有一段走真的流程）
   + 'const jyAs = (rk) => { R.ensure(); const rec = { rank: rk, since: K.dayOf(S.t) - 40, feats: [] }; if (rk === 0) S.ident.outer.jiuyou = rec; else S.ident.main = Object.assign({ f: "jiuyou" }, rec); E.XW().known.jiuyou = K.dayOf(S.t); E.sync("jiuyou"); };'
@@ -92,7 +89,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const a2 = await ev(page, `reset(); night(10); jyAs(0); S.rep.jiuyou = 5; const o = {}; inB('houxiang', C.JH); const c1 = J.card(); night(11); const c2 = J.card(); night(13); const c3 = J.card();
     o.ids = [c1.id, c2.id, c3.id]; o.same = c1.pid === c2.pid; J.takeHit(); const h = J.JX().hit, p = P()[h.pid]; at(h.town); const r0 = S.rep.jiuyou;
     o.let = J.letHit(); o.gone = p.status === 'gone'; o.mig = S.world.chron.some((c) => c.pid === p.pid && c.ev === 'migrate'); o.rep = S.rep.jiuyou - r0; o.host = S.hostility.jiuyou;
-    openNight(16); inB('houxiang', C.JH); J.card(); J.takeHit(); S.t += 4 * 1440; TM.emit('time.newDay', { day: K.dayOf(S.t) }); o.lapse = J.JX().hit.st;
+    night(16); inB('houxiang', C.JH); J.card(); J.takeHit(); S.t += 4 * 1440; TM.emit('time.newDay', { day: K.dayOf(S.t) }); o.lapse = J.JX().hit.st;
     // 材料：一份＝神骨碎片 ×1＋血苔 ×3；外圍交滿 3 份＝升正式的功績
     inB('houxiang', C.JH); K.addItem({ k: 'bone_relic', n: 3 }); K.addItem({ k: 'blood_moss', n: 9 }); for (let i = 0; i < 3; i++) J.giveMat(); o.feat = R.featDone('jiuyou', D.ROUTES.jiuyou.gates[1].feat); o.left = K.countItem('bone_relic') + K.countItem('blood_moss'); return o;`);
   check('[5.3.1] 寄魂鋪每 3 個 wday 出一張（同一期同一張，換期換人）', a2.ids[0] === a2.ids[1] && a2.ids[2] === a2.ids[0] + 1 && a2.same, a2);
@@ -100,7 +97,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('[4.4] 接了不辦，3 日過期作廢', a2.lapse === 'lapse', a2);
   check('[5.3] 功績的另一條路：交 3 份邪物材料（神骨碎片 ×1＋血苔 ×3 一份）', a2.feat && a2.left === 0, a2);
 
-  const a3 = await ev(page, `reset(); night(20); jyAs(1); xiong(); openNight(20); const o = {}; inB('houxiang', C.JH); let h = J.card(); let tries = 0;
+  const a3 = await ev(page, `reset(); night(20); jyAs(1); xiong(); const o = {}; inB('houxiang', C.JH); let h = J.card(); let tries = 0;
     const p = P()[h.pid]; const kq = Object.values(P()).find((q) => q.town === h.town && q.status === 'res' && q.pid !== p.pid && N.ageOf(q) >= 18); kq.kin = p.pid; o.kin = kinOf(p.pid).length; J.takeHit(); at(h.town); const pulse0 = (S.dyn && S.dyn.pulse && S.dyn.pulse[h.town] && S.dyn.pulse[h.town].O) || 0; const r0 = S.rep.jiuyou || 0;
     J.doHit(); o.rep = (S.rep.jiuyou || 0) - r0; o.O = ((S.dyn.pulse[h.town] && S.dyn.pulse[h.town].O) || 0) - pulse0; o.q = S.quests.find((q) => q.kind === 'jy_bounty'); o.kills = S.evil.kills.jiuyou;
     if (o.q) o.q.status = 'active'; L.act('expose_trader', { seen: true }); o.qDone = o.q && o.q.status; o.q = !!o.q; return o;`);

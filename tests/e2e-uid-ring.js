@@ -31,8 +31,6 @@ const ev = (body) => page.evaluate('(() => {' + PRE + body + '})()');
   const has = (tid) => page.evaluate((t) => !!document.querySelector('[data-testid="' + t + '"]'), tid);
   const noBag = () => page.evaluate(() => !document.body.innerText.includes('背包') && !/\d\s*%/.test((document.getElementById('col-center') || document.body).innerText));
   await page.goto(base); await page.waitForFunction(() => window.SHL && window.SHL.state);
-  // 2026-12-06 鎮上只有斜視角：屋裡要走到掌櫃旁邊按 E 才開圖示環
-  const toKeeper = async (bid) => { for (let n = 0; ; n++) { await page.waitForFunction((b) => { const st = window.SHL_ISO.state() || {}; if (st.inside !== b || st.walk) return false; const T = window.SHL_ISO._t, k = T.near(true).find((x) => x.id === 'keeper'); if (!k) return false; T.place(k.to[0], k.to[1]); return (T.near()[0] || {}).id === 'keeper'; }, bid); await page.keyboard.press('e'); if (n >= 3 || (await page.waitForSelector('[data-testid=ring-l1]', { timeout: 2000 }).catch(() => null))) return; } };   // 找到掌櫃就在同一步站過去（分兩步時掌櫃可能剛好走開）；E 找最近的人，要等掌櫃是最近的（客棧有客人）；進門走路動畫中按鍵會被吃掉：沒開成就重站一次再按
 
   // 1. 街上：右上兩顆不見；後巷是場景裡的門（渡陰關）；城況是地名旁的圖示；頭頂記號
   await ev("at('huiyao', 9, 10);");
@@ -49,9 +47,7 @@ const ev = (body) => page.evaluate('(() => {' + PRE + body + '})()');
 
   // 2. 掌櫃：進門就是圖示環（不再先跳小窗、沒有整頁面板）；交情塊；hover 格式
   await ev("at('huiyao', 9, 10); G.setTab('hy_smith'); K.emit();");
-  // 2026-12-06 鎮上只有斜視角：進門是斜視角的屋裡，走到掌櫃旁邊按 E 才開圖示環（不再先跳小窗、沒有整頁面板）
-  await toKeeper('hy_smith');
-  check('有掌櫃的建築：走到掌櫃旁按 E 就是圖示環', await has('ring') && !(await has('bp-stat')) && !(await page.evaluate(() => !!document.querySelector('.bpcard'))));
+  check('有掌櫃的建築：進門就是圖示環', await has('ring') && !(await has('bp-stat')) && !(await page.evaluate(() => !!document.querySelector('.bpcard'))));
   check('第一層：對話｜交易｜服務｜查看 ‖ 下手（下手最右、雙框）', (await txt('[data-testid=ring-l1]')) === '對話 交易 服務 查看 下手' && await page.evaluate(() => { const b = document.querySelector('[data-testid=ring-hand]'); return b.classList.contains('dng') && b === b.parentElement.lastElementChild; }));
   check('交情塊：頭像＋名字＋5 格，細節在 hover', await page.evaluate(() => { const f = document.querySelector('[data-testid=ring-fam]'); return !!f.querySelector('.rg-face') && !!f.querySelector('[data-testid=ring-name]').textContent && f.querySelectorAll('.rg-pips i').length === 5 && !!f.title; }));
   await page.hover('[data-testid=ring-talk]');
@@ -87,7 +83,6 @@ const ev = (body) => page.evaluate('(() => {' + PRE + body + '})()');
 
   // 3. 打聽：客棧（有傳聞可打聽）：玩家泡泡＋NPC 泡泡「{place}／{news}」＋一行日誌
   await ev("at('huiyao', 9, 19); G.setTab('hy_inn'); S.gold = 200; K.emit();");
-  await toKeeper('hy_inn');
   await page.click('[data-testid=ring-talk]');
   const log0 = await page.evaluate(() => window.SHL.state.log.length);
   await page.click('[data-testid=ring-ask]');

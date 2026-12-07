@@ -109,8 +109,7 @@ async function threeBrews(page) {
   // DEV-FOLK2：多了 32 個職位（沒有姓名的人改成有名字的人），整個 state 裡的 S.world.np（seats、各鎮 latent、next）、S.world.people、S.world.chron（與存檔的人名冊）跟著變，期望值重錄；
   // 把這三塊拿掉之後跟改之前（cc8d8e3）逐位一樣（九尾樓那一件另有 S.world.renlu.qlw 的 pid 往後挪 32）
   // UI-D：行囊固定 25 格（多 15 個空格）、S.hand 不再由右上「對路人下手」鈕順手建出來：期望值重錄（其餘逐位一樣；改前 4060ef3a:68729）
-  // 2026-12-06 鎮上只有斜視角：重錄。舊值 8ddb2549:68705 用同一流程在 ?art=3（斜視角讓開）照樣算得出來；斜視角版逐欄比過，差的只有斜視角那一側：早市三攤（S.shops／S.listed）、S.folk、早市多長出的人（S.world.people／np／chron）、開場說明一行
-  check('[12-4] 同一個種子、同樣三爐（成、煉壞、炸爐）：結算後的狀態跟舊浮層（bp=0，指紋 8ddb2549:68705；2026-12-06 鎮上只有斜視角後重錄為 88d779fb:70296；合併 v2 那條線（拿掉說書人、乞兒；S.listed 多記裝備列）以後存檔變了，舊面板已拿掉無法再算：期望值重錄，只防之後的回歸，舊值 e77474ba:52798）完全相同', HREC(rNew.st) === '88d779fb:70296', HREC(rNew.st));
+  check('[12-4] 同一個種子、同樣三爐（成、煉壞、炸爐）：結算後的狀態跟舊浮層（bp=0，指紋 8ddb2549:68705；合併 v2 那條線（拿掉說書人、乞兒；S.listed 多記裝備列）以後存檔變了，舊面板已拿掉無法再算：期望值重錄，只防之後的回歸，舊值 e77474ba:52798）完全相同', HREC(rNew.st) === '8ddb2549:68705', HREC(rNew.st));
   check('[12-4] 三爐的結果確實是成、煉壞、炸爐', rNew.a && rNew.a.out && rNew.a.out.name === '金創藥水' && !rNew.a.ruined && rNew.b && rNew.b.ruined && rNew.c && rNew.c.blast && !rNew.c.out, { a: rNew.a && rNew.a.out, b: rNew.b && rNew.b.ruined, c: rNew.c && rNew.c.blast });
   const A = rNew.a;
   check('[6.4] HOOKS.lastCraft：sk、器具、投料、引、火候、時數、成品（名、數、品級）、圖譜、悟出／煉壞／炸爐／省料／雙產', A.sk === 'yao' && A.station.key === 'bld:hy_apoth' && A.station.grade === 'blue' && A.input.length === 1 && A.input[0].k === 'herb_zx' && A.input[0].n === 2 && A.lead === 'water' && A.method === 'wen' && A.hours === 1 && A.out.n === 1 && A.out.grade === 'white' && A.rid === 'r_hp' && A.learned === null && A.ruined === false && A.blast === false && A.saved === false && A.dbl === false && A.n + 2 === rNew.c.n && typeof A.rn === 'number', A);
@@ -243,7 +242,6 @@ async function threeBrews(page) {
   await pf.keyboard.press(' '); for (let i = 0; i < 4; i++) await pf.keyboard.press('Escape'); // 收下、退兩步、收起
   const kb4 = await ev(pf, 'return { card: !!q("bench-result"), ov: S.overlay, tab: S.townTab };');
   await pf.keyboard.press('Escape'); await pf.keyboard.press('Escape'); // UI-D：圖示環還停在「服務」那一層：先退回第一層，再按才回街上
-  await pf.keyboard.press('Escape'); // 2026-12-06 斜視角：屋裡掌櫃的環收起是回屋裡自己走（不是出門），再按一次 Esc 才回街上
   const kb5 = await ev(pf, 'return S.townTab;');
   check('[12-9] 只用鍵盤：卡號開藥爐、Enter 填圖譜、Enter 煉、空白跳過、Esc 收下、Esc 收起、Esc 回街上', kb1 === 'furnace' && kb2 === 'r_hp' && kb3.n === kb0.n + 1 && kb3.playing && !kb4.card && kb4.ov === null && kb4.tab === 'hy_apoth' && !kb5, { kb0, kb1, kb2, kb3, kb4, kb5 });
   await ui(pf, 'G.setTab("hy_apoth")'); // UI-D：進門的圖示環就是首頁，不再收

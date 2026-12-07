@@ -234,7 +234,6 @@
 
 /* DEV-ART4 斜視角場景（js/ui_localiso.js）：.lci＝底圖（.isost）在底下，人畫在底圖上的畫布；DOM 的名牌、可點框照格座標對位 */
 .plan.lci, .wildscene.lci { background: #1b1d22; overflow: hidden; }
-.lci.isowait > :not(.pnamew):not(.leave) { visibility: hidden; }   /* 斜視角的圖還在載：只留地名列與離開鈕 */
 .isost { position: absolute; inset: 0; overflow: hidden; z-index: 0; cursor: grab; }
 .isost.drag { cursor: grabbing; }
 .isomap { position: absolute; left: 0; top: 0; will-change: transform; }
@@ -248,7 +247,6 @@
 .lci .bld > span { z-index: 3; }
 .lci .bld:hover { border-color: transparent; background: none; }
 .lci.lc .bld { display: none; }   /* 鎮上：場景上不放名牌、建築不能點（名字在左下角的小地圖，走近才有提示） */
-.lci.lc .spotrow { display: none; }   /* 鎮上：小地點從街上走過去（玩家這時本來就沒有這一列：js/ui_localiso.js hides；只有世界地圖不限制的自動化測試才會出現、又沒排位置） */
 .lci .lc-layer { z-index: 1; }
 .lci .walkers { z-index: 3; }
 /* DEV-ART4-in：能互動的東西走近或滑鼠指到時，旁邊出的名稱（描邊畫在畫布上）；點了彈的小窗 */

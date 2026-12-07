@@ -127,9 +127,7 @@ const diff = (a, b, p) => { if (JSON.stringify(a) === JSON.stringify(b)) return 
   // DEV-FOLK2：多了 32 個職位（沒有姓名的人改成有名字的人），整個 state 裡的 S.world.np（seats、各鎮 latent、next）、S.world.people、S.world.chron（與存檔的人名冊）跟著變，期望值重錄；
   // 把這三塊拿掉之後跟改之前（cc8d8e3）逐位一樣（九尾樓那一件另有 S.world.renlu.qlw 的 pid 往後挪 32）
   // UI-D：行囊固定 25 格（多 15 個空格）、S.hand 不再由右上「對路人下手」鈕順手建出來：期望值重錄（同 devui2b 逐項比過；改前 ff78abe2:69634／50c6c88b:68999／2812ec5f:68972／cc104eba:69512）
-  // 2026-12-06 鎮上只有斜視角：斜視角的早市一直開著（S.folk、shops／listed 的 hy_butcher／hy_veg／hy_fish、三個實體化的居民 people 82–84），開場說明也換成斜視角那句；
-  //   跟 344b2f2 逐項比過只差這些，期望值重錄（改前 da1ae4eb:69610／15313e7a:68975／1f843fe2:68948／3b8fb1bd:69488）
-  const FP = { duan: '29d090b9:71201', fu: 'a9339a16:70566', peng: '98f2f5e8:70539', pi: 'caefdb71:71079' };
+  const FP = { duan: 'da1ae4eb:69610', fu: '15313e7a:68975', peng: '1f843fe2:68948', pi: '3b8fb1bd:69488' };
   for (const sk of Object.keys(KINDS)) {
     const K0 = KINDS[sk];
     const pNew = await open(browser, base, '&fx=0');

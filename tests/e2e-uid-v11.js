@@ -46,8 +46,6 @@ const audit = () => page.evaluate((sel) => {
   const shot = async (name) => { if (!WANT) return; fs.mkdirSync(SHOTS, { recursive: true }); const f = path.join(SHOTS, name + '.png'); await page.screenshot({ path: f }); console.log('SHOT  ' + path.relative(ROOT, f)); };
   const has = (tid) => page.evaluate((t) => !!document.querySelector('[data-testid="' + t + '"]'), tid);
   await page.goto(root); await page.waitForFunction(() => window.SHL && window.SHL.state && window.SHL_BUBS);
-  // 2026-12-06 鎮上只有斜視角：泡泡多了距離規則（≤6 格全文；第 5 段驗）。1–4 段驗的是泡泡本身（行數、輪流淡、疊放），照平面街景時一律當近處
-  await page.evaluate(() => { window.SHL_ISO.dist = () => 0; });
 
   // ================= 1. 泡泡（平面街景：沒有主角位置，一律當近處） =================
   await ev("at('huiyao', 9, 18); BU._t.auto(false); BU._t.clear();");
@@ -92,7 +90,7 @@ const audit = () => page.evaluate((sel) => {
   await ev('BU._t.auto(false); BU._t.clear();');
 
   // ================= 3. 環的 hover 100 ms 內、互動層字 ≥ 16px、中文 ≤ 40 字 =================
-  await ev("at('huiyao', 9, 10); G.setTab('hy_smith'); window.SHL_TALK.open(); K.emit();");   // 2026-12-06：斜視角屋裡要走到掌櫃旁按 E 才開環，這裡直接開
+  await ev("at('huiyao', 9, 10); G.setTab('hy_smith'); K.emit();");
   await page.mouse.move(5, 5);
   await page.evaluate(() => { window.__hv = window.__tv = 0; const h = document.querySelector('[data-testid=ring-hover]'); document.addEventListener('mouseover', (e) => { if (!window.__hv && e.target.closest && e.target.closest('[data-testid=ring-trade]')) window.__hv = performance.now(); }, true); new MutationObserver(() => { if (window.__hv && !window.__tv && h.textContent) window.__tv = performance.now(); }).observe(h, { childList: true, characterData: true, subtree: true }); });
   await page.hover('[data-testid=ring-trade]'); await page.waitForTimeout(150);
@@ -133,8 +131,8 @@ const audit = () => page.evaluate((sel) => {
   check('淬火、工法預設上次選的', f3 === 'veg_oil,cu', f3);
   await ev("S.overlay = null; K.emit();");
 
-  // ================= 5. 斜視角：距離規則與畫面外指標 =================
-  await page.goto(root + '&walk=1'); await page.waitForFunction(() => window.SHL && window.SHL.state && window.SHL_BUBS);
+  // ================= 5. 斜視角（?iso=1）：距離規則與畫面外指標 =================
+  await page.goto(root + '&iso=1&walk=1'); await page.waitForFunction(() => window.SHL && window.SHL.state && window.SHL_BUBS);
   await ev("at('huiyao', 9, 18); BU._t.auto(false); BU._t.clear();");
   await page.waitForSelector('[data-testid=isostage]', { timeout: 15000 });
   // 老礦工在街上（設定的站位）：主角站在離他 3、8、12 格的地方

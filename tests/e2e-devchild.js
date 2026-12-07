@@ -28,7 +28,7 @@ async function audit(page, label) {
     while ((n = walker.nextNode())) {
       if (!n.nodeValue.trim()) continue;
       const el = n.parentElement; const cs = getComputedStyle(el);
-      if (cs.visibility === 'hidden' || cs.display === 'none' || el.closest('svg') || el.closest('#tip, #shoptip, .overlay, .walkers, .isonames')) continue;   // .isonames：斜視角的提示名牌（最近的人＝滑鼠指著的人時會出兩張同名的，js/ui_localiso.js marks 的既有狀況，另報）
+      if (cs.visibility === 'hidden' || cs.display === 'none' || el.closest('svg') || el.closest('#tip, #shoptip, .overlay, .walkers')) continue;
       const rg = document.createRange(); rg.selectNodeContents(n);
       const col = el.closest('.col'); const colR = col ? col.getBoundingClientRect() : null;
       Array.from(rg.getClientRects()).filter((x) => x.width > 0.5 && x.height > 0.5).forEach((x) => {

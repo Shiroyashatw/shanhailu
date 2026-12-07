@@ -1,6 +1,6 @@
 /* 《山海錄》DEV-ART3-a 立體場景的畫布與後製（試作；灰窯鎮、赤石廢礦兩處用，見 js/ui_local3d.js）。
  * ・three.js r147（MIT，js/vendor/three.min.js，授權 js/vendor/three.LICENSE）只在要用時動態載入，不寫進 index.html。
- * ・開關：預設開（製作人 2026-12-01 定案）；選單一項可關（存在 localStorage 'shl-art3'）；網址 ?art=3 這次開、?art=0／1 這次不開。
+ * ・開關：預設關（2026-12-07 改回像素版）；選單一項可開（存在 localStorage 'shl-art3.2'）；網址 ?art=3 這次開、?art=0／1 這次不開。
  * ・算圖：場景先畫進一半解析度的畫布（最近取樣），再放大一倍做後製——像素本體保持銳利。
  *   DEV-ART3-d 量過全解析度：無頭 Chromium（軟體算圖）場景本體 31→78ms，比改前整幀還慢，所以維持半解析度（整數倍放大、像素對齊），貼圖一格＝畫面上 2×2。
  *   後製是一個合併的著色器：移軸景深（上下緣混進模糊的那份）、泛光（亮處抽出來模糊後加回）、暈影、調色（lift／gain／飽和度）。
@@ -10,11 +10,10 @@
 'use strict';
 
 (function () {
-  const SRC = 'js/vendor/three.min.js', KEY = 'shl-art3', PERF_MS = 45;
+  const SRC = 'js/vendor/three.min.js', KEY = 'shl-art3.2', PERF_MS = 45;
   const qs = location.search;
   const FX = !/[?&]fx=0/.test(qs) && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  // shortcut: 自動化測試（navigator.webdriver）沒指定時照舊不開——八十多套 e2e 驗的是原本的畫面（也是退回時的畫面）；哪天要全套改驗立體場景，拿掉這個條件、各套自己帶 art=。
-  let want = !navigator.webdriver;
+  let want = false;   // 預設關（製作人 2026-12-07：場景先改回像素版）；KEY 換過一次名字，舊的偏好不算
   try { const v = localStorage.getItem(KEY); if (v) want = v === '1'; } catch (e) { /* 私密視窗：照預設 */ }
   const q = /[?&]art=(\d)/.exec(qs); if (q) want = q[1] === '3';
 

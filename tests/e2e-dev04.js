@@ -389,9 +389,7 @@ async function fresh(page, base, opts) {
   if (want('aid')) {
     await fresh(page, base, { noise: false });
     // 製作人 17:52：按鈕位置在 DEV-05 城況簡報，由較晚進 main 的那包接線；本包只提供 aidInfo／aidPatrol，畫面不放鈕
-    // 街景只有斜視角：建築不放可點框，站到鎮衙門口按 E 進去
-    await page.waitForSelector('[data-testid=isostage]');
-    await page.evaluate(() => { const T = window.SHL_ISO._t, t = T.near(true).find((x) => x.id === 'hy_board'); T.place(t.to[0], t.to[1]); }); await page.keyboard.press('e');
+    await page.click('[data-testid=bld-hy_board]');
     await page.waitForFunction(() => window.SHL.state.townTab === 'hy_board');
     await shot(page, 'dev04-03-board-no-bandit-no-aid.png');
     const s0 = await page.evaluate(() => ({ silver: window.SHL.state.silver, rep: window.SHL.repOf('dawn'), card: !!document.querySelector('[data-testid=aid-card], [data-a=aid]') }));

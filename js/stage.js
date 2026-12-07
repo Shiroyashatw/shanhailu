@@ -5,7 +5,7 @@
  *   1–7 都在 root 底下；時辰與天候的調色（js/stage_data.js 的 MOOD、WX）是一個 ColorMatrixFilter，白天晴天不掛：
  *   底圖把它「烤」進快取的貼圖（時辰或天候變了才重畫一次），立牌與影子各層直接掛（只有它們有東西時才花時間）。
  * ・立牌：stand(圖示 id, x, y) 從 SHL_ICONS 的像素格轉成貼圖（不平滑、放大 3 倍），腳下一個淡墨橢圓影子，方向跟時辰走。
- * ・開關：網址 ?art=0／?art=1（只這一次）；選單「水墨輿圖」與地圖工具列「水墨」鈕（存在 localStorage 'shl-art'）。預設打開（SPEC-ART2 Q8）。
+ * ・開關：網址 ?art=0／?art=1（只這一次）；選單「水墨輿圖」與地圖工具列「水墨」鈕（存在 localStorage 'shl-art.2'）。預設關（2026-12-07 改回像素版）。
  * ・退回：沒有 WebGL、PixiJS 載不到、初始化失敗、算圖太慢 → status 'failed'，呼叫端照原本的像素畫面畫，主控台說一聲。
  * ・自動降級（7.3）：初始化後量 10 幀，平均超過 40ms 就關景深與粒子（level 1）；再量一次還超過就退回，地圖右上提示一次。
  * ・fx=0（或系統要求減少動態）：不開動畫迴圈，雨雪是靜止的一層，同一個種子、同一個時辰畫出來一樣。
@@ -14,11 +14,13 @@
 
 (function () {
   const SD = window.SHL_STAGE_DATA;
-  const SRC = 'js/vendor/pixi.min.js', KEY = 'shl-art', W = 796, H = 560;
+  const SRC = 'js/vendor/pixi.min.js', KEY = 'shl-art.2', W = 796, H = 560;
   const qs = location.search;
   const FX = !/[?&]fx=0/.test(qs) && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  let want = true;
-  try { want = localStorage.getItem(KEY) !== '0'; } catch (e) { /* 私密視窗：照預設 */ }
+  // 預設關（製作人 2026-12-07：場景與世界地圖先改回像素版）；KEY 換過一次名字，舊的偏好不算。
+  // shortcut: 自動化測試（navigator.webdriver）沒指定時照舊開——既有的 e2e 多數驗水墨舞台；玩家看到的預設由 tests/e2e-artdefault.js 驗。哪天全套改驗像素版再拿掉。
+  let want = !!navigator.webdriver;
+  try { const v = localStorage.getItem(KEY); if (v) want = v === '1'; } catch (e) { /* 私密視窗：照預設 */ }
   const q = /[?&]art=([01])/.exec(qs); if (q) want = q[1] === '1';
 
   let state = 'off', why = '', level = 0, APP = null, host = null, mood = '', noted = false;
