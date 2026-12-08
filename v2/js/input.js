@@ -96,7 +96,7 @@ function frame(now) {
 
 /* ---------- 啟動 ---------- */
 function start(data) {
-  buildWorld(); mini.width = MW; mini.height = MH; buildObjSprites(); renderGround(); buildMini();
+  buildWorld(); mini.width = MW; mini.height = MH; buildObjSprites(); buildTownSprites(); renderGround(); buildMini();
   FLOWERS.length = 0; FIREFLY.length = 0;
   for (let k = 0, n = 0; k < MW * MH; k++) if (OB[k] === O.FLOWER && n++ % 5 === 0 && FLOWERS.length < 22) FLOWERS.push([k % MW, (k / MW) | 0]);
   for (let i = 0; FIREFLY.length < 46 && i < 400; i++) { const x = (h2(i, 1, 70) * MW) | 0, y = (h2(i, 2, 70) * MH) | 0, k = K(x, y); if (BIN[k] < 0 && (GR[k] === G.GRASS || GR[k] === G.DGRASS || GR[k] === G.SAND)) FIREFLY.push([x * 16 + 8, y * 16 + 4]); }
