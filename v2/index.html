@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>山海錄 第二版</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 版面:全螢幕像素地圖,四角浮動 HUD,中央彈出面板。單一夜色主題。 */
+:root {
+  color-scheme: dark;
+  --ink: #0d141a;
+  --panel: #17252e;
+  --panel-2: #20333d;
+  --line: #36505c;
+  --paper: #efe6cf;
+  --muted: #9bb0ab;
+  --accent: #f2b441;
+  --danger: #ee6a5c;
+  --good: #8fd07f;
+  --crime: #c79bff;
+  --npc: #9fd3f0;
+  --f-story: "LXGW WenKai TC", "Kaiti TC", "BiauKai", "PingFang TC", "Microsoft JhengHei", serif;
+  --f-ui: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--ink); color: var(--paper); font: 14px/1.5 var(--f-ui); overflow: hidden; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+#app { position: relative; height: 100%; width: 100%; overflow: hidden; }
+#vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 58%, rgba(6, 10, 14, .34) 100%); }
+#cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; cursor: pointer; touch-action: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.card { background: color-mix(in srgb, var(--panel) 92%, transparent); border: 2px solid #070b0e; box-shadow: inset 0 0 0 1px var(--line), 4px 4px 0 rgba(0, 0, 0, .35); }
+
+/* 左上:狀態 */
+#status { position: absolute; left: 12px; top: 12px; width: 212px; padding: 10px 12px 9px; display: grid; gap: 6px; }
+#status .who { display: flex; justify-content: space-between; align-items: baseline; font: 700 17px/1.2 var(--f-story); }
+#status .who small { font: 500 12px var(--f-ui); color: var(--muted); }
+.bar { display: grid; grid-template-columns: 30px 1fr 52px; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.bar i { display: block; height: 8px; background: #0a1014; box-shadow: inset 0 0 0 1px #2a3d47; }
+.bar i b { display: block; height: 100%; width: 50%; transition: width .18s; }
+.bar .n { text-align: right; color: var(--paper); font-variant-numeric: tabular-nums; }
+#b-hp b { background: linear-gradient(#f0796a, #c94b42); }
+#b-sat b { background: linear-gradient(#f5c95c, #cf9530); }
+#b-exp b { background: linear-gradient(#7cc4e8, #4a8fc0); }
+#status .row { display: flex; justify-content: space-between; font-size: 13px; font-variant-numeric: tabular-nums; }
+#status .row b { color: var(--accent); font-weight: 700; }
+#tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.tag { font-size: 11px; font-weight: 700; padding: 1px 7px; border: 1px solid currentColor; letter-spacing: .04em; }
+.tag.wanted { color: #fff; background: #b5362d; border-color: #b5362d; animation: pulse 1s steps(2) infinite; }
+.tag.shadow { color: var(--crime); } .tag.stance { color: var(--danger); } .tag.pal { color: var(--good); }
+@keyframes pulse { 50% { background: #7a1f19; border-color: #7a1f19; } }
+
+/* 右上:時間與小地圖 */
+#clock { position: absolute; right: 12px; top: 12px; padding: 8px 10px; display: grid; gap: 6px; justify-items: end; }
+#clock .t { font: 700 16px/1.2 var(--f-story); font-variant-numeric: tabular-nums; }
+#clock .t span { color: var(--accent); }
+#clock .p { font-size: 12px; color: var(--muted); }
+#mini { width: 144px; height: 98px; image-rendering: pixelated; display: block; box-shadow: 0 0 0 1px var(--line); }
+
+/* 左下:訊息 */
+#log { position: absolute; left: 12px; bottom: 12px; width: min(470px, calc(100% - 320px)); max-height: 172px; padding: 8px 12px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; font: 15px/1.55 var(--f-story); background: linear-gradient(to top, rgba(9, 14, 18, .82), rgba(9, 14, 18, .5)); border-left: 3px solid var(--accent); cursor: pointer; }
+#log.open { max-height: min(60%, 460px); overflow-y: auto; justify-content: flex-start; background: rgba(9, 14, 18, .94); }
+#log p { margin: 0; text-shadow: 0 1px 0 #000; }
+#log p.old { opacity: .55; }
+#log .good { color: var(--good); } #log .bad { color: var(--danger); } #log .crime { color: var(--crime); } #log .npc { color: var(--npc); } #log .sys { color: var(--accent); }
+
+/* 右下:行動列 */
+#bar { position: absolute; right: 12px; bottom: 12px; display: grid; grid-template-columns: repeat(4, 62px); gap: 6px; }
+#bar button { height: 46px; padding: 0; display: grid; place-items: center; align-content: center; background: color-mix(in srgb, var(--panel) 94%, transparent); border: 2px solid #070b0e; box-shadow: inset 0 0 0 1px var(--line), 3px 3px 0 rgba(0, 0, 0, .35); font: 700 15px/1.1 var(--f-story); }
+#bar button small { font: 500 10px var(--f-ui); color: var(--muted); letter-spacing: .06em; }
+#bar button:hover { box-shadow: inset 0 0 0 1px var(--accent), 3px 3px 0 rgba(0, 0, 0, .35); color: var(--accent); }
+#bar button:active { transform: translate(2px, 2px); box-shadow: inset 0 0 0 1px var(--accent); }
+#bar button.on { background: #5a221d; box-shadow: inset 0 0 0 1px var(--danger), 3px 3px 0 rgba(0, 0, 0, .35); }
+#bar #a-yield { grid-column: 1 / -1; background: #7a1f19; display: none; }
+#bar.wanted #a-yield { display: grid; }
+
+#dpad { position: absolute; right: 14px; bottom: 130px; width: 138px; height: 138px; display: none; grid-template: repeat(3, 1fr) / repeat(3, 1fr); gap: 4px; opacity: .82; }
+#dpad button { background: rgba(23, 37, 46, .85); border: 2px solid #070b0e; box-shadow: inset 0 0 0 1px var(--line); font-size: 18px; color: var(--paper); }
+#dpad button:active { background: var(--accent); color: #111; }
+@media (pointer: coarse) { #dpad { display: grid; } }
+
+#tip { position: absolute; pointer-events: none; padding: 4px 9px; font: 14px/1.4 var(--f-story); background: rgba(9, 14, 18, .92); box-shadow: 0 0 0 1px var(--line); white-space: pre; display: none; z-index: 5; }
+#tip small { color: var(--muted); font: 12px var(--f-ui); }
+
+/* 面板 */
+#modal { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(6, 10, 13, .55); z-index: 10; }
+#modal[hidden] { display: none; }
+.panel { width: min(520px, 100%); max-height: min(86%, 640px); display: flex; flex-direction: column; background: var(--panel); border: 2px solid #070b0e; box-shadow: inset 0 0 0 1px var(--line), 0 0 0 4px rgba(7, 11, 14, .5), 10px 10px 0 rgba(0, 0, 0, .4); clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+.panel.wide { width: min(760px, 100%); }
+.panel > header { display: flex; align-items: center; gap: 10px; padding: 12px 14px 10px 18px; border-bottom: 1px solid var(--line); background: var(--panel-2); }
+.panel h2 { margin: 0; flex: 1; font: 700 20px/1.2 var(--f-story); text-wrap: balance; }
+.panel h2 small { font: 500 12px var(--f-ui); color: var(--muted); margin-left: 8px; }
+.panel .x { width: 30px; height: 30px; background: none; border: 1px solid var(--line); color: var(--muted); }
+.panel .x:hover { color: var(--accent); border-color: var(--accent); }
+.panel .body { padding: 14px 18px 18px; overflow-y: auto; display: grid; gap: 12px; }
+.say { margin: 0; padding: 10px 14px; background: #0f1a20; border-left: 3px solid var(--npc); font: 17px/1.6 var(--f-story); white-space: pre-line; }
+.say.me { border-color: var(--accent); }
+.note { margin: 0; font-size: 12.5px; color: var(--muted); }
+.note.warn { color: var(--crime); } .note.bad { color: var(--danger); } .note.ok { color: var(--good); }
+.who { display: flex; gap: 12px; align-items: center; }
+.who img { width: 64px; height: 64px; image-rendering: pixelated; background: #0f1a20; box-shadow: 0 0 0 1px var(--line); }
+.who .nm { font: 700 20px/1.2 var(--f-story); }
+.who .rl { font-size: 12.5px; color: var(--muted); }
+.hearts { letter-spacing: 2px; color: #f08a9a; font-size: 13px; } .hearts i { color: #3b4d57; font-style: normal; }
+.opts { display: grid; gap: 5px; }
+.opts.two { grid-template-columns: 1fr 1fr; }
+.opt { display: flex; align-items: center; gap: 10px; text-align: left; padding: 8px 12px; background: var(--panel-2); border: 1px solid var(--line); font: 16px/1.3 var(--f-story); transition: transform .08s, border-color .08s; }
+.opt kbd { flex: none; width: 20px; height: 20px; display: grid; place-items: center; font: 700 11px var(--f-ui); color: var(--ink); background: var(--muted); }
+.opt em { margin-left: auto; font: 500 12px var(--f-ui); color: var(--muted); font-style: normal; white-space: nowrap; }
+.opt:hover:not(:disabled) { border-color: var(--accent); transform: translateX(4px); }
+.opt:hover:not(:disabled) kbd { background: var(--accent); }
+.opt:disabled { opacity: .45; cursor: not-allowed; }
+.opt.danger { color: #ffb3a8; } .opt.crime { color: var(--crime); }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.cols h3, .sec { margin: 0 0 6px; font: 700 13px var(--f-ui); color: var(--accent); letter-spacing: .08em; }
+.list { display: grid; gap: 3px; align-content: start; max-height: 330px; overflow-y: auto; padding-right: 2px; }
+.it { display: grid; grid-template-columns: 24px 1fr auto auto; align-items: center; gap: 8px; padding: 4px 8px; background: #111c22; border: 1px solid transparent; font: 15px/1.3 var(--f-story); text-align: left; width: 100%; }
+button.it:hover { border-color: var(--accent); }
+.it img { width: 24px; height: 24px; image-rendering: pixelated; }
+.it .q { color: var(--muted); font: 12px var(--f-ui); font-variant-numeric: tabular-nums; }
+.it .p { color: var(--accent); font: 700 13px var(--f-ui); font-variant-numeric: tabular-nums; }
+.it .st { color: var(--crime); font: 11px var(--f-ui); border: 1px solid; padding: 0 4px; margin-left: 6px; }
+.it .eq { color: var(--good); font: 11px var(--f-ui); border: 1px solid; padding: 0 4px; margin-left: 6px; }
+.it .mini { font: 12px var(--f-ui); padding: 2px 8px; background: var(--panel-2); border: 1px solid var(--line); }
+.it .mini:hover { border-color: var(--accent); color: var(--accent); }
+.empty { color: var(--muted); font-size: 13px; padding: 8px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 4px 16px; font-size: 13.5px; }
+.stats div { display: flex; justify-content: space-between; border-bottom: 1px dashed #2a3d47; padding: 2px 0; font-variant-numeric: tabular-nums; }
+.stats div span { color: var(--muted); }
+.skill { display: grid; grid-template-columns: 52px 28px 1fr; gap: 8px; align-items: center; font-size: 13.5px; }
+.skill i { height: 6px; background: #0a1014; box-shadow: inset 0 0 0 1px #2a3d47; display: block; }
+.skill i b { display: block; height: 100%; background: var(--accent); }
+.skill small { grid-column: 1 / -1; color: var(--muted); font-size: 11.5px; margin-top: -4px; }
+.quest { padding: 9px 12px; background: #111c22; border-left: 3px solid var(--accent); display: grid; gap: 3px; }
+.quest b { font: 700 16px var(--f-story); } .quest p { margin: 0; font-size: 13px; color: var(--muted); }
+.quest .ft { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
+.quest .ft span { color: var(--accent); font-weight: 700; }
+.btn { padding: 5px 14px; background: var(--accent); color: #17130a; border: 0; font: 700 14px var(--f-story); }
+.btn.ghost { background: none; color: var(--muted); border: 1px solid var(--line); }
+.btn:hover { filter: brightness(1.1); }
+.keys { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 13.5px; }
+.keys kbd { font: 700 12px var(--f-ui); padding: 1px 7px; background: #0f1a20; border: 1px solid var(--line); border-bottom-width: 2px; white-space: nowrap; }
+.lead { margin: 0; font: 16px/1.7 var(--f-story); }
+.title-art { font: 700 34px/1.1 var(--f-story); letter-spacing: .12em; color: var(--accent); text-shadow: 3px 3px 0 #070b0e; }
+.title-art small { display: block; font: 500 12px var(--f-ui); letter-spacing: .3em; color: var(--muted); text-shadow: none; margin-top: 6px; }
+
+@media (max-width: 640px) {
+  #status { width: 168px; padding: 7px 9px; gap: 4px; left: 8px; top: 8px; }
+  #status .who { font-size: 15px; }
+  #clock { right: 8px; top: 8px; padding: 6px 8px; } #mini { display: none; }
+  #bar { left: 8px; right: 8px; bottom: 8px; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+  #bar button { height: 40px; font-size: 13px; } #bar button small { display: none; }
+  #log { left: 8px; bottom: 56px; width: calc(100% - 170px); max-height: 120px; font-size: 13.5px; padding: 6px 9px; }
+  #dpad { right: 10px; bottom: 58px; width: 126px; height: 126px; }
+  #bar.wanted ~ #dpad { bottom: 104px; } #bar.wanted ~ #log { bottom: 102px; }
+  .cols { grid-template-columns: 1fr; } .opts.two { grid-template-columns: 1fr; }
+  .panel .body { padding: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .tag.wanted { animation: none; } .opt, .bar i b { transition: none; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="cv" aria-label="霧鈴鎮地圖"></canvas>
+  <div id="vig" aria-hidden="true"></div>
+  <section id="status" class="card" aria-label="角色狀態">
+    <div class="who"><span>旅人</span><small id="s-lv">Lv.1</small></div>
+    <div class="bar" id="b-hp"><span>體力</span><i><b></b></i><span class="n"></span></div>
+    <div class="bar" id="b-sat"><span>飽食</span><i><b></b></i><span class="n"></span></div>
+    <div class="bar" id="b-exp"><span>經驗</span><i><b></b></i><span class="n"></span></div>
+    <div class="row"><span>金幣 <b id="s-gold">0</b></span><span>名聲 <b id="s-karma">普通</b></span></div>
+    <div id="tags"></div>
+  </section>
+  <section id="clock" class="card" aria-label="時間與位置">
+    <div class="t" id="c-time"></div>
+    <div class="p" id="c-place"></div>
+    <canvas id="mini" width="1" height="1" aria-hidden="true"></canvas>
+  </section>
+  <nav id="bar" aria-label="行動">
+    <button id="a-yield" type="button" data-a="yield">向守衛投降</button>
+    <button type="button" data-a="inv">背包<small>I</small></button>
+    <button type="button" data-a="char">角色<small>C</small></button>
+    <button type="button" data-a="quest">委託<small>Q</small></button>
+    <button type="button" data-a="help">說明<small>H</small></button>
+    <button type="button" data-a="pick">撿取<small>G</small></button>
+    <button type="button" data-a="wait">等待<small>空白鍵</small></button>
+    <button type="button" data-a="rest">休息<small>R</small></button>
+    <button type="button" data-a="stance" id="a-stance">動武<small>F</small></button>
+  </nav>
+  <div id="log" aria-live="polite" title="點一下展開或收起訊息紀錄"></div>
+  <div id="dpad" aria-label="方向鍵">
+    <span></span><button type="button" data-d="0,-1" aria-label="上">▲</button><span></span>
+    <button type="button" data-d="-1,0" aria-label="左">◀</button><button type="button" data-d="0,0" aria-label="等待">•</button><button type="button" data-d="1,0" aria-label="右">▶</button>
+    <span></span><button type="button" data-d="0,1" aria-label="下">▼</button><span></span>
+  </div>
+  <div id="tip"></div>
+  <div id="modal" hidden><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
+</div>
+<!-- 舊版資料檔:直接沿用,不複製 -->
+<script src="../js/data.js"></script>
+<script src="../js/icons.js"></script>
+<script src="../js/icons_more.js"></script>
+<script src="../js/icons_npc.js"></script>
+<script src="../js/lore.js"></script>
+<script src="../js/time.js"></script>
+<script src="../js/season_data.js"></script>
+<script src="../js/npc_data.js"></script>
+<script src="../js/npc_names.js"></script>
+<script src="../js/folk_data.js"></script>
+<!-- 第二版 -->
+<script src="js/defs.js"></script>
+<script src="js/items.js"></script>
+<script src="js/people.js"></script>
+<script src="js/art.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/world.js"></script>
+<script src="js/game.js"></script>
+<script src="js/render.js"></script>
+<script src="js/panels.js"></script>
+<script src="js/input.js"></script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+'use strict';
+/* 輸入與啟動 */
+/* ---------- 輸入 ---------- */
+const canAct = () => S && !PANEL && !S.over && !S.arrest;
+const KEYDIR = { ArrowUp: [0, -1], KeyW: [0, -1], Numpad8: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], Numpad2: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], Numpad4: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], Numpad6: [1, 0] };
+function playerBusy(now) { const a = ANIM.get('player'); return a && (now - a.t0) < a.dur * .8; }
+function doMove(d, atk) { lastAct = performance.now(); auto = null; tryMove(d[0], d[1], atk); }
+function toggleStance() { P.stance = P.stance ? 0 : 1; log(P.stance ? '你握緊了武器。現在撞到誰就會攻擊誰。' : '你放鬆了架勢。'); refreshHUD(); }
+function zoomBy(n) { userZoom = clamp(userZoom + n, -1, 2); resize(); }
+function action(a) {
+  if (!S) return;
+  if (a === 'help') return PANEL ? 0 : helpPanel();
+  if (!canAct()) return;
+  switch (a) {
+    case 'inv': invPanel(); break; case 'char': charPanel(); break; case 'quest': questPanel(); break;
+    case 'pick': pickup(); break; case 'wait': waitTurn(); break; case 'rest': rest(); break;
+    case 'stance': toggleStance(); break; case 'yield': surrender(); break;
+  }
+}
+addEventListener('keydown', (ev) => {
+  if (ev.ctrlKey || ev.metaKey || ev.altKey || !S) return; const c = ev.code;
+  if (PANEL) {
+    if (c === 'Escape') { if (!PANEL.locked) closePanel(); ev.preventDefault(); }
+    else if (/^(Digit|Numpad)[1-9]$/.test(c)) { const b = panelEl.querySelectorAll('.opt')[+c.slice(-1) - 1]; if (b && !b.disabled) b.click(); ev.preventDefault(); }
+    return;
+  }
+  if (KEYDIR[c]) { ev.preventDefault(); held = KEYDIR[c]; heldAtk = ev.shiftKey; heldCode = c; if (!ev.repeat && canAct() && !playerBusy(performance.now())) doMove(held, heldAtk); return; }
+  const map = { Space: 'wait', Period: 'wait', KeyZ: 'wait', Numpad5: 'wait', KeyG: 'pick', Comma: 'pick', KeyI: 'inv', KeyB: 'inv', KeyC: 'char', KeyQ: 'quest', KeyJ: 'quest', KeyR: 'rest', KeyF: 'stance', KeyH: 'help', Slash: 'help' };
+  if (map[c]) { ev.preventDefault(); action(map[c]); }
+  else if (c === 'KeyL') { logEl.classList.toggle('open'); UI.log(); }
+  else if (c === 'Equal' || c === 'NumpadAdd') zoomBy(1); else if (c === 'Minus' || c === 'NumpadSubtract') zoomBy(-1);
+});
+addEventListener('keyup', (ev) => { if (ev.code === heldCode) held = null; });
+addEventListener('blur', () => { held = null; });
+function tileAt(ev) { const r = cv.getBoundingClientRect(), px = (ev.clientX - r.left) * dpr / zoom + camx, py = (ev.clientY - r.top) * dpr / zoom + camy, tx = Math.floor(px / 16), ty = Math.floor(py / 16); return inb(tx, ty) ? [tx, ty] : null; }
+cv.addEventListener('pointerdown', (ev) => {
+  if (!canAct() || ev.button > 0) return; const t = tileAt(ev); if (!t) return; const [tx, ty] = t, d = Math.abs(tx - P.x) + Math.abs(ty - P.y);
+  if (d === 0) { pickup(); return; }
+  if (d === 1) { if (!playerBusy(performance.now())) doMove([tx - P.x, ty - P.y], ev.shiftKey); return; }
+  const path = findPath(null, P.x, P.y, tx, ty, 6000);
+  if (!path) { log('走不到那裡。'); return; }
+  auto = { path, danger: dangerNear(), wait: 0 };
+});
+cv.addEventListener('pointermove', (ev) => {
+  if (ev.pointerType !== 'mouse' || PANEL || !S) { hover = null; tipEl.style.display = 'none'; return; }
+  hover = tileAt(ev); const txt = hover ? tipText(hover[0], hover[1]) : '';
+  if (!txt) { tipEl.style.display = 'none'; return; }
+  tipEl.innerHTML = txt; tipEl.style.display = 'block';
+  const r = app.getBoundingClientRect(); let x = ev.clientX - r.left + 16, y = ev.clientY - r.top + 18;
+  if (x + tipEl.offsetWidth > r.width - 8) x = ev.clientX - r.left - tipEl.offsetWidth - 10; if (y + tipEl.offsetHeight > r.height - 8) y = ev.clientY - r.top - tipEl.offsetHeight - 8;
+  tipEl.style.left = x + 'px'; tipEl.style.top = y + 'px';
+});
+cv.addEventListener('pointerleave', () => { hover = null; tipEl.style.display = 'none'; });
+cv.addEventListener('wheel', (ev) => { ev.preventDefault(); zoomBy(ev.deltaY < 0 ? 1 : -1); }, { passive: false });
+cv.addEventListener('contextmenu', (ev) => ev.preventDefault());
+function tipText(x, y) {
+  if (x === P.x && y === P.y) return '你';
+  const e = entAt(x, y), k = K(x, y), out = [];
+  if (e) { const st = e.st === 's' ? '睡著了' : e.follow ? '同伴' : isHostile(e) ? '敵對' : e.st === 'f' ? '驚慌逃跑' : ''; out.push(`${esc(eName(e))} <small>${esc(eRole(e))}${st ? ' · ' + st : ''}${e.hp < e.mhp ? ' · 受傷' : ''}</small>`); }
+  const gs = S.gitems.filter(g => g.x === x && g.y === y); if (gs.length) out.push(gs.map(g => g.id === 'gold' ? `金幣 ×${g.n}` : ITEMS[g.id].n + (g.n > 1 ? ' ×' + g.n : '')).join('、') + (gs.some(g => g.z >= 0) ? ' <small>別人的</small>' : ''));
+  const o = OB[k];
+  if (o && ODEF[o].n && !(S.plants[k] > S.t && o !== O.BERRY)) {
+    let n = ODEF[o].n;
+    if (o === O.DOOR) { const ds = S.doors[k]; if (!(ds && ds.o) && lockFor(k) > 0) n += ' <small>上鎖</small>'; }
+    else if (S.cont[k] && S.cont[k].lock > 0) n += ' <small>上鎖</small>';
+    out.push(n);
+  }
+  return out.join('\n');
+}
+$('bar').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) { action(b.dataset.a); b.blur(); } });
+$('dpad').addEventListener('pointerdown', (ev) => { const b = ev.target.closest('button'); if (!b) return; ev.preventDefault(); const d = b.dataset.d.split(',').map(Number); if (!d[0] && !d[1]) { action('wait'); return; } held = d; heldAtk = false; heldCode = 'pad'; if (canAct() && !playerBusy(performance.now())) doMove(d, false); });
+for (const t of ['pointerup', 'pointercancel', 'pointerleave']) $('dpad').addEventListener(t, () => { if (heldCode === 'pad') held = null; });
+logEl.addEventListener('click', () => { logEl.classList.toggle('open'); UI.log(); });
+addEventListener('resize', resize);
+document.addEventListener('visibilitychange', () => { if (document.hidden && S) save(); });
+addEventListener('pagehide', () => { if (S) save(); });
+
+function autoStep() {
+  const a = auto; if (!a.path.length) { auto = null; return; }
+  const nk = a.path[a.path.length - 1], nx = nk % MW, ny = (nk / MW) | 0, dx = nx - P.x, dy = ny - P.y;
+  if (Math.abs(dx) + Math.abs(dy) !== 1) { auto = null; return; }
+  const last = a.path.length === 1, e = entAt(nx, ny);
+  if (e && !last && !e.follow) { if (++a.wait > 3) { auto = null; return; } waitTurn(); return; }
+  if (!a.danger && dangerNear()) { auto = null; return; }
+  a.path.pop(); const moved = tryMove(dx, dy, false);
+  if (auto === a && (!moved || !a.path.length)) auto = null;
+}
+function frame(now) {
+  NOW = now; requestAnimationFrame(frame); if (!S) return;
+  if (canAct() && !playerBusy(now) && now - lastAct >= 118) {
+    if (held) { lastAct = now; auto = null; tryMove(held[0], held[1], heldAtk); }
+    else if (auto) { lastAct = now; autoStep(); }
+  }
+  draw(now);
+}
+
+/* ---------- 啟動 ---------- */
+function start(data) {
+  buildWorld(); mini.width = MW; mini.height = MH; buildObjSprites(); renderGround(); buildMini();
+  FLOWERS.length = 0; FIREFLY.length = 0;
+  for (let k = 0, n = 0; k < MW * MH; k++) if (OB[k] === O.FLOWER && n++ % 5 === 0 && FLOWERS.length < 22) FLOWERS.push([k % MW, (k / MW) | 0]);
+  for (let i = 0; FIREFLY.length < 46 && i < 400; i++) { const x = (h2(i, 1, 70) * MW) | 0, y = (h2(i, 2, 70) * MH) | 0, k = K(x, y); if (BIN[k] < 0 && (GR[k] === G.GRASS || GR[k] === G.DGRASS || GR[k] === G.SAND)) FIREFLY.push([x * 16 + 8, y * 16 + 4]); }
+  let fresh = false;
+  if (!(data && data.S && loadState(data.S))) { let sv = null; try { sv = localStorage.getItem(SAVE_KEY); } catch (e) { sv = null; } if (!(sv && loadState(sv))) { newGame(); fresh = true; } }
+  resize(); refreshHUD(); UI.log();
+  if (S.over) UI.death();
+  else if (S.arrest) { const g = S.ents.find(e => e.id === S.arrest && !e.dead); if (g) UI.arrest(g); else S.arrest = null; }
+  else if (fresh) helpPanel(true);
+  requestAnimationFrame(frame);
+}
+if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => (S ? { S: JSON.parse(serialize()) } : {}));
+if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(start); else start((window.claude && window.claude.hot && window.claude.hot.data) || {});
