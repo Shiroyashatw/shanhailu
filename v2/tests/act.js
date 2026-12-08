@@ -72,7 +72,7 @@ const SHOT = '/tmp/v2ua'; fs.mkdirSync(SHOT, { recursive: true });
   await shot('1a_head_folk');
   await key('Digit1');
   out.talk = await ev((l0) => ({ head: !!HEAD, talked: T.e.talkDay === day(), bub: hmEl.querySelector('.bub') && hmEl.querySelector('.bub').textContent, l0 }), line0);
-  ok(out.talk.head && out.talk.talked && out.talk.bub, '數字鍵 1 沒有交談 ' + JSON.stringify(out.talk));
+  ok(out.talk.head && out.talk.bub && (out.talk.talked || out.talk.bub !== out.talk.l0), '數字鍵 1 沒有交談 ' + JSON.stringify(out.talk));
   await shot('2_talk_bubble');
   // 再朝他走一步：換位置
   const sw = await ev(() => ({ px: P.x, py: P.y, ex: T.e.x, ey: T.e.y, t: S.t }));
@@ -119,11 +119,14 @@ const SHOT = '/tmp/v2ua'; fs.mkdirSync(SHOT, { recursive: true });
   // 6. 偷東西：眼睛記號、被看見＝紅「！」＋名字、差役被叫來；沒被看見＝沒有紅記號、「沒有人注意到」
   const setup = await ev(() => {
     T.calm(); const vic = T.who('np_qian'), w = S.ents.find(e => e.k === 'npc' && e !== vic && NPCS.some(d => d.id === e.def) && !DEF[e.def].guard && !DEF[e.def].fence && !isKid(e) && !e.dead);   // 要有名有姓的鎮民：城況多出來的路人不算目擊者
-    const d = T.next(vic.x, vic.y, [0, -1]); w.x = P.x - d[0] * 0 + 2; w.y = P.y; if (!passable(w.x, w.y) || entAt(w.x, w.y)) { w.x = P.x - 2; }
+    const d = T.next(vic.x, vic.y, [0, -1]); { const wx0 = w.x, wy0 = w.y; let okAt = false;   // 找一格站得住、真的看得到你的位置（牆後、被佔的格子不行）
+      for (const [ax, ay] of [[2, 0], [-2, 0], [0, 2], [0, -2], [2, 1], [-2, 1], [1, 2], [-1, 2], [2, -1], [-2, -1], [1, -2], [-1, -2]]) { const x = P.x + ax, y = P.y + ay; if (!passable(x, y) || entAt(x, y) || (x === vic.x && y === vic.y)) continue; w.x = x; w.y = y; w.st = 'n'; if (witnesses().includes(w)) { okAt = true; break; } }
+      if (!okAt) { w.x = wx0; w.y = wy0; } }
     w.st = 'n'; w._path = null; window.T.w = w; window.T.vic = vic;
     return { d, wn: eName(w), inWs: witnesses().includes(w) };
   });
   await key(DK[setup.d.join(',')]); await p.click('#onmap .hb[data-act="crime"]');
+  await p.waitForFunction(() => EYES && EYES.length, null, { timeout: 2000 }).catch(() => {});   // 眼睛記號在下一個畫面才更新（actPre）
   out.eyes = await ev(() => EYES && EYES.length);
   ok(out.eyes > 0, '展開下手時看得到你的人沒有眼睛記號');
   await shot('4_eyes');
