@@ -91,7 +91,13 @@ function drawMini() {
 function bigMapURL() {
   const dn = !outdoors(), w = MINI_BASE.width, h = MINI_BASE.height, sc = Math.max(1, Math.floor(Math.min(700 / w, 480 / h))), [c, g] = mkc(w * sc, h * sc);
   g.imageSmoothingEnabled = false; g.drawImage(MINI_BASE, 0, 0, w * sc, h * sc);
-  const label = (t, x, y, size, col) => { g.font = `700 ${size}px "Noto Sans TC", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 3; g.strokeStyle = 'rgba(9,14,18,.9)'; g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y); };
+  const placed = [];   // 已寫上的字框：地名夾在圖內，撞到先寫的就往下挪
+  const label = (t, x, y, size, col) => {
+    g.font = `700 ${size}px "Noto Sans TC", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 3; g.strokeStyle = 'rgba(9,14,18,.9)';
+    const hw = g.measureText(t).width / 2 + 2, hh = size / 2 + 1, H = c.height - hh - 1; x = clamp(x, hw + 1, c.width - hw - 1); y = clamp(y, hh + 1, H);
+    for (let i = 0; i < 8; i++) { const r = placed.find(r => Math.abs(r[0] - x) < r[2] + hw && Math.abs(r[1] - y) < r[3] + hh); if (!r) break; y = r[1] + r[3] + hh + 1; if (y > H) { y = H; break; } }
+    placed.push([x, y, hw, hh]); g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y);
+  };
   const at = (x, y) => [(x + .5) * sc, (y + .5) * sc];
   const T = townHere();
   if (T) {
@@ -383,8 +389,12 @@ function drawFloats(now) {
       ctx.fillStyle = 'rgba(9,14,18,.9)'; ctx.fillRect(sx - w / 2, sy - fs * 1.55, w, fs * 1.6); ctx.fillStyle = '#efe6cf'; ctx.fillText(f.text, sx, sy - fs * .42);
     } else {
       ctx.font = `700 ${fs * 1.15}px ${FONT}`; ctx.lineWidth = Math.max(3, zoom); ctx.strokeStyle = '#0d141a';
-      const iw = f.ic ? fs * 1.3 : 0, tx = sx + iw / 2;   // 拿到的東西：圖示在字的左邊（act.js gainFloats）
-      if (f.ic) ctx.drawImage(itemIcon16(f.ic), tx - ctx.measureText(f.text).width / 2 - iw - 2, sy - iw * .9, iw, iw);
+      const iw = f.ic ? fs * 1.3 : 0, tw = ctx.measureText(f.text).width; let tx = sx + iw / 2;   // 拿到的東西：圖示在字的左邊（act.js gainFloats）
+      for (const r of SAY_RECTS) {   // 撞到旁邊人的泡泡（act.js）：挪到泡泡右邊，放不下就左邊
+        const L = (tx - tw / 2 - iw) / dpr, R = (tx + tw / 2) / dpr, T = (sy - fs * 1.2) / dpr, B = (sy + fs * .3) / dpr;
+        if (L < r[0] + r[2] && r[0] < R && T < r[1] + r[3] && r[1] < B) tx = (r[0] + r[2] + 4) * dpr + iw + tw / 2 < cv.width ? (r[0] + r[2] + 4) * dpr + iw + tw / 2 : (r[0] - 4) * dpr - tw / 2;
+      }
+      if (f.ic) ctx.drawImage(itemIcon16(f.ic), tx - tw / 2 - iw - 2, sy - iw * .9, iw, iw);
       ctx.strokeText(f.text, tx, sy); ctx.fillStyle = f.color; ctx.fillText(f.text, tx, sy);
     }
   }

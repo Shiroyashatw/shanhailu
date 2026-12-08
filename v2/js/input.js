@@ -4,6 +4,7 @@
 const canAct = () => S && !PANEL && !S.over && !S.arrest && !ACT;   // 跑條中（act.js）擋住其他動作
 const KEYDIR = { ArrowUp: [0, -1], KeyW: [0, -1], Numpad8: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], Numpad2: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], Numpad4: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], Numpad6: [1, 0] };
 function playerBusy(now) { const a = ANIM.get('player'); return a && (now - a.t0) < a.dur * .8; }
+let heldT0 = 0;   // 方向鍵這一次按下去的時間（撞到人後按住換位用）
 function doMove(d, atk) { lastAct = performance.now(); auto = null; tryMove(d[0], d[1], atk); }
 function toggleStance() { P.stance = P.stance ? 0 : 1; log(P.stance ? '你握緊了武器。現在撞到誰就會攻擊誰。' : '你放鬆了架勢。'); refreshHUD(); }
 function zoomBy(n) { userZoom = clamp(userZoom + n, -1, 2); resize(); }
@@ -39,7 +40,10 @@ addEventListener('keydown', (ev) => {
   if (sk !== null) { ev.preventDefault(); if (!ev.repeat) skillPress(sk); return; }
   if (c === 'KeyF') { ev.preventDefault(); if (!ev.repeat) interactKey(); return; }   // F 互動（act.js）
   if (c === 'KeyQ') { ev.preventDefault(); if (!ev.repeat) qKey(); return; }   // Q 動武、弓弩射箭（panel_bar.js）
-  if (KEYDIR[c]) { ev.preventDefault(); if (ev.repeat && noHold) return; held = KEYDIR[c]; heldAtk = ev.shiftKey; heldCode = c; if (!ev.repeat && canAct() && !playerBusy(performance.now())) doMove(held, heldAtk); return; }
+  if (KEYDIR[c]) { ev.preventDefault();
+    // 撞到人停住了：同一個方向鍵按住超過 0.4 秒，就當成再按一次（他頭上的按鈕開著，tryMove 會換位）
+    if (ev.repeat && noHold) { if (c === heldCode && HEAD && HEAD.e && performance.now() - heldT0 > 400 && canAct() && !playerBusy(performance.now())) { heldT0 = performance.now(); doMove(KEYDIR[c], ev.shiftKey); } return; }
+    if (!ev.repeat) heldT0 = performance.now(); held = KEYDIR[c]; heldAtk = ev.shiftKey; heldCode = c; if (!ev.repeat && canAct() && !playerBusy(performance.now())) doMove(held, heldAtk); return; }
   const map = { Space: 'wait', Period: 'wait', Numpad5: 'wait', KeyG: 'pick', Comma: 'pick', KeyI: 'inv', KeyB: 'inv', KeyC: 'char', KeyR: 'rest', KeyH: 'help', Slash: 'help' };
   if (map[c]) { ev.preventDefault(); action(map[c]); }
   else if (c === 'KeyM') { ev.preventDefault(); if (canAct()) mapPanel(); }

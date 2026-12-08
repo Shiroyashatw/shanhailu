@@ -8,7 +8,7 @@ const invTab = (I) => I.slot ? 'gear' : I.t === 'food' ? 'food' : I.t === 'potio
 const DOLL = ['head', 'amulet', 'ring1', 'main', 'chest', 'off', 'gloves', 'belt', 'ring2', 'boots'];
 const invKey = (it) => it.id + '|' + (it.st || 0) + (it.q ? '|' + gradeOf(it) : '');   // 選中的那一疊（記號、品級不同各是一疊）
 // shortcut: 裝備格只記物品代號不記品級（品級不改兵甲數值）；同一件有兩個品級時「已裝備」標在行囊裡排前面的那幾件，要分清楚得讓裝備格記整個實例
-const eqOn = (i) => { const it = P.inv[i]; let before = 0; for (let j = 0; j < i; j++) if (P.inv[j].id === it.id) before += P.inv[j].n; return before < eqCount(it.id); };
+const eqOn = (i) => { const it = P.inv[i], q = gradeOf(it); let before = 0; for (let j = 0; j < i; j++) if (P.inv[j].id === it.id && gradeOf(P.inv[j]) === q) before += P.inv[j].n; return before < eqCount(it.id, q); };   // 同品級的疊照順序算
 let PORTRAIT = null;
 function selfPortraitURL() { if (!PORTRAIT) { const [c, g] = mkc(96, 96); g.imageSmoothingEnabled = false; g.drawImage(charSprite(PLOOK), 0, 0, 96, 96); PORTRAIT = c.toDataURL(); } return PORTRAIT; }
 const bar = (f, c) => `<i class="pb"><b style="width:${clamp(f * 100, 0, 100)}%${c ? ';background:' + c : ''}"></b></i>`;
@@ -16,7 +16,7 @@ const bar = (f, c) => `<i class="pb"><b style="width:${clamp(f * 100, 0, 100)}%$
 /* ---------- 行囊 ---------- */
 function itemActs(it) {
   const I = ITEMS[it.id], a = [];
-  if (I.slot && slotFor(it.id)) a.push(eqCount(it.id) >= countItem(it.id) ? ['uneq', '卸下'] : ['equip', '裝備']);
+  if (I.slot && slotFor(it.id)) a.push(eqCount(it.id, gradeOf(it)) >= countItem(it.id, gradeOf(it)) ? ['uneq', '卸下'] : ['equip', '裝備']);
   if (it.id === 'road_pack') a.push(['use', '打開']);
   if (I.t === 'scroll') a.push(['use', '研讀']);   // magic.js
   const lt = typeof lightLabel === 'function' && lightLabel(it.id); if (lt) a.push(['use', lt]);   // 提燈、火把（dun.js）
@@ -34,7 +34,7 @@ function invPanel() {
     selIdx() { return P.inv.findIndex(it => invKey(it) === this.sel); },
     render() {
       const D = SHL_DATA, [lo, hi] = weaponDmg(), lt = loadTier();
-      const doll = DOLL.map(s => { const id = P.eq[s]; return `<button class="slot" type="button" style="grid-area:${s}" data-act="unslot" data-arg="${s}" title="${D.SLOT_NAMES[s]}${id ? '：' + ITEMS[id].n : ''}">${id ? `<img src="${itemIconURL(id)}" alt="${ITEMS[id].n}">` : D.SLOT_GLYPH[s]}</button>`; }).join('');
+      const doll = DOLL.map(s => { const id = P.eq[s], it = id && { id, q: eqQ(s) }; return `<button class="slot${it ? qCls(it) : ''}" type="button" style="grid-area:${s}" data-act="unslot" data-arg="${s}" title="${D.SLOT_NAMES[s]}${id ? '：' + itemName(it) : ''}">${id ? `<img src="${itemIconURL(id)}" alt="${itemName(it)}">` : D.SLOT_GLYPH[s]}</button>`; }).join('');   // 裝備格的外框照品級
       const have = new Set(P.inv.map(it => invTab(ITEMS[it.id])));
       const tabs = INV_TABS.map(([k, n]) => `<button class="tab${k === this.tab ? ' on' : ''}${k !== 'all' && !have.has(k) ? ' dim' : ''}" type="button" data-act="tab" data-arg="${k}">${n}</button>`).join('');
       const si = this.selIdx(), list = this.rows().map(i => P.inv[i]);
@@ -50,7 +50,7 @@ function invPanel() {
     },
     act(a) {
       const i = this.selIdx(); if (i < 0) return; const id = P.inv[i].id;
-      if (a === 'equip') equip(id); else if (a === 'uneq') unequip(EQ_SLOTS.find(s => P.eq[s] === id)); else if (a === 'use') useItem(i); else if (a === 'drop') dropItem(i); else if (a === 'bar') barToggle(id);
+      if (a === 'equip') equip(id, P.inv[i].q); else if (a === 'uneq') unequip(EQ_SLOTS.find(s => P.eq[s] === id && eqQ(s) === gradeOf(P.inv[i]))); else if (a === 'use') useItem(i); else if (a === 'drop') dropItem(i); else if (a === 'bar') barToggle(id);
       if (this.selIdx() < 0) this.sel = null;
       UI.refresh();
     },

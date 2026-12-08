@@ -95,6 +95,21 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     ok(panelEl.querySelector('.gc.q-rare') && panelEl.querySelector('.gb-t > small').textContent.startsWith('稀有'), '行囊沒標品級');
     closePanel(); UI.interact(apo); tradePanel(apo);
     ok(panelEl.querySelector('.gc.q-rare'), '買賣面板沒標品級'); closePanel();
+
+    // 10. V2-DD：裝備格記品級；同一種兵器凡品、良品各一把，裝上的是良品就是良品（價錢、名字、外框跟著）；良品離手格子清掉
+    addItem('saber', 1); addItem('saber', 1, 0, 'blue'); const bi = P.inv.findIndex(i => i.id === 'saber' && i.q === 'blue');
+    for (const s of EQ_SLOTS) if (P.eq[s] === 'saber') unequip(s);
+    useItem(bi); out.eq = { q: eqQ('main'), v: eqItem('main').v, base: ITEMS.saber.v };
+    ok(P.eq.main === 'saber' && eqQ('main') === 'blue' && eqItem('main').v === itemValue({ id: 'saber', q: 'blue' }), '裝備格沒記品級 ' + JSON.stringify(out.eq));
+    invPanel(); ok(panelEl.querySelector('.slot.q-blue'), '裝備格沒照品級上外框');
+    ok(bagMark(P.inv[bi]) === 'E' && bagMark(P.inv.find(i => i.id === 'saber' && !i.q)) !== 'E', '行囊裡標成已裝備的不是良品那把'); closePanel();
+    ok(loadState(serialize()) && eqQ('main') === 'blue', '存讀檔後裝備格的品級不見了');
+    removeItem(P.inv.findIndex(i => i.id === 'saber' && i.q === 'blue'), 1); fixEq(); ok(!P.eq.main, '良品那把離手了格子還裝著');
+    // 店每天小機率上架一件良品：買價照品級倍率、買到手是良品
+    let got = null; for (let i = 0; i < 200 && !got; i++) { restock(); got = S.shops.hy_smith.find(r => r.q === 'blue'); }
+    ok(got, '鐵鋪 200 天都沒上架良品');
+    if (got) { P.gold = 9999; const k = S.shops.hy_smith.indexOf(got), p1 = buyPrice(smith, got.id, 'blue'), p0 = buyPrice(smith, got.id); out.goodShelf = [got.id, p0, p1];
+      ok(p1 > p0, '良品的買價沒照品級加 ' + JSON.stringify(out.goodShelf)); const n0 = countItem(got.id, 'blue'); S.t = Math.floor(S.t / 1440) * 1440 + 600; buy(smith, k, 1); ok(countItem(got.id, 'blue') === n0 + 1, '買到的不是良品'); }
     return { fail, out };
   });
   console.log(JSON.stringify(r.out));

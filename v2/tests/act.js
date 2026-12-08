@@ -79,10 +79,18 @@ const SHOT = '/tmp/v2ua'; fs.mkdirSync(SHOT, { recursive: true });
   await key(DK[d2.join(',')]);
   out.swap = await ev((s) => ({ p: [P.x, P.y], e: [T.e.x, T.e.y], head: !!HEAD, ok: P.x === s.ex && P.y === s.ey && T.e.x === s.px && T.e.y === s.py }), sw);
   ok(out.swap.ok && !out.swap.head, '再走一步沒換位置 ' + JSON.stringify(out.swap));
+  // 按住方向鍵超過 0.4 秒也換（鍵盤連發）
+  const dh = await ev(() => { T.e.st = 'n'; T.e.path = null; const d = T.next(T.e.x, T.e.y, [1, 0]); window.T.s0 = { px: P.x, py: P.y, ex: T.e.x, ey: T.e.y }; return d; });
+  await p.waitForTimeout(250); const hk = DK[dh.join(',')];
+  await p.keyboard.down(hk); for (let i = 0; i < 12; i++) { await p.waitForTimeout(60); await p.keyboard.down(hk); } await p.keyboard.up(hk);
+  out.hold = await ev(() => { const s = T.s0; return { p: [P.x, P.y], s, swapped: P.x === s.ex && P.y === s.ey }; });   // 看玩家站到他原本的格（他換過去後可能又走開）
+  ok(out.hold.swapped, '按住方向鍵沒換位置 ' + JSON.stringify(out.hold));
   // 再撞一次開按鈕，然後往別的方向走開：收起來
   await ev(() => { const e = T.e; const d = T.next(e.x, e.y, [1, 0]); window.T.d = d; });
   const d3 = await ev(() => T.d); await p.waitForTimeout(200); await key(DK[d3.join(',')]); ok(await ev(() => !!HEAD), '第二次撞人沒出按鈕');
-  const away = await ev(() => DIRS.find(([dx, dy]) => passable(P.x + dx, P.y + dy) && !entAt(P.x + dx, P.y + dy) && !(P.x + dx === T.e.x && P.y + dy === T.e.y)));
+  const away = await ev(() => { const f = () => DIRS.find(([dx, dy]) => passable(P.x + dx, P.y + dy) && !entAt(P.x + dx, P.y + dy) && !(P.x + dx === T.e.x && P.y + dy === T.e.y));
+    if (!f()) S.ents = S.ents.filter(o => o === T.e || Math.abs(o.x - P.x) + Math.abs(o.y - P.y) !== 1);   // 街上路人剛好把空格都站滿：請走再找
+    return f(); });
   await key(DK[away.join(',')]); ok(await ev(() => !HEAD), '走開了頭上按鈕還在');
 
   // 4. F 互動：面前的人出按鈕；Q 切換動武
@@ -96,7 +104,7 @@ const SHOT = '/tmp/v2ua'; fs.mkdirSync(SHOT, { recursive: true });
   await key('KeyF'); ok(/身邊沒有可以互動的東西/.test(await ev(() => lastLog())), 'F 對空地沒有說明');
 
   // 5. 物件旁的小選單（窯神廟香案：祈禱、畫符兩件事）與說明泡泡（路牌）
-  const fo = await ev(() => { for (let k = 0; k < MW * MH; k++) if (OB[k] === O.ALTAR && ZN[k] === BIDX.hy_shrine) { const x = k % MW, y = (k / MW) | 0, d = T.next(x, y, [0, -1]); if (d) return d; } });
+  const fo = await ev(() => { for (let k = 0; k < MW * MH; k++) if (OB[k] === O.ALTAR && ZN[k] === BIDX.hy_shrine) { const x = k % MW, y = (k / MW) | 0, o = entAt(x, y + 1); if (o) placeNear(o, x, y + 5); const d = T.next(x, y, [0, -1]); if (d) return d; } });   // 香案前只有一格能站：有人站著就請他讓開
   await key(DK[fo.join(',')]);
   out.om = await ev(() => ({ cls: hmEl.className, opts: [...hmEl.querySelectorAll('.opt')].map(b => b.textContent), panel: !!PANEL, view: T.inView() }));
   ok(out.om.cls === 'om' && out.om.opts.length === 2 && !out.om.panel && out.om.view, '香案沒出物件旁的小選單 ' + JSON.stringify(out.om));
@@ -110,7 +118,7 @@ const SHOT = '/tmp/v2ua'; fs.mkdirSync(SHOT, { recursive: true });
 
   // 6. 偷東西：眼睛記號、被看見＝紅「！」＋名字、差役被叫來；沒被看見＝沒有紅記號、「沒有人注意到」
   const setup = await ev(() => {
-    T.calm(); const vic = T.who('np_qian'), w = S.ents.find(e => e.k === 'npc' && e !== vic && !DEF[e.def].guard && !DEF[e.def].fence && !isKid(e) && !e.dead);
+    T.calm(); const vic = T.who('np_qian'), w = S.ents.find(e => e.k === 'npc' && e !== vic && NPCS.some(d => d.id === e.def) && !DEF[e.def].guard && !DEF[e.def].fence && !isKid(e) && !e.dead);   // 要有名有姓的鎮民：城況多出來的路人不算目擊者
     const d = T.next(vic.x, vic.y, [0, -1]); w.x = P.x - d[0] * 0 + 2; w.y = P.y; if (!passable(w.x, w.y) || entAt(w.x, w.y)) { w.x = P.x - 2; }
     w.st = 'n'; w._path = null; window.T.w = w; window.T.vic = vic;
     return { d, wn: eName(w), inWs: witnesses().includes(w) };
@@ -128,6 +136,9 @@ const SHOT = '/tmp/v2ua'; fs.mkdirSync(SHOT, { recursive: true });
   await ev(() => { for (let i = 0; i < 8; i++) passTime(2, {}); });
   out.guardCome = await ev(() => S.ents.filter(e => DEF[e.def] && DEF[e.def].guard && (e._call || e._law)).length);
   ok(out.guardCome > 0, '差役沒有被叫來（頭上紅「！」）');
+  // 事情了結（付了罰金）：喊人的、被叫來的差役頭上的紅「！」都消
+  out.settled = await ev(() => { clearW(0); return S.ents.filter(e => e._rep > S.t || (DEF[e.def] && DEF[e.def].guard && (e._call || e._law))).map(e => e.def); });
+  ok(!out.settled.length, '了結後頭上還有紅「！」 ' + JSON.stringify(out.settled));
   await shot('6b_guard_coming');
   // 沒被看見
   await ev(() => { T.calm(); for (const e of S.ents) e._rep = 0; actRing(2, '偷拿', () => crime('steal', { value: 30, seenBy: [] }), { crime: 1 }); });
@@ -148,8 +159,31 @@ const SHOT = '/tmp/v2ua'; fs.mkdirSync(SHOT, { recursive: true });
     e.x = spot; e.y = 1; P.x = spot; P.y = 2; e.st = 'n'; interactPanel(e); return true;
   });
   await p.waitForTimeout(150);
-  out.topView = await ev(() => ({ view: T.inView(), below: hmEl.classList.contains('below') }));
-  ok(out.topView.view, '畫面最上面的人，頭上按鈕跑出畫面 ' + JSON.stringify(out.topView));
+  out.topView = await ev(() => { const r = hmEl.getBoundingClientRect(), [px, py, ts] = scrOf(P.x, P.y), a = app.getBoundingClientRect();
+    return { view: T.inView(), below: hmEl.classList.contains('below'), hitP: r.left < a.left + px + ts && a.left + px < r.right && r.top < a.top + py + ts && a.top + py < r.bottom }; });
+  ok(out.topView.view && !out.topView.hitP, '畫面最上面的人，頭上按鈕跑出畫面或壓到主角 ' + JSON.stringify(out.topView));
+  if (process.env.DD_SHOT) await p.screenshot({ path: '/tmp/v2dd/04_head_top.png' });
+
+  // 8b. 寬兩格的物件（右半格放 O.WIDE）：站在右半格旁邊也能撞、F 也找得到
+  out.wide = await ev(() => {
+    headClose(); T.calm(); let k = -1;
+    for (let i = 1; i < MW * MH && k < 0; i++) if (OB[i] === O.WIDE && objHint(i - 1) && objHint(i - 1).how === '撞上去' && passable(i % MW, ((i / MW) | 0) + 1) && !entAt(i % MW, ((i / MW) | 0) + 1)) k = i;
+    if (k < 0) return { none: 1 };
+    P.x = k % MW; P.y = ((k / MW) | 0) + 1; P.face = [0, -1]; const l0 = S.log.length, t0 = S.t;
+    const r = { o: ODEF[OB[k - 1]].n, touch: touchable([0, -1], 1), hint: /F 面前/.test(hintText()) };
+    interactKey(); r.did = S.log.length > l0 || S.t !== t0 || !!HEAD || !!PANEL; closePanel(); headClose(); return r;
+  });
+  ok(out.wide.touch && out.wide.hint && out.wide.did, '寬物件的右半格不能互動 ' + JSON.stringify(out.wide));
+
+  // 8c. F 之後選方向選到敵人：當成朝他走（打他），不開交談面板（亂走測試抓到：talkLine 讀不到敵人的 DEF 丟例外）
+  out.foeDir = await ev(() => {
+    headClose(); closePanel(); T.calm(); let d = null;
+    for (const v of DIRS) if (passable(P.x + v[0], P.y + v[1]) && !entAt(P.x + v[0], P.y + v[1])) { d = v; break; }
+    const f = spawnFoe('wolf', P.x + d[0], P.y + d[1]), hp0 = f.hp; PICKDIR = 1;
+    let err = ''; try { bumpDir(d); } catch (e) { err = e.message; }
+    const r = { err, head: !!(HEAD && HEAD.e === f), hit: f.hp < hp0 || !!f.aw || S.log.slice(-3).join('').length > 0 }; f.dead = 1; headClose(); closePanel(); return r;
+  });
+  ok(!out.foeDir.err && !out.foeDir.head, 'F 選到敵人那一邊出錯或開了交談 ' + JSON.stringify(out.foeDir));
 
   // 9. 從別人家的櫃子偷拿：跑完不能出錯，東西到手（曾經在這裡對 const 重新賦值而丟例外）
   out.take = await ev(() => {

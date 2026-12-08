@@ -84,7 +84,7 @@ function useItem(idx) {
   if (toolUse(idx)) return;   // 淬毒油、捕獸夾、符筆匣、撒敵的藥（tools.js）
   if (I.fu) return useFu(idx);
   if (I.t === 'scroll') return readScroll(idx);   // 殘卷、殘頁（magic.js）   // 定魄符、護身符（combat.js）
-  if (I.slot) { if (eqCount(it.id) >= countItem(it.id)) unequip(EQ_SLOTS.find(s => P.eq[s] === it.id)); else equip(it.id); UI.refresh(); return; }
+  if (I.slot) { const q = gradeOf(it); if (eqCount(it.id, q) >= countItem(it.id, q)) unequip(EQ_SLOTS.find(s => P.eq[s] === it.id && eqQ(s) === q)); else equip(it.id, it.q); UI.refresh(); return; }
   if (!(I.sat || I.heal || I.fat || I.buff || I.cure || I.cold || I.corrupt)) return log(`${I.n}現在用不上。`);
   // 舊版 useItem：金創藥水加煉藥熟練、烤肉乾糧加烹食熟練
   const heal = (I.heal || 0) + (it.id === 'pot_hp' ? Math.round(profLv('yao') * 0.3) : 0), food = Math.round(((I.sat || 0) + (it.id === 'ration' ? Math.round(profLv('peng') * 0.2) : 0)) * sickFx().eat), fx = [];
@@ -158,9 +158,9 @@ function moveEnt(e, nx, ny) {
   UI.anim(e, e.x, e.y); e.x = nx; e.y = ny;
 }
 function swapEnt(a, b) { const ax = a.x, ay = a.y, bx = b.x, by = b.y; UI.anim(a, ax, ay); UI.anim(b, bx, by); a.x = bx; a.y = by; b.x = ax; b.y = ay; }
-function stepTo(e, tx, ty) {
+function stepTo(e, tx, ty, maxN) {
   const tk = K(tx, ty);
-  if (!e._path || e._pt !== tk || !e._path.length) { e._path = findPath(e, e.x, e.y, tx, ty, 3000); e._pt = tk; }
+  if (!e._path || e._pt !== tk || !e._path.length) { e._path = findPath(e, e.x, e.y, tx, ty, maxN || 3000); e._pt = tk; }
   if (!e._path || !e._path.length) return false;
   const nk = e._path[e._path.length - 1], nx = nk % MW, ny = (nk / MW) | 0;
   if (Math.abs(nx - e.x) + Math.abs(ny - e.y) !== 1) { e._path = null; return false; }
@@ -236,7 +236,7 @@ function playerAttack(e) {
   UI.bump(P, e.x - P.x, e.y - P.y); hitOn(e, { mult: 1, label: '普攻' }); P.next = 1;   // 惹到人、打倒的後續在 hitOn（combat.js）
 }
 function playerDie(cause) { P.hp = 0; S.over = { cause, wanted: P.wanted, day: day() }; UI.stopAuto(); log(`你被${cause}擊倒了……`, 'bad'); UI.death(); }
-function calmTown() { for (const e of S.ents) { if (e.k !== 'mon' && (e.st === 'h' || e.st === 'f')) { e.st = 'n'; e.anger = 0; } e._path = null; } }
+function calmTown() { for (const e of S.ents) { if (e.k !== 'mon' && (e.st === 'h' || e.st === 'f')) { e.st = 'n'; e.anger = 0; } e._path = null; e._call = null; e._rep = 0; e._law = 0; } }   // 事情了結：喊人的、被叫來的頭上紅「！」一起消（act.js actMarks）
 function confiscate() {
   let n = 0; const c = S.cont[jailOf().evid] || { items: [] };   // 這個鎮的證物箱（law.js jailOf）
   const qx = cargo().qx;   // 違禁品超量時全部沒收（舊版 confiscate、seizeContra；black.js）
@@ -354,11 +354,11 @@ function useBed(k) {
 }
 // 這個鎮客棧的掌櫃（灰窯的劉娘子、渡陰的老葛）
 const regionInn = () => { const e = S.ents.find(x => x.k === 'npc' && DEF[x.def].inn); return e ? DEF[e.def].n : NPCS.find(d => d.inn).n; };
-function sleepUntilMorning() {
+function sleepUntilMorning(o) {   // o.bunk：通鋪（水寨借宿），不清侵蝕
   const h = hour(); let mins = (h >= 18 || h < 6) ? ((24 + 6 - h) % 24) * 60 - (S.t % 60) : 480; if (mins <= 0) mins = 480;
   const lamp = lampSleep(); P._away = 1; passTime(mins, { sleep: 1, safe: 1 }); P._away = 0; lampWake(lamp);
   // 舊版客棧歇一夜一律回滿；第二版斷糧（醒來飽食 0）不回，免得餓著睡覺等於沒有懲罰
-  if (P.corrupt) corruptAdd(-10, '客房睡了一夜');   // 舊版住店：侵蝕 −10（mist.js）
+  if (P.corrupt && !(o && o.bunk)) corruptAdd(-10, '客房睡了一夜');   // 舊版住店：侵蝕 −10（mist.js）
   const fed = P.sat > 0; if (fed) P.hp = maxHp(); P.fat = 0; restQi('bed', 1); unstick(); log(fed ? '你睡了個好覺，生命回滿，疲累也消了。' : '你餓著肚子睡了一覺，疲累消了，傷卻沒有好轉。', fed ? 'good' : 'bad'); save(); UI.refresh();
 }
 function altarPray() {   // 窯神廟的香案另有「借香案畫符」（craft.js craftObj）
@@ -445,7 +445,7 @@ function passTime(mins, o) {
     beatTicks(tk);
     folkTick(); lawTick(); blackTick(); stirTick();   // 記號淡掉、城門查驗、路上的行商、貨郎（black.js）
     if (S.t % 1440 === 360) dawn();
-    if (S.t % 60 === 0) beastHour();
+    if (S.t % 60 === 0) { beastHour(); if (typeof dynSync === 'function') dynSync(); }   // 遊方市集等動態地點每小時對一次（dyn.js），不等畫面下一格
     if (S.t % 1440 === 1260 && !o.safe && townHere()) log('夜幕降臨，家家戶戶鎖上了門。', 'sys');
     if (S.over || S.arrest) { ok = false; break; }
     if (steps > 1 && !o.safe && !o.w && dangerNear()) { log('有危險靠近，你停了下來。', 'bad'); ok = false; break; }
@@ -502,7 +502,12 @@ function npcTurn(e) {
     if (mdist(e, P) === 1) { attack(e, P); return; }
     stepTo(e, P.x, P.y); return;
   }
-  if (e.st === 'f' && !away) { if (--e.anger <= 0 || mdist(e, P) > 13) { e.st = 'n'; return; } if (e._rep > S.t && e._repTo) stepTo(e, e._repTo[0], e._repTo[1]); else fleeStep(e); if (rnd() < .12) UI.emote(e, pick(GENERIC.scared)); return; }
+  if (e.st === 'f' && !away && e._rep > S.t && e._repTo) {   // 喊人報官的：找路跑到差役身邊（跟著差役現在的位置），到了就算報了
+    const g = S.ents.find(x => x.id === e._repG && !x.dead); if (g) e._repTo = [g.x, g.y];
+    if (mdist(e, { x: e._repTo[0], y: e._repTo[1] }) <= 1) { e._rep = 0; e.st = 'n'; e.anger = 0; } else stepTo(e, e._repTo[0], e._repTo[1], 20000);
+    return;
+  }
+  if (e.st === 'f' && !away) { if (--e.anger <= 0 || mdist(e, P) > 13) { e.st = 'n'; return; } fleeStep(e); if (rnd() < .12) UI.emote(e, pick(GENERIC.scared)); return; }
   if (d.road) return roadTurn(e);   // 路上的行商與護衛（black.js）
   const h = hour();
   if (d.sleep && inHours(h, d.sleep) && !(e.awake > S.t)) {

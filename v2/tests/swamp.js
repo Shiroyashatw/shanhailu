@@ -106,6 +106,23 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
       ok(!S.ents.some(e => /^ped_(chakou|qingwu|chishi|kugu)$/.test(e.def) || e.def === 'dark_buyer' || (DEF[e.def] && DEF[e.def].road)), '灰窯原的貨郎、暗買主或行商跑到腐骨沼');
     }
 
+    // 8b. V2-DD：濕地不能露宿（棧道、水寨、北岸可以）；起霧時野獸看得更近；水寨借宿；在地貨 ×1.3
+    {
+      const first = (f) => { for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) if (f(x, y)) return [x, y]; return null; };
+      const mud = first((x, y) => GR[K(x, y)] === G.MUD && !OB[K(x, y)] && !(areaAt(x, y) && ['北岸', '水寨'].includes(areaAt(x, y)[0]))), board = first((x, y) => GR[K(x, y)] === G.BOARD && !OB[K(x, y)] && ZN[K(x, y)] < 0 && BIN[K(x, y)] < 0);
+      out.camp = { mud: mud && campBan(...mud), board: board && campBan(...board), north: campBan(56, 6) };
+      ok(mud && out.camp.mud && board && !out.camp.board && !out.camp.north, '腐骨沼的露宿規則不對 ' + JSON.stringify(out.camp));
+      at(10, 'clear'); const s0 = seeRange(); at(10, 'fog'); const s1 = seeRange(); out.see = [s0, s1];
+      ok(s1 < s0, '腐骨沼起霧時野獸的察覺距離沒縮短 ' + JSON.stringify(out.see));
+      at(20, 'clear'); peace(); const dg = S.ents.find(e => e.def === 'fz_daughter'); P.gold = 50; P.corrupt = 5; go(dg.x + 1, dg.y); if (!passable(P.x, P.y)) go(dg.x - 1, dg.y);
+      UI.interact(dg); const lb = HEAD && HEAD.rows()[0].find(o => o.act === 'lodge'); out.lodge = lb && lb.label;
+      if (lb) HEAD.on.lodge.call(HEAD); headClose();
+      ok(lb && P.gold === 44 && hour() === 6 && P.fat === 0 && P.corrupt === 5, '水寨借宿不對 ' + JSON.stringify({ lb: out.lodge, gold: P.gold, h: hour(), corrupt: P.corrupt }));
+      const kp = S.ents.find(e => e.def === 'fz_keeper'), it = { id: 'bog_iron', n: 1 }, sp = sellPrice(kp, it); out.sell = [sp, ITEMS.bog_iron.v];
+      out.sell.push(buysMult(FZ_SHOP, it) * SELL_MULTS.reduce((x, f) => x * f(kp, it), 1)); ok(Math.abs(out.sell[2] - 1.3) < 1e-6, '水寨收沼鐵沒有 ×1.3 ' + JSON.stringify(out.sell));
+      P.corrupt = 0; at(8, 'clear');
+    }
+
     // 8. 存檔：人在水寨
     go(57, 46); save();
     return { fail, out };

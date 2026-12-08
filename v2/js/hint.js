@@ -4,6 +4,7 @@
 
 // 一格物件的互動：{ how 怎麼用, act 做什麼, t 花多久, st 現在的狀態, off 現在沒事可做（不描邊） }；沒有互動回 null
 function objHint(k) {
+  if (OB[k] === O.WIDE) k--;   // 寬兩格的右半格＝左邊那格的物件
   const o = OB[k], x = k % MW, y = (k / MW) | 0, bump = '撞上去', H = (act, t, st, off) => ({ how: bump, act, t: t || '', st: st || '', off: !!off });
   if (!o || nodeHidden(k)) return null;
   if (NODE_AT[k]) {   // 野外採集點（gather.js gatherAt）
@@ -52,7 +53,7 @@ const hintLine = (h) => `${h.how}：${h.act}${h.t ? `（${h.t}）` : ''}${h.st ?
 // 回描邊的不透明度（0＝不描）：樹在林子裡一次四棵，描淡一點免得糊成一團
 function hintEdge(x, y, k) {
   const near = (xx) => Math.abs(xx - P.x) + Math.abs(y - P.y) === 1;
-  if (!(near(x) || (OB[k] === O.BSTALL && near(x + 1))) || canGather(k)) return 0;   // 黑攤寬兩格，右半格沒有圖
+  if (!(near(x) || ((OB[k] === O.BSTALL || OB[k + 1] === O.WIDE) && near(x + 1))) || canGather(k)) return 0;   // 寬兩格的（黑攤、右邊放 O.WIDE 的），右半格沒有圖
   const h = objHint(k), o = OB[k]; return !h || h.off || h.how === '站上去按 G' ? 0 : o === O.TREE || o === O.PINE || o === O.DEADTREE ? .45 : 1;
 }
 
@@ -89,7 +90,7 @@ function hintText() {
     const x = P.x + dx, y = P.y + dy; if (!inb(x, y)) continue;
     const e = entAt(x, y), k = K(x, y);
     if (e) { if (!isHostile(e) && !e.follow) front.push(`${eName(e)}（${e.st === 's' ? '睡著了' : e.down ? '倒在地上' : '交談'}）`); continue; }
-    const h = objHint(k); if (h && !h.off && h.how !== '站上去按 G') front.push(`${ODEF[OB[k]].n}（${h.act}）`);
+    const h = objHint(k); if (h && !h.off && h.how !== '站上去按 G') front.push(`${ODEF[OB[k - (OB[k] === O.WIDE ? 1 : 0)]].n}（${h.act}）`);
   }
   if (front.length) out.push('F 面前：' + [...new Set(front)].join('　'));
   return out.join('　｜　');

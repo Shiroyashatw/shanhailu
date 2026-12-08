@@ -103,6 +103,7 @@ function skyRead() {
 }
 
 /* ---------- 畫面：前兆的西天、來襲時枯骨獸徑的紅霧、紅霧妖的光（render.js 光影之後叫） ---------- */
+let MIST_BASE = null;   // 紅霧底層的小圖（mkc 的 [畫布, 筆]）
 function mistFx(now, hh, na) {
   const ph = mistPhase(); if (!ph || ph === 'after') return;
   // 傍晚西邊天色發紅：畫面左邊壓一層紅（前兆最濃；來襲時淡一點）
@@ -116,10 +117,19 @@ function mistFx(now, hh, na) {
   const A = AREAS.find(a => a[0] === '枯骨獸徑'); if (!A) return;
   const x0 = (A[1] - A[3] - 2) * 16, x1 = (A[1] + A[3] + 4) * 16, span = x1 - x0, dim = 1 - na * .35;
   if (x1 - camx < 0 || x0 - camx > VW || (A[2] - A[4] - 2) * 16 - camy > VH || (A[2] + A[4] + 2) * 16 - camy < 0) return;
-  // 整區一層暗紅的底（照地點範圍的橢圓淡出），再疊一團團從西往東流的濃霧
-  vg.save(); vg.translate(A[1] * 16 + 8 - camx, A[2] * 16 + 8 - camy); vg.scale(A[3] * 1.15, A[4] * 1.15);
-  let gr = vg.createRadialGradient(0, 0, 0, 0, 0, 16); gr.addColorStop(0, `rgba(120,18,32,${.34 * dim})`); gr.addColorStop(.75, `rgba(120,18,32,${.24 * dim})`); gr.addColorStop(1, 'rgba(120,18,32,0)');
-  vg.fillStyle = gr; vg.fillRect(-16, -16, 32, 32); vg.restore();
+  // 整區一層暗紅的底：每格兩點的小圖，橢圓的邊用雜訊咬出毛邊、整片慢慢往東飄，放大時抹平；再疊一團團從西往東流的濃霧
+  const bx = A[1] - A[3] - 3, by = A[2] - A[4] - 3, bw = (A[3] + 3) * 4 + 2, bh = (A[4] + 3) * 4 + 2, drift = now / 9000;
+  if (!MIST_BASE || MIST_BASE[0].width !== bw || MIST_BASE[0].height !== bh) MIST_BASE = mkc(bw, bh);
+  const mg = MIST_BASE[1], im = mg.createImageData(bw, bh), dd = im.data;
+  for (let j = 0; j < bh; j++) for (let i = 0; i < bw; i++) {
+    const tx = bx + i / 2, ty = by + j / 2, d = Math.hypot((tx - A[1]) / (A[3] + 1.5), (ty - A[2]) / (A[4] + 1.5));
+    const m = 1 - d + (vnoise(tx / 3 - drift, ty / 3, 221) - .5) * .7 + (vnoise(tx / 1.3 - drift * 2, ty / 1.3, 222) - .5) * .22;
+    if (m <= 0) continue;
+    const k = (j * bw + i) * 4; dd[k] = 120; dd[k + 1] = 18; dd[k + 2] = 32; dd[k + 3] = 255 * dim * Math.min(.34, .08 + m * .6);
+  }
+  mg.putImageData(im, 0, 0);
+  vg.imageSmoothingEnabled = true; vg.drawImage(MIST_BASE[0], bx * 16 - camx, by * 16 - camy, bw * 8, bh * 8); vg.imageSmoothingEnabled = false;
+  let gr;
   for (let i = 0; i < 34; i++) {
     const r = 34 + h2(i, 4, 220) * 40, cx = x0 + ((h2(i, 1, 220) * span + now * (.012 + h2(i, 2, 220) * .012)) % span) - camx, cy = (A[2] + (h2(i, 3, 220) - .5) * 2 * A[4]) * 16 + Math.sin(now / 3000 + i) * 6 - camy;
     const ex = ((cx + camx) / 16 - A[1]) / (A[3] + 2), ey = ((cy + camy) / 16 - A[2]) / (A[4] + 1), edge = 1 - Math.min(1, ex * ex + ey * ey); if (edge <= 0) continue;

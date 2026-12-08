@@ -63,7 +63,7 @@ function beastDawn() {
 }
 
 /* ---------- 行為 ---------- */
-const seeRange = () => Math.round(SEE * SHL_TIME.stealthMult(S.t));
+const seeRange = () => Math.round(SEE * SHL_TIME.stealthMult(S.t) / (/fog/.test(wxHere()) ? MAPS[CUR_MAP].fog || 1 : 1));   // 霧比別處濃的圖（腐骨沼 fog 1.5）：起霧時看得更近
 const playerOut = () => !P._away && !S.over && !inTown(P.x, P.y);
 function notices(e) { if (!playerOut()) return false; const d = mdist(e, P); return d <= HEAR || (d <= seeRange() && los(e.x, e.y, P.x, P.y)); }
 function alertFoe(e, pack) {

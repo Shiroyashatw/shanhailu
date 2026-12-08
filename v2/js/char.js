@@ -45,23 +45,27 @@ function gainProf(id, base, dl) {
 }
 
 /* ---------- 裝備 ---------- */
-const eqItem = (s) => P.eq[s] ? ITEMS[P.eq[s]] : null;
-const eqCount = (id) => EQ_SLOTS.filter(s => P.eq[s] === id).length;
+// P.eqq[格]：這一格裝的是哪個品級（沒有＝凡品；舊存檔沒有這欄）。數值、價錢照那個品級的實例（items.js itemOf）
+const eqQ = (s) => gradeOf({ id: P.eq[s], q: (P.eqq || {})[s] });
+const eqItem = (s) => P.eq[s] ? itemOf({ id: P.eq[s], q: (P.eqq || {})[s] }) : null;
+const eqCount = (id, q) => EQ_SLOTS.filter(s => P.eq[s] === id && (q === undefined || eqQ(s) === q)).length;   // q：只算那個品級
 function slotFor(id) {
   const s = ITEMS[id].slot;
   if (s === 'ring') return !P.eq.ring1 ? 'ring1' : !P.eq.ring2 ? 'ring2' : 'ring1';
   return EQ_SLOTS.includes(s) ? s : null;   // 包囊（bag）不在十格裡
 }
-function equip(id) {
-  const I = ITEMS[id], slot = slotFor(id); if (!slot || eqCount(id) >= countItem(id)) return false;
+function equip(id, q) {   // q：行囊裡那一疊的品級（沒給＝還沒裝上的那一疊裡品級最高的）
+  if (q === undefined) { const st = P.inv.filter(it => it.id === id && eqCount(id, gradeOf(it)) < countItem(id, gradeOf(it))).sort((a, b) => gIdx(gradeOf(b)) - gIdx(gradeOf(a)))[0]; q = st ? st.q : undefined; }
+  q = gradeOf({ id, q });
+  const I = ITEMS[id], slot = slotFor(id); if (!slot || eqCount(id, q) >= countItem(id, q)) return false;
   const miss = Object.keys(I.req || {}).find(a => attrVal(a) < I.req[a]);
   if (miss) { log(`穿不上${I.n}：需要${ATTR[miss].name} ${I.req[miss]}。`, 'bad'); return false; }
   if (slot === 'main' && I.two) P.eq.off = null;
   if (slot === 'off' && eqItem('main') && eqItem('main').two) P.eq.main = null;
-  P.eq[slot] = id; P.hp = Math.min(P.hp, maxHp()); log(`裝備${I.n}。`); return true;
+  P.eq[slot] = id; (P.eqq || (P.eqq = {}))[slot] = q; P.hp = Math.min(P.hp, maxHp()); log(`裝備${itemName({ id, q })}。`); return true;
 }
-function unequip(slot) { const id = P.eq[slot]; if (!id) return; P.eq[slot] = null; log(`卸下${ITEMS[id].n}。`); }
-function fixEq() { for (const s of EQ_SLOTS) if (P.eq[s] && eqCount(P.eq[s]) > countItem(P.eq[s])) P.eq[s] = null; }   // 東西離手後清掉對應的格
+function unequip(slot) { const id = P.eq[slot]; if (!id) return; const q = eqQ(slot); P.eq[slot] = null; log(`卸下${itemName({ id, q })}。`); }
+function fixEq() { for (const s of EQ_SLOTS) if (P.eq[s] && eqCount(P.eq[s], eqQ(s)) > countItem(P.eq[s], eqQ(s))) P.eq[s] = null; }   // 東西（那個品級的）離手後清掉對應的格
 
 /* ---------- 生命、負重（舊版 maxHp、carryCap、totalWt、loadBand） ---------- */
 function maxHp() { return sickHp(curseHp(Math.max(10, 50 + attrVal('ti') * 3 - (P.corrupt || 0)))); }   // 借命咒、咒噬・重（magic.js）；重症（sick.js）；侵蝕每點 −1（mist.js）
@@ -92,11 +96,14 @@ function stageOf(stat, v) {
 // 每步：飽食 −4／時（睡著 −1.25／時，冬天 ×1.25）；疲累 +2／時（心志、負重加減，睡著不加）；
 // 飽食 ≥30 回 1 生命／時；斷糧扣 3／時、力竭扣 2／時，合計上限 6／時
 // o.food：每小時的飽食消耗（露宿 2），沒給是 4、睡床 1.25。o.fat：這段行動每小時的疲累（採集、撿柴照舊版給的量），沒給就是 2。寒意（clime.js）：發冷起疲累 ×1.2、寒顫起不回血、凍僵扣 1／時、凍斃扣 3／時
+// 每小時的飽食消耗、疲累累積的倍率（身體結算與狀態說明 stip.js 共用）。sickFx：病的影響（sick.js）；cf：這一刻的寒意影響
+const satRate = (o) => (o.food !== undefined ? o.food : o.sleep ? 1.25 : 4) * SHL_DATA.SEASON.FOOD_MULT[SHL_TIME.seasonOf(S.t)] * sickFx().foodMult;
+const fatMult = (cf) => clamp(1 - (attrVal('xin') - 10) * 0.02, 0.6, 1.3) * LOAD_FAT[loadTier()] * (cf.fatMult || 1) * curseFat() * sickFx().fatMult;
 function tickBody(o) {
-  const sf = sickFx(), fm = SHL_DATA.SEASON.FOOD_MULT[SHL_TIME.seasonOf(S.t)] * sf.foodMult, cf = coldTick();   // sf：病的影響（sick.js）
-  P.sat = clamp(P.sat - (o.food !== undefined ? o.food : o.sleep ? 1.25 : 4) * STEP_H * fm, 0, 100);
+  const sf = sickFx(), cf = coldTick();
+  P.sat = clamp(P.sat - satRate(o) * STEP_H, 0, 100);
   const df = o.fat !== undefined ? o.fat : 2;   // 舊版：只有累積（正值）乘心志、負重、寒意的倍率，回復量不乘
-  if (!o.sleep) P.fat = clamp(P.fat + (df > 0 ? df * clamp(1 - (attrVal('xin') - 10) * 0.02, 0.6, 1.3) * LOAD_FAT[loadTier()] * (cf.fatMult || 1) * curseFat() * sf.fatMult : df) * STEP_H, 0, 100);
+  if (!o.sleep) P.fat = clamp(P.fat + (df > 0 ? df * fatMult(cf) : df) * STEP_H, 0, 100);
   if (!o.sleep && P.sat >= 30 && !cf.noRegen && !sf.noRegen) P.hp = Math.min(maxHp(), P.hp + STEP_H);
   const dr = [P.sat <= 0 ? 3 : 0, P.fat >= 100 ? 2 : 0, cf.drain || 0], drain = Math.min(dr[0] + dr[1] + dr[2], 6) * STEP_H;
   if (!drain) return;

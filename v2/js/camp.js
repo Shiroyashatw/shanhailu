@@ -54,8 +54,10 @@ function campBan(x, y) {
   const k = K(x, y);
   if (inTown(x, y)) return '鎮裡不能生火紮營，要歇腳就去客棧。';
   if (BIN[k] >= 0 || ZN[k] >= 0 || GR[k] === G.FIELD) return '這是別人的地方，不能在這裡紮營。';
-  if (GR[k] === G.WATER || GR[k] === G.BRIDGE || wetGround(GR[k]) || GR[k] === G.BOARD) return '這裡沒辦法生火。';
+  if (GR[k] === G.WATER || GR[k] === G.BRIDGE || wetGround(GR[k])) return '這裡沒辦法生火。';
+  if (GR[k] === G.BOARD) return '';   // 腐骨沼的棧道：架高的木板是乾的，可以生火
   const a = areaAt(x, y); if (a && a[5] && a[5].nocamp) return a[5].nocamp;   // 地點不能紮營（腐骨沼只有北岸與水寨可以）
+  if (CUR_MAP === 'fuzhao' && !(a && (a[0] === '北岸' || a[0] === '水寨'))) return '腳下是泡水的爛泥，生不了火。找棧道、水寨或北岸。';   // 地點的雜訊邊緣之間的濕地
   return '';
 }
 // shortcut: 油布棚只記搭在哪一格（S.tarp），地圖上不畫；要畫等有帳篷類物件時再補

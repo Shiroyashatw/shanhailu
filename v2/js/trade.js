@@ -10,7 +10,11 @@ const shopOf = (e) => (e && e.k === 'npc' ? DEF[e.def].shop : null);
 function restock() {
   S.cash = {};
   for (const id in SHOPS) { S.shops[id] = SHOPS[id].daily ? SHOPS[id].daily() : SHOPS[id].stock.filter(r => shelfOk(id, r[0])).map(([i, n]) => ({ id: i, n })); S.cash[id] = SHOP_CASH[id]; }   // 季節貨架（fest.js）；貨郎的貨每天照地點擲（black.js）
+  for (const id in SHOPS) {   // 賣裝備的店每天小機率多上架一件良品（第二版自訂：一成）
+    const eq = S.shops[id].filter(r => SHL_DATA.BASES[r.id]); if (eq.length && !SHOPS[id].fence && rnd() < GOOD_P) S.shops[id].push({ id: pick(eq).id, n: 1, q: 'blue' });
+  }
 }
+const GOOD_P = 0.1;
 const shopCash = (sh) => { if (!S.cash) S.cash = {}; if (S.cash[sh] == null) S.cash[sh] = SHOP_CASH[sh]; return S.cash[sh]; };
 
 /* ---------- 價格 ---------- */
@@ -19,7 +23,7 @@ const priceBonus = () => clamp(1 + profLv('yi') * 0.0015 + (attrVal('kou') - 10)
 const listPrice = (sh, id) => { const r = SHOPS[sh].stock.find((r) => r[0] === id); return r ? r[2] : null; };
 const PRICE_MULTS = [];   // 買價的額外倍率(律法的惡名加價、地方好感的折扣各掛一個):f(e) 回倍率
 const SELL_MULTS = [];    // 賣價的額外倍率（行會的收購加價）：f(e, it) 回倍率
-function buyPrice(e, id) { return Math.max(1, Math.round(listPrice(shopOf(e), id) / priceBonus() * seasonMult(id) * PRICE_MULTS.reduce((m, f) => m * f(e, id), 1))); }
+function buyPrice(e, id, q) { return Math.max(1, Math.round(listPrice(shopOf(e), id) * (q ? gradeMult({ id, q }) : 1) / priceBonus() * seasonMult(id) * PRICE_MULTS.reduce((m, f) => m * f(e, id), 1))); }   // q：架上那一件的品級（每天偶爾上架的良品）
 // 這家店收不收：回傳倍率，0＝不收。全收的照原價；裝備要列 eq；其餘照 ITEM_CLASS，專門店加價 15%。贓物只有收贓的收
 function buysMult(sh, it) {
   const sp = SHOPS[sh], b = sp.buys, t = ITEMS[it.id].t;
@@ -61,10 +65,10 @@ const gainYi = (sum) => gainProf('yi', clamp(1 + sum / 12, 1, 6));
 function buy(e, i, n) {
   const why = canTrade(e); if (why) return why;
   const sh = shopOf(e), st = S.shops[sh], s = st[i]; if (!s) return '';
-  const p = buyPrice(e, s.id), k = Math.min(n || 1, s.n, Math.floor(P.gold / p));
+  const p = buyPrice(e, s.id, s.q), k = Math.min(n || 1, s.n, Math.floor(P.gold / p));
   if (k <= 0) return '銀兩不足。';
   P.gold -= p * k; S.cash[sh] = shopCash(sh) + p * k; s.n -= k; if (s.n <= 0) st.splice(i, 1);
-  addItem(s.id, k); gainYi(p * k); patron(e); UI.refresh(); return '';
+  addItem(s.id, k, 0, s.q); gainYi(p * k); patron(e); UI.refresh(); return '';
 }
 // 賣行囊第 idx 格 n 件（店家銀兩不夠就賣到他付得起為止）
 function sell(e, idx, n) {

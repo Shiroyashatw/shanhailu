@@ -66,6 +66,9 @@ const assert = require('assert');
   await p.hover('[data-tip="bleed"]');
   const live = await p.evaluate(() => { const a = $('stip').innerText; P.bleed = 1; refreshHUD(); const b2 = $('stip').innerText; P.bleed = 0; refreshHUD(); return [a.includes('還有 3 息'), b2.includes('還有 1 息'), $('stip').style.display === 'none']; });
   assert.deepStrictEqual(live, [true, true, true], '說明卡沒跟著更新');
+  // 說明卡的每小時速率跟身體結算同一支：醒著過一小時，飽食、疲累實際變的量等於說明寫的速率
+  const rate = await p.evaluate(() => { P.sat = 80; P.fat = 20; P.cold = 0; const a = [satPerH(), fatPerH()], s0 = P.sat, f0 = P.fat; passTime(60, { safe: 1 }); return [a, [s0 - P.sat, P.fat - f0]]; });
+  assert.ok(Math.abs(rate[0][0] - rate[1][0]) < 1e-6 && Math.abs(rate[0][1] - rate[1][1]) < 1e-6, '說明的速率跟實際不同 ' + JSON.stringify(rate));
   // 地城裡的照明牌
   const dark = await p.evaluate(() => { P.x = GY_MOUTH[0]; P.y = GY_MOUTH[1]; P.lights = {}; P.light = 0; dunEnter(); closePanel(); refreshHUD(); return !!document.querySelector('#tags [data-tip="dark"]') && statTip('dark').includes('視野'); });
   assert.ok(dark, '地城裡沒有照明牌的說明');

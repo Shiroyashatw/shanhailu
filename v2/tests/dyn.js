@@ -61,6 +61,7 @@ const path = require('path');
     ok(S.shops['dyfair' + got.fair.slot].length === 6, '市集的貨不是六樣');
     at(3, 18); dynSync(); ok(!fe(), '市集晚上還開著');
     at(3, 6); dynSync(); ok(!fe(), '市集清晨就開了');
+    at(3, 6); S.t += 50; dynSync(); passTime(20, { safe: 1 }); ok(fe(), '市集七點沒在時間跳過去的當下開（要每小時同步）');
     at(3, 9); dynSync();
 
     // ---- 清營：中善、好感、箱裡的天星貨帶記号；剿匪單 ----
@@ -148,6 +149,9 @@ const path = require('path');
     [v, e] = ev('deserter'); UI.interact(e); btn('dv_seize'); ok(e.follow, '逃兵沒跟著走'); P.x = 84; P.y = 46; e.x = 84; e.y = 47; g0 = P.gold; dynTick(); ok(P.gold === g0 + 10, '逃兵押到南門沒賞錢');
     // 沒人管：傍晚照結局收掉；路倒的人可能死、隔天立墳
     [v, e] = ev('trader'); far(); at(day(), 18); dynTick(); ok(!S.dyn.ev.includes(v) && S.dyn.mods.some(m => m.k === 'fair' && m.v === .5), '沒人管的商隊沒收掉或沒記市集少開');
+    at(day(), 9); [v, e] = ev('trader'); far(); at(day(), 17); dynTick(); ok(S.dyn.ev.includes(v), '商隊不到傍晚就收掉了'); S.t = day() * 1440 + 8 * 60; dynTick(); ok(!S.dyn.ev.includes(v), '時間跳過 18:00 沒收掉商隊');
+    { const ap = S.ents.find(x => shopOf(x) === 'hy_apoth'), p0 = buyPrice(ap, 'herb_zx'); S.dyn.mods.push({ k: 'price:herb_zx', v: 1.2, until: day() + 2 }); const p1 = buyPrice(ap, 'herb_zx'); S.dyn.mods.pop();
+      ok(p1 > p0, `止血草漲價沒接到藥鋪的價：${p0} → ${p1}`); }
     S.dyn.graves.push({ d: day(), why: 'world' }); const gN = S.npc.graves.length; dynDawn(); ok(S.npc.graves.length === gN + 1 && S.npc.graves[gN].cause === 'world', '路倒的人沒立墳');
     // 跟著走的人真的在地圖上跟著
     at(day(), 9); [v, e] = ev('deserter'); UI.interact(e); btn('dv_seize'); P.x = e.x; P.y = e.y; for (const o of S.ents) if (o !== e && isHostile(o)) o.dead = 1;   // 附近有敵人時同伴會先去打（followTurn），這裡只驗跟路

@@ -18,9 +18,9 @@ function stageFxText(fx) {
   if (fx.drain) a.push(`每小時掉 ${fx.drain} 點生命`);
   return a.join('、') || '沒有影響';
 }
-// 醒著每小時的飽食消耗與疲累累積（照 char.js tickBody 的算法）
-const satPerH = () => 4 * SHL_DATA.SEASON.FOOD_MULT[SHL_TIME.seasonOf(S.t)] * sickFx().foodMult;
-const fatPerH = () => 2 * clamp(1 - (attrVal('xin') - 10) * 0.02, 0.6, 1.3) * LOAD_FAT[loadTier()] * (coldStage().fx.fatMult || 1) * curseFat() * sickFx().fatMult;
+// 醒著每小時的飽食消耗與疲累累積（跟 char.js tickBody 用同一支）
+const satPerH = () => satRate({});
+const fatPerH = () => 2 * fatMult(coldStage().fx || {});
 const stageList = (k) => SHL_DATA.SURVIVAL_STAGES[k];
 
 const TIPS = {

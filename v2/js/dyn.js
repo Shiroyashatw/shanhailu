@@ -275,6 +275,7 @@ for (const i of DY_SLOTS.map((L, i) => i).filter(i => DY_SLOTS[i].k.includes('fa
   DEF[id] = { id, n: '遊方貨主', role: '行腳商', job: 'trader', temper: 'frank', lvl: 2, shop: id, look: LOOK.trader, pos, sched: [[0, ...pos, 0]],
     lines: ['「走過路過，便宜了！」', '「這攤子只擺到收市，明天就往下一站。」', '「藥草、獸皮、礦石都收，價錢公道。」'] };
 }
+PRICE_MULTS.push((e, id) => dyMod('price:' + id));   // 路上的事讓某樣貨漲價（藥農出事：止血草 ×1.2 兩天），店裡的買價跟著變
 SELL_MULTS.push((e, it) => (String(shopOf(e)).startsWith('dyfair') ? 1.05 / 1.15 : 1));   // 收購照舊版 ×1.05（trade.js 專門店是 ×1.15）
 
 /* ---------- 物件：說明與用法 ---------- */
@@ -509,7 +510,7 @@ function dyEvDawn() {
 function dynEvent(kind, at) {
   const X = dynX(), R = dyRoads(), bs = dyEvW(kind).b;
   if (!at) { const c = bs.flatMap(b => R[b]).filter(k => mdist({ x: k % MW, y: (k / MW) | 0 }, P) > 10 && !entAt(k % MW, (k / MW) | 0)); if (!c.length) return null; const k = c[Math.floor(rnd() * c.length)]; at = [k % MW, (k / MW) | 0]; }
-  const ev = { id: 'v' + (++X.seq), kind, x: at[0], y: at[1], b: dyRoadBlock(at[0], at[1]), st: 'wait', d: day() };
+  const ev = { id: 'v' + (++X.seq), kind, x: at[0], y: at[1], b: dyRoadBlock(at[0], at[1]), st: 'wait', d: day(), eve: (Math.floor((S.t - 1080) / 1440) + 1) * 1440 + 1080 };
   const m = mkNpc(DEF['dv_' + kind]); Object.assign(m, { id: 'dv' + ev.id, ev: ev.id, x: at[0], y: at[1], gold: 0, inv: [] }); placeNear(m, at[0], at[1]); S.ents.push(m);
   if (kind === 'faint') { m.down = { how: 'faint', knew: 1 }; m.ko = 1e12; }
   if (kind === 'biao') { const k = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => [m.x + dx * 2, m.y + dy * 2]).find(([x, y]) => inb(x + 1, y) && !ROAD[K(x, y)] && !ROAD[K(x + 1, y)] && !OB[K(x, y)] && !OB[K(x + 1, y)] && passable(x, y) && passable(x + 1, y) && !NODE_AT[K(x, y)]); if (k) ev.cart = k; }
@@ -533,7 +534,7 @@ function dyEvEnd(ev, why) {
   if (why === 'ignored' && ev.st === 'wait') {
     if (ev.kind === 'trader') { townShift('P', -.5); X.mods.push({ k: 'fair', v: .5, until: d + 9 }); if (wr('dyn:ev:ruin:' + ev.id, d, 0) < .3) dynSpawn('ruin', { block: ev.b, why: 'robbed' }); log('聽說官道上一隊天星的騾車被劫了。', 'bad'); }
     if (ev.kind === 'biao') { const c = dySites().find(s => s.kind === 'camp' && s.st === 'on' && s.b === ev.b); if (c) { c.men = Math.min(5, c.men + 1); c.big = c.men >= 4; } else if (wr('dyn:ev:camp:' + ev.id, d, 0) < .5) dynSpawn('camp', { block: ev.b }); if (wr('dyn:ev:ruin:' + ev.id, d, 0) < .3) dynSpawn('ruin', { block: ev.b, why: 'robbed' }); log('聽說一輛鏢車在路上被劫了。', 'bad'); }
-    if (ev.kind === 'herb' && wr('dyn:ev:herb:' + ev.id, d, 0) < .3) { X.mods.push({ k: 'price:herb_zx', v: 1.2, until: d + 2 }); townShift('herb_zx', .2); }   // shortcut: 止血草漲價只記在 mods，藥鋪的價錢沒有接上；要做時在 trade.js PRICE_MULTS 讀 dyMod
+    if (ev.kind === 'herb' && wr('dyn:ev:herb:' + ev.id, d, 0) < .3) { X.mods.push({ k: 'price:herb_zx', v: 1.2, until: d + 2 }); townShift('herb_zx', .2); }   // 藥鋪的價錢在 PRICE_MULTS 讀 dyMod
     if (ev.kind === 'faint') { if (wr('dyn:ev:seen:' + ev.id, d, 0) < .5) favorAdd(-1, 'neglect'); if (wr('dyn:ev:dead:' + ev.id, d, 0) < .3) X.graves.push({ d, why: 'world' }); }
   }
   ev.st = 'gone';
@@ -558,7 +559,7 @@ function dynTick() {
     if (!e || e.dead) { dyEvEnd(ev, 'done'); continue; }
     if (ev.st === 'wait' && DYE[ev.kind].foes && !dyEvFoes(ev).length && !ev.won) { ev.won = 1; say(e, '得救了！多謝好漢！'); UI.emote(e, '!'); }
     if (ev.st === 'follow' && DYE_TO[ev.kind] && mdist(e, { x: DYE_TO[ev.kind][0], y: DYE_TO[ev.kind][1] }) <= 3) dyEvArrive(ev, e);
-    if (S.t % 1440 === 1080 && ev.st === 'wait' && !(e.follow)) dyEvEnd(ev, 'ignored');   // 18:00
+    if (S.t >= (ev.eve || (ev.d - 1) * 1440 + 1080) && ev.st === 'wait' && !(e.follow)) dyEvEnd(ev, 'ignored');   // 跨過當天（或隔天）18:00；時間一口氣跳過去、人不在灰窯原也算
   }
   if (S.t % 10 === 0) dyEvCart();
 }

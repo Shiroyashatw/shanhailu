@@ -74,6 +74,7 @@ function talkOpts(e, sub, atk) {
       if (d.beggar) add('alms', '施捨', '10 兩');
       if (d.bard) add('song', '點一首歌', '5 兩');
       if (YAMEN.includes(e.def)) add('law', LAWS.panel.lawBtn);
+      if (d.lodge) add('lodge', '借宿一晚', lodgeCost(d.lodge) + ' 兩・通鋪');   // 水寨竹樓（map_fuzhao.js）
       if (d.tea) { add('tea', '喝碗粗茶', `${YZ.tea} 兩・疲累 −10、飽食 +10`); add('nap', '長凳上小睡', `${YZ.nap} 兩・2 小時・疲累 −20`); }   // 驛站茶攤（map_guandao.js）
       if (d.tower) add('tide', '問獸潮', '還有幾天');   // 渡陰關關樓
       if (d.coach) add('coach', '乘黃車', coachNote());   // 乘黃車的車把式
@@ -93,7 +94,7 @@ function interactPanel(e, line) {
       talk() { this.line = rumorChat() || talkLine(e); affReward(e); },   // 閒聊偶爾聽到傳聞（npcs.js）
       rumor() { rumorPanel(e); },
       trade() { const m = canTrade(e); if (m) this.line = m; else tradePanel(e); },
-      room() { if (rentRoom(e)) headClose(); else this.line = lastLog(); },
+      room() { if (rentRoom(e)) headClose(); else this.line = lastLog(); }, lodge() { if (fzLodge(e)) headClose(); else this.line = lastLog(); },
       soup() { innSoup(e); this.line = lastLog(); }, diag() { sickDiag(e); this.line = lastLog(); },
       heal() { priestHeal(e); this.line = lastLog(); }, donate() { donate(e); this.line = lastLog(); },
       hire() { hireMerc(e); this.line = lastLog(); }, alms() { alms(e); this.line = lastLog(); }, song() { song(e); this.line = lastLog(); },
@@ -120,7 +121,7 @@ function tradePanel(e) {
     render() {
       const st = S.shops[sh], now = performance.now(), hit = this.hit && now - this.hit.t < 500 ? this.hit : null, bump = now - this.bump < 500 ? ' class="bump"' : '';
       const it = this.cur(), hc = (side, idx) => (x, k) => (hit && hit.side === side && hit.i === idx(x, k) ? ' hit' : '');
-      const L = gridHTML(st, { act: 'pick', arg: (x, k) => 'b' + k, br: (x) => buyPrice(e, x.id), no: (x) => buyPrice(e, x.id) > P.gold, sel: (x) => x === it, cls: hc('b', (x, k) => k), tip: (x) => tagTxt(seasonTag(x.id)), rows: 6 });
+      const L = gridHTML(st, { act: 'pick', arg: (x, k) => 'b' + k, br: (x) => buyPrice(e, x.id, x.q), no: (x) => buyPrice(e, x.id, x.q) > P.gold, sel: (x) => x === it, cls: hc('b', (x, k) => k), tip: (x) => tagTxt(seasonTag(x.id)), rows: 6 });
       const R = gridHTML(bagList(), { act: 'pick', arg: (x) => 's' + P.inv.indexOf(x), br: (x) => sellPrice(e, x) || '—', dim: (x) => !sellPrice(e, x), sel: (x) => x === it, cls: hc('s', (x) => P.inv.indexOf(x)), mark: bagMark, rows: 6,
         tip: (x) => { const p = sellPrice(e, x); return p ? `店收 ${p} 兩 ${tagTxt(seasonTag(x.id))}` : `<span class="bad">${rejectWord(sh, x)}</span>`; } });
       // 上方一行：掌櫃、營業時段、議價與好感的折扣；選中那一條：名稱、效果、買賣鈕；下方：銀兩與負重
@@ -128,7 +129,7 @@ function tradePanel(e) {
       const top = `<p class="note tline">${h ? fmtClock(h[0]) + '–' + fmtClock(h[1]) + '・' : SHL_DATA.BUILDINGS[sh] ? '全天・' : ''}議價 ${profLv('yi')}・口才 ${attrVal('kou')}：買價 ${pct(1 / b - 1)}、賣價 ${pct(b - 1)}${fm !== 1 ? `；${townName(fvTown())}當你是${favorCallWord()}：買價 ${pct(fm - 1)}` : ''}${SHOPS[sh].fence ? stallNote(sh) : ''}</p>`;
       let btn = '', note = this.msg ? `<span class="bad">${esc(this.msg)}</span>` : '';
       if (it) {
-        const buying = this.sel[0] === 'b', p = buying ? buyPrice(e, it.id) : sellPrice(e, it), w = buying ? '買' : '賣', ok = buying ? P.gold >= p : p > 0;
+        const buying = this.sel[0] === 'b', p = buying ? buyPrice(e, it.id, it.q) : sellPrice(e, it), w = buying ? '買' : '賣', ok = buying ? P.gold >= p : p > 0;
         if (!buying && !p && !note) note = `<span class="bad">${rejectWord(sh, it)}</span>　${esc(itemFx(it))}`;
         btn = [['1', w + ' 1'], ['5', w + ' 5'], ['all', '全' + w]].map(([n, t]) => optHTML({ act: 'deal', arg: n, label: t, extra: n === '1' && p ? p + ' 兩' : '', dis: !ok })).join('');
       } else if (!note) note = '點一格選取；雙擊或 Shift＋點直接買賣一個';

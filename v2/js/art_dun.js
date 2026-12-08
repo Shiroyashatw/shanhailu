@@ -69,12 +69,16 @@ Object.assign(BEAST, {
 });
 Object.assign(FOE_SPR, { corpse: { spr: 'corpse', fur: '#6e5c52' }, corpse_king: { spr: 'corpse_king', fur: '#5e4a44' } });
 
-const DUNC = {   // 第一層 / 第二層的色盤
-  brick: [['#6a574a', '#756152', '#5b4a3f', '#2a201b', '#86684f'], ['#574840', '#615046', '#4a3d35', '#1f1814', '#6e5240']],   // 地磚：灰褐，跟紅磚牆分得開
-  ash: [['#57514e', '#635c58', '#4a4542', '#6f6762', '#7b3a26'], ['#4c4744', '#57514d', '#403c3a', '#625b57', '#6a3020']],
-  wall: [{ top: '#24130f', top2: '#3a211b', face: '#6a3326', face2: '#552820', mort: '#221210', soot: '#1a0e0c' }, { top: '#1b0e0b', top2: '#2d1914', face: '#562a20', face2: '#46211a', mort: '#190c0a', soot: '#120908' }]
+const DUNC = {   // 古窯第一層 / 第二層 / 小地城的遺跡（青灰墓磚）/ 地窖（焦黑的木與土）的色盤
+  brick: [['#6a574a', '#756152', '#5b4a3f', '#2a201b', '#86684f'], ['#574840', '#615046', '#4a3d35', '#1f1814', '#6e5240'],   // 地磚：灰褐，跟紅磚牆分得開
+    ['#5c666d', '#67727a', '#4f585f', '#1b2025', '#77838b'], ['#3e2c20', '#4a3524', '#33251b', '#110b08', '#5c3e26']],   // 遺跡：青灰墓磚；地窖：燒過的木板
+  ash: [['#57514e', '#635c58', '#4a4542', '#6f6762', '#7b3a26'], ['#4c4744', '#57514d', '#403c3a', '#625b57', '#6a3020'],
+    ['#4b5155', '#555b5f', '#41464a', '#60666a', '#3f5a48'], ['#4a3b2e', '#554437', '#3d3126', '#5f4e3f', '#17110d']],   // 遺跡：積灰的墓道、碎屑帶點苔；地窖：泥土、炭渣
+  wall: [{ top: '#24130f', top2: '#3a211b', face: '#6a3326', face2: '#552820', mort: '#221210', soot: '#1a0e0c' }, { top: '#1b0e0b', top2: '#2d1914', face: '#562a20', face2: '#46211a', mort: '#190c0a', soot: '#120908' },
+    { top: '#12181d', top2: '#26313a', face: '#4b5862', face2: '#3d4851', mort: '#14191e', soot: '#0e1216' }, { top: '#110b09', top2: '#241812', face: '#3a2a1f', face2: '#2b1e16', mort: '#0c0806', soot: '#070404' }]
 };
-const dunDeep = () => CUR_MAP === 'guyao2' ? 1 : 0;   // 看地圖陣列現在是哪張（maps.js）
+// 看地圖陣列現在是哪張（maps.js）：古窯兩層 0、1；小地城（dyn.js）遺跡 2、地窖 3
+const dunDeep = () => CUR_MAP === 'guyao2' ? 1 : /^dynd/.test(CUR_MAP) && typeof dyDD === 'function' && dyDD() ? (dyDD().kind === 'relic' ? 2 : 3) : 0;
 
 /* ---------- 地面（art.js drawGround 轉過來） ---------- */
 function dunGround(g, t, px, py, tx, ty, nb) {
@@ -96,15 +100,23 @@ function dunGround(g, t, px, py, tx, ty, nb) {
     if (H(9) < .25) R(g, wild ? '#e6dfcf' : '#a8a196', px + 3 + (H(10) * 9 | 0), py + 3 + (H(11) * 9 | 0), 2, 1);   // 骨渣
     return;
   }
-  // 窯室地：8×8 的方地磚、深色磚縫，幾種深淺、偶有裂角；燻黑的斑塊照雜訊
   const c = DUNC.brick[L];
+  if (L === 3) {   // 地窖：橫鋪的木板（每塊四格高、接縫錯開），燒焦的黑斑照雜訊、幾顆鐵釘
+    R(g, c[3], px, py, 16, 16);
+    for (let r = 0; r < 4; r++) { const v = h2(tx, ty * 4 + r, 136), col = v < .35 ? c[0] : v < .75 ? c[1] : c[2], cut = (h2(tx, ty * 4 + r, 137) * 12 | 0) + 2;
+      R(g, col, px, py + r * 4, 16, 3); R(g, shade(col, 1.15), px, py + r * 4, 16, 1); R(g, c[3], px + cut, py + r * 4, 1, 3); if (v > .8) R(g, '#8a8a8a', px + cut + 2, py + r * 4 + 1, 1, 1); }
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (vnoise((px + x) / 6, (py + y) / 6, 138) > .62) { g.fillStyle = 'rgba(8,5,4,.6)'; g.fillRect(px + x, py + y, 1, 1); }
+    if (H(12) < .2) R(g, c[4], px + 3 + (H(13) * 9 | 0), py + 3 + (H(14) * 9 | 0), 2, 1);   // 沒燒透的紅褐木
+    return;
+  }
+  // 窯室地：8×8 的方地磚、深色磚縫，幾種深淺、偶有裂角；燻黑的斑塊照雜訊（遺跡的墓磚同畫法，換青灰色、不燻黑）
   R(g, c[3], px, py, 16, 16);
   for (let r = 0; r < 2; r++) for (let q = 0; q < 2; q++) {
     const v = h2(tx * 2 + q, ty * 2 + r, 133), col = v < .3 ? c[0] : v < .7 ? c[1] : v < .9 ? c[2] : c[4], x = px + q * 8, y = py + r * 8;
     R(g, col, x, y, 7, 7); R(g, shade(col, 1.12), x, y, 7, 1); R(g, shade(col, .85), x, y + 6, 7, 1);
     if (v > .93) R(g, c[3], x + 4, y + 2, 1, 3);   // 裂
   }
-  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (vnoise((px + x) / 11, (py + y) / 11, 134) > (L ? .6 : .68)) { g.fillStyle = 'rgba(18,10,8,.45)'; g.fillRect(px + x, py + y, 1, 1); }
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (vnoise((px + x) / 11, (py + y) / 11, 134) > (L === 2 ? .74 : L ? .6 : .68)) { g.fillStyle = L === 2 ? 'rgba(40,70,60,.35)' : 'rgba(18,10,8,.45)'; g.fillRect(px + x, py + y, 1, 1); }   // 遺跡是潮斑，不是煙燻
   if (H(12) < .18) { const x = px + 2 + (H(13) * 10 | 0), y = py + 2 + (H(14) * 10 | 0); R(g, DUNC.ash[L][1], x, y, 3, 2); R(g, DUNC.ash[L][3], x + 1, y, 1, 1); }   // 散灰
 }
 // 窯磚牆（render.js drawObj 叫）：底下還是牆的只畫牆頂；底下是地的畫牆面。四周沒有地的（深處）不畫，留黑
@@ -123,6 +135,11 @@ function drawDunWall(g, sx, sy, tx, ty, k) {
   if (south) { top(24); return; }
   top(8);
   R(g, p.mort, sx, sy, 16, 16);
+  if (dunDeep() === 3) {   // 地窖：直立的焦木板牆，縫裡透黑，下半截露出泥土
+    for (let q = 0; q < 4; q++) { const v = h2(tx * 4 + q, ty, 146); R(g, v < .5 ? p.face : p.face2, sx + q * 4, sy, 3, 11); R(g, shade(p.face, 1.2), sx + q * 4, sy, 1, 11); if (v > .75) R(g, p.soot, sx + q * 4 + 1, sy + 2 + (v * 6 | 0), 2, 3); }
+    R(g, DUNC.ash[3][2], sx, sy + 11, 16, 5); R(g, DUNC.ash[3][0], sx, sy + 11, 16, 1);
+    R(g, p.soot, sx, sy, 16, 2); R(g, 'rgba(10,6,6,.4)', sx, sy + 15, 16, 1); return;
+  }
   for (let r = 0; r < 4; r++) for (let q = -1; q < 2; q++) {
     const x0 = q * 8 + (r % 2 ? 4 : 0), a = Math.max(0, x0), b = Math.min(16, x0 + 7); if (b <= a) continue;
     const v = h2(tx * 2 + q, ty * 4 + r, 143); R(g, v < .5 ? p.face : p.face2, sx + a, sy + r * 4, b - a, 3);

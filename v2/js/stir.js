@@ -403,8 +403,7 @@ function stirStart(id, o) {
   x.ev.push(ev); x.cd[id] = day() + (D.tier === 'm' ? SC.mCd : SC.cd);
   if (D.start) D.start(ev);
   if (D.dawn) D.dawn(ev);
-  // shortcut: 被事件留住的鎮民醒著就直接站過去（不一路走），事件一開街上就看得到；要走過去再改成只靠 stirAnchor
-  for (const id in D.pin || {}) { const e = stNpc(id); if (e && e.st !== 's' && !e.down && !e.follow) { e._path = null; placeNear(e, D.pin[id][0], D.pin[id][1]); } }
+  for (const id in D.pin || {}) { const e = stNpc(id); if (e) e._path = null; }   // 被事件留住的鎮民照 stirAnchor 走過去，走到了才算在演（stPinned）
   stirSync(); return ev;
 }
 // res：ok 處理好了、neglect 沒人管（到期或燒掉）、let 放走了；quiet＝結局自己寫好了
@@ -515,14 +514,16 @@ function stirAnchor(d) {
   const r = S.stir.x.ruin; if (r && d.shop === r.b) { const b = BLD[BIDX[r.b]], [dx, dy] = b.doors[0]; return [0, dx + 1, dy + 2, 1]; }
   return null;
 }
-const stInvolved = (e) => { if (e.sev) return !e.hid && e.sr !== 'leave' && e.sr !== 'crowd' && e.sr !== 'bucket'; if (!S.stir) return false; return S.stir.ev.some(v => { const p = STIR[v.id].pin; return p && p[e.def] && (v.id !== 'brawl'); }); };
+// 被事件留住、而且已經走到位（兩格內）的鎮民：走到之前不出事件的按鈕與記號
+const stPinned = (e, v) => { const p = STIR[v.id].pin; return !!(p && p[e.def] && v.id !== 'brawl' && mdist(e, { x: p[e.def][0], y: p[e.def][1] }) <= 2); };
+const stInvolved = (e) => { if (e.sev) return !e.hid && e.sr !== 'leave' && e.sr !== 'crowd' && e.sr !== 'bucket'; if (!S.stir) return false; return S.stir.ev.some(v => stPinned(e, v)); };
 
 /* ---------- 撞人：頭上的按鈕 ---------- */
 function stBtns(e, h) {
   const out = []; if (!S.stir) return out;
   for (const ev of S.stir.ev) {
     if (e.sev && e.sev !== ev.key) continue;
-    const D = STIR[ev.id]; if (!e.sev && !(D.pin && D.pin[e.def])) continue;
+    const D = STIR[ev.id]; if (!e.sev && !(D.pin && D.pin[e.def] && (ev.id === 'brawl' || stPinned(e, ev)))) continue;
     for (const b of D.btn(ev, e) || []) {
       const act = 'st' + out.length; HB[act] = [b.ic || 'ui_talk', b.label];
       out.push({ act, label: b.label, extra: b.extra, dis: b.dis, cls: b.cls });

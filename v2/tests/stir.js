@@ -22,6 +22,7 @@ const SHOT = '/tmp/v2cd'; fs.mkdirSync(SHOT, { recursive: true });
       near(e) { for (const [dx, dy] of DIRS) { const x = e.x - dx, y = e.y - dy; if (passable(x, y) && !entAt(x, y)) { P.x = x; P.y = y; return true; } } return false; },
       // 撞他，按標籤符合 re 的那一顆；回傳按鈕上的字
       press(e, re) {
+        for (const v of S.stir ? S.stir.ev : []) { const pn = STIR[v.id].pin; if (pn && pn[e.def] && v.id !== 'brawl' && !stPinned(e, v)) placeNear(e, pn[e.def][0], pn[e.def][1]); }   // 留住的人要走過去：測試裡直接當他走到了
         T.near(e); UI.interact(e); if (!HEAD) return 'nohead';
         const rows = HEAD.rows(), b = rows[0].find(o => re.test(o.label));
         if (!b) return 'nobtn:' + rows[0].map(o => o.label).join('|');
@@ -89,8 +90,9 @@ const SHOT = '/tmp/v2cd'; fs.mkdirSync(SHOT, { recursive: true });
   R.boar = await ev(() => {
     T.reset(); const v = stirStart('boar'), bo = T.who(v, 'stir_boar'), fell = OB[K(77, 19)] === O.SFALL;
     window.STIR_ROLL = 0; const lab = T.press(bo, /打 \d+%/), f1 = ENDS.slice();
+    // 引野豬：路上站著人（或野豬自己擋在前面）就換位，玩家實際上也是這樣過
     T.reset(); const v2 = stirStart('boar'), b2 = T.who(v2, 'stir_boar'); addItem('bread', 1); const l2 = T.press(b2, /引出城門/);
-    for (let i = 0; i < 120 && b2.sr === 'follow' && !b2.dead; i++) { const pt = findPath(null, P.x, P.y, 83, 47, 20000); if (pt && pt.length) { const k = pt[pt.length - 1]; if (!entAt(k % MW, (k / MW) | 0)) { P.x = k % MW; P.y = (k / MW) | 0; } } passTime(2, {}); }
+    for (let i = 0; i < 120 && b2.sr === 'follow' && !b2.dead; i++) { const pt = findPath(null, P.x, P.y, 83, 47, 20000); if (pt && pt.length) { const k = pt[pt.length - 1]; const blk = entAt(k % MW, (k / MW) | 0); if (blk) { blk.x = P.x; blk.y = P.y; } P.x = k % MW; P.y = (k / MW) | 0; } passTime(2, {}); }
     const f2 = ENDS.slice();
     T.reset(); const v3 = stirStart('boar'); T.expire(v3);
     return { fell, lab, f1, l2, f2, f3: ENDS.slice(), back: OB[K(77, 19)] === O.MSTALL };
@@ -188,8 +190,9 @@ const SHOT = '/tmp/v2cd'; fs.mkdirSync(SHOT, { recursive: true });
     T.reset(); const v = stirStart('quack'); stirEnd(v, 'ok'); o.cd0 = canStart('quack'); o.cdDay = S.stir.cd.quack - day();
     S.t += 10 * 1440; o.cd1 = canStart('quack');
     T.reset(); window.STIR_OFF = false; window.STIR_ROLL = 0; S.tide = { next: day() + 30, start: day() - 3, end: day() - 1 };
+    const mp1 = window.mistPhase; window.mistPhase = undefined;   // 這一天剛好是紅霧潮的話會多一個戒嚴，這裡只驗節流
     stirDawn(); o.first = S.stir.ev.map(v => v.id); stirDawn(); o.second = S.stir.ev.map(v => v.id);
-    window.STIR_OFF = true; S.tide = { next: day() + 30, start: 0, end: 0 };
+    window.mistPhase = mp1; window.STIR_OFF = true; S.tide = { next: day() + 30, start: 0, end: 0 };
     return o;
   });
   ok(!R.throttle.sameBld && !R.throttle.perTown && !R.throttle.mMax && !R.throttle.cd0 && R.throttle.cdDay === 10 && R.throttle.cd1 && R.throttle.first.join() === 'refugee' && R.throttle.second.join() === 'refugee', 'throttle ' + JSON.stringify(R.throttle));
@@ -203,11 +206,20 @@ const SHOT = '/tmp/v2cd'; fs.mkdirSync(SHOT, { recursive: true });
   });
   ok(!R.after.left.length && !R.after.ks && !R.after.bad.length && R.after.stall && R.after.tree, 'after ' + JSON.stringify(R.after));
 
+  // 被留住的人是走過去的（不瞬移），走到之前不出事件的按鈕
+  R.walk = await ev(() => {
+    T.reset(); S.t = (Math.floor(S.t / 1440) + 1) * 1440 + 600; const e = stNpc('hy_clerk'); P.x = 83; P.y = 50; e.st = 'n'; e.down = null; placeNear(e, 83, 30); const p0 = [e.x, e.y];
+    stirStart('famine'); const p1 = [e.x, e.y], early = stInvolved(e);
+    let n = 0; while (n++ < 240 && mdist(e, { x: 68, y: 18 }) > 2) passTime(1, { safe: 1 });
+    return { p0, p1, early, steps: n, at: [e.x, e.y], late: stInvolved(e) };
+  });
+  ok(R.walk.p0.join() === R.walk.p1.join() && !R.walk.early && R.walk.late, 'walk ' + JSON.stringify(R.walk));
+
   // 存檔讀檔
   R.save = await ev(() => {
     T.reset(); const v = stirStart('famine'); v.d.got = 3; stirStart('quack');
     const ok1 = loadState(serialize());
-    const v2 = stEv(v.key); return { ok1, got: v2 && v2.d.got, n: S.stir.ev.length, ents: S.ents.filter(e => e.sev && !e.dead).length, stall: (stirSync(), OB[K(79, 21)] === O.QSTALL), clerk: stInvolved(stNpc('hy_clerk')) };
+    const v2 = stEv(v.key); return { ok1, got: v2 && v2.d.got, n: S.stir.ev.length, ents: S.ents.filter(e => e.sev && !e.dead).length, stall: (stirSync(), OB[K(79, 21)] === O.QSTALL), clerk: (placeNear(stNpc('hy_clerk'), 68, 18), stInvolved(stNpc('hy_clerk'))) };
   });
   ok(R.save.ok1 && R.save.got === 3 && R.save.n === 2 && R.save.ents >= 6 && R.save.stall && R.save.clerk, 'save ' + JSON.stringify(R.save));
 

@@ -143,7 +143,7 @@ function lawCrime(kind, o, ws) {
   if (!shout) { log(LAWS.notDetected); return true; }
   const g = nearestGuard(P.x, P.y), cry = kind === 'kill_innocent' ? pick(GENERIC.murder) : kind === 'rob' ? '搶劫啊！' : violent ? '打人啦！快來人啊！' : pick(GENERIC.thief);
   // 喊人的：紅「！」一路帶著（_rep），往差役那邊跑；差役被叫來時頭上也是紅「！」（act.js actMarks 看 _call）
-  shout._rep = S.t + 120; shout._repTo = g ? [g.x, g.y] : null;
+  shout._rep = S.t + 120; shout._repTo = g ? [g.x, g.y] : null; shout._repG = g && g.id;
   if (!o.sure) { UI.emote(shout, cry); log(`${eName(shout)}看見了！${eName(shout)}：「${cry}」`, 'npc'); }
   if (!o.sure && shout.st === 'n' && !DEF[shout.def].brave) { shout.st = 'f'; shout.anger = 25; }
   addW(cid, victim, o.dw); S.stats.caught++;   // o.dw：認出原主的持贓照原罪算（trade.js）

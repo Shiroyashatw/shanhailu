@@ -50,7 +50,7 @@ const HB = {
   donate: ['incense', '奉獻'], zhu: ['scroll', '學祝'], guild: ['ui_rep', '行會'], hire: ['w_blade', '僱用'], dismiss: ['a_retreat', '解約'],
   alms: ['bread', '施捨'], song: ['ui_explore', '點歌'], law: ['dogtag', '鎮衙'], gift: ['parcel', '送禮'], pet: ['meat', '撫摸'], wake: ['ui_fat', '叫醒'],
   crime: ['o_dagger', '下手'], steal: ['bag', '扒竊'], threat: ['w_axe', '威嚇'], attack: ['a_attack', '動手'], drug: ['cf_jiu_mi', '下藥'], back: ['a_retreat', '收手'],
-  tea: ['tea', '喝茶'], nap: ['bedroll', '小睡'], tide: ['ui_rumor', '獸潮'], coach: ['n_station', '乘車'],   // 驛站茶攤、關樓、乘黃車（map_guandao.js）
+  tea: ['tea', '喝茶'], nap: ['bedroll', '小睡'], lodge: ['bedroll', '借宿'], tide: ['ui_rumor', '獸潮'], coach: ['n_station', '乘車'],   // 驛站茶攤、關樓、乘黃車（map_guandao.js）
   search: ['bag', '搜身'], knock: ['w_hammer', '打昏'], kill: ['t_execute', '殺'], walk: ['a_retreat', '走開']
 };
 const untag = (s) => String(s || '').replace(/<[^>]+>/g, '');
@@ -169,6 +169,7 @@ function actMarks(e, sx, dy, now) {
 }
 
 /* ---------- 每一格（render.js draw 叫） ---------- */
+let SAY_RECTS = [];   // 上一格放好的泡泡（畫面 CSS px：x, y, 寬, 高）
 function actPre(now) {
   if (ACT && now - ACT.t0 >= ACT.dur) actEnd();
   EYES = S && !S.over && eyesOn() ? witnesses() : null;
@@ -182,13 +183,15 @@ function actPost(now) {
     if (HEAD.kind === 'obj') {   // 物件旁邊：右邊，玩家站右邊或放不下就左邊
       const right = !(P.x > at[0]) && sx + ts + 6 + w < W - 8;
       hmEl.style.transform = `translate(${Math.round(fit(right ? sx + ts + 6 : sx - w - 6, w, W))}px,${Math.round(fit(sy + ts / 2 - h / 2, h, H))}px)`;
-    } else {   // 人頭上；玩家站在他上面、或頭上放不下就放到腳下（按鈕那一排貼著人）
-      const up = sy - ts * .3 - h, below = P.y < at.y || up < 8;
+    } else {   // 人頭上；玩家站在他上面就放到腳下（按鈕那一排貼著人）；頭上放不下（畫面最上緣）就放他旁邊，避開玩家那一側
+      const up = sy - ts * .3 - h, below = P.y < at.y || up < 8, side = up < 8 && P.y >= at.y;
       hmEl.classList.toggle('below', below);
-      hmEl.style.transform = `translate(${Math.round(fit(sx + ts / 2 - w / 2, w, W))}px,${Math.round(below ? Math.min(sy + ts + 2, H - h - 8) : up)}px)`;
+      const right = P.x <= at.x ? sx + ts + 4 + w < W - 8 : sx - w - 4 < 8;
+      hmEl.style.transform = side ? `translate(${Math.round(fit(right ? sx + ts + 4 : sx - w - 4, w, W))}px,${Math.round(fit(sy + ts / 2 - h / 2, h, H))}px)`
+        : `translate(${Math.round(fit(sx + ts / 2 - w / 2, w, W))}px,${Math.round(below ? Math.min(sy + ts + 2, H - h - 8) : up)}px)`;
     }
   }
-  const placed = [];   // 相鄰兩人的泡泡會疊在一起：撞到先放的就往上墊高
+  const placed = SAY_RECTS = [];   // 相鄰兩人的泡泡會疊在一起：撞到先放的就往上墊高（render.js 的飄字也拿這份去避開）
   for (const s of SAYS.slice()) {
     if (now > s.until || (s.info && (s.px !== P.x || s.py !== P.y)) || (s.at.k && s.at.dead)) { sayDrop(s); continue; }
     const [sx, sy, ts] = placeAt(s.at, now), w = s.el.offsetWidth, h = s.el.offsetHeight, x = Math.round(fit(sx + ts / 2 - w / 2, w, W));
@@ -229,6 +232,7 @@ function gainFloats() {
 
 /* ---------- 撞物件：設好小選單的位置；什麼都沒發生又寫了一句話（採過了、不能做…），那句話也冒在物件上 ---------- */
 function objBump(x, y) {
+  if (OB[K(x, y)] === O.WIDE) x--;   // 寬兩格的右半格：當成撞左邊那格的物件
   const l0 = S.log[S.log.length - 1], t0 = S.t; ACT_AT = [x, y]; stopHold();
   interactObj(x, y); ACT_AT = null;
   const l1 = S.log[S.log.length - 1];
@@ -240,7 +244,7 @@ function objBump(x, y) {
 function touchable(d, any) {
   const x = P.x + d[0], y = P.y + d[1]; if (!inb(x, y)) return false;
   const e = entAt(x, y); if (e) return !isHostile(e);
-  const k = K(x, y), o = OB[k]; if (!o || nodeHidden(k)) return false;
+  const k = K(x, y) - (OB[K(x, y)] === O.WIDE ? 1 : 0), o = OB[k]; if (!o || nodeHidden(k)) return false;   // 寬兩格的右半格（O.WIDE）＝左邊那格的物件
   if (o === O.DOOR) return !doorOpenFor(k);
   if (o === O.COUNTER) { const e2 = entAt(x + d[0], y + d[1]); return !!(e2 && e2.k === 'npc' && !isHostile(e2)); }
   const h = objHint(k); return !!h && h.how === '撞上去' && (any || !h.off);
@@ -248,7 +252,7 @@ function touchable(d, any) {
 function bumpDir(d) {
   if (!canAct()) return; P.face = d; if (d[0]) P.fx = d[0];
   const x = P.x + d[0], y = P.y + d[1], e = entAt(x, y);
-  if (e) return UI.interact(e);
+  if (e) { if (!isHostile(e)) return UI.interact(e); tryMove(d[0], d[1], false); return; }   // F 之後選了有敵人的那一邊：當成朝他走一步（敵人沒有交談面板）
   if (OB[K(x, y)] === O.DOOR || !passable(x, y)) tryMove(d[0], d[1], false); else objBump(x, y);
 }
 function interactKey() {

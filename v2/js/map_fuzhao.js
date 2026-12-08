@@ -30,8 +30,9 @@ GPACE[G.SHALLOW] = 0.5;   // 涉水：一步兩倍時間
 /* ---------- 水寨的人（不在 NPCS：只在這張圖上，第一次來時產生） ---------- */
 const FZ_SHOP = 'fz06_0';
 SHOPS[FZ_SHOP] = { n: '水寨貨棚', buys: ['ore'], only: ['bog_iron', 'bone_relic'], stock: [['antidote', 3, 8], ['leech_gland', 2, 12]] };
-// shortcut: 舊版本地貨（沼鐵、神骨碎片）×1.3、每天收 120 兩為止；第二版照專門店 ×1.15、本錢 120 兩，要分開算時照 stall.js 的 stallLeft 做
+// 舊版本地貨（沼鐵、神骨碎片）×1.3、每天收 120 兩為止：收購價把專門店的 ×1.15 換成 ×1.3，上限是貨棚的本錢 120 兩（trade.js 每天補）
 SHOP_CASH[FZ_SHOP] = 120;
+SELL_MULTS.push((e, it) => (shopOf(e) === FZ_SHOP && SHOPS[FZ_SHOP].only.includes(it.id) ? 1.3 / 1.15 : 1));
 const FZ_NPCS = (function () {
   const FL = SHL_DATA.FOLK.LINES, jl = (job) => [].concat(...Object.values(FL.job[job] || {}));
   const hat = (cloth, hair, skin, o) => Object.assign({ head: 'hat', hair, skin, body: 'tunic', cloth, hat: '#a8955c', pants: '#3e3a2e' }, o);
@@ -39,7 +40,7 @@ const FZ_NPCS = (function () {
     { id: 'fz_keeper', n: '沼民寨主', role: '沼民水寨', job: 'trader', temper: 'stingy', lvl: 6, per: 5, shop: FZ_SHOP, brave: 1,
       look: hat('#5a6a4a', '#3a3028', 2, { head: 'beard' }), pos: [46, 42], bed: [44, 40], sleep: [22, 5], sched: [[5, 46, 42, 0]],
       lines: ['解毒丸、蛭腺，就這兩樣。要不要？', '沼鐵我收，別的拿去灰窯鎮賣。', '棧道斷了三處，沒人肯修。', '標竿上那條紅布泡到水裡，就別往深處走。'].concat(jl('trader')) },
-    { id: 'fz_daughter', n: '寨主的女兒', role: '沼民水寨', job: 'herb', temper: 'mild', lvl: 3, per: 6,
+    { id: 'fz_daughter', n: '寨主的女兒', role: '沼民水寨', job: 'herb', temper: 'mild', lvl: 3, per: 6, lodge: 6,
       look: { head: 'long', hair: '#2a2420', skin: 2, body: 'dress', cloth: '#6a7a5a' }, pos: [57, 44], bed: [62, 38], sleep: [21, 5], sched: [[6, 57, 44, 3], [18, 61, 39, 1]],
       lines: ['腿上貼了蛭子別硬拔，拿火燎一下就掉了。', '起霧那幾天，深沼的泥脊上會冒出鬼面蕈。', '水別喝生的，寨裡的水都煮過。'].concat(jl('herb')) },
     { id: 'fz_poler', n: '撐篙的沼民', role: '沼民水寨', job: 'hunter', temper: 'frank', lvl: 5, per: 6,
@@ -178,6 +179,13 @@ function fuzhaoTick(o) {
   if (!sp) return;
   const e = spawnFoe('leech', sp[0], sp[1]); e.camp = 1; alertFoe(e, false);   // camp：天亮沒在打的就散了（camp.js）
   log('黑水裡有東西貼著你的腿游過來——沼蛭！', 'bad'); UI.stopAuto();
+}
+
+// 水寨竹樓借宿（舊版 sites_data.js FZ-06：6 兩一夜、照客棧的規矩不收兇名與通緝、睡法同通鋪不清侵蝕）：就地睡到天亮
+function fzLodge(e) {
+  const no = lawRefuse(e); if (no) { log(no, 'npc'); return false; }
+  const c = lodgeCost(DEF[e.def].lodge); if (P.gold < c) { log('銀兩不足。', 'bad'); return false; }
+  P.gold -= c; log(`你付了 ${c} 兩，在竹樓的通鋪上找了個位子躺下。`, 'sys'); sleepUntilMorning({ bunk: 1 }); return true;
 }
 
 MAPS.fuzhao = {
