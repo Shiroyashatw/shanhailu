@@ -176,7 +176,8 @@ function stepTo(e, tx, ty) {
 function offDoor(e) { for (const d of DIRS) { const nx = e.x + d[0], ny = e.y + d[1]; if (passable(nx, ny, e) && OB[K(nx, ny)] !== O.DOOR && !entAt(nx, ny) && !(P.x === nx && P.y === ny)) { moveEnt(e, nx, ny); return; } } }
 function wander(e, cx, cy, r) {
   const d = pick(DIRS), nx = e.x + d[0], ny = e.y + d[1];
-  if (Math.abs(nx - cx) + Math.abs(ny - cy) > r) return;
+  const far = Math.abs(nx - cx) + Math.abs(ny - cy);
+  if (far > r && far >= Math.abs(e.x - cx) + Math.abs(e.y - cy)) return;   // 被換位擠出範圍的（雞被鎮民一路換到別人門口）要能走回來
   if (!(e.k === 'mon' ? passMon : passable)(nx, ny, e) || OB[K(nx, ny)] === O.DOOR || OB[K(nx, ny)] === O.BED) return;
   if (entAt(nx, ny) || (P.x === nx && P.y === ny)) return;
   moveEnt(e, nx, ny);
@@ -477,6 +478,7 @@ function dawn() {
   beastDawn();
   const T = townHere(); if (T) { favorDawn(T.id); npcDawn(T.id); questTick(T.id); }   // 鎮上的事跟著這張圖的鎮（V2-DA：灰窯、渡陰關各換各的）
   if (onWild()) { rumorDawn(); if (typeof dynDawn === 'function') dynDawn(); stirDawn(); }   // npcDawn：生老病死、補人、傳聞過期（npcs.js）；dynDawn：動態地點與路上的事（dyn.js）；stirDawn：鎮上的動靜（stir.js）
+  if (typeof facDawn === 'function') facDawn();   // 城況日結、名聲淡（fac.js、towns.js；錯過的日子自己補）
   if (!P._away) log(`第 ${day()} 天。` + (onWild() ? `天亮了，${TOWN_NAME}的窯火又旺了起來。` : MAPS[mapId()].dawn || '天亮了。'), 'sys');
 }
 

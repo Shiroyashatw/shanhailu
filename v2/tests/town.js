@@ -44,7 +44,7 @@ const FLOW = (opts) => {
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1280, height: 800 } });
-  await p.addInitScript(() => { window.ACT_FAST = true; });   // 跑條立刻完成（act.js）
+  await p.addInitScript(() => { window.ACT_FAST = true; window.STIR_OFF = true; });   // 鎮上的動靜會把店主叫出店，這支只驗作息   // 跑條立刻完成（act.js）
   const errs = [];
   p.on('pageerror', e => errs.push(e.message));
   await p.goto('file://' + require('path').resolve(__dirname, '../index.html'));

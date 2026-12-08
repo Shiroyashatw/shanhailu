@@ -18,7 +18,8 @@ const CHARGE = Object.assign({}, LAW.CHARGES, { lock: { wang: 6 }, tres: { wang:
 const CHARGE_N = Object.assign({}, LAWS.charge, { lock: '撬鎖', tres: '擅闖民宅' });
 const DEED_N = Object.assign({}, LAWS.deed, { lock: '撬鎖', tres: '擅闖民宅', animal: '虐待動物', holy: '褻瀆奉獻箱', donate: '奉獻', drug_spiked: '下藥' });
 // 鎮的 O、G 照舊版灰窯開局值（第二版沒有鎮的日結）
-const HY = SHL_DATA.WORLD.START.huiyao;
+// 這一鎮的治安與駐軍（V2-DC 城況 towns.js；沒有就照舊版初值）
+const HY = { get O() { return typeof twNow === 'function' && S ? twNow().O : SHL_DATA.WORLD.START.huiyao.O; }, get Gnom() { return typeof twNow === 'function' && S ? twNow().Geff : SHL_DATA.WORLD.START.huiyao.Gnom; } };
 
 /* ---------- 狀態（存在 P.law；P.karma＝善惡值 K，P.wanted＝通緝檔 0–4） ---------- */
 function lawSt() {

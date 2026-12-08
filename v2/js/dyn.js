@@ -67,9 +67,10 @@ const dyName = (s) => s.src ? DY_NAME.src : DY_NAME[s.kind];
 const dyLive = (s) => s.st !== 'gone';
 const dyIn = (kind, b) => dySites().find(s => s.kind === kind && s.b === b && s.st === 'on');
 // 舊版的城況第二版沒有：只記數（剿匪、劫貨、市集開市…）
-function townShift(k, n) { const t = dynX().town; t[k] = Math.round(((t[k] || 0) + n) * 100) / 100; return t[k]; }
+function townShift(k, n) { if (typeof twShift === 'function' && twShift(k, n)) return;   // V2-DC：P、O、B、T、star 交給城況（towns.js）
+  const t = dynX().town; t[k] = Math.round(((t[k] || 0) + n) * 100) / 100; return t[k]; }
 const dyMod = (k) => dynX().mods.reduce((m, o) => (o.k === k && o.until >= day() ? m * o.v : m), 1);
-const dyB = () => 30 + (dynX().town.B || 0), dyO = () => 57.5 + (dynX().town.O || 0), dyP = () => SHL_DATA.WORLD.START.huiyao.P + (dynX().town.P || 0);
+const dyB = () => twS().reg.B, dyO = () => (twOf('huiyao').O + twOf('duyin').O) / 2, dyP = () => twOf('huiyao').P;   // 城況（towns.js）
 const dyW = (t) => SHL_TIME.weatherHere(t);
 const dyDos = () => SHL_TIME.dayOfSeason(S.t), dySeason = () => SHL_TIME.seasonOf(S.t);
 
@@ -204,7 +205,7 @@ function dynDawn() {
     if (s.kind === 'den' && !s.src && dySeason() === 3 && dyDos() === 1) s.until = d - 1 + Math.max(1, Math.floor((s.until - d + 1) / 2));   // 入冬首日剩下的天數減半
     if (s.until < d && !near) { if (s.known >= 2) log(`聽說${DY_SLOTS[s.slot].n}的${dyName(s)}不見了。`); dyRemove(s, 'expire'); continue; }
     if (s.st !== 'on' || near) continue;
-    if (s.kind === 'camp' && wr('dyn:gov:' + s.id, d, 0) < DYK.camp.gov[0] + DYK.camp.gov[1] * SHL_DATA.WORLD.START.huiyao.Gnom) { X.blockCd[s.b] = d + DY_CAP.clearDays - 1; dyRemove(s, 'cleared'); continue; }   // 官府清剿
+    if (s.kind === 'camp' && wr('dyn:gov:' + s.id, d, 0) < DYK.camp.gov[0] + DYK.camp.gov[1] * twOf('huiyao').Geff) { X.blockCd[s.b] = d + DY_CAP.clearDays - 1; dyRemove(s, 'cleared'); continue; }   // 官府清剿
     if (s.kind === 'den' && !s.src && wr('dyn:gov:' + s.id, d, 0) < DYK.den.gov) { dyRemove(s, 'gov'); continue; }
     if (s.kind === 'fair' && dyIn('camp', s.b) && wr('dyn:rob:' + s.id, d, 0) < DYK.fair.raidP) { townShift('P', -1); dyRemove(s, 'robbed'); if (wr('dyn:ruin:' + s.id, d, 0) < DYK.fair.ruinP) dynSpawn('ruin', { block: s.b, why: 'robbed' }); continue; }
     if (s.kind === 'camp' && d - s.born >= DYK.camp.raid.after && !s.posted) { s.posted = 1; dyPost(s); }

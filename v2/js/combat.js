@@ -73,7 +73,7 @@ function foeAct(e) {
   // 唸咒（舊版 enemyAct 的 chant）：這一手不出手，頭上一圈紫色光環慢慢填滿；填滿前打到失衡就打斷（stagger）
   if (k === 'chant') { e.charged = 'spell'; e._rt = 0; log(`${n}開始唸〈${E.spell.name}〉：下一手必定施術！打到失衡可以打斷。`, 'bad'); UI.float(e.x, e.y, '唸咒', '#c79bff'); UI.stopAuto(); return true; }
   gainProf('shan', 2, E.lv);
-  if (rnd() < clamp(dodgeChance() + (P.evade || 0), 0, 0.95)) { log(`你閃過了${n}的攻擊。`); UI.float(P.x, P.y, '閃開', '#cfd8dc'); return true; }
+  if (P.evade >= 1 || rnd() < clamp(dodgeChance() + (P.evade || 0), 0, 0.95)) { log(`你閃過了${n}的攻擊。`); UI.float(P.x, P.y, '閃開', '#cfd8dc'); return true; }
   const r = k === 'spell' ? E.spell.dmg : k === 'heavy' ? E.heavy || [E.dmg[0] * 2, E.dmg[1] * 2] : E.dmg, ar = armorVal(), ac = (eqItem('chest') || {}).ac;
   let d = ri(r[0], r[1]) * (1 - ar / (ar + 30));
   if (P.defend) { d *= hasShield() ? clamp(0.4 - profLv('dun') * 0.002, 0.2, 0.4) : 0.45; if (hasShield()) gainProf('dun', 4, E.lv); }
@@ -140,7 +140,7 @@ function foesInReach() {
 const nearestFoe = () => foesInReach().sort((a, b) => mdist(a, P) - mdist(b, P))[0] || null;
 function useTech(T, tgt) {
   P.fat = clamp(P.fat + T.cost, 0, 100); (P.cds || (P.cds = {}))[T.id] = T.cd + 1;
-  if (T.evade) { P.next = 1.3; log('你腳下一錯，身形游走。'); UI.float(P.x, P.y, '遊身', '#9fd3f0'); gainProf('shan', 4); return passTime(2, { w: actW(T.id), eva: 0.6 }); }
+  if (T.evade) { P.next = 1.3; log('你腳下一錯，身形游走。'); UI.float(P.x, P.y, '遊身', '#9fd3f0'); gainProf('shan', 4); return passTime(2, { w: actW(T.id), eva: T.eva || 0.6 }); }
   UI.bump(P, Math.sign(tgt.x - P.x), Math.sign(tgt.y - P.y));
   if (T.shield) {
     let d = Math.round((eqItem('off').armor || 3) * 1.2 + (attrVal('li') - 10) + profLv('dun') / 10);

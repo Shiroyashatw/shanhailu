@@ -90,8 +90,10 @@ const stS = () => S.stir || (S.stir = { ev: [], cd: {}, seq: 0, day: 0, x: {} })
 const stEv = (key) => S.stir && S.stir.ev.find(v => v.key === key);
 const stOn = (id) => S.stir && S.stir.ev.find(v => v.id === id);
 const stNpc = (id) => S.ents.find(e => e.def === id && !e.dead);
+const HYO = () => (typeof twOf === 'function' ? twOf('huiyao').O : HY.O);   // 鎮上動靜只在灰窯鎮：讀灰窯鎮的治安（towns.js）
 const shift = (k, n) => { if (typeof townShift === 'function') townShift(k, n); };
-const repAdd = (f, n) => { if (typeof GUILD === 'undefined' || !GUILD[f]) return; const g = gd(f); g.rep = Math.round((g.rep + n) * 100) / 100; log(`${GUILD[f].n}聲望 +${n}（${Math.floor(g.rep)}）。`, 'good'); };
+const repAdd = (f, n) => { if (typeof facRep === 'function' && SHL_DATA.FACTIONS[f]) return facRep(f, n, '鎮上的事');   // 破曉、天星、鴉衛（fac.js）
+  if (typeof GUILD === 'undefined' || !GUILD[f]) return; const g = gd(f); g.rep = Math.round((g.rep + n) * 100) / 100; log(`${GUILD[f].n}聲望 +${n}（${Math.floor(g.rep)}）。`, 'good'); };
 const GATE_OUT = [GATE_X, TOWN[3] + 3];
 const STIR_END = [];   // 事件結束時通知：f(ev, res)（V2-CB 的廢墟可以掛在這裡）
 const nightKey = () => hour() < 6 ? day() - 1 : day();
@@ -128,7 +130,7 @@ const STIR = {
     what: '南門內蹲著一排逃難的人。', bad: '秩序 −1，之後五天失竊多一倍。', rumor: '南門進來好些逃難的，鎮衙還沒管。' },
 
   theft: { n: '失竊', tier: 's', src: 'town', bld: 'hy_market', days: 2,
-    p: () => { const O = HY.O; return O < 60 ? clamp(0.05 * (1 + (55 - O) / 15), 0, 0.15) * (stS().x.theftT >= day() ? 2 : 1) : 0; },
+    p: () => { const O = HYO(); return O < 60 ? clamp(0.05 * (1 + (55 - O) / 15), 0, 0.15) * (stS().x.theftT >= day() ? 2 : 1) : 0; },
     pin: { np_qian: [66, 17] },
     start(ev) {
       stSpawn(ev, 'stir_wit', 71, 18, { sr: 'stand' });
@@ -172,7 +174,7 @@ const STIR = {
     what: '回春藥鋪門口排著看病的人，櫃上的藥賣光了。', bad: '藥鋪藥價 ×1.3 三天。', rumor: '回春藥鋪缺藥，門口排了一串人。' },
 
   brawl: { n: '鬥毆', tier: 's', src: 'town', bld: 'hy_inn', days: 1,
-    p: () => HY.O < 65 ? clamp(0.04 * (1 + (60 - HY.O) / 20), 0, 0.10) : 0,
+    p: () => HYO() < 65 ? clamp(0.04 * (1 + (60 - HYO()) / 20), 0, 0.10) : 0,
     start() {},   // 17:00 才開打（tick）
     tick(ev) {
       if (!ev.d.on && (hour() >= 17 || ev.d.now)) {
@@ -368,12 +370,12 @@ const STIR = {
     start(ev) { stSpawn(ev, 'stir_sol', 20, 59, { sr: 'stand' }); stSpawn(ev, 'stir_sol', 22, 57, { sr: 'stand' }); },
     want: () => [[19, 58, O.BARRI], [21, 58, O.BARRI]],
     tick(ev) {   // 來襲日不放人往枯骨獸徑
-      if (S.t % 10 || regionName(P.x, P.y) !== '枯骨獸徑') return;
+      if (S.t % 10 || regionName(P.x, P.y) !== '枯骨獸徑' || (typeof repOf === 'function' && repOf('dawn') >= 10)) return;   // 破曉聲望 10 放行（fac.js）
       P.x = 20; P.y = 56; const s = S.ents.find(e => e.sev === ev.key && !e.dead); if (s) say(s, '紅霧潮！前面封了，回去！'); log('巡防兵把你攔了回來：紅霧潮期間不放人往枯骨獸徑。', 'bad');
     },
     btn(ev, e) {
       if (e.def !== 'stir_sol') return [];
-      return [{ ic: 'w_blade', label: '協防守夜・12 兩', extra: '4 小時；一天一次', dis: ev.d.g === day(), fn: () => actRing(240, '守夜', () => { ev.d.g = day(); P.fat = Math.min(100, P.fat + 14); P.gold += 12; ev.d.ok = 1; stWin(e, '「辛苦了。」兵塞給你 12 兩。', '+12 兩'); passTime(240, {}); }) }];
+      return [{ ic: 'w_blade', label: '協防守夜・12 兩', extra: '4 小時；一天一次', dis: ev.d.g === day(), fn: () => actRing(240, '守夜', () => { ev.d.g = day(); P.fat = Math.min(100, P.fat + 14); P.gold += 12; ev.d.ok = 1; repAdd('dawn', 2); stWin(e, '「辛苦了。」兵塞給你 12 兩。', '+12 兩'); passTime(240, {}); }) }];
     },
     neglect() {},
     what: '紅霧潮來襲，往枯骨獸徑的路口設了拒馬與兵，不放人過去。', bad: '來襲期間過不去。', rumor: '紅霧潮要來了，獸徑那頭要封路。' },

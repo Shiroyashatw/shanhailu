@@ -85,7 +85,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     const fx = { id: 'b_wolf2', kind: 'kill', enemy: 'wolf', need: 3, reward: 40, fixed: true, prog: 0, status: 'active', taken: day() - 30, title: '灰髯狼 ×3' };
     S.quests.push(fx);
     S.t = day() * 1440 + 360 - 2; passTime(2, {}); noon();
-    ok(!S.quests.includes(oq) && S.log.some(m => m.t === '委託「' + oq.title + '」逾期，已被撕榜。'), '逾期的委託沒撕榜');
+    ok(!S.quests.includes(oq) && S.log.some(m => m.t === '委託「' + oq.title + '」逾期' + (oq.kind === 'deliver' ? '，押金沒收。' : '，已被撕榜。')), '逾期的委託沒撕榜');
     ok(!S.quests.includes(fx) && S.log.some(m => m.t.includes('長期委託「灰髯狼 ×3」逾期')), '固定懸賞 30 天沒交沒撕榜');
     ok(open().length === 3, '天亮後沒補到 3 張：' + open().length);
     S.favor.v = 30; S.quests = S.quests.filter(q => q.fixed); questTick(); out.known = open().length;
