@@ -29,7 +29,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     ok(dq && dq.to === 'huiyao' && dq.deposit === 10 && dq.reward === 24 && dq.due === day() + 2, '送貨委託不對 ' + JSON.stringify(dq));
     questMark(); ok(OB[K(23, 49)] === O.DBOARD && OVAR[K(23, 49)] === 2, '募兵榜沒換成有新委託的樣子');
     P.x = 23; P.y = 50; interactObj(23, 49);
-    out.board = panelEl.textContent.slice(0, 80);
+    out.board = panelEl.textContent.slice(0, 200);
     ok(PANEL && out.board.includes('渡陰關・破曉募兵處') && out.board.includes('送貨至灰窯鎮') && out.board.includes('祭窟巫祝'), '撞募兵榜沒打開渡陰關的委託榜：' + out.board);
     closePanel();
     let g0 = P.gold; questTake(dq);

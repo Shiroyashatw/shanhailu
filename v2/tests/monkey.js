@@ -1,10 +1,10 @@
-// V2-DD 亂走測試：固定亂數種子，在灰窯原、腐骨沼、官道西段、古窯、沉淵祭窟裡亂走、撞、按 F/Q、開關面板、點頭上與面板的按鈕，中間存讀檔幾次。
+// V2-DD 亂走測試：固定亂數種子，在灰窯原、腐骨沼、官道西段、古窯、沉淵祭窟、南荒、酉神裂口裡亂走、撞、按 F/Q、開關面板、點頭上與面板的按鈕，中間存讀檔幾次。
 // 只驗一件事：沒有例外（pageerror）、沒有 console.error。死了就讀檔或重來。出錯印種子、第幾步、最後 20 個動作。
 // SEED=7 node tests/monkey.js 只跑一個種子；STEPS 改每個種子的步數（預設 4000）
 const { chromium } = require('playwright');
 const url = 'file://' + require('path').resolve(__dirname, '../index.html');
 const SEEDS = process.env.SEED ? [+process.env.SEED] : [1, 2, 3], STEPS = +process.env.STEPS || 4000, BATCH = 250;
-const PHASES = ['wild', 'fuzhao', 'guandao', 'guyao', 'jiku'];
+const PHASES = ['wild', 'fuzhao', 'guandao', 'guyao', 'jiku', 'nanhuang', 'rift'];
 
 // 頁面裡的猴子：自己的亂數（不吃遊戲的 Math.random），每步記一筆動作
 function pageMonkey() {
@@ -24,6 +24,7 @@ function pageMonkey() {
     if (mapId() !== 'wild') gotoMap('wild', GATE_X, TOWN[3] + 1);
     if (!countItem('lantern')) addItem('lantern', 1);
     if (id === 'fuzhao') exitGo(MAPS.wild.exits[0]); else if (id === 'guandao') exitGo(MAPS.wild.exits[1]); else if (id === 'guyao') dunEnter(); else if (id === 'jiku') { exitGo(MAPS.wild.exits[0]); P.x = JK_OUTAT[0]; P.y = JK_OUTAT[1]; jkEnter(); }   // V2-EC 沉淵祭窟
+    else if (id === 'nanhuang' || id === 'rift') { exitGo(MAPS.wild.exits.find(e => e.to === 'nanhuang')); if (id === 'rift') rkEnter(); }   // V2-FA 南荒、酉神裂口
     if (PANEL && !PANEL.locked) closePanel();
     return mapId();
   };
