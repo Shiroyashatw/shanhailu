@@ -10,7 +10,7 @@ ODEF[O.ASHES] = { n: '灰燼', b: false, s: false, l: 0, t: '' };
 const CP = SHL_DATA.CAMP, CX = SHL_DATA.CAMP_STR, WXD = SHL_DATA.WX;
 const WARM_R = 2, EMBER_MIN = 60;   // 火旁幾格算取暖（工項文件定 2 格，取方形範圍）；餘燼留多久（舊版沒有餘燼，第二版自訂）
 const clockOf = (t) => String(Math.floor(t / 60) % 24).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
-const wxHere = () => SHL_TIME.weatherHere(S.t);
+const wxHere = () => onWild() ? SHL_TIME.weatherHere(S.t) : 'overcast';   // 地城裡沒有天候（休息房生火、睡覺不吃雨雪；dun_room.js）
 
 /* ---------- 營火的狀態：S.fires = [{ x, y, until 燒到幾時, out 已報過熄火 }] ---------- */
 const fires = () => S.fires || (S.fires = []);

@@ -73,7 +73,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     out.watch = foe && { mon: foe.mon, d: mdist(foe, P), aw: foe.aw, clock: clockOf(S.t % 1440), log: S.log.slice(-3).map(l => l.t) };
     ok(foe && foe.aw && mdist(foe, P) >= 6 && mdist(foe, P) <= 8, '夜警沒放敵人或位置不對 ' + JSON.stringify(out.watch));
     ok(S.t < (3 * 30 + 10) * 1440 + 300 && S.log.some(l => l.t.startsWith('夜警')) && S.log.some(l => l.t === '你被驚醒了。'), '夜警沒把人叫醒');
-    const d0 = mdist(foe, P); for (let i = 0; i < 6; i++) waitTurn(); ok(mdist(foe, P) < d0, '夜警的野獸沒有走過來');
+    const d0 = mdist(foe, P); let dmin = d0; for (let i = 0; i < 12; i++) { waitTurn(); dmin = Math.min(dmin, mdist(foe, P)); } ok(dmin < d0, '夜警的野獸沒有走過來');   // 繞過樹石時距離會先變遠，看這幾步裡最近的一次
     // 沒擲中，但原本在附近的野獸走過來，也會醒
     campRisk = () => 0;
     reset(22, 'clear'); const w = spawnFoe('wolf', P.x + 9, P.y); alertFoe(w, false); t0 = S.t; campSleep();

@@ -62,6 +62,7 @@ let MINI_G = null;
 function miniCol(k) {
   const o = OB[k];
   if ((o >= O.WALL_H && o <= O.WALL_R) || o === O.WIN_H || o === O.WIN_S || o === O.PALISADE || o === O.CLIFF || o === O.OLDKILN || o === O.BIGKILN) return '#241d2c';
+  const dm = !onWild() && dunMini(o); if (dm) return dm;   // 事件房、休息房、察覺的陷阱（dun_room.js）
   if (o === O.DWALL) return '#3b2621'; if (o === O.SLOPE) return '#6b5a44';
   if (o === O.DOOR || o === O.KMOUTH || (o >= O.DSTAIR_OUT && o <= O.DSTAIR_UP)) return '#e8c45a';
   if (o === O.TREE || o === O.PINE) return '#2c5f38';

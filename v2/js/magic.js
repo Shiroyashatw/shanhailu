@@ -8,8 +8,8 @@ const mtx = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (v[k] !== undefi
 const SCHOOL_PROF = { zhu: 'zhufa', zhou: 'zhoufa' };
 const SP_RANGE = BOW_RANGE;   // 第二版自訂：術打得到 6 格內看得到的敵人（舊版沒有距離）
 const CHANT_STEP = 20;        // 吟唱拆成每段 20 的小步跑，畫面看得到「還要幾步」
-// 這一批放得出來的術：祝、咒兩派；引歸咒要地城的回地面接口，還沒有
-const spellOk = (id) => !!(SP[id] && SCHOOL_PROF[SP[id].school]) && id !== 'yingui';
+// 這一批放得出來的術：祝、咒兩派（引歸咒走 dun_room.js 的 dunRecall）
+const spellOk = (id) => !!(SP[id] && SCHOOL_PROF[SP[id].school]);
 // 殘卷的主動技當成招式用 combat.js 的 useTech（舊版 useSkill：崩岩擊 170%、無視防禦）
 const SKILL_TECH = { beng: { id: 'beng', name: SHL_DATA.SKILLS.beng.name, cost: SHL_DATA.SKILLS.beng.cost, cd: SHL_DATA.SKILLS.beng.cd, mult: 1.7, pierce: true } };
 
@@ -113,6 +113,7 @@ function spellWhy(id) {
   if (P._chant) return '你正在吟唱。';
   if (fight && !sp.when.combat) return `打鬥中放不了〈${sp.name}〉。`;
   if (!fight && !sp.when.field) return `〈${sp.name}〉要在打鬥中放。`;
+  if (!fight && sp.when.field.dungeonOnly && onWild()) return `〈${sp.name}〉只能在地城裡唸。`;
   if (fight && P.cds && P.cds[id] > 0) return `〈${sp.name}〉還要 ${P.cds[id]} 手。`;
   const q = fight ? spCost(id) : spCost(id, sp.when.field.use);
   if ((P.qi || 0) < q) return `${MGS.noQi}：〈${sp.name}〉要 ${q}。`;
@@ -210,6 +211,7 @@ function fieldCast(id) {
   if (!ok) { addQi(q * MG.INTERRUPT.refund); log(mtx(MGS.broke, { name: sp.name }), 'bad'); return UI.refresh(); }
   for (const f of sp.fx) {
     if (f.k === 'heal') healFx(sp, f, spPower(id));
+    else if (f.k === 'recall') { dunRecall(); log(mtx(SHL_DATA.DUN_STR.log.recall, { name: '亂葬古窯' }), 'good'); }   // 引歸咒（dun_room.js）
     else if (f.k === 'light') {
       const mins = (profLv(spProf(id)) >= 50 && f.steps50 ? f.steps50 : f.steps) * MG.STEP;
       P.light = S.t + mins;

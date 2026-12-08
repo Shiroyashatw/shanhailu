@@ -90,6 +90,7 @@ function passable(x, y, e) {
   const o = OB[k]; if (!o || nodeHidden(k)) return true;   // 今天沒長出來的採集點當作空地（gather.js）
   if (o === O.DOOR) return e ? e.k !== 'mon' : doorOpenFor(k);
   if (o === O.BED && e && e._bed === k) return true;
+  if (o >= O.TRAP_ROCK && o <= O.TRAP_TRIP) return !!e;   // 察覺了的陷阱：擋你（撞上去出選單），怪照走（dun_room.js）
   return !ODEF[o].b;
 }
 function passMon(x, y, e) { return !inTown(x, y) && passable(x, y, e); }
@@ -333,6 +334,7 @@ function altarPray() {   // 窯神廟的香案另有「借香案畫符」（craf
 function interactObj(x, y) {
   const k = K(x, y), o = OB[k];
   if (NODE_AT[k]) return gatherAt(k);
+  if (dunObj(k, o)) return;   // 地城的陷阱、事件、舊火塘、採集點（dun_room.js）
   if (craftObj(x, y, o)) return;   // 鐵砧、爐、藥鋪的桌子（craft.js）
   switch (o) {
     case O.TREE: case O.PINE: case O.DEADTREE: if (!inTown(x, y)) woodPrompt(x, y); return;

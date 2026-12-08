@@ -2,16 +2,16 @@
 /* V2-Q 亂葬古窯：外景（地表）、地城兩層（窯口、窯底）、照明與視野、地城裡的怪、樓梯與窯口。
  * 格局照舊版 js/dun_gen.js（SHL_DUNGEN.gen，7×4 格、打通六成、主線至少 6 步），一格放大成 8×7 個地磚：房是 6×5 的不規則磚室、道是一格寬的窯道。
  * 數字讀舊版 js/dun_data.js（DUN_SIZE、DUN_COUNT、DUN_MON、DUN_LIGHT、DUN_LOOT、DUN_CHEST、DUN_ELITE、DUN_STR）與 data.js DUNGEONS.guyao。
- * 一天一輪（06:00 換）：同一輪進去是同一座、打過的不回來；人在裡面時不換。這一批不做：陷阱、事件房、休息房、採集點、回程卷軸、盜墓。 */
+ * 一天一輪（06:00 換）：同一輪進去是同一座、打過的不回來；人在裡面時不換。陷阱、事件房、休息房、採集點、回程卷軸在 dun_room.js（V2-T）；盜墓還沒做。 */
 const GY = SHL_DATA.DUNGEONS.guyao, DZ = SHL_DATA.DUN_SIZE[GY.size], DCNT = SHL_DATA.DUN_COUNT[GY.size], DMON = SHL_DATA.DUN_MON, DLT = SHL_DATA.DUN_LIGHT;
-const DLOOT = SHL_DATA.DUN_LOOT, DCH = SHL_DATA.DUN_CHEST, DS = SHL_DATA.DUN_STR, DSTEP = SHL_DATA.DUN_STEP.min;
+const DTHEME = SHL_DATA.DUN_THEMES[GY.theme || 'kiln'], DLOOT = SHL_DATA.DUN_LOOT, DCH = SHL_DATA.DUN_CHEST, DS = SHL_DATA.DUN_STR, DSTEP = SHL_DATA.DUN_STEP.min;
 const GY_MOUTH = [41, 15];          // 外景：大窯的窯口（站上去問要不要進去）
 const DOX = 1, DOY = 7, DCW = 8, DCH_ = 7;   // 地城在地圖上的位置（左上）與一格的大小
 const DMW = 58, DMH = 42;           // 地城的小地圖只畫左上這一塊
 // 提燈的圖示（舊版 SHL_ICONS 沒有）
 ICONS.lantern = [['...oo...', '..o..o..', '.oooooo.', '.oyYYyo.', '.oYwwYo.', '.oyYYyo.', '.oooooo.', '..oooo..'], { y: '#e8a23a', Y: '#f6d06a', w: '#fff4c8' }];
 if (ITEMS.lantern) ITEMS.lantern.ic = 'lantern';
-SHOPS.hy_market.stock = SHOPS.hy_market.stock.filter(r => r[0] !== 'scroll_back');   // dun_data.js 也上架了回程卷軸，這一批不做
+if (ITEMS.scroll_back) ITEMS.scroll_back.ic = 'scroll';   // 回程卷軸（dun_data.js 上架天星分號每日 1 份 60 兩）：借舊版殘卷的圖示
 
 // 菁英：生命 ×1.5、傷害 ×1.2（舊版 DUN_ELITE）。戰鬥讀 FOE[e.mon]，所以另立一筆，base 記原本是誰（委託記數用）
 for (const id of ['corpse', 'wolf', 'bug']) {
@@ -62,8 +62,8 @@ function dunLayout(f) {
   const t1 = DLOOT[DLOOT.size[GY.size][f - 1]], t2 = DLOOT[DLOOT.cap[GY.size]];
   const F = SHL_DUNGEN.gen({ w: DZ.grid[0], h: DZ.grid[1], open: DZ.open, loop: DZ.loop, minMain: DZ.minMain, pool: GY.pool[f], nMon: DCNT.mon, minFromUp: DMON.minFromUp,
     boss: f === 2 ? GY.boss.foes : null, next: false, modeOf,
-    content: { chest: DCNT.chest, elite: DCNT.elite, event: 0, gather: 0, trap: 0, rest: 0, lockP: DCH.lockP, upP: DCH.upP, eqP: DCH.eqP, loot: t1.eq, lootUp: t2.eq,
-      silver: t1.silver, mats: t1.mats.filter(([id]) => ITEMS[id]), rare: t1.rare, rareUp: t2.rare, events: [], traps: [], gatherList: [] } },
+    content: { chest: DCNT.chest, elite: DCNT.elite, event: DCNT.event, gather: DCNT.gather, trap: DCNT.trap, rest: [].concat(DCNT.rest)[f - 1] || 0, lockP: DCH.lockP, upP: DCH.upP, eqP: DCH.eqP, loot: t1.eq, lootUp: t2.eq,
+      silver: t1.silver, mats: t1.mats.filter(([id]) => ITEMS[id]), rare: t1.rare, rareUp: t2.rare, events: DTHEME.events, traps: DTHEME.traps, gatherList: DTHEME.gather } },
   (i) => h2(i, f * 7919 + S.dun.c, S.dun.s));
   F.key = key; F.t1 = t1; F.t2 = t2; return (DUNF[f] = F);
 }
@@ -71,21 +71,22 @@ function dunBuild(f) {
   const F = dunLayout(f), N = MW * MH, hs = (x, y, s) => h2(x, y, S.dun.s + f * 31 + s);
   GR = new Uint8Array(N).fill(G.DROCK); OB = new Uint8Array(N).fill(O.DWALL); ZN = new Int8Array(N).fill(-1); BIN = new Int8Array(N).fill(-1); ROAD = new Uint8Array(N);
   LIGHTS.length = 0;
+  const cell = F.cell.split(''), link = F.link.slice(); roomOpen(f, F, cell, link);   // 事件「牆後的動靜」敲開的小室（dun_room.js）
   const dig = (x, y, room) => { const k = K(x, y); if (OB[k] === 0 && GR[k] === G.KBRICK) return; OB[k] = 0; GR[k] = room && hs(x, y, 1) > (f === 2 ? .4 : .12) ? G.KBRICK : G.ASH; };
   for (let c = 0; c < F.w * F.h; c++) {
     const cx = c % F.w, cy = (c / F.w) | 0, bx = DOX + cx * DCW, by = DOY + cy * DCH_;
-    if (F.cell[c] === '2') for (let y = 1; y <= 5; y++) for (let x = 1; x <= 6; x++) {
+    if (cell[c] === '2') for (let y = 1; y <= 5; y++) for (let x = 1; x <= 6; x++) {
       if ((x === 1 || x === 6) && (y === 1 || y === 5) && hs(bx + x, by + y, 2) < .5) continue;   // 磚室的角塌掉一些，不要方方正正
       dig(bx + x, by + y, 1);
     }
-    if (F.cell[c] !== '0') dig(bx + 4, by + 3, 0);
-    if (F.link[c] & 1) for (let x = 4; x <= DCW + 4; x++) dig(bx + x, by + 3, 0);
-    if (F.link[c] & 2) for (let y = 3; y <= DCH_ + 3; y++) dig(bx + 4, by + y, 0);
+    if (cell[c] !== '0') dig(bx + 4, by + 3, 0);
+    if (link[c] & 1) for (let x = 4; x <= DCW + 4; x++) dig(bx + x, by + 3, 0);
+    if (link[c] & 2) for (let y = 3; y <= DCH_ + 3; y++) dig(bx + 4, by + y, 0);
   }
   // 擺設：房裡靠牆、不在十字（通道）上的格子
   const DECO = [O.SAGGAR, O.JARS, O.BONEPILE, O.SEALB, O.STUB, O.BONEPILE];
   for (let c = 0; c < F.w * F.h; c++) {
-    if (F.cell[c] !== '2') continue; const bx = DOX + (c % F.w) * DCW, by = DOY + ((c / F.w) | 0) * DCH_;
+    if (cell[c] !== '2') continue; const bx = DOX + (c % F.w) * DCW, by = DOY + ((c / F.w) | 0) * DCH_;
     for (let y = 1; y <= 5; y++) for (let x = 1; x <= 6; x++) {
       const k = K(bx + x, by + y); if (OB[k] || x === 4 || y === 3 || !(x === 1 || x === 6 || y === 1 || y === 5)) continue;
       const r = hs(bx + x, by + y, 3); if (r < (f === 2 ? .28 : .22)) { OB[k] = DECO[(r * 97 | 0) % DECO.length]; if (OB[k] === O.STUB && f === 2) OB[k] = O.BONEPILE; }
@@ -94,6 +95,7 @@ function dunBuild(f) {
   const at = (c, o) => { const [x, y] = cellXY(c); OB[K(x, y)] = o; };
   if (f === 1) { at(F.up, O.DSTAIR_OUT); at(F.down, O.DSTAIR_DN); } else at(F.up, O.DSTAIR_UP);
   for (const rm of F.rooms) if (rm.k === 'chest') OB[chestK(rm)] = O.CHEST;
+  roomBuild(f, F);   // 陷阱、事件、採集點、舊火塘（dun_room.js）
 }
 const chestK = (rm) => K(DOX + rm.x * DCW + 2, DOY + rm.y * DCH_ + 2);
 // 第一次進這一層（這一輪）：放怪群與箱子。怪群的銀與裝備放在帶頭那隻身上，倒下時照舊掉在地上
@@ -149,6 +151,7 @@ function lightTick() {
 }
 // 行囊裡的「點燈」「點火把」（game.js useItem 轉過來）。回傳有沒有接手
 function lightUse(id) {
+  if (id === 'scroll_back') { dunScroll(); return true; }   // 回程卷軸（dun_room.js）
   if (id === 'lantern') {
     const L = P.lights && P.lights.lantern;
     if (L && L.until > S.t) { P.oil = L.until - S.t; lightAdd('lantern', 0); log(DS.log.dark); return true; }
@@ -167,6 +170,7 @@ function lightUse(id) {
 function lightLabel(id) {
   if (id === 'lantern') return P.lights && P.lights.lantern ? '熄燈' : '點燈';
   if (id === 'wood' && countItem('tinder')) return '點火把';
+  if (id === 'scroll_back') return '讀';
   return '';
 }
 function lightTags() {
@@ -199,9 +203,9 @@ function dunArrive() {
 // 感知（格）：窯屍 2（慢的 −1）、其餘 3、野獸 +1；菁英 +1；亮著燈 +1（舊版 DUN_MON 的步數，這裡一步＝一格）
 function dunSense(e) {
   const E = FOE[e.mon], b = E.base || e.mon;
-  return (b === 'corpse' ? DMON.sense + DMON.slowAdd : DMON.sense + (E.beast ? DMON.beastAdd : 0)) + (e.elite ? 1 : 0) + (lightVal() > 0 ? DLT.litSense : 0);
+  return (b === 'corpse' ? DMON.sense + DMON.slowAdd : DMON.sense + (E.beast ? DMON.beastAdd : 0)) + (e.elite ? 1 : 0) + (lightVal() > 0 ? DLT.litSense : 0) + (S.dun && S.dun.esc ? 1 : 0);   // 帶著撿骨人：腳步聲藏不住
 }
-const dunSees = (e, extra) => !P._away && !S.over && (mdist(e, P) <= 1 || (mdist(e, P) <= dunSense(e) + (extra || 0) && los(e.x, e.y, P.x, P.y)));
+const dunSees = (e, extra) => !P._away && !S.over && !dunInRest() && (mdist(e, P) <= 1 || (mdist(e, P) <= dunSense(e) + (extra || 0) && los(e.x, e.y, P.x, P.y)));
 const isSlow = (e) => (FOE[e.mon].base || e.mon).startsWith('corpse');   // 窯屍、窯屍王：兩手走一格
 function dunAlert(e) {
   for (const o of S.ents) if (!o.dead && o.dun && o.grp === e.grp && !o.aw) { o.aw = 1; o.ret = 0; o.lost = 0; o._path = null; UI.emote(o, '!'); }
@@ -236,6 +240,7 @@ KILL_HOOKS.push((e) => { if (e.mon === 'corpse_king') { S.flags.guyaoKing = (S.f
 /* ---------- 窯口與樓梯：走上去就問（game.js tryMove 每步叫） ---------- */
 function mapStepped() {
   if (S.over || S.arrest || PANEL) return;
+  if (!onWild() && roomStepped()) return;   // 踩到陷阱、察覺陷阱（dun_room.js）
   const o = OB[K(P.x, P.y)];
   if (o === O.KMOUTH) {
     const same = S.dun && S.dun.c === dunCycle(), dark = !countItem('lantern') && !(countItem('wood') && countItem('tinder'));
@@ -261,6 +266,5 @@ function dunStairs(f) {
 }
 function dunOut() {
   passTime(10, {}); if (S.over) return;
-  gotoMap('wild', GY_MOUTH[0], GY_MOUTH[1] + 1);
-  log('你從窯口鑽了出來，外頭的風是冷的。', 'sys'); save();
+  dunRecall(); log('你從窯口鑽了出來，外頭的風是冷的。', 'sys');
 }
