@@ -31,7 +31,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     // 2. 動線：店門、候車處、出口互相走得到；渡陰關的街上沒有一格寬的夾道；人站的格子走得到
     const W = { k: 'npc' }, pass = (x, y) => passable(x, y, W), blk = (x, y) => !pass(x, y);
     const spots = { exit: [110, 39], yz: COACH_STOPS.yz.arr, dy: COACH_STOPS.dy.arr, tea: [71, 36], mule: [73, 41] };
-    for (const b0 of BLD) if (b0.map === 'guandao') { const d = b0.doors.find(q => !q[2].inner); spots[b0.id] = [d[0], d[1] + 1]; }
+    for (const b0 of BLD) if (b0.map === 'guandao') { const d = b0.doors.find(q => !q[2].inner); if (d) spots[b0.id] = [d[0], d[1] + 1]; }
     const names = Object.keys(spots), bad = [];
     for (const a of names) for (const c of names) if (a < c && !findPath(W, spots[a][0], spots[a][1], spots[c][0], spots[c][1], 40000)) bad.push(a + '→' + c);
     ok(!bad.length, '走不到：' + bad.join(' '));

@@ -102,7 +102,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     ok(SHOPS.gui_dy.stock.length === 0 && talkOpts(ya, 0).some(o => o.act === 'wash'), '鬼市在賣東西或牙郎不洗貨');
     const hot = { id: 'hide', n: 1, st: 'steal' };
     ok(sellPrice(ya, hot) > 0, '牙郎不收贓');
-    const doors = [16, 19, 26, 29].map(x => OB[K(x, 60)] === O.GDOOR && ODEF[O.GDOOR].hint(K(x, 60), x).st === '鎖著');
+    const doors = [26, 29].map(x => OB[K(x, 60)] === O.GDOOR && ODEF[O.GDOOR].hint(K(x, 60), x).st === '鎖著').concat([16, 19].map(x => typeof O.EBDOOR === 'undefined' || OB[K(x, 60)] === O.EBDOOR));   // 骰坊、鬥坑（V2-EB）開市就開門
     ok(doors.every(Boolean), '後巷其他的門不對 ' + doors);
     at(8); dyTick(); dyMapSync(); ok(!who('gs_ya') && OB[K(16, 58)] !== O.GMAT, '天亮了鬼市還在');
 
