@@ -52,7 +52,8 @@ function drugP(e) { const R = HAND.DRUG; return clamp(R.a + R.kShen * (attrVal('
 // 看得到你的人各自擲一次：舊版 pDetect 的得手 ×0.3、黑夜 ×0.7、對方睡著或被下藥 ×0.5，乘看的人的性情 d；影行藥水是第二版的 ×0.5
 function spotted(o) {
   o = o || {}; const f = (o.loud ? 1 : DETECT.ok) * (isNight() ? DETECT.night : 1) * (o.drug ? STEAL.drugDetect : 1) * (P.shadow > 0 ? 0.5 : 1);
-  return witnesses().filter((w) => w !== o.victim && rnd() < f * folkMul(w, 'd'));
+  // 看見＝會報官：舊版偷竊的發現率是 P_DETECT × STEAL_OK_MULT 一次擲；原本這裡擲 0.3、law.js 再擲一次報不報，看見了卻有四成「裝作沒看見」
+  return witnesses().filter((w) => w !== o.victim && rnd() < f * folkMul(w, 'd') * (jurHere() === 'wang' ? reportP(w) * favorCover() : 1) && (w._saw = S.t));   // _saw：law.js 不再擲第二次；鎮外沒人可報，看見照舊
 }
 // 翻別人屋裡的箱櫃：同一屋裡睡著的人各自擲一次會不會被吵醒（同上的 0.3 × 0.7，乘性情 d）；醒了又看得到你的算看見
 function wakeRoll(z) {

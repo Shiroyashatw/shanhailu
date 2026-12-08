@@ -66,6 +66,9 @@ const path = require('path');
     closePanel();
     // 客棧住一晚照舊版 8 兩
     at(12); P.gold = 30; P.x = inn.x; P.y = inn.y + 1; g = P.gold; rentRoom(inn); ok(P.gold === g - 8, '住一晚不是 8 兩');
+    // 白天住一晚：睡 8 小時到 20:00，房間留到隔天中午，期間回房再睡（V2-AB）
+    const roomLeft = P.room - S.t; useBed(K(ROOM_BED[0], ROOM_BED[1]));
+    ok(roomLeft === 16 * 60 && S.t % 1440 === 360 && P.room - S.t === 360, '白天住一晚房間沒留到隔天中午或不能回房再睡 ' + roomLeft);
     // 送禮：送過一次才寫喜不喜歡
     at(12); const veg = who('stall_veg'); P.inv = []; addItem('bread', 2); P.x = veg.x; P.y = veg.y + 1;
     giftPanel(veg); ok(!panelEl.querySelector('.p.like').textContent, '沒送過就寫了喜好');

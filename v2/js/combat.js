@@ -38,8 +38,9 @@ function foeTicks(e, tk) {
 function beatTicks(tk) { S.tk = (S.tk || 0) + tk; while (S.tk >= ATB.BEAT && !S.over) { S.tk -= ATB.BEAT; combatBeat(); } }
 // 一拍：你的流血 −2、中毒 −3；敵人的流血、中毒、破甲倒數；護身符按拍散掉（舊版 atbBeat）
 function combatBeat() {
-  if (P.bleed > 0) { P.bleed--; P.hp -= 2; UI.float(P.x, P.y, '-2', '#ff7a6b'); if (P.hp <= 0) return playerDie('流血不止'); }
-  if (P.poison > 0) { P.poison--; P.hp -= 3; UI.float(P.x, P.y, '-3', '#9be070'); if (P.hp <= 0) return playerDie('毒發'); }
+  // 死因寫出是誰造成的（P.bleedBy、P.poisonBy 在上流血、中毒時記）：「你被窯屍王留下的傷口擊倒」
+  if (P.bleed > 0) { P.bleed--; P.hp -= 2; UI.float(P.x, P.y, '-2', '#ff7a6b'); if (P.hp <= 0) return playerDie(P.bleedBy ? P.bleedBy + '留下的傷口' : '流血不止'); }
+  if (P.poison > 0) { P.poison--; P.hp -= 3; UI.float(P.x, P.y, '-3', '#9be070'); if (P.hp <= 0) return playerDie(P.poisonBy ? P.poisonBy + '的毒' : '毒發'); }
   if (hasSkill('xi') && P.hp > 0 && P.hp < maxHp() && dangerNear()) P.hp = Math.min(maxHp(), P.hp + 2);   // 調息：戰鬥中每息 +2
   if (P.shield && --P.shield.beats <= 0) { P.shield = null; log('護身符的光散了。'); }
   for (const e of S.ents) {
@@ -86,8 +87,8 @@ function foeAct(e) {
   const verb = { heavy: '重擊', bleed: '撕咬', poison: '毒咬', drain: '吸血', corrupt: '紅霧撲面' }[k] || '攻擊';
   log(`${n}${verb}，你受到 ${d} 點傷害。`, 'bad');
   if (P.hp <= 0) { playerDie(n + (k === 'heavy' ? '的重擊' : '')); return true; }
-  if (k === 'bleed' && !P.defend && rnd() * 100 >= (attrVal('xin') - 10) * 3) { P.bleed = 3; log('你開始流血（3 息）。', 'bad'); }
-  if (k === 'poison' && !P.defend) { P.poison = 3; log('你中毒了（3 息）。', 'bad'); }
+  if (k === 'bleed' && !P.defend && rnd() * 100 >= (attrVal('xin') - 10) * 3) { P.bleed = 3; P.bleedBy = n; log('你開始流血（3 息）。', 'bad'); }
+  if (k === 'poison' && !P.defend) { P.poison = 3; P.poisonBy = n; log('你中毒了（3 息）。', 'bad'); }
   if (k === 'drain') { const h = Math.ceil(d / 2); e.hp = Math.min(e.mhp, e.hp + h); log(`${n}吸了你的血，回復 ${h}。`); }
   // shortcut: 舊版的侵蝕（corrupt）第二版還沒有，紅霧只算傷害；等術與氣那一批再接
   if (P.defend && hasShield() && perk('dun', 25)) { const rf = ri(2, 4); e.hp -= rf; log(`盾面反震，${n}受到 ${rf} 點傷害。`); if (e.hp <= 0) foeDown(e); }

@@ -67,6 +67,11 @@ const path = require('path');
     clear(); P.hp = 50; P.bleed = 3; S.tk = 0; passTime(2, {}); out.bleedHp = +P.hp.toFixed(2);
     ok(Math.abs(P.hp - 48 - 1 / 30) < 0.01 && P.bleed === 2, '一拍流血應扣 2 ' + P.hp);
     passTime(6, {}); ok(P.bleed === 0 && Math.abs(P.hp - 44 - 4 / 30) < 0.01, '流血三拍後沒停 ' + P.hp);
+    // 流血致死寫出是誰造成的（V2-AB）
+    clear(); const bk = foe('corpse_king', 1, 0); for (let i = 0; i < 40 && !(P.bleed > 0); i++) { P.hp = 60; bk.charged = 0; bk.pi = FOE.corpse_king.pat.indexOf('bleed'); foeAct(bk); }
+    bk.dead = 1; P.hp = 1; S.tk = 0; passTime(2, {}); out.bleedDie = S.over && S.over.cause;
+    ok(out.bleedDie === '窯屍王留下的傷口' && S.log.slice(-1)[0].t.includes('窯屍王'), '流血致死沒寫是誰造成的 ' + out.bleedDie);
+    S.over = null; closePanel(); P.hp = 50; clear();
     const pw = foe('wolf', 3, 0); pw.poison = 2; pw.bleed = 1; const ph = pw.hp; S.tk = 0; passTime(2, {});
     ok(ph - pw.hp === 5, '敵人一拍應扣流血 2＋中毒 3，實際 ' + (ph - pw.hp));
     refreshHUD(); P.bleed = 2; P.poison = 1; refreshHUD(); ok(/流血 2/.test($('tags').textContent) && /中毒 1/.test($('tags').textContent), '狀態卡沒顯示流血中毒');
@@ -82,7 +87,7 @@ const path = require('path');
     const far = foe('wolf', 5, 0), farHp = far.hp; ok(foesInReach().includes(far), '6 格內的敵人射不到'); for (let i = 0; i < 6 && far.hp === farHp; i++) shootNearest(); ok(far.hp < farHp, '射了沒中');
     far.dead = 1; const out7 = foe('wolf', 7, 0); ok(!foesInReach().includes(out7), '7 格外還射得到');
     // 5. 技能欄存讀檔
-    clear(); unequip('main'); addItem('pot_hp', 2); addItem('bread', 1);
+    clear(); unequip('main'); takeItems('pot_hp', 9); addItem('pot_hp', 2); addItem('bread', 1);   // 開局帶 2 瓶，先拿掉
     ok(barToggle('pot_hp') && barToggle('bread') && barToggle('fu_hushen'), '放不上技能欄');
     ok(barToggle('bread') && !onBar('bread'), '取不下');
     renderSkillBar(); out.barDom = $('skills').querySelectorAll('.sk:not(.empty)').length;

@@ -29,7 +29,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     S.t = 10 * 1440 + 20 * 60; out.boardShut = tipText(bk % MW, (bk / MW) | 0); ok(/打烊・08:00 開門/.test(out.boardShut), '委託榜打烊沒寫：' + out.boardShut);
     S.t = 10 * 1440 + 10 * 60;
     const zk = +Object.keys(NODE_AT).find(k => NODE_AT[k].o === O.GN_ZX && nodeShown(+k)), zx = zk % MW, zy = (zk / MW) | 0;
-    out.herb = tipText(zx, zy); ok(/撞上去：採止血草（1 小時）<\/small>$/.test(out.herb), '採集點說明不對：' + out.herb);
+    out.herb = tipText(zx, zy); ok(/撞上去：採止血草（半小時）<\/small>$/.test(out.herb), '採集點說明不對：' + out.herb);
     (S.nodes || (S.nodes = {}))[zk] = gday(); out.herbDone = tipText(zx, zy); ok(/今天採過了/.test(out.herbDone), '採過沒寫：' + out.herbDone);
     let tk = -1; for (let k = 0; k < MW * MH && tk < 0; k++) if (OB[k] === O.TREE && !inTown(k % MW, (k / MW) | 0)) tk = k;
     out.tree = tipText(tk % MW, (tk / MW) | 0); ok(out.tree.includes('撞上去：撿柴（1 小時）'), '樹說明不對：' + out.tree);

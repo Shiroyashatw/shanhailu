@@ -85,7 +85,9 @@ function rentRoom(e) {
   const c = lodgeCost(INN.rest);
   if (P.gold < c) { log('銀兩不足。', 'bad'); return false; }
   P.gold -= c; S.cash.hy_inn = shopCash('hy_inn') + c; P.room = S.t + 1440; P.x = ROOM_POS[0]; P.y = ROOM_POS[1];
-  log(`你付了 ${c} 兩，走進客房倒頭就睡。`, 'sys'); sleepUntilMorning(); return true;
+  log(`你付了 ${c} 兩，走進客房倒頭就睡。`, 'sys'); sleepUntilMorning();
+  P.room = S.t - S.t % 1440 + 720 + (S.t % 1440 >= 720 ? 1440 : 0);   // 房間留到起床後的第一個中午（原本付錢起算 24 小時，白天住只睡 8 小時、醒來沒多久就退房），期間可以回房再睡
+  return true;
 }
 function innSoup(e) {
   if (P.gold < INN.soup) return log('銀兩不足。', 'bad');

@@ -15,7 +15,7 @@ const SHOT = '/tmp/v2r/'; fs.mkdirSync(SHOT, { recursive: true });
     closePanel(); const fail = [], out = {}, ok = (c, m) => { if (!c) fail.push(m); };
     const find = (o, z) => { for (let k = 0; k < OB.length; k++) if (OB[k] === o && ZN[k] === z) return [k % MW, (k / MW) | 0]; };
     const ANV = find(O.ANVIL, BIDX.hy_smith), TAB = find(O.TABLE, BIDX.hy_apoth), FUR = find(O.FURNACE, BIDX.hy_inn);
-    const reset = () => { newGame(); closePanel(); S.ents = S.ents.filter(e => e.k !== 'mon'); P.gold = 500; };
+    const reset = () => { newGame(); closePanel(); S.ents = S.ents.filter(e => e.k !== 'mon'); P.gold = 500; takeItems('pot_hp', 9); };   // 開局帶的 2 瓶金創藥水拿掉，下面數做出來的
 
     // 1. 跟舊版引擎算的一樣（主性、點數、強度、對上的圖譜）
     const cases = [['yao', { herb_zx: 2 }, 'water', 'wen', 'r_hp', 'pot_hp'], ['yao', { leaf_qx: 2, vine_du: 1 }, 'honey', 'wu', 'r_zhang', 'pill_zhang'],

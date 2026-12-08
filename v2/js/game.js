@@ -35,7 +35,8 @@ function spawnFoe(type, x, y) { const e = mkMon(type, x, y, 's' + S.t + '_' + S.
 const KILL_HOOKS = [];   // 玩家(或同伴)殺死東西時通知:f(e)。在遺物掉到地上之前叫,可以往 e.inv 塞戰利品
 function newGame() {
   mapArrays('wild');   // 換地圖（maps.js）
-  S = { v: 3, t: 480, turn: 0, uid: 1, player: { id: 'player', name: SHL_DATA.NAME_DEFAULT.sur + SHL_DATA.NAME_DEFAULT.given, x: START_POS[0], y: START_POS[1], hp: 80, sat: 80, gold: 60, karma: 0, wanted: 0, inv: [{ id: 'bread', n: 2 }, { id: 'pick', n: 1 }], shadow: 0, room: 0, stance: 0, fx: 1, tres: 0 },
+  // 舊版 applyOrigin 開局是金創藥水 2、乾餅 2；乾餅 2 → 4：試玩一天吃掉約 3.7 個，2 個第二天就斷糧
+  S = { v: 3, t: 480, turn: 0, uid: 1, player: { id: 'player', name: SHL_DATA.NAME_DEFAULT.sur + SHL_DATA.NAME_DEFAULT.given, x: START_POS[0], y: START_POS[1], hp: 80, sat: 80, gold: 60, karma: 0, wanted: 0, inv: [{ id: 'bread', n: 4 }, { id: 'pot_hp', n: 2 }, { id: 'pick', n: 1 }], shadow: 0, room: 0, stance: 0, fx: 1, tres: 0 },
     ents: [], doors: {}, cont: {}, plants: {}, gitems: [], log: [], flags: {}, stats: { stolen: 0, kills: 0, caught: 0 }, shops: {}, over: null, arrest: null };
   P = Object.assign(S.player, newChar()); magicFix(); sickFix();
   for (const id of SHL_DATA.ORIGINS[0].gear) { addItem(id, 1); equip(id); }   // 平民開局的鏽刃、布衣
@@ -340,8 +341,9 @@ function useBed(k) {
 }
 function sleepUntilMorning() {
   const h = hour(); let mins = (h >= 18 || h < 6) ? ((24 + 6 - h) % 24) * 60 - (S.t % 60) : 480; if (mins <= 0) mins = 480;
-  P._away = 1; passTime(mins, { sleep: 1, safe: 1 }); P._away = 0;
-  P.hp = maxHp(); P.fat = 0; restQi('bed', 1); unstick(); log('你睡了個好覺，生命回滿，疲累也消了。', 'good'); save(); UI.refresh();
+  const lamp = lampSleep(); P._away = 1; passTime(mins, { sleep: 1, safe: 1 }); P._away = 0; lampWake(lamp);
+  // 舊版客棧歇一夜一律回滿；第二版斷糧（醒來飽食 0）不回，免得餓著睡覺等於沒有懲罰
+  const fed = P.sat > 0; if (fed) P.hp = maxHp(); P.fat = 0; restQi('bed', 1); unstick(); log(fed ? '你睡了個好覺，生命回滿，疲累也消了。' : '你餓著肚子睡了一覺，疲累消了，傷卻沒有好轉。', fed ? 'good' : 'bad'); save(); UI.refresh();
 }
 function altarPray() {   // 窯神廟的香案另有「借香案畫符」（craft.js craftObj）
   if (S.flags.pray === day()) return log('你今天已經祈禱過了。');
@@ -408,7 +410,7 @@ function waitTurn() { if (S.over || S.arrest) return; endTurn(); }
 function rest(sit) {
   if (S.over || S.arrest) return; if (!sit && !inTown(P.x, P.y)) return campMenu();   // 鎮外：露宿選單（camp.js）
   if (dangerNear()) return log('附近有敵人，沒辦法休息。', 'bad');
-  log('你坐下來休息了一會兒。'); if (passTime(60, {})) { P.hp = Math.min(maxHp(), P.hp + 4); P.fat = Math.max(0, P.fat - 10); } UI.refresh();   // 疲累照舊版茶攤歇腳：每小時 −10
+  log('你坐下來休息了一會兒。'); if (passTime(60, {})) { if (P.sat > 0) P.hp = Math.min(maxHp(), P.hp + 4); P.fat = Math.max(0, P.fat - 10); } UI.refresh();   // 疲累照舊版茶攤歇腳：每小時 −10；斷糧（飽食 0）不回生命
 }
 function dangerNear() { for (const e of S.ents) if (!e.dead && isHostile(e) && mdist(e, P) <= 6 && los(e.x, e.y, P.x, P.y)) return true; return false; }
 function endTurn(mins) { passTime(mins || 2, mins > 2 ? {} : { w: actW('attack') }); }
@@ -424,6 +426,7 @@ function passTime(mins, o) {
     beatTicks(tk);
     folkTick(); lawTick();
     if (S.t % 1440 === 360) dawn();
+    if (S.t % 60 === 0) beastHour();
     if (S.t % 1440 === 1260 && !o.safe && onWild()) log('夜幕降臨，家家戶戶鎖上了門。', 'sys');
     if (S.over || S.arrest) { ok = false; break; }
     if (steps > 1 && !o.safe && !o.w && dangerNear()) { log('有危險靠近，你停了下來。', 'bad'); ok = false; break; }

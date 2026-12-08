@@ -20,13 +20,13 @@ const path = require('path');
 
     // 1. 各地點的數量（春天）、獸跡與破棚在地圖上
     out.count = count();
-    const want = { '枯骨獸徑・灰髯狼': 3, '枯骨獸徑・山豬': 2, '青霧藥林・灰髯狼': 1, '野徑岔口・逃兵': 1 };
+    const want = { '枯骨獸徑・灰髯狼': 3, '枯骨獸徑・山豬': 2, '青霧藥林・灰髯狼': 1 };   // 開局是白天：逃兵入夜才出來（V2-AB）
     ok(JSON.stringify(Object.keys(out.count).sort().map(k => [k, out.count[k]])) === JSON.stringify(Object.keys(want).sort().map(k => [k, want[k]])), '數量不對 ' + JSON.stringify(out.count));
     ok(LAIRS.filter(l => l.tr).every(l => OB[K(l.tr[0], l.tr[1])] === O.TRACK), '窩旁沒有獸跡');
     ok(OB[K(88, 57)] === O.SHED, '岔口沒有破棚');
     const pack = S.ents.filter(e => e.lair === 0); ok(pack.length === 2 && pack.every(e => e.mon === 'wolf'), '狼群不是兩隻');
     // 季節：秋天獸跡 +1、冬天山豬 −1（沒有）
-    const t0 = S.t; S.t = 60 * 1440 + 600; out.autumn = LAIRS.map(lairCap); S.t = 90 * 1440 + 600; out.winter = LAIRS.map(lairCap); S.t = t0;
+    const t0 = S.t; S.t = 60 * 1440 + 1320; out.autumn = LAIRS.map(lairCap); S.t = 90 * 1440 + 1320; out.winter = LAIRS.map(lairCap); S.t = t0;
     ok(out.autumn.join() === '3,2,2,2,2,2' && out.winter.join() === '2,0,1,0,1,1', '季節加減不對 ' + out.autumn + ' / ' + out.winter);
 
     // 2. 殺掉之後，隔天天亮補回窩；玩家站在窩邊時不在他眼前冒出來
@@ -73,7 +73,12 @@ const path = require('path');
     toDawn(); const pk = S.ents.filter(e => e.lair === 0 && !e.dead); keep(); P.x = pk[0].x + 2; P.y = pk[0].y; pk.forEach(e => { e.aw = 0; });
     alertFoe(pk[0], true); ok(pk.every(e => e.aw), '同一群的狼沒有一起過來');
     // 人會開口
-    const ds = S.ents.find(e => e.mon === 'deserter'); alertFoe(ds, true); ok(/逃兵：「/.test(S.log[S.log.length - 1].t), '逃兵沒有開口');
+    // 逃兵只在黃昏到天亮出沒：白天沒有，入夜才出來（玩家在鎮上看不到的地方），天亮趁沒人看見躲回去（V2-AB）
+    const dsN = () => S.ents.filter(e => e.mon === 'deserter' && !e.dead).length, dsDay = dsN(), tSave = S.t, d0 = Math.floor(S.t / 1440) * 1440;
+    S.t = d0 + 1260; P.x = 84; P.y = 30; beastHour(); const ds = S.ents.find(e => e.mon === 'deserter' && !e.dead);
+    ok(dsDay === 0 && ds, '逃兵白天就在或入夜沒出來 ' + dsDay);
+    alertFoe(ds, true); ok(/逃兵：「/.test(S.log[S.log.length - 1].t), '逃兵沒有開口');
+    ds.aw = 0; S.t = d0 + 1440 + 600; beastHour(); ok(!dsN(), '天亮後逃兵還在'); S.t = tSave;
 
     // 8. 殺狼掉皮肉，剝皮熟練會漲
     const bx = P.prof.bo.xp + P.prof.bo.lv * 100, w2 = pk[0]; killEnt(w2, P);

@@ -141,9 +141,10 @@ function firePrompt(x, y) {
 /* ---------- 露宿 ---------- */
 // 舊版 campHours：睡到下一個 05:00，至少 6 小時；05:00 還在 12 小時以後（白天打盹）就睡 8 小時
 function campHours(now) { let w = Math.floor(now / 1440) * 1440 + CP.WAKE; if (w < now) w += 1440; const h = (w - now) / 60; return h > CP.SLEEP_MAX ? CP.SLEEP_H : Math.max(CP.SLEEP_MIN, h); }
+// 地城裡沒有天亮可等：照舊版 DUN_REST 睡 8 小時（原本照露宿睡到 05:00，試玩睡了 9.7 小時）
 // 舊版 sleepInfo：疲累回復 50 × 野營 50（×1.25）× 沒火（×0.5）× 大雨大雪沒遮蔽（×0.5）× 鋪蓋（×1.25）；火撐不到起床還差幾根
 function sleepInfo() {
-  const hours = campHours(S.t), need = hours * 60, f = fireNear(P.x, P.y), harsh = harshNow(), bedroll = countItem('bedroll') > 0;
+  const hours = onWild() ? campHours(S.t) : SHL_DATA.DUN_REST.sleepH, need = hours * 60, f = fireNear(P.x, P.y), harsh = harshNow(), bedroll = countItem('bedroll') > 0;
   const short = f && f.until - S.t < need ? Math.ceil((need - (f.until - S.t)) / (burnH() * 60)) : 0;
   const rec = 50 * (perk('ying', 50) ? 1.25 : 1) * (f ? 1 : CP.NOFIRE_REC) * (harsh ? WXD.CAMP.HARSH_REC : 1) * (bedroll ? WXD.CAMP.BEDROLL_REC : 1);
   return { hours, lit: !!f, short, rec, harsh, bedroll, wake: S.t + Math.round(need) };
@@ -185,7 +186,7 @@ function campSleep() {
   const si = sleepInfo(), mins = Math.round(si.hours * 60), hit = rnd() < campRisk(S.t);
   const at = hit ? 2 * ri(1, Math.max(1, (mins >> 1) - 1)) : mins;   // 夜警擲中：睡到半路某個時刻被驚醒
   const t0 = S.t, fat0 = P.fat;
-  P._camp = 1; const ok = passTime(at, { fat: -si.rec / si.hours, food: 2 }); P._camp = 0;   // 舊版露宿飽食每小時 2
+  const lamp = lampSleep(); P._camp = 1; const ok = passTime(at, { fat: -si.rec / si.hours, food: 2 }); P._camp = 0; lampWake(lamp);   // 舊版露宿飽食每小時 2
   restQi(si.lit ? 'camp' : 'cold', (S.t - t0) / mins);   // 露宿回氣（magic.js）
   if (S.over) return;
   gainProf('ying', 8);

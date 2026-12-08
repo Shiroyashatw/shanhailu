@@ -55,10 +55,10 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     doGather(zk); const got = countItem('herb_zx');
     out.once = { got, mins: S.t - t0, fat: +P.fat.toFixed(2), var: [v0, nodeVar(zk)] };
     ok(got >= 1 && got <= 3, '止血草叢採到 ' + got);
-    ok(S.t - t0 === 60, '採藥應花 1 小時，花了 ' + (S.t - t0));
+    ok(S.t - t0 === 30, '採藥應花半小時（V2-AB：舊版 1 小時），花了 ' + (S.t - t0));
     ok(P.prof.cai.xp + P.prof.cai.lv * 100 > xp0, '採藥熟練沒漲');
     ok(nodePicked(zk) && nodeVar(zk) === v0 + 1, '採過沒記下或沒換樣子');
-    doGather(zk); ok(countItem('herb_zx') === got && S.t - t0 === 60, '採過還能再採');
+    doGather(zk); ok(countItem('herb_zx') === got && S.t - t0 === 30, '採過還能再採');
     S.t = (Math.floor((S.t - 360) / 1440) + 1) * 1440 + 360; ok(!nodePicked(zk), '隔天天亮沒補回');
     // 挖礦：2 小時、挖礦熟練、疲累照舊版 10（礦鎬 ×0.85）
     const fk = +nodes('赤石廢礦', O.GN_FE)[0]; P.x = fk % MW; P.y = ((fk / MW) | 0) - 1; P.fat = 0; const t1 = S.t, ore0 = countItem('ore_fe'), hp0 = P.hp = maxHp();

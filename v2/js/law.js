@@ -132,7 +132,7 @@ function lawCrime(kind, o, ws) {
   }
   let shout = null;
   for (const w of ws) {
-    if (w === o.victim || o.sure || rnd() < reportP(w) * favorCover()) { shout = shout || w; continue; }   // 苦主一定喊；恩人檔鎮民替你掩護（favor.js）
+    if (w === o.victim || o.sure || w._saw === S.t || rnd() < reportP(w) * favorCover()) { shout = shout || w; continue; }   // 苦主一定喊；_saw 是 spotted 擲中的，已含報官率（hand.js）；恩人檔鎮民替你掩護（favor.js）
     if (temperKey(DEF[w.def]) === 'timid' || violent) { if (w.st === 'n') { w.st = 'f'; w.anger = 25; } UI.emote(w, '!'); }
     else { UI.emote(w, '…'); log(`${eName(w)}別過頭去，裝作沒看見。`); }
   }
@@ -147,6 +147,8 @@ function lawCrime(kind, o, ws) {
 /* ---------- 差役（舊版城門 gate／盤查 openCheck 的檔次，換成地圖上看見你時的反應） ---------- */
 // 嫌疑：身上有贓物（或有重罪）才攔下盤查；通緝：上前要你補罰金；重犯：見了就追、要拿你；死罪：見了就動手。南門兩名站崗的就是舊版的城門
 const isGate = (d) => d.guard && d.sched.length === 1;
+// 在南門口攔下才是城門盤查；站崗的差役被人喊去鎮裡拿人時不算（原本只看是不是站崗的，市集裡被抓也寫「城門盤查」）
+const atGate = (e) => isGate(DEF[e.def]) && Math.abs(e.x - DEF[e.def].pos[0]) + Math.abs(e.y - DEF[e.def].pos[1]) <= 2;
 const sees = (e) => mdist(e, P) <= 8 && los(e.x, e.y, P.x, P.y);
 function guardMode(e) {
   const s = lawSt(), t = P.wanted || 0;
@@ -175,7 +177,7 @@ function guardTurn(e) {
   if (mode && (see || e._law)) {
     if (mdist(e, P) > 14) { e._law = 0; return false; }
     e._law = 1; e._call = null;
-    if (mdist(e, P) === 1) { if (!S.arrest) { S.arrest = e.id; s.mode = mode; s.gate = isGate(DEF[e.def]) ? 1 : 0; UI.arrest(e); } }
+    if (mdist(e, P) === 1) { if (!S.arrest) { S.arrest = e.id; s.mode = mode; s.gate = atGate(e) ? 1 : 0; UI.arrest(e); } }
     else stepTo(e, P.x, P.y);
     return true;
   }
@@ -191,6 +193,9 @@ function guardTurn(e) {
 const fleeP = () => { const F = LAW.CHECK.flee; return clamp(F.a + F.kShen * (attrVal('shen') - 10) + F.kShan * profLv('shan') + (TM.phaseOf(S.t) === 'night' ? F.night : 0), F.lo, F.hi); };
 const talkP = (dw, felony) => { const T = LAW.CHECK.talk; return clamp(T.a + T.kShuo * profLv('shuo') + T.kKou * (attrVal('kou') - 10) - T.kW * dw - (felony ? T.felony : 0), T.lo, T.hi); };
 const fineOf = () => Math.round(LAW.GATE_FINE * BOUNTY(lawSt().w));
+// 盤查的賄賂：舊版是 1.5 × 這次的通緝值（偷竊 9 兩），比到鎮衙消同一筆案的罰金（2 兩）貴四倍多。
+// 改照 law_data.js 城門的比例：1.5 × 罰金，罰金＝這幾條罪讓鎮衙消案多收的錢（PAYOFF × 賞金的增加）
+const checkBribe = () => { const w = lawSt().w, dw = checkInfo().dw; return Math.ceil(LAW.CHECK.bribe * Math.max(1, Math.round(LAW.PAYOFF * (BOUNTY(w + dw) - BOUNTY(w))))); };
 // 這次盤查會成立的罪：差役親眼看見的，或身上的贓物（持贓）
 function checkCharges() { const s = lawSt(); return s.pend ? s.pend.c : hasStolen() ? [{ id: 'stolen', dw: CHARGE.stolen.wang }] : []; }
 function checkInfo() {
@@ -208,7 +213,7 @@ function meetOpts(mode) {
     if (!s.felony) o.push(['bribe', G.bribe, `${b} 兩・${pc(LAW.CHECK.bribeP)}`, 'crime', P.gold < b]);
     return o.concat([['submit', G.submit, G.submitNote], ['flee', G.flee, pc(fleeP())], ['fight', G.resist, '差役會動武', 'danger']]);
   }
-  const k = checkInfo(), bn = Math.ceil(LAW.CHECK.bribe * k.dw), o = [['accept', C.accept, C.acceptNote], ['talk', C.talk, pc(talkP(k.dw, k.felony))]];
+  const k = checkInfo(), bn = checkBribe(), o = [['accept', C.accept, C.acceptNote], ['talk', C.talk, pc(talkP(k.dw, k.felony))]];
   if (!k.felony && (P.wanted || 0) <= 2) o.push(['bribe', C.bribe, `${bn} 兩・${pc(LAW.CHECK.bribeP)}`, 'crime', P.gold < bn]);
   return o.concat([['flee', C.flee, pc(fleeP())], ['fight', C.fight, '差役會動武', 'danger']]);
 }
@@ -247,7 +252,7 @@ function lawChoose(act, g) {
       break;
     }
     case 'bribe': {
-      const n = Math.ceil(LAW.CHECK.bribe * (mode === 'fine' ? fineOf() : checkInfo().dw)); if (P.gold < n) return;
+      const n = mode === 'fine' ? Math.ceil(LAW.CHECK.bribe * fineOf()) : checkBribe(); if (P.gold < n) return;
       P.gold -= n;
       if (rnd() < LAW.CHECK.bribeP) letGo(mode === 'fine' ? fill(G.bribed, { n }) : C.bribed, 'crime');
       else { log(mode === 'fine' ? G.bribeFail : C.bribeFail, 'bad'); addW('obstruct'); if (mode === 'fine') { S.arrest = g.id; return UI.arrest(g); } accept(); }

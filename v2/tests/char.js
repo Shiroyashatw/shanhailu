@@ -15,6 +15,7 @@ const path = require('path');
     // 開局：七素質 10、鏽刃與布衣穿在身上
     ok(SHL_DATA.ATTRS.every(a => attrVal(a.id) === 10), '開局素質不是 10');
     ok(P.eq.main === 'blade_rust' && P.eq.chest === 'robe' && maxHp() === 80, '開局裝備或生命上限不對');
+    ok(countItem('bread') === 4 && countItem('pot_hp') === 2, '開局不是乾餅 4、金創藥水 2');   // V2-AB：舊版開局藥水 2；乾餅 2 撐不過第二天
     // 揮刀：刀劍會升
     const wolf = S.ents.find(e => e.k === 'mon');
     for (let i = 0; i < 40; i++) { wolf.hp = 999; attack(P, wolf); }
@@ -64,6 +65,11 @@ const path = require('path');
     ok(panelEl.querySelectorAll('.slot').length === 10 && panelEl.querySelector('.it.sel') && panelEl.querySelector('.detail .opt'), '行囊面板不完整');
     closePanel(); charPanel(); ok(panelEl.querySelectorAll('.attr').length === 7 && panelEl.querySelectorAll('.tabs .tab').length === 5, '角色面板不完整');
     closePanel();
+    // 斷糧（飽食 0）：坐著休息、睡床都不回生命，餓的扣血照舊；吃飽睡床照樣回滿（V2-AB）
+    newGame(); closePanel(); S.t = 1440 + 600; P.hp = 40; P.sat = 0; rest(1); out.hungry = [Math.round(P.hp)];
+    P.sat = 0; P.hp = 40; sleepUntilMorning(); out.hungry.push(Math.round(P.hp));
+    P.sat = 60; P.hp = 40; sleepUntilMorning(); out.hungry.push(Math.round(P.hp));
+    ok(out.hungry[0] < 40 && out.hungry[1] < 40 && out.hungry[2] === maxHp(), '斷糧時休息或睡覺還在回生命 ' + out.hungry);
     return { out, fail };
   });
   console.log(JSON.stringify(r.out));

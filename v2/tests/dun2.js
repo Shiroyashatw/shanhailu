@@ -57,7 +57,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     lightAdd('lantern', 0); P.hp = mh; trapSpring('rock'); ok(P.hp === mh - Math.round(mh * 0.12) * 2, '摸黑落石沒加倍');
     lightAdd('lantern', 2, 240); P.hp = mh; P.poison = 0; trapSpring('spike'); ok(P.hp === mh - 6, '屍毒刺沒扣 6');
     P.fat = 20; lightAdd('torch', 1, 60); trapSpring('trip');
-    ok(P.fat === 30 && lightVal() === 0 && P.oil > 0 && !P.lights.lantern && !P.lights.torch, '絆索沒加疲累 10 或沒把燈熄了');
+    ok(P.fat === 30 && lightVal() === 0 && P.lamp > 0 && !P.lights.lantern && !P.lights.torch, '絆索沒加疲累 10 或沒把燈熄了');
     P.fat = 20; trapSpring('trip'); ok(P.fat === 40, '摸黑絆索疲累沒加倍');
     P.hp = mh; P.fat = 20; P.poison = 0; lightAdd('lantern', 2, 240);
 
@@ -67,6 +67,11 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     tryMove(k0 % MW - P.x, ((k0 / MW) | 0) - P.y);
     ok(P.x === k0 % MW && P.y === ((k0 / MW) | 0) && st1.tr[0] === 3 && (P.hp < hp1 || P.fat > fat1), '沒察覺踩到沒中 ' + t0.k);
     P.hp = mh; P.fat = 20; P.poison = 0;
+
+    // 自己一步一步走比點地面自動走容易察覺（×1.5；V2-AB）：提燈、靈覺 10，各判 400 次（應約 0.675 對 0.45）
+    const tk = trapK(F1.traps[1]), rate = (a) => { let n = 0; for (let i = 0; i < 400; i++) { st1.tr[1] = 0; OB[tk] = 0; P.prof.tanyou = { lv: 0, xp: 0 }; P.attr.ling = 10; P.lights = { lantern: { add: 2, until: S.t + 9999 } }; const q = near(tk); P.x = q[0]; P.y = q[1]; dunSee(); auto = a; roomStepped(); auto = null; if (st1.tr[1] === 2) n++; } return n / 400; };
+    out.careful = [rate(null), rate({ path: [] })]; st1.tr[1] = 0; OB[tk] = 0;
+    ok(out.careful[0] > 0.5625 && out.careful[1] < 0.5625, '自己走沒有比自動走容易察覺陷阱 ' + out.careful);
 
     // 5. 察覺：走到 2 格內就判，察覺了畫在地上、擋路、撞上去出選單；拆成功與失敗都會遇到
     const t1 = F1.traps[1], k1 = trapK(t1), x1 = k1 % MW, y1 = (k1 / MW) | 0;
@@ -146,6 +151,9 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
         dunObj(hk, OB[hk]); ok(PANEL && panelEl.textContent.includes('歇腳') && panelEl.textContent.includes('生火') && panelEl.textContent.includes('睡'), '舊火塘選單不對');
         pickOpt(0); ok(S.t === th + 60 && P.fat < 43, '歇腳沒扣疲累 ' + P.fat);
         addItem('wood', 2); addItem('tinder', 1); dunObj(hk, OB[hk]); pickOpt(1); ok(fireNear(P.x, P.y), '舊火塘生不了火 ' + S.log.slice(-3).map(l => l.t).join('|'));
+        // 睡：照舊版 DUN_REST 睡 8 小時、有火疲累 −50（V2-AB；原本照露宿睡到 05:00）
+        calm(); P.fat = 80; P.sat = 80; const ts = S.t; dunObj(hk, OB[hk]); pickOpt(2); out.dunSleep = { h: (S.t - ts) / 60, fat: Math.round(P.fat) };
+        ok(out.dunSleep.h === 8 && out.dunSleep.fat === 30, '地城營地睡覺不是 8 小時、疲累 −50 ' + JSON.stringify(out.dunSleep));
       }
       dunStairs(1); P.x = cellXY(dunLayout(1).up)[0]; P.y = cellXY(dunLayout(1).up)[1]; dunOut();
     }

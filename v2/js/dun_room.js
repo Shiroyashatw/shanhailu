@@ -80,6 +80,8 @@ function dunChannel(steps) {
 /* ---------- 陷阱 ---------- */
 // 察覺率＝clamp((0.25＋(靈覺−10)×0.03＋探幽×0.006＋照明×0.1)×(摸黑 0.5), 0.1, 0.95)
 function trapDetP() { const L = lightVal(); return clamp((TR.det0 + (attrVal('ling') - 10) * TR.detLing + profLv('tanyou') * TR.detTan + L * TR.detLight) * (L ? 1 : TR.darkDet), TR.detMin, TR.detMax); }
+// 第二版有點地面自動走（render.js 的 auto）：自己一步一步走的察覺率再 ×1.5（上限照 detMax）；舊版沒有自動走，算式照舊
+const CAREFUL = 1.5;
 const trapDisP = () => clamp(TR.dis0 + profLv('tanyou') * TR.disTan, TR.dis0, TR.disMax);
 // 每走一步（dun.js mapStepped）：腳下有沒察覺的陷阱就中；看得到、2 格內的陷阱各判一次察覺
 function roomStepped() {
@@ -89,7 +91,7 @@ function roomStepped() {
     if (k === K(P.x, P.y)) { st.tr[i] = 3; trapSpring(t.k); hit = true; return; }
     if (s || !VIS[k] || Math.abs(k % MW - P.x) + Math.abs(((k / MW) | 0) - P.y) > TR.range) return;
     st.tr[i] = 1;
-    if (rnd() < trapDetP()) { st.tr[i] = 2; mapSet(k, TRAP_O[t.k]); gainProf('tanyou', 2); log(dtx(DS.log.spot, { name: TRAPS[t.k].name }), 'good'); UI.stopAuto(); }
+    if (rnd() < Math.min(TR.detMax, trapDetP() * (auto ? 1 : CAREFUL))) { st.tr[i] = 2; mapSet(k, TRAP_O[t.k]); gainProf('tanyou', 2); log(dtx(DS.log.spot, { name: TRAPS[t.k].name }), 'good'); UI.stopAuto(); }
   });
   return hit;
 }
@@ -100,7 +102,7 @@ function trapSpring(kind) {
   if (hp) { P.hp -= hp; UI.float(P.x, P.y, '-' + hp, '#ff7a6b'); UI.flash(P); out.push(dtx(DS.fx.hp, { n: hp })); }
   if (fat) { P.fat = clamp(P.fat + fat, 0, 100); out.push(dtx(DS.fx.fat, { n: fat })); }
   if (T.dark && P.lights && (P.lights.lantern || P.lights.torch)) {   // 絆索：提燈打翻（油還在）、火把掉地上熄了
-    const L = P.lights.lantern; if (L && L.until > S.t) P.oil = L.until - S.t;
+    const L = P.lights.lantern; if (L && L.until > S.t) P.lamp = L.until - S.t;
     lightAdd('lantern', 0); lightAdd('torch', 0); out.push(DS.fx.dark);
   }
   log(dtx(DS.log.sprung, { name: T.name, fx: out.join('，') || DS.fx.none }), 'bad'); UI.stopAuto();
@@ -108,7 +110,7 @@ function trapSpring(kind) {
   if (T.wound && typeof woundMark === 'function') woundMark();   // 傷口（V2-U）
   if (T.sick) {
     if (typeof sickCatch === 'function') sickCatch(T.sick[0], T.sick[1], 'trap');   // 屍毒刺得膿瘡（V2-U）
-    else if (rnd() < T.sick[1]) { P.poison = Math.max(P.poison || 0, 3); log('傷口發黑，你中毒了（3 息）。', 'bad'); }
+    else if (rnd() < T.sick[1]) { P.poison = Math.max(P.poison || 0, 3); P.poisonBy = T.name; log('傷口發黑，你中毒了（3 息）。', 'bad'); }
   }
 }
 function trapAt(k) { const f = curF(), F = dunLayout(f); const i = F.traps.findIndex(t => trapK(t) === k); return i < 0 ? null : { f, i, t: F.traps[i] }; }

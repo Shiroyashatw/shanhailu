@@ -72,6 +72,8 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     // 5. 關門時不能接
     const oq = open()[0]; S.t = (day() - 1) * 1440 + 1200; questTake(oq);
     ok(oq.status === 'open' && lastLog().includes('打烊'), '鎮衙打烊時還能接委託');
+    boardPanel(); out.shutBtns = panelEl.querySelectorAll('[data-act="take"],[data-act="claim"]').length; closePanel();   // V2-AB：打烊只能看榜，不顯示揭榜、交付鈕
+    ok(!out.shutBtns, '打烊後委託榜還顯示揭榜或交付鈕');
     noon();
 
     // 6. 逾期：接了的撕榜並記一筆；固定懸賞接下後 30 天沒交也撕榜；每天天亮補到 3 張

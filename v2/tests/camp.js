@@ -81,6 +81,10 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     ok(S.t - t0 < 7 * 60 && S.log.some(l => l.t === '你被驚醒了。'), '野獸走近沒把人叫醒 ' + JSON.stringify(out.near));
     // 夜警機率（舊版 campRisk）：冬夜晴 22 點在青霧藥林（低險地 ×0.6）
     campRisk = risk0; reset(22, 'clear'); out.risk = +campRisk(S.t).toFixed(3); ok(out.risk > 0.12 && out.risk < 0.16, '冬夜在藥林的夜警機率應約 0.14，是 ' + out.risk);
+    // 提燈：睡覺時熄掉不耗油，醒來自己點上（V2-AB）
+    campRisk = () => 0; reset(21, 'clear'); addItem('lantern', 1); addItem('veg_oil', 1); lightUse('lantern'); const oil0 = P.lights.lantern.until - S.t;
+    campSleep(); campRisk = risk0; out.lamp = [oil0, P.lights.lantern && P.lights.lantern.until - S.t, clockOf(S.t % 1440)];
+    ok(out.lamp[1] === oil0 && out.lamp[2] === '05:00', '提燈睡覺時還在燒油或醒來沒點上 ' + out.lamp);
     // 8. 存讀檔後火還在
     reset(20, 'clear'); addItem('wood', 2); addItem('tinder', 1); campLight(); const h = S.fires[0], hk = K(h.x, h.y), sv = serialize();
     newGame(); ok(OB[hk] === 0, '新遊戲還留著火'); ok(loadState(sv) && OB[hk] === O.CAMPFIRE && S.fires.length === 1 && LIGHTS.some(L => L.camp), '讀檔後火不見了');

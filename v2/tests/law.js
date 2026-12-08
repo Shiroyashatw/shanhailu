@@ -38,7 +38,15 @@ const path = require('path');
     for (let i = 0; i < 3 && !S.arrest; i++) guardTurn(g);
     ok(S.arrest === g.id && lawSt().mode === 'check' && PANEL, '差役沒攔下盤查'); out.checkText = PANEL && panelEl.querySelector('.say').textContent;
     closePanel(); lawChoose('accept', g);
-    ok(lawSt().w === 6 && countItem('bread') === 2 && !P.inv.some(i => i.st), '接受搜查沒記罪或沒沒收'); out.accepted = lawSt().w;
+    ok(lawSt().w === 6 && countItem('bread') === 4 && !P.inv.some(i => i.st), '接受搜查沒記罪或沒沒收'); out.accepted = lawSt().w;
+    // 看見的偷竊一定有人報官（V2-AB）：spotted 擲中的人已含報官率，不再擲第二次「裝作沒看見」
+    let seenN = 0, quiet = 0;
+    for (let i = 0; i < 150; i++) { fresh(); P.x = veg.x; P.y = veg.y + 2; const ws = spotted(); if (!ws.length) continue; seenN++; crime('steal', { value: 20, seenBy: ws }); if (!(lawSt().w > 0 || lawSt().pend)) quiet++; }
+    out.seen = [seenN, quiet]; ok(seenN > 0 && !quiet, '被看見的偷竊沒人報官 ' + out.seen);
+    // 站崗的差役被喊進鎮裡拿人不是「城門盤查」；在南門口攔下才是（V2-AB）
+    const title = (gx, gy) => { fresh(); const e = who('guard_g1'); e.x = gx; e.y = gy; e.st = 'n'; P.x = gx; P.y = gy + 1; unstick(); addItem('bread', 1, 1); lawSt().w = 6; P.wanted = 1; S.arrest = null; guardTurn(e); const t = PANEL && panelEl.querySelector('h2').textContent; closePanel(); S.arrest = null; return t; };
+    out.titles = [title(90, 24), title(DEF.guard_g1.pos[0], DEF.guard_g1.pos[1])];
+    ok(!out.titles[0].includes('城門') && out.titles[1].includes('城門'), '被抓的面板標題不對 ' + out.titles);
     // 差役沒攔到：一小時後照記
     fresh(); crime('steal', { value: 20, seenBy: [who('guard_g1')] }); S.t += 60; lawTick(); ok(lawSt().w === 6 && !lawSt().pend, '差役看見沒攔到，一小時後沒記');
     // 4. 四檔各自的差役反應（差役相鄰、看得見）
@@ -54,7 +62,10 @@ const path = require('path');
     out.nums = { bounty: BOUNTY(30), fine: fineOf(), payoff: payoffCost(), talk: talkP(8, false), flee: fleeP() };
     ok(out.nums.bounty === 90 && out.nums.fine === 18 && out.nums.payoff === 45, '賞金或罰金不對');
     lawSt().mode = 'fine'; ok(meetOpts('fine').find(o => o[0] === 'bribe')[2].startsWith('27 兩'), '補罰金的賄賂不是 1.5 倍');
-    addItem('bread', 1, 1); lawSt().w = 5; P.wanted = 1; ok(meetOpts('check').find(o => o[0] === 'bribe')[2].startsWith('12 兩'), '持贓的賄賂不是 12 兩');
+    // 盤查的賄賂＝1.5 × 這幾條罪到鎮衙消案多收的罰金（V2-AB；舊版 1.5 × 通緝值，第一次偷竊要 9 兩、消案才 2 兩）
+    addItem('bread', 1, 1); lawSt().w = 5; P.wanted = 1; ok(meetOpts('check').find(o => o[0] === 'bribe')[2].startsWith('11 兩'), '持贓的賄賂不是 11 兩');
+    fresh(); lawSt().pend = { t: S.t, c: [{ id: 'steal', dw: 6 }] }; out.bribe1 = meetOpts('check').find(o => o[0] === 'bribe')[2];
+    ok(out.bribe1.startsWith('3 兩'), '第一次偷竊被差役看見的賄賂不是 3 兩（消案罰金 2 兩）：' + out.bribe1);
     ok(near(talkP(8, false), 0.268) && near(fleeP(), 0.35), '說服或逃走成功率不對');
     fresh(); P.gold = 200; lawSt().w = 30; P.wanted = 2; payoff(); ok(P.gold === 155 && lawSt().w === 0 && P.wanted === 0, '鎮衙繳罰金沒清案');
     fresh(); lawSt().w = 40; lawSt().felony = true; P.gold = 0; payoff(); ok(lawSt().w === 40, '重罪收了罰金');

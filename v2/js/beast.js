@@ -11,7 +11,7 @@ const LAIRS = [
   { src: ['kugu', 't3'], x: 16, y: 75, tr: [17, 74], rad: 4 },   // 枯骨獸徑・落單的狼
   { src: ['kugu', 'x1'], x: 27, y: 68, tr: [28, 67], rad: 4 },   // 枯骨獸徑・鹿徑（舊版探查才出現；第二版沒有探查，直接放）
   { src: ['qingwu', 't1'], x: 8, y: 47, tr: [9, 46], rad: 4 },   // 青霧藥林・狼
-  { src: ['chakou', 't1'], x: 87, y: 58, shed: [88, 57], rad: 1 } // 野徑岔口・逃兵，守在破棚邊
+  { src: ['chakou', 't1'], x: 87, y: 58, shed: [88, 57], rad: 1, night: 1 } // 野徑岔口・逃兵，守在破棚邊；只在黃昏到天亮出沒
 ].map(l => {
   const [loc, id] = l.src, p = SHL_DATA.WILDS[loc].points.find(q => q.id === id) || SHL_DATA.EXPLORE[loc].find(x => x.point && x.point.id === id).point;
   return Object.assign(l, { m: p.enemy, max: p.max, label: p.label });
@@ -23,7 +23,10 @@ const THREAT = {
 };
 
 /* ---------- 產生與每日補充 ---------- */
+// 夜裡出沒的窩（逃兵）：白天沒有。舊版逃兵是獸跡點、玩家自己選才打；第二版牠會追人，白天在岔口採藥的新手躲不掉
+const nightOut = () => ['dusk', 'night'].includes(SHL_TIME.phaseOf(S.t));
 function lairCap(l) {
+  if (l.night && !nightOut()) return 0;
   const s = SHL_TIME.seasonOf(S.t), R = SHL_DATA.SEASON.REGION.default;
   const c = Math.max(0, l.max + R.YIELD.track[s] + (R.TRACK[l.m] || [0, 0, 0, 0])[s]);
   return c ? c + tideAdd(l) : 0;   // 獸潮多一隻（fest.js）
@@ -33,19 +36,24 @@ function lairSpot(l, hide) {
   for (let r = 0; r <= l.rad + 2; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
     if (Math.abs(dx) + Math.abs(dy) !== r) continue; const x = l.x + dx, y = l.y + dy;
     if (!passMon(x, y) || entAt(x, y) || (P.x === x && P.y === y) || OB[K(x, y)] === O.WIDE) continue;
-    if (hide && mdist({ x, y }, P) < 10 && los(x, y, P.x, P.y)) continue;
+    if (hide && mdist({ x, y }, P) < HIDE_R && los(x, y, P.x, P.y)) continue;
     return [x, y];
   }
   return null;
 }
-function lairFill(hide) {
+// 補窩時離玩家多遠、又看得到的格子不放（原本 10 格，畫面上看得到牠從黑攤旁冒出來）
+const HIDE_R = 20;
+function lairFill(hide, only) {
   LAIRS.forEach((l, i) => {
-    const alive = S.ents.filter(e => !e.dead && e.lair === i); let n = lairCap(l) - alive.length;
-    for (const e of alive) if (n < 0 && !e.aw && !(mdist(e, P) < 10 && los(e.x, e.y, P.x, P.y))) { e.dead = 1; n++; }   // 換季少了的（冬天的山豬）趁沒人看見時躲起來
+    if (only && !only(l)) return;
+    const alive = S.ents.filter(e => !e.dead && e.lair === i), gone = l.night ? S.ents.filter(e => e.dead && !e.hid && e.lair === i).length : 0;   // 夜裡打死的到天亮前不補
+    let n = lairCap(l) - alive.length - gone;
+    for (const e of alive) if (n < 0 && !e.aw && !(mdist(e, P) < HIDE_R && los(e.x, e.y, P.x, P.y))) { e.dead = e.hid = 1; n++; }   // 換季少了的（冬天的山豬）、天亮的逃兵趁沒人看見時躲起來
     for (; n > 0; n--) { const p = lairSpot(l, hide); if (!p) break; const e = mkMon(l.m, p[0], p[1], 'L' + S.uid++); e.hx = l.x; e.hy = l.y; e.lair = i; S.ents.push(e); }
   });
 }
 function beastInit() { lairFill(false); }
+function beastHour() { if (onWild()) lairFill(true, l => l.night); }   // 每小時（game.js passTime）：夜裡出沒的窩跟著天色出來、躲回去
 function beastDawn() {
   for (let i = S.ents.length - 1; i >= 0; i--) if (S.ents[i].k === 'mon' && S.ents[i].dead) S.ents.splice(i, 1);   // 屍首不留，死了的由窩補新的
   lairFill(true);

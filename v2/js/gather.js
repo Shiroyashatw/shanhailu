@@ -107,7 +107,8 @@ function nodeVar(k) { const N = NODE_AT[k]; return (GN[N.o].kind === 'ore' && !N
 /* ---------- 採集 ---------- */
 // 舊版 gatherFat：採藥 4、挖礦 10，熟練每點 −0.4%；帶礦鎬挖礦 ×0.85（craft_forge.js FORGE_N.pickaxeFat）
 function gatherFat(kind) { return kind === 'herb' ? 4 * (1 - profLv('cai') * 0.004) : 10 * (1 - profLv('kuang') * 0.004) * (countItem('pickaxe') > 0 ? 0.85 : 1) * guildFat(kind); }
-const gatherHours = (kind) => kind === 'ore' ? 2 : kind === 'pick' ? SHL_DATA.WILD.N.pick.hours : 1;
+// 採藥舊版 1 小時；第二版要真的走過去（鎮到青霧藥林單程近 4 小時，舊版 2 小時），試玩整天採藥只賺 16–22 兩，改半小時
+const gatherHours = (kind) => kind === 'ore' ? 2 : kind === 'pick' ? SHL_DATA.WILD.N.pick.hours : 0.5;
 function gatherAt(k) {
   const N = NODE_AT[k], d = GN[N.o], nm = ODEF[N.o].n, ore = d.kind === 'ore';
   if (nodePicked(k)) return log(ore ? `${nm}已經挖過了，明天天亮再來。` : `這裡的${nm}已經被採走了，明天天亮再來。`);

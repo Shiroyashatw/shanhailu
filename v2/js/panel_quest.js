@@ -16,8 +16,8 @@ function boardPanel() {
       let det = '<p class="note">選一張委託看內容。</p>';
       if (c) {
         const m = questMult(c), acts = [];
-        if (c.status === 'open') acts.push(optHTML({ act: 'take', label: QTX.take }));
-        if (questReady(c)) acts.push(optHTML({ act: 'claim', label: QTX.deliver, extra: `得銀 ${questReward(c)} 兩` }));
+        if (c.status === 'open' && boardOpen()) acts.push(optHTML({ act: 'take', label: QTX.take }));   // 打烊只能看榜（上面有提示），不給揭榜、交付鈕
+        if (questReady(c) && boardOpen()) acts.push(optHTML({ act: 'claim', label: QTX.deliver, extra: `得銀 ${questReward(c)} 兩` }));
         if (c.status === 'active') acts.push(optHTML({ act: 'drop', label: '放棄', cls: 'danger' }));
         const st = [[QTX.target, esc(c.title)], ['地點', questWhere(c)],
           [QTX.reward, `${questReward(c)} 兩${m !== 1 ? '・' + FV_STR.pay.replace('{m}', m) : ''}`],

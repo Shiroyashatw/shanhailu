@@ -149,7 +149,7 @@ function lightVal() { let v = 0; for (const k in P.lights || {}) if (P.lights[k]
 // 每步（tickPlayer）：燒完的熄掉；地城裡更新視野
 function lightTick() {
   const L = P.lights;
-  if (L) for (const k in L) if (L[k].until <= S.t) { delete L[k]; if (k === 'lantern') P.oil = 0; if (!P._away) log(k === 'lantern' ? DS.log.lampOut : k === 'torch' ? DS.log.torchOut : (LIGHT_NAME[k] || k) + '熄了。'); }
+  if (L) for (const k in L) if (L[k].until <= S.t) { delete L[k]; if (k === 'lantern') P.lamp = 0; if (!P._away) log(k === 'lantern' ? DS.log.lampOut : k === 'torch' ? DS.log.torchOut : (LIGHT_NAME[k] || k) + '熄了。'); }
   dunSee();
 }
 // 行囊裡的「點燈」「點火把」（game.js useItem 轉過來）。回傳有沒有接手
@@ -157,18 +157,22 @@ function lightUse(id) {
   if (id === 'scroll_back') { dunScroll(); return true; }   // 回程卷軸（dun_room.js）
   if (id === 'lantern') {
     const L = P.lights && P.lights.lantern;
-    if (L && L.until > S.t) { P.oil = L.until - S.t; lightAdd('lantern', 0); log(DS.log.dark); return true; }
-    if (!(P.oil > 0)) {
+    if (L && L.until > S.t) { P.lamp = L.until - S.t; lightAdd('lantern', 0); log(DS.log.dark); return true; }
+    if (!(P.lamp > 0)) {
       if (!countItem(DLT.lantern.oil)) { log('提燈裡沒有油。天星分號有賣油。', 'bad'); return true; }
-      takeItems(DLT.lantern.oil, 1); P.oil = DLT.lantern.steps * DSTEP; log(DS.log.oil);
+      takeItems(DLT.lantern.oil, 1); P.lamp = DLT.lantern.steps * DSTEP; log(DS.log.oil);
     }
-    lightAdd('lantern', DLT.lantern.add, P.oil); log(DS.log.light); passTime(2, { w: actW('item') }); return true;
+    lightAdd('lantern', DLT.lantern.add, P.lamp); log(DS.log.light); passTime(2, { w: actW('item') }); return true;
   }
   if ((id === 'wood' || id === 'tinder') && countItem('wood') && countItem('tinder')) {
     takeItems('wood', 1); takeItems('tinder', 1); lightAdd('torch', DLT.torch.add, DLT.torch.steps * DSTEP); log(DS.log.torch); passTime(2, { w: actW('item') }); return true;
   }
   return false;
 }
+// 睡覺時提燈自動熄掉、不耗油；醒來自己再點（game.js sleepUntilMorning、camp.js campSleep）
+// 提燈剩的油記在 P.lamp（分鐘）；原本跟淬毒油共用 P.oil（tools.js 的 {w, n}），淬了毒油再點燈會白白再扣一份油
+function lampSleep() { const L = P.lights && P.lights.lantern; if (!L || L.until <= S.t) return false; P.lamp = L.until - S.t; delete P.lights.lantern; return true; }
+function lampWake(lit) { if (lit && P.lamp > 0 && !S.over) { lightAdd('lantern', DLT.lantern.add, P.lamp); log('你醒來，重新點上提燈。'); } }
 // 行囊的按鈕字（panel_char.js）
 function lightLabel(id) {
   if (id === 'lantern') return P.lights && P.lights.lantern ? '熄燈' : '點燈';
