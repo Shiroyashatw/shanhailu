@@ -65,16 +65,19 @@ cv.addEventListener('pointerleave', () => { hover = null; tipEl.style.display = 
 cv.addEventListener('wheel', (ev) => { ev.preventDefault(); zoomBy(ev.deltaY < 0 ? 1 : -1); }, { passive: false });
 cv.addEventListener('contextmenu', (ev) => ev.preventDefault());
 function tipText(x, y) {
-  if (x === P.x && y === P.y) return '你';
+  if (x === P.x && y === P.y) { const t = hintText(); return '你' + (t ? `\n<small>${esc(t)}</small>` : ''); }
   if (!onWild() && !VIS[K(x, y)]) return '';   // 地城：看不見的格子不透露
   const e = entAt(x, y), k = K(x, y), out = [];
-  if (e) { const st = e.st === 's' ? '睡著了' : e.follow ? '同伴' : isHostile(e) ? '敵對' : e.st === 'f' ? '驚慌逃跑' : ''; out.push(`${esc(eName(e))} <small>${esc(eRole(e))}${st ? ' · ' + st : ''}${e.hp < e.mhp ? ' · 受傷' : ''}</small>`); }
+  if (e) { const st = doingOf(e); out.push(`${esc(eName(e))} <small>${esc(eRole(e))}${st ? ' · ' + esc(st) : ''}${e.hp < e.mhp && !isHostile(e) ? ' · 受傷' : ''}</small>`); }   // 在做什麼、敵人傷勢（hint.js）
   const gs = S.gitems.filter(g => g.x === x && g.y === y); if (gs.length) out.push(gs.map(g => g.id === 'gold' ? `銀兩 ×${g.n}` : ITEMS[g.id].n + (g.n > 1 ? ' ×' + g.n : '')).join('、') + (gs.some(g => g.z >= 0) ? ' <small>別人的</small>' : ''));
   const o = OB[k];
-  if (o && ODEF[o].n && !(S.plants[k] > S.t && o !== O.BERRY)) {
+  if (o && ODEF[o].n && !nodeHidden(k) && !(S.plants[k] > S.t && o !== O.BERRY)) {
     let n = ODEF[o].n;
-    if (o === O.DOOR) { const ds = S.doors[k]; if (!(ds && ds.o) && lockFor(k) > 0) n += ' <small>上鎖</small>'; }
-    else if (S.cont[k] && S.cont[k].lock > 0) n += ' <small>上鎖</small>';
+    if (o === O.DOOR) {
+      const ds = S.doors[k], L = lockFor(k), b = BLD[DOORS[k].b];
+      if (!(ds && ds.o) && L > 0) n += ` <small>上鎖（撬鎖 ${L}）</small>`;
+      else if (!DOORS[k].inner && SHOPS[b.id]) n += ` <small>${esc(b.n)} · ${isOpen(b.id) ? '營業中' : esc(closedTag(b.id))}</small>`;   // 店門：打烊時寫開門時間
+    } else { const h = objHint(k); if (h) n += `\n<small>${esc(hintLine(h))}</small>`; }   // 能做什麼與現在的狀態（hint.js）
     out.push(n);
   }
   return out.join('\n');

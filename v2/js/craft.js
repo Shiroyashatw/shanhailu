@@ -240,7 +240,12 @@ function craftObj(x, y, o) {
     UI.choice('香案', '香案上供著窯神，案角擺著筆墨與黃紙。借案畫符，香油錢 2 兩。', [['祈禱', altarPray], ['借香案畫符', () => craftPanel('fu', 'hy_shrine')], ['離開']]);
     return true;
   }
-  const sk = o === O.ANVIL && z === BIDX.hy_smith ? 'duan' : o === O.FURNACE ? (z === BIDX.hy_smith ? 'duan' : z === BIDX.hy_inn ? 'peng' : null) : o === O.TABLE && z === BIDX.hy_apoth ? 'yao' : o === O.HIDERACK && z === BIDX.hy_leather ? 'pi' : null;
+  const sk = craftSkAt(x, y, o);
   if (!sk) return false;
   craftPanel(sk, BLD[z].id); return true;
+}
+// 這一格是哪種製作的工作台（鐵砧、爐、藥鋪的桌子、皮架）；hint.js 也用
+function craftSkAt(x, y, o) {
+  const z = ZN[K(x, y)];
+  return o === O.ANVIL && z === BIDX.hy_smith ? 'duan' : o === O.FURNACE ? (z === BIDX.hy_smith ? 'duan' : z === BIDX.hy_inn ? 'peng' : null) : o === O.TABLE && z === BIDX.hy_apoth ? 'yao' : o === O.HIDERACK && z === BIDX.hy_leather ? 'pi' : null;
 }

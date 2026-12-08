@@ -1,0 +1,97 @@
+'use strict';
+/* V2-AC 看得出什麼能互動：一格物件「撞上去會怎樣」（滑鼠說明、貼身描邊、腳下與面前的提示列共用），人現在在做什麼、敵人傷得多重。
+ * 只讀各系統現有的函式（interactObj 的分派、gather.js、craft.js、camp.js、dun_room.js、fest.js、stall.js、quest.js），不另算規則。 */
+
+// 一格物件的互動：{ how 怎麼用, act 做什麼, t 花多久, st 現在的狀態, off 現在沒事可做（不描邊） }；沒有互動回 null
+function objHint(k) {
+  const o = OB[k], x = k % MW, y = (k / MW) | 0, bump = '撞上去', H = (act, t, st, off) => ({ how: bump, act, t: t || '', st: st || '', off: !!off });
+  if (!o || nodeHidden(k)) return null;
+  if (NODE_AT[k]) {   // 野外採集點（gather.js gatherAt）
+    const d = GN[NODE_AT[k].o], h = gatherHours(d.kind), ts = h < 1 ? '半小時' : h + ' 小時', picked = nodePicked(k);
+    return H((d.kind === 'ore' ? '挖' : d.kind === 'pick' ? '撿' : '採') + ITEMS[d.item].n, ts, picked ? '今天採過了，明天天亮再來' : '', picked);
+  }
+  if (!onWild()) {   // 地城（dun_room.js dunObj）
+    if (o >= O.TRAP_ROCK && o <= O.TRAP_TRIP) return H('拆陷阱', '', `成功率 ${Math.round(trapDisP() * 100)}%，也可以繞開`);
+    if (o === O.DEVENT || (o >= O.EV_BONES && o <= O.EV_PACK)) { const done = dst(curF()).ev; return H('察看', '', done ? '已經處理過了' : '', done); }
+    if (o === O.HEARTH) return H('歇腳、生火、睡');
+    if (o === O.VEIN_FE || o === O.BONEDUST) { const left = OVAR[k] !== 1; return H('挖' + ODEF[o].n.replace(/礦脈|堆/, ''), gatherHours('ore') + ' 小時', left ? '' : '已經挖空了', !left); }
+    if (o === O.DSTAIR_OUT) return { how: '走上去', act: '撤出，回到地表', t: '', st: '', off: false };
+    if (o === O.DSTAIR_DN) return { how: '走上去', act: '下到' + GY.floorNames[1], t: '', st: '', off: false };
+    if (o === O.DSTAIR_UP) return { how: '走上去', act: '上到' + GY.floorNames[0], t: '', st: '', off: false };
+  }
+  if (o === O.KMOUTH) return { how: '走上去', act: '進亂葬古窯', t: '', st: lightVal() || countItem('lantern') ? '' : '裡頭漆黑，記得帶燈', off: false };
+  const sk = craftSkAt(x, y, o);   // 鐵砧、爐、藥鋪的桌子、皮架（craft.js）
+  if (sk) return H({ duan: '打造', yao: '煉藥', peng: '烹食', pi: '做皮件' }[sk], '', craftStation({ sk, place: BLD[ZN[k]].id }).why);
+  switch (o) {
+    case O.TREE: case O.PINE: case O.DEADTREE: return inTown(x, y) ? null : H('撿柴', SHL_DATA.CAMP.GATHER.h + ' 小時');
+    case O.CHEST: case O.CABINET: { const c = S.cont[k]; if (!c) return null; const own = c.z >= 0 && !c.free;
+      return H('打開', '', [c.lock > 0 ? `上鎖（撬鎖 ${c.lock}）` : '', own ? ownerName(c.z) + '的東西，拿了算偷' : ''].filter(Boolean).join('，')); }
+    case O.BED: return k === K(ROOM_BED[0], ROOM_BED[1]) ? H('睡到天亮', '', P.room > S.t ? '' : `先找${NPCS.find(d => d.inn).n}付房錢`, !(P.room > S.t)) : null;
+    case O.CAMPFIRE: { const f = fires().find(q => q.x === x && q.y === y); return f ? H('添柴、烹食、煉藥', '', `還能燒 ${fireLeftH(f)} 小時`) : null; }
+    case O.BOARD: return H('看委託', '', boardOpen() ? '' : SHL_DATA.TIME_STR.closedTag.replace('{time}', hhmm(Q_HOURS[0])) + '，只能看榜');
+    case O.ALTAR: return H(ZN[k] === BIDX.hy_shrine ? '祈禱、借香案畫符' : '祈禱', '', S.flags.pray === day() ? '今天祈禱過了' : '');
+    case O.WELL: return H('喝水');
+    case O.FOUNTAIN: case O.BLOCK: return H('許願、撈碎銀');
+    case O.SIGN: return H('看路牌');
+    case O.TRACK: return H('追蹤', '1 小時');
+    case O.TOMB: return H('看墓碑');
+    case O.BSTALL: case O.BSTALL_R: return H('找攤主買賣', '', stallKeeper() ? '' : '攤主不在');
+    case O.BERRY: return plantGone(k) ? null : H('採野莓');
+    case O.FTABLE: return festOf(S.t) ? H('上供') : null;
+    case O.FSTALL: return festOf(S.t) ? H('買祭品') : null;
+    case O.CROP: case O.HERB: case O.MUSHROOM: {   // 站上去按 G（game.js harvestAt）；野地的藥草蘑菇只是點綴
+      if (plantGone(k) || (o !== O.CROP && ZN[k] < 0)) return null;
+      return { how: '站上去按 G', act: '採' + ITEMS[o === O.CROP ? 'wheat' : o === O.HERB ? 'herb_zx' : 'mush_stone'].n, t: '', st: o === O.CROP && ZN[k] >= 0 ? '別人的田，拿了算偷' : '', off: false };
+    }
+  }
+  return null;
+}
+const hintLine = (h) => `${h.how}：${h.act}${h.t ? `（${h.t}）` : ''}${h.st ? '，' + h.st : ''}`;
+// 貼身描邊（render.js drawObj）：四鄰、撞上去現在有事做；採集點另有兩格內的描邊，這裡不重複。
+// 回描邊的不透明度（0＝不描）：樹在林子裡一次四棵，描淡一點免得糊成一團
+function hintEdge(x, y, k) {
+  const near = (xx) => Math.abs(xx - P.x) + Math.abs(y - P.y) === 1;
+  if (!(near(x) || (OB[k] === O.BSTALL && near(x + 1))) || canGather(k)) return 0;   // 黑攤寬兩格，右半格沒有圖
+  const h = objHint(k), o = OB[k]; return !h || h.off || h.how === '站上去按 G' ? 0 : o === O.TREE || o === O.PINE || o === O.DEADTREE ? .45 : 1;
+}
+
+/* ---------- 人 ---------- */
+// 敵人的傷勢：只說大概
+function hurtWord(e) { const r = e.hp / e.mhp; return r >= 1 ? '無傷' : r > .6 ? '輕傷' : r > .25 ? '重傷' : '垂死'; }
+// 鎮民現在在做什麼（照 game.js npcTurn 的分支讀）
+function doingOf(e) {
+  if (e.down) return '倒在地上';
+  if (e.st === 's') return '睡著了';
+  if (e.follow) return '同伴';
+  if (isHostile(e)) return '敵對 · ' + hurtWord(e);
+  if (e.st === 'f') return '驚慌逃跑';
+  if (e.k !== 'npc') return '';
+  const d = DEF[e.def], h = hour();
+  if (d.sleep && inHours(h, d.sleep) && !(e.awake > S.t)) return '回家睡覺的路上';
+  if (e.hurt >= day()) return '在家養傷';
+  if (d.shop && !isOpen(d.shop)) return closedTag(d.shop);
+  const a = anchorOf(d, h);
+  return Math.abs(e.x - a[1]) + Math.abs(e.y - a[2]) > a[3] ? '在路上' : d.shop ? '顧店中' : '忙自己的事';
+}
+
+/* ---------- 技能欄上方的提示列：腳下能撿的、面前能撞的 ---------- */
+function hintText() {
+  const out = [], gs = S.gitems.filter(g => g.x === P.x && g.y === P.y), hk = objHint(K(P.x, P.y));
+  if (gs.length) out.push('G 撿起：' + gs.map(g => g.id === 'gold' ? `銀兩 ×${g.n}` : ITEMS[g.id].n + (g.n > 1 ? ' ×' + g.n : '')).join('、'));
+  else if (hk && hk.how === '站上去按 G') out.push('G ' + hk.act);
+  const front = [];
+  for (const [dx, dy] of DIRS) {
+    const x = P.x + dx, y = P.y + dy; if (!inb(x, y)) continue;
+    const e = entAt(x, y), k = K(x, y);
+    if (e) { if (!isHostile(e) && !e.follow) front.push(`${eName(e)}（${e.st === 's' ? '睡著了' : e.down ? '倒在地上' : '交談'}）`); continue; }
+    const h = objHint(k); if (h && !h.off && h.how !== '站上去按 G') front.push(`${ODEF[OB[k]].n}（${h.act}）`);
+  }
+  if (front.length) out.push('面前：' + [...new Set(front)].join('　'));
+  return out.join('　｜　');
+}
+let HINT_LAST = null;
+function hintBar() {   // render.js draw 每格呼叫；字變了才動 DOM
+  const t = !PANEL && !S.over && !S.arrest ? hintText() : '';
+  if (t === HINT_LAST) return; HINT_LAST = t;
+  const el = $('hintbar'); el.textContent = t; el.hidden = !t;
+}

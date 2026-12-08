@@ -17,8 +17,9 @@ DEED.aid_bandit = { cls: 'evil', base: 8 }; DEED_N.aid_bandit = '資匪';
 
 function stallPlace() { OB[K(STALL[0], STALL[1])] = O.BSTALL; OB[K(STALL[0] + 1, STALL[1])] = O.BSTALL_R; OB[K(STALL_BED[0], STALL_BED[1])] = O.BEDROLL; }
 // 撞到攤子：攤主在攤邊就跟他說話（睡著也一樣，面板會給「叫醒」）
+const stallKeeper = () => S.ents.find(x => x.def === STALL_NPC && !x.dead && Math.abs(x.x - STALL[0] - .5) + Math.abs(x.y - STALL[1]) <= 3);   // 攤主在攤子邊上（hint.js 也用）
 function stallBump() {
-  const e = S.ents.find(x => x.def === STALL_NPC && !x.dead && Math.abs(x.x - STALL[0] - .5) + Math.abs(x.y - STALL[1]) <= 3);
+  const e = stallKeeper();
   if (e) return UI.interact(e);
   log(ODEF[O.BSTALL].t + '攤主不在。');
 }
