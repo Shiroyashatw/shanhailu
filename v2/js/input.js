@@ -12,7 +12,7 @@ function action(a) {
   if (a === 'help') return PANEL ? 0 : helpPanel();
   if (!canAct()) return;
   switch (a) {
-    case 'inv': invPanel(); break; case 'char': charPanel(); break; case 'quest': questPanel(); break;
+    case 'inv': invPanel(); break; case 'char': charPanel(); break;
     case 'pick': pickup(); break; case 'wait': waitTurn(); break; case 'rest': rest(); break;
     case 'stance': toggleStance(); break; case 'yield': surrender(); break;
   }
@@ -25,7 +25,7 @@ addEventListener('keydown', (ev) => {
     return;
   }
   if (KEYDIR[c]) { ev.preventDefault(); held = KEYDIR[c]; heldAtk = ev.shiftKey; heldCode = c; if (!ev.repeat && canAct() && !playerBusy(performance.now())) doMove(held, heldAtk); return; }
-  const map = { Space: 'wait', Period: 'wait', KeyZ: 'wait', Numpad5: 'wait', KeyG: 'pick', Comma: 'pick', KeyI: 'inv', KeyB: 'inv', KeyC: 'char', KeyQ: 'quest', KeyJ: 'quest', KeyR: 'rest', KeyF: 'stance', KeyH: 'help', Slash: 'help' };
+  const map = { Space: 'wait', Period: 'wait', KeyZ: 'wait', Numpad5: 'wait', KeyG: 'pick', Comma: 'pick', KeyI: 'inv', KeyB: 'inv', KeyC: 'char', KeyR: 'rest', KeyF: 'stance', KeyH: 'help', Slash: 'help' };
   if (map[c]) { ev.preventDefault(); action(map[c]); }
   else if (c === 'KeyL') { logEl.classList.toggle('open'); UI.log(); }
   else if (c === 'Equal' || c === 'NumpadAdd') zoomBy(1); else if (c === 'Minus' || c === 'NumpadSubtract') zoomBy(-1);

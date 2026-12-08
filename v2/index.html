@@ -60,7 +60,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #clock .t { font: 700 16px/1.2 var(--f-story); font-variant-numeric: tabular-nums; }
 #clock .t span { color: var(--accent); }
 #clock .p { font-size: 12px; color: var(--muted); }
-#mini { width: 144px; height: 98px; image-rendering: pixelated; display: block; box-shadow: 0 0 0 1px var(--line); }
+#mini { width: 224px; height: 160px; image-rendering: pixelated; display: block; box-shadow: 0 0 0 1px var(--line); }
 
 /* 左下:訊息 */
 #log { position: absolute; left: 12px; bottom: 12px; width: min(470px, calc(100% - 320px)); max-height: 172px; padding: 8px 12px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; font: 15px/1.55 var(--f-story); background: linear-gradient(to top, rgba(9, 14, 18, .82), rgba(9, 14, 18, .5)); border-left: 3px solid var(--accent); cursor: pointer; }
@@ -166,7 +166,7 @@ button.it:hover { border-color: var(--accent); }
 </head>
 <body>
 <div id="app">
-  <canvas id="cv" aria-label="霧鈴鎮地圖"></canvas>
+  <canvas id="cv" aria-label="地圖"></canvas>
   <div id="vig" aria-hidden="true"></div>
   <section id="status" class="card" aria-label="角色狀態">
     <div class="who"><span>旅人</span><small id="s-lv">Lv.1</small></div>
@@ -186,7 +186,6 @@ button.it:hover { border-color: var(--accent); }
     <button id="a-yield" type="button" data-a="yield">向守衛投降</button>
     <button type="button" data-a="inv">背包<small>I</small></button>
     <button type="button" data-a="char">角色<small>C</small></button>
-    <button type="button" data-a="quest">委託<small>Q</small></button>
     <button type="button" data-a="help">說明<small>H</small></button>
     <button type="button" data-a="pick">撿取<small>G</small></button>
     <button type="button" data-a="wait">等待<small>空白鍵</small></button>

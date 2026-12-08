@@ -1,144 +1,114 @@
 'use strict';
-/* 居民、動物、怪物 */
-const NPCS = [
-  { id: 'marlen', n: '瑪蓮', role: '雜貨店老闆', look: { head: 'long', hair: '#c0563b', skin: 0, body: 'apron', cloth: '#3f7f86' },
-    lvl: 2, per: 5, gold: [60, 140], loot: [['ring', .25], ['bread', .6], ['pick', .3]], pos: [7, 17], bed: [10, 17], sleep: [22, 6],
-    sched: [[6, 7, 17, 1]], shop: 'general',
-    lines: ['歡迎光臨!麵包今早才出爐,要不要來一塊?', '最近貨架上的東西老是對不上數……你有看到可疑的人嗎?', '東門外的史萊姆又變多了,採藥草的人都不敢出門。'],
-    warm: ['你常來,我算你便宜一點。別跟老霍說喔。', '偷偷告訴你,我把錢都鎖在櫃台後面的箱子裡。咦,我為什麼要跟你說這個?'] },
-  { id: 'hogan', n: '老霍', role: '鐵匠', look: { head: 'beard', hair: '#5b4636', skin: 1, body: 'apron', cloth: '#5a4a42' },
-    lvl: 8, per: 3, gold: [40, 110], loot: [['dagger', .5], ['ale', .5]], pos: [16, 19], bed: [14, 20], sleep: [23, 6], brave: 1,
-    sched: [[6, 16, 19, 1], [19, 37, 19, 1]], shop: 'smith',
-    lines: ['要打鐵趁熱,要買劍趁現在。', '那些守衛的長戟全是我打的。想跟他們動手?先掂掂自己幾兩重。', '森林北邊有盜賊紮營,領頭的叫獨眼薩奇。隊長正懸賞他的人頭。'],
-    warm: ['你這傢伙還不錯。下次來,價錢好談。'] },
-  { id: 'dori', n: '朵莉', role: '旅店老闆娘', look: { head: 'bun', hair: '#e2b04a', skin: 0, body: 'dress', cloth: '#a8483f' },
-    lvl: 3, per: 4, gold: [50, 120], loot: [['ale', .7], ['stew', .4]], pos: [40, 18], bed: [42, 14], sleep: [1, 7],
-    sched: [[7, 40, 18, 1]], shop: 'inn', inn: 1,
-    lines: ['歡迎來到「睡鈴亭」!住一晚三十金幣,附熱湯……的香味。湯要另外買。', '晚上這裡可熱鬧了,半個鎮的人都會來喝一杯。', '那個紅髮的卡珊是個傭兵,出得起價錢她就跟你走。'],
-    warm: ['你是好客人。客房的櫃子隨你用,東西放那裡沒人動。'] },
-  { id: 'weiss', n: '薇絲', role: '女祭司', look: { head: 'long', hair: '#e9e4f0', skin: 3, body: 'robe', cloth: '#f1ead8', trim: '#d9b45a' },
-    lvl: 5, per: 4, gold: [10, 40], loot: [['heal', .6], ['book', .3]], pos: [32, 5], bed: [29, 9], sleep: [22, 5],
-    sched: [[5, 32, 6, 2]], priest: 1,
-    lines: ['願晨鈴指引你。受傷了嗎?神殿永遠為你敞開。', '奉獻箱裡的每一枚金幣,都會化為窮人的麵包。請……不要打它的主意。', '行善能洗去惡名。不過,最好一開始就別沾上。'],
-    warm: ['每次見到你,我都覺得這個鎮還有希望。'] },
-  { id: 'korin', n: '柯苓', role: '藥師', look: { head: 'hood', hair: '#333', skin: 0, body: 'robe', cloth: '#5d7a3a', trim: '#3f5a2a' },
-    lvl: 3, per: 3, gold: [40, 90], loot: [['heal', .5], ['herb', .8]], pos: [32, 29], bed: [35, 32], sleep: [22, 6],
-    sched: [[6, 32, 29, 0]], shop: 'herbs',
-    lines: ['藥草、蘑菇、史萊姆凝膠,有多少我收多少。', '影行藥水?那是給……呃,夜間觀星的人用的。別問。', '治療藥水請對著陽光檢查顏色,太淡的是被人兌過水的。'],
-    warm: ['東郊草原的藥草長得最好,河邊尤其多。'] },
-  { id: 'oren', n: '奧倫男爵', role: '貴族', look: { head: 'short', hair: '#d7d2c8', skin: 3, body: 'tunic', cloth: '#6a3d8a', pants: '#2e2a38' },
-    lvl: 3, per: 2, gold: [200, 400], loot: [['necklace', .5], ['watch', .6], ['perfume', .5]], pos: [42, 7], bed: [44, 4], sleep: [22, 8],
-    sched: [[8, 42, 7, 2], [10, 25, 22, 3], [12, 42, 7, 2], [15, 26, 27, 3], [17, 42, 7, 2]],
-    lines: ['哼。平民,別靠我太近。我的外套比你的命還貴。', '奧倫家的家徽傳承了七代,就鎖在我臥室的箱子裡。咳,我是說,與你無關!', '守衛!……喔,沒事,我只是確認一下他們還醒著。'],
-    warm: ['嗯,你比其他平民順眼一點。只有一點。'] },
-  { id: 'grey', n: '葛雷隊長', role: '守衛隊長', look: { head: 'helmet', hair: '#333', skin: 1, body: 'armor', cloth: '#3d5a8a', plume: 1 },
-    lvl: 14, per: 6, gold: [30, 80], loot: [['halberd', 1], ['heal', .5]], pos: [15, 30], bed: [13, 32], sleep: [23, 6], guard: 1, brave: 1,
-    sched: [[6, 15, 30, 2], [12, 24, 22, 3], [14, 15, 30, 2]], captain: 1,
-    lines: ['遵守鎮上的規矩,我們就相安無事。', '偷竊罰金,傷人坐牢。在霧鈴鎮,鈴一響,沒有人跑得掉。', '沒收的贓物都鎖在我身後的箱子裡。不,你不能看。'],
-    warm: ['鎮上需要你這樣的人。別讓我失望。'] },
-  { id: 'g1', n: '守衛班', role: '守衛', look: { head: 'helmet', hair: '#333', skin: 0, body: 'armor', cloth: '#3d5a8a' },
-    lvl: 9, per: 5, gold: [8, 30], loot: [['halberd', .4], ['bread', .5]], pos: [46, 23], guard: 1, brave: 1, sched: [[0, 46, 23, 0]],
-    lines: ['東門外不太平,天黑前回來。', '站崗站到腿都麻了……別告訴隊長。', '一切正常。'] },
-  { id: 'g2', n: '守衛洛', role: '守衛', look: { head: 'helmet', hair: '#333', skin: 2, body: 'armor', cloth: '#3d5a8a' },
-    lvl: 9, per: 5, gold: [8, 30], loot: [['halberd', .4], ['apple', .5]], pos: [46, 26], guard: 1, brave: 1, sched: [[0, 46, 26, 0]],
-    lines: ['過了橋就是森林,狼群可不講道理。', '有人說遺跡裡的骸骨會走路。我才不去確認。', '一切正常。'] },
-  { id: 'g3', n: '守衛緹', role: '巡邏守衛', look: { head: 'helmet', hair: '#333', skin: 0, body: 'armor', cloth: '#3d5a8a' },
-    lvl: 9, per: 6, gold: [8, 30], loot: [['halberd', .4], ['cheese', .4]], pos: [24, 22], guard: 1, brave: 1,
-    sched: [[6, 24, 22, 4], [9, 10, 24, 3], [12, 25, 13, 3], [15, 38, 24, 3], [18, 25, 33, 3], [21, 24, 26, 5]],
-    lines: ['我在巡邏。有事快說。', '夜裡別在別人家門口鬼鬼祟祟的。', '廣場的小偷,十個有九個栽在我手上。'] },
-  { id: 'g4', n: '守衛傑', role: '男爵府守衛', look: { head: 'helmet', hair: '#333', skin: 1, body: 'armor', cloth: '#6a3d8a' },
-    lvl: 10, per: 5, gold: [15, 40], loot: [['halberd', .4]], pos: [42, 11], guard: 1, brave: 1, sched: [[0, 42, 11, 0]],
-    lines: ['男爵府不接待訪客。', '這扇門一年到頭都鎖著。鑰匙?當然在男爵身上。', '……別一直盯著門看。'] },
-  { id: 'g5', n: '守衛娜恩', role: '夜巡守衛', look: { head: 'helmet', hair: '#333', skin: 3, body: 'armor', cloth: '#3d5a8a' },
-    lvl: 9, per: 6, gold: [8, 30], loot: [['halberd', .4], ['ale', .4]], pos: [15, 25], guard: 1, brave: 1,
-    sched: [[2, 36, 34, 4], [6, 15, 25, 2], [20, 12, 12, 4], [23, 36, 12, 4]],
-    lines: ['白天我守在衛兵所門口,晚上巡北邊的巷子。', '睡著的人最好騙,所以我不睡。', '一切正常。'] },
-  { id: 'buck', n: '巴克', role: '農夫', look: { head: 'hat', hair: '#7a4a2a', skin: 1, body: 'tunic', cloth: '#7a8f4a', hat: '#d9b45a' },
-    lvl: 3, per: 2, gold: [5, 25], loot: [['wheat', .9], ['egg', .5]], pos: [8, 41], bed: [15, 37], sleep: [21, 5],
-    sched: [[5, 8, 39, 3], [18, 33, 21, 1], [20, 17, 38, 2]],
-    lines: ['今年小麥長得好。你要是敢偷拔,我的稻草人會看著你。', '雞又少了一隻……肯定是那條黃狗。', '傍晚我都在睡鈴亭,請我喝一杯?'],
-    warm: ['田裡的活幹完了,要不要嚐嚐蜜拉烤的麵包?'] },
-  { id: 'mila', n: '蜜拉', role: '農婦', look: { head: 'long', hair: '#7a4a2a', skin: 1, body: 'dress', cloth: '#c98a3a' },
-    lvl: 2, per: 3, gold: [5, 30], loot: [['bread', .8], ['egg', .6]], pos: [13, 40], bed: [19, 37], sleep: [21, 5],
-    sched: [[5, 13, 39, 2], [10, 23, 27, 3], [13, 17, 38, 2]],
-    lines: ['市場的蘋果越賣越貴了。', '小豆又跑去池塘了嗎?那孩子真是的。', '農舍的櫃子裡還有剛烤好的麵包……等等,你問這個幹嘛?'] },
-  { id: 'bean', n: '小豆', role: '農家小孩', look: { head: 'short', hair: '#7a4a2a', skin: 1, body: 'kid', cloth: '#d8433b', kid: 1 },
-    lvl: 1, per: 1, gold: [0, 3], loot: [['berry', .8], ['flower', .5]], pos: [25, 27], bed: [19, 40], sleep: [20, 7], lively: 1,
-    sched: [[7, 25, 27, 5], [12, 31, 36, 3], [17, 17, 38, 2]],
-    lines: ['你是冒險者嗎?我長大也要當冒險者!', '告訴你一個秘密:乞丐老蘇身上藏著一顆好大的寶石!', '嘿嘿,來抓我呀!'] },
-  { id: 'lyle', n: '萊爾', role: '吟遊詩人', look: { head: 'hat', hair: '#e2b04a', skin: 0, body: 'tunic', cloth: '#d9b45a', hat: '#3f7f86', pants: '#6a3d3d' },
-    lvl: 2, per: 3, gold: [10, 45], loot: [['ale', .5], ['flower', .5]], pos: [23, 22], bed: [36, 14], sleep: [0, 8], bard: 1,
-    sched: [[8, 23, 22, 2], [17, 34, 19, 1]],
-    lines: ['♪ 霧起時鈴聲響,旅人啊莫慌張 ♪', '一首歌五枚金幣,心碎的情歌再加兩枚。', '聽說遺跡裡的骸骨,生前是守不住寶藏的貪心領主。'] },
-  { id: 'su', n: '老蘇', role: '乞丐', look: { head: 'hood', hair: '#333', skin: 1, body: 'tunic', cloth: '#6b5a4a', pants: '#544638' },
-    lvl: 1, per: 5, gold: [1, 8], loot: [['gem', .35], ['bread', .4]], pos: [28, 27], sleep: [23, 5], beggar: 1,
-    sched: [[5, 28, 27, 1]],
-    lines: ['行行好,賞個金幣吧……', '我看到的可多了。誰半夜撬了誰家的門,我都知道。', '東南邊那間沒有窗戶的屋子?嘿,好人不去那裡。'],
-    warm: ['好心人,告訴你:睡著的人口袋最鬆,但守衛緹和娜恩的眼睛最尖。'] },
-  { id: 'rat', n: '灰鼠', role: '黑市商人', look: { head: 'hood', hair: '#333', skin: 3, body: 'tunic', cloth: '#3a3a48', pants: '#2a2733' },
-    lvl: 6, per: 7, gold: [80, 200], loot: [['pick', .9], ['shadow', .4], ['dagger', .8]], pos: [42, 30], bed: [43, 28], sleep: [6, 11], brave: 1,
-    sched: [[11, 42, 30, 1]], shop: 'fence', fence: 1,
-    lines: ['……門關上。你要買,還是要賣?', '來路不明的貨,只有我敢收。價錢嘛,當然是我說了算。', '守衛的眼睛晚上不好使。睡著的人,口袋最鬆。'],
-    warm: ['你手腳挺俐落。有件大買賣,想聽嗎?'] },
-  { id: 'kassan', n: '卡珊', role: '傭兵', look: { head: 'short', hair: '#b23a48', skin: 1, body: 'armor', cloth: '#7a5a3a' },
-    lvl: 7, per: 4, gold: [30, 90], loot: [['ssword', .8], ['heal', .4]], pos: [37, 19], bed: [38, 14], sleep: [23, 8], brave: 1, merc: 1,
-    sched: [[8, 37, 19, 1]],
-    lines: ['我的劍不便宜,但絕對值得。', '兩百金幣,三天。砍誰我不過問。', '那些灰狼?一刀一隻。'] },
-  { id: 'anpo', n: '安婆', role: '老奶奶', look: { head: 'bun', hair: '#d7d2c8', skin: 0, body: 'dress', cloth: '#7a6a9a' },
-    lvl: 1, per: 2, gold: [10, 40], loot: [['ring', .5], ['bread', .7]], pos: [6, 8], bed: [5, 6], sleep: [21, 6],
-    sched: [[6, 6, 8, 1], [10, 32, 8, 1], [12, 22, 26, 2], [15, 6, 8, 1]],
-    lines: ['哎呀,年輕人,多吃點才長得高。', '我的貓煤球又跑哪去了……', '每天早上我都去神殿祈禱,心裡踏實。'],
-    warm: ['來,這個拿去吃。別客氣。'] },
-  { id: 'theo', n: '提歐', role: '書記', look: { head: 'short', hair: '#2e2a38', skin: 3, body: 'robe', cloth: '#4a5a8a', trim: '#d9b45a' },
-    lvl: 2, per: 3, gold: [30, 80], loot: [['watch', .5], ['book', .7]], pos: [15, 8], bed: [13, 6], sleep: [23, 7],
-    sched: [[7, 15, 8, 1], [12, 33, 21, 1], [14, 22, 24, 3], [18, 15, 8, 1]],
-    lines: ['鎮上每一筆帳都要經過我的筆。', '根據紀錄,上個月失竊案增加了三成。真巧,你也是上個月來的?', '知識就是財富。我的懷錶也是。'] },
-  { id: 'aro', n: '阿洛', role: '漁夫', look: { head: 'hat', hair: '#444', skin: 2, body: 'tunic', cloth: '#4a7a9a', hat: '#8a6a4a' },
-    lvl: 2, per: 2, gold: [5, 25], loot: [['fish', .9], ['fish', .5]], pos: [33, 37], bed: [5, 31], sleep: [21, 5],
-    sched: [[5, 33, 37, 1], [17, 35, 20, 1], [20, 6, 29, 1]],
-    lines: ['噓——魚要跑了。', '池塘裡有條大的,我跟牠耗了三年。', '烤魚配麥酒,神仙也不換。'] },
-  { id: 'lily', n: '莉莉', role: '花販', look: { head: 'long', hair: '#e9a0b8', skin: 0, body: 'dress', cloth: '#e8d27a' },
-    lvl: 1, per: 3, gold: [15, 50], loot: [['flower', .9], ['perfume', .3]], pos: [21, 22], bed: [17, 6], sleep: [21, 6],
-    sched: [[6, 15, 8, 1], [8, 21, 22, 1], [18, 32, 8, 1], [20, 16, 8, 1]], shop: 'flowers',
-    lines: ['買束花吧!送人最討喜了。', '送禮物可以讓大家更喜歡你喔。', '男爵大人從來不買花。真沒情調。'] },
-  { id: 'mort', n: '莫特', role: '掘墓人', look: { head: 'bald', hair: '#888', skin: 3, body: 'robe', cloth: '#3a3a48', trim: '#55556a' },
-    lvl: 4, per: 3, gold: [5, 30], loot: [['bone', .9], ['ring', .3]], pos: [43, 40], bed: [8, 31], sleep: [23, 6],
-    sched: [[6, 43, 40, 1], [20, 34, 21, 1]],
-    lines: ['……早晚,大家都會來我這裡。', '墓碑上的字我都背得出來。要聽嗎?', '夜裡有人從墓園抄近路去那間沒窗的屋子。我不多問。'] }
-];
+/* 灰窯鎮的居民、動物、野獸。名字、職位、台詞讀舊資料(SHL_DATA、SHL_LORE、SHL_NPC_NAMES) */
+
+const NPCS = (function () {
+  const D = SHL_DATA, LORE = SHL_LORE.NPC, FL = D.FOLK.LINES, NM = SHL_NPC_NAMES;
+  const npName = (s) => s.replace(/\{np:(\w+)\}/g, (_, k) => (D.NPCS[k] || { name: '' }).name);
+  const folkLines = (job, temper) => [].concat(...Object.values((job && FL.job[job]) || {}), temper ? FL.temper[temper] : []);
+  // 有舊資料的人:名字讀 NPCS、職位讀 SEATS、台詞讀 lore.js(沒有台詞的照職業與性情)
+  const old = (id, temper, o) => {
+    const seat = D.SEATS[D.SEAT_OF[id]], L = LORE[id];
+    return Object.assign({ id, n: D.NPCS[id].name, role: seat.title,
+      lines: L ? L.greet.concat(L.chat).map(npName) : folkLines(seat.smell, temper),
+      warm: L && L.greetFav ? [L.greetFav.known, L.greetFav.grace] : undefined }, o);
+  };
+  // 沒有舊資料的人:姓名從舊版姓名表照代號挑(同一代號永遠同一個名字),避開禁用與重名
+  const used = new Set(Object.values(D.NPCS).map(n => n.name));
+  const hs = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.codePointAt(0), 16777619); return h >>> 0; };
+  const nameOf = (id, job, sex, kid) => {
+    const G = NM.GIVEN[job] || NM.GIVEN.drifter, pool = G[sex].concat(G.n);
+    for (let i = 0; ; i++) {
+      const giv = pool[hs(id + 'g' + i) % pool.length], n = kid ? '小' + giv : NM.SUR[hs(id + 's' + i) % NM.SUR.length] + giv;
+      if (!used.has(n) && !NM.BAN_FULL.includes(n) && !NM.BAN_IN.some(w => n.includes(w))) { used.add(n); return n; }
+    }
+  };
+  const folk = (id, role, job, sex, temper, o) => Object.assign({ id, n: nameOf(id, job, sex, o.look.kid), role, lines: folkLines(o.look.kid ? null : job, temper) }, o);
+  const dep = (id, seat, sex, temper, o) => folk(id, D.SEATS[seat].title, D.SEATS[seat].smell, sex, temper, o);
+  const GUARD = { head: 'helmet', hair: '#333', body: 'armor', cloth: '#5a4a3a' };
+  const L0 = { loot: [] };   // 身上的東西等 V2-E 再擺
+  const P = (lvl, per, gold, o) => Object.assign({ lvl, per, gold }, L0, o);
+
+  return [
+    // 七位有店或有職的:睡在自己店裡
+    old('np_qian', 0, P(2, 5, [60, 140], { look: { head: 'short', hair: '#2e2a38', skin: 0, body: 'tunic', cloth: '#2f4a6a', pants: '#2a2733' },
+      pos: [66, 11], bed: [72, 9], sleep: [22, 6], sched: [[6, 66, 11, 1], [19, 98, 18, 1]], shop: 'hy_market' })),
+    old('np_liu', 0, P(3, 6, [50, 120], { look: { head: 'bun', hair: '#3a2a22', skin: 0, body: 'dress', cloth: '#8a3a34' },
+      pos: [104, 15], bed: [105, 9], sleep: [1, 8], sched: [[8, 104, 15, 1]], shop: 'hy_inn', inn: 1 })),
+    old('np_baizhu', 0, P(3, 3, [40, 90], { look: { head: 'beard', hair: '#d7d2c8', skin: 3, body: 'robe', cloth: '#5d7a3a', trim: '#3f5a2a' },
+      pos: [66, 33], bed: [71, 32], sleep: [21, 5], sched: [[5, 66, 33, 1], [17, 70, 41, 1], [19, 66, 33, 1]], shop: 'hy_apoth' })),
+    old('np_shigan', 0, P(8, 3, [40, 110], { look: { head: 'beard', hair: '#2e2a28', skin: 2, body: 'apron', cloth: '#4a3a32' },
+      pos: [100, 25], bed: [105, 23], sleep: [22, 5], sched: [[5, 100, 25, 1]], shop: 'hy_smith', brave: 1 })),
+    old('np_zhou', 0, P(4, 5, [30, 80], { look: { head: 'hat', hair: '#888', skin: 1, body: 'robe', cloth: '#3d4a6a', trim: '#d9b45a', hat: '#2a2733' },
+      pos: [85, 12], bed: [89, 12], sleep: [22, 6], sched: [[7, 85, 12, 0], [12, 83, 26, 3], [14, 85, 12, 0], [18, 98, 18, 1]] })),
+    old('np_yabo', 0, P(3, 4, [5, 30], { look: { head: 'bald', hair: '#888', skin: 3, body: 'robe', cloth: '#6b5a4a', trim: '#8a7a5a' },
+      pos: [66, 22], bed: [63, 26], sleep: [21, 5], sched: [[5, 66, 22, 2]], priest: 1 })),
+    old('np_pijiang', 'quiet', P(4, 3, [20, 60], { look: { head: 'hat', hair: '#5b4636', skin: 1, body: 'apron', cloth: '#7a5a3a', hat: '#6b4424' },
+      pos: [77, 34], bed: [75, 37], sleep: [22, 6], sched: [[7, 77, 34, 1]], shop: 'hy_leather' })),
+    // 各店夥計、學徒與鎮衙書吏:住棚戶
+    dep('hy_star_dep', 'seat_hy_star_dep', 'm', 'stingy', P(2, 4, [10, 30], { look: { head: 'short', hair: '#333', skin: 1, body: 'tunic', cloth: '#3f5a7a' },
+      pos: [69, 14], bed: [88, 32], sleep: [22, 6], sched: [[7, 69, 14, 1], [19, 84, 27, 2]] })),
+    dep('hy_inn_dep', 'seat_hy_inn_dep', 'f', 'frank', P(2, 4, [10, 30], { look: { head: 'long', hair: '#2e2a28', skin: 0, body: 'apron', cloth: '#a8683f' },
+      pos: [98, 15], bed: [89, 32], sleep: [23, 7], sched: [[7, 98, 15, 2]] })),
+    dep('hy_apoth_dep', 'seat_hy_apoth_dep', 'm', 'timid', P(1, 3, [5, 20], { look: { head: 'short', hair: '#4a3a2a', skin: 3, body: 'tunic', cloth: '#6f8f4a' },
+      pos: [70, 41], bed: [91, 32], sleep: [21, 5], sched: [[6, 70, 41, 1], [9, 68, 36, 1], [17, 84, 22, 2]] })),
+    dep('hy_smith_dep', 'seat_hy_smith_dep', 'm', 'hot', P(4, 2, [5, 20], { look: { head: 'short', hair: '#2a2622', skin: 2, body: 'apron', cloth: '#5a4a42' },
+      pos: [98, 25], bed: [92, 32], sleep: [22, 5], sched: [[5, 98, 25, 1], [18, 98, 18, 1]], brave: 1 })),
+    dep('hy_clerk', 'seat_hy_clerk', 'm', 'alert', P(2, 6, [15, 40], { look: { head: 'hat', hair: '#2e2a38', skin: 0, body: 'robe', cloth: '#4a5a6a', trim: '#c9c2b0', hat: '#2a2733' },
+      pos: [87, 12], bed: [96, 32], sleep: [22, 6], sched: [[7, 87, 12, 0], [17, 81, 20, 1]] })),
+    // 街上的人
+    old('np_miner', 0, P(3, 3, [3, 15], { look: { head: 'bald', hair: '#aaa', skin: 2, body: 'tunic', cloth: '#5a5560', pants: '#3a3540' },
+      pos: [79, 25], bed: [97, 32], sleep: [21, 5], sched: [[6, 79, 25, 2], [18, 100, 18, 1]] })),
+    old('np_keeper', 'quiet', P(4, 4, [3, 15], { look: { head: 'hood', hair: '#555', skin: 3, body: 'robe', cloth: '#3a3a48', trim: '#55556a' },
+      pos: [84, 6], bed: [99, 32], sleep: [21, 4], sched: [[4, 84, 6, 2], [19, 97, 18, 1]] })),
+    // 差役:南門兩名站崗(不睡),兩名巡街(一日一夜),床在鎮衙
+    folk('guard_g1', '差役', 'soldier', 'm', 'alert', P(9, 5, [8, 30], { look: Object.assign({ skin: 0 }, GUARD), pos: [82, 42], sched: [[0, 82, 42, 0]], guard: 1, brave: 1 })),
+    folk('guard_g2', '差役', 'soldier', 'm', 'hot', P(9, 5, [8, 30], { look: Object.assign({ skin: 2 }, GUARD), pos: [85, 42], sched: [[0, 85, 42, 0]], guard: 1, brave: 1 })),
+    folk('guard_g3', '差役', 'soldier', 'm', 'frank', P(9, 6, [8, 30], { look: Object.assign({ skin: 1 }, GUARD), pos: [83, 26], bed: [78, 15], sleep: [22, 6], guard: 1, brave: 1,
+      sched: [[6, 83, 26, 4], [9, 68, 29, 3], [12, 100, 30, 3], [15, 80, 6, 3], [18, 84, 36, 3]] })),
+    folk('guard_g4', '差役', 'soldier', 'f', 'alert', P(9, 6, [8, 30], { look: Object.assign({ skin: 3 }, GUARD), pos: [84, 36], bed: [78, 17], sleep: [8, 16], guard: 1, brave: 1,
+      sched: [[2, 84, 36, 3], [5, 70, 30, 3], [16, 83, 26, 4], [20, 92, 15, 2], [23, 100, 30, 3]] })),
+    // 窯工與早市小攤(菜、魚、肉)
+    folk('kiln_w1', '窯工', 'miner', 'm', 'quiet', P(4, 2, [2, 12], { look: { head: 'short', hair: '#222', skin: 2, body: 'tunic', cloth: '#4a4650', pants: '#2a2733' },
+      pos: [70, 6], bed: [100, 32], sleep: [21, 5], sched: [[5, 70, 6, 2], [18, 86, 27, 2]] })),
+    folk('kiln_w2', '窯工', 'miner', 'm', 'hot', P(4, 2, [2, 12], { look: { head: 'bald', hair: '#444', skin: 1, body: 'tunic', cloth: '#5a4a42', pants: '#3a3540' },
+      pos: [90, 6], bed: [88, 38], sleep: [21, 5], sched: [[5, 90, 6, 2], [18, 100, 18, 1]] })),
+    folk('kiln_w3', '窯工', 'miner', 'f', 'mild', P(3, 3, [2, 12], { look: { head: 'bun', hair: '#2a2622', skin: 0, body: 'dress', cloth: '#5a5560' },
+      pos: [99, 6], bed: [99, 38], sleep: [21, 5], sched: [[5, 99, 6, 2], [17, 103, 36, 1]] })),
+    folk('stall_veg', '菜販', 'herb', 'f', 'mild', P(1, 4, [5, 20], { look: { head: 'long', hair: '#3a2a22', skin: 1, body: 'dress', cloth: '#7a8f4a' },
+      pos: [78, 22], bed: [89, 38], sleep: [21, 5], sched: [[5, 78, 22, 0], [10, 104, 36, 1]] })),
+    folk('stall_fish', '魚販', 'trader', 'm', 'stingy', P(2, 4, [5, 25], { look: { head: 'hat', hair: '#444', skin: 2, body: 'tunic', cloth: '#4a7a9a', hat: '#8a6a4a' },
+      pos: [80, 22], bed: [91, 38], sleep: [21, 5], sched: [[5, 80, 22, 0], [10, 84, 40, 2]] })),
+    folk('stall_meat', '屠戶', 'hunter', 'm', 'frank', P(5, 3, [5, 25], { look: { head: 'beard', hair: '#3a2a22', skin: 1, body: 'apron', cloth: '#8a5a4a' },
+      pos: [87, 22], bed: [92, 38], sleep: [21, 5], sched: [[5, 87, 22, 0], [10, 77, 40, 2]], brave: 1 })),
+    // 孩童
+    folk('kid_1', '孩子', 'miner', 'm', 'muddle', P(1, 1, [0, 3], { look: { head: 'short', hair: '#3a2a22', skin: 1, body: 'kid', cloth: '#a8683f', kid: 1 },
+      pos: [83, 26], bed: [96, 38], sleep: [20, 7], lively: 1, sched: [[7, 83, 26, 5], [12, 104, 36, 2], [17, 95, 36, 3]] })),
+    folk('kid_2', '孩子', 'miner', 'f', 'timid', P(1, 1, [0, 3], { look: { head: 'long', hair: '#2a2622', skin: 0, body: 'kid', cloth: '#7a6a9a', kid: 1 },
+      pos: [86, 25], bed: [97, 38], sleep: [20, 7], lively: 1, sched: [[8, 86, 25, 4], [13, 68, 30, 3], [17, 90, 36, 3]] }))
+  ];
+})();
 
 const ANIMALS = [
-  { id: 'cat', n: '煤球', role: '黑貓', spr: 'cat', fur: '#3a3a48', lvl: 1, pos: [6, 12], rad: 6, lines: ['喵。', '煤球瞇起眼睛,發出呼嚕聲。', '煤球用尾巴掃了你的腿一下。'] },
-  { id: 'dog', n: '阿福', role: '流浪狗', spr: 'dog', fur: '#c9955a', lvl: 3, pos: [23, 30], rad: 6, pet: 1, lines: ['汪!', '阿福搖著尾巴,盯著你的背包。', '阿福在你腳邊轉圈。'] },
-  { id: 'hen1', n: '母雞', role: '家禽', spr: 'hen', lvl: 1, pos: [12, 39], rad: 2, hen: 1, lines: ['咯咯。'] },
-  { id: 'hen2', n: '母雞', role: '家禽', spr: 'hen', lvl: 1, pos: [13, 41], rad: 2, hen: 1, lines: ['咯咯咯。'] },
-  { id: 'hen3', n: '母雞', role: '家禽', spr: 'hen', lvl: 1, pos: [12, 43], rad: 2, hen: 1, lines: ['咯。'] }
+  { id: 'cat', n: '花貓', role: '客棧的貓', spr: 'cat', fur: '#8a6a4a', lvl: 1, pos: [97, 19], rad: 4, lines: ['喵。', '花貓瞇起眼睛,尾巴掃過爐邊的灰。', '花貓舔了舔沾了煤灰的爪子。'] },
+  { id: 'dog', n: '黃狗', role: '野狗', spr: 'dog', fur: '#c9955a', lvl: 3, pos: [84, 27], rad: 6, pet: 1, lines: ['汪!', '黃狗搖著尾巴,盯著你的背包。', '黃狗在你腳邊轉圈。'] },
+  { id: 'hen1', n: '母雞', role: '家禽', spr: 'hen', lvl: 1, pos: [104, 36], rad: 2, hen: 1, lines: ['咯咯。'] },
+  { id: 'hen2', n: '母雞', role: '家禽', spr: 'hen', lvl: 1, pos: [105, 36], rad: 2, hen: 1, lines: ['咯咯咯。'] },
+  { id: 'hen3', n: '母雞', role: '家禽', spr: 'hen', lvl: 1, pos: [105, 40], rad: 2, hen: 1, lines: ['咯。'] }
 ];
 
+// 這一批只放灰脊狼(現有狼的畫法與行為);掉落物等物品代號換完再擺
 const MONSTERS = {
-  slime: { n: '史萊姆', spr: 'slime', lvl: 1, loot: [['jelly', .8]], gold: [0, 4], exp: 6 },
-  wolf: { n: '灰狼', spr: 'wolf', lvl: 4, loot: [['pelt', .7], ['bone', .4]], gold: [0, 0], exp: 16 },
-  bandit: { n: '盜賊', lvl: 5, loot: [['dagger', .4], ['bread', .5], ['pick', .3]], gold: [10, 40], exp: 22,
-    look: { head: 'hood', hair: '#333', skin: 1, body: 'tunic', cloth: '#5a3a3a', pants: '#3a2a2a', mask: 1 } },
-  boss: { n: '獨眼薩奇', lvl: 9, loot: [['isword', 1], ['heal', 1], ['necklace', .6]], gold: [80, 160], exp: 80,
-    look: { head: 'short', hair: '#2e2a38', skin: 2, body: 'armor', cloth: '#5a3a3a', patch: 1 } },
-  skel: { n: '遊蕩骸骨', lvl: 6, loot: [['bone', 1], ['ring', .25]], gold: [0, 20], exp: 28,
-    look: { head: 'skull', hair: '#333', skin: 0, body: 'bones', cloth: '#ddd' } }
+  wolf: { n: '灰脊狼', spr: 'wolf', lvl: 4, loot: [], gold: [0, 0], exp: 16 }
 };
-const MONSTER_SPAWNS = [
-  ['slime', 50, 20], ['slime', 52, 29], ['slime', 51, 34], ['slime', 53, 15], ['slime', 50, 41],
-  ['wolf', 62, 20], ['wolf', 67, 29], ['wolf', 61, 31],
-  ['bandit', 63, 8], ['bandit', 67, 10], ['boss', 65, 7],
-  ['skel', 63, 40], ['skel', 66, 39]
-];
+const MONSTER_SPAWNS = [['wolf', 8, 70], ['wolf', 13, 74], ['wolf', 19, 70], ['wolf', 24, 75], ['wolf', 5, 76]];
 
 const GENERIC = {
-  scared: ['別、別過來!守衛——!', '救命啊!', '離我遠一點!'],
+  scared: ['別、別過來!差爺——!', '救命啊!', '離我遠一點!'],
   disgust: ['……我跟你這種人沒什麼好說的。', '鎮上的人都在傳你的事。走開。'],
   woke: ['嗯……?大半夜的做什麼啦……', '呼啊……有什麼事不能明天說嗎?'],
   thief: ['有小偷!', '抓賊啊!', '你的手在摸哪裡!'],
-  murder: ['殺人啦!', '守衛!快來人啊!'],
-  guardChase: ['站住!', '以霧鈴鎮之名,束手就擒!', '別想跑!']
+  murder: ['殺人啦!', '差爺!快來人啊!'],
+  guardChase: ['站住!', '奉鎮衙之命,束手就擒!', '別想跑!']
 };
 const EPITAPHS = [
   '「這裡躺著老麵包師。他的麵包比這塊石頭還硬。」', '「我早就說過我不舒服。」', '「欠酒館的帳,來世再還。」',

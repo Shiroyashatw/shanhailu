@@ -2,7 +2,7 @@
 /* 遊戲狀態、回合、AI、犯罪與戰鬥 */
 let S = null, P = null;
 const SAVE_KEY = 'shanhailu2.save.v1';
-const UI = { log() {}, float() {}, emote() {}, anim() {}, bump() {}, flash() {}, refresh() {}, interact() {}, lockPrompt() {}, arrest() {}, death() {}, container() {}, board() {}, choice() {}, info() {}, stopAuto() {} };
+const UI = { log() {}, float() {}, emote() {}, anim() {}, bump() {}, flash() {}, refresh() {}, interact() {}, lockPrompt() {}, arrest() {}, death() {}, container() {}, choice() {}, info() {}, stopAuto() {} };
 const DEF = {}; NPCS.forEach(d => DEF[d.id] = d); ANIMALS.forEach(d => DEF[d.id] = d);
 const rnd = Math.random;
 const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1));
@@ -30,21 +30,21 @@ function mkNpc(d) { const mhp = 10 + d.lvl * 6; return { id: d.id, k: 'npc', def
 function mkAni(d) { const mhp = 6 + d.lvl * 4; return { id: d.id, k: 'ani', def: d.id, x: d.pos[0], y: d.pos[1], hp: mhp, mhp, lvl: d.lvl, gold: 0, inv: d.hen ? [{ id: 'egg', n: 1 }] : [], aff: 0, st: 'n', anger: 0, fx: 1 }; }
 function mkMon(type, x, y, i) { const m = MONSTERS[type], mhp = 8 + m.lvl * 6; return { id: 'm' + i, k: 'mon', mon: type, x, y, hx: x, hy: y, hp: mhp, mhp, lvl: m.lvl, gold: ri(m.gold[0], m.gold[1]), inv: rollLoot(m.loot), st: 'h', fx: 1 }; }
 function newGame() {
-  S = { v: 1, t: 480, turn: 0, uid: 1, player: { id: 'player', x: START_POS[0], y: START_POS[1], hp: 36, sat: 80, gold: 60, karma: 0, bounty: 0, wanted: 0, resist: 0, lvl: 1, exp: 0, skills: {}, inv: [{ id: 'bread', n: 2 }, { id: 'pick', n: 1 }, { id: 'blade_rust', n: 1 }], weapon: 'blade_rust', armor: null, shadow: 0, room: 0, stance: 0, fx: 1, tres: 0 },
-    ents: [], doors: {}, cont: {}, plants: {}, gitems: [], quests: { offers: [], active: [], done: 0 }, log: [], flags: {}, stats: { stolen: 0, kills: 0, caught: 0 }, shops: {}, over: null, arrest: null };
+  S = { v: 2, t: 480, turn: 0, uid: 1, player: { id: 'player', x: START_POS[0], y: START_POS[1], hp: 36, sat: 80, gold: 60, karma: 0, bounty: 0, wanted: 0, resist: 0, lvl: 1, exp: 0, skills: {}, inv: [{ id: 'bread', n: 2 }, { id: 'pick', n: 1 }, { id: 'blade_rust', n: 1 }], weapon: 'blade_rust', armor: null, shadow: 0, room: 0, stance: 0, fx: 1, tres: 0 },
+    ents: [], doors: {}, cont: {}, plants: {}, gitems: [], log: [], flags: {}, stats: { stolen: 0, kills: 0, caught: 0 }, shops: {}, over: null, arrest: null };
   P = S.player;
   for (const k in SKILLS) P.skills[k] = { l: 1, x: 0 };
   NPCS.forEach(d => S.ents.push(mkNpc(d))); ANIMALS.forEach(d => S.ents.push(mkAni(d)));
   MONSTER_SPAWNS.forEach((m, i) => S.ents.push(mkMon(m[0], m[1], m[2], i)));
   for (const k in CONT_INIT) { const c = CONT_INIT[k]; S.cont[k] = { items: c.items.map(([id, n]) => ({ id, n: Array.isArray(n) ? ri(n[0], n[1]) : n })), lock: c.lock, lock0: c.lock, z: c.z, free: c.free || 0, holy: c.holy || 0, evid: c.evid || 0 }; }
   S.gitems = GITEM_INIT.map(g => ({ x: g.x, y: g.y, id: g.id, n: g.n, z: g.z }));
-  restock(); newOffers();
-  log('你背著行囊,來到了霧鈴鎮。', 'sys');
+  restock();
+  log(`你背著行囊,來到了${TOWN_NAME}。`, 'sys');
   log('口袋裡只有 60 兩銀子。在這裡要當好人還是壞人,由你決定。', 'sys');
 }
 function serialize() { return JSON.stringify(S, (k, v) => k[0] === '_' ? undefined : v); }
 function save() { try { localStorage.setItem(SAVE_KEY, serialize()); } catch (e) { /* 無法儲存時照常遊玩 */ } }
-function loadState(o) { try { if (typeof o === 'string') o = JSON.parse(o); if (!o || o.v !== 1 || !o.player || !o.ents) return false; S = o; P = S.player; return true; } catch (e) { return false; } }
+function loadState(o) { try { if (typeof o === 'string') o = JSON.parse(o); if (!o || o.v !== 2 || !o.player || !o.ents) return false; S = o; P = S.player; return true; } catch (e) { return false; } }
 function restock() { for (const id in SHOPS) S.shops[id] = SHOPS[id].stock.map(([i, n]) => ({ id: i, n })); }
 
 /* ---------- 背包 ---------- */
@@ -76,7 +76,7 @@ function passable(x, y, e) {
   if (o === O.BED && e && e._bed === k) return true;
   return !ODEF[o].b;
 }
-function passMon(x, y, e) { return x >= 48 && passable(x, y, e); }
+function passMon(x, y, e) { return !inTown(x, y) && passable(x, y, e); }
 function lockFor(k) {
   const d = DOORS[k]; if (!d) return 0; const ds = S.doors[k]; if (ds && ds.p) return 0;
   if (d.inner) { if (P.y < ((k / MW) | 0)) return 0; } else if (ZN[K(P.x, P.y)] === d.b && GR[K(P.x, P.y)] !== G.FIELD) return 0;
@@ -182,8 +182,6 @@ function killEnt(e, by) {
   S.stats.kills++;
   if (e.k === 'mon') {
     gainExp(MONSTERS[e.mon].exp);
-    for (const q of S.quests.active) if (q.t === 'hunt' && q.mon === e.mon && q.p < q.n) { q.p++; if (q.p >= q.n) log(`委託「${q.title}」達成了,回告示板領賞吧。`, 'good'); }
-    if (e.mon === 'boss') { S.flags.bossDead = 1; log('獨眼薩奇死了。葛雷隊長會想知道這件事。', 'good'); }
   } else if (e.k === 'npc') { gainExp(5 + e.lvl * 4); if (!wasFollow) crime('murder', { dead: e }); }
   else { crime('animal', {}); }
 }
@@ -194,7 +192,6 @@ function provoke(e) {
   if (e.k === 'ani') { e.st = 'f'; e.anger = 20; crime('animal', {}); return; }
   if (d.guard || d.brave) { e.st = 'h'; e.anger = 60; } else { e.st = 'f'; e.anger = 40; }
   crime('assault', { victim: e });
-  if (e.def === 'oren') { const g = S.ents.find(x => x.def === 'g4' && !x.dead); if (g) { g.st = 'h'; g.anger = 60; } }
 }
 function playerAttack(e) {
   const hostile = isHostile(e);
@@ -209,12 +206,12 @@ function confiscate() {
   let n = 0; const c = S.cont[EVID_KEY];
   for (let i = P.inv.length - 1; i >= 0; i--) { const it = P.inv[i]; if (it.st) { n += it.n; const f = c.items.find(x => x.id === it.id && x.st); if (f) f.n += it.n; else c.items.push({ id: it.id, n: it.n, st: 1 }); P.inv.splice(i, 1); } }
   if (P.weapon && !countItem(P.weapon)) P.weapon = null; if (P.armor && !countItem(P.armor)) P.armor = null;
-  if (n) log(`守衛沒收了你身上的 ${n} 件贓物,鎖進了衛兵所的證物箱。`, 'bad');
+  if (n) log(`守衛沒收了你身上的 ${n} 件贓物,鎖進了鎮衙的證物箱。`, 'bad');
 }
 function revive() {
   const o = S.over; S.over = null; const next8 = (Math.floor((S.t - 480) / 1440) + 1) * 1440 + 480;
-  if (o && o.wanted) { confiscate(); clearWanted(); P.karma = Math.max(P.karma, -35); P.x = JAIL_POS[0]; P.y = JAIL_POS[1]; log('你在衛兵所的牢房裡醒來。罪已經抵了,贓物也沒了。', 'sys'); }
-  else { const lost = Math.floor(P.gold / 2); P.gold -= lost; calmTown(); P.x = TEMPLE_POS[0]; P.y = TEMPLE_POS[1]; log(`你在神殿醒來。薇絲救了你,並「代為保管」了 ${lost} 兩銀子。`, 'sys'); }
+  if (o && o.wanted) { confiscate(); clearWanted(); P.karma = Math.max(P.karma, -35); P.x = JAIL_POS[0]; P.y = JAIL_POS[1]; log('你在鎮衙的牢房裡醒來。罪已經抵了,贓物也沒了。', 'sys'); }
+  else { const lost = Math.floor(P.gold / 2); P.gold -= lost; calmTown(); P.x = TEMPLE_POS[0]; P.y = TEMPLE_POS[1]; log(`你在${regionName(P.x, P.y)}醒來。${NPCS.find(d => d.priest).n}救了你,並「代為保管」了 ${lost} 兩銀子。`, 'sys'); }
   P.hp = maxHp(); P.sat = Math.max(P.sat, 45); P._away = 1;
   while (S.t < next8) { S.t += 2; for (const e of S.ents) if (!e.dead) npcTurn(e); if (S.t % 1440 === 360) dawn(); }
   P._away = 0; for (const e of S.ents) if (e.k === 'mon' && !e.dead) { e.x = e.hx; e.y = e.hy; }
@@ -287,7 +284,7 @@ function stealAttempt(e, idx) {
         if (e.st === 's') { e.st = 'n'; e.awake = S.t + 120; }
         e.aff = Math.max(-100, e.aff - 30); const d = DEF[e.def];
         log(`${eName(e)}抓住了你伸進口袋的手!`, 'bad');
-        if (d.fence) { e.st = 'h'; e.anger = 40; log('灰鼠:「偷到我頭上來了?」', 'npc'); }
+        if (d.fence) { e.st = 'h'; e.anger = 40; log(`${d.n}:「偷到我頭上來了?」`, 'npc'); }
         else { if (d.guard || d.brave) { e.st = 'h'; e.anger = 40; } else { e.st = 'f'; e.anger = 30; } crime('pick', { value: it ? ITEMS[it.id].v : 20, seenBy: [e] }); }
       }
       res = 'caught';
@@ -345,8 +342,9 @@ function takeFrom(k, i) {
 }
 function putInto(k, idx) { const c = S.cont[k], it = P.inv[idx]; if (!it || ITEMS[it.id].t === 'quest') return; const f = c.items.find(x => x.id === it.id && !!x.st === !!it.st); if (f) f.n += 1; else c.items.push(it.st ? { id: it.id, n: 1, st: 1 } : { id: it.id, n: 1 }); removeItem(idx, 1); UI.refresh(); }
 function useBed(k) {
-  if (k === K(32, 14) && P.room > S.t) { sleepUntilMorning(); return; }
-  log(k === K(32, 14) ? '這是睡鈴亭的客房床位。先找朵莉付房錢吧。' : '這是別人的床。');
+  const room = k === K(ROOM_BED[0], ROOM_BED[1]);
+  if (room && P.room > S.t) { sleepUntilMorning(); return; }
+  log(room ? `這是${BLD[BIDX.hy_inn].n}的客房床位。先找${NPCS.find(d => d.inn).n}付房錢吧。` : '這是別人的床。');
 }
 function sleepUntilMorning() {
   const h = hour(); let mins = (h >= 18 || h < 6) ? ((24 + 6 - h) % 24) * 60 - (S.t % 60) : 480; if (mins <= 0) mins = 480;
@@ -358,7 +356,7 @@ function interactObj(x, y) {
   switch (o) {
     case O.CHEST: case O.CABINET: { const c = S.cont[k]; if (!c) { log('裡面是空的。'); return; } if (c.lock > 0) UI.lockPrompt('cont', k, c.lock); else UI.container(k); return; }
     case O.BED: return useBed(k);
-    case O.BOARD: return UI.board();
+    case O.BOARD: return UI.info(ODEF[o].n, '榜上目前沒有委託。');
     case O.FOUNTAIN: case O.BLOCK:
       return UI.choice('噴水池', '池底閃著許願的人丟下的碎銀。', [
         ['擲入 1 兩銀子許願', () => { if (P.gold < 1) return log('你連一文錢都沒有。'); P.gold--; if (rnd() < .25) { P.hp = Math.min(maxHp(), P.hp + 6); log('銀子沉入池底。你覺得精神一振。', 'good'); } else log('銀子沉入池底。什麼也沒發生,但心情不錯。'); endTurn(); }],
@@ -431,7 +429,7 @@ function tickPlayer(o) {
   if (P.shadow > 0) { P.shadow--; if (P.shadow === 0) log('影行藥水的效果消失了。'); }
 }
 function dawn() {
-  restock(); S.doors = {}; newOffers();
+  restock(); S.doors = {};
   for (const k in S.cont) { const c = S.cont[k]; if (c.lock0) c.lock = c.lock0; }
   for (const e of S.ents) {
     if (e.k === 'npc' && !e.dead && e.gold < 20) e.gold += ri(5, 25);
@@ -440,12 +438,12 @@ function dawn() {
     const need = e.k === 'npc' ? (DEF[e.def].guard ? 1440 : 2880) : 1200;
     if (S.t - e.deadT < need) continue;
     e.dead = 0; e.hp = e.mhp; e.anger = 0; e._path = null;
-    if (e.k === 'mon') { const m = MONSTERS[e.mon]; e.x = e.hx; e.y = e.hy; e.inv = rollLoot(m.loot); e.gold = ri(m.gold[0], m.gold[1]); e.st = 'h'; if (e.mon === 'boss') { e.dead = 1; e.deadT = S.t + 1e9; } }
+    if (e.k === 'mon') { const m = MONSTERS[e.mon]; e.x = e.hx; e.y = e.hy; e.inv = rollLoot(m.loot); e.gold = ri(m.gold[0], m.gold[1]); e.st = 'h'; }
     else { const d = DEF[e.def]; e.x = d.pos[0]; e.y = d.pos[1]; e.st = 'n'; if (e.k === 'npc') { e.inv = rollLoot(d.loot); e.gold = ri(d.gold[0], d.gold[1]); e.aff = Math.min(e.aff, -50); } }
     if ((P.x === e.x && P.y === e.y) || S.ents.some(x => x !== e && !x.dead && x.x === e.x && x.y === e.y)) { e.dead = 1; }
   }
   for (const k in S.plants) if (S.plants[k] <= S.t) delete S.plants[k];
-  if (!P._away) log(`第 ${day()} 天。晨鈴響起,霧鈴鎮醒了過來。`, 'sys');
+  if (!P._away) log(`第 ${day()} 天。天亮了,${TOWN_NAME}的窯火又旺了起來。`, 'sys');
 }
 
 /* ---------- NPC AI ---------- */
@@ -492,7 +490,7 @@ function monTurn(e) {
   const dh = Math.abs(e.x - e.hx) + Math.abs(e.y - e.hy);
   let tgt = null, td = 99;
   if (!P._away) {
-    const dp = mdist(e, P); if (dp <= 6 && P.x >= 48 && los(e.x, e.y, P.x, P.y)) { tgt = P; td = dp; }
+    const dp = mdist(e, P); if (dp <= 6 && !inTown(P.x, P.y) && los(e.x, e.y, P.x, P.y)) { tgt = P; td = dp; }
     for (const o of S.ents) { if (o.dead || !o.follow) continue; const dd = mdist(e, o); if (dd < td && dd <= 4) { tgt = o; td = dd; } }
   }
   if (tgt && dh <= 12) { if (td === 1) attack(e, tgt); else stepTo(e, tgt.x, tgt.y); return; }
@@ -510,7 +508,7 @@ function followTurn(e) {
 }
 
 /* ---------- 對話與服務 ---------- */
-const AFF_GIFT = { marlen: ['bread', 2], hogan: ['offblade', 1], dori: ['ration', 2], weiss: ['pot_hp', 1], korin: ['pot_hp', 2], oren: ['ring', 1], grey: ['leather', 1], lily: ['amulet', 1], anpo: ['bread', 3], rat: ['shadow', 1], aro: ['ration', 3], buck: ['egg', 4], theo: ['amulet', 1] };
+const AFF_GIFT = {};   // 回禮等 V2-E 照舊版物品代號再擺
 function talkLine(e) {
   const d = DEF[e.def];
   if (e.k === 'ani') return pick(d.lines);
@@ -558,49 +556,22 @@ function sell(e, idx) {
   removeItem(idx, 1); UI.refresh();
 }
 function rentRoom(e) {
-  if (P.wanted) return log('朵莉:「守衛正在找你,我可不敢收留。」', 'npc');
-  if (P.gold < 30) return log('朵莉:「三十兩,少一文都不行。」', 'npc');
+  if (P.wanted) return log(`${eName(e)}:「差役正在找你,我可不敢收留。」`, 'npc');
+  if (P.gold < 30) return log(`${eName(e)}:「三十兩,少一文都不行。」`, 'npc');
   P.gold -= 30; e.gold += 30; P.room = S.t + 1440; P.x = ROOM_POS[0]; P.y = ROOM_POS[1];
   log('你付了 30 兩,走進客房倒頭就睡。', 'sys'); sleepUntilMorning();
 }
-function priestHeal(e) { if (P.hp >= maxHp()) return log('薇絲:「你看起來很健康。」', 'npc'); if (P.gold < 40) return log('薇絲:「治療需要 40 兩的奉獻……抱歉。」', 'npc'); P.gold -= 40; P.hp = maxHp(); log('薇絲低聲祈禱,你的傷口癒合了。', 'good'); endTurn(10); }
+function priestHeal(e) { if (P.hp >= maxHp()) return log(`${eName(e)}:「你看起來很健康。」`, 'npc'); if (P.gold < 40) return log(`${eName(e)}:「治療需要 40 兩的香油錢……抱歉。」`, 'npc'); P.gold -= 40; P.hp = maxHp(); log(`${eName(e)}在神案前替你上藥,你的傷口癒合了。`, 'good'); endTurn(10); }
 function donate(e) { if (P.gold < 100) return log('你沒有 100 兩可以奉獻。'); P.gold -= 100; addKarma(5); e.aff = Math.min(100, e.aff + 5); log('你奉獻了 100 兩。鎮上的人會記得這件事。', 'good'); affReward(e); UI.refresh(); }
-function hireMerc(e) { if (e.follow) return; if (P.gold < 200) return log('卡珊:「兩百兩。沒錢免談。」', 'npc'); P.gold -= 200; e.gold += 200; e.follow = 1; e.mercUntil = S.t + 4320; e.st = 'n'; log('卡珊收下銀子:「三天。走吧。」', 'good'); UI.refresh(); }
+function hireMerc(e) { if (e.follow) return; if (P.gold < 200) return log(`${eName(e)}:「兩百兩。沒錢免談。」`, 'npc'); P.gold -= 200; e.gold += 200; e.follow = 1; e.mercUntil = S.t + 4320; e.st = 'n'; log(`${eName(e)}收下銀子:「三天。走吧。」`, 'good'); UI.refresh(); }
 function alms(e) {
   if (P.gold < 10) return log('你自己也沒幾個錢。'); P.gold -= 10; e.gold += 10; e.aff = Math.min(100, e.aff + 4);
   if (S.flags.almsDay !== day()) { S.flags.almsDay = day(); S.flags.alms = 0; }
   if (S.flags.alms < 3) { S.flags.alms++; addKarma(1); }
-  log('老蘇:「好心人會有好報的……」', 'npc'); affReward(e); UI.refresh();
+  log(`${eName(e)}:「好心人會有好報的……」`, 'npc'); affReward(e); UI.refresh();
 }
-function song(e) { if (P.gold < 5) return log('萊爾:「沒有銀子,就沒有歌。」', 'npc'); P.gold -= 5; e.gold += 5; e.aff = Math.min(100, e.aff + 1); log(`萊爾撥動琴弦:${pick(SONGS)}`, 'npc'); P.hp = Math.min(maxHp(), P.hp + 3); endTurn(10); }
+function song(e) { if (P.gold < 5) return log(`${eName(e)}:「沒有銀子,就沒有歌。」`, 'npc'); P.gold -= 5; e.gold += 5; e.aff = Math.min(100, e.aff + 1); log(`${eName(e)}撥動琴弦:${pick(SONGS)}`, 'npc'); P.hp = Math.min(maxHp(), P.hp + 3); endTurn(10); }
 function wakeUp(e) { e.st = 'n'; e.awake = S.t + 90; e.aff = Math.max(-100, e.aff - 3); log(`${eName(e)}:「${pick(GENERIC.woke)}」`, 'npc'); endTurn(); }
-
-/* ---------- 委託 ---------- */
-const QGEN = [
-  () => ({ t: 'hunt', mon: 'slime', n: 3, r: 60, title: '清除史萊姆', desc: '東郊草原的史萊姆又氾濫了。消滅 3 隻。' }),
-  () => ({ t: 'hunt', mon: 'wolf', n: 2, r: 130, title: '驅逐狼群', desc: '過橋後的森林有灰狼傷人。獵殺 2 隻。' }),
-  () => ({ t: 'hunt', mon: 'skel', n: 1, r: 150, title: '遺跡的骸骨', desc: '東南方的古老遺跡有骸骨遊蕩。消滅 1 具。' }),
-  () => ({ t: 'hunt', mon: 'bandit', n: 2, r: 160, title: '掃蕩盜賊', desc: '森林北邊的營地窩藏盜賊。解決 2 人。' }),
-  () => ({ t: 'gather', item: 'herb', n: 4, to: 'korin', r: 55, title: '藥草短缺', desc: '藥師柯苓需要 4 株藥草。' }),
-  () => ({ t: 'gather', item: 'mushroom', n: 3, to: 'dori', r: 50, title: '蘑菇濃湯', desc: '睡鈴亭的朵莉要 3 朵蘑菇煮湯。' }),
-  () => ({ t: 'gather', item: 'jelly', n: 3, to: 'korin', r: 65, title: '凝膠收購', desc: '柯苓收購 3 份史萊姆凝膠。' }),
-  () => ({ t: 'gather', item: 'pelt', n: 1, to: 'hogan', r: 75, title: '一張好皮', desc: '老霍要 1 張狼皮包劍柄。' }),
-  () => { const to = pick(['anpo', 'buck', 'aro', 'mort', 'theo', 'dori', 'weiss']); return { t: 'deliver', to, r: 40, title: '代送包裹', desc: `把包裹親手交給${DEF[to].n}。` }; }
-];
-function newOffers() { S.quests.offers = QGEN.slice().sort(() => rnd() - .5).slice(0, 3).map(f => { const q = f(); q.id = S.uid++; return q; }); }
-function acceptQuest(i) {
-  if (S.quests.active.length >= 4) return log('你手上的委託太多了,先完成幾件吧。');
-  const q = S.quests.offers.splice(i, 1)[0]; if (!q) return; q.p = 0; S.quests.active.push(q); if (q.t === 'deliver') addItem('parcel', 1);
-  log(`接下委託:「${q.title}」`, 'good'); UI.refresh();
-}
-function questReward(q) { P.gold += q.r; addKarma(2); gainExp(15 + (q.r / 10 | 0)); S.quests.done++; S.quests.active = S.quests.active.filter(x => x !== q); log(`完成委託「${q.title}」!獲得 ${q.r} 金幣。`, 'good'); UI.refresh(); }
-function questsFor(e) { return S.quests.active.filter(q => (q.t === 'gather' || q.t === 'deliver') && q.to === e.def); }
-function turnIn(e, q) {
-  if (q.t === 'gather') { if (countItem(q.item) < q.n) return log(`${eName(e)}:「數量還不夠呢。要 ${q.n} 個。」`, 'npc'); takeItems(q.item, q.n); }
-  else { if (!countItem('parcel')) { S.quests.active = S.quests.active.filter(x => x !== q); return log('包裹不見了……這件委託失敗了。', 'bad'); } takeItems('parcel', 1); }
-  e.aff = Math.min(100, e.aff + 8); log(`${eName(e)}:「太好了,謝謝你!」`, 'npc'); questReward(q); affReward(e);
-}
-function abandonQuest(q) { S.quests.active = S.quests.active.filter(x => x !== q); if (q.t === 'deliver') takeItems('parcel', 1); log(`你放棄了委託「${q.title}」。`); UI.refresh(); }
 
 /* ---------- 逮捕 ---------- */
 function jailHours() { return clamp(Math.ceil(P.bounty / 40), 6, 48); }
@@ -626,22 +597,4 @@ function surrender() {
   const g = S.ents.find(e => !e.dead && e.k === 'npc' && DEF[e.def].guard && mdist(e, P) <= 4);
   if (!g) return log('附近沒有守衛可以投降。');
   P.resist = 0; S.arrest = g.id; UI.arrest(g, true);
-}
-/* ---------- 特殊委託 ---------- */
-function fenceJob() {
-  const f = S.flags;
-  if (!f.crest) { f.crest = 1; log('灰鼠:「男爵府臥室的箱子裡有一枚家徽。帶來給我,六百金幣。門和箱子都上了好鎖,自己想辦法。」', 'npc'); }
-  else if (f.crest === 1) {
-    if (!countItem('crest')) return log('灰鼠:「家徽呢?空手來就別浪費我的時間。」', 'npc');
-    takeItems('crest', 1); P.gold += 600; f.crest = 2; addKarma(-5); gainSkill('barter', 10); gainExp(60);
-    log('灰鼠對著燭光端詳家徽,笑了:「合作愉快。」你拿到了 600 金幣。', 'good');
-  }
-  UI.refresh();
-}
-function captainJob() {
-  const f = S.flags;
-  if (f.bossDead && f.boss !== 2) { f.boss = 2; P.gold += 400; addKarma(10); gainExp(60); log('葛雷隊長:「薩奇死了?……幹得好。這是四百金幣的賞金。」', 'good'); }
-  else if (!f.boss) { f.boss = 1; log('葛雷隊長:「森林北邊的盜賊頭子獨眼薩奇,賞金四百金幣。過了橋沿小路往北走。別一個人去送死。」', 'npc'); }
-  else if (f.boss === 1) log('葛雷隊長:「薩奇還活著。等你提著好消息回來。」', 'npc');
-  UI.refresh();
 }

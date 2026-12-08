@@ -30,12 +30,6 @@ const ITEMS = (() => {
     wheat: { n: '麥穗', t: 'material', v: 1, w: 0, ic: 'wheat' },
     mush_stone: { n: '石菇', t: 'food', v: 3, w: 1, sat: 6, ic: 'mush_stone' } // 代號與名稱照舊版 craft_data.js（第二版未載入）
   });
-  // 待刪：霧鈴鎮舊代號別名，只給 people.js／world.js／委託段落與舊存檔用，V2-B 合併後刪
-  const OLD = { apple: 'bread', cheese: 'bread', stew: 'ration', fish: 'ration', ale: 'tea', mushroom: 'mush_stone', heal: 'pot_hp',
-    dagger: 'offblade', ssword: 'blade_short', isword: 'saber', club: 'blade_rust', halberd: 'spear', chain: 'mail',
-    necklace: 'jade', gem: 'ring_jade', candle: 'jade', book: 'amulet', perfume: 'amulet', watch: 'ring_jade', crest: 'jade',
-    herb: 'herb_zx', jelly: 'leech_gland', pelt: 'hide', flower: 'leaf_qx', bone: 'meat' };
-  for (const k in OLD) out[k] = out[OLD[k]];
   return out;
 })();
 const TYPE_NAME = { food: '食物', potion: '藥水', drug: '藥品', weapon: '武器', armor: '防具', gear: '裝備', tool: '工具', valuable: '飾品', material: '素材', goods: '貨物', scroll: '殘卷', quest: '任務', gold: '錢' };
@@ -48,5 +42,3 @@ for (const id of ['hy_market', 'hy_apoth', 'hy_smith', 'hy_leather', 'hy_inn']) 
 }
 SHOPS.hy_inn.stock.push(['wood', 10]); // 舊版客棧賣柴（SHL_DATA.CAMP.INN_WOOD），不在 stock 表裡
 SHOPS.fence = { n: '黑市', stock: [['pick', 6], ['shadow', 3], ['offblade', 1], ['pot_hp', 2]], fence: 1 };
-// 待刪：霧鈴鎮舊店鍵別名（people.js 的 shop 欄位用），V2-B 合併後刪
-Object.assign(SHOPS, { general: SHOPS.hy_market, smith: SHOPS.hy_smith, inn: SHOPS.hy_inn, herbs: SHOPS.hy_apoth, flowers: SHOPS.hy_market });

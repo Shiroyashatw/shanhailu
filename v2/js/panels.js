@@ -84,9 +84,6 @@ function interactPanel(e, line) {
         if (d.merc && e.follow) add('dismiss', '解除合約');
         if (d.beggar) add('alms', '施捨', '10 兩');
         if (d.bard) add('song', '點一首歌', '5 兩');
-        if (d.fence && S.flags.crest !== 2) add('fjob', S.flags.crest ? '交付奧倫家徽' : '打聽大買賣', '', 'crime');
-        if (d.captain && S.flags.boss !== 2) add('cjob', S.flags.bossDead ? '回報:薩奇已死' : S.flags.boss ? '關於懸賞' : '詢問懸賞');
-        for (const q of questsFor(e)) add('turnin', `交付委託「${esc(q.title)}」`, '', '', q.id);
         if (adj) add('gift', '送禮');
         if (adj && !e.follow) add('steal', '扒竊', '', 'crime');
       }
@@ -101,8 +98,6 @@ function interactPanel(e, line) {
       room() { closePanel(); rentRoom(e); },
       heal() { priestHeal(e); this.line = lastLog(); }, donate() { donate(e); this.line = lastLog(); },
       hire() { hireMerc(e); this.line = lastLog(); }, alms() { alms(e); this.line = lastLog(); }, song() { song(e); this.line = lastLog(); },
-      fjob() { fenceJob(); this.line = lastLog(); }, cjob() { captainJob(); this.line = lastLog(); },
-      turnin(id) { const q = S.quests.active.find(x => x.id === +id); if (q) { turnIn(e, q); this.line = lastLog(); } },
       gift() { giftPanel(e); }, steal() { stealPanel(e); },
       wake() { wakeUp(e); this.line = lastLog(); },
       pet() { e.aff = Math.min(100, e.aff + 1); UI.emote(e, '♥'); this.line = d.hen ? '母雞蓬起羽毛,咯了一聲。' : pick(d.lines); },
@@ -121,7 +116,7 @@ function tradePanel(e) {
       const st = S.shops[d.shop];
       const left = st.length ? st.map((s, i) => itemRow(s, buyPrice(e, s.id) + ' 兩', 'buy', i)).join('') : '<div class="empty">賣完了,明天再來。</div>';
       const right = P.inv.filter(it => ITEMS[it.id].t !== 'quest').length ? P.inv.map((it, i) => ITEMS[it.id].t === 'quest' ? '' : itemRow(it, it.st && !d.fence ? '不收' : sellPrice(e, it) + ' 兩', 'sell', i)).join('') : '<div class="empty">你沒有可以賣的東西。</div>';
-      return { title: `${sh.n}<small>你的銀兩 ${P.gold}</small>`, cls: 'wide', body: `<div class="cols"><div><h3>${esc(d.n)}的貨(點一下買進)</h3><div class="list">${left}</div></div><div><h3>你的物品(點一下賣出)</h3><div class="list">${right}</div></div></div><p class="note">${d.fence ? '灰鼠什麼都收,贓物照價打七折。' : '正當商人不收贓物。交涉技能越高,價格越好。'}</p><div class="opts">${optHTML({ act: 'back', label: '返回' })}</div>` };
+      return { title: `${sh.n}<small>你的銀兩 ${P.gold}</small>`, cls: 'wide', body: `<div class="cols"><div><h3>${esc(d.n)}的貨(點一下買進)</h3><div class="list">${left}</div></div><div><h3>你的物品(點一下賣出)</h3><div class="list">${right}</div></div></div><p class="note">${d.fence ? esc(d.n) + '什麼都收,贓物照價打七折。' : '正當商人不收贓物。交涉技能越高,價格越好。'}</p><div class="opts">${optHTML({ act: 'back', label: '返回' })}</div>` };
     },
     on: { buy(i) { buy(e, +i); }, sell(i) { sell(e, +i); }, back() { interactPanel(e, '還需要什麼嗎?'); } } });
 }
@@ -150,7 +145,7 @@ function containerPanel(k) {
     render() {
       const left = c.items.length ? c.items.map((it, i) => it.id === 'gold' ? `<button class="it" type="button" data-act="take" data-arg="${i}"><img src="${itemIconURL('gold')}" alt=""><span>銀兩</span><span class="q">×${it.n}</span><span class="p"></span></button>` : itemRow(it, '', 'take', i)).join('') : '<div class="empty">空的。</div>';
       const right = P.inv.map((it, i) => ITEMS[it.id].t === 'quest' ? '' : itemRow(it, '', 'put', i)).join('') || '<div class="empty">背包是空的。</div>';
-      const note = c.free ? '<p class="note ok">這是你的客房櫃子。放在這裡的東西不會被沒收。</p>' : owned ? `<p class="note warn">這是別人的東西。拿走時被看見就是偷竊${c.holy ? ',而且這是神殿的奉獻箱' : ''}。</p>` : '<p class="note">無主之物,儘管拿。</p>';
+      const note = c.free ? '<p class="note ok">這是你的客房櫃子。放在這裡的東西不會被沒收。</p>' : owned ? `<p class="note warn">這是別人的東西。拿走時被看見就是偷竊${c.holy ? ',而且這是廟裡的香油箱' : ''}。</p>` : '<p class="note">無主之物,儘管拿。</p>';
       return { title: ODEF[OB[k]].n, cls: 'wide', body: `${note}<div class="cols"><div><h3>裡面(點一下拿走)</h3><div class="list">${left}</div></div><div><h3>你的背包(點一下放入)</h3><div class="list">${right}</div></div></div><div class="opts">${optHTML({ act: 'close', label: '關上' })}</div>` };
     },
     on: { take(i) { takeFrom(k, +i); }, put(i) { putInto(k, +i); } } });
@@ -180,17 +175,17 @@ UI.arrest = (g, voluntary) => {
         { act: 'jail', label: '乖乖坐牢', extra: `約 ${jailHours()} 小時` },
         { act: 'resist', label: '拒捕', extra: '守衛會下重手', cls: 'danger' }
       ];
-      return { title: '被守衛攔下', body: `${whoHTML(g)}<p class="say">「${voluntary ? '想通了?' : '站住!'}你的懸賞金是 ${b} 兩。乖乖認罪,還是要我們動手?」</p><p class="note">認罪或坐牢時,身上的 ${stolen} 件贓物會被沒收,鎖進衛兵所的證物箱。你有 ${P.gold} 兩銀子。</p><div class="opts">${o.map(optHTML).join('')}</div>` };
+      return { title: '被守衛攔下', body: `${whoHTML(g)}<p class="say">「${voluntary ? '想通了?' : '站住!'}你的懸賞金是 ${b} 兩。乖乖認罪,還是要我們動手?」</p><p class="note">認罪或坐牢時,身上的 ${stolen} 件贓物會被沒收,鎖進鎮衙的證物箱。你有 ${P.gold} 兩銀子。</p><div class="opts">${o.map(optHTML).join('')}</div>` };
     },
     on: { pay() { closePanel(); resolveArrest('pay'); }, bribe() { closePanel(); resolveArrest('bribe'); }, jail() { closePanel(); resolveArrest('jail'); }, resist() { closePanel(); resolveArrest('resist'); } } });
 };
 UI.death = () => {
   openPanel({ locked: 1,
-    render() { const o = S.over; return { title: '你倒下了', body: `<p class="say me">第 ${o.day} 天,你被${esc(o.cause)}擊倒,眼前一黑。</p><p class="note">${o.wanted ? '你是通緝犯。守衛會把你拖進牢房,贓物全部沒收。' : '好心人會把你抬到神殿。治療的代價是一半的銀兩。'}</p><div class="opts">${optHTML({ act: 'up', label: '睜開眼睛' })}</div>` }; },
+    render() { const o = S.over; return { title: '你倒下了', body: `<p class="say me">第 ${o.day} 天,你被${esc(o.cause)}擊倒,眼前一黑。</p><p class="note">${o.wanted ? '你是通緝犯。守衛會把你拖進牢房,贓物全部沒收。' : `好心人會把你抬到${BLD[BIDX.hy_shrine].n}。治療的代價是一半的銀兩。`}</p><div class="opts">${optHTML({ act: 'up', label: '睜開眼睛' })}</div>` }; },
     on: { up() { closePanel(); revive(); UI.log(); } } });
 };
 
-/* ---------- 背包、角色、委託 ---------- */
+/* ---------- 背包、角色 ---------- */
 function invPanel() {
   openPanel({ live: 1,
     render() {
@@ -199,7 +194,7 @@ function invPanel() {
         const I = ITEMS[it.id], eq = P.weapon === it.id || P.armor === it.id, use = I.t === 'food' ? '吃' : I.t === 'potion' ? '喝' : I.t === 'weapon' || I.t === 'armor' ? (eq ? '卸下' : '裝備') : '';
         return `<div class="it"><img src="${itemIconURL(it.id)}" alt=""><span>${I.n}${it.st ? '<span class="st">贓物</span>' : ''}${eq ? '<span class="eq">裝備中</span>' : ''}<br><small class="note">${TYPE_NAME[I.t]} · ${itemInfo(I)}</small></span><span class="q">${it.n > 1 ? '×' + it.n : ''}</span><span>${use ? `<button class="mini" type="button" data-act="use" data-arg="${i}">${use}</button> ` : ''}<button class="mini" type="button" data-act="drop" data-arg="${i}">放下</button></span></div>`;
       }).join('');
-      return { title: `背包<small>銀兩 ${P.gold}</small>`, body: `<div class="stats"><div><span>武器</span>${P.weapon ? ITEMS[P.weapon].n : '空手'}</div><div><span>防具</span>${P.armor ? ITEMS[P.armor].n : '便服'}</div><div><span>攻擊力</span>${st.atk}</div><div><span>防禦力</span>${st.def}</div></div><div class="list">${rows || '<div class="empty">空空如也。</div>'}</div><p class="note">標著「贓物」的東西只有黑市商人灰鼠肯收;被捕時會被沒收。</p>` };
+      return { title: `背包<small>銀兩 ${P.gold}</small>`, body: `<div class="stats"><div><span>武器</span>${P.weapon ? ITEMS[P.weapon].n : '空手'}</div><div><span>防具</span>${P.armor ? ITEMS[P.armor].n : '便服'}</div><div><span>攻擊力</span>${st.atk}</div><div><span>防禦力</span>${st.def}</div></div><div class="list">${rows || '<div class="empty">空空如也。</div>'}</div><p class="note">標著「贓物」的東西正當商人不收;被捕時會被沒收。</p>` };
     },
     on: { use(i) { useItem(+i); }, drop(i) { dropItem(+i); } } });
 }
@@ -207,41 +202,16 @@ function charPanel() {
   openPanel({
     render() {
       const st = statOf(P), sks = Object.keys(SKILLS).map(k => { const s = P.skills[k], need = 12 + s.l * 10; return `<div class="skill"><b>${SKILLS[k][0]}</b><span>Lv.${s.l}</span><i><b style="width:${s.x / need * 100}%"></b></i><small>${SKILLS[k][1]}</small></div>`; }).join('');
-      return { title: `旅人<small>Lv.${P.lvl}</small>`, body: `<div class="stats"><div><span>體力</span>${Math.max(0, P.hp)}/${maxHp()}</div><div><span>攻擊 / 防禦</span>${st.atk} / ${st.def}</div><div><span>名聲</span>${karmaName(P.karma)}(${P.karma})</div><div><span>懸賞金</span>${P.bounty}</div><div><span>偷得財物</span>${S.stats.stolen} G</div><div><span>被目擊</span>${S.stats.caught} 次</div><div><span>擊倒</span>${S.stats.kills}</div><div><span>完成委託</span>${S.quests.done}</div></div><div class="sec">技能(越用越熟練)</div>${sks}<p class="note">名聲低於「可疑」時商人會拒絕交易;到了「惡名昭彰」,守衛見到你就會動手。奉獻、施捨、完成委託可以挽回名聲。</p>` };
+      return { title: `旅人<small>Lv.${P.lvl}</small>`, body: `<div class="stats"><div><span>體力</span>${Math.max(0, P.hp)}/${maxHp()}</div><div><span>攻擊 / 防禦</span>${st.atk} / ${st.def}</div><div><span>名聲</span>${karmaName(P.karma)}(${P.karma})</div><div><span>懸賞金</span>${P.bounty}</div><div><span>偷得財物</span>${S.stats.stolen} G</div><div><span>被目擊</span>${S.stats.caught} 次</div><div><span>擊倒</span>${S.stats.kills}</div></div><div class="sec">技能(越用越熟練)</div>${sks}<p class="note">名聲低於「可疑」時商人會拒絕交易;到了「惡名昭彰」,守衛見到你就會動手。奉獻、施捨可以挽回名聲。</p>` };
     }, on: {} });
 }
-function questHTML(q, btn) {
-  const prog = q.t === 'hunt' ? `進度 ${q.p}/${q.n}` : q.t === 'gather' ? `持有 ${countItem(q.item)}/${q.n} · 交給${DEF[q.to].n}` : `交給${DEF[q.to].n}`;
-  return `<div class="quest"><b>${esc(q.title)}</b><p>${esc(q.desc)}</p><div class="ft"><span>報酬 ${q.r} G</span>${q.p !== undefined ? `<small class="note">${prog}</small>` : ''}${btn}</div></div>`;
-}
-function questPanel() {
-  openPanel({ live: 1,
-    render() {
-      const a = S.quests.active.map(q => questHTML(q, `<button class="btn ghost" type="button" data-act="drop" data-arg="${q.id}">放棄</button>`)).join('');
-      let sp = '';
-      if (S.flags.crest === 1) sp += '<div class="quest" style="border-color:var(--crime)"><b>灰鼠的大買賣</b><p>從男爵府臥室的箱子偷出奧倫家徽,交給灰鼠。</p><div class="ft"><span>報酬 600 G</span></div></div>';
-      if (S.flags.boss === 1) sp += `<div class="quest"><b>懸賞:獨眼薩奇</b><p>${S.flags.bossDead ? '薩奇已死,回去向葛雷隊長回報。' : '過橋後沿小路往北,解決盜賊頭子。'}</p><div class="ft"><span>報酬 400 G</span></div></div>`;
-      return { title: '進行中的委託', body: (a + sp) || '<div class="empty">目前沒有委託。中央廣場的告示板上有工作可接。</div>' };
-    },
-    on: { drop(id) { const q = S.quests.active.find(x => x.id === +id); if (q) abandonQuest(q); } } });
-}
-function boardPanel() {
-  openPanel({ live: 1,
-    render() {
-      const done = S.quests.active.filter(q => q.t === 'hunt' && q.p >= q.n).map(q => questHTML(q, `<button class="btn" type="button" data-act="claim" data-arg="${q.id}">領取報酬</button>`)).join('');
-      const off = S.quests.offers.map((q, i) => questHTML(q, `<button class="btn" type="button" data-act="take" data-arg="${i}">接下</button>`)).join('');
-      return { title: '委託告示板', body: `${done ? `<div class="sec">可以領賞</div>${done}` : ''}<div class="sec">今日委託</div>${off || '<div class="empty">今天的委託都被接走了。明天早上會有新的。</div>'}<p class="note">討伐類委託完成後回到這裡領賞;採集與遞送要親手交給委託人。</p>` };
-    },
-    on: { take(i) { acceptQuest(+i); }, claim(id) { const q = S.quests.active.find(x => x.id === +id); if (q) questReward(q); } } });
-}
-UI.board = boardPanel;
 function helpPanel(first) {
   openPanel({ sure: 0,
     render() {
-      return { title: first ? '歡迎' : '說明', body: `<div class="title-art">霧鈴鎮物語<small>MISTBELL · 小鎮沙盒 RPG</small></div>
+      return { title: first ? '歡迎' : '說明', body: `<div class="title-art">山海錄<small>第二版 · ${TOWN_NAME}</small></div>
 <p class="lead">你是剛到鎮上的旅人。這裡的每個人都有自己的作息、錢包和脾氣。要幫忙跑腿賺錢,還是趁夜摸進別人家,都由你決定。只是別被看見。</p>
-<div class="keys"><kbd>WASD / 方向鍵</kbd><span>移動。撞向居民是交談,撞向門、箱子、告示板是使用</span><kbd>滑鼠 / 觸控</kbd><span>點地面自動走過去,點相鄰的人或物件與之互動</span><kbd>Shift + 方向</kbd><span>直接攻擊那個方向的對象</span><kbd>G</kbd><span>撿起腳下的東西、採集藥草與作物</span><kbd>空白鍵 / R</kbd><span>等待一回合 / 休息一小時</span><kbd>I · C · Q</kbd><span>背包 · 角色 · 委託</span><kbd>F</kbd><span>切換「動武」:開啟後撞到誰就打誰</span><kbd>滾輪</kbd><span>縮放畫面</span></div>
-<p class="note">扒竊、撬鎖、拿走別人的東西時,只要有醒著的人看得到你就可能被舉報。夜裡大家睡著、門會上鎖;關上的門能擋住視線。被通緝後可以繳罰金、坐牢、賄賂或拒捕。贓物只有東南角那間沒有窗戶的屋子收。</p>
+<div class="keys"><kbd>WASD / 方向鍵</kbd><span>移動。撞向居民是交談,撞向門、箱子、告示板是使用</span><kbd>滑鼠 / 觸控</kbd><span>點地面自動走過去,點相鄰的人或物件與之互動</span><kbd>Shift + 方向</kbd><span>直接攻擊那個方向的對象</span><kbd>G</kbd><span>撿起腳下的東西、採集藥草與作物</span><kbd>空白鍵 / R</kbd><span>等待一回合 / 休息一小時</span><kbd>I · C</kbd><span>背包 · 角色</span><kbd>F</kbd><span>切換「動武」:開啟後撞到誰就打誰</span><kbd>滾輪</kbd><span>縮放畫面</span></div>
+<p class="note">扒竊、撬鎖、拿走別人的東西時,只要有醒著的人看得到你就可能被舉報。夜裡大家睡著、門會上鎖;關上的門能擋住視線。被通緝後可以繳罰金、坐牢、賄賂或拒捕。</p>
 <div class="opts two">${optHTML({ act: 'close', label: first ? '開始冒險' : '繼續' })}${optHTML({ act: 'reset', label: this.sure ? '確定刪除進度並重來?' : '重新開始', cls: 'danger' })}</div>` };
     },
     on: { reset() { if (!this.sure) { this.sure = 1; return; } newGame(); save(); closePanel(); UI.refresh(); UI.log(); helpPanel(true); } } });

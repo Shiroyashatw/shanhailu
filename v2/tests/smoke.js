@@ -43,9 +43,9 @@ const { chromium } = require('playwright');
       if (r < .8) { const d = DIRS[Math.floor(Math.random() * 4)]; tryMove(d[0], d[1], Math.random() < .03); }
       else if (r < .85) pickup(); else if (r < .87) rest(); else if (r < .9) { P.stance = Math.random() < .2 ? 1 : 0; }
       else if (r < .93) { // teleport somewhere walkable
-        for (let t = 0; t < 50; t++) { const x = 3 + Math.floor(Math.random() * 66), y = 3 + Math.floor(Math.random() * 43); if (passable(x, y) && !entAt(x, y) && OB[K(x, y)] !== O.DOOR) { P.x = x; P.y = y; break; } } }
+        for (let t = 0; t < 50; t++) { const x = 2 + Math.floor(Math.random() * (MW - 4)), y = 2 + Math.floor(Math.random() * (MH - 4)); if (passable(x, y) && !entAt(x, y) && OB[K(x, y)] !== O.DOOR) { P.x = x; P.y = y; break; } } }
       else if (r < .95) { P.gold += 50; addItem('pick', 1); addItem('bread', 1); }
-      else if (r < .97) { invPanel(); } else if (r < .98) boardPanel(); else if (r < .99) charPanel(); else questPanel();
+      else if (r < .97) { invPanel(); } else if (r < .98) interactObj(81, 19); else charPanel();
       stats.turns++;
     }
     stats.acts = acts; stats.day = day(); stats.karma = P.karma; stats.lvl = P.lvl; stats.skills = Object.fromEntries(Object.entries(P.skills).map(([k, v]) => [k, v.l])); stats.stolen = S.stats.stolen; stats.caught = S.stats.caught; stats.kills = S.stats.kills; stats.dead = S.ents.filter(e => e.dead).length; stats.saveLen = serialize().length;

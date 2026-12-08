@@ -56,7 +56,7 @@ function buildMini() {
   GC[G.GRASS] = GHEX[G.GRASS][1]; GC[G.DGRASS] = GHEX[G.DGRASS][1];   // 草地跟著季節
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
     const k = K(x, y), o = OB[k]; let col = GC[GR[k]];
-    if ((o >= O.WALL_H && o <= O.WALL_R) || o === O.WIN_H || o === O.WIN_S) col = '#241d2c'; else if (o === O.DOOR) col = '#e8c45a'; else if (o === O.TREE || o === O.PINE) col = '#2c5f38';
+    if ((o >= O.WALL_H && o <= O.WALL_R) || o === O.WIN_H || o === O.WIN_S || o === O.PALISADE || o === O.CLIFF) col = '#241d2c'; else if (o === O.DOOR) col = '#e8c45a'; else if (o === O.TREE || o === O.PINE) col = '#2c5f38';
     g.fillStyle = col; g.fillRect(x, y, 1, 1);
   }
   MINI_BASE = c;
@@ -90,10 +90,10 @@ const wallish = (o) => o === O.WALL_H || o === O.WALL_S || o === O.WALL_T || o =
 function variantOf(o, x, y, k) {
   const h = h2(x, y, 21);
   switch (o) {
-    case O.TREE: return (x < 48 ? [0, 2, 0, 1, 0] : [1, 3, 1, 4, 3])[(h * 5) | 0];
+    case O.TREE: return (inTown(x, y) ? [0, 2, 0, 1, 0] : [1, 3, 1, 4, 3])[(h * 5) | 0];
     case O.CHEST: return CONT_INIT[k] && CONT_INIT[k].v ? 1 : 0;
     case O.STALL: return x % 2;
-    case O.SHELF: { const z = ZN[k]; return z === BIDX.store ? 2 : z === BIDX.herbs ? 1 : 0; }
+    case O.SHELF: { const z = ZN[k]; return z === BIDX.hy_market ? 2 : z === BIDX.hy_apoth ? 1 : 0; }
     default: return (h * 16) | 0;
   }
 }

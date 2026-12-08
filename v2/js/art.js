@@ -239,7 +239,7 @@ function drawWall(g, type, sx, sy, tx, ty, southWall, win) {
   }
   R(g, 'rgba(20,16,30,.28)', sx, sy + 15, 16, 1);
 }
-const BSIGN = { store: 'parcel', smith: 'sword', inn: 'ale', herbs: 'herb', guard: 'halberd', manor: 'crest' };
+const BSIGN = { hy_market: 'parcel', hy_smith: 'sword', hy_inn: 'ale', hy_apoth: 'potion', hy_board: 'halberd', hy_leather: 'hide' };
 function drawDoor(g, sx, sy, open, tx, ty, wall, locked, sign) {
   wallTop(g, WALLPAL[wall] || WALLPAL[O.WALL_H], sx, sy, tx, ty, 8);
   if (sign) { R(g, OUT, sx + 1, sy - 12, 14, 12); R(g, '#ecdfc0', sx + 2, sy - 11, 12, 10); R(g, '#cdbb93', sx + 2, sy - 2, 12, 1); PX(g, ICONS[sign][0], Object.assign({ o: OUT }, ICONS[sign][1]), sx + 4, sy - 10); }

@@ -1,6 +1,7 @@
 'use strict';
-/* 地圖生成:霧鈴鎮與東郊 */
-const MW = 72, MH = 49;
+/* 地圖生成:灰窯鎮與鎮外(鎮在東北,野外在西與南) */
+const TOWN_NAME = '灰窯鎮';
+const MW = 112, MH = 80;
 let GR, OB, ZN, BIN;
 const DOORS = {};      // key -> {b, night, always, room, inner}
 const CONT_INIT = {};  // key -> {items, lock, z, free, holy, evid}
@@ -9,160 +10,184 @@ const LIGHTS = [];
 const SIGNS = {};
 const K = (x, y) => y * MW + x;
 const inb = (x, y) => x >= 0 && y >= 0 && x < MW && y < MH;
-const BLD = [
-  { id: 'store', n: '雜貨店', x: 4, y: 15, w: 8, h: 8, wall: O.WALL_H, floor: G.WOOD, roof: '#3f7f86', doors: [[8, 22, { night: 2 }]], wins: [[6, 22], [10, 22]] },
-  { id: 'smith', n: '鐵匠鋪', x: 13, y: 16, w: 6, h: 7, wall: O.WALL_S, floor: G.STONE, roof: '#5a5866', doors: [[16, 22, { night: 2 }]], wins: [[14, 22]] },
-  { id: 'houseA', n: '安婆的家', x: 4, y: 5, w: 6, h: 6, wall: O.WALL_H, floor: G.WOOD, roof: '#a8483f', doors: [[7, 10, { night: 1 }]], wins: [[5, 10]] },
-  { id: 'houseB', n: '書記的家', x: 12, y: 5, w: 7, h: 6, wall: O.WALL_H, floor: G.WOOD, roof: '#8a5c34', doors: [[15, 10, { night: 1 }]], wins: [[13, 10], [17, 10]] },
-  { id: 'temple', n: '晨鈴神殿', x: 28, y: 3, w: 9, h: 8, wall: O.WALL_S, floor: G.STONE, roof: '#b8b5c8', doors: [[32, 10, {}]], wins: [[30, 10], [34, 10]] },
-  { id: 'manor', n: '男爵府', x: 38, y: 3, w: 8, h: 8, wall: O.WALL_H, floor: G.WOOD, roof: '#6a3d8a', doors: [[41, 10, { always: 3 }]], wins: [[39, 10], [44, 10]] },
-  { id: 'inn', n: '睡鈴亭', x: 31, y: 13, w: 13, h: 10, wall: O.WALL_H, floor: G.WOOD, roof: '#b3423a', doors: [[36, 22, {}], [33, 17, { always: 2, room: 'r1', inner: 1 }], [37, 17, { inner: 1 }], [41, 17, { always: 2, inner: 1 }]], wins: [[33, 22], [39, 22]] },
-  { id: 'houseC', n: '漁夫的家', x: 4, y: 27, w: 6, h: 6, wall: O.WALL_H, floor: G.WOOD, roof: '#4a7a9a', doors: [[7, 32, { night: 1 }]], wins: [[5, 32]] },
-  { id: 'guard', n: '衛兵所', x: 12, y: 27, w: 7, h: 7, wall: O.WALL_S, floor: G.STONE, roof: '#4f4d5c', doors: [[15, 33, {}]], wins: [[13, 33], [17, 33]] },
-  { id: 'farm', n: '農舍', x: 14, y: 36, w: 7, h: 6, wall: O.WALL_H, floor: G.WOOD, roof: '#b08a3a', doors: [[17, 41, { night: 1 }]], wins: [[15, 41], [19, 41]] },
-  { id: 'herbs', n: '藥草舖', x: 30, y: 27, w: 7, h: 7, wall: O.WALL_H, floor: G.WOOD, roof: '#5d7a3a', doors: [[33, 33, { night: 2 }]], wins: [[31, 33], [35, 33]] },
-  { id: 'den', n: '沒有窗戶的屋子', x: 39, y: 27, w: 6, h: 6, wall: O.WALL_H, floor: G.WOOD, roof: '#3a3a48', doors: [[42, 32, {}]], wins: [] }
+const TOWN = [60, 2, 107, 43];   // 木柵的外框(含柵)
+const inTown = (x, y) => x >= TOWN[0] && x <= TOWN[2] && y >= TOWN[1] && y <= TOWN[3];
+const GATE_X = 83, FORK = [83, 56];
+// 鎮外地點:[名稱, 中心 x, 中心 y, 半寬, 半高];邊緣用雜訊打亂,不是方塊
+const AREAS = [
+  ['野徑岔口', 84, 57, 6, 4],
+  ['赤石廢礦', 65, 70, 15, 10],
+  ['枯骨獸徑', 14, 71, 14, 9],
+  ['青霧藥林', 19, 53, 18, 12]
 ];
+const inArea = (a, x, y) => ((x - a[1]) / a[3]) ** 2 + ((y - a[2]) / a[4]) ** 2 + (vnoise(x / 4, y / 4, 33) - .5) * .7 < 1;
+const areaAt = (x, y) => AREAS.find(a => inArea(a, x, y));
+const creekX = (y) => Math.round(22 + y * .2 + 3 * Math.sin(y * .12));   // 小溪中心線:西北往南
+const D0 = SHL_DATA.BUILDINGS;
+// 門一律開在南面(下緣)。iw:室內隔牆 [x0, y0, x1, y1]
+const BLD = [
+  { id: 'hy_market', x: 62, y: 8, w: 12, h: 9, wall: O.WALL_H, floor: G.WOOD, doors: [[67, 16, { night: 2 }]], wins: [[64, 16], [71, 16]] },
+  { id: 'hy_board', x: 77, y: 8, w: 14, h: 11, wall: O.WALL_S, floor: G.STONE, doors: [[83, 18, {}], [80, 13, { always: 3, inner: 1 }]], wins: [[79, 18], [88, 18]], iw: [[82, 9, 82, 13], [78, 13, 82, 13]] },
+  { id: 'hy_inn', x: 93, y: 8, w: 14, h: 12, wall: O.WALL_H, floor: G.WOOD, doors: [[99, 19, {}], [95, 13, { always: 2, room: 'r1', inner: 1 }], [99, 13, { always: 2, inner: 1 }], [103, 13, { always: 2, inner: 1 }]], wins: [[95, 19], [103, 19]], iw: [[94, 13, 105, 13], [97, 9, 97, 12], [101, 9, 101, 12]] },
+  { id: 'hy_shrine', x: 62, y: 19, w: 9, h: 9, wall: O.WALL_S, floor: G.STONE, doors: [[66, 27, {}]], wins: [[63, 27], [69, 27]] },
+  { id: 'hy_smith', x: 96, y: 22, w: 11, h: 7, wall: O.WALL_S, floor: G.STONE, doors: [[101, 28, { night: 2 }]], wins: [[98, 28], [104, 28]] },
+  { id: 'hy_apoth', x: 62, y: 31, w: 11, h: 8, wall: O.WALL_H, floor: G.WOOD, doors: [[67, 38, { night: 2 }]], wins: [[64, 38], [70, 38]] },
+  { id: 'hy_leather', x: 74, y: 32, w: 7, h: 7, wall: O.WALL_H, floor: G.WOOD, doors: [[77, 38, { night: 2 }]], wins: [[75, 38]] },
+  { id: 'hut1', n: '窯工棚戶', x: 87, y: 31, w: 7, h: 5, wall: O.WALL_H, floor: G.WOOD, doors: [[90, 35, { night: 1 }]], wins: [[88, 35]] },
+  { id: 'hut2', n: '窯工棚戶', x: 95, y: 31, w: 7, h: 5, wall: O.WALL_H, floor: G.WOOD, doors: [[98, 35, { night: 1 }]], wins: [[100, 35]] },
+  { id: 'hut3', n: '窯工棚戶', x: 87, y: 37, w: 7, h: 5, wall: O.WALL_H, floor: G.WOOD, doors: [[90, 41, { night: 1 }]], wins: [[92, 41]] },
+  { id: 'hut4', n: '窯工棚戶', x: 95, y: 37, w: 7, h: 5, wall: O.WALL_H, floor: G.WOOD, doors: [[98, 41, { night: 1 }]], wins: [[96, 41]] }
+];
+BLD.forEach(b => { if (!b.n) b.n = D0[b.id].name; });
 const BIDX = {}; BLD.forEach((b, i) => BIDX[b.id] = i);
-const EVID_KEY = K(13, 28);
-const JAIL_POS = [15, 31], TEMPLE_POS = [32, 8], ROOM_POS = [33, 15], START_POS = [25, 27];
+const EVID_KEY = K(89, 9);
+const JAIL_POS = [79, 10], TEMPLE_POS = [66, 23], ROOM_POS = [95, 11], ROOM_BED = [94, 9], START_POS = [100, 20];
 
 function buildWorld() {
   GR = new Uint8Array(MW * MH); OB = new Uint8Array(MW * MH); ZN = new Int8Array(MW * MH).fill(-1); BIN = new Int8Array(MW * MH).fill(-1);
   const put = (x, y, o) => { OB[K(x, y)] = o; };
+  const wide = (x, y, o) => { put(x, y, o); put(x + 1, y, O.WIDE); };
   const gset = (x, y, g) => { GR[K(x, y)] = g; };
-  const rect = (x0, y0, x1, y1, fn) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) fn(x, y); };
-  const cont = (x, y, o, lock, items, z, extra) => { put(x, y, o); CONT_INIT[K(x, y)] = Object.assign({ items, lock, z }, extra || {}); };
-  const gi = (x, y, id, n, z) => GITEM_INIT.push({ x, y, id, n, z });
+  const rect = (x0, y0, x1, y1, fn) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (inb(x, y)) fn(x, y); };
+  const cont = (x, y, o, lock, z, extra) => { put(x, y, o); CONT_INIT[K(x, y)] = Object.assign({ items: [], lock, z }, extra || {}); };
+  const dirt = (x, y) => { if (GR[K(x, y)] !== G.COBBLE && GR[K(x, y)] !== G.WATER) gset(x, y, G.PATH); };
+  // 依序走過各點的土路(先橫後直)
+  const trail = (pts, wdt) => { for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i]; rect(Math.min(ax, bx), ay, Math.max(ax, bx), ay + wdt - 1, dirt); rect(bx, Math.min(ay, by), bx + wdt - 1, Math.max(ay, by), dirt); } };
 
-  // 地表
-  rect(0, 0, MW - 1, MH - 1, (x, y) => gset(x, y, x < 48 ? G.GRASS : G.DGRASS));
-  for (let y = 0; y < MH; y++) { const cx = 56 + Math.round(1.6 * Math.sin(y * .35)); for (let x = cx - 1; x <= cx + 1; x++) gset(x, y, G.WATER); }
-  rect(3, 24, 47, 25, (x, y) => gset(x, y, G.COBBLE));
-  rect(48, 24, 70, 25, (x, y) => gset(x, y, GR[K(x, y)] === G.WATER ? G.BRIDGE : G.PATH));
-  rect(24, 3, 25, 45, (x, y) => gset(x, y, G.COBBLE));
-  rect(3, 12, 46, 12, (x, y) => { if (GR[K(x, y)] === G.GRASS) gset(x, y, G.PATH); });
-  rect(3, 34, 46, 34, (x, y) => { if (GR[K(x, y)] === G.GRASS) gset(x, y, G.PATH); });
-  rect(20, 20, 29, 29, (x, y) => gset(x, y, G.COBBLE));
-  for (const [x, y] of [[7, 11], [15, 11], [32, 11], [41, 11], [8, 23], [16, 23], [36, 23], [7, 33], [42, 33], [17, 42]]) gset(x, y, G.PATH);
+  // 地表:鎮內灰土多、草少;野外草地;藥林深草;獸徑與廢礦岩地
+  rect(0, 0, MW - 1, MH - 1, (x, y) => {
+    const a = areaAt(x, y), r = vnoise(x / 3, y / 3, 31);
+    let g = G.GRASS;
+    if (inTown(x, y)) g = r < .6 ? G.PATH : G.GRASS;
+    else if (a && a[0] === '青霧藥林') g = G.DGRASS;
+    else if (a && a[0] === '枯骨獸徑') g = r < .6 ? G.SAND : G.DGRASS;
+    else if (a && a[0] === '赤石廢礦') g = r < .65 ? G.PATH : G.GRASS;
+    gset(x, y, g);
+  });
+  // 小溪
+  for (let y = 0; y < MH; y++) { const cx = creekX(y); for (let x = cx - 1; x <= cx + 1; x++) gset(x, y, G.WATER); gset(cx - 2, y, G.SAND); gset(cx + 2, y, G.SAND); }
 
-  // 城牆
-  rect(2, 2, 47, 46, (x, y) => { if (x === 2 || x === 47 || y === 2 || y === 46) put(x, y, O.WALL_T); });
-  put(47, 24, 0); put(47, 25, 0);
+  // 鎮內街道:主街石板(南門到鎮衙)、廣場、東西大街;巷子土路
+  rect(GATE_X, 19, GATE_X + 1, 43, (x, y) => gset(x, y, G.COBBLE));
+  rect(76, 20, 91, 28, (x, y) => gset(x, y, G.COBBLE));
+  rect(61, 29, 106, 30, (x, y) => gset(x, y, G.COBBLE));
+  rect(61, 3, 106, 7, dirt);                       // 北緣窯場
+  rect(61, 17, 106, 17, dirt); rect(92, 8, 92, 30, dirt); rect(74, 8, 76, 30, dirt); rect(71, 18, 76, 28, dirt);
+  rect(93, 20, 106, 21, dirt); rect(61, 39, 82, 39, dirt); rect(85, 36, 106, 36, dirt); rect(85, 42, 106, 42, dirt); rect(85, 31, 86, 42, dirt); rect(94, 31, 94, 42, dirt);
+  rect(81, 18, 82, 19, dirt); rect(66, 28, 66, 28, dirt);
+
+  // 鎮外道路:南門→岔口,岔口往西過橋進藥林、再往西南下獸徑;往南偏西到廢礦
+  trail([[GATE_X, 44], [GATE_X, FORK[1]]], 2);
+  trail([[FORK[0], FORK[1]], [20, FORK[1]]], 2);
+  trail([[20, 56], [20, 60], [14, 60], [14, 67], [9, 67], [9, 76]], 1);
+  trail([[GATE_X, 57], [GATE_X, 61], [66, 61], [66, 68]], 2);
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (GR[K(x, y)] === G.WATER && (y === 56 || y === 57)) gset(x, y, G.BRIDGE);
+  rect(17, 52, 24, 59, (x, y) => { if ((x - 20.5) ** 2 / 14 + (y - 55.5) ** 2 / 10 < 1 && GR[K(x, y)] === G.DGRASS) gset(x, y, G.GRASS); });   // 藥林間空地
+
+  // 木柵與南門
+  rect(TOWN[0], TOWN[1], TOWN[2], TOWN[3], (x, y) => { if (x === TOWN[0] || x === TOWN[2] || y === TOWN[1] || y === TOWN[3]) put(x, y, O.PALISADE); });
+  put(GATE_X, TOWN[3], 0); put(GATE_X + 1, TOWN[3], 0); gset(GATE_X, TOWN[3], G.COBBLE); gset(GATE_X + 1, TOWN[3], G.COBBLE);
 
   // 建築
   BLD.forEach((b, bi) => {
     const x1 = b.x + b.w - 1, y1 = b.y + b.h - 1;
     rect(b.x, b.y, x1, y1, (x, y) => {
-      ZN[K(x, y)] = bi; BIN[K(x, y)] = bi;
-      if (x === b.x || x === x1 || y === b.y || y === y1) { put(x, y, b.wall); gset(x, y, b.floor); }
-      else { gset(x, y, b.floor); put(x, y, 0); }
+      ZN[K(x, y)] = bi; BIN[K(x, y)] = bi; gset(x, y, b.floor);
+      put(x, y, x === b.x || x === x1 || y === b.y || y === y1 ? b.wall : 0);
     });
-    if (b.id === 'inn') {
-      rect(32, 17, 42, 17, (x, y) => put(x, y, O.WALL_H));
-      for (const x of [35, 39]) rect(x, 14, x, 16, (xx, yy) => put(xx, yy, O.WALL_H));
-    }
+    for (const [ax, ay, bx, by] of b.iw || []) rect(ax, ay, bx, by, (x, y) => put(x, y, b.wall));
     for (const [x, y, d] of b.doors) { put(x, y, O.DOOR); DOORS[K(x, y)] = Object.assign({ b: bi }, d); }
     for (const [x, y] of b.wins) put(x, y, b.wall === O.WALL_S ? O.WIN_S : O.WIN_H);
   });
   const Z = BIDX;
-  // 雜貨店
-  rect(5, 16, 9, 16, (x, y) => put(x, y, O.SHELF)); rect(5, 18, 8, 18, (x, y) => put(x, y, O.COUNTER));
-  cont(5, 17, O.CHEST, 2, [['gold', [90, 160]], ['ring', 1]], Z.store); put(10, 16, O.SHELF); put(10, 17, O.BED);
-  put(5, 21, O.CRATE); put(10, 21, O.BARREL);
-  gi(5, 20, 'bread', 2, Z.store); gi(6, 20, 'apple', 3, Z.store); gi(10, 20, 'cheese', 1, Z.store); gi(9, 20, 'ale', 1, Z.store);
-  // 鐵匠鋪
-  put(14, 17, O.FURNACE); put(15, 18, O.ANVIL); put(16, 17, O.RACK); put(17, 17, O.RACK); put(17, 21, O.BARREL); put(14, 20, O.BED);
-  cont(14, 21, O.CHEST, 2, [['gold', [60, 120]], ['dagger', 1]], Z.smith); gi(17, 19, 'dagger', 1, Z.smith);
-  // 安婆的家
-  put(5, 6, O.BED); cont(8, 6, O.CABINET, 0, [['ring', 1], ['book', 1], ['bread', 1], ['gold', [15, 30]]], Z.houseA); put(5, 9, O.POT); put(8, 9, O.TABLE); put(7, 8, O.CHAIR);
-  // 書記的家
-  put(13, 6, O.BED); put(17, 6, O.BED); put(14, 6, O.SHELF); put(15, 6, O.SHELF); put(13, 9, O.TABLE); put(14, 9, O.CHAIR);
-  cont(17, 9, O.CABINET, 0, [['watch', 1], ['book', 1], ['gold', [30, 60]]], Z.houseB); gi(16, 7, 'book', 1, Z.houseB);
-  // 神殿
-  put(32, 4, O.ALTAR); put(30, 4, O.STATUE); put(34, 4, O.STATUE); put(31, 4, O.CANDLE); put(33, 4, O.CANDLE);
-  rect(32, 5, 32, 9, (x, y) => gset(x, y, G.CARPET));
-  for (const x of [30, 31, 33, 34]) put(x, 7, O.BENCH);
-  cont(35, 5, O.CHEST, 1, [['gold', [60, 120]]], Z.temple, { holy: 1 }); put(29, 9, O.BED); put(35, 9, O.POT);
-  // 男爵府
-  put(44, 4, O.BED); cont(39, 4, O.CABINET, 0, [['necklace', 1], ['perfume', 1], ['gold', [80, 140]]], Z.manor); put(40, 4, O.SHELF); put(41, 4, O.SHELF);
-  put(41, 7, O.TABLE); put(40, 7, O.CHAIR); put(42, 7, O.CHAIR); put(39, 9, O.CANDLE); put(43, 9, O.STATUE);
-  cont(44, 9, O.CHEST, 4, [['crest', 1], ['gem', 1], ['gold', [250, 350]]], Z.manor);
-  rect(40, 6, 43, 8, (x, y) => gset(x, y, G.CARPET)); gi(39, 6, 'candle', 1, Z.manor); gi(43, 5, 'perfume', 1, Z.manor);
-  // 旅店
-  put(32, 14, O.BED); cont(34, 14, O.CABINET, 0, [], Z.inn, { free: 1 }); put(36, 14, O.BED); put(38, 14, O.BED); put(42, 14, O.BED);
-  cont(40, 14, O.CHEST, 3, [['gold', [120, 200]], ['ale', 2]], Z.inn);
-  rect(39, 19, 42, 19, (x, y) => put(x, y, O.COUNTER)); put(42, 21, O.BARREL); put(41, 21, O.BARREL); put(32, 18, O.FURNACE);
-  put(33, 20, O.TABLE); put(32, 20, O.CHAIR); put(34, 20, O.CHAIR); put(37, 20, O.TABLE); put(38, 20, O.CHAIR); put(36, 18, O.CANDLE);
-  // 漁夫的家
-  put(5, 31, O.BED); put(8, 31, O.BED); put(5, 29, O.TABLE); cont(8, 29, O.CABINET, 0, [['fish', 2], ['gold', [10, 25]]], Z.houseC); put(5, 28, O.BARREL);
-  // 衛兵所
-  put(14, 29, O.TABLE); put(17, 28, O.RACK); put(16, 28, O.RACK); put(13, 32, O.BED); put(17, 32, O.BED); put(17, 30, O.CANDLE);
-  cont(13, 28, O.CHEST, 3, [['ssword', 1], ['gold', [40, 80]]], Z.guard, { evid: 1 });
-  // 農舍
-  put(15, 37, O.BED); put(19, 37, O.BED); put(19, 40, O.BED); put(17, 39, O.TABLE); put(16, 39, O.CHAIR);
-  cont(15, 40, O.CABINET, 0, [['bread', 2], ['egg', 3], ['gold', [10, 25]]], Z.farm);
-  rect(4, 36, 11, 43, (x, y) => { gset(x, y, G.FIELD); ZN[K(x, y)] = Z.farm; if (y % 2 === 1) put(x, y, O.CROP); });
-  put(6, 40, O.SCARECROW); put(13, 44, O.WELL); gi(12, 40, 'egg', 1, Z.farm); gi(13, 42, 'egg', 1, Z.farm);
-  // 藥草舖
-  rect(31, 30, 33, 30, (x, y) => put(x, y, O.COUNTER)); rect(32, 28, 34, 28, (x, y) => put(x, y, O.SHELF));
-  cont(34, 32, O.CABINET, 0, [['heal', 2], ['herb', 3], ['gold', [30, 60]]], Z.herbs); put(35, 32, O.BED); put(35, 28, O.POT); put(31, 28, O.POT);
-  // 沒有窗戶的屋子
-  put(40, 28, O.CRATE); put(40, 29, O.CRATE); put(43, 28, O.BED); put(40, 31, O.BARREL);
-  cont(43, 31, O.CHEST, 3, [['gem', 1], ['pick', 3], ['shadow', 1], ['gold', [150, 250]]], Z.den);
-  // 廣場
-  put(24, 24, O.FOUNTAIN); put(25, 24, O.BLOCK); put(24, 25, O.BLOCK); put(25, 25, O.BLOCK);
-  put(27, 21, O.BOARD); put(21, 21, O.STALL); put(22, 21, O.STALL);
-  for (const [x, y] of [[20, 20], [29, 20], [20, 29], [29, 29], [45, 23], [45, 26], [10, 23], [38, 26], [23, 13], [26, 33], [10, 13], [45, 13], [12, 35], [38, 35]]) put(x, y, O.LAMP);
-  put(27, 28, O.BENCH); put(22, 28, O.BENCH); put(26, 22, O.SIGN); SIGNS[K(26, 22)] = '「霧鈴鎮中央廣場」\n北:神殿、男爵府　東:東門、森林\n西:雜貨店、鐵匠鋪　南:農場、墓園';
-  put(49, 23, O.SIGN); SIGNS[K(49, 23)] = '「東郊」\n草原有史萊姆出沒。過橋後的森林有狼群與盜賊,後果自負。\n—— 霧鈴鎮衛兵所';
-  // 池塘
-  rect(28, 36, 38, 44, (x, y) => { const d = ((x - 33.5) / 3.4) ** 2 + ((y - 40.5) / 2.5) ** 2; if (d < 1) gset(x, y, G.WATER); else if (d < 1.9) gset(x, y, G.SAND); });
-  put(35, 37, O.BENCH);
-  // 墓園
-  rect(40, 36, 45, 43, (x, y) => { if (x === 40 || x === 45 || y === 36 || y === 43) put(x, y, O.FENCE); });
-  put(40, 40, 0); put(43, 36, 0);
-  for (const y of [38, 40, 42]) { put(42, y, O.TOMB); put(44, y, O.TOMB); }
+  // 北緣:窯、煤堆、礦車
+  for (const x of [62, 67, 72, 79, 86, 93, 98, 103]) wide(x, 5, O.KILN);
+  for (const [x, y] of [[64, 6], [65, 4], [69, 6], [74, 4], [81, 6], [88, 4], [95, 6], [100, 4], [105, 6]]) put(x, y, O.COAL);
+  for (const [x, y] of [[70, 4], [77, 6], [91, 6], [105, 4]]) put(x, y, O.CART);
+  // 天星分號:櫃台、貨架、門外貨箱與旗
+  rect(63, 9, 69, 9, (x, y) => put(x, y, O.SHELF)); rect(64, 12, 68, 12, (x, y) => put(x, y, O.COUNTER));
+  cont(71, 9, O.CHEST, 2, Z.hy_market); put(72, 9, O.BED); put(63, 15, O.CRATE); put(64, 15, O.CRATE); put(72, 15, O.BARREL); put(72, 13, O.SHELF);
+  put(62, 17, O.CRATE); put(63, 18, O.CRATE); put(73, 18, O.BARREL);
+  put(70, 17, O.SIGN); SIGNS[K(70, 17)] = '天星商會的旗子。藍底,繡著一顆金星。';   // shortcut: 旗子沒有物件,先用路牌頂著
+  // 鎮衙:差役的桌、牢房、證物箱;門外委託榜
+  put(81, 19, O.BOARD);
+  put(78, 9, O.BED);   // 牢房的草床
+  put(85, 11, O.TABLE); put(85, 12, O.CHAIR); put(87, 11, O.TABLE); put(87, 12, O.CHAIR); put(84, 9, O.RACK); put(86, 9, O.RACK); put(83, 15, O.CANDLE);
+  cont(89, 9, O.CHEST, 3, Z.hy_board, { evid: 1 }); put(89, 12, O.BED); put(78, 15, O.BED); put(78, 17, O.BED); put(89, 16, O.BARREL);
+  // 老窯客棧:大堂、櫃台、爐、客房三間(西邊那間可租)
+  put(94, 9, O.BED); cont(96, 9, O.CABINET, 0, Z.hy_inn, { free: 1 });
+  put(98, 9, O.BED); put(100, 10, O.CHAIR);
+  put(105, 9, O.BED); cont(102, 9, O.CHEST, 3, Z.hy_inn);
+  rect(102, 16, 105, 16, (x, y) => put(x, y, O.COUNTER)); put(94, 14, O.FURNACE); put(105, 17, O.BARREL); put(105, 18, O.BARREL); put(105, 14, O.SHELF);
+  put(96, 17, O.TABLE); put(95, 17, O.CHAIR); put(97, 17, O.CHAIR); put(99, 17, O.TABLE); put(100, 17, O.CHAIR); put(94, 18, O.CANDLE);
+  // 窯神廟:神案、燭、長凳
+  put(66, 20, O.ALTAR); put(65, 20, O.CANDLE); put(67, 20, O.CANDLE); put(63, 20, O.STATUE); put(69, 20, O.STATUE);
+  rect(66, 21, 66, 26, (x, y) => gset(x, y, G.CARPET));
+  for (const x of [63, 64, 68, 69]) { put(x, 23, O.BENCH); put(x, 25, O.BENCH); }
+  cont(69, 21, O.CHEST, 1, Z.hy_shrine, { holy: 1 }); put(63, 26, O.BED);
+  // 石記鐵鋪:爐、鐵砧、兵器架
+  put(97, 23, O.FURNACE); put(99, 24, O.ANVIL); put(102, 23, O.RACK); put(103, 23, O.RACK); put(104, 23, O.RACK); put(105, 27, O.BARREL);
+  put(105, 23, O.BED); cont(97, 27, O.CHEST, 2, Z.hy_smith);
+  // 回春藥鋪:櫃台、藥架、門外藥圃
+  rect(63, 32, 67, 32, (x, y) => put(x, y, O.SHELF)); rect(64, 34, 68, 34, (x, y) => put(x, y, O.COUNTER));
+  put(71, 32, O.BED); cont(70, 32, O.CABINET, 0, Z.hy_apoth); put(63, 37, O.POT); put(71, 37, O.POT); put(69, 36, O.TABLE);
+  rect(69, 40, 72, 42, (x, y) => { gset(x, y, G.FIELD); ZN[K(x, y)] = Z.hy_apoth; if (y !== 41) put(x, y, O.HERB); });
+  // 皮匠鋪:皮架、桶
+  put(75, 33, O.RACK); put(76, 33, O.RACK); put(79, 33, O.BARREL); put(79, 34, O.BARREL); put(77, 35, O.TABLE); put(75, 37, O.BED); cont(79, 37, O.CHEST, 2, Z.hy_leather);
+  // 棚戶:每間四張床
+  for (const b of BLD) if (b.id.startsWith('hut')) { for (const dx of [1, 2, 4, 5]) put(b.x + dx, b.y + 1, O.BED); put(b.x + 5, b.y + 3, O.POT); cont(b.x + 1, b.y + 3, O.CABINET, 0, BIDX[b.id]); }
+  rect(103, 31, 106, 41, (x, y) => { if (y === 34 || y === 38) put(x, y, O.FENCE); });   // 棚戶後的雞圈
+  put(104, 34, 0); put(104, 38, 0);
+  put(103, 33, O.CRATE); put(106, 40, O.COAL); put(102, 42, O.CART);
+  // 廣場:水井、早市小攤(菜、魚、肉)、長凳、告示牌
+  put(GATE_X, 24, O.WELL);
+  for (const x of [78, 80, 87, 89]) put(x, 21, O.STALL);
+  put(77, 27, O.BENCH); put(90, 27, O.BENCH); put(79, 27, O.BENCH);
+  put(86, 25, O.SIGN); SIGNS[K(86, 25)] = `「${TOWN_NAME}」\n北:鎮衙、窯場　西北:天星分號　東北:老窯客棧\n西:窯神廟　東:石記鐵鋪　西南:回春藥鋪　南:皮匠鋪、南門`;
+  put(82, 21, O.SIGN); SIGNS[K(82, 21)] = '告示:\n入夜鎖門。窯火之事,由各窯自理。\n鎮外野徑天黑後勿行。\n—— 鎮衙';
+  // 燈:主街、廣場、南門內外
+  for (const [x, y] of [[76, 20], [91, 20], [76, 28], [91, 28], [82, 32], [85, 36], [82, 40], [81, 42], [86, 42], [81, 44], [86, 44], [72, 30], [95, 30], [92, 18], [74, 18], [61, 30], [106, 30]]) put(x, y, O.LAMP);
+  // 鎮內零星的枯樹與灌木
+  put(75, 12, O.DEADTREE); put(93, 29, O.BUSH); put(71, 28, O.BUSH); put(61, 40, O.DEADTREE);
 
-  // 東郊:營地與遺跡先保留空地
-  const reserved = new Uint8Array(MW * MH);
-  rect(60, 4, 69, 12, (x, y) => reserved[K(x, y)] = 1); rect(60, 36, 69, 44, (x, y) => reserved[K(x, y)] = 1);
-  for (let y = 12; y <= 37; y++) { if (GR[K(64, y)] === G.DGRASS) gset(64, y, G.PATH); }
-  put(62, 6, O.TENT); put(67, 6, O.TENT); put(68, 10, O.TENT); put(65, 9, O.FIRE); put(69, 7, O.CRATE); put(60, 9, O.CRATE);
-  rect(63, 7, 67, 10, (x, y) => { if (h2(x, y, 5) > .4) gset(x, y, G.PATH); });
-  cont(62, 10, O.CHEST, 3, [['gold', [200, 300]], ['gem', 1], ['ssword', 1]], -1);
-  rect(61, 37, 68, 43, (x, y) => {
-    if (h2(x, y, 8) > .2) gset(x, y, G.STONE);
-    if ((x === 61 || x === 68 || y === 37 || y === 43) && h2(x, y, 9) > .28) put(x, y, O.WALL_R);
-  });
-  for (const [x, y] of [[64, 37], [64, 43], [65, 43], [61, 40], [68, 39]]) put(x, y, 0);
-  put(65, 38, O.STATUE); cont(67, 42, O.CHEST, 2, [['watch', 1], ['heal', 2], ['gold', [100, 160]]], -1, { v: 1 });
+  // 野徑岔口:路牌
+  put(FORK[0] + 2, FORK[1] - 1, O.SIGN); SIGNS[K(FORK[0] + 2, FORK[1] - 1)] = `「野徑岔口」\n北:${TOWN_NAME}南門\n西:過橋是青霧藥林,再往西南是枯骨獸徑(有灰脊狼)\n南:赤石廢礦(坑口已封)`;
+  // 赤石廢礦:赤岩壁、礦口、棄置礦車
+  rect(50, 64, 80, 78, (x, y) => { if (y >= 70 + ((x - 65.5) / 15) ** 2 * 6 + (vnoise(x / 4, 0, 62) - .5) * 3) put(x, y, O.CLIFF); });
+  rect(63, 64, 68, 69, (x, y) => put(x, y, 0)); rect(63, 70, 68, 78, (x, y) => put(x, y, O.CLIFF));
+  wide(65, 70, O.MINE);   put(62, 67, O.CART); put(70, 66, O.CART); put(60, 66, O.ROCK); put(72, 68, O.ROCK);
+  put(68, 67, O.SIGN); SIGNS[K(68, 67)] = '「赤石廢礦」\n坑口塌了一半,用木條釘死。';
+  // 枯骨獸徑:枯樹與骨頭在下面隨機撒
 
-  // 隨機植被
-  const free = (x, y) => !OB[K(x, y)] && ZN[K(x, y)] < 0 && !reserved[K(x, y)];
-  rect(3, 3, 46, 45, (x, y) => {
-    if (!free(x, y) || GR[K(x, y)] !== G.GRASS) return;
-    let near = false; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const g = GR[K(x + dx, y + dy)], o = OB[K(x + dx, y + dy)]; if (g === G.PATH || g === G.COBBLE || o === O.DOOR) near = true; }
-    const r = h2(x, y, 11);
-    if (r < .07) put(x, y, O.FLOWER);
-    else if (near) return;
-    else if (r < .13) put(x, y, O.TREE); else if (r < .15) put(x, y, O.BUSH); else if (r < .16) put(x, y, O.PINE);
+  // 野外植被
+  const free = (x, y) => !OB[K(x, y)] && ZN[K(x, y)] < 0;
+  const nearRoad = (x, y) => { for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [0, 0]]) { const g = GR[K(x + dx, y + dy)]; if (g === G.PATH || g === G.COBBLE || g === G.BRIDGE || OB[K(x + dx, y + dy)] === O.DOOR) return true; } return false; };
+  rect(1, 1, MW - 2, MH - 2, (x, y) => {
+    if (!free(x, y)) return; const g = GR[K(x, y)]; if (g === G.WATER || g === G.PATH || g === G.BRIDGE || g === G.COBBLE) return;
+    const r = h2(x, y, 11), a = areaAt(x, y), nr = nearRoad(x, y), nm = a ? a[0] : '';
+    if (inTown(x, y)) { if (g === G.GRASS && !nr && r < .015) put(x, y, O.FLOWER); return; }
+    if (nm === '青霧藥林') {
+      if (g === G.GRASS) { if (r < .1) put(x, y, O.HERB); else if (r < .16) put(x, y, O.FLOWER); return; }
+      if (r < .08) put(x, y, O.HERB); else if (r < .13) put(x, y, O.MUSHROOM); else if (nr) return; else if (r < .36) put(x, y, O.TREE); else if (r < .5) put(x, y, O.PINE); else if (r < .54) put(x, y, O.BUSH);
+    } else if (nm === '枯骨獸徑') {
+      if (r < .1) put(x, y, O.BONES); else if (nr) return; else if (r < .2) put(x, y, O.DEADTREE); else if (r < .3) put(x, y, O.ROCK);
+    } else if (nm === '赤石廢礦') {
+      if (!nr && r < .06) put(x, y, O.ROCK);
+    } else if (nm === '野徑岔口') {
+      if (!nr && r < .08) put(x, y, O.BUSH);
+    } else {
+      if (r < .05) put(x, y, O.FLOWER); else if (r < .06) put(x, y, O.HERB); else if (nr) return;
+      else if (r < .1) put(x, y, O.TREE); else if (r < .12) put(x, y, O.PINE); else if (r < .15) put(x, y, O.BUSH); else if (r < .16) put(x, y, O.ROCK); else if (r < .165) put(x, y, O.BERRY);
+    }
   });
-  rect(48, 1, 70, 47, (x, y) => {
-    if (!free(x, y) || GR[K(x, y)] !== G.DGRASS) return;
-    const r = h2(x, y, 12);
-    if (x <= 53) { if (r < .03) put(x, y, O.TREE); else if (r < .10) put(x, y, O.FLOWER); else if (r < .135) put(x, y, O.HERB); else if (r < .155) put(x, y, O.BUSH); else if (r < .17) put(x, y, O.ROCK); }
-    else if (x <= 58) { if (r < .07) put(x, y, O.HERB); else if (r < .14) put(x, y, O.FLOWER); else if (r < .16) put(x, y, O.ROCK); }
-    else { if (r < .15) put(x, y, O.TREE); else if (r < .25) put(x, y, O.PINE); else if (r < .28) put(x, y, O.MUSHROOM); else if (r < .295) put(x, y, O.HERB); else if (r < .315) put(x, y, O.BERRY); else if (r < .33) put(x, y, O.ROCK); }
-  });
-  // 邊界樹林
+  // 地圖邊界樹林
   rect(0, 0, MW - 1, MH - 1, (x, y) => {
-    const edge = x < 2 || y < 2 || y > 46 || x === MW - 1 || (x >= 48 && (y === 0 || y === MH - 1));
-    if (edge && GR[K(x, y)] !== G.WATER && !(x >= 48 && (y === 24 || y === 25) && x < MW - 1)) put(x, y, h2(x, y, 13) > .35 ? O.TREE : O.PINE);
+    if (!(x < 2 || y < 2 || x >= MW - 2 || y >= MH - 2) || OB[K(x, y)] || GR[K(x, y)] === G.WATER) return;
+    const a = areaAt(x, y); put(x, y, a && a[0] === '枯骨獸徑' ? O.DEADTREE : h2(x, y, 13) > .35 ? O.TREE : O.PINE);
   });
-  // 清出居民與怪物的站位
-  const natural = (o) => o === O.TREE || o === O.PINE || o === O.BUSH || o === O.ROCK || o === O.BERRY;
-  const clear = (x, y, r) => rect(x - r, y - r, x + r, y + r, (xx, yy) => { if (inb(xx, yy) && natural(OB[K(xx, yy)]) && xx > 2 && xx < MW - 1 && yy > 2 && yy < MH - 2) put(xx, yy, 0); });
+  // 清出居民、動物與野獸的站位
+  const natural = (o) => o === O.TREE || o === O.PINE || o === O.BUSH || o === O.ROCK || o === O.BERRY || o === O.DEADTREE;
+  const clear = (x, y, r) => rect(x - r, y - r, x + r, y + r, (xx, yy) => { if (natural(OB[K(xx, yy)]) && xx > 1 && xx < MW - 2 && yy > 1 && yy < MH - 2) put(xx, yy, 0); });
   for (const d of NPCS) { for (const s of d.sched) clear(s[1], s[2], 1); clear(d.pos[0], d.pos[1], 1); }
   for (const d of ANIMALS) clear(d.pos[0], d.pos[1], 1);
   for (const m of MONSTER_SPAWNS) clear(m[1], m[2], 1);
@@ -172,14 +197,13 @@ function buildWorld() {
 }
 function regionName(x, y) {
   for (const b of BLD) if (x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h) return b.n;
-  if (x >= 20 && x <= 29 && y >= 20 && y <= 29) return '中央廣場';
-  if (x >= 4 && x <= 13 && y >= 35 && y <= 45) return '麥田';
-  if (x >= 40 && x <= 45 && y >= 36 && y <= 43) return '墓園';
-  if (x >= 28 && x <= 38 && y >= 36 && y <= 44) return '池塘';
-  if (x < 48) return '霧鈴鎮';
-  if (x >= 60 && y >= 4 && y <= 12) return '盜賊營地';
-  if (x >= 60 && y >= 36 && y <= 44) return '古老遺跡';
-  if (x <= 54) return '東郊草原';
-  if (x <= 58) return '鈴河';
-  return '幽暗森林';
+  if (inTown(x, y)) {
+    if (x >= 76 && x <= 91 && y >= 20 && y <= 28) return '水井廣場';
+    if (y <= 7) return '窯場';
+    if (x >= 85 && y >= 31) return '窯工棚戶';
+    return TOWN_NAME;
+  }
+  const a = areaAt(x, y); if (a) return a[0];
+  if (Math.abs(x - creekX(y)) <= 2) return '小溪';
+  return y < TOWN[3] ? '鎮西荒野' : '鎮南荒野';
 }
