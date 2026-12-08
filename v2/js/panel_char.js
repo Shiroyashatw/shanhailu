@@ -80,7 +80,7 @@ function charPanel() {
       const fd = stageOf('food', P.sat), ft = stageOf('fat', P.fat), cd = stageOf('cold', P.cold || 0), lt = loadTier(), hpLow = P.hp < maxHp() * 0.3;
       const col = (c) => c ? ` style="color:${c}"` : '';
       const st = `<div><span>生命</span><b${col(hpLow && 'var(--danger)')}>${Math.max(0, Math.ceil(P.hp))}／${maxHp()}</b></div><div><span>${D.TEXT.map.food}</span><b${col(STAGE_C[fd.color])}>${Math.round(P.sat)} ${fd.name}</b></div><div><span>${D.TEXT.map.fat}</span><b${col(STAGE_C[ft.color])}>${Math.round(P.fat)} ${ft.name}</b></div><div><span>${D.TIME_STR.stat.cold}</span><b${col(STAGE_C[cd.color])}>${Math.round(P.cold || 0)} ${cd.name}</b></div><div><span>負重</span><b${col(lt >= 2 && LOAD_C[lt])}>${LOAD_NAME[lt]}</b></div>`
-        + `<div title="${esc(FV_STR.note.replace('{place}', TOWN_NAME).replace('{call}', favorCallWord()))}"><span>${TOWN_NAME}</span><b${col(FAVOR_C[favorTier()])}>${FV_STR.tier[favorTier()]}</b></div>`;
+        + ['huiyao'].concat(S.favorT && S.favorT.duyin ? ['duyin'] : []).map(t => `<div title="${esc(FV_STR.note.replace('{place}', townName(t)).replace('{call}', favorCallWord(t)))}"><span>${townName(t)}</span><b${col(FAVOR_C[favorTier(t)])}>${FV_STR.tier[favorTier(t)]}</b></div>`).join('');   // 渡陰關的好感到過才列（V2-DA）
       const tabs = profTabs().concat(GUILD_TAB, NPC_TABS).map(g => `<button class="tab${g.id === this.tab ? ' on' : ''}" type="button" data-act="tab" data-arg="${g.id}">${g.name}</button>`).join('');
       const profs = D.PROFS.filter(p => p.grp === this.tab && (P.prof[p.id].lv > 0 || P.prof[p.id].xp > 0)).map(p => {
         const s = P.prof[p.id], ths = Object.keys(p.perks).map(Number), next = ths.find(t => t > s.lv);

@@ -39,7 +39,7 @@
 | V2-CB 動態地點與路上的事 | 已合併 | 新檔 `dyn.js`、`art_dyn.js`：十三個空位、六類地點（`dynSpawn(kind, opt)`）、路上六種事（`dynEvent`）、`townShift(k, n)` 只記數、`DYN_ON` 開關（測試用）、小地城 `MAPS.dynd1`／`dynd2`；存檔 `S.dyn`。物件 190–204。沒做：止血草漲價沒接到藥鋪價、營的 held／warlord 狀態、小地城沒有自己的地磚；翻倒的鏢車畫得像一塊木頭；大地圖上市集的標籤會壓到「灰窯鎮」 |
 | V2-CD 鎮上的動靜 | 已合併 | 新檔 `stir.js`：十四件事都在街上演出、檢定成數寫在按鈕上、左上「鎮上：…還有 N 天」；`stirStart`／`stirEnd`、`STIR_END`（結束時通知）、`stirShut(sh)`、`window.STIR_OFF`／`STIR_ROLL`（測試用）；`PRICE_MULTS` 的函式多一個參數 `(e, id)`；存檔 `S.stir`。物件 210–215。秩序、繁榮的增減走 `townShift`，現在只記數。已知：被事件留住的鎮民是瞬移到位；走水燒成瓦礫後牆變成可走。合併時：`tests/stir.js` 的戒嚴段先拿掉 `mistPhase` 再試；`dyn.js` 小地城有一成機率整層沒怪，補了保底；`tests/dyn.js` 三處偶發失敗修掉 |
 | V2-CC 紅霧潮、侵蝕、唸咒 | 已合併 | 新檔 `mist.js`、`art_mist.js`：`mistPhase(t)`、`corruptAdd(n, why)`、`P.corrupt`、`foeRings`／`ringDraw`（敵人唸咒紫環、蓄力橘環）；紅霧妖、祭窟巫祝（兩個守在腐骨沼 (51,74) 洞口前，等級 55、每天補回）；血苔 `O.GN_MOSS = 220`、霧蘭 221；鎮煞丹開了。沒做：安神藥、帶煞兵甲、醫館清侵蝕、霧經。紅霧的邊緣是方的，之後磨。合併時修掉 `takeFrom` 對 const 重新賦值（偷拿別人櫃子必丟例外），`tests/act.js` 補了一條 |
-| V2-DA 渡陰關的城鎮系統 | 進行中 | |
+| V2-DA 渡陰關的城鎮系統 | 已合併 | 委託榜（含兩鎮送貨）、地方好感與捐輸、東門查稅、私鹽道、鬼市與突查、關前祭、人事。稅卡加徵與天星大集兩個事件沒做 |
 | V2-DB 盜墓 | 進行中 | |
 | V2-DC 勢力聲望、名聲與城況 | 進行中 | |
 | V2-DD 打磨與亂走測試 | 進行中 | |

@@ -2,12 +2,14 @@
 /* V2-Z 歲時：季節市價、季節貨架（棉襖）、店的季節營業與節慶休市、節慶（日期、廣場擺設、鎮民聚集、可做的事）、獸潮、鎮民作息的季節差。
  * 資料一律讀舊版 js/season_data.js 的 D.SEASON（倍率、營業時段、休市、街上的人、季節貨架、節慶日期與 FEST_DO）與 data.js 的 TIDE；
  * 規則照舊版 js/season.js（priceMult、hours、closed、present、stockAdd）、js/season_fest.js、js/dyn_events.js 的曆法段、js/game.js worldTick 的獸潮重寫精簡版。
- * 節慶只做灰窯鎮會過的：十二神祭四場、窯神祭、山神祭（野徑岔口）、歲除；關前祭在渡陰關，第二版沒有那個地方，不做。
+ * 節慶分鎮：灰窯鎮過十二神祭四場、窯神祭、山神祭（野徑岔口）、歲除；渡陰關過關前祭（V2-DA，關市廣場擺供桌與燈，收軍牌、守夜）。
+ * shortcut: 舊版歲除兩鎮都過，第二版渡陰關先不過歲除；要做時把 fest_newyear 加進 FEST_IN.duyin、DECO 補一份
  * 節慶由日期推得（不存檔）；存檔只有 S.tide（獸潮）與 S.fest（今天做過的事、祭攤的存貨）。不在灰窯原時錯過的換日由 maps.js outBack 補跑 dawn → festDawn。 */
 const SD = SHL_DATA.SEASON, FD = SD.FEST_DO;
-const FEST_HERE = SD.FEST.filter(F => F.id !== 'rit_guanqian');   // 關前祭在渡陰關
+const FEST_IN = { huiyao: SD.FEST.filter(F => F.id !== 'rit_guanqian'), duyin: SD.FEST.filter(F => F.id === 'rit_guanqian') };   // 關前祭在渡陰關
+const festTown = () => (townHere() || MAPS.wild.town).id;   // 沒有鎮的圖（腐骨沼、地城）照灰窯的日子
 const festName = (F) => (SHL_DATA.CAL_EVENTS.find(E => E.id === F.id) || F).name;
-const DECO_OF = { rit_shanshen: 'fork', fest_newyear: 'ny' };   // 其餘都在水井廣場擺供桌
+const DECO_OF = { rit_shanshen: 'fork', fest_newyear: 'ny', rit_guanqian: 'gq' };   // 其餘都在水井廣場擺供桌
 
 /* ---------- 物件（編號 136–150）與擺設 ---------- */
 Object.assign(O, { FTABLE: 136, FLANTERN: 137, FSTALL: 138 });
@@ -19,7 +21,8 @@ const LANT = [[76, 24], [91, 24], [81, 22], [85, 22], [81, 26], [85, 26]].map(([
 const DECO = {
   plaza: [[87, 24, O.FTABLE, 0], [86, 27, O.FSTALL], ...LANT],
   ny: [[87, 24, O.FTABLE, 1], [86, 27, O.FSTALL], ...LANT, [79, 23, O.FLANTERN], [88, 23, O.FLANTERN]],
-  fork: [[85, 54, O.FTABLE, 0]]
+  fork: [[85, 54, O.FTABLE, 0]],
+  gq: [[31, 33, O.FTABLE, 0], [29, 33, O.FLANTERN], [33, 33, O.FLANTERN], [31, 31, O.FLANTERN], [26, 35, O.FLANTERN], [35, 35, O.FLANTERN]]   // 渡陰關的關市廣場（map_guandao.js）
 };
 function buildFestSprites() {
   const shadow = (g, x, y, w) => { R(g, 'rgba(20,16,30,.2)', x + 1, y - 1, w - 2, 1); R(g, 'rgba(20,16,30,.24)', x, y, w, 2); };
@@ -61,7 +64,7 @@ function buildFestSprites() {
 let FEST_KS = [], FEST_KEY = '';
 function festSync() {
   if (!S) return;
-  const f = CUR_MAP === 'wild' ? festOf(S.t) : null, key = f ? f.F.id + f.s : '';
+  const town = CUR_MAP === 'wild' ? 'huiyao' : CUR_MAP === 'guandao' ? 'duyin' : null, f = town && festOf(S.t, town), key = f ? f.F.id + f.s : '';
   if (key === FEST_KEY && FEST_KS.every(([k, o]) => OB[k] === o)) return;
   for (const [k, o] of FEST_KS) if (OB[k] === o) { OB[k] = 0; delete OVAR[k]; }
   for (let i = LIGHTS.length - 1; i >= 0; i--) if (LIGHTS[i].fest) LIGHTS.splice(i, 1);
@@ -75,9 +78,9 @@ function festSync() {
 
 /* ---------- 日期 ---------- */
 // t 這一個曆日有哪一場節慶：回傳 { F, s 開始, e 結束, name }；跨日的（歲除 冬 30 日 17:00 起 31 小時）兩天都算
-function festOf(t) {
+function festOf(t, town) {
   const T = SHL_DATA.TIME, d = SHL_TIME.dayOf(t), y = Math.floor((d - 1) / T.YEAR_DAYS);
-  for (const yy of [y, y - 1]) if (yy >= 0) for (const F of FEST_HERE) {   // 開局的春 1 日前面沒有歲除
+  for (const yy of [y, y - 1]) if (yy >= 0) for (const F of FEST_IN[town || festTown()] || []) {   // 開局的春 1 日前面沒有歲除
     const s = (yy * T.YEAR_DAYS + F.season * T.SEASON_DAYS + F.dayOfSeason - 1) * 1440 + F.startMin, e = s + F.durationH * 60;
     if (d >= SHL_TIME.dayOf(s) && d <= SHL_TIME.dayOf(e - 1)) return { F, s, e, name: festName(F) };
   }
@@ -100,7 +103,7 @@ function seasonMult(id, t) {
   return m;
 }
 // 十二神祭前 2 日到祭日，線香 ×1.5（season_fest.js）
-function incenseUp(t) { for (let k = 0; k <= FD.incense.before; k++) { const f = festOf(t + k * 1440); if (f && f.F.id.startsWith('fest_12_')) return true; } return false; }
+function incenseUp(t) { for (let k = 0; k <= FD.incense.before; k++) { const f = festOf(t + k * 1440, 'huiyao'); if (f && f.F.id.startsWith('fest_12_')) return true; } return false; }
 // 交易面板價錢旁的小字：季名＋貴／便宜（舊版 tag：只看當季，不看過渡）；祭前線香、獸潮藥水另標
 function seasonTag(id) {
   const c = priceCat(id), s = SHL_TIME.seasonOf(S.t), m = c ? SD.REGION.default.PRICE[c][s] : 1, nm = SHL_DATA.SEASONS[s];
@@ -131,7 +134,7 @@ function festShut(sh, t) {
   const B = SHL_DATA.BUILDINGS[sh]; if (!B) return '';
   const h = SHL_TIME.hoursOf(B), m = SHL_TIME.minOfDay(t), s = SHL_TIME.seasonOf(t), hrs = !!h && h[0] < h[1];
   if (hrs && SD.HOURS.some(r => r.season.includes(s) && r.types.includes(B.type) && m >= h[0] && m < r.open)) return 'winter';
-  const f = festOf(t); if (!f) return '';
+  const f = festOf(t, B.place === 'duyin' ? 'duyin' : 'huiyao'); if (!f) return '';   // 店照自己那個鎮的節
   return SD.CLOSED.some(c => c.fest === f.F.id && (c.bid ? c.bid.includes(sh) : hrs && c.types.includes(B.type)) && (c.day || (t >= f.s && t < f.e))) ? f.name : '';
 }
 // 休市時對話面板的那一句
@@ -140,7 +143,10 @@ function festShutLine(sh) { const why = festShut(sh, S.t); return why && why !==
 /* ---------- 鎮民作息：節慶聚到廣場、街上的人 × 季（舊版 present） ---------- */
 // game.js anchorOf 先問這裡：回傳 [時, x, y, 半徑] 或 null（照作息表）
 function festAnchor(d) {
-  if (d.map) return null;   // 別張圖的人（渡陰關、驛站）不來灰窯的廣場過節
+  if (d.map) {   // 別張圖的人不來灰窯的廣場過節；渡陰關的人關前祭聚到關市廣場的供桌邊
+    const g = d.map === 'guandao' && festOf(S.t, 'duyin');
+    return g && S.t >= g.s && S.t < g.e && !d.guard && !d.coach && !(d.shop && isOpen(d.shop)) && d.pos[0] < 37 ? [0, 31, 35, 3] : null;
+  }
   const f = festOf(S.t);
   if (f && !DECO_OF[f.F.id] && S.t >= f.s && S.t < f.e && !d.guard && !d.fence && !d.inn && !(d.shop && isOpen(d.shop))) return [0, 83, 25, 4];   // 店照開的店主守店
   const R = f && f.F.id === SD.STREET_ALL.fest ? null : SD.STREET[d.id];   // 歲除夜全部在街上
@@ -221,6 +227,22 @@ function festTable() {
       log(fill(Z.offered, { item: ITEMS[it[0]].n }), 'good');
     }));
     o.push(festOpt('ss_tell', Z.tell[0] + '・' + Z.tell[1], '', () => { passTime(60, { safe: 1 }); if (S.over) return false; log(fill(Z.told, { rumor: tideRumor() }), 'good'); }));
+  } else if (id === 'rit_guanqian') {   // 舊版 season_fest.js：收軍牌（每枚撫恤 15 兩、一天 3 枚）、守夜 4 小時（破曉聲望 +1、侵蝕 +1）
+    const C = FD.guanqian, Z = SHL_DATA.SEASON_STR.rit_guanqian, st = festSt(), g = st.gq && st.gq.d === day() ? st.gq : (st.gq = { d: day(), n: 0 }), left = C.perDay - g.n, have = countItem('dogtag');
+    o.push([`${Z.give[0]}・${!left ? Z.full : have ? fill(Z.give[1], { pay: C.pay, left }) : Z.none}`, () => {
+      if (!left || !have) return log(!left ? Z.full + '。' : Z.none + '。', 'bad');
+      const n = Math.min(left, have); takeItems('dogtag', n); g.n += n; P.gold += n * C.pay;
+      for (let i = 0; i < n; i++) lawDeed('return_dogtag', true);
+      const t = fill(Z.gave, { n, silver: n * C.pay }); log(t, 'good'); const e = S.ents.find(x => x.def === 'np_ding' && !x.dead); if (e) say(e, '……又少一個沒人認的。'); UI.refresh();
+    }]);
+    o.push(festOpt('gq_watch', Z.watch[0] + '・' + Z.watch[1], '', () => {
+      actRing(C.watchH * 60, '守夜', () => {
+        passTime(C.watchH * 60, { safe: 1 }); if (S.over) return;
+        markDid('gq_watch'); if (typeof facRep === 'function') facRep('dawn', C.rep, '關前祭守夜'); if (typeof corruptAdd === 'function') corruptAdd(C.corrupt, '關前守夜');
+        log(fill(Z.watched, { rumor: tideRumor() }), 'good'); UI.refresh();
+      });
+      return false;   // 跑完才算守過（中途放棄可以再守）
+    }));
   } else if (id === 'fest_newyear') {
     const C = FD.newyear, Z = SHL_DATA.SEASON_STR.fest_newyear, eve = S.t >= f.s && SHL_TIME.dayOf(S.t) === SHL_TIME.dayOf(f.s);
     o.push(festOpt('ny_feast', fill(Z.feast[0] + '・' + Z.feast[1], { cost: C.feast, food: C.food, h: C.warmH }), S.t < f.s ? STR.notYet : P.gold < C.feast ? '銀兩不足' : '', () => {
@@ -231,7 +253,7 @@ function festTable() {
       favorAdd(C.P, '守歲'); log(Z.watched, 'good');
     }));
   }
-  UI.choice(ODEF[O.FTABLE].n, fill(STR.tableText[DECO_OF[id] === 'fork' ? 'fork' : id === 'fest_newyear' ? 'ny' : 'plaza'], { name: f.name }), o.concat([['離開']]));
+  UI.choice(ODEF[O.FTABLE].n, fill(STR.tableText[DECO_OF[id] === 'fork' || DECO_OF[id] === 'gq' ? DECO_OF[id] : id === 'fest_newyear' ? 'ny' : 'plaza'], { name: f.name }), o.concat([['離開']]));
 }
 // 報山：祠婆說哪一窩獸多、下一次獸潮還有幾天
 function tideRumor() {
@@ -272,7 +294,8 @@ const STR = {
     fest_12: '今天是{name}。水井廣場擺了供桌和祭攤，掛起了燈籠。',
     rit_kiln: '今天是窯神祭。石記鐵鋪封爐休市一天，廣場上擺了供桌。',
     rit_shanshen: '今天是山神祭。野徑岔口的路牌邊擺了一張供桌，收山神的供品。',
-    fest_newyear: '今天是歲除。入夜後老窯客棧在廣場擺流水席，各家店鋪從傍晚起休市兩天。'
+    fest_newyear: '今天是歲除。入夜後老窯客棧在廣場擺流水席，各家店鋪從傍晚起休市兩天。',
+    rit_guanqian: '今天是關前祭。傍晚起關市廣場擺供桌、點燈，丁老七收還遠征軍的軍牌，夜裡有人守關。'
   },
   tideWarn: '山裡的獸群躁動不安，鎮上的人說明天怕有獸潮。',
   tideStart: '獸潮來了！為期 {n} 天：野外的獸變多，藥水漲價。',
@@ -280,7 +303,8 @@ const STR = {
   rumor: '這陣子{where}那一帶的爪印最多。照往年看，下一回獸潮大概還有 {n} 天。',
   rumorNow: '獸潮正凶，{where}那一帶的獸最多，沒事別往那裡去。',
   stallText: '{name}的祭攤，賣些節令吃食。',
-  tableText: { plaza: '{name}的供桌。香爐裡插著香，祭社的人在一旁張羅。', ny: '老窯客棧擺出來的流水席，熱菜一鍋接一鍋端上來。', fork: '路牌邊的供桌，山神祭的祠婆守在一旁。' },
+  tableText: { plaza: '{name}的供桌。香爐裡插著香，祭社的人在一旁張羅。', ny: '老窯客棧擺出來的流水席，熱菜一鍋接一鍋端上來。', fork: '路牌邊的供桌，山神祭的祠婆守在一旁。',
+    gq: '關前祭的供桌，桌上一隻木匣收軍牌。守關老卒丁老七守在一旁，關外的東西已經開始叫了。' },
   act: {
     offer: '上供・線香 ×1・半個時辰', offered: '你在供桌前上了一炷香。',
     help: '協助祭禮・線香 ×2・2 小時', helped: '你幫著祭社把祭禮辦完了。',
@@ -295,6 +319,8 @@ const STR = {
     rit_kiln: ['窯神祭，窯火要旺一整年。', '今天鐵鋪封爐，石師傅也來上香了。'],
     rit_shanshen: ['山神祭，岔口的供桌收生肉和線香。'],
     fest_newyear: ['歲除了，今晚廣場上有流水席。', '守歲守到子時，來年才順。'],
+    rit_guanqian: ['關前祭，撿到軍牌的拿去給丁老七，每一塊都是一條沒回來的命。', '今晚有人守關，關外的東西叫得特別兇。'],
+    eve_rit_guanqian: ['明天關前祭，誰手上有軍牌，記得拿去關樓下。'],
     tideEve: ['山裡的鳥全飛起來了，怕是明天有獸潮。', '昨夜狼嚎了一整晚，明天別往獸徑去。'],
     tide: ['獸潮還沒退，出鎮小心。', '這兩天藥水貴得嚇人，都是獸潮鬧的。', '野外的狼多了好幾隻，沒事別出南門。']
   }

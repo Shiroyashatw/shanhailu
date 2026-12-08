@@ -14,6 +14,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     const D = SHL_DATA, G = D.QUEST_GEN, noon = () => { S.t = (day() - 1) * 1440 + 720; };
     const open = () => S.quests.filter(q => q.status === 'open' && !q.fixed);
     const legal = (q) => q.fixed || (q.kind === 'collect' ? Q_ITEMS.has(q.item) && G.collect.pool.some(([i, n]) => i === q.item && n === q.need) && q.reward === Math.round(D.PRICES.huiyao[q.item] * q.need * 1.8) + 6 && q.due === day() + G.collect.days
+      : q.kind === 'deliver' ? q.to === 'duyin' && q.reward === G.deliver.reward && q.deposit === G.deliver.deposit && q.due === day() + G.deliver.days   // V2-DA：送貨到渡陰關
       : q.kind === 'kill' && Q_FOES.has(q.enemy) && G.kill.pool.some(([e, n, w]) => e === q.enemy && n === q.need && w === q.reward) && q.due === day() + G.kill.days);
 
     // 1. 開局：灰髯狼懸賞在榜上等著接（不自動接）＋每日 3 張，全在第二版做得到的範圍
@@ -23,13 +24,13 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     ok(gy && gy.kind === 'clear' && gy.enemy === 'corpse_king' && gy.reward === 60 && gy.fixed, '古窯清理懸賞應該在榜上（殺窯屍王）');
     ok(open().length === 3, '開局每日委託 ' + open().length + ' 張');
     ok(S.quests.every(legal), '開局有不合規則的委託 ' + JSON.stringify(S.quests));
-    // 抽很多次：只會出收集、討伐，物品敵人都拿得到、打得到
-    const kinds = { collect: 0, kill: 0 }, seen = new Set();
-    for (let i = 0; i < 300; i++) { S.quests = S.quests.filter(q => q.fixed); genQuests(); for (const q of open()) { kinds[q.kind]++; seen.add(q.item || q.enemy); ok(legal(q), '生成了不合規則的委託 ' + JSON.stringify(q)); } }
+    // 抽很多次：收集、討伐、送貨（一個鎮同時一張），物品敵人都拿得到、打得到
+    const kinds = { collect: 0, kill: 0, deliver: 0 }, seen = new Set();
+    for (let i = 0; i < 300; i++) { S.quests = S.quests.filter(q => q.fixed); genQuests(); for (const q of open()) { kinds[q.kind]++; if (q.kind !== 'deliver') seen.add(q.item || q.enemy); ok(legal(q), '生成了不合規則的委託 ' + JSON.stringify(q)); } }
     out.kinds = kinds; out.seen = [...seen].sort();
     ok(!['bug'].some(x => seen.has(x)), '生成了第二版拿不到或打不到的 ' + out.seen);
     ok(['bog_iron', 'leech', 'bogcorpse'].every(x => seen.has(x)), '腐骨沼的沼鐵、沼蛭、沼屍沒進委託 ' + out.seen);   // V2-BA 腐骨沼開了
-    ok(kinds.collect > kinds.kill * 0.9, '收集應該比討伐多（45：35）' + JSON.stringify(kinds));
+    ok(kinds.collect > kinds.kill * 0.9 && kinds.deliver > 50 && kinds.deliver <= 300, '收集應該比討伐多（45：35）、送貨每次最多一張' + JSON.stringify(kinds));
 
     // 2. 撞榜開面板；榜上的標記看過就收起來
     noon(); S.quests.forEach(q => delete q.seen); questMark();

@@ -8,26 +8,29 @@
  * shortcut: 傳聞沒有舊版的真假、查證、最多記 3 則；教祝的台詞（panel_magic.js ZHU_SAY）與行會好處的說明還寫死啞伯、白朮的名字，換人後照舊——要做時改成讀 DEF[id].n
  *   graves[] ={ id, n, seat, born, died, cause, x, y, dug 盜墓：0＝沒被挖過, goods 陪葬的檔次 }；chron[] 世間誌；heard[] 聽過的傳聞；fx[] 傳聞放到地圖上的東西 */
 const NPCD = SHL_DATA.NPC, NPC_STR = SHL_DATA.NPC_STR, RM = SHL_DATA.RUMOR, YEAR = SHL_DATA.TIME.YEAR_DAYS;
-const NPC_BASE = {}; NPCS.forEach(d => { NPC_BASE[d.id] = Object.assign({}, d); });
+// 有職位的人：灰窯鎮的鎮民（NPCS）；V2-DA 渡陰關六個有名字的位子由 duyin.js seatAdd 加進來（d.map 是他在哪張圖、town 哪個鎮）
+const SEAT_DEFS = [], NPC_BASE = {}, SEAT = {};
 // 每個人的職位：舊版 D.SEATS 有的照它（tier 換人率、succession 怎麼補、deputy 副手），沒有的（差役、窯工、攤販）當街頭位，從居民池補
-const SEAT = {};
-NPCS.forEach(d => {
+function seatAdd(d, town) {
   const s = SHL_DATA.SEATS[SHL_DATA.SEAT_OF[d.id]] || SHL_DATA.SEATS['seat_' + d.id] || {};
-  SEAT[d.id] = { tier: s.tier || 'street', succ: s.succession || 'pool', dep: s.deputy && DEF[s.deputy.slice(5)] ? s.deputy.slice(5) : null, age: s.ageBand || [25, 60], kid: !!d.look.kid };
-});
+  SEAT_DEFS.push(d); NPC_BASE[d.id] = Object.assign({}, d);
+  SEAT[d.id] = { town, tier: s.tier || 'street', succ: s.succession || 'pool', dep: s.deputy && DEF[s.deputy.slice(5)] ? s.deputy.slice(5) : null, age: s.ageBand || [25, 60], kid: !!d.look.kid };
+}
+NPCS.forEach(d => seatAdd(d, 'huiyao'));
 // 墳地：窯神廟西邊、鎮牆外，一格隔一格排（舊版墳場上限 40，這裡先排 20 個位子）
 const GRAVE_AT = []; for (const y of [19, 21, 23, 25, 27]) for (const x of [58, 56, 54, 52]) GRAVE_AT.push([x, y]);
 const NPC_HEADS = { m: ['short', 'beard', 'bald', 'hat', 'hood'], f: ['bun', 'long'] }, NPC_HAIRS = ['#2e2a28', '#3a2a22', '#4a3a2a', '#2a2622', '#555', '#888', '#5b4636'];
 
 const wildEnts = () => onWild() ? S.ents : S.maps.wild.ents;
-const seatEnt = (id) => wildEnts().find(e => e.k === 'npc' && e.def === id);
+const mapEnts = (m) => mapId() === m ? S.ents : ((S.maps || {})[m] || { ents: [] }).ents;   // 那張圖的人（沒去過的圖是空的）
+const seatEnt = (id) => mapEnts(DEF[id].map || 'wild').find(e => e.k === 'npc' && e.def === id);
 const ageOf = (p) => Math.floor((day() - p.born) / YEAR);
 
 /* ---------- 開局、讀檔 ---------- */
 function npcFix() {
   const fresh = !S.npc; if (fresh) S.npc = {};
   const N = S.npc; for (const k of ['graves', 'chron', 'heard', 'fx']) if (!N[k]) N[k] = []; if (!N.seats) N.seats = {}; if (!N.next) N.next = 1;
-  for (const d of NPCS) if (!N.seats[d.id]) {   // 開局那一位：歲數照職位的年紀區間抽（世界種子）
+  for (const d of SEAT_DEFS) if (!N.seats[d.id]) {   // 開局那一位（舊存檔沒有渡陰關的位子：照樣補）：歲數照職位的年紀區間抽（世界種子）
     const a = SEAT[d.id].age, age = a[0] + Math.floor(wr('age:' + d.id, 0, 0) * (a[1] - a[0] + 1));
     N.seats[d.id] = { p: { born: 1 - age * YEAR - Math.floor(wr('age:' + d.id, 0, 1) * YEAR) }, since: 0 };
   }
@@ -37,12 +40,12 @@ function npcFix() {
 }
 // DEF 就地換成現任的人；代理的副手帶上主位的店、作息（站到主位的地方顧店）
 function seatApply() {
-  for (const d of NPCS) {
+  for (const d of SEAT_DEFS) {
     const b = NPC_BASE[d.id]; for (const k in d) if (!(k in b)) delete d[k]; Object.assign(d, b);
     const st = S.npc.seats[d.id], p = st.p || st.last;
     if (p && p.n) { Object.assign(d, { n: p.n, look: p.look, temper: p.temper, lines: p.lines, pid: p.pid }); delete d.warm; NPC_GEN.used.add(p.n); }
   }
-  for (const d of NPCS) {
+  for (const d of SEAT_DEFS) {
     const st = S.npc.seats[d.id]; if (!st.act) continue; const a = DEF[st.act];
     Object.assign(a, { act: d.id, role: a.role + '・代理' + d.role, sched: d.sched, bed: d.bed, sleep: d.sleep });
     for (const k of ['shop', 'inn', 'priest']) if (d[k]) a[k] = d[k];
@@ -72,15 +75,16 @@ const PERSON_KEYS = ['aff', 'know', 'gifted', 'talkDay', 'tradeDay'];
 
 /* ---------- 世間誌、墳 ---------- */
 function chron(id, ev, cause, seat) {
-  const C = S.npc.chron; C.push({ d: day(), n: DEF[id].n, seat: NPC_BASE[seat || id].role, ev, cause: cause || null });
+  const C = S.npc.chron, town = SEAT[seat || id].town; C.push(Object.assign({ d: day(), n: DEF[id].n, seat: NPC_BASE[seat || id].role, ev, cause: cause || null }, town !== 'huiyao' && { town }));
   if (C.length > NPCD.CHRON_KEEP) C.shift();
 }
 function chronText(r) {
   const ev = NPC_STR.ev[r.ev].replace('{seat}', r.seat);
-  return (r.ev === 'appoint' || r.ev === 'acting' ? r.n + ev : r.seat + r.n + ev) + (r.cause && NPC_STR.cause[r.cause] ? '（' + NPC_STR.cause[r.cause] + '）' : '');
+  return (r.town && !r.seat.startsWith(townName(r.town)) ? townName(r.town) + '・' : '') + (r.ev === 'appoint' || r.ev === 'acting' ? r.n + ev : r.seat + r.n + ev) + (r.cause && NPC_STR.cause[r.cause] ? '（' + NPC_STR.cause[r.cause] + '）' : '')
+    + (r.town === 'duyin' && (r.ev === 'death' || r.ev === 'killed') ? '，葬在關外' : '');   // 渡陰關沒有墳地
 }
 function graveAdd(id, p, cause) {
-  const G = S.npc.graves, d = NPC_BASE[id], at = GRAVE_AT[G.length];
+  const G = S.npc.graves, d = NPC_BASE[id], at = SEAT[id].town === 'huiyao' ? GRAVE_AT[G.filter(g => g.x !== undefined).length] : null;   // 渡陰關的人葬在關外：記在存檔、不立碑
   const g = { id: 'g' + (G.length + 1), n: DEF[id].n, seat: d.role, born: p.born, died: day(), cause, dug: 0, goods: d.shop ? 'rich' : d.guard ? 'official' : SEAT[id].tier === 'street' ? 'poor' : 'common' };
   // shortcut: 墳地只排 20 個位子，滿了的照樣記在存檔但地圖上不立碑；墳多了再擴墳地或照舊版送沼邊義莊
   if (at) { g.x = at[0]; g.y = at[1]; }
@@ -120,18 +124,18 @@ function seatFill(id) {
   if (up) { seatFill(dep); }   // 副手位即時補（舊版升遷鏈）
 }
 /* ---------- 每天清晨（dawn） ---------- */
-function npcDawn() {
-  if (!S.npc) return; const N = S.npc;
-  for (const d of NPCS) { const st = N.seats[d.id]; if (!st.p && st.until <= day()) seatFill(d.id); }
+// town：只換這個鎮的位子（每張圖的換日各跑一次）
+function npcDawn(town) {
+  if (!S.npc) return; const N = S.npc, defs = SEAT_DEFS.filter(d => SEAT[d.id].town === (town || 'huiyao'));
+  for (const d of defs) { const st = N.seats[d.id]; if (!st.p && st.until <= day()) seatFill(d.id); }
   // 舊版 seatRoll：每天 RATE[tier] 的機率有事，原因照 CAUSE 分；病故 × AGE_MULT（歲數）÷ 同層的平均（所以總數不變、老的多死）
-  const live = NPCS.filter(d => { const e = seatEnt(d.id); return N.seats[d.id].p && !SEAT[d.id].kid && e && !e.dead && !e.follow; }), E = {};
+  const live = defs.filter(d => { const e = seatEnt(d.id); return N.seats[d.id].p && !SEAT[d.id].kid && e && !e.dead && !e.follow; }), E = {};
   for (const d of live) { const T = SEAT[d.id].tier; E[T] = E[T] || [0, 0]; E[T][0] += NPCD.AGE_MULT(ageOf(N.seats[d.id].p)); E[T][1]++; }
   for (const d of live) {
     const T = SEAT[d.id].tier, h = NPCD.RATE[T], C = NPCD.CAUSE, u = rnd();
     const w = [['death', C.death * NPCD.AGE_MULT(ageOf(N.seats[d.id].p)) / (E[T][0] / E[T][1])], ['migrate', C.migrate], ['replace', C.replace], ['promote', C.promote]];
     let acc = 0; for (const [why, wt] of w) { acc += h * wt; if (u < acc) { seatLeave(d.id, why, why === 'death' ? 'old' : null); break; } }
   }
-  rumorDawn();
 }
 // game.js killEnt：鎮民被殺
 function npcKilled(e, mine) { if (S.npc && S.npc.seats[e.def] && S.npc.seats[e.def].p) seatLeave(e.def, 'death', mine ? 'player' : 'world'); }
@@ -141,7 +145,7 @@ function npcSync() {
   if (!S || !S.npc || CUR_MAP !== 'wild') return;
   const free = (x, y) => !entAt(x, y) && !(P.x === x && P.y === y), G0 = S.npc.graves, F0 = S.npc.fx;
   // 開新局、讀別的檔不會重蓋地圖：上一局的墳與富脈收掉
-  GRAVE_AT.forEach(([x, y], i) => { if (OB[K(x, y)] === O.TOMB && !(G0[i] && G0[i].x === x)) OB[K(x, y)] = 0; });
+  GRAVE_AT.forEach(([x, y]) => { if (OB[K(x, y)] === O.TOMB && !G0.some(g => g.x === x && g.y === y)) OB[K(x, y)] = 0; });
   for (const k in NODE_AT) if (NODE_AT[k].rich && !F0.some(f => f.k === 'vein' && K(f.x, f.y) === +k)) { OB[k] = 0; delete NODE_AT[k]; }
   for (const g of G0) {
     if (g.x === undefined) continue; const k = K(g.x, g.y), o = OB[k];
@@ -206,7 +210,7 @@ KILL_HOOKS.push((e) => { if (e.core) { e.inv.push({ id: 'beast_core', n: 1 }); l
 const rumorCost = () => { const b = perk('tan', 50) ? Math.ceil(RM.cost / 2) : RM.cost, c = fvHere(FV.RUMOR_COST); return c === undefined ? b : Math.min(b, c); };
 const rumorFree = () => !['cold', 'hate'].includes(favorTier()) && S.npc.rfree !== day();
 function hearRumor(e) {
-  if (onWild() && favorTier() === 'hate') return log(FV_STR.noRumor.replace('{name}', eName(e)), 'bad');
+  if (townHere() && favorTier() === 'hate') return log(FV_STR.noRumor.replace('{name}', eName(e)), 'bad');
   const free = rumorFree(), c = free ? 0 : rumorCost();
   if (P.gold < c) return log('銀兩不足，請不起酒。', 'bad');
   const r = rumorNew(); if (!r) return log(`${eName(e)}：「這兩天沒什麼新鮮事。」`, 'npc');

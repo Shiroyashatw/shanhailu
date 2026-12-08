@@ -2,55 +2,62 @@
 /* 地方好感（灰窯鎮一個值，−100～100，六檔）與個人交情（每個人的 e.aff）的來源和效果。
    地方好感照舊版 js/favor.js 的 add、daily、priceAdd、lodge、informP、cover、greet，常數讀 favor_data.js（D.FAVOR）。
    個人交情照舊版 js/npcb.js 的 bad、npc.meet、shop.trade，常數讀 npcb_data.js（D.REL）。第二版 e.aff 的 1 點＝舊版熟識 1 點，人情 1＝10、仇 1＝−15
-   （舊版 personal()＝熟識／5＋2×人情−3×仇，±20 對上第二版的 ±100）。第一版只有灰窯鎮，鎮外的事也記在這裡。 */
+   （舊版 personal()＝熟識／5＋2×人情−3×仇，±20 對上第二版的 ±100）。
+   V2-DA 每個鎮一條（舊版 favor 也是分鎮）：灰窯鎮在 S.favor（舊存檔照讀），渡陰關在 S.favorT.duyin。沒給鎮就是人在的那張圖的鎮（沒有鎮的圖算灰窯）。 */
 const FV = SHL_DATA.FAVOR, FV_STR = SHL_DATA.FAVOR_STR, REL = SHL_DATA.REL;
 const FV_ORDER = ['hate', 'cold', 'plain', 'known', 'kin', 'grace'];
 const fvR1 = (x) => Math.round(x * 10) / 10;
 
 /* ---------- 讀 ---------- */
-// S.favor：v 值、last 最後一次變動的日、peak 到過的最高檔、gd／gain／don 當天的正向與捐輸累計；舊存檔沒有就補
-const fvState = () => S.favor || (S.favor = { v: 0, last: day(), peak: 'plain', gd: 0, gain: 0, don: 0 });
+const fvTown = () => (townHere() || MAPS.wild.town).id;
+const townName = (id) => { for (const k in MAPS) if (MAPS[k].town && MAPS[k].town.id === id) return MAPS[k].town.name; return TOWN_NAME; };
+// v 值、last 最後一次變動的日、peak 到過的最高檔、gd／gain／don 當天的正向與捐輸累計；舊存檔沒有就補
+function fvState(town) {
+  town = town || fvTown(); const nf = () => ({ v: 0, last: day(), peak: 'plain', gd: 0, gain: 0, don: 0 });
+  if (town === 'huiyao') return S.favor || (S.favor = nf());
+  const T = S.favorT || (S.favorT = {}); return T[town] || (T[town] = nf());
+}
 function fvToday(f) { if (f.gd !== day()) { f.gd = day(); f.gain = 0; f.don = 0; } return f; }
 function favorTierOf(v) { let t = 'hate'; for (const [id, lo] of FV.TIERS) if (v >= lo) t = id; return t; }
-const favorTier = () => favorTierOf(fvState().v);
-const favorCallWord = () => FV_STR.call[favorTier()];
+const favorTier = (town) => favorTierOf(fvState(town).v);
+const favorCallWord = (town) => FV_STR.call[favorTier(town)];
 // 檔的表：從目前這檔往「生面」找第一個有寫的值（舊版 pickT：恩人沒寫就用自己人的，仇視沒寫就用冷淡的）
-function favorAt(tbl) {
-  let i = FV_ORDER.indexOf(favorTier());
+function favorAt(tbl, town) {
+  let i = FV_ORDER.indexOf(favorTier(town));
   for (;;) { if (tbl[FV_ORDER[i]] !== undefined) return tbl[FV_ORDER[i]]; if (i === 2) return undefined; i += i > 2 ? -1 : 1; }
 }
 
-// 地方好感只算灰窯鎮（V2-CA：渡陰關的好感第 11 批接）：在別張圖上效果一律當生面
-const fvHere = (tbl) => (onWild() ? favorAt(tbl) : undefined);
+// 效果只在有鎮的圖上算（那個鎮的好感）；腐骨沼、地城一律當生面
+const fvHere = (tbl) => (townHere() ? favorAt(tbl) : undefined);
 
 /* ---------- 加減 ---------- */
-function fvSet(v, why, quiet) {
-  const f = fvState(), from = favorTierOf(f.v);
+function fvSet(v, why, quiet, town) {
+  const f = fvState(town), from = favorTierOf(f.v), place = townName(town || fvTown());
   v = clamp(fvR1(v), FV.MIN, FV.MAX); const dv = fvR1(v - f.v); if (!dv) return 0;
   f.v = v;
-  if (!quiet) log(FV_STR.log.replace('{place}', TOWN_NAME).replace('{n}', (dv > 0 ? '+' : '−') + Math.abs(dv)).replace('{why}', FV_STR.why[why] || why), dv > 0 ? 'good' : 'bad');
+  if (!quiet) log(FV_STR.log.replace('{place}', place).replace('{n}', (dv > 0 ? '+' : '−') + Math.abs(dv)).replace('{why}', FV_STR.why[why] || why), dv > 0 ? 'good' : 'bad');
   const to = favorTierOf(v);
   if (to !== from) {
     if (FV_ORDER.indexOf(to) > FV_ORDER.indexOf(f.peak)) f.peak = to;
-    log(FV_STR.tierUp.replace('{place}', TOWN_NAME).replace('{call}', FV_STR.call[to]), FV_ORDER.indexOf(to) > FV_ORDER.indexOf(from) ? 'good' : 'bad');
+    log(FV_STR.tierUp.replace('{place}', place).replace('{call}', FV_STR.call[to]), FV_ORDER.indexOf(to) > FV_ORDER.indexOf(from) ? 'good' : 'bad');
   }
   return dv;
 }
 // 正的每天最多 +3（DAY_CAP）；負的不限
-function favorAdd(n, why) {
-  const f = fvToday(fvState());
+function favorAdd(n, why, town) {
+  const f = fvToday(fvState(town));
   if (n > 0) { n = Math.min(n, FV.DAY_CAP - f.gain); if (n <= 0) return 0; f.gain = fvR1(f.gain + n); }
   f.last = day();
-  return fvSet(f.v + n, why);
+  return fvSet(f.v + n, why, false, town);
 }
 // 每天清晨（舊版 daily）：正的 10 天沒變動後每 3 天 −1（到過自己人的不低於 15）；負的每 6 天 +1
-function favorDawn() {
-  const f = fvState(), idle = day() - f.last, Q = FV.DECAY;
+function favorDawn(town) {
+  const f = fvState(town), idle = day() - f.last, Q = FV.DECAY;
   if (f.v > 0) {
     if (!(idle > Q.idle && (idle - Q.idle) % Q.every === 0)) return;
     const floor = FV_ORDER.indexOf(f.peak) >= FV_ORDER.indexOf('kin') ? Q.floorIfKin : 0;
-    if (f.v > floor) fvSet(Math.max(floor, f.v - 1), 'decay', true);
-  } else if (f.v < 0 && idle > 0 && idle % Q.negEvery === 0) fvSet(Math.min(0, f.v + 1), 'decay', true);
+    if (f.v > floor) fvSet(Math.max(floor, f.v - 1), 'decay', true, town);
+  } else if (f.v < 0 && idle > 0 && idle % Q.negEvery === 0) fvSet(Math.min(0, f.v + 1), 'decay', true, town);
 }
 
 /* ---------- 來源 ---------- */
@@ -73,7 +80,7 @@ function grudgeOf(kind, w, victim) {
 DEED_HOOKS.push((kind, o) => {
   if (!o.seen || kind === 'stolen') return;
   for (const w of o.witnesses) { const [chou, fam] = grudgeOf(kind, w, o.victim); w.aff = Math.max(-100, w.aff + fam - 15 * chou); }
-  if (onWild()) favorDeed(kind);   // 地方好感只記灰窯鎮
+  if (townHere()) favorDeed(kind);   // 地方好感記在這張圖的鎮（腐骨沼、地城不記）
 });
 // 捐輸（舊版 donate）：每 10 兩 +1，每天從捐輸來的最多 +2
 function favorDonate(silver) {
@@ -107,7 +114,7 @@ function favorTick() {
 }
 // 開口第一句（舊版 greet＋favor_data 的稱呼）：有舊版招呼的照檔換一句；其他人在原句前加稱呼。生面照原句
 function favorGreet(L, line) {
-  const t = favorTier(); if (t === 'plain' || !onWild()) return line;
+  const t = favorTier(); if (t === 'plain' || !townHere()) return line;
   const g = L && L.greetFav && fvHere(L.greetFav); if (g) return g;
   const c = FV_STR.call[t];
   return FV_ORDER.indexOf(t) < 2 ? `（打量你）${c}……${line}` : `${c}，${line}`;

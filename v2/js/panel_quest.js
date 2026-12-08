@@ -1,10 +1,10 @@
 'use strict';
 /* 委託榜的面板（撞榜打開）與左上狀態卡的「進行中的委託」。規則在 quest.js，這裡只畫。字句照舊版 data.js TEXT.quest。 */
 const QTX = SHL_DATA.TEXT.quest;
-const qIcon = (q) => q.kind === 'collect' ? itemIconURL(q.item) : icoURL(SHL_DATA.ENEMIES[q.enemy].ic || q.enemy);
+const qIcon = (q) => q.kind === 'collect' ? itemIconURL(q.item) : q.kind === 'deliver' ? itemIconURL('parcel') : icoURL(SHL_DATA.ENEMIES[q.enemy].ic || q.enemy);
 const qState = (q) => q.status === 'done' || questReady(q) ? '<span class="eq">可交付</span>' : q.status === 'active' ? '<span class="qa">已接</span>' : '';
 function boardPanel() {
-  for (const q of S.quests) if (q.status === 'open') q.seen = 1;
+  for (const q of boardQuests()) if (q.status === 'open') q.seen = 1;
   questMark();
   openPanel({ live: 1, sel: null,
     list() { return boardQuests(); },
@@ -16,7 +16,7 @@ function boardPanel() {
       let det = '<p class="note">選一張委託看內容。</p>';
       if (c) {
         const m = questMult(c), acts = [];
-        if (c.status === 'open' && boardOpen()) acts.push(optHTML({ act: 'take', label: QTX.take }));   // 打烊只能看榜（上面有提示），不給揭榜、交付鈕
+        if (c.status === 'open' && boardOpen()) acts.push(optHTML({ act: 'take', label: QTX.take, extra: c.deposit ? `押金 ${c.deposit} 兩` : '', dis: !!c.deposit && P.gold < c.deposit }));   // 打烊只能看榜（上面有提示），不給揭榜、交付鈕
         if (questReady(c) && boardOpen()) acts.push(optHTML({ act: 'claim', label: QTX.deliver, extra: `得銀 ${questReward(c)} 兩` }));
         if (c.status === 'active') acts.push(optHTML({ act: 'drop', label: '放棄', cls: 'danger' }));
         const st = [[QTX.target, esc(c.title)], ['地點', questWhere(c)],
@@ -25,11 +25,11 @@ function boardPanel() {
           [QTX.due, questDueText(c) + (c.due ? `（第 ${c.due} 日前）` : '')]];
         if (c.status !== 'open') st.push(['進度', `${questHave(c)}／${c.need}`]);
         const fail = c.fixed ? (c.status === 'open' ? `接下後 ${longDays(c)} 天內交付，逾期撕榜` : '逾期撕榜') : QTX.failDeadline;
-        det = `<div class="dt-h"><img src="${qIcon(c)}" alt=""><b>${esc(c.title)}</b><small>${{ kill: '討伐', clear: '清理' }[c.kind] || '收購'}${c.fixed ? '・懸賞' : ''}</small></div>
-<div class="stats qst">${st.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')}</div><p class="note">${fail}。${c.kind === 'collect' ? '贓物也收。' : '只算接下之後親手殺的。'}</p>${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}`;
+        det = `<div class="dt-h"><img src="${qIcon(c)}" alt=""><b>${esc(c.title)}</b><small>${{ kill: '討伐', clear: '討伐', deliver: '送貨' }[c.kind] || '收購'}${c.fixed ? '・懸賞' : ''}</small></div>
+<div class="stats qst">${st.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')}</div><p class="note">${fail}。${c.kind === 'collect' ? '贓物也收。' : c.kind === 'deliver' ? `接下先付押金、包裹放進行囊；送到${townName(c.to)}的榜交付，押金一起退。逾期押金沒收。` : '只算接下之後親手殺的。'}</p>${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}`;
       }
-      const shut = boardOpen() ? '' : `<p class="note warn">${BLD[BIDX.hy_board].n}${SHL_DATA.TIME_STR.closedTag.replace('{time}', hhmm(Q_HOURS[0]))}：可以看榜，接委託與交付要等開門。</p>`;
-      return { title: `委託榜<small>${BLD[BIDX.hy_board].n}・每天補滿${QG.perTown}張，過期撕榜</small>`, cls: 'wide', body: `${shut}<div class="qb"><div class="list">${rows}</div><div class="detail">${det}</div></div>` };
+      const shut = boardOpen() ? '' : `<p class="note warn">${boardName()}${SHL_DATA.TIME_STR.closedTag.replace('{time}', hhmm(Q_HOURS[0]))}：可以看榜，接委託與交付要等開門。</p>`;
+      return { title: `委託榜<small>${townName(hereTown())}・${boardName()}・每天補滿${QG.perTown}張，過期撕榜</small>`, cls: 'wide', body: `${shut}<div class="qb"><div class="list">${rows}</div><div class="detail">${det}</div></div>` };
     },
     key(c) {
       const l = this.list(), i = l.indexOf(this.cur()), n = c === 'ArrowDown' || c === 'KeyS' ? 1 : c === 'ArrowUp' || c === 'KeyW' ? -1 : 0;

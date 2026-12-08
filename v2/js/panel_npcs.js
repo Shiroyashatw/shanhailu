@@ -12,13 +12,14 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 const NPC_TABS = [{ id: 'chron', name: '世間誌' }, { id: 'rumor', name: '傳聞' }];
 // 世間誌：鎮上各職位現在是誰（出缺、代理、新任）＋近事
 function chronTabHTML() {
-  const N = S.npc, seats = NPCS.filter(d => !SEAT[d.id].kid).map(d => {
+  const N = S.npc, seatsOf = (town) => SEAT_DEFS.filter(d => !SEAT[d.id].kid && SEAT[d.id].town === town).map(d => {
     const st = N.seats[d.id], R = NPC_BASE[d.id].role;
     if (!st.p) { const a = st.act ? `${DEF[st.act].n}（${NPC_STR.acting}）` : NPC_STR.vacant; return `<div class="${st.act ? 'a' : 'v'}"><b>${esc(R)}</b>${esc(a)}</div>`; }
     return `<div class="${seatFresh({ def: d.id }) ? 'f' : ''}"><b>${esc(R)}</b>${esc(d.n)}　<small>${ageOf(st.p)} 歲</small></div>`;
   }).join('');
+  const towns = ['huiyao', 'duyin'].map(t => `<div class="npc-h">${townName(t)}的人</div><div class="npc-seats" data-testid="npc-seats${t === 'huiyao' ? '' : '-' + t}">${seatsOf(t)}</div>`).join('');   // V2-DA：渡陰關的六個位子另一欄
   const rows = N.chron.slice(-40).reverse().map(r => `<div class="npc-row"><small>第 ${r.d} 天</small>${esc(chronText(r))}</div>`).join('') || `<p class="note">${NPC_STR.empty}</p>`;
-  return `<div class="npc-h">${TOWN_NAME}的人</div><div class="npc-seats" data-testid="npc-seats">${seats}</div><div class="npc-h">${NPC_STR.chronHead}</div><div data-testid="npc-chron">${rows}</div>`;
+  return `${towns}<div class="npc-h">${NPC_STR.chronHead}</div><div data-testid="npc-chron">${rows}</div>`;
 }
 // 聽過的傳聞（新的在上；富脈、異獸過了幾天就沒了）
 function rumorListHTML() {
@@ -30,7 +31,7 @@ function rumorListHTML() {
 function rumorPanel(e) {
   openPanel({ live: 1, e, line: '「想聽點什麼？先請一輪酒再說。」',
     render() {
-      const hate = onWild() && favorTier() === 'hate', free = rumorFree(), c = rumorCost();
+      const hate = !!townHere() && favorTier() === 'hate', free = rumorFree(), c = rumorCost();
       const o = optHTML({ act: 'hear', label: '請一輪酒，打聽傳聞', extra: hate ? '不跟你說閒話' : free ? '今天第一則：老闆請' : c + ' 兩', dis: hate || (!free && P.gold < c) });
       return { title: '打聽傳聞', cls: 'wide', body: `${whoHTML(e)}<p class="say">${esc(this.line)}</p><div class="opts">${o}${optHTML({ act: 'back', label: '返回' })}</div><div class="npc-h">聽過的傳聞</div><div class="list">${rumorListHTML()}</div>` };
     },

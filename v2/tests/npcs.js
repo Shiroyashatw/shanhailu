@@ -96,7 +96,7 @@ const SHOT = '/tmp/v2bb'; fs.mkdirSync(SHOT, { recursive: true });
     ok(loadState(localStorage.getItem(SAVE_KEY)) && DEF.np_qian.n === nm && S.npc.graves.length === ng, '存讀檔後人事不見了');
     // 舊存檔：沒有 S.npc，有一個死掉的鎮民（舊規則會復活）
     newGame(); const o = JSON.parse(serialize()); delete o.npc; const dz = o.ents.find(e => e.def === 'stall_fish'); dz.dead = 1; dz.deadT = o.t;
-    ok(loadState(o) && S.npc && Object.keys(S.npc.seats).length === NPCS.length && !S.npc.seats.stall_fish.p && S.npc.heard.length === 0, '舊存檔補不上人事欄位');
+    ok(loadState(o) && S.npc && Object.keys(S.npc.seats).length === SEAT_DEFS.length && !S.npc.seats.stall_fish.p && S.npc.heard.length === 0, '舊存檔補不上人事欄位');
     toDawn(); ok(S.npc.seats.stall_fish.p && !npc('stall_fish').dead, '舊存檔死掉的人隔天沒補上');
     SHL_DATA.NPC.RATE = JSON.parse(R0);
     return { fail, out };

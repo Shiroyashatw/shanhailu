@@ -207,7 +207,14 @@ function helpPages() {
       ['驛站', `茶攤的${DEF.np_zhang.n}賣粗茶（${YZ.tea} 兩・疲累 −10、飽食 +10），長凳上能小睡兩個時辰（${YZ.nap} 兩・疲累 −20）；${DEF.np_ma.n}的天星騾車什麼都收（九折），貨每天換。驛站不留宿`],
       ['渡陰關', `邊關，有${['dy_market', 'dy_inn', 'dy_smith', 'dy_board'].map(id => BLD[BIDX[id]].n).join('、')}、廣場的藥攤與關樓。行情照渡陰關（鹽、鐵貴）；${DEF.np_ge.n}那裡住一晚、打聽傳聞；朝外的大門封死，出關要軍令`],
       ['王法', '渡陰關也有守關兵，跟灰窯鎮一樣看見就管；兩邊的通緝是同一筆。在渡陰關被抓關進守關營房，罰金、自首找關樓的丁老七'],
-      ['乘黃車', `三站：灰窯南門外、官道驛站、渡陰關東門外。一站 ${COACH_FARE['hy-yz']} 兩、兩站 ${COACH_FARE['hy-dy']} 兩，一站約一個時辰，路上不出事。${COACH_HOURS[0]}–${COACH_HOURS[1]} 點發車；颶風、紅霧潮來襲的日子停駛；身上有案不載。撞車或找車把式「乘車」`]])]
+      ['乘黃車', `三站：灰窯南門外、官道驛站、渡陰關東門外。一站 ${COACH_FARE['hy-yz']} 兩、兩站 ${COACH_FARE['hy-dy']} 兩，一站約一個時辰，路上不出事。${COACH_HOURS[0]}–${COACH_HOURS[1]} 點發車；颶風、紅霧潮來襲的日子停駛；身上有案不載。撞車或找車把式「乘車」`]])],
+    ['渡陰關的日子', kv([['委託榜', '募兵處門口也有委託榜，每天補到三張：採集、討伐、送貨。送貨要押金，包裹送到另一個鎮的榜前交差，押金退還'],
+      ['好感', `渡陰關的好感跟灰窯鎮分開算。關樓找${DEF.np_ding.n}捐輸（10 兩 +1，一天兩次）；熟了${DEF.np_ge.n}、嚴鐵娘、苦參會打招呼、算便宜`],
+      ['入關查稅', '從東門進關，守關兵會攔到路上、頭上冒紅「！」；選項就在他頭上：給查、塞錢、亮身分或硬闖。違禁品查到就沒收'],
+      ['私鹽道', `${DEF.np_ge.n}知道一條從南邊山崖石縫鑽進後巷的小路：給錢學，夠熟了白教。學會後那幾格石頭走得過去`],
+      ['鬼市', '在黑攤做過兩筆以後，夜裡（20–5 點）後巷掛起紅燈籠、鋪開草蓆。黑水牙郎只收不賣：贓物七五折、超量違禁品九折，再抽一成五；也能洗贓（三成、兩天）'],
+      ['突查', '鬼市每晚一成機會被突查：守關兵衝進後巷、頭上紅「！」。被堵到會搜身；巷子西頭的矮牆可以翻（跑條）。其他門板都鎖著'],
+      ['關前祭', '秋季廿二傍晚，關前廣場擺供桌、點燈籠：交還軍牌換賞錢，或替死在關外的人守夜']])]
   ];
 }
 function helpPanel(first) {
@@ -220,6 +227,6 @@ function helpPanel(first) {
       const btns = first ? optHTML({ act: 'close', label: '開始冒險' }) : optHTML({ act: 'close', label: '繼續' }) + optHTML({ act: 'reset', label: this.sure ? '確定刪除進度並重來？' : '重新開始', cls: 'danger' });
       return { title: first ? '歡迎' : '說明', cls: 'wide help', body: `${intro}${tabs}${body}<div class="opts two">${btns}</div>` };
     },
-    key(c) { if (first) return false; const n = c === 'ArrowRight' || c === 'KeyD' ? 1 : c === 'ArrowLeft' || c === 'KeyA' ? -1 : 0; if (!n) return false; this.pg = (this.pg + n + 8) % 8; renderPanel(); return true; },
+    key(c) { if (first) return false; const n = c === 'ArrowRight' || c === 'KeyD' ? 1 : c === 'ArrowLeft' || c === 'KeyA' ? -1 : 0; if (!n) return false; const L = helpPages().length; this.pg = (this.pg + n + L) % L; renderPanel(); return true; },
     on: { pg(i) { this.pg = +i; }, reset() { if (!this.sure) { this.sure = 1; return; } newGame(); save(); closePanel(); UI.refresh(); UI.log(); helpPanel(true); } } });
 }

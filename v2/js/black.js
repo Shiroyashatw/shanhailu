@@ -59,7 +59,7 @@ function washOut(i) {
 /* ---------- 黑攤的熟客程度 → 引薦暗買主（舊版：黑攤成交 2 次給鬼市的口信）---------- */
 function fenceDeal() {
   const b = blk(); b.deals++;
-  if (!b.intro && b.deals >= DARK.intro) { b.intro = 1; log('攤主壓低聲音：「天黑以後，鎮上棚戶中間那條窄巷，有人收貨，價錢比我好。」', 'good'); }
+  if (!b.intro && b.deals >= DARK.intro) { b.intro = 1; log('攤主壓低聲音：「天黑以後，鎮上棚戶中間那條窄巷，有人收貨，價錢比我好。要是走得遠，渡陰關南邊的後巷，夜裡有鬼市。」', 'good'); }   // 鬼市（duyin.js）
 }
 // 暗買主收什麼（stall.js stallBuys）：記號物 0.6375、超量違禁 0.765、三樣暗藥照收價
 function darkBuys(it) {
@@ -208,10 +208,10 @@ let WAS_OUT = null;
 function blackTick() {
   markDaily();
   const out = !inTown(P.x, P.y);
-  // 從南門進鎮：身上有超量違禁或贓物，站崗的差役照稅卡公式擲一次要不要查
-  if (WAS_OUT && !out && onWild() && Math.abs(P.y - TOWN[3]) <= 1 && !P._away) {
+  // 從城門進鎮（灰窯南門、渡陰關東門）：身上有超量違禁或贓物，站崗的差役照稅卡公式擲一次要不要查；渡陰關的兵攔在路中間、選項出在他頭上（duyin.js taxStop）
+  if (WAS_OUT && !out && townHere() && townHere().gates.some(([x, y]) => Math.abs(P.x - x) + Math.abs(P.y - y) <= 1) && !P._away) {
     const g = S.ents.find(e => !e.dead && e.st !== 's' && DEF[e.def]?.guard && DEF[e.def].sched.length === 1 && mdist(e, P) <= 6);
-    if (g && rnd() < gateCheckP()) { lawSt().insp = S.t; UI.emote(g, '!'); log(`${eName(g)}：「站住，擔子打開看看。」`, 'npc'); }
+    if (g && rnd() < gateCheckP()) { lawSt().insp = S.t; if (!(typeof taxStop === 'function' && taxStop(g))) { UI.emote(g, '!'); log(`${eName(g)}：「站住，擔子打開看看。」`, 'npc'); } }
   }
   WAS_OUT = out;
   if (!outdoors()) return;

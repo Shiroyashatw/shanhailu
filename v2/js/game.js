@@ -458,7 +458,7 @@ function tickPlayer(o) {
   if (P.shadow > 0) { P.shadow--; if (P.shadow === 0) log('影行藥水的效果消失了。'); }
   favorTick();
 }
-// 換日：人在哪張戶外圖就換那張的（窩、地上的草）；鎮上的事（門鎖、律法、節慶與獸潮、好感、委託）只在灰窯原換，
+// 換日：人在哪張戶外圖就換那張的（窩、地上的草）；鎮上的事（好感、委託、人事）換這張圖的鎮；節慶與獸潮、傳聞、動態地點只在灰窯原換，
 // 人不在灰窯原時等回去再補（maps.js outBack）。店的貨與本錢每張圖都補（補滿，重複補不會多）
 function dawn() {
   if (!outdoors()) return;   // 人在地城：換日等回地表再補
@@ -473,9 +473,10 @@ function dawn() {
     if ((P.x === e.x && P.y === e.y) || S.ents.some(x => x !== e && !x.dead && x.x === e.x && x.y === e.y)) { e.dead = 1; }
   }
   for (const k in S.plants) if (S.plants[k] <= S.t) delete S.plants[k];
-  if (onWild()) festDawn();   // 獸潮、節慶與換季的日誌（fest.js）
+  if (townHere()) festDawn();   // 獸潮、節慶與換季的日誌（fest.js；兩個鎮的圖都說，節照那個鎮的）
   beastDawn();
-  if (onWild()) { favorDawn(); npcDawn(); questTick(); if (typeof dynDawn === 'function') dynDawn(); stirDawn(); }   // npcDawn：生老病死、補人、傳聞過期（npcs.js）；dynDawn：動態地點與路上的事（dyn.js）；stirDawn：鎮上的動靜（stir.js）
+  const T = townHere(); if (T) { favorDawn(T.id); npcDawn(T.id); questTick(T.id); }   // 鎮上的事跟著這張圖的鎮（V2-DA：灰窯、渡陰關各換各的）
+  if (onWild()) { rumorDawn(); if (typeof dynDawn === 'function') dynDawn(); stirDawn(); }   // npcDawn：生老病死、補人、傳聞過期（npcs.js）；dynDawn：動態地點與路上的事（dyn.js）；stirDawn：鎮上的動靜（stir.js）
   if (!P._away) log(`第 ${day()} 天。` + (onWild() ? `天亮了，${TOWN_NAME}的窯火又旺了起來。` : MAPS[mapId()].dawn || '天亮了。'), 'sys');
 }
 
