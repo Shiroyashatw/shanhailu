@@ -58,7 +58,9 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     pats().forEach(x => { if (x.wkA) x.wkA.t0 -= 5000; }); S.t = Math.floor(S.t / 1440) * 1440 + 2 * 60; npcSync(); ok(!pats().length, '打烊了病人還在');
     // 渡陰關藥攤：躺在草蓆上
     S.t += 8 * 60; gotoMap('guandao'); npcSync(); const dp = S.ents.filter(x => x.pat);
-    ok(dp.length === healPats(HEAL_SPOTS[1], day()).length && dp.every(x => x.pose === 'lie'), '渡陰關藥攤沒有躺著的病人 ' + dp.length);
+    const n1 = healPats(HEAL_SPOTS[1], day()).length, n2 = healPats(HEAL_SPOTS[2], day()).length;
+    ok(dp.length === n1 + n2 && n1 && n2 >= 3 && dp.every(x => x.pose === 'lie'), '渡陰關藥攤、破曉營傷兵帳沒有躺著的病人 ' + dp.length);
+    const sb = dp.find(x => x.pat.startsWith('px_medic')); ok(sb && MIL_MEDIC.mats.some(([x, y]) => x === sb.x && y === sb.y) && healFee('px_medic', { id: 'pot_hp' }) > 0, '傷兵沒躺在傷兵帳的草蓆上');
     return { fail, out: { n: want.length, cure, sev: sv.syms } };
   });
 
@@ -149,6 +151,10 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     ok(talkOpts(yan, 0).some(o => o.act === 'wk_arms' && !o.dis), '軍械坊沒有交軍械的按鈕');
     const g0 = P.gold, r0 = gd('honglu').rep; interactPanel(yan); headDo('wk_arms');
     ok(P.gold === g0 + 52 && gd('honglu').rep === r0 + 3 && !gd('honglu').jobs.length && !countItem('zhishi'), '交軍械不對 ' + lastLog()); headClose();
+    // 破曉營軍需帳也收
+    campSync(); const qm = S.ents.find(e => e.k === 'npc' && DEF[e.def].shop === 'px_quarter'); gd('honglu').jobs.push(j); addItem('zhishi', 3);
+    ok(qm && talkOpts(qm, 0).some(o => o.act === 'wk_arms' && !o.dis) && j.title.includes('破曉營軍需帳'), '軍需官沒有交軍械的按鈕 ' + (qm && qm.def));
+    gd('honglu').jobs.length = 0; removeItem(P.inv.findIndex(i => i.id === 'zhishi'), 3);
     // 官單：一件 14.5 兩，一天最多 6 件
     addItem('zhishi', 8, 0, null, 1); const g1 = P.gold; interactPanel(yan); headDo('wk_guan');
     ok(P.gold === g1 + 87 && countItem('zhishi') === 2, '官單收的價錢或件數不對 ' + (P.gold - g1)); const g2 = P.gold; headDo('wk_guan'); ok(P.gold === g2, '官單一天收超過 6 件'); headClose();

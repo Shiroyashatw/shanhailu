@@ -12,10 +12,10 @@ const HEAL = {
 // 看病的地方：shop 那家開門時才有人；at 病人坐或躺的格子；w 症狀權重的倍率；tide 獸潮時與之後兩日人數 ×2、外傷 ×3
 const HEAL_SPOTS = [
   { shop: 'hy_apoth', map: 'wild', n: 2, pose: 'sit', at: [[64, 36], [65, 36], [69, 36], [70, 36]], w: {}, who: ['挑夫', '窯工', '老嫗', '貨郎', '牧童', '腳夫', '鐵匠學徒', '洗衣婦'] },
-  { shop: 'dy_apoth', map: 'guandao', n: 1, pose: 'lie', at: [[25, 35], [30, 35], [29, 37]], w: { poison: 3, zhang: 3 }, who: ['沼民', '關卒', '商隊夥計', '採蘆人', '流民', '老兵'] }
+  { shop: 'dy_apoth', map: 'guandao', n: 1, pose: 'lie', at: [[25, 35], [30, 35], [29, 37]], w: { poison: 3, zhang: 3 }, who: ['沼民', '關卒', '商隊夥計', '採蘆人', '流民', '老兵'] },
+  // 破曉營傷兵帳（草蓆位置見 map_camp.js 的 MIL_MEDIC）；不是店，診金照軍需帳的行情
+  { shop: 'px_medic', map: 'guandao', n: 3, pose: 'lie', tide: 1, at: [[84, 12], [84, 14], [84, 16], [87, 12], [87, 14], [87, 16]], w: {}, who: ['傷兵', '斥候', '輔兵', '火頭軍', '民夫', '傳令兵'] }
 ];
-// 合併破曉營（V2-EA）時：傷兵帳的草蓆位置換成 EA 給的
-// HEAL_SPOTS.push({ shop: 'px_medic', map: 'poxiao', n: 3, pose: 'lie', tide: 1, at: [[x, y], ...], w: {}, who: ['傷兵', '斥候', '輔兵', '火頭軍', '民夫', '傳令兵'] });
 const HEAL_SICK = ['fenghan', 'fuji', 'zhang', 'nong', 're'];
 const healSymName = (s) => s === 'wound' ? '外傷流血' : s === 'poison' ? '中毒' : SKL[s].name;
 const healLooks = [
@@ -47,7 +47,7 @@ const healPatOf = (e) => { if (!e.pat) return null; const [sh, d] = e.pat.split(
 function healSync() {
   const X = wkX(), d = day(), now = performance.now(); if (X.heal.d !== d) { X.heal = { d, pt: {} }; S.ents = S.ents.filter(e => !e.pat); }   // 換日先清掉昨天的，不然佔著位子、今天的要晚一格才坐得上
   const want = new Set();
-  for (const sp of HEAL_SPOTS) if (sp.map === mapId() && SHOPS[sp.shop] && isOpen(sp.shop)) for (const p of healPats(sp, d)) {
+  for (const sp of HEAL_SPOTS) if (sp.map === mapId() && isOpen(sp.shop)) for (const p of healPats(sp, d)) {
     const s = X.heal.pt[p.id]; if (s && (s.done || s.fail)) continue;
     const id = 'pt' + p.id; want.add(id); if (S.ents.some(e => e.id === id)) continue;
     if (entAt(p.at[0], p.at[1]) || (P.x === p.at[0] && P.y === p.at[1])) continue;   // 位子上有人：下一格再放
@@ -96,7 +96,7 @@ function healOut(sym, id, sev) {
   const lo = SKL[sym].cure.min ? SKD.TIERS.indexOf(SKL[sym].cure.min) : 0;
   return t >= (sev ? Math.max(2, lo) : lo) ? 'cure' : sev && t >= Math.max(1, lo) ? 'light' : 'weak';
 }
-const healFee = (sh, it) => Math.round(((SHOPS[sh].prices || {})[it.id] || ITEMS[it.id].v) * gradeMult(it) * HEAL.feeMul);
+const healFee = (sh, it) => Math.round((((SHOPS[sh] || SHOPS.px_quarter).prices || {})[it.id] || ITEMS[it.id].v) * gradeMult(it) * HEAL.feeMul);
 function healPick(e) {
   const pt = healPatOf(e); if (!pt) return;
   openPanel({ live: 1, e, sel: null,

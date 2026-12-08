@@ -206,12 +206,12 @@ WK_GDO.tide = () => { const w = S.tide; log(tideOn() ? '「獸潮正在鬧，這
 /* ================= 洪爐會・軍械與落款（舊版 route_forge.js、D.ROUTE.FORGE） ================= */
 ITEMS.zhishi = { n: '制式刀槍', t: 'goods', v: 22, w: 3, ic: 'w_blade', desc: '照軍規打的制式刀槍，一律落款。軍械坊收。' };
 { const R = CK.duan.recipes.find(r => r.id === 'p_batch'); if (R) Object.assign(R, { grade: 'fan', outItem: 'zhishi', yield: 3, minCount: 6, mats: { ore_fe: 6 }, name: '制式刀槍', g: '制', ic: 'w_blade', eff: '一次 3 件凡品・軍械差事用', src: { learn: false, guild: 'honglu' } }); }
-// 軍械：送到哪裡（合併破曉營時把軍需帳放前面：ARMS.to.unshift({ shop: 'px_quarter', n: '破曉營軍需帳', dawn: 1 })）
-const ARMS = { item: 'zhishi', n: 3, pay: 52, rep: 3, to: [{ shop: 'dy_smith', n: '渡陰關軍械坊', dawn: 1 }], guan: { shop: 'dy_smith', price: 14.5, max: 6 }, smiths: ['hy_smith', 'dy_smith'], unsigned: 0.8, signed: 1.1 };
+// 軍械：送到哪裡（兩處都收）
+const ARMS = { item: 'zhishi', n: 3, pay: 52, rep: 3, to: [{ shop: 'dy_smith', n: '渡陰關軍械坊', dawn: 1 }, { shop: 'px_quarter', n: '破曉營軍需帳', dawn: 1 }], guan: { shop: 'dy_smith', price: 14.5, max: 6 }, smiths: ['hy_smith', 'dy_smith'], unsigned: 0.8, signed: 1.1 };
 GUILD.honglu.jobs.push(['arms', 'zhishi', ARMS.n, 2, 2]);
-{ const JT0 = jobTitle; jobTitle = function (j) { return j.kind === 'arms' ? `軍械：${ITEMS[j.item].n} ×${j.n} 送${ARMS.to[0].n}` : JT0(j); }; }
+{ const JT0 = jobTitle; jobTitle = function (j) { return j.kind === 'arms' ? `軍械：${ITEMS[j.item].n} ×${j.n} 送${ARMS.to.map(t => t.n).join('或')}` : JT0(j); }; }
 { const JP0 = jobPay; jobPay = function (f, j) { return j.kind === 'arms' ? { g: ARMS.pay, rep: ARMS.rep } : JP0(f, j); }; }
-{ const JR0 = jobReadyWhy; jobReadyWhy = function (j) { return j.kind === 'arms' ? `要把${ITEMS[j.item].n} ×${j.n} 送到${ARMS.to[0].n}（身上 ${countItem(j.item)}）` : JR0(j); }; }
+{ const JR0 = jobReadyWhy; jobReadyWhy = function (j) { return j.kind === 'arms' ? `要把${ITEMS[j.item].n} ×${j.n} 送到${ARMS.to.map(t => t.n).join('或')}（身上 ${countItem(j.item)}）` : JR0(j); }; }
 // 打造時落不落款（craft.js craftMake 呼叫）：洪爐會的人打的兵甲；制式刀槍一律落款
 function workSign(c, out) {
   if (c.sk !== 'duan' || guildRank('honglu') < 0 || !(SHL_DATA.BASES[out] || out === ARMS.item)) return 0;
