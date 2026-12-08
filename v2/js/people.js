@@ -8,7 +8,7 @@ const NPCS = (function () {
   // 有舊資料的人:名字讀 NPCS、職位讀 SEATS、台詞讀 lore.js(沒有台詞的照職業與性情)
   const old = (id, temper, o) => {
     const seat = D.SEATS[D.SEAT_OF[id]], L = LORE[id];
-    return Object.assign({ id, n: D.NPCS[id].name, role: seat.title,
+    return Object.assign({ id, n: D.NPCS[id].name, role: seat.title, job: seat.smell, temper,
       lines: L ? L.greet.concat(L.chat).map(npName) : folkLines(seat.smell, temper),
       warm: L && L.greetFav ? [L.greetFav.known, L.greetFav.grace] : undefined }, o);
   };
@@ -22,68 +22,68 @@ const NPCS = (function () {
       if (!used.has(n) && !NM.BAN_FULL.includes(n) && !NM.BAN_IN.some(w => n.includes(w))) { used.add(n); return n; }
     }
   };
-  const folk = (id, role, job, sex, temper, o) => Object.assign({ id, n: nameOf(id, job, sex, o.look.kid), role, lines: folkLines(o.look.kid ? null : job, temper) }, o);
+  const folk = (id, role, job, sex, temper, o) => Object.assign({ id, n: nameOf(id, job, sex, o.look.kid), role, job: o.look.kid ? 'kid' : job, temper, lines: folkLines(o.look.kid ? null : job, temper) }, o);
   const dep = (id, seat, sex, temper, o) => folk(id, D.SEATS[seat].title, D.SEATS[seat].smell, sex, temper, o);
   const GUARD = { head: 'helmet', hair: '#333', body: 'armor', cloth: '#5a4a3a' };
-  const L0 = { loot: [] };   // 身上的東西等 V2-E 再擺
-  const P = (lvl, per, gold, o) => Object.assign({ lvl, per, gold }, L0, o);
+  // job 職業（背包、回禮照 SHL_DATA.FOLK）、temper 性情（0＝照世界種子抽，見 folk.js）；身上的東西與銀兩由 folk.js 產生
+  const P = (lvl, per, o) => Object.assign({ lvl, per }, o);
 
   return [
     // 七位有店或有職的:睡在自己店裡
-    old('np_qian', 0, P(2, 5, [60, 140], { look: { head: 'short', hair: '#2e2a38', skin: 0, body: 'tunic', cloth: '#2f4a6a', pants: '#2a2733' },
+    old('np_qian', 0, P(2, 5, { look: { head: 'short', hair: '#2e2a38', skin: 0, body: 'tunic', cloth: '#2f4a6a', pants: '#2a2733' },
       pos: [66, 11], bed: [72, 9], sleep: [22, 6], sched: [[6, 66, 11, 1], [19, 98, 18, 1]], shop: 'hy_market' })),
-    old('np_liu', 0, P(3, 6, [50, 120], { look: { head: 'bun', hair: '#3a2a22', skin: 0, body: 'dress', cloth: '#8a3a34' },
+    old('np_liu', 0, P(3, 6, { look: { head: 'bun', hair: '#3a2a22', skin: 0, body: 'dress', cloth: '#8a3a34' },
       pos: [104, 15], bed: [105, 9], sleep: [1, 8], sched: [[8, 104, 15, 1]], shop: 'hy_inn', inn: 1 })),
-    old('np_baizhu', 0, P(3, 3, [40, 90], { look: { head: 'beard', hair: '#d7d2c8', skin: 3, body: 'robe', cloth: '#5d7a3a', trim: '#3f5a2a' },
+    old('np_baizhu', 0, P(3, 3, { look: { head: 'beard', hair: '#d7d2c8', skin: 3, body: 'robe', cloth: '#5d7a3a', trim: '#3f5a2a' },
       pos: [66, 33], bed: [71, 32], sleep: [21, 5], sched: [[5, 66, 33, 1], [17, 70, 41, 1], [19, 66, 33, 1]], shop: 'hy_apoth' })),
-    old('np_shigan', 0, P(8, 3, [40, 110], { look: { head: 'beard', hair: '#2e2a28', skin: 2, body: 'apron', cloth: '#4a3a32' },
+    old('np_shigan', 0, P(8, 3, { look: { head: 'beard', hair: '#2e2a28', skin: 2, body: 'apron', cloth: '#4a3a32' },
       pos: [100, 25], bed: [105, 23], sleep: [22, 5], sched: [[5, 100, 25, 1]], shop: 'hy_smith', brave: 1 })),
-    old('np_zhou', 0, P(4, 5, [30, 80], { look: { head: 'hat', hair: '#888', skin: 1, body: 'robe', cloth: '#3d4a6a', trim: '#d9b45a', hat: '#2a2733' },
+    old('np_zhou', 0, P(4, 5, { look: { head: 'hat', hair: '#888', skin: 1, body: 'robe', cloth: '#3d4a6a', trim: '#d9b45a', hat: '#2a2733' },
       pos: [85, 12], bed: [89, 12], sleep: [22, 6], sched: [[7, 85, 12, 0], [12, 83, 26, 3], [14, 85, 12, 0], [18, 98, 18, 1]] })),
-    old('np_yabo', 0, P(3, 4, [5, 30], { look: { head: 'bald', hair: '#888', skin: 3, body: 'robe', cloth: '#6b5a4a', trim: '#8a7a5a' },
+    old('np_yabo', 0, P(3, 4, { look: { head: 'bald', hair: '#888', skin: 3, body: 'robe', cloth: '#6b5a4a', trim: '#8a7a5a' },
       pos: [66, 22], bed: [63, 26], sleep: [21, 5], sched: [[5, 66, 22, 2]], priest: 1 })),
-    old('np_pijiang', 'quiet', P(4, 3, [20, 60], { look: { head: 'hat', hair: '#5b4636', skin: 1, body: 'apron', cloth: '#7a5a3a', hat: '#6b4424' },
+    old('np_pijiang', 'quiet', P(4, 3, { look: { head: 'hat', hair: '#5b4636', skin: 1, body: 'apron', cloth: '#7a5a3a', hat: '#6b4424' },
       pos: [77, 34], bed: [75, 37], sleep: [22, 6], sched: [[7, 77, 34, 1]], shop: 'hy_leather' })),
     // 各店夥計、學徒與鎮衙書吏:住棚戶
-    dep('hy_star_dep', 'seat_hy_star_dep', 'm', 'stingy', P(2, 4, [10, 30], { look: { head: 'short', hair: '#333', skin: 1, body: 'tunic', cloth: '#3f5a7a' },
+    dep('hy_star_dep', 'seat_hy_star_dep', 'm', 'stingy', P(2, 4, { look: { head: 'short', hair: '#333', skin: 1, body: 'tunic', cloth: '#3f5a7a' },
       pos: [69, 14], bed: [88, 32], sleep: [22, 6], sched: [[7, 69, 14, 1], [19, 84, 27, 2]] })),
-    dep('hy_inn_dep', 'seat_hy_inn_dep', 'f', 'frank', P(2, 4, [10, 30], { look: { head: 'long', hair: '#2e2a28', skin: 0, body: 'apron', cloth: '#a8683f' },
+    dep('hy_inn_dep', 'seat_hy_inn_dep', 'f', 'frank', P(2, 4, { look: { head: 'long', hair: '#2e2a28', skin: 0, body: 'apron', cloth: '#a8683f' },
       pos: [98, 15], bed: [89, 32], sleep: [23, 7], sched: [[7, 98, 15, 2]] })),
-    dep('hy_apoth_dep', 'seat_hy_apoth_dep', 'm', 'timid', P(1, 3, [5, 20], { look: { head: 'short', hair: '#4a3a2a', skin: 3, body: 'tunic', cloth: '#6f8f4a' },
+    dep('hy_apoth_dep', 'seat_hy_apoth_dep', 'm', 'timid', P(1, 3, { look: { head: 'short', hair: '#4a3a2a', skin: 3, body: 'tunic', cloth: '#6f8f4a' },
       pos: [70, 41], bed: [91, 32], sleep: [21, 5], sched: [[6, 70, 41, 1], [9, 68, 36, 1], [17, 84, 22, 2]] })),
-    dep('hy_smith_dep', 'seat_hy_smith_dep', 'm', 'hot', P(4, 2, [5, 20], { look: { head: 'short', hair: '#2a2622', skin: 2, body: 'apron', cloth: '#5a4a42' },
+    dep('hy_smith_dep', 'seat_hy_smith_dep', 'm', 'hot', P(4, 2, { look: { head: 'short', hair: '#2a2622', skin: 2, body: 'apron', cloth: '#5a4a42' },
       pos: [98, 25], bed: [92, 32], sleep: [22, 5], sched: [[5, 98, 25, 1], [18, 98, 18, 1]], brave: 1 })),
-    dep('hy_clerk', 'seat_hy_clerk', 'm', 'alert', P(2, 6, [15, 40], { look: { head: 'hat', hair: '#2e2a38', skin: 0, body: 'robe', cloth: '#4a5a6a', trim: '#c9c2b0', hat: '#2a2733' },
+    dep('hy_clerk', 'seat_hy_clerk', 'm', 'alert', P(2, 6, { look: { head: 'hat', hair: '#2e2a38', skin: 0, body: 'robe', cloth: '#4a5a6a', trim: '#c9c2b0', hat: '#2a2733' },
       pos: [87, 12], bed: [96, 32], sleep: [22, 6], sched: [[7, 87, 12, 0], [17, 81, 20, 1]] })),
     // 街上的人
-    old('np_miner', 0, P(3, 3, [3, 15], { look: { head: 'bald', hair: '#aaa', skin: 2, body: 'tunic', cloth: '#5a5560', pants: '#3a3540' },
+    old('np_miner', 0, P(3, 3, { look: { head: 'bald', hair: '#aaa', skin: 2, body: 'tunic', cloth: '#5a5560', pants: '#3a3540' },
       pos: [79, 25], bed: [97, 32], sleep: [21, 5], sched: [[6, 79, 25, 2], [18, 100, 18, 1]] })),
-    old('np_keeper', 'quiet', P(4, 4, [3, 15], { look: { head: 'hood', hair: '#555', skin: 3, body: 'robe', cloth: '#3a3a48', trim: '#55556a' },
+    old('np_keeper', 'quiet', P(4, 4, { look: { head: 'hood', hair: '#555', skin: 3, body: 'robe', cloth: '#3a3a48', trim: '#55556a' },
       pos: [84, 6], bed: [99, 32], sleep: [21, 4], sched: [[4, 84, 6, 2], [19, 97, 18, 1]] })),
     // 差役:南門兩名站崗(不睡),兩名巡街(一日一夜),床在鎮衙
-    folk('guard_g1', '差役', 'soldier', 'm', 'alert', P(9, 5, [8, 30], { look: Object.assign({ skin: 0 }, GUARD), pos: [82, 42], sched: [[0, 82, 42, 0]], guard: 1, brave: 1 })),
-    folk('guard_g2', '差役', 'soldier', 'm', 'hot', P(9, 5, [8, 30], { look: Object.assign({ skin: 2 }, GUARD), pos: [85, 42], sched: [[0, 85, 42, 0]], guard: 1, brave: 1 })),
-    folk('guard_g3', '差役', 'soldier', 'm', 'frank', P(9, 6, [8, 30], { look: Object.assign({ skin: 1 }, GUARD), pos: [83, 26], bed: [78, 15], sleep: [22, 6], guard: 1, brave: 1,
+    folk('guard_g1', '差役', 'soldier', 'm', 'alert', P(9, 5, { look: Object.assign({ skin: 0 }, GUARD), pos: [82, 42], sched: [[0, 82, 42, 0]], guard: 1, brave: 1 })),
+    folk('guard_g2', '差役', 'soldier', 'm', 'hot', P(9, 5, { look: Object.assign({ skin: 2 }, GUARD), pos: [85, 42], sched: [[0, 85, 42, 0]], guard: 1, brave: 1 })),
+    folk('guard_g3', '差役', 'soldier', 'm', 'frank', P(9, 6, { look: Object.assign({ skin: 1 }, GUARD), pos: [83, 26], bed: [78, 15], sleep: [22, 6], guard: 1, brave: 1,
       sched: [[6, 83, 26, 4], [9, 68, 29, 3], [12, 100, 30, 3], [15, 80, 6, 3], [18, 84, 36, 3]] })),
-    folk('guard_g4', '差役', 'soldier', 'f', 'alert', P(9, 6, [8, 30], { look: Object.assign({ skin: 3 }, GUARD), pos: [84, 36], bed: [78, 17], sleep: [8, 16], guard: 1, brave: 1,
+    folk('guard_g4', '差役', 'soldier', 'f', 'alert', P(9, 6, { look: Object.assign({ skin: 3 }, GUARD), pos: [84, 36], bed: [78, 17], sleep: [8, 16], guard: 1, brave: 1,
       sched: [[2, 84, 36, 3], [5, 70, 30, 3], [16, 83, 26, 4], [20, 92, 15, 2], [23, 100, 30, 3]] })),
     // 窯工與早市小攤(菜、魚、肉)
-    folk('kiln_w1', '窯工', 'miner', 'm', 'quiet', P(4, 2, [2, 12], { look: { head: 'short', hair: '#222', skin: 2, body: 'tunic', cloth: '#4a4650', pants: '#2a2733' },
+    folk('kiln_w1', '窯工', 'miner', 'm', 'quiet', P(4, 2, { look: { head: 'short', hair: '#222', skin: 2, body: 'tunic', cloth: '#4a4650', pants: '#2a2733' },
       pos: [70, 6], bed: [100, 32], sleep: [21, 5], sched: [[5, 70, 6, 2], [18, 86, 27, 2]] })),
-    folk('kiln_w2', '窯工', 'miner', 'm', 'hot', P(4, 2, [2, 12], { look: { head: 'bald', hair: '#444', skin: 1, body: 'tunic', cloth: '#5a4a42', pants: '#3a3540' },
+    folk('kiln_w2', '窯工', 'miner', 'm', 'hot', P(4, 2, { look: { head: 'bald', hair: '#444', skin: 1, body: 'tunic', cloth: '#5a4a42', pants: '#3a3540' },
       pos: [90, 6], bed: [88, 38], sleep: [21, 5], sched: [[5, 90, 6, 2], [18, 100, 18, 1]] })),
-    folk('kiln_w3', '窯工', 'miner', 'f', 'mild', P(3, 3, [2, 12], { look: { head: 'bun', hair: '#2a2622', skin: 0, body: 'dress', cloth: '#5a5560' },
+    folk('kiln_w3', '窯工', 'miner', 'f', 'mild', P(3, 3, { look: { head: 'bun', hair: '#2a2622', skin: 0, body: 'dress', cloth: '#5a5560' },
       pos: [99, 6], bed: [99, 38], sleep: [21, 5], sched: [[5, 99, 6, 2], [17, 103, 36, 1]] })),
-    folk('stall_veg', '菜販', 'herb', 'f', 'mild', P(1, 4, [5, 20], { look: { head: 'long', hair: '#3a2a22', skin: 1, body: 'dress', cloth: '#7a8f4a' },
+    folk('stall_veg', '菜販', 'herb', 'f', 'mild', P(1, 4, { look: { head: 'long', hair: '#3a2a22', skin: 1, body: 'dress', cloth: '#7a8f4a' },
       pos: [78, 22], bed: [89, 38], sleep: [21, 5], sched: [[5, 78, 22, 0], [10, 104, 36, 1]] })),
-    folk('stall_fish', '魚販', 'trader', 'm', 'stingy', P(2, 4, [5, 25], { look: { head: 'hat', hair: '#444', skin: 2, body: 'tunic', cloth: '#4a7a9a', hat: '#8a6a4a' },
+    folk('stall_fish', '魚販', 'trader', 'm', 'stingy', P(2, 4, { look: { head: 'hat', hair: '#444', skin: 2, body: 'tunic', cloth: '#4a7a9a', hat: '#8a6a4a' },
       pos: [80, 22], bed: [91, 38], sleep: [21, 5], sched: [[5, 80, 22, 0], [10, 84, 40, 2]] })),
-    folk('stall_meat', '屠戶', 'hunter', 'm', 'frank', P(5, 3, [5, 25], { look: { head: 'beard', hair: '#3a2a22', skin: 1, body: 'apron', cloth: '#8a5a4a' },
+    folk('stall_meat', '屠戶', 'hunter', 'm', 'frank', P(5, 3, { look: { head: 'beard', hair: '#3a2a22', skin: 1, body: 'apron', cloth: '#8a5a4a' },
       pos: [87, 22], bed: [92, 38], sleep: [21, 5], sched: [[5, 87, 22, 0], [10, 77, 40, 2]], brave: 1 })),
     // 孩童
-    folk('kid_1', '孩子', 'miner', 'm', 'muddle', P(1, 1, [0, 3], { look: { head: 'short', hair: '#3a2a22', skin: 1, body: 'kid', cloth: '#a8683f', kid: 1 },
+    folk('kid_1', '孩子', 'miner', 'm', 'muddle', P(1, 1, { look: { head: 'short', hair: '#3a2a22', skin: 1, body: 'kid', cloth: '#a8683f', kid: 1 },
       pos: [83, 26], bed: [96, 38], sleep: [20, 7], lively: 1, sched: [[7, 83, 26, 5], [12, 104, 36, 2], [17, 95, 36, 3]] })),
-    folk('kid_2', '孩子', 'miner', 'f', 'timid', P(1, 1, [0, 3], { look: { head: 'long', hair: '#2a2622', skin: 0, body: 'kid', cloth: '#7a6a9a', kid: 1 },
+    folk('kid_2', '孩子', 'miner', 'f', 'timid', P(1, 1, { look: { head: 'long', hair: '#2a2622', skin: 0, body: 'kid', cloth: '#7a6a9a', kid: 1 },
       pos: [86, 25], bed: [97, 38], sleep: [20, 7], lively: 1, sched: [[8, 86, 25, 4], [13, 68, 30, 3], [17, 90, 36, 3]] }))
   ];
 })();

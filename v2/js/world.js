@@ -49,7 +49,7 @@ function buildWorld() {
   const wide = (x, y, o) => { put(x, y, o); put(x + 1, y, O.WIDE); };
   const gset = (x, y, g) => { GR[K(x, y)] = g; };
   const rect = (x0, y0, x1, y1, fn) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (inb(x, y)) fn(x, y); };
-  const cont = (x, y, o, lock, z, extra) => { put(x, y, o); CONT_INIT[K(x, y)] = Object.assign({ items: [], lock, z }, extra || {}); };
+  const cont = (x, y, o, lock, z, extra) => { put(x, y, o); CONT_INIT[K(x, y)] = Object.assign({ items: contItems(z, extra), lock, z }, extra || {}); };   // 內容由 folk.js 照屋主與貨表產生
   const dirt = (x, y) => { if (GR[K(x, y)] !== G.COBBLE && GR[K(x, y)] !== G.WATER) gset(x, y, G.PATH); };
   // 依序走過各點的土路(先橫後直)
   const trail = (pts, wdt) => { for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i]; rect(Math.min(ax, bx), ay, Math.max(ax, bx), ay + wdt - 1, dirt); rect(bx, Math.min(ay, by), bx + wdt - 1, Math.max(ay, by), dirt); } };
@@ -192,6 +192,7 @@ function buildWorld() {
   for (const d of ANIMALS) clear(d.pos[0], d.pos[1], 1);
   for (const m of MONSTER_SPAWNS) clear(m[1], m[2], 1);
 
+  groundItems();   // 地上物（folk.js）
   LIGHTS.length = 0;
   for (let k = 0; k < MW * MH; k++) { const o = OB[k]; if (o && ODEF[o].l) LIGHTS.push({ x: k % MW, y: (k / MW) | 0, r: ODEF[o].l, o }); }
 }

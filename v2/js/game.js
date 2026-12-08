@@ -26,7 +26,7 @@ function addKarma(n) { P.karma = clamp(P.karma + n, -100, 100); }
 
 /* ---------- 建立 ---------- */
 function rollLoot(l) { const inv = []; for (const [id, p] of l || []) if (rnd() < p) { const f = inv.find(i => i.id === id); if (f) f.n++; else inv.push({ id, n: 1 }); } return inv; }
-function mkNpc(d) { const mhp = 10 + d.lvl * 6; return { id: d.id, k: 'npc', def: d.id, x: d.pos[0], y: d.pos[1], hp: mhp, mhp, lvl: d.lvl, gold: ri(d.gold[0], d.gold[1]), inv: rollLoot(d.loot), aff: 0, st: 'n', anger: 0, fx: 1 }; }
+function mkNpc(d) { const mhp = 10 + d.lvl * 6; return { id: d.id, k: 'npc', def: d.id, x: d.pos[0], y: d.pos[1], hp: mhp, mhp, lvl: d.lvl, gold: 0, inv: [], aff: 0, st: 'n', anger: 0, fx: 1 }; }
 function mkAni(d) { const mhp = 6 + d.lvl * 4; return { id: d.id, k: 'ani', def: d.id, x: d.pos[0], y: d.pos[1], hp: mhp, mhp, lvl: d.lvl, gold: 0, inv: d.hen ? [{ id: 'egg', n: 1 }] : [], aff: 0, st: 'n', anger: 0, fx: 1 }; }
 function mkMon(type, x, y, i) { const m = MONSTERS[type], mhp = 8 + m.lvl * 6; return { id: 'm' + i, k: 'mon', mon: type, x, y, hx: x, hy: y, hp: mhp, mhp, lvl: m.lvl, gold: ri(m.gold[0], m.gold[1]), inv: rollLoot(m.loot), st: 'h', fx: 1 }; }
 function newGame() {
@@ -34,7 +34,7 @@ function newGame() {
     ents: [], doors: {}, cont: {}, plants: {}, gitems: [], log: [], flags: {}, stats: { stolen: 0, kills: 0, caught: 0 }, shops: {}, over: null, arrest: null };
   P = S.player;
   for (const k in SKILLS) P.skills[k] = { l: 1, x: 0 };
-  NPCS.forEach(d => S.ents.push(mkNpc(d))); ANIMALS.forEach(d => S.ents.push(mkAni(d)));
+  NPCS.forEach(d => S.ents.push(mkNpc(d))); folkTick(); ANIMALS.forEach(d => S.ents.push(mkAni(d)));
   MONSTER_SPAWNS.forEach((m, i) => S.ents.push(mkMon(m[0], m[1], m[2], i)));
   for (const k in CONT_INIT) { const c = CONT_INIT[k]; S.cont[k] = { items: c.items.map(([id, n]) => ({ id, n: Array.isArray(n) ? ri(n[0], n[1]) : n })), lock: c.lock, lock0: c.lock, z: c.z, free: c.free || 0, holy: c.holy || 0, evid: c.evid || 0 }; }
   S.gitems = GITEM_INIT.map(g => ({ x: g.x, y: g.y, id: g.id, n: g.n, z: g.z }));
@@ -262,6 +262,7 @@ function trespassCheck() {
 function stealChance(e, it) {
   const per = (e.k === 'npc' ? DEF[e.def].per : 1) || 1, w = it ? ITEMS[it.id].w : 1;
   let c = 38 + sk('pick') * 6 + sk('stealth') * 2 - per * 5 - w * 7;
+  c *= folkMul(e, 'p');
   if (e.st === 's') c += 40; if (P.shadow > 0) c += 20; if (isNight() && e.st !== 's') c += 5;
   return clamp(Math.round(c), 5, 95);
 }
@@ -271,12 +272,12 @@ function stealAttempt(e, idx) {
     let val;
     if (it) { it.n--; if (it.n <= 0) e.inv.splice(idx, 1); addItem(it.id, 1, 1); val = ITEMS[it.id].v; log(`你從${eName(e)}身上摸走了${ITEMS[it.id].n}。`, 'crime'); }
     else { const amt = Math.max(1, Math.round(e.gold * (.3 + rnd() * .4))); e.gold -= amt; P.gold += amt; val = amt; log(`你從${eName(e)}的錢包裡摸走了 ${amt} 兩銀子。`, 'crime'); }
-    S.stats.stolen += val; gainSkill('pick', 4 + (it ? ITEMS[it.id].w * 2 : 1));
+    noteTake(e, it ? it.id : 'gold', it ? 1 : val); S.stats.stolen += val; gainSkill('pick', 4 + (it ? ITEMS[it.id].w * 2 : 1));
     const w = witnesses({ roll: 1 }).filter(x => x !== e);
     if (w.length) crime(e.k === 'ani' ? 'theft' : 'pick', { value: val, seenBy: w }); else gainSkill('stealth', 2);
     res = 'ok';
   } else {
-    const notice = clamp(55 + per * 5 - sk('stealth') * 5 - (e.st === 's' ? 30 : 0) - (P.shadow > 0 ? 20 : 0), 8, 95);
+    const notice = clamp((55 + per * 5 - sk('stealth') * 5 - (e.st === 's' ? 30 : 0) - (P.shadow > 0 ? 20 : 0)) * folkMul(e, 'd'), 8, 95);
     gainSkill('pick', 2);
     if (rnd() * 100 < notice) {
       if (e.k === 'ani') { e.st = 'f'; e.anger = 15; log(`${eName(e)}大聲叫了起來!`, 'bad'); const w = witnesses({ roll: 1 }); if (w.length) crime('theft', { value: 5, seenBy: w }); }
@@ -413,6 +414,7 @@ function passTime(mins, o) {
   for (let i = 0; i < steps; i++) {
     S.t += 2; tickPlayer(o);
     const es = S.ents; for (let j = 0; j < es.length; j++) { const e = es[j]; if (!e.dead) npcTurn(e); if (S.over) break; }
+    folkTick();
     if (S.t % 1440 === 360) dawn();
     if (S.t % 1440 === 1260 && !o.safe) log('夜幕降臨,家家戶戶鎖上了門。', 'sys');
     if (S.over || S.arrest) { ok = false; break; }
@@ -432,14 +434,13 @@ function dawn() {
   restock(); S.doors = {};
   for (const k in S.cont) { const c = S.cont[k]; if (c.lock0) c.lock = c.lock0; }
   for (const e of S.ents) {
-    if (e.k === 'npc' && !e.dead && e.gold < 20) e.gold += ri(5, 25);
     if (e.k === 'ani' && !e.dead && DEF[e.def].hen && !e.inv.length) e.inv.push({ id: 'egg', n: 1 });
     if (!e.dead) continue;
     const need = e.k === 'npc' ? (DEF[e.def].guard ? 1440 : 2880) : 1200;
     if (S.t - e.deadT < need) continue;
     e.dead = 0; e.hp = e.mhp; e.anger = 0; e._path = null;
     if (e.k === 'mon') { const m = MONSTERS[e.mon]; e.x = e.hx; e.y = e.hy; e.inv = rollLoot(m.loot); e.gold = ri(m.gold[0], m.gold[1]); e.st = 'h'; }
-    else { const d = DEF[e.def]; e.x = d.pos[0]; e.y = d.pos[1]; e.st = 'n'; if (e.k === 'npc') { e.inv = rollLoot(d.loot); e.gold = ri(d.gold[0], d.gold[1]); e.aff = Math.min(e.aff, -50); } }
+    else { const d = DEF[e.def]; e.x = d.pos[0]; e.y = d.pos[1]; e.st = 'n'; if (e.k === 'npc') { refreshBag(e); e.aff = Math.min(e.aff, -50); } }
     if ((P.x === e.x && P.y === e.y) || S.ents.some(x => x !== e && !x.dead && x.x === e.x && x.y === e.y)) { e.dead = 1; }
   }
   for (const k in S.plants) if (S.plants[k] <= S.t) delete S.plants[k];
@@ -508,7 +509,6 @@ function followTurn(e) {
 }
 
 /* ---------- 對話與服務 ---------- */
-const AFF_GIFT = {};   // 回禮等 V2-E 照舊版物品代號再擺
 function talkLine(e) {
   const d = DEF[e.def];
   if (e.k === 'ani') return pick(d.lines);

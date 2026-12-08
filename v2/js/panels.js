@@ -124,10 +124,10 @@ function stealPanel(e) {
   openPanel({ live: 1, e, msg: '',
     render() {
       const rows = [];
-      if (e.gold > 0) rows.push(`<button class="it" type="button" data-act="take" data-arg="-1"><img src="${itemIconURL('gold')}" alt=""><span>錢包</span><span class="q"></span><span class="p">${stealChance(e, null)}%</span></button>`);
+      if (e.gold > 0) rows.push(`<button class="it" type="button" data-act="take" data-arg="-1"><img src="${itemIconURL('gold')}" alt=""><span>${purseText(e.gold)}</span><span class="q"></span><span class="p">${stealChance(e, null)}%</span></button>`);
       e.inv.forEach((it, i) => rows.push(itemRow(it, stealChance(e, it) + '%', 'take', i)));
       const eyes = witnesses({}).filter(x => x !== e).length;
-      return { title: '扒竊', body: `${whoHTML(e)}<p class="note warn">右邊的數字是得手機率。失手不一定會被發現,但被發現就是犯罪。${eyes ? `附近有 ${eyes} 個人可能看見你。` : '附近沒有其他人看著。'}</p>${this.msg ? `<p class="say me">${esc(this.msg)}</p>` : ''}<div class="list">${rows.join('') || '<div class="empty">對方身上沒有值得下手的東西。</div>'}</div><div class="opts">${optHTML({ act: 'back', label: '收手' })}</div>` };
+      return { title: '扒竊', body: `${whoHTML(e)}${e.k === 'npc' ? `<p class="note">性情：${temperOf(e)}</p>` : ''}<p class="note warn">右邊的數字是得手機率。失手不一定會被發現,但被發現就是犯罪。${eyes ? `附近有 ${eyes} 個人可能看見你。` : '附近沒有其他人看著。'}</p>${this.msg ? `<p class="say me">${esc(this.msg)}</p>` : ''}<div class="list">${rows.join('') || '<div class="empty">對方身上沒有值得下手的東西。</div>'}</div><div class="opts">${optHTML({ act: 'back', label: '收手' })}</div>` };
     },
     on: { take(i) { const r = stealAttempt(e, +i); this.msg = r === 'ok' ? '得手了。' : r === 'fail' ? '沒摸到,不過對方沒有察覺。' : ''; if (r === 'caught' && PANEL === this) closePanel(); }, back() { closePanel(); } } });
 }
@@ -145,8 +145,9 @@ function containerPanel(k) {
     render() {
       const left = c.items.length ? c.items.map((it, i) => it.id === 'gold' ? `<button class="it" type="button" data-act="take" data-arg="${i}"><img src="${itemIconURL('gold')}" alt=""><span>銀兩</span><span class="q">×${it.n}</span><span class="p"></span></button>` : itemRow(it, '', 'take', i)).join('') : '<div class="empty">空的。</div>';
       const right = P.inv.map((it, i) => ITEMS[it.id].t === 'quest' ? '' : itemRow(it, '', 'put', i)).join('') || '<div class="empty">背包是空的。</div>';
-      const note = c.free ? '<p class="note ok">這是你的客房櫃子。放在這裡的東西不會被沒收。</p>' : owned ? `<p class="note warn">這是別人的東西。拿走時被看見就是偷竊${c.holy ? ',而且這是廟裡的香油箱' : ''}。</p>` : '<p class="note">無主之物,儘管拿。</p>';
-      return { title: ODEF[OB[k]].n, cls: 'wide', body: `${note}<div class="cols"><div><h3>裡面(點一下拿走)</h3><div class="list">${left}</div></div><div><h3>你的背包(點一下放入)</h3><div class="list">${right}</div></div></div><div class="opts">${optHTML({ act: 'close', label: '關上' })}</div>` };
+      const note = c.free ? '<p class="note ok">這是你的客房櫃子。放在這裡的東西不會被沒收。</p>' : owned ? `<p class="note warn">這是${ownerName(c.z)}的東西。拿走時被看見就是偷竊${c.holy ? ',而且這是廟裡的香油箱' : ''}。</p>` : '<p class="note">無主之物,儘管拿。</p>';
+      const evid = c.evid ? '<p class="note">鎮衙的證物箱，收的是差役查扣的東西。</p>' : '';
+      return { title: ODEF[OB[k]].n, cls: 'wide', body: `${note}${evid}<div class="cols"><div><h3>裡面(點一下拿走)</h3><div class="list">${left}</div></div><div><h3>你的背包(點一下放入)</h3><div class="list">${right}</div></div></div><div class="opts">${optHTML({ act: 'close', label: '關上' })}</div>` };
     },
     on: { take(i) { takeFrom(k, +i); }, put(i) { putInto(k, +i); } } });
 }
