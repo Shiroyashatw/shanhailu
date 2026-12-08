@@ -39,6 +39,7 @@ function guildPanel(e) {
         if (rk < 2) { const why = rankWhy(f); o.push(optHTML({ act: 'up', label: '升為' + G.ranks[rk + 1], extra: why ? '條件見下' : '條件都夠了', dis: !!why })); }
         g.jobs.forEach(j => o.push(gdJobOpt(f, j, 'mine')));
         guildOffers(f).forEach(j => o.push(gdJobOpt(f, j, 'offer')));
+        if (typeof workGuildOpts === 'function') workGuildOpts(f).forEach(x => o.push(optHTML(x)));   // 行會專屬的活（guild_work.js）
         o.push(optHTML({ act: 'leave', label: this.sure ? '確定退出？再按一次' : '退會', extra: '聲望保留、手上的差事作廢', cls: 'danger' }));
       }
       const you = rk >= 0 ? `你是${G.n}的${G.ranks[rk]}・聲望 ${Math.floor(g.rep)}・在會 ${day() - g.since} 日・差事 ${g.jobs.length}/${GD_CAP}` : `你還不是${G.n}的人。聲望 ${Math.floor(g.rep)}。`;
@@ -51,6 +52,7 @@ function guildPanel(e) {
       take(id) { this.msg = guildTake(f, id) || lastLog(); },
       turnin(id) { this.msg = guildTurnIn(f, id) || lastLog(); },
       work(id) { this.msg = guildWork(f, id) || lastLog(); },
+      wk(a) { this.msg = workGuildDo(f, a) || lastLog(); },
       leave() { if (!this.sure) { this.sure = 1; return; } this.sure = 0; this.msg = guildLeave(f) || lastLog(); },
       back() { interactPanel(e); }
     } });

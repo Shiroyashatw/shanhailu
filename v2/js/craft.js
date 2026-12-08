@@ -225,7 +225,7 @@ function craftMake(c) {
   const ok = rnd() < pl.pOk, out = ok ? pl.out : pl.bad, n = pl.n * (dbl ? 2 : 1);
   if (pl.learn) learned().push(pl.learn.id);
   const q = ok ? rollOdds(pl.odds) : 'white';
-  if (out) { addItem(out, n, 0, q); guildMade(out, n); }
+  if (out) { addItem(out, n, 0, q, typeof workSign === 'function' ? workSign(c, out) : 0); guildMade(out, n); }   // 落款（guild_work.js）
   gainProf(T.prof, pl.learn ? N.xp.learn : N.xp.brew);
   if (pl.learn) log(T.S.learn.replace('{name}', pl.learn.name), 'good');
   if (!ok) log(T.S.ruin + (out ? `只做成了${ITEMS[out].n}。` : '材料打廢了。'), 'bad');

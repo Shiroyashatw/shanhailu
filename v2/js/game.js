@@ -61,10 +61,11 @@ function loadState(o) { try { if (typeof o === 'string') o = JSON.parse(o); if (
 /* ---------- 背包 ---------- */
 // q：品級（items.js）。同一種東西，贓的種類（st：1 或記號，black.js MARKS）、品級不同就分開疊；q 低於材料的基本品級時當基本品級
 // sd：記號記上的日子（black.js 放滿天數會淡掉）；併進舊的那疊時從新算
-function addItem(id, n, st, q) {
+// lk：落款（guild_work.js；1 匠印、−1 不落款），不同的分開疊
+function addItem(id, n, st, q, lk) {
   if (id === 'gold') { P.gold += n; return; }
-  st = st || 0; q = gradeOf({ id, q }); const f = P.inv.find(i => i.id === id && (i.st || 0) === st && gradeOf(i) === q); if (f) { f.n += n; if (st) f.sd = day(); return; }
-  const it = { id, n }; if (st) { it.st = st; it.sd = day(); } if (q !== 'white') it.q = q; P.inv.push(it);
+  st = st || 0; lk = lk || 0; q = gradeOf({ id, q }); const f = P.inv.find(i => i.id === id && (i.st || 0) === st && gradeOf(i) === q && (i.lk || 0) === lk); if (f) { f.n += n; if (st) f.sd = day(); return; }
+  const it = { id, n }; if (st) { it.st = st; it.sd = day(); } if (q !== 'white') it.q = q; if (lk) it.lk = lk; P.inv.push(it);
 }
 // q 省略＝不分品級
 function countItem(id, q) { let c = 0; for (const i of P.inv) if (i.id === id && (!q || gradeOf(i) === q)) c += i.n; return c; }

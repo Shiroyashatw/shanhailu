@@ -52,7 +52,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
 
     // 4. 說明面板：八頁、可以切；歡迎只有一頁和「開始冒險」
     helpPanel(); out.tabs = [...panelEl.querySelectorAll('.tab')].map(t => t.textContent);
-    ok(out.tabs.join() === '基本操作,生活,野外,戰鬥與技能欄,暗的一面,古窯,盜墓,製作與術,紅霧與侵蝕,行會與節慶,官道與乘黃車,渡陰關的日子,勢力與城況', '說明分頁不對：' + out.tabs);
+    ok(out.tabs.join() === '基本操作,生活,野外,戰鬥與技能欄,暗的一面,古窯,盜墓,製作與術,紅霧與侵蝕,行會與節慶,行會的活,官道與乘黃車,渡陰關的日子,勢力與城況', '說明分頁不對：' + out.tabs);
     PANEL.key('ArrowRight'); ok(panelEl.querySelector('.tab.on').textContent === '生活', '方向鍵沒換頁'); closePanel();
     helpPanel(true); ok(!panelEl.querySelector('.tab') && [...panelEl.querySelectorAll('.opt')].map(b => b.textContent).join() === '1開始冒險', '歡迎面板不對'); closePanel();
     return { fail, out };
