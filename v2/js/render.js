@@ -194,6 +194,13 @@ function nightLife(now, hh, na, wx) {
     const sx = Math.round(f[0] + Math.sin(t) * 9 + Math.sin(t * 2.7) * 3 - camx), sy = Math.round(f[1] + Math.cos(t * .8) * 6 - camy); if (sx < 0 || sy < 0 || sx > VW || sy > VH) continue;
     R(vg, `rgba(214,255,140,${al * .22})`, sx - 1, sy - 1, 3, 3); R(vg, `rgba(232,255,170,${Math.min(1, al)})`, sx, sy, 1, 1);
   }
+  // 青霧藥林:林子裡終年飄著一層青色薄霧,清晨最濃(跟天候無關)
+  const ma = AREAS.find(a => a[0] === '青霧藥林'), mal = hh >= 4 && hh < 9 ? .55 : .36;
+  for (let i = 0; i < 10; i++) {
+    const r = 56 + h2(i, 4, 71) * 44, cx = (ma[1] + (h2(i, 1, 71) - .5) * 1.7 * ma[3]) * 16 + Math.sin(now / 9000 + i * 1.9) * 36 - camx, cy = (ma[2] + (h2(i, 2, 71) - .5) * 1.6 * ma[4]) * 16 + Math.cos(now / 11000 + i) * 12 - camy;
+    if (cx < -r * 1.7 || cx > VW + r * 1.7 || cy < -r || cy > VH + r) continue;
+    vg.save(); vg.translate(cx, cy); vg.scale(1.7, .6); const gr = vg.createRadialGradient(0, 0, 0, 0, 0, r); gr.addColorStop(0, `rgba(168,232,222,${mal})`); gr.addColorStop(1, 'rgba(168,232,222,0)'); vg.fillStyle = gr; vg.fillRect(-r, -r, r * 2, r * 2); vg.restore();
+  }
   // 霧:天候是霧或大霧時才起(SHL_TIME 的霧只在 05:00–10:00,大霧整日);大雪時帶一點白茫
   const amt = wx === 'heavyfog' ? .42 : wx === 'fog' ? .27 : wx === 'blizzard' ? .14 : 0; if (amt <= .01) return;
   R(vg, `rgba(222,232,240,${amt * .45})`, 0, 0, VW, VH);

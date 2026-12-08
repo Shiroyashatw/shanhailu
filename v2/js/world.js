@@ -153,7 +153,7 @@ function buildWorld() {
   // 野徑岔口:路牌
   put(FORK[0] + 2, FORK[1] - 1, O.SIGN); SIGNS[K(FORK[0] + 2, FORK[1] - 1)] = `「野徑岔口」\n北:${TOWN_NAME}南門\n西:過橋是青霧藥林,再往西南是枯骨獸徑(有灰脊狼)\n南:赤石廢礦(坑口已封)`;
   // 赤石廢礦:赤岩壁、礦口、棄置礦車
-  rect(50, 64, 80, 78, (x, y) => { if (y >= 70 + ((x - 65.5) / 15) ** 2 * 6 + (vnoise(x / 4, 0, 62) - .5) * 3) put(x, y, O.CLIFF); });
+  rect(50, 64, 80, 78, (x, y) => { const d = Math.abs(x - 65.5); if (y >= 70.5 + (vnoise(x / 5, 3, 62) - .5) * 5 + Math.max(0, d - 10) * .9) put(x, y, O.CLIFF); });   // 岩壁:中段是不規則的一道稜,兩側才往下收
   rect(63, 64, 68, 69, (x, y) => put(x, y, 0)); rect(63, 70, 68, 78, (x, y) => put(x, y, O.CLIFF));
   wide(65, 70, O.MINE);   put(62, 67, O.CART); put(70, 66, O.CART); put(60, 66, O.ROCK); put(72, 68, O.ROCK);
   put(68, 67, O.SIGN); SIGNS[K(68, 67)] = '「赤石廢礦」\n坑口塌了一半,用木條釘死。';
