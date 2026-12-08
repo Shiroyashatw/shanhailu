@@ -27,7 +27,7 @@ function objHint(k) {
     case O.TREE: case O.PINE: case O.DEADTREE: return inTown(x, y) ? null : H('撿柴', SHL_DATA.CAMP.GATHER.h + ' 小時');
     case O.CHEST: case O.CABINET: { const c = S.cont[k]; if (!c) return null; const own = c.z >= 0 && !c.free;
       return H('打開', '', [c.lock > 0 ? `上鎖（撬鎖 ${c.lock}）` : '', own ? ownerName(c.z) + '的東西，拿了算偷' : ''].filter(Boolean).join('，')); }
-    case O.BED: return k === K(ROOM_BED[0], ROOM_BED[1]) ? H('睡到天亮', '', P.room > S.t ? '' : `先找${NPCS.find(d => d.inn).n}付房錢`, !(P.room > S.t)) : null;
+    case O.BED: return k === K(innOf().bed[0], innOf().bed[1]) ? H('睡到天亮', '', P.room > S.t ? '' : `先找${regionInn()}付房錢`, !(P.room > S.t)) : null;
     case O.CAMPFIRE: { const f = fires().find(q => q.x === x && q.y === y); return f ? H('添柴、烹食、煉藥', '', `還能燒 ${fireLeftH(f)} 小時`) : null; }
     case O.BOARD: return H('看委託', '', boardOpen() ? '' : SHL_DATA.TIME_STR.closedTag.replace('{time}', hhmm(Q_HOURS[0])) + '，只能看榜');
     case O.ALTAR: return H(ZN[k] === BIDX.hy_shrine ? '祈禱、借香案畫符' : '祈禱', '', S.flags.pray === day() ? '今天祈禱過了' : '');

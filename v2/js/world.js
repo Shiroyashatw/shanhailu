@@ -1,6 +1,6 @@
 'use strict';
 /* 地圖生成:灰窯鎮與鎮外(鎮在東北,野外在西與南) */
-const TOWN_NAME = '灰窯鎮';
+const TOWN_NAME = '灰窯鎮';   // 灰窯鎮（委託榜、地方好感、節慶、人事只在這裡）；現在這張圖的鎮是 townHere()（maps.js MAPS[id].town）
 const MW = 112, MH = 80;
 let GR, OB, ZN, BIN, ROAD;   // ROAD：鎮外道路（trail 鋪的土路）
 const DOORS = {};      // key -> {b, night, always, room, inner}
@@ -10,8 +10,9 @@ const LIGHTS = [];
 const SIGNS = {};
 const K = (x, y) => y * MW + x;
 const inb = (x, y) => x >= 0 && y >= 0 && x < MW && y < MH;
-const TOWN = [60, 2, 107, 43];   // 木柵的外框(含柵)
-const inTown = (x, y) => mapId() === 'wild' && x >= TOWN[0] && x <= TOWN[2] && y >= TOWN[1] && y <= TOWN[3];
+const TOWN = [60, 2, 107, 43];   // 灰窯鎮木柵的外框(含柵)
+// 在不在這張圖的鎮上（V2-CA：鎮跟著地圖換，MAPS[id].town.rect）
+const inTown = (x, y) => { const T = MAPS[mapId()].town; return !!T && x >= T.rect[0] && x <= T.rect[2] && y >= T.rect[1] && y <= T.rect[3]; };
 const GATE_X = 83, FORK = [83, 56];
 // 鎮外地點:[名稱, 中心 x, 中心 y, 半寬, 半高, 選填 { wood 柴多中少蓋過舊版、nocamp 不能紮營的理由 }];邊緣用雜訊打亂,不是方塊。換圖時換成那張圖的（maps.js）
 let AREAS = [
@@ -42,6 +43,8 @@ const BLD = [
 ];
 BLD.forEach(b => { if (!b.n) b.n = D0[b.id].name; });
 const BIDX = {}; BLD.forEach((b, i) => BIDX[b.id] = i);
+// V2-CA：BLD 收所有鎮的建築（別張圖的帶 map，例如渡陰關的在 map_guandao.js 加進來）；BIN、ZN、DOORS 存的是 BLD 的索引
+const bldOn = (b, id) => (b.map || 'wild') === (id || mapId());
 const EVID_KEY = K(89, 9);
 const JAIL_POS = [79, 10], TEMPLE_POS = [66, 23], ROOM_POS = [95, 11], ROOM_BED = [94, 9], START_POS = [100, 20];
 
@@ -87,7 +90,8 @@ function buildWorld() {
   trail([[GATE_X, 57], [GATE_X, 61], [66, 61], [66, 68]], 2);
   trail([[46, 56], [46, 18], [41, 17]], 1);   // 岔口西路往北上古窯（dun.js）
   trail([[84, 61], [84, 66], [97, 66], [97, MH - 1]], 1);   // 岔口往東南的小路，走到底是往腐骨沼的出口（maps.js MAPS.wild.exits）
-  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (GR[K(x, y)] === G.WATER && (y === 56 || y === 57)) gset(x, y, G.BRIDGE);
+  trail([[46, 38], [0, 38]], 2);   // V2-CA：古窯路從青霧藥林北緣往西接官道，走到圖邊是往官道西段的出口
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (GR[K(x, y)] === G.WATER && (y === 56 || y === 57 || y === 38 || y === 39)) gset(x, y, G.BRIDGE);
   rect(17, 52, 24, 59, (x, y) => { if ((x - 20.5) ** 2 / 14 + (y - 55.5) ** 2 / 10 < 1 && GR[K(x, y)] === G.DGRASS) gset(x, y, G.GRASS); });   // 藥林間空地
 
   // 木柵與南門
@@ -96,6 +100,7 @@ function buildWorld() {
 
   // 建築
   BLD.forEach((b, bi) => {
+    if (b.map) return;   // 別張圖的鎮
     const x1 = b.x + b.w - 1, y1 = b.y + b.h - 1;
     rect(b.x, b.y, x1, y1, (x, y) => {
       ZN[K(x, y)] = bi; BIN[K(x, y)] = bi; gset(x, y, b.floor);
@@ -203,8 +208,10 @@ function buildWorld() {
   for (const d of ANIMALS) clear(d.pos[0], d.pos[1], 1);
   for (const l of LAIRS) { clear(l.x, l.y, 2); if (l.tr) put(l.tr[0], l.tr[1], O.TRACK); if (l.shed) { put(l.shed[0], l.shed[1], O.SHED); put(l.shed[0] + 1, l.shed[1], O.WIDE); } }   // 野外的窩（beast.js）
   for (let y = 66; y < MH; y++) OB[K(97, y)] = 0;   // 小路穿過邊界樹林
+  rect(0, 38, 3, 39, (x, y) => put(x, y, 0)); put(3, 36, O.SIGN); SIGNS[K(3, 36)] = '「往官道西段」\n官道往西，一個時辰到驛站，再往西是渡陰關。\n官道上有天星的騾車，也有乘黃車往來。\n—— 鎮衙';
   exitPlace('wild'); put(98, 76, O.SIGN); SIGNS[K(98, 76)] = '「往腐骨沼」\n往南兩個時辰。棧道年久失修，下水當心沼蛭。\n—— 鎮衙';
   stallPlace();   // 岔口黑攤（stall.js）
+  if (typeof coachPlace === 'function') coachPlace('wild');   // 南門外的乘黃車候車處（map_guandao.js）
   placeNodes();   // 採集點（gather.js）
   guyaoPlace();   // 亂葬古窯地表（dun.js）
 
@@ -213,8 +220,8 @@ function buildWorld() {
   for (let k = 0; k < MW * MH; k++) { const o = OB[k]; if (o && ODEF[o].l) LIGHTS.push({ x: k % MW, y: (k / MW) | 0, r: ODEF[o].l, o }); }
 }
 function regionName(x, y) {
-  if (!onWild()) { const m = MAPS[mapId()], a = m.out && areaAt(x, y); return a ? m.name + '・' + a[0] : m.name; }
-  for (const b of BLD) if (x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h) return b.n;
+  for (const b of BLD) if (bldOn(b) && x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h) return b.n;
+  if (!onWild()) { const m = MAPS[mapId()], T = m.town, a = m.out && areaAt(x, y); if (T && inTown(x, y)) return (T.where && T.where(x, y)) || T.name; return a ? m.name + '・' + a[0] : m.name; }
   if (inTown(x, y)) {
     if (x >= 76 && x <= 91 && y >= 20 && y <= 28) return '水井廣場';
     if (y <= 7) return '窯場';

@@ -145,7 +145,7 @@ function campHours(now) { let w = Math.floor(now / 1440) * 1440 + CP.WAKE; if (w
 // 地城裡沒有天亮可等：照舊版 DUN_REST 睡 8 小時（原本照露宿睡到 05:00，試玩睡了 9.7 小時）
 // 舊版 sleepInfo：疲累回復 50 × 野營 50（×1.25）× 沒火（×0.5）× 大雨大雪沒遮蔽（×0.5）× 鋪蓋（×1.25）；火撐不到起床還差幾根
 function sleepInfo() {
-  const hours = onWild() ? campHours(S.t) : SHL_DATA.DUN_REST.sleepH, need = hours * 60, f = fireNear(P.x, P.y), harsh = harshNow(), bedroll = countItem('bedroll') > 0;
+  const hours = outdoors() ? campHours(S.t) : SHL_DATA.DUN_REST.sleepH, need = hours * 60, f = fireNear(P.x, P.y), harsh = harshNow(), bedroll = countItem('bedroll') > 0;
   const short = f && f.until - S.t < need ? Math.ceil((need - (f.until - S.t)) / (burnH() * 60)) : 0;
   const rec = 50 * (perk('ying', 50) ? 1.25 : 1) * (f ? 1 : CP.NOFIRE_REC) * (harsh ? WXD.CAMP.HARSH_REC : 1) * (bedroll ? WXD.CAMP.BEDROLL_REC : 1);
   return { hours, lit: !!f, short, rec, harsh, bedroll, wake: S.t + Math.round(need) };

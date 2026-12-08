@@ -26,7 +26,7 @@ function buysMult(sh, it) {
   if (!b || t === 'quest' || t === 'gold' || (it.st && !sp.fence)) return 0;
   if (sp.fence) return stallBuys(it, sh);   // 黑攤、暗買主、貨郎各收各的（stall.js）
   if (sp.only) return sp.only.includes(it.id) ? 1.15 : 0;   // 只收那幾樣（水寨貨棚：沼鐵、神骨碎片；舊版 buyOnly）
-  if (b === 'all') return 1;
+  if (b === 'all') return sp.buyMul || 1;   // 驛站的天星騾車收價九折（舊版 yz_peddler buyMult）
   if (SHL_DATA.BASES[it.id]) return b.includes('eq') ? 1 : 0;
   return b.includes(SHL_DATA.ITEM_CLASS[it.id]) ? 1.15 : 0;
 }
@@ -90,7 +90,7 @@ function rentRoom(e) {
   const no = lawRefuse(e); if (no) { log(no, 'npc'); return false; }
   const c = lodgeCost(INN.rest);
   if (P.gold < c) { log('銀兩不足。', 'bad'); return false; }
-  P.gold -= c; S.cash.hy_inn = shopCash('hy_inn') + c; P.room = S.t + 1440; P.x = ROOM_POS[0]; P.y = ROOM_POS[1];
+  const sh = shopOf(e) || 'hy_inn'; P.gold -= c; S.cash[sh] = shopCash(sh) + c; P.room = S.t + 1440; P.x = innOf().pos[0]; P.y = innOf().pos[1];   // 這個鎮客棧的客房（game.js innOf）
   log(`你付了 ${c} 兩，走進客房倒頭就睡。`, 'sys'); sleepUntilMorning();
   P.room = S.t - S.t % 1440 + 720 + (S.t % 1440 >= 720 ? 1440 : 0);   // 房間留到起床後的第一個中午（原本付錢起算 24 小時，白天住只睡 8 小時、醒來沒多久就退房），期間可以回房再睡
   return true;
@@ -98,6 +98,6 @@ function rentRoom(e) {
 function innSoup(e) {
   if (P.gold < INN.soup) return log('銀兩不足。', 'bad');
   const f = SHL_DATA.TIME.SOUP.food;
-  P.gold -= INN.soup; S.cash.hy_inn = shopCash('hy_inn') + INN.soup; P.sat = Math.min(100, P.sat + f);
+  const sh = shopOf(e) || 'hy_inn'; P.gold -= INN.soup; S.cash[sh] = shopCash(sh) + INN.soup; P.sat = Math.min(100, P.sat + f);
   log(`喝了碗熱湯，飽食 +${f}。`, 'good'); endTurn(30);
 }

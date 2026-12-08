@@ -30,7 +30,7 @@ function rumorListHTML() {
 function rumorPanel(e) {
   openPanel({ live: 1, e, line: '「想聽點什麼？先請一輪酒再說。」',
     render() {
-      const hate = favorTier() === 'hate', free = rumorFree(), c = rumorCost();
+      const hate = onWild() && favorTier() === 'hate', free = rumorFree(), c = rumorCost();
       const o = optHTML({ act: 'hear', label: '請一輪酒，打聽傳聞', extra: hate ? '不跟你說閒話' : free ? '今天第一則：老闆請' : c + ' 兩', dis: hate || (!free && P.gold < c) });
       return { title: '打聽傳聞', cls: 'wide', body: `${whoHTML(e)}<p class="say">${esc(this.line)}</p><div class="opts">${o}${optHTML({ act: 'back', label: '返回' })}</div><div class="npc-h">聽過的傳聞</div><div class="list">${rumorListHTML()}</div>` };
     },

@@ -46,7 +46,7 @@ UI.jail = () => {
         + `<div><span>${J.verdict}</span><b>${LAWS.verdict.jail} ${C.days} 天</b></div><div><span>${J.release}</span><b class="warn">${[d && d + ' 天', h && h + ' 小時'].filter(Boolean).join(' ') || '馬上'}後</b></div>`
         + `<div><span>飽食</span><b>${Math.round(P.sat)}</b></div><div><span>銀兩</span><b>${P.gold} 兩</b></div></div>`;
       const hint = pend ? '重罪待決：黑夜可以試著逃獄，也能買通獄卒；近 30 天有善行的可以贖罪改判。' : '刑期滿了就放你出去。牢飯一天兩頓。';
-      return { title: `${J.title}<small>${esc(BLD[BIDX.hy_board].n)}牢房・${String(hour()).padStart(2, '0')}:${String(S.t % 60).padStart(2, '0')}</small>`, cls: 'law',
+      return { title: `${J.title}<small>${esc(jailName())}・${String(hour()).padStart(2, '0')}:${String(S.t % 60).padStart(2, '0')}</small>`, cls: 'law',
         body: `<p class="say me">${esc(lastLog())}</p>${rows}<p class="note">${hint}</p>${lawOpts(o)}` };
     },
     on: { c(a) { lawJail(a); if (!lawSt().case) closePanel(); } } });

@@ -1,7 +1,7 @@
 'use strict';
 /* V2-H 律法與通緝：善惡、通緝、目擊者的反應、差役照檔次行動、盤查與逮捕、坐牢、鎮衙消案、店家加價與拒絕。
    規則與數字照舊版 js/law.js（act、crime、addW、stepTier、daily、openCheck、choose、arrest、escape、bribeGuard、parole、payoff、priceMult、refuse），
-   表與字串讀 SHL_DATA.LAW、LAW_STR（js/law_data.js）。第二版只有灰窯鎮：鎮內是王法，鎮外沒有管轄。 */
+   表與字串讀 SHL_DATA.LAW、LAW_STR（js/law_data.js）。鎮內是王法，鎮外沒有管轄；灰窯鎮與渡陰關（V2-CA）同屬王法，通緝相通，在哪個鎮被抓就關哪個鎮的牢。 */
 const LAW = SHL_DATA.LAW, LAWS = SHL_DATA.LAW_STR;
 const fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (v && v[k] !== undefined ? v[k] : m));
 const r2 = (x) => Math.round(x * 100) / 100;
@@ -236,7 +236,7 @@ function meetText(mode) {
   const k = checkInfo();
   return fill(LAWS.check.text, { charges: k.c.map(x => CHARGE_N[x.id]).join('、') || (k.felony ? LAWS.jail.fugitive : '—'), dw: Math.round(k.dw) }).replace('巡邏', '差役');
 }
-const meetTitle = (mode) => lawSt().gate && mode !== 'surr' ? fill(LAWS.gate.title, { town: TOWN_NAME }) : mode === 'surr' ? LAWS.gate.surrender : mode === 'check' ? LAWS.check.title : '緝拿';
+const meetTitle = (mode) => lawSt().gate && mode !== 'surr' ? fill(LAWS.gate.title, { town: (townHere() || MAPS.wild.town).name }) : mode === 'surr' ? LAWS.gate.surrender : mode === 'check' ? LAWS.check.title : '緝拿';
 // 盤查結束：放行一天（補了罰金、說服或塞了錢之後，這一天差役不再為同一件事攔你）
 function letGo(msg, cls) { const s = lawSt(); s.pend = null; s.insp = 0; s.pass = S.t + 1440; S.arrest = null; s.mode = null; if (msg) log(msg, cls); }
 function accept() {
@@ -305,6 +305,9 @@ function surrender() {
 }
 
 /* ---------- 逮捕與坐牢（舊版 arrest、escape、bribeGuard、parole、due） ---------- */
+// 牢房：現在這張圖的鎮（灰窯鎮衙、渡陰關守關營房）
+const jailOf = () => (townHere() || MAPS.wild.town).jail;
+const jailName = () => BLD[BIDX[jailOf().b]].n + '的牢房';
 // 非重罪：坐牢 ceil(W/10) 天，刑滿通緝設為 5。重罪：舊版是待決後押前線或死刑，第一版沒有前線，改成待決坐牢
 // shortcut: 重罪改判坐牢 FRONT.days（10）天代替押前線、死刑；有了前線與刑場再照舊版 judge 判
 function lawArrest(o) {
@@ -312,8 +315,8 @@ function lawArrest(o) {
   const days = s.felony ? LAW.FRONT.days : Math.max(1, Math.ceil(s.w / 10));
   s.case = { charges: Array.from(new Set(s.charges)), felony: s.felony, wcase: s.w, days, stage: s.felony ? 'pend' : 'jail', end: S.t + days * 1440, escWday: -99, bribed: false, surrender: !!o.surrender };
   confiscate(); calmTown();
-  P.x = JAIL_POS[0]; P.y = JAIL_POS[1]; unstick(); P.stance = 0;
-  log(fill(LAWS.jail.jailIn, { jail: BLD[BIDX.hy_board].n + '的牢房' }) + LAWS.jail.verdict + '：' + LAWS.verdict.jail + ` ${days} 天。`, 'bad');
+  P.x = jailOf().pos[0]; P.y = jailOf().pos[1]; unstick(); P.stance = 0;
+  log(fill(LAWS.jail.jailIn, { jail: jailName() }) + LAWS.jail.verdict + '：' + LAWS.verdict.jail + ` ${days} 天。`, 'bad');
   save(); UI.refresh(); UI.jail();
 }
 function lawRelease() {
@@ -342,7 +345,7 @@ const paroleOk = (C) => C.stage === 'pend' && P.karma > -100 && goodEvidence();
 function breakout() {
   const s = lawSt(); s.case = null;
   s.w = r2(Math.min(LAW.W_MAX, Math.max(s.w + LAW.ESCAPE.wAdd, LAW.ESCAPE.wMin))); s.fugitive = true; s.charges.push('jailbreak');
-  const d = BLD[BIDX.hy_board].doors.find(x => !x[2].inner); P.x = d[0]; P.y = d[1] + 1; unstick(); stepTier();
+  const d = BLD[BIDX[jailOf().b]].doors.find(x => !x[2].inner); P.x = d[0]; P.y = d[1] + 1; unstick(); stepTier();
 }
 function lawJail(act) {
   const s = lawSt(), C = s.case, J = LAWS.jail; if (!C) return;
@@ -368,7 +371,7 @@ function lawJail(act) {
 }
 
 /* ---------- 鎮衙（舊版 payoff、surrender） ---------- */
-const YAMEN = ['np_zhou', 'hy_clerk'];
+const YAMEN = ['np_zhou', 'hy_clerk', 'np_ding'];   // 渡陰關的關樓丁老七也收罰金、受理自首（V2-CA）
 const payoffCost = () => Math.round(LAW.PAYOFF * BOUNTY(lawSt().w));
 function payoff() {
   const s = lawSt(), Sv = LAWS.svc;

@@ -203,14 +203,14 @@ function rumorDawn() {
 // 異獸（傳聞放的）必掉內丹：山獵盟升老獵要的
 KILL_HOOKS.push((e) => { if (e.core) { e.inv.push({ id: 'beast_core', n: 1 }); log(`你從${eName(e)}的腹中剖出一顆${ITEMS.beast_core.n}。`, 'good'); } });
 // 客棧打聽（舊版 hearRumor）：一則 5 兩（熟面以上 3 兩、探聞 50 減半）；每天第一則請客的喝了就說（冷淡、仇視沒有），仇視不賣
-const rumorCost = () => { const b = perk('tan', 50) ? Math.ceil(RM.cost / 2) : RM.cost, c = favorAt(FV.RUMOR_COST); return c === undefined ? b : Math.min(b, c); };
+const rumorCost = () => { const b = perk('tan', 50) ? Math.ceil(RM.cost / 2) : RM.cost, c = fvHere(FV.RUMOR_COST); return c === undefined ? b : Math.min(b, c); };
 const rumorFree = () => !['cold', 'hate'].includes(favorTier()) && S.npc.rfree !== day();
 function hearRumor(e) {
-  if (favorTier() === 'hate') return log(FV_STR.noRumor.replace('{name}', eName(e)), 'bad');
+  if (onWild() && favorTier() === 'hate') return log(FV_STR.noRumor.replace('{name}', eName(e)), 'bad');
   const free = rumorFree(), c = free ? 0 : rumorCost();
   if (P.gold < c) return log('銀兩不足，請不起酒。', 'bad');
   const r = rumorNew(); if (!r) return log(`${eName(e)}：「這兩天沒什麼新鮮事。」`, 'npc');
-  P.gold -= c; S.cash.hy_inn = shopCash('hy_inn') + c; if (free) S.npc.rfree = day();
+  P.gold -= c; const sh = shopOf(e) || 'hy_inn'; S.cash[sh] = shopCash(sh) + c; if (free) S.npc.rfree = day();
   gainProf('tan', 6);
   log((c ? `請了一輪酒（${c} 兩）。` : '') + `聽來一則${RUMOR_NAME[r.kind]}傳聞：${r.text}`, 'good');
   endTurn(30);

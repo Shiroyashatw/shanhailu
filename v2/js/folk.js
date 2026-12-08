@@ -78,6 +78,7 @@ function groundItems() {
   const fix = (n) => Array.isArray(n) ? n[0] : n;
   // 有主的：店裡櫃台（鐵鋪沒有櫃台，用鐵砧）、桌子附近；棚戶裡床邊、盆栽邊
   BLD.forEach((b, z) => {
+    if (b.map) return;   // 別張圖的鎮不擺（渡陰關只有箱櫃）
     const home = b.id.startsWith('hut'); if (!home && !SHOPS[b.id]) return;   // 鎮衙、廟不擺
     const by = home ? [O.BED, O.POT] : [O.COUNTER, O.TABLE, O.ANVIL], spots = [];
     for (let y = b.y + 1; y < b.y + b.h - 1; y++) for (let x = b.x + 1; x < b.x + b.w - 1; x++) if (!OB[K(x, y)] && BIN[K(x, y)] === z && near(x, y, by)) spots.push([x, y]);

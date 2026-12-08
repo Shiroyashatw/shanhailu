@@ -59,10 +59,11 @@ function renderGround() {
 // 換了地圖（maps.js mapArrays）：動畫歸零、換地表與小地圖
 function mapRedraw() { ANIM.clear(); FLASH.clear(); auto = null; if (GSEASON < 0) return; renderGround(); buildMini(); }
 const GC = ['#4f8745', '#b89a6a', '#8d8a94', '#3f86bf', '#a9744a', '#a5a4b0', '#7a5536', '#a87446', '#a23b3b', '#d9c58c', '#3f6f40', '#8a5a44', '#6d645b', '#1a1418',
-  '#4a3a2b', '#7d7552', '#887f6e', '#3b4c3a', '#14241f', '#7a684f'];   // 腐骨沼：泥、枯草、骨丘土、淺水、深水、棧道
+  '#4a3a2b', '#7d7552', '#887f6e', '#3b4c3a', '#14241f', '#7a684f',   // 腐骨沼：泥、枯草、骨丘土、淺水、深水、棧道
+  '#d2b070', '#8a8558', '#6e6458', '#6c7078', '#5a4440', '#5e8ea8'];   // 官道西段：黃土官道、荒坡、夯土、石板、亂石灘、淺灘
 let MINI_G = null;
 function miniCol(k) {
-  const o = OB[k];
+  const o = OB[k]; if (o && ODEF[o] && ODEF[o].mini) return ODEF[o].mini;   // 物件自己帶小地圖的顏色（官道的山崖、關牆的門）
   if ((o >= O.WALL_H && o <= O.WALL_R) || o === O.WIN_H || o === O.WIN_S || o === O.PALISADE || o === O.CLIFF || o === O.OLDKILN || o === O.BIGKILN) return '#241d2c';
   const dm = !outdoors() && dunMini(o); if (dm) return dm;   // 事件房、休息房、察覺的陷阱（dun_room.js）
   if (o === O.DWALL) return '#3b2621'; if (o === O.SLOPE) return '#6b5a44';
@@ -92,11 +93,13 @@ function bigMapURL() {
   g.imageSmoothingEnabled = false; g.drawImage(MINI_BASE, 0, 0, w * sc, h * sc);
   const label = (t, x, y, size, col) => { g.font = `700 ${size}px "Noto Sans TC", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 3; g.strokeStyle = 'rgba(9,14,18,.9)'; g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y); };
   const at = (x, y) => [(x + .5) * sc, (y + .5) * sc];
-  if (onWild()) {
-    for (const b of BLD) label(b.id.startsWith('hut') ? '棚戶' : b.n, ...at(b.x + (b.w - 1) / 2, b.y + (b.h - 1) / 2), 11, '#efe6cf');
-    label(TOWN_NAME, ...at((TOWN[0] + TOWN[2]) / 2, TOWN[3] + 2), 15, '#f2b441');
-    label('亂葬古窯入口', ...at(GY_MOUTH[0], GY_MOUTH[1] + 2), 13, '#f0a04a');
+  const T = townHere();
+  if (T) {
+    for (const b of BLD) if (bldOn(b)) label(b.id.startsWith('hut') ? '棚戶' : b.n, ...at(b.x + (b.w - 1) / 2, b.y + (b.h - 1) / 2), 11, '#efe6cf');
+    label(T.name, ...(T.label ? at(...T.label) : at((T.rect[0] + T.rect[2]) / 2, T.rect[3] + 2)), 15, '#f2b441');
   }
+  for (const [t, x, y] of MAPS[CUR_MAP].marks || []) label(t, ...at(x, y), 12, '#f0a04a');   // 地點以外的地標（官道的十里亭、石橋、乘黃車）
+  if (onWild()) label('亂葬古窯入口', ...at(GY_MOUTH[0], GY_MOUTH[1] + 2), 13, '#f0a04a');
   if (!dn) {
     for (const a of AREAS) if (a[0] !== '亂葬古窯') label(a[0], ...at(a[1], a[2]), 14, '#f2b441');
     for (const e of MAPS[CUR_MAP].exits || []) label('往' + MAPS[e.to].name, ...at(Math.min(w - 6, Math.max(5, e.x + 9)), Math.min(h - 3, Math.max(1, e.y))), 12, '#ffd84a');   // 往旁邊挪 9 格，不壓到出口邊的地名
@@ -140,7 +143,7 @@ function variantOf(o, x, y, k) {
     case O.TREE: return (inTown(x, y) ? [0, 2, 0, 1, 0] : [1, 3, 1, 4, 3])[(h * 5) | 0];
     case O.CHEST: return CONT_INIT[k] && CONT_INIT[k].v ? 1 : 0;
     case O.STALL: return x % 2;
-    case O.SHELF: { const z = ZN[k]; return z === BIDX.hy_market ? 2 : z === BIDX.hy_apoth ? 1 : 0; }
+    case O.SHELF: { const z = ZN[k]; return z === BIDX.hy_market || z === BIDX.dy_market ? 2 : z === BIDX.hy_apoth ? 1 : 0; }
     default: return (h * 16) | 0;
   }
 }
@@ -329,7 +332,7 @@ function nightLife(now, hh, na, wx) {
 }
 function draw(now) {
   actPre(now);   // 跑條到了就出結果、誰看得到你、頭上按鈕該不該收（act.js）
-  const se = TM.seasonOf(S.t); if (se !== GSEASON) { setSeason(se); buildObjSprites(); buildTownSprites(); buildWildSprites(); buildCampSprites(); buildSwampSprites(); buildMistSprites(); renderGround(); buildMini(); }   // 換季才重畫
+  const se = TM.seasonOf(S.t); if (se !== GSEASON) { setSeason(se); buildObjSprites(); buildTownSprites(); buildWildSprites(); buildCampSprites(); buildSwampSprites(); buildMistSprites(); buildRoadSprites(); renderGround(); buildMini(); }   // 換季才重畫
   festSync();   // 節慶擺設（fest.js）
   stirSync();   // 鎮上動靜的臨時擺設、頭上的「！」（stir.js）
   npcSync();   // 墳、傳聞的富脈（npcs.js）

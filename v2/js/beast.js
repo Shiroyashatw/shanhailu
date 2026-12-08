@@ -56,7 +56,7 @@ function lairFill(hide, only) {
   });
 }
 function beastInit() { lairFill(false); }
-function beastHour() { if (onWild()) { lairFill(true, l => l.night); mistBeasts(); } }   // mistBeasts：紅霧潮夜裡的紅霧妖（mist.js）   // 每小時（game.js passTime）：夜裡出沒的窩跟著天色出來、躲回去
+function beastHour() { if (outdoors()) lairFill(true, l => l.night); if (onWild()) mistBeasts(); }   // 每小時（game.js passTime）：每張戶外圖的夜窩跟著天色出來、躲回去（灰窯原岔口、官道廢烽台的逃兵）；mistBeasts：紅霧潮夜裡的紅霧妖（mist.js）
 function beastDawn() {
   for (let i = S.ents.length - 1; i >= 0; i--) if (S.ents[i].k === 'mon' && S.ents[i].dead) S.ents.splice(i, 1);   // 屍首不留，死了的由窩補新的
   lairFill(true);

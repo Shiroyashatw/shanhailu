@@ -140,6 +140,7 @@ function festShutLine(sh) { const why = festShut(sh, S.t); return why && why !==
 /* ---------- 鎮民作息：節慶聚到廣場、街上的人 × 季（舊版 present） ---------- */
 // game.js anchorOf 先問這裡：回傳 [時, x, y, 半徑] 或 null（照作息表）
 function festAnchor(d) {
+  if (d.map) return null;   // 別張圖的人（渡陰關、驛站）不來灰窯的廣場過節
   const f = festOf(S.t);
   if (f && !DECO_OF[f.F.id] && S.t >= f.s && S.t < f.e && !d.guard && !d.fence && !d.inn && !(d.shop && isOpen(d.shop))) return [0, 83, 25, 4];   // 店照開的店主守店
   const R = f && f.F.id === SD.STREET_ALL.fest ? null : SD.STREET[d.id];   // 歲除夜全部在街上

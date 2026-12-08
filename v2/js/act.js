@@ -50,6 +50,7 @@ const HB = {
   donate: ['incense', '奉獻'], zhu: ['scroll', '學祝'], guild: ['ui_rep', '行會'], hire: ['w_blade', '僱用'], dismiss: ['a_retreat', '解約'],
   alms: ['bread', '施捨'], song: ['ui_explore', '點歌'], law: ['dogtag', '鎮衙'], gift: ['parcel', '送禮'], pet: ['meat', '撫摸'], wake: ['ui_fat', '叫醒'],
   crime: ['o_dagger', '下手'], steal: ['bag', '扒竊'], threat: ['w_axe', '威嚇'], attack: ['a_attack', '動手'], drug: ['cf_jiu_mi', '下藥'], back: ['a_retreat', '收手'],
+  tea: ['tea', '喝茶'], nap: ['bedroll', '小睡'], tide: ['ui_rumor', '獸潮'], coach: ['n_station', '乘車'],   // 驛站茶攤、關樓、乘黃車（map_guandao.js）
   search: ['bag', '搜身'], knock: ['w_hammer', '打昏'], kill: ['t_execute', '殺'], walk: ['a_retreat', '走開']
 };
 const untag = (s) => String(s || '').replace(/<[^>]+>/g, '');

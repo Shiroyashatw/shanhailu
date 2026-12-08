@@ -39,7 +39,7 @@ function craftUse(I, fx) {
 /* ---------- 器具：哪裡能做、用哪個器具（數值讀技能表的 stations） ---------- */
 // place：'fire'（營火）或店的代號。煉藥在營火要行腳藥爐；烹食在營火烤、燻，煮要行腳鍋；客棧的灶不醃
 // V2-V：製符（craft_fu.js）在窯神廟的符案（香案代替，廟裡沒有符案物件）或隨身的符筆匣（place 'pack'）；皮件（craft_leather.js）在皮匠鋪的皮架
-const PLACE_ST = { yao: { fire: 'stove', hy_apoth: 'apoth' }, peng: { fire: 'fire', hy_inn: 'inn' }, duan: { hy_smith: 'forge' }, fu: { hy_shrine: 'fuan', pack: 'fubi' }, pi: { hy_leather: 'rack' } };
+const PLACE_ST = { yao: { fire: 'stove', hy_apoth: 'apoth' }, peng: { fire: 'fire', hy_inn: 'inn', dy_inn: 'inn' }, duan: { hy_smith: 'forge', dy_smith: 'forge' }, fu: { hy_shrine: 'fuan', pack: 'fubi' }, pi: { hy_leather: 'rack' } };
 const ST_WORD = { yao: '的藥爐', peng: '的灶', duan: '的鐵砧', pi: '的皮架' };
 // shortcut: 醃要隔日取、粗鍛百鍛只差品級、生鞣只差品級（熟鞣的隔日取也不做，當下就取），這一批不做
 const NO_METHOD = { peng: ['yan'], duan: ['cu', 'bai'], pi: ['sheng'] };
@@ -57,7 +57,7 @@ function craftStation(c) {
     st.why = c.place === 'pack' && !countItem('fubi') ? '要有符筆匣（窯神廟有賣）' : '';
   } else {
     st.name = SHOPS[c.place].n + ST_WORD[c.sk];
-    st.why = !isOpen(c.place) ? (X.shut || closedLine(c.place)) : !keeperHere(c.place) ? `${NPCS.find(d => d.shop === c.place).n}不在，借不了` : '';
+    st.why = !isOpen(c.place) ? (X.shut || closedLine(c.place)) : !keeperHere(c.place) ? `${Object.values(DEF).find(d => d.shop === c.place).n}不在，借不了` : '';
   }
   guildStation(c, st);   // 皮架要皮匠行皮匠；爐匠、老師傅免借用費（guild.js）
   return st;
@@ -272,5 +272,6 @@ function craftObj(x, y, o) {
 // 這一格是哪種製作的工作台（鐵砧、爐、藥鋪的桌子、皮架）；hint.js 也用
 function craftSkAt(x, y, o) {
   const z = ZN[K(x, y)];
-  return o === O.ANVIL && z === BIDX.hy_smith ? 'duan' : o === O.FURNACE ? (z === BIDX.hy_smith ? 'duan' : z === BIDX.hy_inn ? 'peng' : null) : o === O.TABLE && z === BIDX.hy_apoth ? 'yao' : o === O.HIDERACK && z === BIDX.hy_leather ? 'pi' : null;
+  const smith = z === BIDX.hy_smith || z === BIDX.dy_smith;   // 渡陰關的軍械坊也能打造（V2-CA）
+  return o === O.ANVIL && smith ? 'duan' : o === O.FURNACE ? (smith ? 'duan' : z === BIDX.hy_inn || z === BIDX.dy_inn ? 'peng' : null) : o === O.TABLE && z === BIDX.hy_apoth ? 'yao' : o === O.HIDERACK && z === BIDX.hy_leather ? 'pi' : null;
 }

@@ -21,7 +21,7 @@ const DY_SLOTS = [
   { x: 85, y: 74, b: 'yk', n: '廢礦東邊', k: ['fair', 'camp', 'altar'] },
   { x: 32, y: 73, b: 'sj', n: '獸徑東頭', k: ['camp', 'den', 'relic'] },
   { x: 45, y: 69, b: 'sj', n: '溪東的亂石坡', k: ['den', 'relic', 'altar'] },
-  { x: 10, y: 38, b: 'yj', n: '藥林北邊', k: ['camp', 'den', 'altar'] },
+  { x: 12, y: 31, b: 'yj', n: '西路北邊的荒地', k: ['camp', 'den', 'altar'] },   // 原本在 (10,38)，V2-CA 往官道的路從那裡過
   { x: 40, y: 50, b: 'yj', n: '溪東的林地', k: ['camp', 'den', 'relic'] },
   { x: 12, y: 20, b: 'yk', n: '西北的荒原', k: ['camp', 'den', 'relic'] },
   { x: 52, y: 36, b: 'gd', n: '古窯南路旁', k: ['camp', 'den', 'altar'] }

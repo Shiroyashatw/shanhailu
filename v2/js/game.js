@@ -46,7 +46,7 @@ function newGame() {
   beastInit();   // 野外的窩（beast.js）
   for (const k in CONT_INIT) { const c = CONT_INIT[k]; S.cont[k] = { items: c.items.map(([id, n]) => ({ id, n: Array.isArray(n) ? ri(n[0], n[1]) : n })), lock: c.lock, lock0: c.lock, z: c.z, free: c.free || 0, holy: c.holy || 0, evid: c.evid || 0 }; }
   S.gitems = GITEM_INIT.map(g => ({ x: g.x, y: g.y, id: g.id, n: g.n, z: g.z }));
-  restock(); questFix(); fireSync();
+  restock(); questFix(); fireSync(); if (typeof coachSync === 'function') coachSync();   // 南門外乘黃車的車把式（map_guandao.js）
   log(`你背著行囊，來到了${TOWN_NAME}。`, 'sys');
   log('口袋裡只有 60 兩銀子。在這裡要當好人還是壞人，由你決定。', 'sys');
 }
@@ -237,16 +237,17 @@ function playerAttack(e) {
 function playerDie(cause) { P.hp = 0; S.over = { cause, wanted: P.wanted, day: day() }; UI.stopAuto(); log(`你被${cause}擊倒了……`, 'bad'); UI.death(); }
 function calmTown() { for (const e of S.ents) { if (e.k !== 'mon' && (e.st === 'h' || e.st === 'f')) { e.st = 'n'; e.anger = 0; } e._path = null; } }
 function confiscate() {
-  let n = 0; const c = S.cont[EVID_KEY];
+  let n = 0; const c = S.cont[jailOf().evid] || { items: [] };   // 這個鎮的證物箱（law.js jailOf）
   const qx = cargo().qx;   // 違禁品超量時全部沒收（舊版 confiscate、seizeContra；black.js）
   for (let i = P.inv.length - 1; i >= 0; i--) { const it = P.inv[i]; if (it.st || (qx && CONTRA.includes(it.id))) { n += it.n; const f = c.items.find(x => x.id === it.id && (x.st || 0) === (it.st || 0) && gradeOf(x) === gradeOf(it)); if (f) f.n += it.n; else c.items.push(Object.assign({ id: it.id, n: it.n }, it.st && { st: it.st }, it.q && { q: it.q })); P.inv.splice(i, 1); } }
   fixEq();
-  if (n) log(`差役沒收了你身上的 ${n} 件${qx ? '贓物與違禁品' : '贓物'}，鎖進了鎮衙的證物箱。`, 'bad');
+  if (n) log(`差役沒收了你身上的 ${n} 件${qx ? '贓物與違禁品' : '贓物'}，鎖進了${BLD[BIDX[jailOf().b]].n}的證物箱。`, 'bad');
 }
 function revive() {
-  if (!onWild()) gotoMap('wild', TEMPLE_POS[0], TEMPLE_POS[1]);   // 在地城裡倒下：抬回鎮上
-  const o = S.over; S.over = null; const next8 = (Math.floor((S.t - 480) / 1440) + 1) * 1440 + 480;
-  if (o && o.wanted) { P.hp = maxHp(); P.sat = Math.max(P.sat, 45); log('你在鎮衙的牢房裡醒來。', 'sys'); return lawArrest({}); }   // 身上有案：被抬進牢裡
+  const o = S.over;
+  if (!(o && o.wanted && townHere()) && !onWild()) gotoMap('wild', TEMPLE_POS[0], TEMPLE_POS[1]);   // 在地城、腐骨沼、官道上倒下：抬回鎮上；在渡陰關身上有案就關在那裡
+  S.over = null; const next8 = (Math.floor((S.t - 480) / 1440) + 1) * 1440 + 480;
+  if (o && o.wanted) { P.hp = maxHp(); P.sat = Math.max(P.sat, 45); log(`你在${jailName()}裡醒來。`, 'sys'); return lawArrest({}); }   // 身上有案：被抬進牢裡
   const lost = Math.floor(P.gold / 2); P.gold -= lost; calmTown(); P.x = TEMPLE_POS[0]; P.y = TEMPLE_POS[1]; log(`你在${regionName(P.x, P.y)}醒來。${NPCS.find(d => d.priest).n}救了你，並「代為保管」了 ${lost} 兩銀子。`, 'sys');
   P.hp = maxHp(); P.sat = Math.max(P.sat, 45); P.bleed = P.poison = 0; P.shield = null; P._away = 1;
   while (S.t < next8) { S.t += 2; for (const e of S.ents) if (!e.dead) npcTurn(e); if (S.t % 1440 === 360) dawn(); }
@@ -344,11 +345,14 @@ function takeFrom(k, i, go) {
   endTurn(); return seen;
 }
 function putInto(k, idx) { const c = S.cont[k], it = P.inv[idx]; if (!it || ITEMS[it.id].t === 'quest') return; const f = c.items.find(x => x.id === it.id && (x.st || 0) === (it.st || 0) && gradeOf(x) === gradeOf(it)); if (f) f.n += 1; else c.items.push(Object.assign({ id: it.id, n: 1 }, it.st && { st: it.st }, it.q && { q: it.q })); removeItem(idx, 1); UI.refresh(); }
+const innOf = () => (townHere() || MAPS.wild.town).inn;   // 這個鎮客棧的客房（V2-CA）
 function useBed(k) {
-  const room = k === K(ROOM_BED[0], ROOM_BED[1]);
+  const room = k === K(innOf().bed[0], innOf().bed[1]);
   if (room && P.room > S.t) { sleepUntilMorning(); return; }
-  log(room ? `這是${BLD[BIDX.hy_inn].n}的客房床位。先找${NPCS.find(d => d.inn).n}付房錢吧。` : '這是別人的床。');
+  log(room ? `這是${BLD[ZN[k]].n}的客房床位。先找${regionInn()}付房錢吧。` : '這是別人的床。');
 }
+// 這個鎮客棧的掌櫃（灰窯的劉娘子、渡陰的老葛）
+const regionInn = () => { const e = S.ents.find(x => x.k === 'npc' && DEF[x.def].inn); return e ? DEF[e.def].n : NPCS.find(d => d.inn).n; };
 function sleepUntilMorning() {
   const h = hour(); let mins = (h >= 18 || h < 6) ? ((24 + 6 - h) % 24) * 60 - (S.t % 60) : 480; if (mins <= 0) mins = 480;
   const lamp = lampSleep(); P._away = 1; passTime(mins, { sleep: 1, safe: 1 }); P._away = 0; lampWake(lamp);
@@ -441,7 +445,7 @@ function passTime(mins, o) {
     folkTick(); lawTick(); blackTick(); stirTick();   // 記號淡掉、城門查驗、路上的行商、貨郎（black.js）
     if (S.t % 1440 === 360) dawn();
     if (S.t % 60 === 0) beastHour();
-    if (S.t % 1440 === 1260 && !o.safe && onWild()) log('夜幕降臨，家家戶戶鎖上了門。', 'sys');
+    if (S.t % 1440 === 1260 && !o.safe && townHere()) log('夜幕降臨，家家戶戶鎖上了門。', 'sys');
     if (S.over || S.arrest) { ok = false; break; }
     if (steps > 1 && !o.safe && !o.w && dangerNear()) { log('有危險靠近，你停了下來。', 'bad'); ok = false; break; }
   }
@@ -459,7 +463,7 @@ function tickPlayer(o) {
 function dawn() {
   if (!outdoors()) return;   // 人在地城：換日等回地表再補
   restock();
-  if (onWild()) { S.doors = {}; lawDaily(); for (const k in S.cont) { const c = S.cont[k]; if (c.lock0) c.lock = c.lock0; } }
+  if (townHere()) { S.doors = {}; lawDaily(); for (const k in S.cont) { const c = S.cont[k]; if (c.lock0) c.lock = c.lock0; } }   // 有鎮的圖：門鎖回去、通緝消退
   for (const e of S.ents) {
     if (e.k === 'ani' && !e.dead && DEF[e.def].hen && !e.inv.length) e.inv.push({ id: 'egg', n: 1 });
     if (!e.dead || e.k !== 'ani') continue;   // 野外的敵人由 beastDawn 照窩補；鎮民不復活，由 npcDawn 補新的人

@@ -6,12 +6,16 @@
  * V2-BA 戶外圖（out: 1）各自帶 areas（地點）、lairs（野獸的窩）、layout（採集點）、exits（圖邊的出口 { to, x, y, hours }），
  * 換圖時換成全域的 AREAS、LAIRS、LAYOUT；選填 name、desc（出口問話）、wx（天候地點，SHL_DATA.WILDS 的代號）、entry（採集點從哪裡算走得到）、
  * tick（每步）、fx（畫面上的特效）、ground（地表的逐像素）、fog（起霧的濃度倍率）、dawn（天亮那一句）。 */
+/* V2-CA 有鎮的圖帶 town：{ id 鎮代號（SHL_DATA.PLACES）, name, rect 外框（含柵）, gates 城門的格, jail { pos 牢裡站哪、b 牢房在哪棟（BLD 代號）、evid 證物箱的格 },
+ * inn { pos 客房門內、bed 客房床 }, where(x, y) 鎮內的小地名 }。律法（目擊、追捕、坐牢）跟著現在這張圖的鎮；通緝（P.law）兩鎮共用。 */
 const MAPS = { wild: { build: buildWorld, out: 1, name: '灰窯原', areas: AREAS, lairs: LAIRS, layout: LAYOUT,
-  exits: [{ to: 'fuzhao', x: 97, y: 79, hours: 2 }] } };   // dun.js 登記 guyao1、guyao2：{ build, init, name }；map_fuzhao.js 登記 fuzhao
+  town: { id: 'huiyao', name: TOWN_NAME, rect: TOWN, gates: [[GATE_X, TOWN[3]], [GATE_X + 1, TOWN[3]]], jail: { pos: JAIL_POS, b: 'hy_board', evid: EVID_KEY }, inn: { pos: ROOM_POS, bed: ROOM_BED } },
+  exits: [{ to: 'fuzhao', x: 97, y: 79, hours: 2 }, { to: 'guandao', x: 0, y: 38, hours: 1 }] } };   // dun.js 登記 guyao1、guyao2：{ build, init, name }；map_fuzhao.js 登記 fuzhao；map_guandao.js 登記 guandao
 const MAP_KEYS = ['ents', 'cont', 'gitems', 'doors', 'fires', 'seen', 'nodes', 'trk', 'tarp'];
 let CUR_MAP = 'wild';   // 地圖陣列現在是哪一張（start 先 buildWorld）
 const mapId = () => (S && S.map) || 'wild';
-const onWild = () => mapId() === 'wild';   // 有灰窯鎮的那張圖（鎮民作息、委託榜、獸潮、律法）
+const onWild = () => mapId() === 'wild';   // 灰窯原（委託榜、地方好感、節慶、人事、獸潮、官道行商只在這裡）
+const townHere = () => MAPS[mapId()].town || null;   // 這張圖的鎮（律法、門鎖、客棧、坐牢；V2-CA）
 const outdoors = () => !!MAPS[mapId()].out;   // 戶外圖（天候、日夜、露宿、採集、野獸、撿柴）
 // 地點的天候差異（舊版 wxOverride：腐骨沼三成的晴、陰天改成霧）：第二版一律問 weatherHere(t)，這裡補上現在這張圖的地點。
 // shortcut: SHL_TIME 裡面自己叫的 weatherHere（stealthMult 的察覺距離）不吃地點，沼地的霧不縮短野獸的視野；要算時把 stealthMult 也包一層
@@ -51,7 +55,7 @@ function gotoMap(id, x, y) {
 function outBack(t0) {
   P._away = 1;
   for (let d = Math.floor((t0 - 360) / 1440) + 1; d * 1440 + 360 <= S.t; d++) dawn();   // 灰窯原的換日含鎮上的人事、傳聞（npcDawn）
-  beastHour();   // 夜裡出沒的窩（逃兵）照現在的天色補上或收起（beast.js，只在灰窯原）
+  beastHour();   // 夜裡出沒的窩（逃兵）照現在的天色補上或收起（beast.js，每張戶外圖）
   P._away = 0;
   const h = hour(), taken = new Set([K(P.x, P.y)]);
   for (const e of S.ents) {
@@ -70,7 +74,7 @@ function outBack(t0) {
 function mapLoad() {
   if (!S.map) S.map = 'wild'; if (!S.maps) S.maps = {};
   if (S.map !== 'wild') CUR_MAP = null;   // 地城每輪格局不同：同一張 id 也要照這份存檔重蓋
-  mapArrays(S.map); if (typeof dunArrive === 'function') dunArrive(); }
+  mapArrays(S.map); if (typeof dunArrive === 'function') dunArrive(); if (typeof coachSync === 'function') coachSync(); }
 
 /* ---------- 地圖出口（V2-BA）：圖邊的路口格子（O.EXIT），走上去問要不要動身；路上過 hours 小時，到對面那張圖通回來的出口往裡一格 ---------- */
 const exitAt = (x, y) => (MAPS[mapId()].exits || []).find(e => e.x === x && e.y === y);
@@ -100,4 +104,4 @@ function miniExits(g) {
   }
 }
 // 每步（game.js tickPlayer）：這張圖自己的規則（腐骨沼的涉水）
-function mapTick(o) { const m = MAPS[mapId()]; if (m.tick) m.tick(o); }
+function mapTick(o) { const m = MAPS[mapId()]; if (m.tick) m.tick(o); if (typeof coachSync === 'function') coachSync(); }   // 乘黃車的車把式（map_guandao.js）

@@ -74,7 +74,7 @@ function darkBuys(it) {
 const TRIPS = [[420, 1], [660, -1], [840, 1]], TILE_MIN = 3;
 const AMB = { goods: [2, 3], silver: [15, 35], toll: [8, 20], star: ['salt', 'hide_fine', 'ore_cu', 'pot_hp'] };
 // 官道：南門到岔口這一段（王法管）；其餘都是野徑（沒有管轄，舊版野徑劫道不記通緝）
-const onGuandao = (x, y) => x >= GATE_X && x <= GATE_X + 1 && y > TOWN[3] && y <= FORK[1];
+const onGuandao = (x, y) => onWild() && x >= GATE_X && x <= GATE_X + 1 && y > TOWN[3] && y <= FORK[1];
 let ROUTE = null;
 function route() {
   if (ROUTE) return ROUTE; ROUTE = [];
