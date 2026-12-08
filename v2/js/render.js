@@ -36,7 +36,7 @@ const GCACHE = new Map();   // 換地圖不重畫地表（一張要 0.4 秒）�
 function renderGround() {
   if (!S) return;   // 季節要看存檔;讀檔後第一格畫面再畫
   GSEASON = SEASON;
-  const M = MAPS[CUR_MAP], key = (M.out ? CUR_MAP : CUR_MAP + ':' + S.dun.s + ':' + S.dun.c) + ':' + SEASON;
+  const M = MAPS[CUR_MAP], key = (M.out ? CUR_MAP : CUR_MAP + ':' + (M.key ? M.key() : S.dun.s + ':' + S.dun.c)) + ':' + SEASON;   // M.key：小地城（dyn.js）
   if (GCACHE.has(key)) { GROUND = GCACHE.get(key); return; }
   const [c, g] = mkc(MW * 16, MH * 16), [c2, g2] = mkc(MW * 16, MH * 16);
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
@@ -101,6 +101,7 @@ function bigMapURL() {
     for (const a of AREAS) if (a[0] !== '亂葬古窯') label(a[0], ...at(a[1], a[2]), 14, '#f2b441');
     for (const e of MAPS[CUR_MAP].exits || []) label('往' + MAPS[e.to].name, ...at(Math.min(w - 6, Math.max(5, e.x + 9)), Math.min(h - 3, Math.max(1, e.y))), 12, '#ffd84a');   // 往旁邊挪 9 格，不壓到出口邊的地名
   }
+  if (typeof dynBigMap === 'function' && !dn) dynBigMap(g, at, sc, label);   // 動態地點：聽說過的虛圈、去過的實點（dyn.js）
   const [px, py] = at(P.x, P.y); g.fillStyle = '#0d141a'; g.fillRect(px - sc, py - sc, sc * 2, sc * 2); g.fillStyle = '#fff'; g.fillRect(px - sc / 2, py - sc / 2, sc, sc);
   label('你', px, py - sc * 2, 13, '#fff');
   return c.toDataURL();

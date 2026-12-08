@@ -25,7 +25,7 @@ function pickWt(ws) { let r = rnd() * ws.reduce((s, [, w]) => s + w, 0); for (co
 // 舊版 favor.js questMax：熟面以上每天多 1 張（上限 4），仇視只給 1 張
 function questMax() { return favorTier() === 'hate' ? FV.QUEST_HATE : Math.min(FV.QUEST_MAX, QG.perTown + (favorAt(FV.QUEST_ADD) || 0)); }
 function genQuests() {
-  const d = day(); let n = S.quests.filter(q => !q.fixed && q.status === 'open').length, guard = 0;
+  const d = day(); let n = S.quests.filter(q => !q.fixed && !q.site && q.status === 'open').length, guard = 0;
   while (n < questMax() && guard++ < 16) {
     const kind = pickWt(Q_KINDS), q = { id: 'q' + (++S.uid), kind, fixed: false, prog: 0, status: 'open' };
     if (kind === 'collect') {
@@ -64,7 +64,7 @@ function questDueText(q) {
   return n <= 0 ? '今日截止' : `剩 ${n} 天`;
 }
 // 舊版 questWhere：討伐寫出在哪裡打得到（QUEST_GEN.where），收集帶回灰窯鎮
-const questWhere = (q) => q.kind === 'clear' ? '亂葬古窯' : q.kind === 'kill' ? QG.where[q.enemy] || '荒野' : '帶回' + TOWN_NAME;
+const questWhere = (q) => q.where || (q.kind === 'clear' ? '亂葬古窯' : q.kind === 'kill' ? QG.where[q.enemy] || '荒野' : '帶回' + TOWN_NAME);   // q.where：動態地點的委託（dyn.js）
 const questHave = (q) => q.kind === 'collect' ? Math.min(q.need, countItem(q.item)) : q.prog;
 function questReady(q) { return q.status === 'done' || (q.status === 'active' && q.kind === 'collect' && countItem(q.item) >= q.need); }
 const activeQuests = () => S.quests.filter(q => q.status === 'active' || q.status === 'done');
@@ -120,7 +120,7 @@ function questTick() {
 KILL_HOOKS.push((e) => {
   if (e.k !== 'mon') return;
   for (const q of S.quests) {
-    if (q.status !== 'active' || (q.kind !== 'kill' && q.kind !== 'clear') || q.enemy !== (FOE[e.mon].base || e.mon)) continue;   // 精英也算本種
+    if (q.status !== 'active' || q.site || (q.kind !== 'kill' && q.kind !== 'clear') || q.enemy !== (FOE[e.mon].base || e.mon)) continue;   // 精英也算本種
     q.prog = Math.min(q.need, q.prog + 1);
     if (q.prog >= q.need) { q.status = 'done'; q.due = null; log('委託「' + q.title + '」已達成，回' + TOWN_NAME + '交付。', 'good'); }
   }

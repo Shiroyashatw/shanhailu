@@ -12,7 +12,8 @@ const path = require('path');
   await p.waitForTimeout(500);
   const r = await p.evaluate(() => {
     const fail = [], ok = (c, m) => { if (!c) fail.push(m); }, out = {};
-    newGame(); closePanel(); SHL_TIME._force({ wx: 'clear' });
+    DYN_ON = false; newGame(); closePanel();   // 動態地點的營、逃兵（dyn.js）不混進這裡的計數
+    SHL_TIME._force({ wx: 'clear' });
     S.tide = { next: 1e9, start: 0, end: 0 };   // 這支驗窩的平常數量，關掉獸潮（獸潮在 tests/fest.js 驗）
     const mons = () => S.ents.filter(e => e.k === 'mon' && !e.dead);
     const count = () => { const c = {}; for (const e of mons()) { const a = (areaAt(e.x, e.y) || ['野外'])[0], k = a + '・' + FOE[e.mon].name; c[k] = (c[k] || 0) + 1; } return c; };

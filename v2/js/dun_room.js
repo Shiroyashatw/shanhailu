@@ -41,7 +41,7 @@ const evRoom = (F) => F.rooms.find(r => r.k === 'event');
 const gRoom = (F) => F.rooms.find(r => r.k === 'gather');
 const evKnown = (f) => dst(f).met || profLv('tanyou') >= TR.eventLv;   // 探幽到了才看得出是哪一件，不到只是「異樣」
 function dunInRest() {
-  if (!S || outdoors() || !S.dun) return false; const F = dunLayout(curF()); if (!F.rest) return false;
+  if (!S || outdoors() || !S.dun || !mapId().startsWith('guyao')) return false; const F = dunLayout(curF()); if (!F.rest) return false;
   const bx = DOX + F.rest[0] * DCW, by = DOY + F.rest[1] * DCH_;
   return P.x > bx && P.x <= bx + 6 && P.y > by && P.y <= by + 5;
 }

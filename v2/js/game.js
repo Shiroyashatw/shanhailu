@@ -471,7 +471,7 @@ function dawn() {
   for (const k in S.plants) if (S.plants[k] <= S.t) delete S.plants[k];
   if (onWild()) festDawn();   // 獸潮、節慶與換季的日誌（fest.js）
   beastDawn();
-  if (onWild()) { favorDawn(); npcDawn(); questTick(); }   // npcDawn：生老病死、補人、傳聞過期（npcs.js）
+  if (onWild()) { favorDawn(); npcDawn(); questTick(); if (typeof dynDawn === 'function') dynDawn(); }   // npcDawn：生老病死、補人、傳聞過期（npcs.js）；dynDawn：動態地點與路上的事（dyn.js）
   if (!P._away) log(`第 ${day()} 天。` + (onWild() ? `天亮了，${TOWN_NAME}的窯火又旺了起來。` : MAPS[mapId()].dawn || '天亮了。'), 'sys');
 }
 
