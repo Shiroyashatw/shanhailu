@@ -19,13 +19,16 @@ for (const id of ['corpse', 'wolf', 'bug']) {
   FOE[id + '_e'] = Object.assign({}, b, { name: '精・' + b.name, hp: Math.round(b.hp * E.hp), dmg: m(b.dmg), heavy: m(b.heavy), base: id });
   FOE_SPR[id + '_e'] = FOE_SPR[id];
 }
-// shortcut: 第二版沒有品級，DUN_LOOT 的凡／良／稀／傳照價錢分成三堆裝備（約 26 兩以下、24–40、更貴的），等品級做了改照品級擲
+// DUN_LOOT 的凡／良／稀／傳權重擲出品級（V2-AA）；裝備照舊版不因品級改數值，所以還是照價錢分三堆挑款式（約 26 兩以下、24–40、更貴的），品級高的款式也比較好
 const EQ_TIER = { white: ['blade_short', 'buckler', 'offblade', 'cap', 'hat', 'gloves', 'boots', 'belt', 'ring', 'amulet'],
   blue: ['saber', 'spear', 'hammer', 'bow', 'ironshield', 'helm', 'leather', 'gauntlet', 'ironboots', 'belt_wide', 'jade', 'ring_jade'], rare: ['mail', 'axe2h'] };
 EQ_TIER.legend = EQ_TIER.rare;
 for (const k in EQ_TIER) EQ_TIER[k] = EQ_TIER[k].filter(id => ITEMS[id]);
 function pickWeight(w) { let r = rnd() * Object.values(w).reduce((a, b) => a + b, 0); for (const k in w) if ((r -= w[k]) < 0) return k; return Object.keys(w)[0]; }
-const lootEq = (w) => pick(EQ_TIER[pickWeight(w)]);
+const lootEq = (w) => { const q = pickWeight(w), id = pick(EQ_TIER[q]); return q === 'white' ? { id, n: 1 } : { id, n: 1, q }; };
+// 箱子裡的材料：舊版 dun_data.js 沒寫品級，第二版定 15% 良品（基本品級更高的照基本品級）
+const CHEST_BLUE = 0.15;
+const chestMat = (m) => (rnd() < CHEST_BLUE ? { id: m[0], n: m[1], q: 'blue' } : { id: m[0], n: m[1] });
 
 /* ---------- 外景（buildWorld 呼叫，植被之後） ---------- */
 function guyaoPlace() {
@@ -112,16 +115,16 @@ function dunInit(f) {
       const B = DLOOT.boss[DLOOT.bossOf[GY.size]], sil = m.boss ? B.silver : F.t1.silver;
       e.gold = ri(sil[0], sil[1]) * (m.elite ? 2 : 1);
       if (m.boss) {
-        e.inv.push({ id: lootEq(B.eq), n: 1 });
+        e.inv.push(lootEq(B.eq));   // 王：DUN_LOOT.boss 的權重沒有凡品，必出一件良品以上
         if (!S.flags.guyaoKing && ITEMS[GY.boss.scroll]) e.inv.push({ id: GY.boss.scroll, n: 1 });   // 崩岩擊殘卷：第一次打倒才掉
         if (ITEMS.page_zhuhuo && rnd() < 0.3) e.inv.push({ id: 'page_zhuhuo', n: 1 });   // 燭火頁（V2-S 載入 magic_data.js 才有）
-      } else if (m.elite) e.inv.push({ id: lootEq(F.t2.eq), n: 1 });
-      else if (rnd() < DLOOT.monEq) e.inv.push({ id: lootEq(F.t1.eq), n: 1 });
+      } else if (m.elite) e.inv.push(lootEq(F.t2.eq));
+      else if (rnd() < DLOOT.monEq) e.inv.push(lootEq(F.t1.eq));
     });
   }
   for (const rm of F.rooms) {
     if (rm.k !== 'chest') continue; const d = rm.d, items = [{ id: 'gold', n: d.silver }];
-    if (d.eq) items.push({ id: lootEq(d.top ? F.t2.eq : F.t1.eq), n: 1 }); else if (d.mat) items.push({ id: d.mat[0], n: d.mat[1] });
+    if (d.eq) items.push(lootEq(d.top ? F.t2.eq : F.t1.eq)); else if (d.mat) items.push(chestMat(d.mat));
     S.cont[chestK(rm)] = { items, lock: d.lock ? 1 : 0, lock0: 0, z: -1, free: 0, holy: 0, evid: 0 };
   }
 }

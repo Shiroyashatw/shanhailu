@@ -29,12 +29,13 @@ function buysMult(sh, it) {
   if (SHL_DATA.BASES[it.id]) return b.includes('eq') ? 1 : 0;
   return b.includes(SHL_DATA.ITEM_CLASS[it.id]) ? 1.15 : 0;
 }
-// 賣價：行情 × 議價 × 收購倍率；裝備六成；黑攤照渡陰關行情（SHOPS.prices）。店裡自己也賣的貨，收價不超過買價的八成（舊版 resaleCap）
+// 賣價：行情 × 品級倍率（舊版 RARITY.mult）× 議價 × 收購倍率；裝備六成；黑攤照渡陰關行情（SHOPS.prices）。
+// 店裡自己也賣的貨，收價不超過買價的八成（舊版 resaleCap；架上是凡品，品級比基本品級高的不受限）。店裡的貨一律是基本品級（大多凡品）
 function sellPrice(e, it) {
   const sh = shopOf(e), m = buysMult(sh, it); if (!m) return 0;
   const eq = SHL_DATA.BASES[it.id], pr = SHOPS[sh].prices, v0 = (!eq && pr && pr[it.id]) || ITEMS[it.id].v;
-  let v = Math.floor(v0 * (eq ? 0.6 : 1) * priceBonus() * m * seasonMult(it.id) * SELL_MULTS.reduce((x, f) => x * f(e, it), 1));   // 季節市價買賣同乘（fest.js）；行會的收購加價（guild.js）
-  if (listPrice(sh, it.id) !== null) v = Math.min(v, Math.floor(buyPrice(e, it.id) * 0.8));
+  let v = Math.floor(v0 * gradeMult(it) * (eq ? 0.6 : 1) * priceBonus() * m * seasonMult(it.id) * SELL_MULTS.reduce((x, f) => x * f(e, it), 1));   // 季節市價買賣同乘（fest.js）；行會的收購加價（guild.js）
+  if (listPrice(sh, it.id) !== null && gradeOf(it) === baseGrade(it.id)) v = Math.min(v, Math.floor(buyPrice(e, it.id) * 0.8));
   return Math.max(1, v);
 }
 const rejectWord = (sh, it) => (it.st && !SHOPS[sh].fence ? '不收贓' : '不收');
@@ -70,7 +71,7 @@ function sell(e, idx, n) {
   const sh = shopOf(e), it = P.inv[idx]; if (!it) return '';
   const p = sellPrice(e, it);
   // 舊版 black.js beforeSell：灰窯鎮的店拒收贓物，四分之一的機會有人去報官（持贓）
-  if (!p && it.st && !SHOPS[sh].fence && rnd() < INFORMER) { log(HS.informer, 'bad'); crime('stolen', { value: ITEMS[it.id].v, seenBy: [e], sure: 1 }); }   // sure：已經擲過報官，店主照常做生意
+  if (!p && it.st && !SHOPS[sh].fence && rnd() < INFORMER) { log(HS.informer, 'bad'); crime('stolen', { value: itemValue(it), seenBy: [e], sure: 1 }); }   // sure：已經擲過報官，店主照常做生意
   if (!p) return it.st && !SHOPS[sh].fence ? `${DEF[e.def].n}：「這東西來路不明吧？我不收。」` : `${SHOPS[sh].n}不收${ITEMS[it.id].n}。`;
   const lk = stallLeft(sh, it, p), k = Math.min(n || 1, it.n, Math.floor(shopCash(sh) / p), lk);
   if (k <= 0) return lk <= 0 ? fill(SHL_DATA.WILD.STR.capFull, { name: DEF[e.def].n }) : `${DEF[e.def].n}：「櫃上的銀子不夠了，明天再來吧。」`;

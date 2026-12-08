@@ -151,6 +151,10 @@ button.it:hover { border-color: var(--accent); }
 .it .p { color: var(--accent); font: 700 13px var(--f-ui); font-variant-numeric: tabular-nums; }
 .it .st { color: var(--crime); font: 11px var(--f-ui); border: 1px solid; padding: 0 4px; margin-left: 6px; }
 .it .eq { color: var(--good); font: 11px var(--f-ui); border: 1px solid; padding: 0 4px; margin-left: 6px; }
+/* 品級（V2-AA）：凡品不變、良品藍、稀有紫、傳奇金；名字上色、圖示加外框 */
+.q-blue { --q: #5ea4ff; } .q-rare { --q: #b984ff; } .q-legend { --q: #f2b53c; }
+:is(.it, .opt, .sk, .dt-h)[class*=" q-"] img { outline: 2px solid var(--q); outline-offset: -1px; }
+:is(.it, .opt)[class*=" q-"] > span:first-of-type, .dt-h[class*=" q-"] b, .deal .nm[class*=" q-"] { color: var(--q); }
 .it .mini { font: 12px var(--f-ui); padding: 2px 8px; background: var(--panel-2); border: 1px solid var(--line); }
 .it .mini:hover { border-color: var(--accent); color: var(--accent); }
 .empty { color: var(--muted); font-size: 13px; padding: 8px; }

@@ -6,6 +6,9 @@ const LOAD_C = ['var(--good)', 'var(--paper)', '#f2d45c', 'var(--danger)'];   //
 const INV_TABS = [['all', '全部'], ['gear', '兵甲'], ['food', '吃食'], ['med', '藥'], ['mat', '材料'], ['misc', '雜物']];
 const invTab = (I) => I.slot ? 'gear' : I.t === 'food' ? 'food' : I.t === 'potion' || I.t === 'drug' ? 'med' : I.t === 'material' ? 'mat' : 'misc';
 const DOLL = ['head', 'amulet', 'ring1', 'main', 'chest', 'off', 'gloves', 'belt', 'ring2', 'boots'];
+const invKey = (it) => it.id + '|' + (it.st ? 1 : 0) + (it.q ? '|' + gradeOf(it) : '');   // 選中的那一疊（贓不贓、品級不同各是一疊）
+// shortcut: 裝備格只記物品代號不記品級（品級不改兵甲數值）；同一件有兩個品級時「已裝備」標在行囊裡排前面的那幾件，要分清楚得讓裝備格記整個實例
+const eqOn = (i) => { const it = P.inv[i]; let before = 0; for (let j = 0; j < i; j++) if (P.inv[j].id === it.id) before += P.inv[j].n; return before < eqCount(it.id); };
 let PORTRAIT = null;
 function selfPortraitURL() { if (!PORTRAIT) { const [c, g] = mkc(96, 96); g.imageSmoothingEnabled = false; g.drawImage(charSprite(PLOOK), 0, 0, 96, 96); PORTRAIT = c.toDataURL(); } return PORTRAIT; }
 const bar = (f, c) => `<i class="pb"><b style="width:${clamp(f * 100, 0, 100)}%${c ? ';background:' + c : ''}"></b></i>`;
@@ -26,7 +29,7 @@ function itemActs(it) {
 function invPanel() {
   openPanel({ live: 1, tab: 'all', sel: null,
     rows() { return P.inv.map((it, i) => i).filter(i => this.tab === 'all' || invTab(ITEMS[P.inv[i].id]) === this.tab); },
-    selIdx() { return P.inv.findIndex(it => it.id + '|' + (it.st ? 1 : 0) === this.sel); },
+    selIdx() { return P.inv.findIndex(it => invKey(it) === this.sel); },
     render() {
       const D = SHL_DATA, [lo, hi] = weaponDmg(), lt = loadTier();
       const doll = DOLL.map(s => { const id = P.eq[s]; return `<button class="slot" type="button" style="grid-area:${s}" data-act="unslot" data-arg="${s}" title="${D.SLOT_NAMES[s]}${id ? '：' + ITEMS[id].n : ''}">${id ? `<img src="${itemIconURL(id)}" alt="${ITEMS[id].n}">` : D.SLOT_GLYPH[s]}</button>`; }).join('');
@@ -34,15 +37,15 @@ function invPanel() {
       const tabs = INV_TABS.map(([k, n]) => `<button class="tab${k === this.tab ? ' on' : ''}${k !== 'all' && !have.has(k) ? ' dim' : ''}" type="button" data-act="tab" data-arg="${k}">${n}</button>`).join('');
       const si = this.selIdx();
       const rows = this.rows().map(i => {
-        const it = P.inv[i], I = ITEMS[it.id], key = it.id + '|' + (it.st ? 1 : 0);
-        return `<button class="it${i === si ? ' sel' : ''}" type="button" data-act="sel" data-arg="${key}"><img src="${itemIconURL(it.id)}" alt=""><span>${I.n}${it.n > 1 ? ` <small>×${it.n}</small>` : ''}${eqCount(it.id) ? '<span class="eq">已裝備</span>' : ''}${it.st ? '<span class="st">贓</span>' : ''}</span><span class="q">${I.w * it.n} 斤</span><span class="p">${I.v * it.n} 兩</span></button>`;
+        const it = P.inv[i], I = ITEMS[it.id], key = invKey(it);
+        return `<button class="it${i === si ? ' sel' : ''}${qCls(it)}" type="button" data-act="sel" data-arg="${key}"><img src="${itemIconURL(it.id)}" alt=""><span>${I.n}${it.n > 1 ? ` <small>×${it.n}</small>` : ''}${eqOn(i) ? '<span class="eq">已裝備</span>' : ''}${it.st ? '<span class="st">贓</span>' : ''}</span><span class="q">${I.w * it.n} 斤</span><span class="p">${itemValue(it) * it.n} 兩</span></button>`;
       }).join('') || '<div class="empty">這一類沒有東西。</div>';
       let det = '<p class="note">選一樣東西看說明。</p>';
       if (si >= 0) {
-        const it = P.inv[si], I = ITEMS[it.id], src = D.ITEMS[it.id] || D.BASES[it.id] || I;
+        const it = P.inv[si], I = itemOf(it), src = D.ITEMS[it.id] || D.BASES[it.id] || I, q = gradeOf(it);
         const cat = (I.wtype ? D.WTYPE_NAMES[I.wtype] : D.SLOT_NAMES[I.slot] || TYPE_NAME[I.t]) + (I.ac ? '・' + PROF[I.ac === 'light' ? 'qing' : 'zhong'].name : '') + (I.two ? '・雙手' : '');
         const fx = [itemInfo(I)].concat(I.req ? Object.keys(I.req).map(a => `需要${ATTR[a].name} ${I.req[a]}`) : []).filter(Boolean).join(' · ');
-        det = `<div class="dt-h"><img src="${itemIconURL(it.id)}" alt=""><b>${I.n}</b><small>${cat}${it.st ? '・<span class="st">贓物</span>' : ''}</small></div><p class="note">${fx}</p>${src.desc ? `<p class="desc">「${esc(src.desc)}」</p>` : ''}<div class="acts">${itemActs(it).map(([a, n]) => optHTML({ act: a, label: n })).join('')}</div>`;
+        det = `<div class="dt-h${qCls(it)}"><img src="${itemIconURL(it.id)}" alt=""><b>${I.n}</b><small>${gradeName(q)}・${cat}${it.st ? '・<span class="st">贓物</span>' : ''}</small></div><p class="note">${fx}</p>${src.desc ? `<p class="desc">「${esc(src.desc)}」</p>` : ''}<div class="acts">${itemActs(it).map(([a, n]) => optHTML({ act: a, label: n })).join('')}</div>`;
       }
       return { title: `行囊<small>銀兩 ${P.gold}</small>`, cls: 'wide', body: `<div class="inv">
 <div class="inv-me"><div class="doll"><img class="por" src="${selfPortraitURL()}" alt="你的樣子">${doll}</div>
@@ -58,7 +61,7 @@ function invPanel() {
       UI.refresh();
     },
     key(c) {
-      const r = this.rows(), at = r.indexOf(this.selIdx()), mv = (n) => { const i = r[clamp(at + n, 0, r.length - 1)]; if (i !== undefined) this.sel = P.inv[i].id + '|' + (P.inv[i].st ? 1 : 0); };
+      const r = this.rows(), at = r.indexOf(this.selIdx()), mv = (n) => { const i = r[clamp(at + n, 0, r.length - 1)]; if (i !== undefined) this.sel = invKey(P.inv[i]); };
       const tb = (n) => { const t = INV_TABS.findIndex(x => x[0] === this.tab); this.tab = INV_TABS[(t + n + INV_TABS.length) % INV_TABS.length][0]; this.sel = null; };
       if (c === 'ArrowDown' || c === 'KeyS') mv(at < 0 ? 0 : 1); else if (c === 'ArrowUp' || c === 'KeyW') mv(at < 0 ? 0 : -1);
       else if (c === 'ArrowRight' || c === 'KeyD') tb(1); else if (c === 'ArrowLeft' || c === 'KeyA') tb(-1);

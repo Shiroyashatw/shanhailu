@@ -16,8 +16,8 @@ function slotView(s) {
     return { url: icoURL(T.id), name: T.name, lock: ok ? '' : T.lv, cd,
       tip: `<b>${T.name}</b>　<small>${PROF[T.prof].name}${ok ? '' : ` ${T.lv} 才會`}</small>\n${T.desc}\n<small>疲累 +${T.cost}・冷卻 ${T.cd} 手・後搖 ${actW(T.id)}${cd ? `・還要 ${cd} 手` : ''}</small>` };
   }
-  const I = ITEMS[s.id], n = countItem(s.id);
-  return { url: itemIconURL(s.id), name: I.n, n, tip: `<b>${I.n}</b>　<small>${TYPE_NAME[I.t] || ''}・身上 ${n}</small>\n${I.desc || itemInfo(I)}\n<small>後搖 ${actW('item')}${I.fu === 'dingpo' ? '・對貼身的敵人' : ''}</small>` };
+  const n = countItem(s.id), i = invPick(s.id), it = P.inv[i] || { id: s.id }, I = itemOf(it);   // 按下去用的那一疊（game.js invPick：乾淨的、品級低的先用）
+  return { url: itemIconURL(s.id), name: I.n, n, q: qCls(it), tip: `<b>${I.n}</b>　<small>${gradeName(gradeOf(it))}・${TYPE_NAME[I.t] || ''}・身上 ${n}</small>\n${I.desc || itemInfo(I)}\n<small>後搖 ${actW('item')}${I.fu === 'dingpo' ? '・對貼身的敵人' : ''}</small>` };
 }
 const FIXED = {
   z: () => ({ url: hasShield() ? itemIconURL(P.eq.off) : icoURL('a_defend'), name: '防禦', tip: `<b>防禦</b>\n${hasShield() ? '舉盾：受傷大減' : '架開：受傷減半以上'}（到你下次出手前），不會流血、中毒。\n<small>後搖 ${actW('defend')}</small>` }),
@@ -25,7 +25,7 @@ const FIXED = {
 };
 function cellHTML(v, key, i) {
   if (!v) return `<button class="sk empty" type="button" data-i="${i}" aria-label="空格 ${key}" tabindex="-1"><kbd>${key}</kbd></button>`;
-  const cls = (v.lock ? ' lock' : '') + (v.n === 0 || v.dim ? ' none' : '') + ((AIM && AIM.i === i) || v.on ? ' on' : '');
+  const cls = (v.q || '') + (v.lock ? ' lock' : '') + (v.n === 0 || v.dim ? ' none' : '') + ((AIM && AIM.i === i) || v.on ? ' on' : '');
   return `<button class="sk${cls}" type="button" data-i="${i}" aria-label="${v.name}（${key}）"><img src="${v.url}" alt=""><kbd>${key}</kbd>`
     + (v.em !== undefined ? `<em>${v.em}</em>` : v.n !== undefined ? `<em>${v.n}</em>` : '') + (v.lock ? `<small>需${v.lock}</small>` : v.cd ? `<b class="cd">${v.cd}</b>` : '') + '</button>';
 }

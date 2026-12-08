@@ -91,14 +91,14 @@ function monTurn(e) {
 KILL_HOOKS.push((e) => {
   if (e.k !== 'mon') return;
   const E = FOE[e.mon], got = [];
-  const add = (id, n) => { if (!n) return; e.inv.push({ id, n }); got.push(ITEMS[id].n + (n > 1 ? ' ×' + n : '')); };
+  const add = (id, n, q) => { if (!n) return; q = gradeOf({ id, q }); e.inv.push(q === 'white' ? { id, n } : { id, n, q }); got.push(itemName({ id, q }) + (n > 1 ? ' ×' + n : '')); };   // 品級：基本品級（items.js）
   if (E.beast) {
     let sk = ri(E.skin[0], E.skin[1]), fine = 0; const mt = ri(E.meat[0], E.meat[1]);
     if (sk && perk('bo', 25) && rnd() < 0.5) sk += 1;
     if (sk && perk('bo', 50) && (E.rare || rnd() < 0.5)) { fine = E.rare ? sk : 1; sk -= fine; }   // 剝皮 50：完整獸皮（異獸必出）
     add('hide', sk); add('hide_fine', fine); add('meat', mt);
     if (E.extra) add(E.extra, 1);
-    if (sk || fine) for (const d of SHL_CRAFT_DATA.SKIN_DROPS.concat(SHL_CRAFT_DATA.FORGE_SKIN)) if (rnd() < d.p) add(d.item, 1);   // 獸膽；打造用的獸筋、獸血
+    if (sk || fine) for (const d of SHL_CRAFT_DATA.SKIN_DROPS.concat(SHL_CRAFT_DATA.FORGE_SKIN)) if (rnd() < d.p) add(d.item, 1, gatherGrade(d.item, 'cai'));   // 獸膽；打造用的獸筋、獸血（品級照舊版 skinDrops 擲：看採藥熟練）
     if (perk('bo', 75) && (E.rare || rnd() < 0.15)) add('beast_core', 1);
     if (sk || fine || mt || E.extra) gainProf('bo', 6, E.lv);
   }

@@ -53,3 +53,26 @@ SHOPS.hy_inn.stock.push(['wood', 10, SHL_DATA.CAMP.INN_WOOD]); // 舊版客棧�
 // 野徑岔口的黑攤（V2-O，規則在 stall.js）：舊版 black_data.js YJ-03 的 stock 是空的，架上只有 wild_data.js 熟面多賣的那一樣（提神湯藥 11 兩 ×2）；
 // 收價照渡陰關行情（舊版 black.js：黑攤的貨銷往渡陰關）。麻布袋（hand_data.js 上架 3 個）第二版沒有這樣物品，不上架
 SHOPS.heitan_0 = { n: '岔口黑攤', buys: 'all', fence: 1, prices: SHL_DATA.PRICES.duyin, stock: [['pot_ft', 2, 11]] };
+
+/* ---------- 品級（V2-AA）：照舊版 RARITY（凡品、良品、稀有、傳奇，價錢倍率 1／1.6／2.6／4）與 craft_data.js 的 GRADE_ORDER。
+   行囊、地上、箱子裡的物品實例多一個選填欄位 q（沒有＝材料自己的基本品級，大多是凡品；舊存檔不用搬）。
+   材料的基本品級（舊版 ITEMS[id].grade，例如鬼面蕈是良品）是下限：比它低的 q 一律當基本品級。 ---------- */
+const GRADE_ORDER = SHL_CRAFT_DATA.GRADE_ORDER;
+const gIdx = (q) => GRADE_ORDER.indexOf(q || 'white');
+const baseGrade = (id) => (SHL_DATA.ITEMS[id] || {}).grade || 'white';
+const gradeOf = (it) => { const b = baseGrade(it.id); return gIdx(it.q) > gIdx(b) ? it.q : b; };
+const gradeName = (q) => SHL_DATA.RARITY[q].name;
+const gradeMult = (it) => SHL_DATA.RARITY[gradeOf(it)].mult;
+const qCls = (it) => { const q = gradeOf(it); return q === 'white' ? '' : ' q-' + q; };   // 名字顏色與圖示外框（index.html 的 .q-blue 等）
+const itemName = (it) => { const q = gradeOf(it); return ITEMS[it.id].n + (q === 'white' ? '' : '（' + gradeName(q) + '）'); };   // 純文字的場合（訊息）
+const itemValue = (it) => Math.round(ITEMS[it.id].v * gradeMult(it));
+// 這一疊的實際數值：價值乘價錢倍率；藥、食物的好處乘舊版 gradeFx（煉藥、烹食兩張表的數一樣：1／1.25／1.5／2）。裝備照舊版不改數值
+function itemOf(it) {
+  const I = ITEMS[it.id], q = gradeOf(it); if (q === 'white') return I;
+  const o = Object.assign({}, I, { v: itemValue(it) });
+  if (I.t === 'food' || I.t === 'potion' || I.t === 'drug') {
+    const f = SHL_CRAFT_DATA.SKILLS[I.t === 'food' ? 'peng' : 'yao'].gradeFx[q] || 1, up = (k, good) => { if (good(I[k] || 0)) o[k] = Math.round(I[k] * f); };
+    up('heal', v => v > 0); up('sat', v => v > 0); up('fat', v => v < 0); up('cold', v => v < 0);
+  }
+  return o;
+}

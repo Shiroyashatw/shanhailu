@@ -228,7 +228,7 @@ function useSlot(i, tgt) {
   else if (s.k === 'spell') castSpell(s.id, tgt);
   else if (s.k === 'skill') useTech(SKILL_TECH[s.id], tgt);
   else {
-    let idx = P.inv.findIndex(it => it.id === s.id && !it.st); if (idx < 0) idx = P.inv.findIndex(it => it.id === s.id);   // 先用不是贓物的那一疊
+    const idx = invPick(s.id);   // 先用不是贓物的、品級低的那一疊（game.js）
     if (ITEMS[s.id].fu) useFu(idx, tgt); else if (ITEMS[s.id].throw) throwDrug(idx, tgt); else useItem(idx);
   }
   return 'done';

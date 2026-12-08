@@ -158,7 +158,7 @@ const EV = {
     if (!dunChannel(1)) return null;
     const st = dst(f), w = rm.d.wall; st.wall = w.slice();
     const t1 = F.t1, items = [{ id: 'gold', n: ri(t1.silver[0], t1.silver[1]) }];
-    if (rnd() < SHL_DATA.DUN_CHEST.eqP) items.push({ id: lootEq(t1.eq), n: 1 }); else { const m = pick(t1.mats.filter(([id]) => ITEMS[id])); items.push({ id: m[0], n: m[1] }); }
+    if (rnd() < SHL_DATA.DUN_CHEST.eqP) items.push(lootEq(t1.eq)); else items.push(chestMat(pick(t1.mats.filter(([id]) => ITEMS[id]))));
     S.cont[chestK({ x: w[0], y: w[1] })] = { items, lock: 0, lock0: 0, z: -1, free: 0, holy: 0, evid: 0 };
     dunRebuild();
     let t = EVS.wall.opened;

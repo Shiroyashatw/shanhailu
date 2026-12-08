@@ -127,17 +127,27 @@ function doGather(k) {
   gatherMishap(N.a, kind);
   UI.refresh();
 }
-// 舊版 gatherYield：份數、雙份、多挖一塊、靈覺、辨出毒藤、熟練。品級第二版的物品沒有欄位，先不擲（見回報）
+// 採到的品級（舊版 gatherGrade、GATHER_GRADE）：良品＝2% ＋ 熟練（採藥或挖礦）× 0.3%，昨天下雨 ×2；稀有 0.4%；
+// 材料的基本品級是下限，基本品級已是良品的只會往上到稀有（機率 ÷4）。也給剝皮的副產用（舊版 skinDrops 看採藥熟練）
+function gatherGrade(id, sk) {
+  const G = SHL_CRAFT_DATA.GATHER_GRADE, base = baseGrade(id), sp = G.special[id];
+  const pBlue = (G.blue + profLv(sk) * G.perLv) * (rainedYesterday() ? G.rainMul : 1);
+  const pRare = sp && SHL_TIME.wxSince && SHL_TIME.wxSince(sp.after, S.t) <= sp.days ? sp.rare : G.rare, u = rnd();   // 血苔：紅霧潮後 3 日稀有大增
+  if (base === 'white') return u < pRare ? 'rare' : u < pRare + pBlue ? 'blue' : 'white';
+  return base === 'blue' && u < pBlue / G.highDiv ? 'rare' : base;
+}
+// 舊版 gatherYield：份數、雙份、多挖一塊、靈覺、辨出毒藤、熟練、品級（一次採的整份同一級）
 function gatherYield(d) {
   const herb = d.kind === 'herb', notes = [];
   let n = herb && d.many ? ri(1, 2) : 1;
   if (herb && perk('cai', 50) && rnd() < 0.4) { n *= 2; notes.push('雙份'); }
   if (!herb && perk('kuang', 50) && rnd() < 0.35) { n += 1; notes.push('多挖一塊'); }
   if (rnd() < (attrVal('ling') - 10) * 0.02) { n += 1; notes.push('靈覺'); }
-  addItem(d.item, n);
+  const q = gatherGrade(d.item, herb ? 'cai' : 'kuang');
+  addItem(d.item, n, 0, q);
   if (herb && perk('cai', 25) && rnd() < 0.25) { addItem('vine_du', 1); notes.push('辨出毒藤 ×1'); }
   gainProf(herb ? 'cai' : 'kuang', herb ? 6 : 7, (SHL_DATA.ITEMS[d.item] || {}).dl);
-  log((herb ? '採得' : '挖得') + ITEMS[d.item].n + ' ×' + n + (notes.length ? '（' + notes.join('、') + '）' : '') + '。', 'good');
+  log((herb ? '採得' : '挖得') + itemName({ id: d.item, q }) + ' ×' + n + (notes.length ? '（' + notes.join('、') + '）' : '') + '。', 'good');
   return n;
 }
 // 舊版 gather 的偶發：青霧藥林採藥驚動毒蟲（季節倍率 SEASON.AMBUSH，採藥 75 不怕）、赤石廢礦挖礦落石（挖礦 25 傷害減半）

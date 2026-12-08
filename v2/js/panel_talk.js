@@ -121,8 +121,8 @@ UI.interact = (e) => interactPanel(e);
 
 /* ---------- 交易 ---------- */
 function tradeRow(it, act, arg, price, cls, mine) {
-  const I = ITEMS[it.id], eq = mine && eqCount(it.id) > 0;
-  return `<button class="it${cls}" type="button" data-act="${act}" data-arg="${arg}"><img src="${itemIconURL(it.id)}" alt=""><span>${I.n}${it.st ? '<span class="st">贓物</span>' : ''}${eq ? '<span class="eq">已裝備</span>' : ''}</span><span class="q">${it.n > 1 ? '×' + it.n : ''}</span>${price}</button>`;
+  const I = ITEMS[it.id], eq = mine && eqOn(P.inv.indexOf(it));   // panel_char.js
+  return `<button class="it${cls}${qCls(it)}" type="button" data-act="${act}" data-arg="${arg}"><img src="${itemIconURL(it.id)}" alt=""><span>${I.n}${it.st ? '<span class="st">贓物</span>' : ''}${eq ? '<span class="eq">已裝備</span>' : ''}</span><span class="q">${it.n > 1 ? '×' + it.n : ''}</span>${price}</button>`;
 }
 const pct = (x) => { const v = Math.round(x * 100); return v < 0 ? '−' + -v + '%' : v > 0 ? '+' + v + '%' : '±0%'; };
 function tradePanel(e) {
@@ -138,9 +138,9 @@ function tradePanel(e) {
       let head = '<div class="nm"><small style="margin:0">點一列看說明；Enter 買賣一件。</small></div><div></div>';
       const it = sel && (sel[0] === 'b' ? st[sel[1]] : P.inv[sel[1]]);
       if (it) {
-        const I = ITEMS[it.id], buying = sel[0] === 'b', p = buying ? buyPrice(e, it.id) : sellPrice(e, it), w = buying ? '買' : '賣', ok = buying ? P.gold >= p : p > 0;
+        const I = itemOf(it), buying = sel[0] === 'b', p = buying ? buyPrice(e, it.id) : sellPrice(e, it), w = buying ? '買' : '賣', ok = buying ? P.gold >= p : p > 0;
         const info = [TYPE_NAME[I.t], ...itemInfo(I).split(' · ').filter((x) => !x.startsWith('價值')), (I.w || 0) + ' 斤'].filter(Boolean).join('・');
-        head = `<div class="nm">${I.n}<small>${info}</small></div><div class="bt">${[['1', w + ' 1'], ['5', w + ' 5'], ['all', '全' + w]].map(([n, t]) => `<button class="btn" type="button" data-act="deal" data-arg="${n}"${ok ? '' : ' disabled'}>${t}</button>`).join('')}</div>`;
+        head = `<div class="nm${qCls(it)}">${I.n}<small>${gradeName(gradeOf(it))}・${info}</small></div><div class="bt">${[['1', w + ' 1'], ['5', w + ' 5'], ['all', '全' + w]].map(([n, t]) => `<button class="btn" type="button" data-act="deal" data-arg="${n}"${ok ? '' : ' disabled'}>${t}</button>`).join('')}</div>`;
       }
       return { title: `${esc(SHOPS[sh].n)}<small>${esc(d.n)}</small>`, cls: 'wide',
         body: `<div class="cols"><div><h3>店裡的貨<small>店家銀兩 <b${bump}>${shopCash(sh)}</b></small></h3><div class="list">${left}</div></div><div><h3>你的行囊<small>銀兩 <b${bump}>${P.gold}</b></small></h3><div class="list">${right}</div></div></div><div class="deal">${head}${foot}</div>` };
