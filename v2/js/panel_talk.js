@@ -108,7 +108,7 @@ UI.interact = (e) => interactPanel(e);
 
 /* ---------- 交易 ---------- */
 function tradeRow(it, act, arg, price, cls, mine) {
-  const I = ITEMS[it.id], eq = mine && (P.weapon === it.id || P.armor === it.id);
+  const I = ITEMS[it.id], eq = mine && eqCount(it.id) > 0;
   return `<button class="it${cls}" type="button" data-act="${act}" data-arg="${arg}"><img src="${itemIconURL(it.id)}" alt=""><span>${I.n}${it.st ? '<span class="st">贓物</span>' : ''}${eq ? '<span class="eq">已裝備</span>' : ''}</span><span class="q">${it.n > 1 ? '×' + it.n : ''}</span>${price}</button>`;
 }
 const pct = (x) => { const v = Math.round(x * 100); return v < 0 ? '−' + -v + '%' : v > 0 ? '+' + v + '%' : '±0%'; };

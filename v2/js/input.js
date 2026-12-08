@@ -20,7 +20,8 @@ function action(a) {
 addEventListener('keydown', (ev) => {
   if (ev.ctrlKey || ev.metaKey || ev.altKey || !S) return; const c = ev.code;
   if (PANEL) {
-    if (c === 'Escape') { if (!PANEL.locked) closePanel(); ev.preventDefault(); }
+    if (PANEL.key && PANEL.key(c)) ev.preventDefault();
+    else if (c === 'Escape') { if (!PANEL.locked) closePanel(); ev.preventDefault(); }
     else if (/^(Digit|Numpad)[1-9]$/.test(c)) { const b = panelEl.querySelectorAll('.opt')[+c.slice(-1) - 1]; if (b && !b.disabled) b.click(); ev.preventDefault(); }
     return;
   }

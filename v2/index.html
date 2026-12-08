@@ -46,7 +46,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .bar .n { text-align: right; color: var(--paper); font-variant-numeric: tabular-nums; }
 #b-hp b { background: linear-gradient(#f0796a, #c94b42); }
 #b-sat b { background: linear-gradient(#f5c95c, #cf9530); }
-#b-exp b { background: linear-gradient(#7cc4e8, #4a8fc0); }
+#b-fat b { background: linear-gradient(#a99be0, #6f62a8); }
 #status .row { display: flex; justify-content: space-between; font-size: 13px; font-variant-numeric: tabular-nums; }
 #status .row b { color: var(--accent); font-weight: 700; }
 #tags { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -136,6 +136,47 @@ button.it:hover { border-color: var(--accent); }
 .skill i { height: 6px; background: #0a1014; box-shadow: inset 0 0 0 1px #2a3d47; display: block; }
 .skill i b { display: block; height: 100%; background: var(--accent); }
 .skill small { grid-column: 1 / -1; color: var(--muted); font-size: 11.5px; margin-top: -4px; }
+/* 行囊、角色（panel_char.js） */
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+.tab { padding: 3px 10px; background: none; border: 1px solid var(--line); color: var(--muted); font: 500 13px var(--f-ui); }
+.tab.on { color: var(--ink); background: var(--accent); border-color: var(--accent); } .tab.dim { opacity: .4; }
+.tab:hover:not(.on) { color: var(--accent); border-color: var(--accent); }
+i.pb { display: block; height: 6px; background: #0a1014; box-shadow: inset 0 0 0 1px #2a3d47; }
+i.pb b { display: block; height: 100%; background: var(--accent); }
+.inv, .cp { display: grid; grid-template-columns: 228px minmax(0, 1fr); gap: 16px; }
+.cp { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.inv-me { display: grid; gap: 8px; align-content: start; }
+.doll { display: grid; grid-template: 40px 96px 40px 40px 40px / 40px 96px 40px; gap: 6px; justify-content: center; justify-items: center; align-items: center;
+  grid-template-areas: ". head ." "amulet por ring1" "main chest off" "gloves belt ring2" ". boots ."; }
+.doll .por { grid-area: por; width: 96px; height: 96px; image-rendering: pixelated; background: #0f1a20; box-shadow: 0 0 0 1px var(--line); }
+.slot { width: 40px; height: 40px; padding: 0; display: grid; place-items: center; background: #0f1a20; border: 1px solid var(--line); color: #3f5965; font: 700 17px var(--f-story); }
+.slot img { width: 32px; height: 32px; image-rendering: pixelated; }
+.slot:hover { border-color: var(--accent); }
+.inv-me .stats { grid-template-columns: 1fr 1fr; }
+.load { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); }
+.load .n { color: var(--paper); font-variant-numeric: tabular-nums; }
+.tier { font: 700 14px var(--f-story); text-align: right; margin-top: -4px; }
+.inv-bag { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; }
+.inv-bag .list { max-height: 232px; }
+.it.sel { border-color: var(--accent); background: #1b2a32; }
+.it small { color: var(--muted); font: 12px var(--f-ui); }
+.detail { margin-top: 8px; padding: 8px 10px; background: #0f1a20; border-left: 3px solid var(--accent); display: grid; gap: 4px; min-height: 92px; align-content: start; }
+.dt-h { display: flex; align-items: center; gap: 8px; } .dt-h img { width: 24px; height: 24px; image-rendering: pixelated; }
+.dt-h b { font: 700 16px var(--f-story); } .dt-h small { color: var(--muted); font-size: 12px; } .dt-h .st { color: var(--crime); }
+.detail .desc { margin: 0; font: 14px/1.5 var(--f-story); color: #d8cfb8; }
+.acts { display: flex; flex-wrap: wrap; gap: 6px; } .acts .opt { padding: 4px 12px; font-size: 15px; }
+.attrs { display: grid; gap: 2px; margin-bottom: 10px; }
+.attr { display: grid; grid-template-columns: 24px 40px 26px 1fr; gap: 8px; align-items: center; padding: 2px 6px 2px 2px; background: none; border: 1px solid transparent; text-align: left; font-size: 13.5px; }
+.attr:hover, .attr.on { border-color: var(--line); background: #111c22; }
+.attr .g { width: 24px; height: 24px; display: grid; place-items: center; background: #0f1a20; box-shadow: inset 0 0 0 1px var(--line); font: 700 14px var(--f-story); color: var(--accent); }
+.attr .v, .prof .v { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+.cp .stats { grid-template-columns: 1fr 1fr; } .cp .stats b { font-weight: 500; }
+.cp-desc { margin-top: 10px; min-height: 2.6em; }
+.profs { max-height: 340px; gap: 8px; }
+.prof { display: grid; grid-template-columns: 52px 30px 1fr; gap: 2px 8px; align-items: center; font-size: 13.5px; }
+.prof small { grid-column: 1 / -1; font-size: 11.5px; padding-left: 12px; }
+.prof .nx { color: var(--muted); opacity: .75; } .prof .got { color: var(--good); }
+@media (max-width: 640px) { .inv, .cp { grid-template-columns: 1fr; } .inv-bag .list { max-height: 220px; } }
 .quest { padding: 9px 12px; background: #111c22; border-left: 3px solid var(--accent); display: grid; gap: 3px; }
 .quest b { font: 700 16px var(--f-story); } .quest p { margin: 0; font-size: 13px; color: var(--muted); }
 .quest .ft { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
@@ -169,10 +210,10 @@ button.it:hover { border-color: var(--accent); }
   <canvas id="cv" aria-label="地圖"></canvas>
   <div id="vig" aria-hidden="true"></div>
   <section id="status" class="card" aria-label="角色狀態">
-    <div class="who"><span>旅人</span><small id="s-lv">Lv.1</small></div>
-    <div class="bar" id="b-hp"><span>體力</span><i><b></b></i><span class="n"></span></div>
+    <div class="who"><span id="s-name">沈衡</span><small id="s-org">平民</small></div>
+    <div class="bar" id="b-hp"><span>生命</span><i><b></b></i><span class="n"></span></div>
     <div class="bar" id="b-sat"><span>飽食</span><i><b></b></i><span class="n"></span></div>
-    <div class="bar" id="b-exp"><span>經驗</span><i><b></b></i><span class="n"></span></div>
+    <div class="bar" id="b-fat"><span>疲累</span><i><b></b></i><span class="n"></span></div>
     <div class="row"><span>銀兩 <b id="s-gold">0</b></span><span>名聲 <b id="s-karma">普通</b></span></div>
     <div id="tags"></div>
   </section>
@@ -184,7 +225,7 @@ button.it:hover { border-color: var(--accent); }
   </section>
   <nav id="bar" aria-label="行動">
     <button id="a-yield" type="button" data-a="yield">向守衛投降</button>
-    <button type="button" data-a="inv">背包<small>I</small></button>
+    <button type="button" data-a="inv">行囊<small>I</small></button>
     <button type="button" data-a="char">角色<small>C</small></button>
     <button type="button" data-a="help">說明<small>H</small></button>
     <button type="button" data-a="pick">撿取<small>G</small></button>
@@ -228,6 +269,7 @@ button.it:hover { border-color: var(--accent); }
 <script src="js/render.js"></script>
 <script src="js/panels.js"></script>
 <script src="js/panel_talk.js"></script>
+<script src="js/panel_char.js"></script>
 <script src="js/input.js"></script>
 </body>
 </html>

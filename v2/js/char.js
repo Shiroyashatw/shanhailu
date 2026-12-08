@@ -1,9 +1,130 @@
 'use strict';
-/* 人物模型的共用介面（素質、熟練度、負重）。
-   這是最簡版：V2-D 會照舊版規則填成真的；其他檔只呼叫下面這幾個名稱。 */
-function attrVal(id) { return 10; }                 // 素質，代號照 SHL_DATA.ATTRS
-function profLv(id) { return 0; }                   // 熟練度等級，代號照 SHL_DATA.PROFS
-function gainProf(id, base, dl) { return 0; }       // 做了某件事，累積熟練度
-function carryNow() { return P.inv.reduce((s, it) => s + (ITEMS[it.id].w || 0) * it.n, 0); }
-function carryCap() { return 40; }
-function loadTier() { return 1; }                   // 0 輕快 1 平常 2 沉重 3 蹣跚
+/* 人物模型：素質、熟練度、生命、負重、飽食與疲累、十格裝備、攻防。
+   規則照舊版 js/game.js 搬，算式與數字不改；舊版以小時結算的，這裡換成每步（2 分鐘 = 1/30 小時）。 */
+const PROF = {}; SHL_DATA.PROFS.forEach(p => PROF[p.id] = p);
+const ATTR = {}; SHL_DATA.ATTRS.forEach(a => ATTR[a.id] = a);
+const EQ_SLOTS = SHL_DATA.EQ_SLOTS;
+const STEP_H = 2 / 60;
+
+/* 開局：七素質 10、熟練度全 0、十格裝備全空 */
+function newChar() {
+  const attr = {}, attrXp = {}, prof = {}, eq = {};
+  for (const a of SHL_DATA.ATTRS) { attr[a.id] = 10; attrXp[a.id] = 0; }
+  for (const p of SHL_DATA.PROFS) prof[p.id] = { lv: 0, xp: 0 };
+  for (const s of EQ_SLOTS) eq[s] = null;
+  return { attr, attrXp, prof, eq, fat: 10 };
+}
+
+/* ---------- 素質與熟練度（舊版 attrVal、attrNeed、profLv、profNeed、perk、gainProf） ---------- */
+function attrVal(id) { return P.attr[id]; }
+function attrNeed(id) { return Math.max(20, 50 + (P.attr[id] - 10) * 12); }
+function profLv(id) { return P.prof[id] ? P.prof[id].lv : 0; }
+function profNeed(lv) { return 4 + lv * 0.6; }
+function perk(id, th) { return profLv(id) >= th; }
+function attrUp(id, why) { P.attr[id]++; log(why || `${ATTR[id].name}增長至 ${P.attr[id]}。`, 'good'); }
+// base＝這次行為的基礎經驗；dl＝難度（熟練度高出 15 以上開始遞減，高出 40 歸零）
+function gainProf(id, base, dl) {
+  const D = PROF[id], st = P.prof[id];
+  if (!D || st.lv >= 100) return 0;   // 舊資料把 tou 標成未開放，第二版當作已開放，所以不看 locked
+  let f = 1;
+  if (dl !== undefined) { const over = st.lv - dl; f = over <= 15 ? 1 : over >= 40 ? 0 : 1 - (over - 15) / 25; }
+  const xp = base * f * Math.max(0.4, 1 + (attrVal(D.attr) - 10) * 0.03 + (attrVal('wu') - 10) * 0.03);
+  if (xp <= 0) return 0;
+  st.xp += xp;
+  while (st.lv < 100 && st.xp >= profNeed(st.lv)) {
+    st.xp -= profNeed(st.lv); st.lv++;
+    const pk = D.perks[st.lv];
+    if (pk) { log(`${D.name} ${st.lv}：領悟「${pk}」`, 'good'); UI.float(P.x, P.y, D.name + ' ↑', '#f2b441'); attrUp(D.attr, `${ATTR[D.attr].name} +1（${P.attr[D.attr] + 1}）`); }
+    else if (st.lv % 25 === 0) attrUp(D.attr, `${D.name} ${st.lv}，${ATTR[D.attr].name} +1（${P.attr[D.attr] + 1}）`);
+    else if (st.lv % 5 === 0) log(`${D.name}熟練度 ${st.lv}`, 'good');
+  }
+  P.attrXp[D.attr] += xp * 0.2;   // 練熟練度順便練素質（兩成）
+  while (P.attrXp[D.attr] >= attrNeed(D.attr)) { P.attrXp[D.attr] -= attrNeed(D.attr); attrUp(D.attr); }
+  return xp;
+}
+
+/* ---------- 裝備 ---------- */
+const eqItem = (s) => P.eq[s] ? ITEMS[P.eq[s]] : null;
+const eqCount = (id) => EQ_SLOTS.filter(s => P.eq[s] === id).length;
+function slotFor(id) {
+  const s = ITEMS[id].slot;
+  if (s === 'ring') return !P.eq.ring1 ? 'ring1' : !P.eq.ring2 ? 'ring2' : 'ring1';
+  return EQ_SLOTS.includes(s) ? s : null;   // 包囊（bag）不在十格裡
+}
+function equip(id) {
+  const I = ITEMS[id], slot = slotFor(id); if (!slot || eqCount(id) >= countItem(id)) return false;
+  const miss = Object.keys(I.req || {}).find(a => attrVal(a) < I.req[a]);
+  if (miss) { log(`穿不上${I.n}：需要${ATTR[miss].name} ${I.req[miss]}。`, 'bad'); return false; }
+  if (slot === 'main' && I.two) P.eq.off = null;
+  if (slot === 'off' && eqItem('main') && eqItem('main').two) P.eq.main = null;
+  P.eq[slot] = id; P.hp = Math.min(P.hp, maxHp()); log(`裝備${I.n}。`); return true;
+}
+function unequip(slot) { const id = P.eq[slot]; if (!id) return; P.eq[slot] = null; log(`卸下${ITEMS[id].n}。`); }
+function fixEq() { for (const s of EQ_SLOTS) if (P.eq[s] && eqCount(P.eq[s]) > countItem(P.eq[s])) P.eq[s] = null; }   // 東西離手後清掉對應的格
+
+/* ---------- 生命、負重（舊版 maxHp、carryCap、totalWt、loadBand） ---------- */
+function maxHp() { return Math.max(10, 50 + attrVal('ti') * 3); }
+function carryNow() {
+  let w = P.inv.reduce((s, it) => s + (ITEMS[it.id].w || 0) * it.n, 0);
+  if (perk('qing', 25)) for (const s of EQ_SLOTS) { const I = eqItem(s); if (I && I.ac === 'light') w -= I.w / 2; }
+  return w;
+}
+function carryCap() { return Math.round((40 + attrVal('ti') * 4) * (1 + profLv('fuz') * 0.005)) + ((eqItem('belt') || {}).cap || 0); }
+function loadTier() { const r = carryNow() / carryCap(); return r <= 0.4 ? 0 : r <= 0.75 ? 1 : r <= 1 ? 2 : 3; }   // 0 輕快 1 平常 2 沉重 3 蹣跚
+const LOAD_NAME = SHL_DATA.TIME.PACE_NAMES;
+function loadMult(t) { return [1, perk('fuz', 25) ? 0.91 : 0.82, perk('fuz', 50) ? 0.7 : 0.6, 0.4][t]; }
+const LOAD_FAT = [1, 1.2, 1.5, 2];
+// 每走一步花的分鐘：基本 2 分，腳程倍率小於 1 時多出來的時間先記著，滿 2 分鐘就多算一步
+function stepMins() {
+  const m = loadMult(loadTier()) * (P.fat >= 80 ? 0.85 : 1);
+  P.pace = (P.pace || 0) + 2 / m - 2; let n = 2;
+  while (P.pace >= 2) { P.pace -= 2; n += 2; }
+  return n;
+}
+
+/* ---------- 飽食與疲累（舊版 settle、SURVIVAL_STAGES） ---------- */
+function stageOf(stat, v) {
+  const L = SHL_DATA.SURVIVAL_STAGES[stat];
+  if (stat === 'food') return L.find(x => x.open ? v > x.from : v >= x.from) || L[L.length - 1];
+  return L.find(x => v < x.to) || L[L.length - 1];
+}
+// 每步：飽食 −4／時（睡著 −1.25／時，冬天 ×1.25）；疲累 +2／時（心志、負重加減，睡著不加）；
+// 飽食 ≥30 回 1 生命／時；斷糧扣 3／時、力竭扣 2／時，合計上限 6／時
+function tickBody(o) {
+  const fm = SHL_DATA.SEASON.FOOD_MULT[SHL_TIME.seasonOf(S.t)];
+  P.sat = clamp(P.sat - (o.sleep ? 1.25 : 4) * STEP_H * fm, 0, 100);
+  if (!o.sleep) P.fat = clamp(P.fat + 2 * STEP_H * clamp(1 - (attrVal('xin') - 10) * 0.02, 0.6, 1.3) * LOAD_FAT[loadTier()], 0, 100);
+  if (!o.sleep && P.sat >= 30) P.hp = Math.min(maxHp(), P.hp + STEP_H);
+  const drain = Math.min((P.sat <= 0 ? 3 : 0) + (P.fat >= 100 ? 2 : 0), 6) * STEP_H;
+  if (!drain) return;
+  P.hp -= drain;
+  if (S.t % 60 === 0) log(P.sat <= 0 ? '你餓得頭昏眼花。快找點東西吃！' : '你累得站不穩了。快找地方睡一覺！', 'bad');
+  if (P.hp <= 0) playerDie(P.sat <= 0 ? '飢餓' : '疲累');
+}
+
+/* ---------- 攻防（舊版 weaponType、weaponDmg、armor、hitChance、dodgeChance） ---------- */
+function weaponType() { return eqItem('main') ? eqItem('main').wtype || 'dao' : 'quan'; }
+function weaponDmg() {
+  const wt = weaponType(), lv = profLv(wt), M = eqItem('main'), O = eqItem('off');
+  const m = M ? M.dmg : [1 + Math.floor(lv / 8), 3 + Math.floor(lv / 6)], o = O && O.dmg ? O.dmg : [0, 0];
+  const flat = Math.floor((attrVal(wt === 'gong' ? 'shen' : 'li') - 10) / 2) + Math.floor(lv / 12);
+  return [Math.max(1, m[0] + o[0] + flat), Math.max(1, m[1] + o[1] + flat)];
+}
+function armorVal() {
+  let a = 0;
+  for (const s of EQ_SLOTS) {
+    const I = eqItem(s); if (!I || !I.armor) continue;
+    a += I.armor * (I.ac === 'light' ? 1 + profLv('qing') / 200 : I.ac === 'heavy' ? 1 + profLv('zhong') / 200 : 1);
+  }
+  return Math.round(a);
+}
+function hitChance() { return clamp(0.86 + profLv(weaponType()) * 0.0015 + (attrVal('shen') - 10) * 0.005 - (P.fat >= 80 ? 0.15 : 0) - (P.sat < 20 ? 0.05 : 0), 0.3, 0.98); }
+function dodgeChance() { return clamp(0.1 + profLv('shan') * 0.002 + (attrVal('shen') - 10) * 0.01, 0.02, 0.45); }
+// 受擊減傷（舊版 enemyAct）：護甲 ar 減 ar/(ar+30)，空手領悟「卸力」再 −15%
+function hurtMult() { const ar = armorVal(); return (1 - ar / (ar + 30)) * (!P.eq.main && perk('quan', 25) ? 0.85 : 1); }
+// 被打之後練的熟練度：閃躲（不論中不中）在 attack 裡；中了才練甲與盾
+function gainHurt(lv) {
+  const ac = (eqItem('chest') || {}).ac;
+  if (ac === 'light') gainProf('qing', 2, lv); else if (ac === 'heavy') gainProf('zhong', 2, lv);
+  if ((eqItem('off') || {}).shield) gainProf('dun', 4, lv);
+}

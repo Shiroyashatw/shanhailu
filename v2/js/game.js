@@ -1,7 +1,7 @@
 'use strict';
 /* 遊戲狀態、回合、AI、犯罪與戰鬥 */
 let S = null, P = null;
-const SAVE_KEY = 'shanhailu2.save.v1';
+const SAVE_KEY = 'shanhailu2.save.v2';   // V2-D 換了人物模型，舊的第二版存檔不讀
 const UI = { log() {}, float() {}, emote() {}, anim() {}, bump() {}, flash() {}, refresh() {}, interact() {}, lockPrompt() {}, arrest() {}, death() {}, container() {}, choice() {}, info() {}, stopAuto() {} };
 const DEF = {}; NPCS.forEach(d => DEF[d.id] = d); ANIMALS.forEach(d => DEF[d.id] = d);
 const rnd = Math.random;
@@ -14,9 +14,10 @@ const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 function log(t, c) { S.log.push({ t, c: c || '' }); if (S.log.length > 90) S.log.shift(); UI.log(); }
 const hour = () => Math.floor(S.t / 60) % 24, day = () => Math.floor(S.t / 1440) + 1;
 const isNight = () => { const h = hour(); return h >= 21 || h < 6; };
-const sk = (k) => P.skills[k].l;
-const maxHp = () => 30 + P.lvl * 6;
-const expNeed = () => 20 + P.lvl * 25;
+// shortcut: 霧鈴鎮七技能已換成舊版熟練度（扒竊、潛行、開鎖都算 tou），但偷竊與買賣的公式還用 1 級起的刻度，這裡把熟練度每 10 點折成 1 級；第 2 批偷竊、V2-F 議價換成舊版算式後刪
+const SK_PROF = { barter: 'yi', gather: 'cai', pick: 'tou', stealth: 'tou', lock: 'tou' };
+const sk = (k) => 1 + Math.floor(profLv(SK_PROF[k]) / 10);
+const gainSkill = (k, x) => gainProf(SK_PROF[k], x);
 const eName = (e) => e.k === 'mon' ? MONSTERS[e.mon].n : DEF[e.def].n;
 const eRole = (e) => e.k === 'mon' ? '怪物' : DEF[e.def].role;
 const eLook = (e) => e.k === 'mon' ? (MONSTERS[e.mon].look || { spr: MONSTERS[e.mon].spr }) : e.k === 'ani' ? { spr: DEF[e.def].spr, fur: DEF[e.def].fur } : DEF[e.def].look;
@@ -28,12 +29,15 @@ function addKarma(n) { P.karma = clamp(P.karma + n, -100, 100); }
 function rollLoot(l) { const inv = []; for (const [id, p] of l || []) if (rnd() < p) { const f = inv.find(i => i.id === id); if (f) f.n++; else inv.push({ id, n: 1 }); } return inv; }
 function mkNpc(d) { const mhp = 10 + d.lvl * 6; return { id: d.id, k: 'npc', def: d.id, x: d.pos[0], y: d.pos[1], hp: mhp, mhp, lvl: d.lvl, gold: 0, inv: [], aff: 0, st: 'n', anger: 0, fx: 1 }; }
 function mkAni(d) { const mhp = 6 + d.lvl * 4; return { id: d.id, k: 'ani', def: d.id, x: d.pos[0], y: d.pos[1], hp: mhp, mhp, lvl: d.lvl, gold: 0, inv: d.hen ? [{ id: 'egg', n: 1 }] : [], aff: 0, st: 'n', anger: 0, fx: 1 }; }
-function mkMon(type, x, y, i) { const m = MONSTERS[type], mhp = 8 + m.lvl * 6; return { id: 'm' + i, k: 'mon', mon: type, x, y, hx: x, hy: y, hp: mhp, mhp, lvl: m.lvl, gold: ri(m.gold[0], m.gold[1]), inv: rollLoot(m.loot), st: 'h', fx: 1 }; }
+// shortcut: 怪是暫代品；玩家生命上限從 36 變 80、出手約重兩成，所以怪血 ×1.2、打到玩家的傷害 ×HURT_SCALE，維持原本的打鬥長度；第 3 批換舊版野獸時刪
+const HURT_SCALE = 2.2;
+function mkMon(type, x, y, i) { const m = MONSTERS[type], mhp = Math.round((8 + m.lvl * 6) * 1.2); return { id: 'm' + i, k: 'mon', mon: type, x, y, hx: x, hy: y, hp: mhp, mhp, lvl: m.lvl, gold: ri(m.gold[0], m.gold[1]), inv: rollLoot(m.loot), st: 'h', fx: 1 }; }
 function newGame() {
-  S = { v: 2, t: 480, turn: 0, uid: 1, player: { id: 'player', x: START_POS[0], y: START_POS[1], hp: 36, sat: 80, gold: 60, karma: 0, bounty: 0, wanted: 0, resist: 0, lvl: 1, exp: 0, skills: {}, inv: [{ id: 'bread', n: 2 }, { id: 'pick', n: 1 }, { id: 'blade_rust', n: 1 }], weapon: 'blade_rust', armor: null, shadow: 0, room: 0, stance: 0, fx: 1, tres: 0 },
+  S = { v: 3, t: 480, turn: 0, uid: 1, player: { id: 'player', name: SHL_DATA.NAME_DEFAULT.sur + SHL_DATA.NAME_DEFAULT.given, x: START_POS[0], y: START_POS[1], hp: 80, sat: 80, gold: 60, karma: 0, bounty: 0, wanted: 0, resist: 0, inv: [{ id: 'bread', n: 2 }, { id: 'pick', n: 1 }], shadow: 0, room: 0, stance: 0, fx: 1, tres: 0 },
     ents: [], doors: {}, cont: {}, plants: {}, gitems: [], log: [], flags: {}, stats: { stolen: 0, kills: 0, caught: 0 }, shops: {}, over: null, arrest: null };
-  P = S.player;
-  for (const k in SKILLS) P.skills[k] = { l: 1, x: 0 };
+  P = Object.assign(S.player, newChar());
+  for (const id of SHL_DATA.ORIGINS[0].gear) { addItem(id, 1); equip(id); }   // 平民開局的鏽刃、布衣
+  S.log.length = 0;
   NPCS.forEach(d => S.ents.push(mkNpc(d))); folkTick(); ANIMALS.forEach(d => S.ents.push(mkAni(d)));
   MONSTER_SPAWNS.forEach((m, i) => S.ents.push(mkMon(m[0], m[1], m[2], i)));
   for (const k in CONT_INIT) { const c = CONT_INIT[k]; S.cont[k] = { items: c.items.map(([id, n]) => ({ id, n: Array.isArray(n) ? ri(n[0], n[1]) : n })), lock: c.lock, lock0: c.lock, z: c.z, free: c.free || 0, holy: c.holy || 0, evid: c.evid || 0 }; }
@@ -44,24 +48,25 @@ function newGame() {
 }
 function serialize() { return JSON.stringify(S, (k, v) => k[0] === '_' ? undefined : v); }
 function save() { try { localStorage.setItem(SAVE_KEY, serialize()); } catch (e) { /* 無法儲存時照常遊玩 */ } }
-function loadState(o) { try { if (typeof o === 'string') o = JSON.parse(o); if (!o || o.v !== 2 || !o.player || !o.ents) return false; S = o; P = S.player; return true; } catch (e) { return false; } }
+function loadState(o) { try { if (typeof o === 'string') o = JSON.parse(o); if (!o || o.v !== 3 || !o.player || !o.ents) return false; S = o; P = S.player; return true; } catch (e) { return false; } }
 
 /* ---------- 背包 ---------- */
 function addItem(id, n, st) { if (id === 'gold') { P.gold += n; return; } const f = P.inv.find(i => i.id === id && !!i.st === !!st); if (f) f.n += n; else P.inv.push(st ? { id, n, st: 1 } : { id, n }); }
 function countItem(id) { let c = 0; for (const i of P.inv) if (i.id === id) c += i.n; return c; }
-function removeItem(idx, n) { const it = P.inv[idx]; if (!it) return; it.n -= n; if (it.n <= 0) P.inv.splice(idx, 1); if (P.weapon && !countItem(P.weapon)) P.weapon = null; if (P.armor && !countItem(P.armor)) P.armor = null; }
+function removeItem(idx, n) { const it = P.inv[idx]; if (!it) return; it.n -= n; if (it.n <= 0) P.inv.splice(idx, 1); fixEq(); }
 function takeItems(id, n) { for (const pass of [0, 1]) for (let i = P.inv.length - 1; i >= 0 && n > 0; i--) { const it = P.inv[i]; if (it.id !== id || !!it.st !== !!pass) continue; const t = Math.min(n, it.n); n -= t; removeItem(i, t); } }
-function gainSkill(k, x) { const s = P.skills[k]; s.x += x; const need = 12 + s.l * 10; if (s.x >= need) { s.x -= need; s.l++; log(`${SKILLS[k][0]}提升到 ${s.l} 級!`, 'good'); UI.float(P.x, P.y, SKILLS[k][0] + ' ↑', '#f2b441'); } }
-function gainExp(n) { P.exp += n; while (P.exp >= expNeed()) { P.exp -= expNeed(); P.lvl++; P.hp = maxHp(); log(`你升到了 ${P.lvl} 級!體力上限提高了。`, 'good'); UI.float(P.x, P.y, '升級!', '#f2b441'); } }
 function useItem(idx) {
   const it = P.inv[idx]; if (!it) return; const I = ITEMS[it.id];
-  if (I.t === 'food' || I.t === 'potion') {
-    if (I.sat) P.sat = Math.min(100, P.sat + I.sat); if (I.heal) P.hp = Math.min(maxHp(), P.hp + I.heal);
-    if (I.buff === 'shadow') { P.shadow = 90; log('你喝下影行藥水,腳步聲消失了。', 'crime'); }
-    else log(I.t === 'food' ? `你吃了${I.n}。` : `你喝下${I.n},傷口癒合了。`, 'good');
-    removeItem(idx, 1); endTurn();
-  } else if (I.t === 'weapon') { P.weapon = P.weapon === it.id ? null : it.id; log(P.weapon ? `你握住了${I.n}。` : `你收起了${I.n}。`); UI.refresh(); }
-  else if (I.t === 'armor') { P.armor = P.armor === it.id ? null : it.id; log(P.armor ? `你穿上了${I.n}。` : `你脫下了${I.n}。`); UI.refresh(); }
+  if (I.slot) { if (eqCount(it.id) >= countItem(it.id)) unequip(EQ_SLOTS.find(s => P.eq[s] === it.id)); else equip(it.id); UI.refresh(); return; }
+  if (!(I.sat || I.heal || I.fat || I.buff)) return log(`${I.n}現在用不上。`);
+  // 舊版 useItem：金創藥水加煉藥熟練、烤肉乾糧加烹食熟練
+  const heal = (I.heal || 0) + (it.id === 'pot_hp' ? Math.round(profLv('yao') * 0.3) : 0), food = (I.sat || 0) + (it.id === 'ration' ? Math.round(profLv('peng') * 0.2) : 0), fx = [];
+  if (heal) { P.hp = Math.min(maxHp(), P.hp + heal); fx.push('生命 +' + heal); }
+  if (I.fat) { P.fat = clamp(P.fat + I.fat, 0, 100); fx.push('疲累 ' + (I.fat > 0 ? '+' : '') + I.fat); }
+  if (food) { P.sat = Math.min(100, P.sat + food); fx.push('飽食 +' + food); }
+  if (I.buff === 'shadow') { P.shadow = 90; log('你喝下影行藥水，腳步聲消失了。', 'crime'); }
+  else log(`${I.t === 'food' ? '吃下' : '服下'}${I.n}，${fx.join('、')}。`, 'good');
+  removeItem(idx, 1); endTurn();
 }
 function dropItem(idx) { const it = P.inv[idx]; if (!it) return; S.gitems.push({ x: P.x, y: P.y, id: it.id, n: it.n, z: -1, st: it.st || 0 }); log(`你放下了${ITEMS[it.id].n}。`); removeItem(idx, it.n); UI.refresh(); }
 
@@ -150,23 +155,24 @@ function fleeStep(e) {
 }
 
 /* ---------- 戰鬥 ---------- */
-function statOf(u) {
-  if (u === P) return { atk: 1 + Math.floor(sk('melee') * .8) + (P.weapon ? ITEMS[P.weapon].atk : 0), def: P.armor ? ITEMS[P.armor].def : 0, acc: sk('melee') + 2, eva: sk('evade') };
-  return { atk: 2 + u.lvl, def: Math.floor(u.lvl / 3), acc: u.lvl, eva: Math.floor(u.lvl / 2) };
-}
+function statOf(u) { return { atk: 2 + u.lvl, def: Math.floor(u.lvl / 3), acc: u.lvl, eva: Math.floor(u.lvl / 2) }; }   // 鎮民、動物、怪；玩家的攻防在 char.js
 function attack(a, d) {
-  const A = statOf(a), D = statOf(d), an = a === P ? '你' : eName(a), dn = d === P ? '你' : eName(d);
+  const an = a === P ? '你' : eName(a), dn = d === P ? '你' : eName(d), lv = (a === P ? d : a).lvl;
   UI.bump(a, d.x - a.x, d.y - a.y);
   const asleep = d !== P && d.st === 's';
-  const hit = asleep ? 100 : clamp(80 + (A.acc - D.eva) * 4, 25, 96);
-  if (rnd() * 100 >= hit) { UI.float(d.x, d.y, '閃開', '#cfd8dc'); if (d === P) gainSkill('evade', 2); if (a === P || d === P) log(`${an}的攻擊被${dn}躲開了。`); return 0; }
-  let dmg = Math.max(1, Math.round(A.atk * (.6 + rnd() * .6)) - D.def), crit = rnd() < .08;
-  if (crit) dmg = Math.round(dmg * 1.8); if (asleep) dmg *= 2;
+  // 玩家出手看舊版 hitChance、挨打看 dodgeChance；旁人之間照原本的命中算法
+  const hit = asleep ? 1 : a === P ? hitChance() : d === P ? 1 - dodgeChance() : clamp(80 + (statOf(a).acc - statOf(d).eva) * 4, 25, 96) / 100;
+  if (d === P) gainProf('shan', 2, lv);
+  if (rnd() >= hit) { UI.float(d.x, d.y, '閃開', '#cfd8dc'); if (a === P) gainProf(weaponType(), 1, lv); if (a === P || d === P) log(`${an}的攻擊被${dn}躲開了。`); return 0; }
+  const crit = rnd() < .08; let dmg;
+  if (a === P) { const [lo, hi] = weaponDmg(); dmg = ri(lo, hi) * (crit ? 1.6 : 1) - statOf(d).def / 2; }   // 舊版 strike：減敵方護甲一半
+  else { dmg = statOf(a).atk * (.6 + rnd() * .6) * (crit ? 1.8 : 1); dmg = d === P ? dmg * HURT_SCALE * hurtMult() : dmg - statOf(d).def; }
+  dmg = Math.max(1, Math.round(dmg)); if (asleep) dmg *= 2;
   d.hp -= dmg; UI.float(d.x, d.y, '-' + dmg, d === P ? '#ff7a6b' : '#fff1b0'); UI.flash(d);
-  if (a === P) gainSkill('melee', 2);
-  if (d === P) { gainSkill('evade', 1); UI.stopAuto(); }
+  if (a === P) gainProf(weaponType(), 3, lv);
+  if (d === P) { gainHurt(lv); UI.stopAuto(); }
   if (a === P || d === P || a.follow || d.follow) log(`${an}${asleep ? '偷襲' : crit ? '重擊' : '擊中'}了${dn},造成 ${dmg} 點傷害。`, d === P ? 'bad' : '');
-  if (d.hp <= 0) { if (d === P) playerDie(an); else killEnt(d, a); }
+  if (d.hp <= 0) { if (d === P) playerDie(an); else { if (a === P) gainProf(weaponType(), 4, lv); killEnt(d, a); } }
   return dmg;
 }
 function killEnt(e, by) {
@@ -179,10 +185,8 @@ function killEnt(e, by) {
   log(`${eName(e)}倒下了。`, mine ? 'good' : 'bad');
   if (!mine) return;
   S.stats.kills++;
-  if (e.k === 'mon') {
-    gainExp(MONSTERS[e.mon].exp);
-  } else if (e.k === 'npc') { gainExp(5 + e.lvl * 4); if (!wasFollow) crime('murder', { dead: e }); }
-  else { crime('animal', {}); }
+  if (e.k === 'npc') { if (!wasFollow) crime('murder', { dead: e }); }
+  else if (e.k === 'ani') crime('animal', {});
 }
 function provoke(e) {
   const d = DEF[e.def]; if (e.st === 's') { e.st = 'n'; e.awake = S.t + 240; }
@@ -204,7 +208,7 @@ function clearWanted() { P.wanted = 0; P.bounty = 0; P.resist = 0; S.arrest = nu
 function confiscate() {
   let n = 0; const c = S.cont[EVID_KEY];
   for (let i = P.inv.length - 1; i >= 0; i--) { const it = P.inv[i]; if (it.st) { n += it.n; const f = c.items.find(x => x.id === it.id && x.st); if (f) f.n += it.n; else c.items.push({ id: it.id, n: it.n, st: 1 }); P.inv.splice(i, 1); } }
-  if (P.weapon && !countItem(P.weapon)) P.weapon = null; if (P.armor && !countItem(P.armor)) P.armor = null;
+  fixEq();
   if (n) log(`守衛沒收了你身上的 ${n} 件贓物,鎖進了鎮衙的證物箱。`, 'bad');
 }
 function revive() {
@@ -349,7 +353,7 @@ function useBed(k) {
 function sleepUntilMorning() {
   const h = hour(); let mins = (h >= 18 || h < 6) ? ((24 + 6 - h) % 24) * 60 - (S.t % 60) : 480; if (mins <= 0) mins = 480;
   P._away = 1; passTime(mins, { sleep: 1, safe: 1 }); P._away = 0;
-  P.hp = maxHp(); unstick(); log('你睡了個好覺,體力完全恢復了。', 'good'); save(); UI.refresh();
+  P.hp = maxHp(); P.fat = 0; unstick(); log('你睡了個好覺，生命回滿，疲累也消了。', 'good'); save(); UI.refresh();
 }
 function interactObj(x, y) {
   const k = K(x, y), o = OB[k];
@@ -397,14 +401,15 @@ function tryMove(dx, dy, atk) {
     interactObj(nx, ny); return false;
   }
   moveEnt(P, nx, ny);
+  const lt = loadTier(); if (lt) gainProf('fuz', (lt === 1 ? 4 : 6) * STEP_H);   // 舊版：背重趕路每小時 4／6
   const here = S.gitems.filter(g => g.x === nx && g.y === ny);
   if (here.length) log(`地上有${here.map(g => g.id === 'gold' ? g.n + ' 兩銀子' : ITEMS[g.id].n).join('、')}${here.some(g => g.z >= 0) ? '(別人的東西)' : ''}。`);
-  endTurn(); return true;
+  endTurn(stepMins()); return true;
 }
 function waitTurn() { if (S.over || S.arrest) return; endTurn(); }
 function rest() {
   if (S.over || S.arrest) return; if (dangerNear()) return log('附近有敵人,沒辦法休息。', 'bad');
-  log('你坐下來休息了一會兒。'); if (passTime(60, {})) P.hp = Math.min(maxHp(), P.hp + 4); UI.refresh();
+  log('你坐下來休息了一會兒。'); if (passTime(60, {})) { P.hp = Math.min(maxHp(), P.hp + 4); P.fat = Math.max(0, P.fat - 10); } UI.refresh();   // 疲累照舊版茶攤歇腳：每小時 −10
 }
 function dangerNear() { for (const e of S.ents) if (!e.dead && isHostile(e) && mdist(e, P) <= 6 && los(e.x, e.y, P.x, P.y)) return true; return false; }
 function endTurn(mins) { passTime(mins || 2, {}); }
@@ -424,9 +429,7 @@ function passTime(mins, o) {
   UI.refresh(); return ok;
 }
 function tickPlayer(o) {
-  if (S.t % 16 === 0) P.sat = Math.max(0, P.sat - (o.sleep ? .5 : 1));
-  if (P.sat <= 0) { if (S.t % 10 === 0) { P.hp--; if (S.t % 60 === 0) log('你餓得頭昏眼花。快找點東西吃!', 'bad'); if (P.hp <= 0) playerDie('飢餓'); } }
-  else if (P.hp < maxHp() && S.t % (o.sleep ? 6 : 30) === 0 && P.sat > 20) P.hp++;
+  tickBody(o);
   if (P.shadow > 0) { P.shadow--; if (P.shadow === 0) log('影行藥水的效果消失了。'); }
 }
 function dawn() {

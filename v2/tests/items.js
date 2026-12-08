@@ -14,10 +14,10 @@ const { chromium } = require('playwright');
     for (const id of [...Object.keys(D.ITEMS), ...Object.keys(D.BASES)]) ok(ITEMS[id], '缺 ' + id);
     for (const [id, I] of Object.entries(ITEMS)) {
       ok(typeof I.n === 'string' && I.n && TYPE_NAME[I.t] && I.v >= 0 && I.w >= 0 && I.ic, '欄位不全 ' + id);
-      if (I.t === 'weapon') ok(I.atk > 0, '武器沒攻 ' + id);
-      if (I.t === 'armor') ok(I.def > 0, '防具沒防 ' + id);
+      if (I.t === 'weapon') ok(I.dmg && I.dmg[0] > 0 && I.slot, '武器沒傷害 ' + id);
+      if (I.t === 'armor') ok(I.armor > 0 && I.slot, '防具沒護甲 ' + id);
     }
-    ok(ITEMS.pot_hp.heal === 30 && ITEMS.bread.sat === 20 && ITEMS.saber.atk === 7, '轉換數值不對');
+    ok(ITEMS.pot_hp.heal === 30 && ITEMS.bread.sat === 20 && ITEMS.saber.dmg[0] === 7, '轉換數值不對');
     // 店：舊版建築代號、貨表非空、貨都查得到
     for (const id of ['hy_market', 'hy_apoth', 'hy_smith', 'hy_leather', 'hy_inn', 'fence']) {
       ok(SHOPS[id] && SHOPS[id].stock.length, '店空 ' + id);

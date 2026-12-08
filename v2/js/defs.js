@@ -1,5 +1,5 @@
 'use strict';
-/* 常數、物件定義、技能表 */
+/* 常數、物件定義 */
 const G = { GRASS: 0, PATH: 1, COBBLE: 2, WATER: 3, WOOD: 4, STONE: 5, FIELD: 6, BRIDGE: 7, CARPET: 8, SAND: 9, DGRASS: 10 };
 const O = {
   NONE: 0, WALL_H: 1, WALL_S: 2, WALL_T: 3, WALL_R: 4, DOOR: 5, WIN_H: 6, WIN_S: 7, TREE: 8, PINE: 9, BUSH: 10,
@@ -39,13 +39,6 @@ const ODEF = [];
   d(O.SCARECROW, '稻草人', 1, 0, 0, '稻草人盯著你看。至少感覺上是這樣。');
   d(O.MUSHROOM, '蘑菇', 0, 0); d(O.CANDLE, '燭台', 1, 0, 3); d(O.BERRY, '野莓叢', 1, 0);
 })();
-
-const SKILLS = {
-  melee: ['格鬥', '近身攻擊的命中與傷害'], evade: ['閃避', '躲開敵人的攻擊'],
-  pick: ['扒竊', '從別人身上摸走東西'], stealth: ['隱密', '行竊時不被目擊'],
-  lock: ['開鎖', '撬開上鎖的門與箱子'], barter: ['交涉', '買賣價格與賄賂'],
-  gather: ['採集', '採得更多藥草與作物']
-};
 
 const SKIN = ['#f3c9a5', '#e0a67e', '#b97a56', '#f7dcc4'];
 

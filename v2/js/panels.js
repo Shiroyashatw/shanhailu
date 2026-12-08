@@ -4,14 +4,15 @@
 function setBar(id, f, txt) { const el = $(id); el.querySelector('b').style.width = clamp(f * 100, 0, 100) + '%'; el.querySelector('.n').textContent = txt; }
 function refreshHUD() {
   if (!S) return;
-  $('s-lv').textContent = 'Lv.' + P.lvl;
-  setBar('b-hp', P.hp / maxHp(), `${Math.max(0, P.hp)}/${maxHp()}`); setBar('b-sat', P.sat / 100, Math.round(P.sat) + '%'); setBar('b-exp', P.exp / expNeed(), `${P.exp}/${expNeed()}`);
+  $('s-name').textContent = P.name; $('s-org').textContent = SHL_DATA.ORIGINS[0].name;
+  setBar('b-hp', P.hp / maxHp(), `${Math.max(0, Math.ceil(P.hp))}/${maxHp()}`); setBar('b-sat', P.sat / 100, Math.round(P.sat)); setBar('b-fat', P.fat / 100, Math.round(P.fat));
   $('s-gold').textContent = P.gold; $('s-karma').textContent = karmaName(P.karma);
   let tags = '';
   if (P.wanted) tags += `<span class="tag wanted">通緝 ${P.bounty}</span>`;
   if (P.stance) tags += '<span class="tag stance">動武中</span>';
   if (P.shadow > 0) tags += '<span class="tag shadow">影行</span>';
-  if (P.sat <= 15) tags += '<span class="tag stance">飢餓</span>';
+  for (const [k, v] of [['food', P.sat], ['fat', P.fat]]) { const g = stageOf(k, v); if (g.color) tags += `<span class="tag" style="color:${STAGE_C[g.color]}">${g.name}</span>`; }
+  if (loadTier() >= 2) tags += `<span class="tag" style="color:${LOAD_C[loadTier()]}">${LOAD_NAME[loadTier()]}</span>`;
   for (const e of S.ents) if (e.follow && !e.dead) tags += `<span class="tag pal">${esc(eName(e))}</span>`;
   $('tags').innerHTML = tags;
   const D = SHL_DATA, TS = D.TIME_STR, t = S.t, y = TM.yearOf(t);
@@ -59,7 +60,7 @@ function itemRow(it, right, act, arg, extra) {
   return `<button class="it" type="button" data-act="${act}" data-arg="${arg}"><img src="${itemIconURL(it.id)}" alt=""><span>${I.n}${it.st ? '<span class="st">贓物</span>' : ''}${extra || ''}</span><span class="q">${it.n > 1 ? '×' + it.n : ''}</span><span class="p">${right || ''}</span></button>`;
 }
 // whoHTML、interactPanel、tradePanel、giftPanel 在 panel_talk.js
-function itemInfo(I) { const a = []; if (I.atk) a.push('攻擊 +' + I.atk); if (I.def) a.push('防禦 +' + I.def); if (I.sat) a.push('飽食 +' + I.sat); if (I.heal) a.push('體力 +' + I.heal); if (I.buff) a.push('行竊更不易被發現'); if (I.v) a.push('價值 ' + I.v); return a.join(' · '); }
+function itemInfo(I) { const a = []; if (I.dmg) a.push('傷害 ' + I.dmg.join('–')); if (I.armor) a.push('護甲 +' + I.armor); if (I.cap) a.push('負重 +' + I.cap); if (I.sat) a.push('飽食 +' + I.sat); if (I.heal) a.push('生命 +' + I.heal); if (I.fat) a.push('疲累 ' + (I.fat > 0 ? '+' : '') + I.fat); if (I.buff) a.push('行竊更不易被發現'); if (I.v) a.push('價值 ' + I.v); return a.join(' · '); }
 function stealPanel(e) {
   openPanel({ live: 1, e, msg: '',
     render() {
@@ -118,32 +119,12 @@ UI.death = () => {
     on: { up() { closePanel(); revive(); UI.log(); } } });
 };
 
-/* ---------- 背包、角色 ---------- */
-function invPanel() {
-  openPanel({ live: 1,
-    render() {
-      const st = statOf(P);
-      const rows = P.inv.map((it, i) => {
-        const I = ITEMS[it.id], eq = P.weapon === it.id || P.armor === it.id, use = I.t === 'food' ? '吃' : I.t === 'potion' ? '喝' : I.t === 'weapon' || I.t === 'armor' ? (eq ? '卸下' : '裝備') : '';
-        return `<div class="it"><img src="${itemIconURL(it.id)}" alt=""><span>${I.n}${it.st ? '<span class="st">贓物</span>' : ''}${eq ? '<span class="eq">裝備中</span>' : ''}<br><small class="note">${TYPE_NAME[I.t]} · ${itemInfo(I)}</small></span><span class="q">${it.n > 1 ? '×' + it.n : ''}</span><span>${use ? `<button class="mini" type="button" data-act="use" data-arg="${i}">${use}</button> ` : ''}<button class="mini" type="button" data-act="drop" data-arg="${i}">放下</button></span></div>`;
-      }).join('');
-      return { title: `背包<small>銀兩 ${P.gold}</small>`, body: `<div class="stats"><div><span>武器</span>${P.weapon ? ITEMS[P.weapon].n : '空手'}</div><div><span>防具</span>${P.armor ? ITEMS[P.armor].n : '便服'}</div><div><span>攻擊力</span>${st.atk}</div><div><span>防禦力</span>${st.def}</div></div><div class="list">${rows || '<div class="empty">空空如也。</div>'}</div><p class="note">標著「贓物」的東西正當商人不收;被捕時會被沒收。</p>` };
-    },
-    on: { use(i) { useItem(+i); }, drop(i) { dropItem(+i); } } });
-}
-function charPanel() {
-  openPanel({
-    render() {
-      const st = statOf(P), sks = Object.keys(SKILLS).map(k => { const s = P.skills[k], need = 12 + s.l * 10; return `<div class="skill"><b>${SKILLS[k][0]}</b><span>Lv.${s.l}</span><i><b style="width:${s.x / need * 100}%"></b></i><small>${SKILLS[k][1]}</small></div>`; }).join('');
-      return { title: `旅人<small>Lv.${P.lvl}</small>`, body: `<div class="stats"><div><span>體力</span>${Math.max(0, P.hp)}/${maxHp()}</div><div><span>攻擊 / 防禦</span>${st.atk} / ${st.def}</div><div><span>名聲</span>${karmaName(P.karma)}(${P.karma})</div><div><span>懸賞金</span>${P.bounty}</div><div><span>偷得財物</span>${S.stats.stolen} G</div><div><span>被目擊</span>${S.stats.caught} 次</div><div><span>擊倒</span>${S.stats.kills}</div></div><div class="sec">技能(越用越熟練)</div>${sks}<p class="note">名聲低於「可疑」時商人會拒絕交易;到了「惡名昭彰」,守衛見到你就會動手。奉獻、施捨可以挽回名聲。</p>` };
-    }, on: {} });
-}
 function helpPanel(first) {
   openPanel({ sure: 0,
     render() {
       return { title: first ? '歡迎' : '說明', body: `<div class="title-art">山海錄<small>第二版 · ${TOWN_NAME}</small></div>
 <p class="lead">你是剛到鎮上的旅人。這裡的每個人都有自己的作息、錢包和脾氣。要幫忙跑腿賺錢,還是趁夜摸進別人家,都由你決定。只是別被看見。</p>
-<div class="keys"><kbd>WASD / 方向鍵</kbd><span>移動。撞向居民是交談,撞向門、箱子、告示板是使用</span><kbd>滑鼠 / 觸控</kbd><span>點地面自動走過去,點相鄰的人或物件與之互動</span><kbd>Shift + 方向</kbd><span>直接攻擊那個方向的對象</span><kbd>G</kbd><span>撿起腳下的東西、採集藥草與作物</span><kbd>空白鍵 / R</kbd><span>等待一回合 / 休息一小時</span><kbd>I · C</kbd><span>背包 · 角色</span><kbd>F</kbd><span>切換「動武」:開啟後撞到誰就打誰</span><kbd>滾輪</kbd><span>縮放畫面</span></div>
+<div class="keys"><kbd>WASD / 方向鍵</kbd><span>移動。撞向居民是交談,撞向門、箱子、告示板是使用</span><kbd>滑鼠 / 觸控</kbd><span>點地面自動走過去,點相鄰的人或物件與之互動</span><kbd>Shift + 方向</kbd><span>直接攻擊那個方向的對象</span><kbd>G</kbd><span>撿起腳下的東西、採集藥草與作物</span><kbd>空白鍵 / R</kbd><span>等待一回合 / 休息一小時</span><kbd>I · C</kbd><span>行囊 · 角色</span><kbd>F</kbd><span>切換「動武」:開啟後撞到誰就打誰</span><kbd>滾輪</kbd><span>縮放畫面</span></div>
 <p class="note">扒竊、撬鎖、拿走別人的東西時,只要有醒著的人看得到你就可能被舉報。夜裡大家睡著、門會上鎖;關上的門能擋住視線。被通緝後可以繳罰金、坐牢、賄賂或拒捕。</p>
 <div class="opts two">${optHTML({ act: 'close', label: first ? '開始冒險' : '繼續' })}${optHTML({ act: 'reset', label: this.sure ? '確定刪除進度並重來?' : '重新開始', cls: 'danger' })}</div>` };
     },

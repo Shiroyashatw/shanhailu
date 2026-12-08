@@ -1,6 +1,6 @@
 'use strict';
 /* 物品與店鋪貨表：載入時由舊版 SHL_DATA（ITEMS、BASES、PRICES、BUILDINGS）轉出，欄位照第二版程式用的形狀
- * n 名稱、t 類別、v 價值、w 重量、sat 飽食、heal 回體力、atk 攻、def 防、gift 送禮好感、ic 圖示代號（SHL_ICONS 或本檔 ICONS） */
+ * n 名稱、t 類別、v 價值、w 重量、sat 飽食、heal 回生命、fat 疲累、裝備欄位見下、gift 送禮好感、ic 圖示代號（SHL_ICONS 或本檔 ICONS） */
 const ITEMS = (() => {
   const D = SHL_DATA, out = {};
   // 基本價：灰窯鎮行情，沒有就取任一家店的標價
@@ -12,12 +12,13 @@ const ITEMS = (() => {
     out[id] = { n: I.name, t, v: price(id, I.val), w: I.wt, ic: I.ic || id };
     if (u.food) out[id].sat = u.food;
     if (u.hp) out[id].heal = u.hp;
+    if (u.fat) out[id].fat = u.fat;
   }
   for (const [id, B] of Object.entries(D.BASES)) {
-    // shortcut: 攻取傷害下限、防取護甲三分之一，只為接上現有單一武器／防具欄；V2-D 照舊版十格裝備重做
     const it = out[id] = { n: B.name, t: B.dmg ? 'weapon' : B.armor ? 'armor' : B.slot === 'ring' || B.slot === 'amulet' ? 'valuable' : 'gear', v: price(id, B.val), w: B.wt, ic: B.ic };
-    if (B.dmg) it.atk = B.dmg[0];
-    if (B.armor && !B.dmg) it.def = Math.max(1, Math.round(B.armor / 3));
+    // 裝備照舊版十格：slot 部位、dmg 傷害範圍、armor 護甲、wtype 武器類別、ac 輕重甲、shield 盾、cap 加負重、req 素質門檻、two 雙手
+    for (const k of ['slot', 'dmg', 'armor', 'wtype', 'ac', 'shield', 'cap', 'req']) if (B[k] !== undefined) it[k] = B[k];
+    if (B.twoHanded) it.two = 1;
     if (it.t === 'valuable') it.gift = 8;
   }
   // 第二版自有物品（舊資料沒有，現有玩法要用）

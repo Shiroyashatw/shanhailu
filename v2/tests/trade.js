@@ -56,7 +56,7 @@ const path = require('path');
     const pb = buyPrice(smith, 'buckler'); g = P.gold;
     document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter', bubbles: true }));
     ok(P.gold === g - pb && countItem('buckler') === 1, 'Enter 沒買到');
-    ok(panelEl.querySelector('.deal').textContent.includes('議價 0'), '說明條沒寫議價');
+    ok(panelEl.querySelector('.deal').textContent.includes('議價 ' + profLv('yi')), '說明條沒寫議價');
     ok(panelEl.querySelector('.it.hit') && panelEl.querySelector('b.bump'), '成交沒閃');
     closePanel();
     // 下手…：犯罪選項收在最後，點開才有扒竊、動手

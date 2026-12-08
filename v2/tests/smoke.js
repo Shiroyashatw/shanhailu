@@ -48,7 +48,7 @@ const { chromium } = require('playwright');
       else if (r < .97) { invPanel(); } else if (r < .98) interactObj(81, 19); else charPanel();
       stats.turns++;
     }
-    stats.acts = acts; stats.day = day(); stats.karma = P.karma; stats.lvl = P.lvl; stats.skills = Object.fromEntries(Object.entries(P.skills).map(([k, v]) => [k, v.l])); stats.stolen = S.stats.stolen; stats.caught = S.stats.caught; stats.kills = S.stats.kills; stats.dead = S.ents.filter(e => e.dead).length; stats.saveLen = serialize().length;
+    stats.acts = acts; stats.day = day(); stats.karma = P.karma; stats.attr = P.attr; stats.prof = Object.fromEntries(Object.entries(P.prof).filter(([k, v]) => v.lv).map(([k, v]) => [k, v.lv])); stats.stolen = S.stats.stolen; stats.caught = S.stats.caught; stats.kills = S.stats.kills; stats.dead = S.ents.filter(e => e.dead).length; stats.saveLen = serialize().length;
     const ok = loadState(serialize()); stats.reload = ok;
     return stats;
   });
