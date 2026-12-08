@@ -34,14 +34,14 @@ const gkFake = (it) => !!it && it.lk === -2;
 const gkOwn = (it) => !it.st && !gkFake(it) && ((P.made || {})[it.id] || 0) > 0;   // 自己煉的（guild.js P.made）
 const gkArm = (it) => !it.st && (it.lk === 1 || it.lk === -1) && !!ITEMS[it.id].wtype;   // 自己打的兵器（洪爐會的人打的才有落款欄位）
 const gkSmith = (it) => Math.floor(ITEMS[it.id].v * gradeMult(it) * 0.6);   // 鐵鋪收購價（裝備六成）
-const gkHs = () => (blk().deals || 0) + gkX().hs;   // shortcut: 第二版沒有黑水聲望，用收贓成交＋牙郎成交的次數頂著；有了黑水聲望就換
+const gkHs = () => (typeof hsRep === 'function' ? hsRep() : (blk().deals || 0) + gkX().hs);   // 黑水聲望（V2-GA evil_hs.js）
 const gkBanned = (f) => { const g = P.guild && P.guild[f]; return !!(g && g.xn && g.rank < 0 && day() - g.xd < GDK.BAN_DAYS); };
 
 /* ---------- 黑買主（鬼市牙郎、黑攤攤主、鬥坑坑主）：一條一條，每條照舊版的價、每日上限、善惡、哪個行會的眼線 ---------- */
 const GKL = {
   ya: { who: 'gs_ya', n: '暗藥', ic: 'r_mh', price: { r_mh: 34, r_ruanjin: 20, r_dc: 60 }, cap: 4, deed: 'fence_sell', f: 'xuanhu', eye: GDK.RULE_P, evil: '輕惡', say: '「蒙汗、軟筋、斷腸，有多少收多少——一天四份。」' },
   yh: { who: 'gs_ya', n: '牙行', ic: 'r_mh', price: { r_mh: 48 }, cap: 2, deed: 'supply_renlu', f: 'xuanhu', eye: GDK.RULE_P, evil: '重惡', say: '「牙行要蒙汗藥，價錢好。拿去做什麼，你別問。」',
-    need: () => gkHs() < GDK.hs ? `黑水的門路還不夠（成交 ${gkHs()}/${GDK.hs}）` : '' },
+    need: () => gkHs() < GDK.hs ? `黑水聲望不夠（${gkHs()}/${GDK.hs}）` : '' },
   jh: { who: 'gs_ya', n: '寄魂鋪', ic: 'r_dc', price: { r_dc: 84 }, cap: 2, deed: 'supply_kill', f: 'xuanhu', eye: GDK.RULE_P, evil: '重惡', say: '「寄魂鋪的人只要斷腸散。我替你送過去。」' },
   core: { who: 'gs_ya', n: '內丹', ic: 'beast_core', price: { beast_core: 82 }, cap: 1, deed: 'aid_jiuyou', f: 'shanlie', eye: GDK.RULE_P, rule: 'core', evil: '中惡', say: '「內丹？寄魂鋪出八十二。」' },
   arm: { who: 'gs_ya', n: '不落款的兵器', ic: 'blade_short', take: (it) => gkArm(it) && it.lk < 0, pr: (it) => Math.floor(gkSmith(it) * 1.3), cap: 2, deed: 'fence_sell', evil: '輕惡', say: '「沒打印的刀，誰也查不到。」' },

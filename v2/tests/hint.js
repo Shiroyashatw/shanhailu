@@ -52,7 +52,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
 
     // 4. 說明面板：八頁、可以切；歡迎只有一頁和「開始冒險」
     helpPanel(); out.tabs = [...panelEl.querySelectorAll('.tab')].map(t => t.textContent);
-    ok(out.tabs.join() === '基本操作,生活,野外,戰鬥與技能欄,暗的一面,古窯,盜墓,祭窟,南荒,製作與術,紅霧與侵蝕,行會與節慶,行會的活,官道與乘黃車,渡陰關的日子,骰坊與鬥坑,勢力與城況,破曉營與從軍,門派', '說明分頁不對：' + out.tabs);
+    ok(out.tabs.join() === '基本操作,生活,野外,戰鬥與技能欄,暗的一面,古窯,盜墓,祭窟,南荒,製作與術,紅霧與侵蝕,行會與節慶,行會的活,官道與乘黃車,渡陰關的日子,骰坊與鬥坑,勢力與城況,破曉營與從軍,門派,黑水盟', '說明分頁不對：' + out.tabs);
     PANEL.key('ArrowRight'); ok(panelEl.querySelector('.tab.on').textContent === '生活', '方向鍵沒換頁'); closePanel();
     helpPanel(true); ok(!panelEl.querySelector('.tab') && [...panelEl.querySelectorAll('.opt')].map(b => b.textContent).join() === '1開始冒險', '歡迎面板不對'); closePanel();
     return { fail, out };
@@ -60,7 +60,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
   // 1280×800 每一頁都不用捲
   const scroll = [];
   await p.evaluate(() => helpPanel());
-  for (let i = 0; i < 19; i++) { await p.click(`#panel .tab[data-arg="${i}"]`); const s = await p.evaluate(() => { const b = panelEl.querySelector('.body'); return [b.scrollHeight, b.clientHeight]; }); if (s[0] > s[1] + 1) scroll.push(i + ':' + s); }
+  for (let i = 0; i < 20; i++) { await p.click(`#panel .tab[data-arg="${i}"]`); const s = await p.evaluate(() => { const b = panelEl.querySelector('.body'); return [b.scrollHeight, b.clientHeight]; }); if (s[0] > s[1] + 1) scroll.push(i + ':' + s); }
   await p.evaluate(() => { closePanel(); helpPanel(true); }); { const s = await p.evaluate(() => { const b = panelEl.querySelector('.body'); return [b.scrollHeight, b.clientHeight]; }); if (s[0] > s[1] + 1) scroll.push('歡迎:' + s); }
   if (scroll.length) r.fail.push('說明頁要捲：' + scroll.join(' '));
   console.log(JSON.stringify(r.out));

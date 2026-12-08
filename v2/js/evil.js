@@ -112,7 +112,7 @@ function evOut(town, by) {
   const s = evS(); if (!town || s.outed[town]) return;
   s.outed[town] = day(); favorAdd(EVD.OUTED.favor, '身分曝光', town);
   log(`${TW_NAME[town] || town}的人都知道你是道上的人了。`, 'bad');
-  if (by) { markOn(by, 'warn', 4000); say(by, '「就是他！跟斷路幫一夥的！」'); }
+  if (by) { markOn(by, 'warn', 4000); say(by, `「就是他！跟${(EVIL[s.in] || EVIL.qq).short}一夥的！」`); }
 }
 // ① 進城盤查（black.js blackTick 之後；每鎮每天第一次進城擲一次）
 function evGateP() { const P0 = LAW.P_DETECT; return clamp(P0.a + P0.kO * HY.O + P0.kG * HY.Gnom, P0.lo, P0.hi) * EVD.MARK_GATE.mult; }

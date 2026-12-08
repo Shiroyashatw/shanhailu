@@ -199,7 +199,7 @@ const SHOT = '/tmp/v2fc'; fs.mkdirSync(SHOT, { recursive: true });
     for (let i = 0; i < 5; i++) gkDeal(ya, 'ya', P.inv.findIndex(x => x.id === 'r_mh'));
     ok(P.gold - g0 === 34 * 4 && countItem('r_mh') === 2, '暗藥不是一天四份 34 兩 ' + (P.gold - g0));
     gkX().hs = 0; blk().deals = 0; ok(GKL.yh.need() && !gkDeal(ya, 'yh', P.inv.findIndex(x => x.id === 'r_mh')), '沒有黑水門路也能賣牙行');
-    gkX().hs = 10; const g1 = P.gold; ok(gkDeal(ya, 'yh', P.inv.findIndex(x => x.id === 'r_mh')) && P.gold - g1 === 48, '牙行的價不對');
+    gkX().hs = 10; hsS().rep = 10; const g1 = P.gold; ok(gkDeal(ya, 'yh', P.inv.findIndex(x => x.id === 'r_mh')) && P.gold - g1 === 48, '牙行的價不對');
     addItem('ore_cu', 2, 'si'); const g2 = P.gold; gkDeal(ya, 'si', P.inv.findIndex(x => x.st === 'si'));
     ok(P.gold - g2 === Math.floor(SHL_DATA.PRICES.duyin.ore_cu * 1.3), '私礦的價不對 ' + (P.gold - g2));
     addItem('beast_core', 1); window.GD_FORCE = { eye: true }; const g3 = P.gold; gkDeal(ya, 'core', P.inv.findIndex(x => x.id === 'beast_core'));
