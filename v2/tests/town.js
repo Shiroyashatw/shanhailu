@@ -1,6 +1,46 @@
 // V2-B 灰窯鎮地圖與鎮民的檢查:node v2/tests/town.js
 const { chromium } = require('playwright');
 const assert = require('assert');
+// V2-UC 動線量測（在頁面裡跑）：夾道＝左右擋住、前後通的格子（死角凹處不算）；門前外門 3×2、內門兩側；
+// 要互動的東西身邊要有走得到的格子；鎮民的落腳點不在門口。opts.still：站著不動的人當作障礙再量一次
+const FLOW = (opts) => {
+  opts = opts || {};
+  const W = { k: 'npc' }, still = new Set();   // 居民的身分：門都能過
+  if (opts.still) for (const d of NPCS) for (const s of d.sched) if (!s[3] && inTown(s[1], s[2])) still.add(K(s[1], s[2]));   // 站著不動的人當作障礙
+  const pass = (x, y) => passable(x, y, W) && !still.has(K(x, y)), blk = (x, y) => !pass(x, y);
+  const xy = (k) => [k % MW, (k / MW) | 0], s = (x, y) => x + ',' + y;
+  const seen = new Uint8Array(MW * MH), q = [K(START_POS[0], START_POS[1])]; seen[q[0]] = 1;
+  while (q.length) { const [x, y] = xy(q.pop()); for (const [dx, dy] of DIRS) { const nx = x + dx, ny = y + dy; if (inb(nx, ny) && !seen[K(nx, ny)] && pass(nx, ny)) { seen[K(nx, ny)] = 1; q.push(K(nx, ny)); } } }
+  const reach = (x, y) => inb(x, y) && !!seen[K(x, y)], near = (x, y) => DIRS.some(([dx, dy]) => reach(x + dx, y + dy));
+  const box = opts.box || [TOWN[0] + 1, TOWN[1] + 1, TOWN[2] - 1, TOWN[3] - 1], out = { narrow: [], narrowIn: [], door: [], cut: [], unreach: [], anchor: [], pocket: [] };
+  const run = (x, y, dx, dy) => { let n = 1; for (const sg of [1, -1]) for (let i = 1; i < 3 && pass(x + dx * i * sg, y + dy * i * sg); i++) n++; return n; };
+  for (let y = box[1]; y <= box[3]; y++) for (let x = box[0]; x <= box[2]; x++) {
+    const k = K(x, y); if (OB[k] === O.DOOR) continue;
+    if (pass(x, y) && !reach(x, y)) { out.pocket.push(s(x, y)); continue; }   // 走不到的空地
+    if (!reach(x, y)) continue;
+    const h = blk(x - 1, y) && blk(x + 1, y), v = blk(x, y - 1) && blk(x, y + 1), one = (h && !v && pass(x, y - 1) && pass(x, y + 1)) || (v && !h && pass(x - 1, y) && pass(x + 1, y));   // 兩邊擋住、前後通：夾道（死角的凹處不算）
+    if (one) (BIN[k] < 0 ? out.narrow : out.narrowIn).push(s(x, y));
+    else if (BIN[k] < 0 && Math.min(run(x, y, 1, 0), run(x, y, 0, 1)) < 3) out.cut.push(s(x, y));   // 兩格寬：只列出來
+  }
+  // 門前：外門 3×2、內門兩側各一格
+  for (const k in DOORS) {
+    const [x, y] = xy(+k), d = DOORS[k]; if (!inb(x, y) || x < box[0] || x > box[2] || y < box[1] || y > box[3]) continue;
+    const cells = d.inner ? [[x, y - 1], [x, y + 1]] : [[x - 1, y + 1], [x, y + 1], [x + 1, y + 1], [x - 1, y + 2], [x, y + 2], [x + 1, y + 2]];
+    const bad = cells.filter(([a, b]) => !pass(a, b)); if (bad.length) out.door.push(BLD[d.b].id + '@' + s(x, y) + ' 擋:' + bad.map(([a, b]) => ODEF[OB[K(a, b)]].n || '人').join('/'));
+    if (!reach(x, y + 1) || !reach(x, y - 1)) out.unreach.push('門 ' + BLD[d.b].id + '@' + s(x, y));
+  }
+  // 要走得到的東西
+  const NEED = [O.COUNTER, O.BED, O.CHEST, O.CABINET, O.ANVIL, O.FURNACE, O.TABLE, O.HIDERACK, O.VAT, O.ALTAR, O.BOARD, O.WELL, O.MSTALL, O.SIGN];
+  for (let y = box[1]; y <= box[3]; y++) for (let x = box[0]; x <= box[2]; x++) { const o = OB[K(x, y)]; if (NEED.includes(o) && !near(x, y)) out.unreach.push(ODEF[o].n + '@' + s(x, y)); }
+  // 櫃台後面站得到人（店主）
+  for (const d of NPCS) for (const p of [d.pos].concat(d.sched.map(a => [a[1], a[2]]))) {
+    const [x, y] = p; if (x < box[0] || x > box[2] || y < box[1] || y > box[3]) continue;
+    if (!reach(x, y) && !still.has(K(x, y))) out.unreach.push(d.id + '@' + s(x, y));
+    for (const k in DOORS) { const [dx, dy] = xy(+k); if (Math.abs(dx - x) <= 1 && Math.abs(dy - y) <= 2 && !(DOORS[k].inner && Math.abs(dy - y) > 1)) out.anchor.push(d.id + '@' + s(x, y) + ' 門口'); }
+  }
+  out.anchor = [...new Set(out.anchor)];
+  return out;
+};
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1280, height: 800 } });
@@ -52,6 +92,21 @@ const assert = require('assert');
     return out;
   });
   console.log(JSON.stringify(r));
+  // V2-UC 動線：平日、站著不動的人當障礙、廣場與年節的節慶擺設
+  const flows = {};
+  for (const [nm, deco] of [['平日'], ['站人', 0], ['節慶', 'plaza'], ['歲除', 'ny']]) {
+    flows[nm] = await p.evaluate(([FLOW, deco]) => {
+      closePanel(); newGame();
+      if (deco) for (let d = 0; d < 400; d++) { const f = festOf(d * 1440 + 720); if (f && (DECO_OF[f.F.id] || 'plaza') === deco) { S.t = d * 1440 + 720; festSync(); break; } }
+      const r = (0, eval)('(' + FLOW + ')')({ still: deco !== undefined });
+      r.pocketIn = r.pocket.filter(c => { const [x, y] = c.split(',').map(Number); return BIN[K(x, y)] >= 0; });
+      return r;
+    }, [FLOW.toString(), deco]);
+  }
+  for (const [nm, f] of Object.entries(flows)) {
+    console.log(nm, '夾道', f.narrow.length, '屋內夾道', f.narrowIn.length, '兩格寬（只列出）', f.cut.length, '封起來的夾縫', f.pocket.length);
+    for (const k of ['narrow', 'narrowIn', 'door', 'unreach', 'anchor', 'pocketIn']) assert.deepStrictEqual(f[k], [], `${nm} ${k}: ${f[k].join(' ')}`);
+  }
   assert.deepStrictEqual(r.size, [112, 80]);
   assert.ok(r.groundMs < 1000, '地表生成要在一秒內');
   assert.ok(r.blds.every(x => x === 'ok'), r.blds.join());

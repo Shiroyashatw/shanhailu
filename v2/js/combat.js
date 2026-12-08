@@ -237,10 +237,10 @@ function useSlot(i, tgt) {
 // 左上狀態卡的標籤
 function combatTags() {
   let t = '';
-  if (P.bleed > 0) t += `<span class="tag" style="color:var(--danger)">流血 ${P.bleed}</span>`;
-  if (P.poison > 0) t += `<span class="tag" style="color:#9be070">中毒 ${P.poison}</span>`;
-  if (P.shield) t += `<span class="tag" style="color:var(--accent)">護身 ${P.shield.v}</span>`;
-  if (oilOn()) t += `<span class="tag" style="color:#9be070">淬毒 ${P.oil.n}</span>`;
-  if (P.defend) t += '<span class="tag" style="color:#9fc3e8">防禦</span>';
+  if (P.bleed > 0) t += `<span class="tag" style="color:var(--danger)"${tipAt('bleed')}>流血 ${P.bleed}</span>`;
+  if (P.poison > 0) t += `<span class="tag" style="color:#9be070"${tipAt('poison')}>中毒 ${P.poison}</span>`;
+  if (P.shield) t += `<span class="tag" style="color:var(--accent)"${tipAt('shield')}>護身 ${P.shield.v}</span>`;
+  if (oilOn()) t += `<span class="tag" style="color:#9be070"${tipAt('oil')}>淬毒 ${P.oil.n}</span>`;
+  if (P.defend) t += `<span class="tag" style="color:#9fc3e8"${tipAt('defend')}>防禦</span>`;
   return t + magicTags();
 }

@@ -1,0 +1,77 @@
+// V2-UC 小地圖、大地圖、狀態說明卡：node v2/tests/hud.js
+const { chromium } = require('playwright');
+const assert = require('assert');
+(async () => {
+  const b = await chromium.launch();
+  const p = await b.newPage({ viewport: { width: 1280, height: 800 } });
+  const errs = [];
+  p.on('pageerror', e => errs.push(e.message));
+  await p.goto('file://' + require('path').resolve(__dirname, '../index.html'));
+  await p.waitForTimeout(500);
+  await p.evaluate(() => { closePanel(); save = () => {}; newGame(); refreshHUD(); });
+
+  // 1. 小地圖約 136×96；M 開大地圖、再按 M 關；Esc 也關；點小地圖也開
+  const mini = await p.evaluate(() => { const r = $('mini').getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; });
+  assert.deepStrictEqual(mini, [136, 96], '小地圖尺寸 ' + mini);
+  const bigOpen = () => p.evaluate(() => { const im = panelEl.querySelector('img.bigmap'); return !!PANEL && !modal.hidden && !!im && im.naturalWidth >= 400; });
+  await p.keyboard.press('KeyM'); await p.waitForTimeout(100);
+  assert.ok(await bigOpen(), 'M 沒打開大地圖');
+  const labels = await p.evaluate(() => panelEl.textContent);
+  await p.keyboard.press('KeyM'); await p.waitForTimeout(50);
+  assert.ok(await p.evaluate(() => !PANEL), '再按 M 沒關掉');
+  await p.keyboard.press('KeyM'); await p.keyboard.press('Escape'); await p.waitForTimeout(50);
+  assert.ok(await p.evaluate(() => !PANEL), 'Esc 沒關掉');
+  await p.click('#mini'); await p.waitForTimeout(100);
+  assert.ok(await bigOpen(), '點小地圖沒打開大地圖');
+  await p.keyboard.press('Escape');
+
+  // 2. 把每一種狀態都弄出來，狀態卡上每個牌子與數值條移上去都要有說明卡
+  const keys = await p.evaluate(() => {
+    const day0 = (() => { for (let d = 1; d < 400; d++) if (festOf(d * 1440 + 720)) return d; })();
+    S.t = day0 * 1440 + 720; S.tide = { start: day(), end: day() + 1, next: 0 };
+    P.spells = [Object.keys(SP).find(id => SP[id].school === 'zhou')]; P.qi = 3;
+    P.wanted = 2; lawSt().w = 25; P.stance = 1; P.shadow = 20;
+    P.sat = 10; P.fat = 90; P.cold = 50;
+    const heavy = Object.keys(ITEMS).sort((a, c) => (ITEMS[c].w || 0) - (ITEMS[a].w || 0))[0]; P.inv.push({ id: heavy, n: Math.ceil(carryCap() * 1.2 / ITEMS[heavy].w) });
+    const dog = S.ents.find(e => e.def === 'dog'); dog.follow = 1;
+    for (const id of SICK_IDS) sickGive(id, 'cold');
+    P.x = 84; P.y = 50; S.fires = [{ x: 85, y: 50, until: S.t + 120 }];
+    P.bleed = 3; P.poison = 2; P.shield = { v: 6, beats: 3 }; P.defend = 1;
+    const wpn = Object.keys(ITEMS).find(id => ITEMS[id].slot === 'main' && !ITEMS[id].req); P.inv.push({ id: wpn, n: 1 }); P.eq.main = wpn; P.oil = { w: wpn, n: 2 };
+    P.curse = { bk: 50, lend: { v: 5, until: S.t + 90 } }; P.light = S.t + 60;
+    P.lights = { lantern: { until: S.t + 100, add: 1 }, torch: { until: S.t + 50, add: 1 } };
+    refreshHUD();
+    return Array.from(document.querySelectorAll('#status [data-tip], #clock [data-tip]')).map(el => el.dataset.tip);
+  });
+  const need = ['hp', 'qi', 'sat', 'fat', 'wanted', 'stance', 'shadow', 'stage:food', 'stage:fat', 'stage:cold', 'load', 'fire', 'bleed', 'poison', 'shield', 'oil', 'defend', 'bk', 'lend', 'glow', 'light:lantern', 'light:torch', 'fest', 'tide']
+    .concat(['fenghan', 'fuji', 'zhang', 'nong', 're', 'zhoushang'].map(id => 'sick:' + id));
+  for (const k of need) assert.ok(keys.includes(k), '狀態卡上沒有 ' + k + '：' + keys.join(' '));
+  assert.ok(keys.some(k => k.startsWith('pal:')), '沒有同伴的牌子');
+  const tags = await p.evaluate(() => Array.from(document.querySelectorAll('#tags .tag, #clock .fest')).filter(el => !el.dataset.tip).map(el => el.textContent));
+  assert.deepStrictEqual(tags, [], '有牌子沒掛說明');
+  const bad = [];
+  for (const k of keys) {
+    await p.hover(`[data-tip="${k}"]`); await p.waitForTimeout(20);
+    const t = await p.evaluate(() => { const el = $('stip'); return el.style.display !== 'none' ? el.innerText : ''; });
+    if (!t || t.length < 20 || !t.includes('影響') || !t.includes('解除') || /undefined|NaN|\{/.test(t)) bad.push(k + '：' + JSON.stringify(t));
+  }
+  assert.deepStrictEqual(bad, [], '說明卡內容不對');
+  // 吟唱會被遊戲迴圈往下跑（順便清掉防禦），單獨驗
+  await p.evaluate(() => { P._chant = { id: P.spells[0], left: 400, all: 600, qi: 2 }; refreshHUD(); });
+  await p.hover('[data-tip="chant"]');
+  const ch = await p.evaluate(() => $('stip').innerText); assert.ok(ch.includes('吟唱') && ch.includes('解除'), '吟唱沒有說明 ' + ch);
+  await p.evaluate(() => { P._chant = null; P.bleed = 3; refreshHUD(); });
+  // 說明卡跟著狀態走：過一回合數字換了，牌子沒了就收起來
+  await p.hover('[data-tip="bleed"]');
+  const live = await p.evaluate(() => { const a = $('stip').innerText; P.bleed = 1; refreshHUD(); const b2 = $('stip').innerText; P.bleed = 0; refreshHUD(); return [a.includes('還有 3 息'), b2.includes('還有 1 息'), $('stip').style.display === 'none']; });
+  assert.deepStrictEqual(live, [true, true, true], '說明卡沒跟著更新');
+  // 地城裡的照明牌
+  const dark = await p.evaluate(() => { P.x = GY_MOUTH[0]; P.y = GY_MOUTH[1]; P.lights = {}; P.light = 0; dunEnter(); closePanel(); refreshHUD(); return !!document.querySelector('#tags [data-tip="dark"]') && statTip('dark').includes('視野'); });
+  assert.ok(dark, '地城裡沒有照明牌的說明');
+  await p.keyboard.press('KeyM'); await p.waitForTimeout(100);
+  assert.ok(await bigOpen() || await p.evaluate(() => !!panelEl.querySelector('img.bigmap')), '地城裡打不開地圖');
+  console.log(JSON.stringify({ mini, keys: keys.length, labels: labels.slice(0, 60) }));
+  assert.deepStrictEqual(errs, []);
+  console.log('hud ok');
+  await b.close();
+})().catch(e => { console.error(e.message); process.exit(1); });

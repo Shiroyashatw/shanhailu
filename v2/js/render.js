@@ -84,6 +84,27 @@ function drawMini() {
   for (const e of S.ents) { if (e.dead || (dn && !VIS[K(e.x, e.y)])) continue; if (e.k === 'mon') { const m = miniMon(e); if (m) { mctx.fillStyle = m[0]; mctx.fillRect(e.x - (m[1] >> 1), e.y - (m[1] >> 1), m[1], m[1]); } continue; } mctx.fillStyle = e.k === 'mon' || e.st === 'h' ? '#ff5a4a' : e.follow ? '#8fd07f' : e.k === 'ani' ? '#f4f0e6' : DEF[e.def].guard ? '#7fb8ff' : '#f6dc6a'; mctx.fillRect(e.x, e.y, 1, 1); }
   mctx.fillStyle = '#0d141a'; mctx.fillRect(P.x - 1, P.y - 1, 3, 3); mctx.fillStyle = '#fff'; mctx.fillRect(P.x, P.y, 1, 1);
 }
+// 大地圖（V2-UC）：按 M 或點小地圖打開；整張圖放大，標出鎮、各地點、古窯入口與你的位置；地城照小地圖只畫走過的
+function bigMapURL() {
+  const dn = !onWild(), w = MINI_BASE.width, h = MINI_BASE.height, sc = Math.max(1, Math.floor(Math.min(700 / w, 480 / h))), [c, g] = mkc(w * sc, h * sc);
+  g.imageSmoothingEnabled = false; g.drawImage(MINI_BASE, 0, 0, w * sc, h * sc);
+  const label = (t, x, y, size, col) => { g.font = `700 ${size}px "Noto Sans TC", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 3; g.strokeStyle = 'rgba(9,14,18,.9)'; g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y); };
+  const at = (x, y) => [(x + .5) * sc, (y + .5) * sc];
+  if (!dn) {
+    for (const b of BLD) label(b.id.startsWith('hut') ? '棚戶' : b.n, ...at(b.x + (b.w - 1) / 2, b.y + (b.h - 1) / 2), 11, '#efe6cf');
+    label(TOWN_NAME, ...at((TOWN[0] + TOWN[2]) / 2, TOWN[3] + 2), 15, '#f2b441');
+    for (const a of AREAS) if (a[0] !== '亂葬古窯') label(a[0], ...at(a[1], a[2]), 14, '#f2b441');
+    label('亂葬古窯入口', ...at(GY_MOUTH[0], GY_MOUTH[1] + 2), 13, '#f0a04a');
+  }
+  const [px, py] = at(P.x, P.y); g.fillStyle = '#0d141a'; g.fillRect(px - sc, py - sc, sc * 2, sc * 2); g.fillStyle = '#fff'; g.fillRect(px - sc / 2, py - sc / 2, sc, sc);
+  label('你', px, py - sc * 2, 13, '#fff');
+  return c.toDataURL();
+}
+function mapPanel() {
+  openPanel({ render() { return { title: onWild() ? '地圖' : '地圖 <small>只畫走過的地方</small>', cls: 'wide map', body: `<img class="bigmap" src="${bigMapURL()}" alt="地圖"><p class="note">M 或 Esc 關閉。</p>` }; },
+    key(c) { if (c === 'KeyM') { closePanel(); return true; } return false; } });
+}
+mini.addEventListener('click', () => { if (canAct()) mapPanel(); });
 function resize() {
   dpr = window.devicePixelRatio || 1; const w = app.clientWidth || 800, h = app.clientHeight || 600;
   cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);

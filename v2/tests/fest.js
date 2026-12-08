@@ -47,17 +47,17 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     P.x = 83; P.y = 24 + 2; S.t = at(0, 15, 10); frame(); refreshHUD();
     out.date = $('c-date').textContent;
     ok(out.date.includes('十二神祭'), '日期卡沒節名');
-    ok(OB[K(83, 22)] === O.FTABLE && OB[K(86, 27)] === O.FSTALL && LIGHTS.some(L => L.fest), '廣場沒擺設');
+    ok(OB[K(87, 24)] === O.FTABLE && OB[K(86, 27)] === O.FSTALL && LIGHTS.some(L => L.fest), '廣場沒擺設');
     ok(JSON.stringify(festAnchor(DEF.kid_1)) === '[0,83,25,4]' && festAnchor(DEF.np_qian) === null, '鎮民沒聚到廣場或店主離店');
     addItem('incense', 3); const inc0 = countItem('incense'), k0 = P.karma; P.x = 83; P.y = 23;
-    interactObj(83, 22); panelEl.querySelector('[data-act="c"][data-arg="0"]').click();
+    interactObj(87, 24); panelEl.querySelector('[data-act="c"][data-arg="0"]').click();
     ok(countItem('incense') === inc0 - 1 && P.karma > k0 && festSt().did.f12_offer === day(), '上供沒效果');
     out.offer = { incense: countItem('incense'), karma: P.karma };
     interactObj(86, 27); const g0 = P.gold; panelEl.querySelector('[data-act="c"][data-arg="0"]').click();
     ok(P.gold < g0, '祭攤買不到東西'); closePanel();
     // 隔天收掉
     S.t = at(0, 16, 10); frame(); refreshHUD();
-    ok(OB[K(83, 22)] !== O.FTABLE && !LIGHTS.some(L => L.fest) && !$('c-date').textContent.includes('十二神祭'), '隔天擺設沒收');
+    ok(OB[K(87, 24)] !== O.FTABLE && !LIGHTS.some(L => L.fest) && !$('c-date').textContent.includes('十二神祭'), '隔天擺設沒收');
 
     // 窯神祭（冬 5 日）：鐵鋪休市不能買賣；隔天恢復
     S.t = at(3, 5, 10); const sm = keeper('hy_smith'); P.x = sm.x; P.y = sm.y + 1;
@@ -79,7 +79,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     const js = serialize(); loadState(js); ok(tideOn(), '讀檔後獸潮不見了');
     S.t = at(0, 22, 6); dawn(); out.tide.after = beasts(); ok(!tideOn() && out.tide.after === n0 && S.tide.next > day(), '獸潮結束沒恢復');
     S.t = at(1, 15, 10); festSt().did.f12_offer = day(); loadState(serialize()); frame(); refreshHUD();
-    ok(festSt().did.f12_offer === day() && $('c-date').textContent.includes('十二神祭・夏') && OB[K(83, 22)] === O.FTABLE, '讀檔後節慶狀態不對');
+    ok(festSt().did.f12_offer === day() && $('c-date').textContent.includes('十二神祭・夏') && OB[K(87, 24)] === O.FTABLE, '讀檔後節慶狀態不對');
 
     // 7. 在地城裡跨過節慶日與獸潮：出來後狀態正確
     S.t = at(1, 25, 12); S.tide = { next: day() + 1, start: 0, end: 0 }; P.x = GY_MOUTH[0]; P.y = GY_MOUTH[1]; dunEnter(); closePanel();
@@ -88,7 +88,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     gotoMap('wild', GY_MOUTH[0], GY_MOUTH[1] + 1); frame(); refreshHUD();
     out.dun = { tide: S.tide, date: $('c-date').textContent, fork: OB[K(85, 54)] === O.FTABLE };
     ok(S.tide.start >= at(1, 26, 6) / 1440 + 1 && (S.tide.end ? S.tide.next <= S.tide.start : S.tide.next > day()) && beasts() === LAIRS.reduce((a, l) => a + (FOE[l.m].beast ? lairCap(l) : 0), 0) && tideOn() === (S.tide.end > 0), '地城裡錯過的獸潮沒補跑或窩的數量不對');   // 夏 26 日起的每一次都要補跑；最後一次的狀態與窩數一致
-    ok(out.dun.date.includes('山神祭') && out.dun.fork && OB[K(83, 22)] !== O.FTABLE, '出地城後節慶擺設不對');
+    ok(out.dun.date.includes('山神祭') && out.dun.fork && OB[K(87, 24)] !== O.FTABLE, '出地城後節慶擺設不對');
     out.fail = fail; return out;
   });
   console.log(JSON.stringify(r));

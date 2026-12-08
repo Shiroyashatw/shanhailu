@@ -24,11 +24,11 @@ function magicSlotView(s) {
 function magicTags() {
   let t = '';
   const c = P._chant;
-  if (c) { const n = Math.ceil(c.left / CHANT_STEP), all = Math.ceil(c.all / CHANT_STEP); t += `<span class="tag" style="color:#f2d45c" title="吟唱中：挨打可能被打斷，走開就散">吟唱〈${SP[c.id].name}〉${'●'.repeat(all - n)}${'○'.repeat(n)} 還要 ${n} 步</span>`; }
+  if (c) { const n = Math.ceil(c.left / CHANT_STEP), all = Math.ceil(c.all / CHANT_STEP); t += `<span class="tag" style="color:#f2d45c"${tipAt('chant')}>吟唱〈${SP[c.id].name}〉${'●'.repeat(all - n)}${'○'.repeat(n)} 還要 ${n} 步</span>`; }
   const v = Math.round(bkNow());
-  if (v) { const tr = curseTier(); t += `<span class="tag" style="color:${tr >= 2 ? 'var(--danger)' : tr ? '#f0a04b' : 'var(--muted)'}" title="${esc(mtx(MGS.bkTip, { v, m: burstAt(), st: [MGS.bkNone, MGS.bkLight, MGS.bkHeavy][tr] }))}">反噬 ${v}/${burstAt()}</span>`; }
-  if (lendV()) t += `<span class="tag" style="color:#f0a04b">借命 ${lendV()}</span>`;
-  if (P.light > S.t) t += `<span class="tag" style="color:#f2d45c">掌燈 ${Math.ceil((P.light - S.t) / 6) / 10} 時</span>`;
+  if (v) { const tr = curseTier(); t += `<span class="tag" style="color:${tr >= 2 ? 'var(--danger)' : tr ? '#f0a04b' : 'var(--muted)'}"${tipAt('bk')}>反噬 ${v}/${burstAt()}</span>`; }
+  if (lendV()) t += `<span class="tag" style="color:#f0a04b"${tipAt('lend')}>借命 ${lendV()}</span>`;
+  if (P.light > S.t) t += `<span class="tag" style="color:#f2d45c"${tipAt('glow')}>掌燈 ${Math.ceil((P.light - S.t) / 6) / 10} 時</span>`;
   return t;
 }
 

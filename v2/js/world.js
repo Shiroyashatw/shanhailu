@@ -34,10 +34,11 @@ const BLD = [
   { id: 'hy_smith', x: 96, y: 22, w: 11, h: 7, wall: O.WALL_S, floor: G.STONE, doors: [[101, 28, { night: 2 }]], wins: [[98, 28], [104, 28]] },
   { id: 'hy_apoth', x: 62, y: 31, w: 11, h: 8, wall: O.WALL_H, floor: G.WOOD, doors: [[67, 38, { night: 2 }]], wins: [[64, 38], [70, 38]] },
   { id: 'hy_leather', x: 74, y: 32, w: 7, h: 7, wall: O.WALL_H, floor: G.WOOD, doors: [[77, 38, { night: 2 }]], wins: [[75, 38]] },
-  { id: 'hut1', n: '窯工棚戶', x: 87, y: 31, w: 7, h: 5, wall: O.WALL_H, floor: G.WOOD, doors: [[90, 35, { night: 1 }]], wins: [[88, 35]] },
-  { id: 'hut2', n: '窯工棚戶', x: 95, y: 31, w: 7, h: 5, wall: O.WALL_H, floor: G.WOOD, doors: [[98, 35, { night: 1 }]], wins: [[100, 35]] },
-  { id: 'hut3', n: '窯工棚戶', x: 87, y: 37, w: 7, h: 5, wall: O.WALL_H, floor: G.WOOD, doors: [[90, 41, { night: 1 }]], wins: [[92, 41]] },
-  { id: 'hut4', n: '窯工棚戶', x: 95, y: 37, w: 7, h: 5, wall: O.WALL_H, floor: G.WOOD, doors: [[98, 41, { night: 1 }]], wins: [[96, 41]] }
+  // 棚戶背靠背：北排門朝北開向大街、南排往上挪一格，門前留兩排（原本兩排中間只剩一格寬的巷子、南排門口直接頂著木柵）
+  { id: 'hut1', n: '窯工棚戶', x: 87, y: 31, w: 7, h: 5, wall: O.WALL_H, floor: G.WOOD, doors: [[90, 31, { night: 1 }]], wins: [[88, 31]] },
+  { id: 'hut2', n: '窯工棚戶', x: 95, y: 31, w: 7, h: 5, wall: O.WALL_H, floor: G.WOOD, doors: [[98, 31, { night: 1 }]], wins: [[100, 31]] },
+  { id: 'hut3', n: '窯工棚戶', x: 87, y: 36, w: 7, h: 5, wall: O.WALL_H, floor: G.WOOD, doors: [[90, 40, { night: 1 }]], wins: [[92, 40]] },
+  { id: 'hut4', n: '窯工棚戶', x: 95, y: 36, w: 7, h: 5, wall: O.WALL_H, floor: G.WOOD, doors: [[98, 40, { night: 1 }]], wins: [[96, 40]] }
 ];
 BLD.forEach(b => { if (!b.n) b.n = D0[b.id].name; });
 const BIDX = {}; BLD.forEach((b, i) => BIDX[b.id] = i);
@@ -76,7 +77,7 @@ function buildWorld() {
   rect(61, 29, 106, 30, (x, y) => gset(x, y, G.COBBLE));
   rect(61, 3, 106, 7, dirt);                       // 北緣窯場
   rect(61, 17, 106, 17, dirt); rect(92, 8, 92, 30, dirt); rect(74, 8, 76, 30, dirt); rect(71, 18, 76, 28, dirt);
-  rect(93, 20, 106, 21, dirt); rect(61, 39, 82, 39, dirt); rect(85, 36, 106, 36, dirt); rect(85, 42, 106, 42, dirt); rect(85, 31, 86, 42, dirt); rect(94, 31, 94, 42, dirt);
+  rect(93, 20, 106, 21, dirt); rect(61, 39, 82, 39, dirt); rect(85, 41, 106, 42, dirt); rect(85, 31, 86, 42, dirt); rect(94, 31, 94, 42, dirt);
   rect(81, 18, 82, 19, dirt); rect(66, 28, 66, 28, dirt);
 
   // 鎮外道路:南門→岔口,岔口往西過橋進藥林、再往西南下獸徑;往南偏西到廢礦
@@ -105,54 +106,57 @@ function buildWorld() {
   });
   const Z = BIDX;
   // 北緣:窯、煤堆、礦車
-  for (const x of [62, 67, 72, 79, 86, 93, 98, 103]) wide(x, 5, O.KILN);
-  for (const [x, y] of [[64, 6], [65, 4], [69, 6], [74, 4], [81, 6], [88, 4], [95, 6], [100, 4], [105, 6]]) put(x, y, O.COAL);
-  for (const [x, y] of [[70, 4], [77, 6], [91, 6], [105, 4]]) put(x, y, O.CART);
+  // 窯貼著北柵一排，煤堆、礦車夾在窯與窯之間，窯場留下四排空地（動線：tests/town.js）
+  for (const x of [62, 67, 72, 79, 86, 93, 98, 103]) wide(x, 3, O.KILN);
+  for (const [x, y] of [[64, 3], [65, 3], [69, 3], [74, 3], [81, 3], [82, 3], [88, 3], [95, 3], [100, 3], [105, 3], [106, 3], [64, 4], [81, 4], [105, 4]]) put(x, y, O.COAL);
+  for (const [x, y] of [[70, 3], [77, 3], [91, 3], [101, 3]]) put(x, y, O.CART);
   // 天星分號:櫃台、貨架、門外貨箱與旗
-  rect(63, 9, 69, 9, (x, y) => put(x, y, O.SHELF)); rect(64, 12, 68, 12, (x, y) => put(x, y, O.COUNTER));
+  rect(63, 9, 69, 9, (x, y) => put(x, y, O.SHELF)); rect(63, 12, 67, 12, (x, y) => put(x, y, O.COUNTER));   // 櫃台靠西牆，不留一格寬的縫
   cont(71, 9, O.CHEST, 2, Z.hy_market); put(72, 9, O.BED); put(63, 15, O.CRATE); put(64, 15, O.CRATE); put(72, 15, O.BARREL); put(72, 13, O.SHELF);
-  put(62, 17, O.CRATE); put(63, 18, O.CRATE); put(73, 18, O.BARREL);
-  put(70, 17, O.BANNER);
+  // 門外的貨箱與旗收到店西側的牆角（門前只有兩排寬，放在那裡會擋路）；順便封住屋後一格寬的夾縫
+  put(61, 8, O.CRATE); put(61, 15, O.CRATE); put(61, 16, O.CRATE); put(61, 17, O.BANNER); put(61, 18, O.BARREL); put(61, 19, O.CRATE);
   // 鎮衙:差役的桌、牢房、證物箱;門外委託榜
   put(81, 19, O.BOARD);
   put(78, 9, O.BED);   // 牢房的草床
-  put(85, 11, O.TABLE); put(85, 12, O.CHAIR); put(87, 11, O.TABLE); put(87, 12, O.CHAIR); put(84, 9, O.RACK); put(86, 9, O.RACK); put(83, 15, O.CANDLE);
+  put(85, 11, O.TABLE); put(85, 12, O.CHAIR); put(86, 11, O.TABLE); put(86, 12, O.CHAIR); put(83, 9, O.RACK); put(84, 9, O.RACK); put(89, 17, O.CANDLE);   // 兩張桌併成一張公案
   cont(89, 9, O.CHEST, 3, Z.hy_board, { evid: 1 }); put(89, 12, O.BED); put(78, 15, O.BED); put(78, 17, O.BED); put(89, 16, O.BARREL);
   // 老窯客棧:大堂、櫃台、爐、客房三間(西邊那間可租)
   put(94, 9, O.BED); cont(96, 9, O.CABINET, 0, Z.hy_inn, { free: 1 });
   put(98, 9, O.BED); put(100, 10, O.CHAIR);
   put(105, 9, O.BED); cont(102, 9, O.CHEST, 3, Z.hy_inn);
   rect(102, 16, 105, 16, (x, y) => put(x, y, O.COUNTER)); put(94, 14, O.FURNACE); put(105, 17, O.BARREL); put(105, 18, O.BARREL); put(105, 14, O.SHELF);
-  put(96, 17, O.TABLE); put(95, 17, O.CHAIR); put(97, 17, O.CHAIR); put(99, 17, O.TABLE); put(100, 17, O.CHAIR); put(94, 18, O.CANDLE);
+  put(94, 16, O.TABLE); put(95, 16, O.CHAIR); put(97, 16, O.TABLE); put(96, 16, O.CHAIR); put(98, 16, O.CHAIR); put(94, 18, O.CANDLE);   // 桌子放中排，上下各留兩排走道
   // 窯神廟:神案、燭、長凳
   put(66, 20, O.ALTAR); put(65, 20, O.CANDLE); put(67, 20, O.CANDLE); put(63, 20, O.KILNGOD); put(69, 20, O.KILNGOD);
   rect(66, 21, 66, 26, (x, y) => gset(x, y, G.CARPET));
-  for (const x of [63, 64, 68, 69]) { put(x, 23, O.BENCH); put(x, 25, O.BENCH); }
+  for (const x of [63, 64, 68, 69]) { put(x, 23, O.BENCH); if (x > 63) put(x, 26, O.BENCH); }   // 後排長凳靠南牆，兩排之間留兩格
   cont(69, 21, O.CHEST, 1, Z.hy_shrine, { holy: 1 }); put(63, 26, O.BED);
   // 石記鐵鋪:爐、鐵砧、兵器架
-  put(97, 23, O.FURNACE); put(99, 24, O.ANVIL); put(102, 23, O.RACK); put(103, 23, O.RACK); put(104, 23, O.RACK); put(105, 27, O.BARREL);
+  put(97, 23, O.FURNACE); put(99, 23, O.ANVIL); put(102, 23, O.RACK); put(103, 23, O.RACK); put(104, 23, O.RACK); put(105, 27, O.BARREL);
   put(105, 23, O.BED); cont(97, 27, O.CHEST, 2, Z.hy_smith);
   // 回春藥鋪:櫃台、藥架、門外藥圃
-  rect(63, 32, 67, 32, (x, y) => put(x, y, O.SHELF)); rect(64, 34, 68, 34, (x, y) => put(x, y, O.COUNTER));
-  put(71, 32, O.BED); cont(70, 32, O.CABINET, 0, Z.hy_apoth); put(63, 37, O.POT); put(71, 37, O.POT); put(69, 36, O.TABLE);
+  rect(63, 32, 67, 32, (x, y) => put(x, y, O.SHELF)); rect(63, 35, 67, 35, (x, y) => put(x, y, O.COUNTER));   // 櫃台前後各兩排
+  put(71, 32, O.BED); cont(70, 32, O.CABINET, 0, Z.hy_apoth); put(63, 37, O.POT); put(71, 37, O.POT); put(71, 35, O.TABLE);
   rect(69, 40, 72, 42, (x, y) => { gset(x, y, G.FIELD); ZN[K(x, y)] = Z.hy_apoth; if (y !== 41) put(x, y, O.HERB); });
   // 皮匠鋪:皮架、桶
-  put(75, 33, O.HIDERACK); put(76, 33, O.HIDERACK); put(79, 33, O.VAT); put(79, 34, O.VAT); put(77, 35, O.TABLE); put(75, 37, O.BED); cont(79, 37, O.CHEST, 2, Z.hy_leather);
+  put(75, 33, O.HIDERACK); put(76, 33, O.HIDERACK); put(79, 33, O.VAT); put(79, 34, O.VAT); put(77, 33, O.TABLE); put(75, 37, O.BED); cont(79, 37, O.CHEST, 2, Z.hy_leather);
   // 棚戶:每間四張床
-  for (const b of BLD) if (b.id.startsWith('hut')) { for (const dx of [1, 2, 4, 5]) put(b.x + dx, b.y + 1, O.BED); put(b.x + 5, b.y + 3, O.POT); cont(b.x + 1, b.y + 3, O.CABINET, 0, BIDX[b.id]); }
-  rect(103, 31, 106, 41, (x, y) => { if (y === 34 || y === 38) put(x, y, O.FENCE); });   // 棚戶後的雞圈
-  put(104, 34, 0); put(104, 38, 0);
-  put(103, 33, O.CRATE); put(106, 40, O.COAL); put(102, 42, O.CART);
+  for (const b of BLD) if (b.id.startsWith('hut')) { const n = b.doors[0][1] === b.y, by = n ? b.y + 3 : b.y + 1, cy = n ? b.y + 1 : b.y + 3; for (const dx of [1, 2, 4, 5]) put(b.x + dx, by, O.BED); put(b.x + 5, cy, O.POT); cont(b.x + 1, cy, O.CABINET, 0, BIDX[b.id]); }   // 床靠在門的對面
+  rect(102, 34, 106, 38, (x, y) => { if ((y === 34 || y === 38) && (x < 104 || x > 105)) put(x, y, O.FENCE); });   // 棚戶旁的雞圈：柵欄頂到牆，柵門兩格寬
+  put(94, 31, O.CRATE); put(94, 40, O.BARREL);   // 兩排棚戶之間一格寬的縫：兩頭堆東西封起來
+  put(106, 31, O.CRATE); put(106, 39, O.COAL); put(106, 40, O.CART);
   // 廣場:水井、早市小攤(菜、魚、肉)、長凳、告示牌
   put(GATE_X, 24, O.WELL);
-  [78, 80, 87, 89].forEach((x, i) => { put(x, 21, O.MSTALL); OVAR[K(x, 21)] = i % 3; });   // 菜、魚、肉、菜
-  put(77, 27, O.BENCH); put(90, 27, O.BENCH); put(79, 27, O.BENCH);
-  put(86, 25, O.SIGN); SIGNS[K(86, 25)] = `「${TOWN_NAME}」\n北：鎮衙、窯場　西北：天星分號　東北：老窯客棧\n西：窯神廟　東：石記鐵鋪　西南：回春藥鋪　南：皮匠鋪、南門`;
-  put(82, 21, O.SIGN); SIGNS[K(82, 21)] = '告示：\n入夜鎖門。窯火之事，由各窯自理。\n鎮外野徑天黑後勿行。\n—— 鎮衙';
+  // 小攤兩兩併排、貼著鎮衙南牆；長凳兩兩併排；告示與路牌靠在榜邊。廣場中間只留水井
+  [77, 78, 88, 89].forEach((x, i) => { put(x, 19, O.MSTALL); OVAR[K(x, 19)] = i % 3; });   // 菜、魚、肉、菜
+  put(77, 27, O.BENCH); put(78, 27, O.BENCH); put(89, 27, O.BENCH); put(90, 27, O.BENCH);
+  put(85, 19, O.SIGN); SIGNS[K(85, 19)] = `「${TOWN_NAME}」\n北：鎮衙、窯場　西北：天星分號　東北：老窯客棧\n西：窯神廟　東：石記鐵鋪　西南：回春藥鋪　南：皮匠鋪、南門`;
+  put(80, 19, O.SIGN); SIGNS[K(80, 19)] = '告示：\n入夜鎖門。窯火之事，由各窯自理。\n鎮外野徑天黑後勿行。\n—— 鎮衙';
   // 燈:主街、廣場、南門內外
-  for (const [x, y] of [[76, 20], [91, 20], [76, 28], [91, 28], [82, 32], [85, 36], [82, 40], [81, 42], [86, 42], [81, 44], [86, 44], [72, 30], [95, 30], [92, 18], [74, 18], [61, 30], [106, 30]]) put(x, y, O.LAMP);
+  for (const [x, y] of [[76, 20], [91, 20], [76, 28], [91, 28], [81, 33], [86, 33], [81, 38], [86, 38], [81, 42], [86, 42], [81, 44], [86, 44], [72, 30], [95, 30], [94, 20], [74, 18], [61, 30], [106, 30]]) put(x, y, O.LAMP);   // 街燈貼著牆邊
   // 鎮內零星的枯樹與灌木
-  put(75, 12, O.DEADTREE); put(93, 29, O.BUSH); put(71, 28, O.BUSH); put(61, 40, O.DEADTREE);
+  put(61, 28, O.DEADTREE); put(95, 27, O.BUSH); put(71, 28, O.BUSH); put(61, 40, O.DEADTREE);
+  put(61, 27, O.BARREL); put(61, 31, O.COAL); put(61, 38, O.CRATE); put(73, 31, O.BARREL); put(73, 38, O.CRATE);   // 屋與柵、屋與屋之間一格寬的夾縫：兩頭堆雜物封起來
 
   // 野徑岔口:路牌
   put(FORK[0] + 2, FORK[1] - 1, O.SIGN); SIGNS[K(FORK[0] + 2, FORK[1] - 1)] = `「野徑岔口」\n北：${TOWN_NAME}南門\n西：過橋是青霧藥林，再往西南是枯骨獸徑（有灰髯狼）\n南：赤石廢礦（坑口已封）\n西北：亂葬古窯`;

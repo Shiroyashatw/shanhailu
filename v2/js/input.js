@@ -35,6 +35,7 @@ addEventListener('keydown', (ev) => {
   if (KEYDIR[c]) { ev.preventDefault(); held = KEYDIR[c]; heldAtk = ev.shiftKey; heldCode = c; if (!ev.repeat && canAct() && !playerBusy(performance.now())) doMove(held, heldAtk); return; }
   const map = { Space: 'wait', Period: 'wait', Numpad5: 'wait', KeyG: 'pick', Comma: 'pick', KeyI: 'inv', KeyB: 'inv', KeyC: 'char', KeyR: 'rest', KeyH: 'help', Slash: 'help' };
   if (map[c]) { ev.preventDefault(); action(map[c]); }
+  else if (c === 'KeyM') { ev.preventDefault(); if (canAct()) mapPanel(); }
   else if (c === 'KeyL') { logEl.classList.toggle('open'); UI.log(); }
   else if (c === 'Equal' || c === 'NumpadAdd') zoomBy(1); else if (c === 'Minus' || c === 'NumpadSubtract') zoomBy(-1);
 });

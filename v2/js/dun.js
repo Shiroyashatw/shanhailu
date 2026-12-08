@@ -182,8 +182,8 @@ function lightLabel(id) {
 }
 function lightTags() {
   if (!S) return ''; let t = '';
-  if (!onWild()) { const v = lightVal(); t += `<span class="tag" style="color:${v ? '#f2b441' : '#9bb0ab'}">${v ? `照明 ${v}・視野 ${1 + v}` : '漆黑・視野 1'}</span>`; }
-  for (const k in P.lights || {}) { const m = P.lights[k].until - S.t; if (m > 0 && LIGHT_NAME[k]) t += `<span class="tag" style="color:#f2b441">${LIGHT_NAME[k]} 剩 ${(m / 60) | 0}:${String(m % 60).padStart(2, '0')}</span>`; }
+  if (!onWild()) { const v = lightVal(); t += `<span class="tag" style="color:${v ? '#f2b441' : '#9bb0ab'}"${tipAt('dark')}>${v ? `照明 ${v}・視野 ${1 + v}` : '漆黑・視野 1'}</span>`; }
+  for (const k in P.lights || {}) { const m = P.lights[k].until - S.t; if (m > 0 && LIGHT_NAME[k]) t += `<span class="tag" style="color:#f2b441"${tipAt('light:' + k)}>${LIGHT_NAME[k]} 剩 ${(m / 60) | 0}:${String(m % 60).padStart(2, '0')}</span>`; }
   return t;
 }
 

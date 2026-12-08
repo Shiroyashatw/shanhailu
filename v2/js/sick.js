@@ -184,7 +184,7 @@ function sickDiag(e) {
 /* ---------- 畫面 ---------- */
 const SICK_C = { light: '#f0a04b', severe: 'var(--danger)' };
 function sickTags() {
-  return sickList().map(c => `<span class="tag" style="color:${SICK_C[c.sev]}" title="${esc(SKL[c.id].name + '・' + SKS.sev[c.sev] + '：' + sickFxText(c.id, c.sev))}">${sickName(c.id)}・${SKS.sevShort[c.sev]}</span>`).join('');
+  return sickList().map(c => `<span class="tag" style="color:${SICK_C[c.sev]}"${tipAt('sick:' + c.id)}>${sickName(c.id)}・${SKS.sevShort[c.sev]}</span>`).join('');
 }
 function sickCharHTML() {
   const L0 = sickList(), w = P.sick && P.sick.wound; if (!L0.length && !w) return '';

@@ -14,11 +14,11 @@ Object.assign(O, { FTABLE: 136, FLANTERN: 137, FSTALL: 138 });
 ODEF[O.FTABLE] = { n: '供桌', b: true, s: false, l: 0, t: '' };
 ODEF[O.FLANTERN] = { n: '燈籠', b: true, s: false, l: 0, t: '竹竿上掛著一盞紅燈籠。' };   // 光由 festSync 動態加進 LIGHTS
 ODEF[O.FSTALL] = { n: '祭攤', b: true, s: false, l: 0, t: '' };
-// [x, y, 物件, 樣子]；供桌樣子 0＝香案、1＝年夜飯
-const LANT = [[76, 23], [91, 23], [76, 25], [91, 25], [81, 22], [85, 22]].map(([x, y]) => [x, y, O.FLANTERN]);
+// [x, y, 物件, 樣子]；供桌樣子 0＝香案、1＝年夜飯。供桌擺在井東邊三格，不夾住井前的路（V2-UC）
+const LANT = [[76, 24], [91, 24], [81, 22], [85, 22], [81, 26], [85, 26]].map(([x, y]) => [x, y, O.FLANTERN]);
 const DECO = {
-  plaza: [[83, 22, O.FTABLE, 0], [86, 27, O.FSTALL], ...LANT],
-  ny: [[83, 22, O.FTABLE, 1], [86, 27, O.FSTALL], ...LANT, [79, 23, O.FLANTERN], [88, 23, O.FLANTERN]],
+  plaza: [[87, 24, O.FTABLE, 0], [86, 27, O.FSTALL], ...LANT],
+  ny: [[87, 24, O.FTABLE, 1], [86, 27, O.FSTALL], ...LANT, [79, 23, O.FLANTERN], [88, 23, O.FLANTERN]],
   fork: [[85, 54, O.FTABLE, 0]]
 };
 function buildFestSprites() {
@@ -84,7 +84,7 @@ function festOf(t) {
   return null;
 }
 // 日期卡（panels.js）：節名、獸潮
-const festLabel = () => { const f = festOf(S.t); return (f ? `<b class="fest">・${f.name}</b>` : '') + (tideOn() ? '<b class="fest tide">・獸潮</b>' : ''); };
+const festLabel = () => { const f = festOf(S.t); return (f ? `<b class="fest"${tipAt('fest')}>・${f.name}</b>` : '') + (tideOn() ? `<b class="fest tide"${tipAt('tide')}>・獸潮</b>` : ''); };
 
 /* ---------- 季節市價（舊版 season.js priceMult、tag） ---------- */
 function priceCat(id) {

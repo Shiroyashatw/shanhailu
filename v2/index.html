@@ -54,6 +54,10 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .tag { font-size: 11px; font-weight: 700; padding: 1px 7px; border: 1px solid currentColor; letter-spacing: .04em; }
 .tag.wanted { color: #fff; background: #b5362d; border-color: #b5362d; animation: pulse 1s steps(2) infinite; }
 .tag.shadow { color: var(--crime); } .tag.stance { color: var(--danger); } .tag.pal { color: var(--good); }
+[data-tip] { cursor: help; }
+#stip { position: absolute; display: none; z-index: 6; pointer-events: none; width: 300px; gap: 3px; padding: 8px 11px; font: 13px/1.5 var(--f-ui); background: rgba(9, 14, 18, .96); box-shadow: 0 0 0 1px var(--line), 3px 3px 0 rgba(0, 0, 0, .35); }
+#stip b { font: 700 15px var(--f-story); color: var(--accent); }
+#stip div { display: grid; grid-template-columns: 40px 1fr; gap: 6px; } #stip span { color: var(--muted); font-size: 12px; }
 @keyframes pulse { 50% { background: #7a1f19; border-color: #7a1f19; } }
 
 /* 右上:時間與小地圖 */
@@ -63,7 +67,9 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #clock .p { font-size: 12px; color: var(--muted); }
 #clock .p .fest { color: #f0a04a; } #clock .p .tide { color: #e5604f; }
 .it .p .ssn { margin-left: 3px; font: 11px var(--f-ui); color: #e8925a; } .it .p .ssn.lo { color: #7fbf7a; }
-#mini { width: 224px; height: 160px; image-rendering: pixelated; display: block; box-shadow: 0 0 0 1px var(--line); }
+#mini { width: 136px; height: 96px; image-rendering: pixelated; display: block; box-shadow: 0 0 0 1px var(--line); cursor: zoom-in; }
+#mini:hover { box-shadow: 0 0 0 1px var(--accent); }
+.bigmap { display: block; margin: 0 auto; max-width: 100%; image-rendering: pixelated; box-shadow: 0 0 0 1px var(--line); }
 
 /* 左下:訊息 */
 #log { position: absolute; left: 12px; bottom: 12px; width: min(470px, calc(50% - 246px)); max-height: 172px; padding: 8px 12px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; font: 15px/1.55 var(--f-story); background: linear-gradient(to top, rgba(9, 14, 18, .82), rgba(9, 14, 18, .5)); border-left: 3px solid var(--accent); cursor: pointer; }
@@ -293,10 +299,10 @@ button.gc:hover { border-color: var(--accent); background: #16252d; }
   <div id="vig" aria-hidden="true"></div>
   <section id="status" class="card" aria-label="角色狀態">
     <div class="who"><span id="s-name">沈衡</span><small id="s-org">平民</small></div>
-    <div class="bar" id="b-hp"><span>生命</span><i><b></b></i><span class="n"></span></div>
-    <div class="bar" id="b-qi" hidden><span>氣</span><i><b></b></i><span class="n"></span></div>
-    <div class="bar" id="b-sat"><span>飽食</span><i><b></b></i><span class="n"></span></div>
-    <div class="bar" id="b-fat"><span>疲累</span><i><b></b></i><span class="n"></span></div>
+    <div class="bar" id="b-hp" data-tip="hp"><span>生命</span><i><b></b></i><span class="n"></span></div>
+    <div class="bar" id="b-qi" data-tip="qi" hidden><span>氣</span><i><b></b></i><span class="n"></span></div>
+    <div class="bar" id="b-sat" data-tip="sat"><span>飽食</span><i><b></b></i><span class="n"></span></div>
+    <div class="bar" id="b-fat" data-tip="fat"><span>疲累</span><i><b></b></i><span class="n"></span></div>
     <div class="row"><span>銀兩 <b id="s-gold">0</b></span><span>善惡 <b id="s-karma">常人</b></span></div>
     <div id="tags"></div>
     <div id="qhud" aria-label="進行中的委託"></div>
@@ -305,7 +311,7 @@ button.gc:hover { border-color: var(--accent); background: #16252d; }
     <div class="t" id="c-time"></div>
     <div class="p" id="c-date"></div>
     <div class="p" id="c-place"></div>
-    <canvas id="mini" width="1" height="1" aria-hidden="true"></canvas>
+    <canvas id="mini" width="1" height="1" aria-label="小地圖（點一下或按 M 打開大地圖）"></canvas>
   </section>
   <nav id="bar" aria-label="行動">
     <button id="a-yield" type="button" data-a="yield">向差役自首</button>
@@ -327,6 +333,7 @@ button.gc:hover { border-color: var(--accent); background: #16252d; }
   </div>
   <div id="tip"></div>
   <div id="sktip" role="tooltip"></div>
+  <div id="stip" role="tooltip"></div>
   <div id="modal" hidden><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
 </div>
 <!-- 舊版資料檔:直接沿用,不複製 -->
@@ -403,6 +410,7 @@ button.gc:hover { border-color: var(--accent); background: #16252d; }
 <script src="js/panel_craft.js"></script>
 <script src="js/panel_guild.js"></script>
 <script src="js/panel_npcs.js"></script>
+<script src="js/stip.js"></script>
 <script src="js/input.js"></script>
 </body>
 </html>

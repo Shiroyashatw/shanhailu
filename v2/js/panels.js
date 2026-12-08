@@ -9,19 +9,19 @@ function refreshHUD() {
   $('b-qi').hidden = !qiOn(); if (qiOn()) setBar('b-qi', P.qi / maxQi(), `${Math.floor(P.qi)}/${maxQi()}`);   // 氣（magic.js）
   $('s-gold').textContent = P.gold; $('s-karma').textContent = karmaName(P.karma);
   let tags = '';
-  if (P.wanted) tags += `<span class="tag wanted${P.wanted < 2 ? ' sus' : ''}">${tierName()}</span>`;
-  if (P.stance) tags += '<span class="tag stance">動武中</span>';
-  if (P.shadow > 0) tags += '<span class="tag shadow">影行</span>';
-  for (const [k, v] of [['food', P.sat], ['fat', P.fat], ['cold', P.cold || 0]]) { const g = stageOf(k, v); if (g.color) tags += `<span class="tag" style="color:${STAGE_C[g.color]}">${g.name}</span>`; }
-  if (loadTier() >= 2) tags += `<span class="tag" style="color:${LOAD_C[loadTier()]}">${LOAD_NAME[loadTier()]}</span>`;
-  for (const e of S.ents) if (e.follow && !e.dead) tags += `<span class="tag pal">${esc(eName(e))}</span>`;
+  if (P.wanted) tags += `<span class="tag wanted${P.wanted < 2 ? ' sus' : ''}"${tipAt('wanted')}>${tierName()}</span>`;
+  if (P.stance) tags += `<span class="tag stance"${tipAt('stance')}>動武中</span>`;
+  if (P.shadow > 0) tags += `<span class="tag shadow"${tipAt('shadow')}>影行</span>`;
+  for (const [k, v] of [['food', P.sat], ['fat', P.fat], ['cold', P.cold || 0]]) { const g = stageOf(k, v); if (g.color) tags += `<span class="tag" style="color:${STAGE_C[g.color]}"${tipAt('stage:' + k)}>${g.name}</span>`; }
+  if (loadTier() >= 2) tags += `<span class="tag" style="color:${LOAD_C[loadTier()]}"${tipAt('load')}>${LOAD_NAME[loadTier()]}</span>`;
+  for (const e of S.ents) if (e.follow && !e.dead) tags += `<span class="tag pal"${tipAt('pal:' + e.id)}>${esc(eName(e))}</span>`;
   $('tags').innerHTML = tags + sickTags() + campTags() + combatTags() + lightTags();
   const D = SHL_DATA, TS = D.TIME_STR, t = S.t, y = TM.yearOf(t);
   $('c-time').innerHTML = `${TS.phase[TM.phaseOf(t)]} <span>${String(hour()).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}</span> ${TS.weather[wxNow()]}`;
   $('c-date').innerHTML = `${D.YEAR_NAMES[y] || y + 1}年${D.SEASONS[TM.seasonOf(t)]}・第 ${TM.dayOfSeason(t)} 日${festLabel()}`;   // 節名、獸潮（fest.js）
   $('c-place').textContent = regionName(P.x, P.y);
   $('bar').classList.toggle('wanted', !!P.wanted); $('a-stance').classList.toggle('on', !!P.stance);
-  drawMini(); renderSkillBar(); renderQuestHUD();
+  drawMini(); renderSkillBar(); renderQuestHUD(); stipRefresh();
 }
 UI.refresh = () => { refreshHUD(); if (PANEL && PANEL.live) renderPanel(); };
 UI.log = () => {
@@ -150,9 +150,9 @@ function helpPages() {
   const nm = (id) => BLD[BIDX[id]].n, who = (d) => DEF[d].n, inn = NPCS.find(d => d.inn).n, hh = (m) => hhmm(m);
   return [
     ['基本操作', kv([['WASD / 方向鍵', '移動。撞上人是交談，撞上物件是使用；身邊描了黃邊的東西，撞上去就有事'], ['Shift + 方向', '直接攻擊那個方向的對象'],
-      ['滑鼠', '點地面自動走過去，點相鄰的人或物件互動，點自己撿東西；停在東西上看它能做什麼、人在做什麼'],
+      ['滑鼠', '點地面自動走過去，點相鄰的人或物件互動，點自己撿東西；停在東西上看它能做什麼、人在做什麼；停在左上的狀態牌上看說明'],
       ['G', '撿起腳下的東西、採腳下的作物與藥圃'], ['空白鍵', '等一回合（2 分鐘）'], ['R', '鎮上：坐下休息一小時。鎮外：露宿（生火、睡到天亮）'],
-      ['I · C · H · L', '行囊 · 角色 · 這份說明 · 展開訊息紀錄（也可以點左下角）'], ['1–8 · Z · X', '技能欄 · 防禦 · 待機（見「戰鬥與技能欄」）'], ['F', '切換「動武」；拿弓弩時是射箭'],
+      ['I · C · H · L · M', '行囊 · 角色 · 這份說明 · 訊息紀錄 · 大地圖（也可以點小地圖）'], ['1–8 · Z · X', '技能欄 · 防禦 · 待機（見「戰鬥與技能欄」）'], ['F', '切換「動武」；拿弓弩時是射箭'],
       ['滾輪 / + −', '縮放畫面'], ['面板裡', '數字鍵選選項，Esc 關閉。行囊、買賣、箱子是格子：點一格選取，雙擊或 Shift＋點直接用（買賣一個）；方向鍵移動、Enter 照做、Tab 換頁或換邊']], 1)
       + '<p class="note">技能欄上方那一行小字，會說腳下有什麼可撿、面前有什麼可撞。</p>'],
     ['生活', kv([['飽食 · 疲累', '左上狀態卡。餓了在行囊選食物按「吃」；太累要睡覺'],

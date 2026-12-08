@@ -214,7 +214,7 @@ function campMenu() {
     },
     on: { sit() { closePanel(); rest(1); }, light() { closePanel(); campLight(); }, feed() { const f = fireNear(P.x, P.y); if (f) addWood(f, 1); }, sleep() { closePanel(); campSleep(); }, drink() { closePanel(); sickDrink(); } } });
 }
-function campTags() { const f = S && fireNear(P.x, P.y); return f ? `<span class="tag" style="color:#f2b441">${fireLeftH(f) < 1 ? CX.fireLow : CX.fireLeft.replace('{h}', fireLeftH(f))}</span>` : ''; }
+function campTags() { const f = S && fireNear(P.x, P.y); return f ? `<span class="tag" style="color:#f2b441"${tipAt('fire')}>${fireLeftH(f) < 1 ? CX.fireLow : CX.fireLeft.replace('{h}', fireLeftH(f))}</span>` : ''; }
 
 /* ---------- 畫：營火（三格火焰；快燒完時火小）、餘燼（兩格，炭火明滅）、灰（冬天石頭積雪） ---------- */
 function buildCampSprites() {

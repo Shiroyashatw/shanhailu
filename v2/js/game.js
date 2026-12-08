@@ -107,6 +107,7 @@ function passable(x, y, e) {
   const o = OB[k]; if (!o || nodeHidden(k)) return true;   // 今天沒長出來的採集點當作空地（gather.js）
   if (o === O.DOOR) return e ? e.k !== 'mon' : doorOpenFor(k);
   if (o === O.BED && e && e._bed === k) return true;
+  if (o === O.BUSH && inTown(x, y)) return true;   // 鎮上的矮叢走得過去（V2-UC；野外的灌木照舊擋路）
   if (o >= O.TRAP_ROCK && o <= O.TRAP_TRIP) return !!e;   // 察覺了的陷阱：擋你（撞上去出選單），怪照走（dun_room.js）
   return !ODEF[o].b;
 }
