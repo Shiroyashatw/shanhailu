@@ -126,7 +126,28 @@ function drawObj(o, x, y, k, fr) {
   if (S.plants[k] > S.t) { if (o === O.BERRY) o = O.BUSH; else if (o === O.CROP || o === O.HERB || o === O.MUSHROOM) return; }
   const s = OBJSPR[o]; if (!s) return;
   const f = s.v[variantOf(o, x, y, k) % s.v.length];
-  vg.drawImage(f[(f.length > 2 ? (NOW / 150) | 0 : fr) % f.length], sx + s.ox, sy + s.oy);   // 三格的（營火）跑快一點
+  const im = f[(f.length > 2 ? (NOW / 150) | 0 : fr) % f.length];   // 三格的（營火）跑快一點
+  if (canGather(k)) {   // 採得到的：閃星（draw 最後畫，夜裡也看得到）；走到兩格內描黃邊
+    SPARKS.push(k);
+    if (Math.abs(x - P.x) <= 2 && Math.abs(y - P.y) <= 2) { const e = edgeOf(im); for (const [dx, dy] of DIRS) vg.drawImage(e, sx + s.ox + dx, sy + s.oy + dy); }
+  }
+  vg.drawImage(im, sx + s.ox, sy + s.oy);
+}
+const SPARKS = [], EDGE = new WeakMap();
+function edgeOf(im) {   // 同形狀的黃色剪影，往四邊各偏一格畫就是描邊
+  let c = EDGE.get(im);
+  if (!c) { c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#ffd84a'; g.fillRect(0, 0, c.width, c.height); EDGE.set(im, c); }
+  return c;
+}
+function drawSparks(now, dn) {
+  for (const k of SPARKS) {
+    if (dn && !VIS[k]) continue;
+    const t = now + (k * 577) % 1300, ph = t % 1300; if (ph > 560) continue;
+    const n = (t / 1300) | 0, x = (k % MW) * 16 - camx + 3 + ((k * 7 + n * 5) % 10), y = ((k / MW) | 0) * 16 - camy + 1 + ((k * 13 + n * 3) % 9);
+    if (ph > 120 && ph < 440) R(vg, '#ffe27a', x - 2, y, 5, 1), R(vg, '#ffe27a', x, y - 2, 1, 5);
+    R(vg, '#fffbe6', x, y, 1, 1);
+  }
+  SPARKS.length = 0;
 }
 function drawEnt(e, p, now) {
   const isP = e === P, sx = Math.round(p[0] * 16 - camx), sy = Math.round(p[1] * 16 - camy), look = isP ? PLOOK : eLook(e);
@@ -301,6 +322,7 @@ function draw(now) {
   }
   if (dn) dunDark(now, pp, x0, y0, x1, y1);
   else { critters(now, hh, na, wx); wxTint(wx); lighting(now, pp); wxParticles(now, na, wx); nightLife(now, hh, na, wx); }
+  drawSparks(now, dn);
   if (AIM) for (const e of AIM.cands) if (!e.dead) {   // 瞄準：可選的敵人描邊（深框＋閃的金框）
     const p = rpos(e, now), x = Math.round(p[0] * 16 - camx), y = Math.round(p[1] * 16 - camy) - 4;
     vg.strokeStyle = '#0d141a'; vg.strokeRect(x - .5, y - .5, 17, 20); vg.strokeStyle = ((now / 260) | 0) % 2 ? '#f2b441' : '#fff1b0'; vg.strokeRect(x + .5, y + .5, 15, 18);

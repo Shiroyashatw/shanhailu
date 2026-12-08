@@ -94,6 +94,14 @@ function nodeShown(k) {
 }
 const nodeHidden = (k) => !!NODE_AT[k] && !nodeShown(k);   // 看不到的點當作空地（可以走過去）
 const nodePicked = (k) => !!S.nodes && S.nodes[k] === gday();
+/* 這一格現在採得到東西嗎（render.js 用來閃星、靠近描黃邊）：野外採集點、野莓與藥圃、古窯的礦脈與骨粉堆。
+ * shortcut: 樹下撿柴、別人田裡的作物不標（太多、後者算偷），要標時在這裡加 */
+function canGather(k) {
+  const o = OB[k];
+  if (NODE_AT[k]) return nodeShown(k) && !nodePicked(k);
+  if (o === O.VEIN_FE || o === O.BONEDUST) return OVAR[k] !== 1;
+  return (o === O.BERRY || ((o === O.HERB || o === O.MUSHROOM) && ZN[k] >= 0)) && !plantGone(k);
+}
 function nodeVar(k) { const N = NODE_AT[k]; return (GN[N.o].kind === 'ore' && !N.cliff ? 2 : 0) + (nodePicked(k) ? 1 : 0); }
 
 /* ---------- 採集 ---------- */

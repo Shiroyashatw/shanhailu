@@ -107,6 +107,9 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     for (const e of S.ents) if (e.k === 'mon') e.dead = 1;   // 枯骨獸徑有狼，附近有敵人就不能採
     const q0 = countItem('leaf_qx'); tryMove(0, dy); const t3 = panelEl.textContent; Array.from(panelEl.querySelectorAll('.opt'))[0].click();
     out.prompt = t3.slice(0, 60); ok(t3.includes('清心葉叢') && countItem('leaf_qx') > q0, '撞清心葉叢沒採到');
+    // 標示：沒採的點算採得到，採過就不算（畫面靠這個閃星、描黃邊）
+    const gk1 = Object.keys(NODE_AT).find(k => nodePicked(+k)), gk0 = Object.keys(NODE_AT).find(k => nodeShown(+k) && !nodePicked(+k));
+    ok(gk1 && !canGather(+gk1) && gk0 && canGather(+gk0), '採得到的標示不對');
     SHL_TIME._force({});
     return { fail, out };
   });
