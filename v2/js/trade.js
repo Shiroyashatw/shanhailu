@@ -19,7 +19,7 @@ const priceBonus = () => clamp(1 + profLv('yi') * 0.0015 + (attrVal('kou') - 10)
 const listPrice = (sh, id) => { const r = SHOPS[sh].stock.find((r) => r[0] === id); return r ? r[2] : null; };
 const PRICE_MULTS = [];   // 買價的額外倍率(律法的惡名加價、地方好感的折扣各掛一個):f(e) 回倍率
 const SELL_MULTS = [];    // 賣價的額外倍率（行會的收購加價）：f(e, it) 回倍率
-function buyPrice(e, id) { return Math.max(1, Math.round(listPrice(shopOf(e), id) / priceBonus() * seasonMult(id) * PRICE_MULTS.reduce((m, f) => m * f(e), 1))); }
+function buyPrice(e, id) { return Math.max(1, Math.round(listPrice(shopOf(e), id) / priceBonus() * seasonMult(id) * PRICE_MULTS.reduce((m, f) => m * f(e, id), 1))); }
 // 這家店收不收：回傳倍率，0＝不收。全收的照原價；裝備要列 eq；其餘照 ITEM_CLASS，專門店加價 15%。贓物只有收贓的收
 function buysMult(sh, it) {
   const sp = SHOPS[sh], b = sp.buys, t = ITEMS[it.id].t;
@@ -42,7 +42,7 @@ function sellPrice(e, it) {
 const rejectWord = (sh, it) => (it.st && !SHOPS[sh].fence ? '不收贓' : '不收');
 
 /* ---------- 營業時段（舊版 SHL_TIME.hoursOf：建築的 hours，沒有就照種類；客棧 24 小時） ---------- */
-const isOpen = (sh, t) => { t = t === undefined ? S.t : t; return TM.inHours(SHL_DATA.BUILDINGS[sh] ? TM.hoursOf(SHL_DATA.BUILDINGS[sh]) : null, t) && !festShut(sh, t); };   // 冬天晚開、節慶休市（fest.js）
+const isOpen = (sh, t) => { t = t === undefined ? S.t : t; return TM.inHours(SHL_DATA.BUILDINGS[sh] ? TM.hoursOf(SHL_DATA.BUILDINGS[sh]) : null, t) && !festShut(sh, t) && !stirShut(sh); };   // 冬天晚開、節慶休市（fest.js）
 function nextOpen(sh) { for (let x = S.t, n = 0; n <= 96; n++, x = Math.floor(x / 30) * 30 + 30) if (isOpen(sh, x)) return x; return null; }
 const fmtClock = (t) => t === null ? '—' : `${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
 const closedTag = (sh) => SHL_DATA.TIME_STR.closedTag.replace('{time}', fmtClock(nextOpen(sh)));

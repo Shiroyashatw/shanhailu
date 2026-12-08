@@ -438,7 +438,7 @@ function passTime(mins, o) {
     S.t += 2; tickPlayer(o);
     const es = S.ents; for (let j = 0; j < es.length; j++) { const e = es[j]; if (!e.dead) { if (e.k === 'mon') foeTicks(e, tk); else npcTurn(e); } if (S.over) break; }
     beatTicks(tk);
-    folkTick(); lawTick(); blackTick();   // 記號淡掉、城門查驗、路上的行商、貨郎（black.js）
+    folkTick(); lawTick(); blackTick(); stirTick();   // 記號淡掉、城門查驗、路上的行商、貨郎（black.js）
     if (S.t % 1440 === 360) dawn();
     if (S.t % 60 === 0) beastHour();
     if (S.t % 1440 === 1260 && !o.safe && onWild()) log('夜幕降臨，家家戶戶鎖上了門。', 'sys');
@@ -471,19 +471,20 @@ function dawn() {
   for (const k in S.plants) if (S.plants[k] <= S.t) delete S.plants[k];
   if (onWild()) festDawn();   // 獸潮、節慶與換季的日誌（fest.js）
   beastDawn();
-  if (onWild()) { favorDawn(); npcDawn(); questTick(); if (typeof dynDawn === 'function') dynDawn(); }   // npcDawn：生老病死、補人、傳聞過期（npcs.js）；dynDawn：動態地點與路上的事（dyn.js）
+  if (onWild()) { favorDawn(); npcDawn(); questTick(); if (typeof dynDawn === 'function') dynDawn(); stirDawn(); }   // npcDawn：生老病死、補人、傳聞過期（npcs.js）；dynDawn：動態地點與路上的事（dyn.js）；stirDawn：鎮上的動靜（stir.js）
   if (!P._away) log(`第 ${day()} 天。` + (onWild() ? `天亮了，${TOWN_NAME}的窯火又旺了起來。` : MAPS[mapId()].dawn || '天亮了。'), 'sys');
 }
 
 /* ---------- NPC AI ---------- */
 function inHours(h, r) { return r[0] < r[1] ? (h >= r[0] && h < r[1]) : (h >= r[0] || h < r[1]); }
-function anchorOf(d, h) { const f = festAnchor(d); if (f) return f; let a = d.sched[d.sched.length - 1]; for (const s of d.sched) if (s[0] <= h) a = s; else break; return a; }
+function anchorOf(d, h) { const f = festAnchor(d) || stirAnchor(d); if (f) return f; let a = d.sched[d.sched.length - 1]; for (const s of d.sched) if (s[0] <= h) a = s; else break; return a; }
 function npcTurn(e) {
   if (e.hp < e.mhp && S.t % 20 === 0 && e.st !== 'h') e.hp++;
   if (e.k === 'mon') return monTurn(e);
   if (e.follow) return followTurn(e);
   if (e.down) { if (e.ko > S.t) return; e.down = null; e.st = 'n'; }   // V2-I：被打倒、迷昏的躺到 ko 才起來
   const d = DEF[e.def], away = P._away;
+  if (d.stir && stirTurn(e)) return;   // 鎮上動靜的臨時人物（stir.js）
   if (e.k === 'ani') {
     if (e.st === 'f') { if (--e.anger <= 0) e.st = 'n'; else fleeStep(e); return; }
     if (rnd() < .3) wander(e, d.pos[0], d.pos[1], d.rad); return;

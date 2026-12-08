@@ -331,10 +331,11 @@ function dyLayout(f) {
   const dd = dyDD(), key = dd.id + ':' + dd.s + ':' + f; if (DYF[f] && DYF[f].key === key) return DYF[f];
   const relic = dd.kind === 'relic', t1 = DLOOT[relic ? 't1' : 't1'], t2 = DLOOT[relic ? 't2' : 't1'];
   const pool = relic ? DYK.relic.pool[dd.b][f] : DYK.ruin.pool[1], boss = relic ? (f === 2 ? ['corpse_king'] : null) : DYK.ruin.boss;
-  const F = SHL_DUNGEN.gen({ w: 4, h: 3, open: .6, loop: .08, minMain: 3, pool, nMon: 2, minFromUp: DMON.minFromUp, boss, next: false, modeOf,
+  const gen = (minFromUp) => SHL_DUNGEN.gen({ w: 4, h: 3, open: .6, loop: .08, minMain: 3, pool, nMon: 2, minFromUp, boss, next: false, modeOf,
     content: { chest: 1, elite: 0, event: 0, gather: 0, trap: 0, rest: 0, lockP: DCH.lockP, upP: DCH.upP, eqP: DCH.eqP, loot: (f === 2 ? t2 : t1).eq, lootUp: t2.eq,
       silver: t1.silver, mats: t1.mats.filter(([id]) => ITEMS[id]), rare: t1.rare, rareUp: t2.rare, events: [], traps: [], gatherList: [] } },
   (i) => h2(i, f * 7919, dd.s));
+  let F = gen(DMON.minFromUp); if (!F.mons.length) F = gen(1);   // 4×3 的小圖有一成機率沒有離入口夠遠的格子，整層沒怪：放寬到隔一格
   F.key = key; F.t1 = t1; F.t2 = t2; return (DYF[f] = F);
 }
 const DYF = {};

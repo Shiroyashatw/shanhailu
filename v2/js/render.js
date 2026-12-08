@@ -331,6 +331,7 @@ function draw(now) {
   actPre(now);   // 跑條到了就出結果、誰看得到你、頭上按鈕該不該收（act.js）
   const se = TM.seasonOf(S.t); if (se !== GSEASON) { setSeason(se); buildObjSprites(); buildTownSprites(); buildWildSprites(); buildCampSprites(); buildSwampSprites(); buildMistSprites(); renderGround(); buildMini(); }   // 換季才重畫
   festSync();   // 節慶擺設（fest.js）
+  stirSync();   // 鎮上動靜的臨時擺設、頭上的「！」（stir.js）
   npcSync();   // 墳、傳聞的富脈（npcs.js）
   const wx = wxNow();
   const fr = ((now / 500) | 0) % 2, pp = rpos(P, now), mw = MW * 16, mh = MH * 16, hh = (S.t % 1440) / 60, na = nightAlpha();
@@ -353,7 +354,7 @@ function draw(now) {
     const r = rows[y - y0]; if (r) for (const [e, p] of r) drawEnt(e, p, now);
   }
   if (dn) dunDark(now, pp, x0, y0, x1, y1);
-  else { const M = MAPS[CUR_MAP]; critters(now, hh, na, wx); wxTint(wx); if (M.fx) M.fx(now, x0, y0, x1, y1, na, 0); lighting(now, pp); if (M.fx) M.fx(now, x0, y0, x1, y1, na, 1); wxParticles(now, na, wx); nightLife(now, hh, na, wx); mistFx(now, hh, na); }   // 紅霧潮（mist.js）   // M.fx：這張圖自己的特效，光影前、後各畫一次（腐骨沼的油光、磷火）
+  else { const M = MAPS[CUR_MAP]; critters(now, hh, na, wx); wxTint(wx); if (M.fx) M.fx(now, x0, y0, x1, y1, na, 0); stirFx(now, x0, y0, x1, y1); lighting(now, pp); if (M.fx) M.fx(now, x0, y0, x1, y1, na, 1); wxParticles(now, na, wx); nightLife(now, hh, na, wx); mistFx(now, hh, na); }   // 紅霧潮（mist.js）   // M.fx：這張圖自己的特效，光影前、後各畫一次（腐骨沼的油光、磷火）
   drawSparks(now, dn);
   if (AIM) for (const e of AIM.cands) if (!e.dead) {   // 瞄準：可選的敵人描邊（深框＋閃的金框）
     const p = rpos(e, now), x = Math.round(p[0] * 16 - camx), y = Math.round(p[1] * 16 - camy) - 4;

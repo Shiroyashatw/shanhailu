@@ -16,7 +16,7 @@ function refreshHUD() {
   for (const [k, v] of [['food', P.sat], ['fat', P.fat], ['cold', P.cold || 0]]) { const g = stageOf(k, v); if (g.color) tags += `<span class="tag" style="color:${STAGE_C[g.color]}"${tipAt('stage:' + k)}>${g.name}</span>`; }
   if (loadTier() >= 2) tags += `<span class="tag" style="color:${LOAD_C[loadTier()]}"${tipAt('load')}>${LOAD_NAME[loadTier()]}</span>`;
   for (const e of S.ents) if (e.follow && !e.dead) tags += `<span class="tag pal"${tipAt('pal:' + e.id)}>${esc(eName(e))}</span>`;
-  $('tags').innerHTML = tags + corruptTags() + sickTags() + campTags() + combatTags() + lightTags();
+  $('tags').innerHTML = tags + corruptTags() + sickTags() + campTags() + combatTags() + lightTags() + stirTags();
   const D = SHL_DATA, TS = D.TIME_STR, t = S.t, y = TM.yearOf(t);
   $('c-time').innerHTML = `${TS.phase[TM.phaseOf(t)]} <span>${String(hour()).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}</span> ${TS.weather[wxNow()]}`;
   $('c-date').innerHTML = `${D.YEAR_NAMES[y] || y + 1}年${D.SEASONS[TM.seasonOf(t)]}・第 ${TM.dayOfSeason(t)} 日${festLabel()}`;   // 節名、獸潮（fest.js）
@@ -201,7 +201,8 @@ function helpPages() {
     ['行會與節慶', kv([['行會', `找代表的人選「行會」，可以兼任：${Object.values(GUILD).map(G => `${G.n}（${who(G.who)}）`).join('、')}`],
       ['入會', '交出行會要的東西（有的還要幫工）就能入會，之後領差事、累積聲望升階；角色面板的「身分」頁看進度'],
       ['節慶', '十二神祭、窯神祭、山神祭、歲除。日期旁會標節名，廣場擺供桌（上供、幫忙）與祭攤；有些店休市'],
-      ['獸潮', '前一天鎮上會有人說。獸潮那幾天野外的獸變多、藥水漲價']])]
+      ['獸潮', '前一天鎮上會有人說。獸潮那幾天野外的獸變多、藥水漲價'],
+      ['鎮上的動靜', '鎮上偶爾出事：遭賊、打架、走水、缺藥、糧荒、墳地鬧屍、颶風寒流之後的善後……左上角多一行「鎮上：…」，滑過去看說明。頭上有黃「！」的人撞上去就能處理，按鈕上寫著成數；沒人管的到期會漲價、少上架、店關門，鎮上對你的好感也會掉']])]
   ];
 }
 function helpPanel(first) {

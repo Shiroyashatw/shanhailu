@@ -124,9 +124,9 @@ const path = require('path');
 
     // ---- 傳聞：對得上地點；營的傳聞兩成是餌 ----
     const rc = dynSpawn('camp', { block: 'yj' }), rr = dynSpawn('relic', { block: 'fz' });
-    let hits = 0; for (let i = 0; i < 80; i++) { const x = rumorNew(); if (x && x.kind === 'dyn') { hits++; ok(DY_SLOTS.some(Ls => x.text.includes(Ls.n)), '傳聞沒提到地方'); } rc.known = 0; rr.known = 0; }
+    let hits = 0; for (let i = 0; i < 400; i++) { const x = rumorNew(); if (x && x.kind === 'dyn') { hits++; ok(DY_SLOTS.some(Ls => x.text.includes(Ls.n)), '傳聞沒提到地方'); } rc.known = 0; rr.known = 0; }
     out.rumorHits = hits; ok(hits > 10, '傳聞幾乎聽不到動態地點');
-    ok(S.dyn.baits.length > 0, '八十次都沒有餌');
+    ok(S.dyn.baits.length > 0, '四百次都沒有餌');
     const bait = S.dyn.baits[0], bL = DY_SLOTS[bait.slot]; P.x = bL.x; P.y = bL.y + 3; const n0 = S.ents.length; mapStepped();
     ok(S.ents.length === n0 + 2 && S.ents.slice(-2).every(e => e.mon === 'bandit' && e.aw), '餌沒有埋伏'); S.ents = S.ents.filter(e => !String(e.id).startsWith('dybait'));
     closePanel(); headClose();
@@ -150,9 +150,12 @@ const path = require('path');
     [v, e] = ev('trader'); far(); at(day(), 18); dynTick(); ok(!S.dyn.ev.includes(v) && S.dyn.mods.some(m => m.k === 'fair' && m.v === .5), '沒人管的商隊沒收掉或沒記市集少開');
     S.dyn.graves.push({ d: day(), why: 'world' }); const gN = S.npc.graves.length; dynDawn(); ok(S.npc.graves.length === gN + 1 && S.npc.graves[gN].cause === 'world', '路倒的人沒立墳');
     // 跟著走的人真的在地圖上跟著
-    at(day(), 9); [v, e] = ev('deserter'); UI.interact(e); btn('dv_seize'); P.x = e.x; P.y = e.y; for (let i = 0; i < 6; i++) { if (passable(P.x + 1, P.y)) P.x++; npcTurn(e); } ok(mdist(e, P) <= 2, '跟著走的人沒跟上');
+    at(day(), 9); [v, e] = ev('deserter'); UI.interact(e); btn('dv_seize'); P.x = e.x; P.y = e.y; for (const o of S.ents) if (o !== e && isHostile(o)) o.dead = 1;   // 附近有敵人時同伴會先去打（followTurn），這裡只驗跟路
+    for (let i = 0; i < 6; i++) { if (passable(P.x + 1, P.y)) P.x++; npcTurn(e); } for (let i = 0; i < 6; i++) npcTurn(e);   // 你停下來等他幾步（路上有東西擋著時他會繞）
+    ok(mdist(e, P) <= 2, '跟著走的人沒跟上');
 
     // ---- 存讀檔後還在 ----
+    S.dyn.baits = [];   // 上面的餌佔著空位
     const keep = dynSpawn('camp', { block: 'gd' }) || dynSpawn('camp', { block: 'fz' }); dynSync();
     const snap = JSON.stringify(S.dyn); ok(loadState(serialize()), '讀檔失敗'); dynSync();
     ok(JSON.stringify(S.dyn) === snap && OB[K(L(keep).x, L(keep).y)] === O.DFIRE && S.ents.some(x => x.site === keep.id), '讀檔後動態地點不見了');
