@@ -20,7 +20,7 @@ function gridHTML(list, o) {
     const cls = qCls(it) + (f('sel', it, i) ? ' sel' : '') + (f('dim', it, i) ? ' dim' : '') + (f('cls', it, i, '') || '');
     const g = GTIP.push([it, f('tip', it, i, '')]) - 1, act = o.act ? ` data-act="${o.act}" data-arg="${f('arg', it, i, i)}"` : '';
     return `<button class="gc${cls}" type="button"${act} data-g="${g}" aria-label="${esc(itemName(it))}"><img src="${itemIconURL(it.id)}" alt="">`
-      + (mk || it.st ? `<i class="mk">${mk}${it.st ? `<s data-m="${it.st}"></s>` : ''}</i>` : '') + (it.lk > 0 ? '<i class="wks"></i>' : '')
+      + (mk || it.st ? `<i class="mk">${mk}${it.st ? `<s data-m="${it.st}"></s>` : ''}</i>` : '') + (it.lk > 0 ? '<i class="wks"></i>' : it.lk === -2 ? '<i class="gk-drop"></i>' : '')
       + (br === null ? (n ? `<b class="br">${n}</b>` : '') : `<b class="br v${f('no', it, i) ? ' no' : ''}">${br}</b>${n ? `<b class="tr">${n}</b>` : ''}`) + '</button>';
   });
   const min = Math.max((o.rows || 4) * GRID_COLS, Math.ceil(cells.length / GRID_COLS) * GRID_COLS);
@@ -43,7 +43,7 @@ function itemFx(it) {
 function itemTipHTML(it, extra) {
   const I = itemOf(it);
   if (it.id === 'gold') return `<b>銀兩</b>${it.purse ? '' : `　<small>${it.n} 兩</small>`}${extra ? '\n' + extra : ''}`;
-  return `<b class="${qCls(it)}">${I.n}</b>　<small>${gradeName(gradeOf(it))}・${itemCat(I)}${it.st ? '・' + markTxt(it) : ''}${it.lk ? (it.lk > 0 ? '・<span class="wksw">洪爐會匠印</span>' : '・不落款') : ''}</small>`
+  return `<b class="${qCls(it)}">${I.n}</b>　<small>${gradeName(gradeOf(it))}・${itemCat(I)}${it.st ? '・' + markTxt(it) : ''}${it.lk ? (it.lk > 0 ? '・<span class="wksw">洪爐會匠印</span>' : it.lk === -2 ? '・<span class="gk-dw">摻水</span>' : '・不落款') : ''}</small>`
     + (itemFx(it) ? '\n' + esc(itemFx(it)) : '') + `\n<small>${I.w || 0} 斤・價值 ${itemValue(it)} 兩${it.n > 1 ? `・共 ${it.n}` : ''}</small>` + (extra ? '\n' + extra : '');
 }
 // 選中那一條：圖示、名稱、品級與類別、一行效果；右邊是按鈕（optHTML，數字鍵按得到）

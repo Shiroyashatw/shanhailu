@@ -85,7 +85,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     const d = nextDuty(); at(5, d - 1); S.t += 1; for (let i = 0; i < 40; i++) { S.t = (d - 1) * 1440 + 300 + i * 2; passTime(2, { safe: 1 }); }
     at(6, d - 1); S.t = (d - 1) * 1440 + 360 + 10; for (let i = 0; i < 30; i++) passTime(2, { safe: 1 });
     out.form = BH_FORM.map((_, i) => who('bh_r' + (i + 1))).map(e => e ? `${e.x},${e.y}` : '-');
-    ok(BH_FORM.filter(([x, y], i) => { const e = who('bh_r' + (i + 1)); return e && e.x === x && e.y === y; }).length >= 4 && who('bh_wu'), '守關兵沒排到關樓前 ' + out.form);
+    ok(BH_FORM.filter(([x, y]) => S.ents.some(e => /^bh_r/.test(e.def) && e.x === x && e.y === y)).length >= 4 && who('bh_wu'),   /* 有人佔了一格時整排會挪一位：只看隊列裡站了幾個兵 */ '守關兵沒排到關樓前 ' + out.form);
     ok(isDuty(mDay()), '不是當值日');
     stand(BH_SLOT[0], BH_SLOT[1] + 1); tryMove(0, -1);
     ok(X().roll[mDay()], '點卯沒算');

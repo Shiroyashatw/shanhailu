@@ -113,16 +113,16 @@ function healPick(e) {
 }
 function healGive(e, idx) {
   const pt = healPatOf(e), it = P.inv[idx]; if (!pt || !it || !validEnt(e)) return false;
-  const s = healSt(pt.id), id = it.id, name = itemName(it), now = performance.now(), fee = healFee(pt.sp.shop, it), free = id.startsWith('cf_');
+  const s = healSt(pt.id), id = it.id, name = itemName(it), now = performance.now(), fee = healFee(pt.sp.shop, it), free = id.startsWith('cf_'), fk = it.lk === -2;   // 摻水的藥沒用（guild_dark.js）
   removeItem(idx, 1); passTime(HEAL.hours * 60, {}); if (S.over) return false;
   const pending = pt.syms.filter(x => !s.got.includes(x)), sevOf = (x) => pt.severe && x === pt.syms[0] && !s.lit;
-  const hit = pending.find(x => healOut(x, id, sevOf(x)) === 'cure');
+  const hit = !fk && pending.find(x => healOut(x, id, sevOf(x)) === 'cure');
   if (!hit) {
-    const half = pending.find(x => sevOf(x) && healOut(x, id, true) === 'light');
+    const half = !fk && pending.find(x => sevOf(x) && healOut(x, id, true) === 'light');
     if (half) { s.lit = 1; say(e, '……喘得順一點了。'); log(`${name}下去，${pt.who}的${healSymName(half)}緩了下來，轉成輕症，還得再一帖。`, 'good'); UI.refresh(); return true; }
     const weak = pending.find(x => healOut(x, id, sevOf(x)) === 'weak');
     s.fail = 1; e.wkA = { k: 'worse', t0: now }; say(e, '……越吃越難受，我還是去別處看吧。');
-    log(weak ? `${name}藥力不夠，壓不住${pt.who}的${healSymName(weak)}。人臉色更差，走了。` : `${name}不對症。${pt.who}臉色更差，扶著牆走了。`, 'bad'); UI.refresh(); return false;
+    log(fk ? `${name}灌下去像喝了水，${pt.who}臉色更差，走了。` : weak ? `${name}藥力不夠，壓不住${pt.who}的${healSymName(weak)}。人臉色更差，走了。` : `${name}不對症。${pt.who}臉色更差，扶著牆走了。`, 'bad'); UI.refresh(); return false;
   }
   s.got.push(hit); s.fee += fee; if (free) s.free = 1;
   s.rep = Math.round((s.rep + (pt.severe && hit === pt.syms[0] ? HEAL.repSevere : HEAL.rep) * (free ? HEAL.freeRep : 1)) * 100) / 100;

@@ -409,6 +409,8 @@ lawChoose = function (act, g) { const c = drC; drC = null; if (c && act.startsWi
     UI.stopAuto(); facBanner('突查鬼市：帶守關兵進後巷'); log('兩個守關兵跑過來：「軍爺，後巷今晚有動靜。您帶我們去！」（一個時辰內進後巷）', 'bad');
     return;
   }
+  // 在役的人在後巷：守關兵不搜自己人
+  if (live && wlIn() && inAlley(P.x, P.y)) { rs0(n, false); log('守關兵衝進後巷突查鬼市，見你是白虎軍的人，沒攔你。', 'sys'); return; }
   return rs0(n, live);
 }; }
 function bhLeadCatch() {

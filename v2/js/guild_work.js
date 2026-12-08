@@ -2,7 +2,7 @@
 /* V2-ED 行會專屬玩法（正路）：共用的存檔、每格同步、頭上的按鈕、行會面板的動作；窯幫探脈、山獵盟設陷／留陷／追獵、洪爐會軍械與落款、皮匠行硝皮。
  * 懸壺社行醫在 guild_heal.js；畫在 art_work.js。數字照舊版 js/route_kiln.js、route_hunt.js、route_forge.js、route_leather.js（D.ROUTE.PROBE／HUNT／FORGE／TAN）。
  * 存檔：S.work = { heal, res, veins, probe, snares, trail, sign, guan }，舊存檔沒有就由 wkX 補；S.v 不變。
- * 落款記在物品的 lk 欄位（1 匠印、−1 自己打的不落款；game.js addItem 第五個參數），跟贓物記號 st 分開。 */
+ * 落款記在物品的 lk 欄位（1 匠印、−1 自己打的不落款、−2 摻水的藥 guild_dark.js；game.js addItem 第五個參數），跟贓物記號 st 分開。 */
 
 /* ---------- 共用 ---------- */
 function wkX() {
@@ -217,7 +217,7 @@ function workSign(c, out) {
   if (c.sk !== 'duan' || guildRank('honglu') < 0 || !(SHL_DATA.BASES[out] || out === ARMS.item)) return 0;
   return out === ARMS.item || wkX().sign ? 1 : -1;
 }
-SELL_MULTS.push((e, it) => !it.lk || it.id === ARMS.item ? 1 : it.lk < 0 ? ARMS.unsigned : gIdx(gradeOf(it)) >= gIdx('blue') && ARMS.smiths.includes(shopOf(e)) ? ARMS.signed : 1);
+SELL_MULTS.push((e, it) => !it.lk || it.lk === -2 || it.id === ARMS.item ? 1 : it.lk < 0 ? ARMS.unsigned : gIdx(gradeOf(it)) >= gIdx('blue') && ARMS.smiths.includes(shopOf(e)) ? ARMS.signed : 1);
 WK_GUILD.push((f) => f === 'honglu' ? [{ act: 'wk', arg: 'sign', label: wkX().sign ? '落款：打匠印' : '落款：不打匠印', extra: '點一下切換・不落款店家只出八成、有匠印的良品在鐵鋪多一成' }] : []);
 WK_GDO.sign = () => { const X = wkX(); X.sign = X.sign ? 0 : 1; log(X.sign ? '之後打的兵甲都打上匠印。' : '之後打的兵甲不打匠印。'); return ''; };
 // 交軍械、官單：在收貨那家店的掌櫃頭上
