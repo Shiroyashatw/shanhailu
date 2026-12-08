@@ -39,6 +39,7 @@ for (const id of ['dy_market', 'dy_smith', 'dy_apoth']) {
   const B = SHL_DATA.BUILDINGS[id];
   SHOPS[id] = { n: B.name, buys: B.buys, prices: DY_PRICES, stock: (B.stock || []).filter(r => !r[3]).map(rowOf) };   // 帶聲望門檻的（精製行囊要天星 25）不上架
 }
+SHOPS.dy_smith.stock.push(['shovel', 3, 20]);   // 鐵鏟（V2-DB 盜墓，舊版 grave_data.js 20 兩）
 SHOPS.dy_inn = { n: SHL_DATA.BUILDINGS.dy_inn.name, prices: DY_PRICES, stock: [['wood', 10, SHL_DATA.CAMP.INN_WOOD]] };
 { // 驛站的天星行商（第二版叫天星騾車）：收什麼都九折；常備柴、火折、金創藥水，輪換池每天抽 5 樣（舊版 rotate 5）
   const B = SHL_DATA.BUILDINGS.yz_peddler, pool = B.pool.map(rowOf), fixed = B.fixed.map(rowOf);

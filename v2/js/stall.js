@@ -54,7 +54,7 @@ function stallSold(sh, it, k, p) {
   else if (BLACK.drugItems.includes(it.id)) lawDeed('aid_bandit', false);
   else if (stallLocal(it)) { if (!S.stall || S.stall.d !== day()) S.stall = { d: day(), n: 0 }; S.stall.n += p * k; }
 }
-const stallNote = (sh) => SHOPS[sh].ped ? `；貨郎什麼都收七成（贓物、暗藥五成），今天還收 ${pedLeft()} 兩` : SHOPS[sh].dark ? '；收贓六成四、超量的鹽鐵七成七、蒙汗藥與兩樣散照收價' : `；收贓五成，${LOCAL.local.map(id => ITEMS[id].n).join('、')} ×${LOCAL_M}（今天還收 ${Math.max(0, LOCAL.cap - (S.stall && S.stall.d === day() ? S.stall.n : 0))} 兩）`;
+let stallNote = (sh) => SHOPS[sh].ped ? `；貨郎什麼都收七成（贓物、暗藥五成），今天還收 ${pedLeft()} 兩` : SHOPS[sh].dark ? '；收贓六成四、超量的鹽鐵七成七、蒙汗藥與兩樣散照收價' : `；收贓五成，${LOCAL.local.map(id => ITEMS[id].n).join('、')} ×${LOCAL_M}（今天還收 ${Math.max(0, LOCAL.cap - (S.stall && S.stall.d === day() ? S.stall.n : 0))} 兩）`;
 
 /* ---------- 無主包袱（舊版 wild.js open：照打開那天＋第幾個打開的，世界擲骰） ---------- */
 // shortcut: 第二版只撿得到凡品包袱（暗記要追蹤 50 的採集點，還沒做），良品表 PACK.blue 用不到

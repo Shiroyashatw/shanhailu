@@ -212,8 +212,8 @@ const SHOT = '/tmp/v2cd'; fs.mkdirSync(SHOT, { recursive: true });
   ok(R.save.ok1 && R.save.got === 3 && R.save.n === 2 && R.save.ents >= 6 && R.save.stall && R.save.clerk, 'save ' + JSON.stringify(R.save));
 
   // HUD 一行、說明卡、傳聞
-  R.hud = await ev(() => { refreshHUD(); const el = document.querySelector('#tags .stirl'), tip = el && TIPS.stir(el.dataset.tip.split(':')[1]); if (S.towns) S.towns.rum = [];   // 城況的傳聞排在前面，這裡只驗鎮上動靜的
-    const r = rumorNew(); return { txt: el && el.textContent, tip: tip && tip.what, rumor: r && r.kind }; });
+  R.hud = await ev(() => { refreshHUD(); const el = document.querySelector('#tags .stirl'), tip = el && TIPS.stir(el.dataset.tip.split(':')[1]); let r = null; for (let i = 0; i < 8 && !(r && r.kind === 'stir'); i++) r = rumorNew();   // 城況、古塚的傳聞可能排在前面，這裡只驗鎮上動靜的那一句會出來
+    return { txt: el && el.textContent, tip: tip && tip.what, rumor: r && r.kind }; });
   ok(/鎮上：糧荒，還有 6 天/.test(R.hud.txt) && R.hud.tip && R.hud.rumor === 'stir', 'hud ' + JSON.stringify(R.hud));
 
   console.log(JSON.stringify(R));
