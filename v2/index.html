@@ -47,6 +47,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #b-hp b { background: linear-gradient(#f0796a, #c94b42); }
 #b-sat b { background: linear-gradient(#f5c95c, #cf9530); }
 #b-fat b { background: linear-gradient(#a99be0, #6f62a8); }
+#b-qi b { background: linear-gradient(#8fe0e6, #3c9aae); } #b-qi[hidden] { display: none; }
 #status .row { display: flex; justify-content: space-between; font-size: 13px; font-variant-numeric: tabular-nums; }
 #status .row b { color: var(--accent); font-weight: 700; }
 #tags { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -245,6 +246,7 @@ i.pb b { display: block; height: 100%; background: var(--accent); }
   <section id="status" class="card" aria-label="角色狀態">
     <div class="who"><span id="s-name">沈衡</span><small id="s-org">平民</small></div>
     <div class="bar" id="b-hp"><span>生命</span><i><b></b></i><span class="n"></span></div>
+    <div class="bar" id="b-qi" hidden><span>氣</span><i><b></b></i><span class="n"></span></div>
     <div class="bar" id="b-sat"><span>飽食</span><i><b></b></i><span class="n"></span></div>
     <div class="bar" id="b-fat"><span>疲累</span><i><b></b></i><span class="n"></span></div>
     <div class="row"><span>銀兩 <b id="s-gold">0</b></span><span>善惡 <b id="s-karma">常人</b></span></div>
@@ -295,6 +297,7 @@ i.pb b { display: block; height: 100%; background: var(--accent); }
 <script src="../js/favor_data.js"></script>
 <script src="../js/law_data.js"></script>
 <script src="../js/atb.js"></script>
+<script src="../js/magic_data.js"></script>
 <!-- 第二版 -->
 <script src="js/defs.js"></script>
 <script src="js/items.js"></script>
@@ -319,6 +322,7 @@ i.pb b { display: block; height: 100%; background: var(--accent); }
 <script src="js/quest.js"></script>
 <script src="js/camp.js"></script>
 <script src="js/stall.js"></script>
+<script src="js/magic.js"></script>
 <script src="js/render.js"></script>
 <script src="js/panels.js"></script>
 <script src="js/panel_talk.js"></script>
@@ -326,6 +330,7 @@ i.pb b { display: block; height: 100%; background: var(--accent); }
 <script src="js/panel_char.js"></script>
 <script src="js/panel_bar.js"></script>
 <script src="js/panel_quest.js"></script>
+<script src="js/panel_magic.js"></script>
 <script src="js/input.js"></script>
 </body>
 </html>

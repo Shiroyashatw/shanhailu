@@ -36,7 +36,7 @@ const KILL_HOOKS = [];   // 玩家(或同伴)殺死東西時通知:f(e)。在遺
 function newGame() {
   S = { v: 3, t: 480, turn: 0, uid: 1, player: { id: 'player', name: SHL_DATA.NAME_DEFAULT.sur + SHL_DATA.NAME_DEFAULT.given, x: START_POS[0], y: START_POS[1], hp: 80, sat: 80, gold: 60, karma: 0, wanted: 0, inv: [{ id: 'bread', n: 2 }, { id: 'pick', n: 1 }], shadow: 0, room: 0, stance: 0, fx: 1, tres: 0 },
     ents: [], doors: {}, cont: {}, plants: {}, gitems: [], log: [], flags: {}, stats: { stolen: 0, kills: 0, caught: 0 }, shops: {}, over: null, arrest: null };
-  P = Object.assign(S.player, newChar());
+  P = Object.assign(S.player, newChar()); magicFix();
   for (const id of SHL_DATA.ORIGINS[0].gear) { addItem(id, 1); equip(id); }   // 平民開局的鏽刃、布衣
   S.log.length = 0;
   NPCS.forEach(d => S.ents.push(mkNpc(d))); folkTick(); ANIMALS.forEach(d => S.ents.push(mkAni(d)));
@@ -52,7 +52,7 @@ function save() { try { localStorage.setItem(SAVE_KEY, serialize()); } catch (e)
 function loadState(o) { try { if (typeof o === 'string') o = JSON.parse(o); if (!o || o.v !== 3 || !o.player || !o.ents) return false; S = o; P = S.player;
   for (const d of NPCS) if (!S.ents.some(e => e.def === d.id)) S.ents.push(mkNpc(d));   // 後來加的人（岔口黑攤的攤主），舊存檔沒有就補上
   for (const id in SHOPS) if (!S.shops[id]) S.shops[id] = SHOPS[id].stock.map(([i, n]) => ({ id: i, n }));
-  questFix(); fireSync(); return true; } catch (e) { return false; } }
+  questFix(); fireSync(); magicFix(); return true; } catch (e) { return false; } }
 
 /* ---------- 背包 ---------- */
 function addItem(id, n, st) { if (id === 'gold') { P.gold += n; return; } const f = P.inv.find(i => i.id === id && !!i.st === !!st); if (f) f.n += n; else P.inv.push(st ? { id, n, st: 1 } : { id, n }); }
@@ -62,7 +62,8 @@ function takeItems(id, n) { for (const pass of [0, 1]) for (let i = P.inv.length
 function useItem(idx) {
   const it = P.inv[idx]; if (!it) return; const I = ITEMS[it.id];
   if (it.id === 'road_pack') return openPack(idx);   // 打開無主包袱（stall.js）
-  if (I.fu) return useFu(idx);   // 定魄符、護身符（combat.js）
+  if (I.fu) return useFu(idx);
+  if (I.t === 'scroll') return readScroll(idx);   // 殘卷、殘頁（magic.js）   // 定魄符、護身符（combat.js）
   if (I.slot) { if (eqCount(it.id) >= countItem(it.id)) unequip(EQ_SLOTS.find(s => P.eq[s] === it.id)); else equip(it.id); UI.refresh(); return; }
   if (!(I.sat || I.heal || I.fat || I.buff)) return log(`${I.n}現在用不上。`);
   // 舊版 useItem：金創藥水加煉藥熟練、烤肉乾糧加烹食熟練
@@ -317,7 +318,7 @@ function useBed(k) {
 function sleepUntilMorning() {
   const h = hour(); let mins = (h >= 18 || h < 6) ? ((24 + 6 - h) % 24) * 60 - (S.t % 60) : 480; if (mins <= 0) mins = 480;
   P._away = 1; passTime(mins, { sleep: 1, safe: 1 }); P._away = 0;
-  P.hp = maxHp(); P.fat = 0; unstick(); log('你睡了個好覺，生命回滿，疲累也消了。', 'good'); save(); UI.refresh();
+  P.hp = maxHp(); P.fat = 0; restQi('bed', 1); unstick(); log('你睡了個好覺，生命回滿，疲累也消了。', 'good'); save(); UI.refresh();
 }
 function interactObj(x, y) {
   const k = K(x, y), o = OB[k];
@@ -404,7 +405,7 @@ function passTime(mins, o) {
   UI.refresh(); return ok;
 }
 function tickPlayer(o) {
-  tickBody(o); campTick();
+  tickBody(o); campTick(); magicTick(o);
   if (P.shadow > 0) { P.shadow--; if (P.shadow === 0) log('影行藥水的效果消失了。'); }
   favorTick();
 }

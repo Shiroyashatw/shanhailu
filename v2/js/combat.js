@@ -22,6 +22,8 @@ const isBow = () => weaponType() === 'gong';
 /* ---------- 行動條排程（passTime 呼叫） ---------- */
 // 你出一手：冷卻 −1、上一手的防禦與遊身結束，換成這一手的
 function handStart(o, steps) {
+  if (P._chant && !o.chant) chantQuit();   // 吟唱中做了別的事（magic.js）
+  if (o.chant) { P.defend = P.evade = 0; return; }   // 吟唱的每一小段不算一手
   const cd = P.cds || (P.cds = {}), n = o.w ? 1 : steps;
   for (const k in cd) if ((cd[k] -= n) <= 0) delete cd[k];
   P.defend = o.def || 0; P.evade = o.eva || 0;
@@ -38,6 +40,7 @@ function beatTicks(tk) { S.tk = (S.tk || 0) + tk; while (S.tk >= ATB.BEAT && !S.
 function combatBeat() {
   if (P.bleed > 0) { P.bleed--; P.hp -= 2; UI.float(P.x, P.y, '-2', '#ff7a6b'); if (P.hp <= 0) return playerDie('流血不止'); }
   if (P.poison > 0) { P.poison--; P.hp -= 3; UI.float(P.x, P.y, '-3', '#9be070'); if (P.hp <= 0) return playerDie('毒發'); }
+  if (hasSkill('xi') && P.hp > 0 && P.hp < maxHp() && dangerNear()) P.hp = Math.min(maxHp(), P.hp + 2);   // 調息：戰鬥中每息 +2
   if (P.shield && --P.shield.beats <= 0) { P.shield = null; log('護身符的光散了。'); }
   for (const e of S.ents) {
     if (e.dead || !(e.bleed || e.poison || e.brk)) continue;
@@ -78,6 +81,7 @@ function foeAct(e) {
     if (!d) { log(`護身符擋下了${n}的攻擊。`, 'good'); UI.float(P.x, P.y, '擋下', '#f2d45c'); return true; }
   }
   P.hp -= d; UI.float(P.x, P.y, '-' + d, '#ff7a6b'); UI.flash(P); UI.stopAuto();
+  chantHurt(d, k === 'heavy');   // 吟唱中挨打可能斷（magic.js）
   if (ac === 'light') gainProf('qing', 2, E.lv); else if (ac === 'heavy') gainProf('zhong', 2, E.lv);
   const verb = { heavy: '重擊', bleed: '撕咬', poison: '毒咬', drain: '吸血', corrupt: '紅霧撲面' }[k] || '攻擊';
   log(`${n}${verb}，你受到 ${d} 點傷害。`, 'bad');
@@ -157,7 +161,7 @@ function playerShoot(e) {
 }
 function shootNearest() { const e = nearestFoe(); if (!e) return log(`${BOW_RANGE} 格內沒有看得到的敵人。`); playerShoot(e); }
 function defendTurn() { log(hasShield() ? '你舉起盾。' : '你架起兵器防禦。'); passTime(2, { w: actW('defend'), def: 1 }); }
-function idleTurn() { P.fat = clamp(P.fat - 4, 0, 100); log('你調勻呼吸，疲累 −4。'); passTime(2, { w: actW('wait') }); }
+function idleTurn() { P.fat = clamp(P.fat - 4, 0, 100); const q = addQi(MG.REGEN.wait); log(`你調勻呼吸，疲累 −4${q > 0 ? '、氣 +' + Math.round(q * 10) / 10 : ''}。`); passTime(2, { w: actW('wait') }); }
 
 /* ---------- 符（舊版 magic.js useFu；數字照 craft_fu.js、magic_data.js） ---------- */
 const FU_SHIELD = 16, FU_BEATS = 3;   // 護身符（中）擋 16 點、3 息
@@ -182,10 +186,11 @@ function buyFu(id) {
 }
 
 /* ---------- 技能欄 ---------- */
-// 自動排入：手上武器的招式、持盾的盾擊、遊身（舊版 techList 的順序）；後面是你放上去的符、藥、食物
+// 自動排入：手上武器的招式、持盾的盾擊、遊身（舊版 techList 的順序）；後面是你放上去的符、藥、食物、術（sp:代號）、殘卷技能（sk:代號）
+const BAR_KIND = { sp: 'spell', sk: 'skill' };
 function barSlots() {
   const wt = weaponType(), out = SHL_DATA.TECHS.filter(T => T.prof === wt || (T.prof === 'dun' && hasShield()) || T.prof === 'shan').map(T => ({ k: 'tech', id: T.id }));
-  for (const id of P.bar || []) if (out.length < BAR_N) out.push({ k: 'item', id });
+  for (const id of P.bar || []) { const m = /^(sp|sk):(.+)$/.exec(id); if (out.length < BAR_N) out.push(m ? { k: BAR_KIND[m[1]], id: m[2] } : { k: 'item', id }); }
   return out;
 }
 const barable = (id) => { const I = ITEMS[id]; return !!(I.fu || I.t === 'food' || I.t === 'potion' || I.t === 'drug'); };
@@ -198,24 +203,29 @@ function barToggle(id) {
 }
 // 這一格現在能不能用：回 '' 或理由
 function slotWhy(s) {
+  if (s.k === 'spell') return spellWhy(s.id);
+  if (s.k === 'skill') return skillWhy(s.id);
   if (s.k === 'item') return countItem(s.id) ? '' : `身上沒有${ITEMS[s.id].n}。`;
   const T = TECH[s.id];
   if (profLv(T.prof) < T.lv) return `${PROF[T.prof].name} ${T.lv} 才會${T.name}。`;
   if (P.cds && P.cds[T.id] > 0) return `${T.name}還要 ${P.cds[T.id]} 手。`;
   return '';
 }
-const slotNeedsFoe = (s) => s.k === 'tech' ? !TECH[s.id].evade : ITEMS[s.id].fu === 'dingpo';
+const slotNeedsFoe = (s) => s.k === 'spell' ? SP[s.id].target === 'foe' && inFight() : s.k === 'skill' ? true : s.k === 'tech' ? !TECH[s.id].evade : ITEMS[s.id].fu === 'dingpo';
+const slotFoes = (s) => s.k === 'spell' ? spellFoes() : foesInReach();
 // 用第 i 格；tgt 可給（瞄準選定），沒給時只有一個能打的就直接用，多個回 'aim'
 function useSlot(i, tgt) {
   const s = barSlots()[i]; if (!s) return '';
   const why = slotWhy(s); if (why) { log(why); return ''; }
   if (slotNeedsFoe(s) && !tgt) {
-    const fs = foesInReach();
+    const fs = slotFoes(s);
     if (!fs.length) { log(isBow() ? `${BOW_RANGE} 格內沒有看得到的敵人。` : '身邊沒有敵人。'); return ''; }
     if (fs.length > 1 && !(s.k === 'tech' && TECH[s.id].all)) return 'aim';
     tgt = fs[0];
   }
   if (s.k === 'tech') useTech(TECH[s.id], tgt || P);
+  else if (s.k === 'spell') castSpell(s.id, tgt);
+  else if (s.k === 'skill') useTech(SKILL_TECH[s.id], tgt);
   else {
     let idx = P.inv.findIndex(it => it.id === s.id && !it.st); if (idx < 0) idx = P.inv.findIndex(it => it.id === s.id);   // 先用不是贓物的那一疊
     if (ITEMS[s.id].fu) useFu(idx, tgt); else useItem(idx);
@@ -229,5 +239,5 @@ function combatTags() {
   if (P.poison > 0) t += `<span class="tag" style="color:#9be070">中毒 ${P.poison}</span>`;
   if (P.shield) t += `<span class="tag" style="color:var(--accent)">護身 ${P.shield.v}</span>`;
   if (P.defend) t += '<span class="tag" style="color:#9fc3e8">防禦</span>';
-  return t;
+  return t + magicTags();
 }

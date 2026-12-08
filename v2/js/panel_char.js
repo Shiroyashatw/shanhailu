@@ -15,6 +15,7 @@ function itemActs(it) {
   const I = ITEMS[it.id], a = [];
   if (I.slot && slotFor(it.id)) a.push(eqCount(it.id) >= countItem(it.id) ? ['uneq', '卸下'] : ['equip', '裝備']);
   if (it.id === 'road_pack') a.push(['use', '打開']);
+  if (I.t === 'scroll') a.push(['use', '研讀']);   // magic.js
   if (I.t === 'food') a.push(['use', '吃']); else if (I.t === 'potion' || I.t === 'drug') a.push(['use', '服用']); else if (I.fu) a.push(['use', '使用']);
   if (barable(it.id)) a.push(['bar', onBar(it.id) ? '從技能欄取下' : '放上技能欄']);   // combat.js
   if (I.t !== 'quest') a.push(['drop', '丟下']);
@@ -81,11 +82,11 @@ function charPanel() {
       const col = (c) => c ? ` style="color:${c}"` : '';
       const st = `<div><span>生命</span><b${col(hpLow && 'var(--danger)')}>${Math.max(0, Math.ceil(P.hp))}／${maxHp()}</b></div><div><span>${D.TEXT.map.food}</span><b${col(STAGE_C[fd.color])}>${Math.round(P.sat)} ${fd.name}</b></div><div><span>${D.TEXT.map.fat}</span><b${col(STAGE_C[ft.color])}>${Math.round(P.fat)} ${ft.name}</b></div><div><span>${D.TIME_STR.stat.cold}</span><b${col(STAGE_C[cd.color])}>${Math.round(P.cold || 0)} ${cd.name}</b></div><div><span>負重</span><b${col(lt >= 2 && LOAD_C[lt])}>${LOAD_NAME[lt]}</b></div>`
         + `<div title="${esc(FV_STR.note.replace('{place}', TOWN_NAME).replace('{call}', favorCallWord()))}"><span>${TOWN_NAME}</span><b${col(FAVOR_C[favorTier()])}>${FV_STR.tier[favorTier()]}</b></div>`;
-      const tabs = D.PROF_GROUPS.map(g => `<button class="tab${g.id === this.tab ? ' on' : ''}" type="button" data-act="tab" data-arg="${g.id}">${g.name}</button>`).join('');
+      const tabs = profTabs().map(g => `<button class="tab${g.id === this.tab ? ' on' : ''}" type="button" data-act="tab" data-arg="${g.id}">${g.name}</button>`).join('');
       const profs = D.PROFS.filter(p => p.grp === this.tab && (P.prof[p.id].lv > 0 || P.prof[p.id].xp > 0)).map(p => {
         const s = P.prof[p.id], ths = Object.keys(p.perks).map(Number), next = ths.find(t => t > s.lv);
         return `<div class="prof"><b>${p.name}</b><span class="v">${s.lv}</span>${bar(s.lv >= 100 ? 1 : s.xp / profNeed(s.lv))}${next ? `<small class="nx">${next}：${p.perks[next]}</small>` : ''}${ths.filter(t => t <= s.lv).map(t => `<small class="got">✓ ${t}：${p.perks[t]}</small>`).join('')}</div>`;
-      }).join('') || '<div class="empty">這一類的本事還沒練過。</div>';
+      }).join('') + (this.tab === 'shu' ? magicTabHTML() : '') || '<div class="empty">這一類的本事還沒練過。</div>';
       const desc = this.attr ? ATTR[this.attr].desc : '把滑鼠移到素質上，或點一下，看它管什麼。';
       return { title: `${esc(P.name)}<small>${D.ORIGINS[0].name}・善惡 ${karmaName(P.karma)}${P.wanted ? '・' + tierName() : ''}</small>`, cls: 'wide', body: `<div class="cp">
 <div><div class="sec">素質</div><div class="attrs">${attrs}</div><div class="sec">狀態</div><div class="stats">${st}</div><p class="note cp-desc">${desc}</p></div>
@@ -93,10 +94,10 @@ function charPanel() {
 <p class="note">本事是做出來的：做什麼，什麼就會長。</p>` };
     },
     key(c) {
-      const G = SHL_DATA.PROF_GROUPS, t = G.findIndex(g => g.id === this.tab), n = c === 'ArrowRight' || c === 'KeyD' ? 1 : c === 'ArrowLeft' || c === 'KeyA' ? -1 : 0;
+      const G = profTabs(), t = G.findIndex(g => g.id === this.tab), n = c === 'ArrowRight' || c === 'KeyD' ? 1 : c === 'ArrowLeft' || c === 'KeyA' ? -1 : 0;
       if (!n) return false; this.tab = G[(t + n + G.length) % G.length].id; renderPanel(); return true;
     },
-    on: { tab(k) { this.tab = k; }, attr(k) { this.attr = k; } } });
+    on: { tab(k) { this.tab = k; }, attr(k) { this.attr = k; }, mbar(k) { barToggle(k); UI.refresh(); }, sit() { closePanel(); sitQi(); } } });
 }
 // 滑過素質時把說明放到欄底（不重畫整個面板）
 panelEl.addEventListener('mouseover', (ev) => { const r = ev.target.closest('[data-desc]'), d = panelEl.querySelector('.cp-desc'); if (r && d) d.textContent = r.dataset.desc; });

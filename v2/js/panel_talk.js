@@ -83,7 +83,7 @@ function interactPanel(e, line) {
           add('talk', '交談');
           if (d.shop) { const sh = d.shop, open = isOpen(sh); add('trade', SHOPS[sh].fence ? '買賣（收贓物）' : '買賣', open ? '營業中' : `<span class="shut">${closedTag(sh)}</span>`); }
           if (d.inn) { add('room', '住一晚', lodgeCost(INN.rest) + ' 兩'); add('soup', '喝碗熱湯', `${INN.soup} 兩・飽食 +${SHL_DATA.TIME.SOUP.food}`); }
-          if (d.priest) { add('fu', '請符', '定魄符・護身符'); add('heal', '治療傷勢', '40 兩'); add('donate', '奉獻', '100 兩・善行'); }
+          if (d.priest) { add('fu', '請符', '定魄符・護身符'); add('zhu', '學祝', '祝火・掌燈祝・止血祝'); add('heal', '治療傷勢', '40 兩'); add('donate', '奉獻', '100 兩・善行'); }
           if (d.merc && !e.follow) add('hire', '僱用三天', '200 兩');
           if (d.merc && e.follow) add('dismiss', '解除合約');
           if (d.beggar) add('alms', '施捨', '10 兩');
@@ -103,7 +103,7 @@ function interactPanel(e, line) {
       soup() { innSoup(e); this.line = lastLog(); },
       heal() { priestHeal(e); this.line = lastLog(); }, donate() { donate(e); this.line = lastLog(); },
       hire() { hireMerc(e); this.line = lastLog(); }, alms() { alms(e); this.line = lastLog(); }, song() { song(e); this.line = lastLog(); },
-      gift() { giftPanel(e); }, fu() { fuShopPanel(e); }, law() { lawPanel(e); }, steal() { stealPanel(e); },
+      gift() { giftPanel(e); }, fu() { fuShopPanel(e); }, zhu() { zhuTeachPanel(e); }, law() { lawPanel(e); }, steal() { stealPanel(e); },
       wake() { wakeUp(e); this.line = lastLog(); },
       pet() { e.aff = Math.min(100, e.aff + 1); UI.emote(e, '♥'); this.line = d.hen ? '母雞蓬起羽毛，咯了一聲。' : pick(d.lines); },
       dismiss() { e.follow = 0; e.mercUntil = 0; this.line = d.merc ? '「行。錢我可不退。」' : `${d.n}歪著頭看了你一眼，慢慢走開了。`; refreshHUD(); },

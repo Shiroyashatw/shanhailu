@@ -63,7 +63,7 @@ function unequip(slot) { const id = P.eq[slot]; if (!id) return; P.eq[slot] = nu
 function fixEq() { for (const s of EQ_SLOTS) if (P.eq[s] && eqCount(P.eq[s]) > countItem(P.eq[s])) P.eq[s] = null; }   // 東西離手後清掉對應的格
 
 /* ---------- 生命、負重（舊版 maxHp、carryCap、totalWt、loadBand） ---------- */
-function maxHp() { return Math.max(10, 50 + attrVal('ti') * 3); }
+function maxHp() { return curseHp(Math.max(10, 50 + attrVal('ti') * 3)); }   // 借命咒、咒噬・重（magic.js）
 function carryNow() {
   let w = P.inv.reduce((s, it) => s + (ITEMS[it.id].w || 0) * it.n, 0);
   if (perk('qing', 25)) for (const s of EQ_SLOTS) { const I = eqItem(s); if (I && I.ac === 'light') w -= I.w / 2; }
@@ -95,7 +95,7 @@ function tickBody(o) {
   const fm = SHL_DATA.SEASON.FOOD_MULT[SHL_TIME.seasonOf(S.t)], cf = coldTick();
   P.sat = clamp(P.sat - (o.food !== undefined ? o.food : o.sleep ? 1.25 : 4) * STEP_H * fm, 0, 100);
   const df = o.fat !== undefined ? o.fat : 2;   // 舊版：只有累積（正值）乘心志、負重、寒意的倍率，回復量不乘
-  if (!o.sleep) P.fat = clamp(P.fat + (df > 0 ? df * clamp(1 - (attrVal('xin') - 10) * 0.02, 0.6, 1.3) * LOAD_FAT[loadTier()] * (cf.fatMult || 1) : df) * STEP_H, 0, 100);
+  if (!o.sleep) P.fat = clamp(P.fat + (df > 0 ? df * clamp(1 - (attrVal('xin') - 10) * 0.02, 0.6, 1.3) * LOAD_FAT[loadTier()] * (cf.fatMult || 1) * curseFat() : df) * STEP_H, 0, 100);
   if (!o.sleep && P.sat >= 30 && !cf.noRegen) P.hp = Math.min(maxHp(), P.hp + STEP_H);
   const dr = [P.sat <= 0 ? 3 : 0, P.fat >= 100 ? 2 : 0, cf.drain || 0], drain = Math.min(dr[0] + dr[1] + dr[2], 6) * STEP_H;
   if (!drain) return;
@@ -121,7 +121,7 @@ function armorVal() {
   }
   return Math.round(a);
 }
-function hitChance() { return clamp(0.86 + profLv(weaponType()) * 0.0015 + (attrVal('shen') - 10) * 0.005 - (P.fat >= 80 ? 0.15 : 0) - (P.sat < 20 ? 0.05 : 0) + (coldFx().hit || 0), 0.3, 0.98); }   // 寒顫 −10%、凍僵 −15%（coldFx 在 combat.js）
+function hitChance() { return clamp(0.86 + profLv(weaponType()) * 0.0015 + (attrVal('shen') - 10) * 0.005 - (P.fat >= 80 ? 0.15 : 0) - (P.sat < 20 ? 0.05 : 0) + (coldFx().hit || 0) + curseHit(), 0.3, 0.98); }   // 寒顫 −10%、凍僵 −15%（coldFx 在 combat.js）
 function dodgeChance() { return clamp(0.1 + profLv('shan') * 0.002 + (attrVal('shen') - 10) * 0.01, 0.02, 0.45); }
 // 受擊減傷（舊版 enemyAct）：護甲 ar 減 ar/(ar+30)，空手領悟「卸力」再 −15%
 function hurtMult() { const ar = armorVal(); return (1 - ar / (ar + 30)) * (!P.eq.main && perk('quan', 25) ? 0.85 : 1); }

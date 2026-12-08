@@ -6,6 +6,7 @@ function refreshHUD() {
   if (!S) return;
   $('s-name').textContent = P.name; $('s-org').textContent = SHL_DATA.ORIGINS[0].name;
   setBar('b-hp', P.hp / maxHp(), `${Math.max(0, Math.ceil(P.hp))}/${maxHp()}`); setBar('b-sat', P.sat / 100, Math.round(P.sat)); setBar('b-fat', P.fat / 100, Math.round(P.fat));
+  $('b-qi').hidden = !qiOn(); if (qiOn()) setBar('b-qi', P.qi / maxQi(), `${Math.floor(P.qi)}/${maxQi()}`);   // 氣（magic.js）
   $('s-gold').textContent = P.gold; $('s-karma').textContent = karmaName(P.karma);
   let tags = '';
   if (P.wanted) tags += `<span class="tag wanted${P.wanted < 2 ? ' sus' : ''}">${tierName()}</span>`;

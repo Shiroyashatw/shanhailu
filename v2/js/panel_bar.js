@@ -10,6 +10,7 @@ const skTip = $('sktip');
 
 /* ---------- 每一格 ---------- */
 function slotView(s) {
+  if (s.k === 'spell' || s.k === 'skill') return magicSlotView(s);   // panel_magic.js
   if (s.k === 'tech') {
     const T = TECH[s.id], ok = profLv(T.prof) >= T.lv, cd = (P.cds || {})[T.id] || 0;
     return { url: icoURL(T.id), name: T.name, lock: ok ? '' : T.lv, cd,
@@ -24,9 +25,9 @@ const FIXED = {
 };
 function cellHTML(v, key, i) {
   if (!v) return `<button class="sk empty" type="button" data-i="${i}" aria-label="空格 ${key}" tabindex="-1"><kbd>${key}</kbd></button>`;
-  const cls = (v.lock ? ' lock' : '') + (v.n === 0 ? ' none' : '') + (AIM && AIM.i === i ? ' on' : '');
+  const cls = (v.lock ? ' lock' : '') + (v.n === 0 || v.dim ? ' none' : '') + ((AIM && AIM.i === i) || v.on ? ' on' : '');
   return `<button class="sk${cls}" type="button" data-i="${i}" aria-label="${v.name}（${key}）"><img src="${v.url}" alt=""><kbd>${key}</kbd>`
-    + (v.n !== undefined ? `<em>${v.n}</em>` : '') + (v.lock ? `<small>需${v.lock}</small>` : v.cd ? `<b class="cd">${v.cd}</b>` : '') + '</button>';
+    + (v.em !== undefined ? `<em>${v.em}</em>` : v.n !== undefined ? `<em>${v.n}</em>` : '') + (v.lock ? `<small>需${v.lock}</small>` : v.cd ? `<b class="cd">${v.cd}</b>` : '') + '</button>';
 }
 function renderSkillBar() {
   if (!S) return;
@@ -51,7 +52,7 @@ function skillPress(i) {
   if (AIM) { const same = AIM.i === i; AIM = null; if (same) { refreshHUD(); return; } }
   if (i === 'z') return defendTurn();
   if (i === 'x') return idleTurn();
-  if (useSlot(i) === 'aim') { AIM = { i, cands: foesInReach() }; log('選一個目標：按方向鍵或點敵人，Esc 取消。'); refreshHUD(); }
+  if (useSlot(i) === 'aim') { AIM = { i, cands: slotFoes(barSlots()[i]) }; log('選一個目標：按方向鍵或點敵人，Esc 取消。'); refreshHUD(); }
 }
 function aimPick(e) { const i = AIM.i; AIM = null; useSlot(i, e); refreshHUD(); }
 // 方向鍵：挑那個方向上最近的

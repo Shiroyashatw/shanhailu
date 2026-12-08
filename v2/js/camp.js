@@ -185,6 +185,7 @@ function campSleep() {
   const at = hit ? 2 * ri(1, Math.max(1, (mins >> 1) - 1)) : mins;   // 夜警擲中：睡到半路某個時刻被驚醒
   const t0 = S.t, fat0 = P.fat;
   P._camp = 1; const ok = passTime(at, { fat: -si.rec / si.hours, food: 2 }); P._camp = 0;   // 舊版露宿飽食每小時 2
+  restQi(si.lit ? 'camp' : 'cold', (S.t - t0) / mins);   // 露宿回氣（magic.js）
   if (S.over) return;
   gainProf('ying', 8);
   const foe = ok && hit ? nightFoe() : null;
