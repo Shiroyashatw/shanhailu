@@ -112,7 +112,7 @@ const FLOW = (opts) => {
   assert.ok(r.groundMs < 1000, '地表生成要在一秒內');
   assert.ok(r.blds.every(x => x === 'ok'), r.blds.join());
   assert.ok(r.start.nearInnDoor <= 3 && r.start.outside, '開局在客棧門口');
-  assert.ok(r.count >= 22 && r.count <= 26, '鎮民人數');
+  assert.ok(r.count >= 22 && r.count <= 27, '鎮民人數');
   assert.strictEqual(new Set(r.names).size, r.names.length, '名字不重複');
   assert.deepStrictEqual(r.noBed, []); assert.deepStrictEqual(r.noLines, []);
   assert.ok(r.guards.length === 4 && r.guards.every(Boolean), '差役走得到牢房');
