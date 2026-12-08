@@ -20,7 +20,7 @@ const sk = (k) => 1 + Math.floor(profLv(SK_PROF[k]) / 10);
 const gainSkill = (k, x) => gainProf(SK_PROF[k], x);
 const eName = (e) => e.k === 'mon' ? FOE[e.mon].name : DEF[e.def].n;
 const eRole = (e) => e.k === 'mon' ? '怪物' : DEF[e.def].role;
-const eLook = (e) => e.k === 'mon' ? { spr: FOE_SPR[e.mon] || 'wolf' } : e.k === 'ani' ? { spr: DEF[e.def].spr, fur: DEF[e.def].fur } : DEF[e.def].look;
+const eLook = (e) => e.k === 'mon' ? (typeof FOE_SPR[e.mon] === 'object' ? FOE_SPR[e.mon] : { spr: FOE_SPR[e.mon] || 'wolf' }) : e.k === 'ani' ? { spr: DEF[e.def].spr, fur: DEF[e.def].fur } : DEF[e.def].look;
 const isHostile = (e) => e.k === 'mon' || e.st === 'h';
 // 善惡與通緝在 law.js（karmaName、addKarma 也在那裡）
 
@@ -41,7 +41,7 @@ function newGame() {
   for (const id of SHL_DATA.ORIGINS[0].gear) { addItem(id, 1); equip(id); }   // 平民開局的鏽刃、布衣
   S.log.length = 0;
   NPCS.forEach(d => S.ents.push(mkNpc(d))); folkTick(); ANIMALS.forEach(d => S.ents.push(mkAni(d)));
-  MONSTER_SPAWNS.forEach((m, i) => S.ents.push(mkMon(m[0], m[1], m[2], i)));
+  beastInit();   // 野外的窩（beast.js）
   for (const k in CONT_INIT) { const c = CONT_INIT[k]; S.cont[k] = { items: c.items.map(([id, n]) => ({ id, n: Array.isArray(n) ? ri(n[0], n[1]) : n })), lock: c.lock, lock0: c.lock, z: c.z, free: c.free || 0, holy: c.holy || 0, evid: c.evid || 0 }; }
   S.gitems = GITEM_INIT.map(g => ({ x: g.x, y: g.y, id: g.id, n: g.n, z: g.z }));
   restock();
@@ -221,7 +221,7 @@ function revive() {
   const lost = Math.floor(P.gold / 2); P.gold -= lost; calmTown(); P.x = TEMPLE_POS[0]; P.y = TEMPLE_POS[1]; log(`你在${regionName(P.x, P.y)}醒來。${NPCS.find(d => d.priest).n}救了你,並「代為保管」了 ${lost} 兩銀子。`, 'sys');
   P.hp = maxHp(); P.sat = Math.max(P.sat, 45); P._away = 1;
   while (S.t < next8) { S.t += 2; for (const e of S.ents) if (!e.dead) npcTurn(e); if (S.t % 1440 === 360) dawn(); }
-  P._away = 0; for (const e of S.ents) if (e.k === 'mon' && !e.dead) { e.x = e.hx; e.y = e.hy; }
+  P._away = 0; for (const e of S.ents) if (e.k === 'mon' && !e.dead) { e.x = e.hx; e.y = e.hy; e.aw = e.ret = 0; e._path = null; }
   unstick(); save(); UI.refresh();
 }
 function unstick() { // 確保玩家腳下沒有別人
@@ -335,6 +335,7 @@ function interactObj(x, y) {
       S.flags.pray = day(); P.hp = Math.min(maxHp(), P.hp + 8); log('你在祭壇前靜靜祈禱,心情平靜了一些。', 'good'); return endTurn();
     case O.WELL: P.sat = Math.min(100, P.sat + 2); log('你喝了一口清涼的井水。'); return endTurn();
     case O.SIGN: return UI.info('路牌', SIGNS[k] || '字跡已經模糊了。');
+    case O.TRACK: return trackPrompt(x, y);
     case O.TOMB: return UI.info('墓碑', EPITAPHS[(h2(x, y, 3) * EPITAPHS.length) | 0]);
     case O.BERRY: if (!harvestAt(k)) log('野莓已經被採光了。'); else endTurn(); return;
     case O.WIN_H: case O.WIN_S: return log('你貼著窗戶往裡看。' + (isNight() ? '屋裡透出暖黃的光。' : ''));
@@ -402,15 +403,15 @@ function dawn() {
   for (const k in S.cont) { const c = S.cont[k]; if (c.lock0) c.lock = c.lock0; }
   for (const e of S.ents) {
     if (e.k === 'ani' && !e.dead && DEF[e.def].hen && !e.inv.length) e.inv.push({ id: 'egg', n: 1 });
-    if (!e.dead) continue;
+    if (!e.dead || e.k === 'mon') continue;   // 野外的敵人由 beastDawn 照窩補
     const need = e.k === 'npc' ? (DEF[e.def].guard ? 1440 : 2880) : 1200;
     if (S.t - e.deadT < need) continue;
     e.dead = 0; e.hp = e.mhp; e.anger = 0; e._path = null;
-    if (e.k === 'mon') { e.x = e.hx; e.y = e.hy; e.st = 'h'; }
-    else { const d = DEF[e.def]; e.x = d.pos[0]; e.y = d.pos[1]; e.st = 'n'; if (e.k === 'npc') { refreshBag(e); e.aff = Math.min(e.aff, -50); } }
+    const d = DEF[e.def]; e.x = d.pos[0]; e.y = d.pos[1]; e.st = 'n'; if (e.k === 'npc') { refreshBag(e); e.aff = Math.min(e.aff, -50); }
     if ((P.x === e.x && P.y === e.y) || S.ents.some(x => x !== e && !x.dead && x.x === e.x && x.y === e.y)) { e.dead = 1; }
   }
   for (const k in S.plants) if (S.plants[k] <= S.t) delete S.plants[k];
+  beastDawn();
   favorDawn();
   if (!P._away) log(`第 ${day()} 天。天亮了,${TOWN_NAME}的窯火又旺了起來。`, 'sys');
 }
@@ -448,17 +449,7 @@ function npcTurn(e) {
   if (dd > a[3]) { stepTo(e, a[1], a[2]); return; }
   if (a[3] > 0 && rnd() < (d.lively ? .7 : .2)) wander(e, a[1], a[2], a[3]);
 }
-function monTurn(e) {
-  const dh = Math.abs(e.x - e.hx) + Math.abs(e.y - e.hy);
-  let tgt = null, td = 99;
-  if (!P._away) {
-    const dp = mdist(e, P); if (dp <= 6 && !inTown(P.x, P.y) && los(e.x, e.y, P.x, P.y)) { tgt = P; td = dp; }
-    for (const o of S.ents) { if (o.dead || !o.follow) continue; const dd = mdist(e, o); if (dd < td && dd <= 4) { tgt = o; td = dd; } }
-  }
-  if (tgt && dh <= 12) { if (td === 1) attack(e, tgt); else stepTo(e, tgt.x, tgt.y); return; }
-  if (dh > 4) { stepTo(e, e.hx, e.hy); return; }
-  if (rnd() < .3) wander(e, e.hx, e.hy, 4);
-}
+// monTurn（野外敵人）在 beast.js
 function followTurn(e) {
   const d = DEF[e.def];
   if (e.mercUntil && S.t >= e.mercUntil) { e.follow = 0; e.mercUntil = 0; log(`${d.n}:「合約到期了。後會有期。」`, 'npc'); return; }

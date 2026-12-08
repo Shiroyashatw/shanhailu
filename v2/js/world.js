@@ -190,7 +190,7 @@ function buildWorld() {
   const clear = (x, y, r) => rect(x - r, y - r, x + r, y + r, (xx, yy) => { if (natural(OB[K(xx, yy)]) && xx > 1 && xx < MW - 2 && yy > 1 && yy < MH - 2) put(xx, yy, 0); });
   for (const d of NPCS) { for (const s of d.sched) clear(s[1], s[2], 1); clear(d.pos[0], d.pos[1], 1); }
   for (const d of ANIMALS) clear(d.pos[0], d.pos[1], 1);
-  for (const m of MONSTER_SPAWNS) clear(m[1], m[2], 1);
+  for (const l of LAIRS) { clear(l.x, l.y, 2); if (l.tr) put(l.tr[0], l.tr[1], O.TRACK); if (l.shed) { put(l.shed[0], l.shed[1], O.SHED); put(l.shed[0] + 1, l.shed[1], O.WIDE); } }   // 野外的窩（beast.js）
 
   groundItems();   // 地上物（folk.js）
   LIGHTS.length = 0;

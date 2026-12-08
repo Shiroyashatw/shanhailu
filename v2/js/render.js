@@ -63,7 +63,7 @@ function buildMini() {
 }
 function drawMini() {
   mctx.drawImage(MINI_BASE, 0, 0);
-  for (const e of S.ents) { if (e.dead) continue; mctx.fillStyle = e.k === 'mon' || e.st === 'h' ? '#ff5a4a' : e.follow ? '#8fd07f' : e.k === 'ani' ? '#f4f0e6' : DEF[e.def].guard ? '#7fb8ff' : '#f6dc6a'; mctx.fillRect(e.x, e.y, 1, 1); }
+  for (const e of S.ents) { if (e.dead) continue; if (e.k === 'mon') { const m = miniMon(e); if (m) { mctx.fillStyle = m[0]; mctx.fillRect(e.x - (m[1] >> 1), e.y - (m[1] >> 1), m[1], m[1]); } continue; } mctx.fillStyle = e.k === 'mon' || e.st === 'h' ? '#ff5a4a' : e.follow ? '#8fd07f' : e.k === 'ani' ? '#f4f0e6' : DEF[e.def].guard ? '#7fb8ff' : '#f6dc6a'; mctx.fillRect(e.x, e.y, 1, 1); }
   mctx.fillStyle = '#0d141a'; mctx.fillRect(P.x - 1, P.y - 1, 3, 3); mctx.fillStyle = '#fff'; mctx.fillRect(P.x, P.y, 1, 1);
 }
 function resize() {

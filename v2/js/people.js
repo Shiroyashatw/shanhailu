@@ -98,8 +98,12 @@ const ANIMALS = [
 
 // 敵人數值讀舊版 SHL_DATA.ENEMIES(hp、dmg、heavy、spd、armor、pat…);FOE_SPR 是代號對到第二版的畫
 const FOE = SHL_DATA.ENEMIES;
-const FOE_SPR = { wolf: 'wolf' };
-const MONSTER_SPAWNS = [['wolf', 8, 70], ['wolf', 13, 74], ['wolf', 19, 70], ['wolf', 24, 75], ['wolf', 5, 76]];
+// 野獸是字串（側身像，畫在 art_beast.js）或帶毛色的物件；人形敵人直接給人物外觀
+const FOE_SPR = {
+  wolf: 'wolf', boar: { spr: 'boar', fur: '#6e5444' }, redboar: { spr: 'redboar', fur: '#4e3a33' }, bug: { spr: 'bug', fur: '#5a3f6a' },
+  deserter: { head: 'beard', hair: '#3a3530', skin: 2, body: 'armor', cloth: '#5f6650', pants: '#4a4438' },   // 鬍子沒刮、破舊軍衣
+  bandit: { head: 'hood', hair: '#2a2622', skin: 1, body: 'tunic', cloth: '#4a4038', pants: '#3a3430', mask: 1 }       // 蒙面
+};
 
 const GENERIC = {
   scared: ['別、別過來!差爺——!', '救命啊!', '離我遠一點!'],

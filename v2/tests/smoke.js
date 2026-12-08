@@ -13,7 +13,7 @@ const { chromium } = require('playwright');
     // reachability of every sched anchor and bed from start (as NPC)
     const bad = [];
     for (const d of NPCS) { const e = S.ents.find(x => x.def === d.id); for (const s of d.sched) { const pth = findPath(e, START_POS[0], START_POS[1], s[1], s[2], 9000); if (!pth) bad.push(d.id + '@' + s[1] + ',' + s[2]); } if (d.bed) { if (!findPath(e, START_POS[0], START_POS[1], d.bed[0], d.bed[1], 9000)) bad.push(d.id + ' bed'); } }
-    for (const m of MONSTER_SPAWNS) { if (!findPath(null, START_POS[0], START_POS[1], m[1], m[2], 9000)) bad.push('mon ' + m.join(',')); }
+    for (const l of LAIRS) { if (!findPath(null, START_POS[0], START_POS[1], l.x, l.y, 9000)) bad.push('lair ' + l.x + ',' + l.y); }
     for (const k in CONT_INIT) { const x = k % MW, y = (k / MW) | 0; const e = S.ents[0]; if (!findPath(e, START_POS[0], START_POS[1], x, y, 9000)) bad.push('cont ' + x + ',' + y); }
     out.unreachable = bad;
     // simulate to 03:00 next day

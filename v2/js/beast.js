@@ -1,0 +1,130 @@
+'use strict';
+/* V2-L 野獸：窩與每日補充、遊走與察覺、追與放棄、伏擊、剝皮與掉落、獸跡追蹤。
+ * 數量照舊版 WILDS／EXPLORE 的獸跡點每日上限加季節（season_data.js YIELD.track、TRACK），
+ * 掉落照舊版 game.js victory、killEnemy，追蹤照 track，察覺距離的天候與黑夜係數照 SHL_TIME.stealthMult（D.TIME.STEALTH）。 */
+
+function foeAct(e) { attack(e, P); return true; }   // 合併時刪，K 的 combat.js 提供
+
+// 窩：src＝舊版獸跡點（[地點, 點代號]），x、y 窩，tr 獸跡物件，shed 破棚（寬兩格），rad 遊走半徑
+const LAIRS = [
+  { src: ['kugu', 't1'], x: 5, y: 73, tr: [6, 72], rad: 4 },     // 枯骨獸徑・狼群
+  { src: ['kugu', 't2'], x: 17, y: 65, tr: [18, 64], rad: 4 },   // 枯骨獸徑・山豬
+  { src: ['kugu', 't3'], x: 16, y: 75, tr: [17, 74], rad: 4 },   // 枯骨獸徑・落單的狼
+  { src: ['kugu', 'x1'], x: 27, y: 68, tr: [28, 67], rad: 4 },   // 枯骨獸徑・鹿徑（舊版探查才出現；第二版沒有探查，直接放）
+  { src: ['qingwu', 't1'], x: 8, y: 47, tr: [9, 46], rad: 4 },   // 青霧藥林・狼
+  { src: ['chakou', 't1'], x: 87, y: 58, shed: [88, 57], rad: 1 } // 野徑岔口・逃兵，守在破棚邊
+].map(l => {
+  const [loc, id] = l.src, p = SHL_DATA.WILDS[loc].points.find(q => q.id === id) || SHL_DATA.EXPLORE[loc].find(x => x.point && x.point.id === id).point;
+  return Object.assign(l, { m: p.enemy, max: p.max, label: p.label });
+});
+const SEE = 6, HEAR = 2, LEASH = 14, LOST = 20;   // 白天看得到幾格、貼多近一定聽到、離窩幾格就放棄、看不到幾分鐘就放棄
+const THREAT = {
+  deserter: ['把身上的東西都留下！', '別過來……我什麼都做得出來！', '餓了三天了，算你倒楣。'],
+  bandit: ['站住！把銀子交出來！', '識相的，留下買路錢。']
+};
+
+/* ---------- 產生與每日補充 ---------- */
+function lairCap(l) {
+  const s = SHL_TIME.seasonOf(S.t), R = SHL_DATA.SEASON.REGION.default;
+  return Math.max(0, l.max + R.YIELD.track[s] + (R.TRACK[l.m] || [0, 0, 0, 0])[s]);
+}
+// 窩旁找一格放牠；hide＝玩家在附近時只放在他看不到的地方（找不到就等明天）
+function lairSpot(l, hide) {
+  for (let r = 0; r <= l.rad + 2; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+    if (Math.abs(dx) + Math.abs(dy) !== r) continue; const x = l.x + dx, y = l.y + dy;
+    if (!passMon(x, y) || entAt(x, y) || (P.x === x && P.y === y) || OB[K(x, y)] === O.WIDE) continue;
+    if (hide && mdist({ x, y }, P) < 10 && los(x, y, P.x, P.y)) continue;
+    return [x, y];
+  }
+  return null;
+}
+function lairFill(hide) {
+  LAIRS.forEach((l, i) => {
+    const alive = S.ents.filter(e => !e.dead && e.lair === i); let n = lairCap(l) - alive.length;
+    for (const e of alive) if (n < 0 && !e.aw && !(mdist(e, P) < 10 && los(e.x, e.y, P.x, P.y))) { e.dead = 1; n++; }   // 換季少了的（冬天的山豬）趁沒人看見時躲起來
+    for (; n > 0; n--) { const p = lairSpot(l, hide); if (!p) break; const e = mkMon(l.m, p[0], p[1], 'L' + S.uid++); e.hx = l.x; e.hy = l.y; e.lair = i; S.ents.push(e); }
+  });
+}
+function beastInit() { lairFill(false); }
+function beastDawn() {
+  for (let i = S.ents.length - 1; i >= 0; i--) if (S.ents[i].k === 'mon' && S.ents[i].dead) S.ents.splice(i, 1);   // 屍首不留，死了的由窩補新的
+  lairFill(true);
+}
+
+/* ---------- 行為 ---------- */
+const seeRange = () => Math.round(SEE * SHL_TIME.stealthMult(S.t));
+const playerOut = () => !P._away && !S.over && !inTown(P.x, P.y);
+function notices(e) { if (!playerOut()) return false; const d = mdist(e, P); return d <= HEAR || (d <= seeRange() && los(e.x, e.y, P.x, P.y)); }
+function alertFoe(e, pack) {
+  e.aw = 1; e.ret = 0; e.seen = S.t; e._path = null;
+  if (FOE[e.mon].beast) UI.emote(e, '!');
+  else { const t = pick(THREAT[e.mon] || THREAT.deserter); UI.emote(e, t); log(`${eName(e)}：「${t}」`, 'npc'); }
+  if (pack && e.lair !== undefined) for (const o of S.ents) if (o !== e && !o.dead && o.lair === e.lair && !o.aw) alertFoe(o, false);   // 同一群的一起過來
+}
+function monTurn(e) {
+  const hit = e.hp < (e._hp === undefined ? e.mhp : e._hp); e._hp = e.hp;
+  if (hit && !e.aw) {   // 還沒察覺就挨打：伏擊，失衡一手
+    if (!e.ret) { e.stag = 1; log(`${eName(e)}被打了個措手不及！`, 'good'); }
+    alertFoe(e, true);
+  }
+  if (e.stag) { e.stag = 0; return; }   // shortcut: 失衡暫代成「跳過下一次行動」，合併時刪，由 K 的排程處理 e.stag
+  const dh = Math.abs(e.x - e.hx) + Math.abs(e.y - e.hy), rad = e.lair !== undefined ? LAIRS[e.lair].rad : 4;
+  if (e.aw) {
+    if (playerOut() && mdist(e, P) <= seeRange() + 4 && los(e.x, e.y, P.x, P.y)) e.seen = S.t;
+    if (!playerOut() || dh > LEASH || S.t - e.seen > LOST) {   // 放棄，回窩
+      e.aw = 0; e.ret = 1; e._path = null;
+      if (!P._away && !S.over) { gainProf('jiao', 4); log(`你甩掉了${eName(e)}。`, 'good'); }   // 舊版：撤退成功 腳力 +4
+      return;
+    }
+    if (mdist(e, P) === 1) { foeAct(e); return; }
+    const f = S.ents.find(o => o.follow && !o.dead && mdist(o, e) === 1); if (f) { attack(e, f); return; }
+    stepTo(e, P.x, P.y); return;
+  }
+  if (e.ret) { if (dh <= 1) { e.ret = 0; e.hp = e.mhp; e._hp = e.hp; } else stepTo(e, e.hx, e.hy); return; }   // 回到窩養好傷（舊版每場戰鬥的敵人都是滿血）
+  if (notices(e)) { alertFoe(e, true); return; }
+  if (dh > rad) { stepTo(e, e.hx, e.hy); return; }
+  if (rnd() < .3) wander(e, e.hx, e.hy, rad);
+}
+
+/* ---------- 剝皮與掉落（舊版 victory、killEnemy） ---------- */
+KILL_HOOKS.push((e) => {
+  if (e.k !== 'mon') return;
+  const E = FOE[e.mon], got = [];
+  const add = (id, n) => { if (!n) return; e.inv.push({ id, n }); got.push(ITEMS[id].n + (n > 1 ? ' ×' + n : '')); };
+  if (E.beast) {
+    let sk = ri(E.skin[0], E.skin[1]), fine = 0; const mt = ri(E.meat[0], E.meat[1]);
+    if (sk && perk('bo', 25) && rnd() < 0.5) sk += 1;
+    if (sk && perk('bo', 50) && (E.rare || rnd() < 0.5)) { fine = E.rare ? sk : 1; sk -= fine; }   // 剝皮 50：完整獸皮（異獸必出）
+    add('hide', sk); add('hide_fine', fine); add('meat', mt);
+    if (E.extra) add(E.extra, 1);
+    if (sk || fine) for (const d of SHL_CRAFT_DATA.SKIN_DROPS) if (rnd() < d.p) add(d.item, 1);   // 獸膽
+    if (perk('bo', 75) && (E.rare || rnd() < 0.15)) add('beast_core', 1);
+    if (sk || fine || mt || E.extra) gainProf('bo', 6, E.lv);
+  }
+  if (E.drop && rnd() < E.drop[1]) add(E.drop[0], 1);
+  P.fat = clamp(P.fat + 3, 0, 100);   // 舊版 victory：打完一場疲累 +3
+  if (got.length) log(`你從${eName(e)}身上${E.beast ? '剝下' : '搜出'}了${got.join('、')}。`, 'good');
+});
+
+/* ---------- 獸跡與追蹤（舊版 track：1 小時、疲累 3、追蹤熟練 +5） ---------- */
+const COMPASS = ['東', '東南', '南', '西南', '西', '西北', '北', '東北'];
+function trackPrompt(x, y) {
+  const i = LAIRS.findIndex(l => l.tr && l.tr[0] === x && l.tr[1] === y), l = LAIRS[i]; if (!l) return;
+  UI.choice(l.label, `地上有${FOE[l.m].name}的爪印和刨過的土，往四下散開。`, [['追蹤（1 小時・疲累 +3）', () => trackLair(i)], ['離開']]);
+}
+function trackLair(i) {
+  const l = LAIRS[i], E = FOE[l.m];
+  passTime(60, {}); if (S.over) return;   // 半路有東西靠近也照樣說出看到的痕跡
+  P.fat = clamp(P.fat + 3, 0, 100); gainProf('zong', 5, E.lv);
+  const es = S.ents.filter(e => !e.dead && e.lair === i).sort((a, b) => mdist(a, P) - mdist(b, P));
+  if (!es.length) { log(`你循著${l.label}追了一陣，痕跡斷了。這一帶今天沒有${E.name}。`); return UI.refresh(); }
+  const e = es[0], d = mdist(e, P), dir = COMPASS[(Math.round(Math.atan2(e.y - P.y, e.x - P.x) / (Math.PI / 4)) + 8) % 8];
+  S.trk = { lair: i, until: S.t + 180 };
+  log(`你循著${l.label}追蹤：${E.name}${es.length > 1 ? `（${es.length} 隻）` : ''}${d <= 2 ? '就在附近' : `在${dir}邊，大約 ${d} 步遠`}。小地圖上標出了牠們的位置。`, 'good');
+  UI.refresh();
+}
+// 小地圖：追蹤中的那一窩標大點，其餘敵人走近（8 格內）才看得到。回傳 [顏色, 大小] 或 null
+function miniMon(e) {
+  if (S.trk && S.trk.until > S.t && e.lair === S.trk.lair) return ['#ffb02e', 3];
+  return mdist(e, P) <= 8 ? ['#ff5a4a', 1] : null;
+}
