@@ -61,7 +61,7 @@ function buy(e, i, n) {
   const p = buyPrice(e, s.id), k = Math.min(n || 1, s.n, Math.floor(P.gold / p));
   if (k <= 0) return '銀兩不足。';
   P.gold -= p * k; S.cash[sh] = shopCash(sh) + p * k; s.n -= k; if (s.n <= 0) st.splice(i, 1);
-  addItem(s.id, k); gainYi(p * k); UI.refresh(); return '';
+  addItem(s.id, k); gainYi(p * k); patron(e); UI.refresh(); return '';
 }
 // 賣行囊第 idx 格 n 件（店家銀兩不夠就賣到他付得起為止）
 function sell(e, idx, n) {
@@ -71,16 +71,17 @@ function sell(e, idx, n) {
   if (!p) return it.st && !SHOPS[sh].fence ? `${DEF[e.def].n}：「這東西來路不明吧？我不收。」` : `${SHOPS[sh].n}不收${ITEMS[it.id].n}。`;
   const k = Math.min(n || 1, it.n, Math.floor(shopCash(sh) / p));
   if (k <= 0) return `${DEF[e.def].n}：「櫃上的銀子不夠了，明天再來吧。」`;
-  P.gold += p * k; S.cash[sh] -= p * k; removeItem(idx, k); gainYi(p * k); UI.refresh(); return '';
+  P.gold += p * k; S.cash[sh] -= p * k; removeItem(idx, k); gainYi(p * k); patron(e); UI.refresh(); return '';
 }
 
 /* ---------- 客棧（舊版沒有客棧貨表，只有服務） ---------- */
 // shortcut: 客棧只做住一晚、熱湯、賣柴三樣（舊版的歇一夜、熱湯、買柴）；打聽傳聞等舊版服務要等傳聞系統搬過來再加
 function rentRoom(e) {
   if (P.wanted) { log(`${eName(e)}：「差役正在找你，我可不敢收留。」`, 'npc'); return false; }
-  if (P.gold < INN.rest) { log('銀兩不足。', 'bad'); return false; }
-  P.gold -= INN.rest; S.cash.hy_inn = shopCash('hy_inn') + INN.rest; P.room = S.t + 1440; P.x = ROOM_POS[0]; P.y = ROOM_POS[1];
-  log(`你付了 ${INN.rest} 兩，走進客房倒頭就睡。`, 'sys'); sleepUntilMorning(); return true;
+  const c = lodgeCost(INN.rest);
+  if (P.gold < c) { log('銀兩不足。', 'bad'); return false; }
+  P.gold -= c; S.cash.hy_inn = shopCash('hy_inn') + c; P.room = S.t + 1440; P.x = ROOM_POS[0]; P.y = ROOM_POS[1];
+  log(`你付了 ${c} 兩，走進客房倒頭就睡。`, 'sys'); sleepUntilMorning(); return true;
 }
 function innSoup(e) {
   if (P.gold < INN.soup) return log('銀兩不足。', 'bad');

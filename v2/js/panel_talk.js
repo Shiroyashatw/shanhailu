@@ -49,12 +49,12 @@ function whoHTML(e) {
   const aff = e.k === 'mon' ? '' : e.aff <= -20 ? '<span class="hearts"><span class="note bad">對你很反感</span></span>' : `<span class="hearts">${'♥'.repeat(hearts)}<i>${'♥'.repeat(5 - hearts)}</i></span>`;
   return `<div class="who"><img src="${portraitURL(e)}" alt=""><div><div class="nm">${esc(eName(e))}</div><div class="rl">${esc(rl)}${aff}</div></div></div>`;
 }
-// 開口第一句：固定角色照好感挑舊版招呼（greetFav），否則抽 greet；路人照 talkLine
+// 開口第一句：固定角色抽舊版 greet、路人照 talkLine，再照灰窯鎮的好感換招呼或加稱呼（favor.js）；被通緝或名聲太差時照 talkLine
 function greetLine(e) {
   const L = e.k === 'npc' && SHL_LORE.NPC[e.def];
-  if (!L || !L.greet || P.wanted || P.karma <= -30) return talkLine(e);
-  const F = L.greetFav, g = F && (e.aff >= 60 ? F.grace : e.aff >= 30 ? F.known : e.aff <= -20 ? F.cold : '');
-  return (g || pick(L.greet)).replace(/\{np:(\w+)\}/g, (_, k) => (SHL_DATA.NPCS[k] || { name: '' }).name);
+  if (P.wanted || P.karma <= -30) return talkLine(e);
+  const g = favorGreet(L, L && L.greet ? pick(L.greet) : talkLine(e));
+  return g.replace(/\{np:(\w+)\}/g, (_, k) => (SHL_DATA.NPCS[k] || { name: '' }).name);
 }
 
 /* ---------- 互動 ---------- */
@@ -75,7 +75,7 @@ function interactPanel(e, line) {
         else {
           add('talk', '交談');
           if (d.shop) { const sh = d.shop, open = isOpen(sh); add('trade', SHOPS[sh].fence ? '買賣（收贓物）' : '買賣', open ? '營業中' : `<span class="shut">${closedTag(sh)}</span>`); }
-          if (d.inn) { add('room', '住一晚', INN.rest + ' 兩'); add('soup', '喝碗熱湯', `${INN.soup} 兩・飽食 +${SHL_DATA.TIME.SOUP.food}`); }
+          if (d.inn) { add('room', '住一晚', lodgeCost(INN.rest) + ' 兩'); add('soup', '喝碗熱湯', `${INN.soup} 兩・飽食 +${SHL_DATA.TIME.SOUP.food}`); }
           if (d.priest) { add('heal', '治療傷勢', '40 兩'); add('donate', '奉獻', '100 兩・名聲上升'); }
           if (d.merc && !e.follow) add('hire', '僱用三天', '200 兩');
           if (d.merc && e.follow) add('dismiss', '解除合約');
@@ -121,7 +121,7 @@ function tradePanel(e) {
       const left = st.map((s, i) => { const p = buyPrice(e, s.id); return tradeRow(s, 'pick', 'b' + i, `<span class="p${p > P.gold ? ' no' : ''}">${p} 兩</span>`, cls('b', i)); }).join('') || '<div class="empty">賣完了，明天再來。</div>';
       const right = P.inv.map((it, i) => { if (ITEMS[it.id].t === 'quest') return ''; const p = sellPrice(e, it); return tradeRow(it, 'pick', 's' + i, p ? `<span class="p">${p} 兩</span>` : `<span class="p off">${rejectWord(sh, it)}</span>`, cls('s', i, !p), 1); }).join('') || '<div class="empty">你沒有可以賣的東西。</div>';
       // 說明條：選中那一列的效果、重量和買賣鈕；第二行是議價折扣或剛才不成的理由
-      const b = priceBonus(), foot = this.msg ? `<p class="note bad">${esc(this.msg)}</p>` : `<p class="note">議價 ${profLv('yi')}・口才 ${attrVal('kou')}：買價 ${pct(1 / b - 1)}、賣價 ${pct(b - 1)}</p>`;
+      const b = priceBonus(), fm = favorPrice(e), foot = this.msg ? `<p class="note bad">${esc(this.msg)}</p>` : `<p class="note">議價 ${profLv('yi')}・口才 ${attrVal('kou')}：買價 ${pct(1 / b - 1)}、賣價 ${pct(b - 1)}${fm !== 1 ? `；${TOWN_NAME}當你是${favorCallWord()}：買價 ${pct(fm - 1)}` : ''}</p>`;
       let head = '<div class="nm"><small style="margin:0">點一列看說明；Enter 買賣一件。</small></div><div></div>';
       const it = sel && (sel[0] === 'b' ? st[sel[1]] : P.inv[sel[1]]);
       if (it) {

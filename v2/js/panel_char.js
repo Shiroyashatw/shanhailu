@@ -1,6 +1,7 @@
 'use strict';
 /* 行囊、角色兩個面板（快捷鍵 I、C）。規則在 char.js，這裡只畫。 */
 const STAGE_C = { yellow: '#f2d45c', orange: '#f0a04b', red: 'var(--danger)' };
+const FAVOR_C = { hate: 'var(--danger)', cold: '#f0a04b', known: 'var(--good)', kin: 'var(--good)', grace: 'var(--accent)' };   // 地方好感的檔：仇視紅、冷淡橙、生面白、熟面以上綠、恩人金
 const LOAD_C = ['var(--good)', 'var(--paper)', '#f2d45c', 'var(--danger)'];   // 輕快綠、平常白、沉重黃、蹣跚紅
 const INV_TABS = [['all', '全部'], ['gear', '兵甲'], ['food', '吃食'], ['med', '藥'], ['mat', '材料'], ['misc', '雜物']];
 const invTab = (I) => I.slot ? 'gear' : I.t === 'food' ? 'food' : I.t === 'potion' || I.t === 'drug' ? 'med' : I.t === 'material' ? 'mat' : 'misc';
@@ -76,7 +77,8 @@ function charPanel() {
       const attrs = D.ATTRS.map(a => `<button class="attr${this.attr === a.id ? ' on' : ''}" type="button" data-act="attr" data-arg="${a.id}" data-desc="${esc(a.desc)}"><b class="g">${a.g}</b><span>${a.name}</span><span class="v">${attrVal(a.id)}</span>${bar(P.attrXp[a.id] / attrNeed(a.id))}</button>`).join('');
       const fd = stageOf('food', P.sat), ft = stageOf('fat', P.fat), lt = loadTier(), hpLow = P.hp < maxHp() * 0.3;
       const col = (c) => c ? ` style="color:${c}"` : '';
-      const st = `<div><span>生命</span><b${col(hpLow && 'var(--danger)')}>${Math.max(0, Math.ceil(P.hp))}／${maxHp()}</b></div><div><span>${D.TEXT.map.food}</span><b${col(STAGE_C[fd.color])}>${Math.round(P.sat)} ${fd.name}</b></div><div><span>${D.TEXT.map.fat}</span><b${col(STAGE_C[ft.color])}>${Math.round(P.fat)} ${ft.name}</b></div><div><span>負重</span><b${col(lt >= 2 && LOAD_C[lt])}>${LOAD_NAME[lt]}</b></div>`;
+      const st = `<div><span>生命</span><b${col(hpLow && 'var(--danger)')}>${Math.max(0, Math.ceil(P.hp))}／${maxHp()}</b></div><div><span>${D.TEXT.map.food}</span><b${col(STAGE_C[fd.color])}>${Math.round(P.sat)} ${fd.name}</b></div><div><span>${D.TEXT.map.fat}</span><b${col(STAGE_C[ft.color])}>${Math.round(P.fat)} ${ft.name}</b></div><div><span>負重</span><b${col(lt >= 2 && LOAD_C[lt])}>${LOAD_NAME[lt]}</b></div>`
+        + `<div title="${esc(FV_STR.note.replace('{place}', TOWN_NAME).replace('{call}', favorCallWord()))}"><span>${TOWN_NAME}</span><b${col(FAVOR_C[favorTier()])}>${FV_STR.tier[favorTier()]}</b></div>`;
       const tabs = D.PROF_GROUPS.map(g => `<button class="tab${g.id === this.tab ? ' on' : ''}" type="button" data-act="tab" data-arg="${g.id}">${g.name}</button>`).join('');
       const profs = D.PROFS.filter(p => p.grp === this.tab && (P.prof[p.id].lv > 0 || P.prof[p.id].xp > 0)).map(p => {
         const s = P.prof[p.id], ths = Object.keys(p.perks).map(Number), next = ths.find(t => t > s.lv);

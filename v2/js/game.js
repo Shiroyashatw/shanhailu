@@ -434,6 +434,7 @@ function passTime(mins, o) {
 function tickPlayer(o) {
   tickBody(o);
   if (P.shadow > 0) { P.shadow--; if (P.shadow === 0) log('影行藥水的效果消失了。'); }
+  favorTick();
 }
 function dawn() {
   restock(); S.doors = {};
@@ -449,6 +450,7 @@ function dawn() {
     if ((P.x === e.x && P.y === e.y) || S.ents.some(x => x !== e && !x.dead && x.x === e.x && x.y === e.y)) { e.dead = 1; }
   }
   for (const k in S.plants) if (S.plants[k] <= S.t) delete S.plants[k];
+  favorDawn();
   if (!P._away) log(`第 ${day()} 天。天亮了,${TOWN_NAME}的窯火又旺了起來。`, 'sys');
 }
 
@@ -519,7 +521,7 @@ function talkLine(e) {
   if (e.k === 'ani') return pick(d.lines);
   if (P.wanted && !d.guard && !d.fence) return pick(GENERIC.scared);
   if (P.karma <= -30 && !d.fence && rnd() < .6) return pick(GENERIC.disgust);
-  if (e.talkDay !== day()) { e.talkDay = day(); e.aff = Math.min(100, e.aff + 2); }
+  if (e.talkDay !== day()) { e.talkDay = day(); if (e.aff < REL.SRC.meet[1]) e.aff = Math.min(REL.SRC.meet[1], e.aff + REL.SRC.meet[0]); }   // 舊版 npc.meet：一天一次熟識 +1，最多累到 10
   if (e.aff >= 30 && d.warm && rnd() < .55) return pick(d.warm);
   return pick(d.lines);
 }
@@ -540,19 +542,20 @@ function giveGift(e, idx) {
   }
   let v = I.gift || (I.t === 'food' ? 3 : I.t === 'potion' ? 5 : 1); if (d.beggar && I.t === 'food') v = 8;
   (e.know || (e.know = {}))[it.id] = v;
-  removeItem(idx, 1); e.aff = Math.min(100, e.aff + v);
+  removeItem(idx, 1); e.aff = Math.min(100, e.aff + v); if (I.t === 'potion') favorAdd(FV.DEED.give_potion, 'give_potion');
   const f = e.inv.find(x => x.id === it.id); if (f) f.n++; else e.inv.push({ id: it.id, n: 1 });
   if (v >= 5) UI.emote(e, '♥');
   log(`你把${I.n}送給了${d.n}。${v >= 10 ? '對方非常高興!' : v >= 5 ? '對方很開心。' : '對方收下了。'}`, 'good');
   affReward(e); endTurn();
 }
 function priestHeal(e) { if (P.hp >= maxHp()) return log(`${eName(e)}:「你看起來很健康。」`, 'npc'); if (P.gold < 40) return log(`${eName(e)}:「治療需要 40 兩的香油錢……抱歉。」`, 'npc'); P.gold -= 40; P.hp = maxHp(); log(`${eName(e)}在神案前替你上藥,你的傷口癒合了。`, 'good'); endTurn(10); }
-function donate(e) { if (P.gold < 100) return log('你沒有 100 兩可以奉獻。'); P.gold -= 100; addKarma(5); e.aff = Math.min(100, e.aff + 5); log('你奉獻了 100 兩。鎮上的人會記得這件事。', 'good'); affReward(e); UI.refresh(); }
+function donate(e) { if (P.gold < 100) return log('你沒有 100 兩可以奉獻。'); P.gold -= 100; addKarma(5); favorDonate(100); e.aff = Math.min(100, e.aff + 5); log('你奉獻了 100 兩。鎮上的人會記得這件事。', 'good'); affReward(e); UI.refresh(); }
 function hireMerc(e) { if (e.follow) return; if (P.gold < 200) return log(`${eName(e)}:「兩百兩。沒錢免談。」`, 'npc'); P.gold -= 200; e.gold += 200; e.follow = 1; e.mercUntil = S.t + 4320; e.st = 'n'; log(`${eName(e)}收下銀子:「三天。走吧。」`, 'good'); UI.refresh(); }
 function alms(e) {
   if (P.gold < 10) return log('你自己也沒幾個錢。'); P.gold -= 10; e.gold += 10; e.aff = Math.min(100, e.aff + 4);
   if (S.flags.almsDay !== day()) { S.flags.almsDay = day(); S.flags.alms = 0; }
   if (S.flags.alms < 3) { S.flags.alms++; addKarma(1); }
+  favorAdd(FV.DEED.alms, 'alms');
   log(`${eName(e)}:「好心人會有好報的……」`, 'npc'); affReward(e); UI.refresh();
 }
 function song(e) { if (P.gold < 5) return log(`${eName(e)}:「沒有銀子,就沒有歌。」`, 'npc'); P.gold -= 5; e.gold += 5; e.aff = Math.min(100, e.aff + 1); log(`${eName(e)}撥動琴弦:${pick(SONGS)}`, 'npc'); P.hp = Math.min(maxHp(), P.hp + 3); endTurn(10); }
