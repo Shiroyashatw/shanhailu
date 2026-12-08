@@ -74,8 +74,9 @@ const SHOT = '/tmp/v2bb'; fs.mkdirSync(SHOT, { recursive: true });
     // 6. 傳聞：客棧打聽要錢（第一則老闆請）；富脈真的多一處好礦點，異獸真的有一頭赤鬃異豬，殺了掉內丹
     const liu = npc('np_liu'); at(12); P.x = liu.x - 1; P.y = liu.y;
     if (S.ties) delete S.ties.p.np_liu;   // V2-GC：前面殺人若被她看見會記仇、不賣傳聞，這裡只測收費
-    const gold0 = P.gold; hearRumor(liu); ok(P.gold === gold0 && S.npc.heard.length === 1, '第一則應該不收錢');
-    const gold1 = P.gold; hearRumor(liu); ok(P.gold === gold1 - 5 && S.npc.heard.length === 2, '第二則應收 5 兩');
+    // 聽完過 30 分鐘，剛好碰上考績日會多幾則人事傳聞，所以只看「有多」
+    const gold0 = P.gold, h0 = S.npc.heard.length; hearRumor(liu); ok(P.gold === gold0 && S.npc.heard.length > h0, '第一則應該不收錢');
+    const gold1 = P.gold, h1 = S.npc.heard.length; hearRumor(liu); ok(P.gold === gold1 - 5 && S.npc.heard.length > h1, '第二則應收 5 兩');
     for (let i = 0; i < 60 && !(S.npc.fx.some(f => f.k === 'vein') && S.npc.fx.some(f => f.k === 'beast') && S.npc.heard.some(r => r.kind === 'people')); i++) rumorNew();
     const fv = S.npc.fx.find(f => f.k === 'vein'), fb = S.npc.fx.find(f => f.k === 'beast');
     ok(fv && NODE_AT[K(fv.x, fv.y)] && NODE_AT[K(fv.x, fv.y)].rich && OB[K(fv.x, fv.y)] === fv.o, '富脈的礦點不在地圖上');
