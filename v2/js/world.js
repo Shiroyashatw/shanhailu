@@ -18,7 +18,8 @@ const AREAS = [
   ['野徑岔口', 84, 57, 6, 4],
   ['赤石廢礦', 65, 70, 15, 10],
   ['枯骨獸徑', 14, 71, 14, 9],
-  ['青霧藥林', 19, 53, 18, 12]
+  ['青霧藥林', 19, 53, 18, 12],
+  ['亂葬古窯', 41, 20, 11, 8]
 ];
 const inArea = (a, x, y) => ((x - a[1]) / a[3]) ** 2 + ((y - a[2]) / a[4]) ** 2 + (vnoise(x / 4, y / 4, 33) - .5) * .7 < 1;
 const areaAt = (x, y) => AREAS.find(a => inArea(a, x, y));
@@ -63,6 +64,7 @@ function buildWorld() {
     else if (a && a[0] === '青霧藥林') g = G.DGRASS;
     else if (a && a[0] === '枯骨獸徑') g = r < .6 ? G.SAND : G.DGRASS;
     else if (a && a[0] === '赤石廢礦') g = r < .65 ? G.PATH : G.GRASS;
+    else if (a && a[0] === '亂葬古窯') g = r < .55 ? G.PATH : G.GRASS;
     gset(x, y, g);
   });
   // 小溪
@@ -82,6 +84,7 @@ function buildWorld() {
   trail([[FORK[0], FORK[1]], [20, FORK[1]]], 2);
   trail([[20, 56], [20, 60], [14, 60], [14, 67], [9, 67], [9, 76]], 1);
   trail([[GATE_X, 57], [GATE_X, 61], [66, 61], [66, 68]], 2);
+  trail([[46, 56], [46, 18], [41, 17]], 1);   // 岔口西路往北上古窯（dun.js）
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (GR[K(x, y)] === G.WATER && (y === 56 || y === 57)) gset(x, y, G.BRIDGE);
   rect(17, 52, 24, 59, (x, y) => { if ((x - 20.5) ** 2 / 14 + (y - 55.5) ** 2 / 10 < 1 && GR[K(x, y)] === G.DGRASS) gset(x, y, G.GRASS); });   // 藥林間空地
 
@@ -152,7 +155,7 @@ function buildWorld() {
   put(75, 12, O.DEADTREE); put(93, 29, O.BUSH); put(71, 28, O.BUSH); put(61, 40, O.DEADTREE);
 
   // 野徑岔口:路牌
-  put(FORK[0] + 2, FORK[1] - 1, O.SIGN); SIGNS[K(FORK[0] + 2, FORK[1] - 1)] = `「野徑岔口」\n北:${TOWN_NAME}南門\n西:過橋是青霧藥林,再往西南是枯骨獸徑(有灰脊狼)\n南:赤石廢礦(坑口已封)`;
+  put(FORK[0] + 2, FORK[1] - 1, O.SIGN); SIGNS[K(FORK[0] + 2, FORK[1] - 1)] = `「野徑岔口」\n北:${TOWN_NAME}南門\n西:過橋是青霧藥林,再往西南是枯骨獸徑(有灰脊狼)\n南:赤石廢礦(坑口已封)\n西北:亂葬古窯`;
   // 赤石廢礦:赤岩壁、礦口、棄置礦車
   rect(50, 64, 80, 78, (x, y) => { const d = Math.abs(x - 65.5); if (y >= 70.5 + (vnoise(x / 5, 3, 62) - .5) * 5 + Math.max(0, d - 10) * .9) put(x, y, O.CLIFF); });   // 岩壁:中段是不規則的一道稜,兩側才往下收
   rect(63, 64, 68, 69, (x, y) => put(x, y, 0)); rect(63, 70, 68, 78, (x, y) => put(x, y, O.CLIFF));
@@ -174,6 +177,8 @@ function buildWorld() {
       if (r < .1) put(x, y, O.BONES); else if (nr) return; else if (r < .2) put(x, y, O.DEADTREE); else if (r < .3) put(x, y, O.ROCK);
     } else if (nm === '赤石廢礦') {
       if (!nr && r < .06) put(x, y, O.ROCK);
+    } else if (nm === '亂葬古窯') {
+      if (r < .05) put(x, y, O.BONES); else if (nr) return; else if (r < .08) put(x, y, O.DEADTREE);
     } else if (nm === '野徑岔口') {
       if (!nr && r < .08) put(x, y, O.BUSH);
     } else {
@@ -194,12 +199,14 @@ function buildWorld() {
   for (const l of LAIRS) { clear(l.x, l.y, 2); if (l.tr) put(l.tr[0], l.tr[1], O.TRACK); if (l.shed) { put(l.shed[0], l.shed[1], O.SHED); put(l.shed[0] + 1, l.shed[1], O.WIDE); } }   // 野外的窩（beast.js）
   stallPlace();   // 岔口黑攤（stall.js）
   placeNodes();   // 採集點（gather.js）
+  guyaoPlace();   // 亂葬古窯地表（dun.js）
 
   groundItems();   // 地上物（folk.js）
   LIGHTS.length = 0;
   for (let k = 0; k < MW * MH; k++) { const o = OB[k]; if (o && ODEF[o].l) LIGHTS.push({ x: k % MW, y: (k / MW) | 0, r: ODEF[o].l, o }); }
 }
 function regionName(x, y) {
+  if (!onWild()) return MAPS[mapId()].name;
   for (const b of BLD) if (x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h) return b.n;
   if (inTown(x, y)) {
     if (x >= 76 && x <= 91 && y >= 20 && y <= 28) return '水井廣場';

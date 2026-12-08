@@ -34,6 +34,7 @@ function mkMon(type, x, y, i) { const m = FOE[type]; return { id: 'm' + i, k: 'm
 function spawnFoe(type, x, y) { const e = mkMon(type, x, y, 's' + S.t + '_' + S.ents.length); S.ents.push(e); return e; }
 const KILL_HOOKS = [];   // 玩家(或同伴)殺死東西時通知:f(e)。在遺物掉到地上之前叫,可以往 e.inv 塞戰利品
 function newGame() {
+  mapArrays('wild');   // 換地圖（maps.js）
   S = { v: 3, t: 480, turn: 0, uid: 1, player: { id: 'player', name: SHL_DATA.NAME_DEFAULT.sur + SHL_DATA.NAME_DEFAULT.given, x: START_POS[0], y: START_POS[1], hp: 80, sat: 80, gold: 60, karma: 0, wanted: 0, inv: [{ id: 'bread', n: 2 }, { id: 'pick', n: 1 }], shadow: 0, room: 0, stance: 0, fx: 1, tres: 0 },
     ents: [], doors: {}, cont: {}, plants: {}, gitems: [], log: [], flags: {}, stats: { stolen: 0, kills: 0, caught: 0 }, shops: {}, over: null, arrest: null };
   P = Object.assign(S.player, newChar()); magicFix();
@@ -49,8 +50,8 @@ function newGame() {
 }
 function serialize() { return JSON.stringify(S, (k, v) => k[0] === '_' ? undefined : v); }
 function save() { try { localStorage.setItem(SAVE_KEY, serialize()); } catch (e) { /* 無法儲存時照常遊玩 */ } }
-function loadState(o) { try { if (typeof o === 'string') o = JSON.parse(o); if (!o || o.v !== 3 || !o.player || !o.ents) return false; S = o; P = S.player;
-  for (const d of NPCS) if (!S.ents.some(e => e.def === d.id)) S.ents.push(mkNpc(d));   // 後來加的人（岔口黑攤的攤主），舊存檔沒有就補上
+function loadState(o) { try { if (typeof o === 'string') o = JSON.parse(o); if (!o || o.v !== 3 || !o.player || !o.ents) return false; S = o; P = S.player; mapLoad();   // 地圖陣列換成存檔那張（maps.js）
+  const W = onWild() ? S.ents : S.maps.wild.ents; for (const d of NPCS) if (!W.some(e => e.def === d.id)) W.push(mkNpc(d));   // 後來加的人（岔口黑攤的攤主），舊存檔沒有就補上
   for (const id in SHOPS) if (!S.shops[id]) S.shops[id] = SHOPS[id].stock.map(([i, n]) => ({ id: i, n }));
   questFix(); fireSync(); magicFix(); if (!P.prof.duan) P.prof.duan = { lv: 0, xp: 0 };   // 打造熟練是 V2-R 加的（craft_forge.js），舊存檔補上
   return true; } catch (e) { return false; } }
@@ -62,6 +63,7 @@ function removeItem(idx, n) { const it = P.inv[idx]; if (!it) return; it.n -= n;
 function takeItems(id, n) { for (const pass of [0, 1]) for (let i = P.inv.length - 1; i >= 0 && n > 0; i--) { const it = P.inv[i]; if (it.id !== id || !!it.st !== !!pass) continue; const t = Math.min(n, it.n); n -= t; removeItem(i, t); } }
 function useItem(idx) {
   const it = P.inv[idx]; if (!it) return; const I = ITEMS[it.id];
+  if (lightUse(it.id)) return;   // 提燈、火把（dun.js）
   if (it.id === 'road_pack') return openPack(idx);   // 打開無主包袱（stall.js）
   if (I.fu) return useFu(idx);
   if (I.t === 'scroll') return readScroll(idx);   // 殘卷、殘頁（magic.js）   // 定魄符、護身符（combat.js）
@@ -98,7 +100,7 @@ function lockFor(k) {
 }
 function doorOpenFor(k) { const ds = S.doors[k]; return !!(ds && ds.o) || lockFor(k) === 0; }
 function bldClosed(z) { return BLD[z].doors.some(([x, y, d]) => !d.inner && ((d.always || 0) > 0 || (d.night && isNight()))); }
-function sightBlock(k) { const o = OB[k]; if (o >= O.WALL_H && o <= O.WALL_R) return true; if (o === O.DOOR) { const ds = S.doors[k]; return !(ds && ds.o); } return false; }
+function sightBlock(k) { const o = OB[k]; if ((o >= O.WALL_H && o <= O.WALL_R) || o === O.DWALL) return true; if (o === O.DOOR) { const ds = S.doors[k]; return !(ds && ds.o); } return false; }
 function los(x0, y0, x1, y1) {
   const dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let err = dx - dy, x = x0, y = y0;
   for (let i = 0; i < 200; i++) {
@@ -218,6 +220,7 @@ function confiscate() {
   if (n) log(`差役沒收了你身上的 ${n} 件贓物，鎖進了鎮衙的證物箱。`, 'bad');
 }
 function revive() {
+  if (!onWild()) gotoMap('wild', TEMPLE_POS[0], TEMPLE_POS[1]);   // 在地城裡倒下：抬回鎮上
   const o = S.over; S.over = null; const next8 = (Math.floor((S.t - 480) / 1440) + 1) * 1440 + 480;
   if (o && o.wanted) { P.hp = maxHp(); P.sat = Math.max(P.sat, 45); log('你在鎮衙的牢房裡醒來。', 'sys'); return lawArrest({}); }   // 身上有案：被抬進牢裡
   const lost = Math.floor(P.gold / 2); P.gold -= lost; calmTown(); P.x = TEMPLE_POS[0]; P.y = TEMPLE_POS[1]; log(`你在${regionName(P.x, P.y)}醒來。${NPCS.find(d => d.priest).n}救了你,並「代為保管」了 ${lost} 兩銀子。`, 'sys');
@@ -377,7 +380,7 @@ function tryMove(dx, dy, atk) {
   const lt = loadTier(); if (lt) gainProf('fuz', (lt === 1 ? 4 : 6) * STEP_H);   // 舊版：背重趕路每小時 4／6
   const here = S.gitems.filter(g => g.x === nx && g.y === ny);
   if (here.length) log(`地上有${here.map(g => g.id === 'gold' ? g.n + ' 兩銀子' : ITEMS[g.id].n).join('、')}${here.some(g => g.z >= 0) ? '(別人的東西)' : ''}。`);
-  passTime(stepMins(), { w: actW('attack') }); return true;
+  passTime(stepMins(), { w: actW('attack') }); mapStepped(); return true;   // 窯口、樓梯（dun.js）
 }
 function waitTurn() { if (S.over || S.arrest) return; endTurn(); }
 function rest(sit) {
@@ -408,11 +411,12 @@ function passTime(mins, o) {
   UI.refresh(); return ok;
 }
 function tickPlayer(o) {
-  tickBody(o); campTick(); magicTick(o);
+  tickBody(o); campTick(); magicTick(o); lightTick();
   if (P.shadow > 0) { P.shadow--; if (P.shadow === 0) log('影行藥水的效果消失了。'); }
   favorTick();
 }
 function dawn() {
+  if (!onWild()) return;   // 人在地城：換日等回地表再補（maps.js wildBack）
   restock(); S.doors = {}; lawDaily();
   for (const k in S.cont) { const c = S.cont[k]; if (c.lock0) c.lock = c.lock0; }
   for (const e of S.ents) {

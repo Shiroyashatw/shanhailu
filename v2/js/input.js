@@ -47,6 +47,7 @@ cv.addEventListener('pointerdown', (ev) => {
   if (isBow() && d > 1) { const e = foesInReach().find(x => x.x === tx && x.y === ty); if (e) { lastAct = performance.now(); auto = null; playerShoot(e); return; } }   // 弓弩：點敵人就射
   if (d === 0) { pickup(); return; }
   if (d === 1) { if (!playerBusy(performance.now())) doMove([tx - P.x, ty - P.y], ev.shiftKey); return; }
+  if (!onWild() && !SEEN[K(tx, ty)]) { log('那裡還沒去過。'); return; }
   const path = findPath(null, P.x, P.y, tx, ty, 6000);
   if (!path) { log('走不到那裡。'); return; }
   auto = { path, danger: dangerNear(), wait: 0 };
@@ -65,6 +66,7 @@ cv.addEventListener('wheel', (ev) => { ev.preventDefault(); zoomBy(ev.deltaY < 0
 cv.addEventListener('contextmenu', (ev) => ev.preventDefault());
 function tipText(x, y) {
   if (x === P.x && y === P.y) return '你';
+  if (!onWild() && !VIS[K(x, y)]) return '';   // 地城：看不見的格子不透露
   const e = entAt(x, y), k = K(x, y), out = [];
   if (e) { const st = e.st === 's' ? '睡著了' : e.follow ? '同伴' : isHostile(e) ? '敵對' : e.st === 'f' ? '驚慌逃跑' : ''; out.push(`${esc(eName(e))} <small>${esc(eRole(e))}${st ? ' · ' + st : ''}${e.hp < e.mhp ? ' · 受傷' : ''}</small>`); }
   const gs = S.gitems.filter(g => g.x === x && g.y === y); if (gs.length) out.push(gs.map(g => g.id === 'gold' ? `銀兩 ×${g.n}` : ITEMS[g.id].n + (g.n > 1 ? ' ×' + g.n : '')).join('、') + (gs.some(g => g.z >= 0) ? ' <small>別人的</small>' : ''));

@@ -32,9 +32,12 @@ function applyPreview() {
 }
 
 /* ---------- 預繪 ---------- */
+const GCACHE = new Map();   // 換地圖不重畫地表（一張要 0.4 秒）：地圖＋地城這一輪＋季節 → [c, c2]
 function renderGround() {
   if (!S) return;   // 季節要看存檔;讀檔後第一格畫面再畫
   GSEASON = SEASON;
+  const key = (CUR_MAP === 'wild' ? 'wild' : CUR_MAP + ':' + S.dun.s + ':' + S.dun.c) + ':' + SEASON;
+  if (GCACHE.has(key)) { GROUND = GCACHE.get(key); return; }
   const [c, g] = mkc(MW * 16, MH * 16), [c2, g2] = mkc(MW * 16, MH * 16);
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
     const t = GR[K(x, y)], nb = [y > 0 ? GR[K(x, y - 1)] : t, x < MW - 1 ? GR[K(x + 1, y)] : t, y < MH - 1 ? GR[K(x, y + 1)] : t, x > 0 ? GR[K(x - 1, y)] : t];
@@ -50,20 +53,34 @@ function renderGround() {
     if (x > 0 && tall(k - 1)) R(gg, 'rgba(20,16,30,.16)', px, py, 3, 16);
   }
   GROUND = [c, c2];
+  GCACHE.set(key, GROUND); if (GCACHE.size > 3) GCACHE.delete(GCACHE.keys().next().value);   // 留地表＋兩層
 }
+// 換了地圖（maps.js mapArrays）：動畫歸零、換地表與小地圖
+function mapRedraw() { ANIM.clear(); FLASH.clear(); auto = null; if (GSEASON < 0) return; renderGround(); buildMini(); }
+const GC = ['#4f8745', '#b89a6a', '#8d8a94', '#3f86bf', '#a9744a', '#a5a4b0', '#7a5536', '#a87446', '#a23b3b', '#d9c58c', '#3f6f40', '#8a5a44', '#6d645b', '#1a1418'];
+let MINI_G = null;
+function miniCol(k) {
+  const o = OB[k];
+  if ((o >= O.WALL_H && o <= O.WALL_R) || o === O.WIN_H || o === O.WIN_S || o === O.PALISADE || o === O.CLIFF || o === O.OLDKILN || o === O.BIGKILN) return '#241d2c';
+  if (o === O.DWALL) return '#3b2621'; if (o === O.SLOPE) return '#6b5a44';
+  if (o === O.DOOR || o === O.KMOUTH || (o >= O.DSTAIR_OUT && o <= O.DSTAIR_UP)) return '#e8c45a';
+  if (o === O.TREE || o === O.PINE) return '#2c5f38';
+  return GC[GR[k]];
+}
+// 小地圖：地表整張；地城只畫左上 DMW×DMH、只畫見過的格子（dun.js SEEN）
 function buildMini() {
-  const [c, g] = mkc(MW, MH); const GC = ['#4f8745', '#b89a6a', '#8d8a94', '#3f86bf', '#a9744a', '#a5a4b0', '#7a5536', '#a87446', '#a23b3b', '#d9c58c', '#3f6f40'];
+  const dn = CUR_MAP !== 'wild', w = dn ? DMW : MW, h = dn ? DMH : MH, [c, g] = mkc(w, h);
   GC[G.GRASS] = GHEX[G.GRASS][1]; GC[G.DGRASS] = GHEX[G.DGRASS][1];   // 草地跟著季節
-  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
-    const k = K(x, y), o = OB[k]; let col = GC[GR[k]];
-    if ((o >= O.WALL_H && o <= O.WALL_R) || o === O.WIN_H || o === O.WIN_S || o === O.PALISADE || o === O.CLIFF) col = '#241d2c'; else if (o === O.DOOR) col = '#e8c45a'; else if (o === O.TREE || o === O.PINE) col = '#2c5f38';
-    g.fillStyle = col; g.fillRect(x, y, 1, 1);
-  }
-  MINI_BASE = c;
+  if (dn) { g.fillStyle = '#0d0a0c'; g.fillRect(0, 0, w, h); }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const k = K(x, y); if (dn && !SEEN[k]) continue; g.fillStyle = miniCol(k); g.fillRect(x, y, 1, 1); }
+  MINI_BASE = c; MINI_G = g; if (mini.width !== w || mini.height !== h) { mini.width = w; mini.height = h; }
+  if (S && P) drawMini();   // 換了底圖馬上補畫，不等下一次 HUD
 }
+function miniPaint(k) { if (!MINI_G) return; MINI_G.fillStyle = miniCol(k); MINI_G.fillRect(k % MW, (k / MW) | 0, 1, 1); }
 function drawMini() {
   mctx.drawImage(MINI_BASE, 0, 0);
-  for (const e of S.ents) { if (e.dead) continue; if (e.k === 'mon') { const m = miniMon(e); if (m) { mctx.fillStyle = m[0]; mctx.fillRect(e.x - (m[1] >> 1), e.y - (m[1] >> 1), m[1], m[1]); } continue; } mctx.fillStyle = e.k === 'mon' || e.st === 'h' ? '#ff5a4a' : e.follow ? '#8fd07f' : e.k === 'ani' ? '#f4f0e6' : DEF[e.def].guard ? '#7fb8ff' : '#f6dc6a'; mctx.fillRect(e.x, e.y, 1, 1); }
+  const dn = !onWild();
+  for (const e of S.ents) { if (e.dead || (dn && !VIS[K(e.x, e.y)])) continue; if (e.k === 'mon') { const m = miniMon(e); if (m) { mctx.fillStyle = m[0]; mctx.fillRect(e.x - (m[1] >> 1), e.y - (m[1] >> 1), m[1], m[1]); } continue; } mctx.fillStyle = e.k === 'mon' || e.st === 'h' ? '#ff5a4a' : e.follow ? '#8fd07f' : e.k === 'ani' ? '#f4f0e6' : DEF[e.def].guard ? '#7fb8ff' : '#f6dc6a'; mctx.fillRect(e.x, e.y, 1, 1); }
   mctx.fillStyle = '#0d141a'; mctx.fillRect(P.x - 1, P.y - 1, 3, 3); mctx.fillStyle = '#fff'; mctx.fillRect(P.x, P.y, 1, 1);
 }
 function resize() {
@@ -101,6 +118,7 @@ function variantOf(o, x, y, k) {
 }
 function drawObj(o, x, y, k, fr) {
   const sx = x * 16 - camx, sy = y * 16 - camy;
+  if (o === O.DWALL) { drawDunWall(vg, sx, sy, x, y, k); return; }   // 地城窯磚牆（art_dun.js）
   if (o <= O.WALL_R || o === O.WIN_H || o === O.WIN_S) { drawWall(vg, o, sx, sy, x, y, y < MH - 1 && wallish(OB[k + MW]), !NIGHT ? 0 : LIT[BIN[k]] ? 1 : 2); return; }
   if (o === O.DOOR) { const ds = S.doors[k], open = !!(ds && ds.o); const dd = DOORS[k], b = BLD[dd.b]; drawDoor(vg, sx, sy, open, x, y, b.wall, !open && lockFor(k) > 0, !dd.inner && BSIGN[b.id]); return; }
   if (o === O.BLOCK || nodeHidden(k)) return;
@@ -162,6 +180,23 @@ function foeMarks(e, sx, dy, now) {
   const k = foeIntent(e), m = MARK[k]; if (!m) return;
   mark5(m[0], k === 'heavy' && ((now / 220) | 0) % 2 ? '#ffd2c4' : m[1], sx + 6, iy);   // 蓄力後的重擊：驚嘆號紅白閃
 }
+// 地城的黑：每格一個暗度（看得到的照距離漸暗、見過的蓋深、沒見過全黑），小圖放大時開平滑，邊緣自然暈開；有燈再疊一圈暖光
+let DKC = null, DKG = null;
+function dunDark(now, pp, x0, y0, x1, y1) {
+  const w = x1 - x0 + 1, h = y1 - y0 + 1, r = 1 + lightVal() + .5;
+  if (!DKC || DKC.width !== w || DKC.height !== h) [DKC, DKG] = mkc(w, h);
+  const img = DKG.createImageData(w, h), d = img.data;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const k = K(x0 + x, y0 + y), i = (y * w + x) * 4, dd = Math.hypot(x0 + x - P.x, y0 + y - P.y) / r;
+    d[i] = 6; d[i + 1] = 4; d[i + 2] = 8; d[i + 3] = VIS[k] ? Math.min(150, dd * dd * 170) : SEEN[k] ? 222 : 255;
+  }
+  DKG.putImageData(img, 0, 0);
+  vg.imageSmoothingEnabled = true; vg.drawImage(DKC, x0 * 16 - camx, y0 * 16 - camy, w * 16, h * 16); vg.imageSmoothingEnabled = false;
+  const lv = lightVal(); if (!lv) return;
+  const cx = pp[0] * 16 + 8 - camx, cy = pp[1] * 16 + 6 - camy, rr = (1.5 + lv) * 16 * (1 + Math.sin(now / 150) * .03), gr = vg.createRadialGradient(cx, cy, 0, cx, cy, rr);
+  gr.addColorStop(0, 'rgba(255,160,60,.2)'); gr.addColorStop(1, 'rgba(255,160,60,0)');
+  vg.globalCompositeOperation = 'lighter'; vg.fillStyle = gr; vg.fillRect(cx - rr, cy - rr, rr * 2, rr * 2); vg.globalCompositeOperation = 'source-over';
+}
 function nightAlpha() { const h = (S.t % 1440) / 60; if (h >= 21 || h < 4.5) return .68; if (h >= 19) return (h - 19) / 2 * .68; if (h < 6.5) return (6.5 - h) / 2 * .68; return 0; }
 function lighting(now, pp) {
   const a = nightAlpha(), hh = (S.t % 1440) / 60;
@@ -172,7 +207,7 @@ function lighting(now, pp) {
     const vis = [];
     for (const L of LIGHTS) { const cx = L.x * 16 + 8 - camx, cy = L.y * 16 + (L.o === O.LAMP ? -8 : 4) - camy, r = L.r * 16 * (1 + Math.sin(now / 170 + L.x * 3) * .035); if (cx < -r || cy < -r || cx > VW + r || cy > VH + r) continue; hole(cx, cy, r); vis.push([cx, cy, r]); }
     BLD.forEach((b, bi) => { if (!LIT[bi]) return; for (const w of b.wins) { const cx = w[0] * 16 + 8 - camx, cy = w[1] * 16 + 10 - camy, r = 34; if (cx < -r || cy < -r || cx > VW + r || cy > VH + r) continue; hole(cx, cy, r); vis.push([cx, cy, r]); } });
-    hole(pp[0] * 16 + 8 - camx, pp[1] * 16 + 6 - camy, 3.1 * 16);
+    hole(pp[0] * 16 + 8 - camx, pp[1] * 16 + 6 - camy, (3.1 + lightVal()) * 16);   // 提燈、火把照得遠一點（dun.js）
     vg.drawImage(lightC, 0, 0);
     vg.globalCompositeOperation = 'lighter';
     for (const [cx, cy, r] of vis) { const rr = r * .75, gr = vg.createRadialGradient(cx, cy, 0, cx, cy, rr); gr.addColorStop(0, `rgba(255,170,70,${.2 * a})`); gr.addColorStop(1, 'rgba(255,170,70,0)'); vg.fillStyle = gr; vg.fillRect(cx - rr, cy - rr, rr * 2, rr * 2); }
@@ -251,21 +286,19 @@ function draw(now) {
   vg.fillStyle = '#0d141a'; vg.fillRect(0, 0, VW, VH);
   vg.drawImage(GROUND[fr], -camx, -camy);
   const x0 = Math.max(0, (camx >> 4) - 1), x1 = Math.min(MW - 1, ((camx + VW) >> 4) + 1), y0 = Math.max(0, (camy >> 4) - 1), y1 = Math.min(MH - 1, ((camy + VH) >> 4) + 2);
-  for (const g of S.gitems) { if (g.x < x0 || g.x > x1 || g.y < y0 || g.y > y1) continue; const sx = g.x * 16 - camx, sy = g.y * 16 - camy; R(vg, 'rgba(20,16,30,.3)', sx + 4, sy + 13, 8, 1); vg.drawImage(itemIcon(g.id), sx + 4, sy + 5 - (((now / 600 + g.x) | 0) % 2)); }
+  const dn = !onWild();
+  for (const g of S.gitems) { if (dn && !VIS[K(g.x, g.y)]) continue; if (g.x < x0 || g.x > x1 || g.y < y0 || g.y > y1) continue; const sx = g.x * 16 - camx, sy = g.y * 16 - camy; R(vg, 'rgba(20,16,30,.3)', sx + 4, sy + 13, 8, 1); vg.drawImage(itemIcon(g.id), sx + 4, sy + 5 - (((now / 600 + g.x) | 0) % 2)); }
   if (auto && auto.path.length) { const tk = auto.path[0], tx = tk % MW, ty = (tk / MW) | 0; vg.strokeStyle = `rgba(242,180,65,${.5 + Math.sin(now / 120) * .3})`; vg.strokeRect(tx * 16 - camx + 2.5, ty * 16 - camy + 2.5, 11, 11); }
   const rows = new Array(y1 - y0 + 1);
   const addE = (e, p) => { const r = Math.ceil(p[1] - .001) - y0; if (r < 0 || r > y1 - y0 || p[0] < x0 - 1 || p[0] > x1 + 1) return; (rows[r] || (rows[r] = [])).push([e, p]); };
-  for (const e of S.ents) if (!e.dead) addE(e, rpos(e, now));
+  for (const e of S.ents) if (!e.dead && (!dn || VIS[K(e.x, e.y)])) addE(e, rpos(e, now));
   addE(P, pp);
   for (let y = y0; y <= y1; y++) {
     for (let x = x0; x <= x1; x++) { const k = y * MW + x, o = OB[k]; if (o) drawObj(o, x, y, k, fr); }
     const r = rows[y - y0]; if (r) for (const [e, p] of r) drawEnt(e, p, now);
   }
-  critters(now, hh, na, wx);
-  wxTint(wx);
-  lighting(now, pp);
-  wxParticles(now, na, wx);
-  nightLife(now, hh, na, wx);
+  if (dn) dunDark(now, pp, x0, y0, x1, y1);
+  else { critters(now, hh, na, wx); wxTint(wx); lighting(now, pp); wxParticles(now, na, wx); nightLife(now, hh, na, wx); }
   if (AIM) for (const e of AIM.cands) if (!e.dead) {   // 瞄準：可選的敵人描邊（深框＋閃的金框）
     const p = rpos(e, now), x = Math.round(p[0] * 16 - camx), y = Math.round(p[1] * 16 - camy) - 4;
     vg.strokeStyle = '#0d141a'; vg.strokeRect(x - .5, y - .5, 17, 20); vg.strokeStyle = ((now / 260) | 0) % 2 ? '#f2b441' : '#fff1b0'; vg.strokeRect(x + .5, y + .5, 15, 18);

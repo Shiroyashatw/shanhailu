@@ -61,6 +61,7 @@ function alertFoe(e, pack) {
   if (pack && e.lair !== undefined) for (const o of S.ents) if (o !== e && !o.dead && o.lair === e.lair && !o.aw) alertFoe(o, false);   // 同一群的一起過來
 }
 function monTurn(e) {
+  if (e.dun) return dunMonTurn(e);   // 地城的怪（dun.js）
   const hit = e.hp < (e._hp === undefined ? e.mhp : e._hp); e._hp = e.hp;
   if (hit && !e.aw) {   // 還沒察覺就挨打：伏擊，失衡一手
     const back = e.ret; alertFoe(e, true);   // 正在回窩的不算伏擊

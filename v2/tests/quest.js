@@ -18,7 +18,8 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     // 1. 開局：灰髯狼懸賞在榜上等著接（不自動接）＋每日 3 張，全在第二版做得到的範圍
     const wolf = S.quests.find(q => q.id === 'b_wolf');
     ok(wolf && wolf.status === 'open' && wolf.fixed && !wolf.due, '灰髯狼懸賞應該在榜上、沒接、長期');
-    ok(!S.quests.some(q => q.id === 'b_guyao'), '古窯清理（地城）不該上榜');
+    const gy = S.quests.find(q => q.id === 'b_guyao');
+    ok(gy && gy.kind === 'clear' && gy.enemy === 'corpse_king' && gy.reward === 60 && gy.fixed, '古窯清理懸賞應該在榜上（殺窯屍王）');
     ok(open().length === 3, '開局每日委託 ' + open().length + ' 張');
     ok(S.quests.every(legal), '開局有不合規則的委託 ' + JSON.stringify(S.quests));
     // 抽很多次：只會出收集、討伐，物品敵人都拿得到、打得到
@@ -34,7 +35,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     interactObj(81, 19);
     out.markAfter = OVAR[bk];
     ok(out.markBefore === 1 && out.markAfter === 0, '新委託的標記不對 ' + out.markBefore + '→' + out.markAfter);
-    ok(panelEl.querySelectorAll('.it').length === 4 && panelEl.textContent.includes('灰髯狼 ×3'), '榜的面板應列出 4 張');
+    ok(panelEl.querySelectorAll('.it').length === 5 && panelEl.textContent.includes('灰髯狼 ×3') && panelEl.textContent.includes('古窯清理'), '榜的面板應列出 5 張（兩張懸賞＋三張每日）');
 
     // 3. 接灰髯狼（從面板點），接之前殺的不算，接之後殺的算；打完回榜交付，議價 25 ×1.1
     const w0 = spawnFoe('wolf', P.x + 30, P.y); killEnt(w0, P);

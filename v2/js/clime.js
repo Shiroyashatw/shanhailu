@@ -3,7 +3,7 @@
  * 寒意每小時變化：野外 max(−2, 季節 + 時段 + 天候 + 地點 − 禦寒)；鎮上 −3、屋內 −6。風、寒流、蓑衣還沒搬（第二版沒有風）。
  * 寒意的疲累倍率、不回血、扣血在 tickBody；速度與命中由戰鬥（V2-K）讀 P.cold。 */
 const COLD = SHL_DATA.TIME.COLD;
-function exposure() { return BIN[K(P.x, P.y)] >= 0 ? 'indoor' : inTown(P.x, P.y) ? 'town' : 'outdoor'; }
+function exposure() { return !onWild() || BIN[K(P.x, P.y)] >= 0 ? 'indoor' : inTown(P.x, P.y) ? 'town' : 'outdoor'; }
 // 禦寒點數：身上裝備的 warm 加總，上限 4（舊版 warmPts；目前只有棉襖 warm 1，第二版還買不到）
 function warmPts() { let w = 0; for (const s of EQ_SLOTS) { const B = P.eq[s] && SHL_DATA.BASES[P.eq[s]]; if (B && B.warm) w += B.warm; } return Math.min(COLD.WARM_MAX, w); }
 function coldRate() {
@@ -23,7 +23,7 @@ function coldTick() {
 }
 // 鎮外遇到雪、大雨、大霧、大雪，每步多花時間（走在路上懲罰較輕）
 function wxPace() {
-  if (inTown(P.x, P.y)) return 1;
+  if (inTown(P.x, P.y) || !onWild()) return 1;
   const s = SHL_DATA.TIME.WX_SPEED[SHL_TIME.weatherHere(S.t)];
   return s ? (ROAD[K(P.x, P.y)] ? s.road : s.wild) : 1;
 }

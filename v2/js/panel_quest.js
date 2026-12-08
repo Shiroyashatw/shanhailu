@@ -25,7 +25,7 @@ function boardPanel() {
           [QTX.due, questDueText(c) + (c.due ? `（第 ${c.due} 日前）` : '')]];
         if (c.status !== 'open') st.push(['進度', `${questHave(c)}／${c.need}`]);
         const fail = c.fixed ? (c.status === 'open' ? `接下後 ${longDays(c)} 天內交付，逾期撕榜` : '逾期撕榜') : QTX.failDeadline;
-        det = `<div class="dt-h"><img src="${qIcon(c)}" alt=""><b>${esc(c.title)}</b><small>${c.kind === 'kill' ? '討伐' : '收購'}${c.fixed ? '・懸賞' : ''}</small></div>
+        det = `<div class="dt-h"><img src="${qIcon(c)}" alt=""><b>${esc(c.title)}</b><small>${{ kill: '討伐', clear: '清理' }[c.kind] || '收購'}${c.fixed ? '・懸賞' : ''}</small></div>
 <div class="stats qst">${st.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')}</div><p class="note">${fail}。${c.kind === 'collect' ? '贓物也收。' : '只算接下之後親手殺的。'}</p>${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}`;
       }
       const shut = boardOpen() ? '' : `<p class="note warn">${BLD[BIDX.hy_board].n}${SHL_DATA.TIME_STR.closedTag.replace('{time}', hhmm(Q_HOURS[0]))}：可以看榜，接委託與交付要等開門。</p>`;

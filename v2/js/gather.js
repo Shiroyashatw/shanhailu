@@ -25,7 +25,8 @@ const LAYOUT = {
   野徑岔口: [[O.GN_ZX, 2], [O.GN_PACK, 1], [O.GN_CAI, 2], [O.GN_CHE, 2], [O.GN_GINGER, 2], [O.GN_SNOW, 2]],
   青霧藥林: [[O.GN_ZX, 3], [O.GN_QX, 3], [O.GN_FE, 1], [O.GN_DU, 2], [O.GN_MUSH, 2], [O.GN_MINT, 2], [O.GN_YEVINE, 1], [O.GN_CAI, 2], [O.GN_SHUANG, 2], [O.GN_WUYIN, 1]],
   赤石廢礦: [[O.GN_FE, 3], [O.GN_CU, 2], [O.GN_XS, 1], [O.GN_ZX, 1], [O.GN_SNAKE, 1], [O.GN_SNOWHERB, 1]],
-  枯骨獸徑: [[O.GN_QX, 2], [O.GN_MUSH, 2], [O.GN_MAFEI, 2], [O.GN_CAI, 2], [O.GN_GURONG, 2]]
+  枯骨獸徑: [[O.GN_QX, 2], [O.GN_MUSH, 2], [O.GN_MAFEI, 2], [O.GN_CAI, 2], [O.GN_GURONG, 2]],
+  亂葬古窯: []   // 採集點這批不做
 };
 const NODE_AT = {};   // 格子 → { o, i 同地點同種第幾處, n 舊版上限, a 地點名, cliff 長在赤岩上 }
 

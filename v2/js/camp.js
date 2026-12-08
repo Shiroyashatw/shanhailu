@@ -150,6 +150,7 @@ function sleepInfo() {
 }
 // 舊版 campRisk：0.12 + 0.13 × 睡眠 8 小時的平均暗度，× 低險地 0.6 × 野營 25（0.6）× 睡眠期間最壞的天候 × 大雨大雪沒遮蔽 1.5，封頂 0.85。有火沒火一樣
 function campRisk(t) {
+  if (!onWild()) return 0;   // 地城裡沒有天候與夜路；怪另外算
   const T = SHL_DATA.TIME, C = T.CAMP_RISK; let sum = 0, wx = 1;
   for (let m = 0; m < 480; m += 10) { sum += T.DARK[SHL_TIME.phaseOf(t + m)]; wx = Math.max(wx, T.WX_RISK[SHL_TIME.weatherHere(t + m)] || 1); }
   const a = areaAt(P.x, P.y), W = (a && SHL_DATA.WILDS[AREA_ID[a[0]]]) || {};
