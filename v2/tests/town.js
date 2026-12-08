@@ -44,7 +44,7 @@ const assert = require('assert');
     const inBed = S.ents.filter(e => e.k === 'npc' && e.st === 's' && OB[K(e.x, e.y)] === O.BED);
     out.bedAt3 = [inBed.length, NPCS.length];
     // 委託榜
-    interactObj(81, 19); out.board = panelEl.textContent.includes('榜上目前沒有委託。'); closePanel();
+    interactObj(81, 19); out.board = panelEl.textContent.includes('委託榜') && panelEl.querySelectorAll('.it').length >= 3; closePanel();
     return out;
   });
   console.log(JSON.stringify(r));
@@ -59,7 +59,7 @@ const assert = require('assert');
   assert.ok(r.wolves.length && r.wolves.every(Boolean), '狼在鎮外且進不了鎮');
   assert.ok(r.shopNoon.every(x => x.endsWith(':ok')), r.shopNoon.join());
   assert.ok(r.bedAt3[0] / r.bedAt3[1] >= .75, '凌晨三點多數人在床上');
-  assert.ok(r.board, '委託榜顯示沒有委託');
+  assert.ok(r.board, '委託榜打開後應列出委託');
   assert.deepStrictEqual(errs, []);
   console.log('town ok');
   await b.close();

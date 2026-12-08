@@ -43,13 +43,13 @@ function newGame() {
   beastInit();   // 野外的窩（beast.js）
   for (const k in CONT_INIT) { const c = CONT_INIT[k]; S.cont[k] = { items: c.items.map(([id, n]) => ({ id, n: Array.isArray(n) ? ri(n[0], n[1]) : n })), lock: c.lock, lock0: c.lock, z: c.z, free: c.free || 0, holy: c.holy || 0, evid: c.evid || 0 }; }
   S.gitems = GITEM_INIT.map(g => ({ x: g.x, y: g.y, id: g.id, n: g.n, z: g.z }));
-  restock();
+  restock(); questFix();
   log(`你背著行囊,來到了${TOWN_NAME}。`, 'sys');
   log('口袋裡只有 60 兩銀子。在這裡要當好人還是壞人,由你決定。', 'sys');
 }
 function serialize() { return JSON.stringify(S, (k, v) => k[0] === '_' ? undefined : v); }
 function save() { try { localStorage.setItem(SAVE_KEY, serialize()); } catch (e) { /* 無法儲存時照常遊玩 */ } }
-function loadState(o) { try { if (typeof o === 'string') o = JSON.parse(o); if (!o || o.v !== 3 || !o.player || !o.ents) return false; S = o; P = S.player; return true; } catch (e) { return false; } }
+function loadState(o) { try { if (typeof o === 'string') o = JSON.parse(o); if (!o || o.v !== 3 || !o.player || !o.ents) return false; S = o; P = S.player; questFix(); return true; } catch (e) { return false; } }
 
 /* ---------- 背包 ---------- */
 function addItem(id, n, st) { if (id === 'gold') { P.gold += n; return; } const f = P.inv.find(i => i.id === id && !!i.st === !!st); if (f) f.n += n; else P.inv.push(st ? { id, n, st: 1 } : { id, n }); }
@@ -322,7 +322,7 @@ function interactObj(x, y) {
     case O.TREE: case O.PINE: case O.DEADTREE: if (!inTown(x, y)) woodPrompt(x, y); return;
     case O.CHEST: case O.CABINET: { const c = S.cont[k]; if (!c) { log('裡面是空的。'); return; } if (c.lock > 0) UI.lockPrompt('cont', k, c.lock); else UI.container(k); return; }
     case O.BED: return useBed(k);
-    case O.BOARD: return UI.info(ODEF[o].n, '榜上目前沒有委託。');
+    case O.BOARD: return boardPanel();   // 委託榜（quest.js、panel_quest.js）
     case O.FOUNTAIN: case O.BLOCK:
       return UI.choice('噴水池', '池底閃著許願的人丟下的碎銀。', [
         ['擲入 1 兩銀子許願', () => { if (P.gold < 1) return log('你連一文錢都沒有。'); P.gold--; if (rnd() < .25) { P.hp = Math.min(maxHp(), P.hp + 6); log('銀子沉入池底。你覺得精神一振。', 'good'); } else log('銀子沉入池底。什麼也沒發生,但心情不錯。'); endTurn(); }],
@@ -416,6 +416,7 @@ function dawn() {
   for (const k in S.plants) if (S.plants[k] <= S.t) delete S.plants[k];
   beastDawn();
   favorDawn();
+  questTick();
   if (!P._away) log(`第 ${day()} 天。天亮了,${TOWN_NAME}的窯火又旺了起來。`, 'sys');
 }
 

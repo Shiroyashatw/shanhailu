@@ -20,7 +20,7 @@ function refreshHUD() {
   $('c-date').textContent = `${D.YEAR_NAMES[y] || y + 1}年${D.SEASONS[TM.seasonOf(t)]}・第 ${TM.dayOfSeason(t)} 日`;
   $('c-place').textContent = regionName(P.x, P.y);
   $('bar').classList.toggle('wanted', !!P.wanted); $('a-stance').classList.toggle('on', !!P.stance);
-  drawMini(); renderSkillBar();
+  drawMini(); renderSkillBar(); renderQuestHUD();
 }
 UI.refresh = () => { refreshHUD(); if (PANEL && PANEL.live) renderPanel(); };
 UI.log = () => {

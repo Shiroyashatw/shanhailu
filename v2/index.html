@@ -197,6 +197,16 @@ i.pb b { display: block; height: 100%; background: var(--accent); }
 .prof small { grid-column: 1 / -1; font-size: 11.5px; padding-left: 12px; }
 .prof .nx { color: var(--muted); opacity: .75; } .prof .got { color: var(--good); }
 @media (max-width: 640px) { .inv, .cp { grid-template-columns: 1fr; } .inv-bag .list { max-height: 220px; } }
+/* 委託榜（panel_quest.js） */
+#qhud { display: grid; gap: 2px; padding-top: 5px; border-top: 1px dashed #2a3d47; }
+#qhud:empty { display: none; }
+.qh { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; line-height: 1.35; }
+.qh span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qh b { flex: none; color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; } .qh.ok b { color: var(--good); }
+.qb { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px; } .qb .detail { margin-top: 0; }
+.qb .stats { grid-template-columns: 1fr; } .qb .stats b { font-weight: 500; text-align: right; }
+.it .qa { color: var(--accent); font: 11px var(--f-ui); border: 1px solid; padding: 0 4px; margin-left: 6px; }
+@media (max-width: 640px) { .qb { grid-template-columns: 1fr; } .qb .list { max-height: 200px; } .qh { font-size: 11px; } }
 .quest { padding: 9px 12px; background: #111c22; border-left: 3px solid var(--accent); display: grid; gap: 3px; }
 .quest b { font: 700 16px var(--f-story); } .quest p { margin: 0; font-size: 13px; color: var(--muted); }
 .quest .ft { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
@@ -239,6 +249,7 @@ i.pb b { display: block; height: 100%; background: var(--accent); }
     <div class="bar" id="b-fat"><span>疲累</span><i><b></b></i><span class="n"></span></div>
     <div class="row"><span>銀兩 <b id="s-gold">0</b></span><span>善惡 <b id="s-karma">常人</b></span></div>
     <div id="tags"></div>
+    <div id="qhud" aria-label="進行中的委託"></div>
   </section>
   <section id="clock" class="card" aria-label="時間與位置">
     <div class="t" id="c-time"></div>
@@ -305,12 +316,14 @@ i.pb b { display: block; height: 100%; background: var(--accent); }
 <script src="js/beast.js"></script>
 <script src="js/clime.js"></script>
 <script src="js/gather.js"></script>
+<script src="js/quest.js"></script>
 <script src="js/render.js"></script>
 <script src="js/panels.js"></script>
 <script src="js/panel_talk.js"></script>
 <script src="js/panel_law.js"></script>
 <script src="js/panel_char.js"></script>
 <script src="js/panel_bar.js"></script>
+<script src="js/panel_quest.js"></script>
 <script src="js/input.js"></script>
 </body>
 </html>
