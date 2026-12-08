@@ -32,7 +32,7 @@ function handStart(o, steps) {
 function foeTicks(e, tk) {
   e.bar = (e.bar || 0) + vOf(FOE[e.mon].spd) * tk;
   if (e.sb && e.bar >= 0) e.sb = 0;
-  while (e.bar >= ATB.FULL && !e.dead && !S.over) { e.bar -= ATB.FULL; monTurn(e); }
+  while (e.bar >= ATB.FULL && !e.dead && !S.over) { e.bar -= ATB.FULL; monTurn(e); trapStep(e); }   // 踩到捕獸夾（tools.js）
 }
 // 每 10 刻一拍
 function beatTicks(tk) { S.tk = (S.tk || 0) + tk; while (S.tk >= ATB.BEAT && !S.over) { S.tk -= ATB.BEAT; combatBeat(); } }
@@ -114,6 +114,7 @@ function strike(e, o) {
   log(`你以${o.label}${asleep ? '偷襲' : crit ? '會心一擊，' : ''}擊中${n}，造成 ${d} 點傷害。`);
   gainProf(wt, 3, lv);
   if (e.hp > 0 && wt === 'dao' && perk('dao', 25) && rnd() < 0.2) { e.bleed = 3; log(`${n}被劃開一道口子，開始流血。`, 'good'); }
+  oilHit(e);   // 刃上的淬毒油（tools.js）
   if (e.hp <= 0 && !downable(e)) { gainProf(wt, 4, lv); foeDown(e); }
   return d;
 }
@@ -168,19 +169,19 @@ const FU_SHIELD = 16, FU_BEATS = 3;   // 護身符（中）擋 16 點、3 息
 function useFu(idx, tgt) {
   const it = P.inv[idx], I = ITEMS[it.id];
   if (I.fu === 'dingpo') {
-    tgt = tgt || nearestFoe(); if (!tgt || mdist(tgt, P) > (isBow() ? BOW_RANGE : 1)) return log(`${I.n}要在戰鬥中對著敵人用。`);
+    tgt = tgt || nearestFoe(); if (!tgt || mdist(tgt, P) > (isBow() ? BOW_RANGE : 1)) return fuCopy(it.id) || log(`${I.n}要在戰鬥中對著敵人用。`);   // 戰外點符＝臨摹（craft.js）
     if (tgt.k === 'mon' && FOE[tgt.mon].boss && rnd() < 0.5) log(`${eName(tgt)}抵住了${I.n}。`);
     else { stagger(tgt); log(`${I.n}貼上${eName(tgt)}，牠失去平衡。`, 'good'); UI.float(tgt.x, tgt.y, '定魄', '#f2d45c'); }
   } else {
-    if (!foesInReach().length && !dangerNear()) return log(`${I.n}要在戰鬥中用。`);
+    if (!foesInReach().length && !dangerNear()) return fuCopy(it.id) || log(`${I.n}要在戰鬥中用。`);
     P.shield = { v: FU_SHIELD, beats: FU_BEATS }; log(`${I.n}亮起，擋 ${FU_SHIELD} 點傷害，${FU_BEATS} 息。`, 'good'); UI.float(P.x, P.y, '護身', '#f2d45c');
   }
   removeItem(idx, 1); passTime(2, { w: actW('item') });
 }
-const FU_SHOP = [['fu_dingpo', 12, 2], ['fu_hushen', 12, 2]];   // 舊版 craft_fu.js SHOP：窯神廟賣，各 12 兩、每天 2 張
+const FU_SHOP = SHL_DATA.BUILDINGS.hy_shrine.stock;   // 舊版 craft_fu.js SHOP：窯神廟賣符（各 12 兩、每天 2 張）與畫符的黃紙、墨、朱砂、符筆匣，[物品, 價, 每天幾份]
 function fuLeft(id) { if (!S.fuShop || S.fuShop.d !== day()) S.fuShop = { d: day() }; const r = FU_SHOP.find(x => x[0] === id); return r[2] - (S.fuShop[id] || 0); }
 function buyFu(id) {
-  const r = FU_SHOP.find(x => x[0] === id); if (fuLeft(id) <= 0) return '今天的符已經請完了。';
+  const r = FU_SHOP.find(x => x[0] === id); if (fuLeft(id) <= 0) return ITEMS[id].fu ? '今天的符已經請完了。' : `今天的${ITEMS[id].n}賣完了。`;
   if (P.gold < r[1]) return '銀兩不足。';
   P.gold -= r[1]; S.fuShop[id] = (S.fuShop[id] || 0) + 1; addItem(id, 1); UI.refresh(); return '';
 }
@@ -211,8 +212,8 @@ function slotWhy(s) {
   if (P.cds && P.cds[T.id] > 0) return `${T.name}還要 ${P.cds[T.id]} 手。`;
   return '';
 }
-const slotNeedsFoe = (s) => s.k === 'spell' ? SP[s.id].target === 'foe' && inFight() : s.k === 'skill' ? true : s.k === 'tech' ? !TECH[s.id].evade : ITEMS[s.id].fu === 'dingpo';
-const slotFoes = (s) => s.k === 'spell' ? spellFoes() : foesInReach();
+const slotNeedsFoe = (s) => s.k === 'spell' ? SP[s.id].target === 'foe' && inFight() : s.k === 'skill' ? true : s.k === 'tech' ? !TECH[s.id].evade : ITEMS[s.id].fu === 'dingpo' || !!ITEMS[s.id].throw;
+const slotFoes = (s) => s.k === 'spell' ? spellFoes() : s.k === 'item' && ITEMS[s.id].throw ? throwFoes() : foesInReach();
 // 用第 i 格；tgt 可給（瞄準選定），沒給時只有一個能打的就直接用，多個回 'aim'
 function useSlot(i, tgt) {
   const s = barSlots()[i]; if (!s) return '';
@@ -228,7 +229,7 @@ function useSlot(i, tgt) {
   else if (s.k === 'skill') useTech(SKILL_TECH[s.id], tgt);
   else {
     let idx = P.inv.findIndex(it => it.id === s.id && !it.st); if (idx < 0) idx = P.inv.findIndex(it => it.id === s.id);   // 先用不是贓物的那一疊
-    if (ITEMS[s.id].fu) useFu(idx, tgt); else useItem(idx);
+    if (ITEMS[s.id].fu) useFu(idx, tgt); else if (ITEMS[s.id].throw) throwDrug(idx, tgt); else useItem(idx);
   }
   return 'done';
 }
@@ -238,6 +239,7 @@ function combatTags() {
   if (P.bleed > 0) t += `<span class="tag" style="color:var(--danger)">流血 ${P.bleed}</span>`;
   if (P.poison > 0) t += `<span class="tag" style="color:#9be070">中毒 ${P.poison}</span>`;
   if (P.shield) t += `<span class="tag" style="color:var(--accent)">護身 ${P.shield.v}</span>`;
+  if (oilOn()) t += `<span class="tag" style="color:#9be070">淬毒 ${P.oil.n}</span>`;
   if (P.defend) t += '<span class="tag" style="color:#9fc3e8">防禦</span>';
   return t + magicTags();
 }

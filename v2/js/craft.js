@@ -34,8 +34,11 @@ function craftUse(I, fx) {
 
 /* ---------- 器具：哪裡能做、用哪個器具（數值讀技能表的 stations） ---------- */
 // place：'fire'（營火）或店的代號。煉藥在營火要行腳藥爐；烹食在營火烤、燻，煮要行腳鍋；客棧的灶不醃
-const PLACE_ST = { yao: { fire: 'stove', hy_apoth: 'apoth' }, peng: { fire: 'fire', hy_inn: 'inn' }, duan: { hy_smith: 'forge' } };
-const NO_METHOD = { peng: ['yan'], duan: ['cu', 'bai'] };   // shortcut: 醃要隔日取、粗鍛百鍛只差品級，這一批不做
+// V2-V：製符（craft_fu.js）在窯神廟的符案（香案代替，廟裡沒有符案物件）或隨身的符筆匣（place 'pack'）；皮件（craft_leather.js）在皮匠鋪的皮架
+const PLACE_ST = { yao: { fire: 'stove', hy_apoth: 'apoth' }, peng: { fire: 'fire', hy_inn: 'inn' }, duan: { hy_smith: 'forge' }, fu: { hy_shrine: 'fuan', pack: 'fubi' }, pi: { hy_leather: 'rack' } };
+const ST_WORD = { yao: '的藥爐', peng: '的灶', duan: '的鐵砧', pi: '的皮架' };
+// shortcut: 醃要隔日取、粗鍛百鍛只差品級、生鞣只差品級（熟鞣的隔日取也不做，當下就取），這一批不做
+const NO_METHOD = { peng: ['yan'], duan: ['cu', 'bai'], pi: ['sheng'] };
 function keeperHere(sh) { return S.ents.some(e => e.k === 'npc' && DEF[e.def].shop === sh && !e.dead && !(e.ko > S.t) && e.st === 'n' && ZN[K(e.x, e.y)] === BIDX[sh]); }
 function craftStation(c) {
   const T = CK[c.sk]; let id = PLACE_ST[c.sk][c.place];
@@ -45,8 +48,11 @@ function craftStation(c) {
     st.name = id === 'fire' ? '營火' : ITEMS[st.item].n;
     st.why = !fireNear(P.x, P.y) ? '營火熄了' : st.item && !countItem(st.item) ? `要有${ITEMS[st.item].n}（${c.sk === 'yao' ? '藥鋪' : '市集'}有賣）` : '';
     st.methods = c.sk === 'peng' ? ['kao', 'xun'].concat(countItem('pot_walk') ? ['zhu'] : []) : null;
+  } else if (c.sk === 'fu') {   // 符案 24 小時都能借（舊版），不看啞伯在不在；符筆匣要帶在身上
+    if (c.place !== 'pack') st.name = BLD[BIDX.hy_shrine].n + '的符案';
+    st.why = c.place === 'pack' && !countItem('fubi') ? '要有符筆匣（窯神廟有賣）' : '';
   } else {
-    st.name = SHOPS[c.place].n + (c.sk === 'yao' ? '的藥爐' : c.sk === 'peng' ? '的灶' : '的鐵砧');
+    st.name = SHOPS[c.place].n + ST_WORD[c.sk];
     st.why = !isOpen(c.place) ? (X.shut || closedLine(c.place)) : !keeperHere(c.place) ? `${NPCS.find(d => d.shop === c.place).n}不在，借不了` : '';
   }
   return st;
@@ -94,21 +100,22 @@ function craftMisses(sk, R, res, input, picked) {
 }
 
 /* ---------- 圖譜：會哪些、能學哪些 ---------- */
-// 第二版做得出來的圖譜：古方古樣、秘樣不做；煉藥另外不做沒有成品物品、只能塗刃撒敵的兩張（軟筋散、斷腸散，戰鬥裡沒有接口）
+// 第二版做得出來的圖譜：古方古樣、打造的秘樣不做；要有成品物品（軟筋散、斷腸散的物品在 tools.js，撒敵用）
 const craftOut = (sk, R) => R.out || R.base || R.outItem || (ITEMS[R.id] ? R.id : null);
-const craftRecipes = (sk) => CK[sk].recipes.filter(R => R.grade !== 'gu' && !(sk === 'duan' && R.grade === 'mi') && craftOut(sk, R));
+const craftRecipes = (sk) => CK[sk].recipes.filter(R => R.grade !== 'gu' && !(sk === 'duan' && R.grade === 'mi') && ITEMS[craftOut(sk, R)]);   // 歸途符的 scroll_back 第二版還沒有物品，先不出現
 const learned = () => P.learned || (P.learned = []);
-const craftKnown = (sk, R) => !!(R.src && R.src.start) || learned().includes(R.id);
+// shortcut: 皮件的版型舊版由皮匠行升階教；第二版沒有行會，所有版型一開始就會（行會階級的限制先不擋）
+const craftKnown = (sk, R) => sk === 'pi' || !!(R.src && R.src.start) || learned().includes(R.id);
 // 舊版 learnAt：在店裡付錢學。客棧教山藥燉肉、薑湯（4 兩）；良樣舊版在渡陰關軍械坊（12 兩），第二版只有石記，改由石師傅教
 function craftTeachable(c) {
-  if (c.place === 'fire') return [];
+  if (c.place === 'fire' || c.place === 'pack') return [];
   return craftRecipes(c.sk).filter(R => R.src && R.src.teach && !craftKnown(c.sk, R));
 }
 function craftLearn(c, rid) {
   const R = craftTeachable(c).find(x => x.id === rid); if (!R) return false;
   const st = craftStation(c); if (st.why) { log(st.why + '。', 'bad'); return false; }
   const cost = R.src.teach.cost; if (P.gold < cost) { log('銀兩不足。', 'bad'); return false; }
-  P.gold -= cost; S.cash[c.place] = shopCash(c.place) + cost; learned().push(R.id); gainProf(CK[c.sk].prof, CK[c.sk].N.xp.learn / 2);
+  P.gold -= cost; if (SHOPS[c.place]) S.cash[c.place] = shopCash(c.place) + cost; learned().push(R.id); gainProf(CK[c.sk].prof, CK[c.sk].N.xp.learn / 2);
   log(`學會了${CK[c.sk].recipeGrades[R.grade].name}「${R.name}」（${cost} 兩）。`, 'good'); UI.refresh(); return true;
 }
 // 照圖譜的建議配方（煉藥的蒙汗藥：舊版鬼面蕈是良品 ×1.5，兩份就夠；品級不做之後兩份只有迷 5，要三份）
@@ -118,10 +125,11 @@ const recMats = (R) => MATS_FIX[R.id] || R.mats;
 function craftFill(c, rid) {
   const T = CK[c.sk], R = T.recipes.find(x => x.id === rid); if (!R) return false;
   c.input = {};
-  if (c.sk === 'duan') {
+  if (T.pickRecipe) {
     c.pick = R.id; let need = R.minCount;
     for (const k of Object.keys(T.mats)) { if ((T.auxMats || []).includes(k)) continue; const n = Math.min(need, countItem(k)); if (n > 0) { c.input[k] = n; need -= n; } }
     for (const k in R.items || {}) if (countItem(k)) c.input[k] = Math.min(R.items[k], countItem(k));
+    if (c.sk === 'pi' && !leadOk(c.sk, c.lead)) c.lead = T.leadOrder.find(id => leadOk(c.sk, id)) || c.lead;
   } else {
     const M = recMats(R); for (const k in M) if (countItem(k)) c.input[k] = Math.min(M[k], countItem(k));
     const L = leadsOf(R); if (L) c.lead = L.find(id => leadOk(c.sk, id)) || L[0];
@@ -139,6 +147,7 @@ function craftNew(sk, place) {
 // 自由配的通用成品（舊版是看主性的無名藥）
 function freeOut(sk, res) {
   if (sk === 'peng') return res.count ? 'cf_food' : null;
+  if (sk === 'fu') return res.count ? 'fu_fei' : null;   // 對不上符譜就是一張廢符（舊版）
   return { zhixue: 'cf_hp', shengji: 'cf_hp', tishen: 'cf_ft', liang: 'cf_ft', bu: 'cf_bu' }[res.main] || 'dregs';
 }
 function craftPlan(c) {
@@ -149,13 +158,14 @@ function craftPlan(c) {
   if (res.count > st.cap) why.push(`${st.name}最多放 ${st.cap} 件`);
   for (const k in c.input) if (c.input[k] > countItem(k)) why.push(`${ITEMS[k].n}不夠`);
   let R = null, learn = null, miss = [];
-  if (c.sk === 'duan') {
+  const word = c.sk === 'pi' ? '皮料' : '礦料';
+  if (c.sk !== 'duan') { if (!c.lead) why.push(T.S.noLead); else if (!leadOk(c.sk, c.lead)) why.push(T.leads[c.lead].free ? T.S.noWater : '身上沒有' + T.leads[c.lead].name); }
+  if (T.pickRecipe) {
     R = recs.find(x => x.id === c.pick) || null;
-    if (!R) why.push('先選一張圖樣');
-    else { miss = craftMisses(c.sk, R, res, c.input, true); if (miss.length) why.push('還差：' + miss.map(m => m === 'count' ? `礦料 ${res.core}/${R.minCount} 件` : m === 'items' ? Object.keys(R.items).map(k => ITEMS[k].n + ' ' + (c.input[k] || 0) + '/' + R.items[k]).join('、') : T.S.part[m]).join('、')); }
+    if (!R) why.push('先選一張' + (c.sk === 'pi' ? '版型' : '圖樣'));
+    else { miss = craftMisses(c.sk, R, res, c.input, true); if (miss.length) why.push('還差：' + miss.map(m => m === 'count' ? `${word} ${res.core}/${R.minCount} 件` : m === 'items' ? Object.keys(R.items).map(k => ITEMS[k].n + ' ' + (c.input[k] || 0) + '/' + R.items[k]).join('、') : T.S.part[m]).join('、')); }
   } else {
     if (!res.count) why.push('還沒放材料');
-    if (!c.lead) why.push(T.S.noLead); else if (!leadOk(c.sk, c.lead)) why.push(T.leads[c.lead].free ? T.S.noWater : '身上沒有' + T.leads[c.lead].name);
     const hit = recs.filter(x => !craftMisses(c.sk, x, res, c.input).length).sort((a, b) => ((b.subs || []).length + !!b.method + !!b.props) - ((a.subs || []).length + !!a.method + !!a.props));
     R = hit.find(x => craftKnown(c.sk, x)) || null;
     if (!R) { learn = hit.find(x => x.src && x.src.learn !== false) || null; R = learn; }
@@ -166,8 +176,11 @@ function craftPlan(c) {
   // 煉壞（舊版）：(件數 − ruinBase) × ruinPer − 熟練 × ruinLv；照圖譜減半；油淬火減半
   const pRuin = Math.max(0, (res.count - N.ruinBase) * N.ruinPer - profLv(T.prof) * N.ruinLv) * (R ? 0.5 : 1) * ((T.leads[c.lead] || {}).ruinMul || 1);
   // 煉壞的成品：照圖譜 → 同主性的無名成品；自由配 → 藥渣；烹食 → 雜燴；打造 → 打廢（舊版是數值少三成，第二版成品沒有數值欄位）
-  const bad = c.sk === 'duan' ? null : c.sk === 'peng' ? 'cf_food' : R ? freeOut('yao', { main: R.main }) : 'dregs';
-  return { st, res, R, learn, out, n: R && R.yield || 1, bad, pOk: Math.min(1, 1 - pRuin), hours, fat, fee: st.fee || 0, why };
+  const bad = T.pickRecipe ? null : c.sk === 'peng' ? 'cf_food' : c.sk === 'fu' ? 'fu_fei' : R ? freeOut('yao', { main: R.main }) : 'dregs';
+  // 一次幾份：打造看 yield、製符看 n；製符 25 起一爐多 1 張（舊版 moreLv）
+  // shortcut: 製符 50 起強度 +1 檔不做：成品是固定物品（護身符一律「中」擋 16），要分強度得有實例欄位
+  const n = R ? (R.yield || R.n || 1) + (c.sk === 'fu' && perk('zhifu', T.N.moreLv) ? 1 : 0) : 1;
+  return { st, res, R, learn, out, n, bad, pOk: Math.min(1, 1 - pRuin), hours, fat, fee: st.fee || 0, why };
 }
 
 /* ---------- 做 ---------- */
@@ -176,7 +189,7 @@ function craftMake(c) {
   const T = CK[c.sk], N = T.N, pl = craftPlan(c);
   if (pl.why.length) { log(pl.why[0] + '。', 'bad'); return false; }
   if (dangerNear()) { log('附近有敵人，沒辦法做。', 'bad'); return false; }
-  if (pl.fee) { if (P.gold < pl.fee) { log(`銀兩不足（要 ${pl.fee} 兩）。`, 'bad'); return false; } P.gold -= pl.fee; S.cash[c.place] = shopCash(c.place) + pl.fee; }
+  if (pl.fee) { if (P.gold < pl.fee) { log(`銀兩不足（要 ${pl.fee} 兩）。`, 'bad'); return false; } P.gold -= pl.fee; if (SHOPS[c.place]) S.cash[c.place] = shopCash(c.place) + pl.fee; }
   // 熟練的領悟（舊版 perks）：煉藥 25 省一份料、50 雙產；烹食 25 雙產
   const pk = N.perks || {}, sv = Object.keys(c.input).find(k => c.input[k] > 1);
   const saved = pk.save && perk(T.prof, pk.save.lv) && sv && rnd() < pk.save.p, dbl = pk.dbl && perk(T.prof, pk.dbl.lv) && rnd() < pk.dbl.p;
@@ -191,16 +204,43 @@ function craftMake(c) {
   gainProf(T.prof, pl.learn ? N.xp.learn : N.xp.brew);
   if (pl.learn) log(T.S.learn.replace('{name}', pl.learn.name), 'good');
   if (!ok) log(T.S.ruin + (out ? `只做成了${ITEMS[out].n}。` : '材料打廢了。'), 'bad');
-  else log(`${T.verb === '打' ? '打成' : '做成'}${ITEMS[out].n}${n > 1 ? ' ×' + n : ''}${saved ? '（省下 1 份材料）' : ''}。`, pl.R ? 'good' : '');
+  else log(`${{ 打: '打成', 畫: '畫成' }[T.verb] || '做成'}${ITEMS[out].n}${n > 1 ? ' ×' + n : ''}${saved ? '（省下 1 份材料）' : ''}。`, pl.R ? 'good' : '');
   // 剩下的料不夠再做一份就清掉
   if (Object.keys(c.input).some(k => countItem(k) < c.input[k])) c.input = {};
   UI.refresh(); return ok;
 }
 
-/* ---------- 入口：撞到鐵砧、鐵鋪的爐、客棧的爐、藥鋪的桌子（藥鋪沒有藥爐物件，桌上當藥爐） ---------- */
+/* ---------- 硝皮（舊版 route_leather.js TAN：獸皮 ×3 → 熟皮 ×1，1 小時、疲累 +3、製皮熟練 +4，不收錢）在皮匠鋪的鞣皮桶 ---------- */
+const TAN = { n: 3, hours: 1, fat: 3, xp: 4 };
+function tanWhy() { const w = craftStation({ sk: 'pi', place: 'hy_leather' }).why; return w || (countItem('hide') < TAN.n ? `獸皮不夠（${countItem('hide')}/${TAN.n}）` : ''); }
+function craftTan() {
+  if (S.over || S.arrest) return false;
+  const why = tanWhy(); if (why) { log(why + '。', 'bad'); return false; }
+  if (dangerNear()) { log('附近有敵人，沒辦法做。', 'bad'); return false; }
+  takeItems('hide', TAN.n); passTime(TAN.hours * 60, { fat: TAN.fat / TAN.hours }); if (S.over) return false;
+  addItem('leather_t', 1); gainProf('zhipi', TAN.xp); log('硝了三張獸皮，得熟皮 ×1。', 'good'); UI.refresh(); return true;
+}
+function tanPrompt() {
+  UI.choice('鞣皮桶', `桶裡泡著皮子，味道衝得很。三張獸皮硝成一張熟皮，皮架上才用得到。${tanWhy() ? '\n（' + tanWhy() + '）' : ''}`,
+    [[`硝皮：獸皮 ${countItem('hide')}/${TAN.n} → 熟皮（${TAN.hours} 小時・疲累 +${TAN.fat}）`, () => { craftTan(); if (!tanWhy()) tanPrompt(); }], ['離開']]);
+}
+// 戰外點符：製符 10 起、還不會這張符譜＝臨摹學會（符紙不消耗、花半小時；舊版 magic.js copyFu）。回 true＝處理掉了
+function fuCopy(id) {
+  const T = CK.fu, R = T.recipes.find(x => x.out === id); if (!R || learned().includes(R.id) || dangerNear()) return false;
+  if (profLv('zhifu') < T.N.copyLv) { log(`${ITEMS[id].n}要在戰鬥中用；製符 ${T.N.copyLv} 起才能照著臨摹符譜。`); return true; }
+  passTime(T.N.copyH * 60, { fat: 2 }); if (S.over) return true;
+  learned().push(R.id); gainProf('zhifu', T.N.xp.learn / 2); log(`你照著${ITEMS[id].n}臨摹了一張，記下符譜「${R.name}」。`, 'good'); UI.refresh(); return true;
+}
+
+/* ---------- 入口：撞到鐵砧、鐵鋪的爐、客棧的爐、藥鋪的桌子（藥鋪沒有藥爐物件，桌上當藥爐）、皮架、鞣皮桶、窯神廟的香案 ---------- */
 function craftObj(x, y, o) {
   const z = ZN[K(x, y)];
-  const sk = o === O.ANVIL && z === BIDX.hy_smith ? 'duan' : o === O.FURNACE ? (z === BIDX.hy_smith ? 'duan' : z === BIDX.hy_inn ? 'peng' : null) : o === O.TABLE && z === BIDX.hy_apoth ? 'yao' : null;
+  if (o === O.VAT && z === BIDX.hy_leather) { tanPrompt(); return true; }
+  if (o === O.ALTAR && z === BIDX.hy_shrine) {
+    UI.choice('香案', '香案上供著窯神，案角擺著筆墨與黃紙。借案畫符，香油錢 2 兩。', [['祈禱', altarPray], ['借香案畫符', () => craftPanel('fu', 'hy_shrine')], ['離開']]);
+    return true;
+  }
+  const sk = o === O.ANVIL && z === BIDX.hy_smith ? 'duan' : o === O.FURNACE ? (z === BIDX.hy_smith ? 'duan' : z === BIDX.hy_inn ? 'peng' : null) : o === O.TABLE && z === BIDX.hy_apoth ? 'yao' : o === O.HIDERACK && z === BIDX.hy_leather ? 'pi' : null;
   if (!sk) return false;
   craftPanel(sk, BLD[z].id); return true;
 }

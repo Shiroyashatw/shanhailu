@@ -53,7 +53,7 @@ function save() { try { localStorage.setItem(SAVE_KEY, serialize()); } catch (e)
 function loadState(o) { try { if (typeof o === 'string') o = JSON.parse(o); if (!o || o.v !== 3 || !o.player || !o.ents) return false; S = o; P = S.player; mapLoad();   // 地圖陣列換成存檔那張（maps.js）
   const W = onWild() ? S.ents : S.maps.wild.ents; for (const d of NPCS) if (!W.some(e => e.def === d.id)) W.push(mkNpc(d));   // 後來加的人（岔口黑攤的攤主），舊存檔沒有就補上
   for (const id in SHOPS) if (!S.shops[id]) S.shops[id] = SHOPS[id].stock.map(([i, n]) => ({ id: i, n }));
-  questFix(); fireSync(); magicFix(); if (!P.prof.duan) P.prof.duan = { lv: 0, xp: 0 };   // 打造熟練是 V2-R 加的（craft_forge.js），舊存檔補上
+  questFix(); fireSync(); trapSync(); magicFix(); for (const p of SHL_DATA.PROFS) if (!P.prof[p.id]) P.prof[p.id] = { lv: 0, xp: 0 };   // 後來加的熟練（打造、製符、製皮），舊存檔補上
   return true; } catch (e) { return false; } }
 
 /* ---------- 背包 ---------- */
@@ -65,6 +65,7 @@ function useItem(idx) {
   const it = P.inv[idx]; if (!it) return; const I = ITEMS[it.id];
   if (lightUse(it.id)) return;   // 提燈、火把（dun.js）
   if (it.id === 'road_pack') return openPack(idx);   // 打開無主包袱（stall.js）
+  if (toolUse(idx)) return;   // 淬毒油、捕獸夾、符筆匣、撒敵的藥（tools.js）
   if (I.fu) return useFu(idx);
   if (I.t === 'scroll') return readScroll(idx);   // 殘卷、殘頁（magic.js）   // 定魄符、護身符（combat.js）
   if (I.slot) { if (eqCount(it.id) >= countItem(it.id)) unequip(EQ_SLOTS.find(s => P.eq[s] === it.id)); else equip(it.id); UI.refresh(); return; }
@@ -325,6 +326,10 @@ function sleepUntilMorning() {
   P._away = 1; passTime(mins, { sleep: 1, safe: 1 }); P._away = 0;
   P.hp = maxHp(); P.fat = 0; restQi('bed', 1); unstick(); log('你睡了個好覺，生命回滿，疲累也消了。', 'good'); save(); UI.refresh();
 }
+function altarPray() {   // 窯神廟的香案另有「借香案畫符」（craft.js craftObj）
+  if (S.flags.pray === day()) return log('你今天已經祈禱過了。');
+  S.flags.pray = day(); P.hp = Math.min(maxHp(), P.hp + 8); log('你在祭壇前靜靜祈禱,心情平靜了一些。', 'good'); return endTurn();
+}
 function interactObj(x, y) {
   const k = K(x, y), o = OB[k];
   if (NODE_AT[k]) return gatherAt(k);
@@ -340,9 +345,7 @@ function interactObj(x, y) {
         ['擲入 1 兩銀子許願', () => { if (P.gold < 1) return log('你連一文錢都沒有。'); P.gold--; if (rnd() < .25) { P.hp = Math.min(maxHp(), P.hp + 6); log('銀子沉入池底。你覺得精神一振。', 'good'); } else log('銀子沉入池底。什麼也沒發生,但心情不錯。'); endTurn(); }],
         ['撈池底的碎銀', () => { if (S.flags.scoop === day()) return log('池底已經被你撈乾淨了。'); S.flags.scoop = day(); const n = ri(2, 7); P.gold += n; log(`你捲起袖子,撈了 ${n} 兩濕答答的碎銀。`, 'crime'); if (!crime('steal', { value: n, seenBy: spotted() })) gainProf('tou', 1); endTurn(); }],
         ['離開']]);
-    case O.ALTAR:
-      if (S.flags.pray === day()) return log('你今天已經祈禱過了。');
-      S.flags.pray = day(); P.hp = Math.min(maxHp(), P.hp + 8); log('你在祭壇前靜靜祈禱,心情平靜了一些。', 'good'); return endTurn();
+    case O.ALTAR: return altarPray();
     case O.WELL: P.sat = Math.min(100, P.sat + 2); log('你喝了一口清涼的井水。'); return endTurn();
     case O.SIGN: return UI.info('路牌', SIGNS[k] || '字跡已經模糊了。');
     case O.TRACK: return trackPrompt(x, y);
@@ -411,7 +414,7 @@ function passTime(mins, o) {
   UI.refresh(); return ok;
 }
 function tickPlayer(o) {
-  tickBody(o); campTick(); magicTick(o); lightTick();
+  tickBody(o); campTick(); magicTick(o); lightTick(); trapSync();
   if (P.shadow > 0) { P.shadow--; if (P.shadow === 0) log('影行藥水的效果消失了。'); }
   favorTick();
 }

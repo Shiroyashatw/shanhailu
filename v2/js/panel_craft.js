@@ -10,9 +10,10 @@ function craftPanel(sk, place) {
       const propTxt = (list) => list.map(([p, v]) => T.props[p].name + ' ' + (Math.round(v * 10) / 10)).join('、');
       // 左：圖樣（打造）、行囊裡的材料
       let left = '';
-      if (sk === 'duan') {
-        const pats = craftRecipes(sk).filter(R => craftKnown(sk, R)).map(R => optHTML({ act: 'rec', arg: R.id, cls: R.id === c.pick ? 'on' : '', label: ico(craftOut(sk, R)) + esc(R.name), extra: `礦料 ${R.minCount}${R.items ? '・' + Object.keys(R.items).map(k => ITEMS[k].n + R.items[k]).join('・') : ''}${R.yield > 1 ? '・一次 ' + R.yield + ' 個' : ''}` }));
-        left += `<h3 class="sec">圖樣</h3><div class="opts">${pats.join('')}</div>`;
+      const pw = sk === 'pi' ? '版型' : '圖樣';
+      if (T.pickRecipe) {
+        const pats = craftRecipes(sk).filter(R => craftKnown(sk, R)).map(R => optHTML({ act: 'rec', arg: R.id, cls: R.id === c.pick ? 'on' : '', label: ico(craftOut(sk, R)) + esc(R.name), extra: `${sk === 'pi' ? '皮料' : '礦料'} ${R.minCount}${R.items ? '・' + Object.keys(R.items).map(k => ITEMS[k].n + R.items[k]).join('・') : ''}${R.yield > 1 ? '・一次 ' + R.yield + ' 個' : ''}` }));
+        left += `<h3 class="sec">${pw}</h3><div class="opts">${pats.join('')}</div>`;
       }
       const mats = Object.keys(T.mats).filter(k => countItem(k) > 0).map(k => {
         const n = countItem(k) - (c.input[k] || 0);
@@ -26,16 +27,16 @@ function craftPanel(sk, place) {
         right += `<div class="tabs"><span class="tl">${T.leadWord}</span>${T.leadOrder.map(id => `<button class="tab${c.lead === id ? ' on' : ''}${leadOk(sk, id) ? '' : ' dim'}" type="button" data-act="lead" data-arg="${id}">${T.leads[id].name}${T.leads[id].form ? '→' + T.forms[T.leads[id].form].name : ''}</button>`).join('')}</div>`;
         right += `<div class="tabs"><span class="tl">${T.methodWord}</span>${craftMethods(c).map(id => `<button class="tab${c.method === id ? ' on' : ''}" type="button" data-act="method" data-arg="${id}" title="${esc(T.methods[id].note || '')}">${T.methods[id].name}</button>`).join('')}</div>`;
       }
-      const I = pl.out && ITEMS[pl.out], how = pl.learn ? '悟出新方子' : pl.R ? (sk === 'duan' ? '照圖樣' : '照方子「' + pl.R.name + '」') : '自由配・沒有名字';
-      const pts = sk === 'duan' ? '' : `<p class="desc">${T.propWord}：${propTxt(T.order.filter(p => res.pts[p]).map(p => [p, res.pts[p]])) || '—'}${res.main ? `<br>主性：${T.props[res.main].name}（${res.tier}）${res.subs.length ? '・副性 ' + res.subs.map(p => T.props[p].name).join('、') : ''}` : res.count ? `<br>沒有${T.propWord}到 ${T.mainMin} 點` : ''}</p>`;
+      const I = pl.out && ITEMS[pl.out], how = pl.learn ? (sk === 'fu' ? '悟出新符譜' : '悟出新方子') : pl.R ? (T.pickRecipe ? '照' + pw : `照${sk === 'fu' ? '符譜' : '方子'}「${pl.R.name}」`) : '自由配・沒有名字';
+      const pts = T.pickRecipe ? '' : `<p class="desc">${T.propWord}：${propTxt(T.order.filter(p => res.pts[p]).map(p => [p, res.pts[p]])) || '—'}${res.main ? `<br>主性：${T.props[res.main].name}（${res.tier}）${res.subs.length ? '・副性 ' + res.subs.map(p => T.props[p].name).join('、') : ''}` : res.count ? `<br>沒有${T.propWord}到 ${T.mainMin} 點` : ''}</p>`;
       const det = I ? `<div class="dt-h">${ico(pl.out)}<b>${I.n}${pl.n > 1 ? ' ×' + pl.n : ''}</b><small>${how}</small></div>${pts}<p class="desc">${esc(fxText(pl.out))}</p>`
-        : `<div class="dt-h"><b>${sk === 'duan' ? '選一張圖樣' : '放材料進去'}</b></div>${pts}`;
+        : `<div class="dt-h"><b>${T.pickRecipe ? '選一張' + pw : '放材料進去'}</b></div>${pts}`;
       const cost = `成功 ${Math.round(pl.pOk * 100)}%${pl.pOk < 1 ? `（失手：${pl.bad ? ITEMS[pl.bad].n : '材料打廢'}）` : ''}・${pl.hours} 小時・疲累 +${pl.fat}${pl.fee ? `・${pl.fee} 兩` : ''}`;
       right += `<div class="detail" data-out="${pl.out || ''}">${det}<p class="note">${cost}</p>${pl.why.length ? `<p class="note bad">${esc(pl.why.join('；'))}</p>` : ''}</div>`;
       right += `<div class="acts"><button class="btn" type="button" data-act="make"${pl.why.length ? ' disabled' : ''}>${T.verb}（Enter）</button><button class="btn ghost" type="button" data-act="clear">清空</button></div>`;
-      if (sk !== 'duan') {
+      if (!T.pickRecipe) {
         const recs = craftRecipes(sk).filter(R => craftKnown(sk, R)).map(R => `<button class="tab${pl.R === R ? ' on' : ''}" type="button" data-act="rec" data-arg="${R.id}" title="${esc(R.eff + '・' + Object.keys(recMats(R)).map(k => ITEMS[k].n + recMats(R)[k]).join(' '))}">${R.name}</button>`);
-        right += `<div class="tabs"><span class="tl">方子</span>${recs.join('')}</div>`;
+        right += `<div class="tabs"><span class="tl">${sk === 'fu' ? '符譜' : '方子'}</span>${recs.join('')}</div>`;
       }
       const teach = craftTeachable(c).map(R => `<button class="tab" type="button" data-act="learn" data-arg="${R.id}" title="${esc(R.eff || '')}">學「${R.name}」${R.src.teach.cost} 兩</button>`);
       if (teach.length) right += `<div class="tabs"><span class="tl">${sk === 'duan' ? '買圖樣' : '學'}</span>${teach.join('')}</div>`;

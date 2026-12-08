@@ -67,6 +67,7 @@ function monTurn(e) {
     const back = e.ret; alertFoe(e, true);   // 正在回窩的不算伏擊
     if (!back) { stagger(e); log(`${eName(e)}被打了個措手不及！`, 'good'); return; }   // 失衡：這一手沒了，條退到 −50（combat.js）
   }
+  if (e.trapW > 0) { e.trapW--; if (e.aw && !P._away) foeAct(e); return; }   // 被捕獸夾夾住：走不了，貼身的照樣咬（tools.js）
   const dh = Math.abs(e.x - e.hx) + Math.abs(e.y - e.hy), rad = e.lair !== undefined ? LAIRS[e.lair].rad : 4;
   if (e.aw) {
     if (playerOut() && mdist(e, P) <= seeRange() + 4 && los(e.x, e.y, P.x, P.y)) e.seen = S.t;
@@ -109,7 +110,9 @@ KILL_HOOKS.push((e) => {
 const COMPASS = ['東', '東南', '南', '西南', '西', '西北', '北', '東北'];
 function trackPrompt(x, y) {
   const i = LAIRS.findIndex(l => l.tr && l.tr[0] === x && l.tr[1] === y), l = LAIRS[i]; if (!l) return;
-  UI.choice(l.label, `地上有${FOE[l.m].name}的爪印和刨過的土，往四下散開。`, [['追蹤（1 小時・疲累 +3）', () => trackLair(i)], ['離開']]);
+  const o = [['追蹤（1 小時・疲累 +3）', () => trackLair(i)]];
+  if (countItem('trap')) o.push([`先在獸跡旁下捕獸夾（身上 ${countItem('trap')} 個）`, () => trapLay(P.inv.findIndex(it => it.id === 'trap'), [x, y])]);   // 舊版追蹤時先下夾子
+  UI.choice(l.label, `地上有${FOE[l.m].name}的爪印和刨過的土，往四下散開。`, o.concat([['離開']]));
 }
 function trackLair(i) {
   const l = LAIRS[i], E = FOE[l.m];

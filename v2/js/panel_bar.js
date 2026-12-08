@@ -78,8 +78,8 @@ skEl.addEventListener('contextmenu', (ev) => ev.preventDefault());
 function fuShopPanel(e) {
   openPanel({ live: 1, e, msg: '',
     render() {
-      const o = FU_SHOP.map(([id, p]) => { const left = fuLeft(id); return optHTML({ act: 'buy', arg: id, label: '請一張' + ITEMS[id].n, extra: `${p} 兩・今天還有 ${left} 張・身上 ${countItem(id)}`, dis: left <= 0 || P.gold < p }); }).join('');
-      return { title: whoHTML(e), body: `<p class="say">${esc(this.msg || '「符是窯神的意思，心誠才靈。」')}</p><p class="note">${FU_SHOP.map(([id]) => ITEMS[id].n + '：' + ITEMS[id].desc).join('<br>')}</p><div class="opts">${o}${optHTML({ act: 'back', label: '回去' })}</div>` };
+      const o = FU_SHOP.map(([id, p]) => { const left = fuLeft(id); return optHTML({ act: 'buy', arg: id, label: (ITEMS[id].fu ? '請一張' : '買一份') + ITEMS[id].n, extra: `${p} 兩・今天還有 ${left} ${ITEMS[id].fu ? '張' : '份'}・身上 ${countItem(id)}`, dis: left <= 0 || P.gold < p }); }).join('');
+      return { title: whoHTML(e), body: `<p class="say">${esc(this.msg || '「符是窯神的意思，心誠才靈。」')}</p><p class="note">${FU_SHOP.filter(([id]) => ITEMS[id].fu).map(([id]) => ITEMS[id].n + '：' + ITEMS[id].desc).join('<br>')}<br>黃紙、墨、朱砂是畫符的料；符筆匣帶在身上，野外也能畫。廟裡的香案可以借來畫符。</p><div class="opts">${o}${optHTML({ act: 'back', label: '回去' })}</div>` };
     },
-    on: { buy(id) { this.msg = buyFu(id) || `你請了一張${ITEMS[id].n}。`; }, back() { interactPanel(e); } } });
+    on: { buy(id) { this.msg = buyFu(id) || `你${ITEMS[id].fu ? '請了一張' : '買了一份'}${ITEMS[id].n}。`; }, back() { interactPanel(e); } } });
 }

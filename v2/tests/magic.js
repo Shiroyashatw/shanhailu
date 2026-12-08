@@ -48,7 +48,8 @@ const path = require('path');
     // 崩岩擊：170%、無視防禦，冷卻 3
     const mt = monTurn; monTurn = () => {};
     const w0 = foe('wolf', 1); w0.hp = w0.mhp = 999;
-    const bi = barSlots().findIndex(s => s.id === 'beng'); ok(useSlot(bi) === 'done' && w0.hp < 999 && P.cds.beng === 3, '崩岩擊沒打出去或冷卻不對 ' + JSON.stringify(P.cds));
+    const bi = barSlots().findIndex(s => s.id === 'beng'); const used = useSlot(bi), cd = P.cds.beng; for (let i = 0; i < 8 && w0.hp === 999; i++) { P.cds.beng = 0; useSlot(bi); }   // 沒打中（命中約八成六）就再出幾次
+    ok(used === 'done' && w0.hp < 999 && cd === 3, '崩岩擊沒打出去或冷卻不對 ' + JSON.stringify(P.cds));
     clear();
 
     // 3. 放祝火：扣 8 氣，吟唱中不生效，唸完才打中（9 + 術力 − 護甲/2），且不早於吟唱
