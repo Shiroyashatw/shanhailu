@@ -87,7 +87,8 @@ function patron(e) {
 // 店價（舊版 priceAdd）：只管本地的店；商會、曙光會的店與客棧不算
 function favorPrice(e) {
   const B = SHL_DATA.BUILDINGS[shopOf(e)];
-  return B && B.type !== 'inn' && B.faction !== 'star' && B.faction !== 'dawn' ? favorAt(FV.PRICE) || 1 : 1;
+  const m = B && B.type !== 'inn' && B.faction !== 'star' && B.faction !== 'dawn' ? favorAt(FV.PRICE) || 1 : 1;
+  return m < 1 && seatFresh(e) ? 1 : m;   // 新任三天不給熟客折扣（npcs.js）
 }
 PRICE_MULTS.push(favorPrice);
 // 住一晚（舊版 lodge）：仇視 ×1.5；熟面以上 −1 兩

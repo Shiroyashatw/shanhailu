@@ -1,6 +1,7 @@
 'use strict';
 /* 灰窯鎮的居民、動物、野獸。名字、職位、台詞讀舊資料(SHL_DATA、SHL_LORE、SHL_NPC_NAMES) */
 
+const NPC_GEN = {};   // 換人時產生新的人用（npcs.js）：姓名、台詞
 const NPCS = (function () {
   const D = SHL_DATA, LORE = SHL_LORE.NPC, FL = D.FOLK.LINES, NM = SHL_NPC_NAMES;
   const npName = (s) => s.replace(/\{np:(\w+)\}/g, (_, k) => (D.NPCS[k] || { name: '' }).name);
@@ -15,13 +16,15 @@ const NPCS = (function () {
   // 沒有舊資料的人:姓名從舊版姓名表照代號挑(同一代號永遠同一個名字),避開禁用與重名
   const used = new Set(Object.values(D.NPCS).map(n => n.name));
   const hs = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.codePointAt(0), 16777619); return h >>> 0; };
-  const nameOf = (id, job, sex, kid) => {
+  // sur：指定姓（世襲的接任者照前任的姓）
+  const nameOf = (id, job, sex, kid, sur) => {
     const G = NM.GIVEN[job] || NM.GIVEN.drifter, pool = G[sex].concat(G.n);
     for (let i = 0; ; i++) {
-      const giv = pool[hs(id + 'g' + i) % pool.length], n = kid ? '小' + giv : NM.SUR[hs(id + 's' + i) % NM.SUR.length] + giv;
+      const giv = pool[hs(id + 'g' + i) % pool.length], n = kid ? '小' + giv : (sur || NM.SUR[hs(id + 's' + i) % NM.SUR.length]) + giv;
       if (!used.has(n) && !NM.BAN_FULL.includes(n) && !NM.BAN_IN.some(w => n.includes(w))) { used.add(n); return n; }
     }
   };
+  Object.assign(NPC_GEN, { nameOf, folkLines, used });
   const folk = (id, role, job, sex, temper, o) => Object.assign({ id, n: nameOf(id, job, sex, o.look.kid), role, job: o.look.kid ? 'kid' : job, temper, lines: folkLines(o.look.kid ? null : job, temper) }, o);
   const dep = (id, seat, sex, temper, o) => folk(id, D.SEATS[seat].title, D.SEATS[seat].smell, sex, temper, o);
   const GUARD = { head: 'helmet', hair: '#333', body: 'armor', cloth: '#5a4a3a' };

@@ -79,7 +79,7 @@ function sell(e, idx, n) {
 }
 
 /* ---------- 客棧（舊版沒有客棧貨表，只有服務） ---------- */
-// shortcut: 客棧只做住一晚、熱湯、賣柴三樣（舊版的歇一夜、熱湯、買柴）；打聽傳聞等舊版服務要等傳聞系統搬過來再加
+// 客棧做住一晚、熱湯、賣柴（舊版的歇一夜、熱湯、買柴）；打聽傳聞在 npcs.js
 function rentRoom(e) {
   const no = lawRefuse(e); if (no) { log(no, 'npc'); return false; }
   const c = lodgeCost(INN.rest);

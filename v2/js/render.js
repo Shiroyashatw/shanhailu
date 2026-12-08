@@ -300,6 +300,7 @@ function nightLife(now, hh, na, wx) {
 function draw(now) {
   const se = TM.seasonOf(S.t); if (se !== GSEASON) { setSeason(se); buildObjSprites(); buildTownSprites(); buildWildSprites(); buildCampSprites(); renderGround(); buildMini(); }   // 換季才重畫
   festSync();   // 節慶擺設（fest.js）
+  npcSync();   // 墳、傳聞的富脈（npcs.js）
   const wx = wxNow();
   const fr = ((now / 500) | 0) % 2, pp = rpos(P, now), mw = MW * 16, mh = MH * 16, hh = (S.t % 1440) / 60, na = nightAlpha();
   camx = VW >= mw ? -((VW - mw) >> 1) : clamp(Math.round(pp[0] * 16 + 8 - VW / 2), 0, mw - VW);

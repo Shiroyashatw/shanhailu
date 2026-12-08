@@ -33,7 +33,7 @@ b.bump { display: inline-block; animation: bump .4s; }
 /* ---------- 頭像與名牌 ---------- */
 // 固定角色用舊版 NPC 頭像（24×24 放大 3 倍），其他人用地圖上的小人（16×16 放大 4 倍、置中）
 function portraitURL(e) {
-  const id = e.k === 'npc' && /^np_/.test(e.def) && window.SHL_ICONS && SHL_ICONS.has(e.def) ? e.def : null, key = 'p' + (id || JSON.stringify(eLook(e)));
+  const id = e.k === 'npc' && /^np_/.test(e.def) && !DEF[e.def].pid && window.SHL_ICONS && SHL_ICONS.has(e.def) ? e.def : null, key = 'p' + (id || JSON.stringify(eLook(e)));
   if (!ICONURL.has(key)) {
     const [c, g] = mkc(72, 72); g.imageSmoothingEnabled = false;
     if (id) { const raw = SHL_ICONS.raw(id), [s, sg] = mkc(raw.size, raw.size); PX(sg, raw.rows, raw.palette, 0, 0); g.drawImage(s, 0, 0, 72, 72); }
@@ -51,7 +51,7 @@ function whoHTML(e) {
 }
 // 開口第一句：固定角色抽舊版 greet、路人照 talkLine，再照灰窯鎮的好感換招呼或加稱呼（favor.js）；被通緝或名聲太差時照 talkLine
 function greetLine(e) {
-  const L = e.k === 'npc' && SHL_LORE.NPC[e.def];
+  const L = e.k === 'npc' && !DEF[e.def].pid && SHL_LORE.NPC[e.def];   // 換了人就不說前任的話
   if (P.wanted || P.karma <= -30) return talkLine(e);
   const g = favorGreet(L, L && L.greet ? pick(L.greet) : talkLine(e));
   return g.replace(/\{np:(\w+)\}/g, (_, k) => (SHL_DATA.NPCS[k] || { name: '' }).name);
@@ -83,7 +83,7 @@ function interactPanel(e, line) {
           add('talk', '交談');
           if (d.shop) { const sh = d.shop, open = isOpen(sh); add('trade', SHOPS[sh].fence ? '買賣（收贓物）' : '買賣', open ? '營業中' : `<span class="shut">${closedTag(sh)}</span>`); }
           if (d.shop === 'hy_apoth') add('diag', '看診', sickDiagNote());   // sick.js
-          if (d.inn) { add('room', '住一晚', lodgeCost(INN.rest) + ' 兩'); add('soup', '喝碗熱湯', `${INN.soup} 兩・飽食 +${SHL_DATA.TIME.SOUP.food}`); }
+          if (d.inn) { add('rumor', '打聽傳聞', '請一輪酒'); add('room', '住一晚', lodgeCost(INN.rest) + ' 兩'); add('soup', '喝碗熱湯', `${INN.soup} 兩・飽食 +${SHL_DATA.TIME.SOUP.food}`); }
           if (d.priest) { add('fu', '請符', '符・畫符的料'); add('heal', '治療傷勢', '40 兩'); add('donate', '奉獻', '100 兩・善行'); }
           if (ZHU_TEACH[e.def]) add('zhu', '學祝', ZHU_TEACH[e.def].map(id => SP[id].name).join('・'));   // magic.js
           if (GUILD_OF[e.def]) add('guild', '行會', GUILD[GUILD_OF[e.def]].n + (guildRank(GUILD_OF[e.def]) >= 0 ? '・' + guildRankName(GUILD_OF[e.def], guildRank(GUILD_OF[e.def])) : ''));   // guild.js
@@ -100,7 +100,8 @@ function interactPanel(e, line) {
       return { title: whoHTML(e), body: `<p class="say">${esc(this.line)}</p><div class="opts">${o.map(optHTML).join('')}</div>` };
     },
     on: {
-      talk() { this.line = talkLine(e); affReward(e); },
+      talk() { this.line = rumorChat() || talkLine(e); affReward(e); },   // 閒聊偶爾聽到傳聞（npcs.js）
+      rumor() { rumorPanel(e); },
       trade() { const m = canTrade(e); if (m) this.line = m; else tradePanel(e); },
       room() { if (rentRoom(e)) closePanel(); else this.line = lastLog(); },
       soup() { innSoup(e); this.line = lastLog(); }, diag() { sickDiag(e); this.line = lastLog(); },

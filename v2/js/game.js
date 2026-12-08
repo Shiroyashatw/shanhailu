@@ -41,6 +41,7 @@ function newGame() {
   P = Object.assign(S.player, newChar()); magicFix(); sickFix();
   for (const id of SHL_DATA.ORIGINS[0].gear) { addItem(id, 1); equip(id); }   // 平民開局的鏽刃、布衣
   S.log.length = 0;
+  S.npc = null; npcFix();   // 職位與人（npcs.js）：DEF 換回開局那一班人
   NPCS.forEach(d => S.ents.push(mkNpc(d))); folkTick(); ANIMALS.forEach(d => S.ents.push(mkAni(d)));
   beastInit();   // 野外的窩（beast.js）
   for (const k in CONT_INIT) { const c = CONT_INIT[k]; S.cont[k] = { items: c.items.map(([id, n]) => ({ id, n: Array.isArray(n) ? ri(n[0], n[1]) : n })), lock: c.lock, lock0: c.lock, z: c.z, free: c.free || 0, holy: c.holy || 0, evid: c.evid || 0 }; }
@@ -54,7 +55,7 @@ function save() { try { localStorage.setItem(SAVE_KEY, serialize()); } catch (e)
 function loadState(o) { try { if (typeof o === 'string') o = JSON.parse(o); if (!o || o.v !== 3 || !o.player || !o.ents) return false; S = o; P = S.player; mapLoad();   // 地圖陣列換成存檔那張（maps.js）
   const W = onWild() ? S.ents : S.maps.wild.ents; for (const d of NPCS) if (!W.some(e => e.def === d.id)) W.push(mkNpc(d));   // 後來加的人（岔口黑攤的攤主），舊存檔沒有就補上
   for (const id in SHOPS) if (!S.shops[id]) S.shops[id] = SHOPS[id].stock.map(([i, n]) => ({ id: i, n }));
-  questFix(); fireSync(); trapSync(); magicFix(); sickFix(); for (const p of SHL_DATA.PROFS) if (!P.prof[p.id]) P.prof[p.id] = { lv: 0, xp: 0 };   // 後來加的熟練（打造、製符、製皮），舊存檔補上
+  npcFix(); questFix(); fireSync(); trapSync(); magicFix(); sickFix(); for (const p of SHL_DATA.PROFS) if (!P.prof[p.id]) P.prof[p.id] = { lv: 0, xp: 0 };   // 後來加的熟練（打造、製符、製皮），舊存檔補上
   return true; } catch (e) { return false; } }
 
 /* ---------- 背包 ---------- */
@@ -214,6 +215,7 @@ function killEnt(e, by) {
   e.inv = []; e.gold = 0;
   const k = K(e.x, e.y); if (OB[k] === O.DOOR && S.doors[k]) S.doors[k].o = 0;
   log(`${eName(e)}倒下了。`, mine ? 'good' : 'bad');
+  if (e.k === 'npc') npcKilled(e, mine);   // 出缺、立墳、世間誌（npcs.js）
   if (!mine) return;
   S.stats.kills++;
   if (e.k === 'npc') { if (!wasFollow) crime('kill_innocent', { dead: e }); }
@@ -371,7 +373,7 @@ function interactObj(x, y) {
     case O.SIGN: return UI.info('路牌', SIGNS[k] || '字跡已經模糊了。');
     case O.TRACK: return trackPrompt(x, y);
     case O.BSTALL: case O.BSTALL_R: return stallBump();   // 岔口黑攤：撞攤子＝找攤主（stall.js）
-    case O.TOMB: return UI.info('墓碑', EPITAPHS[(h2(x, y, 3) * EPITAPHS.length) | 0]);
+    case O.TOMB: { const g = graveAt(k); return UI.info('墓碑', g ? graveText(g) : EPITAPHS[(h2(x, y, 3) * EPITAPHS.length) | 0]); }   // 鎮民的墳（npcs.js）
     case O.BERRY: if (!harvestAt(k)) log('野莓已經被採光了。'); else endTurn(); return;
     case O.WIN_H: case O.WIN_S: return log('你貼著窗戶往裡看。' + (isNight() ? '屋裡透出暖黃的光。' : ''));
     case O.COUNTER: return log(isNight() ? '櫃台後面沒有人。店主大概睡了。' : ODEF[o].t);
@@ -446,17 +448,17 @@ function dawn() {
   for (const k in S.cont) { const c = S.cont[k]; if (c.lock0) c.lock = c.lock0; }
   for (const e of S.ents) {
     if (e.k === 'ani' && !e.dead && DEF[e.def].hen && !e.inv.length) e.inv.push({ id: 'egg', n: 1 });
-    if (!e.dead || e.k === 'mon') continue;   // 野外的敵人由 beastDawn 照窩補
-    const need = e.k === 'npc' ? (DEF[e.def].guard ? 1440 : 2880) : 1200;
-    if (S.t - e.deadT < need) continue;
+    if (!e.dead || e.k !== 'ani') continue;   // 野外的敵人由 beastDawn 照窩補；鎮民不復活，由 npcDawn 補新的人
+    if (S.t - e.deadT < 1200) continue;
     e.dead = 0; e.hp = e.mhp; e.anger = 0; e._path = null;
-    const d = DEF[e.def]; e.x = d.pos[0]; e.y = d.pos[1]; e.st = 'n'; if (e.k === 'npc') { refreshBag(e); e.aff = Math.min(e.aff, -50); }
+    const d = DEF[e.def]; e.x = d.pos[0]; e.y = d.pos[1]; e.st = 'n';
     if ((P.x === e.x && P.y === e.y) || S.ents.some(x => x !== e && !x.dead && x.x === e.x && x.y === e.y)) { e.dead = 1; }
   }
   for (const k in S.plants) if (S.plants[k] <= S.t) delete S.plants[k];
   festDawn();   // 獸潮、節慶與換季的日誌（fest.js）
   beastDawn();
   favorDawn();
+  npcDawn();   // 生老病死、補人、傳聞過期（npcs.js）
   questTick();
   if (!P._away) log(`第 ${day()} 天。天亮了，${TOWN_NAME}的窯火又旺了起來。`, 'sys');
 }

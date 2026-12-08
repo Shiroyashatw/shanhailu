@@ -124,7 +124,7 @@ function doGather(k) {
   if (!passTime(h * 60, { fat: fat / h })) { if (!S.over && !S.arrest) log('你被打斷了，什麼也沒採到。', 'bad'); return; }
   (S.nodes || (S.nodes = {}))[k] = gday();
   if (kind === 'pick') { addItem(d.item, 1); log(SHL_DATA.WILD.STR.pickWhite, 'good'); return; }
-  gatherYield(d);
+  gatherYield(N.rich ? Object.assign({ rich: 1 }, d) : d);   // 傳聞放的富脈（npcs.js）
   gatherMishap(N.a, kind);
   UI.refresh();
 }
@@ -144,7 +144,8 @@ function gatherYield(d) {
   if (herb && perk('cai', 50) && rnd() < 0.4) { n *= 2; notes.push('雙份'); }
   if (!herb && perk('kuang', 50) && rnd() < 0.35) { n += 1; notes.push('多挖一塊'); }
   if (rnd() < (attrVal('ling') - 10) * 0.02) { n += 1; notes.push('靈覺'); }
-  const q = gatherGrade(d.item, herb ? 'cai' : 'kuang');
+  if (d.rich) { n += 2; notes.push('富脈'); }
+  const q0 = gatherGrade(d.item, herb ? 'cai' : 'kuang'), q = d.rich && gIdx(q0) < gIdx('blue') ? 'blue' : q0;
   addItem(d.item, n, 0, q);
   if (herb && perk('cai', 25) && rnd() < 0.25) { addItem('vine_du', 1); notes.push('辨出毒藤 ×1'); }
   gainProf(herb ? 'cai' : 'kuang', herb ? 6 : 7, (SHL_DATA.ITEMS[d.item] || {}).dl);

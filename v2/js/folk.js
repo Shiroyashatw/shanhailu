@@ -24,7 +24,7 @@ const purseText = (n) => FK.STR.purse.replace('{w}', FK.PURSE.find(x => n <= x[0
 function folkBag(d, sl) {
   const T = FK.BAG[d.job] || FK.BAG.drifter, ix = ((sl % 4) + 4) % 4;
   let e = T[FK.PHASES[ix]], s0 = sl; if (e.same) { s0 = sl - ix + FK.PHASES.indexOf(e.same); e = T[e.same]; }
-  const u = (i) => wr('bag:' + d.id, s0, i), M = FK.MUL[temperKey(d)] || {}, inv = [], cap = d.job === 'kid' ? FK.KID_ITEMS : FK.MAX_ITEMS;
+  const u = (i) => wr('bag:' + d.id + (d.pid ? '#' + d.pid : ''), s0, i), M = FK.MUL[temperKey(d)] || {}, inv = [], cap = d.job === 'kid' ? FK.KID_ITEMS : FK.MAX_ITEMS;
   let gold = Math.round((e.s[0] + Math.floor(u(0) * (e.s[1] - e.s[0] + 1))) * (M.s || 1));
   if (d.shop) gold += TILL[0] + Math.floor(u(99) * (TILL[1] - TILL[0] + 1));   // 店主另外帶店裡的零錢
   e.it.forEach((x, j) => {
