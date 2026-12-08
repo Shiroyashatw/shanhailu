@@ -53,7 +53,7 @@ const SHOT = '/tmp/v2v/'; fs.mkdirSync(SHOT, { recursive: true });
     P.prof.zhifu.lv = 25; addItem('huangzhi', 1); addItem('snake_skin', 2); addItem('zhusha', 1); addItem('ink', 1); c = craftNew('fu', 'hy_shrine'); craftFill(c, 'r_hushen'); ok(craftPlan(c).n === 3, '製符 25 沒有多一張');
 
     // 3. 硝皮：鞣皮桶，獸皮 ×3 → 熟皮，1 小時，不收錢（舊版）；皮匠不在不能硝
-    reset(); P.x = VAT[0] - 1; P.y = VAT[1]; addItem('hide', 4);
+    reset(); P.x = VAT[0] - 1; P.y = VAT[1]; addItem('hide', 4); gd('pijiang').rank = 1;   // V2-Y：鞣皮桶、皮架要皮匠行皮匠
     const pj = S.ents.find(e => e.k === 'npc' && DEF[e.def].shop === 'hy_leather'); pj.x = 77; pj.y = 36; pj.st = 'n'; pj._path = null;
     interactObj(VAT[0], VAT[1]); out.tanMenu = panelEl.textContent; ok(out.tanMenu.includes('硝皮'), '鞣皮桶沒有硝皮選單'); closePanel();
     const g3 = P.gold, t3 = S.t;
@@ -63,6 +63,8 @@ const SHOT = '/tmp/v2v/'; fs.mkdirSync(SHOT, { recursive: true });
 
     // 4. 皮甲：皮架、版型 v_leather 的用料照 craft_leather.js，鹽當鞣料，架費 3 兩，得到店裡同款的皮甲
     reset(); P.x = RACK[0]; P.y = RACK[1] + 1;
+    ok(craftRecipes('pi').length >= 7 && craftRecipes('pi').every(R => !craftKnown('pi', R)), '沒入皮匠行不該會版型（V2-Y）');
+    gd('pijiang').rank = 0; P.prof.zhipi.lv = 30; P.learned = []; gd('pijiang').rep = 12; gd('pijiang').n.pelt = 12; ok(guildRankUp('pijiang') === '' && craftKnown('pi', CK.pi.recipes.find(R => R.id === 'v_leather')), '升皮匠沒教版型');
     const pj2 = S.ents.find(e => e.k === 'npc' && DEF[e.def].shop === 'hy_leather'); pj2.x = 77; pj2.y = 36; pj2.st = 'n';
     interactObj(RACK[0], RACK[1]); ok(PANEL && PANEL.c.sk === 'pi', '皮架打不開皮件'); closePanel();
     const RL = CK.pi.recipes.find(R => R.id === 'v_leather'); out.leather = { minCount: RL.minCount, mats: RL.mats, base: RL.base };
@@ -72,7 +74,7 @@ const SHOT = '/tmp/v2v/'; fs.mkdirSync(SHOT, { recursive: true });
     const g4 = P.gold, l0 = countItem('leather');
     ok(craftMake(c), '皮甲做不出來 ' + lastLog());
     ok(countItem('leather') === l0 + 1 && countItem('leather_t') === 1 && !countItem('salt') && P.gold === g4 - 3 && ITEMS.leather.armor === SHL_DATA.BASES.leather.armor, '皮甲的料或成品不對');
-    ok(craftRecipes('pi').length >= 7 && craftRecipes('pi').every(R => craftKnown('pi', R)), '皮件版型沒有全開 ' + craftRecipes('pi').length);
+    ok(!craftKnown('pi', CK.pi.recipes.find(R => R.id === 'v_bag_travel')), '皮匠不該會老師傅的版型');
     ok(SHOPS.hy_leather.stock.some(r => r[0] === 'bark') && SHOPS.hy_leather.stock.some(r => r[0] === 'beast_brain'), '皮匠鋪沒賣樹皮、獸腦');
 
     // 5. 淬毒油：塗在主手兵器上，接下來 3 次命中必中毒，用完就沒了；狀態卡有標籤
@@ -125,7 +127,7 @@ const SHOT = '/tmp/v2v/'; fs.mkdirSync(SHOT, { recursive: true });
   console.log(JSON.stringify(r.out));
   // 截圖
   const shot = async (name, fn) => { await p.evaluate(fn); await p.waitForTimeout(200); await p.screenshot({ path: SHOT + name + '.png' }); };
-  await p.evaluate(() => { newGame(); closePanel(); P.gold = 200; addItem('huangzhi', 3); addItem('zhusha', 4); addItem('ye_vine', 2); addItem('ink', 2); addItem('snake_skin', 2); addItem('leather_t', 3); addItem('salt', 2); addItem('bark', 1); addItem('hide', 4); addItem('sinew', 1); P.learned = ['r_dingpo']; });
+  await p.evaluate(() => { newGame(); closePanel(); P.gold = 200; addItem('huangzhi', 3); addItem('zhusha', 4); addItem('ye_vine', 2); addItem('ink', 2); addItem('snake_skin', 2); addItem('leather_t', 3); addItem('salt', 2); addItem('bark', 1); addItem('hide', 4); addItem('sinew', 1); P.learned = ['r_dingpo']; gd('pijiang').rank = 1; P.learned.push('v_leather'); });
   await shot('fu', () => { craftPanel('fu', 'hy_shrine'); craftFill(PANEL.c, 'r_dingpo'); renderPanel(); });
   await shot('pi', () => { closePanel(); craftPanel('pi', 'hy_leather'); craftFill(PANEL.c, 'v_leather'); renderPanel(); });
   await shot('tan', () => { closePanel(); tanPrompt(); });

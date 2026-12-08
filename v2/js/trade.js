@@ -18,6 +18,7 @@ const shopCash = (sh) => { if (!S.cash) S.cash = {}; if (S.cash[sh] == null) S.c
 const priceBonus = () => clamp(1 + profLv('yi') * 0.0015 + (attrVal('kou') - 10) * 0.01, 0.7, 1.4);
 const listPrice = (sh, id) => { const r = SHOPS[sh].stock.find((r) => r[0] === id); return r ? r[2] : null; };
 const PRICE_MULTS = [];   // 買價的額外倍率(律法的惡名加價、地方好感的折扣各掛一個):f(e) 回倍率
+const SELL_MULTS = [];    // 賣價的額外倍率（行會的收購加價）：f(e, it) 回倍率
 function buyPrice(e, id) { return Math.max(1, Math.round(listPrice(shopOf(e), id) / priceBonus() * seasonMult(id) * PRICE_MULTS.reduce((m, f) => m * f(e), 1))); }
 // 這家店收不收：回傳倍率，0＝不收。全收的照原價；裝備要列 eq；其餘照 ITEM_CLASS，專門店加價 15%。贓物只有收贓的收
 function buysMult(sh, it) {
@@ -32,7 +33,7 @@ function buysMult(sh, it) {
 function sellPrice(e, it) {
   const sh = shopOf(e), m = buysMult(sh, it); if (!m) return 0;
   const eq = SHL_DATA.BASES[it.id], pr = SHOPS[sh].prices, v0 = (!eq && pr && pr[it.id]) || ITEMS[it.id].v;
-  let v = Math.floor(v0 * (eq ? 0.6 : 1) * priceBonus() * m * seasonMult(it.id));   // 季節市價買賣同乘（fest.js）
+  let v = Math.floor(v0 * (eq ? 0.6 : 1) * priceBonus() * m * seasonMult(it.id) * SELL_MULTS.reduce((x, f) => x * f(e, it), 1));   // 季節市價買賣同乘（fest.js）；行會的收購加價（guild.js）
   if (listPrice(sh, it.id) !== null) v = Math.min(v, Math.floor(buyPrice(e, it.id) * 0.8));
   return Math.max(1, v);
 }

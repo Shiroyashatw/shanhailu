@@ -98,7 +98,7 @@ function nodeVar(k) { const N = NODE_AT[k]; return (GN[N.o].kind === 'ore' && !N
 
 /* ---------- 採集 ---------- */
 // 舊版 gatherFat：採藥 4、挖礦 10，熟練每點 −0.4%；帶礦鎬挖礦 ×0.85（craft_forge.js FORGE_N.pickaxeFat）
-function gatherFat(kind) { return kind === 'herb' ? 4 * (1 - profLv('cai') * 0.004) : 10 * (1 - profLv('kuang') * 0.004) * (countItem('pickaxe') > 0 ? 0.85 : 1); }
+function gatherFat(kind) { return kind === 'herb' ? 4 * (1 - profLv('cai') * 0.004) : 10 * (1 - profLv('kuang') * 0.004) * (countItem('pickaxe') > 0 ? 0.85 : 1) * guildFat(kind); }
 const gatherHours = (kind) => kind === 'ore' ? 2 : kind === 'pick' ? SHL_DATA.WILD.N.pick.hours : 1;
 function gatherAt(k) {
   const N = NODE_AT[k], d = GN[N.o], nm = ODEF[N.o].n, ore = d.kind === 'ore';
@@ -143,6 +143,7 @@ function gatherMishap(area, kind) {
     if (!sp) return;
     spawnFoe(A.enemy, sp[0], sp[1]); log('驚動了' + FOE[A.enemy].name + '！', 'bad'); UI.stopAuto(); return;
   }
+  if (guildRockSafe()) return log('頂上落石，你早一步讓開了（窯頭）。');
   const dmg = Math.ceil(ri(5, 9) * (perk('kuang', 25) ? 0.5 : 1));
   P.hp -= dmg; UI.float(P.x, P.y, '-' + dmg, '#ff7a6b'); log('坑道落石，生命 −' + dmg + '。', 'bad');
   if (P.hp <= 0) playerDie('落石');

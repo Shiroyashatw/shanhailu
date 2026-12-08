@@ -77,7 +77,8 @@ const SHOT = '/tmp/v2r/'; fs.mkdirSync(SHOT, { recursive: true });
     c = craftNew('duan', 'hy_smith'); craftFill(c, 'p_trap'); ok(c.input.pig_iron === 2, '捕獸夾沒拿生鐵填料');
     ok(craftMake(c) && countItem('trap') === 2, '捕獸夾打不出來（一次兩個）' + lastLog());
     c = craftNew('duan', 'hy_smith'); craftFill(c, 'p_saber'); ok(craftPlan(c).why.length, '長刀沒學也能打');
-    ok(craftTeachable(c).some(R => R.id === 'p_saber'), '石記不教長刀');
+    ok(!craftTeachable(c).some(R => R.id === 'p_saber'), '沒入洪爐會也能學良樣（V2-Y：要匠徒）');
+    gd('honglu').rank = 1; ok(craftTeachable(c).some(R => R.id === 'p_saber'), '洪爐會匠徒在石記學不到長刀');
     const g1 = P.gold; ok(craftLearn(c, 'p_saber') && P.gold === g1 - 12 && craftKnown('duan', craftRecipes('duan').find(R => R.id === 'p_saber')), '買不到長刀圖樣');
     addItem('ore_fe', 3); craftFill(c, 'p_saber'); ok(craftMake(c) && countItem('saber') === 1, '學了長刀還打不出來 ' + lastLog());
 

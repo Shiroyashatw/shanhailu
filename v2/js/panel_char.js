@@ -84,11 +84,11 @@ function charPanel() {
       const col = (c) => c ? ` style="color:${c}"` : '';
       const st = `<div><span>生命</span><b${col(hpLow && 'var(--danger)')}>${Math.max(0, Math.ceil(P.hp))}／${maxHp()}</b></div><div><span>${D.TEXT.map.food}</span><b${col(STAGE_C[fd.color])}>${Math.round(P.sat)} ${fd.name}</b></div><div><span>${D.TEXT.map.fat}</span><b${col(STAGE_C[ft.color])}>${Math.round(P.fat)} ${ft.name}</b></div><div><span>${D.TIME_STR.stat.cold}</span><b${col(STAGE_C[cd.color])}>${Math.round(P.cold || 0)} ${cd.name}</b></div><div><span>負重</span><b${col(lt >= 2 && LOAD_C[lt])}>${LOAD_NAME[lt]}</b></div>`
         + `<div title="${esc(FV_STR.note.replace('{place}', TOWN_NAME).replace('{call}', favorCallWord()))}"><span>${TOWN_NAME}</span><b${col(FAVOR_C[favorTier()])}>${FV_STR.tier[favorTier()]}</b></div>`;
-      const tabs = profTabs().map(g => `<button class="tab${g.id === this.tab ? ' on' : ''}" type="button" data-act="tab" data-arg="${g.id}">${g.name}</button>`).join('');
+      const tabs = profTabs().concat(GUILD_TAB).map(g => `<button class="tab${g.id === this.tab ? ' on' : ''}" type="button" data-act="tab" data-arg="${g.id}">${g.name}</button>`).join('');
       const profs = D.PROFS.filter(p => p.grp === this.tab && (P.prof[p.id].lv > 0 || P.prof[p.id].xp > 0)).map(p => {
         const s = P.prof[p.id], ths = Object.keys(p.perks).map(Number), next = ths.find(t => t > s.lv);
         return `<div class="prof"><b>${p.name}</b><span class="v">${s.lv}</span>${bar(s.lv >= 100 ? 1 : s.xp / profNeed(s.lv))}${next ? `<small class="nx">${next}：${p.perks[next]}</small>` : ''}${ths.filter(t => t <= s.lv).map(t => `<small class="got">✓ ${t}：${p.perks[t]}</small>`).join('')}</div>`;
-      }).join('') + (this.tab === 'shu' ? magicTabHTML() : '') || '<div class="empty">這一類的本事還沒練過。</div>';
+      }).join('') + (this.tab === 'shu' ? magicTabHTML() : this.tab === 'guild' ? guildTabHTML() : '') || '<div class="empty">這一類的本事還沒練過。</div>';
       const desc = this.attr ? ATTR[this.attr].desc : '把滑鼠移到素質上，或點一下，看它管什麼。';
       return { title: `${esc(P.name)}<small>${D.ORIGINS[0].name}・善惡 ${karmaName(P.karma)}${P.wanted ? '・' + tierName() : ''}</small>`, cls: 'wide', body: `<div class="cp">
 <div><div class="sec">素質</div><div class="attrs">${attrs}</div><div class="sec">狀態</div><div class="stats">${st}</div>${sickCharHTML()}<p class="note cp-desc">${desc}</p></div>
@@ -96,7 +96,7 @@ function charPanel() {
 <p class="note">本事是做出來的：做什麼，什麼就會長。</p>` };
     },
     key(c) {
-      const G = profTabs(), t = G.findIndex(g => g.id === this.tab), n = c === 'ArrowRight' || c === 'KeyD' ? 1 : c === 'ArrowLeft' || c === 'KeyA' ? -1 : 0;
+      const G = profTabs().concat(GUILD_TAB), t = G.findIndex(g => g.id === this.tab), n = c === 'ArrowRight' || c === 'KeyD' ? 1 : c === 'ArrowLeft' || c === 'KeyA' ? -1 : 0;
       if (!n) return false; this.tab = G[(t + n + G.length) % G.length].id; renderPanel(); return true;
     },
     on: { tab(k) { this.tab = k; }, attr(k) { this.attr = k; }, mbar(k) { barToggle(k); UI.refresh(); }, sit() { closePanel(); sitQi(); } } });

@@ -168,7 +168,7 @@ function sickDrink() {
 }
 
 /* ---------- 看診（藥鋪；店主在、營業中） ---------- */
-const sickFee = () => sickList().reduce((a, c) => a + (c.sev === 'severe' ? SKD.DIAG.severe : SKD.DIAG.light), 0);
+const sickFee = () => Math.round(sickList().reduce((a, c) => a + (c.sev === 'severe' ? SKD.DIAG.severe : SKD.DIAG.light), 0) * guildDiag());   // 懸壺社社徒以上半價（guild.js）
 const sickDiagNote = () => sickList().length ? sickFee() + ' 兩' : P.sick && P.sick.wound ? '處理傷口・不收錢' : '沒病';
 function sickDiag(e) {
   const why = canTrade(e); if (why) return log(why, 'bad');

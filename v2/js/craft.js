@@ -55,6 +55,7 @@ function craftStation(c) {
     st.name = SHOPS[c.place].n + ST_WORD[c.sk];
     st.why = !isOpen(c.place) ? (X.shut || closedLine(c.place)) : !keeperHere(c.place) ? `${NPCS.find(d => d.shop === c.place).n}不在，借不了` : '';
   }
+  guildStation(c, st);   // 皮架要皮匠行皮匠；爐匠、老師傅免借用費（guild.js）
   return st;
 }
 const craftMethods = (c) => { const st = craftStation(c); return CK[c.sk].methodOrder.filter(m => !(NO_METHOD[c.sk] || []).includes(m) && (!st.methods || st.methods.includes(m))); };
@@ -104,12 +105,11 @@ function craftMisses(sk, R, res, input, picked) {
 const craftOut = (sk, R) => R.out || R.base || R.outItem || (ITEMS[R.id] ? R.id : null);
 const craftRecipes = (sk) => CK[sk].recipes.filter(R => R.grade !== 'gu' && !(sk === 'duan' && R.grade === 'mi') && ITEMS[craftOut(sk, R)]);   // 歸途符的 scroll_back 第二版還沒有物品，先不出現
 const learned = () => P.learned || (P.learned = []);
-// shortcut: 皮件的版型舊版由皮匠行升階教；第二版沒有行會，所有版型一開始就會（行會階級的限制先不擋）
-const craftKnown = (sk, R) => sk === 'pi' || !!(R.src && R.src.start) || learned().includes(R.id);
+const craftKnown = (sk, R) => !!(R.src && R.src.start) || learned().includes(R.id);   // 皮件版型由皮匠行升階時教（guild.js）
 // 舊版 learnAt：在店裡付錢學。客棧教山藥燉肉、薑湯（4 兩）；良樣舊版在渡陰關軍械坊（12 兩），第二版只有石記，改由石師傅教
 function craftTeachable(c) {
   if (c.place === 'fire' || c.place === 'pack') return [];
-  return craftRecipes(c.sk).filter(R => R.src && R.src.teach && !craftKnown(c.sk, R));
+  return craftRecipes(c.sk).filter(R => R.src && R.src.teach && !craftKnown(c.sk, R) && guildTeach(c.sk, R));   // 良樣要洪爐會匠徒（guild.js）
 }
 function craftLearn(c, rid) {
   const R = craftTeachable(c).find(x => x.id === rid); if (!R) return false;
@@ -174,7 +174,7 @@ function craftPlan(c) {
   const out = R ? craftOut(c.sk, R) : res.count ? freeOut(c.sk, res) : null;
   const M = T.methods[c.method] || {}, hours = M.hours != null ? M.hours : N.hours, fat = M.fat != null ? M.fat : N.fat;
   // 煉壞（舊版）：(件數 − ruinBase) × ruinPer − 熟練 × ruinLv；照圖譜減半；油淬火減半
-  const pRuin = Math.max(0, (res.count - N.ruinBase) * N.ruinPer - profLv(T.prof) * N.ruinLv) * (R ? 0.5 : 1) * ((T.leads[c.lead] || {}).ruinMul || 1);
+  const pRuin = Math.max(0, (res.count - N.ruinBase) * N.ruinPer - profLv(T.prof) * N.ruinLv) * (R ? 0.5 : 1) * ((T.leads[c.lead] || {}).ruinMul || 1) * guildRuin(c);
   // 煉壞的成品：照圖譜 → 同主性的無名成品；自由配 → 藥渣；烹食 → 雜燴；打造 → 打廢（舊版是數值少三成，第二版成品沒有數值欄位）
   const bad = T.pickRecipe ? null : c.sk === 'peng' ? 'cf_food' : c.sk === 'fu' ? 'fu_fei' : R ? freeOut('yao', { main: R.main }) : 'dregs';
   // 一次幾份：打造看 yield、製符看 n；製符 25 起一爐多 1 張（舊版 moreLv）
@@ -200,7 +200,7 @@ function craftMake(c) {
   if (S.over) return false;
   const ok = rnd() < pl.pOk, out = ok ? pl.out : pl.bad, n = pl.n * (dbl ? 2 : 1);
   if (pl.learn) learned().push(pl.learn.id);
-  if (out) addItem(out, n);
+  if (out) { addItem(out, n); guildMade(out, n); }
   gainProf(T.prof, pl.learn ? N.xp.learn : N.xp.brew);
   if (pl.learn) log(T.S.learn.replace('{name}', pl.learn.name), 'good');
   if (!ok) log(T.S.ruin + (out ? `只做成了${ITEMS[out].n}。` : '材料打廢了。'), 'bad');

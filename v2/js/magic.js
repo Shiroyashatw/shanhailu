@@ -257,16 +257,19 @@ function readScroll(idx) {
   } else return log(`${ITEMS[it.id].n}上的字看不清楚。`);
   UI.refresh();
 }
-// 啞伯教祝：價錢照舊版各術的師承（祝火 20、止血祝 20、掌燈祝 15），門檻照術的 lv。舊版的行會身分條件第二版沒有，先不擋
-const ZHU_TEACH = ['zhuhuo', 'zhangdeng', 'zhixue'].map(id => [id, SP[id].src.find(s => s.teach).cost]);
-function teachWhy(id, cost) {
-  const sp = SP[id];
+// 教祝：照舊版各術的師承——祝火是窯幫（老礦工，把頭以上）、止血祝是懸壺社（白朮大夫，社徒以上）、掌燈祝舊版是義莊，第二版由啞伯教。
+// 價錢（20、20、15）照舊版，門檻照術的 lv 與師承的 rank
+const ZHU_TEACH = { np_yabo: ['zhangdeng'], np_miner: ['zhuhuo'], np_baizhu: ['zhixue'] };
+const zhuSrc = (id) => SP[id].src.find(s => s.teach);
+function teachWhy(id) {
+  const sp = SP[id], cost = zhuSrc(id).cost, r = zhuSrc(id).rank;
   if (knows(id)) return '已經會了';
+  if (r && guildRank(r[0]) < r[1]) return `要${GUILD[r[0]].n}${guildRankName(r[0], r[1])}以上才教`;
   if (profLv('zhufa') < (sp.lv || 0)) return mtx(MGS.learnLack.prof, { p: PROF.zhufa.name, n: sp.lv });
   if (P.gold < cost) return MGS.learnLack.silver;
   return '';
 }
 function teachZhu(id) {
-  const r = ZHU_TEACH.find(x => x[0] === id), why = teachWhy(id, r[1]); if (why) return why;
-  P.gold -= r[1]; learnSpell(id); UI.refresh(); return '';
+  const why = teachWhy(id); if (why) return why;
+  P.gold -= zhuSrc(id).cost; learnSpell(id); UI.refresh(); return '';
 }

@@ -42,15 +42,20 @@ function magicTabHTML() {
   return `${sit}<div class="sec" style="margin-top:6px">會的術與技能</div>${sp.concat(sk).join('')}`;
 }
 
-/* ---------- 啞伯教祝（對話面板「學祝」） ---------- */
+/* ---------- 教祝（對話面板「學祝」）：啞伯教掌燈祝、老礦工教祝火、白朮大夫教止血祝（magic.js ZHU_TEACH） ---------- */
+const ZHU_SAY = {
+  np_yabo: ['（啞伯不說話，拿炭條在供桌的木板上寫：）\n「祝，是對窯神說的話。氣從心裡來，唸得誠，火就肯出來。」', '（啞伯一筆一筆寫給你看，你照著唸了幾遍。）'],
+  np_miner: ['「窯裡的火是求來的。窯幫的人，進坑前都要唸那幾句。」', '（老礦工壓低嗓子唸了三遍，要你跟著唸。）'],
+  np_baizhu: ['「止血的祝是社裡傳下來的，手到之前，話先到。」', '（白朮大夫按著你的手腕，教你一句一句唸。）']
+};
 function zhuTeachPanel(e) {
+  const ids = ZHU_TEACH[e.def], [hi, done] = ZHU_SAY[e.def];
   openPanel({ live: 1, e, msg: '',
     render() {
-      const o = ZHU_TEACH.map(([id, cost]) => { const why = teachWhy(id, cost); return optHTML({ act: 'learn', arg: id, label: '學' + SP[id].name, extra: `${cost} 兩${why ? '・' + why : ''}`, dis: !!why }); }).join('');
-      const say = this.msg || '（啞伯不說話，拿炭條在供桌的木板上寫：）\n「祝，是對窯神說的話。氣從心裡來，唸得誠，火就肯出來。」';
-      return { title: whoHTML(e), body: `<p class="say">${esc(say)}</p><p class="note">${ZHU_TEACH.map(([id]) => `${SP[id].name}：${SP[id].desc}`).join('<br>')}</p><div class="opts">${o}${optHTML({ act: 'back', label: '回去' })}</div>` };
+      const o = ids.map(id => { const why = teachWhy(id); return optHTML({ act: 'learn', arg: id, label: '學' + SP[id].name, extra: `${zhuSrc(id).cost} 兩${why ? '・' + why : ''}`, dis: !!why }); }).join('');
+      return { title: whoHTML(e), body: `<p class="say">${esc(this.msg || hi)}</p><p class="note">${ids.map(id => `${SP[id].name}：${SP[id].desc}`).join('<br>')}</p><div class="opts">${o}${optHTML({ act: 'back', label: '回去' })}</div>` };
     },
-    on: { learn(id) { const why = teachZhu(id); this.msg = why || `（啞伯一筆一筆寫給你看，你照著唸了幾遍。）\n學會了〈${SP[id].name}〉。`; }, back() { interactPanel(e); } } });
+    on: { learn(id) { const why = teachZhu(id); this.msg = why || `${done}\n學會了〈${SP[id].name}〉。`; }, back() { interactPanel(e); } } });
 }
 
 /* ---------- 吟唱自己往前走：每 0.38 秒一小段，開著面板時停 ---------- */

@@ -22,7 +22,8 @@ const path = require('path');
     // 1. 氣：沒學術沒有氣條；學會第一個祝，上限 = 10 + 心志 + 悟性 + floor(祝法÷5)（+ 骨符 4），滿的
     ok(!qiOn() && P.qi === 0, '開局不該有氣');
     refreshHUD(); ok($('b-qi').hidden, '沒學術時氣條該藏起來');
-    P.gold = 200; ok(teachZhu('zhuhuo') === '' && knows('zhuhuo') && P.gold === 180, '向啞伯學祝火（20 兩）失敗');
+    P.gold = 200; ok(teachZhu('zhuhuo') !== '' && !knows('zhuhuo'), '沒入窯幫不該學到祝火（V2-Y：祝火由窯幫把頭以上學）');
+    gd('yaobang').rank = 1; ok(teachZhu('zhuhuo') === '' && knows('zhuhuo') && P.gold === 180, '窯幫把頭向老礦工學祝火（20 兩）失敗');
     ok(teachZhu('zhixue') !== '' && !knows('zhixue'), '祝法 0 不該學得到止血祝（門檻 10）');
     out.max = maxQi(); ok(out.max === 30 && P.qi === 30, '氣上限應為 30 ' + out.max + ' ' + P.qi);
     refreshHUD(); ok(!$('b-qi').hidden && $('b-qi').textContent.includes('30/30'), '狀態卡氣條不對');

@@ -62,7 +62,7 @@ const path = require('path');
     // 面板：開得起來，鍵盤可選
     invPanel(); dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowDown' }));
     ok(panelEl.querySelectorAll('.slot').length === 10 && panelEl.querySelector('.it.sel') && panelEl.querySelector('.detail .opt'), '行囊面板不完整');
-    closePanel(); charPanel(); ok(panelEl.querySelectorAll('.attr').length === 7 && panelEl.querySelectorAll('.tabs .tab').length === 4, '角色面板不完整');
+    closePanel(); charPanel(); ok(panelEl.querySelectorAll('.attr').length === 7 && panelEl.querySelectorAll('.tabs .tab').length === 5, '角色面板不完整');
     closePanel();
     return { out, fail };
   });
