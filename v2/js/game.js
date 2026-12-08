@@ -59,6 +59,7 @@ function removeItem(idx, n) { const it = P.inv[idx]; if (!it) return; it.n -= n;
 function takeItems(id, n) { for (const pass of [0, 1]) for (let i = P.inv.length - 1; i >= 0 && n > 0; i--) { const it = P.inv[i]; if (it.id !== id || !!it.st !== !!pass) continue; const t = Math.min(n, it.n); n -= t; removeItem(i, t); } }
 function useItem(idx) {
   const it = P.inv[idx]; if (!it) return; const I = ITEMS[it.id];
+  if (I.fu) return useFu(idx);   // 定魄符、護身符（combat.js）
   if (I.slot) { if (eqCount(it.id) >= countItem(it.id)) unequip(EQ_SLOTS.find(s => P.eq[s] === it.id)); else equip(it.id); UI.refresh(); return; }
   if (!(I.sat || I.heal || I.fat || I.buff)) return log(`${I.n}現在用不上。`);
   // 舊版 useItem：金創藥水加煉藥熟練、烤肉乾糧加烹食熟練
@@ -68,7 +69,7 @@ function useItem(idx) {
   if (food) { P.sat = Math.min(100, P.sat + food); fx.push('飽食 +' + food); }
   if (I.buff === 'shadow') { P.shadow = 90; log('你喝下影行藥水，腳步聲消失了。', 'crime'); }
   else log(`${I.t === 'food' ? '吃下' : '服下'}${I.n}，${fx.join('、')}。`, 'good');
-  removeItem(idx, 1); endTurn();
+  removeItem(idx, 1); passTime(2, { w: actW('item') });
 }
 function dropItem(idx) { const it = P.inv[idx]; if (!it) return; S.gitems.push({ x: P.x, y: P.y, id: it.id, n: it.n, z: -1, st: it.st || 0 }); log(`你放下了${ITEMS[it.id].n}。`); removeItem(idx, it.n); UI.refresh(); }
 
@@ -161,21 +162,20 @@ function statOf(u) { return { atk: 2 + u.lvl, def: Math.floor(u.lvl / 3), acc: u
 function attack(a, d) {
   const an = a === P ? '你' : eName(a), dn = d === P ? '你' : eName(d), lv = (a === P ? d : a).lvl;
   UI.bump(a, d.x - a.x, d.y - a.y);
+  if (a === P) { const dmg = strike(d, { mult: 1, label: '普攻' }); P.next = 1; return dmg; }   // 玩家出手照舊版 strike（combat.js）
   const asleep = d !== P && d.st === 's';
-  // 玩家出手看舊版 hitChance、挨打看 dodgeChance；旁人之間照原本的命中算法
-  const hit = asleep ? 1 : a === P ? hitChance() : d === P ? 1 - dodgeChance() : clamp(80 + (statOf(a).acc - statOf(d).eva) * 4, 25, 96) / 100;
+  // 挨打看 dodgeChance；旁人之間照原本的命中算法
+  const hit = asleep ? 1 : d === P ? 1 - dodgeChance() : clamp(80 + (statOf(a).acc - statOf(d).eva) * 4, 25, 96) / 100;
   if (d === P) gainProf('shan', 2, lv);
-  if (rnd() >= hit) { UI.float(d.x, d.y, '閃開', '#cfd8dc'); if (a === P) gainProf(weaponType(), 1, lv); if (a === P || d === P) log(`${an}的攻擊被${dn}躲開了。`); return 0; }
+  if (rnd() >= hit) { UI.float(d.x, d.y, '閃開', '#cfd8dc'); if (d === P) log(`${an}的攻擊被${dn}躲開了。`); return 0; }
   const crit = rnd() < .08; let dmg;
-  if (a === P) { const [lo, hi] = weaponDmg(); dmg = ri(lo, hi) * (crit ? 1.6 : 1) - statOf(d).def / 2; }   // 舊版 strike：減敵方護甲一半
-  else if (a.k === 'mon') { const m = FOE[a.mon]; dmg = ri(m.dmg[0], m.dmg[1]) * (crit ? 1.8 : 1); dmg = d === P ? dmg * hurtMult() : dmg - statOf(d).def; }
+  if (a.k === 'mon') { const m = FOE[a.mon]; dmg = ri(m.dmg[0], m.dmg[1]) * (crit ? 1.8 : 1); dmg = d === P ? dmg * hurtMult() : dmg - statOf(d).def; }
   else { dmg = statOf(a).atk * (.6 + rnd() * .6) * (crit ? 1.8 : 1); dmg = d === P ? dmg * HURT_SCALE * hurtMult() : dmg - statOf(d).def; }
   dmg = Math.max(1, Math.round(dmg)); if (asleep) dmg *= 2;
   d.hp -= dmg; UI.float(d.x, d.y, '-' + dmg, d === P ? '#ff7a6b' : '#fff1b0'); UI.flash(d);
-  if (a === P) gainProf(weaponType(), 3, lv);
   if (d === P) { gainHurt(lv); UI.stopAuto(); }
   if (a === P || d === P || a.follow || d.follow) log(`${an}${asleep ? '偷襲' : crit ? '重擊' : '擊中'}了${dn},造成 ${dmg} 點傷害。`, d === P ? 'bad' : '');
-  if (d.hp <= 0) { if (d === P) playerDie(an); else if (a === P && downable(d)) { /* 打倒：playerAttack 接著開「打倒之後」 */ } else { if (a === P) gainProf(weaponType(), 4, lv); killEnt(d, a); } }
+  if (d.hp <= 0) { if (d === P) playerDie(an); else killEnt(d, a); }
   return dmg;
 }
 function killEnt(e, by) {
@@ -201,11 +201,7 @@ function provoke(e) {
 }
 function playerAttack(e) {
   if (isKid(e)) return log(HS.kid);   // 舊版 canTarget：孩童不能下手
-  const hostile = isHostile(e);
-  attack(P, e);
-  if (!e.dead && !hostile) provoke(e);
-  else if (!e.dead && e.k !== 'mon') e.anger = Math.max(e.anger || 0, 40);
-  if (!e.dead && e.hp <= 0) knockDown(e, 'fight', 1);
+  UI.bump(P, e.x - P.x, e.y - P.y); hitOn(e, { mult: 1, label: '普攻' }); P.next = 1;   // 惹到人、打倒的後續在 hitOn（combat.js）
 }
 function playerDie(cause) { P.hp = 0; S.over = { cause, wanted: P.wanted, day: day() }; UI.stopAuto(); log(`你被${cause}擊倒了……`, 'bad'); UI.death(); }
 function calmTown() { for (const e of S.ents) { if (e.k !== 'mon' && (e.st === 'h' || e.st === 'f')) { e.st = 'n'; e.anger = 0; } e._path = null; } }
@@ -219,7 +215,7 @@ function revive() {
   const o = S.over; S.over = null; const next8 = (Math.floor((S.t - 480) / 1440) + 1) * 1440 + 480;
   if (o && o.wanted) { P.hp = maxHp(); P.sat = Math.max(P.sat, 45); log('你在鎮衙的牢房裡醒來。', 'sys'); return lawArrest({}); }   // 身上有案：被抬進牢裡
   const lost = Math.floor(P.gold / 2); P.gold -= lost; calmTown(); P.x = TEMPLE_POS[0]; P.y = TEMPLE_POS[1]; log(`你在${regionName(P.x, P.y)}醒來。${NPCS.find(d => d.priest).n}救了你,並「代為保管」了 ${lost} 兩銀子。`, 'sys');
-  P.hp = maxHp(); P.sat = Math.max(P.sat, 45); P._away = 1;
+  P.hp = maxHp(); P.sat = Math.max(P.sat, 45); P.bleed = P.poison = 0; P.shield = null; P._away = 1;
   while (S.t < next8) { S.t += 2; for (const e of S.ents) if (!e.dead) npcTurn(e); if (S.t % 1440 === 360) dawn(); }
   P._away = 0; for (const e of S.ents) if (e.k === 'mon' && !e.dead) { e.x = e.hx; e.y = e.hy; e.aw = e.ret = 0; e._path = null; }
   unstick(); save(); UI.refresh();
@@ -369,7 +365,7 @@ function tryMove(dx, dy, atk) {
   const lt = loadTier(); if (lt) gainProf('fuz', (lt === 1 ? 4 : 6) * STEP_H);   // 舊版：背重趕路每小時 4／6
   const here = S.gitems.filter(g => g.x === nx && g.y === ny);
   if (here.length) log(`地上有${here.map(g => g.id === 'gold' ? g.n + ' 兩銀子' : ITEMS[g.id].n).join('、')}${here.some(g => g.z >= 0) ? '(別人的東西)' : ''}。`);
-  endTurn(stepMins()); return true;
+  passTime(stepMins(), { w: actW('attack') }); return true;
 }
 function waitTurn() { if (S.over || S.arrest) return; endTurn(); }
 function rest() {
@@ -377,17 +373,22 @@ function rest() {
   log('你坐下來休息了一會兒。'); if (passTime(60, {})) { P.hp = Math.min(maxHp(), P.hp + 4); P.fat = Math.max(0, P.fat - 10); } UI.refresh();   // 疲累照舊版茶攤歇腳：每小時 −10
 }
 function dangerNear() { for (const e of S.ents) if (!e.dead && isHostile(e) && mdist(e, P) <= 6 && los(e.x, e.y, P.x, P.y)) return true; return false; }
-function endTurn(mins) { passTime(mins || 2, {}); }
+function endTurn(mins) { passTime(mins || 2, mins > 2 ? {} : { w: actW('attack') }); }
+// o.w：你這一手的後搖（combat.js）。這一手花的刻數 = w ÷ 你的有效速度，平均攤在這幾步；沒給 w（休息、睡覺、做事）每步 10 刻。
+// 野外敵人照刻數跑行動條（foeTicks）；鎮民、差役、牲畜照舊每步動一次
 function passTime(mins, o) {
   o = o || {}; const steps = Math.max(1, Math.round(mins / 2)); let ok = true;
+  const tk = o.w ? o.w / vOf(playerSpeed()) / steps : ATB.BEAT;
+  handStart(o, steps);
   for (let i = 0; i < steps; i++) {
     S.t += 2; tickPlayer(o);
-    const es = S.ents; for (let j = 0; j < es.length; j++) { const e = es[j]; if (!e.dead) npcTurn(e); if (S.over) break; }
+    const es = S.ents; for (let j = 0; j < es.length; j++) { const e = es[j]; if (!e.dead) { if (e.k === 'mon') foeTicks(e, tk); else npcTurn(e); } if (S.over) break; }
+    beatTicks(tk);
     folkTick(); lawTick();
     if (S.t % 1440 === 360) dawn();
     if (S.t % 1440 === 1260 && !o.safe) log('夜幕降臨,家家戶戶鎖上了門。', 'sys');
     if (S.over || S.arrest) { ok = false; break; }
-    if (steps > 1 && !o.safe && dangerNear()) { log('有危險靠近,你停了下來。', 'bad'); ok = false; break; }
+    if (steps > 1 && !o.safe && !o.w && dangerNear()) { log('有危險靠近,你停了下來。', 'bad'); ok = false; break; }
   }
   if (!S.over) trespassCheck();
   S.turn = (S.turn || 0) + 1; if (S.turn % 20 === 0) save();

@@ -1,0 +1,84 @@
+'use strict';
+/* 下方技能欄、瞄準、技能說明浮層、窯神廟請符。規則在 combat.js，這裡只畫和接輸入。 */
+let AIM = null;   // 瞄準中：{ i: 技能欄第幾格, cands: 可選的敵人 }
+const ICOURL = new Map();
+function icoURL(ic) {   // 舊版 SHL_ICONS 的圖（招式、防禦、待機）
+  if (!ICOURL.has(ic)) { const raw = SHL_ICONS.raw(ic), [c, g] = mkc(raw.size, raw.size); PX(g, raw.rows, raw.palette, 0, 0); ICOURL.set(ic, c.toDataURL()); }
+  return ICOURL.get(ic);
+}
+const skTip = $('sktip');
+
+/* ---------- 每一格 ---------- */
+function slotView(s) {
+  if (s.k === 'tech') {
+    const T = TECH[s.id], ok = profLv(T.prof) >= T.lv, cd = (P.cds || {})[T.id] || 0;
+    return { url: icoURL(T.id), name: T.name, lock: ok ? '' : T.lv, cd,
+      tip: `<b>${T.name}</b>　<small>${PROF[T.prof].name}${ok ? '' : ` ${T.lv} 才會`}</small>\n${T.desc}\n<small>疲累 +${T.cost}・冷卻 ${T.cd} 手・後搖 ${actW(T.id)}${cd ? `・還要 ${cd} 手` : ''}</small>` };
+  }
+  const I = ITEMS[s.id], n = countItem(s.id);
+  return { url: itemIconURL(s.id), name: I.n, n, tip: `<b>${I.n}</b>　<small>${TYPE_NAME[I.t] || ''}・身上 ${n}</small>\n${I.desc || itemInfo(I)}\n<small>後搖 ${actW('item')}${I.fu === 'dingpo' ? '・對貼身的敵人' : ''}</small>` };
+}
+const FIXED = {
+  z: () => ({ url: hasShield() ? itemIconURL(P.eq.off) : icoURL('a_defend'), name: '防禦', tip: `<b>防禦</b>\n${hasShield() ? '舉盾：受傷大減' : '架開：受傷減半以上'}（到你下次出手前），不會流血、中毒。\n<small>後搖 ${actW('defend')}</small>` }),
+  x: () => ({ url: icoURL('a_wait'), name: '待機', tip: `<b>待機</b>\n調勻呼吸，疲累 −4。\n<small>後搖 ${actW('wait')}</small>` })
+};
+function cellHTML(v, key, i) {
+  if (!v) return `<button class="sk empty" type="button" data-i="${i}" aria-label="空格 ${key}" tabindex="-1"><kbd>${key}</kbd></button>`;
+  const cls = (v.lock ? ' lock' : '') + (v.n === 0 ? ' none' : '') + (AIM && AIM.i === i ? ' on' : '');
+  return `<button class="sk${cls}" type="button" data-i="${i}" aria-label="${v.name}（${key}）"><img src="${v.url}" alt=""><kbd>${key}</kbd>`
+    + (v.n !== undefined ? `<em>${v.n}</em>` : '') + (v.lock ? `<small>需${v.lock}</small>` : v.cd ? `<b class="cd">${v.cd}</b>` : '') + '</button>';
+}
+function renderSkillBar() {
+  if (!S) return;
+  const sl = barSlots(); let h = '';
+  for (let i = 0; i < BAR_N; i++) h += cellHTML(sl[i] && slotView(sl[i]), i + 1, i);
+  h += '<span class="sk-gap"></span>' + cellHTML(FIXED.z(), 'Z', 'z') + cellHTML(FIXED.x(), 'X', 'x');
+  $('skills').innerHTML = h;
+}
+function tipFor(i) { if (i === 'z' || i === 'x') return FIXED[i]().tip; const s = barSlots()[+i]; return s ? slotView(s).tip : ''; }
+function showSkTip(b) {
+  const t = tipFor(b.dataset.i); if (!t) return hideSkTip();
+  skTip.innerHTML = t; skTip.style.display = 'block';
+  const r = app.getBoundingClientRect(), br = b.getBoundingClientRect();
+  const x = clamp(br.left + br.width / 2 - r.left - skTip.offsetWidth / 2, 8, r.width - skTip.offsetWidth - 8);
+  skTip.style.left = x + 'px'; skTip.style.top = (br.top - r.top - skTip.offsetHeight - 8) + 'px';
+}
+function hideSkTip() { skTip.style.display = 'none'; }
+
+/* ---------- 按下 ---------- */
+function skillPress(i) {
+  if (!canAct()) return; lastAct = performance.now(); auto = null; hideSkTip();
+  if (AIM) { const same = AIM.i === i; AIM = null; if (same) { refreshHUD(); return; } }
+  if (i === 'z') return defendTurn();
+  if (i === 'x') return idleTurn();
+  if (useSlot(i) === 'aim') { AIM = { i, cands: foesInReach() }; log('選一個目標：按方向鍵或點敵人，Esc 取消。'); refreshHUD(); }
+}
+function aimPick(e) { const i = AIM.i; AIM = null; useSlot(i, e); refreshHUD(); }
+// 方向鍵：挑那個方向上最近的
+function aimDir(d) {
+  let best = null, bs = 1e9;
+  for (const e of AIM.cands) { const dx = e.x - P.x, dy = e.y - P.y, pr = dx * d[0] + dy * d[1], s = Math.abs(dx * d[1] - dy * d[0]) - pr; if (pr > 0 && s < bs) { bs = s; best = e; } }
+  if (best) aimPick(best);
+}
+function aimCancel() { AIM = null; log('收手。'); refreshHUD(); }
+// 按 F：拿弓弩射最近的敵人，否則切換動武
+function fKey() { if (isBow()) { if (canAct()) { lastAct = performance.now(); shootNearest(); } } else action('stance'); }
+
+const skEl = $('skills'); let lpT = 0, lpDone = false;
+skEl.addEventListener('click', (ev) => { const b = ev.target.closest('.sk'); if (!b || b.classList.contains('empty')) return; b.blur(); if (lpDone) { lpDone = false; return; } const i = b.dataset.i; skillPress(i === 'z' || i === 'x' ? i : +i); });
+skEl.addEventListener('mouseover', (ev) => { const b = ev.target.closest('.sk'); if (b && !b.classList.contains('empty')) showSkTip(b); });
+skEl.addEventListener('mouseleave', hideSkTip);
+// 手機：長按出說明，放開後不算點
+skEl.addEventListener('pointerdown', (ev) => { if (ev.pointerType === 'mouse') return; const b = ev.target.closest('.sk'); if (!b || b.classList.contains('empty')) return; lpDone = false; clearTimeout(lpT); lpT = setTimeout(() => { lpDone = true; showSkTip(b); }, 450); });
+for (const t of ['pointerup', 'pointercancel']) skEl.addEventListener(t, (ev) => { if (ev.pointerType === 'mouse') return; clearTimeout(lpT); if (lpDone) setTimeout(hideSkTip, 1600); });
+skEl.addEventListener('contextmenu', (ev) => ev.preventDefault());
+
+/* ---------- 窯神廟請符（舊版 craft_fu.js SHOP） ---------- */
+function fuShopPanel(e) {
+  openPanel({ live: 1, e, msg: '',
+    render() {
+      const o = FU_SHOP.map(([id, p]) => { const left = fuLeft(id); return optHTML({ act: 'buy', arg: id, label: '請一張' + ITEMS[id].n, extra: `${p} 兩・今天還有 ${left} 張・身上 ${countItem(id)}`, dis: left <= 0 || P.gold < p }); }).join('');
+      return { title: whoHTML(e), body: `<p class="say">${esc(this.msg || '「符是窯神的意思，心誠才靈。」')}</p><p class="note">${FU_SHOP.map(([id]) => ITEMS[id].n + '：' + ITEMS[id].desc).join('<br>')}</p><div class="opts">${o}${optHTML({ act: 'back', label: '回去' })}</div>` };
+    },
+    on: { buy(id) { this.msg = buyFu(id) || `你請了一張${ITEMS[id].n}。`; }, back() { interactPanel(e); } } });
+}

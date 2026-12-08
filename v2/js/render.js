@@ -132,7 +132,34 @@ function drawEnt(e, p, now) {
   if (e.follow) R(vg, '#8fd07f', sx + 7, dy - 4, 2, 2);
   else if (e.k !== 'mon' && e.st === 'h') { R(vg, '#ff5a4a', sx + 7, dy - 7, 2, 4); R(vg, '#ff5a4a', sx + 7, dy - 2, 2, 1); }
   else if (e.st === 'f') R(vg, '#f2b441', sx + 7, dy - 4, 2, 2);
+  if (e.k === 'mon') { foeMarks(e, sx, dy, now); return; }
   if (e.hp < e.mhp && e.st !== 's') { R(vg, '#0d141a', sx + 2, sy + 17, 12, 2); R(vg, e.hp / e.mhp > .4 ? '#8fd07f' : '#ee6a5c', sx + 2, sy + 17, Math.max(1, Math.round(12 * e.hp / e.mhp)), 2); }
+}
+// 野外敵人頭上（V2-K）：受傷的生命條、下一手的意圖圖示、失衡的星星。圖示 5×5，外圈描深色
+const MARK = {
+  atk: [['.#.#.', '.#.#.', '#.#.#', '#.#.#', '.#.#.'], '#efe6cf'],
+  heavy: [['.##..', '.##..', '.##..', '.....', '.##..'], '#ff4a3a'],
+  charge: [['.##..', '.##..', '.##..', '.....', '.##..'], '#f2b441'],
+  bleed: [['..#..', '.###.', '#####', '#####', '.###.'], '#e0443a'],
+  drain: [['..#..', '.###.', '#####', '#####', '.###.'], '#b05ad0'],
+  poison: [['..#..', '.###.', '#####', '#####', '.###.'], '#7fd04a'],
+  corrupt: [['#...#', '.#.#.', '..#..', '.#.#.', '#...#'], '#e07ab0'],
+  guard: [['#####', '#####', '#####', '.###.', '..#..'], '#9fc3e8']
+};
+function mark5(rows, col, x, y) {
+  for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) rows.forEach((r, j) => { for (let i = 0; i < 5; i++) if (r[i] === '#') R(vg, '#0d141a', x + i + ox, y + j + oy, 1, 1); });
+  rows.forEach((r, j) => { for (let i = 0; i < 5; i++) if (r[i] === '#') R(vg, col, x + i, y + j, 1, 1); });
+}
+function foeMarks(e, sx, dy, now) {
+  const hurt = e.hp < e.mhp, by = dy - 3;
+  if (hurt) { R(vg, '#0d141a', sx + 1, by - 1, 14, 4); R(vg, '#3a2226', sx + 2, by, 12, 2); R(vg, e.hp / e.mhp > .4 ? '#8fd07f' : '#ee6a5c', sx + 2, by, Math.max(1, Math.round(12 * e.hp / e.mhp)), 2); }
+  const iy = (hurt ? by : dy) - 7;
+  if (e.sb) {   // 失衡：三顆星繞頭轉
+    for (let i = 0; i < 3; i++) { const a = now / 260 + i * 2.09, x = Math.round(sx + 8 + Math.cos(a) * 6), y = Math.round(iy + 3 + Math.sin(a) * 2); R(vg, '#0d141a', x - 1, y - 1, 3, 3); R(vg, '#f6dc6a', x, y, 1, 1); R(vg, '#fff6b0', x, y - 1, 1, 1); }
+    return;
+  }
+  const k = foeIntent(e), m = MARK[k]; if (!m) return;
+  mark5(m[0], k === 'heavy' && ((now / 220) | 0) % 2 ? '#ffd2c4' : m[1], sx + 6, iy);   // 蓄力後的重擊：驚嘆號紅白閃
 }
 function nightAlpha() { const h = (S.t % 1440) / 60; if (h >= 21 || h < 4.5) return .68; if (h >= 19) return (h - 19) / 2 * .68; if (h < 6.5) return (6.5 - h) / 2 * .68; return 0; }
 function lighting(now, pp) {
@@ -238,6 +265,10 @@ function draw(now) {
   lighting(now, pp);
   wxParticles(now, na, wx);
   nightLife(now, hh, na, wx);
+  if (AIM) for (const e of AIM.cands) if (!e.dead) {   // 瞄準：可選的敵人描邊（深框＋閃的金框）
+    const p = rpos(e, now), x = Math.round(p[0] * 16 - camx), y = Math.round(p[1] * 16 - camy) - 4;
+    vg.strokeStyle = '#0d141a'; vg.strokeRect(x - .5, y - .5, 17, 20); vg.strokeStyle = ((now / 260) | 0) % 2 ? '#f2b441' : '#fff1b0'; vg.strokeRect(x + .5, y + .5, 15, 18);
+  }
   if (hover && !PANEL) { vg.strokeStyle = 'rgba(255,255,255,.6)'; vg.strokeRect(hover[0] * 16 - camx + .5, hover[1] * 16 - camy + .5, 15, 15); }
   ctx.imageSmoothingEnabled = false; ctx.drawImage(view, 0, 0, VW * zoom, VH * zoom);
   drawFloats(now);

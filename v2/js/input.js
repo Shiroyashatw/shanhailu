@@ -25,8 +25,15 @@ addEventListener('keydown', (ev) => {
     else if (/^(Digit|Numpad)[1-9]$/.test(c)) { const b = panelEl.querySelectorAll('.opt')[+c.slice(-1) - 1]; if (b && !b.disabled) b.click(); ev.preventDefault(); }
     return;
   }
+  if (AIM) {   // 瞄準中（panel_bar.js）：方向鍵選、Esc 取消
+    if (KEYDIR[c]) { ev.preventDefault(); if (!ev.repeat) aimDir(KEYDIR[c]); return; }
+    if (c === 'Escape') { ev.preventDefault(); aimCancel(); return; }
+  }
+  const sk = /^(Digit|Numpad)[1-8]$/.test(c) ? +c.slice(-1) - 1 : c === 'KeyZ' ? 'z' : c === 'KeyX' ? 'x' : null;
+  if (sk !== null) { ev.preventDefault(); if (!ev.repeat) skillPress(sk); return; }
+  if (c === 'KeyF') { ev.preventDefault(); fKey(); return; }
   if (KEYDIR[c]) { ev.preventDefault(); held = KEYDIR[c]; heldAtk = ev.shiftKey; heldCode = c; if (!ev.repeat && canAct() && !playerBusy(performance.now())) doMove(held, heldAtk); return; }
-  const map = { Space: 'wait', Period: 'wait', KeyZ: 'wait', Numpad5: 'wait', KeyG: 'pick', Comma: 'pick', KeyI: 'inv', KeyB: 'inv', KeyC: 'char', KeyR: 'rest', KeyF: 'stance', KeyH: 'help', Slash: 'help' };
+  const map = { Space: 'wait', Period: 'wait', Numpad5: 'wait', KeyG: 'pick', Comma: 'pick', KeyI: 'inv', KeyB: 'inv', KeyC: 'char', KeyR: 'rest', KeyH: 'help', Slash: 'help' };
   if (map[c]) { ev.preventDefault(); action(map[c]); }
   else if (c === 'KeyL') { logEl.classList.toggle('open'); UI.log(); }
   else if (c === 'Equal' || c === 'NumpadAdd') zoomBy(1); else if (c === 'Minus' || c === 'NumpadSubtract') zoomBy(-1);
@@ -36,6 +43,8 @@ addEventListener('blur', () => { held = null; });
 function tileAt(ev) { const r = cv.getBoundingClientRect(), px = (ev.clientX - r.left) * dpr / zoom + camx, py = (ev.clientY - r.top) * dpr / zoom + camy, tx = Math.floor(px / 16), ty = Math.floor(py / 16); return inb(tx, ty) ? [tx, ty] : null; }
 cv.addEventListener('pointerdown', (ev) => {
   if (!canAct() || ev.button > 0) return; const t = tileAt(ev); if (!t) return; const [tx, ty] = t, d = Math.abs(tx - P.x) + Math.abs(ty - P.y);
+  if (AIM) { const e = AIM.cands.find(x => x.x === tx && x.y === ty && !x.dead); if (e) aimPick(e); return; }   // 瞄準中：點敵人確定
+  if (isBow() && d > 1) { const e = foesInReach().find(x => x.x === tx && x.y === ty); if (e) { lastAct = performance.now(); auto = null; playerShoot(e); return; } }   // 弓弩：點敵人就射
   if (d === 0) { pickup(); return; }
   if (d === 1) { if (!playerBusy(performance.now())) doMove([tx - P.x, ty - P.y], ev.shiftKey); return; }
   const path = findPath(null, P.x, P.y, tx, ty, 6000);

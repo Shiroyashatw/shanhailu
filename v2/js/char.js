@@ -118,7 +118,7 @@ function armorVal() {
   }
   return Math.round(a);
 }
-function hitChance() { return clamp(0.86 + profLv(weaponType()) * 0.0015 + (attrVal('shen') - 10) * 0.005 - (P.fat >= 80 ? 0.15 : 0) - (P.sat < 20 ? 0.05 : 0), 0.3, 0.98); }
+function hitChance() { return clamp(0.86 + profLv(weaponType()) * 0.0015 + (attrVal('shen') - 10) * 0.005 - (P.fat >= 80 ? 0.15 : 0) - (P.sat < 20 ? 0.05 : 0) + (coldFx().hit || 0), 0.3, 0.98); }   // 寒顫 −10%、凍僵 −15%（coldFx 在 combat.js）
 function dodgeChance() { return clamp(0.1 + profLv('shan') * 0.002 + (attrVal('shen') - 10) * 0.01, 0.02, 0.45); }
 // 受擊減傷（舊版 enemyAct）：護甲 ar 減 ar/(ar+30)，空手領悟「卸力」再 −15%
 function hurtMult() { const ar = armorVal(); return (1 - ar / (ar + 30)) * (!P.eq.main && perk('quan', 25) ? 0.85 : 1); }

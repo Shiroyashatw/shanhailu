@@ -14,7 +14,8 @@ const bar = (f, c) => `<i class="pb"><b style="width:${clamp(f * 100, 0, 100)}%$
 function itemActs(it) {
   const I = ITEMS[it.id], a = [];
   if (I.slot && slotFor(it.id)) a.push(eqCount(it.id) >= countItem(it.id) ? ['uneq', '卸下'] : ['equip', '裝備']);
-  if (I.t === 'food') a.push(['use', '吃']); else if (I.t === 'potion' || I.t === 'drug') a.push(['use', '服用']);
+  if (I.t === 'food') a.push(['use', '吃']); else if (I.t === 'potion' || I.t === 'drug') a.push(['use', '服用']); else if (I.fu) a.push(['use', '使用']);
+  if (barable(it.id)) a.push(['bar', onBar(it.id) ? '從技能欄取下' : '放上技能欄']);   // combat.js
   if (I.t !== 'quest') a.push(['drop', '丟下']);
   return a;
 }
@@ -34,7 +35,7 @@ function invPanel() {
       }).join('') || '<div class="empty">這一類沒有東西。</div>';
       let det = '<p class="note">選一樣東西看說明。</p>';
       if (si >= 0) {
-        const it = P.inv[si], I = ITEMS[it.id], src = D.ITEMS[it.id] || D.BASES[it.id] || {};
+        const it = P.inv[si], I = ITEMS[it.id], src = D.ITEMS[it.id] || D.BASES[it.id] || I;
         const cat = (I.wtype ? D.WTYPE_NAMES[I.wtype] : D.SLOT_NAMES[I.slot] || TYPE_NAME[I.t]) + (I.ac ? '・' + PROF[I.ac === 'light' ? 'qing' : 'zhong'].name : '') + (I.two ? '・雙手' : '');
         const fx = [itemInfo(I)].concat(I.req ? Object.keys(I.req).map(a => `需要${ATTR[a].name} ${I.req[a]}`) : []).filter(Boolean).join(' · ');
         det = `<div class="dt-h"><img src="${itemIconURL(it.id)}" alt=""><b>${I.n}</b><small>${cat}${it.st ? '・<span class="st">贓物</span>' : ''}</small></div><p class="note">${fx}</p>${src.desc ? `<p class="desc">「${esc(src.desc)}」</p>` : ''}<div class="acts">${itemActs(it).map(([a, n]) => optHTML({ act: a, label: n })).join('')}</div>`;
@@ -48,7 +49,7 @@ function invPanel() {
     },
     act(a) {
       const i = this.selIdx(); if (i < 0) return; const id = P.inv[i].id;
-      if (a === 'equip') equip(id); else if (a === 'uneq') unequip(EQ_SLOTS.find(s => P.eq[s] === id)); else if (a === 'use') useItem(i); else if (a === 'drop') dropItem(i);
+      if (a === 'equip') equip(id); else if (a === 'uneq') unequip(EQ_SLOTS.find(s => P.eq[s] === id)); else if (a === 'use') useItem(i); else if (a === 'drop') dropItem(i); else if (a === 'bar') barToggle(id);
       if (this.selIdx() < 0) this.sel = null;
       UI.refresh();
     },
@@ -65,7 +66,7 @@ function invPanel() {
     on: {
       tab(k) { this.tab = k; this.sel = null; }, sel(k) { this.sel = k; },
       unslot(s) { if (P.eq[s]) { unequip(s); UI.refresh(); } },
-      equip() { this.act('equip'); }, uneq() { this.act('uneq'); }, use() { this.act('use'); }, drop() { this.act('drop'); }
+      equip() { this.act('equip'); }, uneq() { this.act('uneq'); }, use() { this.act('use'); }, bar() { this.act('bar'); }, drop() { this.act('drop'); }
     } });
 }
 

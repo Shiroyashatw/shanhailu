@@ -1,0 +1,233 @@
+'use strict';
+/* V2-K 地圖上的戰鬥：行動條排程、敵人意圖、命中與傷害、招式、異常狀態、符、弓弩、技能欄的規則。
+   算式照舊版 js/game.js（playerSpeed、speedMult、critChance、strike、useTech、enemyAct、atbBeat、stagNow）與 js/atb.js（D.ATB、vOf）。
+   舊版另開戰鬥畫面、時間跳到下一個人的條滿；這裡人和野獸都在地圖上，passTime 每步把你的後搖換成刻數，敵人的條照刻數加。 */
+const ATB = SHL_DATA.ATB, vOf = SHL_ATB.vOf;
+const TECH = {}; SHL_DATA.TECHS.forEach(T => TECH[T.id] = T);
+const BOW_RANGE = 6, BAR_N = 8;
+const actW = (id) => SHL_ATB.act(id).w;   // 後搖：走一格、普攻 100；待機 60；道具 70；防禦 80；招式照 ATB.ACT
+
+/* ---------- 速度與機率（舊版 speedMult、playerSpeed、critChance） ---------- */
+const coldFx = () => stageOf('cold', P.cold || 0).fx || {};   // 寒意 P.cold 由 V2-M 寫，沒有就當 0
+function playerSpeed() {
+  const m = loadMult(loadTier()) * (P.fat >= 80 ? 0.85 : 1) * (coldFx().speed || 1);
+  return Math.round((10 * m + (attrVal('shen') - 10) * 0.4) * 10) / 10;
+}
+const critChance = (extra) => clamp(0.05 + (attrVal('shen') - 10) * 0.01 + (extra || 0), 0, 0.6);
+const foeLv = (e) => e.k === 'mon' ? FOE[e.mon].lv : e.lvl;
+const foeArmor = (e) => e.k === 'mon' ? FOE[e.mon].armor || 0 : statOf(e).def;   // 鎮民、牲畜的攻防暫時照 statOf
+const hasShield = () => !!(eqItem('off') || {}).shield;
+const isBow = () => weaponType() === 'gong';
+
+/* ---------- 行動條排程（passTime 呼叫） ---------- */
+// 你出一手：冷卻 −1、上一手的防禦與遊身結束，換成這一手的
+function handStart(o, steps) {
+  const cd = P.cds || (P.cds = {}), n = o.w ? 1 : steps;
+  for (const k in cd) if ((cd[k] -= n) <= 0) delete cd[k];
+  P.defend = o.def || 0; P.evade = o.eva || 0;
+}
+// 敵人的條：每刻加有效速度，滿 100 行動一次（扣 100，餘數留著，所以速度 12 追 10 大約每五步多一步）
+function foeTicks(e, tk) {
+  e.bar = (e.bar || 0) + vOf(FOE[e.mon].spd) * tk;
+  if (e.sb && e.bar >= 0) e.sb = 0;
+  while (e.bar >= ATB.FULL && !e.dead && !S.over) { e.bar -= ATB.FULL; monTurn(e); }
+}
+// 每 10 刻一拍
+function beatTicks(tk) { S.tk = (S.tk || 0) + tk; while (S.tk >= ATB.BEAT && !S.over) { S.tk -= ATB.BEAT; combatBeat(); } }
+// 一拍：你的流血 −2、中毒 −3；敵人的流血、中毒、破甲倒數；護身符按拍散掉（舊版 atbBeat）
+function combatBeat() {
+  if (P.bleed > 0) { P.bleed--; P.hp -= 2; UI.float(P.x, P.y, '-2', '#ff7a6b'); if (P.hp <= 0) return playerDie('流血不止'); }
+  if (P.poison > 0) { P.poison--; P.hp -= 3; UI.float(P.x, P.y, '-3', '#9be070'); if (P.hp <= 0) return playerDie('毒發'); }
+  if (P.shield && --P.shield.beats <= 0) { P.shield = null; log('護身符的光散了。'); }
+  for (const e of S.ents) {
+    if (e.dead || !(e.bleed || e.poison || e.brk)) continue;
+    let d = 0; if (e.bleed > 0) { d += 2; e.bleed--; } if (e.poison > 0) { d += 3; e.poison--; } if (e.brk > 0) e.brk--;
+    if (!d) continue;
+    e.hp -= d; UI.float(e.x, e.y, '-' + d, '#fff1b0');
+    if (e.hp <= 0) { if (downable(e)) knockDown(e, 'fight', 1); else foeDown(e); }
+  }
+}
+function foeDown(e) { e.bleed = e.poison = e.brk = 0; e.charged = 0; e.sb = 0; killEnt(e, P); }
+
+/* ---------- 敵人的意圖與出手（舊版 rollIntent、enemyAct） ---------- */
+function foeIntent(e) {
+  if (e.charged) return 'heavy';
+  const E = FOE[e.mon], k = E.pat[e.pi % E.pat.length];
+  return k === 'heavy' && !E.heavy ? 'atk' : k;
+}
+function nextIntent(e) { if (e.charged) e.charged = 0; else e.pi = (e.pi + 1) % FOE[e.mon].pat.length; }
+// 對玩家出一手；要貼身。蓄力後你走開了，重擊落空（走格子版多出來的對策）。回傳有沒有出手
+function foeAct(e) {
+  const k = foeIntent(e), E = FOE[e.mon], adj = !P._away && mdist(e, P) === 1, n = E.name;
+  if (!adj && !e.charged) return false;
+  e.guard = 0; nextIntent(e);
+  if (!adj) { log(`${n}的重擊撲了個空。`, 'good'); UI.float(e.x, e.y, '落空', '#cfd8dc'); return true; }
+  UI.bump(e, P.x - e.x, P.y - e.y);
+  if (k === 'guard') { e.guard = 6; UI.float(e.x, e.y, '防禦', '#9fc3e8'); return true; }
+  if (k === 'charge') { e.charged = 1; log(`${n}蓄力：下一次出手必為重擊！`, 'bad'); UI.float(e.x, e.y, '蓄力', '#ff7a6b'); UI.stopAuto(); return true; }
+  gainProf('shan', 2, E.lv);
+  if (rnd() < clamp(dodgeChance() + (P.evade || 0), 0, 0.95)) { log(`你閃過了${n}的攻擊。`); UI.float(P.x, P.y, '閃開', '#cfd8dc'); return true; }
+  const r = k === 'heavy' ? E.heavy || [E.dmg[0] * 2, E.dmg[1] * 2] : E.dmg, ar = armorVal(), ac = (eqItem('chest') || {}).ac;
+  let d = ri(r[0], r[1]) * (1 - ar / (ar + 30));
+  if (P.defend) { d *= hasShield() ? clamp(0.4 - profLv('dun') * 0.002, 0.2, 0.4) : 0.45; if (hasShield()) gainProf('dun', 4, E.lv); }
+  if (k === 'heavy' && ac === 'heavy' && perk('zhong', 25)) d *= 0.85;
+  if (!P.eq.main && perk('quan', 25)) d *= 0.85;
+  d = Math.max(1, Math.round(d));
+  if (P.shield) {   // 護身符先扣（舊版 magic.js absorb）
+    const t = Math.min(P.shield.v, d); P.shield.v -= t; d -= t; if (P.shield.v <= 0) P.shield = null;
+    if (!d) { log(`護身符擋下了${n}的攻擊。`, 'good'); UI.float(P.x, P.y, '擋下', '#f2d45c'); return true; }
+  }
+  P.hp -= d; UI.float(P.x, P.y, '-' + d, '#ff7a6b'); UI.flash(P); UI.stopAuto();
+  if (ac === 'light') gainProf('qing', 2, E.lv); else if (ac === 'heavy') gainProf('zhong', 2, E.lv);
+  const verb = { heavy: '重擊', bleed: '撕咬', poison: '毒咬', drain: '吸血', corrupt: '紅霧撲面' }[k] || '攻擊';
+  log(`${n}${verb}，你受到 ${d} 點傷害。`, 'bad');
+  if (P.hp <= 0) { playerDie(n + (k === 'heavy' ? '的重擊' : '')); return true; }
+  if (k === 'bleed' && !P.defend && rnd() * 100 >= (attrVal('xin') - 10) * 3) { P.bleed = 3; log('你開始流血（3 息）。', 'bad'); }
+  if (k === 'poison' && !P.defend) { P.poison = 3; log('你中毒了（3 息）。', 'bad'); }
+  if (k === 'drain') { const h = Math.ceil(d / 2); e.hp = Math.min(e.mhp, e.hp + h); log(`${n}吸了你的血，回復 ${h}。`); }
+  // shortcut: 舊版的侵蝕（corrupt）第二版還沒有，紅霧只算傷害；等術與氣那一批再接
+  if (P.defend && hasShield() && perk('dun', 25)) { const rf = ri(2, 4); e.hp -= rf; log(`盾面反震，${n}受到 ${rf} 點傷害。`); if (e.hp <= 0) foeDown(e); }
+  return true;
+}
+// 失衡：條退到 −50、停一手；打斷蓄力（舊版 stagger、stagNow）。只有野外敵人有條
+function stagger(e) {
+  if (e.k !== 'mon') return;
+  e.bar = Math.min(e.bar || 0, ATB.STAG_B); e.sb = 1;
+  if (e.charged) e.charged = 0; else if (FOE[e.mon].pat[e.pi] === 'charge') nextIntent(e);
+}
+
+/* ---------- 你出手（舊版 strike、useTech） ---------- */
+// o：mult 倍率、label 名稱、pierce 無視防禦、noArmor 無視護甲、hit 命中修正、sure 必中、crit 會心加成
+function strike(e, o) {
+  const wt = weaponType(), lv = foeLv(e), asleep = e.st === 's', n = eName(e);
+  if (!asleep && !o.sure && rnd() > clamp(hitChance() + (o.hit || 0), 0.2, 0.99)) { UI.float(e.x, e.y, '落空', '#cfd8dc'); log(`你的${o.label}落空了。`); gainProf(wt, 1, lv); return 0; }
+  const [a, b] = weaponDmg(), crit = rnd() < critChance(o.crit);
+  let d = ri(a, b) * o.mult * (P.next || 1) * (crit ? 1.6 : 1);
+  if (!(o.noArmor || e.brk > 0 || (wt === 'fu' && perk('fu', 25)))) d -= foeArmor(e) / 2;
+  if (e.guard && !o.pierce) d *= 0.5;
+  d = Math.max(1, Math.round(d)); if (asleep) d *= 2;
+  e.hp -= d; UI.float(e.x, e.y, '-' + d, crit ? '#f2b441' : '#fff1b0'); UI.flash(e);
+  log(`你以${o.label}${asleep ? '偷襲' : crit ? '會心一擊，' : ''}擊中${n}，造成 ${d} 點傷害。`);
+  gainProf(wt, 3, lv);
+  if (e.hp > 0 && wt === 'dao' && perk('dao', 25) && rnd() < 0.2) { e.bleed = 3; log(`${n}被劃開一道口子，開始流血。`, 'good'); }
+  if (e.hp <= 0 && !downable(e)) { gainProf(wt, 4, lv); foeDown(e); }
+  return d;
+}
+// 打一個人：結果交給原本的後續（惹到人、打倒）
+function hitOn(e, o) {
+  const hostile = isHostile(e), d = strike(e, o);
+  if (!e.dead && !hostile) provoke(e);
+  else if (!e.dead && e.k !== 'mon') e.anger = Math.max(e.anger || 0, 40);
+  if (!e.dead && e.hp <= 0) knockDown(e, 'fight', 1);
+  return d;
+}
+// 打得到的敵人：近戰是貼身的，弓弩是 6 格內看得到的
+function foesInReach() {
+  return S.ents.filter(e => !e.dead && isHostile(e) && !e.follow && (isBow() ? mdist(e, P) <= BOW_RANGE && los(P.x, P.y, e.x, e.y) : mdist(e, P) === 1));
+}
+const nearestFoe = () => foesInReach().sort((a, b) => mdist(a, P) - mdist(b, P))[0] || null;
+function useTech(T, tgt) {
+  P.fat = clamp(P.fat + T.cost, 0, 100); (P.cds || (P.cds = {}))[T.id] = T.cd + 1;
+  if (T.evade) { P.next = 1.3; log('你腳下一錯，身形游走。'); UI.float(P.x, P.y, '遊身', '#9fd3f0'); gainProf('shan', 4); return passTime(2, { w: actW(T.id), eva: 0.6 }); }
+  UI.bump(P, Math.sign(tgt.x - P.x), Math.sign(tgt.y - P.y));
+  if (T.shield) {
+    let d = Math.round((eqItem('off').armor || 3) * 1.2 + (attrVal('li') - 10) + profLv('dun') / 10);
+    d = Math.max(1, d - (tgt.brk > 0 ? 0 : Math.floor(foeArmor(tgt) / 2)));
+    tgt.hp -= d; UI.float(tgt.x, tgt.y, '-' + d, '#fff1b0'); UI.flash(tgt); log(`盾擊${eName(tgt)}，造成 ${d} 點傷害。`);
+    gainProf('dun', 5, foeLv(tgt));
+    if (tgt.hp <= 0) { if (downable(tgt)) knockDown(tgt, 'fight', 1); else foeDown(tgt); }
+    else if (tgt.charged || (tgt.k === 'mon' && foeIntent(tgt) === 'charge')) { stagger(tgt); log(`${eName(tgt)}的蓄力被打斷。`, 'good'); }
+    return passTime(2, { w: actW(T.id) });
+  }
+  for (let i = 0; i < (T.times || 1); i++) {
+    const ts = T.all ? foesInReach() : [!tgt.dead && tgt.hp > 0 ? tgt : nearestFoe()];
+    for (const e of ts) {
+      if (!e || e.dead || e.hp <= 0) continue;
+      const d = hitOn(e, { mult: T.vsBleed && e.bleed > 0 ? T.vsBleed : T.mult, label: T.name, pierce: T.pierce, noArmor: T.noArmor, hit: T.hit, sure: T.sure, crit: T.crit });
+      if (d <= 0 || e.dead || e.hp <= 0) continue;
+      if (T.brk) { e.brk = T.brk; UI.float(e.x, e.y, '破甲', '#f2b441'); }
+      if (T.stagger) { if (T.sureStagger || !(e.k === 'mon' && FOE[e.mon].boss) || rnd() < 0.5) { stagger(e); log(`${eName(e)}失去平衡。`, 'good'); } else log(`${eName(e)}穩住了。`); }
+    }
+  }
+  P.next = 1;
+  passTime(2, { w: actW(T.id) });
+}
+function playerShoot(e) {
+  UI.bump(P, Math.sign(e.x - P.x), Math.sign(e.y - P.y)); hitOn(e, { mult: 1, label: '一箭' }); P.next = 1; passTime(2, { w: actW('attack') });
+}
+function shootNearest() { const e = nearestFoe(); if (!e) return log(`${BOW_RANGE} 格內沒有看得到的敵人。`); playerShoot(e); }
+function defendTurn() { log(hasShield() ? '你舉起盾。' : '你架起兵器防禦。'); passTime(2, { w: actW('defend'), def: 1 }); }
+function idleTurn() { P.fat = clamp(P.fat - 4, 0, 100); log('你調勻呼吸，疲累 −4。'); passTime(2, { w: actW('wait') }); }
+
+/* ---------- 符（舊版 magic.js useFu；數字照 craft_fu.js、magic_data.js） ---------- */
+const FU_SHIELD = 16, FU_BEATS = 3;   // 護身符（中）擋 16 點、3 息
+function useFu(idx, tgt) {
+  const it = P.inv[idx], I = ITEMS[it.id];
+  if (I.fu === 'dingpo') {
+    tgt = tgt || nearestFoe(); if (!tgt || mdist(tgt, P) > (isBow() ? BOW_RANGE : 1)) return log(`${I.n}要在戰鬥中對著敵人用。`);
+    if (tgt.k === 'mon' && FOE[tgt.mon].boss && rnd() < 0.5) log(`${eName(tgt)}抵住了${I.n}。`);
+    else { stagger(tgt); log(`${I.n}貼上${eName(tgt)}，牠失去平衡。`, 'good'); UI.float(tgt.x, tgt.y, '定魄', '#f2d45c'); }
+  } else {
+    if (!foesInReach().length && !dangerNear()) return log(`${I.n}要在戰鬥中用。`);
+    P.shield = { v: FU_SHIELD, beats: FU_BEATS }; log(`${I.n}亮起，擋 ${FU_SHIELD} 點傷害，${FU_BEATS} 息。`, 'good'); UI.float(P.x, P.y, '護身', '#f2d45c');
+  }
+  removeItem(idx, 1); passTime(2, { w: actW('item') });
+}
+const FU_SHOP = [['fu_dingpo', 12, 2], ['fu_hushen', 12, 2]];   // 舊版 craft_fu.js SHOP：窯神廟賣，各 12 兩、每天 2 張
+function fuLeft(id) { if (!S.fuShop || S.fuShop.d !== day()) S.fuShop = { d: day() }; const r = FU_SHOP.find(x => x[0] === id); return r[2] - (S.fuShop[id] || 0); }
+function buyFu(id) {
+  const r = FU_SHOP.find(x => x[0] === id); if (fuLeft(id) <= 0) return '今天的符已經請完了。';
+  if (P.gold < r[1]) return '銀兩不足。';
+  P.gold -= r[1]; S.fuShop[id] = (S.fuShop[id] || 0) + 1; addItem(id, 1); UI.refresh(); return '';
+}
+
+/* ---------- 技能欄 ---------- */
+// 自動排入：手上武器的招式、持盾的盾擊、遊身（舊版 techList 的順序）；後面是你放上去的符、藥、食物
+function barSlots() {
+  const wt = weaponType(), out = SHL_DATA.TECHS.filter(T => T.prof === wt || (T.prof === 'dun' && hasShield()) || T.prof === 'shan').map(T => ({ k: 'tech', id: T.id }));
+  for (const id of P.bar || []) if (out.length < BAR_N) out.push({ k: 'item', id });
+  return out;
+}
+const barable = (id) => { const I = ITEMS[id]; return !!(I.fu || I.t === 'food' || I.t === 'potion' || I.t === 'drug'); };
+const onBar = (id) => (P.bar || []).includes(id);
+function barToggle(id) {
+  const b = P.bar || (P.bar = []);
+  if (onBar(id)) { b.splice(b.indexOf(id), 1); return true; }
+  if (barSlots().length >= BAR_N) { log('技能欄滿了，先取下一樣。', 'bad'); return false; }
+  b.push(id); return true;
+}
+// 這一格現在能不能用：回 '' 或理由
+function slotWhy(s) {
+  if (s.k === 'item') return countItem(s.id) ? '' : `身上沒有${ITEMS[s.id].n}。`;
+  const T = TECH[s.id];
+  if (profLv(T.prof) < T.lv) return `${PROF[T.prof].name} ${T.lv} 才會${T.name}。`;
+  if (P.cds && P.cds[T.id] > 0) return `${T.name}還要 ${P.cds[T.id]} 手。`;
+  return '';
+}
+const slotNeedsFoe = (s) => s.k === 'tech' ? !TECH[s.id].evade : ITEMS[s.id].fu === 'dingpo';
+// 用第 i 格；tgt 可給（瞄準選定），沒給時只有一個能打的就直接用，多個回 'aim'
+function useSlot(i, tgt) {
+  const s = barSlots()[i]; if (!s) return '';
+  const why = slotWhy(s); if (why) { log(why); return ''; }
+  if (slotNeedsFoe(s) && !tgt) {
+    const fs = foesInReach();
+    if (!fs.length) { log(isBow() ? `${BOW_RANGE} 格內沒有看得到的敵人。` : '身邊沒有敵人。'); return ''; }
+    if (fs.length > 1 && !(s.k === 'tech' && TECH[s.id].all)) return 'aim';
+    tgt = fs[0];
+  }
+  if (s.k === 'tech') useTech(TECH[s.id], tgt || P);
+  else {
+    let idx = P.inv.findIndex(it => it.id === s.id && !it.st); if (idx < 0) idx = P.inv.findIndex(it => it.id === s.id);   // 先用不是贓物的那一疊
+    if (ITEMS[s.id].fu) useFu(idx, tgt); else useItem(idx);
+  }
+  return 'done';
+}
+// 左上狀態卡的標籤
+function combatTags() {
+  let t = '';
+  if (P.bleed > 0) t += `<span class="tag" style="color:var(--danger)">流血 ${P.bleed}</span>`;
+  if (P.poison > 0) t += `<span class="tag" style="color:#9be070">中毒 ${P.poison}</span>`;
+  if (P.shield) t += `<span class="tag" style="color:var(--accent)">護身 ${P.shield.v}</span>`;
+  if (P.defend) t += '<span class="tag" style="color:#9fc3e8">防禦</span>';
+  return t;
+}

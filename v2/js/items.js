@@ -29,11 +29,14 @@ const ITEMS = (() => {
     egg: { n: '雞蛋', t: 'food', v: 2, w: 0, sat: 10, ic: 'egg' },
     berry: { n: '野莓', t: 'food', v: 1, w: 0, sat: 8, ic: 'berry' },
     wheat: { n: '麥穗', t: 'material', v: 1, w: 0, ic: 'wheat' },
-    mush_stone: { n: '石菇', t: 'food', v: 3, w: 1, sat: 6, ic: 'mush_stone' } // 代號與名稱照舊版 craft_data.js（第二版未載入）
+    mush_stone: { n: '石菇', t: 'food', v: 3, w: 1, sat: 6, ic: 'mush_stone' }, // 代號與名稱照舊版 craft_data.js（第二版未載入）
+    // 符：照舊版 craft_fu.js 的 ITEMS（那支檔還掛製符的合成引擎，第二版不載），收購價 6 照它的 PRICES；用法在 combat.js useFu
+    fu_dingpo: { n: '定魄符', t: 'fu', v: 6, w: 0, fu: 'dingpo', ic: 'st_stagger', desc: '戰鬥中用：敵人失衡，打斷蓄力與吟唱。' },
+    fu_hushen: { n: '護身符', t: 'fu', v: 6, w: 0, fu: 'hushen', ic: 'st_guard', desc: '戰鬥中用：擋 16 點傷害，3 息。' }
   });
   return out;
 })();
-const TYPE_NAME = { food: '食物', potion: '藥水', drug: '藥品', weapon: '武器', armor: '防具', gear: '裝備', tool: '工具', valuable: '飾品', material: '素材', goods: '貨物', scroll: '殘卷', quest: '任務', gold: '錢' };
+const TYPE_NAME = { food: '食物', potion: '藥水', drug: '藥品', weapon: '武器', armor: '防具', gear: '裝備', tool: '工具', valuable: '飾品', material: '素材', goods: '貨物', scroll: '殘卷', fu: '符', quest: '任務', gold: '錢' };
 
 /* 貨表：[物品, 數量, 標價]；buys 收購哪幾類（照舊版 BUILDINGS）。
    舊版每列是 [代號, 標價, 數量或稀有度]：裝備一件，物品沒寫數量的照舊版 stockRow 算 5 件 */

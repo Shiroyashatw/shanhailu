@@ -3,7 +3,6 @@
  * 數量照舊版 WILDS／EXPLORE 的獸跡點每日上限加季節（season_data.js YIELD.track、TRACK），
  * 掉落照舊版 game.js victory、killEnemy，追蹤照 track，察覺距離的天候與黑夜係數照 SHL_TIME.stealthMult（D.TIME.STEALTH）。 */
 
-function foeAct(e) { attack(e, P); return true; }   // 合併時刪，K 的 combat.js 提供
 
 // 窩：src＝舊版獸跡點（[地點, 點代號]），x、y 窩，tr 獸跡物件，shed 破棚（寬兩格），rad 遊走半徑
 const LAIRS = [
@@ -64,10 +63,9 @@ function alertFoe(e, pack) {
 function monTurn(e) {
   const hit = e.hp < (e._hp === undefined ? e.mhp : e._hp); e._hp = e.hp;
   if (hit && !e.aw) {   // 還沒察覺就挨打：伏擊，失衡一手
-    if (!e.ret) { e.stag = 1; log(`${eName(e)}被打了個措手不及！`, 'good'); }
-    alertFoe(e, true);
+    const back = e.ret; alertFoe(e, true);   // 正在回窩的不算伏擊
+    if (!back) { stagger(e); log(`${eName(e)}被打了個措手不及！`, 'good'); return; }   // 失衡：這一手沒了，條退到 −50（combat.js）
   }
-  if (e.stag) { e.stag = 0; return; }   // shortcut: 失衡暫代成「跳過下一次行動」，合併時刪，由 K 的排程處理 e.stag
   const dh = Math.abs(e.x - e.hx) + Math.abs(e.y - e.hy), rad = e.lair !== undefined ? LAIRS[e.lair].rad : 4;
   if (e.aw) {
     if (playerOut() && mdist(e, P) <= seeRange() + 4 && los(e.x, e.y, P.x, P.y)) e.seen = S.t;
@@ -76,7 +74,7 @@ function monTurn(e) {
       if (!P._away && !S.over) { gainProf('jiao', 4); log(`你甩掉了${eName(e)}。`, 'good'); }   // 舊版：撤退成功 腳力 +4
       return;
     }
-    if (mdist(e, P) === 1) { foeAct(e); return; }
+    if (foeAct(e)) return;   // 貼身照意圖出一手；蓄力後你走開了，重擊落空也算一手（combat.js）
     const f = S.ents.find(o => o.follow && !o.dead && mdist(o, e) === 1); if (f) { attack(e, f); return; }
     stepTo(e, P.x, P.y); return;
   }
