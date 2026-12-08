@@ -185,7 +185,7 @@ function killEnt(e, by) {
   log(`${eName(e)}倒下了。`, mine ? 'good' : 'bad');
   if (!mine) return;
   S.stats.kills++;
-  if (e.k === 'npc') { if (!wasFollow) crime('murder', { dead: e }); }
+  if (e.k === 'npc') { if (!wasFollow) crime('kill_innocent', { dead: e }); }
   else if (e.k === 'ani') crime('animal', {});
 }
 function provoke(e) {
@@ -226,7 +226,9 @@ function unstick() { // 確保玩家腳下沒有別人
 }
 
 /* ---------- 犯罪 ---------- */
-const CRIME = { pick: { k: 4, b: 30, n: '扒竊' }, theft: { k: 3, b: 20, n: '偷竊' }, lock: { k: 2, b: 40, n: '撬鎖' }, tres: { k: 2, b: 30, n: '擅闖民宅' }, assault: { k: 8, b: 80, n: '傷人' }, murder: { k: 25, b: 400, n: '殺人' }, animal: { k: 2, b: 20, n: '虐待動物' }, holy: { k: 10, b: 60, n: '褻瀆奉獻箱' } };
+// 罪名代號照舊版 LAW.CHARGES(steal、assault、kill_innocent…);lock、tres、animal、holy 是第二版自有的
+const DEED_HOOKS = [];   // 每件罪行(不論有沒有人看見)都通知:f(罪名, { seen, witnesses, victim, value })
+const CRIME = { steal: { k: 4, b: 30, n: '偷竊' }, lock: { k: 2, b: 40, n: '撬鎖' }, tres: { k: 2, b: 30, n: '擅闖民宅' }, assault: { k: 8, b: 80, n: '傷人' }, kill_innocent: { k: 25, b: 400, n: '殺人' }, animal: { k: 2, b: 20, n: '虐待動物' }, holy: { k: 10, b: 60, n: '褻瀆奉獻箱' } };
 function witnesses(o) {
   o = o || {}; const out = [];
   for (const e of S.ents) {
@@ -240,11 +242,12 @@ function witnesses(o) {
 function crime(kind, o) {
   o = o || {}; const c = CRIME[kind]; let ws = o.seenBy || witnesses({ dead: o.dead, victim: o.victim });
   if (o.victim && !o.victim.dead && o.victim.st !== 's' && !ws.includes(o.victim) && !DEF[o.victim.def].fence) ws = ws.concat([o.victim]);
-  if (!ws.length) { if (kind === 'assault') addKarma(-3); else if (kind === 'murder') { addKarma(-12); log('沒有人看見。但你自己知道做了什麼。', 'crime'); } return false; }
+  for (const f of DEED_HOOKS) f(kind, { seen: ws.length > 0, witnesses: ws, victim: o.victim || o.dead, value: o.value || 0 });
+  if (!ws.length) { if (kind === 'assault') addKarma(-3); else if (kind === 'kill_innocent') { addKarma(-12); log('沒有人看見。但你自己知道做了什麼。', 'crime'); } return false; }
   addKarma(-c.k - Math.floor((o.value || 0) / 150));
   P.bounty += c.b + Math.floor((o.value || 0) / 2); P.wanted = 1; S.stats.caught++;
   const w = ws[0]; UI.emote(w, '!');
-  log(`${eName(w)}:「${pick(kind === 'murder' || kind === 'assault' ? GENERIC.murder : GENERIC.thief)}」`, 'npc');
+  log(`${eName(w)}:「${pick(kind === 'kill_innocent' || kind === 'assault' ? GENERIC.murder : GENERIC.thief)}」`, 'npc');
   for (const x of ws) { x.aff = Math.max(-100, x.aff - 10); const d = DEF[x.def]; if (x.st === 'n' && !d.guard && !d.brave) { x.st = 'f'; x.anger = 25; } }
   for (const e of S.ents) if (!e.dead && e.st === 's' && e.k === 'npc' && mdist(e, P) <= 4) { e.st = 'n'; e.awake = S.t + 120; }
   log(`你的罪行(${c.n})被目擊了!懸賞金累積到 ${P.bounty} 兩,守衛正在趕來。`, 'crime');
@@ -277,19 +280,19 @@ function stealAttempt(e, idx) {
     else { const amt = Math.max(1, Math.round(e.gold * (.3 + rnd() * .4))); e.gold -= amt; P.gold += amt; val = amt; log(`你從${eName(e)}的錢包裡摸走了 ${amt} 兩銀子。`, 'crime'); }
     noteTake(e, it ? it.id : 'gold', it ? 1 : val); S.stats.stolen += val; gainSkill('pick', 4 + (it ? ITEMS[it.id].w * 2 : 1));
     const w = witnesses({ roll: 1 }).filter(x => x !== e);
-    if (w.length) crime(e.k === 'ani' ? 'theft' : 'pick', { value: val, seenBy: w }); else gainSkill('stealth', 2);
+    if (w.length) crime('steal', { value: val, seenBy: w }); else gainSkill('stealth', 2);
     res = 'ok';
   } else {
     const notice = clamp((55 + per * 5 - sk('stealth') * 5 - (e.st === 's' ? 30 : 0) - (P.shadow > 0 ? 20 : 0)) * folkMul(e, 'd'), 8, 95);
     gainSkill('pick', 2);
     if (rnd() * 100 < notice) {
-      if (e.k === 'ani') { e.st = 'f'; e.anger = 15; log(`${eName(e)}大聲叫了起來!`, 'bad'); const w = witnesses({ roll: 1 }); if (w.length) crime('theft', { value: 5, seenBy: w }); }
+      if (e.k === 'ani') { e.st = 'f'; e.anger = 15; log(`${eName(e)}大聲叫了起來!`, 'bad'); const w = witnesses({ roll: 1 }); if (w.length) crime('steal', { value: 5, seenBy: w }); }
       else {
         if (e.st === 's') { e.st = 'n'; e.awake = S.t + 120; }
         e.aff = Math.max(-100, e.aff - 30); const d = DEF[e.def];
         log(`${eName(e)}抓住了你伸進口袋的手!`, 'bad');
         if (d.fence) { e.st = 'h'; e.anger = 40; log(`${d.n}:「偷到我頭上來了?」`, 'npc'); }
-        else { if (d.guard || d.brave) { e.st = 'h'; e.anger = 40; } else { e.st = 'f'; e.anger = 30; } crime('pick', { value: it ? ITEMS[it.id].v : 20, seenBy: [e] }); }
+        else { if (d.guard || d.brave) { e.st = 'h'; e.anger = 40; } else { e.st = 'f'; e.anger = 30; } crime('steal', { value: it ? ITEMS[it.id].v : 20, seenBy: [e] }); }
       }
       res = 'caught';
     } else { log('你差點得手,但還是縮回了手。對方沒有察覺。'); res = 'fail'; }
@@ -317,7 +320,7 @@ function harvestAt(k) {
   const n = 1 + (rnd() < sk('gather') * .12 ? 1 : 0) + (o === O.BERRY ? 1 : 0), owned = o === O.CROP && ZN[k] >= 0;
   S.plants[k] = S.t + 1440 + ri(0, 600); addItem(id, n, owned ? 1 : 0); gainSkill('gather', 3);
   log(`你採了${ITEMS[id].n} ×${n}。`);
-  if (owned) { const w = witnesses({ roll: 1 }); if (w.length) crime('theft', { value: ITEMS[id].v * n, seenBy: w }); else gainSkill('stealth', 1); }
+  if (owned) { const w = witnesses({ roll: 1 }); if (w.length) crime('steal', { value: ITEMS[id].v * n, seenBy: w }); else gainSkill('stealth', 1); }
   return true;
 }
 function pickup() {
@@ -328,7 +331,7 @@ function pickup() {
     for (const g of here) { const owned = g.z >= 0; if (owned) val += ITEMS[g.id].v * g.n; addItem(g.id, g.n, (owned || g.st) && g.id !== 'gold' ? 1 : 0); names.push(g.id === 'gold' ? `${g.n} 兩銀子` : `${ITEMS[g.id].n}${g.n > 1 ? ' ×' + g.n : ''}`); }
     S.gitems = S.gitems.filter(g => !(g.x === P.x && g.y === P.y));
     log(`你撿起了${names.join('、')}。`, val ? 'crime' : '');
-    if (val) { S.stats.stolen += val; const w = witnesses({ roll: 1 }); if (w.length) crime('theft', { value: val, seenBy: w }); else { gainSkill('stealth', 2 + Math.min(5, val / 30 | 0)); log('沒有人注意到。'); } }
+    if (val) { S.stats.stolen += val; const w = witnesses({ roll: 1 }); if (w.length) crime('steal', { value: val, seenBy: w }); else { gainSkill('stealth', 2 + Math.min(5, val / 30 | 0)); log('沒有人注意到。'); } }
     did = true;
   }
   if (did) endTurn(); else log('這裡沒有東西可以撿。');
@@ -340,7 +343,7 @@ function takeFrom(k, i) {
   if (owned) {
     S.stats.stolen += val; if (c.holy) { addKarma(-5); log('你把手伸進了奉獻箱。良心隱隱作痛。', 'crime'); }
     const w = witnesses({ roll: 1 });
-    if (w.length) { log(`你拿走了${nm}。`, 'crime'); crime(c.holy ? 'holy' : 'theft', { value: val, seenBy: w }); } else { gainSkill('stealth', 2 + Math.min(6, val / 40 | 0)); log(`你拿走了${nm}。沒有人看見。`, 'crime'); }
+    if (w.length) { log(`你拿走了${nm}。`, 'crime'); crime(c.holy ? 'holy' : 'steal', { value: val, seenBy: w }); } else { gainSkill('stealth', 2 + Math.min(6, val / 40 | 0)); log(`你拿走了${nm}。沒有人看見。`, 'crime'); }
   } else log(`你拿走了${nm}。`);
   endTurn();
 }
@@ -364,7 +367,7 @@ function interactObj(x, y) {
     case O.FOUNTAIN: case O.BLOCK:
       return UI.choice('噴水池', '池底閃著許願的人丟下的碎銀。', [
         ['擲入 1 兩銀子許願', () => { if (P.gold < 1) return log('你連一文錢都沒有。'); P.gold--; if (rnd() < .25) { P.hp = Math.min(maxHp(), P.hp + 6); log('銀子沉入池底。你覺得精神一振。', 'good'); } else log('銀子沉入池底。什麼也沒發生,但心情不錯。'); endTurn(); }],
-        ['撈池底的碎銀', () => { if (S.flags.scoop === day()) return log('池底已經被你撈乾淨了。'); S.flags.scoop = day(); const n = ri(2, 7); P.gold += n; log(`你捲起袖子,撈了 ${n} 兩濕答答的碎銀。`, 'crime'); const w = witnesses({ roll: 1 }); if (w.length) crime('theft', { value: n, seenBy: w }); else gainSkill('stealth', 1); endTurn(); }],
+        ['撈池底的碎銀', () => { if (S.flags.scoop === day()) return log('池底已經被你撈乾淨了。'); S.flags.scoop = day(); const n = ri(2, 7); P.gold += n; log(`你捲起袖子,撈了 ${n} 兩濕答答的碎銀。`, 'crime'); const w = witnesses({ roll: 1 }); if (w.length) crime('steal', { value: n, seenBy: w }); else gainSkill('stealth', 1); endTurn(); }],
         ['離開']]);
     case O.ALTAR:
       if (S.flags.pray === day()) return log('你今天已經祈禱過了。');

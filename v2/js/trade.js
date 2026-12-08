@@ -17,7 +17,8 @@ const shopCash = (sh) => { if (!S.cash) S.cash = {}; if (S.cash[sh] == null) S.c
 // 議價熟練與口才：買價 ÷、賣價 ×（舊版 priceBonus）
 const priceBonus = () => clamp(1 + profLv('yi') * 0.0015 + (attrVal('kou') - 10) * 0.01, 0.7, 1.4);
 const listPrice = (sh, id) => { const r = SHOPS[sh].stock.find((r) => r[0] === id); return r ? r[2] : null; };
-function buyPrice(e, id) { return Math.max(1, Math.round(listPrice(shopOf(e), id) / priceBonus())); }
+const PRICE_MULTS = [];   // 買價的額外倍率(律法的惡名加價、地方好感的折扣各掛一個):f(e) 回倍率
+function buyPrice(e, id) { return Math.max(1, Math.round(listPrice(shopOf(e), id) / priceBonus() * PRICE_MULTS.reduce((m, f) => m * f(e), 1))); }
 // 這家店收不收：回傳倍率，0＝不收。全收的照原價；裝備要列 eq；其餘照 ITEM_CLASS，專門店加價 15%。贓物只有收贓的收
 function buysMult(sh, it) {
   const sp = SHOPS[sh], b = sp.buys, t = ITEMS[it.id].t;
