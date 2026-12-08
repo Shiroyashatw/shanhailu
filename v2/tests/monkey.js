@@ -110,6 +110,8 @@ function pageMonkey() {
         const st = await p.evaluate(() => ({ errs: window.__mk.errs, i: window.__mk.i }));
         if (st.errs.length) { await p.waitForTimeout(50); err = st.errs.concat(nodeErrs).join('\n'); break; }   // file:// 的腳本錯誤頁面裡只看得到 Script error.，堆疊在 Playwright 的 pageerror
         if (nodeErrs.length) { err = `step ${st.i}: ` + nodeErrs.join('\n'); break; }
+        const hurt = await p.evaluate(() => (window.CHILD_HURT || []).concat(typeof childIs === 'function' ? S.ents.filter(e => childIs(e) && (e.dead || e.down || e.hp < e.mhp)).map(e => `${mapId()} ${e.def} 受傷或倒下`) : []));   // V2-GB：孩童不會受傷、死亡
+        if (hurt.length) { err = `step ${st.i}: 孩童受傷：` + hurt.join('；'); break; }
         step += n;
         if (!reloaded && ph === 1 && step >= end - BATCH) {   // 重新整理頁面：從存檔接著玩
           reloaded = true; const keep = await p.evaluate(() => { save(); const { s, maps, acts, log, moved } = window.__mk; return { s, maps, acts, log, moved }; });
