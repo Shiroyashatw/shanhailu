@@ -24,6 +24,7 @@ Object.assign(ITEMS, {
   r_ck_ginger: { n: '薑湯', t: 'food', v: 4, w: 1, sat: 5, cold: -25, ic: 'cf_ck_tang_nuan' },
   r_ck_mush: { n: '菇肉湯', t: 'food', v: 6, w: 1, sat: 30, fat: -10, ic: 'cf_ck_tang_xian' },
   r_ck_xun: { n: '燻肉條', t: 'food', v: 7, w: 1, sat: 50, ic: 'cf_ck_xun_bao' },
+  r_gu_zhen: { n: '鎮煞丹', t: 'potion', v: 30, w: 1, corrupt: -10, ic: 'cf_wan_anshen', desc: '侵蝕 −10。古方，要霧蘭當君藥（V2-CC 開放：照方子配得出來就悟得出）。' },
   r_ck_zhi: { n: '赤芝燉', t: 'food', v: 15, w: 1, sat: 15, heal: 20, ic: 'cf_ck_tang_bu' }
 });
 // 舊版物品的解毒、寒意（items.js 只轉了飽食、生命、疲累）
@@ -31,6 +32,7 @@ for (const [id, I] of Object.entries(SHL_DATA.ITEMS)) { const u = I.use || {}; i
 // useItem 呼叫：解毒、寒意
 function craftUse(I, fx) {
   if (I.cure) { fx.push(P.poison > 0 ? '毒解了' : '解毒'); P.poison = 0; }
+  if (I.corrupt) { corruptAdd(I.corrupt); fx.push('侵蝕 ' + (I.corrupt > 0 ? '+' : '−') + Math.abs(I.corrupt)); }   // 鎮煞丹（mist.js）
   if (I.cold) { P.cold = clamp((P.cold || 0) + I.cold, 0, 100); fx.push('寒意 ' + (I.cold > 0 ? '+' : '−') + Math.abs(I.cold)); }
 }
 
@@ -112,7 +114,7 @@ function craftMisses(sk, R, res, input, picked) {
 /* ---------- 圖譜：會哪些、能學哪些 ---------- */
 // 第二版做得出來的圖譜：古方古樣、打造的秘樣不做；要有成品物品（軟筋散、斷腸散的物品在 tools.js，撒敵用）
 const craftOut = (sk, R) => R.out || R.base || R.outItem || (ITEMS[R.id] ? R.id : null);
-const craftRecipes = (sk) => CK[sk].recipes.filter(R => R.grade !== 'gu' && !(sk === 'duan' && R.grade === 'mi') && ITEMS[craftOut(sk, R)]);   // 歸途符的 scroll_back 第二版還沒有物品，先不出現
+const craftRecipes = (sk) => CK[sk].recipes.filter(R => (R.grade !== 'gu' || R.id === 'r_gu_zhen') && !(sk === 'duan' && R.grade === 'mi') && ITEMS[craftOut(sk, R)]);   // 歸途符的 scroll_back 第二版還沒有物品，先不出現
 const learned = () => P.learned || (P.learned = []);
 const craftKnown = (sk, R) => !!(R.src && R.src.start) || learned().includes(R.id);   // 皮件版型由皮匠行升階時教（guild.js）
 // 舊版 learnAt：在店裡付錢學。客棧教山藥燉肉、薑湯（4 兩）；良樣舊版在渡陰關軍械坊（12 兩），第二版只有石記，改由石師傅教

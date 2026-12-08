@@ -5,7 +5,8 @@ function setBar(id, f, txt) { const el = $(id); el.querySelector('b').style.widt
 function refreshHUD() {
   if (!S) return;
   $('s-name').textContent = P.name; $('s-org').textContent = SHL_DATA.ORIGINS[0].name;
-  setBar('b-hp', P.hp / maxHp(), `${Math.max(0, Math.ceil(P.hp))}/${maxHp()}`); setBar('b-sat', P.sat / 100, Math.round(P.sat)); setBar('b-fat', P.fat / 100, Math.round(P.fat));
+  const lost = corruptLost(); setBar('b-hp', P.hp / (maxHp() + lost), `${Math.max(0, Math.ceil(P.hp))}/${maxHp()}`); hpBarEaten(lost);   // 侵蝕吃掉的那段（mist.js）
+  setBar('b-sat', P.sat / 100, Math.round(P.sat)); setBar('b-fat', P.fat / 100, Math.round(P.fat));
   $('b-qi').hidden = !qiOn(); if (qiOn()) setBar('b-qi', P.qi / maxQi(), `${Math.floor(P.qi)}/${maxQi()}`);   // 氣（magic.js）
   $('s-gold').textContent = P.gold; $('s-karma').textContent = karmaName(P.karma);
   let tags = '';
@@ -15,7 +16,7 @@ function refreshHUD() {
   for (const [k, v] of [['food', P.sat], ['fat', P.fat], ['cold', P.cold || 0]]) { const g = stageOf(k, v); if (g.color) tags += `<span class="tag" style="color:${STAGE_C[g.color]}"${tipAt('stage:' + k)}>${g.name}</span>`; }
   if (loadTier() >= 2) tags += `<span class="tag" style="color:${LOAD_C[loadTier()]}"${tipAt('load')}>${LOAD_NAME[loadTier()]}</span>`;
   for (const e of S.ents) if (e.follow && !e.dead) tags += `<span class="tag pal"${tipAt('pal:' + e.id)}>${esc(eName(e))}</span>`;
-  $('tags').innerHTML = tags + sickTags() + campTags() + combatTags() + lightTags();
+  $('tags').innerHTML = tags + corruptTags() + sickTags() + campTags() + combatTags() + lightTags();
   const D = SHL_DATA, TS = D.TIME_STR, t = S.t, y = TM.yearOf(t);
   $('c-time').innerHTML = `${TS.phase[TM.phaseOf(t)]} <span>${String(hour()).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}</span> ${TS.weather[wxNow()]}`;
   $('c-date').innerHTML = `${D.YEAR_NAMES[y] || y + 1}年${D.SEASONS[TM.seasonOf(t)]}・第 ${TM.dayOfSeason(t)} 日${festLabel()}`;   // 節名、獸潮（fest.js）
@@ -160,7 +161,8 @@ function helpPages() {
       ['小心', '附近有敵人時不能採、不能撿柴、不能休息']])],
     ['戰鬥與技能欄', kv([['撞敵人', '敵人撞上去就是攻擊；Q「動武」開著時撞到誰都打'],
       ['後搖', '每個動作都花時間：走一格、普攻 100，待機 60，道具 70，防禦 80。後搖越長，敵人越常出手'],
-      ['頭上的記號', '敵人下一手要做什麼：白爪是普攻，黃驚嘆是蓄力、下一手必是重擊（防禦或走開讓它落空），紅驚嘆是重擊，血滴是流血（紅）、吸血（紫）、毒（綠），盾是防禦；轉圈的星星是失衡'],
+      ['頭上的記號', '敵人下一手要做什麼：白爪是普攻，黃驚嘆是蓄力、下一手必是重擊（防禦或走開讓它落空），紅驚嘆是重擊，血滴是流血（紅）、吸血（紫）、毒（綠），盾是防禦，紫圈是要唸咒；轉圈的星星是失衡'],
+      ['光環', '敵人頭上一圈慢慢填滿的光：紫色是唸咒（填滿就施術）、橘色是蓄力（填滿就重擊）。填滿前打到失衡就打斷，光環碎掉；盾擊必斷，其他失衡招對首領五成'],
       ['1–8', '技能欄：招式（熟練夠了才會）、符、藥、食物。行囊裡選東西按「放上技能欄」'],
       ['Z', '防禦：到你下次出手前受傷大減，不會流血、中毒'], ['X', '待機：調勻呼吸，疲累 −4'],
       ['選目標', '身邊不只一個敵人時，按方向鍵或點敵人選，Esc 取消'], ['弓弩', `Q 射最近的敵人，或點 ${BOW_RANGE} 格內的敵人`]])],
@@ -187,6 +189,13 @@ function helpPages() {
       ['畫符', `${nm('hy_shrine')}的香案，或帶著符筆匣`], ['借用', '店裡的工作台要開門、店主在才借得到，滑鼠移上去看'],
       ['學術', `${Object.entries(ZHU_TEACH).map(([d, ids]) => who(d) + '教' + ids.map(i => SP[i].name).join('、')).join('，')}；殘卷、殘頁在行囊裡「研讀」`],
       ['氣', '學會第一個祝或咒才有。角色面板的「術」頁可以打坐、把術放上技能欄']])],
+    ['紅霧與侵蝕', kv([['紅霧潮', '吹了兩天以上的西風就起紅霧：前兆一天（傍晚西邊的天發紅、鎮上的人會提），來襲最多三天，過後兩天。一年最多四次'],
+      ['看天色', '鎮外按 R 露宿選單裡「看天色」；野營 50 起看得出紅霧潮、颶風這類大變天的前兆'],
+      ['來襲', '枯骨獸徑整片罩在紅霧裡：待在裡面每 4 小時侵蝕 +1；夜裡那一帶的獸有四成換成紅霧妖（撲面侵蝕 +3，防禦時 +1）。貨郎不出門'],
+      ['過後', '枯骨獸徑長出一叢血苔（一次採兩份，懸壺社收），三天內採到稀有品的機會大；偶爾也有霧蘭'],
+      ['侵蝕', '左上「侵蝕 n」，最多 30。每點讓生命上限 −1（最低 10），生命條右端暗紫紅那段就是被吃掉的'],
+      ['降侵蝕', '客棧住一晚 −10；鎮煞丹 −10（古方：霧蘭 2、夜交藤 2、蜜、文火，配得出來就悟得出）'],
+      ['巫祝', '腐骨沼最南端，沉淵祭窟封著的洞口前守著兩個祭窟巫祝：會唸血霧咒（18–24，侵蝕 +2），看到紫圈就上去打斷']])],
     ['行會與節慶', kv([['行會', `找代表的人選「行會」，可以兼任：${Object.values(GUILD).map(G => `${G.n}（${who(G.who)}）`).join('、')}`],
       ['入會', '交出行會要的東西（有的還要幫工）就能入會，之後領差事、累積聲望升階；角色面板的「身分」頁看進度'],
       ['節慶', '十二神祭、窯神祭、山神祭、歲除。日期旁會標節名，廣場擺供桌（上供、幫忙）與祭攤；有些店休市'],

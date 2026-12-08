@@ -83,6 +83,7 @@ function spawnOn(w, o) {
   if (w.phase && !w.phase.includes(T.phaseOf(S.t))) return false;
   if (w.wx && !w.wx.includes(T.weatherHere(S.t))) return false;
   if (w.rainYesterday && !rainedYesterday()) return false;
+  if (w.after && !(T.wxSince(w.after.kind, S.t) <= w.after.days || T.hash01(((S.seed || 0) + o * 7919 + 1) >>> 0, gday()) < (w.orChance || 0))) return false;   // 天象過後幾天內，或平常的小機率（霧蘭）
   if (w.chance !== undefined && !(T.hash01(((S.seed || 0) + o * 7919) >>> 0, gday()) < w.chance)) return false;
   return true;
 }
@@ -90,7 +91,8 @@ function nodeShown(k) {
   const N = NODE_AT[k], d = GN[N.o];
   if (d.many) return N.i < herbCap(N.n);
   if (d.skill && profLv(d.skill) < SHL_DATA.WILD.N.skillLv) return false;
-  if (d.fog) return N.i < (fogDay() ? d.fog : N.n);   // 鬼面蕈：起霧的日子多幾處（舊版 SPAWNS 的 wxMax）
+  if (d.fog) return N.i < (fogDay() ? d.fog : N.n);
+  if (d.mist) return mistPhase() === d.mist;   // 血苔：紅霧潮過後才有（mist.js）   // 鬼面蕈：起霧的日子多幾處（舊版 SPAWNS 的 wxMax）
   return !d.when || spawnOn(d.when, N.o);
 }
 // 今天起霧了沒：霧只在清晨（SHL_TIME 05:00–10:00，大霧整日），看今天 07:00 的天候
@@ -143,7 +145,7 @@ function gatherGrade(id, sk) {
 // 舊版 gatherYield：份數、雙份、多挖一塊、靈覺、辨出毒藤、熟練、品級（一次採的整份同一級）
 function gatherYield(d) {
   const herb = d.kind === 'herb', notes = [];
-  let n = herb && d.many ? ri(1, 2) : 1;
+  let n = d.n || (herb && d.many ? ri(1, 2) : 1);   // d.n：固定份數（血苔兩份）
   if (herb && perk('cai', 50) && rnd() < 0.4) { n *= 2; notes.push('雙份'); }
   if (!herb && perk('kuang', 50) && rnd() < 0.35) { n += 1; notes.push('多挖一塊'); }
   if (rnd() < (attrVal('ling') - 10) * 0.02) { n += 1; notes.push('靈覺'); }

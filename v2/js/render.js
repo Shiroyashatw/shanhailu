@@ -179,7 +179,7 @@ function drawEnt(e, p, now) {
   const isP = e === P, sx = Math.round(p[0] * 16 - camx), sy = Math.round(p[1] * 16 - camy), look = isP ? PLOOK : eLook(e);
   if (!isP && e.down && OB[K(e.x, e.y)] !== O.BED) { vg.save(); R(vg, 'rgba(20,16,30,.28)', sx + 1, sy + 12, 14, 2); vg.translate(sx + 8, sy + 5); vg.rotate(-Math.PI / 2); vg.drawImage(charSprite(look), -8, -8); vg.restore(); return; }   // V2-I：被打倒的橫躺在地上
   if (!isP && e.st === 's' && (OB[K(e.x, e.y)] === O.BED || OB[K(e.x, e.y)] === O.BEDROLL || OB[K(e.x, e.y)] === O.MAT)) { vg.drawImage(charSprite(look), 0, 0, 16, 9, sx, sy + (OB[K(e.x, e.y)] === O.BED ? -5 : 1), 16, 9); return; }   // 睡著只露出頭（鋪蓋是 stall.js 的）
-  const spr = charSprite(look, e.up);
+  const spr = look.mist ? mistSprite(look.mist, now / 240 + (e._seed || 0)) : charSprite(look, e.up);   // 紅霧妖會飄（art_mist.js）
   R(vg, 'rgba(20,16,30,.28)', sx + 3, sy + 13, 10, 2); R(vg, 'rgba(20,16,30,.28)', sx + 4, sy + 15, 8, 1);
   if (e._seed === undefined) e._seed = Math.random() * 1000;
   const bob = !ANIM.has(e.id) && e.st !== 's' && (((now + e._seed * 7) / 480) | 0) % 2 ? 1 : 0;
@@ -212,7 +212,9 @@ const MARK = {
   drain: [['..#..', '.###.', '#####', '#####', '.###.'], '#b05ad0'],
   poison: [['..#..', '.###.', '#####', '#####', '.###.'], '#7fd04a'],
   corrupt: [['#...#', '.#.#.', '..#..', '.#.#.', '#...#'], '#e07ab0'],
-  guard: [['#####', '#####', '#####', '.###.', '..#..'], '#9fc3e8']
+  guard: [['#####', '#####', '#####', '.###.', '..#..'], '#9fc3e8'],
+  chant: [['.###.', '#...#', '#.#.#', '#...#', '.###.'], '#c79bff'],   // 下一手要唸咒；唸完是施術（V2-CC）
+  spell: [['#.#.#', '.###.', '##.##', '.###.', '#.#.#'], '#e0a0ff']
 };
 function mark5(rows, col, x, y) {
   for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) rows.forEach((r, j) => { for (let i = 0; i < 5; i++) if (r[i] === '#') R(vg, '#0d141a', x + i + ox, y + j + oy, 1, 1); });
@@ -326,7 +328,7 @@ function nightLife(now, hh, na, wx) {
 }
 function draw(now) {
   actPre(now);   // 跑條到了就出結果、誰看得到你、頭上按鈕該不該收（act.js）
-  const se = TM.seasonOf(S.t); if (se !== GSEASON) { setSeason(se); buildObjSprites(); buildTownSprites(); buildWildSprites(); buildCampSprites(); buildSwampSprites(); renderGround(); buildMini(); }   // 換季才重畫
+  const se = TM.seasonOf(S.t); if (se !== GSEASON) { setSeason(se); buildObjSprites(); buildTownSprites(); buildWildSprites(); buildCampSprites(); buildSwampSprites(); buildMistSprites(); renderGround(); buildMini(); }   // 換季才重畫
   festSync();   // 節慶擺設（fest.js）
   npcSync();   // 墳、傳聞的富脈（npcs.js）
   const wx = wxNow();
@@ -350,7 +352,7 @@ function draw(now) {
     const r = rows[y - y0]; if (r) for (const [e, p] of r) drawEnt(e, p, now);
   }
   if (dn) dunDark(now, pp, x0, y0, x1, y1);
-  else { const M = MAPS[CUR_MAP]; critters(now, hh, na, wx); wxTint(wx); if (M.fx) M.fx(now, x0, y0, x1, y1, na, 0); lighting(now, pp); if (M.fx) M.fx(now, x0, y0, x1, y1, na, 1); wxParticles(now, na, wx); nightLife(now, hh, na, wx); }   // M.fx：這張圖自己的特效，光影前、後各畫一次（腐骨沼的油光、磷火）
+  else { const M = MAPS[CUR_MAP]; critters(now, hh, na, wx); wxTint(wx); if (M.fx) M.fx(now, x0, y0, x1, y1, na, 0); lighting(now, pp); if (M.fx) M.fx(now, x0, y0, x1, y1, na, 1); wxParticles(now, na, wx); nightLife(now, hh, na, wx); mistFx(now, hh, na); }   // 紅霧潮（mist.js）   // M.fx：這張圖自己的特效，光影前、後各畫一次（腐骨沼的油光、磷火）
   drawSparks(now, dn);
   if (AIM) for (const e of AIM.cands) if (!e.dead) {   // 瞄準：可選的敵人描邊（深框＋閃的金框）
     const p = rpos(e, now), x = Math.round(p[0] * 16 - camx), y = Math.round(p[1] * 16 - camy) - 4;
@@ -359,6 +361,7 @@ function draw(now) {
   if (hover && !PANEL) { vg.strokeStyle = 'rgba(255,255,255,.6)'; vg.strokeRect(hover[0] * 16 - camx + .5, hover[1] * 16 - camy + .5, 15, 15); }
   ctx.imageSmoothingEnabled = false; ctx.drawImage(view, 0, 0, VW * zoom, VH * zoom);
   drawFloats(now);
+  foeRings(now);   // 敵人唸咒、蓄力的光環（mist.js）
   actPost(now);   // 頭上的按鈕、泡泡、跑條的圓圈、拿到東西的飄字（act.js）
   hintBar();   // 技能欄上方的提示列（hint.js）
 }

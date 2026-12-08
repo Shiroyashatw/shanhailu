@@ -80,7 +80,8 @@ function doingOf(e) {
 
 /* ---------- 技能欄上方的提示列：腳下能撿的、面前能撞的 ---------- */
 function hintText() {
-  const out = [], gs = S.gitems.filter(g => g.x === P.x && g.y === P.y), hk = objHint(K(P.x, P.y));
+  const ch = S.ents.find(e => !e.dead && e.k === 'mon' && e.charged && mdist(e, P) <= 8);   // 敵人在唸咒、蓄力（combat.js、mist.js）
+  const out = ch ? [ch.charged === 'spell' ? `${eName(ch)}正在唸咒，打到失衡可以打斷（盾擊必斷）` : `${eName(ch)}在蓄力，下一手是重擊：防禦、走開，或打到失衡打斷`] : [], gs = S.gitems.filter(g => g.x === P.x && g.y === P.y), hk = objHint(K(P.x, P.y));
   if (gs.length) out.push('G 撿起：' + gs.map(g => g.id === 'gold' ? `銀兩 ×${g.n}` : itemName(g) + (g.n > 1 ? ' ×' + g.n : '')).join('、'));
   else if (hk && hk.how === '站上去按 G') out.push('G ' + hk.act);
   const front = [];

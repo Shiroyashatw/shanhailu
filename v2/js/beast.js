@@ -29,6 +29,7 @@ const THREAT = {
 const nightOut = () => ['dusk', 'night'].includes(SHL_TIME.phaseOf(S.t));
 function lairCap(l) {
   if (l.night && !nightOut()) return 0;
+  if (l.fix) return l.max;   // 守著地方的（祭窟巫祝，mist.js）：不看季節
   const s = SHL_TIME.seasonOf(S.t), R = SHL_DATA.SEASON.REGION.default;
   const c = Math.max(0, l.max + R.YIELD.track[s] + (R.TRACK[l.m] || [0, 0, 0, 0])[s]);
   return c ? c + tideAdd(l) : 0;   // 獸潮多一隻（fest.js）
@@ -55,7 +56,7 @@ function lairFill(hide, only) {
   });
 }
 function beastInit() { lairFill(false); }
-function beastHour() { if (onWild()) lairFill(true, l => l.night); }   // 每小時（game.js passTime）：夜裡出沒的窩跟著天色出來、躲回去
+function beastHour() { if (onWild()) { lairFill(true, l => l.night); mistBeasts(); } }   // mistBeasts：紅霧潮夜裡的紅霧妖（mist.js）   // 每小時（game.js passTime）：夜裡出沒的窩跟著天色出來、躲回去
 function beastDawn() {
   for (let i = S.ents.length - 1; i >= 0; i--) if (S.ents[i].k === 'mon' && S.ents[i].dead) S.ents.splice(i, 1);   // 屍首不留，死了的由窩補新的
   lairFill(true);

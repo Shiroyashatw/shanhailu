@@ -26,7 +26,7 @@ const stageList = (k) => SHL_DATA.SURVIVAL_STAGES[k];
 const TIPS = {
   hp() {
     const why = [P.sat < 30 && '餓了', coldStage().fx.noRegen && '太冷', sickFx().noRegen && '病著'].filter(Boolean);
-    return { t: `生命 ${Math.ceil(P.hp)}/${maxHp()}`, what: '歸零就倒下：被抬到窯神廟、花掉一半銀兩（身上有案就進牢）。上限 50＋體魄×3，生病、咒噬會壓低。',
+    return { t: `生命 ${Math.ceil(P.hp)}/${maxHp()}`, what: '歸零就倒下：被抬到窯神廟、花掉一半銀兩（身上有案就進牢）。上限 50＋體魄×3，生病、咒噬、侵蝕會壓低（生命條右端暗紫紅那段是被侵蝕吃掉的）。',
       now: why.length ? `現在不會自然回血（${why.join('、')}）。` : '醒著、飽食 30 以上，每小時回 1 點。',
       left: P.hp < maxHp() && !why.length ? `照自然回復，回滿要 ${tDur((maxHp() - P.hp) * 60)}。` : '',
       fix: '吃回血的藥（金創藥水、回春丹）；到客棧住一晚，睡到天亮生命回滿；窯神廟能治療。' };
@@ -130,6 +130,12 @@ const TIPS = {
     return { t: f.name, what: `節慶。${DECO_OF[f.F.id] === 'fork' ? '野徑岔口' : '水井廣場'}擺了供桌，可以上供、幫忙；廣場有祭攤。`,
       now: (shut.length ? `休市：${shut.join('、')}。` : '店照常開。') + (festWarm() ? `吃過年夜飯，禦寒 +${festWarm()}。` : ''),
       left: S.t < f.s ? `${tDur(f.s - S.t)}後開始。` : `還有 ${tDur(f.e - S.t)}。`, fix: '過了就收。' };
+  },
+  corrupt() {
+    const v = P.corrupt || 0; if (!v) return null;
+    return { t: `侵蝕 ${v}/30`, what: '紅霧滲進身子裡。紅霧潮來襲時待在枯骨獸徑每 4 小時 +1；紅霧妖撲面 +3（防禦 +1）；巫祝的血霧咒 +2（防禦 +1）；瘴病轉重每天 +1。',
+      now: `生命上限 −${corruptLost()}（現在 ${maxHp()}，最低 10）。`, left: '不會自己退。',
+      fix: '到客棧住一晚 −10；鎮煞丹 −10（古方：霧蘭 2、夜交藤 2、蜜、文火）。' };
   },
   tide() {
     const w = S.tide; if (!tideOn()) return null;

@@ -38,7 +38,7 @@ function newGame() {
   // 舊版 applyOrigin 開局是金創藥水 2、乾餅 2；乾餅 2 → 4：試玩一天吃掉約 3.7 個，2 個第二天就斷糧
   S = { v: 3, t: 480, turn: 0, uid: 1, player: { id: 'player', name: SHL_DATA.NAME_DEFAULT.sur + SHL_DATA.NAME_DEFAULT.given, x: START_POS[0], y: START_POS[1], hp: 80, sat: 80, gold: 60, karma: 0, wanted: 0, inv: [{ id: 'bread', n: 4 }, { id: 'pot_hp', n: 2 }, { id: 'pick', n: 1 }], shadow: 0, room: 0, stance: 0, fx: 1, tres: 0 },
     ents: [], doors: {}, cont: {}, plants: {}, gitems: [], log: [], flags: {}, stats: { stolen: 0, kills: 0, caught: 0 }, shops: {}, over: null, arrest: null };
-  P = Object.assign(S.player, newChar()); magicFix(); sickFix();
+  P = Object.assign(S.player, newChar()); magicFix(); sickFix(); mistFix();
   for (const id of SHL_DATA.ORIGINS[0].gear) { addItem(id, 1); equip(id); }   // 平民開局的鏽刃、布衣
   S.log.length = 0;
   S.npc = null; npcFix();   // 職位與人（npcs.js）：DEF 換回開局那一班人
@@ -55,7 +55,7 @@ function save() { try { localStorage.setItem(SAVE_KEY, serialize()); } catch (e)
 function loadState(o) { try { if (typeof o === 'string') o = JSON.parse(o); if (!o || o.v !== 3 || !o.player || !o.ents) return false; S = o; P = S.player; mapLoad();   // 地圖陣列換成存檔那張（maps.js）
   const W = onWild() ? S.ents : S.maps.wild.ents; for (const d of NPCS) if (!W.some(e => e.def === d.id)) W.push(mkNpc(d));   // 後來加的人（岔口黑攤的攤主），舊存檔沒有就補上
   for (const id in SHOPS) if (!S.shops[id]) S.shops[id] = SHOPS[id].stock.map(([i, n]) => ({ id: i, n }));
-  npcFix(); questFix(); fireSync(); trapSync(); magicFix(); sickFix(); for (const p of SHL_DATA.PROFS) if (!P.prof[p.id]) P.prof[p.id] = { lv: 0, xp: 0 };   // 後來加的熟練（打造、製符、製皮），舊存檔補上
+  npcFix(); questFix(); fireSync(); trapSync(); magicFix(); sickFix(); mistFix(); for (const p of SHL_DATA.PROFS) if (!P.prof[p.id]) P.prof[p.id] = { lv: 0, xp: 0 };   // 後來加的熟練（打造、製符、製皮），舊存檔補上
   return true; } catch (e) { return false; } }
 
 /* ---------- 背包 ---------- */
@@ -85,7 +85,7 @@ function useItem(idx) {
   if (I.fu) return useFu(idx);
   if (I.t === 'scroll') return readScroll(idx);   // 殘卷、殘頁（magic.js）   // 定魄符、護身符（combat.js）
   if (I.slot) { if (eqCount(it.id) >= countItem(it.id)) unequip(EQ_SLOTS.find(s => P.eq[s] === it.id)); else equip(it.id); UI.refresh(); return; }
-  if (!(I.sat || I.heal || I.fat || I.buff || I.cure || I.cold)) return log(`${I.n}現在用不上。`);
+  if (!(I.sat || I.heal || I.fat || I.buff || I.cure || I.cold || I.corrupt)) return log(`${I.n}現在用不上。`);
   // 舊版 useItem：金創藥水加煉藥熟練、烤肉乾糧加烹食熟練
   const heal = (I.heal || 0) + (it.id === 'pot_hp' ? Math.round(profLv('yao') * 0.3) : 0), food = Math.round(((I.sat || 0) + (it.id === 'ration' ? Math.round(profLv('peng') * 0.2) : 0)) * sickFx().eat), fx = [];
   if (heal) { P.hp = Math.min(maxHp(), P.hp + heal); fx.push('生命 +' + heal); }
@@ -336,9 +336,9 @@ function takeFrom(k, i, go) {
   const nm = it.id === 'gold' ? `銀子 ${it.n} 兩` : itemName(it) + (it.n > 1 ? ' ×' + it.n : '');
   if (owned) {
     S.stats.stolen += val; if (c.holy) log('你把手伸進了奉獻箱。良心隱隱作痛。', 'crime');
-    const woke = wakeRoll(c.z), seen = spotted().filter(x => !woke.includes(x)).concat(woke);   // 被吵醒又看得到你的，一定算看見
+    const woke = wakeRoll(c.z), by = spotted().filter(x => !woke.includes(x)).concat(woke);   // 被吵醒又看得到你的，一定算看見
     log(`你拿走了${nm}。`, 'crime');
-    seen = crime(c.holy ? 'holy' : 'steal', { value: val, seenBy: seen });
+    seen = crime(c.holy ? 'holy' : 'steal', { value: val, seenBy: by });
     if (!seen) { gainProf('tou', 2 + Math.min(6, val / 40 | 0)); log('沒有人看見。', 'crime'); }
   } else log(`你拿走了${nm}。`);
   endTurn(); return seen;
@@ -353,6 +353,7 @@ function sleepUntilMorning() {
   const h = hour(); let mins = (h >= 18 || h < 6) ? ((24 + 6 - h) % 24) * 60 - (S.t % 60) : 480; if (mins <= 0) mins = 480;
   const lamp = lampSleep(); P._away = 1; passTime(mins, { sleep: 1, safe: 1 }); P._away = 0; lampWake(lamp);
   // 舊版客棧歇一夜一律回滿；第二版斷糧（醒來飽食 0）不回，免得餓著睡覺等於沒有懲罰
+  if (P.corrupt) corruptAdd(-10, '客房睡了一夜');   // 舊版住店：侵蝕 −10（mist.js）
   const fed = P.sat > 0; if (fed) P.hp = maxHp(); P.fat = 0; restQi('bed', 1); unstick(); log(fed ? '你睡了個好覺，生命回滿，疲累也消了。' : '你餓著肚子睡了一覺，疲累消了，傷卻沒有好轉。', fed ? 'good' : 'bad'); save(); UI.refresh();
 }
 function altarPray() {   // 窯神廟的香案另有「借香案畫符」（craft.js craftObj）
@@ -449,7 +450,7 @@ function passTime(mins, o) {
   UI.refresh(); return ok;
 }
 function tickPlayer(o) {
-  tickBody(o); campTick(); magicTick(o); lightTick(); trapSync(); sickTick(o); mapTick(o);
+  tickBody(o); campTick(); magicTick(o); lightTick(); trapSync(); sickTick(o); mapTick(o); mistTick(o);
   if (P.shadow > 0) { P.shadow--; if (P.shadow === 0) log('影行藥水的效果消失了。'); }
   favorTick();
 }
@@ -525,6 +526,7 @@ function talkLine(e) {
   if (e.k === 'ani') return pick(d.lines);
   if (P.wanted && !d.guard && !d.fence) return pick(GENERIC.scared);
   if (P.karma <= -30 && !d.fence && rnd() < .6) return pick(GENERIC.disgust);
+  const ml = mistTalk(e); if (ml) return ml;   // 紅霧潮的閒話（mist.js）
   const fl = festTalk(); if (fl) return fl;   // 節慶、獸潮的閒話（fest.js）
   if (e.talkDay !== day()) { e.talkDay = day(); if (e.aff < REL.SRC.meet[1]) e.aff = Math.min(REL.SRC.meet[1], e.aff + REL.SRC.meet[0]); }   // 舊版 npc.meet：一天一次熟識 +1，最多累到 10
   if (e.aff >= 30 && d.warm && rnd() < .55) return pick(d.warm);

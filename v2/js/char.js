@@ -64,7 +64,7 @@ function unequip(slot) { const id = P.eq[slot]; if (!id) return; P.eq[slot] = nu
 function fixEq() { for (const s of EQ_SLOTS) if (P.eq[s] && eqCount(P.eq[s]) > countItem(P.eq[s])) P.eq[s] = null; }   // 東西離手後清掉對應的格
 
 /* ---------- 生命、負重（舊版 maxHp、carryCap、totalWt、loadBand） ---------- */
-function maxHp() { return sickHp(curseHp(Math.max(10, 50 + attrVal('ti') * 3))); }   // 借命咒、咒噬・重（magic.js）；重症（sick.js）
+function maxHp() { return sickHp(curseHp(Math.max(10, 50 + attrVal('ti') * 3 - (P.corrupt || 0)))); }   // 借命咒、咒噬・重（magic.js）；重症（sick.js）；侵蝕每點 −1（mist.js）
 function carryNow() {
   let w = P.inv.reduce((s, it) => s + (ITEMS[it.id].w || 0) * it.n, 0);
   if (perk('qing', 25)) for (const s of EQ_SLOTS) { const I = eqItem(s); if (I && I.ac === 'light') w -= I.w / 2; }

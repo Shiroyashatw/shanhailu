@@ -151,6 +151,16 @@ const SHOT = '/tmp/v2ua'; fs.mkdirSync(SHOT, { recursive: true });
   out.topView = await ev(() => ({ view: T.inView(), below: hmEl.classList.contains('below') }));
   ok(out.topView.view, '畫面最上面的人，頭上按鈕跑出畫面 ' + JSON.stringify(out.topView));
 
+  // 9. 從別人家的櫃子偷拿：跑完不能出錯，東西到手（曾經在這裡對 const 重新賦值而丟例外）
+  out.take = await ev(() => {
+    closePanel(); headClose();
+    const k = Object.keys(S.cont).find(k => { const c = S.cont[k]; return c.z >= 0 && !c.free && !c.holy; }); if (!k) return { err: '找不到別人家的櫃子' };
+    S.cont[k].items = [{ id: 'bread', n: 1 }]; const n0 = countItem('bread');
+    try { takeFrom(+k, 0); } catch (e) { return { err: e.message }; }
+    return { got: countItem('bread') - n0 };
+  });
+  ok(!out.take.err && out.take.got === 1, '偷拿別人櫃子裡的東西出錯 ' + JSON.stringify(out.take));
+
   console.log(JSON.stringify(out));
   console.log('ERRS', JSON.stringify(errs.slice(0, 8)));
   const all = fail.concat(errs);

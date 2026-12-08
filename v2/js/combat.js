@@ -55,23 +55,26 @@ function foeDown(e) { e.bleed = e.poison = e.brk = 0; e.charged = 0; e.sb = 0; k
 
 /* ---------- 敵人的意圖與出手（舊版 rollIntent、enemyAct） ---------- */
 function foeIntent(e) {
-  if (e.charged) return 'heavy';
+  if (e.charged) return e.charged === 'spell' ? 'spell' : 'heavy';   // 唸完咒：下一手必定施術（V2-CC）
   const E = FOE[e.mon], k = E.pat[e.pi % E.pat.length];
   return k === 'heavy' && !E.heavy ? 'atk' : k;
 }
 function nextIntent(e) { if (e.charged) e.charged = 0; else e.pi = (e.pi + 1) % FOE[e.mon].pat.length; }
-// 對玩家出一手；要貼身。蓄力後你走開了，重擊落空（走格子版多出來的對策）。回傳有沒有出手
+// 對玩家出一手；要貼身（唸咒、施術在 6 格內看得到就行）。蓄力後你走開了，重擊落空（走格子版多出來的對策）。回傳有沒有出手
 function foeAct(e) {
   const k = foeIntent(e), E = FOE[e.mon], adj = !P._away && mdist(e, P) === 1, n = E.name;
-  if (!adj && !e.charged) return false;
+  const cast = (k === 'chant' || k === 'spell') && !P._away && mdist(e, P) <= BOW_RANGE && los(e.x, e.y, P.x, P.y);
+  if (!adj && !cast && !e.charged) return false;
   e.guard = 0; nextIntent(e);
-  if (!adj) { log(`${n}的重擊撲了個空。`, 'good'); UI.float(e.x, e.y, '落空', '#cfd8dc'); return true; }
-  UI.bump(e, P.x - e.x, P.y - e.y);
+  if (!adj && !cast) { log(k === 'spell' ? `${n}的〈${E.spell.name}〉找不到對象，散了。` : `${n}的重擊撲了個空。`, 'good'); UI.float(e.x, e.y, '落空', '#cfd8dc'); return true; }
+  if (adj) UI.bump(e, P.x - e.x, P.y - e.y);
   if (k === 'guard') { e.guard = 6; UI.float(e.x, e.y, '防禦', '#9fc3e8'); return true; }
-  if (k === 'charge') { e.charged = 1; log(`${n}蓄力：下一次出手必為重擊！`, 'bad'); UI.float(e.x, e.y, '蓄力', '#ff7a6b'); UI.stopAuto(); return true; }
+  if (k === 'charge') { e.charged = 1; e._rt = 0; log(`${n}蓄力：下一次出手必為重擊！`, 'bad'); UI.float(e.x, e.y, '蓄力', '#ff7a6b'); UI.stopAuto(); return true; }
+  // 唸咒（舊版 enemyAct 的 chant）：這一手不出手，頭上一圈紫色光環慢慢填滿；填滿前打到失衡就打斷（stagger）
+  if (k === 'chant') { e.charged = 'spell'; e._rt = 0; log(`${n}開始唸〈${E.spell.name}〉：下一手必定施術！打到失衡可以打斷。`, 'bad'); UI.float(e.x, e.y, '唸咒', '#c79bff'); UI.stopAuto(); return true; }
   gainProf('shan', 2, E.lv);
   if (rnd() < clamp(dodgeChance() + (P.evade || 0), 0, 0.95)) { log(`你閃過了${n}的攻擊。`); UI.float(P.x, P.y, '閃開', '#cfd8dc'); return true; }
-  const r = k === 'heavy' ? E.heavy || [E.dmg[0] * 2, E.dmg[1] * 2] : E.dmg, ar = armorVal(), ac = (eqItem('chest') || {}).ac;
+  const r = k === 'spell' ? E.spell.dmg : k === 'heavy' ? E.heavy || [E.dmg[0] * 2, E.dmg[1] * 2] : E.dmg, ar = armorVal(), ac = (eqItem('chest') || {}).ac;
   let d = ri(r[0], r[1]) * (1 - ar / (ar + 30));
   if (P.defend) { d *= hasShield() ? clamp(0.4 - profLv('dun') * 0.002, 0.2, 0.4) : 0.45; if (hasShield()) gainProf('dun', 4, E.lv); }
   if (k === 'heavy' && ac === 'heavy' && perk('zhong', 25)) d *= 0.85;
@@ -84,21 +87,24 @@ function foeAct(e) {
   P.hp -= d; UI.float(P.x, P.y, '-' + d, '#ff7a6b'); UI.flash(P); UI.stopAuto();
   chantHurt(d, k === 'heavy');   // 吟唱中挨打可能斷（magic.js）
   if (ac === 'light') gainProf('qing', 2, E.lv); else if (ac === 'heavy') gainProf('zhong', 2, E.lv);
-  const verb = { heavy: '重擊', bleed: '撕咬', poison: '毒咬', drain: '吸血', corrupt: '紅霧撲面' }[k] || '攻擊';
+  const verb = k === 'spell' ? `施〈${E.spell.name}〉` : { heavy: '重擊', bleed: '撕咬', poison: '毒咬', drain: '吸血', corrupt: '紅霧撲面' }[k] || '攻擊';
   log(`${n}${verb}，你受到 ${d} 點傷害。`, 'bad');
-  if (P.hp <= 0) { playerDie(n + (k === 'heavy' ? '的重擊' : '')); return true; }
+  if (P.hp <= 0) { playerDie(n + (k === 'spell' ? `的〈${E.spell.name}〉` : k === 'heavy' ? '的重擊' : '')); return true; }
   if (k === 'bleed' && !P.defend && rnd() * 100 >= (attrVal('xin') - 10) * 3) { P.bleed = 3; P.bleedBy = n; log('你開始流血（3 息）。', 'bad'); }
   if (k === 'poison' && !P.defend) { P.poison = 3; P.poisonBy = n; log('你中毒了（3 息）。', 'bad'); }
   if (k === 'drain') { const h = Math.ceil(d / 2); e.hp = Math.min(e.mhp, e.hp + h); log(`${n}吸了你的血，回復 ${h}。`); }
-  // shortcut: 舊版的侵蝕（corrupt）第二版還沒有，紅霧只算傷害；等術與氣那一批再接
+  if (k === 'corrupt') corruptAdd(P.defend ? 1 : 3);   // 紅霧妖：侵蝕 +3，防禦時 +1（舊版 enemyAct；mist.js）
+  if (k === 'spell' && E.spell.corrupt) corruptAdd(P.defend ? E.spell.corrupt / 2 : E.spell.corrupt);   // 咒的侵蝕，防禦時減半
   if (P.defend && hasShield() && perk('dun', 25)) { const rf = ri(2, 4); e.hp -= rf; log(`盾面反震，${n}受到 ${rf} 點傷害。`); if (e.hp <= 0) foeDown(e); }
   return true;
 }
-// 失衡：條退到 −50、停一手；打斷蓄力（舊版 stagger、stagNow）。只有野外敵人有條
+// 失衡：條退到 −50、停一手；打斷蓄力與唸咒（舊版 stagger、stagNow）。只有野外敵人有條
 function stagger(e) {
   if (e.k !== 'mon') return;
   e.bar = Math.min(e.bar || 0, ATB.STAG_B); e.sb = 1;
-  if (e.charged) e.charged = 0; else if (FOE[e.mon].pat[e.pi] === 'charge') nextIntent(e);
+  const pk = FOE[e.mon].pat[e.pi % FOE[e.mon].pat.length], was = e.charged;
+  if (e.charged) e.charged = 0; else if (pk === 'charge' || pk === 'chant') nextIntent(e);
+  if (was || pk === 'charge' || pk === 'chant') foeBroke(e, was ? was === 'spell' : pk === 'chant');   // 光環碎掉、飄「打斷！」（mist.js）
 }
 
 /* ---------- 你出手（舊版 strike、useTech） ---------- */
@@ -142,7 +148,7 @@ function useTech(T, tgt) {
     tgt.hp -= d; UI.float(tgt.x, tgt.y, '-' + d, '#fff1b0'); UI.flash(tgt); log(`盾擊${eName(tgt)}，造成 ${d} 點傷害。`);
     gainProf('dun', 5, foeLv(tgt));
     if (tgt.hp <= 0) { if (downable(tgt)) knockDown(tgt, 'fight', 1); else foeDown(tgt); }
-    else if (tgt.charged || (tgt.k === 'mon' && foeIntent(tgt) === 'charge')) { stagger(tgt); log(`${eName(tgt)}的蓄力被打斷。`, 'good'); }
+    else if (tgt.charged || (tgt.k === 'mon' && ['charge', 'chant'].includes(foeIntent(tgt)))) stagger(tgt);   // 盾擊：蓄力、唸咒必斷（foeBroke 寫訊息）
     return passTime(2, { w: actW(T.id) });
   }
   for (let i = 0; i < (T.times || 1); i++) {

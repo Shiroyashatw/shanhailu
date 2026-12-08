@@ -199,13 +199,18 @@ function actPost(now) {
   if (ACT) {   // 跑條：人物頭上的圓圈（放不下就放腳下）
     const pp = rpos(P, now), t = clamp((now - ACT.t0) / ACT.dur, 0, 1), r = Math.max(9, zoom * 4.2), cx = (pp[0] * 16 + 8 - camx) * zoom;
     let cy = (pp[1] * 16 - 6 - camy) * zoom - r; if (cy - r < 6) cy = (pp[1] * 16 + 18 - camy) * zoom + r;
-    ctx.lineWidth = Math.max(3, r * .32); ctx.fillStyle = 'rgba(9,14,18,.85)'; ctx.beginPath(); ctx.arc(cx, cy, r + ctx.lineWidth * .9, 0, 7); ctx.fill();
-    ctx.strokeStyle = '#36505c'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.stroke();
-    ctx.strokeStyle = ACT.crime ? '#c79bff' : '#f2b441'; ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + t * Math.PI * 2); ctx.stroke();
-    const fs = Math.max(12, Math.round(zoom * 4)); ctx.font = `700 ${fs}px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.lineWidth = 3; ctx.strokeStyle = '#0d141a'; ctx.strokeText(ACT.label, cx + r + 8, cy); ctx.fillStyle = '#efe6cf'; ctx.fillText(ACT.label, cx + r + 8, cy); ctx.textBaseline = 'alphabetic';
+    ringDraw(cx, cy, r, t, ACT.crime ? '#c79bff' : '#f2b441', ACT.label);
   }
   gainFloats();
+}
+// 一圈慢慢填滿的光環：底色圓盤、灰軌、彩色的弧，右邊寫字。bg：底盤的不透明度（敵人頭上的淡一點，看得到裡面的意圖記號；mist.js）
+function ringDraw(cx, cy, r, t, col, label, bg) {
+  ctx.lineWidth = Math.max(3, r * .32); ctx.fillStyle = `rgba(9,14,18,${bg === undefined ? .85 : bg})`; ctx.beginPath(); ctx.arc(cx, cy, r + ctx.lineWidth * .9, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#36505c'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.stroke();
+  ctx.strokeStyle = col; ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + t * Math.PI * 2); ctx.stroke();
+  const fs = Math.max(12, Math.round(zoom * 4)); ctx.font = `700 ${fs}px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  const up = bg !== undefined, tx = up ? cx : cx + r + 8, ty = up ? cy - r - fs * .9 : cy; if (up) ctx.textAlign = 'center';   // 敵人頭上的寫在光環上面，免得壓到旁邊的人
+  ctx.lineWidth = 3; ctx.strokeStyle = '#0d141a'; ctx.strokeText(label, tx, ty); ctx.fillStyle = up ? col : '#efe6cf'; ctx.fillText(label, tx, ty); ctx.textBaseline = 'alphabetic';
 }
 
 /* ---------- 拿到東西、花錢得錢：人物頭上飄圖示與數量（跟上一格比） ---------- */

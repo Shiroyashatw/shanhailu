@@ -15,7 +15,7 @@ const GUILD = {
     // 舊版升藥師要把金創藥水送到破曉營傷兵帳、並帶回腐骨沼的血苔；第二版兩處都沒有，改成交給社裡
     up: [null, { key: 'order', n: 10, t: '親手煉 10 份藥交給社裡（訂製差事交的算）' }, { give: { pot_hp: 5 }, made: 1, t: '親手煉的金創藥水 ×5 交給社裡' }],
     jobs: [['supply', 'herb_zx', 4, 0, 3], ['supply', 'leaf_qx', 3, 0, 3], ['supply', 'vine_du', 2, 0, 2], ['order', 'pot_hp', 3, 0, 2], ['order', 'pot_ft', 3, 0, 2],
-      ['order', 'pill_zhang', 2, 1, 1.5], ['order', 'soup_qh', 3, 2, 1]],   // 蛭腺、血苔、解毒丸、止血散、回春丹要第二版沒有的料，不出
+      ['order', 'pill_zhang', 2, 1, 1.5], ['order', 'soup_qh', 3, 2, 1], ['supply', 'blood_moss', 2, 0, 1]],   // 血苔：紅霧潮過後枯骨獸徑有（mist.js；舊版 route_data.js）。蛭腺、解毒丸、止血散、回春丹還不出
     perks: [
       [SELL(1.10, { cls: ['herb'], at: 'hy_apoth', t: '藥鋪收購藥材 +10%' })],
       [SELL(1.15, { cls: ['herb', 'potion'], at: 'hy_apoth', t: '藥鋪收購藥材、成藥 +15%' }), BUY(0.9, 'hy_apoth', '藥鋪買價九折'), { learn: ['r_zx', 'r_zhang'], t: '方子：止血散、祛瘴丸' },

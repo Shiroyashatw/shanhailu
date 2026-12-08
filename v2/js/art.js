@@ -424,6 +424,7 @@ const SPRC = new Map();
 const BACKCH = { bald: 's', beard: 's', hood: 'c', helmet: 'm', skull: 'w' };
 const LEGGED = { tunic: 1, apron: 1, armor: 1, bones: 1 };
 function charSprite(look, back) {
+  if (look.mist) return mistSprite(look.mist, 0);   // 紅霧妖、祭窟巫祝（art_mist.js）
   const beast = !!look.spr; if (beast) back = 0;
   const key = (back ? 'B' : 'F') + JSON.stringify(look);
   if (SPRC.has(key)) return SPRC.get(key);
