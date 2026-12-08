@@ -106,6 +106,7 @@ KILL_HOOKS.push((e) => {
   if (E.beast) {
     let sk = ri(E.skin[0], E.skin[1]), fine = 0; const mt = ri(E.meat[0], E.meat[1]);
     if (sk && perk('bo', 25) && rnd() < 0.5) sk += 1;
+    if (sk && rnd() < affixSum('skin') / 100) sk += 1;   // 詞綴「剝皮收成」（affix.js）
     if (sk && perk('bo', 50) && (E.rare || rnd() < 0.5)) { fine = E.rare ? sk : 1; sk -= fine; }   // 剝皮 50：完整獸皮（異獸必出）
     add('hide', sk); add('hide_fine', fine); add('meat', mt);
     if (E.extra) add(E.extra, 1);

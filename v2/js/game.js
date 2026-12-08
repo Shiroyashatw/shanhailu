@@ -62,17 +62,18 @@ function loadState(o) { try { if (typeof o === 'string') o = JSON.parse(o); if (
 // q：品級（items.js）。同一種東西，贓的種類（st：1 或記號，black.js MARKS）、品級不同就分開疊；q 低於材料的基本品級時當基本品級
 // sd：記號記上的日子（black.js 放滿天數會淡掉）；併進舊的那疊時從新算
 // lk：落款（guild_work.js；1 匠印、−1 不落款），不同的分開疊
-function addItem(id, n, st, q, lk) {
+// x：{ af 詞綴, u 未鑑定 }（affix.js ixOf）；有的一件一格，不疊
+function addItem(id, n, st, q, lk, x) {
   if (id === 'gold') { P.gold += n; return; }
-  st = st || 0; lk = lk || 0; q = gradeOf({ id, q }); const f = P.inv.find(i => i.id === id && (i.st || 0) === st && gradeOf(i) === q && (i.lk || 0) === lk); if (f) { f.n += n; if (st) f.sd = day(); return; }
-  const it = { id, n }; if (st) { it.st = st; it.sd = day(); } if (q !== 'white') it.q = q; if (lk) it.lk = lk; P.inv.push(it);
+  st = st || 0; lk = lk || 0; q = gradeOf({ id, q }); const f = !x && P.inv.find(i => i.id === id && (i.st || 0) === st && gradeOf(i) === q && (i.lk || 0) === lk && !ixOf(i)); if (f) { f.n += n; if (st) f.sd = day(); return; }
+  const it = Object.assign({ id, n }, x); if (st) { it.st = st; it.sd = day(); } if (q !== 'white') it.q = q; if (lk) it.lk = lk; P.inv.push(it);
 }
 // q 省略＝不分品級
 function countItem(id, q) { let c = 0; for (const i of P.inv) if (i.id === id && (!q || gradeOf(i) === q)) c += i.n; return c; }
 function removeItem(idx, n) { const it = P.inv[idx]; if (!it) return; it.n -= n; if (it.n <= 0) P.inv.splice(idx, 1); fixEq(); }
 // 扣東西（製作、委託交付、生火…）：先扣乾淨的、品級低的；q 指定只扣那一級
 function takeItems(id, n, q) {
-  const ord = P.inv.map((it, i) => i).filter(i => P.inv[i].id === id && (!q || gradeOf(P.inv[i]) === q)).sort((a, b) => (!!P.inv[a].st - !!P.inv[b].st) || (gIdx(gradeOf(P.inv[a])) - gIdx(gradeOf(P.inv[b]))) || b - a);
+  const ord = P.inv.map((it, i) => i).filter(i => P.inv[i].id === id && (!q || gradeOf(P.inv[i]) === q)).sort((a, b) => (!!P.inv[a].st - !!P.inv[b].st) || (gIdx(gradeOf(P.inv[a])) - gIdx(gradeOf(P.inv[b]))) || (!!ixOf(P.inv[a]) - !!ixOf(P.inv[b])) || b - a);   // 帶詞綴的最後扣
   for (const i of ord.map(i => P.inv[i])) { if (n <= 0) break; const t = Math.min(n, i.n); n -= t; removeItem(P.inv.indexOf(i), t); }
 }
 // 技能欄、撞上去用的那一疊：同上，乾淨的、品級低的先用
@@ -85,7 +86,7 @@ function useItem(idx) {
   if (toolUse(idx)) return;   // 淬毒油、捕獸夾、符筆匣、撒敵的藥（tools.js）
   if (I.fu) return useFu(idx);
   if (I.t === 'scroll') return readScroll(idx);   // 殘卷、殘頁（magic.js）   // 定魄符、護身符（combat.js）
-  if (I.slot) { const q = gradeOf(it); if (eqCount(it.id, q) >= countItem(it.id, q)) unequip(EQ_SLOTS.find(s => P.eq[s] === it.id && eqQ(s) === q)); else equip(it.id, it.q); UI.refresh(); return; }
+  if (I.slot) { if (!it.u && eqCount(it.id, it) >= invCount(it)) unequip(EQ_SLOTS.find(s => P.eq[s] === it.id && ivKey(slotIt(s)) === ivKey(it))); else equip(it.id, it.q, it); UI.refresh(); return; }
   if (!(I.sat || I.heal || I.fat || I.buff || I.cure || I.cold || I.corrupt)) return log(`${I.n}現在用不上。`);
   // 舊版 useItem：金創藥水加煉藥熟練、烤肉乾糧加烹食熟練
   const heal = (I.heal || 0) + (it.id === 'pot_hp' ? Math.round(profLv('yao') * 0.3) : 0), food = Math.round(((I.sat || 0) + (it.id === 'ration' ? Math.round(profLv('peng') * 0.2) : 0)) * sickFx().eat), fx = [];
@@ -98,7 +99,7 @@ function useItem(idx) {
   sickMed(it.id);   // 對症的藥、處理傷口（sick.js）
   removeItem(idx, 1); passTime(2, { w: actW('item') });
 }
-function dropItem(idx) { const it = P.inv[idx]; if (!it) return; S.gitems.push({ x: P.x, y: P.y, id: it.id, n: it.n, z: -1, st: it.st || 0, q: it.q }); log(`你放下了${itemName(it)}。`); removeItem(idx, it.n); UI.refresh(); }
+function dropItem(idx) { const it = P.inv[idx]; if (!it) return; S.gitems.push(Object.assign({ x: P.x, y: P.y, id: it.id, n: it.n, z: -1, st: it.st || 0, q: it.q }, it.lk && { lk: it.lk }, ixOf(it))); log(`你放下了${itemName(it)}。`); removeItem(idx, it.n); UI.refresh(); }
 
 /* ---------- 地形與視線 ---------- */
 function entAt(x, y) { const es = S.ents; for (let i = 0; i < es.length; i++) { const e = es[i]; if (!e.dead && e.x === x && e.y === y) return e; } return null; }
@@ -214,7 +215,7 @@ function killEnt(e, by) {
   e.dead = 1; e.deadT = S.t; e.hp = 0; const mine = by === P || (by && by.follow), wasFollow = e.follow; e.follow = 0; e.mercUntil = 0;
   const mark = e.k === 'npc' && mine ? 1 : 0;
   if (mine) for (const f of KILL_HOOKS) f(e);
-  for (const it of e.inv) S.gitems.push({ x: e.x, y: e.y, id: it.id, n: it.n, z: -1, st: it.st || mark, q: it.q });
+  for (const it of e.inv) S.gitems.push(Object.assign({ x: e.x, y: e.y, id: it.id, n: it.n, z: -1, st: it.st || mark, q: it.q }, ixOf(it)));
   if (e.gold > 0) S.gitems.push({ x: e.x, y: e.y, id: 'gold', n: e.gold, z: -1 });
   e.inv = []; e.gold = 0;
   const k = K(e.x, e.y); if (OB[k] === O.DOOR && S.doors[k]) S.doors[k].o = 0;
@@ -241,7 +242,7 @@ function calmTown() { for (const e of S.ents) { if (e.k !== 'mon' && (e.st === '
 function confiscate() {
   let n = 0; const c = S.cont[jailOf().evid] || { items: [] };   // 這個鎮的證物箱（law.js jailOf）
   const qx = cargo().qx;   // 違禁品超量時全部沒收（舊版 confiscate、seizeContra；black.js）
-  for (let i = P.inv.length - 1; i >= 0; i--) { const it = P.inv[i]; if (it.st || (qx && CONTRA.includes(it.id))) { n += it.n; const f = c.items.find(x => x.id === it.id && (x.st || 0) === (it.st || 0) && gradeOf(x) === gradeOf(it)); if (f) f.n += it.n; else c.items.push(Object.assign({ id: it.id, n: it.n }, it.st && { st: it.st }, it.q && { q: it.q })); P.inv.splice(i, 1); } }
+  for (let i = P.inv.length - 1; i >= 0; i--) { const it = P.inv[i]; if (it.st || (qx && CONTRA.includes(it.id))) { n += it.n; const f = !ixOf(it) && c.items.find(x => x.id === it.id && (x.st || 0) === (it.st || 0) && gradeOf(x) === gradeOf(it) && (x.lk || 0) === (it.lk || 0) && !ixOf(x)); if (f) f.n += it.n; else c.items.push(Object.assign({ id: it.id, n: it.n }, it.st && { st: it.st }, it.q && { q: it.q }, it.lk && { lk: it.lk }, ixOf(it))); P.inv.splice(i, 1); } }
   fixEq();
   if (n) log(`差役沒收了你身上的 ${n} 件${qx ? '贓物與違禁品' : '贓物'}，鎖進了${BLD[BIDX[jailOf().b]].n}的證物箱。`, 'bad');
 }
@@ -323,7 +324,7 @@ function pickup() {
   const here = S.gitems.filter(g => g.x === P.x && g.y === P.y); let did = harvestAt(K(P.x, P.y)), val = 0;
   if (here.length) {
     const names = [];
-    for (const g of here) { const owned = g.z >= 0; if (owned) val += itemValue(g) * g.n; addItem(g.id, g.n, g.id === 'gold' ? 0 : g.st || (owned ? 1 : 0), g.q); names.push(g.id === 'gold' ? `銀子 ${g.n} 兩` : `${itemName(g)}${g.n > 1 ? ' ×' + g.n : ''}`); }
+    for (const g of here) { const owned = g.z >= 0; if (owned) val += itemValue(g) * g.n; addItem(g.id, g.n, g.id === 'gold' ? 0 : g.st || (owned ? 1 : 0), g.q, g.lk, ixOf(g)); names.push(g.id === 'gold' ? `銀子 ${g.n} 兩` : `${itemName(g)}${g.n > 1 ? ' ×' + g.n : ''}`); }
     S.gitems = S.gitems.filter(g => !(g.x === P.x && g.y === P.y));
     log(`你撿起了${names.join('、')}。`, val ? 'crime' : '');
     if (val) { S.stats.stolen += val; if (!crime('steal', { value: val, seenBy: spotted() })) { gainProf('tou', 2 + Math.min(5, val / 30 | 0)); log('沒有人注意到。'); } }
@@ -335,7 +336,7 @@ function pickup() {
 function takeFrom(k, i, go) {
   const c = S.cont[k], it = c.items[i]; if (!it) return; const owned = c.z >= 0 && !c.free, val = itemValue(it) * it.n; let seen = false;
   if (owned && !go) return actRing(2, '偷拿', () => { const r = takeFrom(k, i, 1); if (!r && !S.arrest && !S.over) UI.container(k); return r; }, { crime: 1 });
-  c.items.splice(i, 1); addItem(it.id, it.n, it.id === 'gold' ? 0 : it.st || (owned ? 1 : 0), it.q);
+  c.items.splice(i, 1); addItem(it.id, it.n, it.id === 'gold' ? 0 : it.st || (owned ? 1 : 0), it.q, it.lk, ixOf(it));
   const nm = it.id === 'gold' ? `銀子 ${it.n} 兩` : itemName(it) + (it.n > 1 ? ' ×' + it.n : '');
   if (owned) {
     S.stats.stolen += val; if (c.holy) log('你把手伸進了奉獻箱。良心隱隱作痛。', 'crime');
@@ -346,7 +347,7 @@ function takeFrom(k, i, go) {
   } else log(`你拿走了${nm}。`);
   endTurn(); return seen;
 }
-function putInto(k, idx) { const c = S.cont[k], it = P.inv[idx]; if (!it || ITEMS[it.id].t === 'quest') return; const f = c.items.find(x => x.id === it.id && (x.st || 0) === (it.st || 0) && gradeOf(x) === gradeOf(it)); if (f) f.n += 1; else c.items.push(Object.assign({ id: it.id, n: 1 }, it.st && { st: it.st }, it.q && { q: it.q })); removeItem(idx, 1); UI.refresh(); }
+function putInto(k, idx) { const c = S.cont[k], it = P.inv[idx]; if (!it || ITEMS[it.id].t === 'quest') return; const f = !ixOf(it) && c.items.find(x => x.id === it.id && (x.st || 0) === (it.st || 0) && gradeOf(x) === gradeOf(it) && (x.lk || 0) === (it.lk || 0) && !ixOf(x)); if (f) f.n += 1; else c.items.push(Object.assign({ id: it.id, n: 1 }, it.st && { st: it.st }, it.q && { q: it.q }, it.lk && { lk: it.lk }, ixOf(it))); removeItem(idx, 1); UI.refresh(); }
 const innOf = () => (townHere() || MAPS.wild.town).inn;   // 這個鎮客棧的客房（V2-CA）
 function useBed(k) {
   const room = k === K(innOf().bed[0], innOf().bed[1]);

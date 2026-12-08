@@ -46,29 +46,35 @@ function gainProf(id, base, dl) {
 
 /* ---------- 裝備 ---------- */
 // P.eqq[格]：這一格裝的是哪個品級（沒有＝凡品；舊存檔沒有這欄）。數值、價錢照那個品級的實例（items.js itemOf）
+// P.eql[格]、P.eqa[格]：那一件的落款與詞綴（V2-HD）。東西一直在行囊裡，裝備格只記「是哪一件」；品級、落款、詞綴都對得上才算同一件
+const ivKey = (it) => gradeOf(it) + '|' + (it.lk || 0) + '|' + (it.af ? JSON.stringify(it.af) : '');
+const slotIt = (s) => P.eq[s] ? { id: P.eq[s], q: (P.eqq || {})[s], lk: (P.eql || {})[s] || 0, af: (P.eqa || {})[s] || undefined } : null;
 const eqQ = (s) => gradeOf({ id: P.eq[s], q: (P.eqq || {})[s] });
-const eqItem = (s) => P.eq[s] ? itemOf({ id: P.eq[s], q: (P.eqq || {})[s] }) : null;
-const eqCount = (id, q) => EQ_SLOTS.filter(s => P.eq[s] === id && (q === undefined || eqQ(s) === q)).length;   // q：只算那個品級
+const eqItem = (s) => P.eq[s] ? itemOf(slotIt(s)) : null;
+// q：品級字串（只算那個品級），或一件物品（只算同一件）
+const eqCount = (id, q) => EQ_SLOTS.filter(s => P.eq[s] === id && (q === undefined || (typeof q === 'object' ? ivKey(slotIt(s)) === ivKey(q) : eqQ(s) === q))).length;
+const invCount = (it) => P.inv.reduce((c, x) => c + (x.id === it.id && !x.u && ivKey(x) === ivKey(it) ? x.n : 0), 0);   // 未鑑定的不算（不能穿）
 function slotFor(id) {
   const s = ITEMS[id].slot;
   if (s === 'ring') return !P.eq.ring1 ? 'ring1' : !P.eq.ring2 ? 'ring2' : 'ring1';
   return EQ_SLOTS.includes(s) ? s : null;   // 包囊（bag）不在十格裡
 }
-function equip(id, q) {   // q：行囊裡那一疊的品級（沒給＝還沒裝上的那一疊裡品級最高的）
-  if (q === undefined) { const st = P.inv.filter(it => it.id === id && eqCount(id, gradeOf(it)) < countItem(id, gradeOf(it))).sort((a, b) => gIdx(gradeOf(b)) - gIdx(gradeOf(a)))[0]; q = st ? st.q : undefined; }
-  q = gradeOf({ id, q });
-  const I = ITEMS[id], slot = slotFor(id); if (!slot || eqCount(id, q) >= countItem(id, q)) return false;
+function equip(id, q, src) {   // src：行囊裡的那一件；沒給＝那個品級（q 也沒給就不分）還沒裝上的裡面品級最高的
+  if (src && src.u) { log(`${itemName(src)}還沒鑑定，不能穿。`, 'bad'); return false; }
+  if (!src) src = P.inv.filter(it => it.id === id && !it.u && (q === undefined || gradeOf(it) === gradeOf({ id, q })) && eqCount(id, it) < invCount(it)).sort((a, b) => gIdx(gradeOf(b)) - gIdx(gradeOf(a)))[0];
+  const I = ITEMS[id], slot = slotFor(id); if (!src || !slot || eqCount(id, src) >= invCount(src)) return false;
   const miss = Object.keys(I.req || {}).find(a => attrVal(a) < I.req[a]);
   if (miss) { log(`穿不上${I.n}：需要${ATTR[miss].name} ${I.req[miss]}。`, 'bad'); return false; }
   if (slot === 'main' && I.two) P.eq.off = null;
   if (slot === 'off' && eqItem('main') && eqItem('main').two) P.eq.main = null;
-  P.eq[slot] = id; (P.eqq || (P.eqq = {}))[slot] = q; P.hp = Math.min(P.hp, maxHp()); log(`裝備${itemName({ id, q })}。`); return true;
+  P.eq[slot] = id; (P.eqq || (P.eqq = {}))[slot] = gradeOf(src); (P.eql || (P.eql = {}))[slot] = src.lk || 0; (P.eqa || (P.eqa = {}))[slot] = src.af || null;
+  P.hp = Math.min(P.hp, maxHp()); log(`裝備${itemName(src)}。`); return true;
 }
-function unequip(slot) { const id = P.eq[slot]; if (!id) return; const q = eqQ(slot); P.eq[slot] = null; log(`卸下${itemName({ id, q })}。`); }
-function fixEq() { for (const s of EQ_SLOTS) if (P.eq[s] && eqCount(P.eq[s], eqQ(s)) > countItem(P.eq[s], eqQ(s))) P.eq[s] = null; }   // 東西（那個品級的）離手後清掉對應的格
+function unequip(slot) { const it = slotIt(slot); if (!it) return; P.eq[slot] = null; log(`卸下${itemName(it)}。`); }
+function fixEq() { for (const s of EQ_SLOTS) if (P.eq[s] && eqCount(P.eq[s], slotIt(s)) > invCount(slotIt(s))) P.eq[s] = null; }   // 那一件離手後清掉對應的格
 
 /* ---------- 生命、負重（舊版 maxHp、carryCap、totalWt、loadBand） ---------- */
-function maxHp() { return sickHp(curseHp(Math.max(10, 50 + attrVal('ti') * 3 - (P.corrupt || 0)))); }   // 借命咒、咒噬・重（magic.js）；重症（sick.js）；侵蝕每點 −1（mist.js）
+function maxHp() { return sickHp(curseHp(Math.max(10, 50 + attrVal('ti') * 3 + affixSum('hp') - (P.corrupt || 0)))); }   // 借命咒、咒噬・重（magic.js）；重症（sick.js）；侵蝕每點 −1（mist.js）
 function carryNow() {
   let w = P.inv.reduce((s, it) => s + (ITEMS[it.id].w || 0) * it.n, 0);
   if (perk('qing', 25)) for (const s of EQ_SLOTS) { const I = eqItem(s); if (I && I.ac === 'light') w -= I.w / 2; }
@@ -98,7 +104,7 @@ function stageOf(stat, v) {
 // o.food：每小時的飽食消耗（露宿 2），沒給是 4、睡床 1.25。o.fat：這段行動每小時的疲累（採集、撿柴照舊版給的量），沒給就是 2。寒意（clime.js）：發冷起疲累 ×1.2、寒顫起不回血、凍僵扣 1／時、凍斃扣 3／時
 // 每小時的飽食消耗、疲累累積的倍率（身體結算與狀態說明 stip.js 共用）。sickFx：病的影響（sick.js）；cf：這一刻的寒意影響
 const satRate = (o) => (o.food !== undefined ? o.food : o.sleep ? 1.25 : 4) * SHL_DATA.SEASON.FOOD_MULT[SHL_TIME.seasonOf(S.t)] * sickFx().foodMult;
-const fatMult = (cf) => clamp(1 - (attrVal('xin') - 10) * 0.02, 0.6, 1.3) * LOAD_FAT[loadTier()] * (cf.fatMult || 1) * curseFat() * sickFx().fatMult;
+const fatMult = (cf) => clamp(1 - (attrVal('xin') - 10) * 0.02, 0.6, 1.3) * (1 - affixSum('fatred') / 100) * LOAD_FAT[loadTier()] * (cf.fatMult || 1) * curseFat() * sickFx().fatMult;
 function tickBody(o) {
   const sf = sickFx(), cf = coldTick();
   P.sat = clamp(P.sat - satRate(o) * STEP_H, 0, 100);

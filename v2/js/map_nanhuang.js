@@ -64,7 +64,7 @@ for (let i = 0; i < NH_GAMBLE.n; i++) ITEMS['nh_wrap' + i] = { n: '包著的裝�
 ICONS.nh_wrap = [['...rr...', '..oRRo..', '.obbbbo.', 'obbrbbbo', 'obbrbbbo', 'obrrrrbo', 'obbbbbbo', '.oooooo.'], { b: '#9a8a6a', r: '#6a4a2e', R: '#8a6a44' }];
 function nhDaily() {
   const out = [{ id: 'bone_dust', n: 3 }, { id: 'scroll_back', n: 1 }];
-  for (let i = 0; i < NH_GAMBLE.n; i++) { const g = lootEq(NH_GAMBLE.w); out.push({ id: 'nh_wrap' + i, n: 1, gid: g.id, gq: g.q || 'white', p: Math.round(ITEMS[g.id].v * 0.9 + 12) }); }
+  for (let i = 0; i < NH_GAMBLE.n; i++) { const g = lootEq(NH_GAMBLE.w); out.push({ id: 'nh_wrap' + i, n: 1, gid: g.id, gq: g.q || 'white', gx: ixOf(g), p: Math.round(ITEMS[g.id].v * 0.9 + 12) }); }   // gx：詞綴、未鑑定（affix.js）
   return out;
 }
 SHOPS[NH_SHOP] = { n: '撿骨師的棚子', buys: ['tag', 'relic'], prices: SHL_DATA.PRICES.duyin, stock: [['bone_dust', 3, 12], ['scroll_back', 1, 60]].concat([0, 1, 2].map(i => ['nh_wrap' + i, 1, 0])), daily: nhDaily };
@@ -77,8 +77,8 @@ PRICE_MULTS.push((e, id) => (shopOf(e) === NH_SHOP && id === 'scroll_back' && S.
   const sh = shopOf(e), s = sh === NH_SHOP && S.shops[sh][i]; if (!s || !s.id.startsWith('nh_wrap')) return B0(e, i, n);
   const why = canTrade(e); if (why) return why;
   if (P.gold < s.p) return '銀兩不足。';
-  P.gold -= s.p; S.cash[sh] = shopCash(sh) + s.p; S.shops[sh].splice(i, 1); addItem(s.gid, 1, 0, s.gq === 'white' ? undefined : s.gq); gainYi(s.p); patron(e);
-  const nm = itemName({ id: s.gid, q: s.gq }), big = s.gq === 'rare' || s.gq === 'legend';
+  P.gold -= s.p; S.cash[sh] = shopCash(sh) + s.p; S.shops[sh].splice(i, 1); const gx = s.gx || ixOf(eqRoll({ id: s.gid, n: 1, q: s.gq }, 1)); addItem(s.gid, 1, 0, s.gq === 'white' ? undefined : s.gq, 0, gx); gainYi(s.p); patron(e);   // 舊存檔的賭貨沒有 gx：買下時擲
+  const nm = itemName(Object.assign({ id: s.gid, q: s.gq }, gx)), big = s.gq === 'rare' || s.gq === 'legend';
   log(`你付了 ${s.p} 兩，解開麻繩：${nm}。`, big ? 'good' : 'sys');
   UI.float(P.x, P.y, nm, s.gq === 'legend' ? '#ffb040' : s.gq === 'rare' ? '#f2d04a' : '#8ac8ff');
   say(e, s.gq === 'legend' ? '……那是他的。拿走。別讓我再看到。' : s.gq === 'rare' ? '運氣。' : '嗯。');

@@ -90,7 +90,7 @@ function foeAct(e) {
   const verb = k === 'spell' ? `施〈${E.spell.name}〉` : { heavy: '重擊', bleed: '撕咬', poison: '毒咬', drain: '吸血', corrupt: '紅霧撲面' }[k] || '攻擊';
   log(`${n}${verb}，你受到 ${d} 點傷害。`, 'bad');
   if (P.hp <= 0) { playerDie(n + (k === 'spell' ? `的〈${E.spell.name}〉` : k === 'heavy' ? '的重擊' : '')); return true; }
-  if (k === 'bleed' && !P.defend && rnd() * 100 >= (attrVal('xin') - 10) * 3) { P.bleed = 3; P.bleedBy = n; log('你開始流血（3 息）。', 'bad'); }
+  if (k === 'bleed' && !P.defend && rnd() * 100 >= affixSum('bleedres') + (attrVal('xin') - 10) * 3) { P.bleed = 3; P.bleedBy = n; log('你開始流血（3 息）。', 'bad'); }
   if (k === 'poison' && !P.defend) { P.poison = 3; P.poisonBy = n; log('你中毒了（3 息）。', 'bad'); }
   if (k === 'drain') { const h = Math.ceil(d / 2); e.hp = Math.min(e.mhp, e.hp + h); log(`${n}吸了你的血，回復 ${h}。`); }
   if (k === 'corrupt') corruptAdd(P.defend ? 1 : 3);   // 紅霧妖：侵蝕 +3，防禦時 +1（舊版 enemyAct；mist.js）
@@ -112,7 +112,7 @@ function stagger(e) {
 function strike(e, o) {
   const wt = weaponType(), lv = foeLv(e), asleep = e.st === 's', n = eName(e);
   if (!asleep && !o.sure && rnd() > clamp(hitChance() + (o.hit || 0), 0.2, 0.99)) { UI.float(e.x, e.y, '落空', '#cfd8dc'); log(`你的${o.label}落空了。`); gainProf(wt, 1, lv); return 0; }
-  const [a, b] = weaponDmg(), crit = rnd() < critChance(o.crit);
+  const [a, b] = weaponDmg(), crit = !!o.must || rnd() < critChance(o.crit);   // must：必定會心（鎮淵古刃，affix.js）
   let d = ri(a, b) * o.mult * (P.next || 1) * (crit ? 1.6 : 1);
   if (!(o.noArmor || e.brk > 0 || (wt === 'fu' && perk('fu', 25)))) d -= foeArmor(e) / 2;
   if (e.guard && !o.pierce) d *= 0.5;

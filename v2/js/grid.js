@@ -17,10 +17,10 @@ function gridHTML(list, o) {
   o = o || {}; const f = (k, it, i, d) => (o[k] ? o[k](it, i) : d);
   const cells = list.map((it, i) => {
     const br = f('br', it, i, null), mk = f('mark', it, i, ''), n = it.n > 1 && !it.purse ? it.n : '';
-    const cls = qCls(it) + (f('sel', it, i) ? ' sel' : '') + (f('dim', it, i) ? ' dim' : '') + (f('cls', it, i, '') || '');
+    const cls = qCls(it) + afCls(it) + (f('sel', it, i) ? ' sel' : '') + (f('dim', it, i) ? ' dim' : '') + (f('cls', it, i, '') || '');
     const g = GTIP.push([it, f('tip', it, i, '')]) - 1, act = o.act ? ` data-act="${o.act}" data-arg="${f('arg', it, i, i)}"` : '';
     return `<button class="gc${cls}" type="button"${act} data-g="${g}" aria-label="${esc(itemName(it))}"><img src="${itemIconURL(it.id)}" alt="">`
-      + (mk || it.st ? `<i class="mk">${mk}${it.st ? `<s data-m="${it.st}"></s>` : ''}</i>` : '') + (it.lk > 0 ? '<i class="wks"></i>' : it.lk === -2 ? '<i class="gk-drop"></i>' : '')
+      + (mk || it.st ? `<i class="mk">${mk}${it.st ? `<s data-m="${it.st}"></s>` : ''}</i>` : '') + (it.lk > 0 ? '<i class="wks"></i>' : it.lk === -2 ? '<i class="gk-drop"></i>' : '') + afMark(it)
       + (br === null ? (n ? `<b class="br">${n}</b>` : '') : `<b class="br v${f('no', it, i) ? ' no' : ''}">${br}</b>${n ? `<b class="tr">${n}</b>` : ''}`) + '</button>';
   });
   const min = Math.max((o.rows || 4) * GRID_COLS, Math.ceil(cells.length / GRID_COLS) * GRID_COLS);
@@ -44,14 +44,14 @@ function itemTipHTML(it, extra) {
   const I = itemOf(it);
   if (it.id === 'gold') return `<b>銀兩</b>${it.purse ? '' : `　<small>${it.n} 兩</small>`}${extra ? '\n' + extra : ''}`;
   return `<b class="${qCls(it)}">${I.n}</b>　<small>${gradeName(gradeOf(it))}・${itemCat(I)}${it.st ? '・' + markTxt(it) : ''}${it.lk ? (it.lk > 0 ? '・<span class="wksw">洪爐會匠印</span>' : it.lk === -2 ? '・<span class="gk-dw">摻水</span>' : '・不落款') : ''}</small>`
-    + (itemFx(it) ? '\n' + esc(itemFx(it)) : '') + `\n<small>${I.w || 0} 斤・價值 ${itemValue(it)} 兩${it.n > 1 ? `・共 ${it.n}` : ''}</small>` + (extra ? '\n' + extra : '');
+    + (itemFx(it) ? '\n' + esc(itemFx(it)) : '') + afTip(it) + `\n<small>${I.w || 0} 斤・價值 ${itemValue(it)} 兩${it.n > 1 ? `・共 ${it.n}` : ''}</small>` + (extra ? '\n' + extra : '');
 }
 // 選中那一條：圖示、名稱、品級與類別、一行效果；右邊是按鈕（optHTML，數字鍵按得到）
 function gbarHTML(it, btns, note) {
   if (!it) return `<div class="gbar"><div class="gb-i"></div><div class="gb-t">${note || ''}</div><div class="acts">${btns || ''}</div></div>`;
   const I = itemOf(it), sub = it.id === 'gold' ? (it.purse ? '' : it.n + ' 兩') : `${gradeName(gradeOf(it))}・${itemCat(I)}・${I.w || 0} 斤${it.st ? '・' + markTxt(it) : ''}`;
   return `<div class="gbar"><div class="gb-i${qCls(it)}"><img src="${itemIconURL(it.id)}" alt=""></div><div class="gb-t"><b class="${qCls(it)}">${I.n}${it.n > 1 && !it.purse ? ` <small>×${it.n}</small>` : ''}</b><small>${sub}</small>`
-    + `<span>${note || esc(itemFx(it))}</span></div><div class="acts">${btns || ''}</div></div>`;
+    + `<span>${note || esc(itemFx(it) + afBrief(it))}</span></div><div class="acts">${btns || ''}</div></div>`;
 }
 // 兩格並排：左右各一個 [標題, 右邊小字, 格子]
 const g2HTML = (L, R) => `<div class="g2">${[L, R].filter(Boolean).map(([h, s, g]) => `<section><h3>${h}${s ? `<small>${s}</small>` : ''}</h3>${g}</section>`).join('')}</div>`;

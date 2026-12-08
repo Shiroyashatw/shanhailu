@@ -64,12 +64,12 @@ const gradeOf = (it) => { const b = baseGrade(it.id); return gIdx(it.q) > gIdx(b
 const gradeName = (q) => SHL_DATA.RARITY[q].name;
 const gradeMult = (it) => SHL_DATA.RARITY[gradeOf(it)].mult;
 const qCls = (it) => { const q = gradeOf(it); return q === 'white' ? '' : ' q-' + q; };   // 名字顏色與圖示外框（index.html 的 .q-blue 等）
-const itemName = (it) => { const q = gradeOf(it); return ITEMS[it.id].n + (q === 'white' ? '' : '（' + gradeName(q) + '）'); };   // 純文字的場合（訊息）
-const itemValue = (it) => Math.round(ITEMS[it.id].v * gradeMult(it));
+const itemName = (it) => { const q = gradeOf(it); return afName(it) + (q === 'white' ? '' : '（' + gradeName(q) + '）'); };   // 純文字的場合（訊息）；未鑑定、稀有前綴、傳奇的名字（affix.js）
+const itemValue = (it) => Math.round(ITEMS[it.id].v * gradeMult(it) * (it.u ? 0.4 : 1));   // 未鑑定 ×0.4（V2-HD）
 // 這一疊的實際數值：價值乘價錢倍率；藥、食物的好處乘舊版 gradeFx（煉藥、烹食兩張表的數一樣：1／1.25／1.5／2）。裝備照舊版不改數值
 function itemOf(it) {
-  const I = ITEMS[it.id], q = gradeOf(it); if (q === 'white') return I;
-  const o = Object.assign({}, I, { v: itemValue(it) });
+  const I = ITEMS[it.id], q = gradeOf(it); if (q === 'white' && !it.u) return I;
+  const o = Object.assign({}, I, { v: itemValue(it), n: afName(it) });
   if (I.t === 'food' || I.t === 'potion' || I.t === 'drug') {
     const f = SHL_CRAFT_DATA.SKILLS[I.t === 'food' ? 'peng' : 'yao'].gradeFx[q] || 1, up = (k, good) => { if (good(I[k] || 0)) o[k] = Math.round(I[k] * f); };
     up('heal', v => v > 0); up('sat', v => v > 0); up('fat', v => v < 0); up('cold', v => v < 0);

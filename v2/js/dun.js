@@ -22,10 +22,10 @@ for (const id of ['corpse', 'wolf', 'bug']) {
 // DUN_LOOT 的凡／良／稀／傳權重擲出品級（V2-AA）；裝備照舊版不因品級改數值，所以還是照價錢分三堆挑款式（約 26 兩以下、24–40、更貴的），品級高的款式也比較好
 const EQ_TIER = { white: ['blade_short', 'buckler', 'offblade', 'cap', 'hat', 'gloves', 'boots', 'belt', 'ring', 'amulet'],
   blue: ['saber', 'spear', 'hammer', 'bow', 'ironshield', 'helm', 'leather', 'gauntlet', 'ironboots', 'belt_wide', 'jade', 'ring_jade'], rare: ['mail', 'axe2h'] };
-EQ_TIER.legend = EQ_TIER.rare;
+EQ_TIER.legend = ['blade_short', 'saber', 'leather', 'mail', 'amulet'];   // 舊版 lootEq：傳奇只出這五款（V2-HD）
 for (const k in EQ_TIER) EQ_TIER[k] = EQ_TIER[k].filter(id => ITEMS[id]);
 function pickWeight(w) { let r = rnd() * Object.values(w).reduce((a, b) => a + b, 0); for (const k in w) if ((r -= w[k]) < 0) return k; return Object.keys(w)[0]; }
-const lootEq = (w) => { const q = pickWeight(w), id = pick(EQ_TIER[q]); return q === 'white' ? { id, n: 1 } : { id, n: 1, q }; };
+const lootEq = (w) => { const q = pickWeight(w), id = pick(EQ_TIER[q]); return eqRoll(q === 'white' ? { id, n: 1 } : { id, n: 1, q }, 1); };   // 擲詞綴、良品以上未鑑定（affix.js）
 // 箱子裡的材料：舊版 dun_data.js 沒寫品級，第二版定 15% 良品（基本品級更高的照基本品級）
 const CHEST_BLUE = 0.15;
 const chestMat = (m) => (rnd() < CHEST_BLUE ? { id: m[0], n: m[1], q: 'blue' } : { id: m[0], n: m[1] });

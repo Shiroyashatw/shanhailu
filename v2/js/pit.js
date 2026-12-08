@@ -324,7 +324,7 @@ function pitWin(e) {
   me.w++; me.streak++; me.best = Math.max(me.best, me.streak); me.last = st; me.score += man ? st : st / 2;
   if (man) {
     const r = pitE(f.pid);
-    if (r) { addItem(r.eq.b, 1, 0, r.eq.r); lawDeed(PTD.karma, true); }
+    if (r) { addItem(r.eq.b, 1, 0, r.eq.r, 0, ixOf(eqRoll({ id: r.eq.b, n: 1, q: r.eq.r }))); lawDeed(PTD.karma, true); }   // 舊版 newEq：照品級擲詞綴（affix.js）
     const i0 = x.rank.indexOf('me'), ip = x.rank.indexOf(f.pid);
     if (ip >= 0 && i0 > ip) { x.rank[ip] = 'me'; x.rank.splice(i0, 1); log(fill(PSTR.rankUp, { n: ip + 1 }), 'good'); }
     log(fill(PSTR.winMan, { name: r ? r.n : '?', fee: pay, eq: r ? ITEMS[r.eq.b].n : '' }), 'good');

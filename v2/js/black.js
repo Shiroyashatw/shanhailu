@@ -35,7 +35,7 @@ function markDaily() {
   for (const it of P.inv.slice()) {
     if (!it.st) continue; if (it.sd == null) { it.sd = d; continue; }   // 舊存檔的贓物從今天起算
     if (d - it.sd < MARK_FADE) continue;
-    const { id, n, q } = it; P.inv.splice(P.inv.indexOf(it), 1); addItem(id, n, 0, q); log(`${ITEMS[id].n}上的記號淡了，看不出來路。`);
+    const { id, n, q, lk } = it; P.inv.splice(P.inv.indexOf(it), 1); addItem(id, n, 0, q, lk, ixOf(it)); log(`${ITEMS[id].n}上的記號淡了，看不出來路。`);
   }
   const wd = SHL_TIME.wdayOf(S.t);
   b.wash = b.wash.filter(w => { if (wd > w.exp) { log(`洗貨逾期，黑水把${ITEMS[w.id].n}收走了。`, 'bad'); return false; } return true; });
@@ -48,12 +48,12 @@ function washIn(idx) {
   if (b.wash.length >= WASH.slots) return `洗貨最多 ${WASH.slots} 筆。`;
   const fee = washFee(it); if (P.gold < fee) return '銀兩不足。';
   const wd = SHL_TIME.wdayOf(S.t); P.gold -= fee; S.cash.heitan_0 = shopCash('heitan_0') + fee;
-  b.wash.push({ id: it.id, n: it.n, q: it.q, ready: wd + WASH.days, exp: wd + WASH.exp });
+  b.wash.push(Object.assign({ id: it.id, n: it.n, q: it.q, ready: wd + WASH.days, exp: wd + WASH.exp }, it.lk && { lk: it.lk }, ixOf(it)));
   removeItem(idx, it.n); log(`交給攤主洗${ITEMS[it.id].n}，付了 ${fee} 兩。`, 'crime'); lawDeed('wash', false); UI.refresh(); return '';
 }
 function washOut(i) {
   const b = blk(), w = b.wash[i]; if (!w || SHL_TIME.wdayOf(S.t) < w.ready) return '';
-  b.wash.splice(i, 1); addItem(w.id, w.n, 0, w.q); log(`取回洗過的${ITEMS[w.id].n}${w.n > 1 ? ' ×' + w.n : ''}，看不出記號了。`, 'good'); UI.refresh(); return '';
+  b.wash.splice(i, 1); addItem(w.id, w.n, 0, w.q, w.lk, ixOf(w)); log(`取回洗過的${ITEMS[w.id].n}${w.n > 1 ? ' ×' + w.n : ''}，看不出記號了。`, 'good'); UI.refresh(); return '';
 }
 
 /* ---------- 黑攤的熟客程度 → 引薦暗買主（舊版：黑攤成交 2 次給鬼市的口信）---------- */

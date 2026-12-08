@@ -150,6 +150,7 @@ function gatherYield(d) {
   if (!herb && perk('kuang', 50) && rnd() < 0.35) { n += 1; notes.push('多挖一塊'); }
   if (rnd() < (attrVal('ling') - 10) * 0.02) { n += 1; notes.push('靈覺'); }
   if (d.rich) { n += 2; notes.push('富脈'); }
+  if (rnd() < affixSum('gather') / 100) n += 1;   // 詞綴「採集收成」（affix.js）
   const q0 = gatherGrade(d.item, herb ? 'cai' : 'kuang'), q = d.rich && gIdx(q0) < gIdx('blue') ? 'blue' : q0;
   addItem(d.item, n, 0, q);
   if (herb && perk('cai', 25) && rnd() < 0.25) { addItem('vine_du', 1); notes.push('辨出毒藤 ×1'); }

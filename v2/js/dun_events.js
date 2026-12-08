@@ -120,7 +120,7 @@ const EV = {
   pack: { opts: ['open', 'leave'], do(o, x, rm) {
     if (o === 'leave') return { t: EVS.pack.left, keep: 1 };
     let got;
-    if (x.deep && devRoll(x, rm, 'eq') < 0.1) { const it = lootEq(x.F.t1.eq); addItem(it.id, 1, undefined, it.q); got = itemName(it); }
+    if (x.deep && devRoll(x, rm, 'eq') < 0.1) { const it = lootEq(x.F.t1.eq); addItem(it.id, 1, undefined, it.q, 0, ixOf(it)); got = itemName(it); }
     else if (devRoll(x, rm, 'k') < 0.5) { const ms = x.th.mats.filter(([id]) => ITEMS[id]), m = ms[Math.floor(devRoll(x, rm, 'm') * ms.length)]; got = devAdd(m[0], m[1] * (devRoll(x, rm, 'n') < 0.5 ? 1 : 2)); }
     else got = devAdd('bread', 2);
     return { t: dtx(EVS.pack.opened, { what: got }), c: 'good' };
