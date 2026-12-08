@@ -156,6 +156,7 @@ function gatherWood(x, y) {
   const n = ri(rg[0], rg[1]), wet = SHL_DATA.WX.PRECIP.includes(SHL_TIME.weatherHere(S.t));
   gainProf('ying', 4);
   if (n) addItem(wet ? 'wood_wet' : 'wood', n);
+  if (n && W.wood === '多' && rnd() < SHL_CRAFT_DATA.FORGE_N.hardwoodP) { addItem('wood_hard', 1); log('撿到一截硬木。', 'good'); }   // 舊版：林地撿柴 15%
   log(n ? `撿了 ${n} 根${wet ? '濕柴' : '柴'}。${wet ? SHL_DATA.WX_STR.wetWood : ''}` : '附近找不到能燒的柴。', n ? '' : 'bad');
   UI.refresh();
 }

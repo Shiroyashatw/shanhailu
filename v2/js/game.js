@@ -52,7 +52,8 @@ function save() { try { localStorage.setItem(SAVE_KEY, serialize()); } catch (e)
 function loadState(o) { try { if (typeof o === 'string') o = JSON.parse(o); if (!o || o.v !== 3 || !o.player || !o.ents) return false; S = o; P = S.player;
   for (const d of NPCS) if (!S.ents.some(e => e.def === d.id)) S.ents.push(mkNpc(d));   // 後來加的人（岔口黑攤的攤主），舊存檔沒有就補上
   for (const id in SHOPS) if (!S.shops[id]) S.shops[id] = SHOPS[id].stock.map(([i, n]) => ({ id: i, n }));
-  questFix(); fireSync(); magicFix(); return true; } catch (e) { return false; } }
+  questFix(); fireSync(); magicFix(); if (!P.prof.duan) P.prof.duan = { lv: 0, xp: 0 };   // 打造熟練是 V2-R 加的（craft_forge.js），舊存檔補上
+  return true; } catch (e) { return false; } }
 
 /* ---------- 背包 ---------- */
 function addItem(id, n, st) { if (id === 'gold') { P.gold += n; return; } const f = P.inv.find(i => i.id === id && !!i.st === !!st); if (f) f.n += n; else P.inv.push(st ? { id, n, st: 1 } : { id, n }); }
@@ -65,12 +66,13 @@ function useItem(idx) {
   if (I.fu) return useFu(idx);
   if (I.t === 'scroll') return readScroll(idx);   // 殘卷、殘頁（magic.js）   // 定魄符、護身符（combat.js）
   if (I.slot) { if (eqCount(it.id) >= countItem(it.id)) unequip(EQ_SLOTS.find(s => P.eq[s] === it.id)); else equip(it.id); UI.refresh(); return; }
-  if (!(I.sat || I.heal || I.fat || I.buff)) return log(`${I.n}現在用不上。`);
+  if (!(I.sat || I.heal || I.fat || I.buff || I.cure || I.cold)) return log(`${I.n}現在用不上。`);
   // 舊版 useItem：金創藥水加煉藥熟練、烤肉乾糧加烹食熟練
   const heal = (I.heal || 0) + (it.id === 'pot_hp' ? Math.round(profLv('yao') * 0.3) : 0), food = (I.sat || 0) + (it.id === 'ration' ? Math.round(profLv('peng') * 0.2) : 0), fx = [];
   if (heal) { P.hp = Math.min(maxHp(), P.hp + heal); fx.push('生命 +' + heal); }
   if (I.fat) { P.fat = clamp(P.fat + I.fat, 0, 100); fx.push('疲累 ' + (I.fat > 0 ? '+' : '') + I.fat); }
   if (food) { P.sat = Math.min(100, P.sat + food); fx.push('飽食 +' + food); }
+  craftUse(I, fx);   // 解毒、寒意（craft.js）
   if (I.buff === 'shadow') { P.shadow = 90; log('你喝下影行藥水，腳步聲消失了。', 'crime'); }
   else log(`${I.t === 'food' ? '吃下' : '服下'}${I.n}，${fx.join('、')}。`, 'good');
   removeItem(idx, 1); passTime(2, { w: actW('item') });
@@ -323,6 +325,7 @@ function sleepUntilMorning() {
 function interactObj(x, y) {
   const k = K(x, y), o = OB[k];
   if (NODE_AT[k]) return gatherAt(k);
+  if (craftObj(x, y, o)) return;   // 鐵砧、爐、藥鋪的桌子（craft.js）
   switch (o) {
     case O.TREE: case O.PINE: case O.DEADTREE: if (!inTown(x, y)) woodPrompt(x, y); return;
     case O.CHEST: case O.CABINET: { const c = S.cont[k]; if (!c) { log('裡面是空的。'); return; } if (c.lock > 0) UI.lockPrompt('cont', k, c.lock); else UI.container(k); return; }

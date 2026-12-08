@@ -95,7 +95,7 @@ KILL_HOOKS.push((e) => {
     if (sk && perk('bo', 50) && (E.rare || rnd() < 0.5)) { fine = E.rare ? sk : 1; sk -= fine; }   // 剝皮 50：完整獸皮（異獸必出）
     add('hide', sk); add('hide_fine', fine); add('meat', mt);
     if (E.extra) add(E.extra, 1);
-    if (sk || fine) for (const d of SHL_CRAFT_DATA.SKIN_DROPS) if (rnd() < d.p) add(d.item, 1);   // 獸膽
+    if (sk || fine) for (const d of SHL_CRAFT_DATA.SKIN_DROPS.concat(SHL_CRAFT_DATA.FORGE_SKIN)) if (rnd() < d.p) add(d.item, 1);   // 獸膽；打造用的獸筋、獸血
     if (perk('bo', 75) && (E.rare || rnd() < 0.15)) add('beast_core', 1);
     if (sk || fine || mt || E.extra) gainProf('bo', 6, E.lv);
   }

@@ -134,7 +134,7 @@ function firePrompt(x, y) {
   const left = fireLeftH(f), fill = Math.max(1, Math.ceil((S.t + CP.CAP_H * 60 - f.until) / (burnH() * 60))), have = countItem('wood') + countItem('wood_wet');
   const opts = [['添一根柴', () => addWood(f, 1)]];
   if (fill > 1 && have > 1) opts.push([`添柴蓄滿（${Math.min(fill, have)} 根）`, () => addWood(f, fill)]);
-  opts.push(['離開']);
+  opts.push(['烹食', () => craftPanel('peng', 'fire')], ['煉藥' + (countItem('stove') ? '' : '（要行腳藥爐）'), () => craftPanel('yao', 'fire')], ['離開']);   // craft.js、panel_craft.js
   UI.choice('營火', `${left < 1 ? CX.fireLow : CX.fireLeft.replace('{h}', left)}。身上有柴 ${have} 根。`, opts);
 }
 

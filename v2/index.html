@@ -208,6 +208,12 @@ i.pb b { display: block; height: 100%; background: var(--accent); }
 .qb .stats { grid-template-columns: 1fr; } .qb .stats b { font-weight: 500; text-align: right; }
 .it .qa { color: var(--accent); font: 11px var(--f-ui); border: 1px solid; padding: 0 4px; margin-left: 6px; }
 @media (max-width: 640px) { .qb { grid-template-columns: 1fr; } .qb .list { max-height: 200px; } .qh { font-size: 11px; } }
+/* 製作（panel_craft.js） */
+.craft .opt { padding: 5px 10px; font-size: 15px; } .craft .opt img { width: 24px; height: 24px; image-rendering: pixelated; } .craft .opt.on { border-color: var(--accent); background: #1b2a32; } .craft .opt > span { display: inline-flex; align-items: center; gap: 6px; }
+.craft .sec small { margin-left: 8px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+.craft .list { max-height: 260px; } .craft .tabs { align-items: center; } .craft .tl { font: 700 12px var(--f-ui); color: var(--accent); margin-right: 4px; }
+.craft .detail { margin-top: 0; } .craft .detail p { margin: 0; } .craft .acts { margin: 8px 0; } .btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+@media (max-width: 640px) { .craft .list { max-height: 180px; } }
 .quest { padding: 9px 12px; background: #111c22; border-left: 3px solid var(--accent); display: grid; gap: 3px; }
 .quest b { font: 700 16px var(--f-story); } .quest p { margin: 0; font-size: 13px; color: var(--muted); }
 .quest .ft { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
@@ -289,6 +295,8 @@ i.pb b { display: block; height: 100%; background: var(--accent); }
 <script src="../js/time.js"></script>
 <script src="../js/season_data.js"></script>
 <script src="../js/craft_data.js"></script>
+<script src="../js/craft_cook.js"></script>
+<script src="../js/craft_forge.js"></script>
 <script src="../js/wild_data.js"></script>
 <script src="../js/npc_data.js"></script>
 <script src="../js/npcb_data.js"></script>
@@ -323,6 +331,7 @@ i.pb b { display: block; height: 100%; background: var(--accent); }
 <script src="js/camp.js"></script>
 <script src="js/stall.js"></script>
 <script src="js/magic.js"></script>
+<script src="js/craft.js"></script>
 <script src="js/render.js"></script>
 <script src="js/panels.js"></script>
 <script src="js/panel_talk.js"></script>
@@ -331,6 +340,7 @@ i.pb b { display: block; height: 100%; background: var(--accent); }
 <script src="js/panel_bar.js"></script>
 <script src="js/panel_quest.js"></script>
 <script src="js/panel_magic.js"></script>
+<script src="js/panel_craft.js"></script>
 <script src="js/input.js"></script>
 </body>
 </html>

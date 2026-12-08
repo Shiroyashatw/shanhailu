@@ -1,0 +1,206 @@
+'use strict';
+/* V2-R 打造、煉藥、烹食：規則。資料讀舊版 craft_data.js（煉藥 yao）、craft_cook.js（烹食 peng）、craft_forge.js（打造 duan）的技能表，
+ * 算法照舊版 js/craft.js 的 compute（加總 → 引子帶的性 → 相剋 → 工法 → 靈 → 主性副性強度）、misses／matches（圖譜比對）、brew（煉壞、熟練、悟出）重寫精簡版。
+ * 成品收斂：舊版每一份都是帶 m 欄位的不同實例；第二版行囊格子只有 {id, n, st}，所以
+ *   照圖譜 → 圖譜的成品物品（有舊物品就用舊的，沒有的用圖譜 id 當物品 id，同 hand.js 的 r_mh）；
+ *   自由配 → 少數通用成品（無名傷藥、無名醒神湯、無名補湯、雜燴），其他一律藥渣；
+ *   打造 → 店售同款的凡品（礦性加成、詞綴、無名兵器都不做）。 */
+const CK = SHL_CRAFT_DATA.SKILLS;
+// shortcut: 品級不做，材料一律當凡品（點數倍率 1）、成品不擲品級與詞綴；要做品級時行囊格子得多一個品級欄位
+// shortcut: 隱藏性、嚐一口、請教、炸爐、湯三日會壞、醃（隔日取）不做；藥性全部直接看得到
+// shortcut: 強度只決定雜燴之類的預覽字，不改成品數值（成品是固定物品）；要隨強度變就得有實例欄位
+
+/* ---------- 第二版自有成品（舊版是形態底物品＋m 欄位，這裡收成固定物品；數值照舊版 effects × 典型點數 × 自由配八成，取整） ---------- */
+Object.assign(ITEMS, {
+  cf_hp: { n: '無名傷藥', t: 'potion', v: 4, w: 1, heal: 15, ic: 'cf_tang_shengji', desc: '自己亂配的止血生肌湯，沒有名字。' },
+  cf_ft: { n: '無名醒神湯', t: 'potion', v: 4, w: 1, fat: -12, ic: 'cf_tang_tishen', desc: '自己亂配的提神湯，沒有名字。' },
+  cf_bu: { n: '無名補湯', t: 'food', v: 3, w: 1, sat: 15, ic: 'cf_tang_bu', desc: '自己亂配的補湯，沒有名字。' },
+  cf_food: { n: '雜燴', t: 'food', v: 2, w: 1, sat: 20, ic: 'cf_ck_kao_za', desc: '照手邊的料隨便做的一份吃食。' },
+  // 食譜成品（舊版沒有物品）：增益（每小時回血、寒意累積變慢、下次露宿回復）收成當下的效果
+  // shortcut: 食物增益（bw／br／bx）不做持續效果，折成當下：每時命 +v × 強度時數 → 生命；露宿回復 +25% → 疲累 −10
+  r_ck_stew: { n: '山藥燉肉', t: 'food', v: 8, w: 1, sat: 55, heal: 8, ic: 'cf_ck_tang_bao' },
+  r_ck_ginger: { n: '薑湯', t: 'food', v: 4, w: 1, sat: 5, cold: -25, ic: 'cf_ck_tang_nuan' },
+  r_ck_mush: { n: '菇肉湯', t: 'food', v: 6, w: 1, sat: 30, fat: -10, ic: 'cf_ck_tang_xian' },
+  r_ck_xun: { n: '燻肉條', t: 'food', v: 7, w: 1, sat: 50, ic: 'cf_ck_xun_bao' },
+  r_ck_zhi: { n: '赤芝燉', t: 'food', v: 15, w: 1, sat: 15, heal: 20, ic: 'cf_ck_tang_bu' }
+});
+// 舊版物品的解毒、寒意（items.js 只轉了飽食、生命、疲累）
+for (const [id, I] of Object.entries(SHL_DATA.ITEMS)) { const u = I.use || {}; if (!ITEMS[id]) continue; if (u.cure) ITEMS[id].cure = 1; if (u.cold) ITEMS[id].cold = u.cold; }
+// useItem 呼叫：解毒、寒意
+function craftUse(I, fx) {
+  if (I.cure) { fx.push(P.poison > 0 ? '毒解了' : '解毒'); P.poison = 0; }
+  if (I.cold) { P.cold = clamp((P.cold || 0) + I.cold, 0, 100); fx.push('寒意 ' + (I.cold > 0 ? '+' : '−') + Math.abs(I.cold)); }
+}
+
+/* ---------- 器具：哪裡能做、用哪個器具（數值讀技能表的 stations） ---------- */
+// place：'fire'（營火）或店的代號。煉藥在營火要行腳藥爐；烹食在營火烤、燻，煮要行腳鍋；客棧的灶不醃
+const PLACE_ST = { yao: { fire: 'stove', hy_apoth: 'apoth' }, peng: { fire: 'fire', hy_inn: 'inn' }, duan: { hy_smith: 'forge' } };
+const NO_METHOD = { peng: ['yan'], duan: ['cu', 'bai'] };   // shortcut: 醃要隔日取、粗鍛百鍛只差品級，這一批不做
+function keeperHere(sh) { return S.ents.some(e => e.k === 'npc' && DEF[e.def].shop === sh && !e.dead && !(e.ko > S.t) && e.st === 'n' && ZN[K(e.x, e.y)] === BIDX[sh]); }
+function craftStation(c) {
+  const T = CK[c.sk]; let id = PLACE_ST[c.sk][c.place];
+  if (c.sk === 'peng' && c.place === 'fire' && c.method === 'zhu') id = 'pot_walk';
+  const st = Object.assign({}, T.stations.find(s => s.id === id)), X = T.S;
+  if (c.place === 'fire') {
+    st.name = id === 'fire' ? '營火' : ITEMS[st.item].n;
+    st.why = !fireNear(P.x, P.y) ? '營火熄了' : st.item && !countItem(st.item) ? `要有${ITEMS[st.item].n}（${c.sk === 'yao' ? '藥鋪' : '市集'}有賣）` : '';
+    st.methods = c.sk === 'peng' ? ['kao', 'xun'].concat(countItem('pot_walk') ? ['zhu'] : []) : null;
+  } else {
+    st.name = SHOPS[c.place].n + (c.sk === 'yao' ? '的藥爐' : c.sk === 'peng' ? '的灶' : '的鐵砧');
+    st.why = !isOpen(c.place) ? (X.shut || closedLine(c.place)) : !keeperHere(c.place) ? `${NPCS.find(d => d.shop === c.place).n}不在，借不了` : '';
+  }
+  return st;
+}
+const craftMethods = (c) => { const st = craftStation(c); return CK[c.sk].methodOrder.filter(m => !(NO_METHOD[c.sk] || []).includes(m) && (!st.methods || st.methods.includes(m))); };
+// 水：鎮上的店一律有；野外要水囊或身邊三格內有水（舊版看地點的 water 欄）
+function waterHere() { if (inTown(P.x, P.y) || countItem('waterskin')) return true; for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) if (inb(P.x + dx, P.y + dy) && GR[K(P.x + dx, P.y + dy)] === G.WATER) return true; return false; }
+function leadOk(sk, id) { const L = CK[sk].leads[id]; if (!L) return false; return L.free === true || (L.free === 'water' ? waterHere() : countItem(L.item) > 0); }
+
+/* ---------- 合成計算（舊版 craft.js compute，品級倍率一律 1） ---------- */
+function craftTier(T, v) { let t = T.tiers[0].name; for (const x of T.tiers) if (v >= x.min) t = x.name; return t; }
+function craftCompute(sk, input, lead, method) {
+  const T = CK[sk], pts = {}; let count = 0;
+  for (const [k, n] of Object.entries(input)) { if (!n) continue; count += n; for (const [p, v] of T.mats[k] || []) pts[p] = (pts[p] || 0) + v * n; }
+  const L = T.leads[lead]; if (L && L.add && count) for (const p in L.add) pts[p] = (pts[p] || 0) + L.add[p];
+  for (const [a, b] of T.oppose || []) { const m = Math.min(pts[a] || 0, pts[b] || 0); if (m > 0) { pts[a] -= m; pts[b] -= m; } }
+  const M = T.methods[method];
+  if (M) {
+    if (M.all) for (const p in pts) pts[p] *= M.all;
+    for (const p in M.boost || {}) if (pts[p]) pts[p] *= M.boost[p];
+    for (const p in M.add || {}) if (count) pts[p] = (pts[p] || 0) + M.add[p];
+  }
+  const lg = T.boostProp ? pts[T.boostProp] || 0 : 0;
+  if (lg > 0) for (const p in pts) if (p !== T.boostProp) pts[p] *= 1 + lg * T.boostPer;
+  for (const p in pts) { pts[p] = Math.round(pts[p] * 100) / 100; if (pts[p] <= 0) delete pts[p]; }
+  const eff = T.order.filter(p => !(T.effectless || []).includes(p) && pts[p]);
+  let main = null; for (const p of eff) if (pts[p] >= T.mainMin && (!main || pts[p] > pts[main])) main = p;
+  const subs = main ? eff.filter(p => p !== main && pts[p] >= T.subMin).sort((a, b) => pts[b] - pts[a] || T.order.indexOf(a) - T.order.indexOf(b)).slice(0, T.subMax) : [];
+  const core = Object.entries(input).reduce((a, [k, n]) => a + ((T.auxMats || []).includes(k) ? 0 : n), 0);
+  return { pts, main, subs, count, core, tier: main ? craftTier(T, pts[main]) : null, lead, method };
+}
+const leadsOf = (R) => R.lead == null ? null : [].concat(R.lead);
+// 圖譜還差什麼（空陣列＝對上）；picked：玩家選了這張圖樣（打造），不看主性
+function craftMisses(sk, R, res, input, picked) {
+  const T = CK[sk], out = [];
+  if (!picked && R.main) { if (res.main !== R.main) out.push('main'); else if ((res.pts[R.main] || 0) < R.min) out.push('min'); }
+  if ((R.subs || []).some(p => !res.subs.includes(p) && !(res.pts[p] >= T.subMin))) out.push('subs');
+  if (R.props && Object.keys(R.props).some(p => !((res.pts[p] || 0) >= R.props[p]))) out.push('props');
+  if (R.minCount && res.core < R.minCount) out.push('count');
+  if (R.items && Object.keys(R.items).some(k => (input[k] || 0) < R.items[k])) out.push('items');
+  const L = leadsOf(R); if (L && !L.includes(res.lead)) out.push('lead');
+  if (R.method && R.method !== res.method) out.push('method');
+  if (R.jun && !input[R.jun]) out.push('jun');
+  return out;
+}
+
+/* ---------- 圖譜：會哪些、能學哪些 ---------- */
+// 第二版做得出來的圖譜：古方古樣、秘樣不做；煉藥另外不做沒有成品物品、只能塗刃撒敵的兩張（軟筋散、斷腸散，戰鬥裡沒有接口）
+const craftOut = (sk, R) => R.out || R.base || R.outItem || (ITEMS[R.id] ? R.id : null);
+const craftRecipes = (sk) => CK[sk].recipes.filter(R => R.grade !== 'gu' && !(sk === 'duan' && R.grade === 'mi') && craftOut(sk, R));
+const learned = () => P.learned || (P.learned = []);
+const craftKnown = (sk, R) => !!(R.src && R.src.start) || learned().includes(R.id);
+// 舊版 learnAt：在店裡付錢學。客棧教山藥燉肉、薑湯（4 兩）；良樣舊版在渡陰關軍械坊（12 兩），第二版只有石記，改由石師傅教
+function craftTeachable(c) {
+  if (c.place === 'fire') return [];
+  return craftRecipes(c.sk).filter(R => R.src && R.src.teach && !craftKnown(c.sk, R));
+}
+function craftLearn(c, rid) {
+  const R = craftTeachable(c).find(x => x.id === rid); if (!R) return false;
+  const st = craftStation(c); if (st.why) { log(st.why + '。', 'bad'); return false; }
+  const cost = R.src.teach.cost; if (P.gold < cost) { log('銀兩不足。', 'bad'); return false; }
+  P.gold -= cost; S.cash[c.place] = shopCash(c.place) + cost; learned().push(R.id); gainProf(CK[c.sk].prof, CK[c.sk].N.xp.learn / 2);
+  log(`學會了${CK[c.sk].recipeGrades[R.grade].name}「${R.name}」（${cost} 兩）。`, 'good'); UI.refresh(); return true;
+}
+// 照圖譜的建議配方（煉藥的蒙汗藥：舊版鬼面蕈是良品 ×1.5，兩份就夠；品級不做之後兩份只有迷 5，要三份）
+const MATS_FIX = { r_mh: { ghost_mush: 3 } };
+const recMats = (R) => MATS_FIX[R.id] || R.mats;
+// 填料：照建議配方；打造的礦料不一定是粗鐵，手上有什麼礦就用什麼（粗鐵優先）
+function craftFill(c, rid) {
+  const T = CK[c.sk], R = T.recipes.find(x => x.id === rid); if (!R) return false;
+  c.input = {};
+  if (c.sk === 'duan') {
+    c.pick = R.id; let need = R.minCount;
+    for (const k of Object.keys(T.mats)) { if ((T.auxMats || []).includes(k)) continue; const n = Math.min(need, countItem(k)); if (n > 0) { c.input[k] = n; need -= n; } }
+    for (const k in R.items || {}) if (countItem(k)) c.input[k] = Math.min(R.items[k], countItem(k));
+  } else {
+    const M = recMats(R); for (const k in M) if (countItem(k)) c.input[k] = Math.min(M[k], countItem(k));
+    const L = leadsOf(R); if (L) c.lead = L.find(id => leadOk(c.sk, id)) || L[0];
+    if (R.method && craftMethods(c).includes(R.method)) c.method = R.method;
+  }
+  return true;
+}
+
+/* ---------- 預覽：會做出什麼、成功率、時間（決定性；做的時候再擲） ---------- */
+function craftNew(sk, place) {
+  const T = CK[sk], c = { sk, place, input: {}, lead: T.leadOrder.find(id => T.leads[id].free && leadOk(sk, id)) || null, method: T.defaultMethod || T.methodOrder[0], pick: null };
+  if (!craftMethods(c).includes(c.method)) c.method = craftMethods(c)[0];
+  return c;
+}
+// 自由配的通用成品（舊版是看主性的無名藥）
+function freeOut(sk, res) {
+  if (sk === 'peng') return res.count ? 'cf_food' : null;
+  return { zhixue: 'cf_hp', shengji: 'cf_hp', tishen: 'cf_ft', liang: 'cf_ft', bu: 'cf_bu' }[res.main] || 'dregs';
+}
+function craftPlan(c) {
+  const T = CK[c.sk], N = T.N, st = craftStation(c), res = craftCompute(c.sk, c.input, c.lead, c.method), recs = craftRecipes(c.sk);
+  const kinds = Object.keys(c.input).filter(k => c.input[k] > 0).length, why = [];
+  if (st.why) why.push(st.why);
+  if (kinds > st.slots) why.push(`${st.name}只有 ${st.slots} 格`);
+  if (res.count > st.cap) why.push(`${st.name}最多放 ${st.cap} 件`);
+  for (const k in c.input) if (c.input[k] > countItem(k)) why.push(`${ITEMS[k].n}不夠`);
+  let R = null, learn = null, miss = [];
+  if (c.sk === 'duan') {
+    R = recs.find(x => x.id === c.pick) || null;
+    if (!R) why.push('先選一張圖樣');
+    else { miss = craftMisses(c.sk, R, res, c.input, true); if (miss.length) why.push('還差：' + miss.map(m => m === 'count' ? `礦料 ${res.core}/${R.minCount} 件` : m === 'items' ? Object.keys(R.items).map(k => ITEMS[k].n + ' ' + (c.input[k] || 0) + '/' + R.items[k]).join('、') : T.S.part[m]).join('、')); }
+  } else {
+    if (!res.count) why.push('還沒放材料');
+    if (!c.lead) why.push(T.S.noLead); else if (!leadOk(c.sk, c.lead)) why.push(T.leads[c.lead].free ? T.S.noWater : '身上沒有' + T.leads[c.lead].name);
+    const hit = recs.filter(x => !craftMisses(c.sk, x, res, c.input).length).sort((a, b) => ((b.subs || []).length + !!b.method + !!b.props) - ((a.subs || []).length + !!a.method + !!a.props));
+    R = hit.find(x => craftKnown(c.sk, x)) || null;
+    if (!R) { learn = hit.find(x => x.src && x.src.learn !== false) || null; R = learn; }
+  }
+  if (!craftMethods(c).includes(c.method)) why.push(`${st.name}不能${T.methods[c.method].name}`);
+  const out = R ? craftOut(c.sk, R) : res.count ? freeOut(c.sk, res) : null;
+  const M = T.methods[c.method] || {}, hours = M.hours != null ? M.hours : N.hours, fat = M.fat != null ? M.fat : N.fat;
+  // 煉壞（舊版）：(件數 − ruinBase) × ruinPer − 熟練 × ruinLv；照圖譜減半；油淬火減半
+  const pRuin = Math.max(0, (res.count - N.ruinBase) * N.ruinPer - profLv(T.prof) * N.ruinLv) * (R ? 0.5 : 1) * ((T.leads[c.lead] || {}).ruinMul || 1);
+  // 煉壞的成品：照圖譜 → 同主性的無名成品；自由配 → 藥渣；烹食 → 雜燴；打造 → 打廢（舊版是數值少三成，第二版成品沒有數值欄位）
+  const bad = c.sk === 'duan' ? null : c.sk === 'peng' ? 'cf_food' : R ? freeOut('yao', { main: R.main }) : 'dregs';
+  return { st, res, R, learn, out, n: R && R.yield || 1, bad, pOk: Math.min(1, 1 - pRuin), hours, fat, fee: st.fee || 0, why };
+}
+
+/* ---------- 做 ---------- */
+function craftMake(c) {
+  if (S.over || S.arrest) return false;
+  const T = CK[c.sk], N = T.N, pl = craftPlan(c);
+  if (pl.why.length) { log(pl.why[0] + '。', 'bad'); return false; }
+  if (dangerNear()) { log('附近有敵人，沒辦法做。', 'bad'); return false; }
+  if (pl.fee) { if (P.gold < pl.fee) { log(`銀兩不足（要 ${pl.fee} 兩）。`, 'bad'); return false; } P.gold -= pl.fee; S.cash[c.place] = shopCash(c.place) + pl.fee; }
+  // 熟練的領悟（舊版 perks）：煉藥 25 省一份料、50 雙產；烹食 25 雙產
+  const pk = N.perks || {}, sv = Object.keys(c.input).find(k => c.input[k] > 1);
+  const saved = pk.save && perk(T.prof, pk.save.lv) && sv && rnd() < pk.save.p, dbl = pk.dbl && perk(T.prof, pk.dbl.lv) && rnd() < pk.dbl.p;
+  for (const k in c.input) takeItems(k, c.input[k] - (saved && k === sv ? 1 : 0));
+  const L = T.leads[c.lead]; if (L && L.item) takeItems(L.item, 1);
+  if (!P.prof[T.prof]) P.prof[T.prof] = { lv: 0, xp: 0 };
+  passTime(pl.hours * 60, { fat: pl.fat / pl.hours });
+  if (S.over) return false;
+  const ok = rnd() < pl.pOk, out = ok ? pl.out : pl.bad, n = pl.n * (dbl ? 2 : 1);
+  if (pl.learn) learned().push(pl.learn.id);
+  if (out) addItem(out, n);
+  gainProf(T.prof, pl.learn ? N.xp.learn : N.xp.brew);
+  if (pl.learn) log(T.S.learn.replace('{name}', pl.learn.name), 'good');
+  if (!ok) log(T.S.ruin + (out ? `只做成了${ITEMS[out].n}。` : '材料打廢了。'), 'bad');
+  else log(`${T.verb === '打' ? '打成' : '做成'}${ITEMS[out].n}${n > 1 ? ' ×' + n : ''}${saved ? '（省下 1 份材料）' : ''}。`, pl.R ? 'good' : '');
+  // 剩下的料不夠再做一份就清掉
+  if (Object.keys(c.input).some(k => countItem(k) < c.input[k])) c.input = {};
+  UI.refresh(); return ok;
+}
+
+/* ---------- 入口：撞到鐵砧、鐵鋪的爐、客棧的爐、藥鋪的桌子（藥鋪沒有藥爐物件，桌上當藥爐） ---------- */
+function craftObj(x, y, o) {
+  const z = ZN[K(x, y)];
+  const sk = o === O.ANVIL && z === BIDX.hy_smith ? 'duan' : o === O.FURNACE ? (z === BIDX.hy_smith ? 'duan' : z === BIDX.hy_inn ? 'peng' : null) : o === O.TABLE && z === BIDX.hy_apoth ? 'yao' : null;
+  if (!sk) return false;
+  craftPanel(sk, BLD[z].id); return true;
+}
