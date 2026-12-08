@@ -8,7 +8,7 @@ function refreshHUD() {
   setBar('b-hp', P.hp / maxHp(), `${Math.max(0, Math.ceil(P.hp))}/${maxHp()}`); setBar('b-sat', P.sat / 100, Math.round(P.sat)); setBar('b-fat', P.fat / 100, Math.round(P.fat));
   $('s-gold').textContent = P.gold; $('s-karma').textContent = karmaName(P.karma);
   let tags = '';
-  if (P.wanted) tags += `<span class="tag wanted">通緝 ${P.bounty}</span>`;
+  if (P.wanted) tags += `<span class="tag wanted${P.wanted < 2 ? ' sus' : ''}">${tierName()}</span>`;
   if (P.stance) tags += '<span class="tag stance">動武中</span>';
   if (P.shadow > 0) tags += '<span class="tag shadow">影行</span>';
   for (const [k, v] of [['food', P.sat], ['fat', P.fat]]) { const g = stageOf(k, v); if (g.color) tags += `<span class="tag" style="color:${STAGE_C[g.color]}">${g.name}</span>`; }
@@ -99,23 +99,10 @@ UI.choice = (title, text, opts) => {
     on: { c(i) { const f = opts[+i][1]; closePanel(); if (f) f(); } } });
 };
 UI.info = (title, text) => UI.choice(title, text, [['好']]);
-UI.arrest = (g, voluntary) => {
-  openPanel({ locked: 1,
-    render() {
-      const b = P.bounty, bc = bribeCost(), stolen = P.inv.filter(i => i.st).reduce((a, i) => a + i.n, 0);
-      const o = [
-        { act: 'pay', label: '繳納罰金', extra: `${b} 兩`, dis: P.gold < b },
-        { act: 'bribe', label: '塞錢打點', extra: `${bc} 兩 · 成功率 ${bribeChance()}% · 保住贓物`, cls: 'crime', dis: P.gold < bc || voluntary },
-        { act: 'jail', label: '乖乖坐牢', extra: `約 ${jailHours()} 小時` },
-        { act: 'resist', label: '拒捕', extra: '守衛會下重手', cls: 'danger' }
-      ];
-      return { title: '被守衛攔下', body: `${whoHTML(g)}<p class="say">「${voluntary ? '想通了?' : '站住!'}你的懸賞金是 ${b} 兩。乖乖認罪,還是要我們動手?」</p><p class="note">認罪或坐牢時,身上的 ${stolen} 件贓物會被沒收,鎖進鎮衙的證物箱。你有 ${P.gold} 兩銀子。</p><div class="opts">${o.map(optHTML).join('')}</div>` };
-    },
-    on: { pay() { closePanel(); resolveArrest('pay'); }, bribe() { closePanel(); resolveArrest('bribe'); }, jail() { closePanel(); resolveArrest('jail'); }, resist() { closePanel(); resolveArrest('resist'); } } });
-};
+// 盤查、緝拿、牢房、鎮衙的面板在 panel_law.js
 UI.death = () => {
   openPanel({ locked: 1,
-    render() { const o = S.over; return { title: '你倒下了', body: `<p class="say me">第 ${o.day} 天,你被${esc(o.cause)}擊倒,眼前一黑。</p><p class="note">${o.wanted ? '你是通緝犯。守衛會把你拖進牢房,贓物全部沒收。' : `好心人會把你抬到${BLD[BIDX.hy_shrine].n}。治療的代價是一半的銀兩。`}</p><div class="opts">${optHTML({ act: 'up', label: '睜開眼睛' })}</div>` }; },
+    render() { const o = S.over; return { title: '你倒下了', body: `<p class="say me">第 ${o.day} 天,你被${esc(o.cause)}擊倒,眼前一黑。</p><p class="note">${o.wanted ? '你身上有案。差役會把你押進牢房，贓物全部沒收。' : `好心人會把你抬到${BLD[BIDX.hy_shrine].n}。治療的代價是一半的銀兩。`}</p><div class="opts">${optHTML({ act: 'up', label: '睜開眼睛' })}</div>` }; },
     on: { up() { closePanel(); revive(); UI.log(); } } });
 };
 
@@ -125,7 +112,7 @@ function helpPanel(first) {
       return { title: first ? '歡迎' : '說明', body: `<div class="title-art">山海錄<small>第二版 · ${TOWN_NAME}</small></div>
 <p class="lead">你是剛到鎮上的旅人。這裡的每個人都有自己的作息、錢包和脾氣。要幫忙跑腿賺錢,還是趁夜摸進別人家,都由你決定。只是別被看見。</p>
 <div class="keys"><kbd>WASD / 方向鍵</kbd><span>移動。撞向居民是交談,撞向門、箱子、告示板是使用</span><kbd>滑鼠 / 觸控</kbd><span>點地面自動走過去,點相鄰的人或物件與之互動</span><kbd>Shift + 方向</kbd><span>直接攻擊那個方向的對象</span><kbd>G</kbd><span>撿起腳下的東西、採集藥草與作物</span><kbd>空白鍵 / R</kbd><span>等待一回合 / 休息一小時</span><kbd>I · C</kbd><span>行囊 · 角色</span><kbd>F</kbd><span>切換「動武」:開啟後撞到誰就打誰</span><kbd>滾輪</kbd><span>縮放畫面</span></div>
-<p class="note">扒竊、撬鎖、拿走別人的東西時,只要有醒著的人看得到你就可能被舉報。夜裡大家睡著、門會上鎖;關上的門能擋住視線。被通緝後可以繳罰金、坐牢、賄賂或拒捕。</p>
+<p class="note">扒竊、撬鎖、拿走別人的東西時,只要有醒著的人看得到你就可能被舉報。夜裡大家睡著、門會上鎖;關上的門能擋住視線。被看見的人可能喊差役。被通緝後，差役會照檔次盤查、要你補罰金或直接拿人；到鎮衙可以繳罰金或自首。</p>
 <div class="opts two">${optHTML({ act: 'close', label: first ? '開始冒險' : '繼續' })}${optHTML({ act: 'reset', label: this.sure ? '確定刪除進度並重來?' : '重新開始', cls: 'danger' })}</div>` };
     },
     on: { reset() { if (!this.sure) { this.sure = 1; return; } newGame(); save(); closePanel(); UI.refresh(); UI.log(); helpPanel(true); } } });

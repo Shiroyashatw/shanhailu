@@ -105,6 +105,7 @@ function start(data) {
   if (!(data && data.S && loadState(data.S))) { let sv = null; try { sv = localStorage.getItem(SAVE_KEY); } catch (e) { sv = null; } if (!(sv && loadState(sv))) { newGame(); fresh = true; } }
   applyPreview(); resize(); refreshHUD(); UI.log();
   if (S.over) UI.death();
+  else if (P.law && P.law.case) UI.jail();
   else if (S.arrest) { const g = S.ents.find(e => e.id === S.arrest && !e.dead); if (g) UI.arrest(g); else S.arrest = null; }
   else if (fresh) helpPanel(true);
   requestAnimationFrame(frame);

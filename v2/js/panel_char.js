@@ -7,7 +7,7 @@ const INV_TABS = [['all', '全部'], ['gear', '兵甲'], ['food', '吃食'], ['m
 const invTab = (I) => I.slot ? 'gear' : I.t === 'food' ? 'food' : I.t === 'potion' || I.t === 'drug' ? 'med' : I.t === 'material' ? 'mat' : 'misc';
 const DOLL = ['head', 'amulet', 'ring1', 'main', 'chest', 'off', 'gloves', 'belt', 'ring2', 'boots'];
 let PORTRAIT = null;
-function portraitURL() { if (!PORTRAIT) { const [c, g] = mkc(96, 96); g.imageSmoothingEnabled = false; g.drawImage(charSprite(PLOOK), 0, 0, 96, 96); PORTRAIT = c.toDataURL(); } return PORTRAIT; }
+function selfPortraitURL() { if (!PORTRAIT) { const [c, g] = mkc(96, 96); g.imageSmoothingEnabled = false; g.drawImage(charSprite(PLOOK), 0, 0, 96, 96); PORTRAIT = c.toDataURL(); } return PORTRAIT; }
 const bar = (f, c) => `<i class="pb"><b style="width:${clamp(f * 100, 0, 100)}%${c ? ';background:' + c : ''}"></b></i>`;
 
 /* ---------- 行囊 ---------- */
@@ -40,7 +40,7 @@ function invPanel() {
         det = `<div class="dt-h"><img src="${itemIconURL(it.id)}" alt=""><b>${I.n}</b><small>${cat}${it.st ? '・<span class="st">贓物</span>' : ''}</small></div><p class="note">${fx}</p>${src.desc ? `<p class="desc">「${esc(src.desc)}」</p>` : ''}<div class="acts">${itemActs(it).map(([a, n]) => optHTML({ act: a, label: n })).join('')}</div>`;
       }
       return { title: `行囊<small>銀兩 ${P.gold}</small>`, cls: 'wide', body: `<div class="inv">
-<div class="inv-me"><div class="doll"><img class="por" src="${portraitURL()}" alt="你的樣子">${doll}</div>
+<div class="inv-me"><div class="doll"><img class="por" src="${selfPortraitURL()}" alt="你的樣子">${doll}</div>
 <div class="stats"><div><span>攻擊</span>${lo}–${hi}</div><div><span>防禦</span>${armorVal()}</div></div>
 <div class="load"><span>負重</span>${bar(carryNow() / carryCap(), LOAD_C[lt])}<span class="n">${carryNow()}／${carryCap()} 斤</span></div>
 <div class="tier" style="color:${LOAD_C[lt]}">${LOAD_NAME[lt]}</div></div>
@@ -85,7 +85,7 @@ function charPanel() {
         return `<div class="prof"><b>${p.name}</b><span class="v">${s.lv}</span>${bar(s.lv >= 100 ? 1 : s.xp / profNeed(s.lv))}${next ? `<small class="nx">${next}：${p.perks[next]}</small>` : ''}${ths.filter(t => t <= s.lv).map(t => `<small class="got">✓ ${t}：${p.perks[t]}</small>`).join('')}</div>`;
       }).join('') || '<div class="empty">這一類的本事還沒練過。</div>';
       const desc = this.attr ? ATTR[this.attr].desc : '把滑鼠移到素質上，或點一下，看它管什麼。';
-      return { title: `${esc(P.name)}<small>${D.ORIGINS[0].name}・名聲 ${karmaName(P.karma)}</small>`, cls: 'wide', body: `<div class="cp">
+      return { title: `${esc(P.name)}<small>${D.ORIGINS[0].name}・善惡 ${karmaName(P.karma)}${P.wanted ? '・' + tierName() : ''}</small>`, cls: 'wide', body: `<div class="cp">
 <div><div class="sec">素質</div><div class="attrs">${attrs}</div><div class="sec">狀態</div><div class="stats">${st}</div><p class="note cp-desc">${desc}</p></div>
 <div><div class="tabs">${tabs}</div><div class="list profs">${profs}</div></div></div>
 <p class="note">本事是做出來的：做什麼，什麼就會長。</p>` };

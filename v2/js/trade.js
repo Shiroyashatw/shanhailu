@@ -47,9 +47,7 @@ const closedLine = (sh) => SHL_DATA.TIME_STR.closedLine.replace('{name}', SHOPS[
 // 不能交易的理由（能交易回 ''）
 function canTrade(e) {
   const sh = shopOf(e); if (!sh) return '對方不做買賣。';
-  const fence = SHOPS[sh].fence;
-  if (!fence && P.karma <= -30) return '「我不跟你這種人做生意。」';
-  if (P.wanted && !fence) return '「守、守衛正在找你！別連累我！」';
+  const no = lawRefuse(e); if (no) return no;   // 惡名、通緝的拒絕照舊版（law.js）
   if (!isOpen(sh)) return closedLine(sh);
   return '';
 }
@@ -77,7 +75,7 @@ function sell(e, idx, n) {
 /* ---------- 客棧（舊版沒有客棧貨表，只有服務） ---------- */
 // shortcut: 客棧只做住一晚、熱湯、賣柴三樣（舊版的歇一夜、熱湯、買柴）；打聽傳聞等舊版服務要等傳聞系統搬過來再加
 function rentRoom(e) {
-  if (P.wanted) { log(`${eName(e)}：「差役正在找你，我可不敢收留。」`, 'npc'); return false; }
+  const no = lawRefuse(e); if (no) { log(no, 'npc'); return false; }
   const c = lodgeCost(INN.rest);
   if (P.gold < c) { log('銀兩不足。', 'bad'); return false; }
   P.gold -= c; S.cash.hy_inn = shopCash('hy_inn') + c; P.room = S.t + 1440; P.x = ROOM_POS[0]; P.y = ROOM_POS[1];

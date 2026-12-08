@@ -92,15 +92,14 @@ function favorPrice(e) {
 PRICE_MULTS.push(favorPrice);
 // 住一晚（舊版 lodge）：仇視 ×1.5；熟面以上 −1 兩
 function lodgeCost(n) { const m = favorAt(FV.LODGE); return m === undefined ? n : m > 0 ? Math.round(n * m) : Math.max(0, n + m); }
-// 恩人掩護（舊版 cover）：被看見的機率 ×0.5。shortcut: 只給倍率，witnesses() 的擲骰歸 V2-H，合併時在那裡乘上
+// 恩人掩護（舊版 cover）：鎮民喊人的機率 ×0.5（law.js 的 lawCrime 乘上）
 const favorCover = () => favorAt(FV.COVER) || 1;
 // 告發（舊版 entered／informP）：被通緝時從鎮外走進鎮裡，冷淡 10%、仇視 30% 有人跑去叫差役
-// shortcut: 叫差役是把最近的醒著的差役設成追捕；V2-H 有盤查的入口後改呼叫那個
 function favorTick() {
   const f = fvState(), here = inTown(P.x, P.y), came = here && f.out; f.out = !here;
   if (!came || !P.wanted || rnd() >= (favorAt(FV.INFORM) || 0)) return;
-  let g = null; for (const e of S.ents) if (!e.dead && e.k === 'npc' && DEF[e.def].guard && e.st !== 's' && (!g || mdist(e, P) < mdist(g, P))) g = e;
-  log(FV_STR.inform, 'bad'); if (g) { g.st = 'h'; g.anger = 60; UI.stopAuto(); }
+  const g = nearestGuard(P.x, P.y);   // 差役趕過來，見到你照通緝檔次處理（law.js）
+  log(FV_STR.inform, 'bad'); if (g) { g._call = [P.x, P.y]; g._callT = S.t + 120; UI.stopAuto(); }
 }
 // 開口第一句（舊版 greet＋favor_data 的稱呼）：有舊版招呼的照檔換一句；其他人在原句前加稱呼。生面照原句
 function favorGreet(L, line) {

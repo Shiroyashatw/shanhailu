@@ -214,7 +214,7 @@ i.pb b { display: block; height: 100%; background: var(--accent); }
     <div class="bar" id="b-hp"><span>生命</span><i><b></b></i><span class="n"></span></div>
     <div class="bar" id="b-sat"><span>飽食</span><i><b></b></i><span class="n"></span></div>
     <div class="bar" id="b-fat"><span>疲累</span><i><b></b></i><span class="n"></span></div>
-    <div class="row"><span>銀兩 <b id="s-gold">0</b></span><span>名聲 <b id="s-karma">普通</b></span></div>
+    <div class="row"><span>銀兩 <b id="s-gold">0</b></span><span>善惡 <b id="s-karma">常人</b></span></div>
     <div id="tags"></div>
   </section>
   <section id="clock" class="card" aria-label="時間與位置">
@@ -224,7 +224,7 @@ i.pb b { display: block; height: 100%; background: var(--accent); }
     <canvas id="mini" width="1" height="1" aria-hidden="true"></canvas>
   </section>
   <nav id="bar" aria-label="行動">
-    <button id="a-yield" type="button" data-a="yield">向守衛投降</button>
+    <button id="a-yield" type="button" data-a="yield">向差役自首</button>
     <button type="button" data-a="inv">行囊<small>I</small></button>
     <button type="button" data-a="char">角色<small>C</small></button>
     <button type="button" data-a="help">說明<small>H</small></button>
@@ -256,6 +256,7 @@ i.pb b { display: block; height: 100%; background: var(--accent); }
 <script src="../js/npc_names.js"></script>
 <script src="../js/folk_data.js"></script>
 <script src="../js/favor_data.js"></script>
+<script src="../js/law_data.js"></script>
 <!-- 第二版 -->
 <script src="js/defs.js"></script>
 <script src="js/items.js"></script>
@@ -269,9 +270,11 @@ i.pb b { display: block; height: 100%; background: var(--accent); }
 <script src="js/folk.js"></script>
 <script src="js/trade.js"></script>
 <script src="js/favor.js"></script>
+<script src="js/law.js"></script>
 <script src="js/render.js"></script>
 <script src="js/panels.js"></script>
 <script src="js/panel_talk.js"></script>
+<script src="js/panel_law.js"></script>
 <script src="js/panel_char.js"></script>
 <script src="js/input.js"></script>
 </body>
