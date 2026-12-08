@@ -9,7 +9,7 @@ const INN = { rest: 8, soup: 3 };   // 舊版 innCost：歇一夜 8 兩、熱湯
 const shopOf = (e) => (e && e.k === 'npc' ? DEF[e.def].shop : null);
 function restock() {
   S.cash = {};
-  for (const id in SHOPS) { S.shops[id] = SHOPS[id].stock.map(([i, n]) => ({ id: i, n })); S.cash[id] = SHOP_CASH[id]; }
+  for (const id in SHOPS) { S.shops[id] = SHOPS[id].stock.filter(r => shelfOk(id, r[0])).map(([i, n]) => ({ id: i, n })); S.cash[id] = SHOP_CASH[id]; }   // 季節貨架（fest.js）
 }
 const shopCash = (sh) => { if (!S.cash) S.cash = {}; if (S.cash[sh] == null) S.cash[sh] = SHOP_CASH[sh]; return S.cash[sh]; };
 
@@ -18,7 +18,7 @@ const shopCash = (sh) => { if (!S.cash) S.cash = {}; if (S.cash[sh] == null) S.c
 const priceBonus = () => clamp(1 + profLv('yi') * 0.0015 + (attrVal('kou') - 10) * 0.01, 0.7, 1.4);
 const listPrice = (sh, id) => { const r = SHOPS[sh].stock.find((r) => r[0] === id); return r ? r[2] : null; };
 const PRICE_MULTS = [];   // 買價的額外倍率(律法的惡名加價、地方好感的折扣各掛一個):f(e) 回倍率
-function buyPrice(e, id) { return Math.max(1, Math.round(listPrice(shopOf(e), id) / priceBonus() * PRICE_MULTS.reduce((m, f) => m * f(e), 1))); }
+function buyPrice(e, id) { return Math.max(1, Math.round(listPrice(shopOf(e), id) / priceBonus() * seasonMult(id) * PRICE_MULTS.reduce((m, f) => m * f(e), 1))); }
 // 這家店收不收：回傳倍率，0＝不收。全收的照原價；裝備要列 eq；其餘照 ITEM_CLASS，專門店加價 15%。贓物只有收贓的收
 function buysMult(sh, it) {
   const sp = SHOPS[sh], b = sp.buys, t = ITEMS[it.id].t;
@@ -32,14 +32,14 @@ function buysMult(sh, it) {
 function sellPrice(e, it) {
   const sh = shopOf(e), m = buysMult(sh, it); if (!m) return 0;
   const eq = SHL_DATA.BASES[it.id], pr = SHOPS[sh].prices, v0 = (!eq && pr && pr[it.id]) || ITEMS[it.id].v;
-  let v = Math.floor(v0 * (eq ? 0.6 : 1) * priceBonus() * m);
+  let v = Math.floor(v0 * (eq ? 0.6 : 1) * priceBonus() * m * seasonMult(it.id));   // 季節市價買賣同乘（fest.js）
   if (listPrice(sh, it.id) !== null) v = Math.min(v, Math.floor(buyPrice(e, it.id) * 0.8));
   return Math.max(1, v);
 }
 const rejectWord = (sh, it) => (it.st && !SHOPS[sh].fence ? '不收贓' : '不收');
 
 /* ---------- 營業時段（舊版 SHL_TIME.hoursOf：建築的 hours，沒有就照種類；客棧 24 小時） ---------- */
-const isOpen = (sh, t) => TM.inHours(SHL_DATA.BUILDINGS[sh] ? TM.hoursOf(SHL_DATA.BUILDINGS[sh]) : null, t === undefined ? S.t : t);
+const isOpen = (sh, t) => { t = t === undefined ? S.t : t; return TM.inHours(SHL_DATA.BUILDINGS[sh] ? TM.hoursOf(SHL_DATA.BUILDINGS[sh]) : null, t) && !festShut(sh, t); };   // 冬天晚開、節慶休市（fest.js）
 function nextOpen(sh) { for (let x = S.t, n = 0; n <= 96; n++, x = Math.floor(x / 30) * 30 + 30) if (isOpen(sh, x)) return x; return null; }
 const fmtClock = (t) => t === null ? '—' : `${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
 const closedTag = (sh) => SHL_DATA.TIME_STR.closedTag.replace('{time}', fmtClock(nextOpen(sh)));
@@ -50,7 +50,7 @@ const closedLine = (sh) => SHL_DATA.TIME_STR.closedLine.replace('{name}', SHOPS[
 function canTrade(e) {
   const sh = shopOf(e); if (!sh) return '對方不做買賣。';
   const no = lawRefuse(e); if (no) return no;   // 惡名、通緝的拒絕照舊版（law.js）
-  if (!isOpen(sh)) return closedLine(sh);
+  if (!isOpen(sh)) return festShutLine(sh) || closedLine(sh);
   return '';
 }
 const gainYi = (sum) => gainProf('yi', clamp(1 + sum / 12, 1, 6));

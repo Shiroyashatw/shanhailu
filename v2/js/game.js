@@ -337,7 +337,8 @@ function interactObj(x, y) {
   const k = K(x, y), o = OB[k];
   if (NODE_AT[k]) return gatherAt(k);
   if (dunObj(k, o)) return;   // 地城的陷阱、事件、舊火塘、採集點（dun_room.js）
-  if (craftObj(x, y, o)) return;   // 鐵砧、爐、藥鋪的桌子（craft.js）
+  if (craftObj(x, y, o)) return;
+  if (festObj(x, y, o)) return;   // 節慶的供桌、祭攤（fest.js）   // 鐵砧、爐、藥鋪的桌子（craft.js）
   switch (o) {
     case O.TREE: case O.PINE: case O.DEADTREE: if (!inTown(x, y)) woodPrompt(x, y); return;
     case O.CHEST: case O.CABINET: { const c = S.cont[k]; if (!c) { log('裡面是空的。'); return; } if (c.lock > 0) UI.lockPrompt('cont', k, c.lock); else UI.container(k); return; }
@@ -436,6 +437,7 @@ function dawn() {
     if ((P.x === e.x && P.y === e.y) || S.ents.some(x => x !== e && !x.dead && x.x === e.x && x.y === e.y)) { e.dead = 1; }
   }
   for (const k in S.plants) if (S.plants[k] <= S.t) delete S.plants[k];
+  festDawn();   // 獸潮、節慶與換季的日誌（fest.js）
   beastDawn();
   favorDawn();
   questTick();
@@ -444,7 +446,7 @@ function dawn() {
 
 /* ---------- NPC AI ---------- */
 function inHours(h, r) { return r[0] < r[1] ? (h >= r[0] && h < r[1]) : (h >= r[0] || h < r[1]); }
-function anchorOf(d, h) { let a = d.sched[d.sched.length - 1]; for (const s of d.sched) if (s[0] <= h) a = s; else break; return a; }
+function anchorOf(d, h) { const f = festAnchor(d); if (f) return f; let a = d.sched[d.sched.length - 1]; for (const s of d.sched) if (s[0] <= h) a = s; else break; return a; }
 function npcTurn(e) {
   if (e.hp < e.mhp && S.t % 20 === 0 && e.st !== 'h') e.hp++;
   if (e.k === 'mon') return monTurn(e);
@@ -492,6 +494,7 @@ function talkLine(e) {
   if (e.k === 'ani') return pick(d.lines);
   if (P.wanted && !d.guard && !d.fence) return pick(GENERIC.scared);
   if (P.karma <= -30 && !d.fence && rnd() < .6) return pick(GENERIC.disgust);
+  const fl = festTalk(); if (fl) return fl;   // 節慶、獸潮的閒話（fest.js）
   if (e.talkDay !== day()) { e.talkDay = day(); if (e.aff < REL.SRC.meet[1]) e.aff = Math.min(REL.SRC.meet[1], e.aff + REL.SRC.meet[0]); }   // 舊版 npc.meet：一天一次熟識 +1，最多累到 10
   if (e.aff >= 30 && d.warm && rnd() < .55) return pick(d.warm);
   return pick(d.lines);

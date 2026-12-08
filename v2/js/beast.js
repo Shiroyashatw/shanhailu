@@ -25,7 +25,8 @@ const THREAT = {
 /* ---------- 產生與每日補充 ---------- */
 function lairCap(l) {
   const s = SHL_TIME.seasonOf(S.t), R = SHL_DATA.SEASON.REGION.default;
-  return Math.max(0, l.max + R.YIELD.track[s] + (R.TRACK[l.m] || [0, 0, 0, 0])[s]);
+  const c = Math.max(0, l.max + R.YIELD.track[s] + (R.TRACK[l.m] || [0, 0, 0, 0])[s]);
+  return c ? c + tideAdd(l) : 0;   // 獸潮多一隻（fest.js）
 }
 // 窩旁找一格放牠；hide＝玩家在附近時只放在他看不到的地方（找不到就等明天）
 function lairSpot(l, hide) {

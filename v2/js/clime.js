@@ -5,7 +5,7 @@
 const COLD = SHL_DATA.TIME.COLD;
 function exposure() { return !onWild() || BIN[K(P.x, P.y)] >= 0 ? 'indoor' : inTown(P.x, P.y) ? 'town' : 'outdoor'; }
 // 禦寒點數：身上裝備的 warm 加總，上限 4（舊版 warmPts；目前只有棉襖 warm 1，第二版還買不到）
-function warmPts() { let w = 0; for (const s of EQ_SLOTS) { const B = P.eq[s] && SHL_DATA.BASES[P.eq[s]]; if (B && B.warm) w += B.warm; } return Math.min(COLD.WARM_MAX, w); }
+function warmPts() { let w = 0; for (const s of EQ_SLOTS) { const B = P.eq[s] && SHL_DATA.BASES[P.eq[s]]; if (B && B.warm) w += B.warm; } return Math.min(COLD.WARM_MAX, w) + festWarm(); }   // 年夜飯暖身（fest.js）
 function coldRate() {
   const ex = exposure(); if (ex !== 'outdoor') return COLD.RELIEF[ex];
   const fire = campCold(); if (fire !== null) return fire;   // 營火旁（camp.js）
