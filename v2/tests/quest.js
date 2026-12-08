@@ -26,7 +26,8 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     const kinds = { collect: 0, kill: 0 }, seen = new Set();
     for (let i = 0; i < 300; i++) { S.quests = S.quests.filter(q => q.fixed); genQuests(); for (const q of open()) { kinds[q.kind]++; seen.add(q.item || q.enemy); ok(legal(q), '生成了不合規則的委託 ' + JSON.stringify(q)); } }
     out.kinds = kinds; out.seen = [...seen].sort();
-    ok(!['bog_iron', 'leech_gland', 'bug', 'leech', 'bogcorpse'].some(x => seen.has(x)), '生成了第二版拿不到或打不到的 ' + out.seen);
+    ok(!['bug'].some(x => seen.has(x)), '生成了第二版拿不到或打不到的 ' + out.seen);
+    ok(['bog_iron', 'leech', 'bogcorpse'].every(x => seen.has(x)), '腐骨沼的沼鐵、沼蛭、沼屍沒進委託 ' + out.seen);   // V2-BA 腐骨沼開了
     ok(kinds.collect > kinds.kill * 0.9, '收集應該比討伐多（45：35）' + JSON.stringify(kinds));
 
     // 2. 撞榜開面板；榜上的標記看過就收起來

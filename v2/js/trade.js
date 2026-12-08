@@ -25,6 +25,7 @@ function buysMult(sh, it) {
   const sp = SHOPS[sh], b = sp.buys, t = ITEMS[it.id].t;
   if (!b || t === 'quest' || t === 'gold' || (it.st && !sp.fence)) return 0;
   if (sp.fence) return stallBuys(it, sh);   // 黑攤、暗買主、貨郎各收各的（stall.js）
+  if (sp.only) return sp.only.includes(it.id) ? 1.15 : 0;   // 只收那幾樣（水寨貨棚：沼鐵、神骨碎片；舊版 buyOnly）
   if (b === 'all') return 1;
   if (SHL_DATA.BASES[it.id]) return b.includes('eq') ? 1 : 0;
   return b.includes(SHL_DATA.ITEM_CLASS[it.id]) ? 1.15 : 0;

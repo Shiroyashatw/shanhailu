@@ -36,14 +36,15 @@ const GCACHE = new Map();   // 換地圖不重畫地表（一張要 0.4 秒）�
 function renderGround() {
   if (!S) return;   // 季節要看存檔;讀檔後第一格畫面再畫
   GSEASON = SEASON;
-  const key = (CUR_MAP === 'wild' ? 'wild' : CUR_MAP + ':' + S.dun.s + ':' + S.dun.c) + ':' + SEASON;
+  const M = MAPS[CUR_MAP], key = (M.out ? CUR_MAP : CUR_MAP + ':' + S.dun.s + ':' + S.dun.c) + ':' + SEASON;
   if (GCACHE.has(key)) { GROUND = GCACHE.get(key); return; }
   const [c, g] = mkc(MW * 16, MH * 16), [c2, g2] = mkc(MW * 16, MH * 16);
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
     const t = GR[K(x, y)], nb = [y > 0 ? GR[K(x, y - 1)] : t, x < MW - 1 ? GR[K(x + 1, y)] : t, y < MH - 1 ? GR[K(x, y + 1)] : t, x > 0 ? GR[K(x - 1, y)] : t];
     drawGround(g, t, x * 16, y * 16, x, y, nb);
   }
-  groundPass(g, 0); g2.drawImage(c, 0, 0); groundPass(g2, 1);
+  groundPass(g, 0); if (M.ground) M.ground(g);   // 腐骨沼的地（art_swamp.js）
+  g2.drawImage(c, 0, 0); groundPass(g2, 1);
   const tall = (k) => OB[k] >= O.WALL_H && OB[k] <= O.WIN_S;
   for (const gg of [g, g2]) for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
     const k = K(x, y), px = x * 16, py = y * 16;
@@ -53,16 +54,17 @@ function renderGround() {
     if (x > 0 && tall(k - 1)) R(gg, 'rgba(20,16,30,.16)', px, py, 3, 16);
   }
   GROUND = [c, c2];
-  GCACHE.set(key, GROUND); if (GCACHE.size > 3) GCACHE.delete(GCACHE.keys().next().value);   // 留地表＋兩層
+  GCACHE.set(key, GROUND); if (GCACHE.size > 4) GCACHE.delete(GCACHE.keys().next().value);   // 留兩張戶外圖＋兩層
 }
 // 換了地圖（maps.js mapArrays）：動畫歸零、換地表與小地圖
 function mapRedraw() { ANIM.clear(); FLASH.clear(); auto = null; if (GSEASON < 0) return; renderGround(); buildMini(); }
-const GC = ['#4f8745', '#b89a6a', '#8d8a94', '#3f86bf', '#a9744a', '#a5a4b0', '#7a5536', '#a87446', '#a23b3b', '#d9c58c', '#3f6f40', '#8a5a44', '#6d645b', '#1a1418'];
+const GC = ['#4f8745', '#b89a6a', '#8d8a94', '#3f86bf', '#a9744a', '#a5a4b0', '#7a5536', '#a87446', '#a23b3b', '#d9c58c', '#3f6f40', '#8a5a44', '#6d645b', '#1a1418',
+  '#4a3a2b', '#7d7552', '#887f6e', '#3b4c3a', '#14241f', '#7a684f'];   // 腐骨沼：泥、枯草、骨丘土、淺水、深水、棧道
 let MINI_G = null;
 function miniCol(k) {
   const o = OB[k];
   if ((o >= O.WALL_H && o <= O.WALL_R) || o === O.WIN_H || o === O.WIN_S || o === O.PALISADE || o === O.CLIFF || o === O.OLDKILN || o === O.BIGKILN) return '#241d2c';
-  const dm = !onWild() && dunMini(o); if (dm) return dm;   // 事件房、休息房、察覺的陷阱（dun_room.js）
+  const dm = !outdoors() && dunMini(o); if (dm) return dm;   // 事件房、休息房、察覺的陷阱（dun_room.js）
   if (o === O.DWALL) return '#3b2621'; if (o === O.SLOPE) return '#6b5a44';
   if (o === O.DOOR || o === O.KMOUTH || (o >= O.DSTAIR_OUT && o <= O.DSTAIR_UP)) return '#e8c45a';
   if (o === O.TREE || o === O.PINE) return '#2c5f38';
@@ -70,7 +72,7 @@ function miniCol(k) {
 }
 // 小地圖：地表整張；地城只畫左上 DMW×DMH、只畫見過的格子（dun.js SEEN）
 function buildMini() {
-  const dn = CUR_MAP !== 'wild', w = dn ? DMW : MW, h = dn ? DMH : MH, [c, g] = mkc(w, h);
+  const dn = !MAPS[CUR_MAP].out, w = dn ? DMW : MW, h = dn ? DMH : MH, [c, g] = mkc(w, h);
   GC[G.GRASS] = GHEX[G.GRASS][1]; GC[G.DGRASS] = GHEX[G.DGRASS][1];   // 草地跟著季節
   if (dn) { g.fillStyle = '#0d0a0c'; g.fillRect(0, 0, w, h); }
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const k = K(x, y); if (dn && !SEEN[k]) continue; g.fillStyle = miniCol(k); g.fillRect(x, y, 1, 1); }
@@ -79,29 +81,32 @@ function buildMini() {
 }
 function miniPaint(k) { if (!MINI_G) return; MINI_G.fillStyle = miniCol(k); MINI_G.fillRect(k % MW, (k / MW) | 0, 1, 1); }
 function drawMini() {
-  mctx.drawImage(MINI_BASE, 0, 0);
-  const dn = !onWild();
+  mctx.drawImage(MINI_BASE, 0, 0); miniExits(mctx);   // 出口箭頭（maps.js）
+  const dn = !outdoors();
   for (const e of S.ents) { if (e.dead || (dn && !VIS[K(e.x, e.y)])) continue; if (e.k === 'mon') { const m = miniMon(e); if (m) { mctx.fillStyle = m[0]; mctx.fillRect(e.x - (m[1] >> 1), e.y - (m[1] >> 1), m[1], m[1]); } continue; } mctx.fillStyle = e.k === 'mon' || e.st === 'h' ? '#ff5a4a' : e.follow ? '#8fd07f' : e.k === 'ani' ? '#f4f0e6' : DEF[e.def].guard ? '#7fb8ff' : '#f6dc6a'; mctx.fillRect(e.x, e.y, 1, 1); }
   mctx.fillStyle = '#0d141a'; mctx.fillRect(P.x - 1, P.y - 1, 3, 3); mctx.fillStyle = '#fff'; mctx.fillRect(P.x, P.y, 1, 1);
 }
 // 大地圖（V2-UC）：按 M 或點小地圖打開；整張圖放大，標出鎮、各地點、古窯入口與你的位置；地城照小地圖只畫走過的
 function bigMapURL() {
-  const dn = !onWild(), w = MINI_BASE.width, h = MINI_BASE.height, sc = Math.max(1, Math.floor(Math.min(700 / w, 480 / h))), [c, g] = mkc(w * sc, h * sc);
+  const dn = !outdoors(), w = MINI_BASE.width, h = MINI_BASE.height, sc = Math.max(1, Math.floor(Math.min(700 / w, 480 / h))), [c, g] = mkc(w * sc, h * sc);
   g.imageSmoothingEnabled = false; g.drawImage(MINI_BASE, 0, 0, w * sc, h * sc);
   const label = (t, x, y, size, col) => { g.font = `700 ${size}px "Noto Sans TC", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 3; g.strokeStyle = 'rgba(9,14,18,.9)'; g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y); };
   const at = (x, y) => [(x + .5) * sc, (y + .5) * sc];
-  if (!dn) {
+  if (onWild()) {
     for (const b of BLD) label(b.id.startsWith('hut') ? '棚戶' : b.n, ...at(b.x + (b.w - 1) / 2, b.y + (b.h - 1) / 2), 11, '#efe6cf');
     label(TOWN_NAME, ...at((TOWN[0] + TOWN[2]) / 2, TOWN[3] + 2), 15, '#f2b441');
-    for (const a of AREAS) if (a[0] !== '亂葬古窯') label(a[0], ...at(a[1], a[2]), 14, '#f2b441');
     label('亂葬古窯入口', ...at(GY_MOUTH[0], GY_MOUTH[1] + 2), 13, '#f0a04a');
+  }
+  if (!dn) {
+    for (const a of AREAS) if (a[0] !== '亂葬古窯') label(a[0], ...at(a[1], a[2]), 14, '#f2b441');
+    for (const e of MAPS[CUR_MAP].exits || []) label('往' + MAPS[e.to].name, ...at(Math.min(w - 6, Math.max(5, e.x + 9)), Math.min(h - 3, Math.max(1, e.y))), 12, '#ffd84a');   // 往旁邊挪 9 格，不壓到出口邊的地名
   }
   const [px, py] = at(P.x, P.y); g.fillStyle = '#0d141a'; g.fillRect(px - sc, py - sc, sc * 2, sc * 2); g.fillStyle = '#fff'; g.fillRect(px - sc / 2, py - sc / 2, sc, sc);
   label('你', px, py - sc * 2, 13, '#fff');
   return c.toDataURL();
 }
 function mapPanel() {
-  openPanel({ render() { return { title: onWild() ? '地圖' : '地圖 <small>只畫走過的地方</small>', cls: 'wide map', body: `<img class="bigmap" src="${bigMapURL()}" alt="地圖"><p class="note">M 或 Esc 關閉。</p>` }; },
+  openPanel({ render() { return { title: outdoors() ? '地圖' : '地圖 <small>只畫走過的地方</small>', cls: 'wide map', body: `<img class="bigmap" src="${bigMapURL()}" alt="地圖"><p class="note">M 或 Esc 關閉。</p>` }; },
     key(c) { if (c === 'KeyM') { closePanel(); return true; } return false; } });
 }
 mini.addEventListener('click', () => { if (canAct()) mapPanel(); });
@@ -173,7 +178,7 @@ function drawSparks(now, dn) {
 function drawEnt(e, p, now) {
   const isP = e === P, sx = Math.round(p[0] * 16 - camx), sy = Math.round(p[1] * 16 - camy), look = isP ? PLOOK : eLook(e);
   if (!isP && e.down && OB[K(e.x, e.y)] !== O.BED) { vg.save(); R(vg, 'rgba(20,16,30,.28)', sx + 1, sy + 12, 14, 2); vg.translate(sx + 8, sy + 5); vg.rotate(-Math.PI / 2); vg.drawImage(charSprite(look), -8, -8); vg.restore(); return; }   // V2-I：被打倒的橫躺在地上
-  if (!isP && e.st === 's' && (OB[K(e.x, e.y)] === O.BED || OB[K(e.x, e.y)] === O.BEDROLL)) { vg.drawImage(charSprite(look), 0, 0, 16, 9, sx, sy + (OB[K(e.x, e.y)] === O.BED ? -5 : 1), 16, 9); return; }   // 睡著只露出頭（鋪蓋是 stall.js 的）
+  if (!isP && e.st === 's' && (OB[K(e.x, e.y)] === O.BED || OB[K(e.x, e.y)] === O.BEDROLL || OB[K(e.x, e.y)] === O.MAT)) { vg.drawImage(charSprite(look), 0, 0, 16, 9, sx, sy + (OB[K(e.x, e.y)] === O.BED ? -5 : 1), 16, 9); return; }   // 睡著只露出頭（鋪蓋是 stall.js 的）
   const spr = charSprite(look, e.up);
   R(vg, 'rgba(20,16,30,.28)', sx + 3, sy + 13, 10, 2); R(vg, 'rgba(20,16,30,.28)', sx + 4, sy + 15, 8, 1);
   if (e._seed === undefined) e._seed = Math.random() * 1000;
@@ -260,7 +265,7 @@ function lighting(now, pp) {
   else if (hh >= 5 && hh < 7.5) R(vg, `rgba(255,190,130,${.1 * (1 - Math.abs(hh - 6.25) / 1.25)})`, 0, 0, VW, VH);
 }
 function critters(now, hh, na, wx) {
-  if (hh >= 7 && hh < 18.5 && SEASON < 3 && (wx === 'clear' || wx === 'overcast')) FLOWERS.forEach((f, i) => {   // 白天:花叢邊的蝴蝶
+  if (hh >= 7 && hh < 18.5 && SEASON < 3 && (wx === 'clear' || wx === 'overcast') && onWild()) FLOWERS.forEach((f, i) => {   // 白天:花叢邊的蝴蝶
     const t = now / 1000 + i * 2.3, sx = Math.round(f[0] * 16 + 8 + Math.sin(t * .9) * 12 + Math.sin(t * 2.3) * 4 - camx), sy = Math.round(f[1] * 16 - 2 + Math.cos(t * .7) * 7 - camy);
     if (sx < 0 || sy < 0 || sx > VW || sy > VH) return; const c = ['#f4f0e6', '#f2c94d', '#e9a0b8', '#8fc7f0'][i % 4];
     if (((now / 110 + i) | 0) % 2) { R(vg, c, sx - 1, sy, 1, 1); R(vg, c, sx + 1, sy, 1, 1); } else { R(vg, c, sx - 1, sy - 1, 1, 2); R(vg, c, sx + 1, sy - 1, 1, 2); }
@@ -296,20 +301,20 @@ function wxParticles(now, na, wx) {
   }
 }
 function nightLife(now, hh, na, wx) {
-  if (na > .3 && SEASON < 2 && !WXTINT[wx]) for (let i = 0; i < FIREFLY.length; i++) {   // 夜裡的螢火蟲
+  if (na > .3 && SEASON < 2 && !WXTINT[wx] && onWild()) for (let i = 0; i < FIREFLY.length; i++) {   // 夜裡的螢火蟲
     const f = FIREFLY[i], t = now / 1400 + i * 1.7, al = Math.max(0, Math.sin(now / 520 + i * 2.1)) * na * 1.3; if (al < .05) continue;
     const sx = Math.round(f[0] + Math.sin(t) * 9 + Math.sin(t * 2.7) * 3 - camx), sy = Math.round(f[1] + Math.cos(t * .8) * 6 - camy); if (sx < 0 || sy < 0 || sx > VW || sy > VH) continue;
     R(vg, `rgba(214,255,140,${al * .22})`, sx - 1, sy - 1, 3, 3); R(vg, `rgba(232,255,170,${Math.min(1, al)})`, sx, sy, 1, 1);
   }
   // 青霧藥林:林子裡終年飄著一層青色薄霧,清晨最濃(跟天候無關)
   const ma = AREAS.find(a => a[0] === '青霧藥林'), mal = hh >= 4 && hh < 9 ? .55 : .36;
-  for (let i = 0; i < 10; i++) {
+  if (ma) for (let i = 0; i < 10; i++) {
     const r = 56 + h2(i, 4, 71) * 44, cx = (ma[1] + (h2(i, 1, 71) - .5) * 1.7 * ma[3]) * 16 + Math.sin(now / 9000 + i * 1.9) * 36 - camx, cy = (ma[2] + (h2(i, 2, 71) - .5) * 1.6 * ma[4]) * 16 + Math.cos(now / 11000 + i) * 12 - camy;
     if (cx < -r * 1.7 || cx > VW + r * 1.7 || cy < -r || cy > VH + r) continue;
     vg.save(); vg.translate(cx, cy); vg.scale(1.7, .6); const gr = vg.createRadialGradient(0, 0, 0, 0, 0, r); gr.addColorStop(0, `rgba(168,232,222,${mal})`); gr.addColorStop(1, 'rgba(168,232,222,0)'); vg.fillStyle = gr; vg.fillRect(-r, -r, r * 2, r * 2); vg.restore();
   }
   // 霧:天候是霧或大霧時才起(SHL_TIME 的霧只在 05:00–10:00,大霧整日);大雪時帶一點白茫
-  const amt = wx === 'heavyfog' ? .42 : wx === 'fog' ? .27 : wx === 'blizzard' ? .14 : 0; if (amt <= .01) return;
+  const amt = (wx === 'heavyfog' ? .42 : wx === 'fog' ? .27 : wx === 'blizzard' ? .14 : 0) * (MAPS[CUR_MAP].fog || 1); if (amt <= .01) return;   // 腐骨沼的霧比灰窯原濃
   R(vg, `rgba(222,232,240,${amt * .45})`, 0, 0, VW, VH);
   const span = MW * 16 + 400;
   for (let i = 0; i < 26; i++) {
@@ -319,7 +324,7 @@ function nightLife(now, hh, na, wx) {
   }
 }
 function draw(now) {
-  const se = TM.seasonOf(S.t); if (se !== GSEASON) { setSeason(se); buildObjSprites(); buildTownSprites(); buildWildSprites(); buildCampSprites(); renderGround(); buildMini(); }   // 換季才重畫
+  const se = TM.seasonOf(S.t); if (se !== GSEASON) { setSeason(se); buildObjSprites(); buildTownSprites(); buildWildSprites(); buildCampSprites(); buildSwampSprites(); renderGround(); buildMini(); }   // 換季才重畫
   festSync();   // 節慶擺設（fest.js）
   npcSync();   // 墳、傳聞的富脈（npcs.js）
   const wx = wxNow();
@@ -331,7 +336,7 @@ function draw(now) {
   vg.fillStyle = '#0d141a'; vg.fillRect(0, 0, VW, VH);
   vg.drawImage(GROUND[fr], -camx, -camy);
   const x0 = Math.max(0, (camx >> 4) - 1), x1 = Math.min(MW - 1, ((camx + VW) >> 4) + 1), y0 = Math.max(0, (camy >> 4) - 1), y1 = Math.min(MH - 1, ((camy + VH) >> 4) + 2);
-  const dn = !onWild();
+  const dn = !outdoors();
   for (const g of S.gitems) { if (dn && !VIS[K(g.x, g.y)]) continue; if (g.x < x0 || g.x > x1 || g.y < y0 || g.y > y1) continue; const sx = g.x * 16 - camx, sy = g.y * 16 - camy; R(vg, 'rgba(20,16,30,.3)', sx + 4, sy + 13, 8, 1); vg.drawImage(itemIcon(g.id), sx + 4, sy + 5 - (((now / 600 + g.x) | 0) % 2)); }
   if (auto && auto.path.length) { const tk = auto.path[0], tx = tk % MW, ty = (tk / MW) | 0; vg.strokeStyle = `rgba(242,180,65,${.5 + Math.sin(now / 120) * .3})`; vg.strokeRect(tx * 16 - camx + 2.5, ty * 16 - camy + 2.5, 11, 11); }
   const rows = new Array(y1 - y0 + 1);
@@ -343,7 +348,7 @@ function draw(now) {
     const r = rows[y - y0]; if (r) for (const [e, p] of r) drawEnt(e, p, now);
   }
   if (dn) dunDark(now, pp, x0, y0, x1, y1);
-  else { critters(now, hh, na, wx); wxTint(wx); lighting(now, pp); wxParticles(now, na, wx); nightLife(now, hh, na, wx); }
+  else { const M = MAPS[CUR_MAP]; critters(now, hh, na, wx); wxTint(wx); if (M.fx) M.fx(now, x0, y0, x1, y1, na, 0); lighting(now, pp); if (M.fx) M.fx(now, x0, y0, x1, y1, na, 1); wxParticles(now, na, wx); nightLife(now, hh, na, wx); }   // M.fx：這張圖自己的特效，光影前、後各畫一次（腐骨沼的油光、磷火）
   drawSparks(now, dn);
   if (AIM) for (const e of AIM.cands) if (!e.dead) {   // 瞄準：可選的敵人描邊（深框＋閃的金框）
     const p = rpos(e, now), x = Math.round(p[0] * 16 - camx), y = Math.round(p[1] * 16 - camy) - 4;

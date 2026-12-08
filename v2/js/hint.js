@@ -10,7 +10,8 @@ function objHint(k) {
     const d = GN[NODE_AT[k].o], h = gatherHours(d.kind), ts = h < 1 ? '半小時' : h + ' 小時', picked = nodePicked(k);
     return H((d.kind === 'ore' ? '挖' : d.kind === 'pick' ? '撿' : '採') + ITEMS[d.item].n, ts, picked ? '今天採過了，明天天亮再來' : '', picked);
   }
-  if (!onWild()) {   // 地城（dun_room.js dunObj）
+  if (ODEF[o] && ODEF[o].hint) return ODEF[o].hint(k, x, y);   // 物件自己帶的說明（腐骨沼的標竿、石碑、出口…）
+  if (!outdoors()) {   // 地城（dun_room.js dunObj）
     if (o >= O.TRAP_ROCK && o <= O.TRAP_TRIP) return H('拆陷阱', '', `成功率 ${Math.round(trapDisP() * 100)}%，也可以繞開`);
     if (o === O.DEVENT || (o >= O.EV_BONES && o <= O.EV_PACK)) { const done = dst(curF()).ev; return H('察看', '', done ? '已經處理過了' : '', done); }
     if (o === O.HEARTH) return H('歇腳、生火、睡');

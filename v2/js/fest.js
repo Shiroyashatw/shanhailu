@@ -3,7 +3,7 @@
  * 資料一律讀舊版 js/season_data.js 的 D.SEASON（倍率、營業時段、休市、街上的人、季節貨架、節慶日期與 FEST_DO）與 data.js 的 TIDE；
  * 規則照舊版 js/season.js（priceMult、hours、closed、present、stockAdd）、js/season_fest.js、js/dyn_events.js 的曆法段、js/game.js worldTick 的獸潮重寫精簡版。
  * 節慶只做灰窯鎮會過的：十二神祭四場、窯神祭、山神祭（野徑岔口）、歲除；關前祭在渡陰關，第二版沒有那個地方，不做。
- * 節慶由日期推得（不存檔）；存檔只有 S.tide（獸潮）與 S.fest（今天做過的事、祭攤的存貨）。地城裡錯過的換日由 maps.js wildBack 補跑 dawn → festDawn。 */
+ * 節慶由日期推得（不存檔）；存檔只有 S.tide（獸潮）與 S.fest（今天做過的事、祭攤的存貨）。不在灰窯原時錯過的換日由 maps.js outBack 補跑 dawn → festDawn。 */
 const SD = SHL_DATA.SEASON, FD = SD.FEST_DO;
 const FEST_HERE = SD.FEST.filter(F => F.id !== 'rit_guanqian');   // 關前祭在渡陰關
 const festName = (F) => (SHL_DATA.CAL_EVENTS.find(E => E.id === F.id) || F).name;
@@ -151,7 +151,7 @@ function festAnchor(d) {
 /* ---------- 獸潮（舊版 worldTick：首次第 3–4 日、間隔 5–7 日 × 季節倍率、為期 2 日） ---------- */
 const tideOn = (d) => { const w = S && S.tide; d = d === undefined ? day() : d; return !!(w && w.end && d >= w.start && d <= w.end); };
 // beast.js lairCap：獸潮期間每個野獸窩多一隻（當季沒有的獸不出來：冬天的獸潮沒有山豬，SPEC-SEASON 6.2）
-const tideAdd = (l) => tideOn() && FOE[l.m].beast ? 1 : 0;
+const tideAdd = (l) => tideOn() && FOE[l.m].beast && onWild() ? 1 : 0;   // 獸潮只在灰窯原
 function tideDawn(d, say) {
   const T = SHL_DATA.TIDE, w = S.tide || (S.tide = { next: d + ri(1, 2), start: 0, end: 0 });   // 開局第 2 天清晨排第一次：第 3–4 日
   if (w.end && d > w.end) {
@@ -163,7 +163,7 @@ function tideDawn(d, say) {
   else if (!w.end && d === w.next - 1 && say) log(STR.tideWarn, 'bad');
 }
 
-/* ---------- 換日（game.js dawn 在 beastDawn 之前呼叫；地城裡錯過的由 wildBack 補跑） ---------- */
+/* ---------- 換日（game.js dawn 在 beastDawn 之前呼叫；不在灰窯原時錯過的由 outBack 補跑） ---------- */
 function festDawn() {
   const d = day(), say = !P._away;
   tideDawn(d, say);
@@ -234,8 +234,8 @@ function festTable() {
 }
 // 報山：祠婆說哪一窩獸多、下一次獸潮還有幾天
 function tideRumor() {
-  const w = S.tide, i = LAIRS.reduce((b, l, j) => (lairCap(l) > lairCap(LAIRS[b]) ? j : b), 0);
-  return fill(tideOn() ? STR.rumorNow : STR.rumor, { where: LAIRS[i].label, n: w && !w.end ? Math.max(1, w.next - day()) : '—' });
+  const w = S.tide, L = MAPS.wild.lairs, i = L.reduce((b, l, j) => (lairCap(l) > lairCap(L[b]) ? j : b), 0);
+  return fill(tideOn() ? STR.rumorNow : STR.rumor, { where: L[i].label, n: w && !w.end ? Math.max(1, w.next - day()) : '—' });
 }
 // 祭攤：節令吃食，每樣每天 3 份，照行情九折（舊版祭市 sellMult 0.9）
 function festStall() {

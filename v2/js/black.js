@@ -156,7 +156,8 @@ function roadToll(e) {
 /* ---------- 流浪商人（舊版 peddler.js）---------- */
 const PD = SHL_SICK_DATA.PEDDLER;
 // 第二版四個野外地點；站位挑在地點裡、不擋路、離窩遠的地方
-const PED_LOCS = { chakou: [81, 59], qingwu: [21, 53], chishi: [70, 64], kugu: [12, 70] };
+const PED_LOCS = { chakou: [81, 59], qingwu: [21, 53], chishi: [70, 64], kugu: [12, 70], fuzhao: [59, 9] };   // fuzhao：腐骨沼北岸（V2-BA）
+const pedMap = (loc) => loc === 'fuzhao' ? 'fuzhao' : 'wild';   // 貨郎在哪張圖（其餘四個在灰窯原）
 // 店價：灰窯原各店最低的標價；店裡不賣的照灰窯行情 × 1.8（舊版 shopPrice）
 const pedBase = (k) => { let b = null; for (const B of Object.values(SHL_DATA.BUILDINGS)) { if (B.reg) continue; for (const r of [].concat(B.stock || [], B.pool || [], B.fixed || [])) if (r[0] === k && typeof r[1] === 'number') b = b === null ? r[1] : Math.min(b, r[1]); } return b !== null ? b : SHL_DATA.PRICES.huiyao[k] ? Math.round(SHL_DATA.PRICES.huiyao[k] * PD.shopMark) : 0; };
 const PED_ROWS = [...PD.fixed, ...PD.often.rows, ...PD.rare.rows.flatMap(R => R.pool.map(k => [k, R.n]))].filter(([k]) => ITEMS[k] && pedBase(k));
@@ -193,8 +194,8 @@ const pedLeft = () => (S.ped && S.ped.d === SHL_TIME.dayOf(S.t) ? Math.max(0, PD
 function pedPaid(v) { const d = SHL_TIME.dayOf(S.t); if (!S.ped || S.ped.d !== d) S.ped = { d, paid: 0 }; S.ped.paid += v; }
 // 該在的人放上地圖、不該在的收掉（貨郎、天黑後的暗買主）
 function standSync() {
-  const want = {}; for (const loc in PED_LOCS) want['ped_' + loc] = peddlerAt(loc);
-  want.dark_buyer = !!blk().intro && SHL_TIME.inHours(DARK.hours, S.t);
+  const want = {}; for (const loc in PED_LOCS) if (pedMap(loc) === mapId()) want['ped_' + loc] = peddlerAt(loc);   // 只管人在的這張圖
+  if (onWild()) want.dark_buyer = !!blk().intro && SHL_TIME.inHours(DARK.hours, S.t);
   for (const id in want) {
     const e = S.ents.find(x => x.def === id);
     if (want[id] && !e) { const m = mkNpc(DEF[id]); m.id = id; placeNear(m, DEF[id].pos[0], DEF[id].pos[1]); S.ents.push(m); if (DEF[id].shop && SHOPS[DEF[id].shop].daily) S.shops[DEF[id].shop] = SHOPS[DEF[id].shop].daily(); }
@@ -213,9 +214,9 @@ function blackTick() {
     if (g && rnd() < gateCheckP()) { lawSt().insp = S.t; UI.emote(g, '!'); log(`${eName(g)}：「站住，擔子打開看看。」`, 'npc'); }
   }
   WAS_OUT = out;
-  if (!onWild()) return;
-  if (S.t % 10 === 0) { roadSync(); standSync(); }
-  cartCheck();
+  if (!outdoors()) return;
+  if (S.t % 10 === 0) { if (onWild()) roadSync(); standSync(); }   // 官道行商只在灰窯原；貨郎每張戶外圖各管各的
+  if (onWild()) cartCheck();
 }
 
 /* ---------- 面板：洗貨（攤主的「洗貨」）---------- */

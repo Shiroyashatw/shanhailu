@@ -182,7 +182,7 @@ function lightLabel(id) {
 }
 function lightTags() {
   if (!S) return ''; let t = '';
-  if (!onWild()) { const v = lightVal(); t += `<span class="tag" style="color:${v ? '#f2b441' : '#9bb0ab'}"${tipAt('dark')}>${v ? `照明 ${v}・視野 ${1 + v}` : '漆黑・視野 1'}</span>`; }
+  if (!outdoors()) { const v = lightVal(); t += `<span class="tag" style="color:${v ? '#f2b441' : '#9bb0ab'}"${tipAt('dark')}>${v ? `照明 ${v}・視野 ${1 + v}` : '漆黑・視野 1'}</span>`; }
   for (const k in P.lights || {}) { const m = P.lights[k].until - S.t; if (m > 0 && LIGHT_NAME[k]) t += `<span class="tag" style="color:#f2b441"${tipAt('light:' + k)}>${LIGHT_NAME[k]} 剩 ${(m / 60) | 0}:${String(m % 60).padStart(2, '0')}</span>`; }
   return t;
 }
@@ -190,7 +190,7 @@ function lightTags() {
 /* ---------- 視野：地城全黑，看得到 1＋照明值 格，看不穿牆（los）；見過的格子記在 S.seen（小地圖） ---------- */
 const VIS = new Uint8Array(MW * MH), SEEN = new Uint8Array(MW * MH); let VIS_KEY = '';
 function dunSee() {
-  if (!S || onWild()) return;
+  if (!S || outdoors()) return;
   const r = 1 + lightVal(), key = mapId() + ',' + P.x + ',' + P.y + ',' + r; if (key === VIS_KEY) return;
   VIS_KEY = key; VIS.fill(0); let fresh = 0;
   for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
@@ -202,7 +202,7 @@ function dunSee() {
 // 到了一張圖（gotoMap、讀檔）：地城的話把見過的格子讀回來
 function dunArrive() {
   VIS_KEY = ''; SEEN.fill(0);
-  if (!onWild() && S.seen) for (let i = 0; i < S.seen.length; i++) SEEN[i] = S.seen.charCodeAt(i) === 49;
+  if (!outdoors() && S.seen) for (let i = 0; i < S.seen.length; i++) SEEN[i] = S.seen.charCodeAt(i) === 49;
   dunSee(); if (typeof buildMini === 'function' && MINI_BASE) buildMini();
 }
 
@@ -247,8 +247,9 @@ KILL_HOOKS.push((e) => { if (e.mon === 'corpse_king') { S.flags.guyaoKing = (S.f
 /* ---------- 窯口與樓梯：走上去就問（game.js tryMove 每步叫） ---------- */
 function mapStepped() {
   if (S.over || S.arrest || PANEL) return;
-  if (!onWild() && roomStepped()) return;   // 踩到陷阱、察覺陷阱（dun_room.js）
+  if (!outdoors() && roomStepped()) return;   // 踩到陷阱、察覺陷阱（dun_room.js）
   const o = OB[K(P.x, P.y)];
+  if (o === O.EXIT) return exitAsk(P.x, P.y);   // 圖邊的出口（maps.js）
   if (o === O.KMOUTH) {
     const same = S.dun && S.dun.c === dunCycle(), dark = !countItem('lantern') && !(countItem('wood') && countItem('tinder'));
     return UI.choice('亂葬古窯', SHL_LORE.VISIT.guyao + '\n\n' + (same ? '今天進去過，裡面的路還記得。' : '每一天進去，裡面的路都不一樣。')

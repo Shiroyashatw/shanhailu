@@ -6,9 +6,13 @@
 const QG = SHL_DATA.QUEST_GEN, QL = SHL_DATA.TIME.LONGQUEST, Q_TOWN = 'huiyao';
 const Q_HOURS = SHL_DATA.TIME.HOURS.board;   // 舊版委託板跟著鎮衙 08:00–17:00 開門
 // 第二版拿得到的：採集點的產物（gather.js）、剝皮掉的獸皮與肉（beast.js）；打得到的：野外的窩（beast.js LAIRS）
-const Q_ITEMS = new Set(Object.values(GN).map(d => d.item).concat(['hide', 'meat']));
-const Q_FOES = new Set(LAIRS.map(l => l.m));
-const Q_POOL = { collect: QG.collect.pool.filter(([id]) => Q_ITEMS.has(id)), kill: QG.kill.pool.filter(([id]) => Q_FOES.has(id)) };
+// 每張戶外圖的窩都算（MAPS 在 maps.js，比這裡晚載入：第一次生成委託時才算）
+let Q_ITEMS, Q_FOES, Q_POOL = null;
+function qPool() {
+  if (Q_POOL) return Q_POOL;
+  Q_ITEMS = new Set(Object.values(GN).map(d => d.item).concat(['hide', 'meat'])); Q_FOES = new Set(Object.values(MAPS).flatMap(m => (m.lairs || []).map(l => l.m)));
+  return (Q_POOL = { collect: QG.collect.pool.filter(([id]) => Q_ITEMS.has(id)), kill: QG.kill.pool.filter(([id]) => Q_FOES.has(id)) });
+}
 // 送貨的目的地都在別鎮，不生成：照舊版權重抽，抽到送貨就重抽（等於只在收集、討伐之間照 45：35 分）
 const Q_KINDS = Object.entries(QG.kinds[Q_TOWN]).filter(([k]) => k !== 'deliver');
 const Q_FIXED = SHL_DATA.BOUNTIES.filter(b => b.town === Q_TOWN && !b.giver);
@@ -25,11 +29,11 @@ function genQuests() {
   while (n < questMax() && guard++ < 16) {
     const kind = pickWt(Q_KINDS), q = { id: 'q' + (++S.uid), kind, fixed: false, prog: 0, status: 'open' };
     if (kind === 'collect') {
-      const [item, cnt] = pick(Q_POOL.collect);
+      const [item, cnt] = pick(qPool().collect);
       if (S.quests.some(x => x.kind === 'collect' && x.item === item && x.status !== 'claimed')) continue;
       Object.assign(q, { item, need: cnt, title: '收購' + qItemName(item) + ' ×' + cnt, reward: Math.round(SHL_DATA.PRICES[Q_TOWN][item] * cnt * 1.8) + 6, due: d + QG.collect.days });
     } else {
-      const [enemy, cnt, reward] = pick(Q_POOL.kill);
+      const [enemy, cnt, reward] = pick(qPool().kill);
       if (S.quests.some(x => x.kind === 'kill' && x.enemy === enemy && (x.status === 'open' || x.status === 'active'))) continue;
       Object.assign(q, { enemy, need: cnt, title: '獵殺' + qFoeName(enemy) + ' ×' + cnt, reward, due: d + QG.kill.days });
     }

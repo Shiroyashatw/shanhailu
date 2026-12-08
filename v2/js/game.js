@@ -103,7 +103,7 @@ function dropItem(idx) { const it = P.inv[idx]; if (!it) return; S.gitems.push({
 function entAt(x, y) { const es = S.ents; for (let i = 0; i < es.length; i++) { const e = es[i]; if (!e.dead && e.x === x && e.y === y) return e; } return null; }
 function plantGone(k) { return S.plants[k] > S.t; }
 function passable(x, y, e) {
-  if (!inb(x, y)) return false; const k = K(x, y); if (GR[k] === G.WATER) return false;
+  if (!inb(x, y)) return false; const k = K(x, y); if (GR[k] === G.WATER || GR[k] === G.DEEP) return false;
   const o = OB[k]; if (!o || nodeHidden(k)) return true;   // 今天沒長出來的採集點當作空地（gather.js）
   if (o === O.DOOR) return e ? e.k !== 'mon' : doorOpenFor(k);
   if (o === O.BED && e && e._bed === k) return true;
@@ -358,6 +358,7 @@ function interactObj(x, y) {
   const k = K(x, y), o = OB[k];
   if (NODE_AT[k]) return gatherAt(k);
   if (dunObj(k, o)) return;   // 地城的陷阱、事件、舊火塘、採集點（dun_room.js）
+  if (ODEF[o] && ODEF[o].use) return ODEF[o].use(x, y, k);   // 物件自己帶的用法（腐骨沼的標竿、石碑…）
   if (craftObj(x, y, o)) return;
   if (festObj(x, y, o)) return;   // 節慶的供桌、祭攤（fest.js）   // 鐵砧、爐、藥鋪的桌子（craft.js）
   switch (o) {
@@ -397,7 +398,7 @@ function tryMove(dx, dy, atk) {
     UI.interact(e); return false;
   }
   const k = K(nx, ny), o = OB[k];
-  if (GR[k] === G.WATER) { log('水太深，過不去。'); return false; }
+  if (GR[k] === G.WATER || GR[k] === G.DEEP) { log('水太深，過不去。'); return false; }
   if (o === O.DOOR) {
     const ds = S.doors[k];
     if (!(ds && ds.o)) { const L = lockFor(k); if (L > 0) { UI.lockPrompt('door', k, L); return false; } }
@@ -441,14 +442,16 @@ function passTime(mins, o) {
   UI.refresh(); return ok;
 }
 function tickPlayer(o) {
-  tickBody(o); campTick(); magicTick(o); lightTick(); trapSync(); sickTick(o);
+  tickBody(o); campTick(); magicTick(o); lightTick(); trapSync(); sickTick(o); mapTick(o);
   if (P.shadow > 0) { P.shadow--; if (P.shadow === 0) log('影行藥水的效果消失了。'); }
   favorTick();
 }
+// 換日：人在哪張戶外圖就換那張的（窩、地上的草）；鎮上的事（門鎖、律法、節慶與獸潮、好感、委託）只在灰窯原換，
+// 人不在灰窯原時等回去再補（maps.js outBack）。店的貨與本錢每張圖都補（補滿，重複補不會多）
 function dawn() {
-  if (!onWild()) return;   // 人在地城：換日等回地表再補（maps.js wildBack）
-  restock(); S.doors = {}; lawDaily();
-  for (const k in S.cont) { const c = S.cont[k]; if (c.lock0) c.lock = c.lock0; }
+  if (!outdoors()) return;   // 人在地城：換日等回地表再補
+  restock();
+  if (onWild()) { S.doors = {}; lawDaily(); for (const k in S.cont) { const c = S.cont[k]; if (c.lock0) c.lock = c.lock0; } }
   for (const e of S.ents) {
     if (e.k === 'ani' && !e.dead && DEF[e.def].hen && !e.inv.length) e.inv.push({ id: 'egg', n: 1 });
     if (!e.dead || e.k !== 'ani') continue;   // 野外的敵人由 beastDawn 照窩補；鎮民不復活，由 npcDawn 補新的人
@@ -458,12 +461,10 @@ function dawn() {
     if ((P.x === e.x && P.y === e.y) || S.ents.some(x => x !== e && !x.dead && x.x === e.x && x.y === e.y)) { e.dead = 1; }
   }
   for (const k in S.plants) if (S.plants[k] <= S.t) delete S.plants[k];
-  festDawn();   // 獸潮、節慶與換季的日誌（fest.js）
+  if (onWild()) festDawn();   // 獸潮、節慶與換季的日誌（fest.js）
   beastDawn();
-  favorDawn();
-  npcDawn();   // 生老病死、補人、傳聞過期（npcs.js）
-  questTick();
-  if (!P._away) log(`第 ${day()} 天。天亮了，${TOWN_NAME}的窯火又旺了起來。`, 'sys');
+  if (onWild()) { favorDawn(); npcDawn(); questTick(); }   // npcDawn：生老病死、補人、傳聞過期（npcs.js）
+  if (!P._away) log(`第 ${day()} 天。` + (onWild() ? `天亮了，${TOWN_NAME}的窯火又旺了起來。` : MAPS[mapId()].dawn || '天亮了。'), 'sys');
 }
 
 /* ---------- NPC AI ---------- */

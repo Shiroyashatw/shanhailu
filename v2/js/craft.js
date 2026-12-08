@@ -62,7 +62,7 @@ function craftStation(c) {
 }
 const craftMethods = (c) => { const st = craftStation(c); return CK[c.sk].methodOrder.filter(m => !(NO_METHOD[c.sk] || []).includes(m) && (!st.methods || st.methods.includes(m))); };
 // 水：鎮上的店一律有；野外要水囊或身邊三格內有水（舊版看地點的 water 欄）
-function waterHere() { if (inTown(P.x, P.y) || countItem('waterskin')) return true; for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) if (inb(P.x + dx, P.y + dy) && GR[K(P.x + dx, P.y + dy)] === G.WATER) return true; return false; }
+function waterHere() { if (inTown(P.x, P.y) || countItem('waterskin')) return true; for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) if (inb(P.x + dx, P.y + dy) && (GR[K(P.x + dx, P.y + dy)] === G.WATER || wetGround(GR[K(P.x + dx, P.y + dy)]))) return true; return false; }
 function leadOk(sk, id) { const L = CK[sk].leads[id]; if (!L) return false; return L.free === true || (L.free === 'water' ? waterHere() : countItem(L.item) > 0); }
 
 /* ---------- 合成計算（舊版 craft.js compute） ---------- */

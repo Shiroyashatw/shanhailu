@@ -79,7 +79,7 @@ function trapSync() {
 // shortcut: 只能下在地表的野外（鎮裡、別人的地方、水邊、地城都不行），所以不會夾到鎮民，也就沒有罪的問題；要在地城下夾再接 dun.js
 function trapSpotOk(x, y) {
   const k = K(x, y);
-  return onWild() && !campBan(x, y) && passMon(x, y) && !OB[k] && !NODE_AT[k] && !traps().some(t => t.m === mapId() && t.x === x && t.y === y) && !(entAt(x, y));
+  return outdoors() && !campBan(x, y) && passMon(x, y) && !OB[k] && !NODE_AT[k] && !traps().some(t => t.m === mapId() && t.x === x && t.y === y) && !(entAt(x, y));
 }
 // 下在面前一格，不行就腳下；at：獸跡（下在牠旁邊）
 function trapLay(idx, at) {

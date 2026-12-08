@@ -57,6 +57,7 @@ function soilRGB(px, py, t) {
 }
 // 只畫「硬質」地表;草、土、沙、水由 groundPass 逐像素處理
 function drawGround(g, t, px, py, tx, ty, nb) {
+  if (t >= G.MUD) return;   // 腐骨沼的地整張逐像素畫（art_swamp.js swampGround）
   if (t >= G.KBRICK) return dunGround(g, t, px, py, tx, ty, nb);   // 地城的地（art_dun.js）
   const H = (i) => h2(tx, ty, i);
   switch (t) {

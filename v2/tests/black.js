@@ -137,7 +137,7 @@ const path = require('path');
     const who = (id) => S.ents.find(x => x.def === id);
     closePanel();
     // ---- 流浪商人：每天每個地點各自擲、05:00–20:00、大雪不出門、讀檔一樣 ----
-    const locs = Object.keys(PED_LOCS);
+    const locs = Object.keys(PED_LOCS).filter(l => pedMap(l) === mapId());   // 灰窯原的四個（腐骨沼的在 swamp.js 驗）
     for (const l of locs) { const [x, y] = PED_LOCS[l]; ok(passable(x, y) && !ROAD[K(x, y)] && areaAt(x, y) && AREA_ID[areaAt(x, y)[0]] === l, '貨郎的站位不在 ' + l); }
     let hit = null;
     for (let d = 1; d <= 400 && !hit; d++) for (const loc of locs) { const t = (d - 1) * 1440 + 600; if (peddlerAt(loc, t)) { hit = { loc, d, t }; break; } }

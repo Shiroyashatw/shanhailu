@@ -113,7 +113,7 @@ function spellWhy(id) {
   if (P._chant) return '你正在吟唱。';
   if (fight && !sp.when.combat) return `打鬥中放不了〈${sp.name}〉。`;
   if (!fight && !sp.when.field) return `〈${sp.name}〉要在打鬥中放。`;
-  if (!fight && sp.when.field.dungeonOnly && onWild()) return `〈${sp.name}〉只能在地城裡唸。`;
+  if (!fight && sp.when.field.dungeonOnly && outdoors()) return `〈${sp.name}〉只能在地城裡唸。`;
   if (fight && P.cds && P.cds[id] > 0) return `〈${sp.name}〉還要 ${P.cds[id]} 手。`;
   const q = fight ? spCost(id) : spCost(id, sp.when.field.use);
   if ((P.qi || 0) < q) return `${MGS.noQi}：〈${sp.name}〉要 ${q}。`;

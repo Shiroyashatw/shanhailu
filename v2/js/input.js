@@ -48,7 +48,7 @@ cv.addEventListener('pointerdown', (ev) => {
   if (isBow() && d > 1) { const e = foesInReach().find(x => x.x === tx && x.y === ty); if (e) { lastAct = performance.now(); auto = null; playerShoot(e); return; } }   // 弓弩：點敵人就射
   if (d === 0) { pickup(); return; }
   if (d === 1) { if (!playerBusy(performance.now())) doMove([tx - P.x, ty - P.y], ev.shiftKey); return; }
-  if (!onWild() && !SEEN[K(tx, ty)]) { log('那裡還沒去過。'); return; }
+  if (!outdoors() && !SEEN[K(tx, ty)]) { log('那裡還沒去過。'); return; }
   const path = findPath(null, P.x, P.y, tx, ty, 6000);
   if (!path) { log('走不到那裡。'); return; }
   auto = { path, danger: dangerNear(), wait: 0 };
@@ -67,7 +67,7 @@ cv.addEventListener('wheel', (ev) => { ev.preventDefault(); zoomBy(ev.deltaY < 0
 cv.addEventListener('contextmenu', (ev) => ev.preventDefault());
 function tipText(x, y) {
   if (x === P.x && y === P.y) { const t = hintText(); return '你' + (t ? `\n<small>${esc(t)}</small>` : ''); }
-  if (!onWild() && !VIS[K(x, y)]) return '';   // 地城：看不見的格子不透露
+  if (!outdoors() && !VIS[K(x, y)]) return '';   // 地城：看不見的格子不透露
   const e = entAt(x, y), k = K(x, y), out = [];
   if (e) { const st = doingOf(e); out.push(`${esc(eName(e))} <small>${esc(eRole(e))}${st ? ' · ' + esc(st) : ''}${e.hp < e.mhp && !isHostile(e) ? ' · 受傷' : ''}</small>`); }   // 在做什麼、敵人傷勢（hint.js）
   const gs = S.gitems.filter(g => g.x === x && g.y === y); if (gs.length) out.push(gs.map(g => g.id === 'gold' ? `銀兩 ×${g.n}` : itemName(g) + (g.n > 1 ? ' ×' + g.n : '')).join('、') + (gs.some(g => g.z >= 0) ? ' <small>別人的</small>' : ''));
@@ -112,7 +112,7 @@ function frame(now) {
 
 /* ---------- 啟動 ---------- */
 function start(data) {
-  buildWorld(); mini.width = MW; mini.height = MH; buildObjSprites(); buildTownSprites(); buildWildSprites(); renderGround(); buildMini();
+  buildWorld(); mini.width = MW; mini.height = MH; buildObjSprites(); buildTownSprites(); buildWildSprites(); buildSwampSprites(); renderGround(); buildMini();
   FLOWERS.length = 0; FIREFLY.length = 0;
   for (let k = 0, n = 0; k < MW * MH; k++) if (OB[k] === O.FLOWER && n++ % 5 === 0 && FLOWERS.length < 22) FLOWERS.push([k % MW, (k / MW) | 0]);
   for (let i = 0; FIREFLY.length < 46 && i < 400; i++) { const x = (h2(i, 1, 70) * MW) | 0, y = (h2(i, 2, 70) * MH) | 0, k = K(x, y); if (BIN[k] < 0 && (GR[k] === G.GRASS || GR[k] === G.DGRASS || GR[k] === G.SAND)) FIREFLY.push([x * 16 + 8, y * 16 + 4]); }

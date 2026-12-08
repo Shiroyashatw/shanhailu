@@ -10,7 +10,7 @@ ODEF[O.ASHES] = { n: '灰燼', b: false, s: false, l: 0, t: '' };
 const CP = SHL_DATA.CAMP, CX = SHL_DATA.CAMP_STR, WXD = SHL_DATA.WX;
 const WARM_R = 2, EMBER_MIN = 60;   // 火旁幾格算取暖（工項文件定 2 格，取方形範圍）；餘燼留多久（舊版沒有餘燼，第二版自訂）
 const clockOf = (t) => String(Math.floor(t / 60) % 24).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
-const wxHere = () => onWild() ? SHL_TIME.weatherHere(S.t) : 'overcast';   // 地城裡沒有天候（休息房生火、睡覺不吃雨雪；dun_room.js）
+const wxHere = () => outdoors() ? SHL_TIME.weatherHere(S.t) : 'overcast';   // 地城裡沒有天候（休息房生火、睡覺不吃雨雪；dun_room.js）
 
 /* ---------- 營火的狀態：S.fires = [{ x, y, until 燒到幾時, out 已報過熄火 }] ---------- */
 const fires = () => S.fires || (S.fires = []);
@@ -54,7 +54,8 @@ function campBan(x, y) {
   const k = K(x, y);
   if (inTown(x, y)) return '鎮裡不能生火紮營，要歇腳就去客棧。';
   if (BIN[k] >= 0 || ZN[k] >= 0 || GR[k] === G.FIELD) return '這是別人的地方，不能在這裡紮營。';
-  if (GR[k] === G.WATER || GR[k] === G.BRIDGE) return '這裡沒辦法生火。';
+  if (GR[k] === G.WATER || GR[k] === G.BRIDGE || wetGround(GR[k]) || GR[k] === G.BOARD) return '這裡沒辦法生火。';
+  const a = areaAt(x, y); if (a && a[5] && a[5].nocamp) return a[5].nocamp;   // 地點不能紮營（腐骨沼只有北岸與水寨可以）
   return '';
 }
 // shortcut: 油布棚只記搭在哪一格（S.tarp），地圖上不畫；要畫等有帳篷類物件時再補
@@ -151,7 +152,7 @@ function sleepInfo() {
 }
 // 舊版 campRisk：0.12 + 0.13 × 睡眠 8 小時的平均暗度，× 低險地 0.6 × 野營 25（0.6）× 睡眠期間最壞的天候 × 大雨大雪沒遮蔽 1.5，封頂 0.85。有火沒火一樣
 function campRisk(t) {
-  if (!onWild()) return 0;   // 地城裡沒有天候與夜路；怪另外算
+  if (!outdoors()) return 0;   // 地城裡沒有天候與夜路；怪另外算
   const T = SHL_DATA.TIME, C = T.CAMP_RISK; let sum = 0, wx = 1;
   for (let m = 0; m < 480; m += 10) { sum += T.DARK[SHL_TIME.phaseOf(t + m)]; wx = Math.max(wx, T.WX_RISK[SHL_TIME.weatherHere(t + m)] || 1); }
   const a = areaAt(P.x, P.y), W = (a && SHL_DATA.WILDS[AREA_ID[a[0]]]) || {};

@@ -5,17 +5,19 @@
 
 
 // 窩：src＝舊版獸跡點（[地點, 點代號]），x、y 窩，tr 獸跡物件，shed 破棚（寬兩格），rad 遊走半徑
-const LAIRS = [
+let LAIRS = [
   { src: ['kugu', 't1'], x: 5, y: 73, tr: [6, 72], rad: 4 },     // 枯骨獸徑・狼群
   { src: ['kugu', 't2'], x: 17, y: 65, tr: [18, 64], rad: 4 },   // 枯骨獸徑・山豬
   { src: ['kugu', 't3'], x: 16, y: 75, tr: [17, 74], rad: 4 },   // 枯骨獸徑・落單的狼
   { src: ['kugu', 'x1'], x: 27, y: 68, tr: [28, 67], rad: 4 },   // 枯骨獸徑・鹿徑（舊版探查才出現；第二版沒有探查，直接放）
   { src: ['qingwu', 't1'], x: 8, y: 47, tr: [9, 46], rad: 4 },   // 青霧藥林・狼
   { src: ['chakou', 't1'], x: 87, y: 58, shed: [88, 57], rad: 1, night: 1 } // 野徑岔口・逃兵，守在破棚邊；只在黃昏到天亮出沒
-].map(l => {
+].map(lairOf);
+// 窩的野獸、上限、名稱讀舊版的獸跡點（每張戶外圖的 lairs 都過這一手）
+function lairOf(l) {
   const [loc, id] = l.src, p = SHL_DATA.WILDS[loc].points.find(q => q.id === id) || SHL_DATA.EXPLORE[loc].find(x => x.point && x.point.id === id).point;
   return Object.assign(l, { m: p.enemy, max: p.max, label: p.label });
-});
+}
 const SEE = 6, HEAR = 2, LEASH = 14, LOST = 20;   // 白天看得到幾格、貼多近一定聽到、離窩幾格就放棄、看不到幾分鐘就放棄
 const THREAT = {
   deserter: ['把身上的東西都留下！', '別過來……我什麼都做得出來！', '餓了三天了，算你倒楣。'],

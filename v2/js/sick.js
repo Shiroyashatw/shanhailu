@@ -159,7 +159,7 @@ function sickRaw(idx) {
   return true;
 }
 // 露宿選單（camp.js）：身邊一格有水、不在鎮上才能喝
-function sickWater() { if (!onWild() || inTown(P.x, P.y)) return false; for (const [dx, dy] of [[0, 0]].concat(DIRS)) if (inb(P.x + dx, P.y + dy) && GR[K(P.x + dx, P.y + dy)] === G.WATER) return true; return false; }
+function sickWater() { if (!outdoors() || inTown(P.x, P.y)) return false; for (const [dx, dy] of [[0, 0]].concat(DIRS)) if (inb(P.x + dx, P.y + dy) && (GR[K(P.x + dx, P.y + dy)] === G.WATER || wetGround(GR[K(P.x + dx, P.y + dy)]))) return true; return false; }
 const sickDrinkOpt = () => sickWater() ? optHTML({ act: 'drink', label: '喝生水', extra: `15 分鐘・疲累 −${-SKD.DRINK.fat}・可能吃壞肚子` }) : '';
 function sickDrink() {
   if (!sickWater() || S.over) return;

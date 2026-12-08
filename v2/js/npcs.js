@@ -165,8 +165,8 @@ const tideSoon = () => { const w = S.tide; return tideOn() || !!(w && !w.end && 
 // 擲一則：題材照舊版權重（富脈 30、異獸 30；獸潮、人事是第二版補的各 20，有得說才擲）。同時只放一處富脈、一頭異獸
 function rumorNew() {
   const N = S.npc, ks = [], d = day(), ch = N.chron.filter(r => d - r.d <= 7 && r.ev !== 'acting');
-  if (!N.fx.some(f => f.k === 'vein')) ks.push(['vein', 30]);
-  if (!N.fx.some(f => f.k === 'beast')) ks.push(['beast', 30]);
+  if (onWild() && !N.fx.some(f => f.k === 'vein')) ks.push(['vein', 30]);   // 富脈、異獸放在灰窯原：人在別張圖（腐骨沼的閒聊）不擲
+  if (onWild() && !N.fx.some(f => f.k === 'beast')) ks.push(['beast', 30]);
   if (tideSoon()) ks.push(['tide', 20]);
   if (ch.length) ks.push(['people', 20]);
   while (ks.length) {

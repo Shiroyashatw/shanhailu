@@ -11,10 +11,10 @@ const SIGNS = {};
 const K = (x, y) => y * MW + x;
 const inb = (x, y) => x >= 0 && y >= 0 && x < MW && y < MH;
 const TOWN = [60, 2, 107, 43];   // 木柵的外框(含柵)
-const inTown = (x, y) => x >= TOWN[0] && x <= TOWN[2] && y >= TOWN[1] && y <= TOWN[3];
+const inTown = (x, y) => mapId() === 'wild' && x >= TOWN[0] && x <= TOWN[2] && y >= TOWN[1] && y <= TOWN[3];
 const GATE_X = 83, FORK = [83, 56];
-// 鎮外地點:[名稱, 中心 x, 中心 y, 半寬, 半高];邊緣用雜訊打亂,不是方塊
-const AREAS = [
+// 鎮外地點:[名稱, 中心 x, 中心 y, 半寬, 半高, 選填 { wood 柴多中少蓋過舊版、nocamp 不能紮營的理由 }];邊緣用雜訊打亂,不是方塊。換圖時換成那張圖的（maps.js）
+let AREAS = [
   ['野徑岔口', 84, 57, 6, 4],
   ['赤石廢礦', 65, 70, 15, 10],
   ['枯骨獸徑', 14, 71, 14, 9],
@@ -86,6 +86,7 @@ function buildWorld() {
   trail([[20, 56], [20, 60], [14, 60], [14, 67], [9, 67], [9, 76]], 1);
   trail([[GATE_X, 57], [GATE_X, 61], [66, 61], [66, 68]], 2);
   trail([[46, 56], [46, 18], [41, 17]], 1);   // 岔口西路往北上古窯（dun.js）
+  trail([[84, 61], [84, 66], [97, 66], [97, MH - 1]], 1);   // 岔口往東南的小路，走到底是往腐骨沼的出口（maps.js MAPS.wild.exits）
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (GR[K(x, y)] === G.WATER && (y === 56 || y === 57)) gset(x, y, G.BRIDGE);
   rect(17, 52, 24, 59, (x, y) => { if ((x - 20.5) ** 2 / 14 + (y - 55.5) ** 2 / 10 < 1 && GR[K(x, y)] === G.DGRASS) gset(x, y, G.GRASS); });   // 藥林間空地
 
@@ -201,6 +202,8 @@ function buildWorld() {
   for (const d of NPCS) { for (const s of d.sched) clear(s[1], s[2], 1); clear(d.pos[0], d.pos[1], 1); }
   for (const d of ANIMALS) clear(d.pos[0], d.pos[1], 1);
   for (const l of LAIRS) { clear(l.x, l.y, 2); if (l.tr) put(l.tr[0], l.tr[1], O.TRACK); if (l.shed) { put(l.shed[0], l.shed[1], O.SHED); put(l.shed[0] + 1, l.shed[1], O.WIDE); } }   // 野外的窩（beast.js）
+  for (let y = 66; y < MH; y++) OB[K(97, y)] = 0;   // 小路穿過邊界樹林
+  exitPlace('wild'); put(98, 76, O.SIGN); SIGNS[K(98, 76)] = '「往腐骨沼」\n往南兩個時辰。棧道年久失修，下水當心沼蛭。\n—— 鎮衙';
   stallPlace();   // 岔口黑攤（stall.js）
   placeNodes();   // 採集點（gather.js）
   guyaoPlace();   // 亂葬古窯地表（dun.js）
@@ -210,7 +213,7 @@ function buildWorld() {
   for (let k = 0; k < MW * MH; k++) { const o = OB[k]; if (o && ODEF[o].l) LIGHTS.push({ x: k % MW, y: (k / MW) | 0, r: ODEF[o].l, o }); }
 }
 function regionName(x, y) {
-  if (!onWild()) return MAPS[mapId()].name;
+  if (!onWild()) { const m = MAPS[mapId()], a = m.out && areaAt(x, y); return a ? m.name + '・' + a[0] : m.name; }
   for (const b of BLD) if (x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h) return b.n;
   if (inTown(x, y)) {
     if (x >= 76 && x <= 91 && y >= 20 && y <= 28) return '水井廣場';

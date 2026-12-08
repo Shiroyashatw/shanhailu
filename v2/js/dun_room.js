@@ -41,7 +41,7 @@ const evRoom = (F) => F.rooms.find(r => r.k === 'event');
 const gRoom = (F) => F.rooms.find(r => r.k === 'gather');
 const evKnown = (f) => dst(f).met || profLv('tanyou') >= TR.eventLv;   // 探幽到了才看得出是哪一件，不到只是「異樣」
 function dunInRest() {
-  if (!S || onWild() || !S.dun) return false; const F = dunLayout(curF()); if (!F.rest) return false;
+  if (!S || outdoors() || !S.dun) return false; const F = dunLayout(curF()); if (!F.rest) return false;
   const bx = DOX + F.rest[0] * DCW, by = DOY + F.rest[1] * DCH_;
   return P.x > bx && P.x <= bx + 6 && P.y > by && P.y <= by + 5;
 }
@@ -232,7 +232,7 @@ function veinPrompt(k) {
 
 /* ---------- 撞上地城物件（game.js interactObj 叫）：回 true＝接手了 ---------- */
 function dunObj(k, o) {
-  if (onWild() || !o) return false;
+  if (outdoors() || !o) return false;
   if (o >= O.TRAP_ROCK && o <= O.TRAP_TRIP) { trapPrompt(k); return true; }
   if (o === O.DEVENT || (o >= O.EV_BONES && o <= O.EV_PACK)) { evPanel(k); return true; }
   if (o === O.HEARTH) { hearthMenu(); return true; }
@@ -243,7 +243,7 @@ function dunObj(k, o) {
 /* ---------- 回程卷軸與回地面 ---------- */
 // 回程卷軸：地城裡讀 2 步（10 分鐘），被碰上就斷、卷軸還在；讀完才扣，回到窯口外
 function dunScroll() {
-  if (onWild() || !S.dun) return log('回程卷軸只能在地城裡讀。');
+  if (outdoors() || !S.dun) return log('回程卷軸只能在地城裡讀。');
   if (!countItem('scroll_back')) return;
   log('你展開回程卷軸，低聲念起上頭的字……');
   if (!dunChannel(DSTP.scroll)) { if (!S.over) log(DS.log.scrollBreak, 'bad'); return; }
@@ -251,7 +251,7 @@ function dunScroll() {
 }
 // 立刻回到窯口外（撤出、回程卷軸、引歸咒共用）。帶著撿骨人的話這時才算救出。回 false＝不在地城裡
 function dunRecall() {
-  if (!S || onWild()) return false;
+  if (!S || outdoors()) return false;
   gotoMap('wild', GY_MOUTH[0], GY_MOUTH[1] + 1);
   if (S.dun.esc) {
     S.dun.esc = 0; const n = ri(PICKER_PAY[0], PICKER_PAY[1]); P.gold += n; lawDeed('alms', true);   // 輕善

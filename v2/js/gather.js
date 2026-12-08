@@ -12,7 +12,7 @@ const GN = {
   [O.GN_GINGER]: { item: 'ginger', kind: 'herb', sp: 'cs_ginger' }, [O.GN_CHE]: { item: 'che_qian', kind: 'herb', sp: 'cs_cheqian' },
   [O.GN_SHUANG]: { item: 'shuang_ling', kind: 'herb', sp: 'cs_shuangling' }, [O.GN_GURONG]: { item: 'gu_rong', kind: 'herb', sp: 'cs_gurong' },
   [O.GN_MAFEI]: { item: 'mafei', kind: 'herb', sp: 'cs_mafei' }, [O.GN_YEVINE]: { item: 'ye_vine', kind: 'herb', sp: 'cs_yevine' },
-  [O.GN_WUYIN]: { item: 'wu_yin', kind: 'herb', skill: 1 },                             // 舊版 wild_data.js LOCS.qingwu.skill：採藥 50 才看得到
+  [O.GN_WUYIN]: { item: 'wu_yin', kind: 'herb', skill: 'cai' },                         // 舊版 wild_data.js LOCS.qingwu.skill：採藥 50 才看得到
   [O.GN_SNAKE]: { item: 'snake_skin', kind: 'herb', sp: 'cs_snake' },
   [O.GN_SNOW]: { item: 'snow_water', kind: 'herb', when: { wx: ['snow', 'blizzard'] } }, // 舊版 craft_forge.js 的 cs_snowwater
   [O.GN_SNOWHERB]: { item: 'snow_herb', kind: 'herb', sp: 'cs_snow' },
@@ -21,7 +21,7 @@ const GN = {
 };
 for (const d of Object.values(GN)) if (d.sp) d.when = SHL_CRAFT_DATA.SPAWNS.find(s => s.id === d.sp).when;
 // 各地點擺什麼、幾處（工項文件「四個地點」的表；數量 = 舊版每日上限）。赤銅另 2 處在支坑，支坑還沒做
-const LAYOUT = {
+let LAYOUT = {   // 換圖時換成那張圖的（maps.js）
   野徑岔口: [[O.GN_ZX, 2], [O.GN_PACK, 1], [O.GN_CAI, 2], [O.GN_CHE, 2], [O.GN_GINGER, 2], [O.GN_SNOW, 2]],
   青霧藥林: [[O.GN_ZX, 3], [O.GN_QX, 3], [O.GN_FE, 1], [O.GN_DU, 2], [O.GN_MUSH, 2], [O.GN_MINT, 2], [O.GN_YEVINE, 1], [O.GN_CAI, 2], [O.GN_SHUANG, 2], [O.GN_WUYIN, 1]],
   赤石廢礦: [[O.GN_FE, 3], [O.GN_CU, 2], [O.GN_XS, 1], [O.GN_ZX, 1], [O.GN_SNAKE, 1], [O.GN_SNOWHERB, 1]],
@@ -31,11 +31,11 @@ const LAYOUT = {
 const NODE_AT = {};   // 格子 → { o, i 同地點同種第幾處, n 舊版上限, a 地點名, cliff 長在赤岩上 }
 
 /* ---------- 擺放（buildWorld 呼叫）：散在地點範圍內、走得到、不擋路 ---------- */
-function placeNodes() {
+function placeNodes(from) {   // from：從哪一格算走得到（沒給＝灰窯鎮南門）
   for (const k in NODE_AT) delete NODE_AT[k];
-  const walk = (x, y) => inb(x, y) && GR[K(x, y)] !== G.WATER && (!OB[K(x, y)] || !ODEF[OB[K(x, y)]].b || OB[K(x, y)] === O.DOOR);
+  const walk = (x, y) => inb(x, y) && GR[K(x, y)] !== G.WATER && GR[K(x, y)] !== G.DEEP && (!OB[K(x, y)] || !ODEF[OB[K(x, y)]].b || OB[K(x, y)] === O.DOOR);
   // 從南門走得到的格子（沒有人、門都當開著）
-  const reach = new Uint8Array(MW * MH), q = [K(GATE_X, TOWN[3] + 1)]; reach[q[0]] = 1;
+  const reach = new Uint8Array(MW * MH), q = [from ? K(from[0], from[1]) : K(GATE_X, TOWN[3] + 1)]; reach[q[0]] = 1;
   while (q.length) { const c = q.pop(), x = c % MW, y = (c / MW) | 0; for (const [dx, dy] of DIRS) { const nx = x + dx, ny = y + dy; if (walk(nx, ny) && !reach[K(nx, ny)]) { reach[K(nx, ny)] = 1; q.push(K(nx, ny)); } } }
   // 獸跡、破棚周圍半徑 2 格不擺（beast.js 的 LAIRS；窩就在獸跡旁一格）
   const spawn = new Set(), keep = (x, y, r) => { for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) spawn.add(K(x + dx, y + dy)); };
@@ -44,7 +44,7 @@ function placeNodes() {
   const roadNear = (x, y) => DIRS.concat([[0, 0]]).some(([dx, dy]) => ROAD[K(x + dx, y + dy)]);
   // 地上：本格空、不在路上或路邊、不在野獸的窩；四周走得到的格子沿著外圈連成一段（擺上去不會把路截斷），而且至少一邊站得到人
   const RING = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]];
-  const ground = (x, y, loose) => { const k = K(x, y); if (OB[k] || ZN[k] >= 0 || GR[k] === G.WATER || GR[k] === G.BRIDGE || ROAD[k] || (!loose && roadNear(x, y)) || spawn.has(k) || !reach[k]) return false;
+  const ground = (x, y, loose) => { const k = K(x, y); if (OB[k] || ZN[k] >= 0 || GR[k] === G.WATER || GR[k] === G.BRIDGE || wetGround(GR[k]) || GR[k] === G.BOARD || ROAD[k] || (!loose && roadNear(x, y)) || spawn.has(k) || !reach[k]) return false;
     const w = RING.map(([dx, dy]) => walk(x + dx, y + dy)); let runs = 0;
     for (let i = 0; i < 8; i++) if (w[i] && !w[(i + 7) % 8]) runs++;
     return w.some(v => !v) ? runs === 1 && w.some((v, i) => v && i % 2 === 0) : true; };
@@ -55,7 +55,7 @@ function placeNodes() {
     for (let y = a[2] - a[4] - 2; y <= a[2] + a[4] + 2; y++) for (let x = a[1] - a[3] - 2; x <= a[1] + a[3] + 2; x++) if (inb(x, y) && x > 1 && y > 1 && x < MW - 2 && y < MH - 2 && areaAt(x, y) === a) cells.push([x, y]);
     const mine = nm === '赤石廢礦';
     for (const [o, n] of LAYOUT[nm]) {
-      const ore = GN[o].kind === 'ore', onCliff = ore && mine, cnt = n + (GN[o].many ? 2 : 0);   // 藥叢多擺兩處：春天、雨後各多開一處
+      const ore = GN[o].kind === 'ore', onCliff = ore && mine, cnt = Math.max(n + (GN[o].many ? 2 : 0), GN[o].fog || 0);   // 藥叢多擺兩處：春天、雨後各多開一處；起霧多開的照霧天的數擺
       // 礦脈靠近礦口排前面；其餘照雜湊打散
       const cand = cells.filter(([x, y]) => onCliff ? cliff(x, y) : ground(x, y, 1))
         .map(([x, y]) => [x, y, onCliff ? Math.hypot(x - 65.5, y - 70) + h2(x, y, o) * 6 : h2(x, y, o + 97) + (o === O.GN_PACK && !roadNear(x, y) ? 1 : 0)])   // 包袱擺路邊.sort((p, q2) => p[2] - q2[2]);
@@ -89,9 +89,12 @@ function spawnOn(w, o) {
 function nodeShown(k) {
   const N = NODE_AT[k], d = GN[N.o];
   if (d.many) return N.i < herbCap(N.n);
-  if (d.skill && profLv('cai') < SHL_DATA.WILD.N.skillLv) return false;
+  if (d.skill && profLv(d.skill) < SHL_DATA.WILD.N.skillLv) return false;
+  if (d.fog) return N.i < (fogDay() ? d.fog : N.n);   // 鬼面蕈：起霧的日子多幾處（舊版 SPAWNS 的 wxMax）
   return !d.when || spawnOn(d.when, N.o);
 }
+// 今天起霧了沒：霧只在清晨（SHL_TIME 05:00–10:00，大霧整日），看今天 07:00 的天候
+const fogDay = () => /fog/.test(SHL_TIME.weatherHere(Math.floor(S.t / 1440) * 1440 + 420));
 const nodeHidden = (k) => !!NODE_AT[k] && !nodeShown(k);   // 看不到的點當作空地（可以走過去）
 const nodePicked = (k) => !!S.nodes && S.nodes[k] === gday();
 /* 這一格現在採得到東西嗎（render.js 用來閃星、靠近描黃邊）：野外採集點、野莓與藥圃、古窯的礦脈與骨粉堆。
@@ -173,7 +176,7 @@ function gatherMishap(area, kind) {
 function gatherWood(x, y) {
   if (S.over || S.arrest) return;
   if (dangerNear()) return log('附近有敵人，沒辦法撿柴。', 'bad');
-  const a = areaAt(x, y), W = (a && SHL_DATA.WILDS[AREA_ID[a[0]]]) || {}, GW = SHL_DATA.CAMP.GATHER, rg = GW.yield[W.wood] || GW.yield['中'];
+  const a = areaAt(x, y), W = Object.assign({}, a && SHL_DATA.WILDS[AREA_ID[a[0]]], a && a[5]), GW = SHL_DATA.CAMP.GATHER, rg = GW.yield[W.wood] || GW.yield['中'];
   if (!passTime(GW.h * 60, { fat: GW.fat / GW.h })) return;
   const n = ri(rg[0], rg[1]), wet = SHL_DATA.WX.PRECIP.includes(SHL_TIME.weatherHere(S.t));
   gainProf('ying', 4);
