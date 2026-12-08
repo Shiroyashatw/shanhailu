@@ -18,7 +18,7 @@ function qPool() {
 }
 // 收集 45、討伐 35、送貨 20（舊版 QUEST_GEN.kinds）；固定懸賞兩鎮的都上（giver＝路人給的私人委託，不上榜）
 const Q_FIXED = SHL_DATA.BOUNTIES.filter(b => Q_BOARD[b.town]);
-const Q_FIX_MOD = { b_jiku: { need: 2, where: '腐骨沼最南端・祭窟洞口' } };   // 祭窟還沒開：殺洞口前那兩個巫祝
+const Q_FIX_MOD = { b_jiku: { where: '腐骨沼最南端・沉淵祭窟', dun: 'jiku' } };   // 清窟一次：打倒第三層的祭窟巫祝（e.clear，dun_abyss.js）；洞口看門的、深層的不算
 
 /* ---------- 建立 ---------- */
 const qFoeName = (id) => SHL_DATA.ENEMIES[id].name, qItemName = (id) => SHL_DATA.ITEMS[id].name;
@@ -53,6 +53,7 @@ function genQuests(town) {
 function questFix() {
   const fresh = !S.quests; if (fresh) S.quests = [];
   for (const b of Q_FIXED) if (!S.quests.some(q => q.id === b.id)) S.quests.push(fixedQuest(b));
+  for (const q of S.quests) if (Q_FIX_MOD[q.id] && !q.dun) { Object.assign(q, Q_FIX_MOD[q.id], { need: 1 }); if (q.status === 'open' || q.status === 'active') q.prog = 0; }   // 舊存檔：殺洞口兩個巫祝 → 清窟一次
   if (fresh) genQuests('huiyao'); else questMark();   // 渡陰關的榜第一次到那張圖才貼（duyin.js）
   return fresh;
 }
@@ -145,6 +146,7 @@ KILL_HOOKS.push((e) => {
   if (e.k !== 'mon') return;
   for (const q of S.quests) {
     if (q.status !== 'active' || q.site || (q.kind !== 'kill' && q.kind !== 'clear') || q.enemy !== (FOE[e.mon].base || e.mon)) continue;   // 精英也算本種
+    if (q.dun && e.clear !== q.dun) continue;
     q.prog = Math.min(q.need, q.prog + 1);
     if (q.prog >= q.need) { q.status = 'done'; q.due = null; log('委託「' + q.title + '」已達成，回' + townName(qTown(q)) + '交付。', 'good'); }
   }

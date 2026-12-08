@@ -54,7 +54,7 @@ KILL_HOOKS.push((e) => {
 });
 // 古窯的王：破曉「清窟」+4、武名照古窯的風險分三檔
 KILL_HOOKS.push((e) => {
-  if (e.boss && e.dun) { facRep('dawn', 4, '清了古窯'); fameSrc(SHL_DATA.FAME.BOSS[GY.risk] || 'boss_s'); }
+  if (e.boss && e.dun && !e.deep) { facRep('dawn', 4, e.clear === 'jiku' ? '清了沉淵祭窟' : '清了古窯'); fameSrc(SHL_DATA.FAME.BOSS[(e.clear ? SHL_DATA.DUNGEONS[e.clear] : GY).risk] || 'boss_s'); }
   if (e.core) fameSrc('beast_rare');   // 傳聞放的異獸
 });
 // 軍牌（V2-DB）：ITEMS 裡名字有「軍牌」的東西，告示牌前上繳，每塊 +1

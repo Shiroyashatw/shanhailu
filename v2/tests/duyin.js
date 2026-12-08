@@ -43,11 +43,13 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     window.facRep = facRep0; if (!facRep0) delete window.facRep;
     exitGo(MAPS.wild.exits.find(e => e.to === 'guandao')); at(10); outBack(S.t);
 
-    // 2. 祭窟巫祝：洞口那兩個殺完就達成
+    // 2. 祭窟巫祝：清窟一次（第三層的祭窟巫祝，V2-EC）；洞口看門的不算
     const jq = S.quests.find(q => q.id === 'b_jiku');
-    ok(jq && jq.town === 'duyin' && jq.need === 2 && jq.reward === 150 && questWhere(jq).includes('祭窟'), '祭窟巫祝的委託不對 ' + JSON.stringify(jq));
-    questTake(jq); for (let i = 0; i < 2; i++) KILL_HOOKS.forEach(h => h({ k: 'mon', mon: jq.enemy }));
-    ok(jq.status === 'done' && questReady(jq), '殺兩個巫祝沒達成');
+    ok(jq && jq.town === 'duyin' && jq.need === 1 && jq.reward === 150 && questWhere(jq).includes('祭窟'), '祭窟巫祝的委託不對 ' + JSON.stringify(jq));
+    questTake(jq); KILL_HOOKS.forEach(h => h({ k: 'mon', mon: jq.enemy }));
+    ok(jq.status !== 'done', '殺洞口的巫祝就達成了');
+    KILL_HOOKS.forEach(h => h({ k: 'mon', mon: jq.enemy, clear: 'jiku' }));
+    ok(jq.status === 'done' && questReady(jq), '清窟沒達成');
     g0 = P.gold; questClaim(jq); ok(P.gold - g0 === questReward(jq), '祭窟巫祝領不到賞');
 
     // 3. 難民婦人：問了接下；身上有軍牌才能交，賞 20 兩

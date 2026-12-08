@@ -84,7 +84,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     ok(out.ghostClear === 1 && out.ghostFog === 3, '鬼面蕈晴天 ' + out.ghostClear + '、霧天 ' + out.ghostFog);
     const reach = Object.keys(NODE_AT).map(Number).every(k => DIRS.some(([dx, dy]) => passable(k % MW + dx, ((k / MW) | 0) + dy) && findPath(null, 56, 1, k % MW + dx, ((k / MW) | 0) + dy, 40000)));
     ok(reach, '有走不到的採集點');
-    ok(objHint(K(51, 77)) && objHint(K(51, 77)).off, '封住的洞口沒有提示');
+    ok(objHint(K(...JK_MOUTH)) && objHint(K(...JK_MOUTH)).act.includes('祭窟'), '祭窟洞口沒有提示');   // V2-EC 洞口打開了
     SHL_TIME._force({});
 
     // 6. 灰窯原的墳與傳聞物（npcs.js）不畫到沼裡、異獸不生在沼裡

@@ -83,7 +83,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     ok(S.map === 'wild' && P.x === GY_MOUTH[0] && P.y === GY_MOUTH[1] + 1 && S.t >= 2 * 1440 + 11 * 60 + 10, '出窯位置或時間不對');
     ok(S.shops.hy_market[0].n === shop0, '回地表沒補換日（店沒補貨）');
     const h = hour(); let off = 0;
-    for (const e of S.ents) { if (e.k !== 'npc' || e.dead || e.follow || e.down) continue; const d = DEF[e.def], a = e.st === 's' ? [0, ...(d.bed || d.pos)] : anchorOf(d, h); if (e.x !== a[1] || e.y !== a[2]) off++; }
+    for (const e of S.ents) { if (e.k !== 'npc' || e.dead || e.follow || e.down || !NPCS.some(d => d.id === e.def)) continue; const d = DEF[e.def], a = e.st === 's' ? [0, ...(d.bed || d.pos)] : anchorOf(d, h); if (e.x !== a[1] || e.y !== a[2]) off++; }
     ok(off <= 1, '鎮民沒站到作息位置 ' + off);
     ok(!S.ents.some(e => e.dun), '地城的怪跑到地表');
 
