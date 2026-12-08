@@ -4,6 +4,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
+  await p.addInitScript(() => { window.ACT_FAST = true; });   // 跑條立刻完成（act.js）
   const errs = [];
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
@@ -21,9 +22,9 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     const townNpc = () => S.ents.filter(e => e.k === 'npc' && NPCS.some(d => d.id === e.def)).length, wildNpcs = townNpc();
     S.gitems.push({ x: 90, y: 60, id: 'bread', n: 1 }); const wildDoors = Object.keys(S.doors).length;
     peace(); go(ex.x, ex.y - 1); tryMove(0, 1);
-    const ask = panelEl.textContent; ok(ask.includes('往腐骨沼') && ask.includes('約 2 小時'), '走上出口沒問要不要往腐骨沼：' + ask.slice(0, 60));
+    const ask = hmEl.textContent; ok(ask.includes('往腐骨沼') && ask.includes('約 2 小時'), '走上出口沒問要不要往腐骨沼：' + ask.slice(0, 60));
     ok(objHint(K(ex.x, ex.y)) && objHint(K(ex.x, ex.y)).act.includes('腐骨沼'), '出口沒有提示');
-    const t0 = S.t; Array.from(panelEl.querySelectorAll('.opt')).find(o => o.textContent.includes('動身')).click(); closePanel();
+    const t0 = S.t; Array.from(hmEl.querySelectorAll('.opt')).find(o => o.textContent.includes('動身')).click(); headClose();   // 出口的小選單（act.js）
     out.arrive = { map: mapId(), at: [P.x, P.y], mins: S.t - t0, region: regionName(P.x, P.y) };
     ok(mapId() === 'fuzhao' && P.x === 56 && P.y === 1 && S.t - t0 === 120 && regionName(P.x, P.y) === '腐骨沼・北岸', '到腐骨沼不對 ' + JSON.stringify(out.arrive));
     ok(S.ents.filter(e => e.k === 'npc' && /^fz_/.test(e.def)).length === 4 && S.ents.some(e => e.mon === 'leech') && S.ents.some(e => e.mon === 'bogcorpse'), '水寨的人或沼蛭、沼屍沒有產生');
@@ -67,7 +68,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     out.leech = leech; ok(leech > 0 && leech < 30, '涉水 600 步引來沼蛭 ' + leech + ' 次');
     for (const e of S.ents) if (e.camp) e.dead = 1;
     // 標竿
-    const pk = OB.indexOf(O.POLE); interactObj(pk % MW, (pk / MW) | 0); ok(S.flags.pole === day() && panelEl.textContent.includes('0.9'), '看標竿沒記下或沒說路險'); closePanel();
+    const pk = OB.indexOf(O.POLE); interactObj(pk % MW, (pk / MW) | 0); ok(S.flags.pole === day() && onmap.textContent.includes('0.9'), '看標竿沒記下或沒說路險'); closePanel(); /* 標竿：說明泡泡（act.js） */
 
     // 4. 水寨貨棚：買得到解毒丸，收沼鐵、不收草藥
     at(10, 'clear'); P.gold = 100; const keeper = S.ents.find(e => e.def === 'fz_keeper');

@@ -5,6 +5,7 @@ const path = require('path');
   const shots = process.argv[2];
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1280, height: 800 } });
+  await p.addInitScript(() => { window.ACT_FAST = true; });   // 跑條立刻完成（act.js）
   const errs = [];
   p.on('pageerror', e => errs.push(e.message));
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
@@ -33,10 +34,10 @@ const path = require('path');
     at(22); const n0 = S.shops.hy_market.length; g = P.gold;
     const msg = buy(market, 0); out.closed = msg;
     ok(msg.includes('打烊') && msg.includes('07:00') && P.gold === g && S.shops.hy_market.length === n0, '打烊還能買');
-    go(market); interactPanel(market); out.closedOpt = panelEl.querySelector('[data-act="trade"]').textContent;
+    go(market); interactPanel(market); out.closedOpt = hmEl.querySelector('[data-act="trade"]').dataset.tip;   // 頭上按鈕（act.js）：說明在滑鼠提示
     ok(out.closedOpt.includes('打烊・07:00 開門'), '互動面板沒寫開門時間');
-    panelEl.querySelector('[data-act="trade"]').click(); ok(PANEL && !PANEL.sel && panelEl.querySelector('.say').textContent.includes('07:00 開門'), '打烊時還開了交易面板');
-    closePanel();
+    hmEl.querySelector('[data-act="trade"]').click(); ok(!PANEL && HEAD && hmEl.querySelector('.bub').textContent.includes('07:00 開門'), '打烊時還開了交易面板');
+    headClose();
     // 買光之後隔天清晨補回來
     at(10); const li = S.shops.hy_leather.findIndex(s => s.id === 'salt'), pij = who('np_pijiang');
     ok(buy(pij, li, 1e9) === '' && !S.shops.hy_leather.some(s => s.id === 'salt'), '沒買光');
@@ -61,10 +62,10 @@ const path = require('path');
     ok(panelEl.querySelector('.gc.hit') && panelEl.querySelector('b.bump'), '成交沒閃');
     closePanel();
     // 下手…：犯罪選項收在最後，點開才有扒竊、動手
-    interactPanel(smith); const opts = [...panelEl.querySelectorAll('.opt')];
-    ok(opts[opts.length - 1].classList.contains('crime') && !panelEl.querySelector('[data-act="steal"]'), '下手沒放最後');
-    opts[opts.length - 1].click(); ok(panelEl.querySelector('[data-act="steal"]') && panelEl.querySelector('[data-act="attack"]'), '下手沒展開');
-    closePanel();
+    interactPanel(smith); const opts = [...hmEl.querySelectorAll('.hb')];
+    ok(opts[opts.length - 1].classList.contains('crime') && !hmEl.querySelector('[data-act="steal"]'), '下手沒放最後');
+    opts[opts.length - 1].click(); ok(hmEl.querySelector('[data-act="steal"]') && hmEl.querySelector('[data-act="attack"]'), '下手沒展開');
+    headClose();
     // 客棧住一晚照舊版 8 兩
     at(12); P.gold = 30; P.x = inn.x; P.y = inn.y + 1; g = P.gold; rentRoom(inn); ok(P.gold === g - 8, '住一晚不是 8 兩');
     // 白天住一晚：睡 8 小時到 20:00，房間留到隔天中午，期間回房再睡（V2-AB）

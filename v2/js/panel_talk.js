@@ -41,55 +41,56 @@ function greetLine(e) {
   return g.replace(/\{np:(\w+)\}/g, (_, k) => (SHL_DATA.NPCS[k] || { name: '' }).name);
 }
 
-/* ---------- 互動 ---------- */
+/* ---------- 互動：撞到人，他頭上冒出一排按鈕（act.js headOpen）；壞事收在「下手」裡，按了展開成第二排 ---------- */
+// sub：0 一般、1 下手、2 威嚇不成；atk：「動手」按過一次等確認
+function talkOpts(e, sub, atk) {
+  const d = DEF[e.def], o = [], add = (act, label, extra, cls) => o.push({ act, label, extra, cls }), adj = mdist(e, P) === 1, asleep = e.st === 's';
+  if (sub === 2) {   // 威嚇不成：舊版只剩動手或算了
+    add('attack', atk ? '確定要動手？再按一次' : HS.fight, HS.fightNote, 'danger');
+    add('back', HS.leave);
+  } else if (sub) {   // 下手…（舊版 hand.js menu；扒竊照 black.js steal）
+    const npc = e.k === 'npc', mh = countItem('r_mh');
+    if (npc) add('steal', '扒竊', e.stoleDay === stealDay() ? HS.done : `得手 ${stealChance(e)}%${asleep ? '・睡著了' : ''}`, 'crime');
+    else if (d.hen && e.inv.length) add('steal', '摸走雞蛋', '', 'crime');
+    if (npc && !asleep && !d.road) add('threat', HS.threat, `${HS.threatNote}・成功率 ${Math.round(threatP() * 100)}%`, 'crime');
+    add('attack', atk ? '確定要動手？再按一次' : HS.fight, HS.fightNote, 'danger');
+    if (npc) o.push({ act: 'drug', label: HS.drug, extra: mh ? `${HS.drugNote}・成功率 ${Math.round(drugP(e) * 100)}%` : HS.drugNone, cls: 'crime', dis: !mh });
+    add('back', HS.leave);
+  } else {
+    if (e.k === 'ani') { if (adj) { add('pet', '撫摸'); add('gift', '餵食'); } if (e.follow) add('dismiss', '叫牠回去'); }
+    else if (asleep) add('wake', '叫醒');
+    else {
+      add('talk', '交談');
+      if (d.shop) { const sh = d.shop, open = isOpen(sh); add('trade', SHOPS[sh].fence ? '買賣（收贓物）' : '買賣', open ? '營業中' : `<span class="shut">${closedTag(sh)}</span>`); }
+      if (d.shop === 'hy_apoth') add('diag', '看診', sickDiagNote());   // sick.js
+      if (d.shop === 'heitan_0') add('wash', '洗貨', `洗掉記號・貨值三成・${WASH.days} 天後取`, 'crime');   // black.js
+      if (d.road === 'trader') add('toll', '要買路錢', escortOf(e) && guardUp(escortOf(e)) ? '護衛在旁・會動手' : `劫道・成功率 ${Math.round(threatP() * 100)}%`, 'crime');
+      if (d.inn) { add('rumor', '打聽傳聞', '請一輪酒'); add('room', '住一晚', lodgeCost(INN.rest) + ' 兩'); add('soup', '喝碗熱湯', `${INN.soup} 兩・飽食 +${SHL_DATA.TIME.SOUP.food}`); }
+      if (d.priest) { add('fu', '請符', '符・畫符的料'); add('heal', '治療傷勢', '40 兩'); add('donate', '奉獻', '100 兩・善行'); }
+      if (ZHU_TEACH[e.def]) add('zhu', '學祝', ZHU_TEACH[e.def].map(id => SP[id].name).join('・'));   // magic.js
+      if (GUILD_OF[e.def]) add('guild', '行會', GUILD[GUILD_OF[e.def]].n + (guildRank(GUILD_OF[e.def]) >= 0 ? '・' + guildRankName(GUILD_OF[e.def], guildRank(GUILD_OF[e.def])) : ''));   // guild.js
+      if (d.merc && !e.follow) add('hire', '僱用三天', '200 兩');
+      if (d.merc && e.follow) add('dismiss', '解除合約');
+      if (d.beggar) add('alms', '施捨', '10 兩');
+      if (d.bard) add('song', '點一首歌', '5 兩');
+      if (YAMEN.includes(e.def)) add('law', LAWS.panel.lawBtn);
+      if (adj) add('gift', '送禮');
+    }
+    if (adj && !e.follow && !isKid(e)) add('crime', '下手…', witnesses({}).some((x) => x !== e) ? '有人看著' : '四下無人', 'crime');
+  }
+  return o;
+}
 function interactPanel(e, line) {
   if (e.down) return downPanel(e);   // 被打倒、迷倒的：直接回到「打倒之後」
-  const d = DEF[e.def];
-  openPanel({ live: 1, e, atk: 0, sub: 0,
+  const d = DEF[e.def]; closePanel();
+  headOpen({ kind: 'ent', e, atk: 0, sub: 0,
     line: line || (e.st === 's' ? '呼……呼……（睡得很熟）' : e.k === 'ani' ? pick(d.lines) : greetLine(e)),
-    render() {
-      const o = [], add = (act, label, extra, cls) => o.push({ act, label, extra, cls }), adj = mdist(e, P) === 1, asleep = e.st === 's';
-      if (this.sub === 2) {   // 威嚇不成：舊版只剩動手或算了
-        add('attack', this.atk ? '確定要動手？再按一次' : HS.fight, HS.fightNote, 'danger');
-        add('back', HS.leave);
-      } else if (this.sub) {   // 下手…（舊版 hand.js menu；扒竊照 black.js steal）
-        const npc = e.k === 'npc', mh = countItem('r_mh');
-        if (npc) add('steal', '扒竊', e.stoleDay === stealDay() ? HS.done : `得手 ${stealChance(e)}%${asleep ? '・睡著了' : ''}`, 'crime');
-        else if (d.hen && e.inv.length) add('steal', '摸走雞蛋', '', 'crime');
-        if (npc && !asleep && !d.road) add('threat', HS.threat, `${HS.threatNote}・成功率 ${Math.round(threatP() * 100)}%`, 'crime');
-        add('attack', this.atk ? '確定要動手？再按一次' : HS.fight, HS.fightNote, 'danger');
-        if (npc) o.push({ act: 'drug', label: HS.drug, extra: mh ? `${HS.drugNote}・成功率 ${Math.round(drugP(e) * 100)}%` : HS.drugNone, cls: 'crime', dis: !mh });
-        add('back', HS.leave);
-      } else {
-        if (e.k === 'ani') { if (adj) { add('pet', '撫摸'); add('gift', '餵食'); } if (e.follow) add('dismiss', '叫牠回去'); }
-        else if (asleep) add('wake', '叫醒');
-        else {
-          add('talk', '交談');
-          if (d.shop) { const sh = d.shop, open = isOpen(sh); add('trade', SHOPS[sh].fence ? '買賣（收贓物）' : '買賣', open ? '營業中' : `<span class="shut">${closedTag(sh)}</span>`); }
-          if (d.shop === 'hy_apoth') add('diag', '看診', sickDiagNote());   // sick.js
-          if (d.shop === 'heitan_0') add('wash', '洗貨', `洗掉記號・貨值三成・${WASH.days} 天後取`, 'crime');   // black.js
-          if (d.road === 'trader') add('toll', '要買路錢', escortOf(e) && guardUp(escortOf(e)) ? '護衛在旁・會動手' : `劫道・成功率 ${Math.round(threatP() * 100)}%`, 'crime');
-          if (d.inn) { add('rumor', '打聽傳聞', '請一輪酒'); add('room', '住一晚', lodgeCost(INN.rest) + ' 兩'); add('soup', '喝碗熱湯', `${INN.soup} 兩・飽食 +${SHL_DATA.TIME.SOUP.food}`); }
-          if (d.priest) { add('fu', '請符', '符・畫符的料'); add('heal', '治療傷勢', '40 兩'); add('donate', '奉獻', '100 兩・善行'); }
-          if (ZHU_TEACH[e.def]) add('zhu', '學祝', ZHU_TEACH[e.def].map(id => SP[id].name).join('・'));   // magic.js
-          if (GUILD_OF[e.def]) add('guild', '行會', GUILD[GUILD_OF[e.def]].n + (guildRank(GUILD_OF[e.def]) >= 0 ? '・' + guildRankName(GUILD_OF[e.def], guildRank(GUILD_OF[e.def])) : ''));   // guild.js
-          if (d.merc && !e.follow) add('hire', '僱用三天', '200 兩');
-          if (d.merc && e.follow) add('dismiss', '解除合約');
-          if (d.beggar) add('alms', '施捨', '10 兩');
-          if (d.bard) add('song', '點一首歌', '5 兩');
-          if (YAMEN.includes(e.def)) add('law', LAWS.panel.lawBtn);
-          if (adj) add('gift', '送禮');
-        }
-        if (adj) add('swap', '借過', '交換位置');
-        if (adj && !e.follow && !isKid(e)) add('crime', '下手…', witnesses({}).some((x) => x !== e) ? '有人看著' : '四下無人', 'crime');
-      }
-      return { title: whoHTML(e), body: `<p class="say">${esc(this.line)}</p><div class="opts">${o.map(optHTML).join('')}</div>` };
-    },
+    rows() { return this.sub ? [talkOpts(e, 0), talkOpts(e, this.sub, this.atk)] : [talkOpts(e, 0)]; },
     on: {
       talk() { this.line = rumorChat() || talkLine(e); affReward(e); },   // 閒聊偶爾聽到傳聞（npcs.js）
       rumor() { rumorPanel(e); },
       trade() { const m = canTrade(e); if (m) this.line = m; else tradePanel(e); },
-      room() { if (rentRoom(e)) closePanel(); else this.line = lastLog(); },
+      room() { if (rentRoom(e)) headClose(); else this.line = lastLog(); },
       soup() { innSoup(e); this.line = lastLog(); }, diag() { sickDiag(e); this.line = lastLog(); },
       heal() { priestHeal(e); this.line = lastLog(); }, donate() { donate(e); this.line = lastLog(); },
       hire() { hireMerc(e); this.line = lastLog(); }, alms() { alms(e); this.line = lastLog(); }, song() { song(e); this.line = lastLog(); },
@@ -97,11 +98,10 @@ function interactPanel(e, line) {
       wake() { wakeUp(e); this.line = lastLog(); },
       pet() { e.aff = Math.min(100, e.aff + 1); UI.emote(e, '♥'); this.line = d.hen ? '母雞蓬起羽毛，咯了一聲。' : pick(d.lines); },
       dismiss() { e.follow = 0; e.mercUntil = 0; this.line = d.merc ? '「行。錢我可不退。」' : `${d.n}歪著頭看了你一眼，慢慢走開了。`; refreshHUD(); },
-      crime() { this.sub = 1; this.atk = 0; }, back() { this.sub = 0; },
+      crime() { this.sub = this.sub ? 0 : 1; this.atk = 0; }, back() { this.sub = 0; },
       threat() { const r = threaten(e); this.line = r.t; this.sub = r.ok ? 0 : 2; this.atk = 0; },
-      drug() { drugIt(e); if (PANEL === this) { this.line = lastLog(); this.sub = 0; } },
-      attack() { if (!this.atk) { this.atk = 1; return; } closePanel(); playerAttack(e); endTurn(); },
-      swap() { closePanel(); swapEnt(P, e); endTurn(); }
+      drug() { drugIt(e); },   // 跑條（hand.js）；迷倒了換成「打倒之後」的按鈕
+      attack() { if (!this.atk) { this.atk = 1; return; } headClose(); playerAttack(e); endTurn(); }
     } });
 }
 UI.interact = (e) => interactPanel(e);

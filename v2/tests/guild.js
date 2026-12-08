@@ -4,6 +4,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
+  await p.addInitScript(() => { window.ACT_FAST = true; });   // 跑條立刻完成（act.js）
   const errs = [];
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
@@ -70,7 +71,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     ok(teachZhu('zhuhuo').includes('把頭') && !knows('zhuhuo'), '窯工不該學到祝火');
     gd('yaobang').rank = 1; ok(teachZhu('zhuhuo') === '' && knows('zhuhuo'), '把頭學不到祝火');
     P.prof.zhufa.lv = 10; ok(teachZhu('zhixue') === '' && knows('zhixue'), '社徒學不到止血祝');
-    interactPanel(npc('np_yabo')); out.yabo = panelEl.textContent; ok(out.yabo.includes('學祝') && out.yabo.includes('掌燈祝') && !out.yabo.includes('祝火'), '啞伯的選項不對');
+    interactPanel(npc('np_yabo')); out.yabo = [...hmEl.querySelectorAll('.hb')].map(b => b.dataset.tip).join(); ok(out.yabo.includes('學祝') && out.yabo.includes('掌燈祝') && !out.yabo.includes('祝火'), '啞伯的選項不對');
     closePanel();
 
     // 7. 洪爐會：入會要交料並幫工 4 小時；匠徒才學得到良樣；爐匠鍛爐免費、買價八折
@@ -113,7 +114,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
 
     // 12. 面板：跟石師傅說話有「行會」，數字鍵打開；入會、身分頁
     newGame(); closePanel(); S.ents = S.ents.filter(e => e.k !== 'mon');
-    const sg2 = npc('np_shigan'); P.x = sg2.x - 1; P.y = sg2.y; interactPanel(sg2); const btn = [...panelEl.querySelectorAll('.opt')].findIndex(b => b.textContent.includes('行會'));
+    const sg2 = npc('np_shigan'); P.x = sg2.x - 1; P.y = sg2.y; interactPanel(sg2); const btn = [...hmEl.querySelectorAll('.hb')].findIndex(b => b.textContent.includes('行會'));   // 頭上按鈕（act.js）
     ok(btn >= 0, '石師傅沒有行會選項');
     dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit' + (btn + 1) })); out.panel = panelEl.textContent;
     ok(out.panel.includes('洪爐會的三階') && out.panel.includes('爐丁') && out.panel.includes('入會'), '行會面板沒打開 ' + out.panel.slice(0, 80));

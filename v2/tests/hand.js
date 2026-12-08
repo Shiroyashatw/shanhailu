@@ -4,6 +4,7 @@ const path = require('path');
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1280, height: 800 } });
+  await p.addInitScript(() => { window.ACT_FAST = true; });   // 跑條立刻完成（act.js）
   const errs = [];
   p.on('pageerror', e => errs.push(e.message));
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
@@ -64,14 +65,14 @@ const path = require('path');
     ok(drugIt(dv) === false && !dv.down, '沒有蒙汗藥也下了藥');
     let downed = false; for (let i = 0; i < 20 && !downed; i++) { keep(); clearW(0); lone(dv); dv.down = null; addItem('r_mh', 1); downed = drugIt(dv); }
     ok(downed && dv.down && dv.down.how === 'drug' && dv.st === 's' && dv.ko > S.t, '下藥成功沒有倒下');
-    ok(PANEL && panelEl.querySelector('[data-act="search"]') && !panelEl.querySelector('[data-act="knock"]') && panelEl.querySelector('[data-act="kill"]') && panelEl.querySelector('[data-act="walk"]'), '迷倒之後的選項不對');
-    closePanel();
+    ok(HEAD && hmEl.querySelector('[data-act="search"]') && !hmEl.querySelector('[data-act="knock"]') && hmEl.querySelector('[data-act="kill"]') && hmEl.querySelector('[data-act="walk"]'), '迷倒之後的選項不對');
+    headClose();
 
     // 6. 動手打倒：不會死，跳出打倒之後（含打昏）；再打一下才是殺
     const fv = npcs.find(e => e !== v && e !== w && e !== t && e !== dv); keep(); clearW(0); lone(fv); fv.hp = 1;
     playerAttack(fv); for (let i = 0; i < 30 && !fv.down; i++) { fv.hp = 1; lone(fv); playerAttack(fv); }
-    ok(!fv.dead && fv.down && fv.down.how === 'fight' && panelEl.querySelector('[data-act="knock"]'), '打倒之後不對');
-    closePanel(); knockOut(fv); ok(fv.ko - S.t > 100, '打昏沒有兩小時');
+    ok(!fv.dead && fv.down && fv.down.how === 'fight' && hmEl.querySelector('[data-act="knock"]'), '打倒之後不對');
+    headClose(); knockOut(fv); ok(fv.ko - S.t > 100, '打昏沒有兩小時');
     // 搜身拿走身上的東西
     fv.gold = 12; fv.inv = [{ id: 'bread', n: 2 }]; const g1 = P.gold; searchDown(fv); closePanel();
     ok(P.gold === g1 + 12 && P.inv.some(i => i.id === 'bread' && i.st), '搜身沒拿到');

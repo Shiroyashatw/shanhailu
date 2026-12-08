@@ -77,7 +77,7 @@ const TIPS = {
       left: s.case ? '正在牢裡。' : `每天清晨通緝值 −${tNum(d)}${jurHere() === 'wang' ? '（人在鎮上，消得慢）' : ''}，約 ${Math.max(1, Math.ceil((s.w - T[t - 1] + 0.01) / d))} 天後降一檔。`,
       fix: s.felony || t > 2 ? '重犯以上不能花錢消案：向差役自首（右下角按鈕），或躲在鎮外等它消退。' : `到鎮衙繳罰金消案（現在 ${payoffCost()} 兩）、向差役自首，或等它消退。` };
   },
-  stance() { return { t: '動武中', what: '握緊了武器：撞到誰就打誰，包括鎮民。', now: '在鎮上打人會被記通緝；撞鎮民不會交談。', left: '一直到你收手。', fix: '按 F（或右下角「動武」）收起來。' }; },
+  stance() { return { t: '動武中', what: '握緊了武器：撞到誰就打誰，包括鎮民。', now: '在鎮上打人會被記通緝；撞鎮民不會交談。', left: '一直到你收手。', fix: '按 Q（或右下角「動武」）收起來。' }; },
   shadow() { return { t: '影行', what: '喝了影行藥水，腳步聲消失了。', now: '扒竊、偷拿、撬鎖被人發現的機會減半。', left: `還有 ${P.shadow} 步（約 ${tDur(P.shadow * 2)}）。`, fix: '時間到自己散。' }; },
   pal(id) {
     const e = S.ents.find(x => String(x.id) === id && x.follow && !x.dead); if (!e) return null;

@@ -4,6 +4,7 @@ const path = require('path');
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
+  await p.addInitScript(() => { window.ACT_FAST = true; });   // 跑條立刻完成（act.js）
   const errs = [];
   p.on('pageerror', e => errs.push(e.message));
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
@@ -77,8 +78,8 @@ const path = require('path');
     // 7. 藥鋪看診：輕 8、重 25；扣錢、治好
     reset(); const e = S.ents.find(x => DEF[x.def].shop === 'hy_apoth'), d = DEF[e.def]; e.x = d.pos[0]; e.y = d.pos[1]; e.st = 'n';
     sickCatch('fenghan', 1); sickCatch('fuji', 1); sickCatch('fuji', 1); P.gold = 100;
-    interactPanel(e); out.opt = $('panel').textContent.includes('看診') && $('panel').textContent.includes('33 兩'); ok(out.opt, '藥鋪的對話沒有「看診・33 兩」');
-    PANEL.on.diag.call(PANEL); closePanel();
+    interactPanel(e); const db = hmEl.querySelector('[data-act="diag"]'); out.opt = !!db && db.dataset.tip.includes('看診') && db.dataset.tip.includes('33 兩'); ok(out.opt, '藥鋪的對話沒有「看診・33 兩」');
+    db.click(); headClose();
     ok(P.gold === 67 && !sickList().length, '看診應扣 33 兩並治好 ' + P.gold + ' ' + JSON.stringify(P.sick.cur));
     sickCatch('fenghan', 1); P.gold = 3; sickDiag(e); ok(P.gold === 3 && sickHas('fenghan'), '錢不夠不該看診');
 

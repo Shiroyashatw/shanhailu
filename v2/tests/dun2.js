@@ -4,6 +4,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
+  await p.addInitScript(() => { window.ACT_FAST = true; });   // 跑條立刻完成（act.js）
   const errs = [];
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   p.on('pageerror', e => errs.push('PAGEERR ' + e.message + ' ' + (e.stack || '').split('\n')[1]));
@@ -12,7 +13,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     closePanel(); save = () => {}; const fail = [], out = {}, ok = (c, m) => { if (!c) fail.push(m); };
     const enter = () => { P.x = GY_MOUTH[0]; P.y = GY_MOUTH[1]; dunEnter(); closePanel(); };
     const calm = () => { for (const e of S.ents) if (e.k === 'mon') e.dead = 1; };   // 這一層的怪先清掉，免得打斷
-    const pickOpt = (i) => PANEL.on.c.call(PANEL, String(i));
+    const pickOpt = (i) => HEAD ? headDo('c', String(i)) : PANEL.on.c.call(PANEL, String(i));   // 小選單在物件旁（act.js），事件房還是面板
     // 先找右、下：房裡放東西那一格的右、下一定是房心（左、上可能被靠牆的擺設圍成死角）
     const near = (k) => [[1, 0], [0, 1], [-1, 0], [0, -1]].map(([dx, dy]) => [k % MW + dx, ((k / MW) | 0) + dy]).find(([x, y]) => passable(x, y) && !OB[K(x, y)]);
     S.t = 1440 + 10 * 60; P.hp = maxHp(); P.fat = 20;
@@ -80,8 +81,8 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     for (let i = 0; i < 20 && !spotted; i++) { st1.tr[1] = 0; OB[k1] = 0; const n = near(k1); P.x = n[0]; P.y = n[1]; dunSee(); roomStepped(); spotted = st1.tr[1] === 2; }
     ok(spotted && OB[k1] === O['TRAP_' + t1.k.toUpperCase()] && !passable(x1, y1) && passable(x1, y1, { k: 'mon' }), '察覺了沒畫在地上，或擋到怪');
     tryMove(x1 - P.x, y1 - P.y);
-    ok(PANEL && K(P.x, P.y) !== k1 && panelEl.textContent.includes('拆') && panelEl.textContent.includes('90%'), '撞上察覺的陷阱沒出拆除選單');
-    out.trapMenu = panelEl.textContent.slice(0, 120); closePanel();
+    ok(HEAD && K(P.x, P.y) !== k1 && hmEl.textContent.includes('拆') && hmEl.textContent.includes('90%'), '撞上察覺的陷阱沒出拆除選單');   // 物件旁的小選單（act.js）
+    out.trapMenu = hmEl.textContent.slice(0, 120); headClose();
     let okDis = 0, failDis = 0;
     for (let i = 0; i < 60 && !(okDis && failDis); i++) {
       st1.tr[1] = 2; OB[k1] = O['TRAP_' + t1.k.toUpperCase()]; P.prof.tanyou = { lv: 0, xp: 0 }; P.hp = mh; P.fat = 20; lightAdd('lantern', 2, 240);
@@ -114,10 +115,10 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     // 7. 採集點：挖得到東西，挖空就沒了
     const gr = gRoom(F1), gk = roomK(gr), gn = near(gk), item = gr.d.item, c0 = countItem(item), left = st1.g;
     P.x = gn[0]; P.y = gn[1]; let tg = S.t;
-    dunObj(gk, OB[gk]); ok(PANEL && panelEl.textContent.includes('2 小時'), '採集點沒出選單'); pickOpt(0);
+    dunObj(gk, OB[gk]); ok(!PANEL && !HEAD, '採集點不該出選單（撞上去直接挖）');
     ok(countItem(item) > c0 && st1.g === left - 1 && S.t >= tg + 120, '挖了沒拿到東西或沒花 2 小時');
-    while (st1.g > 0) { dunObj(gk, OB[gk]); pickOpt(0); }
-    ok(OVAR[gk] === 1, '挖空的採集點沒換樣子'); dunObj(gk, OB[gk]); ok(!PANEL, '挖空了還能挖');
+    while (st1.g > 0) dunObj(gk, OB[gk]);
+    ok(OVAR[gk] === 1, '挖空的採集點沒換樣子'); const g2 = countItem(item); dunObj(gk, OB[gk]); ok(countItem(item) === g2, '挖空了還能挖');
 
     // 8. 存讀檔：察覺的陷阱、做過的事件、挖空的採集點都還在（第二個陷阱改回察覺了沒拆）
     st1.tr[1] = 2; OB[k1] = O['TRAP_' + t1.k.toUpperCase()]; st1.ev = 1;
@@ -148,7 +149,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
       if (F2.rest) {
         found = true; const hk = roomK({ x: F2.rest[0], y: F2.rest[1] }), hn = near(hk); P.x = hn[0]; P.y = hn[1];
         ok(dunInRest(), '站在休息房裡卻不算'); P.fat = 50; const th = S.t;
-        dunObj(hk, OB[hk]); ok(PANEL && panelEl.textContent.includes('歇腳') && panelEl.textContent.includes('生火') && panelEl.textContent.includes('睡'), '舊火塘選單不對');
+        dunObj(hk, OB[hk]); ok(HEAD && hmEl.textContent.includes('歇腳') && hmEl.textContent.includes('生火') && hmEl.textContent.includes('睡'), '舊火塘選單不對');
         pickOpt(0); ok(S.t === th + 60 && P.fat < 43, '歇腳沒扣疲累 ' + P.fat);
         addItem('wood', 2); addItem('tinder', 1); dunObj(hk, OB[hk]); pickOpt(1); ok(fireNear(P.x, P.y), '舊火塘生不了火 ' + S.log.slice(-3).map(l => l.t).join('|'));
         // 睡：照舊版 DUN_REST 睡 8 小時、有火疲累 −50（V2-AB；原本照露宿睡到 05:00）

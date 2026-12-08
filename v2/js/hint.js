@@ -90,12 +90,12 @@ function hintText() {
     if (e) { if (!isHostile(e) && !e.follow) front.push(`${eName(e)}（${e.st === 's' ? '睡著了' : e.down ? '倒在地上' : '交談'}）`); continue; }
     const h = objHint(k); if (h && !h.off && h.how !== '站上去按 G') front.push(`${ODEF[OB[k]].n}（${h.act}）`);
   }
-  if (front.length) out.push('面前：' + [...new Set(front)].join('　'));
+  if (front.length) out.push('F 面前：' + [...new Set(front)].join('　'));
   return out.join('　｜　');
 }
 let HINT_LAST = null;
 function hintBar() {   // render.js draw 每格呼叫；字變了才動 DOM
-  const t = !PANEL && !S.over && !S.arrest ? hintText() : '';
+  const t = PICKDIR ? 'F：按方向鍵選哪一邊，Esc 取消' : !PANEL && !HEAD && !ACT && !S.over && !S.arrest ? hintText() : '';
   if (t === HINT_LAST) return; HINT_LAST = t;
   const el = $('hintbar'); el.textContent = t; el.hidden = !t;
 }

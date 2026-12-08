@@ -1,7 +1,7 @@
 'use strict';
 /* 輸入與啟動 */
 /* ---------- 輸入 ---------- */
-const canAct = () => S && !PANEL && !S.over && !S.arrest;
+const canAct = () => S && !PANEL && !S.over && !S.arrest && !ACT;   // 跑條中（act.js）擋住其他動作
 const KEYDIR = { ArrowUp: [0, -1], KeyW: [0, -1], Numpad8: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], Numpad2: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], Numpad4: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], Numpad6: [1, 0] };
 function playerBusy(now) { const a = ANIM.get('player'); return a && (now - a.t0) < a.dur * .8; }
 function doMove(d, atk) { lastAct = performance.now(); auto = null; tryMove(d[0], d[1], atk); }
@@ -14,11 +14,12 @@ function action(a) {
   switch (a) {
     case 'inv': invPanel(); break; case 'char': charPanel(); break;
     case 'pick': pickup(); break; case 'wait': waitTurn(); break; case 'rest': rest(); break;
-    case 'stance': toggleStance(); break; case 'yield': surrender(); break;
+    case 'stance': toggleStance(); break; case 'yield': surrender(); break; case 'use': interactKey(); break;
   }
 }
 addEventListener('keydown', (ev) => {
   if (ev.ctrlKey || ev.metaKey || ev.altKey || !S) return; const c = ev.code;
+  if (ACT) { ev.preventDefault(); if ((KEYDIR[c] && !ev.repeat) || c === 'Escape') actCancel(); return; }   // 跑條中：移動鍵或 Esc 放棄，其他鍵不理
   if (PANEL) {
     if (PANEL.key && PANEL.key(c)) ev.preventDefault();
     else if (c === 'Escape') { if (!PANEL.locked) closePanel(); ev.preventDefault(); }
@@ -29,17 +30,23 @@ addEventListener('keydown', (ev) => {
     if (KEYDIR[c]) { ev.preventDefault(); if (!ev.repeat) aimDir(KEYDIR[c]); return; }
     if (c === 'Escape') { ev.preventDefault(); aimCancel(); return; }
   }
+  if (PICKDIR) { ev.preventDefault(); PICKDIR = 0; if (KEYDIR[c]) bumpDir(KEYDIR[c]); return; }   // F 之後選方向（act.js）
+  if (HEAD) {   // 頭上的按鈕、物件旁的小選單：數字鍵選、Esc 收（先收「下手」那一排）
+    if (c === 'Escape') { ev.preventDefault(); headEsc(); return; }
+    if (/^(Digit|Numpad)[1-9]$/.test(c)) { ev.preventDefault(); if (!ev.repeat) headKey(+c.slice(-1) - 1); return; }
+  }
   const sk = /^(Digit|Numpad)[1-8]$/.test(c) ? +c.slice(-1) - 1 : c === 'KeyZ' ? 'z' : c === 'KeyX' ? 'x' : null;
   if (sk !== null) { ev.preventDefault(); if (!ev.repeat) skillPress(sk); return; }
-  if (c === 'KeyF') { ev.preventDefault(); fKey(); return; }
-  if (KEYDIR[c]) { ev.preventDefault(); held = KEYDIR[c]; heldAtk = ev.shiftKey; heldCode = c; if (!ev.repeat && canAct() && !playerBusy(performance.now())) doMove(held, heldAtk); return; }
+  if (c === 'KeyF') { ev.preventDefault(); if (!ev.repeat) interactKey(); return; }   // F 互動（act.js）
+  if (c === 'KeyQ') { ev.preventDefault(); if (!ev.repeat) qKey(); return; }   // Q 動武、弓弩射箭（panel_bar.js）
+  if (KEYDIR[c]) { ev.preventDefault(); if (ev.repeat && noHold) return; held = KEYDIR[c]; heldAtk = ev.shiftKey; heldCode = c; if (!ev.repeat && canAct() && !playerBusy(performance.now())) doMove(held, heldAtk); return; }
   const map = { Space: 'wait', Period: 'wait', Numpad5: 'wait', KeyG: 'pick', Comma: 'pick', KeyI: 'inv', KeyB: 'inv', KeyC: 'char', KeyR: 'rest', KeyH: 'help', Slash: 'help' };
   if (map[c]) { ev.preventDefault(); action(map[c]); }
   else if (c === 'KeyM') { ev.preventDefault(); if (canAct()) mapPanel(); }
   else if (c === 'KeyL') { logEl.classList.toggle('open'); UI.log(); }
   else if (c === 'Equal' || c === 'NumpadAdd') zoomBy(1); else if (c === 'Minus' || c === 'NumpadSubtract') zoomBy(-1);
 });
-addEventListener('keyup', (ev) => { if (ev.code === heldCode) held = null; });
+addEventListener('keyup', (ev) => { if (ev.code === heldCode) held = null; if (KEYDIR[ev.code]) noHold = false; });
 addEventListener('blur', () => { held = null; });
 function tileAt(ev) { const r = cv.getBoundingClientRect(), px = (ev.clientX - r.left) * dpr / zoom + camx, py = (ev.clientY - r.top) * dpr / zoom + camy, tx = Math.floor(px / 16), ty = Math.floor(py / 16); return inb(tx, ty) ? [tx, ty] : null; }
 cv.addEventListener('pointerdown', (ev) => {

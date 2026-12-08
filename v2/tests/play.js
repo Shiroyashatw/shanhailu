@@ -23,26 +23,28 @@ async function walkTo(p, xy) {
   }
   return false;
 }
-// 走到某人旁邊、撞他開面板（他會走動，重試）
+// 走到某人旁邊、撞他，他頭上冒出按鈕（act.js；他會走動，重試）
 async function bump(p, def, re) {
   for (let i = 0; i < 10; i++) {
     const xy = await p.evaluate((def) => { const e = S.ents.find(e => e.def === def); return [e.x, e.y]; }, def);
     await walkTo(p, xy);
     const d = await p.evaluate((xy) => [xy[0] - P.x, xy[1] - P.y], xy);
     if (KEY[d.join(',')]) { await p.waitForTimeout(150); await p.keyboard.press(KEY[d.join(',')]); await p.waitForTimeout(200); }
-    const t = await p.evaluate(() => PANEL && panelEl.querySelector('h2').textContent);
+    const t = await p.evaluate(() => HEAD && HEAD.e ? eName(HEAD.e) : PANEL && panelEl.querySelector('h2').textContent);
     if (t && re.test(t)) return true; if (t) await p.keyboard.press('Escape');
   }
   return false;
 }
 const title = (p) => p.evaluate(() => PANEL ? panelEl.querySelector('h2').textContent : '');
 const opt = (p, txt) => p.locator('#panel .opt', { hasText: txt }).first().click();
+const hb = (p, txt) => p.locator('#onmap .hb', { hasText: txt }).first().click();   // 人頭上的按鈕
 const row = (p, side, name) => p.evaluate(([side, name]) => { const r = Array.from(panelEl.querySelectorAll('.gc[data-arg]')).find(b => b.dataset.arg[0] === side && b.getAttribute('aria-label') === name); return r && r.dataset.arg; }, [side, name]);
 const bread = (p) => p.evaluate(() => P.inv.filter(i => i.id === 'bread').reduce((a, i) => a + i.n, 0));
 
 (async () => {
   const t0 = Date.now(), b = await chromium.launch(), errs = [];
   const p = await b.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
+  await p.addInitScript(() => { window.ACT_FAST = true; });   // 跑條立刻完成（act.js）
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   await p.goto(URL); await p.waitForTimeout(600);   // 新瀏覽器沒有存檔，就是新開局
   ok(/./.test(await title(p)), '新開局有開場面板：' + await title(p));
@@ -50,8 +52,8 @@ const bread = (p) => p.evaluate(() => P.inv.filter(i => i.id === 'bread').reduce
   // 白天才開店：等到天亮後
   for (let i = 0; i < 40 && await p.evaluate(() => hour() < 8 || hour() >= 17); i++) { await p.keyboard.press('KeyR'); await p.waitForTimeout(100); if (await title(p)) await p.keyboard.press('Escape'); }
 
-  ok(await bump(p, 'np_qian', /錢四海/), '撞錢四海開交談面板');
-  await opt(p, '買賣'); await p.waitForTimeout(100);
+  ok(await bump(p, 'np_qian', /錢四海/), '撞錢四海，頭上出按鈕');
+  await hb(p, '買賣'); await p.waitForTimeout(100);
   const g0 = await p.evaluate(() => P.gold), b0 = await bread(p), r = await row(p, 'b', '乾餅');
   ok(!!r, '店裡有乾餅'); await p.click(`#panel .gc[data-arg="${r}"]`); await p.keyboard.press('Enter'); await p.waitForTimeout(100);
   ok(await bread(p) === b0 + 1 && await p.evaluate(() => P.gold) < g0, `Enter 買下一個乾餅（${b0}→${await bread(p)}，銀 ${g0}→${await p.evaluate(() => P.gold)}）`);
@@ -72,9 +74,9 @@ const bread = (p) => p.evaluate(() => P.inv.filter(i => i.id === 'bread').reduce
   else ok(false, '委託榜第一列沒有揭榜鈕');
   await p.keyboard.press('Escape');
 
-  ok(await bump(p, 'np_liu', /柳三娘/), '撞柳三娘開交談面板');
+  ok(await bump(p, 'np_liu', /柳三娘/), '撞柳三娘，頭上出按鈕');
   const t1 = await p.evaluate(() => S.t), g1 = await p.evaluate(() => P.gold);
-  await opt(p, '住一晚'); await p.waitForTimeout(300); while (await title(p)) { await p.keyboard.press('Escape'); await p.waitForTimeout(100); }
+  await hb(p, '住宿'); await p.waitForTimeout(300); while (await title(p)) { await p.keyboard.press('Escape'); await p.waitForTimeout(100); }
   const t2 = await p.evaluate(() => S.t);   // 白天住只睡八個時辰（game.js sleepUntilMorning），晚上住睡到天亮
   ok(t2 - t1 >= 480 && await p.evaluate(() => P.hp === maxHp() && P.fat === 0) && await p.evaluate(() => P.gold) < g1, `住一晚：睡了 ${((t2 - t1) / 60).toFixed(1)} 小時，生命回滿、疲累歸零，銀 ${g1}→${await p.evaluate(() => P.gold)}`);
 

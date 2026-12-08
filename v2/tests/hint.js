@@ -4,6 +4,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
+  await p.addInitScript(() => { window.ACT_FAST = true; });   // 跑條立刻完成（act.js）
   const errs = [];
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
@@ -45,7 +46,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     stand(bk); S.gitems.push({ id: 'bread', n: 1, x: P.x, y: P.y, z: -1 }); hintBar();
     out.bar = $('hintbar').textContent; ok(!$('hintbar').hidden && out.bar.includes('G 撿起：乾餅') && out.bar.includes('面前：委託榜（看委託）'), '提示列不對：' + out.bar);
     ok(getComputedStyle($('hintbar')).pointerEvents === 'none', '提示列會擋滑鼠');
-    UI.info('x', 'y'); hintBar(); ok($('hintbar').hidden, '面板開著時提示列還在'); closePanel();
+    openPanel({ render: () => ({ title: 'x', body: 'y' }) }); hintBar(); ok($('hintbar').hidden, '面板開著時提示列還在'); closePanel();
     S.gitems.pop(); P.x = 30; P.y = 60; while (!passable(P.x, P.y) || DIRS.some(([dx, dy]) => OB[K(P.x + dx, P.y + dy)] || entAt(P.x + dx, P.y + dy))) P.x++;
     hintBar(); ok($('hintbar').hidden, '空地上提示列應該不出現：' + $('hintbar').textContent);
 

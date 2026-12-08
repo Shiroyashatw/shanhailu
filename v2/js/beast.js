@@ -121,11 +121,13 @@ KILL_HOOKS.push((e) => {
 const COMPASS = ['東', '東南', '南', '西南', '西', '西北', '北', '東北'];
 function trackPrompt(x, y) {
   const i = LAIRS.findIndex(l => l.tr && l.tr[0] === x && l.tr[1] === y), l = LAIRS[i]; if (!l) return;
+  if (!countItem('trap')) return trackLair(i);   // 只有追蹤一件事：撞上去直接追（跑條）
   const o = [['追蹤（1 小時・疲累 +3）', () => trackLair(i)]];
   if (countItem('trap')) o.push([`先在獸跡旁下捕獸夾（身上 ${countItem('trap')} 個）`, () => trapLay(P.inv.findIndex(it => it.id === 'trap'), [x, y])]);   // 舊版追蹤時先下夾子
   UI.choice(l.label, `地上有${FOE[l.m].name}的爪印和刨過的土，往四下散開。`, o.concat([['離開']]));
 }
-function trackLair(i) {
+function trackLair(i, go) {
+  if (!go) return actRing(60, '追蹤', () => trackLair(i, 1));
   const l = LAIRS[i], E = FOE[l.m];
   passTime(60, {}); if (S.over) return;   // 半路有東西靠近也照樣說出看到的痕跡
   P.fat = clamp(P.fat + 3, 0, 100); gainProf('zong', 5, E.lv);

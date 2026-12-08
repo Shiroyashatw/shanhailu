@@ -118,11 +118,11 @@ function trapPrompt(k) {
   const r = trapAt(k); if (!r) return; const T = TRAPS[r.t.k], st = dst(r.f), x = k % MW, y = (k / MW) | 0;
   const done = () => { st.tr[r.i] = 3; mapSet(k, 0); };
   UI.choice(T.name, `地上有${T.name}：${TRAP_DESC[r.t.k]}\n拆的時候手一滑就會觸發。不想冒險，就繞開走別條路。`, [
-    [`拆（${DSTP.disarm * DSTEP} 分鐘・成功率 ${Math.round(trapDisP() * 100)}%）`, () => {
+    [`拆（${DSTP.disarm * DSTEP} 分鐘・成功率 ${Math.round(trapDisP() * 100)}%）`, () => actRing(DSTP.disarm * DSTEP, '拆陷阱', () => {
       if (!dunChannel(DSTP.disarm)) { if (!S.over) log(DS.log.broke, 'bad'); return; }
       done(); gainProf('tanyou', 3);
       if (rnd() < trapDisP()) log(dtx(DS.log.disarm, { name: T.name }), 'good'); else { log(DS.log.disarmFail, 'bad'); trapSpring(r.t.k); }
-    }],
+    })],
     ['硬闖過去（照樣觸發）', () => { done(); trapSpring(r.t.k); if (!S.over) tryMove(x - P.x, y - P.y); }],
     ['先不動（繞開走）']]);
 }
@@ -218,16 +218,16 @@ function hearthMenu() {
 }
 
 /* ---------- 採集點：粗鐵礦脈、骨粉堆。一次 2 小時，照 gather.js 的疲累與收成；這一輪挖完就沒了 ---------- */
-function veinPrompt(k) {
+// 撞上去直接挖（跑條，act.js）
+function veinPrompt(k, go) {
   const f = curF(), rm = gRoom(dunLayout(f)), st = dst(f), id = rm.d.item, nm = ODEF[OB[k]].n;
   if (st.g <= 0) return log(`${nm}已經挖空了。`);
+  if (dangerNear()) return log('附近有敵人，沒辦法專心挖。', 'bad');
   const h = gatherHours('ore'), fat = gatherFat('ore');
-  UI.choice(nm, `${SHL_DATA.ITEMS[id].desc || ''}\n挖一次要 ${h} 小時，疲累約 +${Math.round(fat)}。還能挖 ${st.g} 次。`, [[`挖（${h} 小時）`, () => {
-    if (dangerNear()) return log('附近有敵人，沒辦法專心挖。', 'bad');
-    if (!passTime(h * 60, { fat: fat / h })) { if (!S.over) log('你被打斷了，什麼也沒挖到。', 'bad'); return; }
-    st.g--; gatherYield({ kind: 'ore', item: id }); if (st.g <= 0) mapSet(k, OB[k], 1);
-    UI.refresh();
-  }], ['算了']]);
+  if (!go) return actRing(h * 60, '挖礦', () => veinPrompt(k, 1));
+  if (!passTime(h * 60, { fat: fat / h })) { if (!S.over) log('你被打斷了，什麼也沒挖到。', 'bad'); return; }
+  st.g--; gatherYield({ kind: 'ore', item: id }); if (st.g <= 0) mapSet(k, OB[k], 1);
+  UI.refresh();
 }
 
 /* ---------- 撞上地城物件（game.js interactObj 叫）：回 true＝接手了 ---------- */

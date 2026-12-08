@@ -112,18 +112,18 @@ function nodeVar(k) { const N = NODE_AT[k]; return (GN[N.o].kind === 'ore' && !N
 function gatherFat(kind) { return kind === 'herb' ? 4 * (1 - profLv('cai') * 0.004) : 10 * (1 - profLv('kuang') * 0.004) * (countItem('pickaxe') > 0 ? 0.85 : 1) * guildFat(kind); }
 // 採藥舊版 1 小時；第二版要真的走過去（鎮到青霧藥林單程近 4 小時，舊版 2 小時），試玩整天採藥只賺 16–22 兩，改半小時
 const gatherHours = (kind) => kind === 'ore' ? 2 : kind === 'pick' ? SHL_DATA.WILD.N.pick.hours : 0.5;
+// 撞採集點：不問，直接採（跑條，act.js）；採過了、有敵人就說為什麼
 function gatherAt(k) {
-  const N = NODE_AT[k], d = GN[N.o], nm = ODEF[N.o].n, ore = d.kind === 'ore';
+  const N = NODE_AT[k], nm = ODEF[N.o].n, ore = GN[N.o].kind === 'ore';
   if (nodePicked(k)) return log(ore ? `${nm}已經挖過了，明天天亮再來。` : `這裡的${nm}已經被採走了，明天天亮再來。`);
-  const h = gatherHours(d.kind), fat = d.kind === 'pick' ? SHL_DATA.WILD.N.pick.fat : gatherFat(d.kind), I = SHL_DATA.ITEMS[d.item] || {};
-  const hs = h < 1 ? '半小時' : `${h} 小時`, verb = ore ? '挖' : d.kind === 'pick' ? '撿起來' : '採';
-  UI.choice(nm, `${I.desc || ITEMS[d.item].n + '。'}\n${verb === '撿起來' ? '撿' : verb}一次要${h < 1 ? '' : ' '}${hs}，疲累約 +${Math.round(fat)}。`, [[`${verb}（${hs}）`, () => doGather(k)], ['算了']]);
+  doGather(k);
 }
-function doGather(k) {
+function doGather(k, go) {
   const N = NODE_AT[k], d = GN[N.o], kind = d.kind;
   if (S.over || S.arrest || nodePicked(k) || !nodeShown(k)) return;
   if (dangerNear()) return log('附近有敵人，沒辦法專心採。', 'bad');
   const h = gatherHours(kind), fat = kind === 'pick' ? SHL_DATA.WILD.N.pick.fat : gatherFat(kind);
+  if (!go) return actRing(h * 60, kind === 'ore' ? '挖礦' : kind === 'pick' ? '撿' : '採集', () => doGather(k, 1));
   if (!passTime(h * 60, { fat: fat / h })) { if (!S.over && !S.arrest) log('你被打斷了，什麼也沒採到。', 'bad'); return; }
   (S.nodes || (S.nodes = {}))[k] = gday();
   if (kind === 'pick') { addItem(d.item, 1); log(SHL_DATA.WILD.STR.pickWhite, 'good'); return; }
@@ -173,9 +173,10 @@ function gatherMishap(area, kind) {
 }
 
 /* ---------- 撿柴（舊版 gatherWood）：1 小時、疲累 3、野營熟練 +4；數量照地點的柴多中少，雨雪天是濕柴 ---------- */
-function gatherWood(x, y) {
+function gatherWood(x, y, go) {
   if (S.over || S.arrest) return;
   if (dangerNear()) return log('附近有敵人，沒辦法撿柴。', 'bad');
+  if (!go) return actRing(SHL_DATA.CAMP.GATHER.h * 60, '撿柴', () => gatherWood(x, y, 1));
   const a = areaAt(x, y), W = Object.assign({}, a && SHL_DATA.WILDS[AREA_ID[a[0]]], a && a[5]), GW = SHL_DATA.CAMP.GATHER, rg = GW.yield[W.wood] || GW.yield['中'];
   if (!passTime(GW.h * 60, { fat: GW.fat / GW.h })) return;
   const n = ri(rg[0], rg[1]), wet = SHL_DATA.WX.PRECIP.includes(SHL_TIME.weatherHere(S.t));
@@ -184,7 +185,4 @@ function gatherWood(x, y) {
   if (n && W.wood === '多' && rnd() < SHL_CRAFT_DATA.FORGE_N.hardwoodP) { addItem('wood_hard', 1); log('撿到一截硬木。', 'good'); }   // 舊版：林地撿柴 15%
   log(n ? `撿了 ${n} 根${wet ? '濕柴' : '柴'}。${wet ? SHL_DATA.WX_STR.wetWood : ''}` : '附近找不到能燒的柴。', n ? '' : 'bad');
   UI.refresh();
-}
-function woodPrompt(x, y) {
-  UI.choice(ODEF[OB[K(x, y)]].n, '樹下有些枯枝，撿回去可以當柴。', [[`撿柴（${SHL_DATA.CAMP.GATHER.h} 小時）`, () => gatherWood(x, y)], ['算了']]);
 }

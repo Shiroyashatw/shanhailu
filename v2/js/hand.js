@@ -69,8 +69,10 @@ function wakeRoll(z) {
 const sleepersIn = (z) => S.ents.some((e) => !e.dead && e.k === 'npc' && e.st === 's' && !(e.ko > S.t) && BIN[K(e.x, e.y)] === z);
 
 /* ---------- 扒竊（舊版 steal：每人每天一次，一次拿一列） ---------- */
-function stealAttempt(e, idx) {
+// go：跑條跑完（act.js actRing）才真的伸手
+function stealAttempt(e, idx, go) {
   if (e.stoleDay === stealDay()) { log(HS.done + '。'); return 'done'; }
+  if (!go) return actRing(2, '扒竊', () => stealAttempt(e, idx, 1), { crime: 1 });
   e.stoleDay = stealDay();
   const it = idx < 0 ? null : e.inv[idx], sleeping = e.st === 's', val = it ? ITEMS[it.id].v * it.n : e.gold; let res;
   if (rnd() * 100 < stealChance(e)) {
@@ -117,8 +119,9 @@ function threaten(e) {
   const t = tx(HS.threatFail, { name: eName(e) }); log(t, 'bad'); endTurn();
   return { ok: 0, t };
 }
-function drugIt(e) {
+function drugIt(e, go) {
   const i = P.inv.findIndex((x) => x.id === 'r_mh'); if (i < 0) return false;
+  if (!go) return actRing(10, HS.drug, () => drugIt(e, 1), { crime: 1 });
   removeItem(i, 1);
   if (rnd() < drugP(e)) { log(tx(HS.drugOk, { name: eName(e) }), 'crime'); knockDown(e, 'drug', rnd() < HAND.DRUG.seeYou); endTurn(); return true; }
   if (e.st === 's') { e.st = 'n'; e.awake = S.t + 120; }
@@ -136,7 +139,8 @@ function knockDown(e, how, knew) {
   e.hurt = day() + HAND.HURT_DAYS;
   UI.down(e);
 }
-function searchDown(e) {
+function searchDown(e, go) {
+  if (!go) return actRing(10, HS.search, () => searchDown(e, 1), { crime: 1 });
   const g = { n: e.gold, items: e.inv.slice() };
   P.gold += e.gold; noteTake(e, 'gold', e.gold); e.gold = 0;
   for (const it of g.items) { addItem(it.id, it.n, it.st || 1); noteTake(e, it.id, it.n); }
@@ -151,22 +155,22 @@ function searchDown(e) {
 function knockOut(e) { e.down.how = 'knock'; e.down.knew = 1; e.ko = S.t + HAND.WAKE.knock * 60; log(tx(HS.knocked, { name: eName(e) }), 'crime'); endTurn(); }
 function killDown(e) { gainProf(weaponType(), 4, e.lvl); killEnt(e, P); endTurn(); }
 
-/* ---------- 面板：打倒之後 ---------- */
+/* ---------- 打倒之後：他身上冒出按鈕（act.js headOpen） ---------- */
 function downPanel(e) {
-  openPanel({ live: 1, e, line: '',
-    render() {
-      const dn = e.down || {}, o = [{ act: 'search', label: HS.search, extra: HS.searchNote, cls: 'crime' }];
-      if (dn.how === 'fight') o.push({ act: 'knock', label: HS.knock, extra: HS.knockNote, cls: 'crime' });
+  const dn = e.down || {}, text = dn.how === 'fight' ? HS.downText : dn.how === 'drug' ? HS.drugOk : HS.knocked;
+  closePanel();
+  headOpen({ kind: 'ent', e, crime: 1, line: tx(text, { name: eName(e) }) + (dn.knew ? '他看見了你的臉。' : '他沒看清你是誰。'),
+    rows() {
+      const o = [{ act: 'search', label: HS.search, extra: HS.searchNote, cls: 'crime' }];
+      if ((e.down || {}).how === 'fight') o.push({ act: 'knock', label: HS.knock, extra: HS.knockNote, cls: 'crime' });
       o.push({ act: 'kill', label: HS.kill, extra: HS.killNote, cls: 'danger' }, { act: 'walk', label: HS.walk, extra: HS.walkNote });
-      const text = dn.how === 'fight' ? HS.downText : dn.how === 'drug' ? HS.drugOk : HS.knocked, eyes = witnesses().length;
-      return { title: tx(HS.downTitle, { name: esc(eName(e)) }),
-        body: `${whoHTML(e)}<p class="say me">${esc(this.line || tx(text, { name: eName(e) }))}</p><p class="note warn">${eyes ? `附近有 ${eyes} 個人看得到你。` : '附近沒有其他人看著。'}${dn.knew ? '他看見了你的臉。' : '他沒看清你是誰。'}</p><div class="opts">${o.map(optHTML).join('')}</div>` };
+      return [o];
     },
     on: {
-      search() { searchPanel(e); },   // 先看他身上有什麼（panels.js）
-      knock() { knockOut(e); this.line = ''; },
-      kill() { closePanel(); killDown(e); },
-      walk() { closePanel(); log(HS.walked); }
+      search() { searchPanel(e); },   // 先看他身上有什麼（panels.js），按「搜身」才跑條
+      knock() { knockOut(e); this.line = lastLog(); },
+      kill() { headClose(); killDown(e); },
+      walk() { headClose(); log(HS.walked); }
     } });
 }
 UI.down = downPanel;

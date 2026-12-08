@@ -283,14 +283,16 @@ function trespassCheck() {
     if (e.dead || e.k !== 'npc' || e.st !== 'n' || e.follow || DEF[e.def].fence || ZN[K(e.x, e.y)] !== z) continue;
     if (mdist(e, P) > 7 || !los(e.x, e.y, P.x, P.y)) continue;
     P.tres = (P.tres || 0) + 1;
-    if (P.tres === 1) { UI.emote(e, '!'); log(`${eName(e)}：「你怎麼進來的？！立刻出去！」`, 'npc'); UI.stopAuto(); }
+    if (P.tres === 1) { markOn(e, 'sus', 4000); UI.emote(e, '你怎麼進來的？！'); log(`${eName(e)}：「你怎麼進來的？！立刻出去！」`, 'npc'); UI.stopAuto(); }
     else if (P.tres >= 5) { P.tres = 0; crime('tres', { seenBy: [e] }); }
     return;
   }
 }
 // 扒竊（stealChance、stealAttempt）、開鎖機率（lockChance）、對人下手在 hand.js
-function pickLock(kind, k) { // kind: 'door' | 'cont'
+// go：跑條跑完（act.js actRing）才真的撬；箱子撬開了接著打開
+function pickLock(kind, k, go) { // kind: 'door' | 'cont'
   const idx = P.inv.findIndex(i => i.id === 'pick'); if (idx < 0) { log('你沒有開鎖針。'); return false; }
+  if (!go) return actRing(6, '撬鎖', () => { const ok = pickLock(kind, k, 1); if (ok && kind === 'cont' && !S.arrest) UI.container(k); return ok; }, { crime: kind === 'door' || S.cont[k].z >= 0 });
   const L = kind === 'door' ? lockFor(k) : S.cont[k].lock, ch = lockChance(L);
   let ok = false;
   if (rnd() * 100 < ch) {
@@ -326,17 +328,20 @@ function pickup() {
   }
   if (did) endTurn(); else log('這裡沒有東西可以撿。');
 }
-function takeFrom(k, i) {
-  const c = S.cont[k], it = c.items[i]; if (!it) return; const owned = c.z >= 0 && !c.free, val = itemValue(it) * it.n;
+// 別人的東西要跑條（act.js），沒被看見就把箱子再打開；回傳有沒有人看見
+function takeFrom(k, i, go) {
+  const c = S.cont[k], it = c.items[i]; if (!it) return; const owned = c.z >= 0 && !c.free, val = itemValue(it) * it.n; let seen = false;
+  if (owned && !go) return actRing(2, '偷拿', () => { const r = takeFrom(k, i, 1); if (!r && !S.arrest && !S.over) UI.container(k); return r; }, { crime: 1 });
   c.items.splice(i, 1); addItem(it.id, it.n, it.id === 'gold' ? 0 : it.st || (owned ? 1 : 0), it.q);
   const nm = it.id === 'gold' ? `銀子 ${it.n} 兩` : itemName(it) + (it.n > 1 ? ' ×' + it.n : '');
   if (owned) {
     S.stats.stolen += val; if (c.holy) log('你把手伸進了奉獻箱。良心隱隱作痛。', 'crime');
     const woke = wakeRoll(c.z), seen = spotted().filter(x => !woke.includes(x)).concat(woke);   // 被吵醒又看得到你的，一定算看見
     log(`你拿走了${nm}。`, 'crime');
-    if (!crime(c.holy ? 'holy' : 'steal', { value: val, seenBy: seen })) { gainProf('tou', 2 + Math.min(6, val / 40 | 0)); log('沒有人看見。', 'crime'); }
+    seen = crime(c.holy ? 'holy' : 'steal', { value: val, seenBy: seen });
+    if (!seen) { gainProf('tou', 2 + Math.min(6, val / 40 | 0)); log('沒有人看見。', 'crime'); }
   } else log(`你拿走了${nm}。`);
-  endTurn();
+  endTurn(); return seen;
 }
 function putInto(k, idx) { const c = S.cont[k], it = P.inv[idx]; if (!it || ITEMS[it.id].t === 'quest') return; const f = c.items.find(x => x.id === it.id && (x.st || 0) === (it.st || 0) && gradeOf(x) === gradeOf(it)); if (f) f.n += 1; else c.items.push(Object.assign({ id: it.id, n: 1 }, it.st && { st: it.st }, it.q && { q: it.q })); removeItem(idx, 1); UI.refresh(); }
 function useBed(k) {
@@ -362,7 +367,7 @@ function interactObj(x, y) {
   if (craftObj(x, y, o)) return;
   if (festObj(x, y, o)) return;   // 節慶的供桌、祭攤（fest.js）   // 鐵砧、爐、藥鋪的桌子（craft.js）
   switch (o) {
-    case O.TREE: case O.PINE: case O.DEADTREE: if (!inTown(x, y)) woodPrompt(x, y); return;
+    case O.TREE: case O.PINE: case O.DEADTREE: if (!inTown(x, y)) gatherWood(x, y); return;   // 撞樹就撿柴（跑條）
     case O.CHEST: case O.CABINET: { const c = S.cont[k]; if (!c) { log('裡面是空的。'); return; } if (c.lock > 0) UI.lockPrompt('cont', k, c.lock); else UI.container(k); return; }
     case O.BED: return useBed(k);
     case O.CAMPFIRE: return firePrompt(x, y);
@@ -390,21 +395,23 @@ function tryMove(dx, dy, atk) {
   if (S.over || S.arrest) return false;
   const nx = P.x + dx, ny = P.y + dy; if (!inb(nx, ny)) return false;
   if (dx) P.fx = dx;
-  P.up = dy < 0 ? 1 : 0;
+  P.up = dy < 0 ? 1 : 0; P.face = [dx, dy];   // 面前那一格（act.js F 互動）
   const e = entAt(nx, ny);
   if (e) {
     if (e.follow && !atk) { swapEnt(P, e); endTurn(); return true; }
     if (isHostile(e) || atk || P.stance) { playerAttack(e); endTurn(); return true; }
-    UI.interact(e); return false;
+    // 他頭上的按鈕開著時再朝他走一步：跟他換位置（差役正在找你、他躺著或站的地方你站不上去時不換）
+    if (HEAD && HEAD.e === e && !e.down && !(DEF[e.def].guard && e._law) && passable(nx, ny) && passable(P.x, P.y, e)) { headClose(); swapEnt(P, e); endTurn(); return true; }
+    stopHold(); UI.interact(e); return false;
   }
   const k = K(nx, ny), o = OB[k];
   if (GR[k] === G.WATER || GR[k] === G.DEEP) { log('水太深，過不去。'); return false; }
   if (o === O.DOOR) {
     const ds = S.doors[k];
-    if (!(ds && ds.o)) { const L = lockFor(k); if (L > 0) { UI.lockPrompt('door', k, L); return false; } }
+    if (!(ds && ds.o)) { const L = lockFor(k); if (L > 0) { stopHold(); UI.lockPrompt('door', k, L); return false; } }
   } else if (o && ODEF[o].b && !nodeHidden(k)) {
-    if (o === O.COUNTER) { const e2 = entAt(nx + dx, ny + dy); if (e2 && e2.k === 'npc' && !isHostile(e2)) { UI.interact(e2); return false; } }
-    interactObj(nx, ny); return false;
+    if (o === O.COUNTER) { const e2 = entAt(nx + dx, ny + dy); if (e2 && e2.k === 'npc' && !isHostile(e2)) { stopHold(); UI.interact(e2); return false; } }
+    objBump(nx, ny); return false;   // act.js：設好小選單的位置、沒做成的原因冒在物件上
   }
   moveEnt(P, nx, ny);
   const lt = loadTier(); if (lt) gainProf('fuz', (lt === 1 ? 4 : 6) * STEP_H);   // 舊版：背重趕路每小時 4／6
@@ -486,7 +493,7 @@ function npcTurn(e) {
     if (mdist(e, P) === 1) { attack(e, P); return; }
     stepTo(e, P.x, P.y); return;
   }
-  if (e.st === 'f' && !away) { if (--e.anger <= 0 || mdist(e, P) > 13) { e.st = 'n'; return; } fleeStep(e); if (rnd() < .12) UI.emote(e, pick(GENERIC.scared)); return; }
+  if (e.st === 'f' && !away) { if (--e.anger <= 0 || mdist(e, P) > 13) { e.st = 'n'; return; } if (e._rep > S.t && e._repTo) stepTo(e, e._repTo[0], e._repTo[1]); else fleeStep(e); if (rnd() < .12) UI.emote(e, pick(GENERIC.scared)); return; }
   if (d.road) return roadTurn(e);   // 路上的行商與護衛（black.js）
   const h = hour();
   if (d.sleep && inHours(h, d.sleep) && !(e.awake > S.t)) {

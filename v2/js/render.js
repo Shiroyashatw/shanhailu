@@ -200,6 +200,7 @@ function drawEnt(e, p, now) {
   else if (e.k !== 'mon' && e.st === 'h') { R(vg, '#ff5a4a', sx + 7, dy - 7, 2, 4); R(vg, '#ff5a4a', sx + 7, dy - 2, 2, 1); }
   else if (e.st === 'f') R(vg, '#f2b441', sx + 7, dy - 4, 2, 2);
   if (e.k === 'mon') { foeMarks(e, sx, dy, now); return; }
+  actMarks(e, sx, dy, now);   // 眼睛、黃「？」、紅「！」、灰「…」（act.js）
   if (e.hp < e.mhp && e.st !== 's') { R(vg, '#0d141a', sx + 2, sy + 17, 12, 2); R(vg, e.hp / e.mhp > .4 ? '#8fd07f' : '#ee6a5c', sx + 2, sy + 17, Math.max(1, Math.round(12 * e.hp / e.mhp)), 2); }
 }
 // 野外敵人頭上（V2-K）：受傷的生命條、下一手的意圖圖示、失衡的星星。圖示 5×5，外圈描深色
@@ -324,6 +325,7 @@ function nightLife(now, hh, na, wx) {
   }
 }
 function draw(now) {
+  actPre(now);   // 跑條到了就出結果、誰看得到你、頭上按鈕該不該收（act.js）
   const se = TM.seasonOf(S.t); if (se !== GSEASON) { setSeason(se); buildObjSprites(); buildTownSprites(); buildWildSprites(); buildCampSprites(); buildSwampSprites(); renderGround(); buildMini(); }   // 換季才重畫
   festSync();   // 節慶擺設（fest.js）
   npcSync();   // 墳、傳聞的富脈（npcs.js）
@@ -357,6 +359,7 @@ function draw(now) {
   if (hover && !PANEL) { vg.strokeStyle = 'rgba(255,255,255,.6)'; vg.strokeRect(hover[0] * 16 - camx + .5, hover[1] * 16 - camy + .5, 15, 15); }
   ctx.imageSmoothingEnabled = false; ctx.drawImage(view, 0, 0, VW * zoom, VH * zoom);
   drawFloats(now);
+  actPost(now);   // 頭上的按鈕、泡泡、跑條的圓圈、拿到東西的飄字（act.js）
   hintBar();   // 技能欄上方的提示列（hint.js）
 }
 function drawFloats(now) {
@@ -364,14 +367,17 @@ function drawFloats(now) {
   const fs = Math.max(12, Math.round(zoom * 4.8));
   FLOATS = FLOATS.filter(f => now - f.t0 < f.dur);
   for (const f of FLOATS) {
-    const t = (now - f.t0) / f.dur; let x = f.x, y = f.y; if (f.ent && !f.ent.dead) { const p = rpos(f.ent, now); x = p[0]; y = p[1]; }
+    const t = (now - f.t0) / f.dur; if (t < 0) continue; let x = f.x, y = f.y; if (f.ent && !f.ent.dead) { const p = rpos(f.ent, now); x = p[0]; y = p[1]; }
     const sx = (x * 16 + 8 - camx) * zoom, sy = (y * 16 - 6 - camy) * zoom - (f.bubble ? 0 : t * zoom * 10);
     ctx.globalAlpha = t > .75 ? (1 - t) / .25 : 1;
     if (f.bubble && f.text.length > 1) {
       ctx.font = `700 ${fs * .92}px ${FONT}`; const w = ctx.measureText(f.text).width + fs;
       ctx.fillStyle = 'rgba(9,14,18,.9)'; ctx.fillRect(sx - w / 2, sy - fs * 1.55, w, fs * 1.6); ctx.fillStyle = '#efe6cf'; ctx.fillText(f.text, sx, sy - fs * .42);
     } else {
-      ctx.font = `700 ${fs * 1.15}px ${FONT}`; ctx.lineWidth = Math.max(3, zoom); ctx.strokeStyle = '#0d141a'; ctx.strokeText(f.text, sx, sy); ctx.fillStyle = f.color; ctx.fillText(f.text, sx, sy);
+      ctx.font = `700 ${fs * 1.15}px ${FONT}`; ctx.lineWidth = Math.max(3, zoom); ctx.strokeStyle = '#0d141a';
+      const iw = f.ic ? fs * 1.3 : 0, tx = sx + iw / 2;   // 拿到的東西：圖示在字的左邊（act.js gainFloats）
+      if (f.ic) ctx.drawImage(itemIcon16(f.ic), tx - ctx.measureText(f.text).width / 2 - iw - 2, sy - iw * .9, iw, iw);
+      ctx.strokeText(f.text, tx, sy); ctx.fillStyle = f.color; ctx.fillText(f.text, tx, sy);
     }
   }
   ctx.globalAlpha = 1; ctx.font = `700 ${fs * .8}px ${FONT}`;

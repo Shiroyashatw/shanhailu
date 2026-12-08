@@ -4,6 +4,7 @@ const path = require('path');
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1280, height: 800 } });
+  await p.addInitScript(() => { window.ACT_FAST = true; });   // 跑條立刻完成（act.js）
   const errs = [];
   p.on('pageerror', e => errs.push(e.message));
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
@@ -24,8 +25,8 @@ const path = require('path');
     ok(!!findPath(null, GATE_X, TOWN[3] + 1, v.x, v.y, 20000) && !!findPath(null, GATE_X, TOWN[3] + 1, STALL[0], STALL[1] + 1, 20000), '從南門走不到');
     // 撞攤子＝找攤主
     at(10); P.x = STALL[0]; P.y = STALL[1] + 1; tryMove(0, -1);
-    ok(PANEL && PANEL.e === v && panelEl.textContent.includes('買賣（收贓物）'), '撞攤子沒找到攤主');
-    closePanel();
+    ok(HEAD && HEAD.e === v && hmEl.querySelector('[data-act="trade"]').dataset.tip.includes('買賣（收贓物）'), '撞攤子沒找到攤主');   // 頭上按鈕（act.js）
+    headClose();
     // 贓物：鎮上賣不掉，黑攤五成（渡陰關行情 × 議價 × 0.5）
     P.gold = 100; P.inv = []; P.karma = 0; addItem('salt', 3, 1); addItem('saber', 1, 1);
     const market = who('np_qian'), b0 = priceBonus(), si = () => P.inv.findIndex(i => i.id === 'salt' && i.st);

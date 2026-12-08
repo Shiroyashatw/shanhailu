@@ -6,6 +6,7 @@ const SHOT = '/tmp/v2r/'; fs.mkdirSync(SHOT, { recursive: true });
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
+  await p.addInitScript(() => { window.ACT_FAST = true; });   // 跑條立刻完成（act.js）
   const errs = [];
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
@@ -61,9 +62,9 @@ const SHOT = '/tmp/v2r/'; fs.mkdirSync(SHOT, { recursive: true });
     reset(); const a = AREAS.find(a => a[0] === '青霧藥林'); let spot = null;
     for (let rr = 0; rr < 8 && !spot; rr++) for (let dy = -rr; dy <= rr && !spot; dy++) for (let dx = -rr; dx <= rr; dx++) { const x = a[1] + dx, y = a[2] + dy; if (passable(x, y) && !campBan(x, y) && !OB[K(x, y)] && DIRS.every(([u, v]) => !OB[K(x + u, y + v)] && passable(x + u, y + v))) { spot = [x, y]; break; } }
     P.x = spot[0]; P.y = spot[1]; addItem('wood', 6); addItem('tinder', 1); ok(campLight(), '生不了火');
-    const f = S.fires[0]; firePrompt(f.x, f.y); out.fireMenu = [...panelEl.querySelectorAll('.opt')].map(e => e.textContent);
+    const f = S.fires[0]; firePrompt(f.x, f.y); out.fireMenu = [...hmEl.querySelectorAll('.opt')].map(e => e.textContent);
     ok(out.fireMenu.some(t => t.includes('烹食')) && out.fireMenu.some(t => t.includes('煉藥')), '營火選單沒有烹食、煉藥');
-    closePanel(); ok(craftStation(craftNew('yao', 'fire')).why.includes('行腳藥爐'), '營火沒藥爐也能煉');
+    headClose(); ok(craftStation(craftNew('yao', 'fire')).why.includes('行腳藥爐'), '營火沒藥爐也能煉');
     addItem('stove', 1); ok(!craftStation(craftNew('yao', 'fire')).why, '營火有藥爐還不能煉');
     addItem('meat', 1); c = craftNew('peng', 'fire'); craftFill(c, 'r_ra'); ok(craftMake(c) && countItem('ration') === 1, '營火烤不出乾糧 ' + lastLog());
     ok(!craftMethods(craftNew('peng', 'fire')).includes('zhu'), '沒行腳鍋也能煮'); addItem('pot_walk', 1); ok(craftMethods(craftNew('peng', 'fire')).includes('zhu'), '有行腳鍋不能煮');

@@ -37,7 +37,7 @@ UI.flash = (e) => FLASH.set(e.id, performance.now() + 280);
 UI.stopAuto = () => { auto = null; };
 
 /* ---------- 面板框架 ---------- */
-function openPanel(def) { PANEL = def; modal.hidden = false; held = null; auto = null; tipEl.style.display = 'none'; renderPanel(); }
+function openPanel(def) { headClose(); PANEL = def; modal.hidden = false; held = null; auto = null; tipEl.style.display = 'none'; renderPanel(); }
 function closePanel() { PANEL = null; modal.hidden = true; }
 function renderPanel() {
   if (!PANEL) return; GTIP = []; gtipHide(); const r = PANEL.render(); if (!PANEL) return;
@@ -103,7 +103,7 @@ function searchPanel(e) {
     },
     dbl() { this.on.all.call(this); },
     key(c) { return pairKey(this, c, [['h', (e.gold > 0 ? [1] : []).concat(e.inv)]]); },
-    on: { pick(a) { this.sel = ['h', +a.slice(1)]; }, all() { const t = searchDown(e); closePanel(); UI.info(HS.search, t); }, back() { downPanel(e); } } });
+    on: { pick(a) { this.sel = ['h', +a.slice(1)]; }, all() { searchDown(e); }   /* 跑條（act.js），結果寫在訊息列、身上飄拿到的東西 */, back() { downPanel(e); } } });
 }
 function containerPanel(k) {
   const c = S.cont[k], owned = c.z >= 0 && !c.free;
@@ -123,20 +123,7 @@ function containerPanel(k) {
       put(n) { const it = bagList()[this.sel[1]]; for (let m = n === 'all' ? it.n : +n; m > 0 && P.inv.includes(it); m--) putInto(k, P.inv.indexOf(it)); if (!P.inv.includes(it)) this.sel = null; } } });
 }
 UI.container = containerPanel;
-UI.lockPrompt = (kind, k, L) => {
-  openPanel({
-    render() {
-      const n = countItem('pick'), cur = kind === 'door' ? lockFor(k) : S.cont[k].lock;
-      return { title: kind === 'door' ? '上鎖的門' : '上鎖的箱子', body: `<p class="say me">鎖得很緊。這把鎖的等級是 ${cur}（最高 4）。</p><p class="note warn">撬鎖時被人看見是犯罪。失敗有可能折斷開鎖針。</p><div class="opts">${optHTML({ act: 'pick', label: '撬鎖', extra: n ? `開鎖針 ×${n} · 成功率 ${lockChance(cur)}%` : '沒有開鎖針', cls: 'crime', dis: !n })}${optHTML({ act: 'close', label: '離開' })}</div>` };
-    },
-    on: { pick() { const ok = pickLock(kind, k); if (PANEL !== this) return; if (ok) { if (kind === 'cont') containerPanel(k); else closePanel(); } } }
-  });
-};
-UI.choice = (title, text, opts) => {
-  openPanel({ render() { return { title, body: `<p class="say me">${esc(text)}</p><div class="opts">${opts.map((o, i) => optHTML({ act: 'c', arg: i, label: esc(o[0]) })).join('')}</div>` }; },
-    on: { c(i) { const f = opts[+i][1]; closePanel(); if (f) f(); } } });
-};
-UI.info = (title, text) => UI.choice(title, text, [['好']]);
+// UI.lockPrompt、UI.choice、UI.info（物件旁的小選單、說明泡泡）在 act.js
 // 盤查、緝拿、牢房、鎮衙的面板在 panel_law.js
 UI.death = () => {
   openPanel({ locked: 1,
@@ -149,36 +136,38 @@ const kv = (rows, keys) => `<div class="keys">${rows.map(([k, t]) => `${keys || 
 function helpPages() {
   const nm = (id) => BLD[BIDX[id]].n, who = (d) => DEF[d].n, inn = NPCS.find(d => d.inn).n, hh = (m) => hhmm(m);
   return [
-    ['基本操作', kv([['WASD / 方向鍵', '移動。撞上人是交談，撞上物件是使用；身邊描了黃邊的東西，撞上去就有事'], ['Shift + 方向', '直接攻擊那個方向的對象'],
-      ['滑鼠', '點地面自動走過去，點相鄰的人或物件互動，點自己撿東西；停在東西上看它能做什麼、人在做什麼；停在左上的狀態牌上看說明'],
+    ['基本操作', kv([['WASD / 方向鍵', '移動。撞人，他頭上出按鈕（數字鍵或點；再走一步換位置）；撞物件，一件事的直接做，幾件事的出小選單'],
+      ['F', '互動：對面前的人或東西；面前沒有就對身邊唯一的那個'], ['Shift + 方向', '直接攻擊那個方向的對象'],
+      ['跑條', '撬鎖、偷、採集、撿柴這類花時間的事，頭上一圈填滿才算數；中途按方向鍵或 Esc 放棄'],
+      ['滑鼠', '點地面走過去，點相鄰的人或物件互動，點自己撿東西；停在東西、按鈕、左上的狀態牌上看說明'],
       ['G', '撿起腳下的東西、採腳下的作物與藥圃'], ['空白鍵', '等一回合（2 分鐘）'], ['R', '鎮上：坐下休息一小時。鎮外：露宿（生火、睡到天亮）'],
-      ['I · C · H · L · M', '行囊 · 角色 · 這份說明 · 訊息紀錄 · 大地圖（也可以點小地圖）'], ['1–8 · Z · X', '技能欄 · 防禦 · 待機（見「戰鬥與技能欄」）'], ['F', '切換「動武」；拿弓弩時是射箭'],
-      ['滾輪 / + −', '縮放畫面'], ['面板裡', '數字鍵選選項，Esc 關閉。行囊、買賣、箱子是格子：點一格選取，雙擊或 Shift＋點直接用（買賣一個）；方向鍵移動、Enter 照做、Tab 換頁或換邊']], 1)
+      ['I · C · H · L · M', '行囊 · 角色 · 這份說明 · 訊息紀錄 · 大地圖（也可以點小地圖）'], ['1–8 · Z · X · Q', '技能欄 · 防禦 · 待機 · 切換「動武」（拿弓弩時是射箭）'],
+      ['滾輪 / + −', '縮放畫面'], ['面板裡', '數字鍵選，Esc 關。格子點一格選，雙擊或 Shift＋點直接用；方向鍵、Enter、Tab 換頁或換邊']], 1)
       + '<p class="note">技能欄上方那一行小字，會說腳下有什麼可撿、面前有什麼可撞。</p>'],
     ['生活', kv([['飽食 · 疲累', '左上狀態卡。餓了在行囊選食物按「吃」；太累要睡覺'],
       ['睡覺', `到${nm('hy_inn')}找${inn}「住一晚」（${INN.rest} 兩起），睡客房的床到天亮，生命回滿、疲累歸零。也能喝碗熱湯`],
-      ['買賣', '撞店主選「買賣」。每家店有營業時段，打烊了滑鼠移到店主或店門上看幾點開門。店只收自己那一類的貨，議價熟練與口才讓價錢好一些'],
+      ['買賣', '撞店主點頭上的「買賣」。每家店有營業時段，打烊了滑鼠移到店主或店門上看幾點開門。店只收自己那一類的貨，議價熟練與口才讓價錢好一些'],
       ['委託', `${nm('hy_board')}門口的委託榜隨時能看，揭榜與交差要在 ${hh(Q_HOURS[0])}–${hh(Q_HOURS[1])}。接下的委託列在狀態卡下面`],
       ['看病', `${nm('hy_apoth')}的店主能看診；${nm('hy_shrine')}能治療傷勢、請符`],
       ['交情', '多交談、送禮，鎮民會跟你熟起來；得罪人他會記仇'],
       ['倒下', `被打倒會被抬到${nm('hy_shrine')}，花掉一半的銀兩；身上有案就直接進牢`]])],
     ['野外', kv([['出鎮', `南門外有${MAPS.wild.areas.filter(a => a[0] !== '亂葬古窯').map(a => a[0]).join('、')}`],
-      ['採集', '閃著星星的是採集點，走近描黃邊。撞上去採（藥草 1 小時、礦 2 小時）。每處一天一次，06:00 天亮補回；季節、天候、前一天下雨會變'],
+      ['採集', '閃著星星的是採集點，走近描黃邊。撞上去直接採（藥草半小時、礦 2 小時）。每處一天一次，06:00 天亮補回；季節、天候、前一天下雨會變'],
       ['撿柴', `撞鎮外的樹撿柴（${SHL_DATA.CAMP.GATHER.h} 小時），雨雪天撿到的是濕柴`],
       ['露宿', '鎮外按 R：坐一會兒、生火（柴，有火折子就不用鑽木）、睡到天亮。撞營火可以添柴、烹食、煉藥'],
       ['寒意', '冬天、夜裡、雨雪天在野外會冷；靠營火取暖，回鎮進屋就退'],
       ['打獵', '撞獸跡追蹤（1 小時），會知道野獸往哪去；獸跡旁可以先下捕獸夾。打死野獸會自己剝下皮肉'],
       ['小心', '附近有敵人時不能採、不能撿柴、不能休息']])],
-    ['戰鬥與技能欄', kv([['撞敵人', '敵人撞上去就是攻擊；F「動武」開著時撞到誰都打'],
+    ['戰鬥與技能欄', kv([['撞敵人', '敵人撞上去就是攻擊；Q「動武」開著時撞到誰都打'],
       ['後搖', '每個動作都花時間：走一格、普攻 100，待機 60，道具 70，防禦 80。後搖越長，敵人越常出手'],
       ['頭上的記號', '敵人下一手要做什麼：白爪是普攻，黃驚嘆是蓄力、下一手必是重擊（防禦或走開讓它落空），紅驚嘆是重擊，血滴是流血（紅）、吸血（紫）、毒（綠），盾是防禦；轉圈的星星是失衡'],
       ['1–8', '技能欄：招式（熟練夠了才會）、符、藥、食物。行囊裡選東西按「放上技能欄」'],
       ['Z', '防禦：到你下次出手前受傷大減，不會流血、中毒'], ['X', '待機：調勻呼吸，疲累 −4'],
-      ['選目標', '身邊不只一個敵人時，按方向鍵或點敵人選，Esc 取消'], ['弓弩', `F 射最近的敵人，或點 ${BOW_RANGE} 格內的敵人`]])],
-    ['暗的一面', kv([['下手', '撞人選「下手…」：扒竊（每人每天一次）、威嚇、動手、下藥（要蒙汗藥）'],
+      ['選目標', '身邊不只一個敵人時，按方向鍵或點敵人選，Esc 取消'], ['弓弩', `Q 射最近的敵人，或點 ${BOW_RANGE} 格內的敵人`]])],
+    ['暗的一面', kv([['下手', '撞人點最後一顆「下手」展開第二排：扒竊（每人每天一次）、威嚇、動手、下藥（要蒙汗藥）'],
       ['撬鎖', '上鎖的門與箱子要開鎖針，鎖分 1–4 級，滑鼠移上去看等級；失手可能折斷開鎖針'],
       ['偷', '拿別人家箱櫃裡、田裡的東西都算偷'],
-      ['目擊', '醒著、看得到你的人會舉報。夜裡大家睡著、門會上鎖；關上的門擋得住視線'],
+      ['目擊', '醒著、看得到你的人頭上有眼睛（闖進別人家、展開下手、動手時才顯示）。黃「？」起疑，紅「！」看見了、會去報官，被叫來的差役也是紅「！」。夜裡大家睡著；關上的門擋得住視線'],
       ['通緝', `狀態卡上的紅標。差役照檔次盤查、要你補罰金或直接拿人；到${nm('hy_board')}可以繳罰金、自首，右下也有「向差役自首」`],
       ['鎮外', '出了鎮沒有差役管；南門到岔口那段官道還算鎮上的'],
       ['銷贓', '野徑岔口的黑攤收贓物：撞攤子找攤主。贓物 20 天後記號才淡；黑攤也能洗貨（三成，兩天後取）'],

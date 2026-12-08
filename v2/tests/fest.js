@@ -4,6 +4,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
+  await p.addInitScript(() => { window.ACT_FAST = true; });   // 跑條立刻完成（act.js）
   const errs = [];
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
@@ -50,10 +51,10 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     ok(OB[K(87, 24)] === O.FTABLE && OB[K(86, 27)] === O.FSTALL && LIGHTS.some(L => L.fest), '廣場沒擺設');
     ok(JSON.stringify(festAnchor(DEF.kid_1)) === '[0,83,25,4]' && festAnchor(DEF.np_qian) === null, '鎮民沒聚到廣場或店主離店');
     addItem('incense', 3); const inc0 = countItem('incense'), k0 = P.karma; P.x = 83; P.y = 23;
-    interactObj(87, 24); panelEl.querySelector('[data-act="c"][data-arg="0"]').click();
+    interactObj(87, 24); hmEl.querySelector('[data-act="c"][data-arg="0"]').click();
     ok(countItem('incense') === inc0 - 1 && P.karma > k0 && festSt().did.f12_offer === day(), '上供沒效果');
     out.offer = { incense: countItem('incense'), karma: P.karma };
-    interactObj(86, 27); const g0 = P.gold; panelEl.querySelector('[data-act="c"][data-arg="0"]').click();
+    interactObj(86, 27); const g0 = P.gold; hmEl.querySelector('[data-act="c"][data-arg="0"]').click();
     ok(P.gold < g0, '祭攤買不到東西'); closePanel();
     // 隔天收掉
     S.t = at(0, 16, 10); frame(); refreshHUD();

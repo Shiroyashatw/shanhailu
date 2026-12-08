@@ -6,6 +6,7 @@ const SHOT = '/tmp/v2bb'; fs.mkdirSync(SHOT, { recursive: true });
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
+  await p.addInitScript(() => { window.ACT_FAST = true; });   // 跑條立刻完成（act.js）
   const errs = [];
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
@@ -113,7 +114,7 @@ const SHOT = '/tmp/v2bb'; fs.mkdirSync(SHOT, { recursive: true });
   await p.waitForTimeout(300); await p.screenshot({ path: SHOT + '/chron.png' });
   await p.evaluate(() => { closePanel(); const liu = S.ents.find(e => e.def === 'np_liu'); P.x = liu.x - 1; P.y = liu.y; rumorPanel(liu); panelEl.querySelector('[data-act="hear"]').click(); panelEl.querySelector('[data-act="hear"]').click(); });
   await p.waitForTimeout(300); await p.screenshot({ path: SHOT + '/rumor.png' });
-  const tomb = await p.evaluate(() => { closePanel(); const g = S.npc.graves; P.x = 57; P.y = 24; P._path = null; return { n: g.length, panel: (interactObj(g[0].x, g[0].y), panelEl.textContent) }; });
+  const tomb = await p.evaluate(() => { closePanel(); const g = S.npc.graves; P.x = 57; P.y = 24; P._path = null; return { n: g.length, panel: (interactObj(g[0].x, g[0].y), onmap.textContent) }; /* 墓碑：說明泡泡（act.js） */ });
   await p.waitForTimeout(400); await p.screenshot({ path: SHOT + '/graves.png' });
   await p.evaluate(() => closePanel()); await p.waitForTimeout(300); await p.screenshot({ path: SHOT + '/graves_map.png' });
   if (!tomb.panel.includes('享年')) r.fail.push('撞墓碑沒看到生卒：' + tomb.panel);

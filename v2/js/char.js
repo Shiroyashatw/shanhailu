@@ -36,6 +36,7 @@ function gainProf(id, base, dl) {
     const pk = D.perks[st.lv];
     if (pk) { log(`${D.name} ${st.lv}：領悟「${pk}」`, 'good'); UI.float(P.x, P.y, D.name + ' ↑', '#f2b441'); attrUp(D.attr, `${ATTR[D.attr].name} +1（${P.attr[D.attr] + 1}）`); }
     else if (st.lv % 25 === 0) attrUp(D.attr, `${D.name} ${st.lv}，${ATTR[D.attr].name} +1（${P.attr[D.attr] + 1}）`);
+    if (!pk) UI.float(P.x, P.y, `${D.name} ${st.lv}`, '#8fd07f');   // 熟練升一級：頭上飄一行（V2-UA）
     else if (st.lv % 5 === 0) log(`${D.name}熟練度 ${st.lv}`, 'good');
   }
   P.attrXp[D.attr] += xp * 0.2;   // 練熟練度順便練素質（兩成）

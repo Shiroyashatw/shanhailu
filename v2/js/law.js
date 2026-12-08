@@ -120,27 +120,33 @@ function lawCrime(kind, o, ws) {
   if (victim && victimTag(victim) === 'guard') cid = cid === 'assault' ? 'hurt_officer' : cid === 'kill_innocent' ? 'kill_officer' : cid;
   for (const e of S.ents) if (!e.dead && e.st === 's' && e.k === 'npc' && mdist(e, P) <= 4) { e.st = 'n'; e.awake = S.t + 120; }
   UI.stopAuto();
-  if (!cid || jurHere() !== 'wang') return true;   // 鎮外沒有管轄：善惡照算，不記通緝
+  if (!cid || jurHere() !== 'wang') { for (const w of ws) markOn(w, 'warn'); return true; }   // 鎮外沒有管轄：善惡照算，不記通緝（看見的人頭上照樣紅「！」）
   const violent = kind === 'assault' || kind === 'kill_innocent' || kind === 'rob';
   // 打傷、殺死差役：差役在場必辦（舊版 CHARGES 的 guard 標記）
   if (CHARGE[cid].guard || s.resist) { if (cid === 'hurt_officer') s.resist = 1; addW(cid, victim); S.stats.caught++; return true; }
   const guard = ws.find(x => DEF[x.def].guard);
   if (guard) {   // 差役親眼看見：當場上前盤查，罪等盤查時再定
-    UI.emote(guard, '!'); log(`${eName(guard)}：「${pick(GENERIC.guardChase)}」`, 'npc');
+    const gl = pick(GENERIC.guardChase); UI.emote(guard, gl); log(`${eName(guard)}看見了！${eName(guard)}：「${gl}」`, 'npc');   // 頭上紅「！」跟著他找你（act.js actMarks 看 _law）
+    for (const w of ws) if (w !== guard) markOn(w, 'sus');
     s.pend = { t: S.t, c: (s.pend ? s.pend.c : []).concat([{ id: cid, dw: o.dw || chargeDW(cid, victim) }]) }; S.stats.caught++;
     return true;
   }
   let shout = null;
   for (const w of ws) {
     if (w === o.victim || o.sure || w._saw === S.t || rnd() < reportP(w) * favorCover()) { shout = shout || w; continue; }   // 苦主一定喊；_saw 是 spotted 擲中的，已含報官率（hand.js）；恩人檔鎮民替你掩護（favor.js）
-    if (temperKey(DEF[w.def]) === 'timid' || violent) { if (w.st === 'n') { w.st = 'f'; w.anger = 25; } UI.emote(w, '!'); }
-    else { UI.emote(w, '…'); log(`${eName(w)}別過頭去，裝作沒看見。`); }
+    // 看見了卻不喊的：黃「？」起疑
+    markOn(w, 'sus', 3200);
+    if (temperKey(DEF[w.def]) === 'timid' || violent) { if (w.st === 'n') { w.st = 'f'; w.anger = 25; } }
+    else log(`${eName(w)}別過頭去，裝作沒看見。`);
   }
   if (!shout) { log(LAWS.notDetected); return true; }
-  UI.emote(shout, '!'); if (!o.sure) log(`${eName(shout)}：「${kind === 'kill_innocent' ? pick(GENERIC.murder) : kind === 'rob' ? '搶劫啊！' : violent ? '打人啦！快來人啊！' : pick(GENERIC.thief)}」`, 'npc');
+  const g = nearestGuard(P.x, P.y), cry = kind === 'kill_innocent' ? pick(GENERIC.murder) : kind === 'rob' ? '搶劫啊！' : violent ? '打人啦！快來人啊！' : pick(GENERIC.thief);
+  // 喊人的：紅「！」一路帶著（_rep），往差役那邊跑；差役被叫來時頭上也是紅「！」（act.js actMarks 看 _call）
+  shout._rep = S.t + 120; shout._repTo = g ? [g.x, g.y] : null;
+  if (!o.sure) { UI.emote(shout, cry); log(`${eName(shout)}看見了！${eName(shout)}：「${cry}」`, 'npc'); }
   if (!o.sure && shout.st === 'n' && !DEF[shout.def].brave) { shout.st = 'f'; shout.anger = 25; }
   addW(cid, victim, o.dw); S.stats.caught++;   // o.dw：認出原主的持贓照原罪算（trade.js）
-  const g = nearestGuard(P.x, P.y); if (g) { g._call = [P.x, P.y]; g._callT = S.t + 120; }
+  if (g) { g._call = [P.x, P.y]; g._callT = S.t + 120; log(`${eName(shout)}跑去報官，${eName(g)}往這邊來了。`, 'bad'); }
   return true;
 }
 

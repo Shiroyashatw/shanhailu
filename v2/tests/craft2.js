@@ -6,6 +6,7 @@ const SHOT = '/tmp/v2v/'; fs.mkdirSync(SHOT, { recursive: true });
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
+  await p.addInitScript(() => { window.ACT_FAST = true; });   // 跑條立刻完成（act.js）
   const errs = [];
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
@@ -22,9 +23,9 @@ const SHOT = '/tmp/v2v/'; fs.mkdirSync(SHOT, { recursive: true });
 
     // 1. 畫定魄符：符案（香案）借 2 兩，扣黃紙、朱砂、夜交藤、墨，一爐 2 張；第一次畫是悟出符譜
     reset(); P.x = ALT[0]; P.y = ALT[1] + 1;
-    interactObj(ALT[0], ALT[1]); out.altar = [...panelEl.querySelectorAll('.opt')].map(e => e.textContent);
+    interactObj(ALT[0], ALT[1]); out.altar = [...hmEl.querySelectorAll('.opt')].map(e => e.textContent);   // 物件旁的小選單（act.js）
     ok(out.altar.some(t => t.includes('畫符')) && out.altar.some(t => t.includes('祈禱')), '香案沒有畫符、祈禱 ' + out.altar);
-    closePanel();
+    headClose();
     const mats = { huangzhi: 1, zhusha: 2, ye_vine: 1, ink: 1 }; for (const k in mats) addItem(k, mats[k]);
     let c = craftNew('fu', 'hy_shrine'); craftFill(c, 'r_dingpo');
     const pl = craftPlan(c); ok(!pl.why.length && pl.out === 'fu_dingpo' && pl.n === 2 && pl.fee === 2, '定魄符的預覽不對 ' + JSON.stringify({ why: pl.why, out: pl.out, n: pl.n }));
@@ -55,7 +56,7 @@ const SHOT = '/tmp/v2v/'; fs.mkdirSync(SHOT, { recursive: true });
     // 3. 硝皮：鞣皮桶，獸皮 ×3 → 熟皮，1 小時，不收錢（舊版）；皮匠不在不能硝
     reset(); P.x = VAT[0] - 1; P.y = VAT[1]; addItem('hide', 4); gd('pijiang').rank = 1;   // V2-Y：鞣皮桶、皮架要皮匠行皮匠
     const pj = S.ents.find(e => e.k === 'npc' && DEF[e.def].shop === 'hy_leather'); pj.x = 77; pj.y = 36; pj.st = 'n'; pj._path = null;
-    interactObj(VAT[0], VAT[1]); out.tanMenu = panelEl.textContent; ok(out.tanMenu.includes('硝皮'), '鞣皮桶沒有硝皮選單'); closePanel();
+    interactObj(VAT[0], VAT[1]); out.tanMenu = hmEl.textContent; ok(out.tanMenu.includes('硝皮'), '鞣皮桶沒有硝皮選單'); headClose();
     const g3 = P.gold, t3 = S.t;
     ok(craftTan() && countItem('hide') === 1 && countItem('leather_t') === 1 && S.t - t3 === 60 && P.gold === g3 && P.prof.zhipi.xp + P.prof.zhipi.lv > 0, '硝皮結果不對 ' + lastLog());
     ok(!craftTan() && countItem('hide') === 1, '獸皮不夠也能硝');
@@ -100,7 +101,7 @@ const SHOT = '/tmp/v2v/'; fs.mkdirSync(SHOT, { recursive: true });
     reset(); addItem('trap', 1); trapLay(P.inv.findIndex(i => i.id === 'trap')); ok(!S.traps || !S.traps.length, '鎮裡也能下夾子');
     // 獸跡選單有「先下夾」
     reset(); const L = LAIRS[0]; P.x = L.tr[0]; P.y = L.tr[1] + 1; addItem('trap', 1); trackPrompt(L.tr[0], L.tr[1]);
-    ok(panelEl.textContent.includes('先在獸跡旁下捕獸夾'), '獸跡選單沒有下夾子'); closePanel();
+    ok(hmEl.textContent.includes('先在獸跡旁下捕獸夾'), '獸跡選單沒有下夾子'); headClose();
 
     // 7. 撒敵：斷腸散（毒 5 息）、軟筋散（失衡 2 手）；照方子煉得出來；技能欄能用
     reset(); const apo = find(O.TABLE, BIDX.hy_apoth); P.x = apo[0]; P.y = apo[1] + 1;
