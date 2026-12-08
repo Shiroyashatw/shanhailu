@@ -59,11 +59,12 @@ function loadState(o) { try { if (typeof o === 'string') o = JSON.parse(o); if (
   return true; } catch (e) { return false; } }
 
 /* ---------- 背包 ---------- */
-// q：品級（items.js）。同一種東西，贓不贓、品級不同就分開疊；q 低於材料的基本品級時當基本品級
+// q：品級（items.js）。同一種東西，贓的種類（st：1 或記號，black.js MARKS）、品級不同就分開疊；q 低於材料的基本品級時當基本品級
+// sd：記號記上的日子（black.js 放滿天數會淡掉）；併進舊的那疊時從新算
 function addItem(id, n, st, q) {
   if (id === 'gold') { P.gold += n; return; }
-  q = gradeOf({ id, q }); const f = P.inv.find(i => i.id === id && !!i.st === !!st && gradeOf(i) === q); if (f) { f.n += n; return; }
-  const it = { id, n }; if (st) it.st = 1; if (q !== 'white') it.q = q; P.inv.push(it);
+  st = st || 0; q = gradeOf({ id, q }); const f = P.inv.find(i => i.id === id && (i.st || 0) === st && gradeOf(i) === q); if (f) { f.n += n; if (st) f.sd = day(); return; }
+  const it = { id, n }; if (st) { it.st = st; it.sd = day(); } if (q !== 'white') it.q = q; P.inv.push(it);
 }
 // q 省略＝不分品級
 function countItem(id, q) { let c = 0; for (const i of P.inv) if (i.id === id && (!q || gradeOf(i) === q)) c += i.n; return c; }
@@ -210,7 +211,7 @@ function killEnt(e, by) {
   e.dead = 1; e.deadT = S.t; e.hp = 0; const mine = by === P || (by && by.follow), wasFollow = e.follow; e.follow = 0; e.mercUntil = 0;
   const mark = e.k === 'npc' && mine ? 1 : 0;
   if (mine) for (const f of KILL_HOOKS) f(e);
-  for (const it of e.inv) S.gitems.push({ x: e.x, y: e.y, id: it.id, n: it.n, z: -1, st: mark, q: it.q });
+  for (const it of e.inv) S.gitems.push({ x: e.x, y: e.y, id: it.id, n: it.n, z: -1, st: it.st || mark, q: it.q });
   if (e.gold > 0) S.gitems.push({ x: e.x, y: e.y, id: 'gold', n: e.gold, z: -1 });
   e.inv = []; e.gold = 0;
   const k = K(e.x, e.y); if (OB[k] === O.DOOR && S.doors[k]) S.doors[k].o = 0;
@@ -236,9 +237,10 @@ function playerDie(cause) { P.hp = 0; S.over = { cause, wanted: P.wanted, day: d
 function calmTown() { for (const e of S.ents) { if (e.k !== 'mon' && (e.st === 'h' || e.st === 'f')) { e.st = 'n'; e.anger = 0; } e._path = null; } }
 function confiscate() {
   let n = 0; const c = S.cont[EVID_KEY];
-  for (let i = P.inv.length - 1; i >= 0; i--) { const it = P.inv[i]; if (it.st) { n += it.n; const f = c.items.find(x => x.id === it.id && x.st && gradeOf(x) === gradeOf(it)); if (f) f.n += it.n; else c.items.push({ id: it.id, n: it.n, st: 1, q: it.q }); P.inv.splice(i, 1); } }
+  const qx = cargo().qx;   // 違禁品超量時全部沒收（舊版 confiscate、seizeContra；black.js）
+  for (let i = P.inv.length - 1; i >= 0; i--) { const it = P.inv[i]; if (it.st || (qx && CONTRA.includes(it.id))) { n += it.n; const f = c.items.find(x => x.id === it.id && (x.st || 0) === (it.st || 0) && gradeOf(x) === gradeOf(it)); if (f) f.n += it.n; else c.items.push(Object.assign({ id: it.id, n: it.n }, it.st && { st: it.st }, it.q && { q: it.q })); P.inv.splice(i, 1); } }
   fixEq();
-  if (n) log(`差役沒收了你身上的 ${n} 件贓物，鎖進了鎮衙的證物箱。`, 'bad');
+  if (n) log(`差役沒收了你身上的 ${n} 件${qx ? '贓物與違禁品' : '贓物'}，鎖進了鎮衙的證物箱。`, 'bad');
 }
 function revive() {
   if (!onWild()) gotoMap('wild', TEMPLE_POS[0], TEMPLE_POS[1]);   // 在地城裡倒下：抬回鎮上
@@ -315,7 +317,7 @@ function pickup() {
   const here = S.gitems.filter(g => g.x === P.x && g.y === P.y); let did = harvestAt(K(P.x, P.y)), val = 0;
   if (here.length) {
     const names = [];
-    for (const g of here) { const owned = g.z >= 0; if (owned) val += itemValue(g) * g.n; addItem(g.id, g.n, (owned || g.st) && g.id !== 'gold' ? 1 : 0, g.q); names.push(g.id === 'gold' ? `銀子 ${g.n} 兩` : `${itemName(g)}${g.n > 1 ? ' ×' + g.n : ''}`); }
+    for (const g of here) { const owned = g.z >= 0; if (owned) val += itemValue(g) * g.n; addItem(g.id, g.n, g.id === 'gold' ? 0 : g.st || (owned ? 1 : 0), g.q); names.push(g.id === 'gold' ? `銀子 ${g.n} 兩` : `${itemName(g)}${g.n > 1 ? ' ×' + g.n : ''}`); }
     S.gitems = S.gitems.filter(g => !(g.x === P.x && g.y === P.y));
     log(`你撿起了${names.join('、')}。`, val ? 'crime' : '');
     if (val) { S.stats.stolen += val; if (!crime('steal', { value: val, seenBy: spotted() })) { gainProf('tou', 2 + Math.min(5, val / 30 | 0)); log('沒有人注意到。'); } }
@@ -325,7 +327,7 @@ function pickup() {
 }
 function takeFrom(k, i) {
   const c = S.cont[k], it = c.items[i]; if (!it) return; const owned = c.z >= 0 && !c.free, val = itemValue(it) * it.n;
-  c.items.splice(i, 1); addItem(it.id, it.n, (owned || it.st) && it.id !== 'gold' ? 1 : 0, it.q);
+  c.items.splice(i, 1); addItem(it.id, it.n, it.id === 'gold' ? 0 : it.st || (owned ? 1 : 0), it.q);
   const nm = it.id === 'gold' ? `銀子 ${it.n} 兩` : itemName(it) + (it.n > 1 ? ' ×' + it.n : '');
   if (owned) {
     S.stats.stolen += val; if (c.holy) log('你把手伸進了奉獻箱。良心隱隱作痛。', 'crime');
@@ -335,7 +337,7 @@ function takeFrom(k, i) {
   } else log(`你拿走了${nm}。`);
   endTurn();
 }
-function putInto(k, idx) { const c = S.cont[k], it = P.inv[idx]; if (!it || ITEMS[it.id].t === 'quest') return; const f = c.items.find(x => x.id === it.id && !!x.st === !!it.st && gradeOf(x) === gradeOf(it)); if (f) f.n += 1; else c.items.push(Object.assign({ id: it.id, n: 1 }, it.st && { st: 1 }, it.q && { q: it.q })); removeItem(idx, 1); UI.refresh(); }
+function putInto(k, idx) { const c = S.cont[k], it = P.inv[idx]; if (!it || ITEMS[it.id].t === 'quest') return; const f = c.items.find(x => x.id === it.id && (x.st || 0) === (it.st || 0) && gradeOf(x) === gradeOf(it)); if (f) f.n += 1; else c.items.push(Object.assign({ id: it.id, n: 1 }, it.st && { st: it.st }, it.q && { q: it.q })); removeItem(idx, 1); UI.refresh(); }
 function useBed(k) {
   const room = k === K(ROOM_BED[0], ROOM_BED[1]);
   if (room && P.room > S.t) { sleepUntilMorning(); return; }
@@ -426,7 +428,7 @@ function passTime(mins, o) {
     S.t += 2; tickPlayer(o);
     const es = S.ents; for (let j = 0; j < es.length; j++) { const e = es[j]; if (!e.dead) { if (e.k === 'mon') foeTicks(e, tk); else npcTurn(e); } if (S.over) break; }
     beatTicks(tk);
-    folkTick(); lawTick();
+    folkTick(); lawTick(); blackTick();   // 記號淡掉、城門查驗、路上的行商、貨郎（black.js）
     if (S.t % 1440 === 360) dawn();
     if (S.t % 60 === 0) beastHour();
     if (S.t % 1440 === 1260 && !o.safe && onWild()) log('夜幕降臨，家家戶戶鎖上了門。', 'sys');
@@ -483,6 +485,7 @@ function npcTurn(e) {
     stepTo(e, P.x, P.y); return;
   }
   if (e.st === 'f' && !away) { if (--e.anger <= 0 || mdist(e, P) > 13) { e.st = 'n'; return; } fleeStep(e); if (rnd() < .12) UI.emote(e, pick(GENERIC.scared)); return; }
+  if (d.road) return roadTurn(e);   // 路上的行商與護衛（black.js）
   const h = hour();
   if (d.sleep && inHours(h, d.sleep) && !(e.awake > S.t)) {
     const b = d.bed || d.pos;

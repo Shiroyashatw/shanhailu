@@ -72,7 +72,7 @@ function interactPanel(e, line) {
         const npc = e.k === 'npc', mh = countItem('r_mh');
         if (npc) add('steal', '扒竊', e.stoleDay === stealDay() ? HS.done : `得手 ${stealChance(e)}%${asleep ? '・睡著了' : ''}`, 'crime');
         else if (d.hen && e.inv.length) add('steal', '摸走雞蛋', '', 'crime');
-        if (npc && !asleep) add('threat', HS.threat, `${HS.threatNote}・成功率 ${Math.round(threatP() * 100)}%`, 'crime');
+        if (npc && !asleep && !d.road) add('threat', HS.threat, `${HS.threatNote}・成功率 ${Math.round(threatP() * 100)}%`, 'crime');
         add('attack', this.atk ? '確定要動手？再按一次' : HS.fight, HS.fightNote, 'danger');
         if (npc) o.push({ act: 'drug', label: HS.drug, extra: mh ? `${HS.drugNote}・成功率 ${Math.round(drugP(e) * 100)}%` : HS.drugNone, cls: 'crime', dis: !mh });
         add('back', HS.leave);
@@ -83,6 +83,8 @@ function interactPanel(e, line) {
           add('talk', '交談');
           if (d.shop) { const sh = d.shop, open = isOpen(sh); add('trade', SHOPS[sh].fence ? '買賣（收贓物）' : '買賣', open ? '營業中' : `<span class="shut">${closedTag(sh)}</span>`); }
           if (d.shop === 'hy_apoth') add('diag', '看診', sickDiagNote());   // sick.js
+          if (d.shop === 'heitan_0') add('wash', '洗貨', `洗掉記號・貨值三成・${WASH.days} 天後取`, 'crime');   // black.js
+          if (d.road === 'trader') add('toll', '要買路錢', escortOf(e) && guardUp(escortOf(e)) ? '護衛在旁・會動手' : `劫道・成功率 ${Math.round(threatP() * 100)}%`, 'crime');
           if (d.inn) { add('rumor', '打聽傳聞', '請一輪酒'); add('room', '住一晚', lodgeCost(INN.rest) + ' 兩'); add('soup', '喝碗熱湯', `${INN.soup} 兩・飽食 +${SHL_DATA.TIME.SOUP.food}`); }
           if (d.priest) { add('fu', '請符', '符・畫符的料'); add('heal', '治療傷勢', '40 兩'); add('donate', '奉獻', '100 兩・善行'); }
           if (ZHU_TEACH[e.def]) add('zhu', '學祝', ZHU_TEACH[e.def].map(id => SP[id].name).join('・'));   // magic.js
@@ -107,7 +109,7 @@ function interactPanel(e, line) {
       soup() { innSoup(e); this.line = lastLog(); }, diag() { sickDiag(e); this.line = lastLog(); },
       heal() { priestHeal(e); this.line = lastLog(); }, donate() { donate(e); this.line = lastLog(); },
       hire() { hireMerc(e); this.line = lastLog(); }, alms() { alms(e); this.line = lastLog(); }, song() { song(e); this.line = lastLog(); },
-      gift() { giftPanel(e); }, fu() { fuShopPanel(e); }, zhu() { zhuTeachPanel(e); }, guild() { guildPanel(e); }, law() { lawPanel(e); }, steal() { stealPanel(e); },
+      gift() { giftPanel(e); }, wash() { washPanel(e); }, toll() { this.line = roadToll(e); }, fu() { fuShopPanel(e); }, zhu() { zhuTeachPanel(e); }, guild() { guildPanel(e); }, law() { lawPanel(e); }, steal() { stealPanel(e); },
       wake() { wakeUp(e); this.line = lastLog(); },
       pet() { e.aff = Math.min(100, e.aff + 1); UI.emote(e, '♥'); this.line = d.hen ? '母雞蓬起羽毛，咯了一聲。' : pick(d.lines); },
       dismiss() { e.follow = 0; e.mercUntil = 0; this.line = d.merc ? '「行。錢我可不退。」' : `${d.n}歪著頭看了你一眼，慢慢走開了。`; refreshHUD(); },
@@ -123,7 +125,7 @@ UI.interact = (e) => interactPanel(e);
 /* ---------- 交易 ---------- */
 function tradeRow(it, act, arg, price, cls, mine) {
   const I = ITEMS[it.id], eq = mine && eqOn(P.inv.indexOf(it));   // panel_char.js
-  return `<button class="it${cls}${qCls(it)}" type="button" data-act="${act}" data-arg="${arg}"><img src="${itemIconURL(it.id)}" alt=""><span>${I.n}${it.st ? '<span class="st">贓物</span>' : ''}${eq ? '<span class="eq">已裝備</span>' : ''}</span><span class="q">${it.n > 1 ? '×' + it.n : ''}</span>${price}</button>`;
+  return `<button class="it${cls}${qCls(it)}" type="button" data-act="${act}" data-arg="${arg}"><img src="${itemIconURL(it.id)}" alt=""><span>${I.n}${it.st ? `<span class="st">${markName(it)}</span>` : ''}${eq ? '<span class="eq">已裝備</span>' : ''}</span><span class="q">${it.n > 1 ? '×' + it.n : ''}</span>${price}</button>`;
 }
 const pct = (x) => { const v = Math.round(x * 100); return v < 0 ? '−' + -v + '%' : v > 0 ? '+' + v + '%' : '±0%'; };
 function tradePanel(e) {
@@ -135,7 +137,7 @@ function tradePanel(e) {
       const left = st.map((s, i) => { const p = buyPrice(e, s.id); return tradeRow(s, 'pick', 'b' + i, `<span class="p${p > P.gold ? ' no' : ''}">${p} 兩${seasonTag(s.id)}</span>`, cls('b', i)); }).join('') || '<div class="empty">賣完了，明天再來。</div>';
       const right = P.inv.map((it, i) => { if (ITEMS[it.id].t === 'quest') return ''; const p = sellPrice(e, it); return tradeRow(it, 'pick', 's' + i, p ? `<span class="p">${p} 兩${seasonTag(it.id)}</span>` : `<span class="p off">${rejectWord(sh, it)}</span>`, cls('s', i, !p), 1); }).join('') || '<div class="empty">你沒有可以賣的東西。</div>';
       // 說明條：選中那一列的效果、重量和買賣鈕；第二行是議價折扣或剛才不成的理由
-      const b = priceBonus(), fm = favorPrice(e), foot = this.msg ? `<p class="note bad">${esc(this.msg)}</p>` : `<p class="note">議價 ${profLv('yi')}・口才 ${attrVal('kou')}：買價 ${pct(1 / b - 1)}、賣價 ${pct(b - 1)}${fm !== 1 ? `；${TOWN_NAME}當你是${favorCallWord()}：買價 ${pct(fm - 1)}` : ''}${SHOPS[sh].fence ? stallNote() : ''}</p>`;
+      const b = priceBonus(), fm = favorPrice(e), foot = this.msg ? `<p class="note bad">${esc(this.msg)}</p>` : `<p class="note">議價 ${profLv('yi')}・口才 ${attrVal('kou')}：買價 ${pct(1 / b - 1)}、賣價 ${pct(b - 1)}${fm !== 1 ? `；${TOWN_NAME}當你是${favorCallWord()}：買價 ${pct(fm - 1)}` : ''}${SHOPS[sh].fence ? stallNote(sh) : ''}</p>`;
       let head = '<div class="nm"><small style="margin:0">點一列看說明；Enter 買賣一件。</small></div><div></div>';
       const it = sel && (sel[0] === 'b' ? st[sel[1]] : P.inv[sel[1]]);
       if (it) {

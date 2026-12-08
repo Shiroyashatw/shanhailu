@@ -22,8 +22,8 @@ const lawOpts = (o) => `<div class="opts">${o.map(([arg, label, extra, cls, dis]
 UI.arrest = (g) => {
   openPanel({ locked: 1,
     render() {
-      const mode = lawSt().mode, n = P.inv.filter(i => i.st).reduce((a, i) => a + i.n, 0);
-      const note = mode === 'fine' ? '補了罰金，今天差役不再為這張懸賞令攔你；身上有贓物還是要搜。' : n ? `接受搜查或被拿下時，身上的 ${n} 件贓物會被沒收，鎖進鎮衙的證物箱。` : '';
+      const mode = lawSt().mode, n = P.inv.filter(i => i.st).reduce((a, i) => a + i.n, 0) + (cargo().qx ? cargo().q : 0);
+      const note = mode === 'fine' ? '補了罰金，今天差役不再為這張懸賞令攔你；身上有贓物還是要搜。' : n ? `接受搜查或被拿下時，身上的 ${n} 件${cargo().qx ? '贓物與違禁品（鹽鐵超過 16 件）' : '贓物'}會被沒收，鎖進鎮衙的證物箱。` : '';
       return { title: meetTitle(mode), cls: 'law', body: `${whoHTML(g)}<p class="say">${esc(meetText(mode))}</p>${lawStats()}${note ? `<p class="note warn">${note}</p>` : ''}${lawOpts(meetOpts(mode))}` };
     },
     on: { c(a) { closePanel(); lawChoose(a, g); } } });

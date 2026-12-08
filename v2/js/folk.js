@@ -38,6 +38,7 @@ function folkBag(d, sl) {
 }
 // 重算這個人身上的東西（扣掉今天被拿走的）。送給他的東西、他賺到的錢換時段就不算了
 function refreshBag(e) {
+  if (DEF[e.def].road) return;   // 路上的行商帶的是天星的貨，不照職業換（black.js）
   const sl = folkSlot(S.t), wd = Math.floor(sl / 4), b = folkBag(DEF[e.def], sl);
   if (!e.took || e.took.d !== wd) e.took = { d: wd, it: {}, g: 0 };
   e.gold = Math.max(0, b.gold - e.took.g);

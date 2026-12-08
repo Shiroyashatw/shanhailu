@@ -45,7 +45,7 @@ function invPanel() {
         const it = P.inv[si], I = itemOf(it), src = D.ITEMS[it.id] || D.BASES[it.id] || I, q = gradeOf(it);
         const cat = (I.wtype ? D.WTYPE_NAMES[I.wtype] : D.SLOT_NAMES[I.slot] || TYPE_NAME[I.t]) + (I.ac ? '・' + PROF[I.ac === 'light' ? 'qing' : 'zhong'].name : '') + (I.two ? '・雙手' : '');
         const fx = [itemInfo(I)].concat(I.req ? Object.keys(I.req).map(a => `需要${ATTR[a].name} ${I.req[a]}`) : []).filter(Boolean).join(' · ');
-        det = `<div class="dt-h${qCls(it)}"><img src="${itemIconURL(it.id)}" alt=""><b>${I.n}</b><small>${gradeName(q)}・${cat}${it.st ? '・<span class="st">贓物</span>' : ''}</small></div><p class="note">${fx}</p>${src.desc ? `<p class="desc">「${esc(src.desc)}」</p>` : ''}<div class="acts">${itemActs(it).map(([a, n]) => optHTML({ act: a, label: n })).join('')}</div>`;
+        det = `<div class="dt-h${qCls(it)}"><img src="${itemIconURL(it.id)}" alt=""><b>${I.n}</b><small>${gradeName(q)}・${cat}${it.st ? `・<span class="st">${markName(it)}・${Math.max(1, MARK_FADE - (day() - (it.sd ?? day())))} 天後淡掉</span>` : ''}</small></div><p class="note">${fx}</p>${src.desc ? `<p class="desc">「${esc(src.desc)}」</p>` : ''}<div class="acts">${itemActs(it).map(([a, n]) => optHTML({ act: a, label: n })).join('')}</div>`;
       }
       return { title: `行囊<small>銀兩 ${P.gold}</small>`, cls: 'wide', body: `<div class="inv">
 <div class="inv-me"><div class="doll"><img class="por" src="${selfPortraitURL()}" alt="你的樣子">${doll}</div>

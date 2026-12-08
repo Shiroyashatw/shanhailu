@@ -14,7 +14,7 @@ const path = require('path');
     newGame(); closePanel(); S.t = 1440 + 10 * 60; folkTick();
     const npcs = S.ents.filter(e => e.k === 'npc' && !DEF[e.def].guard && DEF[e.def].job !== 'kid');
     // 野外一角，四下無人：把玩家和對象搬過去
-    const lone = (e) => { P.x = 20; P.y = 58; e.x = 21; e.y = 58; e.st = 'n'; e._path = null; };
+    const lone = (e) => { P.x = 20; P.y = 58; e.x = 21; e.y = 58; e.st = 'n'; e._path = null; S.ents = S.ents.filter(x => !x.road && !/^ped_/.test(x.def || '')); };   // 場地在行商的路線上：路過的行商、貨郎先請走
     const keep = () => { P.sat = 100; P.fat = 0; P.hp = maxHp(); };
 
     // 1. 同一人一天扒第二次會被擋

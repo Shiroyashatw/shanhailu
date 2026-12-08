@@ -9,7 +9,7 @@ const INN = { rest: 8, soup: 3 };   // 舊版 innCost：歇一夜 8 兩、熱湯
 const shopOf = (e) => (e && e.k === 'npc' ? DEF[e.def].shop : null);
 function restock() {
   S.cash = {};
-  for (const id in SHOPS) { S.shops[id] = SHOPS[id].stock.filter(r => shelfOk(id, r[0])).map(([i, n]) => ({ id: i, n })); S.cash[id] = SHOP_CASH[id]; }   // 季節貨架（fest.js）
+  for (const id in SHOPS) { S.shops[id] = SHOPS[id].daily ? SHOPS[id].daily() : SHOPS[id].stock.filter(r => shelfOk(id, r[0])).map(([i, n]) => ({ id: i, n })); S.cash[id] = SHOP_CASH[id]; }   // 季節貨架（fest.js）；貨郎的貨每天照地點擲（black.js）
 }
 const shopCash = (sh) => { if (!S.cash) S.cash = {}; if (S.cash[sh] == null) S.cash[sh] = SHOP_CASH[sh]; return S.cash[sh]; };
 
@@ -24,7 +24,7 @@ function buyPrice(e, id) { return Math.max(1, Math.round(listPrice(shopOf(e), id
 function buysMult(sh, it) {
   const sp = SHOPS[sh], b = sp.buys, t = ITEMS[it.id].t;
   if (!b || t === 'quest' || t === 'gold' || (it.st && !sp.fence)) return 0;
-  if (sp.fence) return stallBuys(it);   // 黑攤只收贓物、本地貨與兩樣藥（stall.js）
+  if (sp.fence) return stallBuys(it, sh);   // 黑攤、暗買主、貨郎各收各的（stall.js）
   if (b === 'all') return 1;
   if (SHL_DATA.BASES[it.id]) return b.includes('eq') ? 1 : 0;
   return b.includes(SHL_DATA.ITEM_CLASS[it.id]) ? 1.15 : 0;
@@ -71,7 +71,12 @@ function sell(e, idx, n) {
   const sh = shopOf(e), it = P.inv[idx]; if (!it) return '';
   const p = sellPrice(e, it);
   // 舊版 black.js beforeSell：灰窯鎮的店拒收贓物，四分之一的機會有人去報官（持贓）
-  if (!p && it.st && !SHOPS[sh].fence && rnd() < INFORMER) { log(HS.informer, 'bad'); crime('stolen', { value: itemValue(it), seenBy: [e], sure: 1 }); }   // sure：已經擲過報官，店主照常做生意
+  const mk = !p && it.st && !SHOPS[sh].fence && (MARKS[it.st] || MARKS[1]);
+  if (mk && mk.by.includes(sh)) {   // 舊版：原主的店認出記號＝持贓，照原罪算通緝
+    log(`${DEF[e.def].n}一眼認出了封記：「這是我們的貨！」`, 'bad');
+    crime('stolen', { value: itemValue(it), seenBy: [e], sure: 1, dw: Math.max(CHARGE.stolen.wang, CHARGE[mk.c].wang) }); return `${DEF[e.def].n}：「你在這兒等著，我去叫差爺。」`;
+  }
+  if (mk && rnd() < INFORMER) { log(HS.informer, 'bad'); crime('stolen', { value: itemValue(it), seenBy: [e], sure: 1 }); }   // sure：已經擲過報官，店主照常做生意
   if (!p) return it.st && !SHOPS[sh].fence ? `${DEF[e.def].n}：「這東西來路不明吧？我不收。」` : `${SHOPS[sh].n}不收${ITEMS[it.id].n}。`;
   const lk = stallLeft(sh, it, p), k = Math.min(n || 1, it.n, Math.floor(shopCash(sh) / p), lk);
   if (k <= 0) return lk <= 0 ? fill(SHL_DATA.WILD.STR.capFull, { name: DEF[e.def].n }) : `${DEF[e.def].n}：「櫃上的銀子不夠了，明天再來吧。」`;

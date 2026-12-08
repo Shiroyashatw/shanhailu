@@ -11,7 +11,7 @@ const BOUNTY = (w) => Math.round((w * w) / 10);
 // 第二版自有的罪：舊版 DEEDS／CHARGES 沒有，數字是第二版定的（善惡照偷竊級；撬鎖照偷竊、擅闖照妨礙的通緝值；奉獻箱算偷竊）
 const DEED = Object.assign({}, LAW.DEEDS, {
   lock: { cls: 'evil', base: 2, charge: 'lock' }, tres: { cls: 'evil', base: 1, charge: 'tres' },
-  animal: { cls: 'evil', base: 2 }, holy: { cls: 'evil', base: 4, charge: 'steal' }, drug_spiked: { cls: 'evil', base: 4, charge: 'assault' },
+  animal: { cls: 'evil', base: 2 }, holy: { cls: 'evil', base: 4, charge: 'steal' }, drug_spiked: { cls: 'evil', base: 6 },   // 下藥被發現：舊版 black_data.js 中惡 6，不另記罪
   donate: { cls: 'good_mid', base: 1.5 }
 });
 const CHARGE = Object.assign({}, LAW.CHARGES, { lock: { wang: 6 }, tres: { wang: 5 } });
@@ -30,7 +30,7 @@ const kTier = (k) => { for (const [id, lo] of LAW.K_TIERS) if (k >= lo) return i
 const K_ORDER = ['xiong', 'bad', 'normal', 'good', 'yi'];
 function karmaName(k) { return LAWS.karma[kTier(k)]; }
 const tierName = () => LAWS.tier[P.wanted || 0];
-const jurHere = () => (inTown(P.x, P.y) ? 'wang' : 'none');
+const jurHere = () => (inTown(P.x, P.y) || onGuandao(P.x, P.y) ? 'wang' : 'none');   // 南門到岔口的官道也歸王法（black.js）
 const hasStolen = () => P.inv.some(i => i.st);
 
 /* ---------- 善惡（舊版 setK、tFactor、goodCap、act 的善惡部分） ---------- */
@@ -127,7 +127,7 @@ function lawCrime(kind, o, ws) {
   const guard = ws.find(x => DEF[x.def].guard);
   if (guard) {   // 差役親眼看見：當場上前盤查，罪等盤查時再定
     UI.emote(guard, '!'); log(`${eName(guard)}：「${pick(GENERIC.guardChase)}」`, 'npc');
-    s.pend = { t: S.t, c: (s.pend ? s.pend.c : []).concat([{ id: cid, dw: chargeDW(cid, victim) }]) }; S.stats.caught++;
+    s.pend = { t: S.t, c: (s.pend ? s.pend.c : []).concat([{ id: cid, dw: o.dw || chargeDW(cid, victim) }]) }; S.stats.caught++;
     return true;
   }
   let shout = null;
@@ -139,7 +139,7 @@ function lawCrime(kind, o, ws) {
   if (!shout) { log(LAWS.notDetected); return true; }
   UI.emote(shout, '!'); if (!o.sure) log(`${eName(shout)}：「${kind === 'kill_innocent' ? pick(GENERIC.murder) : kind === 'rob' ? '搶劫啊！' : violent ? '打人啦！快來人啊！' : pick(GENERIC.thief)}」`, 'npc');
   if (!o.sure && shout.st === 'n' && !DEF[shout.def].brave) { shout.st = 'f'; shout.anger = 25; }
-  addW(cid, victim); S.stats.caught++;
+  addW(cid, victim, o.dw); S.stats.caught++;   // o.dw：認出原主的持贓照原罪算（trade.js）
   const g = nearestGuard(P.x, P.y); if (g) { g._call = [P.x, P.y]; g._callT = S.t + 120; }
   return true;
 }
@@ -152,7 +152,7 @@ const atGate = (e) => isGate(DEF[e.def]) && Math.abs(e.x - DEF[e.def].pos[0]) + 
 const sees = (e) => mdist(e, P) <= 8 && los(e.x, e.y, P.x, P.y);
 function guardMode(e) {
   const s = lawSt(), t = P.wanted || 0;
-  if (s.pend) return 'check';
+  if (s.pend || (s.insp && S.t - s.insp < 60)) return 'check';   // insp：城門查驗擲中了（black.js）
   if (t >= 3) return 'arrest';
   if (S.t < s.pass) return null;
   if (t === 2) return 'fine';
@@ -197,7 +197,12 @@ const fineOf = () => Math.round(LAW.GATE_FINE * BOUNTY(lawSt().w));
 // 改照 law_data.js 城門的比例：1.5 × 罰金，罰金＝這幾條罪讓鎮衙消案多收的錢（PAYOFF × 賞金的增加）
 const checkBribe = () => { const w = lawSt().w, dw = checkInfo().dw; return Math.ceil(LAW.CHECK.bribe * Math.max(1, Math.round(LAW.PAYOFF * (BOUNTY(w + dw) - BOUNTY(w))))); };
 // 這次盤查會成立的罪：差役親眼看見的，或身上的贓物（持贓）
-function checkCharges() { const s = lawSt(); return s.pend ? s.pend.c : hasStolen() ? [{ id: 'stolen', dw: CHARGE.stolen.wang }] : []; }
+function checkCharges() {
+  const s = lawSt(); if (s.pend) return s.pend.c;
+  const c = hasStolen() ? [{ id: 'stolen', dw: CHARGE.stolen.wang }] : [], qx = cargo().qx;
+  if (qx) c.push({ id: 'smuggle', dw: Math.min(30, 12 + 0.5 * qx) });   // 走私：舊版 law_data.js 的 min(30, 12 + 0.5·超量)
+  return c;
+}
 function checkInfo() {
   const s = lawSt(), c = checkCharges(), dw = c.reduce((a, x) => a + x.dw, 0);
   return { c, dw, felony: s.felony || c.some(x => (CHARGE[x.id] || {}).felony) };
@@ -227,9 +232,10 @@ function meetText(mode) {
 }
 const meetTitle = (mode) => lawSt().gate && mode !== 'surr' ? fill(LAWS.gate.title, { town: TOWN_NAME }) : mode === 'surr' ? LAWS.gate.surrender : mode === 'check' ? LAWS.check.title : '緝拿';
 // 盤查結束：放行一天（補了罰金、說服或塞了錢之後，這一天差役不再為同一件事攔你）
-function letGo(msg, cls) { const s = lawSt(); s.pend = null; s.pass = S.t + 1440; S.arrest = null; s.mode = null; if (msg) log(msg, cls); }
+function letGo(msg, cls) { const s = lawSt(); s.pend = null; s.insp = 0; s.pass = S.t + 1440; S.arrest = null; s.mode = null; if (msg) log(msg, cls); }
 function accept() {
-  const s = lawSt(), k = checkInfo(); confiscate(); s.pend = null;
+  const s = lawSt(), k = checkInfo(); confiscate(); s.pend = null; s.insp = 0;
+  if (k.c.some(c => c.id === 'smuggle')) lawDeed('smuggle', true);   // 舊版：走私被查到才算善惡
   k.c.forEach(c => addW(c.id, null, c.dw));
   if (k.felony) { log(LAWS.check.accepted, 'bad'); return lawArrest({}); }
   letGo(LAWS.check.accepted, 'bad');
@@ -269,7 +275,7 @@ function lawChoose(act, g) {
       if (rnd() < fleeP()) {
         if (mode === 'check') { confiscate(); addW('refuse', null, k.felony ? LAW.CHARGES.refuse.wang + LAW.CHECK.felonyFlee : undefined); log(C.fled, 'bad'); }
         else log(G.fled, 'good');
-        s.pend = null; s.mode = null; g._lost = S.t + 30; g.st = 'n';
+        s.pend = null; s.insp = 0; s.mode = null; g._lost = S.t + 30; g.st = 'n';
         break;
       }
       log(mode === 'check' ? C.fleeFail : G.fleeFail, 'bad');

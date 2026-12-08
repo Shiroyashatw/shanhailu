@@ -58,7 +58,7 @@ modal.addEventListener('pointerdown', (ev) => { if (ev.target === modal && PANEL
 const optHTML = (o) => `<button class="opt ${o.cls || ''}" type="button" data-act="${o.act}"${o.arg !== undefined ? ` data-arg="${o.arg}"` : ''}${o.dis ? ' disabled' : ''}><span>${o.label}</span>${o.extra ? `<em>${o.extra}</em>` : ''}</button>`;
 function itemRow(it, right, act, arg, extra) {
   const I = ITEMS[it.id];
-  return `<button class="it${qCls(it)}" type="button" data-act="${act}" data-arg="${arg}"><img src="${itemIconURL(it.id)}" alt=""><span>${I.n}${it.st ? '<span class="st">贓物</span>' : ''}${extra || ''}</span><span class="q">${it.n > 1 ? '×' + it.n : ''}</span><span class="p">${right || ''}</span></button>`;
+  return `<button class="it${qCls(it)}" type="button" data-act="${act}" data-arg="${arg}"><img src="${itemIconURL(it.id)}" alt=""><span>${I.n}${it.st ? `<span class="st">${markName(it)}</span>` : ''}${extra || ''}</span><span class="q">${it.n > 1 ? '×' + it.n : ''}</span><span class="p">${right || ''}</span></button>`;
 }
 // whoHTML、interactPanel、tradePanel、giftPanel 在 panel_talk.js
 function itemInfo(I) { const a = []; if (I.dmg) a.push('傷害 ' + I.dmg.join('–')); if (I.armor) a.push('護甲 +' + I.armor); if (I.cap) a.push('負重 +' + I.cap); if (I.warm) a.push('禦寒 +' + I.warm); if (I.sat) a.push('飽食 +' + I.sat); if (I.heal) a.push('生命 +' + I.heal); if (I.fat) a.push('疲累 ' + (I.fat > 0 ? '+' : '') + I.fat); if (I.buff) a.push('行竊更不易被發現'); if (I.v) a.push('價值 ' + I.v); return a.join(' · '); }
@@ -146,8 +146,12 @@ function helpPages() {
       ['偷', '拿別人家箱櫃裡、田裡的東西都算偷'],
       ['目擊', '醒著、看得到你的人會舉報。夜裡大家睡著、門會上鎖；關上的門擋得住視線'],
       ['通緝', `狀態卡上的紅標。差役照檔次盤查、要你補罰金或直接拿人；到${nm('hy_board')}可以繳罰金、自首，右下也有「向差役自首」`],
-      ['鎮外', '出了鎮沒有差役管'],
-      ['銷贓', '野徑岔口的黑攤收贓物：撞攤子找攤主']])],
+      ['鎮外', '出了鎮沒有差役管；南門到岔口那段官道還算鎮上的'],
+      ['銷贓', '野徑岔口的黑攤收贓物：撞攤子找攤主。贓物 20 天後記號才淡；黑攤也能洗貨（三成，兩天後取）'],
+      ['違禁', '粗鹽、生鐵合計超過 16 件算違禁；帶著贓物或違禁從南門進鎮可能被查，查到沒收、記走私'],
+      ['劫道', '天星行商每天三趟走南門、岔口到獸徑南口；撞上去「要買路錢」，有護衛要先打倒或迷倒護衛，行商會丟下貨擔'],
+      ['暗買主', '在黑攤成交兩次後，攤主會告訴你夜裡棚戶窄巷有人收貨，價錢比黑攤好'],
+      ['貨郎', '野外地點偶爾有挑擔的貨郎（白天、天氣不壞時），誰的生意都做、不報官，只是貴']])],
     ['古窯', kv([['進去', '亂葬古窯在鎮外，走上大窯的窯口'],
       ['照明', `裡頭漆黑，沒光只看得見身邊一格。提燈與燈油（${nm('hy_market')}有賣）或柴＋火折子做的火把，在行囊裡選「點燈」「點火把」`],
       ['每天換', '06:00 換一座，同一天進去路一樣；打過的不回來'],

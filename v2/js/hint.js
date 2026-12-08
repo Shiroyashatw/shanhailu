@@ -67,6 +67,9 @@ function doingOf(e) {
   if (e.st === 'f') return '驚慌逃跑';
   if (e.k !== 'npc') return '';
   const d = DEF[e.def], h = hour();
+  if (d.road) return d.road === 'guard' ? '護著貨車趕路' : e.dropped ? '貨被劫了' : escortOf(e) ? '帶著護衛趕路' : '一個人趕路';   // black.js
+  if (d.ped) return '擺擔子 · 誰的生意都做，不報官';
+  if (d.shop === 'dark_0') return '在暗處等人 · 收贓';
   if (d.sleep && inHours(h, d.sleep) && !(e.awake > S.t)) return '回家睡覺的路上';
   if (e.hurt >= day()) return '在家養傷';
   if (d.shop && !isOpen(d.shop)) return closedTag(d.shop);

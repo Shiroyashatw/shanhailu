@@ -75,7 +75,7 @@ function stealAttempt(e, idx) {
   const it = idx < 0 ? null : e.inv[idx], sleeping = e.st === 's', val = it ? ITEMS[it.id].v * it.n : e.gold; let res;
   if (rnd() * 100 < stealChance(e)) {
     let what;
-    if (it) { e.inv.splice(idx, 1); addItem(it.id, it.n, 1); noteTake(e, it.id, it.n); what = ITEMS[it.id].n + (it.n > 1 ? ' ×' + it.n : ''); }
+    if (it) { e.inv.splice(idx, 1); addItem(it.id, it.n, it.st || 1); noteTake(e, it.id, it.n); what = ITEMS[it.id].n + (it.n > 1 ? ' ×' + it.n : ''); }
     else { e.gold = 0; P.gold += val; noteTake(e, 'gold', val); what = `一個錢袋（${val} 兩）`; }
     S.stats.stolen += val; gainProf('tou', 5, 20); log(tx(HS.stole, { what }), 'crime');
     // 他本人沒察覺，所以不傳 victim（crime 會把醒著的受害人算成目擊者）；沒人看見也照樣叫，DEED_HOOKS 才聽得到
@@ -103,7 +103,7 @@ function stealAttempt(e, idx) {
 /* ---------- 威嚇、下藥 ---------- */
 function rob(e) {   // 舊版 loot：錢財，三成機率再一件；第二版拿的是他身上真的錢與背包的一列
   const n = e.gold; e.gold = 0; P.gold += n; noteTake(e, 'gold', n); let item = '', val = n;
-  if (e.inv.length && rnd() < HAND.ROB_ITEM) { const it = e.inv.shift(); addItem(it.id, it.n, 1); noteTake(e, it.id, it.n); val += ITEMS[it.id].v * it.n; item = tx(HS.item, { what: ITEMS[it.id].n + (it.n > 1 ? ' ×' + it.n : '') }); }
+  if (e.inv.length && rnd() < HAND.ROB_ITEM) { const it = e.inv.shift(); addItem(it.id, it.n, it.st || 1); noteTake(e, it.id, it.n); val += ITEMS[it.id].v * it.n; item = tx(HS.item, { what: ITEMS[it.id].n + (it.n > 1 ? ' ×' + it.n : '') }); }
   e.hurt = day() + HAND.HURT_DAYS; S.stats.stolen += val;
   return { n, item, val };
 }
@@ -139,7 +139,7 @@ function knockDown(e, how, knew) {
 function searchDown(e) {
   const g = { n: e.gold, items: e.inv.slice() };
   P.gold += e.gold; noteTake(e, 'gold', e.gold); e.gold = 0;
-  for (const it of g.items) { addItem(it.id, it.n, 1); noteTake(e, it.id, it.n); }
+  for (const it of g.items) { addItem(it.id, it.n, it.st || 1); noteTake(e, it.id, it.n); }
   e.inv = [];
   const val = g.n + g.items.reduce((s, it) => s + ITEMS[it.id].v * it.n, 0), what = g.items.map((it) => ITEMS[it.id].n + (it.n > 1 ? ' ×' + it.n : '')).join('、');
   S.stats.stolen += val;
