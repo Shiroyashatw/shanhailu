@@ -1,7 +1,8 @@
 'use strict';
 /* V2-EA 從軍（破曉軍團）：協勇→兵卒→伍長→什長、軍餉、兩餐、營房、制式裝備、請假、一期三十日、退伍銀；點卯、五種軍令、擅離與逃兵、禁閉；守線。
  * 數字照舊版 js/mil_data.js MIL（第二版沒載那支檔，這裡照抄要用的）、js/game.js 校場與傷兵帳的價錢（操練 15、破陣 30、治傷 6、清侵蝕 15、通鋪 4）。
- * 存檔：S.mil（見 MIL_BLANK；舊存檔缺的欄位補預設）。日子照「軍日」算：每天 06:00 換（點卯在 06:00–08:00）。 */
+ * 存檔：S.mil（見 MIL_BLANK；舊存檔缺的欄位補預設）。日子照「軍日」算：每天 06:00 換（點卯在 06:00–08:00）。
+ * V2-FD 兩支軍：rank＝破曉的階、wr＝白虎軍的階；正式兵只能在一邊（svc＋f：'dawn'｜'wl'，舊存檔沒有 f 當破曉）。軍餉、當值、期滿、擅離、逃兵兩軍共用這一套；白虎軍的事在 mil_bh.js。 */
 const MIL = {
   TERM: 30, DUTY_EVERY: 3, DUTY_MISS: 2, AWOL_DAYS: 3, PAY_EVERY: 10, PAY: [0, 20, 30, 45], DISCHARGE: [0, 30, 45, 70], LOST_EQ: 20,
   MEAL: { hours: [8, 18], food: 35, meat: 10 }, BUNK_HP: 30, LEAVE: { days: 5, n: [0, 1, 1, 2] },
@@ -10,7 +11,7 @@ const MIL = {
   NIGHT: { hours: 4, p: 0.25, foe: 'bandit' }, TAG_H: 1, PATROL_RISK: 0.7, ROB_P: 0.25,
   OP_REP: { patrol: 1, night: 1, convoy: 2, clear: 2, tag: 1 }, DESERT_W: 30,
   DRILL: { cost: 15, h: 4, fat: 20, xp: 30, rep: 0.5 }, POZHEN: { cost: 30, rep: 10, h: 4, fat: 15 }, HEAL: 6, CLEANSE: 15, BUNK: 4,
-  RANKS: ['協勇', '兵卒', '伍長', '什長'], DISC: [1, 0.9, 0.85, 0.8], GRADE: ['無評', '下評', '中評', '上評']
+  RANKS: ['協勇', '兵卒', '伍長', '什長'], WRANKS: ['民伕', '營兵', '伍長', '什長'], DISC: [1, 0.9, 0.85, 0.8], GRADE: ['無評', '下評', '中評', '上評']
 };
 const MIL_OPS = {
   patrol: ['巡官道', '官道上三處巡點插著褪色的白旗：走過去，一處一處換上破曉的紅旗，回軍令牌交差。巡過的那天官道上劫道少些。'],
@@ -20,16 +21,21 @@ const MIL_OPS = {
   clear: ['清窟', '下古窯，把一層的東西清乾淨，回來交差。伍長以上才派。']
 };
 const MIL_BLANK = () => ({ rank: -1, svc: 0, since: 0, termStart: 0, terms: 0, tn: 0, due: 0, missed: 0, awol: null, payNext: 0, owed: 0, fine: 0,
-  leave: { used: 0, from: 0, to: 0 }, gear: {}, ban: 0, md: null, roll: {}, turned: {}, circ: 0, orders: 0, top: 0, tide3: 0, ord: null, patrolled: 0, line: null, lineFor: 0, meal: '' });
-function milS() { const X = S.mil || (S.mil = {}); if (!X._v) { const b = MIL_BLANK(); for (const k in b) if (!(k in X)) X[k] = b[k]; X._v = 1; } return X; }
+  leave: { used: 0, from: 0, to: 0 }, gear: {}, ban: 0, md: null, roll: {}, turned: {}, circ: 0, orders: 0, top: 0, tide3: 0, ord: null, patrolled: 0, line: null, lineFor: 0, meal: '',
+  f: 'dawn', wr: -1, wban: 0, wdes: 0, worders: 0, wtop: 0, wtax: 0, wseason: 0, skims: 0, skimmed: 0, wo: null, sh: null, cw: null, brigP: 0 });
+function milS() { const X = S.mil || (S.mil = {}); if (X._v !== 2) { const b = MIL_BLANK(); for (const k in b) if (!(k in X)) X[k] = b[k]; X._v = 2; } return X; }
 const mDay = () => Math.floor((S.t - 360) / 1440) + 1;   // 軍日：06:00 換
-const milIn = () => { const X = S && S.mil; return !!(X && X.svc && X.rank >= 1); };   // 在役（兵卒以上、簽了約）
-const milRank = () => (S && S.mil ? S.mil.rank : -1);
-const milRankName = (r) => MIL.RANKS[r === undefined ? milRank() : r] || '';
+const milF = () => (S && S.mil && S.mil.svc ? S.mil.f || 'dawn' : null);   // 在役的是哪一軍
+const MIL_ARMY = { dawn: '破曉軍團', wl: '白虎軍' };
+const milRank = () => { const X = S && S.mil; return !X ? -1 : X.svc && X.f === 'wl' ? X.wr : X.rank; };   // 在役那一軍的階；不在役是破曉的階
+const milIn = () => { const X = S && S.mil; return !!(X && X.svc && milRank() >= 1); };   // 在役（兵卒／營兵以上、簽了約）
+const dawnIn = () => milIn() && milF() === 'dawn';
+const milRankName = (r, f) => MIL[(f || milF() || 'dawn') === 'wl' ? 'WRANKS' : 'RANKS'][r === undefined ? milRank() : r] || '';
 const onLeave = (d) => { const X = milS(); d = d === undefined ? mDay() : d; return milIn() && X.leave.to >= d && X.leave.from <= d; };
 const isDuty = (d) => { const X = milS(); return milIn() && !X.due && d > X.since && (d - X.since) % MIL.DUTY_EVERY === 0 && !onLeave(d); };
 function nextDuty() { let d = mDay(); for (let i = 0; i < 12; i++, d++) if (isDuty(d)) return d; return null; }
-const baiName = () => DEF.px_bai.n;
+const baiName = () => (milF() === 'wl' ? DEF.np_ding.n : DEF.px_bai.n);
+const armyName = () => MIL_ARMY[milF() || 'dawn'];
 Object.assign(CHARGE, { mil_desert: { wang: MIL.DESERT_W } }); CHARGE_N.mil_desert = '逃兵';
 MARKS.jun = { n: '軍物', by: ['px_quarter'], c: 'steal' };
 ITEMS.mil_tag = { n: '弟兄的軍牌', t: 'quest', v: 0, w: 0, ic: ITEMS.dogtag ? ITEMS.dogtag.ic : 'dogtag' };
@@ -59,24 +65,25 @@ function milNewDay(d) {
     if (X.due) { /* 期滿還沒辦退伍或續役：不發餉 */ }
     else if (X.awol !== null) log('擅離中，這一旬沒有軍餉。', 'bad');
     else if (X.fine > 0) { X.fine--; log('這一旬的軍餉被罰掉了。', 'bad'); }
+    else if (milF() === 'wl') { const n = MIL.PAY[X.wr]; P.gold += n; log(`白虎軍的軍餉 ${n} 兩，守關老卒數到你手上。`, 'good'); }   // 白虎軍沒有自己的軍需帳：直接發
     else { const n = MIL.PAY[X.rank]; X.owed += n; log(`這一旬的軍餉 ${n} 兩記在軍需帳上了，找${DEF.np_suanpan.n}領。`, 'good'); }
   }
-  if (!X.due && d - X.termStart >= MIL.TERM) { X.due = 1; X.terms++; X.tn++; log(`破曉軍團這一期服滿了（第 ${X.terms} 期）。回營找${baiName()}辦退伍或續役。`, 'good'); }
-  if (isDuty(d)) log('今天是當值日：06:00–08:00 回破曉營校場點卯，再交一件軍令。', 'bad');
+  if (!X.due && d - X.termStart >= MIL.TERM) { X.due = 1; X.terms++; X.tn++; log(`${armyName()}這一期服滿了（第 ${X.terms} 期）。回${milF() === 'wl' ? '關樓' : '營'}找${baiName()}辦退伍或續役。`, 'good'); if (typeof bhTermEnd === 'function') bhTermEnd(X); }
+  if (isDuty(d)) log(milF() === 'wl' ? '今天是當值日：06:00–08:00 到渡陰關關樓前點卯，再交一件白虎軍令。' : '今天是當值日：06:00–08:00 回破曉營校場點卯，再交一件軍令。', 'bad');
 }
 function missDuty(why) {
   const X = milS(); X.missed++;
   log(`${why}（連續 ${X.missed} 次）。`, 'bad');
-  if (X.missed >= MIL.DUTY_MISS && X.awol === null) { X.awol = mDay(); log(`連續 ${X.missed} 次沒當值，破曉軍團記你擅離。${MIL.AWOL_DAYS} 日內不回營就是逃兵。`, 'bad'); facBanner('擅離：三日內不回營，就是逃兵'); }
+  if (X.missed >= MIL.DUTY_MISS && X.awol === null) { X.awol = mDay(); log(`連續 ${X.missed} 次沒當值，${armyName()}記你擅離。${MIL.AWOL_DAYS} 日內不回${milF() === 'wl' ? '關樓' : '營'}就是逃兵。`, 'bad'); facBanner(`擅離：三日內不回${milF() === 'wl' ? '關樓' : '營'}，就是逃兵`); }
 }
 // 逃兵：通緝、制式裝備成了軍物（贓）、不准再入伍
 function milDesert() {
-  const X = milS();
-  for (const id in X.gear) { let n = X.gear[id]; for (const it of P.inv) { if (n <= 0) break; if (it.id !== id || it.st) continue; if (it.n <= n) { it.st = 'jun'; it.sd = day(); n -= it.n; } else { it.n -= n; P.inv.push(Object.assign({ id, n, st: 'jun', sd: day() }, it.q && { q: it.q })); n = 0; } } }
-  Object.assign(X, { gear: {}, ban: 1, deserter: 1, svc: 0, awol: null, missed: 0, ord: null, line: null, due: 0 });
-  cartGone(); milMapSync();
+  const X = milS(), wl = milF() === 'wl', mk = wl ? 'guan' : 'jun';
+  for (const id in X.gear) { let n = X.gear[id]; for (const it of P.inv) { if (n <= 0) break; if (it.id !== id || it.st) continue; if (it.n <= n) { it.st = mk; it.sd = day(); n -= it.n; } else { it.n -= n; P.inv.push(Object.assign({ id, n, st: mk, sd: day() }, it.q && { q: it.q })); n = 0; } } }
+  Object.assign(X, { gear: {}, svc: 0, awol: null, missed: 0, ord: null, line: null, due: 0, wo: null, sh: null }, wl ? { wban: 1, wdes: 1 } : { ban: 1, deserter: 1 });
+  cartGone(); milMapSync(); if (typeof bhGone === 'function') bhGone();
   addW('mil_desert', null, MIL.DESERT_W);
-  log('你成了破曉軍團的逃兵。軍規把你掛上通緝；制式裝備成了贓品（破曉的軍物）。', 'bad'); facBanner('逃兵');
+  log(wl ? '你成了白虎軍的逃兵。王法把你掛上通緝；制式裝備成了贓品（官物）。白虎軍不再收你。' : '你成了破曉軍團的逃兵。軍規把你掛上通緝；制式裝備成了贓品（破曉的軍物）。', 'bad'); facBanner('逃兵');
   UI.refresh();
 }
 
@@ -94,7 +101,7 @@ const GEAR_NO = '制式裝備不能賣、不能丟（退伍時要繳回）。';
 { const s0 = sell; sell = function (e, idx, n) { const sp = gearSpare(P.inv[idx]); if (sp <= 0) return GEAR_NO; return s0(e, idx, Math.min(n || 1, sp)); }; }
 { const d0 = dropItem; dropItem = function (idx) { if (gearSpare(P.inv[idx]) < (P.inv[idx] || {}).n) return log(GEAR_NO, 'bad'); d0(idx); }; }
 { const p0 = putInto; putInto = function (k, idx) { if (gearSpare(P.inv[idx]) <= 0) return log(GEAR_NO, 'bad'); p0(k, idx); }; }
-PRICE_MULTS.push((e) => (shopOf(e) === 'px_quarter' && milIn() ? MIL.DISC[milRank()] : 1));
+PRICE_MULTS.push((e) => (shopOf(e) === 'px_quarter' && dawnIn() ? MIL.DISC[milRank()] : 1));
 
 /* ---------- 入伍、升階、請假、退伍、續役、換兵器 ---------- */
 const termsHave = () => milS().terms;
@@ -102,9 +109,11 @@ const termsHave = () => milS().terms;
 function gateWhy(r) {
   const X = milS(), rep = repOf('dawn');
   if (X.ban) return '破曉軍團不收逃兵。';
+  if (X.wdes && K_ORDER.indexOf(kTier(P.karma)) < 3) return '白虎軍的逃兵，破曉要善名以上才收';
   if (r === 0) return '';
+  if (X.svc && milF() === 'wl') return '已經是白虎軍的正式兵（正式兵只能在一邊）';
   if (r === 1) { if (X.rank >= 1) return ''; return rep < 10 ? `破曉聲望要 10（現在 ${Math.floor(rep)}）` : K_ORDER.indexOf(kTier(P.karma)) < 2 ? '善惡要平常以上' : X.orders < 1 ? '要先做過一件軍令' : ''; }
-  if (!milIn() || X.awol !== null) return '要在役（入伍、沒擅離）才能升';
+  if (!dawnIn() || X.awol !== null) return '要在役（入伍、沒擅離）才能升';
   const need = [0, 0, [25, 1, 'top', '守線拿過一次上評'], [45, 2, 'tide3', '守住過一次獸潮全三波']][r];
   return rep < need[0] ? `破曉聲望要 ${need[0]}（現在 ${Math.floor(rep)}）` : termsHave() < need[1] ? `要服滿 ${need[1]} 期（現在 ${termsHave()} 期）` : !X[need[2]] ? need[3] : '';
 }
@@ -112,7 +121,7 @@ function milJoin() { const X = milS(); if (gateWhy(0)) return log(gateWhy(0), 'b
 function milEnlist() {
   const X = milS(), why = gateWhy(1); if (why) return log(why + '。', 'bad');
   const d = mDay(), r = Math.max(1, X.rank);
-  Object.assign(X, { rank: r, svc: 1, since: d, termStart: d, due: 0, tn: 0, missed: 0, awol: null, payNext: d + MIL.PAY_EVERY, fine: 0, leave: { used: 0, from: 0, to: 0 }, roll: {}, turned: {}, circ: 0 });
+  Object.assign(X, { rank: r, svc: 1, f: 'dawn', since: d, termStart: d, due: 0, tn: 0, missed: 0, awol: null, payNext: d + MIL.PAY_EVERY, fine: 0, leave: { used: 0, from: 0, to: 0 }, roll: {}, turned: {}, circ: 0 });
   const g = milIssue(gearFor(r));
   log(`在破曉軍團簽了一期（${MIL.TERM} 日）：成為${milRankName(r)}。領了制式裝備：${g}。每 ${MIL.DUTY_EVERY} 日當值一次。`, 'good'); facBanner(`入伍・破曉軍團${milRankName(r)}`);
   UI.refresh();
@@ -123,20 +132,20 @@ function milPromote() {
   if (r === 3) log(`另發${milIssue(MIL.GEAR[3])}。`, 'good');
   UI.refresh();
 }
-function milLeaveWhy() { const X = milS(); return !milIn() ? '不在役' : X.awol !== null ? '擅離中' : X.due ? '期滿了，先辦退伍或續役' : X.leave.used >= MIL.LEAVE.n[X.rank] ? '這一期不能再請假' : ''; }
+function milLeaveWhy() { const X = milS(); return !milIn() ? '不在役' : X.awol !== null ? '擅離中' : X.due ? '期滿了，先辦退伍或續役' : X.leave.used >= MIL.LEAVE.n[milRank()] ? '這一期不能再請假' : ''; }
 function milLeave() { const X = milS(), w = milLeaveWhy(); if (w) return log(w + '。', 'bad'); const d = mDay(); X.leave = { used: X.leave.used + 1, from: d, to: d + MIL.LEAVE.days - 1 }; log(`請假到第 ${X.leave.to} 日。假裡不當值。`); }
 function milUnleave() { const X = milS(); X.leave.to = mDay() - 1; log('銷假回營。'); }
 function milDischarge() {
   const X = milS(); if (!X.due) return;
-  const pay = MIL.DISCHARGE[X.rank] * X.tn; let lost = 0;
+  const pay = MIL.DISCHARGE[milRank()] * X.tn; let lost = 0;
   for (const id in X.gear) { const n = X.gear[id], has = Math.min(n, cleanCount(id)); X.gear[id] = 0; takeItems(id, has); lost += n - has; }
   if (lost) { const p = Math.min(P.gold, lost * MIL.LOST_EQ); P.gold -= p; log(`少繳了 ${lost} 件制式裝備，賠 ${p} 兩。`, 'bad'); }
-  Object.assign(X, { gear: {}, svc: 0, due: 0, tn: 0, ord: null, line: null }); P.gold += pay; cartGone(); milMapSync();
+  Object.assign(X, { gear: {}, svc: 0, due: 0, tn: 0, ord: X.ord && milF() === 'dawn' ? null : X.ord, line: null, wo: null, sh: null }); P.gold += pay; cartGone(); milMapSync(); if (typeof bhGone === 'function') bhGone();
   log(`退伍：領退伍銀 ${pay} 兩，繳回制式裝備。階級與聲望保留，再入伍不用重考。`, 'good'); UI.refresh();
 }
 function milRenew() { const X = milS(); X.due = 0; X.termStart = mDay(); X.leave.used = 0; log(`續役一期：第 ${X.terms + 1} 期開始。`, 'good'); }
 function milSwap() {
-  const X = milS(), from = MIL.SWAP.find(id => X.gear[id]); if (!from || X.rank < 2) return;
+  const X = milS(), from = MIL.SWAP.find(id => X.gear[id]); if (!from || milRank() < 2) return;
   const to = MIL.SWAP[(MIL.SWAP.indexOf(from) + 1) % MIL.SWAP.length], worn = P.eq.main === from;
   if (!cleanCount(from)) return log(`身上沒有發的${ITEMS[from].n}。`, 'bad');
   takeItems(from, 1); delete X.gear[from]; addItem(to, 1); X.gear[to] = 1; if (worn) equip(to);
@@ -148,12 +157,13 @@ function milReturn() {
   log(`${baiName()}瞪著你：「還知道回來？」——罰餉一旬，禁閉一日。`, 'bad');
   milBrig();
 }
-function milBrig() {
+function milBrig(wlArg) {
   if (mapId() !== 'guandao') return;
-  headClose(); closePanel(); P.x = CAMP_CELL[0]; P.y = CAMP_CELL[1]; P._path = null; UI.stopAuto();
-  say(P, '……'); log('你被推進營房邊的木籠，門上落了鎖。', 'bad');
+  const wl = wlArg === undefined ? milF() === 'wl' : wlArg, cell = wl ? DY_JAIL : CAMP_CELL;
+  headClose(); closePanel(); P.x = cell[0]; P.y = cell[1]; P._path = null; UI.stopAuto();
+  say(P, '……'); log(wl ? '你被推進守關營房的牢房，門上落了鎖。' : '你被推進營房邊的木籠，門上落了鎖。', 'bad');
   P._away = 1; passTime(MIL.BRIG_H * 60, { safe: 1 }); P._away = 0; if (S.over) return;
-  P.sat = Math.max(P.sat, 40); const out = [[70, 25], [70, 24], [71, 25], [71, 24]].find(([x, y]) => passable(x, y) && !entAt(x, y)) || [70, 24];
+  P.sat = Math.max(P.sat, 40); const out = (wl ? [[18, 27], [17, 27], [19, 27], [18, 28]] : [[70, 25], [70, 24], [71, 25], [71, 24]]).find(([x, y]) => passable(x, y) && !entAt(x, y)) || (wl ? [18, 27] : [70, 24]);
   P.x = out[0]; P.y = out[1]; unstick(); log('禁閉一日。籠門開了。', 'bad'); UI.refresh();
 }
 
@@ -161,7 +171,7 @@ function milBrig() {
 const mealOpen = () => MIL.MEAL.hours.includes(hour());
 function milMeal() {
   const X = milS(), key = mDay() + ':' + hour();
-  if (!milIn()) return log(`${DEF.px_cook.n}：「在役的兵才有飯吃。」`, 'npc');
+  if (!dawnIn()) return log(`${DEF.px_cook.n}：「在役的兵才有飯吃。」`, 'npc');
   if (!mealOpen()) return log(`${DEF.px_cook.n}：「08:00、18:00 開飯，鍋還沒掀。」`, 'npc');
   if (X.meal === key) return log(`${DEF.px_cook.n}：「領過了！後面還有人排著。」`, 'npc');
   const cook = S.ents.find(e => e.def === 'px_cook' && !e.dead);
@@ -174,7 +184,7 @@ function milMeal() {
   });
 }
 // 通鋪：睡到 06:00，疲累清零、生命 +30。在役、或破曉聲望 5 以上免費，否則 4 兩
-const bunkCost = () => (milIn() || repOf('dawn') >= 5 ? 0 : MIL.BUNK);
+const bunkCost = () => (dawnIn() || repOf('dawn') >= 5 ? 0 : MIL.BUNK);
 function milBunk(at) {
   if (milS().awol !== null) return log('擅離中，先回營銷假。', 'bad');
   const c = bunkCost(); if (P.gold < c) return log('銀兩不足。', 'bad');
@@ -230,7 +240,7 @@ function milPay() { const X = milS(), n = X.owed; if (!n) return; X.owed = 0; P.
 
 /* ---------- 點卯：當值日 06:00–08:00 站上隊列的空位 ---------- */
 const rollOpen = () => { const h = hour(); return h >= 6 && h < 8; };
-function rollWhy() { const X = milS(); return !milIn() ? '' : X.roll[mDay()] ? '' : !rollOpen() ? '' : X.awol !== null ? '' : 'go'; }
+function rollWhy() { const X = milS(); return !dawnIn() ? '' : X.roll[mDay()] ? '' : !rollOpen() ? '' : X.awol !== null ? '' : 'go'; }
 function milRoll() {
   const X = milS(), bai = S.ents.find(e => e.def === 'px_bai' && !e.dead), md = mDay();
   const line = MIL_NPCS.filter(d => CAMP_FORM.some(([x, y]) => d.pos[0] === x && d.pos[1] === y)).map(d => S.ents.find(e => e.def === d.id && !e.dead)).filter(e => e && CAMP_FORM.some(([x, y]) => e.x === x && e.y === y));
@@ -249,7 +259,7 @@ function milRoll() {
 function milStepped() {
   if (!S || S.over || S.arrest || ACT || PANEL || mapId() !== 'guandao') return;
   const X = milS();
-  if (milIn() && X.awol !== null && inCamp(P.x, P.y) && X.rank >= 1) return milReturn();
+  if (dawnIn() && X.awol !== null && inCamp(P.x, P.y)) return milReturn();
   if (P.x === CAMP_SLOT[0] && P.y === CAMP_SLOT[1] && rollWhy()) return milRoll();
   const o = X.ord; if (o && o.op === 'night' && !o.done && !o.fight) { const t = CAMP_TOWERS[o.post]; if (P.x === t[2] && P.y === t[1]) return nightWatch(o); }
 }
@@ -282,7 +292,7 @@ function ordHandIn() {
   ordDone(o.op);
 }
 function ordDone(op) {
-  const X = milS(), md = mDay(); X.ord = null; X.orders++; X.turned[md] = 1;
+  const X = milS(), md = mDay(); X.ord = null; X.orders++; if (milF() !== 'wl') X.turned[md] = 1;   // 白虎軍的兵做破曉的軍令不算當值
   if (op === 'patrol') X.patrolled = day();
   log(`軍令交差：${MIL_OPS[op][0]}。${isDuty(md) ? (X.roll[md] ? '今天的當值辦完了。' : '今天還沒點卯。') : ''}`, 'good');
   facRep('dawn', MIL.OP_REP[op], MIL_OPS[op][0]); milMapSync(); UI.refresh();
@@ -384,7 +394,7 @@ DEF.px_lmed = { id: 'px_lmed', n: NPC_GEN.nameOf('px_lmed', 'soldier', 'f'), rol
 for (const id of ['px_l1', 'px_l2', 'px_l3', 'px_lmed']) AFF_GIFT[id] = ['pot_hp', 1];
 function lineTick() {
   const X = milS(), on = typeof tideOn === 'function' && tideOn();
-  if (on && milIn() && X.awol === null && !onLeave() && X.lineFor !== S.tide.start) {
+  if (on && dawnIn() && X.awol === null && !onLeave() && X.lineFor !== S.tide.start) {
     X.lineFor = S.tide.start; X.line = { st: 'call', wave: 0, ret: 0 };
     facBanner('嗚——號角！獸潮來了：在役的兵到渡陰關關前的拒馬線報到'); edgeFlash('rgba(200,120,40,.45)');
     log('營裡的號角一聲接一聲。獸潮壓過來了，破曉召集在役的兵：到渡陰關東門外、關前的拒馬線守線。', 'bad');
@@ -443,7 +453,7 @@ function allyTurn(e) {
 
 /* ---------- 物件 ---------- */
 Object.assign(ODEF[O.DUMMY], { use(x, y) { milDrill(x, y); }, hint() { return { how: '撞上去', act: '操練', t: `${MIL.DRILL.h} 小時・${MIL.DRILL.cost} 兩`, st: P.gold < MIL.DRILL.cost ? '銀兩不足' : '', off: P.gold < MIL.DRILL.cost }; } });
-Object.assign(ODEF[O.CAULDRON], { use() { milMeal(); }, hint() { return { how: '撞上去', act: '排隊打飯', t: '半小時', st: !milIn() ? '在役的兵才有' : !mealOpen() ? '08:00、18:00 開飯' : '', off: !milIn() || !mealOpen() }; } });
+Object.assign(ODEF[O.CAULDRON], { use() { milMeal(); }, hint() { return { how: '撞上去', act: '排隊打飯', t: '半小時', st: !dawnIn() ? '在役的兵才有' : !mealOpen() ? '08:00、18:00 開飯' : '', off: !dawnIn() || !mealOpen() }; } });
 Object.assign(ODEF[O.ORDERS], { use() { milBoard(); }, hint() { return { how: '撞上去', act: '看軍令', t: '', st: '', off: false }; } });
 Object.assign(ODEF[O.MSTOVE], { use() { UI.info('藥爐', `泥爐上的藥罐咕嘟咕嘟地響。${DEF.np_wen.n}說這一罐是給傷兵的，別碰。`); }, hint() { return { how: '撞上去', act: '看', t: '', st: '', off: false }; } });
 Object.assign(ODEF[O.FLAGPOLE], { use() { const w = SHL_TIME.windAt(S.t); UI.info('旭日旗', `赭紅底上半個金色的日頭。${w.level ? `旗往${{ E: '東', W: '西', N: '北', S: '南' }[w.dir]}邊扯，風${['', '不大', '正緊', '很猛'][w.level]}。` : '沒有風，旗垂著。'}`); }, hint() { return { how: '撞上去', act: '看旗', t: '', st: '', off: false }; } });

@@ -17,7 +17,7 @@ const SHOT = '/tmp/v2cd'; fs.mkdirSync(SHOT, { recursive: true });
     closePanel(); S.ents = S.ents.filter(e => e.k !== 'mon'); S.t = 10 * 1440 + 10 * 60; P.gold = 500;
     window.ENDS = []; STIR_END.push((v, r) => ENDS.push(v.id + ':' + r));
     window.T = {
-      reset() { if (S.stir) for (const v of S.stir.ev.slice()) stirEnd(v, 'x'); S.stir = null; S.ents = S.ents.filter(e => !e.sev); stirSync(); ENDS.length = 0; window.STIR_ROLL = undefined; headClose(); },
+      reset() { P.sat = 80; P.hp = maxHp();   /* 整支測試不吃東西：偶爾餓死在後面幾段，鎮民就停住了 */ if (S.stir) for (const v of S.stir.ev.slice()) stirEnd(v, 'x'); S.stir = null; S.ents = S.ents.filter(e => !e.sev); stirSync(); ENDS.length = 0; window.STIR_ROLL = undefined; headClose(); },
       who: (v, def) => S.ents.find(e => e.sev === v.key && e.def === def && !e.dead),
       near(e) { for (const [dx, dy] of DIRS) { const x = e.x - dx, y = e.y - dy; if (passable(x, y) && !entAt(x, y)) { P.x = x; P.y = y; return true; } } return false; },
       // 撞他，按標籤符合 re 的那一顆；回傳按鈕上的字
