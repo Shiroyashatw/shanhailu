@@ -96,10 +96,9 @@ const ANIMALS = [
   { id: 'hen3', n: '母雞', role: '家禽', spr: 'hen', lvl: 1, pos: [105, 40], rad: 2, hen: 1, lines: ['咯。'] }
 ];
 
-// 這一批只放灰脊狼(現有狼的畫法與行為);掉落物等物品代號換完再擺
-const MONSTERS = {
-  wolf: { n: '灰脊狼', spr: 'wolf', lvl: 4, loot: [], gold: [0, 0], exp: 16 }
-};
+// 敵人數值讀舊版 SHL_DATA.ENEMIES(hp、dmg、heavy、spd、armor、pat…);FOE_SPR 是代號對到第二版的畫
+const FOE = SHL_DATA.ENEMIES;
+const FOE_SPR = { wolf: 'wolf' };
 const MONSTER_SPAWNS = [['wolf', 8, 70], ['wolf', 13, 74], ['wolf', 19, 70], ['wolf', 24, 75], ['wolf', 5, 76]];
 
 const GENERIC = {

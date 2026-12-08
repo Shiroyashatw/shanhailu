@@ -18,9 +18,9 @@ const isNight = () => { const h = hour(); return h >= 21 || h < 6; };
 const SK_PROF = { barter: 'yi', gather: 'cai' };
 const sk = (k) => 1 + Math.floor(profLv(SK_PROF[k]) / 10);
 const gainSkill = (k, x) => gainProf(SK_PROF[k], x);
-const eName = (e) => e.k === 'mon' ? MONSTERS[e.mon].n : DEF[e.def].n;
+const eName = (e) => e.k === 'mon' ? FOE[e.mon].name : DEF[e.def].n;
 const eRole = (e) => e.k === 'mon' ? '怪物' : DEF[e.def].role;
-const eLook = (e) => e.k === 'mon' ? (MONSTERS[e.mon].look || { spr: MONSTERS[e.mon].spr }) : e.k === 'ani' ? { spr: DEF[e.def].spr, fur: DEF[e.def].fur } : DEF[e.def].look;
+const eLook = (e) => e.k === 'mon' ? { spr: FOE_SPR[e.mon] || 'wolf' } : e.k === 'ani' ? { spr: DEF[e.def].spr, fur: DEF[e.def].fur } : DEF[e.def].look;
 const isHostile = (e) => e.k === 'mon' || e.st === 'h';
 // 善惡與通緝在 law.js（karmaName、addKarma 也在那裡）
 
@@ -28,9 +28,12 @@ const isHostile = (e) => e.k === 'mon' || e.st === 'h';
 function rollLoot(l) { const inv = []; for (const [id, p] of l || []) if (rnd() < p) { const f = inv.find(i => i.id === id); if (f) f.n++; else inv.push({ id, n: 1 }); } return inv; }
 function mkNpc(d) { const mhp = 10 + d.lvl * 6; return { id: d.id, k: 'npc', def: d.id, x: d.pos[0], y: d.pos[1], hp: mhp, mhp, lvl: d.lvl, gold: 0, inv: [], aff: 0, st: 'n', anger: 0, fx: 1 }; }
 function mkAni(d) { const mhp = 6 + d.lvl * 4; return { id: d.id, k: 'ani', def: d.id, x: d.pos[0], y: d.pos[1], hp: mhp, mhp, lvl: d.lvl, gold: 0, inv: d.hen ? [{ id: 'egg', n: 1 }] : [], aff: 0, st: 'n', anger: 0, fx: 1 }; }
-// shortcut: 怪是暫代品；玩家生命上限從 36 變 80、出手約重兩成，所以怪血 ×1.2、打到玩家的傷害 ×HURT_SCALE，維持原本的打鬥長度；第 3 批換舊版野獸時刪
+// shortcut: 鎮民、差役、牲畜還用 statOf 的暫代數值，打到玩家的傷害 ×HURT_SCALE；野外的敵人已經讀舊版 ENEMIES
 const HURT_SCALE = 2.2;
-function mkMon(type, x, y, i) { const m = MONSTERS[type], mhp = Math.round((8 + m.lvl * 6) * 1.2); return { id: 'm' + i, k: 'mon', mon: type, x, y, hx: x, hy: y, hp: mhp, mhp, lvl: m.lvl, gold: ri(m.gold[0], m.gold[1]), inv: rollLoot(m.loot), st: 'h', fx: 1 }; }
+// 野外的敵人：bar 是行動條、pi 是意圖循環（ENEMIES[].pat）走到第幾格
+function mkMon(type, x, y, i) { const m = FOE[type]; return { id: 'm' + i, k: 'mon', mon: type, x, y, hx: x, hy: y, hp: m.hp, mhp: m.hp, lvl: Math.round(m.lv / 5), gold: m.silver ? ri(m.silver[0], m.silver[1]) : 0, inv: [], st: 'h', fx: 1, bar: 0, pi: ri(0, m.pat.length - 1) }; }
+function spawnFoe(type, x, y) { const e = mkMon(type, x, y, 's' + S.t + '_' + S.ents.length); S.ents.push(e); return e; }
+const KILL_HOOKS = [];   // 玩家(或同伴)殺死東西時通知:f(e)。在遺物掉到地上之前叫,可以往 e.inv 塞戰利品
 function newGame() {
   S = { v: 3, t: 480, turn: 0, uid: 1, player: { id: 'player', name: SHL_DATA.NAME_DEFAULT.sur + SHL_DATA.NAME_DEFAULT.given, x: START_POS[0], y: START_POS[1], hp: 80, sat: 80, gold: 60, karma: 0, wanted: 0, inv: [{ id: 'bread', n: 2 }, { id: 'pick', n: 1 }], shadow: 0, room: 0, stance: 0, fx: 1, tres: 0 },
     ents: [], doors: {}, cont: {}, plants: {}, gitems: [], log: [], flags: {}, stats: { stolen: 0, kills: 0, caught: 0 }, shops: {}, over: null, arrest: null };
@@ -165,6 +168,7 @@ function attack(a, d) {
   if (rnd() >= hit) { UI.float(d.x, d.y, '閃開', '#cfd8dc'); if (a === P) gainProf(weaponType(), 1, lv); if (a === P || d === P) log(`${an}的攻擊被${dn}躲開了。`); return 0; }
   const crit = rnd() < .08; let dmg;
   if (a === P) { const [lo, hi] = weaponDmg(); dmg = ri(lo, hi) * (crit ? 1.6 : 1) - statOf(d).def / 2; }   // 舊版 strike：減敵方護甲一半
+  else if (a.k === 'mon') { const m = FOE[a.mon]; dmg = ri(m.dmg[0], m.dmg[1]) * (crit ? 1.8 : 1); dmg = d === P ? dmg * hurtMult() : dmg - statOf(d).def; }
   else { dmg = statOf(a).atk * (.6 + rnd() * .6) * (crit ? 1.8 : 1); dmg = d === P ? dmg * HURT_SCALE * hurtMult() : dmg - statOf(d).def; }
   dmg = Math.max(1, Math.round(dmg)); if (asleep) dmg *= 2;
   d.hp -= dmg; UI.float(d.x, d.y, '-' + dmg, d === P ? '#ff7a6b' : '#fff1b0'); UI.flash(d);
@@ -177,6 +181,7 @@ function attack(a, d) {
 function killEnt(e, by) {
   e.dead = 1; e.deadT = S.t; e.hp = 0; const mine = by === P || (by && by.follow), wasFollow = e.follow; e.follow = 0; e.mercUntil = 0;
   const mark = e.k === 'npc' && mine ? 1 : 0;
+  if (mine) for (const f of KILL_HOOKS) f(e);
   for (const it of e.inv) S.gitems.push({ x: e.x, y: e.y, id: it.id, n: it.n, z: -1, st: mark });
   if (e.gold > 0) S.gitems.push({ x: e.x, y: e.y, id: 'gold', n: e.gold, z: -1 });
   e.inv = []; e.gold = 0;
@@ -401,7 +406,7 @@ function dawn() {
     const need = e.k === 'npc' ? (DEF[e.def].guard ? 1440 : 2880) : 1200;
     if (S.t - e.deadT < need) continue;
     e.dead = 0; e.hp = e.mhp; e.anger = 0; e._path = null;
-    if (e.k === 'mon') { const m = MONSTERS[e.mon]; e.x = e.hx; e.y = e.hy; e.inv = rollLoot(m.loot); e.gold = ri(m.gold[0], m.gold[1]); e.st = 'h'; }
+    if (e.k === 'mon') { e.x = e.hx; e.y = e.hy; e.st = 'h'; }
     else { const d = DEF[e.def]; e.x = d.pos[0]; e.y = d.pos[1]; e.st = 'n'; if (e.k === 'npc') { refreshBag(e); e.aff = Math.min(e.aff, -50); } }
     if ((P.x === e.x && P.y === e.y) || S.ents.some(x => x !== e && !x.dead && x.x === e.x && x.y === e.y)) { e.dead = 1; }
   }
