@@ -14,7 +14,7 @@ function refreshHUD() {
   for (const [k, v] of [['food', P.sat], ['fat', P.fat], ['cold', P.cold || 0]]) { const g = stageOf(k, v); if (g.color) tags += `<span class="tag" style="color:${STAGE_C[g.color]}">${g.name}</span>`; }
   if (loadTier() >= 2) tags += `<span class="tag" style="color:${LOAD_C[loadTier()]}">${LOAD_NAME[loadTier()]}</span>`;
   for (const e of S.ents) if (e.follow && !e.dead) tags += `<span class="tag pal">${esc(eName(e))}</span>`;
-  $('tags').innerHTML = tags + combatTags();
+  $('tags').innerHTML = tags + campTags() + combatTags();
   const D = SHL_DATA, TS = D.TIME_STR, t = S.t, y = TM.yearOf(t);
   $('c-time').innerHTML = `${TS.phase[TM.phaseOf(t)]} <span>${String(hour()).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}</span> ${TS.weather[wxNow()]}`;
   $('c-date').textContent = `${D.YEAR_NAMES[y] || y + 1}年${D.SEASONS[TM.seasonOf(t)]}・第 ${TM.dayOfSeason(t)} 日`;
@@ -114,7 +114,7 @@ function helpPanel(first) {
     render() {
       return { title: first ? '歡迎' : '說明', body: `<div class="title-art">山海錄<small>第二版 · ${TOWN_NAME}</small></div>
 <p class="lead">你是剛到鎮上的旅人。這裡的每個人都有自己的作息、錢包和脾氣。要幫忙跑腿賺錢,還是趁夜摸進別人家,都由你決定。只是別被看見。</p>
-<div class="keys"><kbd>WASD / 方向鍵</kbd><span>移動。撞向居民是交談,撞向門、箱子、告示板是使用</span><kbd>滑鼠 / 觸控</kbd><span>點地面自動走過去,點相鄰的人或物件與之互動</span><kbd>Shift + 方向</kbd><span>直接攻擊那個方向的對象</span><kbd>G</kbd><span>撿起腳下的東西、採集藥草與作物</span><kbd>空白鍵 / R</kbd><span>等待一回合 / 休息一小時</span><kbd>I · C</kbd><span>行囊 · 角色</span><kbd>1–8 · Z · X</kbd><span>技能欄：招式、符、藥與食物 · 防禦 · 待機。身邊有幾個敵人時先選目標（方向鍵或點敵人，Esc 取消）</span><kbd>F</kbd><span>拿弓弩時射最近的敵人;否則切換「動武」:開啟後撞到誰就打誰</span><kbd>滾輪</kbd><span>縮放畫面</span></div>
+<div class="keys"><kbd>WASD / 方向鍵</kbd><span>移動。撞向居民是交談,撞向門、箱子、告示板是使用</span><kbd>滑鼠 / 觸控</kbd><span>點地面自動走過去,點相鄰的人或物件與之互動</span><kbd>Shift + 方向</kbd><span>直接攻擊那個方向的對象</span><kbd>G</kbd><span>撿起腳下的東西、採集藥草與作物</span><kbd>空白鍵 / R</kbd><span>等待一回合 / 休息一小時；鎮外是露宿：生火、睡到天亮</span><kbd>I · C</kbd><span>行囊 · 角色</span><kbd>1–8 · Z · X</kbd><span>技能欄：招式、符、藥與食物 · 防禦 · 待機。身邊有幾個敵人時先選目標（方向鍵或點敵人，Esc 取消）</span><kbd>F</kbd><span>拿弓弩時射最近的敵人;否則切換「動武」:開啟後撞到誰就打誰</span><kbd>滾輪</kbd><span>縮放畫面</span></div>
 <p class="note">扒竊、撬鎖、拿走別人的東西時,只要有醒著的人看得到你就可能被舉報。夜裡大家睡著、門會上鎖;關上的門能擋住視線。被看見的人可能喊差役。被通緝後，差役會照檔次盤查、要你補罰金或直接拿人；到鎮衙可以繳罰金或自首。</p>
 <div class="opts two">${optHTML({ act: 'close', label: first ? '開始冒險' : '繼續' })}${optHTML({ act: 'reset', label: this.sure ? '確定刪除進度並重來?' : '重新開始', cls: 'danger' })}</div>` };
     },

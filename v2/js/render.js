@@ -107,7 +107,7 @@ function drawObj(o, x, y, k, fr) {
   if (S.plants[k] > S.t) { if (o === O.BERRY) o = O.BUSH; else if (o === O.CROP || o === O.HERB || o === O.MUSHROOM) return; }
   const s = OBJSPR[o]; if (!s) return;
   const f = s.v[variantOf(o, x, y, k) % s.v.length];
-  vg.drawImage(f[fr % f.length], sx + s.ox, sy + s.oy);
+  vg.drawImage(f[(f.length > 2 ? (NOW / 150) | 0 : fr) % f.length], sx + s.ox, sy + s.oy);   // 三格的（營火）跑快一點
 }
 function drawEnt(e, p, now) {
   const isP = e === P, sx = Math.round(p[0] * 16 - camx), sy = Math.round(p[1] * 16 - camy), look = isP ? PLOOK : eLook(e);
@@ -241,7 +241,7 @@ function nightLife(now, hh, na, wx) {
   }
 }
 function draw(now) {
-  const se = TM.seasonOf(S.t); if (se !== GSEASON) { setSeason(se); buildObjSprites(); buildTownSprites(); buildWildSprites(); renderGround(); buildMini(); }   // 換季才重畫
+  const se = TM.seasonOf(S.t); if (se !== GSEASON) { setSeason(se); buildObjSprites(); buildTownSprites(); buildWildSprites(); buildCampSprites(); renderGround(); buildMini(); }   // 換季才重畫
   const wx = wxNow();
   const fr = ((now / 500) | 0) % 2, pp = rpos(P, now), mw = MW * 16, mh = MH * 16, hh = (S.t % 1440) / 60, na = nightAlpha();
   camx = VW >= mw ? -((VW - mw) >> 1) : clamp(Math.round(pp[0] * 16 + 8 - VW / 2), 0, mw - VW);

@@ -43,13 +43,13 @@ function newGame() {
   beastInit();   // 野外的窩（beast.js）
   for (const k in CONT_INIT) { const c = CONT_INIT[k]; S.cont[k] = { items: c.items.map(([id, n]) => ({ id, n: Array.isArray(n) ? ri(n[0], n[1]) : n })), lock: c.lock, lock0: c.lock, z: c.z, free: c.free || 0, holy: c.holy || 0, evid: c.evid || 0 }; }
   S.gitems = GITEM_INIT.map(g => ({ x: g.x, y: g.y, id: g.id, n: g.n, z: g.z }));
-  restock(); questFix();
+  restock(); questFix(); fireSync();
   log(`你背著行囊,來到了${TOWN_NAME}。`, 'sys');
   log('口袋裡只有 60 兩銀子。在這裡要當好人還是壞人,由你決定。', 'sys');
 }
 function serialize() { return JSON.stringify(S, (k, v) => k[0] === '_' ? undefined : v); }
 function save() { try { localStorage.setItem(SAVE_KEY, serialize()); } catch (e) { /* 無法儲存時照常遊玩 */ } }
-function loadState(o) { try { if (typeof o === 'string') o = JSON.parse(o); if (!o || o.v !== 3 || !o.player || !o.ents) return false; S = o; P = S.player; questFix(); return true; } catch (e) { return false; } }
+function loadState(o) { try { if (typeof o === 'string') o = JSON.parse(o); if (!o || o.v !== 3 || !o.player || !o.ents) return false; S = o; P = S.player; questFix(); fireSync(); return true; } catch (e) { return false; } }
 
 /* ---------- 背包 ---------- */
 function addItem(id, n, st) { if (id === 'gold') { P.gold += n; return; } const f = P.inv.find(i => i.id === id && !!i.st === !!st); if (f) f.n += n; else P.inv.push(st ? { id, n, st: 1 } : { id, n }); }
@@ -322,6 +322,7 @@ function interactObj(x, y) {
     case O.TREE: case O.PINE: case O.DEADTREE: if (!inTown(x, y)) woodPrompt(x, y); return;
     case O.CHEST: case O.CABINET: { const c = S.cont[k]; if (!c) { log('裡面是空的。'); return; } if (c.lock > 0) UI.lockPrompt('cont', k, c.lock); else UI.container(k); return; }
     case O.BED: return useBed(k);
+    case O.CAMPFIRE: return firePrompt(x, y);
     case O.BOARD: return boardPanel();   // 委託榜（quest.js、panel_quest.js）
     case O.FOUNTAIN: case O.BLOCK:
       return UI.choice('噴水池', '池底閃著許願的人丟下的碎銀。', [
@@ -370,8 +371,9 @@ function tryMove(dx, dy, atk) {
   passTime(stepMins(), { w: actW('attack') }); return true;
 }
 function waitTurn() { if (S.over || S.arrest) return; endTurn(); }
-function rest() {
-  if (S.over || S.arrest) return; if (dangerNear()) return log('附近有敵人,沒辦法休息。', 'bad');
+function rest(sit) {
+  if (S.over || S.arrest) return; if (!sit && !inTown(P.x, P.y)) return campMenu();   // 鎮外：露宿選單（camp.js）
+  if (dangerNear()) return log('附近有敵人,沒辦法休息。', 'bad');
   log('你坐下來休息了一會兒。'); if (passTime(60, {})) { P.hp = Math.min(maxHp(), P.hp + 4); P.fat = Math.max(0, P.fat - 10); } UI.refresh();   // 疲累照舊版茶攤歇腳：每小時 −10
 }
 function dangerNear() { for (const e of S.ents) if (!e.dead && isHostile(e) && mdist(e, P) <= 6 && los(e.x, e.y, P.x, P.y)) return true; return false; }
@@ -397,7 +399,7 @@ function passTime(mins, o) {
   UI.refresh(); return ok;
 }
 function tickPlayer(o) {
-  tickBody(o);
+  tickBody(o); campTick();
   if (P.shadow > 0) { P.shadow--; if (P.shadow === 0) log('影行藥水的效果消失了。'); }
   favorTick();
 }

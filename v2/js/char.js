@@ -90,11 +90,12 @@ function stageOf(stat, v) {
 }
 // 每步：飽食 −4／時（睡著 −1.25／時，冬天 ×1.25）；疲累 +2／時（心志、負重加減，睡著不加）；
 // 飽食 ≥30 回 1 生命／時；斷糧扣 3／時、力竭扣 2／時，合計上限 6／時
-// o.fat：這段行動每小時的疲累（採集、撿柴照舊版給的量），沒給就是 2。寒意（clime.js）：發冷起疲累 ×1.2、寒顫起不回血、凍僵扣 1／時、凍斃扣 3／時
+// o.food：每小時的飽食消耗（露宿 2），沒給是 4、睡床 1.25。o.fat：這段行動每小時的疲累（採集、撿柴照舊版給的量），沒給就是 2。寒意（clime.js）：發冷起疲累 ×1.2、寒顫起不回血、凍僵扣 1／時、凍斃扣 3／時
 function tickBody(o) {
   const fm = SHL_DATA.SEASON.FOOD_MULT[SHL_TIME.seasonOf(S.t)], cf = coldTick();
-  P.sat = clamp(P.sat - (o.sleep ? 1.25 : 4) * STEP_H * fm, 0, 100);
-  if (!o.sleep) P.fat = clamp(P.fat + (o.fat !== undefined ? o.fat : 2) * STEP_H * clamp(1 - (attrVal('xin') - 10) * 0.02, 0.6, 1.3) * LOAD_FAT[loadTier()] * (cf.fatMult || 1), 0, 100);
+  P.sat = clamp(P.sat - (o.food !== undefined ? o.food : o.sleep ? 1.25 : 4) * STEP_H * fm, 0, 100);
+  const df = o.fat !== undefined ? o.fat : 2;   // 舊版：只有累積（正值）乘心志、負重、寒意的倍率，回復量不乘
+  if (!o.sleep) P.fat = clamp(P.fat + (df > 0 ? df * clamp(1 - (attrVal('xin') - 10) * 0.02, 0.6, 1.3) * LOAD_FAT[loadTier()] * (cf.fatMult || 1) : df) * STEP_H, 0, 100);
   if (!o.sleep && P.sat >= 30 && !cf.noRegen) P.hp = Math.min(maxHp(), P.hp + STEP_H);
   const dr = [P.sat <= 0 ? 3 : 0, P.fat >= 100 ? 2 : 0, cf.drain || 0], drain = Math.min(dr[0] + dr[1] + dr[2], 6) * STEP_H;
   if (!drain) return;

@@ -8,6 +8,7 @@ function exposure() { return BIN[K(P.x, P.y)] >= 0 ? 'indoor' : inTown(P.x, P.y)
 function warmPts() { let w = 0; for (const s of EQ_SLOTS) { const B = P.eq[s] && SHL_DATA.BASES[P.eq[s]]; if (B && B.warm) w += B.warm; } return Math.min(COLD.WARM_MAX, w); }
 function coldRate() {
   const ex = exposure(); if (ex !== 'outdoor') return COLD.RELIEF[ex];
+  const fire = campCold(); if (fire !== null) return fire;   // 營火旁（camp.js）
   const T = SHL_TIME, t = S.t;
   return Math.max(COLD.OUT_FLOOR, T.sEff(t) + COLD.PHASE[T.phaseOf(t)] + COLD.WX[T.weatherHere(t)] + SHL_DATA.SEASON.REGION.default.COLD_OFFSET - warmPts());
 }
