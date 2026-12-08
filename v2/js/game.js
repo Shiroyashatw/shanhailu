@@ -37,7 +37,7 @@ function newGame() {
   mapArrays('wild');   // 換地圖（maps.js）
   S = { v: 3, t: 480, turn: 0, uid: 1, player: { id: 'player', name: SHL_DATA.NAME_DEFAULT.sur + SHL_DATA.NAME_DEFAULT.given, x: START_POS[0], y: START_POS[1], hp: 80, sat: 80, gold: 60, karma: 0, wanted: 0, inv: [{ id: 'bread', n: 2 }, { id: 'pick', n: 1 }], shadow: 0, room: 0, stance: 0, fx: 1, tres: 0 },
     ents: [], doors: {}, cont: {}, plants: {}, gitems: [], log: [], flags: {}, stats: { stolen: 0, kills: 0, caught: 0 }, shops: {}, over: null, arrest: null };
-  P = Object.assign(S.player, newChar()); magicFix();
+  P = Object.assign(S.player, newChar()); magicFix(); sickFix();
   for (const id of SHL_DATA.ORIGINS[0].gear) { addItem(id, 1); equip(id); }   // 平民開局的鏽刃、布衣
   S.log.length = 0;
   NPCS.forEach(d => S.ents.push(mkNpc(d))); folkTick(); ANIMALS.forEach(d => S.ents.push(mkAni(d)));
@@ -53,7 +53,7 @@ function save() { try { localStorage.setItem(SAVE_KEY, serialize()); } catch (e)
 function loadState(o) { try { if (typeof o === 'string') o = JSON.parse(o); if (!o || o.v !== 3 || !o.player || !o.ents) return false; S = o; P = S.player; mapLoad();   // 地圖陣列換成存檔那張（maps.js）
   const W = onWild() ? S.ents : S.maps.wild.ents; for (const d of NPCS) if (!W.some(e => e.def === d.id)) W.push(mkNpc(d));   // 後來加的人（岔口黑攤的攤主），舊存檔沒有就補上
   for (const id in SHOPS) if (!S.shops[id]) S.shops[id] = SHOPS[id].stock.map(([i, n]) => ({ id: i, n }));
-  questFix(); fireSync(); trapSync(); magicFix(); for (const p of SHL_DATA.PROFS) if (!P.prof[p.id]) P.prof[p.id] = { lv: 0, xp: 0 };   // 後來加的熟練（打造、製符、製皮），舊存檔補上
+  questFix(); fireSync(); trapSync(); magicFix(); sickFix(); for (const p of SHL_DATA.PROFS) if (!P.prof[p.id]) P.prof[p.id] = { lv: 0, xp: 0 };   // 後來加的熟練（打造、製符、製皮），舊存檔補上
   return true; } catch (e) { return false; } }
 
 /* ---------- 背包 ---------- */
@@ -64,6 +64,7 @@ function takeItems(id, n) { for (const pass of [0, 1]) for (let i = P.inv.length
 function useItem(idx) {
   const it = P.inv[idx]; if (!it) return; const I = ITEMS[it.id];
   if (lightUse(it.id)) return;   // 提燈、火把（dun.js）
+  if (sickRaw(idx)) return;   // 生吃（sick.js）
   if (it.id === 'road_pack') return openPack(idx);   // 打開無主包袱（stall.js）
   if (toolUse(idx)) return;   // 淬毒油、捕獸夾、符筆匣、撒敵的藥（tools.js）
   if (I.fu) return useFu(idx);
@@ -71,13 +72,14 @@ function useItem(idx) {
   if (I.slot) { if (eqCount(it.id) >= countItem(it.id)) unequip(EQ_SLOTS.find(s => P.eq[s] === it.id)); else equip(it.id); UI.refresh(); return; }
   if (!(I.sat || I.heal || I.fat || I.buff || I.cure || I.cold)) return log(`${I.n}現在用不上。`);
   // 舊版 useItem：金創藥水加煉藥熟練、烤肉乾糧加烹食熟練
-  const heal = (I.heal || 0) + (it.id === 'pot_hp' ? Math.round(profLv('yao') * 0.3) : 0), food = (I.sat || 0) + (it.id === 'ration' ? Math.round(profLv('peng') * 0.2) : 0), fx = [];
+  const heal = (I.heal || 0) + (it.id === 'pot_hp' ? Math.round(profLv('yao') * 0.3) : 0), food = Math.round(((I.sat || 0) + (it.id === 'ration' ? Math.round(profLv('peng') * 0.2) : 0)) * sickFx().eat), fx = [];
   if (heal) { P.hp = Math.min(maxHp(), P.hp + heal); fx.push('生命 +' + heal); }
   if (I.fat) { P.fat = clamp(P.fat + I.fat, 0, 100); fx.push('疲累 ' + (I.fat > 0 ? '+' : '') + I.fat); }
   if (food) { P.sat = Math.min(100, P.sat + food); fx.push('飽食 +' + food); }
   craftUse(I, fx);   // 解毒、寒意（craft.js）
   if (I.buff === 'shadow') { P.shadow = 90; log('你喝下影行藥水，腳步聲消失了。', 'crime'); }
   else log(`${I.t === 'food' ? '吃下' : '服下'}${I.n}，${fx.join('、')}。`, 'good');
+  sickMed(it.id);   // 對症的藥、處理傷口（sick.js）
   removeItem(idx, 1); passTime(2, { w: actW('item') });
 }
 function dropItem(idx) { const it = P.inv[idx]; if (!it) return; S.gitems.push({ x: P.x, y: P.y, id: it.id, n: it.n, z: -1, st: it.st || 0 }); log(`你放下了${ITEMS[it.id].n}。`); removeItem(idx, it.n); UI.refresh(); }
@@ -416,7 +418,7 @@ function passTime(mins, o) {
   UI.refresh(); return ok;
 }
 function tickPlayer(o) {
-  tickBody(o); campTick(); magicTick(o); lightTick(); trapSync();
+  tickBody(o); campTick(); magicTick(o); lightTick(); trapSync(); sickTick(o);
   if (P.shadow > 0) { P.shadow--; if (P.shadow === 0) log('影行藥水的效果消失了。'); }
   favorTick();
 }

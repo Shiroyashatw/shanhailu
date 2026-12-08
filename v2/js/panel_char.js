@@ -17,6 +17,7 @@ function itemActs(it) {
   if (it.id === 'road_pack') a.push(['use', '打開']);
   if (I.t === 'scroll') a.push(['use', '研讀']);   // magic.js
   const lt = typeof lightLabel === 'function' && lightLabel(it.id); if (lt) a.push(['use', lt]);   // 提燈、火把（dun.js）
+  if (I.t !== 'food' && SICK_RAW[it.id]) a.push(['use', '生吃']);   // sick.js
   if (I.verb) a.push(['use', I.verb]); else if (I.t === 'food') a.push(['use', '吃']); else if (I.t === 'potion' || I.t === 'drug') a.push(['use', '服用']); else if (I.fu) a.push(['use', '使用']);
   if (barable(it.id)) a.push(['bar', onBar(it.id) ? '從技能欄取下' : '放上技能欄']);   // combat.js
   if (I.t !== 'quest') a.push(['drop', '丟下']);
@@ -90,7 +91,7 @@ function charPanel() {
       }).join('') + (this.tab === 'shu' ? magicTabHTML() : '') || '<div class="empty">這一類的本事還沒練過。</div>';
       const desc = this.attr ? ATTR[this.attr].desc : '把滑鼠移到素質上，或點一下，看它管什麼。';
       return { title: `${esc(P.name)}<small>${D.ORIGINS[0].name}・善惡 ${karmaName(P.karma)}${P.wanted ? '・' + tierName() : ''}</small>`, cls: 'wide', body: `<div class="cp">
-<div><div class="sec">素質</div><div class="attrs">${attrs}</div><div class="sec">狀態</div><div class="stats">${st}</div><p class="note cp-desc">${desc}</p></div>
+<div><div class="sec">素質</div><div class="attrs">${attrs}</div><div class="sec">狀態</div><div class="stats">${st}</div>${sickCharHTML()}<p class="note cp-desc">${desc}</p></div>
 <div><div class="tabs">${tabs}</div><div class="list profs">${profs}</div></div></div>
 <p class="note">本事是做出來的：做什麼，什麼就會長。</p>` };
     },

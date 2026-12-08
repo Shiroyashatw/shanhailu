@@ -56,7 +56,7 @@ function curseBurst() {
   const d = Math.min(Math.round(maxHp() * CU.burstHp), Math.max(0, Math.ceil(P.hp) - 1));
   P.hp -= d; P.curse.bk = CU.after;
   log(mtx(MGS.burst, { n: d, after: CU.after }), 'bad'); UI.float(P.x, P.y, '發作', '#ff7a6b'); UI.stopAuto();
-  // shortcut: 舊版發作還會得病「咒傷」（sick_data.js），第二版還沒有傷病，等傷病那一批再接
+  if (typeof sickCatch === 'function') sickCatch('zhoushang', 1, 'curse');   // 發作就得咒傷（sick.js）
 }
 // 付氣那一下：立刻的反噬（咒法 25 起減半）＋反噬值
 function payBack(id) {
