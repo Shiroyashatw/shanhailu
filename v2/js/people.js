@@ -31,7 +31,7 @@ const NPCS = (function () {
   return [
     // 七位有店或有職的:睡在自己店裡
     old('np_qian', 0, P(2, 5, { look: { head: 'short', hair: '#2e2a38', skin: 0, body: 'tunic', cloth: '#2f4a6a', pants: '#2a2733' },
-      pos: [66, 11], bed: [72, 9], sleep: [22, 6], sched: [[6, 66, 11, 1], [19, 98, 18, 1]], shop: 'hy_market' })),
+      pos: [66, 11], bed: [72, 9], sleep: [22, 6], sched: [[6, 66, 11, 1], [20, 98, 18, 1]], shop: 'hy_market' })),
     old('np_liu', 0, P(3, 6, { look: { head: 'bun', hair: '#3a2a22', skin: 0, body: 'dress', cloth: '#8a3a34' },
       pos: [104, 15], bed: [105, 9], sleep: [1, 8], sched: [[8, 104, 15, 1]], shop: 'hy_inn', inn: 1 })),
     old('np_baizhu', 0, P(3, 3, { look: { head: 'beard', hair: '#d7d2c8', skin: 3, body: 'robe', cloth: '#5d7a3a', trim: '#3f5a2a' },

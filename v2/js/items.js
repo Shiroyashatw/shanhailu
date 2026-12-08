@@ -34,11 +34,12 @@ const ITEMS = (() => {
 })();
 const TYPE_NAME = { food: '食物', potion: '藥水', drug: '藥品', weapon: '武器', armor: '防具', gear: '裝備', tool: '工具', valuable: '飾品', material: '素材', goods: '貨物', scroll: '殘卷', quest: '任務', gold: '錢' };
 
-/* 貨表：[物品, 數量]。舊版每列是 [代號, 標價, 數量或稀有度]，數量不是數字的（裝備）算 1 件 */
+/* 貨表：[物品, 數量, 標價]；buys 收購哪幾類（照舊版 BUILDINGS）。
+   舊版每列是 [代號, 標價, 數量或稀有度]：裝備一件，物品沒寫數量的照舊版 stockRow 算 5 件 */
 const SHOPS = {};
 for (const id of ['hy_market', 'hy_apoth', 'hy_smith', 'hy_leather', 'hy_inn']) {
   const B = SHL_DATA.BUILDINGS[id];
-  SHOPS[id] = { n: B.name, stock: (B.stock || []).map(r => [r[0], typeof r[2] === 'number' ? r[2] : 1]) };
+  SHOPS[id] = { n: B.name, buys: B.buys, stock: (B.stock || []).map(r => [r[0], SHL_DATA.BASES[r[0]] ? 1 : typeof r[2] === 'number' ? r[2] : 5, r[1]]) };
 }
-SHOPS.hy_inn.stock.push(['wood', 10]); // 舊版客棧賣柴（SHL_DATA.CAMP.INN_WOOD），不在 stock 表裡
-SHOPS.fence = { n: '黑市', stock: [['pick', 6], ['shadow', 3], ['offblade', 1], ['pot_hp', 2]], fence: 1 };
+SHOPS.hy_inn.stock.push(['wood', 10, SHL_DATA.CAMP.INN_WOOD]); // 舊版客棧賣柴（1 兩一根），不在 stock 表裡
+SHOPS.fence = { n: '黑市', buys: 'all', fence: 1, stock: [['pick', 6], ['shadow', 3], ['offblade', 1], ['pot_hp', 2]].map(([i, n]) => [i, n, Math.ceil(ITEMS[i].v * 1.5)]) };

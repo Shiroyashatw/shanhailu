@@ -58,68 +58,8 @@ function itemRow(it, right, act, arg, extra) {
   const I = ITEMS[it.id];
   return `<button class="it" type="button" data-act="${act}" data-arg="${arg}"><img src="${itemIconURL(it.id)}" alt=""><span>${I.n}${it.st ? '<span class="st">贓物</span>' : ''}${extra || ''}</span><span class="q">${it.n > 1 ? '×' + it.n : ''}</span><span class="p">${right || ''}</span></button>`;
 }
+// whoHTML、interactPanel、tradePanel、giftPanel 在 panel_talk.js
 function itemInfo(I) { const a = []; if (I.atk) a.push('攻擊 +' + I.atk); if (I.def) a.push('防禦 +' + I.def); if (I.sat) a.push('飽食 +' + I.sat); if (I.heal) a.push('體力 +' + I.heal); if (I.buff) a.push('行竊更不易被發現'); if (I.v) a.push('價值 ' + I.v); return a.join(' · '); }
-function whoHTML(e) {
-  const hearts = clamp(Math.floor(e.aff / 20), 0, 5), st = e.st === 's' ? '睡著了' : e.follow ? '同伴' : '';
-  const aff = e.k === 'mon' ? '' : e.aff <= -20 ? '<span class="note bad">對你很反感</span>' : `<span class="hearts">${'♥'.repeat(hearts)}<i>${'♥'.repeat(5 - hearts)}</i></span>`;
-  return `<div class="who"><img src="${faceURL(eLook(e))}" alt=""><div><div class="nm">${esc(eName(e))}</div><div class="rl">${esc(eRole(e))}${st ? ' · ' + st : ''}</div>${aff}</div></div>`;
-}
-
-/* ---------- 與居民互動 ---------- */
-function interactPanel(e, line) {
-  const d = DEF[e.def];
-  const pan = {
-    live: 1, e, atk: 0,
-    line: line || (e.st === 's' ? '呼……呼……(睡得很熟)' : e.k === 'ani' ? pick(d.lines) : talkLine(e)),
-    render() {
-      const o = [], add = (act, label, extra, cls, arg) => o.push({ act, label, extra, cls, arg }), adj = mdist(e, P) === 1, asleep = e.st === 's';
-      if (e.k === 'ani') { if (adj) { add('pet', '撫摸'); add('gift', '餵食'); if (d.hen && e.inv.length) add('steal', '摸走雞蛋', '', 'crime'); } if (e.follow) add('dismiss', '叫牠回去'); }
-      else if (asleep) { if (adj) { add('steal', '扒竊', '睡著時容易得手', 'crime'); } add('wake', '叫醒'); }
-      else {
-        add('talk', '聊天');
-        if (d.shop) add('trade', d.fence ? '買賣(收贓物)' : '交易');
-        if (d.inn) add('room', '住宿到早上', '30 兩');
-        if (d.priest) { add('heal', '治療傷勢', '40 兩'); add('donate', '奉獻', '100 兩 · 名聲上升'); }
-        if (d.merc && !e.follow) add('hire', '僱用三天', '200 兩');
-        if (d.merc && e.follow) add('dismiss', '解除合約');
-        if (d.beggar) add('alms', '施捨', '10 兩');
-        if (d.bard) add('song', '點一首歌', '5 兩');
-        if (adj) add('gift', '送禮');
-        if (adj && !e.follow) add('steal', '扒竊', '', 'crime');
-      }
-      if (adj && !e.follow) add('attack', this.atk ? '確定要動手?再按一次' : '攻擊', '', 'danger');
-      if (adj) add('swap', '借過', '交換位置');
-      add('close', '離開');
-      return { title: '交談', body: `${whoHTML(e)}<p class="say">${esc(this.line)}</p><div class="opts two">${o.map(optHTML).join('')}</div>` };
-    },
-    on: {
-      talk() { this.line = talkLine(e); affReward(e); },
-      trade() { const m = canTrade(e); if (m) this.line = m; else tradePanel(e); },
-      room() { closePanel(); rentRoom(e); },
-      heal() { priestHeal(e); this.line = lastLog(); }, donate() { donate(e); this.line = lastLog(); },
-      hire() { hireMerc(e); this.line = lastLog(); }, alms() { alms(e); this.line = lastLog(); }, song() { song(e); this.line = lastLog(); },
-      gift() { giftPanel(e); }, steal() { stealPanel(e); },
-      wake() { wakeUp(e); this.line = lastLog(); },
-      pet() { e.aff = Math.min(100, e.aff + 1); UI.emote(e, '♥'); this.line = d.hen ? '母雞蓬起羽毛,咯了一聲。' : pick(d.lines); },
-      dismiss() { e.follow = 0; e.mercUntil = 0; this.line = d.merc ? '「行。錢我可不退。」' : `${d.n}歪著頭看了你一眼,慢慢走開了。`; refreshHUD(); },
-      attack() { if (!this.atk) { this.atk = 1; return; } closePanel(); playerAttack(e); endTurn(); },
-      swap() { closePanel(); swapEnt(P, e); endTurn(); }
-    }
-  };
-  openPanel(pan);
-}
-UI.interact = (e) => interactPanel(e);
-function tradePanel(e) {
-  const d = DEF[e.def], sh = SHOPS[d.shop];
-  openPanel({ live: 1, e,
-    render() {
-      const st = S.shops[d.shop];
-      const left = st.length ? st.map((s, i) => itemRow(s, buyPrice(e, s.id) + ' 兩', 'buy', i)).join('') : '<div class="empty">賣完了,明天再來。</div>';
-      const right = P.inv.filter(it => ITEMS[it.id].t !== 'quest').length ? P.inv.map((it, i) => ITEMS[it.id].t === 'quest' ? '' : itemRow(it, it.st && !d.fence ? '不收' : sellPrice(e, it) + ' 兩', 'sell', i)).join('') : '<div class="empty">你沒有可以賣的東西。</div>';
-      return { title: `${sh.n}<small>你的銀兩 ${P.gold}</small>`, cls: 'wide', body: `<div class="cols"><div><h3>${esc(d.n)}的貨(點一下買進)</h3><div class="list">${left}</div></div><div><h3>你的物品(點一下賣出)</h3><div class="list">${right}</div></div></div><p class="note">${d.fence ? esc(d.n) + '什麼都收,贓物照價打七折。' : '正當商人不收贓物。交涉技能越高,價格越好。'}</p><div class="opts">${optHTML({ act: 'back', label: '返回' })}</div>` };
-    },
-    on: { buy(i) { buy(e, +i); }, sell(i) { sell(e, +i); }, back() { interactPanel(e, '還需要什麼嗎?'); } } });
-}
 function stealPanel(e) {
   openPanel({ live: 1, e, msg: '',
     render() {
@@ -127,17 +67,9 @@ function stealPanel(e) {
       if (e.gold > 0) rows.push(`<button class="it" type="button" data-act="take" data-arg="-1"><img src="${itemIconURL('gold')}" alt=""><span>${purseText(e.gold)}</span><span class="q"></span><span class="p">${stealChance(e, null)}%</span></button>`);
       e.inv.forEach((it, i) => rows.push(itemRow(it, stealChance(e, it) + '%', 'take', i)));
       const eyes = witnesses({}).filter(x => x !== e).length;
-      return { title: '扒竊', body: `${whoHTML(e)}${e.k === 'npc' ? `<p class="note">性情：${temperOf(e)}</p>` : ''}<p class="note warn">右邊的數字是得手機率。失手不一定會被發現,但被發現就是犯罪。${eyes ? `附近有 ${eyes} 個人可能看見你。` : '附近沒有其他人看著。'}</p>${this.msg ? `<p class="say me">${esc(this.msg)}</p>` : ''}<div class="list">${rows.join('') || '<div class="empty">對方身上沒有值得下手的東西。</div>'}</div><div class="opts">${optHTML({ act: 'back', label: '收手' })}</div>` };
+      return { title: '扒竊', body: `${whoHTML(e)}<p class="note warn">右邊的數字是得手機率。失手不一定會被發現,但被發現就是犯罪。${eyes ? `附近有 ${eyes} 個人可能看見你。` : '附近沒有其他人看著。'}</p>${this.msg ? `<p class="say me">${esc(this.msg)}</p>` : ''}<div class="list">${rows.join('') || '<div class="empty">對方身上沒有值得下手的東西。</div>'}</div><div class="opts">${optHTML({ act: 'back', label: '收手' })}</div>` };
     },
     on: { take(i) { const r = stealAttempt(e, +i); this.msg = r === 'ok' ? '得手了。' : r === 'fail' ? '沒摸到,不過對方沒有察覺。' : ''; if (r === 'caught' && PANEL === this) closePanel(); }, back() { closePanel(); } } });
-}
-function giftPanel(e) {
-  openPanel({ live: 1, e,
-    render() {
-      const rows = P.inv.map((it, i) => ITEMS[it.id].t === 'quest' ? '' : itemRow(it, '', 'give', i)).join('');
-      return { title: e.k === 'ani' ? '餵食' : '送禮', body: `${whoHTML(e)}<p class="note">${e.k === 'ani' ? '動物只吃食物和骨頭。' : '鮮花、香水、首飾最討人喜歡。好感夠高時對方會回禮。'}</p><div class="list">${rows || '<div class="empty">你的背包是空的。</div>'}</div><div class="opts">${optHTML({ act: 'back', label: '返回' })}</div>` };
-    },
-    on: { give(i) { giveGift(e, +i); if (PANEL === this && validEnt(e)) interactPanel(e, lastLog()); }, back() { interactPanel(e, '……'); } } });
 }
 function containerPanel(k) {
   const c = S.cont[k], owned = c.z >= 0 && !c.free;

@@ -1,0 +1,89 @@
+'use strict';
+/* 交易規則：買價、賣價、收購種類、營業時段、存貨與店家銀兩、客棧服務。
+   算式照舊版 js/game.js 的 priceBonus、buyPrice、buysBase、sellPrice、resaleCap、isOpen、nextOpen、innCost。 */
+
+// shortcut: 店家每天的本錢是第二版自訂的數（舊版店沒有銀兩上限），清晨補回這個數；要調就改這張表
+const SHOP_CASH = { hy_market: 400, hy_apoth: 200, hy_smith: 300, hy_leather: 150, hy_inn: 60, fence: 300 };
+const INN = { rest: 8, soup: 3 };   // 舊版 innCost：歇一夜 8 兩、熱湯 3 兩
+
+const shopOf = (e) => (e && e.k === 'npc' ? DEF[e.def].shop : null);
+function restock() {
+  S.cash = {};
+  for (const id in SHOPS) { S.shops[id] = SHOPS[id].stock.map(([i, n]) => ({ id: i, n })); S.cash[id] = SHOP_CASH[id]; }
+}
+const shopCash = (sh) => { if (!S.cash) S.cash = {}; if (S.cash[sh] == null) S.cash[sh] = SHOP_CASH[sh]; return S.cash[sh]; };
+
+/* ---------- 價格 ---------- */
+// 議價熟練與口才：買價 ÷、賣價 ×（舊版 priceBonus）
+const priceBonus = () => clamp(1 + profLv('yi') * 0.0015 + (attrVal('kou') - 10) * 0.01, 0.7, 1.4);
+const listPrice = (sh, id) => { const r = SHOPS[sh].stock.find((r) => r[0] === id); return r ? r[2] : null; };
+function buyPrice(e, id) { return Math.max(1, Math.round(listPrice(shopOf(e), id) / priceBonus())); }
+// 這家店收不收：回傳倍率，0＝不收。全收的照原價；裝備要列 eq；其餘照 ITEM_CLASS，專門店加價 15%。贓物只有收贓的收
+function buysMult(sh, it) {
+  const sp = SHOPS[sh], b = sp.buys, t = ITEMS[it.id].t;
+  if (!b || t === 'quest' || t === 'gold' || (it.st && !sp.fence)) return 0;
+  if (b === 'all') return 1;
+  if (SHL_DATA.BASES[it.id]) return b.includes('eq') ? 1 : 0;
+  return b.includes(SHL_DATA.ITEM_CLASS[it.id]) ? 1.15 : 0;
+}
+// 賣價：行情 × 議價 × 收購倍率；裝備六成；收贓打七折（第二版原規則）。店裡自己也賣的貨，收價不超過買價的八成（舊版 resaleCap）
+function sellPrice(e, it) {
+  const sh = shopOf(e), m = buysMult(sh, it); if (!m) return 0;
+  let v = Math.floor(ITEMS[it.id].v * (SHL_DATA.BASES[it.id] ? 0.6 : 1) * priceBonus() * m * (it.st ? 0.7 : 1));
+  if (listPrice(sh, it.id) !== null) v = Math.min(v, Math.floor(buyPrice(e, it.id) * 0.8));
+  return Math.max(1, v);
+}
+const rejectWord = (sh, it) => (it.st && !SHOPS[sh].fence ? '不收贓' : '不收');
+
+/* ---------- 營業時段（舊版 SHL_TIME.hoursOf：建築的 hours，沒有就照種類；客棧 24 小時） ---------- */
+const isOpen = (sh, t) => TM.inHours(SHL_DATA.BUILDINGS[sh] ? TM.hoursOf(SHL_DATA.BUILDINGS[sh]) : null, t === undefined ? S.t : t);
+function nextOpen(sh) { for (let x = S.t, n = 0; n <= 96; n++, x = Math.floor(x / 30) * 30 + 30) if (isOpen(sh, x)) return x; return null; }
+const fmtClock = (t) => t === null ? '—' : `${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+const closedTag = (sh) => SHL_DATA.TIME_STR.closedTag.replace('{time}', fmtClock(nextOpen(sh)));
+const closedLine = (sh) => SHL_DATA.TIME_STR.closedLine.replace('{name}', SHOPS[sh].n).replace('{time}', fmtClock(nextOpen(sh)));
+
+/* ---------- 買賣 ---------- */
+// 不能交易的理由（能交易回 ''）
+function canTrade(e) {
+  const sh = shopOf(e); if (!sh) return '對方不做買賣。';
+  const fence = SHOPS[sh].fence;
+  if (!fence && P.karma <= -30) return '「我不跟你這種人做生意。」';
+  if (P.wanted && !fence) return '「守、守衛正在找你！別連累我！」';
+  if (!isOpen(sh)) return closedLine(sh);
+  return '';
+}
+const gainYi = (sum) => gainProf('yi', clamp(1 + sum / 12, 1, 6));
+// 買第 i 列 n 件（存貨或銀兩不夠就買到為止）。成交回 ''，否則回理由
+function buy(e, i, n) {
+  const why = canTrade(e); if (why) return why;
+  const sh = shopOf(e), st = S.shops[sh], s = st[i]; if (!s) return '';
+  const p = buyPrice(e, s.id), k = Math.min(n || 1, s.n, Math.floor(P.gold / p));
+  if (k <= 0) return '銀兩不足。';
+  P.gold -= p * k; S.cash[sh] = shopCash(sh) + p * k; s.n -= k; if (s.n <= 0) st.splice(i, 1);
+  addItem(s.id, k); gainYi(p * k); UI.refresh(); return '';
+}
+// 賣行囊第 idx 格 n 件（店家銀兩不夠就賣到他付得起為止）
+function sell(e, idx, n) {
+  const why = canTrade(e); if (why) return why;
+  const sh = shopOf(e), it = P.inv[idx]; if (!it) return '';
+  const p = sellPrice(e, it);
+  if (!p) return it.st && !SHOPS[sh].fence ? `${DEF[e.def].n}：「這東西來路不明吧？我不收。」` : `${SHOPS[sh].n}不收${ITEMS[it.id].n}。`;
+  const k = Math.min(n || 1, it.n, Math.floor(shopCash(sh) / p));
+  if (k <= 0) return `${DEF[e.def].n}：「櫃上的銀子不夠了，明天再來吧。」`;
+  P.gold += p * k; S.cash[sh] -= p * k; removeItem(idx, k); gainYi(p * k); UI.refresh(); return '';
+}
+
+/* ---------- 客棧（舊版沒有客棧貨表，只有服務） ---------- */
+// shortcut: 客棧只做住一晚、熱湯、賣柴三樣（舊版的歇一夜、熱湯、買柴）；打聽傳聞等舊版服務要等傳聞系統搬過來再加
+function rentRoom(e) {
+  if (P.wanted) { log(`${eName(e)}：「差役正在找你，我可不敢收留。」`, 'npc'); return false; }
+  if (P.gold < INN.rest) { log('銀兩不足。', 'bad'); return false; }
+  P.gold -= INN.rest; S.cash.hy_inn = shopCash('hy_inn') + INN.rest; P.room = S.t + 1440; P.x = ROOM_POS[0]; P.y = ROOM_POS[1];
+  log(`你付了 ${INN.rest} 兩，走進客房倒頭就睡。`, 'sys'); sleepUntilMorning(); return true;
+}
+function innSoup(e) {
+  if (P.gold < INN.soup) return log('銀兩不足。', 'bad');
+  const f = SHL_DATA.TIME.SOUP.food;
+  P.gold -= INN.soup; S.cash.hy_inn = shopCash('hy_inn') + INN.soup; P.sat = Math.min(100, P.sat + f);
+  log(`喝了碗熱湯，飽食 +${f}。`, 'good'); endTurn(30);
+}

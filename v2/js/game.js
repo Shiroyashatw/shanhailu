@@ -45,7 +45,6 @@ function newGame() {
 function serialize() { return JSON.stringify(S, (k, v) => k[0] === '_' ? undefined : v); }
 function save() { try { localStorage.setItem(SAVE_KEY, serialize()); } catch (e) { /* 無法儲存時照常遊玩 */ } }
 function loadState(o) { try { if (typeof o === 'string') o = JSON.parse(o); if (!o || o.v !== 2 || !o.player || !o.ents) return false; S = o; P = S.player; return true; } catch (e) { return false; } }
-function restock() { for (const id in SHOPS) S.shops[id] = SHOPS[id].stock.map(([i, n]) => ({ id: i, n })); }
 
 /* ---------- 背包 ---------- */
 function addItem(id, n, st) { if (id === 'gold') { P.gold += n; return; } const f = P.inv.find(i => i.id === id && !!i.st === !!st); if (f) f.n += n; else P.inv.push(st ? { id, n, st: 1 } : { id, n }); }
@@ -528,38 +527,18 @@ function giveGift(e, idx) {
   if (I.t === 'quest') return log('這個不能送人。');
   if (e.k === 'ani') {
     if (I.t !== 'food' && it.id !== 'meat') return log(`${d.n}聞了聞${I.n},沒有興趣。`);
+    (e.know || (e.know = {}))[it.id] = d.pet ? 20 : 8;   // 送過才知道對方喜不喜歡（送禮面板用）
     removeItem(idx, 1); e.aff += d.pet ? 20 : 8; UI.emote(e, '♥'); log(`${d.n}開心地吃掉了${I.n}。`, 'good');
     if (d.pet && e.aff >= 40 && !e.follow) { e.follow = 1; e.st = 'n'; log('阿福決定跟著你了!牠會幫你咬敵人。', 'good'); }
     return endTurn();
   }
   let v = I.gift || (I.t === 'food' ? 3 : I.t === 'potion' ? 5 : 1); if (d.beggar && I.t === 'food') v = 8;
+  (e.know || (e.know = {}))[it.id] = v;
   removeItem(idx, 1); e.aff = Math.min(100, e.aff + v);
   const f = e.inv.find(x => x.id === it.id); if (f) f.n++; else e.inv.push({ id: it.id, n: 1 });
   if (v >= 5) UI.emote(e, '♥');
   log(`你把${I.n}送給了${d.n}。${v >= 10 ? '對方非常高興!' : v >= 5 ? '對方很開心。' : '對方收下了。'}`, 'good');
   affReward(e); endTurn();
-}
-function buyPrice(e, id) { const sh = SHOPS[DEF[e.def].shop]; let m = 1.5 - Math.min(.4, sk('barter') * .03); if (e.aff >= 30) m -= .1; if (sh.fence) m += .3; return Math.max(1, Math.ceil(ITEMS[id].v * m)); }
-function sellPrice(e, it) { let m = .35 + Math.min(.3, sk('barter') * .03); if (e.aff >= 30) m += .05; if (it.st) m *= .7; return Math.max(1, Math.floor(ITEMS[it.id].v * m)); }
-function canTrade(e) { const d = DEF[e.def]; if (!d.shop) return '對方不做買賣。'; if (!d.fence && P.karma <= -30) return '「我不跟你這種人做生意。」'; if (P.wanted && !d.fence) return '「守、守衛正在找你!別連累我!」'; return ''; }
-function buy(e, i) {
-  const st = S.shops[DEF[e.def].shop], s = st[i]; if (!s || s.n <= 0) return; const p = buyPrice(e, s.id);
-  if (P.gold < p) return log('銀兩不夠。');
-  P.gold -= p; e.gold += p; s.n--; if (s.n <= 0) st.splice(i, 1); addItem(s.id, 1); gainSkill('barter', 1 + Math.min(4, p / 40 | 0)); UI.refresh();
-}
-function sell(e, idx) {
-  const it = P.inv[idx]; if (!it) return; const I = ITEMS[it.id], d = DEF[e.def];
-  if (I.t === 'quest') return log('這個不能賣。');
-  if (it.st && !d.fence) return log(`${d.n}:「這東西來路不明吧?我不收。」`, 'npc');
-  const p = sellPrice(e, it); P.gold += p; gainSkill('barter', 1 + Math.min(4, p / 40 | 0));
-  if (!it.st) { const st = S.shops[d.shop], f = st.find(x => x.id === it.id); if (f) f.n++; else st.push({ id: it.id, n: 1 }); }
-  removeItem(idx, 1); UI.refresh();
-}
-function rentRoom(e) {
-  if (P.wanted) return log(`${eName(e)}:「差役正在找你,我可不敢收留。」`, 'npc');
-  if (P.gold < 30) return log(`${eName(e)}:「三十兩,少一文都不行。」`, 'npc');
-  P.gold -= 30; e.gold += 30; P.room = S.t + 1440; P.x = ROOM_POS[0]; P.y = ROOM_POS[1];
-  log('你付了 30 兩,走進客房倒頭就睡。', 'sys'); sleepUntilMorning();
 }
 function priestHeal(e) { if (P.hp >= maxHp()) return log(`${eName(e)}:「你看起來很健康。」`, 'npc'); if (P.gold < 40) return log(`${eName(e)}:「治療需要 40 兩的香油錢……抱歉。」`, 'npc'); P.gold -= 40; P.hp = maxHp(); log(`${eName(e)}在神案前替你上藥,你的傷口癒合了。`, 'good'); endTurn(10); }
 function donate(e) { if (P.gold < 100) return log('你沒有 100 兩可以奉獻。'); P.gold -= 100; addKarma(5); e.aff = Math.min(100, e.aff + 5); log('你奉獻了 100 兩。鎮上的人會記得這件事。', 'good'); affReward(e); UI.refresh(); }
