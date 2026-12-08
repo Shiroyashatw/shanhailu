@@ -45,8 +45,8 @@ function newGame() {
   for (const k in CONT_INIT) { const c = CONT_INIT[k]; S.cont[k] = { items: c.items.map(([id, n]) => ({ id, n: Array.isArray(n) ? ri(n[0], n[1]) : n })), lock: c.lock, lock0: c.lock, z: c.z, free: c.free || 0, holy: c.holy || 0, evid: c.evid || 0 }; }
   S.gitems = GITEM_INIT.map(g => ({ x: g.x, y: g.y, id: g.id, n: g.n, z: g.z }));
   restock(); questFix(); fireSync();
-  log(`你背著行囊,來到了${TOWN_NAME}。`, 'sys');
-  log('口袋裡只有 60 兩銀子。在這裡要當好人還是壞人,由你決定。', 'sys');
+  log(`你背著行囊，來到了${TOWN_NAME}。`, 'sys');
+  log('口袋裡只有 60 兩銀子。在這裡要當好人還是壞人，由你決定。', 'sys');
 }
 function serialize() { return JSON.stringify(S, (k, v) => k[0] === '_' ? undefined : v); }
 function save() { try { localStorage.setItem(SAVE_KEY, serialize()); } catch (e) { /* 無法儲存時照常遊玩 */ } }
@@ -152,10 +152,12 @@ function stepTo(e, tx, ty) {
   const o = entAt(nx, ny);
   if (o) {
     if (o.k !== 'mon' && e.k !== 'mon' && o.st !== 's' && rnd() < .5) { swapEnt(e, o); e._path.pop(); o._path = null; return true; }
-    e._wait = (e._wait || 0) + 1; if (e._wait > 2) { e._path = null; e._wait = 0; } return false;
+    e._wait = (e._wait || 0) + 1; if (e._wait > 2) { e._path = null; e._wait = 0; if (OB[K(e.x, e.y)] === O.DOOR) offDoor(e); } return false;
   }
   moveEnt(e, nx, ny); e._path.pop(); return true;
 }
+// 堵在門口等太久就先讓開一格（門口一次只過一個人，別人進不去也出不來）
+function offDoor(e) { for (const d of DIRS) { const nx = e.x + d[0], ny = e.y + d[1]; if (passable(nx, ny, e) && OB[K(nx, ny)] !== O.DOOR && !entAt(nx, ny) && !(P.x === nx && P.y === ny)) { moveEnt(e, nx, ny); return; } } }
 function wander(e, cx, cy, r) {
   const d = pick(DIRS), nx = e.x + d[0], ny = e.y + d[1];
   if (Math.abs(nx - cx) + Math.abs(ny - cy) > r) return;
@@ -227,7 +229,7 @@ function revive() {
   if (!onWild()) gotoMap('wild', TEMPLE_POS[0], TEMPLE_POS[1]);   // 在地城裡倒下：抬回鎮上
   const o = S.over; S.over = null; const next8 = (Math.floor((S.t - 480) / 1440) + 1) * 1440 + 480;
   if (o && o.wanted) { P.hp = maxHp(); P.sat = Math.max(P.sat, 45); log('你在鎮衙的牢房裡醒來。', 'sys'); return lawArrest({}); }   // 身上有案：被抬進牢裡
-  const lost = Math.floor(P.gold / 2); P.gold -= lost; calmTown(); P.x = TEMPLE_POS[0]; P.y = TEMPLE_POS[1]; log(`你在${regionName(P.x, P.y)}醒來。${NPCS.find(d => d.priest).n}救了你,並「代為保管」了 ${lost} 兩銀子。`, 'sys');
+  const lost = Math.floor(P.gold / 2); P.gold -= lost; calmTown(); P.x = TEMPLE_POS[0]; P.y = TEMPLE_POS[1]; log(`你在${regionName(P.x, P.y)}醒來。${NPCS.find(d => d.priest).n}救了你，並「代為保管」了 ${lost} 兩銀子。`, 'sys');
   P.hp = maxHp(); P.sat = Math.max(P.sat, 45); P.bleed = P.poison = 0; P.shield = null; P._away = 1;
   while (S.t < next8) { S.t += 2; for (const e of S.ents) if (!e.dead) npcTurn(e); if (S.t % 1440 === 360) dawn(); }
   P._away = 0; for (const e of S.ents) if (e.k === 'mon' && !e.dead) { e.x = e.hx; e.y = e.hy; e.aw = e.ret = 0; e._path = null; }
@@ -263,7 +265,7 @@ function trespassCheck() {
     if (e.dead || e.k !== 'npc' || e.st !== 'n' || e.follow || DEF[e.def].fence || ZN[K(e.x, e.y)] !== z) continue;
     if (mdist(e, P) > 7 || !los(e.x, e.y, P.x, P.y)) continue;
     P.tres = (P.tres || 0) + 1;
-    if (P.tres === 1) { UI.emote(e, '!'); log(`${eName(e)}:「你怎麼進來的?!立刻出去!」`, 'npc'); UI.stopAuto(); }
+    if (P.tres === 1) { UI.emote(e, '!'); log(`${eName(e)}：「你怎麼進來的？！立刻出去！」`, 'npc'); UI.stopAuto(); }
     else if (P.tres >= 5) { P.tres = 0; crime('tres', { seenBy: [e] }); }
     return;
   }
@@ -275,7 +277,7 @@ function pickLock(kind, k) { // kind: 'door' | 'cont'
   let ok = false;
   if (rnd() * 100 < ch) {
     ok = true; if (kind === 'door') { (S.doors[k] || (S.doors[k] = {})).p = 1; } else S.cont[k].lock = 0;
-    log('喀噠一聲,鎖開了。', 'crime'); gainProf('tou', 5 + L * 3);
+    log('喀噠一聲，鎖開了。', 'crime'); gainProf('tou', 5 + L * 3);
   } else { gainProf('tou', 2); if (rnd() < .3) { removeItem(idx, 1); log('開鎖針斷在鎖孔裡了。', 'bad'); } else log('鎖紋絲不動。'); }
   const owned = kind === 'door' ? true : S.cont[k].z >= 0;
   if (owned && !crime('lock', { seenBy: spotted() }) && ok) gainProf('tou', 2);
@@ -298,7 +300,7 @@ function pickup() {
   const here = S.gitems.filter(g => g.x === P.x && g.y === P.y); let did = harvestAt(K(P.x, P.y)), val = 0;
   if (here.length) {
     const names = [];
-    for (const g of here) { const owned = g.z >= 0; if (owned) val += ITEMS[g.id].v * g.n; addItem(g.id, g.n, (owned || g.st) && g.id !== 'gold' ? 1 : 0); names.push(g.id === 'gold' ? `${g.n} 兩銀子` : `${ITEMS[g.id].n}${g.n > 1 ? ' ×' + g.n : ''}`); }
+    for (const g of here) { const owned = g.z >= 0; if (owned) val += ITEMS[g.id].v * g.n; addItem(g.id, g.n, (owned || g.st) && g.id !== 'gold' ? 1 : 0); names.push(g.id === 'gold' ? `銀子 ${g.n} 兩` : `${ITEMS[g.id].n}${g.n > 1 ? ' ×' + g.n : ''}`); }
     S.gitems = S.gitems.filter(g => !(g.x === P.x && g.y === P.y));
     log(`你撿起了${names.join('、')}。`, val ? 'crime' : '');
     if (val) { S.stats.stolen += val; if (!crime('steal', { value: val, seenBy: spotted() })) { gainProf('tou', 2 + Math.min(5, val / 30 | 0)); log('沒有人注意到。'); } }
@@ -309,7 +311,7 @@ function pickup() {
 function takeFrom(k, i) {
   const c = S.cont[k], it = c.items[i]; if (!it) return; const owned = c.z >= 0 && !c.free, val = ITEMS[it.id].v * it.n;
   c.items.splice(i, 1); addItem(it.id, it.n, (owned || it.st) && it.id !== 'gold' ? 1 : 0);
-  const nm = it.id === 'gold' ? `${it.n} 兩銀子` : ITEMS[it.id].n + (it.n > 1 ? ' ×' + it.n : '');
+  const nm = it.id === 'gold' ? `銀子 ${it.n} 兩` : ITEMS[it.id].n + (it.n > 1 ? ' ×' + it.n : '');
   if (owned) {
     S.stats.stolen += val; if (c.holy) log('你把手伸進了奉獻箱。良心隱隱作痛。', 'crime');
     const woke = wakeRoll(c.z), seen = spotted().filter(x => !woke.includes(x)).concat(woke);   // 被吵醒又看得到你的，一定算看見
@@ -331,7 +333,7 @@ function sleepUntilMorning() {
 }
 function altarPray() {   // 窯神廟的香案另有「借香案畫符」（craft.js craftObj）
   if (S.flags.pray === day()) return log('你今天已經祈禱過了。');
-  S.flags.pray = day(); P.hp = Math.min(maxHp(), P.hp + 8); log('你在祭壇前靜靜祈禱,心情平靜了一些。', 'good'); return endTurn();
+  S.flags.pray = day(); P.hp = Math.min(maxHp(), P.hp + 8); log('你在祭壇前靜靜祈禱，心情平靜了一些。', 'good'); return endTurn();
 }
 function interactObj(x, y) {
   const k = K(x, y), o = OB[k];
@@ -347,8 +349,8 @@ function interactObj(x, y) {
     case O.BOARD: return boardPanel();   // 委託榜（quest.js、panel_quest.js）
     case O.FOUNTAIN: case O.BLOCK:
       return UI.choice('噴水池', '池底閃著許願的人丟下的碎銀。', [
-        ['擲入 1 兩銀子許願', () => { if (P.gold < 1) return log('你連一文錢都沒有。'); P.gold--; if (rnd() < .25) { P.hp = Math.min(maxHp(), P.hp + 6); log('銀子沉入池底。你覺得精神一振。', 'good'); } else log('銀子沉入池底。什麼也沒發生,但心情不錯。'); endTurn(); }],
-        ['撈池底的碎銀', () => { if (S.flags.scoop === day()) return log('池底已經被你撈乾淨了。'); S.flags.scoop = day(); const n = ri(2, 7); P.gold += n; log(`你捲起袖子,撈了 ${n} 兩濕答答的碎銀。`, 'crime'); if (!crime('steal', { value: n, seenBy: spotted() })) gainProf('tou', 1); endTurn(); }],
+        ['擲入 1 兩銀子許願', () => { if (P.gold < 1) return log('你連一文錢都沒有。'); P.gold--; if (rnd() < .25) { P.hp = Math.min(maxHp(), P.hp + 6); log('銀子沉入池底。你覺得精神一振。', 'good'); } else log('銀子沉入池底。什麼也沒發生，但心情不錯。'); endTurn(); }],
+        ['撈池底的碎銀', () => { if (S.flags.scoop === day()) return log('池底已經被你撈乾淨了。'); S.flags.scoop = day(); const n = ri(2, 7); P.gold += n; log(`你捲起袖子，撈了 ${n} 兩濕答答的碎銀。`, 'crime'); if (!crime('steal', { value: n, seenBy: spotted() })) gainProf('tou', 1); endTurn(); }],
         ['離開']]);
     case O.ALTAR: return altarPray();
     case O.WELL: P.sat = Math.min(100, P.sat + 2); log('你喝了一口清涼的井水。'); return endTurn();
@@ -376,7 +378,7 @@ function tryMove(dx, dy, atk) {
     UI.interact(e); return false;
   }
   const k = K(nx, ny), o = OB[k];
-  if (GR[k] === G.WATER) { log('水太深,過不去。'); return false; }
+  if (GR[k] === G.WATER) { log('水太深，過不去。'); return false; }
   if (o === O.DOOR) {
     const ds = S.doors[k];
     if (!(ds && ds.o)) { const L = lockFor(k); if (L > 0) { UI.lockPrompt('door', k, L); return false; } }
@@ -387,13 +389,13 @@ function tryMove(dx, dy, atk) {
   moveEnt(P, nx, ny);
   const lt = loadTier(); if (lt) gainProf('fuz', (lt === 1 ? 4 : 6) * STEP_H);   // 舊版：背重趕路每小時 4／6
   const here = S.gitems.filter(g => g.x === nx && g.y === ny);
-  if (here.length) log(`地上有${here.map(g => g.id === 'gold' ? g.n + ' 兩銀子' : ITEMS[g.id].n).join('、')}${here.some(g => g.z >= 0) ? '(別人的東西)' : ''}。`);
+  if (here.length) log(`地上有${here.map(g => g.id === 'gold' ? `銀子 ${g.n} 兩` : ITEMS[g.id].n).join('、')}${here.some(g => g.z >= 0) ? '（別人的東西）' : ''}。`);
   passTime(stepMins(), { w: actW('attack') }); mapStepped(); return true;   // 窯口、樓梯（dun.js）
 }
 function waitTurn() { if (S.over || S.arrest) return; endTurn(); }
 function rest(sit) {
   if (S.over || S.arrest) return; if (!sit && !inTown(P.x, P.y)) return campMenu();   // 鎮外：露宿選單（camp.js）
-  if (dangerNear()) return log('附近有敵人,沒辦法休息。', 'bad');
+  if (dangerNear()) return log('附近有敵人，沒辦法休息。', 'bad');
   log('你坐下來休息了一會兒。'); if (passTime(60, {})) { P.hp = Math.min(maxHp(), P.hp + 4); P.fat = Math.max(0, P.fat - 10); } UI.refresh();   // 疲累照舊版茶攤歇腳：每小時 −10
 }
 function dangerNear() { for (const e of S.ents) if (!e.dead && isHostile(e) && mdist(e, P) <= 6 && los(e.x, e.y, P.x, P.y)) return true; return false; }
@@ -410,9 +412,9 @@ function passTime(mins, o) {
     beatTicks(tk);
     folkTick(); lawTick();
     if (S.t % 1440 === 360) dawn();
-    if (S.t % 1440 === 1260 && !o.safe) log('夜幕降臨,家家戶戶鎖上了門。', 'sys');
+    if (S.t % 1440 === 1260 && !o.safe && onWild()) log('夜幕降臨，家家戶戶鎖上了門。', 'sys');
     if (S.over || S.arrest) { ok = false; break; }
-    if (steps > 1 && !o.safe && !o.w && dangerNear()) { log('有危險靠近,你停了下來。', 'bad'); ok = false; break; }
+    if (steps > 1 && !o.safe && !o.w && dangerNear()) { log('有危險靠近，你停了下來。', 'bad'); ok = false; break; }
   }
   if (!S.over) trespassCheck();
   S.turn = (S.turn || 0) + 1; if (S.turn % 20 === 0) save();
@@ -441,7 +443,7 @@ function dawn() {
   beastDawn();
   favorDawn();
   questTick();
-  if (!P._away) log(`第 ${day()} 天。天亮了,${TOWN_NAME}的窯火又旺了起來。`, 'sys');
+  if (!P._away) log(`第 ${day()} 天。天亮了，${TOWN_NAME}的窯火又旺了起來。`, 'sys');
 }
 
 /* ---------- NPC AI ---------- */
@@ -480,7 +482,7 @@ function npcTurn(e) {
 // monTurn（野外敵人）在 beast.js
 function followTurn(e) {
   const d = DEF[e.def];
-  if (e.mercUntil && S.t >= e.mercUntil) { e.follow = 0; e.mercUntil = 0; log(`${d.n}:「合約到期了。後會有期。」`, 'npc'); return; }
+  if (e.mercUntil && S.t >= e.mercUntil) { e.follow = 0; e.mercUntil = 0; log(`${d.n}：「合約到期了。後會有期。」`, 'npc'); return; }
   if (P._away) return;
   let best = null, bd = 99;
   for (const o of S.ents) { if (o.dead || o === e || !isHostile(o) || mdist(o, P) > 6) continue; const de = mdist(o, e); if (de < bd) { bd = de; best = o; } }
@@ -502,7 +504,7 @@ function talkLine(e) {
 function affReward(e) {
   if (e.aff < 50 || e.gifted || e.k !== 'npc') return;
   e.gifted = 1; const g = AFF_GIFT[e.def] || ['bread', 2]; addItem(g[0], g[1]);
-  log(`${eName(e)}:「這個送你,謝謝你一直以來的照顧。」你收到了${ITEMS[g[0]].n}${g[1] > 1 ? ' ×' + g[1] : ''}。`, 'good');
+  log(`${eName(e)}：「這個送你，謝謝你一直以來的照顧。」你收到了${ITEMS[g[0]].n}${g[1] > 1 ? ' ×' + g[1] : ''}。`, 'good');
 }
 function giveGift(e, idx) {
   const it = P.inv[idx]; if (!it) return; const I = ITEMS[it.id], d = DEF[e.def];
@@ -511,7 +513,7 @@ function giveGift(e, idx) {
     if (I.t !== 'food' && it.id !== 'meat') return log(`${d.n}聞了聞${I.n},沒有興趣。`);
     (e.know || (e.know = {}))[it.id] = d.pet ? 20 : 8;   // 送過才知道對方喜不喜歡（送禮面板用）
     removeItem(idx, 1); e.aff += d.pet ? 20 : 8; UI.emote(e, '♥'); log(`${d.n}開心地吃掉了${I.n}。`, 'good');
-    if (d.pet && e.aff >= 40 && !e.follow) { e.follow = 1; e.st = 'n'; log('阿福決定跟著你了!牠會幫你咬敵人。', 'good'); }
+    if (d.pet && e.aff >= 40 && !e.follow) { e.follow = 1; e.st = 'n'; log('阿福決定跟著你了！牠會幫你咬敵人。', 'good'); }
     return endTurn();
   }
   let v = I.gift || (I.t === 'food' ? 3 : I.t === 'potion' ? 5 : 1); if (d.beggar && I.t === 'food') v = 8;
@@ -519,18 +521,18 @@ function giveGift(e, idx) {
   removeItem(idx, 1); e.aff = Math.min(100, e.aff + v); if (I.t === 'potion') favorAdd(FV.DEED.give_potion, 'give_potion');
   const f = e.inv.find(x => x.id === it.id); if (f) f.n++; else e.inv.push({ id: it.id, n: 1 });
   if (v >= 5) UI.emote(e, '♥');
-  log(`你把${I.n}送給了${d.n}。${v >= 10 ? '對方非常高興!' : v >= 5 ? '對方很開心。' : '對方收下了。'}`, 'good');
+  log(`你把${I.n}送給了${d.n}。${v >= 10 ? '對方非常高興！' : v >= 5 ? '對方很開心。' : '對方收下了。'}`, 'good');
   affReward(e); endTurn();
 }
-function priestHeal(e) { if (P.hp >= maxHp()) return log(`${eName(e)}:「你看起來很健康。」`, 'npc'); if (P.gold < 40) return log(`${eName(e)}:「治療需要 40 兩的香油錢……抱歉。」`, 'npc'); P.gold -= 40; P.hp = maxHp(); log(`${eName(e)}在神案前替你上藥,你的傷口癒合了。`, 'good'); endTurn(10); }
+function priestHeal(e) { if (P.hp >= maxHp()) return log(`${eName(e)}：「你看起來很健康。」`, 'npc'); if (P.gold < 40) return log(`${eName(e)}：「治療需要 40 兩的香油錢……抱歉。」`, 'npc'); P.gold -= 40; P.hp = maxHp(); log(`${eName(e)}在神案前替你上藥，你的傷口癒合了。`, 'good'); endTurn(10); }
 function donate(e) { if (P.gold < 100) return log('你沒有 100 兩可以奉獻。'); P.gold -= 100; lawDeed('donate', true); favorDonate(100); e.aff = Math.min(100, e.aff + 5); log('你奉獻了 100 兩。鎮上的人會記得這件事。', 'good'); affReward(e); UI.refresh(); }
-function hireMerc(e) { if (e.follow) return; if (P.gold < 200) return log(`${eName(e)}:「兩百兩。沒錢免談。」`, 'npc'); P.gold -= 200; e.gold += 200; e.follow = 1; e.mercUntil = S.t + 4320; e.st = 'n'; log(`${eName(e)}收下銀子:「三天。走吧。」`, 'good'); UI.refresh(); }
+function hireMerc(e) { if (e.follow) return; if (P.gold < 200) return log(`${eName(e)}：「兩百兩。沒錢免談。」`, 'npc'); P.gold -= 200; e.gold += 200; e.follow = 1; e.mercUntil = S.t + 4320; e.st = 'n'; log(`${eName(e)}收下銀子：「三天。走吧。」`, 'good'); UI.refresh(); }
 function alms(e) {
   if (P.gold < 10) return log('你自己也沒幾個錢。'); P.gold -= 10; e.gold += 10; e.aff = Math.min(100, e.aff + 4);
   lawDeed('alms', true);   // 舊版施捨：小善，每天有上限
   favorAdd(FV.DEED.alms, 'alms');
-  log(`${eName(e)}:「好心人會有好報的……」`, 'npc'); affReward(e); UI.refresh();
+  log(`${eName(e)}：「好心人會有好報的……」`, 'npc'); affReward(e); UI.refresh();
 }
-function song(e) { if (P.gold < 5) return log(`${eName(e)}:「沒有銀子,就沒有歌。」`, 'npc'); P.gold -= 5; e.gold += 5; e.aff = Math.min(100, e.aff + 1); log(`${eName(e)}撥動琴弦:${pick(SONGS)}`, 'npc'); P.hp = Math.min(maxHp(), P.hp + 3); endTurn(10); }
-function wakeUp(e) { e.st = 'n'; e.awake = S.t + 90; e.aff = Math.max(-100, e.aff - 3); log(`${eName(e)}:「${pick(GENERIC.woke)}」`, 'npc'); endTurn(); }
+function song(e) { if (P.gold < 5) return log(`${eName(e)}：「沒有銀子，就沒有歌。」`, 'npc'); P.gold -= 5; e.gold += 5; e.aff = Math.min(100, e.aff + 1); log(`${eName(e)}撥動琴弦：${pick(SONGS)}`, 'npc'); P.hp = Math.min(maxHp(), P.hp + 3); endTurn(10); }
+function wakeUp(e) { e.st = 'n'; e.awake = S.t + 90; e.aff = Math.max(-100, e.aff - 3); log(`${eName(e)}：「${pick(GENERIC.woke)}」`, 'npc'); endTurn(); }
 // 逮捕、坐牢、自首在 law.js

@@ -43,6 +43,10 @@ const assert = require('assert');
     run(2 * 1440 + 3 * 60);
     const inBed = S.ents.filter(e => e.k === 'npc' && e.st === 's' && OB[K(e.x, e.y)] === O.BED);
     out.bedAt3 = [inBed.length, NPCS.length];
+    // 傍晚一群人去客棧時不會堵在門口（每扇外門被同一段人連續佔住不超過一小時）
+    { const doors = Object.keys(DOORS).map(Number).filter(k => !DOORS[k].inner), run = {}; let mx = 0; P._away = 1;
+      for (let i = 0; i < 720 * 3; i++) { S.t += 2; for (const e of S.ents) if (!e.dead) npcTurn(e); if (S.t % 1440 === 360) dawn(); for (const k of doors) { run[k] = entAt(k % MW, (k / MW) | 0) ? (run[k] || 0) + 2 : 0; mx = Math.max(mx, run[k]); } }
+      P._away = 0; out.doorBlock = mx; }
     // 委託榜
     interactObj(81, 19); out.board = panelEl.textContent.includes('委託榜') && panelEl.querySelectorAll('.it').length >= 3; closePanel();
     return out;
@@ -60,6 +64,7 @@ const assert = require('assert');
   assert.ok(r.shopNoon.every(x => x.endsWith(':ok')), r.shopNoon.join());
   assert.ok(r.bedAt3[0] / r.bedAt3[1] >= .75, '凌晨三點多數人在床上');
   assert.ok(r.board, '委託榜打開後應列出委託');
+  assert.ok(r.doorBlock <= 60, '有人堵在門口 ' + r.doorBlock + ' 分鐘');
   assert.deepStrictEqual(errs, []);
   console.log('town ok');
   await b.close();

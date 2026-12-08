@@ -235,7 +235,7 @@ function dunMonTurn(e) {
   if (Math.abs(e.x - t[0]) + Math.abs(e.y - t[1]) <= 1) e.ri++; else if (!stepTo(e, t[0], t[1])) e._wait2 = (e._wait2 || 0) + 1;
   if (e._wait2 > 4) { e.ri++; e._wait2 = 0; }
 }
-KILL_HOOKS.push((e) => { if (e.mon === 'corpse_king') { S.flags.guyaoKing = (S.flags.guyaoKing || 0) + 1; log(DS.log.boss, 'good'); } });
+KILL_HOOKS.push((e) => { if (e.mon === 'corpse_king') { S.flags.guyaoKing = (S.flags.guyaoKing || 0) + 1; } });   // 不另記「王倒下了」：killEnt 已經記了「窯屍王倒下了」
 
 /* ---------- 窯口與樓梯：走上去就問（game.js tryMove 每步叫） ---------- */
 function mapStepped() {
@@ -252,7 +252,7 @@ function mapStepped() {
   if (o === O.DSTAIR_UP) return UI.choice('上樓梯', '往上一層的樓梯，回到' + GY.floorNames[0] + '。', [['上到' + GY.floorNames[0], () => dunStairs(1)], ['留下']]);
 }
 function dunEnter() {
-  passTime(10, {}); if (S.over || S.arrest) return;
+  passTime(10, { safe: 1 }); if (S.over || S.arrest) return;   // 進出與上下樓是一件事，不會被「有危險靠近」打斷在半路
   const c = dunCycle();
   if (!S.dun || S.dun.c !== c) { S.dun = { c, s: (rnd() * 1e9) | 0 }; if (S.maps) { delete S.maps.guyao1; delete S.maps.guyao2; } }   // 新的一輪：重新生成
   gotoMap('guyao1', ...cellXY(dunLayout(1).up));
@@ -260,11 +260,11 @@ function dunEnter() {
   if (!lightVal()) log('四下漆黑，只摸得到身邊一格。', 'bad');
 }
 function dunStairs(f) {
-  passTime(6, {}); if (S.over) return;
+  passTime(6, { safe: 1 }); if (S.over) return;
   const F = dunLayout(f); gotoMap('guyao' + f, ...cellXY(f === 2 ? F.up : F.down));
   log((f === 2 ? DS.log.down : DS.log.up).replace('{floor}', GY.floorNames[f - 1]), 'sys');
 }
 function dunOut() {
-  passTime(10, {}); if (S.over) return;
+  passTime(10, { safe: 1 }); if (S.over) return;
   dunRecall(); log('你從窯口鑽了出來，外頭的風是冷的。', 'sys');
 }

@@ -31,7 +31,7 @@ const NPCS = (function () {
   return [
     // 七位有店或有職的:睡在自己店裡
     old('np_qian', 0, P(2, 5, { look: { head: 'short', hair: '#2e2a38', skin: 0, body: 'tunic', cloth: '#2f4a6a', pants: '#2a2733' },
-      pos: [66, 11], bed: [72, 9], sleep: [22, 6], sched: [[6, 66, 11, 1], [20, 98, 18, 1]], shop: 'hy_market' })),
+      pos: [66, 11], bed: [72, 9], sleep: [22, 6], sched: [[6, 66, 11, 1], [20, 100, 14, 1]], shop: 'hy_market' })),
     old('np_liu', 0, P(3, 6, { look: { head: 'bun', hair: '#3a2a22', skin: 0, body: 'dress', cloth: '#8a3a34' },
       pos: [104, 15], bed: [105, 9], sleep: [1, 8], sched: [[8, 104, 15, 1]], shop: 'hy_inn', inn: 1 })),
     old('np_baizhu', 0, P(3, 3, { look: { head: 'beard', hair: '#d7d2c8', skin: 3, body: 'robe', cloth: '#5d7a3a', trim: '#3f5a2a' },
@@ -39,7 +39,7 @@ const NPCS = (function () {
     old('np_shigan', 0, P(8, 3, { look: { head: 'beard', hair: '#2e2a28', skin: 2, body: 'apron', cloth: '#4a3a32' },
       pos: [100, 25], bed: [105, 23], sleep: [22, 5], sched: [[5, 100, 25, 1]], shop: 'hy_smith', brave: 1 })),
     old('np_zhou', 0, P(4, 5, { look: { head: 'hat', hair: '#888', skin: 1, body: 'robe', cloth: '#3d4a6a', trim: '#d9b45a', hat: '#2a2733' },
-      pos: [85, 12], bed: [89, 12], sleep: [22, 6], sched: [[7, 85, 12, 0], [12, 83, 26, 3], [14, 85, 12, 0], [18, 98, 18, 1]] })),
+      pos: [85, 12], bed: [89, 12], sleep: [22, 6], sched: [[7, 85, 12, 0], [12, 83, 26, 3], [14, 85, 12, 0], [18, 96, 15, 1]] })),
     old('np_yabo', 0, P(3, 4, { look: { head: 'bald', hair: '#888', skin: 3, body: 'robe', cloth: '#6b5a4a', trim: '#8a7a5a' },
       pos: [66, 22], bed: [63, 26], sleep: [21, 5], sched: [[5, 66, 22, 2]], priest: 1 })),
     old('np_pijiang', 'quiet', P(4, 3, { look: { head: 'hat', hair: '#5b4636', skin: 1, body: 'apron', cloth: '#7a5a3a', hat: '#6b4424' },
@@ -52,14 +52,14 @@ const NPCS = (function () {
     dep('hy_apoth_dep', 'seat_hy_apoth_dep', 'm', 'timid', P(1, 3, { look: { head: 'short', hair: '#4a3a2a', skin: 3, body: 'tunic', cloth: '#6f8f4a' },
       pos: [70, 41], bed: [91, 32], sleep: [21, 5], sched: [[6, 70, 41, 1], [9, 68, 36, 1], [17, 84, 22, 2]] })),
     dep('hy_smith_dep', 'seat_hy_smith_dep', 'm', 'hot', P(4, 2, { look: { head: 'short', hair: '#2a2622', skin: 2, body: 'apron', cloth: '#5a4a42' },
-      pos: [98, 25], bed: [92, 32], sleep: [22, 5], sched: [[5, 98, 25, 1], [18, 98, 18, 1]], brave: 1 })),
+      pos: [98, 25], bed: [92, 32], sleep: [22, 5], sched: [[5, 98, 25, 1], [18, 98, 14, 1]], brave: 1 })),
     dep('hy_clerk', 'seat_hy_clerk', 'm', 'alert', P(2, 6, { look: { head: 'hat', hair: '#2e2a38', skin: 0, body: 'robe', cloth: '#4a5a6a', trim: '#c9c2b0', hat: '#2a2733' },
       pos: [87, 12], bed: [96, 32], sleep: [22, 6], sched: [[7, 87, 12, 0], [17, 81, 20, 1]] })),
     // 街上的人
     old('np_miner', 0, P(3, 3, { look: { head: 'bald', hair: '#aaa', skin: 2, body: 'tunic', cloth: '#5a5560', pants: '#3a3540' },
-      pos: [79, 25], bed: [97, 32], sleep: [21, 5], sched: [[6, 79, 25, 2], [18, 100, 18, 1]] })),
+      pos: [79, 25], bed: [97, 32], sleep: [21, 5], sched: [[6, 79, 25, 2], [18, 101, 15, 1]] })),
     old('np_keeper', 'quiet', P(4, 4, { look: { head: 'hood', hair: '#555', skin: 3, body: 'robe', cloth: '#3a3a48', trim: '#55556a' },
-      pos: [84, 6], bed: [99, 32], sleep: [21, 4], sched: [[4, 84, 6, 2], [19, 97, 18, 1]] })),
+      pos: [84, 6], bed: [99, 32], sleep: [21, 4], sched: [[4, 84, 6, 2], [19, 95, 16, 1]] })),
     // 差役:南門兩名站崗(不睡),兩名巡街(一日一夜),床在鎮衙
     folk('guard_g1', '差役', 'soldier', 'm', 'alert', P(9, 5, { look: Object.assign({ skin: 0 }, GUARD), pos: [82, 42], sched: [[0, 82, 42, 0]], guard: 1, brave: 1 })),
     folk('guard_g2', '差役', 'soldier', 'm', 'hot', P(9, 5, { look: Object.assign({ skin: 2 }, GUARD), pos: [85, 42], sched: [[0, 85, 42, 0]], guard: 1, brave: 1 })),
@@ -71,7 +71,7 @@ const NPCS = (function () {
     folk('kiln_w1', '窯工', 'miner', 'm', 'quiet', P(4, 2, { look: { head: 'short', hair: '#222', skin: 2, body: 'tunic', cloth: '#4a4650', pants: '#2a2733' },
       pos: [70, 6], bed: [100, 32], sleep: [21, 5], sched: [[5, 70, 6, 2], [18, 86, 27, 2]] })),
     folk('kiln_w2', '窯工', 'miner', 'm', 'hot', P(4, 2, { look: { head: 'bald', hair: '#444', skin: 1, body: 'tunic', cloth: '#5a4a42', pants: '#3a3540' },
-      pos: [90, 6], bed: [88, 38], sleep: [21, 5], sched: [[5, 90, 6, 2], [18, 100, 18, 1]] })),
+      pos: [90, 6], bed: [88, 38], sleep: [21, 5], sched: [[5, 90, 6, 2], [18, 102, 14, 1]] })),
     folk('kiln_w3', '窯工', 'miner', 'f', 'mild', P(3, 3, { look: { head: 'bun', hair: '#2a2622', skin: 0, body: 'dress', cloth: '#5a5560' },
       pos: [99, 6], bed: [99, 38], sleep: [21, 5], sched: [[5, 99, 6, 2], [17, 103, 36, 1]] })),
     folk('stall_veg', '菜販', 'herb', 'f', 'mild', P(1, 4, { look: { head: 'long', hair: '#3a2a22', skin: 1, body: 'dress', cloth: '#7a8f4a' },
@@ -93,8 +93,8 @@ const NPCS = (function () {
 })();
 
 const ANIMALS = [
-  { id: 'cat', n: '花貓', role: '客棧的貓', spr: 'cat', fur: '#8a6a4a', lvl: 1, pos: [97, 19], rad: 4, lines: ['喵。', '花貓瞇起眼睛,尾巴掃過爐邊的灰。', '花貓舔了舔沾了煤灰的爪子。'] },
-  { id: 'dog', n: '黃狗', role: '野狗', spr: 'dog', fur: '#c9955a', lvl: 3, pos: [84, 27], rad: 6, pet: 1, lines: ['汪!', '黃狗搖著尾巴,盯著你的背包。', '黃狗在你腳邊轉圈。'] },
+  { id: 'cat', n: '花貓', role: '客棧的貓', spr: 'cat', fur: '#8a6a4a', lvl: 1, pos: [97, 19], rad: 4, lines: ['喵。', '花貓瞇起眼睛，尾巴掃過爐邊的灰。', '花貓舔了舔沾了煤灰的爪子。'] },
+  { id: 'dog', n: '黃狗', role: '野狗', spr: 'dog', fur: '#c9955a', lvl: 3, pos: [84, 27], rad: 6, pet: 1, lines: ['汪！', '黃狗搖著尾巴，盯著你的背包。', '黃狗在你腳邊轉圈。'] },
   { id: 'hen1', n: '母雞', role: '家禽', spr: 'hen', lvl: 1, pos: [104, 36], rad: 2, hen: 1, lines: ['咯咯。'] },
   { id: 'hen2', n: '母雞', role: '家禽', spr: 'hen', lvl: 1, pos: [105, 36], rad: 2, hen: 1, lines: ['咯咯咯。'] },
   { id: 'hen3', n: '母雞', role: '家禽', spr: 'hen', lvl: 1, pos: [105, 40], rad: 2, hen: 1, lines: ['咯。'] }
@@ -110,18 +110,18 @@ const FOE_SPR = {
 };
 
 const GENERIC = {
-  scared: ['別、別過來!差爺——!', '救命啊!', '離我遠一點!'],
+  scared: ['別、別過來！差爺——！', '救命啊！', '離我遠一點！'],
   disgust: ['……我跟你這種人沒什麼好說的。', '鎮上的人都在傳你的事。走開。'],
-  woke: ['嗯……?大半夜的做什麼啦……', '呼啊……有什麼事不能明天說嗎?'],
-  thief: ['有小偷!', '抓賊啊!', '你的手在摸哪裡!'],
-  murder: ['殺人啦!', '差爺!快來人啊!'],
-  guardChase: ['站住!', '奉鎮衙之命,束手就擒!', '別想跑!']
+  woke: ['嗯……？大半夜的做什麼啦……', '呼啊……有什麼事不能明天說嗎？'],
+  thief: ['有小偷！', '抓賊啊！', '你的手在摸哪裡！'],
+  murder: ['殺人啦！', '差爺！快來人啊！'],
+  guardChase: ['站住！', '奉鎮衙之命，束手就擒！', '別想跑！']
 };
 const EPITAPHS = [
-  '「這裡躺著老麵包師。他的麵包比這塊石頭還硬。」', '「我早就說過我不舒服。」', '「欠酒館的帳,來世再還。」',
-  '「偷了隊長的午餐。安息吧。」', '「生於霧中,歸於霧中。」', '「此人曾試圖撫摸灰狼。」'
+  '「這裡躺著老麵包師。他的麵包比這塊石頭還硬。」', '「我早就說過我不舒服。」', '「欠酒館的帳，來世再還。」',
+  '「偷了隊長的午餐。安息吧。」', '「生於霧中，歸於霧中。」', '「此人曾試圖撫摸灰狼。」'
 ];
 const SONGS = [
-  '♪ 東門外,綠果凍,一蹦一跳撞樹叢 ♪', '♪ 男爵的箱子七道鎖,鎖不住的是寂寞 ♪',
-  '♪ 夜巡的燈,晃呀晃,照不到屋後那扇窗 ♪', '♪ 河水長,橋板響,過橋別回頭張望 ♪'
+  '♪ 東門外，綠果凍，一蹦一跳撞樹叢 ♪', '♪ 男爵的箱子七道鎖，鎖不住的是寂寞 ♪',
+  '♪ 夜巡的燈，晃呀晃，照不到屋後那扇窗 ♪', '♪ 河水長，橋板響，過橋別回頭張望 ♪'
 ];

@@ -82,9 +82,9 @@ function containerPanel(k) {
     render() {
       const left = c.items.length ? c.items.map((it, i) => it.id === 'gold' ? `<button class="it" type="button" data-act="take" data-arg="${i}"><img src="${itemIconURL('gold')}" alt=""><span>銀兩</span><span class="q">×${it.n}</span><span class="p"></span></button>` : itemRow(it, '', 'take', i)).join('') : '<div class="empty">空的。</div>';
       const right = P.inv.map((it, i) => ITEMS[it.id].t === 'quest' ? '' : itemRow(it, '', 'put', i)).join('') || '<div class="empty">背包是空的。</div>';
-      const note = c.free ? '<p class="note ok">這是你的客房櫃子。放在這裡的東西不會被沒收。</p>' : owned ? `<p class="note warn">這是${ownerName(c.z)}的東西。拿走時被看見就是偷竊${c.holy ? ',而且這是廟裡的香油箱' : ''}。${sleepersIn(c.z) ? '屋裡有人睡著，翻動東西可能把他吵醒。' : ''}</p>` : '<p class="note">無主之物,儘管拿。</p>';
+      const note = c.free ? '<p class="note ok">這是你的客房櫃子。放在這裡的東西不會被沒收。</p>' : owned ? `<p class="note warn">這是${ownerName(c.z)}的東西。拿走時被看見就是偷竊${c.holy ? ',而且這是廟裡的香油箱' : ''}。${sleepersIn(c.z) ? '屋裡有人睡著，翻動東西可能把他吵醒。' : ''}</p>` : '<p class="note">無主之物，儘管拿。</p>';
       const evid = c.evid ? '<p class="note">鎮衙的證物箱，收的是差役查扣的東西。</p>' : '';
-      return { title: ODEF[OB[k]].n, cls: 'wide', body: `${note}${evid}<div class="cols"><div><h3>裡面(點一下拿走)</h3><div class="list">${left}</div></div><div><h3>你的背包(點一下放入)</h3><div class="list">${right}</div></div></div><div class="opts">${optHTML({ act: 'close', label: '關上' })}</div>` };
+      return { title: ODEF[OB[k]].n, cls: 'wide', body: `${note}${evid}<div class="cols"><div><h3>裡面（點一下拿走）</h3><div class="list">${left}</div></div><div><h3>你的背包（點一下放入）</h3><div class="list">${right}</div></div></div><div class="opts">${optHTML({ act: 'close', label: '關上' })}</div>` };
     },
     on: { take(i) { takeFrom(k, +i); }, put(i) { putInto(k, +i); } } });
 }
@@ -93,7 +93,7 @@ UI.lockPrompt = (kind, k, L) => {
   openPanel({
     render() {
       const n = countItem('pick'), cur = kind === 'door' ? lockFor(k) : S.cont[k].lock;
-      return { title: kind === 'door' ? '上鎖的門' : '上鎖的箱子', body: `<p class="say me">鎖得很緊。這把鎖的等級是 ${cur}(最高 4)。</p><p class="note warn">撬鎖時被人看見是犯罪。失敗有可能折斷開鎖針。</p><div class="opts">${optHTML({ act: 'pick', label: '撬鎖', extra: n ? `開鎖針 ×${n} · 成功率 ${lockChance(cur)}%` : '沒有開鎖針', cls: 'crime', dis: !n })}${optHTML({ act: 'close', label: '離開' })}</div>` };
+      return { title: kind === 'door' ? '上鎖的門' : '上鎖的箱子', body: `<p class="say me">鎖得很緊。這把鎖的等級是 ${cur}（最高 4）。</p><p class="note warn">撬鎖時被人看見是犯罪。失敗有可能折斷開鎖針。</p><div class="opts">${optHTML({ act: 'pick', label: '撬鎖', extra: n ? `開鎖針 ×${n} · 成功率 ${lockChance(cur)}%` : '沒有開鎖針', cls: 'crime', dis: !n })}${optHTML({ act: 'close', label: '離開' })}</div>` };
     },
     on: { pick() { const ok = pickLock(kind, k); if (PANEL !== this) return; if (ok) { if (kind === 'cont') containerPanel(k); else closePanel(); } } }
   });
@@ -106,7 +106,7 @@ UI.info = (title, text) => UI.choice(title, text, [['好']]);
 // 盤查、緝拿、牢房、鎮衙的面板在 panel_law.js
 UI.death = () => {
   openPanel({ locked: 1,
-    render() { const o = S.over; return { title: '你倒下了', body: `<p class="say me">第 ${o.day} 天,你被${esc(o.cause)}擊倒,眼前一黑。</p><p class="note">${o.wanted ? '你身上有案。差役會把你押進牢房，贓物全部沒收。' : `好心人會把你抬到${BLD[BIDX.hy_shrine].n}。治療的代價是一半的銀兩。`}</p><div class="opts">${optHTML({ act: 'up', label: '睜開眼睛' })}</div>` }; },
+    render() { const o = S.over; return { title: '你倒下了', body: `<p class="say me">第 ${o.day} 天，你被${esc(o.cause)}擊倒，眼前一黑。</p><p class="note">${o.wanted ? '你身上有案。差役會把你押進牢房，贓物全部沒收。' : `好心人會把你抬到${BLD[BIDX.hy_shrine].n}。治療的代價是一半的銀兩。`}</p><div class="opts">${optHTML({ act: 'up', label: '睜開眼睛' })}</div>` }; },
     on: { up() { closePanel(); revive(); UI.log(); } } });
 };
 
@@ -114,10 +114,10 @@ function helpPanel(first) {
   openPanel({ sure: 0,
     render() {
       return { title: first ? '歡迎' : '說明', body: `<div class="title-art">山海錄<small>第二版 · ${TOWN_NAME}</small></div>
-<p class="lead">你是剛到鎮上的旅人。這裡的每個人都有自己的作息、錢包和脾氣。要幫忙跑腿賺錢,還是趁夜摸進別人家,都由你決定。只是別被看見。</p>
-<div class="keys"><kbd>WASD / 方向鍵</kbd><span>移動。撞向居民是交談,撞向門、箱子、告示板是使用</span><kbd>滑鼠 / 觸控</kbd><span>點地面自動走過去,點相鄰的人或物件與之互動</span><kbd>Shift + 方向</kbd><span>直接攻擊那個方向的對象</span><kbd>G</kbd><span>撿起腳下的東西、採集藥草與作物</span><kbd>空白鍵 / R</kbd><span>等待一回合 / 休息一小時；鎮外是露宿：生火、睡到天亮</span><kbd>I · C</kbd><span>行囊 · 角色</span><kbd>1–8 · Z · X</kbd><span>技能欄：招式、符、藥與食物 · 防禦 · 待機。身邊有幾個敵人時先選目標（方向鍵或點敵人，Esc 取消）</span><kbd>F</kbd><span>拿弓弩時射最近的敵人;否則切換「動武」:開啟後撞到誰就打誰</span><kbd>滾輪</kbd><span>縮放畫面</span></div>
-<p class="note">扒竊、撬鎖、拿走別人的東西時,只要有醒著的人看得到你就可能被舉報。夜裡大家睡著、門會上鎖;關上的門能擋住視線。被看見的人可能喊差役。被通緝後，差役會照檔次盤查、要你補罰金或直接拿人；到鎮衙可以繳罰金或自首。</p>
-<div class="opts two">${optHTML({ act: 'close', label: first ? '開始冒險' : '繼續' })}${optHTML({ act: 'reset', label: this.sure ? '確定刪除進度並重來?' : '重新開始', cls: 'danger' })}</div>` };
+<p class="lead">你是剛到鎮上的旅人。這裡的每個人都有自己的作息、錢包和脾氣。要幫忙跑腿賺錢，還是趁夜摸進別人家，都由你決定。只是別被看見。</p>
+<div class="keys"><kbd>WASD / 方向鍵</kbd><span>移動。撞向居民是交談，撞向門、箱子、告示板是使用</span><kbd>滑鼠 / 觸控</kbd><span>點地面自動走過去，點相鄰的人或物件與之互動</span><kbd>Shift + 方向</kbd><span>直接攻擊那個方向的對象</span><kbd>G</kbd><span>撿起腳下的東西、採集藥草與作物</span><kbd>空白鍵 / R</kbd><span>等待一回合 / 休息一小時；鎮外是露宿：生火、睡到天亮</span><kbd>I · C</kbd><span>行囊 · 角色</span><kbd>1–8 · Z · X</kbd><span>技能欄：招式、符、藥與食物 · 防禦 · 待機。身邊有幾個敵人時先選目標（方向鍵或點敵人，Esc 取消）</span><kbd>F</kbd><span>拿弓弩時射最近的敵人；否則切換「動武」：開啟後撞到誰就打誰</span><kbd>滾輪</kbd><span>縮放畫面</span></div>
+<p class="note">扒竊、撬鎖、拿走別人的東西時，只要有醒著的人看得到你就可能被舉報。夜裡大家睡著、門會上鎖；關上的門能擋住視線。被看見的人可能喊差役。被通緝後，差役會照檔次盤查、要你補罰金或直接拿人；到鎮衙可以繳罰金或自首。</p>
+<div class="opts two">${optHTML({ act: 'close', label: first ? '開始冒險' : '繼續' })}${optHTML({ act: 'reset', label: this.sure ? '確定刪除進度並重來？' : '重新開始', cls: 'danger' })}</div>` };
     },
     on: { reset() { if (!this.sure) { this.sure = 1; return; } newGame(); save(); closePanel(); UI.refresh(); UI.log(); helpPanel(true); } } });
 }

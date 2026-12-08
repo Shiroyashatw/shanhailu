@@ -27,8 +27,9 @@ const path = require('path');
     const d0 = DEF[v.def].temper; DEF[v.def].temper = 'alert'; const ca = stealChance(v); DEF[v.def].temper = 'muddle'; const cm = stealChance(v); DEF[v.def].temper = d0;
     ok(ca < cm, `警覺 ${ca}% 不比糊塗 ${cm}% 難`); out.chance = { alert: ca, muddle: cm };
     // 身法、偷竊熟練度提高得手率；睡著更容易
-    const sh = P.attr.shen; const c0 = stealChance(v); P.attr.shen = 20; P.prof.tou.lv = 50; const c1 = stealChance(v); v.st = 's'; const c2 = stealChance(v); v.st = 'n';
-    ok(c0 < c1 && c1 < c2, `身法、熟練、睡著沒有作用 ${c0}/${c1}/${c2}`); P.attr.shen = sh; P.prof.tou.lv = 0;
+    // 睡著跟原本的身法、熟練比（身法 20、熟練 50 常常已經頂到 95%，再睡著也不會更高）
+    const sh = P.attr.shen; const c0 = stealChance(v); P.attr.shen = 20; P.prof.tou.lv = 50; const c1 = stealChance(v); P.attr.shen = sh; P.prof.tou.lv = 0; v.st = 's'; const c2 = stealChance(v); v.st = 'n';
+    ok(c0 < c1 && c0 < c2, `身法、熟練、睡著沒有作用 ${c0}/${c1}/${c2}`);
     ok(lockChance(1) > lockChance(4), '鎖越難越不好開');
 
     // 3. 沒人看見的扒竊不記罪；旁邊有人時會記

@@ -3,19 +3,19 @@
  * 列舉、定義與貼圖都放這一檔;寬兩格的(窯、礦口)右邊那格放 O.WIDE 擋路 */
 Object.assign(O, { KILN: 46, COAL: 47, CART: 48, BONES: 49, MINE: 50, CLIFF: 51, PALISADE: 52, DEADTREE: 53, WIDE: 54, BANNER: 55, HIDERACK: 56, VAT: 57, KILNGOD: 58, MSTALL: 59 });
 const OVAR = {};   // 指定某一格物件用第幾種樣子(鍵是格子代號);沒指定的照雜湊
-ODEF[O.KILN] = { n: '窯', b: true, s: true, l: 3.4, t: '窯口的火日夜不熄,煤灰就是從這裡落到每一片屋瓦上。' };
+ODEF[O.KILN] = { n: '窯', b: true, s: true, l: 3.4, t: '窯口的火日夜不熄，煤灰就是從這裡落到每一片屋瓦上。' };
 ODEF[O.COAL] = { n: '煤堆', b: true, s: false, l: 0, t: '一堆等著進窯的煤。' };
-ODEF[O.CART] = { n: '礦車', b: true, s: false, l: 0, t: '輪軸鏽了,推起來吱嘎作響。' };
+ODEF[O.CART] = { n: '礦車', b: true, s: false, l: 0, t: '輪軸鏽了，推起來吱嘎作響。' };
 ODEF[O.BONES] = { n: '枯骨', b: false, s: false, l: 0, t: '' };
-ODEF[O.MINE] = { n: '礦口', b: true, s: true, l: 0, t: '赤石廢礦的礦口,用木條釘死了。裡面有風吹出來。' };
+ODEF[O.MINE] = { n: '礦口', b: true, s: true, l: 0, t: '赤石廢礦的礦口，用木條釘死了。裡面有風吹出來。' };
 ODEF[O.CLIFF] = { n: '赤岩', b: true, s: true, l: 0, t: '' };
 ODEF[O.PALISADE] = { n: '木柵', b: true, s: true, l: 0, t: '' };
 ODEF[O.DEADTREE] = { n: '枯樹', b: true, s: false, l: 0, t: '' };
-ODEF[O.BANNER] = { n: '商會旗', b: true, s: false, l: 0, t: '天星商會的旗子。藍底,繡著一顆金星。' };
-ODEF[O.HIDERACK] = { n: '皮架', b: true, s: false, l: 0, t: '木架上繃著一張刮淨的獸皮,等著風乾。' };
-ODEF[O.VAT] = { n: '鞣皮桶', b: true, s: false, l: 0, t: '桶裡泡著皮子,味道衝得很。' };
-ODEF[O.KILNGOD] = { n: '窯神像', b: true, s: false, l: 0, t: '窯神像。香火燻了多年,臉已經看不清了。' };
-ODEF[O.MSTALL] = { n: '早市攤', b: true, s: false, l: 0, t: '早市的攤子。天一亮就擺出來,過午就收。' };
+ODEF[O.BANNER] = { n: '商會旗', b: true, s: false, l: 0, t: '天星商會的旗子。藍底，繡著一顆金星。' };
+ODEF[O.HIDERACK] = { n: '皮架', b: true, s: false, l: 0, t: '木架上繃著一張刮淨的獸皮，等著風乾。' };
+ODEF[O.VAT] = { n: '鞣皮桶', b: true, s: false, l: 0, t: '桶裡泡著皮子，味道衝得很。' };
+ODEF[O.KILNGOD] = { n: '窯神像', b: true, s: false, l: 0, t: '窯神像。香火燻了多年，臉已經看不清了。' };
+ODEF[O.MSTALL] = { n: '早市攤', b: true, s: false, l: 0, t: '早市的攤子。天一亮就擺出來，過午就收。' };
 ODEF[O.WIDE] = { n: '', b: true, s: true, l: 0, t: '' };
 
 function buildTownSprites() {
