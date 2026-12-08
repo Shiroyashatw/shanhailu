@@ -102,7 +102,7 @@ function start(data) {
   for (let i = 0; FIREFLY.length < 46 && i < 400; i++) { const x = (h2(i, 1, 70) * MW) | 0, y = (h2(i, 2, 70) * MH) | 0, k = K(x, y); if (BIN[k] < 0 && (GR[k] === G.GRASS || GR[k] === G.DGRASS || GR[k] === G.SAND)) FIREFLY.push([x * 16 + 8, y * 16 + 4]); }
   let fresh = false;
   if (!(data && data.S && loadState(data.S))) { let sv = null; try { sv = localStorage.getItem(SAVE_KEY); } catch (e) { sv = null; } if (!(sv && loadState(sv))) { newGame(); fresh = true; } }
-  resize(); refreshHUD(); UI.log();
+  applyPreview(); resize(); refreshHUD(); UI.log();
   if (S.over) UI.death();
   else if (S.arrest) { const g = S.ents.find(e => e.id === S.arrest && !e.dead); if (g) UI.arrest(g); else S.arrest = null; }
   else if (fresh) helpPanel(true);

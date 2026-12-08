@@ -14,8 +14,9 @@ function refreshHUD() {
   if (P.sat <= 15) tags += '<span class="tag stance">飢餓</span>';
   for (const e of S.ents) if (e.follow && !e.dead) tags += `<span class="tag pal">${esc(eName(e))}</span>`;
   $('tags').innerHTML = tags;
-  const h = hour(), m = S.t % 60, ph = h < 5 ? '深夜' : h < 8 ? '清晨' : h < 12 ? '上午' : h < 17 ? '下午' : h < 21 ? '傍晚' : '夜晚';
-  $('c-time').innerHTML = `第 ${day()} 天 <span>${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}</span> ${ph}`;
+  const D = SHL_DATA, TS = D.TIME_STR, t = S.t, y = TM.yearOf(t);
+  $('c-time').innerHTML = `${TS.phase[TM.phaseOf(t)]} <span>${String(hour()).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}</span> ${TS.weather[wxNow()]}`;
+  $('c-date').textContent = `${D.YEAR_NAMES[y] || y + 1}年${D.SEASONS[TM.seasonOf(t)]}・第 ${TM.dayOfSeason(t)} 日`;
   $('c-place').textContent = regionName(P.x, P.y);
   $('bar').classList.toggle('wanted', !!P.wanted); $('a-stance').classList.toggle('on', !!P.stance);
   drawMini();

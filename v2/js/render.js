@@ -14,8 +14,27 @@ const FONT = '"LXGW WenKai TC","Noto Sans TC","PingFang TC","Microsoft JhengHei"
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const lastLog = () => (S.log.length ? S.log[S.log.length - 1].t : '');
 
+/* ---------- 季節與天候 ---------- */
+// 日期、季節、天候一律問舊版的 SHL_TIME(S.t 與舊版 t 同義:開局起算的分鐘,第 1 日 00:00 為 0)。
+// 天候只看世界種子與時刻;舊存檔沒有種子就補一個,之後跟著存檔走
+const TM = SHL_TIME;
+TM.setSeedSource(() => { if (!S) return 0; if (S.seed == null) S.seed = (Math.random() * 4294967296) >>> 0; return S.seed; });
+let GSEASON = -1, WXT = -1, WXNOW = 'clear';
+const wxNow = () => { if (S.t !== WXT) { WXT = S.t; WXNOW = TM.weatherHere(S.t); } return WXNOW; };
+// 預覽(只供檢查畫面):?season=0–3 或 春夏秋冬、?wx=天況代號(clear、overcast、rain、downpour、fog、heavyfog、snow、blizzard)、?hour=0–23。預覽時不存檔
+function applyPreview() {
+  const q = new URLSearchParams(location.search); if (!['season', 'wx', 'hour'].some((k) => q.has(k))) return;
+  save = () => {};
+  const se = q.get('season'), si = se == null ? -1 : '春夏秋冬'.includes(se) ? '春夏秋冬'.indexOf(se) : +se, hr = q.has('hour') ? +q.get('hour') : (S.t % 1440) / 60;
+  const d = si >= 0 && si < 4 ? si * SHL_DATA.TIME.SEASON_DAYS + 14 : Math.floor(S.t / 1440);
+  S.t = d * 1440 + Math.round(hr * 60);
+  if (SHL_DATA.TIME.WX_ORDER.includes(q.get('wx'))) TM._force({ wx: q.get('wx') });
+}
+
 /* ---------- 預繪 ---------- */
 function renderGround() {
+  if (!S) return;   // 季節要看存檔;讀檔後第一格畫面再畫
+  GSEASON = SEASON;
   const [c, g] = mkc(MW * 16, MH * 16), [c2, g2] = mkc(MW * 16, MH * 16);
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
     const t = GR[K(x, y)], nb = [y > 0 ? GR[K(x, y - 1)] : t, x < MW - 1 ? GR[K(x + 1, y)] : t, y < MH - 1 ? GR[K(x, y + 1)] : t, x > 0 ? GR[K(x - 1, y)] : t];
@@ -34,6 +53,7 @@ function renderGround() {
 }
 function buildMini() {
   const [c, g] = mkc(MW, MH); const GC = ['#4f8745', '#b89a6a', '#8d8a94', '#3f86bf', '#a9744a', '#a5a4b0', '#7a5536', '#a87446', '#a23b3b', '#d9c58c', '#3f6f40'];
+  GC[G.GRASS] = GHEX[G.GRASS][1]; GC[G.DGRASS] = GHEX[G.DGRASS][1];   // 草地跟著季節
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
     const k = K(x, y), o = OB[k]; let col = GC[GR[k]];
     if ((o >= O.WALL_H && o <= O.WALL_R) || o === O.WIN_H || o === O.WIN_S) col = '#241d2c'; else if (o === O.DOOR) col = '#e8c45a'; else if (o === O.TREE || o === O.PINE) col = '#2c5f38';
@@ -131,22 +151,50 @@ function lighting(now, pp) {
   if (hh >= 17.5 && hh < 20) R(vg, `rgba(255,120,50,${.11 * (1 - Math.abs(hh - 18.75) / 1.25)})`, 0, 0, VW, VH);
   else if (hh >= 5 && hh < 7.5) R(vg, `rgba(255,190,130,${.1 * (1 - Math.abs(hh - 6.25) / 1.25)})`, 0, 0, VW, VH);
 }
-function critters(now, hh, na) {
-  if (hh >= 7 && hh < 18.5) FLOWERS.forEach((f, i) => {   // 白天:花叢邊的蝴蝶
+function critters(now, hh, na, wx) {
+  if (hh >= 7 && hh < 18.5 && SEASON < 3 && (wx === 'clear' || wx === 'overcast')) FLOWERS.forEach((f, i) => {   // 白天:花叢邊的蝴蝶
     const t = now / 1000 + i * 2.3, sx = Math.round(f[0] * 16 + 8 + Math.sin(t * .9) * 12 + Math.sin(t * 2.3) * 4 - camx), sy = Math.round(f[1] * 16 - 2 + Math.cos(t * .7) * 7 - camy);
     if (sx < 0 || sy < 0 || sx > VW || sy > VH) return; const c = ['#f4f0e6', '#f2c94d', '#e9a0b8', '#8fc7f0'][i % 4];
     if (((now / 110 + i) | 0) % 2) { R(vg, c, sx - 1, sy, 1, 1); R(vg, c, sx + 1, sy, 1, 1); } else { R(vg, c, sx - 1, sy - 1, 1, 2); R(vg, c, sx + 1, sy - 1, 1, 2); }
     R(vg, '#2a2233', sx, sy, 1, 1);
   });
 }
-function nightLife(now, hh, na) {
-  if (na > .3) for (let i = 0; i < FIREFLY.length; i++) {   // 夜裡的螢火蟲
+// 天候:陰雨雪先用 multiply 壓暗(不糊、不髒),粒子畫在光影之後、一律整數像素
+const WXTINT = { overcast: '#c9ced8', rain: '#b6bfcd', downpour: '#a0abbd', snow: '#d3d9e1', blizzard: '#c3cbd5' };
+function wxTint(wx) {
+  if (!WXTINT[wx]) return;
+  vg.globalCompositeOperation = 'multiply'; R(vg, WXTINT[wx], 0, 0, VW, VH); vg.globalCompositeOperation = 'source-over';
+}
+function wxParticles(now, na, wx) {
+  const rain = wx === 'rain' || wx === 'downpour', snow = wx === 'snow' || wx === 'blizzard'; if (!rain && !snow) return;
+  const big = wx === 'downpour' || wx === 'blizzard', n = rain ? (big ? 260 : 120) : (big ? 340 : 140), dim = 1 - na * .5;
+  const SW = VW + 32, SH = VH + 32, wrap = (v, m) => ((v % m) + m) % m - 16;
+  const slant = rain ? (big ? .3 : .18) : (big ? .9 : .15);
+  for (let i = 0; i < n; i++) {
+    const near = h2(i, 4, 81) < .3, sp = rain ? (.17 + h2(i, 3, 81) * .08) * (near ? 1.3 : 1) : (big ? .07 : .022) * (.7 + h2(i, 3, 81) * .6) * (near ? 1.4 : 1);
+    const fy = h2(i, 2, 81) * SH + now * sp - camy, y = Math.round(wrap(fy, SH));
+    const sway = snow ? Math.sin(now / 900 + i * 1.7) * 3 : 0, x = Math.round(wrap(h2(i, 1, 81) * SW - camx - fy * slant + sway, SW));
+    if (rain) {
+      const a = (near ? .62 : .4) * dim, c = `rgba(196,214,238,${a})`, L = big ? 3 : 2;
+      R(vg, c, x, y, 1, L); R(vg, c, x - (slant > .2 ? 1 : 0), y + L, 1, L);
+    } else {
+      const c = `rgba(255,255,255,${(near ? 1 : .8) * dim})`;
+      if (near) R(vg, c, x, y, 2, 2); else R(vg, c, x, y, 1, 1);
+    }
+  }
+  if (wx === 'downpour') for (let i = 0; i < 40; i++) {   // 大雨打在地上的水花
+    const b = ((now / 140) | 0) + i * 7, x = Math.round(h2(b, i, 82) * VW), y = Math.round(h2(i, b, 83) * VH);
+    R(vg, `rgba(214,228,244,${.55 * dim})`, x - 1, y, 1, 1); R(vg, `rgba(214,228,244,${.55 * dim})`, x + 1, y, 1, 1); R(vg, `rgba(214,228,244,${.4 * dim})`, x, y - 1, 1, 1);
+  }
+}
+function nightLife(now, hh, na, wx) {
+  if (na > .3 && SEASON < 2 && !WXTINT[wx]) for (let i = 0; i < FIREFLY.length; i++) {   // 夜裡的螢火蟲
     const f = FIREFLY[i], t = now / 1400 + i * 1.7, al = Math.max(0, Math.sin(now / 520 + i * 2.1)) * na * 1.3; if (al < .05) continue;
     const sx = Math.round(f[0] + Math.sin(t) * 9 + Math.sin(t * 2.7) * 3 - camx), sy = Math.round(f[1] + Math.cos(t * .8) * 6 - camy); if (sx < 0 || sy < 0 || sx > VW || sy > VH) continue;
     R(vg, `rgba(214,255,140,${al * .22})`, sx - 1, sy - 1, 3, 3); R(vg, `rgba(232,255,170,${Math.min(1, al)})`, sx, sy, 1, 1);
   }
-  // 晨霧:霧鈴鎮的名字就是這麼來的
-  const amt = hh >= 4.5 && hh < 9 ? .27 * (1 - Math.abs(hh - 6.4) / 2.6) : na > .5 ? .07 : 0; if (amt <= .01) return;
+  // 霧:天候是霧或大霧時才起(SHL_TIME 的霧只在 05:00–10:00,大霧整日);大雪時帶一點白茫
+  const amt = wx === 'heavyfog' ? .42 : wx === 'fog' ? .27 : wx === 'blizzard' ? .14 : 0; if (amt <= .01) return;
   R(vg, `rgba(222,232,240,${amt * .45})`, 0, 0, VW, VH);
   const span = MW * 16 + 400;
   for (let i = 0; i < 26; i++) {
@@ -156,6 +204,8 @@ function nightLife(now, hh, na) {
   }
 }
 function draw(now) {
+  const se = TM.seasonOf(S.t); if (se !== GSEASON) { setSeason(se); buildObjSprites(); renderGround(); buildMini(); }   // 換季才重畫
+  const wx = wxNow();
   const fr = ((now / 500) | 0) % 2, pp = rpos(P, now), mw = MW * 16, mh = MH * 16, hh = (S.t % 1440) / 60, na = nightAlpha();
   camx = VW >= mw ? -((VW - mw) >> 1) : clamp(Math.round(pp[0] * 16 + 8 - VW / 2), 0, mw - VW);
   camy = VH >= mh ? -((VH - mh) >> 1) : clamp(Math.round(pp[1] * 16 + 8 - VH / 2), 0, mh - VH);
@@ -174,9 +224,11 @@ function draw(now) {
     for (let x = x0; x <= x1; x++) { const k = y * MW + x, o = OB[k]; if (o) drawObj(o, x, y, k, fr); }
     const r = rows[y - y0]; if (r) for (const [e, p] of r) drawEnt(e, p, now);
   }
-  critters(now, hh, na);
+  critters(now, hh, na, wx);
+  wxTint(wx);
   lighting(now, pp);
-  nightLife(now, hh, na);
+  wxParticles(now, na, wx);
+  nightLife(now, hh, na, wx);
   if (hover && !PANEL) { vg.strokeStyle = 'rgba(255,255,255,.6)'; vg.strokeRect(hover[0] * 16 - camx + .5, hover[1] * 16 - camy + .5, 15, 15); }
   ctx.imageSmoothingEnabled = false; ctx.drawImage(view, 0, 0, VW * zoom, VH * zoom);
   drawFloats(now);

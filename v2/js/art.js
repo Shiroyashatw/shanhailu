@@ -28,6 +28,23 @@ const GHEX = { [G.GRASS]: ['#457a3f', '#4f8745', '#5f9a50', '#6ba657', '#7fb863'
 const GPAL = { [G.GRASS]: GHEX[G.GRASS].map(rgb), [G.DGRASS]: GHEX[G.DGRASS].map(rgb) };
 const SOILPAL = { [G.PATH]: ['#a98659', '#b9976a', '#c4a374', '#d0b182'].map(rgb), [G.SAND]: ['#c4ae74', '#d2bd84', '#dcc891', '#e8d8a6'].map(rgb) };
 const WATERPAL = ['#3a7db6', '#438bc4', '#5aa2d6', '#7ab9e4', '#c9e8f6'].map(rgb), BANKPAL = ['#6b5338', '#4a3a2c', '#2b5c8a'].map(rgb);
+/* ---------- 四季 ---------- */
+// 0 春 1 夏 2 秋 3 冬。換季時 render.js 呼叫 setSeason 後重畫地表與物件貼圖;夏天就是原本的色盤
+let SEASON = 1;
+const SEASON_ART = [
+  { grass: ['#4c8a43', '#589a4a', '#68ab56', '#78ba61', '#93cc74'], dgrass: ['#3a6a3c', '#447a43', '#528c4c', '#5e9b55', '#75ae66'], path: ['#a98659', '#b9976a', '#c4a374', '#d0b182'], sand: ['#c4ae74', '#d2bd84', '#dcc891', '#e8d8a6'], water: ['#3a7db6', '#438bc4', '#5aa2d6', '#7ab9e4', '#c9e8f6'] },
+  { grass: ['#457a3f', '#4f8745', '#5f9a50', '#6ba657', '#7fb863'], dgrass: ['#36603a', '#3f6f40', '#4d8149', '#588f50', '#6a9f5c'], path: ['#a98659', '#b9976a', '#c4a374', '#d0b182'], sand: ['#c4ae74', '#d2bd84', '#dcc891', '#e8d8a6'], water: ['#3a7db6', '#438bc4', '#5aa2d6', '#7ab9e4', '#c9e8f6'] },
+  { grass: ['#6e7136', '#7c7f3c', '#8e8d45', '#9e9a4e', '#b8ac62'], dgrass: ['#56582e', '#626634', '#71733c', '#7e7f44', '#958f52'], path: ['#a07e55', '#ae8d63', '#b9996c', '#c6a87a'], sand: ['#c0aa72', '#ccb780', '#d6c28c', '#e2d2a0'], water: ['#356f9f', '#3e7cad', '#5091c2', '#6fa8d2', '#c0dceb'] },
+  { grass: ['#a3afbd', '#bdc7d2', '#ccd5de', '#dae1e8', '#eef2f5'], dgrass: ['#95a1b0', '#adb8c5', '#bcc6d1', '#c9d2dc', '#e0e6ec'], path: ['#7b6d60', '#887a6b', '#948675', '#a39482'], sand: ['#b5ad9c', '#c0b8a8', '#cbc4b5', '#d8d2c4'], water: ['#2f5f84', '#386c92', '#4a80a6', '#6595b8', '#b9d2e2'] }
+];
+const ICEPAL = ['#cbdde8', '#e3edf3', '#a8c2d3'].map(rgb);
+function setSeason(s) {
+  SEASON = s; const A = SEASON_ART[s];
+  GHEX[G.GRASS] = A.grass; GHEX[G.DGRASS] = A.dgrass;
+  GPAL[G.GRASS] = A.grass.map(rgb); GPAL[G.DGRASS] = A.dgrass.map(rgb);
+  SOILPAL[G.PATH] = A.path.map(rgb); SOILPAL[G.SAND] = A.sand.map(rgb);
+  A.water.forEach((c, i) => { WATERPAL[i] = rgb(c); });
+}
 function grassRGB(px, py, t) {
   const m = vnoise(px / 23, py / 23, 3) * .6 + vnoise(px / 7, py / 7, 4) * .4 + (h2(px, py, 6) - .5) * .09;
   let i = m < .4 ? 1 : m < .6 ? 2 : 3; const r = h2(px, py, 5); if (r < .04) i--; else if (r > .965) i++;
@@ -121,7 +138,10 @@ function groundPass(g, fr) {
       } else if (water) {
         const wob = vnoise(px / 3.1, py / 3.1 + fr * 5.3, 77);
         if (bank && j < 4) c = BANKPAL[j < 2 ? 0 : j - 2];
-        else {
+        else if (SEASON === 3 && dist(lm, i, j) < 2.2 + vnoise(px / 3.1, py / 3.1, 78) * 2.6) {   // 冬天岸邊結冰(不隨水面動畫)
+          const dm = dist(lm, i, j), th = 2.2 + vnoise(px / 3.1, py / 3.1, 78) * 2.6;
+          c = ICEPAL[dm > th - .9 ? 2 : h2(px, py, 79) > .9 ? 1 : 0];
+        } else {
           const dm = dist(lm, i, j); let wi = dm < .9 + wob * 1.5 ? 4 : dm < 3 + wob * 2 ? 2 : dm < 7 ? 1 : 0;
           if (wi < 3 && vnoise(px / 9 + fr * .7, py / 2.2, 55) > .8) wi++;
           c = WATERPAL[wi];
@@ -142,16 +162,26 @@ function groundPass(g, fr) {
 // 草叢、小花、碎石等點綴
 function groundDeco(g, t, px, py, tx, ty) {
   const H = (i) => h2(tx, ty, 40 + i);
+  if (SEASON === 3 && ZN[K(tx, ty)] < 0 && (t === G.COBBLE || t === G.STONE || t === G.FIELD || t === G.BRIDGE)) {   // 冬天室外硬地面的積雪
+    for (let q = 0; q < 5; q++) { if (H(60 + q) > .55) continue; const x = px + (H(65 + q) * 13 | 0), y = py + 1 + (H(70 + q) * 13 | 0), w = 2 + (H(75 + q) * 3 | 0); R(g, '#e6edf2', x, y, w, 1); R(g, '#b9c5cf', x, y + 1, w, 1); }
+  }
   if (t === G.GRASS || t === G.DGRASS) {
     const c = GHEX[t], n = t === G.DGRASS ? 3 : 2;
+    if (SEASON === 3) {   // 冬:雪地上露出幾根枯草
+      if (H(0) < .22) { const x = px + 2 + (H(1) * 11 | 0), y = py + 3 + (H(2) * 9 | 0); R(g, '#8c7a5a', x, y, 1, 3); R(g, '#a38e66', x + 1, y - 1, 1, 3); R(g, '#8c7a5a', x + 3, y + 1, 1, 2); R(g, c[0], x, y + 3, 4, 1); }
+      return;
+    }
+    if (SEASON === 2 && H(30) < .16) { const x = px + 1 + (H(31) * 13 | 0), y = py + 1 + (H(32) * 13 | 0); R(g, H(33) > .5 ? '#c9602e' : '#e0a03a', x, y, 2, 1); R(g, '#8a4a24', x + (H(34) > .5 ? 1 : 0), y + 1, 1, 1); }   // 秋:落葉
     for (let q = 0; q < n; q++) {
       if (H(q * 5) > (q ? .22 : .45)) continue;
       const x = px + 1 + (H(q * 5 + 1) * 12 | 0), y = py + 2 + (H(q * 5 + 2) * 10 | 0);
       R(g, c[0], x, y + 1, 1, 2); R(g, c[4], x + 1, y, 1, 3); R(g, c[0], x + 2, y + 1, 1, 2);
     }
-    if (H(20) < .06) { const x = px + 2 + (H(21) * 11 | 0), y = py + 2 + (H(22) * 11 | 0); R(g, H(23) > .5 ? '#f4f0e6' : '#f2c94d', x, y, 1, 1); R(g, c[0], x, y + 1, 1, 1); }
+    if (H(20) < (SEASON === 0 ? .14 : SEASON === 2 ? .02 : .06)) { const x = px + 2 + (H(21) * 11 | 0), y = py + 2 + (H(22) * 11 | 0); R(g, H(23) > .5 ? '#f4f0e6' : SEASON === 0 && H(23) < .25 ? '#e9a0b8' : '#f2c94d', x, y, 1, 1); R(g, c[0], x, y + 1, 1, 1); }
     if (t === G.DGRASS && H(24) < .07) { const x = px + 2 + (H(25) * 9 | 0), y = py + 3 + (H(26) * 9 | 0); R(g, c[0], x, y, 4, 2); R(g, c[1], x + 1, y - 1, 2, 1); }
   } else if (t === G.PATH || t === G.SAND) {
+    if (SEASON === 3 && H(6) < .35) { const x = px + 1 + (H(7) * 12 | 0), y = py + 1 + (H(8) * 13 | 0); R(g, '#d6dee6', x, y, 3, 1); R(g, '#c2ccd6', x + 1, y + 1, 2, 1); }
+    if (SEASON === 2 && H(6) < .12) R(g, '#c9602e', px + 2 + (H(7) * 11 | 0), py + 2 + (H(8) * 11 | 0), 2, 1);
     if (H(0) < .3) { const x = px + 2 + (H(1) * 11 | 0), y = py + 2 + (H(2) * 11 | 0); R(g, t === G.PATH ? '#dcc39a' : '#f1e4b8', x, y, 2, 1); R(g, t === G.PATH ? '#96764c' : '#b39c64', x, y + 1, 2, 1); }
     if (H(3) < .1) { const x = px + 3 + (H(4) * 9 | 0), y = py + 3 + (H(5) * 9 | 0); R(g, '#8d8c99', x, y, 2, 2); R(g, '#b4b3be', x, y, 1, 1); }
   }
@@ -233,6 +263,24 @@ function blob(g, cx, cy, rx, ry, seed, cols, leafy) {
     g.fillStyle = c; g.fillRect(x, y, 1, 1);
   }
 }
+// 冬天光禿的樹冠:主枝加一圈稀疏細枝
+function bareCrown(g, v) {
+  for (let y = 2; y < 22; y++) for (let x = 2; x < 23; x++) { const dx = (x + .5 - 12) / 10, dy = (y + .5 - 12) / 9.5, d = dx * dx + dy * dy; if (d < 1 && d > .2 && h2(x, y, v * 7 + 40) > .74) R(g, dx + dy < -.3 ? '#7a6048' : '#5a4434', x, y, 1, 1); }
+  const ends = [[4, 7], [20, 6], [12 + (v % 3) - 1, 2], [3, 14], [21, 13], [8, 3], [16, 3]];
+  for (const [ex, ey] of ends) { let x = 12, y = 20; const n = Math.max(Math.abs(ex - x), Math.abs(ey - y)); for (let i = 0; i <= n; i++) R(g, i < n * .4 ? '#6b4a2f' : '#5a4434', Math.round(x + (ex - x) * i / n), Math.round(y + (ey - y) * i / n), 1, 1); }
+  R(g, '#6b4a2f', 11, 14, 2, 6);
+}
+// 積雪:受光的上緣蓋一層雪(只看不透明的像素,影子不算)
+function snowCap(c, seed) {
+  const g = c.getContext('2d'), w = c.width, h = c.height, im = g.getImageData(0, 0, w, h), d = im.data, a = (x, y) => y < 0 ? 0 : d[(y * w + x) * 4 + 3];
+  const top = [];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (a(x, y) === 255 && a(x, y - 1) < 255 && h2(x, y, seed + 300) < .8) top.push([x, y]);
+  for (const [x, y] of top) {
+    const o = (y * w + x) * 4; d[o] = 238; d[o + 1] = 243; d[o + 2] = 246;
+    if (y + 1 < h && a(x, y + 1) === 255 && h2(x, y, seed + 301) < .45) { const o2 = o + w * 4; d[o2] = 196; d[o2 + 1] = 208; d[o2 + 2] = 218; }
+  }
+  g.putImageData(im, 0, 0);
+}
 const OBJSPR = {}; // id -> {ox, oy, v:[[frame0, frame1]]}
 function defObj(id, w, h, variants, frames, fn) {
   const v = [];
@@ -246,22 +294,32 @@ function flame(g, x, y, f, big) {
 }
 function buildObjSprites() {
   const shadow = (g, x, y, w) => { R(g, 'rgba(20,16,30,.2)', x + 1, y - 1, w - 2, 1); R(g, 'rgba(20,16,30,.24)', x, y, w, 2); R(g, 'rgba(20,16,30,.2)', x + 1, y + 2, w - 2, 1); };
-  const TREEC = [['#2a5733', '#35703f', '#448847', '#62a352'], ['#2b4f38', '#356346', '#42794c', '#5a9458'], ['#7a4a22', '#a8642a', '#c98432', '#e3a94a']];
+  const TREEC = [['#2a5733', '#35703f', '#448847', '#62a352'], ['#2b4f38', '#356346', '#42794c', '#5a9458']];
+  // 各季五種樹冠(依變體);冬天落葉,畫光禿的枝枒
+  const SPRING = [['#2f5f35', '#3d7a42', '#55964f', '#7cb663'], ['#30573c', '#3c6c48', '#4f8754', '#6fa566']], FALL = { orange: ['#7a3f1e', '#a5582a', '#cc7a33', '#e8a44a'], gold: ['#7a5a1a', '#a8842a', '#d0aa3a', '#ecd06a'], red: ['#5e2222', '#8a2f2a', '#b8453a', '#d86a4a'], olive: ['#4d5428', '#66702f', '#83893a', '#a3a24c'] };
+  const CROWN = [[SPRING[0], SPRING[1], SPRING[0], SPRING[1], ['#9a5a78', '#c27a98', '#e3a2b8', '#f6cfdb']], [TREEC[0], TREEC[1], TREEC[0], TREEC[1], ['#3d6a2a', '#4f8233', '#67a03e', '#88bd52']], [FALL.orange, FALL.gold, FALL.olive, FALL.red, FALL.orange.map((c) => shade(c, .85))]][SEASON];
+  const BUSHC = [[SPRING[0], SPRING[1]], [TREEC[0], TREEC[0]], [FALL.red, FALL.gold], [['#3c4a3c', '#4b5a48', '#5a6a55', '#6c7b63'], ['#3c4a3c', '#4b5a48', '#5a6a55', '#6c7b63']]][SEASON];
   defObj(O.TREE, 24, 32, 5, 1, (g, v) => {
     shadow(g, 4, 28, 16); R(g, '#6b4a2f', 10, 20, 4, 10); R(g, '#523720', 13, 20, 1, 10); R(g, '#84603f', 10, 22, 1, 7); R(g, '#6b4a2f', 9, 28, 1, 2); R(g, '#523720', 14, 28, 1, 2);
-    blob(g, 12, 12, 10.5, 10.5, v * 7 + 1, TREEC[v === 4 ? 2 : v % 2], 1);
-    if (v === 2) { R(g, '#d8433b', 8, 10, 2, 2); R(g, '#d8433b', 15, 14, 2, 2); R(g, '#d8433b', 12, 6, 2, 2); }
+    if (!CROWN) { bareCrown(g, v); return; }
+    blob(g, 12, 12, 10.5, 10.5, v * 7 + 1, CROWN[v], 1);
+    if (v === 2) { const fc = SEASON === 0 ? '#f6e8ee' : '#d8433b'; R(g, fc, 8, 10, 2, 2); R(g, fc, 15, 14, 2, 2); R(g, fc, 12, 6, 2, 2); if (SEASON === 0) { R(g, fc, 5, 15, 1, 1); R(g, fc, 17, 8, 1, 1); } }
   });
   defObj(O.PINE, 20, 34, 2, 1, (g, v) => {
     shadow(g, 5, 30, 10); R(g, '#5a3d28', 8, 26, 3, 6);
     const c = v ? ['#1f4a35', '#2a6145', '#35785a'] : ['#1d4432', '#28593f', '#327052'];
+    if (SEASON === 3) c[2] = '#dfe7ee';   // 冬:受光的枝層積雪
     for (let t = 0; t < 4; t++) { const y0 = 2 + t * 6, wmax = 6 + t * 3; for (let r = 0; r < 9; r++) { const w = Math.min(wmax, 1 + r * (wmax / 8)) | 0; R(g, c[1], 10 - w, y0 + r, w * 2, 1); R(g, c[2], 10 - w, y0 + r, Math.max(1, w / 2 | 0), 1); R(g, c[0], 10 + w - 1, y0 + r, 1, 1); R(g, c[0], 10 - w, y0 + r, 1, 1); } R(g, c[0], 10 - wmax, y0 + 9, wmax * 2, 1); }
   });
-  defObj(O.BUSH, 16, 14, 2, 1, (g, v) => { shadow(g, 2, 11, 12); blob(g, 8, 7, 7.5, 5.8, v + 31, TREEC[0], 1); });
-  defObj(O.BERRY, 16, 14, 1, 1, (g) => { shadow(g, 2, 11, 12); blob(g, 8, 7, 7.5, 5.8, 77, TREEC[0], 1); for (const [x, y] of [[4, 5], [8, 3], [11, 7], [6, 9], [10, 10]]) { R(g, '#b03a6a', x, y, 2, 2); R(g, '#e07a9a', x, y, 1, 1); } });
+  defObj(O.BUSH, 16, 14, 2, 1, (g, v) => { shadow(g, 2, 11, 12); blob(g, 8, 7, 7.5, 5.8, v + 31, BUSHC[v], 1); });
+  defObj(O.BERRY, 16, 14, 1, 1, (g) => { shadow(g, 2, 11, 12); blob(g, 8, 7, 7.5, 5.8, 77, SEASON === 2 ? FALL.olive : BUSHC[0], 1); for (const [x, y] of [[4, 5], [8, 3], [11, 7], [6, 9], [10, 10]]) { R(g, '#b03a6a', x, y, 2, 2); R(g, '#e07a9a', x, y, 1, 1); } });
   const FL = ['#e2574c', '#f2c94d', '#f4f0e6', '#b07ad8', '#6fa8e8'];
   defObj(O.FLOWER, 16, 16, 5, 1, (g, v) => {
-    for (let i = 0; i < 4; i++) { const x = 2 + (h2(i, v, 1) * 11 | 0), y = 3 + (h2(i, v, 2) * 10 | 0), c = FL[(v + (i > 2 ? 1 : 0)) % 5]; R(g, '#3f7a3c', x + 1, y + 2, 1, 2); R(g, c, x, y + 1, 3, 1); R(g, c, x + 1, y, 1, 3); R(g, '#f6dc6a', x + 1, y + 1, 1, 1); }
+    for (let i = 0; i < 4; i++) {
+      const x = 2 + (h2(i, v, 1) * 11 | 0), y = 3 + (h2(i, v, 2) * 10 | 0), c = FL[(v + (i > 2 ? 1 : 0)) % 5];
+      if (SEASON === 3) { R(g, '#8c7a5a', x + 1, y + 1, 1, 3); R(g, '#6e5c42', x, y + 1, 1, 1); continue; }   // 冬:只剩枯梗
+      R(g, '#3f7a3c', x + 1, y + 2, 1, 2); R(g, c, x, y + 1, 3, 1); R(g, c, x + 1, y, 1, 3); R(g, '#f6dc6a', x + 1, y + 1, 1, 1);
+    }
   });
   defObj(O.ROCK, 16, 12, 2, 1, (g, v) => { shadow(g, 2, 9, 12); blob(g, 8, 6, 6.5 - v, 4.8, v + 50, ['#5a5866', '#777584', '#93919f', '#b3b1bd']); });
   defObj(O.FENCE, 16, 14, 1, 1, (g) => { R(g, '#8a5c34', 0, 4, 16, 2); R(g, '#8a5c34', 0, 9, 16, 2); R(g, '#6b4424', 0, 6, 16, 1); R(g, '#6b4424', 0, 11, 16, 1); for (const x of [2, 11]) { R(g, '#a87446', x, 1, 3, 13); R(g, '#6b4424', x + 2, 1, 1, 13); R(g, '#c18d5e', x, 1, 2, 1); } });
@@ -323,6 +381,7 @@ function buildObjSprites() {
   defObj(O.RACK, 16, 26, 1, 1, (g) => { R(g, OUT, 0, 2, 16, 24); R(g, '#7d5231', 1, 3, 14, 22); R(g, '#553419', 2, 5, 12, 18); R(g, '#c3c7d4', 3, 4, 2, 14); R(g, '#8a5c34', 3, 18, 2, 5); R(g, '#d9b45a', 2, 17, 4, 1); R(g, '#c3c7d4', 8, 6, 1, 17); R(g, '#c3c7d4', 7, 4, 3, 4); R(g, '#8e92a3', 11, 8, 3, 6); R(g, '#c3c7d4', 11, 8, 3, 1); R(g, '#8a5c34', 12, 14, 1, 9); });
   defObj(O.SCARECROW, 16, 30, 1, 1, (g) => { shadow(g, 4, 27, 8); R(g, '#6b4424', 7, 8, 2, 21); R(g, '#6b4424', 1, 12, 14, 2); R(g, '#b85a5a', 4, 11, 8, 9); R(g, '#8c3f3f', 4, 18, 8, 2); R(g, '#e3b84a', 0, 11, 2, 4); R(g, '#e3b84a', 14, 11, 2, 4); R(g, '#e8d8a6', 5, 4, 6, 7); R(g, OUT, 6, 6, 1, 2); R(g, OUT, 9, 6, 1, 2); R(g, OUT, 6, 9, 4, 1); R(g, '#8a6a4a', 3, 3, 10, 2); R(g, '#8a6a4a', 5, 0, 6, 3); });
   defObj(O.CANDLE, 16, 26, 1, 2, (g, v, f) => { shadow(g, 4, 23, 8); R(g, '#d9b45a', 7, 9, 2, 14); R(g, '#a8842e', 8, 9, 1, 14); R(g, '#d9b45a', 5, 22, 6, 2); R(g, '#d9b45a', 3, 9, 10, 1); R(g, '#f1ead8', 3, 6, 2, 3); R(g, '#f1ead8', 7, 5, 2, 4); R(g, '#f1ead8', 11, 6, 2, 3); flame(g, 3, 6, f, false); flame(g, 7, 5, 1 - f, false); flame(g, 11, 6, f, false); });
+  if (SEASON === 3) for (const id of [O.TREE, O.PINE, O.BUSH, O.BERRY, O.ROCK, O.FENCE, O.TOMB, O.WELL, O.SCARECROW, O.TENT, O.LAMP, O.SIGN, O.BOARD, O.STATUE, O.STALL]) for (const fs of OBJSPR[id].v) for (const c of fs) snowCap(c, id);
 }
 
 /* ---------- 角色 ---------- */
