@@ -28,7 +28,7 @@ const evIn = () => evS().in;
 const evSect = () => EVIL[evS().in] || null;
 const evRankName = (id, r) => EVIL[id].ranks[r === undefined ? evS().rank : r];
 // 身上有沒有顯性記號（寨旗）：入夥的、叛寨沒交回旗的都算
-const evMarkOf = () => { for (const id in EVIL) { const m = EVIL[id].mark; if (m && countItem(m.item) > 0) return id; } return null; };
+const evMarkOf = () => { for (const id in EVIL) { const m = EVIL[id].mark; if (m && (m.has ? m.has() : countItem(m.item) > 0)) return id; } return null; };
 const evTownId = () => { const T = MAPS[mapId()] && MAPS[mapId()].town; return T ? T.id : null; };
 const evOuted = (t) => !!evS().outed[t || evTownId()];
 
@@ -177,7 +177,7 @@ function evRighteousAt(x, y) {
     const n = evRighteousAt(P.x + dx, P.y + dy);
     if (n && !entAt(P.x + dx, P.y + dy)) {
       const e = S.ents.filter(x => !x.dead && x.k === 'npc' && x.st !== 's' && mdist(x, P) <= 6).sort((a, b) => mdist(a, P) - mdist(b, P))[0];
-      const t = evMarkOf() ? `「腰上掛著那面旗，${n}不歡迎你。」` : `「道上的人？${n}不收。」`;
+      const mk = evMarkOf(), t = mk ? (EVIL[mk].mark.door ? EVIL[mk].mark.door(n) : `「腰上掛著那面旗，${n}不歡迎你。」`) : `「道上的人？${n}不收。」`;
       stopHold(); if (e) { markOn(e, 'warn'); say(e, t); } else say([P.x + dx, P.y + dy], t);
       log(`${e ? eName(e) : '門口的人'}伸手攔住你：${t}`, 'bad'); return false;
     }
