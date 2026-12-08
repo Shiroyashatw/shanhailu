@@ -163,7 +163,7 @@ function downPanel(e) {
         body: `${whoHTML(e)}<p class="say me">${esc(this.line || tx(text, { name: eName(e) }))}</p><p class="note warn">${eyes ? `附近有 ${eyes} 個人看得到你。` : '附近沒有其他人看著。'}${dn.knew ? '他看見了你的臉。' : '他沒看清你是誰。'}</p><div class="opts">${o.map(optHTML).join('')}</div>` };
     },
     on: {
-      search() { const t = searchDown(e); closePanel(); UI.info(HS.search, t); },
+      search() { searchPanel(e); },   // 先看他身上有什麼（panels.js）
       knock() { knockOut(e); this.line = ''; },
       kill() { closePanel(); killDown(e); },
       walk() { closePanel(); log(HS.walked); }

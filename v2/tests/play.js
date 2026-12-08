@@ -37,7 +37,7 @@ async function bump(p, def, re) {
 }
 const title = (p) => p.evaluate(() => PANEL ? panelEl.querySelector('h2').textContent : '');
 const opt = (p, txt) => p.locator('#panel .opt', { hasText: txt }).first().click();
-const row = (p, side, name) => p.evaluate(([side, name]) => { const r = Array.from(panelEl.querySelectorAll('.it')).find(b => b.dataset.arg[0] === side && b.querySelector('span').firstChild.textContent.trim() === name); return r && r.dataset.arg; }, [side, name]);
+const row = (p, side, name) => p.evaluate(([side, name]) => { const r = Array.from(panelEl.querySelectorAll('.gc[data-arg]')).find(b => b.dataset.arg[0] === side && b.getAttribute('aria-label') === name); return r && r.dataset.arg; }, [side, name]);
 const bread = (p) => p.evaluate(() => P.inv.filter(i => i.id === 'bread').reduce((a, i) => a + i.n, 0));
 
 (async () => {
@@ -53,13 +53,13 @@ const bread = (p) => p.evaluate(() => P.inv.filter(i => i.id === 'bread').reduce
   ok(await bump(p, 'np_qian', /錢四海/), '撞錢四海開交談面板');
   await opt(p, '買賣'); await p.waitForTimeout(100);
   const g0 = await p.evaluate(() => P.gold), b0 = await bread(p), r = await row(p, 'b', '乾餅');
-  ok(!!r, '店裡有乾餅'); await p.click(`#panel .it[data-arg="${r}"]`); await p.keyboard.press('Enter'); await p.waitForTimeout(100);
+  ok(!!r, '店裡有乾餅'); await p.click(`#panel .gc[data-arg="${r}"]`); await p.keyboard.press('Enter'); await p.waitForTimeout(100);
   ok(await bread(p) === b0 + 1 && await p.evaluate(() => P.gold) < g0, `Enter 買下一個乾餅（${b0}→${await bread(p)}，銀 ${g0}→${await p.evaluate(() => P.gold)}）`);
   await p.keyboard.press('Escape');
 
   await p.keyboard.press('KeyI'); await p.waitForTimeout(100); ok(/行囊/.test(await title(p)), 'I 開行囊');
-  const s0 = await p.evaluate(() => P.sat), ri = await p.evaluate(() => { const r = Array.from(panelEl.querySelectorAll('.it[data-act="sel"]')).find(b => b.querySelector('span').firstChild.textContent.trim() === '乾餅'); return r.dataset.arg; });
-  await p.click(`#panel .it[data-arg="${ri}"]`); await p.waitForTimeout(80); await opt(p, '吃'); await p.waitForTimeout(100);
+  const s0 = await p.evaluate(() => P.sat), ri = await p.evaluate(() => { const r = Array.from(panelEl.querySelectorAll('.gc[data-act="sel"]')).find(b => b.getAttribute('aria-label') === '乾餅'); return r.dataset.arg; });
+  await p.click(`#panel .gc[data-arg="${ri}"]`); await p.waitForTimeout(80); await opt(p, '吃'); await p.waitForTimeout(100);
   ok(await p.evaluate(() => P.sat) > s0 && await bread(p) === b0, `吃乾餅：飽食 ${Math.round(s0)}→${Math.round(await p.evaluate(() => P.sat))}`);
   await p.keyboard.press('Escape');
 

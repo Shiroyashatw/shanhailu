@@ -222,12 +222,12 @@ function blackTick() {
 function washPanel(e) {
   openPanel({ live: 1, e, msg: '',
     render() {
-      const b = blk(), wd = SHL_TIME.wdayOf(S.t);
-      const mine = P.inv.map((it, i) => it.st ? tradeRow(it, 'in', i, `<span class="p">${washFee(it)} 兩</span>`, '', 1) : '').join('') || '<div class="empty">身上沒有帶記號的東西。</div>';
-      const left = b.wash.map((w, i) => tradeRow({ id: w.id, n: w.n, q: w.q }, 'out', i, `<span class="p${wd >= w.ready ? '' : ' off'}">${wd >= w.ready ? '可以取了' : `還要 ${w.ready - wd} 天`}</span>`, '')).join('') || '<div class="empty">沒有寄洗的貨。</div>';
-      return { title: `洗貨<small>${esc(eName(e))}</small>`, cls: 'wide',
-        body: `<div class="cols"><div><h3>寄洗的貨<small>${b.wash.length}／${WASH.slots} 筆</small></h3><div class="list">${left}</div></div><div><h3>交件<small>銀兩 <b>${P.gold}</b></small></h3><div class="list">${mine}</div></div></div>`
-          + `<p class="note${this.msg ? ' bad' : ''}">${esc(this.msg || `點一列交件：費用是貨值的三成，${WASH.days} 天後來取，記號就洗掉了；${WASH.exp} 天不來取，貨歸黑水。洗貨也算一件惡事。`)}</p><div class="opts">${optHTML({ act: 'back', label: '返回' })}</div>` };
+      const b = blk(), wd = SHL_TIME.wdayOf(S.t), mine = P.inv.filter(it => it.st);   // 格子（grid.js）：點一格就交件或取件
+      const L = gridHTML(b.wash.map(w => ({ id: w.id, n: w.n, q: w.q })), { act: 'out', br: (x, i) => (wd >= b.wash[i].ready ? '取' : `${b.wash[i].ready - wd}天`), dim: (x, i) => wd < b.wash[i].ready, tip: (x, i) => (wd >= b.wash[i].ready ? '可以取了' : `還要 ${b.wash[i].ready - wd} 天`), rows: 1 });
+      const R = gridHTML(mine, { act: 'in', arg: (x) => P.inv.indexOf(x), br: (x) => washFee(x), tip: (x) => `洗費 ${washFee(x)} 兩`, rows: 2 });
+      return { title: `洗貨<small>${esc(eName(e))}</small>`, cls: 'g2w',
+        body: g2HTML(['寄洗的貨', `${b.wash.length}／${WASH.slots} 筆`, L], ['交件', `銀兩 <b>${P.gold}</b>`, R])
+          + `<p class="note${this.msg ? ' bad' : ''}">${esc(this.msg || `點一格交件：右下角是洗費（貨值三成），${WASH.days} 天後來取，記號就洗掉了；${WASH.exp} 天不來取，貨歸黑水。洗貨也算一件惡事。`)}</p><div class="opts">${optHTML({ act: 'back', label: '返回' })}</div>` };
     },
     on: { in(i) { this.msg = washIn(+i); }, out(i) { this.msg = washOut(+i); }, back() { interactPanel(e, '……'); } } });
 }

@@ -49,9 +49,9 @@ const path = require('path');
     ok(sell(v, P.inv.findIndex(i => i.id === 'road_pack')).includes('今天收夠了'), '收夠了還收');
     // 交易面板：贓物列顯示收價，說明條寫收贓五成
     addItem('ore_cu', 2, 1); tradePanel(v);
-    const row = [...panelEl.querySelectorAll('.it')].find(x => x.textContent.includes('赤銅') && x.textContent.includes('贓物'));
-    out.row = row && row.textContent; out.note = panelEl.querySelector('.deal .note').textContent;
-    ok(row && /\d+ 兩/.test(row.textContent) && !row.textContent.includes('不收'), '贓物列沒顯示收價');
+    const row = [...panelEl.querySelectorAll('.gc[data-g]')].find(x => { const it = GTIP[x.dataset.g][0]; return it.id === 'ore_cu' && it.st; });
+    out.row = row && row.textContent; out.note = panelEl.querySelector('.tline').textContent;
+    ok(row && /^\d+$/.test(row.querySelector('.br').textContent) && !row.classList.contains('dim'), '贓物格沒顯示收價');
     ok(out.note.includes('收贓五成'), '說明條沒寫收贓五成');
     closePanel();
     // 賣貨：提神湯藥 11 兩 ×2（舊版岔口分店熟面多賣的那一樣）

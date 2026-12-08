@@ -62,7 +62,7 @@ const path = require('path');
     ok(!loadState(JSON.stringify(Object.assign(JSON.parse(serialize()), { v: 2 }))), '舊版第二版存檔不該讀');
     // 面板：開得起來，鍵盤可選
     invPanel(); dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowDown' }));
-    ok(panelEl.querySelectorAll('.slot').length === 10 && panelEl.querySelector('.it.sel') && panelEl.querySelector('.detail .opt'), '行囊面板不完整');
+    ok(panelEl.querySelectorAll('.slot').length === 10 && panelEl.querySelector('.gc.sel') && panelEl.querySelector('.gbar .opt'), '行囊面板不完整');
     closePanel(); charPanel(); ok(panelEl.querySelectorAll('.attr').length === 7 && panelEl.querySelectorAll('.tabs .tab').length === 7, '角色面板不完整');
     closePanel();
     // 斷糧（飽食 0）：坐著休息、睡床都不回生命，餓的扣血照舊；吃飽睡床照樣回滿（V2-AB）
@@ -84,7 +84,7 @@ const path = require('path');
       P.sat = 24; P.fat = 66; P.hp = 61; P.gold = 128; refreshHUD();
     });
     await setup();
-    await p.evaluate(() => { invPanel(); PANEL.sel = 'herb_zx|1'; renderPanel(); panelEl.querySelector('.it.sel').scrollIntoView({ block: 'nearest' }); });
+    await p.evaluate(() => { invPanel(); PANEL.sel = 'herb_zx|1'; renderPanel(); panelEl.querySelector('.gc.sel').scrollIntoView({ block: 'nearest' }); });
     await p.screenshot({ path: path.join(dir, 'inv.png') });
     await p.evaluate(() => { closePanel(); charPanel(); });
     await p.screenshot({ path: path.join(dir, 'char.png') });

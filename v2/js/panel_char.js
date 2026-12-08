@@ -6,7 +6,7 @@ const LOAD_C = ['var(--good)', 'var(--paper)', '#f2d45c', 'var(--danger)'];   //
 const INV_TABS = [['all', '全部'], ['gear', '兵甲'], ['food', '吃食'], ['med', '藥'], ['mat', '材料'], ['misc', '雜物']];
 const invTab = (I) => I.slot ? 'gear' : I.t === 'food' ? 'food' : I.t === 'potion' || I.t === 'drug' ? 'med' : I.t === 'material' ? 'mat' : 'misc';
 const DOLL = ['head', 'amulet', 'ring1', 'main', 'chest', 'off', 'gloves', 'belt', 'ring2', 'boots'];
-const invKey = (it) => it.id + '|' + (it.st ? 1 : 0) + (it.q ? '|' + gradeOf(it) : '');   // 選中的那一疊（贓不贓、品級不同各是一疊）
+const invKey = (it) => it.id + '|' + (it.st || 0) + (it.q ? '|' + gradeOf(it) : '');   // 選中的那一疊（記號、品級不同各是一疊）
 // shortcut: 裝備格只記物品代號不記品級（品級不改兵甲數值）；同一件有兩個品級時「已裝備」標在行囊裡排前面的那幾件，要分清楚得讓裝備格記整個實例
 const eqOn = (i) => { const it = P.inv[i]; let before = 0; for (let j = 0; j < i; j++) if (P.inv[j].id === it.id) before += P.inv[j].n; return before < eqCount(it.id); };
 let PORTRAIT = null;
@@ -26,6 +26,8 @@ function itemActs(it) {
   if (I.t !== 'quest') a.push(['drop', '丟下']);
   return a;
 }
+// 雙擊、Enter 的預設動作：裝備／卸下、吃、服用、研讀、打開…（生吃、放上技能欄、丟下不算）
+const defAct = (it) => itemActs(it).find(([a, n]) => a !== 'drop' && a !== 'bar' && n !== '生吃');
 function invPanel() {
   openPanel({ live: 1, tab: 'all', sel: null,
     rows() { return P.inv.map((it, i) => i).filter(i => this.tab === 'all' || invTab(ITEMS[P.inv[i].id]) === this.tab); },
@@ -35,24 +37,16 @@ function invPanel() {
       const doll = DOLL.map(s => { const id = P.eq[s]; return `<button class="slot" type="button" style="grid-area:${s}" data-act="unslot" data-arg="${s}" title="${D.SLOT_NAMES[s]}${id ? '：' + ITEMS[id].n : ''}">${id ? `<img src="${itemIconURL(id)}" alt="${ITEMS[id].n}">` : D.SLOT_GLYPH[s]}</button>`; }).join('');
       const have = new Set(P.inv.map(it => invTab(ITEMS[it.id])));
       const tabs = INV_TABS.map(([k, n]) => `<button class="tab${k === this.tab ? ' on' : ''}${k !== 'all' && !have.has(k) ? ' dim' : ''}" type="button" data-act="tab" data-arg="${k}">${n}</button>`).join('');
-      const si = this.selIdx();
-      const rows = this.rows().map(i => {
-        const it = P.inv[i], I = ITEMS[it.id], key = invKey(it);
-        return `<button class="it${i === si ? ' sel' : ''}${qCls(it)}" type="button" data-act="sel" data-arg="${key}"><img src="${itemIconURL(it.id)}" alt=""><span>${I.n}${it.n > 1 ? ` <small>×${it.n}</small>` : ''}${eqOn(i) ? '<span class="eq">已裝備</span>' : ''}${it.st ? '<span class="st">贓</span>' : ''}</span><span class="q">${I.w * it.n} 斤</span><span class="p">${itemValue(it) * it.n} 兩</span></button>`;
-      }).join('') || '<div class="empty">這一類沒有東西。</div>';
-      let det = '<p class="note">選一樣東西看說明。</p>';
-      if (si >= 0) {
-        const it = P.inv[si], I = itemOf(it), src = D.ITEMS[it.id] || D.BASES[it.id] || I, q = gradeOf(it);
-        const cat = (I.wtype ? D.WTYPE_NAMES[I.wtype] : D.SLOT_NAMES[I.slot] || TYPE_NAME[I.t]) + (I.ac ? '・' + PROF[I.ac === 'light' ? 'qing' : 'zhong'].name : '') + (I.two ? '・雙手' : '');
-        const fx = [itemInfo(I)].concat(I.req ? Object.keys(I.req).map(a => `需要${ATTR[a].name} ${I.req[a]}`) : []).filter(Boolean).join(' · ');
-        det = `<div class="dt-h${qCls(it)}"><img src="${itemIconURL(it.id)}" alt=""><b>${I.n}</b><small>${gradeName(q)}・${cat}${it.st ? `・<span class="st">${markName(it)}・${Math.max(1, MARK_FADE - (day() - (it.sd ?? day())))} 天後淡掉</span>` : ''}</small></div><p class="note">${fx}</p>${src.desc ? `<p class="desc">「${esc(src.desc)}」</p>` : ''}<div class="acts">${itemActs(it).map(([a, n]) => optHTML({ act: a, label: n })).join('')}</div>`;
-      }
+      const si = this.selIdx(), list = this.rows().map(i => P.inv[i]);
+      const grid = gridHTML(list, { act: 'sel', arg: invKey, sel: (it) => it === P.inv[si], mark: bagMark, rows: 6 });
+      const it = P.inv[si], d = it && defAct(it);
+      const gb = gbarHTML(it, it ? itemActs(it).map(([a, n]) => optHTML({ act: a, label: n, cls: d && d[0] === a && d[1] === n ? 'def' : '' })).join('') : '', it ? '' : '點一格選取，雙擊直接用');
       return { title: `行囊<small>銀兩 ${P.gold}</small>`, cls: 'wide', body: `<div class="inv">
 <div class="inv-me"><div class="doll"><img class="por" src="${selfPortraitURL()}" alt="你的樣子">${doll}</div>
 <div class="stats"><div><span>攻擊</span>${lo}–${hi}</div><div><span>防禦</span>${armorVal()}</div></div>
 <div class="load"><span>負重</span>${bar(carryNow() / carryCap(), LOAD_C[lt])}<span class="n">${carryNow()}／${carryCap()} 斤</span></div>
 <div class="tier" style="color:${LOAD_C[lt]}">${LOAD_NAME[lt]}</div></div>
-<div class="inv-bag"><div class="tabs">${tabs}</div><div class="list">${rows}</div><div class="detail">${det}</div></div></div>` };
+<div class="inv-bag"><div class="tabs">${tabs}</div>${grid}${gb}</div></div>` };
     },
     act(a) {
       const i = this.selIdx(); if (i < 0) return; const id = P.inv[i].id;
@@ -60,14 +54,14 @@ function invPanel() {
       if (this.selIdx() < 0) this.sel = null;
       UI.refresh();
     },
+    dbl() { const i = this.selIdx(), d = i >= 0 && defAct(P.inv[i]); if (d) this.act(d[0]); },
     key(c) {
-      const r = this.rows(), at = r.indexOf(this.selIdx()), mv = (n) => { const i = r[clamp(at + n, 0, r.length - 1)]; if (i !== undefined) this.sel = invKey(P.inv[i]); };
-      const tb = (n) => { const t = INV_TABS.findIndex(x => x[0] === this.tab); this.tab = INV_TABS[(t + n + INV_TABS.length) % INV_TABS.length][0]; this.sel = null; };
-      if (c === 'ArrowDown' || c === 'KeyS') mv(at < 0 ? 0 : 1); else if (c === 'ArrowUp' || c === 'KeyW') mv(at < 0 ? 0 : -1);
-      else if (c === 'ArrowRight' || c === 'KeyD') tb(1); else if (c === 'ArrowLeft' || c === 'KeyA') tb(-1);
-      else if (c === 'Enter' || c === 'NumpadEnter') { const i = this.selIdx(); if (i >= 0 && itemActs(P.inv[i])[0]) this.act(itemActs(P.inv[i])[0][0]); }
+      const r = this.rows(), at = r.indexOf(this.selIdx()), n = gridStep(c, r.length, at);
+      if (n !== null) this.sel = n < 0 ? null : invKey(P.inv[r[n]]);
+      else if (c === 'Tab') { const t = INV_TABS.findIndex(x => x[0] === this.tab); this.tab = INV_TABS[(t + 1) % INV_TABS.length][0]; this.sel = null; }
+      else if (c === 'Enter' || c === 'NumpadEnter') this.dbl();
       else return false;
-      renderPanel(); const s = panelEl.querySelector('.it.sel'); if (s) s.scrollIntoView({ block: 'nearest' });
+      renderPanel(); gridScroll();
       return true;
     },
     on: {

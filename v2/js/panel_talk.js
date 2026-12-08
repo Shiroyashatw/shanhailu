@@ -7,27 +7,11 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .panel h2 .who { font: 14px/1.5 var(--f-ui); }
 .who .rl .hearts { margin-left: 10px; }
 .opt em.shut { color: var(--danger); }
-.cols h3 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.cols h3 small { font: 500 12px var(--f-ui); color: var(--muted); letter-spacing: 0; }
-.cols h3 b { color: var(--accent); font-variant-numeric: tabular-nums; }
-.it.on { border-color: var(--accent); background: #1c2c35; }
-.it.off > :not(.p) { opacity: .45; }
-.it .p.no { color: var(--danger); }
-.it .p.off { color: var(--muted); font-weight: 500; }
-.it .p.like { color: #f08a9a; font-weight: 500; }
-.it.hit { animation: hit .5s ease-out; }
+.gc.hit { animation: hit .5s ease-out; }
 @keyframes hit { from { background: #6a5520; } }
 b.bump { display: inline-block; animation: bump .4s; }
 @keyframes bump { 30% { transform: translateY(-3px); color: #fff4c8; } }
-.deal { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; padding: 9px 12px; background: #0f1a20; border-left: 3px solid var(--accent); min-height: 62px; }
-.deal .nm { font: 700 16px/1.3 var(--f-story); }
-.deal .nm small { font: 12.5px var(--f-ui); color: var(--muted); margin-left: 8px; }
-.deal .bt { display: flex; gap: 6px; }
-.deal .btn { white-space: nowrap; }
-.deal .btn:disabled { opacity: .35; cursor: not-allowed; filter: none; }
-.deal .note { grid-column: 1 / -1; }
-@media (max-width: 640px) { .deal { grid-template-columns: 1fr; } .who img { width: 64px; height: 64px; } }
-@media (prefers-reduced-motion: reduce) { .it.hit, b.bump { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .gc.hit, b.bump { animation: none; } }
 </style>`);
 
 /* ---------- 頭像與名牌 ---------- */
@@ -122,41 +106,50 @@ function interactPanel(e, line) {
 }
 UI.interact = (e) => interactPanel(e);
 
-/* ---------- 交易 ---------- */
-function tradeRow(it, act, arg, price, cls, mine) {
-  const I = ITEMS[it.id], eq = mine && eqOn(P.inv.indexOf(it));   // panel_char.js
-  return `<button class="it${cls}${qCls(it)}" type="button" data-act="${act}" data-arg="${arg}"><img src="${itemIconURL(it.id)}" alt=""><span>${I.n}${it.st ? `<span class="st">${markName(it)}</span>` : ''}${eq ? '<span class="eq">已裝備</span>' : ''}</span><span class="q">${it.n > 1 ? '×' + it.n : ''}</span>${price}</button>`;
-}
+/* ---------- 交易：左邊店的貨、右邊你的行囊，每格右下角是價錢（grid.js） ---------- */
 const pct = (x) => { const v = Math.round(x * 100); return v < 0 ? '−' + -v + '%' : v > 0 ? '+' + v + '%' : '±0%'; };
+const tagTxt = (h) => h.replace(/<[^>]+>/g, '');   // seasonTag 的小字去掉標籤，放進說明卡
 function tradePanel(e) {
   const d = DEF[e.def], sh = d.shop;
   openPanel({ live: 1, e, sel: null, msg: '', hit: null, bump: 0,
+    cur() { const s = this.sel; return s && (s[0] === 'b' ? S.shops[sh][s[1]] : P.inv[s[1]]); },
     render() {
       const st = S.shops[sh], now = performance.now(), hit = this.hit && now - this.hit.t < 500 ? this.hit : null, bump = now - this.bump < 500 ? ' class="bump"' : '';
-      const sel = this.sel, cls = (side, i, off) => (sel && sel[0] === side && sel[1] === i ? ' on' : '') + (hit && hit.side === side && hit.i === i ? ' hit' : '') + (off ? ' off' : '');
-      const left = st.map((s, i) => { const p = buyPrice(e, s.id); return tradeRow(s, 'pick', 'b' + i, `<span class="p${p > P.gold ? ' no' : ''}">${p} 兩${seasonTag(s.id)}</span>`, cls('b', i)); }).join('') || '<div class="empty">賣完了，明天再來。</div>';
-      const right = P.inv.map((it, i) => { if (ITEMS[it.id].t === 'quest') return ''; const p = sellPrice(e, it); return tradeRow(it, 'pick', 's' + i, p ? `<span class="p">${p} 兩${seasonTag(it.id)}</span>` : `<span class="p off">${rejectWord(sh, it)}</span>`, cls('s', i, !p), 1); }).join('') || '<div class="empty">你沒有可以賣的東西。</div>';
-      // 說明條：選中那一列的效果、重量和買賣鈕；第二行是議價折扣或剛才不成的理由
-      const b = priceBonus(), fm = favorPrice(e), foot = this.msg ? `<p class="note bad">${esc(this.msg)}</p>` : `<p class="note">議價 ${profLv('yi')}・口才 ${attrVal('kou')}：買價 ${pct(1 / b - 1)}、賣價 ${pct(b - 1)}${fm !== 1 ? `；${TOWN_NAME}當你是${favorCallWord()}：買價 ${pct(fm - 1)}` : ''}${SHOPS[sh].fence ? stallNote(sh) : ''}</p>`;
-      let head = '<div class="nm"><small style="margin:0">點一列看說明；Enter 買賣一件。</small></div><div></div>';
-      const it = sel && (sel[0] === 'b' ? st[sel[1]] : P.inv[sel[1]]);
+      const it = this.cur(), hc = (side, idx) => (x, k) => (hit && hit.side === side && hit.i === idx(x, k) ? ' hit' : '');
+      const L = gridHTML(st, { act: 'pick', arg: (x, k) => 'b' + k, br: (x) => buyPrice(e, x.id), no: (x) => buyPrice(e, x.id) > P.gold, sel: (x) => x === it, cls: hc('b', (x, k) => k), tip: (x) => tagTxt(seasonTag(x.id)), rows: 6 });
+      const R = gridHTML(bagList(), { act: 'pick', arg: (x) => 's' + P.inv.indexOf(x), br: (x) => sellPrice(e, x) || '—', dim: (x) => !sellPrice(e, x), sel: (x) => x === it, cls: hc('s', (x) => P.inv.indexOf(x)), mark: bagMark, rows: 6,
+        tip: (x) => { const p = sellPrice(e, x); return p ? `店收 ${p} 兩 ${tagTxt(seasonTag(x.id))}` : `<span class="bad">${rejectWord(sh, x)}</span>`; } });
+      // 上方一行：掌櫃、營業時段、議價與好感的折扣；選中那一條：名稱、效果、買賣鈕；下方：銀兩與負重
+      const b = priceBonus(), fm = favorPrice(e), h = SHL_DATA.BUILDINGS[sh] && TM.hoursOf(SHL_DATA.BUILDINGS[sh]);
+      const top = `<p class="note tline">${h ? fmtClock(h[0]) + '–' + fmtClock(h[1]) + '・' : SHL_DATA.BUILDINGS[sh] ? '全天・' : ''}議價 ${profLv('yi')}・口才 ${attrVal('kou')}：買價 ${pct(1 / b - 1)}、賣價 ${pct(b - 1)}${fm !== 1 ? `；${TOWN_NAME}當你是${favorCallWord()}：買價 ${pct(fm - 1)}` : ''}${SHOPS[sh].fence ? stallNote(sh) : ''}</p>`;
+      let btn = '', note = this.msg ? `<span class="bad">${esc(this.msg)}</span>` : '';
       if (it) {
-        const I = itemOf(it), buying = sel[0] === 'b', p = buying ? buyPrice(e, it.id) : sellPrice(e, it), w = buying ? '買' : '賣', ok = buying ? P.gold >= p : p > 0;
-        const info = [TYPE_NAME[I.t], ...itemInfo(I).split(' · ').filter((x) => !x.startsWith('價值')), (I.w || 0) + ' 斤'].filter(Boolean).join('・');
-        head = `<div class="nm${qCls(it)}">${I.n}<small>${gradeName(gradeOf(it))}・${info}</small></div><div class="bt">${[['1', w + ' 1'], ['5', w + ' 5'], ['all', '全' + w]].map(([n, t]) => `<button class="btn" type="button" data-act="deal" data-arg="${n}"${ok ? '' : ' disabled'}>${t}</button>`).join('')}</div>`;
-      }
-      return { title: `${esc(SHOPS[sh].n)}<small>${esc(d.n)}</small>`, cls: 'wide',
-        body: `<div class="cols"><div><h3>店裡的貨<small>店家銀兩 <b${bump}>${shopCash(sh)}</b></small></h3><div class="list">${left}</div></div><div><h3>你的行囊<small>銀兩 <b${bump}>${P.gold}</b></small></h3><div class="list">${right}</div></div></div><div class="deal">${head}${foot}</div>` };
+        const buying = this.sel[0] === 'b', p = buying ? buyPrice(e, it.id) : sellPrice(e, it), w = buying ? '買' : '賣', ok = buying ? P.gold >= p : p > 0;
+        if (!buying && !p && !note) note = `<span class="bad">${rejectWord(sh, it)}</span>　${esc(itemFx(it))}`;
+        btn = [['1', w + ' 1'], ['5', w + ' 5'], ['all', '全' + w]].map(([n, t]) => optHTML({ act: 'deal', arg: n, label: t, extra: n === '1' && p ? p + ' 兩' : '', dis: !ok })).join('');
+      } else if (!note) note = '點一格選取；雙擊或 Shift＋點直接買賣一個';
+      const lt = loadTier(), foot = `<div class="gfoot"><span>銀兩 <b${bump}>${P.gold}</b></span><span class="load"><span>負重</span>${bar(carryNow() / carryCap(), LOAD_C[lt])}<span class="n">${carryNow()}／${carryCap()} 斤</span></span></div>`;
+      const shelf = !SHOPS[sh].dark;   // 暗買主沒有貨架，只收（black.js）
+      return { title: `${esc(SHOPS[sh].n)}<small>${esc(d.n)}</small>`, cls: shelf ? 'g2w' : 'wide',
+        body: `${top}${g2HTML(shelf && ['店的貨', `店家銀兩 <b${bump}>${shopCash(sh)}</b>`, L], ['你的行囊', shelf ? '' : `對方銀兩 <b${bump}>${shopCash(sh)}</b>`, R])}${gbarHTML(it, btn, note)}${foot}` };
     },
     enter() { if (this.sel) this.on.deal.call(this, '1'); },
+    dbl() { this.on.deal.call(this, '1'); },
+    key(c) {
+      const tab = c === 'Tab', side = SHOPS[sh].dark ? 's' : (this.sel ? this.sel[0] : 'b') === 'b' ? (tab ? 's' : 'b') : (tab ? 'b' : 's');   // Tab 換到另一邊
+      const keys = side === 'b' ? S.shops[sh].map((x, k) => k) : bagList().map(x => P.inv.indexOf(x));
+      const n = tab ? (keys.length ? 0 : -1) : gridStep(c, keys.length, this.sel ? keys.indexOf(this.sel[1]) : -1); if (n === null) return false;
+      this.sel = n < 0 ? null : [side, keys[n]]; this.msg = ''; renderPanel(); gridScroll(); return true;
+    },
     on: {
       pick(a) { this.sel = [a[0], +a.slice(1)]; this.msg = ''; },
       deal(n) {
+        if (!this.sel) return;
         const [side, i] = this.sel, k = n === 'all' ? 1e9 : +n, arr = side === 'b' ? S.shops[sh] : P.inv, it0 = arr[i];
         this.msg = side === 'b' ? buy(e, i, k) : sell(e, i, k);
         if (this.msg) return;
         this.hit = { side, i, t: performance.now() }; this.bump = this.hit.t;
-        if (arr[i] !== it0) this.sel = null;   // 那一列賣完或賣光了
+        if (arr[i] !== it0) this.sel = null;   // 那一格賣完或賣光了
       }
     } });
 }
@@ -165,18 +158,22 @@ addEventListener('keydown', (ev) => {
   if ((ev.code === 'Enter' || ev.code === 'NumpadEnter') && PANEL && PANEL.enter) { ev.preventDefault(); PANEL.enter(); if (PANEL) renderPanel(); }
 });
 
-/* ---------- 送禮 ---------- */
+/* ---------- 送禮：只有你那一邊；送過的東西右下角是對方的喜好 ---------- */
 const likeWord = (v) => (v >= 8 ? '很喜歡' : v >= 4 ? '喜歡' : '普通');
+const likeHeart = (v) => (v >= 8 ? '♥♥♥' : v >= 4 ? '♥♥' : '♥');
 function giftPanel(e) {
   const ani = e.k === 'ani';
-  openPanel({ live: 1, e,
+  openPanel({ live: 1, e, sel: null,
+    list() { return P.inv.filter(it => { const I = ITEMS[it.id]; return I.t !== 'quest' && !(ani && I.t !== 'food' && it.id !== 'meat'); }); },
     render() {
-      const know = e.know || {};
-      const rows = P.inv.map((it, i) => {
-        const I = ITEMS[it.id]; if (I.t === 'quest' || (ani && I.t !== 'food' && it.id !== 'meat')) return '';
-        return tradeRow(it, 'give', i, `<span class="p like">${know[it.id] === undefined ? '' : likeWord(know[it.id])}</span>`, '', 1);
-      }).join('');
-      return { title: ani ? '餵食' : '送禮', body: `${whoHTML(e)}<p class="note">${ani ? '動物只吃食物和肉。' : '送過一次，就知道對方喜不喜歡。好感夠高時對方會回禮。'}</p><div class="list">${rows || `<div class="empty">${ani ? '你身上沒有吃的。' : '你沒有可以送的東西。'}</div>`}</div><div class="opts">${optHTML({ act: 'back', label: '返回' })}</div>` };
+      const know = e.know || {}, it = this.sel === null ? null : P.inv[this.sel], kn = (x) => know[x.id] !== undefined;
+      const g = gridHTML(this.list(), { act: 'pick', arg: (x) => P.inv.indexOf(x), sel: (x) => x === it, mark: bagMark, rows: 5,
+        br: (x) => (kn(x) ? likeHeart(know[x.id]) : null), cls: (x) => (kn(x) ? ' lk' : ''), tip: (x) => (kn(x) ? `對方${likeWord(know[x.id])}` : '送過一次才知道對方喜不喜歡') });
+      const btn = optHTML({ act: 'give', label: ani ? '餵牠' : '送出', dis: !it }) + optHTML({ act: 'back', label: '返回' });
+      const note = it ? (kn(it) ? `對方${likeWord(know[it.id])}` : '') : this.list().length ? '點一格選取；雙擊直接送' : ani ? '你身上沒有吃的。' : '你沒有可以送的東西。';
+      return { title: whoHTML(e), body: `${g}${gbarHTML(it, btn, note && it ? `${esc(itemFx(it))}　<span class="lkw">${note}</span>` : note)}` };
     },
-    on: { give(i) { giveGift(e, +i); if (PANEL === this && validEnt(e)) interactPanel(e, lastLog()); }, back() { interactPanel(e, '……'); } } });
+    dbl() { this.on.give.call(this); },
+    key(c) { if (c === 'Enter' || c === 'NumpadEnter') { this.dbl(); renderPanel(); return true; } const keys = this.list().map(x => P.inv.indexOf(x)), n = gridStep(c, keys.length, keys.indexOf(this.sel)); if (n === null) return false; this.sel = n < 0 ? null : keys[n]; renderPanel(); gridScroll(); return true; },
+    on: { pick(i) { this.sel = +i; }, give() { if (this.sel === null) return; giveGift(e, this.sel); if (PANEL === this && validEnt(e)) interactPanel(e, lastLog()); }, back() { interactPanel(e, '……'); } } });
 }

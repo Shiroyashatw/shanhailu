@@ -154,7 +154,7 @@ button.it:hover { border-color: var(--accent); }
 /* 品級（V2-AA）：凡品不變、良品藍、稀有紫、傳奇金；名字上色、圖示加外框 */
 .q-blue { --q: #5ea4ff; } .q-rare { --q: #b984ff; } .q-legend { --q: #f2b53c; }
 :is(.it, .opt, .sk, .dt-h)[class*=" q-"] img { outline: 2px solid var(--q); outline-offset: -1px; }
-:is(.it, .opt)[class*=" q-"] > span:first-of-type, .dt-h[class*=" q-"] b, .deal .nm[class*=" q-"] { color: var(--q); }
+:is(.it, .opt)[class*=" q-"] > span:first-of-type, .dt-h[class*=" q-"] b { color: var(--q); }
 .it .mini { font: 12px var(--f-ui); padding: 2px 8px; background: var(--panel-2); border: 1px solid var(--line); }
 .it .mini:hover { border-color: var(--accent); color: var(--accent); }
 .empty { color: var(--muted); font-size: 13px; padding: 8px; }
@@ -185,8 +185,7 @@ i.pb b { display: block; height: 100%; background: var(--accent); }
 .load { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); }
 .load .n { color: var(--paper); font-variant-numeric: tabular-nums; }
 .tier { font: 700 14px var(--f-story); text-align: right; margin-top: -4px; }
-.inv-bag { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; }
-.inv-bag .list { max-height: 232px; }
+.inv-bag { display: grid; gap: 8px; align-content: start; min-width: 0; } .inv-bag .tabs { margin: 0; }
 .it.sel { border-color: var(--accent); background: #1b2a32; }
 .it small { color: var(--muted); font: 12px var(--f-ui); }
 .detail { margin-top: 8px; padding: 8px 10px; background: #0f1a20; border-left: 3px solid var(--accent); display: grid; gap: 4px; min-height: 92px; align-content: start; }
@@ -206,6 +205,39 @@ i.pb b { display: block; height: 100%; background: var(--accent); }
 .prof small { grid-column: 1 / -1; font-size: 11.5px; padding-left: 12px; }
 .prof .nx { color: var(--muted); opacity: .75; } .prof .got { color: var(--good); }
 @media (max-width: 640px) { .inv, .cp { grid-template-columns: 1fr; } .inv-bag .list { max-height: 220px; } }
+/* 格子（grid.js）：行囊、買賣、箱子、扒竊、搜身、送禮。一格 44×44、圖示 32×32、品級是外框色 */
+.panel.g2w { width: min(860px, 100%); }
+.grid { display: grid; grid-template-columns: repeat(8, 44px); grid-auto-rows: 44px; gap: 3px; align-content: start; width: max-content; max-height: 284px; overflow-y: auto; padding: 2px; scrollbar-gutter: stable; }
+.gc { position: relative; padding: 0; display: grid; place-items: center; background: #0f1a20; border: 1px solid #2a3d47; }
+.gc img { width: 32px; height: 32px; image-rendering: pixelated; }
+.gc.none { background: rgba(9, 14, 18, .5); border-color: #1b2830; }
+.gc[class*=" q-"], .gb-i[class*=" q-"] { border-color: var(--q); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--q) 45%, transparent); }
+button.gc:hover { border-color: var(--accent); background: #16252d; }
+.gc.sel { outline: 2px solid var(--accent); outline-offset: 0; background: #1c2c35; z-index: 1; }
+.gc .br, .gc .tr { position: absolute; right: 2px; bottom: 0; font: 700 11px/1.15 var(--f-ui); font-style: normal; color: var(--paper); font-variant-numeric: tabular-nums; text-shadow: 1px 0 0 #000, -1px 0 0 #000, 0 1px 0 #000, 0 -1px 0 #000; pointer-events: none; }
+.gc .br.v { color: var(--accent); } .gc .br.no { color: var(--danger); }
+.gc .tr { bottom: auto; top: 0; font-size: 10px; color: #d8cfb8; }
+.gc .mk { position: absolute; left: 2px; top: 1px; display: flex; align-items: center; gap: 2px; font: 700 10px/1.15 var(--f-ui); font-style: normal; color: var(--good); text-shadow: 1px 0 0 #000, -1px 0 0 #000, 0 1px 0 #000; pointer-events: none; }
+.gc .mk s { width: 6px; height: 6px; border-radius: 50%; background: #e2463c; box-shadow: 0 0 0 1px #000; } .gc .mk s[data-m="star"] { background: #f0a04b; }
+.gc.dim img { filter: grayscale(1) brightness(.5); } .gc.dim .br { color: var(--muted); }
+.gc.lk .br { color: #f08a9a; letter-spacing: -1px; }
+.g2 { display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: 16px; }
+.g2 h3 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0 0 6px; font: 700 13px var(--f-ui); color: var(--accent); letter-spacing: .08em; }
+.g2 h3 small { font: 500 12px var(--f-ui); color: var(--muted); letter-spacing: 0; } .g2 h3 b { color: var(--accent); font-variant-numeric: tabular-nums; }
+.tline { margin: 0; }
+.gbar { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 60px; padding: 6px 10px; background: #0f1a20; border-left: 3px solid var(--accent); }
+.gb-i { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid #2a3d47; } .gb-i img { width: 32px; height: 32px; image-rendering: pixelated; }
+.gb-t { display: grid; min-width: 0; line-height: 1.35; }
+.gb-t b { font: 700 16px var(--f-story); } .gb-t b small { font: 500 12px var(--f-ui); color: var(--muted); } .gb-t b[class*="q-"] { color: var(--q); }
+.gb-t > small { font-size: 12px; color: var(--muted); } .gb-t > span { font-size: 12.5px; color: #d8cfb8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gb-t > :only-child { color: var(--muted); }
+.gbar .acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.gbar .opt { padding: 4px 10px; font-size: 15px; } .gbar .opt:hover:not(:disabled) { transform: none; } .gbar .opt.def { border-color: var(--accent); }
+.gbar .bad, #gtip .bad { color: var(--danger); } .stw { color: var(--crime); } .lkw { color: #f08a9a; }
+.gfoot { display: flex; justify-content: space-between; align-items: center; gap: 24px; font-size: 13px; color: var(--muted); }
+.gfoot b { color: var(--accent); font: 700 15px var(--f-ui); font-variant-numeric: tabular-nums; } .gfoot .load { flex: 0 1 340px; }
+#gtip { position: absolute; display: none; z-index: 12; pointer-events: none; max-width: 280px; padding: 6px 10px; font: 13px/1.5 var(--f-ui); white-space: pre-line; background: rgba(9, 14, 18, .96); box-shadow: 0 0 0 1px var(--line), 3px 3px 0 rgba(0, 0, 0, .35); }
+#gtip b { font: 700 15px var(--f-story); color: var(--paper); } #gtip b[class*="q-"] { color: var(--q); } #gtip small { color: var(--muted); font-size: 12px; }
 /* 委託榜（panel_quest.js） */
 #qhud { display: grid; gap: 2px; padding-top: 5px; border-top: 1px dashed #2a3d47; }
 #qhud:empty { display: none; }
@@ -360,6 +392,7 @@ i.pb b { display: block; height: 100%; background: var(--accent); }
 <script src="js/dun_room.js"></script>
 <script src="js/hint.js"></script>
 <script src="js/render.js"></script>
+<script src="js/grid.js"></script>
 <script src="js/panels.js"></script>
 <script src="js/panel_talk.js"></script>
 <script src="js/panel_law.js"></script>

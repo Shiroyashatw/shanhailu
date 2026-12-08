@@ -40,53 +40,87 @@ UI.stopAuto = () => { auto = null; };
 function openPanel(def) { PANEL = def; modal.hidden = false; held = null; auto = null; tipEl.style.display = 'none'; renderPanel(); }
 function closePanel() { PANEL = null; modal.hidden = true; }
 function renderPanel() {
-  if (!PANEL) return; const r = PANEL.render(); if (!PANEL) return;
-  const sc = panelEl.querySelectorAll('.list'), tops = Array.from(sc, el => el.scrollTop);
+  if (!PANEL) return; GTIP = []; gtipHide(); const r = PANEL.render(); if (!PANEL) return;
+  const sc = panelEl.querySelectorAll('.list, .grid'), tops = Array.from(sc, el => el.scrollTop);
   panelEl.className = 'panel ' + (r.cls || '');
   panelEl.innerHTML = `<header><h2>${r.title}</h2>${PANEL.locked ? '' : '<button class="x" type="button" data-act="close" aria-label="關閉">✕</button>'}</header><div class="body">${r.body}</div>`;
-  panelEl.querySelectorAll('.list').forEach((el, i) => { if (tops[i]) el.scrollTop = tops[i]; });
+  panelEl.querySelectorAll('.list, .grid').forEach((el, i) => { if (tops[i]) el.scrollTop = tops[i]; });
   let n = 0; panelEl.querySelectorAll('.opt').forEach(b => { n++; if (n <= 9) b.insertAdjacentHTML('afterbegin', `<kbd>${n}</kbd>`); });
 }
 function validEnt(e) { return !e.dead && !isHostile(e) && e.st !== 'f' && mdist(e, P) <= 2 && !S.arrest && !S.over; }
+let GCLK = null;   // 格子：同一格 400ms 內點兩下、或 Shift＋點＝面板的預設動作（dbl）
 panelEl.addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-act]'); if (!b || !PANEL || b.disabled) return; const act = b.dataset.act, p0 = PANEL;
   if (act === 'close') { if (!p0.locked) closePanel(); return; }
   const h = p0.on && p0.on[act]; if (h) h.call(p0, b.dataset.arg);
+  if (b.classList.contains('gc') && p0.dbl) {
+    const now = performance.now(), k = act + '|' + b.dataset.arg, dbl = ev.shiftKey || (GCLK && GCLK.k === k && now - GCLK.t < 400);
+    GCLK = dbl ? null : { k, t: now }; if (dbl && PANEL === p0) p0.dbl();
+  }
   if (PANEL === p0 && p0.e && !validEnt(p0.e)) closePanel(); else if (PANEL) renderPanel();
 });
 modal.addEventListener('pointerdown', (ev) => { if (ev.target === modal && PANEL && !PANEL.locked) closePanel(); });
 const optHTML = (o) => `<button class="opt ${o.cls || ''}" type="button" data-act="${o.act}"${o.arg !== undefined ? ` data-arg="${o.arg}"` : ''}${o.dis ? ' disabled' : ''}><span>${o.label}</span>${o.extra ? `<em>${o.extra}</em>` : ''}</button>`;
-function itemRow(it, right, act, arg, extra) {
-  const I = ITEMS[it.id];
-  return `<button class="it${qCls(it)}" type="button" data-act="${act}" data-arg="${arg}"><img src="${itemIconURL(it.id)}" alt=""><span>${I.n}${it.st ? `<span class="st">${markName(it)}</span>` : ''}${extra || ''}</span><span class="q">${it.n > 1 ? '×' + it.n : ''}</span><span class="p">${right || ''}</span></button>`;
-}
 // whoHTML、interactPanel、tradePanel、giftPanel 在 panel_talk.js
 function itemInfo(I) { const a = []; if (I.dmg) a.push('傷害 ' + I.dmg.join('–')); if (I.armor) a.push('護甲 +' + I.armor); if (I.cap) a.push('負重 +' + I.cap); if (I.warm) a.push('禦寒 +' + I.warm); if (I.sat) a.push('飽食 +' + I.sat); if (I.heal) a.push('生命 +' + I.heal); if (I.fat) a.push('疲累 ' + (I.fat > 0 ? '+' : '') + I.fat); if (I.buff) a.push('行竊更不易被發現'); if (I.v) a.push('價值 ' + I.v); return a.join(' · '); }
+// 兩格面板（grid.js）：左邊對方的東西、右邊你的行囊。點一格選中，下方一條寫名稱與按鈕；雙擊或 Shift＋點＝直接做
+const bagList = () => P.inv.filter(it => ITEMS[it.id].t !== 'quest');
+const bagMark = (it) => { const i = P.inv.indexOf(it); if (eqOn(i)) return 'E'; const b = barSlots().findIndex(s => s.k === 'item' && s.id === it.id); return b >= 0 ? String(b + 1) : ''; };   // 已裝備、技能欄第幾格
+const purseOf = (e) => (e.gold > 0 ? [{ id: 'gold', n: 1, purse: 1 }] : []);   // 錢袋：只看得出鼓不鼓（folk.js purseText）
+// 方向鍵在選中的那一邊移動（沒選就從左邊第一格開始）；Enter＝雙擊
+function pairKey(p, c, sides) {
+  if (c === 'Enter' || c === 'NumpadEnter') { if (p.sel) p.dbl(); renderPanel(); return true; }
+  const side = p.sel ? p.sel[0] : sides[0][0], list = sides.find(s => s[0] === side)[1], at = p.sel ? p.sel[1] : -1, n = gridStep(c, list.length, at);
+  if (n === null) return false; p.sel = n < 0 ? null : [side, n]; p.msg = ''; renderPanel(); gridScroll(); return true;
+}
 function stealPanel(e) {
-  openPanel({ live: 1, e, msg: '',
+  openPanel({ live: 1, e, msg: '', sel: null,
+    mine() { return e.stoleDay === stealDay() ? [] : purseOf(e).concat(e.inv); },
     render() {
-      const done = e.stoleDay === stealDay(), ch = stealChance(e) + '%', rows = [];
-      if (!done) {
-        if (e.gold > 0) rows.push(`<button class="it" type="button" data-act="take" data-arg="-1"><img src="${itemIconURL('gold')}" alt=""><span>${purseText(e.gold)}</span><span class="q"></span><span class="p">${ch}</span></button>`);
-        e.inv.forEach((it, i) => rows.push(itemRow(it, ch, 'take', i)));
-      }
-      const eyes = witnesses().filter(x => x !== e).length, empty = done ? HS.done + '。' : '對方身上沒有值得下手的東西。';
-      const note = `每人每天只能下手一次，一次拿一樣（整袋、整疊）。失手${e.st === 's' ? '可能把他吵醒' : '會被他當場抓住'}。${eyes ? `附近有 ${eyes} 個人看得到你。` : '附近沒有其他人看著。'}`;
-      return { title: '扒竊', body: `${whoHTML(e)}<p class="note warn">${note}</p>${this.msg ? `<p class="say me">${esc(this.msg)}</p>` : ''}<div class="list">${rows.join('') || `<div class="empty">${empty}</div>`}</div><div class="opts">${optHTML({ act: 'back', label: '收手' })}</div>` };
+      const ch = stealChance(e) + '%', his = this.mine(), it = this.sel && this.sel[0] === 'h' ? his[this.sel[1]] : null;
+      const eyes = witnesses().filter(x => x !== e).length;
+      const note = `每人每天一次，一次拿一樣。失手${e.st === 's' ? '可能把他吵醒' : '會被他當場抓住'}。${eyes ? `附近有 ${eyes} 個人看得到你。` : '附近沒人看著。'}`;
+      const L = gridHTML(his, { act: 'pick', arg: (x, k) => 'h' + k, br: () => ch, sel: (x, k) => it === x, tip: (x) => (x.purse ? purseText(e.gold) + '\n' : '') + `得手 ${ch}` });
+      const R = gridHTML(bagList(), { mark: bagMark });
+      const btn = optHTML({ act: 'take', label: '下手', extra: '得手 ' + ch, cls: 'crime', dis: !it }) + optHTML({ act: 'back', label: '收手' });
+      const bar = gbarHTML(it, btn, this.msg ? `<span class="bad">${esc(this.msg)}</span>` : it ? '' : (e.stoleDay === stealDay() ? HS.done + '。' : his.length ? '' : '對方身上沒有值得下手的東西。'));
+      return { title: `扒竊<small>${esc(eName(e))}</small>`, cls: 'g2w', body: `<p class="note warn tline">${note}</p>${g2HTML([esc(eName(e)) + '身上', '', L], ['你的行囊', '', R])}${bar}` };
     },
-    on: { take(i) { const r = stealAttempt(e, +i); this.msg = r === 'caught' ? '' : lastLog(); if (r === 'caught' && PANEL === this) closePanel(); }, back() { closePanel(); } } });
+    dbl() { this.on.take.call(this); },
+    key(c) { return pairKey(this, c, [['h', this.mine()]]); },
+    on: { pick(a) { this.sel = ['h', +a.slice(1)]; this.msg = ''; },
+      take() { if (!this.sel) return; const i = this.sel[1] - purseOf(e).length; this.sel = null; const r = stealAttempt(e, i); this.msg = r === 'caught' ? '' : lastLog(); if (r === 'caught' && PANEL === this) closePanel(); },
+      back() { closePanel(); } } });
+}
+// 搜身（打倒、迷倒之後）：舊版一次搜走全部，這裡先看得到他身上有什麼
+function searchPanel(e) {
+  openPanel({ live: 1, e, sel: null,
+    render() {
+      const his = (e.gold > 0 ? [{ id: 'gold', n: e.gold }] : []).concat(e.inv), it = this.sel ? his[this.sel[1]] : null;
+      const L = gridHTML(his, { act: 'pick', arg: (x, k) => 'h' + k, sel: (x) => it === x }), R = gridHTML(bagList(), { mark: bagMark });
+      const btn = optHTML({ act: 'all', label: HS.search, extra: HS.searchNote, cls: 'crime' }) + optHTML({ act: 'back', label: '算了' });
+      return { title: `${HS.search}<small>${esc(eName(e))}</small>`, cls: 'g2w', body: `${g2HTML([esc(eName(e)) + '身上', '', L], ['你的行囊', '', R])}${gbarHTML(it, btn, his.length ? '' : '他身上什麼都沒有。')}` };
+    },
+    dbl() { this.on.all.call(this); },
+    key(c) { return pairKey(this, c, [['h', (e.gold > 0 ? [1] : []).concat(e.inv)]]); },
+    on: { pick(a) { this.sel = ['h', +a.slice(1)]; }, all() { const t = searchDown(e); closePanel(); UI.info(HS.search, t); }, back() { downPanel(e); } } });
 }
 function containerPanel(k) {
   const c = S.cont[k], owned = c.z >= 0 && !c.free;
-  openPanel({ live: 1,
+  openPanel({ live: 1, sel: null,
+    side() { return this.sel && (this.sel[0] === 'c' ? c.items[this.sel[1]] : bagList()[this.sel[1]]); },
     render() {
-      const left = c.items.length ? c.items.map((it, i) => it.id === 'gold' ? `<button class="it" type="button" data-act="take" data-arg="${i}"><img src="${itemIconURL('gold')}" alt=""><span>銀兩</span><span class="q">×${it.n}</span><span class="p"></span></button>` : itemRow(it, '', 'take', i)).join('') : '<div class="empty">空的。</div>';
-      const right = P.inv.map((it, i) => ITEMS[it.id].t === 'quest' ? '' : itemRow(it, '', 'put', i)).join('') || '<div class="empty">背包是空的。</div>';
-      const note = c.free ? '<p class="note ok">這是你的客房櫃子。放在這裡的東西不會被沒收。</p>' : owned ? `<p class="note warn">這是${ownerName(c.z)}的東西。拿走時被看見就是偷竊${c.holy ? ',而且這是廟裡的香油箱' : ''}。${sleepersIn(c.z) ? '屋裡有人睡著，翻動東西可能把他吵醒。' : ''}</p>` : '<p class="note">無主之物，儘管拿。</p>';
-      const evid = c.evid ? '<p class="note">鎮衙的證物箱，收的是差役查扣的東西。</p>' : '';
-      return { title: ODEF[OB[k]].n, cls: 'wide', body: `${note}${evid}<div class="cols"><div><h3>裡面（點一下拿走）</h3><div class="list">${left}</div></div><div><h3>你的背包（點一下放入）</h3><div class="list">${right}</div></div></div><div class="opts">${optHTML({ act: 'close', label: '關上' })}</div>` };
+      const it = this.side(), mine = this.sel && this.sel[0] === 'p';
+      const note = (c.free ? '<p class="note ok tline">你的客房櫃子。放在這裡的東西不會被沒收。</p>' : owned ? `<p class="note warn tline">${ownerName(c.z)}的東西，拿走被看見就是偷竊${c.holy ? '（廟裡的香油箱）' : ''}。${sleepersIn(c.z) ? '屋裡有人睡著。' : ''}</p>` : '') + (c.evid ? '<p class="note tline">鎮衙的證物箱，收的是差役查扣的東西。</p>' : '');
+      const L = gridHTML(c.items, { act: 'pick', arg: (x, i) => 'c' + i, sel: (x) => it === x }), R = gridHTML(bagList(), { act: 'pick', arg: (x, i) => 'p' + i, sel: (x) => it === x, mark: bagMark });
+      const btn = !it ? '' : mine ? [1, 5, 'all'].map(n => optHTML({ act: 'put', arg: n, label: n === 'all' ? '全放入' : '放入 ' + n })).join('') : optHTML({ act: 'take', label: '拿走', cls: owned ? 'crime' : '' });
+      return { title: ODEF[OB[k]].n, cls: 'g2w', body: `${note}${g2HTML(['裡面', '', L], ['你的行囊', '', R])}${gbarHTML(it, btn + optHTML({ act: 'close', label: '關上' }))}` };
     },
-    on: { take(i) { takeFrom(k, +i); }, put(i) { putInto(k, +i); } } });
+    dbl() { if (this.sel[0] === 'c') this.on.take.call(this); else this.on.put.call(this, 1); },
+    key(c0) { return pairKey(this, c0, [['c', c.items], ['p', bagList()]]); },
+    on: { pick(a) { this.sel = [a[0], +a.slice(1)]; },
+      take() { const i = this.sel[1]; this.sel = null; takeFrom(k, i); },
+      put(n) { const it = bagList()[this.sel[1]]; for (let m = n === 'all' ? it.n : +n; m > 0 && P.inv.includes(it); m--) putInto(k, P.inv.indexOf(it)); if (!P.inv.includes(it)) this.sel = null; } } });
 }
 UI.container = containerPanel;
 UI.lockPrompt = (kind, k, L) => {
@@ -119,7 +153,7 @@ function helpPages() {
       ['滑鼠', '點地面自動走過去，點相鄰的人或物件互動，點自己撿東西；停在東西上看它能做什麼、人在做什麼'],
       ['G', '撿起腳下的東西、採腳下的作物與藥圃'], ['空白鍵', '等一回合（2 分鐘）'], ['R', '鎮上：坐下休息一小時。鎮外：露宿（生火、睡到天亮）'],
       ['I · C · H · L', '行囊 · 角色 · 這份說明 · 展開訊息紀錄（也可以點左下角）'], ['1–8 · Z · X', '技能欄 · 防禦 · 待機（見「戰鬥與技能欄」）'], ['F', '切換「動武」；拿弓弩時是射箭'],
-      ['滾輪 / + −', '縮放畫面'], ['面板裡', '數字鍵選選項，Esc 關閉']], 1)
+      ['滾輪 / + −', '縮放畫面'], ['面板裡', '數字鍵選選項，Esc 關閉。行囊、買賣、箱子是格子：點一格選取，雙擊或 Shift＋點直接用（買賣一個）；方向鍵移動、Enter 照做、Tab 換頁或換邊']], 1)
       + '<p class="note">技能欄上方那一行小字，會說腳下有什麼可撿、面前有什麼可撞。</p>'],
     ['生活', kv([['飽食 · 疲累', '左上狀態卡。餓了在行囊選食物按「吃」；太累要睡覺'],
       ['睡覺', `到${nm('hy_inn')}找${inn}「住一晚」（${INN.rest} 兩起），睡客房的床到天亮，生命回滿、疲累歸零。也能喝碗熱湯`],

@@ -50,14 +50,15 @@ const path = require('path');
     // 交易面板：選一列、Enter 買一件、買不起變紅、不收變淡
     P.gold = 20; P.inv = []; addItem('bread', 2); addItem('pot_hp', 1, 1);
     go(smith); tradePanel(smith);
-    ok(panelEl.querySelectorAll('.it .p.no').length > 0, '買不起沒變紅');
-    ok(panelEl.querySelectorAll('.it.off').length === 2 && panelEl.textContent.includes('不收贓'), '不收沒變淡');
+    ok(panelEl.querySelectorAll('.gc .br.no').length > 0, '買不起沒變紅');
+    const stc = [...panelEl.querySelectorAll('.gc.dim')].find(x => x.querySelector('.mk s')); stc.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    ok(panelEl.querySelectorAll('.gc.dim').length === 2 && $('gtip').textContent.includes('不收贓'), '不收沒變暗或說明卡沒寫不收贓');
     panelEl.querySelector('[data-arg="b3"]').click();   // 盾 18 兩，買得起
     const pb = buyPrice(smith, 'buckler'); g = P.gold;
     document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter', bubbles: true }));
     ok(P.gold === g - pb && countItem('buckler') === 1, 'Enter 沒買到');
-    ok(panelEl.querySelector('.deal').textContent.includes('議價 ' + profLv('yi')), '說明條沒寫議價');
-    ok(panelEl.querySelector('.it.hit') && panelEl.querySelector('b.bump'), '成交沒閃');
+    ok(panelEl.querySelector('.tline').textContent.includes('議價 ' + profLv('yi')), '說明條沒寫議價');
+    ok(panelEl.querySelector('.gc.hit') && panelEl.querySelector('b.bump'), '成交沒閃');
     closePanel();
     // 下手…：犯罪選項收在最後，點開才有扒竊、動手
     interactPanel(smith); const opts = [...panelEl.querySelectorAll('.opt')];
@@ -71,8 +72,8 @@ const path = require('path');
     ok(roomLeft === 16 * 60 && S.t % 1440 === 360 && P.room - S.t === 360, '白天住一晚房間沒留到隔天中午或不能回房再睡 ' + roomLeft);
     // 送禮：送過一次才寫喜不喜歡
     at(12); const veg = who('stall_veg'); P.inv = []; addItem('bread', 2); P.x = veg.x; P.y = veg.y + 1;
-    giftPanel(veg); ok(!panelEl.querySelector('.p.like').textContent, '沒送過就寫了喜好');
-    giveGift(veg, 0); giftPanel(veg); ok(panelEl.querySelector('.p.like').textContent === '普通', '送過還沒寫喜好');
+    giftPanel(veg); ok(!panelEl.querySelector('.gc.lk'), '沒送過就寫了喜好');
+    giveGift(veg, 0); giftPanel(veg); ok(panelEl.querySelector('.gc.lk .br').textContent === '♥', '送過還沒寫喜好');
     closePanel();
     return { out, fail };
   });
