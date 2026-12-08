@@ -12,7 +12,7 @@ function newChar() {
   for (const a of SHL_DATA.ATTRS) { attr[a.id] = 10; attrXp[a.id] = 0; }
   for (const p of SHL_DATA.PROFS) prof[p.id] = { lv: 0, xp: 0 };
   for (const s of EQ_SLOTS) eq[s] = null;
-  return { attr, attrXp, prof, eq, fat: 10 };
+  return { attr, attrXp, prof, eq, fat: 10, cold: 0 };
 }
 
 /* ---------- 素質與熟練度（舊版 attrVal、attrNeed、profLv、profNeed、perk、gainProf） ---------- */
@@ -76,7 +76,7 @@ function loadMult(t) { return [1, perk('fuz', 25) ? 0.91 : 0.82, perk('fuz', 50)
 const LOAD_FAT = [1, 1.2, 1.5, 2];
 // 每走一步花的分鐘：基本 2 分，腳程倍率小於 1 時多出來的時間先記著，滿 2 分鐘就多算一步
 function stepMins() {
-  const m = loadMult(loadTier()) * (P.fat >= 80 ? 0.85 : 1);
+  const m = loadMult(loadTier()) * (P.fat >= 80 ? 0.85 : 1) * wxPace();
   P.pace = (P.pace || 0) + 2 / m - 2; let n = 2;
   while (P.pace >= 2) { P.pace -= 2; n += 2; }
   return n;
@@ -90,16 +90,18 @@ function stageOf(stat, v) {
 }
 // 每步：飽食 −4／時（睡著 −1.25／時，冬天 ×1.25）；疲累 +2／時（心志、負重加減，睡著不加）；
 // 飽食 ≥30 回 1 生命／時；斷糧扣 3／時、力竭扣 2／時，合計上限 6／時
+// o.fat：這段行動每小時的疲累（採集、撿柴照舊版給的量），沒給就是 2。寒意（clime.js）：發冷起疲累 ×1.2、寒顫起不回血、凍僵扣 1／時、凍斃扣 3／時
 function tickBody(o) {
-  const fm = SHL_DATA.SEASON.FOOD_MULT[SHL_TIME.seasonOf(S.t)];
+  const fm = SHL_DATA.SEASON.FOOD_MULT[SHL_TIME.seasonOf(S.t)], cf = coldTick();
   P.sat = clamp(P.sat - (o.sleep ? 1.25 : 4) * STEP_H * fm, 0, 100);
-  if (!o.sleep) P.fat = clamp(P.fat + 2 * STEP_H * clamp(1 - (attrVal('xin') - 10) * 0.02, 0.6, 1.3) * LOAD_FAT[loadTier()], 0, 100);
-  if (!o.sleep && P.sat >= 30) P.hp = Math.min(maxHp(), P.hp + STEP_H);
-  const drain = Math.min((P.sat <= 0 ? 3 : 0) + (P.fat >= 100 ? 2 : 0), 6) * STEP_H;
+  if (!o.sleep) P.fat = clamp(P.fat + (o.fat !== undefined ? o.fat : 2) * STEP_H * clamp(1 - (attrVal('xin') - 10) * 0.02, 0.6, 1.3) * LOAD_FAT[loadTier()] * (cf.fatMult || 1), 0, 100);
+  if (!o.sleep && P.sat >= 30 && !cf.noRegen) P.hp = Math.min(maxHp(), P.hp + STEP_H);
+  const dr = [P.sat <= 0 ? 3 : 0, P.fat >= 100 ? 2 : 0, cf.drain || 0], drain = Math.min(dr[0] + dr[1] + dr[2], 6) * STEP_H;
   if (!drain) return;
   P.hp -= drain;
-  if (S.t % 60 === 0) log(P.sat <= 0 ? '你餓得頭昏眼花。快找點東西吃！' : '你累得站不穩了。快找地方睡一覺！', 'bad');
-  if (P.hp <= 0) playerDie(P.sat <= 0 ? '飢餓' : '疲累');
+  const w = dr[2] >= dr[0] && dr[2] >= dr[1] ? 2 : dr[0] >= dr[1] ? 0 : 1;   // 扣最多的那一項當死因（同值時凍 > 餓 > 累，照舊版）
+  if (S.t % 60 === 0) log(['你餓得頭昏眼花。快找點東西吃！', '你累得站不穩了。快找地方睡一覺！', '你凍得手腳發僵。快回鎮上取暖！'][w], 'bad');
+  if (P.hp <= 0) playerDie(['飢餓', '疲累', '嚴寒'][w]);
 }
 
 /* ---------- 攻防（舊版 weaponType、weaponDmg、armor、hitChance、dodgeChance） ---------- */

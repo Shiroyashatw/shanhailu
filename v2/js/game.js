@@ -14,10 +14,9 @@ const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 function log(t, c) { S.log.push({ t, c: c || '' }); if (S.log.length > 90) S.log.shift(); UI.log(); }
 const hour = () => Math.floor(S.t / 60) % 24, day = () => Math.floor(S.t / 1440) + 1;
 const isNight = () => { const h = hour(); return h >= 21 || h < 6; };
-// shortcut: 霧鈴鎮七技能已換成舊版熟練度，賄賂與採集的公式還用 1 級起的刻度，這裡把熟練度每 10 點折成 1 級；那兩處換成舊版算式後刪（扒竊、潛行、開鎖已改用 hand.js 的舊版算式）
-const SK_PROF = { barter: 'yi', gather: 'cai' };
+// shortcut: 霧鈴鎮七技能已換成舊版熟練度，賄賂的公式還用 1 級起的刻度，這裡把熟練度每 10 點折成 1 級；換成舊版算式後刪（扒竊、潛行、開鎖已改用 hand.js 的舊版算式，採集用採藥熟練）
+const SK_PROF = { barter: 'yi' };
 const sk = (k) => 1 + Math.floor(profLv(SK_PROF[k]) / 10);
-const gainSkill = (k, x) => gainProf(SK_PROF[k], x);
 const eName = (e) => e.k === 'mon' ? FOE[e.mon].name : DEF[e.def].n;
 const eRole = (e) => e.k === 'mon' ? '怪物' : DEF[e.def].role;
 const eLook = (e) => e.k === 'mon' ? (typeof FOE_SPR[e.mon] === 'object' ? FOE_SPR[e.mon] : { spr: FOE_SPR[e.mon] || 'wolf' }) : e.k === 'ani' ? { spr: DEF[e.def].spr, fur: DEF[e.def].fur } : DEF[e.def].look;
@@ -78,7 +77,7 @@ function entAt(x, y) { const es = S.ents; for (let i = 0; i < es.length; i++) { 
 function plantGone(k) { return S.plants[k] > S.t; }
 function passable(x, y, e) {
   if (!inb(x, y)) return false; const k = K(x, y); if (GR[k] === G.WATER) return false;
-  const o = OB[k]; if (!o) return true;
+  const o = OB[k]; if (!o || nodeHidden(k)) return true;   // 今天沒長出來的採集點當作空地（gather.js）
   if (o === O.DOOR) return e ? e.k !== 'mon' : doorOpenFor(k);
   if (o === O.BED && e && e._bed === k) return true;
   return !ODEF[o].b;
@@ -272,9 +271,10 @@ function pickLock(kind, k) { // kind: 'door' | 'cont'
 /* ---------- 物件互動 ---------- */
 function harvestAt(k) {
   const o = OB[k]; if (plantGone(k)) return false;
+  if ((o === O.HERB || o === O.MUSHROOM) && ZN[k] < 0) return false;   // 野地的藥草、蘑菇只是點綴；能採的是 gather.js 的採集點（藥圃照舊能採）
   const id = o === O.CROP ? 'wheat' : o === O.HERB ? 'herb_zx' : o === O.MUSHROOM ? 'mush_stone' : o === O.BERRY ? 'berry' : null; if (!id) return false;
-  const n = 1 + (rnd() < sk('gather') * .12 ? 1 : 0) + (o === O.BERRY ? 1 : 0), owned = o === O.CROP && ZN[k] >= 0;
-  S.plants[k] = S.t + 1440 + ri(0, 600); addItem(id, n, owned ? 1 : 0); gainSkill('gather', 3);
+  const n = 1 + (rnd() < .12 + profLv('cai') * .012 ? 1 : 0) + (o === O.BERRY ? 1 : 0), owned = o === O.CROP && ZN[k] >= 0;
+  S.plants[k] = S.t + 1440 + ri(0, 600); addItem(id, n, owned ? 1 : 0); gainProf('cai', 3);
   log(`你採了${ITEMS[id].n} ×${n}。`);
   if (owned && !crime('steal', { value: ITEMS[id].v * n, seenBy: spotted() })) gainProf('tou', 1);
   return true;
@@ -317,7 +317,9 @@ function sleepUntilMorning() {
 }
 function interactObj(x, y) {
   const k = K(x, y), o = OB[k];
+  if (NODE_AT[k]) return gatherAt(k);
   switch (o) {
+    case O.TREE: case O.PINE: case O.DEADTREE: if (!inTown(x, y)) woodPrompt(x, y); return;
     case O.CHEST: case O.CABINET: { const c = S.cont[k]; if (!c) { log('裡面是空的。'); return; } if (c.lock > 0) UI.lockPrompt('cont', k, c.lock); else UI.container(k); return; }
     case O.BED: return useBed(k);
     case O.BOARD: return UI.info(ODEF[o].n, '榜上目前沒有委託。');
@@ -357,7 +359,7 @@ function tryMove(dx, dy, atk) {
   if (o === O.DOOR) {
     const ds = S.doors[k];
     if (!(ds && ds.o)) { const L = lockFor(k); if (L > 0) { UI.lockPrompt('door', k, L); return false; } }
-  } else if (o && ODEF[o].b) {
+  } else if (o && ODEF[o].b && !nodeHidden(k)) {
     if (o === O.COUNTER) { const e2 = entAt(nx + dx, ny + dy); if (e2 && e2.k === 'npc' && !isHostile(e2)) { UI.interact(e2); return false; } }
     interactObj(nx, ny); return false;
   }

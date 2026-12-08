@@ -88,6 +88,7 @@ function rpos(e, now) {
 }
 const wallish = (o) => o === O.WALL_H || o === O.WALL_S || o === O.WALL_T || o === O.DOOR || o === O.WIN_H || o === O.WIN_S;
 function variantOf(o, x, y, k) {
+  if (NODE_AT[k]) return nodeVar(k);   // 採集點：可採／採過（gather.js）
   if (k in OVAR) return OVAR[k];
   const h = h2(x, y, 21);
   switch (o) {
@@ -102,7 +103,7 @@ function drawObj(o, x, y, k, fr) {
   const sx = x * 16 - camx, sy = y * 16 - camy;
   if (o <= O.WALL_R || o === O.WIN_H || o === O.WIN_S) { drawWall(vg, o, sx, sy, x, y, y < MH - 1 && wallish(OB[k + MW]), !NIGHT ? 0 : LIT[BIN[k]] ? 1 : 2); return; }
   if (o === O.DOOR) { const ds = S.doors[k], open = !!(ds && ds.o); const dd = DOORS[k], b = BLD[dd.b]; drawDoor(vg, sx, sy, open, x, y, b.wall, !open && lockFor(k) > 0, !dd.inner && BSIGN[b.id]); return; }
-  if (o === O.BLOCK) return;
+  if (o === O.BLOCK || nodeHidden(k)) return;
   if (S.plants[k] > S.t) { if (o === O.BERRY) o = O.BUSH; else if (o === O.CROP || o === O.HERB || o === O.MUSHROOM) return; }
   const s = OBJSPR[o]; if (!s) return;
   const f = s.v[variantOf(o, x, y, k) % s.v.length];
@@ -240,7 +241,7 @@ function nightLife(now, hh, na, wx) {
   }
 }
 function draw(now) {
-  const se = TM.seasonOf(S.t); if (se !== GSEASON) { setSeason(se); buildObjSprites(); buildTownSprites(); renderGround(); buildMini(); }   // 換季才重畫
+  const se = TM.seasonOf(S.t); if (se !== GSEASON) { setSeason(se); buildObjSprites(); buildTownSprites(); buildWildSprites(); renderGround(); buildMini(); }   // 換季才重畫
   const wx = wxNow();
   const fr = ((now / 500) | 0) % 2, pp = rpos(P, now), mw = MW * 16, mh = MH * 16, hh = (S.t % 1440) / 60, na = nightAlpha();
   camx = VW >= mw ? -((VW - mw) >> 1) : clamp(Math.round(pp[0] * 16 + 8 - VW / 2), 0, mw - VW);

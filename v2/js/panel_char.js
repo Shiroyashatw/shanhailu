@@ -76,9 +76,9 @@ function charPanel() {
     render() {
       const D = SHL_DATA;
       const attrs = D.ATTRS.map(a => `<button class="attr${this.attr === a.id ? ' on' : ''}" type="button" data-act="attr" data-arg="${a.id}" data-desc="${esc(a.desc)}"><b class="g">${a.g}</b><span>${a.name}</span><span class="v">${attrVal(a.id)}</span>${bar(P.attrXp[a.id] / attrNeed(a.id))}</button>`).join('');
-      const fd = stageOf('food', P.sat), ft = stageOf('fat', P.fat), lt = loadTier(), hpLow = P.hp < maxHp() * 0.3;
+      const fd = stageOf('food', P.sat), ft = stageOf('fat', P.fat), cd = stageOf('cold', P.cold || 0), lt = loadTier(), hpLow = P.hp < maxHp() * 0.3;
       const col = (c) => c ? ` style="color:${c}"` : '';
-      const st = `<div><span>生命</span><b${col(hpLow && 'var(--danger)')}>${Math.max(0, Math.ceil(P.hp))}／${maxHp()}</b></div><div><span>${D.TEXT.map.food}</span><b${col(STAGE_C[fd.color])}>${Math.round(P.sat)} ${fd.name}</b></div><div><span>${D.TEXT.map.fat}</span><b${col(STAGE_C[ft.color])}>${Math.round(P.fat)} ${ft.name}</b></div><div><span>負重</span><b${col(lt >= 2 && LOAD_C[lt])}>${LOAD_NAME[lt]}</b></div>`
+      const st = `<div><span>生命</span><b${col(hpLow && 'var(--danger)')}>${Math.max(0, Math.ceil(P.hp))}／${maxHp()}</b></div><div><span>${D.TEXT.map.food}</span><b${col(STAGE_C[fd.color])}>${Math.round(P.sat)} ${fd.name}</b></div><div><span>${D.TEXT.map.fat}</span><b${col(STAGE_C[ft.color])}>${Math.round(P.fat)} ${ft.name}</b></div><div><span>${D.TIME_STR.stat.cold}</span><b${col(STAGE_C[cd.color])}>${Math.round(P.cold || 0)} ${cd.name}</b></div><div><span>負重</span><b${col(lt >= 2 && LOAD_C[lt])}>${LOAD_NAME[lt]}</b></div>`
         + `<div title="${esc(FV_STR.note.replace('{place}', TOWN_NAME).replace('{call}', favorCallWord()))}"><span>${TOWN_NAME}</span><b${col(FAVOR_C[favorTier()])}>${FV_STR.tier[favorTier()]}</b></div>`;
       const tabs = D.PROF_GROUPS.map(g => `<button class="tab${g.id === this.tab ? ' on' : ''}" type="button" data-act="tab" data-arg="${g.id}">${g.name}</button>`).join('');
       const profs = D.PROFS.filter(p => p.grp === this.tab && (P.prof[p.id].lv > 0 || P.prof[p.id].xp > 0)).map(p => {

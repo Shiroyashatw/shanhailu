@@ -2,7 +2,7 @@
 /* 地圖生成:灰窯鎮與鎮外(鎮在東北,野外在西與南) */
 const TOWN_NAME = '灰窯鎮';
 const MW = 112, MH = 80;
-let GR, OB, ZN, BIN;
+let GR, OB, ZN, BIN, ROAD;   // ROAD：鎮外道路（trail 鋪的土路）
 const DOORS = {};      // key -> {b, night, always, room, inner}
 const CONT_INIT = {};  // key -> {items, lock, z, free, holy, evid}
 const GITEM_INIT = [];
@@ -44,7 +44,7 @@ const EVID_KEY = K(89, 9);
 const JAIL_POS = [79, 10], TEMPLE_POS = [66, 23], ROOM_POS = [95, 11], ROOM_BED = [94, 9], START_POS = [100, 20];
 
 function buildWorld() {
-  GR = new Uint8Array(MW * MH); OB = new Uint8Array(MW * MH); ZN = new Int8Array(MW * MH).fill(-1); BIN = new Int8Array(MW * MH).fill(-1);
+  GR = new Uint8Array(MW * MH); OB = new Uint8Array(MW * MH); ROAD = new Uint8Array(MW * MH); ZN = new Int8Array(MW * MH).fill(-1); BIN = new Int8Array(MW * MH).fill(-1);
   const put = (x, y, o) => { OB[K(x, y)] = o; };
   const wide = (x, y, o) => { put(x, y, o); put(x + 1, y, O.WIDE); };
   const gset = (x, y, g) => { GR[K(x, y)] = g; };
@@ -52,7 +52,8 @@ function buildWorld() {
   const cont = (x, y, o, lock, z, extra) => { put(x, y, o); CONT_INIT[K(x, y)] = Object.assign({ items: contItems(z, extra), lock, z }, extra || {}); };   // 內容由 folk.js 照屋主與貨表產生
   const dirt = (x, y) => { if (GR[K(x, y)] !== G.COBBLE && GR[K(x, y)] !== G.WATER) gset(x, y, G.PATH); };
   // 依序走過各點的土路(先橫後直)
-  const trail = (pts, wdt) => { for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i]; rect(Math.min(ax, bx), ay, Math.max(ax, bx), ay + wdt - 1, dirt); rect(bx, Math.min(ay, by), bx + wdt - 1, Math.max(ay, by), dirt); } };
+  const road = (x, y) => { dirt(x, y); ROAD[K(x, y)] = 1; };
+  const trail = (pts, wdt) => { for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i]; rect(Math.min(ax, bx), ay, Math.max(ax, bx), ay + wdt - 1, road); rect(bx, Math.min(ay, by), bx + wdt - 1, Math.max(ay, by), road); } };
 
   // 地表:鎮內灰土多、草少;野外草地;藥林深草;獸徑與廢礦岩地
   rect(0, 0, MW - 1, MH - 1, (x, y) => {
@@ -191,6 +192,7 @@ function buildWorld() {
   for (const d of NPCS) { for (const s of d.sched) clear(s[1], s[2], 1); clear(d.pos[0], d.pos[1], 1); }
   for (const d of ANIMALS) clear(d.pos[0], d.pos[1], 1);
   for (const l of LAIRS) { clear(l.x, l.y, 2); if (l.tr) put(l.tr[0], l.tr[1], O.TRACK); if (l.shed) { put(l.shed[0], l.shed[1], O.SHED); put(l.shed[0] + 1, l.shed[1], O.WIDE); } }   // 野外的窩（beast.js）
+  placeNodes();   // 採集點（gather.js）
 
   groundItems();   // 地上物（folk.js）
   LIGHTS.length = 0;

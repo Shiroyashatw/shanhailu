@@ -32,7 +32,11 @@ const ITEMS = (() => {
     mush_stone: { n: '石菇', t: 'food', v: 3, w: 1, sat: 6, ic: 'mush_stone' }, // 代號與名稱照舊版 craft_data.js（第二版未載入）
     // 符：照舊版 craft_fu.js 的 ITEMS（那支檔還掛製符的合成引擎，第二版不載），收購價 6 照它的 PRICES；用法在 combat.js useFu
     fu_dingpo: { n: '定魄符', t: 'fu', v: 6, w: 0, fu: 'dingpo', ic: 'st_stagger', desc: '戰鬥中用：敵人失衡，打斷蓄力與吟唱。' },
-    fu_hushen: { n: '護身符', t: 'fu', v: 6, w: 0, fu: 'hushen', ic: 'st_guard', desc: '戰鬥中用：擋 16 點傷害，3 息。' }
+    fu_hushen: { n: '護身符', t: 'fu', v: 6, w: 0, fu: 'hushen', ic: 'st_guard', desc: '戰鬥中用：擋 16 點傷害，3 息。' },
+    // 採集用（V2-M）：照抄舊版 craft_cook.js、craft_forge.js 的定義與灰窯行情。那兩檔一載入會改市集貨表、多一項打造熟練，所以不整檔載入
+    ye_cai: { n: '野菜', t: 'material', v: 1, w: 1, ic: 'ye_cai' },
+    snow_water: { n: '雪水', t: 'material', v: 1, w: 1, ic: 'snow_water' },
+    pickaxe: { n: '礦鎬', t: 'tool', v: 12, w: 3, ic: 'pickaxe' }
   });
   return out;
 })();

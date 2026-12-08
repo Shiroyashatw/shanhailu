@@ -95,8 +95,8 @@ const path = require('path');
       out.hurt = { who: DEF[hv.def].n, where };
       ok(where[0] === '家' && where[1] === '家' && where[2] === '家' && where[3] === '外', '被打的人作息不對 ' + where.join(''));
     }
-    // 9. 扒竊、開鎖、潛行的換算已刪，sk 只剩議價與採集
-    ok(Object.keys(SK_PROF).join() === 'barter,gather', 'SK_PROF 還有偷竊的換算');
+    // 9. 扒竊、開鎖、潛行的換算已刪，sk 只剩議價（採集改用採藥熟練，V2-M）
+    ok(Object.keys(SK_PROF).join() === 'barter', 'SK_PROF 還有偷竊的換算');
     return { fail, out };
   });
   console.log(JSON.stringify(r, null, 1));

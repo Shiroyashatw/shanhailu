@@ -11,7 +11,7 @@ function refreshHUD() {
   if (P.wanted) tags += `<span class="tag wanted${P.wanted < 2 ? ' sus' : ''}">${tierName()}</span>`;
   if (P.stance) tags += '<span class="tag stance">動武中</span>';
   if (P.shadow > 0) tags += '<span class="tag shadow">影行</span>';
-  for (const [k, v] of [['food', P.sat], ['fat', P.fat]]) { const g = stageOf(k, v); if (g.color) tags += `<span class="tag" style="color:${STAGE_C[g.color]}">${g.name}</span>`; }
+  for (const [k, v] of [['food', P.sat], ['fat', P.fat], ['cold', P.cold || 0]]) { const g = stageOf(k, v); if (g.color) tags += `<span class="tag" style="color:${STAGE_C[g.color]}">${g.name}</span>`; }
   if (loadTier() >= 2) tags += `<span class="tag" style="color:${LOAD_C[loadTier()]}">${LOAD_NAME[loadTier()]}</span>`;
   for (const e of S.ents) if (e.follow && !e.dead) tags += `<span class="tag pal">${esc(eName(e))}</span>`;
   $('tags').innerHTML = tags + combatTags();
