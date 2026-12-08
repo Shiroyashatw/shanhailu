@@ -14,8 +14,8 @@ const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 function log(t, c) { S.log.push({ t, c: c || '' }); if (S.log.length > 90) S.log.shift(); UI.log(); }
 const hour = () => Math.floor(S.t / 60) % 24, day = () => Math.floor(S.t / 1440) + 1;
 const isNight = () => { const h = hour(); return h >= 21 || h < 6; };
-// shortcut: 霧鈴鎮七技能已換成舊版熟練度（扒竊、潛行、開鎖都算 tou），但偷竊與買賣的公式還用 1 級起的刻度，這裡把熟練度每 10 點折成 1 級；第 2 批偷竊、V2-F 議價換成舊版算式後刪
-const SK_PROF = { barter: 'yi', gather: 'cai', pick: 'tou', stealth: 'tou', lock: 'tou' };
+// shortcut: 霧鈴鎮七技能已換成舊版熟練度，賄賂與採集的公式還用 1 級起的刻度，這裡把熟練度每 10 點折成 1 級；那兩處換成舊版算式後刪（扒竊、潛行、開鎖已改用 hand.js 的舊版算式）
+const SK_PROF = { barter: 'yi', gather: 'cai' };
 const sk = (k) => 1 + Math.floor(profLv(SK_PROF[k]) / 10);
 const gainSkill = (k, x) => gainProf(SK_PROF[k], x);
 const eName = (e) => e.k === 'mon' ? MONSTERS[e.mon].n : DEF[e.def].n;
@@ -171,7 +171,7 @@ function attack(a, d) {
   if (a === P) gainProf(weaponType(), 3, lv);
   if (d === P) { gainHurt(lv); UI.stopAuto(); }
   if (a === P || d === P || a.follow || d.follow) log(`${an}${asleep ? '偷襲' : crit ? '重擊' : '擊中'}了${dn},造成 ${dmg} 點傷害。`, d === P ? 'bad' : '');
-  if (d.hp <= 0) { if (d === P) playerDie(an); else { if (a === P) gainProf(weaponType(), 4, lv); killEnt(d, a); } }
+  if (d.hp <= 0) { if (d === P) playerDie(an); else if (a === P && downable(d)) { /* 打倒：playerAttack 接著開「打倒之後」 */ } else { if (a === P) gainProf(weaponType(), 4, lv); killEnt(d, a); } }
   return dmg;
 }
 function killEnt(e, by) {
@@ -190,16 +190,17 @@ function killEnt(e, by) {
 function provoke(e) {
   const d = DEF[e.def]; if (e.st === 's') { e.st = 'n'; e.awake = S.t + 240; }
   if (e.follow) { e.follow = 0; e.mercUntil = 0; }
-  e.aff = Math.max(-100, e.aff - 40);
-  if (e.k === 'ani') { e.st = 'f'; e.anger = 20; crime('animal', {}); return; }
+  if (e.k === 'ani') { e.aff = Math.max(-100, e.aff - 40); e.st = 'f'; e.anger = 20; crime('animal', {}); return; }   // 人的記仇在 favor.js（DEED_HOOKS）
   if (d.guard || d.brave) { e.st = 'h'; e.anger = 60; } else { e.st = 'f'; e.anger = 40; }
   crime('assault', { victim: e });
 }
 function playerAttack(e) {
+  if (isKid(e)) return log(HS.kid);   // 舊版 canTarget：孩童不能下手
   const hostile = isHostile(e);
   attack(P, e);
   if (!e.dead && !hostile) provoke(e);
   else if (!e.dead && e.k !== 'mon') e.anger = Math.max(e.anger || 0, 40);
+  if (!e.dead && e.hp <= 0) knockDown(e, 'fight', 1);
 }
 function playerDie(cause) { P.hp = 0; S.over = { cause, wanted: P.wanted, day: day() }; UI.stopAuto(); log(`你被${cause}擊倒了……`, 'bad'); UI.death(); }
 function calmTown() { for (const e of S.ents) { if (e.k !== 'mon' && (e.st === 'h' || e.st === 'f')) { e.st = 'n'; e.anger = 0; } e._path = null; } }
@@ -231,7 +232,6 @@ function witnesses(o) {
   for (const e of S.ents) {
     if (e.dead || e.k !== 'npc' || e.st === 's' || e.follow || e === o.dead) continue; const d = DEF[e.def]; if (d.fence) continue;
     const dd = mdist(e, P); if (dd > 9 || !los(e.x, e.y, P.x, P.y)) continue;
-    if (o.roll && e !== o.victim) { const ch = clamp(55 + d.per * 5 - sk('stealth') * 5 - (P.shadow > 0 ? 35 : 0) - (isNight() ? 10 : 0) - (dd > 4 ? 12 : 0), 4, 95); if (rnd() * 100 >= ch) continue; }
     out.push(e);
   }
   return out;
@@ -254,53 +254,19 @@ function trespassCheck() {
     return;
   }
 }
-function stealChance(e, it) {
-  const per = (e.k === 'npc' ? DEF[e.def].per : 1) || 1, w = it ? ITEMS[it.id].w : 1;
-  let c = 38 + sk('pick') * 6 + sk('stealth') * 2 - per * 5 - w * 7;
-  c *= folkMul(e, 'p');
-  if (e.st === 's') c += 40; if (P.shadow > 0) c += 20; if (isNight() && e.st !== 's') c += 5;
-  return clamp(Math.round(c), 5, 95);
-}
-function stealAttempt(e, idx) {
-  const it = idx < 0 ? null : e.inv[idx], ch = stealChance(e, it), per = (e.k === 'npc' ? DEF[e.def].per : 1) || 1; let res;
-  if (rnd() * 100 < ch) {
-    let val;
-    if (it) { it.n--; if (it.n <= 0) e.inv.splice(idx, 1); addItem(it.id, 1, 1); val = ITEMS[it.id].v; log(`你從${eName(e)}身上摸走了${ITEMS[it.id].n}。`, 'crime'); }
-    else { const amt = Math.max(1, Math.round(e.gold * (.3 + rnd() * .4))); e.gold -= amt; P.gold += amt; val = amt; log(`你從${eName(e)}的錢包裡摸走了 ${amt} 兩銀子。`, 'crime'); }
-    noteTake(e, it ? it.id : 'gold', it ? 1 : val); S.stats.stolen += val; gainSkill('pick', 4 + (it ? ITEMS[it.id].w * 2 : 1));
-    const w = witnesses({ roll: 1 }).filter(x => x !== e);
-    if (w.length) crime('steal', { value: val, seenBy: w }); else gainSkill('stealth', 2);
-    res = 'ok';
-  } else {
-    const notice = clamp((55 + per * 5 - sk('stealth') * 5 - (e.st === 's' ? 30 : 0) - (P.shadow > 0 ? 20 : 0)) * folkMul(e, 'd'), 8, 95);
-    gainSkill('pick', 2);
-    if (rnd() * 100 < notice) {
-      if (e.k === 'ani') { e.st = 'f'; e.anger = 15; log(`${eName(e)}大聲叫了起來!`, 'bad'); const w = witnesses({ roll: 1 }); if (w.length) crime('steal', { value: 5, seenBy: w }); }
-      else {
-        if (e.st === 's') { e.st = 'n'; e.awake = S.t + 120; }
-        e.aff = Math.max(-100, e.aff - 30); const d = DEF[e.def];
-        log(`${eName(e)}抓住了你伸進口袋的手!`, 'bad');
-        if (d.fence) { e.st = 'h'; e.anger = 40; log(`${d.n}:「偷到我頭上來了?」`, 'npc'); }
-        else { if (d.guard || d.brave) { e.st = 'h'; e.anger = 40; } else { e.st = 'f'; e.anger = 30; } crime('steal', { value: it ? ITEMS[it.id].v : 20, seenBy: [e] }); }
-      }
-      res = 'caught';
-    } else { log('你差點得手,但還是縮回了手。對方沒有察覺。'); res = 'fail'; }
-  }
-  endTurn(); return res;
-}
+// 扒竊（stealChance、stealAttempt）、開鎖機率（lockChance）、對人下手在 hand.js
 function pickLock(kind, k) { // kind: 'door' | 'cont'
   const idx = P.inv.findIndex(i => i.id === 'pick'); if (idx < 0) { log('你沒有開鎖針。'); return false; }
   const L = kind === 'door' ? lockFor(k) : S.cont[k].lock, ch = lockChance(L);
   let ok = false;
   if (rnd() * 100 < ch) {
     ok = true; if (kind === 'door') { (S.doors[k] || (S.doors[k] = {})).p = 1; } else S.cont[k].lock = 0;
-    log('喀噠一聲,鎖開了。', 'crime'); gainSkill('lock', 5 + L * 3);
-  } else { gainSkill('lock', 2); if (rnd() < .3) { removeItem(idx, 1); log('開鎖針斷在鎖孔裡了。', 'bad'); } else log('鎖紋絲不動。'); }
+    log('喀噠一聲,鎖開了。', 'crime'); gainProf('tou', 5 + L * 3);
+  } else { gainProf('tou', 2); if (rnd() < .3) { removeItem(idx, 1); log('開鎖針斷在鎖孔裡了。', 'bad'); } else log('鎖紋絲不動。'); }
   const owned = kind === 'door' ? true : S.cont[k].z >= 0;
-  if (owned) { const w = witnesses({ roll: 1 }); if (w.length) crime('lock', { seenBy: w }); else if (ok) gainSkill('stealth', 2); }
+  if (owned && !crime('lock', { seenBy: spotted() }) && ok) gainProf('tou', 2);
   passTime(6); return ok;
 }
-function lockChance(L) { return clamp(45 + sk('lock') * 10 - L * 15 + (P.shadow > 0 ? 5 : 0), 5, 95); }
 
 /* ---------- 物件互動 ---------- */
 function harvestAt(k) {
@@ -309,7 +275,7 @@ function harvestAt(k) {
   const n = 1 + (rnd() < sk('gather') * .12 ? 1 : 0) + (o === O.BERRY ? 1 : 0), owned = o === O.CROP && ZN[k] >= 0;
   S.plants[k] = S.t + 1440 + ri(0, 600); addItem(id, n, owned ? 1 : 0); gainSkill('gather', 3);
   log(`你採了${ITEMS[id].n} ×${n}。`);
-  if (owned) { const w = witnesses({ roll: 1 }); crime('steal', { value: ITEMS[id].v * n, seenBy: w }); if (!w.length) gainSkill('stealth', 1); }
+  if (owned && !crime('steal', { value: ITEMS[id].v * n, seenBy: spotted() })) gainProf('tou', 1);
   return true;
 }
 function pickup() {
@@ -320,7 +286,7 @@ function pickup() {
     for (const g of here) { const owned = g.z >= 0; if (owned) val += ITEMS[g.id].v * g.n; addItem(g.id, g.n, (owned || g.st) && g.id !== 'gold' ? 1 : 0); names.push(g.id === 'gold' ? `${g.n} 兩銀子` : `${ITEMS[g.id].n}${g.n > 1 ? ' ×' + g.n : ''}`); }
     S.gitems = S.gitems.filter(g => !(g.x === P.x && g.y === P.y));
     log(`你撿起了${names.join('、')}。`, val ? 'crime' : '');
-    if (val) { S.stats.stolen += val; const w = witnesses({ roll: 1 }); crime('steal', { value: val, seenBy: w }); if (!w.length) { gainSkill('stealth', 2 + Math.min(5, val / 30 | 0)); log('沒有人注意到。'); } }
+    if (val) { S.stats.stolen += val; if (!crime('steal', { value: val, seenBy: spotted() })) { gainProf('tou', 2 + Math.min(5, val / 30 | 0)); log('沒有人注意到。'); } }
     did = true;
   }
   if (did) endTurn(); else log('這裡沒有東西可以撿。');
@@ -331,8 +297,9 @@ function takeFrom(k, i) {
   const nm = it.id === 'gold' ? `${it.n} 兩銀子` : ITEMS[it.id].n + (it.n > 1 ? ' ×' + it.n : '');
   if (owned) {
     S.stats.stolen += val; if (c.holy) log('你把手伸進了奉獻箱。良心隱隱作痛。', 'crime');
-    const w = witnesses({ roll: 1 });
-    log(`你拿走了${nm}。${w.length ? '' : '沒有人看見。'}`, 'crime'); crime(c.holy ? 'holy' : 'steal', { value: val, seenBy: w }); if (!w.length) gainSkill('stealth', 2 + Math.min(6, val / 40 | 0));
+    const woke = wakeRoll(c.z), seen = spotted().filter(x => !woke.includes(x)).concat(woke);   // 被吵醒又看得到你的，一定算看見
+    log(`你拿走了${nm}。`, 'crime');
+    if (!crime(c.holy ? 'holy' : 'steal', { value: val, seenBy: seen })) { gainProf('tou', 2 + Math.min(6, val / 40 | 0)); log('沒有人看見。', 'crime'); }
   } else log(`你拿走了${nm}。`);
   endTurn();
 }
@@ -356,7 +323,7 @@ function interactObj(x, y) {
     case O.FOUNTAIN: case O.BLOCK:
       return UI.choice('噴水池', '池底閃著許願的人丟下的碎銀。', [
         ['擲入 1 兩銀子許願', () => { if (P.gold < 1) return log('你連一文錢都沒有。'); P.gold--; if (rnd() < .25) { P.hp = Math.min(maxHp(), P.hp + 6); log('銀子沉入池底。你覺得精神一振。', 'good'); } else log('銀子沉入池底。什麼也沒發生,但心情不錯。'); endTurn(); }],
-        ['撈池底的碎銀', () => { if (S.flags.scoop === day()) return log('池底已經被你撈乾淨了。'); S.flags.scoop = day(); const n = ri(2, 7); P.gold += n; log(`你捲起袖子,撈了 ${n} 兩濕答答的碎銀。`, 'crime'); const w = witnesses({ roll: 1 }); crime('steal', { value: n, seenBy: w }); if (!w.length) gainSkill('stealth', 1); endTurn(); }],
+        ['撈池底的碎銀', () => { if (S.flags.scoop === day()) return log('池底已經被你撈乾淨了。'); S.flags.scoop = day(); const n = ri(2, 7); P.gold += n; log(`你捲起袖子,撈了 ${n} 兩濕答答的碎銀。`, 'crime'); if (!crime('steal', { value: n, seenBy: spotted() })) gainProf('tou', 1); endTurn(); }],
         ['離開']]);
     case O.ALTAR:
       if (S.flags.pray === day()) return log('你今天已經祈禱過了。');
@@ -450,6 +417,7 @@ function npcTurn(e) {
   if (e.hp < e.mhp && S.t % 20 === 0 && e.st !== 'h') e.hp++;
   if (e.k === 'mon') return monTurn(e);
   if (e.follow) return followTurn(e);
+  if (e.down) { if (e.ko > S.t) return; e.down = null; e.st = 'n'; }   // V2-I：被打倒、迷昏的躺到 ko 才起來
   const d = DEF[e.def], away = P._away;
   if (e.k === 'ani') {
     if (e.st === 'f') { if (--e.anger <= 0) e.st = 'n'; else fleeStep(e); return; }
@@ -470,7 +438,8 @@ function npcTurn(e) {
     e._bed = K(b[0], b[1]); stepTo(e, b[0], b[1]); return;
   }
   if (e.st === 's') e.st = 'n';
-  const a = anchorOf(d, h), dd = Math.abs(e.x - a[1]) + Math.abs(e.y - a[2]);
+  // V2-I：被搶、被打的人 3 天待在自己床邊（舊版 HURT_DAYS），第四天照常
+  const a = e.hurt >= day() ? [0, ...(d.bed || d.pos), 1] : anchorOf(d, h), dd = Math.abs(e.x - a[1]) + Math.abs(e.y - a[2]);
   if (dd > a[3]) { stepTo(e, a[1], a[2]); return; }
   if (a[3] > 0 && rnd() < (d.lively ? .7 : .2)) wander(e, a[1], a[2], a[3]);
 }

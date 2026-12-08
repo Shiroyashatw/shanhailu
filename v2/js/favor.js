@@ -68,7 +68,7 @@ function grudgeOf(kind, w, victim) {
   return kind === 'steal' ? B.stealCaught : kind === 'rob' || kind === 'assault' ? B.rob : B.stealSeen;
 }
 DEED_HOOKS.push((kind, o) => {
-  if (!o.seen) return;
+  if (!o.seen || kind === 'stolen') return;
   for (const w of o.witnesses) { const [chou, fam] = grudgeOf(kind, w, o.victim); w.aff = Math.max(-100, w.aff + fam - 15 * chou); }
   favorDeed(kind);
 });

@@ -44,7 +44,7 @@ function portraitURL(e) {
 }
 function whoHTML(e) {
   const tp = e.k === 'npc' && typeof temperOf === 'function' ? temperOf(e) : '';
-  const st = e.st === 's' ? '睡著了' : e.follow ? '同伴' : '', hearts = clamp(Math.floor(e.aff / 20), 0, 5);
+  const st = e.down ? '倒在地上' : e.st === 's' ? '睡著了' : e.follow ? '同伴' : '', hearts = clamp(Math.floor(e.aff / 20), 0, 5);
   const rl = [eRole(e), tp && (SHL_DATA.FOLK.TEMPER[tp] || tp), st].filter(Boolean).join('・');
   const aff = e.k === 'mon' ? '' : e.aff <= -20 ? '<span class="hearts"><span class="note bad">對你很反感</span></span>' : `<span class="hearts">${'♥'.repeat(hearts)}<i>${'♥'.repeat(5 - hearts)}</i></span>`;
   return `<div class="who"><img src="${portraitURL(e)}" alt=""><div><div class="nm">${esc(eName(e))}</div><div class="rl">${esc(rl)}${aff}</div></div></div>`;
@@ -59,16 +59,23 @@ function greetLine(e) {
 
 /* ---------- 互動 ---------- */
 function interactPanel(e, line) {
+  if (e.down) return downPanel(e);   // 被打倒、迷倒的：直接回到「打倒之後」
   const d = DEF[e.def];
   openPanel({ live: 1, e, atk: 0, sub: 0,
     line: line || (e.st === 's' ? '呼……呼……（睡得很熟）' : e.k === 'ani' ? pick(d.lines) : greetLine(e)),
     render() {
       const o = [], add = (act, label, extra, cls) => o.push({ act, label, extra, cls }), adj = mdist(e, P) === 1, asleep = e.st === 's';
-      if (this.sub) {   // 下手…
-        if (e.k === 'npc') add('steal', '扒竊', asleep ? '睡著時容易得手' : '', 'crime');
+      if (this.sub === 2) {   // 威嚇不成：舊版只剩動手或算了
+        add('attack', this.atk ? '確定要動手？再按一次' : HS.fight, HS.fightNote, 'danger');
+        add('back', HS.leave);
+      } else if (this.sub) {   // 下手…（舊版 hand.js menu；扒竊照 black.js steal）
+        const npc = e.k === 'npc', mh = countItem('r_mh');
+        if (npc) add('steal', '扒竊', e.stoleDay === stealDay() ? HS.done : `得手 ${stealChance(e)}%${asleep ? '・睡著了' : ''}`, 'crime');
         else if (d.hen && e.inv.length) add('steal', '摸走雞蛋', '', 'crime');
-        add('attack', this.atk ? '確定要動手？再按一次' : '動手', '', 'danger');
-        add('back', '算了');
+        if (npc && !asleep) add('threat', HS.threat, `${HS.threatNote}・成功率 ${Math.round(threatP() * 100)}%`, 'crime');
+        add('attack', this.atk ? '確定要動手？再按一次' : HS.fight, HS.fightNote, 'danger');
+        if (npc) o.push({ act: 'drug', label: HS.drug, extra: mh ? `${HS.drugNote}・成功率 ${Math.round(drugP(e) * 100)}%` : HS.drugNone, cls: 'crime', dis: !mh });
+        add('back', HS.leave);
       } else {
         if (e.k === 'ani') { if (adj) { add('pet', '撫摸'); add('gift', '餵食'); } if (e.follow) add('dismiss', '叫牠回去'); }
         else if (asleep) add('wake', '叫醒');
@@ -85,7 +92,7 @@ function interactPanel(e, line) {
           if (adj) add('gift', '送禮');
         }
         if (adj) add('swap', '借過', '交換位置');
-        if (adj && !e.follow) add('crime', '下手…', witnesses({}).some((x) => x !== e) ? '有人看著' : '四下無人', 'crime');
+        if (adj && !e.follow && !isKid(e)) add('crime', '下手…', witnesses({}).some((x) => x !== e) ? '有人看著' : '四下無人', 'crime');
       }
       return { title: whoHTML(e), body: `<p class="say">${esc(this.line)}</p><div class="opts">${o.map(optHTML).join('')}</div>` };
     },
@@ -101,6 +108,8 @@ function interactPanel(e, line) {
       pet() { e.aff = Math.min(100, e.aff + 1); UI.emote(e, '♥'); this.line = d.hen ? '母雞蓬起羽毛，咯了一聲。' : pick(d.lines); },
       dismiss() { e.follow = 0; e.mercUntil = 0; this.line = d.merc ? '「行。錢我可不退。」' : `${d.n}歪著頭看了你一眼，慢慢走開了。`; refreshHUD(); },
       crime() { this.sub = 1; this.atk = 0; }, back() { this.sub = 0; },
+      threat() { const r = threaten(e); this.line = r.t; this.sub = r.ok ? 0 : 2; this.atk = 0; },
+      drug() { drugIt(e); if (PANEL === this) { this.line = lastLog(); this.sub = 0; } },
       attack() { if (!this.atk) { this.atk = 1; return; } closePanel(); playerAttack(e); endTurn(); },
       swap() { closePanel(); swapEnt(P, e); endTurn(); }
     } });

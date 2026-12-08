@@ -66,6 +66,8 @@ function sell(e, idx, n) {
   const why = canTrade(e); if (why) return why;
   const sh = shopOf(e), it = P.inv[idx]; if (!it) return '';
   const p = sellPrice(e, it);
+  // 舊版 black.js beforeSell：灰窯鎮的店拒收贓物，四分之一的機會有人去報官（持贓）
+  if (!p && it.st && !SHOPS[sh].fence && rnd() < INFORMER) { log(HS.informer, 'bad'); crime('stolen', { value: ITEMS[it.id].v, seenBy: [e], sure: 1 }); }   // sure：已經擲過報官，店主照常做生意
   if (!p) return it.st && !SHOPS[sh].fence ? `${DEF[e.def].n}：「這東西來路不明吧？我不收。」` : `${SHOPS[sh].n}不收${ITEMS[it.id].n}。`;
   const k = Math.min(n || 1, it.n, Math.floor(shopCash(sh) / p));
   if (k <= 0) return `${DEF[e.def].n}：「櫃上的銀子不夠了，明天再來吧。」`;

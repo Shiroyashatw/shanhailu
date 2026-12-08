@@ -11,12 +11,12 @@ const BOUNTY = (w) => Math.round((w * w) / 10);
 // 第二版自有的罪：舊版 DEEDS／CHARGES 沒有，數字是第二版定的（善惡照偷竊級；撬鎖照偷竊、擅闖照妨礙的通緝值；奉獻箱算偷竊）
 const DEED = Object.assign({}, LAW.DEEDS, {
   lock: { cls: 'evil', base: 2, charge: 'lock' }, tres: { cls: 'evil', base: 1, charge: 'tres' },
-  animal: { cls: 'evil', base: 2 }, holy: { cls: 'evil', base: 4, charge: 'steal' },
+  animal: { cls: 'evil', base: 2 }, holy: { cls: 'evil', base: 4, charge: 'steal' }, drug_spiked: { cls: 'evil', base: 4, charge: 'assault' },
   donate: { cls: 'good_mid', base: 1.5 }
 });
 const CHARGE = Object.assign({}, LAW.CHARGES, { lock: { wang: 6 }, tres: { wang: 5 } });
 const CHARGE_N = Object.assign({}, LAWS.charge, { lock: '撬鎖', tres: '擅闖民宅' });
-const DEED_N = Object.assign({}, LAWS.deed, { lock: '撬鎖', tres: '擅闖民宅', animal: '虐待動物', holy: '褻瀆奉獻箱', donate: '奉獻' });
+const DEED_N = Object.assign({}, LAWS.deed, { lock: '撬鎖', tres: '擅闖民宅', animal: '虐待動物', holy: '褻瀆奉獻箱', donate: '奉獻', drug_spiked: '下藥' });
 // 鎮的 O、G 照舊版灰窯開局值（第二版沒有鎮的日結）
 const HY = SHL_DATA.WORLD.START.huiyao;
 
@@ -116,7 +116,7 @@ function lawCrime(kind, o, ws) {
   const s = lawSt(), Dd = DEED[kind], victim = o.victim || o.dead, seen = ws.length > 0;
   if (Dd) lawDeed(kind, seen, victim);
   if (!seen) { if (kind === 'kill_innocent') log('沒有人看見。但你自己知道做了什麼。', 'crime'); return false; }
-  let cid = Dd ? Dd.charge : null;
+  let cid = Dd ? Dd.charge : CHARGE[kind] ? kind : null;   // 持贓（stolen）只有罪名、不算善惡
   if (victim && victimTag(victim) === 'guard') cid = cid === 'assault' ? 'hurt_officer' : cid === 'kill_innocent' ? 'kill_officer' : cid;
   for (const e of S.ents) if (!e.dead && e.st === 's' && e.k === 'npc' && mdist(e, P) <= 4) { e.st = 'n'; e.awake = S.t + 120; }
   UI.stopAuto();
@@ -132,13 +132,13 @@ function lawCrime(kind, o, ws) {
   }
   let shout = null;
   for (const w of ws) {
-    if (w === o.victim || rnd() < reportP(w) * favorCover()) { shout = shout || w; continue; }   // 苦主一定喊；恩人檔鎮民替你掩護（favor.js）
+    if (w === o.victim || o.sure || rnd() < reportP(w) * favorCover()) { shout = shout || w; continue; }   // 苦主一定喊；恩人檔鎮民替你掩護（favor.js）
     if (temperKey(DEF[w.def]) === 'timid' || violent) { if (w.st === 'n') { w.st = 'f'; w.anger = 25; } UI.emote(w, '!'); }
     else { UI.emote(w, '…'); log(`${eName(w)}別過頭去，裝作沒看見。`); }
   }
   if (!shout) { log(LAWS.notDetected); return true; }
-  UI.emote(shout, '!'); log(`${eName(shout)}：「${pick(violent ? GENERIC.murder : GENERIC.thief)}」`, 'npc');
-  if (shout.st === 'n' && !DEF[shout.def].brave) { shout.st = 'f'; shout.anger = 25; }
+  UI.emote(shout, '!'); if (!o.sure) log(`${eName(shout)}：「${kind === 'kill_innocent' ? pick(GENERIC.murder) : kind === 'rob' ? '搶劫啊！' : violent ? '打人啦！快來人啊！' : pick(GENERIC.thief)}」`, 'npc');
+  if (!o.sure && shout.st === 'n' && !DEF[shout.def].brave) { shout.st = 'f'; shout.anger = 25; }
   addW(cid, victim); S.stats.caught++;
   const g = nearestGuard(P.x, P.y); if (g) { g._call = [P.x, P.y]; g._callT = S.t + 120; }
   return true;
