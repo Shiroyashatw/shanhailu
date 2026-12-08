@@ -1,50 +1,50 @@
 'use strict';
 /* 物品圖示 */
-/* ---------- 物品圖示 8x8 ---------- */
+/* ---------- 第二版自有 8x8 小圖：自有物品用，招牌（art.js BSIGN）也用 ---------- */
 const ICONS = {
-  coin: [['........', '...oo...', '..oyyo..', '.oyYYyo.', '.oyYYyo.', '..oyyo..', '...oo...', '........'], { y: '#f6dc6a', Y: '#c9972e' }],
-  bread: [['........', '..oooo..', '.obBBBo.', 'obBbBbBo', 'obbbbbbo', 'obbbbbbo', '.oooooo.', '........'], { b: '#d9a25a', B: '#f0c987' }],
-  apple: [['....gg..', '...o....', '.orrrro.', 'orRrrrro', 'orrrrrro', 'orrrrrro', '.orrrro.', '..oooo..'], { r: '#d8433b', R: '#f08a7a', g: '#5fa04a' }],
-  cheese: [['........', '......oo', '....ooyo', '..ooyyyo', 'ooyyyYyo', 'oyYyyyyo', 'oooooooo', '........'], { y: '#f2cc4d', Y: '#d1a02e' }],
-  stew: [['..s..s..', '...s..s.', '........', 'oooooooo', 'ottTtTto', '.obbbbo.', '.obbbbo.', '..oooo..'], { s: '#e6e3ee', t: '#b5652f', T: '#e0a050', b: '#c9c2b0' }],
-  fish: [['........', '........', 'o..oooo.', 'oooffffo', 'offfffeo', 'oooffffo', 'o..oooo.', '........'], { f: '#7fb4d6', e: '#2a2233' }],
   berry: [['...g....', '..g.g...', '.oo.oo..', 'oppoppo.', 'oppoppo.', '.oooppo.', '...oppo.', '....oo..'], { p: '#b03a6a', g: '#5fa04a' }],
   egg: [['........', '...oo...', '..owwo..', '.owwwwo.', '.owwwwo.', '.owwwwo.', '..oooo..', '........'], { w: '#f4ecd8' }],
   ale: [['........', '.wwww...', 'owwwwoo.', 'oaaaao.o', 'oaaaao.o', 'oaaaaoo.', 'oaaaao..', '.oooo...'], { w: '#f4f0e6', a: '#d99a2b' }],
   potion: [['..oooo..', '...ww...', '...oo...', '..owwo..', '.olllwo.', '.ollllo.', '.ollllo.', '..oooo..'], { w: '#e6f1f5', l: '#e2574c' }],
-  dagger: [['........', '........', '.....mm.', '....mMm.', '..hmMm..', '...hm...', '..hh....', '.h......'], { m: '#dfe3ee', M: '#9ea3b5', h: '#8a5c34' }],
   sword: [['......mm', '.....mMm', '....mMm.', '...mMm..', 'h.mMm...', '.hmm....', '.hh.....', 'h..h....'], { m: '#c3c7d4', M: '#8e92a3', h: '#d9b45a' }],
-  club: [['.....bb.', '....bbBb', '....bBbb', '...bbb..', '..bb....', '.bb.....', 'bb......', 'b.......'], { b: '#a36f44', B: '#c99562' }],
   halberd: [['....mm..', '...mmmm.', '....hmm.', '....h...', '...h....', '...h....', '..h.....', '..h.....'], { m: '#c3c7d4', h: '#8a5c34' }],
-  armor: [['oo....oo', 'occoocco', 'occcccco', '.occcco.', '.ocCCco.', '.occcco.', '.occcco.', '..oooo..'], { c: '#a9744a', C: '#7d5231' }],
   pick: [['........', '......m.', '.....m.m', '....m...', '...m....', '..m.....', '.mm.....', 'mm......'], { m: '#c3c7d4' }],
-  ring: [['...gg...', '..oyyo..', '.oy..yo.', '.y....y.', '.y....y.', '.oy..yo.', '..oyyo..', '........'], { y: '#dfe3ee', g: '#7fd0e8' }],
-  necklace: [['.y....y.', '.y....y.', '.y....y.', '..y..y..', '..y..y..', '...yy...', '...gg...', '...gg...'], { y: '#f6dc6a', g: '#e2574c' }],
-  gem: [['........', '..oooo..', '.ogGGgo.', 'ogGGgggo', '.ogggGo.', '..oggo..', '...oo...', '........'], { g: '#5fd0c0', G: '#c8fff4' }],
-  candle: [['...f....', '...w....', '...w....', '..mmm...', '...m....', '...m....', '..mmm...', '.mmmmm..'], { f: '#f6b23c', w: '#f4f0e6', m: '#c3c7d4' }],
-  book: [['........', '.oooooo.', '.obbbwo.', '.obybwo.', '.obbbwo.', '.obbbwo.', '.oooooo.', '........'], { b: '#6a3d8a', y: '#f6dc6a', w: '#f4f0e6' }],
-  watch: [['...yy...', '..oyyo..', '.oywwyo.', '.ywwowy.', '.ywoowy.', '.oywwyo.', '..oyyo..', '........'], { y: '#f6dc6a', w: '#f4f0e6' }],
   crest: [['........', 'oooooooo', 'orryyrro', 'orryyrro', 'oyyyyyyo', '.oryyro.', '..oyyo..', '...oo...'], { r: '#6a3d8a', y: '#f6dc6a' }],
   herb: [['...g....', '..gGg.w.', '.gGg.gw.', '..g.gGg.', '...gGg..', '...g....', '...g....', '........'], { g: '#3f8a4a', G: '#7fc97a', w: '#f4f0e6' }],
-  mushroom: [['........', '..oooo..', '.orwrro.', 'orrrrwro', 'oooooooo', '..owwo..', '..owwo..', '...oo...'], { r: '#d8433b', w: '#f4f0e6' }],
-  jelly: [['........', '........', '..oooo..', '.ojJjjo.', 'ojJjjjjo', 'ojjjjjjo', '.oooooo.', '........'], { j: '#6fbf5a', J: '#b6ef9a' }],
-  pelt: [['o......o', 'ooaaaaoo', '.oaaaao.', '.oaAAao.', '.oaAAao.', '.oaaaao.', 'ooaaaaoo', 'o......o'], { a: '#8e8c9a', A: '#b3b1bd' }],
   wheat: [['..y.y...', '.y.y.y..', '..y.y...', '.y.y.y..', '..ygy...', '...g....', '...g....', '...g....'], { y: '#e3b84a', g: '#8fa04a' }],
-  flower: [['..ppp...', '.ppypp..', '..ppp...', '...g....', '..gg....', '...gg...', '...g....', '........'], { p: '#e9a0b8', y: '#f6dc6a', g: '#3f8a4a' }],
-  bone: [['........', '.ww.....', '.www....', '..www...', '...www..', '....www.', '.....ww.', '........'], { w: '#f1ead8' }],
   parcel: [['........', '.oooooo.', 'obbrrbbo', 'obbrrbbo', 'orrrrrro', 'obbrrbbo', 'obbrrbbo', '.oooooo.'], { b: '#c99562', r: '#d8433b' }]
 };
-const ICONC = new Map();
+const ICONC = new Map(), ICON16 = new Map();
+// 原尺寸圖示：舊版 SHL_ICONS（16×16）優先，沒有的用本檔 8×8 小圖
+function itemIcon16(id) {
+  if (ICON16.has(id)) return ICON16.get(id);
+  const it = ITEMS[id], raw = window.SHL_ICONS && SHL_ICONS.raw(it.ic);
+  let c;
+  if (raw) { let g; [c, g] = mkc(raw.size, raw.size); PX(g, raw.rows, raw.palette, 0, 0); }
+  else {
+    const [rows, pal0] = ICONS[it.ic] || ICONS.parcel, pal = Object.assign({ o: OUT }, pal0);
+    if (it.c) { if (it.ic === 'potion') pal.l = it.c; else if (it.ic === 'armor') { pal.c = it.c; pal.C = shade(it.c, .75); } else if (it.ic === 'sword') { pal.m = it.c; } }
+    let g; [c, g] = mkc(8, 8); PX(g, rows, pal, 0, 0);
+  }
+  ICON16.set(id, c); return c;
+}
+// 地圖上的 8×8 版：16×16 每 2×2 取最多的不透明色
 function itemIcon(id) {
   if (ICONC.has(id)) return ICONC.get(id);
-  const it = ITEMS[id], [rows, pal0] = ICONS[it.ic] || ICONS.parcel, pal = Object.assign({ o: OUT }, pal0);
-  if (it.c) { if (it.ic === 'potion') pal.l = it.c; else if (it.ic === 'armor') { pal.c = it.c; pal.C = shade(it.c, .75); } else if (it.ic === 'sword') { pal.m = it.c; } }
-  const [c, g] = mkc(8, 8); PX(g, rows, pal, 0, 0);
+  const src = itemIcon16(id); let c = src;
+  if (src.width > 8) {
+    const n = src.width, d = src.getContext('2d').getImageData(0, 0, n, n).data, f = n / 8, g = (c = mkc(8, 8)[0]).getContext('2d');
+    for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
+      const cnt = {}; let best = null;
+      for (let j = 0; j < f; j++) for (let i = 0; i < f; i++) { const o = ((y * f + j) * n + x * f + i) * 4; if (d[o + 3] < 128) continue; const k = `rgb(${d[o]},${d[o + 1]},${d[o + 2]})`; cnt[k] = (cnt[k] || 0) + 1; if (!best || cnt[k] > cnt[best]) best = k; }
+      if (best) { g.fillStyle = best; g.fillRect(x, y, 1, 1); }
+    }
+  }
   ICONC.set(id, c); return c;
 }
 const ICONURL = new Map();
 function itemIconURL(id) {
-  if (!ICONURL.has(id)) { const [c, g] = mkc(24, 24); g.imageSmoothingEnabled = false; g.drawImage(itemIcon(id), 0, 0, 24, 24); ICONURL.set(id, c.toDataURL()); }
+  if (!ICONURL.has(id)) { const [c, g] = mkc(48, 48); g.imageSmoothingEnabled = false; g.drawImage(itemIcon16(id), 0, 0, 48, 48); ICONURL.set(id, c.toDataURL()); }
   return ICONURL.get(id);
 }
 function faceURL(look) {

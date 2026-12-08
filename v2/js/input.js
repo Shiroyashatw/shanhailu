@@ -57,7 +57,7 @@ function tipText(x, y) {
   if (x === P.x && y === P.y) return '你';
   const e = entAt(x, y), k = K(x, y), out = [];
   if (e) { const st = e.st === 's' ? '睡著了' : e.follow ? '同伴' : isHostile(e) ? '敵對' : e.st === 'f' ? '驚慌逃跑' : ''; out.push(`${esc(eName(e))} <small>${esc(eRole(e))}${st ? ' · ' + st : ''}${e.hp < e.mhp ? ' · 受傷' : ''}</small>`); }
-  const gs = S.gitems.filter(g => g.x === x && g.y === y); if (gs.length) out.push(gs.map(g => g.id === 'gold' ? `金幣 ×${g.n}` : ITEMS[g.id].n + (g.n > 1 ? ' ×' + g.n : '')).join('、') + (gs.some(g => g.z >= 0) ? ' <small>別人的</small>' : ''));
+  const gs = S.gitems.filter(g => g.x === x && g.y === y); if (gs.length) out.push(gs.map(g => g.id === 'gold' ? `銀兩 ×${g.n}` : ITEMS[g.id].n + (g.n > 1 ? ' ×' + g.n : '')).join('、') + (gs.some(g => g.z >= 0) ? ' <small>別人的</small>' : ''));
   const o = OB[k];
   if (o && ODEF[o].n && !(S.plants[k] > S.t && o !== O.BERRY)) {
     let n = ODEF[o].n;

@@ -77,12 +77,12 @@ function interactPanel(e, line) {
       else {
         add('talk', '聊天');
         if (d.shop) add('trade', d.fence ? '買賣(收贓物)' : '交易');
-        if (d.inn) add('room', '住宿到早上', '30 金幣');
-        if (d.priest) { add('heal', '治療傷勢', '40 金幣'); add('donate', '奉獻', '100 金幣 · 名聲上升'); }
-        if (d.merc && !e.follow) add('hire', '僱用三天', '200 金幣');
+        if (d.inn) add('room', '住宿到早上', '30 兩');
+        if (d.priest) { add('heal', '治療傷勢', '40 兩'); add('donate', '奉獻', '100 兩 · 名聲上升'); }
+        if (d.merc && !e.follow) add('hire', '僱用三天', '200 兩');
         if (d.merc && e.follow) add('dismiss', '解除合約');
-        if (d.beggar) add('alms', '施捨', '10 金幣');
-        if (d.bard) add('song', '點一首歌', '5 金幣');
+        if (d.beggar) add('alms', '施捨', '10 兩');
+        if (d.bard) add('song', '點一首歌', '5 兩');
         if (d.fence && S.flags.crest !== 2) add('fjob', S.flags.crest ? '交付奧倫家徽' : '打聽大買賣', '', 'crime');
         if (d.captain && S.flags.boss !== 2) add('cjob', S.flags.bossDead ? '回報:薩奇已死' : S.flags.boss ? '關於懸賞' : '詢問懸賞');
         for (const q of questsFor(e)) add('turnin', `交付委託「${esc(q.title)}」`, '', '', q.id);
@@ -118,9 +118,9 @@ function tradePanel(e) {
   openPanel({ live: 1, e,
     render() {
       const st = S.shops[d.shop];
-      const left = st.length ? st.map((s, i) => itemRow(s, buyPrice(e, s.id) + ' G', 'buy', i)).join('') : '<div class="empty">賣完了,明天再來。</div>';
-      const right = P.inv.filter(it => ITEMS[it.id].t !== 'quest').length ? P.inv.map((it, i) => ITEMS[it.id].t === 'quest' ? '' : itemRow(it, it.st && !d.fence ? '不收' : sellPrice(e, it) + ' G', 'sell', i)).join('') : '<div class="empty">你沒有可以賣的東西。</div>';
-      return { title: `${sh.n}<small>你的金幣 ${P.gold}</small>`, cls: 'wide', body: `<div class="cols"><div><h3>${esc(d.n)}的貨(點一下買進)</h3><div class="list">${left}</div></div><div><h3>你的物品(點一下賣出)</h3><div class="list">${right}</div></div></div><p class="note">${d.fence ? '灰鼠什麼都收,贓物照價打七折。' : '正當商人不收贓物。交涉技能越高,價格越好。'}</p><div class="opts">${optHTML({ act: 'back', label: '返回' })}</div>` };
+      const left = st.length ? st.map((s, i) => itemRow(s, buyPrice(e, s.id) + ' 兩', 'buy', i)).join('') : '<div class="empty">賣完了,明天再來。</div>';
+      const right = P.inv.filter(it => ITEMS[it.id].t !== 'quest').length ? P.inv.map((it, i) => ITEMS[it.id].t === 'quest' ? '' : itemRow(it, it.st && !d.fence ? '不收' : sellPrice(e, it) + ' 兩', 'sell', i)).join('') : '<div class="empty">你沒有可以賣的東西。</div>';
+      return { title: `${sh.n}<small>你的銀兩 ${P.gold}</small>`, cls: 'wide', body: `<div class="cols"><div><h3>${esc(d.n)}的貨(點一下買進)</h3><div class="list">${left}</div></div><div><h3>你的物品(點一下賣出)</h3><div class="list">${right}</div></div></div><p class="note">${d.fence ? '灰鼠什麼都收,贓物照價打七折。' : '正當商人不收贓物。交涉技能越高,價格越好。'}</p><div class="opts">${optHTML({ act: 'back', label: '返回' })}</div>` };
     },
     on: { buy(i) { buy(e, +i); }, sell(i) { sell(e, +i); }, back() { interactPanel(e, '還需要什麼嗎?'); } } });
 }
@@ -147,7 +147,7 @@ function containerPanel(k) {
   const c = S.cont[k], owned = c.z >= 0 && !c.free;
   openPanel({ live: 1,
     render() {
-      const left = c.items.length ? c.items.map((it, i) => it.id === 'gold' ? `<button class="it" type="button" data-act="take" data-arg="${i}"><img src="${itemIconURL('gold')}" alt=""><span>金幣</span><span class="q">×${it.n}</span><span class="p"></span></button>` : itemRow(it, '', 'take', i)).join('') : '<div class="empty">空的。</div>';
+      const left = c.items.length ? c.items.map((it, i) => it.id === 'gold' ? `<button class="it" type="button" data-act="take" data-arg="${i}"><img src="${itemIconURL('gold')}" alt=""><span>銀兩</span><span class="q">×${it.n}</span><span class="p"></span></button>` : itemRow(it, '', 'take', i)).join('') : '<div class="empty">空的。</div>';
       const right = P.inv.map((it, i) => ITEMS[it.id].t === 'quest' ? '' : itemRow(it, '', 'put', i)).join('') || '<div class="empty">背包是空的。</div>';
       const note = c.free ? '<p class="note ok">這是你的客房櫃子。放在這裡的東西不會被沒收。</p>' : owned ? `<p class="note warn">這是別人的東西。拿走時被看見就是偷竊${c.holy ? ',而且這是神殿的奉獻箱' : ''}。</p>` : '<p class="note">無主之物,儘管拿。</p>';
       return { title: ODEF[OB[k]].n, cls: 'wide', body: `${note}<div class="cols"><div><h3>裡面(點一下拿走)</h3><div class="list">${left}</div></div><div><h3>你的背包(點一下放入)</h3><div class="list">${right}</div></div></div><div class="opts">${optHTML({ act: 'close', label: '關上' })}</div>` };
@@ -174,18 +174,18 @@ UI.arrest = (g, voluntary) => {
     render() {
       const b = P.bounty, bc = bribeCost(), stolen = P.inv.filter(i => i.st).reduce((a, i) => a + i.n, 0);
       const o = [
-        { act: 'pay', label: '繳納罰金', extra: `${b} 金幣`, dis: P.gold < b },
-        { act: 'bribe', label: '塞錢打點', extra: `${bc} 金幣 · 成功率 ${bribeChance()}% · 保住贓物`, cls: 'crime', dis: P.gold < bc || voluntary },
+        { act: 'pay', label: '繳納罰金', extra: `${b} 兩`, dis: P.gold < b },
+        { act: 'bribe', label: '塞錢打點', extra: `${bc} 兩 · 成功率 ${bribeChance()}% · 保住贓物`, cls: 'crime', dis: P.gold < bc || voluntary },
         { act: 'jail', label: '乖乖坐牢', extra: `約 ${jailHours()} 小時` },
         { act: 'resist', label: '拒捕', extra: '守衛會下重手', cls: 'danger' }
       ];
-      return { title: '被守衛攔下', body: `${whoHTML(g)}<p class="say">「${voluntary ? '想通了?' : '站住!'}你的懸賞金是 ${b} 金幣。乖乖認罪,還是要我們動手?」</p><p class="note">認罪或坐牢時,身上的 ${stolen} 件贓物會被沒收,鎖進衛兵所的證物箱。你有 ${P.gold} 金幣。</p><div class="opts">${o.map(optHTML).join('')}</div>` };
+      return { title: '被守衛攔下', body: `${whoHTML(g)}<p class="say">「${voluntary ? '想通了?' : '站住!'}你的懸賞金是 ${b} 兩。乖乖認罪,還是要我們動手?」</p><p class="note">認罪或坐牢時,身上的 ${stolen} 件贓物會被沒收,鎖進衛兵所的證物箱。你有 ${P.gold} 兩銀子。</p><div class="opts">${o.map(optHTML).join('')}</div>` };
     },
     on: { pay() { closePanel(); resolveArrest('pay'); }, bribe() { closePanel(); resolveArrest('bribe'); }, jail() { closePanel(); resolveArrest('jail'); }, resist() { closePanel(); resolveArrest('resist'); } } });
 };
 UI.death = () => {
   openPanel({ locked: 1,
-    render() { const o = S.over; return { title: '你倒下了', body: `<p class="say me">第 ${o.day} 天,你被${esc(o.cause)}擊倒,眼前一黑。</p><p class="note">${o.wanted ? '你是通緝犯。守衛會把你拖進牢房,贓物全部沒收。' : '好心人會把你抬到神殿。治療的代價是一半的金幣。'}</p><div class="opts">${optHTML({ act: 'up', label: '睜開眼睛' })}</div>` }; },
+    render() { const o = S.over; return { title: '你倒下了', body: `<p class="say me">第 ${o.day} 天,你被${esc(o.cause)}擊倒,眼前一黑。</p><p class="note">${o.wanted ? '你是通緝犯。守衛會把你拖進牢房,贓物全部沒收。' : '好心人會把你抬到神殿。治療的代價是一半的銀兩。'}</p><div class="opts">${optHTML({ act: 'up', label: '睜開眼睛' })}</div>` }; },
     on: { up() { closePanel(); revive(); UI.log(); } } });
 };
 
@@ -198,7 +198,7 @@ function invPanel() {
         const I = ITEMS[it.id], eq = P.weapon === it.id || P.armor === it.id, use = I.t === 'food' ? '吃' : I.t === 'potion' ? '喝' : I.t === 'weapon' || I.t === 'armor' ? (eq ? '卸下' : '裝備') : '';
         return `<div class="it"><img src="${itemIconURL(it.id)}" alt=""><span>${I.n}${it.st ? '<span class="st">贓物</span>' : ''}${eq ? '<span class="eq">裝備中</span>' : ''}<br><small class="note">${TYPE_NAME[I.t]} · ${itemInfo(I)}</small></span><span class="q">${it.n > 1 ? '×' + it.n : ''}</span><span>${use ? `<button class="mini" type="button" data-act="use" data-arg="${i}">${use}</button> ` : ''}<button class="mini" type="button" data-act="drop" data-arg="${i}">放下</button></span></div>`;
       }).join('');
-      return { title: `背包<small>金幣 ${P.gold}</small>`, body: `<div class="stats"><div><span>武器</span>${P.weapon ? ITEMS[P.weapon].n : '空手'}</div><div><span>防具</span>${P.armor ? ITEMS[P.armor].n : '便服'}</div><div><span>攻擊力</span>${st.atk}</div><div><span>防禦力</span>${st.def}</div></div><div class="list">${rows || '<div class="empty">空空如也。</div>'}</div><p class="note">標著「贓物」的東西只有黑市商人灰鼠肯收;被捕時會被沒收。</p>` };
+      return { title: `背包<small>銀兩 ${P.gold}</small>`, body: `<div class="stats"><div><span>武器</span>${P.weapon ? ITEMS[P.weapon].n : '空手'}</div><div><span>防具</span>${P.armor ? ITEMS[P.armor].n : '便服'}</div><div><span>攻擊力</span>${st.atk}</div><div><span>防禦力</span>${st.def}</div></div><div class="list">${rows || '<div class="empty">空空如也。</div>'}</div><p class="note">標著「贓物」的東西只有黑市商人灰鼠肯收;被捕時會被沒收。</p>` };
     },
     on: { use(i) { useItem(+i); }, drop(i) { dropItem(+i); } } });
 }

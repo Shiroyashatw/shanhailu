@@ -1,0 +1,50 @@
+// V2-A：物品與店鋪接上舊資料。用法：node v2/tests/items.js [截圖路徑]
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch();
+  const p = await b.newPage({ viewport: { width: 1280, height: 800 } });
+  const errs = [];
+  p.on('pageerror', e => errs.push(e.message));
+  p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+  await p.goto('file://' + require('path').resolve(__dirname, '../index.html'));
+  await p.waitForTimeout(500);
+  const r = await p.evaluate(() => {
+    const D = SHL_DATA, fail = [], ok = (c, m) => { if (!c) fail.push(m); };
+    // 舊資料每一件都轉出來，欄位齊全
+    for (const id of [...Object.keys(D.ITEMS), ...Object.keys(D.BASES)]) ok(ITEMS[id], '缺 ' + id);
+    for (const [id, I] of Object.entries(ITEMS)) {
+      ok(typeof I.n === 'string' && I.n && TYPE_NAME[I.t] && I.v >= 0 && I.w >= 0 && I.ic, '欄位不全 ' + id);
+      if (I.t === 'weapon') ok(I.atk > 0, '武器沒攻 ' + id);
+      if (I.t === 'armor') ok(I.def > 0, '防具沒防 ' + id);
+    }
+    ok(ITEMS.pot_hp.heal === 30 && ITEMS.bread.sat === 20 && ITEMS.saber.atk === 7, '轉換數值不對');
+    // 店：舊版建築代號、貨表非空、貨都查得到
+    for (const id of ['hy_market', 'hy_apoth', 'hy_smith', 'hy_leather', 'hy_inn', 'fence']) {
+      ok(SHOPS[id] && SHOPS[id].stock.length, '店空 ' + id);
+      for (const [i, n] of SHOPS[id].stock) ok(ITEMS[i] && n > 0, `${id} 貨不明 ${i}`);
+    }
+    ok(SHOPS.hy_smith.n === '石記鐵鋪', '店名沒讀舊資料');
+    // 圖示：舊版圖示畫得出來（16×16），地圖版 8×8 有像素
+    const filled = (c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n; };
+    for (const id in ITEMS) { ok(filled(itemIcon16(id)) > 0, '圖空 ' + id); ok(itemIcon(id).width === 8 && filled(itemIcon(id)) > 0, '地圖圖空 ' + id); ok(itemIconURL(id).startsWith('data:image/png'), '面板圖 ' + id); }
+    ok(itemIcon16('saber').width === 16 && itemIcon16('pick').width === 8, '圖示來源不對');
+    // 買一件、賣一件，銀兩有變
+    newGame(); closePanel();
+    const e = S.ents.find(x => x.k === 'npc' && DEF[x.def].shop && !DEF[x.def].fence);
+    const st = S.shops[DEF[e.def].shop], id = st[0].id, g0 = P.gold = 500, price = buyPrice(e, id);
+    buy(e, 0); ok(P.gold === g0 - price && countItem(id) >= 1, '買不成');
+    const g1 = P.gold, idx = P.inv.findIndex(i => i.id === id && !i.st), sp = sellPrice(e, P.inv[idx]);
+    sell(e, idx); ok(P.gold === g1 + sp && sp > 0, '賣不成');
+    // 面板字樣
+    tradePanel(e);
+    const html = panelEl.innerHTML;
+    ok(html.includes('銀兩') && !html.includes('金幣'), '面板仍寫金幣');
+    ok(panelEl.querySelectorAll('img').length >= st.length, '面板缺圖');
+    return { items: Object.keys(ITEMS).length, shops: Object.fromEntries(['hy_market', 'hy_apoth', 'hy_smith', 'hy_leather', 'hy_inn', 'fence'].map(k => [k, SHOPS[k].stock.length])), trade: { shop: DEF[e.def].shop, id, price, sell: sp }, fail };
+  });
+  if (process.argv[2]) await p.screenshot({ path: process.argv[2] });
+  console.log(JSON.stringify(r));
+  console.log('ERRS', JSON.stringify(errs));
+  await b.close();
+  process.exit(r.fail.length || errs.length ? 1 : 0);
+})();

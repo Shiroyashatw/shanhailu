@@ -30,7 +30,7 @@ function mkNpc(d) { const mhp = 10 + d.lvl * 6; return { id: d.id, k: 'npc', def
 function mkAni(d) { const mhp = 6 + d.lvl * 4; return { id: d.id, k: 'ani', def: d.id, x: d.pos[0], y: d.pos[1], hp: mhp, mhp, lvl: d.lvl, gold: 0, inv: d.hen ? [{ id: 'egg', n: 1 }] : [], aff: 0, st: 'n', anger: 0, fx: 1 }; }
 function mkMon(type, x, y, i) { const m = MONSTERS[type], mhp = 8 + m.lvl * 6; return { id: 'm' + i, k: 'mon', mon: type, x, y, hx: x, hy: y, hp: mhp, mhp, lvl: m.lvl, gold: ri(m.gold[0], m.gold[1]), inv: rollLoot(m.loot), st: 'h', fx: 1 }; }
 function newGame() {
-  S = { v: 1, t: 480, turn: 0, uid: 1, player: { id: 'player', x: START_POS[0], y: START_POS[1], hp: 36, sat: 80, gold: 60, karma: 0, bounty: 0, wanted: 0, resist: 0, lvl: 1, exp: 0, skills: {}, inv: [{ id: 'bread', n: 2 }, { id: 'pick', n: 1 }, { id: 'club', n: 1 }], weapon: 'club', armor: null, shadow: 0, room: 0, stance: 0, fx: 1, tres: 0 },
+  S = { v: 1, t: 480, turn: 0, uid: 1, player: { id: 'player', x: START_POS[0], y: START_POS[1], hp: 36, sat: 80, gold: 60, karma: 0, bounty: 0, wanted: 0, resist: 0, lvl: 1, exp: 0, skills: {}, inv: [{ id: 'bread', n: 2 }, { id: 'pick', n: 1 }, { id: 'blade_rust', n: 1 }], weapon: 'blade_rust', armor: null, shadow: 0, room: 0, stance: 0, fx: 1, tres: 0 },
     ents: [], doors: {}, cont: {}, plants: {}, gitems: [], quests: { offers: [], active: [], done: 0 }, log: [], flags: {}, stats: { stolen: 0, kills: 0, caught: 0 }, shops: {}, over: null, arrest: null };
   P = S.player;
   for (const k in SKILLS) P.skills[k] = { l: 1, x: 0 };
@@ -40,7 +40,7 @@ function newGame() {
   S.gitems = GITEM_INIT.map(g => ({ x: g.x, y: g.y, id: g.id, n: g.n, z: g.z }));
   restock(); newOffers();
   log('你背著行囊,來到了霧鈴鎮。', 'sys');
-  log('口袋裡只有 60 枚金幣。在這裡要當好人還是壞人,由你決定。', 'sys');
+  log('口袋裡只有 60 兩銀子。在這裡要當好人還是壞人,由你決定。', 'sys');
 }
 function serialize() { return JSON.stringify(S, (k, v) => k[0] === '_' ? undefined : v); }
 function save() { try { localStorage.setItem(SAVE_KEY, serialize()); } catch (e) { /* 無法儲存時照常遊玩 */ } }
@@ -214,7 +214,7 @@ function confiscate() {
 function revive() {
   const o = S.over; S.over = null; const next8 = (Math.floor((S.t - 480) / 1440) + 1) * 1440 + 480;
   if (o && o.wanted) { confiscate(); clearWanted(); P.karma = Math.max(P.karma, -35); P.x = JAIL_POS[0]; P.y = JAIL_POS[1]; log('你在衛兵所的牢房裡醒來。罪已經抵了,贓物也沒了。', 'sys'); }
-  else { const lost = Math.floor(P.gold / 2); P.gold -= lost; calmTown(); P.x = TEMPLE_POS[0]; P.y = TEMPLE_POS[1]; log(`你在神殿醒來。薇絲救了你,並「代為保管」了 ${lost} 枚金幣。`, 'sys'); }
+  else { const lost = Math.floor(P.gold / 2); P.gold -= lost; calmTown(); P.x = TEMPLE_POS[0]; P.y = TEMPLE_POS[1]; log(`你在神殿醒來。薇絲救了你,並「代為保管」了 ${lost} 兩銀子。`, 'sys'); }
   P.hp = maxHp(); P.sat = Math.max(P.sat, 45); P._away = 1;
   while (S.t < next8) { S.t += 2; for (const e of S.ents) if (!e.dead) npcTurn(e); if (S.t % 1440 === 360) dawn(); }
   P._away = 0; for (const e of S.ents) if (e.k === 'mon' && !e.dead) { e.x = e.hx; e.y = e.hy; }
@@ -247,7 +247,7 @@ function crime(kind, o) {
   log(`${eName(w)}:「${pick(kind === 'murder' || kind === 'assault' ? GENERIC.murder : GENERIC.thief)}」`, 'npc');
   for (const x of ws) { x.aff = Math.max(-100, x.aff - 10); const d = DEF[x.def]; if (x.st === 'n' && !d.guard && !d.brave) { x.st = 'f'; x.anger = 25; } }
   for (const e of S.ents) if (!e.dead && e.st === 's' && e.k === 'npc' && mdist(e, P) <= 4) { e.st = 'n'; e.awake = S.t + 120; }
-  log(`你的罪行(${c.n})被目擊了!懸賞金累積到 ${P.bounty} 金幣,守衛正在趕來。`, 'crime');
+  log(`你的罪行(${c.n})被目擊了!懸賞金累積到 ${P.bounty} 兩,守衛正在趕來。`, 'crime');
   UI.stopAuto(); return true;
 }
 function trespassCheck() {
@@ -273,7 +273,7 @@ function stealAttempt(e, idx) {
   if (rnd() * 100 < ch) {
     let val;
     if (it) { it.n--; if (it.n <= 0) e.inv.splice(idx, 1); addItem(it.id, 1, 1); val = ITEMS[it.id].v; log(`你從${eName(e)}身上摸走了${ITEMS[it.id].n}。`, 'crime'); }
-    else { const amt = Math.max(1, Math.round(e.gold * (.3 + rnd() * .4))); e.gold -= amt; P.gold += amt; val = amt; log(`你從${eName(e)}的錢包裡摸走了 ${amt} 枚金幣。`, 'crime'); }
+    else { const amt = Math.max(1, Math.round(e.gold * (.3 + rnd() * .4))); e.gold -= amt; P.gold += amt; val = amt; log(`你從${eName(e)}的錢包裡摸走了 ${amt} 兩銀子。`, 'crime'); }
     S.stats.stolen += val; gainSkill('pick', 4 + (it ? ITEMS[it.id].w * 2 : 1));
     const w = witnesses({ roll: 1 }).filter(x => x !== e);
     if (w.length) crime(e.k === 'ani' ? 'theft' : 'pick', { value: val, seenBy: w }); else gainSkill('stealth', 2);
@@ -312,7 +312,7 @@ function lockChance(L) { return clamp(45 + sk('lock') * 10 - L * 15 + (P.shadow 
 /* ---------- 物件互動 ---------- */
 function harvestAt(k) {
   const o = OB[k]; if (plantGone(k)) return false;
-  const id = o === O.CROP ? 'wheat' : o === O.HERB ? 'herb' : o === O.MUSHROOM ? 'mushroom' : o === O.BERRY ? 'berry' : null; if (!id) return false;
+  const id = o === O.CROP ? 'wheat' : o === O.HERB ? 'herb_zx' : o === O.MUSHROOM ? 'mush_stone' : o === O.BERRY ? 'berry' : null; if (!id) return false;
   const n = 1 + (rnd() < sk('gather') * .12 ? 1 : 0) + (o === O.BERRY ? 1 : 0), owned = o === O.CROP && ZN[k] >= 0;
   S.plants[k] = S.t + 1440 + ri(0, 600); addItem(id, n, owned ? 1 : 0); gainSkill('gather', 3);
   log(`你採了${ITEMS[id].n} ×${n}。`);
@@ -324,7 +324,7 @@ function pickup() {
   const here = S.gitems.filter(g => g.x === P.x && g.y === P.y); let did = harvestAt(K(P.x, P.y)), val = 0;
   if (here.length) {
     const names = [];
-    for (const g of here) { const owned = g.z >= 0; if (owned) val += ITEMS[g.id].v * g.n; addItem(g.id, g.n, (owned || g.st) && g.id !== 'gold' ? 1 : 0); names.push(g.id === 'gold' ? `${g.n} 枚金幣` : `${ITEMS[g.id].n}${g.n > 1 ? ' ×' + g.n : ''}`); }
+    for (const g of here) { const owned = g.z >= 0; if (owned) val += ITEMS[g.id].v * g.n; addItem(g.id, g.n, (owned || g.st) && g.id !== 'gold' ? 1 : 0); names.push(g.id === 'gold' ? `${g.n} 兩銀子` : `${ITEMS[g.id].n}${g.n > 1 ? ' ×' + g.n : ''}`); }
     S.gitems = S.gitems.filter(g => !(g.x === P.x && g.y === P.y));
     log(`你撿起了${names.join('、')}。`, val ? 'crime' : '');
     if (val) { S.stats.stolen += val; const w = witnesses({ roll: 1 }); if (w.length) crime('theft', { value: val, seenBy: w }); else { gainSkill('stealth', 2 + Math.min(5, val / 30 | 0)); log('沒有人注意到。'); } }
@@ -335,7 +335,7 @@ function pickup() {
 function takeFrom(k, i) {
   const c = S.cont[k], it = c.items[i]; if (!it) return; const owned = c.z >= 0 && !c.free, val = ITEMS[it.id].v * it.n;
   c.items.splice(i, 1); addItem(it.id, it.n, (owned || it.st) && it.id !== 'gold' ? 1 : 0);
-  const nm = it.id === 'gold' ? `${it.n} 枚金幣` : ITEMS[it.id].n + (it.n > 1 ? ' ×' + it.n : '');
+  const nm = it.id === 'gold' ? `${it.n} 兩銀子` : ITEMS[it.id].n + (it.n > 1 ? ' ×' + it.n : '');
   if (owned) {
     S.stats.stolen += val; if (c.holy) { addKarma(-5); log('你把手伸進了奉獻箱。良心隱隱作痛。', 'crime'); }
     const w = witnesses({ roll: 1 });
@@ -360,9 +360,9 @@ function interactObj(x, y) {
     case O.BED: return useBed(k);
     case O.BOARD: return UI.board();
     case O.FOUNTAIN: case O.BLOCK:
-      return UI.choice('噴水池', '池底閃著許願的人丟下的金幣。', [
-        ['擲入 1 枚金幣許願', () => { if (P.gold < 1) return log('你連一枚金幣都沒有。'); P.gold--; if (rnd() < .25) { P.hp = Math.min(maxHp(), P.hp + 6); log('金幣沉入池底。你覺得精神一振。', 'good'); } else log('金幣沉入池底。什麼也沒發生,但心情不錯。'); endTurn(); }],
-        ['撈池底的金幣', () => { if (S.flags.scoop === day()) return log('池底已經被你撈乾淨了。'); S.flags.scoop = day(); const n = ri(2, 7); P.gold += n; log(`你捲起袖子,撈了 ${n} 枚濕答答的金幣。`, 'crime'); const w = witnesses({ roll: 1 }); if (w.length) crime('theft', { value: n, seenBy: w }); else gainSkill('stealth', 1); endTurn(); }],
+      return UI.choice('噴水池', '池底閃著許願的人丟下的碎銀。', [
+        ['擲入 1 兩銀子許願', () => { if (P.gold < 1) return log('你連一文錢都沒有。'); P.gold--; if (rnd() < .25) { P.hp = Math.min(maxHp(), P.hp + 6); log('銀子沉入池底。你覺得精神一振。', 'good'); } else log('銀子沉入池底。什麼也沒發生,但心情不錯。'); endTurn(); }],
+        ['撈池底的碎銀', () => { if (S.flags.scoop === day()) return log('池底已經被你撈乾淨了。'); S.flags.scoop = day(); const n = ri(2, 7); P.gold += n; log(`你捲起袖子,撈了 ${n} 兩濕答答的碎銀。`, 'crime'); const w = witnesses({ roll: 1 }); if (w.length) crime('theft', { value: n, seenBy: w }); else gainSkill('stealth', 1); endTurn(); }],
         ['離開']]);
     case O.ALTAR:
       if (S.flags.pray === day()) return log('你今天已經祈禱過了。');
@@ -400,7 +400,7 @@ function tryMove(dx, dy, atk) {
   }
   moveEnt(P, nx, ny);
   const here = S.gitems.filter(g => g.x === nx && g.y === ny);
-  if (here.length) log(`地上有${here.map(g => g.id === 'gold' ? g.n + ' 枚金幣' : ITEMS[g.id].n).join('、')}${here.some(g => g.z >= 0) ? '(別人的東西)' : ''}。`);
+  if (here.length) log(`地上有${here.map(g => g.id === 'gold' ? g.n + ' 兩銀子' : ITEMS[g.id].n).join('、')}${here.some(g => g.z >= 0) ? '(別人的東西)' : ''}。`);
   endTurn(); return true;
 }
 function waitTurn() { if (S.over || S.arrest) return; endTurn(); }
@@ -510,7 +510,7 @@ function followTurn(e) {
 }
 
 /* ---------- 對話與服務 ---------- */
-const AFF_GIFT = { marlen: ['cheese', 2], hogan: ['dagger', 1], dori: ['stew', 2], weiss: ['heal', 1], korin: ['heal', 2], oren: ['ring', 1], grey: ['leather', 1], lily: ['perfume', 1], anpo: ['bread', 3], rat: ['shadow', 1], aro: ['fish', 3], buck: ['egg', 4], theo: ['book', 1] };
+const AFF_GIFT = { marlen: ['bread', 2], hogan: ['offblade', 1], dori: ['ration', 2], weiss: ['pot_hp', 1], korin: ['pot_hp', 2], oren: ['ring', 1], grey: ['leather', 1], lily: ['amulet', 1], anpo: ['bread', 3], rat: ['shadow', 1], aro: ['ration', 3], buck: ['egg', 4], theo: ['amulet', 1] };
 function talkLine(e) {
   const d = DEF[e.def];
   if (e.k === 'ani') return pick(d.lines);
@@ -522,14 +522,14 @@ function talkLine(e) {
 }
 function affReward(e) {
   if (e.aff < 50 || e.gifted || e.k !== 'npc') return;
-  e.gifted = 1; const g = AFF_GIFT[e.def] || ['apple', 2]; addItem(g[0], g[1]);
+  e.gifted = 1; const g = AFF_GIFT[e.def] || ['bread', 2]; addItem(g[0], g[1]);
   log(`${eName(e)}:「這個送你,謝謝你一直以來的照顧。」你收到了${ITEMS[g[0]].n}${g[1] > 1 ? ' ×' + g[1] : ''}。`, 'good');
 }
 function giveGift(e, idx) {
   const it = P.inv[idx]; if (!it) return; const I = ITEMS[it.id], d = DEF[e.def];
   if (I.t === 'quest') return log('這個不能送人。');
   if (e.k === 'ani') {
-    if (I.t !== 'food' && it.id !== 'bone') return log(`${d.n}聞了聞${I.n},沒有興趣。`);
+    if (I.t !== 'food' && it.id !== 'meat') return log(`${d.n}聞了聞${I.n},沒有興趣。`);
     removeItem(idx, 1); e.aff += d.pet ? 20 : 8; UI.emote(e, '♥'); log(`${d.n}開心地吃掉了${I.n}。`, 'good');
     if (d.pet && e.aff >= 40 && !e.follow) { e.follow = 1; e.st = 'n'; log('阿福決定跟著你了!牠會幫你咬敵人。', 'good'); }
     return endTurn();
@@ -546,7 +546,7 @@ function sellPrice(e, it) { let m = .35 + Math.min(.3, sk('barter') * .03); if (
 function canTrade(e) { const d = DEF[e.def]; if (!d.shop) return '對方不做買賣。'; if (!d.fence && P.karma <= -30) return '「我不跟你這種人做生意。」'; if (P.wanted && !d.fence) return '「守、守衛正在找你!別連累我!」'; return ''; }
 function buy(e, i) {
   const st = S.shops[DEF[e.def].shop], s = st[i]; if (!s || s.n <= 0) return; const p = buyPrice(e, s.id);
-  if (P.gold < p) return log('金幣不夠。');
+  if (P.gold < p) return log('銀兩不夠。');
   P.gold -= p; e.gold += p; s.n--; if (s.n <= 0) st.splice(i, 1); addItem(s.id, 1); gainSkill('barter', 1 + Math.min(4, p / 40 | 0)); UI.refresh();
 }
 function sell(e, idx) {
@@ -559,20 +559,20 @@ function sell(e, idx) {
 }
 function rentRoom(e) {
   if (P.wanted) return log('朵莉:「守衛正在找你,我可不敢收留。」', 'npc');
-  if (P.gold < 30) return log('朵莉:「三十金幣,少一枚都不行。」', 'npc');
+  if (P.gold < 30) return log('朵莉:「三十兩,少一文都不行。」', 'npc');
   P.gold -= 30; e.gold += 30; P.room = S.t + 1440; P.x = ROOM_POS[0]; P.y = ROOM_POS[1];
-  log('你付了 30 金幣,走進客房倒頭就睡。', 'sys'); sleepUntilMorning();
+  log('你付了 30 兩,走進客房倒頭就睡。', 'sys'); sleepUntilMorning();
 }
-function priestHeal(e) { if (P.hp >= maxHp()) return log('薇絲:「你看起來很健康。」', 'npc'); if (P.gold < 40) return log('薇絲:「治療需要 40 金幣的奉獻……抱歉。」', 'npc'); P.gold -= 40; P.hp = maxHp(); log('薇絲低聲祈禱,你的傷口癒合了。', 'good'); endTurn(10); }
-function donate(e) { if (P.gold < 100) return log('你沒有 100 金幣可以奉獻。'); P.gold -= 100; addKarma(5); e.aff = Math.min(100, e.aff + 5); log('你奉獻了 100 金幣。鎮上的人會記得這件事。', 'good'); affReward(e); UI.refresh(); }
-function hireMerc(e) { if (e.follow) return; if (P.gold < 200) return log('卡珊:「兩百金幣。沒錢免談。」', 'npc'); P.gold -= 200; e.gold += 200; e.follow = 1; e.mercUntil = S.t + 4320; e.st = 'n'; log('卡珊收下金幣:「三天。走吧。」', 'good'); UI.refresh(); }
+function priestHeal(e) { if (P.hp >= maxHp()) return log('薇絲:「你看起來很健康。」', 'npc'); if (P.gold < 40) return log('薇絲:「治療需要 40 兩的奉獻……抱歉。」', 'npc'); P.gold -= 40; P.hp = maxHp(); log('薇絲低聲祈禱,你的傷口癒合了。', 'good'); endTurn(10); }
+function donate(e) { if (P.gold < 100) return log('你沒有 100 兩可以奉獻。'); P.gold -= 100; addKarma(5); e.aff = Math.min(100, e.aff + 5); log('你奉獻了 100 兩。鎮上的人會記得這件事。', 'good'); affReward(e); UI.refresh(); }
+function hireMerc(e) { if (e.follow) return; if (P.gold < 200) return log('卡珊:「兩百兩。沒錢免談。」', 'npc'); P.gold -= 200; e.gold += 200; e.follow = 1; e.mercUntil = S.t + 4320; e.st = 'n'; log('卡珊收下銀子:「三天。走吧。」', 'good'); UI.refresh(); }
 function alms(e) {
   if (P.gold < 10) return log('你自己也沒幾個錢。'); P.gold -= 10; e.gold += 10; e.aff = Math.min(100, e.aff + 4);
   if (S.flags.almsDay !== day()) { S.flags.almsDay = day(); S.flags.alms = 0; }
   if (S.flags.alms < 3) { S.flags.alms++; addKarma(1); }
   log('老蘇:「好心人會有好報的……」', 'npc'); affReward(e); UI.refresh();
 }
-function song(e) { if (P.gold < 5) return log('萊爾:「沒有金幣,就沒有歌。」', 'npc'); P.gold -= 5; e.gold += 5; e.aff = Math.min(100, e.aff + 1); log(`萊爾撥動琴弦:${pick(SONGS)}`, 'npc'); P.hp = Math.min(maxHp(), P.hp + 3); endTurn(10); }
+function song(e) { if (P.gold < 5) return log('萊爾:「沒有銀子,就沒有歌。」', 'npc'); P.gold -= 5; e.gold += 5; e.aff = Math.min(100, e.aff + 1); log(`萊爾撥動琴弦:${pick(SONGS)}`, 'npc'); P.hp = Math.min(maxHp(), P.hp + 3); endTurn(10); }
 function wakeUp(e) { e.st = 'n'; e.awake = S.t + 90; e.aff = Math.max(-100, e.aff - 3); log(`${eName(e)}:「${pick(GENERIC.woke)}」`, 'npc'); endTurn(); }
 
 /* ---------- 委託 ---------- */
@@ -608,7 +608,7 @@ function bribeCost() { return Math.ceil(P.bounty * .5); }
 function bribeChance() { return clamp(25 + sk('barter') * 8, 10, 85); }
 function resolveArrest(kind) {
   S.arrest = null;
-  if (kind === 'pay') { P.gold -= P.bounty; log(`你繳了 ${P.bounty} 金幣的罰金。`, 'sys'); confiscate(); clearWanted(); addKarma(1); }
+  if (kind === 'pay') { P.gold -= P.bounty; log(`你繳了 ${P.bounty} 兩的罰金。`, 'sys'); confiscate(); clearWanted(); addKarma(1); }
   else if (kind === 'jail') {
     const h = jailHours(); confiscate(); clearWanted(); P.karma = Math.max(P.karma + 8, -35);
     P.x = JAIL_POS[0]; P.y = JAIL_POS[1]; P._away = 1; passTime(h * 60, { sleep: 1, safe: 1 }); P._away = 0; unstick();
@@ -616,7 +616,7 @@ function resolveArrest(kind) {
     log(`你在牢裡蹲了 ${h} 小時。出來的時候,天色已經不一樣了。`, 'sys');
   } else if (kind === 'bribe') {
     const c = bribeCost();
-    if (rnd() * 100 < bribeChance()) { P.gold -= c; log(`守衛掂了掂錢袋:「……我什麼都沒看見。」(-${c} 金幣)`, 'crime'); gainSkill('barter', 8); clearWanted(); }
+    if (rnd() * 100 < bribeChance()) { P.gold -= c; log(`守衛掂了掂錢袋:「……我什麼都沒看見。」(-${c} 兩)`, 'crime'); gainSkill('barter', 8); clearWanted(); }
     else { P.gold -= Math.floor(c / 2); P.resist = 1; P.bounty += 50; addKarma(-2); log('守衛收下一半的錢,然後拔出了武器:「還想賄賂?罪加一等!」', 'bad'); }
   } else { P.resist = 1; P.bounty += 60; addKarma(-2); log('你拒絕束手就擒。守衛們舉起了長戟!', 'bad'); }
   save(); UI.refresh();
