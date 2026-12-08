@@ -192,6 +192,7 @@ function buildWorld() {
   for (const d of NPCS) { for (const s of d.sched) clear(s[1], s[2], 1); clear(d.pos[0], d.pos[1], 1); }
   for (const d of ANIMALS) clear(d.pos[0], d.pos[1], 1);
   for (const l of LAIRS) { clear(l.x, l.y, 2); if (l.tr) put(l.tr[0], l.tr[1], O.TRACK); if (l.shed) { put(l.shed[0], l.shed[1], O.SHED); put(l.shed[0] + 1, l.shed[1], O.WIDE); } }   // 野外的窩（beast.js）
+  stallPlace();   // 岔口黑攤（stall.js）
   placeNodes();   // 採集點（gather.js）
 
   groundItems();   // 地上物（folk.js）

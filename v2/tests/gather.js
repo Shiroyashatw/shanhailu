@@ -96,9 +96,9 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     // 7. 撿柴：撞樹出選項，1 小時、野營熟練、照地點柴多中少
     at(1, 10, 'clear'); P.cold = 0; P.hp = maxHp(); let tx = -1, ty = -1;
     for (const k in NODE_AT) { if (NODE_AT[k].a !== '青霧藥林') continue; const x0 = k % MW, y0 = (k / MW) | 0; for (let y = y0 - 6; y < y0 + 6 && tx < 0; y++) for (let x = x0 - 6; x < x0 + 6; x++) if (OB[K(x, y)] === O.TREE && passable(x, y + 1) && !entAt(x, y + 1)) { tx = x; ty = y; break; } if (tx >= 0) break; }
-    P.x = tx; P.y = ty + 1; const w0 = countItem('wood'), t2 = S.t, y0 = P.prof.ying.lv * 100 + P.prof.ying.xp, ta = areaAt(tx, ty), rg = SHL_DATA.CAMP.GATHER.yield[(ta && SHL_DATA.WILDS[AREA_ID[ta[0]]] || {}).wood || '中']; tryMove(0, -1);
+    P.x = tx; P.y = ty + 1; const woodN = () => countItem('wood') + countItem('wood_wet'), w0 = woodN(), t2 = S.t, y0 = P.prof.ying.lv * 100 + P.prof.ying.xp, ta = areaAt(tx, ty), rg = SHL_DATA.CAMP.GATHER.yield[(ta && SHL_DATA.WILDS[AREA_ID[ta[0]]] || {}).wood || '中']; tryMove(0, -1);
     const opt = PANEL ? panelEl.textContent : ''; const btn = Array.from(panelEl.querySelectorAll('.opt')).find(b => b.textContent.includes('撿柴')); if (btn) btn.click();
-    out.wood = { opt: opt.slice(0, 40), got: countItem('wood') - w0, rg, mins: S.t - t2, ying: P.prof.ying.lv * 100 + P.prof.ying.xp - y0 };
+    out.wood = { opt: opt.slice(0, 40), got: woodN() - w0, rg, mins: S.t - t2, ying: P.prof.ying.lv * 100 + P.prof.ying.xp - y0 };
     ok(btn && S.t - t2 === 60 && out.wood.got >= rg[0] && out.wood.got <= rg[1] && out.wood.ying > 0, '撿柴不對 ' + JSON.stringify(out.wood));
 
     // 8. 撞採集點出選項、選「採」會採

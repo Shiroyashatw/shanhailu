@@ -84,7 +84,11 @@ const NPCS = (function () {
     folk('kid_1', '孩子', 'miner', 'm', 'muddle', P(1, 1, { look: { head: 'short', hair: '#3a2a22', skin: 1, body: 'kid', cloth: '#a8683f', kid: 1 },
       pos: [83, 26], bed: [96, 38], sleep: [20, 7], lively: 1, sched: [[7, 83, 26, 5], [12, 104, 36, 2], [17, 95, 36, 3]] })),
     folk('kid_2', '孩子', 'miner', 'f', 'timid', P(1, 1, { look: { head: 'long', hair: '#2a2622', skin: 0, body: 'kid', cloth: '#7a6a9a', kid: 1 },
-      pos: [86, 25], bed: [97, 38], sleep: [20, 7], lively: 1, sched: [[8, 86, 25, 4], [13, 68, 30, 3], [17, 90, 36, 3]] }))
+      pos: [86, 25], bed: [97, 38], sleep: [20, 7], lively: 1, sched: [[8, 86, 25, 4], [13, 68, 30, 3], [17, 90, 36, 3]] })),
+    // 野徑岔口的黑攤攤主（V2-O，攤子與規則在 stall.js）：舊版 black_data.js 只叫他「攤主」、頭銜「斷路幫的人」，名字照姓名表取；
+    // 台詞：行商的話，加上舊版 BLACK_STR 裡攤主說過的一句。白天守在攤後，夜裡睡攤後的鋪蓋
+    folk('stall_heitan', '斷路幫的人', 'trader', 'm', 0, P(5, 6, { look: { head: 'beard', hair: '#3a3028', skin: 2, body: 'tunic', cloth: '#8a4a3a', pants: '#3a3430' },
+      pos: [80, 54], bed: [79, 53], sleep: [22, 5], sched: [[5, 80, 54, 0]], shop: 'heitan_0', fence: 1, brave: 1, lines: folkLines('trader').concat(['懂規矩。']) }))
   ];
 })();
 

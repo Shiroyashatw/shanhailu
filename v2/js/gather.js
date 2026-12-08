@@ -38,6 +38,7 @@ function placeNodes() {
   while (q.length) { const c = q.pop(), x = c % MW, y = (c / MW) | 0; for (const [dx, dy] of DIRS) { const nx = x + dx, ny = y + dy; if (walk(nx, ny) && !reach[K(nx, ny)]) { reach[K(nx, ny)] = 1; q.push(K(nx, ny)); } } }
   // 獸跡、破棚周圍半徑 2 格不擺（beast.js 的 LAIRS；窩就在獸跡旁一格）
   const spawn = new Set(), keep = (x, y, r) => { for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) spawn.add(K(x + dx, y + dy)); };
+  for (const dx of [-1, 0, 1]) spawn.add(K(STALL[0] + dx, STALL[1] - 1));   // 岔口黑攤的棚下（攤主站的地方）與往鋪蓋的路（stall.js）
   for (const l of LAIRS) { if (l.tr) keep(l.tr[0], l.tr[1], 2); if (l.shed) { keep(l.shed[0], l.shed[1], 2); keep(l.shed[0] + 1, l.shed[1], 2); } }
   const roadNear = (x, y) => DIRS.concat([[0, 0]]).some(([dx, dy]) => ROAD[K(x + dx, y + dy)]);
   // 地上：本格空、不在路上或路邊、不在野獸的窩；四周走得到的格子沿著外圈連成一段（擺上去不會把路截斷），而且至少一邊站得到人

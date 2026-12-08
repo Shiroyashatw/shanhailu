@@ -131,7 +131,7 @@ function tradePanel(e) {
       const left = st.map((s, i) => { const p = buyPrice(e, s.id); return tradeRow(s, 'pick', 'b' + i, `<span class="p${p > P.gold ? ' no' : ''}">${p} 兩</span>`, cls('b', i)); }).join('') || '<div class="empty">賣完了，明天再來。</div>';
       const right = P.inv.map((it, i) => { if (ITEMS[it.id].t === 'quest') return ''; const p = sellPrice(e, it); return tradeRow(it, 'pick', 's' + i, p ? `<span class="p">${p} 兩</span>` : `<span class="p off">${rejectWord(sh, it)}</span>`, cls('s', i, !p), 1); }).join('') || '<div class="empty">你沒有可以賣的東西。</div>';
       // 說明條：選中那一列的效果、重量和買賣鈕；第二行是議價折扣或剛才不成的理由
-      const b = priceBonus(), fm = favorPrice(e), foot = this.msg ? `<p class="note bad">${esc(this.msg)}</p>` : `<p class="note">議價 ${profLv('yi')}・口才 ${attrVal('kou')}：買價 ${pct(1 / b - 1)}、賣價 ${pct(b - 1)}${fm !== 1 ? `；${TOWN_NAME}當你是${favorCallWord()}：買價 ${pct(fm - 1)}` : ''}</p>`;
+      const b = priceBonus(), fm = favorPrice(e), foot = this.msg ? `<p class="note bad">${esc(this.msg)}</p>` : `<p class="note">議價 ${profLv('yi')}・口才 ${attrVal('kou')}：買價 ${pct(1 / b - 1)}、賣價 ${pct(b - 1)}${fm !== 1 ? `；${TOWN_NAME}當你是${favorCallWord()}：買價 ${pct(fm - 1)}` : ''}${SHOPS[sh].fence ? stallNote() : ''}</p>`;
       let head = '<div class="nm"><small style="margin:0">點一列看說明；Enter 買賣一件。</small></div><div></div>';
       const it = sel && (sel[0] === 'b' ? st[sel[1]] : P.inv[sel[1]]);
       if (it) {

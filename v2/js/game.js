@@ -49,7 +49,10 @@ function newGame() {
 }
 function serialize() { return JSON.stringify(S, (k, v) => k[0] === '_' ? undefined : v); }
 function save() { try { localStorage.setItem(SAVE_KEY, serialize()); } catch (e) { /* 無法儲存時照常遊玩 */ } }
-function loadState(o) { try { if (typeof o === 'string') o = JSON.parse(o); if (!o || o.v !== 3 || !o.player || !o.ents) return false; S = o; P = S.player; questFix(); fireSync(); return true; } catch (e) { return false; } }
+function loadState(o) { try { if (typeof o === 'string') o = JSON.parse(o); if (!o || o.v !== 3 || !o.player || !o.ents) return false; S = o; P = S.player;
+  for (const d of NPCS) if (!S.ents.some(e => e.def === d.id)) S.ents.push(mkNpc(d));   // 後來加的人（岔口黑攤的攤主），舊存檔沒有就補上
+  for (const id in SHOPS) if (!S.shops[id]) S.shops[id] = SHOPS[id].stock.map(([i, n]) => ({ id: i, n }));
+  questFix(); fireSync(); return true; } catch (e) { return false; } }
 
 /* ---------- 背包 ---------- */
 function addItem(id, n, st) { if (id === 'gold') { P.gold += n; return; } const f = P.inv.find(i => i.id === id && !!i.st === !!st); if (f) f.n += n; else P.inv.push(st ? { id, n, st: 1 } : { id, n }); }
@@ -58,6 +61,7 @@ function removeItem(idx, n) { const it = P.inv[idx]; if (!it) return; it.n -= n;
 function takeItems(id, n) { for (const pass of [0, 1]) for (let i = P.inv.length - 1; i >= 0 && n > 0; i--) { const it = P.inv[i]; if (it.id !== id || !!it.st !== !!pass) continue; const t = Math.min(n, it.n); n -= t; removeItem(i, t); } }
 function useItem(idx) {
   const it = P.inv[idx]; if (!it) return; const I = ITEMS[it.id];
+  if (it.id === 'road_pack') return openPack(idx);   // 打開無主包袱（stall.js）
   if (I.fu) return useFu(idx);   // 定魄符、護身符（combat.js）
   if (I.slot) { if (eqCount(it.id) >= countItem(it.id)) unequip(EQ_SLOTS.find(s => P.eq[s] === it.id)); else equip(it.id); UI.refresh(); return; }
   if (!(I.sat || I.heal || I.fat || I.buff)) return log(`${I.n}現在用不上。`);
@@ -335,6 +339,7 @@ function interactObj(x, y) {
     case O.WELL: P.sat = Math.min(100, P.sat + 2); log('你喝了一口清涼的井水。'); return endTurn();
     case O.SIGN: return UI.info('路牌', SIGNS[k] || '字跡已經模糊了。');
     case O.TRACK: return trackPrompt(x, y);
+    case O.BSTALL: case O.BSTALL_R: return stallBump();   // 岔口黑攤：撞攤子＝找攤主（stall.js）
     case O.TOMB: return UI.info('墓碑', EPITAPHS[(h2(x, y, 3) * EPITAPHS.length) | 0]);
     case O.BERRY: if (!harvestAt(k)) log('野莓已經被採光了。'); else endTurn(); return;
     case O.WIN_H: case O.WIN_S: return log('你貼著窗戶往裡看。' + (isNight() ? '屋裡透出暖黃的光。' : ''));

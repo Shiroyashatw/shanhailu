@@ -14,6 +14,7 @@ const bar = (f, c) => `<i class="pb"><b style="width:${clamp(f * 100, 0, 100)}%$
 function itemActs(it) {
   const I = ITEMS[it.id], a = [];
   if (I.slot && slotFor(it.id)) a.push(eqCount(it.id) >= countItem(it.id) ? ['uneq', '卸下'] : ['equip', '裝備']);
+  if (it.id === 'road_pack') a.push(['use', '打開']);
   if (I.t === 'food') a.push(['use', '吃']); else if (I.t === 'potion' || I.t === 'drug') a.push(['use', '服用']); else if (I.fu) a.push(['use', '使用']);
   if (barable(it.id)) a.push(['bar', onBar(it.id) ? '從技能欄取下' : '放上技能欄']);   // combat.js
   if (I.t !== 'quest') a.push(['drop', '丟下']);

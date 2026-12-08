@@ -19,7 +19,7 @@ const { chromium } = require('playwright');
     }
     ok(ITEMS.pot_hp.heal === 30 && ITEMS.bread.sat === 20 && ITEMS.saber.dmg[0] === 7, '轉換數值不對');
     // 店：舊版建築代號、貨表非空、貨都查得到
-    for (const id of ['hy_market', 'hy_apoth', 'hy_smith', 'hy_leather', 'hy_inn', 'fence']) {
+    for (const id of ['hy_market', 'hy_apoth', 'hy_smith', 'hy_leather', 'hy_inn', 'heitan_0']) {
       ok(SHOPS[id] && SHOPS[id].stock.length, '店空 ' + id);
       for (const [i, n] of SHOPS[id].stock) ok(ITEMS[i] && n > 0, `${id} 貨不明 ${i}`);
     }
@@ -40,7 +40,7 @@ const { chromium } = require('playwright');
     const html = panelEl.innerHTML;
     ok(html.includes('銀兩') && !html.includes('金幣'), '面板仍寫金幣');
     ok(panelEl.querySelectorAll('img').length >= st.length, '面板缺圖');
-    return { items: Object.keys(ITEMS).length, shops: Object.fromEntries(['hy_market', 'hy_apoth', 'hy_smith', 'hy_leather', 'hy_inn', 'fence'].map(k => [k, SHOPS[k].stock.length])), trade: { shop: DEF[e.def].shop, id, price, sell: sp }, fail };
+    return { items: Object.keys(ITEMS).length, shops: Object.fromEntries(['hy_market', 'hy_apoth', 'hy_smith', 'hy_leather', 'hy_inn', 'heitan_0'].map(k => [k, SHOPS[k].stock.length])), trade: { shop: DEF[e.def].shop, id, price, sell: sp }, fail };
   });
   if (process.argv[2]) await p.screenshot({ path: process.argv[2] });
   console.log(JSON.stringify(r));

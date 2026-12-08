@@ -3,7 +3,7 @@
    算式照舊版 js/game.js 的 priceBonus、buyPrice、buysBase、sellPrice、resaleCap、isOpen、nextOpen、innCost。 */
 
 // shortcut: 店家每天的本錢是第二版自訂的數（舊版店沒有銀兩上限），清晨補回這個數；要調就改這張表
-const SHOP_CASH = { hy_market: 400, hy_apoth: 200, hy_smith: 300, hy_leather: 150, hy_inn: 60, fence: 300 };
+const SHOP_CASH = { hy_market: 400, hy_apoth: 200, hy_smith: 300, hy_leather: 150, hy_inn: 60, heitan_0: 300 };   // 黑攤：舊版沒有本錢上限，第二版照店家的做法給 300 兩（本地貨另有每日 60 兩，見 stall.js）
 const INN = { rest: 8, soup: 3 };   // 舊版 innCost：歇一夜 8 兩、熱湯 3 兩
 
 const shopOf = (e) => (e && e.k === 'npc' ? DEF[e.def].shop : null);
@@ -23,14 +23,16 @@ function buyPrice(e, id) { return Math.max(1, Math.round(listPrice(shopOf(e), id
 function buysMult(sh, it) {
   const sp = SHOPS[sh], b = sp.buys, t = ITEMS[it.id].t;
   if (!b || t === 'quest' || t === 'gold' || (it.st && !sp.fence)) return 0;
+  if (sp.fence) return stallBuys(it);   // 黑攤只收贓物、本地貨與兩樣藥（stall.js）
   if (b === 'all') return 1;
   if (SHL_DATA.BASES[it.id]) return b.includes('eq') ? 1 : 0;
   return b.includes(SHL_DATA.ITEM_CLASS[it.id]) ? 1.15 : 0;
 }
-// 賣價：行情 × 議價 × 收購倍率；裝備六成；收贓打七折（第二版原規則）。店裡自己也賣的貨，收價不超過買價的八成（舊版 resaleCap）
+// 賣價：行情 × 議價 × 收購倍率；裝備六成；黑攤照渡陰關行情（SHOPS.prices）。店裡自己也賣的貨，收價不超過買價的八成（舊版 resaleCap）
 function sellPrice(e, it) {
   const sh = shopOf(e), m = buysMult(sh, it); if (!m) return 0;
-  let v = Math.floor(ITEMS[it.id].v * (SHL_DATA.BASES[it.id] ? 0.6 : 1) * priceBonus() * m * (it.st ? 0.7 : 1));
+  const eq = SHL_DATA.BASES[it.id], pr = SHOPS[sh].prices, v0 = (!eq && pr && pr[it.id]) || ITEMS[it.id].v;
+  let v = Math.floor(v0 * (eq ? 0.6 : 1) * priceBonus() * m);
   if (listPrice(sh, it.id) !== null) v = Math.min(v, Math.floor(buyPrice(e, it.id) * 0.8));
   return Math.max(1, v);
 }
@@ -69,9 +71,9 @@ function sell(e, idx, n) {
   // 舊版 black.js beforeSell：灰窯鎮的店拒收贓物，四分之一的機會有人去報官（持贓）
   if (!p && it.st && !SHOPS[sh].fence && rnd() < INFORMER) { log(HS.informer, 'bad'); crime('stolen', { value: ITEMS[it.id].v, seenBy: [e], sure: 1 }); }   // sure：已經擲過報官，店主照常做生意
   if (!p) return it.st && !SHOPS[sh].fence ? `${DEF[e.def].n}：「這東西來路不明吧？我不收。」` : `${SHOPS[sh].n}不收${ITEMS[it.id].n}。`;
-  const k = Math.min(n || 1, it.n, Math.floor(shopCash(sh) / p));
-  if (k <= 0) return `${DEF[e.def].n}：「櫃上的銀子不夠了，明天再來吧。」`;
-  P.gold += p * k; S.cash[sh] -= p * k; removeItem(idx, k); gainYi(p * k); patron(e); UI.refresh(); return '';
+  const lk = stallLeft(sh, it, p), k = Math.min(n || 1, it.n, Math.floor(shopCash(sh) / p), lk);
+  if (k <= 0) return lk <= 0 ? fill(SHL_DATA.WILD.STR.capFull, { name: DEF[e.def].n }) : `${DEF[e.def].n}：「櫃上的銀子不夠了，明天再來吧。」`;
+  P.gold += p * k; S.cash[sh] -= p * k; stallSold(sh, it, k, p); removeItem(idx, k); gainYi(p * k); patron(e); UI.refresh(); return '';
 }
 
 /* ---------- 客棧（舊版沒有客棧貨表，只有服務） ---------- */

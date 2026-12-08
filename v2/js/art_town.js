@@ -152,5 +152,6 @@ function buildTownSprites() {
   });
   // 冬天:室外的幾樣上緣積雪(窯是熱的,不積)
   buildBeastSprites();   // 獸跡、破棚（art_beast.js）
+  buildStallSprites();   // 岔口黑攤、鋪蓋（stall.js）
   if (SEASON === 3) for (const id of [O.COAL, O.CART, O.MINE, O.CLIFF, O.PALISADE, O.DEADTREE, O.BANNER, O.MSTALL]) for (const fs of OBJSPR[id].v) for (const c of fs) snowCap(c, id);
 }

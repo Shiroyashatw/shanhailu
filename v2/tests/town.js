@@ -27,7 +27,7 @@ const assert = require('assert');
     const inn = BLD[BIDX.hy_inn], door = inn.doors[0];
     out.start = { pos: START_POS, nearInnDoor: Math.abs(START_POS[0] - door[0]) + Math.abs(START_POS[1] - door[1]), outside: ZN[K(START_POS[0], START_POS[1])] < 0, place: regionName(P.x, P.y) };
     // 鎮民:人數、名字、每人有床或是站崗
-    out.count = NPCS.length;
+    out.count = NPCS.filter(d => inTown(d.pos[0], d.pos[1])).length;   // 岔口黑攤的攤主（V2-O）住鎮外，不算鎮民
     out.names = NPCS.map(d => d.n);
     out.noBed = NPCS.filter(d => !d.bed && !(d.guard && d.sched.length === 1)).map(d => d.id);
     out.noLines = NPCS.filter(d => !d.lines || !d.lines.length || d.lines.some(l => !l || l.includes('{'))).map(d => d.id);
@@ -38,7 +38,7 @@ const assert = require('assert');
     // 模擬到第二天中午:有店的人站在自己店裡
     const run = (t) => { P._away = 1; while (S.t < t) { S.t += 2; for (const e of S.ents) if (!e.dead) npcTurn(e); if (S.t % 1440 === 360) dawn(); } P._away = 0; };
     run(1440 + 12 * 60);
-    out.shopNoon = NPCS.filter(d => d.shop).map(d => { const e = S.ents.find(x => x.def === d.id); return d.id + (ZN[K(e.x, e.y)] === BIDX[d.shop] ? ':ok' : ':在' + regionName(e.x, e.y)); });
+    out.shopNoon = NPCS.filter(d => d.shop && BIDX[d.shop] !== undefined).map(d => { const e = S.ents.find(x => x.def === d.id); return d.id + (ZN[K(e.x, e.y)] === BIDX[d.shop] ? ':ok' : ':在' + regionName(e.x, e.y)); });
     // 凌晨三點多數人在床上
     run(2 * 1440 + 3 * 60);
     const inBed = S.ents.filter(e => e.k === 'npc' && e.st === 's' && OB[K(e.x, e.y)] === O.BED);

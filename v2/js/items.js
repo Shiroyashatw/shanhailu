@@ -50,4 +50,6 @@ for (const id of ['hy_market', 'hy_apoth', 'hy_smith', 'hy_leather', 'hy_inn']) 
   SHOPS[id] = { n: B.name, buys: B.buys, stock: (B.stock || []).map(r => [r[0], SHL_DATA.BASES[r[0]] ? 1 : typeof r[2] === 'number' ? r[2] : 5, r[1]]) };
 }
 SHOPS.hy_inn.stock.push(['wood', 10, SHL_DATA.CAMP.INN_WOOD]); // 舊版客棧賣柴（1 兩一根），不在 stock 表裡
-SHOPS.fence = { n: '黑市', buys: 'all', fence: 1, stock: [['pick', 6], ['shadow', 3], ['offblade', 1], ['pot_hp', 2]].map(([i, n]) => [i, n, Math.ceil(ITEMS[i].v * 1.5)]) };
+// 野徑岔口的黑攤（V2-O，規則在 stall.js）：舊版 black_data.js YJ-03 的 stock 是空的，架上只有 wild_data.js 熟面多賣的那一樣（提神湯藥 11 兩 ×2）；
+// 收價照渡陰關行情（舊版 black.js：黑攤的貨銷往渡陰關）。麻布袋（hand_data.js 上架 3 個）第二版沒有這樣物品，不上架
+SHOPS.heitan_0 = { n: '岔口黑攤', buys: 'all', fence: 1, prices: SHL_DATA.PRICES.duyin, stock: [['pot_ft', 2, 11]] };
