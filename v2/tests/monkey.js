@@ -85,7 +85,7 @@ function pageMonkey() {
     p.on('console', m => { if (m.type() === 'error') nodeErrs.push('CONSOLE ' + m.text()); });
     await p.goto(url); await p.waitForFunction(() => typeof S !== 'undefined' && S && P);
     if (seed === SEEDS[0]) {   // 物件編號：不重複、都放得進 Uint8Array 的 OB
-      const bad = await p.evaluate(() => { const v = Object.values(O), seen = new Set(), out = []; for (const [k, n] of Object.entries(O)) { if (!(Number.isInteger(n) && n >= 0 && n < 256)) out.push(`${k}=${n} 超出 0–255`); if (seen.has(n)) out.push(`${k}=${n} 重複`); seen.add(n); } return v.length ? out : ['O 是空的']; });
+      const bad = await p.evaluate(() => { const v = Object.values(O), seen = new Set(), out = []; for (const [k, n] of Object.entries(O)) { if (!(Number.isInteger(n) && n >= 0 && n < 65536)) out.push(`${k}=${n} 超出 0–65535`); if (seen.has(n)) out.push(`${k}=${n} 重複`); seen.add(n); } return v.length ? out : ['O 是空的']; });
       if (bad.length) { console.log('FAIL 物件編號：' + bad.join('、')); fails.push('O'); }
     }
     const setup = async () => { await p.evaluate(pageMonkey); await p.evaluate(() => { closePanel(); }); };

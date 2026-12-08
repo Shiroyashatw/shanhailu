@@ -49,7 +49,7 @@ const EVID_KEY = K(89, 9);
 const JAIL_POS = [79, 10], TEMPLE_POS = [66, 23], ROOM_POS = [95, 11], ROOM_BED = [94, 9], START_POS = [100, 20];
 
 function buildWorld() {
-  GR = new Uint8Array(MW * MH); OB = new Uint8Array(MW * MH); ROAD = new Uint8Array(MW * MH); ZN = new Int8Array(MW * MH).fill(-1); BIN = new Int8Array(MW * MH).fill(-1);
+  GR = new Uint8Array(MW * MH); OB = new Uint16Array(MW * MH); ROAD = new Uint8Array(MW * MH); ZN = new Int8Array(MW * MH).fill(-1); BIN = new Int8Array(MW * MH).fill(-1);
   const put = (x, y, o) => { OB[K(x, y)] = o; };
   const wide = (x, y, o) => { put(x, y, o); put(x + 1, y, O.WIDE); };
   const gset = (x, y, g) => { GR[K(x, y)] = g; };

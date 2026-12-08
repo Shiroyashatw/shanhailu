@@ -66,7 +66,7 @@ const SHOT = '/tmp/v2ua'; fs.mkdirSync(SHOT, { recursive: true });
   await key('Escape'); ok(await ev(() => !HEAD), 'Esc 沒收起頭上按鈕');
 
   // 一般人：數字鍵 1＝交談（對話泡泡）；走開就收
-  const d2 = await ev(() => { const e = T.who('stall_veg') || S.ents.find(x => x.k === 'npc' && !DEF[x.def].shop && !DEF[x.def].guard && !isKid(x)); e.st = 'n'; e.talkDay = 0; window.T.e = e; return T.next(e.x, e.y, [1, 0]); });
+  const d2 = await ev(() => { const e = T.who('stall_veg') || S.ents.find(x => x.k === 'npc' && NPCS.some(d => d.id === x.def) && !DEF[x.def].shop && !DEF[x.def].guard && !isKid(x)); e.st = 'n'; e.talkDay = 0; window.T.e = e; return T.next(e.x, e.y, [1, 0]); });
   await key(DK[d2.join(',')]);
   const line0 = await ev(() => HEAD && HEAD.line);
   await shot('1a_head_folk');

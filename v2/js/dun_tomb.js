@@ -38,7 +38,7 @@ const slotKind = (rm) => rm.d.slot;
 const slotVar = (kind) => ({ niche: 0, pit: 2, main: 4 })[kind] + (tombSt().slots[kind] && tombSt().slots[kind].length ? 0 : 1);
 function tombBuild(f) {
   const t = tombSt(), F = tombLayout(f), N = MW * MH, hs = (x, y, s) => h2(x, y, t.s + f * 31 + s);
-  GR = new Uint8Array(N).fill(G.DROCK); OB = new Uint8Array(N).fill(O.DWALL); ZN = new Int8Array(N).fill(-1); BIN = new Int8Array(N).fill(-1); ROAD = new Uint8Array(N);
+  GR = new Uint8Array(N).fill(G.DROCK); OB = new Uint16Array(N).fill(O.DWALL); ZN = new Int8Array(N).fill(-1); BIN = new Int8Array(N).fill(-1); ROAD = new Uint8Array(N);
   LIGHTS.length = 0;
   const dig = (x, y, room) => { const k = K(x, y); if (OB[k] === 0 && GR[k] === G.KBRICK) return; OB[k] = 0; GR[k] = room ? G.KBRICK : G.ASH; };
   for (let c = 0; c < F.w * F.h; c++) {
