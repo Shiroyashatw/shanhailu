@@ -420,9 +420,38 @@
 | 採集 | `game.js` `gather`、`gatherYield`、`gatherGrade`、`gatherFat`、`track`、`gatherWood`、`nodeState`；`craft_data.js` `GATHER_GRADE` 與時令點 |
 | 季節與天候係數 | `season_data.js` `D.SEASON`；`data.js` `TIME`、`WX`、`SURVIVAL_STAGES`；`season.js` `yieldAdd`、`ambushMul` |
 
+## 第 4 批（三項同時做）
+
+**改法原則**同前：算式、數值、文字照舊版資料；舊版用「選單與機率」表示的東西，改成地圖上真的有人、有物、有位置。
+
+### 共用接口與分工
+
+| 東西 | 誰提供、誰用 |
+|---|---|
+| `KILL_HOOKS`、`DEED_HOOKS`、`PRICE_MULTS`、`spawnFoe` | 已有；N 用 `KILL_HOOKS` 算擊殺委託 |
+| 地圖物件代號 | O 用 88–91、P 用 92–97（60–79 採集點、86–87 獸跡與破棚已用） |
+| `P.cold`、`clime.js` 的寒意 | P 加「營火旁、鋪蓋」的緩解；不改 M 的算式本體 |
+
+| 工項 | 內容 | 新檔 |
+|---|---|---|
+| V2-N 委託榜 | 鎮衙門口的榜：固定懸賞（`BOUNTIES` 裡灰窯鎮的；開局不自動接）與每日生成（`QUEST_GEN`：每鎮補到 3 張，收集、討伐、送貨）；接、交、期限、押金、賞金倍率（議價 25、地方好感）；榜的面板與左上「進行中的委託」；交付對象是鎮衙書吏或榜本身，照舊版 | `js/quest.js`、`js/panel_quest.js`、`tests/quest.js` |
+| V2-O 岔口黑攤 | 野徑岔口多一個黑攤與攤主：收贓（舊版渠道倍率 0.50）、賣貨（舊版 `wild_data.js` 岔口分店的貨與價）、營業時段、交情；攤與攤主的畫；賣贓成交的善惡（舊版 `fence_sell`）；路邊包袱可以打開（`wild_data.js` 的包袱內容表） | `js/stall.js`、`tests/stall.js` |
+| V2-P 露宿與營火 | 鎮外生火（柴、濕柴、生火耗時、雨雪天）、營火物件（光、暖、會燒完）、露宿（睡多久、回復、鋪蓋）、夜警遇險（舊版 `campRisk`，冒出真的野獸）、營火旁寒意緩解；「休息」鍵在鎮外改成露宿選單 | `js/camp.js`、`tests/camp.js` |
+
+- 只有一個鎮，送貨委託的目的地若在別鎮就不生成，回報比例。
+- 地城（亂葬古窯）要先有「換地圖」的底層，留到第 5 批單獨做。
+
+### 附：舊版規則位置
+
+| 規則 | 舊版位置 |
+|---|---|
+| 委託 | `data.js` `BOUNTIES`（447 行）、`QUEST_GEN`（455 行）；`game.js` `genQuests`、`questReward`、交付與期限；`wild_data.js` 的 `N.wq`（本地委託，這一批不做） |
+| 黑攤與收贓 | `black.js`、`black_data.js`（渠道倍率、黑攤）；`wild_shop.js`、`wild_data.js` 的 `LOCS.chakou`（分店貨表）與包袱內容表（約 75 行）；`law_data.js` 的 `fence_sell` |
+| 露宿與營火 | `data.js` `CAMP`（832 行）、`CAMP_STR`、`WX.CAMP`（626 行）；`game.js` `campRisk`、`campFields`、`lightFire`、`campHours`、`campSleep`、`camp`、`localBeast` |
+
 ## 之後（依序，內容到時再細寫）
 
 | 工項 | 內容 |
 |---|---|
-| 第 4 批 | 委託榜（`BOUNTIES`、`QUEST_GEN`）、亂葬古窯（小型地城，舊版赤石廢礦不是地城）、露宿與營火 |
-| 第 5 批 | 術與氣、主動技能、行會身分、節慶與冬季的生老病死 |
+| 第 5 批 | 換地圖的底層與亂葬古窯（小型地城，舊版赤石廢礦不是地城） |
+| 第 6 批 | 術與氣、主動技能、行會身分、打造與煉藥、節慶與冬季的生老病死 |
