@@ -13,6 +13,8 @@ const ICONS = {
   herb: [['...g....', '..gGg.w.', '.gGg.gw.', '..g.gGg.', '...gGg..', '...g....', '...g....', '........'], { g: '#3f8a4a', G: '#7fc97a', w: '#f4f0e6' }],
   wheat: [['..y.y...', '.y.y.y..', '..y.y...', '.y.y.y..', '..ygy...', '...g....', '...g....', '...g....'], { y: '#e3b84a', g: '#8fa04a' }],
   hide: [['........', 'oo....oo', 'obbbbbbo', '.obBBbo.', '.obBBbo.', 'obbbbbbo', 'oo.oo.oo', '........'], { b: '#b98552', B: '#8a5c34' }],
+  star: [['bbbbbbbb', 'bbbyybbb', 'bbbyybbb', 'byyyyyyb', 'bbyyyybb', 'bbyyyybb', 'byybbyyb', 'bbbbbbbb'], { b: '#2f4f8f', y: '#f6dc6a' }],
+  flame: [['...r....', '..rr....', '..ror.r.', '.rooorr.', '.royyor.', '.royyor.', '..ryyr..', '...rr...'], { r: '#d8433b', o: '#f08a2e', y: '#f6dc6a' }],
   parcel: [['........', '.oooooo.', 'obbrrbbo', 'obbrrbbo', 'orrrrrro', 'obbrrbbo', 'obbrrbbo', '.oooooo.'], { b: '#c99562', r: '#d8433b' }]
 };
 const ICONC = new Map(), ICON16 = new Map();

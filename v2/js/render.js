@@ -88,6 +88,7 @@ function rpos(e, now) {
 }
 const wallish = (o) => o === O.WALL_H || o === O.WALL_S || o === O.WALL_T || o === O.DOOR || o === O.WIN_H || o === O.WIN_S;
 function variantOf(o, x, y, k) {
+  if (k in OVAR) return OVAR[k];
   const h = h2(x, y, 21);
   switch (o) {
     case O.TREE: return (inTown(x, y) ? [0, 2, 0, 1, 0] : [1, 3, 1, 4, 3])[(h * 5) | 0];
@@ -204,7 +205,7 @@ function nightLife(now, hh, na, wx) {
   }
 }
 function draw(now) {
-  const se = TM.seasonOf(S.t); if (se !== GSEASON) { setSeason(se); buildObjSprites(); renderGround(); buildMini(); }   // 換季才重畫
+  const se = TM.seasonOf(S.t); if (se !== GSEASON) { setSeason(se); buildObjSprites(); buildTownSprites(); renderGround(); buildMini(); }   // 換季才重畫
   const wx = wxNow();
   const fr = ((now / 500) | 0) % 2, pp = rpos(P, now), mw = MW * 16, mh = MH * 16, hh = (S.t % 1440) / 60, na = nightAlpha();
   camx = VW >= mw ? -((VW - mw) >> 1) : clamp(Math.round(pp[0] * 16 + 8 - VW / 2), 0, mw - VW);

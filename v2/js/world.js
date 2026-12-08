@@ -108,7 +108,7 @@ function buildWorld() {
   rect(63, 9, 69, 9, (x, y) => put(x, y, O.SHELF)); rect(64, 12, 68, 12, (x, y) => put(x, y, O.COUNTER));
   cont(71, 9, O.CHEST, 2, Z.hy_market); put(72, 9, O.BED); put(63, 15, O.CRATE); put(64, 15, O.CRATE); put(72, 15, O.BARREL); put(72, 13, O.SHELF);
   put(62, 17, O.CRATE); put(63, 18, O.CRATE); put(73, 18, O.BARREL);
-  put(70, 17, O.SIGN); SIGNS[K(70, 17)] = '天星商會的旗子。藍底,繡著一顆金星。';   // shortcut: 旗子沒有物件,先用路牌頂著
+  put(70, 17, O.BANNER);
   // 鎮衙:差役的桌、牢房、證物箱;門外委託榜
   put(81, 19, O.BOARD);
   put(78, 9, O.BED);   // 牢房的草床
@@ -121,7 +121,7 @@ function buildWorld() {
   rect(102, 16, 105, 16, (x, y) => put(x, y, O.COUNTER)); put(94, 14, O.FURNACE); put(105, 17, O.BARREL); put(105, 18, O.BARREL); put(105, 14, O.SHELF);
   put(96, 17, O.TABLE); put(95, 17, O.CHAIR); put(97, 17, O.CHAIR); put(99, 17, O.TABLE); put(100, 17, O.CHAIR); put(94, 18, O.CANDLE);
   // 窯神廟:神案、燭、長凳
-  put(66, 20, O.ALTAR); put(65, 20, O.CANDLE); put(67, 20, O.CANDLE); put(63, 20, O.STATUE); put(69, 20, O.STATUE);
+  put(66, 20, O.ALTAR); put(65, 20, O.CANDLE); put(67, 20, O.CANDLE); put(63, 20, O.KILNGOD); put(69, 20, O.KILNGOD);
   rect(66, 21, 66, 26, (x, y) => gset(x, y, G.CARPET));
   for (const x of [63, 64, 68, 69]) { put(x, 23, O.BENCH); put(x, 25, O.BENCH); }
   cont(69, 21, O.CHEST, 1, Z.hy_shrine, { holy: 1 }); put(63, 26, O.BED);
@@ -133,7 +133,7 @@ function buildWorld() {
   put(71, 32, O.BED); cont(70, 32, O.CABINET, 0, Z.hy_apoth); put(63, 37, O.POT); put(71, 37, O.POT); put(69, 36, O.TABLE);
   rect(69, 40, 72, 42, (x, y) => { gset(x, y, G.FIELD); ZN[K(x, y)] = Z.hy_apoth; if (y !== 41) put(x, y, O.HERB); });
   // 皮匠鋪:皮架、桶
-  put(75, 33, O.RACK); put(76, 33, O.RACK); put(79, 33, O.BARREL); put(79, 34, O.BARREL); put(77, 35, O.TABLE); put(75, 37, O.BED); cont(79, 37, O.CHEST, 2, Z.hy_leather);
+  put(75, 33, O.HIDERACK); put(76, 33, O.HIDERACK); put(79, 33, O.VAT); put(79, 34, O.VAT); put(77, 35, O.TABLE); put(75, 37, O.BED); cont(79, 37, O.CHEST, 2, Z.hy_leather);
   // 棚戶:每間四張床
   for (const b of BLD) if (b.id.startsWith('hut')) { for (const dx of [1, 2, 4, 5]) put(b.x + dx, b.y + 1, O.BED); put(b.x + 5, b.y + 3, O.POT); cont(b.x + 1, b.y + 3, O.CABINET, 0, BIDX[b.id]); }
   rect(103, 31, 106, 41, (x, y) => { if (y === 34 || y === 38) put(x, y, O.FENCE); });   // 棚戶後的雞圈
@@ -141,7 +141,7 @@ function buildWorld() {
   put(103, 33, O.CRATE); put(106, 40, O.COAL); put(102, 42, O.CART);
   // 廣場:水井、早市小攤(菜、魚、肉)、長凳、告示牌
   put(GATE_X, 24, O.WELL);
-  for (const x of [78, 80, 87, 89]) put(x, 21, O.STALL);
+  [78, 80, 87, 89].forEach((x, i) => { put(x, 21, O.MSTALL); OVAR[K(x, 21)] = i % 3; });   // 菜、魚、肉、菜
   put(77, 27, O.BENCH); put(90, 27, O.BENCH); put(79, 27, O.BENCH);
   put(86, 25, O.SIGN); SIGNS[K(86, 25)] = `「${TOWN_NAME}」\n北:鎮衙、窯場　西北:天星分號　東北:老窯客棧\n西:窯神廟　東:石記鐵鋪　西南:回春藥鋪　南:皮匠鋪、南門`;
   put(82, 21, O.SIGN); SIGNS[K(82, 21)] = '告示:\n入夜鎖門。窯火之事,由各窯自理。\n鎮外野徑天黑後勿行。\n—— 鎮衙';

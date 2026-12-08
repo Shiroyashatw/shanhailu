@@ -239,7 +239,7 @@ function drawWall(g, type, sx, sy, tx, ty, southWall, win) {
   }
   R(g, 'rgba(20,16,30,.28)', sx, sy + 15, 16, 1);
 }
-const BSIGN = { hy_market: 'parcel', hy_smith: 'sword', hy_inn: 'ale', hy_apoth: 'potion', hy_board: 'halberd', hy_leather: 'hide' };
+const BSIGN = { hy_market: 'star', hy_smith: 'sword', hy_inn: 'ale', hy_apoth: 'potion', hy_board: 'halberd', hy_leather: 'hide', hy_shrine: 'flame' };
 function drawDoor(g, sx, sy, open, tx, ty, wall, locked, sign) {
   wallTop(g, WALLPAL[wall] || WALLPAL[O.WALL_H], sx, sy, tx, ty, 8);
   if (sign) { R(g, OUT, sx + 1, sy - 12, 14, 12); R(g, '#ecdfc0', sx + 2, sy - 11, 12, 10); R(g, '#cdbb93', sx + 2, sy - 2, 12, 1); PX(g, ICONS[sign][0], Object.assign({ o: OUT }, ICONS[sign][1]), sx + 4, sy - 10); }
@@ -364,7 +364,11 @@ function buildObjSprites() {
     R(g, OUT, 0, 0, 16, 28); R(g, '#7f7c8b', 1, 1, 14, 26); R(g, '#9d9aa8', 1, 1, 14, 2); for (let r = 0; r < 6; r++) { R(g, '#66647a', 1, 4 + r * 4, 14, 1); R(g, '#66647a', r % 2 ? 4 : 9, 1 + r * 4, 1, 3); }
     R(g, '#4f4d5c', 5, 0, 6, 3); R(g, OUT, 3, 14, 10, 12); R(g, '#3a1c14', 4, 15, 8, 10); flame(g, 5, 25, f, true); flame(g, 8, 25, 1 - f, false); R(g, '#553419', 4, 24, 8, 2);
   });
-  defObj(O.ALTAR, 16, 24, 1, 2, (g, v, f) => { shadow(g, 0, 21, 16); R(g, OUT, 0, 7, 16, 16); R(g, '#e6e3ee', 1, 8, 14, 14); R(g, '#c9c6d4', 1, 18, 14, 4); R(g, '#d9b45a', 4, 8, 8, 12); R(g, '#f6dc6a', 4, 8, 8, 1); R(g, '#a23b3b', 6, 11, 4, 4); R(g, '#f1ead8', 2, 3, 2, 5); R(g, '#f1ead8', 12, 3, 2, 5); flame(g, 2, 3, f, false); flame(g, 12, 3, 1 - f, false); R(g, '#d9b45a', 7, 1, 2, 7); R(g, '#d9b45a', 5, 3, 6, 2); });
+  // 香案:朱漆案桌、銅香爐、三炷香
+  defObj(O.ALTAR, 16, 24, 1, 2, (g, v, f) => { shadow(g, 0, 21, 16); R(g, OUT, 0, 10, 16, 13); R(g, '#7a2e2a', 1, 11, 14, 3); R(g, '#a8483c', 1, 11, 14, 1); R(g, '#8f3a30', 1, 14, 14, 8); R(g, '#6e2c26', 1, 20, 14, 2); R(g, '#d9b45a', 1, 14, 14, 1); R(g, '#f6dc6a', 6, 16, 4, 4); R(g, '#8f3a30', 7, 17, 2, 2);
+    R(g, OUT, 4, 5, 8, 6); R(g, '#a8823f', 5, 6, 6, 4); R(g, '#d9b45a', 5, 6, 6, 1); R(g, '#7a5c2a', 5, 9, 6, 1); R(g, '#cfc8b8', 6, 5, 4, 1);
+    for (const [x, y] of [[6, 2], [8, 1], [10, 2]]) { R(g, '#6b4424', x, y, 1, 5 - y + 0); R(g, (x + f) % 4 < 2 ? '#f6682e' : '#fff1b0', x, y, 1, 1); }
+    R(g, 'rgba(225,225,235,.5)', f ? 7 : 9, 0, 1, 1); });
   defObj(O.STATUE, 16, 30, 1, 1, (g) => { shadow(g, 1, 27, 14); R(g, OUT, 1, 20, 14, 9); R(g, '#8a8896', 2, 21, 12, 7); R(g, '#b5b3c0', 2, 21, 12, 2); R(g, OUT, 4, 1, 8, 20); R(g, '#a5a4b0', 5, 2, 6, 6); R(g, '#c3c2cc', 5, 2, 2, 6); R(g, '#a5a4b0', 4, 8, 8, 12); R(g, '#c3c2cc', 4, 8, 2, 12); R(g, '#8a8896', 10, 8, 2, 12); R(g, '#d9b45a', 12, 9, 2, 3); R(g, OUT, 12, 12, 2, 1); });
   defObj(O.SIGN, 16, 20, 1, 1, (g) => { shadow(g, 4, 17, 8); R(g, '#6b4424', 7, 8, 2, 11); R(g, OUT, 1, 1, 14, 9); R(g, '#c99562', 2, 2, 12, 7); R(g, '#8f6240', 4, 4, 8, 1); R(g, '#8f6240', 4, 6, 6, 1); });
   defObj(O.LAMP, 16, 32, 1, 2, (g, v, f) => { shadow(g, 4, 29, 8); R(g, '#3a3a48', 7, 10, 2, 21); R(g, '#55556a', 7, 10, 1, 21); R(g, '#3a3a48', 5, 29, 6, 2); R(g, OUT, 4, 1, 8, 10); R(g, '#3a3a48', 5, 1, 6, 2); R(g, f ? '#ffd76a' : '#f6c24a', 5, 3, 6, 6); R(g, '#fff1b0', 7, 4, 2, 4); R(g, '#3a3a48', 5, 9, 6, 1); });

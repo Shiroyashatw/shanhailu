@@ -1,7 +1,8 @@
 'use strict';
 /* 灰窯原一帶的專屬物件:窯、煤堆、礦車、骨堆、礦口、赤岩、木柵、枯樹(V2-G)
  * 列舉、定義與貼圖都放這一檔;寬兩格的(窯、礦口)右邊那格放 O.WIDE 擋路 */
-Object.assign(O, { KILN: 46, COAL: 47, CART: 48, BONES: 49, MINE: 50, CLIFF: 51, PALISADE: 52, DEADTREE: 53, WIDE: 54 });
+Object.assign(O, { KILN: 46, COAL: 47, CART: 48, BONES: 49, MINE: 50, CLIFF: 51, PALISADE: 52, DEADTREE: 53, WIDE: 54, BANNER: 55, HIDERACK: 56, VAT: 57, KILNGOD: 58, MSTALL: 59 });
+const OVAR = {};   // 指定某一格物件用第幾種樣子(鍵是格子代號);沒指定的照雜湊
 ODEF[O.KILN] = { n: '窯', b: true, s: true, l: 3.4, t: '窯口的火日夜不熄,煤灰就是從這裡落到每一片屋瓦上。' };
 ODEF[O.COAL] = { n: '煤堆', b: true, s: false, l: 0, t: '一堆等著進窯的煤。' };
 ODEF[O.CART] = { n: '礦車', b: true, s: false, l: 0, t: '輪軸鏽了,推起來吱嘎作響。' };
@@ -10,6 +11,11 @@ ODEF[O.MINE] = { n: '礦口', b: true, s: true, l: 0, t: '赤石廢礦的礦口,
 ODEF[O.CLIFF] = { n: '赤岩', b: true, s: true, l: 0, t: '' };
 ODEF[O.PALISADE] = { n: '木柵', b: true, s: true, l: 0, t: '' };
 ODEF[O.DEADTREE] = { n: '枯樹', b: true, s: false, l: 0, t: '' };
+ODEF[O.BANNER] = { n: '商會旗', b: true, s: false, l: 0, t: '天星商會的旗子。藍底,繡著一顆金星。' };
+ODEF[O.HIDERACK] = { n: '皮架', b: true, s: false, l: 0, t: '木架上繃著一張刮淨的獸皮,等著風乾。' };
+ODEF[O.VAT] = { n: '鞣皮桶', b: true, s: false, l: 0, t: '桶裡泡著皮子,味道衝得很。' };
+ODEF[O.KILNGOD] = { n: '窯神像', b: true, s: false, l: 0, t: '窯神像。香火燻了多年,臉已經看不清了。' };
+ODEF[O.MSTALL] = { n: '早市攤', b: true, s: false, l: 0, t: '早市的攤子。天一亮就擺出來,過午就收。' };
 ODEF[O.WIDE] = { n: '', b: true, s: true, l: 0, t: '' };
 
 function buildTownSprites() {
@@ -104,4 +110,46 @@ function buildTownSprites() {
     for (const [x, y, dx, n] of br) for (let i = 0; i < n; i++) { R(g, i > n - 3 ? D : T, x + dx * i, y - i, 1, 2); if (i === n - 2) R(g, D, x + dx * i, y - i - 2, 1, 2); }
     R(g, T, 10, 3, 1, 8);
   });
+  // 商會旗:木桿、藍底金星,旗面會飄
+  defObj(O.BANNER, 16, 32, 1, 2, (g, v, f) => {
+    shadow(g, 1, 29, 8); R(g, OUT, 2, 2, 4, 29); R(g, '#8a5c34', 3, 3, 2, 27); R(g, '#b98552', 3, 3, 1, 27); R(g, OUT, 2, 0, 4, 3); R(g, '#d9b45a', 3, 0, 2, 2);
+    for (let x = 0; x < 10; x++) { const dy = f ? (x > 6 ? 1 : x > 2 ? 0 : 0) + (x === 4 || x === 5 ? 1 : 0) : (x > 4 ? 1 : 0); const cut = x === 9 ? 3 : x === 8 ? 1 : 0;
+      R(g, OUT, 6 + x, 3 + dy, 1, 14); R(g, x < 2 ? '#4a6fb5' : '#2f4f8f', 6 + x, 4 + dy, 1, 12); R(g, '#22396b', 6 + x, 13 + dy, 1, 3); R(g, '#5f86cc', 6 + x, 4 + dy, 1, 1);
+      if (cut) { g.clearRect(6 + x, 9 + dy - (cut >> 1), 1, cut); } }
+    const sy = 8 + (f ? 1 : 0); R(g, '#f6dc6a', 10, sy, 1, 5); R(g, '#f6dc6a', 8, sy + 2, 5, 1); R(g, '#f6dc6a', 9, sy + 1, 3, 3); R(g, '#fff1b0', 10, sy + 2, 1, 1);
+  });
+  // 皮架:兩根柱子繃一張皮
+  defObj(O.HIDERACK, 16, 24, 2, 1, (g, v) => {
+    shadow(g, 0, 21, 16); for (const x of [0, 13]) { R(g, OUT, x, 2, 3, 21); R(g, '#7d5231', x + 1, 3, 1, 19); } R(g, OUT, 0, 2, 16, 3); R(g, '#a36f44', 1, 3, 14, 1);
+    const HC = v ? ['#8a8a96', '#6c6c7a', '#a9a9b4'] : ['#c99562', '#a87446', '#dcb07c'];
+    for (let y = 6; y < 20; y++) { const hw = 3.2 + 1.6 * Math.abs(Math.cos(Math.PI * (y - 6) / 13)) + (h2(y, v, 7) - .5) * .6; for (let x = 3; x < 13; x++) { const ex = Math.abs(x - 7.5); if (ex > hw) continue;
+      g.fillStyle = ex > hw - 1 || y === 6 || y === 19 ? HC[1] : x < 7 && y < 12 ? HC[2] : HC[0]; g.fillRect(x, y, 1, 1); } }
+    for (const [x, y] of [[3, 6], [12, 6], [3, 19], [12, 19]]) R(g, '#e8dcc0', x, y, 1, 1);
+  });
+  // 鞣皮桶:矮木桶,泡著皮子
+  defObj(O.VAT, 16, 15, 1, 1, (g) => {
+    shadow(g, 1, 12, 14); R(g, OUT, 1, 3, 14, 11); R(g, OUT, 2, 2, 12, 1); R(g, '#a36f44', 2, 6, 12, 7); R(g, '#c18d5e', 2, 6, 2, 7); R(g, '#7d5231', 11, 6, 3, 7); for (const x of [5, 8, 11]) R(g, '#84582f', x, 6, 1, 7);
+    R(g, '#77747f', 2, 8, 12, 1); R(g, '#77747f', 2, 11, 12, 1); R(g, '#8a5c34', 2, 3, 12, 3); R(g, '#3a2a22', 3, 3, 10, 2); R(g, '#5a4032', 4, 3, 4, 1); R(g, '#c99562', 9, 3, 3, 2); R(g, '#dcb07c', 9, 3, 2, 1);
+  });
+  // 窯神像:磚龕裡一尊燻黑的神像,手捧火
+  defObj(O.KILNGOD, 16, 30, 1, 2, (g, v, f) => {
+    shadow(g, 1, 27, 14); R(g, OUT, 1, 22, 14, 7); R(g, '#8a8896', 2, 23, 12, 5); R(g, '#b5b3c0', 2, 23, 12, 1);
+    for (let y = 1; y < 23; y++) for (let x = 2; x < 14; x++) { const dx = (x + .5 - 8) / 6, dy = (y + .5 - 23) / 22; if (dx * dx + dy * dy > 1) continue; const edge = dx * dx + dy * dy > .7;
+      g.fillStyle = edge ? ((y % 3 === 0 || (x + (y / 3 | 0) * 2) % 4 === 0) ? BRICK[2] : x < 6 ? BRICK[0] : BRICK[1]) : '#2a1c1e'; g.fillRect(x, y, 1, 1); }
+    R(g, '#4a3a38', 6, 8, 4, 4); R(g, '#6b5552', 6, 8, 1, 3); R(g, '#1d1622', 7, 10, 1, 1); R(g, '#1d1622', 9, 10, 1, 1);
+    R(g, '#8f3a30', 5, 12, 6, 10); R(g, '#b0483c', 5, 12, 2, 10); R(g, '#6e2c26', 10, 13, 1, 9); R(g, '#d9b45a', 5, 17, 6, 1);
+    flame(g, 7, 17, f, false);
+  });
+  // 早市攤:粗布棚,0 菜 1 魚 2 肉
+  defObj(O.MSTALL, 16, 28, 3, 1, (g, v) => {
+    shadow(g, 0, 25, 16); R(g, '#6b4424', 0, 8, 2, 18); R(g, '#6b4424', 14, 8, 2, 18);
+    const cloth = [['#b9a983', '#9c8c68'], ['#8fa3ad', '#72868f'], ['#b3776a', '#955c50']][v];
+    R(g, OUT, 0, 0, 16, 1); for (let i = 0; i < 4; i++) { R(g, cloth[i % 2], i * 4, 1, 4, 8); R(g, shade(cloth[i % 2], .8), i * 4, 8, 4, 2); } R(g, shade(cloth[0], 1.12), 0, 1, 16, 1);
+    R(g, '#a87446', 0, 16, 16, 10); R(g, '#c18d5e', 0, 16, 16, 2); R(g, '#84582f', 0, 21, 16, 1);
+    if (v === 0) for (let i = 0; i < 5; i++) { R(g, ['#6fae4a', '#e8e2c8', '#d9773a'][i % 3], 1 + i * 3, 13, 2, 3); R(g, '#3f7a3c', 1 + i * 3, 12, 2, 1); }
+    else if (v === 1) for (let i = 0; i < 3; i++) { R(g, '#9fb4c4', 1 + i * 5, 13, 4, 2); R(g, '#d5e2ea', 1 + i * 5, 13, 3, 1); R(g, '#6f8494', 5 + i * 5, 13, 1, 2); R(g, OUT, 2 + i * 5, 14, 1, 1); }
+    else { for (let i = 0; i < 3; i++) { R(g, '#b0483c', 1 + i * 5, 12, 4, 4); R(g, '#e8c9b4', 1 + i * 5, 12, 4, 1); R(g, '#d86a5c', 2 + i * 5, 13, 2, 1); } R(g, '#8a8896', 12, 10, 1, 3); }
+  });
+  // 冬天:室外的幾樣上緣積雪(窯是熱的,不積)
+  if (SEASON === 3) for (const id of [O.COAL, O.CART, O.MINE, O.CLIFF, O.PALISADE, O.DEADTREE, O.BANNER, O.MSTALL]) for (const fs of OBJSPR[id].v) for (const c of fs) snowCap(c, id);
 }
