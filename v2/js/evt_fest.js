@@ -654,7 +654,6 @@ Object.assign(SHL_DATA.FAME.KNOWN, { fest_forge: '在鍛劍大會得過名次', 
     ['比武獎', `銀 ${TNT.prize.duel.slice(0, 3).join('／')} 兩、武名 ${TNT.fame.duel.slice(0, 4).join('／')}；冠軍拿頭獎、破曉聲望 +5、「比武魁首」30 日；自己打的刀自己奪冠是「刀成人成」。惡名的人只拿銀兩`],
     ['附帶', `比武前三天營裡的兵頭上「陪練」（${TNC.SPAR.h} 小時 ${TNC.SPAR.silver} 兩）；比武那天站在圈外看別人過招；圈邊的空草蓆擺攤賣金創藥水、解毒丸（×${TNC.STALL.mult}，一天 ${TNC.STALL.max} 份）；前一夜鬼市的黑水牙郎收暗盤`],
     ['名氣之後', `武名小有名氣起，走在路上偶爾有人慕名攔路比劃（贏 ${TNC.CHAL.silver} 兩、武名 +1，輸 −1）。你打的刀被別人拿去奪冠，30 日內路上的劫匪有兩成是他`]];
-  const i = p.findIndex(x => x[0] === '大事');
-  if (i >= 0) p[i][1] += kv(rows); else p.push(['大會', kv(rows)]);
+  p.push(['大會', kv(rows)]);   // 併進「大事」頁會長到要捲，自己一頁
   return p;
 }; }

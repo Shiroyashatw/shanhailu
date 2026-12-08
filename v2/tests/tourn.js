@@ -27,9 +27,9 @@ const SHOT = '/tmp/v2hb'; fs.mkdirSync(SHOT, { recursive: true });
     window.ringIn = () => { const c = TN.ring; P.x = c[0] - 1; P.y = c[1]; P._path = null; };
     ok(tnNextD(1) === 50 && tnNextD(54) === 95, '日期不對 ' + tnNextD(1) + ',' + tnNextD(54));
     at(39, 600); tick(); ok(!tnNow() && !tournOn(), '第 39 日就開了');
-    window.evtBusy = () => true; at(40, 600); tick();
+    const eb0 = window.evtBusy; window.evtBusy = () => true; at(40, 600); tick();   // evt.js 的 evtBusy 是宣告的函式，刪不掉，要還原
     ok(tnNow() && tnNow().D === 60, '大事件沒延 10 日 ' + (tnNow() && tnNow().D)); out.delay = tnNow() && tnNow().D;
-    S.tourn = null; delete window.evtBusy; at(40, 600); tick();
+    S.tourn = null; window.evtBusy = eb0; at(40, 600); tick();
     ok(tnNow() && tnNow().D === 50 && tournOn() && tnStage() === 'notice', '沒開報名');
     ok(S.log.slice(-6).some(l => l.t.includes('【大會】')), '沒有開報名的告示');
     P.x = 101; P.y = 30; draw(performance.now()); ok(OB[K(102, 29)] === O.TBOARD, '鐵鋪門口沒有報名榜');
@@ -229,7 +229,7 @@ const SHOT = '/tmp/v2hb'; fs.mkdirSync(SHOT, { recursive: true });
   // 11. 說明頁
   await run(() => {
     const fail = [], out = {}, ok = (c, m) => { if (!c) fail.push(m); };
-    const hp = helpPages(), pg = hp.find(x => x[0] === '大事') || hp.find(x => x[0] === '大會');
+    const hp = helpPages(), pg = hp.find(x => x[0] === '大會');
     ok(pg && pg[1].includes('鍛劍') && pg[1].includes('白灰圈'), '說明頁沒有大會'); out.help = pg && pg[0];
     return { fail, out };
   });

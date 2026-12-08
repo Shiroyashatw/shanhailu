@@ -403,7 +403,7 @@ function tyRecommend(up, seat, who, sp) {
 function tyRecFill(id, who, plain) {
   const N = S.npc, sc = N.seats[who], ce = tyEnt(who);
   if (!sc.p.n) { const b = NPC_BASE[who]; Object.assign(sc.p, { pid: N.next++, n: b.n, look: b.look, temper: temperKey(b), lines: b.lines }); }
-  const person = sc.p, rec = S.ties.p[who], keep = ce ? { v: Object.fromEntries(PERSON_KEYS.filter(k => ce[k] !== undefined).map(k => [k, ce[k]])) } : null;
+  const person = sc.p, rec = tyS().p[who], keep = ce ? { v: Object.fromEntries(PERSON_KEYS.filter(k => ce[k] !== undefined).map(k => [k, ce[k]])) } : null;
   Object.assign(N.seats[id], { p: person, since: day(), until: null, act: null });
   Object.assign(sc, { p: null, last: person, pv: person.n, until: day() + 1 });
   if (ce) { ce.dead = 1; ce.deadT = S.t; }
