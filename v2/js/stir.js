@@ -456,9 +456,10 @@ function stirDawn() {
   for (const id in STIR) if (STIR[id].src === 'fac' && canStart(id) && roll(STIR[id].p())) stirStart(id);
 }
 // 每一步（game.js passTime）
+const stMap = (ev) => STIR[ev.id].map || 'wild';   // 事件在哪張圖（V2-JE：渡陰關、驛站的事帶 map: 'guandao'）
 function stirTick() {
-  if (!S.stir || !onWild()) return;
-  for (const ev of S.stir.ev.slice()) if (STIR[ev.id].tick) STIR[ev.id].tick(ev);
+  if (!S.stir) return;
+  for (const ev of S.stir.ev.slice()) if (STIR[ev.id].tick && stMap(ev) === mapId()) STIR[ev.id].tick(ev);
   if (S.ents.some(e => e.gone)) S.ents = S.ents.filter(e => !e.gone);
 }
 KILL_HOOKS.push((e) => { const ev = e.sev && stEv(e.sev); if (ev && STIR[ev.id].kill) STIR[ev.id].kill(ev, e); });
@@ -548,7 +549,7 @@ UI.interact = (e) => {
 // 撞物件：井、著火的牆、倒樹、翻開的墳土
 const _stObj = interactObj;
 interactObj = function (x, y) {
-  if (S.stir && onWild()) { const o = OB[K(x, y)]; for (const ev of S.stir.ev) if (STIR[ev.id].obj && STIR[ev.id].obj(ev, x, y, o)) return; }
+  if (S.stir) { const o = OB[K(x, y)]; for (const ev of S.stir.ev) if (STIR[ev.id].obj && stMap(ev) === mapId() && STIR[ev.id].obj(ev, x, y, o)) return; }
   return _stObj(x, y);
 };
 const _stUse = useItem;
@@ -568,8 +569,8 @@ const stirShut = (sh) => !!(S && S.stir && S.stir.x.ruin && S.stir.x.ruin.b === 
 let ST_KS = [], ST_KEY = '';
 function stWant() {
   const out = [], x = S.stir; if (!x) return out;
-  for (const ev of x.ev) if (STIR[ev.id].want) out.push(...STIR[ev.id].want(ev));
-  if (x.x.ruin) {
+  for (const ev of x.ev) if (STIR[ev.id].want && stMap(ev) === CUR_MAP) out.push(...STIR[ev.id].want(ev));
+  if (x.x.ruin && CUR_MAP === 'wild') {
     const b = BLD[BIDX[x.x.ruin.b]];
     for (let yy = b.y; yy < b.y + b.h; yy++) for (let xx = b.x; xx < b.x + b.w; xx++) {
       const k = K(xx, yy), o = OB[k], edge = xx === b.x || yy === b.y || xx === b.x + b.w - 1 || yy === b.y + b.h - 1;
@@ -581,7 +582,7 @@ function stWant() {
 function stirSync() {
   if (!S) return;
   if (!OBJSPR[O.RUBBLE]) buildStirSprites();
-  const want = CUR_MAP === 'wild' ? stWant() : [], key = want.map(w => w.join(',')).join(';');
+  const want = stWant(), key = want.map(w => w.join(',')).join(';');
   if (key !== ST_KEY || !ST_KS.every(([k, o]) => OB[k] === o)) {
     for (let i = ST_KS.length - 1; i >= 0; i--) { const [k, o, o0, v0] = ST_KS[i]; if (OB[k] === o) { OB[k] = o0; if (v0 === undefined) delete OVAR[k]; else OVAR[k] = v0; } }
     ST_KS = []; ST_KEY = key;
@@ -591,7 +592,7 @@ function stirSync() {
   const f = stOn('fire'); if (f && CUR_MAP === 'wild') LIGHTS.push({ x: 70, y: 16, r: 2 + f.d.h * .6, o: 0, stir: 1 });
   const c = stOn('corpse'); if (c && CUR_MAP === 'wild' && isNight()) for (const [x, y] of c.d.spots) LIGHTS.push({ x, y, r: 1.4, o: 0, stir: 1 });   // 墳地翻開的土透著一點光
   const now = performance.now();
-  if (CUR_MAP === 'wild' && S.stir && S.stir.ev.length) for (const e of S.ents) if (!e.dead && stInvolved(e) && !(e._mk && e._mk.c !== 'stir' && e._mk.until > now)) e._mk = { c: 'stir', until: now + 400 };
+  if (S.stir && S.stir.ev.length) for (const e of S.ents) if (!e.dead && stInvolved(e) && !(e._mk && e._mk.c !== 'stir' && e._mk.until > now)) e._mk = { c: 'stir', until: now + 400 };
 }
 GLYPH.stir = [['.##.', '.##.', '.##.', '.##.', '....', '.##.'], '#ffc23a'];
 
@@ -622,8 +623,8 @@ function stirFx(now, x0, y0, x1, y1) {
 
 /* ---------- 左上角那一行、說明卡、傳聞 ---------- */
 function stirTags() {
-  if (!S.stir || !onWild()) return '';
-  return S.stir.ev.map(ev => { const n = left(ev); return `<span class="stirl"${tipAt('stir:' + ev.key)}>鎮上：${STIR[ev.id].n}，${n > 1 ? `還有 ${n} 天` : '今天'}</span>`; }).join('');
+  if (!S.stir) return '';
+  return S.stir.ev.filter(ev => stMap(ev) === mapId()).map(ev => { const n = left(ev); return `<span class="stirl"${tipAt('stir:' + ev.key)}>鎮上：${STIR[ev.id].n}，${n > 1 ? `還有 ${n} 天` : '今天'}</span>`; }).join('');
 }
 TIPS.stir = (key) => {
   const ev = stEv(key); if (!ev) return { t: '鎮上', what: '這件事已經過去了。' };
