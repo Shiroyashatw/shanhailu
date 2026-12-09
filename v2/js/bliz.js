@@ -281,7 +281,7 @@ function bzTravPlan() {
   const seed = (S.seed >>> 0) ^ e.strikeEnd, gate = [GATE_X, TOWN[3]], cand = [];
   for (let k = 0; k < MW * MH; k++) {
     if (!ROAD[k] || OB[k]) continue; const x = k % MW, y = (k / MW) | 0; if (inTown(x, y) || Math.abs(x - gate[0]) + Math.abs(y - gate[1]) < 14) continue;
-    const side = DIRS.map(([dx, dy]) => [x + dx, y + dy]).find(([a, c]) => inb(a, c) && !ROAD[K(a, c)] && !OB[K(a, c)] && passable(a, c) && !bzWater(GR[K(a, c)]) && !inTown(a, c));
+    const side = DIRS.map(([dx, dy]) => [x + dx, y + dy]).find(([a, c]) => inb(a, c) && !ROAD[K(a, c)] && !OB[K(a, c)] && !NODE_AT[K(a, c)] && passable(a, c) && !bzWater(GR[K(a, c)]) && !inTown(a, c));
     if (side) cand.push([SHL_TIME.hashK(seed, k, 96), side]);
   }
   cand.sort((a, b) => a[0] - b[0]);

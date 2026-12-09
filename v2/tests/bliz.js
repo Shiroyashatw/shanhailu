@@ -121,7 +121,9 @@ const SHOT = require('path').resolve(__dirname, '../../shots');
     T.peace();
     // 露宿：沒遮蔽幾乎一定凍傷，不直接凍死
     T.stand(70, 52); T.at(22); T.F({}); P.inv = P.inv.filter(i => i.id !== 'tarp'); window.WX_FORCE.u = 0; P.cold = 95; delete P.sick.cur.dong;
+    const cr0 = campRisk; campRisk = () => 0;   // 夜警擲中會半路驚醒、不算這一夜：固定成不來
     campSleep(); T.ok(!S.over && P.hp >= 1, '露宿被凍死了'); T.ok(sickHas('dong'), '沒遮蔽露宿沒凍傷 ' + S.log.slice(-4).map(l => l.t).join('｜'));
+    campRisk = cr0;
     sickCure('dong'); T.rest(); T.at(10); T.stand(83, 38); T.F({}); return T.out();
   });
   await shot('bz04_strike_town');
@@ -255,6 +257,7 @@ const SHOT = require('path').resolve(__dirname, '../../shots');
   await ev(() => {
     const ev = evtNow(), d0 = ev.born;
     T.dawn(d0 + 2, 10); T.ok(ev.st === 1, '沒進斷糧 ' + ev.st);
+    S.ents = S.ents.filter(e => e.sn || !SN_AT.queue.some(([x, y]) => e.x === x && e.y === y)); snSync();   // 路人剛好站在隊伍的位子上：那一格要等他走開才補人
     T.ok(S.ents.filter(e => e.sn && e.sn[0] === 'q' && !e.dead).length === SN_AT.queue.length, '粥棚前沒人排隊 ' + S.ents.filter(e => e.sn).map(e => e.sn));
     // 災財：斷糧時灰窯鎮的店吃食買賣 ×2，賣出記一筆
     const shop = S.ents.find(e => e.k === 'npc' && /^hy_/.test(DEF[e.def].shop || '') && SHOPS[DEF[e.def].shop].stock.some(s => s[0] === 'ration'));
