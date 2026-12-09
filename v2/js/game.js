@@ -87,7 +87,7 @@ function useItem(idx) {
   if (I.fu) return useFu(idx);
   if (I.t === 'scroll') return readScroll(idx);   // 殘卷、殘頁（magic.js）   // 定魄符、護身符（combat.js）
   if (I.slot) { if (!it.u && eqCount(it.id, it) >= invCount(it)) unequip(EQ_SLOTS.find(s => P.eq[s] === it.id && ivKey(slotIt(s)) === ivKey(it))); else equip(it.id, it.q, it); UI.refresh(); return; }
-  if (!(I.sat || I.heal || I.fat || I.buff || I.cure || I.cold || I.corrupt)) return log(`${I.n}現在用不上。`);
+  if (!(I.sat || I.heal || I.fat || I.buff || I.cure || I.cold || I.corrupt || I.anshen)) return log(`${I.n}現在用不上。`);
   // 舊版 useItem：金創藥水加煉藥熟練、烤肉乾糧加烹食熟練
   const heal = (I.heal || 0) + (it.id === 'pot_hp' ? Math.round(profLv('yao') * 0.3) : 0), food = Math.round(((I.sat || 0) + (it.id === 'ration' ? Math.round(profLv('peng') * 0.2) : 0)) * sickFx().eat), fx = [];
   if (heal) { P.hp = Math.min(maxHp(), P.hp + heal); fx.push('生命 +' + heal); }

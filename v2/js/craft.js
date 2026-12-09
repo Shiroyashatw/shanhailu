@@ -9,7 +9,8 @@
  *   藥、食物的效果在 items.js itemOf 乘 gradeFx，裝備只影響價錢。c.input 的鍵：基本品級寫物品代號，其他品級寫「代號:品級」（matKey）。 */
 const CK = SHL_CRAFT_DATA.SKILLS;
 // shortcut: 詞綴不做（舊版 affixesFor）；傳奇材料多一種性（legendExtra）、古方必出傳奇不做，古方本來就不開放
-// shortcut: 隱藏性、嚐一口、請教、炸爐、湯三日會壞、醃（隔日取）不做；藥性全部直接看得到
+// V2-JD：煉藥的隱藏藥性、嚐一口、請教、方向提示、炸爐、安神；烹食的醃（隔日到醃缸取，缸在 jianwen.js）
+// shortcut: 湯三日會壞不做（成品是固定物品，沒有到期欄）
 // shortcut: 強度只決定雜燴之類的預覽字，不改成品數值（成品是固定物品）；要隨強度變就得有實例欄位
 
 /* ---------- 第二版自有成品（舊版是形態底物品＋m 欄位，這裡收成固定物品；數值照舊版 effects × 典型點數 × 自由配八成，取整） ---------- */
@@ -25,7 +26,12 @@ Object.assign(ITEMS, {
   r_ck_mush: { n: '菇肉湯', t: 'food', v: 6, w: 1, sat: 30, fat: -10, ic: 'cf_ck_tang_xian' },
   r_ck_xun: { n: '燻肉條', t: 'food', v: 7, w: 1, sat: 50, ic: 'cf_ck_xun_bao' },
   r_gu_zhen: { n: '鎮煞丹', t: 'potion', v: 30, w: 1, corrupt: -10, ic: 'cf_wan_anshen', desc: '侵蝕 −10。古方，要霧蘭當君藥（V2-CC 開放：照方子配得出來就悟得出）。' },
-  r_ck_zhi: { n: '赤芝燉', t: 'food', v: 15, w: 1, sat: 15, heal: 20, ic: 'cf_ck_tang_bu' }
+  r_ck_zhi: { n: '赤芝燉', t: 'food', v: 15, w: 1, sat: 15, heal: 20, ic: 'cf_ck_tang_bu' },
+  // V2-JD 安神（舊版 craft_data.js effects.anshen：每點侵蝕 −0.5、下一次睡眠疲累回復 +4%，上限 50%）；點數照典型配法 × 自由配八成／照方子 1.25
+  cf_an: { n: '無名安神湯', t: 'potion', v: 4, w: 1, anshen: 3, ic: 'cf_wan_anshen', desc: '自己亂配的安神湯，沒有名字。' },
+  pill_ning: { n: '凝神丸', t: 'potion', v: 12, w: 1, anshen: 6, ic: 'cf_wan_anshen', desc: '安神的丸子。' },
+  // 醃菜（舊版 craft_cook.js ck_yan）：舊版效果照料的性，第二版收成固定的一份吃食
+  food_yan: { n: '醃菜', t: 'food', v: 3, w: 1, sat: 20, ic: 'food_yan', desc: '醃好的吃食，放得久。' }
 });
 // 舊版物品的解毒、寒意（items.js 只轉了飽食、生命、疲累）
 for (const [id, I] of Object.entries(SHL_DATA.ITEMS)) { const u = I.use || {}; if (!ITEMS[id]) continue; if (u.cure) ITEMS[id].cure = 1; if (u.cold) ITEMS[id].cold = u.cold; }
@@ -34,15 +40,17 @@ function craftUse(I, fx) {
   if (I.cure) { fx.push(P.poison > 0 ? '毒解了' : '解毒'); P.poison = 0; }
   if (I.corrupt) { corruptAdd(I.corrupt); fx.push('侵蝕 ' + (I.corrupt > 0 ? '+' : '−') + Math.abs(I.corrupt)); }   // 鎮煞丹（mist.js）
   if (I.cold) { P.cold = clamp((P.cold || 0) + I.cold, 0, 100); fx.push('寒意 ' + (I.cold > 0 ? '+' : '−') + Math.abs(I.cold)); }
+  if (I.anshen) { const a = P.restUp || 0; P.restUp = Math.min(AN.cap, a + I.anshen * AN.rest); corruptAdd(-I.anshen * AN.cor); fx.push(`下次睡眠疲累回復 +${P.restUp}%`); }
 }
+const AN = { rest: 4, cor: 0.5, cap: 50 };   // 舊版 effects.anshen（self.rest、corrupt）與 rest 上限
 
 /* ---------- 器具：哪裡能做、用哪個器具（數值讀技能表的 stations） ---------- */
 // place：'fire'（營火）或店的代號。煉藥在營火要行腳藥爐；烹食在營火烤、燻，煮要行腳鍋；客棧的灶不醃
 // V2-V：製符（craft_fu.js）在窯神廟的符案（香案代替，廟裡沒有符案物件）或隨身的符筆匣（place 'pack'）；皮件（craft_leather.js）在皮匠鋪的皮架
 const PLACE_ST = { yao: { fire: 'stove', hy_apoth: 'apoth' }, peng: { fire: 'fire', hy_inn: 'inn', dy_inn: 'inn' }, duan: { hy_smith: 'forge', dy_smith: 'forge' }, fu: { hy_shrine: 'fuan', pack: 'fubi' }, pi: { hy_leather: 'rack' } };
 const ST_WORD = { yao: '的藥爐', peng: '的灶', duan: '的鐵砧', pi: '的皮架' };
-// shortcut: 醃要隔日取、粗鍛百鍛只差品級、生鞣只差品級（熟鞣的隔日取也不做，當下就取），這一批不做
-const NO_METHOD = { peng: ['yan'], duan: ['cu', 'bai'], pi: ['sheng'] };
+// shortcut: 粗鍛百鍛只差品級、生鞣只差品級（熟鞣的隔日取也不做，當下就取），這一批不做
+const NO_METHOD = { duan: ['cu', 'bai'], pi: ['sheng'] };   // 醃（V2-JD）開了：客棧的灶才有
 function keeperHere(sh) { return S.ents.some(e => e.k === 'npc' && DEF[e.def].shop === sh && !e.dead && !(e.ko > S.t) && e.st === 'n' && ZN[K(e.x, e.y)] === BIDX[sh]); }
 function craftStation(c) {
   const T = CK[c.sk]; let id = PLACE_ST[c.sk][c.place];
@@ -60,6 +68,7 @@ function craftStation(c) {
     st.why = !isOpen(c.place) ? (X.shut || closedLine(c.place)) : !keeperHere(c.place) ? `${Object.values(DEF).find(d => d.shop === c.place).n}不在，借不了` : '';
   }
   guildStation(c, st);   // 皮架要皮匠行皮匠；爐匠、老師傅免借用費（guild.js）
+  if (c.sk === 'yao' && yaoBroken(c)) st.why = st.why || (c.place === 'fire' ? '行腳藥爐炸壞了，要到藥鋪修（' + YAO_N().repairPack + ' 兩）' : `${st.name}炸壞了，要賠給店家 ${YAO_N().repairBld} 兩才能再用`);
   return st;
 }
 const craftMethods = (c) => { const st = craftStation(c); return CK[c.sk].methodOrder.filter(m => !(NO_METHOD[c.sk] || []).includes(m) && (!st.methods || st.methods.includes(m))); };
@@ -72,13 +81,15 @@ const matKey = (id, q) => (q && q !== baseGrade(id) ? id + ':' + q : id);
 const matOf = (k) => { const [id, q] = k.split(':'); return [id, q || baseGrade(id)]; };
 const inputIds = (input) => { const o = {}; for (const k in input) { const id = matOf(k)[0]; o[id] = (o[id] || 0) + input[k]; } return o; };
 function craftTier(T, v) { let t = T.tiers[0].name; for (const x of T.tiers) if (v >= x.min) t = x.name; return t; }
-function craftCompute(sk, input, lead, method) {
+// seen：只算認得出來的藥性（煉藥的預覽；V2-JD）
+function craftCompute(sk, input, lead, method, seen) {
   const T = CK[sk], pts = {}; let count = 0, rareMats = 0, legendMat = false;
   for (const [k, n] of Object.entries(input)) {
     if (!n) continue; const [id, q] = matOf(k), gm = SHL_CRAFT_DATA.GRADES[q].mult; count += n;
     if (gIdx(q) >= 2) rareMats += n; if (q === 'legend') legendMat = true;
-    for (const [p, v] of T.mats[id] || []) pts[p] = (pts[p] || 0) + v * n * gm;
+    for (const [p, v] of T.mats[id] || []) if (!seen || sk !== 'yao' || propsKnown(id).includes(p)) pts[p] = (pts[p] || 0) + v * n * gm;
   }
+  const raw = Object.assign({}, pts);   // 炸爐看的是相剋之前的點數（舊版 res.raw）
   const L = T.leads[lead]; if (L && L.add && count) for (const p in L.add) pts[p] = (pts[p] || 0) + L.add[p];
   for (const [a, b] of T.oppose || []) { const m = Math.min(pts[a] || 0, pts[b] || 0); if (m > 0) { pts[a] -= m; pts[b] -= m; } }
   const M = T.methods[method];
@@ -94,7 +105,7 @@ function craftCompute(sk, input, lead, method) {
   let main = null; for (const p of eff) if (pts[p] >= T.mainMin && (!main || pts[p] > pts[main])) main = p;
   const subs = main ? eff.filter(p => p !== main && pts[p] >= T.subMin).sort((a, b) => pts[b] - pts[a] || T.order.indexOf(a) - T.order.indexOf(b)).slice(0, T.subMax) : [];
   const core = Object.entries(input).reduce((a, [k, n]) => a + ((T.auxMats || []).includes(matOf(k)[0]) ? 0 : n), 0);
-  return { pts, main, subs, count, core, rareMats, legendMat, tier: main ? craftTier(T, pts[main]) : null, lead, method };
+  return { pts, raw, main, subs, count, core, rareMats, legendMat, tier: main ? craftTier(T, pts[main]) : null, lead, method };
 }
 const leadsOf = (R) => R.lead == null ? null : [].concat(R.lead);
 // 圖譜還差什麼（空陣列＝對上）；picked：玩家選了這張圖樣（打造），不看主性
@@ -156,10 +167,10 @@ function craftNew(sk, place) {
   return c;
 }
 // 自由配的通用成品（舊版是看主性的無名藥）
-function freeOut(sk, res) {
-  if (sk === 'peng') return res.count ? 'cf_food' : null;
+function freeOut(sk, res, method) {
+  if (sk === 'peng') return res.count ? (method === 'yan' ? 'food_yan' : 'cf_food') : null;
   if (sk === 'fu') return res.count ? 'fu_fei' : null;   // 對不上符譜就是一張廢符（舊版）
-  return { zhixue: 'cf_hp', shengji: 'cf_hp', tishen: 'cf_ft', liang: 'cf_ft', bu: 'cf_bu' }[res.main] || 'dregs';
+  return { zhixue: 'cf_hp', shengji: 'cf_hp', tishen: 'cf_ft', liang: 'cf_ft', bu: 'cf_bu', anshen: 'cf_an' }[res.main] || 'dregs';
 }
 function craftPlan(c) {
   const T = CK[c.sk], N = T.N, st = craftStation(c), res = craftCompute(c.sk, c.input, c.lead, c.method), recs = craftRecipes(c.sk);
@@ -182,16 +193,20 @@ function craftPlan(c) {
     if (!R) { learn = hit.find(x => x.src && x.src.learn !== false) || null; R = learn; }
   }
   if (!craftMethods(c).includes(c.method)) why.push(`${st.name}不能${T.methods[c.method].name}`);
-  const out = R ? craftOut(c.sk, R) : res.count ? freeOut(c.sk, res) : null;
+  const out = R ? craftOut(c.sk, R) : res.count ? freeOut(c.sk, res, c.method) : null;
   const M = T.methods[c.method] || {}, hours = M.hours != null ? M.hours : N.hours, fat = M.fat != null ? M.fat : N.fat;
   // 煉壞（舊版）：(件數 − ruinBase) × ruinPer − 熟練 × ruinLv；照圖譜減半；油淬火減半
   const pRuin = Math.max(0, (res.count - N.ruinBase) * N.ruinPer - profLv(T.prof) * N.ruinLv) * (R ? 0.5 : 1) * ((T.leads[c.lead] || {}).ruinMul || 1) * guildRuin(c);
   // 煉壞的成品：照圖譜 → 同主性的無名成品；自由配 → 藥渣；烹食 → 雜燴；打造 → 打廢（舊版是數值少三成，第二版成品沒有數值欄位）
-  const bad = T.pickRecipe ? null : c.sk === 'peng' ? 'cf_food' : c.sk === 'fu' ? 'fu_fei' : R ? freeOut('yao', { main: R.main }) : 'dregs';
+  const bad = T.pickRecipe ? null : c.sk === 'peng' ? freeOut('peng', { count: 1 }, c.method) : c.sk === 'fu' ? 'fu_fei' : R ? freeOut('yao', { main: R.main }) : 'dregs';
   // 一次幾份：打造看 yield、製符看 n；製符 25 起一爐多 1 張（舊版 moreLv）
   // shortcut: 製符 50 起強度 +1 檔不做：成品是固定物品（護身符一律「中」擋 16），要分強度得有實例欄位
-  const n = R ? (R.yield || R.n || 1) + (c.sk === 'fu' && perk('zhifu', T.N.moreLv) ? 1 : 0) : 1;
-  return { st, res, R, learn, out, n, bad, pOk: Math.min(1, 1 - pRuin), hours, fat, fee: st.fee || 0, why, odds: craftOdds(c, st, res, R, out) };
+  const n = R ? (R.yield || R.n || 1) + (c.sk === 'fu' && perk('zhifu', T.N.moreLv) ? 1 : 0) : M.yield || 1;   // 醃一次三份（舊版 yield）
+  // V2-JD 隱藏藥性：預覽只算認得的性；放的料有沒認出的性、又不是照會的方子原樣配，成品就說不準（hid）
+  const seen = c.sk === 'yao' ? craftCompute(c.sk, c.input, c.lead, c.method, true) : res;
+  const canon = R && craftKnown(c.sk, R) && !pl0Diff(recMats(R), inputIds(c.input));
+  const hid = c.sk === 'yao' && !canon && Object.keys(inputIds(c.input)).some(id => propsHidden(id) > 0);
+  return { st, res, R, learn, out, n, bad, pOk: Math.min(1, 1 - pRuin), hours, fat, fee: st.fee || 0, why, odds: craftOdds(c, st, res, R, out), seen, hid, hot: yaoHot(c.sk, res), hotSeen: yaoHot(c.sk, seen) };
 }
 // 成品品級的機率（舊版 rollGrade）：主性強度查 tierGrade；器具變異＋稀有以上材料×upRareMat＋靈×upLing 的機會升一級；
 // 封頂稀有（傳奇材料才到傳奇；技能、工法另有封頂）；照方子不低於保底。藥渣、廢符一律凡品
@@ -212,6 +227,7 @@ function craftMake(c) {
   if (S.over || S.arrest) return false;
   const T = CK[c.sk], N = T.N, pl = craftPlan(c);
   if (pl.why.length) { log(pl.why[0] + '。', 'bad'); return false; }
+  if (c.sk === 'yao') knowOf();
   if (dangerNear()) { log('附近有敵人，沒辦法做。', 'bad'); return false; }
   if (pl.fee) { if (P.gold < pl.fee) { log(`銀兩不足（要 ${pl.fee} 兩）。`, 'bad'); return false; } P.gold -= pl.fee; if (SHOPS[c.place]) S.cash[c.place] = shopCash(c.place) + pl.fee; }
   // 熟練的領悟（舊版 perks）：煉藥 25 省一份料、50 雙產；烹食 25 雙產
@@ -222,17 +238,107 @@ function craftMake(c) {
   if (!P.prof[T.prof]) P.prof[T.prof] = { lv: 0, xp: 0 };
   passTime(pl.hours * 60, { fat: pl.fat / pl.hours });
   if (S.over) return false;
+  if (pl.hot && (window.CRAFT_BLAST !== undefined ? window.CRAFT_BLAST : rnd() < T.volatile.p)) return yaoBlast(c);   // 測試鉤 CRAFT_BLAST：true 必炸、false 不炸   // 炸爐（舊版 3.4）：毒、化毒都 ≥6 且差 ≤2，五成
   const ok = rnd() < pl.pOk, out = ok ? pl.out : pl.bad, n = pl.n * (dbl ? 2 : 1);
   if (pl.learn) learned().push(pl.learn.id);
   const q = ok ? rollOdds(pl.odds) : 'white';
-  if (out) { addItem(out, n, 0, q, typeof workSign === 'function' ? workSign(c, out) : 0, afCraft(c.sk, out, q, pl.res)); guildMade(out, n); }   // 落款（guild_work.js）；兵甲的詞綴（affix.js）
+  if (out && c.method === 'yan') jwPickle(c.place, out, n, q);   // 醃：放進醃缸，隔日才取（jianwen.js）
+  else if (out) { addItem(out, n, 0, q, typeof workSign === 'function' ? workSign(c, out) : 0, afCraft(c.sk, out, q, pl.res)); guildMade(out, n); }   // 落款（guild_work.js）；兵甲的詞綴（affix.js）
   gainProf(T.prof, pl.learn ? N.xp.learn : N.xp.brew);
   if (pl.learn) log(T.S.learn.replace('{name}', pl.learn.name), 'good');
-  if (!ok) log(T.S.ruin + (out ? `只做成了${ITEMS[out].n}。` : '材料打廢了。'), 'bad');
+  if (c.method === 'yan') log(`醃上了${ITEMS[out].n} ×${n}（第 ${day() + T.methods.yan.delay} 日起到${pl.st.name}旁的醃缸取）。`, 'good');
+  else if (!ok) log(T.S.ruin + (out ? `只做成了${ITEMS[out].n}。` : '材料打廢了。'), 'bad');
   else log(`${{ 打: '打成', 畫: '畫成' }[T.verb] || '做成'}${itemName({ id: out, q })}${n > 1 ? ' ×' + n : ''}${saved ? '（省下 1 份材料）' : ''}。`, pl.R ? 'good' : '');
+  if (c.sk === 'yao') { yaoLearnActed(c, pl.res); if (!pl.R) { const h = yaoHint(pl.res, c.input); if (h) log(h); } }
   // 剩下的料不夠再做一份就清掉
   if (Object.keys(c.input).some(k => countItem(...matOf(k)) < c.input[k])) c.input = {};
   UI.refresh(); return ok;
+}
+
+/* ---------- V2-JD 煉藥補完：隱藏藥性、嚐一口、請教、方向提示、炸爐（規則照舊版 js/craft.js 83–91、550–561、626–690；數字讀 craft_data.js yao.N） ---------- */
+const YAO_N = () => CK.yao.N;
+// P.know：材料 → 認出的性（第一種一看就知道，不記）。舊存檔沒有這欄：有煉藥熟練的，把會的方子用到的料當作都認得
+function knowOf() {
+  if (!P.know) { P.know = {}; const y = P.prof.yao; if (y && (y.lv || y.xp)) for (const R of CK.yao.recipes) if (craftKnown('yao', R)) for (const k in R.mats) P.know[k] = (CK.yao.mats[k] || []).map(x => x[0]); }
+  return P.know;
+}
+const yaoProps = (id) => (CK.yao.mats[id] || []).map(x => x[0]);
+const propsKnown = (id) => { const kn = knowOf()[id] || []; return yaoProps(id).filter((p, i) => !i || kn.includes(p)); };
+const propsHidden = (id) => yaoProps(id).length - propsKnown(id).length;
+function propLearn(id, p) { if (!yaoProps(id).includes(p) || propsKnown(id).includes(p)) return false; (knowOf()[id] || (P.know[id] = [])).push(p); return true; }
+const propNext = (id) => yaoProps(id).find(p => !propsKnown(id).includes(p));
+// 兩份配方的料（物品代號 → 件數）不一樣
+const pl0Diff = (a, b) => Object.keys(Object.assign({}, a, b)).some(k => (a[k] || 0) !== (b[k] || 0));
+// 炸爐的條件（舊版 volatile）：相剋之前的點數
+const yaoHot = (sk, res) => { const V = CK[sk].volatile; return !!V && V.pairs.some(([a, b]) => (res.raw[a] || 0) >= V.hi && (res.raw[b] || 0) >= V.hi && Math.abs((res.raw[a] || 0) - (res.raw[b] || 0)) <= V.lo); };
+// 煉過：這一爐真的起作用的性（主性、副性、推了一把的靈）記到放進去的料上
+function yaoLearnActed(c, res) {
+  const acted = [res.main].concat(res.subs).filter(Boolean); if ((res.pts.ling || 0) > 0) acted.push('ling');
+  const got = [];
+  for (const id in inputIds(c.input)) for (const p of acted) if (propLearn(id, p)) got.push(ITEMS[id].n + '的' + CK.yao.props[p].name);
+  if (got.length) log('記下了：' + got.join('、') + '。');
+}
+// 方向提示（舊版 hint）：沒學過的方子主性對了、只差一項；熟練 20 起說差在哪一類、50 起說出名字與差什麼
+function yaoHint(res, input) {
+  const T = CK.yao, lv = profLv(T.prof), [l1, l2] = T.N.hintLv;
+  for (const R of T.recipes) {
+    if (R.grade === 'gu' || craftKnown('yao', R) || res.main !== R.main || (R.src && R.src.learn === false)) continue;
+    const ms = craftMisses('yao', R, res, input); if (ms.length !== 1) continue;
+    const part = T.S.part[ms[0]] || '', L = leadsOf(R);
+    if (lv < l1) return T.S.hint0;
+    if (lv < l2) return T.S.hint1.replace('{part}', part);
+    const det = ms[0] === 'items' ? '要有' + Object.keys(R.items).map(k => ITEMS[k].n).join('、') : ms[0] === 'props' ? Object.keys(R.props).map(p => T.props[p].name + ' ≥' + R.props[p]).join('、')
+      : ms[0] === 'lead' ? '該用' + L.map(id => T.leads[id].name).join('或') : ms[0] === 'method' ? '該用' + T.methods[R.method].name : ms[0] === 'subs' ? '要帶' + R.subs.map(p => T.props[p].name).join('、')
+      : ms[0] === 'min' ? T.props[R.main].name + '要 ' + R.min + ' 點以上' : ms[0] === 'jun' ? '要有' + ITEMS[R.jun].n : ms[0] === 'count' ? '料要 ' + R.minCount + ' 件以上' : '';
+    return T.S.hint2.replace('{name}', R.name).replace('{part}', part).replace('{detail}', det);
+  }
+  return '';
+}
+// 嚐一口（舊版 taste）：耗 1 件，認出一種沒認出的性，熟練 +1；嚐到毒生命 −5、迷昏睡 1 小時、煞侵蝕 +2
+function craftTaste(id) {
+  if (S.over || S.arrest) return false;
+  if (!CK.yao.mats[id] || !countItem(id)) { log('身上沒有' + (ITEMS[id] ? ITEMS[id].n : id) + '。', 'bad'); return false; }
+  const p = propNext(id); if (!p) { log(ITEMS[id].n + '再嚐也嚐不出新東西了。'); return false; }
+  const q = GRADE_ORDER.find(g => countItem(id, g) > 0); takeItems(id, 1, q); propLearn(id, p); gainProf('yao', YAO_N().xp.taste);
+  const T = CK.yao, C = T.N.taste; log(`你嚐了一口${ITEMS[id].n}：有${T.props[p].name}的${T.propWord}。`, 'good');
+  if (C.hp[p]) { P.hp -= C.hp[p]; UI.float(P.x, P.y, '-' + C.hp[p], '#ff7a6b'); log(`舌頭一麻，生命 −${C.hp[p]}。`, 'bad'); if (P.hp <= 0) { playerDie('亂嚐' + ITEMS[id].n); return true; } }
+  if (C.corrupt[p]) corruptAdd(C.corrupt[p], '一股腥甜往上衝');
+  if (C.sleepH[p]) { log('一陣昏沉，你打了個盹。', 'bad'); passTime(C.sleepH[p] * 60, { sleep: 1 }); }
+  UI.refresh(); return true;
+}
+// 請教（舊版 teach）：有藥爐的店，付 3 兩，店裡的人說出行囊裡一樣料的一種沒認出的性
+function craftTeach(c) {
+  const st = craftStation(c); if (c.sk !== 'yao' || !SHOPS[c.place] || st.why) { log(st.why || '要在有藥爐的店裡才能請教。', 'bad'); return false; }
+  const m = Object.keys(CK.yao.mats).find(id => countItem(id) > 0 && propsHidden(id) > 0);
+  if (!m) { log('身上的材料，你都認得了。'); return false; }
+  const cost = YAO_N().teachCost; if (P.gold < cost) { log('銀兩不足。', 'bad'); return false; }
+  P.gold -= cost; S.cash[c.place] = shopCash(c.place) + cost; const p = propNext(m); propLearn(m, p);
+  log(`${Object.values(DEF).find(d => d.shop === c.place).n}看了看你的${ITEMS[m].n}：「這東西還帶${CK.yao.props[p].name}。」（${cost} 兩）`, 'good'); UI.refresh(); return true;
+}
+// 炸爐：材料已經扣了，什麼都不出；受傷 8、熟練 +2；爐壞了（店裡的爐賠 10 兩、行腳藥爐到藥鋪修 15 兩）
+const yaoKey = (c) => (c.place === 'fire' ? 'stove' : c.place);
+const yaoBroken = (c) => !!(S.jw && S.jw.broken && S.jw.broken[yaoKey(c)]);
+function yaoBlast(c) {
+  const N = YAO_N(), st = craftStation(c); (S.jw || (S.jw = {})); (S.jw.broken || (S.jw.broken = {}))[yaoKey(c)] = 1;
+  gainProf('yao', N.xp.blast); c.input = {};
+  log(CK.yao.S.blast + `材料全毀，受傷 ${N.blastHp}，${c.place === 'fire' ? '行腳藥爐要到藥鋪修（' + N.repairPack : st.name + '要賠給店家（' + N.repairBld} 兩）。`, 'bad');
+  if (typeof jwBoom === 'function') jwBoom(c);   // 閃光、黑煙、爐子變成壞的樣子（jianwen.js）
+  P.hp -= N.blastHp; UI.float(P.x, P.y, '-' + N.blastHp, '#ff7a6b'); if (P.hp <= 0) playerDie('炸開的藥爐');
+  UI.refresh(); return false;
+}
+// 修爐：在店裡的爐前賠錢；行腳藥爐帶到藥鋪的爐前修。回 [{ key, name, cost }]
+function yaoRepairs(c) {
+  const b = (S.jw && S.jw.broken) || {}, N = YAO_N(), out = [];
+  if (c.sk !== 'yao' || !SHOPS[c.place]) return out;
+  if (b[c.place]) out.push({ key: c.place, name: '賠' + SHOPS[c.place].n + '的藥爐', cost: N.repairBld });
+  if (b.stove && countItem('stove')) out.push({ key: 'stove', name: '修行腳藥爐', cost: N.repairPack });
+  return out;
+}
+function yaoRepair(c, key) {
+  const r = yaoRepairs(c).find(x => x.key === key); if (!r) return false;
+  if (P.gold < r.cost) { log('銀兩不足。', 'bad'); return false; }
+  P.gold -= r.cost; S.cash[c.place] = shopCash(c.place) + r.cost; delete S.jw.broken[key];
+  log(`${r.name}（${r.cost} 兩）。爐子又能用了。`, 'good'); UI.refresh(); return true;
 }
 
 /* ---------- 硝皮（舊版 route_leather.js TAN：獸皮 ×3 → 熟皮 ×1，1 小時、疲累 +3、製皮熟練 +4，不收錢）在皮匠鋪的鞣皮桶 ---------- */
