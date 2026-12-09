@@ -13,9 +13,13 @@ const ROT_WORD = ['還新鮮', '開始發味', '臭了'];
 
 /* ---------- 獵刀：天星分號、山獵盟獵棚 6 兩；石記鐵鋪打得出（凡樣，會打造就會，粗鐵 1） ---------- */
 SHL_DATA.ITEMS.hunt_knife = { name: '獵刀', g: '刀', wt: 1, type: 'tool', ic: 'o_dagger', desc: '剝皮取肉用的短刀，帶在行囊裡就算。' };
-ITEMS.hunt_knife = { n: '獵刀', t: 'tool', v: 6, w: 1, ic: 'o_dagger', desc: SHL_DATA.ITEMS.hunt_knife.desc + '沒有它，用刀劍斧慢一半、少一張皮；連刃器都沒有，皮全毀。' };
+ITEMS.hunt_knife = { n: '獵刀', t: 'tool', v: 4, w: 1, ic: 'o_dagger', desc: SHL_DATA.ITEMS.hunt_knife.desc + '沒有它，用刀劍斧慢一半、少一張皮；連刃器都沒有，皮全毀。' };
 SHOPS.hy_market.stock.push(['hunt_knife', 2, 6]); SHOPS.liepeng_0.stock.push(['hunt_knife', 2, 6]);
 CK.duan.recipes.push({ id: 'p_hunt_knife', grade: 'fan', name: '獵刀', g: '刀', main: 'feng', min: 3, minCount: 1, items: null, lead: null, method: null, mats: { ore_fe: 1 }, use: {}, src: { start: true }, outItem: 'hunt_knife', ic: 'o_dagger', eff: '剝皮取肉用・行囊有就算' });
+
+// 熟練「剝皮」的門檻照這一版的實際效果改寫（舊版 data.js 的字只寫了皮）
+PROF.bo.perks = { 25: '剝得快一成半；五成多剝一張皮', 50: '快三成；剝得出完整獸皮（異獸必出），大型以上肉多一份', 75: '快四成半；取得出內丹（異獸必出，其他一成半）' };
+PROF.bo.how = '剝皮取肉（不到 10 常剝壞皮）';
 
 /* ---------- 屍體 ---------- */
 const isBigBeast = (e) => !!(e.wjBig || /^wjbig_/.test(e.mon));   // 「大的」（wildx.js）
@@ -108,7 +112,7 @@ function bloodScent(c) {
 // 撞屍體：剝皮（點地面自動走、Shift 動武的路過；放棄過一次的再撞就跨過去）
 { const TM0 = tryMove; tryMove = function (dx, dy, atk) {
   const c = !atk && !(auto && auto.path.length) && S && !S.over && !S.arrest && corpseAt(P.x + dx, P.y + dy);
-  if (c && !c.pass) { if (dx) P.fx = dx; P.face = [dx, dy]; stopHold(); skinAt(c); return false; }
+  if (c && !c.pass && !dangerNear()) { if (dx) P.fx = dx; P.face = [dx, dy]; stopHold(); skinAt(c); return false; }   // 附近有敵人剝不了：直接跨過去（不然窄路上的屍體會把逃跑的路堵死）；F 照樣會說剝不了
   return TM0(dx, dy, atk);
 }; }
 { const TO0 = touchable; touchable = function (d, any) { return !!corpseAt(P.x + d[0], P.y + d[1]) || TO0(d, any); }; }
@@ -146,6 +150,7 @@ HELP_LEAD['剝皮取肉'] = '打死的野獸屍體留在原地，閃星描黃邊
     ['刀', '獵刀（天星分號、山獵盟獵棚 6 兩，石記鐵鋪打得出）帶在行囊就算。沒有它用刀劍斧：慢一半、少一張皮；連刃器都沒有：慢一倍、皮全毀只拿肉'],
     ['鮮度', '2 小時內全拿；2–6 小時肉剩一半；6 小時以上肉臭了、皮少一張；隔天天亮屍體就沒了。夏天、熱旱快一倍，冬天、下雪慢一倍'],
     ['血腥味', `剝的時候每 ${BOSKIN.scent.every} 分鐘可能引來最近獸窩的一隻野獸（窩旁 ${BOSKIN.scent.near} 格內更容易，雨雪減半），牠走進視野就打斷`],
-    ['產物', '皮、肉照野獸的大小；異獸給異獸肉。熟練不到 10 常剝壞皮；25 多一張皮，50 有完整獸皮、大型的肉多一份，75 取得出內丹。拿不動的留在地上']])]);
+    ['產物', '皮、肉照野獸的大小；異獸給異獸肉。熟練不到 10 常剝壞皮；25 多一張皮，50 有完整獸皮、大型的肉多一份，75 取得出內丹。拿不動的留在地上'],
+    ['肉', '生肉在營火邊烤成乾糧（烹食）、配蘿蔔或辣椒做菜；也能在行囊裡「切成餌」釣魚（見「釣魚」）。生肉生吃會鬧肚子']])]);
   return p;
 }; }

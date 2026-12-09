@@ -3,6 +3,7 @@
 let AIM = null;   // 瞄準中：{ i: 技能欄第幾格, cands: 可選的敵人 }
 const ICOURL = new Map();
 function icoURL(ic) {   // 舊版 SHL_ICONS 的圖（招式、防禦、待機）
+  if (!ICOURL.has(ic) && !SHL_ICONS.raw(ic)) return ITEMS[ic] ? itemIconURL(ic) : icoURL('ui_talk');   // 第二版自有物品（肥鯉之類）沒有舊版圖：用物品圖示
   if (!ICOURL.has(ic)) { const raw = SHL_ICONS.raw(ic), [c, g] = mkc(raw.size, raw.size); PX(g, raw.rows, raw.palette, 0, 0); ICOURL.set(ic, c.toDataURL()); }
   return ICOURL.get(ic);
 }

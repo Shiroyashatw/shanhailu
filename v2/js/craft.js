@@ -116,6 +116,7 @@ function craftMisses(sk, R, res, input, picked) {
   if (R.props && Object.keys(R.props).some(p => !((res.pts[p] || 0) >= R.props[p]))) out.push('props');
   if (R.minCount && res.core < R.minCount) out.push('count');
   if (R.items && Object.keys(R.items).some(k => (input[k] || 0) < R.items[k])) out.push('items');
+  else if (R.anyOf && R.anyOf.some(g => !g.some(k => input[k] > 0))) out.push('items');   // 每一組至少一樣（魚湯：魚＋蔥或薑；cook.js）
   const L = leadsOf(R); if (L && !L.includes(res.lead)) out.push('lead');
   if (R.method && R.method !== res.method) out.push('method');
   if (R.jun && !input[R.jun]) out.push('jun');
@@ -140,7 +141,8 @@ function craftLearn(c, rid) {
   P.gold -= cost; if (SHOPS[c.place]) S.cash[c.place] = shopCash(c.place) + cost; learned().push(R.id); gainProf(CK[c.sk].prof, CK[c.sk].N.xp.learn / 2);
   log(`學會了${CK[c.sk].recipeGrades[R.grade].name}「${R.name}」（${cost} 兩）。`, 'good'); UI.refresh(); return true;
 }
-const recMats = (R) => R.mats;
+// anyOf 的方子：每一組挑身上有的那一樣（都沒有就第一樣）
+const recMats = (R) => (R.anyOf ? Object.assign({}, R.mats, Object.fromEntries(R.anyOf.map(g => [g.find(k => countItem(k)) || g[0], 1]))) : R.mats);
 // 放 n 件某種材料：品級低的先放（舊版 fill）
 function fillMat(c, id, n) { for (const q of GRADE_ORDER) { const m = Math.min(n, countItem(id, q)); if (m > 0) { c.input[matKey(id, q)] = m; n -= m; } } return n; }
 // 填料：照建議配方；打造的礦料不一定是粗鐵，手上有什麼礦就用什麼（粗鐵優先）
@@ -188,9 +190,12 @@ function craftPlan(c) {
     else { miss = craftMisses(c.sk, R, res, c.input, true); if (miss.length) why.push('還差：' + miss.map(m => m === 'count' ? `${word} ${res.core}/${R.minCount} 件` : m === 'items' ? Object.keys(R.items).map(k => ITEMS[k].n + ' ' + (inputIds(c.input)[k] || 0) + '/' + R.items[k]).join('、') : T.S.part[m]).join('、')); }
   } else {
     if (!res.count) why.push('還沒放材料');
-    const hit = recs.filter(x => !craftMisses(c.sk, x, res, c.input).length).sort((a, b) => ((b.subs || []).length + !!b.method + !!b.props) - ((a.subs || []).length + !!a.method + !!a.props));
+    const spec = (x) => (x.subs || []).length + !!x.method + !!x.props + (x.items || x.anyOf ? 2 : 0);   // 指定了料的方子（烤番薯）比只看味性的（烤肉乾糧）優先
+    const hit = recs.filter(x => !craftMisses(c.sk, x, res, c.input).length).sort((a, b) => spec(b) - spec(a));
     R = hit.find(x => craftKnown(c.sk, x)) || null;
-    if (!R) { learn = hit.find(x => x.src && x.src.learn !== false) || null; R = learn; }
+    const sp = hit.find(x => (x.items || x.anyOf) && !craftKnown(c.sk, x) && x.src && x.src.learn !== false);
+    if (sp && (!R || spec(sp) > spec(R))) { learn = sp; R = sp; }
+    else if (!R) { learn = hit.find(x => x.src && x.src.learn !== false) || null; R = learn; }
   }
   if (!craftMethods(c).includes(c.method)) why.push(`${st.name}不能${T.methods[c.method].name}`);
   const out = R ? craftOut(c.sk, R) : res.count ? freeOut(c.sk, res, c.method) : null;

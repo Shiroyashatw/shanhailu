@@ -20,6 +20,7 @@ const SHOT = process.env.SHOT || '/tmp/v2kc'; fs.mkdirSync(SHOT, { recursive: tr
     window.T = {
       at(map, x, y) { headClose(); closePanel(); if (CUR_MAP !== map) gotoMap(map, x, y); P.x = x; P.y = y; P._path = null; S.ents = S.ents.filter(e => e.k !== 'mon' || e.wjk); mapTick(); },
       noon() { S.t = Math.floor(S.t / 1440) * 1440 + 11 * 60; },
+      day() { S.t += 1440; mapTick(); },   // 往後一天要跑每日的結算：主打、本地事件是存起來的狀態，不跑的話木牌照舊的狀態算，之後一跑就換掉（獵棚的「守」偶爾不見的根因）
       settle() { for (let i = 0; i < 8; i++) for (const e of S.ents) if (e.ksid) npcTurn(e); },
       who: (id) => S.ents.find(e => e.ksid === id && !e.dead),
       press(e, re) { headClose(); UI.interact(e); if (!HEAD) return 'nohead'; const r = HEAD.rows()[0], bt = r.find(o => re.test(o.label)); if (!bt) return 'nobtn:' + r.map(o => o.label).join('|'); if (bt.dis) return 'dis'; HEAD.on[bt.act].call(HEAD); return HEAD ? HEAD.line || 'ok' : 'closed'; },
@@ -136,23 +137,23 @@ const SHOT = process.env.SHOT || '/tmp/v2kc'; fs.mkdirSync(SHOT, { recursive: tr
   r = await ev(() => {
     T.noon(); T.at('wild', 22, 71); window.WILDX_FORCE = {};
     const hide = T.sp('ks_lietou', 'hide'), herb = T.sp('ks_lietou', 'herb_zx'), shop = S.shops.liepeng_0.map(x => x.id).join();
-    let r0 = null; for (let d = 0; d < 30 && !r0; d++) { const l = wjBoard('liepeng_0'); if (l.some(s => s.kind === 'wkill') && l.some(s => s.kind === 'wguard')) r0 = l.map(s => s.kind + ':' + s.title); else S.t += 1440; }
+    let r0 = null; for (let d = 0; d < 120 && !r0; d++) { const l = wjBoard('liepeng_0'); if (l.some(s => s.kind === 'wkill') && l.some(s => s.kind === 'wguard')) r0 = l.map(s => s.kind + ':' + s.title); else T.day(); }
     return { hide, herb, shop, board: r0, cap: ksCapOf('liepeng_0') };
   });
   ok(r.hide > 0 && r.herb === 0 && r.shop === 'trap,beast_brain,hunt_knife' && r.board && r.cap === 120, '獵棚不對 ' + JSON.stringify(r));
   r = await ev(() => {
-    T.noon(); mapTick(); let sp = null; for (let d = 0; d < 30 && !(sp = wjBoard('liepeng_0').find(s => s.kind === 'wkill')); d++) S.t += 1440; wjTake('liepeng_0', sp.key); const q = S.quests[S.quests.length - 1];
+    T.noon(); mapTick(); let sp = null; for (let d = 0; d < 120 && !(sp = wjBoard('liepeng_0').find(s => s.kind === 'wkill')); d++) T.day(); wjTake('liepeng_0', sp.key); const q = S.quests[S.quests.length - 1];
     for (let i = 0; i < q.need; i++) { const e = spawnFoe(q.enemy, 21, 74); killEnt(e, P); }
     S.wj.fav.xunshou_0 = 5; ksX().fv.xunshou_0 = 5; ksX().fv.liepeng_0 = S.wj.fav.liepeng_0 || 0; const g = P.gold; wjClaim(q);
     return { st: q.status, prog: q.prog, need: q.need, pay: P.gold - g, lp: S.wj.fav.liepeng_0, xs: S.wj.fav.xunshou_0 };
   });
   ok(r.st === 'claimed' && r.prog === r.need && r.pay > 0 && r.lp > 0 && r.xs < 5, '獵的委託或對頭不對 ' + JSON.stringify(r));
-  await ev(() => { for (let d = 0; d < 30 && !wjBoard('liepeng_0').some(s => s.kind === 'wguard'); d++) S.t += 1440; wjBoardPanel('liepeng_0'); const l = PANEL.list(), g = l.find(x => x.sp && x.sp.kind === 'wguard'); if (g) PANEL.sel = g.sp.key; renderPanel(); });
+  await ev(() => { for (let d = 0; d < 120 && !wjBoard('liepeng_0').some(s => s.kind === 'wguard'); d++) T.day(); wjBoardPanel('liepeng_0'); const l = PANEL.list(), g = l.find(x => x.sp && x.sp.kind === 'wguard'); if (g) PANEL.sel = g.sp.key; renderPanel(); });
   await shot('16_liepeng_board');
   r = await ev(() => { const txt = document.body.innerText; closePanel(); return /守/.test(txt) && !/undefined/.test(txt) ? 1 : txt.slice(0, 600); });
   ok(r === 1, '獵棚木牌上「守」的字樣不對 ' + r);
   r = await ev(() => {
-    T.noon(); let sp = null; for (let d = 0; d < 30 && !sp; d++) { sp = wjBoard('liepeng_0').find(s => s.kind === 'wguard'); if (!sp) S.t += 1440; }
+    T.noon(); let sp = null; for (let d = 0; d < 120 && !sp; d++) { sp = wjBoard('liepeng_0').find(s => s.kind === 'wguard'); if (!sp) T.day(); }
     T.at('wild', 22, 71); P.fat = 0; P.sat = 100; P.hp = P.hpMax || P.hp; const nq = S.quests.length; wjTake('liepeng_0', sp.key); const q = S.quests[S.quests.length - 1], btn = T.press(T.who('ks_lietou'), /守一夜/);
     const wave = S.ents.filter(e => e.ksq === q.id && !e.dead), h = hour(); for (const e of wave) killEnt(e, P);
     return { sp: sp.key + sp.kind, nq, nq2: S.quests.length, shut: ksShut('liepeng_0'), btn, n: wave.length, h, st: q.status };

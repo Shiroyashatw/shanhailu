@@ -258,10 +258,10 @@ function bumpDir(d) {
 function interactKey() {
   if (!canAct()) return;
   const f = P.face || [P.fx || 1, 0];
-  if (touchable(f, 1)) return bumpDir(f);
-  const c = DIRS.filter(d => touchable(d));
+  if (touchable(f)) return bumpDir(f);
+  const c = DIRS.filter(d => touchable(d));   // 面前那樣現在沒事可做（田今天澆過了），旁邊有能做的（屍體、魚影）就做旁邊的
   if (c.length === 1) return bumpDir(c[0]);
-  if (!c.length) return log('身邊沒有可以互動的東西。');
+  if (!c.length) return touchable(f, 1) ? bumpDir(f) : log('身邊沒有可以互動的東西。');
   PICKDIR = 1; log('身邊不只一樣東西：按方向鍵選哪一邊，Esc 取消。');
 }
 // 包一層 UI.refresh：頭上按鈕裡的數字（銀兩、成功率）跟著變

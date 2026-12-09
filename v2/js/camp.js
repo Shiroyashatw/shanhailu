@@ -97,7 +97,7 @@ function fireSpot() {
   const dirs = [[P.fx || 1, 0], [0, P.up ? -1 : 1]].concat(DIRS);
   for (const [dx, dy] of dirs) {
     const x = P.x + dx, y = P.y + dy, k = K(x, y), o = inb(x, y) ? OB[k] : -1;
-    if (!(o === 0 || o === O.EMBERS || o === O.ASHES) || !passable(x, y) || entAt(x, y) || ROAD[k] || campBan(x, y)) continue;
+    if (!(o === 0 || o === O.EMBERS || o === O.ASHES) || !passable(x, y) || entAt(x, y) || corpseAt(x, y) || ROAD[k] || campBan(x, y)) continue;   // 屍體上不生火（skin.js）
     return [x, y];
   }
   return null;
@@ -146,6 +146,7 @@ function firePrompt(x, y) {
   const left = fireLeftH(f), fill = Math.max(1, Math.ceil((S.t + CP.CAP_H * 60 - f.until) / (burnH() * 60))), have = countItem('wood') + countItem('wood_wet');
   const opts = [['添一根柴', () => addWood(f, 1)]];
   if (fill > 1 && have > 1) opts.push([`添柴蓄滿（${Math.min(fill, have)} 根）`, () => addWood(f, fill)]);
+  if (countItem('sweet_potato')) opts.push([`丟一個番薯進火裡烤（10 分鐘・身上 ${countItem('sweet_potato')} 個）`, () => ckRoast()]);   // cook.js
   opts.push(['烹食', () => craftPanel('peng', 'fire')], ['煉藥' + (!countItem('stove') ? '（要行腳藥爐）' : S.jw && S.jw.broken && S.jw.broken.stove ? '（行腳藥爐炸壞了，要到藥鋪修）' : ''), () => craftPanel('yao', 'fire')], ['離開']);   // craft.js、panel_craft.js
   UI.choice('營火', `${left < 1 ? CX.fireLow : CX.fireLeft.replace('{h}', left)}。身上有柴 ${have} 根。`, opts);
 }

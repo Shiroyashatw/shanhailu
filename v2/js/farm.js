@@ -52,7 +52,7 @@ const FM_NEW = {
 for (const id in FM_NEW) { const [n, v, w, desc] = FM_NEW[id]; ITEMS[id] = { n, t: 'material', v, w, ic: 'fm_' + id, desc, verb: FM_CROP[id].self ? '下種' : undefined }; SHL_DATA.ITEM_CLASS[id] = 'crop'; }
 for (const c of FM_ORDER) if (!FM_CROP[c].self) ITEMS['seed_' + c] = { n: FM_CROP[c].n + '種子', t: 'material', v: Math.max(1, FM_CROP[c].p >> 1), w: 0, ic: 'fm_seed_' + c, verb: '下種', desc: `一包，種一畦。${FM_CROP[c].ss.map(s => FM_SEASON[s]).join('、')}下種，${FM_CROP[c].d} 天熟。` };
 Object.assign(ITEMS, {
-  hoe: { n: '鋤頭', t: 'tool', v: 10, w: 3, ic: 'fm_hoe', verb: '開荒', desc: '翻土用。對著野外的草地用：開一畦荒（自己開的最多 6 畦）。撞租來的、還沒翻的田也會翻。' },
+  hoe: { n: '鋤頭', t: 'tool', v: 6, w: 3, ic: 'fm_hoe', verb: '開荒', desc: '翻土用。對著野外的草地用：開一畦荒（自己開的最多 6 畦）。撞租來的、還沒翻的田也會翻。' },
   mint_water: { n: '薄荷水', t: 'material', v: 4, w: 1, ic: 'fm_mint_water', verb: '灑田', desc: '薄荷 1＋水，煉藥爐或鍋煮。灑在長蟲的田上，蟲就散了。' },
   fm_ash: { n: '草木灰', t: 'material', v: 0, w: 0, ic: 'fm_ash', verb: '撒田', desc: '營火燒完的灰。撒在田裡：這一輪收成升一級品的機率 +20%。一畦一輪只能施一次肥。' }
 });
@@ -95,7 +95,7 @@ const fmCapLeft = (sh) => { const c = fmS().cap[sh]; return Math.max(0, FM_CAP -
 
 /* ---------- 兩處租田 ---------- */
 const FM_SITES = {
-  yao: { m: 'wild', n: '青霧藥林的藥田', who: '老藥農', price: 15, cells: [[27, 64], [28, 64], [29, 64]], vat: [26, 64], hire: 1, c: [28, 64] },
+  yao: { m: 'wild', n: '青霧藥林的藥田', who: '老藥農', price: 15, cells: [[26, 55], [27, 55], [28, 55]], vat: [25, 55], hire: 1, c: [27, 55] },   // V2-QD 從 (27–29,64) 搬上來：原處其實在鎮南荒野，離山豬窩 (27,68) 四格，每次去都得先打豬
   nan: { m: 'wild', n: '南門菜地', who: '里正', price: 12, cells: [[90, 54], [91, 54], [95, 54], [96, 54]], well: [93, 54], box: [89, 53, 97, 56], gate: [89, 55], sign: [88, 56], c: [93, 55] }
 };
 const fmSiteAt = (m, x, y) => Object.keys(FM_SITES).find(s => FM_SITES[s].m === m && FM_SITES[s].cells.some(([a, b]) => a === x && b === y)) || null;
@@ -295,7 +295,7 @@ function farmBump(x, y) {
   if (!fmWet(p)) return fmWater(p);
   log(`${fmDesc(p)}。今天不用再澆了。`);
 }
-// 翻土：鋤頭，20 分鐘，疲累 +4（農事 25 減半）；兩成挖到蚯蚓（有這樣物品的話）
+// 翻土：鋤頭，20 分鐘，疲累 +4（農事 25 減半）；挖到蚯蚓的機率照 fish.js fishWormChance（兩成半，雨後五成）
 function fmTill(p, isNew) {
   if (!countItem('hoe')) return log('要鋤頭才翻得動。天星分號有賣（10 兩），石記也打得出來。', 'bad');
   if (dangerNear()) return log('附近有敵人，沒辦法翻土。', 'bad');
@@ -304,7 +304,7 @@ function fmTill(p, isNew) {
     if (isNew) fmS().plots.push(p);
     p.till = 1; gainProf('nong', 3);
     let t = '你把地翻鬆了，是一畦空田。';
-    if (ITEMS.worm && fmRnd() < 0.2) { addItem('worm', 1); t += '翻出一條蚯蚓。'; }
+    if (fmRnd() < fishWormChance()) { addItem('worm', 1); t += '翻出一條蚯蚓。'; }
     log(t, 'good'); farmSync();
   });
 }
@@ -320,6 +320,7 @@ function fmWildWhy(x, y) {
   if (![G.GRASS, G.DGRASS, G.STEPPE].filter(v => v !== undefined).includes(GR[k])) return '只有草地開得了荒。';
   if (OB[k] || NODE_AT[k]) return '那一格有東西，開不了荒。';
   if (entAt(x, y) || (P.x === x && P.y === y)) return '那一格站著人。';
+  if (corpseAt(x, y)) return '那一格躺著屍體，先處理掉。';
   const a = areaAt(x, y); if (a && a[5] && a[5].nocamp) return '這一帶不能開荒。';
   if (typeof ksBuilt !== 'undefined' && ksBuilt[mapId()] && (ksBuilt[mapId()].sheds || []).some(([x0, y0, x1, y1]) => x >= x0 - 1 && x <= x1 + 1 && y >= y0 - 1 && y <= y1 + 1)) return '這是別人的地方，不能開荒。';
   if (fmS().plots.filter(p => p.own === 'wild').length >= FM_WILD_MAX) return `自己開的荒最多 ${FM_WILD_MAX} 畦。`;
@@ -422,14 +423,14 @@ let FM_PICKLE = false;
 { const JP0 = jwPickle; jwPickle = function (b, out, n, q) { if (FM_PICKLE) { n++; log('白菜醃起來多出一份。', 'good'); } return JP0(b, out, n, q); }; }
 
 /* ---------- 租田：老藥農（春耕缺人時是事件裡那位）、里正 ---------- */
-DEF.ks_laonong = { id: 'ks_laonong', n: '老藥農', role: '藥田', job: 'herb', temper: 'quiet', lvl: 3, look: JE_LOOK.farmer, pos: [28, 65], sched: [[0, 28, 65, 1]], shop: 'nong_0',
+DEF.ks_laonong = { id: 'ks_laonong', n: '老藥農', role: '藥田', job: 'herb', temper: 'quiet', lvl: 3, look: JE_LOOK.farmer, pos: [29, 55], sched: [[0, 29, 55, 1]], shop: 'nong_0',
   lines: ['藥田一畦一季十五兩，水缸就在旁邊。', '懶得天天來？一畦一天一兩，我替你澆。', '入了冬，只有霜苓種得活。'] };
 AFF_GIFT.ks_laonong = GIFT_JOB.herb || GIFT_JOB.drifter;
 WK_SYNC.push(() => {
   if (!onWild() || P._away) return;
   const spring = S.ents.some(e => e.def === 'je_farmer' && !e.dead), i = S.ents.findIndex(e => e.def === 'ks_laonong');
   if (spring) { if (i >= 0 && !S.ents[i].dead) S.ents.splice(i, 1); return; }   // 春耕缺人那幾天，事件裡的老藥農就是他
-  if (i < 0) { const e = mkNpc(DEF.ks_laonong); S.ents.push(e); placeNear(e, 28, 65); }
+  if (i < 0) { const e = mkNpc(DEF.ks_laonong); S.ents.push(e); placeNear(e, 29, 55); }
 });
 const fmSiteOf = (e) => (e.def === 'ks_laonong' || e.def === 'je_farmer' ? 'yao' : e.def === 'np_zhou' ? 'nan' : null);
 const fmMine = (s) => (S.farm ? S.farm.plots.filter(p => p.site === s) : []);
@@ -506,7 +507,7 @@ HELP_GROUP[1].push('種田'); HELP_LEAD['種田'] = '租一畦田或自己開荒
   const p = HP0();
   p.push(['種田', kv([
     ['哪裡種', '租田：青霧藥林的藥田找老藥農（3 畦，一畦一季 15 兩，春耕缺人幫過忙那年八折；可付錢代澆，每畦每日 1 兩）；灰窯南門外的菜地找鎮衙的里正（4 畦，12 兩）。租約到季末，季末三天內可續租；沒續的田連田裡的東西歸還地主。開荒：鋤頭對著野外的草地用（不在路上、鎮裡、別人的地方、採集點上），自己開的最多 6 畦'],
-    ['翻土', '撞沒翻的田（要鋤頭）：20 分鐘、疲累 +4。鋤頭天星分號 10 兩，石記也打得出來'],
+    ['翻土', '撞沒翻的田（要鋤頭）：20 分鐘、疲累 +4。鋤頭天星分號 10 兩，石記也打得出來。常翻出蚯蚓（雨後更多），是釣魚的餌（見「釣魚」）'],
     ['下種', '撞空田：身上只有一種種子就直接種，多種才問。季節不對的種不活。種子天星分號、老藥農有賣；番薯、蔥直接拿收成當種'],
     ['澆水', '每天一次（06:00 換日）。身邊三格有水（河、井、水缸）就能澆；不然用水囊，一囊澆 2 畦，回水邊自動裝滿。下雨、雷雨季那天不用澆；熱旱一天要澆兩次。一天沒澆那天不長，連三天沒澆就枯死（番薯耐旱，五天）'],
     ['收成', '熟了會閃，撞上去收（10 分鐘），收完是空田，到換季前不用再翻。熟了三天不收收成減半（南瓜十天），再三天爛掉。三成機率多留一包種'],
@@ -514,6 +515,7 @@ HELP_GROUP[1].push('種田'); HELP_LEAD['種田'] = '租一畦田或自己開荒
     ['肥', '一畦一輪一次，從行囊對著田用：藥渣收成 +1；草木灰（撞燒完的灰燼收一把）收成升一級品的機率 +20%。種過黃豆的那一畦下一輪多收一份'],
     ['農事', '25：三成多收一份、翻土疲累減半；50：地圖上標出缺水（藍滴）、長蟲（紅點）的田，留種五成；75：收成有機會出良品以上'],
     ['看田', '角色面板（C）「田」分頁：每畦在哪、種什麼、第幾日、乾或潤、有沒有事。只能看'],
+    ['下鍋', '番薯丟進營火就能烤（行囊裡選「丟進營火烤」，或撞營火）；玉米、粟各兩份烤成兩塊餅（粟餅就是乾餅）；南瓜＋粟煮南瓜粥；白菜加鹽在客棧醃，一次四份。魚湯、蘿蔔燉肉、辣子肉老窯客棧的灶教（4 兩）'],
     ['賣', '回春藥鋪、天星分號、老窯客棧收新作物，三家各一天最多收 40 兩。辣椒在渡陰關收價高']])]);
   return p;
 }; }
