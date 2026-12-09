@@ -139,7 +139,7 @@ const SHOT = process.env.SHOT || '/tmp/v2kc'; fs.mkdirSync(SHOT, { recursive: tr
     let r0 = null; for (let d = 0; d < 30 && !r0; d++) { const l = wjBoard('liepeng_0'); if (l.some(s => s.kind === 'wkill') && l.some(s => s.kind === 'wguard')) r0 = l.map(s => s.kind + ':' + s.title); else S.t += 1440; }
     return { hide, herb, shop, board: r0, cap: ksCapOf('liepeng_0') };
   });
-  ok(r.hide > 0 && r.herb === 0 && r.shop === 'trap,beast_brain' && r.board && r.cap === 120, '獵棚不對 ' + JSON.stringify(r));
+  ok(r.hide > 0 && r.herb === 0 && r.shop === 'trap,beast_brain,hunt_knife' && r.board && r.cap === 120, '獵棚不對 ' + JSON.stringify(r));
   r = await ev(() => {
     T.noon(); mapTick(); let sp = null; for (let d = 0; d < 30 && !(sp = wjBoard('liepeng_0').find(s => s.kind === 'wkill')); d++) S.t += 1440; wjTake('liepeng_0', sp.key); const q = S.quests[S.quests.length - 1];
     for (let i = 0; i < q.need; i++) { const e = spawnFoe(q.enemy, 21, 74); killEnt(e, P); }

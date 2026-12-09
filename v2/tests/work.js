@@ -122,7 +122,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     ok(countItem('meat') === m0 + 1 && countItem('hide') === h0 + 1 && !wkX().snares.length && OB[K(s.x, s.y)] !== O.WK_SNARE && countItem('trap') === tr0, '收留陷不對 ' + lastLog());
     addItem('trap', 1); huntKeep(0); const s2 = wkX().snares[0]; S.t += 3 * 1440; npcSync(); ok(!wkX().snares.length && OB[K(s2.x, s2.y)] !== O.WK_SNARE, '兩日沒收的留陷還在');
     // 異獸內丹、問獸潮
-    const rb = spawnFoe('redboar', 3, 3); rb.inv = []; gd('shanlie').rank = 1; KILL_HOOKS.forEach(f => f(rb)); ok(rb.inv.some(i => i.id === 'beast_core'), '獵手獵到異獸沒有內丹'); rb.dead = 1;
+    const rb = spawnFoe('redboar', 3, 3); rb.inv = []; gd('shanlie').rank = 1; SKIN_HOOKS.forEach(f => f(rb)); ok(rb.inv.some(i => i.id === 'beast_core'), '獵手獵到異獸沒有內丹'); rb.dead = 1;
     gd('shanlie').rank = 2; ok(workGuildOpts('shanlie').some(o => o.arg === 'tide'), '老獵不能問獸潮'); workGuildDo('shanlie', 'tide'); ok(/獸潮/.test(lastLog()), '問獸潮沒回答');
     return { fail, out: { trail: T && T.pts.length } };
   });

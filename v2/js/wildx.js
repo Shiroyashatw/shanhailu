@@ -364,9 +364,9 @@ function wjAlert(key, but) { for (const o of S.ents) if (o.wjk === key && !o.dea
 
 /* ---------- 打死：主打、事件、護送；追到大的皮肉升一級 ---------- */
 const WJ_UP = { white: 'blue', blue: 'rare', rare: 'rare', legend: 'legend' };
+SKIN_HOOKS.push((e) => { if (e.wjBig && !e.wjk) for (const it of e.inv) if (['hide', 'hide_fine', 'meat', 'beast_meat'].includes(it.id)) it.q = WJ_UP[gradeOf(it)]; });   // 剝皮取肉時（skin.js）
 KILL_HOOKS.push((e) => {
   if (e.k !== 'mon') return;
-  if (e.wjBig && !e.wjk) for (const it of e.inv) if (['hide', 'hide_fine', 'meat'].includes(it.id)) it.q = WJ_UP[gradeOf(it)];
   if (!e.wjk) return;
   const [t, loc] = e.wjk.split(':'), st = t === 'f' ? wjF(loc) : t === 'e' ? wjE(loc) : null;
   if (t === 'esc') { if (!S.ents.some((o) => o !== e && o.wjk === e.wjk && !o.dead)) { const n = WJN.flag.caravan.escortSilver[(wjF('chakou').tier || 1) - 1]; P.gold += n; log(`商隊的人追上來道謝，掌櫃塞給你 ${n} 兩。`, 'good'); UI.float(P.x, P.y, `+${n} 兩`, '#f2c94d'); } return; }

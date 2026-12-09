@@ -82,10 +82,12 @@ const path = require('path');
     alertFoe(ds, true); ok(/逃兵：「/.test(S.log[S.log.length - 1].t), '逃兵沒有開口');
     ds.aw = 0; S.t = d0 + 1440 + 600; beastHour(); ok(!dsN(), '天亮後逃兵還在'); S.t = tSave;
 
-    // 8. 殺狼掉皮肉，剝皮熟練會漲
+    // 8. 殺狼不掉皮肉、留下屍體；剝皮取肉才拿到，剝皮熟練那時才漲（skin.js，細節在 tests/skin.js）
     const bx = P.prof.bo.xp + P.prof.bo.lv * 100, w2 = pk[0]; killEnt(w2, P);
     const loot = S.gitems.filter(g => g.x === w2.x && g.y === w2.y).map(g => g.id);
-    ok(loot.includes('hide') && loot.includes('meat'), '狼沒掉皮或肉 ' + loot);
+    ok(!loot.includes('hide') && !loot.includes('meat') && isCorpse(w2) && P.prof.bo.xp + P.prof.bo.lv * 100 === bx, '狼一死就掉皮肉或沒留屍體 ' + loot);
+    P.prof.bo.lv = 10; addItem('hunt_knife', 1); const m0 = countItem('meat'); skinAt(w2, 1);
+    ok(countItem('meat') > m0 && !isCorpse(w2), '剝皮取肉沒拿到肉');
     ok(P.prof.bo.xp + P.prof.bo.lv * 100 > bx, '剝皮熟練沒漲');
     // 逃兵：銀兩、不剝皮
     const bx2 = P.prof.bo.xp; killEnt(ds, P); ok(S.gitems.some(g => g.x === ds.x && g.y === ds.y && g.id === 'gold') && P.prof.bo.xp === bx2, '逃兵掉落不對');

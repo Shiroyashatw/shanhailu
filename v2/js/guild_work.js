@@ -192,8 +192,8 @@ ODEF[O.WK_SNARE].use = (x, y, k, go) => {
   for (const [id, n] of HUNT.keep.gain) addItem(id, n); addItem('trap', 1);
   log(`收了留下的夾子：${HUNT.keep.gain.map(([id, n]) => ITEMS[id].n + ' ×' + n).join('、')}，夾子收回來了。`, 'good'); UI.refresh();
 };
-// 獵手以上獵到異獸：一定取得內丹
-KILL_HOOKS.push((e) => {
+// 獵手以上剝異獸：一定取得內丹（剝皮取肉時，skin.js）
+SKIN_HOOKS.push((e) => {
   if (e.k !== 'mon' || !FOE[e.mon].beast || !FOE[e.mon].rare || guildRank('shanlie') < 1 || e.inv.some(i => i.id === 'beast_core')) return;
   e.inv.push({ id: 'beast_core', n: 1 }); log('山獵盟的手法：異獸的內丹完完整整取了出來。', 'good');
 });

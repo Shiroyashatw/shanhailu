@@ -1,5 +1,5 @@
 'use strict';
-/* V2-L 野獸：窩與每日補充、遊走與察覺、追與放棄、伏擊、剝皮與掉落、獸跡追蹤。
+/* V2-L 野獸：窩與每日補充、遊走與察覺、追與放棄、伏擊、剝皮與掉落（有皮肉的在 skin.js 剝）、獸跡追蹤。
  * 數量照舊版 WILDS／EXPLORE 的獸跡點每日上限加季節（season_data.js YIELD.track、TRACK），
  * 掉落照舊版 game.js victory、killEnemy，追蹤照 track，察覺距離的天候與黑夜係數照 SHL_TIME.stealthMult（D.TIME.STEALTH）。 */
 
@@ -99,21 +99,29 @@ function monTurn(e) {
 }
 
 /* ---------- 剝皮與掉落（舊版 victory、killEnemy） ---------- */
+// 有皮或肉的野獸：打死時不擲，屍體留在原地，剝皮取肉時才擲（skin.js）；沒皮沒肉的（毒蟲、沼蛭…）照舊打死就擲
+const peltOf = (E) => !!(E.beast && (E.skin[1] > 0 || E.meat[1] > 0));
+const SKIN_HOOKS = [];   // 剝皮的產物擲完之後：f(e)，可以改 e.inv（大的升品級、異獸皮、獵手取內丹、手廢了剝不了皮）
+// 剝皮的產物：add(id, n, q) 收下；o.sk(皮)、o.mt(肉) 加減，o.meat 肉是哪一樣（skin.js 用：刀、鮮度、手生、異獸肉）。回傳有沒有剝到東西
+function beastLoot(E, add, o) {
+  o = o || {};
+  let sk = ri(E.skin[0], E.skin[1]), fine = 0, mt = ri(E.meat[0], E.meat[1]);
+  if (sk && perk('bo', 25) && rnd() < 0.5) sk += 1;
+  if (sk && rnd() < affixSum('skin') / 100) sk += 1;   // 詞綴「剝皮收成」（affix.js）
+  if (o.sk) sk = o.sk(sk);
+  if (sk && perk('bo', 50) && (E.rare || rnd() < 0.5)) { fine = E.rare ? sk : 1; sk -= fine; }   // 剝皮 50：完整獸皮（異獸必出）
+  if (o.mt) mt = o.mt(mt);
+  add('hide', sk); add('hide_fine', fine); add(o.meat || 'meat', mt);
+  if (E.extra) add(E.extra, 1);
+  if (sk || fine) for (const d of SHL_CRAFT_DATA.SKIN_DROPS.concat(SHL_CRAFT_DATA.FORGE_SKIN)) if (rnd() < d.p) add(d.item, 1, gatherGrade(d.item, 'cai'));   // 獸膽；打造用的獸筋、獸血（品級照舊版 skinDrops 擲：看採藥熟練）
+  if (perk('bo', 75) && (E.rare || rnd() < 0.15)) add('beast_core', 1);
+  return !!(sk || fine || mt || E.extra);
+}
 KILL_HOOKS.push((e) => {
   if (e.k !== 'mon') return;
   const E = FOE[e.mon], got = [];
   const add = (id, n, q) => { if (!n) return; q = gradeOf({ id, q }); e.inv.push(q === 'white' ? { id, n } : { id, n, q }); got.push(itemName({ id, q }) + (n > 1 ? ' ×' + n : '')); };   // 品級：基本品級（items.js）
-  if (E.beast) {
-    let sk = ri(E.skin[0], E.skin[1]), fine = 0; const mt = ri(E.meat[0], E.meat[1]);
-    if (sk && perk('bo', 25) && rnd() < 0.5) sk += 1;
-    if (sk && rnd() < affixSum('skin') / 100) sk += 1;   // 詞綴「剝皮收成」（affix.js）
-    if (sk && perk('bo', 50) && (E.rare || rnd() < 0.5)) { fine = E.rare ? sk : 1; sk -= fine; }   // 剝皮 50：完整獸皮（異獸必出）
-    add('hide', sk); add('hide_fine', fine); add('meat', mt);
-    if (E.extra) add(E.extra, 1);
-    if (sk || fine) for (const d of SHL_CRAFT_DATA.SKIN_DROPS.concat(SHL_CRAFT_DATA.FORGE_SKIN)) if (rnd() < d.p) add(d.item, 1, gatherGrade(d.item, 'cai'));   // 獸膽；打造用的獸筋、獸血（品級照舊版 skinDrops 擲：看採藥熟練）
-    if (perk('bo', 75) && (E.rare || rnd() < 0.15)) add('beast_core', 1);
-    if (sk || fine || mt || E.extra) gainProf('bo', 6, E.lv);
-  }
+  if (E.beast && !peltOf(E)) { if (beastLoot(E, add)) gainProf('bo', 6, E.lv); for (const f of SKIN_HOOKS) f(e); }
   if (E.drop && rnd() < E.drop[1]) add(E.drop[0], 1);
   P.fat = clamp(P.fat + 3, 0, 100);   // 舊版 victory：打完一場疲累 +3
   if (got.length) log(`你從${eName(e)}身上${E.beast ? '剝下' : '搜出'}了${got.join('、')}。`, 'good');

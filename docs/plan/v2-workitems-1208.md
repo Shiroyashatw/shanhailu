@@ -2040,7 +2040,7 @@ V2-CA 只放了地圖、店與王法。這一項把灰窯鎮已經有的鎮上�
 
 | 工項 | 狀態 | 備註 |
 | --- | --- | --- |
-| V2-QA 剝皮取肉 | 進行中 | `skin.js`、`tests/skin.js` |
+| V2-QA 剝皮取肉 | 已合併 | `skin.js`、`tests/skin.js`。有皮肉的野獸死後留屍體（ent 上 `cp`＝還沒處理、`pass`＝放棄過；死亡時間用 `deadT`），撞或 F 直接跑條。`beast.js`：原算法搬成 `beastLoot(E, add, o)`、`peltOf(E)`、`SKIN_HOOKS`（剝完才跑的鉤子；`guild_work.js` 取內丹、`forbid.js`、`wildx.js`「大的」都改掛這裡）。`skin.js`：`isCorpse`、`corpseAt`、`skinAt(e, go)`、`skinMins`、`rotStage`（0 新鮮／1 發味／2 臭）、`bladeOf`（0 獵刀／1 刀劍斧／2 無）、`bloodScent`、數值在 `BOSKIN`（`SKIN` 已被 defs.js 用掉）。物品 `hunt_knife`、圖樣 `p_hunt_knife`。時間湊偶數（一步 2 分），山豬顯示 46 分。拿不動的（超過 `carryCap()`）留在地上。留尾：v2 只有「平民」一張出身卡，沒有獵戶出身可帶刀；地城沒有獸窩所以沒有血腥味；剝皮本身不加疲累；`tests/sites.js` 靠擲骰偶爾不過（原版也會）。 |
 | V2-QB 釣魚 | 已合併 | `fish.js`、`art_fish.js`、`tests/fish.js`。魚影不是地圖物件（畫在水面上，位置由世界種子＋圖＋日子算，存檔只記 `S.fish` 今天各處釣走幾尾）。物品 `rod_bamboo`、`rod_good`、`worm`、`bait_meat`、`fish_small`、`fish_carp`、`fish_eel`、`fish_silver`、`fish_red`、`fish_weed`、`old_boot`、`rust_box`；熟練 `diao`；`fishWormChance()`（翻土挖蚯蚓的機率，種田用）、`fishSpots()`、`fishCast(dx,dy)`、`fishOrder()`；測試鉤 `window.FISH_FORCE`；店 `SHOPS.hy_fish`（魚販其實在灰窯早市，不在渡陰關；渡陰由天星關市收銀梭、赤鱗）；賣魚每店每天 30 兩上限 `FISH.CAP`。留尾：魚販的單是他自己的對話選項、沒上委託榜；雨後地上撿蚯蚓沒做；竹釣竿在行囊裡用柴＋獸筋做（不走 craft 引擎）。 |
 | V2-QC 種田 | 進行中 | `farm.js`、`art_farm.js`、`tests/farm.js` |
 | V2-QD 收尾（接線、食材味性與 8 道菜、真按鍵） | 待派 | 等 QA–QC 合併 |

@@ -171,7 +171,7 @@ const path = require('path');
 
   // 10. 異獸必掉異獸皮（良品）；老獵有異獸獵單、皮匠行收異獸皮
   r = await ev(() => {
-    T_spot(); const e = T_foe('redboar', 1); e.inv = []; for (const f of KILL_HOOKS) f(e);
+    T_spot(); const e = T_foe('redboar', 1); e.inv = []; for (const f of SKIN_HOOKS) f(e);   // 剝皮取肉時才給（skin.js）
     return { hide: e.inv.filter(i => i.id === 'beast_hide').map(i => i.q), hunt: GUILD.shanlie.jobs.some(j => j[1] === 'redboar'), sup: GUILD.pijiang.jobs.some(j => j[1] === 'beast_hide') };
   });
   out.hide = r; ok(r.hide.length === 1 && r.hide[0] === 'blue' && r.hunt && r.sup, '異獸皮、獵單、皮匠差事不對：' + JSON.stringify(r));

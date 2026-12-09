@@ -58,7 +58,7 @@ const wuHandNo = (sk) => log(mtx(MGS.wuHandNo, { what: MGS.wuSkill[sk] || '這�
   try { return G0(k, go); } finally { passTime = pt; actRing = ar; }
 }; }
 // 兩手都廢：剝不了皮（獸皮、完整獸皮、剝皮順手得的料都沒有；異獸皮照舊版一定有）
-KILL_HOOKS.push((e) => {
+SKIN_HOOKS.push((e) => {
   if (e.k !== 'mon' || !FOE[e.mon].beast || wuHandMul('bo')) return;
   const skin = ['hide', 'hide_fine', 'beast_core'].concat(SHL_CRAFT_DATA.SKIN_DROPS.concat(SHL_CRAFT_DATA.FORGE_SKIN).map(d => d.item));
   const n = e.inv.length; e.inv = e.inv.filter(it => !skin.includes(it.id)); if (e.inv.length < n) wuHandNo('bo');
@@ -308,8 +308,8 @@ KILL_HOOKS.push((e) => {
 });
 
 /* ---------- 異獸皮、內丹、老獵的異獸獵單、皮匠行收異獸皮 ---------- */
-// 任何異獸必掉一張異獸皮（良品；舊版 route_hunt.js，不擲骰、不看剝皮）
-KILL_HOOKS.push((e) => { if (e.k === 'mon' && FOE[e.mon].beast && FOE[e.mon].rare && !e.caught) { e.inv.push({ id: 'beast_hide', n: 1, q: 'blue' }); log(`${eName(e)}的皮又厚又韌：異獸皮 ×1。`, 'good'); } });
+// 任何異獸剝皮必得一張異獸皮（良品；舊版 route_hunt.js，不擲骰、不看剝皮熟練；沒刃器割爛，skin.js）
+SKIN_HOOKS.push((e) => { if (e.k === 'mon' && FOE[e.mon].beast && FOE[e.mon].rare && !e.caught) e.inv.push({ id: 'beast_hide', n: 1, q: 'blue' }); });
 // 無名古塚的箱子補上極稀有材料（地城產生器已擲好 d.rare；高一級的箱子有 5–10% 內丹）
 { const T0 = tombInit; tombInit = function (f) {
   T0(f);

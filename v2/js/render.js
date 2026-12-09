@@ -366,11 +366,11 @@ function draw(now) {
   if (auto && auto.path.length) { const tk = auto.path[0], tx = tk % MW, ty = (tk / MW) | 0; vg.strokeStyle = `rgba(242,180,65,${.5 + Math.sin(now / 120) * .3})`; vg.strokeRect(tx * 16 - camx + 2.5, ty * 16 - camy + 2.5, 11, 11); }
   const rows = new Array(y1 - y0 + 1);
   const addE = (e, p) => { const r = Math.ceil(p[1] - .001) - y0; if (r < 0 || r > y1 - y0 || p[0] < x0 - 1 || p[0] > x1 + 1) return; (rows[r] || (rows[r] = [])).push([e, p]); };
-  for (const e of S.ents) if (!e.dead && (!dn || VIS[K(e.x, e.y)])) addE(e, rpos(e, now));
+  for (const e of S.ents) if ((!e.dead || isCorpse(e)) && (!dn || VIS[K(e.x, e.y)])) addE(e, rpos(e, now));   // 屍體（skin.js）
   addE(P, pp);
   for (let y = y0; y <= y1; y++) {
     for (let x = x0; x <= x1; x++) { const k = y * MW + x, o = OB[k]; if (o) drawObj(o, x, y, k, fr); }
-    const r = rows[y - y0]; if (r) for (const [e, p] of r) drawEnt(e, p, now);
+    const r = rows[y - y0]; if (r) for (const [e, p] of r) (e.dead ? drawCorpse : drawEnt)(e, p, now);
   }
   if (dn) dunDark(now, pp, x0, y0, x1, y1);
   else { const M = MAPS[CUR_MAP]; critters(now, hh, na, wx); wxTint(wx); if (M.fx) M.fx(now, x0, y0, x1, y1, na, 0); stirFx(now, x0, y0, x1, y1); heroFx(now, x0, y0, x1, y1, na); lighting(now, pp); if (M.fx) M.fx(now, x0, y0, x1, y1, na, 1); wxParticles(now, na, wx); nightLife(now, hh, na, wx); mistFx(now, hh, na); }   // 紅霧潮（mist.js）   // M.fx：這張圖自己的特效，光影前、後各畫一次（腐骨沼的油光、磷火）
