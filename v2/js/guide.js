@@ -1,7 +1,8 @@
 'use strict';
-/* V2-HC 引導：門路（沒聽說→聽說→做過）、眼下（紅字提醒＞委託可交＞小目標＞進行中的委託＞打算＞聽說過的門路）、目的地標記、上門、里程碑。
+/* V2-HC 引導：消息（沒聽說→聽說→做過）、眼下（紅字提醒＞委託可交＞有人交代的小目標（teach.js）＞小目標＞進行中的委託＞打算＞聽說過的消息）、目的地標記、上門、里程碑。
+ * V2-RF：GDATA.WAYS 分機制（kind 'mech'，teach.js 由人教，不經聽說）與消息（去處與機會，下面這些來源）；畫面上「門路」一律改叫「消息」。
  * 照舊版 js/guide.js、js/guide_now.js 的規則重寫；資料在 guide_data.js，畫面在 panel_guide.js。
- * 門路的來源：做到（done 輪詢）、看見（see）、閒談帶一句（talk，包 headOpen 的「交談」）、傳聞帶路（rumor，包 rumorNew）、
+ * 消息的來源：做到（done 輪詢）、看見（see）、閒談帶一句（talk，包 headOpen 的「交談」）、傳聞帶路（rumor，包 rumorNew）、
  *   做到前一條（next）、上門（visit：那人頭上黃色「！」走過來，到你面前冒泡泡說那句話；節流照舊版）。
  * 存檔 S.guide = { h 聽說 {id: [日, 來源]}, d 做過 {id: 日}, ev 做過的事 {bed, camp, diag, alley, map_<圖>}, mile 里程碑 {id: 日},
  *   gd 小目標做到的日 {1..4}, rm 紅字提醒 {k: 日（正＝開著、負＝那天出過已解除）}, plan 醒來時點的活法（WAKE.lives 序號）, tgt 地圖上標的目的地 { go, n },
@@ -18,14 +19,17 @@ function gX() {
 }
 const gdNeed = (w) => !w.need || !!w.need();
 const gdOpen = (id) => !gX().d[id] && gdNeed(GW[id]);
-// 聽說：記下來源；寫一行日誌、出一條小橫幅（門路頁看得到）
+const gdMech = (id) => !!(GW[id] && GW[id].kind === 'mech');
+// 聽說：記下來源；寫一行日誌、出一條「消息」小橫幅（消息頁看得到）。機制不經聽說（teach.js 由人教），只記下來源、有給句子才寫日誌
 function gdHear(id, from, line) {
   const g = gX(), w = GW[id]; if (!w || g.h[id] || g.d[id]) return false;
   g.h[id] = [day(), from];
-  feelSay(line || `聽說了一條門路：${w.text}`, 'good');
-  if (typeof facBanner === 'function') facBanner(`門路・${GDATA.LIFE[w.life][0]}：${w.t}`, 'town');
+  if (w.kind === 'mech') { if (line) feelSay(line, 'good'); return true; }
+  feelSay(line || `消息：${w.text}`, 'good');
+  if (typeof facBanner === 'function') facBanner(gdBan(w), 'town');
   return true;
 }
+const gdBan = (w) => `消息・${GDATA.LIFE[w.life][0]}：${w.t}`;
 function gdDone(id) {
   const g = gX(); if (!GW[id] || g.d[id]) return;
   g.d[id] = day(); if (!g.h[id]) g.h[id] = [day(), 'self'];
@@ -116,6 +120,7 @@ function gdNow() {
   if (wk) out.push({ text: GDATA.WARN[wk].text, go: { b: gdNearB(GDATA.WARN[wk].near) }, warn: 1, ic: { food: 'ui_food', cold: 'ui_fire', bed: 'bedroll', money: 'ui_coin' }[wk] });
   const rq = S.quests.find(q => q.status !== 'claimed' && feelReady(q));
   if (rq) out.push({ text: `交「${rq.title.replace(/ ×\d+/, '')}」`, go: { b: Q_BOARD[qTown(rq)] || 'hy_board' }, ic: 'ui_quest' });
+  if (typeof tcNowLines === 'function') out.push(...tcNowLines());   // 有人教的小目標（teach.js）
   const gd = g.gd, d = day(), goals = [];
   if (gd[1] === undefined) goals.push(1); else if (gd[2] === undefined) goals.push(2);
   if (gd[3] === undefined && (d >= 31 || (gd[2] !== undefined && d >= gd[2] + 10))) goals.push(3);
@@ -125,7 +130,7 @@ function gdNow() {
   if (aq) out.push({ text: aq.title.replace(/ ×\d+/, '') + (aq.kind === 'kill' ? ` ${aq.prog}/${aq.need}` : ''), go: gdQuestGo(aq), ic: 'ui_quest' });
   const W = GDATA.WAKE.lives[g.plan];
   if (W && gd[2] === undefined) out.push({ text: `打算：${W.plan}`, tip: W.text, go: W.go, ic: W.ic });
-  const wid = Object.keys(g.h).filter(i => GW[i] && !g.d[i] && !GW[i].dark && GW[i].go && gdNeed(GW[i])).sort((a, b) => g.h[b][0] - g.h[a][0])[0];
+  const wid = Object.keys(g.h).filter(i => GW[i] && !g.d[i] && !GW[i].dark && !gdMech(i) && GW[i].go && gdNeed(GW[i])).sort((a, b) => g.h[b][0] - g.h[a][0])[0];
   if (wid) out.push({ text: GW[wid].t, tip: GW[wid].text, go: GW[wid].go, ic: GDATA.LIFE[GW[wid].life][1] });
   return out.slice(0, 2);
 }
@@ -177,14 +182,14 @@ function gdVisitStep(e) {
   return ho0(def);
 }; }
 // 傳聞帶路：跟別的題材一起擲；講過就記成聽說，不佔傳聞的格
-RUMOR_NAME.way = '門路';
+RUMOR_NAME.way = '消息';
 { const rn0 = rumorNew; rumorNew = function () {
   if (gdLive() && gdOpt() < 2 && feelTest()) {   // 測試（ACT_FAST）不擲，免得改了別支測試的亂數
     const g = gX(), d = day(), R = GDATA.RUMOR;
-    const ids = Object.keys(GW).filter(i => GW[i].rumor && !g.h[i] && gdOpen(i) && (!GW[i].dark || d >= R.darkFrom));
+    const ids = Object.keys(GW).filter(i => GW[i].rumor && !gdMech(i) && !g.h[i] && gdOpen(i) && (!GW[i].dark || d >= R.darkFrom));
     if (ids.length && rnd() < (d <= R.earlyDays ? R.early : R.late)) {
       const id = pick(ids), r = { d, kind: 'way', text: pick(GW[id].rumor) };
-      g.h[id] = [d, 'rumor']; S.npc.heard.push(r); if (S.npc.heard.length > 30) S.npc.heard.shift(); if (typeof facBanner === 'function') facBanner(`門路・${GDATA.LIFE[GW[id].life][0]}：${GW[id].t}`, 'town');
+      g.h[id] = [d, 'rumor']; S.npc.heard.push(r); if (S.npc.heard.length > 30) S.npc.heard.shift(); if (typeof facBanner === 'function') facBanner(gdBan(GW[id]), 'town');
       return r;
     }
   }

@@ -1,10 +1,10 @@
 'use strict';
 /* V2-HC 引導與門路的資料（照舊版 js/guide_data.js、guide_data2.js 的條目改寫成第二版真的有的玩法；第二版沒有的不列）
  * 去哪（go）：{ b: 建築代號 } 或 { a: 地點名（任一張戶外圖的 areas） } 或 { m: 圖, x, y, n: 名字 }。
- * 一條門路（GDATA.WAYS）：
- *   life 活法（GDATA.LIFE 的鍵）、t 短名（門路頁）、text 一句話（滑鼠停留、眼下）、go、dark 暗路（沒聽說時門路頁整組不顯示、眼下不拿來建議）
+ * 一條（GDATA.WAYS；V2-RF 起分兩類：kind 'mech' 機制＝由人教（teach.js），其餘是消息＝去處與機會）：
+ *   life 活法（GDATA.LIFE 的鍵）、t 短名（消息頁）、text 一句話（滑鼠停留、眼下；消息寫誰說的、在哪、去了能幹嘛，機制寫怎麼操作）、go、dark 暗路（沒聽說時消息頁整組不顯示、眼下不拿來建議）
  *   need() 什麼時候才會聽說；done() 做到了沒（每次結算輪詢）；next [做到後接著聽說的]
- *   來源：see { b | a, m | fn } 自己看見；talk { npc, line } 跟那人交談時帶一句；rumor [傳聞的句子]；visit { who, line } 那人走過來跟你說
+ *   消息的來源：see { b | a, m | fn } 自己看見；talk { npc, line } 跟那人交談時帶一句；rumor [傳聞的句子]；visit { who, line } 那人走過來跟你說
  * 別的玩法登記新的一條：Object.assign(GDATA.WAYS, { 代號: {...} })，載入順序在 guide_data.js 之後就行。 */
 const gdProf = (id) => !!(P.prof[id] && (P.prof[id].lv > 0 || P.prof[id].xp > 0));
 const gdEv = (k) => !!(S.guide && S.guide.ev && S.guide.ev[k]);
@@ -18,7 +18,7 @@ const gdWarm = () => P.inv.some(it => { const B = SHL_DATA.BASES[it.id]; return 
 const GDATA = {
   LIFE: { live: ['過日子', 'bread'], roam: ['闖蕩', 'ui_quest'], yi: ['行醫', 'herb_zx'], jiang: ['匠作', 'ore_fe'], lie: ['山獵', 'hide'], jun: ['從軍', 'dogtag'], shang: ['跑商', 'salt'], an: ['暗路', 'o_dagger'] },
   OPT: ['全開', '安靜', '只留頁'],
-  OPT_NOTE: ['醒來面板、眼下、上門、傳聞帶路都開', '不出醒來面板與眼下；上門、傳聞照舊', '只留說明裡的門路頁：沒人上門、傳聞不帶路'],
+  OPT_NOTE: ['醒來面板、眼下、有人上門、鎮上的人主動教、傳聞帶消息都開', '不出醒來面板與眼下；上門、主動教、傳聞照舊', '只留說明裡的消息頁：沒人上門、不主動教（請教照舊）、傳聞不帶消息'],
   // 上門的節流（舊版 VISIT）：一天一次（頭三天兩次）、兩次至少隔八小時、22–5 點不來
   VISIT: { perDay: 1, perDayEarly: 2, earlyDays: 3, gapMin: 480, quiet: [22, 5], range: 14 },
   // 傳聞帶路：跟別的題材一起擲時的權重（舊版 early 70、late 35，題材合計約 100）
@@ -85,73 +85,70 @@ const GDATA = {
     an_4: { n: '挖開第一座墳', ok: () => gdGrave() }
   },
   WAYS: {
+    // kind: 'mech' 機制（教你怎麼操作一種玩法）：不經聽說，由 teach.js 的人教（TEACH 表）；說明面板「消息」頁的「學過的事」查得到。
+    // 其餘是去處與機會：傳聞、閒談、看見、上門帶來的消息，字裡寫誰說的、在哪、去了能幹嘛，不夾操作說明。
     // ---- 過日子 ----
-    live_bed: { life: 'live', t: '客棧住一晚', text: '天黑前找地方睡：老窯客棧住一晚 8 兩，客房的床睡到天亮，生命回滿。', go: { b: 'hy_inn' },
-      see: { b: 'hy_inn' }, done: () => gdEv('bed') },
-    live_camp: { life: 'live', t: '野外露宿', text: '鎮外按 R 露宿：先撞樹撿柴，用火折子生火（開局沒帶，天星分號有賣），再睡到天亮；沒有火會凍醒。', go: { b: 'hy_market' },
-      see: { fn: () => outdoors() && !inTown(P.x, P.y) && !!townHere() }, rumor: ['野外過夜，柴要先撿夠，火一滅人就凍醒。'], done: () => gdEv('camp') },
-    live_cook: { life: 'live', t: '烤熟再吃', text: '生肉別直接啃：客棧的爐子、營火都能烹食。', go: { b: 'hy_inn' }, need: () => countItem('meat') > 0,
-      talk: { npc: 'np_liu', line: '生肉別直接啃，上回有個啃了三天沒下床。灶在後頭，自己去。' }, done: () => gdProf('peng') },
-    live_sick: { life: 'live', t: '病了看診', text: '病了去回春藥鋪看診，症狀對了，藥才好得快。', go: { b: 'hy_apoth' },
-      see: { fn: () => sickList().length > 0 }, talk: { npc: 'np_baizhu', line: '身上不舒服就來，看症狀下藥，比亂吃強。' }, done: () => gdEv('diag') },
-    live_winter: { life: 'live', t: '入冬前囤貨', text: '入冬前囤乾糧、柴和厚衣；冬天野外冷得快，柴也難撿。', go: { b: 'hy_market' }, need: () => day() >= 70,
-      rumor: ['入冬以後野外冷得快，柴要先囤夠。'], visit: { who: 'np_qian', line: '入冬前多備些乾糧和柴，冬天的路不好走。' },
+    live_bed: { life: 'live', kind: 'mech', t: '住店過夜', text: '老窯客棧住一晚 8 兩：跟柳三娘點「住一晚」，再撞客房的床睡到天亮，生命回滿。', go: { b: 'hy_inn' }, done: () => gdEv('bed') },
+    live_camp: { life: 'live', kind: 'mech', t: '野外露宿', text: '鎮外按 R：先撞樹撿柴，帶著火折子就能生火，再睡到天亮；沒有火會凍醒。', go: { b: 'hy_market' }, done: () => gdEv('camp') },
+    live_cook: { life: 'live', kind: 'mech', t: '烤熟再吃', text: '生肉撞客棧的灶或營火就能烹食；生吃容易鬧肚子。', go: { b: 'hy_inn' }, need: () => countItem('meat') > 0, done: () => gdProf('peng') },
+    live_sick: { life: 'live', kind: 'mech', t: '病了看診', text: '病了找白朮點「看診」：照症狀下藥，好得快。', go: { b: 'hy_apoth' }, need: () => sickList().length > 0, done: () => gdEv('diag') },
+    live_winter: { life: 'live', t: '入冬前囤貨', text: '天一冷野外的柴就難撿，天星分號的乾糧、柴、厚衣入冬前最好備齊。', go: { b: 'hy_market' }, need: () => day() >= 70,
+      rumor: ['聽錢四海說：入冬以後野外冷得快，柴和乾糧要先在天星分號囤夠。'], visit: { who: 'np_qian', line: '入冬前多備些乾糧和柴，冬天的路不好走。' },
       done: () => feelFoodSum() >= 100 && countItem('wood') >= 5 },
-    live_friend: { life: 'live', t: '跟鎮民熟起來', text: '多跟人交談、送禮，鎮民會跟你熟起來；熟了店家算你便宜。', need: () => day() >= 2,
-      rumor: ['常來的熟客，掌櫃都會多抹個零頭。'], done: () => S.ents.some(e => e.k === 'npc' && e.aff >= 40) },
+    live_friend: { life: 'live', kind: 'mech', t: '跟鎮民熟起來', text: '常跟人交談、送禮（點「送禮」挑一樣），好感上去了店家算你便宜。', need: () => day() >= 2, done: () => S.ents.some(e => e.k === 'npc' && e.aff >= 40) },
+    m_trade: { life: 'live', kind: 'mech', t: '買賣', text: '撞店家點「買賣」：左邊是店的貨、右邊是你的行囊，點一格再按買、賣；雙擊直接買賣一個。', go: { b: 'hy_market' }, done: () => gdEv('sell') },
     // ---- 闖蕩 ----
-    roam_board: { life: 'roam', t: '委託榜', text: '鎮衙門口的委託榜天天補到三張：採集、討伐、送貨。', go: { b: 'hy_board' },
-      see: { b: 'hy_board' }, talk: { npc: 'np_zhou', line: '榜上的差事天天有，做得好，鎮上記著你。' }, done: () => (S.stats.bounties || 0) >= 1 },
-    roam_rumor: { life: 'roam', t: '客棧打聽', text: '在老窯客棧請一輪酒打聽傳聞；每天第一則免費。', go: { b: 'hy_inn' },
-      talk: { npc: 'np_liu', line: '想聽新鮮事？請一輪酒，我讓他們說。頭一則不收錢。' }, done: () => !!(S.npc && S.npc.heard && S.npc.heard.length) },
-    roam_dun: { life: 'roam', t: '亂葬古窯', text: '鎮外北邊的亂葬古窯，裡頭漆黑，要帶燈或火把；每天換一座。', go: { a: '亂葬古窯' },
-      rumor: ['古窯那邊夜裡有光，聽說裡頭有人摸到過好東西。'], done: () => gdEv('map_guyao1') },
-    roam_crow: { life: 'roam', t: '鴉巢', text: '野徑岔口北邊塌了的烽燧，黃昏到清晨有鴉衛線人收見聞。', go: { a: '野徑岔口' },
+    roam_board: { life: 'roam', kind: 'mech', t: '委託榜', text: '撞鎮衙門口的告示牌看委託：揭一張、做完回來交，賞銀現給。', go: { b: 'hy_board' }, done: () => (S.stats.bounties || 0) >= 1 },
+    roam_rumor: { life: 'roam', kind: 'mech', t: '客棧打聽', text: '跟柳三娘點「打聽傳聞」，請一輪酒聽一則；每天第一則免費。', go: { b: 'hy_inn' }, done: () => !!(S.npc && S.npc.heard && S.npc.heard.length) },
+    roam_dun: { life: 'roam', t: '亂葬古窯', text: '鎮子西邊的亂葬古窯，窯口底下是地城，聽說有人摸到過好東西；裡頭漆黑，得帶燈。', go: { a: '亂葬古窯' },
+      rumor: ['聽老礦工說：古窯那邊夜裡有光，有人在裡頭摸到過好東西。窯口在鎮子西邊，帶盞燈再去。'], done: () => gdEv('map_guyao1') },
+    roam_crow: { life: 'roam', t: '鴉巢', text: '野徑岔口北邊塌了的烽燧，黃昏到清晨有鴉衛的線人在，收各地的見聞。', go: { a: '野徑岔口' },
       see: { fn: () => !!(S.facx && S.facx.nest) }, done: () => repOf('crow') > 0 },
-    roam_mist: { life: 'roam', t: '紅霧過後', text: '紅霧潮過後，枯骨獸徑長出血苔，懸壺社收。', go: { a: '枯骨獸徑' },
-      rumor: ['紅霧散了以後，獸徑那邊長出紅色的苔，藥鋪搶著收。'], done: () => countItem('blood_moss') > 0 },
-    roam_road: { life: 'roam', t: '官道西段', text: '灰窯原往西的官道通到渡陰關；南門外的驛站有乘黃車（四站互通，連鎮西城），也賣馬。', need: () => day() >= 2,
-      rumor: ['官道往西走一天就到渡陰關，懶得走的坐南門外驛站的乘黃車，有錢的買匹馬自己騎。'], done: () => gdEv('map_guandao') },
+    roam_mist: { life: 'roam', t: '紅霧過後', text: '紅霧潮過後，枯骨獸徑長出血苔，懸壺社收得急。', go: { a: '枯骨獸徑' },
+      rumor: ['聽白朮說：紅霧散了以後，獸徑那邊長出紅色的苔，藥鋪搶著收。'], done: () => countItem('blood_moss') > 0 },
+    roam_road: { life: 'roam', t: '官道西段', text: '灰窯原往西的官道走一天到渡陰關；南門外有驛站，乘黃車四站互通，連鎮西城。', need: () => day() >= 2,
+      rumor: ['聽驛站的車把式說：官道往西走一天就到渡陰關，南門外的驛站有車，四站互通。'], done: () => gdEv('map_guandao') },
     // ---- 行醫 ----
-    yi_cai: { life: 'yi', t: '採藥', text: '青霧藥林的止血草、清心葉，回春藥鋪收；撞採集點就採。', go: { a: '青霧藥林' },
-      see: { b: 'hy_apoth' }, talk: { npc: 'np_baizhu', line: '藥林的止血草，採來我收。一株一株拔，根別斷。' }, done: () => gdProf('cai'), next: ['yi_lu'] },
-    yi_lu: { life: 'yi', t: '借桌煉藥', text: '回春藥鋪的桌子借人煉藥，兩株止血草熬一瓶金創藥水。', go: { b: 'hy_apoth' }, need: () => countItem('herb_zx') >= 2,
-      visit: { who: 'np_baizhu', line: '草帶回來了？桌子空著，自己熬一瓶看看。火別太大。' }, done: () => gdProf('yao'), next: ['yi_she'] },
-    yi_she: { life: 'yi', t: '入懸壺社', text: '交六株止血草入懸壺社；藥鋪收藥材給好價。', go: { b: 'hy_apoth' }, need: () => gdProf('cai'),
+    yi_cai: { life: 'yi', kind: 'mech', t: '採藥', text: '青霧藥林的藥叢撞上去就採（半小時）；止血草、清心葉回春藥鋪收。', go: { a: '青霧藥林' }, done: () => gdProf('cai') },
+    yi_lu: { life: 'yi', kind: 'mech', t: '借桌煉藥', text: '回春藥鋪開門時撞藥桌煉藥：放兩株止血草，熬一瓶金創藥水。', go: { b: 'hy_apoth' }, need: () => countItem('herb_zx') >= 2, done: () => gdProf('yao'), next: ['yi_she'] },
+    yi_she: { life: 'yi', t: '懸壺社收人', text: '懸壺社缺採藥的：六株止血草當見面禮就記名，藥鋪收藥材給好價。', go: { b: 'hy_apoth' }, need: () => gdProf('cai'),
       visit: { who: 'np_baizhu', line: '手還算穩。社裡缺採藥的，六株止血草當見面禮，我替你記名。' }, done: () => gdRank('xuanhu') >= 0, next: ['yi_jiu'] },
-    yi_jiu: { life: 'yi', t: '替病人下藥', text: '社徒以上能替藥鋪裡的病人看症狀、餵藥，收診金。', go: { b: 'hy_apoth' },
-      rumor: ['回春藥鋪門口排了一早上的人，大夫一個人看不過來。'], done: () => gdRank('xuanhu') >= 1 },
+    yi_jiu: { life: 'yi', t: '藥鋪缺人看病', text: '回春藥鋪門口天天排人，懸壺社的社徒可以替病人看症狀、餵藥，收診金。', go: { b: 'hy_apoth' },
+      rumor: ['聽柳三娘說：回春藥鋪門口排了一早上的人，白大夫一個人看不過來。'], done: () => gdRank('xuanhu') >= 1 },
     // ---- 匠作 ----
-    jiang_ore: { life: 'jiang', t: '挖礦', text: '赤石廢礦的礦點撞上去挖（兩小時），石記鐵鋪收鐵礦。', go: { a: '赤石廢礦' },
-      see: { a: '赤石廢礦' }, talk: { npc: 'np_miner', line: '廢礦裡還有鐵，帶把鎬子去，別往塌的地方鑽。' }, done: () => gdProf('kuang'), next: ['jiang_yao'] },
-    jiang_yao: { life: 'jiang', t: '入窯幫', text: '交六塊鐵礦入窯幫，鐵鋪收礦料給好價。', go: { b: 'hy_smith' }, need: () => gdProf('kuang'),
+    jiang_ore: { life: 'jiang', kind: 'mech', t: '挖礦', text: '赤石廢礦的礦脈撞上去挖（兩小時），挖出的粗鐵石記鐵鋪收。', go: { a: '赤石廢礦' }, done: () => gdProf('kuang'), next: ['jiang_yao'] },
+    jiang_yao: { life: 'jiang', t: '窯幫收人', text: '窯幫在收人：交六塊鐵礦記名，鐵鋪收礦料給好價。', go: { b: 'hy_smith' }, need: () => gdProf('kuang'),
       visit: { who: 'np_miner', line: '你挖的礦還行。湊六塊來，窯幫給你記個名字。' }, done: () => gdRank('yaobang') >= 0 },
-    jiang_forge: { life: 'jiang', t: '借爐打造', text: '石記鐵鋪的鐵砧、鍛爐開門時借人用；洪爐會收爐丁。', go: { b: 'hy_smith' },
-      see: { b: 'hy_smith' }, talk: { npc: 'np_shigan', line: '爐子空著的時候可以借你，料自己帶。' }, done: () => gdRank('honglu') >= 0 },
+    jiang_forge: { life: 'jiang', kind: 'mech', t: '借爐打造', text: '石記鐵鋪開門時撞鐵砧打造：料自己帶（粗鐵、生鐵），照圖譜放進去就打。', go: { b: 'hy_smith' }, done: () => gdProf('duan') || gdRank('honglu') >= 0, next: ['jiang_hong'] },
+    jiang_hong: { life: 'jiang', t: '洪爐會收爐丁', text: '石記鐵鋪的洪爐會收爐丁，手藝好的升匠徒，打的東西有人收。', go: { b: 'hy_smith' }, need: () => gdProf('duan'),
+      visit: { who: 'np_shigan', line: '手還行。洪爐會缺爐丁，想入就來找我。' }, done: () => gdRank('honglu') >= 0 },
     // ---- 山獵 ----
-    lie_hunt: { life: 'lie', t: '追獸跡', text: '枯骨獸徑的獸跡撞上去追蹤，就知道野獸往哪去；打死了自己剝皮。', go: { a: '枯骨獸徑' },
-      see: { a: '枯骨獸徑' }, done: () => gdProf('zong') || gdProf('bo'), next: ['lie_meng'] },
-    lie_meng: { life: 'lie', t: '入山獵盟', text: '交四張獸皮入山獵盟（市集肉攤的獵戶管事）。',
-      rumor: ['肉攤那個獵戶說，山獵盟在收人，四張皮就行。'], done: () => gdRank('shanlie') >= 0 },
-    lie_pi: { life: 'lie', t: '皮匠行', text: '皮匠鋪收皮、硝皮；皮匠行收學徒。', go: { b: 'hy_leather' },
-      see: { b: 'hy_leather' }, talk: { npc: 'np_pijiang', line: '皮子要剝得完整，破了洞就不值錢。' }, done: () => gdRank('pijiang') >= 0 },
+    lie_hunt: { life: 'lie', kind: 'mech', t: '追獸跡', text: '枯骨獸徑地上的獸跡撞上去追蹤（一小時），看得出野獸往哪去。', go: { a: '枯骨獸徑' }, done: () => gdProf('zong'), next: ['lie_meng'] },
+    m_skin: { life: 'lie', kind: 'mech', t: '剝皮取肉', text: '野獸打死了屍體留在原地，撞上去（或按 F）剝皮取肉；帶把獵刀快得多，越新鮮肉越多。', done: () => gdProf('bo') },
+    lie_meng: { life: 'lie', t: '山獵盟收人', text: '山獵盟在收人：四張獸皮就記名，管事是市集肉攤的屠戶。', go: { m: 'wild', x: 88, y: 21, n: '市集肉攤' },
+      rumor: ['聽屠戶說：山獵盟在收人，四張皮就行，來肉攤找我。'], done: () => gdRank('shanlie') >= 0 },
+    lie_pi: { life: 'lie', t: '皮匠行', text: '皮匠鋪收生皮、硝皮；皮匠行收學徒。', go: { b: 'hy_leather' },
+      see: { b: 'hy_leather' }, talk: { npc: 'np_pijiang', line: '生皮我收，剝得完整的給好價。皮匠行缺學徒，有心就來。' }, done: () => gdRank('pijiang') >= 0 },
     // ---- 從軍 ----
-    jun_dawn: { life: 'jun', t: '從軍', text: '往西走官道到渡陰關，破曉募兵處收人，管飯。', go: { b: 'dy_board' },
-      see: { b: 'dy_board' }, rumor: ['渡陰關的破曉募兵處在收人，管吃管住。'], done: () => gdMil() >= 0, next: ['jun_ord'] },
-    jun_ord: { life: 'jun', t: '接軍令', text: '入了破曉，到破曉營的軍令牌接軍令；做得好升階、領餉。', go: { a: '破曉營' }, done: () => gdMil() >= 1 },
+    jun_dawn: { life: 'jun', t: '破曉募兵', text: '渡陰關的破曉募兵處在收人，管吃管住；往西走官道一天到。', go: { b: 'dy_board' },
+      see: { b: 'dy_board' }, rumor: ['聽周里正說：渡陰關的破曉募兵處在收人，管吃管住。往西走官道一天就到。'], done: () => gdMil() >= 0, next: ['jun_ord'] },
+    jun_ord: { life: 'jun', t: '破曉營的軍令', text: '入了破曉，破曉營的軍令牌掛著差事，做得好升階、領餉。', go: { a: '破曉營' }, done: () => gdMil() >= 1 },
     // ---- 跑商 ----
-    shang_run: { life: 'shang', t: '兩鎮的買賣', text: '灰窯的鹽、生鐵在渡陰關賣得貴；天星關市收。', go: { b: 'dy_market' },
+    shang_run: { life: 'shang', t: '兩鎮的價差', text: '灰窯的鹽、生鐵在渡陰關賣得貴，天星關市收。', go: { b: 'dy_market' },
       see: { b: 'hy_market' }, visit: { who: 'np_qian', line: '渡陰關那邊鹽鐵缺得緊，背一擔過去，價錢翻著算。' }, done: () => gdIn('dy_market') },
-    shang_star: { life: 'shang', t: '天星商會', text: '在天星的店買賣、替他們送貨，天星商會認得你了就打折。', go: { b: 'hy_market' },
-      need: () => day() >= 3, rumor: ['天星的掌櫃記帳記得細，常客買東西有折扣。'], done: () => repOf('star') >= 10 },
+    shang_star: { life: 'shang', t: '天星商會', text: '天星的店記帳記得細：在他們那裡買賣、替他們送貨，常客打折。', go: { b: 'hy_market' },
+      need: () => day() >= 3, rumor: ['聽柳三娘說：天星的掌櫃記帳記得細，常客買東西有折扣。'], done: () => repOf('star') >= 10 },
     // ---- 暗路 ----
-    an_steal: { life: 'an', dark: 1, t: '下手', text: '撞人點最後一顆「下手」：扒竊、威嚇、下藥。被看見就是案子。', need: () => day() >= 3,
-      rumor: ['市集人多的時候，錢袋最好摸。'], done: () => (S.stats.stolen || 0) > 0, next: ['an_fence'] },
-    an_fence: { life: 'an', dark: 1, t: '黑攤銷贓', text: '野徑岔口的黑攤收贓物，也能洗貨。', go: { a: '野徑岔口' }, need: () => day() >= 7,
-      rumor: ['岔口那個攤子什麼都收，不問來路。'], done: () => gdBlk() > 0, next: ['an_ghost'] },
-    an_ghost: { life: 'an', dark: 1, t: '鬼市', text: '在黑攤做過兩筆以後，渡陰關夜裡後巷掛起紅燈籠，鬼市的黑水牙郎收贓。', go: { m: 'guandao', x: 24, y: 58, n: '渡陰關後巷' },
+    an_steal: { life: 'an', dark: 1, kind: 'mech', t: '下手', text: '撞人點最後一顆「下手…」：扒竊、威嚇、下藥。被看見就是案子。', need: () => day() >= 3, done: () => (S.stats.stolen || 0) > 0, next: ['an_fence'] },
+    an_fence: { life: 'an', dark: 1, t: '黑攤銷贓', text: '野徑岔口的黑攤什麼都收，不問來路，也能洗貨。', go: { a: '野徑岔口' }, need: () => day() >= 7,
+      rumor: ['聽窯工棚戶的人說：岔口那個攤子什麼都收，不問來路。'], done: () => gdBlk() > 0, next: ['an_ghost'] },
+    an_ghost: { life: 'an', dark: 1, t: '鬼市', text: '渡陰關夜裡後巷掛起紅燈籠，鬼市的黑水牙郎收贓；黑攤熟了的人才聽得到。', go: { m: 'guandao', x: 24, y: 58, n: '渡陰關後巷' },
       need: () => gdBlk() >= 2, done: () => gdEv('alley') },
-    an_grave: { life: 'an', dark: 1, t: '盜墓', text: '灰窯原的舊墳夜裡沒人看著；挖開有東西，被看見就是案子。', go: { m: 'wild', x: 49, y: 31, n: '義莊墳地' }, need: () => day() >= 7,
-      rumor: ['義莊那邊的舊墳，聽說有人夜裡去挖過。'], done: () => gdGrave() }
+    an_grave: { life: 'an', dark: 1, t: '義莊舊墳', text: '義莊那邊的舊墳夜裡沒人看著，聽說埋了東西；被看見就是案子。', go: { m: 'wild', x: 49, y: 31, n: '義莊墳地' }, need: () => day() >= 7,
+      rumor: ['聽義莊守墓人嘀咕：那邊的舊墳，夜裡有人去挖過。'], done: () => gdGrave() },
+    // ---- 機制（只由人教，不在上面活法的消息裡出現）----
+    m_fish: { life: 'live', kind: 'mech', t: '釣魚', text: '帶釣竿（天星分號 8 兩）站在岸邊，對著水面的魚影撞上去或按 F 下竿；咬鉤了拉竿。', go: { b: 'hy_market' }, done: () => gdProf('diao') },
+    m_farm: { life: 'live', kind: 'mech', t: '種田', text: '租一畦田（老藥農、里正），帶鋤頭撞田翻土、下種、每天澆水，熟了收成。', go: { a: '青霧藥林' }, done: () => gdProf('nong') },
+    m_coach: { life: 'roam', kind: 'mech', t: '搭車與買馬', text: '南門外驛站找驛丞點「乘車」，四站互通，上車就睡；點「馬」買一匹自己騎。', done: () => gdEv('coach') || !!(S.mount && S.mount.own) }
   }
 };

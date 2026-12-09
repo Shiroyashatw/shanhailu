@@ -1,4 +1,4 @@
-// V2-HC 引導：醒來面板、眼下兩行（順序、點了標目的地、收起）、門路的四種來源與上門、里程碑橫幅、門路頁（暗路沒聽說不顯示）、三檔、說明兩層、存讀檔；
+// V2-HC 引導：醒來面板、眼下兩行（順序、點了標目的地、收起）、消息的四種來源與上門、里程碑橫幅、消息頁（暗路沒聽說不顯示）、三檔、說明兩層、存讀檔；
 // 沒有 GUIDE_FORCE 的測試環境不跳醒來面板、不出眼下
 const { chromium } = require('playwright');
 const url = 'file://' + require('path').resolve(__dirname, '../index.html');
@@ -46,13 +46,13 @@ const SHOT = '/tmp/v2hc';
   r = await ev(() => { const w = gdWhere(S.guide.tgt.go); P.x = w.x; P.y = w.y + 1; gdTick(); return S.guide.tgt; });
   ok(!r, '到了目的地沒清掉');
 
-  // 3. 門路的來源：做到（＋做到前一條）、看見、閒談帶一句、傳聞帶路
-  r = await ev(() => { P.prof.cai.xp = 1; addItem('herb_zx', 2); gdTick(); return { d: !!S.guide.d.yi_cai, next: S.guide.h.yi_lu && S.guide.h.yi_lu[1] }; });
+  // 3. 消息的來源：做到（＋做到前一條）、看見、閒談帶一句、傳聞帶路
+  r = await ev(() => { P.prof.cai.xp = 1; P.prof.yao.xp = 1; addItem('herb_zx', 2); gdTick(); return { d: !!S.guide.d.yi_lu, next: S.guide.h.yi_she && S.guide.h.yi_she[1] }; });
   ok(r.d && r.next === 'next', '做到與做到前一條不對 ' + JSON.stringify(r));
-  r = await ev(() => { const z = BIDX.hy_board; for (let k = 0; k < MW * MH; k++) if (ZN[k] === z && passable(k % MW, (k / MW) | 0) && !entAt(k % MW, (k / MW) | 0)) { P.x = k % MW; P.y = (k / MW) | 0; break; } gdTick(); return S.guide.h.roam_board && S.guide.h.roam_board[1]; });
+  r = await ev(() => { const z = BIDX.hy_market; for (let k = 0; k < MW * MH; k++) if (ZN[k] === z && passable(k % MW, (k / MW) | 0) && !entAt(k % MW, (k / MW) | 0)) { P.x = k % MW; P.y = (k / MW) | 0; break; } gdTick(); return S.guide.h.shang_run && S.guide.h.shang_run[1]; });
   ok(r === 'see', '看見沒記上 ' + r);
-  r = await ev(() => { const e = S.ents.find(x => x.def === 'np_liu'); P.x = e.x + 1; P.y = e.y; interactPanel(e); HEAD.on.talk.call(HEAD); const line = HEAD.line; headClose(); return { line, h: S.guide.h.roam_rumor && S.guide.h.roam_rumor[1] }; });
-  ok(/請一輪酒/.test(r.line) && r.h === 'talk:np_liu', '閒談沒帶一句 ' + JSON.stringify(r));
+  r = await ev(() => { const e = S.ents.find(x => x.def === 'np_pijiang'); P.x = e.x + 1; P.y = e.y; interactPanel(e); HEAD.on.talk.call(HEAD); const line = HEAD.line; headClose(); return { line, h: S.guide.h.lie_pi && S.guide.h.lie_pi[1] }; });
+  ok(/缺學徒/.test(r.line) && r.h === 'talk:np_pijiang', '閒談沒帶一句 ' + JSON.stringify(r));
   r = await ev(() => { const R = GDATA.RUMOR, R0 = [R.early, R.late], nr = () => Object.values(S.guide.h).filter(v => v[1] === 'rumor').length, n0 = nr(); R.early = R.late = 1; const x = rumorNew(); [R.early, R.late] = R0; return { kind: x && x.kind, text: x && x.text, n: nr() - n0 }; });
   // n 算這一則多帶的（前面幾段過日子時，平常的傳聞偶爾已經帶過一條路）
   ok(r.kind === 'way' && r.n === 1, '傳聞沒帶路 ' + JSON.stringify(r));
@@ -82,15 +82,15 @@ const SHOT = '/tmp/v2hc';
   ok(r === 2 && /一生走過的路・活過第一夜/.test(await ev(() => $('facban').textContent)), '里程碑沒出橫幅');
   await p.screenshot({ path: `${SHOT}/banner_mile.png`, clip: { x: 340, y: 0, width: 600, height: 160 } });
 
-  // 6. 門路頁：分活法、做過打勾；暗路沒聽說時不顯示
-  r = await ev(() => { helpPanel(); gdHelpTo('門路'); return { cat: panelEl.querySelector('.hcat.on').textContent, life: [...panelEl.querySelectorAll('.gwc h4')].map(h => h.textContent), done: [...panelEl.querySelectorAll('.gw-it.done')].map(x => x.textContent) }; });
-  ok(r.cat === '身分與門路' && !r.life.some(t => /暗路/.test(t)) && r.done.some(t => /採藥/.test(t)), '門路頁不對 ' + JSON.stringify(r));
-  await ev(() => { gdHear('an_steal', 'rumor'); renderPanel(); });
-  ok(await ev(() => [...panelEl.querySelectorAll('.gwc h4')].some(h => /暗路/.test(h.textContent))), '聽說暗路後門路頁沒顯示');
+  // 6. 消息頁：分活法、做過打勾；暗路沒聽說時不顯示
+  r = await ev(() => { helpPanel(); gdHelpTo('消息'); return { cat: panelEl.querySelector('.hcat.on').textContent, life: [...panelEl.querySelectorAll('.gwc h4')].map(h => h.textContent), done: [...panelEl.querySelectorAll('.gw-it.done')].map(x => x.textContent) }; });
+  ok(r.cat === '身分與門路' && !r.life.some(t => /暗路/.test(t)) && r.done.some(t => /採藥/.test(t)), '消息頁不對 ' + JSON.stringify(r));
+  await ev(() => { gdHear('an_fence', 'rumor'); gdHear('roam_dun', 'rumor'); renderPanel(); });
+  ok(await ev(() => [...panelEl.querySelectorAll('.gwc h4')].some(h => /暗路/.test(h.textContent))), '聽說暗路後消息頁沒顯示');
   await p.screenshot({ path: `${SHOT}/ways.png` });
   // 點一條聽說過的：標目的地
-  await ev(() => panelEl.querySelector('.gw-it[data-arg="roam_board"]').click());
-  ok(await ev(() => !PANEL && S.guide.tgt && S.guide.tgt.n === '鎮衙'), '門路頁點一條沒標目的地');
+  await ev(() => panelEl.querySelector('.gw-it[data-arg="roam_dun"]').click());
+  ok(await ev(() => !PANEL && S.guide.tgt && S.guide.tgt.n === '亂葬古窯'), '消息頁點一條沒標目的地');
 
   await ev(() => { helpPanel(); gdHelpTo('戰鬥與技能欄'); }); await p.waitForTimeout(100); await p.screenshot({ path: `${SHOT}/help.png` });
   await ev(() => gdHelpTo('引導')); await p.waitForTimeout(100); await p.screenshot({ path: `${SHOT}/help_opt.png` }); await ev(() => closePanel());
@@ -102,7 +102,7 @@ const SHOT = '/tmp/v2hc';
 
   // 8. 存讀檔
   r = await ev(() => { save(); const sv = JSON.stringify(S.guide); loadState(localStorage.getItem(SAVE_KEY)); return JSON.stringify(S.guide) === sv && S.v === 3; });
-  ok(r, '存讀檔後門路不見了');
+  ok(r, '存讀檔後消息不見了');
 
   // 9. 沒有 GUIDE_FORCE：重開不跳醒來面板、不出眼下
   const p2 = await b.newPage({ viewport: { width: 1280, height: 800 } });

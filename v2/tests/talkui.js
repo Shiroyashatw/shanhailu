@@ -34,7 +34,7 @@ const SHOT = '/tmp/v2rc'; fs.mkdirSync(SHOT, { recursive: true });
   ok(c1.cls === 'tc' && c1.nm === '錢四海' && /天星分號掌櫃/.test(c1.rl) && /天星商會/.test(c1.rl) && c1.img, '店主的卡沒有名字、職位、所屬或頭像 ' + JSON.stringify(c1));
   ok(/♥/.test(c1.fv) && /\d/.test(c1.fv) && c1.fv2 && c1.st && c1.bub, '卡上沒有好感、等級、狀態或他說的話 ' + JSON.stringify(c1));
   ok(/收/.test(c1.trade) && /現在好感 \d+/.test(c1.gift) && c1.ident[1] && /沒有未鑑定/.test(c1.ident[0]), '按鈕的說明或灰掉的原因不對 ' + JSON.stringify(c1));
-  ok(c1.dz === 'crime' && !/crime/.test(c1.g) && c1.active.endsWith('crime') && c1.kbd === '1,2,3,4,5,6', '下手沒有分到最後一排，或數字不對 ' + JSON.stringify(c1));
+  ok(c1.dz === 'crime' && !/crime/.test(c1.g) && c1.active.endsWith('crime') && c1.kbd === c1.active.split(',').map((_, i) => i + 1).join(), '下手沒有分到最後一排，或數字不對 ' + JSON.stringify(c1));
   const cov = await ev(() => { const r = T.rect(hmEl), now = performance.now(), hit = (at) => { const [x, y, t] = placeAt(at, now); return x < r[2] && r[0] < x + t && y < r[3] && r[1] < y + t; };
     return { view: r[0] >= 0 && r[1] >= 0 && r[2] <= innerWidth && r[3] <= innerHeight, w: r[2] - r[0], e: hit(HEAD.e), p: hit(P) }; });
   ok(cov.view && cov.w >= 620 && !cov.e && !cov.p, '卡跑出畫面、太窄或蓋住人 ' + JSON.stringify(cov));
@@ -44,7 +44,7 @@ const SHOT = '/tmp/v2rc'; fs.mkdirSync(SHOT, { recursive: true });
   const t0 = await ev(() => { T.who('np_qian').talkDay = 0; return HEAD.line; });
   await key('Digit1');
   ok(await ev(() => T.who('np_qian').talkDay === day() && !!HEAD), '數字鍵 1 沒交談');
-  await key('Digit6');
+  await key('Digit' + await ev(() => headActive().findIndex(x => x.act === 'crime') + 1));   // 別的檔會加按鈕，下手排第幾個用找的
   const c2 = await ev(() => ({ sub: HEAD.sub, red: !!hmEl.querySelector('.row.sub.red'), steal: !!hmEl.querySelector('.row.sub [data-act="steal"] kbd'), act: headActive()[0].act, gHidden: getComputedStyle(hmEl.querySelector('.row.g')).display === 'none' }));
   ok(c2.sub === 1 && c2.red && c2.steal && c2.act === 'steal' && c2.gHidden, '下手沒有展開成紅色的一排 ' + JSON.stringify(c2));
   await shot('2_crime');
