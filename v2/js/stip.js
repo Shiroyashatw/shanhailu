@@ -133,7 +133,7 @@ const TIPS = {
   fest() {
     const f = festOf(S.t); if (!f) return null;
     const shut = Object.keys(SHOPS).filter(sh => SHOPS[sh].n && festShut(sh, S.t)).map(sh => SHOPS[sh].n);
-    return { t: f.name, what: `節慶。${DECO_OF[f.F.id] === 'fork' ? '野徑岔口' : '水井廣場'}擺了供桌，可以上供、幫忙；廣場有祭攤。`,
+    return { t: f.name, what: festWhat(f),   // fest2.js
       now: (shut.length ? `休市：${shut.join('、')}。` : '店照常開。') + (festWarm() ? `吃過年夜飯，禦寒 +${festWarm()}。` : ''),
       left: S.t < f.s ? `${tDur(f.s - S.t)}後開始。` : `還有 ${tDur(f.e - S.t)}。`, fix: '過了就收。' };
   },

@@ -96,7 +96,7 @@ const SND = (() => {
     const grave = typeof regionName === 'function' && regionName(P.x, P.y) === '窯外墳場';
     const out = MAPS[mapId()].out, town = inTown(P.x, P.y);
     const sc = S.over ? 'dead' : title ? 'origin' : now - dangerT < 3000 ? 'combat' : !out ? 'dungeon' : town ? 'town' : 'wild';   // 戰鬥：附近有看得到你的敵人，離開 3 秒才算打完
-    const fest = town && typeof festOf === 'function' && !!festOf(S.t);
+    const fest = town && typeof festOf === 'function' && !!festOf(S.t) && festOf(S.t).F.id !== 'fest_shenzhui';   // 神墜日不奏樂（fest2.js）
     return { scene: sc, dead: sc === 'dead', night: SHL_TIME.phaseOf(S.t) === 'night', day: day(), loc: grave ? 'fenchang' : '', fest };
   }
   let lastGold = null;
