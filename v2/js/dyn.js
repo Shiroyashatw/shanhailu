@@ -12,7 +12,7 @@ const DYB = { gd: { n: '官道', cap: 3 }, yj: { n: '野徑', cap: 2 }, yk: { n:
 const DY_BLOCKS = ['gd', 'yj', 'yk', 'fz', 'sj'];
 // 空位：中心格、區塊、地名、能放的類型（舊版 SL：C 營、D 巢、E 市集、R 遺跡、A 野壇；廢墟哪一格都能放）
 const DY_SLOTS = [
-  { x: 88, y: 50, b: 'gd', n: '岔口北邊的官道旁', k: ['fair', 'camp'] },
+  { x: 92, y: 59, b: 'gd', n: '岔口北邊的官道旁', k: ['fair', 'camp'] },   // 原本在 (88,50)，那塊地蓋了灰窯驛站（mount.js STN.hy）
   { x: 62, y: 59, b: 'yj', n: '岔口西路的路邊', k: ['fair', 'den'] },
   { x: 70, y: 50, b: 'gd', n: '鎮南的荒地', k: ['camp', 'den', 'altar'] },
   { x: 100, y: 60, b: 'fz', n: '沼邊的高地', k: ['camp', 'den'] },
