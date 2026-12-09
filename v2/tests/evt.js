@@ -18,7 +18,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     const go = (d) => { rest(); S.t = (d - 1) * 1440 + 354; passTime(8, { safe: 1 }); rest(); };
     // 測試用的小事件：兩個階段各 2 天；只在 TST_ROLL 時擲中
     const seen = { enter: [], day: 0 };
-    const pgRoll0 = EVT_DEFS.plague.roll; EVT_DEFS.plague.roll = () => null;
+    const R0 = {}; for (const k in EVT_DEFS) { R0[k] = EVT_DEFS[k].roll; EVT_DEFS[k].roll = () => null; }   // 只擲測試用的小事件（V2-SB 加了春汛、旱年、獸王）
     EVT_DEFS.tst = { n: '試驗', stages: [{ k: 'a', n: '甲', days: 2 }, { k: 'b', n: '乙', days: 2 }],
       roll: () => window.TST_ROLL ? 'duyin' : null, start() {}, enter: (ev, i) => seen.enter.push(i), day: () => seen.day++,
       end: (ev) => ({ res: 'held', name: '平', line: `${TW_NAME[ev.town]}試驗止。` }),
@@ -60,7 +60,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     const o = JSON.parse(s1); delete o.evt; loadState(o); ok(!evtNow(), '舊檔讀進來有事件');
     window.TST_ROLL = 0; go(day() + 1); ok(S.evt && S.evt.day === day() && Array.isArray(S.evt.log), '舊檔沒補 S.evt 預設');
     ok(S.v === 3, '存檔版本變了');
-    delete EVT_DEFS.tst; EVT_DEFS.plague.roll = pgRoll0; window.EVT_RAND = 0;
+    delete EVT_DEFS.tst; for (const k in R0) EVT_DEFS[k].roll = R0[k]; window.EVT_RAND = 0;
     return F;
   });
   const all = fail.concat(errs);
