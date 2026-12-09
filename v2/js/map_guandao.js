@@ -327,6 +327,9 @@ function buildGuandao() {
   put(101, 41, O.MILE);
   sign(108, 37, '「官道西段」\n東：灰窯原（約一個時辰）\n西：官道驛站、石橋、渡陰關\n乘黃車：灰窯南門外、驛站、渡陰關東門外\n—— 州府驛傳');
   coachPlace('guandao');
+  // 往鎮西的岔路（V2-IA）：石橋西頭往北，鑿過北邊的山壁到圖邊（出口在 map_zhenxi.js 登記）
+  rect(47, 0, 48, 37, (x, y) => { gset(x, y, G.LOESS); ROAD[K(x, y)] = 1; put(x, y, 0); });
+  sign(46, 36, '「往鎮西」\n北：鎮西城東口關（約三個時辰）\n過關每人二兩\n—— 鎮西將軍府');
   // 植被：荒坡上稀疏的樹、灌木、石頭（路、房子、驛站、關城附近不長）
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
     const k = K(x, y), g = GR[k], r = h2(x, y, 720); if (OB[k] || ROAD[k] || g !== G.STEPPE) continue;
