@@ -67,7 +67,8 @@ function fishS() { if (!S.fish) S.fish = { used: {} }; if (!S.fish.used) S.fish.
 const fishF = (k) => (window.FISH_FORCE && window.FISH_FORCE[k] !== undefined ? window.FISH_FORCE[k] : undefined);
 const fishWaterAt = (x, y) => inb(x, y) && (GR[K(x, y)] === G.WATER || GR[K(x, y)] === G.DEEP);
 const fishRod = () => (countItem('rod_good') ? 'rod_good' : countItem('rod_bamboo') ? 'rod_bamboo' : null);
-const fishBaitId = () => (countItem('bait_meat') ? 'bait_meat' : countItem('worm') ? 'worm' : null);   // 肉屑先用（是特地切的）
+const FISH_BAITS = ['bait_meat', 'worm'], FISH_BIG_BAIT = new Set(['bait_meat']);   // 餌照這個順序先用（肉屑是特地切的）；腥餌容易引大魚。風乾（dry.js）往裡加霉的肉魚、魚乾
+const fishBaitId = () => FISH_BAITS.find(id => countItem(id)) || null;
 
 /* ---------- 魚影：這張圖今天的幾處 ---------- */
 let FS_C = null;
@@ -138,7 +139,7 @@ function fishPick(sp, bait) {
   if (!sp) return 'fish_small';
   const rows = Object.entries(FISH_KINDS).filter(([, d]) => !d.ok || d.ok(c)).map(([id, d]) => [id, d.w]);
   let id = wpick(rows);
-  const big = rows.filter(([i]) => FISH_KINDS[i].big), B = FISH.BIG, pb = (fishRod() === 'rod_good' ? B.rod : 0) + (bait === 'bait_meat' ? B.meat : 0) + (sp.big ? B.spot : 0);
+  const big = rows.filter(([i]) => FISH_KINDS[i].big), B = FISH.BIG, pb = (fishRod() === 'rod_good' ? B.rod : 0) + (FISH_BIG_BAIT.has(bait) ? B.meat : 0) + (sp.big ? B.spot : 0);
   if (!FISH_KINDS[id].big && big.length && rnd() < pb) id = wpick(big);
   return id;
 }

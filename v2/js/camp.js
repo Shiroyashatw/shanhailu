@@ -222,10 +222,10 @@ function campMenu() {
       const opts = [optHTML({ act: 'sit', label: '坐一會兒', extra: '1 小時' }),
         f ? optHTML({ act: 'feed', label: '添一根柴', extra: CX.fireLeft.replace('{h}', fireLeftH(f)), dis: !(countItem('wood') + countItem('wood_wet')) })
           : optHTML({ act: 'light', label: '生火', extra: ban || lightNote, dis: !!(ban || li.block || li.lack.length) }),
-        optHTML({ act: 'sleep', label: CX.sleepTo.replace('{wake}', wake), extra: ban || '', dis: !!ban }), sickDrinkOpt(), skyOpt(), optHTML({ act: 'close', label: '算了' })];   // 看天色（mist.js）   // 喝生水（sick.js）
+        optHTML({ act: 'sleep', label: CX.sleepTo.replace('{wake}', wake), extra: ban || '', dis: !!ban }), sickDrinkOpt(), skyOpt(), dryOpt(), optHTML({ act: 'close', label: '算了' })];   // 看天色（mist.js）   // 喝生水（sick.js）   // 搭曬架（dry.js）
       return { title: '露宿', body: `<p class="say me">${esc(regionName(P.x, P.y))}。${ban ? esc(ban) : esc(sleepNote) + '。'}</p><div class="opts">${opts.join('')}</div>` };
     },
-    on: { sit() { closePanel(); rest(1); }, light() { closePanel(); campLight(); }, feed() { const f = fireNear(P.x, P.y); if (f) addWood(f, 1); }, sleep() { closePanel(); campSleep(); }, drink() { closePanel(); sickDrink(); }, sky() { closePanel(); skyRead(); } } });
+    on: { sit() { closePanel(); rest(1); }, light() { closePanel(); campLight(); }, feed() { const f = fireNear(P.x, P.y); if (f) addWood(f, 1); }, sleep() { closePanel(); campSleep(); }, drink() { closePanel(); sickDrink(); }, sky() { closePanel(); skyRead(); }, rack() { closePanel(); dryBuild(); } } });
 }
 function campTags() { const f = S && fireNear(P.x, P.y); return f ? `<span class="tag" style="color:#f2b441"${tipAt('fire')}>${fireLeftH(f) < 1 ? CX.fireLow : CX.fireLeft.replace('{h}', fireLeftH(f))}</span>` : ''; }
 
