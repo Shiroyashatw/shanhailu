@@ -2034,6 +2034,17 @@ V2-CA 只放了地圖、店與王法。這一項把灰窯鎮已經有的鎮上�
 - 每項交前後對照圖：同一個位置、同一個時辰，白天和夜晚各一張，地點至少有灰窯鐵鋪、灰窯客棧、天星分號、窯場、渡陰關一間、鎮西城一間。
 - PA 只動 `art.js` 的 `drawGround`、`groundDeco`、`wallTop`、`drawWall` 與 `render.js` 裡畫地面與牆的那幾段；PB 只動 `buildObjSprites` 裡的物件、`art_town.js` 的窯、新檔 `art_hero.js`。兩邊都要改 `render.js` 時各自只加自己的一小段。
 
+## 第 21 批：生活玩法補完
+
+規格：`docs/specs/SPEC-V2-LIFE.md`（已確認）。物件編號：QA 1010–1019、QB 1020–1039、QC 1040–1089。
+
+| 工項 | 狀態 | 備註 |
+| --- | --- | --- |
+| V2-QA 剝皮取肉 | 進行中 | `skin.js`、`tests/skin.js` |
+| V2-QB 釣魚 | 進行中 | `fish.js`、`art_fish.js`、`tests/fish.js` |
+| V2-QC 種田 | 進行中 | `farm.js`、`art_farm.js`、`tests/farm.js` |
+| V2-QD 收尾（接線、食材味性與 8 道菜、真按鍵） | 待派 | 等 QA–QC 合併 |
+
 ## 之後的路線圖（製作人 1208：一直做下去，把舊版做好的內容都搬過來，不用逐項問）
 
 每批三項同時做，主代理在上一批合併後才細寫下一批的設計。手機不做。順序依「後面的東西要靠它」排。
