@@ -173,6 +173,12 @@ const SHOT = '/tmp/v2jc'; fs.mkdirSync(SHOT, { recursive: true });
   ok(r.got === 2 && r.fav === 5 && r.lost && r.on === null, '找人不對 ' + JSON.stringify(r));
   r = await ev(() => { wjEvStart('fuzhao'); S.t += 2 * 1440; mapTick(); restock(); return { bad: wjBad('fuzhao'), anti: (S.shops.fz06_0 || []).some(x => x.id === 'antidote') }; });
   ok(r.bad && !r.anti, '水寨不管沒停賣解毒 ' + JSON.stringify(r));
+  // V2-LC：熟面多賣一樣（舊版 extraRow）——水寨貨棚熟面那天頭一次買賣多拿出蛇皮
+  r = await ev(() => {
+    T.noon(); S.t += 3 * 1440; T.at('fuzhao', 50, 43); restock(); const e = S.ents.find(x => x.def === 'fz_keeper' && !x.dead), n = () => (S.shops.fz06_0.find(x => x.id === 'snake_skin') || { n: 0 }).n;
+    S.wj.fav.fz06_0 = 0; ksX().xr = {}; tradePanel(e); const a = n(); closePanel(); S.wj.fav.fz06_0 = FV.TIERS.find(t => t[0] === 'known')[1]; tradePanel(e); const b = n(); closePanel(); return { a, b, p: buyPrice(e, 'snake_skin') };
+  });
+  ok(r.a === 0 && r.b === 2 && r.p > 0, '水寨貨棚熟面沒多賣蛇皮 ' + JSON.stringify(r));
 
   // 9. 今天這裡、風物頁、大地圖記號、傳聞、說明
   r = await ev(() => { T.noon(); S.t += 1440; T.at('wild', 40, 56); P.x = 70; P.y = 57; mapTick(); return S.log.slice(-4).map(l => l.t || l.text || String(l)).find(t => /今天這裡/.test(t)); });

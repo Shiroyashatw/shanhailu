@@ -12,8 +12,7 @@ const rec = (id) => CK.yao.recipes.find(R => R.id === id);
 // 價值取後巷黑水盟的收價（舊版 route_heal.js：軟筋散 20、斷腸散 60）
 ITEMS.r_ruanjin = { n: '軟筋散', t: 'drug', v: 20, w: 0, ic: 'cf_san_ma', throw: rec('r_ruanjin').hit, desc: '撒向身邊的敵人：腿一軟，失衡 2 手。撒中的機會七成半。' };
 ITEMS.r_dc = { n: '斷腸散', t: 'drug', v: 60, w: 0, ic: 'cf_san_du', throw: rec('r_dc').hit, desc: '撒向身邊的敵人：劇毒 5 息。撒中的機會七成半。' };
-// 獸腦舊版在獵棚賣（sites_hunt.js 獵頭帳 3 兩、4 件），第二版沒有獵棚，改由皮匠鋪賣；樹皮 craft_leather.js 已經加進皮匠鋪
-SHOPS.hy_leather.stock.push(['beast_brain', 4, 3]);
+// 獸腦舊版只在獵棚賣（sites_hunt.js 獵頭帳 3 兩、4 件；sites.js 的山獵盟獵棚有賣），皮匠鋪只加樹皮（craft_leather.js）
 
 function toolUse(idx) {
   const id = P.inv[idx].id;

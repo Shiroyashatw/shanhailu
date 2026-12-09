@@ -38,6 +38,14 @@ const URL = 'file://' + require('path').resolve(__dirname, '../index.html');
     else ok(Object.values(s.packs).length && Object.values(s.packs).every(v => v === 'failed'), '?audio=1 讀不到該標 failed ' + JSON.stringify(s.packs));
     ok(!s.playing && !s.rej.length, q + ' 讀不到包卻在播或有未處理的 rejection ' + JSON.stringify(s.rej));
     ok(!errs.length, q + ' 有頁面錯誤 ' + errs);
+    if (!q) {   // V2-LC：打雷有自己的合成音（遠雷 thunder、劈在身邊 bolt），雷陣雨閃一下就響
+      const t = await p.evaluate(() => { window.WX_FORCE = { event: 'thunder', phase: 'strike', storm: true, kind: 'downpour', wind: 0, dir: 'W' }; P.x = 70; P.y = 50; sfx('bolt'); const b = SND.state().last; sfx('coin'); return { b, fx: SND.state().fx }; });
+      const heard = await p.evaluate(() => {   // 找一個會閃的時間窗，直接畫那一格（wx.js wxBoltDraw）
+        let w = 1; while (h2(w, 2, 750) >= .55) w++; WXR.bolt = -1; wxBoltDraw(w * 5200 + h2(w, 1, 750) * 3800 + 10, SHL_TIME.wxEventAt(S.t)); return SND.state().last === 'thunder';
+      });
+      await p.evaluate(() => { window.WX_FORCE = null; });
+      ok(t.b === 'bolt' && t.fx.includes('thunder') && heard, '打雷沒有自己的音效 ' + JSON.stringify(t) + ' ' + heard);
+    }
     if (!q) {   // 音量：說明面板的「聲音」頁，拖滑桿、靜音，存 localStorage，重開讀得回來
       await p.evaluate(() => { helpPanel(); const i = helpPages().findIndex(x => x[0] === '聲音'); PANEL.pg = i; renderPanel(); });
       ok(await p.locator('#panel input[data-snd="sfx"]').count() === 1, '聲音頁沒有滑桿');

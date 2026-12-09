@@ -10,7 +10,7 @@
 
 /* ---------- 資料 ---------- */
 const KSW = SHL_DATA.WILD, KSN = KSW.N, KSQ = KSN.wq;
-const ksX = () => { const X = S.sites || (S.sites = {}); for (const k of ['pk', 'cap', 'intro', 'seen', 'fv']) if (!X[k]) X[k] = {}; return X; };
+const ksX = () => { const X = S.sites || (S.sites = {}); for (const k of ['pk', 'cap', 'intro', 'seen', 'fv', 'xr']) if (!X[k]) X[k] = {}; return X; };
 // 場景：box 清空的範圍、shed 棚子（四角是柱子）、objs [x, y, 物件, 變體]、npcs、bid 分店、board 本地委託木牌
 const KS_SCENES = [
   { id: 'yaonong', map: 'wild', loc: 'qingwu', n: '藥農棚', bid: 'yj15_0', box: [20, 47, 27, 52], shed: [21, 48, 25, 50], board: [27, 51],
@@ -165,6 +165,17 @@ function ksRival() {
   for (const bid of ['liepeng_0', 'xunshou_0']) X.fv[bid] = F[bid] || 0;
 }
 const ksShut = (bid) => bid === 'liepeng_0' && wjBad('kugu');   // 獸群夜襲沒人管：獵棚關門修柵欄
+// 熟面多賣一樣（舊版 wild_shop.js extraRow，貨與價照 wild_data.js 的 extra [物品, 價, 件數]）：好感到熟面，那天頭一次開買賣多拿出來，一天一次
+const ksExtra = (bid) => { const o = WJ_SHOP[bid], L = o && KSW.LOCS[o.loc].shops[bid]; return (L && L.extra) || null; };
+const KS_EXTRA_ONLY = new Set();   // 平常不上架、只給熟面的那一樣（價錢要在 stock 裡 listPrice 才查得到）
+for (const bid in WJ_SHOP) { const ex = ksExtra(bid); if (ex && SHOPS[bid] && ITEMS[ex[0]] && !SHOPS[bid].stock.some((r) => r[0] === ex[0])) { SHOPS[bid].stock.push([ex[0], 0, ex[1]]); KS_EXTRA_ONLY.add(bid + ':' + ex[0]); } }
+{ const F0 = shelfOk; shelfOk = function (sh, id, t) { return KS_EXTRA_ONLY.has(sh + ':' + id) ? false : F0(sh, id, t); }; }
+function ksExtraRow(bid) {
+  const ex = ksExtra(bid), X = ksX(); if (!ex || !ITEMS[ex[0]] || !S.shops[bid] || X.xr[bid] === day() || FV_ORDER.indexOf(wjTierOf(bid)) < FV_ORDER.indexOf('known')) return false;
+  X.xr[bid] = day(); const r = S.shops[bid].find((x) => x.id === ex[0] && !x.q); if (r) r.n += ex[2]; else S.shops[bid].push({ id: ex[0], n: ex[2] });
+  log(`${SHOPS[bid].n}當你是熟面，從底下多拿出${ITEMS[ex[0]].n} ×${ex[2]}。`, 'good'); return true;
+}
+{ const TP0 = tradePanel; tradePanel = function (e) { const sh = shopOf(e); if (sh && WJ_SHOP[sh] && ksExtraRow(sh)) UI.float(e.x, e.y, '熟面多一樣', '#ffd27a'); return TP0(e); }; }
 // 獵、守一夜（舊版 wild_shop.js make：獵照地點的獸跡、數量 y～2y；守是那一帶的每種獸各一隻）
 const ksTracks = (loc) => { const o = {}; for (const p of (SHL_DATA.WILDS[loc] || { points: [] }).points) if (p.kind === 'track' && p.enemy && FOE[p.enemy]) o[p.enemy] = (o[p.enemy] || 0) + p.max; return Object.entries(o); };
 function ksPerHead(m) { const P0 = SHL_DATA.QUEST_GEN.kill.pool.filter((x) => x[0] === m); return P0.length ? P0.reduce((a, x) => a + x[2] / x[1], 0) / P0.length : FOE[m].hp / 2; }
@@ -480,6 +491,13 @@ function ksNap(go) {
   P.fat = Math.max(0, f0 - 20); log('你在十里亭的石凳上歇了兩個小時。亭子底下風雨不侵。疲累 −20。', 'good'); UI.float(P.x, P.y, '疲累 −20', '#8fd07f'); UI.refresh();
 }
 { const IO0 = interactObj; interactObj = function (x, y) { if (mapId() === 'guandao' && x === KS_NAP[0] && y === KS_NAP[1]) return ksNap(); return IO0(x, y); }; }
+// 露宿的遮蔽（舊版 sites_data.js 的 shelter：YK-11、YK-12 坑道，GD-20 涼亭）：坑道口旁一格、十里亭四根柱子圍起來的那塊
+const KS_TING = [94, 29, 98, 33];
+SHELTER_AT.push((x, y) => {
+  const B = ksHere(); if (!B) return '';
+  if (mapId() === 'guandao' && x >= KS_TING[0] && x <= KS_TING[2] && y >= KS_TING[1] && y <= KS_TING[3]) return '十里亭';
+  return B.picks.some(([a, b, i]) => ['YK-11', 'YK-12'].includes(KS_PICKS[i].id) && Math.max(Math.abs(a - x), Math.abs(b - y)) <= 1) ? '坑道口' : '';
+});
 { const OH0 = objHint; objHint = function (k) { if (mapId() === 'guandao' && k === K(...KS_NAP)) return { how: '撞上去', act: '在十里亭歇腳', t: '2 小時', st: '疲累 −20・不收錢・有遮蔽', off: false }; return OH0(k); }; }
 
 /* ---------- 畫：地上的棚影（畫進地表）、草簷、炊煙、香煙、做事的手勢 ---------- */
@@ -545,12 +563,13 @@ document.head.insertAdjacentHTML('beforeend', `<style>
   const p = HP0();
   p.push(['路邊的小地方', kv([
     ['棚子與小攤', '藥農棚（青霧藥林，收草 ×0.9、借宿 5 兩）、赤石礦戶（只收礦、借宿 5 兩）、棚戶小攤（官道東段，粗鹽、乾餅、柴，地鋪 5 兩）、施粥棚（驛站南，粗茶 1 兩、打聽、施捨一碗）'],
-    ['十里亭', '撞石桌歇腳 2 小時、疲累 −20、不收錢；亭子底下下雨也淋不著'],
+    ['十里亭', '撞石桌歇腳 2 小時、疲累 −20、不收錢；亭子底下下雨也淋不著，大雨大雪在這裡露宿不算沒遮蔽。舊坑道口旁一格也一樣'],
     ['五種「看」', '各半小時：看石（附近三處的方向與時數）、看碑（一條見聞）、看蹄痕（下一波獸潮）、看霧牆（侵蝕 +2）、看標竿（今天腐骨沼的路險 ×0.9）'],
     ['岔口小祠', '線香上香；跟小祠混成熟面，祠婆每天給一炷香。祠前的木牌有人託找東西'],
     ['獵棚與馴獸棚', `枯骨獸徑。獵棚收皮肉內丹（本地貨每天收 ${ksCapOf('liepeng_0')} 兩為止）、賣夾子與獸腦；馴獸棚全收、夾子 10 兩。兩邊此消彼長：一邊好感升，另一邊降`],
     ['引薦', '馴獸棚收籠中獸（36／54／160，一天兩頭）要引薦：黑攤成交三次、黑水聲望 10、或幫合獸門套過活獸。沼蠱草棚要在水寨請酒打聽〈沼蠱師〉'],
     ['本地委託', '藥農棚、獵棚、馴獸棚、沼蠱草棚、小祠門口都有木牌；獵棚多了「獵」與「守一夜」（跟獵頭說，守到後半夜打退一波）'],
+    ['熟面', '跟分店混成熟面（好感）以後，每天頭一次跟店主買賣，他會從底下多拿出一樣：' + Object.keys(WJ_SHOP).filter((b) => ksExtra(b) && ITEMS[ksExtra(b)[0]]).map((b) => SHOPS[b].n + ITEMS[ksExtra(b)[0]].n).join('、')],
     ['出事不管', '勒索藥農沒人管：藥農棚的本地貨 ×0.9。獸群夜襲沒人管：獵棚關門修柵欄'],
     ['採集小點', '十一處，每處每天 1–2 份；神骨堆十五天才補一次；狼跡、蛭水窪是追蹤，追到就打']])]);
   return p;

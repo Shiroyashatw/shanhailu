@@ -296,14 +296,14 @@ function wxParticles(now, na, wx) {
   const rain = wx === 'rain' || wx === 'downpour', snow = wx === 'snow' || wx === 'blizzard'; if (!rain && !snow) return;
   const big = wx === 'downpour' || wx === 'blizzard', n = rain ? (big ? 260 : 120) : (big ? 340 : 140), dim = 1 - na * .5;
   const SW = VW + 32, SH = VH + 32, wrap = (v, m) => ((v % m) + m) % m - 16;
-  const slant = rain ? (big ? .3 : .18) : (big ? .9 : .15);
+  const slant = (rain ? (big ? .3 : .18) : (big ? .9 : .15)) * (typeof wxSlant === 'function' ? wxSlant() : 1);   // 正＝往西斜；風向與風級在 wx.js
   for (let i = 0; i < n; i++) {
     const near = h2(i, 4, 81) < .3, sp = rain ? (.17 + h2(i, 3, 81) * .08) * (near ? 1.3 : 1) : (big ? .07 : .022) * (.7 + h2(i, 3, 81) * .6) * (near ? 1.4 : 1);
     const fy = h2(i, 2, 81) * SH + now * sp - camy, y = Math.round(wrap(fy, SH));
     const sway = snow ? Math.sin(now / 900 + i * 1.7) * 3 : 0, x = Math.round(wrap(h2(i, 1, 81) * SW - camx - fy * slant + sway, SW));
     if (rain) {
       const a = (near ? .62 : .4) * dim, c = `rgba(196,214,238,${a})`, L = big ? 3 : 2;
-      R(vg, c, x, y, 1, L); R(vg, c, x - (slant > .2 ? 1 : 0), y + L, 1, L);
+      R(vg, c, x, y, 1, L); R(vg, c, x - (Math.abs(slant) > .2 ? Math.sign(slant) : 0), y + L, 1, L);
     } else {
       const c = `rgba(255,255,255,${(near ? 1 : .8) * dim})`;
       if (near) R(vg, c, x, y, 2, 2); else R(vg, c, x, y, 1, 1);

@@ -246,20 +246,27 @@ function jwStoveAt(place) { const z = BIDX[place]; if (z === undefined) return n
 function jwBoom(c) {
   const f = c.place === 'fire' && fireNear(P.x, P.y), at = f ? [f.x, f.y] : jwStoveAt(c.place) || [P.x, P.y];
   JW_BOOM = { x: at[0], y: at[1], t0: performance.now() };
+  if (f) jwS().stoveAt = { m: mapId(), x: f.x, y: f.y };   // 行腳藥爐炸在營火邊：修好以前、這堆火的灰還在，地上看得到
   if (typeof edgeFlash === 'function') edgeFlash('rgba(255,214,140,.85)');
   FLOATS.push({ x: at[0], y: at[1] - 1, text: '炸爐', color: '#ff9a4a', t0: performance.now(), dur: 1600 });
   if (typeof sfx === 'function') sfx('hurt');
 }
+// 炸壞的行腳藥爐畫在哪：炸的那堆火（燒著、餘燼、灰都算）還在這張圖上、爐還沒修
+function jwStoveShown() { const a = S.jw && S.jw.stoveAt; return a && S.jw.broken && S.jw.broken.stove && a.m === mapId() && (S.fires || []).some((f) => f.x === a.x && f.y === a.y) ? a : null; }
+{ const IF0 = itemFx; itemFx = function (it) { const t = IF0(it); return it && it.id === 'stove' && S && S.jw && S.jw.broken && S.jw.broken.stove ? (t ? t + ' · ' : '') + '炸壞了，要到藥鋪修' : t; }; }
 function jwFx(now) {
   if (!S) return;
   const at = (x, y) => [x * 16 - camx, y * 16 - camy];
   // 炸壞的店爐：桌上一只裂開燻黑的藥爐，冒著細煙
   const br = (S.jw && S.jw.broken) || {};
-  for (const pl in br) { if (pl === 'stove' || !br[pl]) continue; const t = jwStoveAt(pl); if (!t) continue; const [sx, sy] = at(t[0], t[1]);
+  const cracked = (sx, sy) => {
     R(vg, 'rgba(20,16,20,.55)', sx - 1, sy - 2, 18, 6);
     R(vg, OUT, sx + 4, sy - 4, 8, 7); R(vg, '#3a3434', sx + 5, sy - 3, 6, 5); R(vg, '#55504c', sx + 5, sy - 3, 2, 2); R(vg, '#120e0e', sx + 8, sy - 4, 1, 4); R(vg, '#120e0e', sx + 9, sy - 1, 2, 1);   // 爐身與裂縫
     R(vg, '#2a2424', sx + 1, sy + 3, 2, 1); R(vg, '#2a2424', sx + 13, sy + 2, 2, 1);   // 碎片
-    for (let i = 0; i < 3; i++) { const u = ((now / 1600 + i / 3) % 1), r = 2 + u * 4; vg.fillStyle = `rgba(60,56,60,${.55 * (1 - u)})`; vg.fillRect(Math.round(sx + 8 + Math.sin(u * 6 + i) * 2 - r / 2), Math.round(sy - 6 - u * 16 - r / 2), Math.round(r), Math.round(r)); } }
+    for (let i = 0; i < 3; i++) { const u = ((now / 1600 + i / 3) % 1), r = 2 + u * 4; vg.fillStyle = `rgba(60,56,60,${.55 * (1 - u)})`; vg.fillRect(Math.round(sx + 8 + Math.sin(u * 6 + i) * 2 - r / 2), Math.round(sy - 6 - u * 16 - r / 2), Math.round(r), Math.round(r)); }
+  };
+  for (const pl in br) { if (pl === 'stove' || !br[pl]) continue; const t = jwStoveAt(pl); if (t) cracked(...at(t[0], t[1])); }
+  const sa = jwStoveShown(); if (sa) { const [sx, sy] = at(sa.x, sa.y); cracked(sx + 11, sy + 6); }   // 行腳藥爐：倒在營火右下角
   // 炸開那一下：白光一閃、火星、一大團黑煙往上翻
   if (JW_BOOM) { const d = now - JW_BOOM.t0, [sx, sy] = at(JW_BOOM.x, JW_BOOM.y);
     if (d > 3600) JW_BOOM = null;
@@ -280,6 +287,21 @@ function jwFx(now) {
 { const CS0 = campSleep; campSleep = function () { const t = S.t, u = P.restUp; CS0(); if (u && S.t > t) { P.restUp = 0; log(`睡得很沉（安神：疲累回復 +${u}%）。`, 'good'); } }; }
 { const SU0 = sleepUntilMorning; sleepUntilMorning = function (o) { SU0(o); P.restUp = 0; }; }
 
+/* ---------- 湯三日會壞（舊版 time.newDay 的 rot）：過了 rx 那天的那一疊變藥渣；說明框寫還能放幾天 ---------- */
+function soupSpoil() {
+  let n = 0;
+  for (let i = P.inv.length - 1; i >= 0; i--) { const it = P.inv[i]; if (it.rx && it.rx < day()) { n += it.n; P.inv.splice(i, 1); addItem('dregs', it.n); } }
+  if (!n) return; fixEq(); log(`${n} 份湯放壞了，只剩藥渣。`, 'bad'); if (!P._away) UI.float(P.x, P.y, '湯壞了', '#b0a080'); UI.refresh();
+}
+{ const TP0 = tickPlayer; tickPlayer = function (o) { TP0(o); if (S && P && P.inv.some((it) => it.rx && it.rx < day())) soupSpoil(); }; }
+// 店裡買的、撿的同名湯不併進會壞的那一疊（addItem 沒給 x 時照舊併：先把會壞的疊拿開再放回原位）
+{ const AI0 = addItem; addItem = function (id, n, st, q, lk, x) {
+  if (x || !P || !P.inv || !P.inv.some((it) => it.rx && it.id === id)) return AI0(id, n, st, q, lk, x);
+  const keep = []; P.inv.forEach((it, i) => { if (it.rx && it.id === id) keep.push([it, i]); }); P.inv = P.inv.filter((it) => !(it.rx && it.id === id));
+  try { return AI0(id, n, st, q, lk, x); } finally { for (const [it, i] of keep) P.inv.splice(i, 0, it); }
+}; }
+{ const IF0 = itemFx; itemFx = function (it) { const t = IF0(it); if (!it || !it.rx) return t; const d = it.rx - day(); return (t ? t + ' · ' : '') + (d > 0 ? `湯，還能放 ${d} 天` : '湯，今天過了就壞'); }; }
+
 /* ---------- 動作列「探查」與 E 鍵 ---------- */
 { const bar = $('bar'), b = document.createElement('button'); b.type = 'button'; b.dataset.a = 'explore'; b.innerHTML = '探查<small>E</small>'; b.title = '在野外地點花一小時四處翻找';
   bar.insertBefore(b, bar.querySelector('[data-a="stance"]')); b.addEventListener('click', () => jwKey()); }   // input.js 的 action() 不認得 explore，照樣不做事
@@ -293,7 +315,7 @@ addEventListener('keydown', (ev) => {
 HELP_CAT['見聞與探查'] = 1;
 { const HP0 = helpPages; helpPages = function () {
   const p = HP0(), m = p.find(x => x[0] === '製作與術');
-  if (m) m[1] = m[1].replace(/<\/div>$/, `<b>藥性</b><span>材料只看得出第一種藥性，其餘寫「？」：煉過、嚐一口（耗一件；毒傷身、迷會睡著、煞加侵蝕）或在藥鋪請教（${CK.yao.N.teachCost} 兩）才認得。熟練 ${CK.yao.N.hintLv[0]} 起，配錯會說差在哪；毒和化毒都多又差不多時會炸爐，爐要修</span><b>醃</b><span>客棧的灶選「醃」：半小時，一次三份，隔天到灶邊的醃缸取</span></div>`);
+  if (m) m[1] = m[1].replace(/<\/div>$/, `<b>藥性</b><span>材料只看得出第一種藥性，其餘寫「？」：煉過、嚐一口（耗一件；毒傷身、迷會睡著、煞加侵蝕）或在藥鋪請教（${CK.yao.N.teachCost} 兩）才認得。熟練 ${CK.yao.N.hintLv[0]} 起，配錯會說差在哪；毒和化毒都多又差不多時會炸爐，爐要修</span><b>醃</b><span>客棧的灶選「醃」：半小時，一次三份，隔天到灶邊的醃缸取</span><b>湯會壞</b><span>用水煎的藥湯、用煮的湯，放三天就壞成藥渣（滑鼠停上去看還能放幾天）；加鹽、做成丸散、照封存的方子（金創藥水之類）不會壞</span></div>`);
   const i = p.findIndex(x => x[0] === '野外') + 1 || p.length;
   p.splice(i, 0, ['見聞與探查', kv([['見聞錄', `按 J 開勢力面板的「見聞錄」頁：天裂、勢力、地理、人物、異象五類，共 ${Object.keys(SHL_LORE.CODEX).length} 條，沒記下的寫「？？？」`],
     ['怎麼記', '跟鎮民閒談（有些人講到某句就記下）、在野外探查、細看地城壁上的刻痕、看南荒的編號木牌、北郊的營碑'],

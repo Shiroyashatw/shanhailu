@@ -37,6 +37,9 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     F({ wind: 0 }); const hb0 = hitChance(); F({ wind: 3 }); const hb3 = hitChance(); F({ wind: 0, kind: 'heavyfog' }); const hbf = hitChance();
     out.bow = [hb0, hb3, hbf]; ok(Math.abs(hb0 - hb3 - 0.30) < 1e-9 && Math.abs(hb0 - hbf - 0.15) < 1e-9, '弓弩命中沒照風與大霧扣 ' + out.bow);
     unequip('main');
+    // V2-LC：雨絲的斜度跟風向（東風往西斜＝正、西風往東＝負、越大越斜；無風、南北風幾乎直落）
+    F({ wind: 3, dir: 'E' }); const se = wxSlant(); F({ wind: 1, dir: 'W' }); const sw = wxSlant(); F({ wind: 0 }); const sl0 = wxSlant(); F({ wind: 2, dir: 'N' }); const sn = wxSlant();
+    out.slant = [se, sw, sl0, sn]; ok(se > 2 && sw < 0 && sw > -2 && sl0 < 0.2 && sn < 0.2, '雨的斜度沒跟風 ' + out.slant);
     // 時鐘旁的牌子與說明
     F({ wind: 3, dir: 'W' }); UI.refresh(); const wt = document.querySelector('#c-time .wxw');
     ok(wt && /狂風西/.test(wt.textContent) && /寒意每小時 \+3/.test(statTip('wind')), '時鐘旁沒有風級或說明不對：' + (wt && wt.textContent));
@@ -95,6 +98,12 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     F({ event: 'typhoon', phase: 'after', day: 1 }); peace(); at(9); passTime(2, { safe: 1 });
     ok(WX_LOGS.every(L => L.every(([x, y]) => OB[K(x, y)] === O.WX_LOG)), '颶風過後野徑上沒有倒木');
     ok(/倒了樹/.test(S.log.map(l => l.t).join()), '颶風過後沒說一聲');
+    // V2-LC：一排倒木往兩邊倒到擋路的地形為止（每邊最多 WX_LOG_EXT 格），不能從旁邊一步繞過
+    const xr = (i, s) => (s ? Math.max : Math.min)(...WX_LOGS[i].map(c => c[0]));
+    out.rows = WX_ROWS.map(L => L.length);
+    ok(WX_ROWS.every((L, i) => L.length > WX_LOGS[i].length && L.every(([x, y]) => OB[K(x, y)] === O.WX_LOG)
+      && [[L[0][0] - 1, L[0][1]], [L[L.length - 1][0] + 1, L[0][1]]].every(([x, y], s) => !wxLogFree(x, y) || Math.abs(x - xr(i, s)) > WX_LOG_EXT)), '倒木沒往兩邊倒成一排 ' + out.rows);
+    ok(WX_LOGS.every((L, i) => !passable(xr(i, 0) - 1, L[0][1]) && !passable(xr(i, 1) + 1, L[0][1])), '倒木旁邊一格還是走得過去 ' + JSON.stringify(WX_LOGS.map((L, i) => [[xr(i, 0) - 1, L[0][1]], [xr(i, 1) + 1, L[0][1]]].filter(([x, y]) => passable(x, y)).map(([x, y]) => [x, y, OB[K(x, y)], ROAD[K(x, y)], GR[K(x, y)]]))));
     const [lx, ly] = WX_LOGS[1][1]; P.x = lx; P.y = ly - 1; P.fat = 0; const t1 = S.t; tryMove(0, 1);
     out.clear = { mins: S.t - t1, fat: Math.round(P.fat) };
     ok(out.clear.mins === 180 && out.clear.fat >= 10 && OB[K(lx, ly)] !== O.WX_LOG && WX_LOGS[0].every(([x, y]) => OB[K(x, y)] === O.WX_LOG), '清路不對 ' + JSON.stringify(out.clear));
@@ -132,6 +141,16 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     ok(out.bolt > 7 && out.bolt <= 16 && WX_BOLT && /雷/.test(lastLogs(4)), '空曠處沒被雷打 ' + out.bolt + ' ' + lastLogs(3));
     field(); at(15.9); const hp3 = P.hp; passTime(10, { safe: 1 }); ok(P.hp >= hp3 - 1, '不空曠的地方也被雷打');
     P.hp = maxHp();
+    // 10b. 雷陣雨把沒遮的營火澆熄（剩灰、日誌、飄字）；火旁搭了油布棚的不會；颶風來襲不在天然遮蔽的也熄（V2-LC，舊版 fireDoused）
+    const douse = (tarp, ev) => {
+      F({}); field(); at(13); S.fires = []; S.tarp = null; P.inv = P.inv.filter(i => i.id !== 'tarp'); if (tarp) { addItem('tarp', 1); S.tarp = { x: P.x, y: P.y }; }
+      addItem('wood', 4); addItem('tinder', 1); campLight(); const f = S.fires[0], n0 = FLOATS.length; F(ev); passTime(2, { safe: 1 });
+      return { st: f && fireState(f), ob: f && OB[K(f.x, f.y)], fl: FLOATS.slice(n0).some(x => /澆熄/.test(x.text)) };
+    };
+    out.douse = [douse(false, { event: 'thunder', phase: 'strike', storm: true, kind: 'downpour' }), douse(true, { event: 'thunder', phase: 'strike', storm: true, kind: 'downpour' }), douse(false, { event: 'typhoon', phase: 'strike' }), douse(false, { kind: 'downpour' })];
+    ok(out.douse[0].st === 'ash' && out.douse[0].ob === O.ASHES && out.douse[0].fl && /澆熄/.test(lastLogs(4)), '雷陣雨沒把營火澆熄 ' + JSON.stringify(out.douse));
+    ok(out.douse[1].st === 'fire' && out.douse[2].st === 'ash' && out.douse[3].st === 'fire', '油布棚、颶風、平常的大雨澆熄的規則不對 ' + JSON.stringify(out.douse));
+    S.fires = []; fireSync(); P.inv = P.inv.filter(i => i.id !== 'tarp'); S.tarp = null;
 
     // 11. 預兆：看天色、鴉巢、鎮民、橫幅、眼下
     F({ event: 'typhoon', phase: 'omen' }); field(); at(18);

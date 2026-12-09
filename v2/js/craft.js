@@ -10,7 +10,7 @@
 const CK = SHL_CRAFT_DATA.SKILLS;
 // shortcut: 詞綴不做（舊版 affixesFor）；傳奇材料多一種性（legendExtra）、古方必出傳奇不做，古方本來就不開放
 // V2-JD：煉藥的隱藏藥性、嚐一口、請教、方向提示、炸爐、安神；烹食的醃（隔日到醃缸取，缸在 jianwen.js）
-// shortcut: 湯三日會壞不做（成品是固定物品，沒有到期欄）
+// V2-LC：湯三日會壞——成品那一疊記壞的那天 rx（soupRot），壞了變藥渣（jianwen.js）
 // shortcut: 強度只決定雜燴之類的預覽字，不改成品數值（成品是固定物品）；要隨強度變就得有實例欄位
 
 /* ---------- 第二版自有成品（舊版是形態底物品＋m 欄位，這裡收成固定物品；數值照舊版 effects × 典型點數 × 自由配八成，取整） ---------- */
@@ -243,7 +243,7 @@ function craftMake(c) {
   if (pl.learn) learned().push(pl.learn.id);
   const q = ok ? rollOdds(pl.odds) : 'white';
   if (out && c.method === 'yan') jwPickle(c.place, out, n, q);   // 醃：放進醃缸，隔日才取（jianwen.js）
-  else if (out) { addItem(out, n, 0, q, typeof workSign === 'function' ? workSign(c, out) : 0, afCraft(c.sk, out, q, pl.res)); guildMade(out, n); }   // 落款（guild_work.js）；兵甲的詞綴（affix.js）
+  else if (out) { const af = afCraft(c.sk, out, q, pl.res), rot = soupRot(c, pl.R, out); addItem(out, n, 0, q, typeof workSign === 'function' ? workSign(c, out) : 0, rot ? Object.assign({}, af, rot) : af); guildMade(out, n); }   // 落款（guild_work.js）；兵甲的詞綴（affix.js）
   gainProf(T.prof, pl.learn ? N.xp.learn : N.xp.brew);
   if (pl.learn) log(T.S.learn.replace('{name}', pl.learn.name), 'good');
   if (c.method === 'yan') log(`醃上了${ITEMS[out].n} ×${n}（第 ${day() + T.methods.yan.delay} 日起到${pl.st.name}旁的醃缸取）。`, 'good');
@@ -314,6 +314,12 @@ function craftTeach(c) {
   const cost = YAO_N().teachCost; if (P.gold < cost) { log('銀兩不足。', 'bad'); return false; }
   P.gold -= cost; S.cash[c.place] = shopCash(c.place) + cost; const p = propNext(m); propLearn(m, p);
   log(`${Object.values(DEF).find(d => d.shop === c.place).n}看了看你的${ITEMS[m].n}：「這東西還帶${CK.yao.props[p].name}。」（${cost} 兩）`, 'good'); UI.refresh(); return true;
+}
+// 湯三日會壞（舊版 craft.js：形態有 expire——煉藥用水當引子、烹食用煮——方子不是 keep、引子不是鹽）：回 { rx 第幾日過了就壞 }
+function soupRot(c, R, out) {
+  const T = CK[c.sk], L = (T.leads || {})[c.lead] || {}, M = (T.methods || {})[c.method] || {}, F = T.forms && T.forms[M.form || L.form];
+  if (!out || out === 'dregs' || !F || !F.expire || (R && R.keep) || L.keep) return null;
+  return { rx: day() + F.expire };
 }
 // 炸爐：材料已經扣了，什麼都不出；受傷 8、熟練 +2；爐壞了（店裡的爐賠 10 兩、行腳藥爐到藥鋪修 15 兩）
 const yaoKey = (c) => (c.place === 'fire' ? 'stove' : c.place);

@@ -4,7 +4,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 const url = 'file://' + require('path').resolve(__dirname, '../index.html');
-const SHOT = '/tmp/v2kc'; fs.mkdirSync(SHOT, { recursive: true });
+const SHOT = process.env.SHOT || '/tmp/v2kc'; fs.mkdirSync(SHOT, { recursive: true });
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 });
@@ -175,6 +175,17 @@ const SHOT = '/tmp/v2kc'; fs.mkdirSync(SHOT, { recursive: true });
   // 10. 主打期間店主提一句
   r = await ev(() => { T.noon(); wjFlagSet('kugu', 'omen'); T.at('wild', 22, 71); T.settle(); UI.interact(T.who('ks_lietou')); const l = HEAD && HEAD.line; headClose(); wjFlagSet('kugu', 'cool'); return l; });
   ok(/提了一句/.test(r || ''), '主打期間獵頭沒提 ' + r);
+
+  // 10b. 熟面多賣一樣（V2-LC，舊版 extraRow）：生面沒有；熟面那天頭一次開買賣多一樣（獵棚獸筋 ×3、7 兩），同一天再開不會再多
+  r = await ev(() => {
+    T.noon(); T.at('wild', 22, 71); T.settle(); const e = T.who('ks_lietou'), ex = ksExtra('liepeng_0'), has = () => (S.shops.liepeng_0.find(x => x.id === ex[0]) || { n: 0 }).n;
+    restock(); S.wj.fav.liepeng_0 = 0; ksX().xr = {}; tradePanel(e); const plain = has(); closePanel();
+    S.wj.fav.liepeng_0 = FV.TIERS.find(t => t[0] === 'known')[1]; ksX().fv.liepeng_0 = S.wj.fav.liepeng_0; tradePanel(e); const known = has(), price = buyPrice(e, ex[0]);
+    return { ex, plain, known, price, said: /熟面/.test(S.log.slice(-3).map(l => l.t).join()) };
+  });
+  await shot('20_familiar_extra');
+  r.again = await ev(() => { closePanel(); tradePanel(T.who('ks_lietou')); const n = S.shops.liepeng_0.find(x => x.id === 'sinew').n; closePanel(); restock(); return [n, S.shops.liepeng_0.some(x => x.id === 'sinew')]; });
+  ok(r.ex[0] === 'sinew' && r.plain === 0 && r.known === 3 && r.price > 0 && r.said && r.again[0] === 3 && !r.again[1], '熟面多賣一樣不對 ' + JSON.stringify(r));
 
   // 11. 引薦：馴獸棚收籠中獸要引薦（黑攤成交三次）；沼蠱草棚要在水寨打聽〈沼蠱師〉
   r = await ev(() => {

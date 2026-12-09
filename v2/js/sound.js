@@ -145,11 +145,14 @@ const SND = (() => {
     seen: [['square', 880, 880, 0.08, 0.3], ['square', 660, 660, 0.12, 0.3, 0.09]],
     up: [['triangle', 523, 523, 0.1, 0.45], ['triangle', 659, 659, 0.1, 0.45, 0.09], ['triangle', 784, 784, 0.22, 0.45, 0.18]],
     open: [['triangle', 440, 620, 0.06, 0.3]],
-    close: [['triangle', 620, 420, 0.06, 0.3]]
+    close: [['triangle', 620, 420, 0.06, 0.3]],
+    thunder: [['noise', 140, 45, 1.8, 0.9], ['noise', 320, 90, 0.7, 0.45, 0.05], ['sine', 58, 34, 1.5, 0.5, 0.02]],   // 遠處滾過來的悶雷
+    bolt: [['noise', 2600, 500, 0.12, 1], ['noise', 200, 45, 1.6, 1, 0.06], ['square', 72, 38, 0.5, 0.4, 0.04]]          // 劈在身邊：先一聲脆響再滾
   };
+  let last = '';
   let noiseBuf = null;
   function sfx(name) {
-    const L = FX[name]; if (!L || !ctx || !unlocked || vol.muted || !vol.sfx) return;
+    const L = FX[name]; if (L) last = name; if (!L || !ctx || !unlocked || vol.muted || !vol.sfx) return;
     try {
       const t0 = ctx.currentTime + 0.005;
       for (const [w, f0, f1, d, v, dl] of L) {
@@ -158,7 +161,7 @@ const SND = (() => {
         let src;
         if (w === 'noise') {
           if (!noiseBuf) { noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.5, ctx.sampleRate); const a = noiseBuf.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1; }
-          src = ctx.createBufferSource(); src.buffer = noiseBuf;
+          src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;   // 雷聲比噪音緩衝長
           const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.2; bp.frequency.setValueAtTime(f0, t); bp.frequency.exponentialRampToValueAtTime(f1, t + d); src.connect(bp); bp.connect(g);
         } else { src = ctx.createOscillator(); src.type = w; src.frequency.setValueAtTime(f0, t); src.frequency.exponentialRampToValueAtTime(f1, t + d); src.connect(g); }
         src.onended = () => g.disconnect();
@@ -196,7 +199,7 @@ const SND = (() => {
 .snd h4 { margin: 8px 0 2px; color: var(--accent); font-size: 13px; } .snd ul { margin: 0; padding-left: 18px; font-size: 12px; line-height: 1.6; } .snd a { color: #8ac8ff; }
 </style>`);
 
-  return { sfx, pageHTML, vol, state: () => ({ off: OFF, nopack: NOPACK, ctx: ctx ? ctx.state : null, unlocked, track: cur.id, playing: !!(cur.voice && !cur.voice.done), packs: Object.assign({}, packs), vol: Object.assign({}, vol), hist: hist.slice() }) };
+  return { sfx, pageHTML, vol, state: () => ({ off: OFF, nopack: NOPACK, ctx: ctx ? ctx.state : null, unlocked, track: cur.id, playing: !!(cur.voice && !cur.voice.done), packs: Object.assign({}, packs), vol: Object.assign({}, vol), hist: hist.slice(), last, fx: Object.keys(FX) }) };
 })();
 const sfx = SND.sfx;
 { const HP0 = helpPages; helpPages = function () { return HP0().concat([['聲音', SND.pageHTML()]]); }; }

@@ -48,6 +48,7 @@ const wxEvName = (e) => e ? wxFill(WXST.evTag, { kind: wxKind(e.kind), phase: WX
 // 腳下這一帶的地點資料（WILDS：遮蔽、高處、空曠、柴多寡）
 function wxArea(x, y) { const a = areaAt(x === undefined ? P.x : x, y === undefined ? P.y : y); return (a && SHL_DATA.WILDS[AREA_ID[a[0]]]) || {}; }
 const wxNat = () => outdoors() && !!wxArea().shelter;   // 天然遮蔽（赤石廢礦的礦坑口）
+SHELTER_AT.push((x, y) => (outdoors() && wxArea(x, y).shelter) || '');   // 天然遮蔽也算露宿的遮蔽（舊版 TM.sheltered）
 // 擋風：天然遮蔽，或搭好的油布棚（颶風來襲時油布棚撐不住）
 const wxCalm = () => wxNat() || (sheltered() && !wxIs('typhoon', 'strike'));
 const wxWindLv = () => (outdoors() ? wxWind().level : 0);
@@ -80,6 +81,12 @@ function wxFireBlock() {
   return '';
 }
 const wxLightH = () => (wxCalm() ? 0 : WXW.LIGHT_H[wxWindLv()]);
+// 營火被澆熄（舊版 fireDoused）：雷陣雨（大雨）時沒遮的火、颶風來襲時不在天然遮蔽的火。遮＝火旁的油布棚或遮蔽（camp.js）
+function wxDoused(f) {
+  if (!wxLive() || !outdoors()) return false;
+  if (wxIs('typhoon', 'strike')) return !wxArea(f.x, f.y).shelter;
+  return wxStormNow() && SHL_TIME.weatherHere(S.t) === 'downpour' && !(tarpAt(f.x, f.y) || shelterAt(f.x, f.y));
+}
 // 露宿風險：颶風來襲沒天然遮蔽 ×3（取代大雨大雪的 ×1.5）
 const wxCampRisk = () => (wxIs('typhoon', 'strike') && outdoors() && !wxNat() ? WXJ.CAMP.TYPHOON_RISK : 0);
 
@@ -165,23 +172,38 @@ const wxWalker = (id) => /^tw_[a-z]+\d+$/.test(id);
 
 /* ---------- 颶風過後：灰窯原五處野徑上的倒木（兩日；撞上去清路 3 小時、疲累 +12） ---------- */
 // 每處是橫過野徑的一排格子（先確認過是空地、走得過）：古窯路、往枯骨獸徑、往赤石廢礦、岔口往東南、往腐骨沼
-const WX_LOGS = [[[45, 28], [46, 28]], [[13, 63], [14, 63], [15, 63]], [[65, 65], [66, 65], [67, 65], [68, 65]], [[83, 63], [84, 63], [85, 63]], [[97, 72], [98, 72]]];
+const WX_LOGS = [[[45, 28], [46, 28]], [[13, 63], [14, 63], [15, 63]], [[65, 66], [66, 66], [67, 66], [68, 66]], [[83, 63], [84, 63], [85, 63]], [[97, 72], [98, 72]]];
 const WX_LOG_AT = ['古窯路', '往枯骨獸徑的野徑', '往赤石廢礦的路', '岔口往東南的小路', '往腐骨沼的小路'];
 function wxLogsOn() {
   const e = wxEv(); if (!e || e.kind !== 'typhoon' || e.phase !== 'after' || e.day > WXJ.TYPHOON.BLOCK_DAYS) return null;
   const c = wxS().clr; if (c.se !== e.strikeEnd) { c.se = e.strikeEnd; c.d = []; }
   return c;
 }
-let WX_LOG_KS = [];
+// 倒的不只路上那棵：一排往兩邊延伸到擋路的地形（石、樹、牆、水）為止，每邊最多 WX_LOG_EXT 格，從旁邊不能一步繞過去
+const WX_LOG_EXT = 6;
+// 地上不擋路的小東西（枯骨、花）先收起來，倒木清掉再放回去；採集點不壓
+const wxLogFree = (x, y) => { if (!inb(x, y)) return false; const k = K(x, y), o = OB[k]; return (o === 0 || o === O.WX_LOG || (ODEF[o] && ODEF[o].b === false && !NODE_AT[k])) && passable(x, y) && !ROAD[k] && BIN[k] < 0; };
+const WX_LOG_SAVE = new Map();
+function wxLogRow(i) {
+  const L = WX_LOGS[i], y = L[0][1], xs = L.map(c => c[0]), row = L.slice();
+  for (const s of [-1, 1]) for (let x = (s < 0 ? Math.min(...xs) : Math.max(...xs)) + s, n = 0; n < WX_LOG_EXT && wxLogFree(x, y); x += s, n++) row.push([x, y]);
+  return row.sort((a, b) => a[0] - b[0]);
+}
+let WX_LOG_KS = [], WX_ROWS = null;
 function wxLogSync() {
   if (!S || !OB) return;
   const c = CUR_MAP === 'wild' ? wxLogsOn() : null, want = new Map();
-  if (c) WX_LOGS.forEach((L, i) => { if (!c.d.includes(i)) L.forEach(([x, y], j) => want.set(K(x, y), L.length === 1 ? 3 : j === 0 ? 0 : j === L.length - 1 ? 2 : 1)); });
-  for (const k of WX_LOG_KS) if (!want.has(k) && OB[k] === O.WX_LOG) { OB[k] = 0; delete OVAR[k]; }
-  WX_LOG_KS = [];
-  for (const [k, v] of want) { if (OB[k] === 0 || OB[k] === O.WX_LOG) { OB[k] = O.WX_LOG; OVAR[k] = v; WX_LOG_KS.push(k); } }
+  if (!c) WX_ROWS = null; else if (!WX_ROWS) WX_ROWS = WX_LOGS.map((L, i) => wxLogRow(i));   // 一次颶風過後算一次（不跟著人、火變）
+  if (c) WX_ROWS.forEach((L, i) => { if (!c.d.includes(i)) L.forEach(([x, y], j) => want.set(K(x, y), L.length === 1 ? 3 : j === 0 ? 0 : j === L.length - 1 ? 2 : 1)); });
+  for (const k of WX_LOG_KS) if (!want.has(k) && OB[k] === O.WX_LOG) { const o = WX_LOG_SAVE.get(k); OB[k] = o ? o[0] : 0; if (o && o[1] !== undefined) OVAR[k] = o[1]; else delete OVAR[k]; WX_LOG_SAVE.delete(k); }
+  WX_LOG_KS = []; if (!c) WX_LOG_SAVE.clear();
+  for (const [k, v] of want) {
+    const o = OB[k]; if (o !== 0 && o !== O.WX_LOG && !(ODEF[o] && ODEF[o].b === false && !NODE_AT[k])) continue;
+    if (o && o !== O.WX_LOG) WX_LOG_SAVE.set(k, [o, OVAR[k]]);
+    OB[k] = O.WX_LOG; OVAR[k] = v; WX_LOG_KS.push(k);
+  }
 }
-const wxLogIdx = (k) => WX_LOGS.findIndex(L => L.some(([x, y]) => K(x, y) === k));
+const wxLogIdx = (k) => (WX_ROWS || WX_LOGS).findIndex(L => L.some(([x, y]) => K(x, y) === k));
 function wxClear(i) {
   const c = wxLogsOn(); if (!c || c.d.includes(i) || S.over) return;
   const C = WXJ.TYPHOON; if (!passTime(C.CLEAR_H * 60, { fat: C.CLEAR_FAT / C.CLEAR_H })) { log('清到一半有東西靠近，先停了手。', 'bad'); return; }
@@ -221,7 +243,7 @@ function wxStormNow() {
 function wxLightning() {
   const [a, b] = WXJ.THUNDER.DMG, d = ri(a, b); P.hp -= d;
   WX_BOLT = { t0: performance.now(), x: P.x, y: P.y };
-  if (typeof sfx === 'function') { sfx('hit'); sfx('hurt'); }
+  if (typeof sfx === 'function') { sfx('bolt'); sfx('hurt'); }
   UI.float(P.x, P.y, '-' + d, '#fff1b0'); UI.emote(P, '!'); UI.stopAuto();
   log(wxFill(WXST.lightning, { d }), 'bad');
   if (P.hp <= 0) playerDie('雷擊');
@@ -402,10 +424,10 @@ HELP_CAT['天候'] = 1;
     ['風', '無風、有風、大風、狂風，每天清晨 5 點換，右上時鐘旁看得到（滑鼠停上去有數字）。寒意 +0／1／2／3；每根柴燒 ×1／1／0.75／0.5；弓弩命中 0／−5%／−15%／−30%；大風以上生火多半小時；狂風沒遮蔽生不起火，野外野獸遠遠就察覺你。油布棚、礦坑口擋風'],
     ['大霧', '野外從一處走進另一處，三成會走岔，多繞 1–2 小時；弓弩命中再 −15%'],
     ['雨、雪', '雨天淬毒油一半毒不進去。大雪那天店家 17:00 收攤；隔天積雪未化，走起來仍慢。大雨大雪街上路人少一半，繁榮微降'],
-    ['颶風', '夏末秋初。前兆：悶熱無風、鳥低飛。來襲一兩天：狂風大雨，官道腳程 ×0.7、野外 ×0.6；店家 14:00 收攤、路人都躲起來；出鎮要走兩次；沒天然遮蔽生不起火；露宿很可能出事。過後兩天灰窯原五條野徑倒了樹（撞上去清路：3 小時、疲累 +12）；林地撿柴加倍三天；藥叢少一份'],
+    ['颶風', '夏末秋初。前兆：悶熱無風、鳥低飛。來襲一兩天：狂風大雨，官道腳程 ×0.7、野外 ×0.6；店家 14:00 收攤、路人都躲起來；出鎮要走兩次；沒天然遮蔽生不起火，燒著的也會被澆熄；露宿很可能出事。過後兩天灰窯原五條野徑倒了樹（撞上去清路：3 小時、疲累 +12）；林地撿柴加倍三天；藥叢少一份'],
     ['寒流', '冬天，三天。寒意每小時 +2、夜裡再 +1；風寒加倍。前一天傍晚轉北風'],
     ['熱旱', '夏天，四到六天連晴。白天在外面疲累、飽食消耗快一成五；白天在野外滿 6 小時會中暑（熱症，吃涼藥）；藥叢少一份；林地生火 6% 燒起野火（生命 −4～8，火沒了）'],
-    ['雷雨季', '夏天，五天。每天午後 14:00 起兩三個時辰雷陣雨（算大雨）；在野徑岔口、枯骨獸徑這類空曠處每小時 3% 被雷打（生命 −8～16）'],
+    ['雷雨季', '夏天，五天。每天午後 14:00 起兩三個時辰雷陣雨（算大雨）；在野徑岔口、枯骨獸徑這類空曠處每小時 3% 被雷打（生命 −8～16）；沒遮的營火會被澆熄（火旁搭油布棚、或在十里亭、坑道口這類遮蔽處就不會）'],
     ['先知道', '露宿選單的「看天色」不花時間：野營 25 起傍晚看得出明天下不下；50 起再看得出風與前兆。鴉巢的線人（鴉衛聲望 8）3 兩說未來三天。柳三娘、老礦工、白朮、啞伯前兆那天走到他們身邊會提醒你，但不一定準。颶風、寒流、熱旱要來的前一天會有橫幅']])]);
   return p;
 }; }
@@ -485,6 +507,12 @@ function wxFrame(now) {
   const e = SHL_TIME.wxEventAt(S.t), day = SHL_TIME.phaseOf(S.t) === 'day';
   if (e && e.kind === 'drought' && e.phase === 'strike') { vg.globalCompositeOperation = 'multiply'; R(vg, day ? '#f2d494' : '#f0e2c8', 0, 0, VW, VH); vg.globalCompositeOperation = 'source-over'; }
 }; }
+// 雨絲、雪片的斜度（render.js wxParticles 乘上）：東西風往下風處斜，越大越斜；無風、南北風幾乎直落
+function wxSlant() {
+  if (!S) return 1; const w = SHL_TIME.windAt(S.t);
+  if (!w.level || w.dir === 'N' || w.dir === 'S') return 0.15;
+  return (w.dir === 'E' ? 1 : -1) * [0, 1, 1.8, 2.8][w.level];   // 東風往西吹＝正
+}
 const wxPackShow = () => { const f = window.WX_FORCE; if (f && f.pack != null) return !!f.pack; const wd = SHL_TIME.wdayOf(S.t); return wd >= 2 && SHL_TIME.weatherAt((wd - 1) * 1440 + SHL_DATA.TIME.WX_DAY_START) === 'blizzard'; };
 // 積雪：一塊塊白（雜訊咬邊），水面、屋裡不積；冬天的地本來就偏白，這層更厚、邊上有藍影
 // dry：熱旱時草地一塊塊曬黃（同一套雜訊），只鋪在草上
@@ -535,7 +563,7 @@ function wxBoltDraw(now, e) {
   if (WX_BOLT && now - WX_BOLT.t0 < 700) { a = 1 - (now - WX_BOLT.t0) / 700; bx = WX_BOLT.x * 16 + 8 - camx; by = WX_BOLT.y * 16 + 8 - camy; hit = true; }
   else if (e && e.kind === 'thunder' && e.phase === 'strike' && SHL_TIME.weatherHere(S.t) === 'downpour' && outdoors()) {   // 雷陣雨：隔幾秒遠處閃一下
     const wnd = (now / 5200) | 0, at = h2(wnd, 1, 750) * 3800, dt = now - wnd * 5200 - at;
-    if (h2(wnd, 2, 750) < .55 && dt >= 0 && dt < 420) { a = (1 - dt / 420) * .7; bx = 20 + h2(wnd, 3, 750) * (VW - 40); by = VH * (.3 + h2(wnd, 4, 750) * .4); if (WXR.bolt !== wnd) { WXR.bolt = wnd; if (typeof sfx === 'function') sfx('door'); } }
+    if (h2(wnd, 2, 750) < .55 && dt >= 0 && dt < 420) { a = (1 - dt / 420) * .7; bx = 20 + h2(wnd, 3, 750) * (VW - 40); by = VH * (.3 + h2(wnd, 4, 750) * .4); if (WXR.bolt !== wnd) { WXR.bolt = wnd; if (typeof sfx === 'function') sfx('thunder'); } }
   }
   if (a <= 0) return;
   R(vg, `rgba(240,246,255,${a * (hit ? .75 : .45)})`, 0, 0, VW, VH);

@@ -2,7 +2,7 @@
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
 const url = 'file://' + path.resolve(__dirname, '../index.html');
-const SHOT = '/tmp/v2v/'; fs.mkdirSync(SHOT, { recursive: true });
+const SHOT = process.env.SHOT || '/tmp/v2v/'; fs.mkdirSync(SHOT, { recursive: true });
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
@@ -76,7 +76,7 @@ const SHOT = '/tmp/v2v/'; fs.mkdirSync(SHOT, { recursive: true });
     ok(craftMake(c), '皮甲做不出來 ' + lastLog());
     ok(countItem('leather') === l0 + 1 && countItem('leather_t') === 1 && !countItem('salt') && P.gold === g4 - 3 && ITEMS.leather.armor === SHL_DATA.BASES.leather.armor, '皮甲的料或成品不對');
     ok(!craftKnown('pi', CK.pi.recipes.find(R => R.id === 'v_bag_travel')), '皮匠不該會老師傅的版型');
-    ok(SHOPS.hy_leather.stock.some(r => r[0] === 'bark') && SHOPS.hy_leather.stock.some(r => r[0] === 'beast_brain'), '皮匠鋪沒賣樹皮、獸腦');
+    ok(SHOPS.hy_leather.stock.some(r => r[0] === 'bark') && !SHOPS.hy_leather.stock.some(r => r[0] === 'beast_brain') && SHOPS.liepeng_0.stock.some(r => r[0] === 'beast_brain'), '皮匠鋪沒賣樹皮，或獸腦不是只在獵棚賣（舊版）');
 
     // 5. 淬毒油：塗在主手兵器上，接下來 3 次命中必中毒，用完就沒了；狀態卡有標籤
     arena(); ok(P.eq.main, '開局沒有兵器'); addItem('poison_oil', 1);
@@ -125,6 +125,24 @@ const SHOT = '/tmp/v2v/'; fs.mkdirSync(SHOT, { recursive: true });
     const T3 = Object.assign({}, S.traps[0]); save(); OB[K(T3.x, T3.y)] = 0; P.oil = null;
     ok(loadState(localStorage.getItem(SAVE_KEY)) && P.oil && P.oil.n === 2 && S.traps.length === 1 && OB[K(T3.x, T3.y)] === O.TRAP, '存讀檔後塗刃或夾子不見了');
     ok(P.prof.zhifu && P.prof.zhipi, '熟練沒補上');
+
+    // 9. 湯三日會壞（V2-LC，舊版 craft.js expire）：水煎的藥湯、煮的湯記壞的日子；加鹽、丸、封存的方子不壞；過了變藥渣；買的同名湯不併進去
+    const rotY = soupRot({ sk: 'yao', lead: 'water', method: 'wen' }, null, 'cf_hp'), rotS = soupRot({ sk: 'peng', lead: 'salt', method: 'zhu' }, null, 'cf_bu'),
+      rotZ = soupRot({ sk: 'peng', lead: 'none', method: 'zhu' }, null, 'r_ck_ginger'), rotW = soupRot({ sk: 'yao', lead: 'honey', method: 'wen' }, null, 'cf_hp'),
+      rotK = soupRot({ sk: 'yao', lead: 'water', method: 'wen' }, CK.yao.recipes.find(R => R.id === 'r_hp'), 'pot_hp');
+    P.inv = P.inv.filter(i => !['cf_hp', 'dregs'].includes(i.id)); addItem('cf_hp', 2, 0, null, 0, rotY); addItem('cf_hp', 1);
+    const tip = itemFx(P.inv.find(i => i.rx)), d0 = day(); S.t += 4 * 1440; passTime(2, { safe: 1 });
+    out.soup = { rotY, rotS, rotZ, rotW, rotK, tip, hp: countItem('cf_hp'), dregs: countItem('dregs'), log: S.log.slice(-4).map(l => l.t).join('／') };
+    ok(rotY && rotY.rx === d0 + 3 && rotZ && !rotS && !rotW && !rotK && /還能放 3 天/.test(tip), '湯幾天壞的規則不對 ' + JSON.stringify(out.soup));
+    ok(out.soup.hp === 1 && out.soup.dregs === 2 && /湯放壞了/.test(out.soup.log), '湯放了四天沒壞成藥渣 ' + JSON.stringify(out.soup));
+
+    // 10. 行腳藥爐在營火邊炸了（V2-LC）：地上那堆火旁看得到裂開的爐（jwStoveShown）、營火選單與爐的說明都寫炸壞；修好就沒了
+    arena(); S.t = 10 * 1440 + 600; addItem('wood', 4); addItem('tinder', 1); campLight(); addItem('stove', 1); addItem('waterskin', 1); addItem('leech_gland', 2); addItem('vine_du', 3);
+    let cb = craftNew('yao', 'fire'); cb.input = { leech_gland: 2, vine_du: 3 }; cb.lead = 'water'; window.CRAFT_BLAST = true; craftMake(cb); delete window.CRAFT_BLAST;
+    const f0 = S.fires[0], shown = jwStoveShown(); firePrompt(f0.x, f0.y); const menu = document.body.innerText; closePanel(); headClose && headClose();
+    out.stove = { broken: !!S.jw.broken.stove, shown: !!shown && shown.x === f0.x && shown.y === f0.y, menu: /炸壞/.test(menu), tip: /炸壞/.test(itemFx(P.inv.find(i => i.id === 'stove'))) };
+    delete S.jw.broken.stove; out.stove.gone = !jwStoveShown(); S.jw.broken.stove = 1;
+    ok(Object.values(out.stove).every(Boolean), '行腳藥爐炸壞在地上看不出來 ' + JSON.stringify(out.stove));
     return { out, fail };
   });
   console.log(JSON.stringify(r.out));
@@ -144,6 +162,10 @@ const SHOT = '/tmp/v2v/'; fs.mkdirSync(SHOT, { recursive: true });
     P.x += 0; P.y += 1; P.fx = 1; P.x += 1; useItem(P.inv.findIndex(i => i.id === 'trap'));   // 第二個夾子：張開的
     const w = spawnFoe('wolf', S.traps[0].x, S.traps[0].y); w.hx = w.x; w.hy = w.y; trapStep(w); P.x -= 1; P.y -= 1; UI.refresh();
   });
+  await shot('stove_blast', () => {
+    closePanel(); S.ents = S.ents.filter(e => e.k !== 'mon'); P.x = 70; P.y = 50; S.t = 10 * 1440 + 600; S.fires = []; addItem('wood', 4); addItem('tinder', 1); campLight();
+    addItem('stove', 1); addItem('waterskin', 1); addItem('leech_gland', 2); addItem('vine_du', 3); const c = craftNew('yao', 'fire'); c.input = { leech_gland: 2, vine_du: 3 }; c.lead = 'water';
+    window.CRAFT_BLAST = true; craftMake(c); delete window.CRAFT_BLAST; JW_BOOM = null; UI.refresh(); });
   await p.setViewportSize({ width: 390, height: 844 });
   await shot('mobile_fu', () => { closePanel(); addItem('fubi', 1); craftPanel('fu', 'pack'); craftFill(PANEL.c, 'r_dingpo'); renderPanel(); });
   const wide = await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && panelEl.scrollWidth <= panelEl.clientWidth + 1);

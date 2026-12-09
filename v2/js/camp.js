@@ -2,7 +2,7 @@
 /* V2-P 露宿與營火：生火、添柴、營火物件（燒著 → 餘燼 → 灰，灰隔天天亮清掉）、火旁取暖、露宿、夜警。
  * 規則照舊版 js/game.js 的 lightInfo／lightFire、addWood、burnHours、campHours、sleepInfo、campSleep、campRisk、localBeast、tarpNeeded／pitchTarp 搬，
  * 數值讀 SHL_DATA.CAMP、CAMP_STR、WX.CAMP、WX.WET_WOOD、TIME.COLD.RELIEF.camp、TIME.CAMP_RISK。
- * 風、颶風、熱旱野火的規則在 wx.js（V2-JB），這裡的天候段叫它。沒搬：雷陣雨與颶風澆熄、紅霧妖、獸潮、調息與「鮮」的回復加成、會不會餓死凍死的預警。 */
+ * 風、颶風、熱旱野火、雷陣雨與颶風澆熄的規則在 wx.js（V2-JB、V2-LC），這裡的天候段叫它。沒搬：紅霧妖、獸潮、調息與「鮮」的回復加成、會不會餓死凍死的預警。 */
 Object.assign(O, { CAMPFIRE: 92, EMBERS: 93, ASHES: 94 });
 ODEF[O.CAMPFIRE] = { n: '營火', b: true, s: false, l: 0, t: '' };   // 光由 fireSync 動態加進 LIGHTS
 ODEF[O.EMBERS] = { n: '餘燼', b: false, s: false, l: 0, t: '' };
@@ -38,6 +38,10 @@ function campTick() {
   if (S.t % 1440 === 360) S.ents = S.ents.filter(e => !(e.camp && !e.aw));
   if (!S.fires || !S.fires.length) return;
   for (const f of S.fires) if (!f.out && S.t >= f.until) { f.out = 1; if (!P._away && mdist(f, P) <= 8) log(SHL_DATA.TIME_STR.fireOut); }
+  for (const f of S.fires) if (fireState(f) === 'fire' && wxDoused(f)) {   // 雷陣雨、颶風把沒遮的火澆熄：直接剩一堆濕灰（wx.js）
+    f.until = S.t - EMBER_MIN; f.out = 1;
+    if (mdist(f, P) <= 8) { log(SHL_DATA.WX_STR.doused, 'bad'); UI.float(f.x, f.y, '火被澆熄了', '#9fc3e8'); }
+  }
   fireSync();
   if (countItem('wood_wet') && fireNear(P.x, P.y)) {
     P.dry = (P.dry || 0) + WXD.WET_WOOD.DRY_PER_H * STEP_H;
@@ -62,7 +66,11 @@ function campBan(x, y) {
 }
 // shortcut: 油布棚只記搭在哪一格（S.tarp），地圖上不畫；要畫等有帳篷類物件時再補
 const hasTarp = () => countItem('tarp') > 0;
-const sheltered = () => hasTarp() && !!S.tarp && mdist(S.tarp, P) <= WARM_R;
+const tarpAt = (x, y) => hasTarp() && !!S.tarp && mdist(S.tarp, { x, y }) <= WARM_R;
+// 遮蔽（舊版 TM.sheltered：天然遮蔽或油布棚）：f(x, y) 回遮蔽的名字，沒有回 ''。wx.js 加赤石廢礦的礦坑口，sites.js 加坑道口與十里亭
+const SHELTER_AT = [];
+const shelterAt = (x, y) => { for (const f of SHELTER_AT) { const n = f(x, y); if (n) return n; } return ''; };
+const sheltered = () => tarpAt(P.x, P.y) || !!shelterAt(P.x, P.y);
 const tarpNeeded = () => hasTarp() && !sheltered() && WXD.PRECIP.includes(wxHere());
 // 舊版 harshWx（不含狂風）：大雨、大雪且沒有遮蔽（身上的油布棚會先搭起來，算有遮蔽）
 const harshNow = () => (wxHere() === 'downpour' || wxHere() === 'blizzard') && !(sheltered() || hasTarp());
@@ -138,7 +146,7 @@ function firePrompt(x, y) {
   const left = fireLeftH(f), fill = Math.max(1, Math.ceil((S.t + CP.CAP_H * 60 - f.until) / (burnH() * 60))), have = countItem('wood') + countItem('wood_wet');
   const opts = [['添一根柴', () => addWood(f, 1)]];
   if (fill > 1 && have > 1) opts.push([`添柴蓄滿（${Math.min(fill, have)} 根）`, () => addWood(f, fill)]);
-  opts.push(['烹食', () => craftPanel('peng', 'fire')], ['煉藥' + (countItem('stove') ? '' : '（要行腳藥爐）'), () => craftPanel('yao', 'fire')], ['離開']);   // craft.js、panel_craft.js
+  opts.push(['烹食', () => craftPanel('peng', 'fire')], ['煉藥' + (!countItem('stove') ? '（要行腳藥爐）' : S.jw && S.jw.broken && S.jw.broken.stove ? '（行腳藥爐炸壞了，要到藥鋪修）' : ''), () => craftPanel('yao', 'fire')], ['離開']);   // craft.js、panel_craft.js
   UI.choice('營火', `${left < 1 ? CX.fireLow : CX.fireLeft.replace('{h}', left)}。身上有柴 ${have} 根。`, opts);
 }
 
@@ -209,7 +217,7 @@ function campMenu() {
       const ban = campBan(P.x, P.y), f = fireNear(P.x, P.y), li = lightInfo(), si = sleepInfo(), wake = clockOf(si.wake % 1440);
       const lightNote = f ? '火已經燒著了' : li.block || (li.lack.length ? '缺' + li.lack.join('、') : `${li.hours} 小時・柴 ${li.useDry + li.useWet}${li.useWet ? `（濕柴 ${li.useWet}）` : ''}・${li.useTinder ? '火折子 1' : '鑽木取火'}`);
       const sleepNote = (si.lit ? CX.sleepTip.replace('{wake}', wake).replace('{h}', Math.round(si.hours * 10) / 10) : CX.sleepTipDark.replace('{wake}', wake))
-        + `。疲累約 −${Math.round(si.rec)}${si.bedroll ? '（有鋪蓋）' : ''}${si.harsh ? '・沒遮蔽，回復減半' : ''}${si.short ? '。' + CX.shortWood.replace('{n}', si.short) : ''}`;
+        + `。疲累約 −${Math.round(si.rec)}${si.bedroll ? '（有鋪蓋）' : ''}${si.harsh ? '・沒遮蔽，回復減半' : shelterAt(P.x, P.y) ? `・${shelterAt(P.x, P.y)}底下淋不著雨` : ''}${si.short ? '。' + CX.shortWood.replace('{n}', si.short) : ''}`;
       const opts = [optHTML({ act: 'sit', label: '坐一會兒', extra: '1 小時' }),
         f ? optHTML({ act: 'feed', label: '添一根柴', extra: CX.fireLeft.replace('{h}', fireLeftH(f)), dis: !(countItem('wood') + countItem('wood_wet')) })
           : optHTML({ act: 'light', label: '生火', extra: ban || lightNote, dis: !!(ban || li.block || li.lack.length) }),

@@ -89,6 +89,14 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     // 8. 存讀檔後火還在
     reset(20, 'clear'); addItem('wood', 2); addItem('tinder', 1); campLight(); const h = S.fires[0], hk = K(h.x, h.y), sv = serialize();
     newGame(); ok(OB[hk] === 0, '新遊戲還留著火'); ok(loadState(sv) && OB[hk] === O.CAMPFIRE && S.fires.length === 1 && LIGHTS.some(L => L.camp), '讀檔後火不見了');
+    // 9. 遮蔽（V2-LC）：十里亭底下、坑道口旁大雪不算沒遮蔽、不用搭油布棚，露宿選單寫出來；野地照舊算沒遮蔽
+    reset(21, 'blizzard'); ok(sleepInfo().harsh && !sheltered(), '野地大雪應該算沒遮蔽');
+    gotoMap('guandao', 95, 32); P.x = 95; P.y = 32; S.ents = S.ents.filter(e => e.k !== 'mon');
+    out.ting = { sh: shelterAt(P.x, P.y), harsh: sleepInfo().harsh };
+    rest(); out.ting.menu = !!PANEL && panelEl.textContent.includes('十里亭底下淋不著雨'); closePanel();
+    ok(out.ting.sh === '十里亭' && !out.ting.harsh && out.ting.menu, '十里亭不算遮蔽 ' + JSON.stringify(out.ting));
+    gotoMap('wild', spot[0], spot[1]); const pk = ksBuilt.wild.picks.find(([x, y, i]) => KS_PICKS[i].id === 'YK-12');   // YK-11 在赤石廢礦裡，整片本來就算礦坑口
+    out.keng = pk && shelterAt(pk[0] + 1, pk[1]); ok(out.keng === '坑道口' && !shelterAt(pk[0] + 3, pk[1]), '坑道口不算遮蔽 ' + out.keng);
     SHL_TIME._force({});
     return { fail, out };
   });
