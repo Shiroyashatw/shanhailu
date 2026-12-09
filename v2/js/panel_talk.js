@@ -77,7 +77,7 @@ function talkOpts(e, sub, atk) {
       if (d.lodge) add('lodge', '借宿一晚', lodgeCost(d.lodge) + ' 兩・通鋪');   // 水寨竹樓（map_fuzhao.js）
       if (d.tea) { add('tea', '喝碗粗茶', `${YZ.tea} 兩・疲累 −10、飽食 +10`); add('nap', '長凳上小睡', `${YZ.nap} 兩・2 小時・疲累 −20`); }   // 驛站茶攤（map_guandao.js）
       if (d.tower) add('tide', '問獸潮', '還有幾天');   // 渡陰關關樓
-      if (d.coach) add('coach', '乘黃車', coachNote());   // 乘黃車的車把式
+      if (d.coach) { add('coach', '乘車', coachNote()); add('horse', '馬', mountNote()); }   // 驛丞：乘黃車、買馬牽馬（mount.js）
       if (adj) add('gift', '送禮');
     }
     if (adj && !e.follow && !isKid(e)) add('crime', '下手…', witnesses({}).some((x) => x !== e) ? '有人看著' : '四下無人', 'crime');
@@ -100,7 +100,7 @@ function interactPanel(e, line) {
       hire() { hireMerc(e); this.line = lastLog(); }, alms() { alms(e); this.line = lastLog(); }, song() { song(e); this.line = lastLog(); },
       gift() { giftPanel(e); }, wash() { washPanel(e); }, toll() { this.line = roadToll(e); }, fu() { fuShopPanel(e); }, zhu() { zhuTeachPanel(e); }, guild() { guildPanel(e); }, law() { lawPanel(e); }, steal() { stealPanel(e); },
       wake() { wakeUp(e); this.line = lastLog(); },
-      tea() { teaDrink(e); this.line = lastLog(); }, nap() { if (teaNap(e)) headClose(); else this.line = lastLog(); }, tide() { this.line = tideAsk(); }, coach() { coachMenu(e); },
+      tea() { teaDrink(e); this.line = lastLog(); }, nap() { if (teaNap(e)) headClose(); else this.line = lastLog(); }, tide() { this.line = tideAsk(); }, coach() { coachMenu(e); }, horse() { mountMenu(e); },
       pet() { e.aff = Math.min(100, e.aff + 1); UI.emote(e, '♥'); this.line = d.hen ? '母雞蓬起羽毛，咯了一聲。' : pick(d.lines); },
       dismiss() { e.follow = 0; e.mercUntil = 0; this.line = d.merc ? '「行。錢我可不退。」' : `${d.n}歪著頭看了你一眼，慢慢走開了。`; refreshHUD(); },
       crime() { this.sub = this.sub ? 0 : 1; this.atk = 0; }, back() { this.sub = 0; },

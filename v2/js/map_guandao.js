@@ -88,18 +88,21 @@ const GD_NPCS = (function () {
     folk('dy_run', '跑腿的', 'kid', 'm', 'frank', L(2, 3, { look: { head: 'short', hair: '#222', skin: 1, body: 'tunic', cloth: '#6a5a3a', pants: '#3a3540' }, pos: [20, 28], bed: [22, 20], sleep: [21, 5], lively: 1, sched: [[5, 20, 28, 8], [10, 22, 50, 8], [15, 30, 38, 6]] }))
   ];
 })();
-// 乘黃車的車把式（三站各一位；灰窯南門外那位在灰窯原）
+// 乘黃車與驛丞（四站各一位：灰窯南門外、官道驛站、渡陰關東門外在灰窯原與官道，鎮西東口關外在鎮西城；驛站的院子、馬廄在 mount.js stationPlace）
 const COACH_STOPS = {
-  hy: { map: 'wild', n: '灰窯南門外', cart: [87, 45], sign: [86, 44], drv: [89, 46], arr: [86, 46] },
-  yz: { map: 'guandao', n: '官道驛站', cart: [77, 43], sign: [79, 42], drv: [76, 42], arr: [77, 41] },
-  dy: { map: 'guandao', n: '渡陰關東門外', cart: [42, 43], sign: [44, 42], drv: [41, 42], arr: [42, 41] }
+  hy: { map: 'wild', n: '灰窯驛站', town: '灰窯鎮', ic: 'n_town', cart: [87, 45], sign: [86, 44], drv: [89, 46], arr: [86, 46] },
+  yz: { map: 'guandao', n: '官道驛站', town: '官道驛站', ic: 'n_station', cart: [77, 43], sign: [79, 42], drv: [76, 42], arr: [77, 41] },
+  dy: { map: 'guandao', n: '渡陰驛站', town: '渡陰關', ic: 'n_gate', cart: [42, 43], sign: [44, 42], drv: [41, 42], arr: [42, 41] },
+  zx: { map: 'zhenxi', n: '鎮西驛站', town: '鎮西城', ic: 'n_town', cart: [101, 43], sign: [103, 42], drv: [100, 42], arr: [101, 41] }
 };
-const COACH_ORDER = ['hy', 'yz', 'dy'];   // 由東往西；兩站之間一段一個時辰
-const COACH_FARE = { 'hy-yz': 6, 'yz-dy': 6, 'hy-dy': 10 };
+const COACH_ORDER = ['hy', 'yz', 'dy', 'zx'];   // 官道上由東往西，鎮西在渡陰關北邊的岔路上
+// 兩站之間 [票價, 時辰]：官道上一段 6 兩一個時辰；往鎮西走石橋西頭的岔路，渡陰到鎮西三個時辰（第二版自訂，V2-MB）
+const COACH_LEGS = { 'hy-yz': [6, 1], 'yz-dy': [6, 1], 'hy-dy': [10, 2], 'dy-zx': [14, 3], 'yz-zx': [18, 4], 'hy-zx': [22, 5] };
+const COACH_FARE = {}; for (const k in COACH_LEGS) COACH_FARE[k] = COACH_LEGS[k][0];
 const COACH_HOURS = [7, 17];   // 發車：07:00 到 17:00（含）
-GD_NPCS.push(...COACH_ORDER.map((s, i) => { const c = COACH_STOPS[s]; return { id: 'coach_' + s, n: NPC_GEN.nameOf('coach_' + s, 'drifter', 'm'), role: '乘黃車把式', job: 'drifter', temper: 'frank', lvl: 4, per: 4,
+GD_NPCS.push(...COACH_ORDER.map((s, i) => { const c = COACH_STOPS[s]; return { id: 'coach_' + s, n: NPC_GEN.nameOf('coach_' + s, 'drifter', 'm'), role: '驛丞', job: 'drifter', temper: 'frank', lvl: 4, per: 4,
   look: { head: 'hat', hair: '#3a3028', skin: i, body: 'tunic', cloth: '#a87a2a', hat: '#e0b040', pants: '#3a3540' }, pos: c.drv, sched: [[0, c.drv[0], c.drv[1], 0]], coach: s, map: c.map,
-  lines: ['乘黃車，一站六兩，兩站十兩。上車就睡，醒了就到。', '颶風、紅霧潮的日子不跑車，馬不肯走。', '吃官司的人我們不載，別為難我。', '車廂裡別抽旱菸。'] }; }));
+  lines: ['乘黃車，官道上一站六兩；往鎮西遠，貴些。上車就睡，醒了就到。', '颶風、紅霧潮的日子不跑車，馬不肯走。', '吃官司的人我們不載，別為難我。', '馬廄裡的馬是驛站的，要騎自己買一匹。', '城裡不許騎馬，馬拴在外頭的樁上，丟不了。'] }; }));
 for (const d of GD_NPCS) { DEF[d.id] = d; AFF_GIFT[d.id] = d.shop ? [SHOPS[d.shop].stock[0][0], 1] : GIFT_JOB[d.job] || GIFT_JOB.drifter; }
 
 /* ---------- 驛站茶攤（第二版自訂：粗茶 2 兩、長凳小睡 2 兩兩個時辰；05–20 照舊版茶攤的營業時段） ---------- */
@@ -131,7 +134,7 @@ const tideAsk = () => `${DEF.np_ding.n}：「灰窯原那邊的動靜，關上�
 
 /* ---------- 乘黃車（第二版自訂）：三站，07–17 發車，颶風、紅霧潮來襲的日子停駛，通緝不載；上車一段一個時辰，路上不出事、不看負重 ---------- */
 const coachHere = (e) => DEF[e.def].coach;
-const coachLeg = (a, b) => { const i = COACH_ORDER.indexOf(a), j = COACH_ORDER.indexOf(b); return { fare: COACH_FARE[COACH_ORDER[Math.min(i, j)] + '-' + COACH_ORDER[Math.max(i, j)]], hours: Math.abs(i - j) }; };
+const coachLeg = (a, b) => { const L = COACH_LEGS[a + '-' + b] || COACH_LEGS[b + '-' + a]; return { fare: L[0], hours: L[1] }; };
 function coachWhy() {
   const ev = SHL_TIME.wxEventAt(S.t);
   if (ev && ev.phase === 'strike' && (ev.kind === 'typhoon' || ev.kind === 'redmist')) return ev.kind === 'typhoon' ? '颶風天，今天不跑車' : '紅霧潮來了，今天不跑車';
@@ -140,25 +143,36 @@ function coachWhy() {
   return '';
 }
 const coachNote = () => coachWhy() || `${String(COACH_HOURS[0]).padStart(2, '0')}–${COACH_HOURS[1]} 發車`;
+// 馬一起上車的加價（mount.js；沒有馬或馬不在這站時是 0）
+const coachHaul = (from) => (typeof mountHaul === 'function' ? mountHaul(from) : 0);
+// 選目的地：每個城鎮一格（名字、票價、要多久）；不能去的灰掉並寫原因
 function coachMenu(e) {
-  const from = coachHere(e), why = coachWhy(), name = DEF[e.def].n;
-  const opts = COACH_ORDER.filter(s => s !== from).map(s => { const L = coachLeg(from, s);
-    return { label: `往${COACH_STOPS[s].n}・${L.fare} 兩・約 ${L.hours} 小時`, dis: !!why || P.gold < L.fare, fn: () => coachGo(from, s) }; });
-  headOpen({ kind: 'obj', at: [e.x, e.y], title: '乘黃車', text: why ? `${name}：「${why}。」` : `${name}：「上哪兒？一站六兩，兩站十兩。」`, opts });
+  const from = coachHere(e), name = DEF[e.def].n;
+  openPanel({ e, render() {
+    const why = coachWhy(), haul = coachHaul(from);
+    const cells = COACH_ORDER.map(s => {
+      const c = COACH_STOPS[s], L = s === from ? null : coachLeg(from, s), cost = L ? L.fare + haul : 0;
+      const no = !L ? '你在這裡' : why ? why : P.gold < cost ? '銀兩不足' : '';
+      return `<button class="cg${s === from ? ' here' : ''}" type="button" data-act="go" data-arg="${s}"${no ? ' disabled' : ''}><img src="${icoURL(c.ic)}" alt=""><b>${c.town}</b>`
+        + (L ? `<span>${cost} 兩${haul ? `<small>（含馬 ${haul}）</small>` : ''}</span><span>約 ${L.hours} 個時辰</span>` : '<span>　</span><span>　</span>') + `<em>${no}</em></button>`;
+    }).join('');
+    return { title: '乘黃車・往哪裡', cls: 'coach', body: `<p class="say">${esc(why ? `${name}：「${why}。」` : `${name}：「上哪兒？${haul ? '馬也一起拉過去。' : ''}」`)}</p><div class="cgrid">${cells}</div>` };
+  }, on: { go(s) { coachGo(from, s); } } });
 }
 function coachGo(from, to) {
   if (S.over || S.arrest) return false;
-  const why = coachWhy(), L = coachLeg(from, to);
+  const why = coachWhy(), L = coachLeg(from, to), haul = coachHaul(from);
   if (why) { log(why + '。', 'bad'); return false; }
-  if (P.gold < L.fare) { log('銀兩不足。', 'bad'); return false; }
-  P.gold -= L.fare; headClose(); closePanel();
+  if (P.gold < L.fare + haul) { log('銀兩不足。', 'bad'); return false; }
+  P.gold -= L.fare + haul; headClose(); closePanel();
   coachScene();
   P._away = 1; passTime(L.hours * 60, { safe: 1, fat: 0 }); P._away = 0;   // 坐車不累、路上不跑戰鬥
   if (S.over) return false;
   const c = COACH_STOPS[to];
   if (mapId() !== c.map) gotoMap(c.map, c.arr[0], c.arr[1]); else { P.x = c.arr[0]; P.y = c.arr[1]; P._path = null; }
   unstick();
-  log(`車輪轆轆，搖了約 ${L.hours} 個時辰，到了${c.n}。`, 'sys'); save(); UI.refresh();
+  if (haul && typeof mountArrive === 'function') mountArrive(to);   // 馬拴到這一站的拴馬樁（mount.js）
+  log(`車輪轆轆，搖了約 ${L.hours} 個時辰，到了${c.n}。${haul ? '馬拴在驛站的拴馬樁上。' : ''}`, 'sys'); save(); UI.refresh();
   return true;
 }
 // 過場：畫面轉暗，車輪聲的字，再亮起來（只是畫面；時間、換圖在 coachGo 裡一次做完）
@@ -191,7 +205,7 @@ Object.assign(ODEF[O.COACH], {
   hint(k, x, y) { return { how: '撞上去', act: '乘黃車', t: '', st: coachWhy(), off: !!coachWhy() }; }
 });
 Object.assign(ODEF[O.CSIGN], {
-  use() { UI.info('乘黃車', `「乘黃車」\n灰窯南門外—官道驛站—渡陰關東門外\n一站 ${COACH_FARE['hy-yz']} 兩，兩站 ${COACH_FARE['hy-dy']} 兩，一站約一個時辰。\n每日 07:00 至 17:00 發車。颶風、紅霧潮停駛。\n吃官司者恕不載客。`); },
+  use() { UI.info('乘黃車', `「乘黃車」\n灰窯—官道驛站—渡陰關—鎮西城，四站互通\n官道上一站 ${COACH_FARE['hy-yz']} 兩、約一個時辰；渡陰往鎮西 ${COACH_FARE['dy-zx']} 兩、約三個時辰。\n馬可隨車，加 ${typeof MOUNT !== 'undefined' ? MOUNT.haul : 4} 兩。\n每日 07:00 至 17:00 發車。颶風、紅霧潮停駛。\n吃官司者恕不載客。`); },
   hint() { return { how: '撞上去', act: '看牌子', t: '', st: '', off: false }; }
 });
 
@@ -325,7 +339,7 @@ function buildGuandao() {
   put(96, 31, O.STABLE); put(95, 31, O.STOOL); put(97, 31, O.STOOL); put(96, 30, O.STOOL);
   for (let y = 34; y <= 37; y++) gset(96, y, G.LOESS);
   put(101, 41, O.MILE);
-  sign(108, 37, '「官道西段」\n東：灰窯原（約一個時辰）\n西：官道驛站、石橋、渡陰關\n乘黃車：灰窯南門外、驛站、渡陰關東門外\n—— 州府驛傳');
+  sign(108, 37, '「官道西段」\n東：灰窯原（約一個時辰）\n西：官道驛站、石橋、渡陰關\n乘黃車：灰窯、官道驛站、渡陰關、鎮西城四站互通\n—— 州府驛傳');
   coachPlace('guandao');
   // 往鎮西的岔路（V2-IA）：石橋西頭往北，鑿過北邊的山壁到圖邊（出口在 map_zhenxi.js 登記）
   rect(47, 0, 48, 37, (x, y) => { gset(x, y, G.LOESS); ROAD[K(x, y)] = 1; put(x, y, 0); });

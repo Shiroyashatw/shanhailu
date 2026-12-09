@@ -114,7 +114,7 @@ function autoStep() {
 }
 function frame(now) {
   NOW = now; requestAnimationFrame(frame); if (!S) return;
-  if (canAct() && !playerBusy(now) && now - lastAct >= 118) {
+  if (canAct() && !playerBusy(now) && now - lastAct >= (typeof stepGap === 'function' ? stepGap() : 118)) {   // 騎馬時連走得快（mount.js）
     if (held) { lastAct = now; auto = null; tryMove(held[0], held[1], heldAtk); }
     else if (auto) { lastAct = now; autoStep(); }
   }

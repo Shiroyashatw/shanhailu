@@ -110,8 +110,8 @@ const GDATA = {
       see: { fn: () => !!(S.facx && S.facx.nest) }, done: () => repOf('crow') > 0 },
     roam_mist: { life: 'roam', t: '紅霧過後', text: '紅霧潮過後，枯骨獸徑長出血苔，懸壺社收。', go: { a: '枯骨獸徑' },
       rumor: ['紅霧散了以後，獸徑那邊長出紅色的苔，藥鋪搶著收。'], done: () => countItem('blood_moss') > 0 },
-    roam_road: { life: 'roam', t: '官道西段', text: '灰窯原往西的官道通到渡陰關；南門外的乘黃車一站一個時辰。', need: () => day() >= 2,
-      rumor: ['官道往西走一天就到渡陰關，懶得走的坐南門外的乘黃車。'], done: () => gdEv('map_guandao') },
+    roam_road: { life: 'roam', t: '官道西段', text: '灰窯原往西的官道通到渡陰關；南門外的驛站有乘黃車（四站互通，連鎮西城），也賣馬。', need: () => day() >= 2,
+      rumor: ['官道往西走一天就到渡陰關，懶得走的坐南門外驛站的乘黃車，有錢的買匹馬自己騎。'], done: () => gdEv('map_guandao') },
     // ---- 行醫 ----
     yi_cai: { life: 'yi', t: '採藥', text: '青霧藥林的止血草、清心葉，回春藥鋪收；撞採集點就採。', go: { a: '青霧藥林' },
       see: { b: 'hy_apoth' }, talk: { npc: 'np_baizhu', line: '藥林的止血草，採來我收。一株一株拔，根別斷。' }, done: () => gdProf('cai'), next: ['yi_lu'] },

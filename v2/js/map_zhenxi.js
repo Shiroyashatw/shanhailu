@@ -316,6 +316,7 @@ function buildZhenxi() {
     if (Math.abs(y - 40) <= 2 && x > X1) continue;
     if (r < .04) put(x, y, h2(x, y, 761) < .4 ? O.TREE : O.DEADTREE); else if (r < .075) put(x, y, O.BUSH); else if (r < .09) put(x, y, O.ROCK);
   }
+  if (typeof coachPlace === 'function') coachPlace('zhenxi');   // 東口關外的驛站（map_guandao.js、mount.js）
   // 人站的格子清空
   for (const d of ZX_NPCS) for (const p of [d.pos].concat(d.sched.map(s => [s[1], s[2]]))) { const k = K(p[0], p[1]); if (OB[k] && OB[k] !== O.BED && OB[k] !== O.MAT && !isWallObj(OB[k]) && OB[k] !== O.WIDE) OB[k] = 0; }
   for (const e of ZX_EXITS) OB[K(e.x, e.y)] = O.EXIT;   // 往瘴澤、北郊的路口：那張圖還沒有時，撞上去說路還沒通（zxExitAsk）

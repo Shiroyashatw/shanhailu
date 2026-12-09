@@ -120,7 +120,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     at(18); ok(!coachGo('yz', 'dy') && coachNote().includes('收車'), '收車後還跑 ' + coachNote());
     at(10); SHL_TIME.wxEventAt = () => ({ kind: 'typhoon', phase: 'strike' });
     ok(!coachGo('yz', 'dy') && coachNote().includes('颶風'), '颶風天還跑車'); SHL_TIME.wxEventAt = ev0;
-    coachMenu(who('coach_yz')); ok(hmEl.textContent.includes('往渡陰關東門外') && hmEl.textContent.includes('往灰窯南門外'), '乘黃車的選單不對'); headClose();
+    coachMenu(who('coach_yz')); ok(PANEL && panelEl.textContent.includes('渡陰關') && panelEl.textContent.includes('灰窯鎮'), '乘黃車的選單不對'); closePanel();
 
     // 11. 存讀檔：還在官道上
     P.x = 30; P.y = 38; save(); const ents = S.ents.length;
