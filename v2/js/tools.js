@@ -70,16 +70,16 @@ const traps = () => S.traps || (S.traps = []);
 let TRAP_KS = [];
 // 每步與讀檔時：拿掉舊的，放走或死了的那隻的夾子收掉（用一次就壞），把這張圖的夾子寫回地圖
 function trapSync() {
-  for (const k of TRAP_KS) if (OB[k] === O.TRAP) { OB[k] = 0; delete OVAR[k]; }
+  for (const k of TRAP_KS) if (OB[k] === O.TRAP || OB[k] === O.WU_MEAT) { OB[k] = 0; delete OVAR[k]; }
   TRAP_KS = [];
   if (!S || !S.traps) return;
-  S.traps = S.traps.filter(t => t.m !== mapId() || !t.shut || S.ents.some(e => e.id === t.shut && !e.dead && e.trapW > 0));
-  for (const t of S.traps) if (t.m === mapId()) { const k = K(t.x, t.y); OB[k] = O.TRAP; OVAR[k] = t.shut ? 1 : 0; TRAP_KS.push(k); }
+  S.traps = S.traps.filter(t => (t.m === mapId() || (MAPS[t.m] && MAPS[t.m].out)) && (t.m !== mapId() || !t.shut || S.ents.some(e => e.id === t.shut && !e.dead && e.trapW > 0)));   // 地城每天換一輪：離開就收掉
+  for (const t of S.traps) if (t.m === mapId()) { const k = K(t.x, t.y); OB[k] = t.k === 'meat' ? O.WU_MEAT : O.TRAP; OVAR[k] = t.shut ? 1 : 0; TRAP_KS.push(k); }
 }
-// shortcut: 只能下在地表的野外（鎮裡、別人的地方、水邊、地城都不行），所以不會夾到鎮民，也就沒有罪的問題；要在地城下夾再接 dun.js
+// 野外（鎮裡、別人的地方、水邊不行，所以不會夾到鎮民）與地城（V2-KD）
 function trapSpotOk(x, y) {
   const k = K(x, y);
-  return outdoors() && !campBan(x, y) && passMon(x, y) && !OB[k] && !NODE_AT[k] && !traps().some(t => t.m === mapId() && t.x === x && t.y === y) && !(entAt(x, y));
+  return (!outdoors() || !campBan(x, y)) && passMon(x, y) && !OB[k] && !NODE_AT[k] && !traps().some(t => t.m === mapId() && t.x === x && t.y === y) && !(entAt(x, y));
 }
 // 下在面前一格，不行就腳下；at：獸跡（下在牠旁邊）
 function trapLay(idx, at) {
@@ -87,18 +87,40 @@ function trapLay(idx, at) {
   const p = c.find(([x, y]) => trapSpotOk(x, y));
   if (!p) return log('這裡下不了夾子（鎮裡、別人的地方、水邊、路不通的地方都不行）。');
   traps().push({ x: p[0], y: p[1], m: mapId() }); removeItem(idx, 1); trapSync();
+  if (!outdoors()) { log(SHL_DATA.DUN_STR.log.trap + '第一群走進來的會被困住。', 'good'); UI.float(P.x, P.y, '下夾子', '#c3c7d4'); passTime(WU_TRAP_STEP, {}); return; }   // 地城：3 步（舊版 DUN_STEP.trap）
   log(at ? '你在獸跡旁下了捕獸夾，用落葉蓋好。' : '你把捕獸夾張開，放在地上。', 'good');
   passTime(2, { w: actW('item') });
 }
 // 野獸走完一手（combat.js foeTicks）：踩到張開的夾子就被夾住
+// 地城裡（舊版 dun.js）：什麼怪都會踩（首領守在王房不算），整群困住 3 步、站不穩、各少 15% 生命
 function trapStep(e) {
-  if (e.dead || e.trapW > 0 || e.k !== 'mon' || !FOE[e.mon].beast) return;
-  const t = traps().find(t => !t.shut && t.m === mapId() && t.x === e.x && t.y === e.y); if (!t) return;
-  t.shut = e.id; e.trapW = TRAP_STEPS; OVAR[K(t.x, t.y)] = 1;
-  const d = Math.max(1, Math.round(e.mhp * TRAP_HP)); e.hp = Math.max(1, e.hp - d); e._hp = e.hp;   // 不算挨打（不叫同伴、不算伏擊）
-  UI.float(e.x, e.y, '-' + d, '#fff1b0');
-  if (mdist(e, P) <= 12 && los(e.x, e.y, P.x, P.y)) { log(`${eName(e)}踩中捕獸夾，被夾住了！`, 'good'); UI.float(e.x, e.y, '夾住', '#f2b441'); }
+  if (e.dead || e.trapW > 0 || e.k !== 'mon' || (e.dun ? e.boss : !FOE[e.mon].beast)) return;
+  const t = traps().find(t => !t.k && !t.shut && t.m === mapId() && t.x === e.x && t.y === e.y); if (!t) return;
+  t.shut = e.id; OVAR[K(t.x, t.y)] = 1;
+  for (const o of e.dun ? S.ents.filter(o => !o.dead && o.dun && o.grp === e.grp) : [e]) {
+    o.trapW = TRAP_STEPS;
+    const d = Math.max(1, Math.round(o.mhp * TRAP_HP)); o.hp = Math.max(1, o.hp - d); o._hp = o.hp;   // 不算挨打（不叫同伴、不算伏擊）
+    UI.float(o.x, o.y, '-' + d, '#fff1b0');
+    if (e.dun) stagger(o);
+  }
+  const vis = e.dun ? VIS[K(e.x, e.y)] : mdist(e, P) <= 12 && los(e.x, e.y, P.x, P.y);
+  if (vis) { log(e.dun ? mtx(SHL_DATA.DUN_STR.log.trapHit, { what: eName(e) }) + (S.ents.some(o => o !== e && o.trapW === TRAP_STEPS && o.grp === e.grp && o.dun) ? '同行的也被絆住了。' : '') : `${eName(e)}踩中捕獸夾，被夾住了！`, 'good'); UI.float(e.x, e.y, '夾住', '#f2b441'); }
 }
+/* ---------- 地城裡丟生肉（V2-KD；舊版 dun.js drop）：放在腳下，附近的野獸先去吃（吃的規則在 forbid.js 包的 dunMonTurn） ---------- */
+Object.assign(O, { WU_MEAT: 850 });
+ODEF[O.WU_MEAT] = { n: '生肉', b: false, s: false, l: 0, t: '' };
+function meatDrop() {
+  const i = P.inv.findIndex(it => it.id === 'meat'); if (i < 0) return;
+  if (traps().some(t => t.m === mapId() && t.x === P.x && t.y === P.y)) return log('腳下已經放了東西。');
+  removeItem(i, 1); traps().push({ x: P.x, y: P.y, m: mapId(), k: 'meat' }); trapSync();
+  log(SHL_DATA.DUN_STR.log.meat + '附近的野獸會先去吃。', 'good'); UI.float(P.x, P.y, '丟生肉', '#e8a0a0');
+  passTime(WU_MEAT_STEP, {});
+}
+defObj(O.WU_MEAT, 16, 8, 1, 1, (g) => {   // 一塊帶骨的生肉，地上一灘血
+  R(g, 'rgba(110,20,24,.45)', 2, 6, 12, 2);
+  R(g, OUT, 3, 1, 9, 6); R(g, '#b8393a', 4, 2, 7, 4); R(g, '#d9584a', 4, 2, 5, 1); R(g, '#e8a0a0', 6, 3, 2, 1); R(g, '#8a2428', 5, 5, 6, 1);
+  R(g, OUT, 11, 2, 4, 3); R(g, '#efe6cf', 12, 3, 2, 1); R(g, '#efe6cf', 14, 2, 1, 1); R(g, '#efe6cf', 14, 4, 1, 1);   // 骨頭
+});
 // 夾子的樣子：張開（兩片帶齒的鐵顎、中間踏板、一截鍊子）／夾住（鐵顎合起）
 defObj(O.TRAP, 16, 9, 2, 1, (g, v) => {
   const M = '#8e92a3', H = '#c3c7d4', D = '#5c6070';

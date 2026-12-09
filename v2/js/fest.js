@@ -207,6 +207,15 @@ function festOpt(k, label, need, run) {
   return [label, () => { if (run() !== false) markDid(k); UI.refresh(); }];
 }
 const incenseNeed = (n) => countItem('incense') < n ? `身上的線香不夠 ${n} 炷` : '';
+// 節慶裡幫忙記在行會帳上（V2-KD，舊版 season_fest.js：窯神祭供奉／幫忙 窯幫 +1、十二神祭幫忙 十二神社 +2、山神祭說故事 山獵盟 +1）；
+// 還沒入會的記在 P.gpend，入會那天算進去（forbid.js 包 guildJoin）。十二神社第二版不是行會，只記帳
+function festRep(f, n) {
+  const G = typeof GUILD !== 'undefined' && GUILD[f], name = G ? G.n : '十二神社';
+  if (G && guildRank(f) >= 0) { gd(f).rep += n; log(`${name}聲望 +${n}。`, 'good'); return; }
+  const q = P.gpend || (P.gpend = {}); q[f] = (q[f] || 0) + n; log(`${name}的人記下了你幫的忙（入會後聲望 +${n}）。`);
+}
+// 冬天 60 歲以上的鎮民病故 ×1.3（舊版 SHL_SEASON.npcDeathMul；npcs.js npcDawn 叫）
+const festWinter = (age) => { const N = SHL_DATA.SEASON.NPC_DEATH; return N && age >= N.minAge ? N.mult[SHL_TIME.seasonOf(S.t)] : 1; };
 function festTable() {
   const f = festOf(S.t); if (!f) return;
   const id = f.F.id, T = STR.act, o = [];
@@ -215,18 +224,18 @@ function festTable() {
     o.push(festOpt('f12_help', T.help, incenseNeed(2), () => {
       takeItems('incense', 2); passTime(120, { safe: 1, fat: 4 }); if (S.over) return false; lightGood();
       const [k, n] = FD.leftover[SHL_TIME.seasonOf(S.t)]; addItem(k, n);
-      log(T.helped + fill(SHL_DATA.SEASON_STR.leftover, { item: ITEMS[k].n, n }), 'good');
+      log(T.helped + fill(SHL_DATA.SEASON_STR.leftover, { item: ITEMS[k].n, n }), 'good'); festRep('shisi', 2);
     }));
   } else if (id === 'rit_kiln') {
-    o.push(festOpt('kiln_offer', T.offer, incenseNeed(1), () => { takeItems('incense', 1); passTime(30, { safe: 1 }); lightGood(); log(T.kilnOffered, 'good'); }));
-    o.push(festOpt('kiln_help', T.kilnHelp, '', () => { passTime(120, { safe: 1, fat: 4 }); if (S.over) return false; lightGood(); log(T.kilnHelped, 'good'); }));
+    o.push(festOpt('kiln_offer', T.offer, incenseNeed(1), () => { takeItems('incense', 1); passTime(30, { safe: 1 }); lightGood(); log(T.kilnOffered, 'good'); festRep('yaobang', 1); }));
+    o.push(festOpt('kiln_help', T.kilnHelp, '', () => { passTime(120, { safe: 1, fat: 4 }); if (S.over) return false; lightGood(); log(T.kilnHelped, 'good'); festRep('yaobang', 1); }));
   } else if (id === 'rit_shanshen') {
     const C = FD.shanshen, it = C.offer.find(([k, n]) => countItem(k) >= n), Z = SHL_DATA.SEASON_STR.rit_shanshen;
     o.push(festOpt('ss_offer', Z.offer[0] + '・' + Z.offer[1], it ? '' : Z.none, () => {
       takeItems(it[0], it[1]); passTime(30, { safe: 1 }); lightGood(); C.gift.forEach(([k, n]) => addItem(k, n));
       log(fill(Z.offered, { item: ITEMS[it[0]].n }), 'good');
     }));
-    o.push(festOpt('ss_tell', Z.tell[0] + '・' + Z.tell[1], '', () => { passTime(60, { safe: 1 }); if (S.over) return false; log(fill(Z.told, { rumor: tideRumor() }), 'good'); }));
+    o.push(festOpt('ss_tell', Z.tell[0] + '・' + Z.tell[1], '', () => { passTime(60, { safe: 1 }); if (S.over) return false; log(fill(Z.told, { rumor: tideRumor() }), 'good'); festRep('shanlie', 1); }));
   } else if (id === 'rit_guanqian') {   // 舊版 season_fest.js：收軍牌（每枚撫恤 15 兩、一天 3 枚）、守夜 4 小時（破曉聲望 +1、侵蝕 +1）
     const C = FD.guanqian, Z = SHL_DATA.SEASON_STR.rit_guanqian, st = festSt(), g = st.gq && st.gq.d === day() ? st.gq : (st.gq = { d: day(), n: 0 }), left = C.perDay - g.n, have = countItem('dogtag');
     o.push([`${Z.give[0]}・${!left ? Z.full : have ? fill(Z.give[1], { pay: C.pay, left }) : Z.none}`, () => {

@@ -70,7 +70,7 @@
 | V2-KA 從軍的暗面與獸潮委託 | 進行中 | |
 | V2-KB 判決、前線與撈人 | 進行中 | |
 | V2-KC 小地點模板 | 進行中 | |
-| V2-KD 霧派禁術與戰鬥、地城收尾 | 進行中 | |
+| V2-KD 霧派禁術與戰鬥、地城收尾 | 已合併 | `forbid.js`、`art_forbid.js`（改了 `magic.js`、`panel_magic.js`、`combat.js` 首領段與技能段、`tools.js`、`fest.js`、`npcs.js` 一行）。禁術：`wuMods wuAge wuRead wuWhy wuPreview wuArm wuCast wuPay wuSeen wuFoul wuSpot wuDawn wuDie wuHandState wuCharHTML wuFx wuLook`；按兩次（舉起來 8 秒沒按收手、中間停 1.5 秒）；`P.ageAdd`、`P.forbid = {uses, hand{left,right}, tasteless, maxhp, spotted}`、`P.wuEnd`；開局 20 歲、每年 +1；老死每天 06:00 擲、當天 23:59 壽終。首領狂怒 `bossRage`／`RAGE_MUL`、`e.rage`、狀態牌「怒」。地城下夾子（3 步）、`meatDrop()`、`e.bait`、物件 `O.WU_MEAT = 850`。節慶聲望 `festRep(f, n)`（沒入會記在 `P.gpend`）、`festWinter(age)`。行會差事表多了老獵的異獸獵單與皮匠行收異獸皮。鉤子 `window.WU_OLD_FORCE`、`window.WU_SEEN_FORCE`；說明頁「禁術」。比武判輸包的是 `tnFightDone`（`tnFight` 是 `const` 包不了）。沒做／沒驗：凝神丸沒有新的清侵蝕效果（全清靠傳奇品級的藥＝通靈）；十二神社聲望只記在 `P.gpend.shisi` 沒人用；說破只實測懸壺藥鋪；白髮在遊戲畫面裡對比偏弱、霧焚的紅霧邊緣有方塊感（留給之後打磨） |
 | V2-KE 全面打磨與長時間亂走 | 進行中 | |
 | V2-AA 物品品級 | 已合併 | 實例欄位 `q`；賣價倍率 1／1.6／2.6／4；採集良品 2%＋熟練×0.3%；藥與食物效果 ×1.25／1.5／2；箱子材料 15% 良品（自訂）。裝備格不記品級、店裡不賣良品、符一律凡品 |
 | V2-AB 試玩數據調整 | 已合併 | 開局乾餅 4、金創藥水 2（舊版本來就有）；飽食 0 不回血；逃兵只在 17:00–05:00；採藥一次半小時；看見偷竊必報官（總機率仍約 17%）；自己走的陷阱察覺 ×1.5；燈油改記 `P.lamp`。窯屍王沒改：帶 2 瓶藥約 85%、不帶 13% |

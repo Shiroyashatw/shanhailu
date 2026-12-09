@@ -12,6 +12,7 @@ function magicSlotView(s) {
     const K = SHL_DATA.SKILLS[s.id], T = SKILL_TECH[s.id];
     return { url: icoURL(K.ic), name: K.name, cd, tip: `<b>${K.name}</b>　<small>殘卷技能</small>\n${K.desc}\n<small>疲累 +${T.cost}・冷卻 ${T.cd} 手・後搖 ${actW(s.id)}・對貼身的敵人${cd ? `・還要 ${cd} 手` : ''}</small>` };
   }
+  if (SP[s.id].school === 'wu') return wuSlotView(s);   // 禁術（forbid.js）
   const sp = SP[s.id], fight = inFight(), ch = P._chant && P._chant.id === s.id ? P._chant : null;
   const q = fight || !sp.when.field ? spCost(s.id) : spCost(s.id, sp.when.field.use), C = spCast(s.id), pk = bkPeek(s.id);
   const F = sp.when.field, field = sp.desc.includes('戰外') ? '' : F ? (F.as === 'kindle' ? `戰外：不用火折子生火（氣 ${spCost(s.id, F.use)}）` : `戰外：唸 ${F.steps * MG.STEP} 分鐘`) : '只能在打鬥中放';

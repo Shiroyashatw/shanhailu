@@ -33,6 +33,8 @@ const spCast = (id) => Math.round((SP[id].cast || 0) * (spPerk(id, 'cast') || 1)
 function magicFix() {
   P.spells = P.spells || []; P.skills = P.skills || [];
   if (P.qi === undefined) P.qi = qiOn() ? maxQi() : 0;
+  if (P.ageAdd === undefined) P.ageAdd = 0;   // 禁術：霧焚加上去的歲數、P.forbid 第一次施禁術才建（forbid.js）
+  if (typeof wuLook === 'function') wuLook();   // 白髮、手（art_forbid.js）
 }
 
 /* ---------- 咒的反噬（舊版 5.6） ---------- */
@@ -42,7 +44,7 @@ const curseTier = () => bkNow() >= CU.heavy ? 2 : bkNow() >= CU.light ? 1 : 0;
 const lendV = () => { const l = P.curse && P.curse.lend; return l && l.until > S.t ? l.v : 0; };
 // char.js 讀的三個掛點：輕起命中 −5%、疲累累積 ×1.15；重起生命上限 ×0.85；借命咒的暫時上限
 const curseHit = () => curseTier() >= 1 ? CU.hit : 0;
-const curseFat = () => curseTier() >= 1 ? CU.fat : 1;
+const curseFat = () => (curseTier() >= 1 ? CU.fat : 1) * wuMods().fatMult;   // 50 歲起疲累 ×1.15（forbid.js）
 const curseHp = (v) => { v += lendV(); return curseTier() >= 2 ? Math.max(10, Math.round(v * CU.hpMul)) : v; };
 const bkOf = (id) => { const b = SP[id].back; return b && b.bk ? Math.round(b.bk * (spPerk(id, 'bk') || 1)) : 0; };
 function addBk(n) {
@@ -110,6 +112,7 @@ function spellFoes() { return S.ents.filter(e => !e.dead && isHostile(e) && !e.f
 function spellWhy(id) {
   const sp = SP[id], fight = inFight();
   if (!knows(id)) return `還沒學會〈${sp.name}〉。`;
+  if (sp.school === 'wu') return wuWhy(id);   // 霧的禁術（forbid.js）
   if (P._chant) return '你正在吟唱。';
   if (fight && !sp.when.combat) return `打鬥中放不了〈${sp.name}〉。`;
   if (!fight && !sp.when.field) return `〈${sp.name}〉要在打鬥中放。`;
@@ -126,6 +129,7 @@ const skillWhy = (k) => !hasSkill(k) ? `還沒學會${SKILL_TECH[k].name}。` : 
 /* ---------- 打鬥中放（舊版 5.4）：付氣、設冷卻；吟唱 0 立刻生效，否則先唸完（P._chant）才生效，挨打可能斷 ---------- */
 function castSpell(id, tgt) {
   const sp = SP[id], why = spellWhy(id); if (why) return log(why, 'bad');
+  if (sp.school === 'wu') return wuCast(id, tgt);   // forbid.js
   if (!inFight()) return fieldCast(id);
   if (sp.target === 'foe' && !(tgt && spellFoes().includes(tgt))) tgt = spellFoes()[0];
   const q = spCost(id), C = spCast(id);
@@ -244,7 +248,7 @@ function readScroll(idx) {
   const it = P.inv[idx], D0 = SHL_DATA.ITEMS[it.id] || {};
   if (D0.spell) {
     const id = D0.spell, sp = SP[id];
-    if (sp.school === 'wu') return log(mtx(MGS.wuCant, { n: sp.req.corruptMin }), 'bad');   // 霧經殘頁：第二版沒有侵蝕，一律看不懂
+    if (sp.school === 'wu') return wuRead(idx, id);   // 霧經殘頁：侵蝕 10 以上才看得懂，看懂了按兩次才學（forbid.js）
     if (!spellOk(id)) return log(`頁上寫的是〈${sp.name}〉，現在還用不上。`);
     if (knows(id)) return log(mtx(MGS.already, { name: sp.name }));
     if (profLv(spProf(id)) < (sp.lv || 0)) return log(`頁上的〈${sp.name}〉你還看不懂：${mtx(MGS.learnLack.prof, { p: PROF[spProf(id)].name, n: sp.lv })}。`, 'bad');

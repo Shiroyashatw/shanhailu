@@ -133,7 +133,7 @@ function npcDawn(town) {
   for (const d of live) { const T = SEAT[d.id].tier; E[T] = E[T] || [0, 0]; E[T][0] += NPCD.AGE_MULT(ageOf(N.seats[d.id].p)); E[T][1]++; }
   for (const d of live) {
     const T = SEAT[d.id].tier, h = NPCD.RATE[T], C = NPCD.CAUSE, u = rnd();
-    const w = [['death', C.death * NPCD.AGE_MULT(ageOf(N.seats[d.id].p)) / (E[T][0] / E[T][1])], ['migrate', C.migrate], ['replace', C.replace], ['promote', C.promote]];
+    const w = [['death', C.death * NPCD.AGE_MULT(ageOf(N.seats[d.id].p)) / (E[T][0] / E[T][1]) * (typeof festWinter === 'function' ? festWinter(ageOf(N.seats[d.id].p)) : 1)], ['migrate', C.migrate], ['replace', C.replace], ['promote', C.promote]];
     let acc = 0; for (const [why, wt] of w) { acc += h * wt; if (u < acc) { seatLeave(d.id, why, why === 'death' ? 'old' : null); break; } }
   }
 }

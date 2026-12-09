@@ -30,6 +30,7 @@ function handStart(o, steps) {
 }
 // 敵人的條：每刻加有效速度，滿 100 行動一次（扣 100，餘數留著，所以速度 12 追 10 大約每五步多一步）
 function foeTicks(e, tk) {
+  bossRage(e);
   e.bar = (e.bar || 0) + vOf(FOE[e.mon].spd) * tk;
   if (e.sb && e.bar >= 0) e.sb = 0;
   while (e.bar >= ATB.FULL && !e.dead && !S.over) { e.bar -= ATB.FULL; monTurn(e); trapStep(e); }   // 踩到捕獸夾（tools.js）
@@ -75,7 +76,7 @@ function foeAct(e) {
   gainProf('shan', 2, E.lv);
   if (P.evade >= 1 || rnd() < clamp(dodgeChance() + (P.evade || 0), 0, 0.95)) { log(`你閃過了${n}的攻擊。`); UI.float(P.x, P.y, '閃開', '#cfd8dc'); return true; }
   const r = k === 'spell' ? E.spell.dmg : k === 'heavy' ? E.heavy || [E.dmg[0] * 2, E.dmg[1] * 2] : E.dmg, ar = armorVal(), ac = (eqItem('chest') || {}).ac;
-  let d = ri(r[0], r[1]) * (1 - ar / (ar + 30));
+  let d = ri(r[0], r[1]) * (e.rage ? RAGE_MUL : 1) * (1 - ar / (ar + 30));
   if (P.defend) { d *= hasShield() ? clamp(0.4 - profLv('dun') * 0.002, 0.2, 0.4) : 0.45; if (hasShield()) gainProf('dun', 4, E.lv); }
   if (k === 'heavy' && ac === 'heavy' && perk('zhong', 25)) d *= 0.85;
   if (!P.eq.main && perk('quan', 25)) d *= 0.85;
@@ -107,10 +108,18 @@ function stagger(e) {
   if (was || pk === 'charge' || pk === 'chant') foeBroke(e, was ? was === 'spell' : pk === 'chant');   // 光環碎掉、飄「打斷！」（mist.js）
 }
 
+/* ---------- 首領狂怒（舊版 game.js atbSettle、rollIntent）：生命掉到一半以下觸發一次，之後出手傷害 ×1.3 ---------- */
+const RAGE_MUL = 1.3;
+function bossRage(e) {
+  if (e.rage || e.dead || e.hp <= 0 || e.hp > e.mhp / 2 || !(e.boss || FOE[e.mon].boss)) return;
+  e.rage = 1; log(`${eName(e)}狂怒了！`, 'bad'); UI.float(e.x, e.y, '狂怒', '#ff4a3a'); UI.stopAuto();
+}
+
 /* ---------- 你出手（舊版 strike、useTech） ---------- */
 // o：mult 倍率、label 名稱、pierce 無視防禦、noArmor 無視護甲、hit 命中修正、sure 必中、crit 會心加成
 function strike(e, o) {
   const wt = weaponType(), lv = foeLv(e), asleep = e.st === 's', n = eName(e);
+  if (o.label === '普攻' && wuMods().noHands) o = Object.assign({}, o, { label: MGS.wuKick });   // 兩手都廢：普攻改成踢（forbid.js）
   if (!asleep && !o.sure && rnd() > clamp(hitChance() + (o.hit || 0), 0.2, 0.99)) { UI.float(e.x, e.y, '落空', '#cfd8dc'); log(`你的${o.label}落空了。`); gainProf(wt, 1, lv); return 0; }
   const [a, b] = weaponDmg(), crit = !!o.must || rnd() < critChance(o.crit);   // must：必定會心（鎮淵古刃，affix.js）
   let d = ri(a, b) * o.mult * (P.next || 1) * (crit ? 1.6 : 1);
@@ -215,16 +224,18 @@ function slotWhy(s) {
   if (s.k === 'skill') return skillWhy(s.id);
   if (s.k === 'item') return countItem(s.id) ? '' : `身上沒有${ITEMS[s.id].n}。`;
   const T = TECH[s.id];
+  if (wuMods().noHands) return MGS.wuLost.both + '，招式使不出來。';
   if (profLv(T.prof) < T.lv) return `${PROF[T.prof].name} ${T.lv} 才會${T.name}。`;
   if (P.cds && P.cds[T.id] > 0) return `${T.name}還要 ${P.cds[T.id]} 手。`;
   return '';
 }
 const slotNeedsFoe = (s) => s.k === 'spell' ? SP[s.id].target === 'foe' && inFight() : s.k === 'skill' ? true : s.k === 'tech' ? !TECH[s.id].evade : ITEMS[s.id].fu === 'dingpo' || !!ITEMS[s.id].throw;
-const slotFoes = (s) => s.k === 'spell' ? spellFoes() : s.k === 'item' && ITEMS[s.id].throw ? throwFoes() : foesInReach();
+const slotFoes = (s) => s.k === 'spell' ? (SP[s.id].school === 'wu' ? wuFoes(s.id) : spellFoes()) : s.k === 'item' && ITEMS[s.id].throw ? throwFoes() : foesInReach();
 // 用第 i 格；tgt 可給（瞄準選定），沒給時只有一個能打的就直接用，多個回 'aim'
 function useSlot(i, tgt) {
   const s = barSlots()[i]; if (!s) return '';
   const why = slotWhy(s); if (why) { log(why); return ''; }
+  if (s.k === 'spell' && wuArm(s.id)) return 'done';   // 禁術：第一下只是舉起來，停一下再按才放（forbid.js）
   if (slotNeedsFoe(s) && !tgt) {
     const fs = slotFoes(s);
     if (!fs.length) { log(isBow() ? `${BOW_RANGE} 格內沒有看得到的敵人。` : '身邊沒有敵人。'); return ''; }
@@ -248,5 +259,6 @@ function combatTags() {
   if (P.shield) t += `<span class="tag" style="color:var(--accent)"${tipAt('shield')}>護身 ${P.shield.v}</span>`;
   if (oilOn()) t += `<span class="tag" style="color:#9be070"${tipAt('oil')}>淬毒 ${P.oil.n}</span>`;
   if (P.defend) t += `<span class="tag" style="color:#9fc3e8"${tipAt('defend')}>防禦</span>`;
+  for (const e of S.ents) if (e.rage && !e.dead && dangerNear() && mdist(e, P) <= BOW_RANGE + 4) t += `<span class="tag" style="color:#ff5a4a"${tipAt('rage:' + e.id)}>怒・${eName(e)}</span>`;
   return t + magicTags();
 }
