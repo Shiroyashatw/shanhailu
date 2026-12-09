@@ -2041,7 +2041,7 @@ V2-CA 只放了地圖、店與王法。這一項把灰窯鎮已經有的鎮上�
 | 工項 | 狀態 | 備註 |
 | --- | --- | --- |
 | V2-QA 剝皮取肉 | 進行中 | `skin.js`、`tests/skin.js` |
-| V2-QB 釣魚 | 進行中 | `fish.js`、`art_fish.js`、`tests/fish.js` |
+| V2-QB 釣魚 | 已合併 | `fish.js`、`art_fish.js`、`tests/fish.js`。魚影不是地圖物件（畫在水面上，位置由世界種子＋圖＋日子算，存檔只記 `S.fish` 今天各處釣走幾尾）。物品 `rod_bamboo`、`rod_good`、`worm`、`bait_meat`、`fish_small`、`fish_carp`、`fish_eel`、`fish_silver`、`fish_red`、`fish_weed`、`old_boot`、`rust_box`；熟練 `diao`；`fishWormChance()`（翻土挖蚯蚓的機率，種田用）、`fishSpots()`、`fishCast(dx,dy)`、`fishOrder()`；測試鉤 `window.FISH_FORCE`；店 `SHOPS.hy_fish`（魚販其實在灰窯早市，不在渡陰關；渡陰由天星關市收銀梭、赤鱗）；賣魚每店每天 30 兩上限 `FISH.CAP`。留尾：魚販的單是他自己的對話選項、沒上委託榜；雨後地上撿蚯蚓沒做；竹釣竿在行囊裡用柴＋獸筋做（不走 craft 引擎）。 |
 | V2-QC 種田 | 進行中 | `farm.js`、`art_farm.js`、`tests/farm.js` |
 | V2-QD 收尾（接線、食材味性與 8 道菜、真按鍵） | 待派 | 等 QA–QC 合併 |
 
