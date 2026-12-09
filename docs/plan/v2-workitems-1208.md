@@ -59,6 +59,9 @@
 | V2-HB 鍛劍大會與比武大會 | 已合併 | `evt_fest.js`、`art_tourn.js`；`tournOn()`、`tnNow()`、`tnStage()`（notice/forge/wait/duel）、`tnNextD(d)`、`tnTitle()`、`tnPanel()`；`S.tourn`；物件 540–544；`window.TOURN_FORCE`；鍛劍第一屆第 50 日，比武在三天後，預選與陪練排在鍛劍前一日；報名榜 (102,29)、長案 (102–105,31)、校場圈心官道 (75,13)；測試 `tourn`。還沒做：老對手、山會與天下會、渡陰關第二場鍛劍；「自己打的」看打造帳（兵器本身沒有作者欄）；暗盤碰上突查那夜就沒有 |
 | V2-HC 引導與回饋警示 | 已合併 | `feel.js`（飽食、疲累、寒冷、生命兩段警示，紅暈 `#feelvig`）、`guide_data.js`、`guide.js`、`panel_guide.js`；`facBanner(text, kind)` 改成最多疊三張（kind：town quest rare mile bad）；醒來面板 `wakePanel()`、右上「眼下」、目的地 `gdSetTgt(go)`、門路 `GDATA.WAYS`（`Object.assign` 登記）、出鎮與露宿的危險確認、死因回顧、三段開關（`localStorage` `shanhailu2.guide`）；說明面板兩層：`HELP_CATS`、`HELP_CAT[頁名] = 0..4`（沒對照的進「身分與門路」）、`HELP_ON`；`S.guide`、`S.feel`；測試下這些都關著，`window.GUIDE_FORCE = true` 打開；測試 `guide`、`feel`，`hint` 改成不寫死頁名。還沒做：第二條命的短版醒來面板、沒去過的地方頁先藏起來、暗路門路沒有來訪；`guide` 測試約 11 次失敗 1 次（沒抓到是哪一項） |
 | V2-HD 詞綴、未鑑定、獨有裝備＋音樂與音效 | 已合併 | `affix.js`（裝備多 `af: [[id, val]…]`、`u: 1` 未鑑定；身上穿的另記 `P.eqa`、`P.eql`；`affixSum(k)`、`uniqueOn(u)`、`eqRoll`、`afCraft`、`selfIdent`、`identPanel`）、`sound.js`（`sfx(name)`：swing hit hurt pick coin door seen up open close；音樂讀 `../audio/bgm-*.bin`，直接開檔只有音效，`?audio=1` 硬讀、`?audio=0` 關；設定存 `shl-audio`）；說明頁「聲音」（署名在自己的捲動框裡）；測試 `affix`、`sound`。還沒做：骨符只對野外追兵有效、傳聞寶藏第二版沒有、送人的裝備會掉詞綴、付費鑑定每次都跳一行天星聲望、音樂接縫與實際播放沒驗證 |
+| V2-IA 鎮西城與東郊 | 進行中 | |
+| V2-IB 瘴澤與瘴氣 | 進行中 | |
+| V2-IC 鎮西北郊 | 進行中 | |
 | V2-AA 物品品級 | 已合併 | 實例欄位 `q`；賣價倍率 1／1.6／2.6／4；採集良品 2%＋熟練×0.3%；藥與食物效果 ×1.25／1.5／2；箱子材料 15% 良品（自訂）。裝備格不記品級、店裡不賣良品、符一律凡品 |
 | V2-AB 試玩數據調整 | 已合併 | 開局乾餅 4、金創藥水 2（舊版本來就有）；飽食 0 不回血；逃兵只在 17:00–05:00；採藥一次半小時；看見偷竊必報官（總機率仍約 17%）；自己走的陷阱察覺 ×1.5；燈油改記 `P.lamp`。窯屍王沒改：帶 2 瓶藥約 85%、不帶 13% |
 | V2-AC 互動提示 | 已合併 | 新檔 `hint.js`：`objHint(k)` 一處判斷，描邊、滑鼠說明、提示列共用；說明面板八頁 |
