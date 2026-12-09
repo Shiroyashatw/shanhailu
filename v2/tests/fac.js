@@ -115,13 +115,15 @@ const SHOT = '/tmp/v2dc'; fs.mkdirSync(SHOT, { recursive: true });
   await ev(() => { P.x = 83; P.y = 26; facBanner('你在灰窯原一方知名（武名）', 'fame'); });
   await p.waitForTimeout(600); await p.screenshot({ path: `${SHOT}/fame_banner.png` });
 
-  // 9. 撈人：破曉 10 坐牢時改判輕刑
+  // 9. 撈人：破曉 10，會客時站在柵外（V2-KB：判決書上那顆「託破曉的人撈你」改成 08:00 的訪客），答應就改判押前線 7 天
   R.bail = await ev(() => {
-    const s = lawSt(); s.case = { stage: 'pend', days: 20, end: S.t + 20 * 1440, charges: ['assault'], wcase: 80 }; S.rep.dawn = 12;
-    UI.jail(); const has = /託破曉的人撈你/.test(panelEl.textContent); PANEL.on.c.call(PANEL, 'dawn'); const C = s.case;
-    const r = { has, days: C && C.days, stage: C && C.stage }; s.case = null; closePanel(); return r;
+    const s = lawSt(), x0 = [P.x, P.y]; s.w = 40; s.felony = true; s.charges = ['assault']; S.rep.dawn = 12; P.karma = Math.max(P.karma, 0);
+    lawArrest({}); const C = s.case; S.t = Math.floor(S.t / 1440) * 1440 + 7 * 60; C.hk = Math.floor(S.t / 60); C.end = S.t + 40 * 60; closePanel();
+    jailWait(true); const has = C.vis.includes('r_dawn') && S.ents.some(e => e.def === 'jv_dawn');
+    jailTalk('r_dawn'); headDo('jv_yes');
+    const r = { has, verdict: C.verdict, dawn: C.dawn }; s.case = null; s.felony = false; s.w = 0; s.charges = []; P.wanted = 0; jailGone(); closePanel(); P.x = x0[0]; P.y = x0[1]; return r;
   });
-  ok(R.bail.has && R.bail.stage === 'jail' && R.bail.days < 20, 'bail ' + JSON.stringify(R.bail));
+  ok(R.bail.has && R.bail.verdict === 'front' && R.bail.dawn === 1, 'bail ' + JSON.stringify(R.bail));
 
   // 10. 舊存檔：沒有 S.rep、S.towns、P.fame 也讀得起來、補得上
   R.save = await ev(() => {

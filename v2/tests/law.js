@@ -78,8 +78,8 @@ const path = require('path');
     out.jailDays = (S.t - t0) / 1440; ok(!lawSt().case && lawSt().w === 5 && P.wanted === 1 && P.hp > 0, '刑滿沒放人');
     // 重罪：待決，買通獄卒與贖罪的價錢
     fresh(); lawSt().w = 40; lawSt().felony = true; lawSt().charges = ['kill_innocent']; lawArrest({});
-    const F = lawSt().case; out.felony = { days: F.days, stage: F.stage, bribe: guardBribeCost(F), parole: paroleCost(F) };
-    ok(F.stage === 'pend' && F.days === 10 && guardBribeCost(F) === 100 && paroleCost(F) === 350, '重罪待決或價錢不對');
+    const F = lawSt().case; out.felony = { verdict: F.verdict, J: F.J, stage: F.stage, bribe: guardBribeCost(F), parole: paroleCost(F) };
+    ok(F.stage === 'pend' && ['death', 'front'].includes(F.verdict) && F.end > S.t && guardBribeCost(F) === 100 && paroleCost(F) === 350, '重罪待決或價錢不對');   // V2-KB：重罪照 J 判斬或押前線（不再一律坐牢 10 天）
     closePanel();
     // 7. 清晨消退：鎮內一天 −1、鎮外 −2，≤19 清重罪標記；升檔要隔 720 分鐘
     fresh(); lawSt().w = 30; P.wanted = 2; lawSt().wday = -1; lawDaily(); ok(lawSt().w === 29, '鎮內沒消退 1');
