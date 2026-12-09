@@ -35,6 +35,7 @@ function applyPreview() {
 const GCACHE = new Map();   // 換地圖不重畫地表（一張要 0.4 秒）：地圖＋地城這一輪＋季節 → [c, c2]
 function renderGround() {
   if (!S) return;   // 季節要看存檔;讀檔後第一格畫面再畫
+  WALLC.clear();
   GSEASON = SEASON;
   const M = MAPS[CUR_MAP], key = (M.out ? CUR_MAP : CUR_MAP + ':' + (M.key ? M.key() : S.dun.s + ':' + S.dun.c)) + ':' + SEASON;   // M.key：小地城（dyn.js）
   if (GCACHE.has(key)) { GROUND = GCACHE.get(key); return; }
@@ -44,14 +45,15 @@ function renderGround() {
     drawGround(g, t, x * 16, y * 16, x, y, nb);
   }
   groundPass(g, 0); if (M.ground) M.ground(g);   // 腐骨沼的地（art_swamp.js）
+  floorPass(g);   // 室內地上的磨損、門檻、地毯、煤灰（art_floor.js）
   g2.drawImage(c, 0, 0); groundPass(g2, 1);
-  const tall = (k) => OB[k] >= O.WALL_H && OB[k] <= O.WIN_S;
+  const tall = (k) => OB[k] >= O.WALL_H && OB[k] <= O.WIN_S && OB[k] !== O.DOOR;   // 門洞不投影
   for (const gg of [g, g2]) for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
     const k = K(x, y), px = x * 16, py = y * 16;
     groundDeco(gg, GR[k], px, py, x, y);
-    if (tall(k)) continue;   // 牆的影子落在南側與東側
-    if (y > 0 && tall(k - MW)) { R(gg, 'rgba(20,16,30,.3)', px, py, 16, 2); R(gg, 'rgba(20,16,30,.15)', px, py + 2, 16, 2); }
-    if (x > 0 && tall(k - 1)) R(gg, 'rgba(20,16,30,.16)', px, py, 3, 16);
+    if (tall(k) || OB[k] === O.DOOR) continue;   // 牆的影子：北牆腳下 3px 由深到淺、西牆右邊 2px
+    if (y > 0 && tall(k - MW)) { R(gg, 'rgba(24,18,40,.36)', px, py, 16, 1); R(gg, 'rgba(24,18,40,.22)', px, py + 1, 16, 1); R(gg, 'rgba(24,18,40,.1)', px, py + 2, 16, 1); }
+    if (x > 0 && tall(k - 1)) { R(gg, 'rgba(24,18,40,.22)', px, py, 1, 16); R(gg, 'rgba(24,18,40,.1)', px + 1, py, 1, 16); }
   }
   GROUND = [c, c2];
   GCACHE.set(key, GROUND); if (GCACHE.size > 4) GCACHE.delete(GCACHE.keys().next().value);   // 留兩張戶外圖＋兩層
@@ -157,7 +159,7 @@ function variantOf(o, x, y, k) {
 function drawObj(o, x, y, k, fr) {
   const sx = x * 16 - camx, sy = y * 16 - camy;
   if (o === O.DWALL) { drawDunWall(vg, sx, sy, x, y, k); return; }   // 地城窯磚牆（art_dun.js）
-  if (o <= O.WALL_R || o === O.WIN_H || o === O.WIN_S) { drawWall(vg, o, sx, sy, x, y, y < MH - 1 && wallish(OB[k + MW]), !NIGHT ? 0 : LIT[BIN[k]] ? 1 : 2); return; }
+  if (o <= O.WALL_R || o === O.WIN_H || o === O.WIN_S) { vg.drawImage(wallSprite(o, x, y, k, y < MH - 1 && wallish(OB[k + MW]), !NIGHT ? 0 : LIT[BIN[k]] ? 1 : 2), sx, sy - 12); return; }
   if (o === O.DOOR) { const ds = S.doors[k], open = !!(ds && ds.o); const dd = DOORS[k], b = BLD[dd.b]; drawDoor(vg, sx, sy, open, x, y, b.wall, !open && lockFor(k) > 0, !dd.inner && BSIGN[b.id]); return; }
   if (o === O.BLOCK || nodeHidden(k)) return;
   if (S.plants[k] > S.t) { if (o === O.BERRY) o = O.BUSH; else if (o === O.CROP || o === O.HERB || o === O.MUSHROOM) return; }
@@ -169,6 +171,13 @@ function drawObj(o, x, y, k, fr) {
     if (Math.abs(x - P.x) <= 2 && Math.abs(y - P.y) <= 2) { const e = edgeOf(im); for (const [dx, dy] of DIRS) vg.drawImage(e, sx + s.ox + dx, sy + s.oy + dy); }
   } else { const a = o === O.BIGKILN ? hintEdge(GY_MOUTH[0], GY_MOUTH[1], K(GY_MOUTH[0], GY_MOUTH[1])) : hintEdge(x, y, k); if (a) { const e = edgeOf(im); vg.globalAlpha = a; for (const [dx, dy] of DIRS) vg.drawImage(e, sx + s.ox + dx, sy + s.oy + dy); vg.globalAlpha = 1; } }   // 貼身、撞上去有事做的描黃邊、不閃星（hint.js）；窯口沒有自己的圖，描在大窯上
   vg.drawImage(im, sx + s.ox, sy + s.oy);
+}
+// 牆一格畫一次就留著（一格要畫上百筆）；換圖、換季時 renderGround 清掉
+const WALLC = new Map();
+function wallSprite(o, x, y, k, south, win) {
+  const key = ((k * 8 + o) * 2 + (south ? 1 : 0)) * 3 + win; let c = WALLC.get(key);
+  if (!c) { if (WALLC.size > 6000) WALLC.clear(); let g; [c, g] = mkc(16, 28); drawWall(g, o, 0, 12, x, y, south, win); WALLC.set(key, c); }
+  return c;
 }
 const SPARKS = [], EDGE = new WeakMap();
 function edgeOf(im) {   // 同形狀的黃色剪影，往四邊各偏一格畫就是描邊

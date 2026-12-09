@@ -70,22 +70,8 @@ function drawGround(g, t, px, py, tx, ty, nb) {
       }
       if (H(70) < .12) { const x = (H(71) * 12) | 0, y = (H(72) * 3 | 0) * 4 + 3; R(g, '#5f9a50', px + x, py + y, 2, 1); R(g, '#4f8745', px + x + 1, py + y - 1, 1, 1); }
       break;
-    case G.WOOD:
-      R(g, '#b07c4f', px, py, 16, 16);
-      for (let r = 0; r < 4; r++) {
-        R(g, '#8f6240', px, py + r * 4 + 3, 16, 1); R(g, '#bd8a5b', px, py + r * 4, 16, 1);
-        R(g, '#8f6240', px + ((h2(tx, ty * 4 + r, 5) * 14 | 0) + 1), py + r * 4, 1, 3);
-        if (h2(tx, ty * 4 + r, 6) > .7) R(g, '#c99562', px + (h2(tx, ty * 4 + r, 7) * 12 | 0), py + r * 4 + 1, 3, 1);
-        if (h2(tx, ty * 4 + r, 8) > .9) R(g, '#8f6240', px + (h2(tx, ty * 4 + r, 9) * 13 | 0), py + r * 4 + 1, 1, 1);
-      }
-      break;
-    case G.STONE:
-      R(g, '#a5a4b0', px, py, 16, 16);
-      R(g, '#8d8c99', px, py + 7, 16, 1); R(g, '#8d8c99', px, py + 15, 16, 1);
-      R(g, '#8d8c99', px + 7, py, 1, 8); R(g, '#8d8c99', px + 15, py, 1, 8); R(g, '#8d8c99', px + 3, py + 8, 1, 8); R(g, '#8d8c99', px + 11, py + 8, 1, 8);
-      R(g, '#b9b8c3', px, py, 7, 1); R(g, '#b9b8c3', px + 8, py, 7, 1); R(g, '#b9b8c3', px + 4, py + 8, 7, 1);
-      for (let i = 0; i < 3; i++) R(g, '#96959f', px + (H(i) * 14 | 0), py + (H(i + 9) * 14 | 0), 2, 1);
-      break;
+    case G.WOOD: woodFloor(g, px, py, tx, ty); break;
+    case G.STONE: stoneFloor(g, px, py, tx, ty); break;
     case G.FIELD:
       R(g, '#7a5536', px, py, 16, 16);
       for (let r = 0; r < 4; r++) { R(g, '#69472c', px, py + r * 4 + 2, 16, 2); R(g, '#8b6341', px, py + r * 4 + 1, 16, 1); if (h2(tx, ty * 4 + r, 4) > .6) R(g, '#9a7350', px + (h2(tx, ty * 4 + r, 5) * 13 | 0), py + r * 4, 2, 1); }
@@ -105,6 +91,40 @@ function drawGround(g, t, px, py, tx, ty, nb) {
       if (nb[1] !== G.CARPET) R(g, '#d9b45a', px + 14, py, 1, 16);
       break;
   }
+}
+// 木地板：一格四條板，每條板在格子裡有一道接縫（3–13），所以板子長短不一；色調跟著那塊板走，縫與釘頭只比板暗一階
+const WOODF = ['#8f6240', '#9e6d47', '#b07c4f', '#bd8a5b', '#c99562'], OLDW = ['#7e6048', '#94745a', '#a3836a'];
+function woodFloor(g, px, py, tx, ty) {
+  const v = h2(tx, ty, 7) * 4 | 0;
+  for (let r = 0; r < 4; r++) {
+    const row = ty * 4 + r, y = py + r * 4, j = 3 + (h2(tx, row, 5) * 11 | 0);
+    for (const [a, b, tk] of [[0, j, tx - 1], [j, 16, tx]]) {
+      const q = h2(tk, row, 6), old = q < .005, c = old ? OLDW[1] : q < .3 ? WOODF[1] : q > .82 ? WOODF[3] : WOODF[2];
+      R(g, c, px + a, y, b - a, 3); R(g, old ? OLDW[2] : WOODF[Math.min(4, WOODF.indexOf(c) + 1)], px + a, y, b - a, 1);
+      const gx = a + 1 + (h2(tk, row, 8 + a) * Math.max(1, b - a - 5) | 0);   // 木紋
+      if (b - a > 4) R(g, old ? OLDW[0] : WOODF[Math.max(0, WOODF.indexOf(c) - 1)], px + gx, y + 1 + (h2(tx, row, 9) * 2 | 0), Math.min(4, b - a - 2), 1);
+    }
+    R(g, WOODF[0], px, y + 3, 16, 1);   // 板縫
+    R(g, WOODF[0], px + j, y, 1, 3);   // 接縫
+    if (h2(tx, row, 10) < .1) R(g, WOODF[0], px + j + 2, y + 1, 1, 1);   // 釘頭
+  }
+  const x = px + 2 + (h2(tx, ty, 11) * 10 | 0), y = py + (h2(tx, ty, 12) * 4 | 0) * 4;
+  if (v === 1) { R(g, WOODF[1], x, y + 1, 3, 1); R(g, WOODF[0], x + 1, y + 1, 1, 1); }   // 節疤
+  else if (v === 2) R(g, WOODF[4], x, y + 1, 4, 1);   // 刮痕
+  else if (v === 3 && h2(tx, ty, 13) < .5) R(g, 'rgba(90,56,36,.12)', x - 1, y, 5, 3);   // 舊漬
+}
+// 石板地：四種切法，板子大小不一；亮邊在左上、縫在右下，偶有裂縫
+const STONEF = ['#6a6577', '#85808f', '#a09cab', '#b3afba', '#c7c2c2'];
+const SLABS = [[[0, 0, 10, 7], [10, 0, 6, 7], [0, 7, 6, 9], [6, 7, 10, 9]], [[0, 0, 16, 6], [0, 6, 7, 10], [7, 6, 9, 5], [7, 11, 9, 5]],
+  [[0, 0, 7, 9], [7, 0, 9, 9], [0, 9, 11, 7], [11, 9, 5, 7]], [[0, 0, 5, 8], [5, 0, 11, 8], [0, 8, 9, 8], [9, 8, 7, 8]]];
+function stoneFloor(g, px, py, tx, ty) {
+  SLABS[h2(tx, ty, 14) * 4 | 0].forEach(([x, y, w, h], i) => {
+    const q = h2(tx, ty, 15 + i), c = q < .3 ? shade(STONEF[2], .95) : q > .78 ? STONEF[3] : STONEF[2];
+    R(g, c, px + x, py + y, w, h); R(g, shade(c, 1.07), px + x, py + y, w - 1, 1); R(g, shade(c, 1.04), px + x, py + y + 1, 1, h - 2);
+    R(g, STONEF[1], px + x, py + y + h - 1, w, 1); R(g, STONEF[1], px + x + w - 1, py + y, 1, h);
+    if (h2(tx, ty, 20 + i) < .5) R(g, shade(c, .92), px + x + 1 + (h2(tx, ty, 24 + i) * (w - 3) | 0), py + y + 1 + (h2(tx, ty, 28 + i) * (h - 3) | 0), 2, 1);
+  });
+  if (h2(tx, ty, 32) < .14) { let x = px + 3 + (h2(tx, ty, 33) * 8 | 0), y = py + 2; for (let i = 0; i < 5; i++) { R(g, STONEF[1], x, y, 1, 3); x += h2(tx, ty, 34 + i) < .5 ? 1 : -1; y += 2; } }   // 裂縫
 }
 // 逐像素:草地雜色、土路、沙、水岸與草的不規則邊緣。fr=1 時只重算水(第二格動畫)
 function groundPass(g, fr) {
@@ -190,21 +210,90 @@ function groundDeco(g, t, px, py, tx, ty) {
 }
 
 /* ---------- 牆 ---------- */
+// kind：tile＝夯土牆上一排瓦壓頂（木屋）；tower＝城牆；沒有＝石塊壓頂（石屋，也給別張圖換色用）
 const WALLPAL = {
-  [O.WALL_H]: { top: '#6e4a33', top2: '#8a6145', top3: '#553725', face: '#e3d3ae', face2: '#cdbb93', beam: '#6e4a33' },
+  [O.WALL_H]: { top: '#6e4a33', top2: '#8a6145', top3: '#553725', face: '#e3d3ae', face2: '#cdbb93', beam: '#6e4a33', kind: 'tile', tile: '#6b5a52' },
   [O.WALL_S]: { top: '#6a6877', top2: '#84828f', top3: '#53515f', face: '#9d9aa8', face2: '#7f7c8b' },
-  [O.WALL_T]: { top: '#4f4d5c', top2: '#65636f', top3: '#3d3b49', face: '#777486', face2: '#5c5a69' },
+  [O.WALL_T]: { top: '#4f4d5c', top2: '#65636f', top3: '#3d3b49', face: '#777486', face2: '#5c5a69', kind: 'tower' },
   [O.WALL_R]: { top: '#66705f', top2: '#7a8570', face: '#8c8f8a', face2: '#6f726e' }
 };
+// 一個中間色拉成五階：暗面往冷紫、亮面往暖黃
+const RAMPS = new Map();
+function ramp(hex) {
+  let r = RAMPS.get(hex); if (r) return r;
+  const c = rgb(shade(hex, 1)), mix = (f, t, a) => '#' + c.map((v, i) => Math.max(0, Math.min(255, Math.round(v * f * (1 - a) + t[i] * a)))).map((v) => v.toString(16).padStart(2, '0')).join('');
+  r = [mix(.56, [40, 32, 66], .3), mix(.78, [58, 48, 88], .14), hex, mix(1.1, [255, 232, 170], .14), mix(1.2, [255, 240, 196], .32)];
+  RAMPS.set(hex, r); return r;
+}
+// 石頭的四階：縫（暗一階）、暗石、底色、亮石；只用相鄰的色，遠看是一整面牆
+const STONET = new Map();
+function stoneTones(hex) {
+  let t = STONET.get(hex); if (!t) STONET.set(hex, t = [ramp(hex)[1], shade(hex, .93), hex, shade(hex, 1.08)]);
+  return t;
+}
+// 一排長短不一的石塊：horiz 時沿 x 排，否則沿 y 排；塊長 mn 到 mn+4，縫在右（下）。亮石不到一成。off 讓縫不落在格子邊上
+function course(g, S, x, y, len, th, horiz, s1, s2, off, mn = 3) {
+  for (let pos = -off, i = 0; pos < len; i++) {
+    const bl = mn + (h2(s1, s2 * 37 + i, 90) * 5 | 0), q = h2(s1, s2 * 37 + i, 91), t = q < .08 ? 3 : q < .5 ? 1 : 2, a = Math.max(0, pos), b = Math.min(len, pos + bl);
+    if (b > a) {
+      if (horiz) { R(g, S[t], x + a, y, b - a, th); R(g, S[0], x + a, y + th - 1, b - a, 1); if (pos + bl <= len) R(g, S[0], x + b - 1, y, 1, th); }
+      else { R(g, S[t], x, y + a, th, b - a); R(g, S[0], x + th - 1, y + a, 1, b - a); if (pos + bl <= len) R(g, S[0], x, y + b - 1, th, 1); }
+    }
+    pos += bl;
+  }
+}
 const isWallObj = (o) => (o >= O.WALL_H && o <= O.WALL_T) || o === O.DOOR || o === O.WIN_H || o === O.WIN_S;
-// 牆頂:依左右是否還有牆畫出厚度感
+// 壓頂的一段：horiz＝橫的一條（x,y 起、寬 w、高 8），否則直的一條（寬 16、高 h）
+function copeBand(g, p, x, y, w, h, horiz, tx, ty, part = 0) {
+  if (p.kind === 'tile') {   // 一片一片疊的陶瓦：沿牆每 4px 一片，片縫只在片的一邊、比瓦暗一階；中脊一條亮線；兩側收木梁
+    const T = ramp(p.tile), B = p.top, B3 = p.top3;
+    if (horiz) {
+      R(g, B, x, y + 1, w, 1); R(g, T[2], x, y + 2, w, 4); R(g, B3, x, y + 6, w, 1);
+      for (let i = 3; i < w; i += 4) R(g, T[1], x + i, y + 2, 1, 4);
+      R(g, T[3], x, y + 3, w, 1);
+    } else {
+      R(g, B, x + 1, y, 2, h); R(g, T[2], x + 3, y, 10, h); R(g, B3, x + 13, y, 2, h);
+      for (let j = 3; j < h; j += 4) R(g, T[1], x + 3, y + j, 10, 1);
+      R(g, T[3], x + 7, y, 1, h);
+    }
+    return;
+  }
+  const S = stoneTones(p.top), big = p.kind === 'tower';
+  if (horiz) { R(g, S[2], x, y + 1, w, 6); course(g, S, x, y + 1, w, big ? 6 : 5, true, tx * 3 + part, ty, (h2(tx, ty, 92) * 4 | 0), 5); if (!big) R(g, S[0], x, y + 6, w, 1); }
+  else { R(g, S[2], x, y, 16, h); course(g, S, x + 2, y, h, 12, false, tx, ty * 5 + 1, (h2(tx, ty, 93) * 5 | 0), 6); R(g, S[3], x + 1, y, 1, h); R(g, S[0], x + 14, y, 1, h); }
+}
+// 柱頭：轉角、丁字口一根，長牆每四格一根小的；顏色跟牆頂收邊一樣，不搶眼
+function postCap(g, p, x, y, w, h) {
+  const C = p.kind === 'tile' ? ramp(p.top) : stoneTones(p.top2);
+  R(g, C[0], x, y, w, h); R(g, C[2], x + 1, y + 1, w - 2, h - 2); R(g, C[3], x + 1, y + 1, w - 2, 1);
+}
+// 牆頂：h＝8 是有牆面的牆（壓頂一條），24 是只看得到牆頂的牆（直的一條，下半給下一格蓋掉）
+// 靠外一側 1px 深邊、靠室內一側 1px 亮邊
 function wallTop(g, p, sx, sy, tx, ty, h) {
-  const k = K(tx, ty), L = tx > 0 && isWallObj(OB[k - 1]), Rt = tx < MW - 1 && isWallObj(OB[k + 1]), U = ty > 0 && isWallObj(OB[k - MW]);
-  R(g, p.top, sx, sy - 8, 16, h);
-  if (!U) R(g, p.top2, sx, sy - 8, 16, 2);
-  if (!L) R(g, p.top2, sx, sy - 8, 2, h);
-  if (!Rt) R(g, p.top3, sx + 14, sy - 8, 2, h);
-  if (h2(tx, ty, 14) > .5) R(g, p.top3, sx + 3 + (h2(tx, ty, 15) * 9 | 0), sy - 8 + 3 + (h2(tx, ty, 16) * (h - 6) | 0), 2, 1);
+  const k = K(tx, ty), W = (q) => isWallObj(OB[q]), inside = (q) => ZN[q] >= 0 && !W(q);
+  const L = tx > 0 && W(k - 1), Rt = tx < MW - 1 && W(k + 1), U = ty > 0 && W(k - MW), y0 = sy - 8, hi = ramp(p.top)[3];
+  const edge = (q, x, y, w, hh) => R(g, inside(q) ? hi : OUT, x, y, w, hh);
+  const D = ty < MH - 1 && W(k + MW), d = (dx, dy) => W(k + dy * MW + dx), mass = (L && U && d(-1, -1)) || (Rt && U && d(1, -1)) || (L && D && d(-1, 1)) || (Rt && D && d(1, 1));   // 厚牆（2×2 以上）不立柱
+  if (h <= 8) {
+    copeBand(g, p, sx, y0, 16, 8, true, tx, ty);
+    if (!U && ty > 0) edge(k - MW, sx, y0, 16, 1);
+    if (ty < MH - 1) edge(k + MW, sx, y0 + 7, 16, 1);
+    if (!L && tx > 0) edge(k - 1, sx, y0, 1, 8);
+    if (!Rt && tx < MW - 1) edge(k + 1, sx + 15, y0, 1, 8);
+    if (mass) return;
+    if (U) postCap(g, p, sx + 3, y0, 10, 8);
+    else if (L && Rt && tx % 4 === 2) postCap(g, p, sx + 6, y0 + 1, 4, 6);
+    return;
+  }
+  copeBand(g, p, sx, y0, 16, h, false, tx, ty);
+  if (L) copeBand(g, p, sx, y0, 8, 8, true, tx, ty, 1);
+  if (Rt) copeBand(g, p, sx + 8, y0, 8, 8, true, tx, ty, 2);
+  if (!L && tx > 0) edge(k - 1, sx, y0 + (U ? 0 : 1), 1, h);
+  if (!Rt && tx < MW - 1) edge(k + 1, sx + 15, y0 + (U ? 0 : 1), 1, h);
+  if (!U && ty > 0 && !L && !Rt) edge(k - MW, sx, y0, 16, 1);
+  if (mass) return;
+  if (L || Rt || !U) postCap(g, p, sx + 3, y0, 10, 8);
+  else if (ty % 4 === 2) postCap(g, p, sx + 3, y0 + 6, 10, 4);
 }
 // 在 1x 視圖上直接繪製牆(含上方 8px 牆頂)。win: 0 白天 1 亮燈 2 熄燈的夜晚
 function drawWall(g, type, sx, sy, tx, ty, southWall, win) {
@@ -219,17 +308,28 @@ function drawWall(g, type, sx, sy, tx, ty, southWall, win) {
     return;
   }
   if (southWall) { wallTop(g, p, sx, sy, tx, ty, 24); return; }
-  wallTop(g, p, sx, sy, tx, ty, 8);
-  R(g, p.face, sx, sy, 16, 16);
-  if (base === O.WALL_H) {
-    R(g, p.face2, sx, sy, 16, 2); R(g, p.beam, sx, sy + 13, 16, 3); R(g, '#553725', sx, sy + 15, 16, 1); R(g, p.beam, sx, sy, 1, 16); R(g, p.beam, sx + 15, sy, 1, 16);
-    if (h2(tx, ty, 4) > .5) R(g, p.face2, sx + 4 + (h2(tx, ty, 5) * 6 | 0), sy + 5, 3, 1);
-    if (h2(tx, ty, 6) > .7) R(g, '#f0e4c6', sx + 3 + (h2(tx, ty, 7) * 8 | 0), sy + 8, 2, 1);
-  } else {
-    R(g, p.face2, sx, sy, 16, 1);
-    for (let r = 0; r < 4; r++) { R(g, p.face2, sx, sy + r * 4 + 3, 16, 1); R(g, p.face2, sx + (r % 2 ? 3 : 9), sy + r * 4, 1, 3); R(g, p.face2, sx + (r % 2 ? 11 : 1), sy + r * 4, 1, 3); R(g, shade(p.face, 1.1), sx + (r % 2 ? 4 : 10), sy + r * 4, 4, 1); }
-    if (base === O.WALL_T) { R(g, p.top3, sx, sy - 8, 3, 3); R(g, p.top3, sx + 8, sy - 8, 3, 3); }
+  const k = K(tx, ty), L = tx > 0 && isWallObj(OB[k - 1]), Rt = tx < MW - 1 && isWallObj(OB[k + 1]), H = (i) => h2(tx, ty, 60 + i);
+  if (p.kind === 'tile') {   // 白灰牆：木柱、腰線、踢腳，偶爾有水痕、裂縫、補過的灰
+    const F = ramp(p.face), B = ramp(p.beam);
+    R(g, F[2], sx, sy, 16, 16); R(g, F[0], sx, sy, 16, 1); R(g, F[1], sx, sy + 1, 16, 1);
+    for (let i = 0; i < 3; i++) R(g, H(i) < .5 ? F[3] : F[1], sx + 2 + (H(3 + i) * 12 | 0), sy + 3 + (H(6 + i) * 4 | 0), 1, 1);
+    const v = H(12);
+    if (v < .12) { const x = sx + 3 + (H(13) * 9 | 0), n = 4 + (H(14) * 4 | 0); R(g, F[1], x, sy + 2, 2, n); R(g, F[1], x + 1, sy + 2 + n, 1, 2); R(g, F[3], x + 2, sy + 2, 1, n - 1); }
+    else if (v < .22) { let x = sx + 4 + (H(15) * 7 | 0), y = sy + 2; for (let i = 0; i < 3; i++) { R(g, F[1], x, y, 1, 2); x += H(16 + i) < .5 ? 1 : -1; y += 2; } }
+    else if (v < .3) { const x = sx + 3 + (H(21) * 7 | 0); R(g, F[3], x, sy + 3, 5, 3); R(g, F[1], x, sy + 6, 5, 1); }
+    R(g, B[3], sx, sy + 8, 16, 1); R(g, B[1], sx, sy + 9, 16, 1);
+    R(g, B[3], sx, sy + 12, 16, 1); R(g, B[2], sx, sy + 13, 16, 2); R(g, B[0], sx, sy + 15, 16, 1);
+    if (!L || tx % 3 === 0) { R(g, B[3], sx, sy, 1, 15); R(g, B[1], sx + 1, sy, 1, 15); R(g, B[0], sx + 2, sy + 1, 1, 14); }
+    if (!Rt) { R(g, B[3], sx + 13, sy, 1, 15); R(g, B[1], sx + 14, sy, 2, 15); }
+  } else {   // 石牆：每一皮高低不同、石塊長短不同
+    const F = stoneTones(p.face), hs = [[4, 4, 4, 4], [5, 3, 4, 4], [3, 5, 4, 4], [4, 4, 5, 3]][h2(ty, 0, 94) * 4 | 0];
+    R(g, F[2], sx, sy, 16, 16);
+    for (let r = 0, y = 0; r < 4; y += hs[r], r++) course(g, F, sx, sy + y, 16, hs[r], true, tx * 4 + r, ty, ((h2(tx, ty * 4 + r, 95) * 6) | 0) + 1, base === O.WALL_T ? 5 : 4);
+    R(g, ramp(p.face)[1], sx, sy, 16, 1);
+    
   }
+  wallTop(g, p, sx, sy, tx, ty, 8);
+  if (base === O.WALL_T) { const T = ramp(p.top); for (const x of [0, 8]) { R(g, T[1], sx + x, sy - 9, 4, 4); R(g, T[2], sx + x, sy - 9, 3, 3); R(g, T[3], sx + x, sy - 9, 3, 1); } }   // 垛口
   if (type === O.WIN_H || type === O.WIN_S) {
     R(g, OUT, sx + 3, sy + 2, 10, 10);
     if (win === 1) { R(g, '#f0c86a', sx + 4, sy + 3, 8, 8); R(g, '#ffe7a3', sx + 4, sy + 3, 8, 2); }
