@@ -218,7 +218,7 @@ function hearRumor(e) {
   const free = rumorFree(), c = free ? 0 : rumorCost();
   if (P.gold < c) return log('銀兩不足，請不起酒。', 'bad');
   const r = rumorNew(); if (!r) return log(`${eName(e)}：「這兩天沒什麼新鮮事。」`, 'npc');
-  P.gold -= c; const sh = shopOf(e) || 'hy_inn'; S.cash[sh] = shopCash(sh) + c; if (free) S.npc.rfree = day();
+  P.gold -= c; const sh = tillOf(e); S.cash[sh] = shopCash(sh) + c; if (free) S.npc.rfree = day();
   gainProf('tan', 6);
   log((c ? `請了一輪酒（${c} 兩）。` : '') + `聽來一則${RUMOR_NAME[r.kind]}傳聞：${r.text}`, 'good');
   endTurn(30);

@@ -35,9 +35,9 @@ const GUILD = {
     jobs: [['supply', 'ore_fe', 4, 0, 3], ['supply', 'ore_cu', 2, 0, 2], ['work', null, 4, 0, 3],
       ['order', 'blade_short', 1, 1, 2], ['order', 'hammer', 1, 1, 1], ['order', 'buckler', 1, 1, 1], ['order', 'spear', 1, 1, 1], ['order', 'pickaxe', 1, 1, 1], ['order', 'saber', 1, 1, 1], ['order', 'helm', 1, 1, 1]],
     perks: [
-      [BUY(0.9, 'hy_smith', '石記鐵鋪買價九折')],
-      [BUY(0.85, 'hy_smith', '石記鐵鋪買價八五折'), { t: '可付錢學良樣圖樣（12 兩）' }],
-      [BUY(0.8, 'hy_smith', '石記鐵鋪買價八折'), { free: 'duan', t: '鍛爐不收爐火費' }]] },
+      [BUY(0.9, 'hy_smith', '石記鐵鋪、洪爐會總坊買價九折')],
+      [BUY(0.85, 'hy_smith', '石記鐵鋪、洪爐會總坊買價八五折'), { t: '可付錢學良樣圖樣（12 兩）' }],
+      [BUY(0.8, 'hy_smith', '石記鐵鋪、洪爐會總坊買價八折'), { free: 'duan', t: '鍛爐不收爐火費' }]] },
   shanlie: { n: '山獵盟', who: 'stall_meat', prof: 'bo', ranks: ['跟獵', '獵手', '老獵'], join: { hide: 4 },
     up: [null, { key: 'boar', n: 1, give: { hide_fine: 1 }, t: '獵一頭山豬並帶回完整獸皮 ×1' }, { give: { beast_core: 1 }, t: '帶回異獸內丹 ×1' }],
     jobs: [['supply', 'hide', 3, 0, 3], ['supply', 'meat', 3, 0, 2], ['supply', 'hide_fine', 1, 0, 1], ['kill', 'wolf', 2, 0, 2], ['kill', 'boar', 1, 0, 2]],
@@ -82,9 +82,11 @@ const madeOf = (id) => Math.min(countItem(id), (P.made || {})[id] || 0);
 
 /* ---------- 好處接到別的系統 ---------- */
 // 賣價（trade.js SELL_MULTS）、買價（PRICE_MULTS）
-const SELL_MULTS_GUILD = (e, it) => allPerks().reduce((m, p) => p.sell && (!p.at || p.at === shopOf(e)) && ((p.cls || []).includes(SHL_DATA.ITEM_CLASS[it.id]) || (p.items || []).includes(it.id)) ? m * p.sell : m, 1);
+// 同業店（舊版好處掛在店的種類 smith／apoth 與洪爐會的鐵鋪）：PERK_AT[別處的店] = 好處上寫的那家店（zx_sys.js 填鎮西的總坊、總社）
+const PERK_AT = {}, perkAt = (p, sh) => p.at === sh || PERK_AT[sh] === p.at;
+const SELL_MULTS_GUILD = (e, it) => allPerks().reduce((m, p) => p.sell && (!p.at || perkAt(p, shopOf(e))) && ((p.cls || []).includes(SHL_DATA.ITEM_CLASS[it.id]) || (p.items || []).includes(it.id)) ? m * p.sell : m, 1);
 SELL_MULTS.push(SELL_MULTS_GUILD);
-PRICE_MULTS.push((e) => allPerks().reduce((m, p) => p.buy && p.at === shopOf(e) ? m * p.buy : m, 1));
+PRICE_MULTS.push((e) => allPerks().reduce((m, p) => p.buy && perkAt(p, shopOf(e)) ? m * p.buy : m, 1));
 // 看診（sick.js）：懸壺社社徒以上半價（舊版 sick_data DIAG.guildMul、guildRank）
 const guildDiag = () => guildRank('xuanhu') >= SHL_SICK_DATA.DIAG.guildRank ? SHL_SICK_DATA.DIAG.guildMul : 1;
 // 挖礦疲累、落石（gather.js）
@@ -103,7 +105,7 @@ const guildTeach = (sk, R) => sk !== 'duan' || guildRank('honglu') >= 1;
 function guildMade(id, n) { if (id) (P.made || (P.made = {}))[id] = ((P.made || {})[id] || 0) + n; }
 
 /* ---------- 差事 ---------- */
-const gPrice = (id) => SHL_DATA.BASES[id] ? Math.floor(ITEMS[id].v * 0.6) : SHL_DATA.PRICES.huiyao[id] || ITEMS[id].v;   // 當地收購價（裝備六成）
+const gPrice = (id) => SHL_DATA.BASES[id] ? Math.floor(ITEMS[id].v * 0.6) : SHL_DATA.PRICES[hereTown() === 'zhenxi' ? 'zhenxi' : 'huiyao'][id] || ITEMS[id].v;   // 當地收購價（裝備六成）：在鎮西照鎮西行情（舊版 route.js priceAt 看行會的人在哪個鎮）
 // 報酬（舊版 D.ROUTE.PAY）：供料 round(價 × 數 × 1.4) + 4、稀少材料聲望 +2；訂製 × 1.5 + 4、聲望 +2（本行教的方子 +3）；獵殺照外勤 20 兩 +2；幫工每小時 2 兩、聲望 0.25
 function jobPay(f, j) {
   if (j.kind === 'supply') return { g: Math.round(gPrice(j.item) * j.n * 1.4) + 4, rep: ((SHL_DATA.ITEMS[j.item] || {}).dl || 0) >= 15 ? 2 : 1 };

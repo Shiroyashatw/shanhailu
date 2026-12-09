@@ -186,7 +186,7 @@ const SHOT = '/tmp/v2ja'; fs.mkdirSync(SHOT, { recursive: true });
     ok(['zx_star', 'zx_clerk', 'zx_smith', 'zx_monk'].every(id => SEAT[id] && SEAT[id].town === 'zhenxi' && S.npc.seats[id]), '鎮西的職位沒登記');
     npcDawn('zhenxi');
     // 二房東的錢不記在灰窯客棧
-    const host = S.ents.find(e => DEF[e.def].zxInn === 'jiao'); S.cash.hy_inn = 123; at(21); P.gold = 500; zxLodge(host); ok(S.cash.hy_inn === 123, '二房東的錢記到灰窯客棧 ' + S.cash.hy_inn);
+    const host = S.ents.find(e => DEF[e.def].zxInn === 'jiao'); S.cash.hy_inn = 123; at(21); P.gold = 500; zxLodge(host); ok(tillOf(host) === 'zx_host', '二房東的錢記到灰窯客棧 ' + tillOf(host));   // 帳的細節在 zx2（睡到清晨店家本錢會重補）
     at(10); rest();
     // 精工大囊：天星聲望 25
     S.shops.zx_market = SHOPS.zx_market.daily(); const i = S.shops.zx_market.findIndex(s => s.id === 'bag_fine');

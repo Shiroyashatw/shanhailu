@@ -200,9 +200,6 @@ function kaTideStart(w) {
   S.quests.push({ id: 'tide' + w.start, town: 'huiyao', kind: 'tide', g: '潮', enemy: 'wolf', title: '擊退獸潮', need: T.need, reward: T.reward, due: w.end, fixed: false, prog: 0, status: 'active', taken: day(), fm: 1, where: '灰窯原・期間打倒任何野獸' });
   questMark(); log(`鎮衙門口的榜上貼出一張紅紙：「擊退獸潮」——期間在灰窯原打倒 ${T.need} 頭野獸，賞 ${T.reward} 兩。`, 'bad');
 }
-// 委託榜把不認得的 kind 標成「收購」：獸潮那張改標「獸潮」
-{ const b0 = boardPanel; boardPanel = function () { b0(); const P0 = PANEL, r0 = P0 && P0.render; if (!r0) return;
-  P0.render = function () { const r = r0.call(this), c = this.cur && this.cur(); if (c && c.kind === 'tide' && r && r.body) r.body = r.body.replace('<small>收購', '<small>獸潮'); return r; }; renderPanel(); }; }
 // 打倒野獸：fac.js 先數（打滿 4 頭當場由鎮衙發 50 兩、破曉 +5），這裡把榜上那張的進度跟上
 KILL_HOOKS.push((e) => {
   const q = kaTideCard(); if (!q || q.status !== 'active' || e.k !== 'mon' || !FOE[e.mon] || !FOE[e.mon].beast || !onWild() || !tideOn()) return;

@@ -74,6 +74,7 @@ for (const id in ZX_SHOP) {
   SHOPS[id] = { n, buys: B.buys || (B.only ? 'all' : undefined), only: B.only, stock: rows, daily: () => rows.filter(r => zxHave(r[0])).map(([i, k]) => ({ id: i, n: k })) };
 }
 SHOPS.zx_inn.stock.push(['wood', 10, SHL_DATA.CAMP.INN_WOOD]);
+SHOP_CASH.zx_host = 0;   // 二房東沒有店，借宿、熱湯、請酒的錢記在自己的帳（DEF.zx_host.till）
 Object.assign(SHOP_CASH, { zx_market: 500, zx_inn: 80, zx_apoth: 250, zx_camp: 200, zx_granary: 150, zx_forge: 350 });   // 本錢：第二版自訂（大城比灰窯多兩成上下）
 
 /* ---------- 人（只在這張圖上，第一次來時產生） ---------- */
@@ -117,7 +118,7 @@ const ZX_NPCS = (function () {
       ['「粥是城裡大戶捐的米，早晚各一鍋。」', '「山神保佑，路上平安。」']),
     // 東郊雜居巷的二房東：借宿 4 兩
     mk('zx_host', '東郊二房東', 'drifter', 'f', 'stingy', 2, 5, { head: 'bun', hair: '#4a4038', skin: 2, body: 'dress', cloth: '#5a4a3a' },
-      { pos: [97, 31], bed: [97, 28], sleep: [22, 6], sched: [[6, 97, 31, 2], [12, 101, 37, 2], [16, 97, 31, 2]], inn: 1, zxRest: ZX.jiao, zxInn: 'jiao' },
+      { pos: [97, 31], bed: [97, 28], sleep: [22, 6], sched: [[6, 97, 31, 2], [12, 101, 37, 2], [16, 97, 31, 2]], inn: 1, zxRest: ZX.jiao, zxInn: 'jiao', till: 'zx_host' },
       ['「四兩一晚，草鋪一張，被子自己帶。」', '「進不了城的，都擠在這條巷子。」']),
     // 東口關：收錢的兵、站崗的兵
     bh('zx_toll1', '東口關稅卒', 'm', 'stingy', 1, { pos: [93, 38], sched: [[0, 93, 38, 0]], zxToll: 1 }, ['「過路費二兩，擔子打開。」']),
@@ -417,9 +418,16 @@ function zxGateStand(g) {
   if (sp) { g.x = sp[0]; g.y = sp[1]; g._path = null; }
   g.fx = P.x < g.x ? -1 : 1; UI.stopAuto(); g._zxHold = S.t + 15;   // 站住不回崗，等你選完
 }
+// 沒通緝、身上有贓物：舊版東口關是會查的稅卡（region_zz.js ZZ-13 check），只查記號物，P = min(0.5, (0.10 + 0.05·件數) × S_pub)，S_pub 照鎮西的治安與守備（black.js checkP）
+function zxStolenP() {
+  const n = cargo().n; if (!n) return 0;
+  const P0 = LAW.P_DETECT, t = twOf('zhenxi');
+  return Math.min(CHECKP.cap, (CHECKP.a + CHECKP.kn * n) * clamp(P0.a + P0.kO * t.O + P0.kG * t.Geff, P0.lo, P0.hi) / 0.57);
+}
 function zxLawGate() {
   const s = lawSt(), t = P.wanted || 0, g = zxTollMan(), G = LAWS.gate;
-  if (!t || !g || s.case || S.arrest || HEAD || zxS().gk === day()) return false;
+  if (!g || s.case || S.arrest || HEAD || zxS().gk === day()) return false;
+  if (!t) { if (zxRoll() < zxStolenP()) { zxSearch(g); return true; } return false; }   // 每過一趟擲一次（舊版每趟查一次）
   if (t === 1) return zxGateCheck(g);
   zxGateStand(g); UI.emote(g, '!'); s.gate = 1;
   log((t === 2 ? fill(G.t2, { fine: fineOf() }) : t === 3 ? G.t3 : G.t4).replace(/城門/g, '東口關').replace(/守衛/g, '守卒'), 'bad');
@@ -493,8 +501,8 @@ function zxSearch(g) {
 
 /* ---------- 人的頭上按鈕：二房東與客棧掌櫃的價錢、入會、打聽、治傷、施粥、公事、借宿 ---------- */
 function zxLodge(e) {
-  const d = DEF[e.def], r0 = INN.rest, c0 = S.cash.hy_inn; INN.rest = d.zxRest; zxS().inn = d.zxInn;
-  try { return rentRoom(e); } finally { INN.rest = r0; if (!DEF[e.def].shop) { if (c0 === undefined) delete S.cash.hy_inn; else S.cash.hy_inn = c0; } }   // 二房東沒有店：rentRoom 會把錢記到 hy_inn，退回去
+  const d = DEF[e.def], r0 = INN.rest; INN.rest = d.zxRest; zxS().inn = d.zxInn;
+  try { return rentRoom(e); } finally { INN.rest = r0; }
 }
 const ZX_ASK = ['「南門出去一個時辰就是瘴口村，再往南是瘴澤。霧黃的地方別待久。」', '「北門外是北郊，枯柳村、鹽井村，再往北的坡上有窮奇寨的人。」',
   '「往東三個時辰接官道，石橋西頭就是。破曉營在河那邊。」', '「城裡的事問將軍府，買賣找天星，看病找總社。」'];

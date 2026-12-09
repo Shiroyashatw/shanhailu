@@ -7,6 +7,8 @@ const SHOP_CASH = { hy_market: 400, hy_apoth: 200, hy_smith: 300, hy_leather: 15
 const INN = { rest: 8, soup: 3 };   // 舊版 innCost：歇一夜 8 兩、熱湯 3 兩
 
 const shopOf = (e) => (e && e.k === 'npc' ? DEF[e.def].shop : null);
+// 客棧類的錢記到哪本帳：有店記店；沒店的房東（鎮西二房東）記自己的 till；都沒有算灰窯客棧
+const tillOf = (e) => shopOf(e) || (e && e.k === 'npc' && DEF[e.def].till) || 'hy_inn';
 function restock() {
   S.cash = {};
   for (const id in SHOPS) { S.shops[id] = SHOPS[id].daily ? SHOPS[id].daily() : SHOPS[id].stock.filter(r => shelfOk(id, r[0])).map(([i, n]) => ({ id: i, n })); S.cash[id] = SHOP_CASH[id]; }   // 季節貨架（fest.js）；貨郎的貨每天照地點擲（black.js）
@@ -94,7 +96,7 @@ function rentRoom(e) {
   const no = lawRefuse(e); if (no) { log(no, 'npc'); return false; }
   const c = lodgeCost(INN.rest);
   if (P.gold < c) { log('銀兩不足。', 'bad'); return false; }
-  const sh = shopOf(e) || 'hy_inn'; P.gold -= c; S.cash[sh] = shopCash(sh) + c; P.room = S.t + 1440; P.x = innOf().pos[0]; P.y = innOf().pos[1];   // 這個鎮客棧的客房（game.js innOf）
+  const sh = tillOf(e); P.gold -= c; S.cash[sh] = shopCash(sh) + c; P.room = S.t + 1440; P.x = innOf().pos[0]; P.y = innOf().pos[1];   // 這個鎮客棧的客房（game.js innOf）
   log(`你付了 ${c} 兩，走進客房倒頭就睡。`, 'sys'); sleepUntilMorning();
   P.room = S.t - S.t % 1440 + 720 + (S.t % 1440 >= 720 ? 1440 : 0);   // 房間留到起床後的第一個中午（原本付錢起算 24 小時，白天住只睡 8 小時、醒來沒多久就退房），期間可以回房再睡
   return true;
@@ -102,6 +104,6 @@ function rentRoom(e) {
 function innSoup(e) {
   if (P.gold < INN.soup) return log('銀兩不足。', 'bad');
   const f = SHL_DATA.TIME.SOUP.food;
-  const sh = shopOf(e) || 'hy_inn'; P.gold -= INN.soup; S.cash[sh] = shopCash(sh) + INN.soup; P.sat = Math.min(100, P.sat + f);
+  const sh = tillOf(e); P.gold -= INN.soup; S.cash[sh] = shopCash(sh) + INN.soup; P.sat = Math.min(100, P.sat + f);
   log(`喝了碗熱湯，飽食 +${f}。`, 'good'); endTurn(30);
 }
