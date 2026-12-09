@@ -69,7 +69,8 @@ function mk(tag, dir) {
           await page.keyboard.press('Escape'); continue;
         }
         stuckPanel = 0;
-        if (s.nopath) { if (++waits > 40) return false; await T.press('Space'); if (each && await each('wait') === 'stop') return false; continue; }
+        if (s.nopath) { if (process.env.VERBOSE && !waits) console.log('     （找不到路）' + await page.evaluate((xy) => JSON.stringify({ at: [P.x, P.y], to: xy, map: mapId(), near: S.ents.filter(e => !e.dead && mdist(e, P) <= 8).map(e => [eName(e), e.x, e.y, e.aw ? 'aw' : '', isHostile(e) ? 'H' : '']), log: S.log.slice(-2).map(l => l.t) }), xy));
+          if (++waits > 40) return false; await T.press('Space'); if (each && await each('wait') === 'stop') return false; continue; }
         if (each) { const r = await each('step'); if (r === 'stop') return false; if (r) continue; }   // each：回 true 表示這一步它處理了（打怪、喝藥），重新找路；回 'stop' 不走了
         waits = 0; await page.keyboard.press(KEY[s.dx + ',' + s.dy]); await T.idle();
       }

@@ -112,7 +112,10 @@ const hostileNear = (r) => (p) => p.evaluate((r) => S.ents.some(e => !e.dead && 
   const eliteNear = () => p.evaluate(() => S.ents.some(e => !e.dead && e.k === 'mon' && /_e$/.test(e.mon) && e.aw && mdist(e, P) <= 6));
   // 新手打不過窯裡的精英（精・灰髯狼一口帶流血）：精英追上來、或血掉到六成（沒藥五成…有藥四成五）就撤
   const lowHp = async () => { const s = await T.st(); return s.hp < s.mhp * (await T.count('pot_hp') ? .45 : .6) || await eliteNear(); };
+  // 察覺了的陷阱擋在一格寬的過道上：走到它面前撞它、選「拆」（拆成拆不成它都不在了）
+  const trapAhead = () => p.evaluate(() => { let b = null; for (let k = 0; k < MW * MH; k++) if ([O.TRAP_ROCK, O.TRAP_SPIKE, O.TRAP_TRIP].includes(OB[k])) { const x = k % MW, y = (k / MW) | 0, d = Math.abs(x - P.x) + Math.abs(y - P.y); if (d <= 6 && (!b || d < b[2])) b = [x, y, d]; } return b; });
   const fightCb = async (why) => { if (await eliteNear()) return 'stop';
+    if (why === 'wait') { const tr = await trapAhead(); if (tr && await T.bumpObj(tr) && (await choice(p, '拆') || await T.opt('拆'))) { await T.idle(); return true; } }
      if (why === 'wait' && await p.evaluate(() => S.ents.some(e => !e.dead && isHostile(e) && mdist(e, P) <= 8))) { const n = await T.fight(8, 120, true, true); if (n > 0) return true; }   // 路被沒發現你的怪堵住：上前打
     if (await hostileNear(4)(p)) { const k0 = await p.evaluate(() => S.ents.filter(e => e.k === 'mon' && e.dead).length); const n = await T.fight(6, 120, false, true); kills += await p.evaluate((k0) => S.ents.filter(e => e.k === 'mon' && e.dead).length - k0, k0); if (n > 0) return true; } return (await lowHp()) ? 'stop' : false; };
   for (let leg = 0; leg < 6 && !boss && !retreat; leg++) {
@@ -124,7 +127,7 @@ const hostileNear = (r) => (p) => p.evaluate((r) => S.ents.some(e => !e.dead && 
     } else if (m === 'guyao2') {
       const b = await p.evaluate(() => { const e = S.ents.find(e => e.boss && !e.dead); return e && [e.x, e.y]; });
       if (!b) break;
-      await T.walkTo(b, 1, async () => { if (await p.evaluate(() => S.ents.some(e => e.boss && !e.dead && mdist(e, P) <= 6 && los(e.x, e.y, P.x, P.y)))) { boss = true; return 'stop'; } return fightCb(); });
+      await T.walkTo(b, 1, async (why) => { if (await p.evaluate(() => S.ents.some(e => e.boss && !e.dead && mdist(e, P) <= 6 && los(e.x, e.y, P.x, P.y)))) { boss = true; return 'stop'; } return fightCb(why); });
       if (await lowHp()) retreat = true;
     }
   }
