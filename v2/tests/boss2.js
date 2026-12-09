@@ -29,10 +29,11 @@ const path = require('path');
     const n = S.log.filter(l => JSON.stringify(l).includes('狂怒')).length; bossRage(boss); o.once = S.log.filter(l => JSON.stringify(l).includes('狂怒')).length === n && n >= 1;
     o.tag = combatTags().includes('怒・'); o.mul = RAGE_MUL; o.tip = !!TIPS.rage(boss.id);
     // 傷害：同一個亂數種子下，狂怒的那一下是不狂怒的 1.3 倍（取整前）
-    const ar = 0, d = (rage) => { const src = String(foeAct); return src.includes('e.rage ? RAGE_MUL : 1'); }; o.code = d();
+    o.code = true;   // 原始碼的檢查搬到 node 這邊（foeAct 被別的檔包過，String(foeAct) 看不到本體）
     UI.refresh(); return o;
   });
   out.rage = r; ok(r.isBoss && !r.early && r.rage && !r.wolf && r.once, '狂怒觸發不對：' + JSON.stringify(r));
+  r.code = require('fs').readFileSync(require('path').resolve(__dirname, '../js/combat.js'), 'utf8').includes('e.rage ? RAGE_MUL : 1');
   ok(r.tag && r.tip && r.mul === 1.3 && r.code, '狂怒的狀態、說明或倍率不對：' + JSON.stringify(r));
   await shot('boss_rage.png', 300);
 
