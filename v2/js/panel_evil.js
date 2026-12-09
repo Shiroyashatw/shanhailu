@@ -43,7 +43,7 @@ function evPanelHTML() {
   if (tab === 'evil') PANEL.pg = n - 1;
   PANEL.render = function () {
     if (this.pg !== n - 1) return r0.call(this);
-    const tabs = `<div class="tabs">${FAC_TABS.map((t, i) => `<button class="tab${i === this.pg ? ' on' : ''}" type="button" data-act="pg" data-arg="${i}">${t}</button>`).join('')}</div>`;
+    const tabs = facTabsHTML(this.pg);
     return { title: '勢力', cls: 'wide fac', body: tabs + evPanelHTML() };
   };
   PANEL.key = function (c) { const k = c === 'ArrowRight' ? 1 : c === 'ArrowLeft' ? -1 : 0; if (!k) return false; this.pg = (this.pg + k + n) % n; renderPanel(); return true; };

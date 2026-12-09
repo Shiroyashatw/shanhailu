@@ -157,7 +157,8 @@ EVT_DEFS.plague = {
       + (sp ? `<p class="note">波及：${sp}</p>` : '') + `<p class="note">死 ≤${PG.END.held[0]} 控住、≤${PG.END.hard[0]} 吃力、更多是慘。${pgX().title ? `你的名號：${pgX().title.n}。` : ''}</p>`;
   }
 };
-{ const ST0 = stirTags; stirTags = function () { const r = ST0(), T = S.evt && S.evt.x && S.evt.x.pg && S.evt.x.pg.title; return r + (T ? `<span class="tag" style="color:#8fd07f">${T.n}</span>` : ''); }; }
+{ const ST0 = stirTags; stirTags = function () { const r = ST0(), T = S.evt && S.evt.x && S.evt.x.pg && S.evt.x.pg.title; return r + (T ? `<span class="tag" style="color:#8fd07f"${tipAt('pgtitle')}>${T.n}</span>` : ''); }; }
+TIPS.pgtitle = () => { const T = pgX().title; return T && { t: T.n, what: `時疫控住了、你又治好了 ${PG.BONUS.cured} 人以上，鎮上的人這樣叫你。`, now: '只是個名號。', left: `還有 ${T.until - day() + 1} 天。`, fix: '過了就沒人這樣叫了。' }; };   // V2-LE：狀態牌都要有說明
 
 /* ---------- 玩家染疫（病 yi 接 sick.js） ---------- */
 SICK_IDS.push('yi'); SICK_MED.pill_wen.yi = 1;

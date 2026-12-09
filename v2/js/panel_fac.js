@@ -154,11 +154,13 @@ function facTabTown(at) {
 
 /* ---------- 面板 ---------- */
 const FAC_TABS = ['往來', '天下', '城況'];
+// 分頁列：每一頁都用這一支畫（別的檔加的頁也是），頁名後面要帶數字的包這一支（jianwen.js 見聞錄）
+function facTabsHTML(pg) { return tabsHTML(FAC_TABS.map((t, i) => [i, t]), pg); }
 function facPanel(tab, at) {
   const pg = tab === 'town' ? 2 : 0;
   openPanel({ fac: 1, pg, at: at || null, sel: 'dawn',
     render() {
-      const tabs = `<div class="tabs">${FAC_TABS.map((t, i) => `<button class="tab${i === this.pg ? ' on' : ''}" type="button" data-act="pg" data-arg="${i}">${t}</button>`).join('')}</div>`;
+      const tabs = facTabsHTML(this.pg);
       const body = this.pg === 0 ? facTabRep() : this.pg === 1 ? facTabWorld(this.sel) : facTabTown(this.at);
       return { title: '勢力', cls: 'wide fac', body: tabs + body };
     },

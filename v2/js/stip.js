@@ -77,6 +77,11 @@ const TIPS = {
       left: s.case ? '正在牢裡。' : `每天清晨通緝值 −${tNum(d)}${jurHere() === 'wang' ? '（人在鎮上，消得慢）' : ''}，約 ${Math.max(1, Math.ceil((s.w - T[t - 1] + 0.01) / d))} 天後降一檔。`,
       fix: s.felony || t > 2 ? '重犯以上不能花錢消案：向差役自首（右下角按鈕），或躲在鎮外等它消退。' : `到鎮衙繳罰金消案（現在 ${payoffCost()} 兩）、向差役自首，或等它消退。` };
   },
+  fugitive() { return { t: '在逃', what: '逃過獄，或逃離了前線：案卷上記著逃犯。', now: '再被抓到，判決分數多 +3（逃犯），多半判斬。', left: '通緝消到清白，逃犯的記號才跟著消。', fix: '躲在鎮外等通緝值消退；別被差役或守關兵撞見。' }; },
+  forbid() {
+    const t = (wuCharHTML() || '').replace(/^[\s\S]*?<\/div>/, '').replace(/<br>/g, '；').replace(/<[^>]+>/g, '');
+    return { t: `禁術的痕跡・${wuAge()} 歲`, what: '施禁術折壽、傷身：每用一次老上幾歲，斷霧掌傷手。', now: t, left: '', fix: '細節也寫在角色面板（C）的狀態區。' };
+  },
   stance() { return { t: '動武中', what: '握緊了武器：撞到誰就打誰，包括鎮民。', now: '在鎮上打人會被記通緝；撞鎮民不會交談。', left: '一直到你收手。', fix: '按 Q（或右下角「動武」）收起來。' }; },
   shadow() { return { t: '影行', what: '喝了影行藥水，腳步聲消失了。', now: '扒竊、偷拿、撬鎖被人發現的機會減半。', left: `還有 ${P.shadow} 步（約 ${tDur(P.shadow * 2)}）。`, fix: '時間到自己散。' }; },
   pal(id) {

@@ -12,10 +12,6 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .jwcx .cl { max-height: 470px; overflow-y: auto; padding-right: 4px; }
 .jwcx .cl h4 { margin: 8px 0 3px; font: 700 13px var(--f-ui); color: var(--accent); display: flex; justify-content: space-between; }
 .jwcx .cl h4:first-child { margin-top: 0; }
-.jwcx .cl button { display: block; width: 100%; text-align: left; padding: 3px 8px; margin: 1px 0; font: 14px/1.4 var(--f-story); background: none; border: 1px solid transparent; color: var(--paper); }
-.jwcx .cl button.un { color: var(--muted); letter-spacing: .2em; cursor: default; }
-.jwcx .cl button.on { border-color: var(--accent); background: #1b2a32; }
-.jwcx .cl button.nw::after { content: '新'; margin-left: 6px; padding: 0 3px; font: 700 10px var(--f-ui); color: #1a1a1a; background: var(--accent); }
 .jwcx .tx h3 { margin: 0 0 6px; font: 700 18px var(--f-story); }
 .jwcx .tx p { margin: 0; font: 15px/1.8 var(--f-story); color: var(--paper); }
 .jwcx .tx .src { margin-top: 10px; font: 12px var(--f-ui); color: var(--muted); }
@@ -81,22 +77,24 @@ for (const [id, N] of Object.entries(SHL_DATA.NPCS)) { const L = SHL_LORE.NPC[id
 function jwCodexHTML(sel) {
   const cx = jwCx(), all = Object.keys(SHL_LORE.CODEX), C = SHL_LORE.CODEX[sel], last = cx.slice(-3);
   const list = JW_CATS.map(cat => { const ids = all.filter(id => SHL_LORE.CODEX[id].cat === cat);
-    return `<h4>${cat}<span>${ids.filter(id => cx.includes(id)).length}/${ids.length}</span></h4>` + ids.map(id => cx.includes(id)
-      ? `<button type="button" class="${id === sel ? 'on' : ''}${last.includes(id) ? ' nw' : ''}" data-act="cx" data-arg="${id}">${esc(SHL_LORE.CODEX[id].title)}</button>`
-      : '<button type="button" class="un" disabled>？？？</button>').join(''); }).join('');
+    // 一條一格（V2-LE）：記下的亮著、點了右邊看全文，新記的右下角「新」；沒記的是暗的「？」
+    return `<h4>${cat}<span>${ids.filter(id => cx.includes(id)).length}/${ids.length}</span></h4>` + cellsHTML(ids.map(id => cx.includes(id)
+      ? { ic: icoURL('ui_codex'), n: esc(SHL_LORE.CODEX[id].title), tip: `${cat}・第 ${cx.indexOf(id) + 1} 條記下的`, act: 'cx', arg: id, sel: id === sel, br: last.includes(id) ? '新' : '' }
+      : { ic: icoURL('n_unknown'), n: '？？？', tip: '還沒記下', dim: 1 }), 0); }).join('');
   const tx = C && cx.includes(sel) ? `<h3>${esc(C.title)}</h3><p>${esc(C.text)}</p><p class="src">${C.cat}・第 ${cx.indexOf(sel) + 1} 條記下的</p>`
     : '<p class="note">還沒有記下任何見聞。跟鎮上的人閒談、在野外按 E 探查、細看地城壁上的刻痕，都會記到這裡。</p>';
   return `<div class="jwhd"><b>見聞錄 ${cx.filter(id => SHL_LORE.CODEX[id]).length}／${all.length}</b><span>天裂之後，各地聽來、看來的事</span></div><div class="jwcx"><div class="cl">${list}</div><div class="tx">${tx}</div></div>`;
 }
+{ const T0 = facTabsHTML; facTabsHTML = (pg) => T0(pg).replace('>見聞錄<', `>見聞錄 ${jwCx().filter(id => SHL_LORE.CODEX[id]).length}／${Object.keys(SHL_LORE.CODEX).length}<`); }   // 每一頁的分頁列都帶數字
 { const FP0 = facPanel; facPanel = function (tab, at) {
   FP0(tab === 'codex' ? null : tab, at); if (!PANEL || !PANEL.fac) return;
   const r0 = PANEL.render;
   if (tab === 'codex') PANEL.pg = FAC_TABS.indexOf('見聞錄');
   PANEL.cxSel = jwCx().slice(-1)[0] || null;
   PANEL.render = function () {
-    const me = FAC_TABS.indexOf('見聞錄'), n = jwCx().filter(id => SHL_LORE.CODEX[id]).length, N = Object.keys(SHL_LORE.CODEX).length;
-    const r = this.pg !== me ? r0.call(this) : { title: '勢力', cls: 'wide fac', body: `<div class="tabs">${FAC_TABS.map((t, i) => `<button class="tab${i === this.pg ? ' on' : ''}" type="button" data-act="pg" data-arg="${i}">${t}</button>`).join('')}</div>` + jwCodexHTML(this.cxSel) };
-    r.body = r.body.replace(/>見聞錄<\/button>/, `>見聞錄 ${n}／${N}</button>`); return r;
+    const me = FAC_TABS.indexOf('見聞錄');
+    const r = this.pg !== me ? r0.call(this) : { title: '勢力', cls: 'wide fac', body: facTabsHTML(this.pg) + jwCodexHTML(this.cxSel) };
+    return r;
   };
   PANEL.key = function (c) { const k = c === 'ArrowRight' ? 1 : c === 'ArrowLeft' ? -1 : 0, n = FAC_TABS.length; if (!k) return false; this.pg = (this.pg + k + n) % n; renderPanel(); return true; };
   PANEL.on.cx = function (id) { this.cxSel = id; };

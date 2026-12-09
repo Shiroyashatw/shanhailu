@@ -115,7 +115,7 @@ function evtPanelHTML() {
   if (tab === 'evt') PANEL.pg = me;
   PANEL.render = function () {
     if (this.pg !== me) return r0.call(this);
-    const tabs = `<div class="tabs">${FAC_TABS.map((t, i) => `<button class="tab${i === this.pg ? ' on' : ''}" type="button" data-act="pg" data-arg="${i}">${t}</button>`).join('')}</div>`;
+    const tabs = facTabsHTML(this.pg);
     return { title: '勢力', cls: 'wide fac', body: tabs + evtPanelHTML() };
   };
   if (FAC_TABS.length === 4) PANEL.key = function (c) { const k = c === 'ArrowRight' ? 1 : c === 'ArrowLeft' ? -1 : 0; if (!k) return false; this.pg = (this.pg + k + 4) % 4; renderPanel(); return true; };   // 沒有門派那頁時

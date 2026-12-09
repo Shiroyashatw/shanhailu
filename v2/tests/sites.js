@@ -207,7 +207,8 @@ const SHOT = process.env.SHOT || '/tmp/v2kc'; fs.mkdirSync(SHOT, { recursive: tr
   // 12. 風物頁有新分店與「路邊的小地方」；說明頁
   await ev(() => { headClose(); for (const s of KS_SCENES) ksX().seen[s.id] = day(); S.wj.seen.kugu = S.wj.seen.kugu || day(); S.wj.seen.qingwu = S.wj.seen.qingwu || day(); facPanel('wild'); });
   await shot('19_fengwu');
-  r = await ev(() => { const t = document.body.innerText; closePanel(); return { side: t.includes('路邊的小地方'), lp: t.includes('山獵盟獵棚'), yn: t.includes('藥農棚'), help: helpPages().some(p => p[0] === '路邊的小地方') && HELP_CAT['路邊的小地方'] === 1 }; });
+  r = await ev(() => { const t = document.body.innerText + panelEl.innerHTML; closePanel();   // 分店名在格子的說明卡裡（V2-LE）
+ return { side: t.includes('路邊的小地方'), lp: t.includes('山獵盟獵棚'), yn: t.includes('藥農棚'), help: helpPages().some(p => p[0] === '路邊的小地方') && HELP_CAT['路邊的小地方'] === 1 }; });
   ok(r.side && r.lp && r.yn && r.help, '風物頁或說明不對 ' + JSON.stringify(r));
 
   // 13. 存讀檔：S.sites 留著；舊存檔沒有 S.sites 補上

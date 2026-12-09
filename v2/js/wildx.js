@@ -755,32 +755,33 @@ function wjCond(w) {
   if (w.after) out.push(fill(WJS.when.after, { k: (SHL_DATA.WX_STR.kinds || {})[w.after.kind] || w.after.kind, d: w.after.days }));
   return out.length ? out.join('・') : WJS.when.always;
 }
+// 每個去過的地點一張小卡：物產一排圖示（常駐、時令；沒看過的是「？」），門道一排（要本事、主打、出了事、分店收）；細節在滑過去的說明卡（V2-LE）
 function wjPageHTML() {
-  const X = S.wj; let h = `<p class="note">${WJS.head}</p>`;
-  const locs = WJ_LOCS.filter((loc) => X && X.seen[loc] !== undefined);
-  if (!locs.length) return h + '<p class="note">還沒去過野外。</p>';
-  h += '<div class="wjrows">';
+  const X = S.wj, locs = WJ_LOCS.filter((loc) => X && X.seen[loc] !== undefined), unk = icoURL('n_unknown');
+  if (!locs.length) return `<p class="note">${WJS.head}</p>` + emptyHTML('還沒去過野外。');
+  let h = `<p class="note">${WJS.head}${qHTML('常駐的東西去了就有；時令的要看季節天候（「？」是還沒看過，滑過去看別人提過的一句）。下面一排：要本事才找得到的、這裡的主打、出了的事、這一帶的分店收什麼。')}</p><div class="wjrows">`;
   for (const loc of locs) {
     const L = WJL[loc], fd = X.found[loc] || {}, f = X.flag[loc] || {}, e = X.ev[loc] || {}, sk = L.skill, P2 = PROF[sk.prof];
-    const sps = wjSpawns(loc).map((id) => fd[id] ? `<li data-wj="got">${esc(wjName(wjSpItem(id)))}<small>（${esc(wjCond(GN[wjSpo()[id]].when))}）${wjSpOn(id) ? '・今天有' : ''}</small></li>` : `<li class="un">${WJS.unknown}　${esc(L.spawns[id])}</li>`).join('');
+    const item = (id, tip, br) => ({ ic: itemIconURL(id), n: esc(wjName(id)), tip, br });
+    const goods = L.stay.filter((id) => ITEMS[id]).map((id) => item(id, WJS.stay))
+      .concat(wjSpawns(loc).map((id) => fd[id] ? item(wjSpItem(id), `${WJS.spawn}・${esc(wjCond(GN[wjSpo()[id]].when))}${wjSpOn(id) ? '・今天有' : ''}`, wjSpOn(id) ? '今' : '')
+        : { ic: unk, n: '還沒看過', tip: `${WJS.spawn}：${esc(L.spawns[id])}`, dim: 1 }));
     const skItem = sk.point.pick ? '無主包袱（良品）' : sk.point.item ? wjName(sk.point.item) : WJN.bigName + FOE[sk.point.enemy].name;
-    const shops = Object.keys(L.shops || {}).filter((b) => WJ_SHOP[b]);
-    h += `<div class="wjrow" data-wj="${loc}"><h3>${WJ_NAME[loc]}<small>上次來：第 ${X.seen[loc]} 日</small></h3>
-<div><span class="k">${WJS.stay}</span>${L.stay.filter((id) => ITEMS[id]).map(wjName).join('、')}</div>
-${sps ? `<div><span class="k">${WJS.spawn}</span><ul>${sps}</ul></div>` : ''}
-<div><span class="k">${WJS.skill}</span>${fd.skill ? `${esc(sk.point.label)}：${esc(skItem)}（${P2.name} ${WJN.skillLv}）` : `<span class="un">${WJS.unknown}　${esc(sk.hint)}</span>`}</div>
-<div><span class="k">${WJFS.head}</span>${f.heard ? esc(L.flag.name) : WJS.unknown}（${WJFS.st[f.knew && f.st !== 'cool' ? f.st : 'cool']}）・${fill(WJFS.seen, { n: f.saw || 0 })}</div>
-${e.on != null && e.heard ? `<div><span class="k">出了事</span>${esc(L.ev.name)}</div>` : e.bad >= day() && e.heard ? `<div><span class="k">後果</span>${esc(fill(L.ev.badTag, {}))}（還有 ${e.bad - day() + 1} 天）</div>` : ''}
-${shops.map((b) => `<div><span class="k">${WJS.shop}</span>${SHOPS[b].n}：${WJ_LOCAL[b].map(wjName).join('、')}・${FV_STR.call[wjTierOf(b)]}${wjFresh2(b) ? WJS.wq.fresh : ''}</div>`).join('')}</div>`;
+    const ways = [fd.skill ? { ic: sk.point.item ? itemIconURL(sk.point.item) : icoURL('p_track'), n: esc(sk.point.label), tip: `${WJS.skill}：${esc(skItem)}（${P2.name} ${WJN.skillLv}）` }
+      : { ic: unk, n: `${WJS.skill}・還沒找到`, tip: esc(sk.hint), dim: 1 }];
+    const fst = WJFS.st[f.knew && f.st !== 'cool' ? f.st : 'cool'];
+    ways.push({ ic: icoURL('ui_rumor'), n: `${WJFS.head}・${f.heard ? esc(L.flag.name) : WJS.unknown}`, tip: `${fst}・${fill(WJFS.seen, { n: f.saw || 0 })}`, br: f.knew && f.st !== 'cool' ? '！' : '', dim: !f.heard });
+    if (e.on != null && e.heard) ways.push({ ic: icoURL('ui_quest'), n: '出了事', tip: esc(L.ev.name), br: '！' });
+    else if (e.bad >= day() && e.heard) ways.push({ ic: icoURL('st_break'), n: '後果', tip: `${esc(fill(L.ev.badTag, {}))}（還有 ${e.bad - day() + 1} 天）`, br: e.bad - day() + 1 });
+    Object.keys(L.shops || {}).filter((b) => WJ_SHOP[b]).forEach((b) => ways.push({ ic: icoURL('n_site_hut'), n: `${WJS.shop}・${SHOPS[b].n}`, tip: `${WJ_LOCAL[b].map(wjName).join('、')}\n${FV_STR.call[wjTierOf(b)]}${wjFresh2(b) ? WJS.wq.fresh : ''}`, br: wjFresh2(b) ? '新' : '' }));
+    h += `<div class="wjrow" data-wj="${loc}"><h3>${WJ_NAME[loc]}<small>上次來：第 ${X.seen[loc]} 日</small></h3>${cellsHTML(goods, 0)}${cellsHTML(ways, 0)}</div>`;
   }
   return h + '</div>';
 }
 document.head.insertAdjacentHTML('beforeend', `<style>
 .fac .wjrows { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-height: 480px; overflow: auto; }
-.fac .wjrow { border: 1px solid var(--line); padding: 6px 10px; font-size: 13px; }
-.fac .wjrow h3 { margin: 0 0 4px; font: 700 15px var(--f-story); } .fac .wjrow h3 small { margin-left: 8px; color: var(--muted); font: 12px var(--f-ui); }
-.fac .wjrow > div { margin: 2px 0; } .fac .wjrow .k { display: inline-block; width: 52px; color: var(--muted); }
-.fac .wjrow ul { margin: 0 0 0 52px; padding: 0; list-style: none; } .fac .wjrow small { color: var(--muted); } .fac .wjrow .un { color: var(--muted); }
+.fac .wjrow { display: grid; gap: 6px; align-content: start; border: 1px solid var(--line); padding: 6px 10px; }
+.fac .wjrow h3 { margin: 0; font: 700 15px var(--f-story); } .fac .wjrow h3 small { margin-left: 8px; color: var(--muted); font: 12px var(--f-ui); }
 </style>`);
 { const FP0 = facPanel; facPanel = function (tab, at) {
   FP0(tab === 'wild' ? null : tab, at); if (!PANEL || !PANEL.fac) return;
@@ -788,7 +789,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
   if (tab === 'wild') PANEL.pg = me;
   PANEL.render = function () {
     if (this.pg !== me) return r0.call(this);
-    const tabs = `<div class="tabs">${FAC_TABS.map((t, i) => `<button class="tab${i === this.pg ? ' on' : ''}" type="button" data-act="pg" data-arg="${i}">${t}</button>`).join('')}</div>`;
+    const tabs = facTabsHTML(this.pg);
     return { title: '勢力', cls: 'wide fac', body: tabs + wjPageHTML() };
   };
   renderPanel();

@@ -651,6 +651,7 @@ document.addEventListener('click', (ev) => { const t = ev.target.closest && ev.t
 
 /* ---------- 說明：「麻布袋」一頁（暗的一面，接在「人路」後面） ---------- */
 HELP_CAT['麻布袋'] = 4;
+HELP_GROUP[5].push('麻布袋'); HELP_LEAD['麻布袋'] = '把人裝袋帶走：勒贖、交寨、賣給牙行或放走；背著、放車上、搭在馬上，路上被看見會被盤查。';
 { const HP0 = helpPages; helpPages = function () {
   const p = HP0(), i = p.findIndex(x => x[0] === '人路') + 1 || p.length;
   p.splice(i, 0, ['麻布袋', kv([['這是什麼', '把打倒或迷昏的成年人裝進麻布袋帶走：勒贖、交給窮奇寨、賣給後巷牙行，或放走。孩子與少年永遠不行。麻布袋在灰窯雜貨、後巷買，3 兩'],

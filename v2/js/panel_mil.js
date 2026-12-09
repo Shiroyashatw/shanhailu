@@ -97,26 +97,32 @@ function milAuditPanel(after) {
 }
 
 /* ---------- 軍令牌 ---------- */
+const MIL_OP_IC = { patrol: 'f_dawn', night: 'n_camp', convoy: 'cart', tag: 'dogtag', clear: 'n_kiln' };
+// 軍令一件一格（點了就領），手上那件一條（交差、繳回）；討伐單跟委託榜同一種列（V2-LE）
 function milBoard() {
   kaPxGen();
   openPanel({ live: 1,
     render() {
-      const X = milS(), o = X.ord, d = mDay(), rows = [];
-      let top = '';
+      const X = milS(), o = X.ord, d = mDay();
+      let top = '', mid = '';
       if (X.circ) top += `<p class="note bad">名冊上，你的名字被人用朱筆圈了起來：上回當值沒到。</p>`;
       if (milIn() && isDuty(d)) top += `<p class="note warn">今天當值：${X.roll[d] ? '點過卯了' : '06:00–08:00 到校場站上空位點卯'}；${X.turned[d] ? '軍令交了' : '還要交一件軍令'}。</p>`;
       if (o) {
-        const ready = ordReady(o);
-        rows.push(`<div class="dt-h"><b>手上的軍令：${MIL_OPS[o.op][0]}</b><small>破曉聲望 +${MIL.OP_REP[o.op]}</small></div><p class="note">${MIL_OPS[o.op][1]}</p><p class="note">${esc(ordNote(o))}</p>`);
-        if (o.opened) rows.push(`<p class="note bad">木箱拆了，這趟交不了差。</p><div class="acts">${optHTML({ act: 'lost', label: '報遭劫', extra: `查出 ${Math.round(KA.EMB.lost * 100)}%・算一次謊報`, cls: 'crime' })}${optHTML({ act: 'drop', label: '繳回軍令', cls: 'danger', extra: `軍需官查帳 ${Math.round(KA.EMB.audit * 100)}%` })}</div>`);
-        else rows.push(`<div class="acts">${optHTML({ act: 'hand', label: '交差', extra: ready ? '辦完了' : '還沒辦完', dis: !ready })}${optHTML({ act: 'drop', label: '繳回軍令', cls: 'danger', extra: '不算數' })}</div>`);
+        const ready = ordReady(o), btn = o.opened
+          ? optHTML({ act: 'lost', label: '報遭劫', extra: `查出 ${Math.round(KA.EMB.lost * 100)}%・算一次謊報`, cls: 'crime' }) + optHTML({ act: 'drop', label: '繳回軍令', cls: 'danger', extra: `軍需官查帳 ${Math.round(KA.EMB.audit * 100)}%` })
+          : optHTML({ act: 'hand', label: '交差', extra: ready ? '辦完了' : '還沒辦完', dis: !ready }) + optHTML({ act: 'drop', label: '繳回軍令', cls: 'danger', extra: '不算數' });
+        mid = `<h3 class="sec">手上的軍令${qHTML(esc(MIL_OPS[o.op][1]))}</h3><div class="gbar"><div class="gb-i"><img src="${icoURL(MIL_OP_IC[o.op])}" alt=""></div><div class="gb-t"><b>${MIL_OPS[o.op][0]} <small>破曉聲望 +${MIL.OP_REP[o.op]}</small></b>`
+          + `<span${o.opened ? ' class="bad"' : ''}>${o.opened ? '木箱拆了，這趟交不了差。' : esc(ordNote(o))}</span></div><div class="acts">${btn}</div></div>`;
       } else {
-        rows.push('<p class="note">一次領一件，辦完回這裡交差。在役的兵當值那天要交一件。</p><div class="acts">' + Object.keys(MIL_OPS).map(op => { const w = ordWhy(op); return optHTML({ act: 'take', arg: op, label: MIL_OPS[op][0], extra: w || `破曉聲望 +${MIL.OP_REP[op]}・${MIL_OPS[op][1].split('。')[0]}`, dis: !!w }); }).join('') + '</div>');
+        mid = `<h3 class="sec">領一件軍令${qHTML('一次領一件，辦完回這裡交差。在役的兵當值那天要交一件。點一格就領下。')}</h3>` + cellsHTML(Object.keys(MIL_OPS).map(op => { const w = ordWhy(op);
+          return { ic: icoURL(MIL_OP_IC[op]), n: MIL_OPS[op][0], tip: `破曉聲望 +${MIL.OP_REP[op]}\n${esc(MIL_OPS[op][1])}${w ? `\n<span class="bad">${esc(w)}</span>` : ''}`, br: '+' + MIL.OP_REP[op], act: w ? '' : 'take', arg: op, dim: !!w }; }), 0);
       }
       // V2-KA 討伐單：每天補到三張，誰都能揭，辦完回這裡交（破曉聲望 +2）
       const px = kaPx();
-      rows.push(`<div class="dt-h"><b>討伐單</b><small>每天補到 ${QG.perTown} 張・期限 ${QG.kill.days} 日</small></div>` + (px.length ? px.map(q => `<div class="stats qst" style="margin:2px 0"><div><span>${esc(q.title)}</span><b>${q.reward} 兩・${esc(q.where)}・第 ${q.due} 日前${q.status === 'open' ? '' : `・${q.prog}／${q.need}`}</b></div></div><div class="acts">${q.status === 'open' ? optHTML({ act: 'pxt', arg: q.id, label: '揭下', extra: q.title }) : q.status === 'done' ? optHTML({ act: 'pxc', arg: q.id, label: '交討伐單', extra: `${questReward(q)} 兩・破曉 +2` }) : ''}</div>`).join('') : '<p class="note">板上空空的，明天再來。</p>'));
-      return { title: '軍令牌<small>破曉營・轅門內</small>', cls: 'wide', body: top + rows.join('') };
+      const pxRows = px.map(q => questRowHTML(q, { due: `第 ${q.due} 日前${q.status === 'open' ? '' : `・${q.prog}／${q.need}`}`, pay: q.reward + ' 兩',
+        btn: q.status === 'open' ? `<button class="mini" type="button" data-act="pxt" data-arg="${q.id}">揭下</button>` : q.status === 'done' ? `<button class="mini" type="button" data-act="pxc" data-arg="${q.id}">交差</button>` : '' })).join('') || emptyHTML('板上空空的，明天再來。');
+      const pxH = `<h3 class="sec">討伐單${qHTML(`每天補到 ${QG.perTown} 張、期限 ${QG.kill.days} 日，誰都能揭。打完回這裡交：賞銀、破曉聲望 +2。`)}</h3><div class="list">${pxRows}</div>`;
+      return { title: '軍令牌<small>破曉營・轅門內</small>', cls: 'wide', body: top + mid + pxH };
     },
     on: { take(op) { ordTake(op); }, hand() { ordHandIn(); }, drop() { ordDrop(); }, lost() { kaReportLost(); }, pxt(id) { kaPxTake(id); }, pxc(id) { kaPxClaim(id); } } });
 }

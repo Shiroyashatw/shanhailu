@@ -75,11 +75,17 @@ for (const t of ['pointerup', 'pointercancel']) skEl.addEventListener(t, (ev) =>
 skEl.addEventListener('contextmenu', (ev) => ev.preventDefault());
 
 /* ---------- 窯神廟請符（舊版 craft_fu.js SHOP） ---------- */
+// 跟買賣同一種格子（V2-LE）：價錢在右下角、今天剩幾份在右上角；點一格選、雙擊或 Shift＋點直接請
 function fuShopPanel(e) {
-  openPanel({ live: 1, e, msg: '',
+  openPanel({ live: 1, e, msg: '', sel: null,
     render() {
-      const o = FU_SHOP.map(([id, p]) => { const left = fuLeft(id); return optHTML({ act: 'buy', arg: id, label: (ITEMS[id].fu ? '請一張' : '買一份') + ITEMS[id].n, extra: `${p} 兩・今天還有 ${left} ${ITEMS[id].fu ? '張' : '份'}・身上 ${countItem(id)}`, dis: left <= 0 || P.gold < p }); }).join('');
-      return { title: whoHTML(e), body: `<p class="say">${esc(this.msg || '「符是窯神的意思，心誠才靈。」')}</p><p class="note">${FU_SHOP.filter(([id]) => ITEMS[id].fu).map(([id]) => ITEMS[id].n + '：' + ITEMS[id].desc).join('<br>')}<br>黃紙、墨、朱砂是畫符的料；符筆匣帶在身上，野外也能畫。廟裡的香案可以借來畫符。</p><div class="opts">${o}${optHTML({ act: 'back', label: '回去' })}</div>` };
+      const L = FU_SHOP.map(([id, p]) => ({ id, n: fuLeft(id), p })), it = L.find(x => x.id === this.sel) || null;
+      const g = gridHTML(L, { act: 'pick', arg: (x) => x.id, br: (x) => x.p, no: (x) => P.gold < x.p, dim: (x) => x.n <= 0, sel: (x) => x === it, tip: (x) => `今天還有 ${x.n} ${ITEMS[x.id].fu ? '張' : '份'}・身上 ${countItem(x.id)}` });
+      const note = `${FU_SHOP.filter(([id]) => ITEMS[id].fu).map(([id]) => ITEMS[id].n + '：' + ITEMS[id].desc).join('\n')}\n黃紙、墨、朱砂是畫符的料；符筆匣帶在身上，野外也能畫。廟裡的香案可以借來畫符。`;
+      const btn = (it ? optHTML({ act: 'buy', arg: it.id, label: ITEMS[it.id].fu ? '請一張' : '買一份', extra: `${it.p} 兩`, dis: it.n <= 0 || P.gold < it.p }) : '') + optHTML({ act: 'back', label: '回去' });
+      return { title: whoHTML(e), body: `<p class="say">${esc(this.msg || '「符是窯神的意思，心誠才靈。」')}</p><h3 class="sec">香案上的符與料${qHTML(esc(note))}<small style="float:right">銀兩 ${P.gold}</small></h3>${g}${gbarHTML(it, btn, it ? '' : '點一格選取；雙擊或 Shift＋點直接請')}` };
     },
-    on: { buy(id) { this.msg = buyFu(id) || `你${ITEMS[id].fu ? '請了一張' : '買了一份'}${ITEMS[id].n}。`; }, back() { interactPanel(e); } } });
+    dbl() { if (this.sel) this.on.buy.call(this, this.sel); },
+    key(c) { const n = gridStep(c, FU_SHOP.length, FU_SHOP.findIndex(([id]) => id === this.sel)); if (n === null) return false; this.sel = n < 0 ? null : FU_SHOP[n][0]; renderPanel(); return true; },
+    on: { pick(id) { this.sel = id; }, buy(id) { this.msg = buyFu(id) || `你${ITEMS[id].fu ? '請了一張' : '買了一份'}${ITEMS[id].n}。`; }, back() { interactPanel(e); } } });
 }

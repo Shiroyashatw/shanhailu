@@ -52,8 +52,8 @@ function jailPanel() {
         + `<div><span>${whatNext(C)}</span><b class="warn">${hLeft(C.end - S.t)}後</b></div><div><span>飽食</span><b>${Math.round(P.sat)}</b></div>`
         + `<div><span>銀兩</span><b>${P.gold} 兩</b></div><div><span>生命</span><b>${Math.round(P.hp)}／${maxHp()}</b></div></div>`;
       const hint = C.noExit ? `<p class="note bad">${J.noExitTip}</p>` : C.stage === 'pend'
-        ? `<p class="note">重罪待決。牢飯一天兩頓（${LAW.JAIL.meals.map(h => h + ':00').join('、')}），每天 ${LAW.JAIL.visitHour}:00 會客；黑夜可以試著逃獄，也能買通獄卒；近 30 天有善行的可以贖罪改判。關上這張紙看得到牢房，撞牢門再打開。</p>`
-        : '<p class="note">刑期滿了就放你出去。牢飯一天兩頓。關上這張紙看得到牢房，撞牢門再打開。</p>';
+        ? `<p class="note">重罪待決${qHTML(`牢飯一天兩頓（${LAW.JAIL.meals.map(h => h + ':00').join('、')}），每天 ${LAW.JAIL.visitHour}:00 會客；黑夜可以試著逃獄，也能買通獄卒；近 30 天有善行的可以贖罪改判。關上這張紙看得到牢房，撞牢門再打開。`)}</p>`
+        : `<p class="note">刑期滿了就放你出去${qHTML('牢飯一天兩頓。關上這張紙看得到牢房，撞牢門再打開。')}</p>`;   // 長說明收進「？」（V2-LE）
       const vis = C.vis.length ? `<p class="note good">柵外有人等你回話：${C.vis.map(id => DEF[JV_DEF[id]].n).join('、')}（${LAW.JAIL.visitHour + JAIL_VISIT_H}:00 前）。</p>` : '';
       return { title: `${J.title}<small>${esc(jailName())}・${clock()}</small>`, cls: 'law', body: `<p class="say me">${esc(lastLog())}</p>${rows}${vis}${hint}${lawOpts(o)}` };
     },
@@ -68,7 +68,7 @@ function frontPanel() {
       const rows = `<div class="stats"><div class="wide"><span>${nx ? '下一波' : '期滿'}</span><b class="warn" data-testid="front-next">${nx ? `第 ${F.next + 1} 波・第 ${Math.floor(nx / 1440) - F.d0 + 2} 天 ${LAW.FRONT.waveMin / 60}:00・${hLeft(nx - S.t)}後` : (F.done ? '已經放人' : `${hLeft(F.end - S.t)}後放人`)}</b></div>`
         + `<div><span>撐過</span><b>${F.next}／${F.waves.length} 波</b></div><div><span>同袍</span><b>${mates} 人${F.graves.length ? `・新墳 ${F.graves.length} 座` : ''}</b></div>`
         + `<div><span>生命</span><b>${Math.round(P.hp)}／${maxHp()}</b></div><div><span>飽食・疲累</span><b>${Math.round(P.sat)}・${Math.round(P.fat)}</b></div></div>`;
-      const note = F.done ? `<p class="note good">${Fs.done}期滿了，案銷、通緝歸零。伍長問你：留下來入伍，還是回關內？</p>` : F.on ? `<p class="note bad">${Fs.noRetreat}打完這一波才能等。</p>` : `<p class="note">築牆、搬屍、守壕溝。軍糧一天兩頓（${LAW.FRONT.meals.map(h => h + ':00').join('、')}），白天比平常累（×${LAW.FRONT.fatMult}）。每一波前醫官把你包紮到滿；打起來不能退。逃離前線就成了逃犯，再被抓到判斬。</p>`;
+      const note = F.done ? `<p class="note good">${Fs.done}期滿了，案銷、通緝歸零。伍長問你：留下來入伍，還是回關內？</p>` : F.on ? `<p class="note bad">${Fs.noRetreat}打完這一波才能等。</p>` : `<p class="note">築牆、搬屍、守壕溝${qHTML(`軍糧一天兩頓（${LAW.FRONT.meals.map(h => h + ':00').join('、')}），白天比平常累（×${LAW.FRONT.fatMult}）。每一波前醫官把你包紮到滿；打起來不能退。逃離前線就成了逃犯，再被抓到判斬。`)}</p>`;
       return { title: `${Fs.title}<small>${fill(Fs.day, { d: Math.min(d, F.days), n: F.days })}・${clock()}</small>`, cls: 'law', body: `<p class="say me">${esc(lastLog())}</p>${rows}${note}${lawOpts(o)}` };
     },
     on: { c(a) { if (a === 'enlist' || a === 'home') { closePanel(); frontLeave(a); return; } if (a === 'desert') { closePanel(); frontDesert(); return; } frontWait(a === 'next'); if (!lawSt().front || lawSt().front.on || S.over) closePanel(); } } });

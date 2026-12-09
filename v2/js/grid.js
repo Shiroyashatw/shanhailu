@@ -67,11 +67,11 @@ const gridScroll = () => { const s = panelEl.querySelector('.gc.sel'); if (s) s.
 /* ---------- 說明卡：滑過格子出現，不佔版面 ---------- */
 function gtipShow(b) {
   const g = GTIP[+b.dataset.g]; if (!g) return gtipHide();
-  gtipEl.innerHTML = itemTipHTML(g[0], g[1]); gtipEl.style.display = 'block';
+  gtipEl.innerHTML = g[0] ? itemTipHTML(g[0], g[1]) : g[1]; gtipEl.style.display = 'block';   // g[0] 是 null：已經寫好的說明（panels.js cellsHTML、qHTML）
   const r = app.getBoundingClientRect(), br = b.getBoundingClientRect(), w = gtipEl.offsetWidth, h = gtipEl.offsetHeight;
   let x = br.right - r.left + 6; if (x + w > r.width - 8) x = br.left - r.left - w - 6;
   gtipEl.style.left = Math.max(8, x) + 'px'; gtipEl.style.top = clamp(br.top - r.top, 8, r.height - h - 8) + 'px';
 }
 function gtipHide() { gtipEl.style.display = 'none'; }
-panelEl.addEventListener('mouseover', (ev) => { const b = ev.target.closest('.gc[data-g]'); if (b) gtipShow(b); else gtipHide(); });
+panelEl.addEventListener('mouseover', (ev) => { const b = ev.target.closest('[data-g]'); if (b) gtipShow(b); else gtipHide(); });
 panelEl.addEventListener('mouseleave', gtipHide);

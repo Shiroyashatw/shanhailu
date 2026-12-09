@@ -50,9 +50,9 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     S.gitems.pop(); P.x = 30; P.y = 60; while (!passable(P.x, P.y) || DIRS.some(([dx, dy]) => OB[K(P.x + dx, P.y + dy)] || entAt(P.x + dx, P.y + dy))) P.x++;
     hintBar(); ok($('hintbar').hidden, '空地上提示列應該不出現：' + $('hintbar').textContent);
 
-    // 4. 說明面板兩層：五個大類都在；方向鍵換頁；歡迎只有一頁和「開始冒險」（頁名不寫死，別項加頁不用改這裡）
+    // 4. 說明面板兩層：七個大類都在、每頁第一行寫這是什麼去哪裡做；方向鍵換頁；歡迎只有一頁和「開始冒險」（頁名不寫死，別項加頁不用改這裡）
     helpPanel(); out.cats = [...panelEl.querySelectorAll('.hcat')].map(t => t.textContent);
-    ok(out.cats.join() === '開始,過日子,打鬥與險地,身分與門路,地方與暗路', '說明的大類不對：' + out.cats);
+    ok(out.cats.join() === HELP_CATS.join() && out.cats.length === 7, '說明的大類不對：' + out.cats);
     ok(panelEl.querySelector('.tab.on').textContent === '基本操作' && [...panelEl.querySelectorAll('.tab:not([hidden])')].every(t => helpCatOf(t.textContent) === 0), '開始類底下的頁不對');
     PANEL.key('ArrowRight'); ok(panelEl.querySelector('.tab.on').textContent !== '基本操作', '方向鍵沒換頁'); closePanel();
     helpPanel(true); ok(!panelEl.querySelector('.tab') && [...panelEl.querySelectorAll('.opt')].map(b => b.textContent).join() === '1開始冒險', '歡迎面板不對'); closePanel();
@@ -61,14 +61,15 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
   // 1280×800：點每個大類、再點那一類底下的每一頁，都點得開、不用捲
   const scroll = [], seen = [];
   await p.evaluate(() => helpPanel());
-  for (let c = 0; c < 5; c++) {
+  for (let c = 0; c < 7; c++) {
     await p.click(`#panel .hcat[data-arg="${c}"]`);
     const ids = await p.evaluate(() => [...panelEl.querySelectorAll('.tab:not([hidden])')].map(t => t.dataset.arg));
     if (!ids.length) r.fail.push('大類 ' + c + ' 底下沒有頁');
     for (const i of ids) {
       await p.click(`#panel .tab[data-arg="${i}"]`);
-      const s = await p.evaluate(() => { const b = panelEl.querySelector('.body'); return [panelEl.querySelector('.tab.on').textContent, b.scrollHeight, b.clientHeight]; });
-      seen.push(s[0]); if (s[1] > s[2] + 1) scroll.push(s.join(':'));
+      const s = await p.evaluate(() => { const b = panelEl.querySelector('.body'); return [panelEl.querySelector('.tab.on').textContent, b.scrollHeight, b.clientHeight, !!b.querySelector('.hlead')]; });
+      if (!s[3]) r.fail.push(s[0] + ' 沒有第一行說明');
+      s.pop(); seen.push(s[0]); if (s[1] > s[2] + 1) scroll.push(s.join(':'));
     }
   }
   const total = await p.evaluate(() => helpPages().length);

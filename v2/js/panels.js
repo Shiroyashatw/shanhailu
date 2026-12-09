@@ -17,6 +17,8 @@ function refreshHUD() {
   if (P.shadow > 0) tags += `<span class="tag shadow"${tipAt('shadow')}>影行</span>`;
   for (const [k, v] of [['food', P.sat], ['fat', P.fat], ['cold', P.cold || 0]]) { const g = stageOf(k, v); if (g.color) tags += `<span class="tag" style="color:${STAGE_C[g.color]}"${tipAt('stage:' + k)}>${g.name}</span>`; }
   if (loadTier() >= 2) tags += `<span class="tag" style="color:${LOAD_C[loadTier()]}"${tipAt('load')}>${LOAD_NAME[loadTier()]}</span>`;
+  if (P.wanted && P.law && P.law.fugitive) tags += `<span class="tag wanted"${tipAt('fugitive')}>在逃</span>`;
+  if (P.forbid || P.ageAdd) tags += `<span class="tag" style="color:#ff8aa0"${tipAt('forbid')}>禁術・${wuAge()} 歲</span>`;   // 禁術的痕跡（forbid.js）
   for (const e of S.ents) if (e.follow && !e.dead) tags += `<span class="tag pal"${tipAt('pal:' + e.id)}>${esc(eName(e))}</span>`;
   htmlIf($('tags'), tags + corruptTags() + sickTags() + campTags() + combatTags() + lightTags() + stirTags());
   const D = SHL_DATA, TS = D.TIME_STR, t = S.t, y = TM.yearOf(t);
@@ -41,7 +43,7 @@ UI.stopAuto = () => { auto = null; };
 
 /* ---------- 面板框架 ---------- */
 function openPanel(def) { headClose(); PANEL = def; modal.hidden = false; held = null; auto = null; tipEl.style.display = 'none'; renderPanel(); }
-function closePanel() { PANEL = null; modal.hidden = true; }
+function closePanel() { PANEL = null; modal.hidden = true; gtipHide(); }
 function renderPanel() {
   if (!PANEL) return; GTIP = []; gtipHide(); const r = PANEL.render(); if (!PANEL) return;
   const sc = panelEl.querySelectorAll('.list, .grid'), tops = Array.from(sc, el => el.scrollTop);
@@ -63,6 +65,19 @@ panelEl.addEventListener('click', (ev) => {
   if (PANEL === p0 && p0.e && !validEnt(p0.e)) closePanel(); else if (PANEL) renderPanel();
 });
 modal.addEventListener('pointerdown', (ev) => { if (ev.target === modal && PANEL && !PANEL.locked) closePanel(); });
+// 共用的小零件（V2-LE）：分頁、空狀態、圖示格子（不是物品的東西：差事、軍令、術、人）、「？」說明。格子與「？」滑過去都用 grid.js 那張說明卡
+const tabsHTML = (list, cur, act) => `<div class="tabs">${list.map(([a, t, c]) => `<button class="tab${String(a) === String(cur) ? ' on' : ''}${c ? ' ' + c : ''}" type="button" data-act="${act || 'pg'}" data-arg="${a}">${t}</button>`).join('')}</div>`;
+const emptyHTML = (t) => `<div class="empty">${t}</div>`;
+// cells：[{ ic 圖示網址, n 名稱, br 右下角的字, act, arg, sel, dim, tip 說明卡（HTML，第一行自動是名稱）}]；rows 至少畫幾列
+function cellsHTML(cells, rows) {
+  const h = cells.map(c => { const g = GTIP.push([null, `<b>${c.n}</b>${c.tip ? '\n' + c.tip : ''}`]) - 1;
+    return `<button class="gc${c.sel ? ' sel' : ''}${c.dim ? ' dim' : ''}" type="button"${c.act ? ` data-act="${c.act}" data-arg="${c.arg}"` : ''} data-g="${g}" aria-label="${esc(String(c.n).replace(/<[^>]+>/g, ''))}"><img src="${c.ic}" alt="">${c.br !== undefined && c.br !== '' ? `<b class="br v">${c.br}</b>` : ''}</button>`; });
+  if (rows === 0) return `<div class="cellrow">${h.join('')}</div>`;   // 0：一排，不補空格
+  const min = Math.max((rows || 1) * GRID_COLS, Math.ceil(h.length / GRID_COLS) * GRID_COLS);
+  return `<div class="grid">${h.join('')}${'<span class="gc none"></span>'.repeat(min - h.length)}</div>`;
+}
+// 一段長說明收進「？」：滑過去看
+const qHTML = (text) => `<button class="qm" type="button" data-g="${GTIP.push([null, text]) - 1}" aria-label="說明">？</button>`;
 const optHTML = (o) => `<button class="opt ${o.cls || ''}" type="button" data-act="${o.act}"${o.arg !== undefined ? ` data-arg="${o.arg}"` : ''}${o.dis ? ' disabled' : ''}><span>${o.label}</span>${o.extra ? `<em>${o.extra}</em>` : ''}</button>`;
 // whoHTML、interactPanel、tradePanel、giftPanel 在 panel_talk.js
 function itemInfo(I) { const a = []; if (I.dmg) a.push('傷害 ' + I.dmg.join('–')); if (I.armor) a.push('護甲 +' + I.armor); if (I.cap) a.push('負重 +' + I.cap); if (I.warm) a.push('禦寒 +' + I.warm); if (I.sat) a.push('飽食 +' + I.sat); if (I.heal) a.push('生命 +' + I.heal); if (I.fat) a.push('疲累 ' + (I.fat > 0 ? '+' : '') + I.fat); if (I.buff) a.push('行竊更不易被發現'); if (I.v) a.push('價值 ' + I.v); return a.join(' · '); }
@@ -236,16 +251,45 @@ function helpPages() {
       ['城況', '路人多寡看繁榮；治安差街上有扒手（錢被摸了追上去撞他）、入夜店家早早上門板；繁榮高廣場多擺小攤。鎮衙門口（渡陰關在關樓門口）的告示牌看城況、資助巡邏（隔天多一名兵上街）']])]
   ];
 }
-// 說明面板兩層（V2-HC）：上面五個大類，各類底下是原本的頁。頁名照 HELP_CAT 歸類，沒對照到的放「身分與門路」（別項包 helpPages 加的頁不用改這裡也看得到）。
+// 說明面板兩層（V2-HC；V2-LE 重排成七類）：上面一排大類，各類底下是頁。頁放哪一類、排第幾照 HELP_GROUP；
+// 不在表裡的頁照別檔設的 HELP_CAT（舊的五類數字）對到新的大類，沒設的放「身分與門路」（別項包 helpPages 加的頁不用改這裡也看得到）。
 // 別類的頁籤還在（hidden），用頁名找頁籤點的寫法照舊能用；HELP_ON：別檔放進說明頁裡的按鈕（data-act）的處理
-const HELP_CATS = ['開始', '過日子', '打鬥與險地', '身分與門路', '地方與暗路'];
+const HELP_CATS = ['開始', '過日子', '野外', '打鬥與險地', '身分與門路', '暗路', '各地'];
+const HELP_GROUP = [
+  ['基本操作', '引導', '聲音'],
+  ['生活', '製作與術', '天候', '鎮上的事', '大事', '行會與節慶', '大會'],
+  ['野外', '路邊的小地方', '風物', '見聞與探查', '盜墓'],
+  ['戰鬥與技能欄', '古窯', '祭窟', '紅霧與侵蝕', '南荒', '瘴澤', '禁術'],
+  ['行會的活', '勢力與城況', '破曉營與從軍', '人情與位子', '門路'],
+  ['暗的一面', '判決與前線', '軍中的暗路', '門派', '黑水盟', '人路', '骰坊與鬥坑'],
+  ['官道與乘黃車', '渡陰關的日子', '鎮西城', '鎮西的規矩', '鎮西北郊']];
 const HELP_CAT = { 基本操作: 0, 引導: 0, 聲音: 0, 生活: 1, 野外: 1, 製作與術: 1, 大事: 1, 大會: 1, 戰鬥與技能欄: 2, 古窯: 2, 盜墓: 2, 祭窟: 2, 南荒: 2, 紅霧與侵蝕: 2,
   行會與節慶: 3, 行會的活: 3, 破曉營與從軍: 3, 門派: 3, 黑水盟: 3, 人情與位子: 3, 勢力與城況: 3, 門路: 3,
   官道與乘黃車: 4, 渡陰關的日子: 4, 暗的一面: 4, 骰坊與鬥坑: 4, 人路: 4 };
+const HELP_OLD = [0, 1, 3, 4, 6];   // 舊的五類（HELP_CAT 的數字）→ 新的大類
+// 每頁第一行：這是什麼、去哪裡做
+const HELP_LEAD = {
+  基本操作: '怎麼走、怎麼跟人和東西打交道、面板怎麼按。', 引導: '醒來面板、右邊「眼下」、上門說門路的開關；在這頁切換。', 聲音: '音量與音樂署名；在這頁調。',
+  生活: '在鎮上吃、睡、買賣、接委託、看病。', 製作與術: '打造、煉藥、烹食、皮件、畫符、學術：到店裡的工作台或營火邊做。', 天候: '風、霧、雨雪這些天氣對你的影響；右上時鐘旁看今天的風，鎮外按 R「看天色」看前兆。',
+  鎮上的事: '鎮上偶爾出的事（左上「鎮上：…」）；撞頭上有「！」的人處理。', 大事: '全原同時只有一件的大事件（時疫等）；按 J 的「大事」頁看進度。',
+  行會與節慶: '行會怎麼入、節慶與獸潮；找行會代表，節慶到廣場的供桌。', 大會: '鍛劍與比武大會：原會在灰窯鎮（鐵鋪門口、破曉營校場），山會、天下會在鎮西城。',
+  野外: '出鎮採集、撿柴、露宿、打獵；鎮的南門外就是灰窯原。', 路邊的小地方: '野外的棚子、小攤、小祠與看點；走近撞上去。', 風物: '各野外地點的主打、物產與本地委託；按 J 的「風物」頁看記下的。',
+  見聞與探查: '見聞錄與探查：在野外按 E 探查，按 J 的「見聞錄」頁看記下的。', 盜墓: '窯外墳場與無名古塚；撞墳看碑、探墳、挖。',
+  戰鬥與技能欄: '打鬥、技能欄、敵人頭上的記號；撞上敵人就是打。', 古窯: '亂葬古窯地城；從鎮外大窯的窯口進去。', 祭窟: '沉淵祭窟；在腐骨沼最南端的黑崖。',
+  紅霧與侵蝕: '紅霧潮與侵蝕；鎮外按 R「看天色」看前兆，侵蝕的多寡在左上狀態卡。', 南荒: '撿骨師營地與酉神裂口；從枯骨獸徑最南端往南走。', 瘴澤: '瘴口村與瘴氣、毒物；從鎮西城南門往南。',
+  禁術: '霧派禁術：侵蝕夠了才讀得懂殘頁，用一次付一次代價。',
+  行會的活: '入會之後各行會專屬的活：行醫、探脈、設陷追獵、軍械、硝皮。', 勢力與城況: '聲望、名聲與兩鎮城況；按 J 打開勢力面板。',
+  破曉營與從軍: '破曉營入伍、點卯、軍令、白虎軍；在官道北邊的台地報名。', 人情與位子: '熟識、人情、仇與鎮上的職位；角色面板的「世間誌」看。', 門路: '過日子的各種門路；點一條聽說過的，地圖上標出地方。',
+  暗的一面: '偷、撬鎖、目擊、通緝、銷贓；撞人點最後一顆「下手」。', 判決與前線: '重罪被拿下之後：判決、牢房、撈人、押前線；牢裡撞牢門看判決書。',
+  軍中的暗路: '從軍的暗面：謊報、剋扣、刁難、通敵、拆箱；在役時才有。', 門派: '邪派（窮奇寨、拜裂教）的門路、差事與被認出；按 J 的「門派」頁。',
+  黑水盟: '渡陰關鬼市的黑水盟；去過鬼市、聲望夠了找牙郎「入盟」。', 人路: '九幽殿的人路：打聽、盯梢、攔阻、救人；在渡陰關後巷一帶。', 骰坊與鬥坑: '鬼市夜裡的骰坊與鬥坑；渡陰關後巷，入夜才開門。',
+  官道與乘黃車: '往西的官道、驛站、渡陰關與乘黃車；從灰窯原西邊走過去。', 渡陰關的日子: '渡陰關的委託、好感、入關查稅、私鹽道、鬼市。',
+  鎮西城: '鎮西城怎麼去、城裡有什麼；從官道石橋西頭往北。', 鎮西的規矩: '鎮西城的王法、城門、牢、行情與山會。', 鎮西北郊: '枯柳村、鹽井村與北口關；從鎮西城北門出去。' };
 const HELP_ON = {};
-const helpCatOf = (name) => (HELP_CAT[name] === undefined ? 3 : HELP_CAT[name]);
-// 頁的順序：先照大類、同類照原本的順序（方向鍵照這個順序換頁）
-const helpOrder = (pages) => pages.map((p, i) => i).sort((a, b) => helpCatOf(pages[a][0]) - helpCatOf(pages[b][0]) || a - b);
+const helpCatOf = (name) => { const g = HELP_GROUP.findIndex(l => l.includes(name)); return g >= 0 ? g : HELP_CAT[name] === undefined ? 4 : HELP_OLD[HELP_CAT[name]]; };
+// 頁的順序：先照大類、同類照 HELP_GROUP 的順序（不在表裡的排在後面，照原本的順序）；方向鍵照這個順序換頁
+const helpRank = (name) => { const g = HELP_GROUP.find(l => l.includes(name)); return g ? g.indexOf(name) : 99; };
+const helpOrder = (pages) => pages.map((p, i) => i).sort((a, b) => helpCatOf(pages[a][0]) - helpCatOf(pages[b][0]) || helpRank(pages[a][0]) - helpRank(pages[b][0]) || a - b);
 function helpPanel(first) {
   openPanel({ sure: 0, pg: 0,
     render() {
@@ -255,7 +299,8 @@ function helpPanel(first) {
       const intro = first ? `<div class="title-art">山海錄<small>第二版 · ${TOWN_NAME}</small></div>
 <p class="lead">你是剛到鎮上的旅人。這裡的每個人都有自己的作息、錢包和脾氣。要幫忙跑腿賺錢，還是趁夜摸進別人家，都由你決定。只是別被看見。</p>` : '';
       const btns = first ? optHTML({ act: 'close', label: '開始冒險' }) : optHTML({ act: 'close', label: '繼續' }) + optHTML({ act: 'reset', label: this.sure ? '確定刪除進度並重來？' : '重新開始', cls: 'danger' });
-      return { title: first ? '歡迎' : '說明', cls: 'wide help', body: `${intro}${cats}${tabs}${body}<div class="opts two">${btns}</div>` };
+      const lead = first || !HELP_LEAD[pages[this.pg][0]] ? '' : `<p class="hlead">${HELP_LEAD[pages[this.pg][0]]}</p>`;
+      return { title: first ? '歡迎' : '說明', cls: 'wide help', body: `${intro}${cats}${tabs}${lead}${body}<div class="opts two">${btns}</div>` };
     },
     key(c) {
       if (first) return false; const n = c === 'ArrowRight' || c === 'KeyD' ? 1 : c === 'ArrowLeft' || c === 'KeyA' ? -1 : 0; if (!n) return false;

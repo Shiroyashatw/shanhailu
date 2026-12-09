@@ -303,6 +303,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 
 /* ---------- 說明 ---------- */
 HELP_CAT['馬與驛站'] = 4;
+HELP_GROUP[6].splice(1, 0, '馬與驛站'); HELP_LEAD['馬與驛站'] = '城鎮外的驛站：花錢搭乘黃車直達別的城鎮，或買一匹馬騎著趕路（按 V 上下馬，馬不進城）。';
 { const HP0 = helpPages; helpPages = function () {
   const p = HP0();
   p.push(['馬與驛站', kv([
