@@ -110,7 +110,8 @@ function passable(x, y, e) {
   if (o === O.DOOR) return e ? e.k !== 'mon' : doorOpenFor(k);
   if (o === O.BED && e && e._bed === k) return true;
   if (o === O.BUSH && inTown(x, y)) return true;   // 鎮上的矮叢走得過去（V2-UC；野外的灌木照舊擋路）
-  if (o >= O.TRAP_ROCK && o <= O.TRAP_TRIP) return !!e;   // 察覺了的陷阱：擋你（撞上去出選單），怪照走（dun_room.js）
+  if (o >= O.TRAP_ROCK && o <= O.TRAP_TRIP) return !!e;
+  if (o === O.RUBBLE && ST_WALLK.has(k)) return false;   // 燒塌的店：原本是牆的那一圈瓦礫照樣擋路（stir.js）   // 察覺了的陷阱：擋你（撞上去出選單），怪照走（dun_room.js）
   return !ODEF[o].b;
 }
 function passMon(x, y, e) { return !inTown(x, y) && passable(x, y, e); }
@@ -253,7 +254,7 @@ function revive() {
   if (o && o.wanted) { P.hp = maxHp(); P.sat = Math.max(P.sat, 45); log(`你在${jailName()}裡醒來。`, 'sys'); return lawArrest({}); }   // 身上有案：被抬進牢裡
   const lost = Math.floor(P.gold / 2); P.gold -= lost; calmTown(); P.x = TEMPLE_POS[0]; P.y = TEMPLE_POS[1]; log(`你在${regionName(P.x, P.y)}醒來。${NPCS.find(d => d.priest).n}救了你，並「代為保管」了 ${lost} 兩銀子。`, 'sys');
   P.hp = maxHp(); P.sat = Math.max(P.sat, 45); P.bleed = P.poison = 0; P.shield = null; P._away = 1;
-  while (S.t < next8) { S.t += 2; for (const e of S.ents) if (!e.dead) npcTurn(e); if (S.t % 1440 === 360) dawn(); }
+  while (S.t < next8) { S.t += 2; const es = S.ents; for (let j = 0; j < es.length; j++) { const e = es[j]; if (!e.dead) npcTurn(e); if (es[j] !== e) j--; } if (S.t % 1440 === 360) dawn(); }
   P._away = 0; for (const e of S.ents) if (e.k === 'mon' && !e.dead) { e.x = e.hx; e.y = e.hy; e.aw = e.ret = 0; e._path = null; }
   unstick(); save(); UI.refresh();
 }
@@ -437,13 +438,14 @@ function dangerNear() { for (const e of S.ents) if (!e.dead && isHostile(e) && m
 function endTurn(mins) { passTime(mins || 2, mins > 2 ? {} : { w: actW('attack') }); }
 // o.w：你這一手的後搖（combat.js）。這一手花的刻數 = w ÷ 你的有效速度，平均攤在這幾步；沒給 w（休息、睡覺、做事）每步 10 刻。
 // 野外敵人照刻數跑行動條（foeTicks）；鎮民、差役、牲畜照舊每步動一次
+let PT_LAST = false;   // passTime 正在跑最後一步：跑完緊接著 UI.refresh（refreshHUD 會做 feelCheck、gdTick），tickPlayer 那邊就不用再做一次
 function passTime(mins, o) {
   o = o || {}; const steps = Math.max(1, Math.round(mins / 2)); let ok = true;
   const tk = o.w ? o.w / vOf(playerSpeed()) / steps : ATB.BEAT;
   handStart(o, steps);
   for (let i = 0; i < steps; i++) {
-    S.t += 2; tickPlayer(o);
-    const es = S.ents; for (let j = 0; j < es.length; j++) { const e = es[j]; if (!e.dead) { if (e.k === 'mon') foeTicks(e, tk); else npcTurn(e); } if (S.over) break; }
+    S.t += 2; PT_LAST = i === steps - 1; tickPlayer(o);
+    const es = S.ents; for (let j = 0; j < es.length; j++) { const e = es[j]; if (!e.dead) { if (e.k === 'mon') foeTicks(e, tk); else npcTurn(e); } if (es[j] !== e) j--; if (S.over) break; }   // 這一手把自己（或前面的人）從 S.ents 拿掉：退一格，下一個人才不會被跳過
     beatTicks(tk);
     folkTick(); lawTick(); blackTick(); stirTick();   // 記號淡掉、城門查驗、路上的行商、貨郎（black.js）
     if (S.t % 1440 === 360) dawn();
@@ -476,6 +478,9 @@ function dawn() {
     if ((P.x === e.x && P.y === e.y) || S.ents.some(x => x !== e && !x.dead && x.x === e.x && x.y === e.y)) { e.dead = 1; }
   }
   for (const k in S.plants) if (S.plants[k] <= S.t) delete S.plants[k];
+  // 野外丟在地上的東西（z −1）放滿三天就被路過的人撿走；開局就擺在灰窯原的那幾樣不算
+  const g0 = S.gitems.length; S.gitems = S.gitems.filter(g => g.z !== -1 || (onWild() && GITEM_INIT.some(i => i.x === g.x && i.y === g.y && i.id === g.id)) || (g.dt ? day() - g.dt < 3 : (g.dt = day())));
+  if (S.gitems.length < g0) log('丟在地上幾天的東西，被路過的人撿走了。');
   if (townHere()) festDawn();   // 獸潮、節慶與換季的日誌（fest.js；兩個鎮的圖都說，節照那個鎮的）
   beastDawn();
   const T = townHere(); if (T) { favorDawn(T.id); npcDawn(T.id); questTick(T.id); }   // 鎮上的事跟著這張圖的鎮（V2-DA：灰窯、渡陰關各換各的）

@@ -160,6 +160,6 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
   });
   console.log(JSON.stringify(r.out).slice(0, 1500));
   const all = r.fail.concat(errs);
-  console.log(all.length ? 'FAIL ' + JSON.stringify(all, null, 1) : 'hs ok');
+  console.log(all.length ? 'FAIL ' + JSON.stringify(all, null, 1) : 'hs ok'); process.exitCode = all.length ? 1 : 0;
   await b.close();
 })();

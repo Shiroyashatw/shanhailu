@@ -20,9 +20,11 @@ const FAC_HOW = {
 };
 const facS = () => S.rep || (S.rep = { dawn: 0, star: 0, crow: 0 });
 const repOf = (f) => (S && S.rep && S.rep[f]) || 0;
-function facRep(f, n, why) {
+// quiet：零頭（付費鑑定一次 +0.08）不每次寫一行，跨過整數才寫
+function facRep(f, n, why, quiet) {
   if (!FAC[f] || !n) return 0;
   const R = facS(), v0 = R[f] || 0; R[f] = r2(Math.max(0, v0 + n)); n = r2(R[f] - v0); if (!n) return 0;
+  if (quiet && Math.floor(R[f]) === Math.floor(v0)) return n;
   if (n > 0) FLOATS.push({ ent: P, x: P.x, y: P.y, text: '+' + n, ic: 'fac_' + f, color: FAC_COL[f], t0: performance.now() + 120, dur: 1500 });
   log(`${FAC[f].name}聲望 ${n > 0 ? '+' : ''}${n}（${Math.floor(R[f])}）${why ? '・' + why : ''}。`, n > 0 ? 'good' : 'bad');
   for (const p of FAC_PERK[f]) if (v0 < p[0] && R[f] >= p[0] && typeof facCard === 'function') facCard(f, p);
@@ -79,10 +81,10 @@ function facBail() {
 /* ---------- 天星：店裡買賣、九五折、貨郎、精工大囊、歸還天星貨 ---------- */
 const facStar = (e) => { const sh = e && shopOf(e), B = sh && SHL_DATA.BUILDINGS[sh]; return !!(B && B.faction === 'star'); };
 { const B0 = buy, S0 = sell;
-  buy = function (e, i, n) { const g = P.gold, r = B0(e, i, n); if (facStar(e) && g > P.gold) facRep('star', r2((g - P.gold) / 50), '天星買賣'); return r; };
+  buy = function (e, i, n) { const g = P.gold, r = B0(e, i, n); if (facStar(e) && g > P.gold) facRep('star', r2((g - P.gold) / 50), '天星買賣', 1); return r; };
   sell = function (e, idx, n) {
     const it = P.inv[idx], own = it && (P.made || {})[it.id] > 0 && ITEMS[it.id] && ITEMS[it.id].t === 'fu', g = P.gold, r = S0(e, idx, n);
-    if (P.gold > g) { if (facStar(e)) facRep('star', r2((P.gold - g) / 50), '天星買賣'); if (own) fameSrc('fu_sold', { v: .1 * (n || 1) }); }
+    if (P.gold > g) { if (facStar(e)) facRep('star', r2((P.gold - g) / 50), '天星買賣', 1); if (own) fameSrc('fu_sold', { v: .1 * (n || 1) }); }
     return r;
   }; }
 PRICE_MULTS.push((e) => (facStar(e) && repOf('star') >= 10 ? 0.95 : 1));

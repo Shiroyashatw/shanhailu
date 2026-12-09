@@ -29,7 +29,7 @@ function boardPanel() {
 <div class="stats qst">${st.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')}</div><p class="note">${fail}。${c.kind === 'collect' ? '贓物也收。' : c.kind === 'deliver' ? `接下先付押金、包裹放進行囊；送到${townName(c.to)}的榜交付，押金一起退。逾期押金沒收。` : '只算接下之後親手殺的。'}</p>${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}`;
       }
       const shut = boardOpen() ? '' : `<p class="note warn">${boardName()}${SHL_DATA.TIME_STR.closedTag.replace('{time}', hhmm(Q_HOURS[0]))}：可以看榜，接委託與交付要等開門。</p>`;
-      return { title: `委託榜<small>${townName(hereTown())}・${boardName()}・每天補滿${QG.perTown}張，過期撕榜</small>`, cls: 'wide', body: `${shut}<div class="qb"><div class="list">${rows}</div><div class="detail">${det}</div></div>` };
+      return { title: `委託榜<small>${townName(hereTown())}・${boardName()}・${hereTown() === 'zhenxi' ? '長期貼固定懸賞，交了就撕' : `每天補滿${QG.perTown}張，過期撕榜`}</small>`, cls: 'wide', body: `${shut}<div class="qb"><div class="list">${rows}</div><div class="detail">${det}</div></div>` };
     },
     key(c) {
       const l = this.list(), i = l.indexOf(this.cur()), n = c === 'ArrowDown' || c === 'KeyS' ? 1 : c === 'ArrowUp' || c === 'KeyW' ? -1 : 0;
@@ -44,8 +44,8 @@ function boardPanel() {
 
 /* ---------- 左上：進行中的委託 ---------- */
 function renderQuestHUD() {
-  $('qhud').innerHTML = activeQuests().map(q => {
+  htmlIf($('qhud'), activeQuests().map(q => {
     const r = questReady(q), n = questLeft(q), sub = r ? '可交付' : `${questHave(q)}/${q.need}・${n === null ? '長期' : n <= 0 ? '今日截止' : `剩 ${n} 天`}`;
     return `<div class="qh${r ? ' ok' : ''}"><span>${esc(q.title)}</span><b>${sub}</b></div>`;
-  }).join('');
+  }).join(''));
 }

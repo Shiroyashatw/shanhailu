@@ -81,6 +81,6 @@ const SHOT = '/tmp/v2fb'; fs.mkdirSync(SHOT, { recursive: true });
 
   console.log(JSON.stringify(R));
   const all = fail.concat(errs);
-  console.log(all.length ? 'FAIL ' + JSON.stringify(all, null, 1) : 'evil ok');
+  console.log(all.length ? 'FAIL ' + JSON.stringify(all, null, 1) : 'evil ok'); process.exitCode = all.length ? 1 : 0;
   await b.close();
 })();

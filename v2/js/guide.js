@@ -193,7 +193,7 @@ RUMOR_NAME.way = '門路';
 { const sm0 = sleepUntilMorning; sleepUntilMorning = function (o) { const r = sm0(o); if (gdLive()) gX().ev.bed = 1; return r; }; }
 { const cs0 = campSleep; campSleep = function () { const t0 = S.t, r = cs0(); if (gdLive() && S.t > t0) gX().ev.camp = 1; return r; }; }
 { const sd0 = sickDiag; sickDiag = function (e) { const g0 = P.gold, r = sd0(e); if (gdLive() && P.gold < g0) gX().ev.diag = 1; return r; }; }
-{ const tp0 = tickPlayer; tickPlayer = function (o) { tp0(o); if (S.t % 30 === 0) gdTick(); }; }
+{ const tp0 = tickPlayer; tickPlayer = function (o) { tp0(o); if (S.t % 30 === 0 && !PT_LAST) gdTick(); }; }   // 最後一步交給緊接著的 refreshHUD
 // 小地圖、大地圖：目的地的黃框
 { const dm0 = drawMini; drawMini = function () {
   dm0(); const g = S && S.guide, at = g && g.tgt && gdMapAt(g.tgt.go); if (!at) return;

@@ -106,7 +106,9 @@ const SHOT = '/tmp/v2v/'; fs.mkdirSync(SHOT, { recursive: true });
     // 7. 撒敵：斷腸散（毒 5 息）、軟筋散（失衡 2 手）；照方子煉得出來；技能欄能用
     reset(); const apo = find(O.TABLE, BIDX.hy_apoth); P.x = apo[0]; P.y = apo[1] + 1;
     addItem('vine_du', 4); addItem('salt', 1); c = craftNew('yao', 'hy_apoth'); craftFill(c, 'r_dc'); out.dc = craftPlan(c).why.join('；') + '|' + craftPlan(c).out;
-    ok(craftPlan(c).out === 'r_dc' && craftMake(c) && countItem('r_dc') === 1, '斷腸散煉不出來 ' + out.dc + lastLog());
+    // 熟練 0 時成功率 97.5%：失手（煉成藥渣）就補料再煉，最多五爐（之前一爐定生死，約 40 次有 1 次失敗）
+    let dcOk = craftPlan(c).out === 'r_dc' && craftMake(c); for (let i = 0; i < 4 && !countItem('r_dc'); i++) { addItem('vine_du', 4); addItem('salt', 1); c = craftNew('yao', 'hy_apoth'); craftFill(c, 'r_dc'); dcOk = craftMake(c); }
+    ok(dcOk && countItem('r_dc') === 1, '斷腸散煉不出來 ' + out.dc + lastLog());
     addItem('mafei', 2); addItem('veg_oil', 1); c = craftNew('yao', 'hy_apoth'); craftFill(c, 'r_ruanjin'); out.rj = craftPlan(c).why.join('；') + '|' + craftPlan(c).out;
     ok(craftPlan(c).out === 'r_ruanjin', '軟筋散對不上方子 ' + out.rj);
     arena(); addItem('r_dc', 20); addItem('r_ruanjin', 20); P.bar = ['r_dc', 'r_ruanjin'];

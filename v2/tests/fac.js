@@ -157,6 +157,6 @@ const SHOT = '/tmp/v2dc'; fs.mkdirSync(SHOT, { recursive: true });
 
   console.log(JSON.stringify(R));
   const all = fail.concat(errs);
-  console.log(all.length ? 'FAIL ' + JSON.stringify(all, null, 1) : 'fac ok');
+  console.log(all.length ? 'FAIL ' + JSON.stringify(all, null, 1) : 'fac ok'); process.exitCode = all.length ? 1 : 0;
   await b.close();
 })();

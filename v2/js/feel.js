@@ -189,5 +189,5 @@ function feelWhyHTML() {
 }; }
 
 /* ---------- 掛點：每步身體結算後、每次畫 HUD ---------- */
-{ const tp0 = tickPlayer; tickPlayer = function (o) { tp0(o); feelCheck(); }; }
+{ const tp0 = tickPlayer; tickPlayer = function (o) { tp0(o); if (!PT_LAST) feelCheck(); }; }   // 最後一步交給緊接著的 refreshHUD
 { const rh0 = refreshHUD; refreshHUD = function () { rh0(); if (S && P) { feelCheck(); feelBanDiff(); } }; }

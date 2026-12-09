@@ -129,7 +129,7 @@ const SHOT = '/tmp/v2gd'; fs.mkdirSync(SHOT, { recursive: true });
   });
   ok(R.march[1] === 3 && R.march[2] === 0 && R.march[3] >= 2, '紅霧潮時信徒沒往西走：' + R.march);
   await shot('08_march_west');
-  R.march2 = await ev(() => { jkYardSync(); const n = JK_YARD.kneel.filter(([x, y]) => OB[K(x, y)] === O.JK_KNEEL).length; SHL_TIME._force({}); for (const e of S.ents.filter(x => x.cultMarch)) S.ents.splice(S.ents.indexOf(e), 1); jkYardSync(); return [n, JK_YARD.kneel.filter(([x, y]) => OB[K(x, y)] === O.JK_KNEEL).length]; });
+  R.march2 = await ev(() => { jkYardSync(); const n = JK_YARD.kneel.filter(([x, y]) => OB[K(x, y)] === O.JK_KNEEL).length; SHL_TIME._force({ ev: null }); /* 不是只清掉強制：這一局的天候偶爾那天本來就是紅霧潮來襲，信徒照規矩不在 */ for (const e of S.ents.filter(x => x.cultMarch)) S.ents.splice(S.ents.indexOf(e), 1); jkYardSync(); return [n, JK_YARD.kneel.filter(([x, y]) => OB[K(x, y)] === O.JK_KNEEL).length]; });
   ok(R.march2[0] === 0 && R.march2[1] >= 1, '紅霧潮過了信徒沒回來，或來襲時還跪著：' + R.march2);
 
   // 10. 擾祭 A：守壇，祀社的人提火把來，打倒他們門功 +3

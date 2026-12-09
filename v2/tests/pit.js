@@ -160,6 +160,6 @@ const SHOT = '/tmp/v2eb'; fs.mkdirSync(SHOT, { recursive: true });
   });
   fails.push(...errs);
   console.log(JSON.stringify({ roster: outs.roster, night1: outs.night1, bet: outs.bet, offer: outs.offer, man: outs.man, rank: outs.rankAfter, big: outs.big, bigHist: outs.bigHist, fin: outs.fin, king: outs.king, mid: outs.midSeen }));
-  console.log(fails.length ? 'FAIL ' + JSON.stringify(fails, null, 1) : 'pit ok');
+  console.log(fails.length ? 'FAIL ' + JSON.stringify(fails, null, 1) : 'pit ok'); process.exitCode = fails.length ? 1 : 0;
   await b.close();
 })();

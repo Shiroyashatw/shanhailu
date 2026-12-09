@@ -126,7 +126,7 @@ function identPanel(e) {
       const why = canTrade(e); if (why) { log(why, 'bad'); return; }
       const fee = idFee(it); if (P.gold < fee) { log(`銀兩不足，鑑定要 ${fee} 兩。`, 'bad'); return; }
       P.gold -= fee; S.cash[sh] = shopCash(sh) + fee; if (typeof sfx === 'function') sfx('coin');
-      if (typeof facRep === 'function') facRep('star', r2(fee / 50), '鑑定');
+      if (typeof facRep === 'function') facRep('star', r2(fee / 50), '鑑定', 1);
       identDone(it); this.got.unshift(it); say(e, gradeOf(it) === 'legend' ? '「……這東西，你從哪裡弄來的？」' : gradeOf(it) === 'rare' ? '「好東西。收好了。」' : '「尋常貨色，倒也實用。」');
     } } });
 }

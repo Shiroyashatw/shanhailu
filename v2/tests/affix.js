@@ -24,8 +24,9 @@ const { chromium } = require('playwright');
     ok(!eqRoll({ id: 'bread', n: 1, q: 'blue' }, 1).af, '材料不該擲詞綴');
     const lt = Array.from({ length: 50 }, () => lootEq({ blue: 1 })); ok(lt.every(x => x.u && x.af), '掉落的良品要未鑑定');
     // 打造：用料偏向
-    let biased = 0; for (let i = 0; i < 300; i++) { const x = afCraft('duan', 'saber', 'blue', { pts: { feng: 5 } }); ok(x && x.af.length >= 1, '打造良品沒詞綴'); if (x.af.some(a => ['dmg', 'dmgp', 'acc'].includes(a[0]))) biased++; }
-    ok(biased > 150, '鋒沒有偏向傷害類 ' + biased); ok(afCraft('duan', 'saber', 'white', { pts: {} }) === null && afCraft('yao', 'pot_hp', 'blue', { pts: {} }) === null, '凡品、非兵甲不該有詞綴');
+    let biased = 0; for (let i = 0; i < 2000; i++) {   // 偏向時約 55.7%、不偏約 28.7%：舊的 300 次、門檻 150 只低 2σ（約 40 次錯 1 次）；2000 次、門檻 840 兩邊都差十幾個 σ
+      const x = afCraft('duan', 'saber', 'blue', { pts: { feng: 5 } }); ok(x && x.af.length >= 1, '打造良品沒詞綴'); if (x.af.some(a => ['dmg', 'dmgp', 'acc'].includes(a[0]))) biased++; }
+    ok(biased > 840, '鋒沒有偏向傷害類 ' + biased); ok(afCraft('duan', 'saber', 'white', { pts: {} }) === null && afCraft('yao', 'pot_hp', 'blue', { pts: {} }) === null, '凡品、非兵甲不該有詞綴');
     // 名字：未鑑定、稀有前綴、傳奇
     ok(afName({ id: 'saber', u: 1, q: 'blue' }) === '未鑑定的' + ITEMS.saber.n, '未鑑定名');
     ok(/^(霧紋|赤石|枯骨|淵紋)/.test(afName({ id: 'saber', q: 'rare', af: [['hp', 5], ['acc', 3]] })), '稀有前綴');

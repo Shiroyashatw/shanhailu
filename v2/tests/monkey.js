@@ -1,10 +1,12 @@
-// V2-DD 亂走測試：固定亂數種子，在灰窯原、腐骨沼、官道西段、古窯、沉淵祭窟、南荒、酉神裂口裡亂走、撞、按 F/Q、開關面板、點頭上與面板的按鈕，中間存讀檔幾次。
+// V2-DD 亂走測試：固定亂數種子，在灰窯原、腐骨沼、官道西段、古窯、沉淵祭窟、南荒、酉神裂口（V2-KE 加鎮西城、瘴澤、鎮西北郊、無名古塚、小地城）裡亂走、撞、按 F/Q、開關面板、點頭上與面板的按鈕，中間存讀檔幾次。
 // 只驗一件事：沒有例外（pageerror）、沒有 console.error。死了就讀檔或重來。出錯印種子、第幾步、最後 20 個動作。
+// V2-KE：每段印每步平均毫秒（只記錄，機器快慢不一）與段末的存檔大小（超過 MAX_SAVE 算失敗）。
 // SEED=7 node tests/monkey.js 只跑一個種子；STEPS 改每個種子的步數（預設 4000）
 const { chromium } = require('playwright');
 const url = 'file://' + require('path').resolve(__dirname, '../index.html');
 const SEEDS = process.env.SEED ? [+process.env.SEED] : [1, 2, 3], STEPS = +process.env.STEPS || 4000, BATCH = 250;
-const PHASES = ['wild', 'fuzhao', 'guandao', 'guyao', 'jiku', 'nanhuang', 'rift'];
+const PHASES = ['wild', 'fuzhao', 'guandao', 'guyao', 'jiku', 'nanhuang', 'rift', 'zhenxi', 'zhangze', 'xibei', 'tomb', 'dynd'];
+const MAX_SAVE = 400 * 1024;   // 段末存檔的上限（位元組；V2-KE 量到一般一百 KB 上下）
 
 // 頁面裡的猴子：自己的亂數（不吃遊戲的 Math.random），每步記一筆動作
 function pageMonkey() {
@@ -25,6 +27,12 @@ function pageMonkey() {
     if (!countItem('lantern')) addItem('lantern', 1);
     if (id === 'fuzhao') exitGo(MAPS.wild.exits[0]); else if (id === 'guandao') exitGo(MAPS.wild.exits[1]); else if (id === 'guyao') dunEnter(); else if (id === 'jiku') { exitGo(MAPS.wild.exits[0]); P.x = JK_OUTAT[0]; P.y = JK_OUTAT[1]; jkEnter(); }   // V2-EC 沉淵祭窟
     else if (id === 'nanhuang' || id === 'rift') { exitGo(MAPS.wild.exits.find(e => e.to === 'nanhuang')); if (id === 'rift') rkEnter(); }   // V2-FA 南荒、酉神裂口
+    else if (id === 'zhenxi' || id === 'zhangze' || id === 'xibei') {   // V2-KE 鎮西城（官道往北）、瘴澤、鎮西北郊（鎮西城的出口）
+      const hop = (to) => { if (S.over || S.arrest) return; if (PANEL && !PANEL.locked) closePanel(); exitGo(MAPS[mapId()].exits.find(e => e.to === to)); };
+      hop('guandao'); hop('zhenxi'); if (id !== 'zhenxi') hop(id);
+    }
+    else if (id === 'tomb') { exitGo(MAPS.wild.exits[0]); tombEnter(1); }   // V2-KE 無名古塚
+    else if (id === 'dynd') { const s = dynSpawn('relic', {}); if (s) dyEnter(s); }   // V2-KE 小地城（遺跡）
     if (PANEL && !PANEL.locked) closePanel();
     return mapId();
   };
@@ -59,8 +67,9 @@ function pageMonkey() {
   mk.run = async (from, n) => {
     for (let i = from; i < from + n; i++) {
       mk.i = i; let a;
-      const pos = mapId() + P.x + ',' + P.y;
+      const pos = mapId() + P.x + ',' + P.y, t0 = performance.now();
       try { a = mk.step(); } catch (e) { a = 'THROW'; mk.errs.push(`step ${i}: ${e.stack || e}`); }
+      mk.ms = (mk.ms || 0) + performance.now() - t0;
       mk.log.push(`${i} ${a} @${mapId()} ${P.x},${P.y}`); const m = mapId().replace(/\d$/, ''); mk.maps[m] = (mk.maps[m] || 0) + 1; if (pos !== mapId() + P.x + ',' + P.y) mk.moved = (mk.moved || 0) + 1; mk.acts[a.split(/[:-]/)[0]] = (mk.acts[a.split(/[:-]/)[0]] || 0) + 1; if (mk.log.length > 20) mk.log.shift();
       if (mk.errs.length) return;
       if (i % 6 === 0) await new Promise(res => requestAnimationFrame(res));   // 讓畫面、自動走路、跑條跑一下
@@ -103,7 +112,8 @@ function pageMonkey() {
         try { got = await p.evaluate((id) => window.__mk.goPhase(id), want); } catch (e) { err = `step ${step}: 換到 ${want} 時丟出 ${e.message}`; }
       }
       if (!err && !(got || '').startsWith(want)) err = `step ${step}: 重來之後還是換不到 ${want}（${got}）`;
-      const end = Math.round(STEPS * (ph + 1) / PHASES.length);
+      const end = Math.round(STEPS * (ph + 1) / PHASES.length), s0 = step;
+      await p.evaluate(() => { window.__mk.ms = 0; });
       while (step < end && !err) {
         const n = Math.min(BATCH, end - step);
         try { await p.evaluate(([a, c]) => window.__mk.run(a, c), [step, n]); } catch (e) { err = `step ${step}: evaluate 丟出 ${e.message}`; break; }
@@ -118,7 +128,11 @@ function pageMonkey() {
           await p.reload(); await p.waitForFunction(() => typeof S !== 'undefined' && S && P); await setup(); await p.evaluate((k) => Object.assign(window.__mk, k), keep);   // 猴子的亂數與計數接著用
         }
       }
-      if (!err) console.log(`seed ${seed} ${want}: 到第 ${step} 步，現在在 ${await p.evaluate(() => mapId() + ' 第 ' + day() + ' 天 ' + hhmm(S.t % 1440))}`);
+      if (!err) {
+        const m = await p.evaluate(() => ({ at: mapId() + ' 第 ' + day() + ' 天 ' + hhmm(S.t % 1440), ms: window.__mk.ms || 0, size: serialize().length }));
+        console.log(`seed ${seed} ${want}: 到第 ${step} 步，現在在 ${m.at}｜每步 ${(m.ms / Math.max(1, step - s0)).toFixed(2)} ms、存檔 ${(m.size / 1024).toFixed(1)} KB`);
+        if (m.size > MAX_SAVE) err = `step ${step}: 存檔 ${m.size} 位元組，超過 ${MAX_SAVE}`;
+      }
     }
     if (process.env.VERBOSE) console.log(await p.evaluate(() => JSON.stringify({ moved: window.__mk.moved, maps: window.__mk.maps, acts: window.__mk.acts })));
     if (err) {

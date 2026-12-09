@@ -197,12 +197,15 @@ function dunSee() {
     const x = P.x + dx, y = P.y + dy; if (!inb(x, y) || dx * dx + dy * dy > r * r + r || !los(P.x, P.y, x, y)) continue;
     const k = K(x, y); VIS[k] = 1; if (!SEEN[k]) { SEEN[k] = 1; fresh = 1; if (typeof miniPaint === 'function') miniPaint(k); }
   }
-  if (fresh) S.seen = SEEN.join('');
+  if (fresh) S.seen = seenPack();
 }
+// S.seen：見過的格子存成 0／1 交替的段長（36 進位、逗號隔開，前面一個 r），一層從九千字縮到幾百字；舊存檔是一長串 0／1，照讀
+function seenPack() { const out = []; let v = 0, n = 0; for (let i = 0; i < SEEN.length; i++) { if (SEEN[i] === v) n++; else { out.push(n.toString(36)); v = SEEN[i]; n = 1; } } out.push(n.toString(36)); return 'r' + out.join(','); }
+function seenRead(s) { if (s[0] !== 'r') { for (let i = 0; i < s.length; i++) SEEN[i] = s.charCodeAt(i) === 49; return; } let i = 0, v = 0; for (const r of s.slice(1).split(',')) { const n = parseInt(r, 36); if (v) SEEN.fill(1, i, i + n); i += n; v ^= 1; } }
 // 到了一張圖（gotoMap、讀檔）：地城的話把見過的格子讀回來
 function dunArrive() {
   VIS_KEY = ''; SEEN.fill(0);
-  if (!outdoors() && S.seen) for (let i = 0; i < S.seen.length; i++) SEEN[i] = S.seen.charCodeAt(i) === 49;
+  if (!outdoors() && S.seen) seenRead(S.seen);
   dunSee(); if (typeof buildMini === 'function' && MINI_BASE) buildMini();
 }
 

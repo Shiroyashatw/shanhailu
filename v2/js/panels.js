@@ -2,6 +2,8 @@
 /* HUD 與面板 */
 /* ---------- HUD ---------- */
 function setBar(id, f, txt) { const el = $(id); el.querySelector('b').style.width = clamp(f * 100, 0, 100) + '%'; el.querySelector('.n').textContent = txt; }
+// 內容沒變就不重建（每步都畫 HUD：重建會讓滑鼠停著的那一格閃、也白花時間）
+const htmlIf = (el, h) => { if (el._h !== h) { el._h = h; el.innerHTML = h; } };
 function refreshHUD() {
   if (!S) return;
   $('s-name').textContent = P.name; $('s-org').textContent = SHL_DATA.ORIGINS[0].name;
@@ -16,7 +18,7 @@ function refreshHUD() {
   for (const [k, v] of [['food', P.sat], ['fat', P.fat], ['cold', P.cold || 0]]) { const g = stageOf(k, v); if (g.color) tags += `<span class="tag" style="color:${STAGE_C[g.color]}"${tipAt('stage:' + k)}>${g.name}</span>`; }
   if (loadTier() >= 2) tags += `<span class="tag" style="color:${LOAD_C[loadTier()]}"${tipAt('load')}>${LOAD_NAME[loadTier()]}</span>`;
   for (const e of S.ents) if (e.follow && !e.dead) tags += `<span class="tag pal"${tipAt('pal:' + e.id)}>${esc(eName(e))}</span>`;
-  $('tags').innerHTML = tags + corruptTags() + sickTags() + campTags() + combatTags() + lightTags() + stirTags();
+  htmlIf($('tags'), tags + corruptTags() + sickTags() + campTags() + combatTags() + lightTags() + stirTags());
   const D = SHL_DATA, TS = D.TIME_STR, t = S.t, y = TM.yearOf(t);
   $('c-time').innerHTML = `${TS.phase[TM.phaseOf(t)]} <span>${String(hour()).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}</span> ${TS.weather[wxNow()]}`;
   $('c-date').innerHTML = `${D.YEAR_NAMES[y] || y + 1}年${D.SEASONS[TM.seasonOf(t)]}・第 ${TM.dayOfSeason(t)} 日${festLabel()}`;   // 節名、獸潮（fest.js）

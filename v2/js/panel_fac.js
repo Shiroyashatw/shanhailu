@@ -44,6 +44,8 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #facban .fb.town { border-color: var(--line); font: 500 14px var(--f-ui); color: var(--muted); padding: 5px 18px; }
 #facban .fb.quest { border-color: var(--good); color: #d8f0c8; } #facban .fb.rare { border-color: #b984ff; color: #e6d4ff; } #facban .fb.mile { border-color: #f2b441; color: #ffe7a8; }
 #facban .fb.bad { border-color: var(--danger); color: #ffd2c8; }
+#facban.tight .fb { padding: 3px 14px; font-size: 13px; } #facban.tight .fb.town { padding: 2px 10px; font-size: 12px; }
+#facban.side { left: 80px; } #facban.side .fb { white-space: normal; width: 150px; padding: 4px 8px; text-align: center; }
 @keyframes fbIn { from { opacity: 0; transform: translateY(-28px); } }
 @media (prefers-reduced-motion: reduce) { #facban .fb { animation: none; transition: none; } }
 #faccard { position: absolute; right: 18px; top: 90px; z-index: 30; width: 250px; padding: 10px 12px; background: rgba(13,20,26,.95); border: 1px solid var(--accent);
@@ -62,6 +64,21 @@ function facBanner(text, kind) {
   setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 500); }, kind === 'town' ? 2600 : 4500);
   return el;
 }
+// 面板開著時：橫幅縮小、排在面板上緣之上（放不下就丟掉舊的）；面板頂到畫面上緣時改放左邊的空白（之前會壓在面板標題上）
+function facBanFit() {
+  const box = $('facban'); if (!box) return;
+  const pn = !modal.hidden && $('panel'), r = pn && pn.getBoundingClientRect(); box.classList.toggle('tight', !!pn); box.classList.remove('side'); box.style.top = '';
+  if (!pn || !r.height) return;
+  const top = r.top - app.getBoundingClientRect().top;
+  while (box.children.length > 1 && box.offsetHeight > top - 6) box.firstChild.remove();
+  if (box.offsetHeight <= top - 6) { box.style.top = Math.max(2, top - box.offsetHeight - 4) + 'px'; return; }
+  box.classList.add('side'); box.style.top = Math.max(8, top + 8) + 'px';
+}
+{ const f0 = facBanner; facBanner = function (text, kind) { const el = f0(text, kind); facBanFit(); return el; }; }
+{ const r0 = renderPanel; renderPanel = function () { const r = r0.apply(this, arguments); facBanFit(); return r; }; }
+{ const c0 = closePanel; closePanel = function () { const r = c0.apply(this, arguments); facBanFit(); return r; }; }
+new ResizeObserver(() => facBanFit()).observe($('panel'));   // 面板裡的圖片載入後會長高
+$('panel').addEventListener('load', () => facBanFit(), true);   // 換一張一樣大的圖：中間縮了又長回原樣，ResizeObserver 不會叫
 function facCard(f, p) {
   const el = facEl('faccard'); el.innerHTML = `<img src="${icoURL(FAC[f].ic)}" alt=""><div><b>${FAC[f].name} ${p[0]}・解鎖</b><span>${esc(p[2])}：${esc(p[3])}</span></div>`;
   requestAnimationFrame(() => el.classList.add('on')); clearTimeout(FCARD_T); FCARD_T = setTimeout(() => el.classList.remove('on'), 4200);

@@ -53,7 +53,8 @@ const SHOT = '/tmp/v2hc';
   ok(r === 'see', '看見沒記上 ' + r);
   r = await ev(() => { const e = S.ents.find(x => x.def === 'np_liu'); P.x = e.x + 1; P.y = e.y; interactPanel(e); HEAD.on.talk.call(HEAD); const line = HEAD.line; headClose(); return { line, h: S.guide.h.roam_rumor && S.guide.h.roam_rumor[1] }; });
   ok(/請一輪酒/.test(r.line) && r.h === 'talk:np_liu', '閒談沒帶一句 ' + JSON.stringify(r));
-  r = await ev(() => { const R = GDATA.RUMOR, R0 = [R.early, R.late]; R.early = R.late = 1; const x = rumorNew(); [R.early, R.late] = R0; return { kind: x && x.kind, text: x && x.text, n: Object.values(S.guide.h).filter(v => v[1] === 'rumor').length }; });
+  r = await ev(() => { const R = GDATA.RUMOR, R0 = [R.early, R.late], nr = () => Object.values(S.guide.h).filter(v => v[1] === 'rumor').length, n0 = nr(); R.early = R.late = 1; const x = rumorNew(); [R.early, R.late] = R0; return { kind: x && x.kind, text: x && x.text, n: nr() - n0 }; });
+  // n 算這一則多帶的（前面幾段過日子時，平常的傳聞偶爾已經帶過一條路）
   ok(r.kind === 'way' && r.n === 1, '傳聞沒帶路 ' + JSON.stringify(r));
 
   // 4. 上門：白朮大夫頭上黃「！」走過來，到你面前說那句話

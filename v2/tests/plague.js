@@ -55,7 +55,11 @@ const SHOT = '/tmp/v2ha';
   await ev(() => {
     const e = evtNow(); T.dawn(e.born + 2, 10);
     T.ok(e.st === 1 && e.d.sick > 0, '沒進初起 ' + e.st + ' ' + e.d.sick);
-    e.d.sick = 8; e.d.ptN = 3; npcSync(); npcSync();
+    e.d.sick = 8; e.d.ptN = 3;
+    { const M = PG_AT.huiyao.mats, on = (x, y) => M.concat(PG_AT.huiyao.dead).some(m => m[0] === x && m[1] === y);   // 路過的鎮民剛好站在草蓆上，那位病人要等他走開才躺下（npcSync 跳過有人的格）：先請開（也別請到擺屍首的格子上）
+      for (const [x, y] of M) { const o = entAt(x, y), sp = o && DIRS.map(([a, c]) => [x + a, y + c]).find(([a, c]) => passable(a, c, o) && !entAt(a, c) && !on(a, c)); if (sp) { o.x = sp[0]; o.y = sp[1]; } }
+      if (on(P.x, P.y)) { P.x = 83; P.y = 27; } }
+    npcSync(); npcSync();
     const mats = PG_AT.huiyao.mats.filter(([x, y]) => OB[K(x, y)] === O.MAT).length;
     T.ok(mats === 6 && OB[K(65, 28)] === O.YIBOX && OB[K(70, 29)] === O.YICART, `疫棚沒搭好：草蓆 ${mats}`);
     const pts = S.ents.filter(x => x.yr === 'lie' && !x.dead); T.ok(pts.length === 6, '病人不是 6 位：' + pts.length);
@@ -103,6 +107,7 @@ const SHOT = '/tmp/v2ha';
     const r = twWant(); T.ok([...r.out].filter(id => /^tw_huiyao\d$/.test(id)).every(id => +id.slice(-1) % 2 === 1), '街上的人沒少');
     T.ok(DEF.tw_huiyao1.look.yimask === 1 && DEF.tw_huiyao3.look.yimask === 1, '路人沒蒙口鼻');
     // 健康：驗身半小時，之後放行
+    S.ents = S.ents.filter(x => x.k !== 'mon');   // 南門外有野獸時驗身的半小時會被「有危險靠近」打斷（只過 2 分鐘）
     T.stand(83, 44); T.stand(83, 43); const t0 = S.t; T.ok(tryMove(0, 1) === false && e.d.chk === day() && S.t - t0 >= 30, '驗身沒做');
     T.ok(tryMove(0, 1) !== false && P.y === 44, '驗完了還不放行');
     // 染疫：不准出、頭上有偷出城
@@ -157,10 +162,12 @@ const SHOT = '/tmp/v2ha';
   await ev(() => {
     const kids = SEAT_DEFS.filter(d => SEAT[d.id].kid).map(d => [d.id, JSON.stringify(S.npc.seats[d.id].p)]);
     const fake = { town: 'huiyao', d: { seatDead: 0, sp: {} } }, x = { dead: 0, deadAcc: 0 }, c0 = S.npc.chron.length;
+    const pool0 = SEAT_DEFS.filter(D => SEAT[D.id].town === 'huiyao' && !SEAT[D.id].kid && SEAT[D.id].tier === 'street' && S.npc.seats[D.id].p && D.id !== 'stall_heitan').length;
     for (let d = 1; d <= 120; d++) pgDie(fake, 'huiyao', x, d);
     T.ok(kids.every(([id, s]) => JSON.stringify(S.npc.seats[id].p) === s), '孩子死於時疫');
     const died = S.npc.chron.slice(c0).filter(r => r.cause === 'plague');
-    T.ok(died.length > 10 && died.length < 70, '有名有姓的死者比例不對：' + died.length + '/120');
+    // 每次三成擲到有名有姓的人，但人選只有鎮上擺攤的那些（一般十一位，前面時疫死過的不算）加一位有職位的：120 次幾乎把人選用完。舊門檻 >10 壓在人選數上
+    T.ok(died.length >= Math.min(pool0, 5) && died.length <= pool0 + 1, '有名有姓的死者比例不對：' + died.length + '/120，人選 ' + pool0);
     T.ok(fake.d.seatDead <= 1, '有職位的死了不只一位');
     T.ok(S.npc.graves.some(g => g.plague), '疫墳沒標');
     T.ok(window.CHILD_HURT.length === 0, '孩子受傷 ' + window.CHILD_HURT.join());

@@ -125,7 +125,7 @@ function mistFx(now, hh, na) {
     const tx = bx + i / 2, ty = by + j / 2, d = Math.hypot((tx - A[1]) / (A[3] + 1.5), (ty - A[2]) / (A[4] + 1.5));
     const m = 1 - d + (vnoise(tx / 3 - drift, ty / 3, 221) - .5) * .7 + (vnoise(tx / 1.3 - drift * 2, ty / 1.3, 222) - .5) * .22;
     if (m <= 0) continue;
-    const k = (j * bw + i) * 4; dd[k] = 120; dd[k + 1] = 18; dd[k + 2] = 32; dd[k + 3] = 255 * dim * Math.min(.34, .08 + m * .6);
+    const k = (j * bw + i) * 4; dd[k] = 120; dd[k + 1] = 18; dd[k + 2] = 32; dd[k + 3] = 255 * dim * Math.min(.34, .08 + m * .6) * Math.min(1, m / .15);   // 邊上從 0 淡進來，不在 m＝0 處一下跳到 .08（放大後看得出一格一格）
   }
   mg.putImageData(im, 0, 0);
   vg.imageSmoothingEnabled = true; vg.drawImage(MIST_BASE[0], bx * 16 - camx, by * 16 - camy, bw * 8, bh * 8); vg.imageSmoothingEnabled = false;

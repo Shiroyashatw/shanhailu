@@ -567,6 +567,7 @@ const stirShut = (sh) => !!(S && S.stir && S.stir.x.ruin && S.stir.x.ruin.b === 
 
 /* ---------- 擺設寫回地圖、頭上的「！」 ---------- */
 let ST_KS = [], ST_KEY = '';
+const ST_WALLK = new Set();   // 燒塌的店外牆那一圈（門除外）：瓦礫畫出來，但照樣擋路（game.js passable）
 function stWant() {
   const out = [], x = S.stir; if (!x) return out;
   for (const ev of x.ev) if (STIR[ev.id].want && stMap(ev) === CUR_MAP) out.push(...STIR[ev.id].want(ev));
@@ -574,7 +575,7 @@ function stWant() {
     const b = BLD[BIDX[x.x.ruin.b]];
     for (let yy = b.y; yy < b.y + b.h; yy++) for (let xx = b.x; xx < b.x + b.w; xx++) {
       const k = K(xx, yy), o = OB[k], edge = xx === b.x || yy === b.y || xx === b.x + b.w - 1 || yy === b.y + b.h - 1;
-      if ((edge && (o === O.RUBBLE || o === b.wall || o === O.WIN_H || o === O.WIN_S || o === O.DOOR || o === O.WALL_T || o === O.WALL_R)) || (!edge && (!o || o === O.RUBBLE) && h2(xx, yy, 213) < .22)) out.push([xx, yy, O.RUBBLE, (h2(xx, yy, 214) * 3) | 0]);
+      if ((edge && (o === O.RUBBLE || o === b.wall || o === O.WIN_H || o === O.WIN_S || o === O.DOOR || o === O.WALL_T || o === O.WALL_R)) || (!edge && (!o || o === O.RUBBLE) && h2(xx, yy, 213) < .22)) out.push([xx, yy, O.RUBBLE, (h2(xx, yy, 214) * 3) | 0, edge && !b.doors.some(([dx, dy]) => dx === xx && dy === yy) ? 1 : 0]);
     }
   }
   return out;
@@ -585,8 +586,8 @@ function stirSync() {
   const want = stWant(), key = want.map(w => w.join(',')).join(';');
   if (key !== ST_KEY || !ST_KS.every(([k, o]) => OB[k] === o)) {
     for (let i = ST_KS.length - 1; i >= 0; i--) { const [k, o, o0, v0] = ST_KS[i]; if (OB[k] === o) { OB[k] = o0; if (v0 === undefined) delete OVAR[k]; else OVAR[k] = v0; } }
-    ST_KS = []; ST_KEY = key;
-    for (const [xx, yy, o, v] of want) { const k = K(xx, yy); if (OB[k] === o) continue; ST_KS.push([k, o, OB[k], OVAR[k]]); OB[k] = o; if (v !== undefined) OVAR[k] = v; }
+    ST_KS = []; ST_KEY = key; ST_WALLK.clear();
+    for (const [xx, yy, o, v, wall] of want) { const k = K(xx, yy); if (wall) ST_WALLK.add(k); if (OB[k] === o) continue; ST_KS.push([k, o, OB[k], OVAR[k]]); OB[k] = o; if (v !== undefined) OVAR[k] = v; }
   }
   for (let i = LIGHTS.length - 1; i >= 0; i--) if (LIGHTS[i].stir) LIGHTS.splice(i, 1);
   const f = stOn('fire'); if (f && CUR_MAP === 'wild') LIGHTS.push({ x: 70, y: 16, r: 2 + f.d.h * .6, o: 0, stir: 1 });

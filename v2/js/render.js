@@ -93,10 +93,11 @@ function bigMapURL() {
   g.imageSmoothingEnabled = false; g.drawImage(MINI_BASE, 0, 0, w * sc, h * sc);
   const placed = [];   // 已寫上的字框：地名夾在圖內，撞到先寫的就往下挪
   const label = (t, x, y, size, col) => {
+    if (t[0] === '往' && placed.some(r => r[4] === t)) return;   // 同一個去處只寫一次（北郊的地標與出口都寫了「往鎮西城」）
     g.font = `700 ${size}px "Noto Sans TC", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 3; g.strokeStyle = 'rgba(9,14,18,.9)';
     const hw = g.measureText(t).width / 2 + 2, hh = size / 2 + 1, H = c.height - hh - 1; x = clamp(x, hw + 1, c.width - hw - 1); y = clamp(y, hh + 1, H);
     for (let i = 0; i < 8; i++) { const r = placed.find(r => Math.abs(r[0] - x) < r[2] + hw && Math.abs(r[1] - y) < r[3] + hh); if (!r) break; y = r[1] + r[3] + hh + 1; if (y > H) { y = H; break; } }
-    placed.push([x, y, hw, hh]); g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y);
+    placed.push([x, y, hw, hh, t]); g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y);
   };
   const at = (x, y) => [(x + .5) * sc, (y + .5) * sc];
   const T = townHere();

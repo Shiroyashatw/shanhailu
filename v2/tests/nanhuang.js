@@ -99,6 +99,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     const inf0 = UI.info; let inf = ''; UI.info = (t, x) => { inf = t + x; }; ODEF[O.NH_STELE].use(); UI.info = inf0; ok(inf.includes('酉神裂口') && inf.includes('三百一十二'), '石碑沒字');
 
     // 8. 紅霧牆：三格內每兩小時侵蝕 +1；紅霧潮來襲時整片南荒都有；遠離沒事
+    SHL_TIME._force({ wx: 'clear', ev: null });   /* 這一局那天偶爾本來就是紅霧潮：整片南荒都在侵蝕、布也不掀，先強制沒有天候事件 */
     const y0 = 40, cor0 = P.corrupt || 0; P.x = Math.ceil(nhWallX(y0)) + 1; P.y = y0; nhSt().cor = 0;
     for (let i = 0; i < 120; i++) nanhuangTick({});
     ok((P.corrupt || 0) === cor0 + 1, '霧牆邊待四小時沒侵蝕 +1 ' + [cor0, P.corrupt]);
@@ -108,7 +109,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     // 紅霧潮：骨頭蓋布、紅霧妖的窩多兩隻
     nhShroud(); const bk = K(C.rowX[0], C.rows[0]);
     ok(OVAR[bk] >= 3 && NH_LAIRS[2].max === 4, '紅霧潮來襲時沒蓋布或紅霧妖沒變多');
-    window.mistPhase = mp0; nhShroud(); ok(OVAR[bk] === 0 && NH_LAIRS[2].max === 2, '紅霧潮過了沒掀布');
+    window.mistPhase = mp0; nhShroud(); ok(OVAR[bk] === 0 && NH_LAIRS[2].max === 2, '紅霧潮過了沒掀布'); SHL_TIME._force({ wx: 'clear' });
     P.corrupt = cor0;
     // 夜裡裂口北緣的紅霧妖
     P.x = 80; P.y = 10; at(23); const wr = S.ents.filter(m => m.k === 'mon' && !m.dead && m.mon === 'wraith');

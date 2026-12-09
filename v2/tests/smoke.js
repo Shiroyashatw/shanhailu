@@ -54,6 +54,6 @@ const { chromium } = require('playwright');
     return stats;
   });
   console.log(JSON.stringify(r2));
-  console.log('ERRS', JSON.stringify(errs.slice(0, 8), null, 1));
+  console.log('ERRS', JSON.stringify(errs.slice(0, 8), null, 1)); process.exitCode = errs.length ? 1 : 0;
   await b.close();
 })();

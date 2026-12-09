@@ -124,12 +124,12 @@ const SHOT = '/tmp/v2cd'; fs.mkdirSync(SHOT, { recursive: true });
     T.obj(83, 24, /打一桶水/); P.x = 71; P.y = 17; T.obj(71, 16, /x/); const f1 = ENDS.slice();
     T.reset(); S.t = Math.floor(S.t / 1440) * 1440 + 8 * 60; const v2 = stirStart('fire'); P.x = 84; P.y = 30;
     for (let i = 0; i < 12 && stOn('fire'); i++) passTime(60, { safe: 1 });
-    const ruin = S.stir.x.ruin, open = isOpen('hy_market', Math.floor(S.t / 1440) * 1440 + 12 * 60), rub = OB[K(67, 16)] === O.RUBBLE;
+    const ruin = S.stir.x.ruin, open = isOpen('hy_market', Math.floor(S.t / 1440) * 1440 + 12 * 60), rub = OB[K(67, 16)] === O.RUBBLE, wallRub = OB[K(62, 12)] === O.RUBBLE && !passable(62, 12) && passable(67, 16);   // V2-KE：外牆燒成瓦礫照樣擋路，門那格走得過
     const bad0 = T.paths();
     for (let i = 0; i < 4; i++) { S.t = Math.floor(S.t / 1440 + 1) * 1440 + 358; passTime(2, { safe: 1 }); }
-    return { goods, w1, wet, h1, f1, f2: ENDS.slice(), ruin: !!ruin, open, rub, bad0, after: !S.stir.x.ruin && OB[K(67, 16)] === O.DOOR, open2: isOpen('hy_market', Math.floor(S.t / 1440) * 1440 + 12 * 60) };
+    return { goods, w1, wet, h1, f1, f2: ENDS.slice(), ruin: !!ruin, open, rub, wallRub, bad0, after: !S.stir.x.ruin && OB[K(67, 16)] === O.DOOR, open2: isOpen('hy_market', Math.floor(S.t / 1440) * 1440 + 12 * 60) };
   });
-  ok(R.fire.goods >= 2 && R.fire.wet === 1 && R.fire.h1 === 0.5 && R.fire.f1.includes('fire:ok') && R.fire.f2.includes('fire:neglect') && R.fire.ruin && !R.fire.open && R.fire.rub && R.fire.after && R.fire.open2, 'fire ' + JSON.stringify(R.fire));
+  ok(R.fire.goods >= 2 && R.fire.wet === 1 && R.fire.h1 === 0.5 && R.fire.f1.includes('fire:ok') && R.fire.f2.includes('fire:neglect') && R.fire.ruin && !R.fire.open && R.fire.rub && R.fire.wallRub && R.fire.after && R.fire.open2, 'fire ' + JSON.stringify(R.fire));
 
   R.typhoon = await ev(() => {
     T.reset(); window.STIR_OFF = false; window.STIR_ROLL = 1; const wd = TM.wdayOf(S.t);
@@ -208,7 +208,8 @@ const SHOT = '/tmp/v2cd'; fs.mkdirSync(SHOT, { recursive: true });
 
   // 被留住的人是走過去的（不瞬移），走到之前不出事件的按鈕
   R.walk = await ev(() => {
-    T.reset(); S.t = (Math.floor(S.t / 1440) + 1) * 1440 + 600; const e = stNpc('hy_clerk'); P.x = 83; P.y = 50; e.st = 'n'; e.down = null; placeNear(e, 83, 30); const p0 = [e.x, e.y];
+    T.reset(); S.t = (Math.floor(S.t / 1440) + 1) * 1440 + 600; const e = stNpc('hy_clerk'); P.x = GATE_X; P.y = TOWN[3] - 2; e.st = 'n'; e.down = null; placeNear(e, 83, 30); const p0 = [e.x, e.y];
+    S.ents = S.ents.filter(x => x.k !== 'mon');   // 之前你站在鎮南荒野 (83,50)（離 (87,58) 的窩不遠），安全地等 8 小時偶爾被野獸咬死；死了整個回合迴圈停住，書吏就「走不到位」
     stirStart('famine'); const p1 = [e.x, e.y], early = stInvolved(e);
     let n = 0; while (n++ < 240 && mdist(e, { x: 68, y: 18 }) > 2) passTime(1, { safe: 1 });
     return { p0, p1, early, steps: n, at: [e.x, e.y], late: stInvolved(e) };

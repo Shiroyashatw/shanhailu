@@ -128,8 +128,8 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     // 10. 雷雨季：空曠處被雷打
     F({ event: 'thunder', phase: 'strike', storm: true, roll: true, u: 0 }); peace(); P.hp = maxHp();
     const ch = AREAS.find(a => a[0] === '野徑岔口'); P.x = ch[1] + 2; P.y = ch[2] + 2; if (!passable(P.x, P.y)) P.x++;
-    at(14.9); const hp2 = P.hp; passTime(10, { safe: 1 }); out.bolt = hp2 - P.hp;
-    ok(out.bolt >= 7.5 && out.bolt <= 16 && WX_BOLT && /雷/.test(lastLogs(4)), '空曠處沒被雷打 ' + out.bolt + ' ' + lastLogs(3));
+    at(14.9); const hp2 = P.hp; passTime(10, { safe: 1 }); out.bolt = hp2 - P.hp;   // 雷打 8–16，被打之後那幾分鐘會回一點血（不到 1）
+    ok(out.bolt > 7 && out.bolt <= 16 && WX_BOLT && /雷/.test(lastLogs(4)), '空曠處沒被雷打 ' + out.bolt + ' ' + lastLogs(3));
     field(); at(15.9); const hp3 = P.hp; passTime(10, { safe: 1 }); ok(P.hp >= hp3 - 1, '不空曠的地方也被雷打');
     P.hp = maxHp();
 

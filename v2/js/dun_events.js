@@ -147,7 +147,7 @@ const EV = {
     if (o === 'leave') return { t: EVS.echo.left, keep: 1 };
     if (!dunChannel(3)) return null;
     for (let k = 0; k < MW * MH; k++) if (GR[k] !== G.DROCK || DIRS.some(([dx, dy]) => GR[k + dx + dy * MW] !== undefined && GR[k + dx + dy * MW] !== G.DROCK)) SEEN[k] = 1;
-    S.seen = SEEN.join(''); if (typeof buildMini === 'function') buildMini();
+    S.seen = seenPack(); if (typeof buildMini === 'function') buildMini();
     devChase(); return { t: EVS.echo.done, c: 'bad' };
   } },
   // 斷橋：跳過去（身法 0.5＋(身法−10)×0.05，5%–95%）跑條；過了落在對面，沒過生命 −10% 上限、退回一格，可以再跳
@@ -243,7 +243,7 @@ KILL_HOOKS.push((e) => { if (!e.dpk) return; if (S.dun) S.dun.esc = 0; log('撿�
       const a = .35 + Math.sin(now / 260 + ex) * .25; R(vg, `rgba(220,180,255,${a})`, sx - 1, sy + 6, 3, 1); R(vg, `rgba(220,180,255,${a})`, sx, sy + 5, 1, 3);
     }
   }
-  if (fresh) S.seen = SEEN.join('');
+  if (fresh) S.seen = seenPack();
 }; }
 
 /* ---------- 無名古塚：生成時沒放事件，格局出來之後挑兩間空房補上古塚主題的四件之二（同一輪固定） ---------- */

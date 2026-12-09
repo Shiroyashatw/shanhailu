@@ -34,7 +34,7 @@ function renderSkillBar() {
   const sl = barSlots(); let h = '';
   for (let i = 0; i < BAR_N; i++) h += cellHTML(sl[i] && slotView(sl[i]), i + 1, i);
   h += '<span class="sk-gap"></span>' + cellHTML(FIXED.z(), 'Z', 'z') + cellHTML(FIXED.x(), 'X', 'x');
-  $('skills').innerHTML = h;
+  htmlIf($('skills'), h);
 }
 function tipFor(i) { if (i === 'z' || i === 'x') return FIXED[i]().tip; const s = barSlots()[+i]; return s ? slotView(s).tip : ''; }
 function showSkTip(b) {

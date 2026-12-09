@@ -545,8 +545,8 @@ function dyEvEnd(ev, why) {
 function dyGraves() {
   const X = dynX(); if (!S.npc || !S.npc.graves) return;
   for (const g of X.graves.splice(0)) {
-    const G0 = S.npc.graves, at = GRAVE_AT[G0.length], r = { id: 'g' + (G0.length + 1), n: '無名氏', seat: '路倒的人', born: g.d - ri(20, 60) * SHL_DATA.TIME.YEAR_DAYS, died: g.d, cause: 'world', dug: 0, goods: 'poor' };
-    if (at) { r.x = at[0]; r.y = at[1]; } G0.push(r);
+    const G0 = S.npc.graves, at = graveSpot(G0), r = { id: 'g' + (G0.length + 1), n: '無名氏', seat: '路倒的人', born: g.d - ri(20, 60) * SHL_DATA.TIME.YEAR_DAYS, died: g.d, cause: 'world', dug: 0, goods: 'poor' };
+    if (at) { r.x = at[0]; r.y = at[1]; } G0.push(r); graveCap(G0);
     log('聽說路上倒下的那個人沒撐過去，鎮上的人把他埋在西邊的墳地。', 'bad');
   }
 }

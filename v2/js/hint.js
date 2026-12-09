@@ -3,8 +3,17 @@
  * 只讀各系統現有的函式（interactObj 的分派、gather.js、craft.js、camp.js、dun_room.js、fest.js、stall.js、quest.js），不另算規則。 */
 
 // 一格物件的互動：{ how 怎麼用, act 做什麼, t 花多久, st 現在的狀態, off 現在沒事可做（不描邊） }；沒有互動回 null
+// 寬的物件佔的其餘格（O.WIDE）找回本體那格：往左走到頭，沒碰到本體就往下（鎮西的鐘鼓樓 3×3、影壁 3×1 這種）；找不到回原格
+function wideRoot(k) {
+  for (let n = 0; n < 8 && OB[k] === O.WIDE; n++) {
+    let c = k; while (c % MW > 0 && OB[c - 1] === O.WIDE) c--;
+    if (c % MW > 0 && OB[c - 1]) return c - 1;
+    if (c + MW < MW * MH && OB[c + MW]) k = c + MW; else return k;
+  }
+  return k;
+}
 function objHint(k) {
-  if (OB[k] === O.WIDE) k--;   // 寬兩格的右半格＝左邊那格的物件
+  k = wideRoot(k);   // 寬物件的其餘格＝本體那格的物件
   const o = OB[k], x = k % MW, y = (k / MW) | 0, bump = '撞上去', H = (act, t, st, off) => ({ how: bump, act, t: t || '', st: st || '', off: !!off });
   if (!o || nodeHidden(k)) return null;
   if (NODE_AT[k]) {   // 野外採集點（gather.js gatherAt）
@@ -90,7 +99,7 @@ function hintText() {
     const x = P.x + dx, y = P.y + dy; if (!inb(x, y)) continue;
     const e = entAt(x, y), k = K(x, y);
     if (e) { if (!isHostile(e) && !e.follow) front.push(`${eName(e)}（${e.st === 's' ? '睡著了' : e.down ? '倒在地上' : '交談'}）`); continue; }
-    const h = objHint(k); if (h && !h.off && h.how !== '站上去按 G') front.push(`${ODEF[OB[k - (OB[k] === O.WIDE ? 1 : 0)]].n}（${h.act}）`);
+    const h = objHint(k); if (h && !h.off && h.how !== '站上去按 G') front.push(`${ODEF[OB[wideRoot(k)]].n}（${h.act}）`);
   }
   if (front.length) out.push('F 面前：' + [...new Set(front)].join('　'));
   return out.join('　｜　');

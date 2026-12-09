@@ -11,7 +11,7 @@
 const MAPS = { wild: { build: buildWorld, out: 1, name: '灰窯原', areas: AREAS, lairs: LAIRS, layout: LAYOUT,
   town: { id: 'huiyao', name: TOWN_NAME, rect: TOWN, gates: [[GATE_X, TOWN[3]], [GATE_X + 1, TOWN[3]]], jail: { pos: JAIL_POS, b: 'hy_board', evid: EVID_KEY }, inn: { pos: ROOM_POS, bed: ROOM_BED } },
   exits: [{ to: 'fuzhao', x: 97, y: 79, hours: 2 }, { to: 'guandao', x: 0, y: 38, hours: 1 }] } };   // dun.js 登記 guyao1、guyao2：{ build, init, name }；map_fuzhao.js 登記 fuzhao；map_guandao.js 登記 guandao
-const MAP_KEYS = ['ents', 'cont', 'gitems', 'doors', 'fires', 'seen', 'nodes', 'trk', 'tarp'];
+const MAP_KEYS = ['ents', 'cont', 'gitems', 'doors', 'fires', 'seen', 'nodes', 'trk', 'tarp', 'plants'];   // plants：採過的格子（V2-KE 起每張圖各一份）
 let CUR_MAP = 'wild';   // 地圖陣列現在是哪一張（start 先 buildWorld）
 const mapId = () => (S && S.map) || 'wild';
 const onWild = () => mapId() === 'wild';   // 灰窯原（委託榜、地方好感、節慶、人事、獸潮、官道行商只在這裡）
@@ -39,7 +39,9 @@ function gotoMap(id, x, y) {
   S.map = id; const m = S.maps[id]; delete S.maps[id];
   mapArrays(id);
   if (m) for (const k of MAP_KEYS) S[k] = m[k];
-  else { S.ents = []; S.cont = {}; S.gitems = []; S.doors = {}; S.fires = []; for (const k of ['seen', 'nodes', 'trk', 'tarp']) delete S[k]; MAPS[id].init(); }
+  else { S.ents = []; S.cont = {}; S.gitems = []; S.doors = {}; S.fires = []; for (const k of ['seen', 'nodes', 'trk', 'tarp', 'plants']) delete S[k]; MAPS[id].init(); }
+  if (!S.plants) S.plants = {};   // 沒去過、或舊存檔收起來的圖沒有這份
+  FLOATS = FLOATS.filter(f => f.ent === P); for (const s of SAYS.slice()) sayDrop(s); headClose();   // 上一張圖的飄字（跟著你的留著）、對白泡泡不帶過來
   P.x = x; P.y = y; P._path = null;
   for (const e of pals) {
     const p = DIRS.map(([dx, dy]) => [x + dx, y + dy]).find(([nx, ny]) => passable(nx, ny, e) && !entAt(nx, ny));
@@ -73,6 +75,8 @@ function outBack(t0) {
 // 讀檔（loadState）：舊存檔沒有 S.map 就是在地表；地圖陣列換成存檔那張
 function mapLoad() {
   if (!S.map) S.map = 'wild'; if (!S.maps) S.maps = {};
+  const w = S.maps.wild; if (w && !w.plants) { w.plants = S.plants || {}; S.plants = {}; }   // 舊存檔的 S.plants 只有一份：歸灰窯原
+  if (!S.plants) S.plants = {};
   if (S.map !== 'wild') CUR_MAP = null;   // 地城每輪格局不同：同一張 id 也要照這份存檔重蓋
   mapArrays(S.map); if (typeof dunArrive === 'function') dunArrive(); if (typeof coachSync === 'function') coachSync(); }
 

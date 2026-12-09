@@ -96,9 +96,12 @@ delete global.window;
     window.CAS_REELS = [['wenyao', 'fei', 'dangkang']]; g0 = P.gold; ok(slotPull().ret === 1 && P.gold === g0, '雜三獸沒退本');
     const sn = c.sn; c.sn = SL.pulls; ok(slotPull() === null, '一百拉以後還能拉'); c.sn = sn;
     // 遊戲裡的 rnd 十萬拉（累積獎固定 400）
-    let s = 0; for (let i = 0; i < 100000; i++) s += SHL_SLOT.pay(slotRoll(), SL, 400);
+    // 回收率本身已逐格列舉驗過（檔尾 sim.rtp）；這裡驗 slotRoll 照輪帶的權重出圖。十萬拉的回收率標準差約 1.8%（累積獎拉高變異），
+    // 舊門檻 ±2.5% 約六次有一次失敗；改驗各圖的出現比例（三十萬格，標準差 < 0.1%，門檻 0.5%），回收率只記錄
+    let s = 0; const cnt = {}; for (let i = 0; i < 100000; i++) { const r = slotRoll(); for (const k of r) cnt[k] = (cnt[k] || 0) + 1; s += SHL_SLOT.pay(r, SL, 400); }
     out.rtp100k = s / 100000;
-    ok(out.rtp100k > 0.845 && out.rtp100k < 0.895, '十萬拉回收率不在 84.5–89.5% ' + out.rtp100k);
+    const W = SL.reel.reduce((a, [, w]) => a + w, 0), off = SL.reel.filter(([k, w]) => Math.abs((cnt[k] || 0) / 300000 - w / W) > 0.005).map(([k, w]) => `${k} ${((cnt[k] || 0) / 3000).toFixed(2)}%／${(w / W * 100).toFixed(2)}%`);
+    ok(!off.length, '搖錢匣出圖的比例跟輪帶不合 ' + off.join('、'));
     return { fail, out };
   });
   await p.evaluate(() => { closePanel(); window.CAS_ANIM = true; casPanelSlot(1); window.CAS_REELS = [['xuangui', 'xuangui', 'xuangui']]; slotGo(); });
@@ -150,6 +153,6 @@ delete global.window;
   if (!(sim.bj < -0.022 && sim.bj > -0.028)) fail.push('湊廿一期望值不在 −2.2% 到 −2.8%：' + sim.bj);
   if (Math.abs(sim.rtp[0] - 0.845) > 0.001 || Math.abs(sim.rtp[1] - 0.87) > 0.001 || Math.abs(sim.rtp[2] - 0.895) > 0.001) fail.push('搖錢匣回收率不對 ' + sim.rtp);
   console.log(JSON.stringify({ bj: (sim.bj * 100).toFixed(2) + '%', rtp: sim.rtp.map(x => (x * 100).toFixed(2) + '%'), rtp100k: (r3.out.rtp100k * 100).toFixed(2) + '%', seats: r.out.seats, how: r2.out.how, tails: r5.out.tails, animBusy: busy }));
-  console.log(fail.length ? 'FAIL ' + JSON.stringify(fail, null, 1) : 'casino ok');
+  console.log(fail.length ? 'FAIL ' + JSON.stringify(fail, null, 1) : 'casino ok'); process.exitCode = fail.length ? 1 : 0;
   await b.close();
 })();

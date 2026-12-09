@@ -66,12 +66,14 @@ const SHOT = '/tmp/v2ua'; fs.mkdirSync(SHOT, { recursive: true });
   await key('Escape'); ok(await ev(() => !HEAD), 'Esc 沒收起頭上按鈕');
 
   // 一般人：數字鍵 1＝交談（對話泡泡）；走開就收
-  const d2 = await ev(() => { const e = T.who('stall_veg') || S.ents.find(x => x.k === 'npc' && NPCS.some(d => d.id === x.def) && !DEF[x.def].shop && !DEF[x.def].guard && !isKid(x)); e.st = 'n'; e.talkDay = 0; window.T.e = e; return T.next(e.x, e.y, [1, 0]); });
+  // 這一局那天偶爾本來就是紅霧潮或節慶：閒話換成那句（不記熟識），頭上那句又剛好一樣就分不出有沒有交談；這一段先關掉天候事件
+  const d2 = await ev(() => { SHL_TIME._force({ ev: null }); const e = T.who('stall_veg') || S.ents.find(x => x.k === 'npc' && NPCS.some(d => d.id === x.def) && !DEF[x.def].shop && !DEF[x.def].guard && !isKid(x)); e.st = 'n'; e.talkDay = 0; window.T.e = e; return T.next(e.x, e.y, [1, 0]); });
   await key(DK[d2.join(',')]);
   const line0 = await ev(() => HEAD && HEAD.line);
   await shot('1a_head_folk');
   await key('Digit1');
   out.talk = await ev((l0) => ({ head: !!HEAD, talked: T.e.talkDay === day(), bub: hmEl.querySelector('.bub') && hmEl.querySelector('.bub').textContent, l0 }), line0);
+  await ev(() => SHL_TIME._force({}));
   ok(out.talk.head && out.talk.bub && (out.talk.talked || out.talk.bub !== out.talk.l0), '數字鍵 1 沒有交談 ' + JSON.stringify(out.talk));
   await shot('2_talk_bubble');
   // 再朝他走一步：換位置

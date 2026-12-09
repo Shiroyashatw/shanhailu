@@ -232,7 +232,7 @@ function gainFloats() {
 
 /* ---------- 撞物件：設好小選單的位置；什麼都沒發生又寫了一句話（採過了、不能做…），那句話也冒在物件上 ---------- */
 function objBump(x, y) {
-  if (OB[K(x, y)] === O.WIDE) x--;   // 寬兩格的右半格：當成撞左邊那格的物件
+  if (OB[K(x, y)] === O.WIDE) { const r = wideRoot(K(x, y)); x = r % MW; y = (r / MW) | 0; }   // 寬物件的其餘格：當成撞本體那格
   const l0 = S.log[S.log.length - 1], t0 = S.t; ACT_AT = [x, y]; stopHold();
   interactObj(x, y); ACT_AT = null;
   const l1 = S.log[S.log.length - 1];
@@ -244,7 +244,7 @@ function objBump(x, y) {
 function touchable(d, any) {
   const x = P.x + d[0], y = P.y + d[1]; if (!inb(x, y)) return false;
   const e = entAt(x, y); if (e) return !isHostile(e);
-  const k = K(x, y) - (OB[K(x, y)] === O.WIDE ? 1 : 0), o = OB[k]; if (!o || nodeHidden(k)) return false;   // 寬兩格的右半格（O.WIDE）＝左邊那格的物件
+  const k = wideRoot(K(x, y)), o = OB[k]; if (!o || o === O.WIDE || nodeHidden(k)) return false;   // 寬物件的其餘格（O.WIDE）＝本體那格的物件
   if (o === O.DOOR) return !doorOpenFor(k);
   if (o === O.COUNTER) { const e2 = entAt(x + d[0], y + d[1]); return !!(e2 && e2.k === 'npc' && !isHostile(e2)); }
   const h = objHint(k); return !!h && h.how === '撞上去' && (any || !h.off);

@@ -84,12 +84,16 @@ function chronText(r) {
     + (r.town === 'duyin' && (r.ev === 'death' || r.ev === 'killed') ? '，葬在關外' : '');   // 渡陰關沒有墳地
 }
 function graveAdd(id, p, cause) {
-  const G = S.npc.graves, d = NPC_BASE[id], at = SEAT[id].town === 'huiyao' ? GRAVE_AT[G.filter(g => g.x !== undefined).length] : null;   // 渡陰關的人葬在關外：記在存檔、不立碑
+  const G = S.npc.graves, d = NPC_BASE[id], at = SEAT[id].town === 'huiyao' ? graveSpot(G) : null;   // 渡陰關的人葬在關外：記在存檔、不立碑
   const g = { id: 'g' + (G.length + 1), n: DEF[id].n, seat: d.role, born: p.born, died: day(), cause, dug: 0, goods: d.shop ? 'rich' : d.guard ? 'official' : SEAT[id].tier === 'street' ? 'poor' : 'common' };
   // shortcut: 墳地只排 20 個位子，滿了的照樣記在存檔但地圖上不立碑；墳多了再擴墳地或照舊版送沼邊義莊
   if (at) { g.x = at[0]; g.y = at[1]; }
-  G.push(g); return g;
+  G.push(g); graveCap(G); return g;
 }
+// 沒立碑的墳（墳地滿了、葬在關外）只留最近 40 筆，存檔才不會越玩越大；立了碑的都留著
+function graveCap(G) { const off = G.filter(g => g.x === undefined); for (const g of off.slice(0, Math.max(0, off.length - 40))) G.splice(G.indexOf(g), 1); }
+// 下一座碑立在哪（GRAVE_AT 照立了碑的數目排）
+const graveSpot = (G) => GRAVE_AT[G.filter(g => g.x !== undefined).length];
 const graveAt = (k) => S.npc && CUR_MAP === 'wild' ? S.npc.graves.find(g => g.x !== undefined && K(g.x, g.y) === k) : null;
 const yearName = (d) => { const y = Math.floor((d - 1) / YEAR); return y < 0 ? `元年前 ${-y} 年` : (SHL_DATA.YEAR_NAMES[y] || y + 1) + '年'; };
 const dateName = (d) => yearName(d) + SHL_DATA.SEASONS[Math.floor(((d - 1) % YEAR) / 30)] + ' ' + (((d - 1) % 30) + 1) + ' 日';

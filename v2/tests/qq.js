@@ -35,7 +35,8 @@ const SHOT = '/tmp/v2fb'; fs.mkdirSync(SHOT, { recursive: true });
   R.pay = await ev(() => { const g0 = P.gold; headDo('qqpay'); npcSync(); return [g0 - P.gold, qqS().paid === day(), OB[K(...QQB.bar[0])], OB[K(...QQB.up)] === O.QQ_BARUP]; });
   ok(R.pay[0] === 3 && R.pay[1] && R.pay[2] === 0 && R.pay[3], '給錢沒掀拒馬：' + R.pay);
   await ev(() => { P.x = 74; P.y = 61; UI.refresh(); }); await shot('03_bar_lifted');
-  R.through = await ev(() => { for (let i = 0; i < 8 && P.x > 69; i++) { headClose(); tryMove(-1, 0); npcSync(); } return [P.x, !!HEAD]; });
+  // 守卡的寨眾偶爾剛好站在路上：撞他開出頭上按鈕，再撞一下就跟他換位擠過去（之前每步都 headClose，永遠換不了位）
+  R.through = await ev(() => { for (let i = 0; i < 10 && P.x > 69; i++) { if (HEAD && HEAD.kind !== 'ent') headClose(); tryMove(-1, 0); npcSync(); } return [P.x, !!HEAD]; });
   ok(R.through[0] <= 71, '繳過錢還是過不去：' + R.through);
 
   // 3. 繞路：跑條（截圖），完了要嘛過去、要嘛被叫回來
@@ -138,6 +139,6 @@ const SHOT = '/tmp/v2fb'; fs.mkdirSync(SHOT, { recursive: true });
 
   console.log(JSON.stringify(R));
   const all = fail.concat(errs);
-  console.log(all.length ? 'FAIL ' + JSON.stringify(all, null, 1) : 'qq ok');
+  console.log(all.length ? 'FAIL ' + JSON.stringify(all, null, 1) : 'qq ok'); process.exitCode = all.length ? 1 : 0;
   await b.close();
 })();

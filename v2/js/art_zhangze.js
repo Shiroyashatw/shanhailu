@@ -41,7 +41,8 @@ function zhangzeGround(g) {
   for (let ty = 0; ty < MH; ty++) for (let tx = 0; tx < MW; tx++) { const a = areaAt(tx, ty); tox[K(tx, ty)] = a && a[0] === '瘴澤毒沼' ? 1 : 0; }
   const own = (t) => t === G.ZZEARTH || t === G.ZZGRAVE;
   for (let ty = 0; ty < MH; ty++) for (let tx = 0; tx < MW; tx++) {
-    const k = K(tx, ty), t = GR[k], s = zzSouth(ty), f = ty <= 19 ? .05 : .1 + s * .14, wet = wetGround(t), tx1 = tox[k] && wet;
+    const k = K(tx, ty), t = GR[k], s = zzSouth(ty), f = ty <= 19 ? .05 : .1 + s * .14, wet = wetGround(t), tv = (x, y) => { x = clamp(x, 0, MW - 1); y = clamp(y, 0, MH - 1); const q = K(x, y); return tox[q] && wetGround(GR[q]) ? 1 : 0; };
+    const near = tv(tx, ty) || tv(tx - 1, ty) || tv(tx + 1, ty) || tv(tx, ty - 1) || tv(tx, ty + 1) || tv(tx - 1, ty - 1) || tv(tx + 1, ty - 1) || tv(tx - 1, ty + 1) || tv(tx + 1, ty + 1);
     const nb = [ty > 0 ? GR[k - MW] : t, tx < MW - 1 ? GR[k + 1] : t, ty < MH - 1 ? GR[k + MW] : t, tx > 0 ? GR[k - 1] : t];
     for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) {
       const px = tx * 16 + i, py = ty * 16 + j, o = (py * W + px) * 4;
@@ -53,9 +54,14 @@ function zhangzeGround(g) {
         }
       }
       let r = dd[o], gg = dd[o + 1], b = dd[o + 2];
-      if (tx1) {   // 毒沼：墨綠的死水，偶爾一片黃綠的浮沫
+      // 毒沼：墨綠的死水，偶爾一片黃綠的浮沫。染不染照格子中心雙線性內插再加雜訊，邊是一團一團的、不是一格一格的方塊
+      const w = near ? (() => { const fx = (px + .5) / 16 - .5, fy = (py + .5) / 16 - .5, x0 = Math.floor(fx), y0 = Math.floor(fy), u = fx - x0, v = fy - y0;
+        const m = (tv(x0, y0) * (1 - u) + tv(x0 + 1, y0) * u) * (1 - v) + (tv(x0, y0 + 1) * (1 - u) + tv(x0 + 1, y0 + 1) * u) * v + (vnoise(px / 6, py / 6, 637) - .5) * .6;
+        return clamp((m - .38) / .24, 0, 1); })() : 0;
+      if (w > 0) {
         const L = (r + gg + b) / 3, sc = vnoise(px / 5, py / 5, 635) > .78 && vnoise(px / 19, py / 19, 636) > .6;
-        r = 8 + L * .12; gg = 24 + L * .42; b = 14 + L * .2; if (sc) { r = 70 + L * .2; gg = 86 + L * .2; b = 28; }
+        let r2 = 8 + L * .12, g2 = 24 + L * .42, b2 = 14 + L * .2; if (sc) { r2 = 70 + L * .2; g2 = 86 + L * .2; b2 = 28; }
+        r += (r2 - r) * w; gg += (g2 - gg) * w; b += (b2 - b) * w;
       }
       dd[o] = r + (162 - r) * f; dd[o + 1] = gg + (170 - gg) * f; dd[o + 2] = b + (58 - b) * f;
     }

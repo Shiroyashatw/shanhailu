@@ -70,6 +70,7 @@ const traps = () => S.traps || (S.traps = []);
 let TRAP_KS = [];
 // 每步與讀檔時：拿掉舊的，放走或死了的那隻的夾子收掉（用一次就壞），把這張圖的夾子寫回地圖
 function trapSync() {
+  if (!TRAP_KS.length && !(S && S.traps && S.traps.length)) return;   // 沒有夾子（多數時候）：不用每步拆了重寫
   for (const k of TRAP_KS) if (OB[k] === O.TRAP || OB[k] === O.WU_MEAT) { OB[k] = 0; delete OVAR[k]; }
   TRAP_KS = [];
   if (!S || !S.traps) return;

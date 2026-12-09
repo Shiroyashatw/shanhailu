@@ -86,6 +86,7 @@ const SHOT = '/tmp/v2hc';
 
   // 6. 倒下：死前最後兩條警示、最後一次吃東西
   r = await ev(() => {
+    P.sat = 0; refreshHUD();   /* 前一段把時間撥到第 101 日：先讓飽食從 0 漲回 60，「最後一次吃東西」才記在第 21 日（不然偶爾停在第 101 日、算成 0 小時前） */
     S.t = 20 * 1440 + 12 * 60; P.sat = 60; refreshHUD(); S.t += 300; P.sat = 0; P.hp = maxHp() * 0.1; refreshHUD();
     playerDie('飢餓'); return panelEl.querySelector('[data-testid="feel-why"]') && panelEl.querySelector('[data-testid="feel-why"]').textContent;
   });
