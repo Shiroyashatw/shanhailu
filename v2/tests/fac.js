@@ -93,7 +93,7 @@ const SHOT = '/tmp/v2dc'; fs.mkdirSync(SHOT, { recursive: true });
     const c0 = repOf('crow'); HEAD.on.yc_tell.call(HEAD); const c1 = repOf('crow'); HEAD.on.yc_wx.call(HEAD); const wx = HEAD.line; HEAD.on.yc_learn.call(HEAD); headClose();
     return { t, objs: [O.YC_TOWER, O.DEADTREE, O.DEADTREE], dn, slot, path, before, man: !!man, btn, tell: c1 - c0, wx, yy: hasSkill('yaying') };
   });
-  ok(R.nest.t.join() === R.nest.objs.join() && R.nest.dn >= 8 && R.nest.dn <= 14 && !R.nest.slot && R.nest.path && !R.nest.before && R.nest.man && R.nest.btn === '回報見聞-|辨傳聞-|問天候-|學藝-' && R.nest.tell === 2 && /明天.+後天/.test(R.nest.wx) && R.nest.yy, 'nest ' + JSON.stringify(R.nest));
+  ok(R.nest.t.join() === R.nest.objs.join() && R.nest.dn >= 8 && R.nest.dn <= 14 && !R.nest.slot && R.nest.path && !R.nest.before && R.nest.man && R.nest.btn === '回報見聞-|辨傳聞-|問天候-|學藝-' && R.nest.tell === 2 && /第 \d+ 日.+第 \d+ 日.+第 \d+ 日/.test(R.nest.wx) && R.nest.yy, 'nest ' + JSON.stringify(R.nest));
 
   // 7. 〈鴉影〉：用了之後敵人的攻擊必定落空
   R.yy = await ev(() => {

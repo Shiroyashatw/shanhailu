@@ -32,7 +32,7 @@ const SHOT = '/tmp/v2cd'; fs.mkdirSync(SHOT, { recursive: true });
       obj(x, y, re) { ACT_AT = [x, y]; interactObj(x, y); if (!HEAD || HEAD.kind !== 'obj') return 'direct'; const o = HEAD.opts.find(o => re.test(o.label)); if (!o) return 'noopt'; headClose(); o.fn(); return o.label; },
       expire(v) { v.until = day() - 1; stirDawn(); },
       paths() {   // 南門內走到每一家店門口
-        const bad = []; for (const b of BLD) for (const [x, y, d] of b.doors) { if (d.inner) continue; if (!findPath(null, 83, 42, x, y + (y === b.y ? -1 : 1), 20000)) bad.push(b.id); }
+        const bad = []; for (const b of BLD) for (const [x, y, d] of b.doors) { if (d.inner || (b.map && b.map !== mapId())) continue; if (!findPath(null, 83, 42, x, y + (y === b.y ? -1 : 1), 20000)) bad.push(b.id); }
         if (!findPath(null, 83, 44, 83, 56, 20000)) bad.push('road'); return bad;
       },
       clean: () => !S.ents.some(e => e.sev && !e.dead) && ST_KS.length === 0

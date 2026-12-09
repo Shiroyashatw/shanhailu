@@ -2,7 +2,7 @@
 /* V2-P 露宿與營火：生火、添柴、營火物件（燒著 → 餘燼 → 灰，灰隔天天亮清掉）、火旁取暖、露宿、夜警。
  * 規則照舊版 js/game.js 的 lightInfo／lightFire、addWood、burnHours、campHours、sleepInfo、campSleep、campRisk、localBeast、tarpNeeded／pitchTarp 搬，
  * 數值讀 SHL_DATA.CAMP、CAMP_STR、WX.CAMP、WX.WET_WOOD、TIME.COLD.RELIEF.camp、TIME.CAMP_RISK。
- * 沒搬：風（第二版沒有）、雷陣雨與颶風澆熄、熱旱野火、紅霧妖、獸潮、調息與「鮮」的回復加成、會不會餓死凍死的預警。 */
+ * 風、颶風、熱旱野火的規則在 wx.js（V2-JB），這裡的天候段叫它。沒搬：雷陣雨與颶風澆熄、紅霧妖、獸潮、調息與「鮮」的回復加成、會不會餓死凍死的預警。 */
 Object.assign(O, { CAMPFIRE: 92, EMBERS: 93, ASHES: 94 });
 ODEF[O.CAMPFIRE] = { n: '營火', b: true, s: false, l: 0, t: '' };   // 光由 fireSync 動態加進 LIGHTS
 ODEF[O.EMBERS] = { n: '餘燼', b: false, s: false, l: 0, t: '' };
@@ -72,16 +72,17 @@ function pitchTarp() {
 }
 
 /* ---------- 生火、添柴 ---------- */
-const burnH = () => CP.BURN[wxHere()];   // shortcut: 舊版還乘風的倍率（大風 ×0.75、狂風 ×0.5），第二版沒有風
-// 舊版 lightInfo：柴 ×2（乾柴先用，不夠補濕柴）＋火折子 ×1；野營 10 以上沒火折子可鑽木（多 0.5 小時）；用到濕柴多 0.5 小時；大雨沒遮蔽生不起火
+const burnH = () => CP.BURN[wxHere()] * wxBurnMul();   // 風：大風 ×0.75、狂風 ×0.5，擋風處不算（wx.js）
+// 舊版 lightInfo：柴 ×2（乾柴先用，不夠補濕柴）＋火折子 ×1；野營 10 以上沒火折子可鑽木（多 0.5 小時）；用到濕柴多 0.5 小時；大雨沒遮蔽生不起火；
+// 大風以上多 0.5 小時、狂風沒遮蔽、颶風沒天然遮蔽生不起火（wx.js）
 function lightInfo() {
   const L = CP.LIGHT, dry = countItem('wood'), wet = countItem('wood_wet'), useTinder = countItem('tinder') >= L.tinder, drill = !useTinder && profLv('ying') >= L.drillLv;
   const lack = [];
   if (dry + wet < L.wood) lack.push(`柴 ${dry + wet}/${L.wood}`);
   if (!useTinder && !drill) lack.push('火折子');
   const useDry = Math.min(dry, L.wood), useWet = Math.min(wet, L.wood - useDry);
-  const block = wxHere() === 'downpour' && !(sheltered() || hasTarp()) ? SHL_DATA.WX_STR.noFireRain : '';
-  return { lack, block, useTinder, drill, useDry, useWet, hours: L.h + (drill ? L.drillH : 0) + (useWet ? WXD.WET_WOOD.LIGHT_H : 0) };
+  const block = wxFireBlock() || (wxHere() === 'downpour' && !(sheltered() || hasTarp()) ? SHL_DATA.WX_STR.noFireRain : '');
+  return { lack, block, useTinder, drill, useDry, useWet, hours: L.h + (drill ? L.drillH : 0) + (useWet ? WXD.WET_WOOD.LIGHT_H : 0) + wxLightH() };
 }
 // 火生在旁邊的空格：走得過去、沒人、不是路或橋、不在別人的地上；原本的餘燼與灰可以重新生
 function fireSpot() {
@@ -114,7 +115,7 @@ function campLight() {
   S.fires.push({ x: sp[0], y: sp[1], until: S.t + Math.round(h * 60) });
   gainProf('ying', 4);
   log((li.drill ? '鑽木取火，' : '') + (li.useWet ? '拿濕柴硬生，' : '') + '生起營火，能燒 ' + Math.round(h * 10) / 10 + ' 小時。', 'good');
-  fireSync(); UI.refresh(); return true;
+  fireSync(); wxWildfire(sp); UI.refresh(); return true;   // 熱旱的林地：6% 燒成野火（wx.js）
 }
 // 舊版 addWood：不花時間；先添乾柴再添濕柴（濕柴 ×0.75），每根照當下天候；一堆最多蓄到 12 小時
 function addWood(f, n) {
@@ -158,8 +159,8 @@ function campRisk(t) {
   const T = SHL_DATA.TIME, C = T.CAMP_RISK; let sum = 0, wx = 1;
   for (let m = 0; m < 480; m += 10) { sum += T.DARK[SHL_TIME.phaseOf(t + m)]; wx = Math.max(wx, T.WX_RISK[SHL_TIME.weatherHere(t + m)] || 1); }
   const a = areaAt(P.x, P.y), W = (a && SHL_DATA.WILDS[AREA_ID[a[0]]]) || {};
-  const harsh = (wxHere() === 'downpour' || wxHere() === 'blizzard') && !sheltered();
-  return Math.min(SHL_DATA.WORLD.RISK_CAP, (C.lo + (C.hi - C.lo) * sum / 48) * (W.risk === '低' ? 0.6 : 1) * (perk('ying', 25) ? 0.6 : 1) * wx * (harsh ? WXD.CAMP.HARSH_RISK : 1));
+  const harsh = (wxHere() === 'downpour' || wxHere() === 'blizzard') && !sheltered(), ty = wxCampRisk();   // 颶風來襲沒天然遮蔽 ×3，取代 ×1.5（wx.js）
+  return Math.min(SHL_DATA.WORLD.RISK_CAP, (C.lo + (C.hi - C.lo) * sum / 48) * (W.risk === '低' ? 0.6 : 1) * (perk('ying', 25) ? 0.6 : 1) * wx * (ty || (harsh ? WXD.CAMP.HARSH_RISK : 1)));
 }
 // 舊版 localBeast：這一帶當季有獸跡的野獸抽一種；沒有（廢礦、岔口、荒野）就是狼
 function localBeast() {
