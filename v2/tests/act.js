@@ -61,8 +61,8 @@ const SHOT = '/tmp/v2ua'; fs.mkdirSync(SHOT, { recursive: true });
   await p.hover('#onmap .hb[data-act="trade"]'); await shot('1b_head_shop');
   // 「下手」展開成第二排，數字鍵按的是第二排
   await p.click('#onmap .hb[data-act="crime"]');
-  out.sub = await ev(() => ({ rows: hmEl.querySelectorAll('.row').length, steal: !!hmEl.querySelector('[data-act="steal"]') }));
-  ok(out.sub.rows === 2 && out.sub.steal, '下手沒展開成第二排 ' + JSON.stringify(out.sub));
+  out.sub = await ev(() => ({ red: hmEl.classList.contains('red'), talk: !!hmEl.querySelector('[data-act="talk"]'), steal: !!hmEl.querySelector('[data-act="steal"]') }));
+  ok(out.sub.red && !out.sub.talk && out.sub.steal, '下手沒換成紅色那一圈 ' + JSON.stringify(out.sub));   // 互動輪盤（V2-RG）
   await shot('1c_head_crime');
   await key('Escape'); ok(await ev(() => HEAD && !HEAD.sub), 'Esc 沒先收起下手那一排');
   await key('Escape'); ok(await ev(() => !HEAD), 'Esc 沒收起頭上按鈕');
@@ -165,9 +165,9 @@ const SHOT = '/tmp/v2ua'; fs.mkdirSync(SHOT, { recursive: true });
     const e = T.e; let spot = null; for (let x = 3; x < MW - 3 && !spot; x++) if (passable(x, 1) && passable(x, 2) && !entAt(x, 1) && !entAt(x, 2)) spot = x;
     e.x = spot; e.y = 1; P.x = spot; P.y = 2; e.st = 'n'; interactPanel(e); return true;
   });
-  await p.waitForTimeout(150);
-  out.topView = await ev(() => { const r = hmEl.getBoundingClientRect(), [px, py, ts] = scrOf(P.x, P.y), a = app.getBoundingClientRect();
-    return { view: T.inView(), below: hmEl.classList.contains('below'), hitP: r.left < a.left + px + ts && a.left + px < r.right && r.top < a.top + py + ts && a.top + py < r.bottom }; });
+  await p.waitForTimeout(400);
+  out.topView = await ev(() => { const [px, py, ts] = scrOf(P.x, P.y), a = app.getBoundingClientRect();   // 輪盤圍著人：看每顆鈕與泡泡有沒有壓到主角
+    return { view: T.inView(), hitP: [...hmEl.querySelectorAll('.hb, .rgs')].some(el => { const r = el.getBoundingClientRect(); return r.left < a.left + px + ts && a.left + px < r.right && r.top < a.top + py + ts && a.top + py < r.bottom; }) }; });
   ok(out.topView.view && !out.topView.hitP, '畫面最上面的人，頭上按鈕跑出畫面或壓到主角 ' + JSON.stringify(out.topView));
   if (process.env.DD_SHOT) await p.screenshot({ path: '/tmp/v2dd/04_head_top.png' });
 

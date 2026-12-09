@@ -33,7 +33,7 @@ function whoHTML(e) {
   const aff = e.k === 'mon' ? '' : e.aff <= -20 ? '<span class="hearts"><span class="note bad">對你很反感</span></span>' : `<span class="hearts">${'♥'.repeat(hearts)}<i>${'♥'.repeat(5 - hearts)}</i></span>`;
   return `<div class="who"><img src="${portraitURL(e)}" alt=""><div><div class="nm">${esc(eName(e))}</div><div class="rl">${esc(rl)}${aff}</div></div></div>`;
 }
-/* ---------- 互動卡的左半邊（act.js headRender）：頭像、名字、職位與所屬、好感、在做什麼 ---------- */
+/* ---------- 輪盤泡泡的抬頭（act.js headRender）：名字・職位、五顆心；滑過出小卡：所屬、好感與等級、在做什麼・性情 ---------- */
 const BUY_W = { herb: '藥材', potion: '成藥', ore: '礦料', eq: '兵甲', beast: '皮毛', tag: '軍牌', relic: '骨物', crop: '作物' };
 const SHOP_W = { market: '雜貨', apoth: '藥', smith: '兵器', leather: '皮貨', inn: '酒菜' };
 // 買賣鈕的小字：賣什麼・收什麼
@@ -63,9 +63,11 @@ function favorRow(e) {
 function talkCardWho(e) {
   const tp = e.k === 'npc' && typeof temperOf === 'function' ? temperOf(e) : '', af = e.k === 'npc' ? affilOf(e) : '';
   let doing = ''; try { doing = doingOf(e); } catch (x) { /* 臨時加的人（行會差事、事件）沒有作息表：不寫在做什麼 */ }
-  const st = [doing, tp && (SHL_DATA.FOLK.TEMPER[tp] || tp)].filter(Boolean).join('・');
-  return `<div class="tc-who"><div class="pf"><img src="${portraitURL(e)}" alt=""></div><div class="nm">${esc(eName(e))}</div>`
-    + `<div class="rl">${esc(e.k === 'ani' ? '' : eRole(e))}${af ? `<b>${esc(af)}</b>` : ''}</div>${favorRow(e)}${st ? `<div class="st">${esc(st)}</div>` : ''}</div>`;
+  const st = [doing, tp && (SHL_DATA.FOLK.TEMPER[tp] || tp)].filter(Boolean).join('・'), fv = favorRow(e), rl = e.k === 'ani' ? '' : eRole(e);
+  const n = clamp(Math.floor((e.aff || 0) / 20), 0, 5), d = /<b class="(up|dn)">([^<]+)<\/b>/.exec(fv);   // 這次見面以來的變化（+1）也掛在抬頭上
+  const hearts = e.k === 'mon' ? '' : `<span class="hearts" aria-label="好感 ${Math.round(e.aff || 0)}">${'♥'.repeat(n)}<i>${'♥'.repeat(5 - n)}</i></span>${(e.aff || 0) <= -20 ? '<em class="bad">反感</em>' : ''}${d ? `<span class="fd ${d[1]}">${d[2]}</span>` : ''}`;
+  return `<div class="rgh" tabindex="0"><b>${esc(eName(e))}</b>${rl ? `<span>・${esc(rl)}</span>` : ''}${hearts}</div>`
+    + `<div class="rgc">${af ? `<div class="af">${esc(af)}</div>` : ''}${fv}${st ? `<div class="st">${esc(st)}</div>` : ''}</div>`;
 }
 // 開口第一句：固定角色抽舊版 greet、路人照 talkLine，再照灰窯鎮的好感換招呼或加稱呼（favor.js）；被通緝或名聲太差時照 talkLine
 function greetLine(e) {

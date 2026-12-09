@@ -34,7 +34,7 @@ addEventListener('keydown', (ev) => {
   if (PICKDIR) { ev.preventDefault(); PICKDIR = 0; if (KEYDIR[c]) bumpDir(KEYDIR[c]); return; }   // F 之後選方向（act.js）
   if (HEAD) {   // 頭上的按鈕、物件旁的小選單：數字鍵選、Esc 收（先收「下手」那一排）
     if (c === 'Escape') { ev.preventDefault(); headEsc(); return; }
-    if (/^(Digit|Numpad)[1-9]$/.test(c)) { ev.preventDefault(); if (!ev.repeat) headKey(+c.slice(-1) - 1); return; }
+    if (/^(Digit|Numpad)[0-9]$/.test(c)) { ev.preventDefault(); if (!ev.repeat) headKey((+c.slice(-1) + 9) % 10); return; }   // 第 10 顆是 0
   }
   const sk = /^(Digit|Numpad)[1-8]$/.test(c) ? +c.slice(-1) - 1 : c === 'KeyZ' ? 'z' : c === 'KeyX' ? 'x' : null;
   if (sk !== null) { ev.preventDefault(); if (!ev.repeat) skillPress(sk); return; }

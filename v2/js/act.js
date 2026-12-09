@@ -1,56 +1,50 @@
 'use strict';
-/* V2-UA 互動與回饋：人頭上的按鈕、物件旁的小選單、說明與對話泡泡、跑條、目擊的眼睛與反應記號、拿到東西的飄字、F 互動。
+/* V2-UA 互動與回饋：人身邊的互動輪盤（V2-RG）、物件旁的小選單、說明與對話泡泡、跑條、目擊的眼睛與反應記號、拿到東西的飄字、F 互動。
  * 規則都不在這裡：對人的選項照 panel_talk.js talkOpts、動作照原本的函式（gather.js、hand.js、game.js…），這裡只管怎麼進去、動手時怎麼演。 */
 
 document.head.insertAdjacentHTML('beforeend', `<style>
 #onmap { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
 #onmap > * { position: absolute; left: 0; top: 0; }
-/* 互動卡：畫面下方中央、技能列上面；左邊是人（頭像、名字、職位、好感、在做什麼），右邊是他說的話與動作格子，危險的動作另一排 */
-.tc { width: 640px; display: grid; grid-template-columns: 152px 1fr; pointer-events: auto; background: linear-gradient(180deg, rgba(29, 45, 55, .97), rgba(18, 28, 35, .97)); border: 2px solid #070b0e; box-shadow: inset 0 2px 0 #9a7432, inset 0 0 0 1px #4a6774, inset 0 0 0 3px #0e171d, 4px 4px 0 rgba(0, 0, 0, .45); }
-.tc-who { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 12px 10px 10px; text-align: center; background: rgba(8, 13, 17, .45); box-shadow: inset -1px 0 0 #2b414c; }
-.tc-who .pf { width: 70px; height: 70px; margin-bottom: 4px; padding: 3px; background: #0b1216; box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 2px #070b0e; }
-.tc-who .pf img { width: 64px; height: 64px; display: block; image-rendering: pixelated; }
-.tc-who .nm { font: 700 21px/1.2 var(--f-story); color: var(--paper); letter-spacing: .04em; }
-.tc-who .rl { font: 12px/1.45 var(--f-ui); color: var(--muted); }
-.tc-who .rl b { display: block; font-weight: 500; color: #c9b98f; }
-.tc-who .fv { display: flex; align-items: center; gap: 5px; margin-top: 4px; font: 12px/1.3 var(--f-ui); color: var(--paper); }
-.tc-who .fv .hearts { font-size: 12px; letter-spacing: 1px; color: #f06a78; } .tc-who .fv .hearts i { font-style: normal; color: #3a4a52; }
-.tc-who .fv .bad { color: var(--danger); }
-.tc-who .fv b { padding: 0 4px; font: 700 11px/16px var(--f-ui); color: #0d141a; background: var(--good); animation: fvd 1.2s ease-out; } .tc-who .fv b.dn { background: var(--danger); }
+/* 互動輪盤（V2-RG）：人留在原位；他的話是頭上的泡泡（抬頭一行名字・職位與五顆心，滑過看細節）；動作是一圈純圖示的圓鈕，從他左上繞過腳下排到右上，頭頂留給泡泡；
+   危險的固定在正下方；名字與小字平常藏著，滑過、Tab 聚焦或按住 Alt 才出現（標籤沿半徑往外放） */
+.rg { pointer-events: none; }
+.rg .hb { position: absolute; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; pointer-events: auto; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #2c3f49, #172630 70%); border: 2px solid #070b0e; box-shadow: inset 0 0 0 2px #b8955a, inset 0 0 0 3px #3a2e1a, 2px 3px 0 rgba(0, 0, 0, .45); transition: transform .08s, box-shadow .08s; }
+.rg .hb img { width: 32px; height: 32px; image-rendering: pixelated; pointer-events: none; }
+.rg .hb kbd { position: absolute; right: -3px; bottom: -3px; min-width: 13px; padding: 0 2px; font: 700 9.5px/13px var(--f-ui); text-align: center; color: #0d141a; background: #c9b98f; border-radius: 3px; box-shadow: 1px 1px 0 #070b0e; pointer-events: none; }
+.rg .hb .dup { position: absolute; left: -2px; top: -2px; width: 11px; height: 11px; border-radius: 50%; background: var(--dc); box-shadow: 0 0 0 1.5px #070b0e; pointer-events: none; }
+.rg .hb:hover:not(:disabled), .rg .hb:focus-visible, .rg .hb.on { transform: scale(1.12); box-shadow: inset 0 0 0 2px #ffe08a, inset 0 0 0 3px #3a2e1a, 0 0 0 2px rgba(255, 224, 138, .35), 2px 3px 0 rgba(0, 0, 0, .45); z-index: 2; }
+.rg .hb:active:not(:disabled) { transform: scale(1.04) translate(1px, 1px); }
+.rg .hb.danger, .rg .hb.crime, .rg.red .hb { background: radial-gradient(circle at 35% 30%, #5a2422, #2a1214 70%); box-shadow: inset 0 0 0 2px #d0503e, inset 0 0 0 3px #3a1210, 2px 3px 0 rgba(0, 0, 0, .45); }
+.rg .hb.danger:hover:not(:disabled), .rg .hb.crime:hover:not(:disabled), .rg.red .hb:hover:not(:disabled), .rg .hb.danger.on, .rg .hb.crime.on { box-shadow: inset 0 0 0 2px #ff8a78, inset 0 0 0 3px #3a1210, 0 0 0 2px rgba(255, 120, 100, .4), 2px 3px 0 rgba(0, 0, 0, .45); }
+.rg .hb:disabled { cursor: not-allowed; background: #151d22; box-shadow: inset 0 0 0 2px #4a5558, 2px 3px 0 rgba(0, 0, 0, .45); }
+.rg .hb:disabled img { opacity: .5; filter: grayscale(1); }
+.rg .hb:disabled::after { content: '✕'; position: absolute; right: -2px; top: -2px; width: 13px; height: 13px; font: 700 9px/13px var(--f-ui); text-align: center; color: #ff9a8c; background: #2a1a1a; border-radius: 50%; box-shadow: 0 0 0 1.5px #070b0e; }
+.rg .hb:disabled kbd { background: #5a6568; }
+.rg .hb .lb { position: absolute; left: calc(22px + var(--c) * 30px); top: calc(22px + var(--s) * 30px); transform: translate(calc(-50% + var(--c) * 50%), calc(-50% + var(--s) * 50%)); display: none; width: max-content; max-width: 220px; padding: 3px 8px 4px; text-align: left; pointer-events: none; background: rgba(10, 16, 20, .95); border: 1px solid #070b0e; box-shadow: inset 0 0 0 1px #4a6774, 2px 2px 0 rgba(0, 0, 0, .4); z-index: 3; }
+.rg .hb .lb b { display: block; font: 700 14px/1.3 var(--f-story); color: var(--paper); white-space: nowrap; }
+.rg .hb .lb small { display: block; font: 11px/1.35 var(--f-ui); color: var(--muted); }
+.rg .hb.danger .lb b, .rg .hb.crime .lb b, .rg.red .hb .lb b { color: #ff9a8c; }
+.rg .hb:disabled .lb b { color: #8d9b9e; } .rg .hb:disabled .lb small { color: #e0a080; }
+.rg .hb:hover .lb, .rg .hb:focus-visible .lb, .rg .hb.on .lb { display: block; }
+.rg.alt .hb .lb { display: block; padding: 1px 6px 2px; } .rg.alt .hb .lb small { display: none; }
+.rg.alt .hb:hover .lb small, .rg.alt .hb:focus-visible .lb small { display: block; }
+.rg.pop .hb { animation: rgPop .12s ease-out backwards; animation-delay: calc(min(var(--i), 8) * 12ms); }
+@keyframes rgPop { from { transform: translate(calc(var(--x) * -1px), calc(var(--y) * -1px)) scale(.3); opacity: 0; } }
+/* 頭上的泡泡：抬頭一行（名字・職位・五顆心），下面是他說的話；尾巴指著他 */
+.rg .rgs { position: absolute; width: max-content; max-width: 300px; min-width: 120px; padding: 4px 12px 7px; pointer-events: auto; }
+.rg .rgs::after { left: var(--tx, 50%); bottom: calc(-1 * var(--tl, 7px)); border-top-width: var(--tl, 7px); }
+.rgh { display: flex; align-items: center; margin-bottom: 2px; padding-bottom: 3px; font: 12px/1.4 var(--f-ui); color: var(--muted); border-bottom: 1px solid #2b414c; cursor: help; text-shadow: none; white-space: nowrap; }
+.rgh b { font: 700 13px/1.3 var(--f-story); color: #e8d7a8; }
+.rgh .hearts { margin-left: auto; padding-left: 10px; font-size: 11px; letter-spacing: 1px; color: #f06a78; } .rgh .hearts i { font-style: normal; color: #3a4a52; } .rgh .bad { margin-left: 4px; font-style: normal; color: var(--danger); }
+.rgh .fd { margin-left: 4px; padding: 0 4px; font: 700 10.5px/15px var(--f-ui); color: #0d141a; background: var(--good); animation: fvd 1.2s ease-out; } .rgh .fd.dn { background: var(--danger); }
 @keyframes fvd { from { transform: translateY(-6px); opacity: 0; } 30% { transform: none; opacity: 1; } }
-.tc-who .fv2 { font: 11.5px/1.3 var(--f-ui); color: var(--muted); }
-.tc-who .st { margin-top: 4px; padding-top: 6px; width: 100%; border-top: 1px dashed #2f4651; font: 12px/1.45 var(--f-ui); color: #b9c9c4; }
-.tc-main { display: grid; align-content: start; gap: 7px; padding: 10px 14px 6px; min-width: 0; }
-.tc .bub { position: static; width: auto; max-width: none; padding: 2px 2px 8px; font: 17px/1.55 var(--f-story); color: var(--paper); background: none; box-shadow: none; border-bottom: 1px solid #2b414c; border-radius: 0; }
-.tc .bub::after { display: none; }
-.tc .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.tc .row:empty { display: none; }
-.tc.c4 .row.g { grid-template-columns: repeat(4, 1fr); } .tc.c4 .row.g .hb img { width: 20px; height: 20px; }
-.tc.sub .row.g { display: none; }
-.tc .row.sub { padding: 8px; background: rgba(8, 13, 17, .5); box-shadow: inset 0 0 0 1px #3a5561; }
-.tc .row.sub.red { box-shadow: inset 0 0 0 1px #7a3a36; background: rgba(40, 14, 14, .45); }
-.tc .cap { grid-column: 1 / -1; font: 700 11.5px/1 var(--f-ui); letter-spacing: .12em; color: var(--muted); }
-.tc .row.sub.red .cap, .tc .dz .cap { color: #e0897e; }
-.tc .dz { display: flex; align-items: center; gap: 6px; padding-top: 7px; border-top: 1px solid #3a2a2c; }
-.tc .dz .cap { flex: none; width: auto; margin-right: 4px; }
-.hb { position: relative; display: flex; align-items: center; gap: 8px; min-width: 0; height: 42px; padding: 0 8px 0 7px; text-align: left; background: #1a2a33; border: 2px solid #070b0e; box-shadow: inset 0 0 0 1px #33505c, 2px 2px 0 rgba(0, 0, 0, .4); transition: background .08s; }
-.hb img { flex: none; width: 24px; height: 24px; image-rendering: pixelated; }
-.hb span { display: grid; min-width: 0; }
-.hb span b { font: 700 15px/1.25 var(--f-story); color: var(--paper); white-space: nowrap; }
-.hb small { font: 11px/1.35 var(--f-ui); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hb kbd { position: absolute; left: -5px; top: -7px; min-width: 16px; padding: 0 3px; font: 700 10.5px/15px var(--f-ui); text-align: center; color: var(--ink); background: #8fa5a0; box-shadow: 1px 1px 0 #070b0e; }
-.hb:hover:not(:disabled), .hb.on { background: #243844; box-shadow: inset 0 0 0 1px var(--accent), 2px 2px 0 rgba(0, 0, 0, .4); }
-.hb:hover:not(:disabled) kbd, .hb.on kbd { background: var(--accent); }
-.hb:active:not(:disabled) { transform: translate(1px, 1px); }
-.hb.on { background: #3a2547; }
-.hb.crime span b { color: var(--crime); } .hb.danger span b { color: #ffb3a8; }
-.tc .dz .hb, .tc .row.sub.red .hb { background: #2a1a1c; box-shadow: inset 0 0 0 1px #6a3430, 2px 2px 0 rgba(0, 0, 0, .4); }
-.tc .dz .hb span b, .tc .row.sub.red .hb span b { color: #ff9a8c; }
-.tc .dz .hb:hover:not(:disabled), .tc .row.sub.red .hb:hover:not(:disabled), .tc .dz .hb.on { background: #3e1f1f; box-shadow: inset 0 0 0 1px var(--danger), 2px 2px 0 rgba(0, 0, 0, .4); }
-.tc .dz .hb { height: 38px; } .tc .dz .hb small { display: none; } .tc .dz .hb.on small, .tc .dz .hb:hover small { display: block; }
-.hb:disabled { cursor: not-allowed; background: #151f25; } .hb:disabled img { opacity: .35; filter: grayscale(1); } .hb:disabled span b { color: #6d7d80; } .hb:disabled small { color: #b08a6a; } .hb:disabled kbd { background: #4a5558; }
-.tc .tl { min-height: 17px; font: 11.5px/1.5 var(--f-ui); color: #7f948f; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tc .tl:empty::before { content: attr(data-k); }
+.rgt { white-space: pre-line; }
+.rgc { position: absolute; left: 0; bottom: calc(100% + 6px); display: none; width: 230px; padding: 8px 10px; font: 12px/1.5 var(--f-ui); color: #b9c9c4; text-shadow: none; white-space: normal; background: rgba(10, 16, 20, .97); border: 1px solid #070b0e; box-shadow: inset 0 0 0 1px #4a6774, 3px 3px 0 rgba(0, 0, 0, .4); z-index: 4; }
+.rgs.dn .rgc { bottom: auto; top: calc(100% + 6px); }
+.rg .rgs.dn::after { bottom: auto; top: calc(-1 * var(--tl, 7px)); border-top-width: 0; border-bottom-width: var(--tl, 7px); }
+.rgh:hover + .rgc, .rgh:focus + .rgc { display: grid; gap: 3px; }
+.rgc .af { color: #c9b98f; } .rgc .fv { display: flex; gap: 6px; align-items: center; color: var(--paper); } .rgc .fv .hearts { color: #f06a78; } .rgc .fv .hearts i { font-style: normal; color: #3a4a52; }
+.rgc .fv .bad { color: var(--danger); } .rgc .fv b { display: none; } .rgc .fv2 { color: var(--muted); } .rgc .st { padding-top: 4px; border-top: 1px dashed #2f4651; }
 .om { display: grid; gap: 4px; width: max-content; min-width: 180px; max-width: 270px; padding: 9px 9px 8px; pointer-events: auto; background: linear-gradient(180deg, rgba(29, 45, 55, .97), rgba(18, 28, 35, .97)); border: 2px solid #070b0e; box-shadow: inset 0 0 0 1px #4a6774, 3px 3px 0 rgba(0, 0, 0, .45); }
 .om h3 { margin: 0 0 2px; padding-bottom: 5px; font: 700 16px/1.3 var(--f-story); color: var(--accent); border-bottom: 1px solid #2b414c; }
 .om p { margin: 0 0 3px; font: 12px/1.5 var(--f-ui); color: var(--muted); white-space: pre-line; }
@@ -63,7 +57,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .bub.chat { max-width: 220px; font-size: 14px; color: #e6dcc4; background: rgba(12, 19, 24, .86); animation: bubIn .18s ease-out; }
 .bub.chat::after { border-top-color: rgba(12, 19, 24, .86); } .bub.chat.dn::after { border-top-color: transparent; border-bottom-color: rgba(12, 19, 24, .86); }
 @keyframes bubIn { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .hb { transition: none; } .bub.chat, .tc-who .fv b { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .rg .hb { transition: none; } .rg.pop .hb, .bub.chat, .rgh .fd { animation: none; } }
 </style>`);
 const onmap = document.createElement('div'); onmap.id = 'onmap'; app.insertBefore(onmap, modal);
 const hmEl = document.createElement('div'); onmap.appendChild(hmEl);
@@ -89,57 +83,83 @@ const HB = {
   alms: ['bread', '施捨'], song: ['ui_explore', '點歌'], law: ['dogtag', '鎮衙'], gift: ['parcel', '送禮'], pet: ['meat', '撫摸'], wake: ['ui_fat', '叫醒'],
   crime: ['o_dagger', '下手'], steal: ['bag', '扒竊'], threat: ['w_axe', '威嚇'], attack: ['a_attack', '動手'], drug: ['cf_jiu_mi', '下藥'], back: ['a_retreat', '收手'],
   tea: ['tea', '喝茶'], nap: ['bedroll', '小睡'], lodge: ['bedroll', '借宿'], tide: ['ui_rumor', '獸潮'], coach: ['n_station', '乘車'],   // 驛站茶攤、關樓、乘黃車（map_guandao.js）
-  search: ['bag', '搜身'], knock: ['w_hammer', '打昏'], kill: ['t_execute', '殺'], walk: ['a_retreat', '走開']
+  search: ['bag', '搜身'], knock: ['w_hammer', '打昏'], kill: ['t_execute', '殺'], walk: ['a_retreat', '走開'], ring_back: ['a_retreat', '返回']
 };
 const untag = (s) => String(s || '').replace(/<[^>]+>/g, '');
 function headOpen(def) {
   def.px = P.x; def.py = P.y; def.sub = def.sub || 0; HEAD = def; PICKDIR = 0; stopHold(); tipEl.style.display = 'none'; headRender();
 }
-function headClose() { HEAD = null; hmEl.innerHTML = ''; hmEl.className = ''; $('log').style.width = ''; }
+function headClose() { HEAD = null; hmEl.innerHTML = ''; hmEl.className = ''; hmEl.style.width = hmEl.style.height = ''; }
 function headRows() { return HEAD.kind === 'obj' ? [HEAD.opts] : HEAD.rows(); }
 function headRender() {
   if (!HEAD) return headClose();
   if (HEAD.kind === 'obj') {
-    hmEl.className = 'om';
+    hmEl.className = 'om'; hmEl.style.width = hmEl.style.height = '';
     hmEl.innerHTML = `<h3>${esc(HEAD.title)}</h3>${HEAD.text ? `<p>${esc(HEAD.text)}</p>` : ''}`
       + HEAD.opts.map((o, i) => `<button class="opt${o.cls ? ' ' + o.cls : ''}" type="button" data-act="c" data-arg="${i}"${o.dis ? ' disabled' : ''}><kbd>${i + 1}</kbd><span>${esc(o.label)}</span></button>`).join('');
     return;
   }
-  const e = HEAD.e, rows = headRows(), act = headActive(rows), sub = rows.length > 1, red = HEAD.sub === 1 || HEAD.sub === 2;
-  const btn = (o) => hbHTML(o, act.indexOf(o), e), main = rows[0].filter(o => !isDanger(o)), dz = rows[0].filter(isDanger);
-  hmEl.className = 'tc' + (sub ? ' sub' : '') + (main.length > 9 ? ' c4' : '');
-  hmEl.innerHTML = talkCardWho(e) + `<div class="tc-main"><div class="bub npc">${esc(HEAD.line || '……')}</div>`
-    + `<div class="row g">${main.map(btn).join('')}</div>`
-    + (dz.length ? `<div class="dz"><span class="cap">動手</span>${dz.map(btn).join('')}</div>` : '')
-    + rows.slice(1).map(r => `<div class="row sub${red ? ' red' : ''}"><span class="cap">${HEAD.sub === 3 ? '人情' : red ? '下手——被人看見就是犯罪' : '再選一樣'}</span>${r.map(btn).join('')}</div>`).join('')
-    + `<div class="tl" data-k="1–${Math.min(9, act.length)} 選・Esc ${sub ? '收回' : '離開'}・走開就結束"></div></div>`;
+  // 輪盤：數字照 headActive；展開的那一圈（下手、人情…）的「返回」放正下方，一般那一圈正下方放危險的
+  const e = HEAD.e, rows = headRows(), act = headActive(rows), sub = rows.length > 1, ts = scrOf(0, 0)[2];
+  let list = act.slice(), anch = sub ? list.filter(o => o.act === 'back') : list.filter(isDanger);
+  if (sub && !anch.length) { anch = [{ act: 'ring_back', label: '返回', extra: '回上一圈・Esc' }]; list = list.concat(anch); }
+  const lay = ringLay(list.filter(o => !anch.includes(o)), anch, ts, HEAD.e);
+  const seen = {}, ring = sub ? HEAD.sub || 1 : 0, now = performance.now(); if (HEAD._ring !== ring) { HEAD._ring = ring; HEAD._popT = now; } HEAD._ts = ts;
+  const pop = now - HEAD._popT < 150;   // 剛打開或換了一圈：圓鈕從他身上彈出去（期間重畫也照演）
+  hmEl.className = 'rg' + (HEAD.sub === 1 || HEAD.sub === 2 ? ' red' : '') + (pop ? ' pop' : '');
+  HEAD._lay = lay; HEAD._pos = list.map(o => lay.items.find(p => p.o === o));
+  hmEl.innerHTML = `<div class="bub npc rgs">${talkCardWho(e)}<div class="rgt">${esc(HEAD.line || '……')}</div></div>`
+    + list.map((o, k) => { const ic = hbIcon(o), n = seen[ic] = (seen[ic] || 0) + 1; return hbHTML(o, act.indexOf(o), e, HEAD._pos[k], k, n > 1 ? n : 0); }).join('');   // DOM 照數字的順序（Tab 也照這個走）
 }
-// 動手的事（下手、動武、劫道…）跟一般的分開，放最後一排、紅色
+// 一圈的位置（相對他的中心，CSS px）：弧 220°（左上 → 腳下 → 右上），頭頂留給泡泡；鈕距 50px。半徑至少讓站在旁邊（或隔著櫃台）的玩家落在圈內；
+// 排不下就把半徑放大（最多 +50px，約 11 顆），再多的排第二圈（半徑 +54）
+const RG_SPAN = 220 * Math.PI / 180, RG_STEP = 50, RG_GAP = .6;
+function ringLay(norm, anch, ts, e) {
+  const d = e ? Math.max(Math.abs(e.x - P.x), Math.abs(e.y - P.y), 1) : 1, r0 = Math.max(84, (d + .5) * ts + 24), rMax = r0 + 50;
+  // 正下方是危險的那幾顆（沒有就是空的），左右各排一半；half：較長那一側從正下方量起有幾個鈕距
+  const half = (nL, nR) => (anch.length ? Math.max(nL, nR) + (anch.length - 1) / 2 + (Math.max(nL, nR) ? RG_GAP : 0) : (nL + nR - 1) / 2);
+  let inner = norm.slice(), outer = [];
+  while (inner.length && half(Math.ceil(inner.length / 2), inner.length >> 1) * RG_STEP > rMax * RG_SPAN / 2) outer.unshift(inner.pop());
+  const L = inner.slice(0, Math.ceil(inner.length / 2)), R = inner.slice(L.length), items = [];
+  const r1 = Math.max(r0, half(L.length, R.length) * RG_STEP / (RG_SPAN / 2));
+  const put = (o, u, r) => { const a = Math.PI / 2 + u * RG_STEP / r, c = Math.cos(a), s = Math.sin(a); items.push({ o, x: Math.round(r * c), y: Math.round(r * s), c: +c.toFixed(3), s: +s.toFixed(3) }); };   // u：從正下方往左（正）或往右（負）幾個鈕距
+  const side = (anch.length - 1) / 2 + RG_GAP + 1;
+  if (!anch.length) inner.forEach((o, i) => put(o, (inner.length - 1) / 2 - i, r1));   // 沒有危險的：整排置中
+  else { L.forEach((o, i) => put(o, side + (L.length - 1 - i), r1)); anch.forEach((o, i) => put(o, (anch.length - 1) / 2 - i, r1)); R.forEach((o, i) => put(o, -(side + i), r1)); }
+  outer.forEach((o, i) => put(o, (outer.length - 1) / 2 - i, r1 + 54));
+  const xs = items.map(p => p.x), ys = items.map(p => p.y), x0 = Math.min(...xs) - 22, y0 = Math.min(...ys) - 22;
+  return { items, r: r1, x0, y0, w: Math.max(...xs) + 22 - x0, h: Math.max(...ys) + 22 - y0 };
+}
+// 動手的事（下手、動武、劫道…）跟一般的分開，放正下方、紅色
 const DANGER_ACTS = ['crime', 'attack', 'toll', 'kill', 'knock'];
 const isDanger = (o) => DANGER_ACTS.includes(o.act) || /danger/.test(o.cls || '');
-// 數字鍵對到哪幾顆：物件是選單；人是展開的那一排（下手、人情…），沒展開就是一般的在前、動手的在後
+// 數字鍵對到哪幾顆：物件是選單；人是展開的那一圈（下手、人情…），沒展開就是一般的在前、動手的在後
 function headActive(r) { r = r || headRows(); return HEAD.kind === 'obj' || r.length > 1 ? r[r.length - 1] : r[0].filter(o => !isDanger(o)).concat(r[0].filter(isDanger)); }
 // 沒寫說明的動作補一句
-const HB_DESC = { talk: () => '閒聊幾句', gift: (e) => `現在好感 ${Math.round(e.aff || 0)}`, pet: (e) => `現在好感 ${Math.round(e.aff || 0)}`, back: () => '收起這一排', wake: () => '他睡得正熟' };
-function hbHTML(o, i, e) {
-  const [ic, w] = HB[o.act] || ['ui_talk', o.label], lb = untag(o.label), name = lb.length <= 2 ? lb : untag(w);
+const HB_DESC = { talk: () => '閒聊幾句', gift: (e) => `現在好感 ${Math.round(e.aff || 0)}`, pet: (e) => `現在好感 ${Math.round(e.aff || 0)}`, back: () => '回上一圈', wake: () => '他睡得正熟' };
+const hbIcon = (o) => (HB[o.act] || ['ui_talk'])[0];
+// 一顆圓鈕：圖示、角落的數字；名字與小字（extra、做不了的原因）收在 .lb 裡，滑過、聚焦、按住 Alt 才看得到。dup：同一圈第幾次用到這張圖（角上一個色點分開）
+const RG_DUP = ['', '', '#5fb0e0', '#9ad06a', '#e0a050'];
+function hbHTML(o, i, e, p, k, dup) {
+  const [, w] = HB[o.act] || ['ui_talk', o.label], lb = untag(o.label), name = lb.length <= 2 ? lb : untag(w);
   let ds = untag(o.extra) || (HB_DESC[o.act] ? HB_DESC[o.act](e) : '');
   if (!lb.includes(name) || /？/.test(lb)) ds = lb + (ds ? '・' + ds : '');   // 「住一晚」補在說明前面；「打聽傳聞」已經有「傳聞」就不重複
   const on = (o.act === 'crime' && (HEAD.sub === 1 || HEAD.sub === 2)) || (o.act === 'ties' && HEAD.sub === 3) || (o.act === 'attack' && HEAD.atk);
-  return `<button class="hb ${o.cls || ''}${on ? ' on' : ''}" type="button" data-act="${o.act}"${o.arg !== undefined ? ` data-arg="${o.arg}"` : ''} data-tip="${esc(ds.startsWith(lb) ? ds : lb + (ds ? '・' + ds : ''))}"${o.dis ? ' disabled' : ''}>`
-    + `${i >= 0 && i < 9 ? `<kbd>${i + 1}</kbd>` : ''}<img src="${icoURL(ic)}" alt=""><span><b>${esc(name)}</b>${ds ? `<small>${esc(ds)}</small>` : ''}</span></button>`;
+  const L = HEAD._lay, ox = p.x - L.x0, oy = p.y - L.y0;
+  return `<button class="hb ${o.cls || ''}${on ? ' on' : ''}" type="button" data-act="${o.act}"${o.arg !== undefined ? ` data-arg="${o.arg}"` : ''} data-tip="${esc(ds.startsWith(lb) ? ds : lb + (ds ? '・' + ds : ''))}"`
+    + ` aria-label="${esc(name + (ds ? '・' + ds : ''))}" style="left:${ox - 22}px;top:${oy - 22}px;--c:${p.c};--s:${p.s};--x:${p.x};--y:${p.y};--i:${k}"${o.dis ? ' disabled' : ''}>`
+    + `<img src="${icoURL(hbIcon(o))}" alt="">${dup ? `<i class="dup" style="--dc:${RG_DUP[Math.min(dup, 4)]}"></i>` : ''}${i >= 0 && i < 10 ? `<kbd>${(i + 1) % 10}</kbd>` : ''}`
+    + `<span class="lb"><b>${esc(name)}</b>${ds ? `<small>${esc(ds)}</small>` : ''}</span></button>`;
 }
 // 按下一顆：照原本面板的 on 處理；之後人走開或不能再互動就收起來
 function headDo(act, arg) {
   const h0 = HEAD; if (!h0) return;
   if (h0.kind === 'obj') { const o = h0.opts[+arg]; if (!o || o.dis) return; headClose(); if (o.fn) o.fn(); return; }
-  const f = h0.on[act]; if (f) f.call(h0, arg);
+  const f = h0.on[act]; if (f) f.call(h0, arg); else if (act === 'ring_back') { h0.sub = 0; h0.atk = 0; }
   if (HEAD === h0) { if (!validEnt(h0.e)) headClose(); else headRender(); }
 }
 hmEl.addEventListener('click', (ev) => { const b = ev.target.closest('[data-act]'); if (!b || b.disabled) return; b.blur(); headDo(b.dataset.act, b.dataset.arg); });
-hmEl.addEventListener('mouseover', (ev) => { const b = ev.target.closest('.hb'), tl = hmEl.querySelector('.tl'); if (tl) tl.textContent = b ? b.dataset.tip : ''; });   // 卡最下一行：滑過的那顆的完整說明
-hmEl.addEventListener('mouseleave', () => { const tl = hmEl.querySelector('.tl'); if (tl) tl.textContent = ''; });
-// 數字鍵：照 headActive 的順序（卡上 kbd 的數字），物件是選單的第幾項
+// 數字鍵：照 headActive 的順序（鈕上的數字，第 10 顆是 0），物件是選單的第幾項
 function headKey(n) {
   const o = headActive()[n]; if (!o || o.dis) return;
   headDo(HEAD.kind === 'obj' ? 'c' : o.act, HEAD.kind === 'obj' ? n : o.arg);
@@ -272,16 +292,11 @@ function actPost(now) {
     if (HEAD.kind === 'obj') {   // 物件旁邊：右邊，玩家站右邊或放不下就左邊
       const right = !(P.x > at[0]) && sx + ts + 6 + w < W - 8;
       hmEl.style.transform = `translate(${Math.round(fit(right ? sx + ts + 6 : sx - w - 6, w, W))}px,${Math.round(fit(sy + ts / 2 - h / 2, h, H))}px)`;
-    } else {   // 互動卡：畫面下方中央、技能列上面（不蓋住地圖中央的人）
-      const sk = $('skills'), top = sk && sk.offsetHeight ? sk.offsetTop : H - 60, bar = $('bar'), x = Math.max(8, Math.min((W - w) / 2, (bar ? bar.offsetLeft : W) - w - 10));
-      const [, ey, ets] = placeAt(at, now), [, py, pts] = placeAt(P, now), low = Math.max(ey + ets, py + pts) + 8 > top - h - 10;   // 人站得太低會被卡蓋住：卡改放畫面上方
-      hmEl.style.transform = `translate(${Math.round(x)}px,${Math.round(low ? 12 : Math.max(8, top - h - 10))}px)`;
-      $('log').style.width = Math.round(Math.max(220, x - 22)) + 'px';   // 訊息列讓出卡的位置（headClose 還原）
-    }
+    } else ringPlace(at, now, W, H);
   }
   const placed = SAY_RECTS = [];   // 相鄰兩人的泡泡會疊在一起：撞到先放的就往上墊高（render.js 的飄字也拿這份去避開）
   for (const s of SAYS.slice()) {
-    if (now > s.until || (s.info && (s.px !== P.x || s.py !== P.y)) || (s.at.k && s.at.dead)) { sayDrop(s); continue; }
+    if (now > s.until || (s.info && (s.px !== P.x || s.py !== P.y)) || (s.at.k && s.at.dead) || (HEAD && HEAD.e === s.at)) { sayDrop(s); continue; }   // 正在跟他說話：他的話在輪盤的泡泡裡
     const [sx, sy, ts] = placeAt(s.at, now), w = s.el.offsetWidth, h = s.el.offsetHeight, hit = (x, y) => placed.find(r => x < r[0] + r[2] && r[0] < x + w && y < r[1] + r[3] && r[1] < y + h);
     let x = Math.round(fit(sx + ts / 2 - w / 2, w, W)), y = sy - ts * .35 - h - 6; if (y < 8) y = sy + ts + 6;
     const r0 = hit(x, y);   // 撞到先放的：先往說話的人那一側挪開（看得出是誰說的），挪不開才往上墊高
@@ -298,6 +313,33 @@ function actPost(now) {
     ringDraw(cx, cy, r, t, ACT.crime ? '#c79bff' : '#f2b441', ACT.label);
   }
   gainFloats();
+}
+// 輪盤擺在他身上：泡泡在頭上（高過上排的鈕，玩家站在他上面就再高過玩家；頂到畫面上緣改放到圈下面）；整組放不下就平移進畫面、不壓技能列與右下的動作鈕
+function ringPlace(e, now, W, H) {
+  const [sx, sy, ts] = placeAt(e, now); if (HEAD._ts !== ts) headRender();
+  const L = HEAD._lay, bub = hmEl.querySelector('.rgs'), bw = bub.offsetWidth, bh = bub.offsetHeight, [px, py] = placeAt(P, now);
+  const prx = px - sx - ts / 2, pry = py - sy - ts / 2;   // 玩家那一格的中心（相對他）
+  let bot = -ts / 2 - 6;
+  for (const p of L.items) if (Math.abs(p.x) < bw / 2 + 22) bot = Math.min(bot, p.y - 26);
+  if (pry < 0 && Math.abs(prx) < bw / 2 + ts / 2) bot = Math.min(bot, pry - ts / 2 - 6);
+  let by = bot - bh, dn = false;
+  if (sy + ts / 2 + by < 8) { by = L.y0 + L.h + 6; dn = true; }
+  const bx = -Math.round(bw / 2), gx0 = Math.min(L.x0, bx), gx1 = Math.max(L.x0 + L.w, bx + bw), gy0 = Math.min(L.y0, by), gy1 = Math.max(L.y0 + L.h, by + bh);
+  let cx = sx + ts / 2, cy = sy + ts / 2;
+  cx = clamp(cx, 8 - gx0, W - 8 - gx1);
+  let lim = H - 8; const a = app.getBoundingClientRect();
+  for (const id of ['skills', 'bar']) { const el = $(id); if (!el || !el.offsetHeight) continue; const r = el.getBoundingClientRect(); if (cx + gx0 < r.right - a.left && r.left - a.left < cx + gx1) lim = Math.min(lim, r.top - a.top - 6); }
+  cy = Math.max(8 - gy0, Math.min(cy, lim - gy1));
+  hmEl.style.width = L.w + 'px'; hmEl.style.height = L.h + 'px';
+  hmEl.style.transform = `translate(${Math.round(cx + L.x0)}px,${Math.round(cy + L.y0)}px)`;
+  bub.classList.toggle('dn', dn); bub.style.left = (bx - L.x0) + 'px'; bub.style.top = Math.round(by - L.y0) + 'px';
+  const hx = sx + ts / 2 - cx, gap = dn ? by - (sy + ts - cy) : (sy - cy) - (by + bh);
+  bub.style.setProperty('--tx', Math.round(clamp(hx - bx, 12, bw - 12)) + 'px'); bub.style.setProperty('--tl', Math.round(clamp(gap - 2, 7, 44)) + 'px');
+  for (const b of hmEl.querySelectorAll('.hb')) {   // 貼著畫面左右邊的鈕：標籤改放內側，不出畫面
+    const p = HEAD._pos[+b.style.getPropertyValue('--i')], x = cx + p.x, flip = (p.c < -.2 && x - 160 < 0) || (p.c > .2 && x + 160 > W);
+    b.style.setProperty('--c', flip ? -p.c : p.c);
+  }
+  hmEl.classList.toggle('alt', (typeof SEE_ALL !== 'undefined' && SEE_ALL) || !!(S && S.tut));   // 按住 Alt：每顆的名字都出來（跟名牌同一個習慣，see.js）；新手村教學期間一直出，先認圖示
 }
 // 一圈慢慢填滿的光環：底色圓盤、灰軌、彩色的弧，右邊寫字。bg：底盤的不透明度（敵人頭上的淡一點，看得到裡面的意圖記號；mist.js）
 function ringDraw(cx, cy, r, t, col, label, bg) {

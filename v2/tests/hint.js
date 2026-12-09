@@ -47,7 +47,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     out.bar = $('hintbar').textContent; ok(!$('hintbar').hidden && out.bar.includes('G 撿起：乾餅') && out.bar.includes('面前：委託榜（看委託）'), '提示列不對：' + out.bar);
     ok(getComputedStyle($('hintbar')).pointerEvents === 'none', '提示列會擋滑鼠');
     openPanel({ render: () => ({ title: 'x', body: 'y' }) }); hintBar(); ok($('hintbar').hidden, '面板開著時提示列還在'); closePanel();
-    S.gitems.pop(); P.x = 30; P.y = 60; while (!passable(P.x, P.y) || DIRS.some(([dx, dy]) => OB[K(P.x + dx, P.y + dy)] || entAt(P.x + dx, P.y + dy))) P.x++;
+    S.gitems.pop(); P.x = 30; P.y = 60; while (!passable(P.x, P.y) || DIRS.some(([dx, dy]) => OB[K(P.x + dx, P.y + dy)] || entAt(P.x + dx, P.y + dy) || !passable(P.x + dx, P.y + dy))) P.x++;   // 四周都是陸地（水邊可能有魚影）
     hintBar(); ok($('hintbar').hidden, '空地上提示列應該不出現：' + $('hintbar').textContent);
 
     // 4. 說明面板兩層：七個大類都在、每頁第一行寫這是什麼去哪裡做；方向鍵換頁；歡迎只有一頁和「開始冒險」（頁名不寫死，別項加頁不用改這裡）
