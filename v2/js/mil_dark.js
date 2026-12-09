@@ -40,7 +40,7 @@ for (const id of KA_CAMP) if (DEF[id] && !SEAT[id]) seatAdd(DEF[id], 'duyin');
 }; }
 
 /* ---------- 每個軍日（mil.js milNewDay 叫）：調防、討伐單過期 ---------- */
-const KA_POSTS = { tide: ['guandao', 44, 44, '渡陰關關前'], redmist: ['nanhuang', 68, 35, '南荒撿骨師營地'], typhoon: ['wild', 86, 58, '野徑岔口'], bandit: ['guandao', 80, 46, '官道驛站'] };
+const KA_POSTS = { tide: ['guandao', 44, 44, '渡陰關關前'], redmist: ['nanhuang', 68, 35, '南荒撿骨師營地'], typhoon: ['wild', 86, 58, '野徑岔口'], bandit: ['guandao', 84, 46, '官道驛站'] };
 const KA_POST_WHY = { tide: '獸潮將至', redmist: '紅霧來襲', typhoon: '颶風過後', bandit: '匪勢猖獗' };
 const kaPostOn = () => { const X = S && S.mil; return !!(X && X.post && milIn() && X.post.until >= mDay()); };
 const kaPostAt = () => KA_POSTS[S.mil.post.why];
