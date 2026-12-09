@@ -181,7 +181,7 @@ function rlSync() {
   for (let i = S.ents.length - 1; i >= 0; i--) {
     const e = S.ents[i], d = DEF[e.def]; if (!d || !d.rl) continue;
     let keep = !e.rlGone;
-    if (keep && d.rl === 'p') { const r = rlRecOf(e); keep = !!r && (m === 'guandao' ? ['camp', 'lured', 'warned', 'free'].includes(r.at) || (r.at === 'taken' && mv && o.cap.includes(r.id)) : m === 'wild' && r.at === 'shelter'); }
+    if (keep && d.rl === 'p') { const r = rlRecOf(e); keep = !!r && (m === 'guandao' ? ['camp', 'lured', 'warned', 'free', 'jy', 'jyw'].includes(r.at) || (r.at === 'taken' && mv && o.cap.includes(r.id)) : m === 'wild' && r.at === 'shelter'); }
     if (keep && (d.rl === 'ban' || d.rl === 'th')) keep = !rlAway() && !(e.dead && S.t - (e.deadT || 0) > 600);
     if (keep && d.rl === 'sd') keep = !!(R.raid && R.raid.st >= 1 && R.raid.st < 4);
     if (keep && d.rl === 'amb') keep = !(e.dead || (e.down && mdist(e, P) > 12) || (!isNight() && mdist(e, P) > 10));
