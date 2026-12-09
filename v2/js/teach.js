@@ -66,7 +66,7 @@ const TEACH = {
 const tcAll = () => Object.keys(TEACH).filter(id => GW[id]);
 const tcTeachers = () => { const o = {}; for (const id of tcAll()) o[id] = TEACH[id].who; return o; };
 const tcName = (def) => (DEF[def] ? DEF[def].n : '有人');
-const tcTut = () => !!(S.flags && S.flags.tutDone);
+const tcTut = () => !!(S.flags && S.flags.tutDone && !S.flags.tutSkip);   // 中途跳過教學的人沒學全，鎮上照樣教
 const tcG = () => { const g = gX(); if (!g.tch) g.tch = {}; if (!g.les) g.les = {}; if (!g.ev.ar) g.ev.ar = {}; return g; };
 const tcAuto = () => gdLive() && gdOpt() < 2 && feelTest() && !P.wanted;
 // 要不要教：沒教過、沒做過、時候到了（need）、不是新手村教過的基本幾樣
@@ -232,7 +232,7 @@ function tcAboutPanel(e) {
 }
 document.head.insertAdjacentHTML('beforeend', '<style>.tcask .npc-row { display: flex; align-items: center; gap: 8px; justify-content: space-between; } .tcask .npc-row .opt { flex: none; padding: 2px 8px; } .tcask .opt.on { border-color: var(--accent); color: var(--accent); }</style>');
 WK_TALK.push((e) => {
-  if (isHostile(e) || e.follow || isKid(e) || e.down) return [];
+  if (isHostile(e) || e.follow || isKid(e) || e.down || S.tut) return [];   // 新手村裡不打聽：答案是照灰窯鎮算的
   const o = [{ act: 'tc_q', label: '打聽', extra: '地方・東西・最近的事' }];
   const ts = tcOf(e); if (ts.length) o.unshift({ act: 'tc_ask', label: '請教', extra: ts.map(id => GW[id].t).join('・') });
   return o;

@@ -67,6 +67,7 @@ function check(id) {
   const b = await chromium.launch(), t0 = Date.now();
   const p = await b.newPage({ viewport: { width: 1280, height: 800 } });
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+  await p.addInitScript(() => { window.NO_TUT = 1; });   // 開局照舊在灰窯原（溪口村另外照 MAPS 逐張查）
   await p.goto('file://' + path.resolve(__dirname, '../index.html'));
   await p.waitForFunction(() => typeof S !== 'undefined' && S && P);
   await p.evaluate(() => closePanel());

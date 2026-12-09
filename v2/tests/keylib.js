@@ -26,7 +26,7 @@ function mk(tag, dir) {
   const t0 = Date.now(), ok = (c, m) => { checks++; console.log((c ? 'ok   ' : 'FAIL ') + m + (process.env.VERBOSE ? `　［${((Date.now() - t0) / 1000) | 0} 秒］` : '')); if (!c) fail++; return c; };
   const T = {
     ok, KEY, get fail() { return fail; }, get checks() { return checks; }, get shots() { return SHOTS ? n : 0; },
-    async open() {
+    async open(o) {   // o.tut：照真的開新局走溪口村的教學（不給就照舊從灰窯鎮開始，window.NO_TUT）
       const b = await chromium.launch(), errs = [];
       fs.mkdirSync(dir, { recursive: true }); if (SHOTS) for (const f of fs.readdirSync(dir)) if (f.startsWith(tag + '_')) fs.unlinkSync(dir + '/' + f);
       const p = page = await b.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: SHOTS ? 2 : 1 });
@@ -37,6 +37,7 @@ function mk(tag, dir) {
         const DRAW = /\/(render|art_\w+|sound|panel_casino|audio_config|icons\w*)\.js:/;
         Math.random = function () { return DRAW.test((new Error().stack || '').split('\n')[2] || '') ? draw() : rule(); };
       });
+      if (!(o && o.tut)) await p.addInitScript(() => { window.NO_TUT = 1; });
       p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
       await p.goto(URL); await p.waitForFunction(() => typeof S !== 'undefined' && S && P && typeof PANEL !== 'undefined');
       T.b = b; T.errs = errs; return p;
