@@ -80,9 +80,9 @@ const assert = require('assert');
   }
   assert.deepStrictEqual(bad, [], '說明卡內容不對');
   // 吟唱會被遊戲迴圈往下跑（順便清掉防禦），單獨驗
-  await p.evaluate(() => { P._chant = { id: P.spells[0], left: 400, all: 600, qi: 2 }; refreshHUD(); });
-  await p.hover('[data-tip="chant"]');
-  const ch = await p.evaluate(() => $('stip').innerText); assert.ok(ch.includes('吟唱') && ch.includes('解除'), '吟唱沒有說明 ' + ch);
+  // 牌子每一步都重畫，真的把滑鼠移過去會追不上：同一拍裡送事件
+  const ch = await p.evaluate(() => { P._chant = { id: P.spells[0], left: 400, all: 600, qi: 2 }; refreshHUD();
+    document.querySelector('[data-tip="chant"]').dispatchEvent(new PointerEvent('pointerover', { bubbles: true })); return $('stip').innerText; }); assert.ok(ch.includes('吟唱') && ch.includes('解除'), '吟唱沒有說明 ' + ch);
   await p.evaluate(() => { P._chant = null; P.bleed = 3; refreshHUD(); });
   // 說明卡跟著狀態走：過一回合數字換了，牌子沒了就收起來
   await p.hover('[data-tip="bleed"]');
