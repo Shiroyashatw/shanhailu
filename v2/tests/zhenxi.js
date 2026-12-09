@@ -117,7 +117,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     }
     if (typeof MAPS.xibei === 'undefined') { info = null; exitAsk(50, 0); ok(info && info[0] === '路還沒通', '北門外沒說路還沒通'); }
     info = null; ODEF[O.ZX_LOCKED].use(43, 64); ok(info && info[0] === '義莊', '義莊不是鎖著的');
-    info = null; ODEF[O.ZX_BOUNTY].use(34, 19); ok(info && info[1].includes('還沒蓋印'), '懸賞榜不對');
+    ODEF[O.ZX_BOUNTY].use(34, 19); ok(PANEL && boardQuests().some(q => q.id === 'b_zz_toad'), '懸賞榜不對'); closePanel();   // V2-JA：懸賞榜貼上固定懸賞
 
     // 9. 大地圖、小地圖、說明頁
     out.big = bigMapURL().length; ok(out.big > 1000, '大地圖畫不出來');

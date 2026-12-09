@@ -51,7 +51,8 @@ function buildTournSprites() {
 // 長案上的兵器：每格兩把，橫著放；評審正在看的那把舉在他頭上
 function tournFx(now, x0, y0, x1, y1, na, post) {
   if (post || typeof tnForgeScene !== 'function') return;
-  const fs = tnForgeScene(); if (!fs || !fs.c.fr || x1 < 100 || y0 > 34) return;
+  const fs = tnForgeScene(), xs = TN.table.map(t => t[0]), ty = TN.table[0][1];
+  if (!fs || !fs.c.fr || mapId() !== TN.fmap || Math.max(...xs) < x0 || Math.min(...xs) > x1 || ty < y0 - 1 || ty > y1 + 1) return;
   const jd = S.ents.find(e => e.def === 'tn_judge' && !e.dead);
   fs.c.fr.forEach((r, k) => {
     const [tx, ty, half] = tnTableSlot(k), held = k === fs.i && !fs.c.rev && jd, im = itemIcon(r.it.id);
@@ -64,7 +65,8 @@ function tournFx(now, x0, y0, x1, y1, na, post) {
 { const F0 = MAPS.wild.fx; MAPS.wild.fx = function (now, x0, y0, x1, y1, na, post) { if (F0) F0(now, x0, y0, x1, y1, na, post); tournFx(now, x0, y0, x1, y1, na, post); }; }
 // 圍觀的人叫好時舉手：跟鬥坑一樣讀 e._ch（render.js 已處理就不用再畫）
 // 陪練：營裡的兵與你對打，木屑（借 art_mil.js 的 milChips）
-{ const F0 = MAPS.guandao.fx; MAPS.guandao.fx = function (now, x0, y0, x1, y1, na, post) {
-  F0(now, x0, y0, x1, y1, na, post);
+function tournSparFx(now, post) {
   if (!post && typeof TN_SPAR !== 'undefined' && TN_SPAR && ACT && ACT.label === '陪練' && now - (P._dr || 0) > 360) { P._dr = now; UI.bump(P, Math.sign(TN_SPAR.x - P.x), Math.sign(TN_SPAR.y - P.y)); UI.bump(TN_SPAR, Math.sign(P.x - TN_SPAR.x), Math.sign(P.y - TN_SPAR.y)); if (Math.random() < .5) UI.float(TN_SPAR.x, TN_SPAR.y, '鏘', '#dfe6ee'); }
-}; }
+}
+{ const F0 = MAPS.guandao.fx; MAPS.guandao.fx = function (now, x0, y0, x1, y1, na, post) { F0(now, x0, y0, x1, y1, na, post); tournSparFx(now, post); }; }
+// 山會、天下會在鎮西：長案與陪練都在同一張圖（map_zhenxi.js 載入後才接得上，見那邊的末段）

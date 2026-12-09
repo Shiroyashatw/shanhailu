@@ -9,15 +9,44 @@
  * 存檔 S.tourn（見 tnX）；物件 540–544（畫在 art_tourn.js）。測試鉤：window.TOURN_FORCE = { 標籤: 0–1 }（judge、nj、m、blade、chal…）。
  * 對外：tournOn()（大會期間 true）、tnNow()（這一屆，沒有回 null）。 */
 
-const TNT = SHL_DATA.FEST_TIERS.local, TNC = SHL_DATA.FEST, TNS = TNC.STR, TNF = SHL_DATA.FEST_FOES;
-const TN = {
-  town: 'huiyao', notice: TNT.notice, signup: TNT.duel.signup, after: TNT.duel.after,
-  board: [102, 29], table: [[102, 31], [103, 31], [104, 31], [105, 31]], judgeAt: 600, per: 8,   // 鍛劍：報名榜、長案（每格擺兩把）、10:00 開評、一把看 8 分鐘
-  ring: [75, 13], R: 3, foeAt: [77, 13], npcAt: [73, 13], duelAt: 540, wait: 60,                 // 比武：圈心、半徑（格）、09:00 開賽、等你進圈最多 60 分鐘
-  cboard: [71, 17], mat: [81, 15], bai: [75, 9], med: [79, 11],
-  flags: [[64, 11], [64, 16], [82, 11], [69, 10], [80, 10], [82, 17]],
-  score: { R: TNC.SCORE.R, A: TNC.SCORE.A, M: TNC.SCORE.M, J: TNC.SCORE.J, npcJ: TNC.SCORE.npcJ, matCap: 30, matDiv: 2 }
+const TN_TIERS = SHL_DATA.FEST_TIERS, TNC = SHL_DATA.FEST, TNS = TNC.STR, TNF = SHL_DATA.FEST_FOES;
+// V2-JA 分級：原會（灰窯鍛劍、破曉營比武）、山會（鎮西城：洪爐會總坊前鍛劍、白虎營校場比武）、天下會（輪辦的城都還沒有，照舊版退回鎮西城）。
+// 同一時間只辦一屆（三級的日子錯開）；TNT／TN 指向這一屆的級與佈置，沒有在辦的時候是原會（tnUse）。
+const tnLay = (tid, o) => { const T = TN_TIERS[tid]; return Object.assign({ tid, notice: T.notice, signup: T.duel.signup || T.notice, after: T.duel.after, len: T.duel.len || 1, judgeAt: 600, per: 8, R: 3, duelAt: 540, wait: 60,
+  score: { R: TNC.SCORE.R, A: TNC.SCORE.A, M: TNC.SCORE.M, J: TNC.SCORE.J, npcJ: TNC.SCORE.npcJ, matCap: 30, matDiv: 2 },
+  slot: (k) => { const L = TN.table; return [L[k >> 1][0], L[k >> 1][1], k & 1]; } }, o); };
+const TN_LAY = {
+  local: tnLay('local', {
+    fmap: 'wild', rmap: 'guandao', town: 'huiyao', fshop: 'hy_smith', seatShop: { seat_hy_smith: 'hy_smith', seat_dy_smith: 'dy_smith' },
+    board: [102, 29], table: [[102, 31], [103, 31], [104, 31], [105, 31]],   // 鍛劍：報名榜、長案（每格擺兩把）、10:00 開評、一把看 8 分鐘
+    behind: (k) => [TN.table[k >> 1][0], TN.table[0][1] - 1 - (k & 1)], judge: (k) => { const [x, y] = TN.slot(k); return [x, y + 1]; }, judgeIdle: [103, 32],
+    fans: [[101, 34], [102, 34], [104, 34], [105, 34]], faceX: 103, watch: [103, 31, 9, 7],
+    ring: [75, 13], foeAt: [77, 13], npcAt: [73, 13],   // 比武：圈心、半徑 3 格、09:00 開賽、等你進圈最多 60 分鐘
+    cboard: [71, 17], mat: [81, 15], bai: [75, 9], med: [79, 11], host: 'px_bai', medic: 'np_wen',
+    flags: [[64, 11], [64, 16], [82, 11], [69, 10], [80, 10], [82, 17]],
+    crowd: (d) => (d.camp ? (d.id === 'np_recruit' ? 6 : /^px_s[1-6]$/.test(d.id) ? +d.id.slice(4) - 1 : -1) : -1), spar: (d) => !!d.camp && /^px_s\d$/.test(d.id)
+  }),
+  // 山會（天下會借同一套位置）
+  shan: tnLay('shan', { fmap: 'zhenxi', rmap: 'zhenxi', town: 'zhenxi', fshop: 'zx_forge', seatShop: { seat_zx_forge: 'zx_forge' },
+    // 鍛劍在洪爐會總坊（門 23,54）門口的巷子：長案靠西擺在 y55，匠人排在 y56 東邊，看熱鬧的站在小廣場口
+    board: [24, 55], table: [[16, 55], [17, 55], [18, 55], [19, 55], [20, 55], [21, 55]],
+    behind: (k) => [25 + k, 56], judge: (k) => [TN.slot(k)[0], 56], judgeIdle: [22, 56],
+    fans: [[31, 55], [32, 55], [31, 57], [32, 57]], faceX: 19, watch: [21, 55, 12, 6],
+    // 比武在白虎營校場（17–31×21–29）：圈避開木人、箭靶與點將台
+    ring: [26, 26], foeAt: [28, 26], npcAt: [24, 26], cboard: [32, 25], mat: [32, 28], bai: [24, 22], med: [20, 30], host: 'zx_clerk', medic: 'zx_medic',
+    flags: [[19, 22], [30, 22], [17, 25], [33, 26], [19, 30], [30, 30]],
+    crowd: (d) => ['zx_sol1', 'zx_sol2', 'zx_porter1', 'zx_porter2', 'zx_buy1', 'zx_buy2', 'zx_wash', 'zx_v2'].indexOf(d.id), spar: (d) => d.id === 'zx_sol1' || d.id === 'zx_sol2'
+  })
 };
+{ const W = TN_TIERS.world; TN_LAY.world = Object.assign({}, TN_LAY.shan, { tid: 'world', notice: W.notice, signup: W.duel.signup || W.notice, after: W.duel.after, len: W.duel.len || 1 }); }
+let TNT = TN_TIERS.local, TN = TN_LAY.local;
+function tnUse(tid) { tid = TN_LAY[tid] ? tid : 'local'; if (TN === TN_LAY[tid]) return; TNT = TN_TIERS[tid]; TN = TN_LAY[tid]; TN_SPOTS = null; TN_KEY = ''; }
+const tnRounds = () => Math.round(Math.log2(TNT.duel.size));
+const tnDuel0 = (c) => c.D + TN.after, tnDuelEnd = (c) => c.D + TN.after + TN.len - 1;
+const tnDuelDay = (c, d) => { d = d === undefined ? day() : d; return d >= tnDuel0(c) && d <= tnDuelEnd(c); };
+// 這一天打到第幾輪（山會兩天四輪：頭一天兩輪）
+const tnMaxR = (c) => Math.ceil(tnRounds() * (day() - tnDuel0(c) + 1) / TN.len);
+const tnTown = () => (typeof TW_NAME !== 'undefined' && TW_NAME[TN.town]) || TOWN_NAME;
 const tnR = (tag, a, i) => { const F = window.TOURN_FORCE; return F && F[tag] !== undefined ? F[tag] : wr('tn-' + tag, a, i | 0); };
 const tnBetween = (lo, hi, u) => lo + Math.min(hi - lo, Math.floor(u * (hi - lo + 1)));
 
@@ -31,8 +60,9 @@ ODEF[O.TMAT] = { n: '空草蓆', b: true, s: false, l: 0, t: '' };
 
 /* ---------- 存檔 ---------- */
 function tnX() {
-  const x = S.tourn || (S.tourn = {}), d0 = { made: [], cur: null, last: 0, n: 0, title: null, prize: null, hist: [], chal: 0 };
+  const x = S.tourn || (S.tourn = {}), d0 = { made: [], cur: null, last: 0, n: 0, title: null, prize: null, hist: [], chal: 0, lt: null, mh: [] };
   for (const k in d0) if (x[k] === undefined) x[k] = d0[k];
+  if (!x.lt) x.lt = { local: x.last };   // 每一級上一屆開的日子（舊存檔只有原會的 last）
   return x;
 }
 const tnNow = () => (S && S.tourn && S.tourn.cur) || null;
@@ -40,46 +70,70 @@ const tnAt = (d, m) => (d - 1) * 1440 + m;
 const tnMin = () => S.t % 1440;
 function tnStage(c) {
   c = c || tnNow(); if (!c) return null; const d = day();
-  return d < c.D - TN.notice ? null : d < c.D ? 'notice' : d === c.D ? 'forge' : d < c.D + TN.after ? 'wait' : d === c.D + TN.after ? 'duel' : null;
+  return d < c.D - TN.notice ? null : d < c.D ? 'notice' : d === c.D ? 'forge' : d < tnDuel0(c) ? 'wait' : d <= tnDuelEnd(c) ? 'duel' : null;
 }
 function tournOn() { const c = tnNow(); return !!c && !c.over && !!tnStage(c); }
-// 第 d 日以後最近的一屆（鍛劍日 D 照 FEST_TIERS.local.forge.days）
-function tnNextD(d) {
-  const T = SHL_DATA.TIME, y = Math.floor((d - 1) / T.YEAR_DAYS); let best = 0;
-  for (const yy of [y - 1, y, y + 1]) for (const [s, dd] of TNT.forge.days) { const D = yy * T.YEAR_DAYS + s * T.SEASON_DAYS + dd; if (D + TN.after >= d && (!best || D < best)) best = D; }
+// 第 d 日以後最近的一屆（鍛劍日 D 照 FEST_TIERS[級].forge.days；天下會四年一次，看 every、yearMod）
+function tnNextD(d, tid) {
+  tid = tid || 'local'; const T = SHL_DATA.TIME, F = TN_TIERS[tid], L = TN_LAY[tid], y = Math.floor((d - 1) / T.YEAR_DAYS); let best = 0;
+  for (let yy = y - 1; yy <= y + 4; yy++) {
+    if (typeof F.every === 'number' && ((yy % F.every) + F.every) % F.every !== F.yearMod) continue;
+    for (const [s, dd] of F.forge.days) { const D = yy * T.YEAR_DAYS + s * T.SEASON_DAYS + dd; if (D + L.after + L.len - 1 >= d && (!best || D < best)) best = D; }
+  }
   return best;
 }
+// 辦的城（圖）還沒有就不排
+const tnTierOk = (tid) => !!MAPS[TN_LAY[tid].fmap] && !!MAPS[TN_LAY[tid].rmap];
 const tnDate = (D) => `${SHL_DATA.SEASONS[SHL_TIME.seasonOf(tnAt(D, 0))]} ${SHL_TIME.dayOfSeason(tnAt(D, 0))} 日`;
 
 /* ---------- 開一屆、收一屆 ---------- */
-function tnStart(D0) {
-  const x = tnX(); x.last = D0;
+function tnStart(D0, tid) {
+  tid = tid || 'local'; tnUse(tid);
+  const x = tnX(); x.lt[tid] = D0; if (tid === 'local') x.last = D0;
   const busy = typeof evtBusy === 'function' && evtBusy(TN.town), D = D0 + (busy ? SHL_DATA.EVT ? SHL_DATA.EVT.CAL_DELAY : 10 : 0);
   x.n++;
-  x.cur = { D, n: x.n, mine: null, fr: null, rev: 0, fw: '', ask: 0, pz: null, duelIn: 0, pre: 0, br: null, bq: null, fight: null, spar: 0, stall: [0, 0], bk: [], over: 0 };
-  if (busy) log(`灰窯原出了大事，原會往後延十天：鍛劍改在${tnDate(D)}。`, 'sys');
-  const t = fill(TNS.notice, { tier: TNT.name, town: TOWN_NAME, date: tnDate(D) });
+  x.cur = { tier: tid, D, n: x.n, inv: 0, mine: null, fr: null, rev: 0, fw: '', ask: 0, pz: null, duelIn: 0, pre: 0, br: null, bq: null, fight: null, spar: 0, stall: [0, 0], bk: [], over: 0 };
+  if (busy) log(`${tid === 'local' ? '灰窯原' : tnTown()}出了大事，${TNT.name}往後延十天：鍛劍改在${tnDate(D)}。`, 'sys');
+  const t = fill(TNS.notice, { tier: TNT.name, town: tnTown(), date: tnDate(D) });
   if (!P._away) { log(t, 'good'); if (typeof facBanner === 'function') facBanner(`${TNT.name}：鍛劍大會、比武大會開始報名`); }
   if (typeof evtLog === 'function') evtLog(t);
+  // 帖子（舊版 invite；原會第二版沒做）：名聲到了，洪爐會送帖子來，報名費免，山會、天下會另夾路費
+  if (tid !== 'local' && Math.max(fameOf('wu'), fameOf('jiang')) >= TNT.invite) {
+    x.cur.inv = 1; log(fill(TNS.invite, { tier: TNT.name }), 'good');
+    if (TNT.travel) { P.gold += TNT.travel; log(fill(TNS.inviteTravel, { n: TNT.travel })); }
+  }
 }
 function tnEnd() {
   const x = tnX(), c = x.cur; if (!c) return;
   if (!c.rev) { if (!c.fr) tnJudge(); tnReveal(); }
   if (!c.over) tnFinishDuel();
   x.hist.push([c.D, c.fw || '—', c.dw || '—']); if (x.hist.length > 20) x.hist.shift();
-  x.cur = null; tnClean();
+  x.cur = null; tnClean(); tnUse('local');
 }
 // 每一步（mapTick）：開報名、評鍛劍、排對戰表、比武、落幕
 function tnClock() {
   const x = tnX(), d = day();
-  if (x.cur && d > x.cur.D + TN.after) tnEnd();
-  if (!x.cur) { const D = tnNextD(d); if (D && d >= D - TN.notice && x.last < D) tnStart(D); }
+  tnUse(x.cur ? x.cur.tier || 'local' : 'local');
+  if (x.cur && d > tnDuelEnd(x.cur)) tnEnd();
+  if (!x.cur) {   // 報名已經開的那一級（三級的日子不重疊；真的撞上了先辦早的）
+    let pick = null;
+    for (const tid in TN_LAY) { if (!tnTierOk(tid)) continue; const D = tnNextD(d, tid); if (D && d >= D - TN_LAY[tid].notice && (x.lt[tid] || 0) < D && (!pick || D < pick[1])) pick = [tid, D]; }
+    if (pick) tnStart(pick[1], pick[0]);
+  }
   const c = x.cur; if (!c) return;
   if (!c.fr && (d > c.D || (d === c.D && tnMin() >= TN.judgeAt))) tnJudge();
   if (c.fr && !c.rev && !tnWatchingForge()) tnReveal();
-  if (!c.br && (d > c.D + TN.after - 1 || (d === c.D + TN.after - 1 && tnMin() >= 1200))) tnSetupDuel();
-  if (c.br && !c.over && d === c.D + TN.after && tnMin() >= TN.duelAt) tnDuelTick();
-  if (c.br && !c.over && (d > c.D + TN.after || (d === c.D + TN.after && tnMin() >= 1020))) tnFinishDuel();
+  if (!c.br && (d > tnDuel0(c) - 1 || (d === tnDuel0(c) - 1 && tnMin() >= 1200))) tnSetupDuel();
+  if (c.br && !c.over && tnDuelDay(c) && tnMin() >= TN.duelAt && tnMin() < 1020 && (c.br.r <= tnMaxR(c) || c.br.A.length <= 1)) tnDuelTick();
+  if (c.br && !c.over && (d > tnDuelEnd(c) || (d === tnDuelEnd(c) && tnMin() >= 1020))) tnFinishDuel();
+  else if (c.br && !c.over && tnDuelDay(c) && tnMin() >= 1020) tnDayEnd(c);
+}
+// 比兩天以上（山會、天下會）：不是最後一天的 17:00，今天該打完的輪次照結果算（你沒到場算棄權）
+function tnDayEnd(c) {
+  const br = c.br, m = tnMaxR(c); if (c.fight || br.r > m) return;
+  tnBoutClear();
+  while (br.A.length > 1 && br.r <= m) tnPairs(br).forEach(([a, b, i]) => { if (br.W[i] === undefined) tnDecide(c, i, c.duelIn && (a === 0 || b === 0) ? (a === 0 ? b : a) : tnNpcWin(c, a, b, i)); });
+  if (br.A.length > 1) log(`${TNT.name}比武今天收場，明天 09:00 打第 ${br.r} 輪。`, 'sys');
 }
 { const f0 = mapTick; mapTick = function (o) { f0(o); if (S && !S.over) { tnClock(); tnFightTick(); } }; }
 
@@ -99,12 +153,22 @@ function tnGive(it) { if (it.af || it.u) P.inv.push(Object.assign({}, it, { n: 1
 function tnBan(kind) {
   if (kTier(P.karma) === 'xiong') return TNS.banXiong;
   if (S.arrest) return TNS.banJail;
-  if (kind === 'duel' && lawSt().w > 0) return fill(TNS.banWanted, { jur: '官府' });
+  if (kind === 'duel' && lawSt().w > 0) return fill(TNS.banWanted, { jur: TN.tid === 'local' ? '官府' : '王法' });
   return '';
 }
 const tnHonglu = () => typeof guildRank === 'function' && guildRank('honglu') >= 0;
+const tnFee = (kind, q) => (q && q.door === 'invite') || (kind === 'forge' && tnHonglu()) ? 0 : TNT[kind].fee;
+// 名次的門（山會、天下會）：mh 裡 days 日內，那一級同一項目名次 ≤ n
+const tnPlaced = (Q, kind) => tnX().mh.some(h => h[1] === Q[0] && h[2] === kind && h[3] <= Q[1] && day() - h[0] <= Q[2]);
 function tnQual(kind) {
   const b = tnBan(kind); if (b) return { ok: false, why: b };
+  if (TN.tid !== 'local') {   // 舊版 qualify：帖子 → 名聲 → 名次；都沒有就不收（山會以上沒有預選）
+    const Q = TNT.qual[kind], f = fameOf(kind === 'duel' ? 'wu' : 'jiang');
+    if (f >= TNT.invite) return { ok: true, door: 'invite' };
+    if (f >= Q.fame) return { ok: true, door: 'fame' };
+    if (Q.place && tnPlaced(Q.place, kind)) return { ok: true, door: 'place' };
+    return { ok: false, why: `${kind === 'duel' ? '武名' : '匠名'}不到 ${Q.fame}，${Q.place[2]} 日內也沒在${TN_TIERS[Q.place[0]].name}${kind === 'duel' ? '比武' : '鍛劍'}拿過前 ${Q.place[1]} 名。` };
+  }
   if (kind === 'forge') return fameOf('jiang') >= TNT.qual.forge.fame || tnHonglu() ? { ok: true } : { ok: false, door: 'item', why: TNS.dueBlue };
   if (fameOf('wu') >= TNT.qual.duel.fame || repOf('dawn') >= TNT.qual.duel.alt.rep[1]) return { ok: true };
   const c = tnNow(); return c && c.pre === 1 ? { ok: true, door: 'prelim' } : { ok: false, door: 'prelim', why: c && c.pre === -1 ? TNS.prelimBar : fill(TNS.needPrelim, { date: c ? tnDate(c.D - 1) : '' }) };
@@ -119,8 +183,8 @@ function tnScore(it, D) {
 function tnSubmit(i) {
   const c = tnNow(), it = P.inv[i]; if (!c || tnStage(c) !== 'notice' || c.mine || !it) return '';
   const q = tnQual('forge'); if (!q.ok && q.door !== 'item') return q.why;
-  if (!q.ok && gIdx(gradeOf(it)) < gIdx(TNT.qual.forge.item)) return TNS.dueBlue;
-  const fee = tnHonglu() ? 0 : TNT.forge.fee; if (P.gold < fee) return '銀兩不足。';
+  if ((!q.ok || TNT.qual.forge.place) && gIdx(gradeOf(it)) < gIdx(TNT.qual.forge.item)) return TNT.qual.forge.item === 'rare' ? TNS.dueRare : TNS.dueBlue;
+  const fee = tnFee('forge', q); if (P.gold < fee) return '銀兩不足。';
   P.gold -= fee; const m = tnMadeOf(it, c.D); tnX().made.splice(m, 1);
   c.mine = Object.assign({}, it, { n: 1 }); delete c.mine.n; removeItem(i, 1);
   const t = fill(TNS.forgeDone, { name: itemName(c.mine) }); log(t, 'good'); save(); return t;
@@ -131,7 +195,7 @@ const TN_SMITH_LOOK = [{ head: 'short', hair: '#2a2622', skin: 2, body: 'apron',
 const tnShopKeeper = (sh) => Object.values(DEF).find(d => d.shop === sh && d.id !== undefined && (typeof childOk !== 'function' || childOk(d.id)));
 function tnJudge() {
   const c = tnNow(), D = c.D, L = [], F = TNT.forge;
-  F.seats.forEach(([seat, base], i) => { const d = tnShopKeeper(seat === 'seat_hy_smith' ? 'hy_smith' : 'dy_smith'); if (d) L.push({ n: d.n, base, look: d.look, def: seat === 'seat_hy_smith' ? d.id : null }); });
+  F.seats.forEach(([seat, base], i) => { const sh = TN.seatShop[seat], d = sh && tnShopKeeper(sh); if (d) L.push({ n: d.n, base, look: d.look, def: sh === TN.fshop ? d.id : null }); });
   const total = tnBetween(F.npc[0], F.npc[1], tnR('fn', D));
   for (let i = 0; L.length < total; i++) L.push({ n: NPC_GEN.nameOf('tnsm' + D + i, 'soldier', 'm'), base: tnBetween(F.base[0], F.base[1], tnR('fb', D, i)), look: TN_SMITH_LOOK[i % TN_SMITH_LOOK.length], far: 1 });
   L.forEach((r, i) => { r.s = Math.round(r.base + (tnR('nj', D, i) * 2 - 1) * TN.score.npcJ); r.it = { id: TNC.NPC_BASES[Math.floor(tnR('nb', D, i) * TNC.NPC_BASES.length)], q: (TNC.NPC_RARE.find(([lo]) => r.s >= lo) || [0, 'white'])[1] }; });
@@ -144,11 +208,11 @@ function tnJudge() {
 function tnReveal() {
   const c = tnNow(); if (!c || !c.fr || c.rev) return; c.rev = 1;
   const w = c.fr[c.rank[0]], ri = c.rank.findIndex(i => c.fr[i].me);
-  const t = fill(TNS.forgeRes, { tier: TNT.name, w: c.fw, s: w.s }); log(t, 'good'); if (typeof evtLog === 'function') evtLog(t);
+  const t = fill(TNS.forgeRes, { tier: TNT.name, w: c.fw, s: w.s }); log(t, 'good'); if (typeof evtLog === 'function') evtLog(t, false);
   if (ri >= 0) {
     const me = c.fr[c.rank[ri]]; log(fill(TNS.forgeMine, { name: itemName(c.mine), s: me.s, rank: ri + 1 }), ri < 3 ? 'good' : '');
     tnAward('forge', ri, c.mine.lk !== -1);
-    if (ri === 0) { c.ask = 1; log(`洪爐會想用 ${tnPrizePrice(c.mine)} 兩買下你的${itemName(c.mine)}，當比武的頭獎。去鐵鋪門口的報名榜回話。`, 'good'); }
+    if (ri === 0) { c.ask = 1; log(`洪爐會想用 ${tnPrizePrice(c.mine)} 兩買下你的${itemName(c.mine)}，當比武的頭獎。去${TN.tid === 'local' ? '鐵鋪' : '總坊'}門口的報名榜回話。`, 'good'); }
     else { tnGive(c.mine); log(fill(TNS.returned, { name: itemName(c.mine) })); c.mine = null; }
   }
   if (ri !== 0) c.pz = { it: w.it, by: w.n };
@@ -165,25 +229,27 @@ function tnKeep(auto) {
 function tnAward(kind, idx, signed) {
   const A = (TNT.award[kind] || [])[idx], silver = (TNT.prize[kind] || [])[idx] || 0, fm = (TNT.fame[kind] || [])[idx] || 0;
   if (silver) P.gold += silver;
+  const x = tnX(); x.mh.push([day(), TN.tid, kind, kind === 'forge' ? idx + 1 : Math.pow(2, idx)]); if (x.mh.length > 40) x.mh.shift();
   if (kind === 'forge' && !signed) return;   // 不落款：只有名次與銀兩
   if (fm) fameAdd(kind === 'forge' ? 'jiang' : 'wu', fm, { src: 'fest_' + kind, big: true });
   if (A && kind === 'duel' && kTier(P.karma) === 'bad') log(TNS.evilNoRep);
   else if (A) {
     if (kind === 'forge' && tnHonglu()) gd('honglu').rep = Math.round((gd('honglu').rep + A.rep) * 100) / 100;
-    if (kind === 'duel' && A.rep) facRep('dawn', A.rep, '比武大會');
+    if (kind === 'duel' && A.rep) facRep(TN.tid === 'local' ? 'dawn' : 'warlord', A.rep, TNT.name + '比武');
     (A.favor || []).forEach(([pl, n]) => favorAdd(n, kind === 'forge' ? '鍛劍大會' : '比武大會', pl === 'poxiao' ? 'duyin' : pl));
   }
   if (idx === 0) {
-    const both = kind === 'duel' && tnNow() && tnNow().pz && tnNow().pz.me, t = TNT.title[both ? 'both' : kind];
-    tnX().title = { name: t.name, until: day() + t.days - 1 }; log(`你得了「${t.name}」的名號（${t.days} 日）。`, 'good');
+    const both = TNT.title.both && kind === 'duel' && tnNow() && tnNow().pz && tnNow().pz.me, t = TNT.title[both ? 'both' : kind];
+    const until = t.until === 'next' ? day() + SHL_DATA.TIME.YEAR_DAYS * TNT.every : day() + t.days - 1;
+    tnX().title = { name: t.name, until }; log(`你得了「${t.name}」的名號（${t.until === 'next' ? '到下一屆' : t.days + ' 日'}）。`, 'good');
     if (typeof facBanner === 'function') facBanner(`名號：${t.name}`);
   }
 }
 const tnTitle = () => { const t = S && S.tourn && S.tourn.title; return t && t.until >= day() ? t.name : ''; };
 // 現在是不是在看鍛劍評選：鍛劍那天、人在灰窯原的長案附近、還沒唱完
 function tnWatchingForge() {
-  const c = tnNow(); if (!c || !c.fr || c.rev || day() !== c.D || mapId() !== 'wild' || P._away) return false;
-  return Math.abs(P.x - 103) <= 9 && Math.abs(P.y - 31) <= 7 && S.t - c.jt < (c.fr.length + 2) * TN.per;
+  const c = tnNow(), [wx, wy, rx, ry] = TN.watch; if (!c || !c.fr || c.rev || day() !== c.D || mapId() !== TN.fmap || P._away) return false;
+  return Math.abs(P.x - wx) <= rx && Math.abs(P.y - wy) <= ry && S.t - c.jt < (c.fr.length + 2) * TN.per;
 }
 
 /* ---------- 比武：排表 ---------- */
@@ -201,17 +267,18 @@ function tnSetupDuel() {
   const pool = ss.map((s, i) => ({ n: NPC_GEN.nameOf('tnf' + D + i, 'soldier', 'm'), s, look: tnLookFor(D * 16 + i) }));
   // 排表：你在第 0 格；第 r 輪的對手那一組放一位 path[r] 強度的種子（舊版 setupDuel）
   const slots = [c.duelIn ? { n: P.name, s: 0, me: 1 } : pool.shift()], seeds = [];
-  for (let r = 0; r < 3; r++) {
-    const [lo, hi] = U.path[r], cand = pool.filter(x => x.s >= lo && x.s <= hi);
-    const pick = cand.length ? cand[Math.floor(tnR('seed', D, r) * cand.length)] : pool[pool.length - 1];
+  const R = tnRounds();
+  for (let r = 0; r < R; r++) {
+    const [lo, hi] = U.path[r] || U.path[U.path.length - 1], cand = pool.filter(x => x.s >= lo && x.s <= hi);
+    const pick = r === 0 && c.inv && c.duelIn ? pool[0] : cand.length ? cand[Math.floor(tnR('seed', D, r) * cand.length)] : pool[pool.length - 1];   // 拿帖子來的，首輪碰最弱的（舊版）
     pool.splice(pool.indexOf(pick), 1); seeds.push(pick);
   }
-  for (let r = 0; r < 3; r++) { slots.push(seeds[r]); for (let k = 1; k < Math.pow(2, r); k++) slots.push(pool.shift()); }
+  for (let r = 0; r < R; r++) { slots.push(seeds[r]); for (let k = 1; k < Math.pow(2, r); k++) slots.push(pool.shift()); }
   c.br = { L: slots, A: slots.map((x, i) => i), r: 1, W: [], lost: {} };
-  log(`${TNT.name}比武的對戰表貼出來了：八個人，三輪見分曉。`, 'sys');
+  log(`${TNT.name}比武的對戰表貼出來了：${slots.length} 個人，${R} 輪見分曉。`, 'sys');
 }
 const tnPairs = (br) => { const o = []; for (let i = 0; i + 1 < br.A.length; i += 2) o.push([br.A[i], br.A[i + 1], i >> 1]); return o; };
-const tnNpcWin = (c, a, b, i) => tnR('m', c.D, c.br.r * 8 + i) < c.br.L[a].s / (c.br.L[a].s + c.br.L[b].s) ? a : b;
+const tnNpcWin = (c, a, b, i) => tnR('m', c.D, c.br.r * Math.max(8, TNT.duel.size >> 1) + i) < c.br.L[a].s / (c.br.L[a].s + c.br.L[b].s) ? a : b;
 const tnMeIn = (c) => !!(c && c.br && c.duelIn && c.br.A.includes(0) && c.br.A.length > 1);
 // 這一場分出勝負；一輪打完換下一輪
 function tnDecide(c, i, w) {
@@ -220,32 +287,32 @@ function tnDecide(c, i, w) {
   for (const bt of c.bk) if (bt.r === br.r && bt.i === i && bt.w === undefined) { bt.w = w; tnSettle(bt); }
   if (tnPairs(br).every((p, j) => br.W[j] !== undefined)) { br.A = br.W.slice(); br.W = []; br.r++; if (br.A.length > 1 && tnNearRing()) log(`比武第 ${br.r} 輪。`, 'sys'); }
 }
-const tnPlace = (br, i) => br.A.length === 1 && br.A[0] === i ? 0 : 3 - br.lost[i] + 1;   // 0 冠軍、1 亞軍、2 四強、3 首輪
+const tnPlace = (br, i) => br.A.length === 1 && br.A[0] === i ? 0 : tnRounds() - br.lost[i] + 1;   // 0 冠軍、1 亞軍、2 四強、3 八強…
 function tnFinishDuel() {
   const c = tnNow(); if (!c || c.over) return; if (!c.br) tnSetupDuel();
   tnFightEnd(); tnBoutClear();
   const br = c.br;
   while (br.A.length > 1) tnPairs(br).forEach(([a, b, i]) => { if (br.W[i] === undefined) tnDecide(c, i, c.duelIn && (a === 0 || b === 0) ? (a === 0 ? b : a) : tnNpcWin(c, a, b, i)); });
   c.over = 1; const w = br.L[br.A[0]]; c.dw = w.me ? P.name : w.n;
-  const t = fill(TNS.duelRes, { tier: TNT.name, w: c.dw }); log(t, 'good'); if (typeof evtLog === 'function') evtLog(t);
+  const t = fill(TNS.duelRes, { tier: TNT.name, w: c.dw }); log(t, 'good'); if (typeof evtLog === 'function') evtLog(t, false);
   if (typeof facBanner === 'function') facBanner(`比武冠軍：${c.dw}`);
   if (c.duelIn) { const pl = tnPlace(br, 0); if (pl === 0) log(fill(TNS.champ, { tier: TNT.name }), 'good'); tnAward('duel', pl); }
   if (!c.pz) return;
   if (w.me) { tnGive(c.pz.it); log(fill(TNS.gotPrize, { name: itemName(c.pz.it) }), 'good'); return; }
   log(fill(TNS.holder, { name: itemName(c.pz.it), who: w.n }));
-  if (c.pz.me) { tnX().prize = { it: c.pz.it, hn: w.n, s: w.s, look: w.look, until: day() + TNC.BLADE.days }; fameAdd('jiang', TNC.MAKER_FAME, { big: true, src: 'fest_forge' }); log(fill(TNS.makerFame, { name: itemName(c.pz.it), who: w.n }), 'good'); }
+  if (c.pz.me && TN.tid === 'local') { tnX().prize = { it: c.pz.it, hn: w.n, s: w.s, look: w.look, until: day() + TNC.BLADE.days }; fameAdd('jiang', TNC.MAKER_FAME, { big: true, src: 'fest_forge' }); log(fill(TNS.makerFame, { name: itemName(c.pz.it), who: w.n }), 'good'); }
 }
 
 /* ---------- 圈：白灰畫的，半徑 3 格 ---------- */
 const tnDist = (x, y, c) => Math.hypot(x - c[0], y - c[1]);
 const tnInRing = (x, y, c) => tnDist(x, y, c || TN.ring) <= TN.R;
-const tnRingDays = (c) => c && (day() === c.D - 1 || (day() === c.D + TN.after && !c.over));
-const tnNearRing = () => mapId() === 'guandao' && !P._away && tnDist(P.x, P.y, TN.ring) <= 11;
+const tnRingDays = (c) => !!c && ((!!TNT.duel.prelim && day() === c.D - 1) || (tnDuelDay(c) && !c.over));
+const tnNearRing = () => mapId() === TN.rmap && !P._away && tnDist(P.x, P.y, TN.ring) <= 11;
 // 圈邊看熱鬧的位置（圈外一圈，近的先排）
 let TN_SPOTS = null;
 function tnSpots() {
-  if (TN_SPOTS) return TN_SPOTS; const o = [], live = CUR_MAP === 'guandao';
-  for (let y = 8; y <= 18; y++) for (let x = 69; x <= 81; x++) { const d = tnDist(x, y, TN.ring); if (d >= 3.6 && d <= 4.7 && !(live && OB[K(x, y)] && ODEF[OB[K(x, y)]].b) && !TN.flags.concat([TN.cboard, TN.mat, TN.bai, TN.med]).some(([fx, fy]) => fx === x && fy === y)) o.push([x, y, d]); }
+  if (TN_SPOTS) return TN_SPOTS; const o = [], live = CUR_MAP === TN.rmap, [rx, ry] = TN.ring;
+  for (let y = ry - 5; y <= ry + 5; y++) for (let x = rx - 6; x <= rx + 6; x++) { const d = tnDist(x, y, TN.ring); if (d >= 3.6 && d <= 4.7 && !(live && OB[K(x, y)] && ODEF[OB[K(x, y)]].b) && !TN.flags.concat([TN.cboard, TN.mat, TN.bai, TN.med]).some(([fx, fy]) => fx === x && fy === y)) o.push([x, y, d]); }
   const r = o.sort((a, b) => a[2] - b[2] || a[1] - b[1]).map(([x, y]) => [x, y]); if (live) TN_SPOTS = r; return r;
 }
 
@@ -265,7 +332,7 @@ function tnFightEnd() { for (const e of S.ents) if (e.tnMe) { e.dead = 1; e.gone
 function tnFightTick() {
   const f = tnFight(); if (!f) return;
   const e = tnFightEnt(); if (!e) return tnFightDone(false, '對手不見了');
-  if (f.kind !== 'chal' && mapId() !== 'guandao') return tnFightDone(false, '棄權');
+  if (f.kind !== 'chal' && mapId() !== TN.rmap) return tnFightDone(false, '棄權');
   const inR = tnInRing(P.x, P.y, f.ring);
   if (!f.on) {
     if (inR) { f.on = 1; e.aw = 1; e.seen = S.t; log(`你走進白灰圈，${f.n}抱拳。開打！生命掉到兩成就輸，走出圈算認輸。`, 'bad'); say(e, '「請！」', { ms: 1400 }); tnCrowd('start'); }
@@ -286,7 +353,7 @@ function tnFightDone(won) {
   tnDecide(c, i, won ? 0 : (a === 0 ? b : a));
   if (!won) { log(fill(TNS.lost, { r }), 'bad'); save(); return; }
   if (br.A.length === 1) { save(); return; }
-  const w = S.ents.find(x => x.def === 'np_wen' && !x.dead); if (w) say(w, '「過來，我給你包一包。」', { ms: 2000 });
+  const w = S.ents.find(x => x.def === TN.medic && !x.dead); if (w) say(w, '「過來，我給你包一包。」', { ms: 2000 });
   P.hp = Math.min(maxHp(), Math.round(P.hp + (maxHp() - P.hp) * TNC.HEAL)); log(TNS.won, 'good'); UI.float(P.x, P.y, '包紮', '#8fd07f'); save();
 }
 // 輸贏都不死：你倒下前判輸、對手倒下前判你贏
@@ -308,7 +375,7 @@ function tnDuelTick() {
     if (c.fight) return;
     if (!tnNearRing()) { if (tnMin() >= 1020) tnDecide(c, i, a === 0 ? b : a); return; }
     const o = br.L[a === 0 ? b : a]; tnFightStart('duel', o.s, `${TNF[o.s][0]} ${o.n}`, o.look);
-    const bai = S.ents.find(x => x.def === 'px_bai' && !x.dead); say(bai || P, `「第 ${br.r} 輪：${P.name}對${o.n}！進圈！」`, { ms: 2600 });
+    const bai = S.ents.find(x => x.def === TN.host && !x.dead); say(bai || P, `「第 ${br.r} 輪：${P.name}對${o.n}！進圈！」`, { ms: 2600 });
     log(fill(TNS.fightBtn, { r: br.r, name: `${TNF[o.s][0]} ${o.n}` }) + '——走進白灰圈就開打。', 'sys'); return;
   }
   const w = tnNpcWin(c, a, b, i);
@@ -369,8 +436,8 @@ const TN_FAN_N = ['看熱鬧的', '趕集的', '押了注的', '跑江湖的', '
 for (let i = 0; i < 6; i++) DEF['tn_k' + i] = { id: 'tn_k' + i, n: TN_FAN_N[i], role: '來看大會的', job: 'drifter', temper: 'frank', lvl: 3, look: TN_FAN_LOOK[i], pos: [0, 0], sched: [[0, 0, 0, 0]], lines: ['「今年誰會奪魁？」', '「去年那一把，嘖嘖。」', '「別擋著我看。」'], tnFig: 1 };
 for (const id of ['tn_judge', 'tn_j0', 'tn_j1', 'tn_j2', 'tn_j3', 'tn_j4', 'tn_j5', 'tn_k0', 'tn_k1', 'tn_k2', 'tn_k3', 'tn_k4', 'tn_k5']) AFF_GIFT[id] = GIFT_JOB.drifter;
 // 長案上第 k 把的位置：[格 x, 格 y, 這格的左右半]；匠人站在後面（北邊）
-const tnTableSlot = (k) => [TN.table[k >> 1][0], TN.table[k >> 1][1], k & 1];
-const tnBehind = (k) => [TN.table[k >> 1][0], TN.table[0][1] - 1 - (k & 1)];
+const tnTableSlot = (k) => TN.slot(k);
+const tnBehind = (k) => TN.behind(k);
 // 鍛劍評選的場面進行到哪：評審看到第幾把（-1 還沒開始）
 function tnForgeScene() {
   const c = tnNow(); if (!c || day() !== c.D || tnMin() < TN.judgeAt - 60 || tnMin() >= 720) return null;
@@ -382,12 +449,12 @@ function tnPut(x, y, o, v) { const k = K(x, y); if (OB[k] && OB[k] !== o) return
 function tnSync() {
   if (!S || !P) return;
   const c = tnNow(), st = c && tnStage(c), m = CUR_MAP, fs = tnForgeScene(), ring = tnRingDays(c);
-  const key = [m, st, fs ? 1 : 0, ring ? 1 : 0, c && c.D, day() === (c && c.D + TN.after) ? 1 : 0].join('|');
+  const key = [m, st, fs ? 1 : 0, ring ? 1 : 0, c && c.D, c && tnDuelDay(c) ? 1 : 0, TN.tid].join('|');
   if (key !== TN_KEY || !TN_OBJ.every(([k, o]) => OB[k] === o)) {
     for (const [k, o] of TN_OBJ) if (OB[k] === o) { OB[k] = 0; delete OVAR[k]; } TN_OBJ = []; TN_KEY = key;
-    if (m === 'wild' && st && st !== 'duel') tnPut(TN.board[0], TN.board[1], O.TBOARD, 0);
-    if (m === 'wild' && fs) TN.table.forEach(([x, y], i) => tnPut(x, y, O.TTABLE, i === 0 ? 0 : i === TN.table.length - 1 ? 2 : 1));
-    if (m === 'guandao' && st) {
+    if (m === TN.fmap && st && st !== 'duel') tnPut(TN.board[0], TN.board[1], O.TBOARD, 0);
+    if (m === TN.fmap && fs) TN.table.forEach(([x, y], i) => tnPut(x, y, O.TTABLE, i === 0 ? 0 : i === TN.table.length - 1 ? 2 : 1));
+    if (m === TN.rmap && st) {
       tnPut(TN.cboard[0], TN.cboard[1], O.TBOARD, 1);
       TN.flags.forEach(([x, y], i) => tnPut(x, y, O.TFLAG, i % 4));
       if (ring) for (let y = TN.ring[1] - 4; y <= TN.ring[1] + 4; y++) for (let x = TN.ring[0] - 4; x <= TN.ring[0] + 4; x++) { const d = tnDist(x, y, TN.ring); if (d >= TN.R - .5 && d < TN.R + .6) tnPut(x, y, O.TRING, (x - TN.ring[0] + 4) * 9 + (y - TN.ring[1] + 4)); }
@@ -399,16 +466,16 @@ function tnSync() {
 { const f0 = npcSync; npcSync = function () { f0(); tnSync(); }; }
 function tnPeople(c, st, fs, ring) {
   const want = {};
-  if (CUR_MAP === 'wild' && fs && fs.c.fr) {
-    want.tn_judge = fs.i >= 0 && fs.i < fs.n ? (() => { const [x, y] = tnTableSlot(fs.i); return [x, y + 1]; })() : [103, TN.table[0][1] + 1];
+  if (CUR_MAP === TN.fmap && fs && fs.c.fr) {
+    want.tn_judge = fs.i >= 0 && fs.i < fs.n ? TN.judge(fs.i) : TN.judgeIdle;
     fs.c.fr.forEach((r, k) => { if (r.me || r.def || k >= 6) return; const id = 'tn_j' + k; Object.assign(DEF[id], { n: r.n, look: r.look }); want[id] = tnBehind(k); });
-    TN_FAN_LOOK.slice(0, 4).forEach((l, i) => { want['tn_k' + i] = [101 + i + (i > 1 ? 1 : 0), TN.table[0][1] + 3]; });
+    TN.fans.forEach((at, i) => { want['tn_k' + i] = at; });
     if (fs.i !== TN_LASTI) {   // 評審放下上一把：唱分
       const j = TN_LASTI; TN_LASTI = fs.i; const r = fs.c.fr[j], jd = S.ents.find(x => x.def === 'tn_judge' && !x.dead);
       if (r && j >= 0 && j < fs.n && !fs.c.rev && jd) { const [x, y] = tnTableSlot(j); UI.float(x, y - 1, `${r.me ? '你' : r.n} ${r.s} 分`, '#f2d27a'); if (!P._away) log(`評審放下${r.me ? '你' : r.n}的${itemName(r.it)}：${r.s} 分。`); UI.emote(jd, '…'); }
     }
   }
-  if (CUR_MAP === 'guandao' && ring && tnMin() >= 480 && tnMin() < 1080) { const sp = tnSpots(); for (let i = 0; i < 6; i++) want['tn_k' + i] = sp[sp.length - 1 - i * 2]; }
+  if (CUR_MAP === TN.rmap && ring && tnMin() >= 480 && tnMin() < 1080) { const sp = tnSpots(); for (let i = 0; i < 6; i++) want['tn_k' + i] = sp[sp.length - 1 - i * 2]; }
   for (const e of S.ents.slice()) if (DEF[e.def] && DEF[e.def].tnFig && !want[e.def] && !(PANEL && PANEL.e === e) && !(HEAD && HEAD.e === e)) S.ents.splice(S.ents.indexOf(e), 1);
   for (const id in want) {
     if (!want[id]) continue; let e = S.ents.find(x => x.def === id && !x.dead);
@@ -420,7 +487,7 @@ function tnPeople(c, st, fs, ring) {
 { const f0 = npcTurn; npcTurn = function (e) {
   const d = DEF[e.def]; if (!d || !d.tnFig) return f0(e);
   if (e.tnTo && (e.x !== e.tnTo[0] || e.y !== e.tnTo[1])) stepTo(e, e.tnTo[0], e.tnTo[1], 4000);
-  else if (e.tnFan) e.fx = e.x < (CUR_MAP === 'wild' ? 103 : TN.ring[0]) ? 1 : -1;
+  else if (e.tnFan) e.fx = e.x < (tnForgeScene() ? TN.faceX : TN.ring[0]) ? 1 : -1;
 }; }
 // 錨點：比武那天（與預選日）破曉的兵、營裡的人圍到圈邊，溫姑在旁、百夫長主持；鍛劍那天鐵鋪的石師傅站到長案後面
 { const f0 = anchorOf; anchorOf = function (d, h) {
@@ -428,19 +495,20 @@ function tnPeople(c, st, fs, ring) {
 }; }
 function tnAnchor(d) {
   const c = tnNow(); if (!c || !S) return null;
-  if (d.map === 'guandao' && d.camp && tnRingDays(c) && tnMin() >= 480 && tnMin() < 1080) {
-    if (d.id === 'px_bai') return [0, TN.bai[0], TN.bai[1], 0];
-    if (d.medic) return [0, TN.med[0], TN.med[1], 0];
-    if (/^px_s[1-6]$/.test(d.id) || d.id === 'np_recruit') { const sp = tnSpots(), i = d.id === 'np_recruit' ? 6 : +d.id.slice(4) - 1; return [0, ...sp[i * 2 + 1], 0]; }
+  if ((d.map || 'wild') === TN.rmap && tnRingDays(c) && tnMin() >= 480 && tnMin() < 1080) {
+    if (d.id === TN.host) return [0, TN.bai[0], TN.bai[1], 0];
+    if (d.id === TN.medic) return [0, TN.med[0], TN.med[1], 0];
+    const i = TN.crowd(d); if (i >= 0) { const sp = tnSpots(); return sp[i * 2 + 1] ? [0, ...sp[i * 2 + 1], 0] : null; }
   }
-  if (!d.map && d.shop === 'hy_smith') { const fs = tnForgeScene(); const k = fs && fs.c.fr ? fs.c.fr.findIndex(r => r.def === d.id) : -1; if (k >= 0) return [0, ...tnBehind(k), 0]; }
+  if ((d.map || 'wild') === TN.fmap && d.shop === TN.fshop) { const fs = tnForgeScene(); const k = fs && fs.c.fr ? fs.c.fr.findIndex(r => r.def === d.id) : -1; if (k >= 0) return [0, ...tnBehind(k), 0]; }
   return null;
 }
 // 看客站著不動、面朝圈
-{ const f0 = npcTurn; npcTurn = function (e) { const d = DEF[e.def], a = d && tnAnchor(d); if (a && !e.follow && e.st === 'n' && !(d.sleep && inHours(hour(), d.sleep))) { if (e.x !== a[1] || e.y !== a[2]) stepTo(e, a[1], a[2], 4000); else if (d.camp) e.fx = e.x < TN.ring[0] ? 1 : -1; return; } return f0(e); }; }
+{ const f0 = npcTurn; npcTurn = function (e) { const d = DEF[e.def], a = d && tnAnchor(d); if (a && !e.follow && e.st === 'n' && !(d.sleep && inHours(hour(), d.sleep))) { if (e.x !== a[1] || e.y !== a[2]) stepTo(e, a[1], a[2], 4000); else if (tnRingDays(tnNow())) e.fx = e.x < TN.ring[0] ? 1 : -1; return; } return f0(e); }; }
 // 讀檔、清場
 function tnClean() { S.ents = S.ents.filter(e => !e.tnMe && e.tnB === undefined && !(DEF[e.def] && DEF[e.def].tnFig)); TN_KEY = ''; }
 function tnFix() {
+  tnUse(S.tourn && S.tourn.cur ? S.tourn.cur.tier || 'local' : 'local');
   if (!S.tourn) return; const x = tnX(), c = x.cur;
   if (c && c.fight) { const f = c.fight; tnFoeType(f.s, f.n, f.look); }
   if (x.chalF) tnFoeType(x.chalF.s, x.chalF.n, x.chalF.look);
@@ -453,39 +521,40 @@ function tnFix() {
 { const f0 = gotoMap; gotoMap = function (id, x, y) { if (tnFight() && tnFight().kind !== 'chal') tnFightDone(false); tnBoutClear(); S.ents = S.ents.filter(e => !(DEF[e.def] && DEF[e.def].tnFig)); return f0(id, x, y); }; }
 
 /* ---------- 撞上去：報名榜、比武榜、空草蓆 ---------- */
-const tnTag = '〔' + TNT.name + '〕';
+const tnTagOf = () => '〔' + TNT.name + '〕';
 function tnBoardForge() {
   const c = tnNow(), st = tnStage(c), o = [];
   let text = `${TNT.name}・鍛劍：${tnDate(c.D)} 10:00 在這裡評。只收自己打的、${TNT.forge.recent} 日內打的主手兵器，一人一件；報名 ${TNT.forge.fee} 兩（洪爐會免）。`;
   if (st === 'notice') {
-    const q = tnQual('forge');
+    const q = tnQual('forge'), fee = tnFee('forge', q);
+    if (TNT.qual.forge.place && !c.mine) text += `\n交的兵器要${gradeName(TNT.qual.forge.item)}以上。`;
     if (c.mine) text += `\n你交了${itemName(c.mine)}。`;
     else if (!q.ok && q.door !== 'item') text += '\n' + q.why;
     else {
-      if (!q.ok) text += `\n匠名不到 ${TNT.qual.forge.fame}、也不是洪爐會的人：當場預審，要良品以上。`;
+      if (!q.ok && !TNT.qual.forge.place) text += `\n匠名不到 ${TNT.qual.forge.fame}、也不是洪爐會的人：當場預審，要良品以上。`;
       const L = tnEntries(c);
       if (!L.length) text += '\n' + TNS.noWeapon;
-      L.forEach(([it, i]) => o.push([`交件：${itemName(it)}・${tnHonglu() ? '免費' : TNT.forge.fee + ' 兩'}`, () => { const t = tnSubmit(i); if (t) say(ACT_AT || TN.board, t); UI.refresh(); }]));
+      L.forEach(([it, i]) => o.push([`交件：${itemName(it)}・${fee ? fee + ' 兩' : '免費'}`, () => { const t = tnSubmit(i); if (t) say(ACT_AT || TN.board, t); UI.refresh(); }]));
     }
   } else if (c.fr) {
     text += '\n' + c.rank.map((i, r) => `${r + 1}. ${c.fr[i].me ? P.name : c.fr[i].n} ${c.rev || r > 2 ? c.fr[i].s + ' 分' : ''}`).slice(0, 6).join('　');
     if (c.ask) { o.push([fill(TNS.sellBtn, { name: itemName(c.mine) }) + `・${tnPrizePrice(c.mine)} 兩`, () => { tnSell(); UI.refresh(); }]); o.push([fill(TNS.keepBtn, { name: itemName(c.mine) }), () => { tnKeep(); UI.refresh(); }]); }
   }
-  UI.choice(ODEF[O.TBOARD].n + tnTag, text, o.concat([['離開']]));
+  UI.choice(ODEF[O.TBOARD].n + tnTagOf(), text, o.concat([['離開']]));
 }
 function tnBoardDuel() {
-  const c = tnNow(), st = tnStage(c), d = day(), o = [], sd = c.D - TN.signup, fee = TNT.duel.fee;
-  let text = `${TNT.name}・比武：${tnDate(c.D + TN.after)} 09:00 在這個校場。八人單淘汰三輪，不致死。報名 ${tnDate(sd)} 起，${fee} 兩。`;
+  const c = tnNow(), st = tnStage(c), d = day(), o = [], sd = c.D - TN.signup, q = tnQual('duel'), fee = tnFee('duel', q);
+  const when = TN.len > 1 ? `${tnDate(tnDuel0(c))} 到 ${tnDate(tnDuelEnd(c))}，每天 09:00` : `${tnDate(tnDuel0(c))} 09:00`;
+  let text = `${TNT.name}・比武：${when} 在這個校場。${TNT.duel.size} 人單淘汰 ${tnRounds()} 輪，不致死。報名 ${tnDate(sd)} 起，${fee ? fee + ' 兩' : '你拿了帖子，免費'}。`;
   if (st === 'notice') {
-    const q = tnQual('duel');
     if (c.duelIn) text += '\n你報上名了。';
     else if (q.ok) o.push([d < sd ? `報名比武（${tnDate(sd)} 起）` : `報名比武・${fee} 兩`, d < sd || P.gold < fee ? null : () => { P.gold -= fee; c.duelIn = 1; log(fill(TNS.duelIn, { date: tnDate(c.D + TN.after) }), 'good'); save(); UI.refresh(); }]);
-    else if (q.door === 'prelim' && c.pre === 0 && d === c.D - 1) o.push([`打預選・${fee} 兩・不致死・對手強度 ${TNT.duel.prelim.s}`, P.gold < fee || c.fight ? null : () => tnPrelim()]);
+    else if (q.door === 'prelim' && TNT.duel.prelim && c.pre === 0 && d === c.D - 1) o.push([`打預選・${fee} 兩・不致死・對手強度 ${TNT.duel.prelim.s}`, P.gold < fee || c.fight ? null : () => tnPrelim()]);
     else text += '\n' + q.why;
   }
   if (c.br) o.push(['看對戰表', () => tnPanel()]);
   if (st === 'duel' && tnMeIn(c) && !c.fight) text += '\n輪到你時主持會唱名，對手在圈裡等你。';
-  UI.choice('比武榜' + tnTag, text, o.concat([['離開']]));
+  UI.choice('比武榜' + tnTagOf(), text, o.concat([['離開']]));
 }
 function tnPrelim() {
   const c = tnNow(), fee = TNT.duel.fee, s = TNT.duel.prelim.s; if (P.gold < fee) return;
@@ -504,9 +573,10 @@ function tnStall() {
   });
 }
 Object.assign(ODEF[O.TBOARD], {
-  use(x, y) { if (!tnNow()) return; if (mapId() === 'wild') tnBoardForge(); else tnBoardDuel(); },
-  hint() { const c = tnNow(); return c ? { how: '撞上去', act: mapId() === 'wild' ? '鍛劍報名' : '比武報名', t: TNT.name, st: '', off: false } : null; }
+  use(x, y) { if (!tnNow()) return; if (tnIsForgeBoard(x, y)) tnBoardForge(); else tnBoardDuel(); },
+  hint(k, x, y) { const c = tnNow(); return c ? { how: '撞上去', act: tnIsForgeBoard(x, y) ? '鍛劍報名' : '比武報名', t: TNT.name, st: '', off: false } : null; }
 });
+const tnIsForgeBoard = (x, y) => mapId() === TN.fmap && (x === undefined || (x === TN.board[0] && y === TN.board[1]));
 Object.assign(ODEF[O.TMAT], {
   use() { if (tnStage() === 'duel') tnStall(); },
   hint() { return { how: '撞上去', act: '擺攤', t: `賣金創藥水、解毒丸給選手・收購價 ×${TNC.STALL.mult}・一天 ${TNC.STALL.max} 份`, st: '', off: false }; }
@@ -522,8 +592,8 @@ const tnSparOn = () => { const c = tnNow(); return !!c && tnStage(c) === 'notice
 { const f0 = talkOpts; talkOpts = function (e, sub, atk) {
   const o = f0(e, sub, atk); if (sub || e.k !== 'npc' || e.st === 's' || !tnNow()) return o;
   const d = DEF[e.def], c = tnNow();
-  if (d.id === 'px_bai' && c.br) o.unshift({ act: 'tn_br', label: '對戰表', extra: `${TNT.name}比武・第 ${Math.min(3, c.br.r)} 輪` });
-  if (d.camp && /^px_s\d$/.test(d.id) && tnSparOn()) { const w = tnSparWhy(); o.unshift({ act: 'tn_spar', label: '陪練', extra: w || `選手找人過招・${TNC.SPAR.h} 小時・${TNC.SPAR.silver} 兩`, dis: !!w }); }
+  if (d.id === TN.host && c.br) o.unshift({ act: 'tn_br', label: '對戰表', extra: `${TNT.name}比武・第 ${Math.min(tnRounds(), c.br.r)} 輪` });
+  if (TN.spar(d) && tnSparOn()) { const w = tnSparWhy(); o.unshift({ act: 'tn_spar', label: '陪練', extra: w || `選手找人過招・${TNC.SPAR.h} 小時・${TNC.SPAR.silver} 兩`, dis: !!w }); }
   if (d.id === 'gs_ya' && tnDarkOk()) o.unshift({ act: 'tn_dark', label: '暗盤', extra: `押比武首輪・每注 ${SHL_DATA.PITS.dy.bet.dark.amt} 兩・${c.bk.length}/${SHL_DATA.PITS.dy.bet.dark.max}` });
   return o;
 }; }
@@ -559,18 +629,21 @@ function tnSettle(bt) {
 }
 
 /* ---------- 對戰表（面板）：八個人、三輪的線，誰晉級、現在打哪一場 ---------- */
-const TBW = 880, TBH = 380;
+const TBW = 880, TBH = 380, tnBH = () => ({ 8: TBH, 16: 520, 32: 600 })[TNT.duel.size] || TBH;
 function tnBracketDraw(g, W, H, now) {
   const c = tnNow(); g.fillStyle = '#16120e'; g.fillRect(0, 0, W, H);
   if (!c || !c.br) { ctext(g, '對戰表還沒排出來。', W / 2, H / 2, { al: 'center', sz: 16, c: '#9bb0ab' }); return; }
-  const br = c.br, L = br.L, colX = [18, 300, 520, 700], rowY = (col, i) => 30 + (i + .5) * (320 / Math.pow(2, 3 - col)) , ps = tnPairs(br);
+  // 八人：第一欄有頭像；十六、三十二人：一行一個名字，欄距縮小
+  const br = c.br, L = br.L, R = tnRounds(), big = L.length > 8, w0 = big ? 190 : 230, wn = big ? 120 : 150;
+  const colX = big ? Array.from({ length: R + 1 }, (_, i) => i ? 18 + w0 + 30 + (i - 1) * Math.floor((W - w0 - 210) / (R - 1)) : 18) : [18, 300, 520, 700];
+  const rowY = (col, i) => 30 + (i + .5) * ((H - 60) / Math.pow(2, R - col)), ps = tnPairs(br);
   const cur = !c.over && br.A.length > 1 ? ps.findIndex((p, j) => br.W[j] === undefined) : -1;
   // 每一輪站著的人：第 0 欄是八個人；第 r 欄是第 r 輪的贏家
   const cols = [L.map((x, i) => i)];
-  for (let r = 1; r <= 3; r++) { const prev = cols[r - 1], nx = []; for (let j = 0; j < prev.length; j += 2) { const a = prev[j], b = prev[j + 1]; nx.push(br.lost[a] === r ? b : br.lost[b] === r ? a : (br.r > r || c.over) ? null : br.r === r && br.W[j >> 1] !== undefined ? br.W[j >> 1] : null); } cols.push(nx); }
+  for (let r = 1; r <= R; r++) { const prev = cols[r - 1], nx = []; for (let j = 0; j < prev.length; j += 2) { const a = prev[j], b = prev[j + 1]; nx.push(br.lost[a] === r ? b : br.lost[b] === r ? a : (br.r > r || c.over) ? null : br.r === r && br.W[j >> 1] !== undefined ? br.W[j >> 1] : null); } cols.push(nx); }
   g.lineWidth = 2;
-  for (let col = 0; col < 3; col++) for (let j = 0; j < cols[col].length; j += 2) {
-    const y0 = rowY(col, j), y1 = rowY(col, j + 1), ym = rowY(col + 1, j >> 1), x0 = colX[col] + (col ? 150 : 230), x1 = colX[col + 1];
+  for (let col = 0; col < R; col++) for (let j = 0; j < cols[col].length; j += 2) {
+    const y0 = rowY(col, j), y1 = rowY(col, j + 1), ym = rowY(col + 1, j >> 1), x0 = colX[col] + (col ? wn : w0), x1 = colX[col + 1];
     const live = col + 1 === br.r && (j >> 1) === cur;
     g.strokeStyle = live ? '#f2b441' : '#5a5040';
     g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + 20, y0); g.lineTo(x0 + 20, y1); g.lineTo(x0, y1); g.moveTo(x0 + 20, ym); g.lineTo(x1, ym); g.stroke();
@@ -581,17 +654,18 @@ function tnBracketDraw(g, W, H, now) {
     if (k === null || k === undefined) { ctext(g, '？', x + 20, y, { sz: 14, c: '#6a6050' }); return; }
     const p = L[k], out = br.lost[k] !== undefined && br.lost[k] <= ci, me = !!p.me;
     g.globalAlpha = out ? 0.45 : 1;
-    if (ci === 0) { portrait(g, me ? PLOOK : p.look, x, y - 18, 2); ctext(g, me ? P.name + '（你）' : p.n, x + 38, y - 6, { sz: 14, b: 1, c: me ? '#f2d27a' : '#efe6cf' }); ctext(g, me ? '' : `${TNF[p.s][0]}・${'★'.repeat(p.s)}`, x + 38, y + 10, { sz: 11, c: '#c8a878' }); }
-    else ctext(g, me ? P.name : p.n, x + 4, y, { sz: ci === 3 ? 18 : 14, b: 1, c: me ? '#f2d27a' : ci === 3 ? '#f2b441' : '#efe6cf' });
-    if (out && ci === 0) { g.strokeStyle = '#ee6a5c'; g.beginPath(); g.moveTo(x + 36, y - 6); g.lineTo(x + 36 + g.measureText(p.n).width + 4, y - 6); g.stroke(); }
+    if (ci === 0 && big) { ctext(g, (me ? P.name + '（你）' : p.n) + (me ? '' : ` ${TNF[p.s][0]}`), x, y, { sz: L.length > 16 ? 11 : 13, b: me ? 1 : 0, c: me ? '#f2d27a' : '#efe6cf' }); }
+    else if (ci === 0) { portrait(g, me ? PLOOK : p.look, x, y - 18, 2); ctext(g, me ? P.name + '（你）' : p.n, x + 38, y - 6, { sz: 14, b: 1, c: me ? '#f2d27a' : '#efe6cf' }); ctext(g, me ? '' : `${TNF[p.s][0]}・${'★'.repeat(p.s)}`, x + 38, y + 10, { sz: 11, c: '#c8a878' }); }
+    else ctext(g, me ? P.name : p.n, x + 4, y, { sz: ci === R ? 18 : big ? 12 : 14, b: 1, c: me ? '#f2d27a' : ci === R ? '#f2b441' : '#efe6cf' });
+    if (out && ci === 0) { const ox = big ? x - 2 : x + 36, oy = big ? y : y - 6; g.strokeStyle = '#ee6a5c'; g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + g.measureText(p.n).width + 4, oy); g.stroke(); }
     g.globalAlpha = 1;
   }));
-  ctext(g, c.over ? `冠軍：${c.dw}` : `第 ${br.r} 輪`, colX[3], 24, { sz: 15, b: 1, c: '#f2b441' });
-  if (c.pz) ctext(g, `頭獎：${itemName(c.pz.it)}（${c.pz.by}打的）`, colX[3] - 40, H - 22, { sz: 13, c: '#c8a878' });
+  ctext(g, c.over ? `冠軍：${c.dw}` : `第 ${br.r} 輪${TN.len > 1 ? `・第 ${Math.min(TN.len, day() - tnDuel0(c) + 1)} 天` : ''}`, colX[R] - (big ? 60 : 0), 24, { sz: 15, b: 1, c: '#f2b441' });
+  if (c.pz) ctext(g, `頭獎：${itemName(c.pz.it)}（${c.pz.by}打的）`, colX[R] - (big ? 160 : 40), H - 22, { sz: 13, c: '#c8a878' });
 }
 function tnPanel() {
   casOpenPanel({ cas: 1, draw: tnBracketDraw,
-    render() { const c = tnNow(); return { title: `${TNT.name}比武・對戰表 <small>不致死・生命掉到兩成判輸・走出圈算認輸</small>`, cls: 'cas', body: `${cvHTML(TBW, TBH)}<p class="note">${c && c.bk.length ? `暗盤押了 ${c.bk.length} 注。` : ''}${tnTitle() ? `你的名號：${tnTitle()}。` : ''}</p><div class="row">${optHTML({ act: 'leave', label: '收起來', extra: '' })}</div>` }; },
+    render() { const c = tnNow(); return { title: `${TNT.name}比武・對戰表 <small>不致死・生命掉到兩成判輸・走出圈算認輸</small>`, cls: 'cas', body: `${cvHTML(TBW, tnBH())}<p class="note">${c && c.bk.length ? `暗盤押了 ${c.bk.length} 注。` : ''}${tnTitle() ? `你的名號：${tnTitle()}。` : ''}</p><div class="row">${optHTML({ act: 'leave', label: '收起來', extra: '' })}</div>` }; },
     on: { leave() { closePanel(); } } });
 }
 
@@ -645,14 +719,17 @@ Object.assign(SHL_DATA.FAME.KNOWN, { fest_forge: '在鍛劍大會得過名次', 
 
 /* ---------- 說明：HA 的「大事」頁後面加列；沒有那頁就自己開「大會」 ---------- */
 { const HP0 = helpPages; helpPages = function () {
-  const p = HP0(), F = TNT.forge, U = TNT.duel;
-  const rows = [['原會', `一年兩場：夏 20 日、冬 5 日鍛劍（${TOWN_NAME}石記鐵鋪門口），三日後比武（破曉營校場）。前 ${TN.notice} 日開報名；那天灰窯原有大事就延 10 日`],
-    ['鍛劍', `鐵鋪門口的報名榜交件：自己打的、${F.recent} 日內打的主手兵器，一人一件，${F.fee} 兩（洪爐會免）。匠名 ${TNT.qual.forge.fame} 以上或洪爐會的人直接收，否則當場預審要良品以上`],
-    ['評分', `品級（凡 10、良 25、稀 45、傳 70）＋詞綴每條 4＋匠印 3＋用料（兵器底價的一半，最多 30）＋評審 ±5。前三名銀 ${TNT.prize.forge.join('／')} 兩、匠名 ${TNT.fame.forge.join('／')}；魁首得「百煉魁首」30 日，那把洪爐會出價買去當比武頭獎（不賣就拿第二名的）`],
-    ['比武', `校場的比武榜報名，${U.fee} 兩，比武前 ${TN.signup} 日起。武名 ${TNT.qual.duel.fame} 或破曉聲望 ${TNT.qual.duel.alt.rep[1]} 直接收，否則前一天在校場打一場預選。兇名、通緝、坐牢的不收`],
+  const p = HP0(), LT = TN_TIERS.local, LL = TN_LAY.local, F = LT.forge, U = LT.duel, SH = TN_TIERS.shan, WD = TN_TIERS.world;
+  const rows = [['原會', `一年兩場：夏 20 日、冬 5 日鍛劍（${TOWN_NAME}石記鐵鋪門口），三日後比武（破曉營校場）。前 ${LL.notice} 日開報名；那天灰窯原有大事就延 10 日`],
+    ['鍛劍', `鐵鋪門口的報名榜交件：自己打的、${F.recent} 日內打的主手兵器，一人一件，${F.fee} 兩（洪爐會免）。匠名 ${LT.qual.forge.fame} 以上或洪爐會的人直接收，否則當場預審要良品以上`],
+    ['評分', `品級（凡 10、良 25、稀 45、傳 70）＋詞綴每條 4＋匠印 3＋用料（兵器底價的一半，最多 30）＋評審 ±5。前三名銀 ${LT.prize.forge.join('／')} 兩、匠名 ${LT.fame.forge.join('／')}；魁首得「百煉魁首」30 日，那把洪爐會出價買去當比武頭獎（不賣就拿第二名的）`],
+    ['比武', `校場的比武榜報名，${U.fee} 兩，比武前 ${LL.signup} 日起。武名 ${LT.qual.duel.fame} 或破曉聲望 ${LT.qual.duel.alt.rep[1]} 直接收，否則前一天在校場打一場預選。兇名、通緝、坐牢的不收`],
     ['圈裡', '八人單淘汰三輪。輪到你，對手在白灰圈裡等你，走進圈就開打；生命掉到兩成判輸、走出圈算認輸，誰都不會死。贏了醫官溫姑替你包紮（回一半已失生命）'],
-    ['比武獎', `銀 ${TNT.prize.duel.slice(0, 3).join('／')} 兩、武名 ${TNT.fame.duel.slice(0, 4).join('／')}；冠軍拿頭獎、破曉聲望 +5、「比武魁首」30 日；自己打的刀自己奪冠是「刀成人成」。惡名的人只拿銀兩`],
+    ['比武獎', `銀 ${LT.prize.duel.slice(0, 3).join('／')} 兩、武名 ${LT.fame.duel.slice(0, 4).join('／')}；冠軍拿頭獎、破曉聲望 +5、「比武魁首」30 日；自己打的刀自己奪冠是「刀成人成」。惡名的人只拿銀兩`],
     ['附帶', `比武前三天營裡的兵頭上「陪練」（${TNC.SPAR.h} 小時 ${TNC.SPAR.silver} 兩）；比武那天站在圈外看別人過招；圈邊的空草蓆擺攤賣金創藥水、解毒丸（×${TNC.STALL.mult}，一天 ${TNC.STALL.max} 份）；前一夜鬼市的黑水牙郎收暗盤`],
+    ['山會', `一年一場，秋 ${SH.forge.days[0][1]} 日在鎮西城洪爐會總坊門口鍛劍（長案擺在總坊前），三日後在白虎營校場比武，比兩天：${SH.duel.size} 人四輪。前 ${SH.notice} 日開報名。鍛劍 ${SH.forge.fee} 兩、比武 ${SH.duel.fee} 兩；匠名、武名 ${SH.qual.duel.fame}，或 ${SH.qual.duel.place[2]} 日內在原會同一項拿過前 ${SH.qual.duel.place[1]} 名才收，鍛劍一定要良品以上。名聲 ${SH.invite} 以上洪爐會送帖子：免報名費、夾 ${SH.travel} 兩路費。王法通緝的不收比武`],
+    ['山會獎', `鍛劍銀 ${SH.prize.forge.join('／')} 兩；比武銀 ${SH.prize.duel.slice(0, 4).join('／')} 兩、武名 ${SH.fame.duel.slice(0, 4).join('／')}，冠軍白虎軍聲望 +5。魁首得「西山魁首」${SH.title.duel.days} 日`],
+    ['天下會', `四年一次（春 ${WD.forge.days[0][1]} 日），${WD.duel.size} 人五輪、比三天，資格看山會名次。辦的地方輪流，現在只有鎮西辦得起`],
     ['名氣之後', `武名小有名氣起，走在路上偶爾有人慕名攔路比劃（贏 ${TNC.CHAL.silver} 兩、武名 +1，輸 −1）。你打的刀被別人拿去奪冠，30 日內路上的劫匪有兩成是他`]];
   p.push(['大會', kv(rows)]);   // 併進「大事」頁會長到要捲，自己一頁
   return p;

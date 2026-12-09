@@ -188,7 +188,7 @@ KILL_HOOKS.push((e) => { if (e.def === 'tw_pick' && e.loot) { e.inv.push({ id: '
 { const UI0 = UI.interact; UI.interact = (e) => (e.def === 'tw_pick' && !isHostile(e) ? twPickPanel(e) : UI0(e)); }
 
 // 門板：治安「亂」的鎮，入夜（18 點後）店家早早打烊、窗門釘上木板（客棧照開）
-const twBoarded = (sh, t) => { const B = SHL_DATA.BUILDINGS[sh]; if (!B || !/^(market|apoth|smith|leather)$/.test(B.type)) return false; const tid = sh.slice(0, 2) === 'dy' ? 'duyin' : 'huiyao'; return !!S.towns && twOf(tid).O < 35 && SHL_TIME.minOfDay(t) >= 18 * 60; };
+const twBoarded = (sh, t) => { const B = SHL_DATA.BUILDINGS[sh]; if (!B || !/^(market|apoth|smith|leather)$/.test(B.type)) return false; const tid = sh.slice(0, 2) === 'dy' ? 'duyin' : sh.slice(0, 2) === 'zx' ? 'zhenxi' : 'huiyao'; return !!S.towns && twOf(tid).O < 35 && SHL_TIME.minOfDay(t) >= 18 * 60; };
 { const F0 = festShut; festShut = function (sh, t) { return F0(sh, t) || (twBoarded(sh, t) ? 'winter' : ''); }; }   // 'winter'：照舊當作沒開、不唸節慶那一句
 { const L0 = festShutLine; festShutLine = function (sh) { return L0(sh) || (twBoarded(sh, S.t) ? `街面不太平，${SHOPS[sh].n}天一擦黑就上了門板。` : ''); }; }
 { const FX0 = stirFx; stirFx = function (now, x0, y0, x1, y1) {

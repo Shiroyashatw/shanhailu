@@ -92,7 +92,7 @@ const ZX_NPCS = (function () {
       { pos: [66, 34], bed: [67, 28], sleep: [1, 8], sched: [[8, 66, 34, 1]], shop: 'zx_inn', inn: 1, zxRest: ZX.inn, zxInn: 'inn' },
       ['「一晚十兩，熱水另算——說笑的，熱水不另算。」', '「城門二更就關，晚了別在外頭晃。」']),
     mk('zx_herb', '懸壺總社藥師', 'herb', 'm', 'mild', 3, 4, { head: 'beard', hair: '#d7d2c8', skin: 3, body: 'robe', cloth: '#5d7a3a', trim: '#3f5a2a' },
-      { pos: [60, 46], bed: [66, 49], sleep: [21, 5], sched: [[5, 60, 46, 1], [17, 64, 48, 1], [19, 60, 46, 1]], shop: 'zx_apoth', zxJoin: '懸壺總社收社徒，要灰窯那邊懸壺社的薦書，等總社的規矩定下來再說。' },
+      { pos: [60, 46], bed: [66, 49], sleep: [21, 5], sched: [[5, 60, 46, 1], [17, 64, 48, 1], [19, 60, 46, 1]], shop: 'zx_apoth' },
       ['「往瘴澤去的，祛瘴丸帶兩顆，一顆管四個時辰。」', '「這方子抄本三十兩，抄的人手都抖了。」']),
     mk('zx_postm', '鎮西驛驛丞', 'trader', 'm', 'quiet', 3, 5, { head: 'hat', hair: '#3a3028', skin: 2, body: 'tunic', cloth: '#4a5a3a', hat: '#3a3a2a', pants: '#3a3540' },
       { pos: [84, 47], bed: [87, 50], sleep: [21, 5], sched: [[5, 84, 47, 1], [12, 85, 56, 2], [14, 84, 47, 1]], tea: 1, zxAsk: 1 },
@@ -101,7 +101,7 @@ const ZX_NPCS = (function () {
       { pos: [25, 15], bed: [37, 13], sleep: [22, 6], sched: [[7, 25, 15, 0], [12, 31, 21, 2], [13, 25, 15, 0]], zxFu: 1 },
       ['「府裡的事，一張一張排著辦。」', '「懸賞的榜文還沒蓋印，揭不得。」']),
     mk('zx_qm', '白虎營軍需官', 'soldier', 'm', 'stingy', 7, 5, BH(2, { head: 'short', cloth: '#3a3a44' }),
-      { pos: [27, 34], bed: [35, 32], sleep: [22, 6], sched: [[6, 27, 34, 0]], shop: 'zx_camp', brave: 1, zxJoin: '白虎營本營收兵要將軍府的令，眼下只管軍需。從軍先去渡陰關找伍長。' },
+      { pos: [27, 34], bed: [35, 32], sleep: [22, 6], sched: [[6, 27, 34, 0]], shop: 'zx_camp', brave: 1, zxJoin: '從軍去將軍府找書辦報名。營兵起在我這裡買軍需打折：營兵九折、什長八五、百夫長八折。' },
       ['「盔甲刀槍，照官價。要賒帳，免談。」', '「營裡的兵九折？那得先是營裡的兵。」']),
     mk('zx_cang', '鎮西糧倉倉官', 'soldier', 'm', 'quiet', 5, 5, { head: 'hat', hair: '#555', skin: 1, body: 'tunic', cloth: '#5a5040', hat: '#3a3a2a', pants: '#3a3540' },
       { pos: [42, 17], bed: [45, 17], sleep: [21, 5], sched: [[5, 42, 17, 1], [11, 43, 21, 2], [13, 42, 17, 1]], shop: 'zx_granary' },
@@ -110,7 +110,7 @@ const ZX_NPCS = (function () {
       { pos: [20, 33], bed: [18, 34], sleep: [22, 6], sched: [[6, 20, 33, 1]], zxHeal: 1 },
       ['「破曉的人在白虎的城裡，借一塊地方治傷。」', '「傷口別碰瘴水，爛得快。」']),
     mk('zx_smith', '洪爐會總坊爐頭', 'miner', 'm', 'hot', 8, 3, { head: 'beard', hair: '#2e2a28', skin: 2, body: 'apron', cloth: '#4a3a32' },
-      { pos: [22, 50], bed: [28, 52], sleep: [23, 5], sched: [[5, 22, 50, 1]], shop: 'zx_forge', brave: 1, zxJoin: '總坊收匠徒，要先在灰窯石師傅那裡出師。總坊的考法還沒定。' },
+      { pos: [22, 50], bed: [28, 52], sleep: [23, 5], sched: [[5, 22, 50, 1]], shop: 'zx_forge', brave: 1 },
       ['「三座爐，一座都不許熄。」', '「礦拿來，好的我都收。」']),
     mk('zx_monk', '鎮西神龕廟祝', 'drifter', 'm', 'mild', 3, 4, { head: 'bald', hair: '#888', skin: 3, body: 'robe', cloth: '#8a6a3a', trim: '#5a4a2a' },
       { pos: [39, 48], bed: [44, 46], sleep: [21, 5], sched: [[5, 39, 48, 1], [6, 37, 55, 0], [7, 39, 48, 1], [17, 37, 55, 0], [18, 39, 48, 1]], zxZhou: 1 },
@@ -385,15 +385,116 @@ function zxTollStop() {
 }
 // 鎮西大：鎮民走一趟可能比預設的找路上限（3000 格）遠，在這張圖上放寬
 { const st0 = stepTo; stepTo = function (e, tx, ty, maxN) { return st0(e, tx, ty, maxN || (CUR_MAP === 'zhenxi' && e && e.k === 'npc' ? 12000 : undefined)); }; }
+// 白虎軍聲望 10 起免過路費（舊版 region_zz.js 的 toll.free）
+const zxTollFree = () => repOf('warlord') >= ZX_TOLL_FREE;
 { const tm0 = tryMove; tryMove = function (dx, dy, atk) {
-  if (mapId() === 'zhenxi' && !atk && dx < 0 && P.x === 91 && P.y >= 39 && P.y <= 41 && !zxGateShut() && zxS().paid !== day() && zxTollStop()) return false;
+  if (mapId() === 'zhenxi' && !atk && dx < 0 && P.x === 91 && P.y >= 39 && P.y <= 41 && !zxGateShut()) {
+    if (zxLawGate()) return false;
+    zxRelease();
+    if (zxS().paid !== day() && !zxTollFree() && zxTollStop()) return false;
+  }
   return tm0(dx, dy, atk);
 }; }
 
+/* ---------- 東口關盤查（舊版 law.js gate、gateCheck，數字讀 LAW.CHECK、LAW.SNEAK）：
+   嫌疑：身上有贓物五成、有重罪一定翻擔子，沒東西的一成五被瞄一眼；通緝：補罰金、塞錢、潛入、離開；重犯：潛入、自首、離開；死罪：潛入、束手、拒捕、逃。
+   兵橫身擋在門洞前，選項出在他頭上；翻擔子跑進度環，翻出東西他頭上紅「！」。一天過了一次關就不再攔 ---------- */
+const ZX_TOLL_FREE = 10, ZX_SEARCH_MIN = 20;
+Object.assign(HB, { zg_fine: ['ui_coin', '補罰金'], zg_bribe: ['ui_coin', '塞錢'], zg_sneak: ['ui_explore', '潛入'], zg_leave: ['a_retreat', '離開'], zg_surr: ['dogtag', '自首'],
+  zg_submit: ['dogtag', '束手'], zg_fight: ['a_attack', '動手'], zg_flee: ['a_retreat', '逃'], zg_accept: ['bag', '受查'], zg_talk: ['ui_talk', '說情'], zg_cbribe: ['ui_coin', '塞錢'] });
+const zxSneakP = (t) => { const S0 = LAW.SNEAK, p = clamp(S0.a + S0.kShen * (attrVal('shen') - 10) + S0.kShan * profLv('shan') + (TM.phaseOf(S.t) === 'night' ? S0.night : 0), S0.lo, S0.hi); return t >= 4 ? p * S0.deathMult : p; };
+// 測試掛鉤：window.ZX_ROLL 設成數字時，東口關的擲骰都用它
+const zxRoll = () => (typeof window.ZX_ROLL === 'number' ? window.ZX_ROLL : rnd());
+// 放行：當天不再攔；擋在門洞前的兵讓到旁邊，再慢慢走回崗位
+function zxPassed() { zxS().gk = day(); zxRelease(); }
+function zxRelease() {
+  const g = zxTollMan(); if (!g || !g._zxHold) return; g._zxHold = 0;
+  if (g.y === P.y && g.x < P.x) { const sp = [[g.x, g.y - 1], [g.x, g.y + 1]].find(([x, y]) => passable(x, y, g) && !entAt(x, y)); if (sp) { g.x = sp[0]; g.y = sp[1]; g._path = null; } }
+}
+// 兵橫身站到你面前的路上（duyin.js taxStop 的做法）
+function zxGateStand(g) {
+  const sp = [[P.x - 1, P.y], [P.x, P.y - 1], [P.x, P.y + 1]].find(([x, y]) => passable(x, y, g) && !entAt(x, y));
+  if (sp) { g.x = sp[0]; g.y = sp[1]; g._path = null; }
+  g.fx = P.x < g.x ? -1 : 1; UI.stopAuto(); g._zxHold = S.t + 15;   // 站住不回崗，等你選完
+}
+function zxLawGate() {
+  const s = lawSt(), t = P.wanted || 0, g = zxTollMan(), G = LAWS.gate;
+  if (!t || !g || s.case || S.arrest || HEAD || zxS().gk === day()) return false;
+  if (t === 1) return zxGateCheck(g);
+  zxGateStand(g); UI.emote(g, '!'); s.gate = 1;
+  log((t === 2 ? fill(G.t2, { fine: fineOf() }) : t === 3 ? G.t3 : G.t4).replace(/城門/g, '東口關').replace(/守衛/g, '守卒'), 'bad');
+  zxGateHead(g, t, true); return true;
+}
+const ZX_GATE_LINE = { 2: (f) => `「門上貼著你的懸賞令。補了罰金才准進，${f} 兩。」`, 3: () => '「告示上的重犯，不准進城。」', 4: () => '「死罪犯人！拿下！」' };
+function zxGateHead(g, t, sneakOk) {
+  const s = lawSt(), G = LAWS.gate, f = fineOf(), b = Math.ceil(LAW.CHECK.bribe * f);
+  const sn = { act: 'zg_sneak', label: G.sneak, extra: `${pc(zxSneakP(t))}・失手就被盯上`, cls: 'crime' }, lv = { act: 'zg_leave', label: G.leave, extra: '回頭' };
+  const rows = t === 2 ? [{ act: 'zg_fine', label: G.payFine, extra: `${f} 兩・進城`, dis: P.gold < f }].concat(s.felony ? [] : [{ act: 'zg_bribe', label: G.bribe, extra: `${b} 兩・${pc(LAW.CHECK.bribeP)}`, cls: 'crime', dis: P.gold < b }], [sn, lv])
+    : t === 3 ? [sn, { act: 'zg_surr', label: G.surrender, extra: '押進牢房' }, lv]
+    : (sneakOk ? [sn] : []).concat([{ act: 'zg_submit', label: G.submit, extra: G.submitNote }, { act: 'zg_flee', label: G.flee, extra: pc(fleeP()) }, { act: 'zg_fight', label: G.resist, extra: '守卒會動刀', cls: 'danger' }]);
+  const go = (a) => { headClose(); s.mode = t >= 4 ? 'arrest' : 'surr'; lawChoose(a, g); };
+  headOpen({ kind: 'ent', e: g, sub: 0, line: ZX_GATE_LINE[Math.min(4, t)](f), rows() { return [rows]; },
+    on: {
+      zg_fine() {
+        if (P.gold < f) return; P.gold -= f; s.pass = S.t + 1440; headClose(); log(fill(G.paid, { n: f }), 'sys');
+        if (!zxGateCheck(g)) { say(g, '「罰金收了。進去吧。」'); zxPassed(); } UI.refresh();
+      },
+      zg_bribe() {
+        if (P.gold < b) return; P.gold -= b; headClose();
+        if (zxRoll() < LAW.CHECK.bribeP) { zxPassed(); s.pass = S.t + 1440; say(g, '「（把錢揣進袖子）……沒看見你。」'); log(fill(G.bribed, { n: b }), 'crime'); }
+        else { addW('obstruct'); say(g, '「錢我收了，人還是不准進。」'); log(G.bribeFail, 'bad'); }
+        UI.refresh();
+      },
+      zg_sneak() {
+        headClose();
+        if (zxRoll() < zxSneakP(t)) { const y = P.y; zxPassed(); P.x = 88; P.y = y; P._path = null; unstick(); log(G.sneaked, 'good'); endTurn(5); UI.refresh(); return; }
+        log(G.sneakFail, 'bad'); UI.emote(g, '!'); markOn(g, 'warn', 6000);
+        if (t >= 4) return zxGateHead(g, t, false);
+        s.mode = 'check'; s.gate = 1;   // 舊版：潛入失手只剩拋貨跑、動手
+        headOpen({ kind: 'ent', e: g, sub: 0, line: '「想從哪溜進去？站住！」', rows() { return [[{ act: 'zg_flee', label: LAWS.check.flee, extra: pc(fleeP()) }, { act: 'zg_fight', label: LAWS.check.fight, extra: '守卒會動刀', cls: 'danger' }]]; },
+          on: { zg_flee() { headClose(); lawChoose('flee', g); }, zg_fight() { headClose(); lawChoose('fight', g); } } });
+      },
+      zg_leave() { headClose(); g._zxHold = 0; log(G.left); },
+      zg_surr() { go('surr'); }, zg_submit() { go('submit'); }, zg_fight() { go('fight'); }, zg_flee() { go('flee'); }
+    } });
+}
+// 嫌疑檔（或通緝補完罰金）：有贓物、重罪才擲要不要翻；沒東西的偶爾被瞄一眼。回 true：攔下來翻擔子
+function zxGateCheck(g) {
+  const s = lawSt(), felony = !!s.felony;
+  if (hasStolen() || felony) {
+    if (zxRoll() < (felony ? LAW.CHECK.p1Felony : LAW.CHECK.p1)) { zxSearch(g); return true; }
+    zxPassed(); return false;
+  }
+  zxPassed();
+  if (zxRoll() < LAW.CHECK.p1Patrol) { UI.emote(g, '…'); say(g, '「（瞄了一眼擔子）走吧。」'); log(LAWS.gate.t1pass); }
+  return false;
+}
+function zxSearch(g) {
+  const s = lawSt(); zxGateStand(g); s.gate = 1;
+  UI.emote(g, '…'); log(`${eName(g)}橫身擋住門洞：「站住，包袱打開。」他蹲下來一件一件翻你的行囊。`, 'npc');
+  actRing(ZX_SEARCH_MIN, '翻行囊', () => {
+    passTime(ZX_SEARCH_MIN, { safe: 1 }); if (S.over) return;
+    zxGateStand(g); const k = checkInfo(); s.mode = 'check'; s.gate = 1; zxS().gk = day();
+    UI.emote(g, '!'); markOn(g, 'warn', 8000);
+    const what = k.c.length ? k.c.map(x => CHARGE_N[x.id]).join('、') : '';
+    log(what ? `${eName(g)}翻出了東西（${what}），一把按住你的擔子。` : `${eName(g)}認出了你。`, 'bad');
+    headOpen({ kind: 'ent', e: g, sub: 0, line: (what ? '「這是什麼？哪來的？」' : '「慢著……你這張臉，告示上見過。」') + meetText('check').replace(/^.*?。/, ''),
+      rows() { return [meetOpts('check').map(([a, label, extra, cls, dis]) => ({ act: a === 'bribe' ? 'zg_cbribe' : 'zg_' + a, label, extra, cls, dis }))]; },
+      on: Object.fromEntries(['accept', 'talk', 'cbribe', 'flee', 'fight'].map(a => ['zg_' + a, function () { headClose(); lawChoose(a === 'cbribe' ? 'bribe' : a, g); if (!lawSt().case && !S.arrest) zxRelease(); }])) });
+  });
+}
+// 門口兩名守卒：人在關外（x ≥ 89）由上面的盤查接手，不自己走過來拿人；拒捕、死罪被看見照舊動手
+{ const gt0 = guardTurn; guardTurn = function (e) {
+  if (mapId() === 'zhenxi' && (e.def === 'zx_toll1' || e.def === 'zx_toll2') && P.x >= 89 && !lawSt().resist && !(P.wanted >= 4 && e.st === 'h')) { if (e.st === 'h') e.st = 'n'; e._law = 0; return S.t < (e._zxHold || 0); }
+  return gt0(e);
+}; }
+// 城門進鎮的違禁查驗（black.js）在鎮西由東口關盤查代替，不再擲第二次
+{ const gc0 = gateCheckP; gateCheckP = function () { return mapId() === 'zhenxi' ? 0 : gc0(); }; }
+
 /* ---------- 人的頭上按鈕：二房東與客棧掌櫃的價錢、入會、打聽、治傷、施粥、公事、借宿 ---------- */
 function zxLodge(e) {
-  const d = DEF[e.def], r0 = INN.rest; INN.rest = d.zxRest; zxS().inn = d.zxInn;
-  try { return rentRoom(e); } finally { INN.rest = r0; }
+  const d = DEF[e.def], r0 = INN.rest, c0 = S.cash.hy_inn; INN.rest = d.zxRest; zxS().inn = d.zxInn;
+  try { return rentRoom(e); } finally { INN.rest = r0; if (!DEF[e.def].shop) { if (c0 === undefined) delete S.cash.hy_inn; else S.cash.hy_inn = c0; } }   // 二房東沒有店：rentRoom 會把錢記到 hy_inn，退回去
 }
 const ZX_ASK = ['「南門出去一個時辰就是瘴口村，再往南是瘴澤。霧黃的地方別待久。」', '「北門外是北郊，枯柳村、鹽井村，再往北的坡上有窮奇寨的人。」',
   '「往東三個時辰接官道，石橋西頭就是。破曉營在河那邊。」', '「城裡的事問將軍府，買賣找天星，看病找總社。」'];
@@ -406,7 +507,7 @@ const ZX_ASK = ['「南門出去一個時辰就是瘴口村，再往南是瘴澤
     if (d.zxAsk) add.push({ act: 'zx_ask', label: '打聽', extra: '問路' });
     if (d.zxHeal) add.push({ act: 'zx_heal', label: '治傷', extra: `${ZX.heal} 兩・一個時辰・生命回滿`, dis: P.gold < ZX.heal });
     if (d.zxZhou) { const z = zxZhouNow(); add.push({ act: 'zx_zhou', label: '領粥', extra: z < 0 ? '清晨 6 點、傍晚 5 點施粥' : zxS().zhou === z ? '這一頓領過了' : `一碗・飽食 +${ZX.gruel}`, dis: z < 0 || zxS().zhou === z }); }
-    if (d.zxFu) add.push({ act: 'zx_fu', label: '公事', extra: '懸賞、入營' });
+    if (d.zxFu) add.push({ act: 'zx_fu', label: '懸賞', extra: '將軍府的懸賞榜' });
     if (d.zxToll && zxS().paid !== day()) add.push({ act: 'zx_pay', label: '交過路費', extra: `${ZX.toll} 兩`, dis: P.gold < ZX.toll });
     o.splice(i < 0 ? o.length : i, 0, ...add); return o;
   };
@@ -423,7 +524,7 @@ const ZX_ON = {
     const z = zxZhouNow(); if (z < 0 || zxS().zhou === z) { this.line = '「這頓施完了，下一頓再來。」'; return; }
     zxS().zhou = z; P.sat = Math.min(100, P.sat + ZX.gruel); this.line = '「（舀了一大勺）燙，慢點喝。」'; log(`你領了一碗稀粥。飽食 +${ZX.gruel}。`, 'good'); endTurn(10);
   },
-  zx_fu() { this.line = '「懸賞的榜文在府門外，還沒蓋印，揭不得。想進白虎營，等將軍府的令。」'; },
+  zx_fu() { headClose(); boardPanel(); },
   zx_pay(e) { if (P.gold < ZX.toll) { this.line = '「沒錢？」'; return; } P.gold -= ZX.toll; zxS().paid = day(); zxS().warn = 1; this.line = '「（收下）拿著籤子。」'; log(`你交了 ${ZX.toll} 兩過路費。`, 'sys'); UI.refresh(); }
 };
 { const ip0 = interactPanel;
@@ -435,11 +536,11 @@ const ZX_ON = {
 
 /* ---------- 物件：鎖著的門、懸賞榜、告示牌、粥鍋、牌樓、鐘鼓樓 ---------- */
 const ZX_READ = {
-  [O.ZX_BOUNTY]: ['懸賞榜', '「鎮西將軍府懸賞」\n一、窮奇寨嘍囉，北坡劫道，每首級若干兩。\n二、瘴澤蠱蟲成群，傷人畜，除之有賞。\n三、殃宅外亂葬崗屍傀夜出，見者報府。\n榜文還沒蓋印。底下有人用炭筆畫了一個問號。'],
   [O.ZX_NOTICE]: ['告示牌', `「城門晨五更開、夜二更閉（${hhmm(ZX_SHUT[1] * 60)}／${hhmm(ZX_SHUT[0] * 60)}）。\n東口關過路，每人二兩；鹽鐵另議。\n城內不許動刀，違者送將軍府。\n—— 鎮西將軍府」\n旁邊一張小紙：「神龕早晚施粥。」`],
   [O.ZX_DRUM]: ['鐘鼓樓', '石台上一面大鼓、一口銅鐘。晨鐘一響開城門，暮鼓三通關城門。\n台下的拱門裡有人擺了個賣糖人的小攤，攤子空著。'],
   [O.ZX_ARCH]: ['牌樓', '紅柱青瓦的牌樓，匾上的金字被風沙磨淡了。'], [O.ZX_ARCHV]: ['牌樓', '「東市」兩個金字，掛在大街正中的牌樓上。']
 };
+Object.assign(ODEF[O.ZX_BOUNTY], { use() { boardPanel(); }, hint() { return { how: '撞上去', act: '看懸賞', t: '鎮西將軍府', st: boardOpen() ? '' : '府衙下班了，只能看', off: false }; } });
 for (const id in ZX_READ) Object.assign(ODEF[id], { use() { UI.info(ZX_READ[id][0], ZX_READ[id][1]); }, hint() { return { how: '撞上去', act: '看', t: '', st: '', off: false }; } });
 Object.assign(ODEF[O.ZX_LOCKED], {
   use(x, y) {
@@ -485,7 +586,7 @@ MAPS.zhenxi = {
   areas: [['東郊雜居巷', 102, 31, 9, 6, { nocamp: '巷子裡擠得連躺的地方都沒有。借宿四兩，找二房東。' }], ['東口關', 94, 40, 3, 3, { nocamp: '稅卡前面不許躺。' }]],
   lairs: [], layout: { 東郊雜居巷: [], 東口關: [] },
   get exits() { return ZX_EXITS.filter(e => typeof MAPS[e.to] !== 'undefined'); },
-  town: { id: 'zhenxi', name: '鎮西城', rect: ZX_RECT, gates: [], jail: { pos: ZX_JAIL, b: 'zx_jail', evid: ZX_EVID }, get inn() { return ZX_INNS[(S && S.zx && S.zx.inn) || 'inn']; }, label: [52, 30], where: zxWhere },
+  town: { id: 'zhenxi', name: '鎮西城', rect: ZX_RECT, gates: ZX_GATES.e.concat(ZX_GATES.s, ZX_GATES.n), jail: { pos: ZX_JAIL, b: 'zx_jail', evid: ZX_EVID }, get inn() { return ZX_INNS[(S && S.zx && S.zx.inn) || 'inn']; }, label: [52, 30], where: zxWhere },
   marks: [],
   ground: roadGround, fx: zxFx, build: buildZhenxi, tick: zxTick,
   init() {
@@ -499,8 +600,6 @@ MAPS.zhenxi = {
 MAPS.guandao.exits.push({ to: 'zhenxi', x: 48, y: 0, hours: 3 });
 
 TW_NAME.zhenxi = '鎮西城';   // 進城的橫幅、時疫波及的鎮名（towns.js、evt_plague.js）
-/* ---------- 城況還沒有（第 17 批）：律法讀 twNow() 的治安、駐軍時給一份不存檔的暫代值（照舊版 SPEC-REGION2：治安 65、駐軍 3） ---------- */
-{ const tw0 = twS; twS = function () { const W = tw0(); if (!Object.prototype.hasOwnProperty.call(W, 'zhenxi')) Object.defineProperty(W, 'zhenxi', { value: { P: 50, O: 65, T: 0, Gnom: 3, Geff: 3, F: 0, debt: 0, rescueCd: 0, taxCut: 0, news: [], lv: '' }, enumerable: false, writable: true }); return W; }; }
 
 /* ---------- 大地圖：民居、棚屋不一間一間標名字 ---------- */
 { const bm0 = bigMapURL; bigMapURL = function () {
@@ -514,12 +613,12 @@ TW_NAME.zhenxi = '鎮西城';   // 進城的橫幅、時疫波及的鎮名（tow
   const p = HP0();
   p.push(['鎮西城', kv([
     ['怎麼去', `官道西段石橋西頭往北的岔路，走到圖邊（約 3 小時）。南門往瘴澤、北門往北郊，各約 1 小時；西邊是城牆，沒有門`],
-    ['東口關', `城的東門。從東邊進門洞要交過路費 ${ZX.toll} 兩（稅卒翻一下擔子），當天再進出不收`],
+    ['東口關', `城的東門。從東邊進門洞要交過路費 ${ZX.toll} 兩（稅卒翻一下擔子），當天再進出不收；白虎軍聲望 ${ZX_TOLL_FREE} 起免收。身上有案的另有盤查`],
     ['城門', `${hhmm(ZX_SHUT[0] * 60)} 關、${hhmm(ZX_SHUT[1] * 60)} 開。關了撞城門：等到天亮、去東郊借宿（${ZX.jiao} 兩）、或塞 ${ZX.bribe} 兩給門卒走小門`],
     ['東市', `西城客棧（住一晚 ${ZX.inn} 兩）、天星商號（什麼都收、能鑑定）、懸壺總社（祛瘴丸、方子抄本）、市集、鎮西驛（茶水、問路）`],
     ['軍城', `將軍府（門外懸賞榜）、白虎營的軍需帳（盔甲刀槍）、糧倉（平價糧，只收生肉）、破曉分營（治傷 ${ZX.heal} 兩）、牢`],
     ['南城', '洪爐會總坊（兵器、收礦與裝備）、神龕（清晨 6 點、傍晚 5 點施粥，一頓一碗）、民居。義莊和一扇不掛牌的門都鎖著'],
-    ['還沒有的', '城裡的王法盤查、城況、鎮西的行情、懸賞、總社與本營的入會、山會，之後才開']])]);
+    ['規矩', '王法、東口關盤查、牢、懸賞、行情、總坊總社的入會、山會，見「鎮西的規矩」頁']])]);
   return p;
 }; }
 HELP_CAT['鎮西城'] = 4;
