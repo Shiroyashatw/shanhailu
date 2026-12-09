@@ -147,8 +147,8 @@ const hostileNear = (r) => (p) => p.evaluate((r) => S.ents.some(e => !e.dead && 
   const KEEP = ['止血草', '金創藥', '乾餅', '火折子', '柴', '傷藥', '鏽', '布衣', '開鎖'];   // 其餘撿來的都賣
   const sold6 = await sellAll(p, null, KEEP); console.log('     賣了：' + sold6.join('、') + `（銀 ${g6}→${(await T.st()).gold}）`);
   const fare = 10 + 8;   // 車錢、今晚的房錢
-  const room = async () => Math.floor(((await T.st()).gold - fare) / 5);
-  await buy(p, '粗鹽', Math.min(8, await room())); await buy(p, '生鐵', Math.min(6, await room()));
+  const room = async (each) => Math.floor(((await T.st()).gold - fare) / each);   // each：一件大概多少錢（生鐵比粗鹽貴；估少了會把車錢花掉）
+  await buy(p, '粗鹽', Math.min(8, await room(5))); await buy(p, '生鐵', Math.min(6, await room(8)));
   const contra = await p.evaluate(() => cargo().q); ok(contra > 0, `買了鹽鐵 ${contra} 件（${contra > 16 ? '超量，過關要擲查不查' : '沒超量，過關不會被查'}）`); await T.shot('bought'); await T.esc();
 
   // 7. 客棧住一晚（乘黃車 07:00 才發車）
