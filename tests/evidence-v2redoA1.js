@@ -7,9 +7,9 @@ const fs = require('fs'), http = require('http'), path = require('path');
 const { chromium } = require('playwright');
 const HERE = path.resolve(__dirname, '..'), OUT = path.resolve(process.argv[3] || path.join(HERE, 'docs/evidence/v2-redoA1')), OLD = path.resolve(process.argv[2] || '.');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.json': 'application/json' };
-const serve = (root) => new Promise((res) => { const s = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html'; fs.readFile(path.join(root, p), (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream' }); r.end(b); }); }); s.listen(0, '127.0.0.1', () => res(s)); });
+const serve = (root) => new Promise((res) => { const s = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/old.html'; fs.readFile(path.join(root, p), (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream' }); r.end(b); }); }); s.listen(0, '127.0.0.1', () => res(s)); });
 const noProbe = () => { let v; Object.defineProperty(window, 'SHL_STAGE3D', { configurable: true, get: () => v, set: (x) => { x.probe = () => {}; v = x; } }); };
-const Q = '/index.html?seed=7&fresh=1&origin=drifter&art=3e&fps=1';
+const Q = '/old.html?seed=7&fresh=1&origin=drifter&art=3e&fps=1';
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });

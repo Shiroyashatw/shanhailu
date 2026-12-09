@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* 《山海錄》DEV-NPC 人事模擬：多種子跑 10 年，對照 SPEC-NPC 第 9.4 節第二輪驗算（issue #27）的關鍵數字
  * 用法：node tools/sim_npc.js [種子數=50] [天數=1200]
- * 不開瀏覽器：照 index.html 的順序載入遊戲邏輯（同 tools/audit_lib.js，另加 npc_names.js、npc_data.js、npc.js），
+ * 不開瀏覽器：照 old.html 的順序載入遊戲邏輯（同 tools/audit_lib.js，另加 npc_names.js、npc_data.js、npc.js），
  * 開新局後直接逐日呼叫 js/npc.js 的日結（玩家待在灰窯鎮：灰窯每日結、其他鎮每 30 日結），用的是遊戲裡同一份規則與數字。
  * 每 30 日進一次灰窯鎮放路人（實體化），並讓第一個路人跟玩家見面，量撞名與同場景同姓。
  * 對不上的數字照實列出，不為了對上而改規則。

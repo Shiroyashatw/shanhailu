@@ -8,10 +8,10 @@
 const http = require('http'); const fs = require('fs'); const path = require('path'); const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..');
 (async () => {
-  const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html'; const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': p.endsWith('.js') ? 'text/javascript; charset=utf-8' : p.endsWith('.css') ? 'text/css' : 'text/html; charset=utf-8' }); fs.createReadStream(f).pipe(r); });
+  const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/old.html'; const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': p.endsWith('.js') ? 'text/javascript; charset=utf-8' : p.endsWith('.css') ? 'text/css' : 'text/html; charset=utf-8' }); fs.createReadStream(f).pipe(r); });
   await new Promise((res) => srv.listen(0, '127.0.0.1', res));
   const browser = await chromium.launch(); const page = await browser.newPage();
-  await page.goto('http://127.0.0.1:' + srv.address().port + '/index.html?seed=20261127&fresh=1&origin=drifter&fx=0');
+  await page.goto('http://127.0.0.1:' + srv.address().port + '/old.html?seed=20261127&fresh=1&origin=drifter&fx=0');
   await page.waitForSelector('[data-testid=town]');
   const out = await page.evaluate(() => {
     const G = window.SHL; const S = G.state; const D = window.SHL_DATA;

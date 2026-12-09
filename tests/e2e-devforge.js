@@ -20,7 +20,7 @@ function serve() {
   return new Promise((res) => {
     const srv = http.createServer((req, resp) => {
       let p = decodeURIComponent(req.url.split('?')[0]);
-      if (p === '/') p = '/index.html';
+      if (p === '/') p = '/old.html';
       const f = path.join(ROOT, p);
       if (!f.startsWith(ROOT) || !fs.existsSync(f)) { resp.writeHead(404); return resp.end('404'); }
       resp.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' });
@@ -123,7 +123,7 @@ const MISS = '{ grade: 0, up: 0.99, ruin: 0.99, blast: 0.99, all: 0.5 }'; // 稀
   const consoleErrors = [];
   page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
   page.on('pageerror', (e) => consoleErrors.push(String(e)));
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0');
+  await page.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0');
   await page.waitForSelector('[data-testid=town]');
   await ev(page, `G._debug.craftForce(${MISS}); S.silver = 2000; S.world.tide = null; S.world.next = 1e9; return true;`);
 
@@ -246,7 +246,7 @@ const MISS = '{ grade: 0, up: 0.99, ruin: 0.99, blast: 0.99, all: 0.5 }'; // 稀
 
   // ================= 存檔 =================
   const v1 = await ev(page, `roomy(); town('huiyao', 'hy_smith'); FG.X(true).unsigned = true; fg('p_blade_short', [['ore_fe', 2]]); K.save(); return true;`);
-  await page.goto(base + 'index.html?fx=0&walk=0'); await page.waitForSelector('[data-testid=town], [data-testid=wild]');
+  await page.goto(base + 'old.html?fx=0&walk=0'); await page.waitForSelector('[data-testid=town], [data-testid=wild]');
   const v2 = await ev(page, `const i = eqIdx((e) => e.sign); return { rank: R.rankOf('honglu'), uns: S.ident.x.honglu.unsigned, sign: i >= 0 && S.pack[i].eq.sign.mark === false, batch: CR.knownList('duan').includes('p_batch') };`);
   check('[存檔] 讀回來：爐匠、落款開關、成品的 eq.sign、會裡教的圖樣都在', v1 && v2.rank === 2 && v2.uns === true && v2.sign && v2.batch, v2);
 

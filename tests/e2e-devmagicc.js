@@ -69,7 +69,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const browser = await chromium.launch();
   const errs = [];
   const watch = (pg) => { pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); pg.on('pageerror', (e) => errs.push(String(e))); };
-  const URL = base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0';
+  const URL = base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0';
   const init = 'G._debug.dyn(false); if (G._debug.noSick) G._debug.noSick(true); G._debug.calmWx(true); G._debug.forceWeather("clear"); return true;';
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }); require('./lib-bp').patch(page); // DEV-UI2-f：沒有 bp=flat 了，點建築裡的鈕之前先走到它所在的子頁 watch(page);
   await page.goto(URL); await page.waitForSelector('[data-testid=town]'); await ev(page, init);
@@ -199,7 +199,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   await ev(page, `town('hy_shrine'); K.emit(); return 1;`);
   await shot(page, 'devmagicc-05-shrine-shop.png');
   const before = await ev(page, `empty(); K.addItem({ k: 'fu_dingpo', n: 1 }); S.prof.zhifu.lv = 12; town('hy_shrine'); mats(); CR.fill('fu', 'r_dingpo'); CR.brew('fu'); G.save(); K.commit(); return JSON.stringify([S.pack.filter((x) => x && /^fu_/.test(x.k)), S.prof.zhifu, CR.knownList('fu')]);`);
-  await page.goto(base + 'index.html?fx=0&walk=0'); await page.waitForSelector('#col-right');
+  await page.goto(base + 'old.html?fx=0&walk=0'); await page.waitForSelector('#col-right');
   const after = await ev(page, `return JSON.stringify([S.pack.filter((x) => x && /^fu_/.test(x.k)), S.prof.zhifu, window.SHL_CRAFT.knownList('fu')]);`);
   check('[AC-MG-25] 存讀檔：買的符、自己畫的符（作者、強度）、製符熟練、會的符譜都在', before === after && /"by"/.test(after), { before: before.slice(0, 160), after: after.slice(0, 160) });
 

@@ -91,7 +91,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   const browser = await chromium.launch();
   const errs = [];
   const watch = (pg) => { pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); pg.on('pageerror', (e) => errs.push(String(e))); };
-  const URL = base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0';
+  const URL = base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0';
 
   // ================= 改動前的對照：擋掉 sites_data.js =================
   const old = await browser.newPage({ viewport: { width: 1280, height: 720 } }); watch(old);

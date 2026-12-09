@@ -82,7 +82,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const errs = [];
   const watch = (pg) => { pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); pg.on('pageerror', (e) => errs.push(String(e))); };
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }); watch(page);
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
+  await page.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
 
   // ================= AC-DUN-8 明雷：你不動牠不動；每步每群動一次；快慢 =================
   const a8 = await ev(page, `U(); const w = mon(['wolf'], 5, 0); const p0 = pos(w);

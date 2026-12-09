@@ -14,7 +14,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
 function serve() {
   return new Promise((res) => {
     const srv = http.createServer((req, resp) => {
-      let p = decodeURIComponent(req.url.split('?')[0]); if (p === '/') p = '/index.html';
+      let p = decodeURIComponent(req.url.split('?')[0]); if (p === '/') p = '/old.html';
       const f = path.join(ROOT, p);
       if (!f.startsWith(ROOT) || !fs.existsSync(f)) { resp.writeHead(404); return resp.end('404'); }
       resp.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(resp);
@@ -26,7 +26,7 @@ let bad = 0;
 function check(name, ok, detail) { if (!ok) bad++; console.log((ok ? 'PASS' : 'FAIL') + '  ' + name + (detail !== undefined ? '  — ' + JSON.stringify(detail) : '')); }
 
 (async () => {
-  const srv = await serve(), base = 'http://127.0.0.1:' + srv.address().port + '/index.html';
+  const srv = await serve(), base = 'http://127.0.0.1:' + srv.address().port + '/old.html';
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
   await ctx.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }); });

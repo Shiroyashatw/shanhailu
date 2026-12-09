@@ -73,7 +73,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   const browser = await chromium.launch();
   const errs = [];
   const watch = (pg) => { pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); pg.on('pageerror', (e) => errs.push(String(e))); };
-  const URL = base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0';
+  const URL = base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0';
 
   // ================= 改動前的對照：擋掉 black_data.js 與 black.js =================
   const SNAP = `return { prices: JSON.stringify(D.PRICES), blds: JSON.stringify(Object.keys(D.BUILDINGS).filter((b) => !/^(heitan|houxiang|yanlupeng|shoupai|luzhang|hx)_/.test(b)).map((b) => [b, D.BUILDINGS[b].buys, D.BUILDINGS[b].buyMult, D.BUILDINGS[b].stock])) };`;

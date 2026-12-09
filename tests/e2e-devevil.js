@@ -34,7 +34,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const errs = [];
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); page.on('pageerror', (e) => errs.push(String(e)));
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
+  await page.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
 
   // ================= [15-1] 沒碰邪派：沒有 S.evil、沒有 S.sects、勢頭不建；資料與新行為、新罪名都在 =================
   const a1 = await ev(page, `for (let d = 2; d <= 6; d++) { S.t = (d - 1) * 1440; G._debug.newDay(d); }
@@ -104,7 +104,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
 
   // ================= [15-8・16] 勒索、名單、目擊者 =================
   // 前面幾段把時間來回撥，灰窯的潛在人口會被補空；這一段換一頁乾淨的開局
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
+  await page.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
   const a8 = await ev(page, `reset(); noon(); qqOuter(); const o = {}; at('huiyao'); 
     const list = E.targets('extort', 'huiyao', 4); o.n = list.length; o.scan = window.SHL_NPC.scanList('extort', () => E.targets('extort', 'huiyao', 4), 3);
     const P = N._t.people(); o.adult = list.every((pid) => N.ageOf(P[pid]) >= 18 && !P[pid].seat);

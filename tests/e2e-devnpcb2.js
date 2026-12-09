@@ -85,7 +85,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   const consoleErrors = [];
   page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
   page.on('pageerror', (e) => consoleErrors.push(String(e)));
-  const fresh = async (seed, dyn) => { await page.goto(base + 'index.html?seed=' + (seed || SEED) + '&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]'); await ev(page, 'G._debug.dyn(' + (dyn ? 'true' : 'false') + '); if (G._debug.noSick) G._debug.noSick(true); G._debug.calmWx(true); S.silver = 5000; return true;'); };
+  const fresh = async (seed, dyn) => { await page.goto(base + 'old.html?seed=' + (seed || SEED) + '&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]'); await ev(page, 'G._debug.dyn(' + (dyn ? 'true' : 'false') + '); if (G._debug.noSick) G._debug.noSick(true); G._debug.calmWx(true); S.silver = 5000; return true;'); };
   await fresh();
 
   // ================= 起手 =================

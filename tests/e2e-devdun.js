@@ -84,7 +84,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const browser = await chromium.launch();
   const errs = [];
   const watch = (pg) => { pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); pg.on('pageerror', (e) => errs.push(String(e))); };
-  const URL = base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0';
+  const URL = base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0';
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }); watch(page);
   await page.goto(URL); await page.waitForSelector('[data-testid=town]');
 
@@ -118,7 +118,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('[3.2] 入口在最左一欄', a2.up[0] === 0, a2.up);
   // 讀檔：存起來、重開頁面讀回，同一格同一張圖
   await ev(page, `reset(); T(31, 10); at('guyao'); DU.start(); K.commit(); window.__sig = sig(F()); localStorage.setItem('__dunsig', window.__sig); localStorage.setItem('__dunat', JSON.stringify(R().at)); return true;`);
-  await page.goto(base + 'index.html?seed=' + SEED + '&fx=0&walk=0'); await page.waitForSelector('#col-center');
+  await page.goto(base + 'old.html?seed=' + SEED + '&fx=0&walk=0'); await page.waitForSelector('#col-center');
   const a2b = await ev(page, `return { same: S.dun && S.dun.guyao && sig(F()) === localStorage.getItem('__dunsig'), at: JSON.stringify(R().at) === localStorage.getItem('__dunat'), grid: !!document.querySelector('[data-testid=dun-grid]') };`);
   check('[AC-DUN-2] 讀檔：人還在同一層同一格、格局完全一樣、畫面是網格', a2b.same && a2b.at && a2b.grid, a2b);
 

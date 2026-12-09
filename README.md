@@ -1,14 +1,24 @@
-# 山海錄（shanhailu）— 灰盒 v0.3
+# 山海錄（shanhailu）
+
+**現在的入口是第二版**（`v2/`）：16×16 格子的大地圖上自己走，人在地圖上，撞上去互動；俯視像素畫、桌機鍵盤滑鼠操作。根目錄 `index.html` 只負責轉到 `v2/`。
+- 開啟：直接開 `v2/index.html`，或在 repo 根目錄執行 `python3 -m http.server` 後瀏覽 `http://localhost:8000/`。
+- 程式在 `v2/js/`、測試在 `v2/tests/`（`node v2/tests/<名字>.js`，一次跑一支）、工項與進度在 `docs/plan/v2-workitems-1208.md`。
+- 第二版直接讀舊版 `js/` 底下的資料檔，所以 `js/`、`audio/` 不要改、不要搬。
+- 存檔在瀏覽器 localStorage，跟舊版分開。
+
+**舊版**（三欄介面，灰盒 v0.3）搬到 `old.html`，內容沒動；以下到文件結尾都是舊版的說明。
+
+# 舊版 — 灰盒 v0.3
 
 企劃書：`docs/design/GDD-v0.3.md`（完整版；v0.2、v0.25 保留作為歷史）。
 
 十二生肖神墜落後第三年。在山海世界裡當一個無名小卒，自己決定怎麼活：沒有主線，沒有等級。
-純前端靜態 HTML/CSS/JS，GitHub Pages 根目錄 `index.html` 可直接開啟。圖示、頭像、世界地圖都是程式在載入時畫出來的；只有地方場景的斜視角底圖是離線算好的圖檔（`img/iso/`，見 SPEC-ART4）。
+純前端靜態 HTML/CSS/JS，舊版入口是根目錄的 `old.html`。圖示、頭像、世界地圖都是程式在載入時畫出來的；只有地方場景的斜視角底圖是離線算好的圖檔（`img/iso/`，見 SPEC-ART4）。
 
 **畫面預設是像素版**（製作人 2026-12-07：場景與世界地圖先改回像素版）：城鎮是像素平面街景（點建築直接進去），世界地圖是像素地圖、所有地點都在。另外三套都還在、預設關：水墨輿圖與水墨地方場景（選單「水墨輿圖」、地圖工具列「水墨」鈕，或 `?art=1`）、立體場景（選單「立體場景」，或 `?art=3`）、斜視角場景（`?iso=1`）。自動化測試（`navigator.webdriver`）沒指定時水墨照舊開；玩家看到的預設由 `tests/e2e-artdefault.js` 驗。
 
 ## 開啟
-- 直接開 `index.html`，或在 repo 根目錄執行 `python3 -m http.server` 後瀏覽 `http://localhost:8000/`。
+- 直接開 `old.html`，或在 repo 根目錄執行 `python3 -m http.server` 後瀏覽 `http://localhost:8000/old.html`。
 - 網址參數：`?seed=數字` 固定亂數；`?fresh=1` 強制開新局；`?origin=drifter` 跳過標題與取名頁直接開局（出身只剩「平民」，內部 id 是 `drifter`）；`?fx=0` 關閉戰鬥演出。
 - 存檔：瀏覽器 localStorage `shanhailu.save`，每次行動自動存。舊版存檔不相容，會自動開新局。
 - 畫面以 1280×720 為設計基準，依視窗大小自動等比縮放置中。
@@ -33,7 +43,7 @@
 - 行囊：點擊＝使用／裝備／鑑定；拖拉＝搬移、穿脫、丟下、買賣。
 
 ## 檔案
-- `index.html`、`css/style.css`
+- `old.html`、`css/style.css`
 - `js/data.js`：資料表（物品、裝備、敵人、地點、建築、NPC、招式、探查、委託與傳聞模板…）
 - `js/world_data.js`：**產生檔，不要手改**。世界地圖 v1 的點位、分頁、道路河流、分類圖與遮罩（RLE），由 `tools/build_world_data.py` 從 `docs/art/world-map-v1/data/` 轉出（`python3 tools/build_world_data.py`，需要 Pillow）
 - `js/world.js`：65 個勢力（藍圖 v0.3 濃縮）與世界地圖查詢

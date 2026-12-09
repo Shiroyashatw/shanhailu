@@ -1,5 +1,5 @@
 /* 《山海錄》UIC-T1（SPEC-UI-C v1.0 §4、§5＋ask-dev-steal 定版＋ask-uiux-dev-shop）驗收。
- * (N) Node（tools/audit_lib 照 index.html 全部載入）：籃、稅、先賣後買、同 key、庫存不預扣、缺格、再確認、creditPreview／canBasket 不改狀態、
+ * (N) Node（tools/audit_lib 照 old.html 全部載入）：籃、稅、先賣後買、同 key、庫存不預扣、缺格、再確認、creditPreview／canBasket 不改狀態、
  *     賒帳兩套分記、偷貨定版五條驗收、降級只算一次（觸發兩次＋存讀檔）、皮匠樹皮價、6 處掌櫃表、鎮內藥爐炸不寫 item:stove。
  * (B) 瀏覽器（?art=3e、1280×720）：視窗座標、字 ≥16px、各狀態實機截圖（SHL_EVID=1 另寫 docs/evidence/v2-uic-t1/）、鎮內灶台／藥爐面板無「離開・地圖」、關面板後主角在原互動格。
  * 用法：node tests/e2e-v2uict1.js　（SHL_EVID=1 寫證據） */
@@ -17,7 +17,7 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
 function boot(seed) {
   process.env.AUDIT_FULL = '1'; process.env.AUDIT_FAVOR = '1'; process.env.AUDIT_FAME = '1';
   const { W, G } = require(path.join(ROOT, 'tools/audit_lib')).fresh(seed || 7);
-  // audit_lib 的 AUDIT_FAME 清單沒有 npcb（熟識／賒帳）、folk（DEV-FOLK 街上的人）；照 index.html 補載（只讀 API，不改 audit_lib 免得動到別的抽查）
+  // audit_lib 的 AUDIT_FAME 清單沒有 npcb（熟識／賒帳）、folk（DEV-FOLK 街上的人）；照 old.html 補載（只讀 API，不改 audit_lib 免得動到別的抽查）
   for (const f of ['npcb_data.js', 'npcb.js', 'folk_data.js', 'folk.js']) { const q = path.join(ROOT, 'js', f); delete require.cache[require.resolve(q)]; require(q); }
   const S = G.state; W.SHL_TIME._force({ wx: 'clear' }); G._debug.calmWx && G._debug.calmWx(true);
   S.t = 1440 + 600; S.scene = 'town'; S.loc = 'huiyao'; S.townTab = null; S.event = null;
@@ -246,7 +246,7 @@ const stateSig = (W, G) => { const S = G.state; return JSON.stringify({ silver: 
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
   await ctx.addInitScript(() => { let v; Object.defineProperty(window, 'SHL_STAGE3D', { configurable: true, get: () => v, set: (x) => { x.probe = () => {}; v = x; } }); });
   const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(String(e))); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
-  await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html?seed=7&fresh=1&origin=drifter&art=3e'); await p.waitForSelector('[data-testid=town]');
+  await p.goto('http://127.0.0.1:' + srv.address().port + '/old.html?seed=7&fresh=1&origin=drifter&art=3e'); await p.waitForSelector('[data-testid=town]');
   await p.waitForFunction(() => window.SHL_LOCAL3D.on(), null, { timeout: 30000 });
   const ev = (f, a) => p.evaluate(f, a);
   const shot = async (name) => { if (EVID) await p.screenshot({ path: path.join(EV, name + '.png'), clip: { x: 252, y: 8, width: 796, height: 520 } }); };

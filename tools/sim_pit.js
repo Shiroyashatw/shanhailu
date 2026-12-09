@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* 《山海錄》DEV-ARENA-c 押注的期望值掃描（SPEC-ARENA 第 13 節待驗算第 2 項；8.3）
  * 用法：node tools/sim_pit.js bets [每組場數=600]
- *   不開瀏覽器：照 index.html 的順序載入全部遊戲邏輯（不載 ui*、icons*、scenes*），用的是遊戲裡同一份公式（SHL_PIT.price、selfOdds、back）。
+ *   不開瀏覽器：照 old.html 的順序載入全部遊戲邏輯（不載 ui*、icons*、scenes*），用的是遊戲裡同一份公式（SHL_PIT.price、selfOdds、back）。
  *   1. NPC 對 NPC（鬥坑人對人）：強度 1–8 × 1–8 × 雙方武名檔 0–4，兩邊都押；p＝1.5^s甲 ÷（1.5^s甲＋1.5^s乙）（6.3）
  *   2. 獸場：鬥士真勝率 0.92（定案九 4 的固定輸率 0.08）× 鬥士武名檔 0–4，兩邊都押
  *   3. 鬼市暗盤：大會強度 1–12 × 1–12 × 武名檔 0–4；p＝強度 ÷ 強度和（js/evt_fest.js 的 npcWin）
@@ -14,7 +14,7 @@
 const path = require('path');
 const fs = require('fs');
 const ROOT = path.join(__dirname, '..');
-const FILES = [...fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').matchAll(/src="js\/([^"]+)"/g)].map((m) => m[1]).filter((f) => !/^(ui|icons|scenes)/.test(f));
+const FILES = [...fs.readFileSync(path.join(ROOT, 'old.html'), 'utf8').matchAll(/src="js\/([^"]+)"/g)].map((m) => m[1]).filter((f) => !/^(ui|icons|scenes)/.test(f));
 const mode = process.argv[2] || 'bets', N = +(process.argv[3] || 600);
 function fresh(seed) {
   global.window = {}; global.location = { search: '' };

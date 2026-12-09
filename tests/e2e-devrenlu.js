@@ -57,7 +57,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const consoleErrors = [];
   page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
   page.on('pageerror', (e) => consoleErrors.push(String(e)));
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0');
+  await page.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0');
   await page.waitForSelector('[data-testid=town]');
 
   // ================= 載入 =================

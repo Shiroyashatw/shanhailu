@@ -62,7 +62,7 @@ const once = (b) => b.length === new Set(b).size;
   // ================= A. 不 mock：預設值、點擊前不出聲、真的解得開、音量與靜音、截圖 =================
   {
     const page = await newPage();
-    await page.goto(base + 'index.html?seed=20261205&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
+    await page.goto(base + 'old.html?seed=20261205&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
     await page.waitForFunction(() => window.SHL_AUDIO.state().packs.town === 'ready');
     const a0 = await st(page), ls0 = await page.evaluate(() => localStorage.getItem('shl-audio'));
     check('[預設] 主音量 1、音樂 0.8、不靜音；有效音量 0.8；還沒動過設定時 localStorage 沒有 shl-audio', eq(a0.vol, { master: 1, music: 0.8, muted: false }) && near(a0.volume, 0.8, 1e-9) && near(a0.out, 0.8, 1e-6) && ls0 === null, [a0.vol, ls0]);
@@ -90,7 +90,7 @@ const once = (b) => b.length === new Set(b).size;
     const a4 = await st(page), ls4 = await page.evaluate(() => localStorage.getItem('shl-audio'));
     check('[音量] 靜音：shl-audio＝{master:0.5,music:0.3,muted:true}、有效音量 0、按鈕寫「靜音：開」、曲子照播（只是沒聲音）', ls4 === '{"master":0.5,"music":0.3,"muted":true}' && a4.volume === 0 && a4.out === 0 && a4.playing && (await page.textContent('[data-testid=audio-mute]')) === '靜音：開', [ls4, a4.volume]);
     const save0 = await page.evaluate(() => localStorage.getItem(window.SHL.SAVE_KEY));
-    await page.goto(base + 'index.html?fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
+    await page.goto(base + 'old.html?fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
     const a5 = await st(page);
     check('[音量] 重新載入後還原：master 0.5、music 0.3、靜音；有效音量 0；遊戲存檔沒被音樂動到', eq(a5.vol, { master: 0.5, music: 0.3, muted: true }) && a5.volume === 0 && a5.out === 0 && save0 !== null && (await page.evaluate(() => localStorage.getItem(window.SHL.SAVE_KEY))) === save0, a5.vol);
     await page.click('[data-a=overlay][data-v=menu]'); await page.waitForSelector('[data-testid=audio-menu]');
@@ -126,7 +126,7 @@ const once = (b) => b.length === new Set(b).size;
   // ================= B. mock 解碼：標題流、場景切換、日夜、戰鬥、死亡、節慶 =================
   {
     const page = await newPage(MOCK);
-    await page.goto(base + 'index.html?fresh=1&fx=0&walk=0'); await page.waitForSelector('[data-testid=origin-drifter]');
+    await page.goto(base + 'old.html?fresh=1&fx=0&walk=0'); await page.waitForSelector('[data-testid=origin-drifter]');
     await page.waitForFunction(() => window.SHL_AUDIO.state().packs.boot === 'ready');
     await page.waitForTimeout(500);
     const b0 = await st(page);
@@ -285,7 +285,7 @@ const once = (b) => b.length === new Set(b).size;
   // ================= C. 解不開 → 提示；之後解開 → 提示消失 =================
   {
     const page = await newPage(MOCK + 'window.__realResume = AudioContext.prototype.resume; AudioContext.prototype.resume = function () { return Promise.resolve(); };');
-    await page.goto(base + 'index.html?seed=3&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
+    await page.goto(base + 'old.html?seed=3&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
     await page.mouse.click(640, 700); await page.waitForSelector('[data-testid=audio-hint]');
     const h = await page.evaluate(() => { const el = document.querySelector('[data-testid=audio-hint]'); return { tx: el.textContent, pe: getComputedStyle(el).pointerEvents, st: window.SHL_AUDIO.state() }; });
     check('[解鎖] resume 後仍 suspended：出現「點一下開啟聲音」小提示（pointer-events:none，不擋互動），沒有出聲', h.tx === '點一下開啟聲音' && h.pe === 'none' && h.st.ctx === 'suspended' && !h.st.unlocked && !h.st.playing, h);
@@ -304,7 +304,7 @@ const once = (b) => b.length === new Set(b).size;
     const page = await newPage(MOCK);
     await page.route('**/audio/bgm-travel.bin', (r) => r.fulfill({ status: 404, body: 'nope' }));
     await page.route('**/audio/bgm-dungeon.bin', (r) => r.fulfill({ status: 200, contentType: 'application/octet-stream', body: Buffer.from('SHLBxxxxxxxxxxxxxxxxxxxx') }));
-    await page.goto(base + 'index.html?seed=4&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
+    await page.goto(base + 'old.html?seed=4&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
     await page.mouse.click(640, 700); await page.waitForFunction(() => window.SHL_AUDIO.state().playing);
     errs.length = 0;
     await page.click('[data-testid=btn-leave]').catch(() => page.evaluate(() => { window.SHL.state.scene = 'map'; window.SHL._k.emit(); }));
@@ -324,14 +324,14 @@ const once = (b) => b.length === new Set(b).size;
 
     const p2 = await newPage('delete window.AudioContext; delete window.webkitAudioContext;');
     errs.length = 0;
-    await p2.goto(base + 'index.html?seed=5&fresh=1&origin=drifter&fx=0&walk=0'); await p2.waitForSelector('[data-testid=town]');
+    await p2.goto(base + 'old.html?seed=5&fresh=1&origin=drifter&fx=0&walk=0'); await p2.waitForSelector('[data-testid=town]');
     await p2.mouse.click(640, 700); await p2.click('[data-a=overlay][data-v=menu]'); await p2.waitForSelector('[data-testid=audio-menu]');
     s = await st(p2);
     check('[失敗] 沒有 AudioContext：不抓包、不丟錯、遊戲照常；選單的音量設定仍在', !s.enabled && s.ctx === null && !s.playing && p2._bins.length === 0 && errs.length === 0, [s, errs]);
     await p2.context().close();
 
     const p3 = await newPage();
-    await p3.goto(base + 'index.html?seed=6&fresh=1&origin=drifter&fx=0&walk=0&audio=0'); await p3.waitForSelector('[data-testid=town]');
+    await p3.goto(base + 'old.html?seed=6&fresh=1&origin=drifter&fx=0&walk=0&audio=0'); await p3.waitForSelector('[data-testid=town]');
     await p3.mouse.click(640, 700); await p3.waitForTimeout(500);
     s = await st(p3);
     check('[開關] ?audio=0：整個關掉（不建 AudioContext、不抓包、不出聲、沒有提示）', !s.enabled && !s.playing && p3._bins.length === 0 && (await p3.locator('[data-testid=audio-hint]').count()) === 0, s);
@@ -348,7 +348,7 @@ const once = (b) => b.length === new Set(b).size;
     page.on('requestfailed', (r) => { const m = /bgm-(\w+)\.bin/.exec(r.url()); if (m) ev.push({ k: 'end', p: m[1], t: ms() }); });
     // 每個預載包慢 300 毫秒回：若有兩包同時抓，一定會重疊
     for (const p of PRE) await page.route('**/audio/bgm-' + p + '.bin', async (r) => { await new Promise((ok) => setTimeout(ok, 300)); r.continue(); });
-    await page.goto(base + 'index.html?seed=7&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
+    await page.goto(base + 'old.html?seed=7&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
     await page.waitForFunction(() => { const p = window.SHL_AUDIO.state().packs; return p.travel === 'ready' && p.combat === 'ready' && p.dungeon === 'ready'; }, null, { timeout: 20000 });
     const reqs = ev.filter((e) => e.k === 'req').map((e) => e.p);
     let fly = 0, maxFly = 0; ev.forEach((e) => { if (PRE.indexOf(e.p) < 0) return; fly += e.k === 'req' ? 1 : -1; maxFly = Math.max(maxFly, fly); });
@@ -374,7 +374,7 @@ const once = (b) => b.length === new Set(b).size;
     errs.length = 0;
     await page.route('**/audio/bgm-travel.bin', (r) => { hits.travel++; r.fulfill({ status: 404, body: 'nope' }); });                          // 一直 404
     await page.route('**/audio/bgm-combat.bin', (r) => { hits.combat++; return hits.combat === 1 ? r.abort() : r.continue(); });              // 只有第一次網路錯
-    await page.goto(base + 'index.html?seed=8&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
+    await page.goto(base + 'old.html?seed=8&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
     await page.waitForFunction(() => window.SHL_AUDIO.state().packs.dungeon === 'ready', null, { timeout: 20000 });
     let s = await st(page);
     check('[預載 d] travel 404、combat 網路錯：預載不丟錯、跳過接著抓下一包；失敗的包不標 failed（交回現行流程）', s.packs.travel === undefined && s.packs.combat === undefined && s.packs.dungeon === 'ready' && hits.travel === 1 && hits.combat === 1 && errs.filter((e) => !/Failed to load resource/.test(e)).length === 0, [s.packs, hits]);

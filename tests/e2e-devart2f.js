@@ -29,7 +29,7 @@ function serve() {
   return new Promise((res) => {
     const srv = http.createServer((req, resp) => {
       let p = decodeURIComponent(req.url.split('?')[0]);
-      if (p === '/') p = '/index.html';
+      if (p === '/') p = '/old.html';
       const f = path.join(ROOT, p);
       if (!f.startsWith(ROOT) || !fs.existsSync(f)) { resp.writeHead(404); return resp.end('404'); }
       resp.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' });
@@ -85,7 +85,7 @@ async function art0Hashes(browser, root) {
 
 (async () => {
   const srv = await serve();
-  const root = 'http://127.0.0.1:' + srv.address().port + '/index.html?seed=' + SEED + '&fresh=1&origin=drifter&walk=0';
+  const root = 'http://127.0.0.1:' + srv.address().port + '/old.html?seed=' + SEED + '&fresh=1&origin=drifter&walk=0';
   const browser = await chromium.launch();
   if (HASH_ONLY) { const h = await art0Hashes(browser, root); console.log('ART0_HASH = ' + JSON.stringify(h.hash)); await browser.close(); srv.close(); return; }
   const consoleErrors = [];

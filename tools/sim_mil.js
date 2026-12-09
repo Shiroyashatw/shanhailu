@@ -1,6 +1,6 @@
 /* 《山海錄》DEV-MIL 從軍驗算（SPEC-MIL 第 10 節 L-1～L-5）
  * 用法：node tools/sim_mil.js [次數=400]
- * 不開瀏覽器：照 index.html 的順序載入遊戲邏輯（同 tools/audit_lib.js，另加 mil_data.js、mil.js），用的是遊戲裡同一份規則與數字。
+ * 不開瀏覽器：照 old.html 的順序載入遊戲邏輯（同 tools/audit_lib.js，另加 mil_data.js、mil.js），用的是遊戲裡同一份規則與數字。
  *   L-1 軍餉＋軍糧＋住宿的每日價值 vs. 自由人做委託的每小時收入（委託板的賞金照 data.js QUEST_GEN 算期望值）
  *   L-2 當值佔一季時間的比例（各軍令的實際耗時：路程照 data.js EDGES、動作照 mil_data.js）
  *   L-3 守線三波的勝率（真的跑戰鬥引擎；打法照 tools/audit_agent.js：生命 < 45% 喝藥、重擊時防禦）；擊退率加成

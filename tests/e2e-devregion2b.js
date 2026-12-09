@@ -62,7 +62,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   const errs = [];
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); page.on('pageerror', (e) => errs.push(String(e)));
-  const URL = base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0';
+  const URL = base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0';
   await page.goto(URL); await page.waitForSelector('[data-testid=town]');
   await ui(page, `G._debug.calmWx(true); G._debug.forceWeather('clear'); S.silver = 500; G._debug.noSick(true)`);
 
@@ -169,7 +169,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
 
   // ================= 舊存檔：沒有第二條懸賞 =================
   await ui(page, `S.quests = S.quests.filter((q) => q.id !== 'b_zz_bandit'); delete S.sites.night; delete S.sites.nightOk; at('zhenxi'); K.save()`);
-  await page.goto(base + 'index.html?seed=' + SEED + '&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
+  await page.goto(base + 'old.html?seed=' + SEED + '&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
   const a9 = await ev(page, `return S.quests.filter((q) => q.id === 'b_zz_bandit').length;`);
   check('[F12] 沒有第二條懸賞的存檔讀進來：補上窮奇嘍囉 ×2', a9 === 1, a9);
 

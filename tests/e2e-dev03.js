@@ -21,7 +21,7 @@ function serve() {
   return new Promise((res) => {
     const srv = http.createServer((req, resp) => {
       let p = decodeURIComponent(req.url.split('?')[0]);
-      if (p === '/') p = '/index.html';
+      if (p === '/') p = '/old.html';
       const f = path.join(ROOT, p);
       if (!f.startsWith(ROOT) || !fs.existsSync(f)) { resp.writeHead(404); return resp.end('404'); }
       resp.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' });
@@ -57,7 +57,7 @@ async function shot(page, name) {
   console.log('SHOT  ' + path.relative(ROOT, path.join(SHOTS, name)));
 }
 async function fresh(page, base, q) {
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0' + (q || ''));
+  await page.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0' + (q || ''));
   await page.waitForSelector('[data-testid=town]');
 }
 // 把玩家放到某鎮街上，設定 P、Geff（只為測試；不經日結），重繪後回報 crowd() 與畫面人數

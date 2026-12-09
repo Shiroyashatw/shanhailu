@@ -19,7 +19,7 @@ const check = (name, ok, detail) => { results.push(!!ok); console.log((ok ? 'PAS
 function serve() {
   return new Promise((res) => {
     const srv = http.createServer((req, resp) => {
-      let p = decodeURIComponent(req.url.split('?')[0]); if (p === '/') p = '/index.html';
+      let p = decodeURIComponent(req.url.split('?')[0]); if (p === '/') p = '/old.html';
       const f = path.join(ROOT, p); if (!f.startsWith(ROOT)) { resp.writeHead(404); return resp.end('404'); }
       fs.readFile(f, (e, b) => { if (e) { resp.writeHead(404); return resp.end('404'); } resp.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); resp.end(b); });
     });
@@ -40,7 +40,7 @@ const spy = (page) => page.evaluate(() => { const G = window.SHL, S3 = window.SH
 const n = (page) => page.evaluate(() => Object.assign({}, window.__n, { on: window.SHL_LOCAL3D.on(), loc: window.SHL.state.loc, scene: window.SHL.state.scene, tab: window.SHL.state.townTab }));
 
 (async () => {
-  const srv = await serve(), url = 'http://127.0.0.1:' + srv.address().port + '/index.html' + Q;
+  const srv = await serve(), url = 'http://127.0.0.1:' + srv.address().port + '/old.html' + Q;
   const browser = await chromium.launch(), errs = [];
   const open = async (u) => {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }); await ctx.addInitScript(noProbe);

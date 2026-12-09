@@ -23,7 +23,7 @@ function serve() {
   return new Promise((res) => {
     const srv = http.createServer((req, resp) => {
       let p = decodeURIComponent(req.url.split('?')[0]);
-      if (p === '/') p = '/index.html';
+      if (p === '/') p = '/old.html';
       const f = path.join(ROOT, p);
       if (!f.startsWith(ROOT) || !fs.existsSync(f)) { resp.writeHead(404); return resp.end('404'); }
       resp.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' });
@@ -48,7 +48,7 @@ async function shot(page, name) {
 }
 const near = (a, b, eps) => Math.abs(a - b) <= (eps === undefined ? 0.005 : eps);
 async function fresh(page, base, q) {
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter' + (q || '&fx=0'));
+  await page.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter' + (q || '&fx=0'));
   await page.waitForSelector('[data-testid=town]');
 }
 
@@ -304,13 +304,13 @@ async function fresh(page, base, q) {
   if (want('save')) {
     await fresh(page, base);
     const before = await page.evaluate(() => { const G = window.SHL; const S = G.state; S.world.towns.huiyao.F = 77; S.world.towns.duyin.Lpat = 2; S.wanted = { huiyao: { k: 1 } }; S.influence = { dawn: 3 }; S.jurisdiction = 'huiyao'; S.hostility = { x: 1 }; G._debug.passTime(16); S.world.towns.duyin.debt = 1; G.save(); return JSON.stringify({ towns: S.world.towns, region: S.world.region, heavyOps: S.world.heavyOps, refugee: S.world.refugee, wanted: S.wanted, hostility: S.hostility, jurisdiction: S.jurisdiction, influence: S.influence }); });
-    await page.goto(base + 'index.html?fx=0'); await page.waitForSelector('[data-testid=town]');
+    await page.goto(base + 'old.html?fx=0'); await page.waitForSelector('[data-testid=town]');
     const after = await page.evaluate(() => { const S = window.SHL.state; return JSON.stringify({ towns: S.world.towns, region: S.world.region, heavyOps: S.world.heavyOps, refugee: S.world.refugee, wanted: S.wanted, hostility: S.hostility, jurisdiction: S.jurisdiction, influence: S.influence }); });
     check('AC-J2 日結後存檔、讀檔：world.towns、region、F（77 兩，日結加派後餘 52）、Lpat、debt、預留欄位完全一致', before === after && after.includes('"F":52') && after.includes('"Lpat":2'), before === after ? after.length + ' 字元' : { before, after });
     // AC-J5：沒有 world.towns 的存檔 → 以起手值補、不丟錯
     const errs0 = consoleErrors.length;
     await page.evaluate(() => { const w = window.SHL.readRaw(); delete w.state.world.towns; delete w.state.world.region; delete w.state.world.heavyOps; delete w.state.world.refugee; delete w.state.wanted; delete w.state.hostility; delete w.state.jurisdiction; delete w.state.influence; localStorage.setItem(window.SHL.SAVE_KEY, JSON.stringify(w)); });
-    await page.goto(base + 'index.html?fx=0'); await page.waitForSelector('[data-testid=town]');
+    await page.goto(base + 'old.html?fx=0'); await page.waitForSelector('[data-testid=town]');
     const j5 = await page.evaluate(() => { const G = window.SHL; const S = G.state; const ok1 = S.world.towns.huiyao.T === 200 && S.world.towns.duyin.P === 45 && S.world.region.B === 30 && S.jurisdiction === null && JSON.stringify(S.wanted) === '{}'; G._debug.passTime(24); return { ok1, t: G.fmtTime(S.t), T: S.world.towns.huiyao.T, day: S.world.towns.huiyao.brief.day }; });
     check('AC-J5 讀到沒有 world.towns 的存檔：以起手值補、可照常日結、不丟錯', j5.ok1 && j5.day >= 2 && consoleErrors.length === errs0, j5);
   }
@@ -349,7 +349,7 @@ async function fresh(page, base, q) {
   if (want('cflash')) {
     const cflashLog = [];
     for (const mode of ['natural', 'mash200', 'mash250', 'mash300', 'mash350', 'mash400']) {
-      await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter'); // 演出開啟
+      await page.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter'); // 演出開啟
       await page.waitForSelector('[data-testid=town]');
       await page.evaluate(() => {
         // 以 CSS 動畫實際開播（animationstart, animationName = cflash）計次，這是玩家真的看到的閃光

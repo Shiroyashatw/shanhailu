@@ -38,7 +38,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   page.on('pageerror', (e) => errs.push(String(e)));
   if (WANT_SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
   const shot = (n) => (WANT_SHOTS ? page.screenshot({ path: path.join(SHOTS, n) }) : null);
-  const URL = base + 'index.html?seed=' + SEED + '&fresh=1&fx=0&walk=0';
+  const URL = base + 'old.html?seed=' + SEED + '&fresh=1&fx=0&walk=0';
 
   // ================= 1. 標題（3.5.1、第 6 節） =================
   await page.goto(URL);
@@ -187,12 +187,12 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   await page.waitForSelector('[data-testid=gd-wake]');
   const l2 = await ev(page, `return { again: !!q('gd-wake-again'), lives: GD.key().lives, goal: NW.goalsOpen(), lines: lines() };`);
   check('[3.7] 第二輩子：醒來面板縮成一行「又是新的一世」與「出門」；小目標 1 直接跳過', l2.again && l2.lives >= 2 && !l2.goal.includes(1) && l2.goal.includes(2), l2);
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0');
+  await page.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0');
   await page.waitForSelector('[data-testid=town]');
   const o1 = await ev(page, `K.commit(); return { wake: !!q('gd-wake'), now: !!q('gd-now'), lines: lines() };`);
   check('[交界] 用 ?origin= 跳過取名的開局（既有測試的開場）不出醒來面板，不擋路；第一次結算後眼下照常', !o1.wake && o1.now, o1);
   const o2 = await ev(page, `const r = {}; at(20); K.commit(); G.save(); const w = G.readRaw(); ['gd', 'ret', 'rm', 'mile', 'wk', 'plan', 'fold'].forEach((k) => delete w.state.guide[k]); localStorage.setItem(G.SAVE_KEY, JSON.stringify(w)); return r;`);
-  await page.goto(base + 'index.html?fx=0&walk=0');
+  await page.goto(base + 'old.html?fx=0&walk=0');
   await page.waitForSelector('[data-testid=town]');
   const o3 = await ev(page, `const r = {}; K.commit(); r.gd = S.guide.gd; r.goal = NW.goalsOpen(); r.wake = !!q('gd-wake');
     // 待驗算 7：56 條全聽說全做過、40 筆里程碑、回絕 20 條，再加本包的欄位（小目標四個、提醒四種、打算、看過醒來面板、收起）

@@ -15,7 +15,7 @@ const r1 = (x) => Math.round(x * 10) / 10;
 
 async function run(page, seed, mode) {
   await page.goto('about:blank');
-  await page.goto(page._base + 'index.html?seed=' + seed + '&fresh=1&origin=drifter&fx=0&walk=0');
+  await page.goto(page._base + 'old.html?seed=' + seed + '&fresh=1&origin=drifter&fx=0&walk=0');
   await page.waitForSelector('[data-testid=town]');
   return page.evaluate(([days, mode]) => {
     const G = window.SHL, K = G._k, S = G.state, R = window.SHL_RENLU, N = window.SHL_NPC, T = N._t, D = window.SHL_DATA;

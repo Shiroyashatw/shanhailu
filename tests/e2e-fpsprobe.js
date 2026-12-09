@@ -13,7 +13,7 @@ const check = (name, ok, detail) => { results.push(ok); console.log((ok ? 'PASS'
 const num = (t, re) => { const m = re.exec(t); return m ? parseFloat(m[1]) : NaN; };
 
 (async () => {
-  const srv = await serve(), base = 'http://127.0.0.1:' + srv.address().port + '/index.html';
+  const srv = await serve(), base = 'http://127.0.0.1:' + srv.address().port + '/old.html';
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
   await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);

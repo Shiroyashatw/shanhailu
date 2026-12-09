@@ -48,7 +48,7 @@ const ringIds = (page) => page.evaluate(() => Array.from(document.querySelectorA
 const at = (page, hour) => page.evaluate((hour) => { const G = window.SHL, S = G.state; S.t = Math.floor(S.t / 1440) * 1440 + hour * 60; G._k.emit(); }, hour);
 
 (async () => {
-  const srv = await serve(), base = 'http://127.0.0.1:' + srv.address().port + '/index.html?seed=20261204&fresh=1&origin=drifter';
+  const srv = await serve(), base = 'http://127.0.0.1:' + srv.address().port + '/old.html?seed=20261204&fresh=1&origin=drifter';
   const browser = await chromium.launch(), errs = [];
   const newPage = async () => { const p = await browser.newPage({ viewport: { width: 1280, height: 720 } }); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); p.on('pageerror', (e) => errs.push('PAGEERR ' + e.message)); return p; };
   const shot = async (page, name) => { if (!WANT_SHOTS) return; const dir = /^devart4in2-/.test(name) ? SHOTS2 : SHOTS; fs.mkdirSync(dir, { recursive: true }); await page.screenshot({ path: path.join(dir, name + '.jpg'), type: 'jpeg', quality: 82 }); };

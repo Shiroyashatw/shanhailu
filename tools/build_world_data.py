@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """世界地圖資料轉檔：docs/art/world-map-v1/data/ → js/world_data.js（產生檔）
 
-為什麼要轉：遊戲要能直接雙擊 index.html 開（file://），瀏覽器在 file:// 下不能 fetch JSON、
+為什麼要轉：遊戲要能直接雙擊 old.html 開（file://），瀏覽器在 file:// 下不能 fetch JSON、
 也不能讀 PNG 的像素，所以把美術定稿的點位、分頁、道路與各張索引圖預先轉成一支 JS。
 分類圖與遮罩用 RLE（run-length）壓成字串，遊戲載入時再解開。
 

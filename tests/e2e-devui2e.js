@@ -23,7 +23,7 @@ function serve() {
   return new Promise((res) => {
     const srv = http.createServer((req, resp) => {
       let p = decodeURIComponent(req.url.split('?')[0]);
-      if (p === '/') p = '/index.html';
+      if (p === '/') p = '/old.html';
       const f = path.join(ROOT, p);
       if (!f.startsWith(ROOT) || !fs.existsSync(f)) { resp.writeHead(404); return resp.end('404'); }
       resp.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' });
@@ -86,7 +86,7 @@ async function open(browser, base, qs) {
   page.errs = [];
   page.on('console', (m) => { if (m.type() === 'error') page.errs.push(m.text()); });
   page.on('pageerror', (e) => page.errs.push(String(e)));
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&walk=0' + (qs || ''));
+  await page.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&walk=0' + (qs || ''));
   await page.waitForSelector('[data-testid=town]');
   await ev(page, 'G._debug.calmWx(true); G._debug.forceWeather("clear"); try { localStorage.removeItem("shl-bench"); } catch (e) {} BN && BN._t.setMode("full"); return true;');
   return page;
@@ -356,7 +356,7 @@ const diff = (a, b, p) => { if (JSON.stringify(a) === JSON.stringify(b)) return 
     const p3 = await ctx.newPage(); p3.errs = [];
     p3.on('pageerror', (e) => p3.errs.push(String(e)));
     await p3.addInitScript(() => { let v; Object.defineProperty(window, 'SHL_STAGE3D', { configurable: true, get: () => v, set: (x) => { x.probe = () => {}; v = x; } }); });
-    await p3.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&walk=0&art=3');
+    await p3.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&walk=0&art=3');
     await p3.waitForSelector('[data-testid=town]');
     for (let i = 0; i < 400; i++) { if ((await p3.evaluate(() => window.SHL_STAGE3D.status())) !== 'loading') break; await p3.waitForTimeout(40); }
     await ev(p3, 'G._debug.calmWx(true); S.t = Math.floor(S.t / 1440) * 1440 + 600; S.pack = S.pack.map(() => null); S.loc = "chishi"; S.townTab = null; S.overlay = null; S.scene = "wild"; K.emit(); give("wood", 6); give("tinder", 1); give("meat", 6); G.lightFire(); S.fireUntil = S.t + 24 * 60; K.emit(); return 1;');

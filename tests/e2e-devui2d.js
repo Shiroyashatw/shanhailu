@@ -22,7 +22,7 @@ function serve() {
   return new Promise((res) => {
     const srv = http.createServer((req, resp) => {
       let p = decodeURIComponent(req.url.split('?')[0]);
-      if (p === '/') p = '/index.html';
+      if (p === '/') p = '/old.html';
       const f = path.join(ROOT, p);
       if (!f.startsWith(ROOT) || !fs.existsSync(f)) { resp.writeHead(404); return resp.end('404'); }
       resp.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' });
@@ -72,7 +72,7 @@ async function open(browser, base, qs) {
   page.errs = [];
   page.on('console', (m) => { if (m.type() === 'error') page.errs.push(m.text()); });
   page.on('pageerror', (e) => page.errs.push(String(e)));
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0' + (qs || ''));
+  await page.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0' + (qs || ''));
   await page.waitForSelector('[data-testid=town]');
   await ev(page, 'G._debug.calmWx(true); G._debug.forceWeather("clear"); if (G._debug.noSick) G._debug.noSick(true); G._debug.dyn(false); S.silver = 3000; return true;');
   return page;

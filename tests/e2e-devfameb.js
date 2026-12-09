@@ -57,7 +57,7 @@ async function tipOf(page, eqExpr) {
   const errs = [];
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); page.on('pageerror', (e) => errs.push(String(e)));
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0');
+  await page.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0');
   await page.waitForSelector('[data-testid=town]');
   await ev(page, `G._debug.calmWx(true); G._debug.craftForce(${MISS}); S.silver = 5000; S.world.tide = null; S.world.next = 1e9; N.ensure(); roomy(); return true;`);
 
@@ -131,7 +131,7 @@ async function tipOf(page, eqExpr) {
   check('[13] 提示卡顯示古匠', t13.includes(a13.line), t13);
   await shot(page, 'devfameb-04-tip-ancient.png');
   await ev(page, 'S.scene = "town"; G.save(); return true;');
-  await page.goto(base + 'index.html?fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
+  await page.goto(base + 'old.html?fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
   const a13r = await ev(page, `const it = S.pack.find((x) => x && x.k === 'eq' && x.eq.sign && x.eq.sign.as !== undefined); return it ? { as: it.eq.sign.as, line: FM.author(it.eq).line } : null;`);
   check('[13] 讀檔後古匠的名字不變', a13r && a13r.as === a13.as && a13r.line === a13.line, a13r);
 

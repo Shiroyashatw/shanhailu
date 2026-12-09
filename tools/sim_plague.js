@@ -1,6 +1,6 @@
 /* 《山海錄》DEV-EVT-b 時疫的驗算（SPEC-EVT 第 11 節待驗算第 2、3、4、8 項；5.1.1、5.1.5 的手算表）
  * 用法（repo 根目錄）：node tools/sim_plague.js [種子數=200] [年數=2]
- * 在 headless Chromium 裡跑真的遊戲（index.html 全部載入），每個種子 G.init 開新局；只用世界擲骰，不吃 S.rng。
+ * 在 headless Chromium 裡跑真的遊戲（old.html 全部載入），每個種子 G.init 開新局；只用世界擲骰，不吃 S.rng。
  *   1. 一年幾次：玩家待在灰窯不動，跑「年數」年的日結，數時疫開始幾次、同一年兩鎮都爆的比例；自然發生那幾次的死者與墳場撐滿
  *   2. 死幾人：每個種子在灰窯強制開一次（設卡照鎮衙自己擲），三組：不管／從第 5 日起每天治 2 人／從第 4 日起每天治 4 人
  *      （治＝直接從病人數扣，等於玩家在疫棚下藥成功；另列「不設卡」對照規格 5.1.5 的表）
@@ -31,7 +31,7 @@ async function run(page, body, arg) { return page.evaluate(new Function('arg', P
   const base = 'http://127.0.0.1:' + srv.address().port + '/';
   const browser = await chromium.launch();
   const page = await browser.newPage();
-  await page.goto(base + 'index.html?seed=1&fresh=1&origin=drifter&fx=0&walk=0');
+  await page.goto(base + 'old.html?seed=1&fresh=1&origin=drifter&fx=0&walk=0');
   await page.waitForFunction(() => window.SHL && window.SHL_PLAGUE);
 
   // ---------------- 1. 一年幾次 ----------------

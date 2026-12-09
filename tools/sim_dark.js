@@ -184,7 +184,7 @@ function darkB() {
 // ---------- DEV-DARK-e：D-5（軍需 jun 接上後的最壞情況）、8.3 倒賣軍需與官單的實價 ----------
 function darkE() {
   const out = {}, F0 = A.FILES.slice();
-  // audit_lib 的清單沒有從軍：照 index.html 的位置臨時補 mil_data.js、mil.js，跑完還原（不改 audit_lib）
+  // audit_lib 的清單沒有從軍：照 old.html 的位置臨時補 mil_data.js、mil.js，跑完還原（不改 audit_lib）
   A.FILES.splice(A.FILES.indexOf('route_data.js') + 1, 0, 'mil_data.js'); A.FILES.splice(A.FILES.indexOf('route_leather.js') + 1, 0, 'mil.js');
   // D-5：內丹上限 −0.15 ＋ 軍需上限 −0.2（照真的 tide.def 修正器）；另列再加通敵 −0.3 的情況
   {

@@ -20,7 +20,7 @@ let page = null;
 const ev = (body) => page.evaluate('(() => {' + PRE + body + '})()');
 
 (async () => {
-  const srv = await serve(), root = 'http://127.0.0.1:' + srv.address().port + '/index.html', base = root + '?seed=1205&origin=drifter&fx=0';
+  const srv = await serve(), root = 'http://127.0.0.1:' + srv.address().port + '/old.html', base = root + '?seed=1205&origin=drifter&fx=0';
   const browser = await chromium.launch(), errs = [];
   page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });

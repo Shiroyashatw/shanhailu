@@ -22,7 +22,7 @@ function serve() {
   return new Promise((res) => {
     const srv = http.createServer((req, resp) => {
       let p = decodeURIComponent(req.url.split('?')[0]);
-      if (p === '/') p = '/index.html';
+      if (p === '/') p = '/old.html';
       const f = path.join(ROOT, p);
       if (!f.startsWith(ROOT) || !fs.existsSync(f)) { resp.writeHead(404); return resp.end('404'); }
       resp.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' });
@@ -69,7 +69,7 @@ const tollTrip = (page) => page.evaluate(() => { const G = window.SHL, S = G.sta
 
 (async () => {
   const srv = await serve();
-  const root = 'http://127.0.0.1:' + srv.address().port + '/index.html?seed=' + SEED + '&fresh=1&origin=drifter&walk=0';
+  const root = 'http://127.0.0.1:' + srv.address().port + '/old.html?seed=' + SEED + '&fresh=1&origin=drifter&walk=0';
   const browser = await chromium.launch();
   const consoleErrors = [];
   const watch = (page) => { page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); }); page.on('pageerror', (e) => consoleErrors.push('pageerror: ' + e.message)); };

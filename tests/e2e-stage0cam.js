@@ -22,11 +22,11 @@ function serve(rev) {
   const cache = {};
   return new Promise((res) => {
     const srv = http.createServer((req, resp) => {
-      let p = decodeURIComponent(req.url.split('?')[0]); if (p === '/') p = '/index.html';
+      let p = decodeURIComponent(req.url.split('?')[0]); if (p === '/') p = '/old.html';
       const rel = p.replace(/^\//, ''), f = path.join(ROOT, p);
       if (!f.startsWith(ROOT)) { resp.writeHead(404); return resp.end('404'); }
       try {
-        if (!(rel in cache)) cache[rel] = rev ? execSync('git show ' + rev + ':' + rel, { cwd: ROOT, maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] }) : fs.readFileSync(f);
+        if (!(rel in cache)) cache[rel] = rev ? execSync('git show ' + rev + ':' + rel.replace(/^old\.html$/, 'index.html'), { cwd: ROOT, maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] }) : fs.readFileSync(f);
       } catch (e) { resp.writeHead(404); return resp.end('404'); }
       resp.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); resp.end(cache[rel]);
     });
@@ -41,7 +41,7 @@ const canvas = (page) => page.evaluate(() => { window.SHL_LOCAL3D._t.draw(); ret
 
 (async () => {
   const srv = await serve(), srv0 = await serve(BASE);
-  const url = (s) => 'http://127.0.0.1:' + s.address().port + '/index.html' + Q;
+  const url = (s) => 'http://127.0.0.1:' + s.address().port + '/old.html' + Q;
   const browser = await chromium.launch(), errs = [];
   const open = async (u) => {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }); await ctx.addInitScript(noProbe);

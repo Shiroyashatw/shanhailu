@@ -41,7 +41,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const errs = [];
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   page.on('pageerror', (e) => errs.push(String(e))); page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
-  const URL = base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0';
+  const URL = base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0';
   await page.goto(URL); await page.waitForSelector('[data-testid=town]');
 
   // ================= 驗收 2：歸屬（3.2、3.3 每一列） =================
@@ -104,7 +104,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
 
   // ================= 驗收 4：存檔（人在礦道・北坑、目的地藥農棚） =================
   await ev(page, `at('yk11'); S.dest = 'yj15'; S.scene = 'map'; G.save();`);
-  await page.goto(base + 'index.html?fx=0&walk=0'); await page.waitForSelector('[data-testid=worldmap]');
+  await page.goto(base + 'old.html?fx=0&walk=0'); await page.waitForSelector('[data-testid=worldmap]');
   const a4 = await ev(page, `WM.setView({ cx: 160, cy: 147, z: 16 }, 0);
     const cur = document.querySelector('.mnode.cur'), dst = document.querySelector('.mnode.dest'), lab = (id) => (document.querySelector('[data-testid=mlabel-' + id + ']') || {}).textContent || '';
     return { loc: S.loc, dest: S.dest, cur: cur && cur.dataset.testid, dst: dst && dst.dataset.testid, here: lab('chishi'), dl: lab('qingwu'), sub: (document.querySelector('[data-testid=mlabel-sub]') || {}).textContent, tags: Array.from(document.querySelectorAll('.here')).map((e) => e.textContent).join() };`);

@@ -82,7 +82,7 @@ const PAIRS = `G._debug.calmWx(true); G._debug.forceWeather('clear'); S.t = 3 * 
   const browser = await chromium.launch();
   const errs = [];
   const watch = (pg) => { pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); pg.on('pageerror', (e) => errs.push(String(e))); };
-  const URL = base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0';
+  const URL = base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0';
 
   // ================= 改動前的對照：擋掉 region_zz.js =================
   const old = await browser.newPage({ viewport: { width: 1280, height: 720 } }); watch(old);
@@ -157,7 +157,7 @@ const PAIRS = `G._debug.calmWx(true); G._debug.forceWeather('clear'); S.t = 3 * 
   const a6 = await ev(page, `const t = S.world.towns.zhenxi; G._debug.townTick(K.dayOf(S.t)); return { has: !!t, P: t.P, O: t.O, G: t.Geff, T: t.T, inc: t.brief.Inc, net: t.brief.treasuryNet, sPub: Math.round(G.sPub('zhenxi') * 0.57 * 100) / 100 };`);
   check('[驗收 6] 鎮西城有城況（起手繁榮 60、治安 65、駐軍守備）；日稅約 100 兩養得起守備；盤查發現率 0.81', a6.has && a6.G === 3 && Math.abs(a6.inc - 100) < 3 && a6.net > 0 && Math.abs(a6.sPub - 0.81) < 0.011, a6);
   await ui(page, `delete S.world.towns.zhenxi; S.quests = S.quests.filter((q) => q.id !== 'b_zz_toad'); K.save()`);
-  await page.goto(base + 'index.html?seed=' + SEED + '&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
+  await page.goto(base + 'old.html?seed=' + SEED + '&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
   const a6b = await ev(page, `const t = S.world.towns.zhenxi, t0 = t && [t.P, t.T, t.O, t.Gnom]; at('zhenxi'); G._debug.townTick(K.dayOf(S.t)); return { t: t0, q: S.quests.filter((q) => q.id === 'b_zz_toad').length, scene: S.scene };`);
   check('[驗收 6] 沒有 world.towns.zhenxi 與第二區懸賞的存檔讀進來：不出錯，鎮西城以起手值出現、固定懸賞補上', a6b.t && a6b.t.join() === '60,600,65,3' && a6b.q === 1 && a6b.scene === 'town', a6b);
   const city = await page.evaluate(() => !!document.querySelector('[data-testid=city-toggle]')); // UI-D：城況列收成地名旁的小圖示（city-toggle）

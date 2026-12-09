@@ -49,7 +49,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const errs = [];
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); page.on('pageerror', (e) => errs.push(String(e)));
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
+  await page.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
 
   // ================= [e-0] 沒碰過：沒有存檔欄位、沒有動作、守方修正 0 =================
   const e0 = await ev(page, `reset(); at('gd19'); return { dark: S.dark, wild: R.actionsAt('wild').map((a) => a.id), def: TM.modAdd('tide.def', { town: 'huiyao', day: day(), tide: { start: 1, end: 2 } }) };`);

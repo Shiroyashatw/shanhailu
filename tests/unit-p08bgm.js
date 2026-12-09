@@ -123,8 +123,8 @@ check('[repo] git ls-files 沒有 .mp3／.ogg／.wav', files.filter((f) => AUD.t
   check('[repo] 音樂的程式與設定裡沒有 .mp3／.ogg／.wav 字樣，也沒有 <audio> 或 new Audio', !/\.(mp3|ogg|wav)\b/i.test(src) && !/<audio|new Audio\(/.test(src));
 }
 {
-  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), g = html.indexOf('js/game.js'), c = html.indexOf('js/audio_config.js'), a = html.indexOf('js/audio.js'), u = html.indexOf('js/ui.js');
-  check('[接線] index.html：audio_config.js、audio.js 在 game.js 之後、ui.js 之前', g > 0 && g < c && c < a && a < u);
+  const html = fs.readFileSync(path.join(ROOT, 'old.html'), 'utf8'), g = html.indexOf('js/game.js'), c = html.indexOf('js/audio_config.js'), a = html.indexOf('js/audio.js'), u = html.indexOf('js/ui.js');
+  check('[接線] old.html：audio_config.js、audio.js 在 game.js 之後、ui.js 之前', g > 0 && g < c && c < a && a < u);
 }
 
 const fail = results.filter((r) => !r.ok).length;

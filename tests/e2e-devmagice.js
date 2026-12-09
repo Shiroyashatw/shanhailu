@@ -38,7 +38,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const errs = [];
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); page.on('pageerror', (e) => errs.push(String(e)));
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
+  await page.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
   await ev(page, 'G._debug.dyn(false); if (G._debug.noSick) G._debug.noSick(true); return 1;');
 
   // ================= 1. 引歸咒：地城裡從術面板唸完，人真的出去（AC-MG-19；handoff 第 7 節） =================
@@ -95,7 +95,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     const c2 = fight(['rooster']); big(c2); const e2 = c2.enemies[0]; e2.intent = { k: 'spell', range: [999, 999], ch: true }; c2.atb.you.b = 100; e2.b = 99; S.hp = 5; G.combatAction('attack'); r.cause = S.stats.cause; r.dead = !!S.dead;
     return r;`);
   check('[10.2] 〈啼霧〉：防禦時侵蝕 +2（不防是 +4）；被它打死的死因寫「酉神殘影的〈啼霧〉」', (v8.cor === 2 || /閃過/.test(v8.log)) && (/〈啼霧〉/.test(v8.cause) || !v8.dead), v8);
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
+  await page.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
   await ev(page, 'G._debug.dyn(false); if (G._debug.noSick) G._debug.noSick(true); return 1;');
 
   // ================= 5. 鬥坑術者（10.3） =================

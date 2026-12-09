@@ -27,7 +27,7 @@ function serve(root) {
   return new Promise((res) => {
     const srv = http.createServer((req, resp) => {
       let p = decodeURIComponent(req.url.split('?')[0]);
-      if (p === '/') p = '/index.html';
+      if (p === '/') p = '/old.html';
       const f = path.join(root, p);
       if (!f.startsWith(root) || !fs.existsSync(f)) { resp.writeHead(404); return resp.end('404'); }
       resp.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' });
@@ -103,7 +103,7 @@ async function art0Hashes(browser, root) {
 
 (async () => {
   const srv = await serve(ROOT);
-  const root = 'http://127.0.0.1:' + srv.address().port + '/index.html?seed=' + SEED + '&fresh=1&origin=drifter&walk=0';
+  const root = 'http://127.0.0.1:' + srv.address().port + '/old.html?seed=' + SEED + '&fresh=1&origin=drifter&walk=0';
   const browser = await chromium.launch();
   const consoleErrors = [];
   const watch = (page) => { page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); }); page.on('pageerror', (e) => consoleErrors.push('pageerror: ' + e.message)); };
@@ -307,5 +307,5 @@ async function shots(browser, root, watch) {
     await c.close();
   };
   await cmp(root, 'after');
-  if (process.env.SHL_BEFORE) { const s2 = await serve(path.resolve(process.env.SHL_BEFORE)); await cmp('http://127.0.0.1:' + s2.address().port + '/index.html?seed=' + SEED + '&fresh=1&origin=drifter&walk=0', 'before'); s2.close(); }
+  if (process.env.SHL_BEFORE) { const s2 = await serve(path.resolve(process.env.SHL_BEFORE)); await cmp('http://127.0.0.1:' + s2.address().port + '/old.html?seed=' + SEED + '&fresh=1&origin=drifter&walk=0', 'before'); s2.close(); }
 }

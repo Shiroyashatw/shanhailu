@@ -30,7 +30,7 @@ const PRE = 'const G = window.SHL, D = window.SHL_DATA, K = G._k, FO = window.SH
 const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
 
 (async () => {
-  const srv = await serve(), base = 'http://127.0.0.1:' + srv.address().port + '/index.html?seed=1205&origin=drifter&fx=0';
+  const srv = await serve(), base = 'http://127.0.0.1:' + srv.address().port + '/old.html?seed=1205&origin=drifter&fx=0';
   const browser = await chromium.launch(), errs = [];
   const newPage = async () => { const p = await browser.newPage({ viewport: { width: 1280, height: 720 } }); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); p.on('pageerror', (e) => errs.push('PAGEERR ' + e.message)); return p; };
   const shot = async (page, name) => { if (!WANT_SHOTS) return; const dir = /^devart4in2-/.test(name) ? path.join(ROOT, 'docs/evidence/shots-devart4in2-1205') : SHOTS; fs.mkdirSync(dir, { recursive: true }); await page.screenshot({ path: path.join(dir, name + '.jpg'), type: 'jpeg', quality: 82 }); console.log('SHOT  ' + path.relative(ROOT, path.join(dir, name + '.jpg'))); };   // DEV-ART4-in2 的截圖另存

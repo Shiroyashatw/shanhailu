@@ -67,7 +67,7 @@ async function shot(page, name) {
   const errors = [];
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0');
+  await page.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0');
   await page.waitForFunction(() => window.SHL && window.SHL_DYN);
   const run = (fn, arg) => page.evaluate(fn, arg);
   // 每段開頭：重開新局、關雜訊、獸潮推遠、清空動態點

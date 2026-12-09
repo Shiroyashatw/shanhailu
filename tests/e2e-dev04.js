@@ -25,7 +25,7 @@ function serve() {
   return new Promise((res) => {
     const srv = http.createServer((req, resp) => {
       let p = decodeURIComponent(req.url.split('?')[0]);
-      if (p === '/') p = '/index.html';
+      if (p === '/') p = '/old.html';
       const f = path.join(ROOT, p);
       if (!f.startsWith(ROOT) || !fs.existsSync(f)) { resp.writeHead(404); return resp.end('404'); }
       resp.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' });
@@ -114,7 +114,7 @@ async function shot(page, name) {
   console.log('SHOT  ' + path.relative(ROOT, path.join(SHOTS, name)));
 }
 async function fresh(page, base, opts) {
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0');
+  await page.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0');
   await page.waitForSelector('[data-testid=town]');
   // 隔離：關獸潮排程（W.next 推遠）；需要時關雜訊（SPEC-01 §10 A 組 NOISE=0）
   await page.evaluate((o) => {
@@ -368,7 +368,7 @@ async function fresh(page, base, opts) {
   // 擲骰 wrnd('tide', 12, 0)（S.seed 混入）：seed 5 → 0.099 < P_DEF[1] 0.30；seed 6 → 0.917 ≥ 0.30。種子以 scratch 掃描 seed 1–30 找出
   if (want('tideseed')) {
     const runSeed = async (seed) => {
-      await page.goto(base + 'index.html?seed=' + seed + '&fresh=1&origin=drifter&fx=0');
+      await page.goto(base + 'old.html?seed=' + seed + '&fresh=1&origin=drifter&fx=0');
       await page.waitForSelector('[data-testid=town]');
       return page.evaluate(() => {
         const G = window.SHL; const S = G.state; const W = S.world; const T = W.towns; G._debug.setNoise(false);
@@ -470,7 +470,7 @@ async function fresh(page, base, opts) {
       return { same: JSON.stringify({ region: raw.world.region, aidRep: raw.world.aidRep, towns: raw.world.towns }) === before, region: raw.world.region };
     });
     check('AC-J2 存檔：region（B、crew、crewCtr、crewWiped）與資助聲望計數存檔一致', j2.same && j2.region.crew === 2.5, j2.region);
-    await page.goto(base + 'index.html?seed=' + SEED + '&fx=0');
+    await page.goto(base + 'old.html?seed=' + SEED + '&fx=0');
     await page.waitForSelector('[data-testid=town], [data-testid=wild], [data-testid=map]', { timeout: 5000 }).catch(() => {});
     const j2b = await page.evaluate(() => window.SHL.state.world.region);
     check('AC-J2 讀檔：region 讀回不變', JSON.stringify(j2b) === JSON.stringify(j2.region), j2b);

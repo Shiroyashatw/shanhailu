@@ -8,9 +8,9 @@ const { chromium } = require('playwright');
 const HERE = path.resolve(__dirname, '..'), OUT = path.join(HERE, 'docs/evidence/v2-move2');
 const OLD = path.resolve(process.argv[2] || '.'), PRE = path.resolve(process.argv[3] && !process.argv[3].startsWith('--') ? process.argv[3] : OLD), ONLY = ((process.argv.find((a) => a.startsWith('--only=')) || '').slice(7) || 'fps,n3,r7,r8,pc,p6').split(',');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.json': 'application/json' };
-const serve = (root) => new Promise((res) => { const s = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html'; fs.readFile(path.join(root, p), (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream' }); r.end(b); }); }); s.listen(0, '127.0.0.1', () => res(s)); });
+const serve = (root) => new Promise((res) => { const s = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/old.html'; fs.readFile(path.join(root, p), (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream' }); r.end(b); }); }); s.listen(0, '127.0.0.1', () => res(s)); });
 const noProbe = () => { let v; Object.defineProperty(window, 'SHL_STAGE3D', { configurable: true, get: () => v, set: (x) => { x.probe = () => {}; v = x; } }); };
-const Q = '/index.html?seed=7&fresh=1&origin=drifter&art=3e';
+const Q = '/old.html?seed=7&fresh=1&origin=drifter&art=3e';
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });

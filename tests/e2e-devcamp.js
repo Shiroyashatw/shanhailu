@@ -21,7 +21,7 @@ function serve() {
   return new Promise((res) => {
     const srv = http.createServer((req, resp) => {
       let p = decodeURIComponent(req.url.split('?')[0]);
-      if (p === '/') p = '/index.html';
+      if (p === '/') p = '/old.html';
       const f = path.join(ROOT, p);
       if (!f.startsWith(ROOT) || !fs.existsSync(f)) { resp.writeHead(404); return resp.end('404'); }
       resp.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' });
@@ -100,7 +100,7 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
   const consoleErrors = [];
   page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
   page.on('pageerror', (e) => consoleErrors.push(String(e)));
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0');
+  await page.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0');
   await page.waitForSelector('[data-testid=town]');
   const run = async (fn, arg) => { await page.evaluate(RESET); return page.evaluate(fn, arg); };
   const ui = async (fn, arg) => { await page.evaluate(RESET); await page.evaluate(fn, arg); await page.waitForTimeout(60); };
@@ -349,13 +349,13 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
   await page.evaluate(RESET);
   await page.evaluate(() => { const G = window.SHL, S = G.state; S.loc = 'qingwu'; G.enterHere(); S.fire = true; S.fireUntil = S.t + 180; G.save();
     const w = JSON.parse(localStorage.getItem(G.SAVE_KEY)); delete w.state.recipes; delete w.state.furnace; delete w.state.wardUntil; localStorage.setItem(G.SAVE_KEY, JSON.stringify(w)); });
-  await page.goto(base + 'index.html?fx=0');
+  await page.goto(base + 'old.html?fx=0');
   await page.waitForSelector('[data-testid=wild]');
   const ac13 = await page.evaluate(() => { const G = window.SHL, S = G.state; const r = { scene: S.scene, fire: S.fire, left: S.fireUntil - S.t, recipes: S.recipes.slice(), slots: S.furnace.slots.length, ward: S.wardUntil, label: document.querySelector('[data-testid=fire-left]').textContent };
     G._debug.passTime(2.5, { food: 0, fat: 0 }); r.after = S.fire; G._debug.passTime(1, { food: 0, fat: 0 }); r.out = !S.fire && S.log.some((l) => l.text === '營火熄了。'); return r; });
   check('[AC 13] 缺 recipes／furnace／wardUntil 的舊存檔讀得進來（開局 4 方、空投料格（DEV-CRAFT：存 5 格，依藥爐品級用前 3–5 格）、藥力 0）', ac13.scene === 'wild' && JSON.stringify(ac13.recipes) === JSON.stringify(['r_hp', 'r_ft', 'r_oil', 'r_anti']) && ac13.slots === 5 && ac13.ward === 0, ac13);
   check('[AC 13] 舊檔裡燒著的營火（剩 3 小時）照剩餘時間繼續燒：2.5 小時後還在、3 小時到就熄', ac13.fire && ac13.left === 180 && ac13.label === '營火・還能燒 3 小時' && ac13.after && ac13.out, ac13);
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0');
+  await page.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0');
   await page.waitForSelector('[data-testid=town]');
 
   // ===== FIX-SURV 野外活得下去：起手行囊 10 格、舊檔補格、驛站行商常備金創藥水、露宿睡到天亮 =====
@@ -363,11 +363,11 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
   // UI-D：行囊固定 25 格，包只加負重上限（粗布 +6、行旅皮囊 +12）
   check('[FIX-SURV] 平民開局粗布小包（UI-D：行囊固定 25 格、負重 +6）、金創藥水 ×2 與乾餅 ×2 照舊；行旅皮囊負重 +12（買大包仍比較能背）', fsBag.bag === 'bag_cloth' && fsBag.len === 25 && fsBag.cap === 25 && fsBag.cloth === 6 && fsBag.travel === 12 && fsBag.items === 'pot_hp2,bread2', fsBag);
   await page.evaluate(() => { const G = window.SHL, S = G.state; G._debug.addItem({ k: 'wood', n: 3 }); G.save(); const w = JSON.parse(localStorage.getItem(G.SAVE_KEY)); w.state.pack = w.state.pack.slice(0, 6); localStorage.setItem(G.SAVE_KEY, JSON.stringify(w)); });
-  await page.goto(base + 'index.html?fx=0');
+  await page.goto(base + 'old.html?fx=0');
   await page.waitForSelector('[data-testid=town]');
   const fsOld = await page.evaluate(() => { const S = window.SHL.state; return { len: S.pack.length, items: S.pack.filter(Boolean).map((x) => x.k + x.n).join(',') }; });
   check('[FIX-SURV] 舊檔（粗布小包只存 6 格）讀進來補成 25 格（UI-D），原本的東西都在', fsOld.len === 25 && fsOld.items === 'pot_hp2,bread2,wood3', fsOld);
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0');
+  await page.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0');
   await page.waitForSelector('[data-testid=town]');
   const fsPed = await run(() => {
     const G = window.SHL, S = G.state, out = { days: [] };

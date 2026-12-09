@@ -1,6 +1,6 @@
 /* 《山海錄》數值抽查 1129：Node 載入 vs. 瀏覽器頁面 交叉驗證
  * 用法：node tools/audit_crosscheck.js [種子數=3] [天數=10] [策略=town]
- * 同一個種子、同一個策略（tools/audit_agent.js），一份在 Node 裡直接載入遊戲邏輯跑，一份在 Playwright 開的 index.html 裡跑
+ * 同一個種子、同一個策略（tools/audit_agent.js），一份在 Node 裡直接載入遊戲邏輯跑，一份在 Playwright 開的 old.html 裡跑
  * （頁面有 UI、每個動作都重畫），比對結束時的時刻、銀兩、生命、飽食、寒意、亂數狀態與日誌行數。全部相同才算 PASS。
  */
 'use strict';
@@ -13,7 +13,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
 function serve() {
   return new Promise((res) => {
     const srv = http.createServer((req, resp) => {
-      let p = decodeURIComponent(req.url.split('?')[0]); if (p === '/') p = '/index.html';
+      let p = decodeURIComponent(req.url.split('?')[0]); if (p === '/') p = '/old.html';
       const f = path.join(ROOT, p);
       if (!f.startsWith(ROOT) || !fs.existsSync(f)) { resp.writeHead(404); return resp.end('404'); }
       resp.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(resp);
@@ -29,7 +29,7 @@ const snap = (S) => ({ t: S.t, silver: S.silver, hp: S.hp, food: S.food, cold: S
   let ok = true;
   for (const sd of A.seeds(N)) {
     const p = new P.Player(sd, {}); p.run(ST, DAYS); const a = snap(p.S);
-    await page.goto(base + 'index.html?seed=' + sd + '&fresh=1&origin=drifter&fx=0');
+    await page.goto(base + 'old.html?seed=' + sd + '&fresh=1&origin=drifter&fx=0');
     await page.waitForFunction(() => window.SHL && window.SHL.state && window.SHL.state.scene === 'town');
     const b = await page.evaluate(({ src, sd, ST, DAYS }) => {
       const module = { exports: {} }; const require = () => ({}); // audit_lib 只在 Node 用；頁面裡用 opts.W

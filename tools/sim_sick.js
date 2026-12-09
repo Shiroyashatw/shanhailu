@@ -1,7 +1,7 @@
 /* 《山海錄》DEV-SICK 待驗算（SPEC-SICK 第 5 節 S-1～S-5）＋兇名玩家 120 天存活率重跑
  * 做法照數值抽查（tools/audit_lib.js、tools/audit_agent.js；不改那些腳本）：在 Node 裡載入遊戲邏輯，
  * 用 audit_agent 的樸素策略扮演玩家。這支腳本另外把 DEV-SICK 的檔案（js/sick_data.js、js/sick.js、js/peddler.js）
- * 與現在 index.html 有的 js/craft_cook.js、js/craft_forge.js、js/route_heal.js 加進載入清單。
+ * 與現在 old.html 有的 js/craft_cook.js、js/craft_forge.js、js/route_heal.js 加進載入清單。
  *
  * 用法（repo 根目錄）：
  *   node tools/sim_sick.js s1 [種子數=200]        S-1 一般玩家（住鎮）一季、120 天得病幾次；也跑露宿派、不規劃

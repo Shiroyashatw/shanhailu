@@ -47,7 +47,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
   page.on('pageerror', (e) => errs.push(String(e)));
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
+  await page.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
   // 設陷：照 route_hunt.js 的 combat.start 處理器（不經獵棚身分與陷阱狀態；window._trap 開關）
   await ev(page, `G._debug.calmWx(true); G._debug.forceWeather('clear'); window._base = JSON.stringify({ attr: S.attr, main: S.equip.main }); G.Time.on('combat.start', (e) => { if (window._trap) e.enemies.forEach((en) => { en.stag = Math.max(en.stag || 0, 1); en.charged = false; }); }); return true;`);
 
@@ -204,7 +204,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   // 固定種子鎖押前線：另開一頁新局（不吃前面測試留下的狀態，DEV-FIX-PLAY），角色清成平民起手、換制式裝備與金創藥水 ×4，三波每波前回滿、不可撤退；打法＝決策器 B（sim_atb.js 的 fight）
   const kp = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   kp.on('pageerror', (e) => errs.push(String(e)));
-  await kp.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0'); await kp.waitForSelector('[data-testid=town]');
+  await kp.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0'); await kp.waitForSelector('[data-testid=town]');
   await ev(kp, `G._debug.calmWx(true); G._debug.forceWeather('clear'); window._base = JSON.stringify({ attr: S.attr, main: S.equip.main }); return true;`);
   const k2 = await ev(kp, `const snap = JSON.stringify(S); const back = () => { Object.keys(S).forEach((k) => delete S[k]); Object.assign(S, JSON.parse(snap)); };
     const F = D.LAW.FRONT; let all = 0; const at = [0, 0, 0];
@@ -226,7 +226,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   // ================= 存檔、畫面 =================
   await ev(page, `const c = fight(['wolf', 'boar']); keep(); S.hp = G.maxHp(); G.combatAction('attack'); window._snap = JSON.stringify({ atb: c.atb, b: c.enemies.map((e) => e.b), round: c.round }); G.save(); K.commit(); return true;`);
   const snap = await page.evaluate(() => window._snap);
-  await page.goto(base + 'index.html?fx=0&walk=0'); await page.waitForSelector('[data-testid=combat]');
+  await page.goto(base + 'old.html?fx=0&walk=0'); await page.waitForSelector('[data-testid=combat]');
   const back = await ev(page, `const c = S.combat; return JSON.stringify({ atb: c.atb, b: c.enemies.map((e) => e.b), round: c.round });`);
   check('AC-ATB-2 存檔載入後，條、刻數、手數還原，照樣等你輸入', back === snap, { snap, back });
   // DEV-ATB-2：原本的「你出手後：某某」一行併進順序列；DEV-ATB-UI：順序列換成軌道（每個單位一個頭像）＋「接下來」，驗同一件事：輪到你、你出手後的下一個是誰
@@ -248,7 +248,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const runFx = async (fx) => {
     const p = await browser.newPage({ viewport: { width: 1280, height: 720 } });
     p.on('pageerror', (e) => errs.push(String(e)));
-    await p.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&walk=0' + (fx ? '' : '&fx=0')); await p.waitForSelector('[data-testid=town]');
+    await p.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&walk=0' + (fx ? '' : '&fx=0')); await p.waitForSelector('[data-testid=town]');
     await ev(p, `G._debug.calmWx(true); G._debug.forceWeather('clear'); window._base = JSON.stringify({ attr: S.attr, main: S.equip.main }); S.rng = 777; fight(['wolf', 'boar']); K.commit(); return true;`);
     for (let i = 0; i < 30; i++) { const on = await p.evaluate(() => !!window.SHL.state.combat); if (!on) break; await p.click('[data-testid=act-attack]'); await p.waitForTimeout(fx ? 30 : 0); }
     await p.waitForTimeout(fx ? 2500 : 50);

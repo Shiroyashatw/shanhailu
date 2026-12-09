@@ -58,7 +58,7 @@ async function open(browser, base, qs) {
   page.errs = [];
   page.on('console', (m) => { if (m.type() === 'error') page.errs.push(m.text()); });
   page.on('pageerror', (e) => page.errs.push(String(e)));
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0' + (qs || ''));
+  await page.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0' + (qs || ''));
   await page.waitForSelector('[data-testid=town]');
   await ev(page, 'G._debug.calmWx(true); G._debug.forceWeather("clear"); if (G._debug.noSick) G._debug.noSick(true); G._debug.dyn(false); S.silver = 3000; return true;');
   return page;
@@ -176,7 +176,7 @@ async function open(browser, base, qs) {
   // ================= 4. 規則不變：固定的期望值（舊面板 bp=0 拿掉前記下的指紋，同 e2e-devui2a） =================
   // 指紋要同一個開局：照 e2e-devui2a 的開法（不設銀兩、不關動態）重開一頁
   const pA = await (async () => { const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }); const p = await ctx.newPage(); p.errs = []; p.on('pageerror', (e) => p.errs.push(String(e)));
-    await p.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0'); await p.waitForSelector('[data-testid=town]'); await ev(p, 'G._debug.calmWx(true); G._debug.forceWeather("clear"); return true;'); return p; })();
+    await p.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0'); await p.waitForSelector('[data-testid=town]'); await ev(p, 'G._debug.calmWx(true); G._debug.forceWeather("clear"); return true;'); return p; })();
   await ui(pA, `const SK = window.SHL_SICK, day = () => G.dayOf(S.t); G.setOverlay(null); S.overlay = null; S.t = 8 * 1440 + 600; K.enterNode('huiyao'); const x = SK.X(true); x.cur.fuji = { sev: 'light', day: day(), how: 'raw:meat' }; x.hist.push({ id: 'fuji', how: 'raw:meat', day: day(), sev: 'light', cure: null, cday: null }); give('herb_zx', 3); G.setTab('hy_apoth')`);
   await click(pA, 'ring-trade'); await click(pA, 'shop-0'); await click(pA, 'btn-buy'); // UI-D：買賣卡拆掉，從掌櫃環的「交易」進
   const sellI = await ev(pA, `return S.pack.findIndex((x) => x && x.k === 'herb_zx');`);

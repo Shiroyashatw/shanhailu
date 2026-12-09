@@ -62,7 +62,7 @@ function figAt([x, z]) {
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  const srv = await serve(), base0 = 'http://127.0.0.1:' + srv.address().port + '/index.html?seed=7&fresh=1&origin=drifter&art=3e';
+  const srv = await serve(), base0 = 'http://127.0.0.1:' + srv.address().port + '/old.html?seed=7&fresh=1&origin=drifter&art=3e';
   const browser = await chromium.launch(), errs = [];
   const open = async (q) => { const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }); await ctx.addInitScript(noProbe); const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(String(e))); await p.goto(base0 + (q === '&fx=1' ? '' : '&fx=0' + (q || ''))); await p.waitForSelector('[data-testid=town]'); await p.waitForFunction(() => window.SHL_LOCAL3D.on() && window.SHL_LOCAL3D._sun, null, { timeout: 30000 }); return p; };
   const at = async (p, h) => { await p.evaluate((h) => { const S = window.SHL.state; S.t = Math.floor(S.t / 1440) * 1440 + h * 60; window.SHL_TIME._force({ wx: 'clear' }); window.SHL._k.emit(); }, h); await p.waitForTimeout(400); };

@@ -81,7 +81,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   const consoleErrors = [];
   page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
   page.on('pageerror', (e) => consoleErrors.push(String(e)));
-  const fresh = async (seed) => { await page.goto(base + 'index.html?seed=' + (seed || SEED) + '&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]'); await ev(page, 'G._debug.dyn(false); return true;'); };
+  const fresh = async (seed) => { await page.goto(base + 'old.html?seed=' + (seed || SEED) + '&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]'); await ev(page, 'G._debug.dyn(false); return true;'); };
   await fresh();
 
   // ================= [驗收 1] 沒從軍：行為與現況相同 =================
@@ -280,7 +280,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   // ================= 存檔：讀回來還在 =================
   const sv = await ev(page, `K.commit(); return JSON.parse(localStorage.getItem('shanhailu.save')).state.ident.x.mil.f;`);
   check('[存檔] 服役狀態存在 S.ident.x.mil（重開頁面讀得回來）', sv === 'dawn', sv);
-  await page.goto(base + 'index.html?fx=0&walk=0'); await page.waitForSelector('[data-testid=town], [data-testid=wild], [data-testid=map]').catch(() => {});
+  await page.goto(base + 'old.html?fx=0&walk=0'); await page.waitForSelector('[data-testid=town], [data-testid=wild], [data-testid=map]').catch(() => {});
   const sv2 = await ev(page, `return { f: X().f, label: R.mainLabel() };`);
   check('[存檔] 重開頁面：仍是破曉兵卒', sv2.f === 'dawn' && sv2.label === '破曉兵卒', sv2);
 

@@ -78,11 +78,11 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   const consoleErrors = [];
   page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
   page.on('pageerror', (e) => consoleErrors.push(String(e)));
-  const fresh = async (q) => { await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0' + (q || '')); await page.waitForSelector('[data-testid=town]'); await ev(page, 'G._debug.dyn(false); if (G._debug.noSick) G._debug.noSick(true); G._debug.calmWx(true); S.silver = 500; return true;'); };
+  const fresh = async (q) => { await page.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0' + (q || '')); await page.waitForSelector('[data-testid=town]'); await ev(page, 'G._debug.dyn(false); if (G._debug.noSick) G._debug.noSick(true); G._debug.calmWx(true); S.silver = 500; return true;'); };
   // 對照組：擋掉 js/child.js（孩童帳、長大、K 事件都在那裡）
   const page0 = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   await page0.route('**/js/child.js', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
-  await page0.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0'); await page0.waitForSelector('[data-testid=town]');
+  await page0.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0'); await page0.waitForSelector('[data-testid=town]');
   await ev(page0, 'G._debug.dyn(false); if (G._debug.noSick) G._debug.noSick(true); G._debug.calmWx(true); return true;');
 
   // ================= [驗收 1] 開局 =================

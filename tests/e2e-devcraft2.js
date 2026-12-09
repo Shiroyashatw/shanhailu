@@ -20,7 +20,7 @@ function serve() {
   return new Promise((res) => {
     const srv = http.createServer((req, resp) => {
       let p = decodeURIComponent(req.url.split('?')[0]);
-      if (p === '/') p = '/index.html';
+      if (p === '/') p = '/old.html';
       const f = path.join(ROOT, p);
       if (!f.startsWith(ROOT) || !fs.existsSync(f)) { resp.writeHead(404); return resp.end('404'); }
       resp.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' });
@@ -122,7 +122,7 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
   const consoleErrors = [];
   page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
   page.on('pageerror', (e) => consoleErrors.push(String(e)));
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0');
+  await page.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0');
   await page.waitForSelector('[data-testid=town]');
   const run = async (fn, arg) => { await page.evaluate(RESET); return page.evaluate(fn, arg); };
   const ui = async (fn, arg) => { await page.evaluate(RESET); await page.evaluate(fn, arg); await page.waitForTimeout(80); };
@@ -376,12 +376,12 @@ const RESET = `(() => { const G = window.SHL; G.restart(${SEED}, 'drifter'); con
     delete w.state.crafts.peng; delete w.state.crafts.duan; delete w.state.prof.duan; delete w.state.medfx; delete w.state.shopPage; delete w.state.fDrink;
     w.state.pack.push({ k: 'eq', eq: { uid: 999, base: 'saber', rarity: 'blue', name: '長刀', affixes: [{ id: 'dmg', v: 2 }], unique: null, unid: false } });
     localStorage.setItem(G.SAVE_KEY, JSON.stringify(w)); });
-  await page.goto(base + 'index.html?fx=0');
+  await page.goto(base + 'old.html?fx=0');
   await page.waitForSelector('[data-testid=town]');
   const old = await page.evaluate(() => { const G = window.SHL, S = G.state, CR = G.Craft; const e = S.pack.find((x) => x && x.k === 'eq' && x.eq.uid === 999);
     return { peng: !!S.crafts.peng, duan: !!S.crafts.duan, prof: JSON.stringify(S.prof.duan), known: CR.knownList('peng').join() + '|' + CR.knownList('duan').length, sess: CR.sess('duan').method + ':' + CR.sess('duan').pick, eq: JSON.stringify(G.eqBase(e.eq).dmg), wait: CR.rec('peng').wait.length }; });
   check('舊存檔讀得進來：缺 crafts.peng／duan、熟練度「打造」、增益表都以預設補；舊裝備照基底算', old.peng && old.duan && old.prof === '{"lv":0,"xp":0}' && old.known === 'r_ra|6' && old.sess === 'xi:null' && old.eq === '[7,11]' && old.wait === 0, old);
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0');
+  await page.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0');
   await page.waitForSelector('[data-testid=town]');
 
   // ================= 實機畫面（1280×720） =================

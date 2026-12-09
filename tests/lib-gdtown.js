@@ -1,4 +1,4 @@
-/* gdtown：荒野 vs 鎮內入口逐動作比對（Node，tools/audit_lib 照 index.html 全部載入；不開瀏覽器）
+/* gdtown：荒野 vs 鎮內入口逐動作比對（Node，tools/audit_lib 照 old.html 全部載入；不開瀏覽器）
  * 每個動作：同種子、同起始狀態各跑一次——荒野（scene wild、loc＝那個地點，照 enterNode 後的狀態）直接叫原本的動作；
  * 鎮內（scene town、loc huiyao）經 SHL_SITES.atSite（鎮上 3D 點擊框呼叫的同一個入口）。比對：日誌新增的字、整份狀態差、S.rng 每一次取值的序列。
  * 排除（位置與場景欄位）：scene、loc、siteHome、fireAt、ground.node、townTab／trade／say（建築面板是 UI 狀態，各自關掉後比）。 */

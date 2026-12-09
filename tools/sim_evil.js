@@ -9,16 +9,16 @@
  *   jy-tier DEV-14：販人四階照真的程式跑 --days 日（人手池、派單、暴露），列名目時薪、日收入、暴露率（SPEC-03 9.4 第 2 項的名目那一半）
  *   jy-e2   DEV-14：E-2 世界人路 --days 日（建議 240＝兩年）：帶走幾人、九尾樓累積幾人、渡陰關人口、難民棚（定案十一 17 乙：低於 60 才補）
  *   jy-e3   DEV-14：E-3 九尾樓贖身每人實際虧多少（真的 redeem，含親屬謝禮與破曉回報）
- * 在 Node 裡照 tools/audit_lib.js 的清單載入（AUDIT_FULL＝照 index.html 全部載入），每個種子一局新的。
+ * 在 Node 裡照 tools/audit_lib.js 的清單載入（AUDIT_FULL＝照 old.html 全部載入），每個種子一局新的。
  */
 'use strict';
 if (process.argv.includes('hs')) return require('./sim_evil_hs.js');
 const fs = require('fs');
 const path = require('path');
 const A = require('./audit_lib');
-// 照 index.html 的順序載入全部遊戲邏輯（含人事、邪派、對人下手；audit_lib 的清單沒有這幾個），不載畫面（ui*、scenes*、icons*、stage*、feel、vendor）
+// 照 old.html 的順序載入全部遊戲邏輯（含人事、邪派、對人下手；audit_lib 的清單沒有這幾個），不載畫面（ui*、scenes*、icons*、stage*、feel、vendor）
 const JS = path.join(__dirname, '../js');
-const LIST = (fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8').match(/src="js\/[^"]+"/g) || []).map((x) => x.slice(8, -1)).filter((f) => !/^(ui|scenes|icons|stage|feel|vendor)/.test(f));
+const LIST = (fs.readFileSync(path.join(__dirname, '../old.html'), 'utf8').match(/src="js\/[^"]+"/g) || []).map((x) => x.slice(8, -1)).filter((f) => !/^(ui|scenes|icons|stage|feel|vendor)/.test(f));
 A.fresh = (seed) => {
   global.window = {}; global.location = { search: '' };
   LIST.forEach((f) => { const p = path.join(JS, f); delete require.cache[require.resolve(p)]; require(p); });

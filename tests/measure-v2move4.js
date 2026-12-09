@@ -25,7 +25,7 @@ function figAt([x, z]) {
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  const srv = await serve(), base0 = 'http://127.0.0.1:' + srv.address().port + '/index.html?seed=7&fresh=1&origin=drifter&art=3e&fx=0';
+  const srv = await serve(), base0 = 'http://127.0.0.1:' + srv.address().port + '/old.html?seed=7&fresh=1&origin=drifter&art=3e&fx=0';
   const browser = await chromium.launch(), errs = [];
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }); await ctx.addInitScript(noProbe); const d = await ctx.newPage(); d.on('pageerror', (e) => errs.push(String(e)));
   await d.goto(base0); await d.waitForSelector('[data-testid=town]'); await d.waitForFunction(() => window.SHL_LOCAL3D.on() && window.SHL_LOCAL3D._sun, null, { timeout: 30000 });

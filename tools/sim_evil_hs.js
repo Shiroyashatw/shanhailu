@@ -19,7 +19,7 @@ const want = (c) => !CMDS.length || CMDS.includes(c);
 async function hs(page, base) {
   const NLOAN = opt('n', 400), SEEDS = opt('seeds', 3), rows = {};
   for (let si = 0; si < SEEDS; si++) {
-    await page.goto(base + 'index.html?seed=' + (20261201 + si) + '&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
+    await page.goto(base + 'old.html?seed=' + (20261201 + si) + '&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
     const out = await page.evaluate((NLOAN) => {
       const G = window.SHL, K = G._k, S = G.state, HS = window.SHL_EVIL_HS, E = window.SHL_EVIL, R = window.SHL_ROUTE, res = [];
       G._debug.calmWx(true); G._debug.forceWeather('clear');

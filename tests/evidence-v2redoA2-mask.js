@@ -15,7 +15,7 @@ const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..'), OUT = path.join(ROOT, 'docs/evidence/v2-redoA2/a_mask');
 const BASE = '6b3a9a6269ae516c0076908026ccc5170fb6d9e7', RM = 'e943e5d';
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.json': 'application/json' };
-const serve = (get) => new Promise((res) => { const cache = {}; const s = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html'; const rel = p.slice(1);
+const serve = (get) => new Promise((res) => { const cache = {}; const s = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/old.html'; const rel = p.slice(1);
   try { if (!(rel in cache)) cache[rel] = get(rel); } catch (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream' }); r.end(cache[rel]); }); s.listen(0, '127.0.0.1', () => res(s)); });
 const git = (a) => execSync('git ' + a, { cwd: ROOT, maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] });
 const noProbe = () => { let v; Object.defineProperty(window, 'SHL_STAGE3D', { configurable: true, get: () => v, set: (x) => { x.probe = () => {}; v = x; } }); };
@@ -64,10 +64,10 @@ const regions = (page, area) => page.evaluate((area) => {
   git('worktree add -q --detach ' + MM + ' ' + BASE);
   execSync('git diff ' + RM + '^ ' + RM + ' -- js | git -C ' + MM + ' apply --exclude=js/stage3d_e3_hint.js --exclude=js/stage3d_e3_town.js', { cwd: ROOT, shell: '/bin/bash' });   // 這兩個檔 main 還沒有（只有 ?art=3e 用）
   const applied = execSync('git -C ' + MM + ' diff --stat', { encoding: 'utf8' });
-  const sMain = await serve((rel) => git('show ' + BASE + ':' + rel)), sHead = await serve((rel) => fs.readFileSync(path.join(ROOT, rel))), sMM = await serve((rel) => fs.readFileSync(path.join(MM, rel)));
+  const sMain = await serve((rel) => git('show ' + BASE + ':' + rel.replace(/^old\.html$/, 'index.html'))), sHead = await serve((rel) => fs.readFileSync(path.join(ROOT, rel))), sMM = await serve((rel) => fs.readFileSync(path.join(MM, rel.replace(/^old\.html$/, 'index.html'))));
   const browser = await chromium.launch();
   const open = async (s) => { const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }); await ctx.addInitScript(noProbe); const p = await ctx.newPage();
-    await p.goto('http://127.0.0.1:' + s.address().port + '/index.html?seed=7&fresh=1&origin=drifter&art=3&fx=0'); await p.waitForSelector('[data-testid=town]'); await p.waitForFunction(() => window.SHL_LOCAL3D.on(), null, { timeout: 30000 }); return p; };
+    await p.goto('http://127.0.0.1:' + s.address().port + '/old.html?seed=7&fresh=1&origin=drifter&art=3&fx=0'); await p.waitForSelector('[data-testid=town]'); await p.waitForFunction(() => window.SHL_LOCAL3D.on(), null, { timeout: 30000 }); return p; };
   const P = { main: await open(sMain), head: await open(sHead), mainminus: await open(sMM) }, meta = { base: BASE, removal: RM, applied, frames: {} };
   const W = (n, b) => fs.writeFileSync(path.join(OUT, n), b);
   for (const [h, nm] of [[10, 'day'], [22, 'night']]) {

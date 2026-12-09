@@ -77,7 +77,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   const consoleErrors = [];
   page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
   page.on('pageerror', (e) => consoleErrors.push(String(e)));
-  const fresh = async (seed) => { await page.goto(base + 'index.html?seed=' + (seed || SEED) + '&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]'); await ev(page, 'G._debug.dyn(false); if (G._debug.noSick) G._debug.noSick(true); G._debug.calmWx(true); return true;'); };
+  const fresh = async (seed) => { await page.goto(base + 'old.html?seed=' + (seed || SEED) + '&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]'); await ev(page, 'G._debug.dyn(false); if (G._debug.noSick) G._debug.noSick(true); G._debug.calmWx(true); return true;'); };
   await fresh();
 
   // ================= [驗收 1] 職位表 =================
@@ -123,7 +123,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   check('[驗收 2] wrnd 種子法：genRaw(鎮, 序號) 同輸入同輸出、換鎮就換人', a2c.same && a2c.diff, a2c);
   // 寫入後欄位不再變：重開頁面讀檔
   const snap = await ev(page, `K.commit(); return JSON.stringify(Object.values(P()).map((p) => [p.pid, full(p), p.face, p.traits, p.nick, p.born, p.smell, p.pres, p.seat, p.status]));`);
-  await page.goto(base + 'index.html?fx=0&walk=0'); await page.waitForSelector('[data-testid=town], [data-testid=wild], [data-testid=map]');
+  await page.goto(base + 'old.html?fx=0&walk=0'); await page.waitForSelector('[data-testid=town], [data-testid=wild], [data-testid=map]');
   const snap2 = await ev(page, `return JSON.stringify(Object.values(P()).map((p) => [p.pid, full(p), p.face, p.traits, p.nick, p.born, p.smell, p.pres, p.seat, p.status]));`);
   check('[驗收 2] 寫入存檔後重開頁面：每個人的欄位一模一樣（輕記錄由種子重算也一樣）', snap === snap2 && snap.length > 100, { n: JSON.parse(snap).length });
 

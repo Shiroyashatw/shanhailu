@@ -38,7 +38,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   page.on('pageerror', (e) => errs.push(String(e)));
   if (WANT_SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
   const shot = (n) => (WANT_SHOTS ? page.screenshot({ path: path.join(SHOTS, n) }) : null);
-  const URL = base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0';
+  const URL = base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0';
   await page.goto(URL);
   await page.waitForSelector('[data-testid=town]');
 
@@ -239,7 +239,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
 
   // ================= 9. 存檔：舊檔補欄位、跨局鑰匙在 wipeSave 之後還在、lives、存檔大小 =================
   const a12 = await ev(page, `const r = {}; G.save(); const w = G.readRaw(); delete w.state.guide; localStorage.setItem(G.SAVE_KEY, JSON.stringify(w)); r.lives = GD.key().lives; return r;`);
-  await page.goto(base + 'index.html?fx=0&walk=0');
+  await page.goto(base + 'old.html?fx=0&walk=0');
   await page.waitForSelector('[data-testid=town]');
   const a12b = await ev(page, `const r = {}; r.before = !!S.guide; K.commit(); r.after = !!(S.guide && S.guide.h && S.guide.d); r.livesSame = GD.key().lives;
     G.wipeSave(); r.keyKept = !!localStorage.getItem('shanhailu.guide'); r.opt = (GD.uiAct('opt:1'), JSON.parse(localStorage.getItem('shanhailu.guide')).opt);

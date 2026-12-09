@@ -19,7 +19,7 @@ const PRE = 'const G = window.SHL, D = window.SHL_DATA, K = G._k, FO = window.SH
 const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
 
 (async () => {
-  const srv = await serve(), base = 'http://127.0.0.1:' + srv.address().port + '/index.html?seed=1&origin=drifter&fx=0';
+  const srv = await serve(), base = 'http://127.0.0.1:' + srv.address().port + '/old.html?seed=1&origin=drifter&fx=0';
   const browser = await chromium.launch(), errs = [];
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });

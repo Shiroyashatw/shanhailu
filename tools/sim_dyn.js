@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* 《山海錄》DEV-DYN 動態地點與事件的模擬（SPEC-DYN 5.5、8.4、10.9、第 15 節待驗算；AC-DYN-20–25、30–32、47）
- * 在 headless Chromium 裡載入真的遊戲（index.html），用 _debug.newDay 逐日日結，不走畫面。
+ * 在 headless Chromium 裡載入真的遊戲（old.html），用 _debug.newDay 逐日日結，不走畫面。
  * 用法：node tools/sim_dyn.js [種子數=200] [日數=120] [模式…]
  *   模式：none（不介入，預設）、raid（見營就清：營滿 2 日即清光）、b60（匪勢 60 起手、不介入）、tide（每次獸潮都沒守住）、
  *         walker（腳本玩家：每日在兩鎮與野外之間走 3 趟、一半時間在鎮上；量「每日遇到幾件新事」與發現率）
@@ -186,7 +186,7 @@ if (require.main === module) (async () => {
   const srv = await serve();
   const browser = await chromium.launch();
   const page = await browser.newPage();
-  await page.goto('http://127.0.0.1:' + srv.address().port + '/index.html?seed=1&fresh=1&origin=drifter&fx=0&walk=0');
+  await page.goto('http://127.0.0.1:' + srv.address().port + '/old.html?seed=1&fresh=1&origin=drifter&fx=0&walk=0');
   await page.waitForFunction(() => window.SHL && window.SHL_DYN);
   const out = [];
   for (const mode of MODES) {

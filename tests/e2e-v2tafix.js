@@ -58,9 +58,9 @@ const diffs = (a, b, p, out) => { if (eq(a, b)) return out; if (a && b && typeof
     && ['display_2x3_v1', 'display_2x2_v1'].every((k) => IN.parts_new[k].pieces.find((q) => q.name === 'dt_top').mat === 'plank_dark'));
 }
 
-// 舊版樹：git archive 到暫存目錄（只拿遊戲執行要的 index.html、css、js、data）
-const tree = (sha) => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'shl-tafix-' + sha.slice(0, 7) + '-')); execSync('git archive ' + sha + ' index.html css js data | tar -x -C ' + d, { cwd: ROOT, maxBuffer: 1 << 28 }); return d; };
-const serveAt = (root) => new Promise((res) => { const s = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html'; const f = path.join(root, p); if (!f.startsWith(root)) { r.writeHead(404); return r.end(); } fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200); r.end(b); }); }); s.listen(0, '127.0.0.1', () => res(s)); });
+// 舊版樹：git archive 到暫存目錄（只拿遊戲執行要的 old.html、css、js、data）
+const tree = (sha) => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'shl-tafix-' + sha.slice(0, 7) + '-')); execSync('git archive ' + sha + ' index.html css js data | tar -x -C ' + d, { cwd: ROOT, maxBuffer: 1 << 28 }); fs.renameSync(path.join(d, 'index.html'), path.join(d, 'old.html')); return d; };   // 舊提交裡入口還叫 index.html
+const serveAt = (root) => new Promise((res) => { const s = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/old.html'; const f = path.join(root, p); if (!f.startsWith(root)) { r.writeHead(404); return r.end(); } fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200); r.end(b); }); }); s.listen(0, '127.0.0.1', () => res(s)); });
 const noProbe = () => { let v; Object.defineProperty(window, 'SHL_STAGE3D', { configurable: true, get: () => v, set: (x) => { x.probe = () => {}; v = x; } }); };
 // 像素比對用：從頁面一開始就固定亂數、凍結時鐘（performance.now／Date.now／rAF 時間戳）→ 火星、燈籠閃、巡邏衛兵每次一樣
 const freeze = () => { let x = 12345; Math.random = () => (x = (x * 1103515245 + 12345) % 2147483648) / 2147483648; performance.now = () => 100000; Date.now = () => 1700000000000; const r0 = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (f) => r0(() => f(100000)); };
@@ -75,7 +75,7 @@ const pxDiff = (a, b, out, box) => JSON.parse(execFileSync('python3', ['-I', '-c
   const open = async (srv, q, frozen) => {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }); await ctx.addInitScript(noProbe); if (frozen) await ctx.addInitScript(freeze);
     const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(String(e))); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
-    await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html?seed=7&fresh=1&origin=drifter&art=3e' + (q || '')); await p.waitForSelector('[data-testid=town]');
+    await p.goto('http://127.0.0.1:' + srv.address().port + '/old.html?seed=7&fresh=1&origin=drifter&art=3e' + (q || '')); await p.waitForSelector('[data-testid=town]');
     await p.waitForFunction(() => window.SHL_LOCAL3D.on(), null, { timeout: 30000 });
     await setH(p, 10); return p;
   };

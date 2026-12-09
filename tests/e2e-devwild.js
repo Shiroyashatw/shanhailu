@@ -94,7 +94,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   const browser = await chromium.launch();
   const errs = [];
   const watch = (pg) => { pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); pg.on('pageerror', (e) => errs.push(String(e))); };
-  const URL = base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0';
+  const URL = base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0';
 
   // 藥材品級：同一份種子、同一組（技藝、日、序號），改動前後擲出的品級逐筆相同
   const GRADES = `G._debug.calmWx(true); G._debug.forceWeather('clear'); const out = [];
@@ -263,7 +263,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
 
   // ================= 存檔相容：沒有 S.wild 的舊存檔 =================
   await ev(page, `delete S.wild; S.scene = 'town'; at('huiyao'); G.save(); const w = JSON.parse(localStorage.getItem(G.SAVE_KEY)); delete w.state.wild; localStorage.setItem(G.SAVE_KEY, JSON.stringify(w)); return true;`);
-  await page.goto(base + 'index.html?fx=0&walk=0'); await page.waitForSelector('[data-testid=town], [data-testid=wild]');
+  await page.goto(base + 'old.html?fx=0&walk=0'); await page.waitForSelector('[data-testid=town], [data-testid=wild]');
   const sv = await ev(page, `const r = { noWild: S.wild === undefined, marks: WL.mapMarks().length, cap: WL.capLeft('liepeng_0') };
     G.setOverlay('journal'); G.setJournalTab('wild'); K.commit(); r.journal = !!document.querySelector('.jbody'); G.setOverlay(null);
     at('chakou'); K.commit(); r.after = !!(S.wild && S.wild.seen.chakou); return r;`);
@@ -434,7 +434,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
 
   // ================= 驗收 13：舊存檔（有 a 期的 S.wild，沒有主打那一塊） =================
   await ev(page, `fresh(); S.t = 40 * 1440 + 20 * 60; at('huiyao'); delete S.wild.flag; S.wild.seen.chakou = 39; G.save(); return true;`);
-  await page.goto(base + 'index.html?fx=0&walk=0'); await page.waitForSelector('[data-testid=town], [data-testid=wild]');
+  await page.goto(base + 'old.html?fx=0&walk=0'); await page.waitForSelector('[data-testid=town], [data-testid=wild]');
   const b13 = await ev(page, `const r = { noFlag: !!S.wild && S.wild.flag === undefined, seen: S.wild.seen.chakou, marks: WL.mapMarks().filter((q) => q.tid === 'wmain').length };
     G.setOverlay('journal'); G.setJournalTab('wild'); K.commit(); r.journal = !!document.querySelector('[data-testid=wild-flag-chakou]'); G.setOverlay(null);
     at('chakou'); K.commit(); r.pt = !!document.querySelector('[data-testid^=wflag-]');
@@ -601,13 +601,13 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   const BRD = `return Object.keys(WL.SHOPS).map((b) => b + '=' + WL.board(b).map((x) => x.key + ':' + x.title + ':' + x.pay + ':' + x.gift.join('/')).join('/')).join('\\n');`;
   await ui(page, `${FC} G.setOverlay(null); cool(); evOff(); wqClear(); resetF(); S.t = 37 * 1440 + 600; at('huiyao'); G.save()`);
   const r0 = await ev(page, BRD);
-  await page.goto(base + 'index.html?fx=0&walk=0'); await page.waitForSelector('[data-testid=town], [data-testid=wild]');
+  await page.goto(base + 'old.html?fx=0&walk=0'); await page.waitForSelector('[data-testid=town], [data-testid=wild]');
   const r1 = await ev(page, BRD);
   check('[c-驗收 17] 同一個種子同一天：存檔再讀回來，七間分店的委託內容（樣式、數量、報酬、給的東西）一樣', r0 === r1 && r0.split('\n').length === 7, { diff: r0.split('\n').map((x, i) => x === r1.split('\n')[i] ? '' : x + ' ≠ ' + r1.split('\n')[i]).filter(Boolean) });
 
   // ================= c-驗收 16：舊存檔（有 a、b 期的 S.wild，沒有這一包的欄位） =================
   await ev(page, `fresh(); S.t = 40 * 1440 + 20 * 60; at('huiyao'); ['wq', 'ev', 'xr', 'sf', 'inc'].forEach((k) => delete S.wild[k]); S.quests = S.quests.filter((q) => !q.bid); S.wild.seen = { kugu: 30 }; G.save(); return true;`);
-  await page.goto(base + 'index.html?fx=0&walk=0'); await page.waitForSelector('[data-testid=town], [data-testid=wild]');
+  await page.goto(base + 'old.html?fx=0&walk=0'); await page.waitForSelector('[data-testid=town], [data-testid=wild]');
   const c16 = await evc(page, `const r = { old: !S.wild.wq && !S.wild.ev, marks: WL.mapMarks().filter((q) => q.tid === 'wquest').map((q) => q.id).join() };
     G.setOverlay('journal'); G.setJournalTab('wild'); K.commit(); r.journal = !!document.querySelector('[data-testid=wild-shop-liepeng_0]'); G.setOverlay(null);
     atB('liepeng_0'); r.acts = acts('liepeng_0').length; at('kugu'); K.commit(); r.scene = S.scene;
@@ -616,7 +616,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
 
   // ================= 0.2（c 期）：立體場景裡主打、事件的點看得到字牌 =================
   const p3 = await browser.newPage({ viewport: { width: 1280, height: 720 } }); watch(p3);
-  await p3.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0&art=3'); await p3.waitForSelector('[data-testid=town]');
+  await p3.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0&art=3'); await p3.waitForSelector('[data-testid=town]');
   // 主打和本地事件在同一個地點不會同時（事件只在主打冷卻時排），所以分兩次看
   const lab3 = () => p3.evaluate(() => { const lc3 = !!document.querySelector('.lc3'); const L = Array.from(document.querySelectorAll('.gptl.wmainl')).map((e) => ({ t: e.textContent, vis: getComputedStyle(e).visibility, w: e.getBoundingClientRect().width })); return { lc3, L }; });
   await ev(p3, `${FC} S.t = 31 * 1440 + 600; cool(); evOff(); force('kugu', 'on'); at('kugu'); K.commit(); return true;`);

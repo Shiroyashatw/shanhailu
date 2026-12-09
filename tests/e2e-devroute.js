@@ -21,7 +21,7 @@ function serve() {
   return new Promise((res) => {
     const srv = http.createServer((req, resp) => {
       let p = decodeURIComponent(req.url.split('?')[0]);
-      if (p === '/') p = '/index.html';
+      if (p === '/') p = '/old.html';
       const f = path.join(ROOT, p);
       if (!f.startsWith(ROOT) || !fs.existsSync(f)) { resp.writeHead(404); return resp.end('404'); }
       resp.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' });
@@ -113,7 +113,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
 const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
 
 async function fresh(page, base) {
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0');
+  await page.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0');
   await page.waitForSelector('[data-testid=town]');
 }
 
@@ -419,11 +419,11 @@ async function fresh(page, base) {
   // ================= 墓誌銘：最後的正式身分與階名、最高階的行會、平民出身 =================
   // ================= 驗收 8：舊存檔讀得進來，身分為平民、無行會 =================
   const s1 = await ev(page, `const w = JSON.parse(localStorage.getItem(G.SAVE_KEY)); delete w.state.ident; delete w.state.jobs; localStorage.setItem(G.SAVE_KEY, JSON.stringify(w)); return true;`);
-  await page.goto(base + 'index.html?fx=0&walk=0'); await page.waitForSelector('[data-testid=town], [data-testid=wild]');
+  await page.goto(base + 'old.html?fx=0&walk=0'); await page.waitForSelector('[data-testid=town], [data-testid=wild]');
   const o2 = await ev(page, `return { ident: S.ident, jobs: S.jobs, main: R.mainLabel(), guilds: R.guildList().length, rank: R.rankOf('yaobang'), age: document.querySelector('[data-testid=age]').textContent, gl: !!document.querySelector('[data-testid=ident-guilds]') };`);
   check("[驗收 8] 舊存檔（沒有 S.ident／S.jobs）讀得進來：身分平民、無行會", s1 && o2.ident === undefined && o2.main === null && o2.guilds === 0 && o2.rank === -1 && o2.age === '平民・20歲' && !o2.gl, o2);
   const o3 = await ev(page, `G._debug.season(false); /* DEV-SEASON-2：10:00 找老礦工，春夏秋白天他在下礦（作息），季節關掉 */ S.t = Math.floor(S.t / 1440) * 1440 + 600; npc('np_miner'); give('ore_fe', 6); R.join('yaobang'); G.save(); return { rank: R.rankOf('yaobang'), ident: !!S.ident, jobs: Array.isArray(S.jobs) };`);
-  await page.goto(base + 'index.html?fx=0&walk=0'); await page.waitForSelector('[data-testid=town], [data-testid=wild]');
+  await page.goto(base + 'old.html?fx=0&walk=0'); await page.waitForSelector('[data-testid=town], [data-testid=wild]');
   const o4 = await ev(page, `return { rank: R.rankOf('yaobang'), since: R.mem('yaobang').since };`);
   check('[驗收 8] 舊存檔之後照常入會；存讀檔不丟（缺欄位以預設補，不升 SCHEMA）', o3.rank === 0 && o3.ident && o3.jobs && o4.rank === 0, { o3, o4 });
   const d1 = await ev(page, `S.ident.guilds.yaobang.rank = 2; S.ident.guilds.xuanhu = { rank: 1, since: 1, feats: [] }; G._debug.die('測試'); K.emit(); return S.dead.ident;`);

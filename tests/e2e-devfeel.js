@@ -26,7 +26,7 @@ const PRE = 'const G = window.SHL, S = G.state, K = G._k, D = window.SHL_DATA, F
 const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
 
 async function fresh(page, base, fx) {
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&walk=0' + (fx ? '' : '&fx=0'));
+  await page.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&walk=0' + (fx ? '' : '&fx=0'));
   await page.waitForSelector('[data-testid=town]');
 }
 

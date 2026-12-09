@@ -1,6 +1,6 @@
 /* 《山海錄》DEV-HUNT 粗略驗算（山獵盟、皮匠行、皮件；SPEC-FAC 第 5 節 F-2 的皮件版、F-5 不做）
  * 用法：node tools/audit_hunt.js
- * 在 Node 裡照 index.html 載入遊戲（tools/audit_lib.js），買賣、硝皮、做皮件都走真的函式（setTab → buy → runAction／Craft.brew → sellPrice）。
+ * 在 Node 裡照 old.html 載入遊戲（tools/audit_lib.js），買賣、硝皮、做皮件都走真的函式（setTab → buy → runAction／Craft.brew → sellPrice）。
  *   第 1 部分：同店「買料 → 做皮件 → 賣回」：每家有賣皮料（燻皮）的店 × 會的版型 × 皮匠／老師傅 × 議價 1.00／1.15／1.40；稀有度一定升一級（最壞情況）。
  *              另掃「在獵棚、皮匠鋪買東西立刻賣回」（捕獸夾、獸腦、樹皮、粗鹽）。
  *   第 2 部分：每小時收入（議價 1.00）：打獵 → 直接賣／硝皮 → 皮件 → 賣，對照委託板收集單、山獵盟與皮匠行的差事。

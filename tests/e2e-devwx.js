@@ -22,7 +22,7 @@ function serve() {
   return new Promise((res) => {
     const srv = http.createServer((req, resp) => {
       let p = decodeURIComponent(req.url.split('?')[0]);
-      if (p === '/') p = '/index.html';
+      if (p === '/') p = '/old.html';
       const f = path.join(ROOT, p);
       if (!f.startsWith(ROOT) || !fs.existsSync(f)) { resp.writeHead(404); return resp.end('404'); }
       resp.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' });
@@ -105,7 +105,7 @@ const at = (d, hh, mm) => (d - 1) * 1440 + hh * 60 + (mm || 0);
   const consoleErrors = [];
   page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
   page.on('pageerror', (e) => consoleErrors.push(String(e)));
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0');
+  await page.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0');
   await page.waitForSelector('[data-testid=town]');
   const run = async (fn, arg) => { await page.evaluate(RESET); return page.evaluate(fn, arg); };
   const ui = async (fn, arg) => { await page.evaluate(RESET); await page.evaluate(fn, arg); await page.waitForTimeout(80); };
@@ -482,7 +482,7 @@ const at = (d, hh, mm) => (d - 1) * 1440 + hh * 60 + (mm || 0);
   });
   check('7.1：天候接口、看天色預覽、老人的話都不改存檔狀態（呼叫前後 S 完全相同）', pureState);
   // 讀檔重算：重新載入頁面（不帶 fresh）讀存檔，結果相同
-  await page.goto(base + 'index.html?fx=0');
+  await page.goto(base + 'old.html?fx=0');
   await page.waitForSelector('#app');
   await page.waitForTimeout(150);
   const reload = await page.evaluate(() => {
@@ -491,16 +491,16 @@ const at = (d, hh, mm) => (d - 1) * 1440 + hh * 60 + (mm || 0);
     return { seed: S.seed, day: G.dayOf(S.t), o };
   });
   check('7.1：讀檔後重算（種子 ' + reload.seed + '、第 ' + reload.day + ' 日）天況、風、天象完全相同', reload.seed === SEED && JSON.stringify(reload.o) === JSON.stringify(JSON.parse(pure.a).slice(0, reload.o.length)), reload.o.length);
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0');
+  await page.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0');
   await page.waitForSelector('[data-testid=town]');
   const oldsave = await run(() => {
     const G = window.SHL, S = G.state; ['tarpAt', 'wxMist', 'wxDry', 'skyDay', 'wxCleared'].forEach((k) => delete S[k]); G.save();
     return true;
   });
-  await page.goto(base + 'index.html?fx=0'); await page.waitForSelector('#app'); await page.waitForTimeout(150);
+  await page.goto(base + 'old.html?fx=0'); await page.waitForSelector('#app'); await page.waitForTimeout(150);
   const old2 = await page.evaluate(() => { const S = window.SHL.state; return [S.tarpAt, S.wxMist, S.wxDry, S.skyDay, JSON.stringify(S.wxCleared)]; });
   check('7：沒有 DEV-WX 欄位的舊存檔讀得進來，以預設補（不升 SCHEMA）', oldsave && JSON.stringify(old2) === JSON.stringify([null, 0, 0, 0, '{}']), old2);
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0');
+  await page.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0');
   await page.waitForSelector('[data-testid=town]');
 
   // ===== 第 7.4：風險封頂 0.85 =====

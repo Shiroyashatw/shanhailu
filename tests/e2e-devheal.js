@@ -21,7 +21,7 @@ function serve() {
   return new Promise((res) => {
     const srv = http.createServer((req, resp) => {
       let p = decodeURIComponent(req.url.split('?')[0]);
-      if (p === '/') p = '/index.html';
+      if (p === '/') p = '/old.html';
       const f = path.join(ROOT, p);
       if (!f.startsWith(ROOT) || !fs.existsSync(f)) { resp.writeHead(404); return resp.end('404'); }
       resp.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' });
@@ -121,7 +121,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   const consoleErrors = [];
   page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
   page.on('pageerror', (e) => consoleErrors.push(String(e)));
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0');
+  await page.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0');
   await page.waitForSelector('[data-testid=town]');
   await ev(page, `G._debug.craftForce({ grade: 0, up: 0.99, ruin: 0.99, blast: 0.99, all: 0.5 }); return true;`);
 
@@ -381,13 +381,13 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
 
   // ================= 舊存檔 =================
   const s1 = await ev(page, `const w = JSON.parse(localStorage.getItem(G.SAVE_KEY)); delete w.state.ident.x.xuanhu; w.state.recipes = w.state.recipes.filter((x) => !['r_zx', 'r_hc', 'r_qh'].includes(x)); localStorage.setItem(G.SAVE_KEY, JSON.stringify(w)); return true;`);
-  await page.goto(base + 'index.html?fx=0&walk=0'); await page.waitForSelector('[data-testid=town], [data-testid=wild]');
+  await page.goto(base + 'old.html?fx=0&walk=0'); await page.waitForSelector('[data-testid=town], [data-testid=wild]');
   const s2 = await ev(page, `const d = day(); const a = { rank: R.rankOf('xuanhu'), x: S.ident.x.xuanhu, n: HL.patients('hy_apoth').length, st: HL.stateOf('hy_apoth:' + d + ':0').done };
     toDayHour(d + 1, 1); a.zx = S.recipes.includes('r_zx'); a.hc = S.recipes.includes('r_hc'); return a;`);
   check('[舊存檔] 沒有 S.ident.x.xuanhu 的存檔讀得進來：病患照常產生、狀態以預設補（不寫存檔）', s1 && s2.rank === 2 && s2.x === undefined && s2.n === 2 && s2.st === false, s2);
   check('[舊存檔] 已是藥師但沒學過社裡圖譜的存檔：隔日 00:00 補教（止血散、回春丹）', s2.zx && s2.hc, s2);
   const s3 = await ev(page, `const w = JSON.parse(localStorage.getItem(G.SAVE_KEY)); delete w.state.ident; delete w.state.jobs; localStorage.setItem(G.SAVE_KEY, JSON.stringify(w)); return true;`);
-  await page.goto(base + 'index.html?fx=0&walk=0'); await page.waitForSelector('[data-testid=town], [data-testid=wild]');
+  await page.goto(base + 'old.html?fx=0&walk=0'); await page.waitForSelector('[data-testid=town], [data-testid=wild]');
   const s4 = await ev(page, `const d = day(); adv(30); return { ident: S.ident, rank: R.rankOf('xuanhu'), n: HL.patients('hy_apoth').length };`);
   check('[舊存檔] 沒有 S.ident 的存檔：平民、過一天不寫 S.ident', s3 && s4.ident === undefined && s4.rank === -1, s4);
 

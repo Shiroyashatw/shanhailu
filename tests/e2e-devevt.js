@@ -48,7 +48,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const errs = [];
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); page.on('pageerror', (e) => errs.push(String(e)));
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0');
+  await page.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0');
   await page.waitForFunction(() => window.SHL && window.SHL_EVT);
 
   // ================= 1. 26 件歸級（3.2） =================
@@ -96,7 +96,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     const e = EVT.live()[0]; S.loc = 'huiyao'; S.scene = 'town'; G.save();
     return { st, e: JSON.parse(JSON.stringify(e)), seen, n: EVT.live().length };`);
   check('[驗收 3] 機率 1 時第一個日結就生；第 2–3 日前兆、第 4 日起高峰（階段 0,0,1,1）', a3.st.join() === '0,0,1,1' && a3.e.born === 2 && a3.e.until === 8 && a3.e.stageDay === 4 && a3.seen.join() === 'evt.start:,evt.stage:1', a3);
-  await page.goto(base + 'index.html?fx=0&walk=0'); await page.waitForFunction(() => window.SHL && window.SHL_EVT); await page.evaluate(REG);
+  await page.goto(base + 'old.html?fx=0&walk=0'); await page.waitForFunction(() => window.SHL && window.SHL_EVT); await page.evaluate(REG);
   const a3b = await ev(page, `const e = EVT.live()[0]; const r = { e: JSON.parse(JSON.stringify(e || null)) };
     const st = []; for (let d = 6; d <= 9; d++) { day(d); const x = EVT.live()[0]; st.push(x ? x.stage : '-'); } r.st = st; r.hist = EVT.X().hist.slice(); return r;`);
   check('[驗收 3] 存檔讀回：階段、階段起日、到期日、數字都不變', JSON.stringify(a3b.e) === JSON.stringify(a3.e), { before: a3.e, after: a3b.e });
@@ -171,7 +171,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
 
   // ================= 頻率：腳本玩家每日新事（SPEC-EVT 9.1：0.70–0.85；DEV-EVT-d、DEV-FEST 加了中小事件與大會後，上限照待驗算第 1 項：不超過 0.9） =================
   const sim = require('../tools/sim_dyn.js');
-  await page.goto(base + 'index.html?seed=1&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForFunction(() => window.SHL && window.SHL_EVT);
+  await page.goto(base + 'old.html?seed=1&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForFunction(() => window.SHL && window.SHL_EVT);
   const WK = await page.evaluate(sim.pageWalker, { seeds: 6, days: 120 });
   check('[驗收 1] tools/sim_dyn.js walker（6 seed × 120 日）每日新事 0.70–0.90；小 2–3 日一件、中 4–6 日一件', WK.perDay >= 0.7 && WK.perDay <= 0.9 && WK.daysPerTier.s >= 2 && WK.daysPerTier.s <= 3 && WK.daysPerTier.m >= 4 && WK.daysPerTier.m <= 6, WK);
 

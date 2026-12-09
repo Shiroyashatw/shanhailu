@@ -30,14 +30,14 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   page.on('pageerror', (e) => errs.push(String(e)));
 
   // ================= 12. 標題頁、取名頁的左右兩欄變暗（DEV-GUIDE-b 的 CSS） =================
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&fx=0&walk=0'); await page.waitForSelector('[data-testid=origin]');
+  await page.goto(base + 'old.html?seed=' + SEED + '&fresh=1&fx=0&walk=0'); await page.waitForSelector('[data-testid=origin]');
   const dim = async () => page.evaluate(() => ['col-left', 'col-right'].map((id) => +getComputedStyle(document.getElementById(id)).opacity));
   const t0 = await dim();
   await page.click('[data-testid=origin-drifter]'); await page.waitForSelector('[data-testid=naming]');
   const t1 = await dim();
   check('[12] 標題頁、取名頁：左右兩欄的空數值變暗（opacity ≤ 0.4）', t0.every((x) => x <= 0.4) && t1.every((x) => x <= 0.4), { title: t0, naming: t1 });
 
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
+  await page.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
   const t2 = await dim();
   check('[12] 開局之後兩欄恢復', t2.every((x) => x === 1), t2);
   await ev(page, `G._debug.calmWx(true); G._debug.forceWeather('clear'); return 1;`);
@@ -98,7 +98,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('[8] 打倒王：地點變已清、收拾廢墟的委託達成；從樓梯撤出回到點上，離開後地點收掉', a8.after === 'dungeon' && a8.state === 'cleared' && a8.out === 'dynsite' && a8.outAt === null && a8.gone && a8.end === 'wild', a8);
   const a8b = await ev(page, `calm(); const DY = window.SHL_DYN, DU = window.SHL_DUN; const s = DY.force('relic', 'Z2-A3-S04'); s.known = 2; S.loc = s.near; G.enterHere(); DY.go(s.id); winNow(); DY.act('enter');
     const r = { n: DU.total(S.dunAt), theme: D.DUNGEONS[S.dunAt].theme, left: DU.daysLeft(S.dunAt), until: s.until - G.dayOf(S.t) + 1 }; G.save(); return r;`);
-  await page.goto(base + 'index.html?fx=0&walk=0'); await page.waitForSelector('[data-testid=dungeon]');
+  await page.goto(base + 'old.html?fx=0&walk=0'); await page.waitForSelector('[data-testid=dungeon]');
   const a8c = await ev(page, `const DU = window.SHL_DUN; return { scene: S.scene, at: !!DU.cur(), dunAt: S.dunAt };`);
   check('[8] 遺跡：小型 2 層、剩幾日照點的時限；存檔讀回來還在地城裡', a8b.n === 2 && a8b.left === a8b.until && a8c.scene === 'dungeon' && a8c.at && /^dn_/.test(a8c.dunAt), { a8b, a8c });
   await ev(page, `G._debug.calmWx(true); G._debug.forceWeather('clear'); const DU = window.SHL_DUN; const r = DU.cur(); r.at = null; S.dunAt = null; calm(); K.enterNode('huiyao'); K.commit(); return 1;`);

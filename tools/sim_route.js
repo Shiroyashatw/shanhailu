@@ -186,7 +186,7 @@ console.log('| --- | --- | --- | --- | --- |');
 //   - 本地委託另給的東西（gift）照分店那一鎮的行情折成銀兩算進去；好感不折算。委託板不算玩家技藝的加成（兩邊都一樣）。
 //   - 委託板收集單：round(行情 × 數量 × 1.8) + 6；獵殺單：QUEST_GEN.kill 每隻的平均賞金 × 數量（js/game.js genQuests）。
 {
-  const D = require('./audit_lib').load().SHL_DATA; // 野外分店的建築在 sites_data.js：照 index.html 的順序整套載入（路程照上面同一份 EDGES）
+  const D = require('./audit_lib').load().SHL_DATA; // 野外分店的建築在 sites_data.js：照 old.html 的順序整套載入（路程照上面同一份 EDGES）
   const W = D.WILD, Q = W.N.wq, CD = window.SHL_CRAFT_DATA;
   const GH = { herb: [1, 1.5], ore: [2, 1] }, kindOf = (loc, k) => { const p = (D.WILDS[loc].points || []).find((x) => x.item === k); return p ? p.kind : CD.SPAWNS.some((s) => s.item === k && s.at.includes(loc)) ? 'herb' : null; };
   const perHead = (e) => { const P = D.QUEST_GEN.kill.pool.filter((x) => x[0] === e); return P.length ? P.reduce((a, x) => a + x[2] / x[1], 0) / P.length : D.ENEMIES[e].hp / 2; };

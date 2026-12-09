@@ -44,7 +44,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const errs = [];
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); page.on('pageerror', (e) => errs.push(String(e)));
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0');
+  await page.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0');
   await page.waitForFunction(() => window.SHL && window.SHL.state && window.SHL.state.scene === 'town');
 
   // ================= 載入 =================
@@ -115,7 +115,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   for (let tries = 0; tries < 30 && !mid; tries++) {
     mid = await ev(page, `fresh(); night(11 + ${tries}); inDice(); CS.deal(10); const c = CS.X(), v = CS.view(c); if (!v.turn) return null; K.commit(); return { H: v.H[2], n: c.bj.n, silver: S.silver, day: 11 + ${tries} };`);
   }
-  await page.goto(base + 'index.html?seed=' + SEED + '&fx=0&walk=0');
+  await page.goto(base + 'old.html?seed=' + SEED + '&fx=0&walk=0');
   await page.waitForFunction(() => window.SHL && window.SHL.state);
   const a3b = await ev(page, `const c = CS.X(), v = CS.view(c); return { H: v && v.H[2], turn: v && v.turn, n: c.bj.n, silver: S.silver };`);
   check('[驗收 3] 打到一半重新載入，接著打同一疊牌', !!mid && a3b.turn && JSON.stringify(a3b.H) === JSON.stringify(mid.H) && a3b.n === mid.n && a3b.silver === mid.silver, { mid, a3b });
@@ -258,7 +258,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   check('[驗收 10] 搖錢匣 Space 拉一次、R 連拉十次；Esc 關浮層', kb1 === 1 && kb2.n === 11 && /上一拉/.test(kb2.last) && kb3 === null, { kb1, kb2, kb3 });
   // 拉的當下存檔：拉完重新載入，n、銀兩、累積獎都接著走
   const sv = await ev(page, `fresh(); night(570); inDice(); CS.pull(10); CS.pull(1); const c = CS.X(); return { n: c.slot.n, silver: S.silver, pot: c.pot, r: CS.reels(c.wd, c.slot.n) };`);
-  await page.goto(base + 'index.html?seed=' + SEED + '&fx=0&walk=0');
+  await page.goto(base + 'old.html?seed=' + SEED + '&fx=0&walk=0');
   await page.waitForFunction(() => window.SHL && window.SHL.state);
   const sv2 = await ev(page, `const c = CS.X(); return { n: c.slot.n, silver: S.silver, pot: c.pot, r: CS.reels(c.wd, c.slot.n) };`);
   check('[驗收 3] 拉的當下扣錢存檔：重新載入後 n、銀兩、累積獎、上一拉都一樣', JSON.stringify(sv) === JSON.stringify(sv2) && sv.n === 11, { sv, sv2 });

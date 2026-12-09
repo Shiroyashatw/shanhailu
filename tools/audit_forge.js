@@ -3,7 +3,7 @@
  *   DEV-FAME-b（SPEC-FAME 13 第 3 項）：AUDIT_FAME=1 node tools/audit_forge.js ＝載入人事與名聲、玩家匠名天下聞名（作品身價 ×1.2），
  *   第 2 部分之後多一段「實買實賣」：鐵鋪、軍械坊、軍需帳的兵甲真的買下（寫上作者）再賣回同一家店與其他收兵甲的店。
  *   再加 NOWORTH=1 拿掉作者身價做對照。
- * 在 Node 裡照 index.html 載入遊戲（tools/audit_lib.js），真的走 setTab → buy → 打造（Craft.brew）→ sellPrice，不照表算。
+ * 在 Node 裡照 old.html 載入遊戲（tools/audit_lib.js），真的走 setTab → buy → 打造（Craft.brew）→ sellPrice，不照表算。
  *   第 1 部分：同店「買料 → 打造 → 賣回」掃描：每家有賣打造用料、又收兵甲的店 × 每張已會的圖樣（只用這家店的料）×
  *             階級（匠徒、爐匠）× 議價加成 1.00／1.15／1.40 × 落款／不落款；稀有度擲骰固定成「一定升一級」（最壞情況）。
  *   第 2 部分：洪爐會的折扣下，鐵鋪、軍械坊架上的兵甲買下立刻賣回同一家店（階級 × 議價加成）。

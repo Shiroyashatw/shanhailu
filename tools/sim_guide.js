@@ -117,7 +117,7 @@ const RUN = `(async (plan, DAYS) => {
   const runs = [];
   const t0 = Date.now();
   for (let i = 0; i < N; i++) {
-    await page.goto(base + 'index.html?seed=' + seeds[i] + '&fresh=1&origin=drifter&fx=0&walk=0');
+    await page.goto(base + 'old.html?seed=' + seeds[i] + '&fresh=1&origin=drifter&fx=0&walk=0');
     await page.waitForSelector('[data-testid=town]');
     const r = await page.evaluate(RUN + '(' + (i % 6) + ', ' + DAYS + ')');
     r.plan = i % 6; runs.push(r);
@@ -126,7 +126,7 @@ const RUN = `(async (plan, DAYS) => {
   await page.evaluate(() => localStorage.removeItem('shanhailu.guide'));
   await browser.close(); srv.close();
 
-  const ids = await (async () => { const b = await chromium.launch(); const p = await b.newPage(); const s = await serve(); await p.goto('http://127.0.0.1:' + s.address().port + '/index.html?seed=1&fresh=1&origin=drifter&fx=0&walk=0'); await p.waitForSelector('[data-testid=town]');
+  const ids = await (async () => { const b = await chromium.launch(); const p = await b.newPage(); const s = await serve(); await p.goto('http://127.0.0.1:' + s.address().port + '/old.html?seed=1&fresh=1&origin=drifter&fx=0&walk=0'); await p.waitForSelector('[data-testid=town]');
     const o = await p.evaluate(() => { const W = window.SHL_DATA.GUIDE.WAYS; return Object.keys(W).map((k) => [k, W[k].dark ? 'an' : W[k].life, Object.keys(W[k].how || {}).join('+') || (W[k].next ? 'next' : '-')]); }); await b.close(); s.close(); return o; })();
   const mean = (a) => (a.length ? Math.round((a.reduce((x, y) => x + y, 0) / a.length) * 10) / 10 : null);
   const med = (a) => { if (!a.length) return null; const s = a.slice().sort((x, y) => x - y); return s[Math.floor((s.length - 1) / 2)]; };

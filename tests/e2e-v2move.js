@@ -13,7 +13,7 @@ const noProbe = () => { let v; Object.defineProperty(window, 'SHL_STAGE3D', { co
 
 (async () => {
   if (SHOTS) fs.mkdirSync(OUT, { recursive: true });
-  const srv = await serve(), base = 'http://127.0.0.1:' + srv.address().port + '/index.html?seed=7&fresh=1&origin=drifter&art=3e';
+  const srv = await serve(), base = 'http://127.0.0.1:' + srv.address().port + '/old.html?seed=7&fresh=1&origin=drifter&art=3e';
   const browser = await chromium.launch(), errs = [];
   const open = async (q) => {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }); await ctx.addInitScript(noProbe);

@@ -19,16 +19,16 @@ const BASE = '4ae684d';   // DEV-ART3-d 動手前的基準（改前）
 const SEED = 20261129;
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png' };
 // fromGit：這幾個檔改從 git 的 BASE 版本讀（其餘照磁碟）——改前的畫面與單幀時間
-const OLD = ['index.html', 'js/stage3d.js', 'js/stage3d_data.js', 'js/ui_local3d.js', 'js/ui_local3d_hit.js'];
+const OLD = ['old.html', 'js/stage3d.js', 'js/stage3d_data.js', 'js/ui_local3d.js', 'js/ui_local3d_hit.js'];
 function serve(fromGit) {
   const cache = {};
   return new Promise((res) => {
     const srv = http.createServer((req, resp) => {
       let p = decodeURIComponent(req.url.split('?')[0]);
-      if (p === '/') p = '/index.html';
+      if (p === '/') p = '/old.html';
       const rel = p.replace(/^\//, ''), f = path.join(ROOT, p);
       if (fromGit && OLD.includes(rel)) {
-        if (!(rel in cache)) cache[rel] = execSync('git show ' + BASE + ':' + rel, { cwd: ROOT, maxBuffer: 1 << 26 });
+        if (!(rel in cache)) cache[rel] = execSync('git show ' + BASE + ':' + rel.replace(/^old\.html$/, 'index.html'), { cwd: ROOT, maxBuffer: 1 << 26 });
         resp.writeHead(200, { 'Content-Type': MIME[path.extname(f)] }); return resp.end(cache[rel]);
       }
       if (!f.startsWith(ROOT) || !fs.existsSync(f)) { resp.writeHead(404); return resp.end('404'); }
@@ -70,7 +70,7 @@ const med = (a) => { const b = a.slice().sort((x, y) => x - y); return b[b.lengt
 
 (async () => {
   const srv = await serve(false);
-  const q = '/index.html?seed=' + SEED + '&fresh=1&origin=drifter&walk=0';
+  const q = '/old.html?seed=' + SEED + '&fresh=1&origin=drifter&walk=0';
   const root = 'http://127.0.0.1:' + srv.address().port + q;
   const browser = await chromium.launch();
   const consoleErrors = [];

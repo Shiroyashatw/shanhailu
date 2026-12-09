@@ -46,7 +46,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   page.on('pageerror', (e) => errs.push(String(e)));
   if (WANT_SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
   const shot = (n) => (WANT_SHOTS ? page.screenshot({ path: path.join(SHOTS, n) }) : null);
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0');
+  await page.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0');
   await page.waitForSelector('[data-testid=town]');
   await ev(page, `G._debug.calmWx(true); G._debug.forceWeather('clear'); if (G._debug.noSick) G._debug.noSick(true);
     window.__ev = []; ['craft.done', 'grave.dig', 'explore.find', 'rumor.done', 'guide.buy', 'guide.sell'].forEach((e) => TM.on(e, (x) => window.__ev.push([e, x]))); return 1;`);

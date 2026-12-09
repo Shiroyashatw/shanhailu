@@ -62,7 +62,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   const consoleErrors = [];
   page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
   page.on('pageerror', (e) => consoleErrors.push(String(e)));
-  const fresh = async (seed) => { await page.goto(base + 'index.html?seed=' + (seed || SEED) + '&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]'); await ev(page, 'G._debug.dyn(false); if (G._debug.noSick) G._debug.noSick(true); G._debug.calmWx(true); S.silver = 5000; return true;'); };
+  const fresh = async (seed) => { await page.goto(base + 'old.html?seed=' + (seed || SEED) + '&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]'); await ev(page, 'G._debug.dyn(false); if (G._debug.noSick) G._debug.noSick(true); G._debug.calmWx(true); S.silver = 5000; return true;'); };
   await fresh();
 
   // ================= 起手 =================
@@ -201,7 +201,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
 
   // ================= 存讀檔 =================
   const sv = await ev(page, `clean(); const pl = B3.PL(); pl.cool = 0; ybReady(); B3.take('seat_yb_head', H('seat_yb_head'), day(), 'elect'); B3.PL().ore = 'high'; K.commit(); G.save(); return true;`);
-  await page.goto(base + 'index.html?fx=0&walk=0'); await page.waitForSelector('[data-testid=town], [data-testid=wild]');
+  await page.goto(base + 'old.html?fx=0&walk=0'); await page.waitForSelector('[data-testid=town], [data-testid=wild]');
   const ld = await ev(page, `return { seat: B3.PL() && B3.PL().seat, ore: B3.PL() && B3.PL().ore, p: st('seat_yb_head').p, guild: RT.guildList().find((g) => g.f === 'yaobang').rankName };`);
   check('[10.3] 存讀檔：lead.pl、人事表 p＝0 都留著', sv && ld.seat === 'seat_yb_head' && ld.ore === 'high' && ld.p === 0 && ld.guild === '窯首', ld);
 

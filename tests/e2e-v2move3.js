@@ -13,7 +13,7 @@ const noProbe = () => { let v; Object.defineProperty(window, 'SHL_STAGE3D', { co
 const near = (a, b, e) => Math.abs(a - b) <= (e || 1e-3);
 
 (async () => {
-  const srv = await serve(), base = 'http://127.0.0.1:' + srv.address().port + '/index.html?seed=7&fresh=1&origin=drifter&art=3e';
+  const srv = await serve(), base = 'http://127.0.0.1:' + srv.address().port + '/old.html?seed=7&fresh=1&origin=drifter&art=3e';
   const browser = await chromium.launch(), errs = [];
   const open = async (q) => { const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }); await ctx.addInitScript(noProbe); const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(String(e)));
     await p.goto(base + (q || '')); await p.waitForSelector('[data-testid=town]'); await p.waitForFunction(() => window.SHL_LOCAL3D.on() && window.SHL_LOCAL3D._sun, null, { timeout: 30000 }); return p; };
@@ -37,7 +37,7 @@ const near = (a, b, e) => Math.abs(a - b) <= (e || 1e-3);
   const SRC = fs.readFileSync(path.join(ROOT, 'js/stage3d_e3_sun.js'), 'utf8');
   check('js/stage3d_e3_sun.js 沒有另寫 uFigGain 1.86、k 0.30、0xe6b045', !/1\.86/.test(SRC.replace(/\/\/.*|\/\*[\s\S]*?\*\//g, '')) && !/e6b045/i.test(SRC) && !/k: 0\.3/.test(SRC), '');
   const scan = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? scan(path.join(d, e.name)) : /\.(js|json|html)$/.test(e.name) ? [path.join(d, e.name)] : []));
-  const bad = scan(path.join(ROOT, 'js')).concat(scan(path.join(ROOT, 'data')), [path.join(ROOT, 'index.html')]).filter((f) => /edcd95/i.test(fs.readFileSync(f, 'utf8').replace(/"color_prepost_note": "[^"]*#edcd95 作廢"/g, '')));   // 第四輪：TA params v1.2 自己在 color_prepost_note 寫「#edcd95 作廢」（逐位元複本不能改），只略過這一句
+  const bad = scan(path.join(ROOT, 'js')).concat(scan(path.join(ROOT, 'data')), [path.join(ROOT, 'old.html')]).filter((f) => /edcd95/i.test(fs.readFileSync(f, 'utf8').replace(/"color_prepost_note": "[^"]*#edcd95 作廢"/g, '')));   // 第四輪：TA params v1.2 自己在 color_prepost_note 寫「#edcd95 作廢」（逐位元複本不能改），只略過這一句
   check('程式與 params 裡沒有 #edcd95（已作廢）', bad.length === 0, bad.map((f) => path.relative(ROOT, f)));
 
   // ---- 黃昏：V10b (−0.5,1.5)（S＝1，但 T＜1：S×T×0.49＜0.35）＝暗格 0.35×1.86；(−0.5,3.5) 亮燈格 S×T＝1＝亮格 0.49×1.86 ----

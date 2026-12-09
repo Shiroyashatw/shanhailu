@@ -96,7 +96,7 @@ const same = (s, w) => sameAv(s, w) && sameNext(s, w) && (w.ghost === null ? !s.
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
   page.on('pageerror', (e) => errs.push(String(e)));
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
+  await page.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0'); await page.waitForSelector('[data-testid=town]');
   // 設陷：照 route_hunt.js 的 combat.start 處理器（window._trap 開關；同 tests/e2e-devatb.js）
   await ev(page, `G._debug.calmWx(true); G._debug.forceWeather('clear'); G.Time.on('combat.start', (e) => { if (window._trap) e.enemies.forEach((en) => { en.stag = Math.max(en.stag || 0, 1); en.charged = false; }); }); return true;`);
 
@@ -227,7 +227,7 @@ const same = (s, w) => sameAv(s, w) && sameNext(s, w) && (w.ghost === null ? !s.
   const shotUI = async (p, name) => { if (!WANT_SHOTS) return; fs.mkdirSync(SHOTS_UI, { recursive: true }); await p.screenshot({ path: path.join(SHOTS_UI, name), clip: { x: 0, y: 0, width: 1280, height: 720 } }); console.log('SHOT  ' + path.relative(ROOT, path.join(SHOTS_UI, name))); };
   const fxp = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2 });
   fxp.on('pageerror', (e) => errs.push(String(e)));
-  await fxp.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&walk=0'); await fxp.waitForSelector('[data-testid=town]');
+  await fxp.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&walk=0'); await fxp.waitForSelector('[data-testid=town]');
   await ev(fxp, `G._debug.calmWx(true); G._debug.forceWeather('clear'); const c = fight(['wolf', 'bug']); c.enemies.forEach((e) => { e.hp = e.max = 999; }); K.commit(); return true;`);
   const fx0 = await track(fxp);
   await fxp.click('[data-testid=act-attack]');
@@ -247,7 +247,7 @@ const same = (s, w) => sameAv(s, w) && sameNext(s, w) && (w.ghost === null ? !s.
   // ================= DEV-ATB-UI 截圖（1280×720、deviceScaleFactor 2） =================
   if (WANT_SHOTS) {
     const sp2 = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2 });
-    await sp2.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0'); await sp2.waitForSelector('[data-testid=town]');
+    await sp2.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0'); await sp2.waitForSelector('[data-testid=town]');
     await ev(sp2, `G._debug.calmWx(true); G._debug.forceWeather('clear'); const c = fight(['wolf', 'boar', 'bandit']); c.enemies[2].b = -40; c.enemies[2].sb = true; K.commit(); return true;`);
     await sp2.mouse.move(5, 5); await shotUI(sp2, 'devatbui-01-fx0.png');
     await sp2.hover('[data-testid=act-wait]'); await sp2.waitForTimeout(100); await shotUI(sp2, 'devatbui-03-preview.png');

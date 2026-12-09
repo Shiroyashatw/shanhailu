@@ -45,7 +45,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
   const errs = [];
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); page.on('pageerror', (e) => errs.push(String(e)));
-  await page.goto(base + 'index.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0');
+  await page.goto(base + 'old.html?seed=' + SEED + '&fresh=1&origin=drifter&fx=0&walk=0');
   await page.waitForFunction(() => window.SHL && window.SHL_PLAGUE);
 
   // ================= 資料與觸發（5.1.1） =================
@@ -236,7 +236,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     // 存檔讀回：階段、數字都不變
     inTown('huiyao'); G.save(); r.e = JSON.parse(JSON.stringify(e)); return r;`);
   check('[S11] 逃疫的人：只在時疫鄰邊的路上；選項讓他走、勸回、報卡；讓他走＝鄰鎮波及機率 +0.05', a13.w === 1 && a13.wFar === 0 && a13.inPool && a13.title === '逃疫的人' && /灰窯鎮/.test(a13.text) && a13.opts === 'let,back,report' && a13.let === 1 && a13.arrived === 'yizhan', a13);
-  await page.goto(base + 'index.html?fx=0&walk=0'); await page.waitForFunction(() => window.SHL && window.SHL_PLAGUE);
+  await page.goto(base + 'old.html?fx=0&walk=0'); await page.waitForFunction(() => window.SHL && window.SHL_PLAGUE);
   const a14 = await ev(page, `const e = EVT.live()[0]; return { e: JSON.parse(JSON.stringify(e || null)) };`);
   check('[4.5] 存檔讀回：時疫的階段、數字都不變', JSON.stringify(a14.e) === JSON.stringify(a13.e), { before: a13.e && a13.e.d, after: a14.e && a14.e.d });
   const a15 = await ev(page, `const e = EVT.live()[0]; S.t = 736 * 1440 + 9 * 60 - 1440; K.enterNode('huiyao'); G.setTab('hy_board'); G._k.emit(); window.SHL_BP.go('quest'); // UI-D：鎮衙沒掌櫃、還有說話／行會／地方／官府，先出小面板，照點委託榜那張卡
