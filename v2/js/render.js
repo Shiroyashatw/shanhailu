@@ -200,6 +200,7 @@ function drawEnt(e, p, now) {
   if (!isP && e.down && OB[K(e.x, e.y)] !== O.BED) { vg.save(); R(vg, 'rgba(20,16,30,.28)', sx + 1, sy + 12, 14, 2); vg.translate(sx + 8, sy + 5); vg.rotate(-Math.PI / 2); vg.drawImage(charSprite(look), -8, -8); vg.restore(); return; }   // V2-I：被打倒的橫躺在地上
   if (!isP && e.st === 's' && (OB[K(e.x, e.y)] === O.BED || OB[K(e.x, e.y)] === O.BEDROLL || OB[K(e.x, e.y)] === O.MAT)) { vg.drawImage(charSprite(look), 0, 0, 16, 9, sx, sy + (OB[K(e.x, e.y)] === O.BED ? -5 : 1), 16, 9); return; }   // 睡著只露出頭（鋪蓋是 stall.js 的）
   const spr = look.mist ? mistSprite(look.mist, now / 240 + (e._seed || 0)) : charSprite(look, e.up);   // 紅霧妖會飄（art_mist.js）
+  if (!isP) seeRing(e, sx, sy, now);   // 腳下的敵意圈（see.js）
   R(vg, 'rgba(20,16,30,.28)', sx + 3, sy + 13, 10, 2); R(vg, 'rgba(20,16,30,.28)', sx + 4, sy + 15, 8, 1);
   if (e._seed === undefined) e._seed = Math.random() * 1000;
   const bob = !ANIM.has(e.id) && e.st !== 's' && (((now + e._seed * 7) / 480) | 0) % 2 ? 1 : 0;
@@ -219,7 +220,7 @@ function drawEnt(e, p, now) {
   if (e.follow) R(vg, '#8fd07f', sx + 7, dy - 4, 2, 2);
   else if (e.k !== 'mon' && e.st === 'h') { R(vg, '#ff5a4a', sx + 7, dy - 7, 2, 4); R(vg, '#ff5a4a', sx + 7, dy - 2, 2, 1); }
   else if (e.st === 'f') R(vg, '#f2b441', sx + 7, dy - 4, 2, 2);
-  if (e.k === 'mon') { foeMarks(e, sx, dy, now); return; }
+  if (e.k === 'mon') { foeMarks(e, sx, dy, now); seeBang(e, sx, dy, now); return; }
   actMarks(e, sx, dy, now);   // 眼睛、黃「？」、紅「！」、灰「…」（act.js）
   if (e.hp < e.mhp && e.st !== 's') { R(vg, '#0d141a', sx + 2, sy + 17, 12, 2); R(vg, e.hp / e.mhp > .4 ? '#8fd07f' : '#ee6a5c', sx + 2, sy + 17, Math.max(1, Math.round(12 * e.hp / e.mhp)), 2); }
 }
@@ -381,6 +382,7 @@ function draw(now) {
   }
   if (hover && !PANEL) { vg.strokeStyle = 'rgba(255,255,255,.6)'; vg.strokeRect(hover[0] * 16 - camx + .5, hover[1] * 16 - camy + .5, 15, 15); }
   ctx.imageSmoothingEnabled = false; ctx.drawImage(view, 0, 0, VW * zoom, VH * zoom);
+  seeTags(now);   // 腳下的名牌（see.js）
   drawFloats(now);
   foeRings(now);   // 敵人唸咒、蓄力的光環（mist.js）
   actPost(now);   // 頭上的按鈕、泡泡、跑條的圓圈、拿到東西的飄字（act.js）

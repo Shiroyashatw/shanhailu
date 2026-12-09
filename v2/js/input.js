@@ -80,7 +80,7 @@ function tipText(x, y) {
   if (x === P.x && y === P.y) { const t = hintText(); return '你' + (t ? `\n<small>${esc(t)}</small>` : ''); }
   if (!outdoors() && !VIS[K(x, y)]) return '';   // 地城：看不見的格子不透露
   const e = entAt(x, y), k = K(x, y), out = [];
-  if (e) { const st = doingOf(e); out.push(`${esc(eName(e))} <small>${esc(eRole(e))}${st ? ' · ' + esc(st) : ''}${e.hp < e.mhp && !isHostile(e) ? ' · 受傷' : ''}</small>`); }   // 在做什麼、敵人傷勢（hint.js）
+  if (e) { const st = doingOf(e); out.push(`${seeTip(e)}${esc(eName(e))} <small>${esc(eRole(e))}${st ? ' · ' + esc(st) : ''}${e.hp < e.mhp && !isHostile(e) ? ' · 受傷' : ''}</small>`); }   // 在做什麼、敵人傷勢（hint.js）
   else { const c = corpseAt(x, y); if (c) out.push(corpseTip(c)); }   // 屍體與鮮度（skin.js）
   const gs = S.gitems.filter(g => g.x === x && g.y === y); if (gs.length) out.push(gs.map(g => g.id === 'gold' ? `銀兩 ×${g.n}` : itemName(g) + (g.n > 1 ? ' ×' + g.n : '')).join('、') + (gs.some(g => g.z >= 0) ? ' <small>別人的</small>' : ''));
   const kw = wideRoot(k), o = OB[kw];   // 寬物件的其餘格：說本體那格的物件
