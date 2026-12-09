@@ -2,8 +2,10 @@
 /* V2-EA 破曉營的畫：望樓、轅門、帆布圍子（頂掀開）、點將台、木人樁、箭靶、隊列的腳印、大鍋、長桌、糧袋、甲架、藥爐、晾布條、軍令牌、旗杆、
  * 木籠、巡點的小旗、倒下的兵、柴堆、押軍需的騾車；畫面特效：旗杆上的旭日旗照風向飄、兵對著木人樁操練（木屑）、兩兩對打、射箭。
  * 畫法照 art.js（俯視、16×16、左上受光、不畫頂）。色調：營的木頭、帆布米白、破曉赭紅。 */
-Object.assign(O, { MCART: 276 });
+Object.assign(O, { MCART: 276, KA_CRATE: 780 });
 ODEF[O.MCART] = { n: '軍需騾車', b: true, s: false, l: 0, t: '' };
+ODEF[O.KA_CRATE] = { n: '撬開的軍需箱', b: false, s: false, l: 0, t: '箱蓋被撬開扔在一邊，破曉的火漆封條斷成兩截，箱裡空了。',
+  use() { UI.info(this.n, this.t); }, hint() { return { how: '撞上去', act: '看', t: '', st: '', off: false }; } };   // V2-KA 拆箱留下的（mil_dark.js）
 function buildMilSprites() {
   const shadow = (g, x, y, w) => { R(g, 'rgba(20,16,30,.2)', x + 1, y, w - 2, 1); R(g, 'rgba(20,16,30,.26)', x, y + 1, w, 1); };
   const wood = ['#4a3322', '#6e4a33', '#8a6145', '#a87a54'], cv = ['#8a7a5a', '#b0a07a', '#c8b898', '#e0d4b4'], red = ['#5a2418', '#7a3a2a', '#a8482a', '#c8642e'], iron = ['#2a2830', '#4a4854', '#6a6878', '#9a9ca6'];
@@ -188,6 +190,13 @@ function buildMilSprites() {
     R(g, OUT, 1, 9, 9, 7); R(g, '#6a5040', 2, 10, 7, 5); R(g, '#8a6a52', 2, 10, 7, 1);
     R(g, OUT, 0, 5, 4, 6); R(g, '#6a5040', 1, 6, 2, 4); R(g, '#3a2a20', 0, 9, 2, 1); R(g, OUT, 1, 3, 1, 3); R(g, OUT, 3, 3, 1, 3);
     for (const x of [2, 7]) { R(g, OUT, x, 15, 2, 5 - (f && x === 2 ? 1 : 0)); }
+  });
+  // V2-KA 撬開的軍需箱：空木箱斜倒、箱蓋扔在旁邊，斷掉的紅封條
+  defObj(O.KA_CRATE, 16, 16, 1, 1, (g) => {
+    shadow(g, 1, 13, 14);
+    R(g, OUT, 1, 5, 10, 9); R(g, wood[2], 2, 6, 8, 7); R(g, wood[0], 3, 7, 6, 4); R(g, wood[3], 2, 6, 8, 1);   // 空箱（裡頭是暗的）
+    R(g, OUT, 9, 9, 7, 5); R(g, wood[1], 10, 10, 5, 3); R(g, wood[3], 10, 10, 5, 1);   // 箱蓋
+    R(g, red[3], 4, 12, 3, 1); R(g, red[2], 11, 8, 2, 2); R(g, '#e8d8a0', 5, 6, 1, 1);
   });
   if (SEASON === 3) for (const id of [O.MTOWER, O.MGATE, O.CANVAS, O.DUMMY, O.TARGET, O.LTABLE, O.SACKS, O.ORDERS, O.WOODPILE, O.BARS]) for (const fs of OBJSPR[id].v) for (const c of fs) snowCap(c, id);
 }

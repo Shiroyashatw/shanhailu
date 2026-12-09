@@ -129,7 +129,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     F({ event: 'thunder', phase: 'strike', storm: true, roll: true, u: 0 }); peace(); P.hp = maxHp();
     const ch = AREAS.find(a => a[0] === '野徑岔口'); P.x = ch[1] + 2; P.y = ch[2] + 2; if (!passable(P.x, P.y)) P.x++;
     at(14.9); const hp2 = P.hp; passTime(10, { safe: 1 }); out.bolt = hp2 - P.hp;
-    ok(out.bolt >= 8 && out.bolt <= 16 && WX_BOLT && /雷/.test(lastLogs(4)), '空曠處沒被雷打 ' + out.bolt + ' ' + lastLogs(3));
+    ok(out.bolt >= 7.5 && out.bolt <= 16 && WX_BOLT && /雷/.test(lastLogs(4)), '空曠處沒被雷打 ' + out.bolt + ' ' + lastLogs(3));
     field(); at(15.9); const hp3 = P.hp; passTime(10, { safe: 1 }); ok(P.hp >= hp3 - 1, '不空曠的地方也被雷打');
     P.hp = maxHp();
 

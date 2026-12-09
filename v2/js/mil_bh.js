@@ -7,11 +7,11 @@ Object.assign(O, { TAXBOX: 420, BHFLAG: 421 });
 ODEF[O.TAXBOX] = { n: '稅箱', b: true, s: false, l: 0, t: '包了鐵皮的木箱，箱蓋上一道縫，貼著白虎軍的封條。' };
 ODEF[O.BHFLAG] = { n: '白虎旗', b: true, s: false, l: 0, t: '黑底白虎的軍旗，插在關樓前。點卯的隊伍就排在旗下。' };
 const BH = {
-  CHECK: { hours: 4, n: [4, 6], searchH: 0.5, rate: 0.2, quota: 50, mid: 0.6, fine: 0.5, bribe: [5, 20], pReport: 0.12, skim: 0.3, seasonTax: 300,
+  CHECK: { hours: 4, n: [4, 6], searchH: 0.5, rate: 0.2, extort: 0.35, quota: 50, mid: 0.6, fine: 0.5, bribe: [5, 20], pReport: 0.12, skim: 0.3, seasonTax: 300, P: -0.3,
     tell: { a: 0.3, k: 0.01, hi: 0.9 }, est: { a: 0.5, k: 0.008, lo: 0.1 }, O: 1,
     who: { merchant: ['行商', 3, [50, 110], 0.15, [20, 50]], escort: ['鏢師', 1, [100, 200], 0.1, [30, 60]], refugee: ['難民', 2, [0, 10]], herbal: ['藥農', 2, [20, 50]],
       salt: ['私鹽販', 1.5, [30, 60], 1, [60, 100]], fugitive: ['可疑的人', 0.5, [10, 30]] } },
-  AUDIT: { skim: 0.15, max: 0.6 }, SMUGGLE: { bribe: [15, 25], seize: 30 }, BUYOUT: 80, OP_REP: { smuggle: 2, catch: 2 },
+  SMUGGLE: { bribe: [15, 25], seize: 30 }, BUYOUT: 80, OP_REP: { smuggle: 2, catch: 2 },
   EMB: { p: 0.6, w: 50 }, CW_DAYS: 10   // 倒賣軍需被抓：通緝 +50（規格）；查出率照舊版 EMB.audit。抓來的民伕：十日內交一件軍令（舊版 CONSCRIPT_NOLEAVE）
 };
 // 測試開關：window.BH_TEST = { tv: [過路人…]（照順序來，欄位同 bhTraveller）, report: 0／1（同袍檢舉）, emb: 0／1（倒賣被查）, audit: 0／1（對帳查出） }
@@ -26,8 +26,9 @@ const BH_FORM = [[9, 38], [10, 38], [11, 38], [12, 38], [9, 39], [10, 39]], BH_S
 const BH_SMUG = [[39, 61, '私鹽道口'], [31, 58, '後巷']];
 const BH_HIDE = [[10, 23, '難民棚'], [64, 33, '驛站的斷牆後頭'], [92, 44, '官道邊的荒坡']];
 Object.assign(CHARGE, { mil_emb: { wang: BH.EMB.w } }); CHARGE_N.mil_emb = '倒賣軍需';
-Object.assign(DEED, { mil_bribe: { cls: 'evil', base: 2 }, mil_skim: { cls: 'evil', base: 8 }, mil_mercy: { cls: 'good_light', base: 0.25 }, mil_free: { cls: 'good_light', base: 0.25 } });
-Object.assign(DEED_N, { mil_bribe: '收錢放行', mil_skim: '剋扣稅銀', mil_mercy: '放走逃難的人', mil_free: '放走逃兵' });
+Object.assign(DEED, { mil_bribe: { cls: 'evil', base: 2 }, mil_skim: { cls: 'evil', base: 8 }, mil_mercy: { cls: 'good_light', base: 0.25 }, mil_free: { cls: 'good_light', base: 0.25 },
+  mil_harass: { cls: 'evil', base: 2 * tFactor('weak') } });   // 刁難難民：舊版 tmul 對象是弱者（第二版 victimTag 只認孩子，這裡直接乘）
+Object.assign(DEED_N, { mil_bribe: '收錢放行', mil_skim: '剋扣稅銀', mil_mercy: '放走逃難的人', mil_free: '放走逃兵', mil_harass: '刁難難民' });
 MARKS.guan = { n: '官物', by: ['dy_smith'], c: 'steal' };
 
 /* ---------- 勢力：白虎軍（舊版 FACTIONS.warlord 叫鎮西將軍府，這裡換成軍的名字放進勢力面板） ---------- */
@@ -87,15 +88,7 @@ function bhPromote() {
   if (r === 3) log(`另發${milIssue(MIL.GEAR[3])}。`, 'good');
   UI.refresh();
 }
-// 期滿對帳（mil.js milNewDay 叫）：剋扣過的，每次 +15% 查出率（最多 60%）；查出降一階、罰餉一旬、吐出兩倍
-function bhTermEnd(X) {
-  if (milF() !== 'wl') return;
-  if (X.skims && bhT('audit', Math.min(BH.AUDIT.max, BH.AUDIT.skim * X.skims))) {
-    X.wr = Math.max(1, X.wr - 1); X.fine++; const n = Math.min(P.gold, X.skimmed * 2); P.gold -= n;
-    log(`期滿對帳，帳房翻出你剋扣的稅銀：降為${MIL.WRANKS[X.wr]}、罰餉一旬，吐出 ${n} 兩。`, 'bad'); facBanner('對帳查出剋扣');
-  }
-  X.skims = 0; X.skimmed = 0; X.wtax = 0;
-}
+// 期滿對帳兩軍共用（mil.js milAudit）
 PRICE_MULTS.push((e) => (shopOf(e) === 'dy_smith' && wlIn() ? MIL.DISC[milRank()] : 1));
 // 倒賣軍需：在役的白虎兵把發的裝備拿去賣（破曉的制式裝備照樣不能賣）；六成被查出：通緝 +50、降一階
 { const s0 = sell; sell = function (e, idx, n) {
@@ -126,6 +119,7 @@ function bhOrdDrop() { const X = milS(); if (!X.wo) return; if (X.sh) return log
 // 交差：聲望、當值、抓來的民伕的帳銷掉
 function bhDone(op, rep) {
   const X = milS(), md = mDay(); X.wo = null; X.worders++; if (milF() === 'wl') X.turned[md] = 1;
+  if (op !== 'tax') milLed(`${BH_OPS[op][0]}・交差${rep ? '' : '（收了錢、沒加聲望）'}`);
   if (X.cw) { X.cw = null; log('抓丁的那筆帳銷了。', 'good'); }
   log(`白虎軍令交差：${BH_OPS[op][0]}。${isDuty(md) && milF() === 'wl' ? (X.roll[md] ? '今天的當值辦完了。' : '今天還沒點卯。') : ''}`, 'good');
   if (rep) facRep('warlord', rep, BH_OPS[op][0]); UI.refresh();
@@ -171,10 +165,13 @@ function bhRun() {
 function bhHead(e) {
   const X = milS(), sh = X.sh, p = sh.list[sh.i], C = BH.CHECK, n = Math.round(p.val * C.rate);
   e.fx = -1; UI.stopAuto();
-  headOpen({ kind: 'ent', e, line: `${p.k === 'refugee' ? '「就一捆舊衣裳……」' : `「貨值 ${p.val} 兩。」`}你估 ${p.est[0]}–${p.est[1]}${p.nerv ? '・他眼神亂飄' : ''}`,
+  const ex = Math.round(p.val * C.extort), sore = X.hk[p.k];   // 刁難過同一種人：他們記得你（V2-KA）
+  if (sore) { UI.emote(e, '…'); markOn(e, 'warn', 2400); }
+  headOpen({ kind: 'ent', e, line: `${sore ? '「……又是你這位軍爺。」' : ''}${p.k === 'refugee' ? '「就一捆舊衣裳……」' : `「貨值 ${p.val} 兩。」`}你估 ${p.est[0]}–${p.est[1]}${p.nerv ? '・他眼神亂飄' : ''}`,
     rows() { return [[{ act: 'bh_tax', label: '照章抽稅', extra: `十抽其二・${n} 兩進稅箱` }, { act: 'bh_search', label: '搜', extra: '半個時辰・搜出私貨照價抽稅並罰沒' },
-      { act: 'bh_bribe', label: '收錢放行', extra: `他塞 ${p.bribe} 兩・輕惡・同袍看得到`, cls: 'crime' }, { act: 'bh_pass', label: '放行', extra: p.k === 'refugee' ? '不收一文・輕善' : '不收稅' }]]; },
-    on: { bh_tax() { bhDo('tax'); }, bh_search() { bhDo('search'); }, bh_bribe() { bhDo('bribe'); }, bh_pass() { bhDo('pass'); } } });
+      { act: 'bh_bribe', label: '收錢放行', extra: `他塞 ${p.bribe} 兩・輕惡・同袍看得到`, cls: 'crime' }, { act: 'bh_pass', label: '放行', extra: p.k === 'refugee' ? '不收一文・輕善' : '不收稅' }],
+      [{ act: 'bh_extort', label: '刁難多收', extra: `多收三成五・${ex} 兩進稅箱${p.k === 'refugee' ? '・欺負難民：輕惡' : ''}${p.k === 'refugee' || p.k === 'merchant' ? '・渡陰關繁榮 −0.3' : ''}`, cls: 'crime' }]]; },   // 刁難另起一排（排在上面）
+    on: { bh_tax() { bhDo('tax'); }, bh_search() { bhDo('search'); }, bh_extort() { bhDo('extort'); }, bh_bribe() { bhDo('bribe'); }, bh_pass() { bhDo('pass'); } } });
 }
 const bhMates = () => ['dy_g1', 'dy_g2'].map(bhWho).filter(g => g && g.st !== 's' && mdist(g, P) <= 6);
 function bhDo(how) {
@@ -196,7 +193,15 @@ function bhDo(how) {
   });
   passTime(mins, { safe: 1 }); if (S.over) return;
   if (how === 'tax') { const n = Math.round(p.val * C.rate); return fin(n, '「……拿去。」', `照章抽了 ${n} 兩。`); }
-  if (how === 'pass') { if (p.k === 'refugee') lawDeed('mil_mercy', true); return fin(0, p.k === 'refugee' ? '「謝謝軍爺，謝謝軍爺……」' : '「多謝。」', p.k === 'refugee' ? '放了難民過關，沒收一文。' : `放了${BH.CHECK.who[p.k][0]}過關。`); }
+  if (how === 'pass') { if (p.k === 'refugee') lawDeed('mil_mercy', true); return fin(0, X.hk[p.k] ? '「……哼。」' : p.k === 'refugee' ? '「謝謝軍爺，謝謝軍爺……」' : '「多謝。」', p.k === 'refugee' ? '放了難民過關，沒收一文。' : `放了${BH.CHECK.who[p.k][0]}過關。`); }
+  // 刁難多收（舊版 extort）：多收貨值三成五；欺負難民算輕惡；難民、行商被刁難，渡陰關繁榮 −0.3。被刁難的人記得你
+  if (how === 'extort') {
+    const n = Math.round(p.val * C.extort), weak = p.k === 'refugee';
+    if (weak) lawDeed('mil_harass', true);
+    if ((weak || p.k === 'merchant') && typeof twShift === 'function') twShift('P', C.P, 'duyin');
+    X.hk[p.k] = day(); UI.emote(e, weak ? '…' : '！'); UI.float(e.x, e.y, '被刁難', '#ff8a7a');
+    return fin(n, weak ? '「……這是我全部的家當了。」' : p.k === 'merchant' ? '「白虎軍的，比斷路幫還狠。」' : '「……記住你了。」', `橫挑鼻子豎挑眼，多收了 ${n} 兩。${weak ? '難民抱著空了一半的包袱，一步一回頭地進了關。' : ''}`, 'crime');
+  }
   // 收錢放行：錢進你口袋；旁邊的同袍頭上亮眼睛，每次 0.12 去檢舉
   P.gold += p.bribe; lawDeed('mil_bribe', false);
   const ms = bhMates(); for (const g of ms) markOn(g, 'eye', 2800);
@@ -209,10 +214,11 @@ function bhSettleHead() {
   const g = bhGrade(sh.tax), sk = Math.round(sh.tax * BH.CHECK.skim);
   UI.stopAuto();
   unsay(); headOpen({ kind: 'obj', at: BH_BOX, title: '交班', text: `這一班收了稅銀 ${sh.tax} 兩（定額 ${BH.CHECK.quota}）：${MIL.GRADE[g]}。稅銀繳進渡陰關的財庫。`,
-    opts: [{ label: `照實繳庫・${MIL.GRADE[g]}・聲望 +${g}`, fn: () => bhSettle(0) }].concat(sk ? [{ label: `剋扣三成・吞 ${sk} 兩・中惡`, cls: 'crime', fn: () => bhSettle(1) }] : []) });
+    opts: [{ label: `照實繳庫・${MIL.GRADE[g]}・聲望 +${g}`, fn: () => bhSettle(0) }].concat(sk ? [{ label: `剋扣三成・吞 ${sk} 兩・中惡`, cls: 'crime', fn: () => bhSettle(1) }] : [],
+      g < 3 ? [{ label: `謊報上評・聲望 +3・期滿對帳多兩成會被查`, cls: 'crime', fn: () => bhSettle(0, 0, 1) }] : []) });
 }
 // quick：人走開了，當場結帳、不花時間
-function bhSettle(skim, quick) {
+function bhSettle(skim, quick, lie) {
   const X = milS(), sh = X.sh; if (!sh) return;
   const left = Math.max(10, sh.t0 + BH.CHECK.hours * 60 - S.t);
   X.sh = null;   // 先拿掉：交班跑時間時，每一步的 bhTick 不會再結一次
@@ -220,12 +226,14 @@ function bhSettle(skim, quick) {
     if (!quick) { passTime(left, { safe: 1 }); if (S.over) return; }
     let tax = sh.tax;
     if (skim) { const n = Math.round(tax * BH.CHECK.skim); tax -= n; P.gold += n; X.skims++; X.skimmed += n; lawDeed('mil_skim', false); }
-    const g = bhGrade(tax);
+    const g0 = bhGrade(tax), g = lie ? 3 : g0;   // 謊報：聲望照上評、不算稅卡上評（V2-KA）
+    if (lie) X.lies++;
+    milLed(`守稅卡・稅銀 ${tax} 兩・${lie ? `報上評（實為${MIL.GRADE[g0]}）` : MIL.GRADE[g]}${skim ? `・剋扣 ${sh.tax - tax} 兩` : ''}${sh.how.includes('extort') ? '・有刁難' : ''}`, skim ? 'skim' : lie ? 'lie' : '');
     if (typeof twShift === 'function') twShift('T', tax, 'duyin');
     X.wtax += tax; if (milF() === 'wl' && X.wtax >= BH.CHECK.seasonTax && !X.wseason) { X.wseason = 1; log(`這一期稅卡收足 ${BH.CHECK.seasonTax} 兩了。`, 'good'); }
-    if (g === 3 && !skim) X.wtop++;
-    facBanner(`守稅卡・${MIL.GRADE[g]}`);
-    log(`稅銀 ${tax} 兩繳進渡陰關財庫：${MIL.GRADE[g]}。`, g === 3 ? 'good' : 'sys');
+    if (g === 3 && !skim && !lie) X.wtop++;
+    facBanner(`守稅卡・${MIL.GRADE[g]}${lie ? '（謊報）' : ''}`);
+    log(`稅銀 ${tax} 兩繳進渡陰關財庫：${MIL.GRADE[g]}${lie ? `（實為${MIL.GRADE[g0]}，謊報）` : ''}。`, lie ? 'crime' : g === 3 ? 'good' : 'sys');
     const m = bhWho('dy_g1'); if (m) say(m, g === 3 ? '「行啊，一班收足了。」' : g === 2 ? '「差一點。」' : '「這麼點，上頭要罵人的。」');
     bhDone('tax', g);
     if (X.brigP) { X.brigP = 0; milBrig(true); }
@@ -320,7 +328,7 @@ function bhTick() {
 function bhSync() { if (S && S.mil && S.mil.wo && mapId() === 'guandao') bhTick(); }
 
 /* ---------- 走到格子上：站上稅卡開班、站上隊列空位點卯、擅離回關樓 ---------- */
-const bhRollWhy = () => { const X = milS(); return wlIn() && rollOpen() && !X.roll[mDay()] && X.awol === null; };
+const bhRollWhy = () => { const X = milS(); return wlIn() && rollOpen() && !X.roll[mDay()] && X.awol === null && !(typeof kaPostOn === 'function' && kaPostOn()); };   // 調防時改到調去的地方（mil_dark.js）
 const atTower = () => mapId() === 'guandao' && P.x >= 8 && P.x <= 14 && P.y >= 30 && P.y <= 40;
 function bhStepped() {
   if (!S || S.over || S.arrest || ACT || PANEL || mapId() !== 'guandao') return;
@@ -437,7 +445,7 @@ Object.assign(ODEF[O.TAXBOX], {
 Object.assign(ODEF[O.BHFLAG], { use() { UI.info('白虎旗', ODEF[O.BHFLAG].t); }, hint() { return { how: '撞上去', act: '看', t: '', st: '', off: false }; } });
 
 /* ---------- 頭上的按鈕：守關老卒、里正「投白虎軍」；白虎伍長也管 ---------- */
-Object.assign(HB, { bh: ['f_bh', '投白虎軍'], bh_tax: ['ui_coin', '照章抽稅'], bh_search: ['bag', '搜'], bh_bribe: ['ui_coin', '收錢放行'], bh_pass: ['a_retreat', '放行'],
+Object.assign(HB, { bh: ['f_bh', '投白虎軍'], bh_tax: ['ui_coin', '照章抽稅'], bh_search: ['bag', '搜'], bh_extort: ['a_attack', '刁難多收'], bh_bribe: ['ui_coin', '收錢放行'], bh_pass: ['a_retreat', '放行'],
   bh_seize: ['a_attack', '拿下'], bh_sbribe: ['ui_coin', '收錢放人'], bh_bring: ['dogtag', '押回去'], bh_cbribe: ['ui_coin', '收錢放人'], bh_free: ['a_retreat', '放他走'],
   dr_go: ['w_spear', '跟他走'], dr_buy: ['ui_coin', '買替'], dr_run: ['a_retreat', '跑'], dr_fine2: ['ui_coin', '亮出軍籍'], dr_law: ['ui_talk', '照規矩'] });
 const BH_DESK = ['np_ding', 'np_zhou', 'bh_wu'];
@@ -455,6 +463,7 @@ const BH_DESK = ['np_ding', 'np_zhou', 'bh_wu'];
 
 /* ---------- 白虎軍面板：軍籍、入伍升階、請假退伍、軍令（守關老卒、里正、白虎伍長） ---------- */
 function bhPanel(e) {
+  const A = milS().aud; if (A && !A.seen && A.f === 'wl') return milAuditPanel(() => bhPanel(e));   // 期滿對帳：先看帳本（V2-KA）
   openPanel({ live: 1, e,
     render() {
       const X = milS(), r = X.wr, d = mDay(), nd = nextDuty(), mine = wlIn(), st = [], acts = [], o = X.wo;
@@ -467,6 +476,8 @@ function bhPanel(e) {
         st.push(['軍餉', `每 ${MIL.PAY_EVERY} 日 ${MIL.PAY[r]} 兩・下次第 ${X.payNext} 日${X.fine ? `（罰餉 ${X.fine} 旬）` : ''}`]);
         st.push(['軍械坊', `渡陰關軍械坊 ${Math.round(MIL.DISC[r] * 100) / 10} 折`]);
       }
+      if (mine && kaPostOn()) st.push(['調防', `${KA_POSTS[X.post.why][3]}，到第 ${X.post.until} 日`]);
+      if (X.aud && X.aud.f === 'wl') acts.push(optHTML({ act: 'book', label: '看上一期的帳', extra: `第 ${X.aud.d} 日對的帳` }));
       if (X.cw) st.push(['抓丁', `第 ${X.cw.until} 日前交一件白虎軍令銷案`]);
       st.push(['功績', `軍令 ${X.worders} 件・查貨上評 ${X.wtop} 次・這一期稅銀 ${X.wtax}／${BH.CHECK.seasonTax} 兩`]);
       if (r < 0) acts.push(optHTML({ act: 'join', label: '報名當民伕', extra: bhWhy(0) || '不簽約、不當值、不領餉；可以接守稅卡', dis: !!bhWhy(0) }));
@@ -488,7 +499,7 @@ function bhPanel(e) {
         body: `${head}<div class="stats qst">${st.map(([a, b]) => `<div><span>${a}</span><b>${esc(String(b))}</b></div>`).join('')}</div>${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}${ord}` };
     },
     on: { join() { bhJoin(); }, enlist() { bhEnlist(); }, promote() { bhPromote(); }, renew() { milRenew(); }, discharge() { milDischarge(); }, leave() { milLeave(); }, unleave() { milUnleave(); }, swap() { milSwap(); },
-      take(op) { bhTake(op); }, drop() { bhOrdDrop(); } } });
+      take(op) { bhTake(op); }, drop() { bhOrdDrop(); }, book() { milAuditPanel(() => bhPanel(e)); } } });
 }
 
 /* ---------- 說明：接在「破曉營與從軍」那一頁 ---------- */

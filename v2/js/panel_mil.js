@@ -25,7 +25,7 @@ const MIL_ON = {
 };
 { const ip0 = interactPanel;
   interactPanel = function (e, line) {
-    if (e.def === 'px_cart') { say(e, '（騾子甩了甩尾巴。）'); return; }
+    if (e.def === 'px_cart') { if (!kaCartHead(e)) say(e, '（騾子甩了甩尾巴。）'); return; }
     if (e.def === 'px_lmed' && S.mil && S.mil.line && S.mil.line.st === 'mid') return lineHead(e);
     ip0(e, line);
     if (HEAD && HEAD.e === e && HEAD.on) for (const k in MIL_ON) HEAD.on[k] = function () { MIL_ON[k].call(this, e); };
@@ -34,7 +34,8 @@ const MIL_ON = {
 
 /* ---------- 從軍面板（韓百夫長、營裡的百夫長） ---------- */
 function milPanel(e) {
-  const camp = !!DEF[e.def].bai;
+  const camp = !!DEF[e.def].bai, A = milS().aud;
+  if (A && !A.seen && A.f === 'dawn') return milAuditPanel(() => milPanel(e));   // 期滿對帳：先看帳本
   openPanel({ live: 1,
     render() {
       const X = milS(), r = X.rank, d = mDay(), nd = nextDuty(), st = [], mine = dawnIn();
@@ -60,15 +61,44 @@ function milPanel(e) {
         else { const w = milLeaveWhy(); acts.push(optHTML({ act: 'leave', label: '請假', extra: w || `${MIL.LEAVE.days} 日・不當值`, dis: !!w })); }
         if (r >= 2) { const f = MIL.SWAP.find(id => X.gear[id]); if (f) acts.push(optHTML({ act: 'swap', label: '換兵器', extra: `${ITEMS[f].n} → ${ITEMS[MIL.SWAP[(MIL.SWAP.indexOf(f) + 1) % 3]].n}` })); }
       }
+      if (X.aud && X.aud.f === 'dawn') acts.push(optHTML({ act: 'book', label: '看上一期的帳', extra: `第 ${X.aud.d} 日對的帳` }));
+      if (X.post && kaPostOn()) st.push(['調防', `${KA_POSTS[X.post.why][3]}，到第 ${X.post.until} 日`]);
       const head = `<p class="note">${camp ? `${esc(DEF[e.def].n)}站在點將台上，手裡一本名冊。` : `${esc(DEF[e.def].n)}把名冊攤在公案上。破曉營在官道北邊的台地上，石橋往東、驛站往北。`}</p>`;
       return { title: `破曉軍團<small>${esc(DEF[e.def].n)}・${esc(DEF[e.def].role)}</small>`, cls: 'wide',
         body: `${head}<div class="stats qst">${st.map(([a, b]) => `<div><span>${a}</span><b>${esc(String(b))}</b></div>`).join('')}</div>${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}` };
     },
-    on: { join() { milJoin(); }, enlist() { milEnlist(); }, promote() { milPromote(); }, renew() { milRenew(); }, discharge() { milDischarge(); }, leave() { milLeave(); }, unleave() { milUnleave(); }, swap() { milSwap(); } } });
+    on: { join() { milJoin(); }, enlist() { milEnlist(); }, promote() { milPromote(); }, renew() { milRenew(); }, discharge() { milDischarge(); }, leave() { milLeave(); }, unleave() { milUnleave(); }, swap() { milSwap(); },
+      book() { milAuditPanel(() => milPanel(e)); } } });
+}
+
+/* ---------- 期滿對帳（V2-KA）：帳房一筆一筆翻，翻到剋扣、謊報那一行停一下，蓋「過」或「不符」 ---------- */
+const AUD_GAP = 380, AUD_STOP = 1500;
+function milAuditPanel(after) {
+  const A = milS().aud; if (!A) return;
+  const rows = A.rows.length ? A.rows : [{ d: A.d, t: '這一期沒有記上一筆', k: '' }], bad = A.hit.skim || A.hit.lie;
+  let tm = 0;
+  const P0 = { live: 1, i: window.ACT_FAST || A.seen ? rows.length : 0,
+    render() {
+      const i = this.i, stop = i < rows.length && rows[i].k;
+      const line = (r, j) => {
+        const flag = r.k && j < i, caught = flag && A.hit[r.k], tag = j > i ? '' : !r.k ? '<b style="color:#8fd07f">✓</b>' : j === i ? '<b style="color:#ffd27a">……</b>' : caught ? '<b style="color:#fff;background:#b5382c;padding:0 6px">不符</b>' : '<b style="color:#ffd27a">過</b>';
+        return `<div style="display:flex;justify-content:space-between;gap:12px;padding:3px 8px;border-bottom:1px dashed #5a4a3a;${j > i ? 'opacity:.25;' : ''}${j === i && stop ? 'background:rgba(255,210,122,.12);' : ''}"><span>第 ${r.d} 日・${esc(r.t)}</span>${tag}</div>`;
+      };
+      const done = i >= rows.length, sum = !done ? `<p class="note">${stop ? '帳房的手指停在這一行，翻出另一本冊子對了半天……' : '帳房一頁一頁翻著，算盤打得劈啪響。'}</p>`
+        : bad ? `<p class="note bad">帳對不上：${[A.hit.skim && '剋扣', A.hit.lie && '謊報'].filter(Boolean).join('、')}。降為${esc(A.rank)}、罰餉一旬${A.pay ? `，吐出 ${A.pay} 兩` : ''}。</p>`
+        : `<p class="note good">帳對得上${A.p.skim || A.p.lie ? '——有幾筆含糊，帳房沒有細追' : ''}。</p>`;
+      return { title: `期滿對帳<small>${esc(MIL_ARMY[A.f])}・第 ${A.d} 日</small>`, cls: 'wide',
+        body: `<div style="max-height:420px;overflow:hidden;font-size:14px">${rows.map(line).join('')}</div>${sum}${done ? `<div class="acts">${optHTML({ act: 'ok', label: '知道了' })}</div>` : ''}` };
+    },
+    on: { ok() { A.seen = 1; clearTimeout(tm); closePanel(); if (after) after(); } } };
+  openPanel(P0);
+  const step = () => { if (PANEL !== P0 || P0.i >= rows.length) return; const k = rows[P0.i].k; P0.i++; renderPanel(); tm = setTimeout(step, k ? AUD_STOP : AUD_GAP); };
+  if (P0.i < rows.length) tm = setTimeout(step, rows[0].k ? AUD_STOP : AUD_GAP);
 }
 
 /* ---------- 軍令牌 ---------- */
 function milBoard() {
+  kaPxGen();
   openPanel({ live: 1,
     render() {
       const X = milS(), o = X.ord, d = mDay(), rows = [];
@@ -78,13 +108,17 @@ function milBoard() {
       if (o) {
         const ready = ordReady(o);
         rows.push(`<div class="dt-h"><b>手上的軍令：${MIL_OPS[o.op][0]}</b><small>破曉聲望 +${MIL.OP_REP[o.op]}</small></div><p class="note">${MIL_OPS[o.op][1]}</p><p class="note">${esc(ordNote(o))}</p>`);
-        rows.push(`<div class="acts">${optHTML({ act: 'hand', label: '交差', extra: ready ? '辦完了' : '還沒辦完', dis: !ready })}${optHTML({ act: 'drop', label: '繳回軍令', cls: 'danger', extra: '不算數' })}</div>`);
+        if (o.opened) rows.push(`<p class="note bad">木箱拆了，這趟交不了差。</p><div class="acts">${optHTML({ act: 'lost', label: '報遭劫', extra: `查出 ${Math.round(KA.EMB.lost * 100)}%・算一次謊報`, cls: 'crime' })}${optHTML({ act: 'drop', label: '繳回軍令', cls: 'danger', extra: `軍需官查帳 ${Math.round(KA.EMB.audit * 100)}%` })}</div>`);
+        else rows.push(`<div class="acts">${optHTML({ act: 'hand', label: '交差', extra: ready ? '辦完了' : '還沒辦完', dis: !ready })}${optHTML({ act: 'drop', label: '繳回軍令', cls: 'danger', extra: '不算數' })}</div>`);
       } else {
         rows.push('<p class="note">一次領一件，辦完回這裡交差。在役的兵當值那天要交一件。</p><div class="acts">' + Object.keys(MIL_OPS).map(op => { const w = ordWhy(op); return optHTML({ act: 'take', arg: op, label: MIL_OPS[op][0], extra: w || `破曉聲望 +${MIL.OP_REP[op]}・${MIL_OPS[op][1].split('。')[0]}`, dis: !!w }); }).join('') + '</div>');
       }
+      // V2-KA 討伐單：每天補到三張，誰都能揭，辦完回這裡交（破曉聲望 +2）
+      const px = kaPx();
+      rows.push(`<div class="dt-h"><b>討伐單</b><small>每天補到 ${QG.perTown} 張・期限 ${QG.kill.days} 日</small></div>` + (px.length ? px.map(q => `<div class="stats qst" style="margin:2px 0"><div><span>${esc(q.title)}</span><b>${q.reward} 兩・${esc(q.where)}・第 ${q.due} 日前${q.status === 'open' ? '' : `・${q.prog}／${q.need}`}</b></div></div><div class="acts">${q.status === 'open' ? optHTML({ act: 'pxt', arg: q.id, label: '揭下', extra: q.title }) : q.status === 'done' ? optHTML({ act: 'pxc', arg: q.id, label: '交討伐單', extra: `${questReward(q)} 兩・破曉 +2` }) : ''}</div>`).join('') : '<p class="note">板上空空的，明天再來。</p>'));
       return { title: '軍令牌<small>破曉營・轅門內</small>', cls: 'wide', body: top + rows.join('') };
     },
-    on: { take(op) { ordTake(op); }, hand() { ordHandIn(); }, drop() { ordDrop(); } } });
+    on: { take(op) { ordTake(op); }, hand() { ordHandIn(); }, drop() { ordDrop(); }, lost() { kaReportLost(); }, pxt(id) { kaPxTake(id); }, pxc(id) { kaPxClaim(id); } } });
 }
 
 /* ---------- 狀態牌上的小牌、說明：兩支軍各一塊（破曉赭金、白虎銀白），在役那一軍帶「當值、擅離、守線」 ---------- */
@@ -104,7 +138,7 @@ TIPS.mil = (a) => {
     now: mine ? (X.awol !== null ? `擅離中：第 ${X.awol + MIL.AWOL_DAYS - 1} 日前回關樓。` : nd === d ? '今天當值。' : nd ? `下次當值第 ${nd} 日。` : '') : X.cw ? `抓來的民伕：第 ${X.cw.until} 日前交一件白虎軍令，不然原案回來。` : '',
     fix: X.wo ? `手上的白虎軍令：${BH_OPS[X.wo.op][0]}。` : '' };
   return { t: `破曉軍團・${MIL.RANKS[X.rank] || ''}`, what: mine ? `一期 ${MIL.TERM} 日，每 ${MIL.DUTY_EVERY} 日當值：06:00–08:00 回破曉營點卯、交一件軍令。連續 ${MIL.DUTY_MISS} 次沒當值算擅離，擅離 ${MIL.AWOL_DAYS} 日不回營就是逃兵。` : X.ban ? '逃兵：通緝中，制式裝備成了軍物。破曉不再收你。' : '協勇：不簽約、不當值、不領餉，可以到軍令牌接軍令。',
-    now: !mine ? '' : X.awol !== null ? `擅離中：第 ${X.awol + MIL.AWOL_DAYS - 1} 日前回營。` : X.line && X.line.st === 'call' ? '獸潮：到渡陰關關前的拒馬線守線。' : nd === d ? '今天當值。' : nd ? `下次當值第 ${nd} 日。` : '',
+    now: !mine ? '' : X.awol !== null ? `擅離中：第 ${X.awol + MIL.AWOL_DAYS - 1} 日前回營。` : kaPostOn() ? `調防到${KA_POSTS[X.post.why][3]}（到第 ${X.post.until} 日），當值在那裡點卯。` : X.line && X.line.st === 'call' ? '獸潮：到渡陰關關前的拒馬線守線。' : nd === d ? '今天當值。' : nd ? `下次當值第 ${nd} 日。` : '',
     fix: X.ord ? `手上的軍令：${MIL_OPS[X.ord.op][0]}。` : '' };
 };
 { const HP0 = helpPages; helpPages = function () {
