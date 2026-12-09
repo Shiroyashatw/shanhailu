@@ -1,11 +1,11 @@
-// V2-DD 亂走測試：固定亂數種子，在灰窯原、腐骨沼、官道西段、古窯、沉淵祭窟、南荒、酉神裂口（V2-KE 加鎮西城、瘴澤、鎮西北郊、無名古塚、小地城）裡亂走、撞、按 F/Q、開關面板、點頭上與面板的按鈕，中間存讀檔幾次。
+// V2-DD 亂走測試：固定亂數種子，在灰窯原（V2-LF 加前線哨）、腐骨沼、官道西段、古窯、沉淵祭窟、南荒、酉神裂口（V2-KE 加鎮西城、瘴澤、鎮西北郊、無名古塚、小地城）裡亂走、撞、按 F/Q、開關面板、點頭上與面板的按鈕，中間存讀檔幾次。
 // 只驗一件事：沒有例外（pageerror）、沒有 console.error。死了就讀檔或重來。出錯印種子、第幾步、最後 20 個動作。
 // V2-KE：每段印每步平均毫秒（只記錄，機器快慢不一）與段末的存檔大小（超過 MAX_SAVE 算失敗）。
 // SEED=7 node tests/monkey.js 只跑一個種子；STEPS 改每個種子的步數（預設 4000）
 const { chromium } = require('playwright');
 const url = 'file://' + require('path').resolve(__dirname, '../index.html');
 const SEEDS = process.env.SEED ? [+process.env.SEED] : [1, 2, 3], STEPS = +process.env.STEPS || 4000, BATCH = 250;
-const PHASES = ['wild', 'fuzhao', 'guandao', 'guyao', 'jiku', 'nanhuang', 'rift', 'zhenxi', 'zhangze', 'xibei', 'tomb', 'dynd'];
+const PHASES = ['wild', 'fuzhao', 'guandao', 'guyao', 'jiku', 'nanhuang', 'rift', 'zhenxi', 'zhangze', 'xibei', 'tomb', 'dynd', 'front'];   // front 放最後：押前線換了行囊、案子還開著
 const MAX_SAVE = 400 * 1024;   // 段末存檔的上限（位元組；V2-KE 量到一般一百 KB 上下）
 
 // 頁面裡的猴子：自己的亂數（不吃遊戲的 Math.random），每步記一筆動作
@@ -33,6 +33,7 @@ function pageMonkey() {
     }
     else if (id === 'tomb') { exitGo(MAPS.wild.exits[0]); tombEnter(1); }   // V2-KE 無名古塚
     else if (id === 'dynd') { const s = dynSpawn('relic', {}); if (s) dyEnter(s); }   // V2-KE 小地城（遺跡）
+    else if (id === 'front') { const s = lawSt(); s.w = 40; s.felony = true; s.charges = ['kill_innocent']; P.wanted = 4; lawArrest({}); const C = lawSt().case; C.verdict = 'front'; frontStart(C); }   // V2-LF 前線哨：判押前線（judge.js 的做法），直接押過去
     if (PANEL && !PANEL.locked) closePanel();
     return mapId();
   };

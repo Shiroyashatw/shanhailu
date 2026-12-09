@@ -418,7 +418,7 @@ function tryMove(dx, dy, atk) {
   if (o === O.DOOR) {
     const ds = S.doors[k];
     if (!(ds && ds.o)) { const L = lockFor(k); if (L > 0) { stopHold(); UI.lockPrompt('door', k, L); return false; } }
-  } else if (o && ODEF[o].b && !nodeHidden(k)) {
+  } else if (o && ODEF[o].b && !nodeHidden(k) && !(o === O.BUSH && inTown(nx, ny))) {   // 鎮上的矮叢走得過去（跟 passable 一致；原本 passable 放行、這裡卻當成撞到，玩家與點地面自動走都卡在矮叢前）
     if (o === O.COUNTER) { const e2 = entAt(nx + dx, ny + dy); if (e2 && e2.k === 'npc' && !isHostile(e2)) { stopHold(); UI.interact(e2); return false; } }
     objBump(nx, ny); return false;   // act.js：設好小選單的位置、沒做成的原因冒在物件上
   }

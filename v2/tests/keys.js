@@ -28,8 +28,27 @@ const opt = (p, txt) => p.locator('#panel .opt', { hasText: txt }).first().click
 const hb = (p, txt) => p.locator('#onmap .hb', { hasText: txt }).first().click();   // 人頭上的按鈕
 const idle = async (p) => { for (let i = 0; i < 60 && await p.evaluate(() => !!ACT || playerBusy(performance.now())); i++) await p.waitForTimeout(100); await p.waitForTimeout(120); };   // 等跑條、走路動畫跑完
 async function shot(p, name) { shotN++; if (!SHOTS) return; await p.waitForTimeout(250); await p.screenshot({ path: `${DIR}/keys_${String(shotN).padStart(2, '0')}_${name}.png` }); }
+// 倒下（S.over）：印失敗、立刻結束（V2-LF：原本會在「路上開了面板：你倒下了」裡打轉）
+async function alive(p) { if (await p.evaluate(() => !!S.over)) { ok(false, '你倒下了：' + await p.evaluate(() => S.log.slice(-4).map(l => l.t).join('｜'))); console.log('keys FAIL'); process.exit(1); } }
+// 打附近的野獸（夜警、回鎮路上撞見）：Q 握緊、撞上去；血少喝金創藥。最多 300 步
+async function fightNear(p, r, all) {   // all：連沒發現你的也打（dangerNear 不看牠有沒有發現你，6 格內看得到就不給睡）
+  const foe = () => p.evaluate(([r, all]) => { const e = S.ents.filter(e => !e.dead && isHostile(e) && (all || e.aw) && mdist(e, P) <= r).sort((a, b) => mdist(a, P) - mdist(b, P))[0]; return e ? [e.x, e.y, mdist(e, P)] : null; }, [r, !!all]);
+  if (!await foe()) return 0; if (!await p.evaluate(() => P.stance === 1)) { await p.keyboard.press('KeyQ'); await idle(p); }
+  let n = 0;
+  for (let i = 0; i < 300; i++, n++) {
+    await alive(p); const f = await foe(); if (!f) break; if (await title(p)) { await p.keyboard.press('Escape'); continue; }
+    const s = await state(p); if (s.hp < s.mhp * .35 && await count(p, 'pot_hp')) { await useItem(p, 'pot_hp', '用'); continue; }
+    if (f[2] === 1) { await p.keyboard.press(KEY[(f[0] - s.x) + ',' + (f[1] - s.y)]); await idle(p); continue; }
+    const st = await p.evaluate(nextStep, [f[0], f[1], 1]); if (st.dx === undefined) break;   // 走不過去（隔著水、牆）：不追
+    await p.keyboard.press(KEY[st.dx + ',' + st.dy]); await idle(p);
+  }
+  if (await p.evaluate(() => P.stance === 1)) { await p.keyboard.press('KeyQ'); await idle(p); }
+  return n;   // 0＝沒打到（走不過去）：呼叫的人照常走路，不要原地空轉
+}
 async function walkTo(p, xy, near, fight) {
   for (let g = 0; g < 900; g++) {
+    await alive(p);
+    if (process.env.VERBOSE && g && g % 60 === 0) console.log('     走了', g, '步', JSON.stringify(await state(p)), await p.evaluate(() => S.log.slice(-2).map(l => l.t).join('｜')));
     const s = await p.evaluate(nextStep, [xy[0], xy[1], near]); if (s.done) return true;
     if (s.panel) { console.log('     （路上開了面板：' + s.panel + '）'); await p.keyboard.press('Escape'); await p.waitForTimeout(100); continue; }
     if (s.nopath) { await p.keyboard.press('Space'); await p.waitForTimeout(100); continue; }
@@ -75,17 +94,22 @@ async function bumpObj(p, xy) {
 // 開行囊、點一格東西、按選項（吃、用）
 async function useItem(p, name, verb) {
   await p.keyboard.press('KeyI'); await p.waitForTimeout(150);
-  const ri = await p.evaluate((name) => { const r = Array.from(panelEl.querySelectorAll('.gc[data-act="sel"]')).find(b => b.getAttribute('aria-label') === name); return r && r.dataset.arg; }, name);
+  const ri = await p.evaluate((name) => { const r = Array.from(panelEl.querySelectorAll('.gc[data-act="sel"]')).find(b => b.getAttribute('aria-label') === name || P.inv.some(i => i.id === name && itemName(i) === b.getAttribute('aria-label'))); return r && r.dataset.arg; }, name);   // name 也可以是物品 id（金創藥水各品級名字不同）
   if (ri === undefined || ri === null) { await p.keyboard.press('Escape'); return false; }
   await p.click(`#panel .gc[data-arg="${ri}"]`); await p.waitForTimeout(100); await opt(p, verb); await p.waitForTimeout(150);
   if (await title(p)) await p.keyboard.press('Escape'); return true;
 }
 
 (async () => {
+  setTimeout(() => { console.log('FAIL keys 超過總時限 1800 秒'); process.exit(1); }, 1800 * 1000);   // 整支的總時限（V2-LF）
   const t0 = Date.now(), b = await chromium.launch(), errs = [];
   fs.mkdirSync(DIR, { recursive: true }); if (SHOTS) for (const f of fs.readdirSync(DIR)) if (/^keys_\d+_/.test(f)) fs.unlinkSync(DIR + '/' + f);   // 清掉上一輪的截圖
   const p = await b.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: SHOTS ? 2 : 1 });
-  await p.addInitScript(() => { let s = 12345; Math.random = () => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648); });
+  await p.addInitScript(() => {   // 亂數分兩條：畫面（render、art_*、sound…）每格都在抽、抽幾次看機器忙不忙；規則另一條，才每次走一樣的路（V2-LF）
+    const lcg = (s) => () => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648), rule = lcg(12345), draw = lcg(777);
+    const DRAW = /\/(render|art_\w+|sound|panel_casino|audio_config|icons\w*)\.js:/;
+    Math.random = function () { return DRAW.test((new Error().stack || '').split('\n')[2] || '') ? draw() : rule(); };
+  });
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   await p.goto(URL); await p.waitForTimeout(800);
 
@@ -121,7 +145,7 @@ async function useItem(p, name, verb) {
 
   // 5. 打一場：往西南找山豬，Q 握緊武器，用方向鍵撞上去；血少就開行囊喝金創藥
   const boar = () => p.evaluate(() => { const e = S.ents.filter(e => e.k === 'mon' && !e.dead && e.mon === 'boar').sort((a, b) => mdist(a, P) - mdist(b, P))[0]; return e ? [e.x, e.y, mdist(e, P)] : null; });
-  const heal = async () => { const s = await state(p); if (s.hp < s.mhp * .35 && await count(p, 'pot_hp')) { await useItem(p, '金創藥', '用'); console.log(`     喝金創藥（${s.hp}→${(await state(p)).hp}）`); return true; } return false; };
+  const heal = async () => { const s = await state(p); if (s.hp < s.mhp * .35 && await count(p, 'pot_hp')) { await useItem(p, 'pot_hp', '用'); console.log(`     喝金創藥（${s.hp}→${(await state(p)).hp}）`); return true; } return false; };
   const k0 = await p.evaluate((q) => S.quests.find(x => x.id === q).prog, quest);
   let bx = await boar(); ok(!!bx, '灰窯原有山豬：' + JSON.stringify(bx));
   await walkTo(p, [bx[0] + 5, bx[1] - 4], 1, async () => { const b2 = await boar(); return b2 && b2[2] <= 6; });
@@ -152,14 +176,23 @@ async function useItem(p, name, verb) {
   await opt(p, '生火'); await p.waitForTimeout(200); await idle(p); if (await title(p)) await p.keyboard.press('Escape');
   ok(await p.evaluate(() => !!fireNear(P.x, P.y)), '火生起來了'); await shot(p, 'fire');
   const d0 = (await state(p)).day;
-  await p.keyboard.press('KeyR'); await p.waitForTimeout(150); await p.locator('#panel .opt[data-act="sleep"]').click(); await p.waitForTimeout(400); await idle(p);
-  await shot(p, 'wake'); for (let i = 0; i < 4 && await title(p); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(150); }
+  // 夜警（camp.js campSleep 擲中）：半夜被驚醒、有野獸逼近——握緊武器打掉（血少喝藥），再睡（V2-LF）
+  for (let n = 0; n < 4 && (await state(p)).day === d0; n++) {
+    await alive(p); await fightNear(p, 10, true);
+    await p.keyboard.press('KeyR'); await p.waitForFunction(() => !!PANEL, null, { timeout: 5000 }).catch(() => {});
+    const sl = p.locator('#panel .opt[data-act="sleep"]:not([disabled])'); if (!await sl.count()) { await p.keyboard.press('Escape'); await p.keyboard.press('Space'); await idle(p); continue; }
+    await sl.click(); await p.waitForTimeout(400); await idle(p);
+    if ((await state(p)).day === d0) { console.log('     露宿被驚醒：' + await p.evaluate(() => S.log.slice(-3).map(l => l.t).join('｜'))); await shot(p, 'woken'); }
+    for (let i = 0; i < 4 && await title(p); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(150); }
+  }
+  await alive(p); await shot(p, 'wake'); for (let i = 0; i < 4 && await title(p); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(150); }
   const st6 = await state(p); ok(st6.day === d0 + 1 && !await p.evaluate(() => S.over), `露宿睡到第 ${st6.day} 日 ${st6.hh}（疲累 ${st6.fat}）`);
   // 醒來肚子餓：開行囊吃乾餅
   const sat6 = st6.sat; ok(await useItem(p, '乾餅', '吃') && (await state(p)).sat > sat6, `醒來吃乾餅（飽食 ${sat6}→${(await state(p)).sat}）`);
 
   // 7. 回鎮交差：走回委託榜，點這張榜、按交付
-  await walkTo(p, await p.evaluate(() => [GATE_X, TOWN[3] + 1])); await shot(p, 'back_gate');
+  // 回鎮路上：有野獸靠近先打掉，不讓牠追著咬（V2-LF）
+  await walkTo(p, await p.evaluate(() => [GATE_X, TOWN[3] + 1]), 0, async () => { if (await p.evaluate(() => S.ents.some(e => !e.dead && isHostile(e) && e.aw && mdist(e, P) <= 4))) return await fightNear(p, 6) > 0; return false; }); await shot(p, 'back_gate');
   // 路上擋著鎮民：方向鍵按住不放（不是再按一次），約 0.4 秒後跟他換位
   let swapped = false;
   for (let i = 0; i < 8 && !swapped; i++) {

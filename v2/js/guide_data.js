@@ -27,7 +27,7 @@ const GDATA = {
   WAKE: {
     worry: [
       { k: '吃', ic: 'bread', text: '乾餅撐不了幾天。老窯客棧一碗熱湯 3 兩，天星分號有乾糧。', go: { b: 'hy_inn' } },
-      { k: '住', ic: 'bedroll', text: '天黑以前找地方睡。客棧住一晚 8 兩；鎮外要先撿柴生火。', go: { b: 'hy_inn' } },
+      { k: '住', ic: 'bedroll', text: '天黑以前找地方睡。客棧住一晚 8 兩；鎮外要先撿柴，生火的火折子到天星分號買。', go: { b: 'hy_inn' } },
       { k: '錢', ic: 'ui_coin', text: '六十兩花得很快。鎮衙門口的委託榜天天補到三張。', go: { b: 'hy_board' } }
     ],
     lives: [
@@ -88,7 +88,7 @@ const GDATA = {
     // ---- 過日子 ----
     live_bed: { life: 'live', t: '客棧住一晚', text: '天黑前找地方睡：老窯客棧住一晚 8 兩，客房的床睡到天亮，生命回滿。', go: { b: 'hy_inn' },
       see: { b: 'hy_inn' }, done: () => gdEv('bed') },
-    live_camp: { life: 'live', t: '野外露宿', text: '鎮外按 R 露宿：先撞樹撿柴、生火，再睡到天亮；沒有火會凍醒。',
+    live_camp: { life: 'live', t: '野外露宿', text: '鎮外按 R 露宿：先撞樹撿柴，用火折子生火（開局沒帶，天星分號有賣），再睡到天亮；沒有火會凍醒。', go: { b: 'hy_market' },
       see: { fn: () => outdoors() && !inTown(P.x, P.y) && !!townHere() }, rumor: ['野外過夜，柴要先撿夠，火一滅人就凍醒。'], done: () => gdEv('camp') },
     live_cook: { life: 'live', t: '烤熟再吃', text: '生肉別直接啃：客棧的爐子、營火都能烹食。', go: { b: 'hy_inn' }, need: () => countItem('meat') > 0,
       talk: { npc: 'np_liu', line: '生肉別直接啃，上回有個啃了三天沒下床。灶在後頭，自己去。' }, done: () => gdProf('peng') },
