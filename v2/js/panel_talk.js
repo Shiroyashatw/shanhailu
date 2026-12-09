@@ -33,6 +33,40 @@ function whoHTML(e) {
   const aff = e.k === 'mon' ? '' : e.aff <= -20 ? '<span class="hearts"><span class="note bad">對你很反感</span></span>' : `<span class="hearts">${'♥'.repeat(hearts)}<i>${'♥'.repeat(5 - hearts)}</i></span>`;
   return `<div class="who"><img src="${portraitURL(e)}" alt=""><div><div class="nm">${esc(eName(e))}</div><div class="rl">${esc(rl)}${aff}</div></div></div>`;
 }
+/* ---------- 互動卡的左半邊（act.js headRender）：頭像、名字、職位與所屬、好感、在做什麼 ---------- */
+const BUY_W = { herb: '藥材', potion: '成藥', ore: '礦料', eq: '兵甲', beast: '皮毛', tag: '軍牌', relic: '骨物', crop: '作物' };
+const SHOP_W = { market: '雜貨', apoth: '藥', smith: '兵器', leather: '皮貨', inn: '酒菜' };
+// 買賣鈕的小字：賣什麼・收什麼
+function shopNote(sh) {
+  const S0 = SHOPS[sh], B = SHL_DATA.BUILDINGS[sh], w = B && SHOP_W[B.type];
+  if (S0.fence) return '收贓物・不問來路';
+  const b = Array.isArray(S0.buys) ? S0.buys.map(k => BUY_W[k]).filter(Boolean) : [], only = (S0.only || []).slice(0, 2).map(id => ITEMS[id] && ITEMS[id].n).filter(Boolean);
+  const r = S0.buys === 'all' ? '什麼都收' : b.length ? '收' + b.join('、') : only.length ? '收' + only.join('、') : '只賣不收';
+  return w ? w + '・' + r : r;
+}
+function affilOf(e) {
+  const d = DEF[e.def], B = d.shop && SHL_DATA.BUILDINGS[d.shop], s = typeof tySeat === 'function' && tySeat(e.def), f = (B && B.faction) || (s && s.faction);
+  const a = f && SHL_DATA.FACTIONS[f] ? SHL_DATA.FACTIONS[f].name : GUILD_OF[e.def] ? GUILD[GUILD_OF[e.def]].n : B ? B.name : SHOPS[d.shop] ? SHOPS[d.shop].n : '';
+  return a && !String(d.role || '').includes(a) ? a : '';
+}
+// 好感：五顆心（每 20 一顆）＋等級名與數字；這張卡開著以來變了多少（+1／−1）
+let AFF0 = null;
+function favorRow(e) {
+  if (e.k === 'mon') return '';
+  const a = Math.round(e.aff || 0), now = performance.now(), n = clamp(Math.floor(a / 20), 0, 5);
+  if (!AFF0 || AFF0.e !== e || now - AFF0.t > 60000) AFF0 = { e, v: a }; AFF0.t = now;
+  const named = typeof tyNamed === 'function' && tyNamed(e), lo = TY_TIER.find(([, v]) => a >= v);
+  const word = named ? tyMood(e.def) : e.k === 'ani' ? (a >= 20 ? '跟你親近' : '還不熟') : a <= -20 ? '反感' : a < 0 ? '冷淡' : TY_STR.tier[lo ? lo[0] : 'none'], d = a - AFF0.v;
+  return `<div class="fv"${named ? ` data-tip="tief:${e.def}"` : ''}><span class="hearts">${'♥'.repeat(n)}<i>${'♥'.repeat(5 - n)}</i></span>${a < 0 ? `<span class="bad">${a}</span>` : `<span>${a}</span>`}${d ? `<b class="${d > 0 ? 'up' : 'dn'}">${d > 0 ? '+' : '−'}${Math.abs(d)}</b>` : ''}</div>`
+    + `<div class="fv2">${esc(word.split('・')[0])}${word.includes('・') ? '<br>' + esc(word.split('・').slice(1).join('・')) : ''}</div>`;
+}
+function talkCardWho(e) {
+  const tp = e.k === 'npc' && typeof temperOf === 'function' ? temperOf(e) : '', af = e.k === 'npc' ? affilOf(e) : '';
+  let doing = ''; try { doing = doingOf(e); } catch (x) { /* 臨時加的人（行會差事、事件）沒有作息表：不寫在做什麼 */ }
+  const st = [doing, tp && (SHL_DATA.FOLK.TEMPER[tp] || tp)].filter(Boolean).join('・');
+  return `<div class="tc-who"><div class="pf"><img src="${portraitURL(e)}" alt=""></div><div class="nm">${esc(eName(e))}</div>`
+    + `<div class="rl">${esc(e.k === 'ani' ? '' : eRole(e))}${af ? `<b>${esc(af)}</b>` : ''}</div>${favorRow(e)}${st ? `<div class="st">${esc(st)}</div>` : ''}</div>`;
+}
 // 開口第一句：固定角色抽舊版 greet、路人照 talkLine，再照灰窯鎮的好感換招呼或加稱呼（favor.js）；被通緝或名聲太差時照 talkLine
 function greetLine(e) {
   const L = e.k === 'npc' && !DEF[e.def].pid && SHL_LORE.NPC[e.def];   // 換了人就不說前任的話
@@ -61,7 +95,7 @@ function talkOpts(e, sub, atk) {
     else if (asleep) add('wake', '叫醒');
     else {
       add('talk', '交談');
-      if (d.shop) { const sh = d.shop, open = isOpen(sh); add('trade', SHOPS[sh].fence ? '買賣（收贓物）' : '買賣', open ? '營業中' : `<span class="shut">${closedTag(sh)}</span>`); }
+      if (d.shop) { const sh = d.shop, no = canTrade(e); o.push({ act: 'trade', label: SHOPS[sh].fence ? '買賣（收贓物）' : '買賣', extra: no ? `<span class="shut">${isOpen(sh) ? no : closedTag(sh)}</span>` : shopNote(sh), dis: !!no }); }   // 做不了：灰掉寫原因
       if (d.shop === 'hy_apoth') add('diag', '看診', sickDiagNote());   // sick.js
       if (d.shop === 'heitan_0') add('wash', '洗貨', `洗掉記號・貨值三成・${WASH.days} 天後取`, 'crime');   // black.js
       if (d.road === 'trader') add('toll', '要買路錢', escortOf(e) && guardUp(escortOf(e)) ? '護衛在旁・會動手' : `劫道・成功率 ${Math.round(threatP() * 100)}%`, 'crime');

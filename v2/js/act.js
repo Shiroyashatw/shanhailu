@@ -5,27 +5,65 @@
 document.head.insertAdjacentHTML('beforeend', `<style>
 #onmap { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
 #onmap > * { position: absolute; left: 0; top: 0; }
-.hm { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.hm.below { flex-direction: column-reverse; }
-.hm .row { display: flex; gap: 4px; pointer-events: auto; }
-.hb { position: relative; height: 34px; padding: 0 9px 0 6px; display: flex; align-items: center; gap: 4px; background: rgba(23, 37, 46, .96); border: 2px solid #070b0e; box-shadow: inset 0 0 0 1px var(--line), 2px 2px 0 rgba(0, 0, 0, .4); font: 700 14px/1 var(--f-story); white-space: nowrap; }
-.hb img { width: 20px; height: 20px; image-rendering: pixelated; }
-.hb kbd { position: absolute; left: -4px; top: -8px; min-width: 15px; padding: 0 2px; font: 700 10px/14px var(--f-ui); text-align: center; color: var(--ink); background: var(--muted); }
-.hb:hover:not(:disabled), .hb.on { box-shadow: inset 0 0 0 1px var(--accent), 2px 2px 0 rgba(0, 0, 0, .4); }
+/* 互動卡：畫面下方中央、技能列上面；左邊是人（頭像、名字、職位、好感、在做什麼），右邊是他說的話與動作格子，危險的動作另一排 */
+.tc { width: 640px; display: grid; grid-template-columns: 152px 1fr; pointer-events: auto; background: linear-gradient(180deg, rgba(29, 45, 55, .97), rgba(18, 28, 35, .97)); border: 2px solid #070b0e; box-shadow: inset 0 2px 0 #9a7432, inset 0 0 0 1px #4a6774, inset 0 0 0 3px #0e171d, 4px 4px 0 rgba(0, 0, 0, .45); }
+.tc-who { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 12px 10px 10px; text-align: center; background: rgba(8, 13, 17, .45); box-shadow: inset -1px 0 0 #2b414c; }
+.tc-who .pf { width: 70px; height: 70px; margin-bottom: 4px; padding: 3px; background: #0b1216; box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 2px #070b0e; }
+.tc-who .pf img { width: 64px; height: 64px; display: block; image-rendering: pixelated; }
+.tc-who .nm { font: 700 21px/1.2 var(--f-story); color: var(--paper); letter-spacing: .04em; }
+.tc-who .rl { font: 12px/1.45 var(--f-ui); color: var(--muted); }
+.tc-who .rl b { display: block; font-weight: 500; color: #c9b98f; }
+.tc-who .fv { display: flex; align-items: center; gap: 5px; margin-top: 4px; font: 12px/1.3 var(--f-ui); color: var(--paper); }
+.tc-who .fv .hearts { font-size: 12px; letter-spacing: 1px; color: #f06a78; } .tc-who .fv .hearts i { font-style: normal; color: #3a4a52; }
+.tc-who .fv .bad { color: var(--danger); }
+.tc-who .fv b { padding: 0 4px; font: 700 11px/16px var(--f-ui); color: #0d141a; background: var(--good); animation: fvd 1.2s ease-out; } .tc-who .fv b.dn { background: var(--danger); }
+@keyframes fvd { from { transform: translateY(-6px); opacity: 0; } 30% { transform: none; opacity: 1; } }
+.tc-who .fv2 { font: 11.5px/1.3 var(--f-ui); color: var(--muted); }
+.tc-who .st { margin-top: 4px; padding-top: 6px; width: 100%; border-top: 1px dashed #2f4651; font: 12px/1.45 var(--f-ui); color: #b9c9c4; }
+.tc-main { display: grid; align-content: start; gap: 7px; padding: 10px 14px 6px; min-width: 0; }
+.tc .bub { position: static; width: auto; max-width: none; padding: 2px 2px 8px; font: 17px/1.55 var(--f-story); color: var(--paper); background: none; box-shadow: none; border-bottom: 1px solid #2b414c; border-radius: 0; }
+.tc .bub::after { display: none; }
+.tc .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.tc .row:empty { display: none; }
+.tc.c4 .row.g { grid-template-columns: repeat(4, 1fr); } .tc.c4 .row.g .hb img { width: 20px; height: 20px; }
+.tc.sub .row.g { display: none; }
+.tc .row.sub { padding: 8px; background: rgba(8, 13, 17, .5); box-shadow: inset 0 0 0 1px #3a5561; }
+.tc .row.sub.red { box-shadow: inset 0 0 0 1px #7a3a36; background: rgba(40, 14, 14, .45); }
+.tc .cap { grid-column: 1 / -1; font: 700 11.5px/1 var(--f-ui); letter-spacing: .12em; color: var(--muted); }
+.tc .row.sub.red .cap, .tc .dz .cap { color: #e0897e; }
+.tc .dz { display: flex; align-items: center; gap: 6px; padding-top: 7px; border-top: 1px solid #3a2a2c; }
+.tc .dz .cap { flex: none; width: auto; margin-right: 4px; }
+.hb { position: relative; display: flex; align-items: center; gap: 8px; min-width: 0; height: 42px; padding: 0 8px 0 7px; text-align: left; background: #1a2a33; border: 2px solid #070b0e; box-shadow: inset 0 0 0 1px #33505c, 2px 2px 0 rgba(0, 0, 0, .4); transition: background .08s; }
+.hb img { flex: none; width: 24px; height: 24px; image-rendering: pixelated; }
+.hb span { display: grid; min-width: 0; }
+.hb span b { font: 700 15px/1.25 var(--f-story); color: var(--paper); white-space: nowrap; }
+.hb small { font: 11px/1.35 var(--f-ui); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hb kbd { position: absolute; left: -5px; top: -7px; min-width: 16px; padding: 0 3px; font: 700 10.5px/15px var(--f-ui); text-align: center; color: var(--ink); background: #8fa5a0; box-shadow: 1px 1px 0 #070b0e; }
+.hb:hover:not(:disabled), .hb.on { background: #243844; box-shadow: inset 0 0 0 1px var(--accent), 2px 2px 0 rgba(0, 0, 0, .4); }
 .hb:hover:not(:disabled) kbd, .hb.on kbd { background: var(--accent); }
+.hb:active:not(:disabled) { transform: translate(1px, 1px); }
 .hb.on { background: #3a2547; }
-.hb.crime { color: var(--crime); } .hb.danger { color: #ffb3a8; } .hb:disabled { opacity: .45; cursor: not-allowed; }
-.hm .tl { position: absolute; bottom: 100%; margin-bottom: 4px; padding: 2px 8px; font: 12.5px/1.5 var(--f-ui); color: var(--paper); background: rgba(9, 14, 18, .92); box-shadow: 0 0 0 1px var(--accent); white-space: nowrap; }
-.hm .tl:empty { display: none; }
-.hm.below .tl { bottom: auto; top: 100%; margin: 4px 0 0; }
-.om { display: grid; gap: 3px; width: max-content; min-width: 150px; max-width: 250px; padding: 6px; pointer-events: auto; background: rgba(23, 37, 46, .96); border: 2px solid #070b0e; box-shadow: inset 0 0 0 1px var(--line), 3px 3px 0 rgba(0, 0, 0, .4); }
-.om h3 { margin: 0; font: 700 14px/1.3 var(--f-story); color: var(--accent); }
-.om p { margin: 0 0 2px; font: 12px/1.45 var(--f-ui); color: var(--muted); white-space: pre-line; }
-.om .opt { min-height: 30px; padding: 3px 8px; gap: 7px; font-size: 14px; }
+.hb.crime span b { color: var(--crime); } .hb.danger span b { color: #ffb3a8; }
+.tc .dz .hb, .tc .row.sub.red .hb { background: #2a1a1c; box-shadow: inset 0 0 0 1px #6a3430, 2px 2px 0 rgba(0, 0, 0, .4); }
+.tc .dz .hb span b, .tc .row.sub.red .hb span b { color: #ff9a8c; }
+.tc .dz .hb:hover:not(:disabled), .tc .row.sub.red .hb:hover:not(:disabled), .tc .dz .hb.on { background: #3e1f1f; box-shadow: inset 0 0 0 1px var(--danger), 2px 2px 0 rgba(0, 0, 0, .4); }
+.tc .dz .hb { height: 38px; } .tc .dz .hb small { display: none; } .tc .dz .hb.on small, .tc .dz .hb:hover small { display: block; }
+.hb:disabled { cursor: not-allowed; background: #151f25; } .hb:disabled img { opacity: .35; filter: grayscale(1); } .hb:disabled span b { color: #6d7d80; } .hb:disabled small { color: #b08a6a; } .hb:disabled kbd { background: #4a5558; }
+.tc .tl { min-height: 17px; font: 11.5px/1.5 var(--f-ui); color: #7f948f; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tc .tl:empty::before { content: attr(data-k); }
+.om { display: grid; gap: 4px; width: max-content; min-width: 180px; max-width: 270px; padding: 9px 9px 8px; pointer-events: auto; background: linear-gradient(180deg, rgba(29, 45, 55, .97), rgba(18, 28, 35, .97)); border: 2px solid #070b0e; box-shadow: inset 0 0 0 1px #4a6774, 3px 3px 0 rgba(0, 0, 0, .45); }
+.om h3 { margin: 0 0 2px; padding-bottom: 5px; font: 700 16px/1.3 var(--f-story); color: var(--accent); border-bottom: 1px solid #2b414c; }
+.om p { margin: 0 0 3px; font: 12px/1.5 var(--f-ui); color: var(--muted); white-space: pre-line; }
+.om .opt { min-height: 32px; padding: 3px 9px; gap: 8px; font-size: 14px; }
 .om .opt kbd { width: 16px; height: 16px; font-size: 10px; }
-.bub { width: max-content; max-width: 260px; padding: 4px 10px; font: 14px/1.5 var(--f-story); color: var(--paper); background: rgba(9, 14, 18, .92); box-shadow: 0 0 0 1px var(--line); white-space: pre-line; }
+.bub { width: max-content; max-width: 260px; padding: 5px 12px 6px; font: 15px/1.5 var(--f-story); color: var(--paper); background: rgba(12, 19, 24, .94); border-radius: 9px; box-shadow: 0 0 0 1px #4a6774, 2px 3px 0 rgba(0, 0, 0, .35); white-space: pre-line; text-shadow: 0 1px 0 #000; }
+.bub::after { content: ''; position: absolute; left: var(--tx, 50%); bottom: -7px; margin-left: -7px; border: 7px solid transparent; border-bottom: 0; border-top-color: rgba(12, 19, 24, .94); }
+.bub.dn::after { bottom: auto; top: -7px; border: 7px solid transparent; border-top: 0; border-bottom-color: rgba(12, 19, 24, .94); }
 .bub.npc { color: var(--npc); }
-@media (prefers-reduced-motion: reduce) { .hb { transition: none; } }
+.bub.chat { max-width: 220px; font-size: 14px; color: #e6dcc4; background: rgba(12, 19, 24, .86); animation: bubIn .18s ease-out; }
+.bub.chat::after { border-top-color: rgba(12, 19, 24, .86); } .bub.chat.dn::after { border-top-color: transparent; border-bottom-color: rgba(12, 19, 24, .86); }
+@keyframes bubIn { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .hb { transition: none; } .bub.chat, .tc-who .fv b { animation: none; } }
 </style>`);
 const onmap = document.createElement('div'); onmap.id = 'onmap'; app.insertBefore(onmap, modal);
 const hmEl = document.createElement('div'); onmap.appendChild(hmEl);
@@ -57,7 +95,7 @@ const untag = (s) => String(s || '').replace(/<[^>]+>/g, '');
 function headOpen(def) {
   def.px = P.x; def.py = P.y; def.sub = def.sub || 0; HEAD = def; PICKDIR = 0; stopHold(); tipEl.style.display = 'none'; headRender();
 }
-function headClose() { HEAD = null; hmEl.innerHTML = ''; hmEl.className = ''; }
+function headClose() { HEAD = null; hmEl.innerHTML = ''; hmEl.className = ''; $('log').style.width = ''; }
 function headRows() { return HEAD.kind === 'obj' ? [HEAD.opts] : HEAD.rows(); }
 function headRender() {
   if (!HEAD) return headClose();
@@ -67,14 +105,29 @@ function headRender() {
       + HEAD.opts.map((o, i) => `<button class="opt${o.cls ? ' ' + o.cls : ''}" type="button" data-act="c" data-arg="${i}"${o.dis ? ' disabled' : ''}><kbd>${i + 1}</kbd><span>${esc(o.label)}</span></button>`).join('');
     return;
   }
-  const rows = headRows(), last = rows.length - 1;
-  hmEl.className = 'hm';
-  hmEl.innerHTML = `${HEAD.line ? `<div class="bub npc">${esc(HEAD.line)}</div>` : ''}<div class="tl"></div>`
-    + rows.slice().reverse().map((r, ri) => `<div class="row">${r.map((o, i) => {
-      const [ic, w] = HB[o.act] || ['ui_talk', o.label], on = (o.act === 'crime' && HEAD.sub) || (o.act === 'attack' && HEAD.atk && last - ri === last);
-      const tip = untag(o.label) + (o.extra ? '・' + untag(o.extra) : '');
-      return `<button class="hb ${o.cls || ''}${on ? ' on' : ''}" type="button" data-act="${o.act}"${o.arg !== undefined ? ` data-arg="${o.arg}"` : ''} data-tip="${esc(tip)}"${o.dis ? ' disabled' : ''}>${last - ri === last && i < 9 ? `<kbd>${i + 1}</kbd>` : ''}<img src="${icoURL(ic)}" alt="">${o.label.length <= 2 ? o.label : w}</button>`;
-    }).join('')}</div>`).join('');
+  const e = HEAD.e, rows = headRows(), act = headActive(rows), sub = rows.length > 1, red = HEAD.sub === 1 || HEAD.sub === 2;
+  const btn = (o) => hbHTML(o, act.indexOf(o), e), main = rows[0].filter(o => !isDanger(o)), dz = rows[0].filter(isDanger);
+  hmEl.className = 'tc' + (sub ? ' sub' : '') + (main.length > 9 ? ' c4' : '');
+  hmEl.innerHTML = talkCardWho(e) + `<div class="tc-main"><div class="bub npc">${esc(HEAD.line || '……')}</div>`
+    + `<div class="row g">${main.map(btn).join('')}</div>`
+    + (dz.length ? `<div class="dz"><span class="cap">動手</span>${dz.map(btn).join('')}</div>` : '')
+    + rows.slice(1).map(r => `<div class="row sub${red ? ' red' : ''}"><span class="cap">${HEAD.sub === 3 ? '人情' : red ? '下手——被人看見就是犯罪' : '再選一樣'}</span>${r.map(btn).join('')}</div>`).join('')
+    + `<div class="tl" data-k="1–${Math.min(9, act.length)} 選・Esc ${sub ? '收回' : '離開'}・走開就結束"></div></div>`;
+}
+// 動手的事（下手、動武、劫道…）跟一般的分開，放最後一排、紅色
+const DANGER_ACTS = ['crime', 'attack', 'toll', 'kill', 'knock'];
+const isDanger = (o) => DANGER_ACTS.includes(o.act) || /danger/.test(o.cls || '');
+// 數字鍵對到哪幾顆：物件是選單；人是展開的那一排（下手、人情…），沒展開就是一般的在前、動手的在後
+function headActive(r) { r = r || headRows(); return HEAD.kind === 'obj' || r.length > 1 ? r[r.length - 1] : r[0].filter(o => !isDanger(o)).concat(r[0].filter(isDanger)); }
+// 沒寫說明的動作補一句
+const HB_DESC = { talk: () => '閒聊幾句', gift: (e) => `現在好感 ${Math.round(e.aff || 0)}`, pet: (e) => `現在好感 ${Math.round(e.aff || 0)}`, back: () => '收起這一排', wake: () => '他睡得正熟' };
+function hbHTML(o, i, e) {
+  const [ic, w] = HB[o.act] || ['ui_talk', o.label], lb = untag(o.label), name = lb.length <= 2 ? lb : untag(w);
+  let ds = untag(o.extra) || (HB_DESC[o.act] ? HB_DESC[o.act](e) : '');
+  if (!lb.includes(name) || /？/.test(lb)) ds = lb + (ds ? '・' + ds : '');   // 「住一晚」補在說明前面；「打聽傳聞」已經有「傳聞」就不重複
+  const on = (o.act === 'crime' && (HEAD.sub === 1 || HEAD.sub === 2)) || (o.act === 'ties' && HEAD.sub === 3) || (o.act === 'attack' && HEAD.atk);
+  return `<button class="hb ${o.cls || ''}${on ? ' on' : ''}" type="button" data-act="${o.act}"${o.arg !== undefined ? ` data-arg="${o.arg}"` : ''} data-tip="${esc(ds.startsWith(lb) ? ds : lb + (ds ? '・' + ds : ''))}"${o.dis ? ' disabled' : ''}>`
+    + `${i >= 0 && i < 9 ? `<kbd>${i + 1}</kbd>` : ''}<img src="${icoURL(ic)}" alt=""><span><b>${esc(name)}</b>${ds ? `<small>${esc(ds)}</small>` : ''}</span></button>`;
 }
 // 按下一顆：照原本面板的 on 處理；之後人走開或不能再互動就收起來
 function headDo(act, arg) {
@@ -84,11 +137,11 @@ function headDo(act, arg) {
   if (HEAD === h0) { if (!validEnt(h0.e)) headClose(); else headRender(); }
 }
 hmEl.addEventListener('click', (ev) => { const b = ev.target.closest('[data-act]'); if (!b || b.disabled) return; b.blur(); headDo(b.dataset.act, b.dataset.arg); });
-hmEl.addEventListener('mouseover', (ev) => { const b = ev.target.closest('.hb'), tl = hmEl.querySelector('.tl'); if (tl) tl.textContent = b ? b.dataset.tip : ''; });
+hmEl.addEventListener('mouseover', (ev) => { const b = ev.target.closest('.hb'), tl = hmEl.querySelector('.tl'); if (tl) tl.textContent = b ? b.dataset.tip : ''; });   // 卡最下一行：滑過的那顆的完整說明
 hmEl.addEventListener('mouseleave', () => { const tl = hmEl.querySelector('.tl'); if (tl) tl.textContent = ''; });
-// 數字鍵：人是最外面那一排（展開「下手」時是第二排），物件是選單的第幾項
+// 數字鍵：照 headActive 的順序（卡上 kbd 的數字），物件是選單的第幾項
 function headKey(n) {
-  const r = headRows(), row = r[r.length - 1], o = row[n]; if (!o || o.dis) return;
+  const o = headActive()[n]; if (!o || o.dis) return;
   headDo(HEAD.kind === 'obj' ? 'c' : o.act, HEAD.kind === 'obj' ? n : o.arg);
 }
 function headEsc() { if (HEAD.sub) { HEAD.sub = 0; HEAD.atk = 0; headRender(); } else headClose(); }
@@ -109,12 +162,12 @@ UI.lockPrompt = (kind, k, L) => {
 };
 
 /* ---------- 泡泡 ---------- */
-// at：人（跟著走）或 [x, y] 格子。info：看資訊的，人一走開就收
+// at：人（跟著走）或 [x, y] 格子。info：看資訊的，人一走開就收。chat：路人閒聊（chatter.js）——別的話一冒出來，閒聊的泡泡全收掉讓路
 function say(at, text, o) {
   o = o || {}; if (!text) return;
-  for (const s of SAYS.slice()) if (s.at === at || (s.at.length && at.length && s.at[0] === at[0] && s.at[1] === at[1])) sayDrop(s);
-  const el = document.createElement('div'); el.className = 'bub' + (at.k ? ' npc' : ''); el.textContent = text; onmap.appendChild(el);
-  SAYS.push({ at, el, info: o.info, px: P.x, py: P.y, until: performance.now() + (o.ms || 2600 + text.length * (o.info ? 140 : 80)) });
+  for (const s of SAYS.slice()) if (s.at === at || (s.at.length && at.length && s.at[0] === at[0] && s.at[1] === at[1]) || (s.chat && !o.chat)) sayDrop(s);
+  const el = document.createElement('div'); el.className = 'bub' + (o.chat ? ' chat' : at.k ? ' npc' : ''); el.textContent = text; onmap.appendChild(el);
+  SAYS.push({ at, el, info: o.info, chat: o.chat, px: P.x, py: P.y, until: performance.now() + (o.ms || 2600 + text.length * (o.info ? 140 : 80)) });
 }
 function sayDrop(s) { s.el.remove(); SAYS.splice(SAYS.indexOf(s), 1); }
 
@@ -144,7 +197,8 @@ const GLYPH = {
   eye: [['..###..', '.##o##.', '##ooo##', '.##o##.', '..###..'], '#e8e0c8'],
   warn: [['.##.', '.##.', '.##.', '.##.', '....', '.##.'], '#ff4a3a'],
   sus: [['.###.', '#...#', '...#.', '..#..', '.....', '..#..'], '#f2c94d'],
-  none: [['#.#.#'], '#a9b3b8']
+  none: [['#.#.#'], '#a9b3b8'],
+  talk: [['#######', '.#####.', '..###..', '...#...'], '#f2b441']   // 正在跟他說話（互動卡開著）
 };
 function markOn(e, c, ms) { e._mk = { c, until: performance.now() + (ms || 2600) }; }
 function glyph(rows, col, x, y) {
@@ -164,6 +218,7 @@ function actMarks(e, sx, dy, now) {
   if ((e._rep > S.t) || (DEF[e.def].guard && (e._call || e._law))) g = 'warn';
   else if (e._mk && e._mk.until > now) g = e._mk.c;
   else if (EYES && EYES.includes(e)) g = 'eye';
+  else if (HEAD && HEAD.e === e) g = 'talk';
   if (!g) return; const [rows, col] = GLYPH[g];
   glyph(rows, g === 'warn' && ((now / 260) | 0) % 2 ? '#ffd2c4' : col, sx + 8 - (rows[0].length >> 1), dy - rows.length - 3);
 }
@@ -183,21 +238,24 @@ function actPost(now) {
     if (HEAD.kind === 'obj') {   // 物件旁邊：右邊，玩家站右邊或放不下就左邊
       const right = !(P.x > at[0]) && sx + ts + 6 + w < W - 8;
       hmEl.style.transform = `translate(${Math.round(fit(right ? sx + ts + 6 : sx - w - 6, w, W))}px,${Math.round(fit(sy + ts / 2 - h / 2, h, H))}px)`;
-    } else {   // 人頭上；玩家站在他上面就放到腳下（按鈕那一排貼著人）；頭上放不下（畫面最上緣）就放他旁邊，避開玩家那一側
-      const up = sy - ts * .3 - h, below = P.y < at.y || up < 8, side = up < 8 && P.y >= at.y;
-      hmEl.classList.toggle('below', below);
-      const right = P.x <= at.x ? sx + ts + 4 + w < W - 8 : sx - w - 4 < 8;
-      hmEl.style.transform = side ? `translate(${Math.round(fit(right ? sx + ts + 4 : sx - w - 4, w, W))}px,${Math.round(fit(sy + ts / 2 - h / 2, h, H))}px)`
-        : `translate(${Math.round(fit(sx + ts / 2 - w / 2, w, W))}px,${Math.round(below ? Math.min(sy + ts + 2, H - h - 8) : up)}px)`;
+    } else {   // 互動卡：畫面下方中央、技能列上面（不蓋住地圖中央的人）
+      const sk = $('skills'), top = sk && sk.offsetHeight ? sk.offsetTop : H - 60, bar = $('bar'), x = Math.max(8, Math.min((W - w) / 2, (bar ? bar.offsetLeft : W) - w - 10));
+      const [, ey, ets] = placeAt(at, now), [, py, pts] = placeAt(P, now), low = Math.max(ey + ets, py + pts) + 8 > top - h - 10;   // 人站得太低會被卡蓋住：卡改放畫面上方
+      hmEl.style.transform = `translate(${Math.round(x)}px,${Math.round(low ? 12 : Math.max(8, top - h - 10))}px)`;
+      $('log').style.width = Math.round(Math.max(220, x - 22)) + 'px';   // 訊息列讓出卡的位置（headClose 還原）
     }
   }
   const placed = SAY_RECTS = [];   // 相鄰兩人的泡泡會疊在一起：撞到先放的就往上墊高（render.js 的飄字也拿這份去避開）
   for (const s of SAYS.slice()) {
     if (now > s.until || (s.info && (s.px !== P.x || s.py !== P.y)) || (s.at.k && s.at.dead)) { sayDrop(s); continue; }
-    const [sx, sy, ts] = placeAt(s.at, now), w = s.el.offsetWidth, h = s.el.offsetHeight, x = Math.round(fit(sx + ts / 2 - w / 2, w, W));
-    let y = sy - ts * .35 - h - 4; if (y < 8) y = sy + ts + 4;
+    const [sx, sy, ts] = placeAt(s.at, now), w = s.el.offsetWidth, h = s.el.offsetHeight, hit = (x, y) => placed.find(r => x < r[0] + r[2] && r[0] < x + w && y < r[1] + r[3] && r[1] < y + h);
+    let x = Math.round(fit(sx + ts / 2 - w / 2, w, W)), y = sy - ts * .35 - h - 6; if (y < 8) y = sy + ts + 6;
+    const r0 = hit(x, y);   // 撞到先放的：先往說話的人那一側挪開（看得出是誰說的），挪不開才往上墊高
+    if (r0) { const nx = Math.round(sx + ts / 2 >= r0[0] + r0[2] / 2 ? r0[0] + r0[2] + 4 : r0[0] - w - 4); if (nx >= 8 && nx + w <= W - 8 && !hit(nx, y)) x = nx; }
     for (const r of placed) if (x < r[0] + r[2] && r[0] < x + w && y < r[1] + r[3] && r[1] < y + h) y = r[1] - h - 2;
+    if (s.chat) { const [px, py, pt] = placeAt(P, now); if (x < px + pt && px < x + w && y < py + pt && py < y + h) { sayDrop(s); continue; } }   // 路人的話不蓋住玩家
     placed.push([x, y, w, h]);
+    s.el.classList.toggle('dn', y > sy); s.el.style.setProperty('--tx', Math.round(clamp(sx + ts / 2 - x, 12, w - 12)) + 'px');   // 小尾巴指向說話的人
     s.el.style.transform = `translate(${x}px,${Math.round(y)}px)`;
   }
   if (ACT) {   // 跑條：人物頭上的圓圈（放不下就放腳下）

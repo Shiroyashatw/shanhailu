@@ -36,7 +36,7 @@ const path = require('path');
     ok(msg.includes('打烊') && msg.includes('07:00') && P.gold === g && S.shops.hy_market.length === n0, '打烊還能買');
     go(market); interactPanel(market); out.closedOpt = hmEl.querySelector('[data-act="trade"]').dataset.tip;   // 頭上按鈕（act.js）：說明在滑鼠提示
     ok(out.closedOpt.includes('打烊・07:00 開門'), '互動面板沒寫開門時間');
-    hmEl.querySelector('[data-act="trade"]').click(); ok(!PANEL && HEAD && hmEl.querySelector('.bub').textContent.includes('07:00 開門'), '打烊時還開了交易面板');
+    const tb = hmEl.querySelector('[data-act="trade"]'); tb.click(); ok(tb.disabled && !PANEL && HEAD && tb.textContent.includes('07:00 開門'), '打烊時還開了交易面板');   // 互動卡（V2-RC）：打烊時買賣灰掉，小字寫幾點開門
     headClose();
     // 買光之後隔天清晨補回來
     at(10); const li = S.shops.hy_leather.findIndex(s => s.id === 'salt'), pij = who('np_pijiang');
