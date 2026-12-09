@@ -18,7 +18,7 @@ const MIL_OPS = {
   night: ['守夜', '夜裡（19:00 到 02:00 之間開始）站上指定的望樓，守四個時辰。有時候會有人摸上來。'],
   convoy: ['押軍需', '一輛騾車從轅門出發，送到渡陰關關倉後巷的門口。你走在它旁邊它才走；路上可能被劫。'],
   tag: ['收屍還牌', '有個弟兄倒在外頭沒回來。到標出的地方（小地圖上的紅點）找到他，取下軍牌帶回來交。'],
-  clear: ['清窟', '下古窯，把一層的東西清乾淨，回來交差。伍長以上才派。']
+  clear: ['清窟', '到亂葬古窯或沉淵祭窟（接令時指定）清一層：打掉一群怪，回來交差。兵卒以上才派。']
 };
 const MIL_BLANK = () => ({ rank: -1, svc: 0, since: 0, termStart: 0, terms: 0, tn: 0, due: 0, missed: 0, awol: null, payNext: 0, owed: 0, fine: 0,
   leave: { used: 0, from: 0, to: 0 }, gear: {}, ban: 0, md: null, roll: {}, turned: {}, circ: 0, orders: 0, top: 0, tide3: 0, ord: null, patrolled: 0, line: null, lineFor: 0, meal: '',
@@ -286,13 +286,14 @@ function milStepped() {
 { const w0 = waitTurn; waitTurn = function () { w0(); milStepped(); }; }
 
 /* ---------- 軍令 ---------- */
-const ordWhy = (op) => { const X = milS(); return X.rank < 0 ? '先到渡陰關募兵處找韓百夫長報名' : X.ban ? '逃兵不派軍令' : X.ord ? '手上還有一件軍令' : op === 'clear' && X.rank < 2 ? '伍長以上才派' : X.awol !== null ? '擅離中' : ''; };
+const ordWhy = (op) => { const X = milS(); return X.rank < 0 ? '先到渡陰關募兵處找韓百夫長報名' : X.ban ? '逃兵不派軍令' : X.ord ? '手上還有一件軍令' : op === 'clear' && X.rank < 1 ? '兵卒以上才派' : X.awol !== null ? '擅離中' : ''; };
 function ordTake(op) {
   const X = milS(), w = ordWhy(op); if (w) return log(w + '。', 'bad');
   const o = X.ord = { op, day: mDay() };
   if (op === 'patrol') o.flags = [0, 0, 0];
   if (op === 'night') { o.post = ri(0, CAMP_TOWERS.length - 1); o.seg = 0; o.amb = rnd() < MIL.NIGHT.p ? ri(1, 3) : 0; }
   if (op === 'tag') o.at = ri(0, FALLEN_PTS.length - 1);
+  if (op === 'clear') o.to = pick(MIL_CLEAR);   // 舊版 TARGETS.clear：古窯或祭窟擲一個
   if (op === 'convoy') { o.wp = 0; o.rob = rnd() < MIL.ROB_P * (X.patrolled === day() ? MIL.PATROL_RISK : 1); cartSpawn(); }
   log(`接下軍令：${MIL_OPS[op][0]}。${ordNote(o)}`, 'good'); milMapSync(); UI.refresh();
 }
@@ -301,7 +302,7 @@ function ordNote(o) {
   if (o.op === 'night') return `守${['西北', '東北', '西南', '東南'][o.post]}望樓（站上哨兵旁邊那一格）。${o.seg ? `守了 ${o.seg}／${MIL.NIGHT.hours} 個時辰。` : ''}`;
   if (o.op === 'tag') { const [x, y] = FALLEN_PTS[o.at]; return o.got ? '軍牌拿到了，回軍令牌交。' : `他倒在${regionName(x, y).replace(/^官道西段・/, '')}一帶（${y > 40 ? '官道以南' : '官道以北'}）。`; }
   if (o.op === 'convoy') return '騾車在轅門內等你。';
-  if (o.op === 'clear') return o.ok ? '清乾淨了，回軍令牌交差。' : '下古窯清一層。';
+  if (o.op === 'clear') { const n = CLEAR_N[o.to] || '地城'; return o.ok ? `${n}清了一層，回營交差。` : `到${n}清一層（打掉一群）。`; }
   return '';
 }
 const ordReady = (o) => !!o && (o.op === 'patrol' ? o.flags.every(Boolean) : o.op === 'night' ? !!o.done : o.op === 'tag' ? countItem('mil_tag') > 0 : o.op === 'clear' ? !!o.ok : false);
@@ -365,10 +366,11 @@ function nightAmbush(o) {
   UI.stopAuto(); edgeFlash('rgba(200,40,30,.5)');
   log('木柵那頭一陣窸窣——兩條黑影翻了進來，摸著黑朝望樓過來！', 'bad');
 }
-// 清窟：古窯裡一層的怪清光（伍長起）
+// 清窟（兵卒起）：在指定的地城裡打掉一群（同一群的怪都倒了）就算清了一層（舊版 mil.js after：地城打掉一群）；舊存檔沒有 to，哪個地城都算
+const MIL_CLEAR = ['guyao', 'jiku'], CLEAR_N = { guyao: '亂葬古窯', jiku: '沉淵祭窟' };
 KILL_HOOKS.push((e) => {
-  const o = S.mil && S.mil.ord; if (!o || o.op !== 'clear' || o.ok || !e.dun) return;
-  if (!S.ents.some(x => x !== e && x.k === 'mon' && x.dun && !x.dead)) { o.ok = 1; log('這一層清乾淨了。回破曉營的軍令牌交差。', 'good'); }
+  const o = S.mil && S.mil.ord; if (!o || o.op !== 'clear' || o.ok || !e.dun || (o.to && !mapId().startsWith(o.to))) return;
+  if (!S.ents.some(x => x !== e && x.k === 'mon' && x.dun && x.grp === e.grp && !x.dead)) { o.ok = 1; log(`${CLEAR_N[o.to] || '這裡'}清了一層，回營交差。`, 'good'); }
 });
 
 /* ---------- 押軍需：騾車（人物）跟著你走，從轅門到渡陰關關倉後巷 ---------- */

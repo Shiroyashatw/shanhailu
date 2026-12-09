@@ -120,6 +120,26 @@ const path = require('path');
     return { fail, out };
   });
 
+  // 5b. V2-LB 雇來的同伴不跟進前線（舊版押前線沒有同伴）：留下來等，放回來在關外會合；合約到期的不等
+  await run(() => {
+    const fail = [], out = {}, ok = (c, m) => { if (!c) fail.push(m); };
+    const go = (days) => {
+      newGame(); closePanel(); at(10); P.x = 90; P.y = 25; P.law = null; S.rep = {}; P.hp = maxHp(); P.sat = 90; P.gold = 500;
+      const e = S.ents.find(x => x.def === 'np_shigan'); hireMerc(e); e.mercUntil = S.t + days * 1440; placeNear(e, P.x + 1, P.y);
+      const s = lawSt(); s.w = 40; s.felony = true; s.charges = ['kill_innocent']; P.wanted = 4; lawArrest({});
+      for (let n = 0; n < 20 && mapId() !== 'front'; n++) jailWait(true);
+      closePanel(); return e;
+    };
+    let e = go(30);
+    ok(mapId() === 'front' && !S.ents.includes(e) && e.frWait && !e.follow, '雇來的同伴跟進了前線');
+    frontLeave('home'); e = S.ents.find(x => x.def === 'np_shigan');
+    out.pal = { map: mapId(), follow: e && e.follow, d: e && mdist(e, P) };
+    ok(mapId() === 'guandao' && e && e.follow && !e.frWait && mdist(e, P) <= 4 && S.log.some(l => /一直等著你/.test(l.t || l)), '放回來同伴沒會合 ' + JSON.stringify(out.pal));
+    e = go(30); e.mercUntil = S.t + 60; S.t += 120; frontLeave('home');
+    ok(!e.follow && !e.frWait && !S.ents.includes(e) && S.log.some(l => /合約早就到期/.test(l.t || l)), '合約到期的同伴還跟上來');
+    return { fail, out };
+  });
+
   // 6. 死在前線：結局，同袍把你埋在墳排
   await run(() => {
     const fail = [], out = {}, ok = (c, m) => { if (!c) fail.push(m); };

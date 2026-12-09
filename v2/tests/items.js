@@ -1,4 +1,4 @@
-// V2-A：物品與店鋪接上舊資料。用法：node v2/tests/items.js [截圖路徑]
+// V2-A：物品與店鋪接上舊資料。用法：node v2/tests/items.js [--shot 截圖路徑]（其他參數不理）
 const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch();
@@ -43,7 +43,8 @@ const { chromium } = require('playwright');
     ok(panelEl.querySelectorAll('img').length >= st.length, '面板缺圖');
     return { items: Object.keys(ITEMS).length, shops: Object.fromEntries(['hy_market', 'hy_apoth', 'hy_smith', 'hy_leather', 'hy_inn', 'heitan_0'].map(k => [k, SHOPS[k].stock.length])), trade: { shop: DEF[e.def].shop, id, price, sell: sp }, fail };
   });
-  if (process.argv[2]) await p.screenshot({ path: process.argv[2] });
+  const si = process.argv.indexOf('--shot'), shot = si > 1 && process.argv[si + 1];
+  if (shot) await p.screenshot({ path: shot });
   console.log(JSON.stringify(r));
   console.log('ERRS', JSON.stringify(errs));
   await b.close();

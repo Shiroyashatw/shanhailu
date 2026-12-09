@@ -144,8 +144,21 @@ function frontLeave(kind) {
     gotoMap('guandao', 74, 24); log('你跟著換防的隊伍回到了破曉營。', 'sys');
   } else if (kind === 'desert') { gotoMap('guandao', 50, 40); log('你趁著霧濃翻出營柵，往東跑了一整夜，回到了官道上。', 'bad'); }
   else { gotoMap('guandao', 38, 38); log('押解的兵把你送到渡陰關外，轉身就走了。', 'sys'); }
-  save(); UI.refresh();
+  frontRejoin(); save(); UI.refresh();
 }
+// 押來前留下等的同伴（frWait）：合約還沒到期的到身邊來會合；到期了的就不等了
+function frontRejoin() {
+  const back = [], gone = [];
+  for (const L of [S.ents, ...Object.values(S.maps || {}).map(m => m.ents || [])]) for (const e of L.slice()) {
+    if (!e.frWait || e.dead) continue; e.frWait = 0;
+    if (e.mercUntil && S.t >= e.mercUntil) { e.mercUntil = 0; gone.push(eName(e)); continue; }
+    L.splice(L.indexOf(e), 1); placeNear(e, P.x, P.y); e.follow = 1; e.st = 'n'; e._path = null; S.ents.push(e); back.push(eName(e));
+  }
+  if (back.length) log(`${back.join('、')}一直等著你，這時候迎了上來，跟在你身後。`, 'good');
+  if (gone.length) log(`${gone.join('、')}的合約早就到期了，沒再等你。`, 'sys');
+}
+// 等著的同伴站著不動
+{ const nt0 = npcTurn; npcTurn = function (e) { if (e.frWait) return; return nt0(e); }; }
 
 /* ---------- 頭上按鈕：伍長「軍務」打開前線面板 ---------- */
 Object.assign(HB, { fr_duty: ['ui_rumor', '軍務'] });

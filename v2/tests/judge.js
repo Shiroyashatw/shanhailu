@@ -71,6 +71,13 @@ const path = require('path');
   });
   await shot('牢房_獄卒端飯');
   await p.evaluate(() => UI.jail()); await shot('判決書');
+  // V2-LB 端飯中途存讀檔：獄卒不會留在柵前到下一頓
+  await run(() => {
+    const fail = [], ok = (c, m) => { if (!c) fail.push(m); };
+    ok(S.ents.some(e => e.def === 'jl_guard'), '存檔前獄卒不在');
+    ok(loadState(serialize()) && !S.ents.some(e => e.def === 'jl_guard') && lawSt().case, '端飯中途存讀檔，獄卒還站在柵前');
+    return { fail };
+  });
 
   // 4. 預告：執行前 24／6／1 小時各一次
   await run(() => {
@@ -126,6 +133,12 @@ const path = require('path');
     ok(C.vis.includes('r_black'), '黑水沒來'); const cost = rescueCost('r_black', C); lawRescue('r_black');
     out.black = cost;
     ok(!lawSt().case && lawSt().fugitive && lawSt().hsDebt && cost === Math.ceil(.4 * BOUNTY(40)) && !inCell(), '黑水劫囚不對');
+    // V2-LB 黑水的人情過期：黑水敵意 +30（舊版 H_BREACH）；結了仇、碰過人路的人黑水不撈，鴉衛不撈人路的人
+    lawSt().hsDebt.d = day() - LAW.FIX.black.due - 1; lawSt().wday = -1; lawDaily(); out.hsHost = evS().host.hs;
+    ok(!lawSt().hsDebt && evS().host.hs === LAW.H_BREACH, '黑水的人情過期沒結仇 ' + evS().host.hs);
+    C = felony(); hsRepAdd(12, '測試'); evS().host.hs = 30; P.gold = 500; C = visit(); ok(!C.vis.includes('r_black'), '結了仇黑水還來撈');
+    fresh(); const rl0 = S.renlu; S.renlu = Object.assign({}, rl0, { tier: 1 }); Object.assign(lawSt(), { w: 40, felony: true, charges: ['kill_innocent'] }); hsRepAdd(12, '測試'); S.rep = { crow: 8 }; P.gold = 500; lawArrest({}); C = visit();
+    ok(C.renluTier === 1 && !C.vis.includes('r_black') && !C.vis.includes('r_crow'), '碰過人路鴉衛、黑水還來撈 ' + C.vis); S.renlu = rl0;
     return { fail, out };
   });
 
@@ -142,6 +155,15 @@ const path = require('path');
     const C3 = felony(); P.gold = 400; lawSt().good30 = [{ wday: wday(), cls: 'heavy' }]; lawJail('parole');
     ok(C3.stage === 'jail' && C3.days === 7 && lawSt().w === 5 && P.gold === 50, '贖罪沒改判坐牢 7 天');
     closePanel();
+    // V2-LB 苦主：當街傷了掌櫃（有職位、不是街上那一層）判決 J +2；傷了窯工不加
+    const rp = reportP; reportP = () => 1;
+    fresh(); crime('assault', { victim: S.ents.find(e => e.def === 'np_qian'), seenBy: [S.ents.find(e => e.def === 'np_qian')] }); const nb = lawSt().noble;
+    Object.assign(lawSt(), { w: 40, felony: true, charges: ['kill_innocent'] }); lawArrest({}); const Cn = lawSt().case;
+    fresh(); crime('assault', { victim: S.ents.find(e => e.def === 'kiln_w1'), seenBy: [S.ents.find(e => e.def === 'kiln_w1')] }); const nb2 = lawSt().noble; reportP = rp;
+    out.noble = [nb, Cn.Jp.Jvictim, Cn.J, nb2];
+    ok(nb === 1 && Cn.noble && Cn.Jp.Jvictim === 2 && !nb2, '苦主是官員或大戶沒加 J ' + out.noble);
+    fresh(); lawSt().noble = 1; lawSt().w = 5; clearW(0); ok(!lawSt().noble, '通緝清了苦主沒清');
+    closePanel();
     return { fail, out };
   });
 
@@ -155,6 +177,7 @@ const path = require('path');
     ok(S.over && S.over.end === 'exec' && PANEL && PANEL.locked, '時間到沒伏法');
     const t = panelEl.textContent; out.ep = panelEl.querySelector('[data-testid=epitaph]') && panelEl.querySelector('[data-testid=epitaph]').textContent;
     ok(/伏法/.test(t) && /沒有墳/.test(t) && t.includes(P.name), '墓誌銘不對');
+    ok(!/最後一次吃東西/.test(t), '伏法結局多了「最後一次吃東西」');   // V2-LB
     return { fail, out };
   });
   await shot('伏法結局');
@@ -191,6 +214,7 @@ const path = require('path');
   await run(() => {
     const fail = [], ok = (c, m) => { if (!c) fail.push(m); };
     ok(HELP_CAT['判決與前線'] === 2 && helpPages().some(pg => pg[0] === '判決與前線'), '說明頁沒有判決與前線');
+    const card = FAC_PERK.dawn[0][3]; ok(card.includes(`押前線 ${LAW.FRONT.daysDawn} 天`) && !/輕刑/.test(card), '破曉聲望卡還寫改判輕刑 ' + card);   // V2-LB
     return { fail };
   });
 

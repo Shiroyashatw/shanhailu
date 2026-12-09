@@ -111,7 +111,7 @@ function passable(x, y, e) {
   if (o === O.BED && e && e._bed === k) return true;
   if (o === O.BUSH && inTown(x, y)) return true;   // 鎮上的矮叢走得過去（V2-UC；野外的灌木照舊擋路）
   if (o >= O.TRAP_ROCK && o <= O.TRAP_TRIP) return !!e;
-  if (o === O.RUBBLE && ST_WALLK.has(k)) return false;   // 燒塌的店：原本是牆的那一圈瓦礫照樣擋路（stir.js）   // 察覺了的陷阱：擋你（撞上去出選單），怪照走（dun_room.js）
+  if (o === O.BURNT && ST_WALLK.has(k)) return false;   // 燒塌的店：原本是牆的那一圈瓦礫照樣擋路（stir.js）   // 察覺了的陷阱：擋你（撞上去出選單），怪照走（dun_room.js）
   return !ODEF[o].b;
 }
 function passMon(x, y, e) { return !inTown(x, y) && passable(x, y, e); }

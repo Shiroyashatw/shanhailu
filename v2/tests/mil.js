@@ -153,10 +153,16 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     out.convoy = { left: !!X.ord, wp: c.wp, robbed: c.robbed, robbers: out.robbers };
     ok(!X.ord && !who('px_cart') && c.robbed && out.robbers === 2, '押軍需沒送到 ' + JSON.stringify(out.convoy));
 
-    // 13. 清窟：伍長起；古窯一層清光就算
-    ok(ordWhy('clear'), '兵卒也派清窟');
-    X.rank = 2; ordTake('clear'); const de = spawnFoe('wolf', 66, 41); de.dun = 1; killEnt(de, P);
-    ok(X.ord.ok, '清窟沒算數'); ordHandIn(); X.rank = 1;
+    // 13. 清窟（V2-LB 照舊版）：兵卒起；指定古窯或祭窟，在那裡打掉一群就算清了一層
+    ok(!ordWhy('clear'), '兵卒不派清窟');
+    ordTake('clear'); ok(['guyao', 'jiku'].includes(X.ord.to), '清窟沒指定地城 ' + X.ord.to);
+    const de = spawnFoe('wolf', 66, 41); de.dun = 1; de.grp = 1; killEnt(de, P); ok(!X.ord.ok, '不在指定的地城也算清窟');
+    X.ord.to = 'guyao'; const gx = [P.x, P.y]; dunEnter();
+    const grp = S.ents.filter(e => e.dun && !e.dead && e.grp === S.ents.find(x => x.dun && !x.dead && !x.boss).grp);
+    out.clearGrp = grp.length; killEnt(grp[0], P); ok(grp.length === 1 || !X.ord.ok, '一群還沒打完就算清了');
+    for (const e of grp.slice(1)) killEnt(e, P);
+    ok(X.ord.ok && ordNote(X.ord).includes('亂葬古窯清了一層'), '古窯打掉一群沒算清窟');
+    gotoMap('guandao', ...gx); ordHandIn(); ok(!X.ord, '清窟交不了差');
 
     // 14. 擅離：兩次沒當值；回營關禁閉一日、罰餉
     at(10); X.missed = 1; const d = nextDuty(); S.t = d * 1440 + 360 + 10; milTick();   // 當值日 d 過了沒點卯

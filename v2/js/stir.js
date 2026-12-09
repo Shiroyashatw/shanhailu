@@ -5,9 +5,9 @@
  * 存檔：S.stir = { ev: [{ id, key, born, until, d }], cd: { 事件: 冷卻到哪天 }, seq, day 今天生過了, x: { ruin, price, disc, theftT, medT } }。
  * 臨時的人是 DEF 裡 stir 的角色（不在 NPCS），身上 e.sev＝事件；結束時走出城門或散去。臨時擺設（210–215）每格由 stirSync 寫回地圖。 */
 
-/* ---------- 物件 210–215 ---------- */
-Object.assign(O, { RUBBLE: 210, FALLEN: 211, BARRI: 212, SFALL: 213, QSTALL: 214, DUGUP: 215 });
-ODEF[O.RUBBLE] = { n: '瓦礫', b: false, s: false, l: 0, t: '燒塌的樑柱和碎瓦，還冒著一點煙。' };
+/* ---------- 物件 210–215（210 燒塌的瓦礫 O.BURNT；路上塌下來的碎磚瓦是 art_road.js 的 O.RUBBLE 172） ---------- */
+Object.assign(O, { BURNT: 210, FALLEN: 211, BARRI: 212, SFALL: 213, QSTALL: 214, DUGUP: 215 });
+ODEF[O.BURNT] = { n: '瓦礫', b: false, s: false, l: 0, t: '燒塌的樑柱和碎瓦，還冒著一點煙。' };
 ODEF[O.FALLEN] = { n: '倒樹', b: true, s: false, l: 0, t: '颶風颳倒的大樹，橫在路上。' };
 ODEF[O.BARRI] = { n: '拒馬', b: true, s: false, l: 0, t: '削尖的木樁綁成的拒馬。' };
 ODEF[O.SFALL] = { n: '翻倒的攤子', b: true, s: false, l: 0, t: '攤子被撞翻了，菜滾了一地。' };
@@ -15,7 +15,7 @@ ODEF[O.QSTALL] = { n: '藥攤', b: true, s: false, l: 0, t: '一塊布上擺滿�
 ODEF[O.DUGUP] = { n: '翻開的墳土', b: true, s: false, l: 0, t: '墳土被從裡面翻開了。' };
 function buildStirSprites() {
   const sh = (g, x, y, w) => { R(g, 'rgba(20,16,30,.22)', x, y, w, 2); };
-  defObj(O.RUBBLE, 16, 16, 3, 1, (g, v) => {
+  defObj(O.BURNT, 16, 16, 3, 1, (g, v) => {
     sh(g, 1, 13, 14);
     for (let i = 0; i < 7; i++) { const x = (h2(i, v, 211) * 12) | 0, y = 4 + ((h2(v, i, 212) * 9) | 0); R(g, OUT, x, y, 5, 3); R(g, i % 2 ? '#5a4a40' : '#6e6a72', x + 1, y + 1, 3, 1); }
     R(g, '#2a2220', 3 + v * 3, 2, 2, 10); R(g, '#3a2c24', 4 + v * 3, 2, 1, 9);   // 燒黑的樑
@@ -575,14 +575,14 @@ function stWant() {
     const b = BLD[BIDX[x.x.ruin.b]];
     for (let yy = b.y; yy < b.y + b.h; yy++) for (let xx = b.x; xx < b.x + b.w; xx++) {
       const k = K(xx, yy), o = OB[k], edge = xx === b.x || yy === b.y || xx === b.x + b.w - 1 || yy === b.y + b.h - 1;
-      if ((edge && (o === O.RUBBLE || o === b.wall || o === O.WIN_H || o === O.WIN_S || o === O.DOOR || o === O.WALL_T || o === O.WALL_R)) || (!edge && (!o || o === O.RUBBLE) && h2(xx, yy, 213) < .22)) out.push([xx, yy, O.RUBBLE, (h2(xx, yy, 214) * 3) | 0, edge && !b.doors.some(([dx, dy]) => dx === xx && dy === yy) ? 1 : 0]);
+      if ((edge && (o === O.BURNT || o === b.wall || o === O.WIN_H || o === O.WIN_S || o === O.DOOR || o === O.WALL_T || o === O.WALL_R)) || (!edge && (!o || o === O.BURNT) && h2(xx, yy, 213) < .22)) out.push([xx, yy, O.BURNT, (h2(xx, yy, 214) * 3) | 0, edge && !b.doors.some(([dx, dy]) => dx === xx && dy === yy) ? 1 : 0]);
     }
   }
   return out;
 }
 function stirSync() {
   if (!S) return;
-  if (!OBJSPR[O.RUBBLE]) buildStirSprites();
+  if (!OBJSPR[O.BURNT]) buildStirSprites();
   const want = stWant(), key = want.map(w => w.join(',')).join(';');
   if (key !== ST_KEY || !ST_KS.every(([k, o]) => OB[k] === o)) {
     for (let i = ST_KS.length - 1; i >= 0; i--) { const [k, o, o0, v0] = ST_KS[i]; if (OB[k] === o) { OB[k] = o0; if (v0 === undefined) delete OVAR[k]; else OVAR[k] = v0; } }

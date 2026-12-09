@@ -98,6 +98,12 @@ const path = require('path');
     fresh(); P.karma = -40; lawSt().w = 25; P.wanted = 2; refreshHUD();
     out.hud = [document.getElementById('s-karma').textContent, document.getElementById('tags').textContent];
     ok(out.hud[0] === '惡名' && out.hud[1].includes('通緝'), '狀態卡沒顯示善惡段或通緝檔');
+    // 10. V2-LB 重善（舊版 act good_heavy）：12 × 善惡段係數、一季兩件且相隔 15 日；守住獸潮算重善、記進 30 日善行
+    fresh(); P.karma = 0; const h1 = lawDeed('hold_tide', true); ok(near(h1, 12) && near(P.karma, 12) && lawSt().good30.some(g => g.cls === 'heavy'), '守住獸潮不是重善 ' + h1);
+    S.t += 1440 * 5; ok(lawDeed('hold_tide', true) === 0 && near(P.karma, 12), '同季五日後又算了一件重善');
+    S.t += 1440 * 10; const h3 = lawDeed('renlu_rescue', true); ok(near(h3, 12) && near(P.karma, 24), '隔 15 日的第二件重善不對 ' + h3);
+    S.t += 1440 * 30; ok(near(lawDeed('hold_tide', true), 12) && lawSt().heavyCount === 1, '換季沒重算重善的額度');
+    out.heavy = [h1, h3];
     return { out, fail };
   });
   console.log(JSON.stringify(r));

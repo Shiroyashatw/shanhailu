@@ -124,7 +124,7 @@ const SHOT = '/tmp/v2cd'; fs.mkdirSync(SHOT, { recursive: true });
     T.obj(83, 24, /打一桶水/); P.x = 71; P.y = 17; T.obj(71, 16, /x/); const f1 = ENDS.slice();
     T.reset(); S.t = Math.floor(S.t / 1440) * 1440 + 8 * 60; const v2 = stirStart('fire'); P.x = 84; P.y = 30;
     for (let i = 0; i < 12 && stOn('fire'); i++) passTime(60, { safe: 1 });
-    const ruin = S.stir.x.ruin, open = isOpen('hy_market', Math.floor(S.t / 1440) * 1440 + 12 * 60), rub = OB[K(67, 16)] === O.RUBBLE, wallRub = OB[K(62, 12)] === O.RUBBLE && !passable(62, 12) && passable(67, 16);   // V2-KE：外牆燒成瓦礫照樣擋路，門那格走得過
+    const ruin = S.stir.x.ruin, open = isOpen('hy_market', Math.floor(S.t / 1440) * 1440 + 12 * 60), rub = OB[K(67, 16)] === O.BURNT, wallRub = OB[K(62, 12)] === O.BURNT && !passable(62, 12) && passable(67, 16);   // V2-KE：外牆燒成瓦礫照樣擋路，門那格走得過
     const bad0 = T.paths();
     for (let i = 0; i < 4; i++) { S.t = Math.floor(S.t / 1440 + 1) * 1440 + 358; passTime(2, { safe: 1 }); }
     return { goods, w1, wet, h1, f1, f2: ENDS.slice(), ruin: !!ruin, open, rub, wallRub, bad0, after: !S.stir.x.ruin && OB[K(67, 16)] === O.DOOR, open2: isOpen('hy_market', Math.floor(S.t / 1440) * 1440 + 12 * 60) };

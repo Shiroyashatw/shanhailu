@@ -46,15 +46,20 @@ function addKarma(n) { setK(P.karma + n); }
 const victimTag = (e) => !e || e.k !== 'npc' ? 'innocent' : DEF[e.def].guard ? 'guard' : DEF[e.def].job === 'kid' ? 'weak' : 'innocent';
 const tFactor = (tag) => Math.min(LAW.T_MAX, LAW.T[tag] === undefined ? 1 : LAW.T[tag]);
 function goodCap(k) { for (const [hi, cap] of LAW.GOOD_CAP) if (k < hi) return cap; return 0.25; }
-// 一件事的善惡：回 ΔK。seen＝有沒有人看見（沒人看見的惡事只算一半）
+const heavyGood = (k) => LAW.HEAVY_GOOD * (k < 0 ? 0.5 : k < 30 ? 1 : k < 100 ? 0.75 : 0.5);
+// 一件事的善惡：回 ΔK。seen＝有沒有人看見（沒人看見的惡事只算一半）；重善照舊版 act 的季額度（P.law.heavySeason／heavyCount／lastHeavyWday）
 function lawDeed(id, seen, victim) {
   const Dd = DEED[id]; if (!Dd) return 0; const s = lawSt(), wd = wday(), V = seen ? 1 : LAW.UNSEEN;
   if (s.goodDay !== wd) { s.goodDay = wd; s.goodToday = 0; }
+  const se = Math.floor(wd / LAW.HEAVY_SEASON_DAYS); if (s.heavySeason !== se) { s.heavySeason = se; s.heavyCount = 0; s.lastHeavyWday = -1; }
   let dk = 0;
   if (Dd.cls === 'evil') dk = Math.max(LAW.SINGLE_EVIL_MIN, -Dd.base * (Dd.tmul ? tFactor(victimTag(victim)) : 1) * V);
   else if (Dd.cls === 'fixed') dk = Dd.dk;
   else if (Dd.cls === 'good_light' || Dd.cls === 'good_mid') { dk = Math.max(0, Math.min(Dd.base * V, goodCap(P.karma) - s.goodToday)); s.goodToday = r2(s.goodToday + dk); }
-  if (Dd.cls.startsWith('good')) { s.good30.push({ wday: wd, cls: Dd.cls === 'good_mid' ? 'mid' : 'light' }); s.good30 = s.good30.filter(g => wd - g.wday < LAW.GOOD30_DAYS); }
+  else if (Dd.cls === 'good_heavy' && s.heavyCount < LAW.HEAVY_PER_SEASON && (!s.heavyCount || wd - s.lastHeavyWday >= LAW.HEAVY_GAP_WDAY)) {   // 重善：一季（30 日）最多兩件、相隔 15 日，不夠就 ΔK 0
+    dk = heavyGood(P.karma) * V; s.heavyCount++; s.lastHeavyWday = wd;
+  }
+  if (Dd.cls.startsWith('good')) { s.good30.push({ wday: wd, cls: Dd.cls.slice(5) }); s.good30 = s.good30.filter(g => wd - g.wday < LAW.GOOD30_DAYS); }
   if (dk) setK(P.karma + dk);
   const n = r2(dk), sign = n > 0 ? '+' : n < 0 ? '−' : '';
   log(fill(LAWS.deedLog, { deed: DEED_N[id] || id, dk: sign + Math.abs(n), seen: Dd.cls === 'evil' ? (seen ? LAWS.seenTag : LAWS.unseen) : '' }), dk < 0 ? 'bad' : dk > 0 ? 'good' : '');
@@ -88,7 +93,7 @@ function stepTier() {
 }
 function clearW(to) {
   const s = lawSt(); s.w = to || 0; s.felony = false; s.resist = 0; s.pend = null;
-  if (!s.w) { s.charges = []; s.fugitive = false; s.killDawn = 0; }
+  if (!s.w) { s.charges = []; s.fugitive = false; s.killDawn = 0; s.noble = 0; }
   P.wanted = tierRaw(s.w, false); S.arrest = null; calmTown();
 }
 // 每天清晨：通緝值消退（舊版 DECAY：2.5 − 0.5×G，人在管轄內減半），≤19 時重罪標記清掉
@@ -126,6 +131,7 @@ function lawCrime(kind, o, ws) {
   for (const e of S.ents) if (!e.dead && e.st === 's' && e.k === 'npc' && mdist(e, P) <= 4) { e.st = 'n'; e.awake = S.t + 120; }
   UI.stopAuto();
   if (!cid || jurHere() !== 'wang') { for (const w of ws) markOn(w, 'warn'); return true; }   // 鎮外沒有管轄：善惡照算，不記通緝（看見的人頭上照樣紅「！」）
+  if (lawNoble(victim) && ['kill_innocent', 'kill_officer', 'assault', 'hurt_officer', 'rob'].includes(cid)) s.noble = 1;   // 苦主是官員或大戶（判決 J +2）
   const violent = kind === 'assault' || kind === 'kill_innocent' || kind === 'rob';
   // 打傷、殺死差役：差役在場必辦（舊版 CHARGES 的 guard 標記）
   if (CHARGE[cid].guard || s.resist) { if (cid === 'hurt_officer') s.resist = 1; addW(cid, victim); S.stats.caught++; return true; }
@@ -339,12 +345,17 @@ function lawJudge(p) {
 const canFight = () => SHL_DATA.PROFS.some(p => p.grp === 'wu' && profLv(p.id) >= 25);   // 會武：武類熟練有一項到 25（J −1）
 const repAt = (f) => (typeof repOf === 'function' ? repOf(f) : 0), hsAt = () => (typeof hsRep === 'function' ? hsRep() : 0);
 const kAtLeast = (t) => K_ORDER.indexOf(kTier(P.karma)) >= K_ORDER.indexOf(t);
+// 苦主是官員或大戶：有職位、不是街上那一層（npcs.js 的 SEAT；死了的人職位已經出缺，所以看 SEAT 不看在不在任）
+const lawNoble = (e) => !!(e && e.k === 'npc' && typeof SEAT === 'object' && SEAT[e.def] && SEAT[e.def].tier !== 'street' && !SEAT[e.def].kid);
+const rlTier = () => (S.renlu && S.renlu.tier) || 0;   // 舊版 renlu.tier（販人的檔次）
+const rlTouched = () => rlTier() >= 1 || ((S.renlu && S.renlu.sold) || 0) >= 1;   // 舊版 renluTouched
+const hsHost = () => (S.evil && S.evil.host && S.evil.host.hs) || 0;   // 黑水的敵意（舊版 hostility.black，第二版在 evil.js）
 // 軍規管轄：破曉的逃兵案（舊版逃兵的通緝記在軍規）。白虎軍的逃兵、其餘照王法
 const caseJur = (ch) => (ch.includes('mil_desert') && S.mil && S.mil.deserter ? 'jun' : 'wang');
 function lawCase(o) {
   const s = lawSt(), ch = Array.from(new Set(s.charges)), n = (id) => s.charges.filter(c => c === id).length;
-  // 舊版的人路檔次、擄來的人、販人次數：第二版玩家不當人路的加害者，一律 0
-  return { charges: ch, felony: s.felony, wcase: s.w, jur: caseJur(ch), t0: S.t, hk: Math.floor(S.t / 60), map: mapId(),
+  // 人路檔次讀 S.renlu（第二版玩家不當人路的加害者，沒有這一檔就是 0）；擄來的人第二版沒有
+  return { charges: ch, felony: s.felony, wcase: s.w, jur: caseJur(ch), t0: S.t, hk: Math.floor(S.t / 60), map: mapId(), noble: !!s.noble, renluTier: rlTier(),
     nKill: n('kill_innocent'), massacre: ch.includes('massacre'), blood: ch.includes('blood_rite'), traffick: n('traffick'),
     killDawn: !!s.killDawn, desert: !!s.deserter, fugitive: !!s.fugitive, surrender: !!o.surrender, noticed: [], vis: [], escWday: -99, bribed: false };
 }
@@ -357,10 +368,10 @@ function lawArrest(o) {
   else {
     C.stage = 'pend';
     const sp = RESCUE_IDS.filter(id => rescueOk(id, C)).length;
-    const jd = lawJudge({ tier: kTier(P.karma), nKill: C.nKill, blood: C.blood, massacre: C.massacre, traffick: C.traffick > 0, sponsors: sp, surrender: C.surrender, fight: canFight(), renluTier: 0, trafficN: C.traffick, fugitive: C.fugitive });
+    const jd = lawJudge({ tier: kTier(P.karma), nKill: C.nKill, blood: C.blood, massacre: C.massacre, traffick: C.traffick > 0, noble: C.noble, sponsors: sp, surrender: C.surrender, fight: canFight(), renluTier: C.renluTier, trafficN: C.traffick, fugitive: C.fugitive });
     C.J = jd.J; C.Jp = jd.parts;
-    // 軍規：殺了破曉的兵、臨陣脫逃判斬，其餘押前線（舊版人路 3 檔以上才照 J）；王法：臨陣脫逃判斬，其餘照 J
-    C.verdict = C.jur === 'jun' ? (C.killDawn || C.desert ? 'death' : 'front') : C.desert ? 'death' : jd.verdict;
+    // 軍規：殺了破曉的兵、臨陣脫逃判斬，人路 3 檔以上照 J，其餘押前線；王法：臨陣脫逃判斬，其餘照 J
+    C.verdict = C.jur === 'jun' ? (C.killDawn || C.desert ? 'death' : C.renluTier >= 3 ? jd.verdict : 'front') : C.desert ? 'death' : jd.verdict;
     C.noExit = C.verdict === 'death' && kTier(P.karma) === 'xiong' && C.massacre && !sp;
     C.end = S.t + LAW.PEND_H[C.jur][C.verdict === 'death' ? 'death' : 'front'] * 60;
   }
@@ -475,7 +486,7 @@ function rescueCost(id, C) {
   if (id === 'r_black') return Math.ceil(B * (hsAt() >= R.black.rep2 ? R.black.mult2 : R.black.mult));
   return 0;
 }
-// 舊版還要「沒碰過人路」「黑水沒結仇」：第二版玩家不當人路的加害者、黑水沒有仇視值，這兩條恆成立
+// 照舊版：鴉衛不撈人路的人；黑水不撈結了仇（敵意 > 0）、碰過人路的人
 function rescueOk(id, C) {
   if (C.noExit || C.stage !== 'pend') return false;
   const R = LAW.RESCUE, pay = (n) => P.gold >= n;
@@ -483,9 +494,9 @@ function rescueOk(id, C) {
   switch (id) {
     case 'r_dawn': return !C.dawn && repAt('dawn') >= R.dawn.rep && kAtLeast('normal') && !C.massacre && !C.blood && !C.traffick && !(C.jur === 'jun' && (C.killDawn || C.desert));
     case 'r_star': return !C.massacre && pay(rescueCost(id, C));
-    case 'r_crow': return repAt('crow') >= R.crow.rep && kAtLeast('normal') && !C.massacre;
+    case 'r_crow': return repAt('crow') >= R.crow.rep && kAtLeast('normal') && !C.massacre && !C.renluTier;
     case 'r_shrine': return C.verdict !== 'labour' && kTier(P.karma) !== 'xiong' && !killLike && goodEvidence() && pay(R.shrine.cost);
-    case 'r_black': return hsAt() >= R.black.rep && !C.massacre && pay(rescueCost(id, C));
+    case 'r_black': return hsAt() >= R.black.rep && !(hsHost() > 0) && !C.renluTier && !rlTouched() && !C.massacre && pay(rescueCost(id, C));
   }
   return false;
 }
@@ -506,11 +517,11 @@ function lawRescue(id) {
   if (typeof jailVisit === 'function') jailVisit();
   save(); UI.refresh(); return true;
 }
-// 欠的人情到期（每天清晨，lawDaily）：鴉衛的事沒辦，案子翻回原值；黑水的人情沒還，黑水聲望 −10（自訂：第二版沒有黑水的仇視值）
+// 欠的人情到期（每天清晨，lawDaily）：鴉衛的事沒辦，案子翻回原值；黑水的人情沒還，黑水敵意 +30（舊版 H_BREACH）
 function debtDaily() {
   const s = lawSt();
   if (s.crowDebt && day() - s.crowDebt.d > LAW.RESCUE.crow.due) { s.w = Math.max(s.w, s.crowDebt.w); s.crowDebt = null; stepTier(); log(LAWS.jail.crowLapse, 'bad'); }
-  if (s.hsDebt && day() - s.hsDebt.d > LAW.FIX.black.due) { s.hsDebt = null; if (typeof hsRepAdd === 'function') hsRepAdd(-10, '欠的人情沒還'); log(LAWS.jail.blackLapse, 'bad'); }
+  if (s.hsDebt && day() - s.hsDebt.d > LAW.FIX.black.due) { s.hsDebt = null; if (typeof evS === 'function') evS().host.hs = clamp(hsHost() + LAW.H_BREACH, 0, 100); log(LAWS.jail.blackLapse, 'bad'); }
 }
 
 /* ---------- 押前線（舊版 startFront、frontTick、releaseFront、desert；地圖在 map_front.js） ---------- */
@@ -525,6 +536,9 @@ function frontStart(C) {
   s.front = { t0: S.t, end: S.t + days * 1440, days, d0, dawn: dawn ? 1 : 0, waves: (dawn ? F.wavesDawn : F.waves).map(d => (d0 + d - 2) * 1440 + F.waveMin),
     next: 0, on: 0, done: 0, hk: Math.floor(S.t / 60), stash, mates: null, graves: [], dying: null };
   if (S.maps) delete S.maps.front;   // 每一次押來都是新的一營人
+  const pals = S.ents.filter(e => e.follow && !e.dead);   // 舊版押前線沒有同伴：跟著的人留下來等，放回來再會合（map_front.js frontLeave）
+  for (const e of pals) { e.follow = 0; e.frWait = 1; e._path = null; }
+  if (pals.length) log(`${pals.map(eName).join('、')}被押解的兵擋了下來：「我在這兒等你回來。」`, 'sys');
   gotoMap('front', ...FR_ARRIVE);
   log(`押解的兵把你押出了關，往西走到天邊發紅的地方。${LAWS.front.start}`, 'bad');
   if (typeof facBanner === 'function') facBanner(`押前線：${days} 天，三波`);

@@ -8,7 +8,7 @@ const FAC = SHL_DATA.FACTIONS, FAC_IDS = ['dawn', 'star', 'crow'];
 const FAC_COL = { dawn: '#f2b04a', star: '#7fb6f0', crow: '#b9a6d8' };
 // 門檻：[聲望, 小圖示, 名稱, 說明]
 const FAC_PERK = {
-  dawn: [[10, 'w_spear', '撈人與疏通', '坐牢時託破曉的人撈你改判輕刑；在告示牌前疏通通緝（善惡平常以上、十天一次，通緝值 −30）；紅霧潮戒嚴時拒馬放你過去。'], [20, 'ui_coin', '委託報酬 +15%', '鎮上委託榜的賞金多一成半。']],
+  dawn: [[10, 'w_spear', '撈人與疏通', `重罪待決時，破曉的校尉會到牢柵外撈你：改押前線 ${LAW.FRONT.daysDawn} 天；在告示牌前疏通通緝（善惡平常以上、十天一次，通緝值 −30）；紅霧潮戒嚴時拒馬放你過去。`], [20, 'ui_coin', '委託報酬 +15%', '鎮上委託榜的賞金多一成半。']],
   star: [[10, 'ui_coin', '九五折', '天星的店（天星分號、天星關市、天星騾車）九五折；貨郎多拿 2 件貨給你挑。'], [25, 'bag', '精工大囊', '灰窯鎮的天星分號肯賣精工大囊（隔天上架）。']],
   crow: [[6, 'ui_rumor', '辨傳聞', '鴉衛線人替你辨聽來的傳聞是真是假。'], [8, 'ui_explore', '問天候', '線人告訴你往後兩天的天候。'], [14, 's_yaying', '〈鴉影〉', '線人傳授〈鴉影〉：一時之間敵人的攻擊必定落空。']]
 };
@@ -65,18 +65,6 @@ function facTagIn() { const id = facTagId(), n = id ? countItem(id) : 0; if (!n)
 // 疏通：破曉 10、善惡平常以上、十天一次、通緝值 −30
 const facShuWhy = () => repOf('dawn') < 10 ? '要破曉聲望 10' : K_ORDER.indexOf(kTier(P.karma)) < 2 ? '善惡要平常以上' : !(lawSt().w > 0) ? '沒有通緝' : lawSt().case ? '人在牢裡' : facX().shu > day() ? `還要等 ${facX().shu - day()} 天` : '';
 function facShu() { if (facShuWhy()) return log(facShuWhy() + '。', 'bad'); const s = lawSt(); s.w = r2(Math.max(0, s.w - 30)); facX().shu = day() + 10; stepTier(); if (!s.w) clearW(0); log('破曉的人替你在衙門裡打點了一番，通緝值 −30。', 'good'); UI.refresh(); }
-// 撈人：破曉 10，坐牢時託人改判輕刑（一案一次）
-function facBail() {
-  const s = lawSt(), C = s.case; if (!C || C.dawn || repOf('dawn') < 10) return;
-  C.dawn = 1; C.stage = 'jail'; s.felony = false; C.days = Math.min(C.days, LAW.JAIL.parole.days); C.end = Math.min(C.end, S.t + C.days * 1440);
-  log('破曉軍團的人來衙門說了幾句話，你的案子改判輕刑。', 'good'); save(); UI.refresh();
-}
-{ const J0 = UI.jail; UI.jail = () => {
-  J0(); const p = PANEL; if (!p) return; const r0 = p.render, c0 = p.on.c;
-  p.render = function () { const o = r0.call(this), C = lawSt().case; if (C && !C.dawn && repOf('dawn') >= 10) o.body = o.body.replace(/<\/div>$/, optHTML({ act: 'c', arg: 'dawn', label: '託破曉的人撈你', extra: `破曉聲望 10・改判輕刑（最多 ${LAW.JAIL.parole.days} 天）` }) + '</div>'); return o; };
-  p.on.c = function (a) { if (a === 'dawn') { facBail(); if (!lawSt().case) closePanel(); return; } return c0.call(this, a); };
-  renderPanel();
-}; }
 
 /* ---------- 天星：店裡買賣、九五折、貨郎、精工大囊、歸還天星貨 ---------- */
 const facStar = (e) => { const sh = e && shopOf(e), B = sh && SHL_DATA.BUILDINGS[sh]; return !!(B && B.faction === 'star'); };

@@ -107,7 +107,7 @@ Object.assign(DEF, {
 for (let i = 0; i < 4; i++) DEF['rd_' + i] = { id: 'rd_' + i, n: '破曉的兵', role: '破曉・端窩', job: 'soldier', temper: 'alert', lvl: 9, per: 5, brave: 1, look: { head: 'helmet', hair: '#333', body: 'armor', cloth: MIL_RED, skin: i % 4 }, pos: RL.RAIDAT[i], sched: [[0, ...RL.RAIDAT[i], 0]], rl: 'sd', lines: ['「後巷封了，誰也不准出。」', '「牙行的人一個都別放跑。」'] };
 for (const id of ['yh_ban', 'yh_t1', 'yh_t2', 'jh_po', 'yh_a1', 'yh_a2', 'rd_0', 'rd_1', 'rd_2', 'rd_3']) AFF_GIFT[id] = GIFT_JOB[DEF[id].job] || GIFT_JOB.drifter;
 ITEMS.ledger_page = { n: '帳頁', t: 'quest', v: 0, w: 0, ic: 'scroll', desc: '牙行帳本撕下的一頁：一排名字，一個買主，一個日子。交給鎮衙、關樓、破曉募兵處或鴉巢可以揭發。' };
-Object.assign(DEED, { renlu_warn: { cls: 'good_light', base: 0.5 }, renlu_rescue: { cls: 'good_mid', base: 3 } });   // 舊版 rescue_sold 是 good_heavy，第二版 lawDeed 不算 heavy，改成 good_mid 3
+Object.assign(DEED, { renlu_warn: { cls: 'good_light', base: 0.5 }, renlu_rescue: { cls: 'good_heavy' } });   // 舊版 rescue_sold 是重善
 Object.assign(DEED_N, { renlu_warn: '提醒難民', renlu_rescue: '救下被押走的人', expose_trader: '揭發牙行' });
 
 /* ---------- 時間與狀態 ---------- */

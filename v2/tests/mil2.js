@@ -88,9 +88,13 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     ok(S.shops.hy_apoth.length === Math.ceil(sh0 / 2), '受創貨架沒剩一半 ' + [sh0, S.shops.hy_apoth.length]);
     P.x = 84; P.y = 30; ok(lodgeCost(8) === l0 * 2, '受創客棧沒漲價 ' + [l0, lodgeCost(8)]);
     stirSync(); out.rubble = KA_RUBBLE.filter(([x, y]) => OB[K(x, y)] === O.RUBBLE).length; ok(out.rubble >= 5, '街上沒有瓦礫 ' + out.rubble);
+    // V2-LB O.RUBBLE 只定義一次：路上、受創日的碎磚瓦是 172（art_road.js），走水燒塌的瓦礫改名 O.BURNT 210（stir.js）；兩邊名字、圖、通行各自對，讀檔後照樣
+    const rb = KA_RUBBLE.find(([x, y]) => OB[K(x, y)] === O.RUBBLE);
+    ok(O.RUBBLE === 172 && O.BURNT === 210 && ODEF[O.RUBBLE].n === '碎磚瓦' && ODEF[O.BURNT].n === '瓦礫' && OBJSPR[O.RUBBLE] && OBJSPR[O.BURNT] && OBJSPR[O.RUBBLE] !== OBJSPR[O.BURNT] && rb && passable(rb[0], rb[1]), '碎磚瓦與燒塌的瓦礫沒分開');
     const band = S.ents.filter(e => kaBand(e)); out.band = band.length; ok(band.length >= 3, '街上沒有包紮的人');
     ok([0, 1, 2, 3, 4].some(() => KA_HURT_SAY.includes(talkLine(band[0]))), '包紮的人不說那一晚');
     twTick(day()); ok(tw.P < P0 + 1 && twOf('huiyao').news.some(n => n.t.includes('瓦礫')), '受創日城況不對');
+    ok(loadState(serialize()) && (stirSync(), KA_RUBBLE.filter(([x, y]) => OB[K(x, y)] === O.RUBBLE).length === out.rubble), '讀檔後受創的碎磚瓦不對');
     ok(!X().treason && P.wanted === 4 && lawSt().felony && PANEL && panelEl.textContent.includes('海捕文書'), '通敵事發不對 ' + P.wanted);
     closePanel(); clearW(0); P.karma = 0;
     // 守軍擋下：不受創
@@ -109,6 +113,30 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     P.x = pa[1] - 1; P.y = pa[2]; tryMove(1, 0); ok(X().roll[mDay()], '調防處點不了卯');
     X().post.until = mDay() - 1; kaPostCheck(mDay() + 1); stirSync(); tickPlayer({});
     ok(!X().post && OB[K(pa[1], pa[2])] !== O.FOOT && !who('ka_po'), '調防期滿沒收');
+    // V2-LB 其餘三種各實跑一次：獸潮前一天（潮）、紅霧來襲、颶風過後；點卯的格子空著、從進圖的地方走得到、站上去點得了卯
+    const tide0 = S.tide; out.posts = {};
+    const postRun = (why, setup) => {
+      X().post = null; twS().reg.B = 30; S.tide = { next: 0, start: 0, end: 1 }; SHL_TIME._force({ ev: null }); setup(); kaPostCheck(mDay()); SHL_TIME._force({ ev: null });
+      ok(X().post && X().post.why === why && kaPostOn(), why + '：沒調防 ' + JSON.stringify(X().post));
+      const A = KA_POSTS[why], st = exitIn(MAPS[A[0]].exits[0]); if (mapId() !== A[0]) gotoMap(A[0], ...st); else { P.x = st[0]; P.y = st[1]; }
+      unstick(); tickPlayer({}); stirSync();
+      const path = findPath(null, P.x, P.y, A[1], A[2], 1e6);
+      out.posts[why] = { map: mapId(), foot: OB[K(A[1], A[2])] === O.FOOT, po: !!who('ka_po'), path: path && path.length };
+      ok(mapId() === A[0] && OB[K(A[1], A[2])] === O.FOOT && who('ka_po') && path && path.length > 1, why + '：調防處沒有腳印、伍長，或走不到 ' + JSON.stringify(out.posts[why]));
+      if (!path || path.length < 2) return;
+      X().since = mDay() - 3; X().roll = {}; at(6); X().due = 0; X().leave.to = 0;
+      const pv = path[1], px = pv % MW, py = (pv / MW) | 0; P.x = px; P.y = py; P._path = null; tryMove(A[1] - px, A[2] - py);
+      ok(X().roll[mDay()] && P.x === A[1] && P.y === A[2], why + '：站上調防處點不了卯');
+      X().post = null; stirSync(); tickPlayer({}); at(10);
+    };
+    const wd = () => SHL_TIME.wdayOf(S.t);
+    postRun('tide', () => { S.tide = { next: mDay() + 1, start: 0, end: 0 }; });
+    postRun('redmist', () => SHL_TIME._force({ ev: { kind: 'redmist', phase: 'strike', omenStart: wd() - 1, strikeStart: wd(), strikeEnd: wd() + 2, afterEnd: wd() + 4 } }));
+    postRun('typhoon', () => SHL_TIME._force({ ev: { kind: 'typhoon', phase: 'after', omenStart: wd() - 4, strikeStart: wd() - 3, strikeEnd: wd() - 1, afterEnd: wd() + 1 } }));
+    S.tide = tide0;
+    // 四個點卯格子（沒調防時）沒被任何物件佔住
+    for (const why in KA_POSTS) { const A = KA_POSTS[why]; if (mapId() !== A[0]) gotoMap(A[0], ...exitIn(MAPS[A[0]].exits[0])); stirSync(); ok(OB[K(A[1], A[2])] === 0 && passable(A[1], A[2]), why + '：點卯的格子被佔住 ' + OB[K(A[1], A[2])]); }
+    if (mapId() !== 'guandao') gotoMap('guandao', 38, 38);
 
     // 9. 營裡的人死了補位：軍需官出缺、帳房關門；補了新人
     const n0 = DEF.np_suanpan.n; seatLeave('np_suanpan', 'death', 'old');

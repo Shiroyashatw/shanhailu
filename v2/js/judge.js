@@ -3,7 +3,7 @@
  * 牢門畫成鐵柵（關著的時候）、撞牢門打開判決書；獄卒一天兩頓端飯到柵前、碗推進來；
  * 08:00 會客的人站在柵外，走近用頭上按鈕答話（答應＝撈人、不必）；欠鴉衛、黑水的人情怎麼還；
  * 鬥坑收屍（舊版 pit.js bury：一小時，坑主給 2 兩，善惡照 bury_corpse）。
- * 第二版 fac.js 給判決書包了一顆「託破曉的人撈你」，現在改成柵外的破曉訪客，所以這裡把 UI.jail 換回 panel_law.js 的那一個。
+ * 破曉撈人是柵外的破曉訪客（fac.js 舊的判決書按鈕已拿掉）。
  * 存檔：S.eb.pit.bodies = { d 哪一晚, list [{ id, n }] 今晚坑裡死的鬥士 }，舊存檔沒有就當沒有。 */
 DEF.jl_guard = { id: 'jl_guard', n: '獄卒', role: '獄卒', job: 'guard_jail', temper: 'quiet', lvl: 6, per: 3, jailx: 1, pos: [0, 0], sched: [], look: { head: 'hat', hair: '#333', skin: 2, body: 'tunic', cloth: '#3a3a44', hat: '#2a2a30', pants: '#2a2a30' }, lines: [] };
 const JV_DEF = { r_dawn: 'jv_dawn', r_star: 'jv_star', r_crow: 'jv_crow', r_shrine: 'jv_shrine', r_black: 'jv_black' };
@@ -24,7 +24,6 @@ for (const [r, id, n, look] of [
 }
 const jailx = (e) => !!(DEF[e.def] && DEF[e.def].jailx);
 Object.assign(HB, { jv_yes: ['ui_coin', '答應'], jv_no: ['a_retreat', '不必'], pit_bury: ['parcel', '收屍'] });
-UI.jail = () => (lawSt().front ? frontPanel() : jailPanel());   // 拿掉 fac.js 包的那一層（破曉改成柵外的訪客）
 
 // 柵外的格子：門外那一格、往兩邊各一格、再往外一格、兩格
 function jailOutside(n) {
@@ -123,3 +122,5 @@ if (typeof pitDrop === 'function') {
 { const rf0 = UI.refresh; UI.refresh = function () { const r = rf0.apply(this, arguments); if (S && P && P.law && P.law.case) $('bar').classList.remove('wanted'); return r; }; }
 // 牢外的獄卒、訪客只在這張圖上演：換圖前收掉（他們沒有作息表，outBack 排不了位置）
 { const gm0 = gotoMap; gotoMap = function (id, x, y) { S.ents = S.ents.filter(e => !jailx(e)); return gm0(id, x, y); }; }
+// 獄卒端飯是一段幾秒的動畫：中途存的檔讀回來，那個獄卒不留在柵前（下一頓再來）
+{ const ls0 = loadState; loadState = function (o) { const r = ls0(o); if (r) S.ents = S.ents.filter(e => e.def !== 'jl_guard'); return r; }; }

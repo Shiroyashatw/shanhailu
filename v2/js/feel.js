@@ -179,7 +179,8 @@ function feelAsk(msg, go, goLabel) {
 function feelWhyHTML() {
   const F = S.feel; if (!F) return '';
   const L = (F.hist || []).slice(-2).map(x => `第 ${Math.floor(x.t / 1440) + 1} 日 ${hhmm(x.t % 1440)}・${x.text}`);
-  L.push(fx(FEEL_STR.ate, { h: Math.max(0, Math.round((S.t - F.ate) / 60)) }));
+  if (!(S.over && S.over.end === 'exec')) L.push(fx(FEEL_STR.ate, { h: Math.max(0, Math.round((S.t - F.ate) / 60)) }));   // 伏法不是餓死，不列
+  if (!L.length) return '';
   return `<div class="feel-why" data-testid="feel-why">${L.map(l => `<div>${esc(l)}</div>`).join('')}</div>`;
 }
 { const d0 = UI.death; UI.death = () => {

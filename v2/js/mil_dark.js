@@ -14,8 +14,7 @@ const kaLive = () => !window.ACT_FAST || !!kaF().live;   // 測試裡（ACT_FAST
 const kaHit = (k, p) => (kaF()[k] !== undefined ? !!kaF()[k] : rnd() < p);
 const kaS = () => S.ka || (S.ka = { hurt: 0, crate: null });
 Object.assign(CHARGE, { mil_treason: { wang: KA.TREASON.w, felony: true } }); CHARGE_N.mil_treason = '通敵';
-Object.assign(DEED, { mil_treason: { cls: 'evil', base: 50 }, embezzle: { cls: 'evil', base: 8 },
-  hold_tide: { cls: 'good_mid', base: 3 } });   // 擊退獸潮是舊版的重善；第二版 lawDeed 不算 heavy，照 renlu.js 的前例改成中善
+Object.assign(DEED, { mil_treason: { cls: 'evil', base: 50 }, embezzle: { cls: 'evil', base: 8 } });   // 守住獸潮（hold_tide）照舊版 LAW.DEEDS 是重善
 Object.assign(DEED_N, { mil_treason: '通敵', embezzle: '倒賣軍需', hold_tide: '守住獸潮' });
 MARKS.jemb = { n: '軍需', by: ['px_quarter', 'dy_smith'], c: 'mil_emb' };   // 拆箱拆出來的：破曉軍需帳、渡陰關軍械坊認得封記
 
@@ -221,7 +220,7 @@ function kaTideEnd(w0, d) {
       if (onWild()) { facBanner('獸潮破城・灰窯鎮受創'); edgeFlash('rgba(160,60,30,.5)'); }
     }
   }
-  if (held && kills > 0) lawDeed('hold_tide', true);   // 擋下了、你期間有出力：重善（第二版算中善）
+  if (held && kills > 0) lawDeed('hold_tide', true);   // 擋下了、你期間有出力：重善
   X.emb = 0; X.ldef = 0;
   if (tr) { X.treason = null; if (kaHit('treason', KA.TREASON.p)) kaTreasonCaught(); }
 }
