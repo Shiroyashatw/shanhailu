@@ -74,9 +74,9 @@ function trapSpring(kind) {
   const hp = Math.round(((T.hpPct ? Math.round(maxHp() * T.hpPct) : 0) + (T.hp || 0)) * mul), fat = Math.round((T.fat || 0) * mul);
   if (hp) { P.hp -= hp; UI.float(P.x, P.y, '-' + hp, '#ff7a6b'); UI.flash(P); out.push(dtx(DS.fx.hp, { n: hp })); }
   if (fat) { P.fat = clamp(P.fat + fat, 0, 100); out.push(dtx(DS.fx.fat, { n: fat })); }
-  if (T.dark && P.lights && (P.lights.lantern || P.lights.torch)) {   // 絆索：提燈打翻（油還在）、火把掉地上熄了
-    const L = P.lights.lantern; if (L && L.until > S.t) P.lamp = L.until - S.t;
-    lightAdd('lantern', 0); lightAdd('torch', 0); out.push(DS.fx.dark);
+  if (T.dark && P.lights && P.lights.lantern) {   // 絆索：提燈打翻（油還在，再點就好）；火把握在手上不會熄（V2-RE）
+    const L = P.lights.lantern; if (L.until > S.t) P.lamp = L.until - S.t;
+    lightAdd('lantern', 0); out.push(DS.fx.dark);
   }
   log(dtx(DS.log.sprung, { name: T.name, fx: out.join('，') || DS.fx.none }), 'bad'); UI.stopAuto();
   if (P.hp <= 0) return playerDie(T.name);

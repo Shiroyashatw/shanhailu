@@ -381,13 +381,13 @@ function dyHoleAsk(s) {
   if (relic) opts.push([s.probed ? '在洞口探查（探過了）' : '在洞口探查・1 小時', s.probed ? null : () => actRing(60, '探查', () => {
     passTime(60, {}); s.probed = 1; const loot = pick(DYK.relic.probe); for (const [id, n] of loot) addItem(id, n); log(`你在洞口的碎石裡摸到了${loot.map(([id, n]) => ITEMS[id].n + ' ×' + n).join('、')}。`, 'good'); })]);
   UI.choice(dyName(s), (relic ? '地面塌出一個洞，底下是不知道多少年前的墓道，有股陰冷的風往上吹。兩層深。' : '燒塌的屋子底下還有個地窖，裡頭有東西在動。')
-    + (dark ? '\n裡頭漆黑一片，沒有燈只看得見身邊一格。' : ''), opts);
+    + (dark ? '\n裡頭漆黑一片，沒有燈只看得見身邊兩格。' : ''), opts);
 }
 function dyEnter(s) {
   passTime(10, { safe: 1 }); if (S.over || S.arrest) return;
   const X = dynX(); if (!X.dd || X.dd.id !== s.id) { X.dd = { id: s.id, s: s.seed, n: s.kind === 'relic' ? 2 : 1, kind: s.kind, b: s.b }; if (S.maps) { delete S.maps.dynd1; delete S.maps.dynd2; } }
   s.known = 2; gotoMap('dynd1', ...cellXY(dyLayout(1).up));
-  log(`你下到了${dyName(s)}裡。`, 'sys'); if (!lightVal()) log('四下漆黑，只摸得到身邊一格。', 'bad');
+  log(`你下到了${dyName(s)}裡。`, 'sys'); if (!lightVal()) log('四下漆黑，只看得見身邊兩格。', 'bad');
 }
 function dyStairs() {
   const o = OB[K(P.x, P.y)], f = +mapId().slice(4);

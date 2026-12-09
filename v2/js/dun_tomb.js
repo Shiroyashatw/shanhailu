@@ -104,7 +104,7 @@ function tombEnter(f, hole) {
     if (!gv().ferry) { gv().ferry = 1; log('摸金頭在洞口補了一句：「出來的東西，拿去北岸東邊的渡口。」', 'sys'); }
     if (rnd() < GZ_HOLE.trap) { const n = Math.round(maxHp() * GZ_HOLE.hp); P.hp -= n; UI.float(P.x, P.y, '-' + n, '#ff7a6b'); log(`盜洞底下埋著舊機關，一排竹籤彈了出來（生命 −${n}）！`, 'bad'); corruptAdd(GZ_HOLE.cor, '竹籤上沾著屍毒'); if (P.hp <= 0) return playerDie('盜洞的機關'); }
   }
-  if (!lightVal()) log('四下漆黑，只摸得到身邊一格。', 'bad');
+  if (!lightVal()) log('四下漆黑，只看得見身邊兩格。', 'bad');
 }
 function tombOut() { gotoMap('fuzhao', ...GZ.out); log('你順著竹梯爬回丘頂，沼上的風是腥的。', 'sys'); save(); UI.refresh(); }
 { const DR0 = dunRecall; dunRecall = function () { if (S && mapId().startsWith('tomb')) { tombOut(); return true; } return DR0(); }; }

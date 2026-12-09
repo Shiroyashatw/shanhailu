@@ -58,8 +58,8 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     lightAdd('lantern', 0); P.hp = mh; trapSpring('rock'); ok(P.hp === mh - Math.round(mh * 0.12) * 2, '摸黑落石沒加倍');
     lightAdd('lantern', 2, 240); P.hp = mh; P.poison = 0; trapSpring('spike'); ok(P.hp === mh - 6, '屍毒刺沒扣 6');
     P.fat = 20; lightAdd('torch', 1, 60); trapSpring('trip');
-    ok(P.fat === 30 && lightVal() === 0 && P.lamp > 0 && !P.lights.lantern && !P.lights.torch, '絆索沒加疲累 10 或沒把燈熄了');
-    P.fat = 20; trapSpring('trip'); ok(P.fat === 40, '摸黑絆索疲累沒加倍');
+    ok(P.fat === 30 && lightVal() === 1 && P.lamp > 0 && !P.lights.lantern && P.lights.torch, '絆索沒加疲累 10、沒把提燈打翻或把火把弄熄了（V2-RE：火把不熄）');
+    lightAdd('torch', 0); P.fat = 20; trapSpring('trip'); ok(P.fat === 40, '摸黑絆索疲累沒加倍');
     P.hp = mh; P.fat = 20; P.poison = 0; lightAdd('lantern', 2, 240);
 
     // 4. 沒察覺踩上去就中（陷阱判過沒察覺），之後就沒了

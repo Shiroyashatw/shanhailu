@@ -25,7 +25,7 @@ const path = require('path');
     const want = { '枯骨獸徑・灰髯狼': 3, '枯骨獸徑・山豬': 2, '青霧藥林・灰髯狼': 1 };   // 開局是白天：逃兵入夜才出來（V2-AB）
     ok(JSON.stringify(Object.keys(out.count).sort().map(k => [k, out.count[k]])) === JSON.stringify(Object.keys(want).sort().map(k => [k, want[k]])), '數量不對 ' + JSON.stringify(out.count));
     ok(LAIRS.filter(l => l.tr).every(l => OB[K(l.tr[0], l.tr[1])] === O.TRACK), '窩旁沒有獸跡');
-    ok(OB[K(88, 57)] === O.SHED, '岔口沒有破棚');
+    ok(OB[K(...LAIRS[5].shed)] === O.SHED, '逃兵窩沒有破棚');
     const pack = S.ents.filter(e => e.lair === 0); ok(pack.length === 2 && pack.every(e => e.mon === 'wolf'), '狼群不是兩隻');
     // 季節：秋天獸跡 +1、冬天山豬 −1（沒有）
     const t0 = S.t; S.t = 60 * 1440 + 1320; out.autumn = LAIRS.map(lairCap); S.t = 90 * 1440 + 1320; out.winter = LAIRS.map(lairCap); S.t = t0;

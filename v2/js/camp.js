@@ -199,7 +199,7 @@ function campSleep() {
   const si = sleepInfo(), mins = Math.round(si.hours * 60), hit = rnd() < campRisk(S.t);
   const at = hit ? 2 * ri(1, Math.max(1, (mins >> 1) - 1)) : mins;   // 夜警擲中：睡到半路某個時刻被驚醒
   const t0 = S.t, fat0 = P.fat;
-  const lamp = lampSleep(); P._camp = 1; const ok = passTime(at, { fat: -si.rec / si.hours, food: 2 }); P._camp = 0; lampWake(lamp);   // 舊版露宿飽食每小時 2
+  const lamp = lampSleep(); P._camp = 1; const ok = passTime(at, { fat: -si.rec / si.hours, food: 1 }); P._camp = 0; lampWake(lamp);   // 舊版露宿飽食每小時 2；V2-RE 睡著減半
   restQi(si.lit ? 'camp' : 'cold', (S.t - t0) / mins);   // 露宿回氣（magic.js）
   if (S.over) return;
   gainProf('ying', 8);

@@ -99,11 +99,12 @@ function stageOf(stat, v) {
   if (stat === 'food') return L.find(x => x.open ? v > x.from : v >= x.from) || L[L.length - 1];
   return L.find(x => v < x.to) || L[L.length - 1];
 }
-// 每步：飽食 −4／時（睡著 −1.25／時，冬天 ×1.25）；疲累 +2／時（心志、負重加減，睡著不加）；
+// 每步：飽食 −3.5／時（睡著減半 −0.625／時，冬天 ×1.25；V2-RE 調，原本醒 4、睡 1.25，一天吃掉近四個乾餅）；疲累 +2／時（心志、負重加減，睡著不加）；
 // 飽食 ≥30 回 1 生命／時；斷糧扣 3／時、力竭扣 2／時，合計上限 6／時
-// o.food：每小時的飽食消耗（露宿 2），沒給是 4、睡床 1.25。o.fat：這段行動每小時的疲累（採集、撿柴照舊版給的量），沒給就是 2。寒意（clime.js）：發冷起疲累 ×1.2、寒顫起不回血、凍僵扣 1／時、凍斃扣 3／時
+// o.food：每小時的飽食消耗（露宿 1），沒給照 SAT_H。o.fat：這段行動每小時的疲累（採集、撿柴照舊版給的量），沒給就是 2。寒意（clime.js）：發冷起疲累 ×1.2、寒顫起不回血、凍僵扣 1／時、凍斃扣 3／時
 // 每小時的飽食消耗、疲累累積的倍率（身體結算與狀態說明 stip.js 共用）。sickFx：病的影響（sick.js）；cf：這一刻的寒意影響
-const satRate = (o) => (o.food !== undefined ? o.food : o.sleep ? 1.25 : 4) * SHL_DATA.SEASON.FOOD_MULT[SHL_TIME.seasonOf(S.t)] * sickFx().foodMult;
+const SAT_H = { wake: 3.5, sleep: 0.625 };   // V2-RE：一天（醒 16、睡 8）約 61，乾餅一個加一頓像樣的飯
+const satRate = (o) => (o.food !== undefined ? o.food : o.sleep ? SAT_H.sleep : SAT_H.wake) * SHL_DATA.SEASON.FOOD_MULT[SHL_TIME.seasonOf(S.t)] * sickFx().foodMult;
 const fatMult = (cf) => clamp(1 - (attrVal('xin') - 10) * 0.02, 0.6, 1.3) * (1 - affixSum('fatred') / 100) * LOAD_FAT[loadTier()] * (cf.fatMult || 1) * curseFat() * sickFx().fatMult;
 function tickBody(o) {
   const sf = sickFx(), cf = coldTick();

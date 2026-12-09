@@ -31,11 +31,11 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     ok(S.maps.wild && S.maps.wild.ents.some(e => e.k === 'npc'), '地表的人沒收起來');
     const sig1 = sig();
 
-    // 2. 黑暗視野：沒光只看得到身邊一格；點提燈變大；牆擋視線
+    // 2. 黑暗視野：沒光只看得到身邊兩格（V2-RE，舊版一格）；點提燈變大；牆擋視線
     const nVis = () => VIS.reduce((a, v) => a + v, 0);
     ok(lightVal() === 0, '一開始就有光');
-    let far = 0; for (let k = 0; k < VIS.length; k++) if (VIS[k] && Math.max(Math.abs(k % MW - P.x), Math.abs(((k / MW) | 0) - P.y)) > 1) far++;
-    ok(far === 0 && nVis() >= 1, '沒光看得到一格以外 ' + far);
+    let far = 0; for (let k = 0; k < VIS.length; k++) if (VIS[k] && Math.max(Math.abs(k % MW - P.x), Math.abs(((k / MW) | 0) - P.y)) > SAFE.DARK_SIGHT) far++;
+    ok(far === 0 && nVis() >= 1, '沒光看得到兩格以外 ' + far);
     const v0 = nVis();
     addItem('lantern', 1); addItem('veg_oil', 1); useItem(P.inv.findIndex(i => i.id === 'lantern')); closePanel();
     ok(lightVal() === 2 && countItem('veg_oil') === 0 && P.lights.lantern, '提燈點不起來');

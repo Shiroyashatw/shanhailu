@@ -68,6 +68,7 @@ function dunLayout(f) {
     content: { chest: DCNT.chest, elite: DCNT.elite, event: DCNT.event, gather: DCNT.gather, trap: DCNT.trap, rest: [].concat(DCNT.rest)[f - 1] || 0, lockP: DCH.lockP, upP: DCH.upP, eqP: DCH.eqP, loot: t1.eq, lootUp: t2.eq,
       silver: t1.silver, mats: t1.mats.filter(([id]) => ITEMS[id]), rare: t1.rare, rareUp: t2.rare, events: DTHEME.events, traps: DTHEME.traps, gatherList: DTHEME.gather } },
   (i) => h2(i, f * 7919 + S.dun.c, S.dun.s));
+  if (f < SAFE.DUN_ELITE_FROM) for (const m of F.mons) m.elite = false;   // V2-RE：窯口那層不出菁英（格局照擲，只是不升菁英）
   F.key = key; F.t1 = t1; F.t2 = t2; return (DUNF[f] = F);
 }
 function dunBuild(f) {
@@ -137,7 +138,7 @@ function freeNear(x, y) {
 }
 for (const f of [1, 2]) MAPS['guyao' + f] = { name: '亂葬古窯・' + GY.floorNames[f - 1], build: () => dunBuild(f), init: () => dunInit(f) };
 
-/* ---------- 照明（舊版 DUN_LIGHT：提燈 +2 一份油 4 個時辰、火把 +1 一個時辰；上限 3） ---------- */
+/* ---------- 照明（舊版 DUN_LIGHT：提燈 +2 一份油 4 個時辰、火把 +1；火把 V2-RE 改燒 3 小時（safe.js）；上限 3） ---------- */
 // lightAdd(名字, 加多少, 幾分鐘)：加或換掉一個光源；加 0 或 0 分鐘＝熄掉。照明術（V2-S）也叫這支
 const LIGHT_NAME = { lantern: '提燈', torch: '火把' };
 function lightAdd(name, add, mins) {
@@ -182,16 +183,16 @@ function lightLabel(id) {
 }
 function lightTags() {
   if (!S) return ''; let t = '';
-  if (!outdoors()) { const v = lightVal(); t += `<span class="tag" style="color:${v ? '#f2b441' : '#9bb0ab'}"${tipAt('dark')}>${v ? `照明 ${v}・視野 ${1 + v}` : '漆黑・視野 1'}</span>`; }
+  if (!outdoors()) { const v = lightVal(); t += `<span class="tag" style="color:${v ? '#f2b441' : '#9bb0ab'}"${tipAt('dark')}>${v ? `照明 ${v}・視野 ${SAFE.DARK_SIGHT + v}` : `漆黑・視野 ${SAFE.DARK_SIGHT}`}</span>`; }
   for (const k in P.lights || {}) { const m = P.lights[k].until - S.t; if (m > 0 && LIGHT_NAME[k]) t += `<span class="tag" style="color:#f2b441"${tipAt('light:' + k)}>${LIGHT_NAME[k]} 剩 ${(m / 60) | 0}:${String(m % 60).padStart(2, '0')}</span>`; }
   return t;
 }
 
-/* ---------- 視野：地城全黑，看得到 1＋照明值 格，看不穿牆（los）；見過的格子記在 S.seen（小地圖） ---------- */
+/* ---------- 視野：地城全黑，看得到 2（SAFE.DARK_SIGHT，舊版 1）＋照明值 格，看不穿牆（los）；見過的格子記在 S.seen（小地圖） ---------- */
 const VIS = new Uint8Array(MW * MH), SEEN = new Uint8Array(MW * MH); let VIS_KEY = '';
 function dunSee() {
   if (!S || outdoors()) return;
-  const r = 1 + lightVal(), key = mapId() + ',' + P.x + ',' + P.y + ',' + r; if (key === VIS_KEY) return;
+  const r = SAFE.DARK_SIGHT + lightVal(), key = mapId() + ',' + P.x + ',' + P.y + ',' + r; if (key === VIS_KEY) return;
   VIS_KEY = key; VIS.fill(0); let fresh = 0;
   for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
     const x = P.x + dx, y = P.y + dy; if (!inb(x, y) || dx * dx + dy * dy > r * r + r || !los(P.x, P.y, x, y)) continue;
@@ -256,7 +257,7 @@ function mapStepped() {
   if (o === O.KMOUTH) {
     const same = S.dun && S.dun.c === dunCycle(), dark = !countItem('lantern') && !(countItem('wood') && countItem('tinder'));
     return UI.choice('亂葬古窯', SHL_LORE.VISIT.guyao + '\n\n' + (same ? '今天進去過，裡面的路還記得。' : '每一天進去，裡面的路都不一樣。')
-      + (dark ? '\n裡頭漆黑一片，沒有光只看得見身邊一格。提燈（天星分號有賣）或柴＋火折子點的火把可以照路。' : ''), [['走進窯口', dunEnter], ['離開']]);
+      + (dark ? '\n裡頭漆黑一片，沒有光只看得見身邊兩格。提燈（天星分號有賣）或柴＋火折子點的火把可以照路。' : ''), [['走進窯口', dunEnter], ['離開']]);
   }
   if (o === O.DSTAIR_OUT) return UI.choice(DS.kind.up, DS.desc.up, [['撤出，回到地表', dunOut], ['留下']]);
   if (o === O.DSTAIR_DN) return UI.choice(DS.kind.down, '窯道往下走，更深、更暗，灰也更厚。', [['下到' + GY.floorNames[1], () => dunStairs(2)], ['留下']]);
@@ -268,7 +269,7 @@ function dunEnter() {
   if (!S.dun || S.dun.c !== c) { S.dun = { c, s: (rnd() * 1e9) | 0 }; if (S.maps) { delete S.maps.guyao1; delete S.maps.guyao2; } }   // 新的一輪：重新生成
   gotoMap('guyao1', ...cellXY(dunLayout(1).up));
   log(DS.log.enter.replace('{name}', '亂葬古窯').replace('{floor}', GY.floorNames[0]), 'sys');
-  if (!lightVal()) log('四下漆黑，只摸得到身邊一格。', 'bad');
+  if (!lightVal()) log('四下漆黑，只看得見身邊兩格。', 'bad');
 }
 function dunStairs(f) {
   passTime(6, { safe: 1 }); if (S.over) return;

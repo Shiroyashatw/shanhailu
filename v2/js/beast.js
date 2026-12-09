@@ -11,7 +11,7 @@ let LAIRS = [
   { src: ['kugu', 't3'], x: 16, y: 75, tr: [17, 74], rad: 4 },   // 枯骨獸徑・落單的狼
   { src: ['kugu', 'x1'], x: 27, y: 68, tr: [28, 67], rad: 4 },   // 枯骨獸徑・鹿徑（舊版探查才出現；第二版沒有探查，直接放）
   { src: ['qingwu', 't1'], x: 8, y: 47, tr: [9, 46], rad: 4 },   // 青霧藥林・狼
-  { src: ['chakou', 't1'], x: 87, y: 58, shed: [88, 57], rad: 1, night: 1 } // 野徑岔口・逃兵，守在破棚邊；只在黃昏到天亮出沒
+  { src: ['chakou', 't1'], x: 75, y: 65, shed: [76, 64], rad: 1, night: 1 } // 逃兵，守在破棚邊；只在黃昏到天亮出沒。V2-RE 從岔口（87,58，離南門 14 格）挪到往廢礦的路邊，鎮門外 15 格是巡邏的安全帶（safe.js）
 ].map(lairOf);
 // 窩的野獸、上限、名稱讀舊版的獸跡點（每張戶外圖的 lairs 都過這一手）
 function lairOf(l) {
@@ -56,7 +56,7 @@ function lairFill(hide, only) {
   });
 }
 function beastInit() { lairFill(false); }
-function beastHour() { if (outdoors()) lairFill(true, l => l.night); if (onWild()) mistBeasts(); }   // 每小時（game.js passTime）：每張戶外圖的夜窩跟著天色出來、躲回去（灰窯原岔口、官道廢烽台的逃兵）；mistBeasts：紅霧潮夜裡的紅霧妖（mist.js）
+function beastHour() { if (outdoors()) lairFill(true, l => l.night); if (onWild()) mistBeasts(); }   // 每小時（game.js passTime）：每張戶外圖的夜窩跟著天色出來、躲回去（灰窯原往廢礦路邊、官道廢烽台的逃兵）；mistBeasts：紅霧潮夜裡的紅霧妖（mist.js）
 function beastDawn() {
   for (let i = S.ents.length - 1; i >= 0; i--) if (S.ents[i].k === 'mon' && S.ents[i].dead) S.ents.splice(i, 1);   // 屍首不留，死了的由窩補新的
   lairFill(true);

@@ -70,7 +70,7 @@ const FLOW = (opts) => {
     // 鎮民:人數、名字、每人有床或是站崗
     out.count = NPCS.filter(d => inTown(d.pos[0], d.pos[1])).length;   // 岔口黑攤的攤主（V2-O）住鎮外，不算鎮民
     out.names = NPCS.map(d => d.n);
-    out.noBed = NPCS.filter(d => !d.bed && !(d.guard && d.sched.length === 1)).map(d => d.id);
+    out.noBed = NPCS.filter(d => !d.bed && !(d.guard && (d.sched.length === 1 || d.patrolHy))).map(d => d.id);   // 站崗、巡路的差役不睡
     out.noLines = NPCS.filter(d => !d.lines || !d.lines.length || d.lines.some(l => !l || l.includes('{'))).map(d => d.id);
     // 差役走得到牢房與證物箱
     out.guards = NPCS.filter(d => d.guard).map(d => { const e = S.ents.find(x => x.def === d.id); return !!findPath(e, e.x, e.y, JAIL_POS[0], JAIL_POS[1], 20000) && !!findPath(e, e.x, e.y, EVID_KEY % MW, (EVID_KEY / MW) | 0, 20000); });
@@ -115,7 +115,7 @@ const FLOW = (opts) => {
   assert.ok(r.count >= 22 && r.count <= 27, '鎮民人數');
   assert.strictEqual(new Set(r.names).size, r.names.length, '名字不重複');
   assert.deepStrictEqual(r.noBed, []); assert.deepStrictEqual(r.noLines, []);
-  assert.ok(r.guards.length === 4 && r.guards.every(Boolean), '差役走得到牢房');
+  assert.ok(r.guards.length === 6 && r.guards.every(Boolean), '差役走得到牢房');
   assert.ok(r.wolves.length && r.wolves.every(Boolean), '狼在鎮外且進不了鎮');
   assert.ok(r.shopNoon.every(x => x.endsWith(':ok')), r.shopNoon.join());
   assert.ok(r.bedAt3[0] / r.bedAt3[1] >= .75, '凌晨三點多數人在床上');

@@ -126,7 +126,7 @@ function jkEnter() {
   if (t.c !== c) { t.c = c; t.st = {}; if (S.maps) for (const g of [1, 2, 3, 4]) delete S.maps['jiku' + g]; }   // 新的一輪：重新生成、怪回來
   gotoMap('jiku1', ...cellXY(jkLayout(1).up));
   log(dtx(DS.log.enter, { name: '沉淵祭窟', floor: JK_FN[0] }), 'sys');
-  if (!lightVal()) log('四下漆黑，只摸得到身邊一格。', 'bad');
+  if (!lightVal()) log('四下漆黑，只看得見身邊兩格。', 'bad');
 }
 function jkOut() { gotoMap('fuzhao', ...JK_OUTAT); log('你順著裂口的石階爬回崖上，炭盆的熱氣撲在臉上。', 'sys'); save(); UI.refresh(); }
 { const DR0 = dunRecall; dunRecall = function () { if (S && mapId().startsWith('jiku')) { jkOut(); return true; } return DR0(); }; }
@@ -268,7 +268,7 @@ const JK_SAY = { day: ['……', '淵下的東西，不收空手的人。', '香
 dangerNear = function () { for (const e of S.ents) if (!e.dead && isHostile(e) && !jkCalm(e) && mdist(e, P) <= 6 && los(e.x, e.y, P.x, P.y)) return true; return false; };   // 不動手的巫祝不算危險
 // 裂口：上過香、或看門的都倒了才放行；不然問要不要硬闖
 function jkMouth() {
-  const g = jkGuards(), lit = lightVal() || countItem('lantern') || (countItem('wood') && countItem('tinder')), base = SHL_LORE.VISIT.jiku + (lit ? '' : '\n裡頭漆黑一片，沒有光只看得見身邊一格。');
+  const g = jkGuards(), lit = lightVal() || countItem('lantern') || (countItem('wood') && countItem('tinder')), base = SHL_LORE.VISIT.jiku + (lit ? '' : '\n裡頭漆黑一片，沒有光只看得見身邊兩格。');
   if (jkSt().pass === jkDawn() || !g.length) return UI.choice('沉淵祭窟', base + '\n\n' + (g.length ? '巫祝往旁邊讓了一步。' : '守門的巫祝倒在炭盆邊。') + '每七天裡面的路會換一次。', [['順著裂口往下走', jkEnter]]);
   if (g.some(e => e.aw)) { jkBack(); return log('巫祝擋在裂口前，杖頭的骷髏對著你。', 'bad'); }
   UI.choice('沉淵祭窟', base + '\n\n兩個巫祝守在裂口前，誰也沒看你一眼。供桌上沒有你的香。', [['硬闖', () => {
