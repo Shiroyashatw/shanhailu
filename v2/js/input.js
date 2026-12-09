@@ -77,7 +77,7 @@ cv.addEventListener('pointerleave', () => { hover = null; tipEl.style.display = 
 cv.addEventListener('wheel', (ev) => { ev.preventDefault(); zoomBy(ev.deltaY < 0 ? 1 : -1); }, { passive: false });
 cv.addEventListener('contextmenu', (ev) => ev.preventDefault());
 function tipText(x, y) {
-  if (x === P.x && y === P.y) { const t = hintText(); return '你' + (t ? `\n<small>${esc(t)}</small>` : ''); }
+  if (x === P.x && y === P.y) { const t = unNeed(hintText()); return '你' + (t ? `\n<small>${esc(t)}</small>` : ''); }
   if (!outdoors() && !VIS[K(x, y)]) return '';   // 地城：看不見的格子不透露
   const e = entAt(x, y), k = K(x, y), out = [];
   if (e) { const st = doingOf(e); out.push(`${seeTip(e)}${esc(eName(e))} <small>${esc(eRole(e))}${st ? ' · ' + esc(st) : ''}${e.hp < e.mhp && !isHostile(e) ? ' · 受傷' : ''}</small>`); }   // 在做什麼、敵人傷勢（hint.js）

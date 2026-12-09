@@ -4,6 +4,12 @@
 function setBar(id, f, txt) { const el = $(id); el.querySelector('b').style.width = clamp(f * 100, 0, 100) + '%'; el.querySelector('.n').textContent = txt; }
 // 內容沒變就不重建（每步都畫 HUD：重建會讓滑鼠停著的那一格閃、也白花時間）
 const htmlIf = (el, h) => { if (el._h !== h) { el._h = h; el.innerHTML = h; } };
+// 時鐘與日期（跑條一步步走時只更新這兩行，act.js）
+function hudClock() {
+  const D = SHL_DATA, TS = D.TIME_STR, t = S.t, y = TM.yearOf(t);
+  $('c-time').innerHTML = `${TS.phase[TM.phaseOf(t)]} <span>${String(hour()).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}</span> ${TS.weather[wxNow()]}`;
+  $('c-date').innerHTML = `${D.YEAR_NAMES[y] || y + 1}年${D.SEASONS[TM.seasonOf(t)]}・第 ${TM.dayOfSeason(t)} 日${festLabel()}`;   // 節名、獸潮（fest.js）
+}
 function refreshHUD() {
   if (!S) return;
   $('s-name').textContent = P.name; $('s-org').textContent = SHL_DATA.ORIGINS[0].name;
@@ -21,9 +27,7 @@ function refreshHUD() {
   if (P.forbid || P.ageAdd) tags += `<span class="tag" style="color:#ff8aa0"${tipAt('forbid')}>禁術・${wuAge()} 歲</span>`;   // 禁術的痕跡（forbid.js）
   for (const e of S.ents) if (e.follow && !e.dead) tags += `<span class="tag pal"${tipAt('pal:' + e.id)}>${esc(eName(e))}</span>`;
   htmlIf($('tags'), tags + corruptTags() + sickTags() + campTags() + combatTags() + lightTags() + stirTags());
-  const D = SHL_DATA, TS = D.TIME_STR, t = S.t, y = TM.yearOf(t);
-  $('c-time').innerHTML = `${TS.phase[TM.phaseOf(t)]} <span>${String(hour()).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}</span> ${TS.weather[wxNow()]}`;
-  $('c-date').innerHTML = `${D.YEAR_NAMES[y] || y + 1}年${D.SEASONS[TM.seasonOf(t)]}・第 ${TM.dayOfSeason(t)} 日${festLabel()}`;   // 節名、獸潮（fest.js）
+  hudClock();
   $('c-place').textContent = regionName(P.x, P.y);
   $('bar').classList.toggle('wanted', !!P.wanted); $('a-stance').classList.toggle('on', !!P.stance);
   drawMini(); renderSkillBar(); renderQuestHUD(); stipRefresh();
@@ -155,13 +159,13 @@ function helpPages() {
   const nm = (id) => BLD[BIDX[id]].n, who = (d) => DEF[d].n, inn = NPCS.find(d => d.inn).n, hh = (m) => hhmm(m);
   return [
     ['基本操作', kv([['WASD / 方向鍵', '移動。撞人，他頭上出按鈕（數字鍵或點；再走一步換位置）；撞物件，一件事的直接做，幾件事的出小選單'],
-      ['F', '互動：對面前的人或東西；面前沒有就對身邊唯一的那個'], ['Shift + 方向', '直接攻擊那個方向的對象'],
-      ['跑條', '撬鎖、偷、採集、撿柴這類花時間的事，頭上一圈填滿才算數；中途按方向鍵或 Esc 放棄'],
+      ['F', '互動：對面前的人或東西；面前沒事就撿腳下的東西、採腳下的作物；再沒有就對身邊唯一的那個，或走到面前地上的東西撿起來'], ['Shift + 方向', '直接攻擊那個方向的對象'],
+      ['跑條', '撬鎖、偷、採集、撿柴這類花時間的事，頭上一圈填滿才算數；跑條時時間照走、別人照常走動。中途按方向鍵或 Esc 放棄（已經過的時間算數，東西沒拿到）'],
       ['滑鼠', '點地面走過去，點相鄰的人或物件互動，點自己撿東西；停在東西、按鈕、左上的狀態牌上看說明'],
-      ['G', '撿起腳下的東西、採腳下的作物與藥圃'], ['空白鍵', '等一回合（2 分鐘）'], ['R', '鎮上：坐下休息一小時。鎮外：露宿（生火、睡到天亮）'],
+      ['G', '只撿腳下的東西、採腳下的作物與藥圃（面前有人或東西時 F 先做面前的）'], ['空白鍵', '等一回合（2 分鐘）'], ['R', '鎮上：坐下休息一小時。鎮外：露宿（生火、睡到天亮）'],
       ['I C H L M J', '行囊 · 角色 · 說明 · 紀錄 · 大地圖（或點小地圖）· 勢力'], ['1–8 · Z · X · Q', '技能欄 · 防禦 · 待機 · 切換「動武」（拿弓弩時是射箭）'],
       ['滾輪 / + −', '縮放畫面'], ['面板裡', '數字鍵選，Esc 關。格子點一格選，雙擊或 Shift＋點直接用；方向鍵、Enter、Tab 換頁或換邊']], 1)
-      + '<p class="note">技能欄上方那一行小字，會說腳下有什麼可撿、面前有什麼可撞。</p>'],
+      + '<p class="note">技能欄上方那一行小字，會說腳下有什麼可撿、面前有什麼可撞；做不了的，橘色字寫缺什麼、去哪弄。技能欄只放學會的招式，熟練到了自己會放上去。</p>'],
     ['生活', kv([['飽食 · 疲累', '左上狀態卡。餓了在行囊選食物按「吃」；太累要睡覺'],
       ['睡覺', `到${nm('hy_inn')}找${inn}「住一晚」（${INN.rest} 兩起），睡客房的床到天亮，生命回滿、疲累歸零。也能喝碗熱湯`],
       ['買賣', '撞店主點頭上的「買賣」。每家店有營業時段，打烊了滑鼠移到店主或店門上看幾點開門。店只收自己那一類的貨，議價熟練與口才讓價錢好一些'],

@@ -180,3 +180,4 @@ MAPS.xikou = {
 };
 // 乘黃車（借官道的畫）：撞車＝找車把式
 Object.assign(ODEF[O.XK_CART], { use() { const e = S.ents.find(x => x.def === 'xk_driver' && !x.dead); if (e) interactPanel(e); else UI.info('乘黃車', '車把式不在，車停著。'); } });
+{ const OH0 = objHint; objHint = function (k) { return OB[k] === O.XK_CART ? { how: '撞上去', act: '找車把式', t: '', st: '往灰窯鎮的乘黃車', off: false } : OH0(k); }; }   // 提示列與滑鼠說明（hint.js）

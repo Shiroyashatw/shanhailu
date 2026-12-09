@@ -45,7 +45,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
         if (!h) continue;
         out.types.add(o);
         ok(h.act && h.how, `${id} ${ODEF[o].n}（${o}）objHint 沒有字`);
-        if (h.off || h.how === '站上去按 G' || h.how === '走過去') continue;   // 現在沒事做、田裡的作物、走過才看得到的前兆：不描
+        if (h.off || h.how === '站上去按 F' || h.how === '走過去') continue;   // 現在沒事做、田裡的作物、走過才看得到的前兆：不描
         const L = per[o] || (per[o] = []); if (L.length < 2) L.push(k);
       }
       for (const o in per) for (const k of per[o]) {

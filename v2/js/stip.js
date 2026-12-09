@@ -121,7 +121,7 @@ const TIPS = {
   glow() { return { t: '掌燈', what: '掌心點著光。', now: '在古窯裡算一份照明，看得更遠。', left: `還剩 ${tDur(P.light - S.t)}。`, fix: '時間到自己熄。' }; },
   dark() {
     const v = lightVal();
-    return { t: v ? `照明 ${v}` : '漆黑', what: '古窯裡沒有天光，只看得見身邊幾格。', now: `視野 ${1 + v} 格（看不穿牆）。`, left: '',
+    return { t: v ? `照明 ${v}` : '漆黑', what: '古窯裡沒有天光，只看得見身邊幾格。', now: `視野 ${SAFE.DARK_SIGHT + v} 格（看不穿牆）。`, left: '',
       fix: '在行囊裡點提燈（要燈油）或火把（柴＋火折子）；掌燈的術也算。' };
   },
   light(k) {

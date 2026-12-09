@@ -267,21 +267,21 @@ function fmDesc(p) {
   if (p.fz) out.push(p.fz === 'dregs' ? '施了藥渣' : '施了草木灰');
   return out.join('・');
 }
-// 撞上去現在會做什麼：[動作, 時間, 做不了的原因]
+// 撞上去現在會做什麼：[動作, 時間, 做不了的原因, 缺什麼（hint.js need：提示列醒目、撞上去與 F 說同一句）]
 function fmWhat(p, x, y) {
-  if (!p) { const s = fmSiteAt(mapId(), x, y); return ['看看', '', `${FM_SITES[s].who}的田，找${FM_SITES[s].who}租（一畦一季 ${fmPrice(s)} 兩）`]; }
-  if (!p.till) return ['翻土', '20 分鐘', countItem('hoe') ? '' : '要鋤頭'];
-  if (!p.crop) return ['下種', '', FM_ORDER.some(c => countItem(fmSeed(c))) ? '' : '身上沒有種子'];
+  if (!p) { const s = fmSiteAt(mapId(), x, y); return ['看看', '', '', `還沒租・找${FM_SITES[s].who}租（一畦一季 ${fmPrice(s)} 兩）`]; }
+  if (!p.till) return ['翻土', '20 分鐘', '', countItem('hoe') ? '' : needItem('hoe', '石記也打得出來')];
+  if (!p.crop) return ['下種', '', '', FM_ORDER.some(c => countItem(fmSeed(c))) ? '' : '缺種子・天星分號賣菜種，老藥農賣藥草種子；番薯、蔥拿收成當種'];
   if (fmIdle(p)) return ['鏟掉', '', ''];
   if (p.bug && countItem('mint_water')) return ['灑薄荷水', '', ''];
   if (p.st === 'ripe') return ['收成', '10 分鐘', ''];
   if (fmWet(p)) return ['看看', '', '今天不用澆了'];
-  return ['澆水', '', fmWaterSrc(p) ? '' : '身邊三格沒有水，水囊也空了'];
+  return ['澆水', '', '', fmWaterSrc(p) ? '' : '缺水・身邊三格沒有水，水囊也空了（回河邊、井邊裝）'];
 }
 function fmWaterSrc(p) { return fmNearWater(P.x, P.y) ? 'here' : countItem('waterskin') && fmS().skin > 0 ? 'skin' : ''; }
 ODEF[O.FARM].hint = (k, x, y) => {
-  const p = fmAt(mapId(), x, y), [act, t, why] = fmWhat(p, x, y), d = fmDesc(p);
-  return { how: '撞上去', act, t, st: [d, why].filter(Boolean).join('；'), off: !!why || act === '看看' };
+  const p = fmAt(mapId(), x, y), [act, t, why, need] = fmWhat(p, x, y), d = fmDesc(p);
+  return { how: '撞上去', act, t, st: [d, why].filter(Boolean).join('；'), off: !!why || !!need || act === '看看', need: need || '' };
 };
 ODEF[O.FARM].use = (x, y) => farmBump(x, y);
 function farmBump(x, y) {

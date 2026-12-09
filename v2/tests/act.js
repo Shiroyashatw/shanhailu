@@ -44,10 +44,12 @@ const SHOT = '/tmp/v2ua'; fs.mkdirSync(SHOT, { recursive: true });
   await key('ArrowDown');
   out.ringCancel = await ev((r) => ({ act: !!ACT, dt: S.t - r.t, moved: P.x !== r.x || P.y !== r.y, dw: countItem('wood') + countItem('wood_wet') - r.w, log: lastLog() }), r0);
   ok(out.ringOn === '撿柴', 'F 對著樹沒有開始跑條 ' + out.ringOn);
-  ok(!out.ringCancel.act && out.ringCancel.dt === 0 && !out.ringCancel.moved && out.ringCancel.dw === 0, '跑條中按移動鍵沒放棄 ' + JSON.stringify(out.ringCancel));
+  // V2-RD：跑條期間世界照常走，放棄時已經過去的時間算數（不到一整段、兩分鐘一步）
+  ok(!out.ringCancel.act && out.ringCancel.dt < 60 && out.ringCancel.dt % 2 === 0 && !out.ringCancel.moved && out.ringCancel.dw === 0, '跑條中按移動鍵沒放棄 ' + JSON.stringify(out.ringCancel));
   // 不按就會自己跑完
+  const r1 = await ev(() => ({ t: S.t }));
   await key('KeyF'); await p.waitForTimeout(1300);
-  out.ringDone = await ev((r) => ({ act: !!ACT, dt: S.t - r.t }), r0); ok(!out.ringDone.act && out.ringDone.dt === 60, '跑條沒有自己跑完 ' + JSON.stringify(out.ringDone));
+  out.ringDone = await ev((r) => ({ act: !!ACT, dt: S.t - r.t }), r1); ok(!out.ringDone.act && out.ringDone.dt === 60, '跑條沒有自己跑完 ' + JSON.stringify(out.ringDone));
   await ev(() => { window.ACT_FAST = true; });
 
   // 3. 撞人：頭上一排按鈕；數字鍵有用；走開就收；再走一步換位置
@@ -102,7 +104,7 @@ const SHOT = '/tmp/v2ua'; fs.mkdirSync(SHOT, { recursive: true });
   await key('Escape');
   const st0 = await ev(() => P.stance); await key('KeyQ'); ok(await ev((s) => P.stance !== s, st0), 'Q 沒有切換動武'); await key('KeyQ');
   // F 對空地：說明身邊沒東西
-  await ev(() => { P.x = 30; P.y = 60; while (!passable(P.x, P.y) || DIRS.some(([dx, dy]) => OB[K(P.x + dx, P.y + dy)] || entAt(P.x + dx, P.y + dy))) P.x++; });
+  await ev(() => { P.x = 30; P.y = 60; while (!passable(P.x, P.y) || DIRS.some(([dx, dy]) => OB[K(P.x + dx, P.y + dy)] || entAt(P.x + dx, P.y + dy) || fishWaterAt(P.x + dx, P.y + dy))) P.x++; });
   await key('KeyF'); ok(/身邊沒有可以互動的東西/.test(await ev(() => lastLog())), 'F 對空地沒有說明');
 
   // 5. 物件旁的小選單（窯神廟香案：祈禱、畫符兩件事）與說明泡泡（路牌）

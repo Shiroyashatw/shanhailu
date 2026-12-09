@@ -237,7 +237,7 @@ function qqWhistle(e) {
     if (e.gold) S.gitems.push({ x: e.x, y: e.y, id: 'gold', n: e.gold, z: -1 });
     e.inv = []; e.gold = 0; e.st = 'f'; e.anger = 40; UI.emote(e, '狼！'); log(`林子裡竄出一頭狼，${eName(e)}丟下東西就跑。`, 'crime');
     crime('rob', { victim: e, value: v });
-  }, { crime: true });
+  }, { crime: true, still: 1 });
 }
 
 /* ---------- 當家的、守卡頭目的頭上 ---------- */

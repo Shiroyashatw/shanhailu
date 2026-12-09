@@ -67,7 +67,9 @@ const assert = require('assert');
   const live = await p.evaluate(() => { const a = $('stip').innerText; P.bleed = 1; refreshHUD(); const b2 = $('stip').innerText; P.bleed = 0; refreshHUD(); return [a.includes('還有 3 息'), b2.includes('還有 1 息'), $('stip').style.display === 'none']; });
   assert.deepStrictEqual(live, [true, true, true], '說明卡沒跟著更新');
   // 說明卡的每小時速率跟身體結算同一支：醒著過一小時，飽食、疲累實際變的量等於說明寫的速率
-  const rate = await p.evaluate(() => { P.sat = 80; P.fat = 20; P.cold = 0; const a = [satPerH(), fatPerH()], s0 = P.sat, f0 = P.fat; passTime(60, { safe: 1 }); return [a, [s0 - P.sat, P.fat - f0]]; });
+  const rate = await p.evaluate(() => { P.sat = 80; P.fat = 20; P.cold = 0; P.sick.cur = {}; P.wanted = 0; lawSt().w = 0;   // 前面塞的病會在這一小時裡變重；通緝著，南門巡路的差役會過來抓人
+    const a = [satPerH(), fatPerH()], s0 = P.sat, f0 = P.fat, t0 = S.t; passTime(60, { safe: 1 }); const h = (S.t - t0) / 60;   // 有東西靠近會提早停（獸潮的牌子還掛著），照實際過的時間算
+    return [a, [(s0 - P.sat) / h, (P.fat - f0) / h]]; });
   assert.ok(Math.abs(rate[0][0] - rate[1][0]) < 1e-6 && Math.abs(rate[0][1] - rate[1][1]) < 1e-6, '說明的速率跟實際不同 ' + JSON.stringify(rate));
   // 地城裡的照明牌
   const dark = await p.evaluate(() => { P.x = GY_MOUTH[0]; P.y = GY_MOUTH[1]; P.lights = {}; P.light = 0; dunEnter(); closePanel(); refreshHUD(); return !!document.querySelector('#tags [data-tip="dark"]') && statTip('dark').includes('視野'); });

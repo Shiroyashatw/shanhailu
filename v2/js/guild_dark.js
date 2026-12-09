@@ -76,7 +76,7 @@ function gkPanel(e, ln) {
     dbl() { this.on.deal.call(this); },
     on: {
       ln(k) { this.ln = k; this.pick = null; this.msg = ''; }, pick(i) { this.pick = +i; },
-      deal() { const k = this.ln, i = this.pick; if (!GKL[k].track && i === null) return; actRing(10, '交貨', () => gkDeal(e, k, i), { crime: 1 }); },
+      deal() { const k = this.ln, i = this.pick; if (!GKL[k].track && i === null) return; actRing(10, '交貨', () => gkDeal(e, k, i), { crime: 1, still: 1 }); },
       back() { interactPanel(e); }
     } });
 }
@@ -282,7 +282,7 @@ function gkCatch(e) {
   takeItems('trap', 1); gkGone(e); addItem('live_' + e.mon, 1); gkX().cage.push({ id: e.mon, d: day() });
   UI.float(e.x, e.y, '活捉', '#f2b441'); log(`捕獸夾套住了${FOE[e.mon].name}的腿，你把牠塞進木籠。三日內不賣掉，牠會咬破籠子跑掉。`, 'good'); UI.refresh(); return true;
 }
-{ const TL0 = trapLay; trapLay = function (idx, at) { const e = !at && gkCatchable(); return e ? actRing(10, '活捉', () => gkCatch(e)) : TL0(idx, at); }; }
+{ const TL0 = trapLay; trapLay = function (idx, at) { const e = !at && gkCatchable(); return e ? actRing(10, '活捉', () => gkCatch(e), { still: 1 }) : TL0(idx, at); }; }
 { const ST0 = strike; strike = function (e, o) {
   const r = ST0(e, o);
   if (e && !e.dead && !e.gkHint && GDK.LIVE.includes(e.mon) && e.hp <= e.mhp * GDK.liveHp && countItem('trap')) { e.gkHint = 1; UI.float(e.x, e.y - 0.6, '可活捉（用捕獸夾）', '#f2b441'); }

@@ -649,7 +649,7 @@ function wjEvBtns(e) {
     const foes = L('kugu').foes[wjTier('kugu') - 1][0].map((m) => FOE[m].name).join('、');
     out.push({ act: 'wjv_guard', ic: 'a_attack', label: O2.fight[0], extra: fill(O2.fight[1], { foes }) + (isNight() ? '' : '・等到天黑'), cls: 'danger', fn() {
       headClose(); const go = () => { x.fight = 1; x.dead = {}; wjEntSync(); wjAlert('e:kugu'); log('獸群從黑暗裡撲出來了！', 'bad'); };
-      if (isNight()) go(); else actRing(120, '守到天黑', () => { const m = S.t % 1440, h = 21 * 60; passTime((h - m + 1440) % 1440 || 2, { safe: 1 }); if (!S.over) go(); });
+      if (isNight()) go(); else actRing(120, '守到天黑', () => { const m = S.t % 1440, h = 21 * 60; passTime((h - m + 1440) % 1440 || 2, { safe: 1 }); if (!S.over) go(); }, { still: 1 });
       return null; } });
   }
   if (e.def === 'wj_caller' || e.def === 'wj_caller2') {

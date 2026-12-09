@@ -43,7 +43,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     if (ck) { out.chest = tipText(ck % MW, (ck / MW) | 0); ok(/上鎖（撬鎖 \d）/.test(out.chest), '上鎖箱子沒寫難度：' + out.chest); }
 
     // 3. 提示列：腳下有東西、面前有委託榜時出現；面板開著時不出現
-    stand(bk); S.gitems.push({ id: 'bread', n: 1, x: P.x, y: P.y, z: -1 }); hintBar();
+    stand(bk); P.face = [bk % MW - P.x, ((bk / MW) | 0) - P.y]; S.gitems.push({ id: 'bread', n: 1, x: P.x, y: P.y, z: -1 }); hintBar();   // 面前是委託榜：F 看榜，撿腳下的寫 G（V2-RD）
     out.bar = $('hintbar').textContent; ok(!$('hintbar').hidden && out.bar.includes('G 撿起：乾餅') && out.bar.includes('面前：委託榜（看委託）'), '提示列不對：' + out.bar);
     ok(getComputedStyle($('hintbar')).pointerEvents === 'none', '提示列會擋滑鼠');
     openPanel({ render: () => ({ title: 'x', body: 'y' }) }); hintBar(); ok($('hintbar').hidden, '面板開著時提示列還在'); closePanel();

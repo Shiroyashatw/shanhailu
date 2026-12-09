@@ -158,13 +158,14 @@ UI.lockPrompt = (kind, k, L) => {
   const n = countItem('pick'), cur = kind === 'door' ? lockFor(k) : S.cont[k].lock, owned = kind === 'door' || S.cont[k].z >= 0;
   headOpen({ kind: 'obj', at: [k % MW, (k / MW) | 0], crime: owned, title: (kind === 'door' ? '上鎖的門' : '上鎖的箱子') + `（鎖 ${cur} 級）`,
     text: owned ? '撬鎖被人看見是犯罪；失手可能折斷開鎖針。' : '失手可能折斷開鎖針。',
-    opts: [{ label: n ? `撬鎖・成功率 ${lockChance(cur)}%` : '撬鎖（沒有開鎖針）', cls: owned ? 'crime' : '', dis: !n, fn: () => pickLock(kind, k) }] });
+    opts: [{ label: n ? `撬鎖・成功率 ${lockChance(cur)}%` : `撬鎖（${needItem('pick', '鎮上的店沒得買')}）`, cls: owned ? 'crime' : '', dis: !n, fn: () => pickLock(kind, k) }] });
 };
 
 /* ---------- 泡泡 ---------- */
 // at：人（跟著走）或 [x, y] 格子。info：看資訊的，人一走開就收。chat：路人閒聊（chatter.js）——別的話一冒出來，閒聊的泡泡全收掉讓路
+let SAY_N = 0;   // 冒過幾個泡泡（objBump 看撞了有沒有反應；路人閒聊不算）
 function say(at, text, o) {
-  o = o || {}; if (!text) return;
+  o = o || {}; if (!text) return; if (!o.chat) SAY_N++;
   for (const s of SAYS.slice()) if (s.at === at || (s.at.length && at.length && s.at[0] === at[0] && s.at[1] === at[1]) || (s.chat && !o.chat)) sayDrop(s);
   const el = document.createElement('div'); el.className = 'bub' + (o.chat ? ' chat' : at.k ? ' npc' : ''); el.textContent = text; onmap.appendChild(el);
   SAYS.push({ at, el, info: o.info, chat: o.chat, px: P.x, py: P.y, until: performance.now() + (o.ms || 2600 + text.length * (o.info ? 140 : 80)) });
@@ -172,16 +173,38 @@ function say(at, text, o) {
 function sayDrop(s) { s.el.remove(); SAYS.splice(SAYS.indexOf(s), 1); }
 
 /* ---------- 跑條 ---------- */
-// 動手要花的時間：關掉面板與選單，人物頭上一圈慢慢填滿（真實時間照遊戲時間分三檔），期間按移動鍵或 Esc 放棄（不花時間、不擲骰），跑完才呼叫 done（花時間、出結果）。
-// o.crime：這是壞事，跑條時看得到你的人頭上有眼睛。測試用：window.ACT_FAST 為真時立刻跑完，回傳 done 的結果
+// 動手要花的時間：關掉面板與選單，人物頭上一圈慢慢填滿（真實時間照遊戲時間分三檔），跑完才呼叫 done（出結果）。
+// 兩小時以內的：跑條期間遊戲時間一步步（2 分鐘）往前，別人照常走、時鐘跟著跳（game.js PT_PRE）；跑完 done 裡的 passTime 只補玩家那一半。
+// 期間按移動鍵或 Esc 放棄、有敵人靠近被打斷：已經過去的時間算數（世界真的動了），動作沒做成、不擲骰。開始時身邊就有敵人的、更長的照舊跑完才一次過時間。
+// o.crime：這是壞事，跑條時看得到你的人頭上有眼睛。o.still：實際花的時間跟跑條寫的不一樣（只花一手、照完成那一刻算到天黑…），不先演。測試用：window.ACT_FAST 為真時立刻跑完，回傳 done 的結果
+const ACT_STEP_MAX = 120;   // 超過兩小時（守夜、操練…）不一步步演：一秒半裡走六十步以上，看起來只是更快的瞬移
+let ACT_STEP = 0;            // 正在先演一步：這一步的移動補間要拉長到下一步（UI.anim）
 function actRing(mins, label, done, o) {
   o = o || {}; closePanel(); headClose(); stopHold();
-  ACT = { t0: performance.now(), dur: mins <= 10 ? 500 : mins <= 60 ? 1000 : 1500, label, done, crime: !!o.crime };
+  const steps = Math.round(mins / 2);
+  ACT = { t0: performance.now(), dur: mins <= 10 ? 500 : mins <= 60 ? 1000 : 1500, label, done, crime: !!o.crime,
+    pre: steps >= 2 && mins <= ACT_STEP_MAX && !o.still && !window.ACT_FAST && !dangerNear() ? { steps, n: 0, t0: S.t } : null };
   if (window.ACT_FAST) return actEnd();
+}
+// 每一格：照跑條的進度把世界往前推到該到的那一步；中途死了、被抓、有敵人靠近就停
+function actStep(now) {
+  const a = ACT, p = a && a.pre; if (!p) return;
+  const want = Math.min(p.steps, Math.floor((now - a.t0) / a.dur * p.steps)); if (p.n >= want) return;
+  PT_PRE = p; ACT_STEP = Math.max(40, a.dur / p.steps);
+  try {
+    while (p.n < want) {
+      ptAhead();
+      if (S.over) { ACT = null; PT_PRE = null; return; }
+      if (S.arrest || dangerNear()) { if (!S.arrest) log('有危險靠近，你停了下來。', 'bad'); actCancel(); return; }
+    }
+  } finally { ACT_STEP = 0; if (PT_PRE === p) PT_PRE = null; }
+  hudClock();
 }
 function actEnd() {
   const a = ACT; ACT = null; CRIMES = [];
-  const r = a.done(), cs = CRIMES; CRIMES = null;
+  if (a.pre && a.pre.n) { a.pre.i = 0; PT_PRE = a.pre; }
+  let r; try { r = a.done(); } finally { ptFlush(); }   // 動作自己沒把先演掉的時間用完（沒叫 passTime、叫得比較短）：照一般的消耗補完
+  const cs = CRIMES; CRIMES = null;
   if (cs.length) {   // 這一手有罪：看得見你、卻沒看到的人頭上一個灰色「…」；都沒看到就寫一句
     const saw = new Set(cs.flatMap(c => c.witnesses));
     for (const w of witnesses()) if (!saw.has(w)) markOn(w, 'none', 1400);
@@ -189,7 +212,17 @@ function actEnd() {
   }
   return r;
 }
-function actCancel() { if (!ACT) return; const l = ACT.label; ACT = null; log(`你停了手，沒有${l}。`); }
+// 放棄、被打斷：先演掉的那幾步照一般的消耗（o 空的：沒在做那件事）補上，動作本身沒做
+function actCancel() {
+  if (!ACT) return; const l = ACT.label, p = ACT.pre; ACT = null;
+  if (p && p.n) { p.i = 0; PT_PRE = p; ptFlush(); }
+  log(`你停了手，沒有${l}。`);
+}
+// 先演的那一步：人走一格的補間從他現在畫在哪裡開始、拉長到下一步，連起來就是平常走路的樣子
+{ const an0 = UI.anim; UI.anim = (e, fx, fy) => {
+  if (ACT_STEP && ANIM.has(e.id)) { const q = rpos(e, performance.now()); fx = q[0]; fy = q[1]; }
+  an0(e, fx, fy); if (ACT_STEP) { const m = ANIM.get(e.id); if (m) m.dur = ACT_STEP; }
+}; }
 DEED_HOOKS.push((kind, r) => { if (CRIMES) CRIMES.push(r); });
 
 /* ---------- 頭上的記號：眼睛（誰看得到你）、黃「？」起疑、紅「！」看見了、灰「…」沒注意到 ---------- */
@@ -226,6 +259,7 @@ function actMarks(e, sx, dy, now) {
 /* ---------- 每一格（render.js draw 叫） ---------- */
 let SAY_RECTS = [];   // 上一格放好的泡泡（畫面 CSS px：x, y, 寬, 高）
 function actPre(now) {
+  actStep(now);
   if (ACT && now - ACT.t0 >= ACT.dur) actEnd();
   EYES = S && !S.over && eyesOn() ? witnesses() : null;
   if (HEAD && (HEAD.px !== P.x || HEAD.py !== P.y || PANEL || S.over || S.arrest || (HEAD.e && !validEnt(HEAD.e)))) headClose();
@@ -291,8 +325,11 @@ function gainFloats() {
 /* ---------- 撞物件：設好小選單的位置；什麼都沒發生又寫了一句話（採過了、不能做…），那句話也冒在物件上 ---------- */
 function objBump(x, y) {
   if (OB[K(x, y)] === O.WIDE) { const r = wideRoot(K(x, y)); x = r % MW; y = (r / MW) | 0; }   // 寬物件的其餘格：當成撞本體那格
-  const l0 = S.log[S.log.length - 1], t0 = S.t; ACT_AT = [x, y]; stopHold();
-  interactObj(x, y); ACT_AT = null;
+  const l0 = S.log[S.log.length - 1], t0 = S.t, h = objHint(K(x, y)), q0 = [SAY_N, FLOATS.length, mapId(), P.x, P.y].join(); ACT_AT = [x, y]; stopHold();
+  if (h && h.need && h.off) log(needLine(ODEF[OB[K(x, y)]].n, h.need), 'bad');   // 缺東西、做不了：說缺什麼、去哪弄，跟提示列同一句（hint.js need）
+  else interactObj(x, y);
+  ACT_AT = null;
+  if (h && S.log[S.log.length - 1] === l0 && S.t === t0 && !PANEL && !HEAD && !ACT && !S.over && q0 === [SAY_N, FLOATS.length, mapId(), P.x, P.y].join()) log(needLine(ODEF[OB[K(x, y)]].n, h.st || '現在沒有什麼能做的'));   // 看起來能互動的，撞了至少有一句話
   const l1 = S.log[S.log.length - 1];
   if (l1 !== l0 && S.t === t0 && !PANEL && !HEAD && !ACT) say([x, y], l1.t);
 }
@@ -313,14 +350,19 @@ function bumpDir(d) {
   if (e) { if (!isHostile(e)) return UI.interact(e); tryMove(d[0], d[1], false); return; }   // F 之後選了有敵人的那一邊：當成朝他走一步（敵人沒有交談面板）
   if (OB[K(x, y)] === O.DOOR || !passable(x, y)) tryMove(d[0], d[1], false); else objBump(x, y);
 }
+// F 的順序（V2-RD）：面前（臉朝的那格）有人或能做的事 → 腳下有東西就撿（地上的、作物藥圃）→ 身邊別的方向只有一樣能做的就做它（好幾樣就問方向）
+// → 面前地上有東西：走過去撿 → 面前那樣現在沒事可做也說為什麼 → 都沒有才說身邊沒東西。G 照舊只撿腳下
 function interactKey() {
   if (!canAct()) return;
   const f = P.face || [P.fx || 1, 0];
   if (touchable(f)) return bumpDir(f);
+  if (pickHere()) return pickup();
   const c = DIRS.filter(d => touchable(d));   // 面前那樣現在沒事可做（田今天澆過了），旁邊有能做的（屍體、魚影）就做旁邊的
   if (c.length === 1) return bumpDir(c[0]);
-  if (!c.length) return touchable(f, 1) ? bumpDir(f) : log('身邊沒有可以互動的東西。');
-  PICKDIR = 1; log('身邊不只一樣東西：按方向鍵選哪一邊，Esc 取消。');
+  if (c.length) { PICKDIR = 1; return log('身邊不只一樣東西：按方向鍵選哪一邊，Esc 取消。'); }
+  const fx = P.x + f[0], fy = P.y + f[1];
+  if (inb(fx, fy) && S.gitems.some(g => g.x === fx && g.y === fy) && !entAt(fx, fy) && passable(fx, fy)) { if (tryMove(f[0], f[1], false) && P.x === fx && P.y === fy && !ACT && !S.over && !S.arrest) pickup(); return; }
+  return touchable(f, 1) ? bumpDir(f) : log('身邊沒有可以互動的東西。');
 }
 // 包一層 UI.refresh：頭上按鈕裡的數字（銀兩、成功率）跟著變
 { const r0 = UI.refresh; UI.refresh = () => { r0(); if (HEAD && HEAD.kind === 'ent') headRender(); }; }

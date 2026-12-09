@@ -1,5 +1,6 @@
 'use strict';
 /* 下方技能欄、瞄準、技能說明浮層、窯神廟請符。規則在 combat.js，這裡只畫和接輸入。 */
+let SK_NEW = null;   // 剛學會招式的那一格亮幾秒（techLearned）
 let AIM = null;   // 瞄準中：{ i: 技能欄第幾格, cands: 可選的敵人 }
 const ICOURL = new Map();
 function icoURL(ic) {   // 舊版 SHL_ICONS 的圖（招式、防禦、待機）
@@ -26,7 +27,7 @@ const FIXED = {
 };
 function cellHTML(v, key, i) {
   if (!v) return `<button class="sk empty" type="button" data-i="${i}" aria-label="空格 ${key}" tabindex="-1"><kbd>${key}</kbd></button>`;
-  const cls = (v.q || '') + (v.lock ? ' lock' : '') + (v.n === 0 || v.dim ? ' none' : '') + ((AIM && AIM.i === i) || v.on ? ' on' : '');
+  const cls = (v.q || '') + (v.lock ? ' lock' : '') + (v.n === 0 || v.dim ? ' none' : '') + ((AIM && AIM.i === i) || v.on || (SK_NEW && SK_NEW.i === i && SK_NEW.until > performance.now()) ? ' on' : '');
   return `<button class="sk${cls}" type="button" data-i="${i}" aria-label="${v.name}（${key}）"><img src="${v.url}" alt=""><kbd>${key}</kbd>`
     + (v.em !== undefined ? `<em>${v.em}</em>` : v.n !== undefined ? `<em>${v.n}</em>` : '') + (v.lock ? `<small>需${v.lock}</small>` : v.cd ? `<b class="cd">${v.cd}</b>` : '') + '</button>';
 }
@@ -74,6 +75,20 @@ skEl.addEventListener('mouseleave', hideSkTip);
 skEl.addEventListener('pointerdown', (ev) => { if (ev.pointerType === 'mouse') return; const b = ev.target.closest('.sk'); if (!b || b.classList.contains('empty')) return; lpDone = false; clearTimeout(lpT); lpT = setTimeout(() => { lpDone = true; showSkTip(b); }, 450); });
 for (const t of ['pointerup', 'pointercancel']) skEl.addEventListener(t, (ev) => { if (ev.pointerType === 'mouse') return; clearTimeout(lpT); if (lpDone) setTimeout(hideSkTip, 1600); });
 skEl.addEventListener('contextmenu', (ev) => ev.preventDefault());
+
+/* ---------- 學會招式（V2-RD）：熟練到了門檻，招式自己上技能列（combat.js barSlots 只列學會的），說在第幾格、按幾 ---------- */
+function techLearned(T) {
+  const i = barSlots().findIndex(s => s.k === 'tech' && s.id === T.id);
+  const t = i >= 0 ? `學會了〈${T.name}〉，在技能列第 ${i + 1} 格，按 ${i + 1} 使用。` : `學會了〈${T.name}〉。拿${PROF[T.prof].name}的兵器時會出現在技能列。`;
+  log(t, 'good'); if (typeof facBanner === 'function') facBanner(t); UI.float(P.x, P.y, `〈${T.name}〉`, '#f2b441');
+  if (i >= 0) SK_NEW = { i, until: performance.now() + 6000 };
+  refreshHUD();
+}
+{ const g0 = gainProf; gainProf = function (id) {
+  const lv0 = profLv(id), r = g0.apply(this, arguments), lv1 = profLv(id);
+  if (lv1 > lv0) for (const T of SHL_DATA.TECHS) if (T.prof === id && T.lv > lv0 && T.lv <= lv1) techLearned(T);
+  return r;
+}; }
 
 /* ---------- 窯神廟請符（舊版 craft_fu.js SHOP） ---------- */
 // 跟買賣同一種格子（V2-LE）：價錢在右下角、今天剩幾份在右上角；點一格選、雙擊或 Shift＋點直接請

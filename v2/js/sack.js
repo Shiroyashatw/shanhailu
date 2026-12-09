@@ -132,7 +132,7 @@ function sackHome(b, why) {
 function sackReported(b) { if (b.rep) return; b.rep = 1; addW('abduct'); }
 function sackFree(b) { sackHome(b, 'free'); log(skTx(SACK_STR.freed, { name: b.n }), ''); endTurn(); }
 function sackKill(b, go) {
-  if (!go) return actRing(SACK.KILL_MIN, '殺', () => sackKill(b, 1), { crime: 1 });
+  if (!go) return actRing(SACK.KILL_MIN, '殺', () => sackKill(b, 1), { crime: 1, still: 1 });
   const X = S.sack; X.bags = X.bags.filter(y => y !== b); X.ransom = X.ransom.filter(r => r.bid !== b.id);
   const e = sackPersonEnt(b.def); if (e) delete e.sackB;
   if (S.npc.seats[b.def].p) seatLeave(b.def, 'death', 'player');   // 世間誌「被殺」、立墳、出缺
@@ -144,7 +144,7 @@ function sackKill(b, go) {
 /* ---------- 裝袋（打倒或迷昏的人頭上多一顆） ---------- */
 function sackBag(e, go) {
   if (!sackOk(e) || !e.down || !countItem('sack') || sackBack()) return false;
-  if (!go) return actRing(SACK.BAG_MIN, '裝袋', () => sackBag(e, 1), { crime: 1 });
+  if (!go) return actRing(SACK.BAG_MIN, '裝袋', () => sackBag(e, 1), { crime: 1, still: 1 });
   takeItems('sack', 1);
   const b = sackNew(e.def, { how: e.down.how, knew: e.down.knew });
   log(skTx(SACK_STR.bagged, { name: b.n }), 'crime');
@@ -174,7 +174,7 @@ function sackDropFirst(why) { const b = sackBack(); if (!b) return; const sp = s
 function sackDose(b, go) {
   const s = S.t; b.doses = b.doses.filter(t => s - t < 1440);
   if (b.doses.length >= SACK.WAKE.redoseMax || !countItem('r_mh')) return false;
-  if (!go) return actRing(SACK.DOSE_MIN, '補藥', () => sackDose(b, 1), { crime: 1 });
+  if (!go) return actRing(SACK.DOSE_MIN, '補藥', () => sackDose(b, 1), { crime: 1, still: 1 });
   takeItems('r_mh', 1); b.doses.push(S.t); b.wake = Math.max(b.wake, S.t) + SACK.WAKE.drug * 60; b.awake = 0; b.last = Math.max(b.last, S.t);
   log(`你從袋口灌了一份蒙汗藥。${b.n}又沒了動靜，約 ${Math.ceil((b.wake - S.t) / 60)} 小時後醒。`, 'crime'); endTurn(); return true;
 }
@@ -248,7 +248,7 @@ const sackNarrow = (x, y) => { const g = GR[K(x, y)]; return g === G.BOARD || g 
 function sackCartPark() { const X = S.sack, c = X.cart, sp = sackSpot(); if (!sp) return log('身邊沒有地方放車。'); Object.assign(c, { pull: 0, map: mapId(), x: sp[0], y: sp[1], left: S.t }); sackSync(); log('你放下車把，板車停在一旁。'); UI.refresh(); }
 function sackCartPull() { const c = S.sack.cart; Object.assign(c, { pull: 1 }); sackSync(); log('你拉起板車。'); UI.refresh(); }
 function sackHay(go) {
-  const c = S.sack.cart; if (!go) return actRing(SACK.HAY_MIN, c.hay ? '掀開草' : '蓋草', () => sackHay(1));
+  const c = S.sack.cart; if (!go) return actRing(SACK.HAY_MIN, c.hay ? '掀開草' : '蓋草', () => sackHay(1), { still: 1 });
   c.hay = c.hay ? 0 : 1; log(c.hay ? '你割了幾把乾草蓋在車上。旁人只看得到一車草。' : '你掀開了車上的草。'); endTurn(); return true;
 }
 function sackCartMenu(at) {

@@ -117,7 +117,7 @@ ODEF[O.JK_BRAZIER].use = () => {
   if (countItem('wood') < CULT.COAL) return log(`添炭要 ${CULT.COAL} 根柴，身上只有 ${countItem('wood')} 根。`);
   actRing(20, '添炭', () => { passTime(20, { safe: 1 }); takeItems('wood', CULT.COAL); CULT_FLARE = performance.now(); evJobDone('cult_coal'); log('你把柴劈小了添進炭盆，火舌一下舔上來。', 'good'); });
 };
-ODEF[O.JK_BRAZIER].hint = () => (S && evJob('cult_coal') ? { how: '撞上去', act: '添炭', t: '20 分', st: countItem('wood') >= CULT.COAL ? '' : `要 ${CULT.COAL} 根柴`, off: countItem('wood') < CULT.COAL } : null);
+ODEF[O.JK_BRAZIER].hint = () => (S && evJob('cult_coal') ? { how: '撞上去', act: '添炭', t: '20 分', st: '', off: countItem('wood') < CULT.COAL, need: countItem('wood') >= CULT.COAL ? '' : `缺柴（要 ${CULT.COAL} 根，身上 ${countItem('wood')} 根）・撞鎮外的樹撿，客棧也有賣` } : null);
 // 供桌被砸爛的那兩天：換成碎木頭；信徒在紅霧潮來襲的日子不在
 { const YS0 = jkYardSync; jkYardSync = function () {
   YS0(); if (CUR_MAP !== 'fuzhao' || !S) return;

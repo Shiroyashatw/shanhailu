@@ -439,25 +439,37 @@ function endTurn(mins) { passTime(mins || 2, mins > 2 ? {} : { w: actW('attack')
 // o.w：你這一手的後搖（combat.js）。這一手花的刻數 = w ÷ 你的有效速度，平均攤在這幾步；沒給 w（休息、睡覺、做事）每步 10 刻。
 // 野外敵人照刻數跑行動條（foeTicks）；鎮民、差役、牲畜照舊每步動一次
 let PT_LAST = false;   // passTime 正在跑最後一步：跑完緊接著 UI.refresh（refreshHUD 會做 feelCheck、gdTick），tickPlayer 那邊就不用再做一次
+// 跑條期間先演掉的步數（act.js）：{ t0 起點, n 世界已經走了幾步, i 玩家這一半補到第幾步 }。
+// 世界那一半（人走、敵人、鎮上的事、換日、整點）跑條時一步步先走；玩家這一半（tickPlayer：飽食、疲累、病、氣…）要看動作給的 o，
+// 等動作完成時 passTime 拿到真正的 o 再一步步補（時鐘撥回那一步），所以步數、每步的結算、整點與換日的次數都跟一次算完一樣
+let PT_PRE = null;
+function worldStep(tk) {
+  const es = S.ents; for (let j = 0; j < es.length; j++) { const e = es[j]; if (!e.dead) { if (e.k === 'mon') foeTicks(e, tk); else npcTurn(e); } if (es[j] !== e) j--; if (S.over) break; }   // 這一手把自己（或前面的人）從 S.ents 拿掉：退一格，下一個人才不會被跳過
+  beatTicks(tk);
+  folkTick(); lawTick(); blackTick(); stirTick();   // 記號淡掉、城門查驗、路上的行商、貨郎（black.js）
+  if (S.t % 1440 === 360) dawn();
+  if (S.t % 60 === 0) { beastHour(); if (typeof dynSync === 'function') dynSync(); }   // 遊方市集等動態地點每小時對一次（dyn.js），不等畫面下一格
+}
+function ptAhead() { S.t += 2; PT_PRE.n++; PT_LAST = false; worldStep(ATB.BEAT); }   // 跑條先演一步（act.js）
+function ptFlush(o) { if (PT_PRE && PT_PRE.i < PT_PRE.n) passTime((PT_PRE.n - PT_PRE.i) * 2, o || {}); PT_PRE = null; }   // 先演掉、還沒補玩家那一半的步數補完（放棄、被打斷、動作沒叫 passTime）
 function passTime(mins, o) {
   o = o || {}; const steps = Math.max(1, Math.round(mins / 2)); let ok = true;
   const tk = o.w ? o.w / vOf(playerSpeed()) / steps : ATB.BEAT;
   handStart(o, steps);
   for (let i = 0; i < steps; i++) {
-    S.t += 2; PT_LAST = i === steps - 1; tickPlayer(o);
-    const es = S.ents; for (let j = 0; j < es.length; j++) { const e = es[j]; if (!e.dead) { if (e.k === 'mon') foeTicks(e, tk); else npcTurn(e); } if (es[j] !== e) j--; if (S.over) break; }   // 這一手把自己（或前面的人）從 S.ents 拿掉：退一格，下一個人才不會被跳過
-    beatTicks(tk);
-    folkTick(); lawTick(); blackTick(); stirTick();   // 記號淡掉、城門查驗、路上的行商、貨郎（black.js）
-    if (S.t % 1440 === 360) dawn();
-    if (S.t % 60 === 0) { beastHour(); if (typeof dynSync === 'function') dynSync(); }   // 遊方市集等動態地點每小時對一次（dyn.js），不等畫面下一格
-    if (S.t % 1440 === 1260 && !o.safe && townHere()) log('夜幕降臨，家家戶戶鎖上了門。', 'sys');
+    const pre = PT_PRE && PT_PRE.i < PT_PRE.n ? PT_PRE : null;
+    PT_LAST = i === steps - 1;
+    if (pre) { const t = S.t; S.t = pre.t0 + 2 * ++pre.i; tickPlayer(o); nightSay(o); S.t = t; }   // 世界已經走過這一步：只補玩家這一半
+    else { S.t += 2; tickPlayer(o); worldStep(tk); nightSay(o); }
     if (S.over || S.arrest) { ok = false; break; }
-    if (steps > 1 && !o.safe && !o.w && dangerNear()) { log('有危險靠近，你停了下來。', 'bad'); ok = false; break; }
+    if (!pre && steps > 1 && !o.safe && !o.w && dangerNear()) { log('有危險靠近，你停了下來。', 'bad'); ok = false; break; }
   }
+  if (!ok) PT_PRE = null;
   if (!S.over) trespassCheck();
   S.turn = (S.turn || 0) + 1; if (S.turn % 20 === 0) save();
   UI.refresh(); return ok;
 }
+function nightSay(o) { if (S.t % 1440 === 1260 && !o.safe && townHere()) log('夜幕降臨，家家戶戶鎖上了門。', 'sys'); }
 function tickPlayer(o) {
   tickBody(o); campTick(); magicTick(o); lightTick(); trapSync(); sickTick(o); mapTick(o); mistTick(o);
   if (P.shadow > 0) { P.shadow--; if (P.shadow === 0) log('影行藥水的效果消失了。'); }

@@ -121,7 +121,7 @@ function threaten(e) {
 }
 function drugIt(e, go) {
   const i = P.inv.findIndex((x) => x.id === 'r_mh'); if (i < 0) return false;
-  if (!go) return actRing(10, HS.drug, () => drugIt(e, 1), { crime: 1 });
+  if (!go) return actRing(10, HS.drug, () => drugIt(e, 1), { crime: 1, still: 1 });
   removeItem(i, 1);
   if (rnd() < drugP(e)) { log(tx(HS.drugOk, { name: eName(e) }), 'crime'); knockDown(e, 'drug', rnd() < HAND.DRUG.seeYou); endTurn(); return true; }
   if (e.st === 's') { e.st = 'n'; e.awake = S.t + 120; }
@@ -140,7 +140,7 @@ function knockDown(e, how, knew) {
   UI.down(e);
 }
 function searchDown(e, go) {
-  if (!go) return actRing(10, HS.search, () => searchDown(e, 1), { crime: 1 });
+  if (!go) return actRing(10, HS.search, () => searchDown(e, 1), { crime: 1, still: 1 });
   const g = { n: e.gold, items: e.inv.slice() };
   P.gold += e.gold; noteTake(e, 'gold', e.gold); e.gold = 0;
   for (const it of g.items) { addItem(it.id, it.n, it.st || 1); noteTake(e, it.id, it.n); }

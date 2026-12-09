@@ -288,7 +288,7 @@ ODEF[O.JK_TABLE].use = (x, y, k) => {
     const g = jkGuards()[0]; if (g) say(g, '……下去吧。');
   }) : null]]);
 };
-ODEF[O.JK_TABLE].hint = () => ({ how: '撞上去', act: '上香', t: '', st: S.jk && S.jk.pass === jkDawn() ? '今天上過香了' : countItem('incense') ? '' : '沒有線香', off: false });
+ODEF[O.JK_TABLE].hint = () => ({ how: '撞上去', act: '上香', t: '', st: S.jk && S.jk.pass === jkDawn() ? '今天上過香了' : '', off: false, need: S.jk && S.jk.pass === jkDawn() || countItem('incense') ? '' : needItem('incense') });
 ODEF[O.JK_KNEEL].use = (x, y) => say([x, y], pick(['……（他沒有抬頭。）', '淵底的那位聽得見。', '我兒子下去三天了。', '別擋著香。']));
 ODEF[O.JK_KNEEL].hint = () => ({ how: '撞上去', act: '搭話', t: '', st: '', off: false });
 

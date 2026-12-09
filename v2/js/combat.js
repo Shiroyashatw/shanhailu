@@ -203,10 +203,11 @@ function buyFu(id) {
 }
 
 /* ---------- 技能欄 ---------- */
-// 自動排入：手上武器的招式、持盾的盾擊、遊身（舊版 techList 的順序）；後面是你放上去的符、藥、食物、術（sp:代號）、殘卷技能（sk:代號）
+// 自動排入：手上武器的招式、持盾的盾擊、遊身（舊版 techList 的順序），只列熟練到了、已經學會的（V2-RD：還不會的不佔格子）；
+// 後面是你放上去的符、藥、食物、術（sp:代號）、殘卷技能（sk:代號）
 const BAR_KIND = { sp: 'spell', sk: 'skill' };
 function barSlots() {
-  const wt = weaponType(), out = SHL_DATA.TECHS.filter(T => T.prof === wt || (T.prof === 'dun' && hasShield()) || T.prof === 'shan').map(T => ({ k: 'tech', id: T.id }));
+  const wt = weaponType(), out = SHL_DATA.TECHS.filter(T => (T.prof === wt || (T.prof === 'dun' && hasShield()) || T.prof === 'shan') && profLv(T.prof) >= T.lv).map(T => ({ k: 'tech', id: T.id }));
   for (const id of P.bar || []) { const m = /^(sp|sk):(.+)$/.exec(id); if (out.length < BAR_N) out.push(m ? { k: BAR_KIND[m[1]], id: m[2] } : { k: 'item', id }); }
   return out;
 }

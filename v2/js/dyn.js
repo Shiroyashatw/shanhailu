@@ -284,7 +284,7 @@ ODEF[O.DHOLE].hint = () => ({ how: '走上去', act: '下去看看', t: '', st: 
 ODEF[O.DCELLAR].hint = ODEF[O.DHOLE].hint;
 ODEF[O.DYUP].hint = () => ({ how: '走上去', act: '回到地面', t: '', st: '', off: false });
 ODEF[O.DYDN].hint = () => ({ how: '走上去', act: '往下一層', t: '', st: '', off: false });
-ODEF[O.DALTAR].hint = () => ({ how: '撞上去', act: '上供、幫忙', t: '', st: countItem('incense') ? '' : '身上沒有線香', off: false });
+ODEF[O.DALTAR].hint = () => ({ how: '撞上去', act: '上供、幫忙', t: '', st: '', off: false, need: countItem('incense') ? '' : needItem('incense') });
 ODEF[O.DBEAM].hint = (k, x, y) => { const s = dyAt(x, y); return s && s.kind === 'ruin' ? { how: '撞上去', act: '翻找、收屍', t: '1 小時', st: s.scav && s.buried ? '已經收拾過了' : '', off: !!(s.scav && s.buried) } : null; };
 ODEF[O.DALTAR].use = (x, y) => {
   const s = dyAt(x, y), A = (n, mins, what, done) => { if (countItem('incense') < n) return log(`身上的線香不夠 ${n} 炷。`, 'bad'); actRing(mins, what, () => { takeItems('incense', n); passTime(mins, {}); lightGood(); if (s) s[done] = 1; log(done === 'help' ? '你幫著祭社把野壇的祭禮辦完了。' : '你在野壇前上了一炷香。', 'good'); }); };
@@ -513,7 +513,7 @@ function dynEvent(kind, at) {
   const ev = { id: 'v' + (++X.seq), kind, x: at[0], y: at[1], b: dyRoadBlock(at[0], at[1]), st: 'wait', d: day(), eve: (Math.floor((S.t - 1080) / 1440) + 1) * 1440 + 1080 };
   const m = mkNpc(DEF['dv_' + kind]); Object.assign(m, { id: 'dv' + ev.id, ev: ev.id, x: at[0], y: at[1], gold: 0, inv: [] }); placeNear(m, at[0], at[1]); S.ents.push(m);
   if (kind === 'faint') { m.down = { how: 'faint', knew: 1 }; m.ko = 1e12; }
-  if (kind === 'biao') { const k = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => [m.x + dx * 2, m.y + dy * 2]).find(([x, y]) => inb(x + 1, y) && !ROAD[K(x, y)] && !ROAD[K(x + 1, y)] && !OB[K(x, y)] && !OB[K(x + 1, y)] && passable(x, y) && passable(x + 1, y) && !NODE_AT[K(x, y)]); if (k) ev.cart = k; }
+  if (kind === 'biao') { const k = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => [m.x + dx * 2, m.y + dy * 2]).find(([x, y]) => inb(x + 1, y) && !ROAD[K(x, y)] && !ROAD[K(x + 1, y)] && !OB[K(x, y)] && !OB[K(x + 1, y)] && passable(x, y) && passable(x + 1, y) && !NODE_AT[K(x, y)] && !(Math.abs(x - GATE_X) <= 3 && Math.abs(y - TOWN[3]) <= 3)); if (k) ev.cart = k; }   // 別翻在南門口：門洞只有幾格寬，車一擋鎮就進不去
   if (kind === 'picker' && dyMist()) ev.wraith = 1;
   for (const [i, id] of (ev.wraith ? ['wraith'] : DYE[kind].foes || []).entries()) { const f = spawnFoe(id, m.x + [3, -3, 0][i], m.y + [1, 1, 3][i]); f.id = 'dve' + ev.id + i; f.ev = ev.id; placeNear(f, f.x, f.y); f.hx = f.x; f.hy = f.y; }
   X.ev.push(ev); dyEvCart(); return ev;
@@ -620,7 +620,7 @@ function dyEvPanel(e) {
           lawDeed('rob', true, e);
           if (ev.kind === 'trader') { addItem(pick(AMB.star), 1, 'star'); townShift('P', -.5); dyEvEnd(Object.assign(ev, { st: 'wait' }), 'ignored'); log('你趁亂摸走一包貨。', 'crime'); }
           else { P.gold += 25; dyEvEnd(ev, 'ignored'); log('你搶在劫匪前頭動了手。', 'crime'); }
-        }, { crime: 1 });
+        }, { crime: 1, still: 1 });
       },
       dv_leave() { if (ev.st === 'follow') { e.follow = 0; ev.st = 'wait'; this.line = '那……我自己想辦法。'; return; } dyEvEnd(ev, 'ignored'); headClose(); log('你沒停步。'); },
       dv_go() { ev.st = 'follow'; e.follow = 1; this.line = '好、好，我跟著你走。'; headClose(); },

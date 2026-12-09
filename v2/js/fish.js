@@ -96,11 +96,12 @@ const fishSpotAt = (x, y, dx, dy) => fishSpotsLive().find(s => (s.x === x && s.y
 const fishNear = () => fishSpotsLive().find(s => Math.abs(s.x - P.x) <= 2 && Math.abs(s.y - P.y) <= 2) || null;
 
 /* ---------- 下竿 ---------- */
-function fishWhy() {
-  if (S.over || S.arrest) return '-';
-  if (!fishRod()) return '要釣魚得有釣竿：灰窯鎮天星分號有竹釣竿（8 兩），渡陰關天星關市有好釣竿（30 兩）。';
-  if (dangerNear()) return '附近有敵人，沒辦法專心釣魚。';
-  if ((typeof wxIs === 'function' && wxIs('typhoon', 'strike')) || (typeof wxWind === 'function' && wxWind().level >= 2)) return '風太大，浮漂都看不見，釣不了魚。';
+function fishWhy() { if (S.over || S.arrest) return '-'; const n = fishNeed(); return n ? needLine('釣魚', n) : ''; }
+// 缺什麼（hint.js 的 need 格式；提示列、撞水面、F 共用）
+function fishNeed() {
+  if (!fishRod()) return '缺釣竿・灰窯鎮天星分號有竹釣竿（8 兩），渡陰關天星關市有好釣竿（30 兩）';
+  if (dangerNear()) return NEED_FOE;
+  if ((typeof wxIs === 'function' && wxIs('typhoon', 'strike')) || (typeof wxWind === 'function' && wxWind().level >= 2)) return '風太大・浮漂都看不見，等風小了再來';
   return '';
 }
 function fishCtx(sp) {
@@ -118,7 +119,7 @@ function fishBiteP(sp, bait) {
 const fishWait = (p) => Math.max(FISH.WAIT[0], Math.round((FISH.WAIT[1] - (FISH.WAIT[1] - FISH.WAIT[0]) * Math.min(1, p / FISH.BITE.max)) / 2) * 2);
 function fishCast(dx, dy, go) {
   const x = P.x + dx, y = P.y + dy, why = fishWhy();
-  if (why) { if (why !== '-') log(why, 'bad'); return false; }
+  if (why) { if (why !== '-') { log(why, 'bad'); say([x, y], why); } return false; }
   const sp = fishSpotAt(x, y, dx, dy), bait = fishBaitId(), p = fishBiteP(sp, bait), mins = fishWait(p);
   if (!go) return actRing(mins, '釣魚', () => fishCast(dx, dy, 1));
   if (!passTime(mins, { fat: 60 / mins })) { if (!S.over && !S.arrest) log('有動靜，你收了竿。', 'bad'); return false; }   // 一竿疲累 +1
@@ -231,7 +232,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
   const x = P.x + dx, y = P.y + dy;
   if (!S.over && !S.arrest && fishWaterAt(x, y) && !entAt(x, y) && (fishRod() || fishSpotAt(x, y, dx, dy))) {
     P.face = [dx, dy]; if (dx) P.fx = dx; stopHold();
-    if (!fishRod()) { log(fishWhy()); say([x, y], '水面上有魚影。要釣魚得先買根釣竿。'); return false; }
+    if (!fishRod()) { log(fishWhy(), 'bad'); say([x, y], fishWhy()); return false; }
     fishCast(dx, dy); return false;
   }
   return tm0(dx, dy, atk);

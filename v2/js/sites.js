@@ -232,7 +232,7 @@ KILL_HOOKS.push((e) => {
 const ksGuardQ = (bid) => S.quests.find((q) => q.kind === 'wguard' && q.wj === bid && q.status === 'active') || null;
 function ksGuard(bid, go) {
   const q = ksGuardQ(bid), sc = KS_SCENES.find((s) => s.bid === bid); if (!q || !sc) return;
-  if (!go) return actRing(60, '守夜', () => ksGuard(bid, 1));
+  if (!go) return actRing(60, '守夜', () => ksGuard(bid, 1), { still: 1 });
   const m = S.t % 1440, mins = Math.max(120, (180 - m + 1440) % 1440);
   P._away = 1; passTime(mins, { safe: 1 }); P._away = 0; if (S.over) return;
   log(fill(KSW.STR.wq.guardCome, { loc: SHOPS[bid].n }), 'bad');
