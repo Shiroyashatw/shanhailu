@@ -33,7 +33,8 @@ const SHOT = '/tmp/v2jd/'; fs.mkdirSync(SHOT, { recursive: true });
     d.lines = L0;
 
     // 3. J 面板：見聞錄頁、x／總數、沒記的寫？？？、五類
-    const N = Object.keys(SHL_LORE.CODEX).length; ok(N === 26 && SHL_LORE.CODEX.c_zz_camp, '條目數不對 ' + N);
+    const N = Object.keys(SHL_LORE.CODEX).length; ok(N >= 26 && SHL_LORE.CODEX.c_zz_camp,   // 節慶、說書又加了幾條
+       '條目數不對 ' + N);
     facPanel(); const tabs = [...panelEl.querySelectorAll('.tabs .tab')].map(e => e.textContent); out.tabs = tabs.join(',');
     ok(tabs.includes(`見聞錄 1／${N}`) && tabs[tabs.length - 1] === '門派', '分頁不對 ' + out.tabs);
     panelEl.querySelectorAll('.tabs .tab')[tabs.indexOf(`見聞錄 1／${N}`)].click();

@@ -186,7 +186,7 @@ const SHOT = '/tmp/v2jc'; fs.mkdirSync(SHOT, { recursive: true });
   await ev(() => { wjFlagSet('kugu', 'omen'); P.x = 12; P.y = 64; mapTick(); wjFlagSet('chakou', 'on', 2); P.x = 70; P.y = 57; mapTick(); S.wj.wq.heitan_0 = {}; S.wj.found.qingwu = S.wj.found.qingwu || {}; facPanel('wild'); });
   await shot('17_fengwu_page');
   r = await ev(() => ({ tab: FAC_TABS.join(), last: FAC_TABS[FAC_TABS.length - 1], txt: document.body.innerText.includes('枯骨獸徑') && document.body.innerText.includes('風物') }));
-  ok(r.last === '門派' && /風物,門派/.test(r.tab) && r.txt, '風物頁不對 ' + JSON.stringify(r));
+  ok(r.last === '門派' && /風物,(歲時,)?門派/.test(r.tab) && r.txt, '風物頁不對 ' + JSON.stringify(r));
   await ev(() => { closePanel(); mapPanel(); });
   await shot('18_bigmap_marks');
   r = await ev(() => { closePanel(); const m = {}; for (const l of WJ_LOCS) m[l] = wjMarks(l).map(x => x[0]).join(''); return m; });
