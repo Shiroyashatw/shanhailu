@@ -20,7 +20,7 @@ Object.assign(O, { BELLOWS: 990, COALBASK: 991, QUENCH: 992, TOOLRACK: 993, GRIN
 // 哪一棟有哪些（[x, y, 物件]）；格子是空的才放（別的系統先放了東西就讓）。爐、櫃台、箱子都要留一格摸得到（tests/hero.js 會查）
 const HERO_PUT = {
   wild: [[98, 23, O.BELLOWS], [97, 25, O.COALBASK], [97, 26, O.QUENCH], [101, 23, O.TOOLRACK],   // 石記鐵鋪
-    [96, 14, O.FIREWOOD], [97, 14, O.WATERJAR], [98, 14, O.CHOPBLOCK]],   // 老窯客棧（醃缸在灶下那格，jianwen.js）
+    [98, 14, O.CHOPBLOCK]],   // 老窯客棧（醃缸在灶下那格，jianwen.js）。只放案板：柴堆、水缸排在灶邊會把客房門前夾成一格寬（tests/town.js 的屋內夾道）
   guandao: [[13, 42, O.QUENCH], [12, 44, O.COALBASK], [12, 46, O.GRIND], [15, 42, O.TOOLRACK],   // 渡陰軍械坊
     [30, 25, O.WINEJARS],   // 關下酒肆（灶邊只剩掌櫃的站位，柴與缸放不下）
     [71, 31, O.FIREWOOD], [72, 31, O.TEABASK]],   // 官道驛站的茶爐

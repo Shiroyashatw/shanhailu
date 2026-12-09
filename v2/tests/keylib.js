@@ -9,13 +9,14 @@ const KEY = { '0,-1': 'ArrowUp', '0,1': 'ArrowDown', '-1,0': 'ArrowLeft', '1,0':
 const nextStep = ([x, y, near]) => {
   if (PANEL) return { panel: panelEl.querySelector('h2').textContent };
   const d = Math.abs(P.x - x) + Math.abs(P.y - y); if (d === 0 || (near && d <= 1)) return { done: 1 };
-  const prev = new Int32Array(MW * MH).fill(-2), s = K(P.x, P.y), q = [s]; prev[s] = -1;
+  // 先把人和怪都當牆找路；找不到再只把身邊 3 格內的當牆（窯裡一格寬的過道被遠處守點的怪佔著，玩家照樣往前走到牠面前）
+  for (const far of [99, 3]) { const prev = new Int32Array(MW * MH).fill(-2), s = K(P.x, P.y), q = [s]; prev[s] = -1;
   for (let h = 0; h < q.length; h++) { const c = q[h], cx = c % MW, cy = (c / MW) | 0;
     for (const dd of DIRS) { const nx = cx + dd[0], ny = cy + dd[1]; if (!inb(nx, ny)) continue; const nk = K(nx, ny); if (prev[nk] !== -2) continue;
       const first = () => { let k = nk; while (prev[k] !== s) k = prev[k]; return { dx: k % MW - P.x, dy: ((k / MW) | 0) - P.y }; };
       if (!near && nx === x && ny === y) { prev[nk] = c; return first(); }
-      if (!(passable(nx, ny) || (OB[nk] === O.DOOR && !lockFor(nk))) || entAt(nx, ny)) continue; prev[nk] = c; q.push(nk);
-      if (near && Math.abs(nx - x) + Math.abs(ny - y) <= 1) return first(); } }
+      if (!(passable(nx, ny) || (OB[nk] === O.DOOR && !lockFor(nk))) || (entAt(nx, ny) && Math.abs(nx - P.x) + Math.abs(ny - P.y) <= far)) continue; prev[nk] = c; q.push(nk);
+      if (near && Math.abs(nx - x) + Math.abs(ny - y) <= 1) return first(); } } }
   return { nopath: 1 };
 };
 

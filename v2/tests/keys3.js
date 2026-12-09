@@ -44,10 +44,10 @@ const hostileNear = (r) => (p) => p.evaluate((r) => S.ents.some(e => !e.dead && 
   ok(await T.count('herb_zx') >= 7, '採到止血草 ' + await T.count('herb_zx'));
 
   if (process.env.VERBOSE) console.log('     採完藥：' + JSON.stringify(await T.st()) + '｜柳三娘 ' + await p.evaluate(() => { const e = S.ents.find(e => e.def === 'np_liu'); return e && [e.x, e.y, e.st, CUR_MAP]; }) + '｜通緝 ' + await p.evaluate(() => P.wanted + ' 贓 ' + hasStolen()));
-  // 藥鋪 07:00–19:00 開門：沒開門時走進去就是擅闖民宅，在外頭等
-  if (!await p.evaluate(() => hour() >= 7 && hour() < 18)) {   // 進鎮在街上坐著歇（R 一次一個時辰），等藥鋪開門
+  // 藥鋪白天才開：沒開門時走進去就是擅闖民宅，在外頭等。15 時以後才到就等隔天（入會加煉藥要留兩三個時辰，人在店裡碰上打烊也算擅闖）
+  if (!await p.evaluate(() => hour() >= 7 && hour() < 15)) {   // 進鎮在街上坐著歇（R 一次一個時辰），等藥鋪開門
     await T.walkTo(await p.evaluate(() => [GATE_X, TOWN[3] - 2]));
-    ok(await T.waitFor(() => hour() >= 7 && hour() < 18, 30, null, 'KeyR'), '在街上歇到藥鋪開門：' + await p.evaluate(() => hhmm(S.t % 1440)));
+    ok(await T.waitFor(() => hour() >= 7 && hour() < 15, 30, null, 'KeyR'), '在街上歇到藥鋪開門：' + await p.evaluate(() => hhmm(S.t % 1440)));
   }
   // 2. 入會：回春藥鋪的白朮，頭上「行會」→ 入會
   ok(await T.bumpEnt(await near('np_baizhu')(p)), '撞白朮'); await T.hb('行會');
@@ -67,7 +67,9 @@ const hostileNear = (r) => (p) => p.evaluate((r) => S.ents.some(e => !e.dead && 
   const inv3 = await p.evaluate(() => P.inv.map(i => i.id + ':' + i.n).join());
   const mk3 = p.locator('#panel [data-act="make"]:not([disabled])');
   if (ok(await mk3.count() > 0, '煉的按鈕能按：' + await p.evaluate(() => (panelEl.querySelector('.detail') || {}).textContent || ''))) { await mk3.click(); await T.idle(); }
-  const made = await p.evaluate((a) => { const was = new Map(a.split(',').map(s => s.split(':'))); return P.inv.filter(i => i.id !== 'herb_zx' && +(was.get(i.id) || 0) < i.n).map(i => itemName(i)); }, inv3);
+  // 同一種東西可能分成幾疊（良品另成一疊），按 id 加總再比
+  const made = await p.evaluate((a) => { const sum = (l) => { const m = {}; for (const [id, n] of l) m[id] = (m[id] || 0) + +n; return m; };
+    const was = sum(a.split(',').map(s => s.split(':'))), now = sum(P.inv.map(i => [i.id, i.n])); return Object.keys(now).filter(id => id !== 'herb_zx' && now[id] > (was[id] || 0)).map(id => itemName(P.inv.find(i => i.id === id))); }, inv3);
   ok(made.length > 0, '煉出來了：' + made.join('、') + '｜' + await T.lastLog()); await T.shot('crafted');
   // 剩下的止血草也煉掉：進古窯要帶藥（玩家會這樣準備）
   for (let i = 0; i < 3 && await T.count('herb_zx') >= 2 && await T.title(); i++) {
@@ -157,7 +159,8 @@ const hostileNear = (r) => (p) => p.evaluate((r) => S.ents.some(e => !e.dead && 
   // 8. 乘黃車：南門外的車把式，頭上「乘車」→ 往渡陰關東門外
   ok(await T.bumpEnt(await near('coach_hy')(p)), '撞乘黃車的車把式'); await T.shot('coach_head');
   await T.hb('乘車'); await T.shot('coach_menu');
-  ok(await choice(p, '往渡陰關'), '選「往渡陰關東門外」');
+  { const l = p.locator('#panel .cg[data-arg="dy"]:not([disabled])'); const can = await l.count(); if (can) { await l.click(); await T.idle(); }   // V2-MB：乘車改成選目的地的格子面板
+    ok(!!can, '選「渡陰關」那一格' + (can ? '' : '（' + await p.evaluate(() => (panelEl.querySelector('.cg[data-arg="dy"] em') || {}).textContent || '沒有這一格') + '）')); }
   await p.waitForFunction(() => mapId() === 'guandao', null, { timeout: 15000 }).catch(() => {});
   ok((await T.st()).map === 'guandao', '到了官道西段（渡陰關東門外）：' + await T.lastLog()); await p.waitForTimeout(2000); await T.shot('coach_arrive');   // 等過場的黑幕（coachScene 1.9 秒）淡掉再截
 
