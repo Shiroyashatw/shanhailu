@@ -65,12 +65,14 @@ function gdRenderNow() {
 }
 gnowEl.addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-gn]'); if (!b || !S) return; const v = b.dataset.gn, g = gX();
-  if (v === 'fold') { g.fold = g.fold ? 0 : 1; stipHide(); return gdRenderNow(); }
+  if (v === 'fold') { g.fold = g.fold ? 0 : 1; stipHide(); gdRenderNow(); return qhudPlace(); }
   const x = gdNow()[+v]; if (!x) return;
   if (!x.go) { helpPanel(); gdHelpTo('消息'); return; }
   gdSetTgt(x.go); if (canAct() && !PANEL) mapPanel();
 });
-{ const rh0 = refreshHUD; refreshHUD = function () { rh0(); if (S && P) { gdTick(); gdRenderNow(); } }; }
+// 進行中的委託（panel_quest.js #qhud）排在眼下下面；眼下沒出就接在時鐘下面
+function qhudPlace() { const u = gnowEl.hidden ? $('clock') : gnowEl; $('qhud').style.top = (u.offsetTop + u.offsetHeight + 8) + 'px'; }
+{ const rh0 = refreshHUD; refreshHUD = function () { rh0(); if (S && P) { gdTick(); gdRenderNow(); } qhudPlace(); }; }
 function gdHelpTo(name) { if (!PANEL) return; const i = helpPages().findIndex(p => p[0] === name); if (i >= 0) { PANEL.pg = i; renderPanel(); } }
 
 /* ---------- 醒來面板 ---------- */

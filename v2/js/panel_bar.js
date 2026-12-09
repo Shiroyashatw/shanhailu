@@ -9,6 +9,7 @@ function icoURL(ic) {   // 舊版 SHL_ICONS 的圖（招式、防禦、待機）
   return ICOURL.get(ic);
 }
 const skTip = $('sktip');
+for (const im of document.querySelectorAll('#status img[data-ic]')) im.src = icoURL(im.dataset.ic);   // 銀兩、飽食、疲累的小圖示
 
 /* ---------- 每一格 ---------- */
 function slotView(s) {

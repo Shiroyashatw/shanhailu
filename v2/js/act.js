@@ -314,7 +314,7 @@ function actPost(now) {
   }
   gainFloats();
 }
-// 輪盤擺在他身上：泡泡在頭上（高過上排的鈕，玩家站在他上面就再高過玩家；頂到畫面上緣改放到圈下面）；整組放不下就平移進畫面、不壓技能列與右下的動作鈕
+// 輪盤擺在他身上：泡泡在頭上（高過上排的鈕，玩家站在他上面就再高過玩家；頂到畫面上緣改放到圈下面）；整組放不下就平移進畫面、不壓下方中間那一組（狀態與技能欄）與右下的動作鈕
 function ringPlace(e, now, W, H) {
   const [sx, sy, ts] = placeAt(e, now); if (HEAD._ts !== ts) headRender();
   const L = HEAD._lay, bub = hmEl.querySelector('.rgs'), bw = bub.offsetWidth, bh = bub.offsetHeight, [px, py] = placeAt(P, now);
@@ -328,7 +328,7 @@ function ringPlace(e, now, W, H) {
   let cx = sx + ts / 2, cy = sy + ts / 2;
   cx = clamp(cx, 8 - gx0, W - 8 - gx1);
   let lim = H - 8; const a = app.getBoundingClientRect();
-  for (const id of ['skills', 'bar']) { const el = $(id); if (!el || !el.offsetHeight) continue; const r = el.getBoundingClientRect(); if (cx + gx0 < r.right - a.left && r.left - a.left < cx + gx1) lim = Math.min(lim, r.top - a.top - 6); }
+  for (const id of ['status', 'bar']) { const el = $(id); if (!el || !el.offsetHeight) continue; const r = el.getBoundingClientRect(); if (cx + gx0 < r.right - a.left && r.left - a.left < cx + gx1) lim = Math.min(lim, r.top - a.top - 6); }
   cy = Math.max(8 - gy0, Math.min(cy, lim - gy1));
   hmEl.style.width = L.w + 'px'; hmEl.style.height = L.h + 'px';
   hmEl.style.transform = `translate(${Math.round(cx + L.x0)}px,${Math.round(cy + L.y0)}px)`;

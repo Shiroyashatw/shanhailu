@@ -36,10 +36,11 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .card { background: color-mix(in srgb, var(--panel) 92%, transparent); border: 2px solid #070b0e; box-shadow: inset 0 0 0 1px var(--line), 4px 4px 0 rgba(0, 0, 0, .35); }
 
-/* 左上:狀態 */
-#status { position: absolute; left: 12px; top: 12px; width: 212px; padding: 10px 12px 9px; display: grid; gap: 6px; }
-#status .who { display: flex; justify-content: space-between; align-items: baseline; font: 700 17px/1.2 var(--f-story); }
-#status .who small { font: 500 12px var(--f-ui); color: var(--muted); }
+/* 下方中間:狀態與技能欄一組（V2-SH）。由上到下：提示列（浮在上面）、狀態牌、銀兩｜生命・氣｜善惡、飽食｜技能欄｜疲累。
+   --shs 是整組的縮放，視窗窄時縮小；277 ≈ 整組半寬（技能欄 446＋兩側量表各 50＋間距），354 ≈ 右下動作鈕的寬（jianwen.js 五欄 334）＋留白。
+   中心在畫面正中，放不下就往左挪到貼著動作鈕；#log 的寬度跟著算，到這一組左邊為止 */
+#status { --shc: min(50%, calc(100% - 354px - 277px * var(--shs))); position: absolute; left: var(--shc); bottom: 12px; transform: translateX(-50%) scale(var(--shs)); transform-origin: 50% 100%; display: grid; grid-template-columns: auto auto auto; gap: 4px; align-items: end; pointer-events: none; }
+#status [data-tip], #status .sh-m, #skills { pointer-events: auto; } #status .who { display: none; }
 .bar { display: grid; grid-template-columns: 30px 1fr 52px; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
 .bar i { display: block; height: 8px; background: #0a1014; box-shadow: inset 0 0 0 1px #2a3d47; }
 .bar i b { display: block; height: 100%; width: 50%; transition: width .18s; }
@@ -47,17 +48,34 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #b-hp b { background: linear-gradient(#f0796a, #c94b42); }
 #b-sat b { background: linear-gradient(#f5c95c, #cf9530); }
 #b-fat b { background: linear-gradient(#a99be0, #6f62a8); }
-#b-qi b { background: linear-gradient(#8fe0e6, #3c9aae); } #b-qi[hidden] { display: none; }
-#status .row { display: flex; justify-content: space-between; font-size: 13px; font-variant-numeric: tabular-nums; }
-#status .row b { color: var(--accent); font-weight: 700; }
-#tags { display: flex; flex-wrap: wrap; gap: 4px; }
-.tag { font-size: 11px; font-weight: 700; padding: 1px 7px; border: 1px solid currentColor; letter-spacing: .04em; }
+#b-qi b { background: linear-gradient(#8fe0e6, #3c9aae); }
+/* 生命、氣：並排在技能欄正上方，數字疊在條上 */
+.sh-hq { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+#status .bar.big { display: block; position: relative; }
+.bar.big i { height: 14px; box-shadow: inset 0 0 0 1px #2a3d47, 0 0 0 2px #070b0e; }
+.bar.big > span:first-child, .bar.big .n { position: absolute; top: 0; z-index: 1; font: 700 10.5px/14px var(--f-ui); color: #fff; text-shadow: 0 1px 0 #000, 1px 0 0 #000, -1px 0 0 #000; pointer-events: none; }
+.bar.big > span:first-child { left: 5px; opacity: .8; } .bar.big .n { left: 0; right: 0; text-align: center; }
+#b-qi.off i { background: #0c1418; } #b-qi.off .n, #b-qi.off > span:first-child { color: #5d7682; }
+#app.fw-hp #b-hp i { animation: hpLow 1.6s ease-in-out infinite; }   /* 生命三成以下：條邊緩緩閃紅（一成五以下 feel.js 的快閃蓋過） */
+@keyframes hpLow { 50% { box-shadow: inset 0 0 0 1px #ff4a3a, 0 0 0 2px #b5362d; } }
+/* 飽食、疲累：夾著技能欄的小量表，高度跟技能格一樣 */
+#status .bar.sm { width: 50px; height: 40px; padding: 4px 5px 5px; grid-template: 18px 1fr / 18px 1fr; gap: 3px 2px; background: color-mix(in srgb, var(--panel) 94%, transparent); border: 2px solid #070b0e; box-shadow: inset 0 0 0 1px var(--line), 3px 3px 0 rgba(0, 0, 0, .35); }
+.bar.sm img { display: block; width: 16px; height: 16px; image-rendering: pixelated; }
+.bar.sm .n { font: 700 12px/18px var(--f-ui); }
+.bar.sm i { grid-row: 2; grid-column: 1 / -1; height: 6px; } .bar.sm .n { grid-row: 1; grid-column: 2; }
+#app.fw-food #b-sat b, #app.fw-fat #b-fat b { background: #f08a3a; } #app.fw-food #b-sat .n, #app.fw-fat #b-fat .n { color: #ffb347; }
+#app.fd-food #b-sat b, #app.fd-fat #b-fat b { background: var(--danger); } #app.fd-food #b-sat .n, #app.fd-fat #b-fat .n { color: var(--danger); }
+/* 銀兩、善惡：生命・氣兩端的小牌 */
+.sh-m { display: flex; align-items: center; justify-content: center; gap: 3px; height: 16px; padding: 0 4px; font: 700 12px/1 var(--f-ui); font-variant-numeric: tabular-nums; color: var(--accent); white-space: nowrap; background: rgba(9, 14, 18, .82); box-shadow: 0 0 0 1px var(--line); cursor: default; }
+.sh-m img { width: 12px; height: 12px; image-rendering: pixelated; } .sh-m small { font: 500 10px var(--f-ui); color: var(--muted); }
+#tags { grid-column: 1 / -1; width: 0; min-width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }   /* 不撐寬整組：多了往上換行 */
+.tag { font-size: 11px; font-weight: 700; padding: 1px 7px; border: 1px solid currentColor; letter-spacing: .04em; background: rgba(9, 14, 18, .82); }
 .tag.wanted { color: #fff; background: #b5362d; border-color: #b5362d; animation: pulse 1s steps(2) infinite; }
-.stirl { flex-basis: 100%; font-size: 11px; color: #f2c94d; letter-spacing: .04em; cursor: help; }
+.stirl { flex-basis: 100%; text-align: center; text-shadow: 0 1px 0 #000, 1px 0 0 #000; font-size: 11px; color: #f2c94d; letter-spacing: .04em; cursor: help; }
 .tag.shadow { color: var(--crime); } .tag.stance { color: var(--danger); } .tag.pal { color: var(--good); }
 [data-tip] { cursor: help; }
 #stip { position: absolute; display: none; z-index: 6; pointer-events: none; width: 300px; gap: 3px; padding: 8px 11px; font: 13px/1.5 var(--f-ui); background: rgba(9, 14, 18, .96); box-shadow: 0 0 0 1px var(--line), 3px 3px 0 rgba(0, 0, 0, .35); }
-#stip b { font: 700 15px var(--f-story); color: var(--accent); }
+#stip b { font: 700 15px var(--f-story); color: var(--accent); } #stip > small { color: var(--muted); font-size: 12px; letter-spacing: .04em; }
 #stip div { display: grid; grid-template-columns: 40px 1fr; gap: 6px; } #stip span { color: var(--muted); font-size: 12px; }
 @keyframes pulse { 50% { background: #7a1f19; border-color: #7a1f19; } }
 
@@ -73,7 +91,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .bigmap { display: block; margin: 0 auto; max-width: 100%; image-rendering: pixelated; box-shadow: 0 0 0 1px var(--line); }
 
 /* 左下:訊息 */
-#log { position: absolute; left: 12px; bottom: 12px; width: min(470px, calc(50% - 246px)); max-height: 172px; padding: 8px 12px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; font: 15px/1.55 var(--f-story); background: linear-gradient(to top, rgba(9, 14, 18, .82), rgba(9, 14, 18, .5)); border-left: 3px solid var(--accent); cursor: pointer; }
+#log { position: absolute; left: 12px; bottom: 12px; width: min(470px, calc(min(50%, 100% - 354px - 277px * var(--shs)) - 22px - 277px * var(--shs))); max-height: 172px; padding: 8px 12px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; font: 15px/1.55 var(--f-story); background: linear-gradient(to top, rgba(9, 14, 18, .82), rgba(9, 14, 18, .5)); border-left: 3px solid var(--accent); cursor: pointer; }
 #log.open { max-height: min(60%, 460px); overflow-y: auto; justify-content: flex-start; background: rgba(9, 14, 18, .94); }
 #log p { margin: 0; text-shadow: 0 1px 0 #000; }
 #log p.old { opacity: .55; }
@@ -94,8 +112,8 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #dpad button:active { background: var(--accent); color: #111; }
 @media (pointer: coarse) { #dpad { display: grid; } }
 
-/* 下方技能欄（panel_bar.js）：八格＋防禦、待機 */
-#skills { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; gap: 4px; }
+/* 下方技能欄（panel_bar.js）：八格＋防禦、待機；在 #status 那一組的中間 */
+#skills { display: flex; gap: 4px; }
 .sk { position: relative; width: 40px; height: 40px; padding: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--panel) 94%, transparent); border: 2px solid #070b0e; box-shadow: inset 0 0 0 1px var(--line), 3px 3px 0 rgba(0, 0, 0, .35); }
 .sk img { width: 32px; height: 32px; image-rendering: pixelated; }
 .sk kbd { position: absolute; left: 2px; top: 0; font: 700 10px/1.2 var(--f-ui); color: var(--muted); text-shadow: 0 1px 0 #000; }
@@ -111,10 +129,14 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .sk-gap { width: 6px; }
 #sktip { position: absolute; display: none; z-index: 6; pointer-events: none; max-width: 260px; padding: 6px 10px; font: 13px/1.5 var(--f-ui); white-space: pre-line; background: rgba(9, 14, 18, .95); box-shadow: 0 0 0 1px var(--line), 3px 3px 0 rgba(0, 0, 0, .35); }
 #sktip b { font: 700 15px var(--f-story); color: var(--accent); } #sktip small { color: var(--muted); font-size: 12px; }
-@media (max-width: 1020px) { #skills { left: 12px; transform: none; } #log { bottom: 64px; width: min(470px, calc(100% - 320px)); max-height: 140px; } }
-@media (max-width: 760px) and (min-width: 641px) { #skills { bottom: 120px; } #log { bottom: 172px; } }
+#app { --shs: 1; }
+@media (max-width: 1229px) { #app { --shs: .85; } }
+@media (max-width: 1146px) { #app { --shs: .75; } }
+@media (max-width: 1091px) { #app { --shs: .7; } }
+@media (max-width: 1020px) { #app { --shs: .8; } #status { left: 12px; transform: scale(var(--shs)); transform-origin: 0 100%; } #log { bottom: 80px; width: min(470px, calc(100% - 320px)); max-height: 140px; } }
+@media (max-width: 760px) and (min-width: 641px) { #status { bottom: 120px; } #log { bottom: 190px; } }
 
-#hintbar { position: absolute; left: 50%; bottom: 62px; transform: translateX(-50%); pointer-events: none; padding: 2px 10px; font: 13px/1.5 var(--f-ui); color: var(--paper); white-space: nowrap; max-width: 720px; overflow: hidden; text-overflow: ellipsis; background: rgba(9, 14, 18, .78); box-shadow: 0 0 0 1px var(--line); text-shadow: 0 1px 0 #000; }
+#hintbar { position: absolute; left: 50%; bottom: calc(100% + 4px); transform: translateX(-50%); pointer-events: none; padding: 2px 10px; font: 13px/1.5 var(--f-ui); color: var(--paper); white-space: nowrap; max-width: 720px; overflow: hidden; text-overflow: ellipsis; background: rgba(9, 14, 18, .78); box-shadow: 0 0 0 1px var(--line); text-shadow: 0 1px 0 #000; }
 #hintbar[hidden] { display: none; }
 #hintbar .need { color: #ffb347; font-weight: 700; }   /* 缺什麼・去哪弄（hint.js need） */
 #tip { position: absolute; pointer-events: none; padding: 4px 9px; font: 14px/1.4 var(--f-story); background: rgba(9, 14, 18, .92); box-shadow: 0 0 0 1px var(--line); white-space: pre; display: none; z-index: 5; }
@@ -251,7 +273,8 @@ button.gc:hover { border-color: var(--accent); background: #16252d; }
 #gtip { position: absolute; display: none; z-index: 12; pointer-events: none; max-width: 280px; padding: 6px 10px; font: 13px/1.5 var(--f-ui); white-space: pre-line; background: rgba(9, 14, 18, .96); box-shadow: 0 0 0 1px var(--line), 3px 3px 0 rgba(0, 0, 0, .35); }
 #gtip b { font: 700 15px var(--f-story); color: var(--paper); } #gtip b[class*="q-"] { color: var(--q); } #gtip small { color: var(--muted); font-size: 12px; }
 /* 委託榜（panel_quest.js） */
-#qhud { display: grid; gap: 2px; padding-top: 5px; border-top: 1px dashed #2a3d47; }
+#qhud { position: absolute; right: 12px; top: 190px; width: 212px; padding: 6px 8px 7px; display: grid; gap: 2px; }   /* 右欄、眼下的下面（panel_guide.js qhudPlace 排位置） */
+#qhud .qhh { font: 700 13px var(--f-ui); color: var(--accent); letter-spacing: .1em; }
 #qhud:empty { display: none; }
 .qh { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; line-height: 1.35; }
 .qh span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -283,43 +306,32 @@ button.gc:hover { border-color: var(--accent); background: #16252d; }
 .title-art small { display: block; font: 500 12px var(--f-ui); letter-spacing: .3em; color: var(--muted); text-shadow: none; margin-top: 6px; }
 
 @media (max-width: 640px) {
-  #status { width: 168px; padding: 7px 9px; gap: 4px; left: 8px; top: 8px; }
-  #status .who { font-size: 15px; }
   #clock { right: 8px; top: 8px; padding: 6px 8px; } #mini { display: none; }
   #bar { left: 8px; right: 8px; bottom: 8px; grid-template-columns: repeat(8, 1fr); gap: 4px; }
   #bar button { height: 40px; font-size: 13px; } #bar button small { display: none; }
   #log { left: 8px; bottom: 56px; width: calc(100% - 170px); max-height: 120px; font-size: 13.5px; padding: 6px 9px; }
   #dpad { right: 10px; bottom: 58px; width: 126px; height: 126px; }
-  #skills { left: 8px; right: 8px; bottom: 54px; gap: 3px; }
+  #status { left: 8px; right: 8px; bottom: 54px; transform: none; grid-template-columns: auto minmax(0, 1fr) auto; } #skills { gap: 3px; }
   .sk { flex: 1 1 0; width: auto; height: auto; aspect-ratio: 1; min-width: 0; max-width: 40px; } .sk img { width: 26px; height: 26px; } .sk-gap { width: 3px; }
-  #log { bottom: 102px; } #dpad { bottom: 104px; }
-  #bar.wanted ~ #dpad { bottom: 150px; } #bar.wanted ~ #log { bottom: 148px; } #bar.wanted ~ #skills { bottom: 100px; }
+  #log { bottom: 124px; } #dpad { bottom: 126px; }
+  #bar.wanted ~ #dpad { bottom: 172px; } #bar.wanted ~ #log { bottom: 170px; } #bar.wanted ~ #status { bottom: 100px; }
   .cols { grid-template-columns: 1fr; } .opts.two { grid-template-columns: 1fr; }
   .panel .body { padding: 12px; }
 }
-@media (prefers-reduced-motion: reduce) { .tag.wanted { animation: none; } .opt, .bar i b { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .tag.wanted, #app.fw-hp #b-hp i { animation: none; } .opt, .bar i b { transition: none; } }
 </style>
 </head>
 <body>
 <div id="app">
   <canvas id="cv" aria-label="地圖"></canvas>
   <div id="vig" aria-hidden="true"></div>
-  <section id="status" class="card" aria-label="角色狀態">
-    <div class="who"><span id="s-name">沈衡</span><small id="s-org">平民</small></div>
-    <div class="bar" id="b-hp" data-tip="hp"><span>生命</span><i><b></b></i><span class="n"></span></div>
-    <div class="bar" id="b-qi" data-tip="qi" hidden><span>氣</span><i><b></b></i><span class="n"></span></div>
-    <div class="bar" id="b-sat" data-tip="sat"><span>飽食</span><i><b></b></i><span class="n"></span></div>
-    <div class="bar" id="b-fat" data-tip="fat"><span>疲累</span><i><b></b></i><span class="n"></span></div>
-    <div class="row"><span>銀兩 <b id="s-gold">0</b></span><span>善惡 <b id="s-karma">常人</b></span></div>
-    <div id="tags"></div>
-    <div id="qhud" aria-label="進行中的委託"></div>
-  </section>
   <section id="clock" class="card" aria-label="時間與位置">
     <div class="t" id="c-time"></div>
     <div class="p" id="c-date"></div>
     <div class="p" id="c-place"></div>
     <canvas id="mini" width="1" height="1" aria-label="小地圖（點一下或按 M 打開大地圖）"></canvas>
   </section>
+  <div id="qhud" class="card" aria-label="進行中的委託"></div>
   <nav id="bar" aria-label="行動">
     <button id="a-yield" type="button" data-a="yield">向差役自首</button>
     <button type="button" data-a="inv">行囊<small>I</small></button>
@@ -331,8 +343,20 @@ button.gc:hover { border-color: var(--accent); background: #16252d; }
     <button type="button" data-a="use">互動<small>F</small></button>
     <button type="button" data-a="stance" id="a-stance">動武<small>Q</small></button>
   </nav>
-  <nav id="skills" aria-label="技能欄"></nav>
-  <div id="hintbar" hidden></div>
+  <section id="status" aria-label="角色狀態">
+    <div id="hintbar" hidden></div>
+    <div class="who" hidden><span id="s-name">沈衡</span><small id="s-org">平民</small></div>
+    <div id="tags"></div>
+    <span class="sh-m" title="銀兩"><img data-ic="ui_coin" alt=""><b id="s-gold">0</b></span>
+    <div class="sh-hq">
+      <div class="bar big" id="b-hp" data-tip="hp"><span>生命</span><i><b></b></i><span class="n"></span></div>
+      <div class="bar big" id="b-qi" data-tip="qi"><span>氣</span><i><b></b></i><span class="n"></span></div>
+    </div>
+    <span class="sh-m" title="善惡"><small>善惡</small><b id="s-karma">常人</b></span>
+    <div class="bar sm" id="b-sat" data-tip="sat"><span><img data-ic="ui_food" alt="飽食"></span><i><b></b></i><span class="n"></span></div>
+    <nav id="skills" aria-label="技能欄"></nav>
+    <div class="bar sm" id="b-fat" data-tip="fat"><span><img data-ic="ui_fat" alt="疲累"></span><i><b></b></i><span class="n"></span></div>
+  </section>
   <div id="log" aria-live="polite" title="點一下展開或收起訊息紀錄"></div>
   <div id="dpad" aria-label="方向鍵">
     <span></span><button type="button" data-d="0,-1" aria-label="上">▲</button><span></span>

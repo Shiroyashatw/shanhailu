@@ -239,7 +239,7 @@ Object.assign(ODEF[O.XK_DUMMY], {
 
 /* ---------- 畫面：左上的教學框、目標上的箭頭、人頭上的「！」、小地圖的黃點 ---------- */
 document.head.insertAdjacentHTML('beforeend', `<style>
-#tutbox { position: absolute; left: 12px; width: 212px; padding: 7px 10px 8px; display: grid; gap: 4px; pointer-events: none; }
+#tutbox { position: absolute; left: 12px; top: 12px; width: 212px; padding: 7px 10px 8px; display: grid; gap: 4px; pointer-events: none; }
 #tutbox[hidden] { display: none; }
 #tutbox .th { display: flex; justify-content: space-between; align-items: baseline; font: 700 13px var(--f-ui); color: #ffd84a; letter-spacing: .1em; }
 #tutbox .th small { color: var(--muted); letter-spacing: 0; font-weight: 500; }
@@ -254,7 +254,7 @@ function tutDraw() {
   const goal = T.ph === 'go' ? (T.i === 0 ? st.go : st.come && !sleep ? `${n}正朝你走過來，等他一下，或迎上去撞他說話。` : `去找${n}說話（${st.where}）。`) : T.ph === 'back' ? `做到了，回去找${n}。` : st.goal();
   const key = T.ph === 'do' ? st.key : T.i === 0 && T.ph === 'go' ? st.goKey : st.come && T.ph === 'go' ? '空白鍵等一回合；撞上他就是說話' : '撞上他就是說話（頭上有黃色「！」）';
   box.innerHTML = `<div class="th"><span>教學 ${T.i + 1}/${TUT.length}・${esc(st.t)}</span><small>${esc(n)}</small></div><div class="tg">${esc(goal)}${sleep && T.ph !== 'do' ? '（他睡了，天亮再找他）' : ''}</div><div class="tk">${esc(key)}</div>`;
-  const s = document.getElementById('status'); box.style.top = (s.offsetTop + s.offsetHeight + 8) + 'px'; box.hidden = false;
+  box.hidden = false;
 }
 // 現在要標的：人（頭上「！」）或格子（跳動的箭頭）
 function tutTargets() {

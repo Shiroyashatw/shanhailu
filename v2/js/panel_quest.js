@@ -48,9 +48,10 @@ function boardPanel() {
     } });
 }
 
-/* ---------- 左上：進行中的委託 ---------- */
+/* ---------- 右欄（眼下的下面）：進行中的委託 ---------- */
 function renderQuestHUD() {
-  htmlIf($('qhud'), activeQuests().map(q => {
+  const L = activeQuests();
+  htmlIf($('qhud'), (L.length ? '<div class="qhh">委託</div>' : '') + L.map(q => {
     const r = questReady(q), n = questLeft(q), sub = r ? '可交付' : `${questHave(q)}/${q.need}・${n === null ? '長期' : n <= 0 ? '今日截止' : `剩 ${n} 天`}`;
     return `<div class="qh${r ? ' ok' : ''}"><span>${esc(q.title)}</span><b>${sub}</b></div>`;
   }).join(''));

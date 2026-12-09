@@ -11,6 +11,26 @@ const assert = require('assert');
   await p.waitForTimeout(500);
   await p.evaluate(() => { closePanel(); save = () => {}; newGame(); refreshHUD(); });
 
+  // 0. 版面（V2-SH）：狀態與技能欄一組在下方中間、左上角沒有卡；氣條一直在；條在技能欄上方、量表夾著技能欄；不壓訊息列與動作鈕；委託在右欄
+  const lay = await p.evaluate(() => {
+    const R = (el) => el.getBoundingClientRect(), hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    const st = R($('status')), sk = R($('skills')), hp = R($('b-hp')), qi = R($('b-qi')), sat = R($('b-sat')), fat = R($('b-fat')), log = R($('log')), bar = R($('bar'));
+    const topLeft = [...document.querySelectorAll('#app .card')].filter(el => el.offsetHeight && R(el).left < 300 && R(el).top < 200).map(el => el.id || el.className);
+    return { mid: Math.abs((st.left + st.right) / 2 - innerWidth / 2) < 8 && innerHeight - st.bottom < 20, topLeft,
+      qiOn: !!$('b-qi').offsetHeight && $('b-qi').classList.contains('off') && /還沒學術法/.test(statTip('qi')),
+      bars: hp.bottom <= sk.top && qi.bottom <= sk.top && hp.right <= qi.left && hp.left >= sk.left - 1 && qi.right <= sk.right + 1 && sk.top - hp.bottom < 10,
+      gauges: sat.right <= sk.left && fat.left >= sk.right && Math.abs(sat.height - sk.height) < 2 && Math.abs(fat.height - sk.height) < 2 && Math.abs(sat.top - sk.top) < 2,
+      apart: !hit(st, log) && !hit(st, bar), hpWho: statTip('hp').includes(P.name) };
+  });
+  assert.deepStrictEqual(lay, { mid: true, topLeft: [], qiOn: true, bars: true, gauges: true, apart: true, hpWho: true }, '版面不對 ' + JSON.stringify(lay));
+  const qlay = await p.evaluate(() => {
+    window.GUIDE_FORCE = 1; for (const q of S.quests.filter(q => q.status === 'open').slice(0, 2)) questTake(q); closePanel(); refreshHUD();
+    const R = (el) => el.getBoundingClientRect(), q = R($('qhud')), c = R($('clock')), g = $('gnow'), gr = R(g);
+    const r = { shown: !!$('qhud').offsetHeight && /委託/.test($('qhud').textContent), right: innerWidth - q.right < 20 && q.top >= c.bottom, gnow: !g.hidden && (q.top >= gr.bottom || gr.top >= q.bottom) };
+    window.GUIDE_FORCE = 0; for (const x of S.quests) if (x.status === 'active') questDrop(x); refreshHUD(); return r;
+  });
+  assert.deepStrictEqual(qlay, { shown: true, right: true, gnow: true }, '委託不在右欄 ' + JSON.stringify(qlay));
+
   // 1. 小地圖約 136×96；M 開大地圖、再按 M 關；Esc 也關；點小地圖也開
   const mini = await p.evaluate(() => { const r = $('mini').getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; });
   assert.deepStrictEqual(mini, [136, 96], '小地圖尺寸 ' + mini);
@@ -42,6 +62,8 @@ const assert = require('assert');
     P.curse = { bk: 50, lend: { v: 5, until: S.t + 90 } }; P.light = S.t + 60;
     P.lights = { lantern: { until: S.t + 100, add: 1 }, torch: { until: S.t + 50, add: 1 } };
     refreshHUD();
+    const R = (el) => el.getBoundingClientRect(), hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    if (hit(R($('status')), R($('log'))) || hit(R($('status')), R($('bar'))) || R($('tags')).bottom > R($('b-hp')).top) return ['牌子多了壓到別人'];   // 牌子多了往上長
     return Array.from(document.querySelectorAll('#status [data-tip], #clock [data-tip]')).map(el => el.dataset.tip);
   });
   const need = ['hp', 'qi', 'sat', 'fat', 'wanted', 'stance', 'shadow', 'stage:food', 'stage:fat', 'stage:cold', 'load', 'fire', 'bleed', 'poison', 'shield', 'oil', 'defend', 'bk', 'lend', 'glow', 'light:lantern', 'light:torch', 'fest', 'tide']

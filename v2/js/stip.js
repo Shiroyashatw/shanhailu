@@ -1,5 +1,5 @@
 'use strict';
-/* V2-UC 狀態說明卡：左上狀態卡的三條數值條、每個狀態牌，還有時間列的節名與獸潮，滑鼠移上去立刻出一張說明卡
+/* V2-UC 狀態說明卡：下方中間那一組的數值條、每個狀態牌，還有時間列的節名與獸潮，滑鼠移上去立刻出一張說明卡
  * （自己的浮層，不用瀏覽器的 title）。牌子上掛 data-tip="種類:參數"（tipAt），卡片內容在這裡照現在的狀態現算，
  * 數字一律從原本的規則函式與資料拿（stageOf、coldRate、sickFx、loadMult、lawSt…），不另寫一份。
  * 卡片四行：是什麼、現在的影響、還剩多久、怎麼解除。 */
@@ -26,7 +26,7 @@ const stageList = (k) => SHL_DATA.SURVIVAL_STAGES[k];
 const TIPS = {
   hp() {
     const why = [P.sat < 30 && '餓了', coldStage().fx.noRegen && '太冷', sickFx().noRegen && '病著'].filter(Boolean);
-    return { t: `生命 ${Math.ceil(P.hp)}/${maxHp()}`, what: '歸零就倒下：被抬到窯神廟、花掉一半銀兩（身上有案就進牢）。上限 50＋體魄×3，生病、咒噬、侵蝕會壓低（生命條右端暗紫紅那段是被侵蝕吃掉的）。',
+    return { who: `${P.name}・${SHL_DATA.ORIGINS[0].name}`, t: `生命 ${Math.ceil(P.hp)}/${maxHp()}`, what: '歸零就倒下：被抬到窯神廟、花掉一半銀兩（身上有案就進牢）。上限 50＋體魄×3，生病、咒噬、侵蝕會壓低（生命條右端暗紫紅那段是被侵蝕吃掉的）。',
       now: why.length ? `現在不會自然回血（${why.join('、')}）。` : '醒著、飽食 30 以上，每小時回 1 點。',
       left: P.hp < maxHp() && !why.length ? `照自然回復，回滿要 ${tDur((maxHp() - P.hp) * 60)}。` : '',
       fix: '吃回血的藥（金創藥水、回春丹）；到客棧住一晚，睡到天亮生命回滿；窯神廟能治療。' };
@@ -46,6 +46,7 @@ const TIPS = {
       fix: '睡覺：客棧住一晚歸零；鎮外按 R 露宿。打鬥中按 X 待機喘口氣。' };
   },
   qi() {
+    if (!qiOn()) return { t: '氣・還沒有', what: '還沒學術法，沒有氣。氣是放祝與咒要用的。', now: '現在用不到。', left: '', fix: '學會第一個祝或咒，氣條就會亮起來。祝有人教（窯幫的老礦工、懸壺社的白朮大夫、啞伯）。' };
     return { t: `氣 ${Math.floor(P.qi)}/${maxQi()}`, what: '放祝與咒要用的氣。上限看素質與術的熟練。', now: '術的耗氣寫在技能欄的說明上。',
       left: '', fix: '在角色面板的「術」頁打坐回氣；睡覺也會回。' };
   },
@@ -151,13 +152,16 @@ const TIPS = {
 function statTip(key) {
   if (!S || !P) return ''; const [k, a] = String(key).split(':'), f = TIPS[k], r = f && f(a); if (!r) return '';
   const row = (h, v) => v ? `<div><span>${h}</span>${esc(v)}</div>` : '';
-  return `<b>${esc(r.t)}</b>${row('是什麼', r.what)}${row('影響', r.now)}${row('還剩', r.left)}${row('解除', r.fix)}`;
+  return `${r.who ? `<small>${esc(r.who)}</small>` : ''}<b>${esc(r.t)}</b>${row('是什麼', r.what)}${row('影響', r.now)}${row('還剩', r.left)}${row('解除', r.fix)}`;
 }
 const stipEl = $('stip'); let STIP = null;
 function stipShow(el) {
   const html = statTip(el.dataset.tip); if (!html) { stipHide(); return; }
   STIP = el.dataset.tip; stipEl.innerHTML = html; stipEl.style.display = 'grid';
   const a = app.getBoundingClientRect(), r = el.getBoundingClientRect(), card = el.closest('.card') || el, c = card.getBoundingClientRect();
+  if (el.closest('#status')) {   // 下方中間那一組：卡片放在滑到的東西正上方
+    stipEl.style.left = clamp(r.left + r.width / 2 - a.left - stipEl.offsetWidth / 2, 8, a.width - stipEl.offsetWidth - 8) + 'px'; stipEl.style.top = Math.max(8, r.top - a.top - stipEl.offsetHeight - 8) + 'px'; return;
+  }
   const left = c.left + c.width / 2 < a.width / 2, x = left ? c.right - a.left + 8 : c.left - a.left - stipEl.offsetWidth - 8;
   stipEl.style.left = x + 'px'; stipEl.style.top = clamp(r.top - a.top - 4, 8, a.height - stipEl.offsetHeight - 8) + 'px';
 }

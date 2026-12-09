@@ -15,7 +15,7 @@ function refreshHUD() {
   $('s-name').textContent = P.name; $('s-org').textContent = SHL_DATA.ORIGINS[0].name;
   const lost = corruptLost(); setBar('b-hp', P.hp / (maxHp() + lost), `${Math.max(0, Math.ceil(P.hp))}/${maxHp()}`); hpBarEaten(lost);   // 侵蝕吃掉的那段（mist.js）
   setBar('b-sat', P.sat / 100, Math.round(P.sat)); setBar('b-fat', P.fat / 100, Math.round(P.fat));
-  $('b-qi').hidden = !qiOn(); if (qiOn()) setBar('b-qi', P.qi / maxQi(), `${Math.floor(P.qi)}/${maxQi()}`);   // 氣（magic.js）
+  const qi = qiOn(); $('b-qi').classList.toggle('off', !qi); setBar('b-qi', qi ? P.qi / maxQi() : 0, qi ? `${Math.floor(P.qi)}/${maxQi()}` : '—');   // 氣（magic.js）：沒學術法是暗的空條
   $('s-gold').textContent = P.gold; $('s-karma').textContent = karmaName(P.karma);
   let tags = '';
   if (P.wanted) tags += `<span class="tag wanted${P.wanted < 2 ? ' sus' : ''}"${tipAt('wanted')}>${tierName()}</span>`;

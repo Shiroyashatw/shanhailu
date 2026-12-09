@@ -31,7 +31,7 @@ const SHOT = '/tmp/v2rg'; fs.mkdirSync(SHOT, { recursive: true });
     T.geo = () => {
       const now = performance.now(), a = app.getBoundingClientRect(), box = (at) => { const [x, y, t] = placeAt(at, now); return [a.left + x, a.top + y, a.left + x + t, a.top + y + t]; };
       const hit = (r, q) => r[0] < q[2] && q[0] < r[2] && r[1] < q[3] && q[1] < r[3], E = box(HEAD.e), Pb = box(P), cx = (E[0] + E[2]) / 2, cy = (E[1] + E[3]) / 2;
-      const bs = [...hmEl.querySelectorAll('.hb')].map(b => ({ b, r: T.rect(b) })), bub = T.rect(hmEl.querySelector('.rgs')), sk = T.rect($('skills')), bar = T.rect($('bar'));
+      const bs = [...hmEl.querySelectorAll('.hb')].map(b => ({ b, r: T.rect(b) })), bub = T.rect(hmEl.querySelector('.rgs')), sk = T.rect($('status')), bar = T.rect($('bar'));
       const all = bs.map(x => x.r).concat([bub]), inView = all.every(r => r[0] >= 0 && r[1] >= 0 && r[2] <= innerWidth && r[3] <= innerHeight);
       const ang = bs.map(({ r }) => Math.round(Math.atan2((r[1] + r[3]) / 2 - cy, (r[0] + r[2]) / 2 - cx) * 180 / Math.PI));
       const dist = bs.map(({ r }) => Math.round(Math.hypot((r[1] + r[3]) / 2 - cy, (r[0] + r[2]) / 2 - cx)));
