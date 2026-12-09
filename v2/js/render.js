@@ -113,6 +113,7 @@ function bigMapURL() {
     for (const a of AREAS) if (a[0] !== '亂葬古窯') label(a[0], ...at(a[1], a[2]), 14, '#f2b441');
     for (const e of MAPS[CUR_MAP].exits || []) label('往' + MAPS[e.to].name, ...at(Math.min(w - 6, Math.max(5, e.x + 9)), Math.min(h - 3, Math.max(1, e.y))), 12, '#ffd84a');   // 往旁邊挪 9 格，不壓到出口邊的地名
   }
+  for (const [x, y, col] of oreMiniDots()) { const [cx, cy] = at(x, y), r = Math.max(2, sc * .8); g.fillStyle = '#0d141a'; g.fillRect(cx - r - 1, cy - r - 1, r * 2 + 2, r * 2 + 2); g.fillStyle = col; g.fillRect(cx - r, cy - r, r * 2, r * 2); }   // 看過的礦（art_ore.js）
   if (typeof dynBigMap === 'function' && !dn) dynBigMap(g, at, sc, label);   // 動態地點：聽說過的虛圈、去過的實點（dyn.js）
   const [px, py] = at(P.x, P.y); g.fillStyle = '#0d141a'; g.fillRect(px - sc, py - sc, sc * 2, sc * 2); g.fillStyle = '#fff'; g.fillRect(px - sc / 2, py - sc / 2, sc, sc);
   label('你', px, py - sc * 2, 13, '#fff');
@@ -186,6 +187,7 @@ function edgeOf(im) {   // 同形狀的黃色剪影，往四邊各偏一格畫�
   return c;
 }
 function drawSparks(now, dn) {
+  oreGlints(now, dn);   // 礦脈上的反光（art_ore.js）
   for (const k of SPARKS) {
     if (dn && !VIS[k]) continue;
     const t = now + (k * 577) % 1300, ph = t % 1300; if (ph > 560) continue;
@@ -383,6 +385,7 @@ function draw(now) {
   if (hover && !PANEL) { vg.strokeStyle = 'rgba(255,255,255,.6)'; vg.strokeRect(hover[0] * 16 - camx + .5, hover[1] * 16 - camy + .5, 15, 15); }
   ctx.imageSmoothingEnabled = false; ctx.drawImage(view, 0, 0, VW * zoom, VH * zoom);
   seeTags(now);   // 腳下的名牌（see.js）
+  oreTags(now);   // 礦頭上的鎬子記號（art_ore.js），避開名牌
   drawFloats(now);
   foeRings(now);   // 敵人唸咒、蓄力的光環（mist.js）
   actPost(now);   // 頭上的按鈕、泡泡、跑條的圓圈、拿到東西的飄字（act.js）

@@ -104,10 +104,10 @@ function tagList() {
   out.sort((a, b) => a[0] - b[0]);
   return out.slice(0, SEE_ALL || opt === 0 ? 60 : SEE_MAX).map(o => o[1]);
 }
-let TAG_SHOWN = [];   // 上一格畫了誰（測試用）：[名字, 職位]
+let TAG_SHOWN = [], TAG_RECTS = [];   // 上一格畫了誰（測試用）：[名字, 職位]；名牌佔的框（art_ore.js 鎬子記號避開）
 function seeTags(now) {
-  TAG_SHOWN = []; if (!S || S.over) return;
-  const placed = [];
+  TAG_SHOWN = []; TAG_RECTS = []; if (!S || S.over) return;
+  const placed = TAG_RECTS;
   for (const e of tagList()) {
     const t = threatOf(e), [n, sub] = tagText(e), col = t ? (t.lv === 'red' ? '#ff8a7a' : '#f2c94d') : e.follow ? '#8fd07f' : '#efe6cf', c = tagSpr(n, sub, col);
     const p = rpos(e, now), cx = Math.round((p[0] * 16 + 8 - camx) * zoom), top = Math.round((p[1] * 16 + 19 - camy) * zoom);
@@ -147,7 +147,8 @@ function bldUse(b) { const u = BUSE[b.id]; return u ? u[1] : /棚|民居/.test(b
 const bldTip = (b) => b.n + (bldUse(b) ? '：' + bldUse(b) : '');
 function bldAtTile(x, y) { for (const b of BLD) if (bldOn(b) && x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h) return b; return null; }
 // 小地圖上標的字：[字, 小地圖格 x, y, 建築]（測試與畫都用）
-function miniMarks() { if (!outdoors()) return []; return BLD.filter(b => bldOn(b) && BUSE[b.id]).map(b => [BUSE[b.id][0], b.x + b.w / 2, b.y + b.h / 2, b]); }
+// 看過的礦是 ['礦', x, y, null, 顏色]，畫成小色點（art_ore.js oreMiniDots）
+function miniMarks() { return (outdoors() ? BLD.filter(b => bldOn(b) && BUSE[b.id]).map(b => [BUSE[b.id][0], b.x + b.w / 2, b.y + b.h / 2, b]) : []).concat(oreMiniDots().map(([x, y, c]) => ['礦', x + .5, y + .5, null, c])); }
 let MINILAB = null;
 function drawMiniLab() {
   if (!MINILAB) { MINILAB = document.createElement('canvas'); MINILAB.id = 'minilab'; MINILAB.style.cssText = 'position:absolute;pointer-events:none;image-rendering:auto'; mini.parentNode.appendChild(MINILAB); }
@@ -157,7 +158,8 @@ function drawMiniLab() {
   const g = L.getContext('2d'), f = Math.round(10 * dpr), sx = W / mini.width, sy = H / mini.height;
   g.clearRect(0, 0, W, H); g.font = `700 ${f}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
   const placed = [];
-  for (const [t, x, y] of miniMarks()) {
+  for (const [t, x, y, , dot] of miniMarks()) {
+    if (dot) { const r = Math.max(1.5, 1.5 * dpr), cx = Math.round(x * sx), cy = Math.round(y * sy); g.fillStyle = '#0d141a'; g.fillRect(cx - r - 1, cy - r - 1, r * 2 + 2, r * 2 + 2); g.fillStyle = dot; g.fillRect(cx - r, cy - r, r * 2, r * 2); continue; }
     const r = Math.round(f * .62), cy = Math.round(y * sy); let cx = Math.round(x * sx);
     for (let i = 0; i < 3 && placed.some(q => Math.abs(q[0] - cx) < r * 2 && Math.abs(q[1] - cy) < r * 2); i++) cx += r;   // 太擠的往右挪半格
     placed.push([cx, cy]);
@@ -166,6 +168,8 @@ function drawMiniLab() {
   }
 }
 { const BM0 = buildMini; buildMini = function () { BM0(); if (S) drawMiniLab(); }; }
+let ORE_MSIG = '';   // 礦的色點變了（看到新的、挖掉了）才重畫字層
+{ const DM0 = drawMini; drawMini = function () { DM0(); const s = oreMiniDots().join(); if (s !== ORE_MSIG) { ORE_MSIG = s; drawMiniLab(); } }; }
 addEventListener('resize', () => { if (S && MINI_BASE) drawMiniLab(); });
 mini.addEventListener('pointermove', (ev) => {
   if (!S || PANEL) return;
@@ -182,7 +186,7 @@ function seeHelpHTML() {
   return kv([['紅圈', '會主動攻擊你：野獸、流寇、拒捕或死罪時的差役。細圈＝還沒發現你（可以繞開、偷襲）；粗圈閃、頭上紅「！」＝已經盯上你'],
     ['黃圈', '有條件才上前：身上有案時的差役（盤查、罰金、拿人）、背著麻布袋時的差役與兵、坐著的巫祝（惹了才動手）'],
     ['名牌', '腳下寫名字與職位。按住 Alt 看畫面上所有人的名牌'],
-    ['小地圖', `建築標用途：${legend}。滑鼠停上去看全名，點一下開大地圖`]])
+    ['小地圖', `看過、今天還能挖的礦是小色點（<b style="color:${ORE_PAL.fe.dot}">鐵</b> <b style="color:${ORE_PAL.cu.dot}">銅</b> <b style="color:${ORE_PAL.xs.dot}">玄石</b>）；礦頭上的鎬子＝撞上去挖，灰的是沒帶礦鎬。建築標用途：${legend}。滑鼠停上去看全名，點一下開大地圖`]])
     + `<div class="gopts">${SEE_OPT.map((t, i) => `<button class="opt${i === o ? ' on' : ''}" type="button" data-act="seetag" data-arg="${i}"><span>名牌：${t}</span></button>`).join('')}</div>`;
 }
 { const HP0 = helpPages; helpPages = function () { const p = HP0(); p.push(['看人與地圖', seeHelpHTML()]); return p; }; }

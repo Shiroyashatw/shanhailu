@@ -1,86 +1,168 @@
 'use strict';
-/* V2-RE 礦石重畫：粗鐵（深灰鐵塊、鏽紅、斷面金屬亮點）、赤銅（銅橘帶綠鏽）、玄石（近黑稜角晶體、紫藍冷光）。
- * 採集點 GN_FE／GN_CU／GN_XS 四個變體照舊（gather.js nodeVar）：v0 長在赤岩上、v1 岩上挖過、v2 地上露頭、v3 地上挖過；
- * 古窯的粗鐵礦脈 VEIN_FE（v0 可挖、v1 挖空）用同一套畫法；行囊裡三種礦石的 16×16 圖示接在 SHL_ICONS.raw 上蓋掉舊版。
+/* V2-SF 礦石再打磨：礦＝深色有稜角的岩座上嵌著亮色礦脈（粗鐵＝鋼藍白切面＋鏽紅條紋、赤銅＝金橘塊＋青綠銅鏽、玄石＝紫晶柱），
+ * 腳邊散幾顆同色碎礦；赤岩上是一條斜穿岩面的礦脈帶；挖過的岩座還在、礦脈挖空成暗凹口與灰碎石，不帶亮色。
+ * 圖 20×28（左右各多 2 格、往上多出去），採集點 GN_FE／GN_CU／GN_XS 四個變體照舊（gather.js nodeVar）：v0 赤岩上、v1 赤岩上挖過、v2 地上、v3 地上挖過；
+ * 古窯的粗鐵礦脈 VEIN_FE（v0 可挖、v1 挖空）用地上那套。另有：礦脈上掠過的四角星反光（render.js drawSparks 叫 oreGlints）、
+ * 6 格內看得到的礦頭上的鎬子記號（render.js draw 叫 oreTags，避開名牌與人）、看過的礦在小地圖的色點（see.js miniMarks）。
  * 畫在 buildWildSprites、buildDunSprites 之後（換季重畫時也跟著重畫）。 */
-const ORE_PAL = {   // o 外輪廓、d 暗、m 中、l 亮、h 斷面高光、a／A 重點色（鏽、綠鏽、冷光）
-  fe: { o: '#141218', d: '#3a3740', m: '#5e5a66', l: '#948f9c', h: '#f2f6ff', a: '#9a4020', A: '#e0743a' },
-  cu: { o: '#2e1408', d: '#7c3a18', m: '#b8622c', l: '#e48c44', h: '#ffd696', a: '#2f8a68', A: '#79d4ae' },
-  xs: { o: '#06040c', d: '#1c1534', m: '#3a2e78', l: '#7a66e8', h: '#f0ecff', a: '#9a8cff', A: '#cfc8ff' }
+const ORE_PAL = {   // o 輪廓、d 暗、m 中、l 亮、h 高光、a／A 重點（鏽紅、銅綠、紫光）、dot 小地圖色點
+  fe: { o: '#0c1424', d: '#3a5a84', m: '#7eaad6', l: '#c4e4ff', h: '#ffffff', a: '#c44a2a', A: '#f08a50', dot: '#8fd0ff' },
+  cu: { o: '#3a1a04', d: '#b45c0e', m: '#f2a228', l: '#ffd65a', h: '#fff4b8', a: '#14806c', A: '#4ee0bc', dot: '#ff9a3a' },
+  xs: { o: '#14082a', d: '#5a2aa8', m: '#9a5cf0', l: '#d2acff', h: '#ffffff', a: '#b080ff', A: '#efe0ff', dot: '#c07aff' }
 };
 const ORE_KEY = () => ({ [O.GN_FE]: 'fe', [O.GN_CU]: 'cu', [O.GN_XS]: 'xs' });
+const ORE_ROCK = ['#0d0b10', '#1e1b24', '#2c2833', '#3b3644', '#544e5e', '#6e6878'];   // 岩座：輪廓、最暗面…受光面、稜線
+// 礦脈帶上的礦塊：[cx, cy, 大小]；地上的斜穿岩座、赤岩上的斜穿岩面（反光也照這幾點）
+const ORE_SPOT = { ground: [[4, 14, 4], [8, 16, 5], [13, 19, 5], [16, 22, 3]], cliff: [[3, 6, 5], [8, 9, 5], [13, 12, 5], [17, 14, 4]] };
 
-// 一塊礦（中心 cx, cy、半寬 rx、半高 ry）：外輪廓一圈、左上亮右下暗，左上切一塊平的斷面（亮面＋一兩點高光）
-function oreLump(g, cx, cy, rx, ry, seed, c) {
-  blob(g, cx, cy, rx, ry, seed, [c.o, c.d, c.m, c.l]);
-  const fx = Math.round(cx - rx * .45), fy = Math.round(cy - ry * .45), fw = Math.max(2, Math.round(rx * .7)), fh = Math.max(1, Math.round(ry * .4));
-  R(g, c.l, fx, fy, fw, fh); R(g, c.h, fx, fy, 1, 1); if (fw > 2) R(g, c.h, fx + fw - 1, fy + fh - 1, 1, 1);
-}
-// 鏽斑、綠鏽：右下半的幾點
-function oreSpots(g, cx, cy, rx, ry, seed, c) {
-  for (let i = 0; i < 5; i++) {
-    const x = Math.round(cx - rx * .2 + h2(i, 1, seed) * rx * .9), y = Math.round(cy - ry * .1 + h2(i, 2, seed) * ry * .8);
-    R(g, c.a, x, y, 2, 1); if (i % 2 === 0) R(g, c.A, x, y, 1, 1);
+// 多邊形填色（像素中心落在裡面才畫）
+function orePoly(g, col, pts) {
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]); g.fillStyle = col;
+  for (let y = Math.floor(Math.min(...ys)); y <= Math.max(...ys); y++) for (let x = Math.floor(Math.min(...xs)); x <= Math.max(...xs); x++) {
+    const px = x + .5, py = y + .5; let ins = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > py) !== (yj > py) && px < (xj - xi) * (py - yi) / (yj - yi) + xi) ins = !ins; }
+    if (ins) g.fillRect(x, y, 1, 1);
   }
 }
-// 玄石：一根稜柱（左面亮、右面暗、頂上尖），w 寬（2 或 3）、h 高；底在 (x, yb)
-function prism(g, x, yb, w, h, c) {
-  const top = yb - h;
-  R(g, c.o, x - 1, top + 1, w + 2, h); R(g, c.o, x, top - 1, w, 2);
-  R(g, c.m, x, top + 1, w, h - 1); R(g, c.l, x, top + 1, 1, h - 2); R(g, c.d, x + w - 1, top + 2, 1, h - 2);
-  R(g, c.h, x, top, 1, 1); R(g, c.a, x + (w > 2 ? 1 : 0), top + 1, 1, 1); R(g, c.l, x + w - 1, top, w > 2 ? 1 : 0, 1);
+// 岩座（20×21）：兩個尖頂的稜角岩塊，左上受光、右下背光，外緣一圈最暗；畫一次留著
+let ORE_ROCKC = null;
+function oreRock() {
+  if (ORE_ROCKC) return ORE_ROCKC;
+  const [c, g] = mkc(20, 21), C = [10, 11], r = ORE_ROCK;
+  orePoly(g, r[3], [[1, 21], [0, 15], [2, 8], [5, 3], [8, 0], [11, 2], [13, 4], [15, 3], [18, 7], [20, 12], [20, 21]]);
+  orePoly(g, r[4], [[2, 8], [5, 3], [8, 0], C]);
+  orePoly(g, r[2], [[8, 0], [11, 2], [13, 4], [15, 3], C]);
+  orePoly(g, r[2], [[15, 3], [18, 7], [20, 12], C]);
+  orePoly(g, r[1], [[20, 12], [20, 21], [14, 21], C]);
+  const im = g.getImageData(0, 0, 20, 21), d = im.data, a = (x, y) => x >= 0 && y >= 0 && x < 20 && y < 21 && d[(y * 20 + x) * 4 + 3];
+  const edge = []; for (let y = 0; y < 21; y++) for (let x = 0; x < 20; x++) if (a(x, y) && DIRS.some(([dx, dy]) => !a(x + dx, y + dy))) edge.push([x, y]);
+  for (const [x, y] of edge) R(g, r[0], x, y, 1, 1);
+  for (let i = 0; i <= 4; i++) R(g, r[5], 7 - i, 1 + Math.round(i * 1.5), 1, 1);   // 左上稜線的受光
+  return (ORE_ROCKC = c);
 }
-// 一叢礦：kind fe／cu／xs，底的中心 (cx, yb)，big＝主塊大小
-function oreCluster(g, key, cx, yb, big) {
-  const c = ORE_PAL[key];
+// 一塊礦：鐵＝方切面（左上白、右下暗）、銅＝圓塊、玄石＝往上長的晶柱
+function oreChunk(g, key, cx, cy, s) {
+  const c = ORE_PAL[key], x = cx - (s >> 1), y = cy - (s >> 1);
   if (key === 'xs') {
-    blob(g, cx, yb - 2, big * .95, 2.6, 401, ['#0a0910', '#25222c', '#36333e', '#4a4654']);   // 黑岩座
-    R(g, 'rgba(150,134,255,.30)', cx - 7, yb - 13, 14, 11); R(g, 'rgba(150,134,255,.25)', cx - 5, yb - 15, 10, 2);   // 冷光（一層淡紫藍）
-    prism(g, cx - 5, yb - 1, 3, 8, c); prism(g, cx - 1, yb - 1, 3, 12, c); prism(g, cx + 3, yb - 1, 3, 9, c);
-    R(g, c.A, cx - 6, yb - 9, 1, 1); R(g, c.A, cx + 6, yb - 7, 1, 1); R(g, c.a, cx + 5, yb - 11, 1, 1);
+    const w = s > 3 ? 3 : 2, h = s * 2, top = cy - h + 1;
+    R(g, c.o, x - 1, top, w + 2, h + 1); R(g, c.m, x, top, w, h); R(g, c.l, x, top, 1, h - 1); R(g, c.d, x + w - 1, top + 1, 1, h - 1);
+    R(g, c.h, x, top, 1, 1); R(g, c.o, x + w - 1, top, 1, 1);
     return;
   }
-  oreLump(g, cx + 2.5, yb - 3.2, big * .55, big * .42, 405, c);   // 後面一塊小的
-  oreLump(g, cx - 1, yb - 4.5, big, big * .8, 403, c);
-  oreSpots(g, cx - 1, yb - 4.5, big, big * .8, key === 'fe' ? 7 : 9, c);
-  if (key === 'fe') { R(g, c.h, cx - 3, yb - 6, 1, 1); R(g, c.h, cx + 3, yb - 3, 1, 1); }   // 斷面上的金屬亮點
+  R(g, c.o, x - 1, y - 1, s + 2, s + 1);
+  if (key === 'cu') { R(g, c.o, x - 1, y - 1, 1, 1); R(g, c.o, x + s, y - 1, 1, 1); }   // 銅塊切掉兩角，圓一點
+  R(g, c.m, x, y, s, s - 1); R(g, c.l, x, y, s - 1, 1); R(g, c.l, x, y, 1, s - 2); R(g, c.h, x, y, 1, 1); R(g, c.d, x + s - 1, y + 1, 1, s - 2);
+  if (key === 'fe') R(g, c.h, x + 1, y + 1, 1, 1);   // 金屬亮點
 }
-// 挖過：坑與碎石；fleck 留一兩點原本的顏色，看得出挖的是什麼
-function orePit(g, cx, cy, rx, ry, key, rock) {
+// 一條礦脈帶：暗縫、礦塊、鐵的鏽紋或銅的銅綠；dug＝挖過，只剩暗凹口
+function oreVein(g, key, spots, dug) {
   const c = ORE_PAL[key];
-  blob(g, cx, cy, rx, ry, 409, ['#120c0c', '#1e1614', '#2a201c', '#3a2c26']);
-  R(g, '#0c0808', cx - rx + 2, cy - 1, rx * 2 - 4, 2);
-  for (const [dx, dy] of [[-rx - 1, ry - 1], [rx - 1, ry], [-2, ry + 1], [2, ry + 1]]) { R(g, OUT, cx + dx, cy + dy, 3, 2); R(g, rock, cx + dx, cy + dy, 2, 1); }
-  R(g, c.l, cx - rx, cy + ry, 1, 1); R(g, c.m, cx + rx, cy + ry + 1, 1, 1);
+  for (let i = 0; i < spots.length - 1; i++) {   // 礦塊之間的暗縫
+    const [x0, y0] = spots[i], [x1, y1] = spots[i + 1], n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+    for (let j = 0; j <= n; j++) R(g, dug ? ORE_ROCK[0] : c.o, Math.round(x0 + (x1 - x0) * j / n), Math.round(y0 + (y1 - y0) * j / n), 1, 2);
+  }
+  for (const [x, y, s] of spots) {
+    if (dug) { R(g, ORE_ROCK[0], x - (s >> 1) - 1, y - (s >> 1), s + 1, s); R(g, '#060508', x - (s >> 1), y - (s >> 1) + 1, s - 1, s - 2); R(g, ORE_ROCK[5], x - (s >> 1), y + (s >> 1), s - 1, 1); continue; }
+    if (key === 'fe') { R(g, c.a, x, y + 2, 4, 1); R(g, c.A, x, y + 2, 1, 1); R(g, c.a, x - 4, y + 1, 3, 1); R(g, c.a, x + 2, y + 3, 2, 1); }   // 鏽紅條紋，順著礦脈走
+    if (key === 'cu') { R(g, c.a, x - 2, y + 1, 2, 1); R(g, c.A, x - 2, y + 1, 1, 1); R(g, c.A, x + 2, y - 1, 1, 1); }   // 銅綠
+    if (key === 'xs') R(g, 'rgba(176,128,255,.35)', x - 3, y - s * 2, 6, s * 2);   // 晶柱的冷光
+  }
+  for (const [x, y, s] of spots) if (!dug) { oreChunk(g, key, x, y, s); if (key === 'cu') { R(g, c.a, x - (s >> 1), y + (s >> 1) - 2, 2, 2); R(g, c.A, x - (s >> 1), y + (s >> 1) - 2, 1, 1); } }   // 銅塊左下長著銅綠
+}
+// 腳邊的碎礦（2×2）；dug：灰碎石
+function oreBits(g, key, pts, dug) {
+  const c = ORE_PAL[key];
+  for (const [x, y] of pts) { R(g, dug ? '#4a4652' : c.l, x, y, 1, 1); R(g, dug ? '#2c2833' : c.m, x + 1, y, 1, 1); R(g, dug ? '#2c2833' : c.d, x, y + 1, 2, 1); }
+}
+// 地上的礦（地城礦脈同一張）：底在畫布 y 27
+function oreGround(g, key, dug) {
+  R(g, 'rgba(20,16,30,.32)', 1, 25, 18, 3);
+  g.drawImage(oreRock(), 0, 6);
+  oreVein(g, key, ORE_SPOT.ground, dug);
+  if (!dug) for (const [x, y] of [[8, 9], [4, 20], [15, 14]]) { R(g, ORE_PAL[key].o, x, y, 2, 2); R(g, ORE_PAL[key].l, x, y, 1, 1); }   // 岩座上零星的礦點
+  oreBits(g, key, [[0, 25], [17, 25], [12, 26]], dug);
 }
 function oreSprites() {
-  const sh = (g, x, y, w) => { R(g, 'rgba(20,16,30,.28)', x + 1, y, w - 2, 1); R(g, 'rgba(20,16,30,.34)', x, y + 1, w, 2); };
-  for (const [id, key] of Object.entries(ORE_KEY())) defObj(+id, 16, 28, 4, 1, (g, v) => {
-    if (v < 2) {   // 赤岩上：岩面上半看得到（下半被下一排赤岩蓋住），礦從岩面凸出來，底下壓一道影
-      g.drawImage(OBJSPR[O.CLIFF].v[1][0], 0, 0);
-      if (v) { orePit(g, 8, 9, 5, 3.4, key, '#8f5540'); return; }
-      R(g, 'rgba(30,8,6,.55)', 2, 13, 12, 2); R(g, 'rgba(30,8,6,.35)', 3, 15, 10, 1);
-      oreCluster(g, key, 8, 15, 7);
-      return;
-    }
-    if (v === 3) { orePit(g, 8, 21, 5.5, 2.6, key, '#7a7480'); return; }
-    sh(g, 1, 25, 14);
-    oreCluster(g, key, 8, 26, 7.2);
+  for (const [id, key] of Object.entries(ORE_KEY())) defObj(+id, 20, 28, 4, 1, (g, v) => {
+    if (v >= 2) { oreGround(g, key, v === 3); return; }
+    g.drawImage(OBJSPR[O.CLIFF].v[1][0], 2, 0);   // 赤岩上：岩面上半看得到（下半被下一排赤岩蓋住），一條暗色的礦脈帶斜穿過去（只畫在岩面上）
+    g.globalCompositeOperation = 'source-atop';
+    for (let x = 0; x < 20; x++) { const y = 2 + Math.round(x * .55); R(g, ORE_ROCK[0], x, y - 1, 1, 1); R(g, ORE_ROCK[v ? 1 : 3], x, y, 1, 2); R(g, ORE_ROCK[v ? 1 : 2], x, y + 2, 1, 4); R(g, ORE_ROCK[0], x, y + 6, 1, 1); }
+    g.globalCompositeOperation = 'source-over';
+    oreVein(g, key, ORE_SPOT.cliff, v);
+    if (!v) for (const [x, y] of [[6, 3], [11, 6], [2, 11], [16, 8]]) { R(g, ORE_PAL[key].o, x, y, 2, 2); R(g, ORE_PAL[key].l, x, y, 1, 1); }   // 礦脈兩旁零星的礦點
+    oreBits(g, key, [[0, 1], [15, 0]], v);
   });
-  if (SEASON === 3) for (const id of Object.keys(ORE_KEY())) for (const c of [OBJSPR[id].v[2][0]]) snowCap(c, +id);
+  if (SEASON === 3) for (const id of Object.keys(ORE_KEY())) for (const v of [2, 3]) snowCap(OBJSPR[id].v[v][0], +id);
 }
-// 古窯的粗鐵礦脈（16×16）：地上露頭的粗鐵；挖空了是坑
-function veinSprite() {
-  defObj(O.VEIN_FE, 16, 16, 2, 1, (g, v) => {
-    if (v) { orePit(g, 8, 10, 5.5, 2.6, 'fe', '#5a5050'); return; }
-    R(g, 'rgba(20,16,30,.3)', 1, 13, 14, 2);
-    oreCluster(g, 'fe', 8, 14, 6.4);
-  });
-}
+function veinSprite() { defObj(O.VEIN_FE, 20, 28, 2, 1, (g, v) => oreGround(g, 'fe', v)); }
 { const W0 = buildWildSprites; buildWildSprites = function () { W0(); oreSprites(); }; }
 { const D0 = buildDunSprites; buildDunSprites = function () { D0(); veinSprite(); }; }
 
-/* ---------- 行囊圖示（16×16）：舊版三種礦同一個輪廓換色，玄石在深色格子裡幾乎看不見；改成三種不同的形 ---------- */
+/* ---------- 地圖上：哪一格是什麼礦、看不看得到、反光、鎬子記號、小地圖色點 ---------- */
+const oreKeyAt = (k) => NODE_AT[k] ? ORE_KEY()[NODE_AT[k].o] || null : OB[k] === O.VEIN_FE ? 'fe' : null;
+// 玩家現在看不看得到這一格（照 see.js seeVis：地城看視野，戶外夜裡、起霧只到看得到的距離）
+function oreVisible(k) {
+  if (!outdoors()) return !!VIS[k];
+  const x = k % MW, y = (k / MW) | 0;
+  return (nightAlpha() < .3 && !/fog/.test(wxNow())) || (Math.abs(x - P.x) + Math.abs(y - P.y) <= Math.max(seeRange(), 3 + lightVal()) && los(P.x, P.y, x, y));
+}
+let ORE_ON = [];   // 這一格畫面上看得到、還能挖的礦（drawSparks 前收集；鎬子記號用）
+// 反光：每處礦每 1.5–2.1 秒，沿著礦脈輪到下一塊閃一顆四角星（礦的顏色）；順便記下看過的礦
+function oreGlints(now, dn) {
+  ORE_ON = []; let fresh = false;
+  for (const k of SPARKS) {
+    const key = oreKeyAt(k); if (!key || (dn && !VIS[k]) || !oreVisible(k)) continue;
+    ORE_ON.push(k);
+    const seen = S.oreSeen || (S.oreSeen = {}), sk = mapId() + ':' + k; if (!dn && !seen[sk]) { seen[sk] = 1; fresh = true; }
+    const per = 1500 + (k % 7) * 100, t = now + (k * 397) % per, ph = t % per; if (ph > 400) continue;
+    const spots = NODE_AT[k] && NODE_AT[k].cliff ? ORE_SPOT.cliff : ORE_SPOT.ground, sp = spots[((t / per) | 0) % spots.length], c = ORE_PAL[key];
+    const L = [1, 2, 3, 2, 1][(ph / 80) | 0], x = (k % MW) * 16 - camx - 2 + sp[0], y = ((k / MW) | 0) * 16 - camy - 12 + sp[1] - (key === 'xs' ? sp[2] : 0);
+    R(vg, c.l, x - L, y, L * 2 + 1, 1); R(vg, c.l, x, y - L, 1, L * 2 + 1); R(vg, c.h, x, y, 1, 1);
+    if (L > 2) { R(vg, '#ffffff', x - 1, y, 3, 1); R(vg, '#ffffff', x, y - 1, 1, 3); }
+  }
+  if (fresh) drawMini();   // 新看到的礦馬上點到小地圖上（see.js 包的 drawMini 會重畫色點）
+}
+// 鎬子記號（12×12）：沒帶礦鎬是灰的
+// 柄從左下斜到右上，鎬頭是一道彎月橫在右上、兩頭尖朝左下；先描一圈深色再上色
+const ORE_PICK_HEAD = [[1, 2], [2, 1], [3, 1], [4, 1], [5, 1], [6, 2], [7, 3], [8, 4], [9, 5], [9, 6], [10, 7]], ORE_PICK_STICK = [[6, 4], [5, 5], [4, 6], [3, 7], [2, 8], [1, 9]];
+const ORE_PICKC = {};
+function orePickSpr(has) {
+  if (ORE_PICKC[has]) return ORE_PICKC[has];
+  const [c, g] = mkc(12, 12), all = ORE_PICK_HEAD.concat(ORE_PICK_STICK);
+  for (const [x, y] of all) R(g, '#0d141a', x - 1, y - 1, 3, 3);
+  for (const [x, y] of ORE_PICK_STICK) R(g, has ? '#d0904a' : '#6a6a72', x, y, 1, 1);
+  for (const [x, y] of ORE_PICK_HEAD) R(g, has ? '#e6eef8' : '#8a8a92', x, y, 1, 1);
+  R(g, has ? '#ffffff' : '#a4a4aa', 3, 1, 2, 1);
+  return (ORE_PICKC[has] = c);
+}
+let ORE_TAGS = [];   // 上一格畫了哪些鎬子記號（測試用）：[格子, 有沒有鎬]
+// render.js draw 在名牌之後叫：6 格內看得到的礦頭上一個鎬子；擋到名牌、人、別的記號就改放右邊、左邊，都擋就不畫
+function oreTags(now) {
+  ORE_TAGS = []; if (!S || S.over) return;
+  const has = countItem('pickaxe') > 0, spr = orePickSpr(has), Z = zoom, sz = 12 * Z, bob = ((now / 500) | 0) % 2;
+  const boxes = (typeof TAG_RECTS !== 'undefined' ? TAG_RECTS : []).slice();
+  for (const e of S.ents.concat([P])) { if (e.dead && e !== P) continue; const p = rpos(e, now); boxes.push([(p[0] * 16 - camx + 1) * Z, (p[1] * 16 - camy - 6) * Z, 14 * Z, 26 * Z]); }
+  for (const k of ORE_ON) {
+    const x = k % MW, y = (k / MW) | 0; if (Math.abs(x - P.x) + Math.abs(y - P.y) > SEE_NEAR) continue;
+    const sx = x * 16 - camx, sy = y * 16 - camy, top = sy + (NODE_AT[k] && NODE_AT[k].cliff ? -13 : -7) - bob;
+    const spot = [[sx + 2, top - 13], [sx + 17, top - 6], [sx - 13, top - 6]].map(([a, b]) => [a * Z, b * Z]).find(([a, b]) => !boxes.some(r => a < r[0] + r[2] && r[0] < a + sz && b < r[1] + r[3] && r[1] < b + sz));
+    if (!spot) continue;
+    ctx.drawImage(spr, spot[0], spot[1], sz, sz); boxes.push([spot[0], spot[1], sz, sz]); ORE_TAGS.push([k, has]);
+  }
+}
+// 小地圖色點：看過、今天還能挖的礦（地城：照小地圖見過的格子）→ [格子 x, y, 顏色]
+function oreMiniDots() {
+  const out = [], dn = !outdoors(), id = mapId();
+  for (let k = 0; k < MW * MH; k++) {
+    const key = (NODE_AT[k] || OB[k] === O.VEIN_FE) && oreKeyAt(k); if (!key || !canGather(k)) continue;
+    if (dn ? !SEEN[k] : !(S.oreSeen && S.oreSeen[id + ':' + k])) continue;
+    out.push([k % MW, (k / MW) | 0, ORE_PAL[key].dot]);
+  }
+  return out;
+}
+
+/* ---------- 行囊圖示（16×16）：三種不同的形，配色跟地圖上的礦一樣 ---------- */
 const ORE_ICONS = {
   ore_fe: { palette: Object.assign({}, ORE_PAL.fe), rows: [
     '................',
@@ -116,7 +198,7 @@ const ORE_ICONS = {
     '.....oooooo.....',
     '................',
     '................'] },
-  ore_xs: { palette: Object.assign({}, ORE_PAL.xs, { k: '#36333e', K: '#4a4654', g: 'rgba(134,118,255,.45)' }), rows: [
+  ore_xs: { palette: Object.assign({}, ORE_PAL.xs, { k: '#36333e', K: '#4a4654', g: 'rgba(176,128,255,.5)' }), rows: [
     '.......A........',
     '......oho.......',
     '..g..ohlmo...A..',
