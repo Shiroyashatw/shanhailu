@@ -3,7 +3,7 @@
 const QTX = SHL_DATA.TEXT.quest;
 const qIcon = (q) => q.kind === 'collect' ? itemIconURL(q.item) : q.kind === 'deliver' ? itemIconURL('parcel') : icoURL(SHL_DATA.ENEMIES[q.enemy].ic || q.enemy);
 // 單子上的種類：每一種有自己的字（灰窯獸潮那張是 mil_dark.js 貼的 tide；路上小店主的尋物 wjfind 是私人委託，不上榜）
-const Q_KIND = { collect: '收購', kill: '討伐', clear: '討伐', pxkill: '討伐', deliver: '送貨', tide: '獸潮', wjfind: '尋物' };
+const Q_KIND = { collect: '收購', kill: '討伐', clear: '討伐', pxkill: '討伐', deliver: '送貨', tide: '獸潮', wjfind: '尋物', rescue: '救人' };
 const qState = (q) => q.status === 'done' || questReady(q) ? '<span class="eq">可交付</span>' : q.status === 'active' ? '<span class="qa">已接</span>' : '';
 function boardPanel() {
   for (const q of boardQuests()) if (q.status === 'open') q.seen = 1;
