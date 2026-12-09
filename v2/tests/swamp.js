@@ -114,7 +114,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
       ok(mud && out.camp.mud && board && !out.camp.board && !out.camp.north, '腐骨沼的露宿規則不對 ' + JSON.stringify(out.camp));
       at(10, 'clear'); const s0 = seeRange(); at(10, 'fog'); const s1 = seeRange(); out.see = [s0, s1];
       ok(s1 < s0, '腐骨沼起霧時野獸的察覺距離沒縮短 ' + JSON.stringify(out.see));
-      at(20, 'clear'); peace(); const dg = S.ents.find(e => e.def === 'fz_daughter'); P.gold = 50; P.corrupt = 5; go(dg.x + 1, dg.y); if (!passable(P.x, P.y)) go(dg.x - 1, dg.y);
+      at(20, 'clear'); peace(); const dg = S.ents.find(e => e.def === 'fz_daughter'); P.gold = 50; P.corrupt = 5; P.sick.cur = {}; go(dg.x + 1, dg.y);   // 前面涉水可能染上重症瘴病（每天清晨侵蝕 +1），這裡只測借宿 if (!passable(P.x, P.y)) go(dg.x - 1, dg.y);
       UI.interact(dg); const lb = HEAD && HEAD.rows()[0].find(o => o.act === 'lodge'); out.lodge = lb && lb.label;
       if (lb) HEAD.on.lodge.call(HEAD); headClose();
       ok(lb && P.gold === 44 && hour() === 6 && P.fat === 0 && P.corrupt === 5, '水寨借宿不對 ' + JSON.stringify({ lb: out.lodge, gold: P.gold, h: hour(), corrupt: P.corrupt }));

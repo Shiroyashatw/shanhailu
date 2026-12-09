@@ -234,16 +234,31 @@ function helpPages() {
       ['城況', '路人多寡看繁榮；治安差街上有扒手（錢被摸了追上去撞他）、入夜店家早早上門板；繁榮高廣場多擺小攤。鎮衙門口（渡陰關在關樓門口）的告示牌看城況、資助巡邏（隔天多一名兵上街）']])]
   ];
 }
+// 說明面板兩層（V2-HC）：上面五個大類，各類底下是原本的頁。頁名照 HELP_CAT 歸類，沒對照到的放「身分與門路」（別項包 helpPages 加的頁不用改這裡也看得到）。
+// 別類的頁籤還在（hidden），用頁名找頁籤點的寫法照舊能用；HELP_ON：別檔放進說明頁裡的按鈕（data-act）的處理
+const HELP_CATS = ['開始', '過日子', '打鬥與險地', '身分與門路', '地方與暗路'];
+const HELP_CAT = { 基本操作: 0, 引導: 0, 聲音: 0, 生活: 1, 野外: 1, 製作與術: 1, 大事: 1, 大會: 1, 戰鬥與技能欄: 2, 古窯: 2, 盜墓: 2, 祭窟: 2, 南荒: 2, 紅霧與侵蝕: 2,
+  行會與節慶: 3, 行會的活: 3, 破曉營與從軍: 3, 門派: 3, 黑水盟: 3, 人情與位子: 3, 勢力與城況: 3, 門路: 3,
+  官道與乘黃車: 4, 渡陰關的日子: 4, 暗的一面: 4, 骰坊與鬥坑: 4, 人路: 4 };
+const HELP_ON = {};
+const helpCatOf = (name) => (HELP_CAT[name] === undefined ? 3 : HELP_CAT[name]);
+// 頁的順序：先照大類、同類照原本的順序（方向鍵照這個順序換頁）
+const helpOrder = (pages) => pages.map((p, i) => i).sort((a, b) => helpCatOf(pages[a][0]) - helpCatOf(pages[b][0]) || a - b);
 function helpPanel(first) {
   openPanel({ sure: 0, pg: 0,
     render() {
-      const pages = helpPages(), [, body] = pages[this.pg];
-      const tabs = first ? '' : `<div class="tabs">${pages.map(([t], i) => `<button class="tab${i === this.pg ? ' on' : ''}" type="button" data-act="pg" data-arg="${i}">${t}</button>`).join('')}</div>`;
+      const pages = helpPages(); if (!pages[this.pg]) this.pg = 0; const [, body] = pages[this.pg], cat = helpCatOf(pages[this.pg][0]);
+      const cats = first ? '' : `<div class="tabs hcats">${HELP_CATS.map((c, i) => `<button class="hcat${i === cat ? ' on' : ''}" type="button" data-act="cat" data-arg="${i}">${c}</button>`).join('')}</div>`;
+      const tabs = first ? '' : `<div class="tabs">${helpOrder(pages).map(i => `<button class="tab${i === this.pg ? ' on' : ''}" type="button" data-act="pg" data-arg="${i}"${helpCatOf(pages[i][0]) === cat ? '' : ' hidden'}>${pages[i][0]}</button>`).join('')}</div>`;
       const intro = first ? `<div class="title-art">山海錄<small>第二版 · ${TOWN_NAME}</small></div>
 <p class="lead">你是剛到鎮上的旅人。這裡的每個人都有自己的作息、錢包和脾氣。要幫忙跑腿賺錢，還是趁夜摸進別人家，都由你決定。只是別被看見。</p>` : '';
       const btns = first ? optHTML({ act: 'close', label: '開始冒險' }) : optHTML({ act: 'close', label: '繼續' }) + optHTML({ act: 'reset', label: this.sure ? '確定刪除進度並重來？' : '重新開始', cls: 'danger' });
-      return { title: first ? '歡迎' : '說明', cls: 'wide help', body: `${intro}${tabs}${body}<div class="opts two">${btns}</div>` };
+      return { title: first ? '歡迎' : '說明', cls: 'wide help', body: `${intro}${cats}${tabs}${body}<div class="opts two">${btns}</div>` };
     },
-    key(c) { if (first) return false; const n = c === 'ArrowRight' || c === 'KeyD' ? 1 : c === 'ArrowLeft' || c === 'KeyA' ? -1 : 0; if (!n) return false; const L = helpPages().length; this.pg = (this.pg + n + L) % L; renderPanel(); return true; },
-    on: { pg(i) { this.pg = +i; }, reset() { if (!this.sure) { this.sure = 1; return; } newGame(); save(); closePanel(); UI.refresh(); UI.log(); helpPanel(true); } } });
+    key(c) {
+      if (first) return false; const n = c === 'ArrowRight' || c === 'KeyD' ? 1 : c === 'ArrowLeft' || c === 'KeyA' ? -1 : 0; if (!n) return false;
+      const o = helpOrder(helpPages()), j = o.indexOf(this.pg); this.pg = o[(j + n + o.length) % o.length]; renderPanel(); return true;
+    },
+    on: Object.assign({}, HELP_ON, { pg(i) { this.pg = +i; }, cat(i) { const P0 = helpPages(); this.pg = helpOrder(P0).find(j => helpCatOf(P0[j][0]) === +i); if (this.pg === undefined) this.pg = 0; },
+      reset() { if (!this.sure) { this.sure = 1; return; } newGame(); save(); closePanel(); UI.refresh(); UI.log(); helpPanel(true); } }) });
 }

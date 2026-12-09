@@ -1,4 +1,4 @@
-// V2-AC 看得出什麼能互動：委託榜貼身描邊、走開就不描；滑鼠說明寫出動作與狀態；腳下有東西、面前有物件時提示列出現，面板開著時不出現；說明面板八頁
+// V2-AC 看得出什麼能互動：委託榜貼身描邊、走開就不描；滑鼠說明寫出動作與狀態；腳下有東西、面前有物件時提示列出現，面板開著時不出現；說明面板兩層
 const { chromium } = require('playwright');
 const url = 'file://' + require('path').resolve(__dirname, '../index.html');
 (async () => {
@@ -50,17 +50,29 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     S.gitems.pop(); P.x = 30; P.y = 60; while (!passable(P.x, P.y) || DIRS.some(([dx, dy]) => OB[K(P.x + dx, P.y + dy)] || entAt(P.x + dx, P.y + dy))) P.x++;
     hintBar(); ok($('hintbar').hidden, '空地上提示列應該不出現：' + $('hintbar').textContent);
 
-    // 4. 說明面板：八頁、可以切；歡迎只有一頁和「開始冒險」
-    helpPanel(); out.tabs = [...panelEl.querySelectorAll('.tab')].map(t => t.textContent);
-    ok(out.tabs.join() === '基本操作,生活,野外,戰鬥與技能欄,暗的一面,古窯,盜墓,祭窟,南荒,製作與術,紅霧與侵蝕,行會與節慶,行會的活,官道與乘黃車,渡陰關的日子,骰坊與鬥坑,勢力與城況,破曉營與從軍,門派,黑水盟,人情與位子,人路,大事,聲音,大會', '說明分頁不對：' + out.tabs);
-    PANEL.key('ArrowRight'); ok(panelEl.querySelector('.tab.on').textContent === '生活', '方向鍵沒換頁'); closePanel();
+    // 4. 說明面板兩層：五個大類都在；方向鍵換頁；歡迎只有一頁和「開始冒險」（頁名不寫死，別項加頁不用改這裡）
+    helpPanel(); out.cats = [...panelEl.querySelectorAll('.hcat')].map(t => t.textContent);
+    ok(out.cats.join() === '開始,過日子,打鬥與險地,身分與門路,地方與暗路', '說明的大類不對：' + out.cats);
+    ok(panelEl.querySelector('.tab.on').textContent === '基本操作' && [...panelEl.querySelectorAll('.tab:not([hidden])')].every(t => helpCatOf(t.textContent) === 0), '開始類底下的頁不對');
+    PANEL.key('ArrowRight'); ok(panelEl.querySelector('.tab.on').textContent !== '基本操作', '方向鍵沒換頁'); closePanel();
     helpPanel(true); ok(!panelEl.querySelector('.tab') && [...panelEl.querySelectorAll('.opt')].map(b => b.textContent).join() === '1開始冒險', '歡迎面板不對'); closePanel();
     return { fail, out };
   });
-  // 1280×800 每一頁都不用捲
-  const scroll = [];
+  // 1280×800：點每個大類、再點那一類底下的每一頁，都點得開、不用捲
+  const scroll = [], seen = [];
   await p.evaluate(() => helpPanel());
-  for (let i = 0; i < 25; i++) { await p.click(`#panel .tab[data-arg="${i}"]`); const s = await p.evaluate(() => { const b = panelEl.querySelector('.body'); return [b.scrollHeight, b.clientHeight]; }); if (s[0] > s[1] + 1) scroll.push(i + ':' + s); }
+  for (let c = 0; c < 5; c++) {
+    await p.click(`#panel .hcat[data-arg="${c}"]`);
+    const ids = await p.evaluate(() => [...panelEl.querySelectorAll('.tab:not([hidden])')].map(t => t.dataset.arg));
+    if (!ids.length) r.fail.push('大類 ' + c + ' 底下沒有頁');
+    for (const i of ids) {
+      await p.click(`#panel .tab[data-arg="${i}"]`);
+      const s = await p.evaluate(() => { const b = panelEl.querySelector('.body'); return [panelEl.querySelector('.tab.on').textContent, b.scrollHeight, b.clientHeight]; });
+      seen.push(s[0]); if (s[1] > s[2] + 1) scroll.push(s.join(':'));
+    }
+  }
+  const total = await p.evaluate(() => helpPages().length);
+  if (seen.length !== total) r.fail.push(`有頁沒歸到任何大類：${seen.length}/${total}`);
   await p.evaluate(() => { closePanel(); helpPanel(true); }); { const s = await p.evaluate(() => { const b = panelEl.querySelector('.body'); return [b.scrollHeight, b.clientHeight]; }); if (s[0] > s[1] + 1) scroll.push('歡迎:' + s); }
   if (scroll.length) r.fail.push('說明頁要捲：' + scroll.join(' '));
   console.log(JSON.stringify(r.out));

@@ -37,9 +37,15 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .fac .flag { display: inline-block; width: 14px; height: 18px; margin-right: 3px; background: linear-gradient(#b8a888, #b8a888) 0 0 / 2px 18px no-repeat, linear-gradient(#0a080c, #0a080c) 2px 1px / 11px 8px no-repeat; filter: drop-shadow(0 0 1px #c9b28a); }
 .fac .flag.off { opacity: .2; }
 .fac .acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; } .fac .acts .opt { margin: 0; }
-#facban { position: absolute; left: 50%; top: 14px; transform: translate(-50%, -140%); transition: transform .45s ease; z-index: 30; pointer-events: none;
-  padding: 8px 26px; background: rgba(13,20,26,.92); border: 1px solid var(--accent); color: var(--paper); font: 700 17px var(--f-story); letter-spacing: .08em; white-space: nowrap; }
-#facban.on { transform: translate(-50%, 0); } #facban.town { border-color: var(--line); font: 500 14px var(--f-ui); color: var(--muted); top: 56px; }
+#facban { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); z-index: 30; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+#facban .fb { padding: 8px 26px; background: rgba(13,20,26,.92); border: 1px solid var(--accent); color: var(--paper); font: 700 17px var(--f-story); letter-spacing: .08em; white-space: nowrap;
+  box-shadow: 3px 3px 0 rgba(0,0,0,.35); animation: fbIn .45s ease; transition: opacity .5s, transform .5s; }
+#facban .fb.out { opacity: 0; transform: translateY(-12px); }
+#facban .fb.town { border-color: var(--line); font: 500 14px var(--f-ui); color: var(--muted); padding: 5px 18px; }
+#facban .fb.quest { border-color: var(--good); color: #d8f0c8; } #facban .fb.rare { border-color: #b984ff; color: #e6d4ff; } #facban .fb.mile { border-color: #f2b441; color: #ffe7a8; }
+#facban .fb.bad { border-color: var(--danger); color: #ffd2c8; }
+@keyframes fbIn { from { opacity: 0; transform: translateY(-28px); } }
+@media (prefers-reduced-motion: reduce) { #facban .fb { animation: none; transition: none; } }
 #faccard { position: absolute; right: 18px; top: 90px; z-index: 30; width: 250px; padding: 10px 12px; background: rgba(13,20,26,.95); border: 1px solid var(--accent);
   display: grid; grid-template-columns: 36px 1fr; gap: 8px; align-items: center; transform: translateX(130%); transition: transform .4s ease; pointer-events: none; }
 #faccard.on { transform: none; } #faccard img { width: 36px; height: 36px; image-rendering: pixelated; }
@@ -48,10 +54,13 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 
 /* ---------- 橫幅、解鎖小卡 ---------- */
 const facEl = (id) => { let el = $(id); if (!el) { el = document.createElement('div'); el.id = id; app.appendChild(el); } return el; };
-let FBAN_T = 0, FCARD_T = 0;
+let FCARD_T = 0;
+// 橫幅（V2-HC 整合成一處）：疊在畫面上方正中，最多三條、各留 4.5 秒（進鎮的城況 2.6 秒）。kind：town 小字灰框；quest、rare、mile、bad 換框色；其餘照舊
 function facBanner(text, kind) {
-  const el = facEl('facban'); el.className = kind === 'town' ? 'town' : ''; el.textContent = text;
-  requestAnimationFrame(() => el.classList.add('on')); clearTimeout(FBAN_T); FBAN_T = setTimeout(() => el.classList.remove('on'), kind === 'town' ? 2600 : 3800);
+  const box = facEl('facban'), el = document.createElement('div'); el.className = 'fb' + (kind ? ' ' + kind : ''); el.textContent = text;
+  box.appendChild(el); while (box.children.length > 3) box.firstChild.remove();
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 500); }, kind === 'town' ? 2600 : 4500);
+  return el;
 }
 function facCard(f, p) {
   const el = facEl('faccard'); el.innerHTML = `<img src="${icoURL(FAC[f].ic)}" alt=""><div><b>${FAC[f].name} ${p[0]}・解鎖</b><span>${esc(p[2])}：${esc(p[3])}</span></div>`;
