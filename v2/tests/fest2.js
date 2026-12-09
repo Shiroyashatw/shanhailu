@@ -102,8 +102,8 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     frame(); out.floatOk = typeof FJ_WATER === 'object' && FJ_WATER && FJ_WATER.L.length > 20; ok(out.floatOk, '放燈夜沒有漂燈的水面');
 
     // 8. 日曆提示、「歲時」頁、FEST_EXTRA（畫的當下才讀）
-    FEST_EXTRA.push({ id: 'test_x', n: '測試節', where: '某處', map: 'wild', at: [2, 20], days: 3, night: false });
-    S.t = at(2, 17, 10); refreshHUD(); out.date = $('c-date').textContent; ok(out.date.includes('再 3 天是測試節'), '節前三天沒提示：' + out.date);
+    FEST_EXTRA.push({ id: 'test_x', n: '測試節', where: '某處', map: 'wild', at: [2, 26], days: 3, night: false });   // 秋 20 是圍獵，挑一天沒有節的
+    S.t = at(2, 23, 10); refreshHUD(); out.date = $('c-date').textContent; ok(out.date.includes('再 3 天是測試節'), '節前三天沒提示：' + out.date);
     S.t = at(1, 25, 10); refreshHUD(); ok($('c-date').textContent.includes('再 3 天是神墜日'), '神墜日前三天沒提示');
     S.t = at(2, 1, 10); facPanel(); PANEL.pg = FAC_TABS.indexOf('歲時'); renderPanel(); const html = panelEl.innerHTML;
     ok(/歲時/.test(html) && html.includes('測試節') && html.includes('放燈夜') && html.includes('歲除') && !html.includes('十二神祭・夏'), '「歲時」頁沒列出今年剩下的節');
