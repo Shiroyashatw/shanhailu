@@ -52,7 +52,7 @@ const path = require('path');
     ok(P.sick.cur.fenghan.sev === 'severe' && maxHp() === Math.round(hp0 * 0.8) && f.pace === 0.75, '風寒重症影響不對 ' + out.fhSevere);
     P.fat = 10; tickBody({}); out.fat = P.fat - 10; ok(Math.abs(out.fat - 2 / 30 * 1.25) < 1e-6, '風寒疲累累積應 ×1.25 ' + out.fat);
     reset(); sickCatch('fuji', 1, 'raw'); P.sat = 50; tickBody({}); out.food = 50 - P.sat;
-    const fm = SHL_DATA.SEASON.FOOD_MULT[SHL_TIME.seasonOf(S.t)]; ok(Math.abs(out.food - 4 / 30 * fm * 1.5) < 1e-6, '腹疾飽食消耗應 ×1.5 ' + out.food);
+    const fm = SHL_DATA.SEASON.FOOD_MULT[SHL_TIME.seasonOf(S.t)]; ok(Math.abs(out.food - SAT_H.wake / 30 * fm * 1.5) < 1e-6, '腹疾飽食消耗應 ×1.5 ' + out.food);
     P.sat = 50; use('bread'); ok(P.sat > 63.5 && P.sat <= 64, '腹疾吃乾餅應只補 14 ' + P.sat);
     sickCatch('fuji', 1, 'raw'); P.hp = 50; P.sat = 80; const h1 = P.hp; ticks(1); out.drain = P.hp - h1;
     ok(Math.abs(out.drain + 1) < 1e-6, '腹疾重症每小時應掉 1 點生命（不算回血）' + out.drain);
