@@ -136,7 +136,7 @@ Object.assign(HB, { xk_go: [HB.coach ? HB.coach[0] : 'ui_talk', '上車'] });
 { const ip0 = interactPanel; interactPanel = function (e, line) {
   const cur = tutCur(), mine = cur && e && e.def === cur.who && e.st !== 's' && !e.down;
   const say0 = mine ? tutTalk(e) : null;
-  ip0(e, say0 || line);
+  ip0(e, say0 || line); if (mine) tutDraw();   // 話一說完目標框就換（不等下一回合）
   if (TUT_CHIEF) { TUT_CHIEF = 0; headClose(); tutPanel(DEF.xk_chief.n + '的交代', tutChiefTxt() + '\n\n' + TUT.find(x => x.id === 'chief').praise, '記住了'); return; }
   if (!HEAD || HEAD.e !== e || !HEAD.on || !S.tut || e.def !== 'xk_driver') return;
   HEAD.on.xk_go = function () {
