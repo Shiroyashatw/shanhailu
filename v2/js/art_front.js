@@ -47,7 +47,7 @@ function frGround(g) {
       else if (Math.abs(Y - (FR_TRENCH[0] + FR_TRENCH[1] + 1) / 2) < .55) { c = FRC.plank[(px >> 3) % 2]; if (px % 8 === 0) c = FRC.plank[2]; if (h2(px >> 3, 1, 794) > .85) c = FRC.trench[1]; }
       else if (vnoise(X * 2, Y * 2, 795) > .72) c = FRC.pool[n < .5 ? 0 : 1];   // 積水
     } else if (typeof FR_TENTS === 'object' && FR_TENTS.concat([FR_MED]).some(b => tx > b[0] && tx < b[2] && ty > b[1] && ty < b[3])) {
-      c = (px + (py >> 1)) % 4 === 0 ? '#7a7464' : n < .5 ? '#8c8676' : '#948e7c';   // 帳裡鋪著的油布
+      c = (px + (py >> 1)) % 4 === 0 ? '#444a3a' : n < .5 ? '#4a5040' : '#525a46';   // 帳裡鋪著的綠油布（跟帳壁的米色、外頭的泥分得開）
     } else {
       const gr = vnoise(X / 3, Y / 3, 796), pit = vnoise(X / 2.2, Y / 2.2, 797);
       c = FRC.mud[n < .3 ? 0 : n < .6 ? 1 : n < .85 ? 2 : 3];
@@ -63,12 +63,18 @@ function frGround(g) {
     dd[o] = q[0]; dd[o + 1] = q[1]; dd[o + 2] = q[2]; dd[o + 3] = 255;
   }
   g.putImageData(img, 0, 0);
+  // 帳篷的骨架：帳頂拿掉了，留一根橫跨的脊梁（影子落在油布上），一眼看得出是帳篷
+  if (typeof FR_TENTS === 'object') for (const b of FR_TENTS.concat([FR_MED])) {
+    const ax = (b[0] + 1) * 16 - 3, bx = b[2] * 16 + 3, y = ((b[1] + b[3] + 1) / 2) * 16 - 10;
+    R(g, 'rgba(20,16,30,.3)', ax + 4, y + 9, bx - ax - 4, 2);
+    R(g, OUT, ax, y - 1, bx - ax, 4); R(g, '#7a5a3e', ax, y, bx - ax, 2); R(g, '#98744e', ax, y, bx - ax, 1);
+  }
 }
 
 /* ---------- 物件 ---------- */
 function buildFrontSprites() {
   const shadow = (g, x, y, w) => { R(g, 'rgba(20,16,30,.22)', x + 1, y, w - 2, 1); R(g, 'rgba(20,16,30,.28)', x, y + 1, w, 1); };
-  const wood = ['#3e2c1e', '#5e4430', '#7a5a3e', '#98744e'], can = ['#7a7a72', '#94948a', '#aeaea2', '#c4c2b4'];
+  const wood = ['#3e2c1e', '#5e4430', '#7a5a3e', '#98744e'];
   // 一根斜放的圓木：先描一圈外框，再填兩格寬的木色、上緣一條亮
   const log2 = (g, x0, y0, x1, y1, c) => {
     const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)), pts = [];
@@ -96,26 +102,33 @@ function buildFrontSprites() {
     R(g, OUT, 0, 16, 16, 2); R(g, wood[0], 0, 16, 16, 1);
     if (v) { R(g, '#b83a2a', 2, 8, 12, 3); R(g, '#8a2a22', 2, 10, 12, 1); }
   });
-  // 帳壁：灰帆布，俯視只看得到一道繃緊的布邊和木杆；v0 橫、v1 直、v2 角上的杆
-  const canvasWall = (g, v) => {
-    if (v === 2) { R(g, 'rgba(20,16,30,.25)', 6, 12, 6, 3); R(g, OUT, 5, 2, 5, 12); R(g, wood[2], 6, 3, 3, 10); R(g, wood[3], 6, 3, 1, 10); R(g, '#c8b48a', 6, 2, 3, 1);
-      R(g, '#8a7a5a', 10, 4, 5, 1); R(g, '#8a7a5a', 1, 11, 4, 1); R(g, OUT, 14, 3, 2, 3); R(g, OUT, 0, 10, 2, 3); return; }   // 帳角的杆、拉出去的繩與地樁
-    const hz = v === 0;
-    // 繃在杆上的帆布：俯視是一道薄布邊，往外垂一點；布面有被風吹出的褶
-    for (let i = 0; i < 16; i++) for (let j = 0; j < 5; j++) {
-      const x = hz ? i : 5 + j, y = hz ? 5 + j : i, fold = ((hz ? i : y) + (j >> 1)) % 6 === 0;
-      let c = can[j === 0 ? 3 : j < 3 ? 2 : 1]; if (fold) c = can[0]; if (h2(x, y, 801 + v) > .93) c = shade(c, .92);
-      R(g, c, x, y, 1, 1);
-    }
-    if (hz) { R(g, OUT, 0, 4, 16, 1); R(g, OUT, 0, 10, 16, 1); R(g, 'rgba(20,16,30,.28)', 0, 11, 16, 2); R(g, '#5a5048', 7, 3, 2, 1); }
-    else { R(g, OUT, 4, 0, 1, 16); R(g, OUT, 10, 0, 1, 16); R(g, 'rgba(20,16,30,.28)', 11, 0, 2, 16); R(g, '#5a5048', 3, 7, 1, 2); }   // 綁布的繩結
+  // 帳壁：帳頂捲起來綁在帳緣（不畫頂，裡頭看得見），外側是斜下去貼地的帆布裙、拉到地上的繩與地樁——看得出是帳篷，不是矮牆。
+  // 先照「外側朝上」畫，再轉到四個方向：0 北、1 西、3 南、4 東（外側朝哪）；2、5、6、7 西北、東北、西南、東南的角杆
+  const can = ['#5a5440', '#746c52', '#8e8666', '#aaa27e', '#c8c09a'], rope = '#a89a6e', peg = '#3e2c1e';
+  const tentSide = (P) => {
+    for (const x of [3, 11]) { P(x - 1, 0, 2, 2, peg); P(x - 1, 0, 1, 1, wood[3]); P(x, 2, 1, 1, rope); P(x + 1, 3, 1, 1, rope); }   // 地樁、拉繩
+    P(0, 4, 16, 1, OUT); P(0, 5, 16, 1, can[1]); P(0, 6, 16, 2, can[2]); P(0, 8, 16, 2, can[3]);   // 帆布裙：貼地的外緣暗、往裡往上亮
+    for (const x of [7, 15]) P(x, 5, 1, 5, can[1]);   // 布的接縫
+    P(0, 10, 16, 1, OUT); P(0, 11, 16, 1, can[4]); P(0, 12, 16, 1, can[3]); P(0, 13, 16, 1, can[1]); P(0, 14, 16, 1, OUT);   // 捲起來的帳頂
+    for (const x of [3, 11]) P(x, 10, 1, 5, '#5e4026');   // 綁繩
   };
-  defObj(O.FR_CANVAS, 16, 16, 3, 1, canvasWall);
-  // 傷兵帳的帳壁：同樣的灰布，掛一塊白布畫紅十字
+  const XF = { 0: (x, y) => [x, y], 1: (x, y) => [y, x], 3: (x, y) => [x, 15 - y], 4: (x, y) => [15 - y, x], 2: (x, y) => [x, y], 5: (x, y) => [15 - x, y], 6: (x, y) => [x, 15 - y], 7: (x, y) => [15 - x, 15 - y] };
+  const canvasWall = (g, v) => {
+    const f = XF[v], P = (lo) => (x, y, w, h, c) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { if (x + i < lo) continue; const [a, b] = f(x + i, y + j); R(g, c, a, b, 1, 1); } };
+    if (v === 0 || v === 1 || v === 3 || v === 4) { tentSide(P(0)); if (v < 2) { const [a, b] = v ? [15, 0] : [0, 15], [w, h] = v ? [1, 16] : [16, 1]; R(g, 'rgba(20,16,30,.3)', a, b, w, h); } return; }
+    // 角：兩邊的帆布裙在外角接起來，捲起的帳頂在角杆收住
+    const Q = P(0);
+    tentSide(P(10)); tentSide((x, y, w, h, c) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (x + i >= 10) Q(y + j, x + i, 1, 1, c); });   // 北邊一段、西邊一段（行列對調）
+    Q(4, 4, 6, 1, OUT); Q(4, 4, 1, 6, OUT); Q(5, 5, 5, 5, can[2]); Q(7, 7, 3, 3, can[3]); Q(5, 5, 1, 1, can[1]);
+    Q(1, 1, 2, 2, peg); Q(3, 3, 1, 1, rope); Q(4, 4, 1, 1, rope);
+    Q(10, 10, 5, 5, OUT); Q(11, 11, 3, 3, wood[2]); Q(11, 11, 1, 1, wood[3]); Q(12, 12, 1, 1, '#c8b48a');   // 角杆的頭
+  };
+  defObj(O.FR_CANVAS, 16, 16, 8, 1, canvasWall);
+  // 傷兵帳的帳壁：帆布裙上掛一塊白布畫紅十字（0 北、1 西）
   defObj(O.FR_REDCROSS, 16, 16, 2, 1, (g, v) => {
     canvasWall(g, v);
-    const [x, y] = v ? [3, 2] : [2, 3]; R(g, OUT, x, y, 11, 11); R(g, '#e8e4d8', x + 1, y + 1, 9, 9); R(g, '#c8c4b8', x + 1, y + 9, 9, 1);
-    R(g, '#c8322a', x + 4, y + 2, 3, 7); R(g, '#c8322a', x + 2, y + 4, 7, 3);
+    const [x, y, w, h] = v ? [3, 3, 8, 10] : [3, 3, 10, 8]; R(g, OUT, x, y, w, h); R(g, '#e8e4d8', x + 1, y + 1, w - 2, h - 2); R(g, '#c8c4b8', x + 1, y + h - 2, w - 2, 1);
+    const cx = x + (w >> 1), cy = y + (h >> 1); R(g, '#c8322a', cx - 1, cy - 3, 2, 6); R(g, '#c8322a', cx - 3, cy - 1, 6, 2);
   });
   // 營火：石頭圍一圈，濕柴，火兩格閃
   defObj(O.FR_FIRE, 16, 18, 1, 2, (g, v, f) => {
@@ -182,7 +195,7 @@ function frFx(now, x0, y0, x1, y1, na, post) {
       if (edge <= 0) continue;
       const n = vnoise(tx / 2.2 - tt * 2, ty / 2.2 + Math.sin(tt) * .3, 805), m = vnoise(tx / .9 - tt * 3.5, ty / .9, 806);
       const hot = clamp((n - .35) * 2.4 + (m - .5) * .8, 0, 1), o = (j * bw + i) * 4;
-      dd[o] = 106 + 110 * hot; dd[o + 1] = 42 + 28 * hot; dd[o + 2] = 34 + 8 * hot; dd[o + 3] = 255 * Math.min(.96, edge * .5 + .1);
+      dd[o] = 106 + 110 * hot; dd[o + 1] = 42 + 28 * hot; dd[o + 2] = 34 + 8 * hot; dd[o + 3] = 255 * Math.min(.96, edge * .5 + .1) * Math.min(1, edge / .6);   // 邊上從 0 淡進來（不在 edge＝0 一下跳到 .1，放大後才不會一格一格）
     }
     g.putImageData(im, 0, 0);
     vg.imageSmoothingEnabled = true; vg.drawImage(FR_MISTC[0], (x0 - 1) * 16 - camx, -camy, bw * 16 / 3, bh * 16 / 3); vg.imageSmoothingEnabled = false;

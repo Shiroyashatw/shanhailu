@@ -162,6 +162,7 @@ Object.assign(ODEF[O.NH_REMAINS], {
   hint(k) { return hintOf('翻找', S.nh && S.nh.ruin[k] ? '翻過了' : '', '半個時辰'); }
 });
 ODEF[O.NH_GATE].hint = () => ({ how: '走上去', act: '下酉神裂口', t: '', st: '', off: false });
+for (const o of [O.NH_BROW, O.NH_SHED, O.NH_WEAP, O.NH_GEAR]) ODEF[o].hint = () => ({ how: '撞上去', act: '看', t: '', st: '', off: false });   // V2-LD：撞上去有說明可看，描邊
 for (const o of [O.NH_BROW, O.NH_SHED, O.NH_WEAP, O.NH_GEAR]) ODEF[o].use = (x, y) => { const e = nhPicker(); if (e && mdist(e, P) < 10) say(e, pick(SHL_LORE.NPC.np_bone.greet)); else UI.info(ODEF[OB[K(x, y)]].n, ODEF[OB[K(x, y)]].t || '一排排骨頭，排得整整齊齊。每一具都繫著一塊小木牌。'); };
 
 /* ---------- 生成 ---------- */
@@ -314,7 +315,7 @@ function nhFx(now, x0, y0, x1, y1, na, post) {
         if (edge <= 0) continue;
         const n = vnoise(tx / 2.2 + Math.sin(tt) * .3, ty / 2.2 - tt * 2, 404), m = vnoise(tx / .9, ty / .9 - tt * 3.5, 405);
         const hot = clamp((n - .35) * 2.4 + (m - .5) * .8, 0, 1), o = (j * bw + i) * 4;
-        dd[o] = 106 + (216 - 106) * hot; dd[o + 1] = 42 + (70 - 42) * hot; dd[o + 2] = 34 + (42 - 34) * hot; dd[o + 3] = 255 * Math.min(.96, edge * .5 + .1);
+        dd[o] = 106 + (216 - 106) * hot; dd[o + 1] = 42 + (70 - 42) * hot; dd[o + 2] = 34 + (42 - 34) * hot; dd[o + 3] = 255 * Math.min(.96, edge * .5 + .1) * Math.min(1, edge / .6);   // 邊上從 0 淡進來，放大後不一格一格
       }
       g.putImageData(im, 0, 0);
       vg.imageSmoothingEnabled = true; vg.drawImage(NH_MISTC[0], -camx, (y0 - 1) * 16 - camy, bw * 16 / 3, bh * 16 / 3); vg.imageSmoothingEnabled = false;

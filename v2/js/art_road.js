@@ -22,13 +22,19 @@ Object.assign(O, { PARAPET: 160, PILLAR: 161, STABLE: 162, STOOL: 163, MILE: 164
   d(O.HAY, '草垛', 1, 0, '堆得歪歪斜斜的乾草，底下有老鼠的窩。'); d(O.TROUGH, '水槽', 1, 0, '石槽裡的水結了一層灰，很久沒有牲口來喝了。');
 })();
 // 關牆：原本沒用到的城牆（WALL_T）換成青黑的石色；牆面補上苔與水痕
-Object.assign(WALLPAL[O.WALL_T], { top: '#343a46', top2: '#485060', top3: '#262b35', face: '#566070', face2: '#3e4654' });
+Object.assign(WALLPAL[O.WALL_T], { top: '#4c525e', top2: '#626a78', top3: '#30353f', face: '#566070', face2: '#3e4654' });
 {
   const dw = drawWall;
   drawWall = function (g, type, sx, sy, tx, ty, southWall, win) {
     dw(g, type, sx, sy, tx, ty, southWall, win);
     if (type !== O.WALL_T) return;
     const H = (i) => h2(tx, ty, 640 + i);
+    // 牆頂鋪石板：錯縫的接縫，一眼看得出是牆頂的走道、不是一條暗水溝
+    const th = southWall ? 24 : 8;
+    for (let r = 0; r * 4 < th; r++) {
+      const y = sy - 8 + r * 4; if (r) R(g, WALLPAL[O.WALL_T].top3, sx, y, 16, 1);
+      R(g, WALLPAL[O.WALL_T].top3, sx + ((r + ty) % 2 ? 4 : 11), y + 1, 1, 3); R(g, WALLPAL[O.WALL_T].top2, sx + ((r + ty) % 2 ? 5 : 12), y + 1, 2, 1);
+    }
     if (H(0) < .5) R(g, '#4f6a46', sx + (H(1) * 12 | 0), sy - 8 + (H(2) * 6 | 0), 3, 1);   // 牆頂的苔
     if (!southWall) {
       if (H(3) < .6) { const x = sx + 1 + (H(4) * 13 | 0); R(g, 'rgba(20,24,34,.35)', x, sy + 1, 1, 8 + (H(5) * 7 | 0)); R(g, 'rgba(20,24,34,.2)', x + 1, sy + 3, 1, 6); }   // 水痕

@@ -64,7 +64,7 @@ const path = require('path');
     return o;
   });
   out.fen2 = r; ok(r.tooFast, '按太快就放出去了'); ok(r.hit && r.bleed, '霧焚沒打到全場或沒流血'); ok(r.add === 10 && r.c === 16, '霧焚代價不對（老 10 歲、侵蝕 +4）：' + [r.add, r.c]);
-  ok(r.hair !== '#f1ead8', '老了頭髮沒白'); ok(r.again.includes('一場'), '一場能放兩次霧焚'); ok(r.fx > 0, '霧焚沒有畫面');
+  ok(r.hair !== '#5a3a28', '老了頭髮沒白'); ok(r.again.includes('一場'), '一場能放兩次霧焚'); ok(r.fx > 0, '霧焚沒有畫面');
   ok(/老了|歲/.test(r.log), '日誌沒寫年紀的代價：' + r.log);
   await shot('wu_fen.png', 600);
 
@@ -203,7 +203,7 @@ const path = require('path');
   out.old2 = r; ok(r.over === 'old' && r.panel, '壽終沒有結局畫面：' + JSON.stringify(r));
   await shot('wu_end.png');
   r = await ev(() => { PANEL.on.again.call(PANEL); return { over: !!S.over, age: wuAge(), hair: PLOOK.hair, hl: PLOOK.hl }; });
-  out.again = r; ok(!r.over && r.age === 20 && r.hair === '#f1ead8' && !r.hl, '重新開始沒清掉年紀與樣子：' + JSON.stringify(r));
+  out.again = r; ok(!r.over && r.age === 20 && r.hair === '#5a3a28' && !r.hl, '重新開始沒清掉年紀與樣子：' + JSON.stringify(r));
 
   console.log(JSON.stringify(out, null, 1));
   if (errs.length) fail.push('頁面錯誤：' + errs.join(' / '));

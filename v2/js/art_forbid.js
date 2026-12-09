@@ -16,7 +16,9 @@ function wuFxDraw(now) {
     const pp = rpos(P, now), [px, py] = wuScr(pp[0], pp[1]), W = cv.width, H = cv.height, fade = Math.sin(Math.PI * t);
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     if (f.id === 'wufen') {   // 一整片紅霧從你身後往前捲過整個畫面
-      ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = `rgba(150,10,30,${.42 * fade})`; ctx.fillRect(0, 0, W, H);   // 霧本身用蓋的，疊太多層 lighter 會燒成白色
+      ctx.globalCompositeOperation = 'source-over';   // 霧本身用蓋的，疊太多層 lighter 會燒成白色
+      const fx = -W * .25 + Math.min(1, t / .65) * W * 1.5, lg = ctx.createLinearGradient(fx - W * .45, 0, fx, 0);   // 底色跟著霧的前緣捲過去，前緣淡出，不是一整片方的一下蓋上
+      lg.addColorStop(0, `rgba(150,10,30,${.42 * fade})`); lg.addColorStop(1, 'rgba(150,10,30,0)'); ctx.fillStyle = lg; ctx.fillRect(0, 0, W, H);
       for (let k = 0; k < 56; k++) {
         const lag = wuHash(k, 1) * .35, u = (t - lag) / .65; if (u <= 0 || u >= 1.2) continue;
         const x = -W * .25 + u * W * 1.5 + (wuHash(k, 2) - .5) * W * .2, y = wuHash(k, 3) * H + Math.sin(u * 6 + k) * 30;
@@ -61,7 +63,7 @@ function wuRageDraw(now) {
 { const F0 = foeRings; foeRings = function (now) { F0(now); if (!S) return; wuRageDraw(now); if (WU_FX.length) wuFxDraw(now); }; }
 
 /* ---------- 人物圖：白髮、手 ---------- */
-const WU_HAIR0 = PLOOK.hair, WU_HAIR = '#c9ccd8';   // 預設髮色已是米白，改成帶灰的銀白才看得出來
+const WU_HAIR0 = PLOOK.hair, WU_HAIR = '#e6e8ee';   // 預設是深棕髮（render.js PLOOK），禁術的代價是一頭銀白，一眼看得出來
 function wuLook() {
   if (!P) return;
   const hair = (P.ageAdd || 0) > 0 || wuAge() >= 50 ? WU_HAIR : WU_HAIR0, hl = wuHandState('left'), hr = wuHandState('right');

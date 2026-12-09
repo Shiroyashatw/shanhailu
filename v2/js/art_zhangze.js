@@ -37,31 +37,39 @@ const zzSouth = (ty) => clamp((ty - 19) / 56, 0, 1);   // 越往南瘴越重（0
 function zhangzeGround(g) {
   swampGround(g);
   const W = MW * 16, img = g.getImageData(0, 0, W, MH * 16), dd = img.data, rgbc = {}, col = (hex) => rgbc[hex] || (rgbc[hex] = rgb(hex));
-  const tox = new Uint8Array(MW * MH);
+  const tox = new Uint8Array(MW * MH), base = dd.slice();   // base：還沒改過的底，沒鋪到夯土的角落接旁邊那格
   for (let ty = 0; ty < MH; ty++) for (let tx = 0; tx < MW; tx++) { const a = areaAt(tx, ty); tox[K(tx, ty)] = a && a[0] === '瘴澤毒沼' ? 1 : 0; }
   const own = (t) => t === G.ZZEARTH || t === G.ZZGRAVE;
   for (let ty = 0; ty < MH; ty++) for (let tx = 0; tx < MW; tx++) {
     const k = K(tx, ty), t = GR[k], s = zzSouth(ty), f = ty <= 19 ? .05 : .1 + s * .14, wet = wetGround(t), tv = (x, y) => { x = clamp(x, 0, MW - 1); y = clamp(y, 0, MH - 1); const q = K(x, y); return tox[q] && wetGround(GR[q]) ? 1 : 0; };
     const near = tv(tx, ty) || tv(tx - 1, ty) || tv(tx + 1, ty) || tv(tx, ty - 1) || tv(tx, ty + 1) || tv(tx - 1, ty - 1) || tv(tx + 1, ty - 1) || tv(tx - 1, ty + 1) || tv(tx + 1, ty + 1);
-    const nb = [ty > 0 ? GR[k - MW] : t, tx < MW - 1 ? GR[k + 1] : t, ty < MH - 1 ? GR[k + MW] : t, tx > 0 ? GR[k - 1] : t];
+    const side = own(t) ? [0, 1, 2, 3].find((n) => [ty > 0, tx < MW - 1, ty < MH - 1, tx > 0][n] && !own(GR[k + [-MW, 1, MW, -1][n]])) ?? -1 : -1;
+    const ot = own(t) ? t : [[0, -1], [1, 0], [0, 1], [-1, 0], [1, 1], [-1, 1], [1, -1], [-1, -1]].map(([dx, dy]) => inb(tx + dx, ty + dy) ? GR[K(tx + dx, ty + dy)] : t).find((q) => own(q) && !wetGround(t) && t !== G.BOARD) || 0;   // 這格或旁邊有夯土、灰土：邊上要內插
     for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) {
       const px = tx * 16 + i, py = ty * 16 + j, o = (py * W + px) * 4;
-      if (own(t)) {   // 夯土、灰土：邊上照雜訊咬進旁邊的地（不畫成一格一格的方塊）
-        const T = 1.5 + 5 * vnoise(px / 4.3, py / 4.3, 631), ed = Math.min(nb[0] !== t ? j + .5 : 99, nb[1] !== t ? 15.5 - i : 99, nb[2] !== t ? 15.5 - j : 99, nb[3] !== t ? i + .5 : 99);
-        if (ed > T) {
+      if (ot) {   // 夯土、灰土：照格子中心雙線性內插再加雜訊決定鋪到哪，邊是一團一團咬進旁邊的地，不是一格一格的方塊
+        const fx = (px + .5) / 16 - .5, fy = (py + .5) / 16 - .5, x0 = Math.floor(fx), y0 = Math.floor(fy), u = fx - x0, v = fy - y0, a = (x, y) => GR[K(clamp(x, 0, MW - 1), clamp(y, 0, MH - 1))] === ot ? 1 : 0;
+        const m = (a(x0, y0) * (1 - u) + a(x0 + 1, y0) * u) * (1 - v) + (a(x0, y0 + 1) * (1 - u) + a(x0 + 1, y0 + 1) * u) * v + (vnoise(px / 4.3, py / 4.3, 631) - .5) * .55;
+        if (m > .5) {
           const n = vnoise(px / 7, py / 7, 632) * .6 + vnoise(px / 2.2, py / 2.2, 633) * .4, r = h2(px, py, 634); let q = n < .38 ? 0 : n < .55 ? 1 : n < .72 ? 2 : 3; if (r > .985) q = 3;
-          const c = col(ZZG[t][q]); dd[o] = c[0]; dd[o + 1] = c[1]; dd[o + 2] = c[2];
-        }
+          const c = col(ZZG[ot][q]); dd[o] = c[0]; dd[o + 1] = c[1]; dd[o + 2] = c[2];
+        } else if (own(t) && side >= 0) { const q = o + (side === 0 ? -W * 64 : side === 1 ? 64 : side === 2 ? W * 64 : -64); dd[o] = base[q]; dd[o + 1] = base[q + 1]; dd[o + 2] = base[q + 2]; }   // 沒鋪到的角落：接旁邊那格的地
       }
       let r = dd[o], gg = dd[o + 1], b = dd[o + 2];
       // 毒沼：墨綠的死水，偶爾一片黃綠的浮沫。染不染照格子中心雙線性內插再加雜訊，邊是一團一團的、不是一格一格的方塊
       const w = near ? (() => { const fx = (px + .5) / 16 - .5, fy = (py + .5) / 16 - .5, x0 = Math.floor(fx), y0 = Math.floor(fy), u = fx - x0, v = fy - y0;
         const m = (tv(x0, y0) * (1 - u) + tv(x0 + 1, y0) * u) * (1 - v) + (tv(x0, y0 + 1) * (1 - u) + tv(x0 + 1, y0 + 1) * u) * v + (vnoise(px / 6, py / 6, 637) - .5) * .6;
         return clamp((m - .38) / .24, 0, 1); })() : 0;
-      if (w > 0) {
-        const L = (r + gg + b) / 3, sc = vnoise(px / 5, py / 5, 635) > .78 && vnoise(px / 19, py / 19, 636) > .6;
+      if (w > 0) {   // 浮沫取斜的兩個雜訊相加，邊上撒一點點，才是一團一團、不是方塊；水面有一道道橫的反光；靠岸一圈深色的濕邊——看得出是水，不是草地
+        const L = (r + gg + b) / 3, sc = vnoise((px + py) / 7, (px - py) / 7, 635) * .6 + vnoise(px / 3, py / 3, 638) * .4 + (h2(px, py, 639) - .5) * .12 > .7 && vnoise(px / 19, py / 19, 636) > .6;
         let r2 = 8 + L * .12, g2 = 24 + L * .42, b2 = 14 + L * .2; if (sc) { r2 = 70 + L * .2; g2 = 86 + L * .2; b2 = 28; }
+        else if (vnoise(px / 20, py / 2.6, 641) > .74) { r2 += 18; g2 += 30; b2 += 22; }   // 反光
+        if (w < .7) { r2 = 22; g2 = 26; b2 = 16; }   // 濕邊
         r += (r2 - r) * w; gg += (g2 - gg) * w; b += (b2 - b) * w;
+      }
+      if (SEASON === 3 && !w && !wet && t !== G.BOARD && BIN[k] < 0) {   // 冬天：岸上一層薄雪，背風處積成一片（斜的兩個雜訊相加，邊不成方塊）；毒沼有瘴氣悶著，不結冰
+        const sn = vnoise((px + py) / 11, (px - py) / 11, 642) * .6 + vnoise(px / 4, py / 4, 644) * .3 + h2(px, py, 643) * .1, a = sn > .62 ? .85 : .3;
+        r += (224 - r) * a; gg += (228 - gg) * a; b += (232 - b) * a;
       }
       dd[o] = r + (162 - r) * f; dd[o + 1] = gg + (170 - gg) * f; dd[o + 2] = b + (58 - b) * f;
     }

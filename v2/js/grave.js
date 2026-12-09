@@ -415,6 +415,8 @@ function fzFerryPut() {
 }
 ODEF[O.FBOAT].use = () => UI.info('平底船', ODEF[O.FBOAT].t + (inH(hour(), GV.FERRY_H) ? '' : '\n撐篙人天黑才來。'));
 ODEF[O.FPOLE].use = () => UI.info('掛燈的竹竿', ODEF[O.FPOLE].t + '\n燈亮著，渡口就開著（17:00–08:00）。');
+ODEF[O.FBOAT].hint = () => ({ how: '撞上去', act: '看渡船', t: '', st: inH(hour(), GV.FERRY_H) ? '' : '撐篙人天黑才來', off: false });
+ODEF[O.FPOLE].hint = () => ({ how: '撞上去', act: '看', t: '', st: '燈亮著渡口就開（17:00–08:00）', off: false });
 
 /* ---------- 古塚外觀（腐骨沼東南的孤墩）：泥脊、石門、無字碑、石翁仲、盜洞 ---------- */
 const GZ = { door: [99, 68], cells: [97, 66, 101, 68], stele: [99, 71], weng: [[97, 70, 0], [97, 71, 1], [101, 70, 2], [101, 71, 0]], out: [102, 68], lamp: [99.5, 65.2] };
@@ -458,6 +460,7 @@ Object.assign(ODEF[O.TBARROW], {
   hint(k, x, y) { return x === GZ.door[0] && y === GZ.door[1] ? { how: '撞上去', act: '推石門', t: '', st: '推不開', off: true } : { how: '撞上去', act: '從盜洞下去', t: '', st: '', off: false }; }
 });
 ODEF[O.TSTELE].use = () => UI.info('無字碑', '碑很高，碑面原本刻著墓主的名字，被人一鑿一鑿鑿掉了，只剩一片坑坑疤疤。碑腳還認得一個「王」字。');
+ODEF[O.TSTELE].hint = ODEF[O.TWENG].hint = () => ({ how: '撞上去', act: '看', t: '', st: '', off: false });   // V2-LD：撞上去有說明可看，描邊
 ODEF[O.TWENG].use = (x, y) => UI.info('石翁仲', OVAR[K(x, y)] === 3 ? '陶俑的臉被燻黑了，眼睛的地方兩個洞。' : '石人缺了頭，脖子的切口很平，是被人砍的。手裡還捧著笏板。');
 function tombHole() {
   if (P.gold < GZ_HOLE.fee) return log('銀兩不足。', 'bad');

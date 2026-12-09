@@ -9,7 +9,7 @@ const ANIM = new Map(), FLASH = new Map();
 const LIT = [], FLOWERS = [], FIREFLY = [];
 let NIGHT = false;
 let PANEL = null, held = null, heldAtk = false, heldCode = '', lastAct = 0, auto = null, hover = null;
-const PLOOK = { head: 'short', hair: '#f1ead8', skin: 0, body: 'tunic', cloth: '#2f6f8f', pants: '#3a3550', scarf: 1 };
+const PLOOK = { head: 'short', hair: '#5a3a28', skin: 0, body: 'tunic', cloth: '#2f6f8f', pants: '#3a3550', scarf: 1 };
 const FONT = '"LXGW WenKai TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const lastLog = () => (S.log.length ? S.log[S.log.length - 1].t : '');
@@ -167,7 +167,7 @@ function drawObj(o, x, y, k, fr) {
   if (canGather(k)) {   // 採得到的：閃星（draw 最後畫，夜裡也看得到）；走到兩格內描黃邊
     SPARKS.push(k);
     if (Math.abs(x - P.x) <= 2 && Math.abs(y - P.y) <= 2) { const e = edgeOf(im); for (const [dx, dy] of DIRS) vg.drawImage(e, sx + s.ox + dx, sy + s.oy + dy); }
-  } else { const a = hintEdge(x, y, k); if (a) { const e = edgeOf(im); vg.globalAlpha = a; for (const [dx, dy] of DIRS) vg.drawImage(e, sx + s.ox + dx, sy + s.oy + dy); vg.globalAlpha = 1; } }   // 貼身、撞上去有事做的描黃邊、不閃星（hint.js）
+  } else { const a = o === O.BIGKILN ? hintEdge(GY_MOUTH[0], GY_MOUTH[1], K(GY_MOUTH[0], GY_MOUTH[1])) : hintEdge(x, y, k); if (a) { const e = edgeOf(im); vg.globalAlpha = a; for (const [dx, dy] of DIRS) vg.drawImage(e, sx + s.ox + dx, sy + s.oy + dy); vg.globalAlpha = 1; } }   // 貼身、撞上去有事做的描黃邊、不閃星（hint.js）；窯口沒有自己的圖，描在大窯上
   vg.drawImage(im, sx + s.ox, sy + s.oy);
 }
 const SPARKS = [], EDGE = new WeakMap();

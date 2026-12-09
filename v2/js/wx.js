@@ -514,21 +514,42 @@ function wxSlant() {
   return (w.dir === 'E' ? 1 : -1) * [0, 1, 1.8, 2.8][w.level];   // 東風往西吹＝正
 }
 const wxPackShow = () => { const f = window.WX_FORCE; if (f && f.pack != null) return !!f.pack; const wd = SHL_TIME.wdayOf(S.t); return wd >= 2 && SHL_TIME.weatherAt((wd - 1) * 1440 + SHL_DATA.TIME.WX_DAY_START) === 'blizzard'; };
-// 積雪：一塊塊白（雜訊咬邊），水面、屋裡不積；冬天的地本來就偏白，這層更厚、邊上有藍影
-// dry：熱旱時草地一塊塊曬黃（同一套雜訊），只鋪在草上
+// 積雪：一塊塊白（雜訊咬邊），水面（含沼地的淺水）、屋裡不積；冬天的地本來就偏白，這層更厚、邊上有藍影
+// dry：熱旱時草地一塊塊曬黃（同一套雜訊），只鋪在草上。逐像素算（邊是一點一點咬進去的，不是四點一格的方塊），看得到的格子第一次出現才算、存起來，每幀只貼看得到的那塊
+let WX_SNOWC = null;
+function wxSnowLayer(dry) {   // 整張圖一層，用到哪幾格才算哪幾格（換圖後第一幀不卡）
+  const key = CUR_MAP + ':' + (dry ? 1 : 0); if (WX_SNOWC && WX_SNOWC.key === key) return WX_SNOWC;
+  const [c, g] = mkc(MW * 16, MH * 16);
+  const ok = new Uint8Array(MW * MH); for (let k = 0; k < MW * MH; k++) { const t = GR[k]; ok[k] = t === G.WATER || t === G.WOOD || t === G.CARPET || t === G.BOARD || wetGround(t) || BIN[k] >= 0 || (dry && t !== G.GRASS && t !== G.DGRASS) ? 0 : 1; }   // 屋裡的地板、高腳屋的台面不積
+  return (WX_SNOWC = { key, c, g, ok, dry, done: new Uint8Array(MW * MH) });
+}
+function wxSnowTile(L, tx, ty) {
+  const { ok, dry } = L, im = L.g.createImageData(16, 16), d = im.data;
+  const put = (o, r, gg, b, a) => { d[o] = r; d[o + 1] = gg; d[o + 2] = b; d[o + 3] = a; };
+  const bil = (A, fx, fy) => { const x0 = Math.floor(fx), y0 = Math.floor(fy), u = fx - x0, v = fy - y0, a = (x, y) => A[K(clamp(x, 0, MW - 1), clamp(y, 0, MH - 1))] ? 1 : 0;
+    return (a(x0, y0) * (1 - u) + a(x0 + 1, y0) * u) * (1 - v) + (a(x0, y0 + 1) * (1 - u) + a(x0 + 1, y0 + 1) * u) * v; };   // 照格子中心內插：邊不沿著格線切
+  const nAt = (px, py) => vnoise(px / 20, py / 20, 731) + (h2(px >> 1, py >> 1, 732) - .5) * .18 - bil(ROAD, (px + .5) / 16 - .5, (py + .5) / 16 - .5) * .25;
+  for (let yy = 0; yy < 16; yy++) for (let xx = 0; xx < 16; xx++) {
+    const px = tx * 16 + xx, py = ty * 16 + yy;
+    if (bil(ok, (px + .5) / 16 - .5, (py + .5) / 16 - .5) + (vnoise(px / 5, py / 5, 734) - .5) * .5 < .62) continue;   // 靠水、靠屋的邊加雜訊收掉
+    const n = nAt(px, py); if (n < .42) continue;
+    const o = (yy * 16 + xx) * 4;
+    if (dry) { if (h2(px >> 2, py >> 2, 733) < .05 && (px & 3) === 1) put(o, 120, 92, 48, 128); else if (n > .58) put(o, 206, 170, 92, 158); else put(o, 186, 160, 90, 107); continue; }
+    const nb = nAt(px, py + 2);
+    if (nb < .42 || n < .47) put(o, 172, 188, 212, 200);   // 雪堆南緣的藍影
+    else if (n > .58) put(o, 250, 252, 255, 235); else put(o, 236, 242, 250, 180);
+  }
+  L.g.putImageData(im, tx * 16, ty * 16);
+}
 function wxSnowDraw(dry) {
-  const gi = new Set(S.gitems.map(g => K(g.x, g.y)));   // 地上的東西不蓋
-  const x0 = Math.max(0, camx >> 4), y0 = Math.max(0, camy >> 4), x1 = Math.min(MW - 1, (camx + VW) >> 4), y1 = Math.min(MH - 1, (camy + VH) >> 4);
-  for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
-    const k = K(tx, ty), g = GR[k]; if (g === G.WATER || g === G.DEEP || BIN[k] >= 0 || gi.has(k) || (dry && g !== G.GRASS && g !== G.DGRASS)) continue;
-    for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) {
-      const n = vnoise((tx * 4 + i) / 5, (ty * 4 + j) / 5, 731) + (h2(tx * 4 + i, ty * 4 + j, 732) - .5) * .18 + (ROAD[k] ? -.25 : 0);
-      if (n < .42) continue;
-      const px = tx * 16 + i * 4 - camx, py = ty * 16 + j * 4 - camy;
-      if (dry) { R(vg, n > .58 ? 'rgba(206,170,92,.62)' : 'rgba(186,160,90,.42)', px, py, 4, 4); if (h2(tx * 4 + i, ty * 4 + j, 733) < .2) R(vg, 'rgba(120,92,48,.5)', px + 1, py + 1, 1, 2); continue; }
-      R(vg, n > .58 ? 'rgba(250,252,255,.92)' : 'rgba(236,242,250,.7)', px, py, 4, 4);
-      if (n < .47) R(vg, 'rgba(150,170,200,.35)', px, py + 3, 4, 1);
-    }
+  const L = wxSnowLayer(dry);
+  for (let ty = Math.max(0, camy >> 4), y1 = Math.min(MH - 1, (camy + VH) >> 4); ty <= y1; ty++) for (let tx = Math.max(0, camx >> 4), x1 = Math.min(MW - 1, (camx + VW) >> 4); tx <= x1; tx++) {
+    const k = K(tx, ty); if (L.done[k]) continue; L.done[k] = 1; if (L.ok[k]) wxSnowTile(L, tx, ty);
+  }
+  vg.drawImage(L.c, camx, camy, VW, VH, 0, 0, VW, VH);
+  for (const it of S.gitems) {   // 地上的東西不蓋：照 render.js 再畫一次在雪上
+    const sx = it.x * 16 - camx, sy = it.y * 16 - camy; if (sx < -16 || sy < -16 || sx > VW || sy > VH) continue;
+    vg.drawImage(itemIcon(it.id), sx + 4, sy + 5 - (((WXR.now / 600 + it.x) | 0) % 2));
   }
 }
 { const P0 = wxParticles; wxParticles = function (now, na, wx) {

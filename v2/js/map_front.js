@@ -64,9 +64,9 @@ function buildFront() {
       const edgeX = x === x0 || x === x1, edgeY = y === y0 || y === y1;
       if (!edgeX && !edgeY) return;
       if (y === y1 && (x === mx || x === mx + 1)) return;
-      put(x, y, O.FR_CANVAS, edgeX && edgeY ? 2 : edgeY ? 0 : 1);
+      put(x, y, O.FR_CANVAS, edgeX && edgeY ? (y === y0 ? (x === x0 ? 2 : 5) : (x === x0 ? 6 : 7)) : edgeY ? (y === y0 ? 0 : 3) : x === x0 ? 1 : 4);   // 帳壁的畫朝哪（art_front.js）
     });
-    if (red) { put(mx, y0, O.FR_REDCROSS, 0); put(x0, y0 + 2, O.FR_REDCROSS, 1); put(mx, y1 - 0, O.FR_CANVAS, 0); }
+    if (red) { put(mx, y0, O.FR_REDCROSS, 0); put(x0, y0 + 2, O.FR_REDCROSS, 1); put(mx, y1 - 0, O.FR_CANVAS, 3); }
   };
   for (const b of FR_TENTS) { tent(b); for (let x = b[0] + 1; x < b[2]; x++) if (x !== ((b[0] + b[2]) >> 1) && x !== ((b[0] + b[2]) >> 1) + 1) put(x, b[1] + 1, O.FR_MAT, x % 2); }
   tent(FR_MED, 1);
