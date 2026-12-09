@@ -22,23 +22,28 @@ function buildTownSprites() {
   const shadow = (g, x, y, w) => { R(g, 'rgba(20,16,30,.2)', x + 1, y - 1, w - 2, 1); R(g, 'rgba(20,16,30,.24)', x, y, w, 2); R(g, 'rgba(20,16,30,.2)', x + 1, y + 2, w - 2, 1); };
   const BRICK = ['#b87461', '#9a5d4c', '#7a4638', '#4a2c26'], RED = ['#4a2a22', '#6e3f30', '#8f5540', '#b0714f'];
 
-  // 窯:磚砌的饅頭窯,窯口有火
+  // 窯:磚砌的饅頭窯（V2-PB）：窯頂後方一根磚煙囪、窯門兩道鐵箍、窯口火光映在地上；煙在 art_hero.js heroFx 飄
   defObj(O.KILN, 32, 40, 1, 2, (g, v, f) => {
     shadow(g, 1, 36, 30);
-    R(g, OUT, 12, 0, 8, 8); R(g, '#5a4a4a', 13, 1, 6, 7); R(g, '#2a2233', 14, 1, 4, 2); R(g, '#776a68', 13, 1, 1, 7);
-    for (let y = 4; y < 34; y++) for (let x = 0; x < 32; x++) {
-      const dx = (x + .5 - 16) / 15.5, dy = (y + .5 - 34) / 30, d = dx * dx + dy * dy; if (d > 1) continue;
-      const row = (y >> 2), joint = y % 4 === 3 || (x + (row % 2) * 3) % 6 === 0;
-      let c = dx < -.35 ? BRICK[0] : dx > .45 ? BRICK[2] : BRICK[1];
-      if (joint) c = BRICK[dx > .45 ? 3 : 2]; else if (h2(x >> 1, row, 3) > .85) c = shade(c, .86);
-      if (d > .88) c = BRICK[3]; if (y < 12 && Math.abs(dx) < .4 && !joint) c = shade(c, .78);   // 窯頂被煙燻黑
+    for (let y = 6; y < 34; y++) for (let x = 0; x < 32; x++) {
+      const dx = (x + .5 - 16) / 15.5, dy = (y + .5 - 34) / 28, d = dx * dx + dy * dy; if (d > 1) continue;
+      const row = (y >> 2), joint = y % 4 === 3 || (x + (row % 2) * 3) % 6 === 0, lit = dx - dy * .6;
+      let c = lit < -.2 ? BRICK[0] : lit > .75 ? BRICK[2] : BRICK[1];
+      if (joint) c = lit > .75 ? BRICK[3] : BRICK[2]; else if (h2(x >> 1, row, 3) > .85) c = shade(c, .86); else if (lit < -.55 && h2(x, row, 4) > .6) c = '#d08a70';
+      if (d > .9) c = dx > 0 ? '#3a2232' : BRICK[3]; if (y < 15 && Math.abs(dx) < .45 && !joint) c = shade(c, .72);   // 窯頂被煙燻黑
       g.fillStyle = c; g.fillRect(x, y, 1, 1);
     }
+    // 煙囪：窯頂正中往上，磚砌、上口一圈黑
+    R(g, OUT, 13, 0, 7, 11); for (let y = 1; y < 11; y++) { R(g, y % 3 === 2 ? BRICK[2] : BRICK[1], 14, y, 5, 1); R(g, BRICK[0], 14, y, 1, 1); R(g, '#3a2232', 18, y, 1, 1); } R(g, OUT, 12, 0, 9, 2); R(g, '#2a2233', 14, 0, 5, 1); R(g, '#5a4a4a', 13, 1, 7, 1);
     R(g, OUT, 0, 34, 32, 4); R(g, '#8a8896', 1, 34, 30, 3); R(g, '#b5b3c0', 1, 34, 30, 1); for (let x = 5; x < 30; x += 6) R(g, '#6f6d7c', x, 35, 1, 2);
-    for (let y = 18; y < 34; y++) { const w = y < 23 ? 2 + (y - 18) : 6; R(g, BRICK[0], 16 - w - 1, y, 1, 1); R(g, BRICK[0], 16 + w, y, 1, 1); R(g, '#1d1622', 16 - w, y, w * 2, 1); }
-    R(g, BRICK[0], 13, 17, 6, 1); R(g, '#3a1c14', 11, 27, 10, 7);
-    flame(g, 12, 34, f, true); flame(g, 16, 34, 1 - f, true); flame(g, 15, 33, f, false);
-    R(g, f ? '#f6b23c' : '#e8672e', 11, 26, 10, 1);
+    // 窯門：拱形磚框、兩道鐵箍
+    for (let y = 17; y < 34; y++) { const w = y < 22 ? 2 + (y - 17) : 7; R(g, OUT, 16 - w - 2, y, 1, 1); R(g, BRICK[0], 16 - w - 1, y, 1, 1); R(g, BRICK[2], 16 + w, y, 1, 1); R(g, OUT, 16 + w + 1, y, 1, 1); R(g, '#1d1622', 16 - w, y, w * 2, 1); }
+    R(g, OUT, 13, 16, 6, 1); R(g, BRICK[0], 13, 17, 6, 1);
+    // 兩道鐵箍箍住窯身（窯門那一段斷開）
+    for (const y of [15, 24]) for (let x = 0; x < 32; x++) { const dx = (x + .5 - 16) / 15.5, dy = (y + .5 - 34) / 28; if (dx * dx + dy * dy > .97 || Math.abs(x - 15.5) < (y < 20 ? 5 : 9)) continue; R(g, OUT, x, y - 1, 1, 1); R(g, dx < -.3 ? '#9c9aac' : dx > .5 ? '#4a4758' : '#6c6a7c', x, y, 1, 1); if (x % 5 === 2) R(g, '#d8d4cc', x, y, 1, 1); }
+    R(g, '#3a1c14', 10, 28, 12, 6); R(g, f ? '#e8672e' : '#c8402a', 10, 31, 12, 3);
+    flame(g, 11, 34, f, true); flame(g, 16, 34, 1 - f, true); flame(g, 14, 33, f, false); flame(g, 19, 34, f, false);
+    R(g, f ? 'rgba(255,190,90,.55)' : 'rgba(255,160,70,.45)', 9, 34, 14, 1); R(g, 'rgba(255,160,70,.3)', 7, 35, 18, 1);   // 火光映在窯前的石台上
   });
   OBJSPR[O.KILN].ox = 0;
 
