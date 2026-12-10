@@ -175,7 +175,7 @@ const PEOPLE = [
     const tmpl = S.ents.find(e => e.k === 'npc' && !e.dead && DEF[e.def] && DEF[e.def].look);
     const pick = [0, 2, 4, 6, 9, 12, 13, 14, 17, 20, 29, 31], spots = [];
     for (let dy = -3; dy <= 4 && spots.length < 12; dy++) for (let dx = -5; dx <= 5 && spots.length < 12; dx++) { const x = wx + dx, y = wy + dy; if ((dx + dy) % 2 === 0 && passable(x, y) && !entAt(x, y) && !(x === P.x && y === P.y)) spots.push([x, y]); }
-    pick.forEach((i, j) => { if (!spots[j]) return; const id = 'za_look_' + j; DEF[id] = Object.assign({}, DEF[tmpl.def], { look: PEOPLE[i][1], n: PEOPLE[i][0], role: PEOPLE[i][0] }); S.ents.push(Object.assign({}, tmpl, { id: 900000 + j, def: id, x: spots[j][0], y: spots[j][1], st: 'w', down: 0, follow: 0, fx: j % 2 ? -1 : 1, up: j % 3 === 2 ? 1 : 0, _path: null })); });
+    pick.forEach((i, j) => { if (!spots[j]) return; const id = 'za_look_' + j; DEF[id] = Object.assign({}, DEF[tmpl.def], { look: PEOPLE[i][1], n: PEOPLE[i][0], role: PEOPLE[i][0], lookAsIs: 1 }); S.ents.push(Object.assign({}, tmpl, { id: 900000 + j, def: id, x: spots[j][0], y: spots[j][1], st: 'w', down: 0, follow: 0, fx: j % 2 ? -1 : 1, up: j % 3 === 2 ? 1 : 0, _path: null })); });
     headClose(); hover = null; ANIM.clear(); draw(performance.now());
     return { wx, wy, n: spots.length };
   }, PEOPLE.map(x => [x[0], x[1]]));

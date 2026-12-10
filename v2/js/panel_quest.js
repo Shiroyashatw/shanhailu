@@ -35,7 +35,9 @@ function boardPanel() {
 <div class="stats qst">${st.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')}</div><p class="note">${hl(fail + '。' + (c.kind === 'collect' ? '贓物也收。' : c.kind === 'deliver' ? `接下先付押金、包裹放進行囊；送到${townName(c.to)}的榜交付，押金一起退。逾期押金沒收。` : '只算接下之後親手殺的。'))}</p>${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}`;
       }
       const shut = boardOpen() ? '' : `<p class="note warn">${boardName()}${SHL_DATA.TIME_STR.closedTag.replace('{time}', hhmm(Q_HOURS[0]))}：可以看榜，接委託與交付要等開門。</p>`;
-      return { title: `委託榜<small>${townName(hereTown())}・${boardName()}・${hereTown() === 'zhenxi' ? '長期貼固定懸賞，交了就撕' : `每天補滿${questMax(hereTown())}張，過期撕榜`}</small>`, cls: 'wide', body: `${shut}<div class="qb"><div class="list">${rows}</div><div class="detail">${det}</div></div>` };
+      const t = `委託榜<small>${townName(hereTown())}・${boardName()}・${hereTown() === 'zhenxi' ? '長期貼固定懸賞，交了就撕' : `每天補滿${questMax(hereTown())}張，過期撕榜`}</small>`;
+      const gid = TY_BOARD[hereTown()], g = gid && tyHeld(gid) && seatEnt(gid);   // 簽委託的人（ties.js TY_BOARD）在任、在這張圖：抬頭放他的半身像
+      return { title: g && !g.dead ? `<div class="who"><img src="${portraitURL(g)}" alt="" title="${esc(eName(g))}"><div class="nm">${t}</div></div>` : t, cls: 'wide', body: `${shut}<div class="qb"><div class="list">${rows}</div><div class="detail">${det}</div></div>` };
     },
     key(c) {
       const l = this.list(), i = l.indexOf(this.cur()), n = c === 'ArrowDown' || c === 'KeyS' ? 1 : c === 'ArrowUp' || c === 'KeyW' ? -1 : 0;

@@ -160,7 +160,7 @@ function coachMenu(e) {
       return `<button class="cg${s === from ? ' here' : ''}" type="button" data-act="go" data-arg="${s}"${no ? ' disabled' : ''}><img src="${icoURL(c.ic)}" alt=""><b>${c.town}</b>`
         + (L ? `<span>${cost} 兩${haul ? `<small>（含馬 ${haul}）</small>` : ''}</span><span>約 ${L.hours} 個時辰</span>` : '<span>　</span><span>　</span>') + `<em>${no}</em></button>`;
     }).join('');
-    return { title: '乘黃車・往哪裡', cls: 'coach', body: `<p class="say">${esc(why ? `${name}：「${why}。」` : `${name}：「上哪兒？${haul ? '馬也一起拉過去。' : ''}」`)}</p><div class="cgrid">${cells}</div>` };
+    return { title: '乘黃車・往哪裡', cls: 'coach', body: `<p class="say">${hl(why ? `${name}：「${why}。」` : `${name}：「上哪兒？${haul ? '馬也一起拉過去。' : ''}」`)}</p><div class="cgrid">${cells}</div>` };
   }, on: { go(s) { coachGo(from, s); } } });
 }
 function coachGo(from, to) {

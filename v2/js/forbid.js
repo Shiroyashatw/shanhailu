@@ -76,7 +76,7 @@ function wuRead(idx, id) {
     render() {
       const L = [MGS.wuPage].concat(MGS.wuPrice[id]), go = this.armed ? MGS.wuAgain : MGS.wuRead;
       return { title: mtx(MGS.wuAskTitle, { name: sp.name }), body: `<div data-testid="wu-ask">${L.map(x => `<p class="note">${esc(x)}</p>`).join('')}<p class="note warn">${MGS.wuTwiceNote}</p>`
-        + (this.msg ? `<p class="say">${esc(this.msg)}</p>` : '') + `<div class="opts">${optHTML({ act: 'go', label: go, cls: 'crime' })}${optHTML({ act: 'no', label: MGS.wuNo })}</div></div>` };
+        + (this.msg ? `<p class="say">${hl(this.msg)}</p>` : '') + `<div class="opts">${optHTML({ act: 'go', label: go, cls: 'crime' })}${optHTML({ act: 'no', label: MGS.wuNo })}</div></div>` };
     },
     on: {
       go() {

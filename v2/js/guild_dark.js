@@ -71,7 +71,7 @@ function gkPanel(e, ln) {
       dis = dis || left <= 0 || !!why;
       if (left <= 0) note = '今天收夠了'; if (why) note = why;
       const btn = optHTML({ act: 'deal', label: '交貨', extra: L.evil || '', cls: 'crime', dis }) + optHTML({ act: 'back', label: '返回' });
-      return { title: whoHTML(e), cls: 'wide gkp', body: `<p class="say">${esc(this.msg || L.say)}</p><div class="opts gk-ln">${tabs}</div>${main}${gbarHTML(L.track ? null : P.inv[this.pick] || null, btn, note)}` };
+      return { title: whoHTML(e), cls: 'wide gkp', body: `<p class="say">${hl(this.msg || L.say)}</p><div class="opts gk-ln">${tabs}</div>${main}${gbarHTML(L.track ? null : P.inv[this.pick] || null, btn, note)}` };
     },
     dbl() { this.on.deal.call(this); },
     on: {

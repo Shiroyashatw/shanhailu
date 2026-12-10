@@ -444,14 +444,25 @@ function bustURL(look, mood, sc = 2) {
 
 /* ---------- 神情：由當下決定 ---------- */
 // 讀得到的：好感（e.aff）、敵對（isHostile）、記仇（ties.js tyC）、你握著兵器（P.stance）站在兩格內的平民、
-// 時疫病人（evt_plague.js pgPt）、在家養傷（e.hurt）、酒客（職位帶「酒」）
+// 生病（時疫的病人與先兆、藥鋪來看病的：evt_plague.js、guild_heal.js）、在家養傷（e.hurt）或家裡剛死人、酒客（職位帶「酒」）
+const BST_SAD_DAYS = 7;
+// 家人（同一個位子、同姓的接班：fest2.js fjKin）或師徒、副手（SEAT.dep）死了不到七天；墳上的 sid 是 fest2.js 記的
+function bstGrief(e) {
+  const N = S.npc, G = N && N.graves, mine = N && N.seats[e.def]; if (!G || !mine || !mine.p) return false;
+  for (let i = G.length - 1; i >= 0 && day() - G[i].died <= BST_SAD_DAYS; i--) {
+    const g = G[i], s = g.sid; if (!s || !SEAT[s]) continue;
+    if (typeof fjKin === 'function' && fjKin(g) === e.def) return true;
+    if ((mine.since || 0) <= g.died && (SEAT[s].dep === e.def || (SEAT[e.def] && SEAT[e.def].dep === s))) return true;
+  }
+  return false;
+}
 function moodOf(e) {
   if (!e || e.k !== 'npc') return e && e.k === 'mon' ? 'angry' : 'calm';
   const d = DEF[e.def] || {};
   if (isHostile(e) || (e.aff || 0) <= -20 || (typeof tyC === 'function' && tyC(e.def) > 0)) return 'angry';
-  if (typeof pgPt === 'function' && e.yi && pgPt(e)) return 'sick';
+  if ((e.yi && typeof pgPt === 'function' && (pgPt(e) || e.yr === 'vom' || e.yr === 'wall')) || (e.pat && typeof healPatOf === 'function' && healPatOf(e))) return 'sick';
   if (P && P.stance && !d.guard && d.job !== 'soldier' && typeof mdist === 'function' && mdist(e, P) <= 2) return 'fear';
-  if (e.hurt >= day()) return 'sad';
+  if (e.hurt >= day() || (SEAT[e.def] && bstGrief(e))) return 'sad';
   if (/酒客|醉|帶酒/.test(d.role || '')) return 'drunk';
   if ((e.aff || 0) >= 40) return 'smile';
   return 'calm';

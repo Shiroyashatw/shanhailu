@@ -107,7 +107,7 @@ function wcAskPanel(e) {
           .replace('<em>', `<em class="${st[0]}">`).replace('<button ', `<button data-why="${esc(r.why)}" `);   // data-why：差什麼的全文（測試對字；畫面上是紅色的小圖示）
       }).join('');
       const mech = typeof tcOf === 'function' && tcOf(e).length ? optHTML({ act: 'mech', label: '問做法', extra: tcOf(e).map(id => GW[id].t).join('・') }) : '';
-      return { title: whoHTML(e), cls: 'wc-ask', body: `<p class="say">${esc(this.msg || say[0])}</p><div class="opts">${rows}${mech}${optHTML({ act: 'back', label: '回去' })}</div><p class="note wc-desc">${wcDesc(L[this.sel])}</p>` };
+      return { title: whoHTML(e), cls: 'wc-ask', body: `<p class="say">${hl(this.msg || say[0])}</p><div class="opts">${rows}${mech}${optHTML({ act: 'back', label: '回去' })}</div><p class="note wc-desc">${wcDesc(L[this.sel])}</p>` };
     },
     key(c) {
       const n = this.list().length, d = { ArrowUp: -1, KeyW: -1, ArrowDown: 1, KeyS: 1 }[c];

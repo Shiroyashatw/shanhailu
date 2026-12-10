@@ -51,7 +51,7 @@ function gbarHTML(it, btns, note) {
   if (!it) return `<div class="gbar"><div class="gb-i"></div><div class="gb-t">${note || ''}</div><div class="acts">${btns || ''}</div></div>`;
   const I = itemOf(it), sub = it.id === 'gold' ? (it.purse ? '' : it.n + ' 兩') : `${gradeName(gradeOf(it))}・${itemCat(I)}・${I.w || 0} 斤${it.st ? '・' + markTxt(it) : ''}`;
   return `<div class="gbar"><div class="gb-i${qCls(it)}"><img src="${itemIconURL(it.id)}" alt=""></div><div class="gb-t"><b class="${qCls(it)}">${I.n}${it.n > 1 && !it.purse ? ` <small>×${it.n}</small>` : ''}</b><small>${sub}</small>`
-    + `<span>${note || esc(itemFx(it) + afBrief(it))}</span></div><div class="acts">${btns || ''}</div></div>`;
+    + `<span>${note || hl(itemFx(it) + afBrief(it))}</span></div><div class="acts">${btns || ''}</div></div>`;
 }
 // 兩格並排：左右各一個 [標題, 右邊小字, 格子]
 // 「你的行囊」一律排在左邊、對方（店、箱子、別人身上）在右邊：只換畫面上的位置（.mine 的 order），DOM 順序不動

@@ -120,7 +120,7 @@ function lwRegion(d) {
   const p = d.pos || [0, 0]; return p[0] >= TOWN[0] && p[0] <= TOWN[2] && p[1] >= TOWN[1] && p[1] <= TOWN[3] ? 'huiyao' : 'cun';
 }
 // 同一張圖、同一種職業：照代號排好給序號，序號換成「頭×持物×背×身形」的一種組合，兩個人一定有一樣不同（開局就有的人；之後才加進 DEF 的照雜湊）
-const LW_IDS = Object.keys(DEF).sort(), LW_STATIC = new Set(LW_IDS); let LW_GRP = null; const LW_MEM = {};
+const LW_IDS = Object.keys(DEF).sort(); let LW_GRP = null; const LW_MEM = {};
 function lwIdx(d) {
   if (!LW_GRP) { LW_GRP = {}; for (const id of LW_IDS) { const x = DEF[id]; if (!x || !x.look || x.look.spr || x.look.mist || x.look.zz || x.look.fd || x.look.head === 'skull' || LW_SKIP.test(id) || LOOK_SIG[id]) continue; const g = lwRegion(x) + ':' + lwOcc(x), L = LW_MEM[g] || (LW_MEM[g] = []); LW_GRP[id] = { g, i: L.length }; L.push(id); } }
   return LW_GRP[d.id] ? LW_GRP[d.id].i : lwH(d.id) % 997;
@@ -317,8 +317,11 @@ function lwState(f, k, d, occ, fem) {
   if (k & 1) {
     const armored = /^(armor|plate)$/.test(o.body), poor = /^(rag)$/.test(o.body) || /^(beggar|refugee)$/.test(occ);
     if (o.kid || armored || poor || o.body === 'kasaya') o.scarf = 1;
-    else if (lwR(seed, 'win') < .5 && !/^(silk|cloak|furcoat|suoyi|bare)$/.test(o.body)) o.body = 'furcoat';
-    else { if (LW_HAIRHEAD.has(o.head)) { o.head = 'furcap'; o.hat = lwMix(o.cloth && lwHex(o.cloth) ? o.cloth : '#6e4a2e', '#4a3020', .5); } o.scarf = 1; if (o.body === 'bare') o.body = 'short'; }
+    else {   // 八成換皮襖（三成再戴皮帽），其餘皮帽圍巾：一眼看得出冬天大家穿厚了
+      const cap = () => { if (LW_HAIRHEAD.has(o.head)) { o.head = 'furcap'; o.hat = lwMix(o.cloth && lwHex(o.cloth) ? o.cloth : '#6e4a2e', '#4a3020', .5); } };
+      if (lwR(seed, 'win') < .8 && !/^(cloak|furcoat|suoyi)$/.test(o.body)) { o.body = 'furcoat'; if (lwR(seed, 'wcap') < .3) cap(); }
+      else { cap(); o.scarf = 1; if (o.body === 'bare') o.body = 'short'; }
+    }
   }
   if (k & 2) {
     if (LW_WORK.has(occ) && !o.kid) { o.head = 'douli'; delete o.hat; o.body = 'suoyi'; }
@@ -339,7 +342,7 @@ function lwFixed(d, base) {
   if (!c || c.n !== d.n) {
     const sig = LOOK_SIG[d.id] && LW_ORIG[d.id] === base;
     const st = SEAT[d.id] ? lwSeat(d) : null;
-    c = { n: d.n, occ: lwOcc(d), fem: lwFem(d, base, st), st: new Map(), f: sig ? Object.assign({}, base, LOOK_SIG[d.id]) : LW_STATIC.has(d.id) ? lwUnique(d, base, st) : Object.assign({}, base) };   // 開局後才建的人（賽事、難民隊、測試）帶著自己的樣子，不推
+    c = { n: d.n, occ: lwOcc(d), fem: lwFem(d, base, st), st: new Map(), f: sig ? Object.assign({}, base, LOOK_SIG[d.id]) : d.lookAsIs ? Object.assign({}, base) : lwUnique(d, base, st) };   // 開局後才建的人（難民隊、遺屬、貨郎…）也推；只有明確標了 lookAsIs 的（測試臨時建的人）照給的樣子
     delete c.f.yimask;   // 時疫的口罩是 evt_plague.js 隨時改在基本樣子上的，交給狀態層
     m.set(d.id, c);
   }
@@ -384,6 +387,8 @@ function foeLook(mon) {
   else {
     const b = mon.replace(/_e$/, ''), sig = FOE_SIG[mon] || FOE_SIG[b];
     v = sig ? Object.assign({}, src, sig, mon !== b ? { build: 'tall', plume: 1 } : null) : src;   // 精英：高一點、盔上有羽
+    const F = /^tn_(fm|ba|bb)$/.test(mon) && FOE[mon];   // 比武大會的對手（evt_fest.js 每場換一個 FOE_SPR）：照名字推成習武的人
+    if (F && !src.spr) v = lwDerive({ id: 'tn:' + F.name, n: F.name, role: '比武', job: 'soldier', map: typeof TN !== 'undefined' ? TN.rmap : '' }, src, null);
   }
   LW_FOE.set(mon, [src, v]); return v;
 }

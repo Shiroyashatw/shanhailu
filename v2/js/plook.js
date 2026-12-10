@@ -4,7 +4,8 @@
  *   推出這一刻的 look。輸入沒變就回同一個物件（不每格新建）。裝備推出來的不存檔。
  *   頭盔帽笠換 head、胸甲換 body、主手：Q 握緊時在手上（hand），收起來在背上或腰間（back／waist）、盾在背上（正面看在身側）。品級（良品以上）：腰帶、帽、盔纓用品級色。
  * 開局選樣子：只在玩家真的開新局（開場面板 helpPanel(true)，不是測試：ACT_FAST／NO_TUT）時出現；之後才接教學或醒來面板。
- * 銅鏡：老窯客棧大堂北牆（物件 1660），撞上去或 F 開同一個面板，只能改髮式與髮色。 */
+ * 銅鏡：老窯客棧大堂北牆、溪口客店北牆（物件 1660），撞上去或 F 開同一個面板，只能改髮式與髮色。
+ * V2-AA：背上有長兵時盾掛左臂（arm）、良品以上的兵器帶一點品級色（gc）、女身形換了甲衣肩窄一格帽盔下露馬尾（fem）。 */
 
 const PL_GC = { blue: '#5ea4ff', rare: '#b984ff', legend: '#f2b53c' };   // 品級色，同 index.html 的 .q-blue／.q-rare／.q-legend
 const PL_HEAD = { cap: 'cap', hat: 'douli', straw: 'douli', helm: 'helmet' };
@@ -23,9 +24,10 @@ function plookOf(L, E, Q, armed) {
   if (E.head === 'straw' && o.body !== 'plate') o.body = 'suoyi';   // 蓑衣斗笠
   if (gc('chest')) o.sash = gc('chest');
   const I = E.main && ITEMS[E.main], m = I && (PL_MAIN[E.main] || PL_WT[I.wtype]);
-  if (m) { if (armed) o.hand = m[0]; else o[m[1]] = m[2]; }
+  if (m) { if (armed) o.hand = m[0]; else o[m[1]] = m[2]; if (gc('main')) o.gc = gc('main'); }   // 良品以上的兵器：刃或柄上一點品級色（art_char.js CH_GC）
   const F = E.off && ITEMS[E.off];
-  if (F && F.shield) { if (!o.back) o.back = 'shield'; } else if (F && !o.waist) o.waist = 'knife';   // 副刃插在腰上
+  if (F && F.shield) { if (!o.back && !armed) o.back = 'shield'; else o.arm = 'shield'; } else if (F && !o.waist) o.waist = 'knife';   // 背上有長兵、或動武時：盾在左臂；副刃插在腰上
+  if (L && L.sex === 'f' && o.body !== 'dress') o.fem = 1;   // 換了甲衣的女身形：肩窄一格、帽盔下露馬尾（art_char.js）
   if (WU_ST.w) o.hair = WU_HAIR;
   if (WU_ST.hl) o.hl = WU_ST.hl;
   if (WU_ST.hr) o.hr = WU_ST.hr;
@@ -50,6 +52,8 @@ CH_BACK.pl_staff = { bk: (g) => chLine(g, 13, -3, 3, 14, WOOD[2]), bb: (g) => ch
 { const axe = (g) => { chLine(g, 12, 0, 4, 14, WOOD[1]); R(g, OUT, 10, -4, 6, 6); R(g, STEEL[1], 11, -3, 4, 4); R(g, STEEL[2], 14, -3, 1, 4); R(g, STEEL[0], 11, 0, 3, 1); };
   const ham = (g) => { chLine(g, 11, 1, 4, 14, WOOD[1]); R(g, OUT, 9, -3, 6, 5); R(g, STEEL[1], 10, -2, 4, 3); R(g, STEEL[2], 10, -2, 4, 1); R(g, STEEL[0], 10, 0, 4, 1); };
   CH_BACK.pl_axe = { bk: axe, bb: axe }; CH_BACK.pl_hammer = { bk: ham, bb: ham }; }
+{ const st = [13, -3, 1, 1, 12, -2, 1, 1], ax = [14, -3, 1, 2], hm = [13, -2, 1, 1, 13, 0, 1, 1];
+  Object.assign(CH_GC.back, { pl_staff: { f: st, b: st }, pl_axe: { f: ax, b: ax }, pl_hammer: { f: hm, b: hm } }); }
 
 /* ---------- 畫一個完整的小人（主體＋往上多出的）：自畫像、選樣子的預覽 ---------- */
 // 畫在 (x, y)：主體的左上在 (x, y + 6·sc)，往上多出的貼在它正上方
@@ -103,7 +107,7 @@ function plPanel(mirror, then) {
 }
 const plWant = () => !window.ACT_FAST && !window.NO_TUT && S && P && !P.look && S.t === 480 && !S.turn;
 { const hp0 = helpPanel; helpPanel = function (first) { if (first && plWant()) return plPanel(0, () => hp0(first)); return hp0(first); }; }
-// 重開一局（教學開局、死後重來、跳過教學）：選過的樣子跟著
+// 重開一局（教學開局、死後重來、跳過教學）：選過的樣子跟著；說明頁的「重新開始」是真的從頭來（panels.js 清掉 P.look，再問一次）
 { const NG0 = newGame; newGame = function (o) { const L = P && P.look, r = NG0(o); if (L && P && !P.look) P.look = L; return r; }; }
 
 /* ---------- 銅鏡（老窯客棧大堂，北牆下） ---------- */
@@ -111,6 +115,9 @@ Object.assign(O, { MIRROR: 1660 });
 const PL_MIRROR = [101, 14];   // 兩間客房的門中間；(97,14) 會把底下那格夾成一格寬的夾道（tests/town.js）
 ODEF[O.MIRROR] = { n: '銅鏡', b: true, s: false, l: 0, t: '木架上一面磨亮的銅鏡，住店的客人出門前在這裡整整頭髮。', mini: '#c8a050',
   use() { plPanel(1); }, hint() { return { how: '撞上去', act: '照鏡子', t: '', st: '改髮式、髮色', off: false }; } };
+// 溪口村（新手村）的客店也一面：北牆下、木桶左邊；門前、櫃子都不擋，也不夾出一格寬的夾道
+const PL_MIRROR_XK = [51, 43];
+{ const B0 = MAPS.xikou.build; MAPS.xikou.build = function () { const r = B0.apply(this, arguments); OB[K(PL_MIRROR_XK[0], PL_MIRROR_XK[1])] = O.MIRROR; return r; }; }
 // 開局叫 buildWorld、換回灰窯叫 MAPS.wild.build（renlu.js 另包了一層），兩條都放（放兩次無妨）
 { const put = () => { OB[K(PL_MIRROR[0], PL_MIRROR[1])] = O.MIRROR; };
   const B0 = buildWorld; buildWorld = function () { const r = B0.apply(this, arguments); put(); return r; };

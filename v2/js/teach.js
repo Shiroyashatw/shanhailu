@@ -136,7 +136,7 @@ function tcAskPanel(e) {
     render() {
       const g = tcG(), o = tcOf(e).map(id => optHTML({ act: 'q', arg: id, label: TEACH[id].q, extra: g.tch[id] ? '聽過了' : '' })).join('');
       const h = this.sel ? optHTML({ act: 'help', arg: this.sel, label: `看說明：${TEACH[this.sel].help}`, extra: 'H' }) : '';
-      return { title: '請教', cls: 'wide', body: `${whoHTML(e)}<p class="say">${esc(this.line)}</p><div class="opts">${o}${h}${optHTML({ act: 'back', label: '返回' })}</div>` };
+      return { title: '請教', cls: 'wide', body: `${whoHTML(e)}<p class="say">${hl(this.line)}</p><div class="opts">${o}${h}${optHTML({ act: 'back', label: '返回' })}</div>` };
     },
     on: {
       q(id) { const g = tcG(), first = !g.tch[id]; this.sel = id; this.line = first ? tcTeach(e, id, tcWant(id)) : TEACH[id].say; },
@@ -214,7 +214,7 @@ function tcAboutPanel(e) {
       const top = [['place', '附近有什麼地方'], ['item', '哪裡找得到…'], ['news', '最近有什麼事']].map(([a, l]) => optHTML({ act: a, label: l, cls: this.mode === a ? 'on' : '' })).join('');
       const items = this.mode === 'item' ? `<div class="opts">${Object.keys(tcGoods()).slice(0, 18).map(id => optHTML({ act: 'it', arg: id, label: ITEMS[id].n })).join('')}</div>` : '';
       const ans = this.ans.map((x, i) => `<div class="npc-row">${esc(x.t)}${x.go ? ` ${optHTML({ act: 'mark', arg: i, label: '標在地圖上' })}` : ''}</div>`).join('');
-      return { title: '打聽', cls: 'wide tcask', body: `${whoHTML(e)}<p class="say">${esc(this.line)}</p><div class="opts">${top}${optHTML({ act: 'back', label: '返回' })}</div>${items}<div class="list">${ans}</div>` };
+      return { title: '打聽', cls: 'wide tcask', body: `${whoHTML(e)}<p class="say">${hl(this.line)}</p><div class="opts">${top}${optHTML({ act: 'back', label: '返回' })}</div>${items}<div class="list">${ans}</div>` };
     },
     on: {
       place() { this.mode = 'place'; this.show(tcPlaces(e)); },

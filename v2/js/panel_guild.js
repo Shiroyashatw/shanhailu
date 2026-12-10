@@ -48,7 +48,7 @@ function guildPanel(e) {
       }
       const you = rk >= 0 ? `你是${G.n}的${G.ranks[rk]}・聲望 ${Math.floor(g.rep)}・在會 ${day() - g.since} 日・差事 ${g.jobs.length}/${GD_CAP}` : `你還不是${G.n}的人。聲望 ${Math.floor(g.rep)}。`;
       const offers = rk >= 0 ? '' : `<p class="note">入會後才能領差事。今天備的：${guildOffers(f).map(j => esc(j.title)).join('、')}。</p>`;
-      return { title: whoHTML(e), cls: 'wide gdp', body: `<p class="say">${esc(this.msg || `「${G.n}的事，找我。」`)}</p><p class="note">${you}</p>${offers}<div class="opts">${o.join('')}${optHTML({ act: 'back', label: '回去' })}</div><div class="sec">${G.n}的三階${qHTML('差事每天兩張、三天內交；跟委託榜分開算。訂製只收自己做的。行會可以兼任，退會沒有代價。滑過每一階看條件與好處。')}</div>${gdRanksHTML(f)}` };
+      return { title: whoHTML(e), cls: 'wide gdp', body: `<p class="say">${hl(this.msg || `「${G.n}的事，找我。」`)}</p><p class="note">${you}</p>${offers}<div class="opts">${o.join('')}${optHTML({ act: 'back', label: '回去' })}</div><div class="sec">${G.n}的三階${qHTML('差事每天兩張、三天內交；跟委託榜分開算。訂製只收自己做的。行會可以兼任，退會沒有代價。滑過每一階看條件與好處。')}</div>${gdRanksHTML(f)}` };
     },
     on: {
       join() { this.msg = guildJoin(f) || lastLog(); },

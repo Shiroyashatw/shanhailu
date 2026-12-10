@@ -106,7 +106,7 @@ function healPick(e) {
       const g = gridHTML(this.list(), { act: 'pick', arg: (x) => P.inv.indexOf(x), sel: (x) => x === it, mark: bagMark, rows: 4, tip: (x) => `診金 ${healFee(pt.sp.shop, x)} 兩（對症才收）` });
       const btn = optHTML({ act: 'give', label: '給藥（半小時）', dis: !it }) + optHTML({ act: 'back', label: '返回' });
       const note = this.list().length ? (it ? esc(itemFx(it)) : '點一格選藥；雙擊直接餵') : '行囊裡沒有藥。';
-      return { title: whoHTML(e), body: `<p class="say">${esc(healLine(pt, healSt(pt.id)))}</p>${g}${gbarHTML(it, btn, note)}` };
+      return { title: whoHTML(e), body: `<p class="say">${hl(healLine(pt, healSt(pt.id)))}</p>${g}${gbarHTML(it, btn, note)}` };
     },
     dbl() { this.on.give.call(this); },
     on: { pick(i) { this.sel = +i; }, give() { if (this.sel === null) return; const i = this.sel; actRing(HEAL.hours * 60, '下藥', () => healGive(e, i)); }, back() { healHead(e); } } });

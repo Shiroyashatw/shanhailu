@@ -316,5 +316,5 @@ function helpPanel(first) {
       const o = helpOrder(helpPages()), j = o.indexOf(this.pg); this.pg = o[(j + n + o.length) % o.length]; renderPanel(); return true;
     },
     on: Object.assign({}, HELP_ON, { pg(i) { this.pg = +i; }, cat(i) { const P0 = helpPages(); this.pg = helpOrder(P0).find(j => helpCatOf(P0[j][0]) === +i); if (this.pg === undefined) this.pg = 0; },
-      reset() { if (!this.sure) { this.sure = 1; return; } newGame(); save(); closePanel(); UI.refresh(); UI.log(); helpPanel(true); } }) });
+      reset() { if (!this.sure) { this.sure = 1; return; } newGame(); delete P.look; save(); closePanel(); UI.refresh(); UI.log(); helpPanel(true); } }) });
 }

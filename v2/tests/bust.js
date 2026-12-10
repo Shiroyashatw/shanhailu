@@ -46,7 +46,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     }
     ok(/^data:image\/png/.test(bustURL(base, 'smile')) && /^data:image\/png/.test(faceURL(PLOOK)), 'bustURL／faceURL 不是圖');
     // 5. lookDesc
-    const D = (lk, role, extra) => { DEF.__bt = Object.assign({ id: '__bt', n: role, role, look: lk }, extra || {}); return lookDesc({ k: 'npc', def: '__bt' }); };
+    const D = (lk, role, extra) => { DEF.__bt = Object.assign({ id: '__bt', n: role, role, look: lk, lookAsIs: 1 }, extra || {}); return lookDesc({ k: 'npc', def: '__bt' }); };   // lookAsIs：照給的樣子，不推（look_who.js）
     out.desc = [
       D({ head: 'douli', hair: '#d8d2c8', skin: 1, body: 'short', cloth: '#7a8a5a', back: 'basket', wrinkle: 1 }, '路人'),
       D({ head: 'band', hair: '#2a2018', skin: 2, body: 'leather', cloth: '#6a4a32', scar: 1 }, '鏢師'),

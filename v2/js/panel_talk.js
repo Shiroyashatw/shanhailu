@@ -4,6 +4,9 @@
 // 這三個面板自己的樣式（照工項約定 index.html 只加 script，樣式跟著本檔走）
 document.head.insertAdjacentHTML('beforeend', `<style>
 .who img { width: 64px; height: 64px; }
+.g2:has(.g2who) { align-items: end; }   /* 交易：商家那一欄抬頭有半身像，兩邊格子底對齊 */
+.g2 h3 .g2who { display: flex; align-items: center; gap: 10px; }
+.g2who img { width: 64px; height: 64px; image-rendering: pixelated; background: #0f1a20; box-shadow: 0 0 0 1px var(--line); }
 .panel h2 .who { font: 14px/1.5 var(--f-ui); }
 .who .rl .hearts { margin-left: 10px; }
 .opt em.shut { color: var(--danger); }
@@ -156,13 +159,14 @@ function tradePanel(e) {
       let btn = '', note = this.msg ? `<span class="bad">${esc(this.msg)}</span>` : '';
       if (it) {
         const buying = this.sel[0] === 'b', p = buying ? buyPrice(e, it.id, it.q) : sellPrice(e, it), w = buying ? '買' : '賣', ok = buying ? P.gold >= p : p > 0;
-        if (!buying && !p && !note) note = `<span class="bad">${rejectWord(sh, it)}</span>　${esc(itemFx(it))}`;
+        if (!buying && !p && !note) note = `<span class="bad">${rejectWord(sh, it)}</span>　${hl(itemFx(it))}`;
         btn = [['1', w + ' 1'], ['5', w + ' 5'], ['all', '全' + w]].map(([n, t]) => optHTML({ act: 'deal', arg: n, label: t, extra: n === '1' && p ? p + ' 兩' : '', dis: !ok })).join('');
       } else if (!note) note = '點一格選取；雙擊或 Shift＋點直接買賣一個';
       const lt = loadTier(), foot = `<div class="gfoot"><span>銀兩 <b${bump}>${P.gold}</b></span><span class="load"><span>負重</span>${bar(carryNow() / carryCap(), LOAD_C[lt])}<span class="n">${carryNow()}／${carryCap()} 斤</span></span></div>`;
       const shelf = !SHOPS[sh].dark;   // 暗買主沒有貨架，只收（black.js）
-      return { title: `${esc(SHOPS[sh].n)}<small>${esc(d.n)}</small>`, cls: shelf ? 'g2w' : 'wide',
-        body: `${top}${g2HTML(shelf && ['店的貨', `店家銀兩 <b${bump}>${shopCash(sh)}</b>`, L], ['你的行囊', shelf ? '' : `對方銀兩 <b${bump}>${shopCash(sh)}</b>`, R])}${gbarHTML(it, btn, note)}${foot}` };
+      const face = `<img src="${portraitURL(e)}" alt="">`;   // 商家的半身像：有貨架放在右欄（店的貨）抬頭，暗買主沒貨架放在面板抬頭
+      return { title: shelf ? `${esc(SHOPS[sh].n)}<small>${esc(d.n)}</small>` : `<div class="who">${face}<div class="nm">${esc(SHOPS[sh].n)}<small>${esc(d.n)}</small></div></div>`, cls: shelf ? 'g2w' : 'wide',
+        body: `${top}${g2HTML(shelf && [`<span class="g2who">${face}店的貨</span>`, `店家銀兩 <b${bump}>${shopCash(sh)}</b>`, L], ['你的行囊', shelf ? '' : `對方銀兩 <b${bump}>${shopCash(sh)}</b>`, R])}${gbarHTML(it, btn, note)}${foot}` };
     },
     enter() { if (this.sel) this.on.deal.call(this, '1'); },
     dbl() { this.on.deal.call(this, '1'); },
@@ -202,7 +206,7 @@ function giftPanel(e) {
         br: (x) => (kn(x) ? likeHeart(know[x.id]) : null), cls: (x) => (kn(x) ? ' lk' : ''), tip: (x) => (kn(x) ? `對方${likeWord(know[x.id])}` : '送過一次才知道對方喜不喜歡') });
       const btn = optHTML({ act: 'give', label: ani ? '餵牠' : '送出', dis: !it }) + optHTML({ act: 'back', label: '返回' });
       const note = it ? (kn(it) ? `對方${likeWord(know[it.id])}` : '') : this.list().length ? '點一格選取；雙擊直接送' : ani ? '你身上沒有吃的。' : '你沒有可以送的東西。';
-      return { title: whoHTML(e), body: `${g}${gbarHTML(it, btn, note && it ? `${esc(itemFx(it))}　<span class="lkw">${note}</span>` : note)}` };
+      return { title: whoHTML(e), body: `${g}${gbarHTML(it, btn, note && it ? `${hl(itemFx(it))}　<span class="lkw">${note}</span>` : note)}` };
     },
     dbl() { this.on.give.call(this); },
     key(c) { if (c === 'Enter' || c === 'NumpadEnter') { this.dbl(); renderPanel(); return true; } const keys = this.list().map(x => P.inv.indexOf(x)), n = gridStep(c, keys.length, keys.indexOf(this.sel)); if (n === null) return false; this.sel = n < 0 ? null : keys[n]; renderPanel(); gridScroll(); return true; },

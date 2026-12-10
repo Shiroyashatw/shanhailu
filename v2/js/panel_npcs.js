@@ -34,7 +34,7 @@ function rumorPanel(e) {
     render() {
       const hate = !!townHere() && favorTier() === 'hate', free = rumorFree(), c = rumorCost();
       const o = optHTML({ act: 'hear', label: '請一輪酒，打聽傳聞', extra: hate ? '不跟你說閒話' : free ? '今天第一則：老闆請' : c + ' 兩', dis: hate || (!free && P.gold < c) });
-      return { title: '打聽傳聞', cls: 'wide', body: `${whoHTML(e)}<p class="say">${esc(this.line)}</p><div class="opts">${o}${optHTML({ act: 'back', label: '返回' })}</div><div class="npc-h">聽過的傳聞</div><div class="list">${rumorListHTML()}</div>` };
+      return { title: '打聽傳聞', cls: 'wide', body: `${whoHTML(e)}<p class="say">${hl(this.line)}</p><div class="opts">${o}${optHTML({ act: 'back', label: '返回' })}</div><div class="npc-h">聽過的傳聞</div><div class="list">${rumorListHTML()}</div>` };
     },
     on: { hear() { hearRumor(e); this.line = lastLog(); }, back() { interactPanel(e, '……'); } } });
 }

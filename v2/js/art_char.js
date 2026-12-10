@@ -67,7 +67,7 @@ const CH_BODIES = {
 // 舊身體的腰在哪一列（畫 sash 用）
 const CH_OLDW = { tunic: 13, dress: 12, apron: 13, robe: 12, armor: 13, kid: 0, bones: 0 };
 
-const CH_NEWF = ['beardStyle', 'brow', 'eye', 'scar', 'mole', 'wrinkle', 'paint', 'earring', 'hairpin', 'flower', 'build', 'sash', 'waist', 'hand', 'back', 'wet', 'snowy', 'dirty', 'blood', 'pale'];
+const CH_NEWF = ['arm', 'fem', 'gc', 'beardStyle', 'brow', 'eye', 'scar', 'mole', 'wrinkle', 'paint', 'earring', 'hairpin', 'flower', 'build', 'sash', 'waist', 'hand', 'back', 'wet', 'snowy', 'dirty', 'blood', 'pale'];
 function chIsNew(look) {
   if (CH_HEADS[look.head] || CH_BODIES[look.body]) return true;
   for (const k of CH_NEWF) if (look[k]) return true;
@@ -141,6 +141,18 @@ const CH_BACK = {
 
 function chSpearBack(g) { chLine(g, 13, -2, 2, 15, WOOD[2]); R(g, OUT, 12, -6, 4, 5); R(g, STEEL[2], 13, -5, 1, 1); R(g, STEEL[1], 13, -4, 2, 1); R(g, STEEL[2], 14, -6, 1, 1); R(g, STEEL[1], 14, -5, 1, 2); R(g, '#c8302a', 12, -2, 2, 2); }
 
+// 兵器的品級色（look.gc，玩家的良品以上：plook.js）：刃或柄上一點，不整把換色。[x, y, w, h]…；背上的分正面 f、背面 b
+const CH_GC = {
+  hand: { sword: [12, 11, 3, 1], saber: [12, 11, 3, 1], spear: [12, -2, 3, 2], axe: [13, 9, 1, 2], bow: [14, 8, 1, 2], hammer: [13, 9, 1, 2], staff: [13, 0, 1, 2] },
+  back: { sword: { f: [1, 5, 3, 1], b: [3, 5, 2, 1] }, spear: { f: [12, -2, 2, 2], b: [12, -2, 2, 2] }, bow: { f: [12, 1, 2, 1], b: [10, 9, 3, 1] } },
+  waist: { knife: [4, 12, 1, 1] }
+};
+function chAcc(g, r, col) { if (r && col) for (let i = 0; i < r.length; i += 4) R(g, col, r[i], r[i + 1], r[i + 2], r[i + 3]); }
+// 掛在手臂上的（look.arm）：背上已經有長兵、或動武時盾在左臂（左邊 x 0–4），正背面都看得到
+const CH_ARM = {
+  shield: (g) => { R(g, OUT, 0, 9, 5, 7); R(g, OUT, -1, 10, 7, 5); R(g, '#8a5c34', 0, 10, 5, 5); R(g, '#8a5c34', 1, 9, 3, 7); R(g, '#a87446', 1, 10, 3, 1); R(g, '#6a4424', 1, 14, 3, 1); R(g, STEEL[1], 2, 11, 1, 3); R(g, STEEL[2], 2, 12, 1, 1); }
+};
+
 /* ---------- 腰上：畫在左邊腰側（x 1–4） ---------- */
 const CH_WAIST = {
   gourd: (g, y) => { R(g, OUT, 2, y - 2, 3, 3); R(g, OUT, 1, y, 5, 5); R(g, '#d8a040', 3, y - 1, 1, 1); R(g, '#d8a040', 2, y + 1, 3, 3); R(g, '#a87028', 2, y + 3, 3, 1); R(g, '#c2402e', 2, y, 3, 1); },
@@ -164,16 +176,16 @@ function chDraw(look, back) {
   const pal = Object.assign({}, CH_FIX, { o: OUT, e: OUT, h: hair, H: shade(hair, .78), s: skin, S: shade(skin, .8), D: shade(skin, .6), c: cloth, C: shade(cloth, .76), p: look.pants || '#4a4458', w: trim, W: shade(trim, .76), y: hatc, Y: shade(hatc, .78), a: sash, A: shade(sash, .76), q: kasaya, Q: shade(kasaya, .76) });
   if (CH_BODIES[look.body] === CH_BODIES.kasaya) { pal.w = pal.q; }
   const kid = !!look.kid, hy = kid ? 3 : 0;
-  const build = kid ? '' : look.build || '';
+  const build = kid ? '' : look.build || (look.fem ? 'thin' : '');   // fem：女身形換了甲（plook.js），肩照瘦的窄一格
   const hdx = build === 'stoop' ? 1 : 0, hdy = hy + (build === 'stoop' ? 1 : build === 'tall' ? -1 : 0);
   const bx = build === 'stout' ? 1 : build === 'thin' ? -1 : 0;   // 右手往外（stout）或往內（thin）多少
   const hand = !kid && look.hand && CH_HAND[look.hand], bk = look.back && CH_BACK[look.back], ky = kid ? 3 : 0, kx = kid ? -2 : 0;
   const at = (dx, dy, f) => { g.save(); g.translate(dx, dy); f(); g.restore(); };
 
   // 1. 背後的東西（正面）、拿著的東西（背面：被身體擋住）
-  if (bk && !back && bk.bk) at(0, ky, () => bk.bk(g));
+  if (bk && !back && bk.bk) at(0, ky, () => { bk.bk(g); chAcc(g, (CH_GC.back[look.back] || {}).f, look.gc); });
   if (bk && bk.all && !kid) bk.all(g);
-  if (hand && back) at(bx, 0, () => hand(g, skin));
+  if (hand && back) at(bx, 0, () => { hand(g, skin); chAcc(g, CH_GC.hand[look.hand], look.gc); });
   // 2. 身體
   const bd = CH_BODIES[look.body], obody = !bd;
   let rows = kid ? BODIES.kid : bd ? (back && bd.b) || bd.f : BODIES[look.body] || BODIES.tunic;
@@ -188,7 +200,7 @@ function chDraw(look, back) {
   // 腰帶、腰上的東西、衣上的血、肩上的雪
   const wy = kid ? 0 : bd ? bd.w : CH_OLDW[look.body] || 0;
   if (look.sash && wy && !(bd && /a/.test(bd.f.join('')))) chTint(g, Y0, wy, pal.a);
-  if (look.waist && CH_WAIST[look.waist] && wy) at(-bx, 0, () => CH_WAIST[look.waist](g, 12));
+  if (look.waist && CH_WAIST[look.waist] && wy) at(-bx, 0, () => { CH_WAIST[look.waist](g, 12); chAcc(g, CH_GC.waist[look.waist], look.gc); });
   if (look.blood) { R(g, '#7a1c22', 9 + bx, 11, 2, 2); R(g, '#5a1218', 10 + bx, 12, 1, 2); R(g, '#7a1c22', 8 + bx, 12, 1, 1); }
   if (look.dirty) { R(g, '#6a625a', 5, 13, 2, 1); R(g, '#6a625a', 9, 11, 1, 1); }
   // 3. 頭
@@ -197,6 +209,7 @@ function chDraw(look, back) {
     PX(g, head.rows, pal, 0, -head.top);
     if (!kid && head.ov) PX(g, head.ov, pal, 0, 9);
     if (!hd && HEAD_OVER[look.head] && !kid) PX(g, HEAD_OVER[look.head], pal, 0, 9);
+    if (look.fem && !kid && /^(helmet|cap|douli|hat)$/.test(look.head)) { if (back) PX(g, CH_HEADS.pony.bov, pal, 0, 9); else { R(g, OUT, 0, 6, 3, 7); R(g, pal.h, 1, 7, 1, 5); R(g, pal.H, 1, 10, 1, 2); } }   // 帽盔底下露一束馬尾（正面垂在左肩）
     const r2 = head.rows[head.top + 2];
     if (r2 && r2[5] === 'h') { R(g, shade(hair, 1.25), 5, 2, 4, 1); R(g, shade(hair, 1.25), 4, 3, 2, 1); }
     if (back) { if (head.bc === 'h') { R(g, pal.H, 4, 7, 8, 1); R(g, pal.H, 7, 5, 1, 2); } }
@@ -215,8 +228,9 @@ function chDraw(look, back) {
   if (look.snowy) { for (const [x, y] of [[4, 9], [5, 9], [10, 9], [11, 9], [3, 10]]) R(g, '#f4f6fa', x, y, 1, 1); at(hdx, hdy, () => { R(g, '#f4f6fa', 6, 1 - (head.top ? head.top : 0), 3, 1); }); }
   // 5. 前面的東西
   if (bk && !back && bk.fw) at(0, ky, () => bk.fw(g));
-  if (hand && !back) at(bx + kx, ky, () => hand(g, skin));
-  if (bk && back && bk.bb) at(0, ky, () => bk.bb(g));
+  if (hand && !back) at(bx + kx, ky, () => { hand(g, skin); chAcc(g, CH_GC.hand[look.hand], look.gc); });
+  if (bk && back && bk.bb) at(0, ky, () => { bk.bb(g); chAcc(g, (CH_GC.back[look.back] || {}).b, look.gc); });
+  if (look.arm && CH_ARM[look.arm] && !kid) at(-bx, 0, () => CH_ARM[look.arm](g));
   // 切成主體與上面多出的
   g.setTransform(1, 0, 0, 1, 0, 0);
   const [c, cg] = mkc(16, 16); cg.drawImage(cv, 0, -Y0);
