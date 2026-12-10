@@ -11,7 +11,7 @@ const assert = require('assert');
   await p.waitForTimeout(500);
   await p.evaluate(() => { closePanel(); save = () => {}; newGame(); refreshHUD(); });
 
-  // 0. 版面（V2-SH）：狀態與技能欄一組在下方中間、左上角沒有卡；氣條一直在；條在技能欄上方、量表夾著技能欄；不壓訊息列與動作鈕；委託在右欄
+  // 0. 版面（V2-SH）：狀態與技能列一組在下方中間、左上角沒有卡；氣條一直在；條在技能列上方、量表夾著技能列；不壓訊息列與動作鈕；委託在右欄
   const lay = await p.evaluate(() => {
     const R = (el) => el.getBoundingClientRect(), hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
     const st = R($('status')), sk = R($('skills')), hp = R($('b-hp')), qi = R($('b-qi')), sat = R($('b-sat')), fat = R($('b-fat')), log = R($('log')), bar = R($('bar'));

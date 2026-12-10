@@ -37,10 +37,10 @@ const path = require('path');
     P.qi = 10; idleTurn(); ok(P.qi >= 12 && P.qi < 12.1, '待機應 +2 ' + P.qi);
     P.qi = 0; sleepUntilMorning(); ok(P.qi === maxQi(), '睡床應回滿 ' + P.qi);
 
-    // 2. 研讀：崩岩擊殘卷學會、上技能欄；殘頁門檻不夠學不會、頁還在
+    // 2. 研讀：崩岩擊殘卷學會、上技能列；殘頁門檻不夠學不會、頁還在
     addItem('scroll_beng', 1); useItem(P.inv.findIndex(i => i.id === 'scroll_beng'));
     ok(hasSkill('beng') && !countItem('scroll_beng') && onBar('sk:beng'), '研讀崩岩擊殘卷沒學會');
-    ok(barSlots().some(s => s.k === 'skill' && s.id === 'beng') && barSlots().some(s => s.k === 'spell' && s.id === 'zhuhuo'), '技能欄沒排入崩岩擊、祝火');
+    ok(barSlots().some(s => s.k === 'skill' && s.id === 'beng') && barSlots().some(s => s.k === 'spell' && s.id === 'zhuhuo'), '技能列沒排入崩岩擊、祝火');
     SHL_DATA.ITEMS.page_t = { spell: 'zhixue' }; ITEMS.page_t = { n: '止血祝殘頁', t: 'scroll', v: 1, w: 0, ic: 'scroll' };
     addItem('page_t', 1); useItem(P.inv.findIndex(i => i.id === 'page_t'));
     ok(!knows('zhixue') && countItem('page_t') === 1, '祝法 0 不該讀懂止血祝殘頁');

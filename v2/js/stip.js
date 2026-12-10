@@ -36,7 +36,7 @@ const TIPS = {
     return { t: `飽食 ${Math.round(P.sat)}/100・${g.name}`, what: '肚子裡還有多少東西。醒著會一直往下掉，睡著掉得慢。',
       now: `${stageFxText(g.fx)}。醒著每小時 −${tNum(r)}${sickFx().foodMult > 1 ? '（病著消耗變快）' : ''}。`,
       left: nx ? `照現在的消耗，${tDur((P.sat - (g.from || 0)) / r * 60)}後變「${nx.name}」。` : '已經斷糧，每小時掉生命。',
-      fix: '吃東西：行囊裡選食物按「吃」，或放上技能欄。飽食 30 以上才會回血。' };
+      fix: '吃東西：行囊裡選食物按「吃」，或放上技能列。飽食 30 以上才會回血。' };
   },
   fat() {
     const L = stageList('fat'), g = stageOf('fat', P.fat), i = L.indexOf(g), r = fatPerH(), nx = L[i + 1];
@@ -47,7 +47,7 @@ const TIPS = {
   },
   qi() {
     if (!qiOn()) return { t: '氣・還沒有', what: '還沒學術法，沒有氣。氣是放祝與咒要用的。', now: '現在用不到。', left: '', fix: '學會第一個祝或咒，氣條就會亮起來。祝有人教（窯幫的老礦工、懸壺社的白朮大夫、啞伯）。' };
-    return { t: `氣 ${Math.floor(P.qi)}/${maxQi()}`, what: '放祝與咒要用的氣。上限看素質與術的熟練。', now: '術的耗氣寫在技能欄的說明上。',
+    return { t: `氣 ${Math.floor(P.qi)}/${maxQi()}`, what: '放祝與咒要用的氣。上限看素質與術的熟練。', now: '術的耗氣寫在技能列的說明上。',
       left: '', fix: '在角色面板的「術」頁打坐回氣；睡覺也會回。' };
   },
   stage(k) { return k === 'food' ? TIPS.sat() : k === 'fat' ? TIPS.fat() : TIPS.cold(); },

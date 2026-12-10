@@ -33,9 +33,9 @@ const SHOT = process.env.SHOT || '/tmp/v2v/'; fs.mkdirSync(SHOT, { recursive: tr
     ok(craftMake(c), '定魄符畫不出來 ' + lastLog());
     out.fu = { n: countItem('fu_dingpo'), gold: g0 - P.gold, mins: S.t - t0, left: Object.keys(mats).map(k => countItem(k)).join(','), learned: P.learned.includes('r_dingpo'), zhifu: P.prof.zhifu.xp + P.prof.zhifu.lv };
     ok(out.fu.n === 2 && out.fu.gold === 2 && out.fu.mins === 30 && out.fu.left === '0,0,0,0' && out.fu.learned && out.fu.zhifu > 0, '畫定魄符的結果不對 ' + JSON.stringify(out.fu));
-    // 畫出來的符能進技能欄、在戰鬥裡用
+    // 畫出來的符能進技能列、在戰鬥裡用
     arena(); addItem('fu_dingpo', 1); P.bar = ['fu_dingpo']; const w1 = foe('wolf', 1, 0); w1.bar = 30;
-    const i1 = barSlots().findIndex(s => s.id === 'fu_dingpo'); ok(i1 >= 0, '定魄符放不進技能欄');
+    const i1 = barSlots().findIndex(s => s.id === 'fu_dingpo'); ok(i1 >= 0, '定魄符放不進技能列');
     ok(useSlot(i1) === 'done' && countItem('fu_dingpo') === 0 && lastLog().includes('失去平衡'), '畫的定魄符在戰鬥裡用不了 ' + lastLog());
 
     // 2. 器具條件：沒有符筆匣不能在野外畫；有就能；符筆匣在行囊裡「畫符」開面板；不會的符譜不悟出也要對上才行
@@ -103,7 +103,7 @@ const SHOT = process.env.SHOT || '/tmp/v2v/'; fs.mkdirSync(SHOT, { recursive: tr
     reset(); const L = LAIRS[0]; P.x = L.tr[0]; P.y = L.tr[1] + 1; addItem('trap', 1); trackPrompt(L.tr[0], L.tr[1]);
     ok(hmEl.textContent.includes('先在獸跡旁下捕獸夾'), '獸跡選單沒有下夾子'); headClose();
 
-    // 7. 撒敵：斷腸散（毒 5 息）、軟筋散（失衡 2 手）；照方子煉得出來；技能欄能用
+    // 7. 撒敵：斷腸散（毒 5 息）、軟筋散（失衡 2 手）；照方子煉得出來；技能列能用
     reset(); const apo = find(O.TABLE, BIDX.hy_apoth); P.x = apo[0]; P.y = apo[1] + 1;
     addItem('vine_du', 4); addItem('salt', 1); c = craftNew('yao', 'hy_apoth'); craftFill(c, 'r_dc'); out.dc = craftPlan(c).why.join('；') + '|' + craftPlan(c).out;
     // 熟練 0 時成功率 97.5%：失手（煉成藥渣）就補料再煉，最多五爐（之前一爐定生死，約 40 次有 1 次失敗）

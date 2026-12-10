@@ -224,7 +224,7 @@ const onBar = (id) => (P.bar || []).includes(id);
 function barToggle(id) {
   const b = P.bar || (P.bar = []);
   if (onBar(id)) { b.splice(b.indexOf(id), 1); return true; }
-  if (b.length >= BAR_N) { log('技能欄滿了，先取下一樣。', 'bad'); return false; }
+  if (b.length >= BAR_N) { log('技能列滿了，先取下一樣。', 'bad'); return false; }
   b.push(id); return true;
 }
 // 這一格現在能不能用：回 '' 或理由

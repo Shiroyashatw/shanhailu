@@ -215,6 +215,7 @@ i.pb b { display: block; height: 100%; background: var(--accent); }
 .doll .por { grid-area: por; width: 96px; height: 96px; image-rendering: pixelated; background: #0f1a20; box-shadow: 0 0 0 1px var(--line); }
 .slot { width: 40px; height: 40px; padding: 0; display: grid; place-items: center; background: #0f1a20; border: 1px solid var(--line); color: #3f5965; font: 700 17px var(--f-story); }
 .slot img { width: 32px; height: 32px; image-rendering: pixelated; }
+.slot img.ghost { opacity: .8; }
 .slot:hover { border-color: var(--accent); }
 .inv-me .stats { grid-template-columns: 1fr 1fr; }
 .load { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); }
@@ -303,6 +304,16 @@ button.gc:hover { border-color: var(--accent); background: #16252d; }
 .keys kbd { justify-self: start; font: 700 12px var(--f-ui); padding: 1px 7px; background: #0f1a20; border: 1px solid var(--line); border-bottom-width: 2px; white-space: nowrap; }
 .keys b { font: 700 13px/1.6 var(--f-story); color: var(--accent); white-space: nowrap; }
 .help .keys span { line-height: 1.5; }
+/* 說明頁的按鍵分組（panels.js helpKeys）：兩欄小卡，鍵帽＋一句話；鍵帽那欄照每張卡最寬的鍵對齊；列多的卡（.two）排成左右兩半 */
+.kgs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.kg { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: center; align-content: start; padding: 6px 12px 8px; background: rgba(15, 26, 32, .6); border: 1px solid var(--line); font-size: 13.5px; line-height: 1.35; }
+.kg.two { grid-template-columns: auto 1fr auto 1fr; }
+.kg h4 { grid-column: 1 / -1; margin: 0 0 2px; font: 700 13px var(--f-ui); color: var(--accent); letter-spacing: .15em; }
+.kr { display: contents; }
+.kks { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; max-width: 150px; min-height: 22px; }
+.kks kbd { min-width: 21px; height: 21px; padding: 0 5px; display: inline-grid; place-items: center; font: 700 12px var(--f-ui); color: var(--paper); background: #1c2a32; border: 1px solid #4a6774; border-bottom: 3px solid #0b1216; border-radius: 4px; white-space: nowrap; }
+.kks i { font: 12px var(--f-ui); font-style: normal; color: var(--muted); }
+.kks b { font: 700 13px var(--f-story); color: var(--accent); white-space: nowrap; }
 .hlead { margin: -4px 0 0; padding: 4px 10px; font: 700 14px/1.5 var(--f-story); color: var(--accent); background: #0f1a20; border-left: 3px solid var(--accent); }
 .lead { margin: 0; font: 16px/1.7 var(--f-story); }
 .title-art { font: 700 34px/1.1 var(--f-story); letter-spacing: .12em; color: var(--accent); text-shadow: 3px 3px 0 #070b0e; }
@@ -357,7 +368,7 @@ button.gc:hover { border-color: var(--accent); background: #16252d; }
     </div>
     <span class="sh-m" title="善惡"><small>善惡</small><b id="s-karma">常人</b></span>
     <div class="bar sm" id="b-sat" data-tip="sat"><span><img data-ic="ui_food" alt="飽食"></span><i><b></b></i><span class="n"></span></div>
-    <nav id="skills" aria-label="技能欄"></nav>
+    <nav id="skills" aria-label="技能列"></nav>
     <div class="bar sm" id="b-fat" data-tip="fat"><span><img data-ic="ui_fat" alt="疲累"></span><i><b></b></i><span class="n"></span></div>
   </section>
   <div id="log" aria-live="polite" title="點一下展開或收起訊息紀錄"></div>

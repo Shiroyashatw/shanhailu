@@ -6,6 +6,18 @@ const LOAD_C = ['var(--good)', 'var(--paper)', '#f2d45c', 'var(--danger)'];   //
 const INV_TABS = [['all', '全部'], ['gear', '兵甲'], ['food', '吃食'], ['med', '藥'], ['mat', '材料'], ['misc', '雜物']];
 const invTab = (I) => I.slot ? 'gear' : I.t === 'food' ? 'food' : I.t === 'potion' || I.t === 'drug' ? 'med' : I.t === 'material' ? 'mat' : 'misc';
 const DOLL = ['head', 'amulet', 'ring1', 'main', 'chest', 'off', 'gloves', 'belt', 'ring2', 'boots'];
+// 空裝備格的淡色剪影（V2-YE）：拿那一格代表的物品圖，深色的描邊留成暗藍、其餘塗成兩階淡灰藍，看得出輪廓又不像真的有東西
+const GHOST_IT = { head: 'helm', amulet: 'amulet', ring1: 'ring', ring2: 'ring', main: 'saber', chest: 'leather', off: 'ironshield', gloves: 'gloves', belt: 'belt', boots: 'boots' };
+const GHOSTURL = new Map();
+function slotGhostURL(s) {
+  if (!GHOSTURL.has(s)) {
+    const src = itemIcon16(GHOST_IT[s]), n = src.width, [c, g] = mkc(n, n); g.drawImage(src, 0, 0);
+    const im = g.getImageData(0, 0, n, n), d = im.data;
+    for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 128) { d[i + 3] = 0; continue; } const l = d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11, t = l < 60 ? [36, 52, 60] : l < 150 ? [74, 96, 106] : [100, 124, 134]; d[i] = t[0]; d[i + 1] = t[1]; d[i + 2] = t[2]; d[i + 3] = 255; }
+    g.putImageData(im, 0, 0); const [c2, g2] = mkc(48, 48); g2.imageSmoothingEnabled = false; g2.drawImage(c, 0, 0, 48, 48); GHOSTURL.set(s, c2.toDataURL());
+  }
+  return GHOSTURL.get(s);
+}
 const invKey = (it) => it.id + '|' + (it.st || 0) + (it.q ? '|' + gradeOf(it) : '') + (it.lk ? '|k' + it.lk : '') + (it.af ? '|' + JSON.stringify(it.af) : '') + (it.u ? '|u' + P.inv.indexOf(it) : '');   // 選中的那一疊（記號、品級、落款、詞綴不同各是一疊；未鑑定的一件一格）
 // 裝備格記品級、落款、詞綴（char.js ivKey）；完全一樣的幾件「已裝備」標在排前面的
 const eqOn = (i) => { const it = P.inv[i], k = ivKey(it); if (it.u) return false; let before = 0; for (let j = 0; j < i; j++) if (P.inv[j].id === it.id && !P.inv[j].u && ivKey(P.inv[j]) === k) before += P.inv[j].n; return before < eqCount(it.id, it); };
@@ -23,7 +35,7 @@ function itemActs(it) {
   const lt = typeof lightLabel === 'function' && lightLabel(it.id); if (lt) a.push(['use', lt]);   // 提燈、火把（dun.js）
   if (I.t !== 'food' && SICK_RAW[it.id]) a.push(['use', '生吃']);   // sick.js
   if (I.verb) a.push(['use', I.verb]); else if (I.t === 'food') a.push(['use', '吃']); else if (I.t === 'potion' || I.t === 'drug') a.push(['use', '服用']); else if (I.fu) a.push(['use', '使用']);
-  if (barable(it.id)) a.push(['bar', onBar(it.id) ? '從技能欄取下' : '放上技能欄']);   // combat.js
+  if (barable(it.id)) a.push(['bar', onBar(it.id) ? '從技能列取下' : '放上技能列']);   // combat.js
   if (I.t !== 'quest') a.push(['drop', '丟下']);
   return a;
 }
@@ -35,7 +47,7 @@ function invPanel() {
     selIdx() { return P.inv.findIndex(it => invKey(it) === this.sel); },
     render() {
       const D = SHL_DATA, [lo, hi] = weaponDmg(), lt = loadTier();
-      const doll = DOLL.map(s => { const id = P.eq[s], it = id && slotIt(s); return `<button class="slot${it ? qCls(it) : ''}" type="button" style="grid-area:${s}" data-act="unslot" data-arg="${s}" title="${D.SLOT_NAMES[s]}${id ? '：' + itemName(it) + (it.af ? '\n' + it.af.map(afText).join('\n') : '') + (uniqOf(it) ? '\n' + SHL_DATA.UNIQUES[uniqOf(it)] : '') : ''}">${id ? `<img src="${itemIconURL(id)}" alt="${itemName(it)}">` : D.SLOT_GLYPH[s]}</button>`; }).join('');   // 裝備格的外框照品級
+      const doll = DOLL.map(s => { const id = P.eq[s], it = id && slotIt(s); return `<button class="slot${it ? qCls(it) : ''}" type="button" style="grid-area:${s}" data-act="unslot" data-arg="${s}" title="${D.SLOT_NAMES[s]}${id ? '：' + itemName(it) + (it.af ? '\n' + it.af.map(afText).join('\n') : '') + (uniqOf(it) ? '\n' + SHL_DATA.UNIQUES[uniqOf(it)] : '') : ''}">${id ? `<img src="${itemIconURL(id)}" alt="${itemName(it)}">` : `<img class="ghost" src="${slotGhostURL(s)}" alt="${D.SLOT_NAMES[s]}">`}</button>`; }).join('');   // 裝備格的外框照品級
       const have = new Set(P.inv.map(it => invTab(ITEMS[it.id])));
       const tabs = INV_TABS.map(([k, n]) => `<button class="tab${k === this.tab ? ' on' : ''}${k !== 'all' && !have.has(k) ? ' dim' : ''}" type="button" data-act="tab" data-arg="${k}">${n}</button>`).join('');
       const si = this.selIdx(), list = this.rows().map(i => P.inv[i]);

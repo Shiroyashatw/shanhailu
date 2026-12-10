@@ -122,3 +122,13 @@ Object.assign(ICONS, {
 const FM_SEEDC = { ye_cai: '#7cc25a', herb_zx: '#d04a3a', mint: '#8ad890', leaf_qx: '#7ec8c0', ginger: '#d8b070', yam: '#8a6a48', mafei: '#e8a0c0', shuang_ling: '#c8dcea',
   corn: '#f0cc48', millet: '#e8b048', soybean: '#c8b060', pumpkin: '#f08a2a', radish: '#f4f0f0', cabbage: '#c8e8a0', chili: '#e03a2a' };
 for (const id in FM_SEEDC) ICONS['fm_seed_' + id] = [['...rr...', '..obbo..', '.obbbbo.', '.obccbo.', '.obccbo.', '.obbbbo.', '.obbbbo.', '..oooo..'], { b: '#d8c49a', r: '#8a6a40', c: FM_SEEDC[id] }];
+// 種子包在店裡一排長得像藥瓶（V2-YE）：包身染一點作物的顏色、正面印上長出來的那樣東西（跟書封印圖樣同一招，skill_book.js）
+{ const I0 = itemIcon16, FMC = new Map(); itemIcon16 = function (id) {
+  const ic = ITEMS[id] && ITEMS[id].ic, k = ic && ic.startsWith('fm_seed_') && ic.slice(8); if (!k || !ITEMS[k]) return I0(id);
+  if (!FMC.has(id)) {
+    const [c, g] = mkc(16, 16); g.imageSmoothingEnabled = false; g.drawImage(I0(id), 0, 0, 16, 16);
+    g.globalCompositeOperation = 'source-atop'; g.globalAlpha = .28; g.fillStyle = FM_SEEDC[k]; g.fillRect(0, 4, 16, 12); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    g.drawImage(itemIcon(k), 4, 6, 8, 8); FMC.set(id, c);
+  }
+  return FMC.get(id);
+}; }

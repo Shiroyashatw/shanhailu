@@ -92,7 +92,7 @@ const SHOT = '/tmp/v2hc';
   await ev(() => panelEl.querySelector('.gw-it[data-arg="roam_dun"]').click());
   ok(await ev(() => !PANEL && S.guide.tgt && S.guide.tgt.n === '亂葬古窯'), '消息頁點一條沒標目的地');
 
-  await ev(() => { helpPanel(); gdHelpTo('戰鬥與技能欄'); }); await p.waitForTimeout(100); await p.screenshot({ path: `${SHOT}/help.png` });
+  await ev(() => { helpPanel(); gdHelpTo('戰鬥與技能列'); }); await p.waitForTimeout(100); await p.screenshot({ path: `${SHOT}/help.png` });
   await ev(() => gdHelpTo('引導')); await p.waitForTimeout(100); await p.screenshot({ path: `${SHOT}/help_opt.png` }); await ev(() => closePanel());
   // 7. 三檔：只留頁＝眼下不出、沒人上門、傳聞不帶路；引導頁在「開始」
   r = await ev(() => { helpPanel(); gdHelpTo('引導'); const cat = panelEl.querySelector('.hcat.on').textContent; panelEl.querySelector('[data-act="gopt"][data-arg="2"]').click();

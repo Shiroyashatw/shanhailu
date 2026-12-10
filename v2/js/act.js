@@ -54,6 +54,9 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .bub::after { content: ''; position: absolute; left: var(--tx, 50%); bottom: -7px; margin-left: -7px; border: 7px solid transparent; border-bottom: 0; border-top-color: rgba(12, 19, 24, .94); }
 .bub.dn::after { bottom: auto; top: -7px; border: 7px solid transparent; border-top: 0; border-bottom-color: rgba(12, 19, 24, .94); }
 .bub.npc { color: var(--npc); }
+.bub.edge { max-width: 240px; padding: 2px 10px 3px; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: 5px; box-shadow: 0 0 0 1px #6a8794, 1px 2px 0 rgba(0, 0, 0, .35); }
+.bub.edge::before { content: attr(data-arr) ' '; color: var(--accent); font-weight: 700; }
+.bub.edge::after { display: none; }
 .bub.chat { max-width: 220px; font-size: 14px; color: #e6dcc4; background: rgba(12, 19, 24, .86); animation: bubIn .18s ease-out; }
 .bub.chat::after { border-top-color: rgba(12, 19, 24, .86); } .bub.chat.dn::after { border-top-color: transparent; border-bottom-color: rgba(12, 19, 24, .86); }
 @keyframes bubIn { from { opacity: 0; } }
@@ -188,7 +191,7 @@ function say(at, text, o) {
   o = o || {}; if (!text) return; if (!o.chat) SAY_N++;
   for (const s of SAYS.slice()) if (s.at === at || (s.at.length && at.length && s.at[0] === at[0] && s.at[1] === at[1]) || (s.chat && !o.chat)) sayDrop(s);
   const el = document.createElement('div'); el.className = 'bub' + (o.chat ? ' chat' : at.k ? ' npc' : ''); el.textContent = text; onmap.appendChild(el);
-  SAYS.push({ at, el, info: o.info, chat: o.chat, px: P.x, py: P.y, until: performance.now() + (o.ms || 2600 + text.length * (o.info ? 140 : 80)) });
+  SAYS.push({ at, el, text, info: o.info, chat: o.chat, px: P.x, py: P.y, until: performance.now() + (o.ms || 2600 + text.length * (o.info ? 140 : 80)) });
 }
 function sayDrop(s) { s.el.remove(); SAYS.splice(SAYS.indexOf(s), 1); }
 
@@ -285,6 +288,25 @@ function actPre(now) {
   EYES = S && !S.over && eyesOn() ? witnesses() : null;
   if (HEAD && (HEAD.px !== P.x || HEAD.py !== P.y || PANEL || S.over || S.arrest || (HEAD.e && !validEnt(HEAD.e)))) headClose();
 }
+// 畫面上的介面框（V2-YE）：泡泡要讓開的矩形（相對 #app 的 CSS px：x, y, 寬, 高）
+const UI_BOX = ['clock', 'gnow', 'qhud', 'tutbox', 'facban', 'log', 'status', 'hintbar', 'bar', 'dpad'];
+function uiRects() {
+  const a = app.getBoundingClientRect(), out = [];
+  for (const id of UI_BOX) { const el = document.getElementById(id); if (!el || el.hidden || !el.offsetHeight) continue; const r = el.getBoundingClientRect(); if (r.width && r.height) out.push([r.left - a.left, r.top - a.top, r.width, r.height]); }
+  return out;
+}
+// 矩形 [x, y, w, h] 撞到任一個障礙：往上下左右四個方向推到剛好離開，挑在畫面裡、又不撞別的、挪得最少的那個；都會撞就挑撞得最少的。hOnly：先試左右（輪盤的泡泡不往下壓到鈕）
+function dodge(x, y, w, h, obs, W, H, hOnly) {
+  const M = 4, hits = (x, y) => obs.filter(r => x < r[0] + r[2] + M && r[0] - M < x + w && y < r[1] + r[3] + M && r[1] - M < y + h);
+  for (let n = 0; n < 6; n++) {
+    const hs = hits(x, y); if (!hs.length) break; const r = hs[0];
+    const cs = [[r[0] - w - M, y], [r[0] + r[2] + M, y], [x, r[1] - h - M], [x, r[1] + r[3] + M]].filter(([cx, cy]) => cx >= 8 && cx + w <= W - 8 && cy >= 8 && cy + h <= H - 8);
+    if (!cs.length) break;
+    const cost = ([cx, cy]) => hits(cx, cy).length * 1e5 + Math.abs(cx - x) + Math.abs(cy - y) * (hOnly ? 3 : 1);
+    [x, y] = cs.sort((a, b) => cost(a) - cost(b))[0];
+  }
+  return [x, y];
+}
 const placeAt = (at, now) => { if (at.length) return scrOf(at[0], at[1]); const p = rpos(at, now); return scrOf(p[0], p[1]); };
 function actPost(now) {
   const W = app.clientWidth, H = app.clientHeight, fit = (v, w, max) => clamp(v, 8, max - w - 8);
@@ -295,18 +317,29 @@ function actPost(now) {
       hmEl.style.transform = `translate(${Math.round(fit(right ? sx + ts + 6 : sx - w - 6, w, W))}px,${Math.round(fit(sy + ts / 2 - h / 2, h, H))}px)`;
     } else ringPlace(at, now, W, H);
   }
-  const placed = SAY_RECTS = [];   // 相鄰兩人的泡泡會疊在一起：撞到先放的就往上墊高（render.js 的飄字也拿這份去避開）
+  const placed = SAY_RECTS = [], ui = SAYS.length ? uiRects() : [];   // 相鄰兩人的泡泡會疊在一起：撞到先放的就往上墊高（render.js 的飄字也拿這份去避開）
   for (const s of SAYS.slice()) {
     if (now > s.until || (s.info && (s.px !== P.x || s.py !== P.y)) || (s.at.k && s.at.dead) || (HEAD && HEAD.e === s.at)) { sayDrop(s); continue; }   // 正在跟他說話：他的話在輪盤的泡泡裡
-    const [sx, sy, ts] = placeAt(s.at, now), w = s.el.offsetWidth, h = s.el.offsetHeight, hit = (x, y) => placed.find(r => x < r[0] + r[2] && r[0] < x + w && y < r[1] + r[3] && r[1] < y + h);
-    let x = Math.round(fit(sx + ts / 2 - w / 2, w, W)), y = sy - ts * .35 - h - 6; if (y < 8) y = sy + ts + 6;
-    const r0 = hit(x, y);   // 撞到先放的：先往說話的人那一側挪開（看得出是誰說的），挪不開才往上墊高
-    if (r0) { const nx = Math.round(sx + ts / 2 >= r0[0] + r0[2] / 2 ? r0[0] + r0[2] + 4 : r0[0] - w - 4); if (nx >= 8 && nx + w <= W - 8 && !hit(nx, y)) x = nx; }
-    for (const r of placed) if (x < r[0] + r[2] && r[0] < x + w && y < r[1] + r[3] && r[1] < y + h) y = r[1] - h - 2;
+    const [sx, sy, ts] = placeAt(s.at, now), mx = sx + ts / 2, my = sy + ts / 2, off = mx < 0 || mx > W || my < 0 || my > H;
+    if (off && s.chat) { sayDrop(s); continue; }   // 路人閒聊走出畫面就收
+    if (s.el.classList.contains('edge') !== off) {   // 說話的人在畫面外：縮成貼邊的一小條「→ 名字：話」，回到畫面再展開
+      s.el.classList.toggle('edge', off); s.el.textContent = off ? (s.at.k && DEF[s.at.def] ? eName(s.at) + '：' : '') + s.text : s.text;
+    }
+    if (off) s.el.dataset.arr = '↖↑↗←・→↙↓↘'[(my < 0 ? 0 : my > H ? 6 : 3) + (mx < 0 ? 0 : mx > W ? 2 : 1)];
+    const w = s.el.offsetWidth, h = s.el.offsetHeight, hit = (x, y) => placed.find(r => x < r[0] + r[2] && r[0] < x + w && y < r[1] + r[3] && r[1] < y + h);
+    let x, y;
+    if (off) { x = clamp(mx - w / 2, 8, W - w - 8); y = clamp(my - h / 2, 8, H - h - 8); }
+    else {
+      x = Math.round(fit(sx + ts / 2 - w / 2, w, W)); y = sy - ts * .35 - h - 6; if (y < 8) y = sy + ts + 6;
+      const r0 = hit(x, y);   // 撞到先放的：先往說話的人那一側挪開（看得出是誰說的），挪不開才往上墊高
+      if (r0) { const nx = Math.round(sx + ts / 2 >= r0[0] + r0[2] / 2 ? r0[0] + r0[2] + 4 : r0[0] - w - 4); if (nx >= 8 && nx + w <= W - 8 && !hit(nx, y)) x = nx; }
+      for (const r of placed) if (x < r[0] + r[2] && r[0] < x + w && y < r[1] + r[3] && r[1] < y + h) y = r[1] - h - 2;
+    }
+    [x, y] = dodge(x, y, w, h, ui.concat(placed), W, H);   // 不壓介面框、不疊別的泡泡（V2-YE）
     if (s.chat) { const [px, py, pt] = placeAt(P, now); if (x < px + pt && px < x + w && y < py + pt && py < y + h) { sayDrop(s); continue; } }   // 路人的話不蓋住玩家
     placed.push([x, y, w, h]);
     s.el.classList.toggle('dn', y > sy); s.el.style.setProperty('--tx', Math.round(clamp(sx + ts / 2 - x, 12, w - 12)) + 'px');   // 小尾巴指向說話的人
-    s.el.style.transform = `translate(${x}px,${Math.round(y)}px)`;
+    s.el.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`;
   }
   if (ACT) {   // 跑條：人物頭上的圓圈（放不下就放腳下）；在演動作時頭頂留給舉起的工具：放腳下（對象在腳下就放身旁）
     const pp = rpos(P, now), t = clamp((now - ACT.t0) / ACT.dur, 0, 1), r = Math.max(9, zoom * 4.2), ta = ACT.ta;
@@ -329,7 +362,7 @@ function ringPlace(e, now, W, H) {
   if (pry < 0 && Math.abs(prx) < bw / 2 + ts / 2) bot = Math.min(bot, pry - ts / 2 - 6);
   let by = bot - bh, dn = false;
   if (sy + ts / 2 + by < 8) { by = L.y0 + L.h + 6; dn = true; }
-  const bx = -Math.round(bw / 2), gx0 = Math.min(L.x0, bx), gx1 = Math.max(L.x0 + L.w, bx + bw), gy0 = Math.min(L.y0, by), gy1 = Math.max(L.y0 + L.h, by + bh);
+  let bx = -Math.round(bw / 2); const gx0 = Math.min(L.x0, bx), gx1 = Math.max(L.x0 + L.w, bx + bw), gy0 = Math.min(L.y0, by), gy1 = Math.max(L.y0 + L.h, by + bh);
   let cx = sx + ts / 2, cy = sy + ts / 2;
   cx = clamp(cx, 8 - gx0, W - 8 - gx1);
   let lim = H - 8; const a = app.getBoundingClientRect();
@@ -337,6 +370,7 @@ function ringPlace(e, now, W, H) {
   cy = Math.max(8 - gy0, Math.min(cy, lim - gy1));
   hmEl.style.width = L.w + 'px'; hmEl.style.height = L.h + 'px';
   hmEl.style.transform = `translate(${Math.round(cx + L.x0)}px,${Math.round(cy + L.y0)}px)`;
+  { const [ax, ay] = dodge(cx + bx, cy + by, bw, bh, uiRects(), W, H, true); bx = Math.round(ax - cx); by = ay - cy; }   // 泡泡本身不壓小地圖、眼下、教學框（V2-YE）
   bub.classList.toggle('dn', dn); bub.style.left = (bx - L.x0) + 'px'; bub.style.top = Math.round(by - L.y0) + 'px';
   const hx = sx + ts / 2 - cx, gap = dn ? by - (sy + ts - cy) : (sy - cy) - (by + bh);
   bub.style.setProperty('--tx', Math.round(clamp(hx - bx, 12, bw - 12)) + 'px'); bub.style.setProperty('--tl', Math.round(clamp(gap - 2, 7, 44)) + 'px');

@@ -52,9 +52,9 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     ok(out.heal[0] === 30 && out.heal[1] === Math.round(30 * 1.25), '良品金創藥水的效果不對 ' + out.heal);
     reset(); addItem('bread', 1, 0, 'rare'); P.sat = 0; useItem(0); out.bread = Math.round(P.sat);
     ok(out.bread === Math.round(ITEMS.bread.sat * 1.5), '稀有乾餅飽食沒 ×1.5 ' + out.bread);
-    // 技能欄指向乾淨的、品級低的那一疊
+    // 技能列指向乾淨的、品級低的那一疊
     reset(); addItem('pot_hp', 1, 0, 'blue'); addItem('pot_hp', 1); addItem('pot_hp', 1, 1);
-    ok(P.inv[invPick('pot_hp')].q === undefined && !P.inv[invPick('pot_hp')].st, '技能欄沒先用乾淨的凡品');
+    ok(P.inv[invPick('pot_hp')].q === undefined && !P.inv[invPick('pot_hp')].st, '技能列沒先用乾淨的凡品');
 
     // 5. 製作：良品材料點數 ×1.5，成品比較容易出良品；做出來的照機率擲品級
     reset(); addItem('herb_zx', 2); S.t = 41 * 1440 + 600;

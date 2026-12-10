@@ -1,4 +1,4 @@
-// V2-K 地圖上的戰鬥與技能欄。用法：node v2/tests/combat.js [截圖資料夾]
+// V2-K 地圖上的戰鬥與技能列。用法：node v2/tests/combat.js [截圖資料夾]
 const { chromium } = require('playwright');
 const path = require('path');
 (async () => {
@@ -47,7 +47,7 @@ const path = require('path');
     P.bar = []; P.prof.dao.lv = 30; for (const id of ['t_slash', 't_execute']) { delete P.sk[id]; learnSk(id, 'self'); }
     P.fat = 10; const w = foe('wolf', 1, 0); w.hp = w.mhp = 9999;
     const sl = barSlots(); out.slots = sl.map(s => s.id);
-    ok(sl.length === 2 && sl[0].id === 't_slash' && sl[1].id === 't_execute', '技能欄放上的不對 ' + out.slots);
+    ok(sl.length === 2 && sl[0].id === 't_slash' && sl[1].id === 't_execute', '技能列放上的不對 ' + out.slots);
     const ex = sl.findIndex(s => s.id === 't_execute');
     ok(useSlot(ex) === 'done' && P.cds.t_execute === 4 && Math.round(P.fat) === 16, '奪命用完冷卻或疲累不對 ' + JSON.stringify(P.cds) + ' ' + P.fat);
     ok(useSlot(ex) === '' && P.cds.t_execute === 4, '冷卻中還能用');
@@ -88,15 +88,15 @@ const path = require('path');
     clear(); unequip('off'); addItem('bow', 1); P.attr.shen = 11; equip('bow');
     const far = foe('wolf', 5, 0), farHp = far.hp; ok(foesInReach().includes(far), '6 格內的敵人射不到'); for (let i = 0; i < 6 && far.hp === farHp; i++) shootNearest(); ok(far.hp < farHp, '射了沒中');
     far.dead = 1; const out7 = foe('wolf', 7, 0); ok(!foesInReach().includes(out7), '7 格外還射得到');
-    // 5. 技能欄存讀檔
+    // 5. 技能列存讀檔
     clear(); unequip('main'); takeItems('pot_hp', 9); addItem('pot_hp', 2); addItem('bread', 1); P.bar = [];   // 開局帶 2 瓶，先拿掉
-    ok(barToggle('pot_hp') && barToggle('bread') && barToggle('fu_hushen'), '放不上技能欄');
+    ok(barToggle('pot_hp') && barToggle('bread') && barToggle('fu_hushen'), '放不上技能列');
     ok(barToggle('bread') && !onBar('bread'), '取不下');
     renderSkillBar(); out.barDom = $('skills').querySelectorAll('.sk:not(.empty)').length;
-    save(); newGame(); ok(!(P.bar || []).length, '新局技能欄沒清');
-    ok(loadState(localStorage.getItem(SAVE_KEY)) && P.bar.join() === 'pot_hp,fu_hushen', '讀檔後技能欄不對 ' + P.bar);
+    save(); newGame(); ok(!(P.bar || []).length, '新局技能列沒清');
+    ok(loadState(localStorage.getItem(SAVE_KEY)) && P.bar.join() === 'pot_hp,fu_hushen', '讀檔後技能列不對 ' + P.bar);
     renderSkillBar(); const cells = $('skills').querySelectorAll('.sk');
-    out.cells = cells.length; ok(cells.length === 10 && /2/.test(cells[barSlots().findIndex(s => s.id === 'pot_hp')].textContent), '技能欄格數或數量不對');
+    out.cells = cells.length; ok(cells.length === 10 && /2/.test(cells[barSlots().findIndex(s => s.id === 'pot_hp')].textContent), '技能列格數或數量不對');
     // 數字鍵用藥
     P.hp = 30; const pi = barSlots().findIndex(s => s.id === 'pot_hp');
     dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit' + (pi + 1) })); ok(P.hp > 30 && countItem('pot_hp') === 1, '按數字鍵沒用藥');
