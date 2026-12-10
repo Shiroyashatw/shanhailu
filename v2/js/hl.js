@@ -1,16 +1,14 @@
 'use strict';
-/* V2-ZF 文字上色（SPEC-V2-LOOK 第 9 節）：訊息與對話裡的名詞照五類上色，掃一眼就抓得到「誰、在哪、什麼東西」。
+/* V2-ZF 文字上色（SPEC-V2-LOOK 第 9 節）：訊息與對話裡只把「誰、在哪」上色（人、地兩色），東西提亮、良品以上照品級色。
+ * 一開始五類都上色，製作人說五顏六色看得吃力（2026-12-10）：勢力、日子、危險、〈本事〉、數量都不上色了；整行已經有顏色的訊息（好事、壞事、罪行、系統）也不再疊名詞色。
  * hl(text, lineCls)     純文字 → HTML：先跳脫，再把認得的詞包成 <span class="hl-…">；textContent 跟原字串一樣（明確標記除外，見下）。
  * hlHTML(html, lineCls) 已經是 HTML 的字串：只對標籤之間的文字上色，不動既有標籤。
  * hlStrip(text)         剝掉明確標記，給沒接 hl 的地方用。
- * lineCls：整行的顏色（good／bad／crime／npc／sys）；名詞色跟整行色太近的那一類改加底線（HL_NEAR）。
- * 本事只認〈…〉：本事的名字多半是常用語（「好說話」「多收一份」），不單獨認。
- * 類：p 人、d 地、i 物（照品級加 q-blue 等）、f 勢力與日子、x 危險；s 本事〈…〉（金色）、n 數量銀兩時間（只加粗）。
+ * lineCls：整行的顏色。只有沒顏色的行和鎮民說的話（npc）上名詞色，其他照原樣。
+ * 類：p 人、d 地、i 物（照品級加 q-blue 等）會包 span；f 勢力與日子、x 危險、〈本事〉只認不上色（留在詞表裡是為了最長優先，免得裡面的字被拆去認成別的詞）。
  * 明確標記：{人:詞} {地:詞} {物:詞} {勢:詞} {危:詞} {本:詞}；{=:詞} 是「這個詞不要上色」。只認這七個字開頭，其他大括號照原樣。
  * 詞表：第一次用到時收（頁面還在載入就先不上色）；讀檔、新局（S 換了）、玩家改名、有新的人接班（S.npc.next 變了）就重收。 */
 const HL_CAT = { 人: 'p', 地: 'd', 物: 'i', 勢: 'f', 危: 'x', 本: 's', '=': '' };
-// 整行色跟這一類太近：那一類加底線（好事綠↔地的青綠、壞事紅↔危險、罪行紫↔勢力、鎮民藍↔凡品、系統金↔人與本事）
-const HL_NEAR = { good: 'd', bad: 'x', crime: 'f', npc: 'i', sys: 'ps', mile: 'ps' };
 // 排除表：本身是常用詞、或在句子裡常是別的意思的名字（寧可漏，不要錯）
 const HL_NO = new Set(['銀兩', '村裡', '地底', '荒原', '北口', '後巷', '關前', '河谷', '石橋', '北岸', '深沼', '骨丘', '淺水帶', '北林', '乾田', '窯口', '窯底',
   '藥攤', '魚攤', '雜貨棚', '湯藥', '烤物', '燻物', '淨水', '封貨', '一桶水', '水草', '冰塊', '丸', '傷人', '妨礙', '拒檢', '持贓', '傷官', '逃稅', '原會', '山會', '天下會',
@@ -72,15 +70,12 @@ function hlTable() {
   return HLT.t;
 }
 const hlEsc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-// 先認的：明確標記、〈本事〉、季節日期、數量銀兩時間
-const HL_RE = /\{([人地物勢危本=]):([^{}]+)\}|(〈[^〈〉\n]{1,12}〉)|([春夏秋冬]季?第\s?\d+(?:[–-]\d+)?\s?日)|(\d+(?:\.\d+)?\s?(?:兩|小時|個時辰|刻鐘|分鐘)|×\s?\d+|\d{1,2}:\d{2}(?:[–-]\d{1,2}:\d{2})?)/g;
+// 先認的：明確標記、〈本事〉（照原樣過，裡面的字不拿去認）
+const HL_RE = /\{([人地物勢危本=]):([^{}]+)\}|(〈[^〈〉\n]{1,12}〉)/g;
 const HL_GRADE = { 凡品: 'white', 良品: 'blue', 稀有: 'rare', 傳奇: 'legend' };
 // 一段文字上色。raw：s 是純文字（輸出時跳脫）；否則 s 已經跳脫過。seen：同一句裡已經上過色的詞（重複的只上第一次）
-function hlRun(s, raw, near, T, seen) {
-  const E = raw ? hlEsc : (x) => x, span = (c, w, q) => {
-    const u = near.includes(c) || (q === 'legend' && near.includes('p')) || (q === 'rare' && near === 'f');
-    return `<span class="hl-${c}${q && q !== 'white' ? ' q-' + q : ''}${u ? ' hl-u' : ''}">${E(w)}</span>`;
-  };
+function hlRun(s, raw, T, seen) {
+  const E = raw ? hlEsc : (x) => x, span = (c, w, q) => c === 'p' || c === 'd' || c === 'i' ? `<span class="hl-${c}${q && q !== 'white' ? ' q-' + q : ''}">${E(w)}</span>` : E(w);
   let out = '', last = 0, m; HL_RE.lastIndex = 0;
   const words = (t) => {   // 詞表：每個位置找最長的詞
     let o = '', i = 0, j0 = 0;
@@ -99,25 +94,24 @@ function hlRun(s, raw, near, T, seen) {
   while ((m = HL_RE.exec(s))) {
     out += words(s.slice(last, m.index)); last = HL_RE.lastIndex;
     if (m[1]) { const c = HL_CAT[m[1]]; out += c ? span(c, m[2], c === 'i' ? 'white' : '') : E(m[2]); }
-    else if (m[3]) out += `<span class="hl-s${near.includes('s') ? ' hl-u' : ''}">${E(m[3])}</span>`;
-    else if (m[4]) out += span('f', m[4]);
-    else out += `<b class="hl-n">${E(m[5])}</b>`;
+    else out += E(m[3]);
   }
   return out + words(s.slice(last));
 }
+const hlQuiet = (c) => !!c && c !== 'npc';   // 整行已經有顏色：不疊名詞色
 function hl(text, lineCls) {
   if (text === undefined || text === null) return '';
-  text = String(text); const T = hlTable(); if (!T) return hlEsc(hlStrip(text));
-  const key = (lineCls || '') + '\u0001' + text, c = HLC.get(key); if (c !== undefined) return c;
-  const r = hlRun(text, true, HL_NEAR[lineCls] || '', T, new Set());
+  text = String(text); const T = hlQuiet(lineCls) ? null : hlTable(); if (!T) return hlEsc(hlStrip(text));
+  const key = text, c = HLC.get(key); if (c !== undefined) return c;
+  const r = hlRun(text, true, T, new Set());
   if (HLC.size > 4000) HLC.clear(); HLC.set(key, r); return r;
 }
 function hlHTML(html, lineCls) {
   if (html === undefined || html === null) return '';
-  html = String(html); const T = hlTable(); if (!T) return hlStrip(html);
-  const key = '\u0002' + (lineCls || '') + '\u0001' + html, c = HLC.get(key); if (c !== undefined) return c;
-  const near = HL_NEAR[lineCls] || '', seen = new Set();
-  const r = html.split(/(<[^>]*>)/).map((p, i) => i % 2 ? p : hlRun(p, false, near, T, seen)).join('');
+  html = String(html); const T = hlQuiet(lineCls) ? null : hlTable(); if (!T) return hlStrip(html);
+  const key = '\u0002' + html, c = HLC.get(key); if (c !== undefined) return c;
+  const seen = new Set();
+  const r = html.split(/(<[^>]*>)/).map((p, i) => i % 2 ? p : hlRun(p, false, T, seen)).join('');
   if (HLC.size > 4000) HLC.clear(); HLC.set(key, r); return r;
 }
 const hlStrip = (t) => String(t).replace(/\{[人地物勢危本=]:([^{}]+)\}/g, '$1');

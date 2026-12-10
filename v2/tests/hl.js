@@ -33,18 +33,19 @@ const assert = require('assert');
     // 五類
     const five = { p: ['周秤頭', '白朮', '柳三娘', '錢四海'], d: ['灰窯鎮', '渡陰關', '青霧藥林', '天星分號'], i: ['止血草', '生肉', '獵刀', '金創藥水'],
       f: ['破曉軍團', '懸壺社', '魚會', '拜裂教', '夏第 25 日'], x: ['灰髯狼', '時疫', '獸潮', '風寒', '偷竊'] };
-    for (const k in five) for (const w of five[k]) { const c = cat('那邊是' + w + '。'); ok(JSON.stringify(c) === JSON.stringify([k + ':' + w]), `${w} 沒認成 ${k}：${JSON.stringify(c)}`); }
+    // 只有人、地、物包 span；勢力與日子、危險認得但不上色（製作人說五顏六色看得吃力）
+    for (const k in five) for (const w of five[k]) { const c = cat('那邊是' + w + '。'); ok(JSON.stringify(c) === JSON.stringify('pdi'.includes(k) ? [k + ':' + w] : []), `${w}（${k}）上色不對：${JSON.stringify(c)}`); }
     // 物照品級：句子裡寫明的品級、材料本身的品級
     ok(hl('你拿到長刀（稀有）。').includes('hl-i q-rare'), '寫明稀有的沒照品級 ' + hl('你拿到長刀（稀有）。'));
     { const id = Object.keys(ITEMS).find(k => ITEMS[k].n === '鬼面蕈'); ok(baseGrade(id) === 'blue' && /hl-i q-blue/.test(hl('採到鬼面蕈。')), '材料本身是良品（鬼面蕈）的沒上良品色 ' + hl('採到鬼面蕈。')); }
     // 本事、數量
-    ok(spans(hl('你學會了〈奪命〉，花了 30 兩。')).some(([c, w]) => c === 'hl-s' && w === '〈奪命〉'), '〈本事〉沒上金色');
-    ok(/<b class="hl-n">30 兩<\/b>/.test(hl('你學會了〈奪命〉，花了 30 兩。')), '銀兩沒加粗');
+    ok(hl('你學會了〈奪命〉，花了 30 兩。') === '你學會了〈奪命〉，花了 30 兩。', '〈本事〉、銀兩不該上色 ' + hl('你學會了〈奪命〉，花了 30 兩。'));
+    ok(cat('學會了〈灰窯鎮〉。').length === 0, '〈…〉裡的字被拿去認');
     // 同一句裡重複的詞只上第一次
     ok(cat('肥鯉、肥鯉、肥鯉').length === 1, '重複的詞每次都上色');
-    // 整行色：太近的那一類加底線
-    ok(/hl-x hl-u/.test(hl('你染上了風寒。', 'bad')) && !/hl-u/.test(hl('你染上了風寒。')), '壞事行裡的危險詞沒加底線');
-    ok(/hl-p hl-u/.test(hl('周秤頭來了。', 'sys')), '系統行裡的人名沒加底線');
+    // 整行已經有顏色的不疊名詞色；鎮民說的話照上
+    for (const c of ['good', 'bad', 'crime', 'sys', 'mile']) ok(hl('周秤頭在灰窯鎮買了止血草。', c) === '周秤頭在灰窯鎮買了止血草。', c + ' 行還在疊名詞色');
+    ok(spans(hl('周秤頭在灰窯鎮買了止血草。', 'npc')).length === 3, '鎮民說的話沒上色');
     // 人名換了詞表跟著換
     P.name = '聞人雪舟'; ok(cat('聞人雪舟到了。').includes('p:聞人雪舟'), '玩家改名後沒認得新名字');
     const sd = SEAT_DEFS.find(d => d.n.length >= 2), old = sd.n;
