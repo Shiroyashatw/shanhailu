@@ -5,7 +5,7 @@
  * 職位的代號＝NPCS 的 id（e.def）：店、行會師承、教祝、鎮衙這些掛在職位上的東西換人後照常；名字、長相、性情、台詞、背包跟著人。
  * 換人的做法：DEF 裡那一筆就地換成現任的人（seatApply）。存檔 S.npc：
  *   seats[id] = { p 現任（{ pid, n, sex, look, temper, lines, born }；開局那一位只有 born）或 null, last 上一任, pv 上一任的名字, since 上任日, until 補人日, act 代理的副手 id }
- * shortcut: 傳聞沒有舊版的真假、查證、最多記 3 則；教祝的台詞（panel_magic.js ZHU_SAY）與行會好處的說明還寫死啞伯、白朮的名字，換人後照舊——要做時改成讀 DEF[id].n
+ * shortcut: 傳聞沒有舊版的真假、查證、最多記 3 則；教祝的台詞（skill_teach.js WC_SAY）與行會好處的說明還寫死啞伯、白朮的名字，換人後照舊——要做時改成讀 DEF[id].n
  *   graves[] ={ id, n, seat, born, died, cause, x, y, dug 盜墓：0＝沒被挖過, goods 陪葬的檔次 }；chron[] 世間誌；heard[] 聽過的傳聞；fx[] 傳聞放到地圖上的東西 */
 const NPCD = SHL_DATA.NPC, NPC_STR = SHL_DATA.NPC_STR, RM = SHL_DATA.RUMOR, YEAR = SHL_DATA.TIME.YEAR_DAYS;
 // 有職位的人：灰窯鎮的鎮民（NPCS）；V2-DA 渡陰關六個有名字的位子由 duyin.js seatAdd 加進來（d.map 是他在哪張圖、town 哪個鎮）

@@ -103,7 +103,6 @@ function talkOpts(e, sub, atk) {
       if (d.road === 'trader') add('toll', '要買路錢', escortOf(e) && guardUp(escortOf(e)) ? '護衛在旁・會動手' : `劫道・成功率 ${Math.round(threatP() * 100)}%`, 'crime');
       if (d.inn) { add('rumor', '打聽傳聞', '請一輪酒'); add('room', '住一晚', lodgeCost(INN.rest) + ' 兩'); add('soup', '喝碗熱湯', `${INN.soup} 兩・飽食 +${SHL_DATA.TIME.SOUP.food}`); }
       if (d.priest) { add('fu', '請符', '符・畫符的料'); add('heal', '治療傷勢', '40 兩'); add('donate', '奉獻', '100 兩・善行'); }
-      if (ZHU_TEACH[e.def]) add('zhu', '學祝', ZHU_TEACH[e.def].map(id => SP[id].name).join('・'));   // magic.js
       if (GUILD_OF[e.def]) add('guild', '行會', GUILD[GUILD_OF[e.def]].n + (guildRank(GUILD_OF[e.def]) >= 0 ? '・' + guildRankName(GUILD_OF[e.def], guildRank(GUILD_OF[e.def])) : ''));   // guild.js
       if (d.merc && !e.follow) add('hire', '僱用三天', '200 兩');
       if (d.merc && e.follow) add('dismiss', '解除合約');
@@ -134,7 +133,7 @@ function interactPanel(e, line) {
       soup() { innSoup(e); this.line = lastLog(); }, diag() { sickDiag(e); this.line = lastLog(); },
       heal() { priestHeal(e); this.line = lastLog(); }, donate() { donate(e); this.line = lastLog(); },
       hire() { hireMerc(e); this.line = lastLog(); }, alms() { alms(e); this.line = lastLog(); }, song() { song(e); this.line = lastLog(); },
-      gift() { giftPanel(e); }, wash() { washPanel(e); }, toll() { this.line = roadToll(e); }, fu() { fuShopPanel(e); }, zhu() { zhuTeachPanel(e); }, guild() { guildPanel(e); }, law() { lawPanel(e); }, steal() { stealPanel(e); },
+      gift() { giftPanel(e); }, wash() { washPanel(e); }, toll() { this.line = roadToll(e); }, fu() { fuShopPanel(e); }, guild() { guildPanel(e); }, law() { lawPanel(e); }, steal() { stealPanel(e); },
       wake() { wakeUp(e); this.line = lastLog(); },
       tea() { teaDrink(e); this.line = lastLog(); }, nap() { if (teaNap(e)) headClose(); else this.line = lastLog(); }, tide() { this.line = tideAsk(); }, coach() { coachMenu(e); }, horse() { mountMenu(e); },
       pet() { e.aff = Math.min(100, e.aff + 1); UI.emote(e, '♥'); this.line = d.hen ? '母雞蓬起羽毛，咯了一聲。' : pick(d.lines); },

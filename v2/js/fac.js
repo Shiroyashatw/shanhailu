@@ -198,17 +198,15 @@ function ycPanel(e) {
   headOpen({ kind: 'ent', e, line: pick(DEF.yc_crow.lines), on: {
     yc_tell() { const rs = ycTold(); rs.forEach(r => (r.told = 1)); facRep('crow', 2 * rs.length, `回報 ${rs.length} 則查證過的見聞`); this.line = '「記下了。」他把一張紙條塞進鴉腿上的竹管。'; },
     yc_judge() { const r = S.npc.heard.filter(x => !x.judged).pop(); if (!r) { this.line = '「你最近沒聽到什麼。」'; return; } r.judged = 1; this.line = `「『${r.text.slice(0, 14)}…』——是真的。」`; },
-    yc_wx() { this.line = `「明天${wx(1)}，後天${wx(2)}。」`; },
-    yc_learn() { learnSk('yaying', 'teach', `習得「${SHL_DATA.SKILLS.yaying.name}」：${SHL_DATA.SKILLS.yaying.desc}`); this.line = '「看好了。影子往哪邊走，你就往另一邊。」'; UI.refresh(); } },
+    yc_wx() { this.line = `「明天${wx(1)}，後天${wx(2)}。」`; } },
   rows() {
     const c = repOf('crow'), n = ycTold().length;
     return [[{ act: 'yc_tell', label: '回報見聞', extra: n ? `${n} 則查證過的` : '還沒有查證過的傳聞', dis: !n },
       { act: 'yc_judge', label: '辨傳聞', extra: c >= 6 ? '' : '鴉衛聲望 6', dis: c < 6 },
-      { act: 'yc_wx', label: '問天候', extra: c >= 8 ? '後兩天' : '鴉衛聲望 8', dis: c < 8 },
-      { act: 'yc_learn', label: '學藝', extra: hasSkill('yaying') ? '已學會〈鴉影〉' : c >= 14 ? '〈鴉影〉' : '鴉衛聲望 14', dis: c < 14 || hasSkill('yaying') }]];
+      { act: 'yc_wx', label: '問天候', extra: c >= 8 ? '後兩天' : '鴉衛聲望 8', dis: c < 8 }]];   // 〈鴉影〉在「請教」裡（skill_teach.js）
   } });
 }
-Object.assign(HB, { yc_tell: ['ui_rumor', '回報'], yc_judge: ['ui_codex', '辨傳'], yc_wx: ['ui_explore', '天候'], yc_learn: ['s_yaying', '學藝'] });
+Object.assign(HB, { yc_tell: ['ui_rumor', '回報'], yc_judge: ['ui_codex', '辨傳'], yc_wx: ['ui_explore', '天候'] });
 { const UI0 = UI.interact; UI.interact = (e) => {
   if (e.def === 'yc_crow' && !isHostile(e)) return ycPanel(e);
   UI0(e);

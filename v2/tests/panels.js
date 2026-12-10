@@ -86,7 +86,7 @@ const SHOT = process.argv[2];
     ['行會-暗路', () => { fresh(); const k = Object.keys(GKL)[0]; gkPanel(who(GKL[k].who), k); }],
     ['看診', () => { fresh(); rumorPanel(who(NPCS.find(d => d.inn).id)); }],
     ['符攤', () => { fresh(); fuShopPanel(S.ents.find(e => e.k === 'npc' && DEF[e.def].priest)); }],
-    ['學術', () => { fresh(); const d = Object.keys(ZHU_TEACH)[0]; zhuTeachPanel(who(d)); }],
+    ['學術', () => { fresh(); const d = Object.keys(ZHU_TEACH)[0]; wcAskPanel(who(d)); }],
     ['鑑定', () => { fresh(); identPanel(whoShop('hy_market')); }],
     ['洗貨', () => { fresh(); gotoMap('wild', 50, 40); washPanel(who('stall_heitan')); }],
     ['鴉衛線人', () => { fresh(); facS().crow = 8; const e = mkNpc(DEF.yc_crow); e.x = P.x + 1; e.y = P.y; S.ents.push(e); ycPanel(e); return 'head'; }],

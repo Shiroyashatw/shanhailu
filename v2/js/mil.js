@@ -228,16 +228,6 @@ function milDrill(x, y) {
   });
   if (ACT && !window.ACT_FAST) ACT.dur = 3200;
 }
-function milPozhen() {
-  const C = MIL.POZHEN;
-  if (hasSkill('pozhen')) return log('〈破陣〉已經學會了。');
-  if (repOf('dawn') < C.rep) return log(`${DEF.np_huo.n}：「先替軍團辦幾件事再說。」（破曉聲望 ${C.rep}）`, 'npc');
-  if (P.gold < C.cost) return log('銀兩不足。', 'bad');
-  actRing(C.h * 60, '學破陣', () => {
-    P.gold -= C.cost; passTime(C.h * 60, { safe: 1 }); if (S.over) return; P.fat = clamp(P.fat + C.fat, 0, 100);
-    learnSk('pozhen', 'teach', `${DEF.np_huo.n}傳你〈破陣〉：${SHL_DATA.SKILLS.pozhen.desc}`); UI.refresh();
-  });
-}
 SKILL_TECH.pozhen = { id: 'pozhen', name: SHL_DATA.SKILLS.pozhen.name, cost: SHL_DATA.SKILLS.pozhen.cost, cd: SHL_DATA.SKILLS.pozhen.cd, mult: 0.9, all: 1 };
 // 〈破陣〉：打全體九成，打斷所有蓄力（照舊版 SKILLS.pozhen）
 { const u0 = useTech; useTech = function (T, tgt) {

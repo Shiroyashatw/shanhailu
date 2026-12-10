@@ -262,10 +262,12 @@ function readScroll(idx) {
 // 價錢（20、20、15）照舊版，門檻照術的 lv 與師承的 rank
 const ZHU_TEACH = { np_yabo: ['zhangdeng'], np_miner: ['zhuhuo'], np_baizhu: ['zhixue'] };
 const zhuSrc = (id) => SP[id].src.find(s => s.teach);
+// 師承的條件（行會階級）：請教小卡上「差什麼」那一欄（skill_shu.js 的 why）
+function zhuRankWhy(id) { const r = zhuSrc(id).rank; return r && guildRank(r[0]) < r[1] ? `要${GUILD[r[0]].n}${guildRankName(r[0], r[1])}以上才教` : ''; }
 function teachWhy(id) {
-  const sp = SP[id], cost = zhuSrc(id).cost, r = zhuSrc(id).rank;
+  const sp = SP[id], cost = zhuSrc(id).cost;
   if (knows(id)) return '已經會了';
-  if (r && guildRank(r[0]) < r[1]) return `要${GUILD[r[0]].n}${guildRankName(r[0], r[1])}以上才教`;
+  if (zhuRankWhy(id)) return zhuRankWhy(id);
   if (profLv('zhufa') < (sp.lv || 0)) return mtx(MGS.learnLack.prof, { p: PROF.zhufa.name, n: sp.lv });
   if (P.gold < cost) return MGS.learnLack.silver;
   return '';

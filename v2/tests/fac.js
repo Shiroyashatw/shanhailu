@@ -90,10 +90,10 @@ const SHOT = '/tmp/v2dc'; fs.mkdirSync(SHOT, { recursive: true });
     npcSync(); const man = S.ents.find(e => e.def === 'yc_crow' && !e.dead);
     UI.interact(man); const btn = HEAD.rows()[0].map(o => o.label + (o.dis ? '-' : '')).join('|');
     S.npc.heard.push({ d: day(), kind: 'vein', text: '聽說赤石廢礦有富脈', a: '赤石廢礦', chk: 1 }); S.rep.crow = 14;
-    const c0 = repOf('crow'); HEAD.on.yc_tell.call(HEAD); const c1 = repOf('crow'); HEAD.on.yc_wx.call(HEAD); const wx = HEAD.line; HEAD.on.yc_learn.call(HEAD); headClose();
+    const c0 = repOf('crow'); HEAD.on.yc_tell.call(HEAD); const c1 = repOf('crow'); HEAD.on.yc_wx.call(HEAD); const wx = HEAD.line; headClose(); P.skAsk = -1; wcTeach(man, 'yaying');   // 〈鴉影〉改由「請教」教（skill_teach.js）
     return { t, objs: [O.YC_TOWER, O.DEADTREE, O.DEADTREE], dn, slot, path, before, man: !!man, btn, tell: c1 - c0, wx, yy: hasSkill('yaying') };
   });
-  ok(R.nest.t.join() === R.nest.objs.join() && R.nest.dn >= 8 && R.nest.dn <= 14 && !R.nest.slot && R.nest.path && !R.nest.before && R.nest.man && R.nest.btn === '回報見聞-|辨傳聞-|問天候-|學藝-' && R.nest.tell === 2 && /第 \d+ 日.+第 \d+ 日.+第 \d+ 日/.test(R.nest.wx) && R.nest.yy, 'nest ' + JSON.stringify(R.nest));
+  ok(R.nest.t.join() === R.nest.objs.join() && R.nest.dn >= 8 && R.nest.dn <= 14 && !R.nest.slot && R.nest.path && !R.nest.before && R.nest.man && R.nest.btn === '回報見聞-|辨傳聞-|問天候-|請教' && R.nest.tell === 2 && /第 \d+ 日.+第 \d+ 日.+第 \d+ 日/.test(R.nest.wx) && R.nest.yy, 'nest ' + JSON.stringify(R.nest));
 
   // 7. 〈鴉影〉：用了之後敵人的攻擊必定落空
   R.yy = await ev(() => {

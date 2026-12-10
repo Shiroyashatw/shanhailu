@@ -71,7 +71,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     ok(teachZhu('zhuhuo').includes('把頭') && !knows('zhuhuo'), '窯工不該學到祝火');
     gd('yaobang').rank = 1; ok(teachZhu('zhuhuo') === '' && knows('zhuhuo'), '把頭學不到祝火');
     P.prof.zhufa.lv = 10; ok(teachZhu('zhixue') === '' && knows('zhixue'), '社徒學不到止血祝');
-    interactPanel(npc('np_yabo')); out.yabo = [...hmEl.querySelectorAll('.hb')].map(b => b.dataset.tip).join(); ok(out.yabo.includes('學祝') && out.yabo.includes('掌燈祝') && !out.yabo.includes('祝火'), '啞伯的選項不對');
+    interactPanel(npc('np_yabo')); out.yabo = [...hmEl.querySelectorAll('.hb')].map(b => b.dataset.tip).join(); ok(out.yabo.includes('請教') && out.yabo.includes('掌燈祝') && !out.yabo.includes('祝火'), '啞伯的選項不對');
     closePanel();
 
     // 7. 洪爐會：入會要交料並幫工 4 小時；匠徒才學得到良樣；爐匠鍛爐免費、買價八折

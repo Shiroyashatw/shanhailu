@@ -1,6 +1,6 @@
 'use strict';
 /* V2-EA 從軍的畫面：營裡人頭上的按鈕、從軍面板（軍籍、入伍、升階、請假、退伍）、軍令牌面板、狀態牌上的軍階小牌、說明頁。規則在 mil.js。 */
-Object.assign(HB, { mil: ['w_spear', '從軍'], mpay: ['ui_coin', '領餉'], pozhen: ['s_pozhen', '破陣'], mheal: ['pot_hp', '治傷'], mclean: ['incense', '拔毒'],
+Object.assign(HB, { mil: ['w_spear', '從軍'], mpay: ['ui_coin', '領餉'], mheal: ['pot_hp', '治傷'], mclean: ['incense', '拔毒'],
   mbunk: ['bedroll', '通鋪'], meal: ['soup_qh', '打飯'], morder: ['ui_quest', '軍令'], l_go: ['w_blade', '繼續守'], l_out: ['a_retreat', '請退'] });
 
 /* ---------- 人頭上的按鈕 ---------- */
@@ -11,7 +11,6 @@ Object.assign(HB, { mil: ['w_spear', '從軍'], mpay: ['ui_coin', '領餉'], poz
     const d = DEF[e.def], X = milS(), add = [], i = o.findIndex(x => x.act === 'gift' || x.act === 'crime');
     if (e.def === 'np_han' || d.bai) add.push({ act: 'mil', label: '從軍', extra: X.rank < 0 ? '報名、入伍' : MIL.RANKS[X.rank] + (dawnIn() ? '・在役' : '') });
     if (d.bai) add.push({ act: 'mbunk', label: '營房歇宿', extra: `睡到 06:00・${bunkCost() ? bunkCost() + ' 兩' : '免費'}` });
-    if (d.drillMaster) add.push({ act: 'pozhen', label: '學〈破陣〉', extra: hasSkill('pozhen') ? '已經學會' : `${MIL.POZHEN.cost} 兩・破曉聲望 ${MIL.POZHEN.rep}・4 小時`, dis: hasSkill('pozhen') });
     if (d.quarter && X.owed) add.push({ act: 'mpay', label: '領餉', extra: X.owed + ' 兩' });
     if (d.medic) add.push({ act: 'mheal', label: '治傷', extra: `${MIL.HEAL} 兩・1 小時・生命回滿` }, { act: 'mclean', label: '清侵蝕', extra: `${MIL.CLEANSE} 兩・2 小時・侵蝕歸零`, dis: !(P.corrupt > 0) }, { act: 'mbunk', label: '睡通鋪', extra: `睡到 06:00・${bunkCost() ? bunkCost() + ' 兩' : '免費'}` });
     if (d.cook) add.push({ act: 'meal', label: '排隊打飯', extra: !dawnIn() ? '在役的兵才有' : mealOpen() ? `半小時・飽食 +${MIL.MEAL.food + (milRank() >= 3 ? MIL.MEAL.meat : 0)}` : '08:00、18:00 開飯', dis: !dawnIn() || !mealOpen() });
@@ -20,7 +19,7 @@ Object.assign(HB, { mil: ['w_spear', '從軍'], mpay: ['ui_coin', '領餉'], poz
   };
 }
 const MIL_ON = {
-  mil(e) { milPanel(e); }, mbunk(e) { milBunk(DEF[e.def].medic ? MIL_MEDIC.mats[0] : CAMP_BUNK); }, pozhen() { milPozhen(); },
+  mil(e) { milPanel(e); }, mbunk(e) { milBunk(DEF[e.def].medic ? MIL_MEDIC.mats[0] : CAMP_BUNK); },
   mpay() { milPay(); this.line = '「點清楚，出了帳不認。」'; }, mheal() { milHeal(); }, mclean() { milCleanse(); }, meal() { milMeal(); }, morder() { milBoard(); }
 };
 { const ip0 = interactPanel;

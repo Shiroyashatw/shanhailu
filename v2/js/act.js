@@ -79,7 +79,7 @@ function stopHold() { held = null; noHold = true; auto = null; }
 const HB = {
   talk: ['ui_talk', '交談'], trade: ['ui_coin', '買賣'], diag: ['pot_zx', '看診'], wash: ['dregs', '洗貨'], toll: ['w_saber', '劫道'],
   rumor: ['ui_rumor', '傳聞'], room: ['bedroll', '住宿'], soup: ['soup_qh', '熱湯'], fu: ['huangzhi', '請符'], heal: ['pot_hp', '治療'],
-  donate: ['incense', '奉獻'], zhu: ['scroll', '學祝'], guild: ['ui_rep', '行會'], hire: ['w_blade', '僱用'], dismiss: ['a_retreat', '解約'],
+  donate: ['incense', '奉獻'], guild: ['ui_rep', '行會'], hire: ['w_blade', '僱用'], dismiss: ['a_retreat', '解約'],
   alms: ['bread', '施捨'], song: ['ui_explore', '點歌'], law: ['dogtag', '鎮衙'], gift: ['parcel', '送禮'], pet: ['meat', '撫摸'], wake: ['ui_fat', '叫醒'],
   crime: ['o_dagger', '下手'], steal: ['bag', '扒竊'], threat: ['w_axe', '威嚇'], attack: ['a_attack', '動手'], drug: ['cf_jiu_mi', '下藥'], back: ['a_retreat', '收手'],
   tea: ['tea', '喝茶'], nap: ['bedroll', '小睡'], lodge: ['bedroll', '借宿'], tide: ['ui_rumor', '獸潮'], coach: ['n_station', '乘車'],   // 驛站茶攤、關樓、乘黃車（map_guandao.js）

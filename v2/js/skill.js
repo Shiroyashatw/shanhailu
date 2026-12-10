@@ -64,7 +64,7 @@ function skState(id) {
   if (D.hid && !skSeen(id)) return 'unknown';
   return profLv(D.prof) >= D.lv ? 'ready' : 'far';
 }
-const skWho = (w) => (typeof DEF !== 'undefined' && DEF[w] ? DEF[w].n : w);
+const skWho = (w, t) => (typeof DEF !== 'undefined' && DEF[w] ? DEF[w].n : (t && t.whoN) || w);   // who 是 'role:…'（還沒有這個人）：寫 whoN
 const skBookName = (b) => (ITEMS[b] ? ITEMS[b].n : b);
 // 差什麼：「刀劍還差 4 級；要讀《刀譜殘本》或找破曉營教頭・要聲望 10・30 兩」
 function skLack(id) {
@@ -73,7 +73,7 @@ function skLack(id) {
   if (d > 0) out.push(`${PROF[D.prof].name}還差 ${d} 級`);
   if (D.way === 'self') return out.join('；');
   const src = [].concat(D.book || []).map(b => `要讀《${skBookName(b)}》${(P.skRead || {})[b] ? '（讀過，還看不懂）' : ''}${(x => x ? '・' + x : '')(SK_BOOK_HOOK(b, D))}`)
-    .concat((D.teach || []).map(t => `找${skWho(t.who)}${(x => x ? '・' + x : '')(SK_TEACH_HOOK(t, D))}${t.fee ? `・${t.fee} 兩` : ''}`));
+    .concat((D.teach || []).map(t => `找${skWho(t.who, t)}${(x => x ? '・' + x : '')(SK_TEACH_HOOK(t, D))}${t.fee ? `・${t.fee} 兩` : ''}`));
   if (D.way === 'luck') out.push((D.luck.hint || '要碰上一件事') + (D.luck.kind === 'count' ? `（${(P.skp || {})[id] || 0}／${D.luck.n}）` : ''));
   else out.push(src.length ? src.join('，或') : '還沒有人教');
   return out.join('；');

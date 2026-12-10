@@ -13,9 +13,9 @@ skHow('qiang', '持長兵命中、了結敵人'); skHow('qiang', '破曉營木�
 skTc('t_thrust');
 skPk('qiang', 25, 'qiang_first', '先制', '持長兵時，打起來的第一手後搖少三成：你的行動條等於多跑 30%。');
 skTc('t_sweep');     // 第二段改成師：白虎軍的槍棒教習
-// 破陣：破曉營教頭教（mil.js 原條件）。原本不掛熟練，拿什麼兵器都能用。第二段：規格門檻長兵 35
+// 破陣：破曉營教頭教（mil.js 原條件：30 兩、疲累 +15、四個時辰；MIL 比本檔晚載入，數字照抄）。原本不掛熟練，拿什麼兵器都能用。第二段：規格門檻長兵 35
 skDef({ id: 'pozhen', prof: 'qiang', lv: 0, kind: 'act', way: 'teach', n: SHL_DATA.SKILLS.pozhen.name, d: SHL_DATA.SKILLS.pozhen.desc, ic: SHL_DATA.SKILLS.pozhen.ic, skill: 'pozhen',
-  teach: [{ who: 'np_huo', fee: 30, hrs: 4, why: () => (repOf('dawn') < MIL.POZHEN.rep ? `要破曉聲望 ${MIL.POZHEN.rep}` : '') }] });
+  teach: [{ who: 'np_huo', fee: 30, hrs: 4, fat: 15, why: () => (repOf('dawn') < MIL.POZHEN.rep ? `要破曉聲望 ${MIL.POZHEN.rep}` : '') }] });
 
 // ── 斧錘 fu ──
 skHow('fu', '持斧錘命中、了結敵人'); skHow('fu', '破曉營木人樁操練（練到 40）');
