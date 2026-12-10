@@ -374,7 +374,7 @@ function cartTurn(e) {
   if (P._away || mdist(e, P) > 5) { if (rnd() < .05) UI.emote(e, '…'); return; }   // 你不在旁邊就停下來等
   if (S.ents.some(x => x.k === 'mon' && !x.dead && x.aw && mdist(x, e) <= 7)) return;   // 有人劫道：騾子縮著不走
   const w = CART_WP[o.wp];
-  if (e.x === w[0] && e.y === w[1]) {
+  if ((e.x === w[0] && e.y === w[1]) || (P.x === w[0] && P.y === w[1] && Math.abs(e.x - w[0]) + Math.abs(e.y - w[1]) <= 1)) {   // 你正好站在路標那一格：走到旁邊就算到，不然會卡死
     if (++o.wp >= CART_WP.length) { cartGone(); log('關倉後門開了，兩個倉兵卸下木箱與糧袋，在單子上蓋了印。', 'good'); ordDone('convoy'); return; }
     return;
   }

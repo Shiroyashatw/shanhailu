@@ -227,8 +227,11 @@ const SHOT = path.resolve(__dirname, '../../shots'); fs.mkdirSync(SHOT, { recurs
     seS().tale = -99; P.gold = 50; seTale(1); const l3 = S.log.slice(-3).map(l => l.t).join('｜'); ok(/醒木/.test(l3), '說書沒冒傳言 ' + l3);
     ok(Object.keys(P.skh).filter(id => WD_SPEC[id]).length >= 2, '聽到的沒記 skHeard');
     // 挑的是沒學會、熟練有一點的（多數時候）
-    let mine = 0; for (let i = 0; i < 200; i++) { const r = wdPickLine(); if (WD_SPEC[r[0]][0] === 'dao' || WD_SPEC[r[0]][0] === 'gong') mine++; } P.prof.gong.lv = 0;
-    ok(mine > 120, '傳言沒有偏向熟練有一點的 ' + mine);
+    let mine = 0; for (let i = 0; i < 200; i++) { const r = wdPickLine(); if (WD_SPEC[r[0]][0] === 'dao' || WD_SPEC[r[0]][0] === 'gong') mine++; }
+    // 門檻照當下「熟練有一點」的那幾條算：前面的步驟偶爾會讓第三項熟練也有一點，寫死 120 會偶發失敗
+    const wdM = Object.keys(WD_LINES).filter(id => !hasSk(id) && profLv(wdProf(id)) > 0), wdSh = wdM.filter(id => ['dao', 'gong'].includes(WD_SPEC[id][0])).length / (wdM.length || 1);
+    ok(wdSh > 0 && mine > 200 * 0.85 * wdSh * 0.8, '傳言沒有偏向熟練有一點的 ' + mine + ' ' + wdM.map(id => id + ':' + wdProf(id) + profLv(wdProf(id))).join());
+    P.prof.gong.lv = 0;
     delete window.WD_FORCE; let hit = 0; for (let i = 0; i < 200; i++) { const n = S.log.length; wdHear('tale', 1); if (S.log.length > n) hit++; } ok(hit > 30 && hit < 120, '傳言機率不對 ' + hit);
     return { fail };
   });
