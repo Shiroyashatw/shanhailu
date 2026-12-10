@@ -397,7 +397,7 @@ ODEF[O.TD_RUIN].go = (a, b) => {
 HB.td_take = ['bedroll', '帶他回關']; HB.td_give = ['pot_ft', '給避霧散']; HB.td_lead = ['cult_brand', '帶他出關']; HB.td_ask = ['ui_talk', '問'];
 TD_OUT.forEach(id => { DEF[id].head = (e) => headOpen({ kind: 'ent', e, line: `「${pick(DEF[e.def].lines)}」`,
   rows() { return [[{ act: 'td_take', label: '帶他回關', extra: '他跟著你走，一起穿過西門就算撤回' }, { act: 'ev2_bye', label: '走開' }]]; },
-  on: { td_take() { const ev = tdEv(), i = +e.ev2.slice(4); if (!ev || ev.d.out[i] === 'safe') return headClose(); ev.d.out[i] = 'fol'; e.follow = 1; say(e, '我跟著你！'); headClose(); }, ev2_bye() { headClose(); } } }); });
+  on: { td_take() { const ev = tdEv(), i = +e.ev2.slice(4); if (!ev || ev.d.out[i] === 'safe') return headClose(); ev.d.out[i] = 'fol'; e.follow = 1; headClose(); say(e, `我跟著你！回關走西門，往${dyDir(e, [6, 39])}。`); UI.refresh(); }, ev2_bye() { headClose(); } } }); });
 TD_AT.queue.forEach((p, i) => { DEF['td_q' + i].head = (e) => {
   const ev = tdEv(), gave = ev && ev.d.gv.includes(i), n = countItem('td_ward');
   headOpen({ kind: 'ent', e, line: gave ? '「藥含著呢，好多了。」' : '「咳……關上有藥嗎？」',
@@ -411,7 +411,7 @@ TD_AT.queue.forEach((p, i) => { DEF['td_q' + i].head = (e) => {
 [0, 1].forEach(i => { DEF['td_cult' + i].head = (e) => headOpen({ kind: 'ent', e, line: e.follow ? '「走吧。祭點就在關外的霧裡。」' : '（他壓低聲音）「你是要出關的？帶我們到霧裡的祭點去，淵下記你一筆。四十兩。」',
   rows() { return [[{ act: 'td_lead', label: '帶他出關（重惡）', extra: `關外霧裡的祭點・${TD.PAY.lead} 兩・出西門時守兵可能看見`, cls: 'crime', dis: !!e.follow }, { act: 'td_ask', label: '問' }, { act: 'ev2_bye', label: '走開' }]]; },
   on: {
-    td_lead() { const ev = tdEv(); if (!ev || tdSt(ev) === 'ebb') return headClose(); ev.d.cult[i] = 'fol'; e.follow = 1; say(e, '……走。'); headClose(); },
+    td_lead() { const ev = tdEv(); if (!ev || tdSt(ev) === 'ebb') return headClose(); ev.d.cult[i] = 'fol'; e.follow = 1; headClose(); say(e, '……走。出西門，祭點在關外的霧裡。'); UI.refresh(); },
     td_ask() { this.line = '「淵在叫。大潮一年才一回，霧進得越深，淵就醒得越多。」他袖口那道火印一閃就收了回去。'; headRender(); },
     ev2_bye() { headClose(); } } }); });
 

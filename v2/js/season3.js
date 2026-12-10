@@ -265,7 +265,7 @@ WK_TALK.push((e) => {
 // 牲口自己的卡片：撫摸、餵食之外多一個「牽住」
 { const TO0 = talkOpts; talkOpts = function (e, sub, atk) { const o = TO0(e, sub, atk); if (!sub && e.s3Lost && !e.follow && e.k === 'ani') o.unshift({ act: 's3_lead', label: '牽住牠', extra: '牽回主人那裡' }); return o; }; }
 WK_ON.s3_find = function () { const st = s3S().stray; if (!st) return; st.st = 'track'; this.line = `「跑了一頭${DEF[st.kind].n}！草地邊上有一串蹄印，你順著找找？找回來給你 ${S3.HERD.pay} 兩。」`; log(`${DEF[st.kind].n}跑丟了。草地邊上踩亂的草裡有蹄印：撞上去循著找。`, 'sys'); UI.refresh(); };
-WK_ON.s3_lead = function (e) { const st = s3S().stray; if (!st) return; e.follow = 1; e.s3Lead = 1; e.s3Lost = 0; e.seAt = null; st.st = 'led'; st.trail = null; headClose(); log(`你把${DEF[e.def].n}牽住了。牽回${s3Vil(st.p).n}交給主人——或是牽去收贓的那裡賣了。`, 'good'); UI.refresh(); };
+WK_ON.s3_lead = function (e) { const st = s3S().stray; if (!st) return; e.follow = 1; e.s3Lead = 1; e.s3Lost = 0; e.seAt = null; st.st = 'led'; st.trail = null; headClose(); const v = s3Vil(st.p); log(`你把${DEF[e.def].n}牽住了。牽回${v.n}（往${dyDir(e, v.c)}）交給主人——或是牽去收贓的那裡賣了。`, 'good'); UI.refresh(); };
 WK_ON.s3_ret = function (e) {
   const st = s3S().stray, a = s3Led(); if (!st || !a) return;
   S.ents.splice(S.ents.indexOf(a), 1); st.st = 'done'; P.gold += S3.HERD.pay; e.aff = Math.min(100, (e.aff || 0) + S3.HERD.aff);

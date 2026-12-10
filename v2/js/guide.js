@@ -118,22 +118,22 @@ function gdNow() {
   if (!gdNowOn()) return [];
   const g = gX(), out = [];
   const wk = Object.keys(GDATA.WARN).find(k => g.rm[k] > 0);
-  if (wk) out.push({ text: GDATA.WARN[wk].text, go: { b: gdNearB(GDATA.WARN[wk].near) }, warn: 1, ic: { food: 'ui_food', cold: 'ui_fire', bed: 'bedroll', money: 'ui_coin' }[wk] });
+  if (wk) out.push({ k: 'w' + wk, text: GDATA.WARN[wk].text, go: { b: gdNearB(GDATA.WARN[wk].near) }, warn: 1, ic: { food: 'ui_food', cold: 'ui_fire', bed: 'bedroll', money: 'ui_coin' }[wk] });
   const rq = S.quests.find(q => q.status !== 'claimed' && feelReady(q));
-  if (rq) out.push({ text: `交「${rq.title.replace(/ ×\d+/, '')}」`, go: rq.giver && DEF[rq.giver] ? { who: rq.giver } : { b: Q_BOARD[qTown(rq)] || 'hy_board' }, ic: 'ui_quest' });   // 私人委託回去找交代的人
+  if (rq) out.push({ k: 'q' + rq.id, text: `交「${rq.title.replace(/ ×\d+/, '')}」`, go: rq.giver && DEF[rq.giver] ? { who: rq.giver } : { b: Q_BOARD[qTown(rq)] || 'hy_board' }, ic: 'ui_quest' });   // 私人委託回去找交代的人
   if (typeof tcNowLines === 'function') out.push(...tcNowLines());   // 有人教的小目標（teach.js）
   const gd = g.gd, d = day(), goals = [];
   if (gd[1] === undefined) goals.push(1); else if (gd[2] === undefined) goals.push(2);
   if (gd[3] === undefined && (d >= 31 || (gd[2] !== undefined && d >= gd[2] + 10))) goals.push(3);
   if (gd[4] === undefined && d >= 86) goals.push(4);
-  for (const i of goals) { const L = GDATA.GOALS[i - 1]; out.push({ text: L.text, tip: L.tip, go: L.near ? { b: gdNearB(L.near) } : null, ic: ['bedroll', 'ui_coin', 'wood', 'ui_fire'][i - 1] }); }
+  for (const i of goals) { const L = GDATA.GOALS[i - 1]; out.push({ k: 'g' + i, text: L.text, tip: L.tip, go: L.near ? { b: gdNearB(L.near) } : null, ic: ['bedroll', 'ui_coin', 'wood', 'ui_fire'][i - 1] }); }
   const aq = activeQuests().find(q => !feelReady(q) && gdQuestGo(q));
-  if (aq) out.push({ text: aq.title.replace(/ ×\d+/, '') + (aq.kind === 'kill' ? ` ${aq.prog}/${aq.need}` : ''), go: gdQuestGo(aq), ic: 'ui_quest' });
+  if (aq) out.push({ k: 'q' + aq.id, text: aq.title.replace(/ ×\d+/, '') + (aq.kind === 'kill' ? ` ${aq.prog}/${aq.need}` : ''), go: gdQuestGo(aq), ic: 'ui_quest' });
   const W = GDATA.WAKE.lives[g.plan];
-  if (W && gd[2] === undefined) out.push({ text: `打算：${W.plan}`, tip: W.text, go: W.go, ic: W.ic });
+  if (W && gd[2] === undefined) out.push({ k: 'p' + g.plan, text: `打算：${W.plan}`, tip: W.text, go: W.go, ic: W.ic });
   const wid = Object.keys(g.h).filter(i => GW[i] && !g.d[i] && !GW[i].dark && !gdMech(i) && GW[i].go && gdNeed(GW[i])).sort((a, b) => g.h[b][0] - g.h[a][0])[0];
-  if (wid) out.push({ text: GW[wid].t, tip: GW[wid].text, go: GW[wid].go, ic: GDATA.LIFE[GW[wid].life][1] });
-  return out.slice(0, 2);
+  if (wid) out.push({ k: 'y' + wid, text: GW[wid].t, tip: GW[wid].text, go: GW[wid].go, ic: GDATA.LIFE[GW[wid].life][1] });
+  return trkTop(out);   // 前兩條，勾著的多留一條（track.js）
 }
 
 /* ---------- 上門 ---------- */

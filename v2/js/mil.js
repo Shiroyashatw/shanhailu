@@ -291,7 +291,7 @@ function ordNote(o) {
   if (o.op === 'patrol') return `巡點：${PATROL_PTS.map(([x, y], i) => `${regionName(x, y).replace(/^官道西段・/, '')}${o.flags[i] ? '（巡過）' : ''}`).join('、')}。`;
   if (o.op === 'night') return `守${['西北', '東北', '西南', '東南'][o.post]}望樓（站上哨兵旁邊那一格）。${o.seg ? `守了 ${o.seg}／${MIL.NIGHT.hours} 個時辰。` : ''}`;
   if (o.op === 'tag') { const [x, y] = FALLEN_PTS[o.at]; return o.got ? '軍牌拿到了，回軍令牌交。' : `他倒在${regionName(x, y).replace(/^官道西段・/, '')}一帶（${y > 40 ? '官道以南' : '官道以北'}）。`; }
-  if (o.op === 'convoy') return '騾車在轅門內等你。';
+  if (o.op === 'convoy') return '騾車在轅門內等你，跟著它往西南送到關倉後門。';
   if (o.op === 'clear') { const n = CLEAR_N[o.to] || '地城'; return o.ok ? `${n}清了一層，回營交差。` : `到${n}清一層（打掉一群）。`; }
   return '';
 }

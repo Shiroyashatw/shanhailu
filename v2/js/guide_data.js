@@ -18,7 +18,7 @@ const gdWarm = () => P.inv.some(it => { const B = SHL_DATA.BASES[it.id]; return 
 const GDATA = {
   LIFE: { live: ['過日子', 'bread'], roam: ['闖蕩', 'ui_quest'], yi: ['行醫', 'herb_zx'], jiang: ['匠作', 'ore_fe'], lie: ['山獵', 'hide'], jun: ['從軍', 'dogtag'], shang: ['跑商', 'salt'], an: ['暗路', 'o_dagger'] },
   OPT: ['全開', '安靜', '只留頁'],
-  OPT_NOTE: ['醒來面板、眼下（含黃箭頭指路）、有人上門、鎮上的人主動教、傳聞帶消息都開', '不出醒來面板、眼下與黃箭頭；上門、主動教、傳聞照舊', '只留說明裡的消息頁：沒人上門、不主動教（請教照舊）、傳聞不帶消息'],
+  OPT_NOTE: ['醒來面板、眼下（打勾的才指路）、有人上門、鎮上的人主動教、傳聞帶消息都開', '不出醒來面板與眼下；上門、主動教、傳聞照舊', '只留說明裡的消息頁：沒人上門、不主動教（請教照舊）、傳聞不帶消息'],
   // 上門的節流（舊版 VISIT）：一天一次（頭三天兩次）、兩次至少隔八小時、22–5 點不來
   VISIT: { perDay: 1, perDayEarly: 2, earlyDays: 3, gapMin: 480, quiet: [22, 5], range: 14 },
   // 傳聞帶路：跟別的題材一起擲時的權重（舊版 early 70、late 35，題材合計約 100）

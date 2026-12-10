@@ -467,6 +467,8 @@ const DYE_LOOK = {
 };
 for (const k in DYE) DEF['dv_' + k] = { id: 'dv_' + k, n: DYE[k].who, role: DYE[k].n, job: 'drifter', temper: 'quiet', lvl: 2, look: DYE_LOOK[k], pos: [84, 50], sched: [[0, 84, 50, 0]], dv: 1, lines: [DYE[k].line] };
 const DYE_TO = { herb: [30, 57], deserter: [84, 45] };   // 護送的目的地：藥林口、南門
+const DYE_TON = { herb: ['青霧藥林口', '帶迷路的藥農到青霧藥林口'], deserter: ['灰窯南門', '把逃兵押到灰窯南門'] };   // 地名、「眼下」那一列（track.js）
+const dyDir = (e, to) => COMPASS[Math.round((Math.atan2(to[1] - e.y, to[0] - e.x) * 180 / Math.PI + 360) % 360 / 45) % 8];   // 從他站的地方往目的地的方位
 // 路格的區塊（官道、往沼地、往廢礦、古窯北路、獸徑、岔口西路）
 function dyRoadBlock(x, y) {
   if (x >= 82 && y <= 62) return 'gd';
@@ -597,7 +599,7 @@ function dyEvPanel(e) {
     switch (ev.kind) {
       case 'trader': return won ? [{ act: 'dv_thanks', label: '收下謝禮', extra: '銀 20' }] : [{ act: 'dv_help', label: '先把劫匪打跑', extra: '打倒附近的劫匪' }, { act: 'dv_rob', label: '趁亂摸貨', extra: '惡事・劫道', cls: 'crime' }, { act: 'dv_leave', label: '退走', extra: '商隊被劫' }];
       case 'biao': return won ? [{ act: 'dv_thanks', label: '收下謝禮', extra: '銀 25・中善' }] : [{ act: 'dv_help', label: '助鏢', extra: '打倒三個劫匪' }, { act: 'dv_rob', label: '劫鏢', extra: '惡事・銀 25', cls: 'crime' }, { act: 'dv_leave', label: '旁觀', extra: '鏢車被劫' }];
-      case 'herb': return [{ act: 'dv_go', label: '護送到藥林口', extra: '他跟著你走' }, { act: 'dv_guide', label: '指路', extra: perk('zong', 25) ? '追蹤 25：一定說得清楚' : `說服 ${Math.round(dyTalkP() * 100)}%` }, { act: 'dv_leave', label: '不管' }];
+      case 'herb': return [{ act: 'dv_go', label: '護送到青霧藥林口', extra: '他跟著你走' }, { act: 'dv_guide', label: '指路', extra: perk('zong', 25) ? '追蹤 25：一定說得清楚' : `說服 ${Math.round(dyTalkP() * 100)}%` }, { act: 'dv_leave', label: '不管' }];
       case 'faint': return [{ act: 'dv_med', label: '給藥', extra: meds ? ITEMS[meds].n + ' ×1' : '身上沒有驅寒湯或金創藥水', dis: !meds }, { act: 'dv_carry', label: '背去鎮上', extra: '1 小時' }, { act: 'dv_leave', label: '不管' }];
       case 'picker': return won ? [{ act: 'dv_thanks', label: '扶他起來', extra: '輕善' }] : [{ act: 'dv_help', label: '救', extra: '打倒外頭的東西' }, { act: 'dv_leave', label: '不管' }];
       case 'deserter': return [{ act: 'dv_free', label: '放走並指路' }, { act: 'dv_seize', label: '押到南門', extra: '他跟著你走・10 兩' }, { act: 'dv_hit', label: '動手', cls: 'danger' }];
@@ -623,15 +625,15 @@ function dyEvPanel(e) {
         }, { crime: 1, still: 1 });
       },
       dv_leave() { if (ev.st === 'follow') { e.follow = 0; ev.st = 'wait'; this.line = '那……我自己想辦法。'; return; } dyEvEnd(ev, 'ignored'); headClose(); log('你沒停步。'); },
-      dv_go() { ev.st = 'follow'; e.follow = 1; this.line = '好、好，我跟著你走。'; headClose(); },
+      dv_go() { ev.st = 'follow'; e.follow = 1; headClose(); say(e, `帶我到青霧藥林的林口，往${dyDir(e, DYE_TO.herb)}走就是。`); UI.refresh(); },
       dv_guide() {
         if (perk('zong', 25) || rnd() < dyTalkP()) { lawDeed('alms', true); return done('你給他指了方向，他千恩萬謝走了。', 'good'); }
-        ev.st = 'follow'; e.follow = 1; this.line = '……您說的我實在聽不明白，能帶我走一段嗎？';
+        ev.st = 'follow'; e.follow = 1; this.line = `……聽不明白。帶我到青霧藥林口吧，往${dyDir(e, DYE_TO.herb)}。`; UI.refresh();
       },
       dv_med() { if (!meds) return; takeItems(meds, 1); lawDeed('give_potion', false); favorAdd(2, 'save'); e.down = null; done(`一碗藥灌下去，他緩過氣來，說是${TOWN_NAME}的人，一定回去替你說好話。`, 'good'); },
       dv_carry() { actRing(60, '背人', () => { passTime(60, { safe: 1 }); lawDeed('escort_done', false); favorAdd(2, 'save'); e.down = null; done(`你把他背到${TOWN_NAME}，交給街坊照看。`, 'good'); }); },
       dv_free() { if (wr('dyn:join:' + ev.id, day(), 0) < .5) { const c = dySites().find(s => s.kind === 'camp' && s.st === 'on'); if (c) c.men = Math.min(5, c.men + 1); } done('你給他指了條小路。他磕了個頭跑了。'); },
-      dv_seize() { ev.st = 'follow'; e.follow = 1; this.line = '……走就走。'; headClose(); },
+      dv_seize() { ev.st = 'follow'; e.follow = 1; headClose(); say(e, `押我去灰窯南門？往${dyDir(e, DYE_TO.deserter)}……走就走。`); UI.refresh(); },
       dv_hit() { headClose(); dyEvEnd(ev, 'done'); const f = spawnFoe('deserter', e.x, e.y); f.id = 'dve' + ev.id + 'x'; alertFoe(f); }
     } });
 }

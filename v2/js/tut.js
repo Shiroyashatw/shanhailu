@@ -304,18 +304,18 @@ function tutTargets() {
   return am0(e, sx, dy, now);
 }; }
 function tutFx(now, x0, y0, x1, y1, na, post) {
-  if (!post || !S.tut) return;
+  if (!post || !S.tut || !trkOn('tut')) return;   // V2-BB：右邊「眼下」教學那一列的勾點掉就不畫
   const t = tutTargets();
   // 要找的人也標箭頭（頭上的「！」之上）——只有「！」時人不在眼前就不知道往哪走
   for (const p of t.at.concat(t.e ? [[t.e.x, t.e.y, 14]] : [])) wayPoint(now, p[0], p[1], p[2]);
 }
 // 一個目標的黃箭頭（教學與 wayfind.js 的指路共用）：x, y 格（可帶小數）、lift 往上抬幾點（人頭上）。
 // 在畫面裡：目標上方跳動、朝下；不在：玩家身邊一個指過去的（放在畫面邊上會被小地圖、狀態列蓋住）
-function wayPoint(now, x, y, lift) {
+function wayPoint(now, x, y, lift, ic) {   // ic：箭頭旁的小圖示（wayfind.js wayIco）
   const bob = Math.round(Math.sin(now / 180) * 2), cx = x * 16 + 8 - camx, cy = y * 16 - 10 - (lift || 0) - camy + bob;
-  if (cx >= 4 && cx <= VW - 4 && cy >= 4 && cy <= VH - 4) return tutArrow(cx, cy, 0, 1);
+  if (cx >= 4 && cx <= VW - 4 && cy >= 4 && cy <= VH - 4) { tutArrow(cx, cy, 0, 1); return wayIco(cx, cy - 19, ic); }
   const px = P.x * 16 + 8 - camx, py = P.y * 16 + 6 - camy, dx = cx - px, dy = cy - py, d = Math.hypot(dx, dy) || 1, r = 26 + bob;
-  tutArrow(px + dx / d * r, py + dy / d * r, dx, dy);
+  tutArrow(px + dx / d * r, py + dy / d * r, dx, dy); wayIco(px + dx / d * (r + 17), py + dy / d * (r + 17), ic);
 }
 // 黃色箭頭，尖端朝 (dx, dy)
 function tutArrow(x, y, dx, dy) {
@@ -326,7 +326,7 @@ function tutArrow(x, y, dx, dy) {
 }
 MAPS.xikou.fx = tutFx;
 { const dm0 = drawMini; drawMini = function () {
-  dm0(); if (!S || !S.tut || mapId() !== 'xikou') return;
+  dm0(); if (!S || !S.tut || mapId() !== 'xikou' || !trkOn('tut')) return;
   const t = tutTargets(), pts = t.at.concat(t.e ? [[t.e.x, t.e.y]] : []);
   for (const [x, y] of pts) wayDot(x, y);
 }; }

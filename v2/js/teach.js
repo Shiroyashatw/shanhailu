@@ -120,8 +120,8 @@ function tcNowLines() {
   ids.sort((a, b) => (g.les[b].r || 0) - (g.les[a].r || 0) || g.les[b].d - g.les[a].d);
   return ids.slice(0, 1).map(id => {
     const l = g.les[id], T = TEACH[id], nm = tcName(l.w);
-    if (l.r) return { text: `做到了，回去找${nm}`, by: `${nm}交代：${T.goal.t}`, tip: T.goal.t, go: DEF[l.w] ? { who: l.w } : null, ic: 'ui_talk' };   // 跟著他現在的位置（V2-YB）
-    return { text: `${T.goal.t}（${l.p}/${T.goal.n}）`, by: `${nm}交代`, tip: GW[id].text, go: GW[id].go || null, ic: GDATA.LIFE[GW[id].life][1] };
+    if (l.r) return { k: 'c' + id, text: `做到了，回去找${nm}`, by: `${nm}交代：${T.goal.t}`, tip: T.goal.t, go: DEF[l.w] ? { who: l.w } : null, ic: 'ui_talk' };   // 跟著他現在的位置（V2-YB）
+    return { k: 'c' + id, text: `${T.goal.t}（${l.p}/${T.goal.n}）`, by: `${nm}交代`, tip: GW[id].text, go: GW[id].go || null, ic: GDATA.LIFE[GW[id].life][1] };
   });
 }
 // 計數：賣過、送過、坐過車

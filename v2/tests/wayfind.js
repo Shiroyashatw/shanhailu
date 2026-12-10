@@ -1,4 +1,4 @@
-// V2-YB 指路與讓路：教學外的黃箭頭（人／門／另一張圖、人走動跟著變、戰鬥與面板不畫、關掉不畫、小地圖黃點、委託）、
+// V2-YB 指路與讓路：教學外的黃箭頭（人／門／另一張圖、人走動跟著變、戰鬥與面板不畫、小地圖黃點、委託；V2-BB 起只指打了勾的列）、
 //   借過（客棧門口擋著，裡面的人幾回合內出得來；不換的情況）、走道面對面、兩位師父走過去（不瞬移）、教學的箭頭照舊。
 // 用法：node v2/tests/wayfind.js（截圖放 $SHOT，預設 /tmp/v2yb）
 const { chromium } = require('playwright');
@@ -20,17 +20,22 @@ const SHOT = process.env.SHOT || '/tmp/v2yb'; fs.mkdirSync(SHOT, { recursive: tr
   await ev(() => { const a0 = tutArrow; window.ARW = []; tutArrow = function (x, y, dx, dy) { ARW.push([x, y, dx, dy]); return a0(x, y, dx, dy); }; });
   await ev(() => { const raf = () => new Promise(r => requestAnimationFrame(r));   // 等一格畫完再清、再等一格：拿到的就是那一格畫的
     window.arrows = async () => { await raf(); ARW.length = 0; await raf(); return ARW.slice(); };
-    window.pscr = () => [P.x * 16 + 8 - camx, P.y * 16 + 6 - camy]; });
+    window.pscr = () => [P.x * 16 + 8 - camx, P.y * 16 + 6 - camy];
+    // V2-BB：箭頭只指勾著的列。測試掛一列「要到某個地方的事」（track.js TRK_LEAD；第一次出現就勾著），tgo(去處) 換它要去的地方
+    window.TGO = null; TRK_LEAD.push(() => (TGO ? [{ k: 'lybt', text: '測試去處', go: TGO, ic: 'ui_quest' }] : []));
+    window.tgo = (g) => { TGO = g; WF_C = null; UI.refresh(); }; });
 
   // 1. 眼下目標是人：在畫面外 → 玩家身邊指過去；他走到另一邊 → 箭頭跟著轉；走近 → 只剩他頭上那個
   chk(await ev(async () => {
     const fail = [], ok = (c, m) => { if (!c) fail.push(m); };
     newGame(); closePanel(); S.t = (day() - 1) * 1440 + 10 * 60;
     const e = S.ents.find(x => x.def === 'np_liu'); e.st = 'n'; e.awake = S.t + 9999;
-    gdSetTgt({ who: 'np_liu' }); ok(gdWhere(S.guide.tgt.go).e === e, '目標是人：gdWhere 沒找到他');
+    let a = await arrows(); ok(!a.length, '沒勾任何一列還在畫 ' + JSON.stringify(a));
+    gdSetTgt({ who: 'np_liu' }); a = await arrows(); ok(!a.length, '只是點了眼下（地圖上標目的地）也畫了箭頭 ' + JSON.stringify(a)); S.guide.tgt = null;
+    tgo({ who: 'np_liu' }); ok(gdWhere(TGO).e === e && trkOn('lybt'), '目標是人：gdWhere 沒找到他、或那一列沒勾上');
     // 玩家在他西邊 30 格（畫面外）
     let x0 = e.x - 30; while (!passable(x0, e.y) || entAt(x0, e.y)) x0++; P.x = x0; P.y = e.y; UI.refresh();
-    let a = await arrows(); const [px, py] = pscr();
+    a = await arrows(); const [px, py] = pscr();
     ok(a.length === 1 && a[0][2] > 0 && Math.abs(a[0][3]) < Math.abs(a[0][2]) && Math.hypot(a[0][0] - px, a[0][1] - py) < 34, '人在畫面外（東邊）：玩家身邊沒有指向東的箭頭 ' + JSON.stringify(a) + ' p ' + [px, py]);
     // 他走到玩家西邊
     const ex = e.x, ey = e.y; e.x = P.x - 25; e.y = P.y; while (!passable(e.x, e.y, e)) e.x++;
@@ -51,13 +56,13 @@ const SHOT = process.env.SHOT || '/tmp/v2yb'; fs.mkdirSync(SHOT, { recursive: tr
   // 2. 眼下目標是門（委託榜）、3. 在另一張圖（往渡陰關的出口）
   chk(await ev(async () => {
     const fail = [], ok = (c, m) => { if (!c) fail.push(m); };
-    gdSetTgt({ b: 'hy_board' }); const d = gdWhere(S.guide.tgt.go);
+    tgo({ b: 'hy_board' }); const d = gdWhere(TGO);
     P.x = d.x; P.y = d.y + 30; while (!passable(P.x, P.y) || entAt(P.x, P.y)) P.y--; UI.refresh();
     let a = await arrows(); ok(a.length === 1 && a[0][3] < 0 && Math.abs(a[0][2]) < Math.abs(a[0][3]), '門在北邊畫面外：沒有指向北的箭頭 ' + JSON.stringify(a));
     P.y = d.y + 4; while (!passable(P.x, P.y) || entAt(P.x, P.y)) P.y++; UI.refresh();
     a = await arrows(); ok(a.length === 1 && a[0][3] === 1 && Math.abs(a[0][0] - (d.x * 16 + 8 - camx)) < 2, '門在眼前：沒有畫在門上 ' + JSON.stringify(a));
-    gdSetTgt({ m: 'guandao', x: 30, y: 30, n: '渡陰關' }); const ex = MAPS.wild.exits.find(x => x.to === 'guandao');
-    ok(gdMapAt(S.guide.tgt.go)[0] === ex.x, '另一張圖：gdMapAt 沒指出口');
+    tgo({ m: 'guandao', x: 30, y: 30, n: '渡陰關' }); const ex = MAPS.wild.exits.find(x => x.to === 'guandao');
+    ok(gdMapAt(TGO)[0] === ex.x, '另一張圖：gdMapAt 沒指出口');
     UI.refresh(); a = await arrows(); const [px, py] = pscr(), ang = (u, v) => Math.atan2(v, u);
     ok(a.length === 1 && Math.abs(ang(a[0][2], a[0][3]) - ang(ex.x * 16 + 8 - camx - px, ex.y * 16 - 10 - camy - py)) < .15, '另一張圖：箭頭沒指往出口 ' + JSON.stringify(a) + ' exit ' + [ex.x, ex.y] + ' P ' + [P.x, P.y]);
     return fail;
@@ -65,25 +70,29 @@ const SHOT = process.env.SHOT || '/tmp/v2yb'; fs.mkdirSync(SHOT, { recursive: tr
   await ev(() => { const ex = MAPS.wild.exits.find(x => x.to === 'guandao'); P.x = ex.x + 26; P.y = ex.y - 8; while (!passable(P.x, P.y) || entAt(P.x, P.y)) P.x++; UI.refresh(); });
   await shot('yb_exit');
 
-  // 4. 不畫：戰鬥中、開著面板、引導關掉；5. 眼下（沒標目的地）、委託；小地圖黃點
+  // 4. 不畫：戰鬥中、開著面板；點掉勾不畫；引導「安靜」也照勾畫；5. 眼下、委託：勾了才指；小地圖黃點
   chk(await ev(async () => {
     const fail = [], ok = (c, m) => { if (!c) fail.push(m); };
-    gdSetTgt({ b: 'hy_board' }); const d = gdWhere(S.guide.tgt.go); P.x = d.x; P.y = d.y + 20; while (!passable(P.x, P.y) || entAt(P.x, P.y)) P.y--; UI.refresh();
+    tgo({ b: 'hy_board' }); const d = gdWhere(TGO); P.x = d.x; P.y = d.y + 20; while (!passable(P.x, P.y) || entAt(P.x, P.y)) P.y--; UI.refresh();
     ok((await arrows()).length === 1, '前提：該有箭頭');
     let fx = P.x + 2; while (!passable(fx, P.y) || entAt(fx, P.y)) fx++; const w = spawnFoe('wolf', fx, P.y);
     ok(dangerNear() && (await arrows()).length === 0, '戰鬥中還在畫'); S.ents.splice(S.ents.indexOf(w), 1);
     invPanel(); ok(!!PANEL && (await arrows()).length === 0, '開著面板還在畫'); closePanel();
-    guideKey().opt = 1; ok((await arrows()).length === 0, '引導「安靜」還在畫'); guideKey().opt = 0;
+    trkSet('lybt', 0); ok((await arrows()).length === 0, '點掉勾還在畫'); trkSet('lybt', 1);
+    guideKey().opt = 1; ok((await arrows()).length === 1, '引導「安靜」時勾著的沒畫'); guideKey().opt = 0;
     ok((await arrows()).length === 1, '開回來沒畫');
-    // 眼下：沒標目的地時照眼下第一條有去處的
-    S.guide.tgt = null; gX().plan = 0; WF_C = null; const n = gdNow().find(x => x.go && gdWhere(x.go));
-    ok(n && JSON.stringify(wfGo()) === JSON.stringify(n.go), '沒標目的地時沒照眼下 ' + JSON.stringify(wfGo()) + ' 眼下 ' + JSON.stringify(gdNow()) + ' opt ' + gdOpt() + ' ret ' + gX().ret);
-    // 委託：眼下退場後照最近接的那件；私人委託做好了回去找交代的人
+    // 眼下：沒勾不指，勾了才指那一列的去處
+    tgo(null); S.guide.tgt = null; gX().plan = 0; const n = gdNow().find(x => x.go && gdWhere(x.go) && x.k);
+    ok(n && !wfList().length, '眼下沒勾就在指 ' + JSON.stringify(wfList()));
+    trkSet(n.k, 1); ok(wfList().length === 1 && JSON.stringify(wfList()[0].go) === JSON.stringify(n.go), '勾了眼下那一列沒照它指 ' + JSON.stringify(wfList()) + ' 眼下 ' + JSON.stringify(gdNow()));
+    trkSet(n.k, 0);
+    // 委託：眼下退場後，「委託」框那一件勾了才指；私人委託做好了回去找交代的人
     S.guide.ret = 1; WF_C = null;
     S.quests.push({ id: 'ybq', town: 'huiyao', giver: 'np_qian', kind: 'collect', item: 'wood', need: 1, prog: 0, status: 'active', taken: day(), reward: 5, fm: 1, title: '測試' }); addItem('wood', 2);
-    ok(JSON.stringify(wfGo()) === '{"who":"np_qian"}', '私人委託交差沒指交代的人 ' + JSON.stringify(wfGo()));
+    UI.refresh(); ok(!wfList().length, '委託沒勾就在指'); document.querySelector('#qhud [data-trk="qybq"]').click();
+    ok(wfList().length === 1 && JSON.stringify(wfList()[0].go) === '{"who":"np_qian"}', '私人委託交差沒指交代的人 ' + JSON.stringify(wfList()));
     const q = S.ents.find(x => x.def === 'np_qian'); P.x = q.x; P.y = q.y + 20; while (!passable(P.x, P.y) || entAt(P.x, P.y)) P.y--; UI.refresh();
-    const t = wfAt(), px = mctx.getImageData(t.x, t.y, 1, 1).data;
+    const t = wfAt()[0], px = t ? mctx.getImageData(t.x, t.y, 1, 1).data : [];
     ok(t && t.e === q && px[0] > 200 && px[1] > 180 && px[2] < 120, '小地圖沒有黃點 ' + JSON.stringify(t && [t.x, t.y]) + ' ' + Array.from(px));
     S.quests.pop(); delete S.guide.ret; WF_C = null;
     return fail;
@@ -149,6 +158,7 @@ const SHOT = process.env.SHOT || '/tmp/v2yb'; fs.mkdirSync(SHOT, { recursive: tr
     ok(a.length === 1 && Math.hypot(a[0][0] - px, a[0][1] - py) < 34 && a[0][2] > 0, '教學：車把式在畫面外沒指過去 ' + JSON.stringify(a));
     P.x = e.x - 2; P.y = e.y; if (!passable(P.x, P.y)) P.x = e.x - 3; UI.refresh(); a = await arrows();
     ok(a.length === 1 && a[0][3] === 1 && Math.abs(a[0][0] - (e.x * 16 + 8 - camx)) < 2, '教學：車把式頭上沒箭頭 ' + JSON.stringify(a));
+    trkSet('tut', 0); a = await arrows(); ok(!a.length, '教學那一列點掉了還在畫 ' + JSON.stringify(a)); trkSet('tut', 1);
     return fail;
   }));
 
