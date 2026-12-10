@@ -25,14 +25,14 @@ function boardPanel() {
         if (c.status === 'open' && boardOpen()) acts.push(optHTML({ act: 'take', label: QTX.take, extra: c.deposit ? `押金 ${c.deposit} 兩` : '', dis: !!c.deposit && P.gold < c.deposit }));   // 打烊只能看榜（上面有提示），不給揭榜、交付鈕
         if (questReady(c) && boardOpen()) acts.push(optHTML({ act: 'claim', label: QTX.deliver, extra: `得銀 ${questReward(c)} 兩` }));
         if (c.status === 'active') acts.push(optHTML({ act: 'drop', label: '放棄', cls: 'danger' }));
-        const st = [[QTX.target, esc(c.title)], ['地點', questWhere(c)],
+        const st = [[QTX.target, hl(c.title)], ['地點', hl(questWhere(c))],
           [QTX.reward, `${questReward(c)} 兩${m !== 1 ? '・' + FV_STR.pay.replace('{m}', m) : ''}`],
           ['押金', c.deposit ? c.deposit + ' 兩' : '無'],
           [QTX.due, questDueText(c) + (c.due ? `（第 ${c.due} 日前）` : '')]];
         if (c.status !== 'open') st.push(['進度', `${questHave(c)}／${c.need}`]);
         const fail = c.fixed ? (c.status === 'open' ? `接下後 ${longDays(c)} 天內交付，逾期撕榜` : '逾期撕榜') : QTX.failDeadline;
         det = `<div class="dt-h"><img src="${qIcon(c)}" alt=""><b>${esc(c.title)}</b><small>${Q_KIND[c.kind] || '委託'}${c.fixed ? '・懸賞' : ''}</small></div>
-<div class="stats qst">${st.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')}</div><p class="note">${fail}。${c.kind === 'collect' ? '贓物也收。' : c.kind === 'deliver' ? `接下先付押金、包裹放進行囊；送到${townName(c.to)}的榜交付，押金一起退。逾期押金沒收。` : '只算接下之後親手殺的。'}</p>${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}`;
+<div class="stats qst">${st.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')}</div><p class="note">${hl(fail + '。' + (c.kind === 'collect' ? '贓物也收。' : c.kind === 'deliver' ? `接下先付押金、包裹放進行囊；送到${townName(c.to)}的榜交付，押金一起退。逾期押金沒收。` : '只算接下之後親手殺的。'))}</p>${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}`;
       }
       const shut = boardOpen() ? '' : `<p class="note warn">${boardName()}${SHL_DATA.TIME_STR.closedTag.replace('{time}', hhmm(Q_HOURS[0]))}：可以看榜，接委託與交付要等開門。</p>`;
       return { title: `委託榜<small>${townName(hereTown())}・${boardName()}・${hereTown() === 'zhenxi' ? '長期貼固定懸賞，交了就撕' : `每天補滿${questMax(hereTown())}張，過期撕榜`}</small>`, cls: 'wide', body: `${shut}<div class="qb"><div class="list">${rows}</div><div class="detail">${det}</div></div>` };

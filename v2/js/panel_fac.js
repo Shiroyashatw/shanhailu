@@ -59,7 +59,7 @@ const facEl = (id) => { let el = $(id); if (!el) { el = document.createElement('
 let FCARD_T = 0;
 // 橫幅（V2-HC 整合成一處）：疊在畫面上方正中，最多三條、各留 4.5 秒（進鎮的城況 2.6 秒）。kind：town 小字灰框；quest、rare、mile、bad 換框色；其餘照舊
 function facBanner(text, kind) {
-  const box = facEl('facban'), el = document.createElement('div'); el.className = 'fb' + (kind ? ' ' + kind : ''); el.textContent = text;
+  const box = facEl('facban'), el = document.createElement('div'); el.className = 'fb' + (kind ? ' ' + kind : ''); el.innerHTML = hl(text, kind);
   box.appendChild(el); while (box.children.length > 3) box.firstChild.remove();
   setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 500); }, kind === 'town' ? 2600 : 4500);
   return el;

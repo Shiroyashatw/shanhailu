@@ -102,6 +102,12 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #log p { margin: 0; text-shadow: 0 1px 0 #000; }
 #log p.old { opacity: .55; }
 #log .good { color: var(--good); } #log .bad { color: var(--danger); } #log .crime { color: var(--crime); } #log .npc { color: var(--npc); } #log .sys { color: var(--accent); }
+/* V2-ZF 文字上色（hl.js）：人 暖黃、地 青綠、物 照品級（凡品淡藍白）、勢力與日子 淡紫、危險 橙紅；〈本事〉金色；數量銀兩時間只加粗。
+   色弱（紅綠）靠亮度分：人亮、地中；物（凡品）很亮、勢力中。整行色跟名詞色太近的那一類加底線（hl.js HL_NEAR） */
+#app .hl-p { color: #ffd66e; } #app .hl-d { color: #4fd8bd; } #app .hl-i { color: #c4dcff; } #app .hl-i[class*=" q-"] { color: var(--q); } #app .hl-f { color: #b89aff; } #app .hl-x { color: #ff8048; }
+#app .hl-s { color: var(--accent); } .hl-n { font-weight: 700; } #app b [class*="hl-"] { margin: 0; }   /* 前面加 #app：面板裡「span 一律灰」那類規則（.stats div span）蓋不掉 */
+.hl-leg { display: block; } .panel:has(.title-art) .hl-leg { display: none; }   /* 開局的歡迎頁也排基本操作：那頁多一行就要捲（tests/hint.js），圖例只放說明頁 */ .hl-leg span { margin-left: 12px; white-space: nowrap; } .hl-leg i { display: inline-block; width: 10px; height: 10px; margin-right: 4px; background: currentColor; vertical-align: 0; }
+.hl-u { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 
 /* 右下:行動列 */
 #bar { position: absolute; right: 12px; bottom: 12px; display: grid; grid-template-columns: repeat(4, 62px); gap: 6px; }
@@ -470,6 +476,7 @@ button.gc:hover { border-color: var(--accent); background: #16252d; }
 <script src="js/mist.js"></script>
 <script src="js/hint.js"></script>
 <script src="js/render.js"></script>
+<script src="js/hl.js"></script>
 <script src="js/grid.js"></script>
 <script src="js/panels.js"></script>
 <script src="js/panel_talk.js"></script>

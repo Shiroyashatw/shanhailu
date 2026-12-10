@@ -135,7 +135,7 @@ function m2Note() {
 }
 { const BP0 = boardPanel; boardPanel = function () {
   BP0(); if (!PANEL || !m2Note()) return;
-  const r0 = PANEL.render; PANEL.render = function () { const r = r0.call(this), n = m2Note(); if (n) r.body = `<div class="evnote"><img src="${icoURL('ui_rumor')}" alt=""><div><b>告示・${esc(n[0])}</b><br><span>${esc(n[1])}</span></div></div>` + r.body; return r; };
+  const r0 = PANEL.render; PANEL.render = function () { const r = r0.call(this), n = m2Note(); if (n) r.body = `<div class="evnote"><img src="${icoURL('ui_rumor')}" alt=""><div><b>告示・${esc(n[0])}</b><br><span>${hl(n[1])}</span></div></div>` + r.body; return r; };
   renderPanel();
 }; }
 { const H0 = hudClock; hudClock = function () {

@@ -100,7 +100,7 @@ function headRender() {
   if (!HEAD) return headClose();
   if (HEAD.kind === 'obj') {
     hmEl.className = 'om'; hmEl.style.width = hmEl.style.height = '';
-    hmEl.innerHTML = `<h3>${esc(HEAD.title)}</h3>${HEAD.text ? `<p>${esc(HEAD.text)}</p>` : ''}`
+    hmEl.innerHTML = `<h3>${esc(HEAD.title)}</h3>${HEAD.text ? `<p>${hl(HEAD.text)}</p>` : ''}`
       + HEAD.opts.map((o, i) => `<button class="opt${o.cls ? ' ' + o.cls : ''}" type="button" data-act="c" data-arg="${i}"${o.dis ? ' disabled' : ''}><kbd>${i + 1}</kbd><span>${esc(o.label)}</span></button>`).join('');
     return;
   }
@@ -113,7 +113,7 @@ function headRender() {
   const pop = now - HEAD._popT < 150;   // 剛打開或換了一圈：圓鈕從他身上彈出去（期間重畫也照演）
   hmEl.className = 'rg' + (HEAD.sub === 1 || HEAD.sub === 2 ? ' red' : '') + (pop ? ' pop' : '');
   HEAD._lay = lay; HEAD._pos = list.map(o => lay.items.find(p => p.o === o));
-  hmEl.innerHTML = `<div class="bub npc rgs"><img class="rgp" src="${portraitURL(e)}" alt="">${talkCardWho(e)}<div class="rgt">${esc(HEAD.line || '……')}</div></div>`
+  hmEl.innerHTML = `<div class="bub npc rgs"><img class="rgp" src="${portraitURL(e)}" alt="">${talkCardWho(e)}<div class="rgt">${hl(HEAD.line || '……', 'npc')}</div></div>`
     + list.map((o, k) => { const ic = hbIcon(o), n = seen[ic] = (seen[ic] || 0) + 1; return hbHTML(o, act.indexOf(o), e, HEAD._pos[k], k, n > 1 ? n : 0); }).join('');   // DOM 照數字的順序（Tab 也照這個走）
 }
 // 一圈的位置（相對他的中心，CSS px）：弧 220°（左上 → 腳下 → 右上），頭頂留給泡泡；鈕距 50px。半徑至少讓站在旁邊（或隔著櫃台）的玩家落在圈內；
@@ -192,8 +192,8 @@ let SAY_N = 0;   // 冒過幾個泡泡（objBump 看撞了有沒有反應；路�
 function say(at, text, o) {
   o = o || {}; if (!text) return; if (!o.chat) SAY_N++;
   for (const s of SAYS.slice()) if (s.at === at || (s.at.length && at.length && s.at[0] === at[0] && s.at[1] === at[1]) || (s.chat && !o.chat)) sayDrop(s);
-  const el = document.createElement('div'); el.className = 'bub' + (o.chat ? ' chat' : at.k ? ' npc' : ''); el.textContent = text; onmap.appendChild(el);
-  SAYS.push({ at, el, text, info: o.info, chat: o.chat, px: P.x, py: P.y, until: performance.now() + (o.ms || 2600 + text.length * (o.info ? 140 : 80)) });
+  const el = document.createElement('div'); el.className = 'bub' + (o.chat ? ' chat' : at.k ? ' npc' : ''); const cls = !o.chat && at.k ? 'npc' : ''; el.innerHTML = hl(text, cls); onmap.appendChild(el);   // 名詞上色（hl.js）
+  SAYS.push({ at, el, text, cls, info: o.info, chat: o.chat, px: P.x, py: P.y, until: performance.now() + (o.ms || 2600 + text.length * (o.info ? 140 : 80)) });
 }
 function sayDrop(s) { s.el.remove(); SAYS.splice(SAYS.indexOf(s), 1); }
 
@@ -325,7 +325,7 @@ function actPost(now) {
     const [sx, sy, ts] = placeAt(s.at, now), mx = sx + ts / 2, my = sy + ts / 2, off = mx < 0 || mx > W || my < 0 || my > H;
     if (off && s.chat) { sayDrop(s); continue; }   // 路人閒聊走出畫面就收
     if (s.el.classList.contains('edge') !== off) {   // 說話的人在畫面外：縮成貼邊的一小條「→ 名字：話」，回到畫面再展開
-      s.el.classList.toggle('edge', off); s.el.textContent = off ? (s.at.k && DEF[s.at.def] ? eName(s.at) + '：' : '') + s.text : s.text;
+      s.el.classList.toggle('edge', off); s.el.innerHTML = hl(off ? (s.at.k && DEF[s.at.def] ? eName(s.at) + '：' : '') + s.text : s.text, s.cls);
     }
     if (off) s.el.dataset.arr = '↖↑↗←・→↙↓↘'[(my < 0 ? 0 : my > H ? 6 : 3) + (mx < 0 ? 0 : mx > W ? 2 : 1)];
     const w = s.el.offsetWidth, h = s.el.offsetHeight, hit = (x, y) => placed.find(r => x < r[0] + r[2] && r[0] < x + w && y < r[1] + r[3] && r[1] < y + h);

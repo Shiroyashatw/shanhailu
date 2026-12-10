@@ -254,7 +254,7 @@ function tutDraw() {
   const T = S.tut, n = DEF[st.who].n, who = tutNpc(st.who), sleep = who && who.st === 's';
   const goal = T.ph === 'go' ? (T.i === 0 ? st.go : st.come && !sleep ? `${n}正朝你走過來，等他一下，或迎上去撞他說話。` : `去找${n}說話（${st.where}）。`) : T.ph === 'back' ? `做到了，回去找${n}。` : st.goal();
   const key = T.ph === 'do' ? st.key : T.i === 0 && T.ph === 'go' ? st.goKey : st.come && T.ph === 'go' ? '空白鍵等一回合；撞上他就是說話' : '跟著黃箭頭走；撞上他就是說話';
-  box.innerHTML = `<div class="th"><span>教學 ${T.i + 1}/${TUT.length}・${esc(st.t)}</span><small>${esc(n)}</small></div><div class="tg">${esc(goal)}${sleep && T.ph !== 'do' ? '（他睡了，天亮再找他）' : ''}</div><div class="tk">${esc(key)}</div>`;
+  box.innerHTML = `<div class="th"><span>教學 ${T.i + 1}/${TUT.length}・${esc(st.t)}</span><small>${esc(n)}</small></div><div class="tg">${hl(goal)}${sleep && T.ph !== 'do' ? '（他睡了，天亮再找他）' : ''}</div><div class="tk">${esc(key)}</div>`;
   box.hidden = false;
 }
 // 現在要標的：人（頭上「！」）或格子（跳動的箭頭）

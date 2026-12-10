@@ -83,7 +83,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 const evtNote = () => { const e = evtNow(); return e && evtDef(e).notice(e); };
 { const BP0 = boardPanel; boardPanel = function () {
   BP0(); const n = evtNote(); if (!PANEL || !n) return;
-  const r0 = PANEL.render; PANEL.render = function () { const r = r0.call(this); const n2 = evtNote(); if (n2) r.body = `<div class="evnote"><img src="${icoURL('ui_rumor')}" alt=""><div><b>告示・${esc(n2[0])}</b><br><span>${esc(n2[1])}</span></div></div>` + r.body; return r; };
+  const r0 = PANEL.render; PANEL.render = function () { const r = r0.call(this); const n2 = evtNote(); if (n2) r.body = `<div class="evnote"><img src="${icoURL('ui_rumor')}" alt=""><div><b>告示・${esc(n2[0])}</b><br><span>${hl(n2[1])}</span></div></div>` + r.body; return r; };
   renderPanel();
 }; }
 // 進鎮：城況那一行之後，再出一條大事的橫幅

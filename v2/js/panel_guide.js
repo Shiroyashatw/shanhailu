@@ -61,7 +61,7 @@ function gdRenderNow() {
   if (g.fold) { gnowEl.className = 'card fold'; gnowEl.innerHTML = '<span data-gn="fold" style="cursor:pointer">眼下 ▸</span>'; return; }
   gnowEl.className = 'card';
   gnowEl.innerHTML = `<div class="gn-h"><span>眼下</span><button type="button" data-gn="fold" title="收起">收</button></div>`
-    + L.map((x, i) => { const w = gdWhere(x.go); return `<button class="gn-ln${x.warn ? ' warn' : ''}${tgt && tgt === JSON.stringify(x.go) ? ' on' : ''}" type="button" data-gn="${i}" data-tip="gnow:${i}"><img src="${icoURL(x.ic || 'ui_quest')}" alt=""><span>${esc(x.text)}<small>${x.by ? esc(x.by) + '　' : ''}${w ? '→ ' + esc(w.n) : '消息頁'}</small></span></button>`; }).join('');
+    + L.map((x, i) => { const w = gdWhere(x.go); return `<button class="gn-ln${x.warn ? ' warn' : ''}${tgt && tgt === JSON.stringify(x.go) ? ' on' : ''}" type="button" data-gn="${i}" data-tip="gnow:${i}"><img src="${icoURL(x.ic || 'ui_quest')}" alt=""><span>${hl(x.text)}<small>${x.by ? esc(x.by) + '　' : ''}${w ? '→ ' + esc(w.n) : '消息頁'}</small></span></button>`; }).join('');
 }
 gnowEl.addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-gn]'); if (!b || !S) return; const v = b.dataset.gn, g = gX();
