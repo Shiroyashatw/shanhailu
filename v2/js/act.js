@@ -196,13 +196,13 @@ function sayDrop(s) { s.el.remove(); SAYS.splice(SAYS.indexOf(s), 1); }
 // 動手要花的時間：關掉面板與選單，人物頭上一圈慢慢填滿（真實時間照遊戲時間分三檔），跑完才呼叫 done（出結果）。
 // 兩小時以內的：跑條期間遊戲時間一步步（2 分鐘）往前，別人照常走、時鐘跟著跳（game.js PT_PRE）；跑完 done 裡的 passTime 只補玩家那一半。
 // 期間按移動鍵或 Esc 放棄、有敵人靠近被打斷：已經過去的時間算數（世界真的動了），動作沒做成、不擲骰。開始時身邊就有敵人的、更長的照舊跑完才一次過時間。
-// o.crime：這是壞事，跑條時看得到你的人頭上有眼睛。o.anim：演哪一種動作（anim.js TA_ANIM），沒給照標籤推。o.still：實際花的時間跟跑條寫的不一樣（只花一手、照完成那一刻算到天黑…），不先演。測試用：window.ACT_FAST 為真時立刻跑完，回傳 done 的結果
+// o.crime：這是壞事，跑條時看得到你的人頭上有眼睛。o.anim：演哪一種動作（anim.js TA_ANIM），沒給照標籤推。o.still：實際花的時間跟跑條寫的不一樣（只花一手、照完成那一刻算到天黑…），不先演。o.cap：跑條最長幾毫秒（製作面板）。測試用：window.ACT_FAST 為真時立刻跑完，回傳 done 的結果
 const ACT_STEP_MAX = 120;   // 超過兩小時（守夜、操練…）不一步步演：一秒半裡走六十步以上，看起來只是更快的瞬移
 let ACT_STEP = 0;            // 正在先演一步：這一步的移動補間要拉長到下一步（UI.anim）
 function actRing(mins, label, done, o) {
   o = o || {}; const tgt = ACT_AT || (HEAD && (HEAD.kind === 'obj' ? HEAD.at : HEAD.e)); closePanel(); headClose(); stopHold();
   const steps = Math.round(mins / 2);
-  ACT = { t0: performance.now(), dur: mins <= 10 ? 500 : mins <= 60 ? 1000 : 1500, label, done, crime: !!o.crime,
+  ACT = { t0: performance.now(), dur: Math.min(o.cap || 1e9, mins <= 10 ? 500 : mins <= 60 ? 1000 : 1500), label, done, crime: !!o.crime,
     pre: steps >= 2 && mins <= ACT_STEP_MAX && !o.still && !window.ACT_FAST && !dangerNear() ? { steps, n: 0, t0: S.t } : null };
   if (window.ACT_FAST) return actEnd();
   ACT.ta = taStart(label, o, tgt);   // 拿工具朝對象做動作（anim.js）；ACT 一空就收
@@ -308,9 +308,13 @@ function actPost(now) {
     s.el.classList.toggle('dn', y > sy); s.el.style.setProperty('--tx', Math.round(clamp(sx + ts / 2 - x, 12, w - 12)) + 'px');   // 小尾巴指向說話的人
     s.el.style.transform = `translate(${x}px,${Math.round(y)}px)`;
   }
-  if (ACT) {   // 跑條：人物頭上的圓圈（放不下就放腳下）
-    const pp = rpos(P, now), t = clamp((now - ACT.t0) / ACT.dur, 0, 1), r = Math.max(9, zoom * 4.2), cx = (pp[0] * 16 + 8 - camx) * zoom;
-    let cy = (pp[1] * 16 - 6 - camy) * zoom - r; if (cy - r < 6) cy = (pp[1] * 16 + 18 - camy) * zoom + r;
+  if (ACT) {   // 跑條：人物頭上的圓圈（放不下就放腳下）；在演動作時頭頂留給舉起的工具：放腳下（對象在腳下就放身旁）
+    const pp = rpos(P, now), t = clamp((now - ACT.t0) / ACT.dur, 0, 1), r = Math.max(9, zoom * 4.2), ta = ACT.ta;
+    let cx = (pp[0] * 16 + 8 - camx) * zoom, cy = (pp[1] * 16 - 6 - camy) * zoom - r;
+    if (ta) {
+      const side = () => { cx = (pp[0] * 16 + 16 - camx) * zoom + r + 6; cy = (pp[1] * 16 + 6 - camy) * zoom; };
+      if (ta.ty > P.y) side(); else { cx -= ta.fx * 4 * zoom; cy = (pp[1] * 16 + 18 - camy) * zoom + r; if (cy + r > ctx.canvas.height - 6) side(); }
+    } else if (cy - r < 6) cy = (pp[1] * 16 + 18 - camy) * zoom + r;
     ringDraw(cx, cy, r, t, ACT.crime ? '#c79bff' : '#f2b441', ACT.label);
   }
   gainFloats();

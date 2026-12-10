@@ -3,9 +3,10 @@
  * 鍵盤：數字鍵＝左邊的選項（打造是圖樣，其餘是材料），Enter 製作，Backspace 清空，Esc 關閉。
  * V2-JD 煉藥：沒認出的藥性寫「？」，預覽只算認得的；嚐一口、請教、修爐的按鈕。 */
 const fxText = (id, I = ITEMS[id]) => [itemInfo(I).replace(/ · 價值 \d+$/, '').replace(/^價值 \d+$/, ''), I.cure ? '解毒' : '', I.cold ? '寒意 ' + (I.cold > 0 ? '+' : '−') + Math.abs(I.cold) : '', I.t === 'tool' ? ((SHL_DATA.ITEMS[id] || {}).desc || TYPE_NAME[I.t]).replace(/。.*$/, '') : ''].filter(Boolean).join(' · ');
+const CRAFT_ANIM = { duan: 'forge', peng: 'cook', yao: 'cook', pi: 'skin', fu: 'write' };   // 製作面板按「做」時演哪一種（anim.js TA_ANIM）
 function craftPanel(sk, place) {
   const T = CK[sk];
-  openPanel({ live: 1, c: craftNew(sk, place), msg: '',
+  openPanel({ live: 1, c: craftNew(sk, place), msg: '', at: ACT_AT && ACT_AT.slice(),   // at：撞的那座爐／鐵砧，做的時候朝它演
     render() {
       const c = this.c, pl = craftPlan(c), st = pl.st, res = pl.res, ico = (id) => `<img src="${itemIconURL(id)}" alt="">`;
       const mat = (k) => { const [id, q] = matOf(k); return { id, q }; };   // 材料一個品級一列（鍵見 craft.js matKey）
@@ -75,6 +76,14 @@ function craftPanel(sk, place) {
       taste(id) { const n = S.log.length; craftTaste(id); this.msg = S.log.slice(n).map(m => m.t).join('') || lastLog(); if (S.over) closePanel(); },
       ask() { craftTeach(this.c); this.msg = lastLog(); },
       fix(k) { yaoRepair(this.c, k); this.msg = lastLog(); },
-      make() { const n = S.log.length; craftMake(this.c); this.msg = S.log.slice(n).map(m => m.t).join('') || lastLog(); }
+      make() {
+        const run = () => { const n = S.log.length, r = craftMake(this.c); this.msg = S.log.slice(n).map(m => m.t).join('') || lastLog(); return r; };
+        const c = this.c, pl = craftPlan(c);
+        if (window.ACT_FAST || pl.why.length || dangerNear() || (pl.fee && P.gold < pl.fee)) return void run();   // 做不了的照舊在面板上說為什麼
+        // 收起面板、在爐前演一段（整批一次、最長 0.9 秒；still：時間照舊由 craftMake 一次過），做完開回同一個面板、停在同一張配方上
+        ACT_AT = this.at; const T = CK[c.sk];
+        try { actRing(pl.hours * 60, T.verb + (pl.out && !pl.hid ? ITEMS[pl.out].n : ''), () => { const r = run(); if (!PANEL && !S.over && !S.arrest) openPanel(this); return r; }, { anim: CRAFT_ANIM[c.sk], still: 1, cap: 900 }); }
+        finally { ACT_AT = null; }
+      }
     } });
 }

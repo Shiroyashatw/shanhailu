@@ -1,5 +1,6 @@
 // V2-TA 動作動畫：標籤自動推動作、有鎬沒鎬拿的工具不同、跑條期間 animNow() 回報、跑完與被打斷就收、ACT_FAST 下完全不演、
-// 一段動作期間有碎屑與擊中音、遊戲內經過的分鐘數跟沒有動畫時一樣、路人 e.anim 與鐵匠。截圖存到 /tmp/v2ta/
+// 一段動作期間有碎屑與擊中音、遊戲內經過的分鐘數跟沒有動畫時一樣、路人 e.anim 與鐵匠。
+// V2-UA：舉過頭的一格與進度圈讓位、採的籃子與攪煮的鐵勺、製作面板按「做」先在爐前演再開回來。截圖存到 /tmp/v2ta/
 const { chromium } = require('playwright');
 const fs = require('fs');
 const url = 'file://' + require('path').resolve(__dirname, '../index.html');
@@ -94,6 +95,41 @@ const SHOT = '/tmp/v2ta'; fs.mkdirSync(SHOT, { recursive: true });
     return r;
   });
   ok(out.npc.dig === 'dig' && out.npc.day === 'forge' && !out.npc.night && out.npc.reap === 'reap' && out.npc.snow === 'dig', '路人動作不對 ' + JSON.stringify(out.npc));
+
+  // 7. V2-UA 砍、挖礦有舉過頭的一格；演動作時進度圈在腳下（不在頭頂），沒演時照舊在頭頂
+  out.up = await ev(() => ['chop', 'mine', 'forge'].filter(a => !TA_ANIM[a].f.some(f => (f[0] === 0 || f[0] === 7) && f[2] <= 5)));
+  ok(!out.up.length, '這幾種沒有舉過頭的一格 ' + out.up.join('、'));
+  out.ring = await ev(async () => {
+    const r0 = ringDraw, seen = []; ringDraw = function (cx, cy, r) { seen.push(cy); return r0.apply(this, arguments); };
+    const head = () => (rpos(P, performance.now())[1] * 16 - camy) * zoom;
+    for (let k = 0; k < MW * MH; k++) { const x = k % MW, y = (k / MW) | 0; if (y > 15 && y < MH - 15 && x > 15 && x < MW - 15 && passable(x, y) && !entAt(x, y)) { P.x = x; P.y = y; break; } }   // 地圖中間：鏡頭置中，頭頂放得下
+    addItem('axe2h', 1); actRing(60, '砍樹', () => {}); await new Promise(res => setTimeout(res, 120)); const a = { cy: seen.pop(), head: head() }; ACT = null;
+    actRing(60, '發呆', () => {}); await new Promise(res => setTimeout(res, 120)); const b = { cy: seen.pop(), head: head() }; ACT = null;
+    ringDraw = r0; takeItems('axe2h', 1); return { anim: a.cy > a.head + 16 * zoom, plain: b.cy < b.head };
+  });
+  ok(out.ring.anim && out.ring.plain, '進度圈位置不對（演動作要在腳下、沒演在頭上）' + JSON.stringify(out.ring));
+  // 8. 採：手上提著籃子、擊中那格捏著一株；攪煮：鐵勺（亮色）
+  out.pickcook = await ev(() => ({ held: TA_ANIM.pick.held && TA_ANIM.pick.held[0], sprig: TA_ANIM.pick.f.filter(f => f[6]).every(f => f[7] === 'sprig'), ladle: TA_ANIM.cook.tool().tint }));
+  ok(out.pickcook.held === 'basket' && out.pickcook.sprig && out.pickcook.ladle === 'fe', '採或攪煮的道具不對 ' + JSON.stringify(out.pickcook));
+  // 9. 製作面板：按「做」→ 面板收起、在灶前演攪煮、跑條不超過一秒、時間不先動；跑完開回同一個面板、留在同一張方子上、經過的時間跟 ACT_FAST 一樣
+  const setup = () => ev(() => {
+    closePanel(); ACT = null; S.ents = S.ents.filter(e => e.k !== 'mon'); P.gold = 500; addItem('meat', 2);
+    let at = null; for (let k = 0; k < MW * MH && !at; k++) if (OB[k] === O.FURNACE && ZN[k] === BIDX.hy_inn) { const x = k % MW, y = (k / MW) | 0; for (const [dx, dy] of DIRS) if (passable(x + dx, y + dy) && !entAt(x + dx, y + dy)) { at = [x, y, x + dx, y + dy]; break; } }
+    P.x = at[2]; P.y = at[3]; objBump(at[0], at[1]); PANEL.on.rec.call(PANEL, 'r_ra'); renderPanel();
+    window.TT0 = S.t; window.PN0 = PANEL; return { pl: craftPlan(PANEL.c).hours * 60, at };
+  });
+  const cs = await setup();
+  await p.click('#panel [data-act="make"]'); await p.waitForTimeout(150);
+  out.craftMid = await ev(() => ({ panel: !!PANEL, now: animNow(), dur: ACT && ACT.dur, dt: S.t - TT0, tx: ACT && ACT.ta && [ACT.ta.tx, ACT.ta.ty] }));
+  ok(!out.craftMid.panel && out.craftMid.now && out.craftMid.now.anim === 'cook' && out.craftMid.dur <= 1000 && out.craftMid.dt === 0 && String(out.craftMid.tx) === String(cs.at.slice(0, 2)), '製作時沒有收起面板在灶前演 ' + JSON.stringify(out.craftMid));
+  await p.waitForTimeout(1000);
+  out.craftEnd = await ev(() => ({ same: PANEL === PN0, act: !!ACT, dt: S.t - TT0, n: countItem('ration'), rec: !!document.querySelector('#panel .tab.on[data-act="rec"][data-arg="r_ra"]'), msg: PANEL && PANEL.msg }));
+  ok(out.craftEnd.same && !out.craftEnd.act && out.craftEnd.dt === cs.pl && out.craftEnd.n >= 1 && out.craftEnd.rec && /做成/.test(out.craftEnd.msg), '做完沒開回原面板或時間不對 ' + JSON.stringify(out.craftEnd));
+  await setup(); await ev(() => { window.ACT_FAST = true; });
+  await p.click('#panel [data-act="make"]');
+  out.craftFast = await ev(() => { const r = { same: PANEL === PN0, act: !!ACT, dt: S.t - TT0 }; window.ACT_FAST = false; return r; });
+  ok(out.craftFast.same && !out.craftFast.act && out.craftFast.dt === cs.pl, 'ACT_FAST 下製作不是立刻完成 ' + JSON.stringify(out.craftFast));
+  await ev(() => closePanel());
 
   ok(!errs.length, 'console 有錯 ' + errs.slice(0, 3).join(' | '));
   console.log(JSON.stringify(out));

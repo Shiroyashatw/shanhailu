@@ -1,6 +1,6 @@
 'use strict';
 /* V2-TA 動作動畫的工具小圖：直立畫一次（握把在下、頭在上），轉 90° 的倍數得到四個方向（像素不糊），描一圈深色外框。
- * 字元：d m M 金屬暗中亮、b B 木柄暗亮、g G 葉、s S 麻布、w 水。金屬那三色跟著工具的成色換（taTint）。 */
+ * 字元：k 墨、d m M 金屬暗中亮、b B 木柄暗亮、g G 葉、s S 麻布、w 水。金屬那三色跟著工具的成色換（taTint）。 */
 const TA_TOOL = {
   axe: { g: [2, 11], rows: [
     '..b..M.',
@@ -80,9 +80,9 @@ const TA_TOOL = {
     '..b..',
     '..b..'] },
   ladle: { g: [2, 7], rows: [
-    '.BBB.',
-    'bBBBb',
-    '.bbb.',
+    '.dmd.',
+    'dMMMd',
+    '.dmd.',
     '..B..',
     '..b..',
     '..B..',
@@ -103,6 +103,21 @@ const TA_TOOL = {
     'SSSSSsSS',
     'sSSSSSSs',
     '.ssssss.'] },
+  basket: { g: [3, 0], rows: [
+    '.bBBb.',
+    'b....b',
+    'SsSsSS',
+    'sSsSsS',
+    'SsSsSs',
+    '.ssss.'] },
+  brush: { g: [1, 6], rows: [
+    '.k.',
+    '.S.',
+    'SSS',
+    '.d.',
+    '.B.',
+    '.b.',
+    '.b.'] },
   sprig: { g: [2, 6], rows: [
     'G...G',
     'gG.Gg',
@@ -119,7 +134,7 @@ const TA_TINT = {
   jin: { d: '#7a5a1a', m: '#c89a3a', M: '#ffe08a' },
   mu: { d: '#5a3a22', m: '#8a5a34', M: '#c08a52' }
 };
-const TA_BASE = { b: '#6a4428', B: '#b07a48', g: '#3f7a3a', G: '#7fc062', s: '#8a7048', S: '#c4a46a', w: '#5aa2d6' };
+const TA_BASE = { k: '#16121c', b: '#6a4428', B: '#b07a48', g: '#3f7a3a', G: '#7fc062', s: '#8a7048', S: '#c4a46a', w: '#5aa2d6' };
 const TA_SPR = new Map();
 // 一張工具圖（轉 r×45° 順時針；偶數＝90° 的倍數，像素照搬；奇數＝斜 45°，反向取樣最近的格）：{ c 畫布（含外框）, gx, gy 握把在畫布上的位置 }
 function taSpr(id, tint, r) {

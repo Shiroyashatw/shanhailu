@@ -5,27 +5,32 @@
  * 路人：e.anim 或 DEF[e.def].anim 有值就循環演同一套（不存檔）；鐵匠白天站在鐵砧邊自己敲。
  * 加一種新動作：TA_ANIM 加一條（工具、碎屑、音、各格），TA_WORDS 加關鍵字；新工具圖加在 art_anim.js TA_TOOL。 */
 
+// held：[圖, 握把 x, y]：另一手一直提著的（採的籃子）。
 // 一格：[工具轉向 r（每 45° 一檔，順時針：0 朝上、2 朝前、4 朝下、6 朝後；null＝空手）, 握把 x, y（身體座標，臉朝右）, 身體位移 bx（往前）, by（往下）, 毫秒, 擊中, 換工具]
 const TA_BARE = [[null, 12, 12, 0, 0, 170], [null, 14, 11, 1, 0, 110, 1], [null, 13, 12, 1, 1, 130], [null, 12, 12, 0, 0, 120]];
 const TA_ANIM = {
   chop: { npc: 'axe', tool: () => taHas(it => ITEMS[it.id] && ITEMS[it.id].wtype === 'fu' && ITEMS[it.id].ic === 'w_axe', 'axe') || taHas('hammer', 'hammer'),   // 斧頭；只有鐵鎚就拿鎚（stir.js 倒樹也認鎚）
     fx: 'wood', snd: 'chop',
-    f: [[1, 12, 7, 0, -1, 170], [2, 12, 11, 1, 1, 90, 1], [3, 12, 12, 1, 1, 150], [2, 12, 10, 0, 0, 120]] },
+    f: [[7, 9, 3, -1, -1, 200], [0, 11, 4, 0, -1, 60], [2, 12, 11, 1, 1, 90, 1], [3, 12, 12, 1, 1, 150], [2, 12, 10, 0, 0, 110]] },   // 舉過頭往後仰 → 劈下
   mine: { npc: 'pick', tool: () => taHas('pickaxe', 'pick'), fx: 'ore', snd: 'clink',
-    f: [[1, 12, 6, 0, -1, 190], [2, 12, 10, 1, 1, 80, 1], [3, 12, 11, 1, 1, 110], [2, 12, 9, 0, -1, 130]] },
-  pick: { fx: 'leaf', snd: 'rustle',
-    f: [[null, 14, 13, 1, 2, 180], [null, 14, 14, 1, 2, 110, 1], [0, 13, 12, 0, 1, 150, 0, 'sprig'], [0, 12, 10, 0, 0, 140, 0, 'sprig']] },
+    f: [[7, 9, 3, -1, -1, 210], [0, 11, 4, 0, -1, 60], [3, 12, 11, 1, 1, 80, 1], [3, 12, 11, 1, 1, 110], [2, 12, 9, 0, 0, 120]] },
+  // 採：另一手提著小籃（held），彎腰伸手 → 捏住一株 → 提起來 → 放進籃
+  pick: { fx: 'leaf', snd: 'rustle', held: ['basket', 3, 9],
+    f: [[null, 14, 13, 1, 2, 170], [0, 14, 14, 1, 2, 120, 1, 'sprig'], [0, 12, 10, 0, 1, 140, 0, 'sprig'], [0, 5, 8, 0, 0, 170, 0, 'sprig']] },
   dig: { npc: 'shovel', tool: () => taHas('shovel', 'shovel') || taHas('hoe', 'hoe'), fx: 'soil', snd: 'dig',
     fs: { hoe: [[1, 12, 8, 0, -1, 170], [3, 12, 12, 1, 1, 90, 1], [3, 12, 12, 1, 1, 130], [2, 12, 10, 0, 0, 130]],
       shovel: [[3, 11, 8, 0, -1, 160], [3, 12, 10, 1, 1, 100, 1], [2, 12, 10, 1, 1, 130], [1, 12, 9, 0, -1, 140]] } },
   reap: { tool: () => ({ id: 'sickle', tint: 'fe' }), fx: 'straw', snd: 'swish',   // 鐮刀：秋收的莊頭、自己的田邊都有，不查行囊
     f: [[6, 10, 11, 0, 0, 150], [1, 12, 10, 0, 0, 80], [3, 13, 12, 1, 1, 90, 1], [3, 13, 12, 1, 1, 170]] },
   skin: { npc: 'knife', tool: () => taHas('hunt_knife', 'knife') || taHas(it => ITEMS[it.id] && ITEMS[it.id].wtype && ITEMS[it.id].t === 'weapon', 'knife'), fx: 'fur', snd: 'tap',
-    f: [[3, 12, 13, 1, 2, 130], [3, 14, 13, 1, 2, 110, 1], [3, 12, 13, 1, 2, 130], [3, 14, 13, 1, 2, 110, 1]] },
+    f: [[2, 11, 11, 1, 2, 140], [3, 15, 14, 1, 2, 110, 1], [2, 11, 11, 1, 2, 140], [3, 15, 14, 1, 2, 110, 1]] },   // 刀往前下方一拉一收
   forge: { tool: () => ({ id: 'hammer', tint: 'fe' }), fx: 'spark', snd: 'clink',
-    f: [[1, 12, 5, 0, -1, 180], [2, 12, 9, 1, 0, 80, 1], [2, 12, 9, 1, 0, 110], [1, 12, 7, 0, 0, 140]] },
-  cook: { tool: () => ({ id: 'ladle', tint: 'mu' }), fx: 'steam',
-    f: [[3, 12, 10, 0, 0, 140], [3, 13, 10, 0, 0, 140, 1], [3, 13, 11, 0, 0, 140], [3, 12, 11, 0, 0, 140]] },
+    f: [[0, 11, 4, 0, -1, 180], [2, 12, 9, 1, 0, 80, 1], [2, 12, 9, 1, 0, 110], [1, 12, 7, 0, 0, 140]] },
+  // 攪煮：鐵勺（亮色＋外框，暖色灶前才看得到）在鍋裡繞圈，兩下各冒一團蒸氣
+  cook: { tool: () => ({ id: 'ladle', tint: 'fe' }), fx: 'steam',
+    f: [[3, 11, 9, 0, 0, 140], [3, 14, 9, 1, 0, 140, 1], [3, 14, 11, 1, 1, 140], [3, 11, 11, 0, 1, 140, 1]] },
+  write: { tool: () => ({ id: 'brush', tint: 'fe' }),   // 畫符：筆尖朝下，在案上一撇一捺
+    f: [[3, 12, 4, 1, 1, 160], [3, 14, 5, 1, 1, 130], [4, 15, 2, 1, 1, 160], [3, 13, 4, 1, 1, 130]] },
   water: { tool: () => ({ id: 'bucket', tint: 'mu' }), fx: 'water', snd: 'drip',
     f: [[0, 13, 9, 0, 0, 180], [1, 13, 9, 1, 0, 120, 1], [2, 13, 9, 1, 0, 170], [0, 13, 9, 0, 0, 130]] },
   carry: { tool: () => ({ id: 'sack', tint: 'fe' }), nohand: 1,
@@ -37,6 +42,7 @@ const TA_ANIM = {
 const TA_WORDS = [
   [/釣|查|翻牆|帶孩子|搭騾|埋伏|帳/, null],
   [/礦|鑿|挖神骨|挖玄石/, 'mine'],
+  [/畫符/, 'write'],
   [/砍|劈|伐|清路/, 'chop'],
   [/剝|硝皮|處理魚/, 'skin'],
   [/割|收成|打穀/, 'reap'],
@@ -59,8 +65,8 @@ function taHas(want, id) {
   return { id, tint: g >= top ? 'jin' : g >= 2 ? 'gang' : 'fe' };
 }
 // 碎屑的顏色：對象是礦就用礦色、雪冰就白、樹就木與葉
-const TA_COL = { wood: ['#c08a52', '#8a5a34', '#e0b880'], leaf: ['#b4e07a', '#e2f0a0'], soil: ['#7a5536', '#a9744a', '#5a3f28'], snow: ['#f4f6fa', '#d6e0ea'],
-  straw: ['#d9c58c', '#b89a5a'], fur: ['#8a7a6a', '#6a3a32'], spark: ['#ffd84a', '#fff6b0', '#ff9a3a'], steam: ['#e8eef2'], water: ['#8fc7f0', '#5aa2d6'], ore: ['#6e6878', '#544e5e'] };
+const TA_COL = { wood: ['#c08a52', '#8a5a34', '#e0b880'], leaf: ['#d8f070', '#9ad04a', '#f0e080'], soil: ['#7a5536', '#a9744a', '#5a3f28'], snow: ['#f4f6fa', '#d6e0ea'],
+  straw: ['#d9c58c', '#b89a5a'], fur: ['#8a7a6a', '#6a3a32'], spark: ['#ffd84a', '#fff6b0', '#ff9a3a'], steam: ['#ffffff', '#dfe8ee'], water: ['#8fc7f0', '#5aa2d6'], ore: ['#6e6878', '#544e5e'] };
 function taCols(fx, k, label) {
   const o = k >= 0 ? OB[k] : 0, n = o && ODEF[o] ? ODEF[o].n : '';
   if ((fx === 'soil' || fx === 'ore') && /雪|冰/.test(label + n)) return TA_COL.snow;
@@ -80,7 +86,7 @@ function taStart(label, o, tgt) {
   if (tgt) { if (tgt.length) [tx, ty] = tgt; else if (tgt.x !== undefined) { tx = tgt.x; ty = tgt.y; } }
   const dx = Math.sign(tx - P.x), dy = Math.sign(ty - P.y), k = inb(tx, ty) && OB[K(tx, ty)] && !(tx === P.x && ty === P.y) ? K(tx, ty) : -1;
   return { a, D, tool: tl, f, cyc: f.reduce((s, x) => s + x[5], 0), t0: performance.now(), tx, ty, k, fx: dx || P.fx || 1, up: !dx && dy < 0 ? 1 : 0,
-    col: taCols(D.fx, k, label), last: -1, hits: 0, bare: !!(D.tool && !tl) };
+    col: taCols(D.fx, k, label), last: -1, hits: 0, bare: !!(D.tool && !tl), lift: a === 'cook' && k >= 0 && OB[k] === O.FURNACE ? -6 : 0 };   // 灶台高：鍋在頭的高度，勺與蒸氣跟著抬
 }
 // 現在演的是什麼（給測試與別的檔問）：{ anim, tool, frame, hits } 或 null
 function animNow() { const t = ACT && ACT.ta; if (!t) return null; const p = taFrame(t, performance.now()); return { anim: t.a, tool: t.tool ? t.tool.id : null, frame: p.i, hits: t.hits }; }
@@ -137,11 +143,11 @@ function taHit(t, e, now) {
     case 'ore': for (let i = 0; i < 3; i++) add(back * (.015 + r(i) * .035), -.06 - r(i + 3) * .03, .0005, 380, c[i % c.length], i ? 1 : 2);
       for (let i = 0; i < 2; i++) add((r(i + 6) - .5) * .12, -.05 - r(i + 7) * .06, .0002, 160, i ? '#fff6b0' : '#ffd84a'); break;
     case 'soil': for (let i = 0; i < 3; i++) add(back * (.02 + r(i) * .03), -.07 - r(i + 3) * .03, .0005, 420, c[i % c.length], i ? 1 : 2); break;
-    case 'leaf': for (let i = 0; i < 2; i++) TA_PT.push({ x: sx + (i ? 2 : -2), y: sy - 6, vx: (i ? 1 : -1) * .01, vy: -.02, g: .00006, life: 700, t0: now, c: c[i], s: 1, sway: 1 }); break;
+    case 'leaf': for (let i = 0; i < 3; i++) TA_PT.push({ x: sx + (i - 1) * 3, y: sy - 4, vx: (i - 1) * .012, vy: -.03, g: .00008, life: 800, t0: now + i * 50, c: c[i % c.length], s: 2, sway: 1, ol: 1 }); break;   // 描深框：草地上才看得見
     case 'straw': for (let i = 0; i < 3; i++) add(back * (.02 + r(i) * .03), -.05 - r(i + 3) * .04, .0003, 420, c[i % c.length]); break;
     case 'fur': add(back * .02, -.04, .0003, 300, c[0]); break;
     case 'spark': for (let i = 0; i < 4; i++) add((r(i) - .5) * .14, -.06 - r(i + 3) * .07, .0004, 260, c[i % c.length]); break;
-    case 'steam': for (let i = 0; i < 3; i++) TA_PT.push({ x: sx + (i - 1) * 3, y: sy, vx: 0, vy: -.02, g: 0, life: 1000, t0: now + i * 160, c: c[0], s: 2, sway: 1, fade: 1 }); break;
+    case 'steam': for (let i = 0; i < 4; i++) TA_PT.push({ x: t.tx * 16 + 4 + i * 3, y: t.ty * 16 + 3 + (t.lift || 0), vx: (i - 1.5) * .003, vy: -.022, g: 0, life: 1200, t0: now + i * 110, c: c[i & 1], s: 3, sway: 1, fade: 1 }); break;   // 鍋口一整排白氣
     case 'water': for (let i = 0; i < 4; i++) TA_PT.push({ x: sx, y: sy, vx: t.fx * (.01 + r(i) * .025), vy: .005, g: .0004, life: 300, t0: now + i * 40, c: c[i % c.length], s: i ? 1 : 2 }); break;
   }
 }
@@ -152,12 +158,13 @@ function taFlash(k, im, x, y) { if (TA_JOLT.flash && k === TA_JOLT.k && NOW - TA
 /* ---------- 畫：工具、手、身體位移（在 drawEnt 已經鏡射好的座標裡畫，臉朝右） ---------- */
 function taDraw(spr, pose, look) {
   const [r, gx, gy, bx, by, , , alt] = pose.fr, t = pose.t, tool = alt ? { id: alt, tint: 'fe' } : r === null ? null : t.tool;
-  const skin = SKIN[look.skin || 0], up = t.up ? -2 : 0;
+  const skin = SKIN[look.skin || 0], up = (t.up ? -2 : 0) + (t.lift || 0);
   const ts = tool && taSpr(tool.id, tool.tint, r);
   const back = r === 6;   // 收到身後的那一格（割的起手）：工具在身體後面
   if (ts && back) vg.drawImage(ts.c, gx - ts.gx, gy - ts.gy + up);
   vg.drawImage(spr, bx, by);
   if (ts && !back) vg.drawImage(ts.c, gx - ts.gx, gy - ts.gy + up);
+  const H = t.D.held; if (H) { const hs = taSpr(H[0], 'fe', 0); vg.drawImage(hs.c, H[1] - hs.gx + bx, H[2] - hs.gy + by + up); R(vg, OUT, H[1] - 1 + bx, H[2] - 1 + by + up, 3, 3); R(vg, skin, H[1] + bx, H[2] + by + up, 1, 1); }   // 另一手提的（採的籃子）跟著身體彎
   if (!t.D.nohand) { R(vg, OUT, gx - 1, gy - 1 + up, 3, 3); R(vg, skin, gx, gy + up, 1, 1); }   // 握著的手
 }
 // render.js draw 叫（人都畫完之後）：碎屑拋物線落下、時間到就消失
@@ -166,6 +173,7 @@ function taFx(now) {
     const p = TA_PT[i], t = now - p.t0; if (t > p.life) { TA_PT.splice(i, 1); continue; } if (t < 0) continue;
     const x = Math.round(p.x + p.vx * t + (p.sway ? Math.sin(t / 120) * 1.5 : 0) - camx), y = Math.round(p.y + p.vy * t + p.g * t * t / 2 - camy);
     if (p.fade) vg.globalAlpha = .85 * (1 - t / p.life);
+    if (p.ol) R(vg, OUT, x - 1, y - 1, p.s + 2, p.s + 2);
     R(vg, p.c, x, y, p.s, p.s); vg.globalAlpha = 1;
   }
 }
