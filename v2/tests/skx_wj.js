@@ -175,6 +175,12 @@ const path = require('path');
     forget('tan_h1'); window.XZ_FAKE = true; window.XZ_ROLL = 0; const fk3 = rumorNew(); ok(/懸/.test(fk3.judge) && RUMOR_JUDGE[fk3.kind] === fk3.judge, '聽話聽音：判斷對的時候沒說懸');
     window.XZ_FAKE = true; window.XZ_ROLL = 0.999; const fk4 = rumorNew(); ok(!/懸/.test(fk4.judge), '聽話聽音：判斷錯的時候也說懸');
     window.XZ_ROLL = undefined;
+    // 到了假傳聞說的那一帶：說一聲是訛傳，只說一次；機率一成以下
+    ok(XZ.FAKE_P < 0.1, '假傳聞太常見 ' + XZ.FAKE_P);
+    { const ar = AREAS.find(a => a[0] === fk.a), px = P.x, py = P.y; S.npc.fx = S.npc.fx.filter(f => f.a !== fk.a);
+      const c = ar && areaSpot(ar, (x, y) => passable(x, y)); ok(c, '找不到假傳聞那一帶 ' + fk.a);
+      if (c) { P.x = c[0]; P.y = c[1]; const n0 = S.log.length; tickPlayer({}); tickPlayer({}); const said = S.log.slice(n0).filter(l => /訛傳|舊聞/.test(l.t)).length; ok(said >= 1 && said === S.log.slice(n0).filter(l => /訛傳|舊聞/.test(l.t) && l.t.includes(fk.a)).length && fk.told, '到了假傳聞那一帶沒說是訛傳 ' + said); }
+      P.x = px; P.y = py; }
     learn('tan_h2'); let mk = null; const GD = gdSetTgt; gdSetTgt = (o) => { mk = o; };
     try { window.XZ_FAKE = true; P.gold = 500; hearRumor(S.ents.find(e => e.k === 'npc' && DEF[e.def] && DEF[e.def].inn)); } finally { gdSetTgt = GD; }
     out.mark = mk; ok(mk && (mk.a || mk.m), '最後一回沒標地圖');

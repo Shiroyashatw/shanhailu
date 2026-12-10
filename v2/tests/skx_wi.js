@@ -147,6 +147,12 @@ const path = require('path');
     ok(fr && ITEMS[fr.id].t === 'potion', '辨偽：黑攤沒有假藥');
     ok(!/假藥/.test(itemTipHTML({ id: 'pot_ft', n: 1, fk: 1 })), '辨偽：沒學就看得出'); L('jian_wei'); ok(/假藥/.test(itemTipHTML({ id: 'pot_ft', n: 1, fk: 1 })), '辨偽：學了看不出');
     WI_FAKE = 1; give('pot_ft', 1); WI_FAKE = 0; ok(P.inv[P.inv.length - 1].lk === -2, '辨偽：買到的假藥不是兌水的');
+    ok(WI.fake <= 0.1, '假藥太常見 ' + WI.fake);
+    { const fe = S.ents.find(e => e.k === 'npc' && DEF[e.def] && shopOf(e) && SHOPS[shopOf(e)].fence && S.shops[shopOf(e)]),
+        fr = fe && (S.shops[shopOf(fe)].find(r => ITEMS[r.id] && ITEMS[r.id].t === 'potion') || (S.shops[shopOf(fe)].push({ id: 'pot_ft', n: 1 }), S.shops[shopOf(fe)].slice(-1)[0]));
+      if (fr) { fr.fk = 1; const p1 = buyPrice(fe, fr.id); fr.fk = 0; const p0 = buyPrice(fe, fr.id); fr.fk = 1; ok(p1 < p0 * 0.7, `假藥沒比較便宜（${p0}→${p1}）`);
+        const n0 = S.log.length; fe.wiFkSay = 0; tradePanel(fe); closePanel(); ok(S.log.slice(n0).some(l => /六成價/.test(l.t)), '攤主沒露破綻'); }
+      else ok(false, '找不到這張圖上賣藥的黑攤 ' + (fe && fe.def)); }
     // 看破綻：3 息內會心 +15%、冷卻、要對著人
     fresh(); spot(); const ep = foe('wolf', 1); ep.hp = ep.mhp = 99999; ep.st = 'a'; L('jian_po');
     ok(skNeedsFoe('jian_po'), '看破綻：不用選人');
@@ -233,7 +239,8 @@ const path = require('path');
     fresh(); stOn();
     const tanT = () => { give('hide', 4); const t = S.t, h = countItem('hide'); craftTan(); return [S.t - t, h - countItem('hide')]; };
     wiRnd = () => 0; const [t0, u0h] = tanT(); L('zhipi_rou'); L('zhipi_kuai'); const [t1, u1h] = tanT();
-    ok(t1 === t0 / 2 && u0h === 4 && u1h === 3, `熟皮快、鞣得勻：時間 ${t0}→${t1}、耗皮 ${u0h}→${u1h}`);
+    ok(t1 === t0 / 2 && u0h === 3 && u1h === 2, `熟皮快、鞣得勻：時間 ${t0}→${t1}、耗皮 ${u0h}→${u1h}（沒學照原本三張，學了兩成只吃兩張）`);
+    wiRnd = () => 0.99; ok(tanT()[1] === 3, '鞣得勻：沒擲中也省了皮');
     // 鑲邊、縫得密、物盡其用、王皮
     const cpi = craftNew('pi', 'hy_leather'); give('beast_hide', 1, 'rare'); give('leather_t', 2); cpi.input = { leather_t: 1, 'beast_hide:rare': 1 };
     WI_C = cpi; wiRnd = () => 0.99; const p0 = afCraft('pi', 'leather', 'white', { pts: {}, rareMats: 1 });

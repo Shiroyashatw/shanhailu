@@ -77,9 +77,16 @@ const path = require('path');
     // 6. 不動：首領重擊震開防禦；學會不會
     fresh(); wear('off', 'buckler'); const bs = foe('corpse_king', 1); bs.hp = bs.mhp = 9999;
     P.defend = 1; hitMe(bs, 'heavy', [0.99, 0.99]); ok(P.wfStag === 1, '首領重擊沒震開防禦');
-    P.wfStag = 0; learn('dun_h1'); P.defend = 1; hitMe(bs, 'heavy', [0.99, 0.99]); ok(!P.wfStag, '不動沒擋住震開');
+    ok(/退開一步/.test(logs(3)), '第一次失衡沒說怎麼避 ' + logs(3));
+    P.wfStag = 0; P.defend = 1; hitMe(bs, 'heavy', [0.99, 0.99]); ok(!P.wfStag, '一場裡失衡了第二次');
+    P.wfStagN = 0; learnSk('qiang_zha', 'luck'); P.defend = 1; hitMe(bs, 'heavy', [0.99, 0.99]); ok(!P.wfStag, '紮馬沒擋住震開'); forget('qiang_zha');
+    P.wfStagN = 0; P.defend = 1; bs.charged = 0; FOE.corpse_king.pat = ['heavy']; window.WFSEQ = [0.99, 0.99, 0]; foeAct(bs); ok(!P.wfStag, '沒蓄力（沒預兆）的重擊也震開了');
+    P.wfStag = P.wfStagN = 0; learn('dun_h1'); P.defend = 1; hitMe(bs, 'heavy', [0.99, 0.99]); ok(!P.wfStag, '不動沒擋住震開');
     // 失衡：下一手後搖 +30
     P.wfStag = 1; let wn = 0; { const H0 = handStart; handStart = function (o, n) { wn = o && o.w; handStart = H0; return H0(o, n); }; } endTurn(); ok(wn === 130 && !P.wfStag, '失衡沒拖慢下一手 ' + wn);
+    // 刀不離手：失衡時防禦不慢
+    addItem('blade_short', 1); equip('blade_short'); learnSk('dao_buli', 'luck'); P.wfStag = 1; wn = 0; { const H0 = handStart; handStart = function (o, n) { wn = o && o.w; handStart = H0; return H0(o, n); }; } defendTurn();
+    ok(wn === 80 && !P.wfStag && /刀不離手/.test(logs(3)), '刀不離手：失衡時防禦還是慢了 ' + wn); P.wfStag = 1; wn = 0; { const H0 = handStart; handStart = function (o, n) { wn = o && o.w; handStart = H0; return H0(o, n); }; } endTurn(); ok(wn === 130, '刀不離手連出手的失衡也免了 ' + wn); forget('dao_buli');
 
     // 7. 城頭：三個敵人以上護甲 +2
     fresh(); const a0 = armorVal(); learn('dun_h2'); foe('wolf', 2); foe('wolf', 3); ok(armorVal() === a0, '兩個敵人城頭就加了'); foe('wolf', 4); ok(armorVal() === a0 + 2, '城頭沒加護甲 ' + armorVal());
@@ -97,8 +104,10 @@ const path = require('path');
     ok(wn.w === 70 && wn.eva === 0.3, '墊步的後搖或閃避不對 ' + JSON.stringify(wn)); ok(/還要/.test(skWhy('shan_dian')), '墊步沒冷卻');
 
     // 10. 脫身：祭蛇纏住兩手；學會一手
-    fresh(); const sp = foe('serpent', 1); sp.hp = sp.mhp = 999; P.hp = 500; hitMe(sp, 'bleed', [0.99, 0.99]); ok(P.wfHeld === 2, '祭蛇沒纏住 ' + P.wfHeld);
+    fresh(); const sp = foe('serpent', 1); sp.hp = sp.mhp = 999; P.hp = 500; P.defend = 1; hitMe(sp, 'bleed', [0.99, 0.99]); ok(!P.wfHeld, '防禦時還被纏住'); P.defend = 0;
+    hitMe(sp, 'bleed', [0.99, 0.99]); ok(P.wfHeld === 2, '祭蛇沒纏住 ' + P.wfHeld);
     const x0 = P.x; tryMove(-1, 0); ok(P.x === x0 && P.wfHeld === 1, '被纏還走得開 ' + P.wfHeld);
+    P.wfHeld = 0; hitMe(sp, 'bleed', [0.99, 0.99]); ok(!P.wfHeld, '同一隻纏了第二次');
     sp.dead = 1; foe('wolf', 4).bar = -9999; P.wfHeld = 2; learn('shan_tuo'); tryMove(-1, 0); ok(P.wfHeld === 0, '脫身沒快一倍 ' + P.wfHeld);
 
     // 11. 霧裡：夜裡閃避 +10%
@@ -118,7 +127,9 @@ const path = require('path');
 
     // 15. 貼身：輕甲扒竊扣分；學會不扣。夜行：夜裡野獸看得近
     fresh(); P.prof.tou.lv = 50; learn('qing_tie'); forget('qing_tie'); const st0 = stealP(false); wear('chest', 'leather'); const st1 = stealP(false); P.sk.qing_tie = day(); ok(st1 < st0 && stealP(false) === st0, '貼身沒效果 ' + [st0, st1, stealP(false)]);
-    forget('qing_tie'); S.t = 1440 + 23 * 60; const far = seeRange(); w = foe('wolf', far); w.aw = 0; ok(notices(w) || !los(w.x, w.y, P.x, P.y), '夜裡邊上的狼沒看見（前提）');
+    forget('qing_tie'); unequip('chest'); P.attr.ti = 14; wear('chest', 'mail'); ok(stealP(false) === st1, '重甲扒竊扣了分 ' + [stealP(false), st1]);
+    { const wf = foe('wolf', seeRange()); wf.aw = 0; const n0 = notices(wf); wf.x++; ok(!notices(wf) || n0, '穿重甲野獸看得更遠'); wf.dead = 1; } unequip('chest'); wear('chest', 'leather');
+    S.t = 1440 + 23 * 60; const far = seeRange(); w = foe('wolf', far); w.aw = 0; ok(notices(w) || !los(w.x, w.y, P.x, P.y), '夜裡邊上的狼沒看見（前提）');
     learn('qing_ye'); ok(!notices(w), '夜行沒縮短被看見的距離');
 
     // 16. 蛇蛻：瘴氣累積少四分之一
@@ -126,8 +137,10 @@ const path = require('path');
       miasmaTick({}); const z0 = S.zz.p; S.zz.p = 0; learn('qing_h2'); miasmaTick({}); const z1 = S.zz.p; MAPS[mapId()].miasma = MA; MAPS[mapId()].out = OUT; ok(z1 > 0 && Math.abs(z1 - z0 * 0.75) < 1e-9, '蛇蛻沒減瘴氣 ' + [z0, z1]); }
 
     // 17. 站得住：山豬重擊撲倒；穿重甲學會不會
-    fresh(); bo.dead = 1; const bo2 = foe('boar', 1); bo2.hp = bo2.mhp = 999; P.hp = 500; hitMe(bo2, 'heavy', [0.99, 0.99]); ok(P.wfStag === 1 && /撲倒/.test(logs()), '野獸重擊沒撲倒');
-    P.wfStag = 0; P.attr.ti = 14; wear('chest', 'mail'); learn('zhong_zhan'); hitMe(bo2, 'heavy', [0.99, 0.99]); ok(!P.wfStag, '站得住沒效果');
+    fresh(); bo.dead = 1; const bo1 = foe('boar', 1); bo1.hp = bo1.mhp = 999; P.hp = 500; hitMe(bo1, 'heavy', [0.99, 0.99]); ok(!P.wfStag, '山豬（新手會遇到的）也撲倒人'); bo1.dead = 1;
+    const bo2 = foe('redboar', 1); bo2.hp = bo2.mhp = 999; P.hp = 500; hitMe(bo2, 'heavy', [0.99, 0.99]); ok(P.wfStag === 1 && /撲倒/.test(logs()), '大獸重擊沒撲倒');
+    P.wfStag = P.wfStagN = 0; learnSk('qiang_zha', 'luck'); hitMe(bo2, 'heavy', [0.99, 0.99]); ok(!P.wfStag, '紮馬沒擋住撲倒'); forget('qiang_zha');
+    P.wfStag = P.wfStagN = 0; P.attr.ti = 14; wear('chest', 'mail'); learn('zhong_zhan'); hitMe(bo2, 'heavy', [0.99, 0.99]); ok(!P.wfStag, '站得住沒效果');
 
     // 18. 鐵壁：沒重甲不能用；護甲 +4、速度 ×0.8、三息後散
     fresh(); learn('zhong_tie'); w = foe('wolf', 1); ok(/重甲/.test(skWhy('zhong_tie')), '沒重甲鐵壁沒寫理由');

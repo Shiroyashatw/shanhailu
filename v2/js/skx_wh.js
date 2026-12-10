@@ -12,7 +12,7 @@ const WH = {
   SHED: { mins: 30, wood: 2, cold: 0.5 },          // 搭棚：半個時辰、柴 2 或獸皮 1、棚底下受寒 ×0.5
   YU_WOOD: 1, EMBER_H: 24, EMBER_BURN: 2,          // 雨裡生火多一根柴；火種帶一天、火種生的火照兩根柴燒
   SITE: { rec: 1.2, risk: 0.7 },                   // 選地：好地方回復 +20%、夜襲 −30%
-  NIGHT_R: 12,                                     // 夜裡野外小地圖只看得清身邊 12 格（看星：晴夜不縮）
+  STAR_R: 16,                                      // 看星：晴夜在野外，小地圖標出 16 格內野獸的眼光（夜裡小地圖照舊，不變暗）
   QIAO: { n: 3, r: 5, mins: 10 },                  // 敲壁：一層三次、五格內
   DENG: 0.5,                                       // 省燈：火把、提燈的一份油多撐一半
   YE: { night: 1.2, ice: 0.8 },                    // 夜釣：冬天不減、夜裡 ×1.2、冰洞咬鉤率 0.6→0.8
@@ -41,7 +41,7 @@ skDef({ id: 'ying_yu', prof: 'ying', lv: 35, way: 'book', n: '雨裡生火', ic:
 skDef({ id: 'ying_peng', prof: 'ying', lv: 20, kind: 'act', use: 'field', n: '搭棚', ic: 'sk_tent', tgt: 'self',
   d: `在野外技能列上按：花半個時辰，用柴 ${WH.SHED.wood} 根（或獸皮 1 張）在腳下搭個草棚，到隔天中午才拆。棚底下（身邊一格）雨雪淋不到、算有遮蔽（生得起火、睡得好、不淋濕），受寒減半。`,
   can: () => whPengWhy(), run: () => whPeng() });
-skDef({ id: 'ying_xing', prof: 'ying', lv: 30, n: '看星', ic: 'sk_star', d: `晴夜認得星斗：夜裡在野外，小地圖照樣看得清整張（不會只剩身邊 ${WH.NIGHT_R} 格）。` });
+skDef({ id: 'ying_xing', prof: 'ying', lv: 30, n: '看星', ic: 'sk_star', d: `晴夜在野外看得遠：小地圖上標出 ${WH.STAR_R} 格內野獸的眼光（金色點），還沒看見的也算。` });
 skDef({ id: 'ying_zhong', prof: 'ying', lv: 40, n: '留火種', ic: 'sk_fire', d: `離開燒著的營火或餘燼時包一塊火種帶走：${WH.EMBER_H} 小時內下一次生火不用柴與火折子、不花時間（火照兩根柴燒）。` });
 skDef({ id: 'ying_xuan', prof: 'ying', lv: 60, way: 'teach', n: '選地', ic: 'sk_tent',
   teach: [{ who: 'np_bone', fee: 0, why: () => whAffWhy('np_bone', 10, '跟他一起守過夜火的交情') }, { who: 'stall_meat', fee: 0, why: () => (guildRank('shanlie') < 2 ? '要山獵盟老獵' : '') }],
@@ -253,16 +253,14 @@ function whCampNote() {
   return t.join('。');
 }
 
-// ---- 看星：夜裡野外小地圖只看得清身邊；晴夜看星的人不受影響 ----
+// ---- 看星：夜裡小地圖照舊（V2-XB 拿掉了變暗）；晴夜會看星的，小地圖多標野獸的眼光 ----
 const whClearSky = () => !['overcast', 'fog', 'heavyfog'].concat(SHL_DATA.WX.PRECIP).includes(SHL_TIME.weatherHere(S.t));
-const whNightDim = () => !!(S && P && outdoors() && !inTown(P.x, P.y) && SHL_TIME.phaseOf(S.t) === 'night' && !(hasSk('ying_xing') && whClearSky()));
-{ const dm0 = drawMini; drawMini = function () {
-  dm0(); if (!S || !P) return;
-  if (whNightDim()) {
-    const r = WH.NIGHT_R; mctx.save(); mctx.fillStyle = 'rgba(6,10,18,.62)'; mctx.beginPath(); mctx.rect(0, 0, mini.width, mini.height); mctx.rect(P.x + r + 1, P.y - r, -(2 * r + 1), 2 * r + 1); mctx.fill('evenodd'); mctx.restore();
-  }
-  if (!outdoors()) whMiniDun();
+const whStarOn = () => !!(S && P && outdoors() && !inTown(P.x, P.y) && SHL_TIME.phaseOf(S.t) === 'night' && hasSk('ying_xing') && whClearSky());
+{ const mm0 = miniMon; miniMon = function (e) {
+  const r = mm0(e); if (r || e.dead || e.k !== 'mon' || !FOE[e.mon] || !FOE[e.mon].beast || mdist(e, P) > WH.STAR_R || !whStarOn()) return r;
+  return ['#ffd23f', 2];
 }; }
+{ const dm0 = drawMini; drawMini = function () { dm0(); if (S && P && !outdoors()) whMiniDun(); }; }
 
 /* ======================================================================
  * 探幽

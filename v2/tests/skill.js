@@ -71,6 +71,13 @@ const path = require('path'), fs = require('fs');
     ok(JSON.stringify(P.attr) === attr0, '舊檔轉換不該加素質');
     ok(P.skp && P.skh && P.skRead, '舊檔沒補 P.skp、P.skh、P.skRead');
     const keep = P.bar.join(); ok(loadState(serialize()) && P.bar.join() === keep, '有 P.sk 的檔又被轉了一次');
+    // 讀檔途中、skFix 之前就被問 hasSk（畫面先畫）：不能生出空的 P.sk 吃掉轉換
+    { const M0 = magicFix; let asked = null; magicFix = function () { asked = [hasSk('t_slash'), hasSk('dao_bleed'), 'sk' in P]; return M0.apply(this, arguments); };
+      try { ok(loadState(sv), '舊檔（先問 hasSk）讀不進來'); } finally { magicFix = M0; }
+      ok(asked && asked[0] && asked[1] && !asked[2], 'skFix 前問 hasSk 答錯或生出了 P.sk ' + asked);
+      for (const k of ['t_execute', 't_sweep', 'zhuhuo', 'beng', 'xi']) ok(k in P.sk, '先問過 hasSk 的舊檔轉換少了 ' + k);
+      ok(P.bar.join() === keep, '先問過 hasSk 的舊檔技能列沒轉 ' + P.bar); }
+    for (const D of Object.values(SKT)) if (D.kind === 'act' && D.run && (D.use === 'fight' || D.use === 'both')) ok(SHL_DATA.ATB.ACT[D.id] && SHL_DATA.ATB.ACT[D.id].w === (D.hv || 100), '行動條的表（ATB.ACT）缺或跟 hv 不一樣 ' + D.id);
     fresh(); ok(P.sk && !Object.keys(P.sk).length && Array.isArray(P.bar) && !P.bar.length, '新開局沒有空的 P.sk 或技能列');
 
     // 5. P.spells／P.skills 與 P.sk 一致：學會時兩邊都寫；陣列裡有的也當作會

@@ -9,7 +9,7 @@
 const WI = {
   hot: 30, poPct: 0.15, poBeats: 3, throwHit: 0.85, throwR: 3, blood: 5, fuShield: [16, 24, 32, 32], fuPush: 30,
   gai: { ore: 2, fee: 10, mins: 60, fat: 4, xp: 8 }, edge: 15, patch: 20, day: 1440, warmMins: 240,
-  an: { wi_an: 3, wi_tuo: 6 }, iron: ['ore_fe', 'pig_iron', 'bog_iron'], hide: ['leather_t', 'hide_fine', 'beast_hide', 'smoked'], fake: 0.2
+  an: { wi_an: 3, wi_tuo: 6 }, iron: ['ore_fe', 'pig_iron', 'bog_iron'], hide: ['leather_t', 'hide_fine', 'beast_hide', 'smoked'], fake: 0.06, fakeP: 0.6, rou: 0.2
 };
 let wiRnd = () => rnd();
 const wiThunder = () => (window.WI_THUNDER !== undefined ? !!window.WI_THUNDER : typeof wxIs === 'function' && wxIs('thunder'));
@@ -136,7 +136,7 @@ skDef({ id: 'zhifu_h2', prof: 'zhifu', lv: 45, hid: 1, way: 'luck', n: '雷打�
 
 // ── 製皮 zhipi ──
 skHow('zhipi', '用皮料補甲');
-skDef({ id: 'zhipi_rou', prof: 'zhipi', lv: 15, n: '鞣得勻', ic: 'sk_hide', d: '硝皮不再硝壞（沒學會時兩成多糟蹋一張獸皮）。' });
+skDef({ id: 'zhipi_rou', prof: 'zhipi', lv: 15, n: '鞣得勻', ic: 'sk_hide', d: '硝皮下料勻：兩成只吃兩張獸皮（省下一張）。' });
 skDef({ id: 'zhipi_xiang', prof: 'zhipi', lv: 30, way: 'teach', n: '鑲邊', ic: 'sk_needle', d: '你做的皮甲、靴、手套護甲 +1。',
   teach: [wiTeach('np_pijiang', 30, () => (wiG('pijiang', 0) ? '' : wiAffWhy('np_pijiang', 30) && '要皮匠行學徒，或好感 30'))] });
 skDef({ id: 'zhipi_sheng', prof: 'zhipi', lv: 50, way: 'book', n: '省皮', ic: 'sk_hide', d: '做皮件四分之一省一張皮料。', book: 'bk_zhipi_sheng', bk: { n: '裁皮譜', price: 90, at: ['pipu'], drop: '' } });
@@ -428,13 +428,20 @@ function wiTip(it) {
   return L.map(t => `\n<span class="wik">${esc(t)}</span>`).join('');
 }
 { const T0 = itemTipHTML; itemTipHTML = function (it, extra) { return T0(it, extra) + (it ? wiTip(it) : ''); }; }
-// 辨偽：黑攤、貨郎這類收贓的攤上，藥水兩成是兌了水的；買了才露餡（有〈辨偽〉的買不到）
+// 辨偽：黑攤、鬼市、貨郎這類收贓的攤上，藥水偶爾（6%）是兌了水的：藥效減半、不害命（guild_dark.js 摻水）。
+// 便宜得反常（六成價）是破綻，攤主拍胸脯那句也是；買了才露餡（有〈辨偽〉的看得出、不會買）
 { const R0 = restock; restock = function () { R0(); for (const id in SHOPS) if (SHOPS[id].fence) for (const r of S.shops[id] || []) if (ITEMS[r.id] && ITEMS[r.id].t === 'potion' && wiRnd() < WI.fake) r.fk = 1; }; }
+PRICE_MULTS.push((e, id) => { const sh = e && shopOf(e), st = sh && SHOPS[sh] && SHOPS[sh].fence && S.shops[sh]; return st && st.some(r => r.id === id && r.fk) ? WI.fakeP : 1; });
+{ const T0 = tradePanel; tradePanel = function (e) {
+  const r = T0(e), sh = shopOf(e), fk = sh && SHOPS[sh] && SHOPS[sh].fence && (S.shops[sh] || []).find(x => x.fk);
+  if (fk && e.wiFkSay !== day()) { e.wiFkSay = day(); log(`${eName(e)}拍著一瓶${ITEMS[fk.id].n}：「跟藥鋪的一模一樣，只要六成價！」——藥鋪的東西，哪有這麼便宜的。`, 'npc'); }
+  return r;
+}; }
 { const B0 = buy; buy = function (e, i, n) {
   const s = (S.shops[shopOf(e)] || [])[i]; if (!s || !s.fk) return B0(e, i, n);
   if (hasSk('jian_wei')) return '這是兌了水的假藥，你看得出來，不買。';
   WI_FAKE = 1; let r; try { r = B0(e, i, n); } finally { WI_FAKE = 0; }
-  if (!r) log(`${ITEMS[s.id].n}買到手一晃——是兌了水的。`, 'bad');
+  if (!r) log(`${ITEMS[s.id].n}買到手一晃——是兌了水的（藥效只剩一半）。難怪那麼便宜。`, 'bad');
   return r;
 }; }
 { const A0 = addItem; addItem = function (id, n, st, q, lk, x) { return A0(id, n, st, q, WI_FAKE ? -2 : lk, x); }; }
@@ -481,11 +488,11 @@ function wiPatch() {
 { const W0 = warmPts; warmPts = function () { return W0() + affixSum('wi_warm'); }; }
 // 鞍囊、馱袋：騎著才算
 { const C0 = carryCap; carryCap = function () { let c = C0(); if (typeof mountRiding === 'function' && mountRiding()) for (const id in WI.an) if (countItem(id)) c += WI.an[id]; return c; }; }
-// 硝皮：熟皮快時間減半；沒學鞣得勻兩成多糟蹋一張
+// 硝皮：熟皮快時間減半；鞣得勻兩成省一張獸皮（沒學的照原本：三張一張）
 { const T0 = craftTan; craftTan = function () {
   const h = TAN.hours; if (hasSk('zhipi_kuai')) TAN.hours = h / 2;
   let r; try { r = T0(); } finally { TAN.hours = h; }
-  if (r && !hasSk('zhipi_rou') && countItem('hide') && wiRnd() < 0.2) { takeItems('hide', 1); log('硝得不勻，多糟蹋了一張獸皮。', 'bad'); }
+  if (r && hasSk('zhipi_rou') && wiRnd() < WI.rou) { addItem('hide', 1); log('下料勻，這一桶只吃了兩張獸皮。', 'good'); }
   return r;
 }; }
 

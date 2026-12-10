@@ -41,6 +41,8 @@ function skDef(o) {
   if (D.kind === 'act' && !D.use) D.use = 'fight';
   if (D.luck) { D.luck = Object.assign({ kind: 'count', n: 1 }, D.luck); if (D.luck.kind !== 'count') D.luck.n = 1; }
   if (D.perk) { const k = D.perk.join(':'); if (SK_IX[k]) throw new Error(`skDef：perk ${k} 已經給了 ${SK_IX[k]}`); SK_IX[k] = D.id; }
+  // 自帶 run 的打鬥主動：後搖進行動條的表（SPEC-ATB §9.2 第 3 條；跑道、預測讀這張），已有的列不蓋
+  if (D.kind === 'act' && D.run && (D.use === 'fight' || D.use === 'both') && !SHL_DATA.ATB.ACT[D.id]) SHL_DATA.ATB.ACT[D.id] = { w: D.hv || 100 };
   SKT[D.id] = D; return D;
 }
 function skHow(prof, t) { (SK_HOW[prof] || (SK_HOW[prof] = [])).push(t); }
@@ -50,10 +52,10 @@ function profRank(lv) { return lv >= 100 ? '宗師' : lv >= 75 ? '行家' : lv >
 /* ---------- 會不會 ---------- */
 const skMap = () => P.sk || (P.sk = {});
 function hasSk(id) {
-  const D = SKT[id], m = skMap(); if (!D) return false;
-  if (id in m) return true;
-  // 「悟」的門檻已到卻沒記（直接改了等級）、舊陣列 P.spells／P.skills 裡有（別處直接寫的）：當作會，補記一筆
-  if ((D.way === 'self' && profLv(D.prof) >= D.lv) || (D.spell && (P.spells || []).includes(D.spell)) || (D.skill && (P.skills || []).includes(D.skill))) { m[id] = day(); return true; }
+  const D = SKT[id], m = P && P.sk; if (!D || !P) return false;   // 不建 P.sk：讀檔途中 skFix 之前就被問（畫面先畫），建了空的會讓舊檔轉換被跳過
+  if (m && id in m) return true;
+  // 「悟」的門檻已到卻沒記（直接改了等級）、舊陣列 P.spells／P.skills 裡有（別處直接寫的）：當作會，補記一筆（P.sk 還沒轉好就只回答、不記）
+  if ((D.way === 'self' && profLv(D.prof) >= D.lv) || (D.spell && (P.spells || []).includes(D.spell)) || (D.skill && (P.skills || []).includes(D.skill))) { if (m) m[id] = day(); return true; }
   return false;
 }
 const skOf = (prof) => Object.values(SKT).filter(D => D.prof === prof).sort((a, b) => a.lv - b.lv);

@@ -72,11 +72,12 @@ const path = require('path');
     });
     sec('看星', () => {
       fresh(); camp(); S.t = (1 * 30 + 9) * 1440 + 23 * 60; SHL_TIME._force({ wx: 'clear' });
-      ok(whNightDim(), '夜裡野外小地圖沒縮');
-      learn('ying_xing'); ok(!whNightDim(), '看星晴夜小地圖還縮');
-      SHL_TIME._force({ wx: 'overcast' }); ok(whNightDim(), '陰天看星也看得到');
-      S.t = (1 * 30 + 9) * 1440 + 12 * 60; ok(!whNightDim(), '白天小地圖也縮');
-      drawMini();
+      ok(typeof whNightDim === 'undefined', '夜裡小地圖還會變暗');
+      const bw = spawnFoe('wolf', P.x + 12, P.y); ok(!miniMon(bw), '前提：12 格外的狼本來就不標');
+      learn('ying_xing'); ok(miniMon(bw) && miniMon(bw)[0] === '#ffd23f', '看星晴夜沒標出野獸');
+      SHL_TIME._force({ wx: 'overcast' }); ok(!miniMon(bw), '陰天看星也看得到');
+      SHL_TIME._force({ wx: 'clear' }); S.t = (1 * 30 + 9) * 1440 + 12 * 60; ok(!miniMon(bw), '白天也標');
+      bw.dead = 1; drawMini();
     });
     sec('留火種', () => {
       fresh(); camp(); S.t = (1 * 30 + 9) * 1440 + 18 * 60; SHL_TIME._force({ wx: 'clear' }); addItem('wood', 2); addItem('tinder', 1);

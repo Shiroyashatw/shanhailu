@@ -93,8 +93,8 @@ skDef({ id: 'bo_zhun', prof: 'bo', lv: 40, way: 'teach', n: '下刀準', ic: 'sk
   d: '不再剝壞皮（沒帶獵刀用刀劍斧也不割壞）；剝皮再快一成。',
   teach: [{ who: 'stall_meat', fee: 30, hrs: 4, why: () => wgNeed(wgAff('stall_meat') < 20 && '要好感 20', wgP().skinN < 3 && `要先剝過三頭獸給他看（${wgP().skinN}／3）`) }] });
 skDef({ id: 'bo_fangxue', prof: 'bo', lv: 15, n: '放血', ic: 'sk_blood', d: '打死的獵物先放了血：屍首上的肉多放一天才壞（兩小時、六小時的門檻各往後一天）。' });
-skDef({ id: 'bo_tigu', prof: 'bo', lv: 20, kind: 'act', use: 'fight', cd: 4, fat: 4, hv: 145, n: '剔骨', ic: 'sk_knife',
-  d: '順著骨縫下刀：對野獸 130% 並流血 2 息，對別的 100%（後搖 145）。手上要有刀、匕，或帶著獵刀。冷卻 4 手。技能列上按。',
+skDef({ id: 'bo_tigu', prof: 'bo', lv: 20, kind: 'act', use: 'fight', cd: 4, fat: 4, hv: 120, n: '剔骨', ic: 'sk_knife',   // 後搖 145 → 120（V2-XB：比崩岩擊還重、倍率只有 1.3，沒人會用）
+  d: '順著骨縫下刀：對野獸 130% 並流血 2 息，對別的 100%（後搖 120）。手上要有刀、匕，或帶著獵刀。冷卻 4 手。技能列上按。',
   can: () => (wgBlade() ? '' : '剔骨要拿刀劍、匕首，或帶著獵刀。'),
   run: (ctx) => { const e = ctx.tgt, b = wgBeast(e), d = ctx.hit(e, b ? 1.3 : 1); if (b && d > 0 && !e.dead && e.hp > 0) { e.bleed = Math.max(e.bleed || 0, 2); log(`${eName(e)}被剔開一道口子，開始流血。`, 'good'); } } });
 skDef({ id: 'bo_jin', prof: 'bo', lv: 35, n: '取筋角', ic: 'sk_hide', d: '剝出皮的時候，獸筋、獸血、獸膽這類雜料，每樣多得的機會 +30%（獸筋三成 → 六成）。' });

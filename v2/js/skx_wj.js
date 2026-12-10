@@ -9,7 +9,7 @@
  * 測試鉤：window.XZ_ROLL（固定骰子 0–1）、window.XZ_FAKE（true／false：下一則傳聞是不是假的）。 */
 
 const XZ = {
-  FAKE_P: 0.15,          // 傳聞裡混進假的（餌）或過時的
+  FAKE_P: 0.08,          // 傳聞裡混進假的（餌）或過時的；只有富脈、異獸兩類，到了那一帶會說一聲（xzFakeTick）
   SHE: { n: 50, bao: 80, days: 10 },
   EAR: { fee: 20, days: 10 },
   TAO: 0.1, DA: 0.05, BAO: 0.1, KAI: 0.1,
@@ -556,6 +556,17 @@ function xzJudge(r) {
   }
   r.judge = t; RUMOR_JUDGE[r.kind] = t;
 }
+// 到了假傳聞說的那一帶：說一聲是訛傳（舊聞），不讓人白找
+function xzFakeTick() {
+  if (!S || !P || !S.npc || !onWild()) return;
+  const a = areaAt(P.x, P.y); if (!a) return;
+  for (const r of S.npc.heard) {
+    if (!r.fake || r.told || r.a !== a[0] || day() - r.d > RM.days * 2 || S.npc.fx.some(f => f.k === r.kind && f.a === r.a)) continue;
+    r.told = 1;
+    log(r.fake === 'old' ? `${a[0]}這一帶找了一圈，傳聞說的早不見了——看來是舊聞，過了日子。` : `${a[0]}這一帶找了一圈，什麼也沒有——看來是訛傳。`, 'sys');
+  }
+}
+{ const TK0 = tickPlayer; tickPlayer = function (o) { TK0(o); if (!P._away) xzFakeTick(); }; }
 let XZ_LASTR = null;
 { const R0 = rumorNew; rumorNew = function () { const r = xzFakeRumor() || R0(); if (r) { xzJudge(r); XZ_LASTR = r; } return r; }; }
 // 最後一回：聽來的地方標在地圖上（富脈標到那一格，其餘標那一帶）

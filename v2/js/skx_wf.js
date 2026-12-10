@@ -7,22 +7,24 @@
  *   P.wfHu     護人：還剩幾息；身邊兩格內同行的人被打，由你持盾擋下（照防禦算），用掉就沒。
  *   P.wfBrace  收束：下一次被打中傷害 −40%（穿輕甲），挨到一下就用掉。
  *   P.wfTie    鐵壁：還剩幾息；護甲 +4、速度 ×0.8。
- *   P.wfStag   你失衡（被撲倒、盾被首領的重擊震開）：下一手後搖 +30。這是新做的最小機制：
- *              野獸的重擊在你沒防禦時打中＝撲倒；首領的重擊在你防禦時打中＝震開。站得住、不動免；別人要免可以往 WF_KNOCK_SAFE 推一個函式（回 true 就免）。
- *   P.wfHeld   你被纏住（新做的最小機制：沉淵祭蛇的撕咬、沼蛭的吸血打中時纏兩手）：還剩幾手，這段時間往空地走＝掙一下（花一手）。脫身每手扣 2。
+ *   P.wfStag   你失衡（被撲倒、盾被首領的重擊震開）：下一手後搖 +30（那一手是防禦、又有〈刀不離手〉就不慢）。要輕（V2-XB）：
+ *              只有「重的」敵人（首領、「大的」、等級 20 以上的獸）先蓄力（日誌有「蓄力」那一句）再打中才會；一場最多一次；第一次日誌說怎麼避。
+ *              野獸的重擊在你沒防禦時打中＝撲倒（'pounce'）；首領的重擊在你防禦時打中＝震開（'knock'）。站得住、不動、紮馬免；別人要免往 WF_KNOCK_SAFE 推 f(kind, why)。
+ *   P.wfHeld   你被纏住（沉淵祭蛇的撕咬、沼蛭的吸血打中時纏兩手；防禦時纏不住；每一隻只纏一次）：還剩幾手，這段時間往空地走＝掙一下（花一手）。脫身每手扣 2。
  *   P.wfRead   料敵：閃過一擊之後，下一次打中必定會心。
  *   e.wfDull   鈍人兵刃：這個敵人下一擊傷害 ×0.8。
  * 另：game.js attack 會心時叫 wfCritIn()（只加這一行），讓順勢卸認得「會心」。
- * 甲的小懲罰（貼身要有東西可以免）：胸甲是輕甲（護甲 6 以上，布衣、棉襖不算）時扒竊得手 −5%、野獸察覺距離 +1；重甲 −10%、+2。 */
+ * 甲與扒竊（V2-XB 改成只加不減）：沒穿甲（布衣、棉襖這類護甲 6 以下也算）扒竊得手 +5%；輕甲照舊，學了〈貼身〉也 +5%；重甲照舊。野獸察覺不看甲（只有〈夜行〉縮短）。 */
 
 const WF = {
   STAG_W: 30,            // 失衡：下一手後搖 +30
   HELD: 2,               // 被纏幾手
   HOLD_BY: { serpent: 'bleed', serpent_e: 'bleed', leech: 'drain', leech_e: 'drain', wjbig_leech: 'drain', wjbig_leech_e: 'drain' },
   MARCH: 30,             // 穿甲趕路：每 30 步長一點輕甲／重甲（練到 40 左右就不太長了）
-  STEAL: { light: 0.05, heavy: 0.10 }, SEE: { light: 1, heavy: 2 }
+  STEAL: 0.05,           // 沒穿甲、輕甲學了貼身：扒竊 +5%
+  HEAVY_LV: 20           // 撲倒：等級到這裡的獸才撲得倒你（山豬 15 不算；首領、「大的」都算）
 };
-const WF_KNOCK_SAFE = [];   // 其他工項的「不會被撲倒」：f(why) 回 true 就免
+const WF_KNOCK_SAFE = [(k) => typeof weGuard === 'function' && weGuard(k)];   // 「不會失衡」：f(kind 'pounce'|'knock', why) 回 true 就免。預設接〈紮馬〉（skx_we.js weGuard）
 let WF_ATK = null, WF_K = null, WF_CRIT = 0, WF_GUARD = 0, WF_DEFER = null;
 const wfChest = () => (eqItem('chest') || {}).ac || '';
 const wfLight = () => wfChest() === 'light', wfHeavy = () => wfChest() === 'heavy';
@@ -61,7 +63,7 @@ skDef({ id: 'dun_hu', prof: 'dun', lv: 50, kind: 'act', use: 'fight', way: 'teac
   run() { P.wfHu = 3; const m = wfMates()[0]; log(`你橫盾站到${m ? eName(m) : '同伴'}身前。`); UI.float(P.x, P.y, '護人', '#9fc3e8'); } });
 skDef({ id: 'dun_bi', prof: 'dun', lv: 60, n: '盾不離臂', ic: 'sk_shield', d: '持盾時，箭與弩（弩手、機關弩）、落石（地城陷阱、坑道）的傷害 −30%。' });
 skDef({ id: 'dun_h1', prof: 'dun', lv: 60, hid: 1, way: 'luck', n: '不動', ic: 'sk_wall', luck: { kind: 'count', n: 3, hint: '持盾擋下首領的重擊' },
-  d: '持盾防禦時，首領的重擊震不動你：不會失衡（下一手不會慢三成），唸咒、吟唱也不會被打斷。' });
+  d: '持盾防禦時，首領蓄力的重擊震不動你：不會失衡（下一手不會慢三成），唸咒、吟唱也不會被打斷。' });
 skDef({ id: 'dun_h2', prof: 'dun', lv: 40, hid: 1, way: 'luck', n: '城頭', ic: 'sk_wall', luck: { kind: 'event', hint: '換防或獸潮那幾天，接下守牆（守柵）的差事並守完一夜' },
   d: '身邊 6 格內盯上你的敵人有三個以上時，護甲 +2。' });
 
@@ -91,7 +93,7 @@ skDef({ id: 'qing_shou', prof: 'qing', lv: 30, kind: 'act', use: 'fight', tgt: '
   run() { P.wfBrace = 1; gainProf('qing', 2); log('你把甲帶一緊，肩背收攏。'); UI.float(P.x, P.y, '收束', '#9fd3f0'); } });
 skDef({ id: 'qing_xie', prof: 'qing', lv: 40, n: '順勢卸', ic: 'sk_armor_l', d: '穿輕甲時，挨到重擊或會心一擊的傷害 −25%。' });
 skDef({ id: 'qing_tie', prof: 'qing', lv: 50, way: 'book', book: 'bk_qing_tie', bk: { n: '甲冑修補', price: 80, at: ['pipu'] }, n: '貼身', ic: 'sk_armor_l',
-  d: '穿輕甲時，扒竊、躲野獸不再因為甲扣分（皮甲這類輕甲原本：扒竊得手 −5%、野獸察覺你的距離 +1；布衣不算甲）。' });
+  d: '穿輕甲扒竊跟沒穿甲一樣手輕：得手 +5%（布衣、棉襖本來就算沒穿甲）。' });
 skDef({ id: 'qing_ye', prof: 'qing', lv: 60, way: 'teach', n: '夜行', ic: 'sk_moon', d: '穿輕甲時，夜裡（21 時到 6 時）野獸察覺你的距離 −2。',
   teach: [{ who: 'yc_crow', fee: 30, hrs: 4, why: () => (wfAff('yc_crow') < WF_KNOWN() ? `要跟他熟識（好感 ${WF_KNOWN()}）` : '') }] });
 skDef({ id: 'qing_h2', prof: 'qing', lv: 50, hid: 1, way: 'luck', n: '蛇蛻', ic: 'sk_poison', luck: { kind: 'find', hint: '瘴澤裡一張掛在樹上、比人還長的蛇蛻，披過一回' },
@@ -99,7 +101,7 @@ skDef({ id: 'qing_h2', prof: 'qing', lv: 50, hid: 1, way: 'luck', n: '蛇蛻', i
 
 /* ---------- 登記：重甲 zhong ---------- */
 skHow('zhong', '穿著重甲趕路（每 30 步，練到 40 左右）'); skHow('zhong', '鐵壁、撞');
-skDef({ id: 'zhong_zhan', prof: 'zhong', lv: 10, n: '站得住', ic: 'sk_armor_h', d: '穿重甲時，不會被野獸的重擊撲倒（撲倒：下一手慢三成）。' });
+skDef({ id: 'zhong_zhan', prof: 'zhong', lv: 10, n: '站得住', ic: 'sk_armor_h', d: '穿重甲時，不會被大獸蓄力的重擊撲倒（撲倒：下一手慢三成）。' });
 skDef({ id: 'zhong_tie', prof: 'zhong', lv: 40, kind: 'act', use: 'fight', tgt: 'self', n: '鐵壁', ic: 'sk_wall', cd: 6, fat: 4, hv: 80,
   d: '穿重甲，打鬥中用：三息內護甲 +4，但你的速度 −20%（行動條慢兩成）。後搖 80、冷卻 6、疲累 +4。',
   can: () => (wfHeavy() ? '' : '要穿重甲。'),
@@ -138,11 +140,14 @@ function wfCritIn() { WF_CRIT = 1; }
   if (WF_ATK && WF_K === 'spell' && WF_ATK.k === 'mon' && /箭|弩/.test(FOE[WF_ATK.mon].spell.name) && hasShield() && hasSk('dun_bi')) m *= 0.7;
   return m;
 }; }
-// 失衡（撲倒、震開）：下一手後搖 +30
-function wfKnock(why) {
-  if (P.wfStag || S.over) return false;
-  if (WF_KNOCK_SAFE.some(f => f(why))) return false;
-  P.wfStag = 1; log(`${why}：你下一手慢了三成。`, 'bad'); UI.float(P.x, P.y, '失衡', '#f2b441'); return true;
+// 失衡（撲倒、震開）：下一手後搖 +30；一場一次，第一次說怎麼避
+const wfBigFoe = (e) => { const E = FOE[e.mon]; return !!(E.boss || e.boss || isBigBeast(e) || E.lv >= WF.HEAVY_LV); };
+function wfKnock(why, kind) {
+  if (P.wfStag || P.wfStagN || S.over) return false;
+  if (WF_KNOCK_SAFE.some(f => f(kind, why))) return false;
+  P.wfStag = P.wfStagN = 1; log(`${why}：你下一手慢了三成。`, 'bad'); UI.float(P.x, P.y, '失衡', '#f2b441');
+  if (!P.wfStagTold) { P.wfStagTold = 1; log(kind === 'pounce' ? '（大獸蓄力那一下最兇：舉起防禦、或退開一步讓牠撲空，就撲不倒你。）' : '（首領蓄力的重擊硬接會被震開：退開一步讓它落空，就不會。）', 'sys'); }
+  return true;
 }
 function wfDodged() {
   if (hasSk('shan_qing') && P.fat > 0) { P.fat = clamp(P.fat - 3, 0, 100); UI.float(P.x, P.y - 0.5, '疲累 −3', '#9fd3f0'); }
@@ -153,15 +158,15 @@ function wfHurt(e, k, o) {
   if (e && wfHeavy() && hasSk('zhong_dun') && rnd() < 0.2) { e.wfDull = 1; log(`${eName(e)}的兵刃砸在甲上，一時發麻。（下一擊 −20%）`, 'good'); }
   if (!e || e.k !== 'mon' || S.over) return;
   const E = FOE[e.mon];
-  if (k === 'heavy') {
-    if (o.def) { if ((E.boss || e.boss) && !(hasShield() && hasSk('dun_h1'))) wfKnock(`${E.name}的重擊把你的架勢震開了`); }
-    else if (E.beast && !(wfHeavy() && hasSk('zhong_zhan'))) wfKnock(`${E.name}把你撲倒在地`);
+  if (k === 'heavy' && o.charged && wfBigFoe(e)) {   // 先蓄力（有預兆）的重擊才會
+    if (o.def) { if ((E.boss || e.boss) && !(hasShield() && hasSk('dun_h1'))) wfKnock(`${E.name}的重擊把你的架勢震開了`, 'knock'); }
+    else if (E.beast && !(wfHeavy() && hasSk('zhong_zhan'))) wfKnock(`${E.name}把你撲倒在地`, 'pounce');
   }
-  if (WF.HOLD_BY[e.mon] === k && !(P.wfHeld > 0)) { P.wfHeld = WF.HELD; log(`${E.name}${k === 'drain' ? '吸在你身上' : '纏住了你'}，一時走不開。（往外走＝掙扎，${hasSk('shan_tuo') ? 1 : WF.HELD} 手）`, 'bad'); UI.float(P.x, P.y, '被纏', '#c79bff'); }
+  if (WF.HOLD_BY[e.mon] === k && !o.def && !e.wfHeldN && !(P.wfHeld > 0)) { e.wfHeldN = P.wfHeld = WF.HELD; log(`${E.name}${k === 'drain' ? '吸在你身上' : '纏住了你'}，一時走不開。（往外走＝掙扎，${hasSk('shan_tuo') ? 1 : WF.HELD} 手；照樣能出手，防禦時牠纏不住）`, 'bad'); UI.float(P.x, P.y, '被纏', '#c79bff'); }
   if (P.poison > o.poison && wfLight() && hasSk('qing_h2') && rnd() < 0.25) { P.poison = o.poison; log('毒順著甲縫滑開了，沒滲進來。', 'good'); }
 }
 { const FA0 = foeAct; foeAct = function (e) {
-  const k = foeIntent(e), charged = !!e.charged, hp0 = P.hp, o = { def: !!P.defend, poison: P.poison || 0 };
+  const k = foeIntent(e), charged = !!e.charged, hp0 = P.hp, o = { def: !!P.defend, poison: P.poison || 0, charged };
   let ev = 0; if (k === 'heavy' && charged && hasSk('shan_ce')) { ev = 0.1; P.evade = (P.evade || 0) + ev; }
   const A = WF_ATK, K0 = WF_K; WF_ATK = e; WF_K = k; let r;
   try { r = FA0(e); } finally { WF_ATK = A; WF_K = K0; if (ev) P.evade = Math.max(0, (P.evade || 0) - ev); }
@@ -222,7 +227,11 @@ hitChance = wfShu(hitChance);
   if (P.wfHeld > 0) P.wfHeld = Math.max(0, P.wfHeld - (hasSk('shan_tuo') ? 2 : 1));
 }; }
 { const PT0 = passTime; passTime = function (mins, o) {
-  if (o && o.w && P.wfStag) { P.wfStag = 0; o = Object.assign({}, o, { w: o.w + WF.STAG_W }); }
+  if (o && o.w && P.wfStag) {
+    P.wfStag = 0;
+    if (o.def && typeof weGuard === 'function' && weGuard('stagdef')) log('你刀不離手，架勢沒散。', 'good');   // 刀不離手：失衡時照樣防得住
+    else o = Object.assign({}, o, { w: o.w + WF.STAG_W });
+  }
   return PT0(mins, o);
 }; }
 { const CB0 = combatBeat; combatBeat = function () {
@@ -233,7 +242,7 @@ hitChance = wfShu(hitChance);
 // 打完一場（身邊沒有敵人）：暫時的狀態都清掉
 { const TP0 = tickPlayer; tickPlayer = function (o) {
   TP0(o);
-  if ((P.wfTie || P.wfHu || P.wfBrace || P.wfStag || P.wfHeld || P.wfRead || P.wfLi) && !dangerNear()) P.wfTie = P.wfHu = P.wfBrace = P.wfStag = P.wfHeld = P.wfRead = P.wfLi = 0;
+  if ((P.wfTie || P.wfHu || P.wfBrace || P.wfStag || P.wfStagN || P.wfHeld || P.wfRead || P.wfLi) && !dangerNear()) P.wfTie = P.wfHu = P.wfBrace = P.wfStag = P.wfStagN = P.wfHeld = P.wfRead = P.wfLi = 0;
 }; }
 // 被纏住：往空地走＝掙扎一下（花一手）
 { const TM0 = tryMove; tryMove = function (dx, dy, atk) {
@@ -280,15 +289,12 @@ hitChance = wfShu(hitChance);
 }; }
 { const SC0 = sickCatch; sickCatch = function (id, p, how) { return SC0(id, id === 'zhang' && how === 'trap' && p < 1 && wfLight() && hasSk('qing_h2') ? p * 0.75 : p, how); }; }
 
-/* ---------- 甲的小懲罰與貼身、夜行：扒竊、野獸察覺 ---------- */
-// 布衣、棉襖這類（護甲 6 以下）不算甲，不扣
-const wfArmorPen = () => { const I = eqItem('chest') || {}; return !(I.armor >= 6) ? '' : I.ac === 'light' ? (hasSk('qing_tie') ? '' : 'light') : I.ac === 'heavy' ? 'heavy' : ''; };
-{ const SP0 = stealP; stealP = function (sleeping) { const k = wfArmorPen(), p = SP0(sleeping); return k ? Math.max(STEAL.lo, p - WF.STEAL[k]) : p; }; }
-function wfSeeAdj() { const k = wfArmorPen(); return (k ? WF.SEE[k] : 0) - (wfLight() && hasSk('qing_ye') && outdoors() && isNight() ? 2 : 0); }
+/* ---------- 甲與扒竊（只加不減）、夜行 ---------- */
+// 沒穿甲（布衣、棉襖這類護甲 6 以下也算）手輕 +5%；輕甲學了貼身也一樣；重甲照舊
+const wfLightHand = () => { const I = eqItem('chest') || {}; return !(I.armor >= 6) || (I.ac === 'light' && hasSk('qing_tie')); };
+{ const SP0 = stealP; stealP = function (sleeping) { const p = SP0(sleeping); return wfLightHand() ? Math.min(STEAL.hi, p + WF.STEAL) : p; }; }
 { const N0 = notices; notices = function (e) {
-  const adj = wfSeeAdj(); let r = N0(e); if (!adj || !playerOut()) return r;
-  const d = mdist(e, P), far = Math.max(1, seeRange() + adj);
-  if (!r && adj > 0) r = d <= far && los(e.x, e.y, P.x, P.y);
-  else if (r && adj < 0 && d > HEAR && d > far && !(typeof seZhe === 'function' && seZhe(e))) r = false;
-  return r;
+  const r = N0(e); if (!r || !(wfLight() && hasSk('qing_ye') && outdoors() && isNight()) || !playerOut()) return r;
+  const d = mdist(e, P);
+  return d > HEAR && d > Math.max(1, seeRange() - 2) && !(typeof seZhe === 'function' && seZhe(e)) ? false : r;
 }; }

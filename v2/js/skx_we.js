@@ -8,8 +8,8 @@
  *   e.weJu     拒敵：這個敵人貼上來之後已經出過第一擊（離開貼身就清掉）。
  *   weBreak(e) 打斷蓄力、唸咒，不退條（點槍）；stagger 是打斷＋退條。
  *   weFleeing(e) 「正在逃的敵人」：鎮民嚇跑（st 'f'）、野獸放棄回窩（ret）。
- *   weGuard(kind) 玩家這一邊擋不擋得住某種狀態：'disarm' 繳械、'stagdef' 失衡時照樣防禦（刀不離手）、'knock' 撞退、'pounce' 被獸撲倒（紮馬）。
- *     第二版現在還沒有任何東西會對玩家做這四件事；之後誰做了，先問 weGuard。
+ *   weGuard(kind) 玩家這一邊擋不擋得住某種狀態：'stagdef' 失衡時照樣防禦（刀不離手）、'knock' 震開、'pounce' 被獸撲倒（紮馬）——skx_wf.js 的失衡在問；
+ *     'disarm' 繳械還沒有任何東西會對玩家做，之後誰做了，先問 weGuard。
  * 玩家這一邊的暫存：P.weFree 收刀勢（下一招不耗疲累）、P.weSure 蓄力（下一擊必中，兩手後清）、P.weArw 省箭（戰後撿回幾支翎羽箭）、P.weHuntTop 圍獵拿過前三名（釘足的師承條件）。
  */
 
@@ -27,7 +27,6 @@ const weHard = (e) => e.k === 'mon' && /屍|骨|俑|石|傀|亡卒|墓主/.test(
 // 空手、短兵：野獸、屍傀妖物、鎮民；拿刀、匕首、拳頭的人（一寸長）
 const weShort = (e) => e.k !== 'mon' || !!FOE[e.mon].beast || /屍|傀|蟲|蛭|蟾|妖|魈|殘影|鬥士|刀|殺手|匪|嘍囉|教徒/.test(FOE[e.mon].name);
 const weFleeing = (e) => !!e && (e.st === 'f' || !!e.ret);
-const weAffOf = (id) => { const e = DEF[id] ? seatEnt(id) : null; return (e && e.aff) || 0; };
 const wePitWins = () => { const x = S.eb && S.eb.pit; return (x && x.me && x.me.w) || 0; };
 function weGuard(kind) {
   if (kind === 'disarm' || kind === 'stagdef') return weaponType() === 'dao' && hasSk('dao_buli');
@@ -73,7 +72,7 @@ skDef({ id: 'dao_tuo', prof: 'dao', lv: 45, kind: 'act', way: 'teach', n: '拖�
   cd: 4, fat: 4, hv: 100, can() { return weArmWhy(this, 'dao'); },
   run(ctx) { const t = weTgt(ctx); ctx.eva = 0.25; if (t) ctx.hit(t, 1.2); } });
 skDef({ id: 'dao_buli', prof: 'dao', lv: 60, n: '刀不離手', ic: 'sk_hand',
-  d: '拿刀劍時不會被繳械；失衡時照樣防得住。' });
+  d: '拿刀劍時，失衡（被撲倒、架勢被震開）之後的下一手防禦照樣防得住，不會慢三成。' });
 skDef({ id: 'dao_shou', prof: 'dao', lv: 75, n: '收刀勢', ic: 'sk_slash',
   d: '拿刀劍了結（打死或打倒）一個敵人之後，下一招不耗疲累。' });
 skDef({ id: 'dao_h1', prof: 'dao', lv: 70, hid: 1, way: 'luck', n: '一刀了斷', ic: 'sk_bleed',
@@ -95,7 +94,7 @@ skDef({ id: 'qiang_dian', prof: 'qiang', lv: 20, kind: 'act', n: '點槍', ic: '
   cd: 3, fat: 3, hv: 85, can() { return weArmWhy(this, 'qiang'); },
   run(ctx) { const t = weTgt(ctx); if (!t) return; const d = ctx.hit(t, 0.75); if (d > 0 && weAlive(t)) weBreak(t); } });
 skDef({ id: 'qiang_zha', prof: 'qiang', lv: 40, n: '紮馬', ic: 'sk_guard',
-  d: '下盤紮實：不會被撞退，不會被獸撲倒。' });
+  d: '下盤紮實：不會被大獸撲倒，首領的重擊也震不開你的架勢（不會失衡）。' });
 skDef({ id: 'qiang_cun', prof: 'qiang', lv: 60, n: '一寸長', ic: 'sk_stab',
   d: '拿長兵打空手、短兵的敵人（野獸、屍傀、拿刀拿拳頭的人）命中 +10%。' });
 skDef({ id: 'qiang_heng', prof: 'qiang', lv: 75, kind: 'act', way: 'teach', n: '橫掃', ic: 'sk_sweep', all: 1,
