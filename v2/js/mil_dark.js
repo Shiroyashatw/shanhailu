@@ -94,7 +94,7 @@ function kaTreasonCaught() {
   const s = lawSt(); addW('mil_treason'); s.felony = true; if ((P.wanted || 0) < 4) { P.wanted = 4; s.tierT = S.t; }
   log('獸潮過後，軍法司查出防線圖是從營裡流出去的——你通敵的事敗露了：死罪。', 'bad'); facBanner('通敵事發・死罪'); edgeFlash('rgba(200,20,20,.6)'); UI.stopAuto();
   if (!PANEL && !ACT && !S.combat) openPanel({ render() {
-    return { title: '海捕文書<small>破曉軍團・軍法司</small>', body: `<div style="display:flex;gap:16px;align-items:flex-start"><img src="${faceURL(PLOOK)}" alt="" style="width:96px;height:96px;image-rendering:pixelated;border:2px solid #7a3a2a;background:#e8dcc0">
+    return { title: '海捕文書<small>破曉軍團・軍法司</small>', body: `<div style="display:flex;gap:16px;align-items:flex-start"><img src="${faceURL(plook())}" alt="" style="width:96px;height:96px;image-rendering:pixelated;border:2px solid #7a3a2a;background:#e8dcc0">
 <div><p class="note" style="font-size:15px;line-height:1.7">查${esc(armyName())}${esc(milRankName())}<b>${esc(P.name)}</b>，私通斷路幫，賣我拒馬木柵之虛實，致獸潮破線。<br>著各營、各關卡見即拿下，就地正法。</p>
 <p class="note">樣貌：${esc(lookDesc(P))}。</p>
 <p class="note bad">通緝：${esc(LAWS.tier[P.wanted])}（死罪）。差役、守關兵見到你會直接動手。</p></div></div>` };

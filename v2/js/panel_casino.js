@@ -93,7 +93,7 @@ function bjDraw(g, W, H, now) {
   g.fillStyle = '#1a0e08'; g.fillRect(W / 2 + 160, 20, 46, 34); g.fillStyle = '#3a2818'; g.fillRect(W / 2 + 162, 22, 42, 30); g.drawImage(DKART.back(), W / 2 + 170, 24, 24, 26);
   const shoe = [W / 2 + 182, 36];
   // 誰坐哪裡
-  const seatDef = (k) => k === 2 ? { name: '你', look: PLOOK } : (() => { const i = [0, 1, -1, 2][k], s = h ? h.seats[i] : c.seats && c.seats[i] && casSeated(c.seats[i]) ? c.seats[i] : null; return s && { name: s.name, look: DEF[s.def] && DEF[s.def].look, bet: s.bet, i }; })();
+  const seatDef = (k) => k === 2 ? { name: '你', look: plook() } : (() => { const i = [0, 1, -1, 2][k], s = h ? h.seats[i] : c.seats && c.seats[i] && casSeated(c.seats[i]) ? c.seats[i] : null; return s && { name: s.name, look: DEF[s.def] && DEF[s.def].look, bet: s.bet, i }; })();
   const cardAt = (who, i) => { if (who === 'D') return [W / 2 - 60 + i * 30, 46]; const [x, y] = BJPOS[who]; return [x - 66 + i * 30, y - 100]; };
   const shown = (who, i) => BJA.rev.has(who + ':' + i);
   const drawCard = (cd, x, y, hidden) => {
@@ -271,7 +271,7 @@ function casPanelSlot(i) {
 }
 
 /* ================= 鬥坑 ================= */
-const pitLook = (q) => q === 'me' ? PLOOK : pitE(q) ? pitE(q).look : (typeof FOE_SPR['pit_' + q] === 'object' ? FOE_SPR['pit_' + q] : { spr: FOE_SPR['pit_' + q] || 'wolf' });
+const pitLook = (q) => q === 'me' ? plook() : pitE(q) ? pitE(q).look : (typeof FOE_SPR['pit_' + q] === 'object' ? FOE_SPR['pit_' + q] : { spr: FOE_SPR['pit_' + q] || 'wolf' });
 const pitStars = (s) => '★'.repeat(Math.max(1, Math.floor(s))) + (s % 1 >= 0.5 ? '☆' : '');
 const pitClock = (T) => hhmm(T % 1440);
 // 名冊牌：十塊木牌（排名順），你也在上面；底下今晚的場

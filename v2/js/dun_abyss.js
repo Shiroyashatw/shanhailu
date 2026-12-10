@@ -296,7 +296,7 @@ ODEF[O.JK_KNEEL].hint = () => ({ how: '撞上去', act: '搭話', t: '', st: '',
 { const DE0 = drawEnt; drawEnt = function (e, p, now) {
   const sx = Math.round(p[0] * 16 - camx), sy = Math.round(p[1] * 16 - camy);
   if (inJk() && GR[K(e.x, e.y)] === G.ASH && !e.down) {   // 倒影：上下翻過來、淡淡的、跟著水晃
-    const look = e === P ? PLOOK : eLook(e), spr = look.mist ? mistSprite(look.mist, 0) : charSprite(look);
+    const look = e === P ? plook() : eLook(e), spr = look.mist ? mistSprite(look.mist, 0) : charSprite(look);
     vg.save(); vg.globalAlpha = .2; vg.translate(sx + (e.fx < 0 ? 16 : 0) + Math.round(Math.sin(now / 400 + e.x) * .8), sy + 29); vg.scale(e.fx < 0 ? -1 : 1, -1); vg.drawImage(spr, 0, 0); vg.restore();
   }
   if (e.sit && jkCalm(e)) {   // 夜裡坐在洞口：只畫上半身、袍子攤在地上

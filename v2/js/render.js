@@ -198,7 +198,7 @@ function drawSparks(now, dn) {
   SPARKS.length = 0;
 }
 function drawEnt(e, p, now) {
-  const isP = e === P, sx = Math.round(p[0] * 16 - camx), sy = Math.round(p[1] * 16 - camy), look = isP ? PLOOK : eLook(e);
+  const isP = e === P, sx = Math.round(p[0] * 16 - camx), sy = Math.round(p[1] * 16 - camy), look = isP ? plook() : eLook(e);
   if (!isP && e.down && OB[K(e.x, e.y)] !== O.BED) { vg.save(); R(vg, 'rgba(20,16,30,.28)', sx + 1, sy + 12, 14, 2); vg.translate(sx + 8, sy + 5); vg.rotate(-Math.PI / 2); vg.drawImage(charSprite(look), -8, -8); vg.restore(); return; }   // V2-I：被打倒的橫躺在地上
   if (!isP && e.st === 's' && (OB[K(e.x, e.y)] === O.BED || OB[K(e.x, e.y)] === O.BEDROLL || OB[K(e.x, e.y)] === O.MAT)) { vg.drawImage(charSprite(look), 0, 0, 16, 9, sx, sy + (OB[K(e.x, e.y)] === O.BED ? -5 : 1), 16, 9); return; }   // 睡著只露出頭（鋪蓋是 stall.js 的）
   if (e._seed === undefined) e._seed = Math.random() * 1000;

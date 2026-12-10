@@ -66,10 +66,10 @@ function cultFx(now, pass) {
 // 跪著（受火印、受賜福）：只畫上半身、衣襬攤在地上
 { const DE0 = drawEnt; drawEnt = function (e, p, now) {
   if (e !== P || !cultKneeling()) return DE0(e, p, now);
-  const sx = Math.round(p[0] * 16 - camx), sy = Math.round(p[1] * 16 - camy), spr = charSprite(PLOOK), bow = ((now / 900) | 0) % 2;
+  const sx = Math.round(p[0] * 16 - camx), sy = Math.round(p[1] * 16 - camy), spr = charSprite(plook()), bow = ((now / 900) | 0) % 2;
   R(vg, 'rgba(20,16,30,.3)', sx + 1, sy + 13, 14, 2);
-  vg.drawImage(spr, 0, 0, 16, 11, sx, sy + 2 + bow, 16, 11); const tp = charTop(PLOOK); if (tp) vg.drawImage(tp, sx, sy + 2 + bow - tp.h);   // 高過一格的（art_char.js）
-  R(vg, OUT, sx + 1, sy + 12, 14, 2); R(vg, PLOOK.cloth || '#5a5048', sx + 2, sy + 12, 12, 1);
+  vg.drawImage(spr, 0, 0, 16, 11, sx, sy + 2 + bow, 16, 11); const tp = charTop(plook()); if (tp) vg.drawImage(tp, sx, sy + 2 + bow - tp.h);   // 高過一格的（art_char.js）
+  R(vg, OUT, sx + 1, sy + 12, 14, 2); R(vg, plook().cloth || '#5a5048', sx + 2, sy + 12, 12, 1);
 }; }
 
 /* ---------- 紅霧潮來襲時在枯骨獸徑：沒賜福的人看出去一圈暗紅（只看得清身邊幾格）；有賜福的人身邊一圈淡金 ---------- */

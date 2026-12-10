@@ -138,10 +138,10 @@ function drawRider(p, now) {
   const im = MT_SPR[d] && MT_SPR[d][mountSack() ? 1 : 0][fr]; if (!im) return;
   if (P.shadow > 0) vg.globalAlpha = .55;
   vg.drawImage(im, sx - 4, sy - 5 - bob);
-  const spr = charSprite(PLOOK, d === 2), rx = d === 0 ? sx + 2 : d === 1 ? sx - 2 : sx, ry = sy - 10 - bob - (d === 3 ? 3 : d === 2 ? 1 : 0);
+  const spr = charSprite(plook(), d === 2), rx = d === 0 ? sx + 2 : d === 1 ? sx - 2 : sx, ry = sy - 10 - bob - (d === 3 ? 3 : d === 2 ? 1 : 0);
   vg.save(); if (d === 0) { vg.translate(rx + 16, ry); vg.scale(-1, 1); } else vg.translate(rx, ry);
-  vg.drawImage(spr, 0, 0, 16, 12, 0, 0, 16, 12); const tp = charTop(PLOOK, d === 2); if (tp) vg.drawImage(tp, 0, -tp.h);   // 斗笠、盔纓這些高過一格的（art_char.js）
-  if (d < 2) { R(vg, OUT, 9, 11, 3, 5); R(vg, PLOOK.pants || '#4a4458', 10, 11, 1, 4); }   // 垂在馬側的腿
+  vg.drawImage(spr, 0, 0, 16, 12, 0, 0, 16, 12); const tp = charTop(plook(), d === 2); if (tp) vg.drawImage(tp, 0, -tp.h);   // 斗笠、盔纓這些高過一格的（art_char.js）
+  if (d < 2) { R(vg, OUT, 9, 11, 3, 5); R(vg, plook().pants || '#4a4458', 10, 11, 1, 4); }   // 垂在馬側的腿
   vg.restore(); vg.globalAlpha = 1;
 }
 { const de0 = drawEnt; drawEnt = function (e, p, now) { if (e === P && typeof mountRiding === 'function' && mountRiding()) return drawRider(p, now); return de0(e, p, now); }; }

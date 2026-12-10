@@ -58,7 +58,7 @@ function spExamPanel(E, e) {
     render() {
       const seat = E.seats[0], iv = spIv(E), cs = spCands(E, seat), role = NPC_BASE[seat].role;
       const card = (c) => {
-        const ent = c.id && tyEnt(c.id), img = c.k === 'me' ? faceURL(PLOOK) : ent ? portraitURL(ent, 'calm') : null, key = c.k === 'me' ? 'me' : c.id, add = spIvOf(iv, key);
+        const ent = c.id && tyEnt(c.id), img = c.k === 'me' ? faceURL(plook()) : ent ? portraitURL(ent, 'calm') : null, key = c.k === 'me' ? 'me' : c.id, add = spIvOf(iv, key);
         const btns = [];
         {
           btns.push(optHTML({ act: 'speak', arg: key, label: '請人說話', extra: spSpeakers(E, seat).length && (iv.sp[key] || 0) < SPL.SCORE.speakMax ? `花 1 份人情・+${TY_REL.SPEAK}` : '沒有人欠你人情', dis: !c.id && c.k !== 'me' || !spSpeakers(E, seat).length || (iv.sp[key] || 0) >= SPL.SCORE.speakMax }));

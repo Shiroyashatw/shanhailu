@@ -63,13 +63,10 @@ function wuRageDraw(now) {
 { const F0 = foeRings; foeRings = function (now) { F0(now); if (!S) return; wuRageDraw(now); if (WU_FX.length) wuFxDraw(now); }; }
 
 /* ---------- 人物圖：白髮、手 ---------- */
-const WU_HAIR0 = PLOOK.hair, WU_HAIR = '#e6e8ee';   // 預設是深棕髮（render.js PLOOK），禁術的代價是一頭銀白，一眼看得出來
+const WU_HAIR = '#e6e8ee', WU_ST = { w: 0, hl: 0, hr: 0 };   // 禁術的代價是一頭銀白，一眼看得出來；plook()（plook.js）讀 WU_ST 疊上去
 function wuLook() {
   if (!P) return;
-  const hair = (P.ageAdd || 0) > 0 || wuAge() >= 50 ? WU_HAIR : WU_HAIR0, hl = wuHandState('left'), hr = wuHandState('right');
-  if (PLOOK.hair === hair && (PLOOK.hl || 0) === hl && (PLOOK.hr || 0) === hr) return;
-  PLOOK.hair = hair; if (hl) PLOOK.hl = hl; else delete PLOOK.hl; if (hr) PLOOK.hr = hr; else delete PLOOK.hr;
-  if (typeof PORTRAIT !== 'undefined') PORTRAIT = null;
+  WU_ST.w = (P.ageAdd || 0) > 0 || wuAge() >= 50 ? 1 : 0; WU_ST.hl = wuHandState('left'); WU_ST.hr = wuHandState('right');
 }
 // 手在身體第 4 列（y 12）的 x 3（右手）與 x 12（左手）：1 發黑、2 發黑且垂低一格、3 廢了＝袖子空著，手軟軟垂到腰下
 { const C0 = charSprite, WC = new Map(); charSprite = function (look, back) {

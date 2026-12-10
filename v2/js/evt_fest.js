@@ -655,7 +655,7 @@ function tnBracketDraw(g, W, H, now) {
     const p = L[k], out = br.lost[k] !== undefined && br.lost[k] <= ci, me = !!p.me;
     g.globalAlpha = out ? 0.45 : 1;
     if (ci === 0 && big) { ctext(g, (me ? P.name + '（你）' : p.n) + (me ? '' : ` ${TNF[p.s][0]}`), x, y, { sz: L.length > 16 ? 11 : 13, b: me ? 1 : 0, c: me ? '#f2d27a' : '#efe6cf' }); }
-    else if (ci === 0) { portrait(g, me ? PLOOK : p.look, x, y - 18, 2); ctext(g, me ? P.name + '（你）' : p.n, x + 38, y - 6, { sz: 14, b: 1, c: me ? '#f2d27a' : '#efe6cf' }); ctext(g, me ? '' : `${TNF[p.s][0]}・${'★'.repeat(p.s)}`, x + 38, y + 10, { sz: 11, c: '#c8a878' }); }
+    else if (ci === 0) { portrait(g, me ? plook() : p.look, x, y - 18, 2); ctext(g, me ? P.name + '（你）' : p.n, x + 38, y - 6, { sz: 14, b: 1, c: me ? '#f2d27a' : '#efe6cf' }); ctext(g, me ? '' : `${TNF[p.s][0]}・${'★'.repeat(p.s)}`, x + 38, y + 10, { sz: 11, c: '#c8a878' }); }
     else ctext(g, me ? P.name : p.n, x + 4, y, { sz: ci === R ? 18 : big ? 12 : 14, b: 1, c: me ? '#f2d27a' : ci === R ? '#f2b441' : '#efe6cf' });
     if (out && ci === 0) { const ox = big ? x - 2 : x + 36, oy = big ? y : y - 6; g.strokeStyle = '#ee6a5c'; g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + g.measureText(p.n).width + 4, oy); g.stroke(); }
     g.globalAlpha = 1;

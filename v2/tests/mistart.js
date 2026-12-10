@@ -47,7 +47,7 @@ const path = require('path');
   r = await ev(() => {
     const o = {}; P.spells.push('duanwu', 'huanhun'); for (const id of ['duanwu', 'huanhun']) if (T_slot(id) < 0) barToggle('sp:' + id);
     o.noFight = wuWhy('wufen'); P.hp = maxHp();
-    const a = T_foe('wolf', 3), c = T_foe('wolf', 2, 1); T_foe('boar', -3).hp = 999; window.T_ab = [a, c]; o.hp0 = [a.hp, c.hp]; o.age0 = wuAge(); o.c0 = P.corrupt; o.hair0 = PLOOK.hair;
+    const a = T_foe('wolf', 3), c = T_foe('wolf', 2, 1); T_foe('boar', -3).hp = 999; window.T_ab = [a, c]; o.hp0 = [a.hp, c.hp]; o.age0 = wuAge(); o.c0 = P.corrupt; o.hair0 = plook().hair;
     o.first = useSlot(T_slot('wufen')); o.armed = !!P._wuArm; o.card = !document.getElementById('wuask').hidden && document.getElementById('wuask').textContent.includes('歲');
     o.same = [a.hp, c.hp].join() === o.hp0.join(); UI.refresh();
     return o;
@@ -59,7 +59,7 @@ const path = require('path');
     useSlot(T_slot('wufen')); o.tooFast = !!P._wuArm && a.hp === a.mhp;
     T_wait(); useSlot(T_slot('wufen'));
     o.hit = [a, c].every(e => e.hp < e.mhp || e.dead); o.bleed = [a, c].some(e => e.bleed > 0 || e.dead);
-    o.age = wuAge(); o.add = P.ageAdd; o.c = P.corrupt; o.hair = PLOOK.hair; o.again = wuWhy('wufen'); o.fx = WU_FX.length;
+    o.age = wuAge(); o.add = P.ageAdd; o.c = P.corrupt; o.hair = plook().hair; o.again = wuWhy('wufen'); o.fx = WU_FX.length;
     o.log = S.log.slice(-12).map(l => l.t || l[0] || l).join('|'); UI.refresh();
     return o;
   });
@@ -78,10 +78,10 @@ const path = require('path');
       P._wuUsed = null; P.corrupt = 15; const e = T_foe('boar', 1); e.hp = e.mhp = 500;
       useSlot(T_slot('duanwu')); T_wait(); useSlot(T_slot('duanwu'));
       o.hands.push([wuHandState('left'), wuHandState('right'), e.hp < 500, e.bar < 0 || !!e.stag]); e.dead = 1;
-      if (i === 2) { o.look2 = [PLOOK.hl, PLOOK.hr]; }
+      if (i === 2) { o.look2 = [plook().hl, plook().hr]; }
     }
     o.noHands = wuMods().noHands; o.mainAfter = P.eq.main; o.kick = weaponDmg(); o.equip = equip('saber');
-    o.why = wuWhy('duanwu'); o.look = [PLOOK.hl, PLOOK.hr];
+    o.why = wuWhy('duanwu'); o.look = [plook().hl, plook().hr];
     return o;
   });
   out.zhang = r; ok(r.far.includes('貼身'), '斷霧掌隔三格也能打');
@@ -107,11 +107,11 @@ const path = require('path');
 
   // 白髮與手：人物圖放大對照（左：開局的樣子；中：左手廢、右手發黑；右：兩手都廢）
   r = await ev(() => {
-    const L0 = Object.assign({}, PLOOK, { hair: WU_HAIR0 }); delete L0.hl; delete L0.hr;
+    const L0 = Object.assign({}, PLOOK); delete L0.hl; delete L0.hr;
     const looks = [L0, Object.assign({}, L0, { hair: WU_HAIR, hl: 3, hr: 1 }), Object.assign({}, L0, { hair: WU_HAIR, hl: 3, hr: 3 })];
     const d = document.createElement('div'); d.id = 't_hands'; d.style.cssText = 'position:fixed;left:240px;top:200px;z-index:99;background:#20303a;padding:20px;display:flex;gap:30px;border:2px solid #f2d27a';
     for (const L of looks) { const c = document.createElement('canvas'); c.width = c.height = 192; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(charSprite(L), 0, 0, 192, 192); d.appendChild(c); }
-    document.body.appendChild(d); return [PLOOK.hl, PLOOK.hr];
+    document.body.appendChild(d); return [plook().hl, plook().hr];
   });
   out.look = r; ok(r[0] === 3, '左手廢了人物圖沒變：' + r);
   await shot('wu_hands.png', 100);
@@ -202,7 +202,7 @@ const path = require('path');
   r = await ev(() => { P.sat = 90; P.thirst = 90; passTime(19 * 60, {}); return { over: S.over && S.over.end, cause: S.over && S.over.cause, panel: !!document.querySelector('[data-testid="wu-end"]') }; });
   out.old2 = r; ok(r.over === 'old' && r.panel, '壽終沒有結局畫面：' + JSON.stringify(r));
   await shot('wu_end.png');
-  r = await ev(() => { PANEL.on.again.call(PANEL); return { over: !!S.over, age: wuAge(), hair: PLOOK.hair, hl: PLOOK.hl }; });
+  r = await ev(() => { PANEL.on.again.call(PANEL); return { over: !!S.over, age: wuAge(), hair: plook().hair, hl: plook().hl }; });
   out.again = r; ok(!r.over && r.age === 20 && r.hair === '#5a3a28' && !r.hl, '重新開始沒清掉年紀與樣子：' + JSON.stringify(r));
 
   console.log(JSON.stringify(out, null, 1));

@@ -491,7 +491,7 @@ function bstWho(role) {
   return BST_JOBS.find(j => role.endsWith(j)) || '';
 }
 function lookDesc(e) {
-  const isP = typeof P !== 'undefined' && e === P, raw = isP ? PLOOK : eLook(e), k = bstNorm(raw || {});
+  const isP = typeof P !== 'undefined' && e === P, raw = isP ? plook() : eLook(e), k = bstNorm(raw || {});
   const d = !isP && e.k === 'npc' ? DEF[e.def] || {} : {};
   if (!bstHuman(k)) return isP ? '' : eName(e);
   const hair = bstHex(k.hair, '#3a2a22'), old = k.wrinkle || k.build === 'stoop' || (bstLum(hair) > .55 && Math.max(...rgb(hair)) - Math.min(...rgb(hair)) < 40);

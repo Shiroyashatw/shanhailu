@@ -22,7 +22,7 @@ const invKey = (it) => it.id + '|' + (it.st || 0) + (it.q ? '|' + gradeOf(it) : 
 // 裝備格記品級、落款、詞綴（char.js ivKey）；完全一樣的幾件「已裝備」標在排前面的
 const eqOn = (i) => { const it = P.inv[i], k = ivKey(it); if (it.u) return false; let before = 0; for (let j = 0; j < i; j++) if (P.inv[j].id === it.id && !P.inv[j].u && ivKey(P.inv[j]) === k) before += P.inv[j].n; return before < eqCount(it.id, it); };
 let PORTRAIT = null;
-function selfPortraitURL() { if (!PORTRAIT) { const [c, g] = mkc(96, 96); g.imageSmoothingEnabled = false; g.drawImage(charSprite(PLOOK), 0, 0, 96, 96); PORTRAIT = c.toDataURL(); } return PORTRAIT; }
+function selfPortraitURL() { const lk = plook(); if (!PORTRAIT || PORTRAIT[0] !== lk) { const [c, g] = mkc(96, 96); plDraw(g, lk, 0, 16, 4, 4); PORTRAIT = [lk, c.toDataURL()]; } return PORTRAIT[1]; }   // 全身 4 倍、看得到裝備（plook.js）
 const bar = (f, c) => `<i class="pb"><b style="width:${clamp(f * 100, 0, 100)}%${c ? ';background:' + c : ''}"></b></i>`;
 
 /* ---------- 行囊 ---------- */

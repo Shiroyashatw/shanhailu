@@ -173,7 +173,7 @@ function yuFoeLog(M, i) {
 // 名次：每人 { n, look, c [[魚, 兩]], big 最大一尾, tot 總斤兩, me }
 function yuRows(M, C) {
   const rows = YU_FOES.map((F, i) => ({ n: F.n, look: flL(M.ice ? F.wl : F.look), c: yuFoeLog(M, i).filter(r => r[0] <= S.t).map(r => [r[1], r[2]]) }));
-  if (C && C.sign) rows.push({ n: '你', me: 1, look: PLOOK, c: C.c.map(r => [r[0], r[1]]) });
+  if (C && C.sign) rows.push({ n: '你', me: 1, look: plook(), c: C.c.map(r => [r[0], r[1]]) });
   for (const r of rows) { r.big = r.c.reduce((b, f) => (!b || f[1] > b[1] ? f : b), null); r.tot = r.c.reduce((s, f) => s + f[1], 0); }
   return rows;
 }
