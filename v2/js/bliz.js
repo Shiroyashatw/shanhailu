@@ -15,11 +15,12 @@ ODEF[O.BZ_PILE] = { n: '雪堆', b: true, s: false, l: 0, t: '風颳來的雪堆
 ODEF[O.BZ_FROZEN] = { n: '凍死的旅人', b: true, s: false, l: 0, t: '蜷在路邊的人，身上蓋了一層雪，已經硬了。' };
 ODEF[O.BZ_ROOF] = { n: '壓塌的屋頂', b: false, s: false, l: 0, t: '積雪把屋頂壓垮了，樑和茅草連雪一起塌在屋裡。' };
 const BZ = {
-  COUNT: [0.3, 0.5, 0.2], FROM: 97, TO: 116, STRIKE: [2, 3], AFTER: 3,   // 一年第幾個天候日（冬＝90–119）：前兆最早冬第 8 日、來襲最晚到冬第 27 日
+  COUNT: [0.27, 0.44, 0.29], FROM: 97, TO: 116, STRIKE: [2, 3], AFTER: 3,   // 一年第幾個天候日（冬＝90–119）：前兆最早冬第 8 日、來襲最晚到冬第 27 日
   VIEW: 4, PACE: { wild: 0.6, road: 0.7 }, PACK: { wild: 0.8, road: 0.9 }, LOST_STEPS: 20, LOST_P: 0.3, COLD: 3, CLOSE: 900, CROWD: 0.3, INN: 1.5, FULL_P: 0.4,
   DIG: [30, 60], DIG_FAT: 6, ICE_P: 0.03, ICE_LOAD: [1, 1, 2, 3], ICE_COLD: 40, TRACK: 1.2, FROST_P: 0.9, FROST_TARP: 0.3, WOLF: 2, TRAV: [1, 3], GIFT: [8, 16],
   PRICE: { omen: { wood: 1.2, ration: 1.2, cotton: 1.2 }, strike: { wood: 1.2, ration: 1.2, cotton: 1.2 }, after: { wood: 1.5, wood_wet: 1.5, soup_qh: 1.3, cotton: 1.3 } }
 };
+// COUNT 是擲到幾次；擲到兩次時約三成排不進第二場（同年的寒流、颶風占掉日子），所以兩次擲 0.29，排出來一冬兩次約兩成、一次約五成、沒有約三成
 const BZ_YD = SHL_DATA.TIME.YEAR_DAYS;
 Object.assign(WXST.kinds, { blizzard: '暴風雪' });
 WXST.skyOmen.blizzard = '北風轉大，天色鉛灰，雁往南飛——{kind}要來了，怕是要封山。';
@@ -323,16 +324,17 @@ function bzSave(e) {
   say(e, '「……救命之恩……這點錢您收下。」'); log(`你生起火，餵他喝下熱湯。他緩過來了，硬塞給你 ${g} 兩謝禮。`, 'good'); UI.refresh(); return true;
 }
 if (!FV_STR.why.bliz) FV_STR.why.bliz = '風雪裡救人';
-// 屍首：收屍（1 小時）或翻他的行囊（算盜屍）
+// 屍首：收屍（1 小時，善行）或翻他的行囊（翻屍：比盜墓輕，被看見才記）
+DEED.bz_rifle = { cls: 'evil', base: 2 }; DEED_N.bz_rifle = '翻屍';
 function bzCorpse(k) {
   const b = bzS(), t = b.tr.find(q => q.st === 'dead' && K(q.x, q.y) === k); if (!t) return;
   ACT_AT = [t.x, t.y];
   headOpen({ kind: 'obj', title: '凍死的旅人', text: '蜷在路邊，身上蓋著一層雪，已經硬了。', opts: [
     { label: '收屍（1 小時）', fn: () => actRing(60, '收屍', () => { passTime(60, {}); if (S.over) return; t.st = 'buried'; lawDeed('bury_corpse', true); favorAdd(FV.DEED.bury_corpse, 'bury_corpse'); bzSync(); log('你把他挪到路邊，用雪和石塊蓋好，插了根樹枝當記號。', 'good'); UI.refresh(); }) },
-    { label: '翻他的行囊（算盜屍）', cls: 'crime', fn: () => actRing(20, '翻行囊', () => { passTime(20, {}); if (S.over) return; t.st = 'looted'; const g = ri(3, 12); P.gold += g; addItem('ration', 1); crime(deedOf(1)); bzSync(); log(`你從他的行囊裡翻出 ${g} 兩和一塊乾糧。`, 'crime'); UI.refresh(); }, { crime: 1 }) },
+    { label: '翻他的行囊（被看見算翻屍）', cls: 'crime', fn: () => actRing(20, '翻行囊', () => { passTime(20, {}); if (S.over) return; t.st = 'looted'; const g = ri(3, 12); P.gold += g; addItem('ration', 1); const ws = witnesses(); if (ws.length) crime('bz_rifle', { seenBy: ws }); bzSync(); log(`你從他的行囊裡翻出 ${g} 兩和一塊乾糧。${ws.length ? '路過的人看見了。' : '四下沒有人。'}`, 'crime'); UI.refresh(); }, { crime: 1 }) },
     { label: '離開', fn: () => headClose() }] });
 }
-Object.assign(ODEF[O.BZ_FROZEN], { use(x, y, k) { bzCorpse(k); }, hint: () => ({ how: '撞上去', act: '收屍或翻行囊', t: '1 小時／20 分鐘', st: '翻行囊算盜屍', off: false }) });
+Object.assign(ODEF[O.BZ_FROZEN], { use(x, y, k) { bzCorpse(k); }, hint: () => ({ how: '撞上去', act: '收屍或翻行囊', t: '1 小時／20 分鐘', st: '收屍是善行・翻行囊被看見算翻屍', off: false }) });
 { const ui0 = UI.interact; UI.interact = (e) => { if (e.bz === 'trav' && e.down) return bzTravHead(e); return ui0(e); }; }
 
 /* ---------- 灰髯狼到鎮門外（來襲；有鎮的戶外圖，鎮門外 4–9 格） ---------- */
@@ -537,7 +539,7 @@ HELP_LEAD['暴風雪'] = '冬天最兇的連日天象：連下幾天、路會斷
     ['露宿', '來襲時在野外睡：沒遮蔽幾乎一定凍傷（腳程慢、寒意多；驅寒湯治）；有棚子再生火只是難熬。不會直接凍死'],
     ['過後', `積雪：野外腳程 ×${BZ.PACK.wild}；雪地留腳印：追蹤獸跡追得更久、小地圖看得更遠，差役追你也更難甩掉（+20%）`],
     ['冰面', `河面與淺水結冰，走得過去，是只有這幾天的捷徑；每走一格 ${Math.round(BZ.ICE_P * 100)}% 裂開（背得越重越容易），掉下去寒意 +${BZ.ICE_COLD}。只通到野外的對岸，城牆、城門一帶不結冰`],
-    ['凍僵的旅人', '過後第一天，灰窯原路邊有 1–3 個凍僵的人：撞上去救（驅寒湯一碗＋柴兩根或身邊的營火，一小時），得好感與謝禮。不管的話隔天成了屍首：可以收屍，也可以翻他的行囊（算盜屍）'],
+    ['凍僵的旅人', '過後第一天，灰窯原路邊有 1–3 個凍僵的人：撞上去救（驅寒湯一碗＋柴兩根或身邊的營火，一小時），得好感與謝禮。不管的話隔天成了屍首：收屍安葬是善行；翻他的行囊被看見算「翻屍」（比盜墓輕）'],
     ['鎮上的事', '過後灰窯鎮有「鏟雪」（鎮衙出錢，一段 6 兩）與「屋頂壓塌」（救人、幫忙搬貨）'],
     ['價錢', '過後柴 ×1.5、驅寒湯與棉襖 ×1.3，到積雪化完'],
     ['雪封', '暴風雪一個冬天連來兩次、或一次下滿三天，灰窯鎮會被雪封（大事件，見「雪封」頁）']])]);

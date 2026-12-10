@@ -181,8 +181,8 @@ Object.assign(ODEF[O.FL_RALTAR], {
   },
   hint() { const on = flOn('qiyu'); return { how: '撞上去', act: '獻水・獻牲・求雨', t: '', st: on ? '枯柳村的人記你的好' : '', off: !on, need: on && !countItem('fl_water') && !countItem('fl_hen') ? needItem('fl_water', '壇邊的祭品攤賣') : '' }; }
 });
-// 求來的雨：這張圖（鎮西北郊）接下來幾天下雨
-const flRainHere = (t) => { const r = S && S.fl && S.fl.rain; return !!(r && mapId() === 'xibei' && (t === undefined ? S.t : t) < r.until && (t === undefined ? S.t : t) >= r.until - FLQ.days * 1440); };
+// 求來的雨：這張圖（鎮西北郊；r.m 有寫就是那張圖，旱年在灰窯原求的）接下來幾天下雨
+const flRainHere = (t) => { const r = S && S.fl && S.fl.rain; return !!(r && mapId() === (r.m || 'xibei') && (t === undefined ? S.t : t) < r.until && (t === undefined ? S.t : t) >= r.until - FLQ.days * 1440); };
 { const W0 = SHL_TIME.weatherHere; SHL_TIME.weatherHere = function (t, loc) { return !loc && flRainHere(t) ? 'rain' : W0.apply(this, arguments); }; }
 { const A0 = SHL_TIME.weatherAt; SHL_TIME.weatherAt = function (a, b) { return b === undefined && flRainHere(a) ? 'rain' : A0.apply(this, arguments); }; }
 

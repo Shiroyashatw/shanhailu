@@ -142,6 +142,10 @@ function coachWhy() {
   if ((P.wanted || 0) > 0) return '吃著官司，車把式不載';
   return '';
 }
+// 個別路段走不走得了（全線的原因在 coachWhy）：回原因或 ''；春汛斷橋包這個（evt_flood.js）
+function coachLegWhy(from, to) { return ''; }
+// 這一段要不要過官道的石橋：石橋在官道驛站與渡陰驛站之間，往鎮西走石橋西頭的岔路，所以灰窯、官道驛站在東岸，渡陰、鎮西在西岸
+const coachBridge = (a, b) => ['hy', 'yz'].includes(a) !== ['hy', 'yz'].includes(b);
 const coachNote = () => coachWhy() || `${String(COACH_HOURS[0]).padStart(2, '0')}–${COACH_HOURS[1]} 發車`;
 // 馬一起上車的加價（mount.js；沒有馬或馬不在這站時是 0）
 const coachHaul = (from) => (typeof mountHaul === 'function' ? mountHaul(from) : 0);
@@ -152,7 +156,7 @@ function coachMenu(e) {
     const why = coachWhy(), haul = coachHaul(from);
     const cells = COACH_ORDER.map(s => {
       const c = COACH_STOPS[s], L = s === from ? null : coachLeg(from, s), cost = L ? L.fare + haul : 0;
-      const no = !L ? '你在這裡' : why ? why : P.gold < cost ? '銀兩不足' : '';
+      const no = !L ? '你在這裡' : why || coachLegWhy(from, s) || (P.gold < cost ? '銀兩不足' : '');
       return `<button class="cg${s === from ? ' here' : ''}" type="button" data-act="go" data-arg="${s}"${no ? ' disabled' : ''}><img src="${icoURL(c.ic)}" alt=""><b>${c.town}</b>`
         + (L ? `<span>${cost} 兩${haul ? `<small>（含馬 ${haul}）</small>` : ''}</span><span>約 ${L.hours} 個時辰</span>` : '<span>　</span><span>　</span>') + `<em>${no}</em></button>`;
     }).join('');
@@ -161,7 +165,7 @@ function coachMenu(e) {
 }
 function coachGo(from, to) {
   if (S.over || S.arrest) return false;
-  const why = coachWhy(), L = coachLeg(from, to), haul = coachHaul(from);
+  const why = coachWhy() || coachLegWhy(from, to), L = coachLeg(from, to), haul = coachHaul(from);
   if (why) { log(why + '。', 'bad'); return false; }
   if (P.gold < L.fare + haul) { log('銀兩不足。', 'bad'); return false; }
   P.gold -= L.fare + haul; headClose(); closePanel();

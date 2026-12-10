@@ -4,11 +4,12 @@
  * 階段：水漲 3 日 → 潰堤 2 日 → 退水 3 日。
  *   水漲：鎮南低地淹水、小溪漲寬；南門外堆沙包（沙包堆撞上去扛沙包固堤，一小時，鎮衙出錢、破曉記一筆），鎮民每天自己也扛兩包。
  *   潰堤：沙包夠（FLO.NEED）＝堤守住：鎮裡不淹，只有堤外低地有人困著；不夠＝鎮南那排泡水（藥鋪、皮匠鋪停業），屋脊上有人揮手。
- *     撞木筏撐過去救人（一小時）。官道石橋斷（守住 2 日、沒守住 5 日，乘黃車停駛），渡陰關難民棚多了逃水的人。
+ *     撞木筏撐過去救人（一小時）。官道石橋斷（守住 2 日、沒守住 5 日，過橋的那幾段乘黃車停駛），渡陰關難民棚多了逃水的人。
+ *   淹到的地走起來慢（wxPace ×FLO.PACE）。沒守住：淹到的田（你的、藥鋪的藥圃）泡水——長著的退 FLO.SET 天、熟了的收成減半，田裡留淤泥要清；水漲那兩天先警告。
  *   退水：鎮南留下一灘灘淤泥，撞上去清（一小時）；沒清完的那幾天店還開不了。
  *   暗路：撞泡水的家當＝趁亂搬東西（偷竊，跑條、會被看見）；廣場上缺糧的災民可以高價賣糧（發災財）、也可以施糧。
  * 結局：堤在人在（守住、人都救起）、水過留痕、澤國（灰窯鎮受創、渡陰關冷清一陣、店多關三天）。
- * 存檔：S.evt.cur.d（這一次）、S.evt.x.fl = { yr 哪一年發過, bridge 石橋斷到哪天, shut 鎮南店關到哪天, ref 難民到哪天 }、S.evt.x.ev2off（三件共用的城況偏移）。 */
+ * 存檔：S.evt.cur.d（這一次）、S.evt.x.fl = { yr 哪一年發過, bridge 石橋斷到哪天, shut 鎮南店關到哪天, ref 難民到哪天 }；田上的 p.silt（淤泥沒清）、p.flood（泡過水，收成減半）、S.evt.x.ev2off（三件共用的城況偏移）。 */
 
 /* ---------- 三件共用 ---------- */
 const ev2Ev = (key) => { const e = evtNow(); return e && e.key === key ? e : null; };
@@ -104,13 +105,14 @@ const ev2Num = (rows) => `<div class="evnum">${rows.filter(Boolean).map(([i, l, 
 const FLO = {
   ST: [['rise', '水漲', 3], ['breach', '潰堤', 2], ['ebb', '退水', 3]],
   P: 0.025, DAYS: [5, 25], NEED: 10, TOWN_BAGS: 2, PAY: { bag: 5, raft: 8, mud: 4 }, REP: 1,
-  BRIDGE: [2, 5], REF: [2, 5], SHUT_GRIM: 3, GOODS: [6, 14], GRAIN: 3
+  BRIDGE: [2, 5], REF: [2, 5], SHUT_GRIM: 3, GOODS: [6, 14], GRAIN: 3, PACE: 0.6, SET: 2
 };
 const FLO_AT = {
   pile: [86, 45], dike: [70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97].map(x => [x, 46]),
   low: [60, 47, 107, 51], strip: [61, 39, 106, 42],
   raftIn: [[70, 41], [97, 42]], raftOut: [[78, 48]], strandIn: [[64, 41], [79, 41], [92, 42], [104, 41]], strandOut: [[73, 49], [94, 49]],
-  goods: [[89, 41], [100, 42], [75, 42]], mud: [[66, 42], [77, 41], [88, 42], [95, 41], [101, 41], [106, 42]], victim: [80, 27],
+  goods: [[89, 41], [100, 42], [75, 42]], mud: [[66, 42], [77, 41], [88, 42], [95, 41], [101, 41], [106, 42], [70, 41], [72, 41]], victim: [80, 27],   // 最後兩灘在藥鋪的藥圃
+  field: [86, 52, 99, 56], herb: [69, 40, 72, 42],   // 南門菜地一帶（沒守住才淹）、藥鋪的藥圃
   bridge: [[55, 38, 0], [55, 39, 0], [55, 40, 0], [56, 38, 1], [56, 39, 1], [56, 40, 1]], ref: [[10, 26], [12, 26]]
 };
 const floEv = () => ev2Ev('flood');
@@ -129,24 +131,25 @@ function floTry(d) {
 }
 function floEnter(ev, i, d) {
   const k = FLO.ST[i][0], x = ev.d, X = floX();
-  if (k === 'rise') { X.yr = SHL_TIME.yearOf(S.t); evtLog('【春汛】上游化雪，小溪一夜漲寬了一倍；灰窯鎮南邊的低地已經進水。鎮衙在南門外堆沙包，招人扛包固堤。', 'bad'); }
+  if (k === 'rise') { X.yr = SHL_TIME.yearOf(S.t); evtLog('【春汛】上游化雪，小溪一夜漲寬了一倍；灰窯鎮南邊的低地已經進水。鎮衙在南門外堆沙包，招人扛包固堤。', 'bad'); floWarn(ev); }
   if (k === 'breach') {
     x.held = x.bags + x.town >= FLO.NEED;
     x.strand = (x.held ? FLO_AT.strandOut : FLO_AT.strandIn).length;
     X.bridge = d + FLO.BRIDGE[x.held ? 0 : 1] - 1; X.ref = d + FLO.REF[x.held ? 0 : 1] + 2;
+    if (!x.held) floCrops(ev);
     ev2Hurt('duyin', FLO.REF[x.held ? 0 : 1], -0.5, -0.5);
     evtLog(x.held ? '【春汛】大水撞上沙包堤，堤守住了。堤外低地還困著幾個人；官道的石橋被沖壞了一段。' : '【春汛】堤潰了！鎮南那排泡在水裡，藥鋪、皮匠鋪都停了業，屋脊上有人在揮手。官道石橋也斷了。', x.held ? 'sys' : 'bad');
   }
   if (k === 'ebb') {
     x.lost = Math.max(0, x.strand - x.saved);
     if (x.lost) evtLog(`【春汛】水退下去時，還有 ${x.lost} 個人沒等到筏子，被水沖走了衣物、泡得發燒，抬去了窯神廟。`, 'bad');
-    x.mudN = x.held ? 2 : FLO_AT.mud.length;
+    x.mudN = x.held ? 2 : FLO_AT.mud.length;   // 沒守住：藥圃那兩灘也算
     evtLog('【春汛】水退了，鎮南留下一灘灘淤泥。鎮衙出錢請人清淤。');
   }
 }
 function floDay(ev, d) {
   const x = ev.d, k = floSt(ev);
-  if (k === 'rise') x.town += FLO.TOWN_BAGS;
+  if (k === 'rise') { x.town += FLO.TOWN_BAGS; if (d - ev.sd === 1) floWarn(ev); }
   if (floWet(ev)) { twShift('P', -1, 'huiyao'); twShift('O', -0.5, 'huiyao'); }
 }
 function floEnd(ev, d) {
@@ -156,7 +159,7 @@ function floEnd(ev, d) {
   if (res === 'grim') { ev2Hurt('huiyao', 3); ev2Hurt('duyin', 5, -1, -1); }
   if (res === 'held' && x.bags >= 3) favorAdd(3, 'flood', 'huiyao');
   const line = `灰窯鎮春汛退了（${name}）。你扛了 ${x.bags} 包沙、撐筏救起 ${x.saved} 人、清了 ${x.mud} 灘淤泥${x.stolen ? `；趁亂搬走 ${x.stolen} 箱家當` : ''}${x.gouge ? `；高價賣糧 ${x.gouge} 回` : ''}。`;
-  ev2Chron(`灰窯鎮鬧春汛，${{ held: '沙包堤守住了，困著的人都救了起來', hard: '鎮南泡了水，好在人大多救了起來', grim: '堤潰了，鎮南成了一片澤國' }[res]}。`);
+  ev2Chron(`灰窯鎮鬧春汛，${{ held: '沙包堤守住了，困著的人都救了起來', hard: '鎮南泡了水，好在人大多救了起來', grim: '堤潰了，鎮南連田帶屋成了一片澤國' }[res]}${x.crops ? '，田裡的莊稼泡了水' : ''}。`);
   return { res, name, line };
 }
 EVT_DEFS.flood = {
@@ -168,13 +171,13 @@ EVT_DEFS.flood = {
   towns: () => ['huiyao', 'duyin'],
   tag: (ev) => `灰窯春汛・${FLO.ST[ev.st][1]}${floBridge() ? '・石橋斷' : ''}`,
   what: (ev) => ({ rise: `水在漲：南門外扛沙包固堤（現在 ${ev.d.bags + ev.d.town}／${FLO.NEED} 包），夠了堤就守得住。`, breach: ev.d.held ? '堤守住了，堤外低地還有人困著：撐筏去救。' : '堤潰了：鎮南泡水，屋脊上有人等筏子。', ebb: '水退了：鎮南的淤泥要清，清完店才開得了。' })[floSt(ev)],
-  rumor(ev) { return { rise: '聽說灰窯那邊的小溪漲得厲害，鎮南的低地都進水了。', breach: ev.d.held ? '灰窯的沙包堤守住了，可官道的石橋被沖斷了。' : '灰窯的堤潰了！鎮南泡在水裡，官道的石橋也斷了。', ebb: '灰窯的水退了，滿街都是淤泥。' }[floSt(ev)]; },
-  notice: (ev) => [`灰窯春汛・${FLO.ST[ev.st][1]}`, { rise: `南門外招人扛沙包固堤：一趟一小時，鎮衙付 ${FLO.PAY.bag} 兩，破曉營記功。`, breach: `撐筏救人：救起一位鎮衙付 ${FLO.PAY.raft} 兩。官道石橋斷了，乘黃車停駛，往渡陰關要走南邊的淺灘。`, ebb: `清淤：一灘一小時，鎮衙付 ${FLO.PAY.mud} 兩。` }[floSt(ev)]],
+  rumor(ev) { return { rise: '聽說灰窯那邊的小溪漲得厲害，鎮南的低地都進水了，種田的人急著搶收。', breach: ev.d.held ? '灰窯的沙包堤守住了，可官道的石橋被沖斷了，往渡陰關的車都停了。' : '灰窯的堤潰了！鎮南連田帶屋泡在水裡，官道的石橋也斷了。', ebb: '灰窯的水退了，滿街滿田都是淤泥。' }[floSt(ev)]; },
+  notice: (ev) => [`灰窯春汛・${FLO.ST[ev.st][1]}`, { rise: `南門外招人扛沙包固堤：一趟一小時，鎮衙付 ${FLO.PAY.bag} 兩，破曉營記功。堤守不住，鎮南與南門菜地的田都要泡水。`, breach: `撐筏救人：救起一位鎮衙付 ${FLO.PAY.raft} 兩。官道石橋斷了，往渡陰、鎮西的乘黃車停駛（灰窯到官道驛站照跑），步行走南邊的淺灘。`, ebb: `清淤：一灘一小時，鎮衙付 ${FLO.PAY.mud} 兩。自家田裡的泥自己清。` }[floSt(ev)]],
   view(ev) {
     const x = ev.d;
     return ev2Num([['parcel', '沙包', `${x.bags + x.town}／${FLO.NEED}`], ['bag', '你扛的', x.bags], x.strand && ['ui_talk', '困著的', `${x.strand - x.saved - x.lost}`], ['a_retreat', '你救起', x.saved], x.mudN && ['ui_explore', '淤泥', `${x.mud}／${x.mudN}`],
       ['dogtag', '石橋', floBridge() ? `斷到第 ${floX().bridge} 日` : '通']])
-      + `<p class="note">${x.held === null ? '堤守不守得住看潰堤那天的沙包數。' : x.held ? '堤守住了。' : '堤潰了：鎮南停業，城況每天往下。'}結局：守住而且人都救起是「堤在人在」；救起一半、淤泥清一半是「水過留痕」；不然是「澤國」（灰窯受創三天、渡陰關冷清五天、鎮南的店多關三天）。</p>`;
+      + `<p class="note">${x.held === null ? '堤守不守得住看潰堤那天的沙包數；守不住，鎮南的田泡水。' : x.held ? '堤守住了，田沒事。' : '堤潰了：鎮南停業、田泡水，城況每天往下。'}結局：守住而且人都救起是「堤在人在」；救起一半、淤泥清一半是「水過留痕」；不然是「澤國」（灰窯受創三天、渡陰關冷清五天、鎮南的店多關三天）。</p>`;
   }
 };
 
@@ -207,24 +210,69 @@ EV2_ENT.push(() => {
   if ((k === 'breach' || k === 'ebb') && x.gave < 3) w.flvic = { def: 'fl_victim', at: FLO_AT.victim };
   return w;
 });
-// 淹水：水漲時堤外低地、潰堤時再加鎮南那排；小溪（灰窯原）、河（官道）漲寬
+// 淹水：水漲時堤外低地、潰堤沒守住再加鎮南那排與南門菜地一帶；小溪（灰窯原）、河（官道）漲寬。只看幾何（人不在那張圖也算得出田淹不淹）
 const floInRect = ([x0, y0, x1, y1], x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
+function floZone(m, a, b, k, x) {
+  const wide = k === 'breach' ? 4 : k === 'rise' ? 3 : 2;
+  if (m === 'guandao') { const c = gdRiver(b); return a >= Math.round(c - 3 - wide + 1) && a <= Math.round(c + 2 + wide - 1); }
+  if (m !== 'wild') return false;
+  const dc = Math.abs(a - creekX(b)); if (dc >= 2 && dc <= wide) return true;
+  if (k !== 'ebb' && floInRect(FLO_AT.low, a, b) && (b > FLO_AT.low[1] && b < FLO_AT.low[3] || h2(a, b, 1172) < .5)) return true;   // 上下緣參差
+  const F = FLO_AT.field, fe = a === F[0] || a === F[2] || b === F[1] || b === F[3];
+  return k === 'breach' && !x.held && (floInRect(FLO_AT.strip, a, b) || (floInRect(F, a, b) && (!fe || h2(a, b, 1173) < .5)));
+}
+// 這張圖上這一格現在泡在水裡（畫面、腳程用）
+function floWetAt(a, b) {
+  const ev = floEv(); if (!ev || !inb(a, b)) return false; const kk = K(a, b);
+  if (BIN[kk] >= 0 || GR[kk] === G.WATER || GR[kk] === G.BRIDGE || OB[kk] === O.PALISADE || (mapId() === 'guandao' && ROAD[kk])) return false;
+  return floZone(mapId(), a, b, floSt(ev), ev.d);
+}
 EV2_FX.push((now, x0, y0, x1, y1) => {
-  const ev = floEv(); if (!ev) return; const m = mapId(), k = floSt(ev), x = ev.d, wide = k === 'breach' ? 4 : k === 'rise' ? 3 : 2;
+  const ev = floEv(), m = mapId(), F = S.farm;
+  if (m === 'wild' && F) for (const p of F.plots) if (p.m === 'wild' && p.silt && !(ev && floSt(ev) === 'breach') && p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1) ev2Silt(p.x, p.y);   // 田裡的淤泥（水退了才看得到）
+  if (!ev) return; const k = floSt(ev), x = ev.d;
   const busy = (a, b) => (P.x === a && P.y === b) || S.ents.some(e => !e.dead && e.x === a && e.y === b);
   for (let b = y0; b <= y1; b++) for (let a = x0; a <= x1; a++) {
-    const kk = K(a, b); if (BIN[kk] >= 0 || GR[kk] === G.WATER || GR[kk] === G.BRIDGE || OB[kk] === O.PALISADE) continue;
-    let wet = false;
-    if (m === 'wild') {
-      const dc = Math.abs(a - creekX(b)); wet = dc >= 2 && dc <= wide;
-      if (k !== 'ebb' && floInRect(FLO_AT.low, a, b) && (b > FLO_AT.low[1] && b < FLO_AT.low[3] || h2(a, b, 1172) < .5)) wet = true;   // 上下緣參差
-      if (k === 'breach' && !x.held && floInRect(FLO_AT.strip, a, b)) wet = true;
-    } else if (m === 'guandao') { const c = gdRiver(b); wet = a >= Math.round(c - 3 - wide + 1) && a <= Math.round(c + 2 + wide - 1) && !ROAD[kk]; }
-    if (!wet || (OB[kk] && OB[kk] !== O.EV2_GOODS && OB[kk] !== O.EV2_RAFT)) continue;
+    const kk = K(a, b), o = OB[kk];
+    if (!floWetAt(a, b) || (o && o !== O.EV2_GOODS && o !== O.EV2_RAFT && o !== O.FARM)) continue;
     ev2Water(a, b, now, busy(a, b));
   }
+  if (m === 'wild' && k === 'ebb' && !x.held) for (let b = FLO_AT.herb[1]; b <= FLO_AT.herb[3]; b++) for (let a = FLO_AT.herb[0]; a <= FLO_AT.herb[2]; a++) if (b !== 41) ev2Silt(a, b);   // 藥圃的藥草糊了一層泥
   if (m === 'wild' && k === 'breach') for (const e of S.ents) if (e.ev2 && e.yr === 'wave' && !e.dead && e.x >= x0 && e.x <= x1 && e.y >= y0 && e.y <= y1) ev2Ridge(e.x, e.y);
 });
+// 腳程：淹到的地跟泥路、雪地一樣打折
+{ const w0 = wxPace; wxPace = function () { const v = w0(); return S && P && S.evt && outdoors() && floWetAt(P.x, P.y) ? v * FLO.PACE : v; }; }
+
+/* ---------- 田：潰堤沒守住時淹到的田泡水（長著的退幾天、熟了的減收），留淤泥要清 ---------- */
+const floFieldAt = (p, x) => p.m === 'wild' && floZone('wild', p.x, p.y, 'breach', x || { held: false });
+// 水漲那兩天：你的田在會淹的地方就點名警告
+function floWarn(ev) {
+  const F = S.farm, mine = F ? F.plots.filter(p => floFieldAt(p)) : [];
+  evtLog(`【春汛】堤要是守不住，鎮南與南門菜地一帶的田都會泡水：長著的退 ${FLO.SET} 天、熟了的收成減半，還得清淤。藥鋪的藥圃也在裡頭。${mine.length ? `你有 ${mine.length} 畦在這一帶（${mine.map(fmPlace2).filter((v, i, a) => a.indexOf(v) === i).join('、')}）：熟了的趁早收，或去扛沙包。` : ''}`, mine.length ? 'bad' : 'sys');
+}
+function floCrops(ev) {
+  const F = S.farm, hit = [];
+  if (F) for (const p of F.plots) if (p.till && floFieldAt(p, ev.d)) {
+    p.silt = 1; if (!p.crop || fmIdle(p)) continue;
+    if (p.st === 'grow') p.grow = Math.max(0, p.grow - FLO.SET); else if (p.st === 'ripe') p.flood = 1;
+    hit.push(fmPlace2(p) + '的' + fmCropName(p));
+  }
+  ev.d.crops = hit.length;
+  twShift('P', -1, 'huiyao');   // 鎮民的田（藥圃、菜地）也泡了
+  const nm = [...new Set(hit)].map(h => h + (hit.filter(q => q === h).length > 1 ? ` ${hit.filter(q => q === h).length} 畦` : ''));
+  evtLog(`【春汛】大水漫進了田：藥鋪的藥圃糊了一層泥${hit.length ? `；你的${nm.join('、')}泡了水（長著的退 ${FLO.SET} 天、熟了的收成減半），退了水要清淤` : ''}。`, 'bad');
+  if (!P._away && typeof farmSync === 'function') farmSync();
+}
+// 田裡的淤泥：撞上去先清（一小時，沿用清淤）；清完才長
+{ const H0 = ODEF[O.FARM].hint; ODEF[O.FARM].hint = function (k, x, y) {
+  const p = fmAt(mapId(), x, y); if (!p || !p.silt) return H0.apply(this, arguments);
+  const wet = floWetAt(x, y); return ev2H('清淤', '1 小時', `田裡積了淤泥，清掉才會再長${p.flood ? '・泡過水，收成減半' : ''}${wet ? '・水還沒退' : ''}`, '', wet);
+}; }
+{ const U0 = ODEF[O.FARM].use; ODEF[O.FARM].use = function (x, y) {
+  const p = fmAt(mapId(), x, y); if (!p || !p.silt) return U0.apply(this, arguments);
+  if (floWetAt(x, y)) return log('田還泡在水裡，等水退了再清。');
+  ev2Work(60, '清淤', () => { p.silt = 0; const ev = floEv(); if (ev) favorAdd(0.3, 'flood', 'huiyao'); gainProf('nong', 2); farmSync(); log(`你把${fmPlace2(p)}的淤泥一鍬一鍬鏟上田埂，地又露出來了。`, 'good'); });
+}; }
 
 /* ---------- 撞上去：扛沙包、撐筏、清淤、搬家當 ---------- */
 ODEF[O.EV2_PILE].hint = () => ev2H('扛沙包固堤', '1 小時', `堤上 ${(floEv() || { d: { bags: 0, town: 0 } }).d.bags + (floEv() || { d: { town: 0 } }).d.town}／${FLO.NEED} 包・鎮衙 ${FLO.PAY.bag} 兩`);
@@ -266,4 +314,6 @@ DEF.fl_victim.head = (e) => {
 
 /* ---------- 不管的後果：鎮南的店停業、乘黃車停駛 ---------- */
 { const fs0 = festShut; festShut = function (sh, t) { return fs0(sh, t) || ((sh === 'hy_apoth' || sh === 'hy_leather') && S && S.evt && floShut() ? '水淹' : ''); }; }
-{ const c0 = coachWhy; coachWhy = function () { return S && S.evt && floBridge() ? '石橋被大水沖斷了，車過不了河' : c0(); }; }
+// 石橋斷了：只停要過橋的那幾段（map_guandao.js coachBridge），不過橋的照跑
+{ const c0 = coachLegWhy; coachLegWhy = function (a, b) { return S && S.evt && floBridge() && coachBridge(a, b) ? '石橋斷了，過不了河' : c0(a, b); }; }
+{ const H0 = ODEF[O.COACH].hint; ODEF[O.COACH].hint = function () { const r = H0.apply(this, arguments); if (!r.st && S && S.evt && floBridge()) r.st = '石橋斷了，只跑不過橋的那幾段'; return r; }; }

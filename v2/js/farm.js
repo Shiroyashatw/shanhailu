@@ -3,7 +3,7 @@
  * 17 種作物、蟲害、野豬、被摘、霜、天災、肥、熟練「農事」、角色面板的「田」分頁。
  * 存檔：S.farm = { plots: [畦], d 處理到哪個農日（06:00 換日，同 gather.js gday）, hire: { 地點: 代澆付到第幾季 }, skin 水囊還能澆幾畦, tip: {} 新手提示, cap: { 店: { d, n } } 新作物今天收了幾兩 }
  *   畦 = { m 圖, x, y, own 'rent'|'wild', site 租的哪一處, rent 租到第幾季（含）, till 翻過了, crop, d0 下種的農日, grow 長了幾日, wn 今天澆了幾次, dry 連著幾天沒澆,
- *          st 'grow'|'ripe'|'dead'|'rot', rd 熟了幾天, bug 哪天長蟲（0＝沒有）, bugH 蟲啃過（收成減半）, picked 被摘過, fz 這一輪施的肥 'dregs'|'ash', soy 上一輪種黃豆（養地）, re 蔥割過一次, road 離路 6 格內, lair 離獸窩 20 格內 }
+ *          st 'grow'|'ripe'|'dead'|'rot', rd 熟了幾天, bug 哪天長蟲（0＝沒有）, bugH 蟲啃過（收成減半）, picked 被摘過, fz 這一輪施的肥 'dregs'|'ash', soy 上一輪種黃豆（養地）, re 蔥割過一次, silt 春汛留的淤泥沒清（不長、不能種）, flood 泡過水（收成減半）, road 離路 6 格內, lair 離獸窩 20 格內 }
  * 地圖每次重蓋都由 farmSync 把田寫回 OB（照 tools.js trapSync）；租的田那幾格在 placeNodes 前先擺好（採集點才會避開）。
  * 不改舊版 js/：新物品、味性、圖譜、熟練都在這裡執行期補。物件 1040–1041（1040–1089 留給種田）。 */
 Object.assign(O, { FARM: 1040, FARM_VAT: 1041 });
@@ -195,7 +195,7 @@ const fmCropOfSeed = (id) => FM_ORDER.find(c => fmSeed(c) === id) || null;
 function farmEndDay(d) {
   const F = fmS(), t = fmT(d) + 360, summer = TM_F.seasonOf(t) === 1;
   for (const p of F.plots.slice()) {
-    if (p.crop && p.st === 'grow') {
+    if (p.crop && p.st === 'grow' && !p.silt) {
       const C = FM_CROP[p.crop], wet = fmWet(p, d);
       if (wet) { p.grow++; p.dry = 0; } else { p.dry++; if (C.dryOk && p.dry < 5) p.grow++; }
       if (!wet && p.dry >= (C.dryOk ? 5 : 3)) { p.st = 'dead'; fmLog(p, `${C.n}連著 ${p.dry} 天沒澆水，枯死了。`, 'bad'); }
@@ -240,7 +240,7 @@ function fmNewDay(d) {
   if (F.hire) for (const k in F.hire) if (F.hire[k] < sid) delete F.hire[k];
   if (!P._away) farmSync();
 }
-function fmReset(p) { Object.assign(p, { crop: null, st: null, grow: 0, dry: 0, wn: 0, rd: 0, bug: 0, bugH: 0, picked: 0, re: 0 }); }
+function fmReset(p) { Object.assign(p, { crop: null, st: null, grow: 0, dry: 0, wn: 0, rd: 0, bug: 0, bugH: 0, picked: 0, re: 0, flood: 0 }); }
 function fmBoarTrap(p, tr) {
   let e;
   if (p.m === mapId()) e = spawnFoe('boar', tr.x, tr.y);
@@ -264,6 +264,7 @@ function fmDesc(p) {
   else out.push(fmWet(p) ? '潤' : (fmNeed(gday()) > 1 && p.wn ? '乾（熱旱，還要再澆一次）' : '乾'), `第 ${day1} 日`, `還要 ${Math.max(1, C.d - p.grow)} 日`);
   if (p.bug) out.push('長蟲' + (p.bugH ? '（已啃壞）' : ''));
   if (p.picked) out.push('被摘過');
+  if (p.flood) out.push('泡過水（收成減半）');
   if (p.fz) out.push(p.fz === 'dregs' ? '施了藥渣' : '施了草木灰');
   return out.join('・');
 }
@@ -349,6 +350,7 @@ function fmPlant(p) {
 }
 function fmSow(p, c) {
   const C = FM_CROP[c], s = TM_F.seasonOf(S.t);
+  if (p.silt) return log('田裡還積著淤泥，先清掉才種得下去。', 'bad');
   if (!C.ss.includes(s)) return log(`這時節種不活${C.n}：要${C.ss.map(i => FM_SEASON[i]).join('、')}天下種。`, 'bad');
   if (!countItem(fmSeed(c))) return;
   takeItems(fmSeed(c), 1);
@@ -375,7 +377,7 @@ function fmHarvest(p) {
     if (p.soy) { n++; notes.push('養地'); }
     if (perk('nong', 25) && fmRnd() < 0.3) { n++; notes.push('多收一份'); }
     const half = (why) => { n = Math.max(1, Math.round(n / 2)); notes.push(why); };
-    if (p.rd >= fmKeep(p)) half('過熟減半'); if (p.bugH) half('蟲啃減半'); if (p.picked) half('被摘減半');
+    if (p.rd >= fmKeep(p)) half('過熟減半'); if (p.bugH) half('蟲啃減半'); if (p.picked) half('被摘減半'); if (p.flood) half('泡水減半');
     let q = baseGrade(p.crop);
     if (fmRnd() < 0.02 + (perk('nong', 75) ? 0.2 : 0) + (p.fz === 'ash' ? 0.2 : 0)) { const i = Math.min(GRADE_ORDER.length - 1, gIdx(q) + 1); q = GRADE_ORDER[i]; }
     addItem(p.crop, n, 0, q);

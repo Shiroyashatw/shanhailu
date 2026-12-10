@@ -47,7 +47,7 @@ const SHOT = require('path').resolve(__dirname, '../../shots');
     }
     const n = c[0] + c[1] + c[2];
     T.ok(!bad.length, bad.slice(0, 3).join('｜'));
-    T.ok(c[0] / n > .22 && c[0] / n < .42 && c[1] / n > .42 && c[1] / n < .6 && c[2] / n > .08, '次數分布不像 3:5:2 ' + c);
+    T.ok(c[0] / n > .22 && c[0] / n < .42 && c[1] / n > .42 && c[1] / n < .6 && c[2] / n > .16 && c[2] / n < .25, '次數分布不像 3:5:2（排得出來的兩次要約兩成） ' + c);
     // 種子決定、跟 S.rng 無關；wxEventAt(seed, t) 看得到
     const sd = 12345, y = [0, 1, 2, 3, 4, 5].find(y => blizYear(sd, y).length), e = blizYear(sd, y)[0];
     const t = (e.strikeStart) * 1440 + 300 + 600, r = SHL_TIME.wxEventAt(sd, t);
@@ -196,8 +196,20 @@ const SHOT = require('path').resolve(__dirname, '../../shots');
   await ev(() => {
     const b = bzS(), t = b.tr.find(q => q.st === 'dead'), k = K(t.x, t.y), g0 = P.gold;
     bzCorpse(k); T.ok(HEAD && HEAD.opts && HEAD.opts.length === 3, '屍首選單不對');
-    const ks0 = lawSt().karma !== undefined ? lawSt().karma : P.karma; HEAD.opts[1].fn();
+    // 沒人看見：不記善惡
+    const far = S.ents.filter(e => e.k === 'npc' && !e.dead && mdist(e, P) <= 12); for (const e of far) e.x += 40;
+    T.ok(!witnesses().length, '屍首旁邊還有人'); const k0 = P.karma; HEAD.opts[1].fn();
     T.ok(t.st === 'looted' && P.gold > g0 && OB[k] !== O.BZ_FROZEN, '翻行囊沒成 ' + t.st);
+    T.ok(P.karma === k0, '沒人看見翻屍也扣了善惡 ' + (P.karma - k0));
+    T.ok(DEED_N.bz_rifle === '翻屍' && DEED.bz_rifle.base < DEED[deedOf(1)].base && !DEED.bz_rifle.charge, '翻屍不比盜墓輕');
+    // 有人看見：記「翻屍」，扣得比盜墓少；收屍是善行
+    const b2 = bzS(), t2 = { m: 'wild', x: t.x + 4, y: t.y, st: 'dead', born: 0 }; b2.tr.push(t2); bzSync(); bzSync();
+    const w = S.ents.find(e => e.k === 'npc' && !e.dead && !DEF[e.def].guard && !DEF[e.def].fence && e.st !== 's'); w.x = P.x + 1; w.y = P.y; w.st = 'n';
+    T.ok(witnesses().includes(w), '找不到看見的人');
+    bzCorpse(K(t2.x, t2.y)); const k1 = P.karma; HEAD.opts[1].fn();
+    T.ok(t2.st === 'looted' && P.karma < k1 && k1 - P.karma <= DEED.bz_rifle.base + 0.01, '被看見翻屍沒記或扣太多 ' + (P.karma - k1));
+    const t3 = { m: 'wild', x: t.x + 6, y: t.y, st: 'dead', born: 0 }; b2.tr.push(t3); bzSync(); bzSync(); P.karma = 0; T.rest();
+    bzCorpse(K(t3.x, t3.y)); HEAD.opts[0].fn(); T.ok(t3.st === 'buried' && P.karma > 0, '收屍不算善行 ' + P.karma);
     T.rest(); return T.out();
   });
 

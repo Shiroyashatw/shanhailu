@@ -4,13 +4,16 @@
  * 階段：井水降 4 日 → 限水 5 日 → 祈雨 4 日 → 落雨 2 日（約 15 日）。
  *   看得到的：灰窯鎮井邊排一列水桶與人龍；鎮外的草枯黃、地乾裂；小溪縮窄露出河床；窯神廟前搭祈雨壇；藥鋪門外躺著中暑的人。
  *   正路：南邊空地挖新井（兩小時一次，三次挖成，鎮衙出錢；挖成的井往後一直在）；小溪邊的運水車運水進鎮；替懸壺社收治中暑的人（薄荷一份）；祈雨壇上香。
+ *   求雨（限水起窯神廟前就有壇）：會祝術的自己站上壇念祝（一小時、氣與成數照枯柳村祈雨 fest_local2.js 的 FLQ、flRainOdds；一天一次，失敗耗氣、累）；
+ *     不會的請壇邊的遊方術士（DRO.HIRE 兩、一小時、成數 DRO.HIRE_P，失敗錢不退）。成了：沿用 S.fl.rain（m: 'wild'）灰窯原下三天雨、算兩車水、直接進「落雨」。
+ *     一場旱只求得下一次雨：枯柳村祈雨在這場旱裡求成過（或這裡先求成、旱已到落雨），另一邊就不再加成。
  *   暗路：運水車裝自己的水、偷人家門口水缸的水（偷竊），再到井邊人龍高價賣（發災財）。
  *   不管：旱期糧價 ×1.3、採集點產量減半、林子裡生火更容易引起野火、中暑的人一天比一天多；結局「赤地」時這些撐到這一季結束。
  * 結局：甘井（新井挖成、水也運夠）、熬過、赤地。
  * 存檔：S.evt.cur.d；S.evt.x.dr = { yr 哪一年發過, until 赤地的後果到哪天, well 新井挖成了, at { dig, altar, cart } 擺在哪格 }。 */
 const DRO = {
   ST: [['low', '井水降', 4], ['ration', '限水', 5], ['pray', '祈雨', 4], ['rain', '落雨', 2]],
-  P: 0.06, PRICE: 1.3, WELL: 3, PAY: { dig: 8, haul: 6, cure: 3 }, SELL: 8, HEAT_MAX: 4
+  P: 0.06, PRICE: 1.3, WELL: 3, PAY: { dig: 8, haul: 6, cure: 3 }, SELL: 8, HEAT_MAX: 4, HIRE: 30, HIRE_P: 0.55, FAIL_FAT: 20
 };
 const DRO_AT = {
   buckets: [[85, 25], [86, 25], [87, 25], [88, 25], [89, 25]], queue: [[85, 26], [87, 26], [89, 26]], dig: [104, 33], altar: [80, 22], cart: [30, 40],
@@ -39,7 +42,8 @@ function droEnter(ev, i, d) {
   const k = DRO.ST[i][0], X = droX();
   if (k === 'low') { X.yr = SHL_TIME.yearOf(S.t); evtLog('【旱年】熱旱接連兩回，灰窯鎮的井水一天比一天低，井邊排起了水桶。鎮衙在南邊空地招人挖新井。', 'bad'); }
   if (k === 'ration') evtLog('【旱年】鎮衙貼出告示：一戶一天兩桶水。小溪縮得只剩中間一線，運水車在河邊等人推。', 'bad');
-  if (k === 'pray') evtLog('【旱年】窯神廟前搭起了祈雨壇，鎮民跪了一片。');
+  if (k === 'ration') evtLog('【旱年】窯神廟前搭起了祈雨壇，一個遊方術士在壇邊擺了攤：「求雨，三十兩。」會祝術的也可以自己上壇。');
+  if (k === 'pray') evtLog('【旱年】鎮民在祈雨壇前跪了一片。');
   if (k === 'rain') evtLog('【旱年】天邊起了雲，落雨了。井水慢慢回升。', 'good');
 }
 function droDay(ev, d) {
@@ -65,12 +69,12 @@ EVT_DEFS.drought = {
   enter: droEnter, day: droDay, end: droEnd,
   towns: () => ['huiyao', 'duyin'],
   tag: (ev) => `灰窯旱年・${DRO.ST[ev.st][1]}`,
-  what: (ev) => ({ low: '井水在降：南邊空地挖新井、小溪邊運水進鎮。', ration: '限水了：一戶一天兩桶。中暑的人躺在藥鋪門外。', pray: '鎮民在窯神廟前祈雨。', rain: '落雨了，旱快過去了。' })[droSt(ev)] + (ev.st < 3 ? `旱期糧價 ×${DRO.PRICE}、採集少一半、林子裡生火易起野火。` : ''),
-  rumor(ev) { return { low: '聽說灰窯的井水降得厲害，井邊一早就排了水桶。', ration: '灰窯限水了，一戶一天兩桶。', pray: '灰窯的人在窯神廟前跪著祈雨。', rain: '灰窯總算落雨了。' }[droSt(ev)]; },
-  notice: (ev) => ev.st < 3 ? ['灰窯旱年', `挖新井（兩小時，鎮衙 ${DRO.PAY.dig} 兩，三回挖成）；小溪邊推運水車進鎮（一個半時辰，${DRO.PAY.haul} 兩）；藥鋪門外收治中暑的人（薄荷一份）。囤水高價賣者，鎮衙記名。`] : null,
+  what: (ev) => ({ low: '井水在降：南邊空地挖新井、小溪邊運水進鎮。', ration: '限水了：一戶一天兩桶。中暑的人躺在藥鋪門外。窯神廟前的壇可以求雨（會祝術自己上，或請術士）。', pray: '鎮民在窯神廟前祈雨。', rain: '落雨了，旱快過去了。' })[droSt(ev)] + (ev.st < 3 ? `旱期糧價 ×${DRO.PRICE}、採集少一半、林子裡生火易起野火。` : ''),
+  rumor(ev) { return { low: '聽說灰窯的井水降得厲害，井邊一早就排了水桶。', ration: '灰窯限水了，一戶一天兩桶。窯神廟前來了個遊方術士，說給錢就求得來雨。', pray: '灰窯的人在窯神廟前跪著祈雨。', rain: '灰窯總算落雨了。' }[droSt(ev)]; },
+  notice: (ev) => ev.st < 3 ? ['灰窯旱年', `挖新井（兩小時，鎮衙 ${DRO.PAY.dig} 兩，三回挖成）；小溪邊推運水車進鎮（一個半時辰，${DRO.PAY.haul} 兩）；藥鋪門外收治中暑的人（薄荷一份）。${ev.st ? '窯神廟前設壇求雨。' : ''}囤水高價賣者，鎮衙記名。`] : null,
   view(ev) {
     const x = ev.d;
-    return ev2Num([['ui_explore', '新井', X_DR_WELL(x) ? '挖成了' : `${x.wellP}／${DRO.WELL}`], ['parcel', '你運的水', x.water], ['antidote', '你收治', x.cured], ['bedroll', '躺著中暑的', Math.max(0, x.heat - x.cured)], ['incense', '祈雨', x.prayed]])
+    return ev2Num([['ui_explore', '新井', X_DR_WELL(x) ? '挖成了' : `${x.wellP}／${DRO.WELL}`], ['parcel', '你運的水', x.water], ['antidote', '你收治', x.cured], ['bedroll', '躺著中暑的', Math.max(0, x.heat - x.cured)], ['incense', '祈雨', x.prayed], ['ui_talk', '求雨', droRained(ev) ? '求成了' : '還沒']])
       + `<p class="note">新井挖成、運水與收治加起來夠多是「甘井」；做了一些是「熬過」；不然是「赤地」：糧價 ×${DRO.PRICE}、採集少一半、野火多，撐到這一季結束。</p>`;
   }
 };
@@ -85,7 +89,7 @@ EV2_OBJ.push(() => {
   DRO_AT.buckets.slice(0, k === 'low' ? 3 : 5).forEach(([a, b]) => out.push([a, b, O.EV2_BUCKET]));
   if (!X_DR_WELL(x)) out.push([...droAt('dig'), O.EV2_DIG, 0]);
   out.push([...droAt('cart'), O.EV2_WCART]);
-  if (k === 'pray') out.push([...droAt('altar'), O.EV2_ALTAR]);
+  if (k !== 'low') out.push([...droAt('altar'), O.EV2_ALTAR]);
   DRO_AT.cots.slice(0, Math.max(0, Math.min(DRO.HEAT_MAX, x.heat - x.cured))).forEach(([a, b]) => out.push([a, b, O.EV2_COT]));
   DRO_AT.jars.forEach(([a, b], i) => { if (!x.jar.includes(i)) out.push([a, b, O.EV2_JAR]); });
   return out;
@@ -126,8 +130,54 @@ ODEF[O.EV2_COT].go = (a, b) => { const ev = droEv(); if (!ev || !countItem('mint
   let pay; if (guildRank('xuanhu') >= 1) { const g = gd('xuanhu'); g.rep = r2(g.rep + 1); P.gold += DRO.PAY.cure + 2; tally('xuanhu', 'cure', 1); pay = `懸壺社聲望 +1、診金 ${DRO.PAY.cure + 2} 兩`; } else pay = `鎮衙付了 ${ev2Pay('huiyao', DRO.PAY.cure)} 兩`;
   say([a, b], '……涼快點了，多謝。'); log(`你把那人扶到陰處，薄荷水灌下去，濕布換了三回，他緩過來了（${pay}）。`, 'good');
 }); };
-ODEF[O.EV2_ALTAR].hint = () => { const ev = droEv(); return ev && droSt(ev) === 'pray' ? ev2H('上香祈雨', '半小時', '鎮民記你的好', countItem('incense') ? '' : needItem('incense')) : { how: '撞上去', act: '看', t: '', st: '雨落下來了，壇還沒拆', off: true, need: '' }; };
-ODEF[O.EV2_ALTAR].go = () => { const ev = droEv(); if (!ev || droSt(ev) !== 'pray' || !countItem('incense')) return; ev2Work(30, '祈雨', () => { takeItems('incense', 1); ev.d.prayed++; favorAdd(1, 'drought', 'huiyao'); log('你在祈雨壇前上了一炷香，跟著鎮民跪了一陣。'); }); };
+ODEF[O.EV2_ALTAR].hint = () => { const ev = droEv(); return ev && ev.st < 3 ? ev2H(droSt(ev) === 'pray' ? '上香・求雨' : '求雨', '', droRained(ev) ? '這場旱的雨求下來過了' : flZhu() ? `會祝術：自己上壇・成數 ${Math.round(flRainOdds() * 100)}%` : '不會祝術：請壇邊的遊方術士') : { how: '撞上去', act: '看', t: '', st: '雨落下來了，壇還沒拆', off: true, need: '' }; };
+ODEF[O.EV2_ALTAR].go = (a, b) => {
+  const ev = droEv(); if (!ev || ev.st >= 3) return;
+  const pray = droSt(ev) === 'pray', w = droSelfWhy(ev);
+  headOpen({ kind: 'obj', at: [a, b], title: '祈雨壇', text: '供桌上一碗清水、一束柳枝，插著一面黑旗。', opts: [
+    { label: pray ? `上香（半小時）${countItem('incense') ? '' : '・' + needItem('incense')}` : '上香（祈雨那幾天鎮民才跪壇）', dis: !pray || !countItem('incense'), fn: () => droIncense(ev) },
+    { label: `站上壇求雨（1 小時・氣 ${FLQ.qi}・成數 ${Math.round(flRainOdds() * 100)}%）${w ? '・' + w : ''}`, dis: !!w, fn: () => droSelf(ev) },
+    { label: '離開', fn: () => headClose() }] });
+};
+function droIncense(ev) { if (droSt(ev) !== 'pray' || !countItem('incense')) return; ev2Work(30, '祈雨', () => { takeItems('incense', 1); ev.d.prayed++; favorAdd(1, 'drought', 'huiyao'); log('你在祈雨壇前上了一炷香，跟著鎮民跪了一陣。'); }); }
+
+/* ---------- 求雨：自己上壇（祝術）或請遊方術士；成了沿用枯柳村祈雨的 S.fl.rain，灰窯原下三天雨 ---------- */
+// 這場旱的雨求下來過沒有：這裡求成的，或枯柳村祈雨在這場旱開始之後求成的（那邊已經給過旱年加成）
+function droRained(ev) { const r = S.fl && S.fl.rain; return !!(ev.d.rainBy || (r && !r.m && r.until - FLQ.days * 1440 >= (ev.born - 1) * 1440)); }
+const droSelfWhy = (ev) => droRained(ev) ? '這場旱的雨已經求下來過了' : !flZhu() ? '要會祝術' : ev.d.selfD === day() ? '今天上過壇了' : (P.qi || 0) < FLQ.qi ? `氣不夠（要 ${FLQ.qi}）` : '';
+function droSelf(ev) {
+  if (droSelfWhy(ev)) return log(droSelfWhy(ev) + '。', 'bad');
+  ev2Work(FLQ.mins, '求雨', () => {
+    ev.d.selfD = day(); addQi(-FLQ.qi);
+    const ok = ev2U() < flRainOdds(); gainProf('zhufa', ok ? 3 : 1);
+    if (ok) return droRain(ev, 'self');
+    P.fat = Math.min(100, P.fat + DRO.FAIL_FAT); favorAdd(-0.5, 'drought', 'huiyao');
+    log(`你在壇上念了一個時辰的祝，氣都耗盡了，天上一絲雲也沒有。跪著的人散了，有人嘀咕「又是個騙子」（疲累 +${DRO.FAIL_FAT}；明天可以再試）。`, 'bad');
+  });
+}
+function droRain(ev, by) {
+  const s = flS(); s.rain = { until: S.t + FLQ.days * 1440, m: 'wild' }; WXT = -1;
+  ev.d.rainBy = by; ev.d.water += 2; ev.d.prayed++; favorAdd(by === 'self' ? 3 : 1, 'drought', 'huiyao');
+  evtLog(by === 'self' ? '【旱年】你在窯神廟前的壇上念祝，念到一半西邊起了雲——落雨了！' : '【旱年】遊方術士在壇上搖鈴念咒，一個時辰後西邊起了雲——落雨了！', 'good');
+  ev2Chron(by === 'self' ? `灰窯鎮鬧旱，${P.name || '一個外地人'}站上窯神廟前的壇念祝，求來了三天雨。` : '灰窯鎮鬧旱，有人出錢請遊方術士設壇，求來了三天雨。');
+  if (ev.st < 3) { ev.st = 2; evtNext(ev, day()); }   // 直接進「落雨」
+  UI.refresh();
+}
+// 遊方術士：限水、祈雨那幾天在壇邊；雨求下來了就走
+ev2Def('dr_mage', '遊方術士', '雲遊的祝師', { head: 'hat', hair: '#5a5a5a', skin: 1, body: 'robe', cloth: '#3a4a5a', trim: '#c8b060', hat: '#2a2a30' }, ['求雨？三十兩，成不成看老天爺給不給面子。', '我在南邊求下來過三回。'], { lvl: 6 });
+EV2_ENT.push(() => { const ev = droEv(); if (!ev || mapId() !== 'wild' || ev.st < 1 || ev.st >= 3 || droRained(ev)) return {}; const A = droAt('altar'); return { drmage: { def: 'dr_mage', at: [A[0] + 1, A[1] + 1] } }; });
+HB.dr_hire = ['incense', '請他求雨']; HB.dr_ask = ['ui_talk', '問成數'];
+DEF.dr_mage.head = (e) => {
+  const ev = droEv(), why = !ev ? '' : droRained(ev) ? '雨已經求下來了' : ev.d.hireD === day() ? '今天作過法了' : P.gold < DRO.HIRE ? '銀兩不足' : '';
+  headOpen({ kind: 'ent', e, line: `「求雨？${DRO.HIRE} 兩，一個時辰。成不成看老天爺，錢是不退的。」`,
+    rows() { return [[{ act: 'dr_hire', label: '請他求雨', extra: why || `${DRO.HIRE} 兩・1 小時・不成不退錢`, dis: !!why }, { act: 'dr_ask', label: '問成數' }, { act: 'ev2_bye', label: '走開' }]]; },
+    on: {
+      dr_hire() { const ev = droEv(); if (!ev || why) return; headClose(); P.gold -= DRO.HIRE; ev.d.hireD = day(); ev.d.paid = (ev.d.paid || 0) + DRO.HIRE;
+        ev2Work(60, '看術士作法', () => { if (ev2U() < DRO.HIRE_P) return droRain(ev, 'hire'); say(e, '……今天天意不在。'); log(`術士在壇上搖了一個時辰的鈴，天還是那樣藍。${DRO.HIRE} 兩不退。明天可以再請。`, 'bad'); }); },
+      dr_ask() { this.line = `「十回裡五、六回吧。會祝術的人自己上壇，念得好比我準。」`; headRender(); },
+      ev2_bye() { headClose(); }
+    } });
+};
 ODEF[O.EV2_JAR].hint = () => ({ how: '撞上去', act: '偷水', t: '20 分', st: '人家的水缸，拿了算偷', off: false, need: '' });
 ODEF[O.EV2_JAR].go = (a, b) => { const ev = droEv(); if (!ev) return; const i = DRO_AT.jars.findIndex(([p, q]) => p === a && q === b); if (i < 0 || ev.d.jar.includes(i)) return;
   ev2Steal('偷水', 20, 4, (seen) => { ev.d.jar.push(i); ev.d.stolen++; addItem('ev2_water', 2, 1); log(`你把人家缸裡的水舀了兩桶${seen ? '——被看見了' : ''}。`, 'crime'); }); };

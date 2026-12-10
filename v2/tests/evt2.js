@@ -67,7 +67,12 @@ const SHOT = process.argv[2] || path.resolve(__dirname, '../../shots');
 
   // 1. 春汛：水漲扛沙包 → 潰堤（沒守住）撐筏救人、搬家當、高價賣糧、施糧；石橋斷、店停業、難民 → 退水清淤 → 水過留痕
   await ev(() => {
-    T.fresh(); const d0 = day(); const e = evtStart('flood', 'huiyao'); T.ok(e && e.key === 'flood' && floSt(e) === 'rise', '春汛沒開');
+    T.fresh(); const d0 = day();
+    // 田：南門菜地兩畦（長著的、熟了的），青霧藥林那邊一畦（不會淹）
+    const pl = (m, x, y, o) => Object.assign({ m, x, y, own: 'rent', site: 'nan', rent: fmSid(S.t) + 1, till: 1, crop: 'ye_cai', st: 'grow', grow: 3, d0: gday(), dry: 0, wn: 0, rd: 0, bug: 0, bugH: 0, picked: 0, re: 0, fz: null, soy: 0 }, o);
+    fmS().plots = [pl('wild', 90, 54), pl('wild', 91, 54, { st: 'ripe', grow: 4 }), pl(FM_SITES.yao.m, ...FM_SITES.yao.cells[0], { site: 'yao', grow: 3 })]; fmS().d = 1e9;   // 田不自己換日（只看春汛做了什麼）
+    const e = evtStart('flood', 'huiyao'); T.ok(e && e.key === 'flood' && floSt(e) === 'rise', '春汛沒開');
+    T.ok(S.evt.log.some(l => l.t.includes('你有 2 畦')), '水漲時沒警告田會泡水 ' + S.evt.log[0].t);
     T.ok(stirTags().includes('灰窯春汛・水漲'), '狀態牌沒有春汛');
     const r = rumorNew(); T.ok(r && r.kind === 'evt' && r.text.includes('灰窯'), '沒有春汛的傳聞');
     T.at('wild', 86, 44);
@@ -83,7 +88,15 @@ const SHOT = process.argv[2] || path.resolve(__dirname, '../../shots');
     const e = evtNow(); T.dawn(e.born + 3, 10);
     T.ok(floSt(e) === 'breach' && e.d.held === false, `沒進潰堤或竟然守住了 ${e.st} ${e.d.bags}+${e.d.town}`);
     T.ok(festShut('hy_apoth') === '水淹' && festShut('hy_leather') === '水淹' && !festShut('hy_inn'), '鎮南的店沒停業');
-    T.ok(floBridge() && coachWhy().includes('石橋'), '石橋沒斷或乘黃車照跑');
+    T.ok(floBridge() && !coachWhy() && coachLegWhy('hy', 'dy').includes('石橋') && coachLegWhy('yz', 'zx').includes('石橋') && !coachLegWhy('hy', 'yz') && !coachLegWhy('dy', 'zx'), '石橋斷了卻不是只停過橋的那幾段');
+    // 田：熟了的減收、長著的退兩天、都有淤泥；藥林那畦沒事；警告第二天又說一次
+    const [f1, f2, f3] = fmS().plots;
+    T.ok(f1.grow === 1 && f1.silt && f2.flood && f2.silt && !f3.silt && f3.grow === 3, '淹到的田沒受損或不該淹的也淹了 ' + JSON.stringify([f1.grow, f1.silt, f2.flood, f3.silt, f3.grow]));
+    T.ok(f1.st === 'grow' && f2.st === 'ripe' && e.d.crops === 2, '泡水把田弄沒了（只該掉一階或減收）');
+    T.ok(S.evt.log.filter(l => l.t.includes('你有 2 畦')).length >= 2, '起水那兩天沒有兩次警告');
+    // 腳程：淹到的地走起來慢
+    T.at('wild', 84, 40); const pw = wxPace(); T.at('wild', 84, 30); const pd = wxPace();
+    T.ok(floWetAt(84, 40) && !floWetAt(84, 30) && Math.abs(pw - pd * FLO.PACE) < 0.01, `淹水的地腳程沒打折 ${pw} / ${pd}`);
     T.at('wild', 70, 40);
     const st = S.ents.filter(x => x.ev2 && x.yr === 'wave' && !x.dead); T.ok(st.length === 4, '屋脊上的人不是 4 個：' + st.length);
     T.ok(T.obj(O.EV2_RAFT).length === 2 && T.obj(O.EV2_GOODS).length === 3, '木筏或家當沒擺');
@@ -108,6 +121,12 @@ const SHOT = process.argv[2] || path.resolve(__dirname, '../../shots');
     T.at('guandao', 60, 39);
     T.ok(T.obj(O.EV2_BROKE).length === 6, '官道上沒有斷橋 ' + T.obj(O.EV2_BROKE).length);
     T.ok(!passable(55, 39), '斷橋還走得過去');
+    // 乘黃車：官道驛站往渡陰、鎮西灰掉寫原因，往灰窯照跑
+    T.at('guandao', 77, 44); const yd = S.ents.find(x => x.def === 'coach_yz'); coachMenu(yd);
+    const cg = [...panelEl.querySelectorAll('.cg')], cell = (t) => cg.find(c => c.textContent.includes(t));
+    T.ok(cell('渡陰關').disabled && cell('渡陰關').textContent.includes('石橋') && cell('鎮西城').disabled && !cell('灰窯鎮').disabled, '站牌上過橋的沒灰掉、不過橋的被灰掉');
+    closePanel(); T.ok(coachGo('yz', 'dy') === false && mapId() === 'guandao', '過橋的車還是開了');
+    T.ok(coachGo('yz', 'hy') === true && mapId() === 'wild', '不過橋的車沒開');
     T.at('guandao', 12, 28); T.ok(S.ents.some(x => x.ev2 === 'flref0' && !x.dead), '渡陰關難民棚沒有逃水的人');
     return T.out();
   });
@@ -115,9 +134,13 @@ const SHOT = process.argv[2] || path.resolve(__dirname, '../../shots');
   await shot('flood3_bridge');
   await ev(() => {
     const e = evtNow(); T.dawn(e.born + 5, 10); T.at('wild', 80, 40);
-    T.ok(floSt(e) === 'ebb' && e.d.mudN === 6 && T.obj(O.EV2_MUD).length === 6, '退水沒有六灘淤泥 ' + T.obj(O.EV2_MUD).length);
+    T.ok(floSt(e) === 'ebb' && e.d.mudN === 8 && T.obj(O.EV2_MUD).length === 8, '退水沒有八灘淤泥（含藥圃兩灘） ' + T.obj(O.EV2_MUD).length);
+    // 自家田的淤泥：清了才長
+    const f1 = fmS().plots[0], g1 = f1.grow; farmEndDay(gday()); T.ok(f1.grow === g1, '有淤泥的田還在長');
+    T.at('wild', 90, 55); const hf = objHint(K(90, 54)); T.ok(hf && hf.act === '清淤', '田裡的淤泥沒說要清 ' + JSON.stringify(hf));
+    T.bump(90, 54); T.ok(!f1.silt, '田裡的淤泥沒清掉'); T.ok(fmDesc(fmS().plots[1]).includes('泡過水'), '熟了的田沒寫泡過水');
     for (const m of FLO_AT.mud.slice(0, 4)) T.bump(...m);
-    T.ok(e.d.mud === 4 && T.obj(O.EV2_MUD).length === 2, '清淤沒算 ' + e.d.mud);
+    T.ok(e.d.mud === 4 && T.obj(O.EV2_MUD).length === FLO_AT.mud.length - 4, '清淤沒算 ' + e.d.mud);
     facPanel('evt'); const body = document.body.innerHTML; T.ok(PANEL && body.includes('灰窯鎮・春汛') && body.includes('淤泥'), '大事頁沒有春汛');
     return T.out();
   });
@@ -134,8 +157,9 @@ const SHOT = process.argv[2] || path.resolve(__dirname, '../../shots');
     T.ok(kaS().hurt >= day() && floX().shut >= day() + 2 && festShut('hy_apoth') === '水淹', '澤國沒讓灰窯受創、店多關');
     T.ok(evtS().x.ev2off.L.some(o => o.town === 'duyin'), '澤國沒讓渡陰關冷清');
     // 守住：沙包夠了，救起堤外的兩個人 → 堤在人在
-    T.fresh(); floX().shut = 0; floX().bridge = 0; const e3 = evtStart('flood', 'huiyao'); e3.d.town = FLO.NEED; T.dawn(e3.born + 3, 10); T.at('wild', 78, 47);
+    T.fresh(); floX().shut = 0; floX().bridge = 0; for (const q of fmS().plots) { q.silt = 0; q.flood = 0; } const e3 = evtStart('flood', 'huiyao'); e3.d.town = FLO.NEED; T.dawn(e3.born + 3, 10); T.at('wild', 78, 47);
     T.ok(e3.d.held && e3.d.strand === 2 && !festShut('hy_apoth'), '守住了店還是停業');
+    T.ok(!fmS().plots[0].silt && !fmS().plots[2].silt && !e3.d.crops, '堤守住了田還是泡水'); fmS().plots = []; fmS().d = gday();
     T.ok(floX().bridge === e3.sd + FLO.BRIDGE[0] - 1, '守住了石橋還是斷五天');
     T.bump(...FLO_AT.raftOut[0]); T.bump(...FLO_AT.raftOut[0]); T.dawn(e3.born + 8, 10);
     T.ok(T.hist().name === '堤在人在', '守住又救完不是堤在人在 ' + T.hist().name);
@@ -176,7 +200,7 @@ const SHOT = process.argv[2] || path.resolve(__dirname, '../../shots');
     if (q) { T.head(q, 'dr_sell'); T.ok(e.d.hoard === 1 && P.gold === g0 + DRO.SELL, '高價賣水沒算'); T.head(q, 'dr_give'); T.ok(e.d.water === 3, '送水沒算'); }
     addItem('mint', 1); T.at('wild', 64, 38); for (const c of T.obj(O.EV2_COT)) { if (e.d.cured < 2) T.bump(...c); } T.ok(e.d.cured >= 2, '第二位中暑的沒收治 ' + e.d.cured);
     T.dawn(e.born + 9, 10); T.ok(droSt(e) === 'pray' && T.obj(O.EV2_ALTAR).length === 1, '祈雨沒搭壇');
-    addItem('incense', 1); T.bump(...droAt('altar')); T.ok(e.d.prayed === 1, '祈雨沒算');
+    addItem('incense', 1); T.bump(...droAt('altar')); T.pick(0); T.ok(e.d.prayed === 1, '祈雨沒算');
     T.at('wild', 82, 26);
     facPanel('evt'); T.ok(document.body.innerHTML.includes('灰窯鎮・旱年'), '大事頁沒有旱年');
     return T.out();
@@ -192,6 +216,54 @@ const SHOT = process.argv[2] || path.resolve(__dirname, '../../shots');
     T.ok(T.hist().name === '赤地' && droDry() && droX().until >= day(), '不管旱年不是赤地或後果沒留');
     T.ok(herbCap(4) <= 2, '赤地之後採集沒減半');
     droX().until = 0;
+    return T.out();
+  });
+
+  // 2b. 旱年求雨：遊方術士（花錢、不成不退）、自己上壇（祝術；失敗耗氣又累、一天一次；成了下三天雨、直接落雨）；枯柳村祈雨求成過就不再加成
+  await ev(() => {
+    T.fresh(); const fl = flS(); fl.rain = null; const e = evtStart('drought', 'huiyao'); T.dawn(e.born + 4, 10); T.at('wild', 82, 26);
+    T.ok(droSt(e) === 'ration' && T.obj(O.EV2_ALTAR).length === 1, '限水時窯神廟前沒有壇');
+    const m = T.ent('drmage'); T.ok(m, '壇邊沒有遊方術士');
+    P.spells = (P.spells || []).filter(id => SP[id].school !== 'zhu');
+    T.bump(...droAt('altar')); T.ok(HEAD && HEAD.opts && HEAD.opts[1].dis && HEAD.opts[1].label.includes('要會祝術'), '不會祝術也能上壇求雨'); T.rest();
+    if (m) {
+      window.EVT_ROLL = 0.99; const g0 = P.gold; T.head(m, 'dr_hire');
+      T.ok(P.gold === g0 - DRO.HIRE && droSt(e) === 'ration' && !e.d.rainBy, '請術士失敗卻成了或沒收錢');
+      UI.interact(m); T.ok(HEAD && HEAD.rows().flat().find(r => r.act === 'dr_hire').dis, '同一天還能再請術士'); T.rest();
+    }
+    // 自己上壇：失敗
+    P.spells.push('zhuhuo'); P.qi = maxQi(); const q0 = P.qi; P.fat = 0;
+    T.bump(...droAt('altar')); T.pick(1); T.ok(P.qi === q0 - FLQ.qi && P.fat >= DRO.FAIL_FAT && !e.d.rainBy && e.d.selfD === day(), '上壇失敗沒有代價 ' + [P.qi, q0, P.fat]);
+    T.ok(droSelfWhy(e).includes('今天'), '一天上壇兩次');
+    // 隔天：成了
+    T.dawn(day() + 1, 10); P.qi = maxQi(); window.EVT_ROLL = 0; const w0 = e.d.water;
+    T.bump(...droAt('altar')); T.pick(1); window.EVT_ROLL = undefined;
+    T.ok(e.d.rainBy === 'self' && droSt(e) === 'rain' && e.d.water === w0 + 2, '上壇求成了旱沒往前 ' + droSt(e));
+    T.ok(S.fl.rain && S.fl.rain.m === 'wild' && flRainHere() && SHL_TIME.weatherHere(S.t) === 'rain', '求成了灰窯原沒下雨');
+    T.ok(S.npc.chron.some(r => r.evt && r.evt.includes('求來了三天雨')), '世間誌沒記求雨');
+    T.ok(!T.ent('drmage'), '雨下了術士還在');
+    T.at('xibei', 40, 40); T.ok(!flRainHere(), '灰窯求的雨下到了鎮西北郊'); T.at('wild', 82, 26);
+    // 枯柳村祈雨在這場旱裡求成過：這裡不再加成
+    T.fresh(); fl.rain = null; const e2 = evtStart('drought', 'huiyao'); T.dawn(e2.born + 4, 10);
+    fl.rain = { until: S.t + FLQ.days * 1440 }; T.ok(droRained(e2) && droSelfWhy(e2).includes('求下來過'), '枯柳村求成了這裡還能再求');
+    fl.rain = { until: S.t - 30 * 1440 }; T.ok(!droRained(e2), '去年的雨也算這場旱的');
+    fl.rain = null; T.fresh();
+    return T.out();
+  });
+
+  // 2c. 獸王的獸潮跟平常的獸潮（攻城）互相順延
+  await ev(() => {
+    T.fresh(); const e = evtStart('king', 'huiyao'); S.tide = { next: e.born + 2, start: 0, end: 0 };
+    T.dawn(e.born + 2, 10); T.ok(tideOn() && !S.tide.king && e.d.wave === 0 && e.sd === e.born + 3, '平常的獸潮在撲，山君的波次沒順延 ' + JSON.stringify([e.d.wave, e.sd, S.tide]));
+    T.ok(S.npc.chron.some(r => r.evt && r.evt.includes('按兵不動')), '世間誌沒記順延');
+    let n = 0; while (e.d.wave === 0 && n++ < 8) T.dawn(day() + 1, 10);
+    T.ok(e.d.wave === 1 && S.tide.king === S.tide.start && S.tide.start === day(), '平常的獸潮退了山君的第一波沒來');
+    T.dawn(day() + 1, 10); T.ok(e.d.res.length === 1, '第一波沒收');
+    S.tide.next = day() + 1; const d2 = day() + 1; T.dawn(d2, 10);
+    T.ok(e.d.wave === 2 && S.tide.king === d2 && e.d.holdN === 1, '三波那幾天平常的獸潮沒讓路 ' + JSON.stringify([e.d.wave, S.tide, e.d.holdN]));
+    T.ok(S.npc.chron.some(r => r.evt && r.evt.includes('讓了路')), '世間誌沒記平常的獸潮順延');
+    const h0 = kaS().hurt; kaTideEnd({ start: d2, end: d2, king: d2 }, d2 + 1); T.ok(kaS().hurt === h0, '獸王的波次又走了一次破城');
+    T.fresh(); S.tide = { next: day() + 40, start: 0, end: 0 };
     return T.out();
   });
 
@@ -216,7 +288,7 @@ const SHOT = process.argv[2] || path.resolve(__dirname, '../../shots');
     // 空營：破曉營的營房
     T.at('guandao', 70, 27); const bx = T.obj(O.EV2_CBOX); T.ok(bx.length === 1, '空營房沒有軍需箱');
     if (bx.length) { const k0 = P.karma, g0 = P.gold; T.at('guandao', bx[0][0], bx[0][1] + 1); T.bump(...bx[0]); T.ok(e.d.box === 1 && P.gold > g0 && P.karma < k0, '撬軍需箱沒算偷'); }
-    T.at('wild', 84, 30); T.dawn(e.born + 5, 10); T.ok(e.d.res[1] === 0 && e.d.breach === 1 && kaS().hurt >= day(), '第二波沒破城 ' + JSON.stringify(e.d.res));
+    T.at('wild', 84, 30); T.dawn(e.born + 5, 10); T.ok(e.d.res[1] === 0 && e.d.breach === 1 && kaS().hurt >= day(), '第二波沒破城 ' + JSON.stringify([e.d.res, e.d.breach, kaS().hurt, day(), e.d.wave, e.sd, e.born]));
     window.EVT_ROLL = 0;
     T.dawn(e.born + 7, 10); window.EVT_ROLL = undefined; T.ok(kngSt(e) === 'seek' && e.d.res.length === 3, '三波沒結完 ' + JSON.stringify(e.d.res) + kngSt(e) + e.d.wave + ' ' + e.sd + ' ' + e.born + ' ' + day());
     // 找巢：追蹤人

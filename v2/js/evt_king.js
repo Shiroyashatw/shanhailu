@@ -8,6 +8,8 @@
  *   找巢：南門外有合獸門的追蹤人，跟他追（兩小時）就找到；或自己循著腳印走（一個印子半小時，循三個找到）。找到了枯骨獸徑那頭露出巢穴入口。
  *   決戰：還沒找到的話，山君自己出了巢。撞巢穴入口進去殺牠（山君＋兩頭灰髯狼；半血狂怒時長嘯再喚兩頭狼）；
  *     暗路：帶兩塊生肉把牠引去斷路幫的地盤（中惡，有人看見破曉記你一筆）。三波獸潮時破曉營營房空著，可以撬軍需箱（偷竊）。
+ *   跟平常的獸潮（攻城，mil_dark.js 那一套）互相排除：那邊正撲著灰窯時，這邊的波次順延一天（這一段多一天）；這邊三波那幾天，那邊的獸潮順延；
+ *     獸王的波次自己擲守不守得住，不再走 mil_dark.js 的破城那一擲（S.tide.king 記是哪一天的波次）。各記一句世間誌。
  * 結局：山君授首（殺了、破城 ≤1 次）、血戰退獸（殺了但破城多）、禍水西引（引走了）、山君橫行（沒管：兩鎮受創、接下來一季獸潮間隔縮短四成）。
  * 存檔：S.evt.cur.d；S.evt.x.kg = { yr, hurts[] 受創的日子, last 上次記到的受創日, short 獸潮間隔縮短到哪天, cut 已縮過的那一次 }。物品 bk_fang（山君獠牙）；敵人 bk_king。 */
 const KNG = {
@@ -44,9 +46,16 @@ function kngWaveEnd(ev, d) {
   if (held) evtLog(`【獸王】第 ${i + 1} 波獸潮${x.wk[i] >= KNG.NEED ? '叫你擋了下來' : '撞在木柵上，守軍擋住了'}。`, 'good');
   else { x.breach++; ev2Hurt('huiyao', 1); evtLog(`【獸王】第 ${i + 1} 波獸潮沖破了南門，灰窯鎮受創。`, 'bad'); if (onWild()) edgeFlash('rgba(160,60,30,.5)'); }
 }
+// 平常的獸潮正撲著灰窯（不是這件放出來的那一波）
+const kngBusy = (d) => { const w = S.tide; return !!(w && w.end && d >= w.start && d <= w.end && w.king !== w.start); };
 function kngWave(ev, d) {
-  const x = ev.d, w = S.tide || (S.tide = { next: 0, start: 0, end: 0 });
-  w.start = d; w.end = d; w.next = d + 30; x.wave++; x.wk.push(0);   // 接 fest.js 的獸潮：這天 tideOn()；平常那一輪等這件過了再排
+  const x = ev.d; if (x.tried === d) return; x.tried = d;   // 進這一段那天 enter 與 day 都會叫
+  if (kngBusy(d)) {   // 順延：這一段多一天
+    ev.sd++; evtLog('【獸王】南門外的獸潮還沒退，山君的獸群在山裡多等了一天。', false);
+    if (!x.waitN) ev2Chron('灰窯鎮正擋著一波獸潮，山君的獸群在山裡按兵不動，等了一天才下山。'); x.waitN = (x.waitN || 0) + 1; return;
+  }
+  const w = S.tide || (S.tide = { next: 0, start: 0, end: 0 });
+  w.start = d; w.end = d; w.next = d + 30; w.king = d; x.wave++; x.wk.push(0);   // 接 fest.js 的獸潮：這天 tideOn()；平常那一輪等這件過了再排
   evtLog(`【獸王】第 ${x.wave} 波獸潮來了！山裡的東西被趕著往下衝。（在灰窯原打倒 ${KNG.NEED} 頭算守住這一波）`, 'bad');
 }
 function kngEnter(ev, i, d) {
@@ -56,7 +65,11 @@ function kngEnter(ev, i, d) {
   if (k === 'seek') { kngWaveEnd(ev, d); evtLog('【獸王】三波過去了。合獸門的追蹤人在南門外等人，要去找山君的巢。'); }
   if (k === 'fight' && !x.found) { x.found = 1; evtLog('【獸王】沒人找得到巢——山君自己出來了，枯骨獸徑那頭整夜咆哮。巢穴入口就在獸徑盡頭。', 'bad'); }
 }
-function kngDay(ev, d) { if (kngSt(ev) !== 'wave') return; const n = d - ev.sd; if (n % 2) kngWaveEnd(ev, d); else if (n) kngWave(ev, d); }
+// 三波：放一波、隔天收，再放下一波（順延的日子照樣往後排）；第三波在進「找巢」時收
+function kngDay(ev, d) {
+  const x = ev.d; if (kngSt(ev) !== 'wave' || x.tried === d) return;   // 一天只做一件：放一波、收一波、或順延
+  if (x.wave > x.res.length) { x.tried = d; kngWaveEnd(ev, d); } else if (x.wave < 3) kngWave(ev, d);
+}
 function kngEnd(ev, d) {
   const x = ev.d, X = kngX();
   const res = x.killed ? (x.breach <= 1 ? 'held' : 'hard') : x.lured ? 'hard' : 'grim', name = x.killed ? (res === 'held' ? '山君授首' : '血戰退獸') : x.lured ? '禍水西引' : '山君橫行';
@@ -105,9 +118,16 @@ KILL_HOOKS.push((e) => {
 }; }
 // 山君橫行之後一季：獸潮間隔縮短四成
 { const T0 = tideDawn; tideDawn = function (d, say) {
+  const ev = kngEv(), w0 = S.tide;
+  if (ev && kngSt(ev) === 'wave' && w0 && !w0.end && d >= w0.next) {   // 三波那幾天：平常的獸潮順延
+    w0.next = d + 1; if (!ev.d.holdN) ev2Chron('山君的獸群連著撲了灰窯幾回，平常那一輪獸潮讓了路，晚幾天才來。'); ev.d.holdN = (ev.d.holdN || 0) + 1;
+  }
   T0(d, say); const w = S.tide; if (!w || !S.evt || !S.evt.x || !S.evt.x.kg) return; const X = kngX();
   if (X.short >= d && !w.end && w.next > d && X.cut !== w.next && !kngEv()) { w.next = d + Math.max(2, Math.round((w.next - d) * KNG.SHORT[1])); X.cut = w.next; }
 }; }
+
+// 獸王的波次不走破城那一擲（kngWaveEnd 自己擲過了）
+{ const E0 = kaTideEnd; kaTideEnd = function (w0, d) { if (w0 && w0.king && w0.king === w0.start) { S.quests = S.quests.filter(q => q.kind !== 'tide'); return; } return E0(w0, d); }; }
 
 /* ---------- 看得到的：腳印、巢、軍需箱；城牆上的兵；追蹤人 ---------- */
 EV2_OBJ.push(() => {
@@ -178,16 +198,17 @@ ODEF[O.EV2_CBOX].go = () => { const ev = kngEv(); if (!ev || ev.d.box) return; c
 { const HP0 = helpPages; helpPages = function () {
   const p = HP0();
   p.push(['大事件', kv([
-    ['春汛', `春第 ${FLO.DAYS[0]}–${FLO.DAYS[1]} 日，灰窯鎮；前一個冬天下過暴風雪更容易。水漲 3 日 → 潰堤 2 日 → 退水 3 日`],
-    ['固堤', `水漲時撞南門外的沙包堆扛沙包（一小時，鎮衙 ${FLO.PAY.bag} 兩、破曉記功）。潰堤那天堤上有 ${FLO.NEED} 包就守得住；不夠鎮南泡水，藥鋪、皮匠鋪停業`],
-    ['救人與清淤', `潰堤時撞木筏去救屋脊上揮手的人（一小時，${FLO.PAY.raft} 兩）；退水後撞淤泥清掉（一小時，${FLO.PAY.mud} 兩），沒清完店就還開不了`],
-    ['石橋', `潰堤那天官道石橋斷（守住 ${FLO.BRIDGE[0]} 日、沒守住 ${FLO.BRIDGE[1]} 日），乘黃車停駛；走南邊的淺灘過河。渡陰關多了逃水的人`],
-    ['旱年', '夏天，熱旱連著來過兩次之後。井水降 4 日 → 限水 5 日 → 祈雨 4 日 → 落雨 2 日。旱期糧價 ×1.3、採集少一半、林子裡生火易起野火'],
-    ['挖井與運水', `撞南邊的新井工地挖井（兩小時，${DRO.PAY.dig} 兩，三回挖成，往後一直在）；撞小溪邊的運水車推水進鎮（一個半時辰，${DRO.PAY.haul} 兩）；藥鋪門外中暑的人用薄荷收治`],
-    ['獸王出山', '秋第 20 日以後，或一年裡灰窯受創三次以上。異兆 2 日 → 三波獸潮 5 日 → 找巢 2 日 → 決戰 1 日'],
-    ['守城與斬山君', `每波在灰窯原打倒 ${KNG.NEED} 頭野獸算守住。找巢：跟南門外合獸門的人走（${KNG.HIRE} 兩），或自己撞爪印循跡三個。撞巢穴入口進去殺山君（半血會長嘯喚狼），掉山君獠牙`],
-    ['暗路', '春汛搬泡水的家當、高價賣糧給災民；旱年裝水、偷水缸，到井邊高價賣；獸潮時撬破曉營空營房的軍需箱、用生肉把山君引去斷路幫的地盤。偷照偷竊論，被看見會被追；高價賣叫發災財'],
-    ['不管', '春汛「澤國」灰窯受創、渡陰冷清、鎮南的店多關；旱年「赤地」糧價、採集、野火撐到季末；獸王「山君橫行」兩鎮受創、下一季獸潮更密。最壞也只是受創一段時間']])]);
+    ['春汛', `春第 ${FLO.DAYS[0]}–${FLO.DAYS[1]} 日，灰窯鎮；前一冬下過暴風雪更容易。水漲 3 → 潰堤 2 → 退水 3 日`],
+    ['固堤', `水漲時撞南門外沙包堆扛沙包（一小時，${FLO.PAY.bag} 兩）。潰堤那天有 ${FLO.NEED} 包就守住；不夠鎮南泡水、兩間店停業，鎮南與南門菜地的田泡水（長著的退 ${FLO.SET} 天、熟的減半）`],
+    ['救人與清淤', `潰堤時撞木筏救屋脊上的人（一小時，${FLO.PAY.raft} 兩）；退水後撞淤泥清（一小時，${FLO.PAY.mud} 兩），清完店才開、自家田才長。淹水的地走起來慢`],
+    ['石橋', `官道石橋斷（守住 ${FLO.BRIDGE[0]} 日、沒守住 ${FLO.BRIDGE[1]} 日）：過橋的乘黃車停，灰窯到官道驛站照跑`],
+    ['旱年', `夏天，熱旱連來兩次之後。井水降 4 → 限水 5 → 祈雨 4 → 落雨 2 日。糧價 ×${DRO.PRICE}、採集減半、易起野火`],
+    ['挖井與運水', `挖新井（兩小時，${DRO.PAY.dig} 兩，三回挖成）；運水車推水進鎮（一個半時辰，${DRO.PAY.haul} 兩）；薄荷收治中暑的人`],
+    ['求雨', `限水起窯神廟前有壇：會祝術的自己上壇（一天一次，失敗耗氣又累）；不會的請術士（${DRO.HIRE} 兩，不成不退）。成了下三天雨`],
+    ['獸王出山', '秋第 20 日以後，或一年灰窯受創三次。異兆 2 → 三波獸潮 5 → 找巢 2 → 決戰 1 日；跟平常的獸潮撞日互相順延'],
+    ['守城與斬山君', `每波在灰窯原打倒 ${KNG.NEED} 頭算守住。找巢：跟合獸門的人走（${KNG.HIRE} 兩）或自己循爪印三個。進巢殺山君（半血長嘯喚狼），掉獠牙`],
+    ['暗路', '春汛搬泡水的家當、高價賣糧；旱年裝水、偷水缸再高價賣；獸潮時撬空營軍需箱、用生肉把山君引去斷路幫地盤。偷照偷竊論；高價賣叫發災財'],
+    ['不管', '澤國：灰窯受創、渡陰冷清、鎮南店多關；赤地：糧價、採集、野火撐到季末；山君橫行：兩鎮受創、下一季獸潮更密']])]);
   return p;
 }; }
 HELP_CAT['大事件'] = 1; HELP_LEAD['大事件'] = '春汛、旱年、獸王出山：什麼時候來、正路暗路怎麼插手、不管會怎樣。進行中的大事按 J 的「大事」頁看。';

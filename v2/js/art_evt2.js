@@ -157,3 +157,10 @@ function ev2Ridge(x, y) {
   const sx = x * 16 - camx, sy = y * 16 - camy;
   R(vg, OUT, sx - 2, sy + 10, 20, 6); R(vg, '#6a5a4a', sx - 1, sy + 11, 18, 4); R(vg, '#8a7a62', sx - 1, sy + 11, 18, 1); for (let i = 0; i < 18; i += 4) R(vg, '#4a3e32', sx - 1 + i, sy + 12, 1, 3);
 }
+// 田裡、藥圃的淤泥：一層灰褐的泥蓋上去，幾道乾掉的裂紋、半截斷枝
+function ev2Silt(x, y) {
+  const sx = x * 16 - camx, sy = y * 16 - camy, v = (h2(x, y, 1440) * 3) | 0;
+  R(vg, 'rgba(98,80,58,.82)', sx + 1, sy + 2, 14, 12); R(vg, 'rgba(128,108,80,.85)', sx + 2, sy + 3, 11, 4); R(vg, 'rgba(70,56,40,.7)', sx + 1, sy + 13, 14, 1);
+  R(vg, 'rgba(50,38,26,.6)', sx + 4 + v, sy + 8, 5, 1); R(vg, 'rgba(50,38,26,.6)', sx + 8 + v, sy + 9, 1, 3);
+  R(vg, '#6a4a2a', sx + 9 - v, sy + 5, 4, 1); R(vg, '#8a6a42', sx + 9 - v, sy + 4, 1, 1);   // 斷枝
+}
